@@ -15,42 +15,21 @@
 // hata sonuc<T,E> ile acik.
 
 // =============================================================================
-// Sentinel sabitleri (handle ABI gelene kadar metin tabanlı)
+// Tutamaç (D-1205: `DosyaTutamacı`)
 // =============================================================================
 
-// Geçersiz handle göstergesi (boş metin).
-// ⚠ [D-449] GEÇERSİZ handle = NULL, boş dizgi DEĞİL.
-// Önceden `""` dönüyordu ve geçerlilik sınaması `h != ""` ile İŞARETÇİ
-// KİMLİĞİ üzerinden yapılıyordu. `metin` üzerinde `==`/`!=` içerik
-// karşılaştırmasına dönünce (D-449) o idiom çöktü. Ayrıca `dosya_ac`
-// başarısızlıkta NULL döndüğü için geçersizliğin İKİ AYRI TEMSİLİ vardı ve
-// her kod yolu yalnızca birini yakalıyordu (D-443'te ölçülmüştü).
-genel işlev gecersiz_handle() -> metin {
+// Geçersiz tutamaç; `dosya_ac` başarısızlıkta aynı değeri döner.
+genel işlev gecersiz_handle() -> DosyaTutamacı {
     ver dosya_gecersiz();
 }
 
-// Handle geçerli mi.
-//
-// ⚠⚠ D-443: BURADA `metin_uzunluk` KULLANILAMAZ — ve bu, D-440'ta benim
-// soktuğum bir REGRESYONDU. `h` bir DİZGİ DEĞİL: `kdl_dosya_ac` `void*`
-// (`FILE*`) döner ve KEMGU tarafında `metin` olarak tiplenir. `metin_uzunluk`
-// o işaretçiyi C dizgisi gibi okur → anlamsız sonuç; ölçümde TÜM YAZMA YOLU
-// koptu ("dosya acilamadi", dosya yaratıldığı hâlde).
-// `h != ""` burada İÇERİK karşılaştırması değil, `gecersiz_handle()`in
-// döndürdüğü SENTİNEL ile adres karşılaştırmasıdır — yani TAŞIYICIDIR.
-//
-// ⚠ İKİSİ DE TAM DOĞRU DEĞİL: `dosya_ac` başarısızlıkta NULL döner, `""`
-// değil; NULL != &"" olduğu için bu yüklem AÇILAMAYAN dosyayı GEÇERLİ sayar.
-// Kök neden bir tip tasarımı sorunudur — opak bir handle `metin` olarak
-// tipleniyor. Doğru çözüm ayrı bir handle tipi ya da null-sorgu yerleşiği;
-// ikisi de DİL YÜZEYİ kararı (Mehmet). Buradaki dizgi hilesi, o karar
-// verilene kadar MEVCUT davranışı korur.
+// Tutamaç açık mı; geçersizde ve kapatılmışta yanlış.
 // ⚠ [D-452] ARTIK İÇ KULLANIM İÇİN. Kamu API'si `Dosya` (lineer) tipini
 // kullanır ve GEÇERSİZ bir `Dosya` YOKTUR — başarısızlık `hata` ile döner.
 // Bu yüklem yalnız HAM `dosya_ac` sonucunu sınamak için kalır ve tek işlev
 // içinde aç-kapat yapan yollarda (yaz_metin/ekle/kopyala) kullanılır; oralarda
 // handle KAÇMAZ, dolayısıyla lineer sarmalayıcıya gerek yoktur.
-genel işlev handle_gecerli_mi(h: metin) -> mantıksal {
+genel işlev handle_gecerli_mi(h: DosyaTutamacı) -> mantıksal {
     ver dosya_gecerli(h);
 }
 
@@ -83,10 +62,10 @@ genel işlev mod_ekleme() -> metin { ver "ekleme"; }
 // L001/L002/L-COND/L-LOOP makinesi zaten vardı — eksik olan yalnız dosya
 // handle'ının o tipe taşınmasıydı.
 //
-// ⚠ `h` alanı lineer DEĞİLDİR (`metin`), bu yüzden `d.h` okunabilir; lineer
+// ⚠ `h` alanı lineer DEĞİLDİR (`DosyaTutamacı`), bu yüzden `d.h` okunabilir; lineer
 // olan SARMALAYICIDIR. Kısmi taşıma yasağı (D-315) yalnız lineer ALANLAR
 // içindir.
-genel yapı tekkez Dosya { h: metin; }
+genel yapı tekkez Dosya { h: DosyaTutamacı; }
 
 // Aç — yol ve mod ile AÇIK DOSYA döner. Başarısızlıkta `hata` (D-449: artık
 // gerçekten hata döner; öncesinde NULL handle `tamam` sayılıyordu).
@@ -94,7 +73,7 @@ genel işlev ac(yol: metin, mod: metin) -> sonuç<Dosya, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
     eğer metin_uzunluk(mod) == 0 { ver hata("bos mod"); }
     eğer (mod != "okuma") ve (mod != "yazma") ve (mod != "ekleme") { ver hata("gecersiz mod"); }
-    değişken h: metin = dosya_ac(yol, mod);
+    değişken h: DosyaTutamacı = dosya_ac(yol, mod);
     eğer değil handle_gecerli_mi(h) { ver hata("dosya acilamadi"); }
     ver tamam(Dosya { h: h });
 }
@@ -102,7 +81,7 @@ genel işlev ac(yol: metin, mod: metin) -> sonuç<Dosya, metin> {
 // Kapat — açık dosyayı TÜKETİR. Çağrıdan sonra `d` kullanılamaz (L002).
 // [D-1117] Tamponda kalan yazma diske verilemediyse (dolu disk) hata; eskiden kaybolan yazmaya da `tamam` diyordu.
 genel işlev kapat(d: Dosya) -> sonuç<tam32, metin> {
-    değişken hh: metin = d.h;
+    değişken hh = d.h;
     imha(d);                     // sarmalayıcıyı tüket
     eğer değil handle_gecerli_mi(hh) { ver hata("gecersiz handle"); }
     eğer değil bosalt_kapat(hh) { ver hata("yazma ya da okuma hatasi"); }
@@ -194,7 +173,7 @@ genel işlev oku_metin(yol: metin) -> sonuç<metin, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
     eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
     değişken icerik: metin = dosya_oku(yol);
-    eğer değil dosya_gecerli(icerik) { ver hata("dosya okunamadi"); }   // [D-1086] dizin, okuma hatası: boş metin değil
+    eğer değil metin_gecerli(icerik) { ver hata("dosya okunamadi"); }   // [D-1086] dizin, okuma hatası: boş metin değil
     ver tamam(icerik);
 }
 
@@ -206,7 +185,7 @@ genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
     eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
     değişken icerik: metin = dosya_oku(yol);
-    eğer değil dosya_gecerli(icerik) { ver hata("dosya okunamadi"); }   // [D-1086] dizin, okuma hatası: boş metin değil
+    eğer değil metin_gecerli(icerik) { ver hata("dosya okunamadi"); }   // [D-1086] dizin, okuma hatası: boş metin değil
     değişken satirlar: Dizi<metin> = [];
     değişken n: tam32 = metin_uzunluk(icerik);
     değişken bas: tam32 = 0;
@@ -231,7 +210,7 @@ genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
 
 // [D-1085] Bu tutamaca o ana kadarki bütün yazmalar diske verilebildi mi, sonra kapat (iç yardımcı). `dosya_yaz` yalnız
 // tampona yazar; dolu diskte hata ancak tampon boşalırken çıkar. BOŞ metin yazmak tamponu boşaltıp sonucu bildirir.
-işlev bosalt_kapat(h: metin) -> mantıksal {
+işlev bosalt_kapat(h: DosyaTutamacı) -> mantıksal {
     değişken r: tam32 = dosya_yaz(h, "");
     dosya_kapat(h);
     ver r >= 0;
@@ -240,7 +219,7 @@ işlev bosalt_kapat(h: metin) -> mantıksal {
 // Dosyayi **uzerine yaz** (truncate + write).
 genel işlev yaz_metin(yol: metin, icerik: metin) -> sonuç<tam32, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
-    değişken h: metin = dosya_ac(yol, "yazma");
+    değişken h: DosyaTutamacı = dosya_ac(yol, "yazma");
     eğer değil handle_gecerli_mi(h) { ver hata("dosya acilamadi"); }
     değişken n: tam32 = dosya_yaz(h, icerik);
     eğer değil bosalt_kapat(h) { ver hata("yazma hatasi"); }
@@ -250,7 +229,7 @@ genel işlev yaz_metin(yol: metin, icerik: metin) -> sonuç<tam32, metin> {
 // Dosyaya **ekle** (append).
 genel işlev ekle(yol: metin, icerik: metin) -> sonuç<tam32, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
-    değişken h: metin = dosya_ac(yol, "ekleme");
+    değişken h: DosyaTutamacı = dosya_ac(yol, "ekleme");
     eğer değil handle_gecerli_mi(h) { ver hata("dosya acilamadi"); }
     değişken n: tam32 = dosya_yaz(h, icerik);
     eğer değil bosalt_kapat(h) { ver hata("yazma hatasi"); }
@@ -260,7 +239,7 @@ genel işlev ekle(yol: metin, icerik: metin) -> sonuç<tam32, metin> {
 // Satir ekle — append + newline.
 genel işlev ekle_satir(yol: metin, satir: metin) -> sonuç<tam32, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
-    değişken h: metin = dosya_ac(yol, "ekleme");
+    değişken h: DosyaTutamacı = dosya_ac(yol, "ekleme");
     eğer değil handle_gecerli_mi(h) { ver hata("dosya acilamadi"); }
     değişken n: tam32 = dosya_yaz(h, satir);
     // [D-874] G19: KEMGU dizgisinde kaçış YOK (D-400/D-458) — `"\n"` iki karakterdir (`\` + `n`). Satır sonu baytı
@@ -345,7 +324,7 @@ genel işlev kopyala(kaynak: metin, hedef: metin) -> sonuç<tam32, metin> {
         tamam(v) => { veri = v; }
         hata(e) => { ver hata(e); }
     }
-    değişken h: metin = dosya_ac(hedef, "yazma");
+    değişken h: DosyaTutamacı = dosya_ac(hedef, "yazma");
     eğer değil handle_gecerli_mi(h) { ver hata("hedef acilamadi"); }
     değişken yazildi: mantıksal = bayt_yaz_hepsi(h, veri);
     değişken bosaldi: mantıksal = bosalt_kapat(h);
@@ -364,7 +343,7 @@ genel işlev kopyala(kaynak: metin, hedef: metin) -> sonuç<tam32, metin> {
 // YIĞIN dizisi olarak geçirirdi ve çalışma zamanı onu dizi başlığı sanardı.
 
 // Açık handle'a dizinin TÜM baytlarını yaz; hepsi yazıldıysa doğru (iç yardımcı).
-işlev bayt_yaz_hepsi(h: metin, veri: Dizi<dtam8>) -> mantıksal {
+işlev bayt_yaz_hepsi(h: DosyaTutamacı, veri: Dizi<dtam8>) -> mantıksal {
     değişken n: tam32 = dizi_boyut(veri);
     değişken i: tam32 = 0;
     iken i < n {
@@ -381,7 +360,7 @@ işlev bayt_yaz_hepsi(h: metin, veri: Dizi<dtam8>) -> mantıksal {
 genel işlev ikili_oku(yol: metin) -> sonuç<Dizi<dtam8>, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
     eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
-    değişken h: metin = dosya_ac(yol, "okuma");
+    değişken h: DosyaTutamacı = dosya_ac(yol, "okuma");
     eğer değil handle_gecerli_mi(h) { ver hata("dosya acilamadi"); }
     değişken veri: Dizi<dtam8> = [];
     değişken b: tam32 = dosya_bayt_oku(h);
@@ -397,7 +376,7 @@ genel işlev ikili_oku(yol: metin) -> sonuç<Dizi<dtam8>, metin> {
 // Dosyayı bayt dizisiyle **üzerine yaz**. Yazılan bayt sayısını döner.
 genel işlev ikili_yaz(yol: metin, veri: Dizi<dtam8>) -> sonuç<tam32, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
-    değişken h: metin = dosya_ac(yol, "yazma");
+    değişken h: DosyaTutamacı = dosya_ac(yol, "yazma");
     eğer değil handle_gecerli_mi(h) { ver hata("dosya acilamadi"); }
     değişken yazildi: mantıksal = bayt_yaz_hepsi(h, veri);
     değişken bosaldi: mantıksal = bosalt_kapat(h);
@@ -436,7 +415,7 @@ genel işlev dizin_var_mi(yol: metin) -> mantıksal {
 genel işlev dizin_listele(yol: metin) -> sonuç<Dizi<metin>, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
     değişken r: metin = dosya_dizin_listele(yol);
-    eğer değil dosya_gecerli(r) { ver hata("dizin okunamadi"); }
+    eğer değil metin_gecerli(r) { ver hata("dizin okunamadi"); }
     değişken adlar: Dizi<metin> = [];
     değişken n: tam32 = metin_uzunluk(r);
     değişken bas: tam32 = 0;

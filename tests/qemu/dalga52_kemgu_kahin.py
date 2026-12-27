@@ -40,6 +40,7 @@ DENETIM = {
 }
 
 
+KAPALI = b"PANIK: kapatilmis tutamac kullanildi\n"
 OLCUM_KAYNAGI = {
     "orta.kem": ("// Kaynak araçları ölçümü\n" + "".join(
         f"işlev deneme_{i}() -> tam32 {{ değişken değer: tam32 = {i}; ver değer; }}\n"
@@ -57,6 +58,8 @@ def konuk(w, derleyici, rt, olc, tekrar):
         rt = w / "kemgu_olc.kem"
         rt.write_text(kod.replace(bayrak, "sabit KEM_ARAC_OLC: mantıksal = doğru;"), encoding="utf-8")
     derle(derleyici, Path("test/kullanici/kemgu.kem"), hedef, kemgu_arac_rt=rt)
+    tutamac = w / "tutamac.elf"   # [D-1205] nesilli dosya tutamacı
+    derle(derleyici, Path("test/kullanici/dosya_tutamac.kem"), tutamac, kemgu_arac_rt=rt)
     subprocess.run(["bash", "test/bm_x86_uefi_harness.sh"], check=True, env={
         **os.environ, "UEFI_YALNIZ_DERLE": "1", "UEFI_DERLEYICI": derleyici,
         "UEFI_CALISMA_DIZINI": str(w), "UEFI_KAYNAK": "test/ornekler/kem_os_x86_kabuk.kem",
@@ -65,7 +68,7 @@ def konuk(w, derleyici, rt, olc, tekrar):
     if olc:
         kaynaklar.update(OLCUM_KAYNAGI)
     veri = {ad: icerik for ad, icerik in kaynaklar.items() if ad != "ornek.kem"}
-    usb, nvme, sata = imajlar(w, {hedef.name: hedef.read_bytes()}, dosyalar=veri,
+    usb, nvme, sata = imajlar(w, {e.name: e.read_bytes() for e in (hedef, tutamac)}, dosyalar=veri,
                               ek_dizinler={"": {"ornek.kem": KAYNAKLAR["ornek.kem"]}})
     for ad, veri in kaynaklar.items():
         (w / ad).write_bytes(veri)
@@ -122,6 +125,10 @@ def konuk(w, derleyici, rt, olc, tekrar):
         c.run("cat /ev/ornekler/temel.kem", b"kullanici-surumu\n")
         c.run(f"calistir {PROGRAM} --ornekler /ev/yok/dizin",
               f"kemgu: ornek dizini olusturulamadi\n[kemgu.elf pid={pid + 2} cikis=1]\n".encode())
+        for ornek, cikti, kod in ((0, KAPALI, 134), (1, KAPALI, 134), (2, b"", 0)):
+            pid += 1
+            c.run(f"calistir /diskler/usb0p2/bin/tutamac.elf {ornek} /ev/ornek.kem",
+                  cikti + f"[tutamac.elf pid={pid + 2} cikis={kod}]\n".encode())
         c.shutdown()
     fat = Fat(usb[1].read())
     kok = next(ad for ad in fat.directory(fat.root) if ad.casefold() == "ornekler")

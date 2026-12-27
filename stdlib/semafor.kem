@@ -15,14 +15,13 @@
 // SAHİPLİK kavramı yoktur — bir görevin aldığı izni başka bir görev bırakabilir.
 // Bu, kaynak havuzu (bağlantı, tampon) sınırlamak için doğru araçtır.
 //
-// Handle OPAKtır ve `Semafor` yapısı içinde taşınır; kullanıcı ona HİÇ
-// dokunmaz (D-443'ün "opak handle `metin` olarak tipleniyor" tuzağı).
+// Handle `SemaforTutamacı`dır (D-1205) ve `Semafor` yapısı içinde taşınır. `yok_et`ten sonra ya da kopyasından kullanmak paniktir.
 //
 // ⚠ `Semafor` LİNEER DEĞİLDİR — kilit ile aynı gerekçe: defalarca kullanılır.
 // ⚠ Thread'siz derlemede runtime tarafı NO-OP'tur.
 
 genel yapı Semafor {
-    h: metin;   // opak runtime handle'ı (KdlSemafor*)
+    h: SemaforTutamacı;
 }
 
 // `baslangic` kadar izinle yeni bir semafor yarat.

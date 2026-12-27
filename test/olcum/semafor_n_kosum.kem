@@ -4,7 +4,7 @@ küresel değişken iceride: tam32 = 0;
 küresel değişken tepe: tam32 = 0;
 küresel değişken girisler: tam32 = 0;
 
-işlev kos(s: Semafor, k: metin, basla: metin, cift: metin) -> tam32 {
+işlev kos(s: Semafor, k: KilitTutamacı, basla: BariyerTutamacı, cift: BariyerTutamacı) -> tam32 {
     değişken tur: tam32 = 0;
     iken tur < 200 {
         bariyer_bekle(basla);
@@ -29,9 +29,9 @@ işlev kos(s: Semafor, k: metin, basla: metin, cift: metin) -> tam32 {
 
 işlev main() -> tam32 {
     değişken s: Semafor = olustur(2);
-    değişken k: metin = kilit_olustur();
-    değişken basla: metin = bariyer_olustur(4);
-    değişken cift: metin = bariyer_olustur(2);
+    değişken k: KilitTutamacı = kilit_olustur();
+    değişken basla: BariyerTutamacı = bariyer_olustur(4);
+    değişken cift: BariyerTutamacı = bariyer_olustur(2);
     eşleş görev_başlat(|| kos(s, k, basla, cift)) {
         tamam(g1) => {
             eşleş görev_başlat(|| kos(s, k, basla, cift)) {

@@ -2,10 +2,10 @@
 // D-443'te kok neden "opak handle `metin` olarak tipleniyor" diye kaydedilmis,
 // D-449'da bedeli olculmustu (`kapat("")` yakalanamiyordu). `yapi tekkez`
 // bunu derleme zamanina tasir.
-yapı tekkez Dosya { h: metin; }
+yapı tekkez Dosya { h: DosyaTutamacı; }
 
 işlev ac(yol: metin) -> sonuç<Dosya, metin> {
-    değişken h: metin = dosya_ac(yol, "okuma");
+    değişken h: DosyaTutamacı = dosya_ac(yol, "okuma");
     eğer değil dosya_gecerli(h) { ver hata("acilamadi"); }
     ver tamam(Dosya { h: h });
 }

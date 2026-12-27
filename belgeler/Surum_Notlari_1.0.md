@@ -17,6 +17,10 @@ kapsamı](surum/1.0.md) ve aşağıdaki deneyler taslağın durumunu gösterir.
 - x86_64 masaüstünde fare hareketi menünün yalnız örtülen satırlarını yeniler. `make calistir_gecikme107` çizim sayılarını ve ekran görüntüsünü denetler.
 - ARM64'te dört sanal işlemci sekiz ELF işini paylaşır. `make calistir_arm_smp105` 200 süreç kapandıktan sonra açık veri dosyası kalmadığını sayar.
 
+## Kaynağını güncelle
+
+- Kilit, semafor, bariyer, soket ve dosya tutamaçları artık `metin` değil, kendi tipleridir. Ham yerleşiği `değişken k: metin = kilit_olustur();` diye bağlayan kod tipi yazmamalı ya da yeni adı (`KilitTutamacı`, `SemaforTutamacı`, `BariyerTutamacı`, `SoketTutamacı`, `DosyaTutamacı`) yazmalı. `dosya_oku`, `dosya_dizin_listele` ve `soket_al` sonucunu `metin_gecerli` ile sına. Kapatılmış tutamacı kullanmak ya da ikinci kez kapatmak panik verir. [Kural](dil/KEMGU_Dil_Tanimi_1.0.md#dt-yer-003). `make calistir_tutamac` sınar.
+
 ## Bilinen sınırlar
 
 - Küçük USB imajında her program bulunmayabilir. Bir komut çalışmıyorsa ilgili ELF dosyasının imaja eklendiğini kontrol et. [C92-001](../docs/drivers/codex92_bulgular.md) bu farkı gösterir. `make calistir_kurulum` kurulum imajını sınar.

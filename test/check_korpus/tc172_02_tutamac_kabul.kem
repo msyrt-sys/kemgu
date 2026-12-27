@@ -1,0 +1,28 @@
+// [D-1205] Tutamaç tipleri adla yazılır, taşınır, dizide/yapıda/seçimlikte durur ve generic işlevden geçer. Tanı yok.
+yapı Kap { k: KilitTutamacı; n: tam32; }
+çeşit Kaynak { yok, dosya(DosyaTutamacı), soket(SoketTutamacı) }
+işlev ayni<T>(x: T) -> T { ver x; }
+işlev ac(yol: metin) -> seçimlik<DosyaTutamacı> {
+    değişken d = dosya_ac(yol, "okuma");
+    eğer dosya_gecerli(d) { ver değer(d); }
+    ver hiç;
+}
+işlev uclar(s: SoketTutamacı, d: DosyaTutamacı) -> tam32 {
+    değişken m: metin = soket_al(s, 16);
+    eğer soket_gecerli(s) { ver soket_gonder(s, m) + soket_zaman_asimi(s, 50); }
+    ver dosya_bayt_oku(d) + dosya_bayt_yaz(d, 65);
+}
+işlev main() -> tam32 {
+    değişken k: KilitTutamacı = kilit_olustur();
+    değişken kap: Kap = Kap { k: ayni(k), n: 1 };
+    kilit_al(kap.k);
+    kilit_birak(kap.k);
+    değişken xs: Dizi<SemaforTutamacı> = [semafor_olustur(1)];
+    için s: xs { semafor_al(s); semafor_yok(s); }
+    değişken b: BariyerTutamacı = bariyer_olustur(1);
+    bariyer_yok(b);
+    değişken q: Kaynak = Kaynak::dosya(dosya_gecersiz());
+    eşleş q { Kaynak::dosya(d) => { eğer dosya_gecerli(d) { dosya_kapat(d); } } Kaynak::soket(s) => { soket_kapat(s); } Kaynak::yok => { } }
+    eğer metin_gecerli(dosya_oku("yok")) { ver 1; }
+    ver 0;
+}

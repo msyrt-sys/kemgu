@@ -41,7 +41,7 @@ işlev govde(s: metin) -> sonuç<metin, metin> {
     ver hata("başlık sonu");
 }
 
-işlev indir(h: metin, ad: metin) -> sonuç<metin, metin> {
+işlev indir(h: SoketTutamacı, ad: metin) -> sonuç<metin, metin> {
     değişken son = crlf();
     değişken istek = uc("GET /", ad, ek(" HTTP/1.0", ek(son, son)));
     soket_zaman_asimi(h, 5000);
@@ -80,7 +80,7 @@ işlev isle(s: metin) -> sonuç<metin, metin> {
         ver hata("bağlantı");
     }
     // Başlık hatasında da tek bir kapatma hakkı vardır.
-    değişken hak: tekkez<metin> = tekkez_olustur(h);
+    değişken hak: tekkez<SoketTutamacı> = tekkez_olustur(h);
     değişken r = indir(h, p[2]);
     soket_kapat(kullan(hak));
     ver r;

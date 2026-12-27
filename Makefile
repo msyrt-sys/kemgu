@@ -4872,7 +4872,7 @@ kapi_sinifi_diger: \
 	calistir_kapi_yuzey calistir_kdl_bolge_test calistir_kem_malloc_kompozisyon calistir_kripto_kosum \
 	calistir_lean_sorry calistir_lean_tam calistir_otp_cli_test calistir_panik_test \
 	calistir_paylasim_denetimi calistir_perf_bellek calistir_qemu_cekirdek calistir_runtime_link_test \
-	calistir_surucu_kosum calistir_uart_16550_test calistir_uart_pl011_test \
+	calistir_surucu_kosum calistir_tutamac calistir_uart_16550_test calistir_uart_pl011_test \
 	calistir_uart_vtable_test calistir_yazdir_bare_test
 
 # [D-772] Ölçümlü tam koşum: her tarif satırı zaman_kabuk.sh üzerinden koşar, sonunda kapı başına
@@ -5147,6 +5147,10 @@ calistir_eszamanli_kosum: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/eszamanli_kosum_harness.sh
 
 
+.PHONY: calistir_tutamac
+test_tumu: calistir_tutamac
+calistir_tutamac: $(BUILD)/kemgu$(EXE)
+	@bash test/tutamac_harness.sh
 calistir_bolge_tembel: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@CODEGEN=$(BUILD)/codegen$(EXE) bash test/bolge_tembel_harness.sh
 

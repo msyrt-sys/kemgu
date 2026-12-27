@@ -16,6 +16,7 @@ dalga50_izin_olcum.kem	0
 dalga50_oturum_tanik.kem	0
 degistir.kem	0
 diff.kem	0
+dosya_tutamac.kem	0
 dosyalar.kem	5
 duzenle.kem	1
 echo.kem	0
@@ -58,6 +59,7 @@ notlar.kem	0
 ortamden.kem	0
 paket.kem	1
 paralel.kem	3
+parcalar/dosya_tutamac.kem	0
 parcalar/ir_arm64.kem	0
 parcalar/ir_arm_giris.kem	2
 parcalar/ir_arm_kaynak.kem	1

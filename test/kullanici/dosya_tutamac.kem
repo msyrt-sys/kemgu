@@ -1,0 +1,5 @@
+// [D-1205] calistir dosya_tutamac.elf <örnek> <dosya>; gövde: parcalar/dosya_tutamac.kem.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=3 { ver 2; }
+    ver tutamac_dene(metin_tam(sis_argv(argv,1)) olarak tam32,sis_argv(argv,2)) olarak tam64;
+}

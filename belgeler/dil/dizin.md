@@ -71,6 +71,7 @@
 | [DT-CAL-002](KEMGU_Dil_Tanimi_1.0.md#dt-cal-002) | Sınırlar ve panik |
 | [DT-YER-001](KEMGU_Dil_Tanimi_1.0.md#dt-yer-001) | Yerleşik adlar |
 | [DT-YER-002](KEMGU_Dil_Tanimi_1.0.md#dt-yer-002) | Normal işlev imzaları |
+| [DT-YER-003](KEMGU_Dil_Tanimi_1.0.md#dt-yer-003) | Çalışma zamanı tutamaçları |
 
 ## Kitap için bağlantı önerileri
 

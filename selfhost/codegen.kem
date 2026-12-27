@@ -7255,7 +7255,7 @@ işlev ll_tip(p: &değişken Ayr, tip_idx: tam32) -> metin {
     eğer tn_golge_mi(p, tip_idx) { ver "i32"; }   // özelleşmemiş taban gövde: `A` parametredir, aynı adlı yapı değil
     eğer metin_esit(t, "tam8") veya metin_esit(t, "dtam8") { ver "i8"; }
     eğer metin_esit(t, "tam16") veya metin_esit(t, "dtam16") { ver "i16"; }
-    eğer metin_esit(t, "tam64") veya metin_esit(t, "dtam64") { ver "i64"; }
+    eğer metin_esit(t, "tam64") veya metin_esit(t, "dtam64") veya tutamac_mi(t) { ver "i64"; }
     eğer metin_esit(t, "kesirli32") { ver "float"; }    // D3 Öncelik-1: float
     eğer metin_esit(t, "kesirli64") { ver "double"; }   // D3 Öncelik-1: double
     eğer metin_esit(t, "metin") { ver "ptr"; }   // CG7: metin → ptr
@@ -7315,7 +7315,7 @@ işlev cesit_payload_elem(p: &değişken Ayr, cad: metin, vad: metin, k: tam32) 
     // Eleman ADINDAN IR — `ll_tip`in TIP_BASIT dalıyla AYNI eşleme.
     eğer metin_esit(ic, "tam8") veya metin_esit(ic, "dtam8") { ver "i8"; }
     eğer metin_esit(ic, "tam16") veya metin_esit(ic, "dtam16") { ver "i16"; }
-    eğer metin_esit(ic, "tam64") veya metin_esit(ic, "dtam64") { ver "i64"; }
+    eğer metin_esit(ic, "tam64") veya metin_esit(ic, "dtam64") veya tutamac_mi(ic) { ver "i64"; }
     eğer metin_esit(ic, "kesirli32") { ver "float"; }
     eğer metin_esit(ic, "kesirli64") { ver "double"; }
     eğer metin_esit(ic, "metin") { ver "ptr"; }
@@ -7766,7 +7766,7 @@ işlev tahliye_metin_imza(ad: metin) -> metin {
     eğer metin_esit(ad, "kdl_tam_metin") { ver "i64"; }
     eğer metin_esit(ad, "kdl_kod_metin") { ver "i32"; }
     eğer metin_esit(ad, "kdl_kesirli_metin") { ver "double"; }
-    eğer metin_esit(ad, "kdl_soket_al") { ver "ptr, i32"; }
+    eğer metin_esit(ad, "kdl_soket_al") { ver "i64, i32"; }
     eğer metin_esit(ad, "kdl_metin_baytlari") { ver "ptr"; }                 // [D-986]
     eğer metin_esit(ad, "kdl_metin_baytlardan") { ver "ptr, i32, i32"; }
     eğer metin_esit(ad, "kdl_dosya_oku") { ver "ptr"; }                      // [D-1010]
@@ -7853,20 +7853,11 @@ işlev builtin_ret(ad: metin) -> metin {
     eğer metin_esit(ad, "metin_bayt") { ver "i8"; }
     eğer metin_esit(ad, "metin_esit") veya metin_esit(ad, "metin_icerir") veya metin_esit(ad, "metin_baslar")
          veya metin_esit(ad, "metin_biter") veya metin_esit(ad, "dosya_var_mi")
-         veya metin_esit(ad, "dosya_gecerli") { ver "i1"; }
-    // [D-452] `dosya_gecersiz()` PTR döner (NULL sentinel). D-450'de yerleşik
-    // adı/imzası eklendi ama CODEGEN DÖNÜŞ TİPİ atlandı → self-host
-    // `call void @kdl_dosya_gecersiz()` + `ret ptr 0` yayıyordu (LLVM-RED).
-    // HİÇBİR KAPI GÖRMEDİ çünkü korpusta onu çağıran dosya yoktu; ancak
-    // `stdlib/dosya.kem` onu kullanmaya başlayınca ortaya çıktı.
-    eğer metin_esit(ad, "dosya_gecersiz") { ver "ptr"; }
+         veya metin_esit(ad, "dosya_gecerli") veya metin_esit(ad, "metin_gecerli") { ver "i1"; }
+    // [D-1205] tutamaç üreten altı yerleşik; semafor/bariyer/kilit al/bırak/bekle/yok → void.
+    eğer metin_esit(ad, "dosya_ac") veya metin_esit(ad, "dosya_gecersiz") veya metin_esit(ad, "kilit_olustur")
+         veya metin_esit(ad, "semafor_olustur") veya metin_esit(ad, "bariyer_olustur") veya metin_esit(ad, "soket_baglan") { ver "i64"; }
     eğer metin_esit(ad, "os_rastgele") { ver "i64"; }   // [D-713]
-    eğer metin_esit(ad, "kilit_olustur") { ver "ptr"; }   // [D-455] opak handle
-    // [D-456] semafor/bariyer kurucuları da opak handle döner; al/bırak/bekle/yok → void.
-    eğer metin_esit(ad, "semafor_olustur") { ver "ptr"; }
-    eğer metin_esit(ad, "bariyer_olustur") { ver "ptr"; }
-    // [D-466] soket_*: baglan/al opak işaretçi, gecerli mantıksal, digerleri i32.
-    eğer metin_esit(ad, "soket_baglan") { ver "ptr"; }
     eğer metin_esit(ad, "soket_al") { ver "ptr"; }
     eğer metin_esit(ad, "soket_gecerli") { ver "i1"; }
     eğer metin_esit(ad, "soket_zaman_asti") { ver "i1"; }        // [D-470]
@@ -7890,7 +7881,7 @@ işlev builtin_ret(ad: metin) -> metin {
          veya metin_esit(ad, "dosya_dizin_olustur") veya metin_esit(ad, "dosya_dizin_sil") { ver "i32"; }
     eğer metin_esit(ad, "dosya_dizin_var_mi") { ver "i1"; }
     eğer metin_esit(ad, "dosya_dizin_listele") { ver "ptr"; }
-    eğer metin_baslar(ad, "metin_") veya metin_esit(ad, "dosya_oku") veya metin_esit(ad, "dosya_ac")
+    eğer metin_baslar(ad, "metin_") veya metin_esit(ad, "dosya_oku")
          veya metin_esit(ad, "arg_al") veya metin_esit(ad, "ondalik_bicimle") { ver "ptr"; }
     ver "void";   // yaz_*/yazdir_*/dosya_kapat → void
 }
@@ -7985,18 +7976,19 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     yaz_str("declare void @kdl_dizi_yaz_tam64(ptr, i32, i64)"); yb(10);
     yaz_str("declare void @kdl_dizi_yaz_ptr(ptr, i32, ptr)"); yb(10);
     yaz_str("declare i32 @kdl_dizi_kapasite(ptr)"); yb(10);
-    yaz_str("declare ptr @kdl_dosya_ac(ptr, ptr)"); yb(10);
-    yaz_str("declare i32 @kdl_dosya_yaz(ptr, ptr)"); yb(10);
-    yaz_str("declare void @kdl_dosya_kapat(ptr)"); yb(10);
+    yaz_str("declare i64 @kdl_dosya_ac(ptr, ptr)"); yb(10);
+    yaz_str("declare i32 @kdl_dosya_yaz(i64, ptr)"); yb(10);
+    yaz_str("declare void @kdl_dosya_kapat(i64)"); yb(10);
     yaz_str("declare i1 @kdl_dosya_var_mi(ptr)"); yb(10);
-    yaz_str("declare i1 @kdl_dosya_gecerli(ptr)"); yb(10);   // [D-449]
-    yaz_str("declare ptr @kdl_dosya_gecersiz()"); yb(10);
+    yaz_str("declare i1 @kdl_dosya_gecerli(i64)"); yb(10);   // [D-449]
+    yaz_str("declare i64 @kdl_dosya_gecersiz()"); yb(10);
+    yaz_str("declare i1 @kdl_metin_gecerli(ptr)"); yb(10);   // [D-1205]
     yaz_str("declare i64 @kdl_os_rastgele()"); yb(10);   // [D-713]
-    yaz_str("declare ptr @kdl_kilit_olustur()"); yb(10);      // [D-455]
-    yaz_str("declare void @kdl_kilit_al(ptr)"); yb(10);       // [D-455]
-    yaz_str("declare void @kdl_kilit_birak(ptr)"); yb(10);    // [D-455]
-    yaz_str("declare void @kdl_kilit_yok(ptr)"); yb(10);      // [D-455]   // [D-449]
-    yaz_str("declare ptr @kdl_semafor_olustur(i32)"); yb(10);   // [D-456]
+    yaz_str("declare i64 @kdl_kilit_olustur()"); yb(10);      // [D-455]
+    yaz_str("declare void @kdl_kilit_al(i64)"); yb(10);       // [D-455]
+    yaz_str("declare void @kdl_kilit_birak(i64)"); yb(10);    // [D-455]
+    yaz_str("declare void @kdl_kilit_yok(i64)"); yb(10);      // [D-455]   // [D-449]
+    yaz_str("declare i64 @kdl_semafor_olustur(i32)"); yb(10);   // [D-456]
     yaz_str("declare ptr @kdl_kesirli_metin(double)"); yb(10);   // [D-457]
     yaz_str("declare ptr @kdl_kod_metin(i32)"); yb(10);   // [D-458]
     yaz_str("declare ptr @kdl_tam_metin(i64)"); yb(10);   // [D-459]
@@ -8005,18 +7997,18 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     yaz_str("declare double @kdl_metin_kesirli(ptr)"); yb(10);   // [D-460]
     yaz_str("declare i1 @kdl_metin_kesirli_gecerli(ptr)"); yb(10);   // [D-460]
     yaz_str("declare i1 @kdl_kod_gecerli(i32)"); yb(10);   // [D-458]
-    yaz_str("declare void @kdl_semafor_al(ptr)"); yb(10);       // [D-456]
-    yaz_str("declare void @kdl_semafor_birak(ptr)"); yb(10);    // [D-456]
-    yaz_str("declare void @kdl_semafor_yok(ptr)"); yb(10);      // [D-456]
-    yaz_str("declare ptr @kdl_bariyer_olustur(i32)"); yb(10);   // [D-456]
-    yaz_str("declare void @kdl_bariyer_bekle(ptr)"); yb(10);    // [D-456]
-    yaz_str("declare void @kdl_bariyer_yok(ptr)"); yb(10);      // [D-456]
-    yaz_str("declare ptr @kdl_soket_baglan(ptr, i32)"); yb(10);   // [D-466]
-    yaz_str("declare i32 @kdl_soket_gonder(ptr, ptr)"); yb(10);   // [D-466]
-    yaz_str("declare ptr @kdl_soket_al(ptr, i32)"); yb(10);       // [D-466]
-    yaz_str("declare i32 @kdl_soket_kapat(ptr)"); yb(10);         // [D-466]
-    yaz_str("declare i1 @kdl_soket_gecerli(ptr)"); yb(10);        // [D-466]
-    yaz_str("declare i32 @kdl_soket_zaman_asimi(ptr, i32)"); yb(10);  // [D-470]
+    yaz_str("declare void @kdl_semafor_al(i64)"); yb(10);       // [D-456]
+    yaz_str("declare void @kdl_semafor_birak(i64)"); yb(10);    // [D-456]
+    yaz_str("declare void @kdl_semafor_yok(i64)"); yb(10);      // [D-456]
+    yaz_str("declare i64 @kdl_bariyer_olustur(i32)"); yb(10);   // [D-456]
+    yaz_str("declare void @kdl_bariyer_bekle(i64)"); yb(10);    // [D-456]
+    yaz_str("declare void @kdl_bariyer_yok(i64)"); yb(10);      // [D-456]
+    yaz_str("declare i64 @kdl_soket_baglan(ptr, i32)"); yb(10);   // [D-466]
+    yaz_str("declare i32 @kdl_soket_gonder(i64, ptr)"); yb(10);   // [D-466]
+    yaz_str("declare ptr @kdl_soket_al(i64, i32)"); yb(10);       // [D-466]
+    yaz_str("declare i32 @kdl_soket_kapat(i64)"); yb(10);         // [D-466]
+    yaz_str("declare i1 @kdl_soket_gecerli(i64)"); yb(10);        // [D-466]
+    yaz_str("declare i32 @kdl_soket_zaman_asimi(i64, i32)"); yb(10);  // [D-470]
     yaz_str("declare i1 @kdl_soket_zaman_asti()"); yb(10);            // [D-470]
     // [D-475] LLVM INTRINSIC BİLDİRİMLERİ — EKSİKTİLER (C ile birebir).
     // ⚠ Üretilen IR KENDİ KENDİNE YETERLİ DEĞİLDİ: Clang 22 (Windows) çağrıyı
@@ -8061,8 +8053,8 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     yaz_str("declare i32 @kdl_dosya_yeniden_adlandir(ptr, ptr)"); yb(10);
     yaz_str("declare i64 @kdl_dosya_boyut(ptr)"); yb(10);
     // [D-804] D5g: bayt G/C + dizin.
-    yaz_str("declare i32 @kdl_dosya_bayt_oku(ptr)"); yb(10);
-    yaz_str("declare i32 @kdl_dosya_bayt_yaz(ptr, i32)"); yb(10);
+    yaz_str("declare i32 @kdl_dosya_bayt_oku(i64)"); yb(10);
+    yaz_str("declare i32 @kdl_dosya_bayt_yaz(i64, i32)"); yb(10);
     yaz_str("declare i32 @kdl_dosya_dizin_olustur(ptr)"); yb(10);
     yaz_str("declare i32 @kdl_dosya_dizin_sil(ptr)"); yb(10);
     yaz_str("declare i1 @kdl_dosya_dizin_var_mi(ptr)"); yb(10);
@@ -9043,7 +9035,7 @@ işlev yerlesik_donus_tn(p: &değişken Ayr, n: tam32, h: tam32) -> tam32 {
             ver tn_uret(p, n, "TIP_SONUC", "", [tn_uret(p, a1, "TIP_GOREV", "", [son_cocuk(p, kt)]), tn_basit(p, "metin")]);
         }
     }
-    eğer mmio_oku_mu(ad) { ver tn_basit(p, ozel_yerlesik_donus(p, n, ad)); }
+    eğer mmio_oku_mu(ad) veya metin_esit(ad, "soket_baglan") { ver tn_basit(p, ozel_yerlesik_donus(p, n, ad)); }
     eğer metin_esit(ad, "dizi_olustur") {   // [D-1037] bağlamdan; yoksa Dizi<tam32> (denetleyici aynı, D-1007): `[dizi_olustur(0)]`
         eğer bag >= 0 { ver bag; }
         değişken dl: Dizi<tam32> = [tn_basit(p, "tam32")];
@@ -9865,7 +9857,7 @@ işlev ifade_metin(p: &değişken Ayr, idx: tam32) -> tam32 {
           veya metin_esit(fad, "kod_metin")       // [D-458]
           veya metin_esit(fad, "tam_metin")       // [D-459]
           veya metin_esit(fad, "dosya_dizin_listele")   // [D-804] gerçek dizgi (ya da NULL)
-          veya metin_esit(fad, "dosya_oku") veya metin_esit(fad, "dosya_gecersiz") { ver 1; }
+          veya metin_esit(fad, "dosya_oku") { ver 1; }
         ver fn_rmet_bul(p, cagri_hedef_coz(p, h));
     }
     ver 0;
@@ -15652,7 +15644,7 @@ işlev ds_skaler_ad(a: metin) -> mantıksal {
     ver metin_esit(a, "tam8") veya metin_esit(a, "tam16") veya metin_esit(a, "tam32")
         veya metin_esit(a, "tam64") veya metin_esit(a, "dtam8") veya metin_esit(a, "dtam16")
         veya metin_esit(a, "dtam32") veya metin_esit(a, "dtam64") veya metin_esit(a, "kesirli32")
-        veya metin_esit(a, "kesirli64") veya metin_esit(a, "karakter") veya metin_esit(a, "mantıksal");
+        veya metin_esit(a, "kesirli64") veya metin_esit(a, "karakter") veya metin_esit(a, "mantıksal") veya tutamac_mi(a);
 }
 işlev ds_tip_skaler(p: &değişken Ayr, t: tam32) -> mantıksal {
     eğer t < 0 { ver yanlış; }
@@ -17328,7 +17320,7 @@ işlev th_sinif(p: &değişken Ayr, t: tam32) -> tam32 {
              veya metin_esit(ad, "tam64") veya metin_esit(ad, "dtam8") veya metin_esit(ad, "dtam16")
              veya metin_esit(ad, "dtam32") veya metin_esit(ad, "dtam64") veya metin_esit(ad, "kesirli32")
              veya metin_esit(ad, "kesirli64") veya metin_esit(ad, "karakter") veya metin_esit(ad, "mantıksal")
-             veya metin_esit(ad, "boş") veya metin_esit(ad, "bos") { ver 0; }
+             veya metin_esit(ad, "boş") veya metin_esit(ad, "bos") veya tutamac_mi(ad) { ver 0; }
         eğer metin_esit(ad, "metin") { ver 1; }
     }
     eğer th_generic_mi(p, ad) { ver 0 - 1; }
@@ -18951,6 +18943,7 @@ işlev builtin_ekle(p: &değişken Ayr) -> tam32 {
     g_ekle(p, "metin_buyuk_tr"); g_ekle(p, "metin_kucuk_ascii"); g_ekle(p, "metin_buyuk_ascii");
     g_ekle(p, "metin_yer_degistir");
     g_ekle(p, "metin_baytlari"); g_ekle(p, "metin_baytlardan");   // [H0]
+    g_ekle(p, "metin_gecerli");   // [D-1205]
     g_ekle(p, "dizi_olustur"); g_ekle(p, "dizi_ekle"); g_ekle(p, "dizi_al");
     g_ekle(p, "dizi_yaz"); g_ekle(p, "dizi_boyut"); g_ekle(p, "dizi_kapasite");
     g_ekle(p, "dizi_kapasite_ayarla");
@@ -20754,6 +20747,7 @@ işlev ozel_yerlesik_donus(p: &değişken Ayr, idx: tam32, fad: metin) -> metin 
     eğer metin_esit(fad, "mmio_oku32") { ver "tam32"; }
     eğer metin_esit(fad, "mmio_oku64") { ver "tam64"; }
     eğer mmio_yaz_mi(fad) veya metin_esit(fad, "kanal_gönder") veya metin_esit(fad, "geri_al") { ver "boş"; }   // [D-1197]
+    eğer metin_esit(fad, "soket_baglan") { ver "SoketTutamacı"; }   // [D-1206] tipsizdi: `m: metin = soket_baglan(..)` geçiyordu
     eğer dizi_al(p.a_cs, idx) != 2 { ver "?"; }
     değişken a: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1);
     eğer metin_esit(fad, "dondur") {
@@ -21064,7 +21058,13 @@ işlev tip_bos_mu(t: metin) -> mantıksal {
 }
 işlev bilinen_skaler_mi(t: metin) -> mantıksal {
     ver sayisal_mi(t) veya metin_esit(t, "mantıksal") veya metin_esit(t, "metin")
-      veya metin_esit(t, "karakter") veya tip_bos_mu(t);
+      veya metin_esit(t, "karakter") veya tip_bos_mu(t) veya tutamac_mi(t);
+}
+// [D-1205] Çalışma zamanı tutamaçlarının tipleri (`kilit_olustur`, `dosya_ac` ... sonucu). Opaktır: literali, alanı, dönüşümü ve
+// eşitliği yoktur. IR'da nesilli i64'tür (runtime/kdl_runtime.c); belleği göstermez, bölge çözümlemesi izlemez.
+işlev tutamac_mi(t: metin) -> mantıksal {
+    ver metin_biter(t, "Tutamacı") ve (metin_esit(t, "KilitTutamacı") veya metin_esit(t, "SemaforTutamacı") veya metin_esit(t, "BariyerTutamacı")
+      veya metin_esit(t, "SoketTutamacı") veya metin_esit(t, "DosyaTutamacı"));
 }
 // Aritmetik ikili op mu? (C kontrol_ikili_sayisal — T003 sol/sag sayısal ister.)
 işlev aritmetik_mi(op: metin) -> mantıksal {
@@ -21180,6 +21180,7 @@ işlev yerlesik_imzalari_kur(p: &değişken Ayr) -> tam32 {
     yerlesik_ekle(p, "metin_baslar", "mantıksal", ["metin", "metin"]);
     yerlesik_ekle(p, "metin_biter", "mantıksal", ["metin", "metin"]);
     yerlesik_ekle(p, "metin_kirp", "metin", ["metin"]);
+    yerlesik_ekle(p, "metin_gecerli", "mantıksal", ["metin"]);   // [D-1205] okuma başarısızlığı (NULL) mı
     yerlesik_ekle(p, "metin_yer_degistir", "metin", ["metin", "metin", "metin"]);
     yerlesik_ekle(p, "yazdir_tam", "boş", ["tam32"]);
     yerlesik_ekle(p, "yazdir_tam64", "boş", ["tam64"]);
@@ -21197,30 +21198,30 @@ işlev yerlesik_imzalari_kur(p: &değişken Ayr) -> tam32 {
     yerlesik_ekle(p, "yazdir_karakter", "boş", ["karakter"]);
     yerlesik_ekle(p, "yaz_karakter", "boş", ["karakter"]);
     yerlesik_ekle(p, "oku_karakter", "karakter", bos);
-    yerlesik_ekle(p, "dosya_ac", "metin", ["metin", "metin"]);
+    yerlesik_ekle(p, "dosya_ac", "DosyaTutamacı", ["metin", "metin"]);
     yerlesik_ekle(p, "dosya_oku", "metin", ["metin"]);
-    yerlesik_ekle(p, "dosya_yaz", "tam32", ["metin", "metin"]);
-    yerlesik_ekle(p, "dosya_kapat", "boş", ["metin"]);
-    yerlesik_ekle(p, "dosya_gecerli", "mantıksal", ["metin"]);   // [D-449]
-    yerlesik_ekle(p, "dosya_gecersiz", "metin", bos);   // [D-449]
+    yerlesik_ekle(p, "dosya_yaz", "tam32", ["DosyaTutamacı", "metin"]);
+    yerlesik_ekle(p, "dosya_kapat", "boş", ["DosyaTutamacı"]);
+    yerlesik_ekle(p, "dosya_gecerli", "mantıksal", ["DosyaTutamacı"]);   // [D-449]
+    yerlesik_ekle(p, "dosya_gecersiz", "DosyaTutamacı", bos);   // [D-449]
     yerlesik_ekle(p, "os_rastgele", "dtam64", bos);   // [D-713]
-    yerlesik_ekle(p, "kilit_olustur", "metin", bos);   // [D-455]
+    yerlesik_ekle(p, "kilit_olustur", "KilitTutamacı", bos);   // [D-455]
     yerlesik_ekle(p, "bölge_bu", "*tam8", bos);   // [D-938]
-    yerlesik_ekle(p, "kilit_al", "boş", ["metin"]);   // [D-455]
-    yerlesik_ekle(p, "kilit_birak", "boş", ["metin"]);   // [D-455]
-    yerlesik_ekle(p, "kilit_yok", "boş", ["metin"]);   // [D-455]
-    yerlesik_ekle(p, "semafor_olustur", "metin", ["tam32"]);   // [D-456]
-    yerlesik_ekle(p, "semafor_al", "boş", ["metin"]);   // [D-456]
-    yerlesik_ekle(p, "semafor_birak", "boş", ["metin"]);   // [D-456]
-    yerlesik_ekle(p, "semafor_yok", "boş", ["metin"]);   // [D-456]
-    yerlesik_ekle(p, "bariyer_olustur", "metin", ["tam32"]);   // [D-456]
-    yerlesik_ekle(p, "bariyer_bekle", "boş", ["metin"]);   // [D-456]
-    yerlesik_ekle(p, "bariyer_yok", "boş", ["metin"]);   // [D-456]
-    yerlesik_ekle(p, "soket_gonder", "tam32", ["metin", "metin"]);   // [D-466]
-    yerlesik_ekle(p, "soket_al", "metin", ["metin", "tam32"]);   // [D-466]
-    yerlesik_ekle(p, "soket_kapat", "tam32", ["metin"]);   // [D-466]
-    yerlesik_ekle(p, "soket_gecerli", "mantıksal", ["metin"]);   // [D-466]
-    yerlesik_ekle(p, "soket_zaman_asimi", "tam32", ["metin", "tam32"]);   // [D-470]
+    yerlesik_ekle(p, "kilit_al", "boş", ["KilitTutamacı"]);   // [D-455]
+    yerlesik_ekle(p, "kilit_birak", "boş", ["KilitTutamacı"]);   // [D-455]
+    yerlesik_ekle(p, "kilit_yok", "boş", ["KilitTutamacı"]);   // [D-455]
+    yerlesik_ekle(p, "semafor_olustur", "SemaforTutamacı", ["tam32"]);   // [D-456]
+    yerlesik_ekle(p, "semafor_al", "boş", ["SemaforTutamacı"]);   // [D-456]
+    yerlesik_ekle(p, "semafor_birak", "boş", ["SemaforTutamacı"]);   // [D-456]
+    yerlesik_ekle(p, "semafor_yok", "boş", ["SemaforTutamacı"]);   // [D-456]
+    yerlesik_ekle(p, "bariyer_olustur", "BariyerTutamacı", ["tam32"]);   // [D-456]
+    yerlesik_ekle(p, "bariyer_bekle", "boş", ["BariyerTutamacı"]);   // [D-456]
+    yerlesik_ekle(p, "bariyer_yok", "boş", ["BariyerTutamacı"]);   // [D-456]
+    yerlesik_ekle(p, "soket_gonder", "tam32", ["SoketTutamacı", "metin"]);   // [D-466]
+    yerlesik_ekle(p, "soket_al", "metin", ["SoketTutamacı", "tam32"]);   // [D-466]
+    yerlesik_ekle(p, "soket_kapat", "tam32", ["SoketTutamacı"]);   // [D-466]
+    yerlesik_ekle(p, "soket_gecerli", "mantıksal", ["SoketTutamacı"]);   // [D-466]
+    yerlesik_ekle(p, "soket_zaman_asimi", "tam32", ["SoketTutamacı", "tam32"]);   // [D-470]
     yerlesik_ekle(p, "soket_zaman_asti", "mantıksal", bos);   // [D-470]
     yerlesik_ekle(p, "kesirli_metin", "metin", ["kesirli64"]);   // [D-457]
     yerlesik_ekle(p, "kod_metin", "metin", ["tam32"]);   // [D-458]
@@ -21235,8 +21236,8 @@ işlev yerlesik_imzalari_kur(p: &değişken Ayr) -> tam32 {
     yerlesik_ekle(p, "dosya_yeniden_adlandir", "tam32", ["metin", "metin"]);
     yerlesik_ekle(p, "dosya_boyut", "tam64", ["metin"]);
     // [D-804] D5g bayt G/C + dizin (C src/tip_kontrol.c EKLE_BUILTIN aynası).
-    yerlesik_ekle(p, "dosya_bayt_oku", "tam32", ["metin"]);
-    yerlesik_ekle(p, "dosya_bayt_yaz", "tam32", ["metin", "tam32"]);
+    yerlesik_ekle(p, "dosya_bayt_oku", "tam32", ["DosyaTutamacı"]);
+    yerlesik_ekle(p, "dosya_bayt_yaz", "tam32", ["DosyaTutamacı", "tam32"]);
     yerlesik_ekle(p, "dosya_dizin_olustur", "tam32", ["metin"]);
     yerlesik_ekle(p, "dosya_dizin_sil", "tam32", ["metin"]);
     yerlesik_ekle(p, "dosya_dizin_var_mi", "mantıksal", ["metin"]);
@@ -23895,7 +23896,7 @@ işlev esitlik_onerisi(p: &değişken Ayr, t: metin) -> metin {
     eğer yapi_var_mi(p, a) { ver "alanlari tek tek karsilastirin"; }
     eğer cesit_var_mi(p, a) { eğer cesit_enum_mi(p, a) { ver ""; } ver "'eşleş' ile ayirin"; }   // yüksüz çeşit tek sayıdır
     eğer metin_esit(a, "tekkez") { ver "'kullan(..)' ile acip ic degeri karsilastirin"; }   // [D-1185] tüketmeden okurdu
-    eğer ay_metin_listede(["görev", "kanal", "gönderen", "alan", "yetki"], a) { ver "tutamaclarin esitligi yoktur"; }
+    eğer tutamac_mi(a) veya ay_metin_listede(["görev", "kanal", "gönderen", "alan", "yetki"], a) { ver "tutamaclarin esitligi yoktur"; }
     ver "";
 }
 // Tam tip dizgisi kullanıcının yazdığı gibi: `Dizi<%T>` → `Dizi<T>`, `Kutu<#` → `Kutu`, `K$lib` → `K`.
@@ -23923,7 +23924,9 @@ işlev t053_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer (metin_esit(op, "==") veya metin_esit(op, "!=")) == yanlış { ver 0; }
     değişken i: tam32 = 0;
     // Bir yan skalerse öteki de öyledir (değilse T001 basıldı).
-    eğer bilinen_skaler_mi(ifade_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)), "?")) veya bilinen_skaler_mi(ifade_tip(p, son_cocuk(p, idx), "?")) { ver 0; }
+    değişken bt: metin = ifade_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)), "?");
+    değişken it: metin = ifade_tip(p, son_cocuk(p, idx), "?");
+    eğer (bilinen_skaler_mi(bt) veya bilinen_skaler_mi(it)) ve ((tutamac_mi(bt) veya tutamac_mi(it)) == yanlış) { ver 0; }
     iken i < 2 {
         değişken n: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + i);
         değişken t: metin = tam_ifade(p, n);
@@ -32049,11 +32052,18 @@ işlev etkin_kind(p: &değişken Ayr, c: tam32) -> metin {
     }
     ver ad;
 }
+// [D-1205] Temel tip adı yapı/çeşit adı olamaz: ad her kullanımda yine temel tipi seçiyordu.
+işlev temel_ad_kontrol(p: &değişken Ayr, c: tam32) -> mantıksal {
+    eğer (bilinen_skaler_mi(tanim_adi(p, c)) ve metin_esit(dup_kod(p, c), "T026")) == yanlış { ver yanlış; }
+    sekil_hata(p, disa_ac(p, c), "T026");
+    ver doğru;
+}
 // Bir tanımı paylaşılan `gor` kümesine göre çift-tanım kontrol et + ekle.
 // [D-987] `gt`: `gor`un karma dizini (üye sayısına göre baştan boyutlu; doğrusal tarama kareseldi).
 işlev dup_isle(p: &değişken Ayr, gor: Dizi<metin>, gt: Dizi<tam32>, c: tam32) -> tam32 {
     değişken nm: metin = tanim_adi(p, c);
     eğer metin_esit(nm, "") { ver 0; }
+    eğer temel_ad_kontrol(p, c) { ver 0; }
     eğer kh_ara(gor, gt, dizi_boyut(gt), nm) >= 0 {
         dizi_ekle(p.th_kod, dup_kod(p, c));
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, c));
@@ -32138,6 +32148,7 @@ işlev ayrilmis_uye_kontrol(p: &değişken Ayr, m: tam32) -> tam32 {
         değişken c: tam32 = dizi_al(p.cocuk, cb + i);
         değişken k: metin = etkin_kind(p, c);
         eğer metin_esit(k, "ISLEV") { ayrilmis_islev_kontrol(p, c); }
+        temel_ad_kontrol(p, c);
         eğer metin_esit(k, "KURESEL") { kuresel_kisit_kontrol(p, c); }   // [D-1034] modülde sorulmuyordu: `k = f(3)` sessizce 0 oluyordu
         eğer metin_esit(k, "MODUL") { ayrilmis_uye_kontrol(p, disa_ac(p, c)); }
         i = i + 1;
@@ -32304,6 +32315,12 @@ işlev lr002_kontrol(p: &değişken Ayr, kok: tam32) -> tam32 {
 // [D-1063] C98-004: `metin` NUL ile biter; `dosya_oku` NUL'dan sonrasını sessizce atıyordu (gerisi denetlenmeden "OK").
 // Boyu tutmayan (NUL'lu), boyu bilinmeyen (boru) dosya ve standart girdi bayt bayt okunur; NUL, UTF-8'de geçersiz olan
 // C0 80 çiftine çevrilir ve sözcükleyici onu yerinde L013 ile reddeder. Yarıda kesilen okuma da aynı yoldan ret olur.
+// Okunamayan dizin/dosya NULL metin verir. `metin_gecerli`nin karşılığı; tohum derleyici o yerleşiği bilmez.
+işlev metin_adresi(m: metin) -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { değişken q: *tam64 = (&m) olarak *tam64; a = *q; }
+    ver a;
+}
 işlev nul_isareti() -> metin { ver metin_baytlardan([192 olarak tam8, 128 olarak tam8], 0, 2); }
 işlev bayt_ekle_nul(o: Dizi<tam8>, c: tam32) -> tam32 {
     eğer c != 0 { dizi_ekle(o, c olarak tam8); ver 0; }
@@ -32316,7 +32333,7 @@ işlev dosya_metni(yol: metin) -> metin {
         değişken s: metin = dosya_oku(yol);
         eğer dosya_boyut(yol) == (metin_uzunluk(s) olarak tam64) { ver s; }
     }
-    değişken h: metin = dosya_ac(yol, "okuma");
+    değişken h = dosya_ac(yol, "okuma");
     eğer dosya_gecerli(h) == yanlış { ver ""; }
     değişken o: Dizi<tam8> = [];
     değişken c: tam32 = dosya_bayt_oku(h);
@@ -36077,7 +36094,7 @@ işlev ls_degistir(j: &değişken LsJ, prm: tam32, eski: metin) -> metin {
 // ---- Döngü ----
 // Bir ileti gövdesi (başında "+"); akış bittiyse "-".
 işlev ls_oku() -> metin {
-    değişken h: metin = dosya_ac("-", "okuma");
+    değişken h = dosya_ac("-", "okuma");
     değişken uz: tam32 = 0 - 1;
     değişken baslik: mantıksal = doğru;
     iken baslik {
@@ -36280,7 +36297,7 @@ işlev kaynak_yok(yol: metin) -> tam32 {
         eğer dosya_dizin_var_mi(diz) == yanlış {
             m = metin_birlestir(m, metin_birlestir(metin_birlestir(" yok ('", diz), "' dizini bulunamadi). Yolu ve calisma dizinini denetleyin."));
         }
-        değilse eğer dosya_gecerli(l) == yanlış { m = metin_birlestir(m, " acilamadi. Dizinin ve dosyanin okuma iznini denetleyin."); }
+        değilse eğer metin_adresi(l) == 0 { m = metin_birlestir(m, " acilamadi. Dizinin ve dosyanin okuma iznini denetleyin."); }
         değilse eğer metin_icerir(metin_birlestir(metin_birlestir("/", l), "/"), metin_birlestir(metin_birlestir("/", ad), "/")) {
             m = metin_birlestir(m, " var ama acilamadi. Okuma iznini denetleyin.");
         }
