@@ -1414,6 +1414,7 @@ test/check_korpus/tc164_01_birlesme_red.kem	4fc5b4fbdefa82bd4ecb52ae602fb59a6f79
 test/check_korpus/tc165_01_vektor_dizin_red.kem	7735920be31acb819af88f34e32c30e8ab27da57324d477db94baaae9869e3bb	tanı	-	-	["T008:5:50","T008:6:37","T008:7:55","T008:8:73","T008:9:61","T008:10:36","T008:11:38","T008:12:62","T008:13:53","T008:14:49","T007:15:55","T027:16:36"]	-
 test/check_korpus/tc165_02_vektor_dizin_kabul.kem	d3974b27bf98022594369bc79b4bf7e92dd0a381e178154a99d8c6ddbe9cd823	tanı	-	-	["OK"]	-
 test/check_korpus/tc166_01_ic_ice_generic_literal.kem	1138a5ae8f72be01f326381d0df9c93f59277e4d246cac26c0dc6644477e216b	tanı	-	-	["T013:13:24","T013:14:24","T013:15:21","T013:16:25","T013:17:25"]	-
+test/check_korpus/tc167_01_generic_serit_sayisi_red.kem	4d96b3ce5c6d82ae7493cc0834d267070adce439889c18c99ba4e9f84c8ae0e3	tanı	-	-	["V002:7:17","V002:7:40","V002:8:18","V002:2:16","V002:4:22","V002:5:16","V002:5:41","V002:6:23","V002:9:13","V002:3:40"]	-
 test/check_korpus/tc169_01_generic_goz_atama.kem	76d65b9025022b857dd91d9836354f0944d21682119101234c248eab0e864cbb	tanı	-	-	["T001:3:18"]	-
 test/check_korpus/tc169_02_generic_alan_gozu_atama.kem	9cc191dc5fd2990f7958db306ebbd3ea42ef66c0ce5069ee042e49f362bcbf97	tanı	-	-	["T001:3:34"]	-
 test/check_korpus/tc169_03_kendin_atama.kem	88cf1bb94f99190908534b3ca1169effe8ef53aa774fe1848337a4d14d524164	tanı	-	-	["T001:3:31"]	-

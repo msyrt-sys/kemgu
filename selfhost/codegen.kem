@@ -19525,14 +19525,22 @@ işlev vek_dugum_kodu(p: &değişken Ayr, tn: tam32) -> tam32 {
         ver 3;
     }
     eğer vek_eleman_uygun_mu(e) == yanlış { ver 1; }
-    değişken n: metin = dizi_al(p.a_deg, tn);
-    eğer metin_esit(n, "2") veya metin_esit(n, "4") veya metin_esit(n, "8")
-      veya metin_esit(n, "16") veya metin_esit(n, "32") veya metin_esit(n, "64") { ver 0; }
+    eğer vek_serit_sayisi_mi(dizi_al(p.a_deg, tn)) { ver 0; }
     ver 2;
+}
+işlev vek_serit_sayisi_mi(n: metin) -> mantıksal {
+    ver metin_esit(n, "2") veya metin_esit(n, "4") veya metin_esit(n, "8")
+      veya metin_esit(n, "16") veya metin_esit(n, "32") veya metin_esit(n, "64");
 }
 işlev vek_tip_kontrol(p: &değişken Ayr, tn: tam32) -> tam32 {
     değişken k: tam32 = vek_dugum_kodu(p, tn);
-    eğer (k == 3) ve (dizi_al(p.a_cs, tn) > 0) { serit_iste(p, tam_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tn)))); }
+    eğer (k == 3) ve (dizi_al(p.a_cs, tn) > 0) {
+        değişken e: metin = tam_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tn)));
+        serit_iste(p, e);
+        değişken en: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, tn));
+        değişken par: mantıksal = (dizi_al(p.a_tk, en) == TK_TIP_BASIT) ve (p.tpg_acik == 1) ve ay_metin_listede(p.tpg, dizi_al(p.a_deg, en));   // yapı alanı, `çeşit` yükü
+        eğer (par veya metin_baslar(e, "%")) ve (vek_serit_sayisi_mi(dizi_al(p.a_deg, tn)) == yanlış) { k = 2; }   // [D-1153] `vektör<T, 3>`: şerit sayısı T'yi beklemez
+    }
     eğer k == 1 { ver sekil_hata(p, tn, "V001"); }
     eğer k == 2 { ver sekil_hata(p, tn, "V002"); }
     ver 0;
