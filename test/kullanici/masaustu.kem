@@ -6159,6 +6159,9 @@ işlev belge_kaydet_goster(b: &değişken MasaBelge,is: tam64) {
         b.gecmis.kayitli=b.gecmis.surum; b.t.kirli=yanlış; b.ileti="Kaydedildi";
         masa_son_dosya_ekle(b.yol);
     }
+    değilse eğer sonuc== -28 { b.ileti="Yer açıp Ctrl+S ile kaydedin"; }
+    değilse eğer sonuc== -12 { b.ileti="Bellek az. Pencere kapatın"; }
+    değilse eğer sonuc== -2 { b.ileti="Dizini denetleyip kaydedin"; }
     değilse { b.ileti=metin_birlestir("Kaydetme hatası ",tam_metin(sonuc)); }
 }
 işlev belge_uzanti(yol: metin,uzanti: metin) -> mantıksal {

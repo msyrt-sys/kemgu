@@ -113,3 +113,22 @@ A/B güncellemesi ayrı bir yoldur. Yerel sınama sunucusundan alınan
 imzalı aday B'ye yerleşir. Sağlıklı açılış durum kaydını onaylar.
 Bozuk adayla iki denemeden sonra EFI, A'ya dönüşü kaydeder. Kâhin
 `YUVA-B.DAT` ve iki çekirdeği imajdan okuyarak sonucu sınar.
+
+## Sık karşılaşılan sorunlar
+
+Seri konsoldaki satırı aşağıda bul. İlk üç deneme ağ kartı, görüntü
+aygıtı ve klavye olmadan da kabuğa ulaşır. İmza hatasında açılış durur.
+Bellek hatasında RAM diski yüklenmez.
+
+| Belirti | Konsol satırı |
+|---|---|
+| Ağ yok | `Ag karti yok. Ag icin desteklenen bir kart ekleyip yeniden baslatin.` |
+| Ekran modu yok | `Ekran kipi yok. Seri konsolu kullanin veya UEFI grafik kipini etkinlestirin.` |
+| USB klavye yok | `KABUK UYARI klavye yok; seri konsol girdisi` |
+| İmza uymuyor | `EFI HATA AG IMZA. EFI ve KGU dosyalarini ayni guvenilir paketten yenileyin.` |
+| Bellek yetmiyor | `RAMDISK RED bellek. Sanal makineye 512 MiB RAM ayirin.` |
+
+QEMU'da ekran için `-vga std`, USB klavye için xHCI denetleyicisine
+bağlı `-device usb-kbd,bus=x.0` kullan. Ağsız USB denemesinde ağ uyarısı
+beklenir. PXE'yi yalnız ayrı sanal ağda dene. Paketleri yenilerken imza
+denetimini açık tut ve aynı sürümün RAM diskini de al.

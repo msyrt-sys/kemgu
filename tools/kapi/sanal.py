@@ -14,9 +14,10 @@ BLOK = re.compile(r"^<!-- (sanal|konuk) (\w+) -->\n```(bash|text)\n(.*?)\n```$",
 def tarif(yol=KILAVUZ):
     metin = yol.read_text(encoding="utf-8")
     bulunan = BLOK.findall(metin)
-    beklenen = [("sanal", ad, "bash") for ad in ("paket", "imaj", "dizin", "arm", "x86")]
-    beklenen += [("konuk", ad, "text") for ad in ("arm", "x86")]
-    if sorted(x[:3] for x in bulunan) != sorted(beklenen) or metin.count("```") != 2*len(beklenen):
+    beklenen = [("sanal", ad, "bash") for ad in ("paket", "imaj", "dizin")]
+    for ad in ("arm", "x86"):
+        beklenen.extend([("sanal", ad, "bash"), ("konuk", ad, "text")])
+    if [x[:3] for x in bulunan] != beklenen or metin.count("```") != 2*len(beklenen):
         raise ValueError("Sanal makine blokları eksik, tekrarlı veya işaretsiz")
     kod = {(tur, ad): s for tur, ad, _, s in bulunan}
     if kod["sanal", "imaj"] != "make kurulum_imajlari" or kod["sanal", "dizin"] != "read -r D":
@@ -28,6 +29,16 @@ def tarif(yol=KILAVUZ):
                                            "device-tree-compiler dosfstools mtools gdisk util-linux time".split())):
         raise ValueError("Sanal makine paketleri eksik")
     return kod
+
+
+def atlananlar(ad, kod):
+    fiziksel = KILAVUZ.with_name("donanim.md").read_text(encoding="utf-8")
+    bloklar = re.findall(r"^<!-- fiziksel (\w+) -->\n```bash\n(.+?)\n```$", fiziksel, re.M | re.S)
+    if not bloklar or fiziksel.count("```") != 2*len(bloklar):
+        raise ValueError("Fiziksel komut işaretsiz veya eksik")
+    paketler = [kod[ad, "paket"], tarif()["sanal", "paket"]]
+    print("ATLANDI yönetici", len(paketler), [k.split()[0] for k in paketler],
+          "gerçek aygıt", len(bloklar), [k for k, _ in bloklar], flush=True)
 
 
 def klon_ortami():
@@ -50,9 +61,9 @@ def imaj_dizini(depo, cikti):
     return yollar[0]
 
 
-def imaj(depo):
-    kod = tarif()
-    ortam = klon_ortami()
+def imaj(depo, temel):
+    kod = tarif(depo / "belgeler/kurulum/qemu.md")
+    ortam = dict(temel, PATH=klon_ortami()["PATH"])
     sonuc = subprocess.run(shlex.split(kod["sanal", "imaj"]), cwd=depo, env=ortam,
                            stdout=subprocess.PIPE, text=True, encoding="utf-8")
     if sonuc.returncode:
@@ -60,14 +71,14 @@ def imaj(depo):
         sonuc.check_returncode()
     dizin = imaj_dizini(depo, sonuc.stdout)
     oku = kod["sanal", "dizin"] + ' && printf "%s" "$D"'
-    d = subprocess.check_output(["bash", "-c", oku], input=dizin+"\n", text=True, cwd=depo)
+    d = subprocess.check_output(["bash", "-c", oku], input=dizin+"\n", text=True, cwd=depo, env=ortam)
     if Path(d).resolve().parent != depo / "build":
         raise ValueError("İmaj dizini build dışında")
     print("Temiz kopyada imajlar ve sanal PXE hazır", flush=True)
-    subprocess.run([sys.executable, "-B", KOK / "tools/kapi/konak.py", "x86_64",
+    subprocess.run([sys.executable, "-B", depo / "tools/kapi/konak.py", "x86_64",
                     "tests/qemu", "tests/drivers/uart", "tests/drivers/disk", "tests/drivers/ag",
                     "tools/codex", "tools/kapi", "tools/belge",
-                    "--", Path(__file__).resolve(), d], cwd=depo, env=ortam, check=True)
+                    "--", "tools/kapi/sanal.py", d], cwd=depo, env=ortam, check=True)
 
 
 def komut(kod, ad, w):

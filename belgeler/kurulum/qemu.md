@@ -9,6 +9,15 @@ zamanına ve OVMF'nin 4 MiB dosyalarına ihtiyacın var. Ubuntu'da ek paketleri 
 sudo apt-get install qemu-system-arm qemu-system-x86 qemu-system-gui libclang-rt-dev python3-cryptography python3-pil device-tree-compiler dosfstools mtools gdisk util-linux time
 ```
 
+Prova sırasında QMP ekranı denetler ve tuşları gönderir. Etkileşimli
+pencere yerine görüntüsüz QEMU ve ayrı bir seri uç kullanılır.
+ARM64 kabuğunda önce [seri komutları](../kullanici/arm.md) ve
+`echo merhaba` komutunu dene. `yaz /ev/not.txt ilk` ile dosya oluştur,
+`cat /ev/not.txt` ile oku. `yaz /ev/not.txt son` komutu `HATA var`
+döndürür. İlk metni tekrar oku. `echo son > /ev/not.txt` ile değiştirip
+aynı dosyayı yeniden oku. x86_64 üzerinde kapatmadan önce ilk oturumu
+ve komut dizinindeki yardım sorgularını çalıştır.
+
 ## İmajları hazırla
 
 <!-- sanal imaj -->

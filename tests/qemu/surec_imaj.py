@@ -12,13 +12,20 @@ GUNLUK = "Ağaç ve İş\n".encode()
 BUYUK = "bir iki\nüç dört beş\n".encode() * 11000
 
 
-def dosyali_fat(yol, dizinler, *, sektor=FAT_LEN):
-    buf = fat_taban(toplam=sektor)
+def dosyali_fat(yol, dizinler, *, sektor=FAT_LEN, bos_taban=None):
+    buf = fat_taban(toplam=sektor) if bos_taban is None else bos_taban
     ayr, = struct.unpack_from("<H", buf, 14)
     fs, = struct.unpack_from("<I", buf, 36)
     toplam, = struct.unpack_from("<I", buf, 32)
     ilk = ayr + 2 * fs
     gel, = struct.unpack_from("<I", buf, SEKTOR + 492)
+
+    if bos_taban is not None:
+        # Yeni biçimlendirilmiş Pi bölümünde tek dolu küme kök dizindir.
+        if (len(buf) != toplam*SEKTOR or buf[13] != 1 or buf[16] != 2 or
+                struct.unpack_from("<I", buf, 44)[0] != 2 or gel not in (2, 3)):
+            raise ValueError("Beklenmeyen FAT32 tabanı")
+        gel = 3
 
     def konum(kume):
         return (ilk + kume - 2) * SEKTOR
@@ -72,6 +79,9 @@ def dosyali_fat(yol, dizinler, *, sektor=FAT_LEN):
             alias = f"F{i + 1:07d}"
             uzanti = ad.rsplit(".", 1)[-1].upper()[:3].ljust(3)
             kume = zincir(data) if data else 0
+            # Pi yazılımı config.txt ve kernel8.img için kısa ad da okuyabilir.
+            if bos_taban is not None and len(ad.split(".")[0]) <= 8:
+                alias = ad.split(".")[0].upper().ljust(8)
             girdiler += uzun(ad, (alias + uzanti).encode("ascii"), kume, len(data))
         if not dizin:
             if kok_son + len(girdiler) >= konum(3):

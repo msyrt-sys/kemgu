@@ -31,7 +31,7 @@ def oku(yol=GIRIS):
     bloklar = BLOK.findall(metin)
     sira = [(a, b) for a in PAKET for b in ("paket", "derle")] + [("ortak", "sunucu")]
     if ([(a, b) for a, b, _ in bloklar] != sira
-            or metin.count("```bash") != len(bloklar) or metin.count("<!-- kurulum ") != len(bloklar)):
+            or metin.count("```") != 2*len(bloklar) or metin.count("<!-- kurulum ") != len(bloklar)):
         raise ValueError(f"{yol}: kurulum blokları eksik, işaretsiz veya yinelenmiş")
     kod = {(a, b): c for a, b, c in bloklar}
     ci = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
@@ -94,6 +94,7 @@ def sinama():
     Path("build").mkdir(exist_ok=True)
     # QMP için 107 bayt var. İç içe klon/araç dizinleri yerine iki kardeş kullan.
     with (tempfile.TemporaryDirectory(dir="build", prefix="") as td,
+          tempfile.TemporaryDirectory(dir="build", prefix="ev-") as ev,
           tempfile.TemporaryDirectory(dir="build", prefix="arac-") as bin_yolu):
         depo = Path(td).resolve()
         arac = Path(bin_yolu).resolve()
@@ -109,12 +110,22 @@ def sinama():
                     dizinler.setdefault(str(Path(hedef).parent))
                 else:
                     (arac / isim).symlink_to(hedef)
-        subprocess.run(["git", "clone", "--local", "--quiet", ".", depo], check=True)
+        ev = Path(ev).resolve()
+        if any(ev.iterdir()):
+            raise ValueError("Ev dizini boş değil")
+        temel = {k: os.environ[k] for k in ("SystemRoot", "TEMP", "TMP", "MSYSTEM") if k in os.environ}
+        temel.update(HOME=str(ev), USERPROFILE=str(ev), LANG="C.UTF-8", PYTHONUTF8="1")
+        subprocess.run(["git", "clone", "--no-hardlinks", "--quiet", ".", depo],
+                       env=dict(temel, PATH=os.environ["PATH"]), check=True)
+        # Belgeyle denetleyicinin aynı sürümünü çalıştır. Kirli ağaçtan adım aktarma.
+        for yol in (GIRIS, KILAVUZ, Path("README.md"), Path("belgeler/kurulum/qemu.md"),
+                    Path("belgeler/kurulum/donanim.md")):
+            if yol.read_bytes() != (depo / yol).read_bytes():
+                raise ValueError(f"Yerel klonda farklı kılavuz: {yol}")
+        sanal.atlananlar(ad, kod)
         if (depo / "build").exists():
             raise ValueError("Temiz klonda build dizini var")
-        ortam = {k: os.environ[k] for k in ("HOME", "SystemRoot", "TEMP", "TMP", "MSYSTEM")
-                 if k in os.environ}
-        ortam.update(PATH=os.pathsep.join(dizinler), LANG="C.UTF-8", PYTHONUTF8="1")
+        ortam = dict(temel, PATH=os.pathsep.join(dizinler))
 
         def kos(komut):
             return subprocess.run([bash, "--noprofile", "--norc", "-eu", "-o", "pipefail", "-c", komut],
@@ -137,7 +148,7 @@ def sinama():
         print(f"Temiz klon {ad}: tohum → ilk.kem → 42, 21 ve LSP", flush=True)
         if (os.name != "nt" and shutil.which("qemu-system-aarch64") and
                 shutil.which("qemu-system-x86_64") and Path("/usr/share/OVMF/OVMF_CODE_4M.fd").is_file()):
-            sanal.imaj(depo)
+            sanal.imaj(depo, temel)
         else:
             print("ATLANDI: iki QEMU ve OVMF gerektiren grafik oturumları")
 

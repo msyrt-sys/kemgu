@@ -829,7 +829,12 @@ add $0, $0, :lo12:ael_isci"# çıktı("=r",&a) } }
         değişken d: tam64=kg_oku64(r+144);
         değişken kutu: tam64=kg_oku64(d+88);
         eğer kutu!=0 {
-            iken kas_edin(kutu+264)!=0 { }
+            // Kısa hizmet çağrılarında her turda UART yazmacına gitme.
+            değişken ara: tam32=0;
+            iken kas_edin(kutu+264)!=0 {
+                ara=ara+1;
+                eğer ara==256 { av_ap_girdi(); ara=0; }
+            }
             kg_yaz64(d+88,0);
         }
         kg_yaz64(r+16,0); kg_yaz64(r+24,1);

@@ -18,7 +18,7 @@ from surec_imaj import dosyali_fat
 
 @contextmanager
 def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=None, salt_okunur=False,
-             ag=('-nic', 'none'), firmware=None, isaret=ISTEM):
+             ag=('-nic', 'none'), firmware=None, isaret=ISTEM, acilista=None):
     w.mkdir()
     if disk is None:
         esp, veri, disk = (w / ad for ad in ('esp.fat', 'veri.fat', 'disk.img'))
@@ -35,14 +35,23 @@ def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=No
                   '-drive', f'file={disk},format=raw,if=none,id=d0{salt}',
                   '-device', 'virtio-blk-device,drive=d0', '-serial', 'stdio',
                   *(['-device', 'ramfb'] if aygit else []), *ek])
+    if acilista is not None:
+        argv.append('-S')
     with seri.open('wb') as f:
         bas = monotonic_ns()
         with qemu_ac(argv, stdin=subprocess.PIPE, stdout=f) as p:
             c = ArmKabuk(seri, p)
-            c.bekle(isaret)
-            olcum = (monotonic_ns()-bas)/1e6
+            if acilista is None:
+                c.bekle(isaret)
+                olcum = (monotonic_ns()-bas)/1e6
             with qmp_baglan(soket, p) as sock, sock.makefile('wb', buffering=0) as fw, sock.makefile('rb') as fr:
-                yield c, Qmp(fw, fr), olcum
+                q = Qmp(fw, fr)
+                if acilista is not None:
+                    acilista(q)
+                    q.call('cont')
+                    c.bekle(isaret)
+                    olcum = (monotonic_ns()-bas)/1e6
+                yield c, q, olcum
 
 
 def piksel_denetle(w, q, yazi, olcek):

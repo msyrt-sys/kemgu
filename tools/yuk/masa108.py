@@ -1,6 +1,7 @@
 """H6 kabulü. Girdi ve doğrulama yalnız açık seri kabuk üzerinden yapılır."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -10,6 +11,7 @@ KOK = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(KOK/d) for d in ('tools', 'tests/qemu', 'tests/drivers/uart',
                                      'tests/drivers/disk', 'tests/drivers/ag', 'tools/codex')]
 from yuk.uzun107 import komut, dogrula, alan, karar, baglan, Kopma, tekrar
+from yuk.kabul_egilim import egilim
 from yuk.piksel108 import ILK, IKI, AYAR, GOREV, RESIM, beklenen
 
 
@@ -18,6 +20,7 @@ class Masa:
         self.s, self.gen, self.yuk = s, gen, yuk
         self.secim = 0
         self.adim = 0
+        self.kareler = []
 
     def denetle(self, ad, p=ILK, *icerik, veri=None):
         if veri is None:
@@ -26,6 +29,7 @@ class Masa:
         hedef = beklenen(self.gen, self.yuk, p, *icerik)
         if gelen != hedef:
             raise ValueError(f'{ad} ekran farkı {gelen!r}, beklenen {hedef!r}')
+        self.kareler.append((ad, gelen))
         self.adim += 1
         print(ad, *[r.decode() for r in gelen], sep='\n', flush=True)
 
@@ -52,6 +56,20 @@ class Masa:
         self.denetle(ad+' kapandı')
 
     def uygulamalar(self):
+        self.terminal()
+        komut(self.s, 'yaz a dene')
+        self.dosyalar()
+        for ad in ('a', 'b'):
+            komut(self.s, 'sil '+ad)
+        self.duzenle()
+        komut(self.s, 'sil c')
+        komut(self.s, 'cp /ev/bin/renk.png r.png')
+        self.resim()
+        komut(self.s, 'sil r.png')
+        self.ayarlar()
+        self.gorev()
+
+    def terminal(self):
         self.ac(0)
         self.denetle('Terminal', IKI)
         self.yaz('echo ok')
@@ -59,31 +77,32 @@ class Masa:
         self.denetle('Komut', IKI, '', 'echo ok')
         self.kapat('Terminal')
 
-        komut(self.s, 'yaz a dene')
+    def icerik(self, komut_adi, veri):
+        komut(self.s, komut_adi, veri)
+
+    def dosyalar(self):
         self.ac(1)
         self.denetle('Dosyalar', IKI, 'Dosyalar', 'a')
         self.tus(336)
         self.tus(63)
         self.yaz('b')
         self.tus(28)
-        komut(self.s, 'cat /ram/b', b'\ndene\n')
+        self.icerik('cat /ram/b', b'\ndene\n')
         self.denetle('Kopyala', IKI, 'Dosyalar', 'a')
         self.kapat('Dosyalar')
-        for ad in ('a', 'b'):
-            komut(self.s, 'sil '+ad)
 
+    def duzenle(self):
         self.ac(2)
         self.denetle('Düzenle', IKI, 'Düzenle')
         self.yaz('merhaba')
         self.tus(31, 2)
         self.yaz('c')
         self.tus(28)
-        komut(self.s, 'cat /ram/c', b'\nmerhaba\n')
+        self.icerik('cat /ram/c', b'\nmerhaba\n')
         self.denetle('Kaydet', IKI, 'Düzenle', 'merhaba')
         self.kapat('Düzenle')
-        komut(self.s, 'sil c')
 
-        komut(self.s, 'cp /ev/bin/renk.png r.png')
+    def resim(self):
         self.ac(1)
         self.denetle('PNG dosyası', IKI, 'Dosyalar', 'r.png')
         self.tus(336)
@@ -92,8 +111,8 @@ class Masa:
         self.tus(62, 4)
         self.denetle('Görüntüleyici kapandı', IKI, 'Dosyalar', 'r.png', True)
         self.kapat('Dosyalar')
-        komut(self.s, 'sil r.png')
 
+    def ayarlar(self):
         self.ac(4)
         self.denetle('Ayarlar', AYAR, 'Ayarlar')
         self.tus(61)
@@ -103,6 +122,7 @@ class Masa:
         self.denetle('Normal tema', AYAR, 'Ayarlar')
         self.kapat('Ayarlar')
 
+    def gorev(self):
         v = komut(self.s, 'sunucu http /ram &')
         pid, = re.findall(rb'^pid=(\d+)$', v, re.M)
         pid = int(pid)
@@ -181,7 +201,7 @@ class Masa:
             self.kapat('Klavye')
 
 
-def tur(s, kip=None):
+def tur(s, kip=None, kareler=None):
     komut(s, 'cd /ram')
     komut(s, 'pwd', b'\n/ram\n')
     if komut(s, 'ls /ram').split(b'ls /ram\n')[-1] != b'KABUK_HAZIR\n':
@@ -190,7 +210,7 @@ def tur(s, kip=None):
     try:
         v = dogrula(s.bekle(b'MASAUSTU HAZIR ', sure=45)+s.bekle(b'\n', sure=5))
         boy = alan(v, rb'^MASAUSTU HAZIR (\d+)x(\d+)$')
-        if (kip and boy != kip) or boy not in ((1024,768), (1920,1080)):
+        if (kip and boy != kip) or boy not in ((1024,768), (1280,800), (1920,1080)):
             raise ValueError(f'Beklenmeyen ekran {boy}')
         masa = Masa(s, *boy)
         masa.denetle('İlk pencere', veri=komut(s, 'echo tek', b'\ntek\n'))
@@ -198,6 +218,8 @@ def tur(s, kip=None):
         masa.uygulamalar()
         masa.pencere(False)
         masa.pencere(True)
+        if kareler is not None:
+            kareler.extend(masa.kareler)
         komut(s, 'masa kayit kapat', b'MASA KAYIT KAPALI\n')
     except Kopma:
         raise
@@ -251,15 +273,20 @@ def kos(s, sure, kip=None):
     kayit = []
     for i in range(1, sure//60+1):
         sleep(max(0, bas+i*60-monotonic()))
+        ortalama = os.getloadavg()[0] if hasattr(os, 'getloadavg') else None
         once = monotonic()
         r = tekrar(ornek)
         r.update(sn=monotonic()-bas, tur=i, gecikme_ms=round((monotonic()-once)*1000, 2),
-                 kopma=getattr(s, 'kopma', 0))
+                 kopma=getattr(s, 'kopma', 0), yuk=ortalama)
         print(json.dumps(r), flush=True)
         if r['sn'] >= (i+1)*60 or (kayit and r['ms'] <= kayit[-1]['ms']):
             raise ValueError('Dakika kaçtı veya konuk saati geri döndü')
         kayit.append(r)
     sonuc = karar(kayit, sure//60)
+    sonuc["gecikme_ms_dakika"] = egilim([r["tur"] for r in kayit],
+                                          [r["gecikme_ms"] for r in kayit])
+    if any(r["yuk"] is None or r["yuk"] > 20 for r in kayit):
+        sonuc["gecikme_karari"] = "ÖLÇÜLEMEDİ"
     print(json.dumps(sonuc, ensure_ascii=False), flush=True)
     if sonuc['sorun']:
         raise ValueError('Kaynak eğimi '+str(sonuc['sorun']))
