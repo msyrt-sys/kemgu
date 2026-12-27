@@ -21682,6 +21682,7 @@ işlev tn_t_karsiligi(p: &değişken Ayr, tn: tam32, ad: metin, t: metin) -> met
         eğer vek_mi(t) == yanlış { ver "?"; }
         ver tn_t_karsiligi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tn)), ad, vek_ic(t));
     }
+    eğer dizi_al(p.a_tk, tn) == TK_TIP_REFERANS { ver tn_t_karsiligi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tn)), ad, tam_soy(t)); }   // [D-1155] `r: &Dizi<T>`
     değişken a: Dizi<metin> = tam_argler(t);
     değişken cb: tam32 = dizi_al(p.a_cb, tn);
     değişken k0: tam32 = dizi_al(p.a_cs, tn) - dizi_boyut(a);   // `Kutu<..>`: önde ad çocuğu olabilir
