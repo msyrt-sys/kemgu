@@ -21,6 +21,13 @@ Taban `5580f724`, dal `codex/dalga112`. Linux AArch64 konak, yerel QEMU ve geri 
 - `calistir_x86_surucu_seri` 17, 20 ve 16 sn. FTDI ürün kimliği 24577 yerine 24578 olan geçici çekirdek derlendi. USB seri günlüğü sıfır baytla 6,000 saniyede reddedildi. `bekle111.py` durmuş gerçek QEMU'yu 15,00 sn'de reddetti.
 - C seçimi belge kapısında tabandaki üçüncü düzey sürüm başlığı yüzünden çıkış 2 verdi. Başlık ve yeni kitap envanteri düzeltildikten sonra `calistir_belge_baglari` 136 belgeyle geçti.
 
+## D · Teslim
+
+- `git fetch origin` ve `git merge --no-edit origin/main` tamamlandı. Ana dal `d1728817`. Uzakta `entegre/113` yoktu. Tabanın ana dala göre 49 dosyalık farkı var. Bu dalganın 36 dosyası kapsam içinde. Ana dala göre toplam 79 yolun beş kapsam dışı satırı tabandan aynen geldi. Bunlar Dalga 111'in üç belgesi, 111-omur.tsv ve tools/kosucu/bellek.tsv. DOKUNMA listesindeki kaynaklar değişmedi.
+- `make -j1 uretilenler_yenile` 65 dosyadan yalnız `belgeler/KAPI_YUZEY_HARITASI.md` dosyasını yeniledi. Çıktı ayrı commit'te. `make -j1 calistir_kapi_kayit calistir_uretilenler calistir_belge_baglari calistir_paylasim_denetimi calistir_editor_gramer lint` çıkış 0. Kayıt 909 kapı, 94 gerekçeli istisna. Paylaşım 397 kaynak, 1.812 kayıt, sıfır çakışma. Gramer 4.297 kaynak, 2.619.383 karşılaştırmada sıfır fark. Lint uyarısı yok.
+- 22.26–22.38 arasında `make -j1 test_secili TABAN=5580f724` 15 kapı seçti. Ağ, belge bağlantıları, belge kapısı, bellek, betik, x86 kılavuzu, köprü (kart ve 322 test), hizmet ve kapanış geçti. Koşucu bütçe testinde o anki kullanılabilir bellek yaklaşık 8 GiB idi. Sahte işçi konuk havuzunu −2.645 MiB hesapladı. Seçim çıkış 2 ile durdu. Kod veya eşik değişmeden `taskset -c 5,6 make -j1 calistir_kapi_butcesi` geçti. 58 testten 57'si çalıştı, shellcheck bulunmadığı için bir test atlandı.
+- Seçici yeniden okundu, aynı 15 kapıyı verdi. Kalan `make -j1 calistir_kapi_kayit calistir_kapi_secici calistir_kitap calistir_olcum112 calistir_x86_surucu_seri` 22.39'da çıkış 0 ile bitti. Böylece 15 kapı iki aşamada geçti. Tam takım, geniş sürücü ve dayanıklılık takımları çalıştırılmadı.
+
 ## E · Hızlı program yazmak
 
 - `tools/belge/ornek_denetle.py belgeler/kitap/17-hizli-program.md` iki örnek, iki başarılı koşum. Yanlış puan dizisi 2 yerine 3, sekiz rakam sınırı 999999999 yerine −1 verdi. İki derlenebilir bozma da çıkış 1.
