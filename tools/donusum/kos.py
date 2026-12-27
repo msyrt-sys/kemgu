@@ -75,7 +75,8 @@ def gozle(dizin, yol, kip, asan=False, der=DER):
         if p.returncode < 0 or b'AddressSanitizer' in p.stderr:
             sonuc[ad] = 'asan' if b'AddressSanitizer' in p.stderr else f'sinyal {p.returncode}'
         else:
-            sonuc[ad] = (p.returncode, p.stdout)
+            # Windows'ta stdout metin kipinde; satır sonu programın davranışı değildir.
+            sonuc[ad] = (p.returncode, p.stdout.replace(b'\r\n', b'\n') if os.name == 'nt' else p.stdout)
     return sonuc
 
 
