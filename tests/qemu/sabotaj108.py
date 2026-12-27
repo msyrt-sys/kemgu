@@ -57,7 +57,17 @@ def arm(w, d):
 
 
 def x86(w, d):
+    from gecikme107 import kos as gecikme
+    from tur107 import baslik
+
     kayit()
+    # Gerçek ekran ve tam kare denetimi değişmeden yalnız son BGR baytını boz.
+    metin = baslik(' Terminal')
+    with patch('tur107.baslik', return_value=metin[:-1]+bytes([metin[-1] ^ 1])):
+        hedef = w/'gop'
+        hedef.mkdir()
+        yakala('GOP son piksel', BeklemeAsimi, "GOP ' Terminal' (8, 576)",
+               lambda: gecikme(hedef, d, 1))
     for gen, yuk in ((1024, 768), (1920, 1080)):
         ekran = Masa(None, gen, yuk)
         veri = b'\n'.join(beklenen(gen, yuk, ILK))

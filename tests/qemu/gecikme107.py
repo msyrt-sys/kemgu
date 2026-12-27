@@ -8,8 +8,11 @@ from pathlib import Path
 from statistics import median
 import subprocess
 from tempfile import TemporaryDirectory
+from time import monotonic_ns
+from unittest.mock import patch
 from psf_kahin import screendump
-from tur107 import git, tikla, tur, tus_vur, uygulama_hucre, ODAK
+from dalga42_masaustu_kahin import uygulama_hucre
+from tur107 import git, tikla, tur, tus_vur, gop_hucre, ODAK
 from bekle import bekle
 from dalga43_masaustu import baslat
 from masa104 import (ACILIS, AYAR, CEKIRDEK, acilis_konsolu, boot, derle,
@@ -99,6 +102,7 @@ def piksel(c):
     denetle('ilk', TEK)
     tikla(c, 40, 787)
     uygulama_hucre(c, 8, 576, ' Terminal', arka=ODAK)
+    gop_hucre(c, 8, 576, ' Terminal')
     denetle('menü', MENU)
     git(c, 45, 582)
     denetle('ilk satır', IC)
@@ -108,9 +112,11 @@ def piksel(c):
     denetle('menüden çıkış', MENU)
     tikla(c, 45, 582)
     uygulama_hucre(c, 88, 76, 'Terminal 2', arka=ODAK)
+    gop_hucre(c, 88, 76, 'Terminal 2')
     denetle('iki pencere', IKI)
     tus_vur(c, 'f4', 'alt')
     uygulama_hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+    gop_hucre(c, 72, 68, 'Terminal 1')
     denetle('kapanış', TEK)
 
 
@@ -123,6 +129,26 @@ def sayac(r):
     assert r['hucre']+r['dik']+r['satir'] <= 5*r['olay'], ('çizim/olay', r)
 
 
+def yanit_olc(c):
+    # Tekli çağrılar, toplu hareketler ve screendump aynı yanıt okuyucusunu
+    # kullanır. Bu bekleme konuk çalışmasıyla kesişir, turdan çıkarılmaz.
+    oku = c.q.response
+    nanosaniye = adet = 0
+
+    def yanit(*args, **kw):
+        nonlocal nanosaniye, adet
+        bas = monotonic_ns()
+        deger = oku(*args, **kw)
+        nanosaniye += monotonic_ns()-bas
+        adet += 1
+        return deger
+
+    with patch.object(c.q, 'response', yanit):
+        sure = tur(c)
+    assert adet >= 62 and 0 < nanosaniye <= sure[0]*1e6
+    return sure, nanosaniye/1e6, adet
+
+
 def olc(c, n):
     m = c.sayi('kap_tsc_ms')
     assert m > 0
@@ -130,15 +156,15 @@ def olc(c, n):
     ornekler = []
     for i in range(n):
         once = oku(c)
-        sure = tur(c)
+        sure, qmp, adet = yanit_olc(c)
         son = oku(c)
         r = {ad: son[ad]-once[ad] for ad in ALAN}
-        print(i, [round(x, 2) for x in sure], r, flush=True)
+        print(i, [round(x, 2) for x in sure], r, 'QMP ms', round(qmp, 3), 'yanıt', adet, flush=True)
         sayac(r)
         ornekler.append(sure+[(r['dilim']-r['sistem']-r['kullanici'])/m, r['kullanici']/m,
                             r['cagri']/m, (r['kopya']-r['sunum'])/m, r['sunum']/m,
-                            (r['sistem']-r['cagri']-r['kopya'])/m, sure[0]-r['dilim']/m])
-    print('TSC/ms', m, 'tur, menü, aç, kapat, geçiş, kullanıcı, hücre, aktarım, GOP, diğer sistem, kalan',
+                            (r['sistem']-r['cagri']-r['kopya'])/m, sure[0]-r['dilim']/m, qmp, adet])
+    print('TSC/ms', m, 'tur, menü, aç, kapat, geçiş, kullanıcı, hücre, aktarım, GOP, diğer sistem, kalan, QMP yanıt ms, adet',
           [round(median(s), 3) for s in zip(*ornekler)], 'p99', sorted(o[0] for o in ornekler)[ceil(.99*n)-1])
 
 
