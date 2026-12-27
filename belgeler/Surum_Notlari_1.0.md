@@ -18,8 +18,9 @@ kapsamı](surum/1.0.md) ve aşağıdaki deneyler taslağın durumunu gösterir.
 - ARM64'te dört sanal işlemci sekiz ELF işini paylaşır. `make calistir_arm_smp105` 200 süreç kapandıktan sonra açık veri dosyası kalmadığını sayar.
 - Seri kabukta Ctrl+C, yazdığın satırı veya `bekle` komutunu iptal eder. `sonuc` komutu 130 gösterir. Arka plan işi sürer. İki mimaride bu davranışı ve HTTP bağlantılarının kapanışını `make calistir_kapanis111` sınar.
 - `make calistir_bellek111_uzun` iki mimaride tuş, terminal çizimi, sayfa açma ve kabuk komutları için ısınma sonrasındaki 1.000 işi ölçer.
+- [Hızlı program yazmak](kitap/17-hizli-program.md) bölümünde döngü ve sayı okuma örnekleri var. `make calistir_olcum112` on bir işin çıktısını ve işlem sayılarını karşılaştırır.
 
-### Kaynağını güncelle
+## Kaynağını güncelle
 
 - Kilit, semafor, bariyer, soket ve dosya tutamaçları artık `metin` değil, kendi tipleridir. Ham yerleşiği `değişken k: metin = kilit_olustur();` diye bağlayan kod tipi yazmamalı ya da yeni adı (`KilitTutamacı`, `SemaforTutamacı`, `BariyerTutamacı`, `SoketTutamacı`, `DosyaTutamacı`) yazmalı. `dosya_oku`, `dosya_dizin_listele` ve `soket_al` sonucunu `metin_gecerli` ile sına. Kapatılmış tutamacı kullanmak ya da ikinci kez kapatmak panik verir. [Kural](dil/KEMGU_Dil_Tanimi_1.0.md#dt-yer-003). `make calistir_tutamac` sınar.
 

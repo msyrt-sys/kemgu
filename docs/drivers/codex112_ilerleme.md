@@ -20,3 +20,8 @@ Taban `5580f724`, dal `codex/dalga112`. Linux AArch64 konak, yerel QEMU ve geri 
 - `calistir_girdi98` sürücü alt yapımında 7, 8 ve 7 sn. Her seferinde 79 denetim, generic LLVM oranı 7,2 / 7,0 / 7,2. Geçici kopyada CRLF beklentisi 3 yapılınca 2 geldi. Yalnız generic LLVM büyük girdisi 8n yapılınca `olcek-generic-llvm` süre hatası verdi.
 - `calistir_x86_surucu_seri` 17, 20 ve 16 sn. FTDI ürün kimliği 24577 yerine 24578 olan geçici çekirdek derlendi. USB seri günlüğü sıfır baytla 6,000 saniyede reddedildi. `bekle111.py` durmuş gerçek QEMU'yu 15,00 sn'de reddetti.
 - C seçimi belge kapısında tabandaki üçüncü düzey sürüm başlığı yüzünden çıkış 2 verdi. Başlık ve yeni kitap envanteri düzeltildikten sonra `calistir_belge_baglari` 136 belgeyle geçti.
+
+## E · Hızlı program yazmak
+
+- `tools/belge/ornek_denetle.py belgeler/kitap/17-hizli-program.md` iki örnek, iki başarılı koşum. Yanlış puan dizisi 2 yerine 3, sekiz rakam sınırı 999999999 yerine −1 verdi. İki derlenebilir bozma da çıkış 1.
+- E seçimi 15 kapı. Bağlantı ve belge örnekleri geçti. Üretilen yüzey haritası henüz yenilenmediği için önkoşuldan çıkış 2. Son seçim bütün bölümlerin değişikliklerini kapsıyor.
