@@ -148,7 +148,7 @@ def oturum(c, elf, http, sure, aralik, seri=None):
         print('KISA, eğim kabulü yapılmadı')
 
 
-def kos(w, d, arm, sure, aralik, seri=False, *, islem=oturum, smp=None, her_tur=False, kurulu=False):
+def kos(w, d, arm, sure, aralik, seri=False, *, islem=oturum, smp=None, her_tur=False, kurulu=False, kapaninca=None):
     elf = w/'masaustu.elf'
     indir = w/'indir.elf'
     for dosya in (elf, indir):
@@ -205,6 +205,8 @@ küresel değişken omur105_fd: tam64=0;
                 s.bekle(ISTEM)
                 s.komut('sonuc', b'0\n')
                 assert c.bos() == 3584
+                if kapaninca:
+                    kapaninca(c, elf, http, s)
             fat = veri_fat(disk)
         else:
             ayar = {**ACILIS, 'ag_aygitlari': ag}
@@ -251,6 +253,8 @@ küresel değişken omur105_fd: tam64=0;
                         c.expected = oturum_ciktisi
                     else:
                         kapat(c, konum)
+                        if kapaninca:
+                            kapaninca(c, elf, http, None)
                     c.shutdown()
             fat = Fat(bolum.read())
     fat.verify_info()

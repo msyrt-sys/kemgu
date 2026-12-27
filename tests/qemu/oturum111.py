@@ -13,19 +13,20 @@ from tur107 import tikla, tus_vur
 from uefi_kabuk_kahin import keys
 
 
-def oturum(c, elf, http, sure, aralik):
+def islemler(c, elf, http, *, hazirla=True):
     arm = isinstance(c, Tablet)
     sim = semboller(elf)
     assert len(c.q.call('query-cpus-fast')) == 4
     hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
-    klavye(c)
-    # Altı uygulamadan sonra menü görev yöneticisinde kalır.
-    c.vurus('f1', 'alt')
-    for _ in range(6):
-        c.vurus('up')
-    hucre(c, 8, 576, ' Terminal', arka=ODAK)
-    c.vurus('esc')
-    hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+    if hazirla:
+        klavye(c)
+        # Altı uygulamadan sonra menü görev yöneticisinde kalır.
+        c.vurus('f1', 'alt')
+        for _ in range(6):
+            c.vurus('up')
+        hucre(c, 8, 576, ' Terminal', arka=ODAK)
+        c.vurus('esc')
+        hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
 
     def yaz(komut):
         if not arm:
@@ -75,6 +76,11 @@ def oturum(c, elf, http, sure, aralik):
         hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
         return olc()
 
+    return tur, olc
+
+
+def oturum(c, elf, http, sure, aralik):
+    tur, olc = islemler(c, elf, http)
     print('4 vCPU, süreç soket FD boş_çerçeve çekirdek kullanıcı', flush=True)
     # Kapanışta geçici bir ayırma sürerken taban alma. Arka arkaya
     # iki eşit tam tur aranır. Artış sürüyorsa ölçüme geçmeden dur.
