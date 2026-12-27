@@ -31,3 +31,5 @@ lint111:
 	@git diff --check origin/main -- tests/qemu/*111* tests/drivers/mk/111-* test/kapi_haritasi.d/111-* docs/drivers/codex111_*
 	@python3 -B -Werror -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' tests/qemu/*111.py
 endif
+
+include tests/drivers/mk/112-olcum.mk

@@ -1,0 +1,4 @@
+tests/drivers/mk/112-olcum.mk	calistir_olcum112 calistir_kapi_kayit
+tools/derleme/*112.py	calistir_olcum112
+test/dilsinama/*	calistir_olcum112
+docs/drivers/codex112_*	calistir_belge_baglari
