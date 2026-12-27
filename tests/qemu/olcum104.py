@@ -43,9 +43,14 @@ def olc(c, gonder, canli, bos, kapat):
     return satirlar
 
 
-def arm(w, elf):
+def arm(w, elf, *, cpu=None, gozle=None):
     img = Path('build/kem_os.img').resolve()
-    with kabuk_ac(w/'vm', img, True, dosyalar={'bin': elf}, ek=(*EK, '-no-reboot')) as (s, q, _):
+    ek = (*EK, '-no-reboot')
+    if cpu is not None:
+        ek += ('-smp', str(cpu))
+    with kabuk_ac(w/'vm', img, True, dosyalar={'bin': elf}, ek=ek) as (s, q, _):
+        if cpu is not None:
+            assert len(q.call('query-cpus-fast')) == cpu
         # Fiziksel çerçeve havuzu ilk ELF ile kuruluyor.
         s.komut('baslat echo hazir', b'hazir\n')
         c = Tablet(w, s, q, img)
@@ -65,6 +70,8 @@ def arm(w, elf):
         def kapat():
             # Başlık süresi kaydedildi. İlk çizim sürerken Esc yollama.
             c.hazir()
+            if gozle:
+                gozle(c)
             c.vurus('esc')
             s.bekle(ISTEM)
             s.komut('sonuc', b'0\n')
