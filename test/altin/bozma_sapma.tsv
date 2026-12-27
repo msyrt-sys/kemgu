@@ -60,9 +60,11 @@
 9563	T022	`&T` üstünden dizi alanı değişmez (D-1039); C yerleşiklerde `&`yi yazılabilir sayıyordu
 4576,8444	T014	çıkarılamayan tip parametresi (D-1040); C tam32 varsayıyordu
 971	T043	işaretsiz bağlamda eksi literal (D-1040); C sarıyordu
-5296,5306,5307	OK	görevin `hata` kolunda yakalanan değer geri gelir (D-1039); C taşınmış sayıyordu
+5296	OK	görevin `hata` kolunda yakalanan değer geri gelir (D-1039); C taşınmış sayıyordu
 6106,6398,6407,6408,6618,6905,6927	OK	`tekkez_olustur(5)` beklenen `tekkez<T>`den bağlam alır (D-1040); C tam32 sayıyordu
 7090,8103,8643,8883,9550,9555,9824,10015,16842,17464	OK	bit işleçlerinde literal beklenen tipi alır (D-1040); C tam32 sayıyordu
 4253,11536	T043	yerleşiğin `tam32` argümanında sığmayan literal (D-1042); C kabul edip geçersiz IR üretiyordu
 10804	T011,T031	bilinmeyen `T` ve bilinmeyen özellik `A`; `<A: A>` parametresi kendi sınırını tanımlamaz
 15956,16436,16437	T050	kendini doğrudan içeren yapı (D-1044); C kabul ediyordu
+27,1733,2495,2827,2844,2855,2875,2893,2901,2907,3055,4045,4213,4304,4951,4952,4985,5368,5758,7260,7551,7771,7774,8324,8453,9268,9306,10045,16226,16228,16230,16552,16733,16865,16866,16994,17242,17342	M003	`değer`/`tamam`/`hata` deseni tam bir ad ister (D-1186); C fazlasını ve eksiğini atlıyordu
+2786	T003	generic gövdedeki sayı işlemi sayı olmayan tiple çağrılamaz (D-1164); C geçiriyordu

@@ -25,7 +25,7 @@ def yazma(q):
 
 
 @contextmanager
-def konuk(w, c='codegen'):
+def konuk(w, c='codegen', *, kip=(1280, 800), oturum_ac=oturum):
     hazirla(w, c)
     d = w/'pxe'
     d.mkdir()
@@ -48,8 +48,8 @@ def konuk(w, c='codegen'):
     cmd[cmd.index('-netdev')+1] += ',hostfwd=tcp:127.0.0.1:0-:8080'
     cmd[cmd.index('-device')+1] = 'e1000e,netdev=lan,bootindex=1'
     cmd[cmd.index('-vga')+1] = 'std'
-    gop_kipi(d/'vars.fd', (1280, 800))
-    with oturum(d, cmd, True) as (q, s):
+    gop_kipi(d/'vars.fd', kip)
+    with oturum_ac(d, cmd, True) as (q, s):
         t = monotonic()
         q.call('cont')
         v = s.bekle(sure=150)

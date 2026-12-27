@@ -571,7 +571,8 @@ kem_arm_ikincil:
     b.ne    .Larm_ap_dur
     adrp    x3, __stack_top
     add     x3, x3, :lo12:__stack_top
-    sub     x4, x3, #16384
+    adrp    x4, __stack_alt
+    add     x4, x4, :lo12:__stack_alt
     cmp     x2, x4
     b.ls    .Larm_ap_yigin
     sub     x4, x2, #16384

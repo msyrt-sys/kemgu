@@ -1,0 +1,96 @@
+// A, B'yi bekler. C aynı TCP kapısını ve yazma tanıtıcısını kapatmadan çıkar.
+// Her turda farklı bir bayt aranır, eski dosyanın varlığı başarı sayılmaz.
+işlev torun108(n: tam64) -> tam64 {
+    eğer n==1 { sis_uyu(300); }
+    değişken f: tam64=sis_ac("/ev/iz108",3);
+    eğer f<3 veya om_dinle(9308)!=0 { ver 11; }
+    eğer sis_bayt_yaz(f,n olarak tam32)!=1 { ver 12; }
+    ver 0;
+}
+
+işlev zincir108(yol: metin,n: tam64) -> tam64 {
+    değişken i: tam64=1;
+    iken i<=n {
+        değişken b: tam64=om_ac(yol,"ara108",i,0);
+        eğer b<1 veya om_bekle(b)!=7 { ver 13; }
+        değişken bas: tam64=om_saat(om_yer(100));
+        iken sis_surec_listesi(om_yer(12),8)>1 {
+            eğer om_saat(om_yer(100))-bas>5000 { ver 14; }
+            sis_uyu(2);
+        }
+        değişken fd: tam64=sis_ac("/ev/iz108",0);
+        eğer fd<0 { om_satir("kayip",i,fd); ver 15; }
+        eğer sis_oku(fd,om_yer(10),1)!=1 veya sis_bayt_al(om_yer(10))!=(i olarak tam32) veya sis_kapat(fd)!=0 { ver 16; }
+        i=i+1;
+    }
+    om_satir("zincir",n,om_dinle(9308)); ver 0;
+}
+
+// Sinyal sırasında aynı dinleyicide farklı bir zaman sınırı veya aynı ekranda ikinci olay beklemesi.
+çıplak işlev ic108(kod: tam64) -> tam64 {
+    değişken bas: tam64=om_saat(om_p+912);
+    eğer om_kip==1 {
+        sis_soket_secenek(om_cocuk,4,100);
+        om_ic_kod=sis_kabul(om_cocuk);
+        sis_soket_secenek(om_cocuk,4,1500);
+    } değilse {
+        om_ic_kod=sis_olay_bekle(om_p+640,1,100);
+    }
+    om_ic=om_saat(om_p+912)-bas;
+    ver 0;
+}
+işlev yakala108(kod: tam64) -> tam64 { ver ic108(kod); }
+işlev hedef108(kip: tam64) -> tam64 {
+    değişken f: tam64=0;
+    eğer kip==1 {
+        f=sis_soket(1);
+        eğer f<0 veya sis_baglan_dinle(f,9309,1)!=0 veya sis_soket_secenek(f,4,1500)!=0 { ver 21; }
+    }
+    om_kip_kur(kip,f);
+    eğer sinyal_kaydol(15,yakala108)!=0 { ver 22; }
+    değişken bas: tam64=om_saat(om_yer(100));
+    değişken r: tam64=0;
+    eğer kip==1 { r=sis_kabul(f); }
+    değilse { r=sis_olay_bekle(om_yer(40),1,1500); }
+    değişken sure: tam64=om_saat(om_yer(100))-bas;
+    om_satir("sure",om_ic_al(),sure);
+    om_satir("donus",om_ic_kod_al(),r);
+    ver 0;
+}
+
+işlev dene108(yol: metin,ad: metin,n: tam64) -> tam64 {
+    eğer kag_esit(ad,"zincir") { ver zincir108(yol,n); }
+    eğer kag_esit(ad,"ara108") {
+        eğer om_ac(yol,"torun108",n,0)<1 { ver 17; }
+        ver 7;
+    }
+    eğer kag_esit(ad,"torun108") { ver torun108(n); }
+    eğer kag_esit(ad,"hedef108") { ver hedef108(n); }
+    eğer kag_esit(ad,"sinyal108") {
+        değişken pid: tam64=om_ac(yol,"hedef108",n,1);
+        eğer pid<1 { ver 23; }
+        sis_uyu(350);
+        değişken g: tam64=sis_sinyal_gonder(pid,15);
+        om_satir(ad,g,om_bekle(pid)); ver 0;
+    }
+    eğer kag_esit(ad,"sahip108") {
+        eğer sis_paket_hedef(om_yer(20),256)!=0 { ver 31; }
+        sis_uyu(400); ver 0;
+    }
+    eğer kag_esit(ad,"paket108") {
+        değişken pid: tam64=om_ac(yol,"sahip108",0,0);
+        eğer pid<1 { ver 32; }
+        sis_uyu(150);
+        değişken ilk: tam64=sis_paket_hedef(om_yer(20),256);
+        sis_uyu(650);
+        değişken son: tam64=sis_paket_hedef(om_yer(20),256);
+        om_satir(ad,ilk,son);
+        ver om_bekle(pid);
+    }
+    ver 99;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    om_kur();
+    eğer argc!=3 { ver 1; }
+    ver dene108(sis_argv(argv,0),sis_argv(argv,1),kag_sayi(sis_argv(argv,2),200));
+}

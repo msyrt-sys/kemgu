@@ -109,7 +109,10 @@ def kat(c, git, satir, acik, web, yabanci, ornek):
 
 def liste(c, git, satir, acik, web, yabanci, ornek):
     git("https://dalga39.test/liste")
-    _, ppm = satir(3, "Liste", on=0, arka=0xffffff)
+    satir(3, "Liste", on=0, arka=0xffffff)
+    # İlk satır çizildiğinde son satırın sunumu sürebilir. Aynı 128×80
+    # karşılaştırması için son satırın da göründüğü kareyi al.
+    _, ppm = satir(7, "  Şule", on=0, arka=0xffffff)
     im = Image.new("RGB", (128, 80), "white")
     for i, (x, s) in enumerate([(0, "Liste"), (16, "IV. İzmir"), (16, "III. Çay"),
                                 (0, "Ad"), (16, "Şule")]):

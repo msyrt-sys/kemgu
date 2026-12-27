@@ -1,0 +1,7 @@
+// [D-1182] Karşı örnek: küresele modülün işlevleri erişir; `genel sabit` yolla okunur; ana dosyanın adaş küreseli kendisinindir.
+kullan d1182_kuresel;
+küresel değişken G: tam32 = 20;
+modül yerel { küresel değişken K: tam32 = 5; genel işlev oku() -> tam32 { güvensiz { ver K; } } }
+işlev main() -> tam32 {
+    güvensiz { G = G + 2; ver G + d1182_kuresel::oku() + d1182_kuresel::ic::oku() + d1182_kuresel::A + yerel::oku() + 2; }
+}

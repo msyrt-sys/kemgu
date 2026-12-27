@@ -226,9 +226,12 @@ genel işlev tcp_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,
             eğer v.n>0 veya fin { s.onay=doğru; } ver;
         }
     }
-    eğer v.seq!=s.beklenen {
+    // Eş, FIN'imizi kendi FIN'ini yineleyen kesitle onaylayabilir (eşzamanlı kapanış).
+    // Kesit eskidir, ama onayı atılırsa FIN'imiz ancak RTO dolunca yinelenir.
+    değişken eski: mantıksal = fin ve ack ve değil syn ve değil rst ve s.durum>=TCP_BAGLI ve tcp_sira(v.seq+(v.n olarak tam64)+1)==s.beklenen;
+    eğer eski { s.onay=doğru; }
+    eğer v.seq!=s.beklenen ve değil eski {
         eğer syn ve s.durum==TCP_SYN_GELDI ve tcp_sira(v.seq+1)==s.beklenen { s.hizli=doğru; ver; }
-        eğer fin ve s.durum==TCP_SURE_BEKLE ve tcp_sira(v.seq+1)==s.beklenen { s.son_ms=ms+4000; }
         eğer rst veya syn veya tcp_once(v.seq,s.beklenen) veya tcp_sira(v.seq-s.beklenen)>=(dizi_boyut(s.rx)-s.rx_boy) olarak tam64 {
             eğer değil rst ve (v.n>0 veya fin veya syn veya (ack ve tcp_sira(v.seq+1)==s.beklenen)) { s.onay=doğru; } ver;
         }
@@ -275,6 +278,7 @@ genel işlev tcp_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,
             değilse eğer s.durum==TCP_SON_ACK { s.durum=TCP_KAPALI; ver; }
         }
     }
+    eğer eski { eğer s.durum==TCP_SURE_BEKLE { s.son_ms=ms+4000; } ver; }
     eğer v.n==0 ve değil fin { ver; } s.onay=doğru;
     eğer s.durum!=TCP_BAGLI ve s.durum!=TCP_FIN_1 ve s.durum!=TCP_FIN_2 { ver; }
     eğer v.seq!=s.beklenen { tcp_ara_al(s,v,b,o); ver; }

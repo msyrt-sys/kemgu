@@ -1,0 +1,2 @@
+genel işlev bozuk() -> tam32 { ver "a"; }
+genel işlev esit<T>(a: T, b: T) -> mantıksal { ver a == b; }

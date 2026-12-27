@@ -10,7 +10,7 @@ import sys
 
 def isaretle(ir, nitelik="address"):
     ek = "sanitize_" + nitelik
-    yeni, n = re.subn(r"(?m)^(define [^\n]+?) *\{$", rf"\1 {ek} {{", ir)
+    yeni, n = re.subn(r"(?m)^(define [^\r\n]+?) *\{(\r?)$", rf"\1 {ek} {{\2", ir)   # Windows'ta satır sonu \r\n olabilir
     if not n or n != len(re.findall(r"(?m)^define ", ir)):
         raise ValueError(f"işaretlenen tanım sayısı: {n}")
     return yeni

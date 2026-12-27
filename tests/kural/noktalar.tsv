@@ -209,7 +209,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 815951849	LR002	metot_arg_kontrol	1	tanı	1	test/kural_korpus/LR002_metot_arg_kontrol_1.kem	yakalandı
 1967858942	T001	metot_arg_kontrol	1	tanı	5	test/kural_korpus/T001_metot_arg_kontrol_1.kem	yakalandı
 1816294724	T001	metot_arg_kontrol	2	tanı	17	test/kural_korpus/T001_metot_arg_kontrol_2.kem	yakalandı
-457524690	T001	metot_arg_kontrol	3	tanı	2	test/kural_korpus/T001_metot_arg_kontrol_3.kem	yakalandı
+457524690	T001	metot_arg_kontrol	3	tanı	1	test/kural_korpus/T001_metot_arg_kontrol_3.kem	yakalandı
 86102129	T001	metot_arg_kontrol	4	tanı	2	test/kural_korpus/T001_metot_arg_kontrol_4.kem	yakalandı
 1278552492	T010	metot_arg_kontrol	1	tanı	71	test/gomulu_korpus/tip_kontrol_f3e0129611.kem	yakalandı
 1560564268	T022	metot_arg_kontrol	1	tanı	20	garanti/modul/37 tek	yakalandı

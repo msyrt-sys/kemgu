@@ -8,10 +8,12 @@ import subprocess
 from ag_arm_derle import derle
 from arm_blok_kahin import host_liste
 from arm_fat_kahin import host_fat
-from bekle import bekle
+from bekle import bekle, qmp_baglan
 from calisma_dizini import calisma_dizini
 from dalga12_imaj import DATA, ESP, gpt
+from dalga12_kahin import Qmp
 from qemu_arm import hizlandirici, komut, qemu_ac
+from smp_kahin import bellek, semboller
 from surec_imaj import dosyali_fat
 
 
@@ -201,6 +203,17 @@ def is_kos(c):
     c.komut('onplan %3', b'1:arka\n')
 
 
+def yigin_payi(w, p, soket, imaj):
+    """Ana yığının dokunulmamış alt kısmı: QEMU belleği sıfırla başlar. [D-1137] 16 KB'lık yığın .bss'e taşıyordu."""
+    sim = semboller(imaj.with_suffix('.elf'))
+    alt, ust = sim['__stack_alt'], sim['__stack_top']
+    with qmp_baglan(soket, p) as s, s.makefile('rwb', buffering=0) as f:
+        ham = bellek(Qmp(f, f), w, alt, ust-alt)
+    kullanilan = len(ham.lstrip(b'\0'))
+    assert 0 < kullanilan <= (ust-alt)*3//4, ('ana yığın payı', kullanilan, ust-alt)
+    return f'{kullanilan}/{ust-alt}'
+
+
 def kos(w,imaj,*,hiz=None):
     w.mkdir(exist_ok=True,parents=True)
     esp=w/'esp.fat'
@@ -227,12 +240,13 @@ def kos(w,imaj,*,hiz=None):
     gpt(disk,[(esp,0,ESP),(data,0,DATA)])
     (_,lba_esp,uzun),(_,lba,_)=host_liste(disk)
     seri=w/'seri'
+    soket=Path(os.path.relpath(w/'qmp'))
     cmd=komut(['-netdev','user,id=parite,restrict=on',
                '-device','virtio-net-device,netdev=parite,mac=52:54:00:25:00:01',
                '-display','none','-kernel',str(imaj),
                '-global','virtio-mmio.force-legacy=false',
                '-drive',f'file={disk},format=raw,if=none,id=d0','-device','virtio-blk-device,drive=d0',
-               '-serial','stdio','-monitor','none'],hiz=hiz)
+               '-serial','stdio','-monitor','none','-qmp',f'unix:{soket},server=on,wait=off'],hiz=hiz)
     with seri.open('wb') as f, qemu_ac(cmd,stdin=subprocess.PIPE,stdout=f) as p:
         c=ArmKabuk(seri,p)
         assert b'ARM-RC\n' in c.bekle(ISTEM)
@@ -244,6 +258,7 @@ def kos(w,imaj,*,hiz=None):
         is_kos(c)
         c.komut('yaz çalışma_günlüğü.txt Merhaba',b'')
         c.komut('cat çalışma_günlüğü.txt',b'Merhaba\n')
+        yigin=yigin_payi(w,p,soket,imaj)
     with disk.open('rb') as f:
         f.seek(lba_esp*512)
         assert sha256(f.read(uzun*512)).digest()==sha256(esp.read_bytes()).digest(), 'ESP yazıldı'
@@ -256,7 +271,7 @@ def kos(w,imaj,*,hiz=None):
     fat.verify_info()
     data.write_bytes(fat.data)
     subprocess.run(['fsck.fat','-n',data],check=True)
-    print(f'ARM {hizlandirici(hiz)}: yönlendirme, ortam/betik, yedi araç, dosya ağacı, düzenleme, işler, LFN ve salt okunur ESP geçti')
+    print(f'ARM {hizlandirici(hiz)}: yönlendirme, ortam/betik, yedi araç, dosya ağacı, düzenleme, işler, LFN ve salt okunur ESP geçti (ana yığın {yigin})')
 
 
 def takim(imaj):

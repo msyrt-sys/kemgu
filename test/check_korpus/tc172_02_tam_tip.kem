@@ -1,0 +1,16 @@
+// [D-1187] Tipi dizgide "?" olan yerler tam tiple sorulur (G148): `gönderen` ucundan alma DRF007 (program kilitleniyordu),
+// değersiz işlevde `ver x` T020, yapı deseninden gelen adın gözüne yanlış tip T001 (dizinin belleği bozuluyordu).
+yapı Y<T> { c: Dizi<T>; a: T; }
+yapı Z { y: Y<tam8>; }
+uygula<T> Y<T> { işlev f(&kendin) { ver kendin.a; } }
+işlev g<T>(x: T) { ver x; }
+işlev h(k: gönderen<tam32>, l: alan<tam32>) { kanal_gönder(l, 1); ver kanal_al(k); }
+işlev main() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(2);
+    değişken v = kanal_al(gönderen(k));
+    kanal_gönder(alan(k), 1);
+    değişken z = Z { y: Y { c: [1], a: 2 } };
+    eşleş z { Z { y } => { y.c[0] = "x"; y.a = "x"; y = 5; } }
+    eşleş z.y { Y { c, a } => { c[0] = "x"; dizi_ekle(c, "x"); a = "x"; değişken q: metin = a; } }
+    ver 0;
+}

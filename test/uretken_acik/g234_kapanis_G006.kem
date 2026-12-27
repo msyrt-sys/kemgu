@@ -1,0 +1,7 @@
+// beklenen: 42
+çeşit C { S(tam32), F(işlev(tam64) -> kesirli64) }
+işlev f<A>(q: işlev() -> metin, p: A) -> A { ver p; }
+işlev g(d: metin, x: C) -> C { ver f(|| d, x); }
+işlev main() -> tam32 {
+    eşleş g("a", C::S(42)) { C::S(n) => { ver n; } _ => { ver 1; } }
+}

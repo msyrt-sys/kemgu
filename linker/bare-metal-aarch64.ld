@@ -75,7 +75,9 @@ SECTIONS
     }
 
     . = ALIGN(16);
-    . = . + 0x4000;          /* 16 KB stack — Kalem 3 için yeterli */
+    /* [D-1137] 16 KB idi: kabukta 23,4 KB kullanılıyor, taşan kısım .bss'in sonuna yazıyordu. Statik en derin zincir 33,5 KB. */
+    __stack_alt = .;
+    . = . + 0x10000;
     __stack_top = .;
 
     /* === Heap (C1: bölge/dizi tahsisleri) ===

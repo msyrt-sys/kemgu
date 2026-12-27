@@ -2,6 +2,7 @@
 //   c: çok çağrılan, içinde ömür boyu döngü olan yardımcı. Her çağrının döngü bölgesi `ver`de çağıranınkine eklenir.
 //   y: canlı durum büyür (tahliyede nesne başına bölge üyeliği sorulur).
 //   k: büyük canlı durum, kısa tur (her turda bölge kullanımı sorulur).
+//   h: [D-1166] iç kısa döngü dış döngünün YIĞININA ham yazar: kök sayılır, küresel bölgeye kopyalanıp birikmez.
 //   s: tahsissiz ömür boyu döngü (bölge açılmaz; betik IR'a bakar).
 işlev adla(n: tam32) -> metin {
     değişken i: tam32 = 0;
@@ -40,6 +41,32 @@ işlev canli(n: tam32, ilk: tam32) -> tam64 {
     }
     ver 0;
 }
+yapı Kap { xs: Dizi<tam64>; }
+işlev yaz(adr: tam64, i: tam64) -> tam32 {
+    değişken j: tam32 = 0;
+    iken doğru {
+        eğer j == 1 { ver j; }
+        değişken d: Dizi<tam64> = [i];
+        değişken q: tam32 = 0;
+        iken q < 200 { dizi_ekle(d, i); q = q + 1; }
+        değişken k: Kap = Kap { xs: d };
+        güvensiz { değişken p: *Kap = adr olarak *Kap; *p = k; }
+        j = j + 1;
+    }
+    ver 0;
+}
+işlev cerceve(n: tam64) -> tam64 {
+    değişken k: Kap = Kap { xs: [0] };
+    değişken i: tam64 = 0;
+    değişken t: tam64 = 0;
+    iken doğru {
+        eğer i == n { ver t; }
+        güvensiz { yaz(((&değişken k) olarak *Kap) olarak tam64, i); }
+        t = t + dizi_al(k.xs, 0) - i + 1;
+        i = i + 1;
+    }
+    ver 0;
+}
 işlev main() -> tam32 {
     değişken kip: metin = arg_al(1);
     eğer kip == "c" {
@@ -51,6 +78,7 @@ işlev main() -> tam32 {
     }
     eğer kip == "y" { yazdir(tam_metin(canli(3000000, 0))); ver 0; }
     eğer kip == "k" { yazdir(tam_metin(canli(8000000, 1000000))); ver 0; }
+    eğer kip == "h" { yazdir(tam_metin(cerceve(100000))); ver 0; }
     yazdir(tam_metin(bosluk([32, 32, 65], 0) olarak tam64));
     ver 0;
 }

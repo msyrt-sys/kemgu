@@ -1,0 +1,48 @@
+// [D-1187] [D-1188] Karşı örnek: sınırlı `T`de özellik metodu (öğe, alan, desen, `uygula<A: O>`), desenden gelen adlara doğru tip,
+// kanalın iki ucu da geçerli kalır.
+özellik O { işlev r(&kendin) -> tam32; }
+uygula O için tam32 { işlev r(&kendin) -> tam32 { ver *kendin; } }
+yapı Y<A: O> { d: Dizi<A>; v: A; s: seçimlik<A>; }
+uygula<A: O> Y<A> { işlev k(&kendin, q: A) -> tam32 { ver kendin.v.r() + q.r(); } }
+işlev f<T: O>(p: Dizi<T>, y: Y<T>) -> tam32 {
+    değişken t = 0;
+    için b: p { t = t + b.r(); }
+    eşleş y.s { değer(x) => { t = t + x.r(); } hiç => { ver 0; } }
+    ver t + y.d[0].r() + y.v.r();
+}
+// Alanın tipi yapının kendi `A`sıdır; çevreleyen `A` ile adaş olması T007 değildir.
+yapı M<A> { m: A; }
+uygula<A> M<A> { işlev al(&kendin, x: tam32) -> tam32 { ver x; } işlev ic(&kendin, y: M<M<tam8>>) -> tam32 { ver y.m.al(1) - M { m: M { m: 1 } }.m.al(1); } }
+işlev adas<A>(a: A, y: Dizi<M<M<tam8>>>) -> tam32 { ver y[0].m.al(1) - M { m: M { m: 1 } }.m.al(1); }
+// Alıcı, generic alandan gelen çeşittir; desenden gelen `a: Dizi<P<..>>` adı alan ve öğe değeri olur.
+çeşit R { A, B(tam8) }
+uygula R { işlev al(&kendin, x: tam32) -> tam32 { eşleş *kendin { R::A => { ver x; } _ => { ver 9; } } } }
+yapı P<T, A> { a: tam64; f: Dizi<P<T, A>>; v: sonuç<T, A>; }
+yapı PZ { a: Dizi<P<dtam64, mantıksal>>; }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev alici() -> tam32 {
+    değişken z = PZ { a: [] };
+    eşleş z { PZ { a } => {
+        değişken d: Dizi<P<dtam64, mantıksal>> = [P { a: 1, f: a, v: tamam(1) }];
+        değişken e = a;
+        değişken g: P<dtam64, mantıksal> = P { a: 2, f: e, v: hata(doğru) };
+        ver dizi_boyut(d) - dizi_boyut(g.f) - M { m: R::A }.m.al(1) + kim::<M<R>>(M { m: R::A }).m.al(0);
+    } }
+}
+yapı W<T> { t: T; }
+yapı Z<U> { a: Dizi<U>; b: U; c: seçimlik<U>; }
+işlev desen() -> tam32 {
+    değişken z: Z<W<tam8>> = Z { a: [W { t: 9 }], b: W { t: 1 }, c: hiç };
+    eşleş z { Z { a, b, c } => {
+        dizi_ekle(a, W { t: 2 }); dizi_ekle(a, b); a[0] = W { t: 5 }; b = W { t: 3 }; c = değer(b);
+        değişken q: tam8 = a[0].t + a[1].t + a[2].t + b.t;
+        eşleş c { değer(w) => { ver (q + w.t) olarak tam32; } hiç => { ver 0; } }
+    } }
+}
+işlev main() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(2);
+    kanal_gönder(gönderen(k), 1);
+    değişken y = Y { d: [1], v: 2, s: değer(3) };
+    değişken m: M<M<tam8>> = M { m: M { m: 1 } };
+    ver alici() + m.ic(m) + adas(1, [m]) + f([4, 5], y) + y.k(10) + desen() + kanal_al(alan(k));
+}

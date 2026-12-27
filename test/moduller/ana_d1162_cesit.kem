@@ -1,0 +1,12 @@
+// [D-1162] İçe aktarılan yüksüz çeşit `==` ile karşılaştırılır; ithal ve yerel generic işlevde de. Çıkış 42.
+kullan d1162_cesit::{Yon, karsi, ayni};
+yapı Durum { y: Yon; }
+işlev burada<T>(a: T, b: T) -> mantıksal { ver a != b; }
+işlev main() -> tam32 {
+    değişken t: tam32 = 0;
+    değişken d = Durum { y: karsi(Yon::Dogu) };
+    eğer (d.y == Yon::Bati) ve (d.y != Yon::Kuzey) { t = t + 2; }
+    eğer ayni(d.y, Yon::Bati) ve (ayni(d.y, Yon::Dogu) == yanlış) { t = t + 8; }
+    eğer burada(d.y, Yon::Kuzey) ve (burada::<Yon>(d.y, Yon::Bati) == yanlış) { t = t + 32; }
+    ver t;
+}

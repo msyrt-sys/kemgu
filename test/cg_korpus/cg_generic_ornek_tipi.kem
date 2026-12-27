@@ -1,0 +1,21 @@
+// Generic örneğin tipi nerede yazılırsa yazılsın aynı yerleşimi alır (G147).
+// [D-1178] yalnız turbofish'te geçen tip de keşfedilir (`%Y$Yi8` tanımsızdı).
+// [D-1179] `mantıksal` yük `T = mantıksal` örneğiyle aynı genişliktedir (`{i8, i1}` ile `{i8, i32}` çakışıyordu).
+yapı Y<T> { a: T; }
+yapı S<U> { t: seçimlik<U>; h: tam8; }
+çeşit Ç<A> { V(A, tam8), Z }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev f(x: seçimlik<mantıksal>) -> S<mantıksal> { ver S { t: x, h: 7 }; }
+işlev g(b: mantıksal) -> sonuç<mantıksal, tam64> { eğer b { ver tamam(b); } ver hata(8589934592); }
+işlev h(b: mantıksal) -> Ç<mantıksal> { ver Ç::V(b, 9); }
+işlev main() -> tam32 {
+    eğer dizi_boyut(kimlik::<Dizi<Y<Y<dtam8>>>>([])) != 0 { ver 1; }
+    değişken y = f(değer(doğru));
+    eşleş y.t { değer(b) => { eğer değil b { ver 2; } } hiç => { ver 3; } }
+    eğer y.h != 7 { ver 4; }
+    eşleş kimlik(g(doğru)) { tamam(b) => { eğer değil b { ver 5; } } hata(_) => { ver 6; } }
+    eşleş kimlik(g(yanlış)) { tamam(_) => { ver 7; } hata(n) => { eğer n != 8589934592 { ver 8; } } }
+    eşleş kimlik(h(yanlış)) { Ç::V(b, n) => { eğer b veya (n != 9) { ver 9; } } Ç::Z => { ver 10; } }
+    değişken d: Dizi<seçimlik<mantıksal>> = [değer(yanlış), hiç, değer(doğru)];
+    eşleş d[2] { değer(doğru) => { ver 42; } _ => { ver 11; } }
+}
