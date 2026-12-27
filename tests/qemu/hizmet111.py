@@ -10,6 +10,7 @@ import socket
 import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
+from time import sleep
 
 from ag104 import CEKIRDEK, SeriAkis, SurecConsole, boot, cekirdek_derle, derle, imajlar, kabuk_ac, seri_komut
 from arm_kabuk_parite import ISTEM
@@ -52,12 +53,18 @@ def kalici(c):
     return istek
 
 
-def duran(baglanti, istek):
+def duran(baglanti, istek, yanitlanan):
     """Yanıtını okumayan istemcinin bekleyen başlığı, ötekiler döngü bölgesini tahliye ettirirken bozulmaz."""
-    n = 4000
+    # Aradaki tamponlar 10.600 yanıt dolayında dolar. Durmadan biten koşu bir şey ölçmez.
+    n = 15000
     with baglanti() as c:
         gonder = Thread(target=c.sendall, args=(b'GET /B.TXT HTTP/1.1\r\nHost: a\r\n\r\n'*n,), daemon=True)
         gonder.start()
+        once = -1
+        while once != (simdi := yanitlanan()):
+            once = simdi
+            sleep(1)
+        assert 0 < simdi < n, ('bağlantı durmadı', simdi)
         for i in range(400):
             istek(i)
         veri = bytearray()
@@ -68,7 +75,7 @@ def duran(baglanti, istek):
         gonder.join(30)
     ilk = veri[:len(veri)//n]
     assert ilk.startswith(b'HTTP/1.1 200 OK\r\n') and veri == ilk*n, 'bekleyen başlık bozuldu'
-    print(f'{n} sıralı istek beklerken 400 istek: başlıklar aynı', flush=True)
+    print(f'{n} sıralı istek ({simdi}. yanıtta durdu) beklerken 400 istek: başlıklar aynı', flush=True)
 
 
 def arm(w, elf, img):
@@ -99,7 +106,7 @@ def arm(w, elf, img):
         s.bekle(b'HTTP dinliyor 8080\n')
         with baglan(q, 8080) as c:
             olc('ARM64 sunucu ELF', kalici(c), tepe, lambda: sayac(q, w, sim['ael_bos']))
-            duran(lambda: baglan(q, 8080, 4096), kalici(c))
+            duran(lambda: baglan(q, 8080, 4096), kalici(c), lambda: s.seri.read_bytes().count(b'/B.TXT\n'))
         s.yaz(b'\x03')
         s.bekle(b'^C\n'+ISTEM)
         s.komut('ag tcp dinle')
