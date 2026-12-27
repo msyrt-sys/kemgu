@@ -174,29 +174,27 @@ def sanal(w, model, arm, adet, img=IMG):
                     # doğal tahliyesinden hemen sonraki iş dağıtımını ölç.
                     alan = sim['kem_tah_aktif_R']
 
-                    def an(tam=False):
-                        def oku(a, n):
-                            return bellek(q, w, a, n)
+                    def oku(a, n):
+                        return bellek(q, w, a, n)
 
-                        q.call('stop')
-                        try:
-                            if not sayac(q, w, sim['av_ap_satir']):
-                                return None
-                            r = sayac(q, w, alan)
-                            if not tam:
-                                return r
-                            return (r, canli(q, w, sim), bolge_kullanimi(oku, sim['kem_global_bolge']))
-                        finally:
-                            q.call('cont')
-
-                    ilk = bekle('ARM iş dağıtımı', an, sure=8, aralik=.002)
+                    # Boşta AP bekleme aralığı çok kısadır. İki ardışık
+                    # istemde aynı yeni bölgeyi görmeden örnek alma.
+                    ilk = sayac(q, w, alan)
+                    assert ilk
                     for _ in range(32):
                         for _ in range(20):
                             c.komut('ag durum')
-                        r = bekle('ARM iş dağıtımı', an, sure=8, aralik=.002)
-                        if r != ilk:
-                            _, heap, genel = bekle('ARM iş dağıtımı', lambda: an(True), sure=8, aralik=.002)
-                            return bos, heap, genel
+                        yeni = sayac(q, w, alan)
+                        if not yeni or yeni == ilk:
+                            continue
+                        c.komut('ag durum')
+                        q.call('stop')
+                        try:
+                            if sayac(q, w, alan) == yeni:
+                                return (bos, canli(q, w, sim),
+                                        bolge_kullanimi(oku, sim['kem_global_bolge']))
+                        finally:
+                            q.call('cont')
                     raise AssertionError('ARM kabuk bölgesi tahliye edilmedi')
                 dene(t, q, lambda cmd: c.komut(cmd, sure=60), kaynak, True, len(veri), adet)
             fat = veri_fat(w/'vm/disk.img')

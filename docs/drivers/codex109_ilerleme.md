@@ -23,6 +23,14 @@ Görev commit'i `f634f0dd`. Tam takımlar entegrasyona bırakıldı.
 - 17.26 · Beş hata iletisi bağımsız USB ve PXE denemelerinde kılavuzla
   eşleşti. İmzada 64. ofsette bir bayt, bellekte 512 → 128 MiB değişti.
 
+- 17.59 · A için `make test_secili` 37 hedef seçti. Boş evde tohum,
+  42 ve 21, LSP, PXE, 78 + 178 x86 komutu, 3 + 7 ARM örneği ve
+  iki grafik oturum geçti. İki yönetici, bir aygıt bloğu atlandı.
+  Seçim kırmızı. Haritalar eski (`calistir_uretilenler`) ve yerel
+  çağrı koruması `calistir_kapi_butcesi` içindeki iki yapay birim
+  sınamasını engelledi. Küçük sahte Makefile için koruma düzeltildi.
+  `calistir_bm_x86_belge15` ve `calistir_kapi_secici` önkoşulda kaldı.
+
 ## B · Masaüstü
 
 - 17.09 · `calistir_masa109_8s` ayrı bir QEMU'da başladı.
@@ -37,6 +45,10 @@ Görev commit'i `f634f0dd`. Tam takımlar entegrasyona bırakıldı.
   LLVM IR sınandı. İki pencerede de 4.096 sayfa doldu, çerçeve sayıları
   105214 → 101620 → 105214 oldu.
 
+- 18.01 · `calistir_masa109 calistir_hata109` geçti. 1280×800 GOP
+  ile 1 ve 4 vCPU RAMFB için ayrı ayrı 39 kare, 156 bölge eşit.
+  Yirmi pencerenin tamamı geçti.
+
 ## C · Ağ, USB ve SMP
 
 - 17.18 · ARM64 virtio ve düşük ECAM e1000e için üçer tur, x86_64
@@ -49,6 +61,15 @@ Görev commit'i `f634f0dd`. Tam takımlar entegrasyona bırakıldı.
   geri geldi. Tahliyeden hemen sonra örnek alan ARM64 ölçümü 30'ar
   tur sonunda iki ağ modelinde de 2.444.848 canlı bayt ve 3.584 boş
   çerçeve verdi. 100 turda ve sabotajda da aynı denetim kullanılacak.
+
+- 18.10 · `calistir_arm_yanki109` ve `calistir_ag109` geçti. İlk
+  `calistir_arm_ag109` içinde e1000e 100 turdan geçti, virtio için
+  kısa AP bekleme evresine denk gelme şartı 8 saniyede sağlanamadı.
+  Ardışık iki istemde aynı yeni bölgeyi arayan ölçüme geçildi.
+- 18.12 · `calistir_arm_ag109` yeniden geçti. Her mimaride iki aygıt,
+  aygıt başına 100 kopma, 104 ping. x86 çerçeve ve canlı bayt
+  44764 / 3622944, ARM 3584 / 2444848. ARM küresel bölge e1000e
+  için 625384, virtio için 625320 bayt. Onar turluk tüm örnekler sabit.
 
 ## D · Takım
 
