@@ -2,6 +2,7 @@
 import argparse
 import ast
 from collections import defaultdict
+from pathlib import Path
 from kapi_haritasi import KOK, kaynak_grafi
 
 
@@ -60,7 +61,27 @@ def tara(ozet=False):
         print(kapi, yol, ', '.join(map(str, sorted(degerler))), sep='\t')
 
 
+def olcumler(kayitlar):
+    # Girdi TSV'si: kaynak adı, satır, bekleme adı, sınır, konak süresi,
+    # isteğe bağlı QMP ve UART bilgisi. Komut metni ile kayıt içeriğini yayımlama.
+    sureler = defaultdict(list)
+    for kayit in kayitlar:
+        kapi, yol = kayit.split('=', 1)
+        for satir in Path(yol).read_text(encoding='utf-8').splitlines():
+            kaynak, no, _, sinir, sure, *_ = satir.split('\t')
+            sureler[kapi, kaynak, int(no), float(sinir)].append(float(sure))
+    print('\nkapı\tkaynak\tsatır\tsınır (sn)\törnek\ten uzun (sn)\tpay')
+    for (kapi, kaynak, no, sinir), dizi in sorted(sureler.items()):
+        ust = max(dizi)
+        print(kapi, kaynak, no, f'{sinir:g}', len(dizi), f'{ust:.3f}',
+              f'{sinir/ust:.2f}' if ust else '-', sep='\t')
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--ozet', action='store_true', help='Aynı kapı kümesini tek numarayla göster')
-    tara(ap.parse_args().ozet)
+    ap.add_argument('--ornek', action='append', metavar='KAPI=TSV', help='Bekleme ölçümlerini özetle')
+    a = ap.parse_args()
+    tara(a.ozet)
+    if a.ornek:
+        olcumler(a.ornek)

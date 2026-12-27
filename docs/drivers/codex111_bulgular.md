@@ -39,6 +39,21 @@ PS/2 ve ekran için 10 saniyelik gözetim sınırında 8,023 ve 8,098 saniye gö
 
 Dalga 101'de ARM64 kanal maskesi kaldırılınca ilk denemede 200.000 iş kayıpsız bitti. Zamanlayıcının araya girmesine bağlı bu deneyde, yalnız geçici konukta yazma anındaki kesme bayrağı da okunuyor. Aynı ölçüm koduyla sağlam iki kanal yolu iki mimaride hatasız çalıştı. Maskeyi atlayan sürümler `PANIK: kanal yazarken kesme acik` verdi. Sıra ve veri kaybı kontrolleri de çalışıyor.
 
+| Kapı son eki | Geçici bozma | Sonuç |
+|---|---|---|
+| klavye16 | Pause dizisi, kilit ışıkları, taşma sayacı, Ctrl+C sırasında panik | Dördü de reddedildi |
+| cok_surec_hesap | Yanlış hesap sonucu | Beklenen seri çıktı tutmadı |
+| erken_gop | İstisna rengini değiştirme | İlk farklı satır 0 |
+| ps2_irq | IRQ1 sayacını dört değere sarma | Tuşun tüketildiği doğrulanamadı |
+| disk | ESP izni, FAT aynası, LFN, disk kimliği, RTC, çoklu USB, boşaltma ve LRU | Sekizi de reddedildi |
+| ekran_fare_bolum_ps2 | 0x203040 yerine 0x203041 | Piksel denetimi 55 saniyede durdu |
+| smp_surec_hesap | Geçersiz işlemci numarası | SMP doğrulaması reddetti |
+| es101 | Sıra, maskeleme, yığın ve diğer dalga 101 bozmaları | İki mimaride 14 olumsuz ve 4 olumlu örnek geçti |
+
+Çoklu USB'de Dalga 12'nin ikinci aygıta baş ve çevrim yerine sabit 0 ve doğru veren bozması, ilk denemede iki dosyanın da okunmasına izin verdi. Artık xHCI komutunu sürmeden hemen önce ortak halkanın başı ve çevrimi, devralan tüketicinin konumuyla karşılaştırılıyor. Eski bozma bu noktada hata veriyor. Sağlam imaj hem aygıt kimliğini hem iki dosyanın bağımsız okunmasını geçti.
+
+[Bekleme envanteri](codex111_sureler.tsv) önce kaynak ve kapı kümelerini, sonunda ölçüm alınabilen çağrıları gösterir. `--ornek KAPI=TSV` seçeneği kaynak, satır, olay adı, sınır ve konak süresi sütunlarını alır. 50 ms üstündeki beklemeler kaydedildi. Satır numaraları ölçüm sırasındaki sürüme aittir. Yalnızca gözetim süresi olan boşta gözlemlerin payı, uzatılması gereken iş süresini göstermez. es101 kendi iş süresini raporlar. Ortak bekleme dökümü oluşmayan bu kapının ömür ölçümü yukarıdaki tabloda yer alır.
+
 ## C · G244 ve G246
 
 | Makine | Önce, bir kalıcı bağlantı açık | Sonra | Yakalanan TCP kesiti | RST |

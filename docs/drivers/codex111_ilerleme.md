@@ -24,3 +24,9 @@
 
 - 20.20'de x86 kapanış seçimini mevcut yuva dolaşımına taşıdım. Ek işaretçi, MMIO yazısı veya ayrı bir güvensiz blok gerekmiyor. Uygun aday ancak boş yuva bulunmadıktan sonra doğrudan yeniden kullanılıyor.
 - 20.24–20.25 arasında `make -j1 calistir_kapanis111_uzun` her mimaride tek açılışta G244 ve G246 için geçti. 500 kısa bağlantı sırasında açık bırakılan bağlantı, en son istekten sonra da doğru veriyi döndürdü.
+
+### A · Bozma sonuçları
+
+- 20.06–20.08 arasında geçici yük betiği `yuk` paketiyle çakıştı. On işçi istemeden ikinci kez başladı. Yaklaşık 113 saniyede yalnız bu işçileri durdurup betiği yeniden adlandırdım. İlk deneme de ikinci deneme de üç dakikayı aşmadı.
+- 20.09–20.15 arasında geçici imajlarda sekiz disk bozmasının yedisi ile eksik hazırlığı düzeltilen IRQ, ekran ve hesap bozmaları kırmızıydı. Ekranda 55 saniyelik mutlak sınır da gerçek bir konukta görüldü.
+- 20.20 ve 20.29'da xHCI konum denetimiyle önce ayrı kopyada, sonra son çekirdekte iki eşli koşu yaptım. Dalga 12 çoklu USB bozması iki kez `xhci olay halkasi konumu degisti` verdi. Sağlam sürümler iki kez `DALGA12_KANIT OK multi` verdi.
