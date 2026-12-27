@@ -1,418 +1,418 @@
 modül	işlev	ölçülen test	sınır tanığı	çağrı	1	2	4	8
-stdlib.ag	baglan	dalga110/ag.kem,test_ag.kem	ag.kem,satır 42	48	248674	539877	1109979	2154021
-stdlib.ag	gonder	dalga110/ag.kem	ag.kem	8	17184	38224	172929	239313
-stdlib.ag	zaman_asimi_ayarla	dalga110/ag.kem	ag.kem	8	288	576	1056	2240
-stdlib.ag	al	dalga110/ag.kem	ag.kem	8	264179	431685	1162461	8244590
-stdlib.ag	kapat	dalga110/ag.kem	ag.kem	8	46513	91313	133507	291123
-stdlib.arama	dogrusal_ara	test_arama.kem	satır 42	40	944	1664	2880	5761
-stdlib.arama	ilk_uygun	test_arama.kem	-	16	80	240	352	624
-stdlib.arama	son_uygun	test_arama.kem	-	16	144	192	304	560
-stdlib.arama	ikili_ara	test_arama.kem	satır 70	48	224	384	672	1376
-stdlib.arama	alt_sinir	test_arama.kem	-	40	176	320	544	1136
-stdlib.arama	ust_sinir	test_arama.kem	satır 183	24	128	192	336	656
-stdlib.bariyer	olustur	dalga110/bariyer.kem	bariyer.kem	8	1376	2304	5552	14256
-stdlib.bariyer	bekle	dalga110/bariyer.kem	bariyer.kem	8	1040	1984	4272	9504
-stdlib.bariyer	yok_et	dalga110/bariyer.kem	bariyer.kem	8	1792	2688	5456	11872
-stdlib.bit	bit_ikinin_ussu	dalga110/ek.kem,test_bit.kem	ek.kem	496	1520	3120	7681	15249
-stdlib.bit	bit_al	test_bit.kem	satır 9	152	1600	3104	7713	15041
-stdlib.bit	bit_kur	test_bit.kem	satır 16	40	912	1840	4609	9105
-stdlib.bit	bit_temizle	test_bit.kem	satır 22	24	528	1072	2656	5280
-stdlib.bit	bit_cevir	test_bit.kem	satır 27	48	1280	2464	6000	11792
-stdlib.bit	bit_say	test_bit.kem	satır 34	48	144	304	768	1488
-stdlib.bit	onde_sifir	test_bit.kem	satır 41	32	96	208	464	944
-stdlib.bit	guc_iki_mi	test_bit.kem	satır 47	56	160	336	832	1648
-stdlib.bit	sola_dondur	test_bit.kem	satır 55	56	1136	2320	5760	11456
-stdlib.bit	saga_dondur	test_bit.kem	satır 63	40	864	1728	4288	8608
-stdlib.dizi	uzunluk	dalga110/dizi.kem,test_dizi.kem	dizi.kem,satır 285	584	2720	5536	10064	20801
-stdlib.dizi	bos_mu	test_dizi.kem	-	56	848	1728	3120	6656
-stdlib.dizi	dolu_mu	test_dizi.kem	-	8	112	224	416	912
-stdlib.dizi	ilk	test_dizi.kem	-	16	416	848	1552	3216
-stdlib.dizi	son	test_dizi.kem	-	8	128	256	448	944
-stdlib.dizi	al	test_dizi.kem	satır 65	16	256	512	928	1889
-stdlib.dizi	icerir	test_dizi.kem	-	736	4064	8592	15217	31313
-stdlib.dizi	bul	test_dizi.kem	-	8	112	240	368	624
-stdlib.dizi	indeks_bul	test_dizi.kem	-	8	48	96	160	336
-stdlib.dizi	ters_cevir	test_dizi.kem	-	32	512	1024	1840	3808
-stdlib.dizi	sirala	test_dizi.kem	-	40	6240	12224	20416	45712
-stdlib.dizi	indirgeme_tam	test_dizi.kem	satır 156	24	128	256	496	928
-stdlib.dizi	toplam_tam	test_dizi.kem	satır 318	160	2544	5168	9280	19472
-stdlib.dizi	carpim_tam	test_dizi.kem	satır 697	32	416	864	1552	3280
-stdlib.dizi	min_tam	test_dizi.kem	-	16	432	864	1568	3216
-stdlib.dizi	maks_tam	test_dizi.kem	-	8	208	432	784	1632
-stdlib.dizi	say_tam	test_dizi.kem	-	8	48	80	128	272
-stdlib.dizi	tum_mu_tam	test_dizi.kem	-	16	80	176	320	656
-stdlib.dizi	bir_mu_tam	test_dizi.kem	-	16	80	160	288	624
-stdlib.dizi	harita_yerinde_tam	test_dizi.kem	-	8	144	288	512	1072
-stdlib.dizi	esit_mi	test_dizi.kem	-	24	624	1280	2368	4881
-stdlib.dizi	harita	dalga110/dizi.kem	dizi.kem	24	512	960	1728	3424
-stdlib.dizi	filtre	dalga110/dizi.kem	dizi.kem	24	176	336	656	1296
-stdlib.dizi	indirgeme	dalga110/dizi.kem	dizi.kem	24	128	256	464	816
-stdlib.dizi	katla_sag	test_dizi.kem	satır 392	16	240	496	928	1936
-stdlib.dizi	kopyala	test_dizi.kem	satır 285	16	112	256	544	1200
-stdlib.dizi	birlestir_iki	test_dizi.kem	satır 294	24	256	576	992	2096
-stdlib.dizi	benzersiz	test_dizi.kem	satır 304	24	1472	3040	5520	11440
-stdlib.dizi	dilimle	test_dizi.kem	satır 318	64	1104	2240	4096	8464
-stdlib.dizi	al_ilk_n	test_dizi.kem	satır 339	16	448	960	1744	3584
-stdlib.dizi	atla_n	test_dizi.kem	satır 343	16	608	1232	2224	4672
-stdlib.dizi	tekrarla	test_dizi.kem	satır 352	24	304	640	1104	2416
-stdlib.dizi	aralik	test_dizi.kem	satır 365	24	272	528	912	1904
-stdlib.dizi	aralik_adim	test_dizi.kem	satır 377	32	336	688	1264	2720
-stdlib.dizi	say	test_dizi.kem	satır 402	8	48	80	144	304
-stdlib.dizi	tum_mu	test_dizi.kem	-	16	64	192	336	672
-stdlib.dizi	bir_mu	test_dizi.kem	satır 414	16	80	176	288	576
-stdlib.dizi	kesisim	test_dizi.kem	-	40	3648	7504	13568	28336
-stdlib.dizi	birlesim	test_dizi.kem	-	24	2128	4336	7744	16224
-stdlib.dizi	fark	test_dizi.kem	-	24	1472	2976	5376	11248
-stdlib.dizi	pozisyonlar	test_dizi.kem	-	32	256	528	1104	2160
-stdlib.dizi	son_n	test_dizi.kem	satır 508	24	320	704	1312	2736
-stdlib.dizi	say_esit	test_dizi.kem	-	24	96	208	400	832
-stdlib.dizi	tekrar_eden_mi	test_dizi.kem	-	24	384	832	1456	3040
-stdlib.dosya	gecersiz_handle	test_dosya.kem	-	16	80	128	256	608
-stdlib.dosya	handle_gecerli_mi	test_dosya.kem	-	352	1776	2816	5488	11488
-stdlib.dosya	mod_okuma	test_dosya.kem	satır 50	24	112	176	352	832
-stdlib.dosya	mod_yazma	test_dosya.kem	-	8	32	48	128	240
-stdlib.dosya	mod_ekleme	test_dosya.kem	-	8	32	64	112	240
-stdlib.dosya	ac	test_dosya.kem	satır 50	88	66208	82256	141424	279616
-stdlib.dosya	kapat	test_dosya.kem	satır 43	40	3968	5952	11664	26289
-stdlib.dosya	yaz	test_dosya.kem	satır 511	40	1856	2832	5904	12784
-stdlib.dosya	satir_yaz	test_dosya.kem	satır 513	16	160	224	496	1072
-stdlib.dosya	bosalt	test_dosya.kem	-	16	5104	7584	15520	35504
-stdlib.dosya	satir_oku	test_dosya.kem	-	88	15984	22480	46081	107091
-stdlib.dosya	oku_metin	test_dosya.kem	satır 82	32	57409	93729	188642	392452
-stdlib.dosya	oku_satirlar	test_dosya.kem	satır 287	16	13056	19664	40513	86418
-stdlib.dosya	yaz_metin	test_dosya.kem	satır 95	104	1720324	2479100	4725605	10732137
-stdlib.dosya	ekle	test_dosya.kem	satır 265	16	7008	11296	29264	54464
-stdlib.dosya	ekle_satir	test_dosya.kem	satır 262	16	14192	21136	44304	96993
-stdlib.dosya	var_mi	test_dosya.kem	satır 108	80	92497	142866	284804	606824
-stdlib.dosya	sil	test_dosya.kem	satır 120	120	122962	195877	398935	853258
-stdlib.dosya	boyut	test_dosya.kem	-	16	16768	25153	50721	103346
-stdlib.dosya	yeniden_adlandir	test_dosya.kem	satır 133	16	5472	8624	16416	34656
-stdlib.dosya	kopyala	test_dosya.kem	satır 141	24	28976	44096	86033	180402
-stdlib.dosya	ikili_oku	test_dosya.kem	satır 357	56	37425	56385	114818	248084
-stdlib.dosya	ikili_yaz	test_dosya.kem	satır 556	32	354117	1007868	3086210	9103477
-stdlib.dosya	dizin_olustur	test_dosya.kem	satır 447	24	42352	75600	149920	309120
-stdlib.dosya	dizin_sil	test_dosya.kem	-	16	26080	43488	88928	183841
-stdlib.dosya	dizin_var_mi	test_dosya.kem	satır 392	32	3776	6032	12273	26497
-stdlib.dosya	dizin_listele	test_dosya.kem	satır 383	120	153875	239652	471066	982977
-stdlib.dosya	yol_birlestir	test_dosya.kem	satır 458	192	5264	8496	16784	36192
-stdlib.dosya	uzanti	test_dosya.kem	satır 463	72	496	768	1568	3472
-stdlib.eslem	eslem_boyut	dalga110/eslem.kem,test_eslem.kem	eslem.kem,satır 163	232	912	1840	3536	7216
-stdlib.eslem	eslem_gecerli_mi	test_eslem.kem	-	32	592	1424	2848	5760
-stdlib.eslem	eslem_indeks	dalga110/eslem.kem,test_eslem.kem	eslem.kem	1256	6032	10336	18848	40145
-stdlib.eslem	eslem_var_mi	test_eslem.kem	satır 167	24	240	624	1264	2480
-stdlib.eslem	eslem_bul	dalga110/eslem.kem,test_eslem.kem	eslem.kem,satır 62	176	2752	5056	9504	19872
-stdlib.eslem	eslem_bul_ya_da	test_eslem.kem	satır 72	32	560	1440	2912	5792
-stdlib.eslem	eslem_koy	dalga110/eslem.kem,test_eslem.kem	eslem.kem,satır 129	1040	16752	27952	51520	109393
-stdlib.eslem	eslem_sil_anahtar	dalga110/eslem.kem,test_eslem.kem	eslem.kem,satır 163	144	1280	2352	4496	9392
-stdlib.eslem	eslem_sil_deger	dalga110/eslem.kem,test_eslem.kem	eslem.kem	120	2528	4176	7552	16032
-stdlib.geometri	geo_capraz	test_geometri.kem	satır 10	16	288	576	1136	3152
-stdlib.geometri	geo_nokta_carpim	test_geometri.kem	satır 24	16	416	688	1232	2736
-stdlib.geometri	geo_yon	test_geometri.kem	satır 13	440	4432	8784	17600	42512
-stdlib.geometri	geo_manhattan	test_geometri.kem	satır 32	16	160	320	640	1536
-stdlib.geometri	geo_uzaklik_kare	test_geometri.kem	satır 38	16	288	560	1072	2608
-stdlib.geometri	geo_dikdortgen_icinde_mi	test_geometri.kem	satır 46	120	352	720	1424	3536
-stdlib.geometri	geo_parca_uzerinde_mi	test_geometri.kem	satır 61	152	3184	6368	12753	31041
-stdlib.geometri	geo_parcalar_kesisir_mi	test_geometri.kem	satır 77	56	6464	12800	25313	61681
-stdlib.geometri	geo_alan_iki_kat_isaretli	test_geometri.kem	satır 129	24	432	832	1664	4064
-stdlib.geometri	geo_alan_iki_kat	test_geometri.kem	-	24	368	736	1440	3680
-stdlib.istatistik	ist_kok_tam	test_istatistik.kem	satır 190	24	80	176	384	800
-stdlib.istatistik	ist_toplam	test_istatistik.kem	satır 235	16	192	560	1296	2640
-stdlib.istatistik	ist_ortalama	dalga110/istatistik.kem,test_istatistik.kem	istatistik.kem	144	432	896	2208	4272
-stdlib.istatistik	ist_medyan	dalga110/istatistik.kem,test_istatistik.kem,test_sayisal.kem	istatistik.kem	176	9520	19232	41921	83777
-stdlib.istatistik	ist_en_sik	dalga110/istatistik.kem,test_istatistik.kem,test_sayisal.kem	istatistik.kem	152	22224	45616	105329	197345
-stdlib.istatistik	ist_aralik	dalga110/istatistik.kem,test_istatistik.kem	istatistik.kem,satır 231	168	528	1200	2720	5408
-stdlib.istatistik	ist_varyans	dalga110/istatistik.kem,test_istatistik.kem	istatistik.kem,satır 228	152	688	1488	3248	6464
-stdlib.istatistik	ist_std_sapma	dalga110/istatistik.kem,test_istatistik.kem	istatistik.kem,satır 229	144	1376	2928	6496	13136
-stdlib.json	tirnak	dalga110/json.kem,test_json.kem	json.kem,satır 49	608	6400	9888	17312	36384
-stdlib.json	ters_bolu	dalga110/json.kem,test_json.kem	json.kem	176	1200	1856	3424	6688
-stdlib.json	yaz	dalga110/json.kem,test_json.kem	json.kem,satır 29	840	73314	129252	242807	497310
-stdlib.json	satir_sonu	dalga110/json.kem,test_json.kem	json.kem	152	2176	4224	8400	16832
-stdlib.json	json_ayristir	dalga110/json.kem,test_json.kem	json.kem	448	66048	108961	209313	444498
-stdlib.json	json_alan	test_json.kem	-	24	144	352	624	1376
-stdlib.json	json_indeks	test_json.kem	satır 151	16	112	208	336	672
-stdlib.json	json_sayi_al	test_json.kem	-	8	48	80	144	256
-stdlib.json	json_metin_al	test_json.kem	-	8	48	80	128	256
-stdlib.json	json_uzunluk	test_json.kem	satır 146	8	48	80	176	304
-stdlib.json	json_ondalik_al	dalga110/json.kem	json.kem	112	560	864	1824	3840
-stdlib.karma	karma_normalize	test_karma.kem	satır 11	1128	3440	8640	15680	33201
-stdlib.karma	karma_modcarp	test_karma.kem	satır 22	352	6352	16208	28704	61185
-stdlib.karma	karma_tam	test_karma.kem	satır 34	64	2128	5472	9808	20832
-stdlib.karma	karma_dizi_tam	test_karma.kem	-	88	5712	14753	26225	55794
-stdlib.karma	karma_birlestir	test_karma.kem	satır 82	48	1840	4720	8432	17920
-stdlib.karma	karma_kova	test_karma.kem	satır 93	48	416	1088	1920	4112
-stdlib.kesir	kesir_gecersiz	dalga110/ek.kem,test_kesir.kem	ek.kem	128	944	1792	3184	6209
-stdlib.kesir	kesir_olustur	test_kesir.kem	satır 21	576	7040	14496	25200	47569
-stdlib.kesir	kesir_pay	test_kesir.kem	satır 21	40	208	384	640	1200
-stdlib.kesir	kesir_payda	test_kesir.kem	satır 25	24	112	208	384	688
-stdlib.kesir	kesir_gecerli_mi	test_kesir.kem	satır 37	720	3360	6672	11392	21616
-stdlib.kesir	kesir_topla	test_kesir.kem	satır 47	56	1648	3328	5808	11024
-stdlib.kesir	kesir_cikar	test_kesir.kem	satır 59	24	672	1344	2272	4400
-stdlib.kesir	kesir_carp	test_kesir.kem	satır 144	40	1200	2400	4144	8000
-stdlib.kesir	kesir_bol	test_kesir.kem	satır 77	24	768	1520	2592	4992
-stdlib.kesir	kesir_neg	test_kesir.kem	satır 88	24	416	816	1440	2816
-stdlib.kesir	kesir_ters	test_kesir.kem	satır 101	24	688	1360	2304	4432
-stdlib.kesir	kesir_esit_mi	test_kesir.kem	satır 47	128	3184	6480	10896	20784
-stdlib.kesir	kesir_kucuk_mu	test_kesir.kem	satır 125	32	832	1664	2832	5424
-stdlib.kesir	kesir_tam_kisim	test_kesir.kem	satır 154	24	352	736	1216	2304
-stdlib.kilit	olustur	test_kilit.kem	-	8	832	1648	3360	7216
-stdlib.kilit	kilitle	test_kilit.kem	-	40	1312	2880	5312	10576
-stdlib.kilit	yok_et	test_kilit.kem	-	8	880	1664	3424	6960
-stdlib.kripto.cekirdek.sifre_cekirdek	_sifre_rotl_u32	dalga110/uyum.kem	uyum.kem	17920	83920	164866	329045	652504
-stdlib.kripto.cekirdek.sifre_cekirdek	chacha20_qr	dalga110/uyum.kem	uyum.kem	4480	218897	430884	873834	1724534
-stdlib.kripto.cekirdek.sifre_cekirdek	chacha20_cekirdek	dalga110/uyum.kem	uyum.kem	56	248131	488678	989116	1953720
-stdlib.kripto.cekirdek.sifre_cekirdek	chacha20_blok	dalga110/uyum.kem	uyum.kem	56	250771	493926	999948	1975512
-stdlib.kripto.cekirdek.sifre_cekirdek	chacha20_xor_blok	dalga110/uyum.kem	uyum.kem	8	32	64	208	400
-stdlib.kripto.cekirdek.sifre_cekirdek	poly1305_r_clamp	dalga110/uyum.kem	uyum.kem	8	432	752	1424	2800
-stdlib.kripto.cekirdek.sifre_cekirdek	sifre_sifir32	dalga110/uyum.kem	uyum.kem	272	4704	10112	37440	52576
-stdlib.kripto.cekirdek.sifre_cekirdek	sifre_le32	dalga110/uyum.kem	uyum.kem	128	592	1200	2432	4768
-stdlib.kripto.cekirdek.sifre_cekirdek	poly1305_blok_birikim	dalga110/uyum.kem	uyum.kem	8	256	544	1088	2320
-stdlib.kripto.cekirdek.sifre_cekirdek	poly1305_etiket	dalga110/uyum.kem	uyum.kem	8	1248	2464	5056	14128
-stdlib.kripto.cekirdek.sifre_cekirdek	poly1305_esitlik	dalga110/uyum.kem	uyum.kem	24	128	240	464	944
-stdlib.kripto.cekirdek.sifre_cekirdek	chacha20_akis	dalga110/uyum.kem	uyum.kem	40	72688	142785	297044	578711
-stdlib.kripto.cekirdek.sifre_cekirdek	aead_chacha20_poly1305_bayt_sifrele	dalga110/uyum.kem	uyum.kem	16	110129	216803	433830	861708
-stdlib.kripto.cekirdek.sifre_cekirdek	aead_chacha20_poly1305_bayt_ac	dalga110/uyum.kem	uyum.kem	16	112385	221986	473109	906841
-stdlib.kripto.cekirdek.sifre_cekirdek	sifre_sozcuk_sinir	dalga110/uyum.kem	uyum.kem	56	288	544	1104	2144
-stdlib.kripto.cekirdek.sifre_cekirdek	sifre_baytlara	dalga110/uyum.kem	uyum.kem	104	992	1968	3952	7872
-stdlib.kripto.cekirdek.sifre_cekirdek	aead_chacha20_poly1305_sifrele	dalga110/uyum.kem	uyum.kem	8	74145	145858	291812	579672
-stdlib.kripto.drbg_chacha20	rastgele_aygit_ac	dalga110/uyum.kem	uyum.kem	8	6176	10496	22209	48001
-stdlib.kripto.drbg_chacha20	rastgele_aygit_oku	dalga110/uyum.kem	uyum.kem	8	37297	73793	147761	295203
-stdlib.kripto.egri25519	x25519	dalga110/uyum.kem	uyum.kem	8	1363407	2741055	8474800	13927822
-stdlib.kripto.egri25519	ed25519_acik_anahtar	dalga110/uyum.kem	uyum.kem	8	2323867	4730982	9765792	19096682
-stdlib.kripto.egri25519	ed25519_imzala	dalga110/uyum.kem	uyum.kem	8	4637972	10387589	21244272	42122732
-stdlib.kripto.egri25519	ed25519_dogrula	dalga110/uyum.kem	uyum.kem	8	10228340	19608734	37361110	66201532
-stdlib.kripto.hkdf_sha256	hkdf_sha256_cikar	dalga110/uyum.kem	uyum.kem	8	12064	25185	51761	106593
-stdlib.kripto.hkdf_sha256	hkdf_sha256_genislet	dalga110/uyum.kem	uyum.kem	8	12240	24160	48384	96594
-stdlib.kripto.karma	sha256_bayt	dalga110/uyum.kem	uyum.kem	56	25504	49873	101810	209955
-stdlib.kripto.karma	hmac_sha256	dalga110/uyum.kem	uyum.kem	24	23024	46705	94673	192402
-stdlib.kripto.sha384	sha384_ozet	dalga110/uyum.kem	uyum.kem	8	8833	17889	37507	74356
-stdlib.kripto.sha512	sha512_ozet	dalga110/uyum.kem	uyum.kem	64	18161	43457	89490	180770
-stdlib.kripto.sha512	hmac_sha512	dalga110/uyum.kem	uyum.kem	8	6416	13056	26624	56992
-stdlib.kripto.sifre	chacha20_blok	dalga110/uyum.kem	uyum.kem	8	36769	72641	145553	290403
-stdlib.kripto.sifre	poly1305_r_clamp	dalga110/uyum.kem	uyum.kem	8	544	960	1824	3520
-stdlib.kripto.sifre	sifre_le32	dalga110/uyum.kem	uyum.kem	96	1520	3008	6016	12000
-stdlib.kripto.sifre	poly1305_blok_birikim	dalga110/uyum.kem	uyum.kem	8	464	976	2000	4160
-stdlib.kripto.sifre	poly1305_etiket	dalga110/uyum.kem	uyum.kem	8	1392	2784	5696	15440
-stdlib.kripto.sifre	poly1305_esit	dalga110/uyum.kem	uyum.kem	8	128	256	512	1024
-stdlib.kripto.sifre	chacha20_akis	dalga110/uyum.kem	uyum.kem	8	480	752	1296	2384
-stdlib.kripto.sifre	aead_chacha20_poly1305_bayt_sifrele	dalga110/uyum.kem	uyum.kem	8	37232	73409	146978	291604
-stdlib.kripto.sifre	aead_chacha20_poly1305_bayt_dogrula	dalga110/uyum.kem	uyum.kem	16	112561	222338	473797	908201
-stdlib.kripto.sifre	aead_chacha20_poly1305_sifrele	dalga110/uyum.kem	uyum.kem	8	74225	146034	292148	580360
-stdlib.kripto.sifre	aead_chacha20_poly1305_dogrula	dalga110/uyum.kem	uyum.kem	8	74512	146577	304899	594069
-stdlib.kuyruk	kuyruk_olustur_tam	test_kuyruk.kem	-	8	1056	2080	3776	9216
-stdlib.kuyruk	kuyruk_olustur_metin	test_kuyruk.kem	-	8	48	112	208	448
-stdlib.kuyruk	kuyruk_boyut	test_kuyruk.kem	-	112	384	880	1520	3248
-stdlib.kuyruk	kuyruk_bos_mu	test_kuyruk.kem	-	48	464	1232	2192	4720
-stdlib.kuyruk	kuyruk_on	test_kuyruk.kem	satır 92	40	672	1728	3056	6528
-stdlib.kuyruk	kuyruk_ekle	test_kuyruk.kem	satır 92	48	496	1088	2144	4080
-stdlib.kuyruk	kuyruk_cikar	test_kuyruk.kem	satır 92	32	400	976	1744	3664
-stdlib.matris	mat_eleman_sayisi	dalga110/matris.kem,test_matris.kem	matris.kem,satır 117	640	2288	5408	9809	18929
-stdlib.matris	mat_gecerli_mi	dalga110/matris.kem,test_matris.kem	matris.kem,satır 25	568	6832	16080	28577	55217
-stdlib.matris	mat_al	test_matris.kem	satır 31	136	640	1296	2304	4464
-stdlib.matris	mat_yaz	test_matris.kem	satır 41	16	64	128	272	544
-stdlib.matris	mat_olustur	test_matris.kem	satır 56	32	1952	3776	6992	12864
-stdlib.matris	mat_birim	test_matris.kem	satır 60	32	576	1120	1984	3776
-stdlib.matris	mat_topla	test_matris.kem	satır 75	16	1184	2352	4241	8049
-stdlib.matris	mat_skaler_carp	test_matris.kem	satır 87	8	400	800	1456	2768
-stdlib.matris	mat_carp	dalga110/matris.kem,test_matris.kem	matris.kem,satır 94	144	23952	58656	104578	204948
-stdlib.matris	mat_transpoze	dalga110/matris.kem,test_matris.kem	matris.kem,satır 123	128	3408	8112	14768	28673
-stdlib.matris	mat_iz	dalga110/matris.kem,test_matris.kem	matris.kem,satır 173	120	3392	8112	14560	28464
-stdlib.metin	esit_mi	test_metin.kem	satır 94	72	320	560	1248	2528
-stdlib.metin	farkli_mi	test_metin.kem	-	16	80	144	288	576
-stdlib.metin	bos_mu	dalga110/metin.kem,test_metin.kem	metin.kem,satır 26	144	624	1120	2144	4448
-stdlib.metin	dolu_mu	test_metin.kem	satır 38	24	128	192	448	896
-stdlib.metin	sarmala	test_metin.kem	satır 52	16	256	416	928	1840
-stdlib.metin	uzunluk	dalga110/metin.kem	metin.kem	88	448	768	1344	2849
-stdlib.metin	birlestir	dalga110/metin.kem,test_metin.kem	metin.kem,satır 71	256	1600	2704	5008	10593
-stdlib.metin	birlestir_uc	dalga110/metin.kem	metin.kem	88	2672	4352	7488	16177
-stdlib.metin	kes	test_metin.kem	satır 90	24	192	288	640	1296
-stdlib.metin	bol	dalga110/metin.kem	metin.kem	88	6704	10880	19152	41136
-stdlib.metin	kucukharf	dalga110/metin.kem	metin.kem	88	8800	14064	24961	52337
-stdlib.metin	buyukharf	dalga110/metin.kem,test_metin.kem	metin.kem	96	6721	11201	19777	42609
-stdlib.metin	icerir	test_metin.kem	satır 140	16	688	1152	3072	6880
-stdlib.metin	baslar_ile	test_metin.kem	satır 149	32	336	736	1824	3392
-stdlib.metin	biter_ile	test_metin.kem	satır 157	32	176	272	656	1264
-stdlib.metin	kirp	dalga110/metin.kem	metin.kem	88	496	848	1536	3184
-stdlib.metin	yer_degistir	test_metin.kem	satır 178	8	448	816	1680	3488
-stdlib.metin	tekrarla	test_metin.kem	satır 170	24	272	480	1072	2192
-stdlib.metin	cp_bayt_sayisi	test_metin.kem	-	176	800	1344	2992	5936
-stdlib.metin	karakter_sayisi	dalga110/metin.kem,test_metin.kem	metin.kem,satır 233	112	736	1184	2208	4656
-stdlib.metin	yansit	dalga110/metin.kem,test_metin.kem	metin.kem,satır 220	112	3888	6672	14384	31264
-stdlib.metin	bol_metin	dalga110/metin.kem,test_metin.kem	metin.kem,satır 258	96	5808	9360	16848	35856
-stdlib.metin	birlestir_liste	dalga110/metin.kem,test_metin.kem	metin.kem,satır 267	104	2400	4352	8256	16944
-stdlib.metin	indeks	dalga110/metin.kem,test_metin.kem	metin.kem,satır 288	176	3680	5760	10864	22993
-stdlib.metin	say	dalga110/metin.kem	metin.kem	88	8544	14608	22240	45856
-stdlib.metin	on_ek_kaldir	test_metin.kem	-	16	288	464	1056	2160
-stdlib.metin	son_ek_kaldir	test_metin.kem	-	16	272	448	1040	2096
-stdlib.metin	doldur_sol	test_metin.kem	satır 327	16	608	1040	2304	4640
-stdlib.metin	doldur_sag	test_metin.kem	-	8	384	624	1392	2800
-stdlib.metin	basharf_buyut	test_metin.kem	satır 344	16	1104	1824	3888	7712
-stdlib.metin	bul_tum	dalga110/metin.kem	metin.kem	88	3312	5184	9056	19616
-stdlib.metin	degistir_ilk	test_metin.kem	satır 391	32	1056	1728	3888	7840
-stdlib.metin	kes_arasi	test_metin.kem	-	32	1232	1984	4480	9120
-stdlib.metin	sadece_rakam_mi	test_metin.kem	satır 420	32	160	288	640	1264
-stdlib.metin	sadece_harf_mi	test_metin.kem	satır 424	48	2080	3488	7712	15472
-stdlib.metin	son_indeks	test_metin.kem	satır 482	24	4048	6816	15664	33360
-stdlib.metin	kirp_sol	test_metin.kem	-	8	48	80	400	752
-stdlib.metin	kirp_sag	test_metin.kem	-	8	64	192	288	608
-stdlib.metin	sozluk_karsilastir	test_metin.kem	satır 500	40	192	336	800	1696
-stdlib.metin	kod_noktalari	dalga110/metin.kem,test_metin.kem	metin.kem,satır 509	208	4096	7232	13728	28160
-stdlib.obek	obek_boyut	test_obek.kem	satır 85	832	4016	7744	15488	29712
-stdlib.obek	obek_bos_mu	test_obek.kem	satır 117	80	1264	2480	5040	9584
-stdlib.obek	obek_gecerli_mi	test_obek.kem	satır 13	32	528	1040	2080	3936
-stdlib.obek	obek_tepe	test_obek.kem	satır 17	64	1680	3360	6816	13088
-stdlib.obek	obek_ekle	test_obek.kem	satır 57	72	1264	2432	4816	9376
-stdlib.obek	obek_kur	test_obek.kem	satır 13	88	5712	11184	22480	43472
-stdlib.obek	obek_cek	test_obek.kem	satır 77	64	2304	4480	8944	17136
-stdlib.opsiyonel	var_mi	test_opsiyonel.kem	-	48	192	368	832	1456
-stdlib.opsiyonel	yok_mu	test_opsiyonel.kem	-	24	112	176	400	736
-stdlib.opsiyonel	bos_mu	test_opsiyonel.kem	-	8	112	192	448	816
-stdlib.opsiyonel	ya_da_varsayilan	test_opsiyonel.kem	satır 35	88	416	720	1584	2768
-stdlib.opsiyonel	ilk_var	test_opsiyonel.kem	-	16	64	112	272	512
-stdlib.opsiyonel	her_iki_var	test_opsiyonel.kem	-	8	32	64	160	272
-stdlib.opsiyonel	esit_mi	test_opsiyonel.kem	-	24	112	208	448	784
-stdlib.opsiyonel	sarmala	test_opsiyonel.kem	-	8	32	64	128	240
-stdlib.opsiyonel	bos_olustur	dalga110/opsiyonel.kem	opsiyonel.kem	24	112	224	400	752
-stdlib.opsiyonel	harita	dalga110/opsiyonel.kem	opsiyonel.kem	24	112	224	384	720
-stdlib.opsiyonel	filtre	dalga110/opsiyonel.kem	opsiyonel.kem	24	112	224	416	704
-stdlib.opsiyonel	bagla	dalga110/opsiyonel.kem	opsiyonel.kem	24	112	240	432	768
-stdlib.opsiyonel	ya_da_cagir	dalga110/opsiyonel.kem	opsiyonel.kem	24	128	240	416	800
-stdlib.opsiyonel	harita_ya_da	test_opsiyonel.kem	satır 178	16	80	128	272	496
-stdlib.opsiyonel	say	test_opsiyonel.kem	satır 188	16	80	144	320	576
-stdlib.opsiyonel	harita_tam	test_opsiyonel.kem	-	16	80	144	272	512
-stdlib.opsiyonel	filtre_tam	test_opsiyonel.kem	-	16	144	208	496	816
-stdlib.opsiyonel	bagla_tam	test_opsiyonel.kem	-	16	80	112	256	448
-stdlib.opsiyonel	ya_da_cagir_tam	test_opsiyonel.kem	-	16	64	112	256	464
-stdlib.opsiyonel	harita_metin	test_opsiyonel.kem	-	8	48	80	144	256
-stdlib.opsiyonel	filtre_metin	test_opsiyonel.kem	-	8	128	304	592	1408
-stdlib.rastgele	rastgele_tohumla	test_rastgele.kem	satır 34	144	400	1056	1936	4128
-stdlib.rastgele	rastgele_sonraki	test_rastgele.kem	satır 42	384	1152	3056	5360	11152
-stdlib.rastgele	rastgele_aralikta	test_rastgele.kem	satır 54	56	160	432	768	1632
-stdlib.rastgele	rastgele_dizi	test_rastgele.kem	satır 68	64	2960	8000	14640	30512
-stdlib.rastgele	rastgele_karistir	test_rastgele.kem	satır 104	48	1536	4144	7280	15424
-stdlib.regex	derle	dalga110/regex.kem,test_regex.kem	regex.kem,satır 136	640	70096	166881	304625	600707
-stdlib.regex	ara	dalga110/regex.kem,test_regex.kem	regex.kem	368	86018	204419	374056	751629
-stdlib.regex	grup_sayisi	dalga110/regex.kem	regex.kem	88	304	560	1280	2448
-stdlib.regex	ara_gruplar	test_regex.kem	-	144	6608	16592	29520	59152
-stdlib.regex	grup_metin	test_regex.kem	-	136	832	1824	3328	6688
-stdlib.regex	tam_eslesir	test_regex.kem	satır 44	32	4592	8192	12768	23712
-stdlib.regex	eslesir	test_regex.kem	satır 19	280	75042	183219	322230	645626
-stdlib.regex	tum_bul	test_regex.kem	-	32	4000	9937	17601	35089
-stdlib.regex	degistir	test_regex.kem	-	16	2560	6064	10800	21376
-stdlib.semafor	olustur	test_semafor.kem	satır 22	8	1584	3216	5233	10033
-stdlib.semafor	semaforda	test_semafor.kem	-	40	1920	3920	7216	14272
-stdlib.semafor	yok_et	test_semafor.kem	-	8	1200	2560	5360	11584
-stdlib.sirali	sirali_boyut	dalga110/istatistik.kem,dalga110/sirali.kem,test_istatistik.kem,test_sayisal.kem,test_sirali.kem	istatistik.kem,sirali.kem,satır 71	2216	7760	14752	31408	62480
-stdlib.sirali	sirali_dogrula	dalga110/sirali.kem,test_sirali.kem	sirali.kem,satır 75	184	2368	4224	8720	18464
-stdlib.sirali	sirali_konum	dalga110/istatistik.kem,dalga110/sirali.kem,test_istatistik.kem,test_sayisal.kem,test_sirali.kem	istatistik.kem,sirali.kem,satır 36	1456	15696	30800	68049	132897
-stdlib.sirali	sirali_ekle	dalga110/sirali.kem,test_sirali.kem	sirali.kem	176	6561	12113	24993	53058
-stdlib.sirali	birlestir_sirali	dalga110/sirali.kem,test_sirali.kem	sirali.kem,satır 71	168	4752	8976	18656	39600
-stdlib.sirali	hizli_sirala	dalga110/istatistik.kem,dalga110/sirali.kem,test_dizi.kem,test_istatistik.kem,test_sayisal.kem,test_sirali.kem	istatistik.kem,sirali.kem,satır 135	520	24112	47904	101408	215824
-stdlib.sonuc	tamam_yap	dalga110/sonuc.kem	sonuc.kem	24	96	192	384	784
-stdlib.sonuc	hata_yap	dalga110/sonuc.kem	sonuc.kem	24	80	192	352	688
-stdlib.sonuc	basarili_mi	dalga110/sonuc.kem	sonuc.kem	48	112	352	768	1568
-stdlib.sonuc	basarisiz_mi	dalga110/sonuc.kem	sonuc.kem	24	80	192	352	720
-stdlib.sonuc	ya_da	dalga110/sonuc.kem	sonuc.kem	48	112	352	688	1488
-stdlib.sonuc	harita	dalga110/sonuc.kem	sonuc.kem	24	48	256	560	1168
-stdlib.sonuc	harita_hata	dalga110/sonuc.kem	sonuc.kem	24	96	208	384	784
-stdlib.sonuc	bagla	dalga110/sonuc.kem	sonuc.kem	24	112	240	496	864
-stdlib.sonuc	sonuc_to_opsiyonel	dalga110/sonuc.kem	sonuc.kem	48	144	336	752	1504
-stdlib.sonuc	sonuc_hata_opsiyonel	dalga110/sonuc.kem	sonuc.kem	24	64	192	416	720
-stdlib.sonuc	opsiyonel_to_sonuc	dalga110/sonuc.kem	sonuc.kem	24	48	176	384	704
-stdlib.sonuc	k_tamam	dalga110/sonuc.kem,test_sonuc.kem	sonuc.kem,satır 63	104	368	832	1600	3152
-stdlib.sonuc	k_hata	dalga110/sonuc.kem	sonuc.kem	72	208	560	1104	2160
-stdlib.sonuc	k_basarili_mi	test_sonuc.kem	-	8	32	48	128	240
-stdlib.sonuc	k_basarisiz_mi	dalga110/sonuc.kem	sonuc.kem	24	64	176	352	720
-stdlib.sonuc	k_ya_da	dalga110/sonuc.kem	sonuc.kem	24	64	160	352	720
-stdlib.sonuc	k_hata_ya_da	dalga110/sonuc.kem	sonuc.kem	24	80	192	384	752
-stdlib.sonuc	k_secimlik	dalga110/sonuc.kem	sonuc.kem	72	256	592	1152	2288
-stdlib.sonuc	k_hata_secimlik	dalga110/sonuc.kem	sonuc.kem	48	144	368	704	1472
-stdlib.sonuc	k_harita_tam	dalga110/sonuc.kem	sonuc.kem	24	240	608	1200	2352
-stdlib.sonuc	k_harita_hata_tam	dalga110/sonuc.kem	sonuc.kem	24	2449	6529	13858	27251
-stdlib.sonuc	k_bagla_tam	dalga110/sonuc.kem	sonuc.kem	48	448	1200	2368	4704
-stdlib.sonuc	k_alternatif	dalga110/sonuc.kem	sonuc.kem	24	80	176	384	736
-stdlib.sonuc	k_dene_tam	dalga110/sonuc.kem	sonuc.kem	24	384	1008	2016	4032
-stdlib.sonuc	k_esit_mi	dalga110/sonuc.kem	sonuc.kem	24	96	192	384	768
-stdlib.tablo	tablo_olustur	dalga110/ek.kem,test_tablo.kem	ek.kem,satır 15	208	6752	11344	24000	47280
-stdlib.tablo	tablo_kapasite	test_tablo.kem	satır 15	16	80	112	240	512
-stdlib.tablo	tablo_boyut	test_tablo.kem	-	40	240	336	704	1600
-stdlib.tablo	tablo_bos_mu	test_tablo.kem	-	8	160	240	496	1072
-stdlib.tablo	tablo_bul	dalga110/ek.kem,test_tablo.kem	ek.kem,satır 92	112	624	1248	2304	4640
-stdlib.tablo	tablo_var_mi	dalga110/ek.kem	ek.kem	48	864	1440	2656	5264
-stdlib.tablo	tablo_koy	dalga110/ek.kem,test_tablo.kem	ek.kem,satır 78	280	1584	2592	5424	10960
-stdlib.tablo	tablo_sil	test_tablo.kem	satır 165	72	400	640	1344	2880
-stdlib.temel.denetli	panikle	test_denetli.kem	satır 6	8	1170323865	2272194940	5495040824	10897592225
-stdlib.temel.denetli	tam32_sigdir	dalga110/matris.kem,dalga110/zaman.kem,test_denetli.kem,test_dizi.kem,test_geometri.kem,test_istatistik.kem,test_matris.kem,test_sayisal.kem,test_zaman.kem	matris.kem,zaman.kem,satır 7	2184	7312	16848	31793	63281
-stdlib.temel.denetli	denetli_topla	test_denetli.kem,test_matematik.kem	satır 9	616	1872	3776	8544	18896
-stdlib.temel.denetli	denetli_carp	dalga110/ek.kem,test_denetli.kem,test_matematik.kem,test_sayisal.kem	ek.kem,satır 16	1504	5024	9824	21520	46449
-stdlib.temel.denetli	genis_deger	dalga110/matris.kem,test_denetli.kem,test_geometri.kem,test_matris.kem	matris.kem,satır 25	1768	5712	13168	24384	51072
-stdlib.temel.karsilastir	esit_mi	test_karsilastir.kem	-	8	48	96	192	368
-stdlib.temel.karsilastir	farkli_mi	dalga110/ek.kem	ek.kem	24	112	176	352	752
-stdlib.temel.karsilastir	karsilastir	test_karsilastir.kem	-	152	448	1152	2272	4608
-stdlib.temel.karsilastir	en_kucuk_uc	test_karsilastir.kem	-	8	32	64	128	256
-stdlib.temel.karsilastir	en_buyuk_uc	dalga110/ek.kem	ek.kem	24	96	192	384	736
-stdlib.temel.karsilastir	karsilastir_ters	test_karsilastir.kem	-	16	160	416	832	1664
-stdlib.temel.karsilastir	sirali_mi	test_karsilastir.kem	satır 40	32	80	224	496	1072
-stdlib.temel.karsilastir	ters_sirali_mi	test_karsilastir.kem	satır 58	16	64	160	288	496
-stdlib.temel.karsilastir	dizi_karsilastir	test_karsilastir.kem	satır 67	48	1088	2720	5376	10752
-stdlib.temel.karsilastir	dizi_esit_mi	test_karsilastir.kem	satır 84	16	576	1488	3088	6016
-stdlib.temel.karsilastir	en_kucuk_dizi	test_karsilastir.kem	satır 93	16	64	128	272	512
-stdlib.temel.karsilastir	en_buyuk_dizi	test_karsilastir.kem	satır 97	8	16	64	144	288
-stdlib.temel.matematik	mutlak	test_matematik.kem	satır 12	160	480	1056	2256	4992
-stdlib.temel.matematik	en_kucuk	dalga110/ek.kem	ek.kem	24	112	192	384	704
-stdlib.temel.matematik	en_buyuk	dalga110/ek.kem	ek.kem	24	96	176	336	672
-stdlib.temel.matematik	kare	dalga110/ek.kem	ek.kem	24	96	176	368	640
-stdlib.temel.matematik	kup	dalga110/ek.kem	ek.kem	24	112	176	336	672
-stdlib.temel.matematik	sinirla	dalga110/ek.kem	ek.kem	24	112	192	368	720
-stdlib.temel.matematik	isaret	test_matematik.kem	satır 32	8	16	32	96	240
-stdlib.temel.matematik	kuvvet	test_matematik.kem	satır 43	40	2608	5168	11792	26449
-stdlib.temel.matematik	kok_tam	test_matematik.kem	satır 48	16	32	96	192	448
-stdlib.temel.matematik	mod	dalga110/ek.kem	ek.kem	24	96	160	336	688
-stdlib.temel.matematik	asal_mi	test_matematik.kem	satır 99	48	144	288	704	1504
-stdlib.temel.matematik	fibonacci	test_matematik.kem	satır 63	24	4208	8384	19104	42672
-stdlib.temel.matematik	faktoriyel	test_matematik.kem	satır 68	24	1040	2080	4720	10608
-stdlib.temel.matematik	cift_mi	dalga110/ek.kem	ek.kem	24	112	176	352	704
-stdlib.temel.matematik	tek_mi	dalga110/ek.kem	ek.kem	24	112	192	352	688
-stdlib.temel.matematik	negatif_mi	dalga110/ek.kem	ek.kem	24	112	208	400	752
-stdlib.temel.matematik	pozitif_mi	dalga110/ek.kem	ek.kem	24	96	160	336	672
-stdlib.temel.matematik	sifir_mi	dalga110/ek.kem	ek.kem	24	112	176	368	720
-stdlib.temel.matematik	iki_kat	dalga110/ek.kem	ek.kem	24	96	192	368	688
-stdlib.temel.matematik	yarisi	dalga110/ek.kem	ek.kem	24	96	160	368	704
-stdlib.temel.matematik	ikili_obeb	dalga110/ek.kem,test_matematik.kem	ek.kem	152	544	944	2224	4720
-stdlib.temel.matematik	ikili_ekok	dalga110/ek.kem,test_matematik.kem	ek.kem	72	1088	2000	4448	9552
-stdlib.temel.matematik	obeb_dizi	test_matematik.kem	-	40	1296	2528	5824	13696
-stdlib.temel.matematik	ekok_dizi	test_matematik.kem	-	24	1344	2592	5856	13248
-stdlib.temel.matematik	us_mod	test_matematik.kem	satır 141	48	160	304	688	1488
-stdlib.temel.matematik	kombinasyon	test_matematik.kem	satır 147	64	4672	9408	21472	48480
-stdlib.temel.matematik	permutasyon	test_matematik.kem	satır 152	24	368	720	1664	3728
-stdlib.temel.matematik	palindrom_mu	test_matematik.kem	satır 157	48	144	288	656	1488
-stdlib.temel.sayisal	ortalama	test_sayisal.kem	satır 144	40	208	400	720	1328
-stdlib.temel.sayisal	us	dalga110/ek.kem	ek.kem	24	2592	4304	8528	16208
-stdlib.temel.sayisal	obe	test_sayisal.kem	-	24	112	208	400	800
-stdlib.temel.sayisal	ekok	test_sayisal.kem	satır 139	16	544	1072	1904	3489
-stdlib.temel.sayisal	dizi_toplam	test_sayisal.kem	satır 149	16	256	512	896	1744
-stdlib.temel.sayisal	dizi_say	test_sayisal.kem	-	96	496	992	1760	3216
-stdlib.temel.sayisal	dizi_ortalama	test_sayisal.kem	satır 140	24	384	800	1408	2656
-stdlib.temel.sayisal	dizi_min	test_sayisal.kem	satır 54	16	256	512	992	1808
-stdlib.temel.sayisal	dizi_maks	test_sayisal.kem	satır 59	8	128	256	464	880
-stdlib.temel.sayisal	varyans	test_sayisal.kem	satır 141	16	496	1008	1936	3488
-stdlib.temel.sayisal	karekok	test_sayisal.kem	satır 83	16	80	144	240	464
-stdlib.temel.sayisal	std_sapma	test_sayisal.kem	satır 142	16	464	928	1712	3264
-stdlib.temel.sayisal	medyan	test_sayisal.kem	satır 93	24	3232	6144	11200	20832
-stdlib.temel.sayisal	en_sik	test_sayisal.kem	satır 107	16	2000	3968	6976	13120
-stdlib.temel.sayisal	dizi_aralik	test_sayisal.kem	-	8	224	432	768	1456
-stdlib.yigin	yigin_olustur_tam	test_yigin.kem	-	8	1312	2464	4944	9728
-stdlib.yigin	yigin_olustur_metin	test_yigin.kem	-	8	80	128	256	496
-stdlib.yigin	yigin_boyut	test_yigin.kem	satır 74	120	592	912	2064	4240
-stdlib.yigin	yigin_bos_mu	test_yigin.kem	-	8	144	224	592	1424
-stdlib.yigin	yigin_tepe	test_yigin.kem	satır 97	40	608	1024	2272	4576
-stdlib.yigin	yigin_it	test_yigin.kem	satır 97	56	816	1552	2928	6160
-stdlib.yigin	yigin_cek	test_yigin.kem	satır 97	32	624	1040	2224	4432
+stdlib.ag	baglan	dalga110/ag.kem,test_ag.kem	ag.kem,satır 42	48	685867	929471	1899438	3196066
+stdlib.ag	gonder	dalga110/ag.kem	ag.kem	8	13873	34946	164804	339750
+stdlib.ag	zaman_asimi_ayarla	dalga110/ag.kem	ag.kem	8	224	528	928	2144
+stdlib.ag	al	dalga110/ag.kem	ag.kem	8	209299	361189	367285	3901721
+stdlib.ag	kapat	dalga110/ag.kem	ag.kem	8	8960	46609	70321	197605
+stdlib.arama	dogrusal_ara	test_arama.kem	satır 42	40	640	1696	4160	7248
+stdlib.arama	ilk_uygun	test_arama.kem	-	16	48	112	352	688
+stdlib.arama	son_uygun	test_arama.kem	-	16	48	144	240	544
+stdlib.arama	ikili_ara	test_arama.kem	satır 70	48	208	480	880	1984
+stdlib.arama	alt_sinir	test_arama.kem	-	40	112	288	592	1312
+stdlib.arama	ust_sinir	test_arama.kem	satır 183	24	64	192	448	864
+stdlib.bariyer	olustur	dalga110/bariyer.kem	bariyer.kem	8	7888	15616	30448	59904
+stdlib.bariyer	bekle	dalga110/bariyer.kem	bariyer.kem	8	512	1184	2176	4368
+stdlib.bariyer	yok_et	dalga110/bariyer.kem	bariyer.kem	8	160	320	640	1184
+stdlib.bit	bit_ikinin_ussu	dalga110/ek.kem,test_bit.kem	ek.kem	496	2416	4848	8592	16304
+stdlib.bit	bit_al	test_bit.kem	satır 9	152	2272	4528	8256	15696
+stdlib.bit	bit_kur	test_bit.kem	satır 16	40	1408	2832	5056	9616
+stdlib.bit	bit_temizle	test_bit.kem	satır 22	24	816	1632	2928	5552
+stdlib.bit	bit_cevir	test_bit.kem	satır 27	48	1824	3648	6544	12608
+stdlib.bit	bit_say	test_bit.kem	satır 34	48	240	496	864	1600
+stdlib.bit	onde_sifir	test_bit.kem	satır 41	32	144	304	544	992
+stdlib.bit	guc_iki_mi	test_bit.kem	satır 47	56	272	544	960	1744
+stdlib.bit	sola_dondur	test_bit.kem	satır 55	56	1808	3600	6432	12224
+stdlib.bit	saga_dondur	test_bit.kem	satır 63	40	1328	2656	4768	9072
+stdlib.dizi	uzunluk	dalga110/dizi.kem,test_dizi.kem	dizi.kem,satır 285	584	1920	3840	8416	17504
+stdlib.dizi	bos_mu	test_dizi.kem	-	56	608	1184	2640	5504
+stdlib.dizi	dolu_mu	test_dizi.kem	-	8	80	160	368	768
+stdlib.dizi	ilk	test_dizi.kem	-	16	304	592	1312	2720
+stdlib.dizi	son	test_dizi.kem	-	8	80	176	384	816
+stdlib.dizi	al	test_dizi.kem	satır 65	16	192	384	816	1680
+stdlib.dizi	icerir	test_dizi.kem	-	736	2736	5264	12016	25120
+stdlib.dizi	bul	test_dizi.kem	-	8	16	48	208	464
+stdlib.dizi	indeks_bul	test_dizi.kem	-	8	32	64	144	288
+stdlib.dizi	ters_cevir	test_dizi.kem	-	32	352	672	1568	3280
+stdlib.dizi	sirala	test_dizi.kem	-	40	2608	5137	13537	30370
+stdlib.dizi	indirgeme_tam	test_dizi.kem	satır 156	24	96	192	400	784
+stdlib.dizi	toplam_tam	test_dizi.kem	satır 318	160	1696	3296	7536	15744
+stdlib.dizi	carpim_tam	test_dizi.kem	satır 697	32	272	560	1312	2816
+stdlib.dizi	min_tam	test_dizi.kem	-	16	272	544	1280	2688
+stdlib.dizi	maks_tam	test_dizi.kem	-	8	176	304	672	1408
+stdlib.dizi	say_tam	test_dizi.kem	-	8	32	64	144	256
+stdlib.dizi	tum_mu_tam	test_dizi.kem	-	16	48	96	208	448
+stdlib.dizi	bir_mu_tam	test_dizi.kem	-	16	48	112	240	496
+stdlib.dizi	harita_yerinde_tam	test_dizi.kem	-	8	80	160	384	880
+stdlib.dizi	esit_mi	test_dizi.kem	-	24	448	896	1952	4080
+stdlib.dizi	harita	dalga110/dizi.kem	dizi.kem	24	528	1056	2064	3824
+stdlib.dizi	filtre	dalga110/dizi.kem	dizi.kem	24	160	384	752	1472
+stdlib.dizi	indirgeme	dalga110/dizi.kem	dizi.kem	24	128	224	448	848
+stdlib.dizi	katla_sag	test_dizi.kem	satır 392	16	160	320	752	1584
+stdlib.dizi	kopyala	test_dizi.kem	satır 285	16	112	336	608	1104
+stdlib.dizi	birlestir_iki	test_dizi.kem	satır 294	24	176	336	752	1840
+stdlib.dizi	benzersiz	test_dizi.kem	satır 304	24	1024	2032	4576	9488
+stdlib.dizi	dilimle	test_dizi.kem	satır 318	64	784	1520	3408	7168
+stdlib.dizi	al_ilk_n	test_dizi.kem	satır 339	16	304	592	1360	2912
+stdlib.dizi	atla_n	test_dizi.kem	satır 343	16	432	848	1888	3888
+stdlib.dizi	tekrarla	test_dizi.kem	satır 352	24	208	464	944	2176
+stdlib.dizi	aralik	test_dizi.kem	satır 365	24	160	272	624	1376
+stdlib.dizi	aralik_adim	test_dizi.kem	satır 377	32	240	496	1088	2224
+stdlib.dizi	say	test_dizi.kem	satır 402	8	32	48	96	208
+stdlib.dizi	tum_mu	test_dizi.kem	-	16	64	128	256	528
+stdlib.dizi	bir_mu	test_dizi.kem	satır 414	16	64	112	272	480
+stdlib.dizi	kesisim	test_dizi.kem	-	40	2496	4864	11088	23088
+stdlib.dizi	birlesim	test_dizi.kem	-	24	1376	2672	6080	12816
+stdlib.dizi	fark	test_dizi.kem	-	24	992	1984	4672	9600
+stdlib.dizi	pozisyonlar	test_dizi.kem	-	32	240	528	944	2032
+stdlib.dizi	son_n	test_dizi.kem	satır 508	24	240	480	1088	2320
+stdlib.dizi	say_esit	test_dizi.kem	-	24	96	192	336	704
+stdlib.dizi	tekrar_eden_mi	test_dizi.kem	-	24	352	672	1392	2800
+stdlib.dosya	gecersiz_handle	test_dosya.kem	-	16	144	320	528	1152
+stdlib.dosya	handle_gecerli_mi	test_dosya.kem	-	360	1840	3664	6544	12928
+stdlib.dosya	mod_okuma	test_dosya.kem	satır 49	24	128	256	448	864
+stdlib.dosya	mod_yazma	test_dosya.kem	-	8	32	64	144	256
+stdlib.dosya	mod_ekleme	test_dosya.kem	-	8	48	80	128	272
+stdlib.dosya	ac	test_dosya.kem	satır 49	88	39664	68961	106338	193844
+stdlib.dosya	kapat	test_dosya.kem	satır 42	40	4528	8880	15072	29664
+stdlib.dosya	yaz	test_dosya.kem	satır 510	40	2000	4096	7216	14464
+stdlib.dosya	satir_yaz	test_dosya.kem	satır 512	16	224	528	960	1856
+stdlib.dosya	bosalt	test_dosya.kem	-	16	5809	11137	18897	40417
+stdlib.dosya	satir_oku	test_dosya.kem	-	88	16800	34240	56897	111234
+stdlib.dosya	oku_metin	test_dosya.kem	satır 81	32	47777	100659	183477	379995
+stdlib.dosya	oku_satirlar	test_dosya.kem	satır 286	16	13249	26897	46961	95218
+stdlib.dosya	yaz_metin	test_dosya.kem	satır 94	104	2596598	5758661	10075463	16704584
+stdlib.dosya	ekle	test_dosya.kem	satır 264	16	7008	14272	25968	52113
+stdlib.dosya	ekle_satir	test_dosya.kem	satır 261	16	15664	31873	55505	109729
+stdlib.dosya	var_mi	test_dosya.kem	satır 107	80	92401	182946	318644	633831
+stdlib.dosya	sil	test_dosya.kem	satır 119	120	122402	241764	428551	858557
+stdlib.dosya	boyut	test_dosya.kem	-	16	17008	32785	56609	111985
+stdlib.dosya	yeniden_adlandir	test_dosya.kem	satır 132	16	4672	8944	15840	31760
+stdlib.dosya	kopyala	test_dosya.kem	satır 140	24	30305	57841	100242	197573
+stdlib.dosya	ikili_oku	test_dosya.kem	satır 356	56	40065	78465	137377	273699
+stdlib.dosya	ikili_yaz	test_dosya.kem	satır 555	32	2285282	4597012	8323900	16538758
+stdlib.dosya	dizin_olustur	test_dosya.kem	satır 446	24	42224	83985	150097	291314
+stdlib.dosya	dizin_sil	test_dosya.kem	-	16	21617	44385	82882	162899
+stdlib.dosya	dizin_var_mi	test_dosya.kem	satır 391	32	3552	7296	13200	26320
+stdlib.dosya	dizin_listele	test_dosya.kem	satır 382	120	130801	272241	489460	993917
+stdlib.dosya	yol_birlestir	test_dosya.kem	satır 457	192	5120	10736	19312	38785
+stdlib.dosya	uzanti	test_dosya.kem	satır 462	72	496	1120	2128	4032
+stdlib.eslem	eslem_boyut	dalga110/eslem.kem,test_eslem.kem	eslem.kem,satır 163	232	928	1712	3504	7072
+stdlib.eslem	eslem_gecerli_mi	test_eslem.kem	-	32	560	1120	2528	5088
+stdlib.eslem	eslem_indeks	dalga110/eslem.kem,test_eslem.kem	eslem.kem	1256	6224	10576	21073	42802
+stdlib.eslem	eslem_var_mi	test_eslem.kem	satır 167	24	256	496	1136	2272
+stdlib.eslem	eslem_bul	dalga110/eslem.kem,test_eslem.kem	eslem.kem,satır 62	176	2848	4976	10113	20274
+stdlib.eslem	eslem_bul_ya_da	test_eslem.kem	satır 72	32	560	1120	2592	5201
+stdlib.eslem	eslem_koy	dalga110/eslem.kem,test_eslem.kem	eslem.kem,satır 129	1040	17552	29777	58738	117940
+stdlib.eslem	eslem_sil_anahtar	dalga110/eslem.kem,test_eslem.kem	eslem.kem,satır 163	144	1329	2465	5025	9889
+stdlib.eslem	eslem_sil_deger	dalga110/eslem.kem,test_eslem.kem	eslem.kem	120	2608	4592	8880	17504
+stdlib.geometri	geo_capraz	test_geometri.kem	satır 10	16	464	752	1760	3408
+stdlib.geometri	geo_nokta_carpim	test_geometri.kem	satır 24	16	416	688	1552	2976
+stdlib.geometri	geo_yon	test_geometri.kem	satır 13	440	7056	11456	25472	91457
+stdlib.geometri	geo_manhattan	test_geometri.kem	satır 32	16	224	384	896	1728
+stdlib.geometri	geo_uzaklik_kare	test_geometri.kem	satır 38	16	432	688	1568	2976
+stdlib.geometri	geo_dikdortgen_icinde_mi	test_geometri.kem	satır 46	120	560	912	2032	3952
+stdlib.geometri	geo_parca_uzerinde_mi	test_geometri.kem	satır 61	152	5024	8224	18400	78225
+stdlib.geometri	geo_parcalar_kesisir_mi	test_geometri.kem	satır 77	56	10000	16400	36720	113010
+stdlib.geometri	geo_alan_iki_kat_isaretli	test_geometri.kem	satır 129	24	672	5681	6961	9105
+stdlib.geometri	geo_alan_iki_kat	test_geometri.kem	-	24	640	1024	2224	4128
+stdlib.istatistik	ist_kok_tam	test_istatistik.kem	satır 190	24	96	160	384	768
+stdlib.istatistik	ist_toplam	test_istatistik.kem	satır 235	16	400	576	1312	2496
+stdlib.istatistik	ist_ortalama	dalga110/istatistik.kem,test_istatistik.kem	istatistik.kem	144	560	1280	2336	4368
+stdlib.istatistik	ist_medyan	dalga110/istatistik.kem,test_istatistik.kem,test_sayisal.kem	istatistik.kem	176	13248	25936	46320	87713
+stdlib.istatistik	ist_en_sik	dalga110/istatistik.kem,test_istatistik.kem,test_sayisal.kem	istatistik.kem	152	24001	60754	116612	216213
+stdlib.istatistik	ist_aralik	dalga110/istatistik.kem,test_istatistik.kem	istatistik.kem,satır 231	168	768	1600	3072	5696
+stdlib.istatistik	ist_varyans	dalga110/istatistik.kem,test_istatistik.kem	istatistik.kem,satır 228	152	832	1840	3376	6256
+stdlib.istatistik	ist_std_sapma	dalga110/istatistik.kem,test_istatistik.kem	istatistik.kem,satır 229	144	1696	3696	6992	13296
+stdlib.json	tirnak	dalga110/json.kem,test_json.kem	json.kem,satır 49	608	3776	7568	18240	35408
+stdlib.json	ters_bolu	dalga110/json.kem,test_json.kem	json.kem	176	672	1344	3456	6544
+stdlib.json	yaz	dalga110/json.kem,test_json.kem	json.kem,satır 29	840	53072	102768	246017	498310
+stdlib.json	satir_sonu	dalga110/json.kem,test_json.kem	json.kem	152	784	1600	4000	7536
+stdlib.json	json_ayristir	dalga110/json.kem,test_json.kem	json.kem	448	38482	76260	192214	359256
+stdlib.json	json_alan	test_json.kem	-	24	112	272	512	1008
+stdlib.json	json_indeks	test_json.kem	satır 151	16	48	112	448	720
+stdlib.json	json_sayi_al	test_json.kem	-	8	32	48	112	208
+stdlib.json	json_metin_al	test_json.kem	-	8	16	112	256	400
+stdlib.json	json_uzunluk	test_json.kem	satır 146	8	16	32	96	192
+stdlib.json	json_ondalik_al	dalga110/json.kem	json.kem	112	384	736	1872	3248
+stdlib.karma	karma_normalize	test_karma.kem	satır 11	1128	5377	8913	17506	36594
+stdlib.karma	karma_modcarp	test_karma.kem	satır 22	352	9888	16192	31921	67474
+stdlib.karma	karma_tam	test_karma.kem	satır 34	64	3328	5552	10912	22976
+stdlib.karma	karma_dizi_tam	test_karma.kem	-	88	9041	14753	29121	61569
+stdlib.karma	karma_birlestir	test_karma.kem	satır 82	48	2880	4784	9472	19825
+stdlib.karma	karma_kova	test_karma.kem	satır 93	48	672	1120	2176	4528
+stdlib.kesir	kesir_gecersiz	dalga110/ek.kem,test_kesir.kem	ek.kem	128	912	1664	3089	6097
+stdlib.kesir	kesir_olustur	test_kesir.kem	satır 21	576	6993	11857	21442	42291
+stdlib.kesir	kesir_pay	test_kesir.kem	satır 21	40	176	336	592	1120
+stdlib.kesir	kesir_payda	test_kesir.kem	satır 25	24	112	208	352	672
+stdlib.kesir	kesir_gecerli_mi	test_kesir.kem	satır 37	720	3280	5488	9904	18576
+stdlib.kesir	kesir_topla	test_kesir.kem	satır 47	56	1664	2880	5200	9712
+stdlib.kesir	kesir_cikar	test_kesir.kem	satır 59	24	672	1136	2048	3840
+stdlib.kesir	kesir_carp	test_kesir.kem	satır 144	40	1200	2032	3664	6944
+stdlib.kesir	kesir_bol	test_kesir.kem	satır 77	24	768	1296	2320	4304
+stdlib.kesir	kesir_neg	test_kesir.kem	satır 88	24	432	736	1344	2576
+stdlib.kesir	kesir_ters	test_kesir.kem	satır 101	24	688	1168	2080	3920
+stdlib.kesir	kesir_esit_mi	test_kesir.kem	satır 47	128	3232	5392	9600	17824
+stdlib.kesir	kesir_kucuk_mu	test_kesir.kem	satır 125	32	832	1392	2512	4608
+stdlib.kesir	kesir_tam_kisim	test_kesir.kem	satır 154	24	352	592	1072	2032
+stdlib.kilit	olustur	test_kilit.kem	-	8	6272	12929	22801	42178
+stdlib.kilit	kilitle	test_kilit.kem	-	40	912	1888	4080	8816
+stdlib.kilit	yok_et	test_kilit.kem	-	8	1328	2256	3760	7824
+stdlib.kripto.cekirdek.sifre_cekirdek	_sifre_rotl_u32	dalga110/uyum.kem	uyum.kem	17920	83472	167313	306323	613706
+stdlib.kripto.cekirdek.sifre_cekirdek	chacha20_qr	dalga110/uyum.kem	uyum.kem	4480	218850	437349	802424	1606677
+stdlib.kripto.cekirdek.sifre_cekirdek	chacha20_cekirdek	dalga110/uyum.kem	uyum.kem	56	247860	495255	907899	1817353
+stdlib.kripto.cekirdek.sifre_cekirdek	chacha20_blok	dalga110/uyum.kem	uyum.kem	56	250692	500727	917708	1836762
+stdlib.kripto.cekirdek.sifre_cekirdek	chacha20_xor_blok	dalga110/uyum.kem	uyum.kem	8	48	96	208	352
+stdlib.kripto.cekirdek.sifre_cekirdek	poly1305_r_clamp	dalga110/uyum.kem	uyum.kem	8	320	688	1200	2512
+stdlib.kripto.cekirdek.sifre_cekirdek	sifre_sifir32	dalga110/uyum.kem	uyum.kem	272	3760	7616	14001	27794
+stdlib.kripto.cekirdek.sifre_cekirdek	sifre_le32	dalga110/uyum.kem	uyum.kem	128	640	1280	2368	4640
+stdlib.kripto.cekirdek.sifre_cekirdek	poly1305_blok_birikim	dalga110/uyum.kem	uyum.kem	8	320	592	1056	2096
+stdlib.kripto.cekirdek.sifre_cekirdek	poly1305_etiket	dalga110/uyum.kem	uyum.kem	8	1264	2704	4720	9504
+stdlib.kripto.cekirdek.sifre_cekirdek	poly1305_esitlik	dalga110/uyum.kem	uyum.kem	24	96	192	384	784
+stdlib.kripto.cekirdek.sifre_cekirdek	chacha20_akis	dalga110/uyum.kem	uyum.kem	40	72336	144401	263474	525447
+stdlib.kripto.cekirdek.sifre_cekirdek	aead_chacha20_poly1305_bayt_sifrele	dalga110/uyum.kem	uyum.kem	16	109985	219443	400309	802604
+stdlib.kripto.cekirdek.sifre_cekirdek	aead_chacha20_poly1305_bayt_ac	dalga110/uyum.kem	uyum.kem	16	111426	222611	410422	821516
+stdlib.kripto.cekirdek.sifre_cekirdek	sifre_sozcuk_sinir	dalga110/uyum.kem	uyum.kem	56	240	464	896	1808
+stdlib.kripto.cekirdek.sifre_cekirdek	sifre_baytlara	dalga110/uyum.kem	uyum.kem	104	960	1984	3728	7360
+stdlib.kripto.cekirdek.sifre_cekirdek	aead_chacha20_poly1305_sifrele	dalga110/uyum.kem	uyum.kem	8	73985	147570	269316	536857
+stdlib.kripto.drbg_chacha20	rastgele_aygit_ac	dalga110/uyum.kem	uyum.kem	8	6320	11536	21040	37440
+stdlib.kripto.drbg_chacha20	rastgele_aygit_oku	dalga110/uyum.kem	uyum.kem	8	37505	75105	136674	272196
+stdlib.kripto.egri25519	x25519	dalga110/uyum.kem	uyum.kem	8	1360405	2721626	4800073	9618369
+stdlib.kripto.egri25519	ed25519_acik_anahtar	dalga110/uyum.kem	uyum.kem	8	2327651	4650902	8202795	16433814
+stdlib.kripto.egri25519	ed25519_imzala	dalga110/uyum.kem	uyum.kem	8	6694532	11403243	19114862	35634596
+stdlib.kripto.egri25519	ed25519_dogrula	dalga110/uyum.kem	uyum.kem	8	7178715	14412535	25987605	52705286
+stdlib.kripto.hkdf_sha256	hkdf_sha256_cikar	dalga110/uyum.kem	uyum.kem	8	12496	24112	47297	93940
+stdlib.kripto.hkdf_sha256	hkdf_sha256_genislet	dalga110/uyum.kem	uyum.kem	8	12064	24320	43088	85920
+stdlib.kripto.karma	sha256_bayt	dalga110/uyum.kem	uyum.kem	56	25984	50000	93137	181123
+stdlib.kripto.karma	hmac_sha256	dalga110/uyum.kem	uyum.kem	24	23328	45616	85025	169700
+stdlib.kripto.sha384	sha384_ozet	dalga110/uyum.kem	uyum.kem	8	8192	16880	30240	62240
+stdlib.kripto.sha512	sha512_ozet	dalga110/uyum.kem	uyum.kem	64	25984	44624	75504	141377
+stdlib.kripto.sha512	hmac_sha512	dalga110/uyum.kem	uyum.kem	8	10640	17248	28096	52352
+stdlib.kripto.sifre	chacha20_blok	dalga110/uyum.kem	uyum.kem	8	36881	73825	134434	267764
+stdlib.kripto.sifre	poly1305_r_clamp	dalga110/uyum.kem	uyum.kem	8	400	880	1568	3232
+stdlib.kripto.sifre	sifre_le32	dalga110/uyum.kem	uyum.kem	96	1552	3072	5664	11200
+stdlib.kripto.sifre	poly1305_blok_birikim	dalga110/uyum.kem	uyum.kem	8	512	880	1616	3200
+stdlib.kripto.sifre	poly1305_etiket	dalga110/uyum.kem	uyum.kem	8	1440	3024	5264	10688
+stdlib.kripto.sifre	poly1305_esit	dalga110/uyum.kem	uyum.kem	8	128	256	464	960
+stdlib.kripto.sifre	chacha20_akis	dalga110/uyum.kem	uyum.kem	8	272	544	1008	2032
+stdlib.kripto.sifre	aead_chacha20_poly1305_bayt_sifrele	dalga110/uyum.kem	uyum.kem	8	37136	74177	135281	274291
+stdlib.kripto.sifre	aead_chacha20_poly1305_bayt_dogrula	dalga110/uyum.kem	uyum.kem	16	111618	222979	411078	822780
+stdlib.kripto.sifre	aead_chacha20_poly1305_sifrele	dalga110/uyum.kem	uyum.kem	8	74097	147762	269668	537529
+stdlib.kripto.sifre	aead_chacha20_poly1305_dogrula	dalga110/uyum.kem	uyum.kem	8	74401	148418	270547	547687
+stdlib.kuyruk	kuyruk_olustur_tam	test_kuyruk.kem	-	8	1168	2224	4592	12353
+stdlib.kuyruk	kuyruk_olustur_metin	test_kuyruk.kem	-	8	32	80	208	416
+stdlib.kuyruk	kuyruk_boyut	test_kuyruk.kem	-	112	320	592	1520	10800
+stdlib.kuyruk	kuyruk_bos_mu	test_kuyruk.kem	-	48	464	944	2160	4096
+stdlib.kuyruk	kuyruk_on	test_kuyruk.kem	satır 92	40	640	1280	3008	5712
+stdlib.kuyruk	kuyruk_ekle	test_kuyruk.kem	satır 92	48	496	1056	2144	4672
+stdlib.kuyruk	kuyruk_cikar	test_kuyruk.kem	satır 92	32	352	752	1728	3296
+stdlib.matris	mat_eleman_sayisi	dalga110/matris.kem,test_matris.kem	matris.kem,satır 117	640	2496	5568	11056	21520
+stdlib.matris	mat_gecerli_mi	dalga110/matris.kem,test_matris.kem	matris.kem,satır 25	568	7792	17088	34016	65345
+stdlib.matris	mat_al	test_matris.kem	satır 31	136	384	1120	2176	4624
+stdlib.matris	mat_yaz	test_matris.kem	satır 41	16	32	128	288	512
+stdlib.matris	mat_olustur	test_matris.kem	satır 56	32	1249	2961	5858	12274
+stdlib.matris	mat_birim	test_matris.kem	satır 60	32	304	848	1712	3696
+stdlib.matris	mat_topla	test_matris.kem	satır 75	16	768	1952	3936	8144
+stdlib.matris	mat_skaler_carp	test_matris.kem	satır 87	8	256	656	1344	2800
+stdlib.matris	mat_carp	dalga110/matris.kem,test_matris.kem	matris.kem,satır 94	144	31456	66496	132112	248738
+stdlib.matris	mat_transpoze	dalga110/matris.kem,test_matris.kem	matris.kem,satır 123	128	4272	8960	17712	33600
+stdlib.matris	mat_iz	dalga110/matris.kem,test_matris.kem	matris.kem,satır 173	120	4192	9104	18096	34336
+stdlib.metin	esit_mi	test_metin.kem	satır 94	72	208	432	1072	1984
+stdlib.metin	farkli_mi	test_metin.kem	-	16	48	112	240	448
+stdlib.metin	bos_mu	dalga110/metin.kem,test_metin.kem	metin.kem,satır 26	2568	8864	16960	34848	72848
+stdlib.metin	dolu_mu	test_metin.kem	satır 38	24	64	128	304	592
+stdlib.metin	sarmala	test_metin.kem	satır 52	16	160	320	704	1344
+stdlib.metin	uzunluk	dalga110/metin.kem	metin.kem	120	368	784	1600	3568
+stdlib.metin	birlestir	dalga110/metin.kem,test_metin.kem	metin.kem,satır 71	320	1200	2416	5024	10464
+stdlib.metin	birlestir_uc	dalga110/metin.kem	metin.kem	120	2224	4256	8784	19072
+stdlib.metin	kes	test_metin.kem	satır 90	24	128	224	496	928
+stdlib.metin	bol	dalga110/metin.kem	metin.kem	120	5216	9968	19888	42768
+stdlib.metin	kucukharf	dalga110/metin.kem	metin.kem	120	6464	11920	23360	50752
+stdlib.metin	buyukharf	dalga110/metin.kem,test_metin.kem	metin.kem	128	4272	8384	16736	36288
+stdlib.metin	icerir	test_metin.kem	satır 140	16	688	1472	2752	4784
+stdlib.metin	baslar_ile	test_metin.kem	satır 149	32	512	896	1632	2960
+stdlib.metin	biter_ile	test_metin.kem	satır 157	32	112	352	592	960
+stdlib.metin	kirp	dalga110/metin.kem	metin.kem	120	816	1504	6992	9232
+stdlib.metin	yer_degistir	test_metin.kem	satır 178	8	464	848	1728	3392
+stdlib.metin	tekrarla	test_metin.kem	satır 170	24	192	368	816	1696
+stdlib.metin	cp_bayt_sayisi	test_metin.kem	-	176	512	1008	2368	4512
+stdlib.metin	karakter_sayisi	dalga110/metin.kem,test_metin.kem	metin.kem,satır 233	144	624	1232	2448	5088
+stdlib.metin	yansit	dalga110/metin.kem,test_metin.kem	metin.kem,satır 220	144	3072	6208	11792	25648
+stdlib.metin	bol_metin	dalga110/metin.kem,test_metin.kem	metin.kem,satır 258	848	20768	40464	82113	178533
+stdlib.metin	birlestir_liste	dalga110/metin.kem,test_metin.kem	metin.kem,satır 267	136	2384	4528	8560	17504
+stdlib.metin	indeks	dalga110/metin.kem,test_metin.kem	metin.kem,satır 288	928	20288	39392	80256	171600
+stdlib.metin	say	dalga110/metin.kem	metin.kem	840	22225	43778	89268	196919
+stdlib.metin	on_ek_kaldir	test_metin.kem	-	16	192	368	832	1552
+stdlib.metin	son_ek_kaldir	test_metin.kem	-	16	176	496	976	1696
+stdlib.metin	doldur_sol	test_metin.kem	satır 327	16	432	864	1936	3824
+stdlib.metin	doldur_sag	test_metin.kem	-	8	240	480	1072	1984
+stdlib.metin	basharf_buyut	test_metin.kem	satır 344	16	736	1440	3200	6160
+stdlib.metin	bul_tum	dalga110/metin.kem	metin.kem	1680	25744	50785	104098	230053
+stdlib.metin	degistir_ilk	test_metin.kem	satır 391	32	1040	2128	4800	9040
+stdlib.metin	kes_arasi	test_metin.kem	-	32	1568	3088	7200	13296
+stdlib.metin	sadece_rakam_mi	test_metin.kem	satır 420	32	128	240	496	1184
+stdlib.metin	sadece_harf_mi	test_metin.kem	satır 424	48	1296	2576	6032	11328
+stdlib.metin	son_indeks	dalga110/metin.kem,test_metin.kem	metin.kem,satır 482	744	21392	42193	86546	178738
+stdlib.metin	kirp_sol	test_metin.kem	-	8	448	752	1344	2144
+stdlib.metin	kirp_sag	test_metin.kem	-	8	32	64	144	304
+stdlib.metin	sozluk_karsilastir	test_metin.kem	satır 500	40	160	320	640	1232
+stdlib.metin	kod_noktalari	dalga110/metin.kem,test_metin.kem	metin.kem,satır 509	240	3120	6193	12225	24017
+stdlib.obek	obek_boyut	test_obek.kem	satır 85	832	2704	5328	10464	23280
+stdlib.obek	obek_bos_mu	test_obek.kem	satır 117	80	816	1616	3232	7296
+stdlib.obek	obek_gecerli_mi	test_obek.kem	satır 13	32	320	640	1296	2928
+stdlib.obek	obek_tepe	test_obek.kem	satır 17	64	1136	2256	4416	9904
+stdlib.obek	obek_ekle	test_obek.kem	satır 57	72	928	1872	3536	7712
+stdlib.obek	obek_kur	test_obek.kem	satır 13	88	3680	7392	14752	33280
+stdlib.obek	obek_cek	test_obek.kem	satır 77	64	1584	3104	6112	13568
+stdlib.opsiyonel	var_mi	test_opsiyonel.kem	-	48	192	416	752	1440
+stdlib.opsiyonel	yok_mu	test_opsiyonel.kem	-	24	64	176	336	704
+stdlib.opsiyonel	bos_mu	test_opsiyonel.kem	-	8	80	192	352	752
+stdlib.opsiyonel	ya_da_varsayilan	test_opsiyonel.kem	satır 35	88	320	704	1200	2672
+stdlib.opsiyonel	ilk_var	test_opsiyonel.kem	-	16	48	112	192	432
+stdlib.opsiyonel	her_iki_var	test_opsiyonel.kem	-	8	16	48	96	224
+stdlib.opsiyonel	esit_mi	test_opsiyonel.kem	-	24	96	224	352	720
+stdlib.opsiyonel	sarmala	test_opsiyonel.kem	-	8	16	48	96	224
+stdlib.opsiyonel	bos_olustur	dalga110/opsiyonel.kem	opsiyonel.kem	24	80	160	368	752
+stdlib.opsiyonel	harita	dalga110/opsiyonel.kem	opsiyonel.kem	24	64	144	320	688
+stdlib.opsiyonel	filtre	dalga110/opsiyonel.kem	opsiyonel.kem	24	80	160	352	768
+stdlib.opsiyonel	bagla	dalga110/opsiyonel.kem	opsiyonel.kem	24	80	144	336	736
+stdlib.opsiyonel	ya_da_cagir	dalga110/opsiyonel.kem	opsiyonel.kem	24	64	128	288	688
+stdlib.opsiyonel	harita_ya_da	test_opsiyonel.kem	satır 178	16	48	128	208	464
+stdlib.opsiyonel	say	test_opsiyonel.kem	satır 188	16	48	128	256	464
+stdlib.opsiyonel	harita_tam	test_opsiyonel.kem	-	16	32	96	192	432
+stdlib.opsiyonel	filtre_tam	test_opsiyonel.kem	-	16	80	192	432	832
+stdlib.opsiyonel	bagla_tam	test_opsiyonel.kem	-	16	48	112	240	480
+stdlib.opsiyonel	ya_da_cagir_tam	test_opsiyonel.kem	-	16	64	144	240	496
+stdlib.opsiyonel	harita_metin	test_opsiyonel.kem	-	8	32	64	128	272
+stdlib.opsiyonel	filtre_metin	test_opsiyonel.kem	-	8	160	416	800	1616
+stdlib.rastgele	rastgele_tohumla	test_rastgele.kem	satır 34	144	640	1152	2176	4528
+stdlib.rastgele	rastgele_sonraki	test_rastgele.kem	satır 42	384	1841	3009	5953	12577
+stdlib.rastgele	rastgele_aralikta	test_rastgele.kem	satır 54	56	272	448	912	1888
+stdlib.rastgele	rastgele_dizi	test_rastgele.kem	satır 68	64	5601	8961	17105	36017
+stdlib.rastgele	rastgele_karistir	test_rastgele.kem	satır 104	48	2576	4176	8224	17296
+stdlib.regex	derle	dalga110/regex.kem,test_regex.kem	regex.kem,satır 136	640	69121	173362	304165	611913
+stdlib.regex	ara	dalga110/regex.kem,test_regex.kem	regex.kem	368	80898	206660	376661	768938
+stdlib.regex	grup_sayisi	dalga110/regex.kem	regex.kem	88	240	656	1264	2608
+stdlib.regex	ara_gruplar	test_regex.kem	-	144	6224	15664	28000	56145
+stdlib.regex	grup_metin	test_regex.kem	-	136	560	1600	2880	6048
+stdlib.regex	tam_eslesir	test_regex.kem	satır 44	32	2144	5632	10128	20896
+stdlib.regex	eslesir	test_regex.kem	satır 19	280	69122	176884	322022	642586
+stdlib.regex	tum_bul	test_regex.kem	-	32	3888	9905	22945	41121
+stdlib.regex	degistir	test_regex.kem	-	16	2320	5857	10337	21394
+stdlib.semafor	olustur	test_semafor.kem	satır 22	8	6256	13056	24624	45440
+stdlib.semafor	semaforda	test_semafor.kem	-	40	1648	3872	8256	14496
+stdlib.semafor	yok_et	test_semafor.kem	-	8	2304	2560	3232	4304
+stdlib.sirali	sirali_boyut	dalga110/istatistik.kem,dalga110/sirali.kem,test_istatistik.kem,test_sayisal.kem,test_sirali.kem	istatistik.kem,sirali.kem,satır 71	2216	7233	16977	39761	77234
+stdlib.sirali	sirali_dogrula	dalga110/sirali.kem,test_sirali.kem	sirali.kem,satır 75	184	1984	4592	9536	19696
+stdlib.sirali	sirali_konum	dalga110/istatistik.kem,dalga110/sirali.kem,test_istatistik.kem,test_sayisal.kem,test_sirali.kem	istatistik.kem,sirali.kem,satır 36	1456	15857	38113	79617	152194
+stdlib.sirali	sirali_ekle	dalga110/sirali.kem,test_sirali.kem	sirali.kem	176	5857	13233	27425	56481
+stdlib.sirali	birlestir_sirali	dalga110/sirali.kem,test_sirali.kem	sirali.kem,satır 71	168	4576	10160	20896	43024
+stdlib.sirali	hizli_sirala	dalga110/istatistik.kem,dalga110/sirali.kem,test_dizi.kem,test_istatistik.kem,test_sayisal.kem,test_sirali.kem	istatistik.kem,sirali.kem,satır 135	520	24290	53202	104978	216196
+stdlib.sonuc	tamam_yap	dalga110/sonuc.kem	sonuc.kem	24	128	240	432	848
+stdlib.sonuc	hata_yap	dalga110/sonuc.kem	sonuc.kem	24	128	240	416	832
+stdlib.sonuc	basarili_mi	dalga110/sonuc.kem	sonuc.kem	48	240	464	848	1632
+stdlib.sonuc	basarisiz_mi	dalga110/sonuc.kem	sonuc.kem	24	112	224	400	816
+stdlib.sonuc	ya_da	dalga110/sonuc.kem	sonuc.kem	48	208	400	768	1600
+stdlib.sonuc	harita	dalga110/sonuc.kem	sonuc.kem	24	160	448	736	1265
+stdlib.sonuc	harita_hata	dalga110/sonuc.kem	sonuc.kem	24	144	256	480	928
+stdlib.sonuc	bagla	dalga110/sonuc.kem	sonuc.kem	24	96	208	400	848
+stdlib.sonuc	sonuc_to_opsiyonel	dalga110/sonuc.kem	sonuc.kem	48	208	448	784	1632
+stdlib.sonuc	sonuc_hata_opsiyonel	dalga110/sonuc.kem	sonuc.kem	24	96	192	352	784
+stdlib.sonuc	opsiyonel_to_sonuc	dalga110/sonuc.kem	sonuc.kem	24	144	400	592	1152
+stdlib.sonuc	k_tamam	dalga110/sonuc.kem,test_sonuc.kem	sonuc.kem,satır 63	104	480	960	1728	3520
+stdlib.sonuc	k_hata	dalga110/sonuc.kem	sonuc.kem	72	320	672	1248	2496
+stdlib.sonuc	k_basarili_mi	test_sonuc.kem	-	8	16	48	80	144
+stdlib.sonuc	k_basarisiz_mi	dalga110/sonuc.kem	sonuc.kem	24	128	224	416	880
+stdlib.sonuc	k_ya_da	dalga110/sonuc.kem	sonuc.kem	24	96	224	432	864
+stdlib.sonuc	k_hata_ya_da	dalga110/sonuc.kem	sonuc.kem	24	112	224	416	832
+stdlib.sonuc	k_secimlik	dalga110/sonuc.kem	sonuc.kem	72	304	624	1136	2368
+stdlib.sonuc	k_hata_secimlik	dalga110/sonuc.kem	sonuc.kem	48	208	400	704	1504
+stdlib.sonuc	k_harita_tam	dalga110/sonuc.kem	sonuc.kem	24	368	736	1344	2640
+stdlib.sonuc	k_harita_hata_tam	dalga110/sonuc.kem	sonuc.kem	24	3168	8016	13696	27344
+stdlib.sonuc	k_bagla_tam	dalga110/sonuc.kem	sonuc.kem	48	768	1488	2656	5312
+stdlib.sonuc	k_alternatif	dalga110/sonuc.kem	sonuc.kem	24	112	208	384	768
+stdlib.sonuc	k_dene_tam	dalga110/sonuc.kem	sonuc.kem	24	624	1248	2272	4592
+stdlib.sonuc	k_esit_mi	dalga110/sonuc.kem	sonuc.kem	24	128	224	400	848
+stdlib.tablo	tablo_olustur	dalga110/ek.kem,test_tablo.kem	ek.kem,satır 15	208	4480	10688	23120	47857
+stdlib.tablo	tablo_kapasite	test_tablo.kem	satır 15	16	48	128	256	480
+stdlib.tablo	tablo_boyut	test_tablo.kem	-	40	112	384	784	1520
+stdlib.tablo	tablo_bos_mu	test_tablo.kem	-	8	80	256	528	1104
+stdlib.tablo	tablo_bul	dalga110/ek.kem,test_tablo.kem	ek.kem,satır 92	112	368	928	2080	4416
+stdlib.tablo	tablo_var_mi	dalga110/ek.kem	ek.kem	48	496	1136	2608	5744
+stdlib.tablo	tablo_koy	dalga110/ek.kem,test_tablo.kem	ek.kem,satır 78	280	1008	2592	5776	12160
+stdlib.tablo	tablo_sil	test_tablo.kem	satır 165	72	256	640	1424	2801
+stdlib.temel.denetli	panikle	test_denetli.kem	satır 6	8	1154277636	2309138990	4564623107	10956398093
+stdlib.temel.denetli	tam32_sigdir	dalga110/matris.kem,dalga110/zaman.kem,test_denetli.kem,test_dizi.kem,test_geometri.kem,test_istatistik.kem,test_matris.kem,test_sayisal.kem,test_zaman.kem	matris.kem,zaman.kem,satır 7	2184	8992	18976	37424	71505
+stdlib.temel.denetli	denetli_topla	test_denetli.kem,test_matematik.kem	satır 9	616	1968	3760	7536	17584
+stdlib.temel.denetli	denetli_carp	dalga110/ek.kem,test_denetli.kem,test_matematik.kem,test_sayisal.kem	ek.kem,satır 16	1504	4768	9392	18896	44464
+stdlib.temel.denetli	genis_deger	dalga110/matris.kem,test_denetli.kem,test_geometri.kem,test_matris.kem	matris.kem,satır 25	1768	7952	19857	36433	64337
+stdlib.temel.karsilastir	esit_mi	test_karsilastir.kem	-	8	48	96	160	304
+stdlib.temel.karsilastir	farkli_mi	dalga110/ek.kem	ek.kem	24	48	128	320	736
+stdlib.temel.karsilastir	karsilastir	test_karsilastir.kem	-	152	704	1424	2240	4752
+stdlib.temel.karsilastir	en_kucuk_uc	test_karsilastir.kem	-	8	32	64	96	208
+stdlib.temel.karsilastir	en_buyuk_uc	dalga110/ek.kem	ek.kem	24	64	128	304	736
+stdlib.temel.karsilastir	karsilastir_ters	test_karsilastir.kem	-	16	256	512	832	1760
+stdlib.temel.karsilastir	sirali_mi	test_karsilastir.kem	satır 40	32	176	320	608	1216
+stdlib.temel.karsilastir	ters_sirali_mi	test_karsilastir.kem	satır 58	16	80	144	240	528
+stdlib.temel.karsilastir	dizi_karsilastir	test_karsilastir.kem	satır 67	48	1713	3329	5393	11249
+stdlib.temel.karsilastir	dizi_esit_mi	test_karsilastir.kem	satır 84	16	928	1712	2816	5856
+stdlib.temel.karsilastir	en_kucuk_dizi	test_karsilastir.kem	satır 93	16	80	160	256	528
+stdlib.temel.karsilastir	en_buyuk_dizi	test_karsilastir.kem	satır 97	8	32	64	128	256
+stdlib.temel.matematik	mutlak	test_matematik.kem	satır 12	160	448	960	1936	4592
+stdlib.temel.matematik	en_kucuk	dalga110/ek.kem	ek.kem	24	48	144	336	800
+stdlib.temel.matematik	en_buyuk	dalga110/ek.kem	ek.kem	24	80	160	352	784
+stdlib.temel.matematik	kare	dalga110/ek.kem	ek.kem	24	64	160	304	720
+stdlib.temel.matematik	kup	dalga110/ek.kem	ek.kem	24	64	144	352	800
+stdlib.temel.matematik	sinirla	dalga110/ek.kem	ek.kem	24	48	128	304	736
+stdlib.temel.matematik	isaret	test_matematik.kem	satır 32	8	32	64	112	240
+stdlib.temel.matematik	kuvvet	test_matematik.kem	satır 43	40	2656	5232	10256	24592
+stdlib.temel.matematik	kok_tam	test_matematik.kem	satır 48	16	48	96	208	496
+stdlib.temel.matematik	mod	dalga110/ek.kem	ek.kem	24	64	160	352	816
+stdlib.temel.matematik	asal_mi	test_matematik.kem	satır 99	48	128	272	576	1392
+stdlib.temel.matematik	fibonacci	test_matematik.kem	satır 63	24	4208	8272	16480	39633
+stdlib.temel.matematik	faktoriyel	test_matematik.kem	satır 68	24	1040	2048	4080	9808
+stdlib.temel.matematik	cift_mi	dalga110/ek.kem	ek.kem	24	48	128	304	736
+stdlib.temel.matematik	tek_mi	dalga110/ek.kem	ek.kem	24	80	176	352	800
+stdlib.temel.matematik	negatif_mi	dalga110/ek.kem	ek.kem	24	80	160	336	800
+stdlib.temel.matematik	pozitif_mi	dalga110/ek.kem	ek.kem	24	80	160	336	848
+stdlib.temel.matematik	sifir_mi	dalga110/ek.kem	ek.kem	24	64	128	352	784
+stdlib.temel.matematik	iki_kat	dalga110/ek.kem	ek.kem	24	80	160	352	816
+stdlib.temel.matematik	yarisi	dalga110/ek.kem	ek.kem	24	64	128	304	752
+stdlib.temel.matematik	ikili_obeb	dalga110/ek.kem,test_matematik.kem	ek.kem	152	512	928	1888	4400
+stdlib.temel.matematik	ikili_ekok	dalga110/ek.kem,test_matematik.kem	ek.kem	72	944	1920	4000	9776
+stdlib.temel.matematik	obeb_dizi	test_matematik.kem	-	40	1280	2496	4976	12657
+stdlib.temel.matematik	ekok_dizi	test_matematik.kem	-	24	1312	2640	5232	12736
+stdlib.temel.matematik	us_mod	test_matematik.kem	satır 141	48	128	272	544	1312
+stdlib.temel.matematik	kombinasyon	test_matematik.kem	satır 147	64	4720	9328	18528	44864
+stdlib.temel.matematik	permutasyon	test_matematik.kem	satır 152	24	368	704	1440	3472
+stdlib.temel.matematik	palindrom_mu	test_matematik.kem	satır 157	48	160	304	592	1424
+stdlib.temel.sayisal	ortalama	test_sayisal.kem	satır 144	40	144	336	624	1312
+stdlib.temel.sayisal	us	dalga110/ek.kem	ek.kem	24	1744	3504	7984	18608
+stdlib.temel.sayisal	obe	test_sayisal.kem	-	24	80	176	352	752
+stdlib.temel.sayisal	ekok	test_sayisal.kem	satır 139	16	320	864	1680	3360
+stdlib.temel.sayisal	dizi_toplam	test_sayisal.kem	satır 149	16	160	432	832	1760
+stdlib.temel.sayisal	dizi_say	test_sayisal.kem	-	96	304	752	1520	3120
+stdlib.temel.sayisal	dizi_ortalama	test_sayisal.kem	satır 140	24	240	624	1248	2608
+stdlib.temel.sayisal	dizi_min	test_sayisal.kem	satır 54	16	160	416	832	1744
+stdlib.temel.sayisal	dizi_maks	test_sayisal.kem	satır 59	8	80	208	416	896
+stdlib.temel.sayisal	varyans	test_sayisal.kem	satır 141	16	272	720	1456	3408
+stdlib.temel.sayisal	karekok	test_sayisal.kem	satır 83	16	48	112	240	512
+stdlib.temel.sayisal	std_sapma	test_sayisal.kem	satır 142	16	336	800	1600	3280
+stdlib.temel.sayisal	medyan	test_sayisal.kem	satır 93	24	2032	4944	9744	20688
+stdlib.temel.sayisal	en_sik	test_sayisal.kem	satır 107	16	1184	3104	6177	13281
+stdlib.temel.sayisal	dizi_aralik	test_sayisal.kem	-	8	128	336	704	1536
+stdlib.yigin	yigin_olustur_tam	test_yigin.kem	-	8	752	2064	4000	8433
+stdlib.yigin	yigin_olustur_metin	test_yigin.kem	-	8	48	112	208	432
+stdlib.yigin	yigin_boyut	test_yigin.kem	satır 74	120	368	912	1585	3361
+stdlib.yigin	yigin_bos_mu	test_yigin.kem	-	8	80	288	432	1024
+stdlib.yigin	yigin_tepe	test_yigin.kem	satır 97	40	400	1040	1792	3808
+stdlib.yigin	yigin_it	test_yigin.kem	satır 97	56	560	1328	2464	5120
+stdlib.yigin	yigin_cek	test_yigin.kem	satır 97	32	368	992	1745	3697
 stdlib.yigin	yigin_temizle	test_yigin.kem	satır 74	8	32	64	128	272
-stdlib.zaman	artik_yil_mi	dalga110/zaman.kem,test_zaman.kem	zaman.kem	408	1216	2544	5968	11952
-stdlib.zaman	yil_gun_sayisi	dalga110/zaman.kem,test_zaman.kem	zaman.kem	112	1072	2304	5360	11136
-stdlib.zaman	ay_gun_sayisi	dalga110/zaman.kem,test_zaman.kem	zaman.kem,satır 22	1136	4384	9584	21472	44384
-stdlib.zaman	tarih_gecerli_mi	dalga110/zaman.kem,test_zaman.kem	zaman.kem,satır 29	152	1568	3680	7952	16288
-stdlib.zaman	gun_numarasi	dalga110/zaman.kem,test_zaman.kem	zaman.kem,satır 36	128	1248	2848	6544	13312
-stdlib.zaman	gun_farki	dalga110/zaman.kem,test_zaman.kem	zaman.kem,satır 43	136	1328	2880	6416	13185
-stdlib.zaman	haftanin_gunu	dalga110/zaman.kem,test_zaman.kem	zaman.kem,satır 56	128	352	800	1776	3792
-stdlib.zaman	yilin_gunu	dalga110/zaman.kem,test_zaman.kem	zaman.kem,satır 62	136	8000	17248	38401	79187
+stdlib.zaman	artik_yil_mi	dalga110/zaman.kem,test_zaman.kem	zaman.kem	408	1376	3312	6640	12592
+stdlib.zaman	yil_gun_sayisi	dalga110/zaman.kem,test_zaman.kem	zaman.kem	112	1216	3056	6112	11488
+stdlib.zaman	ay_gun_sayisi	dalga110/zaman.kem,test_zaman.kem	zaman.kem,satır 22	1136	5392	12576	24609	46305
+stdlib.zaman	tarih_gecerli_mi	dalga110/zaman.kem,test_zaman.kem	zaman.kem,satır 29	152	2000	4544	8800	16640
+stdlib.zaman	gun_numarasi	dalga110/zaman.kem,test_zaman.kem	zaman.kem,satır 36	128	1552	3888	7520	14193
+stdlib.zaman	gun_farki	dalga110/zaman.kem,test_zaman.kem	zaman.kem,satır 43	136	1600	3760	7344	14256
+stdlib.zaman	haftanin_gunu	dalga110/zaman.kem,test_zaman.kem	zaman.kem,satır 56	128	432	1088	2128	3920
+stdlib.zaman	yilin_gunu	dalga110/zaman.kem,test_zaman.kem	zaman.kem,satır 62	136	9680	22864	44625	83985
