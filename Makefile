@@ -5886,8 +5886,9 @@ calistir_editor_gramer: $(BUILD)/kemgu$(EXE) $(wildcard tests/editor/ornekler/*.
 .PHONY: calistir_yuk_arac
 test_tumu: calistir_yuk_arac
 kapi_sinifi_diger: calistir_yuk_arac
-calistir_yuk_arac: | $(BUILD)
+calistir_yuk_arac: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o | $(BUILD)
 	@python3 -B -X utf8 -m unittest discover -s tests/yuk -p '*_test.py'
+	@python3 -B -X utf8 tests/yuk/uart_tikanma.py $(BUILD)/codegen$(EXE)
 
 # H5 kapıları hem sürücü alt takımında hem kök takımda görünür.
 include tests/drivers/mk/75-dalga75.mk
