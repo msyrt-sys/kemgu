@@ -1,0 +1,176 @@
+"""GOP seri özetlerini aynı çözünürlükteki gerçek RAMFB kareleriyle karşılaştır."""
+from hashlib import sha256
+from pathlib import Path
+import shutil
+from tempfile import TemporaryDirectory
+
+from arm_kabuk_parite import ISTEM
+from arm_ramfb_kahin import kabuk_ac
+from bekle import bekle
+from dalga43_arm import EK, git, sol
+from masa100 import hucre, ODAK
+from masa108 import seri
+from oturum104 import Tablet
+from psf_kahin import screendump
+from pxe107 import konuk, DATA
+from g6.ramdisk import olustur
+from surec_elf import derle
+from uefi_kabuk_kahin import keys
+from yuk.masa108 import Masa, tur, ILK, GOREV
+from yuk.piksel108 import beklenen
+from yuk.pxe107 import desen
+
+BOY = (1280, 800)
+
+
+def bolge(rgb, satir):
+    _, _, ad, *alan, _ = satir.split()
+    x, y, g, h = map(int, alan)
+    gen, yuk = BOY
+    if not (0 <= x < x+g <= gen and 0 <= y < y+h <= yuk and len(rgb) == gen*yuk*3):
+        raise ValueError((x, y, g, h))
+    karma = sha256()
+    for j in range(y, y+h):
+        i = (j*gen+x)*3
+        karma.update(rgb[i:i+g*3])
+    return satir.rsplit(b' ', 1)[0]+b' '+karma.hexdigest().encode()
+
+
+class ArmMasa(Masa):
+    def __init__(self, s, c):
+        super().__init__(s, *BOY)
+        self.c = c
+        self.okumalar = []
+
+    def baslat(self):
+        self.secim = 0
+        self.s.yaz(b'baslat masaustu oturum\n')
+        hucre(self.c, 72, 68, 'Terminal 1', arka=ODAK, sure=45)
+        self.c.hazir()
+
+    def bitir(self):
+        self.c.vurus('esc')
+        assert self.s.bekle(ISTEM, sure=30) == b'baslat masaustu oturum\n'+ISTEM
+        self.s.komut('sonuc', b'0\n')
+        for ad, veri in self.okumalar:
+            self.s.komut(ad, veri.removeprefix(b'\n'))
+        self.okumalar.clear()
+
+    def icerik(self, komut_adi, veri):
+        # Ön planda seri kabuk askıda. Dosyayı ilk istemde, silmeden önce oku.
+        self.okumalar.append((komut_adi, veri))
+
+    def denetle(self, ad, p=ILK, *icerik):
+        hedef = beklenen(*BOY, p, *icerik)
+        def al():
+            g, y, v = screendump(self.c.q.f, self.c.w/'kare.ppm', self.c.q.response)
+            assert (g, y) == BOY
+            return [bolge(v, satir) for satir in hedef]
+        gelen = bekle(ad, al, lambda v: v == hedef, surec=self.c.p, sure=15)
+        self.kareler.append((ad, gelen))
+        print('RAMFB', len(self.kareler), ad, flush=True)
+
+    def yaz(self, yazi):
+        for ch in yazi:
+            ad, buyuk = keys(ch)
+            self.c.vurus(ad, *(['shift'] if buyuk else []))
+
+    def tus(self, kod, mod=0, harf=0):
+        ad = {15:'tab', 28:'ret', 31:'s', 59:'f1', 61:'f3', 62:'f4', 63:'f5',
+              328:'up', 331:'left', 333:'right', 336:'down', 339:'delete'}[kod]
+        self.c.vurus(ad, *{0:(), 2:('ctrl',), 4:('alt',)}[mod])
+
+    def birlesik(self, tus, kod, mod):
+        self.c.vurus({15:'tab', 331:'left', 333:'right'}[kod], {347:'meta_l', 56:'alt'}[tus])
+
+    def fare(self, x, y, a=None, b=None):
+        git(self.c.q, x, y, *BOY)
+        sol(self.c.q, True)
+        if a is not None:
+            git(self.c.q, a, b, *BOY)
+        sol(self.c.q, False)
+        git(self.c.q, 500, 450, *BOY)
+
+    def gorev(self):
+        # ARM'da ikinci işi ilk terminalden başlat. Ayrı HTTP komutu gerekmez.
+        self.ac(6)
+        self.denetle('Görev yöneticisi', GOREV, 'Görev yöneticisi')
+        self.c.vurus('tab', 'alt')
+        hucre(self.c, 72, 68, 'Terminal 1', arka=ODAK)
+        self.c.input('calistir /ev/bin/yuk.elf')
+        hucre(self.c, 72, 108, 'Gorev yuku hazir', satirlar=5, sure=20)
+        self.c.vurus('tab', 'alt')
+        hucre(self.c, 240, 164, '/ev/bin/yuk.elf', sure=20)
+        self.c.tikla(120, 169)
+        hucre(self.c, 128, 164, '>', sure=20)
+        self.c.vurus('delete')
+        self.c.vurus('ret')
+        hucre(self.c, 88, 276, 'Sonlandırma istendi', sure=20)
+        hucre(self.c, 240, 164, '       ', sure=20)
+        self.denetle('Durdur', GOREV, 'Görev yöneticisi')
+        self.kapat('Görev yöneticisi')
+
+
+def arm(w, dosyalar, cpu):
+    img = Path('build/kem_os.img').resolve()
+    # KEMRAM73 bölümü konukta geçici /ram bağını sağlar.
+    (w/'bos').mkdir()
+    ram = w/'ram.fat'
+    ram.write_bytes(olustur(w/'bos', arm=True))
+    with kabuk_ac(w/'vm', img, True, dosyalar=dosyalar, bolumler=((ram, 0, DATA),),
+                  ek=(*EK, '-no-reboot', '-smp', str(cpu))) as (s, q, _):
+        assert len(q.call('query-cpus-fast')) == cpu
+        c = Tablet(w, s, q, img)
+        m = ArmMasa(s, c)
+        s.komut('cd /ram', b'')
+        s.komut('pwd', b'/ram\n')
+        s.komut('yaz a dene', b'')
+        m.baslat()
+        m.denetle('İlk pencere')
+        m.terminal()
+        m.dosyalar()
+        m.duzenle()
+        m.bitir()
+        for ad in 'abc':
+            s.komut('sil '+ad, b'')
+        s.komut('cp /ev/bin/renk.png r.png', b'')
+        m.baslat()
+        m.resim()
+        m.ayarlar()
+        m.bitir()
+        s.komut('sil r.png', b'')
+        m.baslat()
+        m.gorev()
+        m.bitir()
+        m.baslat()
+        m.pencere(False)
+        m.pencere(True)
+        m.bitir()
+        assert c.bos() == 3584
+        return m.kareler
+
+
+def calistir(w):
+    gop = []
+    with konuk(w/'gop', kip=BOY, oturum_ac=seri) as (s, _):
+        tur(s, BOY, gop)
+    assert len(gop) == 39
+    veri = {'bin': {'renk.png': desen()}, 'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'}}
+    for kaynak, ad in [('masaustu', 'masaustu.elf'), ('dalga43_gorev_yuku', 'yuk.elf')]:
+        derle('build/codegen', Path('test/kullanici')/(kaynak+'.kem'), w/ad, arm=True)
+        veri['bin'][ad] = (w/ad).read_bytes()
+    for cpu in (1, 4):
+        d = w/f'arm{cpu}'
+        d.mkdir()
+        ramfb = arm(d, veri, cpu)
+        for a, b in zip(gop, ramfb, strict=True):
+            assert a == b, (a, b)
+        print(cpu, 'vCPU, 39 kare ve', sum(len(k) for _, k in ramfb), 'bölge eşit')
+
+
+if __name__ == '__main__':
+    if not shutil.which('qemu-system-aarch64'):
+        print('ATLANDI (ARM64 QEMU yok)')
+    else:
+        with TemporaryDirectory(dir='build', prefix='m109-') as td:
+            calistir(Path(td).resolve())

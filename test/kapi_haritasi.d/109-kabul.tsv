@@ -6,3 +6,6 @@ tests/qemu/usb_cikar_tak.py	calistir_x86_usb_cikar_tak
 tests/qemu/usb109.py	calistir_x86_usb_cikar_tak
 tools/kosucu/genis109.py	calistir_eslik109 calistir_kapi_kayit calistir_kapi_kapsam
 tests/qemu/rpi109.py	calistir_pi109 calistir_pi_kuyruk
+tests/qemu/masa109.py	calistir_masa108 calistir_arm_masa103
+tests/qemu/hata109.py	calistir_masa108
+tests/qemu/baski109.kem	calistir_masa108

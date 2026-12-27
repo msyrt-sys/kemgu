@@ -29,4 +29,13 @@ test_tumu: calistir_pi109
 kapi_sinifi_arm-qemu: calistir_pi109
 calistir_pi109 rpi4_sd109: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 	@python3 -B -X utf8 tests/qemu/rpi109.py $(if $(filter rpi4_sd109,$@),--paket)
+
+.PHONY: calistir_masa109 calistir_hata109
+test_dayaniklilik: calistir_masa109 calistir_hata109
+kapi_sinifi_uzun-x86-qemu: calistir_masa109 calistir_hata109
+calistir_masa109 calistir_hata109: export KEMGU_ELF_ONBELLEK := 1
+calistir_masa109: calistir_kem_os_arm $(D107_ON)
+	@$(D105_PY) tests/qemu/masa109.py
+calistir_hata109: $(D107_ON)
+	@$(D105_PY) tests/qemu/hata109.py
 endif
