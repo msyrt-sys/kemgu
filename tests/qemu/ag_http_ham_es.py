@@ -95,7 +95,7 @@ class HttpOturum:
 
 
 @contextmanager
-def ham_depo(depo,mac):
+def ham_depo(depo,mac,*,gozle=None):
     dosyalar={'/'+ad:(depo/ad).read_bytes() for ad in ('paketler.txt','hesapla.elf','veri.bin')}
     kayit=[]
     hatalar=[]
@@ -115,6 +115,8 @@ def ham_depo(depo,mac):
                         continue
                     p=cerceve_oku(ham)
                     if p.kaynak!=mac:
+                        continue
+                    if gozle is not None and gozle(hat,p,oturumlar.get(p.kaynak_port)):
                         continue
                     if p.protokol==1 and p.icmp_tur==0 and p.yuk[4:8]==bytes.fromhex('16160010') and p.yuk[8:]==TAM_PAKET:
                         assert len(p.ham)==64

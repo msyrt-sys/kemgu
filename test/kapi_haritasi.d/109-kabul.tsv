@@ -9,3 +9,5 @@ tests/qemu/rpi109.py	calistir_pi109 calistir_pi_kuyruk
 tests/qemu/masa109.py	calistir_masa108 calistir_arm_masa103
 tests/qemu/hata109.py	calistir_masa108
 tests/qemu/baski109.kem	calistir_masa108
+tests/qemu/ag109.py	calistir_ag104 calistir_ag105
+tests/qemu/arm_ramfb_kahin.py	calistir_arm_masa103 calistir_arm_oturum104 calistir_ag104

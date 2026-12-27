@@ -191,6 +191,19 @@ işlev arm_ag_l3(a: &değişken ArmAg,n: tam32) {
 }
 işlev arm_ag_dhcp_tik(a: &değişken ArmAg) {
     eğer değil a.dhcp_acik { ver; }
+    // Taşıyıcı yokken süre aşımını büyütme. Eski kirayı ve komşuları
+    // yeni hatta taşıma. Elle ayarlanmış adresler bu yoldan geçmez.
+    değişken bagli: mantıksal=vnet_bagli(a.taban);
+    eğer a.ar.bagli ve değil bagli {
+        a.l3.ip=0; a.l3.gecit=0; a.l3.onek=0; a.dhcp_mac=0; a.dns_on_son=0;
+        değişken i: tam32=0;
+        iken i<dizi_boyut(a.l3.arp) { dizi_yaz(a.l3.arp,i,0 olarak tam64); i=i+1; }
+        a.kira=dhcp_yeni((a.ar.mac^arm_ag_sayac())&4294967295);
+        a.kira.durum=0;
+    }
+    eğer bagli ve değil a.ar.bagli { a.kira=dhcp_yeni((a.ar.mac^arm_ag_sayac())&4294967295); }
+    a.ar.bagli=bagli;
+    eğer değil bagli { ver; }
     değişken once: tam32=a.kira.durum;
     değişken tur: tam32=dhcp_tick(&değişken a.kira,arm_ag_ms(a));
     eğer once>=3 ve a.kira.durum<3 { a.l3.ip=0; a.l3.gecit=0; a.l3.onek=0; }
