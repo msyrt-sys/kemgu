@@ -28,3 +28,9 @@ Alt yapım komutlarında `make -j2 -f Makefile -f tests/drivers/Makefile.drivers
 - calistir_std113 geçti. sayi113.py --olc 10.100/10.100, dört iş beşer tur.
   Geçici öneride eksi sıfırı artı sıfır yapınca 57. baytta ayrıldı.
   git apply --check geçti. Çalışma zamanına yama uygulanmadı.
+
+## D · ilk geçiş, 22.59
+
+Kayıt (910 kapı), paylaşım (0 çakışma) ve gramer (18 test) geçti.
+Kitap önkoşulu yüzey haritasının bayat olduğunu bildirdi. Ortak türevler son adımda
+yenileneceği için bağımlı kapıları o zaman yeniden çalıştıracağım.
