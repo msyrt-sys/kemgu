@@ -3,6 +3,7 @@
 //   y: canlı durum büyür (tahliyede nesne başına bölge üyeliği sorulur).
 //   k: büyük canlı durum, kısa tur (her turda bölge kullanımı sorulur).
 //   h: [D-1166] iç kısa döngü dış döngünün YIĞININA ham yazar: kök sayılır, küresel bölgeye kopyalanıp birikmez.
+//   b: [D-1136] 4 MB metni konumla okuyan yardımcıyla gezmek; her çağrıda boy yeniden ölçülse dakikalar sürer.
 //   s: tahsissiz ömür boyu döngü (bölge açılmaz; betik IR'a bakar).
 işlev adla(n: tam32) -> metin {
     değişken i: tam32 = 0;
@@ -67,6 +68,11 @@ işlev cerceve(n: tam64) -> tam64 {
     }
     ver 0;
 }
+işlev bayt(s: metin, i: tam32) -> tam32 {
+    eğer i < 0 veya i >= metin_uzunluk(s) { ver -1; }
+    ver (metin_bayt(s, i) olarak tam32) & 255;
+}
+işlev katla(s: metin, n: tam32) -> metin { eğer n == 0 { ver s; } ver katla(metin_birlestir(s, s), n - 1); }
 işlev main() -> tam32 {
     değişken kip: metin = arg_al(1);
     eğer kip == "c" {
@@ -79,6 +85,13 @@ işlev main() -> tam32 {
     eğer kip == "y" { yazdir(tam_metin(canli(3000000, 0))); ver 0; }
     eğer kip == "k" { yazdir(tam_metin(canli(8000000, 1000000))); ver 0; }
     eğer kip == "h" { yazdir(tam_metin(cerceve(100000))); ver 0; }
+    eğer kip == "b" {
+        değişken b: metin = katla("0123456789abcdef", 18);
+        değişken i: tam32 = 0;
+        iken bayt(b, i) != -1 { i = i + 1; }
+        yazdir(tam_metin(i olarak tam64));
+        ver 0;
+    }
     yazdir(tam_metin(bosluk([32, 32, 65], 0) olarak tam64));
     ver 0;
 }

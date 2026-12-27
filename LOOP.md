@@ -6730,6 +6730,10 @@
   SABOTAJ (her satır tek tek bozuldu): çeşit ayrımı iki yönde · tekkez · tutamaç · yapı · `Dizi` · işlev · `seçimlik`/`sonuç` · vektör · kanca · "e:" · aktarım → tc166_01/02, tc171_05/06,
   ana_d1162_cesit(_hata); "n:" · "n:"de çeşit · "a:" iki yönde · "k:" → tc166_03. T001 varken susma önce sessizdi (tc166_01'e satır eklendi); işlev adı için ayrı koşul hiçbir şekli ayırmadı, silindi.
 - 2026-12-27 D-1205 (G227, H3): TUTAMAÇLAR AYRI TİP VE NESİLLİ. Kilit, semafor, bariyer, soket ve dosya tutamacının tipi `metin`, değeri çıplak işaretçiydi: `kilit_al("abc")`,
+- 2026-12-27 D-1207 (H4, Windows): TAHLİYE YIĞIN SINIRI. #572 CI'ında `tahliye_dongu` ölçek `h` Windows'ta 120 MB'ı aşıp çıkış 127 verdi (Linux: 3 MB). Kök: ham yazımın hedefi
+  yığında mı sorusunun üst sınırı `llvm.frameaddress`ti; Win64'te bu `rbp` değil `rsp`dir, yereller üstünde kalır. Yığındaki kök küresel bölgeye kopyalanıp birikiyordu (sızıntı; değer doğru).
+  Windows üçlüsünde sınır artık `llvm.addressofreturnaddress`; öteki hedeflerin IR'ı aynı. Kanıt: x86_64-pc-windows-gnu derleme çıktısı; davranış yalnız Windows CI'ında ölçülür.
+  Aynı koşumda: `cg_boy_yardimci` 4 MB ölçeği `olcek.kem` `b` kipine taşındı (`calistir_esdeger` başka yazımda 30 sn'yi aşıyordu; değer yanlış değildi).
 - 2026-12-27 D-1206 (H3): TUTAMAÇ ONARIMLARI (D-1205'in bağımsız incelemesi; altı bulgunun altısı yeniden koşturularak doğrulandı). (1) `soket_baglan` sonucu tipsizdi:
   `m: metin = soket_baglan(..)` denetimden geçip clang'de düşüyordu; artık `SoketTutamacı`. (2) T053 tutamacı yalnız solda arıyordu (`bir() == k`). (3) Bariyeri son gelen yok edip
   yuva yeni kilide verilince uyanan görev o muteksi tutuyordu: hiç alınmamış kilitte "tutulan kilit yok edildi" paniği; `bariyer_yok` artık uyananlar çıkana dek bekler. (4) `kilit_birak`

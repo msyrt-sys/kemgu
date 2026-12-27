@@ -7886,6 +7886,7 @@ işlev builtin_ret(ad: metin) -> metin {
          veya metin_esit(ad, "arg_al") veya metin_esit(ad, "ondalik_bicimle") { ver "ptr"; }
     ver "void";   // yaz_*/yazdir_*/dosya_kapat → void
 }
+işlev win_hedef_mi(p: &değişken Ayr) -> mantıksal { ver metin_icerir(p.hedef_triple, "windows"); }
 // Runtime declare başlığı (codegen.kem'in kullandığı alt küme + libc).
 işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     yaz_str("declare i32 @puts(ptr)"); yb(10);
@@ -7961,6 +7962,7 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
         yaz_str("declare ptr @kdl_tahliye_yukselt_basla(ptr, ptr)"); yb(10);   // [D-841]
         yaz_str("declare void @kdl_tahliye_yukselt_bitir(ptr)"); yb(10);
         yaz_str("declare ptr @llvm.frameaddress.p0(i32)"); yb(10);
+        eğer win_hedef_mi(p) { yaz_str("declare ptr @llvm.addressofreturnaddress.p0()"); yb(10); }   // [D-1207]
     }
     yaz_str("declare i1 @kdl_metin_icerir(ptr, ptr)"); yb(10);
     yaz_str("declare i1 @kdl_metin_baslar(ptr, ptr)"); yb(10);
@@ -17961,7 +17963,11 @@ işlev tah_iken_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken rc: metin = reg_str(yeni_reg(p));
     yaz_str("  "); yaz_str(rc); yaz_str(" = load ptr, ptr "); yaz_str(rs); yb(10);
     değişken fa: metin = reg_str(yeni_reg(p));   // [D-840] döngü çerçevesi: ham yazım hedefinin yığın üst sınırı
-    yaz_str("  "); yaz_str(fa); yaz_str(" = call ptr @llvm.frameaddress.p0(i32 0)"); yb(10);
+    // [D-1207] Win64'te çerçeve adresi yerellerin ALTINDA kalabilir (rbp = rsp + en çok 128): üst sınır dönüş adresinin yeridir.
+    yaz_str("  "); yaz_str(fa);
+    eğer win_hedef_mi(p) { yaz_str(" = call ptr @llvm.addressofreturnaddress.p0()"); }
+    değilse { yaz_str(" = call ptr @llvm.frameaddress.p0(i32 0)"); }
+    yb(10);
     değişken faz: metin = "";
     değişken rr: metin = rc;
     değişken ga: metin = rc;
