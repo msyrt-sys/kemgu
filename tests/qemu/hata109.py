@@ -13,10 +13,17 @@ from yuk.uzun107 import komut, dogrula, alan
 
 BOY = (1024, 768)
 ADLAR = ('Terminal 2', 'Dosyalar', 'Düzenle', 'Görüntüleyici', 'Ayarlar',
-         'Hesap makinesi', 'Görev yöneticisi')
+         'Hesap makinesi', 'Görev yöneticisi', 'Metin tarayıcı', 'Okuyucu',
+         'Resim galerisi', 'Dosya arama', 'Saat', 'Müzik', 'Masaüstü Yardım',
+         'Günlükler', 'Arşiv yöneticisi', 'Sistem Bilgisi', 'Takvim')
+MENU = ('terminal dosyalar duzenle goruntuleyici ayarlar hesapla izleyici '
+        'tarayici okuyucu galeri arama saat muzik yardim gunluk').split()
 
 
 def hazirla(rd):
+    (rd/'AYARLAR/MENU').write_text('\n'.join(MENU)+'\n', encoding='ascii')
+    # İki boş 512 baytlık son kayıt, geçerli bir boş tar arşivi oluşturur.
+    (rd/'BIN/A.TAR').write_bytes(bytes(1024))
     derle('build/codegen', Path('tests/qemu/baski109.kem'), rd/'BIN/BASKI.ELF')
 
 
@@ -27,17 +34,28 @@ def bos(s):
 def baski(m, c, i):
     s = m.s
     ad = ADLAR[i]
-    komut(s, 'yaz koru once')
-    komut(s, 'yaz gecici sil')
-    if i == 3:
-        # İlk satırı gerçek bir PNG olan dizinden görüntüleyiciyi aç.
+    x, y = 88, 76
+    if i in (3, 15):
+        # Başka bir dosya oluşturmadan önce tek satırı seç.
         m.ac(1)
         m.tus(336)
         m.tus(28)
-        m.denetle('Resim', RESIM, ad)
+        x, y = 104, 84
+        if i == 3:
+            m.denetle('Resim', RESIM, ad)
+    elif i == 16:
+        m.fare(BOY[0]-98, BOY[1]-12)
+        m.tus(28)
+    elif i == 17:
+        m.fare(BOY[0]-42, BOY[1]-12)
+        x, y = BOY[0]-272, BOY[1]-204
     else:
         m.ac(i)
-        hucre(c, 88, 76, ad, arka=ODAK)
+        if i == 11:
+            x, y = BOY[0]-456, BOY[1]-268
+    hucre(c, x, y, ad, arka=ODAK)
+    komut(s, 'yaz koru once')
+    komut(s, 'yaz gecici sil')
     once = bos(s)
     v = komut(s, 'baslat baski &')
     pid, = alan(v, rb'^pid=(\d+)$')
@@ -49,6 +67,8 @@ def baski(m, c, i):
     if i == 3:
         komut(s, 'sil r.png')
         m.denetle('Kaynak silindi', RESIM, ad)
+    if i == 15:
+        komut(s, 'sil a.tar')
     komut(s, 'df /ram', b'DF /ram 8 1 7 4096\n')
     for j in range(7):
         komut(s, f'yaz f{j} dene')
@@ -73,7 +93,7 @@ def baski(m, c, i):
         hucre(c, 88, 212, 'Kaydedildi', arka=ALT)
         komut(s, 'cat not', b'\nkaybolmasin\n')
         komut(s, 'sil not')
-    if i == 3:
+    if i in (3, 15):
         m.tus(62, 4)
         hucre(c, 88, 76, 'Dosyalar', arka=ODAK)
     m.kapat(ad)
@@ -104,6 +124,8 @@ def kos(w):
         for i in range(len(ADLAR)):
             if i == 3:
                 komut(s, 'cp /ev/bin/renk.png r.png')
+            if i == 15:
+                komut(s, 'cp /ev/bin/a.tar a.tar')
             baski(m, c, i)
         komut(s, 'masa kayit kapat')
         komut(s, 'masaustu kapat')
