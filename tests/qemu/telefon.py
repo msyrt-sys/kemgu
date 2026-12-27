@@ -1,71 +1,105 @@
-"""Telefon kılavuzundaki iki QEMU komutunu bu makinede aç. Telefonda sınama değildir."""
-import os
+"""Telefon paketini üret, belgedeki komutlarla aç ve bu makinede baslat.sh ile koş. Telefonda sınama değildir."""
+from contextlib import contextmanager
 from pathlib import Path
 import re
-import shlex
 import shutil
 import socket
 import struct
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
 from arm_kabuk_parite import ArmKabuk, ISTEM
 from arm_ramfb_kahin import Qmp, qmp_baglan
-from kurulum77 import arm_disk
 from masa100 import ODAK
 from oturum104 import Tablet, hucre
-from qemu_arm import qemu_ac
+from telefon_paketi import paketle
 
 BELGE = Path("belgeler/kurulum/telefon.md")
 BLOK = re.compile(r"^<!-- telefon (\w+) -->\n```bash\n(.*?)\n```$", re.M | re.S)
-ORTAK = ["qemu-system-aarch64", "-accel", "tcg", "-M", "virt,gic-version=2", "-cpu", "cortex-a72",
-         "-smp", "1", "-m", "128M"]
-DISK = ["-kernel", "kem_os.img.gz", "-no-reboot", "-nic", "none", "-global", "virtio-mmio.force-legacy=false",
-        "-drive", "file=kemgu.qcow2,format=qcow2,if=none,id=d0", "-device", "virtio-blk-device,drive=d0"]
-VNC = ["-display", "vnc=127.0.0.1:1"]
+VNC = "vnc=127.0.0.1:1"
+# Belgeden keyfî komut çalıştırma: yalnız bilinen satırlar yürür.
 BEKLENEN = {
-    "metin": [*ORTAK, "-nographic", *DISK],
-    "vnc": [*ORTAK, *DISK, "-device", "ramfb", "-device", "virtio-tablet-device",
-            "-device", "virtio-keyboard-device", *VNC, "-k", "tr", "-serial", "mon:stdio"],
+    "paket": "make telefon_paketi",
+    "termux": "pkg install qemu-system-aarch64-headless",
+    "kopya": "termux-setup-storage\ntar xzf ~/storage/downloads/kemgu-telefon.tar.gz -C ~\ncd ~/kemgu-telefon",
+    "metin": "sh baslat.sh",
+    "masaustu": "sh baslat.sh masaustu",
 }
-PAKET = ["mkdir -p build/telefon", "gzip -9nc build/kem_os.img > build/telefon/kem_os.img.gz",
-         'qemu-img convert -c -O qcow2 "$D/gpt.img" build/telefon/kemgu.qcow2']
+# QEMU'nun yerine geçer. Sabit VNC kapısı başka bir koşumla çakışmasın diye sokete döner, QMP eklenir.
+SARMAL = """#!{python}
+import os, sys
+a = sys.argv[1:]
+if {vnc!r} in a:
+    a[a.index({vnc!r})] = "vnc=unix:{w}/v"
+    a += ["-qmp", "unix:{w}/q,server=on,wait=off"]
+os.execv({qemu!r}, [{qemu!r}, *a])
+"""
 
 
 def tarif(metin):
     if "**Bu tarif telefonda sınanmadı.**" not in metin:
         raise ValueError("Telefonda sınanmadığı yazmıyor")
-    bloklar = BLOK.findall(metin)
-    if [ad for ad, _ in bloklar] != ["paket", "termux", "kopya", "metin", "vnc"] or metin.count("```") != 10:
-        raise ValueError("Telefon blokları eksik, işaretsiz veya yinelenmiş")
-    kod = dict(bloklar)
-    # Belgeden keyfî komut çalıştırma: yalnız bilinen satırlar yürür.
-    if kod["paket"].splitlines() != PAKET:
-        raise ValueError("Paket komutları farklı")
-    for ad, beklenen in BEKLENEN.items():
-        if shlex.split(kod[ad].replace("\\\n", " ")) != beklenen:
-            raise ValueError(f"{ad} QEMU tarifi farklı")
-    return kod
+    if dict(BLOK.findall(metin)) != BEKLENEN or metin.count("```") != 2*len(BEKLENEN):
+        raise ValueError("Telefon blokları farklı, işaretsiz veya yinelenmiş")
 
 
-def paketle(kod, w):
-    arm_disk(w)
-    komut = kod["paket"].replace("build/telefon", shlex.quote(str(w / "telefon")))
-    subprocess.run(["bash", "-euc", komut], check=True, env={**os.environ, "D": str(w)})
-    boy = {p.name: p.stat().st_size for p in (w / "telefon").iterdir()}
-    if set(boy) != {"kem_os.img.gz", "kemgu.qcow2"} or sum(boy.values()) > 4 * 1024**2:
-        raise ValueError(f"Telefon dosyaları beklenenden farklı: {boy}")
-    print("Telefon dosyaları", boy, flush=True)
+def kopyala(ortam):
+    subprocess.run(["sh", "-euc", BEKLENEN["kopya"]], check=True, env=ortam, stdin=subprocess.DEVNULL)
 
 
-def metin_kos(w):
-    # İlk açılış dosyayı yazar ve kapat ile biter. İkincisi okur, Ctrl+A X ile çıkar.
+def ac(w):
+    """Paketi iki kez üret, birini belgedeki komutlarla telefondaki gibi boş bir ev dizinine aç."""
+    ev, bin_ = w / "ev", w / "bin"
+    indirilen = ev / "storage/downloads"
+    indirilen.mkdir(parents=True)
+    bin_.mkdir()
+    ilk = paketle(indirilen / "kemgu-telefon.tar.gz")
+    if paketle(w / "ikinci.tar.gz") != ilk:
+        raise ValueError("İki paketin baytları farklı")
+    if len(ilk) > 4 * 1024**2:
+        raise ValueError(f"Paket büyüdü: {len(ilk)}")
+    for ad, govde in (("termux-setup-storage", "#!/bin/sh\n"),
+                      ("qemu-system-aarch64", SARMAL.format(python=sys.executable, vnc=VNC, w=w,
+                                                            qemu=shutil.which("qemu-system-aarch64")))):
+        (bin_ / ad).write_text(govde, encoding="utf-8")
+        (bin_ / ad).chmod(0o755)
+    ortam = {"HOME": str(ev), "PATH": f"{bin_}:/usr/bin:/bin"}
+    kopyala(ortam)
+    dizin = ev / "kemgu-telefon"
+    if {p.name for p in dizin.iterdir()} != {"OKU.md", "SURUM", "SHA256SUMS", "baslat.sh", "ilk-disk.qcow2", "kem_os.img.gz"}:
+        raise ValueError("Paket içeriği farklı")
+    return dizin, ortam
+
+
+@contextmanager
+def baslat(dizin, ortam, seri, kip):
+    """Belgedeki komut QEMU'ya dönüşür (exec), çıkış kodu QEMU'nundur."""
+    with seri.open("wb") as f, subprocess.Popen(BEKLENEN[kip].split(), cwd=dizin, env=ortam,
+                                               stdin=subprocess.PIPE, stdout=f) as p:
+        try:
+            yield ArmKabuk(seri, p), p
+        finally:
+            if p.poll() is None:
+                p.kill()
+
+
+def reddet(dizin, ortam, ileti):
+    r = subprocess.run(["/bin/sh", "baslat.sh"], cwd=dizin, env=ortam, stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+    if r.returncode != 1 or ileti not in r.stderr.decode():
+        raise ValueError(f"baslat.sh {ileti!r} demedi: {r}")
+
+
+def metin_kos(w, dizin, ortam):
+    # İlk açılış dosyayı yazar ve kapat ile biter. Paket üstüne yeniden açılır.
+    # İkinci açılış dosyayı okur, Ctrl+A X ile çıkar.
     for tur in range(2):
+        kopyala(ortam)
         seri = w / f"metin{tur}.log"
-        with seri.open("wb") as f, qemu_ac(BEKLENEN["metin"], cwd=w / "telefon",
-                                          stdin=subprocess.PIPE, stdout=f) as p:
-            c = ArmKabuk(seri, p)
-            c.bekle(ISTEM, sure=60)
+        with baslat(dizin, ortam, seri, "metin") as (c, p):
+            acilis = c.bekle(ISTEM, sure=60)
+            if not acilis.startswith(b"KEMGU-OS " + (dizin / "SURUM").read_bytes()):
+                raise ValueError(f"Sürüm satırı yok: {acilis[:120]}")
             c.komut("echo merhaba", b"merhaba\n")
             if not tur:
                 c.komut("yaz /ev/tel.txt kalici", b"")
@@ -114,15 +148,10 @@ class Rfb:
                 self.s.sendall(struct.pack(">BBxxI", 4, bas, kod))
 
 
-def vnc_kos(w):
+def vnc_kos(w, dizin, ortam):
     seri = w / "vnc.log"
     imaj = Path("build/kem_os.img").resolve()
-    cmd = list(BEKLENEN["vnc"])
-    # Sabit TCP kapısı başka bir koşumla çakışmasın.
-    cmd[cmd.index(VNC[1])] = "vnc=unix:../v"
-    cmd += ["-qmp", "unix:../q,server=on,wait=off"]
-    with seri.open("wb") as f, qemu_ac(cmd, cwd=w / "telefon", stdin=subprocess.PIPE, stdout=f) as p:
-        c = ArmKabuk(seri, p)
+    with baslat(dizin, ortam, seri, "masaustu") as (c, p):
         c.bekle(ISTEM, sure=60)
         c.yaz(b"baslat masaustu oturum\n")
         with qmp_baglan(w / "q", p) as sock, sock.makefile("wb", buffering=0) as fw, sock.makefile("rb") as fr:
@@ -153,13 +182,19 @@ def vnc_kos(w):
 
 
 if __name__ == "__main__":
-    kod = tarif(BELGE.read_text(encoding="utf-8"))
+    tarif(BELGE.read_text(encoding="utf-8"))
     eksik = [a for a in ("qemu-system-aarch64", "qemu-img") if not shutil.which(a)]
     if eksik:
-        print(f"ATLANDI ({', '.join(eksik)} yok): telefon kılavuzunun QEMU komutları koşulmadı")
+        print(f"ATLANDI ({', '.join(eksik)} yok): telefon paketi açılıp koşulmadı")
     else:
         with TemporaryDirectory(prefix="tel-", dir="build") as td:
             w = Path(td).resolve()
-            paketle(kod, w)
-            metin_kos(w)
-            vnc_kos(w)
+            dizin, ortam = ac(w)
+            metin_kos(w, dizin, ortam)
+            vnc_kos(w, dizin, ortam)
+            (w / "bos").mkdir()
+            (w / "bos/dirname").symlink_to(shutil.which("dirname"))
+            reddet(dizin, dict(ortam, PATH=str(w / "bos")), "pkg install qemu-system-aarch64-headless")
+            # Kullanıcının diski özet listesinde değildir. Paketin kendi dosyası bozulunca açılmaz.
+            (dizin / "ilk-disk.qcow2").write_bytes(b"bozuk")
+            reddet(dizin, ortam, "bozuk")

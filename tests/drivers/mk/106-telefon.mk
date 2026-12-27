@@ -1,13 +1,19 @@
 ifndef TELEFON106_DAHIL
 TELEFON106_DAHIL := 1
 
+# Telefona kopyalanacak tek dosya. Yayınlamaz. calistir_telefon aynı üreticinin paketini açıp baslat.sh ile koşar.
+TELEFON_PAKETI := $(BUILD)/telefon/kemgu-telefon.tar.gz
+.PHONY: telefon_paketi
+telefon_paketi: calistir_kem_os_arm $(BUILD)/kemgu$(EXE)
+	@$(D102_KONAK) konak tools/telefon $(D102_YOLLAR) -- tools/telefon/telefon_paketi.py $(TELEFON_PAKETI)
+
 # Telefon kılavuzundaki komutlar bu makinede açılır. Telefonda sınama değildir.
 .PHONY: calistir_telefon
 test_tumu: calistir_telefon
 kapi_sinifi_arm-qemu: calistir_telefon
 calistir_telefon: export KEMGU_ELF_ONBELLEK := 1
-calistir_telefon: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@$(D102_ARM) tests/qemu/telefon.py
+calistir_telefon: calistir_kem_os_arm $(BUILD)/kemgu$(EXE)
+	@$(D102_KONAK) yalniz:aarch64 tools/telefon $(D102_YOLLAR) -- tests/qemu/telefon.py
 
 # Boşta uyku ve kesmeyle uyanma. Ölçü konuğun tur, uyku ve tık sayaçlarıdır, konak süresi değil.
 .PHONY: calistir_arm_bosta106
@@ -16,4 +22,11 @@ kapi_sinifi_arm-qemu: calistir_arm_bosta106
 calistir_arm_bosta106: export KEMGU_ELF_ONBELLEK := 1
 calistir_arm_bosta106: calistir_kem_os_arm $(BUILD)/codegen$(EXE) tests/qemu/bosta106.kem
 	@$(D102_ARM) tests/qemu/bosta106.py build/codegen$(EXE)
+
+# ARM64 kabuğunun HTTP sunucusu art arda bağlantı kabul eder. Ölçü QEMU'nun kaydettiği kesitlerdir, süre değil.
+.PHONY: calistir_arm_http111
+test_tumu: calistir_arm_http111
+kapi_sinifi_arm-qemu: calistir_arm_http111
+calistir_arm_http111: calistir_kem_os_arm
+	@$(D102_ARM) tests/qemu/http111.py
 endif

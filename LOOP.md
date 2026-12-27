@@ -1296,10 +1296,13 @@
       (D-1018'de 0,63 / 0,81). H0 sınırı 1,0. Kapı tohuma göre ölçtüğü için (tavan 1,15, her tohumda yeniden) küçük yavaşlamalar birikiyor: C'ye göre sabit bir taban eklenmeli.
 - [ ] G211 [L] (H0/H4, 2026-12-26 ölçüldü) üretilen programın C'ye CPU oranı (`tests/programlar/basarim.py` işleri, -O2): desen 10,0 · satır farkı 4,3 · zamanlayıcı 4,0 ·
       sıkıştırma 2,8 · ışın 0,72. Yük `kdl_dizi_al_*`/`kdl_dizi_ekle_*` çağrıları, yapı kopyası ve metin boyu; öğe okuması satır içine alınmalı.
-- [ ] G240 [S] (D-1190 sırasında ölçüldü, eski çekirdekte de aynı) ARM64 kabuğunun `sunucu http` komutu ardışık ikinci isteğe 5,5–6,0 sn sonra yanıt veriyor (ilki 9–33 ms).
-      Olası neden, doğrulanmadı: tek bağlantı kaydı kapanış beklemesindeyken yeni SYN alınmıyor (`runtime/kem_ag_arm.kem`, `av_http_al`).
+- [x] G240 (D-1200) ARM64 kabuğunun `sunucu http` komutu ardışık ikinci isteğe 5,5–6,0 sn sonra yanıt veriyordu. Yeni SYN, önceki bağlantının FIN'iyle art arda gelip atılıyordu.
 - [ ] G241 [S] (D-1190) ARM64'te BSP, AP'ye verdiği dilimin bitmesini dönerek bekliyor (`ael_dilimler`, `kutu+264`). Boşta etkisi yok; tek hesap işi AP'deyken iki çekirdek de
       meşgul. Bekleme sırasında BSP öteki işleri de yürütmüyor.
+- [ ] G242 [S] (D-1200 sırasında ölçüldü) ARM64 kabuğunda ön plandaki ELF seri konsoldan Ctrl+C ile kesilemiyor (`baslat sunucu http /ev/VERI`, 12 sn beklendi). `av_elf_onplan`
+      döngüsü tuşa bakmıyor; bitmeyen program kabuğu geri vermez. Çekirdek içi `sunucu http` Ctrl+C ile kapanıyor.
+- [ ] G243 [S] (D-1200 sırasında ölçüldü, önceki çekirdekte de birebir aynı) ARM64 `sunucu http` her 300 istekte çekirdek yığınını 65.584 bayt büyütüyor (`kem_bump`, istek başına
+      ~219 bayt). Yeri aranmadı.
 
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
@@ -6661,3 +6664,15 @@
 - 2026-12-27 — **D-1191: masaüstünde ilk tuş kaybolmuyor.** Kök neden QEMU iziyle görüldü: klavye kuyruğu ilk olay çağrısında, yani ilk kareden sonra kuruluyordu; `DRIVER_OK`tan 4 ms
   önce gelen tuşu aygıt atıyor. Kuyruklar artık ELF ilk kez koşmadan kurulur (`av_elf_giris_kur`). Halka indisi ile olay okuması arasına engel, onaydan sonra yeniden okuma eklendi.
   `telefon.py`deki "bir kez yinele + UYARI" kalktı. Yük 45–65 iken önce ~211 açılışta 7 kayıp, sonra 767 açılışta 0 (son 80'i son çekirdekle). `calistir_arm_bosta106` ilk kare görünürken kuyruğu denetler.
+- 2026-12-27 — **D-1200: ARM64 `sunucu http` art arda ve aynı anda gelen bağlantıları bekletmiyor (G240).** QEMU'nun paket kaydı: istemcinin yeni SYN'i, önceki bağlantının FIN'iyle aynı
+  milisaniyede geliyor. Çekirdekte tek bağlantı yuvası var; yuva doluyken gelen SYN sessizce atılıyordu ve QEMU kullanıcı ağı onu ancak 6 sn sonra yineliyor. ARP, TIME_WAIT ve
+  kapatma sırası temizdi. Onarım (`runtime/kem_ag_arm.kem`): SYN sekiz girişli kuyrukta bekler, yuva boşalınca sırayla kabul edilir. Kuyruk doluyken gelen SYN hâlâ atılır.
+  Bekleyen varken yanıtı alıp kapanmayan eş (FIN_WAIT_2, eskiden 15 sn) ve 2 sn istek yollamayan eş yuvayı tutamaz. Yuvası bırakılmış bağlantının geç kesitine RST gider.
+  Altından ikinci bir kusur çıktı (`drivers/ag/tcp.kem`, iki mimari de kullanır): FIN'ler kesişince eşin yinelediği FIN'in taşıdığı onay atılıyor, FIN'imiz 1 sn sonra yineleniyordu.
+  3 KB dosya, TCG: ikinci istek 5924–6082 ms → ortanca 10 ms, en çok 56 ms (900 ardışık istek). x86_64'te kusur yok: sunucu ELF'tir, çok yuvalı tablo kullanır; 48 bağlantıda 48 SYN,
+  yineleme 0, 20–60 ms. Kapı `calistir_arm_http111`: süre değil QEMU'nun kaydettiği kesitler; 152 bağlantıda hiçbir SYN, veri ya da FIN yinelenmez. Beş sabotaj kırmızı;
+  kesişen FIN sabotajı bu kapıda olasılıklı, `tcp_test.kem` onu her koşumda yakalar.
+- 2026-12-27 — **D-1201: `make telefon_paketi`.** `build/telefon/kemgu-telefon.tar.gz`: çekirdek, ilk disk, `baslat.sh`, `OKU.md`, `SURUM` (git karması, commit'ten farklı ağaçta `+degisik`),
+  `SHA256SUMS`; 1.465.788 bayt. İki üretim aynı baytları verir (saat commit'ten, gzip başlığı boş). RAM diski yok: ARM64 çekirdeğinde RAM diski desteği yok, kabuk virtio-blk disk ister;
+  paket küçük bir qcow2 taşır. Kullanıcının diski ilk açılışta ondan kopyalanır, yeni paket üstüne açılınca korunur. `calistir_telefon` paketi iki kez üretir, belgedeki komutlarla
+  boş bir ev dizinine açar, `baslat.sh` ile metin ve VNC kiplerini koşar. Telefonda sınanmadı, yayınlanmadı.
