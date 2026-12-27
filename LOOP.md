@@ -1285,8 +1285,9 @@
       baytı satır içinde ayırıyor. CPU/C (-O2, en küçük): desen 10,1 → 2,9 · satır farkı 4,4 → 3,1 · zamanlayıcı 4,0 → 1,5 · sıkıştırma 2,8 → 1,7 · ışın 0,66 → 0,65. AÇIK: satır farkı > 2 (G216).
       Çıplak hedefte (`-none`) kapalı: yerleşim aynı, ama konuktaki IR çeviricisi (`test/kullanici/parcalar/ir_elf.kem`) bu şekilleri okumuyor (G217).
 - [x] G215 (✓ D-1120) [S] `calistir_donusum` kırmızıydı ("Kapanan kayıt 136"): kapanmış C91-001 `tools/donusum/kapi.py` `ACIK` tablosunda açık duruyordu.
-- [ ] G216 [M] (H4) birikimli metin (`s = metin_birlestir(s, x)`) karesel kopya ve sayfa hatası üretir: satır farkı işinde 11,7 ms'nin 6,3'ü ve 6.848 sayfa hatasının 4.664'ü çıktının kurulmasıdır.
-      Dizi büyümesinde bölgede kalan eski tamponlar ayrıca ~1.000 sayfa. Aday: metin kurucu (tek tampon) ya da programlarda `ek(a, ek(b, c))` sırası (ölçüldü: 11,7 → 8,1 ms).
+- [x] G216 (✓ D-1135) [M] (H4) birikimli metin (`s = metin_birlestir(s, x)`) karesel kopya ve sayfa hatası üretiyordu. Satır farkı 3,1 → 1,6 × C.
+- [ ] G218 [M] (H4) birikim ALANDA (`y.cikti = metin_birlestir(y.cikti, x)`), dizi gözünde, kapanışta yakalanan ya da `&değişken metin` ile geçirilen adda hâlâ tam kopyadır
+      (D-1135 yalnız yerel ve parametre). Alan için sahiplik yuvası yapının içinde durmalı ya da yapının kaçmadığı kanıtlanmalı. Bugünkü yol: yerelde biriktirip sonda alana koymak.
 - [ ] G217 [M] (H4) satır içi dizi erişimi çıplak hedefte de açılsın (çekirdek + kullanıcı); önce `ir_elf.kem`/`tests/qemu/dalga55_ir.py` alt kümesi genişlemeli.
 
 ## Gunluk
@@ -6573,6 +6574,14 @@
 - 2026-12-26 — **D-1143 (G185): `runtime/kdl_kanal.c`/`.h` kaldırıldı.** Sayım: tek kullanıcı `test/bare_metal/kanal_arm.c` (`calistir_kanal_test_arm`). Örnek artık çekirdeğin kendi kanalını
   (`kem_heap.kem` kanal bölümü, `cekirdek_bolum.py` ile ayrılıp arm64'e derlenir) bağlıyor; iki görev, kapasite 3, 10 ileti yeşil (KVM'de gerçek ARM çekirdeği). Boş işaretçi dönen yol
   dosyayla birlikte gitti: ortak kanal ya kurulur ya panik verir. `selfhost/codegen.kem` satır 7533'teki yorum eski dosya adını anıyor (bu dalda dokunulmadı).
+- 2026-12-27 D-1135 (G216, H4): BİRİKİMLİ METİN EKLEME DOĞRUSAL. `s = metin_birlestir(s, x)` (`s` yerel ya da parametre) her turda bütün `s`yi kopyalıyordu.
+  Şimdi `s`nin yanında bir yuva (pay, boy, bölge, adres) duruyor: tampon bu işlevin eklemesinden çıktıysa ve o günden beri BAŞKA YERE VERİLMEDİYSE x sona yazılır, değilse
+  bugünkü tam kopya. Kural tersten: "alıkoymaz" diye tanınmayan (boy, bayt, eşitlik, kesme, birleştirme, yazdırma) HER okuma payı sıfırlar: `t = s`, argüman, `ver`, dizi, alan,
+  yük, literal. Kapanışta geçen, adresi alınan, alıcı olan, kanala verilen, desen ya da `için`le de bağlanan ad hiç alınmaz. Tahliye payları sıfırlar (tampon iki tahliyede bir
+  aynı adrese dönebiliyor; sıfırlanmazsa ekleme komşunun üstüne yazıyor, ölçüldü). Yalnız birleştiren işlevler (`ek`, `uc`) ekleme yerinde açılır. Çıplak hedefte kapalı.
+  Kanıt: `cg_metin_birikim.kem` 24 kaçış yolu; üretilen IR'daki pay sıfırlamaları tek tek silinince eski değeri sonradan büyüyen 22 yerin hepsi yolunun numarasıyla düşüyor,
+  yasak listesi kapatılınca kapanış ve `&s` düşüyor. ASan'da bırakılan tampon ve payın sonu zehirlenir (`kdl_metin_biriktir`), yani takma ad okuması sessiz kalamaz.
+  Tepe bellek: 1,2 milyon parça 2/3/9/40'lık metinler hâlinde saklanınca 42,4/46,4/97,9/373 MB → 42,6/27,5/36,0/30,3 MB; pay eski boy kadardır. 200.000 eklemelik tek metin 8 GB'ta ölüyordu, 7 MB.
 - 2026-12-27 D-1160 (G171, H3, ÇÖKME): `iken` KOŞULUNUN açtığı yığın yuvası da her turda geri veriliyor. D-763 kaydı gövdenin başında alıyordu, koşul onun
   dışındaydı: `iken d[0].a + i < n` her turda 16 bayt bırakıp uzun döngüde SEGFAULT veriyordu. Ölçüm: 27 şekil × (`-O0`, `-O2`) × (8 MB, 256 KB yığın) × (`--tahliye`
   var, yok), 5 milyon tur. Önce 17 şekil çöküyordu (yapı öğesi, `&d[0]`, `&g()`, yapı/birlik/`seçimlik` argümanı, kapanış çağrısı, `ve`/`veya`nın iki yanı, generic,

@@ -57,6 +57,9 @@
 #include <io.h>          /* _setmode */
 #endif
 #include "kdl_bolge.h"   /* V2-F4.1: bölge (region) arena allokatörü (F4.0/D-099) */
+#ifdef KDL_ASAN
+#include <sanitizer/asan_interface.h>
+#endif
 
 /* === V2-F4.1 (D-100): sızan tahsisleri global bölgeye yönlendir ===
  * array (KdlDizi descriptor + büyüme) ve yeni-metin döndüren kdl_metin_*
@@ -395,6 +398,49 @@ static const char *kdl_metin_birlestir_b(KdlBolge *kdl_b, const char *a, const c
  * bolgeyle (--tahliye: cagiranin %rho'su). */
 const char *kdl_metin_birlestir(const char *a, const char *b) { return kdl_metin_birlestir_b(kdl_global_bolge_al(), a, b); }
 const char *kdl_metin_birlestir_r(KdlBolge *rho, const char *a, const char *b) { return kdl_metin_birlestir_b(rho ? rho : kdl_global_bolge_al(), a, b); }
+
+/* [D-1135] `s = metin_birlestir(s, x)`: derleyici `d->kap`i yalniz `s` bu islevin eklemesinden cikan tamponu gosteriyor
+ * ve baska yerden gorulemiyorsa sifirdan farkli birakir (codegen.kem `br_topla`). O zaman x sona yazilir; tampon dolunca
+ * eski boyu kadar pay birakilir. Bolge ya da adres tutmuyorsa sahiplik yoktur: tam boy kopya (kdl_metin_birlestir ile ayni). */
+typedef struct { uint64_t kap, boy; KdlBolge *bolge; const char *adres; } KdlBirikim;
+const char *kdl_metin_biriktir(KdlBolge *rho, KdlBirikim *d, const char *s, const char *x) {
+    KdlBolge *b = rho ? rho : kdl_global_bolge_al();
+    int sahip = d->kap != 0 && d->bolge == b && d->adres == s;
+    if (!s) s = "";
+    if (!x) x = "";
+    size_t ns = sahip ? (size_t)d->boy : strlen(s);
+    size_t nx = strlen(x);
+    size_t n = kdl_metin_boyu(ns + nx);
+    char *t;
+    if (sahip && n < d->kap) {
+        t = (char *)(uintptr_t)s;
+    } else {
+        uint64_t kap = (uint64_t)n + 1;
+#ifdef KDL_ASAN   /* sik tasinir; birakilan tampon ve yeni tamponun sonu zehirlenir: eski degeri okuyan ya da tasan yazma yakalanir */
+        if (sahip) kap += 8;
+        t = (char *)kdl_bolge_ayir(b, kap + 32);
+        __asan_poison_memory_region(t + kap, 16);
+        memcpy(t, s, ns);
+        if (sahip) __asan_poison_memory_region(s, d->kap);
+#else
+        if (sahip) kap += ns;   /* en az iki kat; yerinde uzayinca tepe eski yolun (birakilan ns + yeni n) toplamini asmaz */
+        if (sahip && kdl_bolge_uzat(b, (void *)(uintptr_t)s, d->kap, kap)) {
+            t = (char *)(uintptr_t)s;
+        } else {
+            t = (char *)kdl_bolge_ayir(b, kap);
+            if (!t) return NULL;
+            memcpy(t, s, ns);
+        }
+#endif
+        d->kap = kap;
+    }
+    memcpy(t + ns, x, nx);
+    t[n] = '\0';
+    d->boy = n;
+    d->bolge = b;
+    d->adres = t;
+    return t;
+}
 
 /* [D-459] `kdl_metin_to_tam` KALDIRILDI: hicbir cagricisi yoktu (olculdu, iki
  * derleyicide de yerlesik olarak acilmamisti) ve `atoi` sarmali oldugu icin

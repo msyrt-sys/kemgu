@@ -212,13 +212,6 @@ static KdlBolgeBlok *blok_olustur(uint64_t kap) {
 /* Bölge başlıkları iş parçacığına özgü havuzdan gelir. `kdl_bolge_ekle` başlığı saklar; malloc'tan gelen başlık 64 KB'lık
  * blokların arasında kalıp boşluğu böler (ölçüldü: derleyicinin tepesi 114 → 141 MB, canlı bayt aynı). Dilim 128 KB'ı
  * aşar → mmap, blok alanına girmez. ASan'da malloc: bırakılmış başlığa erişim görünür kalsın. */
-#if defined(__has_feature)
-#  if __has_feature(address_sanitizer)
-#    define KDL_ASAN 1
-#  endif
-#elif defined(__SANITIZE_ADDRESS__)
-#  define KDL_ASAN 1
-#endif
 #if defined(KDL_SAYAC_IP) && !defined(KDL_ASAN)
 static KdlBolge *kabuk_dilimi_ac(KdlSayacBlok *k) {
     enum { N = 4096 };
