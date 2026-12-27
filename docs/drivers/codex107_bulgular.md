@@ -151,6 +151,22 @@ eklenince eğim 101,12 bayt/dk oldu. Newey–West standart hatası 2,68
 ve eşik 10,73 bayt/dk. Kaynak denetimi bu seriyi reddetti. Bu deney
 24 saatlik fiziksel makine kabulünün yerine geçmez.
 
+## C — Sekiz saatlik oturum
+
+Teslimden sonra bitti (26.12, 15.30–23.30, entegrasyonda okundu). `make calistir_omur105_8s`,
+QEMU, iki mimari, her birinde 28.800 sn ve 1.921 tur, rc=0.
+
+| Kaynak | x86_64 eğim | ARM64 eğim |
+|---|---:|---:|
+| Çekirdek yığını (bayt/sn) | 0 | -0,68 ± 0,26 (sınır 1,05) |
+| Kullanıcı yığını | 0 | 0 |
+| Boş çerçeve | 0 | 0 |
+| Açık FD | 0 | 0 |
+
+Saatlik tur ortancası x86_64'te 194 ms'den 114 ms'ye, ARM64'te 77 ms'den 62 ms'ye indi. İlk
+saatlerde makinede başka işler vardı, fark bu yüzden ürüne bağlanamaz. Fiziksel makinede
+sekiz saatlik koşu yapılmadı.
+
 ## Ek havuz
 
 İlk pencere için 104 kapısının 20'şer örneğini iki aşamaya ayırdım.
