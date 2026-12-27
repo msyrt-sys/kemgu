@@ -1,0 +1,10 @@
+// [D-1257] Kaçışta özelliğin yalnız dönüşte geçen parametresine bakılır: `Iki<U, &N>`de `B` ilgisizdir, `Iki<&N, U>`de dönen odur (G006).
+yapı N { v: tam64; }
+yapı G<T> { v: T; }
+yapı W<T> { v: T; }
+özellik Iki<A, B> { işlev a(&kendin, n: &N) -> A; işlev d(&kendin, n: &N) -> A { ver kendin.a(n); } }
+uygula<U> Iki<U, &N> için G<U> { işlev a(&kendin, n: &N) -> U { ver kendin.v; } }
+uygula<U> Iki<&N, U> için W<U> { işlev a(&kendin, n: &N) -> &N { ver n; } }
+işlev iyi<Z>(z: Z) -> Z { değişken n = N { v: 1 }; değişken g = G { v: z }; ver g.d(&n); }
+işlev kotu<Z>(z: Z) -> &N { değişken n = N { v: 1 }; değişken g = W { v: z }; ver g.d(&n); }
+işlev main() -> tam32 { ver 0; }

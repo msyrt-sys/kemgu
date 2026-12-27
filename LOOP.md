@@ -7016,3 +7016,7 @@
   denetlenir (T011, T048). Örnekler `tc181_02`, `cg_ozellik_parametre_siniri`.
 - 2026-12-27 D-1261 (H3, YANLIŞ RET, D-1245'in kalanı): alıcı `dizi_al([G { .. }], 0)`, `(&G { .. })`, `(*&G { .. })` ya da `kullan(tekkez_olustur(G { .. }))` iken `T` alan değerinden gelir. Örnek `tc181_03`.
   Ölçüm (D-1258…D-1261): 4331 `.kem`in `--check` sonucu tabanla aynı.
+- 2026-12-28 D-1264 (H3, SESSİZ BELLEK HATASI, D-1246'nın ikinci deliği; bağımsız inceleme 5): dönüşünde `T` geçmeyen varsayılan metot (`koy(&n, kap) -> tam32`, `&değişken kendin`) `uygula` sınırına hiç bakılmadan "sınırsız" sayılıyor,
+  yerelin adresi kaba kaçıyordu. `om_sinirsiz` ters çevrildi: varsayılan yanıt hayır; alıcının tipi, uygulayan `uygula`, bütün sınırlar ve metotta anılan özellik argümanları kanıtlanınca evet. G289'un kabulleri korunur
+  (`cg_varsayilan_donus`); 4331 `.kem`in `--check` sonucu tabanla aynı. Örnekler `tc184_01`, `cg_varsayilan_metot_kabi`.
+- 2026-12-28 D-1257 (inceleme 4 madde 6, H3, YANLIŞ RET): kaçışta özelliğin yalnız metotta anılan parametresine bakılır; `Iki<U, &N>`de ilgisiz `&N` G006 vermez. `tc182_04`, `cg_ilgisiz_basvuru`.
