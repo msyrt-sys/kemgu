@@ -1,0 +1,34 @@
+// D-1151: gözleyen işleve hangi yoldan gidilirse gidilsin (düz, takma ad, yeniden yayım, seçili alım, aktarım) CT003/V001 kalır.
+kullan adas_duz;
+kullan adas_gozlu;
+kullan adas_gozlu olarak takma;
+kullan adas_yayin;
+kullan adas_ara;
+kullan adas_ara::{gozle};
+modül m {
+    kullan adas_gozlu::{bak};
+    genel işlev al<T>(x: T) -> tam32 { ver bak(x); }
+}
+modül n {
+    genel işlev bak<T>(x: T) -> tam32 { eğer x == x { ver 1; } ver 0; }
+    genel işlev al<T>(x: T) -> tam32 { ver bak(x); }
+}
+işlev bak<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    değişken s: sabitsüre<tam32> = sabitsüre_olustur(5);
+    adas_gozlu::bak(s);
+    takma::bak(s);
+    adas_yayin::bak(s);
+    adas_ara::gozle(s);
+    adas_ara::icten(s);
+    adas_ara::ic::bak(s);
+    m::al(s);
+    n::al(s);
+    n::bak(s);
+    adas_gozlu::bak::<sabitsüre<tam32>>(s);
+    gozle::<sabitsüre<tam32>>(s);
+    gozle(s);
+    adas_gozlu::serit("a");
+    takma::serit("a");
+    ver ifşa(bak(s));   // geçerli: bu dosyanın `bak`ı gözlemez
+}

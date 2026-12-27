@@ -1,0 +1,26 @@
+// D-1155 (G163): alanı ödünç olan generic yapının annotasyonsuz literali; T ödüncün içinden çıkar. Öncesinde yanlış T014.
+yapı R<T> { r: &Dizi<T>; }
+yapı Q<T> { r: &T; }
+yapı P<T> { v: T; }
+yapı U<T> { r: &P<T>; }
+yapı M<T> { r: &değişken Dizi<T>; }
+yapı S<T> { r: &Dizi<T>; v: T; }
+
+işlev main() -> tam32 {
+    değişken d: Dizi<tam64> = [8589934599, 2];
+    değişken t: tam64 = 8589934600;
+    değişken p = P { v: t };
+    değişken a = R { r: &d };
+    eğer a.r[0] != 8589934599 { ver 1; }
+    değişken b = Q { r: &t };
+    eğer *b.r != 8589934600 { ver 2; }
+    değişken c = U { r: &p };
+    eğer c.r.v != 8589934600 { ver 3; }
+    değişken e = M { r: &değişken d };
+    dizi_ekle(e.r, 8589934601);
+    eğer d[2] != 8589934601 { ver 4; }
+    değişken f = S { r: &d, v: 1 };
+    f.v = 8589934602;
+    eğer f.v + f.r[1] != 8589934604 { ver 5; }
+    ver 42;
+}

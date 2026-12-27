@@ -1,0 +1,2 @@
+genel işlev bak<T>(x: T) -> T { ver x; }
+genel işlev serit<T>(x: T) -> T { ver x; }
