@@ -1,15 +1,15 @@
 """Gerçek dosya girdileri. --olc ile Linux CPU ve RSS ortancaları."""
 
-from pathlib import Path
 import random
-from statistics import median
 import sys
 import tempfile
+from pathlib import Path
+from statistics import median
 
-from dilsinama110_ortak import EK, derle, kos, karsilastir, oku
+from dilsinama110_ortak import EK, derle, karsilastir, kos, oku
 
 KOK = Path("test/programlar110")
-ADLAR = "ifade bicim depo zamanlayici sikistir renk".split()
+ADLAR = ["ifade", "bicim", "depo", "zamanlayici", "sikistir", "renk"]
 
 
 def veri(ad, uzun):
@@ -144,6 +144,7 @@ def kosum(d, ad, ikili, girdi, olc=False):
     dosya = d / "girdi"
     dosya.write_bytes(girdi)
     sonuclar = []
+    ilk = b""
     sayac = d / "sayac"
     for i, cmd in enumerate(ikili):
         yol = d / f"son{i}"

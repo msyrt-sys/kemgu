@@ -1,15 +1,15 @@
 """Dalga 110. Yalnız doğru yazılmış programlar. Uzun koşum tüm uygun çiftleri kapsar."""
 
 import argparse
+import random
+import re
+import subprocess
+import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from itertools import product
 from pathlib import Path
-import random
-import re
-import subprocess
-import tempfile
 
 from dilsinama110_ortak import DER, EK, RT, SINIR, oku
 
@@ -26,7 +26,7 @@ class Ornek:
 def calistir(komut, program=False):
     if program and SINIR.is_file():
         komut = [SINIR, *komut]
-    return subprocess.run(komut, capture_output=True, timeout=20)
+    return subprocess.run(komut, capture_output=True, check=False, timeout=20)
 
 
 def dene(o, denetle=False):
@@ -67,8 +67,24 @@ def dene(o, denetle=False):
         return "OK", ""
 
 
-KONUM = "bildirim atama alan göz argüman metot ver koşul konu kol kapanış generic modül uygula sabit".split()
-BICIM = "literal yerel çağrı alan göz kapanış eğer".split()
+KONUM = [
+    "bildirim",
+    "atama",
+    "alan",
+    "göz",
+    "argüman",
+    "metot",
+    "ver",
+    "koşul",
+    "konu",
+    "kol",
+    "kapanış",
+    "generic",
+    "modül",
+    "uygula",
+    "sabit",
+]
+BICIM = ["literal", "yerel", "çağrı", "alan", "göz", "kapanış", "eğer"]
 # DT-BEL-002 gereği bilet tek noktada tüketilir.
 BILET = "tekkez<tam32>"
 GOREV = "sonuç<görev<tam32>, metin>"
@@ -185,15 +201,16 @@ def deger(t, n):
 
 
 def uret(k, t, b):
-    ad = "/".join([k, t, b])
+    ad = f"{k}/{t}/{b}"
     n = 11 + KONUM.index(k) * 4 + BICIM.index(b)
     v, oku, sonuc, tanim = deger(t, n)
     ust = [tanim, f"işlev ölç(x: {t}) -> tam64 {{ {oku} }}"]
     gov = [f"değişken a = {n};"] if t.startswith("&") else []
     # DT-SOZDIZIM-003 sabitte çağrıya izin vermez. DT-BEL-002 lineer diziyi yasaklar.
-    if k == "sabit":
-        if t.startswith(("&", "kanal", "sabitsüre", "vektör")) or b != "literal":
-            return
+    if k == "sabit" and (
+        t.startswith(("&", "kanal", "sabitsüre", "vektör")) or b != "literal"
+    ):
+        return
     if t in (BILET, GOREV) and (
         b in ("alan", "göz", "kapanış")
         or k in ("alan", "göz", "atama", "generic", "modül", "kapanış", "sabit")

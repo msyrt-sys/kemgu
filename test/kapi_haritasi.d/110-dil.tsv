@@ -11,3 +11,4 @@ tools/derleme/dilsinama110_kitap.py	calistir_kitap calistir_surucu_konak
 test/dilsinama110/*	calistir_surucu_konak
 tools/derleme/dilsinama110.py	calistir_surucu_konak
 tools/derleme/dilsinama110_ortak.py	calistir_surucu_konak
+tools/derleme/dilsinama110_kaynak.py	calistir_kitap calistir_surucu_konak

@@ -4,7 +4,7 @@ from pathlib import Path
 from statistics import median
 from tempfile import TemporaryDirectory
 
-from dilsinama110_ortak import derle, kos, oku, karsilastir
+from dilsinama110_ortak import derle, karsilastir, kos, oku
 from dilsinama110_program import c_derle
 
 # Verinin her iki dilde aynı olması için bir dosya kullanılır.

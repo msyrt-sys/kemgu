@@ -3,11 +3,11 @@
 import ast
 import html
 import operator
-from pathlib import Path
 import re
 import struct
 import sys
 import zlib
+from pathlib import Path
 
 
 def ifade(ss):
@@ -233,20 +233,20 @@ def zamanlayici(ss):
         hazir = []
         kalan = [j[1] for j in isler]
 
-        def al():
+        def al(saat, hazir):
             nonlocal sonraki
             while sonraki < len(isler) and isler[sonraki][0] <= saat:
                 hazir.append(sonraki)
                 sonraki += 1
 
         while len(son) < len(isler):
-            al()
+            al(saat, hazir)
             if not hazir:
                 t = isler[sonraki][0]
                 bosta += t - saat
                 saat = t
                 once = None
-                al()
+                al(saat, hazir)
             if kip in ("SJF", "PRI", "EDF"):
                 hazir.sort(
                     key=lambda i: (isler[i][{"SJF": 1, "PRI": 2, "EDF": 3}[kip]], i)
@@ -259,7 +259,7 @@ def zamanlayici(ss):
             n = min(kalan[i], int(kip[-1])) if kip.startswith("RR") else kalan[i]
             saat += n
             kalan[i] -= n
-            al()
+            al(saat, hazir)
             if kalan[i]:
                 hazir.append(i)
             else:
@@ -303,13 +303,13 @@ def sikistir(d, yol, ac):
                 out.extend(d[i : i + n])
                 i += n
         else:
-            m = re.match(rb"(.)\1{2,129}", d[i : i + 130], re.S)
+            m = re.match(rb"(.)\1{2,129}", d[i : i + 130], re.DOTALL)
             r = m is not None
             if r:
                 n = len(m[0])
                 out.extend([n + 125, d[i]])
             else:
-                m = re.search(rb"(.)\1\1", d[i : i + 130], re.S)
+                m = re.search(rb"(.)\1\1", d[i : i + 130], re.DOTALL)
                 n = m.start() if m else min(128, len(d) - i)
                 out.append(n - 1)
                 out.extend(d[i : i + n])
@@ -324,12 +324,50 @@ def sikistir(d, yol, ac):
 
 
 def renk(ss):
-    ana = set(
-        "işlev yapı çeşit değişken sabit kullan genel eğer değilse iken için ver eşleş uygula olarak doğru yanlış ve veya değil hiç değer tamam hata".split()
-    )
-    tur = set(
-        "tam8 tam16 tam32 tam64 dtam8 dtam16 dtam32 dtam64 kesirli32 kesirli64 metin karakter mantıksal Dizi sonuç seçimlik".split()
-    )
+    ana = {
+        "işlev",
+        "yapı",
+        "çeşit",
+        "değişken",
+        "sabit",
+        "kullan",
+        "genel",
+        "eğer",
+        "değilse",
+        "iken",
+        "için",
+        "ver",
+        "eşleş",
+        "uygula",
+        "olarak",
+        "doğru",
+        "yanlış",
+        "ve",
+        "veya",
+        "değil",
+        "hiç",
+        "değer",
+        "tamam",
+        "hata",
+    }
+    tur = {
+        "tam8",
+        "tam16",
+        "tam32",
+        "tam64",
+        "dtam8",
+        "dtam16",
+        "dtam32",
+        "dtam64",
+        "kesirli32",
+        "kesirli64",
+        "metin",
+        "karakter",
+        "mantıksal",
+        "Dizi",
+        "sonuç",
+        "seçimlik",
+    }
     token = re.compile(
         r"""[ \t]+|//.*|/\*|[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*|0[xX][0-9a-fA-F_]*|[0-9][0-9_]*(?:\.[0-9]+)?(?:[eE][-+]?[0-9]+)?|"(?:\\.|[^"\\])*"?|'[^']*'?|[=!<>]=|[-=]>|::|."""
     )

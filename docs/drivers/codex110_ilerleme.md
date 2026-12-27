@@ -42,3 +42,13 @@ DT-SOZ-003 okumalarında renk örneğinin tırnak öncesi ters bölüyü yanlı�
 
 - [x] Birleşmeden gelen dosya testi geçici dizinde kendi kaynağını bulamadı. Aynı dizin düzeninde kaynak kopyasıyla açık ve kapalı tutamaç denetimi geçti.
 - [x] Ölçek deneyi 11 işe çıktı. 100 bin baytlık aramada eski kod bir saniyeyi aştı. Önek tablosuyla 23,35 ms ölçüldü. 16.000 rastgele ve 43 sınır örneği, ek eşler, `calistir_stdlib_check` ve kısa kapılar yeşil. Seçim `test_tumu`.
+
+## F · 19.01–19.13
+
+- [x] `git fetch origin`, ardından `git merge origin/main` (cd7db113 zaten içeride) ve `git merge origin/entegre/111` (6a66301d). `stdlib/dosya.kem` içinde yeni geçerlilik kontrolü ve bayt dizisinden okuma birlikte korundu. Yeni derleyiciyle kapılar tekrar çalıştı.
+- [x] Kısa dört kapı birlikte 6,81 sn. `calistir_std110_uzun` 45,95 sn, kalan üç uzun kapı birlikte 88,68 sn. 417 işlev, altı dosya programı, 40 kural, 100 çıktı, 31 tanı ve 781 matris örneği geçti. Açık C110-001 aynı Clang hatasını veriyor.
+- [x] `make -j2 calistir_kapi_kayit calistir_uretilenler calistir_kitap` geçti. Kayıt 903 kapı, üretilen 65 dosya güncel. Kitap kapısı README ile 101 çıktı ve 31 tanı doğruladı. Programlar kapısı ayrıca 16 kitaplık kaynağını ve 8 program ya da modülü denetledi.
+- [x] `make -j2 calistir_chatgpt_kopru` kart ve 322 test geçti. Alt yapım dosyasıyla `lint calistir_belge_baglari` geçti. İki ana başlık bekleyen sürüm denetimi için tutamaç geçişi alt başlığa taşındı. Yeni Python araçlarında Ruff ve `git diff --check` temiz.
+- [x] `tests/drivers/mk/110-dil.mk` kısa kapıları konak grubundaki `calistir_mmio_mock_test`, uzunları `calistir_surucu84_uzun` altındaki `dalga41-bosta` aracılığıyla bağlar. Seçici kök hedefleri gördüğü için haritada `calistir_surucu_konak` kullanıldı. Kök Makefile değiştirilmedi. `tools/kosucu/bellek.tsv` yalnız QEMU sınıflarını kabul ediyor ve görev kapsamı dışında. Satır eklenmedi, `python3 -B tools/kosucu/bellek.py` 224 kapı geçti.
+- [x] Son seçim yine `test_tumu`. Kullanıcının paralel koşum eki gereği `make test_secili`, tam takım, geniş sürücü takımı, dayanıklılık takımı ve QEMU çalıştırılmadı. Yalnız yukarıda sayılan konak kapıları koşuldu.
+- [x] `origin/entegre/111` üzerine 68 yol kapsam içinde. Biri dalın başındaki görev dosyası, 869b452c sonrasında içeriği değişmedi. `origin/main` karşısında 423 yolun 355'i yalnız entegrasyondan. Derleyici kaynaklarında dalga 110 düzenlemesi yok. Üç üretilen harita ile son ölçüm tablosu ayrı commit'te.

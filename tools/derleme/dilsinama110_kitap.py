@@ -1,12 +1,12 @@
 """Ders eşlemelerini ve çözüm sayfaları dahil bütün kitap örneklerini doğrula."""
 
-from collections import Counter
-from pathlib import Path
 import re
 import sys
+from collections import Counter
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from dilsinama110_ortak import DER, RT, EK, karsilastir, kos, oku
+from dilsinama110_ortak import DER, EK, RT, karsilastir, kos, oku
 
 sys.path.insert(0, str(Path("tools/belge").resolve()))
 import ornek_denetle as kitap
@@ -16,11 +16,11 @@ KOK = Path("belgeler/kitap")
 
 def denetle():
     tanim = oku("belgeler/dil/KEMGU_Dil_Tanimi_1.0.md")
-    kurallar = re.findall(r"^### (DT-[A-Z]+-\d+) (.+)$", tanim, re.M)
+    kurallar = re.findall(r"^### (DT-[A-Z]+-\d+) (.+)$", tanim, re.MULTILINE)
     dizin = oku(KOK / "dizin/kurallar.md")
-    if not kurallar or len(kurallar) != len(set(k for k, _ in kurallar)):
+    if not kurallar or len(kurallar) != len({k for k, _ in kurallar}):
         raise ValueError("Kural listesi boş veya tekrarlı")
-    if Counter(re.findall(r"^\[(DT-[A-Z]+-\d+)\]", dizin, re.M)) != Counter(
+    if Counter(re.findall(r"^\[(DT-[A-Z]+-\d+)\]", dizin, re.MULTILINE)) != Counter(
         k for k, _ in kurallar
     ):
         raise ValueError("Kural dizini tanımla uyuşmuyor")
@@ -33,7 +33,7 @@ def denetle():
     ornekler = []
     for p in sorted(KOK.rglob("*.md")):
         s = oku(p)
-        if re.search(r"^\s*```(?:kemgu|cikti)\s*$", s, re.M):
+        if re.search(r"^\s*```(?:kemgu|cikti)\s*$", s, re.MULTILINE):
             ornekler.extend(kitap.oku(p))
     adet = Counter(o.tur for o in ornekler)
     if adet["parca"] or not adet["kos"] or not adet["ret"]:

@@ -76,6 +76,13 @@ Her iki program da aynı dosyaları okur. Ölçümde derleme ve Python eşinin m
 | sikistir |4956|19608|3,96|3020|5980|1,98|
 | renk |4572|4110|0,90|1260|2308|1,83|
 
+Birleşme sonrası aynı komutla yapılan beşli ölçümde CPU oranları yukarıdaki
+sırayla 5,93 / 2,75 / 2,51 / 4,62 / 4,54 / 1,72, RSS oranları
+2,34 / 5,13 / 4,70 / 1,58 / 1,98 / 1,83 oldu. Özellikle renk örneğinde
+1,5 sınırının hangi yanında kalındığı koşumdan koşuma değişti.
+Tekrar ölçümünde bu örneğin bayt yazma çekirdeği C'de 5969 µs, KEMGU'da
+3366 µs sürdü. Tüm programdaki CPU farkını bu döngüye bağlayamıyoruz.
+
 Küçük örnekler `tools/derleme/dilsinama110_cekirdek.py` içinde. C ve KEMGU sırasıyla üçer koşum.
 Süreler kısa, makine paylaşımlı. Bu deneyler tek bir nedeni kesin olarak ayıramaz.
 
