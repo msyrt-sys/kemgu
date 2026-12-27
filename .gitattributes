@@ -38,4 +38,4 @@ Makefile text eol=lf
 tohum/SHA256 text eol=lf
 
 # Kabuk betiği satırı bayt bayt karşılaştırır (arayuz, D-1210).
-*.beklenen text eol=lf
+test/arayuz/gorev.beklenen text eol=lf
