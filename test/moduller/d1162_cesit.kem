@@ -1,0 +1,4 @@
+genel çeşit Yon { Kuzey, Dogu, Bati }
+genel çeşit Olay { Dur, Git(tam32) }
+genel işlev karsi(y: Yon) -> Yon { eğer y == Yon::Dogu { ver Yon::Bati; } ver Yon::Dogu; }
+genel işlev ayni<T>(a: T, b: T) -> mantıksal { ver a == b; }

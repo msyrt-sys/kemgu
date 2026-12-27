@@ -1,0 +1,15 @@
+// [D-1185] Karşı örnek: sayı, karakter, metin, mantıksal, yüksüz çeşit, adres ve bunları tutan alan/öğe karşılaştırılır.
+çeşit R { X, Y }
+yapı tekkez S { t: tekkez<tam8>; n: tam32; }
+işlev es<T>(x: T, y: T) -> mantıksal { ver x == y; }
+işlev main() -> tam32 {
+    değişken s: S = S { t: tekkez_olustur(1), n: 5 };
+    değişken c1 = s.n == 5;
+    imha(s);
+    değişken r = R::X;
+    değişken a = 1;
+    değişken d = [r];
+    değişken c2 = (r == R::X) ve (d[0] != R::Y) ve ("a" == "a") ve (doğru != yanlış) ve (1.5 == 1.5) ve ('a' == 'b') ve (&a == &a);
+    değişken c3 = es(1, 2) veya es("a", "b") veya es(r, r);
+    ver 0;
+}

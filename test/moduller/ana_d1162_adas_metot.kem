@@ -1,0 +1,13 @@
+// [D-1162] Aynı adlı iki yapının aynı adlı metotları gözlem çizgesinde karışmaz: buradaki `Kap.ayni` karşılaştırmaz, yapıyla
+// çağrılır; `d1162_kap`inki karşılaştırır, sayıyla çağrılır. Çıkış 42.
+kullan d1162_kap;
+yapı K { a: tam32; }
+yapı Kap<T> { v: T; }
+uygula<T> Kap<T> { işlev ayni(kendin, b: T) -> mantıksal { ver doğru; } }
+işlev main() -> tam32 {
+    değişken k = K { a: 1 };
+    değişken q: Kap<K> = Kap { v: k };
+    değişken r = d1162_kap::kapla(5);
+    eğer q.ayni(k) ve r.ayni(5) ve (r.ayni(6) == yanlış) { ver 42; }
+    ver 0;
+}

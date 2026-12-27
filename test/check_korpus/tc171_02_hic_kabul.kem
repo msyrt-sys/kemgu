@@ -1,0 +1,22 @@
+// [D-1183] Karşı örnek: `T`yi öteki argüman, bağlam ya da turbofish belirliyorsa `hiç` geçerlidir; `seçimlik<T>` parametresinde de.
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev iki<T>(x: T, y: T) -> T { ver x; }
+işlev al<T>(x: seçimlik<T>) -> tam32 { ver 1; }
+işlev bek(x: seçimlik<tam64>) -> tam32 { ver 1; }
+çeşit S<T> { A(T), Y }
+yapı J { a: tam32; }
+uygula J { işlev k<U>(&kendin, x: U) -> U { ver x; } }
+işlev don() -> seçimlik<tam8> { ver kimlik(hiç); }
+işlev main() -> tam32 {
+    değişken j = J { a: 1 };
+    değişken a: seçimlik<tam8> = kimlik(hiç);
+    değişken b = kimlik::<seçimlik<tam8>>(hiç);
+    değişken c = iki(a, hiç);
+    değişken d = al(hiç);
+    değişken e = bek(kimlik(hiç)) + bek(j.k(hiç));
+    değişken f: Dizi<seçimlik<tam8>> = [kimlik(hiç)];
+    a = kimlik(hiç);
+    tamam(5);
+    kimlik(S::Y);
+    eşleş tamam(5) { tamam(n) => { ver n; } hata(_) => { ver 2; } }
+}

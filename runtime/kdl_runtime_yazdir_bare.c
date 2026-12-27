@@ -214,10 +214,12 @@ void kdl_yaz_onaltilik(uint64_t n) {
 /* === Continuation D1: UTF-8 karakter encode === *
  *
  * Unicode code point -> 1-4 byte UTF-8. RFC 3629 standardi.
- * Donus: yazilan byte sayisi (1-4) veya 0 (gecersiz cp). */
+ * [D-1165] G130: kod noktasi olmayan deger (eksi, U+10FFFF ustu, vekil) U+FFFD yazilir;
+ * konak esi `kdl_runtime.c` ayni kurali uygular.
+ * Donus: yazilan byte sayisi (1-4). */
 static int kdl_utf8_encode(int32_t cp, unsigned char buf[5]) {
-    if (cp < 0) return 0;
     uint32_t c = (uint32_t)cp;
+    if (c > 0x10FFFFu || (c >= 0xD800u && c <= 0xDFFFu)) c = 0xFFFDu;
     if (c < 0x80u) {
         buf[0] = (unsigned char)c;
         return 1;
@@ -226,19 +228,16 @@ static int kdl_utf8_encode(int32_t cp, unsigned char buf[5]) {
         buf[1] = (unsigned char)(0x80u | (c & 0x3Fu));
         return 2;
     } else if (c < 0x10000u) {
-        /* Surrogate aralik (D800-DFFF) RFC 3629'da yasak; v1 strict degil */
         buf[0] = (unsigned char)(0xE0u | (c >> 12));
         buf[1] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
         buf[2] = (unsigned char)(0x80u | (c & 0x3Fu));
         return 3;
-    } else if (c <= 0x10FFFFu) {
-        buf[0] = (unsigned char)(0xF0u | (c >> 18));
-        buf[1] = (unsigned char)(0x80u | ((c >> 12) & 0x3Fu));
-        buf[2] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
-        buf[3] = (unsigned char)(0x80u | (c & 0x3Fu));
-        return 4;
     }
-    return 0;  /* Aralik disi (>0x10FFFF) */
+    buf[0] = (unsigned char)(0xF0u | (c >> 18));
+    buf[1] = (unsigned char)(0x80u | ((c >> 12) & 0x3Fu));
+    buf[2] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
+    buf[3] = (unsigned char)(0x80u | (c & 0x3Fu));
+    return 4;
 }
 
 void kdl_yazdir_karakter(int32_t cp) {

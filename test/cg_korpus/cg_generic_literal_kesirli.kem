@@ -1,0 +1,19 @@
+// [D-1164] G181: generic gövdedeki tamsayı literali kesirli T ile (`x < 0`, `x / 2`): literal T'ye çevrilir. Öncesinde geçersiz IR.
+işlev isaret<T>(x: T) -> tam32 { eğer x < 0 { ver 0 - 1; } eğer 0 < x { ver 1; } ver 0; }
+işlev yarisi<T>(x: T) -> T { ver x / 2; }
+işlev kare_arti<T>(x: T) -> T { ver x * x + 1; }
+işlev ters<T>(x: T) -> T { ver 0 - x; }
+işlev bir_bucuk<T>(x: T) -> T { ver x * 1.5; }
+işlev f32(x: kesirli32) -> kesirli32 { ver x; }
+işlev main() -> tam32 {
+    yazdir_tam(isaret(0.0 - 2.5) + 10 * isaret(0.25) + 100 * isaret(0.0));
+    yazdir_tam((yarisi(5.0) * 100.0) olarak tam32);
+    yazdir_tam((yarisi(f32(5.0)) * 100.0) olarak tam32);
+    yazdir_tam(yarisi(5));
+    yazdir_tam((kare_arti(1.5) * 100.0) olarak tam32);
+    yazdir_tam((ters(f32(1.5)) * 100.0) olarak tam32);
+    yazdir_tam((bir_bucuk(f32(3.0)) * 100.0) olarak tam32);
+    yazdir_tam((bir_bucuk(1.0) * 100.0) olarak tam32);
+    yazdir_tam64(yarisi(8589934592));
+    ver 0;
+}

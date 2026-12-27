@@ -1,0 +1,16 @@
+// [D-1184] Tüketilmeyen tekkez değer KENDİ kapsamının sonunda sızar: L001 (G157). Önceden yalnız işlevin sonu soruyordu; sonuna
+// ulaşılmayan işlevde (`iken doğru`) her turda bir değer sızıyor, derleyici susuyordu.
+işlev kos() -> mantıksal { ver doğru; }
+işlev a() -> tam32 { iken doğru { değişken b: tekkez<tam8> = tekkez_olustur(1); eğer kos() { imha(b); ver 42; } } }
+işlev b() -> tam32 { iken doğru { değişken b: tekkez<tam8> = tekkez_olustur(1); } }
+işlev c() -> tam32 { iken doğru { eğer kos() { değişken b: tekkez<tam8> = tekkez_olustur(1); } } }
+işlev d() -> tam32 { iken doğru { için x: [1, 2] { değişken b: tekkez<tam8> = tekkez_olustur(1); } } }
+işlev e() -> tam32 { iken doğru { eşleş kos() { doğru => { değişken b: tekkez<tam8> = tekkez_olustur(1); } yanlış => { ver 1; } } } }
+işlev f() -> tam32 {
+    değişken g: işlev() -> tam32 = || { iken doğru { değişken b: tekkez<tam8> = tekkez_olustur(1); eğer kos() { imha(b); ver 42; } } };
+    ver g();
+}
+işlev al(i: tam32) -> sonuç<tekkez<tam8>, metin> { eğer i > 1 { ver hata("a"); } ver tamam(tekkez_olustur(1)); }
+işlev h() -> tam32 { iken doğru { eşleş al(1) { tamam(t) => { } hata(_) => { ver 1; } } } }
+işlev k() -> tam32 { iken doğru { eşleş al(1) { tamam(t) => { imha(t); } hata(_) => { } } } }
+işlev main() -> tam32 { ver 0; }

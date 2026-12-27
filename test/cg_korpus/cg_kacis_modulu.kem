@@ -1,0 +1,24 @@
+// [D-1176] Kaçış ve görev bölgesi özetleri çağrılanın gövdesini KENDİ modülünde çözer. Ana dosyanın zararsız adaşları (`yardim`,
+// `say`) okunursa saklanan dizi yerel bölgeye düşer, görevde büyüyen dizinin tamponu birleşmede bırakılır.
+kullan cgmodul_kacis olarak lib;
+işlev yardim(k: &değişken lib::Kap, d: Dizi<tam32>) -> tam32 { ver dizi_boyut(d); }
+işlev say(d: Dizi<tam32>) -> tam32 { ver dizi_boyut(d); }
+işlev koy(k: &değişken lib::Kap) -> tam32 {
+    değişken d: Dizi<tam32> = [40, 1, 1];
+    ver lib::ara(k, d);
+}
+işlev kirlet() -> tam32 { değişken d: Dizi<tam32> = [7, 7, 7]; ver dizi_boyut(d); }
+işlev gorevde(d: Dizi<tam32>) -> tam32 {
+    eşleş görev_başlat(|| lib::buyut(d)) { tamam(g) => { ver görev_birleştir(g); } hata(_) => { ver 0; } }
+}
+işlev main() -> tam32 {
+    değişken k: lib::Kap = lib::Kap { xs: [] };
+    koy(&değişken k);
+    kirlet();
+    değişken e: Dizi<tam32> = [1, 2, 3];
+    eğer gorevde(e) != 5003 { ver 3; }
+    değişken c: Dizi<tam32> = [9, 9, 9];
+    gorevde(c);
+    eğer (e[0] != 1) veya (e[1] != 2) veya (e[2] != 3) veya (e[5002] != 5) veya (c[0] != 9) { ver 4; }
+    ver k.xs[0] + k.xs[1] + k.xs[2];
+}

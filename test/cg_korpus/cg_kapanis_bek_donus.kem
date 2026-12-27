@@ -13,8 +13,10 @@ işlev main() -> tam32 {
     eğer t[2] != 1000 { ver 3; }
     değişken k: işlev() -> tam8 = g(u, || 1.25);
     eğer u[0] != 1.25 { ver 4; }
+    değişken e: işlev() -> tam8 = f(t, || -5);
+    eğer t[3] != -5 { ver 6; }
     değişken o: işlev() -> tam64 = || 5000000000;
     değişken i: işlev() -> işlev() -> tam64 = || || 5000000001;
     eğer (o() != 5000000000) veya (i()() != 5000000001) { ver 5; }
-    ver ((z() + y.z() + d[1]() + d[0]() + k()) olarak tam32) + 31;
+    ver ((e() + z() + y.z() + d[1]() + d[0]() + k()) olarak tam32) + 30;
 }
