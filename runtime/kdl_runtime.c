@@ -177,28 +177,37 @@ void kdl_yazdir_mantiksal(_Bool b) {
     fputc('\n', stdout);
 }
 
-/* karakter -> UTF-8 byte dizisine cevirip yazdir.
- * KEMGU 'karakter' tipi i32 (Unicode code point). */
+/* karakter -> UTF-8 byte dizisi (1-4 bayt). KEMGU 'karakter' tipi i32 (Unicode code point).
+ * [D-1165] G130: kod noktasi olmayan deger (eksi, U+10FFFF ustu, vekil) U+FFFD yazilir; cekirdek
+ * esi `kdl_runtime_yazdir_bare.c` ayni kurali uygular. */
+static int kdl_utf8_kodla(int32_t cp, unsigned char buf[4]) {
+    uint32_t c = (uint32_t)cp;
+    if (c > 0x10FFFFu || (c >= 0xD800u && c <= 0xDFFFu)) c = 0xFFFDu;
+    if (c < 0x80u) {
+        buf[0] = (unsigned char)c;
+        return 1;
+    }
+    if (c < 0x800u) {
+        buf[0] = (unsigned char)(0xC0u | (c >> 6));
+        buf[1] = (unsigned char)(0x80u | (c & 0x3Fu));
+        return 2;
+    }
+    if (c < 0x10000u) {
+        buf[0] = (unsigned char)(0xE0u | (c >> 12));
+        buf[1] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
+        buf[2] = (unsigned char)(0x80u | (c & 0x3Fu));
+        return 3;
+    }
+    buf[0] = (unsigned char)(0xF0u | (c >> 18));
+    buf[1] = (unsigned char)(0x80u | ((c >> 12) & 0x3Fu));
+    buf[2] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
+    buf[3] = (unsigned char)(0x80u | (c & 0x3Fu));
+    return 4;
+}
+
 void kdl_yazdir_karakter(int32_t cp) {
     unsigned char buf[4];
-    int n = 0;
-    uint32_t c = (uint32_t)cp;
-    if (c < 0x80u) {
-        buf[n++] = (unsigned char)c;
-    } else if (c < 0x800u) {
-        buf[n++] = (unsigned char)(0xC0u | (c >> 6));
-        buf[n++] = (unsigned char)(0x80u | (c & 0x3Fu));
-    } else if (c < 0x10000u) {
-        buf[n++] = (unsigned char)(0xE0u | (c >> 12));
-        buf[n++] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
-        buf[n++] = (unsigned char)(0x80u | (c & 0x3Fu));
-    } else {
-        buf[n++] = (unsigned char)(0xF0u | (c >> 18));
-        buf[n++] = (unsigned char)(0x80u | ((c >> 12) & 0x3Fu));
-        buf[n++] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
-        buf[n++] = (unsigned char)(0x80u | (c & 0x3Fu));
-    }
-    fwrite(buf, 1, (size_t)n, stdout);   /* [D-1081] fputs 0 baytını düşürüyordu */
+    fwrite(buf, 1, (size_t)kdl_utf8_kodla(cp, buf), stdout);   /* [D-1081] fputs 0 baytını düşürüyordu */
     fputc('\n', stdout);
 }
 
@@ -306,24 +315,7 @@ const char *kdl_ondalik_bicimle(const char *lex) {
 
 void kdl_yaz_karakter(int32_t cp) {
     unsigned char buf[4];
-    int n = 0;
-    uint32_t c = (uint32_t)cp;
-    if (c < 0x80u) {
-        buf[n++] = (unsigned char)c;
-    } else if (c < 0x800u) {
-        buf[n++] = (unsigned char)(0xC0u | (c >> 6));
-        buf[n++] = (unsigned char)(0x80u | (c & 0x3Fu));
-    } else if (c < 0x10000u) {
-        buf[n++] = (unsigned char)(0xE0u | (c >> 12));
-        buf[n++] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
-        buf[n++] = (unsigned char)(0x80u | (c & 0x3Fu));
-    } else {
-        buf[n++] = (unsigned char)(0xF0u | (c >> 18));
-        buf[n++] = (unsigned char)(0x80u | ((c >> 12) & 0x3Fu));
-        buf[n++] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
-        buf[n++] = (unsigned char)(0x80u | (c & 0x3Fu));
-    }
-    fwrite(buf, 1, (size_t)n, stdout);
+    fwrite(buf, 1, (size_t)kdl_utf8_kodla(cp, buf), stdout);
 }
 
 /* === D.3 Metin === */
