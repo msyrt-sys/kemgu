@@ -41,6 +41,10 @@ def dokum(kayitlar, kapilar):
                     sure[tur] += saniye
                 if tur == "qemu" and not {"-version", "--version", "-help", "--help"}.intersection(arg.split()):
                     konuk += 1
+                # Önbellek kapısındaki küçük asm sınaması da cekirdek.ll adını kullanır.
+                # Süresi clang toplamında kalır ama bu bir konuk çekirdeği değildir.
+                if kapi == "calistir_cekirdek_onbellek" and "/deney/cekirdek.ll " in arg:
+                    continue
                 if ozet and re.search(r"(?:^|/)(?:k|cekirdek|kem_os|kem_os_x86)\.ll(?: |$)", arg):
                     derleme += 1
                     tekrar += ozet in gorulen
