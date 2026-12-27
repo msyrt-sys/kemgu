@@ -13,3 +13,10 @@ Taban `5580f724`, dal `codex/dalga112`. Linux AArch64 konak, yerel QEMU ve geri 
 - `tests/qemu/omur112.py` için aarch64 ve x86_64 ayrı ayrı 50 kapanış geçti. İlk oturum 60 tur. İlk denemede aynı dizini tekrar oluşturmayı deneyen hazırlığı tek seferle sınırladım. Sonraki oturumların her biri betik ve indirme yaptı. İlk ARM64 koşusu 320,2 sn, adres izli tekrar 330,5 sn.
 - `denetle` işlevine son çerçevesi eksik, tabanı artan ve ek bloğu canlı kalan üç ayrı 50 elemanlı dizi verdim. Üçü de beklenen nedenle reddedildi. Bu bozma yalnız ölçeri sınıyor. Olumlu ölçümler gerçek QEMU üzerinde.
 - B seçimi 11 kapı. Ağ, bellek, betik, köprü, hizmet, kapanış, bütçe ve kayıt geçti. Aynı yüzey haritasında çıkış 2. Uzun deney `calistir_oturum111` önkoşulu. `tools/kosucu/bellek.tsv` içindeki mevcut tek konuk, 512 MiB satırı geçerli. Yeni kısa konak kapısında QEMU yok. Kapsam dışındaki bütçe dosyasına satır eklenmedi.
+
+## C · Yüklü konakta üç tekrar
+
+- `calistir_hizmet111` aynı güncel ARM imajıyla 124, 149 ve 121 sn. İki mimaride ELF ve ARM çekirdek hizmetleri geçti. Tahliyesiz derlenen sunucu boş HTTP yanıtıyla reddedildi.
+- `calistir_girdi98` sürücü alt yapımında 7, 8 ve 7 sn. Her seferinde 79 denetim, generic LLVM oranı 7,2 / 7,0 / 7,2. Geçici kopyada CRLF beklentisi 3 yapılınca 2 geldi. Yalnız generic LLVM büyük girdisi 8n yapılınca `olcek-generic-llvm` süre hatası verdi.
+- `calistir_x86_surucu_seri` 17, 20 ve 16 sn. FTDI ürün kimliği 24577 yerine 24578 olan geçici çekirdek derlendi. USB seri günlüğü sıfır baytla 6,000 saniyede reddedildi. `bekle111.py` durmuş gerçek QEMU'yu 15,00 sn'de reddetti.
+- C seçimi belge kapısında tabandaki üçüncü düzey sürüm başlığı yüzünden çıkış 2 verdi. Başlık ve yeni kitap envanteri düzeltildikten sonra `calistir_belge_baglari` 136 belgeyle geçti.

@@ -12,7 +12,7 @@ else
 calistir_girdi98 girdi98_genis: $(BUILD)/kemgu$(EXE)
 ifeq ($(shell uname -s),Linux)
 calistir_girdi98:
-	@python3 -B -X utf8 tests/girdi98/kapi.py
+	@python3 -B -X utf8 tools/kapi/girdi112.py
 girdi98_genis:
 	@python3 -B -X utf8 tests/girdi98/yarim.py
 	@python3 -B -X utf8 tests/girdi98/boyut.py

@@ -64,3 +64,14 @@ Aşağıdaki sıralama C / C2 / K ortanca CPU saniyesi ve ardından aynı sırad
 - ARM64'te ilk 60 turdaki beş açık örnek de 3.514.512 bayt. Örnekler arasında görülemeyen geçici değişimler olabilir. İlk bölümdeki artışı doğrudan çekirdek sızıntısı saymadım. Çekirdek veya derleyici değişikliği gerekmedi.
 
 Yeniden ölçüm için `make -j1 omur112` iki mimariyi sırayla açar. Uzun oturumun mevcut tek konuk bütçesini kullanır. Ölçer, kapanışların hepsinde boş çerçeve sayısını ve son on kapanışta ikinci kapanış düzeyine dönüşü arar. İlk turda gözlenen ek kabuk blokları sürekli canlı kalırsa sınama başarısız olur.
+
+## H6 · Yük altındaki kapılar
+
+- `calistir_hizmet111` bekletilen bağlantıdan okumadan diğer bağlantıya 400 isteği ardışık gönderiyor. İlk kuyruğun sayacı bu arada değişemiyor. İki bağlantıda da durum, boy, gövde ve her yanıtın ilk yanıtla bayt eşitliği zorunlu. 15.000 isteğin 10.602, 10.588 ve 10.599'uncusunda duraklama gözlendi. Önceki 400 ayrı gidiş dönüş 30 saniyelik boş bağlantı süresini tüketebiliyordu. Sunucunun süresi değişmedi.
+- `calistir_girdi98` zaten wait4 ile kullanıcı ve sistem CPU toplamını alıyordu. Paylaşımlı konakta serbest çekirdek seçiminde generic LLVM oranı 5,099–13,314, tek çekirdekte 6,982–7,772 oldu. Yardımcı, izinli çekirdeklerin bildirilen en yüksek frekanslısını seçiyor. Frekans bilgisi yoksa izinli ilk çekirdek. Aynı kalıtılan CPU kümesinde n ve 4n çalışıyor. 9 kat sınırı, dört deneme ve girişler değişmedi.
+- `calistir_x86_surucu_seri` aynı altı saniyelik bütçeyle engellemesiz soketten bayt sayısını izliyor. Tam açılış satırı, bölüm, iki yönlü veri, UTF-8, boş okuma ve bozuk komut denetimleri korundu.
+- [Önceki döküm](codex111_sureler.tsv) içinde ölçülen payı 3'ün altındaki 11 satırın yedisi açılış, disk, klavye, çocuk toplama ve erken GOP. Zaten `wait_for` veya `bekle` ile süreç ve ilerleme izleniyor. Dört satır, PS/2 ve ekranın amaçlanan sekiz saniyelik boşta gözlemi. Süre sabitinden ibaret satırlara ölçülmemiş bir pay atamadım. Ortak yardımcının izlenen tek beklemede mutlak duvar sınırı 55 sn. Bu, bütün hizmet kapısının çalışma süresi değil.
+
+## 1.0 sonrası
+
+Bu koşuda ölçütler dışında bir özellik uygulanmadı. Yeni derleyici kusuru gözlenmediği için C112 kaydı açılmadı.
