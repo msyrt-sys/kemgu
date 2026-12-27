@@ -1,0 +1,103 @@
+// 1e441404 gövdeleri, yalnız adlar karşılaştırma için ayrıldı.
+işlev eski_bol_metin(s: metin, ayrac: metin) -> Dizi<metin> {
+    değişken sonuc: Dizi<metin> = dizi_olustur(0);
+    eğer bos_mu(s) { ver sonuc; }
+    değişken d = metin_baytlari(s);
+    değişken m = metin_uzunluk(ayrac);
+    değişken baş = 0;
+    için i: metin_eslesmeleri(d, ayrac, yanlış, yanlış) {
+        dizi_ekle(sonuc, metin_baytlardan(d, baş, i - baş));
+        baş = i + m;
+    }
+    dizi_ekle(sonuc, metin_baytlardan(d, baş, dizi_boyut(d) - baş));
+    ver sonuc;
+}
+
+işlev eski_indeks(s: metin, alt: metin) -> seçimlik<tam32> {
+    eğer bos_mu(alt) { ver değer(0); }
+    değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, doğru, yanlış);
+    eğer dizi_boyut(yerler) == 0 { ver hiç; }
+    ver değer(yerler[0]);
+}
+
+işlev eski_son_indeks(s: metin, alt: metin) -> seçimlik<tam32> {
+    eğer bos_mu(alt) { ver değer(metin_uzunluk(s)); }
+    değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, yanlış, doğru);
+    değişken n = dizi_boyut(yerler);
+    eğer n == 0 { ver hiç; }
+    ver değer(yerler[n - 1]);
+}
+
+işlev eski_say(s: metin, alt: metin) -> tam32 {
+    ver dizi_boyut(eski_bul_tum(s, alt));
+}
+
+işlev eski_bul_tum(s: metin, alt: metin) -> Dizi<tam32> {
+    ver metin_eslesmeleri(metin_baytlari(s), alt, yanlış, yanlış);
+}
+
+işlev eski_bayt_yaz_hepsi(h: DosyaTutamacı, veri: Dizi<dtam8>) -> mantıksal {
+    değişken n: tam32 = dizi_boyut(veri);
+    değişken i: tam32 = 0;
+    iken i < n {
+        eğer dosya_bayt_yaz(h, dizi_al(veri, i) olarak tam32) != 1 { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+işlev eski_dizin_listele(yol: metin) -> sonuç<Dizi<metin>, metin> {
+    eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
+    değişken r: metin = dosya_dizin_listele(yol);
+    eğer değil metin_gecerli(r) { ver hata("dizin okunamadi"); }
+    değişken adlar: Dizi<metin> = [];
+    değişken n: tam32 = metin_uzunluk(r);
+    değişken bas: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < n {
+        eğer metin_bayt(r, i) == 47 {
+            dizi_ekle(adlar, metin_kes(r, bas, i - bas));
+            bas = i + 1;
+        }
+        i = i + 1;
+    }
+    eğer n > 0 { dizi_ekle(adlar, metin_kes(r, bas, n - bas)); }
+    ver tamam(adlar);
+}
+
+işlev eski_kacisla(s: metin) -> metin {
+    değişken sonuc: Dizi<tam8> = dizi_olustur(0);
+    değişken i: tam32 = 0;
+    değişken n: tam32 = metin_uzunluk(s);
+    iken i < n {
+        değişken b: tam8 = metin_bayt(s, i);
+        eğer b >= 0 ve b < 32 ve b != 10 ve b != 13 ve b != 9 {
+            değişken h: metin = "0123456789abcdef";
+            değişken v: tam32 = b olarak tam32;
+            json_ekle(sonuc, metin_birlestir(ters_bolu(), "u00"));
+            json_ekle(sonuc, metin_kes(h, v / 16, 1));
+            json_ekle(sonuc, metin_kes(h, v % 16, 1));
+        } değilse eğer b == 34 {
+            json_ekle(sonuc, metin_birlestir(ters_bolu(), tirnak()));
+        } değilse {
+            eğer b == 92 {
+                json_ekle(sonuc, metin_birlestir(ters_bolu(), ters_bolu()));
+            } değilse {
+                eğer b == 10 { json_ekle(sonuc, metin_birlestir(ters_bolu(), "n")); }
+                değilse {
+                    eğer b == 13 { json_ekle(sonuc, metin_birlestir(ters_bolu(), "r")); }
+                    değilse {
+                        eğer b == 9 { json_ekle(sonuc, metin_birlestir(ters_bolu(), "t")); }
+                        değilse {
+                            // Diğer her bayt AYNEN geçer (UTF-8 çok baytlıları dâhil —
+                            // JSON UTF-8'i doğrudan kabul eder, \u kaçışı ZORUNLU değil).
+                            dizi_ekle(sonuc, b);
+                        }
+                    }
+                }
+            }
+        }
+        i = i + 1;
+    }
+    ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
+}

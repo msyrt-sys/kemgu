@@ -347,10 +347,26 @@ genel işlev kopyala(kaynak: metin, hedef: metin) -> sonuç<tam32, metin> {
 // Açık handle'a dizinin TÜM baytlarını yaz; hepsi yazıldıysa doğru (iç yardımcı).
 işlev bayt_yaz_hepsi(h: DosyaTutamacı, veri: Dizi<dtam8>) -> mantıksal {
     değişken n: tam32 = dizi_boyut(veri);
-    değişken i: tam32 = 0;
+    değişken kapasite = n;
+    eğer kapasite > 65536 { kapasite = 65536; }
+    değişken tampon: Dizi<tam8> = dizi_olustur(kapasite);
+    değişken i = 0;
     iken i < n {
-        eğer dosya_bayt_yaz(h, dizi_al(veri, i) olarak tam32) != 1 { ver yanlış; }
-        i = i + 1;
+        // Metin NUL'da biter. NUL'u ayrı yaz, diğer baytları toplu gönder.
+        eğer veri[i] == 0 {
+            eğer dosya_bayt_yaz(h, 0) != 1 { ver yanlış; }
+            i = i + 1;
+        } değilse {
+            değişken j = 0;
+            iken j < kapasite ve i < n ve veri[i] != 0 {
+                değişken b = veri[i] olarak tam8;
+                eğer j < dizi_boyut(tampon) { dizi_yaz(tampon, j, b); }
+                değilse { dizi_ekle(tampon, b); }
+                i = i + 1;
+                j = j + 1;
+            }
+            eğer dosya_yaz(h, metin_baytlardan(tampon, 0, j)) != j { ver yanlış; }
+        }
     }
     ver doğru;
 }
@@ -419,17 +435,18 @@ genel işlev dizin_listele(yol: metin) -> sonuç<Dizi<metin>, metin> {
     değişken r: metin = dosya_dizin_listele(yol);
     eğer değil metin_gecerli(r) { ver hata("dizin okunamadi"); }
     değişken adlar: Dizi<metin> = [];
-    değişken n: tam32 = metin_uzunluk(r);
+    değişken d = metin_baytlari(r);
+    değişken n = dizi_boyut(d);
     değişken bas: tam32 = 0;
     değişken i: tam32 = 0;
     iken i < n {
-        eğer metin_bayt(r, i) == 47 {
-            dizi_ekle(adlar, metin_kes(r, bas, i - bas));
+        eğer d[i] == 47 {
+            dizi_ekle(adlar, metin_baytlardan(d, bas, i - bas));
             bas = i + 1;
         }
         i = i + 1;
     }
-    eğer n > 0 { dizi_ekle(adlar, metin_kes(r, bas, n - bas)); }
+    eğer n > 0 { dizi_ekle(adlar, metin_baytlardan(d, bas, n - bas)); }
     ver tamam(adlar);
 }
 

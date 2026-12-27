@@ -55,38 +55,28 @@ işlev json_ekle(d: Dizi<tam8>, s: metin) {
 
 // JSON dizgi kaçışı: `"` ve `\` ters-bölü ile, kontrol karakterleri \u00XX.
 işlev kacisla(s: metin) -> metin {
-    değişken sonuc: Dizi<tam8> = dizi_olustur(0);
-    değişken i: tam32 = 0;
-    değişken n: tam32 = metin_uzunluk(s);
-    iken i < n {
-        değişken b: tam8 = metin_bayt(s, i);
-        eğer b >= 0 ve b < 32 ve b != 10 ve b != 13 ve b != 9 {
-            değişken h: metin = "0123456789abcdef";
-            değişken v: tam32 = b olarak tam32;
-            json_ekle(sonuc, metin_birlestir(ters_bolu(), "u00"));
-            json_ekle(sonuc, metin_kes(h, v / 16, 1));
-            json_ekle(sonuc, metin_kes(h, v % 16, 1));
-        } değilse eğer b == 34 {
-            json_ekle(sonuc, metin_birlestir(ters_bolu(), tirnak()));
-        } değilse {
-            eğer b == 92 {
-                json_ekle(sonuc, metin_birlestir(ters_bolu(), ters_bolu()));
-            } değilse {
-                eğer b == 10 { json_ekle(sonuc, metin_birlestir(ters_bolu(), "n")); }
-                değilse {
-                    eğer b == 13 { json_ekle(sonuc, metin_birlestir(ters_bolu(), "r")); }
-                    değilse {
-                        eğer b == 9 { json_ekle(sonuc, metin_birlestir(ters_bolu(), "t")); }
-                        değilse {
-                            // Diğer her bayt AYNEN geçer (UTF-8 çok baytlıları dâhil —
-                            // JSON UTF-8'i doğrudan kabul eder, \u kaçışı ZORUNLU değil).
-                            dizi_ekle(sonuc, b);
-                        }
-                    }
-                }
+    değişken baytlar = metin_baytlari(s);
+    değişken sonuc: Dizi<tam8> = dizi_olustur(dizi_boyut(baytlar));
+    için b: baytlar {
+        eğer b == 34 veya b == 92 {
+            dizi_ekle(sonuc, 92);
+            dizi_ekle(sonuc, b);
+        } değilse eğer b >= 0 ve b < 32 {
+            dizi_ekle(sonuc, 92);
+            eğer b == 10 { dizi_ekle(sonuc, 110); }
+            değilse eğer b == 13 { dizi_ekle(sonuc, 114); }
+            değilse eğer b == 9 { dizi_ekle(sonuc, 116); }
+            değilse {
+                değişken h = "0123456789abcdef";
+                değişken v = b olarak tam32;
+                json_ekle(sonuc, "u00");
+                dizi_ekle(sonuc, metin_bayt(h, v / 16));
+                dizi_ekle(sonuc, metin_bayt(h, v % 16));
             }
+        } değilse {
+            // İşaretli tam8'in negatif değerleri UTF-8 baytlarıdır.
+            dizi_ekle(sonuc, b);
         }
-        i = i + 1;
     }
     ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
 }
