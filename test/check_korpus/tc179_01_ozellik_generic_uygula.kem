@@ -1,0 +1,28 @@
+// [D-1236] `uygula<U> Cv<tam64> için G<U>` / `Cv<U> için H<U>`: varsayılan metodun dönüşü alıcının argümanıyla bilinir (öncesinde
+// `x: tam32 = g.d()` 2^33'ü 0 yapıyordu). [D-1237] `t: T` argümanı da denetlenir (`n.w("a")` işaretçiyi tam64 sayıyordu).
+yapı N { x: tam64; }
+yapı G<U> { v: U; }
+yapı H<U> { v: U; }
+özellik Cv<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c(); } işlev w(&kendin, t: T) -> T { ver t; } işlev l(&kendin, t: Dizi<T>) -> tam32 { ver 3; } }
+uygula Cv<tam64> için N { işlev c(&kendin) -> tam64 { ver kendin.x; } }
+uygula<U> Cv<tam64> için G<U> { işlev c(&kendin) -> tam64 { ver 8589934592; } }
+uygula<U> Cv<U> için H<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+işlev kotu(n: N, g: G<metin>, h: &H<tam64>, k: H<Dizi<tam64>>) {
+    değişken a: tam32 = g.d();
+    değişken b: tam32 = h.d();
+    değişken c: Dizi<tam32> = k.d();
+    değişken m: metin = "a";
+    n.w("a");
+    n.w(m);
+    n.l(["a"]);
+    g.w("a");
+    h.w("a");
+}
+işlev kotu_gen<Z>(g: &G<Z>) -> tam32 { ver g.d(); }
+işlev iyi<Z>(n: N, g: &G<Z>, h: H<metin>, k: H<dtam8>) -> tam64 {
+    değişken s: metin = h.w("ab");
+    değişken b: dtam8 = k.w(200);
+    değişken y: tam64 = 7;
+    ver g.d() + g.w(5) + n.w(y) + (n.l([8589934592]) olarak tam64) + n.w(8589934592);
+}
+işlev main() -> tam32 { ver 0; }

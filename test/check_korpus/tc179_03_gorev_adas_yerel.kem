@@ -1,0 +1,25 @@
+// [D-1238] Görev başlatan `sp` ile adaş yerel, parametre, döngü/desen adı ve kapanış başlatan işlev değildir: L002 yok.
+işlev sp(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    eşleş görev_başlat(|| { ver a[0]; }) { tamam(g) => { b[0] = 5; değişken _ = görev_birleştir(g); } hata(_) => {} }
+    ver 0;
+}
+işlev yerel() -> tam32 { değişken sp: tam32 = 10; ver sp + 1; }
+işlev parametre(sp: tam32) -> tam32 { ver sp + 1; }
+işlev dongu() -> tam32 { değişken t: tam32 = 0; için sp: [1, 2] { t = t + sp; } ver t; }
+işlev desen(o: seçimlik<tam32>) -> tam32 { eşleş o { değer(sp) => { ver sp; } hiç => { ver 0; } } }
+işlev kapanis() -> tam32 { değişken f = |sp: tam32| sp + 1; ver f(1); }
+işlev deger(y: Dizi<tam32>) -> tam32 {
+    değişken h: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32 = |a: Dizi<tam32>, b: Dizi<tam32>| a[0] + b[0];
+    ver h(y, y);
+}
+işlev adas(y: Dizi<tam32>) -> tam32 {
+    değişken sp: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32 = |a: Dizi<tam32>, b: Dizi<tam32>| a[0] + b[0];
+    ver sp(y, y);
+}
+işlev ara() -> tam32 { ver sp([1], [2]); }
+işlev adas_ilgili(y: Dizi<tam32>) -> tam32 {   // gövde başka yoldan görev başlatıyor
+    değişken t: tam32 = ara();
+    değişken sp = |a: Dizi<tam32>, b: Dizi<tam32>| a[0] + b[0];
+    ver sp(y, y) + t;
+}
+işlev main() -> tam32 { ver 0; }

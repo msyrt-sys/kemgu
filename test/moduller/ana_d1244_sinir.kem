@@ -1,0 +1,15 @@
+// [D-1244] Argümanlı sınır modül ötesinden. Beklenen çıkış: 11
+kullan d1244_oz;
+işlev z<Z: d1244_oz::Iz>(z: &Z) -> tam32 { ver z.iz(); }
+işlev h<X: d1244_oz::Cv<tam64>>(x: &X) -> tam64 { ver d1244_oz::f(x); }
+işlev main() -> tam32 {
+    değişken p = d1244_oz::P { x: 1 };
+    değişken g = d1244_oz::G { v: 4294967296 };
+    değişken k: d1244_oz::K<d1244_oz::P> = d1244_oz::K { v: p };
+    değişken s = d1244_oz::S { v: p };
+    değişken n = d1244_oz::N { x: 1 };
+    eğer h(&p) != 4294967301 { ver 1; }
+    eğer d1244_oz::f(&g) != 4294967301 { ver 2; }
+    eğer n.m(&p) != 4294967296 { ver 3; }
+    ver (s.al() olarak tam32) + z(&s) + k.v.x;
+}

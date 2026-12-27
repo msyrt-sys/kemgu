@@ -136,11 +136,12 @@ for f in test/ornekler/*.kem test/snapshots/*.kem; do
     case " $ALLOWLIST " in *" $base "*) allow=$((allow+1)); continue;; esac
     grep -qE "i\xc5\x9flev main|işlev main" "$f" 2>/dev/null || { skip=$((skip+1)); continue; }
     "$KEMGU" --check "$f" >/dev/null 2>&1 || { skip=$((skip+1)); continue; }
-    "$KEMGU" --llvm "$f" > "$TMP/a.ll" 2>/dev/null || { skip=$((skip+1)); continue; }
+    # --check geçen program üretimde ya da clang'da düşerse atlama değil hatadır.
+    "$KEMGU" --llvm "$f" > "$TMP/a.ll" 2>/dev/null || { fail=$((fail+1)); echo "🔴 $base: --check geçti, --llvm düştü"; continue; }
     python3 tools/derleme/ir_isaretle.py address "$TMP/a.ll" || { echo "🔴 IR işaretlenemedi: $f"; exit 1; }
     if ! clang -fsanitize=address,undefined -x ir "$TMP/a.ll" -x none $RT \
               -o "$TMP/a.exe" 2>/dev/null; then
-        skip=$((skip+1)); continue
+        fail=$((fail+1)); echo "🔴 $base: clang reddetti"; continue
     fi
     out=$($ASAN_RUN timeout 60 "$TMP/a.exe" 2>&1)
     # [D-483] Sızıntı-muaf dosyalarda YALNIZ LeakSanitizer satırlarını süz.

@@ -1,0 +1,36 @@
+// [D-1244] Özellik sınırının tip argümanı: `X: Cv<tam64>` ne `Cv<metin>` uygulayanı ne de `x.w("a")`yı kabul eder.
+özellik Cv<T> { işlev c(&kendin) -> T; işlev w(&kendin, t: T) -> T; }
+yapı P { x: tam32; }
+yapı M { x: tam32; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver 4294967296; } işlev w(&kendin, t: tam64) -> tam64 { ver t; } }
+uygula Cv<metin> için M { işlev c(&kendin) -> metin { ver "a"; } işlev w(&kendin, t: metin) -> metin { ver t; } }
+yapı G<U> { v: U; }
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } işlev w(&kendin, t: U) -> U { ver t; } }
+yapı K<X: Cv<tam64>> { v: X; }
+yapı S<X> { v: X; }
+özellik Iz { işlev iz(&kendin) -> tam32 { ver 5; } }
+uygula<X: Cv<tam64>> Iz için S<X> {}
+yapı N { x: tam32; }
+uygula N { işlev m<X: Cv<tam64>>(&kendin, x: &X) -> tam64 { ver x.c(); } }
+işlev f<X: Cv<tam64>>(x: &X) -> tam64 { ver x.w(5) + x.c(); }
+işlev z<Z: Iz>(z: &Z) -> tam32 { ver z.iz(); }
+uygula<X: Cv<tam64>> S<X> { işlev al(&kendin) -> tam64 { ver kendin.v.w("a"); } }
+işlev arg<X: Cv<tam64>>(x: &X) { x.w("a"); }
+işlev dar<X: Cv<tam64>>(x: &X) -> tam32 { değişken s: tam32 = x.c(); ver s; }
+işlev iki<T, X: Cv<T>>(x: &X, t: T) -> T { ver x.w(t); }
+işlev aktar<X: Cv<metin>>(x: &X) -> tam64 { ver f(x); }
+işlev acik<X: Cv>(x: &X) -> tam64 { ver f(x); }
+işlev yok<X: Cv<Yok>>(x: &X) {}
+işlev main() -> tam32 {
+    değişken m = M { x: 1 };
+    değişken p = P { x: 1 };
+    değişken g = G { v: "a" };
+    f(&m);
+    f(&g);
+    iki(&p, "a");
+    değişken k: K<M> = K { v: m };
+    değişken s = S { v: m };
+    z(&s);
+    N { x: 1 }.m(&m);
+    ver f(&p) olarak tam32;
+}

@@ -1,0 +1,22 @@
+// [D-1246] Varsayılan metodun sonucu yerel alıcının adresini taşımıyorsa döner (öncesinde yanlış G006). Beklenen çıkış: 42
+yapı N { x: tam32; }
+özellik Cv<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c(); } işlev e(&kendin, t: T) -> T { ver t; } işlev ka<K>(&kendin, x: K) -> K { ver x; } }
+yapı G<U> { v: U; }
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+yapı L { n: N; }
+uygula Cv<&N> için L { işlev c(&kendin) -> &N { ver &kendin.n; } }
+uygula Cv<&tam32> için tam32 { işlev c(&kendin) -> &tam32 { ver kendin; } }
+işlev f1<Z>(g: &G<Z>) -> Z { ver g.d(); }
+işlev f2<Z>(z: Z) -> Z { değişken g = G { v: z }; ver g.d(); }
+işlev f3<Z>(z: Z) -> Z { değişken g = G { v: z }; ver g.e(z); }
+işlev f4<Z>(z: Z) -> Z { değişken r: Z = z; { değişken g = G { v: z }; r = g.d(); } ver r; }
+işlev f5<Z>(z: Z) -> Dizi<Z> { değişken g = G { v: [z] }; ver g.d(); }
+işlev f6<Z>(z: Z) -> Z { değişken n = 4; ver n.ka(z); }
+işlev f7(x: &tam32) -> &tam32 { ver x.c(); }
+işlev f8(d: Dizi<&tam32>) -> &tam32 { için x: d { ver x.d(); } ver d[0]; }
+işlev f9<T, X: Cv<T>>(x: &X, t: T) -> T { ver x.c(); }
+işlev main() -> tam32 {
+    değişken g = G { v: 1 };
+    değişken a = 7;
+    ver f1(&g) + f2(2) + f3(3) + f4(4) + f5(5)[0] + f6(6) + *f7(&a) + *f8([&a]) + f9(&g, 9) + 6;
+}

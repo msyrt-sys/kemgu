@@ -1,0 +1,6 @@
+// [D-1237] [D-1239] Varsayılan metodu sayı isteyen özellik; generic ve somut uygulaması.
+özellik Cv<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c() + bir(); } işlev w(&kendin, t: T) -> T { ver t; } }
+genel yapı G<U> { genel v: U; }
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+genel yapı P { genel x: tam64; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.x; } }

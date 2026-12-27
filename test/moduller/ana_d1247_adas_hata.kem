@@ -1,0 +1,7 @@
+// [D-1247] Kapsamı bitmiş adaşın (modülden gelen) yapısı sabitin metot alıcısı olmaz.
+kullan d1244_oz;
+sabit SB: tam32 = 3;
+işlev main() -> tam32 {
+    { değişken SB: d1244_oz::P = d1244_oz::P { x: 1 }; }
+    ver SB.c() olarak tam32;
+}

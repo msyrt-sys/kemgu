@@ -1,0 +1,23 @@
+// [D-1248] Generic bit işlemleri tamsayı, gizli tamsayı ve vektörle geçer. Beklenen çıkış: 42
+işlev bve<T>(a: T, b: T) -> T { ver a & b; }
+işlev kay<T>(a: T, n: tam32) -> T { ver a << n; }
+işlev kayT<T>(a: T) -> tam32 { ver 1 << a; }
+işlev dg<T>(a: T) -> T { ver ~a; }
+işlev lit<T>(a: T) -> T { ver a & 1; }
+işlev zin<T>(a: T) -> T { ver bve(a, a); }
+işlev bil<T>(a: T) -> T { değişken b = a; b = b & a; ver b; }
+yapı Z<T> { v: T; }
+uygula<T> Z<T> { işlev b(&kendin) -> T { ver kendin.v & kendin.v; } }
+işlev adas<T>(a: T) -> tam32 { değişken r = 0; { değişken b = 3; r = b & 1; } değişken b = a; ver r; }
+işlev gizli(s: sabitsüre<dtam32>) -> sabitsüre<dtam32> { ver bve(s, s); }
+işlev olmaz<T>(a: T) -> mantıksal { değişken b = a == a; ver değil b veya değil (b ve b); }
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 4> = vektor_doldur(6);
+    değişken w = bve(v, v);
+    değişken b: tam64 = 8589934593;
+    eğer bve(b, b) != b { ver 1; }
+    eğer kay(b, 1) != 17179869186 { ver 2; }
+    eğer olmaz(1.5) { ver 3; }
+    ver vektor_eleman(w, 2) + kayT(3) + dg(-2) + lit(3) + zin(4) + bil(5) + Z { v: 7 }.b() + adas("a")
+        + (ifşa(gizli(sabitsüre_olustur(9))) olarak tam32);
+}

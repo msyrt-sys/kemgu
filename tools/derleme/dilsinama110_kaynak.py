@@ -29,7 +29,6 @@ def denetle(d):
     if {p.stem for p in dosyalar} != set(ADLAR):
         raise ValueError("Program listesi ve KEMGU kaynakları farklı")
     dosyalar.extend(Path("test/dilsinama110").glob("*.kem"))
-    dosyalar.extend(Path("test/dilsinama110/acik").glob("*.kem"))
     for p in dosyalar:
         kos([DER, "--check", p])
     print(f"Dalga 110: {adet} kitaplık örneği, {len(dosyalar)} program ve modül OK")

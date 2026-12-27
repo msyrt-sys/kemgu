@@ -1,0 +1,10 @@
+// [D-1245] Geçersiz kılınmamış yol ve literal alıcı modül ötesinden de sorulur.
+kullan d1245_oz;
+yapı M { s: metin; }
+uygula d1245_oz::Zn<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+işlev main() -> tam32 {
+    değişken x: tam32 = d1245_oz::G { v: 8589934592 }.f();
+    değişken y = d1245_oz::G { v: "abc" }.f();
+    d1245_oz::g("abc");
+    ver 0;
+}

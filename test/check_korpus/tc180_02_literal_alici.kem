@@ -1,0 +1,25 @@
+// [D-1245] Metot alıcısı generic yapı literali: `T` alan değerinden çözülür (öncesinde `G<#`: hiçbiri sorulmuyordu).
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+    işlev s(&kendin) -> T { ver kendin.c() + bir(); }
+    işlev w(&kendin, t: T) -> T { ver t; }
+    işlev l(&kendin, xs: Dizi<T>) -> tam32 { ver dizi_boyut(xs); }
+}
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+yapı S { g: G<tam64>; }
+işlev sar<Z>(z: Z) -> G<Z> { ver G { v: z }; }
+işlev main() -> tam32 {
+    G { v: 8589934592 }.w("a");
+    değişken a: tam32 = G { v: 8589934592 }.d();
+    değişken b: tam32 = G { v: 8589934592 }.c();
+    G { v: "a" }.s();
+    G { v: 1 }.l(["a"]);
+    S { g: G { v: 1 } }.g.w("a");
+    değişken c: tam32 = G { v: G { v: 8589934592 } }.v.d();
+    değişken e: tam32 = [G { v: 8589934592 }][0].d();
+    değişken f: tam32 = sar(8589934592).d();
+    sar(1).w("a");
+    ver 0;
+}

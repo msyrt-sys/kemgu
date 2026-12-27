@@ -1,0 +1,31 @@
+// [D-1240] `&K<T>`, `&çeşit`, `&Dizi<A>` bağlaması, alanı ve gözü aynı tipte başka başvuruya bağlanır (öncesinde T001).
+yapı A { n: tam64; }
+yapı K<T> { v: T; }
+çeşit C { X(tam64), Y }
+yapı R { k: &K<tam64>; c: &C; }
+işlev iyi(k1: &K<tam64>, k2: &K<tam64>, c1: &C, c2: &C, d1: &Dizi<A>, d2: &Dizi<A>) {
+    değişken k: &K<tam64> = k1; k = k2;
+    değişken c: &C = c1; c = c2;
+    değişken d: &Dizi<A> = d1; d = d2;
+    değişken ak = k1; ak = k2;
+    değişken ac = c1; ac = c2;
+    değişken ad = d1; ad = d2;
+    değişken kk: &&K<tam64> = &k; kk = &ak;
+    değişken r = R { k: k1, c: c1 }; r.k = k2; r.c = c2;
+    değişken l: Dizi<&K<tam64>> = [k1]; l[0] = k2;
+}
+işlev iyi_gen<Z>(r: &K<Z>, s: &K<Z>) -> &K<Z> { değişken q = r; q = s; ver q; }
+işlev kotu(k1: &K<tam64>, km: &K<metin>, c1: &C, a: &A, d1: &Dizi<A>, r: R) {
+    değişken k: &K<tam64> = k1;
+    k = km;
+    k = c1;
+    k = K { v: 3 };
+    değişken c = c1;
+    c = a;
+    c = C::Y;
+    değişken d = d1;
+    d = [A { n: 1 }];
+    değişken m = r;
+    m.k = c1;
+}
+işlev main() -> tam32 { ver 0; }

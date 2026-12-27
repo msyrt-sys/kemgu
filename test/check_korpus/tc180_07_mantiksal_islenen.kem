@@ -1,0 +1,19 @@
+// [D-1248] `değil`, `ve`, `veya` ve koşul: `T` üstündeki işlemin sonucu mantıksal değildir; çeşit, işlev adı ve kapanış da.
+çeşit C { A, B }
+işlev ff(a: tam32) -> tam32 { ver a; }
+işlev g1<T>(a: T) -> mantıksal { ver değil (a + a); }
+işlev g2<T>(a: T) -> mantıksal { ver (a + a) ve doğru; }
+işlev g3<T>(a: T) -> mantıksal { değişken b = a * a; ver doğru veya b; }
+işlev g4<T>(a: T) -> tam32 { eğer a + a { ver 1; } ver 2; }
+işlev g5<T>(a: T) { iken -a { } }
+işlev g6<T>(a: T) -> mantıksal { ver değil (a & a); }
+işlev iyi<T>(a: T) -> mantıksal { değişken b = a == a; ver değil b ve değil (a != a); }
+işlev main() -> tam32 {
+    değişken k = C::A;
+    değişken k1 = değil k;
+    değişken k2 = k ve doğru;
+    değişken k3 = değil ff;
+    değişken h = |a: tam32| a;
+    değişken k4 = değil h;
+    ver 0;
+}

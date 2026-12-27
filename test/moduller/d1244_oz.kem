@@ -1,0 +1,14 @@
+// [D-1244] Argümanlı özellik sınırı modülden: işlev, yapı, `uygula` ve metot sınırı.
+özellik Cv<T> { işlev c(&kendin) -> T; işlev w(&kendin, t: T) -> T; }
+özellik Iz { işlev iz(&kendin) -> tam32 { ver 5; } }
+genel yapı P { genel x: tam32; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver 4294967296; } işlev w(&kendin, t: tam64) -> tam64 { ver t; } }
+genel yapı G<U> { genel v: U; }
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } işlev w(&kendin, t: U) -> U { ver t; } }
+genel yapı K<X: Cv<tam64>> { genel v: X; }
+genel yapı S<X> { genel v: X; }
+uygula<X: Cv<tam64>> Iz için S<X> {}
+uygula<X: Cv<tam64>> S<X> { işlev al(&kendin) -> tam64 { ver kendin.v.w(5); } }
+genel yapı N { genel x: tam32; }
+uygula N { işlev m<X: Cv<tam64>>(&kendin, x: &X) -> tam64 { ver x.c(); } }
+genel işlev f<X: Cv<tam64>>(x: &X) -> tam64 { ver x.w(5) + x.c(); }

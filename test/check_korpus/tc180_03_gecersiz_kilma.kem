@@ -1,0 +1,27 @@
+// [D-1245] Varsayılan metodun isteği `uygula`da geçersiz kılınmamış yoldan ulaşıyorsa T003 kalır.
+özellik Zn<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c() + kendin.c(); }
+    işlev e(&kendin) -> T { ver kendin.d(); }
+    işlev f(&kendin) -> T { ver kendin.e(); }
+}
+özellik Ik { işlev ik<K>(&kendin, x: K) -> K { ver x + x; } işlev iy<K>(&kendin, x: K) -> K { ver kendin.ik(x); } }
+özellik Oz<T> {
+    işlev c(&kendin) -> T;
+    işlev p(&kendin, n: tam32) -> T { eğer n == 0 { ver kendin.c() + kendin.c(); } ver kendin.q(n - 1); }
+    işlev q(&kendin, n: tam32) -> T { ver kendin.p(n); }
+}
+yapı A { x: tam32; }
+yapı B { x: tam32; }
+yapı D { x: tam32; }
+yapı Y<U> { v: U; }
+uygula Zn<metin> için A { işlev c(&kendin) -> metin { ver "a"; } }
+uygula Zn<metin> için B { işlev c(&kendin) -> metin { ver "a"; } işlev e(&kendin) -> metin { ver "e"; } }
+uygula Oz<metin> için D { işlev c(&kendin) -> metin { ver "a"; } }
+uygula<U> Zn<U> için Y<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+uygula Ik için A {}
+işlev main() -> tam32 {
+    Y { v: "abc" }.f();
+    A { x: 1 }.iy("abc");
+    ver 0;
+}
