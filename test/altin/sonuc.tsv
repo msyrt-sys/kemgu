@@ -612,6 +612,10 @@ test/cg_korpus/cg_gizli_generic.kem	07285c76166b0293a66cc961ccdd94755115d83b4ca7
 test/cg_korpus/cg_gizli_generic.kem	=	bölge	-	-	-	{"dizi":"CCCCCGGGGGGG","ortam":""}
 test/cg_korpus/cg_gizli_generic.kem	=	yapı	-	-	-	{"imza":["\"K.al$sabitsüre<tam32>\":i32","\"K.iki$sabitsüre<tam32>\":i32","\"K.koy$sabitsüre<tam32>\":void","\"ac$sabitsüre<tam32>\":i32","\"kimlik$sabitsüre<tam32>\":i32","\"uygula1$sabitsüre<tam32>\":i32","\"yer$i32$sabitsüre<tam32>\":i32","A2.tut$ptr:i32","K.ayni$i64:i1","biri:i1","bosalt:void","esit$i64:i1","esit$ptr:i1","ikisi:i1","karma:i1","lambda_0:i32","main:i32","tut$i32$i64:i64"],"volatile":0}
 test/cg_korpus/cg_gizli_generic.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_gizli_yukseltme.kem	2f049492b80797b5bef423a80fefc053cfc131e68f10c52a070be94e1c4bbe50	bariyer	-	-	-	{"arm_lfence":0,"csdb":12,"lfence":12}
+test/cg_korpus/cg_gizli_yukseltme.kem	=	bölge	-	-	-	{"dizi":"GGG","ortam":""}
+test/cg_korpus/cg_gizli_yukseltme.kem	=	yapı	-	-	-	{"imza":["\"id$sabitsüre<tam32>\":i32","A.m:i32","degilse:i1","f:i32","fd:i32","fg:i32","fs:i32","lambda_0:i32","main:i32","yuk:i32"],"volatile":0}
+test/cg_korpus/cg_gizli_yukseltme.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_gonder_yenile.kem	472be9a3d1ea4366bdc17e91364eba372ba2c91a7ccbd273be3b910be952bfd3	bölge	-	-	-	{"dizi":"CCCC","ortam":""}
 test/cg_korpus/cg_gonder_yenile.kem	=	yapı	-	-	-	{"imza":["kollar:i32","main:i32","uret:void"],"volatile":0}
 test/cg_korpus/cg_gonder_yenile.kem	=	çalışma	42	boş	[]	-
@@ -721,6 +725,13 @@ test/cg_korpus/cg_isaretsiz_temel.kem	=	çalışma	254	boş	[]	-
 test/cg_korpus/cg_islev_deger_ic_ice.kem	4477357427892ed9f0f1301cbe0c36c9f18b2ec7f3a3779e77a774efd162d7de	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_islev_deger_ic_ice.kem	=	yapı	-	-	-	{"imza":["cagir:i32","ic_ice:i32","kirk:i32","lambda_0:i32","lambda_1:i32","main:i32"],"volatile":0}
 test/cg_korpus/cg_islev_deger_ic_ice.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_islev_degeri_parametresi.kem	74a850b0bd3de13bdca10b7d4aa3edadeb009d25709a31071a82b79d3718e5b7	bariyer	-	-	-	{"arm_lfence":0,"csdb":1,"lfence":1}
+test/cg_korpus/cg_islev_degeri_parametresi.kem	=	bölge	-	-	-	{"dizi":"CCGGGG","ortam":""}
+test/cg_korpus/cg_islev_degeri_parametresi.kem	=	yapı	-	-	-	{"imza":["ad:i32","al:i32","gen$i32:i32","gonder:i32","lambda_0:i32","lambda_1:i32","lambda_2:i32","lambda_3:i32","lambda_4:i32","lambda_5:i32","lambda_6:i32","main:i32"],"volatile":0}
+test/cg_korpus/cg_islev_degeri_parametresi.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_kanal_baglam.kem	9f6a9e233b6b50eeab8de5a56aeeebf45a50d32394a5ad59e2435b074fbda4b5	bölge	-	-	-	{"dizi":"CG","ortam":""}
+test/cg_korpus/cg_kanal_baglam.kem	=	yapı	-	-	-	{"imza":["S.m:i32","gec:i32","ggec$i32:i32","gyap$i32:%G$i32","lambda_0:ptr","listele:i32","main:i32","sec:{i8,ptr}","yap:ptr"],"volatile":0}
+test/cg_korpus/cg_kanal_baglam.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_kanal_baska_gorev.kem	906ec527937425161b8c1bd57effca2293811d0e53890861b5a8274e4edfc7e4	bölge	-	-	-	{"dizi":"","ortam":"H"}
 test/cg_korpus/cg_kanal_baska_gorev.kem	=	yapı	-	-	-	{"imza":["al:i64","bekle:i64","bos:i64","f:ptr","lambda_0:i64","lambda_1:i64","main:i32"],"volatile":0}
 test/cg_korpus/cg_kanal_baska_gorev.kem	=	çalışma	42	boş	[]	-
@@ -1369,7 +1380,7 @@ test/check_korpus/tc140_06_gizli_alici_red.kem	=	tanı	-	-	["CT006:3:14","CT006:
 test/check_korpus/tc141_01_yuk_tasinmaz.kem	3f8d392dab6aa78a5fbd2be3164bc58ecd20956b25305c5332edc3114894e71b	tanı	-	-	["DRF001:15:14","DRF006:16:14","DRF006:17:14","DRF006:18:14","DRF001:7:38","DRF001:8:38","DRF001:9:38","DRF001:10:38","DRF001:11:63","DRF001:12:38","DRF001:13:38","DRF001:14:38","DRF006:19:29","DRF006:19:54"]	-
 test/check_korpus/tc141_02_sabit_adres_kacar.kem	c670b63b8c4e5a5a53331b601f4e9765f2f6664dbdd008ced3aa875dbf525b4c	tanı	-	-	["G006:4:28","G006:5:47","G006:6:28"]	-
 test/check_korpus/tc142_01_ic_ice_desen_red.kem	445d70fddf1f396b52afe0eac5a51280d876520e10879b2274f3d52afc2de536	tanı	-	-	["M001:4:38","M001:5:42","M001:6:27","M001:7:51","M001:9:27","M002:10:57","M003:11:57","T001:12:44","T001:13:61","T020:14:71","T009:15:57","L001:16:90","T002:17:94","T043:18:71","T043:18:112"]	-
-test/check_korpus/tc142_02_sarma_literal_red.kem	6ae4156647e5bcb7d1da54360f42e92fd07191c2267963629db5d83a49a937e6	tanı	-	-	["T043:3:46","T001:4:5","T043:5:50","T001:6:5","T043:8:27","T001:9:5"]	-
+test/check_korpus/tc142_02_sarma_literal_red.kem	e6fb1ba47f87c5bb007742a0e0efe50ccfde0ffa804dcd28ffed9745abed9bf2	tanı	-	-	["T043:3:46","T013:4:46","T043:5:50","T001:6:5","T043:8:27","T001:9:5"]	-
 test/check_korpus/tc143_01_sinir.kem	aeed7e2dd1e081870bd67902f3f60bdf14c05a4ebe857c78c8d9aa8ae1f984cf	tanı	-	-	["T030:34:20","T030:35:21","T030:19:37","T030:21:45","T030:22:21","T030:23:18","T030:24:19","T030:25:28","T030:26:44","T030:27:18","T030:28:19","T030:29:22","T030:30:22","T030:31:23","T030:32:36","T030:33:41","T030:36:32","T030:37:31","T030:38:28"]	-
 test/check_korpus/tc143_02_sinir_yok.kem	5fd46d114281b2bc1edf14361612c5085c1f53bef5247857a9a0d3d109a40aca	tanı	-	-	["T024:5:13","T024:6:15","T031:2:13","T031:3:12","T031:4:14"]	-
 test/check_korpus/tc143_03_uygunluk.kem	5e1408ffc9190a78ebf072a21596887990957e005f322c372a9c2686282339f7	tanı	-	-	["T049:11:21","T049:12:1","T049:13:21","T049:14:21","T049:14:72","T049:15:21","T049:16:21","T049:17:21","T049:19:21","T049:19:68","T031:20:8","T024:22:21","T024:22:8","T024:23:37","T024:25:27","T024:25:8"]	-
@@ -1441,6 +1452,13 @@ test/check_korpus/tc171_01_metot_imza_tipi_red.kem	dccdf14fa0ae2b911906418b20084
 test/check_korpus/tc171_02_metot_gizli_arguman.kem	ae4456d90fb12809ed98e04232a9514d4e60e490445d80a5b5532f89ad635de9	bariyer	-	-	-	"ret"
 test/check_korpus/tc171_02_metot_gizli_arguman.kem	=	tanı	-	-	["T001:9:43","T001:15:10","T001:15:21","T001:15:32","T001:15:43","T001:15:57","T001:15:66","T001:15:78","T001:15:88","T001:16:9","T043:16:19","T001:16:36"]	-
 test/check_korpus/tc171_03_gorev_sonuc_sarmali.kem	b9d18172994bff3a1cfab89f127740b0a3a9f6077ca1bc93af73686e8fc25ceb	tanı	-	-	["T001:4:14","T001:5:14","T020:6:46","T020:7:45","T001:8:62"]	-
+test/check_korpus/tc172_01_gizli_acik_hedef_red.kem	7dd934bbd911319b0993dee29ed150e90f2219d8d231d2dbf2f30a4bb9ea8f94	bariyer	-	-	-	"ret"
+test/check_korpus/tc172_01_gizli_acik_hedef_red.kem	=	tanı	-	-	["CT003:23:40","CT003:24:46","CT003:25:40","T020:26:51","T020:27:49","CT003:29:8","CT003:29:15","CT003:29:22","CT003:29:29","CT003:29:36","CT003:29:43","T001:30:10","CT003:30:37","CT003:30:46","T001:30:60","CT003:31:11","CT003:31:30","CT003:32:9","T001:32:17","CT003:35:5","T001:36:5","T013:37:41","T013:38:46","T001:39:5","T001:40:27","T001:40:33","T001:41:37","CT003:43:5","CT003:44:5","CT003:45:5","CT003:47:5","T001:48:18","T001:49:21","T001:50:20","M004:51:28","M004:52:30","M004:53:28"]	-
+test/check_korpus/tc172_02_acik_gizli_hedef_red.kem	26153f598e8e54ba1d3d212c5a6aa6273527cfcce1cfcaff9cf130eeb621ba5c	tanı	-	-	["T020:7:36","T020:8:40","T020:9:58","T001:13:8","T001:13:18","T001:13:24","T001:13:30","T001:13:38","T001:14:5","T001:15:5","T001:16:5","T001:17:5","T013:18:47","T001:19:27","T001:20:5"]	-
+test/check_korpus/tc173_01_kanal_baglamsiz_red.kem	49a7980ac5be1ea06187a41c06c95b31beb2b71a1b8961aac92112ceb9d7dc92	tanı	-	-	["T020:10:24","T020:11:26","T020:12:23","T020:13:30","T001:16:21","T001:16:45","T001:17:5","T001:18:5","T001:19:5","T001:20:5","T001:21:27","T001:22:5","T013:23:48","T001:24:32","T001:25:5","M004:26:41","T013:27:41","DRF006:29:35","DRF006:30:38","DRF006:31:42","DRF006:32:36","DRF006:33:40","DRF006:34:51","DRF006:35:38","DRF006:36:44","DRF006:37:19","DRF006:38:33"]	-
+test/check_korpus/tc174_01_yerlesik_donus_red.kem	0152009ac470330fc160ba697c16fee48532477d035eaee282dd8797454fdc74	tanı	-	-	["T020:5:39","T020:6:40","T020:7:23","T020:8:34","T001:11:20","T001:11:44","T001:12:5","T001:13:5"]	-
+test/check_korpus/tc175_01_islev_degeri_parametresi.kem	881914245927f9cea65af5a94e3d6e2d8e8ae522f8436291f23746b0d4780a1f	bariyer	-	-	-	"ret"
+test/check_korpus/tc175_01_islev_degeri_parametresi.kem	=	tanı	-	-	["DRF003:9:65","DRF003:9:86","DRF003:9:109","T001:17:8","T001:17:15","T013:17:25","T013:17:34","T001:18:8","T001:18:19","T001:18:33","T001:18:46","T001:18:55","T001:18:64","T001:18:80","T001:19:8","T013:19:16","T001:20:8","T001:20:28"]	-
 test/check_korpus/tc17_01_mmio_yetki.kem	d052a7ccc4254573b8c9996d62f125eab1598be77cf8c1b4e36abe02954d529e	tanı	-	-	["MM001:6:37","MM002:12:38","MM003:18:41","CP004:24:13"]	-
 test/check_korpus/tc17_02_mmio_temiz.kem	68bbc99afe06f3dc0d114b162db951dcb5cd9ce78f750e9539f495e7ee5d9589	tanı	-	-	["OK"]	-
 test/check_korpus/tc17_03_cp005.kem	d73d95286a709c9754760256df050a1986cdfb86a4d4ea775a056ebdc31e0ca5	tanı	-	-	["CP005:7:13","CP005:11:5","CP005:16:20"]	-
@@ -2876,6 +2894,8 @@ test/moduller/ana_gizli_generic.kem	d59309d1911b6e29dd35de35426793d16c08a61599af
 test/moduller/ana_gizli_generic.kem	=	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["Kutu$gizli_generic","gizli_generic","gizli_generic_ic"]}
 test/moduller/ana_gizli_generic_modul_red.kem	40a46f79bbe44d1d0b963afcc81b0b56857926cfd32c6f376331f3159a66c558	ret	1	-	["CT003:3:67"]	-
 test/moduller/ana_gizli_generic_red.kem	eda5d607d927205a1caf2c4896a5eafc24dca60da46ed723bf8c7af998a97184	ret	1	-	["CT003:4:56","CT003:5:71","CT003:6:57","CT003:7:65","CT003:9:53"]	-
+test/moduller/ana_gizli_hedef.kem	e937999d95fbf6a04f319e88ec3b64e291375ef47c02c581f7b4594b30c06412	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["gizli_hedef"]}
+test/moduller/ana_gizli_hedef_red.kem	68cc4056e865237761795ba72a2b7b5b86891716bcd0e60a38199c3fbb44dfcb	ret	1	-	["CT003:7:23","CT003:7:44","CT003:7:52","CT003:7:75","CT003:7:96","CT003:8:25","T001:8:49","T001:8:76","T001:9:36","T001:9:73","T001:10:21","T001:12:7","T013:12:14","T001:14:7"]	-
 test/moduller/ana_glob.kem	7da5b547079fdcf82ddbdfd4b05696b020d1fd13283d1ea00676fec48f4d7772	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["glob_mod"]}
 test/moduller/ana_glob_belirsiz_hata.kem	3b83892e3c46b57d6d18a6bdbf37490df37cfd92bd69a04b770c51e9f721708f	ret	1	-	["T042:5:30"]	-
 test/moduller/ana_glob_cakisma_hata.kem	c83d736db58d0ce758552db5571b56da84b903a2c3336f91dd58b83cfd99da51	ret	1	-	["T024:4:1"]	-
@@ -3027,6 +3047,8 @@ test/moduller/geometri.kem	a191fd5ea8185770e4c27184a9082aee51757c41fc9ec22526495
 test/moduller/gizli_generic.kem	62fca4255ae0f645d9977eb0567a2613d7c317c3c02f2b1b1b7c1f6c39ef03cd	modül	-	-	["OK"]	-
 test/moduller/gizli_generic_cagiran.kem	d14a0418aef9ecb84dbc27114dbd723cb8303b7bb875cd680659401f12f31322	modül	-	-	["CT003:3:67"]	-
 test/moduller/gizli_generic_ic.kem	10b74aa4b7bef27e009f478bae3bb245af57d06881428bbce9504b4fcb5fd3ae	modül	-	-	["OK"]	-
+test/moduller/gizli_hedef.kem	15ec2c575a07bbf25c603aa1b916bf5c93152c877b4becb47cfc980dc0c0d75b	bariyer	-	-	-	{"arm_lfence":0,"csdb":1,"lfence":1}
+test/moduller/gizli_hedef.kem	=	modül	-	-	["OK"]	-
 test/moduller/glob_mod.kem	d6ea157eebe9103ac3aea9d9e65617e3bc5d7d1f0595170bf4f23503eb68bcd9	modül	-	-	["OK"]	-
 test/moduller/glob_mod2.kem	7492cb6cbde8d21fbfa75ed0b9da82a533b03093d89fb2349e44a477c805d36f	modül	-	-	["OK"]	-
 test/moduller/golge_boya.kem	a24fb7dcd9fd8f5274332f91bbc48af1efeff6dcf62442275491856897e2d2bc	modül	-	-	["OK"]	-
