@@ -258,13 +258,21 @@ def ayar_sinama(w,nvme,sata,veri):
         ad = next(ad for ad in fat.get('/AYARLAR') if ad.casefold()==dizin)
         var = next(v for v in fat.get(f'/AYARLAR/{ad}') if v.casefold()==dosya)
         assert fat.get(f'/AYARLAR/{ad}/{var}') == b'tanik'
-    ayar_fiksturu(w,veri,metin+b'klavye=tr-q\n')
+    bozuk = metin+b'klavye=tr-q\n'
+    ayar_fiksturu(w,veri,bozuk)
     with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=ag) as (q,p,ser):
         c = acilis_konsolu(w,q,p,ser)
-        assert b'UYARI ayarlar varsayilan: yinelenen ayar' in ser.read_bytes()
+        # Kurtarma yolu ilk boş yedek adını bildirir. Özgün baytları aşağıda doğrula.
+        uyari = [s for s in ser.read_bytes().splitlines() if b'UYARI ayarlar varsayilan' in s]
+        assert len(uyari) == 1 and b'UYARI ayarlar varsayilan, yedek /ayarlar/ayar0.bak' in uyari[0], uyari
         sonuc = komut(c,'tarih')
         assert b'2026-07-14 09:42:' in sonuc, sonuc
         assert c.sayi('ag_ayar_dns') == 0
+    fat = Fat(veri.read())
+    adlar = {ad.casefold(): ad for ad in fat.get('/AYARLAR')}
+    assert fat.get('/AYARLAR/'+adlar['ayar0.bak']) == bozuk
+    temiz = fat.get('/AYARLAR/'+adlar['sistem.cfg']).splitlines()
+    assert [s for s in temiz if s.startswith(b'klavye=')] == [b'klavye=tr-q'], temiz
     print('DALGA41 KALICI AYARLAR OK', flush=True)
 
 
