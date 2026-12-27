@@ -182,6 +182,12 @@ test/check_korpus/tc162_01_generic_vektor_neg_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc163_01_vektor_alanli_literal_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc164_01_birlesme_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc165_01_vektor_dizin_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc166_01_ic_ice_generic_literal.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc167_01_generic_serit_sayisi_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc168_01_odunc_alanli_literal_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc169_01_generic_goz_atama.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc169_02_generic_alan_gozu_atama.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc169_03_kendin_atama.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc16_01_e013.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc170_01_yuk_eksik.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc170_03_generic_alici.kem	insan,sonuç	insan,sonuç
@@ -988,6 +994,7 @@ test/kural_korpus/V020_vek_indis_hatali_1.kem	kural	kural
 test/moduller/ad2/takma_a.kem	insan,sonuç	insan,sonuç
 test/moduller/ad2/takma_b.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_ad_cakisma_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_adas_generic_red.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_alan_uyari.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_belirsiz.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_bozuk_mod.kem	insan,sonuç	insan,sonuç
