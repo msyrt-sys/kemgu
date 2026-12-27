@@ -43,10 +43,10 @@ Dalga 101'de ARM64 kanal maskesi kaldırılınca ilk denemede 200.000 iş kayıp
 
 | Makine | Önce, bir kalıcı bağlantı açık | Sonra | Yakalanan TCP kesiti | RST |
 |---|---|---|---:|---:|
-| x86_64 | 32. kısa istekte bağlantı sıfırlandı | 500 kısa ve aynı kalıcıda iki yanıt | 6.805 | 0 |
-| ARM64 | 500 kısa ve aynı kalıcıda iki yanıt | 500 kısa ve aynı kalıcıda iki yanıt | 7.693 | 0 |
+| x86_64 | 32. kısa istekte bağlantı sıfırlandı | 500 kısa ve aynı kalıcıda iki yanıt | 7.007 | 0 |
+| ARM64 | 500 kısa ve aynı kalıcıda iki yanıt | 500 kısa ve aynı kalıcıda iki yanıt | 7.812 | 0 |
 
-x86'da 32 yuva doluysa yalnız sahipsiz ve iki yönde kapanmış bağlar taranır. Okunmamış veri, gönderilecek veri, uçuşta veri veya gönderilmeyi bekleyen ACK varsa bağ korunur. Uygun bağlar arasından dört saniyelik vadesi ilk dolacak olanın yuvası yeniden kullanılır. Normal durumda süre korunur. ARM64'te sorun üremedi. Kâhin yanıtları bayt düzeyinde, açılış ve kapanışları paket kaydında denetler. Bu deney gecikmiş paketlerin her olası sıralamasını kapsamaz.
+Sonuçlar iki alt deneyin aynı sanal makinede çalıştığı son uzun kapıya aittir. x86'daki 32 yuva doluysa yalnız sahipsiz ve iki yönde kapanmış bağlar taranır. Okunmamış veri, gönderilecek veri, uçuşta veri veya gönderilmeyi bekleyen ACK varsa bağ korunur. Uygun bağlar arasından dört saniyelik vadesi ilk dolacak olanın yuvası yeniden kullanılır. Normal durumda süre korunur. ARM64'te sorun üremedi. Kâhin yanıtları bayt düzeyinde, açılış ve kapanışları paket kaydında denetler. Bu deney gecikmiş paketlerin her olası sıralamasını kapsamaz.
 
 Seri istemde Ctrl+C satırı temizler. Açıkça beklenen arka plan işinde yalnız bekleme iptal edilir. Her ikisinde sonuç 130'dur. Kâhin aynı PID'yi süreç listesinde bulur, sonlandırır ve toplar. ARM64 ön plan ELF kesmesinin 143 kuralı bir ve dört vCPU'da ayrıca doğrulandı.
 

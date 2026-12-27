@@ -19,3 +19,8 @@
 
 - 19.56'daki ilk kanal denemesinde ARM64'te maskesiz çalışmayı yalnız veri kaybına bakarak yakalayamadım. 20.02'de `python3 tests/qemu/dalga101_sabotaj.py` iki mimaride geçti. Klasik ve yerleşik kanalların sağlam sürümlerinde sıra, tekrar ve kayıp sayısı sıfırdı. Korumasız dört sürümde yazma anındaki açık kesme görüldü.
 - 20.06–20.08 arası geçici imajlarda Pause, PS/2 ışıkları, dolu halka, Ctrl+C, GOP rengi ve SMP işlemci numarası bozuldu. Altısı da kırmızı verdi. İlk IRQ bozulması sayaç simgesini derlenmiş imajdan kaldırdı. İlk ekran ve hesap denemelerinde ortak `merhaba.elf` eksikti. Bu üç denemeyi kanıt saymadım.
+
+### C tekrarları
+
+- 20.20'de x86 kapanış seçimini mevcut yuva dolaşımına taşıdım. Ek işaretçi, MMIO yazısı veya ayrı bir güvensiz blok gerekmiyor. Uygun aday ancak boş yuva bulunmadıktan sonra doğrudan yeniden kullanılıyor.
+- 20.24–20.25 arasında `make -j1 calistir_kapanis111_uzun` her mimaride tek açılışta G244 ve G246 için geçti. 500 kısa bağlantı sırasında açık bırakılan bağlantı, en son istekten sonra da doğru veriyi döndürdü.

@@ -5169,34 +5169,20 @@ işlev ag_tcp_kur() -> mantıksal {
         ag_tcp_alan=a; ver sk_kur();
     }
 }
-// G244. Boş yer ve büyüme olanağı tükendiğinde, sahipsiz kapanışların
-// en eski vadelisini seç. Normal durumda dört saniyelik koruma aynen sürer.
-işlev ag_tcp_bekleyeni_birak() {
-    güvensiz {
-        değişken aday: tam64=0; değişken vade: tam64=0;
-        değişken i: tam32=0;
-        iken i<ag_tcp_yuva_sayisi {
-            değişken k: tam64=ag_tcp_yuva(i); i=i+1;
-            eğer kem_mmio_oku32(k+576)==5 ve kxm_o64(k+608)==0 {
-                değişken p: *TcpBag=k olarak *TcpBag;
-                değişken son: tam64=tcp_bosaltma_vadesi(&(*p));
-                eğer son>0 ve (aday==0 veya son<vade) { aday=k; vade=son; }
-            }
-        }
-        eğer aday!=0 {
-            kem_mmio_yaz32(aday+576,0);
-            ag_tcp_etkin=ag_tcp_etkin-1; ag_tcp_bitti=ag_tcp_bitti+1;
-        }
-    }
-}
 işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: mantıksal) -> tam64 {
     güvensiz {
-        eğer ag_tcp_alan==0 { ver 0; }
-        eğer ag_tcp_etkin==AG_TCP_COKLU { ag_tcp_bekleyeni_birak(); }
-        değişken i: tam32 = 0;
-        iken i<ag_tcp_yuva_sayisi {
-            değişken k: tam64 = ag_tcp_yuva(i); i=i+1;
-            eğer kem_mmio_oku32(k+576)==0 {
+        eğer ag_tcp_alan==0 { ver 0; } değişken i: tam32 = 0;
+        // G244. Boş bir yuva her zaman öncelikli. Ancak büyüme olanağı da
+        // tükenmişse son turda sahipsiz kapanışların en eski vadelisini kullan.
+        değişken aday: tam64=0; değişken vade: tam64=0;
+        iken i<ag_tcp_yuva_sayisi veya aday!=0 {
+            değişken k: tam64=aday;
+            eğer i<ag_tcp_yuva_sayisi { k=ag_tcp_yuva(i); }
+            i=i+1;
+            değişken tur: tam64=kem_mmio_oku32(k+576);
+            değişken p: *TcpBag = k olarak *TcpBag;
+            eğer tur==0 veya i>ag_tcp_yuva_sayisi {
+                eğer tur!=0 { ag_tcp_etkin=ag_tcp_etkin-1; ag_tcp_bitti=ag_tcp_bitti+1; }
                 // Küçük E1000 halkasında yankının her MSS'si için bir veri ve bir
                 // onay tanımlayıcısı gerekir. İki yuva denetim trafiğine ayrılır.
                 değişken al_boyu:tam32=131072;
@@ -5208,8 +5194,12 @@ işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: man
                 değişken b: TcpBag = tcp_yeni(ip,es,port,ep,(ag_us()*4+ag_tcp_kim*65537)&4294967295,ag_dizi8(k+512),ag_dizi8(k+544));
                 b.olcek_iste=ag_tcp_olcek; b.damga_iste=doğru; b.sack_iste=doğru; b.gecikmeli=ag_tcp_gecikmeli; b.nagle=ag_tcp_nagle; b.canli_ms=ag_tcp_canli_ms; b.canli_son=ag_us()/1000;
                 eğer aktif { tcp_aktif(&değişken b,ag_us()/1000); } değilse { b.durum=TCP_DINLE; }
-                değişken p: *TcpBag = k olarak *TcpBag; *p=b; kem_mmio_yaz32(k+576,uyg olarak tam64);
+                *p=b; kem_mmio_yaz32(k+576,uyg olarak tam64);
                 kxm_y64(k+608,0); kxm_y64(k+616,0); ag_tcp_etkin=ag_tcp_etkin+1; ver k;
+            }
+            eğer ag_tcp_etkin==AG_TCP_COKLU ve tur==5 ve kxm_o64(k+608)==0 {
+                değişken son: tam64=tcp_bosaltma_vadesi(&(*p));
+                eğer son>0 ve (aday==0 veya son<vade) { aday=k; vade=son; }
             }
         } ver 0;
     }
