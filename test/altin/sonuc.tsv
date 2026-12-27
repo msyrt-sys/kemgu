@@ -2741,9 +2741,17 @@ test/moduller/ad2/gen_b.kem	ca6c7b3971c3e6d3a55c22b4239fc47c61a4f2c9110718476aa2
 test/moduller/ad2/iki.kem	db2b79401bcfbea00237645c158f6a4ac4001f23619986569abefad8e8c39f22	modül	-	-	["OK"]	-
 test/moduller/ad2/takma_a.kem	0bf90b0a9a188336e7d5c60c9877430f73ea40fb4aa61d4e0a30c01f43e26c5c	modül	-	-	["T040:1:1"]	-
 test/moduller/ad2/takma_b.kem	ad68bae57faaf26069a8cb144ded778c9908078e11906c4c371befa871199f58	modül	-	-	["T040:1:1"]	-
+test/moduller/adas_ara.kem	b06b4c132efc94ef8cd1c5a134506bb44ddcf988f70d5714cad8dbdf2ab2c0a0	modül	-	-	["OK"]	-
+test/moduller/adas_duz.kem	6566e23efd5a39bf383769711c155382acb8fd3605b2008361648c9108ae72ea	modül	-	-	["OK"]	-
+test/moduller/adas_gozlu.kem	82520611b1fea2b7edff5fe10a565068a47bfa9a5039fd3b6794ecf2801e411a	modül	-	-	["OK"]	-
+test/moduller/adas_yayin.kem	048587047f9402b5606e1b199329d7b331a77df9b1e825da916631860e8e898e	modül	-	-	["OK"]	-
 test/moduller/ana_ad_cakisma.kem	8bf35196cc01a335ceec138223d9eb191a558461c0bca52b08b97f4583d23d8f	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["K$ad2$bir","K$ad2$iki","ad2"]}
 test/moduller/ana_ad_cakisma_hata.kem	c2ec5c09dd30471feb7c37c6d79c3d0d75a396ececeb96ec8ce60ea47d775e23	ret	1	-	["T001:7:33","T001:8:28","T001:9:5","T030:10:28"]	-
 test/moduller/ana_ad_generic.kem	8a8db46efae55afbc4a72bf1ba5a7aa1497cbc0621cee3747063194bc93b5e70	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["ad2"]}
+test/moduller/ana_adas_generic.kem	6bdca8a0ae942f95a0dd9c4340e8992b84b1868133de1bb1591f604c86c28f38	bariyer	-	-	-	{"arm_lfence":0,"csdb":8,"lfence":8}
+test/moduller/ana_adas_generic.kem	=	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["adas_ara","adas_duz","adas_gozlu","m"]}
+test/moduller/ana_adas_generic_red.kem	5d3fea52f0b20d304c918869c1edba860b0e80a0fd2e0d74a605104fb4f2d68b	bariyer	-	-	-	"ret"
+test/moduller/ana_adas_generic_red.kem	=	ret	1	-	["CT003:19:20","CT003:20:15","CT003:21:20","CT003:22:20","CT003:23:20","CT003:24:22","CT003:25:10","CT003:26:10","CT003:27:11","CT003:28:41","CT003:29:31","CT003:30:10","V001:31:22","V001:32:17"]	-
 test/moduller/ana_alan_uyari.kem	91b94e1674488fbcf591e63bd91643b1b30a0e843bd3f2cb2b4f17ba10f11e27	ret	1	-	["T045:6:42","T045:7:17","T045:8:19"]	-
 test/moduller/ana_alias.kem	202c62fb4a5905b5a0ed3b4d847801ad44e3bf2733184f7bc122eb9a1e94d8cb	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["mat"]}
 test/moduller/ana_ayni_dosya_iki_yol.kem	a133b3b8e9e2eae006be493a27f4a64293a37d280534909bfcf41789d375ceeb	çalışma	4	boş	[]	{"tanı":["OK"],"önek":["d1069"]}

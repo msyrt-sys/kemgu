@@ -1196,7 +1196,7 @@
       `ver bs(1)` (üçü clang reddi), `eşleş bs(1) { .. }` (codegen hatası). Ya birim değer oralarda da taşınmalı ya da tanı verilmeli.
 - [ ] G162 [S] (D-1100 sırasında ölçüldü, eski) generic işlevde `vektör<T, 3>` V002 almıyor (somut `vektör<tam32, 3>` alıyor).
 - [ ] G163 [S] (D-1103 sırasında ölçüldü, eski) `yapı R<T> { r: &Dizi<T>; }` için annotasyonsuz `R { r: &d }` reddediliyor (önce T001, şimdi T014): `tn_t_karsiligi` ödüncün içine inmiyor.
-- [ ] G164 [S] (D-1100 sırasında okundu, ÖLÇÜLMEDİ) `goz_*` çizgesinin anahtarı işlevin yalın adı: iki modülde aynı adlı generic işlev varsa birinin gözlemi ötekine yazılıp yanlış CT003/V001 verebilir.
+- [x] (✓ D-1151) G164 [S] (D-1100 sırasında okundu, ÖLÇÜLMEDİ) `goz_*` çizgesinin anahtarı işlevin yalın adı: iki modülde aynı adlı generic işlev varsa birinin gözlemi ötekine yazılıp yanlış CT003/V001 verebilir.
 - [ ] G220 [S] (D-1150 sırasında ölçüldü, eski) `işlev f<T>(x: Dizi<Dizi<T>>)` çağrısında `f([[P { v: h }], [P { v: h }]])` yanlış T013 alıyor: iç içe dizi literalinin öğesi generic yapı ya da `çeşit` literali.
 - [x] G134 (✓ D-1100…D-1103) [M] (D-1076 sırasında görüldü, eski) generic `vektör<T, N>` imzasında T'nin vektör elemanı olabileceği çağrıda sorulmuyor: `g<T>(x: T) -> vektör<T, 4>`
       metin ya da `sabitsüre<..>` ile özelleşebiliyor; ikincisinde `vektor_eleman` sonucu gizli sayılmıyor (CT001 kaçar). Ayrıca `değişken x = dizi_yaz(..)` gibi
@@ -6597,3 +6597,8 @@
   doğrudan bağlanan `I { a: h, b: s }`. Çıplak sayı en zayıf kanıt oldu: `C2::V(1, g)` artık C2<tam64> (önce `g` sessizce 7'ye kırpılıyordu).
   Aynı sınıftan üretici kusuru: `için q: [P { v: g }, P { v: 5 }]` ve `[..][1].v` 4 baytlık öğeyi 8 baytlık gözeye kopyalıyor, çöp okuyordu; literal artık ilk öğenin tipine bağlanır.
   `r = <generic yapı>` (r: `&değişken`) T001 oldu: somut tipte de öyleydi, kabul edilen biçim clang'da düşüyordu. Depodaki `.kem` dosyalarının kararı değişmedi. Örnekler: tc164_01 (40 red), cg_birlesme (42).
+- 2026-12-27 D-1151 (G164, H3): gözlem çizgesi (`goz_*`) işlevi tam yoluyla anıyor. Ölçüm (35 modül biçimi: düz, takma ad, seçili alım, `genel kullan`, iç modül, alt dizin, turbofish, metot): aynı adlı
+  işlevlerin gözlemi birbirine yazılıyordu, ama hep YANLIŞ RET yönünde (`ga::bak` T'yi karşılaştırıyorsa `gb::bak(s)` da CT003, `gd::serit("a")` da V001 alıyordu); kaçak yoktu. Anahtar artık
+  `<modül yolu>.<iç yol>.<ad>|T`. Yanlış giden: ilk sürüm seçili alınan işlevin turbofish çağrısında (`kullan m::{f}`, `f::<sabitsüre<tam32>>(s)`) tablo adını kullanıp KAÇIRIYORDU; elle yazılan 35
+  biçimde yoktu, `calistir_modul_cifti` yakaladı. Artık çağrının çözülmüş adı kullanılıyor ve biçim korpusta.
+  Örnekler: ana_adas_generic (42), ana_adas_generic_red (12 CT003, 2 V001).

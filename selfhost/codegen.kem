@@ -18212,7 +18212,7 @@ işlev arite_arg_kontrol(p: &değişken Ayr, idx: tam32, fad: metin, cad: metin)
             kontrol_dugum(p, tfn);
             eğer tip_node_lin_ic(p, tfn) { sekil_hata(p, tfn, "LR002"); }   // [D-1027]
             eğer (p.gz_iz > 0) ve (tj < dizi_al(p.fg_gs, tfg)) {   // [D-1029]
-                goz_bagla(p, idx, goz_ad(p, dizi_al(p.fg_ad, tfg), yanlış, dizi_al(p.gp_ad, dizi_al(p.fg_gb, tfg) + tj)), tam_tip(p, tfn));
+                goz_bagla(p, idx, goz_ad(p, fad, yanlış, dizi_al(p.gp_ad, dizi_al(p.fg_gb, tfg) + tj)), tam_tip(p, tfn));
             }
             tj = tj + 1;
         }
@@ -26766,16 +26766,22 @@ işlev lin_atama(p: &değişken Ayr, idx: tam32, hedef: tam32, deger: tam32, tem
 }
 // [D-1027] Tip parametresi lineer tip ALAMAZ: generic gövde `x: T`yi kopyalayabilir ya da düşürebilir ve `T`
 // lineer sayılmadığından gövdede hiçbir kural sorulmaz.
+// [D-1151] Çizgenin düğümü işlevin TAM yoludur (`ga.bak|T`): yalın adla `gb::bak` da `ga::bak`ın gözlemini taşıyordu. Bu dosyada
+// tanımlı işlevin anahtarı dosya içidir, başına modülün yolu gelir; içe aktarılanınki çözülmüş tam yoldur.
 işlev goz_ad(p: &değişken Ayr, key: metin, metot: mantıksal, t: metin) -> metin {
-    değişken k: metin = nokta_son(key);
-    eğer metot { k = metin_birlestir(metin_birlestir(nokta_son(nokta_onek(key)), "."), k); }
+    değişken k: metin = key;
+    eğer metot { k = metin_birlestir(metin_birlestir(nokta_son(nokta_onek(key)), "."), nokta_son(key)); }
+    değilse {
+        değişken fi: tam32 = fg_bul(p, key);
+        eğer fi >= 0 { eğer dizi_al(p.fg_nd, fi) >= 0 { k = mangle(p.kim_dosya, dizi_al(p.fg_ad, fi)); } }
+    }
     ver metin_birlestir(metin_birlestir(k, "|"), t);
 }
 // İçinde bulunulan işlevin `t` tip parametresi.
 işlev goz_ben(p: &değişken Ayr, t: metin) -> metin {
     değişken ad: metin = dizi_al(p.a_deg, p.aktif_fn);
     değişken u: tam32 = metot_uyg_hep(p, p.aktif_fn);
-    eğer u < 0 { ver goz_ad(p, ad, yanlış, t); }
+    eğer u < 0 { ver metin_birlestir(metin_birlestir(mangle(p.kim_dosya, mangle(p.kps_yol, nokta_son(ad))), "|"), t); }
     ver goz_ad(p, metin_birlestir(metin_birlestir(uyg_anahtar(p, u), "."), nokta_son(ad)), doğru, t);
 }
 // `n` değeri gözleniyor (karşılaştırma, bölme, kaydırma miktarı, indeks): tipi `T` ise işlev T'yi gözler.

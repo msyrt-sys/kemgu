@@ -1,0 +1,7 @@
+// Kendi `bak`ı gözlemez; `gozle` öteki modülünkini çağırır.
+kullan adas_gozlu;
+işlev bak<T>(x: T) -> T { ver x; }
+modül ic { genel işlev bak<T>(x: T) -> tam32 { eğer x == x { ver 1; } ver 0; } }
+genel işlev gozle<T>(x: T) -> tam32 { ver adas_gozlu::bak(x); }
+genel işlev icten<T>(x: T) -> tam32 { ver ic::bak(x); }
+genel işlev gecir<T>(x: T) -> T { ver bak(x); }
