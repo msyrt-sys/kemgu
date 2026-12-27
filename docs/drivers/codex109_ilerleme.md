@@ -183,3 +183,19 @@ yeniden yapılmadı. Haritaların tek seferde yenilenmesi kapanışa bırakıld�
   `query-kvm` 41/41 kapalı, x86 için yalnız TCG mevcut.
 - 01.14 · `calistir_arm_ilk109` bir ve dört vCPU'da toplam 40 ilk
   pencere ve 80 tuş doğruladı. Yükten dolayı süre ÖLÇÜLEMEDİ.
+- 01.14 · `olcum104_iki_mimari`, eşlik ve kayıt denetimi tekrar
+  geçti. Üç uzak dalın da güncel olduğu doğrulandı.
+- 01.15 · `make -j1 uretilenler_yenile` 65 dosyadan yalnız
+  `belgeler/KAPI_YUZEY_HARITASI.md` ve `tools/kapi/surucu_kapilari.tsv`
+  dosyalarını güncelledi. QEMU'suz PATH ile
+  `make -j1 calistir_uretilenler` geçti, yeni ARM ölçümü ATLANDI dedi.
+- 02.05 · `make -j1 test_secili TABAN=origin/main` 45 hedefle geçti.
+  A–E sırasında eski haritalara takılan üç kapı da geçti. Koşucu
+  birim sınamaları bir CPU ile çalıştı. Bütçe, bellek ve kapı kayıt
+  denetimleri başarılı. Temiz klon yine iki yönetici ve bir aygıt
+  bloğunu atladı.
+- 02.06 · `make -j1 calistir_kapi_kayit calistir_uretilenler
+  calistir_chatgpt_kopru lint` geçti. 914 kapı, 65 güncel dosya,
+  dil kartı ve 322 test. Son fetch sonrasında ana dal `d1728817`.
+  49 dosyalık fark kapsam içinde, görev dosyası `f634f0dd` ile aynı.
+  Tam takım, geniş takım ve toplu dayanıklılık hedefleri çalıştırılmadı.
