@@ -9,10 +9,10 @@ from time import monotonic, sleep
 
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK/'tools/g6'))
-from masaustu_oyna import baglan
 sys.path.insert(0, str(KOK/'tools'))
 from yuk.kabul_turu import alan, komut, dogrula
 from yuk.kabul_egilim import egilim
+from yuk.seri108 import baglan, Kopma
 
 DOSYA = 'h107.txt'
 ICERIK = 'kemgu107'
@@ -96,22 +96,61 @@ def karar(kayit, dakika):
     return dict(durum='KIRMIZI' if sorun else 'YEŞİL', dakika=dakika, sorun=sorun, egilim=sonuc)
 
 
+def tekrar(islem):
+    for _ in range(3):
+        try:
+            return islem()
+        except Kopma:
+            continue
+    raise ConnectionError('Seri bağlantı kararsız')
+
+
+def sunucular(s):
+    ps = komut(s, 'ps')
+    return [int(pid) for pid in re.findall(rb'^(\d+) \S+ SUNUCU\.ELF ', ps, re.M | re.I)]
+
+
+def hizmet_ac(s):
+    # Yanıtı yitmiş başlatmayı tekrarlamadan önce yeni PID'yi ara.
+    if tekrar(lambda: sunucular(s)):
+        raise ValueError('Kabulden önce çalışan sunucu var')
+
+    def ac():
+        pidler = sunucular(s)
+        if not pidler:
+            return baslat(s)
+        pid, = pidler
+        olc(s, pid)
+        return pid
+    return tekrar(ac)
+
+
+def hizmet_kapat(s, pid):
+    def kapat():
+        if pid in sunucular(s):
+            komut(s, f'oldur -SONLANDIR {pid}')
+        komut(s, 'sistem durum', b'KAYNAK surec fd soket 0 0 0\n')
+        if DOSYA.upper().encode() in komut(s, 'ls /ram').upper():
+            komut(s, 'sil /ram/'+DOSYA)
+    tekrar(kapat)
+
+
 def kos(s, adres, dakika):
-    pid = baslat(s)
+    pid = hizmet_ac(s)
     try:
         # İlk ELF yükleme ve kabuk geçmişinin sabit maliyeti örneklerin dışında.
         for tur in (-1, 0):
-            yuk(s, tur)
-            olc(s, pid)
+            tekrar(lambda: yuk(s, tur))
+            tekrar(lambda: olc(s, pid))
         bas = monotonic()
         kayit = []
         for tur in range(1, dakika+1):
             sleep(max(0, bas+60*tur-monotonic()))
             istek(adres)
             if tur % 10 == 0:
-                yuk(s, tur)
-            r = olc(s, pid)
-            r.update(tur=tur, sn=monotonic()-bas, pid=pid)
+                tekrar(lambda: yuk(s, tur))
+            r = tekrar(lambda: olc(s, pid))
+            r.update(tur=tur, sn=monotonic()-bas, pid=pid, kopma=getattr(s, 'kopma', 0))
             print(json.dumps(r), flush=True)
             if r['sn'] >= 60*(tur+1) or (kayit and r['ms'] <= kayit[-1]['ms']):
                 raise ValueError('Dakika kaçtı veya konuk saati geri döndü')
@@ -122,7 +161,7 @@ def kos(s, adres, dakika):
             raise ValueError('Kaynak eğimi '+str(deger['sorun']))
         return kayit
     finally:
-        durdur(s, pid)
+        hizmet_kapat(s, pid)
 
 
 if __name__ == '__main__':
