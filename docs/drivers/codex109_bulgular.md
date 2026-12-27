@@ -40,10 +40,6 @@ resim sohbet ssh ssh-anahtar sunucu tablo teshis tftp tls yilan`
 Bu tablo ilk işlemlerin envanteridir. Tüm menü seçeneklerinin ve
 kısayolların ayrı ayrı bu koşumda uygulandığını göstermez.
 
-## 1.0 sonrası
-
-Fiziksel kart, gerçek disk ve dış ağ deneyi yapılmadı.
-
 ## G80 ve G190
 
 Dalga 83'ün [girdi tablosu](codex83_tekrar.tsv) ile güncel tariflerin
@@ -70,3 +66,61 @@ atlanan kapı, 0 tüm parçalar başarılı anlamına gelir. Bir sonraki çalı�
 kırmızı ve atlananları yeniden dener. Sonuçlar ve tekil günlükler
 `build/genis109/<commit>/sonuc.tsv` yanında tutulur. POSIX kilidi iki
 koşucunun aynı anda aynı çalışma ağacına yazmasını önler.
+
+## H8 · Olumsuz kurulum denemeleri
+
+`calistir_kurulum_qemu` USB'de ağ aygıtını, VGA'yı ve i8042'yi
+kapatır. xHCI'ye yalnız kurulum belleği bağlıdır. Seri kabuk
+`echo seri-ok` komutunu çalıştırır. PXE'de ilk değişken KGU imzasının
+ilk baytı, ikinci deneydeki tek değişken 512 yerine 128 MiB RAM'dir.
+Kılavuzdan okunan beş satır gerçek seri çıktıda aranır. İmza ve bellek
+hatalarında denetim hata anına kadardır. Sonraki firmware denemelerini
+ya da grafik yazı tipini ölçmez.
+
+OVMF ekransız çalışırken EFI konsolunu seri porta yönlendiriyor.
+Önek, açıklama ve satır sonu ayrı yazıldığında iki önek ve bitişik iki
+açıklama geldi. İmza uyarısını tek satırda göndermek bunu düzeltti.
+
+## H6 · Kaynak azaldığında
+
+`calistir_hata109` canlı imajda 18, kurulu USB imajının yazma
+katmanında iki pencereyi açar. Her pencereyi başlık pikselleriyle,
+kapanışını ana terminal bölgesiyle doğrular. Arka plan işi 4 MiB
+belleğin her sayfasına yazar. İşin kendi sayfa tablolarıyla birlikte
+3.594 çerçeve eksilir ve iş bitince geri gelir. Bu, kullanılabilir
+bellekte ölçülmüş bir azalmadır. Ayırıcıyı tüketme sınaması yapılmadı.
+
+Her pencerede geçici dosya silinir. Görüntüleyici, arşiv ve LLVM IR için
+açık belgenin kaynağı da silinir. Görüntüleyici aynı pikselleri korur.
+Yazma sınırı canlı sistemde sekiz, kurulu sistemde 4.096 sayfadır.
+Bir fazla yazma hata döndürür, önceki dosya değişmez. Düzenleyici
+kullanıcıya yer açmasını söyler, kapatmayı reddetmek metni korur.
+Yeniden kaydedilen metin kabuktan okunur. Diğer pencerelerde
+gözlenen yazma hatası kabuk iletisidir.
+
+## H5 ve H7 · Ağ ve çok çekirdek
+
+`calistir_ag109` ile `calistir_arm_ag109` QMP üzerinden hattı
+konuk başlamadan kapatır. DHCP isteğini, kirayı yenileme isteğini,
+TCP üzerinde GET'i ve gövdenin ilk 16 KiB'ını geçen ACK'i gerçek
+paket akışında bekler. Kopmadan sonra DHCP tekrar elle başlatılmaz.
+Kısa kesintide TCP yeniden iletebilir. İndirme açık hata döndürürse
+sonraki indirme yine tam boyda olmalıdır. Son dosya QEMU kapandıktan
+sonra bağımsız FAT okuyucusuyla karşılaştırılır. x86_64 aktarımı 1 MiB,
+ARM64 seri kabuğunun 64 KiB akış sınırı için aktarım 60 KiB'tır.
+
+ARM64 için e1000e yolu QEMU virt, `highmem=off`, tek 8086:10d3
+ve aygıt ağacındaki düşük ECAM penceresiyle sınırlıdır. Virtio varsa
+önceliğini korur. Etkin başka bir PCI bellek aygıtında, farklı BAR
+boyunda veya uygun olmayan adreste Intel halkası kurulmaz. QEMU
+82574L emülasyonu fiziksel I219 doğrulaması sağlamaz.
+
+`calistir_arm_yanki109` aynı dört vCPU ve iki hesap işiyle AP
+beklemesindeki yoklamayı kaldıran imajı ve olağan imajı çalıştırır.
+İki ayrı AP'nin iş sayaçları artarken BSP seri girişe yanıt verir.
+Geri silme ve komut çıktısı da karşılaştırılır. Ekran ile kayıt
+güncellemesi AP dönüşünden sonra yapılır. Ölçüm seri tuş yankısıdır.
+
+## 1.0 sonrası
+
+Fiziksel kart, gerçek disk ve dış ağ deneyi yapılmadı.

@@ -13,6 +13,8 @@ from arm_ramfb_kahin import kabuk_ac
 from bekle import bekle
 from dalga12_kahin import boot
 from dalga12_fat import Fat
+from dalga35_arm_omur_kahin import canli
+from dalga42_saglam_kahin import bolge_kullanimi
 from dalga43_arm import veri_fat
 from dalga43_surec import cekirdek_derle, CEKIRDEK
 from kabuk100 import seri_komut
@@ -168,7 +170,34 @@ def sanal(w, model, arm, adet, img=IMG):
                     assert sk and not any(bellek(q, w, sk, 32*1024)[::1024])
                     bos = sayac(q, w, sim['ael_bos'])
                     assert bos == 3584 and not sayac(q, w, sim['ael_dolu'])
-                    return bos, 0
+                    # Geçici bölge 64 KiB adımlarla büyür. Yalnız kabuğun
+                    # doğal tahliyesinden hemen sonraki iş dağıtımını ölç.
+                    alan = sim['kem_tah_aktif_R']
+
+                    def an(tam=False):
+                        def oku(a, n):
+                            return bellek(q, w, a, n)
+
+                        q.call('stop')
+                        try:
+                            if not sayac(q, w, sim['av_ap_satir']):
+                                return None
+                            r = sayac(q, w, alan)
+                            if not tam:
+                                return r
+                            return (r, canli(q, w, sim), bolge_kullanimi(oku, sim['kem_global_bolge']))
+                        finally:
+                            q.call('cont')
+
+                    ilk = bekle('ARM iş dağıtımı', an, sure=8, aralik=.002)
+                    for _ in range(32):
+                        for _ in range(20):
+                            c.komut('ag durum')
+                        r = bekle('ARM iş dağıtımı', an, sure=8, aralik=.002)
+                        if r != ilk:
+                            _, heap, genel = bekle('ARM iş dağıtımı', lambda: an(True), sure=8, aralik=.002)
+                            return bos, heap, genel
+                    raise AssertionError('ARM kabuk bölgesi tahliye edilmedi')
                 dene(t, q, lambda cmd: c.komut(cmd, sure=60), kaynak, True, len(veri), adet)
             fat = veri_fat(w/'vm/disk.img')
         else:
