@@ -52,3 +52,22 @@
 Her iki mimarinin ölçüm ELF'leri bu koşuda derlendi. x86 çekirdek imajı önbellekteydi. Süreler bu makinedeki örneklerdir. Toplam ek süre 60 saniyenin, bellek tarifinin ek süresi 40 saniyenin altında kaldı. Ortak derlemeyi de içeren bağımsız çalıştırmada bu süreler aşılabiliyor. Net bir sınır koymak için konuk işini yarıda kesmedim.
 
 `test_tumu`, `test_surucu_genis` ve `test_dayaniklilik` çalıştırılmadı. Seçicinin tam takıma yönlendirdiği durumlarda yalnız bölüm hedefleri çalıştırıldı.
+
+## A · Kapanış tablosu
+
+Sekiz kapıda 40/40 geçiş. Sütunlar iş numarasına göre, saniye cinsinden kapı süreleridir. Kuyruk sırası nedeniyle hesap kapısının 4 numaralı işi 5'ten sonra bitti. 21.11.52'de son iş tamamlandı. Her biri `make -j1 <kapı>` ile koşuldu. İç içe QEMU havuzları tek işçiyle sınırlandı.
+
+| Kapı | 1 | 2 | 3 | 4 | 5 |
+|---|---:|---:|---:|---:|---:|
+| `calistir_bm_x86_klavye16` | 220.75 | 242.27 | 237.18 | 233.87 | 222.44 |
+| `calistir_bm_x86_cok_surec_hesap` | 140.43 | 276.22 | 138.75 | 139.36 | 125.57 |
+| `calistir_x86_erken_gop` | 75.63 | 74.69 | 61.08 | 58.17 | 54.38 |
+| `calistir_bm_x86_ps2_irq` | 280.59 | 295.59 | 249.46 | 252.78 | 256.58 |
+| `calistir_bm_x86_disk` | 524.64 | 517.11 | 537.36 | 517.34 | 519.64 |
+| `calistir_bm_x86_ekran_fare_bolum_ps2` | 270.00 | 269.31 | 257.66 | 261.01 | 264.10 |
+| `calistir_bm_x86_smp_surec_hesap` | 130.98 | 131.13 | 134.03 | 146.29 | 132.50 |
+| `calistir_bm_x86_es101` | 53.50 | 63.73 | 51.18 | 48.80 | 48.84 |
+
+Beş ömür deneyi de 100.000 iş sonunda 200.021 konuk kesmesi ve sıfır canlı iş bildirdi. Süreler 16,14, 13,82, 13,22, 15,53 ve 15,85 saniyeydi. QMP, seri kayıt ve bekleme kanıtları bulgular belgesinde.
+
+Bu seri ortak yardımcı devreye girdikten sonra diğer bölümlerle birlikte yürüdü. İlk turlarda kısa duraklama eşiğinin son ayarı, xHCI devir denetimi ve TCP değişiklikleri henüz tamamlanmamıştı. Turların tamamında bit düzeyinde aynı çekirdeğin veya sabit 50–70 yükün kullanıldığı sonucu çıkarılamaz. Paylaşımlı ortamda başlatılan işlerin bazılarında yük ortalaması 30'lara indi. Son disk ve klavye işleri 56,14 ortalama ile başladı.
