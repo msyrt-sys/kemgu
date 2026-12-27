@@ -6618,7 +6618,10 @@
   SESSİZCE adres karşılaştırıyordu (`[1] == [1]` yanlış). İleti ne yapılacağını söyler (alanları tek tek / döngüde / `eşleş` / `vektor_esit`). Generic gövdedeki `==` çağrının
   bağladığı tiple sorulur: "'icerir' iceride karsilastiriyor, T = K". Yüksüz çeşit tek sayıdır, `==` serbest (generic'te de). D-1185'in ayrı kuralı (T003) bununla birleşti: tekkez, görev,
   kanal ve yetki de T053. Düzenek D-1029'un gözlem çizgesi ("e:g|T"); çizge artık her programda açık. Düğümler D-1151'in tam yolu; ayrı konum
-  anahtarı denendi ve silindi: adaş yapıların tip adı zaten modülüyle ayrıldığı için metotlar da karışmıyor (ana_d1162_adas_metot; bozma sessizdi). Modülün kayıtları metinle taşınır.
+  anahtarı denendi ve silindi: adaş yapıların tip adı zaten modülüyle ayrıldığı için metotlar da karışmıyor (ana_d1162_adas_metot; bozma sessizdi). Bellek: modülün kayıtlarını metin
+  olarak döndürmek modülün belleğini kapatmıyordu (D-943; kabukta `--check` 87 → 205 MB, `calistir_derleme_olcum` yakaladı). Modül denetimi yine sayı döndürür: hangi istek sınıfında
+  kaydı var (`goz_maske`). Programda hem isteği hem çağrısı olan sınıfta kaydı bulunan modül sonda bir kez daha denetlenir. Tepe 88 MB.
+  Bozma: alma · istek · çağrı · aktarım bitleri → ana_d1162_cesit_hata, ana_adas_generic_red; tanılı modülün maskesini sıfırlamak yalnız fazladan denetimi önler (çıktı değişmez).
   Tarama: 4180 `.kem` (gömülü korpus dâhil) ve birleşik çekirdek; tanısı değişen eski dosya yalnız tc171_05 ve p1_02, ikisi de red örneği.
   Değişmeyen: `*T`, `&T` adres; `metin` tipli tutamaçlar (kilit, dosya) İÇERİK karşılaştırır (G227).
   SABOTAJ (her satır tek tek bozuldu): çeşit ayrımı iki yönde · tekkez · tutamaç · yapı · `Dizi` · işlev · `seçimlik`/`sonuç` · vektör · kanca · "e:" · aktarım → tc166_01/02, tc171_05/06,

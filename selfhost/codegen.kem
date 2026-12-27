@@ -454,7 +454,7 @@ yapı Ayr {
     ku_kim: Dizi<metin>; ku_tak: Dizi<metin>; ku_ad: Dizi<metin>; ku_yol: Dizi<metin>; ku_nok: Dizi<metin>;    // `kullan`: kapsam · bağ adı · seçili ad ("" modülün kendisi) · yol (`a::b`) · noktalı yolu (`a.b`)
     kuk_k: Dizi<tam32>; kuk_kap: tam32; kuk_boy: tam32; kuk_snr: Dizi<tam32>; kuk_son: Dizi<tam32>;
     ku_sec: Dizi<tam32>; ku_sat: Dizi<tam32>; ku_sut: Dizi<tam32>;   // seçili/glob biçim mi · `kullan`ın konumu
-    si_kim: Dizi<metin>; mg_kim: Dizi<metin>;
+    si_kim: Dizi<metin>; mg_kim: Dizi<metin>; mg_gz: Dizi<tam32>;   // [D-1162] modülün `goz_maske`si
     cc_dis: Dizi<metin>;                                             // başka dosyadan gelen çeşitler
     um_ad: Dizi<metin>; um_tam: Dizi<metin>; um_an: Dizi<metin>;     // içe aktarılan `uygula` metotları: `Tip.metot` · hedefin tam tipi · metot anahtarı
     um_cift: tam32;          // [D-1067] başka bir modülün metoduyla çakışan içe aktarım sayısı
@@ -27816,38 +27816,45 @@ işlev goz_coz(p: &değişken Ayr) -> tam32 {
     }
     ver 0;
 }
-// Modülün gözlem kayıtları metin olarak: tanısız modül yalnız bunun için ikinci kez denetlenmez (`modul_govdeleri_denetle`).
-işlev goz_yaz(p: &değişken Ayr) -> metin {
-    değişken l: Dizi<metin> = [];
-    değişken sek: metin = kod_metin(9);
+// İstek sınıfı: 0..3 işleç (`islec_bagla`), 4 şerit, 5 gizli değer.
+işlev goz_sinif(k: metin) -> tam32 {
+    eğer metin_uzunluk(k) < 2 { ver 5; }
+    eğer bayt(k, 1) != 58 { ver 5; }
     değişken i: tam32 = 0;
-    iken i < dizi_boyut(p.goz_k) { dizi_ekle(l, "K"); dizi_ekle(l, sek); dizi_ekle(l, dizi_al(p.goz_k, i)); dizi_ekle(l, kod_metin(10)); i = i + 1; }
-    i = 0;
-    iken i < dizi_boyut(p.goz_a) {
-        dizi_ekle(l, "A"); dizi_ekle(l, sek); dizi_ekle(l, dizi_al(p.goz_a, i)); dizi_ekle(l, sek); dizi_ekle(l, dizi_al(p.goz_b, i)); dizi_ekle(l, kod_metin(10));
-        i = i + 1;
-    }
-    i = 0;
-    iken i < dizi_boyut(p.gzb_k) {
-        dizi_ekle(l, "B"); dizi_ekle(l, sek); dizi_ekle(l, dizi_al(p.gzb_k, i)); dizi_ekle(l, sek); dizi_ekle(l, tam_metin(dizi_al(p.gzb_sat, i) olarak tam64)); dizi_ekle(l, sek);
-        dizi_ekle(l, tam_metin(dizi_al(p.gzb_sut, i) olarak tam64)); dizi_ekle(l, sek); dizi_ekle(l, dizi_al(p.gzb_ek, i)); dizi_ekle(l, kod_metin(10));
-        i = i + 1;
-    }
-    eğer dizi_boyut(l) == 0 { ver ""; }
-    ver metin_agac_birlestir(l);
+    iken i < 5 { eğer metin_baslar(k, metin_kes("e:n:a:k:v:", i * 2, 2)) { ver i; } i = i + 1; }
+    ver 5;
 }
-işlev goz_yukle(p: &değişken Ayr, m: metin, yol: metin) -> tam32 {
-    değişken l: Dizi<metin> = ay_bol(m, 10);
+// Hangi sınıfta kayıt var: bit 0..5 istek (`goz_k`), 6..11 çağrı (`gzb_k`), 12..17 aktarım (`goz_b`).
+işlev goz_maske(p: &değişken Ayr) -> tam32 {
+    değişken m: tam32 = 0;
+    için a: p.goz_k { m = m | (1 << goz_sinif(a)); }
+    için b: p.gzb_k { m = m | (1 << (6 + goz_sinif(b))); }
+    için c: p.goz_b { m = m | (1 << (12 + goz_sinif(c))); }
+    ver m;
+}
+// Tanısız modülün kayıtları denetim bitince bellekten gider (`modul_govde_maske`). Bir sınıfta programda hem istek hem çağrı varsa o sınıfta
+// kaydı olan modül yeniden denetlenip alınır; öteki sınıflar tanı veremez.
+işlev goz_modullerden_al(p: &değişken Ayr) -> tam32 {
+    değişken d: tam32 = goz_maske(p);
+    için m: p.mg_gz { d = d | m; }
+    d = d & (d >> 6) & 63;
     değişken i: tam32 = 0;
-    iken i < dizi_boyut(l) {
-        değişken a: Dizi<metin> = ay_bol(dizi_al(l, i), 9);
-        değişken n: tam32 = dizi_boyut(a);
-        eğer n == 2 { dizi_ekle(p.goz_k, dizi_al(a, 1)); }
-        eğer n == 3 { dizi_ekle(p.goz_a, dizi_al(a, 1)); dizi_ekle(p.goz_b, dizi_al(a, 2)); }
-        eğer n == 5 {
-            dizi_ekle(p.gzb_k, dizi_al(a, 1)); dizi_ekle(p.gzb_sat, metin_tam(dizi_al(a, 2)) olarak tam32); dizi_ekle(p.gzb_sut, metin_tam(dizi_al(a, 3)) olarak tam32);
-            dizi_ekle(p.gzb_mod, yol); dizi_ekle(p.gzb_ek, dizi_al(a, 4));
-        }
+    iken i < dizi_boyut(p.mg_gz) {
+        değişken k: tam32 = dizi_al(p.mg_gz, i);
+        eğer ((k | (k >> 6) | (k >> 12)) & d) != 0 { modul_govde_tanilari_tasi(p, i); }
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev goz_tasi(p: &değişken Ayr, mp: &değişken Ayr, yol: metin) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(mp.goz_k) { dizi_ekle(p.goz_k, dizi_al(mp.goz_k, i)); i = i + 1; }
+    i = 0;
+    iken i < dizi_boyut(mp.goz_a) { dizi_ekle(p.goz_a, dizi_al(mp.goz_a, i)); dizi_ekle(p.goz_b, dizi_al(mp.goz_b, i)); i = i + 1; }
+    i = 0;
+    iken i < dizi_boyut(mp.gzb_k) {
+        dizi_ekle(p.gzb_k, dizi_al(mp.gzb_k, i)); dizi_ekle(p.gzb_sat, dizi_al(mp.gzb_sat, i)); dizi_ekle(p.gzb_sut, dizi_al(mp.gzb_sut, i));
+        dizi_ekle(p.gzb_mod, yol); dizi_ekle(p.gzb_ek, dizi_al(mp.gzb_ek, i));
         i = i + 1;
     }
     ver 0;
@@ -33634,8 +33641,8 @@ işlev kullan_bag_adi(p: &değişken Ayr, c: tam32) -> metin {
 // bitene kadar canlıydı, modul_govdeleri_denetle 98 → 214 MB (tepe). Tanı yoksa (olağan durum) iş biter; tanı varsa
 // eski yol tanıları p'ye taşımak için modülü YENİDEN denetler (tanı dizgileri mp bölgesinde — kopyalanmadan
 // serbest bırakılamaz).
-// Döner: "T" tanı var, "" yok, değilse gözlem kayıtları (`goz_yaz`, D-1029).
-işlev modul_govde_kayit(ic: metin, diz: metin, ay: metin, temiz: metin, gz: tam32, ck: metin, kim: metin, mim: metin, ist: metin) -> metin {
+// Döner: -1 tanı var, değilse gözlem kayıtlarının sınıfları (`goz_maske`; [D-1162] metin dönseydi modülün belleği kapanmazdı).
+işlev modul_govde_maske(ic: metin, diz: metin, ay: metin, temiz: metin, gz: tam32, ck: metin, kim: metin, mim: metin, ist: metin) -> tam32 {
     değişken mp: Ayr = ayr_olustur(ic);
     mp.hedef_mim = mim;   // [D-1062] AS001: varsayılan x86_64 kalıyor, ARM64'te modüldeki `mimari: arm64` reddediliyordu
     mp.alt_modul = 1;
@@ -33647,11 +33654,11 @@ işlev modul_govde_kayit(ic: metin, diz: metin, ay: metin, temiz: metin, gz: tam
     ist_yukle(&değişken mp, ist);
     birim_yollari(&değişken mp);
     değişken mk: tam32 = parse_program(&değişken mp);
-    eğer dizi_boyut(mp.ph_kod) != 0 { ver ""; }
+    eğer dizi_boyut(mp.ph_kod) != 0 { ver 0; }
     mp.gz_iz = gz;
     kontrol_program(&değişken mp, mk);
-    eğer dizi_boyut(mp.th_kod) > 0 { ver "T"; }
-    ver goz_yaz(&değişken mp);
+    eğer dizi_boyut(mp.th_kod) > 0 { ver 0 - 1; }
+    ver goz_maske(&değişken mp);
 }
 // [D-1029] bit 0: programda `sabitsüre` geçiyor; [D-1100] bit 1: vektör geçiyor; [D-1162] bit 2: hep.
 işlev goz_gerek(p: &değişken Ayr) -> tam32 {
@@ -33679,9 +33686,9 @@ işlev modul_govdeleri_denetle(p: &değişken Ayr) -> tam32 {
     p.ist_metin = metin_agac_birlestir(l);
     i = 0;
     iken i < dizi_boyut(p.mg_ic) {
-        değişken m: metin = modul_govde_kayit(dizi_al(p.mg_ic, i), dizi_al(p.mg_diz, i), p.ay_dizin, p.temiz_yol, p.gz_iz, p.ck_metin, dizi_al(p.mg_kim, i), p.hedef_mim, p.ist_metin);
-        eğer metin_esit(m, "T") { modul_govde_tanilari_tasi(p, i); }
-        değilse eğer metin_uzunluk(m) > 0 { goz_yukle(p, m, dizi_al(p.mg_yol, i)); }
+        değişken m: tam32 = modul_govde_maske(dizi_al(p.mg_ic, i), dizi_al(p.mg_diz, i), p.ay_dizin, p.temiz_yol, p.gz_iz, p.ck_metin, dizi_al(p.mg_kim, i), p.hedef_mim, p.ist_metin);
+        eğer m < 0 { modul_govde_tanilari_tasi(p, i); m = 0; }   // kayıtları da alındı
+        dizi_ekle(p.mg_gz, m);
         i = i + 1;
     }
     ver 0;
@@ -33702,7 +33709,7 @@ işlev modul_govde_tanilari_tasi(p: &değişken Ayr, i: tam32) -> tam32 {
     eğer dizi_boyut(mp.ph_kod) == 0 {
         mp.gz_iz = p.gz_iz;
         kontrol_program(&değişken mp, mk);
-        goz_yukle(p, goz_yaz(&değişken mp), dizi_al(p.mg_yol, i));
+        goz_tasi(p, &değişken mp, dizi_al(p.mg_yol, i));
         değişken j: tam32 = 0;
         değişken tbas: tam32 = dizi_boyut(p.th_kod);
         iken j < dizi_boyut(mp.th_kod) {
@@ -34464,7 +34471,7 @@ işlev kontrol_program(p: &değişken Ayr, kok: tam32) -> tam32 {
     bildirim_sinirlari(p);
     py_pas(p);   // [D-1039]
     eğer dizi_boyut(p.rt_node) > 0 { rt_topla(p, kok, ""); rt_pas(p, kok); }
-    eğer p.alt_modul == 0 { goz_coz(p); }   // [D-1029]
+    eğer p.alt_modul == 0 { goz_modullerden_al(p); goz_coz(p); }   // [D-1029]
     kd_pas(p, kok);   // [D-569] kilit disiplini   // D-550: RT tanıları — tip kontrolünden SONRA (C ana.c sırası)
     ver 0;
 }
@@ -34500,7 +34507,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         beklenen_elem_ic: "", son_elem2: "", son_ic: "",
         ck_metin: "", ck_is: "", ck_ad: [], ck_yer: [], ck_gen: [], ck_esy: [], ck_esk: [], ck_ym: [], ck_ya: [], ck_yh: [],
         tn_ad: [], tn_yer: [], tn_gen: [], tn_acik: 0, kim: "", kim_dosya: "", kr_bas: [], kr_son: [], kr_kim: [], kr_dos: [], sr_ad: [], sr_i: 0,
-        mo_yol: [], mo_ic: [], ku_kim: [], ku_tak: [], ku_ad: [], ku_yol: [], ku_nok: [], kuk_k: [], kuk_kap: 0, kuk_boy: 0, kuk_snr: [], kuk_son: [], si_kim: [], mg_kim: [],
+        mo_yol: [], mo_ic: [], ku_kim: [], ku_tak: [], ku_ad: [], ku_yol: [], ku_nok: [], kuk_k: [], kuk_kap: 0, kuk_boy: 0, kuk_snr: [], kuk_son: [], si_kim: [], mg_kim: [], mg_gz: [],
         ku_sec: [], ku_sat: [], ku_sut: [], cc_dis: [], um_ad: [], um_tam: [], um_an: [], um_cift: 0, ly_dis: [], cap_rt: [], rt_dis_yok: 0, glob_d: 0,
         cv_cesit: [], cv_ad: [], cv_pc: [], cv_pb: [], cv_pt: [], cv_ptn: [], cv_pyapi: [], cc_ad: [], cc_node: [], cfz: [],
         lbl: 0, bb_term: 0,

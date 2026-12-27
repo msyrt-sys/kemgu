@@ -2856,7 +2856,7 @@ test/moduller/ana_d1098_hata.kem	6036c219c537eb0cbae40b0a125ae1018120d39800ab662
 test/moduller/ana_d1162_adas_metot.kem	1b2252c893e2ed05880b0c946354eb509c8154020cd285e5a109bfe85a8b3e42	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["Kap","Kap$d1162_kap","d1162_kap"]}
 test/moduller/ana_d1162_adas_metot_hata.kem	816e7d11d22f57ae7af88f6f65c7c6ff661d9475d25c029b4ef77a58d0a8784e	ret	1	-	["T053:11:17"]	-
 test/moduller/ana_d1162_cesit.kem	8faf2f53dc97d796453d7722a821119c21470cd8ad4e88a1786ee0ec7261b2db	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1162_cesit"]}
-test/moduller/ana_d1162_cesit_hata.kem	ee3d669df921b8fc9f9179e0468b8c2e736fa1a645836c9fc25dc20f055bc5c9	ret	1	-	["T053:6:13","T053:7:15","T053:8:17"]	-
+test/moduller/ana_d1162_cesit_hata.kem	120705c7ebc2857d035cbea2b4bc227feb24132672db2be11a34d6d1ec35081f	ret	1	-	["T020:1:33","T053:9:13","T053:10:15","T053:11:17","T053:12:28","T053:13:29"]	-
 test/moduller/ana_d1182_kuresel.kem	436e186ae72a2355e16ea2c2d44c6a145cf11aad286e5f573666c6109e379e7c	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1182_kuresel","yerel"]}
 test/moduller/ana_d1182_kuresel_hata.kem	6721c2bbb1469c28171b4e1880349ccccbfa895bb89fa27a5022cb60d8b77603	ret	1	-	["T041:6:33","T041:7:48","T041:8:38","T022:9:9","T041:9:22","T041:10:25","T041:12:22"]	-
 test/moduller/ana_d1182_secili_hata.kem	70a9ebf33214f1f5f0e1056b110af24844183a380054033ed5c38fbf965d7741	ret	1	-	["T041:2:1","T002:3:42"]	-
@@ -3012,6 +3012,8 @@ test/moduller/d1073/yazi.kem	5f71d918ba70b82cdd9daf1d6a238c50cac05f233078d5a49a0
 test/moduller/d1098_genis.kem	823e17f70e140ed12900ef881e9909ad22b4770408581de84bac334cefe71d54	modül	-	-	["T052:10:5"]	-
 test/moduller/d1162_cesit.kem	2a7a4a79ba702f5f52077504a3979d194c73bddfe683a2d11be8f4477297c77f	modül	-	-	["OK"]	-
 test/moduller/d1162_kap.kem	21117bdc2f129f42a06da86e4ea7eff1e5c0eb39181fd61460c31ba8e8c5497e	modül	-	-	["OK"]	-
+test/moduller/d1162_orta.kem	397776650ddf031ad26415c836237d7534a0eb2e1b833e1d37ab7aac99e62b30	modül	-	-	["OK"]	-
+test/moduller/d1162_tanili.kem	003d0fd3a9a021fed005c618e5c0893401dde42e87f6a0104a7e0029cad39813	modül	-	-	["T020:1:33"]	-
 test/moduller/d1182_kuresel.kem	174822d95a770652fb9e7f548fd00916a18650259ee05b01a1c8dacd08a868ea	modül	-	-	["OK"]	-
 test/moduller/d3_asli_surucu_api.kem	65c6e4feb4d3be93764198a10612d5339e7ff45bc84424cce56b977f0e7a86eb	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["drivers"]}
 test/moduller/d3_c007_api.kem	e5f51fae60807ceb0477ebf516f6aaacc74d3552833534d940c374b915e174ae	modül	-	-	["OK"]	-
