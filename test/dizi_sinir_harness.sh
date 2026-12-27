@@ -457,5 +457,68 @@ done
 [ "$n_ici" = 96 ] || { echo "  🔴 satır içi: $n_ici koşum, 96 beklenir"; fail=$((fail+1)); }
 [ "$fail" = "$h_ici" ] && { echo "  ✅ satır içi erişim: $n_ici koşum (8 öğe biçimi, -O0/-O2)"; pass=$((pass+1)); }
 
+# [D-1137] Aynı biçimler ÇIPLAK hedefte, çekirdeğin çalışma zamanıyla tek birim: satır içi yardımcılar orada da açıktır. Nesne
+# yerlidir; yalnız panik işlevi (gerçekte dönmez) iletiyi yazıp çıkan C karşılığına bağlanır. Tek başına derlenen kaynak çağrı kalır.
+case "$(uname -s)-$(uname -m)" in
+    Linux-aarch64) cm=arm64; cu=aarch64-unknown-none;;
+    Linux-x86_64)  cm=x86_64-none; cu=x86_64-unknown-none;;
+    *) cm=;;
+esac
+if [ -z "$cm" ]; then echo "  ⚠ çıplak satır içi: ELF konağı değil, ATLANDI (Linux koşar)"
+else
+    h_cip=$fail; n_cip=0
+    cat > "$TMP/cip.c" <<'CEOF'
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdint.h>
+void kem_heap_kur(int64_t, int64_t);
+void *kdl_bolge_olustur(void);
+int32_t sec(void *, int32_t, int32_t);
+void kdl_mimari_dizi_oob(int32_t i, int32_t n) { printf("dizi sinir ihlali (i=%d, boyut=%d)\n", i, n); exit(134); }
+static _Alignas(4096) char h[1 << 20];
+int main(int c, char **v) {
+    if (c != 3) return 99;
+    kem_heap_kur((intptr_t)h, (intptr_t)h + (int64_t)sizeof h);
+    int32_t r = sec(kdl_bolge_olustur(), atoi(v[1]), atoi(v[2]));
+    puts("sonra");
+    return r;
+}
+CEOF
+    {
+        cat runtime/kem_heap.kem runtime/kem_dizi_genis.kem
+        printf 'çıplak işlev kem_uart_bayt(c: tam32) { }\nçıplak işlev kdl_panik(m: metin) { iken doğru { } }\n'
+        printf 'çıplak işlev kdl_mimari_dizi_oob(i: tam32, boyut: tam32) { iken doğru { } }\n'
+        grep -av '^işlev main\|^değişken r: tam32 = 0;' "$TMP/ici.kem"
+        printf 'yapı G { a: tam64; b: Dizi<tam32>; c: tam64; d: tam64; e: tam64; f: tam64; g: tam64; h: tam64; j: tam64; k: tam64; l: tam64; m: tam64; n: tam64; o: tam64; p: tam64; r: tam64; s: tam64; t: tam64; u: tam64; }\n'
+        printf 'işlev genis(x: tam64) -> G { ver G { a: x, b: [], c: x, d: x, e: x, f: x, g: x, h: x, j: x, k: x, l: x, m: x, n: x, o: x, p: x, r: x, s: x, t: x, u: x + 1 }; }\n'
+        printf 'işlev al8(i: tam32) -> tam32 { değişken d: Dizi<G> = [genis(1), genis(3), genis(5)]; değişken x: G = d[i]; eğer x.a != 5 veya x.u != 6 { ver 90; } ver dizi_boyut(d); }\n'
+        printf 'işlev yaz8(i: tam32) -> tam32 { değişken d: Dizi<G> = [genis(1), genis(3), genis(5)]; dizi_yaz(d, i, d[0]); eğer d[2].u != 2 veya d[1].u != 4 { ver 91; } ver dizi_boyut(d); }\n'
+        printf 'işlev sec(n: tam32, i: tam32) -> tam32 {\n'
+        for k in 0 1 2 3 4 5 6 7 8; do printf 'eğer n == %d { ver al%d(i); } eğer n == %d { ver yaz%d(i); }\n' $((2*k)) $k $((2*k+1)) $k; done
+        printf 'ver 98; }\n'
+    } > "$TMP/cip.kem"
+    "$KEMGU" --llvm --mimari $cm "$TMP/cip.kem" > "$TMP/cip.ham" 2> "$TMP/cip.err" || { echo "  🔴 çıplak: üretilemedi"; head -5 "$TMP/cip.err"; fail=$((fail+1)); }
+    # Panik gövdesi birimde kalırsa LLVM onu gömer: bildirime çevir, C karşılığı bağlansın.
+    awk -f test/strip_defined_declares.awk "$TMP/cip.ham" | awk '/^define void @kdl_mimari_dizi_oob\(/ {print "declare void @kdl_mimari_dizi_oob(i32, i32)"; atla=1; n++} !atla {print} /^}/ {atla=0} END {exit n != 1}' > "$TMP/cip.ll" ||
+        { echo "  🔴 çıplak: panik işlevi ayrılamadı"; fail=$((fail+1)); }
+    grep -q '^define internal .*@kdl\.al\.y' "$TMP/cip.ll" || { echo "  🔴 çıplak: satır içi yardımcı yok"; fail=$((fail+1)); }
+    "$KEMGU" --llvm --mimari $cm "$TMP/vaka7_heap_gecerli.kem" > "$TMP/cip_tek.ll" 2>/dev/null
+    { grep -q 'call i32 @kdl_dizi_al_tam(' "$TMP/cip_tek.ll" && ! grep -q '@kdl\.' "$TMP/cip_tek.ll"; } || { echo "  🔴 çıplak: çalışma zamanı olmayan birim çağrı biçiminde değil"; fail=$((fail+1)); }
+    for o in O0 O2; do
+        clang -w -target $cu -ffreestanding -fno-pic -ffunction-sections "-$o" -x ir "$TMP/cip.ll" -c -o "$TMP/cip_ham.o" &&
+            llvm-objcopy --weaken "$TMP/cip_ham.o" "$TMP/cip_$o.o" &&
+            clang -w -O1 -fno-pic -no-pie "$TMP/cip.c" "$TMP/cip_$o.o" -o "$TMP/cip_$o" || { echo "  🔴 çıplak -$o: bağlanamadı"; fail=$((fail+1)); continue; }
+        for n in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17; do for i in 2 3 -1; do
+            cikti=$(timeout 10 "$TMP/cip_$o" $n $i 2>&1); rc=$?
+            if [ $i = 2 ]; then [ "$rc" = 3 ] && [ "$cikti" = sonra ]; else [ "$rc" = 134 ] && [ "$cikti" = "dizi sinir ihlali (i=$i, boyut=3)" ]; fi ||
+                { echo "  🔴 çıplak -$o biçim $n i=$i: rc=$rc $cikti"; fail=$((fail+1)); }
+            n_cip=$((n_cip+1))
+        done; done
+    done
+    [ "$n_cip" = 108 ] || { echo "  🔴 çıplak: $n_cip koşum, 108 beklenir"; fail=$((fail+1)); }
+    [ "$fail" = "$h_cip" ] && { echo "  ✅ çıplak hedef satır içi erişim: $n_cip koşum (9 öğe biçimi, -O0/-O2)"; pass=$((pass+1)); }
+fi
+
 echo "=== dizi sınır-güvenliği: $pass/$((pass+fail)) ==="
 [ "$fail" -eq 0 ]
