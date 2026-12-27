@@ -1,0 +1,3 @@
+// RET DRF006 3 61 1108206344
+işlev id<T>(x: T) -> T { ver x; }
+işlev f(k: kanal<tam32>) { değişken a = id(kanal_oluştur(1)); }

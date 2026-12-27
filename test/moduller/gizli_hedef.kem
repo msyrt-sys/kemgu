@@ -1,0 +1,11 @@
+// D-1159, D-1199: ithal işlevin yapı, dizi, çeşit ve gizli parametreleri.
+dışa yapı A { genel x: tam32; }
+dışa çeşit C { Bir(tam32), Iki }
+dışa işlev dizi(v: Dizi<A>) -> tam32 { ver v[0].x; }
+dışa işlev tek(v: A) -> tam32 { ver v.x; }
+dışa işlev gizli(v: sabitsüre<tam32>) -> tam32 { ver ifşa(v); }
+dışa işlev cesit(v: C) -> tam32 { ver 1; }
+dışa işlev gen<T>(q: T, v: Dizi<T>) -> tam32 { ver dizi_boyut(v); }
+dışa işlev al(q: işlev(Dizi<A>) -> tam32) -> tam32 { ver q([A { x: 5 }]); }
+dışa işlev met(v: metin) -> tam32 { ver metin_uzunluk(v); }
+dışa işlev kan(k: kanal<tam32>) -> tam32 { kanal_gönder(k, 2); ver kanal_al(k); }

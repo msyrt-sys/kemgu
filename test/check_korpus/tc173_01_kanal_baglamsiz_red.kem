@@ -1,0 +1,40 @@
+// D-1196 (G224): `kanal_oluştur` her tipe uyuyordu (`s: metin = kanal_oluştur(1)` çöp okur). Kanal beklenmeyen yerde
+// T001 (konumun kodu), öğe tipini hiçbir bağlam vermiyorsa DRF006.
+yapı A { x: tam32; }
+yapı S { a: metin; k: kanal<tam32>; }
+yapı G<T> { v: T; }
+çeşit V { Met(metin), O }
+uygula A { işlev m(&kendin, v: metin) { } }
+işlev f(v: metin) { }
+işlev id<T>(x: T) -> T { ver x; }
+işlev v1() -> metin { ver kanal_oluştur(1); }
+işlev v2() -> Dizi<A> { ver kanal_oluştur(1); }
+işlev v3<T>() -> T { ver kanal_oluştur(1); }
+işlev v4() -> alan<tam32> { ver kanal_oluştur(1); }
+işlev main() -> tam32 {
+    değişken a: A = A { x: 1 };
+    f(kanal_oluştur(1)); a.m(kanal_oluştur(1));
+    değişken b1: metin = kanal_oluştur(1);
+    b1 = kanal_oluştur(1);
+    değişken b2: A = kanal_oluştur(1);
+    değişken b3: seçimlik<metin> = değer(kanal_oluştur(1));
+    değişken s: S = S { a: kanal_oluştur(1), k: kanal_oluştur(1) };
+    s.a = kanal_oluştur(1);
+    değişken d: Dizi<metin> = [kanal_oluştur(1)];
+    dizi_ekle(d, kanal_oluştur(1));
+    d[0] = kanal_oluştur(1);
+    değişken v = V::Met(kanal_oluştur(1));
+    değişken d2 = ["a", kanal_oluştur(1)];
+    // bağlamsız
+    değişken c1 = kanal_oluştur(1);
+    değişken c2 = id(kanal_oluştur(1));
+    değişken c3 = değer(kanal_oluştur(1));
+    değişken c4 = [kanal_oluştur(1)];
+    değişken c5 = alan(kanal_oluştur(1));
+    değişken c6: metin = kanal_al(kanal_oluştur(1));
+    değişken c7 = || kanal_oluştur(1);
+    değişken c8 = || { ver kanal_oluştur(1); };
+    kanal_oluştur(1);
+    kanal_gönder(kanal_oluştur(1), 5);
+    ver 0;
+}

@@ -1,0 +1,3 @@
+// OK 273486448
+yapı K { n: tam32; }
+işlev f(k: kanal<Dizi<K>>, d: Dizi<K>) { kanal_gönder(k, d); }

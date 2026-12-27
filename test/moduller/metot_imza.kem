@@ -1,0 +1,11 @@
+// D-1156 (G221): dışa verilen tiplerin metot imzaları.
+dışa yapı P { genel x: tam32; }
+dışa yapı G<T> { genel v: T; }
+yapı Gizli { x: tam32; }
+dışa çeşit R { Bir(tam32), Iki }
+özellik Oz { işlev oz(kendin, v: P) -> tam32; }
+dışa yapı K { genel n: tam32; }
+uygula K {
+    işlev a(kendin, v: P, s: sabitsüre<tam32>) -> tam32 { ver v.x + kendin.n; }
+    işlev b(&kendin, v: Dizi<P>) -> P { ver dizi_al(v, 0); }
+}

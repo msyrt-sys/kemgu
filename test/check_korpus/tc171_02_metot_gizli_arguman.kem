@@ -1,0 +1,19 @@
+// D-1157 (G221): metodun `sabitsüre<X>` parametresine X olmayan değer verilemez (serbest işlevle aynı kural).
+yapı A { x: tam32; }
+yapı K<Z> { n: Z; }
+özellik Oz { işlev oz(kendin, v: sabitsüre<tam32>) -> tam32; }
+uygula Oz için A { işlev oz(kendin, v: sabitsüre<tam32>) -> tam32 { ver 1; } }
+uygula<Z> K<Z> {
+    işlev s(&kendin, v: sabitsüre<tam32>) -> tam32 { ver 1; }
+}
+işlev f<T: Oz>(x: T) -> tam32 { ver x.oz("a"); }
+işlev bos() { }
+işlev main() -> tam32 {
+    değişken a: A = A { x: 1 };
+    değişken k: K<tam32> = K { n: 1 };
+    değişken d: Dizi<tam32> = [1];
+    a.oz("x"); a.oz(1.5); a.oz('c'); a.oz(doğru); a.oz(a); a.oz(d); a.oz(bos()); a.oz(|| 1);
+    k.s("x"); k.s(8589934592); k.s(a);
+    a.oz(5); a.oz(a.x); a.oz(sabitsüre_olustur(3)); k.s(7);
+    ver 0;
+}

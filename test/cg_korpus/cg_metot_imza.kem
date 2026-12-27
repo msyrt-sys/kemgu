@@ -1,0 +1,35 @@
+// D-1156 (G221): metot imzasında geçerli her tip kaynağı kabul edilir: hedefin ve metodun tip parametresi, sonradan bildirilen
+// tip, modül içi ad, `&kendin`, işlev ve gizli tip.
+yapı K<T> { v: T; }
+uygula<T> K<T> {
+    işlev al(&kendin, x: T, d: Dizi<T>, k: K<T>) -> seçimlik<T> { ver değer(k.v); }
+    işlev uy(kendin, f: işlev(T) -> T) -> T { ver f(kendin.v); }
+}
+uygula K<metin> { işlev boy(&kendin, x: Sonra, c: Renk) -> tam32 { ver metin_uzunluk(kendin.v) + x.n; } }
+uygula Renk { işlev es<U>(&kendin, u: U, d: Dizi<U>) -> sonuç<U, Sonra> { ver tamam(dizi_al(d, 0)); } }
+uygula tam32 { işlev kat(kendin, d: Dizi<Sonra>) -> tam32 { ver kendin * d[0].n; } }
+özellik Oz { işlev oz(kendin, v: sabitsüre<tam32>, s: Sonra) -> Sonra; }
+uygula Oz için Sonra { işlev oz(kendin, v: sabitsüre<tam32>, s: Sonra) -> Sonra { ver s; } }
+modül m {
+    dışa yapı Q { genel n: tam32; }
+    dışa yapı R { genel n: tam32; }
+    uygula R { işlev q(&değişken kendin, v: Q) -> Q { kendin.n = v.n; ver v; } }
+}
+yapı Sonra { n: tam32; }
+çeşit Renk { Ak, Kara }
+işlev main() -> tam32 {
+    değişken k: K<tam32> = K { v: 1 };
+    değişken t: tam32 = 0;
+    eşleş k.al(1, [2], K { v: 10 }) { değer(x) => { t = t + x; } hiç => { ver 1; } }
+    değişken c: Renk = Renk::Kara;
+    eşleş c.es("a", ["dört"]) { tamam(s) => { t = t + metin_uzunluk(s); } hata(e) => { ver 2; } }
+    t = t + k.uy(|x: tam32| x + 1);
+    değişken b: K<metin> = K { v: "abc" };
+    t = t + b.boy(Sonra { n: 4 }, Renk::Ak);
+    değişken iki: tam32 = 2;
+    t = t + iki.kat([Sonra { n: 3 }]);
+    t = t + Sonra { n: 0 }.oz(5, Sonra { n: 6 }).n;
+    değişken r = m::R { n: 0 };
+    t = t + r.q(m::Q { n: 3 }).n + r.n;
+    ver t;
+}
