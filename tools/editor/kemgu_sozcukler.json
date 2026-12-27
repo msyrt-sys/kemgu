@@ -48,7 +48,12 @@
     "özellik": "OZELLIK"
   },
   "tipler": [
+    "BariyerTutamacı",
     "Dizi",
+    "DosyaTutamacı",
+    "KilitTutamacı",
+    "SemaforTutamacı",
+    "SoketTutamacı",
     "bos",
     "boş",
     "dtam16",
