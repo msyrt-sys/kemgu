@@ -1,0 +1,30 @@
+// [D-1260] Özellik parametresinin sınırı varsayılan gövdede kullanılır; [D-1261] alıcı: `dizi_al`, `&`, `*&`, iç içe dizi.
+özellik Cv<T> { işlev c(&kendin) -> T; }
+yapı P { v: tam64; }
+yapı M { s: metin; }
+yapı Z { n: tam32; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula Cv<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+özellik Yalin<X: Cv> { işlev y(&kendin, x: &X) -> tam64 { ver x.c(); } }
+özellik Ust<X: Cv<tam64>, Y: Cv<metin>> { işlev u(&kendin, x: &X, y: &Y) -> tam32 { ver (x.c() >> 33) olarak tam32 + metin_uzunluk(y.c()); } }
+özellik Bag<T, X: Cv<T>> { işlev b(&kendin, x: &X) -> T { ver x.c(); } }
+uygula Yalin<P> için P {}
+uygula Ust<P, M> için Z {}
+uygula Bag<tam64, P> için Z {}
+uygula<U: Cv<tam64>> Yalin<U> için Dizi<U> {}
+özellik Is<T> { işlev e(&kendin) -> T; işlev s(&kendin) -> T { ver kendin.e() + kendin.e(); } }
+yapı G<T> { v: T; }
+uygula<T> Is<T> için G<T> { işlev e(&kendin) -> T { ver kendin.v; } }
+işlev main() -> tam32 {
+    değişken p = P { v: 8589934592 };
+    değişken m = M { s: "abc" };
+    değişken z = Z { n: 1 };
+    değişken x: tam64 = 8589934592;
+    eğer p.y(&p) != x { ver 1; }
+    eğer z.u(&p, &m) != 4 { ver 2; }
+    eğer z.b(&p) != x { ver 3; }
+    eğer [p].y(&p) != x { ver 4; }
+    değişken t = dizi_al([G { v: x }], 0).s() + (&G { v: x }).s() + (*&G { v: x }).s() + dizi_al(dizi_al([[G { v: x }]], 0), 0).s();
+    eğer t != x * 8 { ver 5; }
+    ver 42;
+}

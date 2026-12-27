@@ -6997,3 +6997,11 @@
   ve açık listesinden çıktı; tek başına derlenmeyen `kem_os_x86_kabuk`ta tanımsız adın yanına bir T001 geldi). Birleşik ARM64 ve x86_64 çekirdeğin tanıları ve IR'ı bayt bayt aynı. 31 sabotajın 29'u bir örneği kırmızıya çevirdi;
   ikisi (`bag_lam`, `bag_dizi_yapi_cagri` kapsam dışına bakan eski arama geri konunca) hiçbir şekilde ayırt edilemedi, kalan kod eskisinden kısa.
   `bozma_sapma.tsv`den iki satır düştü: `hata(görev_birleştir)` kolu komşu koldaki yerleşiği, `değişken mmio_oku32 = mmio_oku32(..)` kendi başlatanını artık gizlemiyor (C ile aynı).
+- 2026-12-27 D-1258 (H3, SESSİZ BELLEK HATASI, D-1246'nın getirdiği gerileme; bağımsız inceleme 4): `uygula<U: Yap<U>> Cv<U> için seçimlik<U>` sınırı yalnız `K<U>` hedefinde okunuyordu; `sonuç`, `Dizi`, `G<G<U>>`
+  hedefinde "sınırsız" sanılıp yerelin adresi dışarı kaçıyordu (artık G006), aynı sebeple sınırı sağlamayan argüman da soruluyordu sayılıyordu (artık T030). Örnekler `tc181_01`, `cg_uygula_siniri_hedef`, `ana_d1258_sinir_hata`.
+- 2026-12-27 D-1259 (H3, D-1238'in getirdiği gerileme): arayüzdeki görev kenarı, çözülemeyen takma adlı `o::f`yi dosyadaki adaş `f` sanıyordu; L002 yalnız gövde okununca çıkıyordu. `calistir_arayuz` artık iç modül ile
+  adaş yereli de arayüzden sınar (`ana_d1238_ic`, `ana_d1259_adas_hata`).
+- 2026-12-27 D-1260 (H3, YANLIŞ RET, D-1244'ün getirdiği gerileme): `özellik Ust<X: Cv<tam64>>` varsayılan gövdesinde `x.c()` T007 almaz. Aynı sınır `uygula Ust<M>`da sorulur (T030; öncesinde hiç sorulmuyordu) ve tipleri
+  denetlenir (T011, T048). Örnekler `tc181_02`, `cg_ozellik_parametre_siniri`.
+- 2026-12-27 D-1261 (H3, YANLIŞ RET, D-1245'in kalanı): alıcı `dizi_al([G { .. }], 0)`, `(&G { .. })`, `(*&G { .. })` ya da `kullan(tekkez_olustur(G { .. }))` iken `T` alan değerinden gelir. Örnek `tc181_03`.
+  Ölçüm (D-1258…D-1261): 4331 `.kem`in `--check` sonucu tabanla aynı.
