@@ -29,3 +29,5 @@ lint108:
 	@git diff --check origin/main -- tests/qemu/*108* tests/drivers/mk/108-* test/kapi_haritasi.d/108-* docs/drivers/codex108_* tools/yuk/*108.py tools/kosucu/genis108.py
 	@python3 -B -Werror -c 'import sys, pathlib; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' tests/qemu/*108.py tools/yuk/*108.py tools/kosucu/genis108.py
 endif
+
+include tests/drivers/mk/109-kabul.mk

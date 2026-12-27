@@ -10,6 +10,7 @@ KOK = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(KOK/d) for d in ('tools', 'tests/qemu', 'tests/drivers/uart',
                                      'tests/drivers/disk', 'tests/drivers/ag', 'tools/codex')]
 from yuk.uzun107 import komut, dogrula, alan, karar, baglan, Kopma, tekrar
+from yuk.kabul_egilim import egilim
 from yuk.piksel108 import ILK, IKI, AYAR, GOREV, RESIM, beklenen
 
 
@@ -260,6 +261,8 @@ def kos(s, sure, kip=None):
             raise ValueError('Dakika kaçtı veya konuk saati geri döndü')
         kayit.append(r)
     sonuc = karar(kayit, sure//60)
+    sonuc["gecikme_ms_dakika"] = egilim([r["tur"] for r in kayit],
+                                          [r["gecikme_ms"] for r in kayit])
     print(json.dumps(sonuc, ensure_ascii=False), flush=True)
     if sonuc['sorun']:
         raise ValueError('Kaynak eğimi '+str(sonuc['sorun']))

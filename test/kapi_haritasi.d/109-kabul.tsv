@@ -1,0 +1,3 @@
+tests/drivers/mk/109-kabul.mk	calistir_kapi_kayit calistir_kapi_butcesi calistir_masa108
+docs/drivers/codex109_*	calistir_belge_kapisi
+tests/qemu/sorun109.py	calistir_kurulum_qemu
