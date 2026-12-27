@@ -17,6 +17,7 @@ from pathlib import Path
 import random
 import sys
 
+from ir_isaretle import isaretle
 import sinirli
 
 TAM = {'tam8': (8, 1), 'tam16': (16, 1), 'tam32': (32, 1), 'tam64': (64, 1),
@@ -382,6 +383,8 @@ def kos(a, tohum):
         c = sinirli.kos([a.derleyici, '--llvm', kaynak], 30, stdout=f)
     if c.kod:
         return tohum, c.durum or 'RET', c.hata.decode('utf-8', 'replace')[:150]
+    if a.asan:
+        ll.write_text(isaretle(ll.read_text(encoding='utf-8')), encoding='utf-8')
     c = sinirli.kos(['clang', '-w', *(['-fsanitize=address'] if a.asan else []), '-x', 'ir', ll, '-x', 'none', a.runtime, '-o', ikili, '-lm', '-lpthread'],
                     120, bellek=2*sinirli.BELLEK)
     if c.kod:

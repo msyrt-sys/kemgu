@@ -73,7 +73,9 @@ else
     kirmizi "ölçüm okunamadı"
 fi
 # ASan, her turda tahliye
-if $CC $ASAN_FLAGS -g -w -c "$W/tah.ll" -o "$W/tah_a.o" 2> "$W/a.cc" && \
+cp "$W/tah.ll" "$W/tah_a.ll"
+python3 tools/derleme/ir_isaretle.py address "$W/tah_a.ll" || kirmizi "IR işaretlenemedi"
+if $CC $ASAN_FLAGS -g -w -c "$W/tah_a.ll" -o "$W/tah_a.o" 2> "$W/a.cc" && \
    $CC -std=c11 -g $ASAN_FLAGS -Iruntime test/test_tahliye_dongu.c "$W/tah_a.o" -o "$W/tah_a${EXE}" -lpthread 2>> "$W/a.cc"; then
     KEMGU_TAHLIYE_ESIK=0 timeout 300 $ASAN_RUN "$W/tah_a${EXE}" 1000 > "$W/a.out" 2>&1
     rc=$?

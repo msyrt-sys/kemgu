@@ -14,6 +14,7 @@ import random
 import re
 import struct
 
+from ir_isaretle import isaretle
 import sinirli
 
 TAM = {'tam8': (8, 1), 'tam16': (16, 1), 'tam32': (32, 1), 'tam64': (64, 1),
@@ -1900,7 +1901,9 @@ def yollar(a, d, kaynak, is_dizini, kok, tur):
         ik, h = bagla('O2', [tl], '-O2')
         yield ('O2', 'IR', h, b'') if h else ('O2', *calistir(ik, KEMGU_TAHLIYE_ESIK='0'))
     if 'asan' in tur:
-        ik, h = bagla('asan', [tl], '-fsanitize=address', '-O1')
+        al = tl.with_suffix('.asan.ll')      # [G211] satır içi dizi erişimi yalnız işaretli tanımda denetlenir
+        al.write_text(isaretle(tl.read_text(encoding='utf-8')), encoding='utf-8')
+        ik, h = bagla('asan', [al], '-fsanitize=address', '-O1')
         yield ('asan', 'IR', h, b'') if h else ('asan', *calistir(ik, True, KEMGU_TAHLIYE_ESIK='0', ASAN_OPTIONS='detect_leaks=0'))   # kapanış ortamı bilinen sızıntı (codegen.kem: env @malloc)
     if 'yok' in tur:
         yl, h = llvm('yok', '--tahliye-yok')

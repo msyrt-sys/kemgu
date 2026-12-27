@@ -137,6 +137,7 @@ for f in test/ornekler/*.kem test/snapshots/*.kem; do
     grep -qE "i\xc5\x9flev main|işlev main" "$f" 2>/dev/null || { skip=$((skip+1)); continue; }
     "$KEMGU" --check "$f" >/dev/null 2>&1 || { skip=$((skip+1)); continue; }
     "$KEMGU" --llvm "$f" > "$TMP/a.ll" 2>/dev/null || { skip=$((skip+1)); continue; }
+    python3 tools/derleme/ir_isaretle.py address "$TMP/a.ll" || { echo "🔴 IR işaretlenemedi: $f"; exit 1; }
     if ! clang -fsanitize=address,undefined -x ir "$TMP/a.ll" -x none $RT \
               -o "$TMP/a.exe" 2>/dev/null; then
         skip=$((skip+1)); continue
