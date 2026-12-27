@@ -28,6 +28,13 @@
 #ifndef KDL_BOLGE_H
 #define KDL_BOLGE_H
 
+#if defined(__has_feature)
+#  if __has_feature(address_sanitizer)
+#    define KDL_ASAN 1
+#  endif
+#elif defined(__SANITIZE_ADDRESS__)
+#  define KDL_ASAN 1
+#endif
 #include <stdint.h>
 
 /* Opak bölge handle'ı (tanım kdl_bolge.c'de). F4.2'de `ptr` param. */
