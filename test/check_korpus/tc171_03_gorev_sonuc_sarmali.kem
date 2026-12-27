@@ -1,0 +1,9 @@
+// D-1158 (G222): `görev_başlat`ın sonucu görevin kendisi değildir; T `boş` da olsa `tam32` de olsa aynı tanı.
+işlev bs() { }
+işlev b1() -> tam32 { ver 1; }
+işlev a() { değişken g: görev<boş> = görev_başlat(|| bs()); görev_birleştir(g); }
+işlev b() { değişken g: görev<tam32> = görev_başlat(|| b1()); görev_birleştir(g); }
+işlev c() -> sonuç<görev<tam32>, metin> { ver görev_başlat(|| bs()); }
+işlev d() -> sonuç<görev<boş>, metin> { ver görev_başlat(|| b1()); }
+işlev e() { eşleş görev_başlat(|| bs()) { tamam(g) => { değişken h: görev<tam32> = g; görev_birleştir(h); } hata(x) => { } } }
+işlev main() -> tam32 { ver 0; }

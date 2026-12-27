@@ -1,0 +1,16 @@
+// D-1158 (G222): `görev_başlat` `sonuç<görev<T>, metin>` döndürür; T `boş` iken de öyle. `görev<boş>` adıyla, parametre, dönüş ve
+// bildirim olarak taşınır, `görev_birleştir` sonucu birim değerdir.
+işlev bs(x: tam32) { }
+işlev yalin() { }
+işlev kur() -> sonuç<görev<boş>, metin> { ver görev_başlat(|| bs(1)); }
+işlev kur_blok() -> sonuç<görev<boş>, metin> { ver görev_başlat(|| { bs(1); }); }
+işlev bitir(g: görev<boş>) { görev_birleştir(g); }
+işlev main() -> tam32 {
+    değişken t: tam32 = 0;
+    eşleş kur() { tamam(g) => { bitir(g); t = t + 10; } hata(e) => { ver 1; } }
+    eşleş kur_blok() { tamam(g) => { değişken h: görev<boş> = g; görev_birleştir(h); t = t + 10; } hata(e) => { ver 2; } }
+    eşleş görev_başlat(yalin) { tamam(g) => { değişken r = görev_birleştir(g); t = t + 10; } hata(e) => { ver 3; } }
+    değişken s: sonuç<görev<boş>, metin> = görev_başlat(|| { değişken x = 1; });
+    eşleş s { tamam(g) => { görev_birleştir(g); t = t + 12; } hata(e) => { ver 4; } }
+    ver t;
+}
