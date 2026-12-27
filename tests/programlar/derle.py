@@ -28,7 +28,7 @@ def derle(d, ad, kip="duz", kaynak=None, seviye="-O1", runtime=None):
     if kip == "asan":
         # tests/stdlib/ortak.py ile aynı nedenle LLVM tanımlarını da işaretle.
         s = ir.read_text(encoding="utf-8")
-        t, n = re.subn(r"^(define .*\)) \{", r"\1 sanitize_address {", s, flags=re.M)
+        t, n = re.subn(r"^(define .*\)(?: \w+)*) \{", r"\1 sanitize_address {", s, flags=re.M)
         if not n or n != len(re.findall("^define ", s, re.M)):
             raise ValueError((ad, "ASan işlev kapsamı", n))
         ir.write_text(t, encoding="utf-8")

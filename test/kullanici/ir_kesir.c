@@ -24,7 +24,7 @@ void ir_kesir_yaz(uint64_t bit)
     kdl_yazdir_metin(s);
 }
 
-/* LLVM ordered kıyaslarında NaN ile one dahil bütün sonuçlar yanlıştır. */
+/* NaN ile her kıyas yanlıştır; yalnız `une` (6, `!=`) doğrudur. */
 #define ISLEMLER(T, A, B) \
     switch (op) { \
     case 1: return (T){.x = A + B}.bit; \
@@ -32,7 +32,7 @@ void ir_kesir_yaz(uint64_t bit)
     case 3: return (T){.x = A * B}.bit; \
     case 4: return (T){.x = A / B}.bit; \
     case 5: return A == B; \
-    case 6: return A < B || A > B; \
+    case 6: return A != B; \
     case 7: return A < B; \
     case 8: return A <= B; \
     case 9: return A > B; \

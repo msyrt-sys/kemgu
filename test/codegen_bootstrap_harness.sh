@@ -13,7 +13,9 @@ calisma_izle "$TMP"
 derle() { "$1" --llvm --tahliye selfhost/codegen.kem > "$2" || { echo "🔴 $1 codegen.kem'i derleyemedi"; exit 1; }; }
 derle "$CODEGEN" "$TMP/a.ll"
 clang -x ir "$TMP/a.ll" -x none "$RT" -o "$TMP/codegen2$EXE" || { echo "🔴 codegen2 bağlanamadı"; exit 1; }
-derle "$TMP/codegen2$EXE" "$TMP/b.ll"
+# codegen2 -O0'dır ve 900 KB yığınla koşar: Windows'un varsayılan yığını 1 MB'tır, Linux'un 8 MB'ı taşmayı gizliyordu (D-1194).
+# Ölçülen ihtiyaç 477 KB. MSYS'te ulimit yalnız kabuğu bağlar, orada sınır ikilinin kendisindedir.
+(ulimit -s 900 2>/dev/null; derle "$TMP/codegen2$EXE" "$TMP/b.ll") || exit 1
 [ "$(grep -c '^define ' "$TMP/a.ll")" -gt 500 ] || { echo "🔴 IR beklenenden küçük; ölçüm geçersiz"; exit 1; }
 if ! cmp -s "$TMP/a.ll" "$TMP/b.ll"; then
     echo "🔴 SABİT NOKTA farkı:"; diff "$TMP/a.ll" "$TMP/b.ll" | head -6; exit 1

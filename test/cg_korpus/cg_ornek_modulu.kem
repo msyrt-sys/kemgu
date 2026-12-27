@@ -1,0 +1,18 @@
+// [D-1176] Metot örneği, metodun yazıldığı modülde çözülür: `yardim()` ve `g` ana dosyadaki adaşlarına bağlanmaz (G158).
+// Önceden generic metot 1 yerine 100 veriyor, adaş generic işlev `Dizi<Dizi<..>>` örneklerini sonsuz kurup derleyiciyi düşürüyordu.
+kullan cgmodul_ornek olarak lib;
+işlev yardim() -> tam32 { ver 100; }
+işlev g<A>(x: A) -> tam32 {
+    değişken c: lib::C<Dizi<A>> = lib::C::S([]);
+    ver c.d();
+}
+işlev main() -> tam32 {
+    değişken k = lib::K { a: 1 };
+    eğer (k.m(5) != 1) veya (k.m("a") != 1) veya (k.n() != 1) { ver 1; }
+    eğer (g(1) != 1) veya (g("a") != 1) { ver 2; }
+    değişken y: lib::Y<tam8> = lib::Y { r: [] };
+    eğer y.x() != 5 { ver 3; }
+    değişken x: lib::X<kesirli64> = lib::X { c: 42.5 };
+    eğer x.s() != 42.5 { ver 4; }
+    ver 42;
+}

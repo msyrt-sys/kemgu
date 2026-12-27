@@ -1,0 +1,24 @@
+// [D-1170] `y.m()` alandaki kapanışı çağırır: sonucun işareti ve eleman tipi başka tipin aynı adlı metodundan okunmaz (G140).
+yapı Z { a: tam8; }
+uygula Z {
+    işlev m(&kendin) -> Dizi<tam8> { ver [1]; }
+    işlev r(&kendin) -> tam8 { ver 2; }
+    işlev s(&kendin) -> tam8 { ver 3; }
+    işlev k(&kendin) -> tam32 { ver 4; }
+}
+yapı Y { m: işlev() -> Dizi<tam64>; s: işlev() -> dtam8; k: işlev() -> metin; }
+yapı G<T> { r: T; }
+yapı D { y: Y; }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    değişken y = Y { m: || [5000000000], s: || 200, k: || "ab" };
+    eğer y.m()[0] != 5000000000 { ver 1; }
+    eğer (y.s() olarak tam64) != 200 { ver 2; }
+    eğer y.k() != metin_birlestir("a", "b") { ver 3; }
+    için e: kimlik::<G<işlev() -> Dizi<tam16>>>(G { r: || [7] }).r() { eğer e != 7 { ver 4; } }
+    değişken d = D { y: y };
+    eğer (d.y.s() olarak tam64) + d.y.m()[0] != 5000000200 { ver 5; }
+    değişken z = Z { a: 1 };
+    eğer (z.m()[0] olarak tam32) + (z.r() olarak tam32) + (z.s() olarak tam32) + z.k() != 10 { ver 6; }
+    ver 42;
+}

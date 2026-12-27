@@ -1,0 +1,63 @@
+// D-1150 (G160): aynı tipte birleşen değerlerin geçerli biçimleri. Çıplak sayı literali en zayıf kanıttır: tipi ötekinden alır.
+yapı P<T> { v: T; }
+yapı A<T> { v: Dizi<T>; }
+yapı I<T> { a: T; b: T; }
+yapı K<T> { g: işlev() -> T; }
+çeşit C<T> { V(T), Y }
+çeşit C2<T> { V(T, T), Y }
+işlev gec<T>(x: T) -> T { ver x; }
+işlev ilk<T>(x: I<T>) -> T { ver x.a; }
+işlev son<T>(a: C<T>, b: C<T>, y: T) -> T {
+    değişken r = y;
+    eşleş b { C::V(q) => { r = q; } C::Y => { } }
+    ver r;
+}
+
+işlev main() -> tam32 {
+    değişken g: tam64 = 8589934599;
+    değişken a = [P { v: g }, P { v: 1 }, P { v: g }];
+    eğer (a[1].v != 1) veya (a[2].v != 8589934599) { ver 1; }
+    a[1] = P { v: g + 1 };
+    a[0] = a[1];
+    eğer a[0].v != 8589934600 { ver 2; }
+    değişken b = [P { v: P { v: g } }, P { v: P { v: 2 } }];
+    eğer b[1].v.v != 2 { ver 3; }
+    değişken c = C2::V(1, g);
+    eşleş c { C2::V(q, r) => { eğer (q != 1) veya (r != 8589934599) { ver 4; } } C2::Y => { ver 5; } }
+    değişken c2 = C2::V([g], [1]);
+    eşleş c2 { C2::V(q, r) => { eğer (q[0] != 8589934599) veya (r[0] != 1) { ver 6; } } C2::Y => { ver 7; } }
+    değişken c3 = C2::V(P { v: g }, P { v: 1 });
+    eşleş c3 { C2::V(q, r) => { eğer r.v != 1 { ver 8; } } C2::Y => { ver 9; } }
+    eğer son(C::V(g), C::V(1), g) != 1 { ver 10; }
+    eğer ilk(I { a: 1, b: g }) != 1 { ver 11; }
+    eğer gec(I { a: g, b: 1 }).a != 8589934599 { ver 12; }
+    değişken i = [I { a: [g], b: [1] }];
+    eğer i[0].a[0] != 8589934599 { ver 13; }
+
+    değişken z = P { v: g };
+    değişken y = z;
+    y = z;
+    y = P { v: 3 };
+    eğer y.v != 3 { ver 14; }
+    z = y;
+    eğer z.v != 3 { ver 15; }
+    değişken t = 0 olarak tam64;
+    için q: [P { v: g }, P { v: 5 }] { t = t + q.v; q = P { v: 0 }; }
+    eğer t != 8589934604 { ver 16; }
+
+    eğer [P { v: g }, P { v: 5 }][1].v != 5 { ver 22; }   // öğe gözenin tipinde kurulur (4 bayt 8 baytlık gözeye kopyalanıyordu)
+    değişken k = I { a: || P { v: g }, b: || P { v: g + 1 } };
+    eğer (k.b)().v != 8589934600 { ver 17; }
+    değişken n: işlev() -> P<Dizi<tam64>> = || P { v: [1, 8589934599] };
+    eğer n().v[1] != 8589934599 { ver 18; }
+    değişken m = |e: mantıksal| { eğer e { ver değer(P { v: g }); } ver değer(P { v: 1 }); };
+    eşleş m(yanlış) { değer(q) => { eğer q.v != 1 { ver 19; } } hiç => { ver 20; } }
+
+    değişken s: sabitsüre<tam32> = sabitsüre_olustur(5);
+    değişken h: tam32 = 1;
+    değişken ds = [P { v: s }, P { v: h }];
+    ds[1] = P { v: h };
+    ds[0] = ds[1];
+    eğer ifşa(ds[0].v) != 1 { ver 21; }
+    ver 42;
+}

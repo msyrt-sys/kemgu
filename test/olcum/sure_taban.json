@@ -1,0 +1,9 @@
+{
+  "is_birimi_sha256": "e45dd69cc788a14acebde63c252a5a30da1c4fcc241740688cc4d33feef100f5",
+  "taban": {
+    "aarch64 0x41 0xd85": {
+      "--llvm": 3.236,
+      "--check": 1.817
+    }
+  }
+}

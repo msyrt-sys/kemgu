@@ -340,6 +340,8 @@ daraltması üst bitleri atar. İşaretli genişletme işareti korur.
 Kesirli sayı tamsayıya dönüşürken kesir bölümü atılır. Sonuç hedefe
 sığmıyorsa hedefin en yakın sınırıdır; sayı olmayan değer (NaN) 0 verir.
 Kesirli sayılarda tekli `-` işareti çevirir; `-0.0` eksi sıfırdır.
+NaN hiçbir sayıya, kendine de eşit değildir: `!=` doğru, öteki
+karşılaştırmalar yanlış verir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -554,6 +556,18 @@ işlev main() -> tam32 {
 }
 ```
 
+Vektör dizi değildir. `v[i]` okumak, yazmak ya da adresini almak T008,
+`v.alan` T007, `için x: v` T027 alır. Şerit `vektor_eleman(v, i)` ile okunur,
+`vektor_eleman_yerlestir(v, i, x)` ile değiştirilmiş kopya elde edilir.
+
+<!-- ret T008 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 4> = vektor_doldur(3);
+    ver v[0];
+}
+```
+
 `vektor_yukle(d, i)`, `Dizi<T>` türünden `d`nin `i`den başlayan ardışık N
 elemanını bir vektöre okur. `vektor_sakla(d, i, v)` aynı yere yazar; dizi
 yazılabilir olmalıdır ve boyu değişmez. Dizi elemanı ile şerit tipi aynıdır,
@@ -699,6 +713,15 @@ işlev main() -> tam32 {
 çeşit Yön { Dur, Git(tam32) }
 işlev main() -> tam32 {
     değişken y: Yön = Yön::Git("dört");
+    ver 0;
+}
+```
+
+<!-- ret M003 satir=3 -->
+```kemgu
+çeşit Yön { Dur, Git(tam32) }
+işlev main() -> tam32 {
+    değişken y: Yön = Yön::Git;
     ver 0;
 }
 ```

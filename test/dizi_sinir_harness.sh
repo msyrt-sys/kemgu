@@ -416,5 +416,46 @@ işlev main() -> tam32 { değişken m: Dizi<tam32> = [1, 2, 3, 4]; ver mat_al(m,
 deger_bekle matris_gecerli 4 "$MAT
 işlev main() -> tam32 { değişken m: Dizi<tam32> = [1, 2, 3, 4]; ver mat_al(m, 2, 1, 1); }"
 
+# [G211] Konakta öğe erişimi satır içidir; denetim eniyileyiciden de geçer. Her öğe biçimi × oku/yaz × üst/alt sınır, -O0 ve
+# -O2: ileti ve çıkış kodu çalışma zamanındakiyle aynı olmalı, erişimden sonraki satır koşmamalı; sınır içi erişim çalışmalı.
+{
+    echo 'yapı S { a: tam32; b: metin; }'
+    secim=""; k=0
+    while IFS='|' read -r tip deger; do
+        printf 'işlev al%s(i: tam32) -> tam32 { değişken d: Dizi<%s> = [%s, %s, %s]; değişken x: %s = d[i]; ver dizi_boyut(d); }\n' "$k" "$tip" "$deger" "$deger" "$deger" "$tip"
+        printf 'işlev yaz%s(i: tam32) -> tam32 { değişken d: Dizi<%s> = [%s, %s, %s]; dizi_yaz(d, i, %s); ver dizi_boyut(d); }\n' "$k" "$tip" "$deger" "$deger" "$deger" "$deger"
+        for y in al yaz; do secim="$secim eğer arg_al(1) == \"$y$k\" { r = $y$k(i); }"; done
+        k=$((k+1))
+    done <<'T'
+tam8|5
+dtam16|9
+tam32|7
+tam64|8589934592
+kesirli64|1.5
+mantıksal|doğru
+metin|"ab"
+S|S { a: 1, b: "s" }
+T
+    printf 'işlev main() -> tam32 { değişken i: tam32 = 2; eğer arg_al(2) == "ust" { i = 3; } eğer arg_al(2) == "alt" { i = -1; }\n'
+    printf 'değişken r: tam32 = 0;%s yazdir("sonra"); ver r; }\n' "$secim"
+} > "$TMP/ici.kem"
+n_ici=0; h_ici=$fail
+"$KEMGU" --llvm "$TMP/ici.kem" > "$TMP/ici.ll" 2> "$TMP/ici.err" || { echo "  🔴 satır içi: üretilemedi"; cat "$TMP/ici.err"; fail=$((fail+1)); }
+for o in O0 O2; do
+    clang -w "-$o" -x ir "$TMP/ici.ll" -x none "$RT" -lm -lpthread -o "$TMP/ici_$o" || { echo "  🔴 satır içi -$o: bağlanamadı"; fail=$((fail+1)); continue; }
+    for k in 0 1 2 3 4 5 6 7; do for y in al yaz; do for s in ic ust alt; do
+        cikti=$("$TMP/ici_$o" "$y$k" "$s" 2>&1); rc=$?
+        cikti=${cikti//$'\r'/}
+        case $s in
+            ic)  [ "$rc" = 3 ] && [ "$cikti" = sonra ];;
+            ust) [ "$rc" != 0 ] && [ "$rc" != 139 ] && [[ "$cikti" == *"dizi sınır ihlali (i=3, boyut=3)"* && "$cikti" != *sonra* ]];;
+            alt) [ "$rc" != 0 ] && [ "$rc" != 139 ] && [[ "$cikti" == *"dizi sınır ihlali (i=-1, boyut=3)"* && "$cikti" != *sonra* ]];;
+        esac || { echo "  🔴 satır içi -$o $y$k $s: rc=$rc $cikti"; fail=$((fail+1)); }
+        n_ici=$((n_ici+1))
+    done; done; done
+done
+[ "$n_ici" = 96 ] || { echo "  🔴 satır içi: $n_ici koşum, 96 beklenir"; fail=$((fail+1)); }
+[ "$fail" = "$h_ici" ] && { echo "  ✅ satır içi erişim: $n_ici koşum (8 öğe biçimi, -O0/-O2)"; pass=$((pass+1)); }
+
 echo "=== dizi sınır-güvenliği: $pass/$((pass+fail)) ==="
 [ "$fail" -eq 0 ]

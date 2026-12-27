@@ -58,6 +58,8 @@ def olc(td, ad, cagri):
     # İşlev ve uzmanlaşmaların tamamını say. main hangi sırada çıkarsa çıksın dışarıda.
     def ekle(m):
         blok = m[0]
+        if "@kdl." in blok.split("\n", 1)[0]:
+            return blok  # derleyicinin satır içi dizi/metin yardımcısı: adım değil, main de çağırır
         if "@main(" in blok:
             return re.sub(r"^  ret ", "  call void @yaz90()\n  ret ", blok, flags=re.M)
         return re.sub(r"^  (?=br |ret )", "  call void @adim90()\n  ", blok, flags=re.M)
