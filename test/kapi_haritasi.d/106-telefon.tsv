@@ -1,3 +1,5 @@
-tests/drivers/mk/106-telefon.mk	calistir_telefon calistir_kapi_butcesi calistir_kapi_kayit
+tests/drivers/mk/106-telefon.mk	calistir_telefon calistir_arm_bosta106 calistir_kapi_butcesi calistir_kapi_kayit
 tests/qemu/telefon.py	calistir_telefon
+tests/qemu/bosta106.*	calistir_arm_bosta106
+runtime/mimari/arm64/kem_smp_hw.kem	calistir_arm_bosta106 calistir_arm_smp105 calistir_telefon
 belgeler/kurulum/telefon.md	calistir_telefon calistir_belge_kapisi calistir_bm_x86_belge15 calistir_belge_baglari calistir_kurulum

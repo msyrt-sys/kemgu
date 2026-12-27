@@ -95,13 +95,11 @@ bu seçenek olmadan `i` tuşu `ı` yazar.
 - Bellek en az 128 MB olmalı. Çekirdek 114 MB'a kadar sabit adresler
   kullanır. 80 MB ve altında hiçbir ileti vermeden durur. Daha fazla bellek
   ölçülen açılışı hızlandırmadı. QEMU'nun kendisi yaklaşık 160 MB kullandı.
-- Seri kabuk boşta beklerken de bir çekirdeği sürekli meşgul eder.
-  Telefon ısınır ve pil hızla azalır. İşin bitince konuğu kapat.
-- `-smp 2` ölçümde kazanç getirmedi, boşta iki çekirdeği meşgul etti.
+- Konuk boşta beklerken uyur. Bilgisayarda bir çekirdeğin %1 ile %3'ünü
+  kullandı. Telefondaki pil etkisi ölçülmedi. İşin bitince konuğu kapat.
+- `-smp 2` ölçümde kazanç getirmedi.
 - Disk zorunludur. Disk olmadan kabuk açılmaz.
 - Ağ kapalıdır. KVM kullanılmaz.
-- Masaüstü açılır açılmaz basılan ilk tuş ara sıra kayboluyor. Harf
-  görünmezse yeniden bas.
 - Masaüstü 1280 × 800 açılır. Telefon ekranında yazılar küçük kalır.
 - Ekran kapanınca Android, Termux'u durdurabilir. `termux-wake-lock`
   işe yarayabilir, burada doğrulanmadı.

@@ -750,7 +750,7 @@ işlev av_betik(d: &değişken KabukDisk,p: &değişken AvKabuk,c: AvBetikCagri,
 }
 işlev av_uart_tus(taban: tam64) -> tam32 {
     değişken b: tam32=arm_seri_oku(taban);
-    iken b<0 { b=arm_seri_oku(taban); }
+    iken b<0 { kbk_bekle(); b=arm_seri_oku(taban); }
     ver b;
 }
 işlev av_parola_oku(p: &değişken AvKabuk,etiket: metin) -> sonuç<metin,metin> {
@@ -801,7 +801,7 @@ işlev kd_giris_ms() -> tam64 {
 }
 işlev av_giris_bekle(p: &değişken AvKabuk) {
     değişken son: tam64=arm_ag_sayac()+kz_cntfrq()/2;
-    iken arm_ag_sayac()<son { av_ag_bosta(p); }
+    iken arm_ag_sayac()<son { av_ag_bosta(p); kbk_bekle(); }
 }
 işlev av_parola(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
     eğer p.arka veya p.derinlik>0 { ver hata("parola etkilesimli komut"); }
@@ -1459,6 +1459,7 @@ işlev av_http_sunucu_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,dizi
             }
             arm_ag_bosta(&değişken a);
             av_http_al(d,&değişken a,&değişken h,dizin);
+            kbk_bekle();
         }
         ver tamam(doğru);
     } }
@@ -2317,7 +2318,7 @@ işlev av_yon_asama(d: &değişken KabukDisk,p: &değişken AvKabuk,args: Dizi<m
         değişken kalan: Dizi<metin> = [];
         iken j<dizi_boyut(args) { dizi_ekle(kalan,dizi_al(args,j)); j=j+1; }
         eşleş av_elf_baslat(d,p,yol,kalan,doğru,girdi) { hata(e)=>{ver hata(e);} tamam(r)=>{
-            iken değil ael_adim(r) { av_is_adim(d,p); }
+            iken değil ael_adim(r) { av_is_adim(d,p); kbk_bekle(); }
             p.son_kod=kg_oku64(r+40);
             değişken veri: Dizi<dtam8> = ael_cikti(r);
             ael_kapat(r); ver tamam(veri);
@@ -2448,6 +2449,7 @@ işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir:
     eğer y.surec!=0 {
         değişken eski_uid: tam32=d.uid; değişken eski_gid: tam32=d.gid;
         d.uid=y.uid; d.gid=y.gid;
+        değişken once: tam64=0; güvensiz { once=kbk_is; }
         değişken ilerle: mantıksal=doğru;
         iken ilerle {
             ilerle=bitir;
@@ -2461,13 +2463,17 @@ işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir:
         d.uid=eski_uid; d.gid=eski_gid;
         y.cevrim=y.cevrim+kgic_sayac()-bas;
         y.sonraki=bas+kz_cntfrq()/1000;
+        // İlerleyen işin 1 ms'lik aralığı tıka yuvarlanmasın. Bekleyen iş uyandırılmaz.
+        güvensiz { eğer kbk_is!=once { kbk_vade_ver(y.sonraki); } }
         dizi_yaz(p.isler,i,y); ver;
     }
     // Adlı arka plan betikleri komut satırını aç bırakmadan adım atar.
     eğer değil bitir ve metin_uzunluk(y.program)>0 {
         eğer bas<y.sonraki { ver; }
         y.sonraki=bas+kz_cntfrq()/100;
+        kbk_vade_ver(y.sonraki);
     }
+    güvensiz { kbk_is=kbk_is+1; }
     değişken alt: AvKabuk=av_kabuk_yeni(doğru);
     alt.islevler=y.betik.islevler; alt.disari=y.disari; alt.takmalar=y.takmalar; alt.ortam=y.ortam; alt.son_kod=y.kod; alt.betik_args=y.betik.args;
     değişken eski_yol: metin=d.cwd; d.cwd=y.yol;
@@ -2746,7 +2752,7 @@ işlev av_kabuk(d: &değişken KabukDisk) {
                 değilse eğer ch>=32 ve i<4095 { kis_buf_yaz8(p,i,ch); i=i+1; uart_bayt(ch); }
                 değilse eğer ch>=32 { uzun=doğru; }
             }
-        } değilse { av_is_adim(d,&değişken durum); av_ag_bosta(&değişken durum); }
+        } değilse { av_is_adim(d,&değişken durum); av_ag_bosta(&değişken durum); kbk_bekle(); }
     }
 }
 
@@ -3039,7 +3045,8 @@ işlev avt_kuyruk(a: tam64,x: AvtEksen,y: AvtEksen,klavye: mantıksal) -> sonuç
         vblk_y32(b+i*16+8,8); vblk_y16(b+i*16+12,2 olarak dtam16);
         vblk_y16(b+AVT_AVAIL+4+i*2,(i olarak tam32) olarak dtam16); i=i+1;
     }
-    vblk_y16(b+AVT_AVAIL,1 olarak dtam16);
+    // Bayrak 0: aygıt her olayda kesme hattını yükseltir. Boştaki çekirdek buna uyanır (kbk_bekle).
+    vblk_y16(b+AVT_AVAIL,0 olarak dtam16);
     vblk_y16(b+AVT_AVAIL+2,AVT_ADET olarak dtam16);
     güvensiz {
         // Sıfırlama onaylanana kadar iki halkanın DMA alanı tek sahibinde kalır.
@@ -3082,10 +3089,16 @@ işlev avk_kur() -> seçimlik<AvTablet> {
     }
     ver hiç;
 }
-işlev avk_tus(t: &değişken AvTablet,k: &değişken KlavyeDurumu) -> seçimlik<TusHamOlay> {
-    değişken b: tam64=t.dma;
+// Olay belleği ancak kullanılan halka indisinden sonra okunur (dsb iki yanda).
+çıplak işlev avt_gelen(b: tam64) -> tam32 {
     vblk_dsb();
     değişken gelen: tam32=(vblk_o16(b+AVT_USED+2) olarak tam32)&65535;
+    vblk_dsb();
+    ver gelen;
+}
+işlev avk_tus(t: &değişken AvTablet,k: &değişken KlavyeDurumu) -> seçimlik<TusHamOlay> {
+    değişken b: tam64=t.dma;
+    değişken gelen: tam32=avt_gelen(b);
     iken t.kullanilan!=gelen ve ((gelen-t.kullanilan)&65535)<=AVT_ADET {
         değişken h: tam64=b+AVT_USED+4+(((t.kullanilan%AVT_ADET) olarak tam64)*8);
         değişken i: tam32=vblk_o32(h);
@@ -3099,6 +3112,8 @@ işlev avk_tus(t: &değişken AvTablet,k: &değişken KlavyeDurumu) -> seçimlik
         vblk_dsb(); vblk_y16(b+AVT_AVAIL+2,t.hazir olarak dtam16);
         vblk_dsb(); vblk_y32(t.aygit+VM_QUEUE_NOTIFY,0);
         vblk_y32(t.aygit+100,vblk_o32(t.aygit+96)&1);
+        // Onay, bu olaydan sonra gelenin kesmesini de silmiş olabilir.
+        gelen=avt_gelen(b);
         eğer tur==1 ve (bas==0 veya bas==1) {
             eğer kod>=102 ve kod<=111 {
                 değişken e0: Dizi<tam32> = [71,72,73,75,77,79,80,81,82,83];
@@ -3492,7 +3507,7 @@ işlev av_goster(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> 
     iken doğru {
         değişken c: tam32=av_medya_tusu(&değişken tus,taban,arm_ag_sayac(),sure);
         eğer c==113 veya c==81 veya c==27 { p.cr=tus.cr; arf_grafik_temizle(); ver tamam(doğru); }
-        av_ag_bosta(p);
+        av_ag_bosta(p); kbk_bekle();
     }
     ver tamam(doğru);
 }
@@ -3604,7 +3619,7 @@ işlev av_yilan(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> s
             arf_yilan_ciz(oyun);
             sonraki=arm_ag_sayac()+frekans/2;
         }
-        av_ag_bosta(p);
+        av_ag_bosta(p); kbk_bekle();
     }
     ver tamam(doğru);
 }
@@ -4379,8 +4394,10 @@ işlev av_elf_onplan(d: &değişken KabukDisk,p: &değişken AvKabuk,r: tam64,ma
         eşleş av_yol_oku(d,"/ayarlar/sistem.cfg") { hata(h)=>{} tamam(x)=>{
             eşleş ayar_coz(x) { hata(h)=>{} tamam(v)=>{klavye_duzen_ayarla(&değişken e.tus,v.us,v.f);} }
         } }
+        // Aygıt DRIVER_OK görmeden gelen tuşu atar. Kuyruk masaüstünün ilk karesinden önce hazır olmalı.
+        av_elf_giris_kur(&değişken e);
     }
-    iken değil ael_adim(r) { av_is_adim(d,p); }
+    iken değil ael_adim(r) { av_is_adim(d,p); kbk_bekle(); }
     av_elf_imlec(e.imlec,e.gen);
     kg_yaz64(r+112,0);
     eşleş e.k { hiç=>{} değer(k)=>{avt_birak(k.aygit);} }
@@ -4481,8 +4498,7 @@ işlev av_elf_ekran(e: &değişken AvElfEkran,num: tam64,a: tam64,b: tam64,c: ta
 // VirtIO mutlak konumları tek SYN_REPORT sonunda kullanıcıya verilir.
 işlev av_elf_fare(t: &değişken AvTablet,p: tam64,gen: tam32,yuk: tam32) -> tam64 {
     değişken b: tam64=t.dma;
-    vblk_dsb();
-    değişken gelen: tam32=(vblk_o16(b+AVT_USED+2) olarak tam32)&65535;
+    değişken gelen: tam32=avt_gelen(b);
     eğer ((gelen-t.kullanilan)&65535)>AVT_ADET { ver -5; }
     iken t.kullanilan!=gelen {
         değişken h: tam64=b+AVT_USED+4+(((t.kullanilan%AVT_ADET) olarak tam64)*8);
@@ -4497,6 +4513,8 @@ işlev av_elf_fare(t: &değişken AvTablet,p: tam64,gen: tam32,yuk: tam32) -> ta
         vblk_dsb(); vblk_y16(b+AVT_AVAIL+2,t.hazir olarak dtam16);
         vblk_dsb(); vblk_y32(t.aygit+VM_QUEUE_NOTIFY,0);
         vblk_y32(t.aygit+100,vblk_o32(t.aygit+96)&1);
+        // Onay, bu olaydan sonra gelenin kesmesini de silmiş olabilir.
+        gelen=avt_gelen(b);
         eğer tur==3 ve kod==0 { t.x=avt_olcekle(v,t.sinir_x,gen); }
         eğer tur==3 ve kod==1 { t.y=avt_olcekle(v,t.sinir_y,yuk); }
         eğer tur==1 ve kod==272 { t.sol=v!=0; }
@@ -4511,22 +4529,24 @@ işlev av_elf_fare(t: &değişken AvTablet,p: tam64,gen: tam32,yuk: tam32) -> ta
     }
     ver 1;
 }
+işlev av_elf_giris_kur(e: &değişken AvElfEkran) {
+    eğer e.kurulu { ver; }
+    e.k=avk_kur();
+    eşleş avt_kur() { hata(h)=>{} tamam(t)=>{
+        // Mutlak tabletin ilk farkı da ekran merkezine göre hesaplanır.
+        değişken tablet: AvTablet=t;
+        tablet.son_x=(e.gen/2) olarak tam32; tablet.son_y=(e.yuk/2) olarak tam32;
+        e.t=değer(tablet);
+    } }
+    e.kurulu=doğru;
+}
 işlev av_elf_olay(e: &değişken AvElfEkran,num: tam64,p: tam64,b: tam64,c: tam64) -> tam64 {
     değişken maske: tam64=b; değişken ms: tam64=c; değişken boy: tam64=56; değişken hedef: tam64=p+8;
     eğer num==55 { maske=1; ms= -1; boy=32; hedef=p; }
     eğer num==65 { maske=2; ms= -1; boy=48; hedef=p; }
     eğer maske<1 veya maske>7 veya maske==4 veya maske==6 veya ms< -1 veya ms>60000 { ver -22; }
     eğer değil afd_aralik(p,boy,doğru) { ver -14; }
-    eğer değil e.kurulu {
-        e.k=avk_kur();
-        eşleş avt_kur() { hata(h)=>{} tamam(t)=>{
-            // Mutlak tabletin ilk farkı da ekran merkezine göre hesaplanır.
-            değişken tablet: AvTablet=t;
-            tablet.son_x=(e.gen/2) olarak tam32; tablet.son_y=(e.yuk/2) olarak tam32;
-            e.t=değer(tablet);
-        } }
-        e.kurulu=doğru;
-    }
+    av_elf_giris_kur(e);
     eğer e.son==0 ve ms>=0 { e.son=kgic_sayac()+ms*(kz_cntfrq()/1000); }
     değişken var_mi: mantıksal=yanlış;
     eğer (maske&1)!=0 {
@@ -4554,6 +4574,7 @@ işlev av_elf_olay(e: &değişken AvElfEkran,num: tam64,p: tam64,b: tam64,c: tam
     eğer değil var_mi { ver -19; }
     eğer ms>=0 ve kgic_sayac()>=e.son { kg_yaz64(p,0); ver 0; }
     // Beklerken TTBR ve kesme maskesini geri ver.
+    eğer ms>=0 { kbk_vade_ver(e.son); }
     ver AFD_BEKLIYOR;
 }
 
