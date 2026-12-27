@@ -1,0 +1,14 @@
+// [D-1210] Kabul ikizleri: ayrı diziler, görev başlatmayan işlev, adaş saf işlev, başlatmayan işlev değeri.
+kullan d1210_alt;
+kullan d1210_orta;
+kullan d1210_uc;
+kullan d1210_saf;
+kullan d1210_uygulat;
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [3];
+    değişken t: tam32 = d1210_uc::f([1], [2]) + d1210_orta::ozelden([1], [2]);   // 6
+    t = t + d1210_orta::saf(y, y) + d1210_alt::temiz(y, y) + d1210_saf::f(y, y);   // 24
+    t = t + d1210_uc::disa_saf(y, y) + d1210_uc::ustten(y, y) - 12;
+    değişken h = d1210_saf::f;
+    ver t + h(y, y) + d1210_uygulat::uy(d1210_alt::temiz, y, y) + d1210_uygulat::uy(|a: Dizi<tam32>, b: Dizi<tam32>| a[0] + b[0], y, y);
+}

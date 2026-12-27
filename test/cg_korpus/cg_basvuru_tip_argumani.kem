@@ -1,0 +1,39 @@
+// [D-1212] G262: `T`, iç içe konumdan (`işlev(..) -> T`, `Kp<T>`, `Dizi<T>`, `seçimlik<T>`) `&N` çıkınca `&` düşüyordu:
+// işaretçi baytları N diye okunuyor (sessiz yanlış cevap, çökme) ya da IR geçersiz oluyordu.
+yapı N { n: tam32; }
+yapı Kp<T> { d: T; }
+yapı M { d: Dizi<&N>; }
+yapı Sc<T> { a: seçimlik<T>; }
+uygula N { işlev ile<T>(&kendin, f: işlev(&N) -> T) -> T { ver f(kendin); } }
+uygula<T> Kp<T> { işlev oku(&kendin) -> T { ver kendin.d; } }
+işlev kim(k: &N) -> &N { ver k; }
+işlev kimd(k: &N) -> N { ver *k; }
+işlev uy<T>(k: &N, f: işlev(&N) -> T) -> T { ver f(k); }
+işlev al<T>(k: &Kp<T>) -> T { ver k.d; }
+işlev bir2<T>(xs: Dizi<T>) -> T { ver xs[0]; }
+işlev ic<T>(x: T) -> T { ver bir2([x]); }
+işlev dg<T>(xs: &değişken Dizi<T>) -> T { ver (*xs)[1]; }
+işlev ekl<T>(xs: Dizi<T>, v: T) { dizi_ekle(xs, v); }
+işlev cift<A, B>(a: Dizi<A>, b: Dizi<B>) -> B { ver b[0]; }
+işlev secim<T>(h: Sc<T>, d: T) -> T { eşleş h.a { değer(x) => { ver x; } hiç => { ver d; } } }
+işlev es<A, B>(xs: Dizi<A>, f: işlev(A) -> B) -> Dizi<B> { değişken r: Dizi<B> = []; için x: xs { dizi_ekle(r, f(x)); } ver r; }
+işlev f(m: &N) -> &N { ver uy(m, kim); }
+işlev main() -> tam32 {
+    değişken n = N { n: 42 };
+    değişken q = uy(&n, kim);
+    eğer (q.n != 42) veya (uy(&n, kim).n != 42) veya (f(&n).n != 42) veya (uy(&n, kimd).n != 42) { ver 1; }
+    değişken z = Kp { d: &n };
+    eğer (al(&z).n != 42) veya (z.oku().n != 42) { ver 2; }
+    değişken d: Dizi<&N> = [&n];
+    değişken b = N { n: 5 };
+    ekl(d, &b);
+    eğer (d[0].n != 42) veya (d[1].n != 5) veya (dg(&değişken d).n != 5) { ver 3; }
+    eğer (bir2([&n]).n != 42) veya (ic(&n).n != 42) veya (cift([n], [&b]).n != 5) { ver 4; }
+    değişken m = M { d: [&b, &n] };
+    eğer bir2(m.d).n != 5 { ver 5; }
+    değişken h: Sc<&N> = Sc { a: değer(&n) };
+    eğer secim(h, &b).n != 42 { ver 6; }
+    değişken e = es([&b, &n], |k: &N| k);
+    eğer (e[0].n != 5) veya (e[1].n != 42) veya (n.ile(kim).n != 42) { ver 7; }
+    ver 42;
+}

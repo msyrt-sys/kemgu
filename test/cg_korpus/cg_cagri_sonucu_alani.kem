@@ -1,0 +1,22 @@
+// [D-1213] G263: `al(&a).n`, `al(a: &A) -> &B`: alan argümanın yapısında (A) aranıyordu. İki yapıda da `n` ve `x` var, yerleri farklı.
+yapı A { x: tam32; n: tam32; b: &B; }
+yapı B { n: tam32; x: tam32; }
+yapı Kp<T> { d: T; }
+yapı O<T> { k: Kp<T>; }
+uygula A { işlev ver_(&kendin, k: &A) -> &B { ver k.b; } }
+işlev al(a: &A) -> &B { ver a.b; }
+işlev alg<T>(k: &Kp<T>) -> T { ver k.d; }
+işlev alo<T>(k: &O<T>) -> T { ver k.k.d; }
+işlev main() -> tam32 {
+    değişken b = B { n: 42, x: 7 };
+    değişken a = A { x: 1, n: 2, b: &b };
+    eğer (al(&a).n != 42) veya (al(&a).x != 7) veya (a.ver_(&a).n != 42) { ver 1; }
+    değişken z = Kp { d: &b };
+    değişken o = O { k: Kp { d: &b } };
+    eğer (alg(&z).n != 42) veya (alg(&z).x != 7) veya (alo(&o).n != 42) { ver 2; }
+    değişken k = Kp { d: Kp { d: &b } };
+    eğer (alg(&alg(&k)).n != 42) veya (alg(&k).d.n != 42) { ver 3; }
+    değişken f = al;
+    değişken d = [f(&a).n, al(&a).x];
+    ver d[0];
+}

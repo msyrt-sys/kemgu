@@ -1,0 +1,2 @@
+// [D-1210] Üst dizindeki `d1210_saf`ın adaşı; buradaki `f` görev başlatır.
+genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| a[0]) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } } }

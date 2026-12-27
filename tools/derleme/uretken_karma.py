@@ -25,7 +25,7 @@ AD_HAVUZU = 'al ilk son gor v x y d o a b s u m k f q e r i c'.split()
 ADIM_SINIRI, CIKTI_SINIRI = 20000, 400
 TIP_GENISLIGI = 40
 DUGUM_SINIRI, DEYIM_BUTCESI = 2500, 60     # ifade düğümü: program başına (aşan program atılır), deyim başına (aşınca yaprak)
-ACIK = ('yük', 'görev_işlevde', 'ref_kapanış', 'iki_tip')     # G237, G237, G234, G234
+ACIK = ('yük', 'görev_işlevde', 'ref_kapanış', 'iki_tip')     # G261, G261, G258, G258
 
 
 class Olmaz(Exception):

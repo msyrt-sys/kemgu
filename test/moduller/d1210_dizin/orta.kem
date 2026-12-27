@@ -1,0 +1,3 @@
+// [D-1210] `d1210_saf` yanındaki dosyadır.
+kullan d1210_saf;
+genel işlev komsudan(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver d1210_saf::f(a, b); }

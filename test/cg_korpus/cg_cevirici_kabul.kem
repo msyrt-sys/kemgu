@@ -1,0 +1,63 @@
+// [D-1211] Kabul ikizleri: çevirici başvuru taşımayan değer veriyor, adresi alamıyor (`işlev(T) -> U`) ya da başvuru çağıranınkidir.
+yapı N { n: tam32; }
+yapı H { r: &N; }
+yapı Cv<T> { f: işlev(&N) -> T; }
+yapı Ca<A, T> { f: işlev(A) -> T; }
+yapı W<T> { a: Ca<tam32, T>; b: Ca<&N, T>; }
+yapı Kp<T> { d: T; }
+uygula N { işlev ile<T>(&kendin, f: işlev(&N) -> T) -> T { ver f(kendin); } işlev kopya<T>(&kendin, d: T) -> T { ver d; } }
+işlev uy<T>(k: &N, f: işlev(&N) -> T) -> T { ver f(k); }
+işlev uyc<T>(k: &N, c: Cv<T>) -> T { ver (c.f)(k); }
+işlev uya<T>(k: &N, c: Ca<&N, T>) -> T { ver (c.f)(k); }
+işlev uyw<T>(k: &N, w: W<T>) -> T { ver (w.b.f)(k); }
+işlev uyd<T>(k: &N, d: Dizi<işlev(&N) -> T>) -> T { ver d[0](k); }
+işlev uy2<T>(k: &N, n: tam32, f: işlev(tam32, &N) -> T) -> T { ver f(n, k); }
+işlev kim(k: &N) -> &N { ver k; }
+işlev sar(k: &N) -> H { ver H { r: k }; }
+yapı Tz { n: N; f: işlev() -> tam8; }
+uygula Tz { işlev gec<T>(&kendin, d: T) -> T { ver d; } }
+işlev say(k: &N) -> tam32 { ver k.n; }
+işlev yedi() -> tam8 { ver 7; }
+işlev uyt<A, T>(k: &N, a: A, f: işlev(A) -> T) -> T { ver f(a); }
+işlev sec<T>(k: &N, d: T) -> T { ver d; }
+işlev al<T>(k: &Kp<T>) -> T { ver k.d; }
+işlev al3<A, T>(k: &N, p: Ca<A, T>, a: A) -> T { ver (p.f)(a); }
+işlev esle<A, T>(d: &Dizi<A>, f: işlev(A) -> T) -> T { ver f((*d)[0]); }
+işlev k1() -> tam32 { değişken n = N { n: 42 }; ver uy(&n, say); }
+işlev k2(m: &N) -> &N { değişken n = N { n: 1 }; ver sec(&n, m); }
+işlev k3(m: &N) -> &N { değişken z = Kp { d: m }; ver al(&z); }
+işlev k4(m: &N) -> &N { değişken z: Dizi<&N> = [m]; ver esle(&z, |q: &N| q); }
+işlev k5(m: &N) -> &N { değişken n = N { n: 1 }; ver uyt(&n, m, kim); }
+işlev k6(m: &N) -> &N { ver uy(m, kim); }
+işlev k7(m: &N) -> &N { değişken n = N { n: 1 }; ver n.kopya(m); }
+işlev k8(m: &N) -> H { değişken t = Tz { n: N { n: 1 }, f: yedi }; ver t.gec(H { r: m }); }
+işlev k9() -> metin { değişken n = N { n: 1 }; ver uy(&n, |k: &N| metin_birlestir("a", "b")); }
+işlev m2(m: &N) -> &N { değişken n = N { n: 1 }; ver al3(&n, Ca { f: kim }, m); }
+işlev veren<T>(k: &N, d: T, f: işlev(tam32) -> &N) -> T { ver d; }
+işlev bitmez(t: tam32) -> &N { iken doğru { } }   // çağrılmaz
+işlev m3(m: &N) -> &N { değişken n = N { n: 1 }; ver veren(&n, m, bitmez); }   // başvuru veriyor, almıyor
+yapı Y { i: Dizi<işlev(dtam8) -> tam32>; n: tam32; }
+çeşit C<U> { A(U, Y), Yok(U) }
+özellik Oz { işlev oz(&kendin) -> tam32; işlev kk(&kendin) -> C<Y> { ver C::Yok(Y { i: [], n: kendin.oz() }); } }
+uygula Oz için Y { işlev oz(&kendin) -> tam32 { ver 42; } }
+işlev m4() -> C<Y> { ver Y { i: [], n: 1 }.kk(); }   // varsayılan gövde: alıcının alanlarını göremez
+çeşit Ck<A> { Var(Dizi<A>, işlev(tam32) -> tam8), Al }
+uygula<A> Ck<A> { işlev i(&kendin, a: A, b: Ck<Ck<A>>) -> A { ver a; } }   // işlev değeri `A`yı almıyor
+işlev m5(m: &N) -> &N { değişken c: Ck<&N> = Ck::Al; ver c.i(m, Ck::Al); }
+yapı Oy { d: Dizi<Oy>; n: tam32; }
+yapı Ks<A> { a: A; c: Ca<tam32, tam32>; }
+yapı Dn<A> { a: A; f: işlev(tam32) -> A; }
+işlev uyo<T>(k: &N, d: T, f: işlev(Oy) -> T) -> T { ver d; }
+işlev uyk<T>(k: &N, d: T, s: Ks<&N>) -> T { ver d; }
+işlev uyn<T>(k: &N, d: T, s: Dn<&N>) -> T { ver d; }
+işlev bitmez2(t: Oy) -> &N { iken doğru { } }   // çağrılmaz
+işlev m6(m: &N) -> &N { değişken n = N { n: 1 }; ver uyo(&n, m, bitmez2); }
+işlev m7(m: &N) -> &N { değişken n = N { n: 1 }; ver uyk(&n, m, Ks { a: m, c: Ca { f: |t: tam32| t } }); }
+işlev m8(m: &N) -> &N { değişken n = N { n: 1 }; ver uyn(&n, m, Dn { a: m, f: bitmez }); }
+işlev l1() -> tam32 { değişken n = N { n: 42 }; değişken h = uy(&n, sar); ver h.r.n; }
+işlev main() -> tam32 {
+    değişken n = N { n: 42 };
+    değişken t: tam32 = k1() + k2(&n).n + k3(&n).n + k4(&n).n + k5(&n).n + k6(&n).n + k7(&n).n + k8(&n).r.n + m2(&n).n + m3(&n).n + m5(&n).n + m6(&n).n + m7(&n).n + m8(&n).n + l1();
+    eşleş m4() { C::Yok(y) => { eğer y.n != 42 { ver 1; } } C::A(_, _) => { ver 2; } }
+    ver t - 14 * 42 + metin_uzunluk(k9()) - 2;
+}

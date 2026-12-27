@@ -1,0 +1,11 @@
+// beklenen: 42
+// G266: `özellik Cv<T>`nin varsayılan gövdesi `T`yi i32 üretiyor: `tam64` sessizce kırpılıyor (çıkış 1).
+yapı N { n: tam32; }
+özellik Cv<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c(); } }
+uygula Cv<tam64> için N { işlev c(&kendin) -> tam64 { ver 8589934592; } }
+işlev main() -> tam32 {
+    değişken n = N { n: 1 };
+    değişken x: tam64 = n.d();
+    eğer x != 8589934592 { ver 1; }
+    ver 42;
+}
