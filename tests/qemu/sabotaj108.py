@@ -2,7 +2,12 @@
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
+import dalga62
+
+from bekle import BeklemeAsimi
+from okuyucu63 import dene as okuyucu
 from sabotaj104 import degistir, imaj
 from sabotaj107 import kayit, yakala
 from surec108 import sinav
@@ -35,6 +40,22 @@ def x86(w, d):
         ekran.denetle('Sağlam', veri=veri)
         bozuk = veri[:-1]+bytes([veri[-1] ^ 1])
         yakala('Piksel', ValueError, 'ekran farkı', lambda: ekran.denetle('Bozuk', veri=bozuk))
+    eksik = degistir(dalga62.SAYFA['/liste'], 'Şule', 'Şula')
+    with patch.dict(dalga62.SAYFA, {'/liste': eksik}):
+        yakala('Son satır', BeklemeAsimi, "Masaüstü hücreleri '  Şule' (88, 212)",
+               lambda: dalga62.dene(d, 'liste'))
+    masa = w/'masaustu.kem'
+    engel = 'değil (ham_mod==4 ve (ham_kod==331 veya ham_kod==333) ve m.odak>=1 ve web_mi(dizi_al(oturumlar,m.odak-1).tur))'
+    masa.write_text(degistir(Path('test/kullanici/masaustu.kem').read_text(encoding='utf-8'),
+                             engel, 'doğru'), encoding='utf-8')
+    yakala('Alt+Sol', BeklemeAsimi, "Masaüstü hücreleri 'İlk' (88, 148)",
+           lambda: okuyucu(d, 'sekme', kaynak=masa))
+    from dalga37_openssh_qemu import kos as terminal
+    Path('build/dalga37').mkdir(exist_ok=True)
+    masa.write_text(degistir(Path('test/kullanici/masaustu.kem').read_text(encoding='utf-8'),
+                             'kod==46 ve değil t.uzak', 'kod==46'), encoding='utf-8')
+    yakala('Uzak Ctrl+C', BeklemeAsimi, 'pty_tuslari',
+           lambda: terminal(d, False, True, True, masa_kaynak=masa))
     k = degistir(CEKIRDEK.read_text(encoding='utf-8'),
                  'KS_PROGRAM_ONBELLEK_BOYU: tam64 = 1572864;',
                  'KS_PROGRAM_ONBELLEK_BOYU: tam64 = 32768;')
