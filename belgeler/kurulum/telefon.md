@@ -100,6 +100,8 @@ bu seçenek olmadan `i` tuşu `ı` yazar.
 - `-smp 2` ölçümde kazanç getirmedi, boşta iki çekirdeği meşgul etti.
 - Disk zorunludur. Disk olmadan kabuk açılmaz.
 - Ağ kapalıdır. KVM kullanılmaz.
+- Masaüstü açılır açılmaz basılan ilk tuş ara sıra kayboluyor. Harf
+  görünmezse yeniden bas.
 - Masaüstü 1280 × 800 açılır. Telefon ekranında yazılar küçük kalır.
 - Ekran kapanınca Android, Termux'u durdurabilir. `termux-wake-lock`
   işe yarayabilir, burada doğrulanmadı.

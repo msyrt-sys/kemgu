@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from arm_kabuk_parite import ArmKabuk, ISTEM
 from arm_ramfb_kahin import Qmp, qmp_baglan
+from bekle import BeklemeAsimi
 from kurulum77 import arm_disk
 from masa100 import ODAK
 from oturum104 import Tablet, hucre
@@ -128,6 +129,7 @@ def vnc_kos(w):
         with qmp_baglan(w / "q", p) as sock, sock.makefile("wb", buffering=0) as fw, sock.makefile("rb") as fr:
             masa = Tablet(w, c, Qmp(fw, fr), imaj)
             hucre(masa, 72, 68, "Terminal 1", arka=ODAK, sure=60)
+            hucre(masa, 72, 92, "> ")
             masa.hazir()
             v = Rfb(str(w / "v"))
             if v.boy != (1280, 800):
@@ -135,7 +137,16 @@ def vnc_kos(w):
             # X11 tuş adları: ı ile i, -k tr olmadan aynı harfe dönüşür.
             yazi = "ıiğş"
             x11 = {"ı": 0x2b9, "ğ": 0x2bb, "ş": 0x1ba}
-            for harf in "echo " + yazi:
+            # Masaüstü yeni açılmışken ilk tuş ara sıra konukta kayboluyor (yüklü makinede yaklaşık 25 açılışta bir).
+            # Kök neden bilinmiyor. Yalnız ilk harfi bir kez yinele ve bunu gizleme.
+            v.tus(ord("e"))
+            try:
+                hucre(masa, 72, 92, "> e", sure=3)
+            except BeklemeAsimi:
+                print("UYARI: masaüstünün ilk tuşu kayboldu, bir kez yinelendi", flush=True)
+                v.tus(ord("e"))
+                hucre(masa, 72, 92, "> e")
+            for harf in "cho " + yazi:
                 v.tus(x11.get(harf, ord(harf)))
                 masa.hazir()
             v.tus(0xff0d)
