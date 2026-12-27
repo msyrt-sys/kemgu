@@ -1290,6 +1290,16 @@
 - [ ] G300 [S] (KABUL; G288 sırasında ölçüldü, eski) `özellik Cv<T>` için `uygula Cv için Q` ve `uygula Cv<tam32, metin> için Q`: özelliğin argüman sayısı denetlenmiyor.
 - [ ] G301 [S] (SESSİZ YANLIŞ; D-1245 sırasında ölçüldü, eski) `x: tam32 = G { v: 8589934592 }.v` kabul, değer kırpılıyor: generic literalin alanı `#` tipli kalıyor (metot alıcısında onarıldı, alan okumada değil).
 - [ ] G302 [S] (kapı kırılganlığı; D-1248 sırasında görüldü) `calistir_kitap` `test_tani_sikligi` kitaptaki 15 kodun korpusta ilk 20'de olmasını ister; LR002 25 örnekle sınırda: `check_korpus`a bir T028, T007 ya da CT001 örneği eklemek kapıyı düşürüyor.
+- [ ] G316 [M] (HIZ, H0; C113 B) `Dizi<tam32>` / dar öğe erişiminde her turda genişlik dalı ve `noinline kdl.al_genel` çağrısı LLVM'in vektörleştirmesini engelliyor: 10 milyon öğe × 900 toplama 5,27 sn, dalsız 1,44 sn (C 1,39). Üretici genişliği kanıtlanabilen dizide doğrudan yol; parametre tipine tek başına güvenilemez. 72 biçimin dökümü `docs/drivers/codex113_dongu.tsv`.
+- [ ] G317 [S] (HIZ; C113-001/002) NUL güvenli toplu dosya yerleşikleri `dosya_parca_oku` / `dosya_parca_yaz`: bugün her baytta tutamaç denetimi ve kilit var (akımda 1,32 sn, 64 KiB'lik okumayla 0,045 sn). Sözleşme `docs/drivers/codex113_bulgular.md` A bölümünde.
+- [ ] G318 [S] (HIZ; C113 C) en çok dokuz basamaklı sayıda okuma/yazma hızlı yolu: yama `docs/drivers/codex113_oneri.patch` (3–8 kat), 10.100 girdide aynı sonuç.
+- [ ] G281 [S] (SESSİZ YANLIŞ, bellek; bağımsız inceleme, eski) `al<T>(r: &T) -> T`ye `&&N` verilince T = N sanılıyor (doğrusu `&N`): 8 baytlık yuvadan 16 bayt okunuyor. Kök `tip_esle_tp`: bütün `&` katmanlarını soyuyor.
+- [ ] G282 [S] (SESSİZ KIRPMA, eski) `uygula<U> Cv<tam64> için G<U>`: varsayılan metodun dönüşü denetlenmiyor (`x: tam32 = g.d()` 2^33'ü 0 yapıyor). Kök `tam_ozellik_ikame`: somut argüman da "?" oluyor.
+- [ ] G283 [S] (YANLIŞ RET, YENİ: D-1210 getirdi) görev başlatan işlevle adaş YEREL değişken ilgisiz kapanış çağrısına L002 verdiriyor. Kök `py_anilan`: gölgelemeyi sormuyor.
+- [ ] G284 [S] (`--check` geçer clang düşer, eski) özelliğin varsayılan gövdesindeki `bir()` / `+` sayı olmayan `uygula Cv<metin>` için denetlenmiyor (`goz_k` istekleri argümanla eşleşmiyor).
+- [ ] G285 [S] (YANLIŞ RET, eski) dosyada ilgisiz `modül ic {}` varsa görev başlatmayan `m1::f(y, y)` L002 alıyor (`p.pg_ic` bütün noktalı anahtarları kapatıyor).
+- [ ] G286 [S] (YANLIŞ RET, eski) `m::al_x(&n, H { r: ext })` G006; aynı işlevin yerel ikizi geçiyor (`om_topla` `TK_YOL`u çözmüyor).
+- [ ] G287 [S] (`--check` geçer clang düşer; C110-001) adında Türkçe harf olan yapının alanına atama.
 - [x] G134 (✓ D-1100…D-1103) [M] (D-1076 sırasında görüldü, eski) generic `vektör<T, N>` imzasında T'nin vektör elemanı olabileceği çağrıda sorulmuyor: `g<T>(x: T) -> vektör<T, 4>`
       metin ya da `sabitsüre<..>` ile özelleşebiliyor; ikincisinde `vektor_eleman` sonucu gizli sayılmıyor (CT001 kaçar). Ayrıca `değişken x = dizi_yaz(..)` gibi
       değersiz yerleşik sonucunun bağlanması ve generic işlevde vektörün `-v`si (somut tipte T003) `--check`ten geçip clang'da düşüyor. Alanı `vektör<T, 4>` olan generic yapının literali annotasyonsuz bağlamada ve `m.k = K { v: w }` atamasında yanlış T001 alıyor.

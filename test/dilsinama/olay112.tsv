@@ -1,10 +1,10 @@
 # python3 -B tools/derleme/kapi112.py ile her satır yeniden ölçülür.
 # iş	ayırma	bayt	bölge bırakma	büyüme	metin-dizi bayt	kes	önek	oku	erişim
 ifade	858	14793	927	8	6745	727	8851	0	4470
-bicim	657	15928	24	109	2810	23	0	0	2438
-depo	2345	53680	141	351	5843	0	0	0	9476
-zamanlayici	451	13519	20	157	726	0	0	0	14626
-sikistir	6	108	0	29	0	0	0	1038	8085
+bicim	515	13152	0	79	2786	23	0	0	1753
+depo	1508	37327	0	219	5702	0	0	0	7921
+zamanlayici	331	11179	0	137	706	0	0	0	14389
+sikistir	14	1224	0	29	536	0	0	1038	8903
 renk	1027	32310	0	15	13268	699	19388	0	28242
 akis	0	0	0	0	0	0	0	516	0
 dizi	2	1060	0	0	0	0	0	0	516
