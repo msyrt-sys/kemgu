@@ -1,6 +1,7 @@
 """H6 kabulü. Girdi ve doğrulama yalnız açık seri kabuk üzerinden yapılır."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -272,10 +273,11 @@ def kos(s, sure, kip=None):
     kayit = []
     for i in range(1, sure//60+1):
         sleep(max(0, bas+i*60-monotonic()))
+        ortalama = os.getloadavg()[0] if hasattr(os, 'getloadavg') else None
         once = monotonic()
         r = tekrar(ornek)
         r.update(sn=monotonic()-bas, tur=i, gecikme_ms=round((monotonic()-once)*1000, 2),
-                 kopma=getattr(s, 'kopma', 0))
+                 kopma=getattr(s, 'kopma', 0), yuk=ortalama)
         print(json.dumps(r), flush=True)
         if r['sn'] >= (i+1)*60 or (kayit and r['ms'] <= kayit[-1]['ms']):
             raise ValueError('Dakika kaçtı veya konuk saati geri döndü')
@@ -283,6 +285,8 @@ def kos(s, sure, kip=None):
     sonuc = karar(kayit, sure//60)
     sonuc["gecikme_ms_dakika"] = egilim([r["tur"] for r in kayit],
                                           [r["gecikme_ms"] for r in kayit])
+    if any(r["yuk"] is None or r["yuk"] > 20 for r in kayit):
+        sonuc["gecikme_karari"] = "ÖLÇÜLEMEDİ"
     print(json.dumps(sonuc, ensure_ascii=False), flush=True)
     if sonuc['sorun']:
         raise ValueError('Kaynak eğimi '+str(sonuc['sorun']))
