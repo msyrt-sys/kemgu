@@ -39,6 +39,20 @@ static void dort(void *(*f)(void *)) {
 static void *kilit_bekler(void *a) { (void)a; kdl_kilit_al(K); return NULL; }
 static void *semafor_bekler(void *a) { (void)a; kdl_semafor_al(S); return NULL; }
 static void *bariyer_bekler(void *a) { (void)a; kdl_bariyer_bekle(B); return NULL; }
+static void *birakir(void *a) { (void)a; kdl_kilit_birak(K); return NULL; }
+/* [D-1206] son gelen bariyeri yok eder, yuvayı hemen yeni kilit devralır: uyananlar o kilidi tutuyor görünmemeli */
+static void *bulus_yok(void *a) {
+    pthread_t t[3];
+    (void)a;
+    for (int i = 0; i < TUR / 4; i++) {
+        B = kdl_bariyer_olustur(4);
+        for (int j = 0; j < 3; j++) pthread_create(&t[j], NULL, bariyer_bekler, NULL);
+        kdl_bariyer_bekle(B); kdl_bariyer_yok(B);
+        for (int j = 0; j < 200; j++) kdl_kilit_yok(kdl_kilit_olustur());
+        for (int j = 0; j < 3; j++) pthread_join(t[j], NULL);
+    }
+    return NULL;
+}
 static KdlYuva *yer(uint64_t h) { return kdl_yuva_yer((uint32_t)(h >> 32)); }
 static void bekleyen_olsun(uint64_t h) {   /* görev koşul değişkeninde uyuyana dek */
     for (;;) {
@@ -89,6 +103,13 @@ static int panik(int n, const char *yol) {
     case 20: kdl_yuva_gir(d, KDL_TUT_DOSYA); kdl_dosya_kapat(d); break;
     case 21: kdl_dosya_yaz(k, "a"); break;
     case 22: kdl_dosya_ac(yol, "okuma"); kdl_dosya_kapat(d); kdl_dosya_bayt_yaz(d, 5); break;
+    case 23: kdl_kilit_al(k); pthread_create(&t, NULL, birakir, NULL); pthread_join(t, NULL); break;
+    case 24: kdl_kilit_al(k); kdl_kilit_al(k); break;
+    case 25: kdl_dosya_kapat(d); kdl_dosya_bayt_yaz(d, 256); break;
+    case 26: kdl_dosya_kapat(d); kdl_dosya_yaz(d, NULL); break;
+    case 27: if (kdl_dosya_gecerli(k) || kdl_soket_gecerli(d) || kdl_dosya_gecerli(d + 1)) return 9;
+        kdl_dosya_kapat(d); if (kdl_dosya_gecerli(d + 1)) return 9; kdl_dosya_bayt_oku(d + 1); break;
+    case 28: kdl_dosya_kapat(d); kdl_dosya_kapat(d + 1); break;
     default: return 8;
     }
     return 0;
@@ -103,6 +124,7 @@ int main(int c, char **v) {
         K = kdl_kilit_olustur(); dort(kilitli);
         if (sayac != 4 * (int64_t)TUR) return 1;
         dort(ac_kapa);
+        bulus_yok(NULL);
         B = kdl_bariyer_olustur(4); dort(bulus);
         S = kdl_semafor_olustur(1); sayac = 0; dort(izinli);
         if (sayac != 4 * (int64_t)(TUR / 20)) return 2;

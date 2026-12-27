@@ -23,6 +23,7 @@ işlev opak(k: KilitTutamacı, d: DosyaTutamacı) -> tam32 {
     değişken a: KilitTutamacı = 5;                      // T001
     değişken b = k == k;                                // T053
     değişken c = esit(d, d);                            // T053
+    değişken u = bir() == k;                            // T053 [D-1206] tutamaç sağda, solun tipi bilinmiyor
     değişken e = k olarak tam64;                        // E002
     değişken f = 5 olarak DosyaTutamacı;                // E002
     değişken g = k olarak SemaforTutamacı;              // E002
@@ -32,5 +33,14 @@ işlev opak(k: KilitTutamacı, d: DosyaTutamacı) -> tam32 {
     eğer dosya_gecerli("a") { ver 1; }                  // T001
     eğer metin_gecerli(d) { ver 1; }                    // T001
     ver k;                                              // T020
+}
+işlev soketli(y: yetki<Soket>, k: KilitTutamacı) -> tam32 {   // [D-1206] `soket_baglan` sonucu tipsizdi
+    değişken s = soket_baglan(y, "127.0.0.1", 1);
+    değişken m: metin = s;                              // T001
+    değişken n: tam64 = soket_baglan(y, "a", 1);        // T001
+    değişken b = s == s;                                // T053
+    kilit_al(s);                                        // T001
+    geri_al(y);
+    ver 0;
 }
 işlev main() -> tam32 { ver 0; }

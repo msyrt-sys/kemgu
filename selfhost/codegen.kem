@@ -8910,7 +8910,7 @@ işlev yerlesik_donus_tn(p: &değişken Ayr, n: tam32, h: tam32) -> tam32 {
             ver tn_uret(p, n, "TIP_SONUC", "", [tn_uret(p, a1, "TIP_GOREV", "", [son_cocuk(p, kt)]), tn_basit(p, "metin")]);
         }
     }
-    eğer mmio_oku_mu(ad) { ver tn_basit(p, ozel_yerlesik_donus(p, n, ad)); }
+    eğer mmio_oku_mu(ad) veya metin_esit(ad, "soket_baglan") { ver tn_basit(p, ozel_yerlesik_donus(p, n, ad)); }
     eğer metin_esit(ad, "dizi_olustur") {   // [D-1037] bağlamdan; yoksa Dizi<tam32> (denetleyici aynı, D-1007): `[dizi_olustur(0)]`
         eğer bag >= 0 { ver bag; }
         değişken dl: Dizi<tam32> = [tn_basit(p, "tam32")];
@@ -20557,6 +20557,7 @@ işlev ozel_yerlesik_donus(p: &değişken Ayr, idx: tam32, fad: metin) -> metin 
     eğer metin_esit(fad, "mmio_oku32") { ver "tam32"; }
     eğer metin_esit(fad, "mmio_oku64") { ver "tam64"; }
     eğer mmio_yaz_mi(fad) { ver "boş"; }
+    eğer metin_esit(fad, "soket_baglan") { ver "SoketTutamacı"; }   // [D-1206] tipsizdi: `m: metin = soket_baglan(..)` geçiyordu
     eğer dizi_al(p.a_cs, idx) != 2 { ver "?"; }
     değişken a: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1);
     eğer metin_esit(fad, "dondur") {
@@ -23681,7 +23682,8 @@ işlev t053_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken i: tam32 = 0;
     // Bir yan skalerse öteki de öyledir (değilse T001 basıldı).
     değişken bt: metin = ifade_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)), "?");
-    eğer (bilinen_skaler_mi(bt) veya bilinen_skaler_mi(ifade_tip(p, son_cocuk(p, idx), "?"))) ve (tutamac_mi(bt) == yanlış) { ver 0; }
+    değişken it: metin = ifade_tip(p, son_cocuk(p, idx), "?");
+    eğer (bilinen_skaler_mi(bt) veya bilinen_skaler_mi(it)) ve ((tutamac_mi(bt) veya tutamac_mi(it)) == yanlış) { ver 0; }
     iken i < 2 {
         değişken n: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + i);
         değişken t: metin = tam_ifade(p, n);

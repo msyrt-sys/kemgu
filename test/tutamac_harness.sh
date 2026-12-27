@@ -25,7 +25,8 @@ export ASAN_OPTIONS=handle_abort=0:detect_leaks=0
 i=0
 for m in "$KAPALI" "$KAPALI" "$TUTULAN" "alinmamis kilit birakildi" "$KAPALI" "$KAPALI" "$TUR" "$BOZUK" "$BOZUK" "$KAPALI" "$KAPALI" "$KAPALI" \
          "$TUTULAN" "beklenen semafor yok edildi" "beklenen bariyer yok edildi" "$TUR" "$KAPALI" "$KAPALI" "$KAPALI" \
-         "$KAPALI" "islem surerken tutamac kapatildi" "$TUR" "$KAPALI"; do
+         "$KAPALI" "islem surerken tutamac kapatildi" "$TUR" "$KAPALI" \
+         "baska gorevin kilidi birakildi" "tutulan kilit yeniden alindi" "$KAPALI" "$KAPALI" "$BOZUK" "$BOZUK"; do
     panik_bekle "$m" $ASLR "$TMP/a$EXE" p $i; i=$((i+1))
 done
 timeout 300 $ASLR "$TMP/a$EXE" s 4000 >"$TMP/o" 2>&1; sonuc $? "çekişme (ASan): $(tail -1 "$TMP/o")"

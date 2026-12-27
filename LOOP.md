@@ -6630,6 +6630,12 @@
   SABOTAJ (her satır tek tek bozuldu): çeşit ayrımı iki yönde · tekkez · tutamaç · yapı · `Dizi` · işlev · `seçimlik`/`sonuç` · vektör · kanca · "e:" · aktarım → tc166_01/02, tc171_05/06,
   ana_d1162_cesit(_hata); "n:" · "n:"de çeşit · "a:" iki yönde · "k:" → tc166_03. T001 varken susma önce sessizdi (tc166_01'e satır eklendi); işlev adı için ayrı koşul hiçbir şekli ayırmadı, silindi.
 - 2026-12-27 D-1205 (G227, H3): TUTAMAÇLAR AYRI TİP VE NESİLLİ. Kilit, semafor, bariyer, soket ve dosya tutamacının tipi `metin`, değeri çıplak işaretçiydi: `kilit_al("abc")`,
+- 2026-12-27 D-1206 (H3): TUTAMAÇ ONARIMLARI (D-1205'in bağımsız incelemesi; altı bulgunun altısı yeniden koşturularak doğrulandı). (1) `soket_baglan` sonucu tipsizdi:
+  `m: metin = soket_baglan(..)` denetimden geçip clang'de düşüyordu; artık `SoketTutamacı`. (2) T053 tutamacı yalnız solda arıyordu (`bir() == k`). (3) Bariyeri son gelen yok edip
+  yuva yeni kilide verilince uyanan görev o muteksi tutuyordu: hiç alınmamış kilitte "tutulan kilit yok edildi" paniği; `bariyer_yok` artık uyananlar çıkana dek bekler. (4) `kilit_birak`
+  sahibi sormuyordu: başka görevin kilidi bırakılıp yok ediliyordu (TSan); artık "baska gorevin kilidi birakildi", aynı görevin yeniden alması "tutulan kilit yeniden alindi" (önce kilitlenme).
+  Bedeli kilit başına ~0,7 ns. (5) Kapalı dosya/soket tutamacı, argüman da geçersizse (bayt 256, geçersiz metin) paniklemiyordu; önce tutamaç sorulur. (6) `güvensiz` ile üretilen çift nesil
+  "gecersiz tutamac"; `dosya_gecerli`/`soket_gecerli` türü de sorar. Kapı: `calistir_tutamac` 40/40 (altı yeni panik, bariyer→kilit çekişmesi), `tc172_01`.
   `dosya_kapat("abc")` SEGV; `semafor_birak(kilit)` yığın taşması; takma adla ikinci `kilit_yok` ve stdlib `yok_et; kilitle` serbest bellek kullanımı; `==` ilk baytları karşılaştırıyordu.
   (1) Beş opak tip (`KilitTutamacı` …): literal, alan, dönüşüm (E002), eşitlik (T053), metin yerine kullanım (T001) yok; adları ve öteki temel tip adları yapı/çeşit adı olamaz (T026).
   (2) Değer 64 bit: yuva sırası (32) | nesil (32). Yuvalar 1024'lük, taşınmayan parçalarda; kapatınca nesil artar, eski takma ad belirli panik alır; nesli dolan yuva emekli; 0 hiç
