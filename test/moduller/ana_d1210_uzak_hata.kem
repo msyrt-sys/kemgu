@@ -1,0 +1,26 @@
+// [D-1210] Aynı dizi, görev başlatan işlev kaç modül ötede olursa olsun L002 (G260). Önceden yalnız doğrudan içe aktarılan görülüyordu.
+kullan d1210_alt;
+kullan d1210_orta;
+kullan d1210_uc;
+kullan d1210_kanal;
+kullan d1210_golge;
+kullan d1210_glob;
+modül q { genel işlev z() -> tam32 { değişken y: Dizi<tam32> = [14]; ver d1210_orta::f(y, y); } }
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [14];
+    değişken t = y;
+    d1210_orta::f(y, y);
+    d1210_orta::f(y, t);
+    d1210_orta::ozelden(y, y);
+    d1210_orta::metottan(y, y);
+    d1210_orta::genericten(y, y);
+    d1210_uc::f(y, y);
+    d1210_uc::disadan(y, y);
+    d1210_uc::secili(y, y);
+    d1210_alt::ic::icten(y, y);
+    d1210_glob::globdan(y, y);
+    d1210_golge::golge(y, y);
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(1);
+    d1210_kanal::gonder(k, y);
+    ver y[0] + q::z();
+}

@@ -1,0 +1,12 @@
+// [D-1211] `V` aynı tip sorgusunda ikinci kez geçiyor (önce alan, sonra işlev değerinin parametresi): yine çevirici sayılır. İki G006.
+yapı N { n: tam32; }
+yapı V { r: &N; }
+yapı K<T> { r: &N; t: T; }
+yapı Ca<A, T> { f: işlev(A) -> T; }
+yapı Zc<T> { x: V; c: Ca<V, T>; }
+yapı Zf<T> { x: K<tam32>; f: işlev(K<tam32>) -> T; }
+işlev uyzc<T>(k: &N, c: Zc<T>, d: T) -> T { ver d; }
+işlev uyzf<T>(k: &N, c: Zf<T>, d: T) -> T { ver d; }
+işlev s2(m: &N, z: Zf<&N>) -> &N { değişken n = N { n: 42 }; ver uyzf(&n, z, m); }
+işlev s1(m: &N, z: Zc<&N>) -> &N { değişken n = N { n: 42 }; ver uyzc(&n, z, m); }
+işlev main() -> tam32 { ver 42; }

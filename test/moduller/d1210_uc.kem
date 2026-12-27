@@ -1,0 +1,10 @@
+// [D-1210] İki modül ötede; `f` adı d1210_saf'ta da var.
+kullan d1210_orta olarak o;
+genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver o::f(a, b); }
+kullan d1210_disa;
+kullan d1210_alt::{g};
+işlev yr(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver d1210_alt::temiz(a, b); }
+genel işlev disadan(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver d1210_disa::g(a, b); }
+genel işlev secili(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver g(a, b); }
+genel işlev ustten(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver yr(a, b); }
+genel işlev disa_saf(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver d1210_disa::temiz(a, b); }

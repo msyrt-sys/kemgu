@@ -1,0 +1,5 @@
+// [D-1211] İçe aktarılan metodun yerel alıcısı işlev değeri taşıyor ama başvuru alanını değil: G006 yok. Kaçan ikizi tc173_05 (modül çifti).
+kullan d1211_tip::{N, S2, K};
+işlev i2(m: &N) -> &N { değişken s = S2 { n: N { n: 1 }, f: [] }; ver s.c(m); }
+işlev i3(m: &N) -> &N { değişken s: K<&N> = K { t: m, g: |x: tam32| x }; ver s.c(m); }
+işlev main() -> tam32 { değişken n = N { n: 21 }; ver i2(&n).n + i3(&n).n; }
