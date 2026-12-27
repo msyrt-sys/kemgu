@@ -2,6 +2,9 @@
 import argparse
 from pathlib import Path
 import re
+import struct
+from dalga12_fat import Fat
+from surec_imaj import dosyali_fat
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
@@ -17,22 +20,31 @@ def hazirla(w, imaj, firmware):
     disk = w/'sd.img'
     with fat.open('xb') as f:
         f.truncate(BOY*512)
-    subprocess.run(['mkfs.fat', '-F', '32', '-h', str(BAS), str(fat)], check=True)
+    subprocess.run(['mkfs.fat', '-F', '32', '-s', '1', '-h', str(BAS), str(fat)], check=True)
     kaynaklar = {ad: imaj.parent/ad for ad in ('config.txt', 'kernel8.img')}
     if firmware:
         kaynaklar.update({ad: firmware/ad for ad in DONANIM})
-        subprocess.run(['mmd', '-i', fat, '::/overlays'], check=True)
+    dosyalar = {'': {}}
     for ad, yol in kaynaklar.items():
         if not yol.is_file() or not yol.stat().st_size or not yol.resolve().is_relative_to(Path('build').resolve()):
             raise ValueError(yol)
-        subprocess.run(['mcopy', '-i', fat, yol, '::/'+ad], check=True)
+        dizin, _, isim = ad.rpartition('/')
+        dosyalar.setdefault(dizin, {})[isim] = yol.read_bytes()
+    dosyali_fat(fat, dosyalar, bos_taban=bytearray(fat.read_bytes()))
+    subprocess.run(['fsck.fat', '-n', fat], check=True)
     with disk.open('xb') as f, fat.open('rb') as g:
         f.write(kayit())
         f.seek(BAS*512)
         shutil.copyfileobj(g, f)
         f.truncate(128*1024*1024)
+    with disk.open('rb') as f:
+        mbr = f.read(512)
+        assert mbr[510:] == b'\x55\xaa' and struct.unpack_from('<II', mbr, 454) == (BAS, BOY)
+        f.seek(BAS*512)
+        geri = Fat(f.read(BOY*512))
+    geri.verify_info()
     for ad, yol in kaynaklar.items():
-        if subprocess.check_output(['mtype', '-i', f'{disk}@@{BAS*512}', '::/'+ad]) != yol.read_bytes():
+        if geri.get('/'+ad.replace('overlays/', 'OVERLAYS/')) != yol.read_bytes():
             raise ValueError('SD geri okuma farklı '+ad)
     return disk
 
@@ -41,7 +53,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--paket', action='store_true')
     a = p.parse_args()
-    araclar = ['llvm-objdump', 'mkfs.fat', 'mcopy', 'mtype', 'mmd']
+    araclar = ['llvm-objdump', 'mkfs.fat', 'fsck.fat']
     if not a.paket:
         araclar.append('qemu-system-aarch64')
     eksik = [ad for ad in araclar if not shutil.which(ad)]
