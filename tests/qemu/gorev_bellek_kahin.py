@@ -102,6 +102,10 @@ BASLANGIC = {'arm': ['build/bm_a64_start.o'],
              'x86': [f'build/bm_x86_{o}.o' for o in ('start', 'kesme', 'gorev', 'uart', 'yazdir', 'panik')]}
 
 
+# LLVM `malloc` + sıfırlama döngüsünü `calloc`a çevirir; çekirdekte `calloc` yoktur.
+CALLOC_YOK = ('-fno-builtin-calloc',)
+
+
 def kucult(w, ad):
     """Ulaşılmayan çekirdeği at (9 MB IR → 0,4 MB; clang 40 sn → 2 sn). Asm'den adla erişilen simgeler korunur;
     ölü işlevin asm'i de başkasını canlı tuttuğu için sabit noktaya kadar yinelenir."""
@@ -151,13 +155,13 @@ def derle(w, ad, *, sabotaj=None, tahliye=False, derleyici='build/codegen', konu
     elf = w / 'k.elf'
     if ad == 'arm':
         kos(arac('clang'), '-target', 'aarch64-unknown-none', '-ffreestanding', '-nostdlib', '-O2',
-            '-Wno-override-module', '-ffunction-sections', '-fdata-sections', '-x', 'ir', w / 'k.ll', '-c', '-o', w / 'k.o')
+            '-Wno-override-module', *CALLOC_YOK, '-ffunction-sections', '-fdata-sections', '-x', 'ir', w / 'k.ll', '-c', '-o', w / 'k.o')
         kos(arac('ld.lld'), '-m', 'aarch64linux', '-T', 'linker/bare-metal-aarch64.ld',
             '--defsym=__kem_yukleme_tabani=0x40080000', '--gc-sections', '-o', elf, w / 'k.o', *nesneler)
         kos(arac('llvm-objcopy'), '-O', 'binary', elf, w / 'k.img')
         return w / 'k.img'
     kos(arac('clang'), '-target', 'x86_64-unknown-none', '-ffreestanding', '-nostdlib', '-mgeneral-regs-only', '-O2',
-        '-Wno-override-module', '-x', 'ir', w / 'k.ll', '-c', '-o', w / 'k.o')
+        '-Wno-override-module', *CALLOC_YOK, '-x', 'ir', w / 'k.ll', '-c', '-o', w / 'k.o')
     kos(arac('ld.lld'), '-m', 'elf_x86_64', '-T', 'linker/bare-metal-x86_64.ld', '-o', elf, w / 'k.o',
         *nesneler)
     return elf
