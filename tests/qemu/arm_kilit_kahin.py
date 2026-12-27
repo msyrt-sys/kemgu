@@ -49,6 +49,15 @@ def dene(imaj, hiz, gic, n, sabit=None, *, tani=False):
         raise asim
 
 
+def kilit_bekle(gunluk, surec, ornekler, tik):
+    # kdl_timer_baslat ve BSP, CNTFRQ/100 ile kurulan tek kem_tik sayacını
+    # kullanır. Bekle'nin 80 sn konak tavanı durmuş bir konuğu da sınırlar.
+    return bekle('ARM bilet kilidinin son sayacı', gunluk,
+                 lambda s: re.search(rb'^ARM KILIT (?:SAYAC [0-9a-f]+|.* HATA)\r?\n', s, re.M),
+                 sure=20, surec=surec, ilerleme=lambda _: ornekler[-1] if ornekler else 0,
+                 saat=lambda: tik()/100)
+
+
 def olc(imaj, hiz, gic, n, sabit, tani):
     sim = semboller(imaj.with_suffix('.elf'))
     tarama = yuk_taramasi()
@@ -79,15 +88,14 @@ def olc(imaj, hiz, gic, n, sabit, tani):
                     sonraki = simdi + 1
                 return s
 
-            sure_siniri = False
+            sure_siniri = None
             try:
-                bekle('ARM bilet kilidinin son sayacı', gunluk,
-                      lambda s: re.search(rb'^ARM KILIT (?:SAYAC [0-9a-f]+|.* HATA)\r?\n', s, re.M),
-                      sure=20, surec=p, ilerleme=lambda _: ornekler[-1] if ornekler else 0)
+                kilit_bekle(gunluk, p, ornekler, lambda: sayac(q, w, sim['kem_tik']))
             except BeklemeAsimi as hata:
                 if hata.kod is not None:
                     raise
-                sure_siniri = True
+                sure_siniri = (('ARM bilet kilidi konak tavanı', 80) if monotonic()-bas >= 80
+                               else ('ARM bilet kilidi konuk saati', 20))
             finally:
                 q.call('stop')
                 alan = sayac(q, w, sim['kas_kayitlar'])
@@ -99,6 +107,7 @@ def olc(imaj, hiz, gic, n, sabit, tani):
                     yazim = sum(r[37] for r in satir)
                     toplam = sayac(q, w, k+64)
                     print(f'ARM KILIT {hiz} v{gic} n={n} sayaç={toplam} yerel yazım={yazim} '
+                          f"konuk={sayac(q, w, sim['kem_tik'])/100:.2f} sn "
                           f'kayıp={yazim-toplam} Atomic={sayac(q,w,k+40)} biten={biten} süre={monotonic()-bas:.3f} sn', flush=True)
                     if tani:
                         for no, son in zamanlama_oku(cpular).items():
@@ -119,7 +128,7 @@ def olc(imaj, hiz, gic, n, sabit, tani):
                     if tarama:
                         print('YUK_ILERLEME sure-siniri', flush=True)
                         return
-                    ad, sure = ('ARM bilet kilidi', 20) if sure_siniri else ('ARM KILIT ZAMAN HATA', 12)
+                    ad, sure = ('ARM KILIT ZAMAN HATA', 12) if hata else sure_siniri
                     return KilitSuresi(ad, sure, p.poll(), (list(ornekler), toplam, biten))
                 raise AssertionError(hata[0].decode('ascii', errors='replace') if hata else 'ARM KILIT sayacı yok')
             assert int(es[1],16) == toplam == yazim == n * 2048

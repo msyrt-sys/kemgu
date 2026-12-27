@@ -15,7 +15,31 @@ from ilk108 import CEKIRDEK, kos
 from yuk.masa108 import Masa, beklenen, ILK
 
 
+def kilit_saati():
+    from arm_kilit_kahin import kilit_bekle
+    from types import SimpleNamespace
+
+    def dene(konak, konuk):
+        # Her okumada aynı sahte zaman çizgisinde bir adım. Bilet ilerlemez.
+        adim = 0
+
+        def gunluk():
+            nonlocal adim
+            adim += 1
+            return b'ARM KILIT SAYAC 1000\n' if adim == 4 else b''
+
+        saat = SimpleNamespace(monotonic=lambda: adim*konak, sleep=lambda sn: None)
+        with patch('bekle.time', saat):
+            return kilit_bekle(gunluk, None, [], lambda: adim*konuk)
+
+    # Konakta 30 saniyede konuğa yalnız üç tık verildi. Eski saat burada keser.
+    assert dene(10, 1).endswith(b'1000\n')
+    yakala('Konukta 2000 tık', BeklemeAsimi, 'ARM bilet', lambda: dene(.1, 1000))
+    yakala('Konuk saati durdu', BeklemeAsimi, 'ARM bilet', lambda: dene(30, 0))
+
+
 def arm(w, d):
+    kilit_saati()
     # Beş ayrı kullanıcı senaryosu aynı imajda. Hiçbiri öbürünün sonucunu kabul etmez.
     k = Path('build/kem_os_comb.kem').read_text(encoding='utf-8')
     for eski, yeni in (
