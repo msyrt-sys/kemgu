@@ -24,6 +24,7 @@ class Ornek:
     bildirim: tuple = ()
     bagla: tuple = ()
     turlar: tuple = ()
+    yalniz_kontrol: bool = False
 
     def kimlikler(self):
         for b in self.bag.split():
@@ -81,6 +82,11 @@ def dene(o, kok):
                 if soz.encode() not in c.stdout + c.stderr:
                     raise ValueError(f"tanıda {soz!r} yok")
             return
+        if o.yalniz_kontrol:
+            d = kos([DER, "--checkdump", kaynak])
+            if d.returncode or d.stdout != b"OK\n":
+                raise ValueError(f"imza {d.stdout!r}")
+            return
         ir = kos([DER, "--llvm", kaynak])
         if ir.returncode == 1:
             d = kos([DER, "--checkdump", kaynak])
@@ -103,11 +109,14 @@ def dene(o, kok):
                     subprocess.run(["clang", "-c", "test/dilkural129/panik.c", "-o", nesne], check=True)
                 ek.append(nesne)
             bag = kos(["clang", f"-O{kip}", ll, RT, *ek, *o.bagla, "-o", ikili])
+            if (bag.returncode == 1 and b"call i32 @memcpy(" in ir.stdout
+                    and b"defined with type 'i32' but expected 'ptr'" in bag.stderr):
+                raise Ayrisma("memcpy-i32")
             if bag.returncode:
                 raise ValueError(f"bağlama {bag.returncode}: {bag.stderr.decode()[:500]}")
             for arg, cikti, hata in o.turlar or [(o.arg, o.cikti, o.hata)]:
                 r = kos([ikili, *arg], cwd=calisma, input=o.girdi)
                 sonuc = (r.returncode, r.stdout, r.stderr)
-                bek = (-6 if "PANIK: " in hata else 0, cikti.encode(), hata.encode())
+                bek = (-6 if "PANIK: " in hata else 0, cikti if isinstance(cikti, bytes) else cikti.encode(), hata.encode())
                 if sonuc != bek:
                     raise ValueError(f"O{kip} {arg} beklenen {bek!r}, gelen {sonuc!r}")

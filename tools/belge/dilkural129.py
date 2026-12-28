@@ -3,6 +3,7 @@ import tempfile
 import time
 import dt129
 import sayi129
+import yer129
 from ornek129 import Ayrisma, DER, dene, kos
 from pathlib import Path
 import hashlib
@@ -82,7 +83,7 @@ def denetle():
                 "TAMSAYI", "ARALIK", "TAMSAYI", "EKSI", "TAMSAYI", "DOSYA_SONU"]:
             raise ValueError("DT-SOZ-002 aralık/eksi")
         bos -= {"DT-SOZ-002.05", "DT-SOZ-002.06"}
-        for grup in (dt129.dil, dt129.modul, dt129.ayni, dt129.bellek, dt129.es, sayi129.sayi):
+        for grup in (dt129.dil, dt129.modul, dt129.ayni, dt129.bellek, dt129.es, sayi129.sayi, yer129.yerlesik):
             adet = 0
             for o in grup():
                 bag = set(o.kimlikler())
