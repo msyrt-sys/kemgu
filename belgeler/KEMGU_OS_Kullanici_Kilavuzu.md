@@ -183,7 +183,6 @@ kayıtta varsayılan terminal açılır.
 | Ctrl+Alt+Ok | Dört sanal masaüstü arasında geçer. Sol/Yukarı önceki, Sağ/Aşağı sonraki masayı açar. | Tuş |
 | Ctrl+Alt+Shift+Ok | Odaktaki pencereyi önceki veya sonraki masaüstüne taşır. Etkin masaüstü görev çubuğundaki dört çizgide vurgulanır. | Tuş |
 | Alt+Ok, Alt+Shift+Ok | Pencereyi taşır ya da boyutunu değiştirir. | Tuş |
-| Super+Ok | Yön tuşuyla yarım ekrana, ikinci yönde bir tuşla köşeye döşer. | Tuş |
 | Başlığı sürükleme | Pencereyi taşır. Kenara sürükleme aynı yönde döşer. | İşlem |
 | Kapatma düğmesi | Sağ üstteki çarpıyla kapatır. Kaydedilmemiş belgede E ile vazgeçin, H ile düzenlemeye dönün. | İşlem |
 | Başlığı çift tıklama | Büyütür veya önceki boyuta döner | İşlem |
