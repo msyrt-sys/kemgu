@@ -1,0 +1,128 @@
+// [D-1271] `dosya_parca_oku` / `dosya_parca_yaz`: 0…255 bütün baytlar (NUL dahil), diziye ekleme, satır kipi, dosya sonu (-1)
+// ile hatanın (-2) ayrımı, aralık denetimi ve tutamacın kaldığı yer. Dosya adı benzersizdir ve sonda silinir. Exit: 42
+
+yapı Kap { ad: metin; veri: Dizi<dtam8>; }
+
+işlev de(kosul: mantıksal, ad: metin) -> tam32 {
+    eğer kosul { ver 0; }
+    kag_satir(ad);
+    ver 1;
+}
+işlev doldur(h: DosyaTutamacı, k: &değişken Kap) -> tam32 { ver dosya_parca_oku(h, k.veri, 7, yanlış); }
+
+işlev parca_dene(yol: metin,salt: mantıksal) -> tam32 {
+    değişken h: tam32 = 0;
+    değişken v: Dizi<dtam8> = [];
+    değişken i: tam32 = 0;
+    iken i < 100000 { dizi_ekle(v, (i % 256) olarak dtam8); i = i + 1; }
+
+    değişken y = dosya_gecersiz();
+    eğer salt {
+        y=dosya_ac(yol,"yazma");
+        h=h+de(değil dosya_gecerli(y),"salt okunur");
+    } değilse {
+        y = dosya_ac(yol, "yazma");
+        h = h + de(dosya_parca_yaz(y, v, 0, 100000) == 100000, "tam yazma");
+        h = h + de(dosya_parca_yaz(y, v, 9, 3) == 3, "aralık yazma");          // 9 10 11
+        h = h + de(dosya_parca_yaz(y, v, 100000, 0) == 0, "boş yazma");
+        h = h + de(dosya_parca_yaz(y, v, 0 - 1, 1) == -1, "eksi baş");
+        h = h + de(dosya_parca_yaz(y, v, 0, 0 - 1) == -1, "eksi boy");
+        h = h + de(dosya_parca_yaz(y, v, 1, 100000) == -1, "sınır dışı");
+        h = h + de(dosya_parca_yaz(y, v, 2147483647, 2147483647) == -1, "taşan aralık");
+        dosya_kapat(y);
+    }
+    h = h + de(dosya_boyut(yol) == 100003, "boyut");
+
+    // blok kipi: var olan öğelerin sonuna eklenir, NUL ve LF sıradan bayttır
+    y = dosya_ac(yol, "okuma");
+    değişken o: Dizi<dtam8> = [77];
+    h = h + de(dosya_parca_oku(y, o, 0, yanlış) == -2, "en sıfır");
+    h = h + de(dosya_parca_oku(y, o, 0 - 5, yanlış) == -2, "en eksi");
+    h = h + de(dizi_boyut(o) == 1, "hatada dizi aynı");
+    h = h + de(dosya_parca_oku(y, o, 5, yanlış) == 5, "beş bayt");
+    h = h + de((dizi_boyut(o) == 6) ve (o[0] == 77) ve (o[1] == 0) ve (o[5] == 4), "ekleme");
+    h = h + de(dosya_bayt_oku(y) == 5, "tutamacın yeri");
+    değişken t: tam32 = 6;
+    değişken n: tam32 = dosya_parca_oku(y, o, 65536, yanlış);
+    iken n > 0 { t = t + n; n = dosya_parca_oku(y, o, 65536, yanlış); }
+    h = h + de((n == -1) ve (t == 100003) ve (dizi_boyut(o) == 100003), "dosya sonu");
+    h = h + de(dosya_parca_oku(y, o, 1, doğru) == -1, "satır kipinde dosya sonu");
+    dosya_kapat(y);
+    eğer h!=0 { ver 8; }
+    değişken kotu: tam32 = 0;
+    i = 6;
+    iken i < 100000 { eğer o[i] != v[i] { kotu = kotu + 1; } i = i + 1; }
+    h = h + de((kotu == 0) ve (o[100000] == 9) ve (o[100002] == 11), "içerik");
+
+    // satır kipi: 0…10, sonra 11…255 0…10; NUL satırı bölmez
+    y = dosya_ac(yol, "okuma");
+    değişken s: Dizi<dtam8> = [];
+    h = h + de(dosya_parca_oku(y, s, 1000, doğru) == 11, "ilk satır");
+    eğer h!=0 { ver 9; }
+    h = h + de((s[0] == 0) ve (s[10] == 10), "LF dahil");
+    h = h + de(dosya_parca_oku(y, s, 1000, doğru) == 256, "ikinci satır");
+    h = h + de(dosya_parca_oku(y, s, 4, doğru) == 4, "satırda sınır");
+    h = h + de((dizi_boyut(s) == 271) ve (s[270] == 14), "satır içeriği");
+    değişken k = Kap { ad: "k", veri: [] };
+    h = h + de((doldur(y, &değişken k) == 7) ve (k.veri[0] == 15) ve (k.veri[6] == 21), "alan");
+    dosya_kapat(y);
+
+    // hata: geçersiz tutamaç, yanlış kip
+    h = h + de(dosya_parca_oku(dosya_gecersiz(), s, 1, yanlış) == -2, "geçersiz okuma");
+    h = h + de(dosya_parca_yaz(dosya_gecersiz(), s, 0, 1) == -1, "geçersiz yazma");
+    y = dosya_ac(yol, "okuma");
+    h = h + de(dosya_parca_yaz(y, s, 0, 1) == -1, "okuma kipinde yazma");
+    dosya_kapat(y);
+    eğer değil salt {
+        y = dosya_ac(yol, "ekleme");
+        h = h + de(dosya_parca_oku(y, s, 1, yanlış) == -2, "ekleme kipinde okuma");
+        h = h + de(dizi_boyut(s) == 271, "hata diziyi değiştirmez");
+        dosya_kapat(y);
+        h = h + de(dosya_sil(yol) == 0, "silme");
+        y = dosya_ac(yol,"okuma");
+        h = h + de(değil dosya_gecerli(y),"silinen dosya açıldı");
+    }
+    eğer h == 0 { ver 42; }
+    ver 7;
+}
+
+// Her iki yol da aynı 1 MiB girdinin bütün baytlarını denetler.
+işlev parca_olc(yol: metin,tek: mantıksal) -> tam64 {
+    değişken y=dosya_ac(yol,"okuma");
+    eğer değil dosya_gecerli(y) { ver 10; }
+    değişken i: tam32=0;
+    değişken n: tam32=0;
+    kag_satir("BAS117");
+    eğer tek {
+        n=dosya_bayt_oku(y);
+        iken n>=0 {
+            eğer n!=(i&255) { ver 11; }
+            i=i+1;
+            n=dosya_bayt_oku(y);
+        }
+    } değilse {
+        değişken v: Dizi<dtam8> = dizi_olustur(1048576);
+        n=dosya_parca_oku(y,v,16384,yanlış);
+        iken n>0 {
+            eğer n!=16384 { ver 12; }
+            iken i<dizi_boyut(v) {
+                eğer (v[i] olarak tam32)!=(i&255) { ver 13; }
+                i=i+1;
+            }
+            n=dosya_parca_oku(y,v,16384,yanlış);
+        }
+    }
+    kag_satir("SON117");
+    dosya_kapat(y);
+    eğer i!=1048576 veya n!= -1 { ver 14; }
+    ver 42;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=3 { ver 2; }
+    güvensiz {
+        değişken yol: metin=sis_argv(argv,2);
+        değişken kip: metin=sis_argv(argv,1);
+        eğer kip=="bayt" veya kip=="blok" { ver parca_olc(yol,kip=="bayt"); }
+        ver parca_dene(yol,kip=="salt") olarak tam64;
+    }
+}

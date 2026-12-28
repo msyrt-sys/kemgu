@@ -1,0 +1,74 @@
+// Yalnız imzalı kabul imajında, kabuk turu başına en çok bir olay.
+küresel değişken m120_adim: tam32=0;
+küresel değişken m120_sira: tam64=0;
+küresel değişken m120_sonraki: tam64=0;
+küresel değişken m120_bas: tam64=0;
+
+işlev m120_yaz(ad: metin, veri: metin) {
+    güvensiz {
+        m120_sira=m120_sira+1;
+        değişken s: metin=metin_birlestir(kd_tamsayi("M120",m120_sira)," ");
+        s=metin_birlestir(metin_birlestir(metin_birlestir(s,ad)," "),veri);
+        değişken toplam: tam64=0;
+        değişken i: tam32=0;
+        iken i<metin_uzunluk(s) {
+            toplam=(toplam*257+(metin_bayt(s,i) olarak tam64))%1000000007;
+            i=i+1;
+        }
+        bm_yaz(kd_tamsayi(s,toplam));
+    }
+}
+
+işlev m120_olc(e: Ekran,ad: metin,x: tam32,y: tam32,g: tam32) {
+    eğer x<0 veya y<0 veya x>e.gen-g veya y>e.yuk-16 { m120_yaz(ad,"alan"); ver; }
+    değişken b: Dizi<dtam8> = dizi_olustur(g*48);
+    değişken r: tam32=0;
+    iken r<16 {
+        değişken p: tam64=e.fb+((y+r) olarak tam64)*e.adim+(x olarak tam64)*4;
+        değişken i: tam32=0;
+        iken i<g {
+            değişken renk: tam64=gop_renk(e.bicim,kem_mmio_oku32(p)&16777215);
+            dizi_ekle(b,(((renk>>16)&255) olarak tam32) olarak dtam8);
+            dizi_ekle(b,(((renk>>8)&255) olarak tam32) olarak dtam8);
+            dizi_ekle(b,((renk&255) olarak tam32) olarak dtam8);
+            p=p+4; i=i+1;
+        }
+        r=r+1;
+    }
+    m120_yaz(ad,ozet_sha256(b));
+}
+
+işlev m120_adim_at(p: &değişken KsKabukSureci,yuva: tam64,e: Ekran) {
+    güvensiz {
+        eğer yuva<0 veya m120_adim<0 veya ksv_hazir_pid==0 veya ksv_kayit_bekliyor { ver; }
+        eğer kap_tsc_ms<=0 { m120_yaz("HATA","saat"); m120_adim= -1; ver; }
+        eğer m120_sonraki>bm_tsc_oku() { ver; }
+        eğer m120_sira==0 {
+            m120_bas=bm_tsc_oku();
+            ksv_kayit_pid=ks_masa_pid;
+            değişken boy: metin=metin_birlestir(metin_birlestir(tam_metin(e.gen olarak tam64),"x"),tam_metin(e.yuk olarak tam64));
+            m120_yaz("MASAUSTU HAZIR",boy);
+        }
+        değişken komut: metin="";
+        eşleş m120_adim {
+@OLAYLAR@
+            _=>{
+                değişken ms: tam64=(bm_tsc_oku()-m120_bas)/kap_tsc_ms;
+                değişken s: metin=kd_tamsayi(kd_tamsayi(tam_metin(ms),bd_ic_yazma),bd_usb_yazma);
+                s=kd_tamsayi(kd_tamsayi(s,kd_canli_heap()),uefi_bos_say() olarak tam64);
+                eğer ms>=@SURE@ { m120_yaz("SON",s); m120_adim= -1; ksv_kayit_kapat(); }
+                değilse { m120_yaz("TUR",s); m120_adim=0;
+                    m120_sonraki=bm_tsc_oku()+kap_tsc_ms*9000; }
+                ver;
+            }
+        }
+        m120_adim=m120_adim+1;
+        eğer metin_uzunluk(komut)>0 {
+            değişken b: KsvBaglam=dizi_al(p.baglamlar,yuva olarak tam32);
+            eşleş ksv_kayit_komut(komut,&değişken b,e) {
+                hata(neden)=>{m120_yaz("HATA",neden); m120_adim= -1;}
+                tamam(ok)=>{dizi_yaz(p.baglamlar,yuva olarak tam32,b);}
+            }
+        }
+    }
+}

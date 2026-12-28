@@ -127,11 +127,13 @@ def kos(w, kaynak, x86, derleyici):
                     fat.verify_info()
                     if i==3:
                         c.yaz(b'echo dalga46-panik\n')
+                        # İlk sektör başlığı taşır. Günlük sonraki yedi
+                        # sektöre ayrıca yazılır. Yalnız başlık yetmez.
                         dokum = bekle('ARM ESP panik dökümü',
                             lambda: Fat(esp.read()).get('/EFI/KEMGU/PANIK.TXT'),
-                            lambda d: d.startswith(b'PANIK ARM64\n'), sure=15, surec=c.surec)
+                            lambda d: d.startswith(b'PANIK ARM64\n') and b'ARM ABI v2' in d[512:],
+                            sure=15, surec=c.surec)
                         assert re.match(rb'PANIK ARM64\nELR 0000000040[0-9a-f]{6} ESR 00000000f2001917 FAR [0-9a-f]{16}\n', dokum)
-                        assert b'ARM ABI v2' in dokum
                 else:
                     assert once==sha256(esp.read()).digest()
         fsck(e, esp, 'arm-tani')

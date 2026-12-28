@@ -19,3 +19,5 @@ lint112:
 	@git diff --check origin/main -- test/dilsinama tools/derleme/*112.py tests/qemu/*112.py tests/drivers/mk/112-* docs/drivers/codex112_*
 	@python3 -B -Werror -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' tools/derleme/*112.py tests/qemu/*112.py
 endif
+
+include tests/drivers/mk/116-kabuk.mk

@@ -196,6 +196,7 @@ calistir_x86_masa100	512	2
 calistir_arm_masa102	256	1
 calistir_arm_yigin102	256	1
 calistir_kabuk102	256	1
+calistir_kabuk_eslik116	256	1
 calistir_arm_surec103	384	1
 calistir_arm_masa103	512	1
 calistir_arm_oturum104	512	1
@@ -245,3 +246,8 @@ calistir_arm_ilk109	512	1
 calistir_arm_uyku115	128	1
 calistir_gecis115	256	1
 calistir_arm_yas115	128	2
+calistir_masa_eslik117	512	1
+calistir_basamak117	512	1
+calistir_dosya_parca117	512	1
+calistir_masa_kabul120	512	1
+calistir_masa_omur120	512	1

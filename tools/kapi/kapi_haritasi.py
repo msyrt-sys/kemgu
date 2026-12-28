@@ -33,8 +33,14 @@ BELGE_KAPILARI = ("calistir_belge_kapisi", "calistir_bm_x86_belge15")
 SURUCU_BASLIGI = "# Kaynak içe aktarmalarından üretilen sürücü satırları"
 
 
-def kaynak_grafi(kok):
-    tarifler = tarifleri_oku(kok)
+def kaynak_grafi(kok, *, tarifler=None, kapilar=None):
+    if tarifler is None:
+        tarifler = tarifleri_oku(kok)
+
+    genis = kapilar is not None
+    uzantilar = (".kem", ".sh", ".py", ".md")
+    if genis:
+        uzantilar += (".c", ".h", ".S")
 
     @cache
     def yollar(desen):
@@ -101,19 +107,23 @@ def kaynak_grafi(kok):
             gorulen.add(hedef)
             t = tarifler[hedef]
             bulunan.update(kaynak_adlari(t.komut))
+            if genis:
+                bulunan.update(p for p in re.findall(r"\b(?:runtime|boot|test|tests)/[\w/.-]+\.(?:c|h|S)\b", t.komut)
+                               if (kok / p).is_file())
             for on in t.onkosullar:
-                if on.endswith((".kem", ".sh", ".py", ".md")) and (kok / on).is_file():
+                if on.endswith(uzantilar) and (kok / on).is_file():
                     bulunan.add(on)
                 elif on in tarifler:
                     bekleyen.append(on)
         return bulunan
 
     tuketici = defaultdict(set)
-    # Kısmi takım yalnız test_tumu içinden seçilir; ayrı stres deneylerinin
-    # yirmi tekrarını veya isteğe bağlı imaj dağıtım hedeflerini başlatmaz.
-    for kapi in onkosul_agaci(tarifler, "test_tumu"):
-        if not kapi.startswith("calistir_") or not tarifler[kapi].komut:
-            continue
+    # Varsayılan harita yalnız kısa takımdır. Geniş grafiğe girecek adları
+    # çağıran, make kayıt denetiminin takım ayrımından alır.
+    if kapilar is None:
+        kapilar = {k for k in onkosul_agaci(tarifler, "test_tumu")
+                   if k.startswith("calistir_") and tarifler[k].komut}
+    for kapi in kapilar:
         # Bağımsız bölümler zamanlamada ayrı, kaynak seçiminde şemsiyeleriyle temsil edilir.
         kok_kapi, ayirac, _ = kapi.partition("_bolum_")
         sahip = (kok_kapi if ayirac and kok_kapi in tarifler

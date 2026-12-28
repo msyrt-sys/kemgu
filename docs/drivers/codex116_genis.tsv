@@ -1,0 +1,214 @@
+hedef	rc	saniye	tepe_KiB	atlama	son_satır
+dalga39-arm-https-qemu	0	100.851	566168	0	ARM HTTPS seri kabuk ve FAT birebir
+dalga39-der-x509	0	3.006	79584	0	DER/X.509: RSA, ECDSA, Ed25519; kesin TLV şekilleri ve 10.000 tohumlu girdi
+dalga39-derleyiciler	0	0.192	4620	0	make[1]: 'build/kdl_runtime_mmio.o' is up to date.
+dalga39-gcm	0	0.677	80408	0	AES-GCM: 9 vektör, geçersiz etiket ve boyut denetimleri
+dalga39-guven-qemu	0	45.376	335048	0	FSCK guven rc=0
+dalga39-https-olcum	0	106.913	571164	0	HTTPS arm64 codegen TLS_CHACHA20_POLY1305_SHA256: 8388608 bayt 0.873 sn 9.168 MiB/sn; ağ %47.3 AEAD %39.4 kopya %4.1; SHA-256 f0a31680e13bdbe466b4bafbc68bfa7c6cd9edb8be38cc0957bdf29cef32e108
+dalga39-https-qemu	2	39.816	308008	0	make: *** [tests/drivers/mk/20-dalga39.mk:68: dalga39-https-qemu] Error 2
+dalga39-keyupdate-qemu	0	12.764	301776	0	TLS KeyUpdate ve yeni anahtarla close_notify doğrulandı
+dalga39-kripto-qemu	0	91.732	569036	0	Kripto QEMU arm64 build/codegen: AES-GCM, RSA, SHA-384, DER, X.509 ve 10.000 hatalı TLS iletisi geçti
+dalga39-ocsp	0	0.641	82600	0	CHATGPT_DOGRULA OK /home/msyrt/Desktop/kc114/build/d39ocsp_zf7p7hrq/ocsp_test.kem
+dalga39-ocsp-qemu	0	16.758	302476	0	TLS_CHACHA20_POLY1305_SHA256 bağımsız Pcap ve OpenSSL keylog: GET ve HTTP yanıtı doğrulandı
+dalga39-pem	0	0.413	80332	0	PEM paketi: 112 sertifika, CRLF, bozuk son etiketi ve sertifika olmayan DER
+dalga39-psk-qemu	0	85.001	566156	0	ARM HTTPS seri kabuk ve FAT birebir
+dalga39-rsa	0	1.485	80052	0	RSA ve Montgomery: 19 vektör, RFC 8017 v1.5 ve PSS
+dalga39-sha384-p256	0	1.833	92544	0	SHA-384: 10 vektör. P-256: 4 geçerli ve 4 değiştirilmiş imza.
+dalga39-tls-negatif-qemu	0	14.561	303252	0	KABUK_HAZIR
+dalga39-tls-p256-qemu	0	71.656	566828	0	ARM HTTPS seri kabuk ve FAT birebir
+dalga39-tls-qemu	0	9.188	302828	0	TLS_CHACHA20_POLY1305_SHA256 bağımsız Pcap ve OpenSSL keylog: GET ve HTTP yanıtı doğrulandı
+dalga39-zincir	0	2.058	84444	0	X.509: 11 zincir senaryosu, ayrı Türkçe hata nedenleri; DNS joker sınırları
+dalga41-ab	0	54.359	320464	0	DALGA41 A/B OK build/codegen deneme=2,1,0 yuva=A
+dalga41-ag-kur	0	66.854	292300	0	127.0.0.1 - - [28/Dec/2026 11:32:24] "GET /BOOTX64.EFI HTTP/1.1" 200 -
+dalga41-ayar-duzenle	0	14.088	291388	0	DALGA41 AYARLAR DUZENLEME OK
+dalga41-ayarlar	0	13.289	291516	0	DALGA41 KALICI AYARLAR OK
+dalga41-durum	0	114.932	333552	0	DALGA41 DURUM OK disk=40% bellek=33% saat=11:42:38 ornek=32
+dalga41-guc-kes	0	687.186	301928	0	DALGA41 KURULU FAT32 OK 50 kesinti, tohum=410650..410699, 361.467 sn
+dalga41-guncelle	0	54.091	319884	0	DALGA41 HTTPS B OK build/codegen saglik=2
+dalga41-kalici	0	40.780	291516	0	DALGA41 KALICI EV OK sata sha256=2ed8d234e67e6a713370d5782aa0e65f02d65ccc549758e8f12e0810301d4297
+dalga41-kanal	0	16.735	320508	0	DALGA41 KANAL OK build/codegen
+dalga41-kapanis	0	22.772	291388	0	DALGA41 KAPANIS OK FD S5 RESET FAT32
+dalga41-kur	0	18.406	291188	0	DALGA41 KURULUM OK build/codegen
+dalga41-kur-saglamlik	0	80.442	291368	0	DALGA41 HEDEF HATALARI OK
+dalga41-oturum	0	56.034	291372	0	DALGA41 MASA OTURUM OK acik=1 kapali=1
+dalga41-paket	0	1.232	81864	0	DALGA41 IMZALI PAKET OK
+dalga41-sifreli-kur	0	71.756	364264	0	DALGA41 SIFRELI KUR OK build/codegen
+dalga41-yayinci-esp	0	23.852	291368	0	DALGA41 KURULUM OK build/codegen
+dalga41-yedek	0	34.561	292592	0	DALGA41 YEDEK OK build/codegen
+dalga42-acilis	0	14.138	296152	0	DALGA42 ACILIS OK ESP açılışı, bağımsız seri kabuk, tam ekran kabuğa dönüş ve yeniden açılış
+dalga42-arm	0	79.703	582572	0	DALGA42 ARM OK RAMFB, tablet, odak, kenar, çift tıklama, küçültme ve kapanış
+dalga42-belgeler	0	20.097	296336	0	DALGA42 BELGELER OK iki düzenleyici, kayıt, HTML, PNG ve bozuk resim
+dalga42-bildirim	0	20.196	314684	0	DALGA42 BİLDİRİM OK yerel HTTPS, hatalı şema, USB takma, zaman aşımı
+dalga42-cizim	0	9.617	296344	0	DALGA42 CIZIM OK 12 kare, medyan=28.0 ms, en_uzun=41.4 ms, kare_basina=45440 piksel
+dalga42-cubuk	0	13.154	296244	0	DALGA42 CUBUK OK 16 düğme, odak ve küçültme, RTC, ağ, disk ve çerçeve belleği
+dalga42-dose	0	7.905	296376	0	DALGA42 DÖŞEME OK Super ile sol ve sağ yarım ekran
+dalga42-dosyalar	0	10.490	296340	0	DALGA42 DOSYALAR OK liste, simge, bölüm, kopyala, taşı, silme onayı ve dosya türü
+dalga42-duvar	0	24.429	302480	0	DALGA42 DUVAR OK bozuk PNG
+dalga42-ekran-goruntusu	0	18.936	298436	0	DALGA42 PNG OK iki bağımsız PSF karşılaştırması ve önceki dosya korunuyor
+dalga42-erisim	0	9.950	296312	0	DALGA42 ERİŞİM OK 1x, 2x, karşıt tema, terminal girdisi ve geri dönüş
+dalga42-guncel-bildirim	0	45.660	320396	0	DALGA41 HTTPS B OK build/codegen saglik=2
+dalga42-imaj	0	5.501	287904	0	UEFI_IMAJ OK: GPT ESP 68174336 bayt; EFI=34304, ELF=3124400, FAT iki kopya, Python okuyucu + fsck temiz
+dalga42-islemler	0	11.318	296220	0	DALGA42 PENCERE OK dört kenar, köşe, asgari boyut, kırpma, küçültme, büyütme ve kapatma
+dalga42-kapilari	0	272.481	314772	0	DALGA42 PNG OK iki bağımsız PSF karşılaştırması ve önceki dosya korunuyor
+dalga42-kilavuz	0	17.106	288380	0	HEAP 'kilavuz konu masaustu-gecersiz' +0 toplam=2230496
+dalga42-menu	0	10.115	296180	0	DALGA42 MENU OK ESP sırası, fare, Alt+F1, oklar, Enter, Esc, ikinci terminal ve Kapat
+dalga42-odak	0	13.373	296376	0	DALGA42 ODAK OK 16 terminal, kapasite reddi, tıklama, iki Alt+Tab ve bağımsız girdi
+dalga42-pano	0	13.563	296356	0	DALGA42 PANO OK terminalden düzenleyiciye, değiştirilmiş metin geri, seçimsiz Ctrl+C
+dalga42-ssh	0	41.563	312176	0	build/codegen OpenSSH QEMU OK masaüstü PTY ve window-change.
+dalga42-surukle	0	14.686	296088	0	DALGA42 SÜRÜKLE OK belge açıldı, terminale ve değişmiş belgeye bırakma dosyayı değiştirmedi
+dalga42-takvim	0	14.179	296136	0	DALGA42 TAKVİM OK RTC tarihi, hafta sütunları, gün işareti ve kapatma
+dalga42-uygulamalar	0	11.802	296272	0	DALGA42 UYGULAMALAR OK işlem önceliği, sıfıra bölme, CPU, çerçeve belleği ve süreç listesi
+dalga43-arama	0	18.844	303916	0	DALGA43 ARAMA OK ad, blok sınırında içerik, sonuçtan açma ve boş sonuç
+dalga43-arm	0	112.283	582260	0	DALGA43 ARM OK RAMFB, ayarlar, kipler, canlı oturum, CRC ve geri alınan dosya
+dalga43-ayarlar	0	38.441	303864	0	DALGA43 AYAR OK PNG, 3 tema, 2x, UTC+03:00, US, DHCP ve sabit IPv4; kalıcı
+dalga43-baski	0	73.293	335348	0	DALGA43 BASINÇ OK 256 MiB, gereken=3594, baskıda boş=3366, iade=40430
+dalga43-bildirim	0	23.868	314448	0	DALGA43 BİLDİRİM GEÇMİŞİ OK boş liste, gerçek bildirim sırası ve kapatma
+dalga43-cokme	0	162.909	292964	0	DALGA43 ÇÖKME OK 100 yeniden açılış, (3934544, 43796, 1982080, 1754576, 307696, 1448640, 3590192) -> (3934544, 43796, 1982080, 1754576, 307696, 1448640, 3590192)
+dalga43-cop	0	37.188	304080	0	DALGA43 ÇÖP OK dosya ve alt dizin geri alındı, boşaltma onaylı, dolu diskte kaynak korundu
+dalga43-envanter	0	0.282	13556	0	Dalga 43 envanteri 22 mutasyon ve ekran örneğini doğruladı, 260 kapsam yolu
+dalga43-etki-olcum	0	101.655	333316	0	ETKI OLCUM 3 True 54.737 74.219
+dalga43-etkiler	0	35.616	303696	0	DALGA43 ETKİLER OK gölge, kısa açılış, kapatma ve yeniden açılışta kalıcılık
+dalga43-galeri	0	12.014	303804	0	DALGA43 GALERİ OK PNG, JPEG, raf, yakınlaştırma, bozuk resim ve boş dizin
+dalga43-gop	0	53.054	304064	0	DALGA43 GOP OK altı kip, süre, iptal, pencere sınırı, kalıcılık ve geçersiz kip
+dalga43-gorev	0	98.940	302080	0	DALGA43 GÖREV OK süreç CPU payı, bloklar, CPU ve bellek geçmişi, onay, iptal ve çerçeveler 43796 → 40202 → 43796
+dalga43-kapilari	2	796.236	583832	0	make: *** [tests/drivers/mk/22-dalga43.mk:108: dalga43-kapilari] Error 2
+dalga43-kilavuz	2	646.741	583840	0	make: *** [Makefile:5660: calistir_uretilenler] Error 1
+dalga43-kilit	0	53.396	304228	0	DALGA43 KİLİT OK kayıt önkoşulu, maskeli giriş, yanlış parola, bekleme ve oturum dönüşü
+dalga43-kisayol	0	24.152	303896	0	DALGA43 KISAYOL OK atama, çakışma, ayrılmış tuş, eski tuş ve kalıcı varsayılan
+dalga43-oturum	0	35.355	303756	0	DALGA43 OTURUM OK tür, odak, konum, boyut ve terminal dizini; bozuk kayıt varsayılana döndü
+dalga43-profil	0	33.128	296248	0	DALGA42 CIZIM OK 12 kare, medyan=49.1 ms, en_uzun=63.0 ms, kare_basina=45440 piksel
+dalga43-tarayici	0	65.523	319512	0	DALGA48 HTTP OK HTTP/TLS, 301/302 sınırı, uzunluk, parçalı gzip, kesik yanıt ve zaman aşımı
+dalga44-ag-bag	0	56.419	293824	0	KABUK_HAZIR konak=5.806 vCPU=4.820 sn
+dalga44-cift-disk	0	43.212	290372	0	DALGA44 iki disk: kurulum yalıtımı, ESP/FAT ve bağımsız NVMe/AHCI açılışları
+dalga44-donanim	0	31.786	300332	0	DALGA44 donanım aygıtsız: QMP, EFI haritası, FAT ve Sistem Bilgisi
+dalga44-e1000e	0	21.864	307948	0	DALGA44 e1000e aygıtsız: ağ hatası ve çalışan kabuk
+dalga44-ekran	0	31.884	297260	0	DALGA44 GOP: %75 piksel çarpanı, 5 sn tam siyah, girişle dönüş ve kalıcı ayar
+dalga44-envanter	0	0.348	13716	0	Dalga 44 envanteri 22 mutasyon, 9 PNG ve 260 kapsam yolu
+dalga44-guc	0	24.137	297280	0	DALGA44 SCI: QMP güç düğmesi, onay pikselleri, temiz FAT ve geri gelen oturum
+dalga44-hda	0	34.516	287976	0	HDA yok: kabuk çalışıyor
+dalga44-igb	0	21.711	308240	0	DALGA44 igb aygıtsız: ağ hatası ve çalışan kabuk
+dalga44-intel-onkosul	0	0.102	4332	0	(çıktı yok)
+dalga44-kayit	0	18.075	292736	0	DALGA44 HDA kayıt: ADC'siz codec zarif düştü
+dalga44-kilavuz	2	9.069	78320	0	make: *** [Makefile:5660: calistir_uretilenler] Error 1
+dalga44-masa-ses	0	39.503	293564	0	MASA SES: QMP görev çubuğu, Dosyalar stereo WAV %70, FAT kalıcılığı ve aygıtsız şekil
+dalga44-pci	0	40.029	300244	0	DALGA44 PCI tum: QMP PCI kimliği, bağlama nedeni ve masaüstü
+dalga44-pcm	0	18.429	292252	0	HDA PCM negatif: codec yok, bozuk WAV reddedildi ve kabuk çalışıyor
+dalga44-pil	0	23.655	290572	0	DALGA44 ACPI pil yok, gösterge gizli
+dalga44-psci	0	104.592	566516	0	DALGA44 ARM PSCI yokluğu: açık hata ve çalışan kabuk
+dalga44-rtl8139	0	25.775	308232	0	DALGA44 rtl8139 aygıtsız: ağ hatası ve çalışan kabuk
+dalga44-usb	0	98.124	334236	0	DALGA44 USB: sıcak takma, temiz FAT, geçersiz eski bağ ve sayaç 7→8
+dalga44-uyku	0	37.326	300952	0	DALGA44 S3 yok: güç menüsü yeniden başlatmayı gösteriyor
+dalga44-yeniden	0	75.331	334824	0	DALGA44 GÜÇ MENÜSÜ CF9: QMP RESET ve ikinci KEMGU kabuğu
+dalga44-zaman	0	20.903	287712	0	DALGA44 PIT: TSC ve 990 ms konuk uykusu
+dalga45-arayuz	0	11.054	303872	0	DALGA45 ARAYÜZ OK %100/%150/%200, fare ve 1920x1080 kip geçişi
+dalga45-arm	0	92.154	582920	0	DALGA45 ARM OK Türkçe Q/F, AltGr, 14 normal ve gri glif, FAT kaydı ve yeniden açılış
+dalga45-bellek-kisa	0	173.975	312124	0	DALGA43 YÜK OK 155.953 saniye, 8 örnek {'terminal': 12, 'pencere': 13, 'kopyala': 12, 'duzenle': 13, 'ssh': 13, 'indir': 12}
+dalga45-bilimsel-hesap	0	12.642	303420	0	DALGA45 HESAP OK temel ve bilimsel kip, hata ve ifade geçmişi
+dalga45-doseme	0	13.650	303860	0	DALGA45 DÖŞEME OK kenar, köşe, çözme, Super+Ok ve 1920×1080
+dalga45-goruntu-alma	0	20.282	303912	0	DALGA45 PNG OK tam ekran, pencere, alan, boş seçim ve galeride açma
+dalga45-gri-yazi	0	18.232	303868	0	DALGA45 YAZI OK 14 Türkçe karakter, 2× PSF ve gri yol, yeniden açılış
+dalga45-klavye	0	14.948	303864	0	DALGA45 KLAVYE OK ayar, kısayol, piksel ve yeniden açılış
+dalga45-masa-yardim	2	6.572	78336	0	make: *** [tests/drivers/mk/24-dalga45.mk:114: dalga45-masa-yardim] Error 2
+dalga45-muzik	0	29.040	304088	0	DALGA45 MÜZİK ac97: üç WAV, duraklatma, ses, sonraki parça ve akıcı terminal
+dalga45-notlar-markdown	0	13.609	303732	0	DALGA45 NOTLAR OK başlık, liste, kalın vurgu, açık işaret ve kaynak kaydı
+dalga45-otomatik-tema	0	53.874	303364	0	DALGA45 OTOMATİK TEMA OK yerel 07:00 geçişi, 19:00, F11, kalıcılık ve elle seçilen tema
+dalga45-pano-gecmis	0	21.413	303780	0	DALGA45 PANO OK boş, iptal, son 20 metin, Türkçe ve iki yönlü aktarım
+dalga45-pencere-gecisi	0	16.137	303664	0	DALGA45 GEÇİŞ OK iki farklı önizleme, Alt+F4, Super+D ve geri açma
+dalga45-profil	0	61.478	333504	0	DALGA45 PROFIL OK 12 kare, piksel=102240..102240, QMP medyan=86.2 ms, en uzun=99.4 ms, TSC medyanları girdi=43856 düzen=398066 çizim=10493558 sunum=27727582 ölçek=5542450
+dalga45-saat-alarm	0	60.551	303892	0	DALGA45 SAAT ac97: RTC, kadran, kronometre, geri sayım ve iki PCM alarmı
+dalga45-sanal-masa	0	25.419	303796	0	DALGA45 SANAL MASA OK dört masa, pencere taşıma, odak, görev çubuğu ve yeniden açılış
+dalga45-secim	0	19.671	304076	0	DALGA45 SEÇİM OK terminal, düzenleyici ve adres çubuğu
+dalga45-simge-dose	0	29.674	303892	0	DALGA45 SİMGE OK taşıma, ızgaraya hizalama, dolu hedef, iptal, çift tıklama ve yeniden açılış
+dalga45-takvim-not	0	25.614	303924	0	DALGA45 TAKVİM OK RTC, Türkçe adlar, seçim, iptal, UTF-8 notlar ve yeniden açılış
+dalga45-tekrar	0	17.206	303744	0	DALGA45 TEKRAR OK gecikme, hız, LED ve ekran göstergesi
+dalga46-acilis-menu	0	49.187	313268	0	MENU NORMAL 1280x800
+dalga46-amt	0	1.523	29508	0	OK
+dalga46-arm-tani	2	97.797	566768	0	make: *** [tests/drivers/mk/25-dalga46.mk:113: dalga46-arm-tani] Error 2
+dalga46-esp-gunluk	0	74.900	293248	0	DALGA46 ESP salt: açılış, kabuk ve kapanış tamam
+dalga46-gunluk-uygulama	0	39.814	297228	0	Günlükler acik: başlık, ESP kaydı ve UDP durumu eşleşti
+dalga46-hda	0	0.349	78000	0	CHATGPT_DOGRULA OK tests/drivers/uygulama/hda_analog_test.kem
+dalga46-i219	0	0.779	79600	0	CHATGPT_DOGRULA OK /home/msyrt/Desktop/kc114/build/i219-kahin-g07nmrez/i219_kahin.kem
+dalga46-kabuk-bolge	0	176.002	312304	0	DALGA43 YÜK OK 156.354 saniye, 76 örnek {'terminal': 11, 'pencere': 12, 'kopyala': 11, 'duzenle': 11, 'ssh': 11, 'indir': 12}
+dalga46-kabuk-yuk	0	497.276	550704	0	DALGA43 YÜK OK 475.396 saniye, 319 örnek {'terminal': 50, 'pencere': 50, 'kopyala': 50, 'duzenle': 49, 'ssh': 50, 'indir': 50}
+dalga46-kara-liste	0	27.213	295884	0	KARA LISTE ag
+dalga46-kur-onay	0	43.522	290544	0	Görsel silme onayı, iptal bütünlüğü ve kurulu açılış geçti
+dalga46-log-duzey	0	31.911	295992	0	GUNLUK DUZEY hata 0
+dalga46-m900	0	265.026	502512	0	DALGA46 M900 SMBIOS QEMU: PCI raporu ve bağlanma durumları eşleşti
+dalga46-m900-kurulu	0	52.710	312452	0	M900 KURULU usb 1280 800
+dalga46-panik	0	92.074	440776	0	KABUK_HAZIR konak=0.001 vCPU=0.000 sn
+dalga46-sol	0	21.432	310060	0	DALGA46 PCI 16550 uyumsuz tamam
+dalga46-udp-gunluk	0	27.304	293320	0	UDP GUNLUK bozuk
+dalga47-dayanik-kisa	0	116.751	314820	0	Dayanıklılık kaydı build/dalga47/dayanik.EtDF5O/codegen/sonuc.log
+dalga47-esp-kopya	0	12.633	303744	0	DALGA47 DOSYALAR ESP kopyası ve konak içerik denetimi
+dalga47-guc	0	38.056	297996	0	DALGA47 GUC QMP onay/iptal, elle açılan masaüstü ve temiz/kirli kayıt
+dalga47-karart	0	20.963	306700	0	DALGA47 EKRAN kararma, klavye ve fare ile iki dönüş
+dalga47-nvme	0	40.793	293344	0	DALGA47 NVME iki açılış, konak FAT32 ve aygıtsız/namespace'siz geri düşüş
+dalga47-rapor	0	35.767	292892	0	DALGA47 RAPOR panik: imaj, dizin ve yarım açılış kaydı
+dalga47-saat	0	21.542	296600	0	DALGA47 SAAT geçerli ESP dilimi, geçersiz değer ve varsayılan NTP kipi
+dalga47-saglik	0	17.529	295736	0	DALGA47 SATA IDENTIFY ve NVMe SMART iki uyarı değeriyle doğrulandı
+dalga48-bekci	0	67.419	334620	0	DALGA48 BEKCI suskun: PCI, DMA, kesmeler ve ESP, kara liste=266
+dalga48-bildirim-paneli	0	34.162	303700	0	DALGA48 BİLDİRİM paneli sekiz gerçek bildirim, saat, sıra, kaydırma ve kapatma
+dalga48-dayanik-kisa	0	112.695	314856	0	Dayanıklılık kaydı build/dalga47/dayanik.bi0pD2/codegen/sonuc.log
+dalga48-duzenle	0	13.792	303920	0	DALGA48 DÜZENLE satır numarası, Türkçe arama, tümünü değiştir ve geçmiş
+dalga48-duzenle-buyuk	0	51.153	333580	0	DALGA48 DÜZENLE buyuk.txt kaydet 495.0 ms
+dalga48-duzenle-kapanis	0	16.111	303924	0	DALGA48 KAPANIŞ pencere ve güç düğmesi onayı, iptal ve disk doğrulandı
+dalga48-duzenle-renk	0	14.254	303740	0	DALGA48 RENK anahtar sözcük, sayı, çok satırlı yorum ve düz metin
+dalga48-erken	0	15.687	295300	0	DALGA48 ERKEN GOP, RAM 185 bayt, aynı ESP'de güvenli açılış ve temiz kayıt
+dalga48-guvenli	0	145.539	334916	0	DALGA48 GUVENLI nvme: takılma, takılma, kurtarma, sayaç sıfır
+dalga48-http-ps2	0	160.012	335260	0	build/codegen PS/2 yoklamasında iki HTTP kapanışı geçti
+dalga49-arama	0	16.343	303896	0	DALGA49 ARAMA OK 385 dosya, Türkçe ve blok sınırı, süre=1.239 sn
+dalga49-arm-fs	0	148.366	567132	0	ARM codegen: 50 kesinti, 3 yetim küme onarıldı, çapraz zincire yazılmadı
+dalga49-arsiv	0	16.729	303728	0	DALGA49 ARŞİV OK ZIP ve TAR üyesi, bozuk ZIP, üzerine yazma koruması
+dalga49-ayarlar	0	21.716	303876	0	Ayarlar EFI OK: geçersiz giriş diske yazılmadı, NTP yeniden açılışta kapalı, diğer satırlar korundu
+dalga49-cop-yas	0	32.095	303920	0	Çöp RTC OK: 31 günlük öğe silindi; yeni, gelecekteki, bozuk ve tarihsiz kayıtlar saklandı
+dalga49-giris	0	14.623	303856	0	Yerel oturum OK: parola gizli, yanlış deneme gecikti, tuzlu özet değişmedi
+dalga49-zip-yaz	0	15.304	303852	0	ZIP yazma OK: Deflate ve Store baytları, CRC, boyut sınırı, üzerine yazma koruması
+dalga50-ag-ayar	0	32.033	303936	0	DALGA50 Ağ ayarları: DHCP, yanlış maske, ESP kalıcılığı ve statik ping doğrulandı
+dalga50-ag-durum	0	17.322	303892	0	DALGA50 Ağ durumu: görev çubuğu ve kabuk üç durumu doğruladı
+dalga50-izin	0	59.304	293232	0	Yönetici biti, tek komutluk yetki ve kalıcı denetim günlüğü doğrulandı
+dalga50-oturum	0	17.340	303268	0	Kullanıcı değişimi, iki masaüstü, parola reddi ve bekleyen sürecin UID’si doğrulandı
+dalga50-oturum-tercih	0	21.467	303364	0	Kullanıcı başına tema, klavye ve yeniden açılış doğrulandı
+dalga51-acpi	0	25.557	295720	0	var / max,monitor=on / ACPI _CST durum 2 / ACPI _PSS durum MHz 2 800 2500 / AP MWAIT yok HLT
+dalga51-arm	0	143.520	583608	0	ARM EFI kalıcı B
+dalga51-bos	0	70.701	292648	0	{"klavye": "ps2", "smp": 4, "sure": 60.887, "konak": 4.385, "cekirdek": [2.677, 0.246, 0.246, 0.23], "hlt": [50, 52, 52, 52], "ornekler": 52, "tik_hz": [100.1, 24.01, 24.06, 24.24], "girdi_ms": [79.569, 66.707, 52.21, 49.876, 50.737], "girdi_medyan": 52.21}
+dalga51-cpu	0	26.949	301932	0	Görev yöneticisi 4 CPU yükte [10, 1, 100, 2]
+dalga51-cubuk	0	25.010	297904	0	DALGA51 CPU GRAFİK boş, %50, zaman sırası ve tekrar boş piksel piksel OK
+dalga51-grafik	0	18.383	304200	0	DALGA51 GRAFIK etkin A ve deneme B disk kaydı OK
+dalga51-guc-ayari	0	46.007	308584	0	DALGA51 GÜÇ AYARI sor/iptal, uygunsuz değer, S3, karartma/uyanış, temiz kapanış ve kalıcılık OK
+dalga51-guncel	0	66.195	314988	0	DALGA51 HTTP kesik, hatalı özet, A korundu, B ve kullanıcı ELF'i çalıştı
+dalga51-kare	0	18.711	292820	0	{"kip": "yuk", "konuk": [32.823, 7.768, 41.076, 26.639, 5.314, 6.805], "gorunen": [116.82, 47.732, 53.417, 37.509, 31.43, 49.386], "konuk_medyan": 17.2035, "konuk_en_uzun": 41.076, "gorunen_medyan": 48.559}
+dalga51-paket	0	1.751	85048	0	CHATGPT_DOGRULA OK tests/drivers/disk/guncelleme_test.kem
+dalga51-sure	0	45.499	294312	0	{"ornekler_ms": {"tek": [6635.6, 6206.91, 6564.27], "ab": [5600.85, 6025.75, 6431.52]}, "medyan_ms": {"tek": 6564.27, "ab": 6025.75}}
+dalga51-tik	0	28.200	293000	0	{"klavye": "ps2", "smp": 4, "sure": 15.121, "konak": 6.216, "cekirdek": [3.439, 0.265, 0.331, 0.265], "hlt": [106, 109, 109, 109], "ornekler": 109, "tik_hz": [99.59, 23.87, 23.81, 23.87], "girdi_ms": [97.643, 60.367, 48.932, 59.889, 54.899], "girdi_medyan": 59.889}
+dalga51-yuva	0	57.184	297120	0	DALGA51 YUVA kalici OK
+dalga52-arama	0	14.149	295160	0	DALGA52 ARAMA OK build/codegen
+dalga52-baslangic	0	13.449	303944	0	DALGA52 BASLANGIC OK build/codegen
+dalga52-betik-iz	0	17.856	289048	0	Satır konumu, CRLF, aynı satırda komutlar ve ilk hatada durma doğrulandı
+dalga52-betik-tab	0	17.463	289084	0	TAB OK komut, yol, betik işlevi, aday listesi, imleç ortası ve eşleşme yok
+dalga52-denetle	0	13.995	303036	0	DALGA52 F7 OK build/codegen, tip tanısı + imleç + temiz dosya + şablon
+dalga52-png-pano	0	17.267	304280	0	DALGA52 PNG PANO OK build/codegen
+dalga52-son-dosyalar	0	11.758	295032	0	DALGA52 SON DOSYALAR OK build/codegen
+dalga52-token	0	54.875	292008	0	DALGA52 KEMGU OK build/codegen, token + AST + tanı + sınır + örnekler
+dalga52-yedek	0	111.063	335396	0	DALGA52 YEDEK KESINTI OK build/codegen
+dalga52-zamanli-yedek	0	58.759	294372	0	DALGA52 TAKVIM OK build/codegen haftalik
+dalga53-arm	0	246.393	566100	0	DALGA53 ARM İLK AÇILIŞ OK build/codegen
+dalga53-duzenle-ir	0	11.007	303428	0	DALGA52 F7 OK build/codegen, tip tanısı + imleç + temiz dosya + şablon
+dalga53-ilk-acilis	0	29.494	297708	0	DALGA53 İLK AÇILIŞ OK build/codegen nvme ps2 (1280, 800)
+dalga53-llvm	0	32.116	293436	0	DALGA53 LLVM OK build/codegen, 5 IR + 3 tanı + FAT belge
+dalga53-m900	0	27.891	297476	0	DALGA53 İLK AÇILIŞ OK build/codegen sata usb (1024, 768)
+dalga53-ondalik	0	1.740	97656	0	KESIR ABI OK 4096 mantis, 14 dizgi
+dalga54-arm	0	109.648	566096	0	ARM PCI seri 0 geçti
+dalga54-elf	0	35.842	293128	0	DALGA54 ELF üç dönüş ve üç ret geçti
+dalga54-g6	0	15.331	312856	0	DALGA54 G6 iki NVMe, masaüstü, HTTP ve HDA geçti
+dalga54-m2	0	25.313	306516	0	DALGA54 M.2 ilk disk korundu, ikinci GPT ve FAT doğrulandı
+dalga54-menu	0	33.865	306616	0	DALGA54 seri tercihi 0
+dalga54-model	0	21.734	311636	0	DALGA54 ESP bilinmeyen []
+dalga54-olcum	0	141.491	335304	0	D54 MEDYAN build/codegen -1.5217391304347827 0.01891401465807691 0.019210538964026604
+dalga54-sol	0	17.472	309816	0	DALGA46 PCI 16550 uyumsuz tamam
+dalga54-solmenu	0	39.691	309708	0	DALGA54 SOL menü uyumsuz NORMAL
+dalga55-cavs	0	40.052	335744	0	DALGA55 cAVS OK build/codegen HDA uyum
+dalga55-f5	0	33.508	303300	0	DALGA55 F5 OK build/codegen, tanı, çıktı, süre, bellek, kalıcı simge ve ret
+dalga55-ir	0	149.673	292168	0	DALGA55 IR OK build/codegen 19 çalıştırma, 43 ret
+dalga55-korpus	0	47.983	300156	0	DALGA55 KORPUS OK build/codegen 12 program 2 ret
+dalga55-ornek	0	77.646	338848	0	DALGA55 ÖRNEK OK build/codegen 10
+dalga55-usb	0	21.116	311836	0	DALGA55 USB build/codegen nec-usb-xhci kök/bağlı/PP 8 2 8 USBLEGSUP yok

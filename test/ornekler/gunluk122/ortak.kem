@@ -1,0 +1,50 @@
+// Argümanları bayt konumlarına göre böl. Sondaki boş alanı da koru.
+genel işlev böl(s: metin, ayraç: tam32) -> Dizi<metin> {
+    değişken alanlar: Dizi<metin> = dizi_olustur(8);
+    değişken baş = 0;
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        eğer bayt(s, i) == ayraç {
+            dizi_ekle(alanlar, metin_kes(s, baş, i - baş));
+            baş = i + 1;
+        }
+        i = i + 1;
+    }
+    dizi_ekle(alanlar, metin_kes(s, baş, i - baş));
+    ver alanlar;
+}
+
+genel işlev bayt(s: metin, i: tam32) -> tam32 {
+    ver (metin_bayt(s, i) olarak tam32) & 255;
+}
+
+genel işlev sayı(n: tam32) -> metin {
+    ver tam_metin(n olarak tam64);
+}
+
+genel işlev birleştir(d: Dizi<metin>, ara: metin) -> metin {
+    değişken s = "";
+    değişken i = 0;
+    iken i < dizi_boyut(d) {
+        eğer i > 0 { s = metin_birlestir(s, ara); }
+        s = metin_birlestir(s, d[i]);
+        i = i + 1;
+    }
+    ver s;
+}
+
+genel işlev doldur(n: tam32, x: tam32) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = dizi_olustur(n);
+    iken dizi_boyut(d) < n { dizi_ekle(d, x); }
+    ver d;
+}
+
+genel işlev aralık(s: metin, alt: tam32, üst: tam32) -> mantıksal {
+    eğer değil metin_tam_gecerli(s) { ver yanlış; }
+    değişken n = metin_tam(s);
+    ver n >= (alt olarak tam64) ve n <= (üst olarak tam64);
+}
+
+genel işlev oku(s: metin) -> tam32 {
+    ver metin_tam(s) olarak tam32;
+}

@@ -44,7 +44,7 @@ def dene(d, ad, rt, olay):
 
 def ana():
     tablo = {}
-    for s in oku(EKLER / "olay112.tsv").splitlines():
+    for s in oku(Path("test/olcum/olay112.tsv")).splitlines():
         if s and not s.startswith("#"):
             ad, *sayilar = s.split()
             tablo[ad] = tuple(map(int, sayilar))
@@ -58,7 +58,7 @@ def ana():
             sonuc = dene(d, ad, rt, olay)
             if sonuc != tablo.pop(ad):
                 raise ValueError((ad, sonuc))
-            print(ad, "çıktı ve dokuz sayaç OK")
+            print(ad, "çıktı ve on sayaç OK")
     if tablo:
         raise ValueError(tablo)
 

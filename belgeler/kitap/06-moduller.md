@@ -70,6 +70,40 @@ işlev main() -> tam32 {
 0
 ```
 
+## Özelliği modülün içinde tut
+
+Bir şeklin alanını başka bir dosyadan sormak istiyorsun. `genel` sözcüğünü
+dışarıdan çağrılacak işlevin önüne koy. `genel özellik` bildirimi yoktur.
+Özelliği, onu uygulayan tipi ve bu tipi kullanan genel işlevi aynı modülde
+tutabilirsin. Aşağıdaki iki dosyanın ilki yalnız `kare_alanı` adını görür.
+
+<!-- kos cikis=0 -->
+```kemgu
+// dosya: ana.kem
+kullan sekil::{kare_alanı};
+işlev main() -> tam32 {
+    yazdir_tam(kare_alanı(6));
+    ver 0;
+}
+// dosya: sekil.kem
+özellik Ölçü { işlev alan(kendin) -> tam32; }
+yapı Kare { kenar: tam32; }
+uygula Ölçü için Kare {
+    işlev alan(kendin) -> tam32 { ver kendin.kenar * kendin.kenar; }
+}
+işlev ölç<T: Ölçü>(x: T) -> tam32 { ver x.alan(); }
+genel işlev kare_alanı(n: tam32) -> tam32 {
+    ver ölç(Kare { kenar: n });
+}
+```
+```cikti
+36
+```
+
+Modül yüklenemezse ana dosyada birçok ad aynı anda tanımsız görünebilir.
+Önce tanıda yolu verilen modülü düzelt. [Çizim örneğinde](../../test/ornekler/gunluk122/ciz/model.kem)
+üç şekil aynı çizim işlevini paylaşır.
+
 ## Alıştırma 1
 
 Aynı genel işlevle bir metin ve bir tamsayı çiftinden ikinci öğeyi seç.

@@ -1,0 +1,150 @@
+// ASCII desen|metin. Nokta, yıldız ve soru işaretiyle tam eşleme.
+kullan test::ornekler::gunluk122::ortak::*;
+
+işlev ascii(s: metin) -> mantıksal {
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        eğer bayt(s, i) > 127 {
+            ver yanlış;
+        }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+// Bir satır önceki desen önekinin hangi metin öneklerini kabul ettiğini tutar.
+işlev satır(t: metin, önce: Dizi<tam32>, c: tam32, niceleyici: tam32) -> Dizi<tam32> {
+    değişken d = doldur(metin_uzunluk(t) + 1, 0);
+    değişken boş_olur = niceleyici == 42 veya niceleyici == 63;
+    eğer boş_olur {
+        dizi_yaz(d, 0, önce[0]);
+    }
+    değişken j = 1;
+    iken j < dizi_boyut(d) {
+        değişken uyum = c == 46 veya c == bayt(t, j - 1);
+        eğer boş_olur ve önce[j] == 1 {
+            dizi_yaz(d, j, 1);
+        }
+        eğer uyum {
+            eğer önce[j - 1] == 1 {
+                dizi_yaz(d, j, 1);
+            }
+            eğer niceleyici == 42 ve d[j - 1] == 1 {
+                dizi_yaz(d, j, 1);
+            }
+        }
+        j = j + 1;
+    }
+    ver d;
+}
+
+// Niceleyici yalnız kendisinden önceki tek atomu etkiler.
+işlev nicelik(x: tam32) -> mantıksal {
+    ver x == 42 veya x == 63;
+}
+
+işlev dene(p: metin, t: metin) -> sonuç<metin, metin> {
+    değişken kabul = doldur(metin_uzunluk(t) + 1, 0);
+    dizi_yaz(kabul, 0, 1);
+    değişken i = 0;
+    iken i < metin_uzunluk(p) {
+        değişken c = bayt(p, i);
+        i = i + 1;
+        eğer nicelik(c) {
+            ver hata("eksik atom");
+        }
+        değişken q = 0;
+        eğer i < metin_uzunluk(p) ve nicelik(bayt(p, i)) {
+            q = bayt(p, i);
+            i = i + 1;
+        }
+        kabul = satır(t, kabul, c, q);
+    }
+    eğer kabul[metin_uzunluk(t)] == 1 {
+        ver tamam("evet");
+    }
+    ver tamam("hayır");
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    eğer değil ascii(s) {
+        ver hata("ASCII gerekiyor");
+    }
+    değişken p = böl(s, 124);
+    eğer dizi_boyut(p) != 2 {
+        ver hata("desen ve metin gerekli");
+    }
+    // Sütun sayısı belleği, desen uzunluğu satır geçişlerini sınırlar.
+    eğer metin_uzunluk(p[0]) > 256 {
+        ver hata("desen 256 baytı aşıyor");
+    }
+    eğer metin_uzunluk(p[1]) > 4096 {
+        ver hata("metin 4096 baytı aşıyor");
+    }
+    // Boş desen ile boş metin de geçerli bir çifttir.
+    ver dene(p[0], p[1]);
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    bildir(istek);
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "ab*c?|abbb");
+    örnek("Boş metin", "a*|");
+    örnek("Nokta", ".x|ax");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("ASCII desen|metin. Nokta, yıldız ve soru işaretiyle tam eşleme.");
+    yazdir_metin("Çıktı evet veya hayır. Nokta tek bayt, yıldız sıfır veya çok, soru işareti en çok bir tekrar.");
+    yazdir_metin("Desen en çok 256, metin en çok 4096 bayt olabilir.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("ab*c?|abbb");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek) > 32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("ab*c?|abbb");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

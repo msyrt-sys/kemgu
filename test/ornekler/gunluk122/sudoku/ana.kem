@@ -1,0 +1,155 @@
+// Dört veya dokuz karelik satırları bitişik yaz. Boş hücreler sıfır.
+kullan test::ornekler::gunluk122::ortak::*;
+
+yapı Bulmaca {
+    n: tam32;
+    kutu: tam32;
+    tahta: Dizi<tam32>;
+    hak: Dizi<tam32>;
+}
+
+işlev uygun(b: Bulmaca, i: tam32, x: tam32) -> mantıksal {
+    değişken n = b.n;
+    değişken k = b.kutu;
+    değişken y = i / n;
+    değişken a = i % n;
+    değişken taban = (y / k) * k * n + (a / k) * k;
+    değişken j = 0;
+    iken j < n {
+        eğer b.tahta[y * n + j] == x {
+            ver yanlış;
+        }
+        eğer b.tahta[j * n + a] == x {
+            ver yanlış;
+        }
+        eğer b.tahta[taban + (j / k) * n + j % k] == x {
+            ver yanlış;
+        }
+        j = j + 1;
+    }
+    ver doğru;
+}
+
+işlev çöz(b: Bulmaca, k: tam32) -> mantıksal {
+    değişken i = k;
+    iken i < dizi_boyut(b.tahta) ve b.tahta[i] != 0 {
+        i = i + 1;
+    }
+    eğer i == dizi_boyut(b.tahta) {
+        ver doğru;
+    }
+    eğer b.hak[0] == 0 {
+        ver yanlış;
+    }
+    dizi_yaz(b.hak, 0, b.hak[0] - 1);
+    değişken x = 1;
+    iken x <= b.n {
+        eğer uygun(b, i, x) {
+            dizi_yaz(b.tahta, i, x);
+            eğer çöz(b, i + 1) {
+                ver doğru;
+            }
+            dizi_yaz(b.tahta, i, 0);
+        }
+        x = x + 1;
+    }
+    ver yanlış;
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    değişken k = 2;
+    eğer metin_uzunluk(s) == 81 {
+        k = 3;
+    } değilse eğer metin_uzunluk(s) != 16 {
+        ver hata("16 veya 81 hücre");
+    }
+    değişken n = k * k;
+    değişken b = Bulmaca {n: n, kutu: k, tahta: doldur(n * n, 0), hak: doldur(1, 500000)};
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        değişken x = bayt(s, i) - 48;
+        eğer x < 0 veya x > n {
+            ver hata("geçersiz rakam");
+        }
+        eğer x > 0 ve değil uygun(b, i, x) {
+            ver hata("çakışma");
+        }
+        dizi_yaz(b.tahta, i, x);
+        i = i + 1;
+    }
+    eğer değil çöz(b, 0) {
+        eğer b.hak[0] == 0 {
+            ver hata("arama sınırı");
+        }
+        ver hata("çözüm yok");
+    }
+    değişken satır = "";
+    için rakam: b.tahta {
+        satır = metin_birlestir(satır, sayı(rakam));
+    }
+    ver tamam(satır);
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    bildir(istek);
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "1004041001404001");
+    örnek("Tam tahta", "1234341221434321");
+    örnek("Aynı satırda tekrar", "1100000000000000");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("Dört veya dokuz karelik satırları bitişik yaz. Boş hücreler sıfır.");
+    yazdir_metin("Çözüm satır sırasıyla tek dizgi olarak yazılır.");
+    yazdir_metin("4×4 veya 9×9 gir. Arama en çok 500000 boş hücre ziyareti yapar.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("1004041001404001");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek) > 32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("1004041001404001");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

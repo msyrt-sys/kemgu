@@ -3,7 +3,7 @@
 
 Kamuya açık calistir_* ve dalgaNN-* adları üç takımdan birine veya
 ölçülmüş bir istisnaya ait olmalı. Yeni tarifi .PHONY listesine yazmayı
-unutmak da denetimi atlatmamalı. Seçici yalnız tam takımı kullanır.
+unutmak da denetimi atlatmamalı. Seçici geniş kapıları ayrıca kaynak grafiğinden çıkarabilir.
 """
 import os
 import re
@@ -65,6 +65,14 @@ def kapi(ad):
 
 def takimlar(kok, surucu):
     return {ad: alt_make_ulasimi(kok, surucu, ad) for ad in TAKIMLAR}
+
+
+def genis_hedefleri(kok, surucu):
+    # Üç şemsiye alt hedefleri bir daha çalıştırır. Kısa ve uzun takımın
+    # ortak önkoşulları ayrı bir geniş sınama değildir.
+    tum, genis, uzun = takimlar(kok, surucu).values()
+    return {k for k in genis - tum - uzun if dalga(k) or (
+        k in kok and k.startswith("calistir_") and not k.startswith("calistir_surucu84_"))}
 
 
 def surucu_disarida(kok_tarifler, surucu_tarifler):

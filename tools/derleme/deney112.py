@@ -24,6 +24,22 @@ def nesne(d, ad, metin):
     return o
 
 
+def okuma_deneyi(ll, ad):
+    # İlk blok okuması yerine deney dosyanın tamamını okur ve EOF/hata döner.
+    # SSA numaralarına bağlı kalma. Satır kipini ve döngünün devamını değiştirme.
+    bas = re.search(r"^define .* @stdlib\.dosya\.ikili_oku\(", ll, re.M).start()
+    son = ll.index("\n}", bas)
+    cagri = re.search(r"@kdl_dosya_parca_oku\(ptr (%\w+), i64 (%\w+), ptr (%\w+), i32 \d+, i32 0\)",
+                      ll[bas:son])
+    if not cagri:
+        raise ValueError("ikili_oku blok çağrısı bulunamadı")
+    rho, h, dizi = cagri.groups()
+    tur, arg = ("i64", h) if ad == "oku112" else ("ptr", "%a0")
+    yeni = f"@{ad}({tur} {arg}, ptr {rho}, ptr {dizi})"
+    return (ll[:bas] + degistir(ll[bas:son], cagri[0], yeni) + ll[son:]
+            + f"\ndeclare i32 @{ad}({tur}, ptr, ptr)\n")
+
+
 def deney(d, ad, ll, rt):
     if ad == "ifade":
         s = oku(RT)
@@ -46,10 +62,7 @@ define void @bas(ptr %rho, ptr %a0) {
         if "call ptr @bol112(" not in ll:
             raise ValueError(ad)
     elif ad == "sikistir":
-        # Eski döngüye EOF/hata döndür. Kapatma ve hata dalları aynen kalır.
-        ll = degistir(ll, "%43 = call i32 @kdl_dosya_bayt_oku(i64 %42)",
-                       "%43 = call i32 @oku112(i64 %42, ptr %rho, ptr %41)")
-        ll += "\ndeclare i32 @oku112(i64, ptr, ptr)\n"
+        ll = okuma_deneyi(ll, "oku112")
     elif ad == "zamanlayici":
         # Puan dizisini bir kere seç. Her erişim hâlâ kdl.al.i32 ile.
         a = ll.index('define i32 @"seç"')

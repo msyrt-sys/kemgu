@@ -29,6 +29,14 @@ if not m: sys.exit("HATA: kartta <!-- ORNEK --> bloğu yok")
 open(sys.argv[1], "w", encoding="utf-8").write(m.group(1) + "\n")
 PY
   [ $? -eq 0 ] || exit 1
+  # Kartın yanında kitapta kullanılan günlük programların modüllerini de çöz.
+  # ASan ve çıktı karşılaştırması ayrı calistir_gunluk122 hedefinde kalır.
+  gunluk=(test/ornekler/gunluk122/*/ana.kem)
+  [ "${#gunluk[@]}" -eq 30 ] || { echo "HATA: 30 günlük örnek bekleniyor"; exit 1; }
+  for kaynak in "${gunluk[@]}"; do
+    "$KEMGU" --check "$kaynak" > "$W/gunluk.chk" 2>&1 || { cat "$W/gunluk.chk"; exit 1; }
+  done
+  echo "Günlük örneklerin tip denetimi geçti (${#gunluk[@]})"
   dosyalar=("$W/kart_ornek.kem")
 fi
 [ ${#dosyalar[@]} -gt 0 ] || { echo "kullanım: $0 <test.kem> ... | --kart"; exit 1; }

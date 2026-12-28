@@ -4,6 +4,7 @@ import os
 import stat
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 from kapi_haritasi import (
     BELGE_KAPILARI,
@@ -12,7 +13,7 @@ from kapi_haritasi import (
     SURUCU_TABLOSU,
     harita_oku,
 )
-from kapi_secici import TAM, degisenler, git, kurallari_oku, sec
+from kapi_secici import TAM, calistir, degisenler, genis_graf, genis_sec, git, kurallari_oku, sec
 from make_tarifleri import onkosul_agaci, tarifleri_oku
 
 sys.path.insert(0, str(KOK / "tests/qemu"))
@@ -123,6 +124,41 @@ def main():
         {*BELGE_KAPILARI, "calistir_chatgpt_kopru", "calistir_u045_tavan"},
     )
     dene(["drivers/bilinmeyen/yeni.kem"], TAM)
+    for yol, onceki in (
+        ("runtime/mimari/arm64/kem_vfs_hw.kem", "calistir_arm_kesme111"),
+        ("test/ornekler/kem_os_x86_kabuk.kem", "calistir_bm_x86_uefi_pc"),
+    ):
+        dene([yol], {"calistir_kabuk_eslik116", onceki}, tam_esit=False)
+    from kayit_denetimi import SURUCU_MK, genis_hedefleri
+    graf = genis_graf(KOK)
+    adlar = genis_hedefleri(tarifler, tarifleri_oku(KOK, "Makefile", SURUCU_MK))
+    eksik = adlar - set().union(*graf.values())
+    dogrula(not eksik, f"Girdisi bulunamayan geniş kapılar: {sorted(eksik)}")
+    for yol, kapi in (
+        ("test/ornekler/kem_os_x86_kabuk.kem", "dalga39-https-qemu"),
+        ("tests/drivers/ag/dalga39_https_qemu.py", "dalga39-https-qemu"),
+        ("tests/drivers/ekran/dalga43_surec.sh", "dalga43-kapilari"),
+        ("tests/qemu/dalga43_arm.py", "dalga43-kilavuz"),
+        ("tests/drivers/uygulama/t1_stil_test.kem", "dalga59-css"),
+        ("tests/qemu/dalga62.py", "dalga62-duzen"),
+        ("runtime/kdl_runtime_panik.c", "calistir_panik_bare_metal"),
+    ):
+        dogrula(kapi in genis_sec(graf, [yol]), f"{yol} → {kapi} eksik")
+    ornek = "tests/drivers/ag/dalga39_https_qemu.py"
+    dogrula(sec({}, [ornek], graf)[0] == set(), "Geniş kâhin bütün kısa takımı seçti")
+    dogrula(sec({}, [ornek, "bilinmeyen"], graf)[0] == TAM, "Eşlenmeyen dosya kayboldu")
+    with patch("kapi_secici.subprocess.run") as kos:
+        kos.return_value.returncode = 0
+        kok = "calistir_panik_bare_metal"
+        alt = "dalga39-https-qemu"
+        dogrula(calistir(set(), {alt, kok}) == 0, "Seçilen kapılar koşulamadı")
+        ilk, son = (c.args[0] for c in kos.call_args_list)
+        dogrula(ilk[-1] == kok and "-f" not in ilk, "Kök kapısına sürücü tarifi karıştı")
+        dogrula(son[-5:] == ["-f", "Makefile", "-f", SURUCU_MK, alt], "Alt tarif eksik")
+        kos.reset_mock()
+        kos.return_value.returncode = 2
+        dogrula(calistir({kok}, {alt}) == 2 and kos.call_count == 1, "İlk hata kayboldu")
+    print(f"Geniş takımda {len(adlar)} kapının kaynak bağlantısı doğrulandı.")
     print(
         "Kapı seçici geçti: belgeler, dört korunan dizin, runtime C, Makefile, beş sürücü, karma ve eşlenmeyen yollar."
     )

@@ -35,6 +35,7 @@ class Sure(unittest.TestCase):
         c.qcodes = {'9'}
         c.q, c.p = Mock(), Mock()
         c.p.poll.return_value = None
+        c.p.kemgu_iz = None   # sahte süreçte konuk saati yok
         c.symbols = {'kl_hid_indeksi': 8, 'bh_kayitlar': 16, 'kl_rapor_sayisi': 24}
         c.acilis_saati = lambda: 0
         raporlar = iter((0, 1, 2))

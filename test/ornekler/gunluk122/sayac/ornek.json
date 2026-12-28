@@ -1,0 +1,22 @@
+{
+  "olağan": [
+    "çay süt çay, Van'da!",
+    0,
+    "4 3 Van'da çay 2\n"
+  ],
+  "uç": [
+    "...",
+    0,
+    "0 0\n"
+  ],
+  "büyük": [
+    "bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört bir iki üç dört ",
+    0,
+    "1000 4 dört bir 250\n"
+  ],
+  "bozuk": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    2,
+    "Hata: sözcük çok uzun\n"
+  ]
+}

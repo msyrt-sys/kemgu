@@ -289,5 +289,5 @@ tip_kontrol:642	test/c_mirasi/tip_kontrol_642_yol_yok.kem	2b466ad725439fd9cadd16
 tip_kontrol:656	test/c_mirasi/tip_kontrol_656_karmasik_iki_op.kem	cb23c9af71cc7850e03d0cb61bf1bb33ccd629c61da0d1a672cba6fc5baf55a3	tanı	["OK"]	-
 tip_kontrol:667	test/c_mirasi/tip_kontrol_667_karmasik_zincirleme.kem	e7a3cfd3e6e1fa224c08711994452d7eff6abb2c2b3deb927afb4980285406a4	tanı	["OK"]	-
 tip_kontrol:692	test/c_mirasi/tip_kontrol_692_prog_bos.kem	01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b	tanı	["OK"]	-
-tip_kontrol:910	test/gomulu_korpus/tip_kontrol_a7d10aca2f.kem	e565d1a55c079e02a2b23d04f4a9d6d05cd22ff8416c482ade7e1bbb7bea8042	tanı	["T002:1:47"]	["T002:1:47","T020:1:43"]
+tip_kontrol:910	test/gomulu_korpus/tip_kontrol_a7d10aca2f.kem	e565d1a55c079e02a2b23d04f4a9d6d05cd22ff8416c482ade7e1bbb7bea8042	tanı	["T002:1:47"]	-
 wcet:281	test/gomulu_korpus/wcet_9cf0cae6ca.kem	9cf0cae6caca4879fcfddf72a68b4349e12ee7997e799accd659bd097a5a78de	tanı	["RT003:3:10","RT003:3:23"]	["RT003:3:10"]

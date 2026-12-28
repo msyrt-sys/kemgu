@@ -67,6 +67,38 @@ işlev oku(z: Zarf<Kart>) {}
 işlev main() -> tam32 { ver 0; }
 ```
 
+## Genel yapının değerini kurmak
+
+Tipi belirtirken `Kutu<T>` yazarsın. Bir değer kurarken yapı adının
+ardından doğrudan süslü ayraç gelir. `Kutu<T> { içerik: x }` yazarsan
+ayrıştırıcı açılı ayraçları karşılaştırma olarak okumaya çalışır.
+Aşağıdaki örnekte `T` hem işlevin dönüş tipinde hem de alanın tipinde var.
+
+<!-- kos cikis=0 -->
+```kemgu
+yapı Kutu<T> { içerik: T; }
+işlev sar<T>(x: T) -> Kutu<T> {
+    ver Kutu { içerik: x };
+}
+işlev main() -> tam32 {
+    değişken n: tam64 = 9000000000;
+    değişken a = sar(n);
+    değişken b = sar("çay");
+    yazdir_tam64(a.içerik);
+    yazdir_metin(b.içerik);
+    ver 0;
+}
+```
+```cikti
+9000000000
+çay
+```
+
+Tip bildiriminden hemen sonra atama yaparken `>` ile `=` arasına
+boşluk koy. Bitişik `>=` tek bir karşılaştırma işlecidir.
+[Halka örneğinde](../../test/ornekler/gunluk122/kap/model.kem) aynı
+yöntemle sayılar ve metinler için ayrı kaplar kuruluyor.
+
 ## Alıştırma 1
 
 Genel bir işlevle iki sayıdan ve iki metinden ilkini seç.

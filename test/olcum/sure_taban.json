@@ -5,5 +5,8 @@
       "--llvm": 3.236,
       "--check": 1.817
     }
+  },
+  "kontrol_sha256": {
+    "aarch64 0x41 0xd85": "00e08973b8aca85516ab8fdea8defa1ee1f4881a5b50ee131342286f9149c3d9"
   }
 }
