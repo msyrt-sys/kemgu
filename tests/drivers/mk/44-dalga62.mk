@@ -2,11 +2,8 @@
 .PHONY: test-dalga62 dalga62-konak dalga62-qemu _dalga62-qemu
 test-drivers: test-dalga62
 test-dalga62: dalga62-konak dalga62-qemu
-dalga62-konak:
-	@python3 -B tools/kapi/guvensiz.py --derleyici build/codegen
+dalga62-konak: dalga60-envanter
 	@$(call d84_dogrula,tests/drivers/uygulama/t4_*_test.kem)
-	@python3 -B tests/drivers/tarayici/envanter.py
-	@python3 -B tests/drivers/tarayici/belge.py
 
 DALGA62_KIP ?= ayrinti gecmis yuzer odak yon kodlama onar sade olcek hedef kayit secim gorunum kod liste tablo kat
 ifeq ($(origin DALGA62_KIP),file)

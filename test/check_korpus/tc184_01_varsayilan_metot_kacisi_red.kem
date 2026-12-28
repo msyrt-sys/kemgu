@@ -1,0 +1,23 @@
+// [D-1264] Varsayılan metot kapatılan başvuruyu dönüşünden başka yoldan da kaçırır: başvurulan kaba (`koy`) ya da `kendin`e (`koy2`). Karar dönüşe
+// bakmaz; sınırlı `uygula`, bilinmeyen alıcı ve başvuru taşıyan özellik argümanı "sınırsız" değildir (G006).
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı K<T> { genel v: T; }
+yapı G<T> { genel v: T; }
+özellik Yap<U> { işlev yap(&kendin, k: &N) -> U; }
+uygula Yap<H> için H { işlev yap(&kendin, k: &N) -> H { ver H { r: k }; } }
+özellik Sakla<T> { işlev ic(&kendin, k: &N, kap: &değişken K<T>) -> tam32; işlev koy(&kendin, k: &N, kap: &değişken K<T>) -> tam32 { ver kendin.ic(k, kap); } }
+özellik Yalin { işlev ic2(&değişken kendin, k: &N) -> tam32; işlev koy2(&değişken kendin, k: &N) -> tam32 { ver kendin.ic2(k); } }
+uygula<U: Yap<U>> Sakla<U> için G<U> { işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { kap.v = kendin.v.yap(k); ver 0; } }
+uygula<U: Yap<U>> Yalin için G<U> { işlev ic2(&değişken kendin, k: &N) -> tam32 { kendin.v = kendin.v.yap(k); ver 0; } }
+uygula<U: Yap<U>> Sakla<U> için seçimlik<U> { işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { eşleş *kendin { değer(x) => { kap.v = x.yap(k); } hiç => {} } ver 0; } }
+uygula<U> Sakla<&N> için Dizi<U> { işlev ic(&kendin, k: &N, kap: &değişken K<&N>) -> tam32 { kap.v = k; ver 0; } }
+uygula Sakla<H> için N { işlev ic(&kendin, k: &N, kap: &değişken K<H>) -> tam32 { kap.v = H { r: k }; ver 0; } }
+işlev k1<Z: Yap<Z>>(g: &G<Z>, kap: &değişken K<Z>) -> tam32 { değişken n = N { v: 1 }; ver g.koy(&n, kap); }
+işlev k2<Z: Yap<Z>>(g: &değişken G<Z>) -> tam32 { değişken n = N { v: 1 }; ver g.koy2(&n); }
+işlev k3<Z: Yap<Z>>(g: &seçimlik<Z>, kap: &değişken K<Z>) -> tam32 { değişken n = N { v: 1 }; ver g.koy(&n, kap); }
+işlev k4(d: Dizi<tam32>, kap: &değişken K<&N>) -> tam32 { değişken n = N { v: 1 }; ver d.koy(&n, kap); }
+işlev k5(d: &N, kap: &değişken K<H>) -> tam32 { değişken n = N { v: 1 }; ver d.koy(&n, kap); }
+işlev k6<Z, S: Sakla<Z>>(s: &S, kap: &değişken K<Z>) -> tam32 { değişken n = N { v: 1 }; ver s.koy(&n, kap); }
+işlev k7(g: &G<H>, kap: &değişken K<H>) -> tam32 { değişken n = N { v: 1 }; ver g.koy(&n, kap); }
+işlev main() -> tam32 { ver 0; }

@@ -1,0 +1,22 @@
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı Kutu<T> { genel v: T; }
+yapı G<T> { genel v: T; }
+
+özellik Yap<U> { işlev yap(&kendin, k: &N) -> U; }
+uygula Yap<H> için H { işlev yap(&kendin, k: &N) -> H { ver H { r: k }; } }
+
+özellik Sakla<T> {
+    işlev ic(&kendin, k: &N, kap: &değişken Kutu<T>) -> tam32;
+}
+uygula<U: Yap<U>> Sakla<U> için G<U> {
+    işlev ic(&kendin, k: &N, kap: &değişken Kutu<U>) -> tam32 {
+        kap.v = kendin.v.yap(k);
+        ver 0;
+    }
+}
+işlev kacir<Z>(g: &G<Z>, kap: &değişken Kutu<Z>) -> tam32 {
+    değişken n = N { v: 8589934592 };
+    ver g.ic(&n, kap);
+}
+işlev main() -> tam32 { ver 0; }

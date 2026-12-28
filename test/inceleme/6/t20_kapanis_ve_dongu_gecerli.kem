@@ -1,0 +1,68 @@
+yapı N { a: dtam8; v: tam64; c: tam8; }
+yapı K<T> { genel a: dtam8; genel v: T; genel c: tam8; }
+yapı G<T> { genel v: T; }
+yapı G2<T> { genel v: T; }
+özellik Sakla<T> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<T>) -> tam32;
+    işlev d2(&kendin, k: &N, kap: &değişken K<T>) -> tam32 { ver kendin.ic(k, kap); }
+    işlev d1(&kendin, k: &N, kap: &değişken K<T>) -> tam32 { ver kendin.d2(k, kap); }
+    işlev id<W>(&kendin, k: &N, w: W) -> W { ver w; }
+}
+özellik Yalin {
+    işlev ic2(&değişken kendin, k: &N) -> tam32;
+    işlev koy2(&değişken kendin, k: &N) -> tam32 { ver kendin.ic2(k); }
+}
+uygula Sakla<tam64> için N {
+    işlev ic(&kendin, k: &N, kap: &değişken K<tam64>) -> tam32 { kap.v = k.v; ver 0; }
+}
+uygula<U> Sakla<U> için G<U> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 {
+        kap.v = kendin.v;
+        eğer (k.a != 11) veya (k.c != -5) { ver 0; }
+        ver (k.v - 8589934592) olarak tam32;
+    }
+}
+uygula<U> Sakla<U> için G2<U> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { ver 0; }
+    işlev d1(&kendin, k: &N, kap: &değişken K<U>) -> tam32 {
+        kap.v = kendin.v;
+        ver (k.v - 8589934592) olarak tam32;
+    }
+}
+uygula<U> Yalin için G<U> {
+    işlev ic2(&değişken kendin, k: &N) -> tam32 {
+        eğer (k.a != 11) veya (k.c != -5) { ver 0; }
+        ver 5;
+    }
+}
+işlev test_hepsi<Z>(g: &değişken G<Z>, g2: &G2<Z>, d: &N, kap: &değişken K<Z>, z: Z) -> tam32 {
+    değişken top: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < 3 {
+        değişken n = N { a: 11, v: 8589934600, c: -5 };
+        top = top + g.d1(&n, kap);
+        i = i + 1;
+    }
+    değişken sec: seçimlik<tam32> = değer(1);
+    eşleş sec {
+        değer(_) => {
+            değişken n2 = N { a: 11, v: 8589934600, c: -5 };
+            top = top + g2.d1(&n2, kap);
+        }
+        hiç => {}
+    }
+    değişken n3 = N { a: 11, v: 8589934600, c: -5 };
+    top = top + g.koy2(&n3);
+    değişken z2: Z = d.id(&n3, z);
+    kap.v = z2;
+    ver top;
+}
+işlev main() -> tam32 {
+    değişken g = G { v: 8589934595 olarak tam64 };
+    değişken g2 = G2 { v: 8589934596 olarak tam64 };
+    değişken d = N { a: 1, v: 8589934592, c: 2 };
+    değişken kap = K { a: 77, v: 8589934593 olarak tam64, c: -9 };
+    değişken t: tam32 = test_hepsi(&değişken g, &g2, &d, &değişken kap, 8589934597 olarak tam64);
+    eğer (kap.a != 77) veya (kap.c != -9) veya (kap.v != 8589934597) { ver 1; }
+    ver t + 5;
+}

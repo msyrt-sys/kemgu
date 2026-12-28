@@ -56,8 +56,13 @@ def yanit(s, kapanana_dek=True):
 
 def denetle(tel, n):
     bag = defaultdict(list)
+    son_syn = {}
     for port, *kesit in kesitler(tel):
-        bag[port].append(kesit)
+        konuk, bayrak, sira = kesit[:3]
+        # Konak kapanan bağlantının portunu yeniden verebilir: yeni sıra numaralı SYN yeni bağlantıdır.
+        if not konuk and bayrak & SYN:
+            son_syn[port] = sira
+        bag[port, son_syn.get(port)].append(kesit)
     assert len(bag) == n, (len(bag), n)
     kesisen = 0
     for port, ks in bag.items():

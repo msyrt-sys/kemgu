@@ -1,6 +1,6 @@
 ifndef DALGA108_DAHIL
 DALGA108_DAHIL := 1
-D108_ARM := $(if $(shell command -v qemu-system-aarch64 2>/dev/null),calistir_kem_os_arm $(BUILD)/codegen$(EXE))
+D108_ARM := calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 D108_KISA := calistir_masa108 calistir_arm_surec108
 D108_UZUN := calistir_saat108 calistir_ilk108 calistir_sabotaj108 calistir_arm_sabotaj108
 
@@ -29,3 +29,6 @@ lint108:
 	@git diff --check origin/main -- tests/qemu/*108* tests/drivers/mk/108-* test/kapi_haritasi.d/108-* docs/drivers/codex108_* tools/yuk/*108.py tools/kosucu/genis108.py
 	@python3 -B -Werror -c 'import sys, pathlib; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' tests/qemu/*108.py tools/yuk/*108.py tools/kosucu/genis108.py
 endif
+
+include tests/drivers/mk/111-omur.mk
+include tests/drivers/mk/109-kabul.mk

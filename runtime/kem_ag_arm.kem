@@ -2,7 +2,8 @@ kullan drivers::ag::ipv6::{ Ip6Adres, ip6_adres_oku, ip6_baslik, ip6_baglanti_ye
 kullan drivers::ag::ipv6_metin::{ ip6_metin_oku, ip6_metin };
 kullan drivers::ag::icmp6::{ icmp6_tur, icmp6_imzala, icmp6_komsu_oku, icmp6_komsu_sor, icmp6_komsu_yanit, icmp6_yanki_iste, icmp6_yanki_yanit };
 kullan drivers::ag::slaac::{ slaac_ra_oku };
-// ARM virtio-mmio yalnız çerçeve taşır. İki mimari aynı tel ayrıştırıcılarını ve zamanlayıcıları çağırır.
+kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_tx_sozcugu, e1k_rx_boyu };
+// ARM virtio-mmio ve e1000e yalnız çerçeve taşır. İki mimari aynı tel ayrıştırıcılarını ve zamanlayıcıları çağırır.
 kullan drivers::ag::arayuz::{ AgArayuz };
 kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_be32, ag_y8, ag_y16, ag_y32, ag_ip_oku };
 kullan drivers::ag::eth::{ eth_tur, eth_yaz, eth_mac, eth_mac_yaz };
@@ -43,9 +44,146 @@ yapı ArmAg {
 mrs $0, cntvct_el0"# çıktı("=r",&v) } }
     ver v;
 }
+// QEMU virt düşük ECAM penceresi. Virtio varsa aynı DMA alanını
+// ikinci aygıta vermeyiz. Kayıtlar yalnız BSP tarafından yoklanır.
+sabit AE_BAR: tam64=0x10000000;
+küresel değişken ae_mac: tam64=0;
+küresel değişken ae_rx: tam64=0;
+küresel değişken ae_tx: tam64=0;
+
+işlev ae_halka(
+    // Virtio bulunmadı. Ayrılmış ağ DMA penceresini tek Intel kuyruğuna devret.
+    alan: tekkez<tam64>
+) -> E1kKurulum {
+    değişken dma: tam64=kullan(alan);
+    değişken i: tam64=0;
+    iken i<(E1K_ADET olarak tam64) {
+        kg_yaz64(dma+i*16,dma+8192+i*2048);
+        kg_yaz64(dma+i*16+8,0);
+        kg_yaz64(dma+4096+i*16,dma+73728+i*2048);
+        kg_yaz64(dma+4096+i*16+8,4294967296);
+        i=i+1;
+    }
+    kem_dma_bariyeri();
+    ver e1k_yeni(dma);
+}
+işlev ae_baslat() -> tam64 {
+    güvensiz {
+        // Kuyruk adresini bir kez tüket. RX ve TX en çok 34 sayfa kullanır.
+        değişken bolge: tekkez<tam64> =tekkez_olustur(vnet_dma);
+        değişken s: E1kKurulum=ae_halka(bolge);
+        s.model=2;
+        değişken y: GcYanit=gc_bos();
+        değişken i: tam32=0;
+        iken i<256 {
+            değişken r: GcIstek=e1k_adim(&değişken s,y);
+            eşleş r {
+                GcIstek::Bitti=>{ ver s.mac; }
+                GcIstek::Hata(e)=>{ ver 0; }
+                GcIstek::Oku32(a)=>{ eğer a<0 veya a>131068 { ver 0; } y.deger=arm_gc_oku32(AE_BAR+a); }
+                GcIstek::Yaz32(a,v)=>{ eğer a<0 veya a>131068 { ver 0; } arm_gc_yaz32(AE_BAR+a,v); }
+                GcIstek::Bekle(us)=>{ y=arm_gc_yurut(AE_BAR,vnet_dma,r); }
+                _=>{ ver 0; }
+            }
+            i=i+1;
+        }
+    }
+    ver 0;
+}
+işlev ae_bul() -> mantıksal {
+    güvensiz {
+        eğer ae_mac!=0 { ver doğru; }
+        eğer vnet_bul()!=0 { ver yanlış; }
+        değişken dtb: tam64=kdtb_adres();
+        eğer kdtb_gecerli_mi(dtb)!=1 { ver yanlış; }
+        değişken dugum: tam64=kdtb_uyumlu_ara(dtb,"pci-host-ecam-generic");
+        eğer dugum==0 veya kdtb_reg(dtb,dugum,0)!=0x3f000000 veya kdtb_reg(dtb,dugum,1)<1048576 { ver yanlış; }
+        değişken r: tam64=kdtb_prop_ara(dtb,dugum,"ranges");
+        eğer r==0 veya kdtb_o64s(KDTB_UZ_SLOT)<56 veya kdtb_be32(r+28)!=0x02000000 veya
+            kdtb_be64(r+32)!=AE_BAR veya kdtb_be64(r+40)!=AE_BAR veya kdtb_be64(r+48)<131072 { ver yanlış; }
+        değişken p: tam64=0;
+        değişken i: tam64=0;
+        iken i<256 {
+            değişken a: tam64=0x3f000000+i*4096;
+            değişken sinif: tam64=((kgic_oku32(a+8) olarak tam64)&4294967295)>>8;
+            eğer sinif!=0xffffff ve sinif!=0x060000 {
+                // Başka etkin bellek BAR'ı varsa sabit pencere atama.
+                eğer (arm_gc_oku32(a+4)&6)!=0 { ver yanlış; }
+                eğer sinif==0x020000 ve arm_gc_oku32(a)==0x10d38086 {
+                    eğer p!=0 { ver yanlış; }
+                    p=a;
+                }
+            }
+            i=i+1;
+        }
+        eğer p==0 veya arm_gc_oku32(p+16)!=0 { ver yanlış; }
+        değişken eski: tam64=arm_gc_oku32(p+4)&65535;
+        arm_gc_yaz32(p+16,4294967295);
+        değişken maske: tam64=arm_gc_oku32(p+16);
+        arm_gc_yaz32(p+16,0);
+        eğer maske!=0xfffe0000 { ver yanlış; }
+        arm_gc_yaz32(p+16,AE_BAR);
+        eğer arm_gc_oku32(p+16)!=AE_BAR { arm_gc_yaz32(p+16,0); ver yanlış; }
+        arm_gc_yaz32(p+4,eski|1030);
+        ae_mac=ae_baslat();
+        eğer ae_mac==0 {
+            arm_gc_yaz32(AE_BAR+256,0); arm_gc_yaz32(AE_BAR+1024,0);
+            arm_gc_yaz32(p+4,eski); arm_gc_yaz32(p+16,0);
+            ver yanlış;
+        }
+        ver doğru;
+    }
+}
+işlev arm_ag_ac() -> ArmAg {
+    eğer vnet_bul()!=0 { ver arm_ag_yeni(net_dev_testi()); }
+    eğer ae_bul() { ver arm_ag_yeni(2); }
+    ver arm_ag_yeni(0);
+}
+işlev arm_ag_bagli(taban: tam64) -> mantıksal {
+    eğer taban==AE_BAR { ver (arm_gc_oku32(taban+8)&2)!=0; }
+    ver vnet_bagli(taban);
+}
+işlev ae_yaz(a: &değişken ArmAg,n: tam32) -> mantıksal {
+    güvensiz {
+        değişken t: tam64=vnet_dma+4096+ae_tx*16;
+        eğer (vblk_o8(t+12)&1)==0 { a.ar.atilan=a.ar.atilan+1; ver yanlış; }
+        kem_dma_bariyeri();
+        değişken p: tam64=vnet_dma+73728+ae_tx*2048;
+        değişken i: tam32=0;
+        iken i<n { vblk_y8(p+(i olarak tam64),dizi_al(a.tx,i)); i=i+1; }
+        iken i<60 { vblk_y8(p+(i olarak tam64),0 olarak dtam8); i=i+1; }
+        kg_yaz64(t+8,e1k_tx_sozcugu(i));
+        ae_tx=(ae_tx+1)%(E1K_ADET olarak tam64);
+        kem_dma_bariyeri();
+        arm_gc_yaz32(AE_BAR+14360,ae_tx);
+        a.ar.tx=a.ar.tx+1; a.ar.tx_bayt=a.ar.tx_bayt+(i olarak tam64);
+        ver doğru;
+    }
+}
+işlev ae_oku(a: &değişken ArmAg) -> tam32 {
+    güvensiz {
+        değişken t: tam64=vnet_dma+ae_rx*16;
+        değişken n: tam32=e1k_rx_boyu(kg_oku64(t+8));
+        eğer n==0 { ver 0; }
+        kem_dma_bariyeri();
+        değişken p: tam64=vnet_dma+8192+ae_rx*2048;
+        eğer n>=14 ve n<=1518 {
+            değişken i: tam32=0;
+            iken i<n { dizi_yaz(a.rx,i,vblk_o8(p+(i olarak tam64))); i=i+1; }
+            a.ar.rx=a.ar.rx+1; a.ar.rx_bayt=a.ar.rx_bayt+(n olarak tam64);
+        } değilse { n=0; a.ar.atilan=a.ar.atilan+1; }
+        kg_yaz64(t,p); kg_yaz64(t+8,0);
+        kem_dma_bariyeri();
+        arm_gc_yaz32(AE_BAR+10264,ae_rx);
+        ae_rx=(ae_rx+1)%(E1K_ADET olarak tam64);
+        ver n;
+    }
+}
 işlev arm_ag_ms(a: &değişken ArmAg) -> tam64 { ver arm_ag_sayac()/a.frekans; }
 işlev arm_ag_yeni(hazir: tam32) -> ArmAg {
     değişken base: tam64=0; değişken mac: tam64=0;
+    değişken model: tam32=7;
+    eğer hazir==2 { güvensiz { base=AE_BAR; mac=ae_mac; model=2; } }
     eğer hazir==1 {
         base=vnet_bul(); değişken i: tam32=0;
         iken i<6 { mac=mac|((vnet_mac_bayt(base,i) olarak tam64)<<(i*8)); i=i+1; }
@@ -56,7 +194,7 @@ işlev arm_ag_yeni(hazir: tam32) -> ArmAg {
     değişken bos: Ip6Adres=Ip6Adres {ust:0,alt:0};
     değişken ip6: ArmAg6=ArmAg6 {acik:yanlış,yerel:ip6_yerel(mac),adres:bos,aday_son:0,gecerli_son:0,tercih_son:0,
         hedef:bos,kaynak:bos,mac:0,bekleme:0,kimlik:0};
-    ver ArmAg {ip6:ip6,taban:base,frekans:frekans,ar:AgArayuz {model:7,mac:mac,bagli:vnet_bagli(base),rx:0,tx:0,rx_bayt:0,tx_bayt:0,atilan:0},
+    ver ArmAg {ip6:ip6,taban:base,frekans:frekans,ar:AgArayuz {model:model,mac:mac,bagli:arm_ag_bagli(base),rx:0,tx:0,rx_bayt:0,tx_bayt:0,atilan:0},
         l3:l3_yeni(mac,t),kira:dhcp_yeni((mac^arm_ag_sayac())&4294967295),rx:bayt_sifir(1536),tx:bayt_sifir(1536),
         dhcp_acik:yanlış,dhcp_mac:0,dhcp_s:hiç,dns_adet:0,dns_kayit:[],dns_ad:[],
         dns_tcp:0,dns_elle:0,dns_elle2:0,dns_on_ad:[],dns_on_ip:0,dns_on_son:0,
@@ -64,7 +202,8 @@ işlev arm_ag_yeni(hazir: tam32) -> ArmAg {
         tcp_rx:[],tcp_tx:[],tcp_bayt:[],tcp_sira:0};
 }
 işlev arm_ag_gonder(a: &değişken ArmAg,n: tam32) -> mantıksal {
-    eğer değil vnet_bagli(a.taban) veya n<14 veya n>1518 { ver yanlış; }
+    eğer değil arm_ag_bagli(a.taban) veya n<14 veya n>1518 { ver yanlış; }
+    eğer a.ar.model==2 { ver ae_yaz(a,n); }
     değişken i: tam32=0;
     iken i<n { vnet_tx_yaz(i,dizi_al(a.tx,i)); i=i+1; }
     iken i<60 { vnet_tx_yaz(i,0 olarak dtam8); i=i+1; }
@@ -72,6 +211,7 @@ işlev arm_ag_gonder(a: &değişken ArmAg,n: tam32) -> mantıksal {
     a.ar.tx=a.ar.tx+1; a.ar.tx_bayt=a.ar.tx_bayt+(i olarak tam64); ver doğru;
 }
 işlev arm_ag_oku(a: &değişken ArmAg) -> tam32 {
+    eğer a.ar.model==2 { ver ae_oku(a); }
     değişken n: tam32=vnet_al(a.taban);
     eğer n<=0 { ver 0; }
     eğer n<=1518 {
@@ -196,6 +336,19 @@ işlev arm_ag_l3(a: &değişken ArmAg,n: tam32) {
 }
 işlev arm_ag_dhcp_tik(a: &değişken ArmAg) {
     eğer değil a.dhcp_acik { ver; }
+    // Taşıyıcı yokken süre aşımını büyütme. Eski kirayı ve komşuları
+    // yeni hatta taşıma. Elle ayarlanmış adresler bu yoldan geçmez.
+    değişken bagli: mantıksal=arm_ag_bagli(a.taban);
+    eğer a.ar.bagli ve değil bagli {
+        a.l3.ip=0; a.l3.gecit=0; a.l3.onek=0; a.dhcp_mac=0; a.dns_on_son=0;
+        değişken i: tam32=0;
+        iken i<dizi_boyut(a.l3.arp) { dizi_yaz(a.l3.arp,i,0 olarak tam64); i=i+1; }
+        a.kira=dhcp_yeni((a.ar.mac^arm_ag_sayac())&4294967295);
+        a.kira.durum=0;
+    }
+    eğer bagli ve değil a.ar.bagli { a.kira=dhcp_yeni((a.ar.mac^arm_ag_sayac())&4294967295); }
+    a.ar.bagli=bagli;
+    eğer değil bagli { ver; }
     değişken once: tam32=a.kira.durum;
     değişken tur: tam32=dhcp_tick(&değişken a.kira,arm_ag_ms(a));
     eğer once>=3 ve a.kira.durum<3 { a.l3.ip=0; a.l3.gecit=0; a.l3.onek=0; }

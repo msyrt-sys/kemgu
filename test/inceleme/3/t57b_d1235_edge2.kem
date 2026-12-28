@@ -1,0 +1,12 @@
+// Test 57b: D-1235 - al(&(&d[0])) and al(&(&kap)) (unannotated closure)
+işlev al<T>(r: &T) -> T { ver *r; }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam64> = [8589934599];
+    değişken q1 = al(&(&d[0]));
+    eğer (*q1) != 8589934599 { ver 1; }
+    değişken kap = |x: tam64| x + 1;
+    değişken q3 = al(&(&kap));
+    değişken f3 = *q3;
+    eğer f3(8589934592) != 8589934593 { ver 3; }
+    ver 42;
+}

@@ -1,0 +1,8 @@
+kullan ak6_m1;
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [14];
+    değişken a: tam32 = ak6_m1::sp(y, y);
+    değişken b: tam32 = ak6_m1::ic::sp(y, y);
+    değişken c: tam32 = ak6_m1::cagir_ic(y, y);
+    ver a + b + c;
+}

@@ -1,0 +1,26 @@
+// [D-1281] Opak `T` üstündeki işlemin sonucu iki yerel ötede de mantıksal değildir (T004): 3, 4. Öteki işleneni bilinen skaler olan `T` vektör olamaz:
+// T028 (21, 22), T003 (23, 24).
+işlev iki<T>(a: T) -> mantıksal { değişken x = a + a; değişken y = x; ver değil y; }
+işlev uc<T>(a: T) -> mantıksal { değişken x = a + a; değişken y = x; değişken z = y; ver z ve doğru; }
+işlev ve_<T>(a: T, m: tam32) -> T { ver a & m; }
+işlev sol<T>(a: T, m: tam32) -> T { değişken r = m | a; ver a; }
+işlev top<T>(a: T, m: tam32) -> T { ver a + m; }
+işlev carp<T>(a: T, m: tam32) -> T { ver m * a; }
+işlev kendi<T>(a: T) -> T { ver a * a; }
+// Geçerli: karşılaştırmanın sonucu mantıksaldır; adaş iç bağlama ötekini etkilemez; vektör vektörle işlenir.
+işlev iyi1<T>(a: T) -> mantıksal { değişken x = a == a; değişken y = x; ver değil y; }
+işlev iyi2<T>(a: T) -> mantıksal { değişken x = a == a; değişken y = x; eğer y { değişken x = a + a; ver değil y; } ver y; }
+işlev main() -> tam32 {
+    değişken m: tam32 = 3;
+    değişken v: vektör<tam32, 4> = vektor_doldur(7);
+    değişken r: tam32 = ve_(m, m) + sol(m, m) + top(m, m) + carp(m, m);
+    değişken k = kendi(v);
+    eğer iyi1(m) veya iyi2(m) { ver 1; }
+    // Vektörle:
+    değişken t: tam32 = 0;
+    değişken a = ve_(v, m);
+    değişken b = sol(v, m);
+    değişken c = top(v, m);
+    değişken d = carp(v, m);
+    ver r + t;
+}

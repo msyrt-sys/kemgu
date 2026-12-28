@@ -22,8 +22,34 @@ static inline void *ayir(size_t n, size_t boy) {
         exit(1);
     return p;
 }
+#ifdef _WIN32
+/* MinGW'de getline yok. */
+static inline int64_t satir_al(char **s, size_t *kap, FILE *f) {
+    size_t n = 0;
+    int c;
+    while ((c = getc(f)) != EOF) {
+        if (n + 2 > *kap) {
+            size_t yeni = *kap ? *kap * 2 : 128;
+            char *p = realloc(*s, yeni);
+            if (!p)
+                return -1;
+            *s = p;
+            *kap = yeni;
+        }
+        (*s)[n++] = (char)c;
+        if (c == '\n')
+            break;
+    }
+    if (!n)
+        return -1;
+    (*s)[n] = 0;
+    return (int64_t)n;
+}
+#else
+#define satir_al getline
+#endif
 static inline int satir(FILE *f, char **s, size_t *kap) {
-    ssize_t n = getline(s, kap, f);
+    int64_t n = satir_al(s, kap, f);
     if (n < 0) {
         if (ferror(f))
             exit(1);

@@ -1,0 +1,7 @@
+// m16_m2.kem: impl in module 2
+kullan m16_m1;
+genel yapı N { genel v: tam64; }
+uygula m16_m1::Cm<tam64> için N {
+    işlev cm(&kendin) -> tam64 { ver kendin.v; }
+}
+genel işlev al_dm(n: &N) -> tam64 { ver n.dm(); }

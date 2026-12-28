@@ -5,6 +5,13 @@ Depoyu Git ile indir veya açtığın kaynak kopyasında `Makefile` ile
 kullan. Python 3.11 veya üstünü seç. Aşağıda yalnız kendi sisteminin
 adımlarını izle, sonra [ilk programı çalıştır](#ilk-program).
 
+Linux'ta tüm sanal adımları aynı sırayla sınamak için kaynak kopyasında
+`make kurulum_komutlari` çalıştırabilirsin. Araç son commit'i
+`git clone --no-hardlinks` ile yerel olarak kopyalar. Boş bir ev dizini
+kullanır. Yönetici yetkisi ve gerçek aygıt gerektiren blokları sayıp
+atlar. Paketleri önceden kur. LSP denemesi açılış ve kapanış iletilerini
+standart girdiden gönderir.
+
 ## Linux x86_64 ve Linux ARM64
 
 Ubuntu terminalini aç. İşlemcin x86_64 ise x86_64, ARM64 ise aarch64

@@ -15,10 +15,11 @@ import shutil
 import struct
 import subprocess
 import sys
-from time import monotonic, sleep
+from time import monotonic
 
-from bekle import qmp_baglan
+from bekle import BeklemeAsimi, bekle, konuk_izle, qmp_baglan
 from calisma_dizini import calisma_dizini
+from cekirdek_ir import kucult
 from dalga12_kahin import Qmp
 from smp_kahin import bellek, sayac, semboller
 
@@ -102,24 +103,6 @@ BASLANGIC = {'arm': ['build/bm_a64_start.o'],
              'x86': [f'build/bm_x86_{o}.o' for o in ('start', 'kesme', 'gorev', 'uart', 'yazdir', 'panik')]}
 
 
-def kucult(w, ad):
-    """Ulaşılmayan çekirdeği at (9 MB IR → 0,4 MB; clang 40 sn → 2 sn). Asm'den adla erişilen simgeler korunur;
-    ölü işlevin asm'i de başkasını canlı tuttuğu için sabit noktaya kadar yinelenir."""
-    ir = w / 'k.ll'
-    # Tanımsızlar ve başlangıç nesnesindeki zayıf varsayılanlar (.kem'in güçlü tanımı onları ezer).
-    dis = set(re.findall(r'\b[UWw] (\S+)', kos(arac('llvm-nm'), *BASLANGIC[ad]).decode()))
-    while True:
-        metin = ir.read_text(encoding='utf-8')
-        tanim = set(re.findall(r'^(?:define [^@\n]*)?@([\w.$]+)(?:\(| = )', metin, re.M))
-        asm = ' '.join(re.findall(r'asm sideeffect[^"]*"([^"]*)"', metin))
-        koru = tanim & (dis | set(re.findall(r'[\w.$]+', asm)) | {'main', 'kem_tik', 'kem_bump', 'kem_bos',
-                                                                               'memcpy', 'memmove', 'memset'})   # LLVM sonradan üretir
-        ir.write_bytes(kos(arac('opt'), '-S', '-passes=internalize,globaldce',
-                           '-internalize-public-api-list=' + ','.join(sorted(koru)), ir))
-        if ir.stat().st_size >= len(metin.encode()):
-            return
-
-
 def derle(w, ad, *, sabotaj=None, tahliye=False, derleyici='build/codegen', konuk='gorev_bellek_konuk.kem',
           baslangic=None, duzenle=None):
     """Birleşik kaynağı kur, üretimdeki heap bağını uygula, derle ve bağla."""
@@ -147,11 +130,7 @@ def derle(w, ad, *, sabotaj=None, tahliye=False, derleyici='build/codegen', konu
     ham = kos(derleyici, '--llvm', *(['--tahliye'] if tahliye else []), '--mimari', HEDEF[ad][1], comb)
     (w / 'ham.ll').write_bytes(ham)
     (w / 'k.ll').write_bytes(kos(arac('awk'), '-f', KOK / 'test/strip_defined_declares.awk', w / 'ham.ll'))
-    kucult(w, ad)
-    # LLVM `malloc` + `memset`i `calloc`a çevirir; çekirdekte `calloc` yok. IR girdisinde -fno-builtin etkisiz.
-    metin, n = re.subn(r'^(define .*\)(?: #\d+)?) \{$', r'\1 "no-builtin-calloc" {', (w / 'k.ll').read_text(encoding='utf-8'), flags=re.M)
-    assert n, 'özniteliği taşıyacak tanım yok'
-    (w / 'k.ll').write_text(metin, encoding='utf-8')
+    kucult(w / 'k.ll', nesneler)
     elf = w / 'k.elf'
     if ad == 'arm':
         kos(arac('clang'), '-target', 'aarch64-unknown-none', '-ffreestanding', '-nostdlib', '-O2',
@@ -206,18 +185,25 @@ def calistir(w, ad, imaj, *, shift=0, sure=240, tik_ust=TIK_UST):
         try:
             with qmp_baglan(Path(os.path.relpath(soket)), p) as s, s.makefile('rwb', buffering=0) as f:
                 q = Qmp(f, f)
-                while b'GB SON\n' not in (cikti := seri.read_bytes()):
-                    if re.search(rb'ISTISNA|PANIK', cikti):
-                        tani = 'çekirdek durdu; '
-                    elif sayac(q, w, sim['kem_tik']) > tik_ust:
-                        tani = f'{tik_ust} kesmede bitmedi; '
-                    elif monotonic() - bas > sure:
-                        tani = f'{sure} sn içinde bitmedi; '
-                    if tani:
-                        q.call('stop')
-                        tani += liste_tanisi(q, w, sim)
-                        break
-                    sleep(.05)
+                konuk_izle(p, q.call, seri)
+
+                def durum():
+                    cikti = seri.read_bytes()
+                    return cikti, sayac(q, w, sim['kem_tik'])
+
+                def bitti(v):
+                    return re.search(rb'GB SON\n|ISTISNA|PANIK', v[0]) or v[1] > tik_ust
+
+                try:
+                    cikti, tik = bekle('görev kesmeleri', durum, bitti, sure=min(30, sure) if sure <= 90 else sure,
+                                       aralik=.05, surec=p, ilerleme=(lambda v: (v[1], len(v[0]))) if sure <= 90 else None)
+                    if b'GB SON\n' not in cikti:
+                        tani = 'çekirdek durdu; ' if re.search(rb'ISTISNA|PANIK', cikti) else f'{tik_ust} kesmede bitmedi; '
+                except BeklemeAsimi as hata:
+                    tani = f'{hata}; '
+                if tani:
+                    q.call('stop')
+                    tani += liste_tanisi(q, w, sim)
         finally:
             p.kill()
     return seri.read_text(encoding='utf-8', errors='replace').replace('\r', ''), tani, monotonic() - bas

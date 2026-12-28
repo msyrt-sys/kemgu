@@ -56,6 +56,9 @@ işlev seri_topla(p: tam64) -> tam64 {
 }
 // Ham olay isteyen uygulama (x86 maskesi 4) Ctrl+C'yi kendisi alır.
 işlev ham(p: tam64) -> tam64 {
+    // Konak hazır satırını görür görmez Ctrl+C yollayabilir. Önce ham
+    // olay maskesini beklemeden kur, sonra hazır olduğunu bildir.
+    eğer sis_olay_bekle(p,5,0)<0 { ver 6; }
     kag_satir("KESME HAM");
     iken doğru {
         eğer sis_olay_bekle(p,5,50)<0 { ver 6; }

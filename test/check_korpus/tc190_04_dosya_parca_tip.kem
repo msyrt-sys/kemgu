@@ -1,0 +1,14 @@
+// [D-1271] öğe tipi dtam8 olmalı; argüman tipi ve sayısı.
+işlev main() -> tam32 {
+    değişken d: Dizi<tam8> = [];
+    değişken e: Dizi<tam32> = [];
+    değişken g: Dizi<dtam8> = [];
+    değişken h = dosya_ac("a", "okuma");
+    değişken n: tam32 = dosya_parca_oku(h, d, 1, yanlış);
+    n = n + dosya_parca_yaz(h, e, 0, 0);
+    n = n + dosya_parca_oku(h, g, 1, 0);
+    n = n + dosya_parca_oku(h, g, 1);
+    n = n + dosya_parca_yaz(h, g, 0, 1 olarak tam64);
+    dosya_kapat(h);
+    ver n;
+}

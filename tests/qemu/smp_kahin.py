@@ -10,7 +10,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from bekle import BeklemeAsimi, bekle, qmp_baglan, seri_oku
+from bekle import BeklemeAsimi, bekle, qmp_baglan, seri_oku, konuk_izle
 from cpu_cekisme import yuk_taramasi
 from dalga12_imaj import images
 from dalga12_kahin import Console, Qmp, boot
@@ -64,7 +64,9 @@ def acilis(w, imaj, adet, topoloji=None):
                 sock.makefile("wb", buffering=0) as yaz,
                 sock.makefile("rb") as oku,
             ):
-                yield Qmp(yaz, oku), p, seri
+                q = Qmp(yaz, oku)
+                konuk_izle(p, q.call, seri)
+                yield q, p, seri
         finally:
             if p.poll() is None:
                 p.kill()

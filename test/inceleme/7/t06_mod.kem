@@ -1,0 +1,8 @@
+// Özel alanlı genel generic yapı: arayüzden G006 ve L002 korunuyor mu?
+genel yapı N { genel v: tam64; }
+genel yapı K<T> { v: Dizi<T>; }
+genel yapı Ch<T> { ch: kanal<T>; }
+genel işlev k_kur<T>() -> K<T> { değişken d: Dizi<T> = []; ver K { v: d }; }
+genel işlev k_ekle<T>(k: K<T>, x: T) { dizi_ekle(k.v, x); }
+genel işlev ch_kur<T>() -> Ch<T> { ver Ch { ch: kanal_oluştur(4) }; }
+genel işlev ch_yolla<T>(k: Ch<T>, x: T) { kanal_gönder(k.ch, x); }

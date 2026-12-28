@@ -1,0 +1,22 @@
+// Test 37b: D-1241 - `modül ic` BEFORE top-level `yapı H { x: tam64; }`!
+yapı N { x: tam64; y: tam64; }
+modül ic {
+    genel yapı H { genel r: &N; }
+    genel işlev al(k: &N) -> H { ver H { r: k }; }
+}
+yapı H { x: tam64; }
+işlev kac() -> ic::H {
+    değişken n = N { x: 8589934592, y: 8589934599 };
+    ver ic::al(&n);
+}
+işlev boz() -> tam64 {
+    değişken a: tam64 = 123456;
+    değişken b: tam64 = 654321;
+    ver a + b;
+}
+işlev main() -> tam32 {
+    değişken h = kac();
+    değişken _ = boz();
+    eğer h.r.y == 8589934599 { ver 42; }
+    ver 1;
+}

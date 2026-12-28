@@ -7,6 +7,7 @@ source test/cekirdek_onbellek.sh
 D=${KEMGU:-build/kemgu}
 T=$(mktemp -d build/obkapi.XXXXXX)
 calisma_izle "$T"
+export KEMGU_ONBELLEK_DENEYI=1
 export KEMGU_CEKIRDEK_ONBELLEK_KOK="$T/ob" UEFI_YALNIZ_DERLE=1 BM_YALNIZ_DERLE=1
 cp "$D" "$T/derleyici"
 printf '\0' >> "$T/derleyici"
@@ -74,3 +75,9 @@ for ad in uefi panik ekran; do
         fi
     fi
 done
+
+# Aynı kaynak ve araçlarda yalnız iyileştirme düzeyini değiştir.
+anahtar=$(cekirdek_anahtari "$D" "$T/uefi/ilk/comb.kem")
+cekirdek_ir=("${cekirdek_ir[@]/-O2/-O0}")
+[[ $anahtar != "$(cekirdek_anahtari "$D" "$T/uefi/ilk/comb.kem")" ]]
+KEMGU_ELF_ONBELLEK=0 python3 -B tests/qemu/deney_nesne_test.py "$T/deney" "$D"

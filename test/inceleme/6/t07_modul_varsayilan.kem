@@ -1,0 +1,26 @@
+kullan m07_oz;
+yapı YG<T> { genel v: T; }
+uygula<U> m07_oz::Sakla<U> için YG<U> {
+    işlev ic(&kendin, k: &m07_oz::N, kap: &değişken m07_oz::K<U>) -> tam32 { kap.v = kendin.v; ver (k.v - 8589934592) olarak tam32; }
+}
+işlev iyi1<Z>(g: &m07_oz::G<Z>, kap: &değişken m07_oz::K<Z>) -> tam32 {
+    değişken n = m07_oz::N { v: 8589934602 };
+    ver g.koy(&n, kap);
+}
+işlev iyi2<Z>(g: &YG<Z>, kap: &değişken m07_oz::K<Z>) -> tam32 {
+    değişken n = m07_oz::N { v: 8589934612 };
+    ver g.koy(&n, kap);
+}
+işlev iyi3<Z>(g: &m07_oz::G<tam64>, z: Z) -> Z {
+    değişken n = m07_oz::N { v: 8589934600 };
+    ver g.id(&n, z);
+}
+işlev main() -> tam32 {
+    değişken g = m07_oz::G { v: 8589934595 };
+    değişken yg = YG { v: 8589934596 };
+    değişken kap = m07_oz::K { v: 8589934593 };
+    değişken a = iyi1(&g, &değişken kap);
+    değişken b = iyi2(&yg, &değişken kap);
+    değişken c: tam64 = iyi3(&g, 8589934604);
+    ver a + b + ((c - 8589934592) olarak tam32);
+}

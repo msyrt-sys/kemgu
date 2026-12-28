@@ -1,0 +1,13 @@
+// t17b_d1211_mod_met.kem: D-1211 imported struct Cagir<T> with closure field escaping local ref -> MUST get G006!
+kullan m17_uyg;
+işlev sar(k: &m17_uyg::N) -> m17_uyg::H { ver m17_uyg::H { r: k }; }
+işlev kacir() -> m17_uyg::H {
+    değişken n = m17_uyg::N { x: 8589934592 };
+    değişken c: m17_uyg::Cagir<m17_uyg::H> = m17_uyg::Cagir { f: sar };
+    ver c.calistir(&n);
+}
+işlev main() -> tam32 {
+    değişken h = kacir();
+    eğer h.r.x == 8589934592 { ver 42; }
+    ver 1;
+}

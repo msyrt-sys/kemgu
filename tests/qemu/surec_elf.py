@@ -40,6 +40,7 @@ KEMGU_SURUCU = Path("selfhost/codegen.kem")
 KEMGU_DENETIM = Path("test/kullanici/kemgu_denetim.kem.in")
 KEMGU_ARAC_RT = Path("runtime/mimari/x86_64/kullanici/kem_kullanici_arac.kem")
 KEMGU_TUTAMAC_RT = Path("runtime/kullanici/ortak/kem_dosya_tutamac.kem")
+BELLEK_RT = Path("runtime/kullanici/ortak/kem_dosya_bellek.kem")
 TUTAMAC_DENEME = Path("test/kullanici/parcalar/dosya_tutamac.kem")
 KEMGU_METIN_ABI = Path("test/kullanici/parcalar/kemgu_arac_metin.kem")
 KEMGU_KESIR_ABI = Path("test/kullanici/kemgu_kesir_abi.c")
@@ -63,6 +64,7 @@ KULLANICI_SEMBOLLERI = {
     "kdl_metin_baytlari", "kdl_metin_baytlardan",   # [H0]
     "kdl_metin_baytlari_r", "kdl_metin_baytlardan_r",   # [D-986]
     "kdl_metin_esit", "kdl_arg_sayi", "kdl_arg_al", "kdl_dosya_oku", "kdl_dosya_oku_r",
+    "kdl_dosya_parca_yaz", "kdl_dosya_parca_oku", "kdl_dosya_sil", "kdl_dosya_gecersiz",
     "kdl_dosya_ac", "kdl_dosya_bayt_oku", "kdl_dosya_boyut", "kdl_dosya_gecerli", "kdl_dosya_kapat",   # [D-1063]
     "kdl_yaz_karakter", "kdl_yaz_tam",
     "kdl_yaz_bayt", "kdl_yazdir_hata", "kdl_dosya_var_mi", "kdl_ondalik_bicimle",
@@ -96,7 +98,7 @@ def cekirdek_sembolleri():
     return adlar
 
 
-def yuklemeyi_denetle(elf, arm=False):
+def _baslik(elf, arm):
     veri = elf.read_bytes()
     if len(veri) < 64:
         raise ValueError("ELF başlığı eksik")
@@ -126,9 +128,14 @@ def yuklemeyi_denetle(elf, arm=False):
         giris_segmenti |= bayrak == 5 and va <= giris < va + dosya_boyu
     if not giris_segmenti:
         raise ValueError("Giriş, dosyada yer alan R-X segmentinde bulunamadı")
+    return len(veri), len(bolgeler)
+
+
+def yuklemeyi_denetle(elf, arm=False):
+    bilgi = _baslik(elf, arm)
     if subprocess.check_output([arac("llvm-nm"), "-u", elf], text=True).strip():
         raise ValueError("Kullanıcı ELF'inde çözümlenmemiş sembol var")
-    return len(veri), len(bolgeler)
+    return bilgi
 
 
 def denetle(elf, arm=False):
@@ -137,12 +144,59 @@ def denetle(elf, arm=False):
         [arac("llvm-nm"), "--defined-only", elf], text=True
     )
     semboller = {satir.split()[-1] for satir in tanimli.splitlines() if satir.strip()}
+    _semboller(semboller)
+    _bildir(elf.name, arm, boy, adet)
+
+
+def _semboller(semboller):
     cekirdek = cekirdek_sembolleri()
     tahliye = set(re.findall(r"işlev\s+(kdl_\w+)\(", TAHLIYE.read_text(encoding="utf-8")))
     yabanci = {s for s in semboller - KULLANICI_SEMBOLLERI - tahliye if s in cekirdek or s.startswith("kdl_")}
     if yabanci:
         raise ValueError(f"Kullanıcı ELF'inde dış semboller var: {sorted(yabanci)}")
-    print(f"✓ {elf.name}: ET_EXEC {'arm64' if arm else 'x86_64'}, {boy} bayt, {adet} PT_LOAD, çözümsüz veya çekirdek sembolü yok")
+
+
+def _bildir(ad, arm, boy, adet):
+    print(f"✓ {ad}: ET_EXEC {'arm64' if arm else 'x86_64'}, {boy} bayt, {adet} PT_LOAD, çözümsüz veya çekirdek sembolü yok")
+
+
+def _isabetleri_denetle(isabetler):
+    # Soğuk derlemede önbelleğe kabul denetimi yine tek tek yapılır.
+    # Sıcak yolda bütün ELF'ler aynı mimariyi ve aynı izinli sembol kümesini paylaşır.
+    if not isabetler:
+        return
+    yollar = list(isabetler)
+    bilgiler = [_baslik(yol, False) for yol in yollar]
+    nm = [arac("llvm-nm"), "-A"]
+    if subprocess.check_output([*nm, "-u", *yollar]).strip():
+        raise ValueError("Kullanıcı ELF'inde çözümlenmemiş sembol var")
+    tanimli = subprocess.check_output([*nm, "--defined-only", *yollar], text=True)
+    satirlar = [s for s in tanimli.splitlines() if s.strip()]
+    # -A satır başına girdi adını ekler. Bir girdiyi sessizce atlamak yok.
+    gorulen = {Path(satir.rsplit(": ", 1)[0]) for satir in satirlar}
+    if gorulen != set(yollar):
+        raise ValueError("Toplu ELF sembol listesi eksik")
+    _semboller({satir.split()[-1] for satir in satirlar})
+    for yol, (boy, adet) in zip(yollar, bilgiler):
+        print(isabetler[yol])
+        _bildir("u.elf", False, boy, adet)
+    isabetler.clear()
+
+
+def toplu_derle(derleyici, kaynaklar, dizin):
+    # Tekli yol gibi yalnız doğrulanmış ürünleri dışarı çıkar.
+    with calisma_dizini(prefix="toplu-", dir=dizin, soket=False) as tmp:
+        isabetler = {}
+        urunler = []
+        for kaynak in kaynaklar:
+            hedef = Path(tmp) / (kaynak.stem + ".elf")
+            if hedef in urunler:
+                raise ValueError(f"Aynı ELF iki kez istendi: {hedef.name}")
+            derle(derleyici, kaynak, hedef, _isabetler=isabetler)
+            urunler.append(hedef)
+        _isabetleri_denetle(isabetler)
+        for hedef in urunler:
+            hedef.replace(dizin / hedef.name)
 
 
 def ir_parcalari(w, derleyici, kaynak, birlesik):
@@ -196,7 +250,7 @@ def derleme_kaydet(elf, kayit):
             ara.unlink(missing_ok=True)
 
 
-def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, ssh_kanal=None, ssh_terminal=None, ssh_sftp=None, ssh_kimlik=None, ssh_yon=None, tls=None, kemgu_arac_rt=KEMGU_ARAC_RT):
+def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, ssh_kanal=None, ssh_terminal=None, ssh_sftp=None, ssh_kimlik=None, ssh_yon=None, tls=None, kemgu_arac_rt=KEMGU_ARAC_RT, _isabetler=None):
     hedef.parent.mkdir(parents=True, exist_ok=True)
     hedef.unlink(missing_ok=True)
     with calisma_dizini(prefix="elf-", dir=hedef.parent, soket=False) as tmp:
@@ -217,7 +271,7 @@ def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, s
                    ssh_kimlik or "runtime/kullanici/ortak/kem_ssh_kimlik.kem")
         if Path(kaynak).stem == "ssh":
             ek += (ssh_kanal or "runtime/kullanici/ortak/kem_ssh_kanal.kem",
-                   ssh_terminal or "runtime/kullanici/ortak/kem_ssh_terminal.kem",
+                   ssh_terminal or "test/kullanici/ssh_terminal.kem.in",
                    ssh_sftp or "runtime/kullanici/ortak/kem_ssh_sftp.kem",
                    ssh_yon or "runtime/kullanici/ortak/kem_ssh_yon.kem")
         if Path(kaynak).stem in TAHLIYELI:
@@ -228,9 +282,11 @@ def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, s
             ek += ("runtime/mimari/x86_64/kullanici/kem_fark.kem",)
         kemgu_araci = Path(kaynak).stem == "kemgu"
         if kemgu_araci:
-            ek += (KEMGU_TUTAMAC_RT, kemgu_arac_rt, KEMGU_METIN_ABI)
+            ek += (KEMGU_TUTAMAC_RT, BELLEK_RT, kemgu_arac_rt, KEMGU_METIN_ABI)
         elif Path(kaynak).stem == "dosya_tutamac":
-            ek += (KEMGU_TUTAMAC_RT, kemgu_arac_rt, KEMGU_METIN_ABI, TUTAMAC_DENEME)
+            ek += (KEMGU_TUTAMAC_RT, BELLEK_RT, kemgu_arac_rt, KEMGU_METIN_ABI, TUTAMAC_DENEME)
+        else:
+            ek += (KEMGU_TUTAMAC_RT, "runtime/kullanici/ortak/kem_dosya_parca.kem")
         ortak = tuple(p.replace("kullanici/x86_64/", "kullanici/arm64/") for p in ORTAK) if arm else ORTAK
         ek_asm = Path("runtime/kullanici", "arm64" if arm else "x86_64", "parcalar", Path(kaynak).name)
         if ek_asm.is_file():
@@ -257,9 +313,14 @@ def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, s
             with kilit_al(kok / (anahtar + ".lock")):
                 if kayit.exists():
                     shutil.copyfile(kayit, elf)
-                    print(f"KULLANICI_ELF_ONBELLEK isabet {anahtar[:12]} ({derleyici})")
-                    denetle(elf, arm)
+                    mesaj = f"KULLANICI_ELF_ONBELLEK isabet {anahtar[:12]} ({derleyici})"
+                    if _isabetler is None:
+                        print(mesaj)
+                        denetle(elf, arm)
+                    else:
+                        _isabetler[hedef] = mesaj
                 else:
+                    _isabetleri_denetle(_isabetler)
                     derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, kemgu_araci, arm)
                     derleme_kaydet(elf, kayit)
                     print(f"KULLANICI_ELF_ONBELLEK derlendi {anahtar[:12]} ({derleyici})")
@@ -333,10 +394,20 @@ if __name__ == "__main__":
     ayr.add_argument("--arm", action="store_true")
     ayr.add_argument("--eski", action="store_true")
     ayr.add_argument("--kaynak", type=Path)
+    ayr.add_argument("--toplu", nargs="+", type=Path)
     ayr.add_argument("--derleyici", default=CODEGEN)
     args = ayr.parse_args()
     try:
-        if args.kaynak:
+        if args.toplu:
+            if args.kaynak or args.arm or args.eski:
+                ayr.error("Toplu kip x86_64 kullanıcı dizini ve kaynakları alır")
+            if os.name == "nt":
+                # Windows'ta llvm-nm -A sürümleri sürücü harfini farklı basabiliyor.
+                for kaynak in args.toplu:
+                    derle(args.derleyici, kaynak, args.elf / (kaynak.stem + ".elf"))
+            else:
+                toplu_derle(args.derleyici, args.toplu, args.elf)
+        elif args.kaynak:
             derle(args.derleyici, args.kaynak, args.elf, args.eski, arm=args.arm)
         else:
             denetle(args.elf, args.arm)

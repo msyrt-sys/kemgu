@@ -22,10 +22,7 @@ _dalga63-red _dalga63-durum _dalga63-buyuk _dalga63-ahci _dalga63-wav _dalga63-p
 
 .PHONY: dalga63-konak dalga63-okuyucu _dalga63-okuyucu
 test-dalga63: dalga63-konak dalga63-okuyucu
-dalga63-konak:
-	@python3 -B tools/kapi/guvensiz.py --derleyici build/codegen
-	@python3 -B tests/drivers/tarayici/envanter.py
-	@python3 -B tests/drivers/tarayici/belge.py
+dalga63-konak: dalga60-envanter
 	@$(call d84_dogrula,tests/drivers/uygulama/t5_*_test.kem)
 
 DALGA63_KIP ?= kutu sekme onbellek indir hatalar ses

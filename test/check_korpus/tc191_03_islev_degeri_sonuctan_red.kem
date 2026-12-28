@@ -1,0 +1,17 @@
+// [D-1280] İşlev değeri çağrı sonucundan geliyor: nereden geldiği görülmeyen değer, programda uyan kaçıran kapanış varsa kaçırır (L002: 5, 7, 9; iç modülde 13).
+// Kapanışın kendisi de dışarı çıkıyor (G006: 6, 8; DRF006: 5, 6). Geçerli: 10 (iki alandan tipi uymayan zararsız).
+yapı C3 { genel f: işlev(Dizi<tam32>) -> tam32; }
+yapı C4 { genel f: işlev(Dizi<metin>) -> tam32; genel g: işlev(Dizi<tam32>) -> tam32; }
+işlev kanaldan(q: kanal<C3>) { değişken c = kanal_al(q); değişken d: Dizi<tam32> = [1]; (c.f)(d); d[0] = 2; }
+işlev ver_kanala(q: kanal<C3>, k: kanal<Dizi<tam32>>) { kanal_gönder(q, C3 { f: |x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; } }); }
+işlev diziden(l: Dizi<C3>) { değişken c = dizi_al(l, 0); değişken d: Dizi<tam32> = [1]; (c.f)(d); d[0] = 2; }
+işlev yap(k: kanal<Dizi<tam32>>) -> C3 { değişken c = C3 { f: |x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; } }; ver c; }
+işlev sonuctan(k: kanal<Dizi<tam32>>) { değişken c = yap(k); değişken d: Dizi<tam32> = [1]; (c.f)(d); d[0] = 2; }
+işlev iyi(l: Dizi<C4>) { değişken c = dizi_al(l, 0); değişken d: Dizi<metin> = ["a"]; (c.f)(d); d[0] = "b"; }
+işlev kos(k: kanal<Dizi<tam32>>) { diziden([C3 { f: |x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; } }]); iyi([C4 { f: |x: Dizi<metin>| 0, g: |x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; } }]); }
+modül ic {
+    genel işlev z(f: işlev(Dizi<tam32>) -> tam32) { değişken d: Dizi<tam32> = [1]; f(d); d[0] = 2; }
+    genel işlev w(f: işlev(Dizi<tam32>) -> tam32) { z(f); }
+}
+işlev kos2(k: kanal<Dizi<tam32>>) { ic::w(|x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; }); }
+işlev main() -> tam32 { ver 0; }

@@ -1,0 +1,19 @@
+// [D-1236] [D-1237] [D-1239] Özellik ve generic uygulaması modülden: dönüş, argüman ve gövde isteği denetlenir.
+kullan d1237_oz;
+yapı N { x: tam64; }
+yapı M { x: tam64; }
+uygula d1237_oz::Cv<tam64> için N { işlev c(&kendin) -> tam64 { ver kendin.x; } }
+uygula d1237_oz::Cv<metin> için M { işlev c(&kendin) -> metin { ver "ab"; } }
+işlev main() -> tam32 {
+    değişken n = N { x: 8589934592 };
+    değişken g: d1237_oz::G<tam64> = d1237_oz::G { v: 8589934592 };
+    değişken s: d1237_oz::G<metin> = d1237_oz::G { v: "a" };
+    değişken pp = d1237_oz::P { x: 1 };
+    değişken a: tam32 = g.d();
+    n.w("a");
+    g.w("a");
+    pp.w("a");
+    değişken b: tam32 = pp.d();
+    değişken z = s.d();
+    ver 0;
+}

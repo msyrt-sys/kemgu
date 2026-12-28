@@ -1,0 +1,36 @@
+// [D-1242] Adında Türkçe harf olan yapının alanına yazma: `getelementptr %"Özet"` (tırnaksız adı clang reddediyordu).
+yapı Özet { sayı: tam32; ad: metin; iç: tam64; }
+yapı Dış { ö: Özet; ç: Dizi<tam64>; }
+yapı Kutuş<T> { değerş: T; }
+çeşit Şekil { Çember(tam64), Boş }
+uygula Özet { işlev artır(&değişken kendin) { kendin.sayı = kendin.sayı + 1; kendin.iç = 8589934592; } }
+işlev yaz(ö: &değişken Özet) { ö.sayı = 9; }
+işlev main() -> tam32 {
+    değişken ö = Özet { sayı: 1, ad: "a", iç: 1 };
+    ö.sayı = 5;
+    ö.ad = "bc";
+    ö.artır();
+    eğer (ö.sayı != 6) veya (ö.iç != 8589934592) { ver 1; }
+    yaz(&değişken ö);
+    eğer ö.sayı != 9 { ver 2; }
+    değişken d = Dış { ö: Özet { sayı: 1, ad: "", iç: 2 }, ç: [1] };
+    d.ö.sayı = 7;
+    d.ö = ö;
+    d.ç[0] = 8;
+    eğer d.ö.sayı != 9 { ver 3; }
+    değişken l: Dizi<Özet> = [ö];
+    l[0].sayı = 4;
+    l[0] = d.ö;
+    eğer l[0].sayı != 9 { ver 4; }
+    değişken k: Kutuş<tam64> = Kutuş { değerş: 1 };
+    k.değerş = 8589934592;
+    eğer k.değerş != 8589934592 { ver 5; }
+    değişken m: Kutuş<Özet> = Kutuş { değerş: ö };
+    m.değerş.sayı = 3;
+    eğer m.değerş.sayı != 3 { ver 6; }
+    değişken ş = Şekil::Çember(8589934592);
+    ş = Şekil::Boş;
+    güvensiz { değişken p: *Özet = (&değişken ö) olarak *Özet; (*p).sayı = 11; }
+    eğer ö.sayı != 11 { ver 7; }
+    ver 42;
+}

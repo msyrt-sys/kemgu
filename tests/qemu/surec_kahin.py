@@ -296,21 +296,20 @@ def cocuk_kos(c, bos):
     c.akis += "> " + komut + "\n" + son
     # Tek bir seri satırı yüz tahsisi özetler. Her tahsisi gözlemek gerekmez,
     # ancak PID ilerlemeden geçen süreyi ve tüm deneyin süresini ayrı sınırla.
-    bas = son_ilerleme = time.monotonic()
+    bas = time.monotonic()
     son_pid = 2
     def cocuk_durumu():
-        nonlocal son_pid, son_ilerleme
+        nonlocal son_pid
         veri = c.output()
         assert c.expected.startswith(veri), veri[-240:]
         pid = c.sayi("kxs_pid_son")
         assert son_pid <= pid <= 102, (son_pid, pid)
-        if pid > son_pid:
-            son_pid, son_ilerleme = pid, time.monotonic()
-        assert time.monotonic() - son_ilerleme < 15, f"çocuk PID {pid} ilerlemedi, seri={veri[-120:]!r}"
+        son_pid = pid
         return pid, veri
 
     bekle("100 çocuk toplandı", cocuk_durumu,
-          lambda durum: durum == (102, c.expected), sure=90, aralik=.2, surec=c.p)
+          lambda durum: durum == (102, c.expected), sure=15, aralik=.2, surec=c.p,
+          ilerleme=lambda durum: durum[0])
     print(f"Çocuklar son PID={son_pid}, {time.monotonic()-bas:.2f} sn", flush=True)
     assert c.bos_cerceve() == bos, "süreç çerçevesi geri dönmedi"
     print(f"✓ 100 çocuk, aynı VA için {len(fizikler)} farklı fiziksel sayfa, {bos} boş çerçeve", flush=True)
@@ -547,12 +546,22 @@ def kos(w, tekrar, senaryo, ilk=1):
             duvar_kos(c, bicim, resim)
             c.shutdown()
         usb, nvme, sata = imajlar(w, programlar, dosyalar=masa_belge_ornekleri())
-        for senaryo_kos in (dosyalar_kos, belgeler_kos):
-            with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800),
-                      ag_aygitlari=("-nic", "none")) as (q, p, seri):
-                c = SurecConsole(w, q, p, seri)
-                senaryo_kos(c)
-                c.shutdown()
+        with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800),
+                  ag_aygitlari=("-nic", "none")) as (q, p, seri):
+            c = SurecConsole(w, q, p, seri)
+            # İki masaüstü de aynı salt okunur örnekleri ve boş /ram dizinini görmeli.
+            c.run("pwd", b"/ev\n")
+            c.run("ls /ram")
+            bos = c.bos_cerceve()
+            dosyalar_kos(c)
+            c.run("sil /ram/alpha.txt")
+            c.run("sil /ram/beta.html")
+            c.run("cd /ev")
+            c.run("pwd", b"/ev\n")
+            c.run("ls /ram")
+            assert c.bos_cerceve() == bos, "Dosyalar çıkışında süreç çerçevesi kaldı"
+            belgeler_kos(c)
+            c.shutdown()
 
 
 if __name__ == "__main__":

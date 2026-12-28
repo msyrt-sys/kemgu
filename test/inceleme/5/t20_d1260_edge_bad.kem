@@ -1,0 +1,13 @@
+// D-1260: varsayılan gövdede yanlış argüman tipi + işlev sınırında geçersiz Ust<M>
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev w(&kendin, t: T) -> T { ver t; }
+}
+yapı M { s: metin; }
+uygula Cv<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+
+özellik Ust<X: Cv<tam64>> {
+    işlev kotu(&kendin, x: &X) -> tam64 { ver x.w("yanlis"); }
+}
+işlev f<Y: Ust<M>>(y: &Y) -> tam32 { ver 0; }
+işlev main() -> tam32 { ver 0; }

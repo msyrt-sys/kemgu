@@ -1,0 +1,42 @@
+// [D-1280] İşlev değeri diziyi yakaladığı kanala gönderiyor, çağıran diziyi yazmayı sürdürüyor (L002): 8-14, 16-22, 25, 27, 29, 31.
+yapı C3 { genel f: işlev(Dizi<tam32>) -> tam32; }
+yapı Kutu { genel v: Dizi<tam32>; genel n: tam32; }
+özellik Cal { işlev cal(&kendin, d: Dizi<tam32>) -> tam32; }
+uygula Cal için C3 { işlev cal(&kendin, d: Dizi<tam32>) -> tam32 { ver (kendin.f)(d); } }
+işlev yolla(k: kanal<Dizi<tam32>>, x: Dizi<tam32>) -> tam32 { değişken _ = kanal_gönder(k, x); ver 0; }
+// Kapanış görülüyor: yerel, erken `ver`li, alanda, dizide, başka işleve verilen, başka kapanıştan çağrılan, dönüşten gelen.
+işlev k1(k: kanal<Dizi<tam32>>) { değişken f = |x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; }; değişken d: Dizi<tam32> = [1]; f(d); d[0] = 2; }
+işlev k2(k: kanal<Dizi<tam32>>) { değişken f = |x: Dizi<tam32>| { değişken y = x; eğer y[0] == 1 { yolla(k, y); ver 1; } ver 0; }; değişken d: Dizi<tam32> = [1]; f(d); d[0] = 2; }
+işlev k3(k: kanal<Dizi<tam32>>) { değişken c = C3 { f: |x: Dizi<tam32>| yolla(k, x) }; değişken d: Dizi<tam32> = [1]; (c.f)(d); d[0] = 2; }
+işlev k4(k: kanal<Dizi<tam32>>) { değişken l = [|x: Dizi<tam32>| yolla(k, x)]; değişken d: Dizi<tam32> = [1]; l[0](d); d[0] = 2; }
+işlev k5(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; ilet(|x: Dizi<tam32>| yolla(k, x), d); d[0] = 2; }
+işlev k6(k: kanal<Dizi<tam32>>) { değişken g = |x: Dizi<tam32>| yolla(k, x); değişken f = |y: Dizi<tam32>| g(y); değişken d: Dizi<tam32> = [1]; f(d); d[0] = 2; }
+işlev k7(k: kanal<Dizi<tam32>>) { değişken f = sec(topla, |x: Dizi<tam32>| yolla(k, x)); değişken d: Dizi<tam32> = [1]; f(d); d[0] = 2; }
+// Parametre olarak geliyor (`kos` kaçıran kapanış veriyor): doğrudan, alandan, iletilen, döngüde, dizide, `eşleş`te, yapıya sarılan argüman.
+işlev p1(f: işlev(Dizi<tam32>) -> tam32) { değişken d: Dizi<tam32> = [1]; f(d); d[0] = 2; }
+işlev p2(c: C3, d: Dizi<tam32>) { (c.f)(d); d[0] = 2; }
+işlev p3(f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) { ilet(f, d); d[0] = 2; }
+işlev p4(f: işlev(Dizi<tam32>) -> tam32) { değişken d: Dizi<tam32> = [1]; değişken i: tam32 = 0; iken i < 2 { f(d); i = i + 1; } }
+işlev p5(f: Dizi<işlev(Dizi<tam32>) -> tam32>) { değişken d: Dizi<tam32> = [1]; için g: f { g(d); } d[0] = 2; }
+işlev p6(f: seçimlik<işlev(Dizi<tam32>) -> tam32>) { değişken d: Dizi<tam32> = [1]; eşleş f { değer(g) => { g(d); } hiç => {} } d[0] = 2; }
+işlev p7(f: işlev(Kutu) -> tam32) { değişken d: Dizi<tam32> = [1]; f(Kutu { v: d, n: 1 }); d[0] = 2; }
+// Metot arkasından, tip parametresi ve generic parametre üzerinden, iki adım ötede, işlev değeri olarak verilen işlevin içinde.
+işlev m1(x: &C3) { değişken d: Dizi<tam32> = [1]; x.cal(d);
+    d[0] = 2; }
+işlev m2<T: Cal>(x: &T) { değişken d: Dizi<tam32> = [1]; x.cal(d);
+    d[0] = 2; }
+işlev m3<T>(f: işlev(Dizi<T>) -> tam32, d: Dizi<T>, y: T) { f(d);
+    dizi_ekle(d, y); }
+işlev m4(f: işlev(Dizi<tam32>) -> tam32) -> tam32 { değişken d: Dizi<tam32> = [1]; f(d);
+    d[0] = 2; ver 0; }
+işlev ara(g: işlev(işlev(Dizi<tam32>) -> tam32) -> tam32, h: işlev(Dizi<tam32>) -> tam32) -> tam32 { ver g(h); }
+işlev iki_adim(f: işlev(Dizi<tam32>) -> tam32) { p1(f); }
+işlev ilet(f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 { ver f(d); }
+işlev sec(f: işlev(Dizi<tam32>) -> tam32, g: işlev(Dizi<tam32>) -> tam32) -> işlev(Dizi<tam32>) -> tam32 { eğer f([1]) == 1 { ver g; } ver f; }
+işlev topla(d: Dizi<tam32>) -> tam32 { ver d[0]; }
+işlev kos(k: kanal<Dizi<tam32>>) {
+    değişken c = C3 { f: |x: Dizi<tam32>| yolla(k, x) };
+    iki_adim(c.f); p2(c, [1]); p3(c.f, [1]); p4(c.f); p5([c.f]); p6(değer(c.f)); p7(|x: Kutu| yolla(k, x.v));
+    m1(&c); m2(&c); m3(c.f, [1], 2); ara(m4, c.f);
+}
+işlev main() -> tam32 { ver 0; }

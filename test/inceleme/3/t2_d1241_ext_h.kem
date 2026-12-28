@@ -1,0 +1,11 @@
+// Test 2b: D-1241 external module returning H/C/seçimlik/closure/Cagir holding &local
+kullan m_d1241;
+işlev test_h() -> m_d1241::H {
+    değişken n = m_d1241::N { x: 8589934592 };
+    ver m_d1241::kacir_h(&n);
+}
+işlev main() -> tam32 {
+    değişken h = test_h();
+    eğer h.r.x == 8589934592 { ver 42; }
+    ver 1;
+}

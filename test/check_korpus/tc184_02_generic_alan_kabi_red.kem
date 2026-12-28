@@ -1,0 +1,24 @@
+// [D-1265] Generic tanımın `Dizi<T>`, `&değişken T` alanı `K<&N>`de başvuru tutan kaptır: yerelin adresi içine konamaz (G006). `K<tam32>`de değildir.
+yapı N { v: tam64; }
+yapı K<T> { genel v: Dizi<T>; }
+yapı R<T> { genel r: &değişken T; }
+yapı L<T> { genel k: K<T>; }
+yapı S<T> { genel v: Dizi<T>; genel s: Dizi<S<T>>; }
+yapı M { genel a: S<tam32>; genel b: S<&N>; }
+yapı I<A, B> { genel a: A; genel b: Dizi<B>; }
+çeşit C<T> { V(Dizi<T>), Y }
+işlev k(x: K<&N>, r: &N) { dizi_ekle(x.v, r); }
+işlev kr(x: R<&N>, r: &N) { güvensiz { *x.r = r; } }
+işlev kl(x: L<&N>, r: &N) { dizi_ekle(x.k.v, r); }
+işlev km(x: M, r: &N) { dizi_ekle(x.b.v, r); }
+işlev ki(x: I<tam32, &N>, r: &N) { dizi_ekle(x.b, r); }
+işlev kc(x: C<&N>, r: &N) { eşleş x { C::V(d) => { dizi_ekle(d, r); } C::Y => {} } }
+işlev kg<T>(x: K<T>, r: T) { dizi_ekle(x.v, r); }
+işlev k1(x: K<&N>) { değişken n = N { v: 1 }; k(x, &n); }
+işlev k2(x: R<&N>) { değişken n = N { v: 1 }; kr(x, &n); }
+işlev k3(x: L<&N>) { değişken n = N { v: 1 }; kl(x, &n); }
+işlev k4(x: M) { değişken n = N { v: 1 }; km(x, &n); }
+işlev k5(x: I<tam32, &N>) { değişken n = N { v: 1 }; ki(x, &n); }
+işlev k6(x: C<&N>) { değişken n = N { v: 1 }; kc(x, &n); }
+işlev k7(x: K<&N>) { değişken n = N { v: 1 }; kg(x, &n); }
+işlev main() -> tam32 { ver 0; }

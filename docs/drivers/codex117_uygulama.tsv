@@ -1,0 +1,25 @@
+uygulama	mimari	girdi	kapı	kâhinin baktığı şey	eksik
+Terminal	x86_64 GOP	yalnız klavye	calistir_x86_klavye100	echo ve Türkçe PSF	ortak aç/kapat ve çizim sabotajı
+Terminal	x86_64 GOP	yalnız fare	calistir_x86_masa100 (karma)	seçim, ardından Ctrl+C/V	yalıtılmış aç/kapat ve çizim sabotajı
+Terminal	ARM64 RAMFB	yalnız klavye	calistir_arm_masa103	echo ve Türkçe PSF	ortak aç/kapat ve çizim sabotajı
+Terminal	ARM64 RAMFB	yalnız fare	calistir_arm_oturum104 (karma)	seçim, ardından Ctrl+C/V	yalıtılmış aç/kapat ve çizim sabotajı
+Dosyalar	x86_64 GOP	yalnız klavye	calistir_x86_klavye100	yeni klasör	ortak aç/kapat ve çizim sabotajı
+Dosyalar	x86_64 GOP	yalnız fare	calistir_x86_masa100 (karma)	satır seçimi, ardından F5/F6	yalıtılmış aç/kapat ve çizim sabotajı
+Dosyalar	ARM64 RAMFB	yalnız klavye	calistir_arm_masa103	yeni klasör	ortak aç/kapat ve çizim sabotajı
+Dosyalar	ARM64 RAMFB	yalnız fare	calistir_arm_oturum104 (karma)	satır seçimi, ardından F5/F6	yalıtılmış aç/kapat ve çizim sabotajı
+Düzenle	x86_64 GOP	yalnız klavye	calistir_x86_klavye100	değiştir ve FAT içeriği	ortak aç/kapat ve çizim sabotajı
+Düzenle	x86_64 GOP	yalnız fare	calistir_x86_masa100 (karma)	dosya seçimi, ardından Enter	yalıtılmış aç/kapat ve çizim sabotajı
+Düzenle	ARM64 RAMFB	yalnız klavye	calistir_arm_masa103	değiştir ve FAT içeriği	ortak aç/kapat ve çizim sabotajı
+Düzenle	ARM64 RAMFB	yalnız fare	calistir_arm_oturum104 (karma)	dosya seçimi, ardından Enter	yalıtılmış aç/kapat ve çizim sabotajı
+Görüntüleyici	x86_64 GOP	yalnız klavye	calistir_x86_klavye100	PNG/JPEG ve bozuk ileti	ortak aç/kapat ve çizim sabotajı
+Görüntüleyici	x86_64 GOP	yalnız fare	calistir_x86_masa100 (karma)	dosya seçimi, ardından Enter	yalıtılmış aç/kapat ve çizim sabotajı
+Görüntüleyici	ARM64 RAMFB	yalnız klavye	calistir_arm_masa103	PNG/JPEG ve bozuk ileti	ortak aç/kapat ve çizim sabotajı
+Görüntüleyici	ARM64 RAMFB	yalnız fare	calistir_arm_oturum104 (karma)	dosya seçimi, ardından Enter	yalıtılmış aç/kapat ve çizim sabotajı
+Ayarlar	x86_64 GOP	yalnız klavye	calistir_x86_klavye100	gölge aç/kapat	ortak aç/kapat ve çizim sabotajı
+Ayarlar	x86_64 GOP	yalnız fare	calistir_ayar104 (karma)	tema seçimi, ardından klavye	yalıtılmış aç/kapat ve çizim sabotajı
+Ayarlar	ARM64 RAMFB	yalnız klavye	calistir_arm_masa103	gölge aç/kapat	ortak aç/kapat ve çizim sabotajı
+Ayarlar	ARM64 RAMFB	yalnız fare	calistir_ayar104 (karma)	tema seçimi, ardından klavye	yalıtılmış aç/kapat ve çizim sabotajı
+Görev yöneticisi	x86_64 GOP	yalnız klavye	calistir_x86_klavye100	kendi sürecini reddetme	ortak aç/kapat ve çizim sabotajı
+Görev yöneticisi	x86_64 GOP	yalnız fare	calistir_x86_masa100 (karma)	PID seçimi, ardından Delete	yalıtılmış aç/kapat ve çizim sabotajı
+Görev yöneticisi	ARM64 RAMFB	yalnız klavye	calistir_arm_masa103	kendi sürecini reddetme	ortak aç/kapat ve çizim sabotajı
+Görev yöneticisi	ARM64 RAMFB	yalnız fare	calistir_arm_oturum104 (karma)	PID seçimi, ardından Delete	yalıtılmış aç/kapat ve çizim sabotajı

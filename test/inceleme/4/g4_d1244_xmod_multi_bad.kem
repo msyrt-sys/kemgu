@@ -1,0 +1,8 @@
+kullan m_d1244_multi;
+yapı Bad { v: tam64; }
+uygula m_d1244_multi::Cv<tam64> için Bad { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula m_d1244_multi::Iki<tam64, tam64> için Bad { işlev a(&kendin) -> tam64 { ver kendin.v; } işlev b(&kendin) -> tam64 { ver 1; } }
+işlev main() -> tam32 {
+    değişken b = Bad { v: 1 };
+    ver (m_d1244_multi::mf(&b) olarak tam32);
+}

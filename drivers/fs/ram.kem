@@ -3,21 +3,37 @@ kullan drivers::fs::yol::{ yol_bol };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
 kullan drivers::fs::fat32_sektor::{ FatOkumaParcasi };
-genel yapı RamDugum { etkin: mantıksal; ust: tam32; ad: metin; dizin: mantıksal; boy: tam32; sayfalar: Dizi<tam32>; }
+genel yapı RamDugum { etkin: mantıksal; ust: tam32; ad: Dizi<tam8>; ad_boy: tam32; dizin: mantıksal; boy: tam32; sayfalar: Dizi<tam32>; }
 genel yapı RamDosyalar { genel taban: tam64; genel dolu: Dizi<tam32>; genel dugumler: Dizi<RamDugum>; }
 genel yapı RamYer { ust: tam32; ad: metin; genel no: tam32; }
 genel işlev ramfs_yeni(taban: tam64,say: tam32) -> RamDosyalar {
     değişken dolu: Dizi<tam32> = []; değişken i: tam32 = 0;
     iken i < say { dizi_ekle(dolu,0); i=i+1; }
-    değişken kok: RamDugum = RamDugum {etkin:doğru,ust:0,ad:"",dizin:doğru,boy:0,sayfalar:[]};
+    değişken kok: RamDugum = RamDugum {etkin:doğru,ust:0,ad:[],ad_boy:0,dizin:doğru,boy:0,sayfalar:[]};
     değişken xs: Dizi<RamDugum> = [kok];
     ver RamDosyalar { taban:taban,dolu:dolu,dugumler:xs };
 }
+// Ad da sayfa listesi gibi yuvada kalır. Silme ve taşıma aynı tamponu
+// kullanır. Yol çözümünden gelen geçici metin düğümde saklanamaz.
+işlev ramfs_ad_yaz(n: &değişken RamDugum,ad: metin) {
+    n.ad_boy=metin_uzunluk(ad);
+    değişken i: tam32=0;
+    iken i<n.ad_boy {
+        değişken b: tam8=metin_bayt(ad,i);
+        eğer i<dizi_boyut(n.ad) { dizi_yaz(n.ad,i,b); }
+        değilse { dizi_ekle(n.ad,b); }
+        i=i+1;
+    }
+}
+
+// Liste eski adı görmeye devam eder. Kopya, okuyanın geçici bölgesindedir.
+işlev ramfs_ad(n: RamDugum) -> metin { ver metin_baytlardan(n.ad,0,n.ad_boy); }
+
 işlev ramfs_alt(s: &RamDosyalar,ust: tam32,ad: metin) -> tam32 {
     değişken i: tam32 = 1;
     iken i < dizi_boyut(s.dugumler) {
         değişken n: RamDugum = dizi_al(s.dugumler,i);
-        eğer n.etkin ve n.ust == ust ve yol_bilesen_esit(n.ad,ad) { ver i; }
+        eğer n.etkin ve n.ust == ust ve yol_bilesen_esit(ramfs_ad(n),ad) { ver i; }
         i=i+1;
     } ver -1;
 }
@@ -35,7 +51,7 @@ genel işlev ramfs_yer(s: &RamDosyalar,yol: metin) -> sonuç<RamYer,metin> {
 }
 işlev ramfs_kayit(n: RamDugum,i: tam32) -> DizinGirdisi {
     değişken kip: tam32 = 32; eğer n.dizin { kip=16; }
-    ver DizinGirdisi { ad:n.ad,ozellik:kip,ilk_kume:i olarak tam64,boyut:n.boy olarak tam64,dizin_mi:n.dizin,tarih:0,saat:0 };
+    ver DizinGirdisi { ad:ramfs_ad(n),ozellik:kip,ilk_kume:i olarak tam64,boyut:n.boy olarak tam64,dizin_mi:n.dizin,tarih:0,saat:0 };
 }
 genel işlev ramfs_bilgi(s: &RamDosyalar,yol: metin) -> sonuç<DizinGirdisi,metin> {
     eşleş ramfs_yer(s,yol) { hata(e) => { ver hata(e); } tamam(y) => {
@@ -94,9 +110,9 @@ genel işlev ramfs_yaz(s: &değişken RamDosyalar,y: RamYer,boy: tam32,dizin: ma
         eğer dizi_al(s.dolu,i) == 0 { bos_sayisi=bos_sayisi+1; } i=i+1;
     }
     eğer bos_sayisi < gerekli-eski { ver hata("/ram cerceve siniri"); }
-    eğer yeni { dizi_ekle(s.dugumler,RamDugum {etkin:yanlış,ust:0,ad:"",dizin:yanlış,boy:0,sayfalar:[]}); }
+    eğer yeni { dizi_ekle(s.dugumler,RamDugum {etkin:yanlış,ust:0,ad:[],ad_boy:0,dizin:yanlış,boy:0,sayfalar:[]}); }
     değişken n: RamDugum = dizi_al(s.dugumler,no);
-    eğer değil degistir ve değil metin_esit(n.ad,y.ad) { n.ad=metin_kes(y.ad,0,metin_uzunluk(y.ad)); }
+    eğer değil degistir { ramfs_ad_yaz(&değişken n,y.ad); }
     // Tampon düğüm yuvasında kalır. Yalnız dosya boyunun kapsadığı ön ek çerçeve sahibidir.
     değişken j: tam32 = gerekli;
     iken j < eski { dizi_yaz(s.dolu,dizi_al(n.sayfalar,j),0); j=j+1; }
@@ -126,5 +142,5 @@ genel işlev ramfs_tasi(s: &değişken RamDosyalar,eski: RamYer,yeni: RamYer) ->
     eğer eski.no == 0 veya yeni.no >= 0 { ver hata("/ram tasima hedefi"); }
     değişken n: RamDugum = dizi_al(s.dugumler,eski.no); değişken ust: tam32 = yeni.ust;
     iken ust > 0 { eğer ust == eski.no { ver hata("dizin kendi altina tasinamaz"); } değişken a: RamDugum = dizi_al(s.dugumler,ust); ust=a.ust; }
-    n.ust=yeni.ust; n.ad=metin_kes(yeni.ad,0,metin_uzunluk(yeni.ad)); dizi_yaz(s.dugumler,eski.no,n); ver tamam(doğru);
+    n.ust=yeni.ust; ramfs_ad_yaz(&değişken n,yeni.ad); dizi_yaz(s.dugumler,eski.no,n); ver tamam(doğru);
 }

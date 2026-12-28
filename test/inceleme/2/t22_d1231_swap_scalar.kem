@@ -1,0 +1,40 @@
+// t22_d1231_swap_scalar.kem: D-1231 swapped type params uygula<A, B> Iki<B, A> için G<A, B>, type alias, scalar target
+// Beklenen: 42
+yapı N { v: tam64; }
+yapı G<A, B> { x: A; y: B; }
+
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { değişken a: T = kendin.c(); ver a; }
+}
+uygula Cv<tam64> için N {
+    işlev c(&kendin) -> tam64 { ver kendin.v; }
+}
+uygula Cv<tam64> için tam32 {
+    işlev c(&kendin) -> tam64 { ver ((*kendin) olarak tam64) + 8589934592; }
+}
+
+özellik Iki<A, B> {
+    işlev a(&kendin) -> A;
+    işlev b(&kendin) -> B;
+    işlev da(&kendin) -> A { değişken x: A = kendin.a(); değişken y: B = kendin.b(); ver x; }
+    işlev db(&kendin) -> B { değişken x: A = kendin.a(); değişken y: B = kendin.b(); ver y; }
+}
+uygula<A, B> Iki<B, A> için G<A, B> {
+    işlev a(&kendin) -> B { ver kendin.y; }
+    işlev b(&kendin) -> A { ver kendin.x; }
+}
+
+işlev main() -> tam32 {
+    değişken n = N { v: 8589934592 };
+    eğer n.d() != 8589934592 { ver 1; }
+
+    değişken k: tam32 = 7;
+    eğer k.d() != 8589934599 { ver 2; }
+
+    değişken g: G<metin, tam64> = G { x: "abcd", y: 8589934595 };
+    eğer g.da() != 8589934595 { ver 3; }
+    eğer metin_uzunluk(g.db()) != 4 { ver 4; }
+
+    ver 42;
+}

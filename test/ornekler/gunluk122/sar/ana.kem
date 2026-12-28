@@ -1,0 +1,167 @@
+// Sütun sayısı|metin. Uzun sözcükleri bölmeden paragrafı yeniden sar.
+kullan test::ornekler::gunluk122::ortak::*;
+
+işlev genişlik(s: metin) -> tam32 {
+    değişken i = 0;
+    değişken n = 0;
+    iken i < metin_uzunluk(s) {
+        değişken b = bayt(s, i);
+        eğer b < 128 veya b >= 192 {
+            n = n + 1;
+        }
+        i = i + 1;
+    }
+    ver n;
+}
+
+// İlk satırdaki alıntı önekini devam satırlarında da kullan.
+işlev alıntı(s: metin, n: tam32) -> metin {
+    değişken girinti = 0;
+    iken girinti < metin_uzunluk(s) ve bayt(s, girinti) == 62 {
+        girinti = girinti + 1;
+    }
+    eğer girinti == 0 veya girinti + 1 >= n {
+        ver paragraf(s, n);
+    }
+    değişken önek = metin_birlestir(metin_kes(s, 0, girinti), " ");
+    değişken gövde = metin_kes(s, girinti, metin_uzunluk(s) - girinti);
+    değişken met = paragraf(gövde, n - girinti - 1);
+    değişken satırlar = böl(met, 10);
+    değişken d: Dizi<metin> = dizi_olustur(dizi_boyut(satırlar));
+    için satır: satırlar {
+        dizi_ekle(d, metin_birlestir(önek, satır));
+    }
+    ver birleştir(d, kod_metin(10));
+}
+
+işlev ayır(s: metin) -> Dizi<metin> {
+    değişken d: Dizi<metin> = dizi_olustur(8);
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        eğer bayt(s, i) <= 32 {
+            i = i + 1;
+        } değilse {
+            değişken baş = i;
+            iken i < metin_uzunluk(s) ve bayt(s, i) > 32 {
+                i = i + 1;
+            }
+            dizi_ekle(d, metin_kes(s, baş, i - baş));
+        }
+    }
+    ver d;
+}
+
+// Bir paragrafın son satırında boşlukla dolgu yapma.
+işlev paragraf(s: metin, sınır: tam32) -> metin {
+    değişken d = ayır(s);
+    değişken satırlar: Dizi<metin> = dizi_olustur(8);
+    değişken satır = "";
+    değişken konum = 0;
+    için kelime: d {
+        değişken n = genişlik(kelime);
+        eğer konum > 0 ve konum + 1 + n > sınır {
+            dizi_ekle(satırlar, satır);
+            satır = "";
+            konum = 0;
+        }
+        eğer konum > 0 {
+            satır = metin_birlestir(satır, " ");
+            konum = konum + 1;
+        }
+        satır = metin_birlestir(satır, kelime);
+        konum = konum + n;
+    }
+    eğer konum > 0 {
+        dizi_ekle(satırlar, satır);
+    }
+    ver birleştir(satırlar, kod_metin(10));
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    değişken parçalar = böl(s, 124);
+    eğer dizi_boyut(parçalar) != 2 {
+        ver hata("genişlik ve metin gerekli");
+    }
+    eğer değil aralık(parçalar[0], 1, 500) {
+        ver hata("genişlik 1..500");
+    }
+    değişken n = oku(parçalar[0]);
+    değişken satırlar = böl(parçalar[1], 10);
+    değişken sonuçlar: Dizi<metin> = dizi_olustur(8);
+    değişken bekleyen = "";
+    için satır: satırlar {
+        eğer metin_uzunluk(metin_kirp(satır)) == 0 {
+            dizi_ekle(sonuçlar, alıntı(metin_kirp(bekleyen), n));
+            bekleyen = "";
+        } değilse {
+            bekleyen = metin_birlestir(bekleyen, metin_birlestir(" ", satır));
+        }
+    }
+    dizi_ekle(sonuçlar, alıntı(metin_kirp(bekleyen), n));
+    değişken lf = kod_metin(10);
+    ver tamam(birleştir(sonuçlar, metin_birlestir(lf, lf)));
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    bildir(istek);
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "9|İzmir çok güzel bugün");
+    örnek("Alıntı satırı", "8|> Kırmızı bir kuş");
+    örnek("Dar sütun", "2|kedi ve su");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("Sütun sayısı|metin. Uzun sözcükleri bölmeden paragrafı yeniden sar.");
+    yazdir_metin("Boş satır yeni paragraf başlatır. > öneki devam satırına taşınır.");
+    yazdir_metin("Sütun sayısı 1 ile 500 arasında olmalı. Genişlik kod noktasıyla ölçülür.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("9|İzmir çok güzel bugün");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek) > 32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("9|İzmir çok güzel bugün");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

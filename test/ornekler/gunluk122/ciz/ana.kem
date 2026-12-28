@@ -1,0 +1,72 @@
+// K,kenar veya D,en,boy veya Ü,kenar ile çiz. E,en,boy döndürülmüş eni verir.
+kullan test::ornekler::gunluk122::ortak::*;
+kullan test::ornekler::gunluk122::ciz::model::*;
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    değişken parçalar = böl(s, 44);
+    ver şekil_çiz(parçalar);
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    bildir(istek);
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "Ü,4");
+    örnek("Kare", "K,4");
+    örnek("Yatay çizgi", "D,4,1");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("K,kenar veya D,en,boy veya Ü,kenar ile çiz. E,en,boy döndürülmüş eni verir.");
+    yazdir_metin("Dolu alan #, boş alan nokta olarak çizilir.");
+    yazdir_metin("Kenarlar 1 ile 100 arasında olmalı. Üçgen sola yaslıdır.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("Ü,4");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek) > 32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("Ü,4");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

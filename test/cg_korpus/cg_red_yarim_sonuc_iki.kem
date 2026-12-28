@@ -1,0 +1,5 @@
+// [D-1268] İki `uygula`dan hangisi olduğu `tamam(x)`ten bilinmez.
+özellik Ad { işlev u(&kendin) -> tam32; }
+uygula Ad için sonuç<tam32, metin> { işlev u(&kendin) -> tam32 { ver 1; } }
+uygula Ad için sonuç<tam32, tam64> { işlev u(&kendin) -> tam32 { ver 2; } }
+işlev main() -> tam32 { ver tamam(5).u(); }

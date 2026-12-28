@@ -1,0 +1,7 @@
+// [D-1280] Aldığı işlev değerine verdiği diziyi yazmayı sürdüren (`yazar`) ve sürdürmeyen (`verir`) işlevler; `ileten` onu komşusuna verir.
+kullan d1280_uc;
+genel işlev yazar(f: işlev(Dizi<tam32>) -> tam32) -> tam32 { değişken d: Dizi<tam32> = [1]; değişken r = f(d); d[0] = 2; ver r; }
+genel işlev zararsiz(f: işlev(Dizi<tam32>) -> tam32) -> tam32 { değişken d: Dizi<tam32> = [1]; değişken r = f(d); d[0] = 2; ver r; }
+genel işlev verir(f: işlev(Dizi<tam32>) -> tam32) -> tam32 { ver f([20]); }
+genel işlev ileten(f: işlev(Dizi<tam32>) -> tam32) -> tam32 { ver d1280_uc::uc_yazar(f); }
+genel işlev kendi(k: kanal<Dizi<tam32>>) -> tam32 { ver verir(|x: Dizi<tam32>| { kanal_gönder(k, x); ver 1; }); }

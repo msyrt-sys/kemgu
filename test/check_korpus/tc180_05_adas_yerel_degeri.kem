@@ -1,0 +1,15 @@
+// [D-1247] Kapsamı bitmiş ya da sonradan bildirilen adaş yerel işlevin tipini gizlemez: işlev değeri kendi imzasıyla denetlenir.
+işlev sp(a: tam32) -> tam32 { ver a + 1; }
+işlev ara(f: işlev(tam32) -> tam32) -> tam32 { ver f(1); }
+işlev gg<T>(x: T) -> T { ver x; }
+yapı Y { f: işlev(tam32) -> tam32; }
+sabit SB: tam32 = 3;
+işlev m2(s: metin) -> tam32 { ver 0; }
+işlev k1() -> tam32 { değişken sp: metin = "a"; değişken h = sp; ver h(1); }
+işlev k2() -> tam32 { { değişken sp: metin = "a"; } değişken h = sp; ver h("a"); }
+işlev k3() { { değişken sp: metin = "a"; } değişken h: metin = sp; }
+işlev k4() -> tam32 { { değişken sp: metin = "a"; } ver m2(sp); }
+işlev k5() -> tam32 { { değişken gg = 1; } ver gg::<tam32>("a"); }
+işlev k6() { { değişken sp = 1; } sp = 5; }
+işlev k7() { { değişken q = 1; } değişken q = |x: tam32| x; q = |x: tam32| x + 1; }
+işlev main() -> tam32 { ver 0; }

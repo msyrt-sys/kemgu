@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
         return 4;
     if (WEXITSTATUS(durum))
         return WEXITSTATUS(durum);
-    FILE *f = ac(argv[1], "w");
+    FILE *f = ac(argv[1], "wb");
     fprintf(f, "%ld %ld\n",
             (r.ru_utime.tv_sec + r.ru_stime.tv_sec) * 1000000L + r.ru_utime.tv_usec +
                 r.ru_stime.tv_usec,

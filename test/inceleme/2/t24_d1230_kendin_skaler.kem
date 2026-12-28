@@ -1,0 +1,22 @@
+// t24_d1230_kendin_skaler.kem: D-1230 *kendin on uygula dtam8 and uygula tam64!
+// Beklenen: 42
+yapı S { a: dtam8; b: dtam8; c: dtam8; }
+uygula dtam8 {
+    işlev oku(&kendin) -> tam64 { ver (*kendin) olarak tam64; }
+    işlev yaz(&değişken kendin, v: dtam8) { güvensiz { *kendin = v; } }
+}
+uygula tam64 {
+    işlev oku64(&kendin) -> tam64 { ver *kendin; }
+    işlev yaz64(&değişken kendin, v: tam64) { güvensiz { *kendin = v; } }
+}
+işlev main() -> tam32 {
+    değişken s = S { a: 11, b: 200, c: 33 };
+    eğer s.b.oku() != 200 { ver 1; }
+    s.b.yaz(7);
+    eğer (s.a != 11) veya (s.b != 7) veya (s.c != 33) { ver 2; }
+    değişken x: tam64 = 8589934592;
+    eğer x.oku64() != 8589934592 { ver 3; }
+    x.yaz64(8589934599);
+    eğer x != 8589934599 { ver 4; }
+    ver 42;
+}

@@ -1,0 +1,39 @@
+// [D-1258] `uygula<U: ..>` sınırı hedefin türünden bağımsızdır: `seçimlik<U>`, `sonuç<U, H>`, `Dizi<U>`, `G<G<U>>`.
+// (1) Sınırlı `U` başvuruyu `U`ya çevirebilir → yerelin adresi kaçar (G006). (2) Sınırı sağlamayan argüman T030.
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı G<T> { v: T; }
+özellik Yap<R> { işlev kur(&kendin, n: &N) -> R; }
+özellik Cv<T> { işlev c(&kendin, n: &N, y: T) -> T; işlev d(&kendin, n: &N, y: T) -> T { ver kendin.c(n, y); } }
+uygula Yap<H> için H { işlev kur(&kendin, n: &N) -> H { ver H { r: n }; } }
+uygula<U: Yap<U>> Cv<U> için seçimlik<U> { işlev c(&kendin, n: &N, y: U) -> U { eşleş *kendin { değer(x) => { ver x.kur(n); } hiç => { ver y; } } } }
+uygula<U: Yap<U>> Cv<U> için sonuç<U, tam32> { işlev c(&kendin, n: &N, y: U) -> U { eşleş *kendin { tamam(x) => { ver x.kur(n); } hata(_) => { ver y; } } } }
+uygula<U: Yap<U>> Cv<U> için G<G<U>> { işlev c(&kendin, n: &N, y: U) -> U { ver kendin.v.v.kur(n); } }
+işlev s1(h: H) -> H { değişken n = N { v: 1 }; değişken s: seçimlik<H> = değer(h); ver s.d(&n, h); }
+işlev s2(h: H) -> H { değişken n = N { v: 1 }; değişken s: seçimlik<H> = değer(h); ver s.c(&n, h); }
+işlev s3(h: H) -> H { değişken n = N { v: 1 }; değişken s: sonuç<H, tam32> = tamam(h); ver s.d(&n, h); }
+işlev s4(h: H) -> H { değişken n = N { v: 1 }; değişken s = G { v: G { v: h } }; ver s.d(&n, h); }
+özellik Ad<T> { işlev ad(&kendin) -> T; }
+özellik P { işlev p(&kendin) -> tam64; }
+yapı M { s: metin; }
+yapı K { n: tam64; }
+uygula Ad<metin> için M { işlev ad(&kendin) -> metin { ver kendin.s; } }
+uygula Ad<tam64> için K { işlev ad(&kendin) -> tam64 { ver kendin.n; } }
+uygula<U: Ad<tam64>> P için Dizi<U> { işlev p(&kendin) -> tam64 { ver kendin[0].ad(); } }
+uygula<U: Ad<tam64>> P için seçimlik<U> { işlev p(&kendin) -> tam64 { eşleş *kendin { değer(x) => { ver x.ad(); } hiç => { ver 0; } } } }
+uygula<U: Ad<tam64>> P için G<G<U>> { işlev p(&kendin) -> tam64 { ver kendin.v.v.ad(); } }
+işlev f<Z: P>(z: &Z) -> tam64 { ver z.p(); }
+işlev main() -> tam32 {
+    değişken d = [M { s: "a" }];
+    f(&d);
+    d.p();
+    değişken o = değer(M { s: "a" });
+    f(&o);
+    değişken g = G { v: G { v: M { s: "a" } } };
+    f(&g);
+    g.p();
+    değişken k = [K { n: 1 }];
+    f(&k);
+    k.p();
+    ver 0;
+}

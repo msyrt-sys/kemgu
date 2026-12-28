@@ -1,0 +1,17 @@
+// İki parametreli yapı + bağlı uygula: uygula<T, U: Cv<T>> Iz için P2<T, U>
+özellik Cv<T> { işlev c(&kendin) -> T; }
+özellik Iz { işlev iz(&kendin) -> tam64; }
+yapı P2<A, B> { a: A; b: B; }
+yapı P { v: tam64; }
+yapı M { s: metin; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula Cv<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+uygula<T, U: Cv<T>> Iz için P2<T, U> { işlev iz(&kendin) -> tam64 { değişken x: T = kendin.b.c(); ver 1; } }
+işlev z<Z: Iz>(a: &Z) -> tam64 { ver a.iz(); }
+işlev main() -> tam32 {
+    değişken ok = P2 { a: 8589934592 olarak tam64, b: P { v: 1 } };
+    değişken bad = P2 { a: 8589934592 olarak tam64, b: M { s: "abc" } };
+    eğer z(&ok) != 1 { ver 1; }
+    değişken r = z(&bad);   // T030 beklenir!
+    ver (r olarak tam32);
+}

@@ -1,0 +1,22 @@
+// [D-1245] Generic yapı literali alıcı: `.s()` yanlış T003, `.l([])` yanlış T014 alıyordu. Beklenen çıkış: 42
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+    işlev s(&kendin) -> T { ver kendin.c() + bir(); }
+    işlev w(&kendin, t: T) -> T { ver t; }
+    işlev l(&kendin, xs: Dizi<T>) -> tam32 { ver dizi_boyut(xs); }
+}
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+yapı S { g: G<tam64>; }
+işlev sar<Z>(z: Z) -> G<Z> { ver G { v: z }; }
+işlev main() -> tam32 {
+    değişken a: tam64 = G { v: 8589934592 }.s();
+    değişken b: tam64 = S { g: G { v: 8589934592 } }.g.s();
+    değişken c: tam64 = G { v: G { v: 8589934592 } }.v.s();
+    değişken d: tam64 = [G { v: 8589934592 }][0].s();
+    değişken e: tam64 = sar(8589934592).s();
+    eğer a != 8589934593 { ver 1; }
+    eğer (b != a) veya (c != a) veya (d != a) veya (e != a) { ver 2; }
+    ver G { v: 8589934592 }.l([]) + (G { v: 41 }.s());
+}

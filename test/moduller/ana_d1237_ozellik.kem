@@ -1,0 +1,17 @@
+// [D-1239] Adaş özellikler: `d1237_oz::Cv`nin sayı isteği `d1237_adas::Cv<metin>`i bağlamaz.
+kullan d1237_oz;
+kullan d1237_adas;
+yapı N { x: tam64; }
+yapı M { x: tam64; }
+uygula d1237_oz::Cv<tam64> için N { işlev c(&kendin) -> tam64 { ver kendin.x; } }
+uygula d1237_adas::Cv<metin> için M { işlev c(&kendin) -> metin { ver "ab"; } }
+işlev main() -> tam32 {
+    değişken n = N { x: 8589934592 };
+    değişken m = M { x: 1 };
+    değişken g: d1237_oz::G<tam64> = d1237_oz::G { v: 8589934592 };
+    eğer n.d() != 8589934593 { ver 1; }
+    eğer metin_uzunluk(m.d()) != 2 { ver 2; }
+    eğer g.d() != 8589934593 { ver 3; }
+    eğer g.w(8589934592) != 8589934592 { ver 4; }
+    ver 42;
+}

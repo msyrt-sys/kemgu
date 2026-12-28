@@ -1,0 +1,29 @@
+// [D-1280] Geçerli program: programda kaçıran kapanış (`|x| kanal_gönder(k, x)`) var, ama diziyi yazan işlevlere verilmiyor. Hiçbiri L002 almaz.
+yapı C3 { genel f: işlev(Dizi<tam32>) -> tam32; }
+yapı Kutu { genel v: Dizi<tam32>; genel n: tam32; }
+işlev topla(d: Dizi<tam32>) -> tam32 { değişken t: tam32 = 0; için x: d { t = t + x; } ver t; }
+işlev sirala<T>(d: Dizi<T>, once: işlev(T, T) -> mantıksal) { eğer once(d[1], d[0]) { değişken g = d[0]; d[0] = d[1]; d[1] = g; } }
+işlev esle<T, U>(d: Dizi<T>, f: işlev(T) -> U) -> Dizi<U> { değişken r: Dizi<U> = []; için x: d { dizi_ekle(r, f(x)); } dizi_ekle(d, d[0]); ver r; }
+işlev uygula2(f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 { değişken r = f(d); d[0] = d[0] + r; ver f(d); }
+işlev alandan(c: C3, d: Dizi<tam32>) -> tam32 { değişken r = (c.f)(d); d[0] = r; ver (c.f)(d); }
+işlev iki(f: işlev(Dizi<tam32>) -> tam32, g: işlev(Dizi<tam32>) -> tam32) -> tam32 { değişken d: Dizi<tam32> = [1]; değişken r = f(d); d[0] = 5; ver r + g(d); }
+işlev ureten(f: işlev(Dizi<tam32>) -> tam32) -> tam32 { ver f([3]) + f([4]); }
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(8);
+    değişken s: kanal<tam32> = kanal_oluştur(8);
+    değişken yolla = |x: Dizi<tam32>| { kanal_gönder(k, x); ver 1; };
+    değişken d: Dizi<tam32> = [2, 1];
+    sirala(d, |a: tam32, b: tam32| a < b);                                   // [1, 2]
+    değişken e = esle(d, |x: tam32| Kutu { v: [x], n: x });                  // d = [1, 2, 1]
+    eğer (dizi_boyut(e) != 2) veya (e[1].v[0] != 2) { ver 1; }
+    eğer uygula2(topla, d) != 8 { ver 2; }                                   // [5, 2, 1]
+    eğer uygula2(|x: Dizi<tam32>| x[0], [1]) != 2 { ver 3; }
+    eğer alandan(C3 { f: |x: Dizi<tam32>| topla(x) }, d) != 11 { ver 4; }    // [8, 2, 1]
+    değişken skaler = |x: Dizi<tam32>| { kanal_gönder(s, topla(x)); ver 0; };
+    skaler(d); d[0] = 1;                                                     // kanala dizi değil toplamı gitti
+    eğer kanal_al(s) != 11 { ver 5; }
+    eğer ureten(yolla) != 2 { ver 7; }
+    eğer iki(topla, yolla) != 2 { ver 8; }                                   // `yolla` yalnız ikinci parametrede, son çağrı
+    yolla(d); d = [9]; d[0] = 10;                                            // yeni dizi
+    ver kanal_al(k)[0] + kanal_al(k)[0] + kanal_al(k)[0] + kanal_al(k)[0] + d[0] + 19;
+}

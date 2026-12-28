@@ -1,0 +1,13 @@
+// t23 izolasyon C: dondur(&değişken g).s(x)
+özellik Is<T> {
+    işlev e(&kendin, y: T) -> T;
+    işlev s(&kendin, y: T) -> T { ver kendin.e(y) + kendin.e(y); }
+}
+yapı G<T> { v: T; }
+uygula<T> Is<T> için G<T> { işlev e(&kendin, y: T) -> T { ver kendin.v; } }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934592;
+    değişken g = G { v: x };
+    eğer dondur(&değişken g).s(x) != 17179869184 { ver 5; }
+    ver 42;
+}

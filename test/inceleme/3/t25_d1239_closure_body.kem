@@ -1,0 +1,14 @@
+// Test 25: D-1239 - closure inside trait default method doing `x + x` on T
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T {
+        değişken f = |x: T| x + x;
+        ver f(kendin.c());
+    }
+}
+yapı M { s: metin; }
+uygula Cv<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+işlev main() -> tam32 {
+    değişken m = M { s: "ab" };
+    ver metin_uzunluk(m.d());
+}

@@ -1,0 +1,9 @@
+kullan m_d1244_alt;
+kullan m_d1244_orta;
+yapı M { s: metin; }
+uygula m_d1244_alt::Cv<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+işlev main() -> tam32 {
+    değişken s = m_d1244_alt::S { v: M { s: "abc" } };
+    değişken x = m_d1244_orta::orta_p(&s);
+    ver (x olarak tam32);
+}

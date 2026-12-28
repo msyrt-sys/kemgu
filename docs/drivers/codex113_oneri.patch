@@ -1,0 +1,79 @@
+--- a/runtime/kdl_runtime.c
++++ b/runtime/kdl_runtime.c
+@@ -623,2 +623,32 @@
+  * ========================================================================= */
++// İşaretten sonra en çok dokuz ASCII basamak. Bu aralıkta tam32 bile taşmaz.
++static int kdl_kisa_sayi(const char *s, int arti, int64_t *n) {
++    if (!s) return 0;
++    int eksi = *s == '-';
++    if (eksi || (arti && *s == '+')) ++s;
++    int64_t v = 0;
++    int i = 0;
++    while (i < 9 && s[i] >= '0' && s[i] <= '9') {
++        v = v * 10 + (s[i] - '0');
++        ++i;
++    }
++    if (!i || s[i]) return 0;
++    *n = eksi ? -v : v;
++    return 1;
++}
++
++// Çağıran büyüklüğü denetler. Sıfırın kesirli yazımı eski yoldadır.
++static void kdl_kisa_yaz(char *out, int64_t n, int eksi) {
++    char ters[9];
++    int i = 0;
++    if (eksi) *out++ = '-';
++    if (n < 0) n = -n;
++    do {
++        ters[i++] = (char)('0' + n % 10);
++        n /= 10;
++    } while (n);
++    while (i) *out++ = ters[--i];
++    *out = 0;
++}
++
+ static const char *kdl_tam_metin_b(KdlBolge *kdl_b, int64_t n) {
+@@ -626,2 +656,6 @@
+     if (!buf) return NULL;
++    if (n >= -999999999 && n <= 999999999) {
++        kdl_kisa_yaz(buf, n, n < 0);
++        return buf;
++    }
+     snprintf(buf, 24, "%lld", (long long)n);
+@@ -635,2 +669,7 @@
+ int32_t kdl_metin_tam_gecerli(const char *s) {
++    int64_t kisa;
++    if (kdl_kisa_sayi(s, 1, &kisa)) {
++        errno = 0;
++        return 1;
++    }
+     const char *p = s;
+@@ -647,2 +686,7 @@
+ int64_t kdl_metin_tam(const char *s) {
++    int64_t kisa;
++    if (kdl_kisa_sayi(s, 1, &kisa)) {
++        errno = 0;
++        return kisa;
++    }
+     if (!kdl_metin_tam_gecerli(s)) return 0;
+@@ -682,2 +726,6 @@
+ int32_t kdl_metin_kesirli_gecerli(const char *s) {
++    int64_t kisa;
++    if (kdl_kisa_sayi(s, 0, &kisa)) {
++        return 1;
++    }
+     double v;
+@@ -689,2 +737,6 @@
+ double kdl_metin_kesirli(const char *s) {
++    int64_t kisa;
++    if (kdl_kisa_sayi(s, 0, &kisa)) {
++        return *s == '-' && !kisa ? -0.0 : (double)kisa;
++    }
+     if (!kdl_kesirli_yazimi(s)) return 0.0;
+@@ -1143,2 +1195,6 @@
+     if (!out) return "0";
++    if (d != 0.0 && d >= -999999999.0 && d <= 999999999.0 && (double)(int64_t)d == d) {
++        kdl_kisa_yaz(out, (int64_t)d, d < 0.0);
++        return out;
++    }
+     if (d != d) { memcpy(out, "nan", 4); return out; }

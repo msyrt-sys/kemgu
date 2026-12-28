@@ -1,0 +1,22 @@
+// t17c_d1211_valid.kem: D-1211 valid non-escaping uses -> MUST NOT get G006!
+// Beklenen: 42
+yapı N { x: tam64; }
+yapı H { r: &N; }
+işlev oku(k: &N) -> tam64 { ver k.x; }
+işlev sar(k: &N) -> H { ver H { r: k }; }
+işlev uygulat<T>(k: &N, f: işlev(&N) -> T) -> T { ver f(k); }
+
+işlev iyi1() -> tam64 {
+    değişken n = N { x: 8589934592 };
+    ver uygulat(&n, oku);
+}
+işlev iyi2() -> tam64 {
+    değişken n = N { x: 8589934599 };
+    değişken h = uygulat(&n, sar);
+    ver h.r.x;
+}
+işlev main() -> tam32 {
+    eğer iyi1() != 8589934592 { ver 1; }
+    eğer iyi2() != 8589934599 { ver 2; }
+    ver 42;
+}

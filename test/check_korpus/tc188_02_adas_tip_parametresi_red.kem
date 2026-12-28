@@ -1,0 +1,31 @@
+// [D-1278] Tip parametresi aynı adlı küresel `yapı`/`çeşit`/`özellik`i örter: 14, 15, 16, 17 (G006), 22, 30 (L002).
+yapı N { genel v: tam64; }
+yapı T { genel q: tam64; }
+çeşit E { X, Y }
+özellik O { işlev o(&kendin) -> tam64; }
+yapı K<T> { genel d: Dizi<T>; }
+yapı KE<E> { genel d: Dizi<E>; }
+yapı KO<O> { genel d: Dizi<O>; }
+çeşit KC<T> { V(Dizi<T>), Bos }
+yapı KK<T> { genel ch: kanal<T>; }
+işlev koy(k: K<&N>, r: &N) { dizi_ekle(k.d, r); } işlev koye(k: KE<&N>, r: &N) { dizi_ekle(k.d, r); }
+işlev koyo(k: KO<&N>, r: &N) { dizi_ekle(k.d, r); } işlev koyc(k: KC<&N>, r: &N) { }
+işlev gonder(k: KK<Dizi<tam32>>, d: Dizi<tam32>) { değişken _ = kanal_gönder(k.ch, d); }
+işlev k1(k: K<&N>) { değişken n = N { v: 1 }; koy(k, &n); }
+işlev k2(k: KE<&N>) { değişken n = N { v: 1 }; koye(k, &n); }
+işlev k3(k: KO<&N>) { değişken n = N { v: 1 }; koyo(k, &n); }
+işlev k4(k: KC<&N>) { değişken n = N { v: 1 }; koyc(k, &n); }
+// Geçerli: gerçek `T` yapısı ve başvurusuz örnek.
+işlev iy(k: K<T>, r: &N) -> tam64 { ver r.v; }
+işlev iyi(k: K<T>) -> tam64 { değişken n = N { v: 1 }; ver iy(k, &n); }
+işlev iyi2(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) { gonder(KK { ch: ch }, d); }
+işlev k5(kk: KK<Dizi<tam32>>, d: Dizi<tam32>) { gonder(kk, d); dizi_ekle(d, 1); }
+yapı KG<A> { genel a: A; genel g: gönderen<KS<A>>; }
+yapı KS<A> { genel a: A; }
+işlev iy3(x: KG<T>, r: &N) -> tam64 { ver r.v; }
+işlev iyi3(x: KG<T>) -> tam64 { değişken n = N { v: 1 }; ver iy3(x, &n); }
+işlev iy4(x: KG<T>, d: Dizi<tam64>, c: kanal<tam64>) { değişken _ = kanal_gönder(c, 1); }
+işlev iyi4(x: KG<T>, d: Dizi<tam64>, c: kanal<tam64>) { iy4(x, d, c); dizi_ekle(d, 1); }
+// Metot, `&`, kapanış geçmeyen işlevde de bağlamanın temkinli tipi yazılır; main'in reddi korunur.
+işlev k6(l: Dizi<T>, ch: kanal<tam64>) { değişken r = l[0]; değişken b = r.q; değişken _ = kanal_gönder(ch, b); dizi_ekle(l, r); }
+işlev main() -> tam32 { ver 0; }

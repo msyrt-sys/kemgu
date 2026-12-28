@@ -1,0 +1,15 @@
+// [D-1247] İşlevle (sabitle) adaş yerelin kapsamı dışında ad işlevdir (öncesinde yanlış T001/T006/T044). Beklenen çıkış: 42
+işlev sp(a: tam32) -> tam32 { ver a + 1; }
+işlev ara(f: işlev(tam32) -> tam32) -> tam32 { ver f(1); }
+işlev gg<T>(x: T) -> T { ver x; }
+yapı Y { f: işlev(tam32) -> tam32; }
+sabit SB: tam32 = 3;
+işlev b1() -> tam32 { { değişken sp: metin = "a"; } değişken h = sp; ver h(1); }
+işlev b2() -> tam32 { değişken r = ara(sp); değişken sp: tam32 = 1; ver r + sp; }
+işlev b3() -> tam32 { { değişken sp: metin = "a"; } değişken y = Y { f: sp }; ver (y.f)(1); }
+işlev b4() -> işlev(tam32) -> tam32 { { değişken sp: metin = "a"; } ver sp; }
+işlev b5() -> tam32 { için sp: [1, 2] { } değişken h = sp; ver h(1); }
+işlev b6() -> tam32 { değişken k = |sp: metin| 1; değişken h = gg(sp); ver h(1); }
+işlev b7() -> tam32 { değişken h = SB; değişken SB: metin = "a"; ver h; }
+işlev b8() -> tam32 { { değişken gg = 1; } ver gg::<tam32>(3); }
+işlev main() -> tam32 { ver b1() + b2() + b3() + b4()(1) + b5() + b6() + b7() + b8() + 23; }

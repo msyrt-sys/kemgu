@@ -166,6 +166,26 @@ def x86_arka(w, usb, nvme, sata, ad):
         return ilk.replace(istem, b'')[6:]+cikti, es[2]+b'\n'
 
 
+def tam_yardim(seri):
+    # Kısa kılavuz kapısında olmayan konuları, tüm ELF'lerin zaten kurulu
+    # olduğu bu imajda karşılaştır. İkinci bir derleme veya açılış gerekmez.
+    from dalga27_yardim import tablo
+    from yardim_kayit import imaj_konulari
+
+    satirlar = tablo()
+    adlar = imaj_konulari([p.stem+'.elf' for p in kaynaklar()])
+    assert sorted(adlar) == sorted(ad for ad, _ in satirlar)
+    for ad, metin in satirlar:
+        # Kabuk çok baytlı harfi ancak son bayttan sonra yankılar.
+        satir = ('yardim '+ad).encode()
+        seri.gonder(satir)
+        seri.bekle(b'> '+satir, 10)
+        seri.gonder(b'\r')
+        gelen = seri.bekle(b'KABUK_HAZIR\n', 20)
+        assert gelen == ('\n'+metin+'\nKABUK_HAZIR\n').encode(), (ad, gelen)
+    print('Tam imajda kılavuzla eşit yardım yanıtı', len(adlar), flush=True)
+
+
 def x86(w):
     sonuc = {}
     usb, nvme, sata = imajlar(w, programlar(w), dosyalar=GIRDI)
@@ -214,6 +234,7 @@ def x86(w):
                     if sonuc[ad] is None:
                         break
                 else:
+                    tam_yardim(seri)
                     c.expected = c.output()
                     c.shutdown()
     return sonuc

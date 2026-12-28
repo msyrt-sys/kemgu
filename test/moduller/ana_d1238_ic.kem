@@ -1,0 +1,12 @@
+// [D-1238] Dosyadaki ilgisiz iç modül, yoluyla çağrılan saf `f`yi (başlatan `f`nin adaşı) L002 yapmaz. Kaçan ikizi ana_d1210_ic_hata.
+kullan d1210_uc;
+kullan d1210_saf;
+kullan d1210_saf olarak s;
+modül ic {
+    genel işlev bos_is() -> tam32 { ver 0; }
+    genel işlev icten(y: Dizi<tam32>) -> tam32 { ver d1210_saf::f(y, y); }
+}
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [7];
+    ver d1210_saf::f(y, y) + s::f(y, y) + ic::icten(y) + ic::bos_is() + d1210_uc::f([1], [-1]);
+}

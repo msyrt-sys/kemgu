@@ -107,8 +107,7 @@ korpusta pozitif + negatif örnek ve kapı (`check_korpus`, `parse_korpus`); 1.0
 uyumluluk sözü (1.0 kaynakları 1.x'te derlenir). Açık dil kararları kapanmış ya da açıkça
 1.0 dışına yazılmış (örn. D8e dinamik çağrı → 1.0 dışı).
 
-**Bugün:** spesifikasyonlar parça parça (Lexer, Grammar EBNF, Bellek Modeli, Linear,
-Sabitsüre, Realtime …); tek bir sürümlü tanım yok.
+**Bugün (28.12)** [Dil tanımı](dil/KEMGU_Dil_Tanimi_1.0.md) ve [uyumluluk kapsamı](surum/1.0.md) taslak olarak mevcut. `make calistir_dil_tanimi` 40 kuralı 106 doğrulamayla sınar. Anahtar sözcük dizininde 46 kayıt var. Ölçütteki 41 ile bu fark ve açık kararlar sürüm öncesinde gözden geçirilmeli.
 
 ### H3 — İlan edilen her güvenlik garantisi kanıtlı
 
@@ -136,6 +135,8 @@ açık; CLAUDE.md "Hız" ilkesi D-780 metnine güncellenir; G6'da 24 saat koşan
 - **24 saat dayanıklılık:** ağ hizmeti + periyodik iş yükü, çökme yok, bellek sınırlı;
 - her main birleşmesinde G6 kapısı otomatik koşar (bugün var: KABUK_HAZIR).
 
+**Bugün (28.12)** G6 kabuk işareti açılışı gösterir. `make calistir_pxe107` QEMU’da salt okunur kökten hizmeti, geçici RAM dosyasını ve disk yazma sayaçlarını denetler. G6 üzerinde ayrılmış bölüm, fiziksel giriş, ağ hizmetleri ve 24 saatlik yükün birlikte kabulü açık.
+
 ### H6 — Masaüstü arayüzü (G6'da)
 
 KEMGU-OS'un grafik masaüstü gerçek donanımda fare ve klavyeyle kullanılır.
@@ -150,9 +151,7 @@ KEMGU-OS'un grafik masaüstü gerçek donanımda fare ve klavyeyle kullanılır.
 - QEMU'da her uygulama için piksel kâhini (bugünkü dalga 42/45/58 kâhinleri genişler);
 - 8 saat masaüstü oturumu (betikli fare/klavye girdisiyle) çökmeden, bellek sınırlı.
 
-**Bugün:** masaüstü QEMU'da var (kılavuz: pencereli masaüstü, dosya yöneticisi, terminal,
-ayarlar, kilit, arama, oturum, çöp kutusu; ARM64 RAMFB). G6 kapısı yalnız metin kabuğunu
-ölçüyor; masaüstü gerçek donanımda kapıyla hiç sınanmadı.
+**Bugün (28.12)** `make calistir_masa_eslik117` iki mimarinin QEMU masaüstünü karşılaştırır. `make calistir_masa_kabul120` imzalı PXE açılışında altı uygulamayı, 21 çizim adımını ve yazma sayaçlarını sınar. [On dakikalık QEMU provasında](../docs/drivers/codex120_ilerleme.md) 54 tur tamamlandı. G6 ekranı, fiziksel giriş ve sekiz saatlik kabul açık.
 
 ### H7 — ARM64 gerçek donanımda en az bir kart
 
@@ -160,12 +159,14 @@ ayarlar, kilit, arama, oturum, çöp kutusu; ARM64 RAMFB). G6 kapısı yalnız m
 boot) KEMGU-OS kabuğa açılır; `smp_queue_arm` + bariyer sabotajı (E1d/E1e, D-490):
 sabotajda KIRMIZI, bariyerle YEŞİL.
 
-**Bugün:** Pi portu (dalga 67) QEMU'da; fiziksel kurulum (seri kablo) bekliyor.
+**Bugün (28.12)** `make calistir_pi_kuyruk` ile QEMU’da ürün ve 24 DC/DSB çifti kaldırılan imaj 32 turu kayıpsız tamamladı. Sabotaj sanal makinede kırmızı vermedi. Fiziksel kartta kabuk açılışının, kuyruk sonucunun ve bariyer sabotajının birlikte kaydı bekleniyor.
 
 ### H8 — Belgeler ve kurulum
 
 **Kabul kapısı:** kurulum kılavuzu (tohumdan derleme, G6'ya PXE/USB), dil kitabı (H2'nin
 öğretici eşi), KEMGU-OS kullanıcı kılavuzu güncel; belge kapıları yeşil; sürüm notları 1.0.
+
+**Bugün (28.12)** `make calistir_kurulum` temiz kopyayı, `make calistir_kurulum_qemu` üç açılış yolunu, `make calistir_kitap` örnekleri, `make calistir_kilavuz` kabuk oturumlarını denetler. [Komut dökümü](../docs/drivers/codex120_komutlar.md) sınanmayan örnekleri ayırır. [Sürüm notları](Surum_Notlari_1.0.md) taslaktır.
 
 ## 1.0 sonrası (kapsam dışı)
 
@@ -180,13 +181,13 @@ D8e dinamik çağrı.
 |---|---|---|---|---|
 | H0 Başarım (≤ C) | Claude | ölçütler karşılandı ve kapıda sert: kabuk süresi `--llvm` 0,62×C, `--check` 0,79×C; bellek 1,08×C / 0,81×C; ölçek 3,8 | derleme_olcum | D-982, D-983, D-986, D-987, D-1009 |
 | H1 Tek derleyici | Claude | C derleyicisi kaldırıldı (`c-kahin-son`), kurulum depodaki tohumdan; C çıktıları altın tablolarda donuk; 42 sessiz kabul (G79) kapandı | altin_sonuc, altin_cikti, c_mirasi, bozma_taramasi, codegen_bootstrap, rt/cli/lsp kâhinleri | D-991, D-995, D-998…D-1018 |
-| H2 Dil 1.0 | Claude | dil tanımı yazılı ve örnekleri koşuluyor; ilk av turunun 61 kusuru kapalı; ikinci turun 55 kusuru kapalı | dil_tanimi, anotasyon, esdeger, uretken | D-1032…D-1044 |
+| H2 Dil 1.0 | Claude | 40 kural ve 106 doğrulama. Anahtar sözcük sayısı gözden geçirilecek | calistir_dil_tanimi | D-1032…D-1044 |
 | H3 Garantiler | Claude | 346 programın (185 ihlal, 147 modül sınırı, 14 geçerli) 345’i beklendiği gibi, 1’i açık ve dil tanımında yazılı (LOOP G109); görevler arası paylaşım değerle izleniyor; ihlaller 11 bağlamda ve ikişerli birleşimlerinde (23.837 program) reddini koruyor | garanti, uretken | D-1023…D-1044 |
 | H4 Bellek ilkesi | Claude | tahliye konakta varsayılan açık, x86_64 ve ARM64 çekirdeğinde açık; uzun kabuk oturumunda yığın büyümesi 0; bellek bitince panik. Kalan: G6’da 24 saatlik koşu | bm_x86_kabuk_tahliye, arm_kabuk_tahliye, bellek_bitti, derleme_olcum | D-780, D-1047, D-1070, D-1071 |
-| H5 G6 günlük kullanım | Codex | yarıda (dalga 73) | KABUK_HAZIR | — |
-| H6 Masaüstü (G6) | Codex | QEMU'da var | — | — |
-| H7 ARM64 gerçek kart | Codex + fiziksel | açık | — | — |
-| H8 Belgeler | ikisi | kısmi | belge kapıları | — |
+| H5 G6 günlük kullanım | Codex | Sanal PXE hizmeti ve yazma denetimi var. G6 günlük kabulü açık | calistir_pxe107 | — |
+| H6 Masaüstü (G6) | Codex | QEMU’da altı uygulama ve 21 çizim. G6 ölçümü açık | calistir_masa_eslik117, calistir_masa_kabul120 | — |
+| H7 ARM64 gerçek kart | Codex + fiziksel | Pi deneyi sanal. Fiziksel kart sonucu yok | calistir_pi_kuyruk | — |
+| H8 Belgeler | ikisi | Kurulum, kitap ve örnek oturumlar kapıda. Sürüm notları taslak | calistir_kurulum, calistir_kurulum_qemu, calistir_kitap, calistir_kilavuz | — |
 
 ## Kaba boyut (TAHMİN, ölçüm değil)
 

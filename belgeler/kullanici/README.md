@@ -199,14 +199,15 @@ HATA bu imajda yok
 Önce bağlama noktasını denetle. 9P konakla paylaşılan klasördür.
 Bu sanal makinede paylaşım, kurulu veri bölümü ve bağımsız tanı
 bölümü yoktur. Küçük imajda `wc` gibi ayrı programların yardımını
-okuyabilirsin. Programı çalıştırmak için o programı içeren bir imaj gerekir.
+sorguladığında `HATA bu imajda yok` yanıtı alırsın. Programı çalıştırmak için o programı içeren bir imaj gerekir.
 
 ## Masaüstü, uygulamalar ve ayarlar
 
 Masaüstünde Alt+F1 ile menüyü aç. Oklarla uygulamayı seçip Enter'a
 bas. Dosyalar'da bir metin seçip Enter ile aç. Düzenle'de Ctrl+S
 kaydeder. Alt+Tab ile pencereler arasında geç. Super+F1 yardımı
-açar. Uygulama listesi imaja bağlıdır. [Uygulama rehberinde](../KEMGU_OS_Kullanici_Kilavuzu.md#uygulamalar)
+açar. Sistem Bilgisi için görev çubuğunun sağındaki güç menüsünü açıp
+ilk satırı seç. Uygulama listesi imaja bağlıdır. [Uygulama rehberinde](../KEMGU_OS_Kullanici_Kilavuzu.md#uygulamalar)
 her pencerenin ilk adımını bulabilirsin.
 
 Kurulu x86_64 masaüstünde şu işlemleri deneyebilirsin.

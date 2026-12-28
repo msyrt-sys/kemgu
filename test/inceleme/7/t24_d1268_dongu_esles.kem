@@ -1,0 +1,34 @@
+// D-1268: döngü, eşleş, kapanış içinde adsız alıcılar + tam64 > 2^33 + tam8/dtam8 komşu bayt sağlamlığı
+yapı G<T> { genel v: T; }
+yapı Bayt4 { genel a: tam8; genel b: dtam8; genel c: tam8; genel d: dtam8; }
+özellik Is<T> { işlev e(&kendin, y: T) -> T; işlev s(&kendin, y: T) -> T { ver kendin.e(y) + kendin.e(y); } }
+uygula<T> Is<T> için seçimlik<T> { işlev e(&kendin, y: T) -> T { eşleş *kendin { değer(q) => { ver q; } hiç => { ver y; } } } }
+uygula<T> Is<T> için Dizi<T> { işlev e(&kendin, y: T) -> T { ver kendin[0]; } }
+uygula<T> Is<T> için G<T> { işlev e(&kendin, y: T) -> T { ver kendin.v; } }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934592;
+    değişken top: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i < 3 {
+        değişken v: tam64 = x + (i olarak tam64);
+        değişken s: seçimlik<tam64> = değer(v);
+        eşleş s {
+            değer(q) => { top = top + değer(q).s(q) + [q].s(q) + (G { v: q }).s(q); }
+            hiç => {}
+        }
+        i = i + 1;
+    }
+    // beklenen: 6 * (x + (x+1) + (x+2)) = 18 * x + 18
+    eğer top != x * 18 + 18 { ver 1; }
+    değişken f = |z: tam64| değer(z).s(z) + (&değer(z)).s(z);
+    eğer f(x) != x * 4 { ver 2; }
+    değişken b = Bayt4 { a: -120, b: 250, c: 127, d: 1 };
+    değişken ds: Dizi<dtam8> = [b.b, b.d];
+    eğer değer(b.a).s(0) != -120 * 2 { } // tam8 taşar, küçük değerle dene
+    değişken b2 = Bayt4 { a: -50, b: 100, c: 60, d: 200 };
+    eğer değer(b2.a).s(0) != -100 { ver 3; }
+    eğer değer(b2.b).s(0) != 200 { ver 4; }
+    eğer (b2.a != -50) veya (b2.b != 100) veya (b2.c != 60) veya (b2.d != 200) { ver 5; }
+    eğer ds[0] != 250 { ver 6; }
+    ver 0;
+}

@@ -1,3 +1,11 @@
 # program<TAB>biçim<TAB>yol<TAB>tek dosyaya göre eksik tanı<TAB>fazla tanı<TAB>gerekçe (tools/derleme/modul_cifti.py)
 test/kural_korpus/T024_uygunluk_kontrol_2.kem	A secili	kaynak	T024:5	-	Metotsuz özelliği iki ayrı modülün uygulaması zararsızdır; aynı modüldeki yineleme hatadır. Metotlu özellikte modüller arasında da T024 çıkar.
 test/kural_korpus/T024_uygunluk_kontrol_2.kem	A secili	arayuz	T024:5	-	Metotsuz özelliği iki ayrı modülün uygulaması zararsızdır; aynı modüldeki yineleme hatadır. Metotlu özellikte modüller arasında da T024 çıkar.
+test/check_korpus/tc188_05_iki_gorunum_metot_red.kem	A secili	kaynak	-	L002:8	G343: ithal edilen skaler `uygula` metodunun döndürdüğü argüman bilinmiyor; muhafazakâr ret.
+test/check_korpus/tc188_05_iki_gorunum_metot_red.kem	A secili	arayuz	-	L002:8	G343: ithal edilen skaler `uygula` metodunun döndürdüğü argüman bilinmiyor; muhafazakâr ret.
+test/check_korpus/tc188_05_iki_gorunum_metot_red.kem	B secili	kaynak	-	L002:8 T007:7 T007:8	`uygula Y için tam64` ithal eden dosyada kalır, modül onu görmez: T007 doğrudur; çağrılan bilinmediği için L002 de çıkar.
+test/check_korpus/tc188_05_iki_gorunum_metot_red.kem	B secili	arayuz	-	L002:8 T007:7 T007:8	`uygula Y için tam64` ithal eden dosyada kalır, modül onu görmez: T007 doğrudur; çağrılan bilinmediği için L002 de çıkar.
+test/check_korpus/tc188_05_iki_gorunum_metot_red.kem	B nitelikli	kaynak	-	L002:8 T007:7 T007:8	`uygula Y için tam64` ithal eden dosyada kalır, modül onu görmez: T007 doğrudur; çağrılan bilinmediği için L002 de çıkar.
+test/check_korpus/tc188_05_iki_gorunum_metot_red.kem	B nitelikli	arayuz	-	L002:8 T007:7 T007:8	`uygula Y için tam64` ithal eden dosyada kalır, modül onu görmez: T007 doğrudur; çağrılan bilinmediği için L002 de çıkar.
+test/check_korpus/tc192_01_ozellik_istegi_red.kem	A secili	kaynak	T003:36	T009:23	`uygula Zn<U> için Y<U>` ithal eden dosyada kalır, `dolayli`nin modülü onu görmez: T009 doğrudur; gövdesi bozuk işlevin isteği sorulmaz.
+test/check_korpus/tc192_01_ozellik_istegi_red.kem	A secili	arayuz	T003:36	T009:23	`uygula Zn<U> için Y<U>` ithal eden dosyada kalır, `dolayli`nin modülü onu görmez: T009 doğrudur; gövdesi bozuk işlevin isteği sorulmaz.

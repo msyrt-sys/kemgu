@@ -1,0 +1,12 @@
+// [D-1264] `tc184_01`in kabul ikizi: başvuru taşımayan alıcı ve dönüşte varsayılan metot. Generic `G<Z>` ikizleri G006'dır: `tc185_02`, G289.
+yapı N { v: tam64; }
+yapı K<T> { genel v: T; }
+özellik Sakla<T> { işlev ic(&kendin, k: &N, kap: &değişken K<T>) -> tam32; işlev koy(&kendin, k: &N, kap: &değişken K<T>) -> tam32 { ver kendin.ic(k, kap); } }
+uygula Sakla<tam64> için N { işlev ic(&kendin, k: &N, kap: &değişken K<tam64>) -> tam32 { kap.v = k.v; ver 0; } }
+işlev k5(d: &N, kap: &değişken K<tam64>) -> tam32 { değişken n = N { v: 42 }; ver d.koy(&n, kap); }
+işlev main() -> tam32 {
+    değişken x: tam64 = 0;
+    değişken kap = K { v: x };
+    k5(&N { v: 0 }, &değişken kap);
+    ver kap.v olarak tam32;
+}

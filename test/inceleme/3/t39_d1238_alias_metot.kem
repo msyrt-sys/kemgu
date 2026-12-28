@@ -1,0 +1,19 @@
+// Test 39: D-1238 - alias & method call with local homonym in scope (MUST get L002!)
+kullan m_sp13 olarak s;
+yapı K { n: tam32; }
+uygula K {
+    işlev sp(&kendin, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+        eşleş görev_başlat(|| { a[0] = 1; ver 0; }) { tamam(g) => { b[0] = 2; değişken _ = görev_birleştir(g); } hata(_) => {} }
+        ver 0;
+    }
+}
+işlev test_alias(y: Dizi<tam32>) -> tam32 {
+    değişken f: tam32 = 1;
+    ver s::f(y, y) + f;
+}
+işlev test_metot(y: Dizi<tam32>) -> tam32 {
+    değişken sp: tam32 = 1;
+    değişken k = K { n: 0 };
+    ver k.sp(y, y) + sp;
+}
+işlev main() -> tam32 { ver 0; }

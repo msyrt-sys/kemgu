@@ -1,0 +1,25 @@
+// [D-1245] Aradaki varsayılan metot `uygula`da yazılmışsa onun `+` isteği sorulmaz (öncesinde yanlış T003). Beklenen çıkış: 42
+özellik Zn<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c() + kendin.c(); }
+    işlev e(&kendin) -> T { ver kendin.d(); }
+    işlev f(&kendin) -> T { ver kendin.e(); }
+}
+özellik Ik { işlev ik<K>(&kendin, x: K) -> K { ver x + x; } işlev iy<K>(&kendin, x: K) -> K { ver kendin.ik(x); } }
+özellik Oz<T> {
+    işlev c(&kendin) -> T;
+    işlev p(&kendin, n: tam32) -> T { eğer n == 0 { ver kendin.c() + kendin.c(); } ver kendin.q(n - 1); }
+    işlev q(&kendin, n: tam32) -> T { ver kendin.p(n); }
+}
+yapı A { s: metin; }
+yapı D { s: metin; }
+yapı Y<U> { v: U; }
+uygula Zn<metin> için A { işlev c(&kendin) -> metin { ver kendin.s; } işlev d(&kendin) -> metin { ver kendin.s; } }
+uygula Oz<metin> için D { işlev c(&kendin) -> metin { ver kendin.s; } işlev p(&kendin, n: tam32) -> metin { ver "pp"; } }
+uygula<U> Zn<U> için Y<U> { işlev c(&kendin) -> U { ver kendin.v; } işlev d(&kendin) -> U { ver kendin.v; } }
+uygula Ik için A { işlev ik<K>(&kendin, x: K) -> K { ver x; } }
+işlev u(s: metin) -> tam32 { ver metin_uzunluk(s) olarak tam32; }
+işlev main() -> tam32 {
+    değişken a = A { s: "abc" };
+    ver u(a.e()) + u(a.f()) + u(D { s: "a" }.q(1)) + u(Y { v: "abcd" }.f()) + u(a.iy("abcde")) + 25;
+}

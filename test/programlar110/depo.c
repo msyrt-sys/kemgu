@@ -22,7 +22,7 @@ static int bul(int k) {
     return i;
 }
 static void sakla(char *yol) {
-    FILE *f = ac(yol, "w");
+    FILE *f = ac(yol, "wb");
     fprintf(f, "K110\n");
     for (int i = 0; i < t.n; i++)
         fprintf(f, "%d %lld\n", t.d[i].k, t.d[i].v);
@@ -30,7 +30,7 @@ static void sakla(char *yol) {
         exit(3);
 }
 static void yukle(char *yol) {
-    FILE *f = fopen(yol, "r");
+    FILE *f = fopen(yol, "rb");
     if (!f) {
         puts("!");
         return;
@@ -50,7 +50,7 @@ static void yukle(char *yol) {
 int main(int argc, char **argv) {
     if (argc != 3 || ES(argv[1], argv[2]))
         return 2;
-    FILE *f = ac(argv[1], "r");
+    FILE *f = ac(argv[1], "rb");
     char *s = NULL;
     size_t cap = 0;
     while (satir(f, &s, &cap)) {

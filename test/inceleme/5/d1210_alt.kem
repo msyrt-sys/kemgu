@@ -1,0 +1,9 @@
+// [D-1210] Görev başlatanlar: işlev, metot, generic işlev; `temiz` başlatmaz.
+genel işlev g(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| a[0]) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } } }
+genel işlev temiz(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }
+genel yapı S { genel n: tam32; }
+uygula S { işlev m(&kendin, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| a[0]) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } } } }
+genel işlev gt<T>(a: Dizi<T>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| dizi_boyut(a)) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } } }
+genel işlev yr(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver g(a, b); }   // d1210_uc ve d1210_golge'deki saf `yr`nin adaşı
+genel işlev boy(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver dizi_boyut(a) + dizi_boyut(b); }   // işlev değeri çağırmaz
+modül ic { işlev icg(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| a[0]) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } } } genel işlev icten(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver icg(a, b); } }

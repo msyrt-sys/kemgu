@@ -1,0 +1,7 @@
+// [D-1245] Birbirini çağıran varsayılan metotlar ve generic uygulayan, modülden.
+özellik Zn<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c() + kendin.c(); } işlev e(&kendin) -> T { ver kendin.d(); } işlev f(&kendin) -> T { ver kendin.e(); } }
+genel yapı G<U> { genel v: U; }
+uygula<U> Zn<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+genel yapı Y<U> { genel v: U; }
+uygula<U> Zn<U> için Y<U> { işlev c(&kendin) -> U { ver kendin.v; } işlev d(&kendin) -> U { ver kendin.v; } }
+genel işlev g<Z>(z: Z) -> Z { değişken y = G { v: z }; değişken r = y.f(); ver z; }

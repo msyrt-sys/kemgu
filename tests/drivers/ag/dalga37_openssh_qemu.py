@@ -138,7 +138,7 @@ def kos(derleyici,sabotaj,masaustu,genis=False,ornek=None,*,masa_kaynak=None):
         terminal=None
         if sabotaj and not masaustu:
             terminal=w/'ssh_terminal_sabotaj.kem'
-            s=Path('runtime/kullanici/x86_64/kem_ssh_terminal.kem').read_text(encoding='utf-8')
+            s=Path('test/kullanici/ssh_terminal.kem.in').read_text(encoding='utf-8')
             once='(x olarak tam32)&255'
             assert s.count(once)==1
             terminal.write_text(s.replace(once,'((x olarak tam32)&255)^1'),encoding='utf-8')

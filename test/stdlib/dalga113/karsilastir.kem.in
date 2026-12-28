@@ -1,0 +1,85 @@
+işlev konum(x: seçimlik<tam32>) -> tam32 {
+    eşleş x {
+        değer(i) => { ver i; }
+        hiç => { ver 0 - 1; }
+    }
+    ver 0 - 2;
+}
+
+işlev aynı(a: Dizi<metin>, b: Dizi<metin>) -> mantıksal {
+    eğer dizi_boyut(a) != dizi_boyut(b) { ver yanlış; }
+    değişken i = 0;
+    için x: a {
+        eğer değil metin_esit(x, b[i]) { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+işlev dene(s: metin, a: metin) -> tam32 {
+    eğer değil aynı(eski_bol_metin(s, a), bol_metin(s, a)) { ver 1; }
+    eğer eski_say(s, a) != say(s, a) { ver 2; }
+    eğer konum(eski_indeks(s, a)) != konum(indeks(s, a)) { ver 3; }
+    eğer konum(eski_son_indeks(s, a)) != konum(son_indeks(s, a)) { ver 4; }
+    değişken x = eski_bul_tum(s, a);
+    değişken y = bul_tum(s, a);
+    eğer dizi_boyut(x) != dizi_boyut(y) { ver 5; }
+    değişken i = 0;
+    için k: x {
+        eğer k != y[i] { ver 6; }
+        i = i + 1;
+    }
+    eğer değil metin_esit(eski_kacisla(s), kacisla(s)) { ver 7; }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken d: Dizi<dtam8> = [];
+    eşleş ikili_oku(arg_al(1)) {
+        tamam(v) => { d = v; }
+        hata(e) => { ver 8; }
+    }
+    değişken h = dosya_ac(arg_al(2), "yazma");
+    eğer değil handle_gecerli_mi(h) { ver 9; }
+    eğer değil eski_bayt_yaz_hepsi(h, d) { ver 10; }
+    eğer değil bosalt_kapat(h) { ver 11; }
+    eşleş ikili_yaz(arg_al(3), d) {
+        tamam(n) => { eğer n != dizi_boyut(d) { ver 12; } }
+        hata(e) => { ver 13; }
+    }
+    değişken i = 0;
+    değişken adet = 0;
+    iken i < dizi_boyut(d) {
+        değişken n = (d[i] olarak tam32) + 256 * (d[i+1] olarak tam32) + 65536 * (d[i+2] olarak tam32);
+        değişken m = d[i+3] olarak tam32;
+        i = i + 4;
+        değişken b: Dizi<tam8> = dizi_olustur(n + m);
+        değişken j = 0;
+        iken j < n + m {
+            dizi_ekle(b, d[i+j] olarak tam8);
+            j = j + 1;
+        }
+        değişken r = dene(metin_baytlardan(b, 0, n), metin_baytlardan(b, n, m));
+        eğer r != 0 { yazdir_tam(adet); ver r; }
+        i = i + n + m;
+        adet = adet + 1;
+    }
+    eşleş eski_dizin_listele(arg_al(4)) {
+        hata(e) => { ver 14; }
+        tamam(x) => {
+            eşleş dizin_listele(arg_al(4)) {
+                hata(e) => { ver 15; }
+                tamam(y) => { eğer değil aynı(x, y) { ver 16; } }
+            }
+        }
+    }
+    eşleş oku_satirlar(arg_al(5)) {
+        hata(e) => { ver 17; }
+        tamam(v) => {
+            eğer dizi_boyut(v) != 3 { ver 18; }
+            eğer değil metin_esit(v[0], "ilk") veya değil metin_esit(v[1], "") veya değil metin_esit(v[2], "son") { ver 19; }
+        }
+    }
+    yazdir_tam(adet);
+    ver 0;
+}

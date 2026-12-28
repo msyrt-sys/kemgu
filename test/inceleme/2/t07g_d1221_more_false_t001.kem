@@ -1,0 +1,19 @@
+// Test D-1221 false rejection: &C, &değişken C, &G<tam64>, &değişken G<tam64>, &işlev, Dizi<&C>
+yapı G<T> { v: T; }
+çeşit C { X(tam64), Y }
+
+işlev main() -> tam32 {
+    değişken c1 = C::X(1);
+    değişken c2 = C::Y;
+    değişken qcm: &değişken C = &değişken c1;
+    qcm = &değişken c2;
+
+    değişken g1: G<tam64> = G { v: 1 };
+    değişken g2: G<tam64> = G { v: 2 };
+    değişken qgm: &değişken G<tam64> = &değişken g1;
+    qgm = &değişken g2;
+
+    değişken dc: Dizi<&C> = [&c1];
+    değişken oc: seçimlik<&C> = değer(&c1);
+    ver 42;
+}

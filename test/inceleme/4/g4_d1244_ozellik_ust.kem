@@ -1,0 +1,11 @@
+// İki sınır + özellik içinde özellik (sınırlı özellik parametresi)
+özellik Cv<T> { işlev c(&kendin) -> T; }
+özellik Ust<X: Cv> { işlev u(&kendin, x: &X) -> tam64 { ver x.c(); } }
+yapı P { v: tam64; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula Ust<P> için P {}
+işlev main() -> tam32 {
+    değişken p = P { v: 8589934592 };
+    eğer p.u(&p) != 8589934592 { ver 1; }
+    ver 42;
+}

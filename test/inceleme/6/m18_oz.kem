@@ -1,0 +1,7 @@
+genel yapı N { genel v: tam64; }
+genel yapı K<T> { genel v: T; }
+genel yapı G<T> { genel v: T; }
+özellik Sakla<T> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<T>) -> tam32;
+    işlev koy(&kendin, k: &N, kap: &değişken K<T>) -> tam32 { ver kendin.ic(k, kap); }
+}

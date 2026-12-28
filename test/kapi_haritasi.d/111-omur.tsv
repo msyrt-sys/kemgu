@@ -1,0 +1,7 @@
+tests/drivers/mk/111-omur.mk	calistir_bellek111 calistir_kapanis111 calistir_kapi_kayit
+tests/qemu/bekle111.py	calistir_bellek111
+tests/qemu/bellek111.*	calistir_bellek111
+tests/qemu/kapanis111.py	calistir_kapanis111
+tests/qemu/oturum111.py	calistir_bellek111 calistir_kapanis111
+test/kullanici/ssh_terminal.kem.in	calistir_bellek111
+docs/drivers/codex111_*	calistir_belge_baglari

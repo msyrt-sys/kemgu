@@ -1,0 +1,56 @@
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı K<T> { genel v: T; }
+yapı G<T> { genel v: T; }
+yapı G2<T> { genel v: T; }
+çeşit E<T> { Var(T), Bos }
+özellik Yap<U> { işlev yap(&kendin, k: &N) -> U; }
+uygula Yap<H> için H { işlev yap(&kendin, k: &N) -> H { ver H { r: k }; } }
+özellik Sakla<T> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<T>) -> tam32;
+    işlev d2(&kendin, k: &N, kap: &değişken K<T>) -> tam32 { ver kendin.ic(k, kap); }
+    işlev d1(&kendin, k: &N, kap: &değişken K<T>) -> tam32 { ver kendin.d2(k, kap); }
+    işlev al_sinirli<W: Yap<W>>(&kendin, k: &N, w: &W) -> W { ver w.yap(k); }
+}
+özellik Ust<X: Yap<X>> {
+    işlev uc(&kendin, k: &N) -> X;
+    işlev ud(&kendin, k: &N) -> X { ver kendin.uc(k); }
+}
+özellik Yalin {
+    işlev ic2(&değişken kendin, k: &N) -> tam32;
+    işlev koy2(&değişken kendin, k: &N) -> tam32 { ver kendin.ic2(k); }
+}
+uygula N {
+    işlev al2<W: Yap<W>>(&kendin, k: &N, w: &W) -> W { ver w.yap(k); }
+}
+uygula Sakla<tam64> için N {
+    işlev ic(&kendin, k: &N, kap: &değişken K<tam64>) -> tam32 { kap.v = k.v; ver 0; }
+}
+uygula Ust<H> için N {
+    işlev uc(&kendin, k: &N) -> H { ver H { r: k }; }
+}
+uygula<U: Yap<U>> Sakla<U> için G<U> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { kap.v = kendin.v.yap(k); ver 0; }
+}
+uygula<U: Yap<U>> Sakla<U> için G2<U> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { kap.v = kendin.v.yap(k); ver 0; }
+    işlev d1(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { kap.v = kendin.v.yap(k); ver 0; }
+}
+uygula<U: Yap<U>> Yalin için E<U> {
+    işlev ic2(&değişken kendin, k: &N) -> tam32 { eşleş *kendin { E::Var(x) => { *kendin = E::Var(x.yap(k)); } E::Bos => {} } ver 0; }
+}
+uygula<U: Yap<U>> Sakla<U> için sonuç<U, tam32> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { eşleş *kendin { tamam(x) => { kap.v = x.yap(k); } hata(_) => {} } ver 0; }
+}
+uygula<U: Yap<U>> Sakla<U> için Dizi<U> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { kap.v = (*kendin)[0].yap(k); ver 0; }
+}
+işlev k1<Z: Yap<Z>>(g: &G<Z>, kap: &değişken K<Z>) -> tam32 { değişken n = N { v: 1 }; ver g.d1(&n, kap); }
+işlev k2<Z: Yap<Z>>(d: &N, z: &Z) -> Z { değişken n = N { v: 1 }; ver d.al_sinirli(&n, z); }
+işlev k3<Z: Yap<Z>>(d: &N, z: &Z) -> Z { değişken n = N { v: 1 }; ver d.al2(&n, z); }
+işlev k4<Z: Yap<Z>>(g: &G2<Z>, kap: &değişken K<Z>) -> tam32 { değişken n = N { v: 1 }; ver g.d1(&n, kap); }
+işlev k5(d: &N) -> H { değişken n = N { v: 1 }; ver d.ud(&n); }
+işlev k6<Z: Yap<Z>>(e: &değişken E<Z>) -> tam32 { değişken n = N { v: 1 }; ver e.koy2(&n); }
+işlev k7<Z: Yap<Z>>(r: &sonuç<Z, tam32>, kap: &değişken K<Z>) -> tam32 { değişken n = N { v: 1 }; ver r.d1(&n, kap); }
+işlev k8<Z: Yap<Z>>(d: &Dizi<Z>, kap: &değişken K<Z>) -> tam32 { değişken n = N { v: 1 }; ver d.d1(&n, kap); }
+işlev main() -> tam32 { ver 0; }

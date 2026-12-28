@@ -1,0 +1,2 @@
+// [D-1210] `f` görev başlatan işlevlerin adaşı, kendisi başlatmaz. Özyinelemede görev maskesi daha yoktur, karar "başlatmaz" kaydınındır.
+genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { değişken g: tam32 = a[0]; eğer g > 1000 { ver f(a, a); } ver g + b[0]; }   // yerel `g`, başlatan `g`nin adaşı

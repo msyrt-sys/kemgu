@@ -1,0 +1,71 @@
+@ithal
+işlev main() -> tam32 {
+    değişken n = metin_tam(arg_al(2)) olarak tam32;
+    değişken tur = metin_tam(arg_al(3)) olarak tam32;
+    değişken t: tam64 = 0;
+    değişken i = 0;
+    değişken j = 0;
+@is
+    yazdir_tam64(t);
+    ver 0;
+}
+// --- akis
+    iken j < tur {
+        değişken h: DosyaTutamacı = dosya_ac(arg_al(1), "okuma");
+        eğer değil handle_gecerli_mi(h) { ver 1; }
+        değişken b = dosya_bayt_oku(h);
+        iken b >= 0 {
+            t = t + (b olarak tam64);
+            b = dosya_bayt_oku(h);
+        }
+        dosya_kapat(h);
+        eğer b != -1 { ver 2; }
+        j = j + 1;
+    }
+// --- dizi
+    değişken d: Dizi<tam32> = dizi_olustur(n);
+    iken i < n {
+        dizi_ekle(d, i % 997);
+        i = i + 1;
+    }
+    iken j < tur {
+        dizi_yaz(d, j, j);
+        için x: d { t = t + (x olarak tam64); }
+        j = j + 1;
+    }
+// --- birlesim
+    değişken parca = arg_al(3);
+    değişken s: metin = "";
+    iken i < n {
+        s = metin_birlestir(s, parca);
+        i = i + 1;
+    }
+    değişken sonuc = s;
+    değişken b = metin_baytlari(sonuc);
+    iken j < tur {
+        için x: b { t = t + (x olarak tam64); }
+        j = j + 1;
+    }
+// --- sozluk
+    değişken k: Dizi<tam32> = [];
+    değişken v: Dizi<tam32> = [];
+    iken i < n {
+        eğer değil eslem_koy(k, v, i, i % 997) { ver 1; }
+        i = i + 1;
+    }
+    iken i > 0 {
+        i = i - 1;
+        t = t + (eslem_bul_ya_da(k, v, i, -1) olarak tam64);
+    }
+// --- sirala
+    değişken d: Dizi<tam32> = dizi_olustur(n);
+    iken i < n {
+        dizi_ekle(d, (i * 65537) % 999983);
+        i = i + 1;
+    }
+    değişken a = hizli_sirala(d);
+    i = 0;
+    için x: a {
+        t = t + ((x olarak tam64) * ((i % 101) olarak tam64));
+        i = i + 1;
+    }

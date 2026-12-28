@@ -1,0 +1,18 @@
+// Test 45: D-1241 - module alias `kullan m_d1241 olarak a; a::al_x(...)` + selective import `al_x(...)`
+kullan m_d1241 olarak a;
+kullan m_d1241::{al_x};
+işlev iyi1(ext: &a::N) -> a::H {
+    değişken n = a::N { x: 1 };
+    ver a::al_x(&n, a::H { r: ext });
+}
+işlev iyi2(ext: &a::N) -> a::H {
+    değişken n = a::N { x: 1 };
+    ver al_x(&n, a::H { r: ext });
+}
+işlev main() -> tam32 {
+    değişken ext = a::N { x: 8589934599 };
+    değişken h1 = iyi1(&ext);
+    değişken h2 = iyi2(&ext);
+    eğer (h1.r.x == 8589934599) ve (h2.r.x == 8589934599) { ver 42; }
+    ver 1;
+}

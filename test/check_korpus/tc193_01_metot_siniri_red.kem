@@ -1,0 +1,38 @@
+// [D-1282] Özellik metodunun kendi sınırı, varsayılan metodu veren `uygula`nın sınırı ve `&G { .. }` argümanı (T030): 25, 29, 31-34, 37.
+özellik Cv<T> { işlev c(&kendin) -> T; }
+yapı P { v: tam64; }
+yapı M { s: metin; }
+yapı G<U> { genel v: U; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula Cv<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+özellik Ust { işlev u<X: Cv<tam64>>(&kendin, x: &X) -> tam64 { ver x.c(); } işlev z<X: Cv<tam64>>(&kendin, x: X) -> tam64; }
+uygula Ust için P { işlev z<X: Cv<tam64>>(&kendin, x: X) -> tam64 { ver x.c(); } }
+özellik Al<X: Cv<tam64>> { işlev a(&kendin, x: &X) -> tam64 { ver x.c(); } }
+uygula<U: Cv<tam64>> Al<U> için G<U> {}
+uygula<U: Cv<tam64>> Al<U> için Dizi<U> {}
+işlev f<X: Cv<tam64>>(x: &X) -> tam64 { ver x.c(); }
+işlev sinirdan<K: Ust>(k: &K, p: &P) -> tam64 { ver k.u(p); }
+işlev sinirli<K: Cv<tam64>>(k: K, g: &G<K>) -> tam64 { ver g.a(&k) + f(&k); }
+işlev iyi(p: P, n: tam64) -> tam64 {
+    değişken l = [p];
+    değişken q = G { v: p };
+    değişken t: tam64 = f(&G { v: 5 }) + f(&G { v: n });   // literalin tipi sınırdan
+    ver t + p.u(&p) + p.z(p) + q.a(&p) + l.a(&p) + sinirdan(&p, &p) + sinirli(p, &q);
+}
+işlev kotu_govde<K>(k: K, g: &G<K>) -> tam64 {
+    ver
+        g.a(&k); }
+işlev kotu(p: P, m: M, s: metin) -> tam64 {
+    değişken q = G { v: m };
+    değişken l = [m];
+    değişken a = p.u(&m);
+    değişken b = sinirsiz(&p, &m);
+    değişken c = q.a(&m);
+    değişken d = l.a(&m);
+    değişken e = f(&G { v: s });
+    değişken i = f(&G { v: "a" });
+    ver 0;
+}
+işlev sinirsiz<K: Ust>(k: &K, m: &M) -> tam64 { ver k.u(m); }
+işlev main() -> tam32 { ver 0; }

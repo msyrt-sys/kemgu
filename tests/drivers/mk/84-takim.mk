@@ -2,7 +2,7 @@
 ifndef DALGA84_TAKIM_DAHIL
 DALGA84_TAKIM_DAHIL := 1
 
-D84_UZUN := dalga41-bosta dalga47-dayanik dalga45-bellek dalga43-yuk dalga46-kabuk-dort-saat \
+D84_UZUN := dalga42-saglamlik dalga41-bosta dalga47-dayanik dalga45-bellek dalga43-yuk dalga46-kabuk-dort-saat \
 	dalga48-dayanik dalga41-uzun dalga53-acilis-olcum dalga46-acilis-olcum
 
 # TCG'de konuk TSC'si, vCPU'nun konakta sıra beklediği süreyi de görüyor.
@@ -62,7 +62,7 @@ D84_MASA := $(D84_KUR) calistir_dalga28_kilavuz calistir_dalga29_kilavuz \
 	dalga42-acilis dalga42-arm dalga42-belgeler dalga42-bildirim dalga42-cizim dalga42-cubuk \
 	dalga42-dose dalga42-dosyalar dalga42-duvar dalga42-ekran-goruntusu dalga42-erisim \
 	dalga42-guncel-bildirim dalga42-imaj dalga42-islemler dalga42-kapilari dalga42-kilavuz \
-	dalga42-menu dalga42-odak dalga42-pano dalga42-saglamlik dalga42-ssh dalga42-surukle \
+	dalga42-menu dalga42-odak dalga42-pano dalga42-ssh dalga42-surukle \
 	dalga42-takvim dalga42-uygulamalar dalga43-arama dalga43-arm dalga43-ayarlar dalga43-baski \
 	dalga43-bildirim dalga43-cokme dalga43-cop dalga43-etki-olcum dalga43-etkiler dalga43-galeri \
 	dalga43-envanter dalga43-kapilari dalga43-gop dalga43-gorev dalga43-kilavuz dalga43-kilit dalga43-kisayol dalga43-oturum \

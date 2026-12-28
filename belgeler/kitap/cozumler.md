@@ -893,3 +893,96 @@ işlev main() -> tam32 {
 ```cikti
 <strong>a &amp; b</strong>
 ```
+
+<a id="ders-17-1"></a>
+
+## [17 · Hızlı program yazmak](17-hizli-program.md) · 1
+
+Yalnız daha küçük bir puan gördüğümüzde dizini değiştiririz.
+İkinci 2, ilk 2'nin yerini almaz.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken puan: Dizi<tam32> = [7, 2, 2];
+    değişken seçilen = 0;
+    değişken i = 1;
+    iken i < dizi_boyut(puan) {
+        eğer puan[i] < puan[seçilen] { seçilen = i; }
+        i = i + 1;
+    }
+    yazdir_tam(seçilen);
+    ver 0;
+}
+```
+```cikti
+1
+```
+
+<a id="ders-17-2"></a>
+
+## [17 · Hızlı program yazmak](17-hizli-program.md) · 2
+
+Baştaki sıfırları da sayarız. İkinci girdi on rakamlı olduğu için
+kısa yolun dışında kalır. Burada girdilerin tamamı ASCII rakamıdır.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev oku(s: metin) -> tam32 {
+    değişken n = metin_uzunluk(s);
+    eğer n == 0 veya n > 9 { ver -1; }
+    değişken i = 0;
+    değişken x = 0;
+    iken i < n {
+        değişken b = metin_bayt(s, i) olarak tam32;
+        eğer b < 48 veya b > 57 { ver -1; }
+        x = 10 * x + (b - 48);
+        i = i + 1;
+    }
+    ver x;
+}
+
+işlev main() -> tam32 {
+    yazdir_tam(oku("000000042"));
+    yazdir_tam(oku("0000000042"));
+    ver 0;
+}
+```
+```cikti
+42
+-1
+```
+
+<a id="ders-17-3"></a>
+
+## [17 · Hızlı program yazmak](17-hizli-program.md) · 3
+
+Beş değeri küçükten büyüğe sıralayınca üçüncü değer ortancadır.
+Son değerin büyümesi üçüncü değeri değiştirmez.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev ortanca(son: tam32) -> tam32 {
+    değişken süre: Dizi<tam32> = [4242, 4280, 4191, son, 4230];
+    için aday: süre {
+        değişken küçük = 0;
+        değişken büyük = 0;
+        için t: süre {
+            eğer t < aday { küçük = küçük + 1; }
+            eğer t > aday { büyük = büyük + 1; }
+        }
+        eğer küçük <= 2 ve büyük <= 2 { ver aday; }
+    }
+    ver -1;
+}
+
+işlev main() -> tam32 {
+    yazdir_tam(ortanca(4310));
+    yazdir_tam(ortanca(9000));
+    ver 0;
+}
+```
+```cikti
+4242
+4242
+```

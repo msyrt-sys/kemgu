@@ -1,0 +1,11 @@
+kullan t10_mod;
+işlev g006_test(k: t10_mod::K) {
+    değişken n = t10_mod::N { v: 8589934592 };
+    t10_mod::k_ekle(k, &n);
+}
+işlev l002_test(c: t10_mod::Ch) {
+    değişken d: Dizi<tam32> = [1, 2];
+    t10_mod::ch_yolla(c, d);
+    dizi_ekle(d, 3);
+}
+işlev main() -> tam32 { ver 0; }

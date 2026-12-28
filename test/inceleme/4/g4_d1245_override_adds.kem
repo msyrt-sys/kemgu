@@ -1,0 +1,15 @@
+// D-1245 test 1: uygula'da geçersiz kılınan metot `+` EKLİYOR; varsayılan `e` `kendin.d()`yi çağırıyor -> metin ile geçer mi?
+özellik Zn<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+    işlev e(&kendin) -> T { ver kendin.d(); }
+}
+yapı Y<U> { v: U; }
+uygula<U> Zn<U> için Y<U> {
+    işlev c(&kendin) -> U { ver kendin.v; }
+    işlev d(&kendin) -> U { ver kendin.c() + kendin.c(); }
+}
+işlev main() -> tam32 {
+    değişken s: metin = Y { v: "abc" }.e();
+    ver (metin_uzunluk(s) olarak tam32);
+}

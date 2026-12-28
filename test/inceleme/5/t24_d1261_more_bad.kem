@@ -1,0 +1,24 @@
+// D-1261 genişletilmiş olumsuz alıcı biçimleri: metin + metin → T003 beklenir
+özellik Is<T> {
+    işlev e(&kendin, y: T) -> T;
+    işlev s(&kendin, y: T) -> T { ver kendin.e(y) + kendin.e(y); }
+}
+yapı G<T> { v: T; }
+uygula<T> Is<T> için G<T> { işlev e(&kendin, y: T) -> T { ver kendin.v; } }
+uygula<T> Is<T> için seçimlik<T> {
+    işlev e(&kendin, y: T) -> T { eşleş *kendin { değer(q) => { ver q; } hiç => { ver y; } } }
+}
+uygula<T> Is<T> için Dizi<T> {
+    işlev e(&kendin, y: T) -> T { ver kendin[0]; }
+}
+işlev main() -> tam32 {
+    değişken x: metin = "abc";
+    değer(x).s(x);
+    [x].s(x);
+    dizi_al([[G { v: x }]], 0)[0].s(x);
+    dizi_al(dizi_al([[G { v: x }]], 0), 0).s(x);
+    dizi_al(&[G { v: x }], 0).s(x);
+    değişken g = G { v: x };
+    dondur(&değişken g).s(x);
+    ver 0;
+}

@@ -68,7 +68,7 @@ static void kos(const char *kip, int tur, int dilim) {
 int main(int argc, char **argv) {
     if (argc != 2)
         return 2;
-    FILE *f = ac(argv[1], "r");
+    FILE *f = ac(argv[1], "rb");
     char *s = NULL;
     size_t cap = 0;
     while (satir(f, &s, &cap)) {

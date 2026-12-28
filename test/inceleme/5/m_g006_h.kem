@@ -1,0 +1,2 @@
+genel yapı N { genel v: tam64; }
+genel yapı H { genel r: &N; }

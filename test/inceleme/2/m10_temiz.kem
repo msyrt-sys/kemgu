@@ -1,0 +1,2 @@
+// m10_temiz.kem: non-spawning f
+genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }

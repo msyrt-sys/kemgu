@@ -25,11 +25,13 @@ def yazma(q):
 
 
 @contextmanager
-def konuk(w, c='codegen', *, kip=(1280, 800), oturum_ac=oturum):
+def konuk(w, c='codegen', *, kip=(1280, 800), oturum_ac=oturum, ekle=None):
     hazirla(w, c)
     d = w/'pxe'
     d.mkdir()
     sistem(d/'rd', w/'masa.elf', 'build/'+c)
+    if ekle is not None:
+        ekle(d/'rd')
     for ad in ('KEMGU.EFI', 'KEMGU.KGU'):
         shutil.copyfile(w/ad, d/ad)
     rd = d/'KEMGU.RD'

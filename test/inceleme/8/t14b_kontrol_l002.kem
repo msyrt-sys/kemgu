@@ -1,0 +1,14 @@
+yapı K<T> { genel ch: kanal<T>; }
+işlev gonder(k: K<Dizi<tam32>>, d: Dizi<tam32>) { kanal_gönder(k.ch, d); }
+işlev main() -> tam32 {
+    değişken ch: kanal<Dizi<tam32>> = kanal_oluştur(2);
+    değişken d: Dizi<tam32> = [1, 2, 3];
+    değişken g = görev_başlat(|| {
+        değişken a: Dizi<tam32> = kanal_al(ch);
+        ver a[0];
+    });
+    gonder(K { ch: ch }, d);
+    dizi_ekle(d, 9);
+    eşleş g { tamam(h) => { değişken _ = görev_birleştir(h); } hata(_) => {} }
+    ver 42;
+}

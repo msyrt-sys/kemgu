@@ -1,0 +1,9 @@
+// [D-1238] `tc179_03`ün sınırı: adın kapsamı bitmişse ya da daha başlamamışsa `sp` yine başlatan işlevdir (L002).
+işlev sp(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    eşleş görev_başlat(|| { ver a[0]; }) { tamam(g) => { b[0] = 5; değişken _ = görev_birleştir(g); } hata(_) => {} }
+    ver 0;
+}
+işlev al() -> işlev(Dizi<tam32>, Dizi<tam32>) -> tam32 { { değişken q: tam32 = 1; için sp: [q] { q = sp; } } ver sp; }
+işlev deger(y: Dizi<tam32>) -> tam32 { değişken h = al(); ver h(y, y); }
+işlev sonra(y: Dizi<tam32>) -> tam32 { için sp: [1] { değişken z = sp; } ver sp(y, y); }
+işlev main() -> tam32 { ver 0; }

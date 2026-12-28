@@ -1,6 +1,8 @@
 // Çekirdek kayıtları ve yığınlar BSP'de tek ham tahsistir. AP bölge tahsis etmez.
 // Kayıt 0 BSP. Yığınlar kayıtların ardında ve her biri 16 KiB'dir.
 sabit KAS_KAYIT: tam64 = 512;
+// AP kaydında +448'deki IPI durumundan sonraki boş sözcük. Tek yazarı BSP.
+sabit KAS_BSP_BEKLIYOR: tam64 = 456;
 sabit KAS_YIGIN: tam64 = 16384;
 küresel değişken kas_kayitlar: tam64 = 0;
 küresel değişken kas_adet: tam64 = 0;
@@ -122,6 +124,9 @@ bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan(
         eğer is_adr != 0 {
             kas_ap_cagir(p, kg_oku64(p + 272), is_adr);
             kas_yayin(p + 264, 0);
+            // +456 yalnız BSP'nin bekleme bildirimidir. Sonucu yayımladıktan
+            // sonra bak. Geç gelen SGI 0 yalnızca kutuyu yeniden okutur.
+            eğer kas_edin(p + KAS_BSP_BEKLIYOR) != 0 { kas_sgi_yolla(kas_kayitlar, 0); }
         }
     }
 }

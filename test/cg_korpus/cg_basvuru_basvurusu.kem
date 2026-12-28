@@ -1,0 +1,72 @@
+// [D-1235] `al<T>(r: &T)`ye `&&N` verilince T = `&N`dir; öncesinde N sanılıyor, 8 baytlık yuvadan 16 bayt okunuyordu.
+yapı N { a: tam64; b: tam64; }
+yapı G<T> { v: T; w: tam64; }
+işlev al<T>(r: &T) -> T { ver *r; }
+işlev ald<T>(r: &değişken T) -> T { ver *r; }
+işlev gal<T>(r: &G<T>) -> T { ver r.v; }
+işlev dal<T>(r: &Dizi<T>) -> T { ver (*r)[0]; }
+işlev al2<T>(r: &&T) -> T { ver **r; }
+işlev bir_param(p: &N) -> tam64 {
+    değişken q = al(&p);
+    ver q.b;
+}
+işlev ic<T>(x: T) -> T { ver al(&x); }
+işlev uz(x: &N) -> tam64 { ver x.b; }
+işlev tipler() -> tam32 {
+    değişken s: tam64 = 8589934599;
+    değişken ps: &tam64 = &s;
+    değişken a = al(&ps);
+    eğer *a != 8589934599 { ver 1; }
+    değişken m: metin = "abc";
+    değişken pm: &metin = &m;
+    değişken b = al(&pm);
+    eğer metin_uzunluk(*b) != 3 { ver 2; }
+    değişken d: Dizi<tam64> = [8589934599];
+    değişken pd: &Dizi<tam64> = &d;
+    değişken c = al(&pd);
+    eğer (*c)[0] != 8589934599 { ver 3; }
+    değişken n = N { a: 8589934592, b: 8589934599 };
+    değişken o: seçimlik<&N> = değer(&n);
+    eşleş o { değer(x) => { değişken z = al(&x); eğer z.b != 8589934599 { ver 4; } } hiç => { ver 5; } }
+    için e: [&n] { değişken z = al(&e); eğer z.b != 8589934599 { ver 6; } }
+    değişken f = |x: &N| { değişken z = al(&x); ver z.b; };
+    eğer f(&n) != 8589934599 { ver 7; }
+    eğer uz(al(&(&n))) != 8589934599 { ver 8; }
+    değişken t = al::<&N>(&(&n));
+    eğer t.b != 8589934599 { ver 9; }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken n = N { a: 8589934592, b: 8589934599 };
+    değişken p: &N = &n;
+    değişken q = al(&p);
+    eğer q.b != 8589934599 { ver 1; }
+    değişken pp: &&N = &p;
+    değişken q2 = al(pp);
+    eğer q2.b != 8589934599 { ver 2; }
+    değişken q3 = al(p);
+    eğer q3.b != 8589934599 { ver 3; }
+    değişken q4 = al(al(&p));
+    eğer q4.b != 8589934599 { ver 4; }
+    değişken pd: &N = &n;
+    değişken q5 = ald(&değişken pd);
+    eğer q5.b != 8589934599 { ver 5; }
+    değişken g: G<&N> = G { v: p, w: 1 };
+    değişken q6 = gal(&g);
+    eğer q6.b != 8589934599 { ver 6; }
+    değişken q7 = al(&g.v);
+    eğer q7.b != 8589934599 { ver 7; }
+    değişken d: Dizi<&N> = [p];
+    değişken q8 = dal(&d);
+    eğer q8.b != 8589934599 { ver 8; }
+    değişken q9 = al(&d[0]);
+    eğer q9.b != 8589934599 { ver 9; }
+    eğer bir_param(&n) != 8589934599 { ver 10; }
+    değişken q12 = ic(p);
+    eğer q12.b != 8589934599 { ver 12; }
+    değişken q13 = al2(&p);
+    eğer q13.b != 8589934599 { ver 13; }
+    değişken t = tipler();
+    eğer t != 0 { ver 20 + t; }
+    ver 42;
+}

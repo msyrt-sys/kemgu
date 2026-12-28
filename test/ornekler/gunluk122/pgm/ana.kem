@@ -1,0 +1,150 @@
+// P2 gri resmi saat yönünde döndür ve negatifini al. Tek boşlukla ayır.
+kullan test::ornekler::gunluk122::ortak::*;
+
+yapı Resim {
+    en: tam32;
+    boy: tam32;
+    üst: tam32;
+    veri: Dizi<dtam8>;
+}
+
+// Başlıkta ve pikseller arasında birden çok boşluğu kabul et.
+işlev alanlar(s: metin) -> Dizi<metin> {
+    değişken d: Dizi<metin> = dizi_olustur(8);
+    değişken parçalar = böl(s, 32);
+    için t: parçalar {
+        eğer metin_uzunluk(t) > 0 {
+            dizi_ekle(d, t);
+        }
+    }
+    ver d;
+}
+
+işlev aç(s: metin) -> sonuç<Resim, metin> {
+    değişken d = alanlar(s);
+    eğer dizi_boyut(d) < 4 veya değil metin_esit(d[0], "P2") {
+        ver hata("P2 başlığı");
+    }
+    eğer değil aralık(d[1], 1, 256) veya değil aralık(d[2], 1, 256) {
+        ver hata("boyut");
+    }
+    eğer değil aralık(d[3], 1, 255) {
+        ver hata("renk sınırı");
+    }
+    değişken en = oku(d[1]);
+    değişken boy = oku(d[2]);
+    değişken üst = oku(d[3]);
+    eğer dizi_boyut(d) != 4 + en * boy {
+        ver hata("piksel sayısı");
+    }
+    değişken veri: Dizi<dtam8> = dizi_olustur(en * boy);
+    değişken i = 4;
+    iken i < dizi_boyut(d) {
+        eğer değil aralık(d[i], 0, üst) {
+            ver hata("piksel değeri");
+        }
+        değişken x = oku(d[i]) olarak dtam8;
+        dizi_ekle(veri, x);
+        i = i + 1;
+    }
+    ver tamam(Resim {en: en, boy: boy, üst: üst, veri: veri});
+}
+
+// Yeni satır, eski sütunun alttan üste doğru okunmasıdır.
+işlev döndür(r: Resim) -> Resim {
+    değişken t: Dizi<dtam8> = dizi_olustur(r.en * r.boy);
+    değişken x = 0;
+    iken x < r.en {
+        değişken y = r.boy - 1;
+        iken y >= 0 {
+            değişken b = r.veri[y * r.en + x] olarak tam32;
+            dizi_ekle(t, (r.üst - b) olarak dtam8);
+            y = y - 1;
+        }
+        x = x + 1;
+    }
+    ver Resim {en: r.boy, boy: r.en, üst: r.üst, veri: t};
+}
+
+işlev göster(r: Resim) -> metin {
+    değişken d: Dizi<metin> = ["P2", sayı(r.en), sayı(r.boy), sayı(r.üst)];
+    için b: r.veri {
+        dizi_ekle(d, sayı(b olarak tam32));
+    }
+    ver birleştir(d, " ");
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    eşleş aç(s) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(r) => {
+            ver tamam(göster(döndür(r)));
+        }
+    }
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    bildir(istek);
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "P2 3 2 9 0 1 2 4 5 6");
+    örnek("Siyah", "P2 1 1 255 0");
+    örnek("Dikey", "P2 1 2 5 3 4");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("P2 gri resmi saat yönünde döndür ve negatifini al. Tek boşlukla ayır.");
+    yazdir_metin("Çıktı P2 başlığı, yeni en ve boy, üst değer ve piksellerden oluşur.");
+    yazdir_metin("Yorum satırı kullanma. Renk üst sınırı 1 ile 255 arasında olmalı.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("P2 3 2 9 0 1 2 4 5 6");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek) > 32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("P2 3 2 9 0 1 2 4 5 6");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

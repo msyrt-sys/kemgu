@@ -1,0 +1,13 @@
+// t23a2: [x].s(x)
+özellik Is<T> {
+    işlev e(&kendin, y: T) -> T;
+    işlev s(&kendin, y: T) -> T { ver kendin.e(y) + kendin.e(y); }
+}
+uygula<T> Is<T> için Dizi<T> {
+    işlev e(&kendin, y: T) -> T { ver kendin[0]; }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934592;
+    eğer [x].s(x) != 17179869184 { ver 2; }
+    ver 42;
+}

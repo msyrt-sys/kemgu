@@ -1,0 +1,27 @@
+// L002 kaçışı: generic yapı K<T> { ch: kanal<T> } → py_tn_bit T için 0, bit 16 kayıp → eşzamanlı dizi_ekle (TSan data race!)
+yapı K<T> { genel ch: kanal<T>; }
+işlev yolla(k: K<Dizi<tam32>>, d: Dizi<tam32>) {
+    kanal_gönder(k.ch, d);
+}
+işlev main() -> tam32 {
+    değişken ch: kanal<Dizi<tam32>> = kanal_oluştur(2);
+    değişken hazir: kanal<tam32> = kanal_oluştur(1);
+    değişken k = K { ch: ch };
+    değişken d: Dizi<tam32> = [0];
+    eşleş görev_başlat(|| {
+        değişken a: Dizi<tam32> = kanal_al(ch);
+        kanal_gönder(hazir, 1);
+        değişken i: tam32 = 0;
+        iken i < 2000 { dizi_ekle(a, i); i = i + 1; }
+        ver 1;
+    }) {
+        tamam(h) => {
+            yolla(k, d);
+            kanal_al(hazir);
+            değişken i: tam32 = 0;
+            iken i < 2000 { dizi_ekle(d, i); i = i + 1; }
+            ver görev_birleştir(h) + dizi_boyut(d);
+        }
+        hata(_) => { ver 0; }
+    }
+}

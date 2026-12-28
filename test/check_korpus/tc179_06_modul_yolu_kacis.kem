@@ -1,0 +1,14 @@
+// [D-1269] `modül::işlev` çağrısında `&n` sonuçla dönebilir sayılır: `iyi` geçerli ama temkinli G006 alır (G286 açık).
+// `n`nin adresi `v` ile ya da çağrılan kapanışla dönüyorsa G006 zorunludur.
+yapı N { x: tam64; }
+yapı H { r: &N; }
+modül ic {
+    genel işlev al_x<T>(k: &N, v: T) -> T { ver v; }
+    genel işlev ayni(k: &N) -> &N { ver k; }
+    genel işlev uygulat<T>(k: &N, f: işlev(&N) -> T) -> T { ver f(k); }
+}
+işlev iyi(ext: &N) -> H { değişken n = N { x: 1 }; ver ic::al_x(&n, H { r: ext }); }
+işlev kotu1() -> H { değişken n = N { x: 1 }; ver ic::al_x(&n, H { r: &n }); }
+işlev kotu2() -> &N { değişken n = N { x: 1 }; ver ic::ayni(&n); }
+işlev kotu3() -> &N { değişken n = N { x: 1 }; ver ic::uygulat(&n, |z: &N| z); }
+işlev main() -> tam32 { ver 0; }

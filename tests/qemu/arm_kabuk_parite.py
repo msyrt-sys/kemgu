@@ -54,8 +54,8 @@ def dil(c):
     c.komut('echo $KONU', b'ARM\n')
     c.komut('calistir -e GIRDI/AKIS.KS iki uc', b'2:iki:uc:\nolmadi\nbir\niki\n1:uc\n2:iki\n')
     c.komut('calistir -e GIRDI/DONGU.KS', b'bir\niki\ndosya\n')
-    c.komut('calistir -e GIRDI/EKSIK.KS', b'HATA betik son eksik\n')
-    c.komut('calistir -e GIRDI/SONSUZ.KS', b'HATA betik adim siniri\n')
+    c.komut('calistir -e GIRDI/EKSIK.KS', b'HATA betik satir 2: betik son eksik\n')
+    c.komut('calistir -e GIRDI/SONSUZ.KS', b'HATA betik satir 1: betik adim siniri\n')
     c.komut('mkdir JOKER', b'')
     c.komut('yaz JOKER/b.txt ikinci', b'')
     c.komut('yaz JOKER/a.txt ilk', b'')
@@ -72,9 +72,9 @@ def dil(c):
     c.komut('echo $?', b'1\n')
     c.komut('echo yok > /diskler/virtio0p1/ESP.TXT', b'HATA ESP salt okunur\n')
     c.komut('echo x | olmayan | cat > HATA.TXT', b'HATA boru komutu bilinmiyor\n')
-    c.komut('calistir -e GIRDI/BETIK.KS', b'betik\nHATA bulunamadi\n')
+    c.komut('calistir -e GIRDI/BETIK.KS', b'betik\nHATA betik satir 3: bulunamadi\n')
     c.komut('echo $?', b'1\n')
-    c.komut('calistir GIRDI/BETIK.KS', b'betik\nHATA bulunamadi\nbitis\n')
+    c.komut('calistir GIRDI/BETIK.KS', b'betik\nHATA betik satir 3: bulunamadi\nbitis\n')
     c.komut('echo $?', b'0\n')
 
 

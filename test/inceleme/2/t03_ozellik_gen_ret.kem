@@ -1,0 +1,15 @@
+// S2.1 (D-1231): uygula<U> Cv<tam64> için G<U> ve uygula<U> Cv<U> için G<U>
+// Beklenen: x: metin = g.d() T001 almali! (Eger --check OK derse sessiz kabul / geçersiz IR!)
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+}
+uygula<U> Cv<tam64> için G<U> {
+    işlev c(&kendin) -> tam64 { ver 8589934592; }
+}
+işlev main() -> tam32 {
+    değişken g: G<tam32> = G { v: 1 };
+    değişken x: metin = g.d();
+    ver metin_uzunluk(x);
+}

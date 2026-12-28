@@ -4,6 +4,7 @@ from functools import partial
 import json
 from math import ceil
 from pathlib import Path
+import re
 import shutil
 from statistics import median
 from tempfile import TemporaryDirectory
@@ -11,7 +12,7 @@ from time import monotonic, sleep
 
 from yuk.kabul_egilim import egilim
 from ag104 import yerel, VERI, IP
-from dalga42_saglam_kahin import masa_bellek, semboller
+from dalga42_saglam_kahin import anlik_bellek, masa_bellek, semboller
 from dalga35_arm_omur_kahin import canli
 from masa100 import klavye, TR, KAYNAK, PNG, jpeg, BOZUK
 from masa104 import (AYAR, KOMUT, CEKIRDEK, ACILIS, ODAK, Tablet, hucre, derle, cekirdek_derle,
@@ -34,13 +35,21 @@ def arm_olc(c, sim):
         q.call('cont')
 
 
-def x86_olc(c, sim):
+def x86_olc(c, sim, *, bosta=False):
     def ek():
         adres = c.sayi('omur105_fd')
         assert adres
         # KsvFd.acik, 16 kaydın üç standart akış dışındaki bölümü.
         return (sum(c.mem(adres+i*56+8, 1)[0] != 0 for i in range(3, 16)),)
-    b = masa_bellek(c, sim, ek_ornek=ek)
+    if bosta:
+        # Yalnız süreçlerin girdi beklemesi yetmez. BSP tahliye sırasında
+        # iki bölgeyi birden tutabilir. HLT anındaki örneği karşılaştır.
+        from bekle import bekle
+        b = bekle('BSP boşta ve tek masaüstü bekliyor',
+                  lambda: anlik_bellek(c, sim, bos_cekirdek=True, ek_ornek=ek),
+                  sure=15, aralik=.05, surec=c.p)
+    else:
+        b = masa_bellek(c, sim, ek_ornek=ek)
     return b[6], b[3], b[1], b[7]
 
 
@@ -139,7 +148,7 @@ def oturum(c, elf, http, sure, aralik, seri=None):
         print('KISA, eğim kabulü yapılmadı')
 
 
-def kos(w, d, arm, sure, aralik, seri=False):
+def kos(w, d, arm, sure, aralik, seri=False, *, islem=oturum, smp=None, her_tur=False, kurulu=False, kapaninca=None):
     elf = w/'masaustu.elf'
     indir = w/'indir.elf'
     for dosya in (elf, indir):
@@ -154,6 +163,11 @@ def kos(w, d, arm, sure, aralik, seri=False):
         # Yalnız ölçüm imajında geçerli FD tablosunun adresini dışarı ver.
         kaynak = w/CEKIRDEK.name
         s = CEKIRDEK.read_text(encoding='utf-8')
+        if her_tur:
+            # Yalnız konukta kabuk döngüsünü sık tahliyeyle sına.
+            kur = 'ks_sanal_etkin=0; }'
+            assert s.count(kur) == 1
+            s = s.replace(kur, 'kem_tahliye_esik_ayarla(0); '+kur)
         nokta = 'kxs_cikis_eslendi=dizi_al(b.fds,1).acik;'
         assert s.count(nokta) == 1
         sonda = """
@@ -171,7 +185,7 @@ küresel değişken omur105_fd: tam64=0;
         kaynak.write_text(s.replace(nokta, nokta+' omur105_yaz(ksv_fd_deposu(b.fds));')+sonda,
                           encoding='utf-8')
         cekirdek_derle(w, d, kaynak)
-        nvme, bolum = kurulu_imaj(w, masaustu=elf.read_bytes() if seri else None)
+        nvme, bolum = kurulu_imaj(w, masaustu=elf.read_bytes() if seri or kurulu else None)
         sata = imaj(w, 'kucuk.img', 32*2048)
         veri['sistem'] = {'kullanicilar': kayit('yon', 0, 0, 'deneme43')}
         veri[''] = {elf.name: elf.read_bytes()}
@@ -182,17 +196,23 @@ küresel değişken omur105_fd: tam64=0;
         ag = ('-netdev', yon, '-device', aygit+',netdev=n0')
         if arm:
             img = Path('build/kem_os.img').resolve()
-            with kabuk_ac(w/'vm', img, True, disk=disk, ek=(*EK, '-no-reboot'), ag=ag) as (s, q, _):
+            ek = ('-smp', str(smp)) if smp else ()
+            with kabuk_ac(w/'vm', img, True, disk=disk, ek=(*EK, '-no-reboot', *ek), ag=ag) as (s, q, _):
                 c = Tablet(w, s, q, img)
                 yonetici_giris(s)
-                oturum(c, elf, http, sure, aralik)
+                islem(c, elf, http, sure, aralik)
                 c.vurus('esc')
                 s.bekle(ISTEM)
                 s.komut('sonuc', b'0\n')
                 assert c.bos() == 3584
+                if kapaninca:
+                    kapaninca(c, elf, http, s)
             fat = veri_fat(disk)
         else:
-            with boot(w, nvme, nvme, sata, **{**ACILIS, 'ag_aygitlari': ag},
+            ayar = {**ACILIS, 'ag_aygitlari': ag}
+            if smp:
+                ayar['smp'] = smp
+            with boot(w, nvme, nvme, sata, **ayar,
                       gop_coz=(1280, 800), seri_stdio=seri) as (q, p, ser):
                 c = acilis_konsolu(w, q, p, ser)
                 if seri:
@@ -207,14 +227,34 @@ küresel değişken omur105_fd: tam64=0;
                         uart.bekle(b'KABUK_HAZIR\n', 20)
                         from dalga53_ilk_acilis import sihirbazi_gec
                         sihirbazi_gec(c)
-                        oturum(c, elf, http, sure, aralik, uart)
+                        islem(c, elf, http, sure, aralik, uart)
                         uart.kapat()
                 else:
                     parola_komut(c, 'giris yon', 'deneme43', b'GIRIS yon\n')
                     konum = len(c.output())
-                    c.input(KOMUT)
-                    oturum(c, elf, http, sure, aralik)
-                    kapat(c, konum)
+                    if kurulu:
+                        from dalga53_ilk_acilis import sihirbazi_gec
+                        sihirbazi_gec(c)
+                    else:
+                        c.input(KOMUT)
+                    islem(c, elf, http, sure, aralik)
+                    if kurulu:
+                        from dalga12_kahin import wait_for
+                        c.vurus('esc')
+                        wait_for(p, lambda: b'cikis=0]\nKABUK_HAZIR\n' in c.output()[konum:])
+                        # Kurulu masaüstü dört bölgenin özetini ve kendi PID'sini
+                        # duyurur. S5 öncesi bu ek çıktının tamamını doğrula.
+                        oturum_ciktisi = c.output()
+                        desen = rb'MASAUSTU HAZIR 1280x800\n'
+                        for ad in (b'duvar', b'cubuk', b'baslik', b'icerik'):
+                            desen += rb'EKRAN OZET '+ad+rb'(?: [0-9]+){4} [0-9a-f]{64}\n'
+                        desen += rb'\[MASAUSTU\.ELF pid=[1-9][0-9]* cikis=0\]\nKABUK_HAZIR\n'
+                        assert oturum_ciktisi[:konum] == c.expected and re.fullmatch(desen, oturum_ciktisi[konum:]), oturum_ciktisi[-768:]
+                        c.expected = oturum_ciktisi
+                    else:
+                        kapat(c, konum)
+                        if kapaninca:
+                            kapaninca(c, elf, http, None)
                     c.shutdown()
             fat = Fat(bolum.read())
     fat.verify_info()

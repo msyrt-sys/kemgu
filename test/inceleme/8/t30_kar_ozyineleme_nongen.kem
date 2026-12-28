@@ -1,0 +1,24 @@
+yapı N { genel v: tam64; }
+yapı A { genel b: seçimlik<&B>; genel d: Dizi<&N>; }
+yapı B { genel a: &A; }
+yapı H { genel f: işlev(A) -> tam32; genel y: &B; }
+işlev bos(a: A) -> tam32 { ver 0; }
+işlev koy(h: H, r: &N) { değişken dd: Dizi<&N> = h.y.a.d; dizi_ekle(dd, r); }
+işlev kacir(h: H) {
+    değişken n = N { v: 8589934593 };
+    koy(h, &n);
+}
+işlev ez() -> tam64 {
+    değişken k: Dizi<tam64> = [11, 22, 33, 44, 55, 66];
+    ver k[0] + k[5];
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<&N> = [];
+    değişken a: A = A { b: hiç, d: d };
+    değişken b: B = B { a: &a };
+    değişken h: H = H { f: bos, y: &b };
+    kacir(h);
+    değişken z: tam64 = ez();
+    eğer d[0].v == 8589934593 + z - z { ver 42; }
+    ver 1;
+}

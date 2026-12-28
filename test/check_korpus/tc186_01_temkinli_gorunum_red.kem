@@ -1,0 +1,46 @@
+// [D-1269] Kaçış çözümlemesi (G006) iki tip görünümüyle sorar: özelliğin `T`si, varsayılan gövdede `kendin.m()` ve generic `uygula`nın verdiği tip
+// temkinli görünümde bilinmezdir. Tip çıkarsaması kesinleştikçe kural kendiliğinden gevşemişti: `d` ezilmiş yığın okuyordu.
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı G<U> { genel v: U; }
+özellik Yap<R> { işlev kur(&kendin, n: &N) -> R; }
+uygula Yap<H> için H { işlev kur(&kendin, n: &N) -> H { ver H { r: n }; } }
+işlev sec<T>(k: &N, x: T) -> T { ver x; }
+uygula<T> G<T> { işlev koy<Z>(&kendin, r: &N, kap: Dizi<Z>) -> tam64 { ver r.v; } }
+özellik Cv { işlev c(&kendin, r: &N) -> tam64; }
+özellik Al<U> { işlev al(&kendin) -> U; işlev al2(&kendin) -> U { ver kendin.al(); } işlev bi(&kendin, r: &N, x: U) -> U; işlev bi2(&kendin, r: &N, x: U) -> U { ver x; } }
+uygula<U> Al<U> için G<U> { işlev al(&kendin) -> U { ver kendin.v; } işlev bi(&kendin, r: &N, x: U) -> U { ver x; } }
+özellik O<T, X: Cv> {
+    işlev ic(&kendin, n: &N) -> T;
+    işlev d(&kendin, g: &G<T>, n: &N, k: tam32) -> T {
+        eğer k == 0 { ver kendin.ic(n); }
+        değişken lokal = N { v: 8589934593 };
+        ver g.d(g, &lokal, 0);
+    }
+    // Geçerli ama kanıtlanamayan ikizler: kapanışın dönüşü.
+    işlev e(&kendin, x: T) -> T { değişken n = N { v: 6 }; değişken f = || sec(&n, x); ver f(); }
+    işlev g(&kendin, r: &N) -> &N { değişken f = || kendin.g(r); ver f(); }
+    işlev h(&kendin, r: &N) -> &N { değişken f = || { ver kendin.g(r); }; ver f(); }
+    işlev i(&kendin, r: &N) -> &N { değişken a = kendin.g(r); değişken f = || a; ver f(); }
+    işlev yap(&kendin) -> G<T>;
+    işlev j<Z>(&kendin, kap: Dizi<Z>) -> tam64 { değişken n = N { v: 1 }; değişken k = kendin.yap(); ver k.koy(&n, kap); }
+    işlev dz(&kendin, r: &N) -> Dizi<&N>;
+    işlev sc(&kendin, r: &N) -> seçimlik<&N>;
+    işlev l(&kendin, r: &N) -> &N { için z: kendin.dz(r) { değişken f = || z; ver f(); } ver r; }
+    işlev m(&kendin, r: &N) -> &N { eşleş kendin.sc(r) { değer(q) => { değişken f = || q; ver f(); } hiç => { ver r; } } }
+    işlev o(&kendin, x: X) -> tam64 { değişken n = N { v: 1 }; değişken f = || x.c(&n); ver f(); }
+    işlev iyi2(&kendin, x: X) -> tam64 { değişken n = N { v: 1 }; ver x.c(&n); }
+    işlev iyi3(&kendin, x: T, k: G<T>) -> T { değişken n = N { v: 1 }; ver k.bi(&n, x); }
+    işlev iyi<Z>(&kendin, k: G<tam64>, kap: Dizi<Z>) -> tam64 { değişken n = N { v: 1 }; ver k.koy(&n, kap); }
+}
+uygula<U: Yap<U>> O<U, N> için G<U> {
+    işlev ic(&kendin, n: &N) -> U { ver kendin.v.kur(n); }
+    işlev yap(&kendin) -> G<U> { ver G { v: kendin.v }; }
+    işlev dz(&kendin, r: &N) -> Dizi<&N> { ver [r]; }
+    işlev sc(&kendin, r: &N) -> seçimlik<&N> { ver değer(r); }
+}
+uygula Cv için N { işlev c(&kendin, r: &N) -> tam64 { ver r.v; } }
+// Varsayılan metodun somut `uygula`daki dönüşü de bilinmez sayılır; adsız generic alıcı çözülür.
+işlev p(k: &N) -> &N { değişken g = G { v: k }; değişken f = || g.al2(); ver f(); }
+işlev iyi4<Z>(k: Z) -> Z { değişken n = N { v: 1 }; ver (G { v: k }).bi(&n, k); }
+işlev main() -> tam32 { ver 0; }

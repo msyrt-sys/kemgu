@@ -6,7 +6,8 @@ tazeleyen, eski ve yeni oranı karar satırına yazar.
 
 [G210] Tohum tabanı her tazelemede kaydığı için küçük yavaşlamalar birikir. İkinci taban sabittir: süre, aynı koşuda ve aynı
 çekirdekte ölçülen dondurulmuş bir C iş biriminin (`is_birimi.c`) süresine oranlanır ve `sure_taban.json`daki sayıyla
-karşılaştırılır. Sayı yalnız `--sabit-taban-yaz` ile değişir; büyüten, nedenini karar satırına yazar."""
+karşılaştırılır. SHA-256 ile sabitlenen kurucu da aynı girdide yavaşlarsa ortak yük çarpanını ayırırız.
+Sayı yalnız `--sabit-taban-yaz` ile değişir; büyüten, nedenini karar satırına yazar."""
 import argparse
 import hashlib
 import json
@@ -15,6 +16,7 @@ from pathlib import Path
 import platform
 import re
 import resource
+import shutil
 import statistics
 import subprocess
 
@@ -37,7 +39,7 @@ TEKRAR = 3
 #   (1) Mutlak süre tavanı aşımı RAPORLANIR; kapı yalnız tavanın SURE_GENIS katını aşınca düşer (felaket ağı:
 #       10x yavaşlama yine yakalanır, 3x'e kadar yavaş koşucu yakalanmaz).
 #   (2) ÖLÇEKLEME: süre(20000)/süre(5000) aynı koşumda iki ölçümün oranıdır → koşucu hızı sadeleşir
-#       (`sure_hatalari`; doğrusal = 4, karesel ≈ 16). IR/RSS tavanları DEĞİŞMEDİ (deterministik).
+#       (`olcek_hatalari`; doğrusal = 4, karesel ≈ 16). IR/RSS tavanları DEĞİŞMEDİ (deterministik).
 SURE_GENIS = 3.0
 
 
@@ -52,7 +54,8 @@ def tepe_rss(komut, dosya):
     return int(re.search(r'Maximum resident set size \(kbytes\): (\d+)',dosya.read_text(encoding='utf-8'))[1])
 
 
-# [D-987] 1.0 H0 süre ölçütleri. Mutlak saniye değil ORAN: aynı koşuda iki süreç DÖNÜŞÜMLÜ ölçülür. Ölçü CPU süresidir
+# [D-987] 1.0 H0 süre ölçütleri. Kabukta kullanıcı süresiyle AB/BA çiftleri
+# ölçülür (kabuk_olc). Aşağıdaki oran_olc kısa sentetik ölçek deneyine aittir
 # (kullanıcı + çekirdek; duvar saati paylaşılan makinede sıra bekleme süresini sayar). Gürültü yalnız EKLER → her ölçünün
 # en küçüğü alınır; sınır aşılırsa en çok SURE_TUR tur daha ölçülüp en küçükler birleştirilir. Gerçek bir yavaşlama tur
 # sayısıyla kaybolmaz, tek seferlik gürültü kaybolur.
@@ -114,19 +117,34 @@ def _oran_oz_sinama():
     dizi=iter([v*(1.1 if i%2==0 else 1.0)*(1.7/1.6 if i%2==0 and i>1 else 1.0) for i,v in enumerate(kayan)])
     assert oran_olc('a','b',1.0,lambda k: next(dizi),5,5)[0]>1.0
 
+    # İş birimi 0,2 sn. Ortak yükte iki derleyici de yavaşlıyor. Sadece
+    # adayda %15 ek iş varsa ilk çiftin gürültüsüne rağmen yakala.
+    for yuk in (1.0, 1.5, 2.0):
+        for ek in (1.0, 1.15):
+            ornekler = [(0.6*yuk*ek, 0.6*yuk, 0.2)]*9
+            oran, ham, kontrol = oranlar([(1.2*yuk, 0.6*yuk, 0.2), *ornekler])
+            assert (oran > KONTROL_KATI) == (ek > 1)
+            assert abs(sabit_karar(ham, kontrol, 3.0, True) - 3*ek) < 1e-6
+            assert sabit_karar(ham, kontrol, 3.0, False) == ham
 
-def sure_hatalari(kabuk, kucuk, buyuk):
+    # Aynı yönde iki aykırı en küçük değer önceki kestirimi yanıltıyordu.
+    for ek in (1.0, 1.15):
+        x = [(ek, 1.0, .2)]*10
+        x[2:4] = [(.85*ek, 1.0, .2)]*2
+        assert abs(oranlar(x)[0] - ek) < 1e-6
+
+
+def olcek_hatalari(kucuk, buyuk):
     hatalar=[]
     ek=['--mimari','x86_64-none']
     for kip in ('--llvm','--check'):
         self_=['build/codegen',kip,*ek]
-        taban=['build/kurucu',kip,*ek]
-        for ad,pay,payda,tavan in ((f'kabuk {kip} süre yeni/tohum',self_+[kabuk],taban+[kabuk],sure_kati(kip)),
-                                   (f'ölçek {kip} 20000/5000',self_+[buyuk],self_+[kucuk],SELF_OLCEK_TAVAN)):
-            oran,a,b=oran_olc(pay,payda,tavan)
-            print(f'{ad}: {oran:.2f} (tavan {tavan}; {a:.3f}/{b:.3f} sn CPU)',flush=True)
-            if oran>tavan:
-                hatalar.append(f'{ad} {oran:.2f} > {tavan}')
+        ad=f'ölçek {kip} 20000/5000'
+        # Kısa yapay derlemelerde GNU time'ın yüzde bir saniyelik çözünürlüğü yetmez.
+        oran,a,b=oran_olc(self_+[buyuk],self_+[kucuk],SELF_OLCEK_TAVAN)
+        print(f'{ad}: {oran:.2f} (tavan {SELF_OLCEK_TAVAN}; {a:.3f}/{b:.3f} sn CPU)',flush=True)
+        if oran>SELF_OLCEK_TAVAN:
+            hatalar.append(f'{ad} {oran:.2f} > {SELF_OLCEK_TAVAN}')
     return hatalar
 
 
@@ -159,46 +177,104 @@ def hizli_cekirdekler():
     return ad,[i for i in izinli if tur[i]==ad]
 
 
-def sabit_oran(kabuk, dizin, kip, taban, derleyici='build/codegen'):
-    birim=dizin/'is_birimi'
-    if not birim.exists():
-        subprocess.run(['clang','-std=c11','-O2','-Wall','-Wextra','-Wpedantic',str(IS_BIRIMI),'-o',str(birim)],check=True)
-    _,cekirdek=hizli_cekirdekler()
-    once=os.sched_getaffinity(0)
-    sayac=0
-    def olcer(komut):   # bir çiftin iki yarısı aynı çekirdekte, çiftler sırayla bütün hızlı çekirdeklerde
-        nonlocal sayac
-        os.sched_setaffinity(0,{cekirdek[sayac//2%len(cekirdek)]})
-        sayac+=1
-        return cpu_olc(komut)
-    try:
-        return oran_olc([derleyici,kip,'--mimari','x86_64-none',kabuk],[str(birim)],taban*SABIT_KATI,olcer)
-    finally:
-        os.sched_setaffinity(0,once)
+def kullanici_suresi(komut, cpu, yol):
+    # Sadece çocuk sabitlenir. Python sürecinin izinli çekirdekleri değişmez.
+    if shutil.which('taskset'):
+        komut = ['taskset', '-c', str(cpu), *komut]
+        ayar = {}
+    else:
+        ayar = dict(preexec_fn=lambda: os.sched_setaffinity(0, {cpu}))
+    subprocess.run(['/usr/bin/time', '-f', '%U', '-o', yol, *komut], check=True,
+                   env=dict(os.environ, LC_ALL='C'), stdout=subprocess.DEVNULL, **ayar)
+    sure = float(yol.read_text(encoding='ascii'))
+    if not sure > 0:
+        raise ValueError(f'Kullanıcı süresi ölçülemedi: {komut}')
+    return sure
+
+
+# Gürültü iki yönde de etkilidir. Eşit süre ile %15 ek işin orta noktası.
+KONTROL_KATI = (1.0 + SURE_KATI)/2
+
+
+def oranlar(ornekler):
+    # En küçük iki değer farklı yük anlarından gelebilir. İki yerel
+    # kestirim de kullan: komşu çift oranları ve AB/BA blok toplamları.
+    yeni, eski, birim = map(min, zip(*ornekler))
+    cift = statistics.median(y/e for y,e,_ in ornekler)
+    blok = statistics.median((a[0]+b[0])/(a[1]+b[1])
+                             for a,b in zip(ornekler[::2], ornekler[1::2]))
+    return statistics.median((yeni/eski, cift, blok)), yeni/birim, eski/birim
+
+
+def sabit_karar(ham, kontrol, taban, sabit):
+    # Küçük iş birimi önbelleğe sığar, kabuk sığmaz. Aynı kabuğu derleyen
+    # dondurulmuş ikili de yavaşladıysa yalnız ortak çarpanı çıkar.
+    # Yeni tohum veya başka araç zinciri kendiliğinden taban olamaz.
+    if sabit and taban and kontrol > taban:
+        return ham * taban / kontrol
+    return ham
+
+
+def kabuk_olc(kabuk, dizin, kip, cekirdek, derleyici, tavan, taban, yaz, sabit=False):
+    ek = [kip, '--mimari', 'x86_64-none', kabuk]
+    komutlar = [[derleyici, *ek], ['build/kurucu', *ek], [dizin/'is_birimi']]
+    ornekler = []
+    for i in range(SURE_TEKRAR*SURE_TUR):
+        # AB/BA çiftinin iki yarısını ve iş birimini aynı fiziksel CPU'da tut.
+        cpu = cekirdek[i % len(cekirdek)]
+        olcum = [0.0]*3
+        for j in ((0,1,2) if i%2 == 0 else (1,0,2)):
+            olcum[j] = kullanici_suresi(komutlar[j], cpu, dizin/'kullanici.time')
+        ornekler.append(olcum)
+        # On çiftte iki sıra da beş kez ölçüldü. Sınıra yakın kararda
+        # en çok 25 çift kullan. Taban yazımında bütün turlar zorunlu.
+        if yaz or len(ornekler) % (2*SURE_TEKRAR):
+            continue
+        oran, ham, kontrol = oranlar(ornekler)
+        karar = sabit_karar(ham, kontrol, taban, sabit)
+        if oran > tavan + .03 or (oran < tavan - .03 and
+                                  (not taban or karar <= taban*SABIT_KATI)):
+            break
+    return ornekler
 
 
 def sabit_hatalari(kabuk, dizin, yaz=False, derleyici='build/codegen'):
-    veri=json.loads(SABIT_TABAN.read_text(encoding='utf-8'))
-    karma=hashlib.sha256(IS_BIRIMI.read_bytes().replace(b'\r\n',b'\n')).hexdigest()
-    if veri['is_birimi_sha256']!=karma and not yaz:
+    veri = json.loads(SABIT_TABAN.read_text(encoding='utf-8'))
+    karma = hashlib.sha256(IS_BIRIMI.read_bytes().replace(b'\r\n',b'\n')).hexdigest()
+    if veri['is_birimi_sha256'] != karma and not yaz:
         return [f'{IS_BIRIMI} değişti: {SABIT_TABAN} sayıları geçersiz']
-    ad,_=hizli_cekirdekler()
-    taban={} if yaz else veri['taban'].get(ad,{})
-    hatalar=[]
-    olculen={}
+    ad, cekirdek = hizli_cekirdekler()
+    taban = {} if yaz else veri['taban'].get(ad,{})
+    subprocess.run(['clang','-std=c11','-O2','-Wall','-Wextra','-Wpedantic',str(IS_BIRIMI),
+                    '-o',dizin/'is_birimi'],check=True)
+    print(f'Kabuk ölçümü: {ad}, CPU {cekirdek}, yük {os.getloadavg()[0]:.2f}',flush=True)
+    parmak = hashlib.sha256(Path('build/kurucu').read_bytes()).hexdigest()
+    sabit = veri.get('kontrol_sha256',{}).get(ad) == parmak
+    hatalar = []
+    olculen = {}
     for kip in ('--llvm','--check'):
-        t=taban.get(kip)
-        # Taban yoksa bütün turlar ölçülür (0: tavanın altına hiç inmez).
-        oran,a,b=sabit_oran(kabuk,dizin,kip,t or 0,derleyici)
-        olculen[kip]=round(oran,3)
-        son=f'taban {t}, tavan {t*SABIT_KATI:.2f}' if t else f'"{ad}" için taban yok, yalnız rapor'
-        print(f'kabuk {kip} süre/iş birimi: {oran:.2f} ({son}; {a:.3f}/{b:.3f} sn CPU)',flush=True)
-        if t and oran>t*SABIT_KATI:
-            hatalar.append(f'kabuk {kip} süre/iş birimi {oran:.2f} > {t} x {SABIT_KATI}')
+        t = taban.get(kip)
+        # Ölçüm payı: tam %15 ek iş, %15 eşiğinde gürültüyle kaçabiliyordu.
+        tavan = KONTROL_KATI if sabit else sure_kati(kip)
+        ornekler = kabuk_olc(kabuk,dizin,kip,cekirdek,derleyici,tavan,t,yaz,sabit)
+        oran, ham, kontrol = oranlar(ornekler)
+        duzeltilmis = sabit_karar(ham, kontrol, t, sabit)
+        olculen[kip] = round(ham,3)
+        if os.environ.get("KEMGU_OLCUM_AYRINTI"):
+            print(kip, "yeni/tohum/birim", ornekler, flush=True)
+        a,b,c = map(min,zip(*ornekler))
+        print(f'kabuk {kip} yeni/tohum {oran:.3f} (tavan {tavan}), iş birimi {ham:.3f} '
+              f'(tohum {kontrol:.3f}, sabit {sabit}, karar {duzeltilmis:.3f}, taban {t}); {len(ornekler)} tur, '
+              f'en az {a:.2f}/{b:.2f}/{c:.2f} sn kullanıcı',flush=True)
+        if oran > tavan:
+            hatalar.append(f'kabuk {kip} süre yeni/tohum {oran:.3f} > {tavan}')
+        if t and duzeltilmis > t*SABIT_KATI:
+            hatalar.append(f'kabuk {kip} süre/iş birimi {duzeltilmis:.3f} > {t} x {SABIT_KATI}')
     if yaz:
         if veri['is_birimi_sha256']!=karma:
             veri=dict(is_birimi_sha256=karma,taban={})
         veri['taban'][ad]=olculen
+        veri.setdefault('kontrol_sha256',{})[ad]=parmak
         SABIT_TABAN.write_text(json.dumps(veri,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     return hatalar
 
@@ -296,6 +372,8 @@ def main():
                 hatalar.append(f'{ad} {olcut} {r[olcut]} > {tavan}')
     # [D-943] G52: `--check` tepe RSS'i (kabuk çekirdeği). Modül gövdesi denetimi modül başına bölge-kapalı işlevde →
     # her modülün Ayr'ı dönüşte serbest (ölçüldü: 190 → 101 MB). Modül başına bölge kapanırsa RSS tavanı aşar.
+    # 41927ef8 ile kem_os_betik ayrı modül oldu. Yaklaşık 8 MiB farkın
+    # ölçümleri docs/drivers/codex119_bulgular.md içinde.
     kc=esikler['kabuk_check']['codegen']['rss_kib']
     for kip in ('--llvm','--check'):
         yeni,taban=(tepe_rss([d,kip,'--mimari','x86_64-none',str(a.cekirdek)],a.dizin/f'{Path(d).name}{kip}.time')
@@ -306,7 +384,7 @@ def main():
         if kip=='--check' and yeni>kc:
             hatalar.append(f'kabuk_check rss_kib {yeni} > {kc}')
     hatalar+=sabit_hatalari(str(a.cekirdek),a.dizin,a.sabit_taban_yaz)
-    hatalar+=sure_hatalari(str(a.cekirdek),str(kaynaklar['5000']),str(kaynaklar['20000']))
+    hatalar+=olcek_hatalari(str(kaynaklar['5000']),str(kaynaklar['20000']))
     (a.dizin/'olcum.json').write_text(json.dumps(satirlar,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     metin=tablo(satirlar)
     print(metin,flush=True)

@@ -1,0 +1,23 @@
+// [D-1268] `tamam(x)`/`hata(e)` alıcısının öbür tarafı uydurulmaz: metodun argümanından ya da `uygula` hedefinden okunur (önce `llvm.trap`, sonra
+// i64 → i32 kırpan SESSİZ yanlış). Dönüş tipi de aynı yerden: `değer(değer(x).s(x)).s(x)`, `|z| değer(z).s(z)`.
+özellik Is<T> { işlev e(&kendin, y: T) -> T; işlev s(&kendin, y: T) -> T { ver kendin.e(y) + kendin.e(y); } }
+uygula<T, E> Is<E> için sonuç<T, E> { işlev e(&kendin, y: E) -> E { eşleş *kendin { tamam(_) => { ver y; } hata(q) => { ver q; } } } }
+uygula<T> Is<T> için seçimlik<T> { işlev e(&kendin, y: T) -> T { eşleş *kendin { değer(q) => { ver q; } hiç => { ver y; } } } }
+özellik Uz { işlev u(&kendin) -> tam64; }
+uygula Uz için sonuç<tam64, metin> { işlev u(&kendin) -> tam64 { eşleş *kendin { tamam(q) => { ver q; } hata(m) => { ver metin_uzunluk(m) olarak tam64; } } } }
+işlev g<A>(a: A, b: A, c: A) -> mantıksal { ver tamam(a).s(b) == c; }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934593;
+    eğer tamam(x).s(x) != x * 2 { ver 1; }
+    eğer (&tamam(5)).s(x) != x * 2 { ver 2; }
+    değişken b: dtam8 = 100;
+    değişken c: dtam8 = 200;
+    eğer (g(x, x, x * 2) ve g(3, 4, 8) ve g(b, b, c)) == yanlış { ver 3; }
+    eğer tamam(b).s(tamam(b).s(x)) != x * 4 { ver 4; }
+    eğer tamam(x).u() + hata("abc").u() != x + 3 { ver 5; }
+    değişken f = |z: tam64| değer(z).s(z);
+    eğer f(x) != x * 2 { ver 6; }
+    eğer değer(değer(x).s(x)).s(x) != x * 4 { ver 7; }
+    eğer (değer(değer(x)).e(değer(x))).s(x) != x * 2 { ver 8; }   // G321: alıcı bir metot çağrısının sonucu
+    ver 42;
+}

@@ -101,6 +101,10 @@ fi
 DERLEYICI="${UEFI_DERLEYICI:-build/codegen}"
 OBJ=("${BM_BASLANGIC_NESNESI:-build/bm_x86_start.o}" build/bm_x86_kesme.o build/bm_x86_gorev.o build/bm_x86_uart.o build/bm_x86_yazdir.o build/bm_x86_panik.o)
 source test/cekirdek_onbellek.sh
+# Yalnız ürün eşitliği ve geçersizleştirme deneyi. Konuğu çalıştıran tüm yollar -O2 kalır.
+if [[ ${KEMGU_ONBELLEK_DENEYI:-0} == 1 && ${UEFI_YALNIZ_DERLE:-0} == 1 ]]; then
+    cekirdek_ir=("${cekirdek_ir[@]/-O2/-O0}")
+fi
 cekirdek_onbellek "$W" "$DERLEYICI" linker/bare-metal-uefi-x86_64.ld "${OBJ[@]}"
 cp "$W/k.elf" "$W/esp/KEMGU/CEKIRDEK.ELF"
 if [ "${UEFI_PC_URET:-0}" = 1 ]; then

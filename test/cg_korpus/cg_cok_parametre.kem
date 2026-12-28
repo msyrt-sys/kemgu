@@ -1,0 +1,39 @@
+// [D-1265, D-1266] Kap bayrağı tip parametresi başına: `I<&N, tam32>`de `Dizi<B>` başvuru tutmaz (yanlış G006), `J<Dizi<tam32>, tam32>`de
+// `kanal<B>` yük taşımaz (yanlış L002).
+yapı N { genel v: tam64; }
+yapı I<A, B> { genel a: A; genel b: Dizi<B>; }
+yapı J<A, B> { genel a: A; genel ch: kanal<B>; }
+yapı A<T> { genel a: alan<T>; }
+yapı S<X> { genel i: I<X, tam32>; }
+çeşit C<A, B> { V(A, Dizi<B>), Y }
+işlev ek(x: I<&N, tam32>, r: &N) -> tam64 { dizi_ekle(x.b, (r.v % 100) olarak tam32); ver x.a.v + r.v; }
+işlev es(x: S<&N>, r: &N) { dizi_ekle(x.i.b, r.v olarak tam32); }
+işlev ec(x: C<&N, tam32>, r: &N) { eşleş x { C::V(_, d) => { dizi_ekle(d, r.v olarak tam32); } C::Y => {} } }
+işlev dene(x: I<&N, tam32>, s: S<&N>, c: C<&N, tam32>) -> tam64 {
+    değişken n = N { v: 8589934592 };
+    değişken k = N { v: 3 };
+    es(s, &k); ec(c, &k);
+    ver ek(x, &n);
+}
+işlev gonder(k: J<Dizi<tam32>, tam32>, d: Dizi<tam32>) { kanal_gönder(k.ch, d[0] + k.a[0]); }
+işlev bak(k: A<Dizi<tam32>>, d: Dizi<tam32>, c: kanal<tam32>) { kanal_gönder(c, d[0]); }   // `alan<T>`den yalnız alınır
+işlev sonra(k: A<Dizi<tam32>>, d: Dizi<tam32>, c: kanal<tam32>) { bak(k, d, c); dizi_ekle(d, 30); }
+özellik Oku { işlev al(&kendin) -> tam64; işlev iki(kendin) -> tam64 { değişken f = || kendin.al(); ver f() * 2; } }   // değer dönen kapanış `kendin`in adresini taşımaz
+uygula Oku için N { işlev al(&kendin) -> tam64 { ver kendin.v; } }
+işlev main() -> tam32 {
+    değişken m = N { v: 7 };
+    değişken d: Dizi<tam32> = [];
+    değişken x: I<&N, tam32> = I { a: &m, b: d };
+    eğer dene(x, S { i: x }, C::V(&m, d)) != 8589934599 { ver 1; }
+    eğer dizi_boyut(x.b) != 3 { ver 2; }
+    değişken ch: kanal<tam32> = kanal_oluştur(4);
+    değişken q: Dizi<tam32> = [10];
+    gonder(J { a: [5], ch: ch }, q);
+    dizi_ekle(q, 20);
+    eğer (kanal_al(ch) != 15) veya (dizi_boyut(q) != 2) { ver 3; }
+    eğer m.iki() != 14 { ver 4; }
+    değişken dc: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    sonra(A { a: alan(dc) }, q, ch);
+    eğer kanal_al(ch) + dizi_boyut(q) != 13 { ver 5; }
+    ver 42;
+}

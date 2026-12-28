@@ -1,0 +1,35 @@
+// [D-1270] En çok dokuz basamaklı sayının hızlı okuma/yazma yolu, genel yolla aynı sonucu verir.
+// Dokuz/on basamak sınırı, işaret, baştaki sıfır, eksi sıfır ve bozuk yazımlar. Exit: 42
+
+işlev oku(s: metin, n: tam64) -> tam32 {
+    eğer (metin_tam_gecerli(s) == yanlış) veya (metin_tam(s) != n) { yazdir(s); ver 1; }
+    ver 0;
+}
+işlev bozuk(s: metin) -> tam32 {
+    eğer metin_tam_gecerli(s) veya (metin_tam(s) != 0) { yazdir(s); ver 1; }
+    ver 0;
+}
+işlev kesirli(s: metin, beklenen: metin) -> tam32 {
+    eğer (metin_kesirli_gecerli(s) == yanlış) veya (metin_esit(kesirli_metin(metin_kesirli(s)), beklenen) == yanlış) { yazdir(s); ver 1; }
+    ver 0;
+}
+işlev gidis(n: tam64, s: metin) -> tam32 {
+    eğer metin_esit(tam_metin(n), s) == yanlış { yazdir(s); ver 1; }
+    ver oku(s, n);
+}
+işlev main() -> tam32 {
+    değişken h: tam32 = 0;
+    h = h + gidis(0, "0") + gidis(7, "7") + gidis(0 - 7, "-7") + gidis(100, "100");
+    h = h + gidis(999999999, "999999999") + gidis(0 - 999999999, "-999999999");
+    h = h + gidis(1000000000, "1000000000") + gidis(0 - 1000000000, "-1000000000");
+    h = h + gidis(2147483648, "2147483648") + gidis(9223372036854775807, "9223372036854775807");
+    h = h + gidis(0 - 9223372036854775807 - 1, "-9223372036854775808");
+    h = h + oku("+5", 5) + oku("-0", 0) + oku("000000007", 7) + oku("0000000007", 7) + oku("+999999999", 999999999);
+    için s: ["", "-", "+", "+-1", "12a", " 1", "1 ", "123456789a", "123456789 ", "1.0", "9223372036854775808"] { h = h + bozuk(s); }
+    h = h + kesirli("-0", "-0") + kesirli("0", "0") + kesirli("007", "7") + kesirli("999999999", "999999999");
+    h = h + kesirli("-999999999", "-999999999") + kesirli("1000000001", "1000000001") + kesirli("123456789.5", "123456789.5");
+    için s: ["+1", "-", "", "1.", "123456789."] { eğer metin_kesirli_gecerli(s) { yazdir(s); h = h + 1; } }
+    eğer metin_esit(kesirli_metin(999999999.5), "999999999.5") == yanlış { h = h + 1; }
+    eğer h == 0 { ver 42; }
+    ver 7;
+}

@@ -1,0 +1,38 @@
+// Test 21b: D-1235 exprs without (*q9)() call syntax
+yapı N { a: tam64; b: tam64; }
+yapı G<T> { v: T; }
+çeşit C { V(tam64), Yok }
+işlev al<T>(r: &T) -> T { ver *r; }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev ver_pp(p: &&N) -> &&N { ver p; }
+işlev dizi_ref<T>(r: &Dizi<&T>) -> T { ver *((*r)[0]); }
+işlev main() -> tam32 {
+    değişken n = N { a: 8589934592, b: 8589934599 };
+    değişken p = &n;
+    değişken pp = &p;
+    değişken ppp = &pp;
+    değişken q1 = al(kimlik(&p));
+    eğer q1.b != 8589934599 { ver 1; }
+    değişken q2 = al(ver_pp(&p));
+    eğer q2.b != 8589934599 { ver 2; }
+    değişken q3 = al(*ppp);
+    eğer q3.b != 8589934599 { ver 3; }
+    değişken d: Dizi<&&N> = [pp];
+    değişken q4 = al(d[0]);
+    eğer q4.b != 8589934599 { ver 4; }
+    değişken g: G<&&N> = G { v: pp };
+    değişken q5 = al(g.v);
+    eğer q5.b != 8589934599 { ver 5; }
+    değişken q6 = dizi_ref(&[&p]);
+    eğer q6.b != 8589934599 { ver 6; }
+    değişken q7 = al(&(&"merhaba"));
+    eğer (*q7) != "merhaba" { ver 7; }
+    değişken c = C::V(8589934599);
+    değişken q8 = al(&(&c));
+    eşleş *q8 { C::V(x) => { eğer x != 8589934599 { ver 8; } } C::Yok => { ver 9; } }
+    değişken kap: işlev(tam64) -> tam64 = |x: tam64| x + 1;
+    değişken q9 = al(&(&kap));
+    değişken f9 = *q9;
+    eğer f9(8589934592) != 8589934593 { ver 10; }
+    ver 42;
+}

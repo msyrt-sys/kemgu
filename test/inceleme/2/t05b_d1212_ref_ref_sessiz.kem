@@ -1,0 +1,12 @@
+// S4.1b: annotasyonsuz q = al(&p) -> sessiz yanlis deger mi?
+// Beklenen: 42
+yapı N { a: tam64; b: tam64; }
+işlev al<T>(r: &T) -> T { ver *r; }
+
+işlev main() -> tam32 {
+    değişken n = N { a: 8589934592, b: 8589934599 };
+    değişken p: &N = &n;
+    değişken q = al(&p);
+    eğer (q.a != 8589934592) veya (q.b != 8589934599) { ver 1; }
+    ver 42;
+}

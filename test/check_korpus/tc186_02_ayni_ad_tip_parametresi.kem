@@ -1,0 +1,10 @@
+// [D-1269] Metodun `O0`ı gölgeleyen `<T>`si, sonra denetlenen `uygula O1<U>`nun imza karşılaştırmasına sızıyordu (yanlış T049).
+yapı K<T> { genel v: T; }
+özellik Yap<R> { işlev kur(&kendin) -> R; }
+özellik O0<T> { işlev i(&kendin, a: T) -> T; işlev d<T>(kendin) -> tam64 { ver 1; } }
+özellik O1<T> { işlev al(&kendin, p: T) -> tam64; }
+uygula<U: Yap<U>> O1<U> için K<U> { işlev al(&kendin, p: U) -> tam64 { ver 1; } }
+// G320: varsayılan metotlu bir özellikten sonra somut `uygula`.
+özellik Ek<T> { işlev b(&kendin, x: T) -> T; }
+uygula Ek<tam64> için tam64 { işlev b(&kendin, x: tam64) -> tam64 { ver x; } }
+işlev main() -> tam32 { ver 0; }

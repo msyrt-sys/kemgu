@@ -13,19 +13,21 @@ from smp_kahin import bellek, sayac, semboller
 from surec_elf import derle
 
 
+def zincir_elf(w, d, *, arm):
+    kaynak = Path('tests/qemu/surec108.kem')
+    temel = kaynak.with_name('kaynak_omru.kem').read_text(encoding='utf-8')
+    hedef = w/kaynak.name
+    hedef.write_text(temel.split('işlev kullanici_main(')[0]+kaynak.read_text(encoding='utf-8'),
+                     encoding='utf-8')
+    elf = hedef.with_suffix('.elf')
+    derle(d, hedef, elf, arm=arm)
+    return elf.read_bytes()
+
+
 def paket(w, d):
-    dosyalar = {}
-    for kaynak in (Path('tests/qemu/surec108.kem'), Path('test/kullanici/ortamden.kem')):
-        elf = w/kaynak.with_suffix('.elf').name
-        if kaynak.stem == 'surec108':
-            temel = kaynak.with_name('kaynak_omru.kem').read_text(encoding='utf-8')
-            hedef = w/kaynak.name
-            hedef.write_text(temel.split('işlev kullanici_main(')[0]+kaynak.read_text(encoding='utf-8'),
-                             encoding='utf-8')
-            kaynak = hedef
-        derle(d, kaynak, elf, arm=True)
-        dosyalar[elf.name] = elf.read_bytes()
-    return {'bin': dosyalar}
+    elf = w/'ortamden.elf'
+    derle(d, Path('test/kullanici/ortamden.kem'), elf, arm=True)
+    return {'bin': {'surec108.elf': zincir_elf(w, d, arm=True), elf.name: elf.read_bytes()}}
 
 
 def kos(w, img, veri, cpu, n, sec):

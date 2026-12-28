@@ -1,0 +1,12 @@
+// Test 61b: check `değişken a = [1]; değişken p = &a; al(&p)` vs `değişken p: &Dizi<tam32> = &[1]; al(&p)`
+işlev al<T>(r: &T) -> T { ver *r; }
+işlev main() -> tam32 {
+    değişken a = [1];
+    değişken p = &a;
+    değişken q = al(&p);
+    eğer (*q)[0] != 1 { ver 1; }
+    değişken p2: &Dizi<tam32> = &[1];
+    değişken q2 = al(&p2);
+    eğer (*q2)[0] != 1 { ver 2; }
+    ver 42;
+}

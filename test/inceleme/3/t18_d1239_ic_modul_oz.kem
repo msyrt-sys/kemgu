@@ -1,0 +1,16 @@
+// Test 18: D-1239 - trait inside inline module + default method checking + unary minus & modulo & vector & float lit
+modül ic {
+    özellik Cv<T> {
+        işlev c(&kendin) -> T;
+        işlev d(&kendin) -> T { ver kendin.c() + bir(); }
+    }
+}
+yapı M { s: metin; }
+uygula ic::Cv<metin> için M {
+    işlev c(&kendin) -> metin { ver kendin.s; }
+}
+işlev main() -> tam32 {
+    değişken m = M { s: "a" };
+    değişken r = m.d();
+    ver metin_uzunluk(r);
+}

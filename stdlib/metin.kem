@@ -250,6 +250,20 @@ genel işlev bol_metin(s: metin, ayrac: metin) -> Dizi<metin> {
     değişken d = metin_baytlari(s);
     değişken m = metin_uzunluk(ayrac);
     değişken baş = 0;
+    // Bir bayt için önek tablosu ve ara konum dizisi gerekmez.
+    eğer m == 1 {
+        değişken ayraç = metin_bayt(ayrac, 0);
+        değişken i = 0;
+        için b: d {
+            eğer b == ayraç {
+                dizi_ekle(sonuc, metin_baytlardan(d, baş, i - baş));
+                baş = i + 1;
+            }
+            i = i + 1;
+        }
+        dizi_ekle(sonuc, metin_baytlardan(d, baş, i - baş));
+        ver sonuc;
+    }
     için i: metin_eslesmeleri(d, ayrac, yanlış, yanlış) {
         dizi_ekle(sonuc, metin_baytlardan(d, baş, i - baş));
         baş = i + m;
@@ -283,6 +297,15 @@ işlev metin_parca_ekle(d: Dizi<tam8>, s: metin) {
 // İndeks — `alt` alt metninin `s` içindeki ilk BYTE konumu (yoksa hiç).
 // Boş alt -> değer(0). Byte-indeksli (codepoint değil).
 genel işlev indeks(s: metin, alt: metin) -> seçimlik<tam32> {
+    eğer metin_uzunluk(alt) == 1 {
+        değişken aranan = metin_bayt(alt, 0);
+        değişken i = 0;
+        için b: metin_baytlari(s) {
+            eğer b == aranan { ver değer(i); }
+            i = i + 1;
+        }
+        ver hiç;
+    }
     eğer bos_mu(alt) { ver değer(0); }
     değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, doğru, yanlış);
     eğer dizi_boyut(yerler) == 0 { ver hiç; }
@@ -291,6 +314,14 @@ genel işlev indeks(s: metin, alt: metin) -> seçimlik<tam32> {
 
 // Say — `alt` alt metninin örtüşmeyen geçiş sayısı. Boş alt -> 0.
 genel işlev say(s: metin, alt: metin) -> tam32 {
+    eğer metin_uzunluk(alt) == 1 {
+        değişken aranan = metin_bayt(alt, 0);
+        değişken adet = 0;
+        için b: metin_baytlari(s) {
+            eğer b == aranan { adet = adet + 1; }
+        }
+        ver adet;
+    }
     ver dizi_boyut(bul_tum(s, alt));
 }
 
@@ -354,6 +385,16 @@ genel işlev basharf_buyut(s: metin) -> metin {
 // Bul_tüm — `alt` alt metninin TÜM (örtüşmeyen) başlangıç byte indeksleri.
 // `say` ile tutarlı: eşleşince M kadar atlar. Boş alt -> boş dizi.
 genel işlev bul_tum(s: metin, alt: metin) -> Dizi<tam32> {
+    eğer metin_uzunluk(alt) == 1 {
+        değişken aranan = metin_bayt(alt, 0);
+        değişken konumlar: Dizi<tam32> = [];
+        değişken i = 0;
+        için b: metin_baytlari(s) {
+            eğer b == aranan { dizi_ekle(konumlar, i); }
+            i = i + 1;
+        }
+        ver konumlar;
+    }
     ver metin_eslesmeleri(metin_baytlari(s), alt, yanlış, yanlış);
 }
 
@@ -473,6 +514,16 @@ genel işlev sadece_harf_mi(s: metin) -> mantıksal {
 
 // [D-731] son_indeks — `alt`ın SON geçişinin bayt indeksi; boş alt -> uzunluk; yoksa hiç.
 genel işlev son_indeks(s: metin, alt: metin) -> seçimlik<tam32> {
+    eğer metin_uzunluk(alt) == 1 {
+        değişken aranan = metin_bayt(alt, 0);
+        değişken d = metin_baytlari(s);
+        değişken i = dizi_boyut(d);
+        iken i > 0 {
+            i = i - 1;
+            eğer d[i] == aranan { ver değer(i); }
+        }
+        ver hiç;
+    }
     eğer bos_mu(alt) { ver değer(metin_uzunluk(s)); }
     değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, yanlış, doğru);
     değişken n = dizi_boyut(yerler);

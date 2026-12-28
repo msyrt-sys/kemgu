@@ -1,0 +1,6 @@
+kullan ak10_m1;
+kullan ak10_m2;
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [14];
+    ver ak10_m1::cagir(ak10_m2::sp, y, y);
+}

@@ -1,0 +1,20 @@
+// [D-1260] `özellik Ust<X: Cv<..>>`: sınır gövdede kullanılır, `uygula Ust<M>`da sorulur (T030); tipleri denetlenir (T011, T048).
+özellik Cv<T> { işlev c(&kendin) -> T; }
+yapı P { v: tam64; }
+yapı M { s: metin; }
+yapı Z { n: tam32; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula Cv<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+özellik Ust<X: Cv<tam64>> { işlev u(&kendin, x: &X) -> tam64 { ver x.c(); } işlev d(&kendin, x: &X) -> tam32 { ver x.c(); } }
+özellik Iki<X: Cv<tam64>, Y: Cv<metin>> { işlev i(&kendin, x: &X, y: &Y) -> tam64; }
+özellik Bag<T, X: Cv<T>> { işlev b(&kendin, x: &X) -> T { ver x.c(); } }
+özellik Yad<X: Cv<Yok>> { işlev y(&kendin, x: &X); }
+özellik Say<X: Cv<tam32, metin>> { işlev s(&kendin, x: &X); }
+uygula Ust<M> için P {}
+uygula Ust<Z> için M {}
+uygula Iki<M, P> için Z { işlev i(&kendin, x: &M, y: &P) -> tam64 { ver 1; } }
+uygula Bag<metin, P> için Z {}
+uygula<U> Ust<U> için Dizi<U> {}
+uygula<U: Cv<metin>> Ust<U> için seçimlik<U> {}
+uygula<U: Cv<tam64>> Ust<U> için sonuç<U, tam32> {}
+işlev main() -> tam32 { ver 0; }

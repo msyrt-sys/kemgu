@@ -1,0 +1,21 @@
+// Geçerli program: somut yapı S içinde ilgisiz Dizi alanı varken &kendin metodu iki ayrı diziyle
+yapı S { ic: Dizi<tam32>; }
+uygula S {
+    işlev sp(&kendin, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+        eşleş görev_başlat(|| { dizi_yaz(a, 0, 11); ver 1; }) {
+            tamam(h) => {
+                dizi_yaz(b, 0, 22);
+                ver görev_birleştir(h) + b[0];
+            }
+            hata(_) => { ver 0; }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken s = S { ic: [99] };
+    değişken d1: Dizi<tam32> = [0];
+    değişken d2: Dizi<tam32> = [0];
+    değişken r: tam32 = s.sp(d1, d2);
+    eğer (r != 23) veya (d1[0] != 11) veya (d2[0] != 22) { ver 1; }
+    ver 42;
+}

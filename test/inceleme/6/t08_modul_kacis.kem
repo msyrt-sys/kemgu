@@ -1,0 +1,20 @@
+kullan m08_oz_kacis;
+işlev k1<Z: m08_oz_kacis::Yap<Z>>(g: &m08_oz_kacis::G<Z>, kap: &değişken m08_oz_kacis::K<Z>) -> tam32 {
+    değişken n = m08_oz_kacis::N { v: 1 };
+    ver g.koy(&n, kap);
+}
+işlev k2<Z: m08_oz_kacis::Yap<Z>>(g: &m08_oz_kacis::G<Z>) -> Z {
+    değişken n = m08_oz_kacis::N { v: 1 };
+    ver g.ud(&n);
+}
+işlev k3<Z: m08_oz_kacis::Yap<Z>>(g: &m08_oz_kacis::G<Z>, z: &Z) -> Z {
+    değişken n = m08_oz_kacis::N { v: 1 };
+    ver g.al(&n, z);
+}
+işlev k4<Z: m08_oz_kacis::Yap<Z>>(z: Z) -> m08_oz_kacis::G<Z> {
+    değişken n = m08_oz_kacis::N { v: 1 };
+    değişken g = m08_oz_kacis::G { v: z };
+    g.koy2(&n);
+    ver g;
+}
+işlev main() -> tam32 { ver 0; }

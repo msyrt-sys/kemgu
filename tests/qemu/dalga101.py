@@ -44,7 +44,7 @@ def yigin(ad, sabotaj=False):
         assert 'çekirdek durdu' in tani and 'PANIK: gorev yigini tasti' in metin
 
 
-def kanal(ad, u, t, *, yerlesik=False, sabotaj=False):
+def kanal(ad, u, t, *, yerlesik=False, sabotaj=False, maske_olc=False):
     def ayarla(s):
         if yerlesik:
             bas = s.index('işlev d101_gonder(')
@@ -89,6 +89,19 @@ def kanal(ad, u, t, *, yerlesik=False, sabotaj=False):
             s = tek(s, 'kdl_kanal_gonder((k + 8) olarak *tam8, v);',
                     '''eğer kg_oku64(k + 24) > 2 { v = v - v % 2; }
         kdl_kanal_gonder((k + 8) olarak *tam8, v);''')
+        if maske_olc or sabotaj == 'maske':
+            # Zamanlayıcı tam araya girmese de korumasız yazıyı yakala.
+            # x86 RFLAGS.IF=1 veya ARM DAIF.I=0 iken kesme açıktır.
+            acik = '(bayrak&512)!=0' if ad == 'x86' else '(bayrak&128)==0'
+            nokta = ('*hucre = deger;' if yerlesik else
+                     'kdl_kanal_gonder((k + 8) olarak *tam8, v);')
+            kosul = '*pn>2' if yerlesik else 'kg_oku64(k + 24)>2'
+            s = tek(s, nokta, f"""eğer {kosul} {{
+            değişken bayrak: tam64=kg_kesme_sakla();
+            kg_kesme_geri(bayrak);
+            eğer {acik} {{ kem_panik("PANIK: kanal yazarken kesme acik"); }}
+        }}
+        {nokta}""")
         return f'sabit D101_U: tam64={u};\nsabit D101_T: tam64={t};\n'+s
     metin, tani = deney(ad, 'kanal', ayarla, tik=12000)
     if sabotaj == 'sira':
@@ -96,7 +109,8 @@ def kanal(ad, u, t, *, yerlesik=False, sabotaj=False):
         return
     if sabotaj == 'maske':
         assert metin.startswith(f'URETEN {u} ALAN {t}\n')
-        assert tani.startswith('12000 kesmede bitmedi') or re.search(r'kayip=[1-9]', metin)
+        assert (tani.startswith('12000 kesmede bitmedi') or re.search(r'kayip=[1-9]', metin)
+                or ('PANIK: kanal yazarken kesme acik' in metin and 'çekirdek durdu' in tani)), (metin, tani)
         return
     if sabotaj:
         assert not tani and 'kayip=50000 cift=50000' in metin

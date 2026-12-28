@@ -1,0 +1,12 @@
+kullan m_d1244_multi;
+yapı P { v: tam64; }
+yapı Bad { v: tam64; }
+uygula m_d1244_multi::Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula m_d1244_multi::Iki<tam64, metin> için P { işlev a(&kendin) -> tam64 { ver kendin.v; } işlev b(&kendin) -> metin { ver "xy"; } }
+uygula m_d1244_multi::Cv<tam64> için Bad { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula m_d1244_multi::Iki<tam64, tam64> için Bad { işlev a(&kendin) -> tam64 { ver kendin.v; } işlev b(&kendin) -> tam64 { ver 1; } }
+işlev main() -> tam32 {
+    değişken p = P { v: 8589934592 };
+    eğer m_d1244_multi::mf(&p) != 17179869186 { ver 1; }
+    ver 42;
+}

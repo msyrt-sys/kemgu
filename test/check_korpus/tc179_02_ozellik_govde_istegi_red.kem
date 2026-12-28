@@ -1,0 +1,29 @@
+// [D-1239] Özelliğin varsayılan gövdesinin `T`den istediği (`bir()`, `+`, `==`, başka metoda aktarım) `uygula`nın argümanında aranır:
+// somut `uygula`da orada, generic olanda çağrıda. Öncesinde denetim geçiyor, clang düşüyordu.
+yapı A { n: tam32; }
+yapı N { x: tam32; }
+yapı M { x: tam32; }
+yapı G<U> { v: U; }
+özellik Bir<T> { işlev d(&kendin) -> T { ver bir(); } işlev e(&kendin) -> T { ver kendin.d(); } }
+özellik Top<T> { işlev c(&kendin) -> T; işlev iki(&kendin) -> T { ver kendin.c() + kendin.c(); } }
+özellik Es<T> { işlev o(&kendin) -> T; işlev es(&kendin) -> mantıksal { ver kendin.o() == kendin.o(); } }
+özellik Ge<T> { işlev g(&kendin) -> T; işlev ge(&kendin) -> T { ver katla(kendin.g()); } }
+özellik Ik { işlev ik<K>(&kendin, x: K) -> K { ver x + x; } }
+işlev katla<K>(a: K) -> K { ver a + a; }
+uygula Bir<metin> için N {}
+uygula Top<metin> için N { işlev c(&kendin) -> metin { ver "a"; } }
+uygula Es<A> için N { işlev o(&kendin) -> A { ver A { n: 1 }; } }
+uygula Ge<metin> için N { işlev g(&kendin) -> metin { ver "a"; } }
+uygula Ik için N {}
+uygula<U> Bir<U> için G<U> {}
+uygula Bir<metin> için M { işlev d(&kendin) -> metin { ver "a"; } işlev e(&kendin) -> metin { ver "b"; } }
+uygula Ge<tam64> için M { işlev g(&kendin) -> tam64 { ver 4294967296; } }
+işlev kotu(n: N, g: G<metin>) {
+    değişken a = g.e();
+    değişken b = n.ik("a");
+}
+işlev iyi(n: N, m: M, g: G<tam64>) -> tam64 {
+    değişken a: metin = m.d();
+    ver g.e() + n.ik(8589934592);
+}
+işlev main() -> tam32 { değişken t: tam64 = M { x: 1 }.ge(); ver 0; }

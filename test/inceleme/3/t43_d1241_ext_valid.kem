@@ -1,0 +1,12 @@
+// Test 43: D-1241 - VALID call to EXTERNAL module `m_d1241::al_x(&n, m_d1241::H { r: ext })`!
+kullan m_d1241;
+işlev iyi(ext: &m_d1241::N) -> m_d1241::H {
+    değişken n = m_d1241::N { x: 1 };
+    ver m_d1241::al_x(&n, m_d1241::H { r: ext });
+}
+işlev main() -> tam32 {
+    değişken ext = m_d1241::N { x: 8589934599 };
+    değişken h = iyi(&ext);
+    eğer h.r.x == 8589934599 { ver 42; }
+    ver 1;
+}

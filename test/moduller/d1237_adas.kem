@@ -1,0 +1,2 @@
+// [D-1239] `d1237_oz`deki `Cv`nin adaşı; `d`si sayı istemez.
+özellik Cv<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c(); } }

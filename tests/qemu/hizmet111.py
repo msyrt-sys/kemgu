@@ -9,8 +9,9 @@ import shutil
 import socket
 import sys
 from tempfile import TemporaryDirectory
-from threading import Thread
-from time import sleep
+from time import monotonic
+
+from bekle import bekle, konuk_izle
 
 from ag104 import CEKIRDEK, SeriAkis, SurecConsole, boot, cekirdek_derle, derle, imajlar, kabuk_ac, seri_komut
 from arm_kabuk_parite import ISTEM
@@ -53,29 +54,78 @@ def kalici(c):
     return istek
 
 
-def duran(baglanti, istek, yanitlanan):
-    """Yanıtını okumayan istemcinin bekleyen başlığı, ötekiler döngü bölgesini tahliye ettirirken bozulmaz."""
-    # Aradaki tamponlar 10.600 yanıt dolayında dolar. Durmadan biten koşu bir şey ölçmez.
-    n = 15000
-    with baglanti() as c:
-        gonder = Thread(target=c.sendall, args=(b'GET /B.TXT HTTP/1.1\r\nHost: a\r\n\r\n'*n,), daemon=True)
-        gonder.start()
-        once = -1
-        while once != (simdi := yanitlanan()):
-            once = simdi
-            sleep(1)
-        assert 0 < simdi < n, ('bağlantı durmadı', simdi)
-        for i in range(400):
-            istek(i)
-        veri = bytearray()
-        while not veri.endswith(b'kisa') or len(veri) % n or veri.count(b'kisa') < n:
+def toplu(c, p, istek, adet, govde, durdur=None):
+    """İstekler ve cevaplar ayrı TCP parçalarında gelebilir."""
+    kalan = memoryview(istek * adet)
+    veri = bytearray()
+    boy = None
+    c.setblocking(False)
+
+    def gonder():
+        nonlocal kalan
+        if kalan:
+            try:
+                n = c.send(kalan)
+            except BlockingIOError:
+                return
+            assert n > 0
+            kalan = kalan[n:]
+
+    def oku():
+        nonlocal boy
+        gonder()
+        try:
             parca = c.recv(1 << 20)
-            assert parca, ('sunucu bekleyen bağlantıyı kapattı', len(veri))
-            veri += parca
-        gonder.join(30)
-    ilk = veri[:len(veri)//n]
-    assert ilk.startswith(b'HTTP/1.1 200 OK\r\n') and veri == ilk*n, 'bekleyen başlık bozuldu'
-    print(f'{n} sıralı istek ({simdi}. yanıtta durdu) beklerken 400 istek: başlıklar aynı', flush=True)
+        except BlockingIOError:
+            return len(veri)
+        assert parca, ('sunucu bekleyen bağlantıyı kapattı', len(veri))
+        veri.extend(parca)
+        if boy is None:
+            son = veri.find(b'\r\n\r\n')
+            if son >= 0:
+                baslik = veri[:son].split(b'\r\n')
+                assert baslik[0] == b'HTTP/1.1 200 OK'
+                assert b'Content-Length: %d' % len(govde) in baslik
+                boy = son + 4 + len(govde)
+        return len(veri)
+
+    if durdur:
+        gonder()
+        durdur(gonder)
+    bekle('HTTP yanıt baytları', oku, lambda n: boy and n >= adet*boy,
+          surec=p, ilerleme=lambda n: n, aralik=.001)
+    ilk = veri[:boy]
+    assert not kalan and ilk.endswith(govde) and veri == ilk*adet, 'bekleyen başlık bozuldu'
+
+
+def duran(baglanti, istekci, yanitlanan, p):
+    """Başlığı bekletirken diğer bağlantıda 400 tam yanıt al."""
+    n = 15000
+
+    def durdur(gonder):
+        once, son = 0, monotonic()
+
+        def say():
+            nonlocal once, son
+            gonder()
+            k = yanitlanan()
+            assert once <= k < n, ('bağlantı durmadı', k)
+            if k > once:
+                once, son = k, monotonic()
+            return k
+
+        simdi = bekle('HTTP gönderim kuyruğu', say, lambda k: k > 0 and monotonic()-son >= 1,
+                      surec=p, ilerleme=lambda k: k, aralik=.1)
+        # Sunucunun 3000 tıklık boş bağlantı süresi içinde 400 ayrı
+        # gidiş dönüşü bekleme. İlk bağlantıdan hâlâ tek bayt okuma.
+        with istekci() as d:
+            toplu(d, p, b'GET /A.BIN HTTP/1.1\r\nHost: a\r\n\r\n', 400, VERI)
+        assert yanitlanan() == simdi, 'bekleyen yanıt diğer istekler sırasında ilerledi'
+        print(f'{n} sıralı istek ({simdi}. yanıtta durdu) beklerken 400 istek', flush=True)
+
+    with baglanti() as c:
+        toplu(c, p, b'GET /B.TXT HTTP/1.1\r\nHost: a\r\n\r\n', n, b'kisa', durdur)
+    print('Bekleyen başlıklar aynı', flush=True)
 
 
 def arm(w, elf, img):
@@ -106,7 +156,9 @@ def arm(w, elf, img):
         s.bekle(b'HTTP dinliyor 8080\n')
         with baglan(q, 8080) as c:
             olc('ARM64 sunucu ELF', kalici(c), tepe, lambda: sayac(q, w, sim['ael_bos']))
-            duran(lambda: baglan(q, 8080, 4096), kalici(c), lambda: s.seri.read_bytes().count(b'/B.TXT\n'))
+        konuk_izle(s.surec, q.call, s.seri)
+        duran(lambda: baglan(q, 8080, 4096), lambda: baglan(q, 8080),
+              lambda: s.seri.read_bytes().count(b'/B.TXT\n'), s.surec)
         s.yaz(b'\x03')
         s.bekle(b'^C\n'+ISTEM)
         s.komut('ag tcp dinle')

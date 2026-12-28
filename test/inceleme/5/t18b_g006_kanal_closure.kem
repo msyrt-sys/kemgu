@@ -1,0 +1,31 @@
+// G006/DRF008 testi: yapı içinde `kanal<işlev() -> tam64>` üzerinden &n yakalayan kapanış
+yapı N { v: tam64; }
+yapı S { genel ch: kanal<işlev() -> tam64>; }
+
+işlev yolla(s: S, f: işlev() -> tam64) {
+    kanal_gönder(s.ch, f);
+}
+
+işlev kacir(s: S) {
+    değişken n = N { v: 8589934592 };
+    değişken r = &n;
+    yolla(s, || r.v);
+}
+
+işlev ez(d: tam32) -> tam64 {
+    değişken a: tam64 = 11111111111;
+    değişken b: tam64 = 22222222222;
+    eğer d <= 0 { ver a + b; }
+    ver ez(d - 1) + a;
+}
+
+işlev main() -> tam32 {
+    değişken ch: kanal<işlev() -> tam64> = kanal_oluştur(2);
+    değişken s = S { ch: ch };
+    kacir(s);
+    değişken z: tam64 = ez(10);
+    değişken f = kanal_al(ch);
+    eğer f() != 8589934592 { ver 1; }
+    eğer z == 0 { ver 2; }
+    ver 42;
+}

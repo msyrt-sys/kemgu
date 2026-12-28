@@ -1,0 +1,150 @@
+// Bayt frekanslarından Huffman kod uzunluklarını ve toplam bit sayısını hesapla.
+kullan test::ornekler::gunluk122::ortak::*;
+
+işlev frekans(s: metin) -> Dizi<tam32> {
+    değişken f = doldur(256, 0);
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        değişken b = bayt(s, i);
+        dizi_yaz(f, b, f[b] + 1);
+        i = i + 1;
+    }
+    ver f;
+}
+
+// Eşit ağırlıkta daha önce yaratılan düğümü önce al.
+işlev çıkar(a: Dizi<tam32>) -> tam32 {
+    değişken k = -1;
+    değişken i = 0;
+    iken i < dizi_boyut(a) {
+        eğer a[i] > 0 {
+            eğer k < 0 veya a[i] < a[k] {
+                k = i;
+            }
+        }
+        i = i + 1;
+    }
+    ver k;
+}
+
+işlev ağaç(f: Dizi<tam32>) -> Dizi<tam32> {
+    değişken üst = doldur(511, -1);
+    değişken a: Dizi<tam32> = dizi_olustur(511);
+    için n: f {
+        dizi_ekle(a, n);
+    }
+    değişken x = çıkar(a);
+    iken x >= 0 {
+        değişken w = a[x];
+        dizi_yaz(a, x, 0);
+        değişken y = çıkar(a);
+        eğer y < 0 {
+            ver üst;
+        }
+        değişken ata = dizi_boyut(a);
+        dizi_yaz(üst, x, ata);
+        dizi_yaz(üst, y, ata);
+        dizi_ekle(a, w + a[y]);
+        dizi_yaz(a, y, 0);
+        x = çıkar(a);
+    }
+    ver üst;
+}
+
+işlev derinlik(d: Dizi<tam32>, i: tam32) -> tam32 {
+    değişken k = i;
+    değişken n = 0;
+    iken d[k] >= 0 {
+        k = d[k];
+        n = n + 1;
+    }
+    eğer n == 0 {
+        ver 1;
+    }
+    ver n;
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    eğer metin_uzunluk(s) == 0 {
+        ver hata("simge yok");
+    }
+    değişken f = frekans(s);
+    değişken d = ağaç(f);
+    değişken i = 0;
+    değişken bit = 0;
+    değişken tablo: Dizi<metin> = dizi_olustur(256);
+    iken i < 256 {
+        eğer f[i] > 0 {
+            değişken n = derinlik(d, i);
+            bit = bit + n * f[i];
+            dizi_ekle(tablo, metin_birlestir(sayı(i), metin_birlestir(":", sayı(n))));
+        }
+        i = i + 1;
+    }
+    dizi_ekle(tablo, sayı(bit));
+    ver tamam(birleştir(tablo, " "));
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    bildir(istek);
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "abrakadabra");
+    örnek("Tek simge", "aaaaa");
+    örnek("Eşit frekans", "ABCD");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("Bayt frekanslarından Huffman kod uzunluklarını ve toplam bit sayısını hesapla.");
+    yazdir_metin("Her çift bayt:kod_uzunluğu biçimindedir. Son sayı toplam bit sayısıdır.");
+    yazdir_metin("Tek simge için bir bit ayrılır. Başlık maliyeti hesaba katılmaz.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("abrakadabra");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek) > 32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("abrakadabra");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

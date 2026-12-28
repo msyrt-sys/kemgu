@@ -1,0 +1,35 @@
+// [D-1244] Argümanlı özellik sınırı: işlev, yapı, `uygula`, metot sınırı, aktarım; argümansız `X: Cv` eskisi gibi. Beklenen çıkış: 42
+özellik Cv<T> { işlev c(&kendin) -> T; işlev w(&kendin, t: T) -> T; }
+yapı P { x: tam32; }
+yapı M { x: tam32; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver 4294967296; } işlev w(&kendin, t: tam64) -> tam64 { ver t; } }
+uygula Cv<metin> için M { işlev c(&kendin) -> metin { ver "a"; } işlev w(&kendin, t: metin) -> metin { ver t; } }
+yapı G<U> { v: U; }
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } işlev w(&kendin, t: U) -> U { ver t; } }
+yapı K<X: Cv<tam64>> { v: X; }
+yapı S<X> { v: X; }
+özellik Iz { işlev iz(&kendin) -> tam32 { ver 5; } }
+uygula<X: Cv<tam64>> Iz için S<X> {}
+yapı N { x: tam32; }
+uygula N { işlev m<X: Cv<tam64>>(&kendin, x: &X) -> tam64 { ver x.c(); } }
+işlev f<X: Cv<tam64>>(x: &X) -> tam64 { ver x.w(5) + x.c(); }
+işlev z<Z: Iz>(z: &Z) -> tam32 { ver z.iz(); }
+uygula<X: Cv<tam64>> S<X> { işlev al(&kendin) -> tam64 { ver kendin.v.w(6); } }
+işlev aktar<X: Cv<tam64>>(x: &X) -> tam64 { ver f(x); }
+işlev iki<T, X: Cv<T>>(x: &X, t: T) -> tam32 { x.w(t); ver 1; }   // sonucu döndürmek G006 (G289)
+işlev once<X: Cv<T>, T>(x: &X, t: T) -> tam32 { x.w(t); ver 1; }
+işlev acik<X: Cv>(x: &X) -> tam32 { değişken q = x.w(x.c()); ver 1; }
+işlev main() -> tam32 {
+    değişken p = P { x: 3 };
+    değişken m = M { x: 1 };
+    değişken g = G { v: 4294967296 };
+    değişken k: K<P> = K { v: p };
+    değişken s = S { v: p };
+    eğer aktar(&p) != 4294967301 { ver 1; }
+    eğer f(&g) != 4294967301 { ver 2; }
+    değişken n = N { x: 1 };
+    eğer n.m(&p) != 4294967296 { ver 3; }
+    eğer iki(&p, 8589934592 olarak tam64) != 1 { ver 4; }
+    değişken r = (s.al() olarak tam32) + z(&s) + k.v.x + acik(&p) + acik(&m);   // 16
+    ver r + once(&m, "abc") + 25;
+}

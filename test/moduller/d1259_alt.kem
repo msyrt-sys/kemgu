@@ -1,0 +1,11 @@
+// [D-1259] Görev başlatan `f`nin adaşları: iç modülün üyesi, yerel kapanış, parametre. Dışarıya yalnız takma adla (`o::f`) çıkılır.
+kullan d1210_orta olarak o;
+modül ic { genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; } }
+modül dolu { genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver o::f(a, b); } }
+genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver o::f(a, b); }
+genel işlev icten(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver ic::f(a, b); }
+genel işlev doludan(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver dolu::f(a, b); }
+genel işlev parametre(f: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver f[0] + b[0]; }
+genel işlev dongu(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { değişken t: tam32 = 0; için f: a { t = t + f; } ver t + b[0]; }
+genel işlev yerel(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { değişken f = a[0]; ver f + b[0]; }
+genel işlev sonra(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { { değişken f = a[0]; } ver f(a, b); }

@@ -1,0 +1,12 @@
+// Test 4: D-1241 - external module generic Cagir<&N, T> escaping &local
+kullan m_d1241;
+işlev kac() -> m_d1241::H {
+    değişken n = m_d1241::N { x: 8589934592 };
+    değişken c: m_d1241::Cagir<&m_d1241::N, m_d1241::H> = m_d1241::Cagir { f: |z: &m_d1241::N| m_d1241::H { r: z } };
+    ver m_d1241::cagir_sarmal(&n, c);
+}
+işlev main() -> tam32 {
+    değişken h = kac();
+    eğer h.r.x == 8589934592 { ver 42; }
+    ver 1;
+}

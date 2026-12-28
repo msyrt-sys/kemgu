@@ -1,0 +1,7 @@
+// m10_m3.kem: deepest module spawns a task
+genel işlev m3_baslat(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    eşleş görev_başlat(|| { ver a[0]; }) {
+        tamam(g) => { değişken r = görev_birleştir(g); ver r + b[0]; }
+        hata(_) => { ver 0; }
+    }
+}

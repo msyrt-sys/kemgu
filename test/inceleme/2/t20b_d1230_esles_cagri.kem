@@ -1,0 +1,48 @@
+// t20b_d1230_esles_cagri.kem: match on direct expression/call returning secimlik/cesit of &değişken dtam8 + generic Dizi<&değişken T>
+// Beklenen: 42
+yapı S { a: dtam8; b: dtam8; c: dtam8; d: dtam8; }
+çeşit C { A(&değişken dtam8), B }
+işlev ver_opt(r: &değişken dtam8) -> seçimlik<&değişken dtam8> { ver değer(r); }
+işlev ver_ces(r: &değişken dtam8) -> C { ver C::A(r); }
+işlev yaz_dizi<T>(d: Dizi<&değişken T>, v: T) { güvensiz { *d[0] = v; } }
+işlev mk() -> S { ver S { a: 11, b: 200, c: 22, d: 33 }; }
+işlev ok(s: S) -> mantıksal { ver (s.a == 11) ve (s.b == 7) ve (s.c == 22) ve (s.d == 33); }
+
+işlev main() -> tam32 {
+    değişken s1 = mk();
+    eşleş ver_opt(&değişken s1.b) {
+        değer(r) => {
+            eğer (*r) olarak tam64 != 200 { ver 1; }
+            güvensiz { *r = 7; }
+        }
+        hiç => { ver 2; }
+    }
+    eğer ok(s1) == yanlış { ver 3; }
+
+    değişken s2 = mk();
+    eşleş değer(&değişken s2.b) {
+        değer(r) => {
+            eğer (*r) olarak tam64 != 200 { ver 4; }
+            güvensiz { *r = 7; }
+        }
+        hiç => { ver 5; }
+    }
+    eğer ok(s2) == yanlış { ver 6; }
+
+    değişken s3 = mk();
+    eşleş ver_ces(&değişken s3.b) {
+        C::A(r) => {
+            eğer (*r) olarak tam64 != 200 { ver 7; }
+            güvensiz { *r = 7; }
+        }
+        C::B => { ver 8; }
+    }
+    eğer ok(s3) == yanlış { ver 9; }
+
+    değişken s4 = mk();
+    değişken d4: Dizi<&değişken dtam8> = [&değişken s4.b];
+    yaz_dizi(d4, 7);
+    eğer ok(s4) == yanlış { ver 10; }
+
+    ver 42;
+}

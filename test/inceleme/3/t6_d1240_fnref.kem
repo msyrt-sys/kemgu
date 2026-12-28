@@ -1,0 +1,10 @@
+// Test 6: D-1240 - reference to function type mismatch / closure assigned to &tam64 / immutable to &değişken
+işlev f1(x: tam32) -> tam32 { ver x + 1; }
+işlev f2(x: metin) -> tam32 { ver metin_uzunluk(x); }
+işlev main() -> tam32 {
+    değişken a: işlev(tam32) -> tam32 = f1;
+    değişken b: işlev(metin) -> tam32 = f2;
+    değişken q: &işlev(tam32) -> tam32 = &a;
+    q = &b;
+    ver (*q)(10);
+}

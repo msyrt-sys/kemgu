@@ -1,0 +1,28 @@
+// Test 50: D-1236/1237 - default methods on generic enum `E<U>`, nested `G<G<U>>`, `hiç` arg, closure arg, generic caller `f<Z>`
+yapı G<U> { v: U; }
+çeşit E<U> { Var(U), Bos }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+    işlev w(&kendin, t: T) -> T { ver t; }
+    işlev sec(&kendin, o: seçimlik<T>) -> T { eşleş o { değer(v) => { ver v; } hiç => { ver kendin.c(); } } }
+    işlev kap(&kendin, f: işlev(T) -> T) -> T { ver f(kendin.c()); }
+}
+uygula<U> Cv<U> için E<U> {
+    işlev c(&kendin) -> U { eşleş *kendin { E::Var(v) => { ver v; } E::Bos => { ver v_panic(); } } }
+}
+uygula<U> Cv<U> için G<G<U>> {
+    işlev c(&kendin) -> U { ver kendin.v.v; }
+}
+işlev v_panic<U>() -> U { ver v_panic(); }
+işlev main() -> tam32 {
+    değişken e: E<tam64> = E::Var(8589934592);
+    eğer e.d() != 8589934592 { ver 1; }
+    eğer e.sec(hiç) != 8589934592 { ver 2; }
+    eğer e.sec(değer(8589934599)) != 8589934599 { ver 3; }
+    eğer e.kap(|x: tam64| x + 7) != 8589934599 { ver 4; }
+    değişken gg: G<G<tam64>> = G { v: G { v: 8589934592 } };
+    eğer gg.d() != 8589934592 { ver 5; }
+    eğer gg.w(8589934599) != 8589934599 { ver 6; }
+    ver 42;
+}

@@ -1,0 +1,18 @@
+// [D-1244] `Cv<metin>` uygulayan tip modüldeki `Cv<tam64>` sınırlarının hiçbirini karşılamaz.
+kullan d1244_oz;
+yapı M { x: tam32; }
+uygula d1244_oz::Cv<metin> için M { işlev c(&kendin) -> metin { ver "a"; } işlev w(&kendin, t: metin) -> metin { ver t; } }
+işlev z<Z: d1244_oz::Iz>(z: &Z) -> tam32 { ver z.iz(); }
+işlev h<X: d1244_oz::Cv<tam64>>(x: &X) -> tam64 { ver x.w("a"); }
+işlev main() -> tam32 {
+    değişken p = M { x: 1 };
+    değişken g = d1244_oz::G { v: "a" };
+    değişken k: d1244_oz::K<M> = d1244_oz::K { v: p };
+    değişken s = d1244_oz::S { v: p };
+    değişken n = d1244_oz::N { x: 1 };
+    d1244_oz::f(&p);
+    d1244_oz::f(&g);
+    n.m(&p);
+    s.al();
+    ver z(&s);
+}

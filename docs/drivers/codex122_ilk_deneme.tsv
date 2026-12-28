@@ -1,0 +1,41 @@
+program	satır	tanı kodu	neden	kaynak	ayrıntı
+ini	18	P319	benim hatam	değişken sütunlar: Dizi<metin >= [hücre(k.bölüm), hücre(k.anahtar), hücre(k.içerik)];	generic tip argumanlari '>' ile kapanmali
+ini	53	P319	benim hatam	değişken tablo: Dizi<metin >= dizi_olustur(16);	generic tip argumanlari '>' ile kapanmali
+sar	18	P319	benim hatam	değişken d: Dizi<metin >= dizi_olustur(8);	generic tip argumanlari '>' ile kapanmali
+sar	37	P319	benim hatam	değişken satırlar: Dizi<metin >= dizi_olustur(8);	generic tip argumanlari '>' ile kapanmali
+sar	70	P319	benim hatam	değişken sonuçlar: Dizi<metin >= dizi_olustur(8);	generic tip argumanlari '>' ile kapanmali
+sayac	71	P319	benim hatam	değişken alan: Dizi<metin >= [sayı(adet), sayı(n), d.adlar[uzun], d.adlar[sık], sayı(d.adet[sık])];	generic tip argumanlari '>' ile kapanmali
+sayac	76	P319	benim hatam	değişken a: Dizi<metin >= dizi_olustur(16);	generic tip argumanlari '>' ile kapanmali
+sayac	77	P319	benim hatam	değişken b: Dizi<tam32 >= dizi_olustur(16);	generic tip argumanlari '>' ile kapanmali
+takvim	10	P319	benim hatam	değişken sayılar: Dizi<tam32 >= dizi_olustur(dizi_boyut(alanlar));	generic tip argumanlari '>' ile kapanmali
+takvim	39	P319	benim hatam	değişken d: Dizi<tam32 >= [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];	generic tip argumanlari '>' ile kapanmali
+takvim	76	P319	benim hatam	değişken alan: Dizi<metin >= [sayı(sıra), sayı(yıl), sayı(hafta), sayı(gün)];	generic tip argumanlari '>' ile kapanmali
+takvim	82	P319	benim hatam	değişken satırlar: Dizi<metin >= dizi_olustur(8);	generic tip argumanlari '>' ile kapanmali
+defter	17	P046	benim hatam	işlev uygula(h: Hesap, x: tam64) -> Hesap {	ayrılmış sözcük ad olarak kullanılamaz: uygula
+defter	83	P046	benim hatam	h = uygula(h, x);	ayrılmış sözcük ad olarak kullanılamaz: uygula
+stok	52	L013	benim hatam	işlev göster(d: Depo, kâr: tam64) -> metin {	beklenmeyen karakter
+stok	53	L013	benim hatam	değişken satırlar: Dizi<metin> = [tam_metin(kâr)];	beklenmeyen karakter
+stok	68	L013	benim hatam	değişken kâr: tam64 = 0;	beklenmeyen karakter
+stok	88	L013	benim hatam	kâr = kâr + sat(depo, k, -n, f);	beklenmeyen karakter
+stok	92	L013	benim hatam	ver tamam(göster(depo, kâr));	beklenmeyen karakter
+ciz/model	3	P051	belge eksik ya da yanıltıcı	genel özellik Çizilebilir {	'genel' sonrasi tanim bekleniyor
+ciz	3	T040	tanı iletisi anlaşılmaz	kullan test::ornekler::gunluk122::ciz::model::*;	kullan: modul yuklenemedi
+ciz	6	T007	tanı iletisi anlaşılmaz	değişken satırlar: Dizi<metin> = dizi_olustur(şekil.boy());	alan erisimi yapi tipi gerek
+ciz	17	T007	tanı iletisi anlaşılmaz	iken y<şekil.boy() {	alan erisimi yapi tipi gerek
+ciz	20	T007	tanı iletisi anlaşılmaz	iken i<şekil.en() {	alan erisimi yapi tipi gerek
+ciz	21	T007	tanı iletisi anlaşılmaz	sıra = metin_birlestir(sıra, renk(şekil.içinde(i, y)));	alan erisimi yapi tipi gerek
+ciz	38	T002	tanı iletisi anlaşılmaz	ver çiz(Kare {a: a});	tanimsiz sembol
+ciz	41	T002	tanı iletisi anlaşılmaz	ver çiz(Üçgen {a: a});	tanimsiz sembol
+ciz	45	T002	tanı iletisi anlaşılmaz	ver çiz(Dikdörtgen {w: a, h: oku(d[2])});	tanimsiz sembol
+ciz	5	T031	tanı iletisi anlaşılmaz	işlev çiz<T: Çizilebilir>(şekil: T) -> sonuç<metin, metin> {	bilinmeyen ozellik (bound olarak)
+kap/model	10	P010	belge eksik ya da yanıltıcı	ver Halka<T> {veri: d, baş: doldur(1, 0), sınır: n};	ifade bekleniyor
+kap	3	T040	tanı iletisi anlaşılmaz	kullan test::ornekler::gunluk122::kap::model::*;	kullan: modul yuklenemedi
+kap	13	T002	tanı iletisi anlaşılmaz	değişken a = kur(d, n);	tanimsiz sembol
+kap	14	T002	tanı iletisi anlaşılmaz	değişken b = kur(m, n);	tanimsiz sembol
+kap	21	T002	tanı iletisi anlaşılmaz	ekle(a, x);	tanimsiz sembol
+kap	22	T002	tanı iletisi anlaşılmaz	ekle(b, tam_metin(x));	tanimsiz sembol
+kap	28	T002	tanı iletisi anlaşılmaz	eşleş al(a, j) {	tanimsiz sembol
+kap	33	T002	tanı iletisi anlaşılmaz	eşleş al(b, j) {	tanimsiz sembol
+kap	38	T002	tanı iletisi anlaşılmaz	eğer değil metin_esit(t, tam_metin(y)) {	tanimsiz sembol
+kap	41	T002	tanı iletisi anlaşılmaz	dizi_ekle(yanıt, t);	tanimsiz sembol
+kap	40	P220	benim hatam	değer(t) eğer metin_esit(t, tam_metin(y)) => {	esles kolunda '=>' bekleniyor

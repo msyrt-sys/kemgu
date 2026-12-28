@@ -1,13 +1,16 @@
 // Geçmiş kaydı yalnız değişen UTF-8 baytlarını tutar. İmleç konumu da geri yüklenir.
 kullan drivers::duzenle::tampon::{ DuTampon, du_bayt, du_bos, du_ekle, du_ileri, du_geri, du_bas, du_son, du_satir_bas, du_indeks_degistir };
 kullan drivers::uygulama::bul::{ bul_harf };
-kullan drivers::ortak::utf8::{ utf8_coz };
+kullan drivers::ortak::utf8::{ utf8_coz, utf8_birim };
 genel yapı DuAdim { bas: tam32; eski: Dizi<dtam8>; yeni: Dizi<dtam8>; once: tam32; sonra: tam32; ilk_sur: tam64; son_sur: tam64; }
-genel yapı DuGecmis { kayit: Dizi<DuAdim>; ilk: tam32; boy: tam32; konum: tam32; sira: tam64; genel surum: tam64; genel kayitli: tam64; }
+// Bir tuş ya bir skaler ekler ya da siler. Her geçmiş yuvası bu
+// iki yönden yalnız biri için en çok dört baytlık dizisini kullanır.
+yapı DuKisa { bir: Dizi<dtam8>; iki: Dizi<dtam8>; uc: Dizi<dtam8>; dort: Dizi<dtam8>; }
+genel yapı DuGecmis { kisa: Dizi<DuKisa>; bos: Dizi<dtam8>; kayit: Dizi<DuAdim>; ilk: tam32; boy: tam32; konum: tam32; sira: tam64; genel surum: tam64; genel kayitli: tam64; }
 genel sabit DU_GECMIS_SINIRI: tam32 = 128;
 
 genel işlev du_gecmis() -> DuGecmis {
-    ver DuGecmis {kayit:[],ilk:0,boy:0,konum:0,sira:0,surum:0,kayitli:0};
+    ver DuGecmis {kisa:[],bos:[],kayit:[],ilk:0,boy:0,konum:0,sira:0,surum:0,kayitli:0};
 }
 genel işlev du_metin_baytlari(s: metin) -> Dizi<dtam8> {
     değişken b: Dizi<dtam8> = []; değişken i: tam32 = 0;
@@ -43,6 +46,38 @@ genel işlev du_duzelt_sinir(t: &değişken DuTampon,g: &değişken DuGecmis,bas
         // Aynı metin geçmişi ve kayıt durumunu değiştirmez.
         eğer i==n { t.yer=bas+n; ver doğru; }
     }
+    ver du_adim_yaz(t,g,bas,son,eski,b);
+}
+genel işlev du_tus(t: &değişken DuTampon,g: &değişken DuGecmis,bas: tam32,son: tam32,kod: tam32) -> mantıksal {
+    eğer bas<0 veya son<bas veya son>t.boy veya son-bas>4 { ver yanlış; }
+    değişken b: tam64=utf8_birim(kod);
+    değişken n: tam32=son-bas;
+    eğer kod!=0 {
+        eğer b==0 veya n!=0 { ver yanlış; }
+        değişken k: tam64=b;
+        iken k!=0 { n=n+1; k=k>>8; }
+        eğer n>262144-t.boy { ver yanlış; }
+    }
+    eğer n==0 { ver doğru; }
+    // Yeni kayıt, geri alınmış adımı veya en eski adımı geçersiz kılar.
+    değişken yuva: tam32=(g.ilk+g.konum)%DU_GECMIS_SINIRI;
+    iken dizi_boyut(g.kisa)<=yuva {
+        dizi_ekle(g.kisa,DuKisa {bir:[0],iki:[0,0],uc:[0,0,0],dort:[0,0,0,0]});
+    }
+    değişken a: DuKisa=dizi_al(g.kisa,yuva);
+    değişken d: Dizi<dtam8> = a.bir;
+    eğer n==2 { d=a.iki; } değilse eğer n==3 { d=a.uc; } değilse eğer n==4 { d=a.dort; }
+    değişken i: tam32=0;
+    iken i<n {
+        eğer kod==0 { dizi_yaz(d,i,dizi_al(t.veri,bas+i)); }
+        değilse { dizi_yaz(d,i,((b&255) olarak tam32) olarak dtam8); b=b>>8; }
+        i=i+1;
+    }
+    eğer kod==0 { ver du_adim_yaz(t,g,bas,son,d,g.bos); }
+    ver du_adim_yaz(t,g,bas,son,g.bos,d);
+}
+işlev du_adim_yaz(t: &değişken DuTampon,g: &değişken DuGecmis,bas: tam32,son: tam32,eski: Dizi<dtam8>,b: Dizi<dtam8>) -> mantıksal {
+    değişken n: tam32=dizi_boyut(b);
     değişken a: DuAdim = DuAdim {bas:bas,eski:eski,yeni:b,once:t.yer,sonra:bas+n,ilk_sur:g.surum,son_sur:g.sira+1};
     g.boy=g.konum;
     eğer g.boy == DU_GECMIS_SINIRI { g.ilk=(g.ilk+1)%DU_GECMIS_SINIRI; g.boy=DU_GECMIS_SINIRI-1; }

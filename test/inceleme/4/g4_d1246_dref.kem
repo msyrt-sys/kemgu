@@ -1,0 +1,23 @@
+// Dizi<H> ile ama d bir parametre (yerel kap değil!)
+yapı N { v: tam64; }
+yapı H { r: &N; }
+özellik Yap<R> { işlev kur(&kendin, n: &N) -> R; }
+özellik Cv<T> {
+    işlev c(&kendin, n: &N) -> T;
+    işlev d(&kendin, n: &N) -> T { ver kendin.c(n); }
+}
+uygula Yap<H> için H { işlev kur(&kendin, n: &N) -> H { ver H { r: n }; } }
+uygula<U: Yap<U>> Cv<U> için Dizi<U> {
+    işlev c(&kendin, n: &N) -> U { ver kendin[0].kur(n); }
+}
+işlev kotu(d: &Dizi<H>) -> H {
+    değişken n = N { v: 8589934592 };
+    ver d.d(&n);
+}
+işlev main() -> tam32 {
+    değişken dis = N { v: 1 };
+    değişken d: Dizi<H> = [H { r: &dis }];
+    değişken h = kotu(&d);
+    eğer h.r.v == 8589934592 { ver 42; }
+    ver 1;
+}

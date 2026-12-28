@@ -1,0 +1,20 @@
+// İşlev değeri diziyi kanala koyuyor, çağıran diziyi değiştirmeyi sürdürüyor: alıcı gönderilen 1 yerine başka değer görür.
+yapı C3 { f: işlev(Dizi<tam32>) -> tam32; }
+işlev oku(k: kanal<Dizi<tam32>>) -> tam32 {
+    değişken t: tam32 = 0;
+    değişken d = kanal_al(k); değişken i: tam32 = 0; iken i < 3000000 { eğer d[0] != 1 { t = t + 1; } i = i + 1; }
+    yazdir_tam(t);
+    ver t;
+}
+işlev cal(f: işlev(Dizi<tam32>) -> tam32) -> tam32 {
+    değişken d: Dizi<tam32> = [1, 1];
+    değişken r: tam32 = f(d);
+    değişken i: tam32 = 0;
+    iken i < 3000000 { d[0] = i; i = i + 1; }
+    ver r;
+}
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(1);
+    değişken c = |x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; };
+    eşleş görev_başlat(|| oku(k)) { tamam(g) => { değişken z = cal(c); değişken q = görev_birleştir(g); ver z; } hata(e) => { ver 1; } }
+}

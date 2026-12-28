@@ -1,0 +1,16 @@
+// Test 50b: D-1236 - trait default method on nested generic `uygula<U> Cv<U> için G<G<U>>`
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+    işlev w(&kendin, t: T) -> T { ver t; }
+}
+uygula<U> Cv<U> için G<G<U>> {
+    işlev c(&kendin) -> U { ver kendin.v.v; }
+}
+işlev main() -> tam32 {
+    değişken gg: G<G<tam64>> = G { v: G { v: 8589934592 } };
+    eğer gg.d() != 8589934592 { ver 1; }
+    eğer gg.w(8589934599) != 8589934599 { ver 2; }
+    ver 42;
+}

@@ -1,0 +1,31 @@
+// GEÇERLİ karmaşık D-1244: çok parametreli, &, Dizi<T>, iç içe generic, iki sınır, sınırlı yapı, tam64 > 2^33, dtam8
+özellik Cv<T> { işlev c(&kendin) -> T; işlev w(&kendin, t: T) -> T { ver t; } }
+özellik Iki<A, B> { işlev a(&kendin) -> A; işlev b(&kendin) -> B; }
+yapı P { v: tam64; }
+yapı B8 { a: dtam8; b: dtam8; c: dtam8; }
+yapı G<T> { v: T; }
+yapı S<T, X: Cv<T>> { t: T; x: X; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula Iki<tam64, metin> için P { işlev a(&kendin) -> tam64 { ver kendin.v; } işlev b(&kendin) -> metin { ver "ab"; } }
+uygula<T> Cv<Dizi<T>> için G<T> { işlev c(&kendin) -> Dizi<T> { ver [kendin.v]; } }
+uygula Cv<&tam64> için tam64 { işlev c(&kendin) -> &tam64 { ver kendin; } }
+uygula Cv<dtam8> için B8 { işlev c(&kendin) -> dtam8 { ver kendin.b; } }
+işlev f_iki<X: Cv<tam64> + Iki<tam64, metin>>(x: &X) -> tam64 { ver x.c() + x.a() + (metin_uzunluk(x.b()) olarak tam64); }
+işlev f_dz<T, X: Cv<Dizi<T>>>(x: &X) -> T { ver x.c()[0]; }
+işlev f_ref<X: Cv<&tam64>>(x: &X) -> tam64 { ver *x.c(); }
+işlev f_yap<T, X: Cv<T>>(t: T, x: X) -> S<T, X> { ver S { t: t, x: x }; }
+işlev f_b8<X: Cv<dtam8>>(x: &X) -> dtam8 { ver x.w(x.c()); }
+işlev main() -> tam32 {
+    değişken p = P { v: 8589934592 };
+    değişken g = G { v: 8589934593 };
+    değişken n: tam64 = 8589934594;
+    değişken b8 = B8 { a: 11, b: 200, c: 33 };
+    eğer f_iki(&p) != 17179869186 { ver 1; }
+    eğer f_dz(&g) != 8589934593 { ver 2; }
+    eğer f_ref(&n) != 8589934594 { ver 3; }
+    değişken s = f_yap(8589934595 olarak tam64, p);
+    eğer s.t != 8589934595 { ver 4; }
+    eğer f_b8(&b8) != 200 { ver 5; }
+    eğer (b8.a != 11) veya (b8.c != 33) { ver 6; }
+    ver 42;
+}

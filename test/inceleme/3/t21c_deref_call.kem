@@ -1,0 +1,8 @@
+// Test 21c: calling through dereferenced function reference `(*q)(10)` -> --check OK, clang fail?
+işlev ekle(x: tam64) -> tam64 { ver x + 1; }
+işlev main() -> tam32 {
+    değişken f: işlev(tam64) -> tam64 = ekle;
+    değişken q: &işlev(tam64) -> tam64 = &f;
+    eğer (*q)(41) == 42 { ver 42; }
+    ver 1;
+}

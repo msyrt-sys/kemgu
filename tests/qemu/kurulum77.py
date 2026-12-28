@@ -98,9 +98,17 @@ def x86(w):
                 raise ValueError("x86 kabuk yanıtı eksik")
             # C92-001'in kurulum USB'sinde listeyi ve doğrudan çağrıyı karşılaştır.
             liste = kabuk.komut("yardim").split()
-            if not {b"echo", b"masaustu", b"yardim"} <= set(liste) or {b"wc", b"bas", b"head"} & set(liste):
+            if not {b"echo", b"masaustu", b"yardim", b"cat"} <= set(liste) or {b"wc", b"bas", b"head", b"kedi"} & set(liste):
                 raise ValueError(f"USB yardım listesi {liste}")
-            for satir in ("yardim wc", "wc -l /veri/yardim.txt"):
+            # Kedi ELF'i olmadan da yerleşik cat dosya okur ve yardımını gösterir.
+            for satir, beklenen in (("yardim cat", "cat <dosya> içeriği ekrana yazar."),
+                                    ("yaz /ram/kur.txt merhaba", ""),
+                                    ("cat /ram/kur.txt", "merhaba")):
+                veri = kabuk.komut(satir).replace(b"\r\n", b"\n")
+                yanit = veri.rpartition(b"> " + satir.encode() + b"\n")[2]
+                if yanit != (beklenen + ("\n" if beklenen else "") + "KABUK_HAZIR\n").encode():
+                    raise ValueError(f"{satir} yanıtı {veri!r}")
+            for satir in ("yardim kedi", "yardim wc", "wc -l /veri/yardim.txt"):
                 yanit = kabuk.komut(satir).replace(b"\r\n", b"\n")
                 if yanit.count(b"HATA bu imajda yok\n") != 1:
                     raise ValueError(f"USB {satir} {yanit}")
@@ -142,3 +150,5 @@ if __name__ == "__main__":
             pencere_kesitleri(Path(td))
             arm(Path(td))
             x86(Path(td))
+            from sorun109 import dene
+            dene(Path(td).resolve())

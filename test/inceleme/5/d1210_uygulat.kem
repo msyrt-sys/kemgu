@@ -1,0 +1,5 @@
+// [D-1210] İşlev değerini çağırır.
+genel işlev uy(h: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver h(a, b); }
+genel yapı Kutu { genel alan: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32; }
+işlev bos(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }
+genel işlev bosla(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver uy(bos, a, b); }   // modül kendi işlevini de değer olarak verir

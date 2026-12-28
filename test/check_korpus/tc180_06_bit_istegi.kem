@@ -1,0 +1,43 @@
+// [D-1248] Generic gövdedeki bit işlemi çağrı yerinde tamsayı (`&`de vektör de) ister: T028.
+işlev bve<T>(a: T, b: T) -> T { ver a & b; }
+işlev kay<T>(a: T, n: tam32) -> T { ver a << n; }
+işlev kayT<T>(a: T) -> tam32 { ver 1 << a; }
+işlev dg<T>(a: T) -> T { ver ~a; }
+işlev lit<T>(a: T) -> T { ver a & 1; }
+işlev zin<T>(a: T) -> T { ver bve(a, a); }
+işlev bil<T>(a: T) -> T { değişken b = a; b = b & a; ver b; }
+yapı Z<T> { v: T; }
+uygula<T> Z<T> { işlev b(&kendin) -> T { ver kendin.v & kendin.v; } }
+yapı K { n: tam32; }
+çeşit C { A, B }
+özellik O<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c() & kendin.c(); } }
+işlev adas<T>(a: T) { { değişken b = a + a; değişken c = b & 1; } değişken b = 3; }
+uygula O<metin> için K { işlev c(&kendin) -> metin { ver "a"; } }
+işlev ff(a: tam32) -> tam32 { ver a; }
+işlev main() -> tam32 {
+    bve(1.5, 2.5);
+    bve("a", "b");
+    bve([1], [2]);
+    bve(doğru, yanlış);
+    dg(1.5);
+    kay("a", 1);
+    kayT(1.5);
+    lit(2.5);
+    zin("a");
+    bil("a");
+    Z { v: "a" }.b();
+    bve::<kesirli64>(1.0, 2.0);
+    adas(1.5);
+    değişken v: vektör<tam32, 4> = vektor_doldur(6);
+    dg(v);
+    kay(v, 1);
+    değişken w: vektör<kesirli32, 4> = vektor_doldur(1.5);
+    bve(w, w);
+    değişken k = C::A;
+    değişken k1 = -k;
+    değişken k2 = ~k;
+    değişken k3 = k & k;
+    değişken k4 = -ff;
+    değişken k5 = ~ff;
+    ver 0;
+}

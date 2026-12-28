@@ -1,0 +1,30 @@
+// G006 kaçışı: yapı içinde `kanal<&N>` → om_tn_bayrak TK_TIP_KANAL'ı atlıyor, bit 4 kayıp!
+yapı N { v: tam64; }
+yapı S { genel ch: kanal<&N>; }
+
+işlev yolla(s: S, r: &N) {
+    kanal_gönder(s.ch, r);
+}
+
+işlev kacir(s: S) {
+    değişken n = N { v: 8589934592 };
+    yolla(s, &n);
+}
+
+işlev ez(d: tam32) -> tam64 {
+    değişken a: tam64 = 11111111111;
+    değişken b: tam64 = 22222222222;
+    eğer d <= 0 { ver a + b; }
+    ver ez(d - 1) + a;
+}
+
+işlev main() -> tam32 {
+    değişken ch: kanal<&N> = kanal_oluştur(2);
+    değişken s = S { ch: ch };
+    kacir(s);
+    değişken z: tam64 = ez(10);
+    değişken r: &N = kanal_al(ch);
+    eğer r.v != 8589934592 { ver 1; }
+    eğer z == 0 { ver 2; }
+    ver 42;
+}

@@ -1,0 +1,10 @@
+test/stdlib/dalga119/*	calistir_surucu_konak calistir_stdlib_check
+test/olcum/olay112.tsv	calistir_olcum112
+tests/drivers/mk/119-dosya.mk	calistir_surucu_konak calistir_kapi_kayit
+tools/derleme/*119.py	calistir_surucu_konak
+docs/drivers/codex119_*	calistir_belge_baglari
+test/olcum/derleme.py	calistir_derleme_olcum
+test/olcum/sure_taban.json	calistir_derleme_olcum
+test/olcum/deney119.py	calistir_derleme_olcum
+test/olcum/yavas119.c	calistir_derleme_olcum
+test/olcum/esikler.json	calistir_derleme_olcum

@@ -1,0 +1,31 @@
+// [D-1278] Argümandaki literalin içi de sorulur: 14-18 (G006), 21-26 (L002). `koy(W { w: d }, &n)`de `d`, `gonder(K { ch: ch }, d)`de `ch` görünmüyordu.
+yapı N { genel v: tam64; }
+yapı W<T> { genel w: T; }
+yapı K<T> { genel ch: kanal<T>; }
+çeşit C<T> { V(T), B }
+işlev koy(x: W<Dizi<&N>>, r: &N) { dizi_ekle(x.w, r); } işlev koy2(x: Dizi<Dizi<&N>>, r: &N) { dizi_ekle(x[0], r); }
+işlev koy3(x: seçimlik<Dizi<&N>>, r: &N) { eşleş x { değer(d) => { dizi_ekle(d, r); } hiç => {} } }
+işlev koy4(x: C<Dizi<&N>>, r: &N) { } işlev koy5(x: W<Dizi<Dizi<&N>>>, r: &N) { dizi_ekle(x.w[0], r); }
+işlev g1(k: K<Dizi<tam32>>, d: Dizi<tam32>) { değişken _ = kanal_gönder(k.ch, d); } işlev g2(k: Dizi<kanal<Dizi<tam32>>>, d: Dizi<tam32>) { değişken _ = kanal_gönder(k[0], d); }
+işlev g3(k: C<kanal<Dizi<tam32>>>, d: Dizi<tam32>) { } işlev g4(k: W<K<Dizi<tam32>>>, d: Dizi<tam32>) { değişken _ = kanal_gönder(k.w.ch, d); }
+işlev g5(k: seçimlik<K<Dizi<tam32>>>, d: Dizi<tam32>) { }
+uygula<T> K<T> { işlev yolla(&kendin, d: T) { değişken _ = kanal_gönder(kendin.ch, d); } }
+işlev is(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| a[0]) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } } }
+işlev k1(d: Dizi<&N>) { değişken n = N { v: 1 }; koy(W { w: d }, &n); }
+işlev k2(d: Dizi<&N>) { değişken n = N { v: 1 }; koy2([d], &n); }
+işlev k3(d: Dizi<&N>) { değişken n = N { v: 1 }; koy3(değer(d), &n); }
+işlev k4(d: Dizi<&N>) { değişken n = N { v: 1 }; koy4(C::V(d), &n); }
+işlev k5(d: Dizi<&N>) { değişken n = N { v: 1 }; koy5(W { w: [d] }, &n); }
+işlev dol(f: Dizi<işlev(Dizi<tam32>, Dizi<tam32>) -> tam32>, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver f[0](a, b); }
+
+işlev p1(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) { g1(K { ch: ch }, d); dizi_ekle(d, 1); }
+işlev p2(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) { g2([ch], d); dizi_ekle(d, 1); }
+işlev p3(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) { g3(C::V(ch), d); dizi_ekle(d, 1); }
+işlev p4(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) { g4(W { w: K { ch: ch } }, d); dizi_ekle(d, 1); }
+işlev p5(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) { g5(değer(K { ch: ch }), d); dizi_ekle(d, 1); }
+işlev p6(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) { K { ch: ch }.yolla(d); dizi_ekle(d, 1); }
+// Geçerli: kap bu işlevin kendisinde, literal boş, kanal skaler taşıyor; `[is]` geçicidir, `y` ile `z`yi birleştirmez.
+işlev iyi1() { değişken n = N { v: 1 }; değişken d: Dizi<&N> = []; koy(W { w: d }, &n); koy2([[]], &n); }
+işlev iyi2(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) { g1(K { ch: ch }, d); }
+işlev iyi3() -> tam32 { değişken y: Dizi<tam32> = [1]; değişken z: Dizi<tam32> = [2]; ver dol([is], y, z); }
+işlev main() -> tam32 { ver 0; }

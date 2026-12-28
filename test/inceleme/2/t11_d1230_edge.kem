@@ -1,0 +1,59 @@
+// t11_d1230_edge.kem: D-1230 hard cases — generic K<T> { r: T } annotasyonsuz, generic enum, imported fn/struct, block closure, tekkez, icin+esles
+// Beklenen: 42
+kullan m11_ref;
+yapı S { a: dtam8; b: dtam8; c: dtam8; d: dtam8; }
+yapı K<T> { r: T; }
+çeşit E<T> { A(T), B }
+
+işlev mk() -> S { ver S { a: 11, b: 200, c: 22, d: 33 }; }
+işlev ok(s: S) -> mantıksal { ver (s.a == 11) ve (s.b == 7) ve (s.c == 22) ve (s.d == 33); }
+
+işlev main() -> tam32 {
+    // 1. generic struct K<T> { r: T } with T = &değişken dtam8 (annotasyonsuz!)
+    değişken s1 = mk();
+    değişken k1 = K { r: &değişken s1.b };
+    eğer (*k1.r) olarak tam64 != 200 { ver 1; }
+    güvensiz { *k1.r = 7; }
+    eğer ok(s1) == yanlış { ver 2; }
+
+    // 2. generic enum E<T> with T = &değişken dtam8
+    değişken s2 = mk();
+    değişken e2: E<&değişken dtam8> = E::A(&değişken s2.b);
+    eşleş e2 {
+        E::A(r) => {
+            eğer (*r) olarak tam64 != 200 { ver 3; }
+            güvensiz { *r = 7; }
+        }
+        E::B => { ver 4; }
+    }
+    eğer ok(s2) == yanlış { ver 5; }
+
+    // 3. imported function & struct
+    değişken s3 = mk();
+    güvensiz { *m11_ref::ayni8(&değişken s3.b) = 7; }
+    eğer ok(s3) == yanlış { ver 6; }
+
+    değişken s4 = mk();
+    değişken kp = m11_ref::Kap { r: &değişken s4.b };
+    güvensiz { *kp.r = 7; }
+    eğer ok(s4) == yanlış { ver 7; }
+
+    // 4. block closure returning &değişken dtam8
+    değişken s5 = mk();
+    değişken f = |x: &değişken dtam8| { değişken t = x; ver t; };
+    güvensiz { *f(&değişken s5.b) = 7; }
+    eğer ok(s5) == yanlış { ver 8; }
+
+    // 5. Dizi<seçimlik<&değişken dtam8>> in icin + esles
+    değişken s6 = mk();
+    değişken d6: Dizi<seçimlik<&değişken dtam8>> = [değer(&değişken s6.b)];
+    için o: d6 {
+        eşleş o {
+            değer(r) => { güvensiz { *r = 7; } }
+            hiç => { ver 9; }
+        }
+    }
+    eğer ok(s6) == yanlış { ver 10; }
+
+    ver 42;
+}

@@ -1,0 +1,5 @@
+// m16_m1.kem: trait in module 1
+özellik Cm<T> {
+    işlev cm(&kendin) -> T;
+    işlev dm(&kendin) -> T { değişken a: T = kendin.cm(); ver a; }
+}

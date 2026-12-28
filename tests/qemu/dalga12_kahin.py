@@ -1,5 +1,5 @@
 """OVMF + üç disk. ELF, bölüm kimliği, seri/GOP ve host disk baytları ölçülür."""
-from bekle import BeklemeAsimi, bekle, qmp_baglan, tik_bekle, vcpu_saati
+from bekle import BeklemeAsimi, bekle, qmp_baglan, tik_bekle, konuk_izle
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 from hashlib import file_digest, sha256
@@ -198,6 +198,7 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
                         tid = {c['thread-id'] for c in cpular}
                         assert len(tid) == smp and min(tid) > 0
                         print(f'QMP SMP={smp} thread-id={sorted(tid)}', flush=True)
+                    konuk_izle(proc, q.call, ser)
                     yield q,proc,ser
         finally:
             if proc.poll() is None:
@@ -252,7 +253,7 @@ class Console:
     def __init__(self, w, q, p, ser, *, disk="USB", acilis_cikti=b""):
         self.w, self.q, self.p, self.ser = w,q,p,ser
         try:
-            self.acilis_saati = vcpu_saati(q)
+            self.acilis_saati = p.kemgu_iz[0] if hasattr(p, "kemgu_iz") else konuk_izle(p, q.call, ser)
             bas = time.monotonic()
             ilk_cpu = self.acilis_saati()
             boy=-1

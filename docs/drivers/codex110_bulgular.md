@@ -2,7 +2,7 @@
 
 | Kayıt | Sınıf | Kök | Program |
 |---|---|---|---|
-| C110-001 | DERLEME DÜŞÜYOR | Türkçe yapı adına alan atamasında LLVM tipinin tırnakları eksik | 1 (zamanlayıcı) |
+| C110-001 | KAPANDI (D-1242) | Türkçe yapı adına alan atamasında LLVM tipinin tırnakları eksik | 1 (zamanlayıcı) |
 
 ## C · Standart kitaplık
 
@@ -58,7 +58,7 @@ Ek uyum kapısında Python `cryptography` paketi gerekir.
 |---|---|
 | `k_hata::<tam32, tam32>(n)` çağrısında başarılı tip bağımsız | Kitapta açık tür parametreli biçimi de göster. |
 | `al` tek TCP parçası döndürüyor | Uç örnekte okuma döngüsü veya tek baytlık yanıt kullan. |
-| `Özet` alanına atama | C110-001 kapanana dek örnekte `Ozet` kullanıldı. |
+| `Özet` alanına atama | C110-001 açıkken yazıldığı için örnekte `Ozet` kullanılıyor. C110-001 D-1242 ile kapandı. |
 | `işlev boş(...)` için P046 | Boşluk sınamasını `boşluk_mu` olarak adlandır. |
 | Dosya satırlarını ayırırken tekrar tekrar `metin_kes` | C takibinde bir kez bayt dizisine çevrildi. |
 
@@ -107,9 +107,9 @@ işlev main() -> tam32 {
 }
 ```
 
-Beklenen çıktı 8. `--check` ve `--llvm` başarılı. Clang -O0 ve -O2 alan yazarken
-`getelementptr %Özet` için `expected type` veriyor. Tanım ve okuma `%"Özet"` kullanıyor.
-Tekrar komutu `build/kemgu --llvm test/dilsinama110/acik/C110-001.kem | clang -O0 -x ir -c -o /dev/null -`.
+KAPANDI (D-1242). Beklenen çıktı 8. Öncesinde `--check` ve `--llvm` başarılıydı, Clang -O0 ve -O2 alan yazarken
+`getelementptr %Özet` için `expected type` veriyordu. Tanım ve okuma `%"Özet"` kullanıyordu.
+Tekrar komutu `build/kemgu --llvm test/dilsinama110/C110-001.kem | clang -O0 -x ir -c -o /dev/null -`.
 
 ## E · Kitap
 
@@ -133,8 +133,7 @@ kuruldu. Dizide lineer öğe, işlev bağlamasına yeniden atama, yerel başvuru
 döndürme ve çağrılı sabit üretilmedi. Görev başlatma sonucu açılıp görev beklenir.
 Küçültme geçerli şablonları koruyarak eksenleri temel değerlere döndürür.
 Kök başına sayı yalnız ölçülen örnekler içindir. D'den gelen C110-001
-matristeki 781 örnekten ayrıdır. Koruma ancak aynı Clang tanısını aynı
-işlemde görürse geçer. Örnek düzelirse `KAPANDI, taşı` ile durur.
+matristeki 781 örnekten ayrıdır. D-1242 ile kapandı, kapı artık doğru çıktıyı (8) ister.
 
 Atamayı kaldırma (15 → 2), 64 bit değerin üst bitini silme (17179869196 → 12)
 ve kapanışın UTF-8 metnini değiştirme (4 → 3) ayrı ayrı çıktı farkı verdi.
