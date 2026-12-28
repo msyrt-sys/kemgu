@@ -15,3 +15,4 @@ nokta	gerekçe
 1958842541	İç çağrı çevriminde rt_sessiz açıkken RT003 bilgisi rt_dongu ile üst çağrıya aktarılıyor. İki, üç ve dört işlevli çevrimde asıl kayıt dışarıda.
 122412169	İşlev çağrısı derinlik sınırına iç gezintide ulaşılıyor. rt_sessiz açıkken RT005 kayda geçmiyor. 32, 33 ve 34 çağrıda dış sonuç OK.
 1482635828	Yedek P000 için pozitif hata sayacı ve boş ph_kod birlikte gerekli. ph_ekle sayacı ve kaydı birlikte artırıyor. Üç bozuk girişte de kodlu tanı var.
+1081054956	Kaynağı okunmayan modülün işlevine verilen kapanış (D-1280). Tarama arayüz kipini koşmaz, kaynak hep eldedir. calistir_arayuz ana_d1280_adas ile sınar.
