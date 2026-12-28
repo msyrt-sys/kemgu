@@ -914,6 +914,9 @@ test/cg_korpus/cg_kapanis_donus_tip.kem	=	çalışma	142	boş	[]	-
 test/cg_korpus/cg_kapanis_env_bolge.kem	fd0d643c2cc710028bfbb5e8cf18b04d9eb89a8133387be8cb14eb5e2fcc2630	bölge	-	-	-	{"dizi":"","ortam":"BB"}
 test/cg_korpus/cg_kapanis_env_bolge.kem	=	yapı	-	-	-	{"imza":["lambda_0:i32","lambda_1:i32","lineer_yakalama:i32","main:i32","skaler_yakalama:i32"],"volatile":0}
 test/cg_korpus/cg_kapanis_env_bolge.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_kapanis_gecici.kem	dbec443881e8c7bcb74a5ccd39c03bb84d9c153917f282da9c42efbc8c9b0401	bölge	-	-	-	{"dizi":"GGCC","ortam":"B"}
+test/cg_korpus/cg_kapanis_gecici.kem	=	yapı	-	-	-	{"imza":["kim:ptr","lambda_0:i32","lambda_1:i32","lambda_2:ptr","lambda_3:ptr","lambda_4:{ptr}","lambda_5:i32","lambda_6:ptr","lambda_7:i32","lambda_8:{ptr,ptr}","lambda_9:ptr","main:i32","topla:i32"],"volatile":0}
+test/cg_korpus/cg_kapanis_gecici.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_kapanis_golge.kem	58edd0f25e26ed6331596bf271d7291315c64f2a9be8d2e240809efc206487ed	bölge	-	-	-	{"dizi":"","ortam":"BH"}
 test/cg_korpus/cg_kapanis_golge.kem	=	yapı	-	-	-	{"imza":["f:i32","g:i32","lambda_0:i32","lambda_1:i32","lambda_2:i64","lambda_3:i32","main:i32"],"volatile":0}
 test/cg_korpus/cg_kapanis_golge.kem	=	çalışma	42	boş	[]	-
@@ -1761,6 +1764,7 @@ test/check_korpus/tc200_02_sinir_sayisi_red.kem	d95fe87a6ac762f7b6742e30cda4651b
 test/check_korpus/tc200_03_basvuru_dizisi_red.kem	a36890a525aaf743f0c4205d1b8fcfcc4f6091ade2d7ffd86ade454cc06f8069	tanı	-	-	["T001:13:24","T013:14:26","T001:14:24","T013:15:27","T001:15:25","T001:16:25","T001:17:25","T043:18:28","T043:19:30","T001:20:25"]	-
 test/check_korpus/tc200_04_islev_saklama_red.kem	c194c205de4355854edaefbc90dfcb354df65ff10588fc6de2e08d233ff3c36b	tanı	-	-	["L002:29:167","L002:30:173","L002:31:186","L002:32:181","L002:33:184","L002:34:177","L002:35:164","L002:37:181","L002:38:297","L002:38:358","L002:39:133","L002:40:196","L002:41:218","L002:45:182","L002:46:200","L002:46:205","L002:48:109","L002:50:148","L002:26:114","L002:28:93","L002:36:180"]	-
 test/check_korpus/tc200_05_kapanis_gorev_red.kem	7b2b5e940c52d8d6df519e1dcaac7b61a4a333b0a2c8868d8a737bcd03d081e2	tanı	-	-	["L002:5:94","L002:7:109","L002:8:100"]	-
+test/check_korpus/tc200_06_kapanis_gecici_red.kem	4a25d75cbe569ee924ea1e1eb2a4a747a72e6ff664973140d1f0023b32cb9f56	tanı	-	-	["G006:7:23","G006:8:23","G006:9:23","G006:10:26","G006:11:29","G006:12:30","G006:13:23","G006:14:49","G006:15:46","G006:16:26"]	-
 test/check_korpus/tc20_01_bound.kem	39c6891cfc3102779687f730b25a3dcf8539f8e5cbf4aea8ccabdae7535ed2dc	tanı	-	-	["T030:13:26","T031:16:30","T031:11:15"]	-
 test/check_korpus/tc20_01_t014_lvalue.kem	27208f8dfb2f2e8fdbf93cebdfff013962e514acfa07cfb5a4b903f216a308fc	tanı	-	-	["T014:63:11","T014:73:11"]	-
 test/check_korpus/tc20_02_bound_temiz.kem	41942e2e821543c794ebdac5a3385f184ee02793b7c5f0e88560ca2a67f67b45	tanı	-	-	["OK"]	-
