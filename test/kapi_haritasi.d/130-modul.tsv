@@ -1,0 +1,5 @@
+docs/drivers/codex130/*	calistir_belge_baglari
+test/modulhiz130/*	calistir_kapi_kayit
+tools/derleme/*130*.py	calistir_kapi_kayit
+tests/drivers/mk/130-modul.mk	calistir_kapi_kayit
+otomasyon/chatgpt/codex130_*.md	calistir_belge_baglari
