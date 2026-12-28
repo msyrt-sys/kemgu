@@ -179,5 +179,5 @@ Ortak önkoşullar her ilgili satırda sayılır.
 |---|---:|---:|
 | test_tumu | 356 | 0 |
 | test_surucu_genis | 441 | 287 |
-| test_dayaniklilik | 36 | 10 |
+| test_dayaniklilik | 39 | 10 |
 | Gerekçeli istisna | 94 | 2 |

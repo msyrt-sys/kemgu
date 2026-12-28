@@ -5,7 +5,7 @@ test_dayaniklilik: calistir_masa109_8s
 kapi_sinifi_uzun-x86-qemu: calistir_masa109_8s
 calistir_masa109_8s: export KEMGU_ELF_ONBELLEK := 1
 calistir_masa109_8s: $(D107_ON)
-	@$(D105_PY) tests/qemu/masa108.py --gen 1024 --sure 28800
+	@$(D105_PY) tests/qemu/saat115.py --dakika 480
 
 .PHONY: calistir_usb109 calistir_arm_yanki109
 test_dayaniklilik: calistir_usb109 calistir_arm_yanki109
@@ -71,3 +71,5 @@ lint109:
 	@git diff --check origin/main -- tests/qemu/*109* tests/drivers/mk/109-* test/kapi_haritasi.d/109-* docs/drivers/codex109_* tools/kosucu/genis109.py
 	@python3 -B -Werror -c 'import sys, pathlib; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' tests/qemu/*109.py tools/kosucu/genis109.py
 endif
+
+include tests/drivers/mk/115-masa.mk

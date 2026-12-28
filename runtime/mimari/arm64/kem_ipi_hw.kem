@@ -1,4 +1,4 @@
-// 0: boştaki AP'yi uyandırma (işleyicisi yalnız EOI yazar), 1: çağrı, 2: yanıt, 3: duruş. Her hedefin gelen kutusunda tek yayımlayıcı
+// 0: AP veya BSP'yi uyandırma (işleyicisi yalnız EOI yazar), 1: çağrı, 2: yanıt, 3: duruş. Her hedefin gelen kutusunda tek yayımlayıcı
 // olmasını hedef kilidi sağlar. Yanıt işleyicisi kilit almaz.
 çıplak işlev kas_ipi_kur(p: tam64) -> mantıksal {
     değişken banka: tam64 = kgic_dist;
