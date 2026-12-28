@@ -62,10 +62,10 @@ işlev fsy_fat_asama(s: &değişken FatSektor,p: Dizi<FatDegisiklik>,k: tam64,v:
     }
     ver tamam(doğru);
 }
-işlev fsy_zincir(s: &değişken FatSektor,ilk: tam64) -> sonuç<Dizi<tam64>,metin> {
+işlev fsy_zincir(s: &değişken FatSektor,ilk: tam64,sinir: tam32) -> sonuç<Dizi<tam64>,metin> {
     değişken sonuc: Dizi<tam64> = [];
     değişken k: tam64 = ilk;
-    iken dizi_boyut(sonuc) < 128 {
+    iken dizi_boyut(sonuc) < sinir {
         için eski: sonuc { eğer eski == k { ver hata("FAT dongu"); } }
         eşleş fsy_fat_oku(s,k) { hata(e) => { ver hata(e); } tamam(n) => {
             dizi_ekle(sonuc,k);
@@ -77,7 +77,7 @@ işlev fsy_zincir(s: &değişken FatSektor,ilk: tam64) -> sonuç<Dizi<tam64>,met
     ver hata("FAT zincir siniri");
 }
 işlev fsy_dizin(s: &değişken FatSektor,k: tam64) -> sonuç<DizinParcasi,metin> {
-    eşleş fsy_zincir(s,k) { hata(e) => { ver hata(e); } tamam(xs) => {
+    eşleş fsy_zincir(s,k,128) { hata(e) => { ver hata(e); } tamam(xs) => {
         değişken v: Dizi<dtam8> = []; değişken ls: Dizi<tam64> = [];
         için c: xs {
             değişken l: tam64 = kume_sektoru(s.bpb,c);
@@ -300,7 +300,7 @@ işlev fsy_kayit_sil(s: &değişken FatSektor,d: DizinParcasi,k: FatKayit,klasor
     }
     değişken serbest: Dizi<tam64> = [];
     eğer k.ilk != 0 {
-        eşleş fsy_zincir(s,k.ilk) { hata(e) => { ver hata(e); } tamam(xs) => { serbest=xs; } }
+        eşleş fsy_zincir(s,k.ilk,2048) { hata(e) => { ver hata(e); } tamam(xs) => { serbest=xs; } }
     } değilse eğer k.boyut != 0 { ver hata("FAT bozuk zincir"); }
     değişken p: Dizi<FatDegisiklik> = [];
     değişken i: tam32 = k.bas;
@@ -328,7 +328,6 @@ işlev fsy_sil(s: &değişken FatSektor,ust: tam64,ad: metin,klasor: mantıksal,
 // Yeni zincir dizin kaydına bağlanana kadar eski dosya erişilebilir kalır.
 // Eski zincir ve FSInfo, yayınlanan dizin kaydının ardından yazılır.
 işlev fsy_degistir(s: &değişken FatSektor,ust: tam64,ad: metin,veri: Dizi<dtam8>,yedek: tam32,ipucu: tam64,z: FatZaman) -> sonuç<Dizi<FatDegisiklik>,metin> {
-    eğer dizi_boyut(veri) > 65536 { ver hata("dosya siniri"); }
     eşleş fsy_dizin(s,ust) { hata(e) => { ver hata(e); } tamam(d) => {
     eşleş fsy_kayitlar(s,d) { hata(e) => { ver hata(e); } tamam(xs) => {
         değişken i: tam32=imaj_ad_sec(xs,ad);
@@ -341,7 +340,7 @@ işlev fsy_kayit_degistir(s: &değişken FatSektor,d: DizinParcasi,k: FatKayit,v
     eğer (k.ozellik&16) != 0 { ver hata("dosya degil"); }
     değişken eski: Dizi<tam64> = [];
     eğer k.ilk != 0 {
-        eşleş fsy_zincir(s,k.ilk) { hata(e) => { ver hata(e); } tamam(xs) => { eski=xs; } }
+        eşleş fsy_zincir(s,k.ilk,2048) { hata(e) => { ver hata(e); } tamam(xs) => { eski=xs; } }
     } değilse eğer k.boyut != 0 { ver hata("FAT bozuk zincir"); }
     değişken kb: tam32 = s.bpb.kume_sektor*512;
     değişken n: tam32 = (dizi_boyut(veri)+kb-1)/kb;
@@ -377,6 +376,15 @@ genel işlev fat_yaz_plan(s: &değişken FatSektor,yol: metin,islem: FatYazIslem
     ver fat_yaz_plan_saat(s,yol,islem,fat_zaman_varsayilan());
 }
 genel işlev fat_yaz_plan_saat(s: &değişken FatSektor,yol: metin,islem: FatYazIslem,z: FatZaman) -> sonuç<Dizi<FatDegisiklik>,metin> {
+    ver fsy_plan(s,yol,islem,z,65536);
+}
+// ARM akışı var olan dosyayı en çok 1 MiB ile değiştirir. 512 baytlık
+// kümelerde bu zinciri sonradan silebilmek için 2048 giriş gerekir.
+genel işlev fat_akis_plan(s: &değişken FatSektor,yol: metin,islem: FatYazIslem,akis: mantıksal) -> sonuç<Dizi<FatDegisiklik>,metin> {
+    eğer değil akis { ver fat_yaz_plan(s,yol,islem); }
+    ver fsy_plan(s,yol,islem,fat_zaman_varsayilan(),1048576);
+}
+işlev fsy_plan(s: &değişken FatSektor,yol: metin,islem: FatYazIslem,z: FatZaman,sinir: tam32) -> sonuç<Dizi<FatDegisiklik>,metin> {
     // -1 eksik yok; LBA 0 da yeniden deneme talebi olabilir.
     s.gerekli=-1;
     eğer s.bpb.sektor_bayt != 512 veya s.bpb.fat_sayisi != 2 veya s.bpb.fsinfo < 1 veya s.bpb.fsinfo >= s.bpb.ayrilmis veya s.bpb.kume_sayisi > 268435444 veya s.bpb.fat_sektor*128 < s.bpb.kume_sayisi+2 { ver hata("FAT32 yazma geometrisi"); }
@@ -396,7 +404,7 @@ genel işlev fat_yaz_plan_saat(s: &değişken FatSektor,yol: metin,islem: FatYaz
         eşleş fsy_ebeveyn(s,xs) { hata(e) => { ver hata(e); } tamam(ust) => {
             eşleş islem {
                 FatYazIslem::Yaz(v) => { ver fsy_olustur(s,ust,ad,v,yanlış,yedek,ipucu,z); }
-                FatYazIslem::Degistir(v) => { ver fsy_degistir(s,ust,ad,v,yedek,ipucu,z); }
+                FatYazIslem::Degistir(v) => { eğer dizi_boyut(v)>sinir { ver hata("dosya siniri"); } ver fsy_degistir(s,ust,ad,v,yedek,ipucu,z); }
                 FatYazIslem::DizinOlustur => { değişken bos: Dizi<dtam8> = []; ver fsy_olustur(s,ust,ad,bos,doğru,yedek,ipucu,z); }
                 FatYazIslem::DosyaSil => { ver fsy_sil(s,ust,ad,yanlış,yedek,ipucu); }
                 FatYazIslem::DizinSil => { ver fsy_sil(s,ust,ad,doğru,yedek,ipucu); }

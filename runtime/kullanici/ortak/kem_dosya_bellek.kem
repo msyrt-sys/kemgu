@@ -1,0 +1,15 @@
+// Derleyici aracının salt okunur, belleğe yüklenmiş dosyaları.
+çıplak işlev kdl_dosya_bayt_oku(h: tam64) -> tam32 {
+    eğer h == 0 { ver 0-2; }
+    değişken y: tam64 = kem_tut_acik(h);
+    değişken i: tam64 = kem_tut_al(y+24);
+    eğer i >= kem_tut_al(y+16) { ver 0-1; }
+    değişken b: *dtam8 = (kem_tut_al(y+8)+i) olarak *dtam8;
+    kem_tut_koy(y+24,i+1);
+    ver (*b) olarak tam32;
+}
+çıplak işlev kdl_dosya_kapat(h: tam64) {
+    eğer h == 0 { ver; }
+    değişken y: tam64 = kem_tut_acik(h);
+    kem_tut_koy(y,(h&0xffffffff)+1);
+}

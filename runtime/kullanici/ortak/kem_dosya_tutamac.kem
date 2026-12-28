@@ -1,8 +1,7 @@
 // [D-1205] Kullanıcı ELF'inin dosya tutamacı: (yuva sırası << 32) | nesil, kdl_runtime.c ile aynı düzen. Açık yuvanın nesli
-// tektir; kapatılmış tutamaç kullanılırsa panik. 0 geçersiz tutamaçtır. Yalnız okuma kipi vardır: dosya açılırken belleğe
-// alınır. Tablo sabittir; dolunca `dosya_ac` 0 döner.
+// tektir; kapatılmış tutamaç kullanılırsa panik. 0 geçersiz tutamaçtır. Tablo sabittir; dolunca `dosya_ac` 0 döner.
 sabit KEM_TUT_ADET: tam64 = 16;
-sabit KEM_TUT_BOY: tam64 = 32;            // nesil, içerik adresi, boy, konum
+sabit KEM_TUT_BOY: tam64 = 32;            // nesil, veri adresi/belirteç, boy/kip, konum/tampon
 sabit KEM_TUT_SON: tam64 = 0xfffffffe;    // nesli dolan yuva bir daha verilmez
 küresel değişken kem_tut_tablo: tam64 = 0;
 
@@ -44,17 +43,3 @@ küresel değişken kem_tut_tablo: tam64 = 0;
     ver y;
 }
 çıplak işlev kdl_dosya_gecerli(h: tam64) -> mantıksal { ver kem_tut_yer(h) != 0; }
-çıplak işlev kdl_dosya_bayt_oku(h: tam64) -> tam32 {
-    eğer h == 0 { ver 0-2; }
-    değişken y: tam64 = kem_tut_acik(h);
-    değişken i: tam64 = kem_tut_al(y+24);
-    eğer i >= kem_tut_al(y+16) { ver 0-1; }
-    değişken b: *dtam8 = (kem_tut_al(y+8)+i) olarak *dtam8;
-    kem_tut_koy(y+24,i+1);
-    ver (*b) olarak tam32;
-}
-çıplak işlev kdl_dosya_kapat(h: tam64) {
-    eğer h == 0 { ver; }
-    değişken y: tam64 = kem_tut_acik(h);
-    kem_tut_koy(y,(h&0xffffffff)+1);
-}

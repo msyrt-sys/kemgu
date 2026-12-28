@@ -17,3 +17,11 @@
 - Onarımdan önce hızlandırılmış konukta 500'er tur arayla 99, 99, 99, 100, 100, 100, 101, 101, 101, 102, 102 blok. Eski sürücüyü kullanan negatif kontrol üçüncü büyümede de aynı sızıntıyı gösterdi, eşitlik doğrulaması kırmızı. Onarımdan sonra 11 örneğin tamamında 98 blok ve 44.312 bayt.
 - ARM64 gerçek HTTP 300 ısınma artı 5.000 yanıt, 76,27 sn. Tepe sürekli 1.079.522.368 ve tahliye 23 → 407. x86 tek tek 5.000 yanıtta tepeden başlangıç çıkarılınca 16.288.128 bayt sabit. Kalıcı kapı ardışık istekleri toplu veriyor.
 - 13.46 · RAM taşıma ve eski liste sınaması dahil konak doğrulaması geçti. `make -k -j2 test_secili TABAN=412f6eee` RAM testini eşleyemeyince tam takımı seçti. Koruma bu takımı başlamadan durdurdu (77). RAM testine kendi kapısının eşlemesi eklendi.
+- `make -j1 calistir_bm_x86_ramdisk` geçti (8 dk 17 sn). mdir kurulu değildi, LFN denetimi fsck.fat ve yerel okuyucudan geçti. Dolu /ram kopyası beklenen çerçeve sınırıyla reddedildi.
+
+## C. Parçalı G/Ç
+
+- İlk ARM64 denemesinde 100.000 baytın tamamını yedi yazma çağrısı aldı. Sonlandırma -27 döndürdü. FAT planının 64 KiB sınırı ile 128 kümelik zincir sınırını buldum. Yeni akış yolu 1 MiB ile sınırlı, normal yazma ve dizin tavanları aynı. ext4 iki mimaride salt okunur.
+- Araç ELF'leri aynı nesil tablosunu kullanıyor. Önceden belleğe alınmış kaynak dosyaları için eski okuma yolu ayrıldı. Sıradan ELF'ler iki mimaride aynı dosya çalışma zamanını alıyor. İlk Dalga 53 tekrarında bir önceki birleşik çekirdekte FAT yordamının eski çağrısı kaldığından T010 görüldü. Güncel ARM birleşimiyle yeniden koşuldu.
+- `make -k -j2 test_secili TABAN=412f6eee` ilkinde eski ARM betiğinin eşlemesi eksikti. Eşleme eklendi. 13.58'de ikinci koşum bayat sürücü haritası yüzünden tam takıma yöneldi. İkisinde de koruma 77 ile durdurdu. 13.53'te paylaşım, kayıt, kapsam ve lint117 geçti.
+- 13.59 · `make -k -j1 calistir_dosya_parca117 calistir_masa_eslik117` ilk kapısı geçti. Altı dosya sistemi ve mimari birleşimi 42 döndürdü. İki yöntemde de her 1 MiB için 65 okuma ve toplam 69 dosya çağrısı. Üçer ölçümün ortancası ARM64 4,80 ve 3,02 ms, x86_64 118,74 ve 52,88 ms. Toplam komut yerine ELF içindeki iki seri işaret arasını ölçtüm.
