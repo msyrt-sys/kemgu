@@ -7114,3 +7114,4 @@
 - [ ] G370 [S] (KABUL sonrası üretim reddi, eski, inceleme 12 p42; G274'ün açık ucu): `f = || { değişken z = 1; ver bir(); }`, sonra metin dönüşlü işlevde `ver f()`: `--check` geçer, clang reddeder. Blok gövdeli kapanışın dönüşü tipsiz kalıyor.
 - [ ] G371 [S] (KABUL sonrası üretim reddi, eski, inceleme 12 p51/p52): `f(&G { v: 42 })` (`X: Cv<tam64>`, yalnız `G<tam64>` uygular) T030 almıyor; `f(G { v: 42 })`, `f(&g)`, `f(p)` alıyor. Sınır denetimi `&` altındaki literali jokerle soruyor.
 - [ ] G372 [S] (YANLIŞ RET, eski, inceleme 9 p32): `G { a: 1 + 2, b: x }.al_b()` (x: tam64) T001, `C::V(1 + 2, x)` M004; `a: 42` ve `[1 + 2, x]` kabul. Ayrıca `g([&K { w: ch }])` (Dizi<&K<tam64>>) T001, `k = K {..}; g([&k])` kabul.
+- 2026-12-28 D-1311 (ölçüm): `esikler.json` `kabuk_check` 99000 → 92900 KiB (kabuk birleşik kaynağında `--check` tepe belleği beş koşuda 90064..90208; +%3 pay; D-1297 sonrası).
