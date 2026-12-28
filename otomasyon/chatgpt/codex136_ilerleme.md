@@ -88,3 +88,17 @@ girdide belleğin hiç artmadığını göstermiyor. Paylaşımlı makinede
 geçen süre yükten etkilenir. İşlemci süresi ortancası üç girdide de
 artmadı. İlk taslaktaki çekirdekleri serbest ölçüm ve iki olumlu girdide
 16 çiftlik deneme, son yama için yukarıdaki ölçüme katılmadı.
+
+## Kapanış
+
+İlk calistir_uretilenler kontrolü tools/kapi/surucu_kapilari.tsv ve
+belgeler/KAPI_YUZEY_HARITASI.md için bayat çıktı bildirdi. Üreticinin
+yazacağı yol kümesini bu iki haritayla sınırladım. Sürücü tablosuna
+eklenen kapılar gunluk_masa127 ve gunluk_konak127. Yalnız üretilen
+haritalar son ayrı commit'te yer alıyor.
+
+Son make -j2 calistir_uretilenler calistir_kapi_kayit calistir_kapi_kapsam
+calistir_belge_baglari lint koşumu geçti. 65 türev güncel. Sekiz yama
+için git apply --check ve 638b0804 tabanına göre git diff --check geçti.
+Kapsam denetiminde görev dışı dosya yok. Dal değişmedi, birleştirme,
+push ve PR yapılmadı.
