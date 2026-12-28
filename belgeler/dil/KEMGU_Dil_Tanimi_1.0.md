@@ -752,6 +752,7 @@ alıcının tipine göre seçilir. `K<tam64>` için tanımlanan yöntem başka
 tiplerini kapsar; ondaki bir adı `uygula K<tam64>` yeniden tanımlayamaz (T024).
 Varsayılan gövde aynı özelliğin diğer yöntemlerini `kendin` üzerinden çağırabilir.
 `&S` üzerinden değer alan bir `kendin` yöntemi çağrılırsa alıcı kopyalanır.
+`kendin` değerini tüketmeyen varsayılan gövdeyi lineer yapı devralamaz (L001).
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1155,6 +1156,7 @@ Dönen başvuru, gösterebileceği yerlerin en kısa ömrünü aşamaz (G006).
 Lineer olmayan çeşit, `seçimlik` ve `sonuç` değerlerinde yapı yükü kopyalanır.
 Dinamik dizi atamada, yapı alanında ve bu yüklerde öğeleri ve boyu paylaşır.
 Bir metin değişkenine yeni değer atamak eski metni değiştirmez.
+Kapanışın döndürdüğü kaba konan başvuru, kapanışın yakaladığı kaba konmuş sayılır (G006).
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1235,6 +1237,9 @@ yapının kendisini lineer yapar.
 Lineer öğe diziye konamaz. Lineer alan için `yapı tekkez` gerekir.
 Lineer yük taşıyan `seçimlik` ve çeşit de lineerdir.
 Yalnız `ve` ya da `veya` işleminin sağında tüketilen değer L005 verir.
+Lineer değer tüketen kapanış da lineerdir, düz `işlev` tipine verilemez (LC001).
+Lineer değer sıradan bir tip parametresine verilemez (LR002).
+Lineer alanı okuyup sonucunu atmak L001 verir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1273,6 +1278,7 @@ reddedilir, değilse çalışma zamanında atılır. `geri_al(y)` yetkiyi tüket
 `imha(y)` da tüketir ama yetkiyi iptal etmez, yalnız bırakır. `bölge_al` bellek
 yetkisi, öğe sayısı ve beklenen ham işaretçi tipi ister.
 `geri_al` önceki tahsisi serbest bırakmaz, adresin ömrünü bölge belirler.
+Eksi öğe sayısında ve yer kalmayınca `bölge_al` panik verir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1541,6 +1547,7 @@ ister. Dinamik tahsis, döngü, özyineleme ve sıradan işlev çağrısı
 reddedilir. Yerel bir adla çağrılan işlev, metin karşılaştırması ve
 değeri tahsis isteyen `sabit` de reddedilir. İç assembly için çevrim maliyeti gerekir. Hesap hedefe
 bağlıdır. Bir işlemcide geçen duvar saatini belirtmez.
+Çağrılan yöntem de alıcının tipinde `gerçekzamanlı` olmalıdır, tip parametresinin yöntemi reddedilir (RT005).
 
 <!-- kos cikis=0 -->
 ```kemgu

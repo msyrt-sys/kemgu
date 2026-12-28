@@ -1,0 +1,21 @@
+// [D-1378] Gerçekzamanlı yöntem çağrılabilir: kendi tipinden, generic örnekten, özellikten, devralınan gövdeden. Adaş serbest işlev karışmaz.
+yapı S { x: tam32; }
+yapı K<T> { v: T; }
+özellik O { işlev o(&kendin) -> tam32; gerçekzamanlı işlev v(&kendin) -> tam32 { ver h(); } }
+uygula S {
+    gerçekzamanlı işlev f(&kendin) -> tam32 { ver kendin.x + h(); }
+    gerçekzamanlı işlev iki(&kendin) -> tam32 { ver kendin.f() + kendin.f(); }
+    gerçekzamanlı işlev h(&kendin) -> tam32 { ver h(); }
+}
+uygula O için S { gerçekzamanlı işlev o(&kendin) -> tam32 { ver 3; } }
+uygula O için tam32 { gerçekzamanlı işlev o(&kendin) -> tam32 { ver 4; } }
+uygula K<tam32> { işlev k(&kendin) -> tam32 { iken doğru { ver 9; } ver 0; } }
+uygula K<tam64> { gerçekzamanlı işlev k(&kendin) -> tam32 { ver 5; } }
+işlev f() -> tam32 { değişken i: tam32 = 0; iken i < 9 { i = i + 1; } ver i; }
+gerçekzamanlı işlev h() -> tam32 { ver 1; }
+gerçekzamanlı işlev g(s: S, k: K<tam64>) -> tam32 { değişken a: tam32 = 7; ver s.iki() + s.h() + s.o() + s.v() + a.o() + k.k(); }
+işlev main() -> tam32 {
+    değişken s: S = S { x: 8 };
+    değişken k: K<tam64> = K { v: 1 };
+    ver g(s, k) + f() + 1;
+}

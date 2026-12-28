@@ -1,0 +1,28 @@
+// [D-1377] Geçerli ikiz: kap da öğe de aynı çerçevededir, kap yenidir ya da konan başvuru çağırandan gelir.
+yapı N { v: tam64; }
+yapı H { f: işlev() -> Dizi<&N>; }
+işlev koy(d: Dizi<&N>, r: &N) { dizi_ekle(d, r); }
+işlev koyf(f: işlev() -> Dizi<&N>, r: &N) { dizi_ekle(f(), r); }
+işlev yeni() -> Dizi<&N> { ver []; }
+işlev aktar(d: Dizi<&N>, r: &N) { değişken f = || d; koy(f(), r); }
+işlev bak(f: işlev() -> tam32, r: &N) -> tam64 { ver (f() olarak tam64) + r.v; }
+işlev boy(d: Dizi<&N>) -> tam64 { değişken n = N { v: 3 }; değişken f = || dizi_boyut(d); ver bak(f, &n); }
+işlev donen(d: Dizi<&N>) -> Dizi<&N> { değişken f = || d; ver f(); }
+işlev skaler(d: Dizi<tam64>) { değişken n: tam64 = 4; değişken f = || d; dizi_ekle(f(), n); }
+işlev main() -> tam32 {
+    değişken d: Dizi<&N> = [];
+    değişken a = N { v: 1 }; değişken b = N { v: 2 }; değişken c = N { v: 3 }; değişken e = N { v: 4 }; değişken k = N { v: 5 }; değişken m = N { v: 6 };
+    değişken f = || d;
+    koy(f(), &a); koyf(f, &b); aktar(d, &c);
+    değişken h = H { f: f };
+    koy(h.f(), &e);
+    dizi_ekle(donen(d), &k);
+    değişken y = yeni;
+    değişken q = y();
+    dizi_ekle(q, &m);
+    değişken s: Dizi<tam64> = [];
+    skaler(s);
+    değişken t: tam64 = boy(d) + q[0].v + s[0];
+    için x: d { t = t + x.v; }
+    ver (t + 9) olarak tam32;
+}

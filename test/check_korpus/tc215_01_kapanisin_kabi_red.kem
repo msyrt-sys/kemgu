@@ -1,0 +1,33 @@
+// [D-1377] Kapanış yakaladığı kabı döndürür: o kaba konan yerel adres de kapsamını aşar. `f = || d; koy(f(), &n)` sessizce asılı başvuru bırakıyordu (G404).
+yapı N { v: tam64; }
+yapı W { d: Dizi<&N>; }
+yapı H { f: işlev() -> Dizi<&N>; }
+yapı HG<T> { f: işlev() -> T; }
+işlev koy(d: Dizi<&N>, r: &N) { dizi_ekle(d, r); }
+işlev koyf(f: işlev() -> Dizi<&N>, r: &N) { dizi_ekle(f(), r); }
+işlev koyh(h: H, r: &N) { dizi_ekle(h.f(), r); }
+işlev aynif(f: işlev() -> Dizi<&N>) -> işlev() -> Dizi<&N> { ver f; }
+işlev cagt<T>(f: işlev() -> T) -> T { ver f(); }
+uygula H { işlev al(&kendin) -> Dizi<&N> { ver kendin.f(); } }
+işlev r1(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken f = || d; koy(f(), &n); }
+işlev r2(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken f = || d; dizi_ekle(f(), &n); }
+işlev r3(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken f = || d; değişken e = f(); koy(e, &n); }
+işlev r4(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken f = || d; değişken g = f; koy(g(), &n); }
+işlev r5(d: Dizi<&N>) { değişken n = N { v: 1 }; koy((|| d)(), &n); }
+işlev r6(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken f = || d; f()[0] = &n; }
+işlev r7(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken h = H { f: || d }; koy(h.f(), &n); }
+işlev r8(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken h: HG<Dizi<&N>> = HG { f: || d }; koy(h.f(), &n); }
+işlev r9(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken fs: Dizi<işlev() -> Dizi<&N>> = [|| d]; koy(fs[0](), &n); }
+işlev r10(d: Dizi<&N>) { değişken n = N { v: 1 }; eşleş değer(|| d) { değer(f) => { koy(f(), &n); } hiç => {} } }
+işlev r11(d: Dizi<&N>) { değişken n = N { v: 1 }; için f: [|| d] { koy(f(), &n); } }
+işlev r12(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken f = || d; koyf(f, &n); }
+işlev r13(d: Dizi<&N>) { değişken n = N { v: 1 }; koyh(H { f: || d }, &n); }
+işlev r14(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken e = cagt(|| d); koy(e, &n); }
+işlev r15(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken g = aynif(|| d); koy(g(), &n); }
+işlev r16(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken h = H { f: || d }; koy(h.al(), &n); }
+işlev r17(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken f = || W { d: d }; değişken w = f(); koy(w.d, &n); }
+işlev r18(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken f = || W { d: d }; değişken e = f().d; koy(e, &n); }
+işlev r19(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken f = || d; değişken g = || f(); koy(g(), &n); }
+işlev r20(f: işlev() -> Dizi<&N>) { değişken n = N { v: 1 }; koy(f(), &n); }
+işlev r21(h: H) { değişken n = N { v: 1 }; değişken e = h.f(); dizi_ekle(e, &n); }
+işlev main() -> tam32 { ver 0; }

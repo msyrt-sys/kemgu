@@ -1,0 +1,20 @@
+// [D-1378] Gerçekzamanlı işlevde yöntem çağrısı alıcının tipine göre çözülür. `S.f` ile adaş serbest `f` karışıyor, döngülü `f` kabul ediliyordu.
+yapı S { x: tam32; }
+yapı A { y: tam32; }
+özellik O { işlev o(&kendin) -> tam32; gerçekzamanlı işlev v(&kendin) -> tam32 { ver 1; } işlev y(&kendin) -> tam32 { ver 1; } }
+uygula S { gerçekzamanlı işlev f(&kendin) -> tam32 { ver kendin.x; } işlev h(&kendin) -> tam32 { değişken i: tam32 = 0; iken i < 9 { i = i + 1; } ver i; } }
+uygula A { işlev f(&kendin) -> tam32 { değişken i: tam32 = 0; iken i < 9 { i = i + 1; } ver i; } }
+uygula O için S { gerçekzamanlı işlev o(&kendin) -> tam32 { ver 2; } }
+yapı K<T> { v: T; }
+uygula K<tam32> { işlev k(&kendin) -> tam32 { değişken i: tam32 = 0; iken i < 9 { i = i + 1; } ver i; } }
+uygula K<tam64> { gerçekzamanlı işlev k(&kendin) -> tam32 { ver 2; } }
+işlev f() -> tam32 { değişken i: tam32 = 0; iken i < 9 { i = i + 1; } ver i; }
+gerçekzamanlı işlev h() -> tam32 { ver 1; }
+gerçekzamanlı işlev r1() -> tam32 { ver f(); }
+gerçekzamanlı işlev r2(s: S) -> tam32 { ver s.h(); }
+gerçekzamanlı işlev r3(s: S, a: A) -> tam32 { ver s.f() + a.f(); }
+gerçekzamanlı işlev r4(k: K<tam32>) -> tam32 { ver k.k(); }
+gerçekzamanlı işlev r5(s: S) -> tam32 { ver s.y(); }
+gerçekzamanlı işlev r6<T: O>(s: T) -> tam32 { ver s.o(); }
+yapı B { x: tam32; } uygula B { gerçekzamanlı işlev c(&kendin) -> tam32 { ver kendin.e(); } gerçekzamanlı işlev e(&kendin) -> tam32 { ver kendin.c(); } }
+işlev main() -> tam32 { ver 0; }
