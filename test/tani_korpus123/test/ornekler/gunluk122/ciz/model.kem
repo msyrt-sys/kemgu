@@ -1,0 +1,3 @@
+genel özellik Çizilebilir {
+    işlev boy(kendin) -> tam32;
+}

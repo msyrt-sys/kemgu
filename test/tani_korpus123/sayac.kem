@@ -1,0 +1,5 @@
+işlev dene() {
+    değişken alan: Dizi<metin >= [sayı(adet), sayı(n), d.adlar[uzun], d.adlar[sık], sayı(d.adet[sık])];
+    değişken a: Dizi<metin >= dizi_olustur(16);
+    değişken b: Dizi<tam32 >= dizi_olustur(16);
+}

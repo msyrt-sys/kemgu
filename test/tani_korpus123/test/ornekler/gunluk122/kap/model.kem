@@ -1,0 +1,4 @@
+genel yapı Halka<T> { veri: Dizi<T>; baş: Dizi<tam32>; sınır: tam32; }
+genel işlev kur<T>(d: Dizi<T>, n: tam32) -> Halka<T> {
+    ver Halka<T> {veri: d, baş: doldur(1, 0), sınır: n};
+}

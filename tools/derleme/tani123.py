@@ -1,5 +1,9 @@
 """Dalga 123. Depo kökünden, 2 GiB systemd kapsamında seri çalıştırılır."""
 import argparse
+import csv
+import os
+import statistics
+import tempfile
 import json
 from pathlib import Path
 import re
@@ -7,8 +11,11 @@ import subprocess
 import time
 
 
+DENEY = True
+
+
 def bellek():
-    if not Path('/proc/meminfo').is_file():
+    if not DENEY or not Path('/proc/meminfo').is_file():
         return
     while int(re.search(r'MemAvailable:\s+(\d+)', Path('/proc/meminfo').read_text())[1]) < 10485760:
         time.sleep(5)
@@ -19,7 +26,7 @@ def dokum(derleyici, yol):
     sonuc = subprocess.run([derleyici, '--checkdump', yol], capture_output=True,
                            check=True, timeout=120)
     veri = sonuc.stdout.decode('utf-8')
-    if not re.fullmatch(r'OK\n|(?:[A-Z][A-Za-z0-9_]*\t\d+\t\d+\n)+', veri):
+    if not re.fullmatch(r'OK\r?\n|(?:[A-Z][A-Za-z0-9_]*\t\d+\t\d+\r?\n)+', veri):
         raise ValueError((yol, sonuc.stderr[:200], veri[:200]))
     return [veri, sonuc.stderr.hex()]
 
@@ -27,7 +34,7 @@ def dokum(derleyici, yol):
 def tara(derleyici, hedef, taban):
     dosyalar = subprocess.check_output(['git', 'ls-files', '-z', '*.kem']).decode().split('\0')[:-1]
     once = json.loads(taban.read_text(encoding='utf-8')) if taban else {}
-    if taban and not once.keys() <= set(dosyalar):
+    if taban and (not once or not once.keys() <= set(dosyalar)):
         raise ValueError('Tabandan dosya eksildi')
     veri = {}
     bas = time.monotonic()
@@ -40,8 +47,7 @@ def tara(derleyici, hedef, taban):
         if i % 250 == 0:
             print(i, yol, round(time.monotonic()-bas, 2), flush=True)
     hedef.write_text(json.dumps(veri, ensure_ascii=False), encoding='utf-8', newline='')
-    print(len(veri), 'dosya, kabul', sum(v[0] == 'OK\n' for v in veri.values()), 'süre', time.monotonic()-bas)
-
+    print(len(veri), 'dosya, kabul', sum(v[0].strip() == 'OK' for v in veri.values()), 'süre', time.monotonic()-bas)
 
 
 KORPUS = Path('test/tani_korpus123')
@@ -51,7 +57,7 @@ def denetle(derleyici, yol, kabul):
     bellek()
     sonuc = subprocess.run([derleyici, '--check', yol], capture_output=True, timeout=120)
     hata = sonuc.stderr.decode('utf-8', errors='replace')
-    if sonuc.returncode != (0 if kabul else 1) or ('hata[' in hata) == kabul:
+    if sonuc.returncode != (0 if kabul else 1) or ('hata[' in hata) != (not kabul):
         raise ValueError((yol, sonuc.returncode, hata[:300]))
     return hata
 
@@ -63,6 +69,7 @@ def iste(kosul, yol):
 
 def ornekler(derleyici, oneriler):
     dosyalar = sorted(Path('docs/drivers/codex123').glob('*.kem'))
+    iste(len(dosyalar) == 56, 'öneri örneklerinin sayısı')
     liste = {}
     for yol in dosyalar:
         no, ad = yol.stem.split('_', 2)[1:]
@@ -73,7 +80,7 @@ def ornekler(derleyici, oneriler):
             iste('hata[T040]' in h, yol)
         if no not in oneriler:
             continue
-        if no == '1' and ad == 'ic':
+        if no == '1' and ad in {'ic', 'cakisma'}:
             iste(h.count('hata[T040]') == 2 and 'eksik123.kem bulunamadı' in h
                  and 'bozuk.kem ayrıştırılamadı' in h and 'düzeltin: 2' in h, yol)
         if no == '1' and ad == 'dongu':
@@ -117,19 +124,70 @@ def ornekler(derleyici, oneriler):
             iste('?' not in h, yol)
     iste(len([ad for n, ad in liste if ad.startswith('karisik')]) == 12, 'karışık')
     iste(set(oneriler) <= {n for n, _ in liste}, "öneri numaraları")
-    print(f'TANI123 OK {len(liste)} örnek')
+    print(f'TANI123 OK {len(liste)} örnek, {len(ilk(derleyici))} ilk deneme satırı')
 
+
+def inceleme(derleyici):
+    """Parçalar dahil, tek dosya denetiminde insan ve makine kararları uyuşmalı."""
+    dosyalar = sorted(Path().glob('test/inceleme/*/*.kem'))
+    iste(dosyalar, 'inceleme')
+    for yol in dosyalar:
+        veri = dokum(derleyici, yol)[0]
+        h = denetle(derleyici, yol, veri.strip() == 'OK')
+        # İnsan çıktısı tekrarları birleştirebilir. İlk kod ve konum yine görünmeli.
+        if veri.strip() != 'OK':
+            kod, sat, sut = veri.splitlines()[0].split('\t')
+            iste(re.search(rf'hata\[{kod}\]: [^\n]*\n +--> [^\n]+:{sat}:{sut}\r?$', h, re.M), yol)
+    print(f'TANI123 {len(dosyalar)} inceleme dosyasında karar ve ilk tanı eşit')
+
+
+def ilk(derleyici):
+    """İlk denemenin aynı satır ve kodundaki yinelenen tanıları bir kez say."""
+    ornekler = set(Path('test/tani_korpus123').glob('*.kem'))
+    ornekler.update(Path().glob('test/tani_korpus123/test/ornekler/gunluk122/*/*.kem'))
+    iletiler = {}
+    for yol in sorted(ornekler):
+        h = denetle(derleyici, yol, False)
+        for kod, metin, f, sat in re.findall(
+                r'^hata\[(\w+)\]: ([^\r\n]*)\r?\n +--> (.+?):(\d+):\d+', h, re.M):
+            if Path(f) == yol:
+                iletiler.setdefault((yol, sat, kod), metin)
+        for s in h.splitlines():
+            if s.startswith('Modülü düzelttikten sonra'):
+                for kod, ad, sat, sut in re.findall(
+                        r'(T\d+) (\S+) ' + re.escape(str(yol)) + r':(\d+):(\d+)', s):
+                    iletiler.setdefault((yol, sat, kod),
+                                        f'Modülü düzelttikten sonra bu adları denetleyin: {kod} {ad} {sat}:{sut}')
+    sonuc = {}
+    with (KORPUS / 'ilk.tsv').open(encoding='utf-8', newline='') as f:
+        satirlar = csv.reader(f, delimiter='\t', quoting=csv.QUOTE_NONE)
+        next(satirlar)
+        for ad, no, kod, dosya, sat, kaynak in satirlar:
+            yol = KORPUS / dosya
+            iste(yol.read_text(encoding='utf-8').splitlines()[int(sat) - 1].strip() == kaynak, yol)
+            sonuc[ad, no, kod] = iletiler.pop((yol, sat, kod))
+    iste(len(sonuc) == 39 and not iletiler, ('ilk.tsv', iletiler))
+    return sonuc
+
+
+def tablo(derleyici):
+    once = ilk('build/codegen')
+    sonra = ilk(derleyici)
+    print('| İlk konum | Kod | Önce | Sonra |')
+    print('|---|---|---|---|')
+    for k, eski in once.items():
+        program, sat, kod = k
+        print(f'| {program}:{sat} | {kod} | `{eski}` | `{sonra[k]}` |')
 
 
 def boz(derleyici, taban):
     """Kabul edilmiş bağımsız korpus dosyalarında her yerel adın son kullanımını boz."""
-    import tempfile
     say = onerilen = yanlis = 0
     kucult = str.maketrans('ışğüöçİŞĞÜÖÇ', 'isguocISGUOC')
     with tempfile.TemporaryDirectory(dir='build') as dizin:
         f = Path(dizin) / 'boz.kem'
         for yol, (dok, _) in sorted(taban.items()):
-            if not yol.startswith('test/cg_korpus/') or dok != 'OK\n':
+            if Path(yol).parts[:2] != ('test', 'cg_korpus') or dok != 'OK\n':
                 continue
             s = Path(yol).read_text(encoding='utf-8')
             if re.search(r'\bkullan\b', s):
@@ -172,12 +230,43 @@ def kapsam(derleyici, taban):
             var = 'beklenen ' in ileti and ', bulunan ' in ileti
             say += 1
             bilinen += var
-            if yol.startswith('test/check_korpus/'):
+            if Path(yol).parts[:2] == ('test', 'check_korpus'):
                 korpus += 1
                 cift += var
             print(yol, ileti, sep='\t')
     iste(cift > 0, 'T001')
     print(f'T001 tümü {bilinen}/{say}, check_korpus {cift}/{korpus}')
+
+
+def kabuk(derleyici, kontrol, tekrar, betik):
+    """UEFI betiğinin yalnız kaynak birleştirmesini ve kabul denetimini yinele."""
+    tarif = betik.read_text(encoding='utf-8')
+    rt = re.search(r'^RT="([^"]+)"', tarif, re.M)[1].split()
+    rt += re.search(r'RT="\$RT ([^"]*kem_tahliye.kem)"', tarif)[1].split()
+    rt += re.search(r'kem_os_x86_kabuk.kem\) RT="\$RT ([^"]+)"', tarif)[1].split()
+    rt.append(str(Path('test') / 'ornekler' / 'kem_os_x86_kabuk.kem'))
+    olcum = [[], []]
+    with tempfile.TemporaryDirectory(dir='build') as dizin:
+        hedef = Path(dizin) / 'comb.kem'
+        hedef.write_bytes(b''.join(Path(f).read_bytes() for f in rt))
+        subprocess.run(['python3', betik.with_name('x86_heap_bagla.py'), hedef], check=True)
+        for i in range(tekrar):
+            for j in (i % 2, 1 - i % 2):
+                cg = (kontrol, derleyici)[j]
+                bellek()
+                komut = [cg, '--check', '--mimari', 'x86_64-none', '--tahliye', hedef]
+                bas = time.monotonic()
+                with subprocess.Popen(komut, stdout=subprocess.DEVNULL) as islem:
+                    _, durum, r = os.wait4(islem.pid, 0)
+                    islem.returncode = os.waitstatus_to_exitcode(durum)
+                    iste(islem.returncode == 0, cg)
+                t = r.ru_utime + r.ru_stime
+                olcum[j].append((t, r.ru_maxrss))
+                print(cg, time.monotonic() - bas, t, r.ru_maxrss, flush=True)
+    for i, etiket in enumerate(['CPU (s)', 'RSS (KiB)']):
+        a, b = [statistics.median(v[i] for v in z) for z in olcum]
+        print(etiket, a, b, 100 * (b / a - 1))
+        iste(b <= 1.01 * a, etiket)
 
 
 if __name__ == '__main__':
@@ -189,13 +278,24 @@ if __name__ == '__main__':
     p.add_argument('--taban', type=Path)
     p.add_argument('--boz', action='store_true')
     p.add_argument('--kapsam', action='store_true')
+    p.add_argument('--tablo', action='store_true')
+    p.add_argument('--kabuk', type=Path, help='UEFI betiğinden kaynak sırasını oku')
+    p.add_argument('--kontrol', default='build/codegen')
+    p.add_argument('--tekrar', type=int, default=5)
     a = p.parse_args()
-    if a.boz or a.kapsam:
+    # Köprünün olağan CI koşusu küçük bellekli makinelerde de çalışır.
+    DENEY = not a.ornekler or bool(a.oneri)
+    if a.kabuk:
+        kabuk(a.derleyici, a.kontrol, a.tekrar, a.kabuk)
+    elif a.tablo:
+        tablo(a.derleyici)
+    elif a.boz or a.kapsam:
         if not a.taban:
             p.error('--taban gerekli')
         (boz if a.boz else kapsam)(a.derleyici, json.loads(a.taban.read_text(encoding='utf-8')))
     elif a.ornekler:
         ornekler(a.derleyici, a.oneri)
+        inceleme(a.derleyici)
     elif a.hedef:
         tara(a.derleyici, a.hedef, a.taban)
     else:

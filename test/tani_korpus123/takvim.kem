@@ -1,0 +1,6 @@
+işlev dene() {
+    değişken sayılar: Dizi<tam32 >= dizi_olustur(dizi_boyut(alanlar));
+    değişken d: Dizi<tam32 >= [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    değişken alan: Dizi<metin >= [sayı(sıra), sayı(yıl), sayı(hafta), sayı(gün)];
+    değişken satırlar: Dizi<metin >= dizi_olustur(8);
+}

@@ -1,0 +1,9 @@
+işlev göster(d: Depo, kâr: tam64) -> metin {
+    değişken satırlar: Dizi<metin> = [tam_metin(kâr)];
+    ver "";
+}
+işlev dene() {
+    değişken kâr: tam64 = 0;
+    kâr = kâr + sat(depo, k, -n, f);
+    ver tamam(göster(depo, kâr));
+}

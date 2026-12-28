@@ -24,3 +24,9 @@ tahliye, x86_heap_bagla ve `--check --mimari x86_64-none --tahliye` ile birleşi
   eklendi. 55 örnek geçti, yamasız karşı deneme degistir örneğinde rc=1.
 - 17.28 · B5 · İki kuşak ve 4.874 döküm eşit. 749 T001'in 583'ünde tip çifti var.
   Soru işareti yok. 55 örnek geçti, yamasız alan kontrolü rc=1.
+- 17.31 · C6 · İlk TSV'nin 39 satırı kaynak ve koduyla yeniden üretildi. Aynı satırdaki
+  yinelenen kod bir kez sayıldı. 23 doğrudan açıklama, iki grupta 16 ikincil satır.
+  P220 ayrı örnekte. Tabanın 394 inceleme dosyasını mevcut harita bulamıyordu.
+  Köprüde insan/makine kararını ve ilk tanıyı eşleştirdim. Kart ve 322 test geçti.
+  Eklenen son 1:1 çakışma örneği C123-001'i gösterdi. Altı tekil ikilinin eksik kalan
+  yeni dosyalarını da karşılaştırdım, her biri için 4.875/4.875 aynı.
