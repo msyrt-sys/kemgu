@@ -37,6 +37,29 @@ AYNI(yaz_tam64);
 AYNI(yaz_bayt);
 AYNI(yazdir_hata);
 #ifdef ARM64
+AYNI(oku_karakter);
+static unsigned bekle, oku;
+static int32_t veri;
+int64_t kmmu_uart_taban(void) { return (intptr_t)&veri; }
+_Bool arm_seri_hazir(int64_t taban) {
+    assert(taban == (intptr_t)&veri && oku == 0);
+    return ++bekle == 3;
+}
+int32_t arm_seri_oku(int64_t taban) {
+    assert(taban == (intptr_t)&veri && bekle == 3 && ++oku == 1);
+    return veri;
+}
+static void al(int32_t sayi) {
+    veri = sayi;
+    bekle = oku = 0;
+    unsigned char bayt = (unsigned char)sayi;
+    FILE *eski = stdin;
+    stdin = fmemopen(&bayt, 1, "r");
+    assert(stdin);
+    assert(kdl_oku_karakter() == deney_kdl_oku_karakter());
+    assert(oku == 1 && fclose(stdin) == 0);
+    stdin = eski;
+}
 AYNI(yaz_tam);
 AYNI(yaz_karakter);
 AYNI(yaz_onaltilik);
@@ -125,6 +148,7 @@ static void yaz(uint64_t n, const char *s, int32_t kod) {
     YAZ(yaz_tam64, (int64_t)n);
     YAZ(yazdir_hata, s);
 #ifdef ARM64
+    al((int32_t)n);
     YAZ(yaz_tam, (int32_t)n);
     YAZ(yaz_karakter, kod);
     YAZ(yazdir_karakter, kod);

@@ -44,6 +44,11 @@ declare void @kem_panik(ptr)
 declare void @kdl_panik(ptr)
 declare void @kem_uart_bayt(i32)
 """
+    if b.hedef == h.ARM:
+        bildirim += """declare i64 @kmmu_uart_taban()
+declare i1 @arm_seri_hazir(i64)
+declare i32 @arm_seri_oku(i64)
+"""
     return bildirim + kod + "\n", adlar
 
 

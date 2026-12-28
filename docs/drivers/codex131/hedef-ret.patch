@@ -1,6 +1,6 @@
 --- a/selfhost/codegen.kem
 +++ b/selfhost/codegen.kem
-@@ -37230,6 +37230,33 @@
+@@ -37230,6 +37230,32 @@
      eğer tip_atla != 0 { ver 0; }   // D-424 `--tip-atla`: yalnız parse kapısı
      kontrol_program(&değişken pk, kokk);
      eğer metin_uzunluk(pk.ck_is) > 0 { pk = yeniden_denetle(&değişken pk); }
@@ -19,8 +19,7 @@
 +                metin_baslar(simge, "kdl_semafor_") veya metin_baslar(simge, "kdl_bariyer_") veya
 +                metin_esit(simge, "kdl_os_rastgele") veya metin_esit(simge, "puts") veya
 +                metin_esit(simge, "kdl_kesirli_metin") veya metin_baslar(simge, "kdl_metin_kesirli") veya
-+                metin_esit(simge, "kdl_ondalik_bicimle") veya
-+                (metin_esit(simge, "kdl_oku_karakter") ve metin_baslar(trp, "aarch64"));
++                metin_esit(simge, "kdl_ondalik_bicimle");
 +            eğer hizmet ve (fn_dugum_bul(&değişken pk, simge) < 0) {
 +                değişken hata_satiri: metin = tam64_str(dizi_al(pk.a_sat, i) olarak tam64);
 +                yazdir_hata(metin_birlestir(metin_birlestir(yol, " satır "), hata_satiri));

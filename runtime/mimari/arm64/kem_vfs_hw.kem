@@ -5322,3 +5322,11 @@ işlev av_elf_imlec(p: tam64,gen: tam64) {
     kem_uart_bayt(128 | (kod & 63));
 }
 çıplak işlev kdl_yazdir_karakter(kod: tam32) { kdl_yaz_karakter(kod); kem_uart_bayt(10); }
+
+// PL011 ve ikincil seri hattın mevcut halkasını kullan. Çekirdekte
+// dosya sonu yoktur, konaktaki fgetc gibi bir bayt gelene kadar bekle.
+çıplak işlev kdl_oku_karakter() -> tam32 {
+    değişken taban: tam64 = kmmu_uart_taban();
+    iken arm_seri_hazir(taban) == yanlış { }
+    ver arm_seri_oku(taban) & 255;
+}
