@@ -30,3 +30,7 @@
 - `calistir_pi_kuyruk` 7,84 sn. Ürün ve deney imajı 32 turda sıfır kayıp. Sanal makinede bariyer sabotajı kırmızı üretmedi. Fiziksel kart denenmedi.
 - `calistir_kurulum_qemu` ilk koşumu 179,89 sn. `calistir_kurulum` temiz klonda tohumdan 42, 21 ve LSP adımlarından sonra x86 kabuğundaki `yardim cat` tutarsızlığını buldu. 0dff45a4 sonrasında `calistir_kurulum_qemu` 215,14 sn, rc 0. Küçük imajda yardım listesini, `yardim cat` yanıtını, RAM dosyasına yazıp okumayı ve `yardim kedi` reddini birlikte denetliyor. İmza reddi ve yetersiz bellek deneyleri geçti.
 - 15.54 · C için bölüm seçimi 18 hedef. Belge ölçümü 9/9, ardından aynı beş türev bekleniyor (rc 2).
+
+## D · Teslim doğrulaması
+
+- 15.57 · `calistir_chatgpt_kopru` 322 test, 144,65 sn. `calistir_kapi_kapsam` ilk denemede beş çağrıyı yeni önkoşullarda göremedi. Tarihsel tabana dokunmadan make bağımlılıklarını izleyince 631 kalıp, 631 giriş, rc 0. `genis120.py` iki yoldan ulaşılan tek önkoşulu bir, doğrudan tekrarlanan işi iki, kopan işi sıfır saydı.

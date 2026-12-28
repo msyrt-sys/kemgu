@@ -68,6 +68,17 @@ def oku(makefile):
         metin = (KOK / yol).read_text(encoding='utf-8')
         if CIFT.search(metin):
             raise ValueError(f'{yol}: yinelenen derleyici turu')
+    # Tarihsel kayıt işi isteyen hedefindir. Ortak önkoşullara taşınan
+    # tarifleri de izle. Make aynı çağrıda elmasın tabanını bir kez çalıştırır.
+    tuketenler = {}
+    for hedef in {ad for ad, _ in bilinen}:
+        bekleyen = [hedef]
+        while bekleyen:
+            ad = bekleyen.pop()
+            if ad not in tarifler or hedef in tuketenler.get(ad, ()):
+                continue
+            tuketenler.setdefault(ad, set()).add(hedef)
+            bekleyen.extend(tarifler[ad].onkosullar)
     sonuc = Counter()
     for ad, tarif in tarifler.items():
         if not tarif.komut:
@@ -83,10 +94,11 @@ def oku(makefile):
             satir = satir.replace('$(subst _dalga42-,,$@)', ad.removeprefix('_dalga42-'))
             satir = satir.replace('$(if $(filter calistir_x86_masaustu_dayanim_uzun,$@),uzun,kisa)', ad.split('_')[-1])
             for yol, arg in ac(ASAN_KOS.sub('ASAN_RUN="setarch -R"', ORTAM.sub('', satir))):
-                yer = bilinen.get((ad, yol))
-                if yer:
-                    for girdi in boyutlar(ad, yol, arg):
-                        sonuc[ad, yol, yer, girdi] += 1
+                for hedef in tuketenler.get(ad, ()):
+                    yer = bilinen.get((hedef, yol))
+                    if yer:
+                        for girdi in boyutlar(hedef, yol, arg):
+                            sonuc[hedef, yol, yer, girdi] += 1
     return sonuc
 
 
