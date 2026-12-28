@@ -1946,8 +1946,8 @@ işlev masa_dugme_bas(m: &PencereMasa) -> tam32 {
 işlev masa_dugme_adim(m: &PencereMasa) -> tam32 {
     değişken n: tam32=dizi_boyut(m.pencereler);
     eğer değil m.denetimler veya n<1 { ver CUBUK_ARALIK; }
-    // Son 368 piksel durum göstergelerine ayrılır. Düğmeler glif ızgarasına oturur.
-    değişken ayrilan: tam32=masa_alt(368,m.gen-masa_dugme_bas(m)-8*n);
+    // Son 400 piksel durum göstergelerine ayrılır. Düğmeler glif ızgarasına oturur.
+    değişken ayrilan: tam32=masa_alt(400,m.gen-masa_dugme_bas(m)-8*n);
     ver masa_alt(CUBUK_ARALIK,((m.gen-ayrilan-masa_dugme_bas(m))/n/8)*8);
 }
 işlev masa_dugme_gen(adim: tam32) -> tam32 {
@@ -1971,7 +1971,7 @@ işlev masa_dugme_ad(p: Pencere, is: tam64, gen: tam32, oturumlar: Dizi<MasaTerm
         değişken ad: metin="Pencere ";
         eğer p.kimlik<=dizi_boyut(oturumlar) {
             değişken t: MasaTerminal=dizi_al(oturumlar,p.kimlik-1);
-            eğer t.tur!=MENU_TERMINAL { ver menu_ad(t.tur); }
+            eğer t.tur!=MENU_TERMINAL { ver masa_kisalt(menu_ad(t.tur),gen/8); }
             ad="Terminal ";
         }
         değişken boy: tam32=metin_uzunluk(ad);
@@ -2032,7 +2032,7 @@ işlev masa_cpu_satiri(taban: tam64,y: tam32,ofset: tam32,grafik: tam64,renk: ta
     iken sutun<11 {
         değişken seviye: tam32=((grafik>>(4*(10-sutun)))&15) olarak tam32;
         eğer y>=17-seviye {
-            değişken x: tam32=ofset+346+2*sutun;
+            değişken x: tam32=ofset+240+2*sutun;
             masa_satir_doldur(taban,x,x+2,renk);
         }
         sutun=sutun+1;
@@ -2161,12 +2161,12 @@ işlev masa_cubuk(m: &PencereMasa, adres: tam64, is: tam64, saat: tam64, durum: 
             }
         }
         eğer m.duvar ve y>=m.yuk+10 ve y<m.yuk+14 {
-            eğer (durum&64)!=0 { masa_satir_doldur(taban,ofset+457,ofset+461,0x68ce96); }
-            eğer (durum&128)!=0 { masa_satir_doldur(taban,ofset+464,ofset+468,0xf2b45d); }
+            eğer (durum&64)!=0 { masa_satir_doldur(taban,ofset/8*8+457,ofset/8*8+461,0x68ce96); }
+            eğer (durum&128)!=0 { masa_satir_doldur(taban,ofset/8*8+464,ofset/8*8+468,0xf2b45d); }
         }
         masa_sanal_satiri(m,taban,y);
         masa_durum_satiri(taban,y-m.yuk,durum,ofset,olcum.ag_ip);
-        eğer m.duvar ve m.gen>=480 ve olcum.cpu_grafik!=0 ve y>=m.yuk+7 ve y<m.yuk+17 {
+        eğer m.duvar ve m.gen>=480 ve masa_dugme_bas(m)+dizi_boyut(m.pencereler)*adim<=m.gen-400 ve olcum.cpu_grafik!=0 ve y>=m.yuk+7 ve y<m.yuk+17 {
             masa_cpu_satiri(taban,y-m.yuk,ofset,olcum.cpu_grafik,on);
         }
         eğer (durum&1099511627776)!=0 { masa_ses_satiri(taban,y-m.yuk,ses,ofset); }
@@ -2183,7 +2183,8 @@ işlev masa_cubuk(m: &PencereMasa, adres: tam64, is: tam64, saat: tam64, durum: 
             eğer masa_hucre(satir,bas,met,on olarak tam64,renk)!=0 { ver yanlış; }
         }
     }
-    eğer m.gen>=480 ve (olcum.kurulu veya m.denetimler) {
+    eğer m.gen>=480 ve (olcum.kurulu veya m.denetimler) ve
+        masa_dugme_bas(m)+dizi_boyut(m.pencereler)*adim<=m.gen-368 {
         eğer masa_hucre(satir,(34+ofset/8) olarak tam64,masa_olcum_yazi("Disk",olcum.disk,is+88),on olarak tam64,arka olarak tam64)!=0 veya
             masa_hucre(satir,(46+ofset/8) olarak tam64,masa_olcum_yazi("Bellek",olcum.bellek,is+88),on olarak tam64,arka olarak tam64)!=0 { ver yanlış; }
     }
@@ -3025,7 +3026,8 @@ işlev masa_boyut_degistir(m: &değişken PencereMasa,a: &değişken MasaErisim,
     }
     değişken mantik_gen: tam32=masa_mantiksal(gen-1)+1;
     değişken mantik_yuk: tam32=masa_mantiksal(yuk-1)+1;
-    pnc_masa_boyutla(m,mantik_gen,mantik_yuk-MASA_CUBUK_YUK);
+    // Son hücre satırı saat ve düğmeler için eksiksiz kalır.
+    pnc_masa_boyutla(m,mantik_gen,mantik_yuk/16*16-MASA_CUBUK_YUK);
     güvensiz { masa_simgeleri_sigar(masa_font_baglam,m); }
     ver sis_ekran_temizle(PNC_ARKA olarak tam64)==0;
 }
@@ -5466,6 +5468,12 @@ işlev dosya_ciz_icerik(t: &değişken MasaTerminal) {
         eğer d.kurulu { alt="F4 Dizin F5 Kopya F6 Taşı F7 Çöp"; }
         eğer dosya_usb_mi(d.yol) { alt="F3 Güvenli çıkar"; }
         eğer d.cop { alt="F8 Geri al · F9 Boşalt"; }
+        eğer dizi_boyut(utf8_coz(alt))>sutun {
+            alt="F1 Yardım";
+            eğer sutun>=19 { alt="F5 Kopya  F1 Yardım"; }
+            eğer sutun>=27 { alt="F5 Kopya F6 Taşı  F1 Yardım"; }
+            eğer d.cop ve sutun>=21 { alt="F8 Geri al  F1 Yardım"; }
+        }
     }
     dosya_satir(t,alt,0,satir-1,sutun,TERM_ON,0x223249);
     eğer d.islem==62 veya d.islem==63 veya d.islem==64 {
@@ -5476,6 +5484,26 @@ işlev dosya_ciz_icerik(t: &değişken MasaTerminal) {
         değişken son: Dizi<tam32> = [];
         iken i<dizi_boyut(kodlar) { dizi_ekle(son,dizi_al(kodlar,i)); i=i+1; }
         eğer x<sutun { dosya_satir(t,utf8_kodla(son),x,satir-1,sutun-x,TERM_ON,0x223249); }
+    }
+    // F1 görünümünde seçilen adın tüm hücreleri ayrı satırlarda okunabilir.
+    eğer d.islem==59 {
+        konsol_alan_sil(&değişken t.konsol,0,sutun*satir);
+        değişken j: tam32=0;
+        için sat: ["F2 Görünüm", "F4 Dizin", "F5 Kopya", "F6 Taşı", "F7 Çöp", "F8 Geri al", "F9 Boşalt", "F11 ZIP"] {
+            dosya_satir(t,sat,0,j,sutun,TERM_ON,PNC_IC); j=j+1;
+        }
+        eğer d.sec>=0 ve d.sec<dizi_boyut(d.girdiler) {
+            değişken kodlar: Dizi<tam32> = utf8_coz(dizi_al(d.girdiler,d.sec).ad);
+            değişken a: tam32=0;
+            iken a<dizi_boyut(kodlar) ve j<satir-1 {
+                değişken parca: Dizi<tam32> = [];
+                iken a<dizi_boyut(kodlar) ve dizi_boyut(parca)<sutun {
+                    dizi_ekle(parca,dizi_al(kodlar,a)); a=a+1;
+                }
+                dosya_satir(t,utf8_kodla(parca),0,j,sutun,TERM_ON,PNC_IC); j=j+1;
+            }
+        }
+        dosya_satir(t,"Esc Geri",0,satir-1,sutun,TERM_ON,0x223249);
     }
     t.konsol.y=0;
 }
@@ -5590,6 +5618,8 @@ işlev dosya_zip_olustur(t: &değişken MasaTerminal,is: tam64) -> metin {
 }
 
 işlev dosya_tus(t: &değişken MasaTerminal,kod: tam64,unicode: tam64,is: tam64) -> metin {
+    eğer t.dosya.islem==59 { t.dosya.islem=0; ver ""; }
+    eğer t.dosya.islem==0 ve kod==59 { t.dosya.islem=59; ver ""; }
     eğer t.dosya.islem!=0 {
         eğer kod==1 veya ((t.dosya.islem==339 veya t.dosya.islem==67) ve kod==35) {
             t.dosya.islem=0; t.dosya.ileti="İşlem iptal edildi"; ver "";
