@@ -7,3 +7,9 @@ yalnız bölüm ve teslim kapıları çalıştırılır. Ayrı bir ek havuz beli
   `make -j2 _kem_os_x86_derle build/kdl_runtime.o` geçti. Taban ELF 423048,
   llvm-size text 361911 bayt. Konak aarch64, mevcut tohumdan kurulu build/kemgu.
   `make -j1 test_secili TABAN=9b461ee5` ilk denemede rc=2, tabanda KAPI_YUZEY_HARITASI bayat. Yenileme son committe.
+- B2 · Tam oran, 30 bit uzuv ve tek yuvarlama. Ortak modül iki çekirdeğin
+  mevcut birleştirme birimlerinden alınıyor. Makefile değişmedi.
+  Konuk derleyicisi dört adı C ile tanımladığı için Dalga 131 gibi bunlar
+  çekirdeğin iki ABI dosyasında. Deney ELF'leri aynı girişleri ekliyor.
+  `make -j2 _kem_os_x86_derle build/bm_a64_start.o` ve 10000+10000 kısa
+  karşılaştırma geçti. Yeni ELF 430408, text 367783 bayt.

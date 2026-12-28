@@ -224,6 +224,20 @@ işlev bm_pci_bul(sinif: tam32, alt_sinif: tam32, prog_if: tam32) -> sonuç<tam3
 }
 çıplak işlev kdl_metin_kirp(s: *tam8) -> *tam8 { ver kdl_metin_kirp_r(kdl_global_bolge_al(),s); }
 
+// Hedef 132. Konuk derleyicisinde bu dört adı özel C köprüsü sağlar.
+çıplak işlev kdl_metin_kesirli_gecerli(s: *tam8) -> mantıksal { ver ks_metin_kesirli_gecerli(s); }
+çıplak işlev kdl_metin_kesirli(s: *tam8) -> kesirli64 { ver ks_metin_kesirli(s); }
+
+çıplak işlev kdl_kesirli_metin(x: kesirli64) -> *tam8 {
+    ver kdl_kesirli_metin_r(kdl_global_bolge_al(),x);
+}
+
+çıplak işlev kdl_ondalik_bicimle(s: *tam8) -> *tam8 {
+    değişken p = kdl_bolge_ayir(kdl_global_bolge_al(),64);
+    ks_ondalik(p olarak tam64,s);
+    ver p;
+}
+
 // Hedef 131. Konuk derleyicinin kendi metin girişleriyle çakışmaması
 // için bu dört ABI adı yalnız çekirdeğin birleştirme biriminde tanımlı.
 çıplak işlev kdl_metin_baslar(s: *tam8, onek: *tam8) -> mantıksal {
