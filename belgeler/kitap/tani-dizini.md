@@ -224,7 +224,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T047 | <code>donus tipi olan islevin sonuna 'ver' olmadan ulasilabiliyor</code> | — |
 | T048 | <code>tip argumani sayisi bildirimle uyusmuyor</code> | — |
 | T049 | <code>uygula ozelligin imzasina uymuyor (eksik ya da fazla metot, farkli alici, parametre, donus)</code> | — |
-| T050 | <code>tipin boyu veya gereken somut ornek sayisi sonsuz</code> | [03-veri](03-veri.md) |
+| T050 | <code>tip kendini sonsuz kez iceriyor: boyu (arada Dizi&lt;..&gt; ya da &amp; olmali) ya da gereken generic ornek sayisi sinirsiz</code> | [03-veri](03-veri.md) |
 | T051 | <code>main tanımlayan giriş dosyası içe aktarılamaz; ortak tanımları ayrı bir modüle taşıyın</code> | — |
 | T052 | <code>çeşit en çok 256 varyant bildirebilir</code> | — |
 | T053 | <code>bu tipin değerleri == ve != ile karşılaştırılamaz</code> | [11-generic](11-generic.md) |
