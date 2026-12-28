@@ -311,3 +311,9 @@ tools/codex/yardim.py
 Claude tarafından draft PR incelemesi ve saf APIlerin donanım taşıma/ekran/kesme hattına bağlanması. Auto-merge veya main'e push yapılmaz.
 
 Bitiş ölçümü: 2026-11-05T20:46:42.548115+00:00 (`date` UTC). Başlangıç: 2026-11-05 18:54:35 UTC. Toplam çalışma: 1 saat 52 dakika 7 saniye.
+
+## Dalga 117 · 28 Aralık 2026
+
+- [x] H6 · 24 pencere ve girdi birleşimi · başlık çizimi kapatılınca 24 kırmızı · 13.42
+- [x] H4 · 5.000 RAM turu ve iki mimaride 5.000'er HTTP isteği · eski ad kopyasında blok sayısı arttı, kısa ad denetimi 37 ile kırmızı · 14.02
+- [x] H5 · 6 dosya sistemi ve mimari birleşimi · LF sayılmayınca ilk satır 9 ile kırmızı · 14.02

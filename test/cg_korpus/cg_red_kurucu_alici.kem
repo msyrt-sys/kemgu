@@ -1,0 +1,9 @@
+// [D-1276] `hata(x)` argümanının `tamam` tarafı bilinmez; `E` ondan bağlanamaz. Uydurulan tiple üretilen IR'yi clang reddediyordu; üretim durur.
+özellik Is<T> { işlev e(&kendin, y: T) -> T; }
+uygula<T, E> Is<E> için sonuç<T, E> { işlev e(&kendin, y: E) -> E { eşleş *kendin { tamam(_) => { ver y; } hata(q) => { ver q; } } } }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934593;
+    değişken ic: sonuç<tam64, tam64> = tamam(x).e(hata(x));
+    eşleş ic { tamam(_) => { ver 1; } hata(q) => { eğer q != x { ver 2; } } }
+    ver 42;
+}

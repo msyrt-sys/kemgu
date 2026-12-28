@@ -1,0 +1,45 @@
+// [D-1278] Kabın ve `&`in yolundaki tip iki görünümde de sorulur; main'in reddi (`kendin.al()` temkinli görünümde bilinmez) korunur: 11, 16, 28 (G006), 31, 36, 38, 39, 40 (L002).
+yapı N { genel v: tam64; }
+yapı S { genel n: N; }
+işlev koy(a: &değişken tam64, b: &N) { değişken _ = b.v; }
+özellik O<T> {
+    işlev al(&kendin) -> tam64;
+    işlev ref(&kendin) -> &N;
+    // Geçerli ama kanıtlanamayan ikizler.
+    işlev d(&kendin) -> tam64 {
+        değişken r = kendin.al();
+        { değişken n = N { v: 7 }; koy(&değişken r, &n); }
+        ver r;
+    }
+    işlev e(&kendin) -> &tam64 {
+        değişken r = kendin.ref();
+        ver &r.v;
+    }
+    işlev iyi(&kendin) -> tam64 {
+        değişken r: tam64 = kendin.al();
+        { değişken n = N { v: 7 }; koy(&değişken r, &n); }
+        ver r;
+    }
+    işlev iyi2(&kendin) -> &tam64 { değişken r: &N = kendin.ref(); ver &r.v; }
+    // Başvurusuz işlevler: bağlamanın temkinli tipi L002 için de yazılır; kapanışın yakaladığı da iki görünümde sorulur.
+    işlev don(&kendin, d: Dizi<tam32>) -> tam64;
+    işlev kap(&kendin, d: Dizi<tam32>) -> Dizi<tam64>;
+    işlev sec(&kendin, d: Dizi<tam32>) -> seçimlik<tam64>;
+    işlev g(&kendin) -> işlev() -> tam64 { değişken r = kendin.al(); ver || r; }
+    işlev p1(&kendin, d: Dizi<tam32>) {
+        değişken r = kendin.don(d);
+        eşleş görev_başlat(|| r) { tamam(h) => { dizi_ekle(d, 1); değişken _ = görev_birleştir(h); } hata(_) => {} }
+    }
+    işlev p2(&kendin, ch: kanal<tam64>, d: Dizi<tam32>) {
+        değişken r = kendin.don(d);
+        değişken _ = kanal_gönder(ch, r);
+        dizi_ekle(d, 1);
+    }
+    işlev p3(&kendin, ch: kanal<tam64>, d: Dizi<tam32>) { değişken _ = kanal_gönder(ch, kendin.don(d)); dizi_ekle(d, 1); }
+    işlev p4(&kendin, ch: kanal<tam64>, d: Dizi<tam32>) { için r: kendin.kap(d) { değişken _ = kanal_gönder(ch, r); dizi_ekle(d, 1); } }
+    işlev p5(&kendin, ch: kanal<tam64>, d: Dizi<tam32>) { eşleş kendin.sec(d) { değer(r) => { değişken _ = kanal_gönder(ch, r); dizi_ekle(d, 1); } hiç => {} } }
+    işlev iyi3(&kendin, ch: kanal<tam64>, d: Dizi<tam32>) { değişken r: tam64 = kendin.don(d); değişken _ = kanal_gönder(ch, r); dizi_ekle(d, 1); }
+}
+uygula O<tam64> için S { işlev al(&kendin) -> tam64 { ver kendin.n.v; } işlev ref(&kendin) -> &N { ver &kendin.n; }
+    işlev don(&kendin, d: Dizi<tam32>) -> tam64 { ver 1; } işlev kap(&kendin, d: Dizi<tam32>) -> Dizi<tam64> { ver [1]; } işlev sec(&kendin, d: Dizi<tam32>) -> seçimlik<tam64> { ver hiç; } }
+işlev main() -> tam32 { ver 0; }

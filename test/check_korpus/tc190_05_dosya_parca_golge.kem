@@ -1,0 +1,13 @@
+// [D-1271] kullanıcı işlevi (üst düzey ya da saran modülde) yerleşiği gölgeler: `sabit` ikinci argüman yazma sayılmaz.
+sabit S: Dizi<tam32> = [39];
+işlev dosya_parca_oku(a: tam32, b: Dizi<tam32>, c: tam32, d: tam32) -> tam32 { ver a + b[0] + c + d; }
+modül m {
+    sabit M: Dizi<tam32> = [1];
+    işlev dosya_parca_oku(a: tam32, b: Dizi<tam32>, c: tam32, d: tam32) -> tam32 { ver a + b[0] + c + d; }
+    modül ic {
+        sabit N: Dizi<tam32> = [2];
+        dışa işlev say() -> tam32 { ver dosya_parca_oku(1, N, 1, 1); }
+    }
+    dışa işlev say() -> tam32 { ver dosya_parca_oku(1, M, 1, 1) + ic::say(); }
+}
+işlev main() -> tam32 { ver dosya_parca_oku(1, S, 1, 1) + m::say() - 9; }

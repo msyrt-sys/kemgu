@@ -2,7 +2,7 @@
 kullan drivers::blok::ram::{ RamBlok, ram_blok_yeni, ram_blok_iste, ram_blok_adim } olarak blokram;
 kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
 kullan drivers::ortak::bayt::{ bayt_sifir };
-kullan drivers::fs::ram::{ RamDosyalar, RamYer, ramfs_yeni, ramfs_yaz, ramfs_yer, ramfs_sil, ramfs_liste, ramfs_sayfa, ramfs_sayfa_adedi };
+kullan drivers::fs::ram::{ RamDosyalar, RamYer, ramfs_yeni, ramfs_tasi, ramfs_yaz, ramfs_yer, ramfs_sil, ramfs_liste, ramfs_sayfa, ramfs_sayfa_adedi };
 işlev main() -> tam32 {
     eşleş ram_blok_yeni(8192,1024) { hata(e) => { ver 1; } tamam(v) => {
         değişken a: RamBlok = v; değişken bos: Dizi<dtam8> = [];
@@ -48,7 +48,19 @@ işlev main() -> tam32 {
     eşleş ramfs_liste(&s,"/") { hata(e) => { ver 27; } tamam(xs) => {
         eğer dizi_boyut(xs)!=2 veya değil metin_esit(dizi_al(xs,0).ad,"İLK") { ver 28; }
     } }
-    için ad: ["/ilk","/ikinci"] {
+    // Daha kısa adın sonunda önceki UTF-8 metinden bayt kalmamalı.
+    eşleş ramfs_liste(&s,"/") { hata(e) => { ver 31; } tamam(eski) => {
+        eşleş ramfs_yer(&s,"/ilk") { hata(e) => { ver 32; } tamam(kaynak) => {
+            eşleş ramfs_yer(&s,"/a") { hata(e) => { ver 33; } tamam(hedef) => {
+                eşleş ramfs_tasi(&değişken s,kaynak,hedef) { hata(e) => { ver 34; } tamam(v) => {} }
+            } }
+        } }
+        eğer dizi_al(eski,0).ad!="İLK" { ver 35; }
+        eşleş ramfs_liste(&s,"/") { hata(e) => { ver 36; } tamam(xs) => {
+            eğer dizi_al(xs,0).ad!="a" { ver 37; }
+        } }
+    } }
+    için ad: ["/a","/ikinci"] {
         eşleş ramfs_yer(&s,ad) { hata(e) => { ver 29; } tamam(y) => {
             eşleş ramfs_sil(&değişken s,y,yanlış) { hata(e) => { ver 30; } tamam(w) => { } }
         } }

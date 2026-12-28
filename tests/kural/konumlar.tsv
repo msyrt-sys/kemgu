@@ -247,6 +247,13 @@ test/check_korpus/tc180_07_mantiksal_islenen.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc181_01_uygula_siniri_hedef_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc181_02_ozellik_parametre_siniri_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc181_03_alici_istegi_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc182_04_ilgisiz_basvuru_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc184_01_varsayilan_metot_kacisi_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc184_02_generic_alan_kabi_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc184_03_generic_alan_gorevi_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc185_01_varsayilan_donus_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc185_02_varsayilan_uc_kacis_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc186_01_temkinli_gorunum_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc18_01_drf.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc19_01_sabitsure.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc1_02_tanimsiz.kem	insan,sonuç	insan,sonuç
@@ -1088,6 +1095,7 @@ test/moduller/ana_d1245_kilma_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1247_adas_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1258_sinir_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1259_adas_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_d1267_ozel_alan_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_nitelikli_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_ozel_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_secili_hata.kem	insan,sonuç	insan,sonuç

@@ -1,0 +1,18 @@
+// [D-1285] Dizi literalinin öğe tipi, tipi sayı literaline bağlı olmayan ilk öğeden gelir: `[42, x].ikinci()`de T = tam64. Öncesinde ilk öğe
+// (tam32) alınıyor, denetleyici tam64 derken 2^33 üstü değer SESSİZCE kırpılıyordu. İki `sonuç` hedefinden literalin doğal tipine uyan seçilir.
+uygula<T> Dizi<T> { işlev ikinci(&kendin) -> T { ver kendin[1]; } }
+uygula sonuç<tam32, tam32> { işlev m(&kendin) -> tam64 { eşleş *kendin { tamam(q) => { ver q olarak tam64; } hata(_) => { ver 1; } } } }
+uygula sonuç<tam64, tam32> { işlev m(&kendin) -> tam64 { eşleş *kendin { tamam(q) => { ver q + 100; } hata(_) => { ver 2; } } } }
+işlev ac(s: seçimlik<tam64>) -> tam64 { eşleş s { değer(q) => { ver q; } hiç => { ver 0; } } }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934593;
+    değişken k: dtam8 = 200;
+    eğer [42, x].ikinci() != x veya [42, -7, x].ikinci() != -7 { ver 1; }
+    eğer ac([değer(1), değer(x)].ikinci()) != x { ver 2; }
+    eğer (&[42, x]).ikinci() != x { ver 3; }
+    eğer [[1, 2], [3, x]].ikinci()[1] != x { ver 4; }
+    eğer [1, k].ikinci() != 200 { ver 5; }
+    eğer [1, 2].ikinci() != 2 { ver 6; }
+    eğer tamam(41).m() != 41 veya tamam(x).m() != x + 100 { ver 7; }
+    ver 42;
+}
