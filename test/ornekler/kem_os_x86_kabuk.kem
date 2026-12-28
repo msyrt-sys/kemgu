@@ -2162,6 +2162,14 @@ işlev ks_durum_adi(durum: tam64) -> metin {
     }
     eğer k==pid { kxs_on_pid=pid; }
 }
+// Öksüzün çıkış kodunu alacak ebeveyn yok. Havuz iade edilmeden kaydı silme.
+// Kabuğun beklediği boru aşamalarında da ebeveyn sıfırdır, yalnız öksüz bitine bak.
+çıplak işlev ks_yetim_topla(y: tam64) {
+    eğer (kxs_yetim&(1<<y))!=0 ve (kxs_havuz_dolu&(1<<y))==0 ve ks_bitti(ks_durum(y)) {
+        kxs_yetim=kxs_yetim&(255^(1<<y));
+        memset(kxs_baglam(y) olarak *tam8,0,KXS_KAYIT_BOYU);
+    }
+}
 işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
     ks_muzik_durdur(ks_pid(y));
     güvensiz { eğer ksv_paket_sahibi==ks_pid(y) { ksv_paket_sahibi=0; } }
@@ -2187,10 +2195,14 @@ işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
     eğer yarim_satir { ekran_cift_bayt(10); }
     değişken i: tam64 = 0;
     iken i < KXS_YUVA_ADEDI {
-        eğer ks_durum(i) != KXS_BOS ve kxm_o64(kxs_baglam(i)+KXS_EBEVEYN_OFS) == ks_pid(y) { kxs_yetim_birak(i); }
+        eğer ks_durum(i) != KXS_BOS ve kxm_o64(kxs_baglam(i)+KXS_EBEVEYN_OFS) == ks_pid(y) {
+            kxs_yetim_birak(i);
+            ks_yetim_topla(i);
+        }
         i=i+1;
     }
     ksv_fdleri_birak(b);
+    ks_yetim_topla(y);
     b.olay_maskesi=0;
     eğer b.degisti { ver ksv_esitle_gecici(b); }
     ver 0;
@@ -2507,11 +2519,28 @@ işlev ks_seri_oku(p: &değişken KsKabukSureci) -> tam32 {
     ver b&255;
 }
 işlev ks_bekle(p: &değişken KsKabukSureci,y: tam64,x: &değişken XhciDurum,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) {
+    değişken seri_kesildi: mantıksal=yanlış;
     iken değil ks_bitti(ks_durum(y)) ve ks_durum(y)!=KXS_DURDU {
-        eğer p.beklenen==y ve ks_grafik_pid()==0 ve ks_bekle_iptal(p) {
-            ekran_cift_yaz("^C"); p.son_kod=130; p.tuzak_kesildi=doğru; ver;
+        // Seri ön plan, grafik masaüstünden bağımsızdır. Çocuk öne geçtiyse
+        // onu kes, ebeveyn bekle sonucunu kendisi alsın.
+        eğer p.beklenen==y ve kis_rx_hazir()==1 {
+            değişken on: tam64= -1;
+            güvensiz { eğer kxs_on_pid!=ks_masa_pid { on=kxs_pid_yuva(kxs_on_pid); } }
+            eğer on<0 {
+                eğer ks_bekle_iptal(p) {
+                    ekran_cift_yaz("^C"); p.son_kod=130; p.tuzak_kesildi=doğru; ver;
+                }
+            } değilse eğer değil ks_bitti(ks_durum(on)) {
+                değişken b: KsvBaglam=dizi_al(p.baglamlar,on olarak tam32);
+                eğer (b.olay_maskesi&4)==0 ve ks_bekle_iptal(p) {
+                    ekran_cift_yaz("^C");
+                    eğer ks_sonlandir(on,&değişken b)<0 { ekran_cift_yaz("HATA surec dosya esitleme hatasi"); }
+                    dizi_yaz(p.baglamlar,on olarak tam32,b);
+                    eğer on==y { seri_kesildi=doğru; p.tuzak_kesildi=doğru; }
+                }
+            }
         }
-        eğer değil ks_adim(p,x,h,tr) { ks_hlt(); }
+        eğer değil ks_bitti(ks_durum(y)) ve değil ks_adim(p,x,h,tr) { ks_hlt(); }
     }
     ks_olcum_ekle(p,y);
     eğer ks_durum(y)==KXS_DURDU { p.son_kod=148; ver; }
@@ -2519,7 +2548,7 @@ işlev ks_bekle(p: &değişken KsKabukSureci,y: tam64,x: &değişken XhciDurum,h
     kxs_sonuc_al(y,&değişken s);
     dizi_yaz(p.isler,y olarak tam32,0);
     kxs_heap_iz(8);
-    güvensiz { eğer ekran_ikame_taban==0 { ks_sonuc(dizi_al(p.adlar,y olarak tam32),&s); } }
+    güvensiz { eğer ekran_ikame_taban==0 ve değil seri_kesildi { ks_sonuc(dizi_al(p.adlar,y olarak tam32),&s); } }
     p.son_kod=kxs_sonuc_kodu(&s);
 }
 işlev ks_pid_arg(m: metin) -> tam64 { ver kxs_pid_yuva(kd_sayi_arg(m)); }
@@ -2626,6 +2655,7 @@ işlev ks_program_adi(d: &değişken KabukDisk,ad: metin) -> sonuç<metin,metin>
     ver hata("bilinmeyen komut");
 }
 işlev ks_program_takma(ad: metin) -> metin {
+    eğer bm_esit(ad,"cat") { ver "kedi"; }
     eğer bm_esit(ad,"sirala") { ver "sort"; }
     eğer bm_esit(ad,"tekil") { ver "uniq"; }
     eğer bm_esit(ad,"bas") { ver "head"; }
@@ -7732,7 +7762,13 @@ işlev kb_hazirla(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,adimlar:
     için a: adimlar {
         eşleş kb_joker_args(&değişken b.disk,a.argv,1) { hata(e)=>{ver hata(e);} tamam(args)=>{
             değişken ad: metin=dizi_al(args,0);
-            eşleş ks_program_adi(&değişken b.disk,ad) { hata(e) => { ver hata(e); } tamam(yol) => { dizi_yaz(args,0,yol); } }
+            eşleş ks_program_adi(&değişken b.disk,ad) {
+                hata(e) => {
+                    eğer bm_esit(e,"bilinmeyen komut") ve dizi_boyut(adimlar)>1 { ver hata("boru komutu bilinmiyor"); }
+                    ver hata(e);
+                }
+                tamam(yol) => { dizi_yaz(args,0,yol); }
+            }
             eşleş ks_baslat(p,b,args,0,1) { hata(e) => { ver hata(e); } tamam(y) => { dizi_ekle(yuvalar,y); } }
         } }
     }

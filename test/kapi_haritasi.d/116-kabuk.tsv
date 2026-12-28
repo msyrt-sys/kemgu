@@ -1,0 +1,4 @@
+tests/qemu/kabuk_eslik116.py	calistir_kabuk_eslik116
+tests/drivers/mk/116-kabuk.mk	calistir_kabuk_eslik116 calistir_kapi_kayit
+tools/kosucu/genis116.py	calistir_kapi_kayit calistir_kapi_secici
+docs/drivers/codex116_*	calistir_belge_baglari

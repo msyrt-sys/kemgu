@@ -672,7 +672,7 @@ işlev av_betik_cagri(arg: metin) -> sonuç<AvBetikCagri,metin> {
     } }
 }
 işlev av_betik_hazirla(b: Dizi<dtam8>,c: AvBetikCagri,eski: Dizi<KbIslev>,kaynak: mantıksal) -> sonuç<AvBetik,metin> {
-    eşleş kb_betik_plan(b,doğru) { hata(e)=>{ver hata(e);} tamam(plan)=>{
+    eşleş kb_betik_plan_konum(b,doğru,doğru) { hata(e)=>{ver hata(e);} tamam(plan)=>{
         değişken fs: Dizi<KbIslev> = [];
         eşleş kb_islev_kur(fs,plan,c.dur,eski,kaynak) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         ver tamam(AvBetik {islevler:fs,plan:plan,args:c.args,konum:0,adim:0,ilk_hata:c.dur,donguler:kb_donguler_yeni()});
@@ -680,8 +680,8 @@ işlev av_betik_hazirla(b: Dizi<dtam8>,c: AvBetikCagri,eski: Dizi<KbIslev>,kayna
 }
 // PL011 arka plan işi her adımın ardından seri döngüye dönebilir.
 işlev av_betik_adim(d: &değişken KabukDisk,p: &değişken AvKabuk,b: &değişken AvBetik) -> sonuç<mantıksal,metin> {
-    eğer b.adim==KB_BETIK_ADIM_SINIRI { ver hata("betik adim siniri"); }
     değişken a: KbBetikAdimi=dizi_al(b.plan,b.konum);
+    eğer b.adim==KB_BETIK_ADIM_SINIRI { ver hata(kb_betik_konum(a.satir,"betik adim siniri")); }
     b.konum=b.konum+1; b.adim=b.adim+1;
     eğer bm_esit(a.komut,"hata_durdur") {
         b.ilk_hata=doğru; p.son_kod=0; ver tamam(doğru);
@@ -689,13 +689,12 @@ işlev av_betik_adim(d: &değişken KabukDisk,p: &değişken AvKabuk,b: &değiş
     eğer a.tur==KB_BETIK_EGER veya a.tur==KB_BETIK_IKEN {
         eşleş av_komut(d,p,a.komut) { hata(e)=>{} tamam(v)=>{} }
     } değilse eğer kb_betik_komut_mu(a) {
-        eşleş av_komut(d,p,a.komut) {
-            hata(e) => { eğer b.ilk_hata { ver hata(e); } ekran_cift_yaz(metin_birlestir("HATA ",e)); }
-            tamam(v) => { eğer b.ilk_hata ve p.son_kod!=0 { ver hata(kd_tamsayi("betik cikis",p.son_kod)); } }
+        eşleş av_betik_sonuc(p,a.satir,b.ilk_hata,av_zincir(d,p,a.komut,a.satir,b.ilk_hata)) {
+            hata(e)=>{ ver hata(e); } tamam(v)=>{}
         }
     }
     eşleş kb_betik_ilerle(&değişken b.donguler,a,b.konum-1,p.ortam,p.son_kod,p.betik_args) {
-        hata(e)=>{ ver hata(e); } tamam(i)=>{ b.konum=i; }
+        hata(e)=>{ ver hata(kb_betik_konum(a.satir,e)); } tamam(i)=>{ b.konum=i; }
     }
     ver tamam(doğru);
 }
@@ -2724,6 +2723,43 @@ işlev av_is_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,cmd: metin,ar
     ver hata("pid bulunamadi");
 }
 işlev av_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -> sonuç<mantıksal,metin> {
+    ver av_zincir(d,p,s,0,yanlış);
+}
+işlev av_betik_sonuc(p: &değişken AvKabuk,satir: tam32,dur: mantıksal,r: sonuç<mantıksal,metin>) -> sonuç<mantıksal,metin> {
+    eğer p.donuyor { ver tamam(doğru); }
+    eşleş r {
+        hata(e)=>{
+            eğer p.son_kod==0 { p.son_kod=1; }
+            değişken tani: metin=kb_betik_konum(satir,e);
+            eğer dur { ver hata(tani); }
+            ekran_cift_yaz(metin_birlestir("HATA ",tani));
+        }
+        tamam(v)=>{ eğer dur ve p.son_kod!=0 { ver hata(kb_betik_konum(satir,kd_tamsayi("betik cikis",p.son_kod))); } }
+    }
+    ver tamam(doğru);
+}
+// Ortak ayırıcı tırnakları, durum kollarını ve ikameleri tek parça tutar.
+işlev av_zincir(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,satir: tam32,dur: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken ad: metin=kd_bas(s,kd_bosluk(s));
+    eğer bm_esit(ad,"takma") veya bm_esit(ad,"tuzak") { ver av_komut_tek(d,p,s); }
+    eşleş kb_zincir(s) { hata(e)=>{ p.son_kod=1; ver hata(e); } tamam(xs)=>{
+        eğer dizi_boyut(xs)==0 { ver av_komut_tek(d,p,s); }
+        değişken r: sonuç<mantıksal,metin> =tamam(doğru);
+        değişken i: tam32=0;
+        için a: xs {
+            i=i+1;
+            eğer a.op==0 veya a.op==59 veya (a.op==38 ve p.son_kod==0) veya (a.op==124 ve p.son_kod!=0) {
+                r=av_komut_tek(d,p,a.komut);
+                eğer p.donuyor { ver r; }
+                eğer satir>0 ve i<dizi_boyut(xs) ve dizi_al(xs,i).op==59 {
+                    eşleş av_betik_sonuc(p,satir,dur,r) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                }
+            }
+        }
+        ver r;
+    } }
+}
+işlev av_komut_tek(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -> sonuç<mantıksal,metin> {
     değişken ayr: tam32=kd_bosluk(s);
     değişken ad: metin=kd_bas(s,ayr);
     eğer bm_esit(ad,"durum") veya bm_esit(ad,"eşleş") {
