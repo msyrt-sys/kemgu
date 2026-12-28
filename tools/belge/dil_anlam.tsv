@@ -1,9 +1,9 @@
 yazdir	Metni yazıp çağrının sayısal sonucunu verir.
-bellek_al	İstenen bayt sayısı kadar ham alan ayırır.
+bellek_al	`güvensiz` blokta istenen bayt sayısı kadar ham alan ayırır.
 bölge_bu	Etkin bölgenin adresini verir.
-bellek_serbest	Ayrılmış ham alanı bırakır.
-bellek_kopyala	Kaynaktan hedefe belirtilen bayt sayısını kopyalar.
-metin_uzunluk	Son NUL öncesindeki bayt sayısını verir.
+bellek_serbest	`güvensiz` blokta ayrılmış ham alanı bırakır.
+bellek_kopyala	`güvensiz` blokta kaynaktan hedefe belirtilen bayt sayısını kopyalar.
+metin_uzunluk	İlk NUL öncesindeki bayt sayısını verir.
 metin_bayt	Sıfır tabanlı konumdaki işaretli baytı okur.
 metin_esit	İçerikleri karşılaştırır.
 metin_birlestir	İkinci metni birincinin sonuna ekleyerek yeni metin üretir.
@@ -41,7 +41,7 @@ oku_karakter	Girdiden bir karakter okur.
 dosya_ac	Yol ve kipten dosya tutamacı alır. Kip `okuma`, `yazma` (varsa içeriği siler) ya da `ekleme`dir; başka kipte ve açılamayan dosyada tutamaç geçersizdir.
 dosya_oku	Yoldaki dosyanın tamamını metin olarak okur; okunamazsa sonuç `metin_gecerli` ile geçersizdir.
 dosya_yaz	Tutamaca metin yazıp bayt sayısını döner; boş metin tamponu boşaltır, önceki yazmalardan biri başarısızsa -1 döner.
-dosya_kapat	Dosya tutamacını kapatır; kapalı tutamaçta panik.
+dosya_kapat	Açık dosyayı kapatır. Hiç açılmamış tutamaçta etkisizdir. Kapatılmış tutamaçta panik olur.
 dosya_gecersiz	Geçersiz dosya tutamacı üretir.
 os_rastgele	Konak rastgelelik kaynağından bir sözcük alır.
 kilit_olustur	Yeni kilit tutamacı verir.
@@ -120,7 +120,7 @@ vektor_esit	(V, V) -> M	Şeritlerde eşitliği sınar.
 vektor_kucuk	(V, V) -> M	Şeritlerde küçüklüğü sınar.
 vektor_max	(V) -> T	En büyük şeridi verir.
 vektor_min	(V) -> T	En küçük şeridi verir.
-vektor_sakla	(&değişken Dizi<T>, tam32, V) -> boş	Şeritleri verilen indisten başlayarak diziye yazar.
+vektor_sakla	(&değişken Dizi<T>, tam32, V) -> boş	Şeritleri verilen indisten başlayarak diziye yazar. İlk argüman olarak yazılabilir `Dizi<T>` de geçer.
 vektor_sec	(M, V, V) -> V	Maskeye göre her şerit için iki seçenekten birini alır.
 vektor_topla	(V) -> T	Şeritleri toplar.
 vektor_ve_azalt	(M) -> mantıksal	Tüm şeritler doğruysa doğru verir.
