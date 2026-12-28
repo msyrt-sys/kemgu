@@ -1,0 +1,21 @@
+// Satır 1257-1272: DRF001 (görev kesirli/yapı/seçimlik/sonuç), DRF006 (tipsiz kanal / kanal yapı/seçimlik/sonuç), DRF008 (başvuru taşıyan görev/kanal), L002 (kanala verilen dizi)
+// Beklenen: hepsi reddedilmeli
+yapı S { a: tam32; }
+yapı R { r: &tam32; }
+işlev main() -> tam32 {
+    değişken g1 = görev_başlat(|| 1.5);
+    değişken g2 = görev_başlat(|| S { a: 1 });
+    değişken g3 = görev_başlat(|| değer(1));
+    değişken k0 = kanal_oluştur(1);
+    değişken k1: kanal<S> = kanal_oluştur(1);
+    değişken k2: kanal<seçimlik<tam32>> = kanal_oluştur(1);
+    değişken k3: kanal<Dizi<&tam32>> = kanal_oluştur(1);
+    değişken x = 5;
+    değişken dr: Dizi<&tam32> = [&x];
+    değişken g4 = görev_başlat(|| *dr[0]);
+    değişken kd: kanal<Dizi<tam32>> = kanal_oluştur(1);
+    değişken d: Dizi<tam32> = [1, 2];
+    kanal_gönder(kd, d);
+    yazdir_tam(d[0]);
+    ver 0;
+}

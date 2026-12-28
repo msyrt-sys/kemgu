@@ -1,0 +1,11 @@
+// Yolla yazılan sabit de kendine dayanamaz: E012 3, 4, 5, 6, 7, 8, 9, 10
+modül k {
+    genel sabit A: tam32 = k::A;
+    genel sabit B: tam32 = 1 + (k::B * 2);
+    genel sabit C: tam32 = D;                   sabit E: tam32 = 1;
+    sabit D: tam32 = k::C; }
+modül m { genel sabit A: tam32 = n::B; }
+modül n { genel sabit B: tam32 = m::A; }
+sabit X: tam32 = o::Y;
+modül o { genel sabit Y: tam32 = X; }
+işlev main() -> tam32 { ver k::A + m::A + X; }

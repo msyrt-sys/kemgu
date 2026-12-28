@@ -1,0 +1,20 @@
+// Satır 468-550 ve yerlesik.md: vektör<mantıksal, 4> ve vektör<kesirli32, 4> ile vektor_yukle/sakla/eleman_yerlestir, açıklamasız vektor_doldur
+// Beklenen: 12; vb[1]=yanlış (değişmez), vb2[1]=doğru, db[1]=doğru; vf2[0]=9.5
+işlev main() -> tam32 {
+    değişken vd = vektor_doldur(3);
+    yazdir_tam(vektor_topla(vd));
+
+    değişken db: Dizi<mantıksal> = [doğru, yanlış, doğru, yanlış];
+    değişken vb: vektör<mantıksal, 4> = vektor_yukle(db, 0);
+    değişken vb2: vektör<mantıksal, 4> = vektor_eleman_yerlestir(vb, 1, doğru);
+    vektor_sakla(db, 0, vb2);
+    eğer vektor_eleman(vb, 1) { yazdir_tam(99); } değilse { yazdir_tam(1); }
+    eğer vektor_eleman(vb2, 1) { yazdir_tam(2); } değilse { yazdir_tam(99); }
+    eğer db[1] { yazdir_tam(3); } değilse { yazdir_tam(99); }
+
+    değişken df: Dizi<kesirli32> = [1.0, 2.0, 3.0, 4.0];
+    değişken vf: vektör<kesirli32, 4> = vektor_yukle(df, 0);
+    değişken vf2 = vektor_eleman_yerlestir(vf, 0, 9.5);
+    yazdir_tam(vektor_eleman(vf2, 0) olarak tam32);
+    ver 0;
+}

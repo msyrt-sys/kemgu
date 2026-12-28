@@ -1,0 +1,9 @@
+// Satır 144: "+= bir atama biçimi olarak kabul edilmez."
+// Satır 998: "genel kullan için seçili liste veya yıldız gerekir."
+// Beklenen: her iki satır da ayrıştırma hatası ile reddedilmeli
+genel kullan stdlib::temel::karsilastir;
+işlev main() -> tam32 {
+    değişken x = 1;
+    x += 2;
+    ver x;
+}

@@ -1,0 +1,18 @@
+// Satır 1295-1305, 1383-1388: sabitsüre tüm yasak noktaları (iken, eşleş, <<, %, d[s], dizi_olustur, vektor_doldur, metot alıcısı, kısa devre ve, sabitsüre<kesirli64>)
+// Beklenen: 10 satırın tamamı CT001..CT008 ile reddedilmeli
+uygula tam32 { işlev iki(&kendin) -> tam32 { ver *kendin * 2; } }
+işlev main() -> tam32 {
+    değişken s: sabitsüre<tam32> = sabitsüre_olustur(4);
+    iken s == s { ver 1; }
+    eşleş s { 4 => { ver 1; } _ => { ver 0; } }
+    değişken k = 1 << s;
+    değişken m = s % s;
+    değişken d: Dizi<tam32> = [1, 2, 3, 4, 5];
+    değişken e = d[s];
+    değişken d2: Dizi<tam32> = dizi_olustur(s);
+    değişken v: vektör<tam32, 4> = vektor_doldur(s);
+    değişken r = s.iki();
+    değişken b = (s == s) ve (1 / 0 == 0);
+    değişken f: sabitsüre<kesirli64> = sabitsüre_olustur(1.0);
+    ver 0;
+}

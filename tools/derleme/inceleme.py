@@ -2,7 +2,7 @@
 
 Satır: `dosya<TAB>sınıf<TAB>beklenen<TAB>not`. Beklenen, programın amacından elle çıkarılır, derleyici çıktısından kopyalanmaz.
   ret    `KOD:satır,..`  bu tanıların hepsi çıkmalı (fazlası serbest)
-  kabul  çıkış kodu      ASan altında koşar, kod tutmalı
+  kabul  çıkış kodu      ASan altında koşar, kod tutmalı (panik: -6)
   uret   ileti parçası   denetim kabul eder, üretim bu iletiyle reddeder
   acik   `ret KOD:satır` / `kabul N`   bilinen kusur: beklenen BUGÜN tutmaz. Tutarsa kapı kırmızı olur, satır asıl sınıfına taşınır
   parca  -               başka programın modülü

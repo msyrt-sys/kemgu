@@ -1,0 +1,33 @@
+// Satır 1492-1495: genişlikte sarma, işaretli bölüm sıfıra kesme, kalan bölünen işaretini izler, INT_MIN / -1 ve % -1
+// Beklenen: -128, 127, 0, -128, 0, 255, 3, -1, 1, -2147483648, 0, -9223372036854775808, 0
+işlev main() -> tam32 {
+    değişken a: tam8 = 127;
+    değişken b: tam8 = -128;
+    değişken c: tam8 = 16;
+    değişken u: dtam8 = 255;
+    değişken z: dtam8 = 0;
+    yazdir_tam((a + 1) olarak tam32);
+    yazdir_tam((b - 1) olarak tam32);
+    yazdir_tam((c * c) olarak tam32);
+    yazdir_tam((-b) olarak tam32);
+    yazdir_tam((u + 1) olarak tam32);
+    yazdir_tam((z - 1) olarak tam32);
+
+    değişken n7: tam32 = -7;
+    değişken n2: tam32 = -2;
+    değişken p7: tam32 = 7;
+    yazdir_tam(n7 / n2);
+    yazdir_tam(n7 % n2);
+    yazdir_tam(p7 % n2);
+
+    değişken m32: tam32 = -2147483648;
+    değişken e1: tam32 = -1;
+    yazdir_tam(m32 / e1);
+    yazdir_tam(m32 % e1);
+
+    değişken m64: tam64 = -9223372036854775808;
+    değişken e64: tam64 = -1;
+    yazdir_tam64(m64 / e64);
+    yazdir_tam64(m64 % e64);
+    ver 0;
+}

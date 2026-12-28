@@ -1,0 +1,17 @@
+// Satır 1141-1142, 224: "Küresel değişken skaler veya ham işaretçi taşır. Başlangıcı kendi tipinde bir literal olmalıdır." (DT-TIP-002'de metin skaler başlığındadır)
+// Satır 1138: ham *T indeksleme, &x -> *T, tam -> *T, *T -> tam güvensiz ister; çıplak normal işlev çağıramaz
+// Beklenen: küresel metin ve -5 / 0 (*tam32) davranışı; güvensiz dışındaki *T işlemleri reddedilmeli
+küresel değişken gm: metin = "abc";
+küresel değişken gn: tam32 = -5;
+küresel değişken gp: *tam32 = 0;
+işlev normal() -> tam32 { ver 1; }
+çıplak işlev cip() -> tam32 { ver normal(); }
+işlev main() -> tam32 {
+    değişken x = 1;
+    değişken p1 = (&x) olarak *tam32;
+    değişken p2 = 0 olarak *tam32;
+    değişken q: *tam8 = bölge_bu();
+    değişken y = q[0];
+    değişken a = q olarak tam64;
+    ver 0;
+}

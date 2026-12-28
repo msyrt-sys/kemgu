@@ -1,0 +1,12 @@
+// Satır 871, 940: parametre ile aynı blokta yerel çakışması; aynı adı iki ayrı modüle bağlamak (T024)
+// Beklenen: iki modülü aynı ada bağlamak T024; parametre ile yerel aynı blokta T024 mü gölgeleme mi?
+kullan stdlib::temel::karsilastir olarak a;
+kullan stdlib::json olarak a;
+işlev f(x: tam32) -> tam32 {
+    değişken x = 9;
+    ver x;
+}
+işlev main() -> tam32 {
+    yazdir_tam(f(1));
+    ver 0;
+}

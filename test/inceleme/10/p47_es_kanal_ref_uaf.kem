@@ -1,0 +1,14 @@
+// Satır 1264: "Görev kapanışı ve kanal öğesi başvuru taşıyamaz; yapı, dizi ya da kapanış içindeki başvuru da sayılır (DRF008)."
+// Beklenen: kanal<Dizi<&tam32>> DRF008 ile reddedilmeli
+işlev gonder(k: kanal<Dizi<&tam32>>) {
+    değişken gizli = 12345;
+    değişken d: Dizi<&tam32> = [&gizli];
+    kanal_gönder(k, d);
+}
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<&tam32>> = kanal_oluştur(2);
+    gonder(k);
+    değişken alinan: Dizi<&tam32> = kanal_al(k);
+    yazdir_tam(*alinan[0]);
+    ver 0;
+}

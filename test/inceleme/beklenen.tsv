@@ -1,4 +1,71 @@
 # dosya	sınıf	beklenen	not — biçim: tools/derleme/inceleme.py
+10/mod_gizli.kem	parca	-	
+10/p01_soz_sayi_bos.kem	ret	L013:4,L013:5,L013:6,L013:7	
+10/p02_soz_metin_nl.kem	ret	L014:4	
+10/p03_soz_karakter.kem	ret	L010:8	
+10/p04_cal_div_hex0.kem	kabul	-6	panik
+10/p05_cal_kaydir_genislik.kem	kabul	-6	panik
+10/p06_cal_kaydir_isaret.kem	kabul	0	
+10/p07_cal_kaydir_trunc.kem	kabul	-6	panik
+10/p08_bel_yetki_abi.kem	ret	CP005:9,CP006:9,CP005:10,CP006:10	yetkiye başvuru alınamaz; temsil güvensiz blokta da okunmaz
+10/p09_bel_yetki_delege.kem	kabul	0	
+10/p10_bel_yetki_yukselt.kem	ret	CP004:7	
+10/p11_bel_ref_yaz.kem	ret	T022:5	`*r = v` 1.0'da `güvensiz` ister (DT-BEL-002)
+10/p12_tip_olarak_ptr_metin.kem	ret	E002:6	
+10/p13_tip_olarak_ayni.kem	ret	E002:9	6. satır geçerli: özdeş vektör dönüşümü etkisizdir (DT-TIP-004)
+10/p14_tip_kesirli_sinir.kem	kabul	0	
+10/p15_sozdizim_sabit_yol.kem	ret	E012:4	
+10/p16_sozdizim_sabit_t022.kem	ret	T022:8,T022:9,T022:10,T022:11,T022:12,T022:14	
+10/p17_sozdizim_oncelik.kem	kabul	0	
+10/p18_tip_literal_sinir.kem	kabul	0	
+10/p19_tip_t043_sinir.kem	ret	T043:4,T043:5,T043:6,T043:7,T043:8,T043:9	
+10/p20_yer_dosya_parca.kem	kabul	0	
+10/p21_tip_yapi_desen.kem	ret	T012:7,T009:10	
+10/p22_tip_kapanis_g005.kem	ret	G005:7,G005:11,G005:15,G005:19,G006:23,T002:26	
+10/p23_tip_ozellik_poz.kem	kabul	0	
+10/p24_tip_ozellik_neg.kem	ret	T049:5,T049:9,T049:12,T009:22,T031:19	K<tam64> ile K<metin> ayrı tiptir (D-1056): T024 yok
+10/p25_tip_uygula_t024.kem	kabul	0	K<tam64> ile K<metin> ayrı tiptir (D-1056)
+10/p26_tip_esles_icice.kem	ret	M001:11	
+10/p27_tip_vektor_mant_kes.kem	kabul	0	
+10/p28_tip_vektor_panik.kem	kabul	-6	panik
+10/p29_tip_vektor_neg.kem	ret	T007:5,T027:6,T008:7,T022:8,CT002:10	
+10/p30_tip_ozyineli_t050.kem	ret	T050:4,T050:5,T050:7	
+10/p31_tip_esitlik_t053.kem	ret	T053:6,T053:8,T053:10,T053:12,T053:14,T053:16,T053:18,T053:21,T053:24	
+10/p32_tip_esitlik_poz.kem	kabul	0	
+10/p33_tip_esitlik_sinsi.kem	ret	T053:8,T053:9,T053:12,T053:14,T053:16	
+10/p34_tip_sira_islec.kem	ret	T003:7,T003:8,T003:9,T003:10	
+10/p35_mod_golge_ic.kem	kabul	0	
+10/p36_mod_desen_yapi.kem	kabul	0	
+10/p37_mod_ozel_tip.kem	kabul	0	
+10/p38_mod_neg.kem	ret	T051:4,T045:7,T041:8,T045:9	
+10/p39_bel_gecici_g006.kem	ret	G006:5,T022:7,T022:8,T022:9,T022:11,G006:14,G006:16	
+10/p40_bel_lineer_neg.kem	ret	LR002:5,L002:11,L002:12,L001:13,L005:16,LR002:17	
+10/p41_bel_lineer_sinsi.kem	ret	L001:5,L001:11,L001:12,L002:16	
+10/p42_bel_lineer_kacak.kem	ret	L001:6,L001:8,L001:10	
+10/p43_bel_guvensiz_kuresel.kem	ret	E011:4,E012:4,T001:6,E013:8,E002:11,E002:12,G001:14,E002:15	
+10/p44_bel_kuresel_bos_imha.kem	kabul	0	
+10/p45_es_kanal_gorev.kem	kabul	0	
+10/p46_es_drf_neg.kem	ret	DRF001:6,DRF001:7,DRF001:8,DRF006:9,DRF006:10,DRF006:11,DRF008:15,L002:19	
+10/p47_es_kanal_ref_uaf.kem	ret	G006:6,DRF008:6	
+10/p48_es_sabitsure_neg.kem	ret	CT001:6,CT001:7,CT008:8,CT004:9,CT002:11,CT003:12,CT003:13,CT003:14,CT001:15,CT006:16	
+10/p49_es_rt_neg.kem	ret	RT002:6,RT003:9,RT003:10,RT005:11,RT004:12,RT001:13,RT001:14,RT007:17	
+10/p50_es_rt_kacak.kem	ret	RT001:7,RT004:9	
+10/p51_es_rt_gen_metin.kem	ret	RT004:5	
+10/p52_cal_aritmetik_sinir.kem	kabul	0	
+10/p53_cal_yigin_panik.kem	kabul	-6	panik
+10/p54_yer_golge_poz.kem	kabul	0	
+10/p55_yer_neg.kem	ret	T026:3,T026:4,T024:7,T007:9	
+10/p56_yer_tutamac_panik.kem	kabul	-6	panik
+10/p57_tip_t052_sinir.kem	ret	T052:37	
+10/p58_bel_dizi_kopya_alan.kem	kabul	0	
+10/p59_mod_param_t024.kem	ret	T024:4	parametreyi gövdede gölgelemek geçerlidir (DT-MOD-001)
+10/p60_soz_artiesit_gkullan.kem	ret	P051:4,P101:7	
+10/x1_a.kem	ret	E012:2	
+10/x1_ana.kem	ret	E012:2	
+10/x1_b.kem	ret	E012:2	
+10/x2_iyi.kem	kabul	42	
+10/x2_m.kem	parca	-	
+10/x2_rt_metin.kem	ret	RT004:4	
 2/m09_oz.kem	parca	-	
 2/m10_m1.kem	parca	-	
 2/m10_m2.kem	parca	-	

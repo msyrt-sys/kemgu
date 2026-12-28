@@ -1,0 +1,28 @@
+// Satır 367-370: "Metin, dizi ya da yapı yakalayan lambda işlevden döndürülemez (G005) ve çerçeveden uzun yaşayan bir yere konamaz (G006)"
+// "Normal yerleşiğin adı da değerdir; tek bir işlev tipi olmayan ya da güvensiz isteyen yerleşik değer olamaz (T002)."
+// Beklenen: f1 (metin)->G005, f2 (dizi)->G005, f3 (yapı)->G005, f4 (seçimlik<metin>)->G005?, f5 (dış diziye)->G006, dizi_al->T002
+yapı S { a: tam32; }
+işlev f1() -> işlev() -> tam32 {
+    değişken m = metin_birlestir("a", "b");
+    ver || metin_uzunluk(m);
+}
+işlev f2() -> işlev() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    ver || d[0];
+}
+işlev f3() -> işlev() -> tam32 {
+    değişken s = S { a: 7 };
+    ver || s.a;
+}
+işlev f4() -> işlev() -> tam32 {
+    değişken o: seçimlik<metin> = değer(metin_birlestir("x", "y"));
+    ver || { eşleş o { değer(t) => { ver metin_uzunluk(t); } hiç => { ver 0; } } };
+}
+işlev f5(out: &değişken Dizi<işlev() -> tam32>) {
+    değişken m = metin_birlestir("a", "b");
+    dizi_ekle(out, || metin_uzunluk(m));
+}
+işlev main() -> tam32 {
+    değişken g = dizi_al;
+    ver 0;
+}

@@ -1,0 +1,11 @@
+// Satır 911, 920, 924: genel olmayan alan (T045), özel tip adı (T041), main dosyasının kendini içe aktarması (T051)
+// Beklenen: T051, T045, T041, T045
+kullan mod_gizli;
+kullan p38_mod_neg;
+işlev main() -> tam32 {
+    değişken a = mod_gizli::yap_acik();
+    yazdir_tam(a.kapali);
+    değişken g: mod_gizli::GizliTip = mod_gizli::yap_gizli();
+    değişken a2 = mod_gizli::AcikTip { a: 1, kapali: 2 };
+    ver 0;
+}

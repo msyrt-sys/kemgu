@@ -2756,7 +2756,7 @@ int32_t kdl_otp_anahtar_uret(const char *yol, int32_t boyut) {
  * Tasarim disiplin:
  *   - id unforgeable (xorshift PRNG; v2 CSPRNG)
  *   - iptal flag tek-yon (0->1), geri donmez
- *   - izin subset-check delege'de (yeni & ~y.izin == 0)
+ *   - delege izni ust izinlerle keser (yeni & y.izin); iki izin de sabitse derleyici reddeder (CP004)
  *   - kaynak_tipi sabit (V1: kt yalniz olusturmada)
  *
  * Hata kodlari (kdl_yetki_kontrol return):
@@ -2796,38 +2796,20 @@ static uint64_t kdl_yetki_id_uret(void) {
     return id;
 }
 
-/* Yetki olustur — kt=kaynak tipi (1-5), izin=bit field */
-KdlYetki kdl_yetki_olustur(uint16_t kt, uint16_t izin) {
-    KdlYetki y;
-    y.id = kdl_yetki_id_uret();
-    y.kaynak_tipi = kt;
-    y.izin = izin;
-    y.iptal = 0;
-    y.rezerv[0] = y.rezerv[1] = y.rezerv[2] = 0;
-    return y;
+/* Yetki olustur — kt=kaynak tipi, izin=bit field. IR `void(ptr, i16, i16)` cagirir (D-268, kdl_yetki_bare.c ile ayni):
+ * degerle donus ARM64/SysV'de yazmactan, Win64'te gizli isaretciyle gelir, cagiranin yuvasi bos kaliyordu. */
+void kdl_yetki_olustur(KdlYetki *out, uint16_t kt, uint16_t izin) {
+    memset(out, 0, sizeof *out);
+    out->id = kdl_yetki_id_uret();
+    out->kaynak_tipi = kt;
+    out->izin = izin;
 }
 
-/* Alt-yetki uret — y *kalir*; y2 yeni id, ayni tip, yeni_izin & y.izin
- * (subset). yeni_izin & ~y.izin != 0 ise tum 0 doner (CP003 placeholder;
- * compile-time delege'de iznin literal olmasi tercih edilir). */
-KdlYetki kdl_yetki_delege(KdlYetki y, uint16_t yeni_izin) {
-    KdlYetki y2;
-    /* Subset check: yeni & ~y.izin must be 0 */
-    if ((uint16_t)(yeni_izin & ~y.izin) != 0) {
-        /* CP003 — invalid yetki dondur (id=0) */
-        y2.id = 0;
-        y2.kaynak_tipi = y.kaynak_tipi;
-        y2.izin = 0;
-        y2.iptal = 1;  /* zaten gecersiz */
-        y2.rezerv[0] = y2.rezerv[1] = y2.rezerv[2] = 0;
-        return y2;
-    }
-    y2.id = kdl_yetki_id_uret();
-    y2.kaynak_tipi = y.kaynak_tipi;
-    y2.izin = yeni_izin & y.izin;
-    y2.iptal = 0;
-    y2.rezerv[0] = y2.rezerv[1] = y2.rezerv[2] = 0;
-    return y2;
+/* Alt yetki: y kalir; yeni id, ayni kaynak, izin = istenen & ust. */
+void kdl_yetki_delege(KdlYetki *out, const KdlYetki *y, uint16_t yeni_izin) {
+    KdlYetki u = *y;   /* out ile y ayni yuva olabilir */
+    kdl_yetki_olustur(out, u.kaynak_tipi, (uint16_t)(yeni_izin & u.izin));
+    out->iptal = u.iptal;
 }
 
 /* geri_al — mutate: iptal=1. Pointer alir cunku KEMGU 'geri_al(y)' linear

@@ -1,0 +1,9 @@
+// Satır 262-267, 1138: "olarak sayısal veya karakter değerini açıkça dönüştürür."
+// "Ham *T işaretçisini açmak ... güvensiz blok gerektirir."
+// Beklenen: güvensiz olmadan *tam8 -> metin dönüşümü reddedilmeli (E002)
+işlev main() -> tam32 {
+    değişken p: *tam8 = bölge_bu();
+    değişken s: metin = p olarak metin;
+    yazdir_tam(metin_uzunluk(s));
+    ver 0;
+}

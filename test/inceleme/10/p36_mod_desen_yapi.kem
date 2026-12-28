@@ -1,0 +1,15 @@
+// Satır 935: "Yapı deseni de yolla yazılır: modül::Yapı { alan }."
+// Satır 922: "Bir dosyanın iç modülündeki genel olmayan üye aynı dosyada açık"
+// Beklenen: 30 (ic::Nokta { x, y } geçerli olmalı)
+modül ic {
+    genel yapı Nokta { genel x: tam32; genel y: tam32; }
+    genel işlev yap() -> Nokta { ver Nokta { x: 10, y: 20 }; }
+}
+işlev main() -> tam32 {
+    değişken n: ic::Nokta = ic::yap();
+    yazdir_tam(n.x + n.y);
+    eşleş n {
+        ic::Nokta { x, y } => { yazdir_tam(x + y); }
+    }
+    ver 0;
+}

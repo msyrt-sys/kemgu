@@ -1,0 +1,13 @@
+// Satır 324: "Yapı deseninde tüm alanlar sayılır."
+// Beklenen: eksik alanlı (Nokta { x }) ve bilinmeyen alanlı (Nokta { x, y, z }) yapı desenleri reddedilmeli
+yapı Nokta { x: tam32; y: tam32; }
+işlev main() -> tam32 {
+    değişken a = Nokta { x: 1, y: 2 };
+    eşleş a {
+        Nokta { x } => { yazdir_tam(x); }
+    }
+    eşleş a {
+        Nokta { x, y, z } => { yazdir_tam(x); }
+    }
+    ver 0;
+}

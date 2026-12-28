@@ -1,0 +1,2 @@
+// Miktar kırpılmadan sorulur: `tam8 << 256` kırpılınca 0 oluyordu.
+işlev main() -> tam32 { değişken a: tam8 = 5; değişken n: tam32 = 256; ver (a << n) olarak tam32; }

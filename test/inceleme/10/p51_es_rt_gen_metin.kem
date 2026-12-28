@@ -1,0 +1,7 @@
+// Satır 1330, 811: "metin karşılaştırması ... de reddedilir" + "Generic gövdedeki işlem, tip parametresinin bağlandığı tiple çağrı yerinde sorulur."
+// Beklenen: es("ab", ...) gerçekzamanlı içinde metin karşılaştırması olduğu için RT004 ile reddedilmeli
+gerçekzamanlı işlev es<T>(a: T, b: T) -> mantıksal { ver a == b; }
+işlev main() -> tam32 {
+    eğer es("ab", metin_birlestir("a", "b")) { yazdir_tam(1); }
+    ver 0;
+}

@@ -1,0 +1,20 @@
+// Satır 803-806: "== ve != sayı, karakter, mantıksal ve hiçbir varyantı yük taşımayan çeşit değerini, metin'in ise içeriğini karşılaştırır. &T ve *T adres karşılaştırır."
+// Beklenen: 1, 0, 1, 1, 0, 1
+işlev main() -> tam32 {
+    değişken a = 5;
+    değişken b = 5;
+    değişken pa = &a;
+    değişken pa2 = &a;
+    değişken pb = &b;
+    eğer pa == pa2 { yazdir_tam(1); } değilse { yazdir_tam(0); }
+    eğer pa == pb { yazdir_tam(1); } değilse { yazdir_tam(0); }
+    değişken q1: *tam8 = bölge_bu();
+    değişken q2: *tam8 = bölge_bu();
+    eğer q1 == q2 { yazdir_tam(1); } değilse { yazdir_tam(0); }
+    değişken s1 = metin_birlestir("ab", "cd");
+    değişken s2 = metin_birlestir("a", "bcd");
+    eğer s1 == s2 { yazdir_tam(1); } değilse { yazdir_tam(0); }
+    eğer s1 != s2 { yazdir_tam(1); } değilse { yazdir_tam(0); }
+    eğer s1 == "abcd" { yazdir_tam(1); } değilse { yazdir_tam(0); }
+    ver 0;
+}

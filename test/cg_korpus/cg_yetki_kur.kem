@@ -1,0 +1,12 @@
+// Yetki kurucusu ve `delege` çağıranın yuvasını doldurur; çalışma zamanı istenen izni üst izinlerle keser.
+işlev kur(n: tam32) -> yetki<Bellek> { ver yetki_olustur(3, n); }
+işlev main() -> tam32 {
+    değişken y = kur(3);
+    değişken n = 7;
+    değişken a = delege(y, 255 & n);
+    değişken p: *tam32 = bölge_al(a, 2);
+    güvensiz { p[0] = 35; p[1] = n; n = p[0] + p[1]; }
+    geri_al(a);
+    geri_al(y);
+    ver n;
+}

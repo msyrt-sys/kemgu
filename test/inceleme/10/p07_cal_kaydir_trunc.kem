@@ -1,0 +1,9 @@
+// Satır 1495-1497: "Kaydırma miktarı sıfırdan küçük veya bit genişliğine eşit ya da büyükse panik oluşur."
+// Beklenen: s = 256 >= 8 olduğu için PANIK: kaydirma miktari gecersiz
+işlev main() -> tam32 {
+    değişken x: tam8 = 1;
+    değişken s: tam32 = 256;
+    değişken r = x << s;
+    yazdir_tam(r olarak tam32);
+    ver 0;
+}

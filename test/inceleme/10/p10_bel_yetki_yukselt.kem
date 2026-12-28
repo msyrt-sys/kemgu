@@ -1,0 +1,13 @@
+// Satır 1110-1116 ve yerlesik.md: "delege(yetki<R>, tam16) -> yetki<R>: Üst izinlerle sınırlı bir alt yetki verir."
+// Beklenen: üst izni (1) aşan delege(y, 255) reddedilmeli ya da en azından geçerli alt yetki olarak kabul edilmemeli
+işlev main() -> tam32 {
+    // Yalnız 1 iznine sahip bellek yetkisi
+    değişken y: yetki<Bellek> = yetki_olustur(3, 1);
+    // Üst izni aşan 255 izniyle alt yetki üretme denemesi
+    değişken y2: yetki<Bellek> = delege(y, 255);
+    değişken p: *tam32 = bölge_al(y2, 1);
+    güvensiz { p[0] = 7; yazdir_tam(p[0]); }
+    geri_al(y2);
+    geri_al(y);
+    ver 0;
+}

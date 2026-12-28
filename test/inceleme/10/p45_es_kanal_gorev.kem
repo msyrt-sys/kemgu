@@ -1,0 +1,38 @@
+// Satır 1255-1267: kapasite <= 0 -> 16 öğe; görev birleşince dizi geri gelir; kanala verilen ada yeni dizi atanınca yeniden kullanılabilir
+// Beklenen: 136, 136, 99, 77
+işlev main() -> tam32 {
+    değişken k0: kanal<tam32> = kanal_oluştur(0);
+    değişken kn: kanal<tam32> = kanal_oluştur(-5);
+    değişken i = 1;
+    iken i <= 16 {
+        kanal_gönder(k0, i);
+        kanal_gönder(kn, i);
+        i = i + 1;
+    }
+    değişken t0 = 0;
+    değişken tn = 0;
+    i = 0;
+    iken i < 16 {
+        t0 = t0 + kanal_al(k0);
+        tn = tn + kanal_al(kn);
+        i = i + 1;
+    }
+    yazdir_tam(t0);
+    yazdir_tam(tn);
+
+    değişken kd: kanal<Dizi<tam32>> = kanal_oluştur(2);
+    değişken d: Dizi<tam32> = [10, 20];
+    kanal_gönder(kd, d);
+    d = [99];
+    yazdir_tam(d[0]);
+    değişken alinan = kanal_al(kd);
+    değişken d2: Dizi<tam32> = [77];
+    eşleş görev_başlat(|| d2[0]) {
+        tamam(g) => {
+            değişken r = görev_birleştir(g);
+            yazdir_tam(d2[0] + r - r);
+        }
+        hata(e) => { ver 1; }
+    }
+    ver 0;
+}

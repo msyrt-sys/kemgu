@@ -1,0 +1,22 @@
+// Satır 870-874, 922-923, 935: gölgeleme (için/eşleş), aynı dosyada iç modülün özel üyesi, modül::Yapı { alan } deseni
+// Beklenen: 42 (iç modül özel işlevi/alanı aynı dosyada açık; için ve eşleş dış adı gölgeler; ic::Nokta { x, y } çalışır)
+modül ic {
+    yapı Nokta { x: tam32; y: tam32; }
+    işlev yap() -> Nokta { ver Nokta { x: 10, y: 20 }; }
+}
+işlev main() -> tam32 {
+    değişken x = 1;
+    değişken d: Dizi<tam32> = [5];
+    değişken top = 0;
+    için x: d { top = top + x; }
+    eşleş değer(7) {
+        değer(x) => { top = top + x; }
+        hiç => {}
+    }
+    değişken n = ic::yap();
+    eşleş n {
+        ic::Nokta { x, y } => { top = top + x + y; }
+    }
+    yazdir_tam(top + x);
+    ver 0;
+}

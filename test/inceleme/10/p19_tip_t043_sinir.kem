@@ -1,0 +1,11 @@
+// Satır 233-238: "Tamsayı literali hedefe sığmalıdır; işaretsiz tipe eksi literal de sığmaz (T043)... Kesirli literal en yakın değere yuvarlanır; sonsuza taşarsa T043'tür (kesirli32 için 1e39)"
+// Beklenen: 6 satırın tamamı T043 ile reddedilmeli
+işlev main() -> tam32 {
+    değişken a: dtam8 = -1;
+    değişken b: tam8 = -129;
+    değişken c: kesirli32 = 1e39;
+    değişken d: kesirli64 = 1e309;
+    değişken e: tam64 = 9223372036854775808;
+    değişken f: dtam64 = 18446744073709551616;
+    ver 0;
+}

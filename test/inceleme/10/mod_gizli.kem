@@ -1,0 +1,5 @@
+yapı GizliTip { genel acik: tam32; gizli: tam32; }
+genel yapı AcikTip { genel a: tam32; kapali: tam32; }
+genel işlev yap_gizli() -> GizliTip { ver GizliTip { acik: 10, gizli: 5 }; }
+genel işlev oku_gizli(g: GizliTip) -> tam32 { ver g.acik + g.gizli; }
+genel işlev yap_acik() -> AcikTip { ver AcikTip { a: 7, kapali: 8 }; }

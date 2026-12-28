@@ -1,0 +1,11 @@
+// Satır 768-774: özyineli tipler (T050) — karşılıklı özyineleme, sonuç içi, generic değer vs generic Dizi<T> ve işlev tipi
+// Beklenen: A/B, C, D -> T050; E (Liste<E> Dizi<T> üzerinden) ve F (işlev tipi üzerinden) geçerli (T050 yok)
+yapı A { b: B; }
+yapı B { a: A; }
+yapı C { s: sonuç<C, tam32>; }
+yapı Sar<T> { ic: T; }
+yapı D { s: Sar<D>; }
+yapı Liste<T> { xs: Dizi<T>; }
+yapı E { n: tam32; cocuk: Liste<E>; }
+yapı F { fn: işlev(F) -> tam32; }
+işlev main() -> tam32 { ver 0; }

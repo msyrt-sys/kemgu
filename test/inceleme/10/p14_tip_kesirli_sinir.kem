@@ -1,0 +1,32 @@
+// Satır 267-273: kesirli->tam doyma, NaN->0, -0.0 işareti, NaN karşılaştırmaları, vektör identity cast (satır 270)
+// Beklenen: v2=5 (ama satır 270 E002 der!); NaN->0, +Inf->MAX, -Inf->MIN/0, -0.0 için 1.0/(-0.0)<0 doğru, NaN != NaN doğru, diğerleri yanlış
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 4> = vektor_doldur(5);
+    değişken v2 = v olarak vektör<tam32, 4>;
+    yazdir_tam(vektor_eleman(v2, 0));
+
+    değişken z: kesirli64 = 0.0;
+    değişken nan: kesirli64 = z / z;
+    değişken pinf: kesirli64 = 1.0 / z;
+    değişken ninf: kesirli64 = (-1.0) / z;
+    değişken nz: kesirli64 = -z;
+
+    yazdir_tam(nan olarak tam32);
+    yazdir_tam64(nan olarak tam64);
+    yazdir_tam64(pinf olarak tam64);
+    yazdir_tam64(ninf olarak tam64);
+    yazdir_isaretsiz_tam64(pinf olarak dtam64);
+    yazdir_isaretsiz_tam64(ninf olarak dtam64);
+    eğer 1.0 / nz < 0.0 { yazdir_tam(1); } değilse { yazdir_tam(0); }
+    eğer 1.0 / (-0.0) < 0.0 { yazdir_tam(1); } değilse { yazdir_tam(0); }
+    // NaN karşılaştırmaları: yalnız != doğru olmalı
+    değişken c = 0;
+    eğer nan != nan { c = c + 1; }
+    eğer nan == nan { c = c + 10; }
+    eğer nan < 1.0 { c = c + 100; }
+    eğer nan <= 1.0 { c = c + 1000; }
+    eğer nan > 1.0 { c = c + 10000; }
+    eğer nan >= 1.0 { c = c + 100000; }
+    yazdir_tam(c);
+    ver 0;
+}

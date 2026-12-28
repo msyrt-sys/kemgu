@@ -1,0 +1,8 @@
+// Geçerli ikiz: adaş sabitler ve T = tam32.
+kullan x2_m;
+modül m { genel sabit A: tam32 = x2_m::A * 2; genel sabit B: tam32 = m::A + A; }
+sabit A: tam32 = m::B;
+işlev main() -> tam32 {
+    eğer x2_m::es(A, 16) { ver 42; }
+    ver 1;
+}

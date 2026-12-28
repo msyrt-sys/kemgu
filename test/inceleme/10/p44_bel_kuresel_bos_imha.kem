@@ -1,0 +1,12 @@
+// Satır 1141-1142: "Küresel değişken skaler veya ham işaretçi taşır. Başlangıcı kendi tipinde bir literal olmalıdır."
+// Satır 1114: "geri_al(y) yetkiyi tüketir." (imha(y) ne yapar?)
+// Beklenen: gp = boş geçerli mi (0 adresi)? imha(y) yetkiyi tüketir mi?
+küresel değişken gp: *tam32 = boş;
+işlev main() -> tam32 {
+    güvensiz {
+        yazdir_tam64(gp olarak tam64);
+    }
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    imha(y);
+    ver 0;
+}

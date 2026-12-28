@@ -1,0 +1,13 @@
+// Alt yetki üst iznini aşamaz, izin 16 bittir: CP004 6, 7, 8, 9, 10
+sabit OKU: tam32 = 1;
+sabit HEPSI: tam32 = 7;
+işlev main() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, OKU);
+    değişken a = delege(y, 2);
+    değişken b = delege(y, HEPSI);
+    değişken c = delege(delege(y, 1), 3);
+    değişken d = delege(yetki_olustur(3, 2), 1);
+    değişken e: yetki<Bellek> = yetki_olustur(3, 65536);
+    geri_al(a); geri_al(b); geri_al(c); geri_al(d); geri_al(e); geri_al(y);
+    ver 0;
+}

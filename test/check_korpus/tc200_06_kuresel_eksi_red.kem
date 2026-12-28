@@ -1,0 +1,8 @@
+// Eksi literal başlangıç olur; hesap, sığmayan ve işaretsiz tipe eksi olmaz: E012 3, 4, 5 · T043 6, 7 · E011 8
+küresel değişken a: tam32 = -5;
+küresel değişken b: tam32 = -(5);  küresel değişken b2: tam32 = -(1 + 1);
+küresel değişken c: tam32 = - -5;
+küresel değişken d: mantıksal = değil doğru;
+küresel değişken e: tam8 = -129;
+küresel değişken f: dtam8 = -1;
+küresel değişken g: metin = "a";

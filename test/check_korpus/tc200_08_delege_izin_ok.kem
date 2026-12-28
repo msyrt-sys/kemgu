@@ -1,0 +1,15 @@
+// Alt küme, bilinmeyen izin, parametre ve yeniden atanan yetki derlemede sorulmaz.
+sabit OKU: tam32 = 1;
+işlev f(y: yetki<Bellek>, n: tam32) { değişken a = delege(y, 255); değişken b = delege(a, n); geri_al(b); geri_al(a); geri_al(y); }
+işlev main() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken a = delege(y, OKU);
+    değişken b = delege(y, 0);
+    değişken c = delege(a, 1);
+    geri_al(a); geri_al(b); geri_al(c); geri_al(y);
+    y = yetki_olustur(3, 7);
+    değişken d = delege(y, 4);
+    geri_al(d);
+    f(y, 5);
+    ver 0;
+}

@@ -1,0 +1,27 @@
+// Satır 806-808, 1618: "seçimlik, sonuç, Dizi, vektör, işlev, görev, kanal, yetki ve tekkez değerinde eşitlik yoktur (T053)" ve tutamaçlar (T053)
+// Beklenen: 9 karşılaştırmanın tamamı T053 almalı
+işlev bos_f() -> tam32 { ver 0; }
+işlev main() -> tam32 {
+    değişken o: seçimlik<tam32> = değer(1);
+    eğer o != o { ver 1; }
+    değişken s: sonuç<tam32, tam32> = tamam(1);
+    eğer s == s { ver 1; }
+    değişken d: Dizi<tam32> = [1];
+    eğer d == d { ver 1; }
+    değişken v: vektör<tam32, 4> = vektor_doldur(1);
+    eğer v != v { ver 1; }
+    değişken f: işlev() -> tam32 = bos_f;
+    eğer f == f { ver 1; }
+    değişken k: kanal<tam32> = kanal_oluştur(1);
+    eğer k == k { ver 1; }
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    eğer y == y { geri_al(y); ver 1; }
+    geri_al(y);
+    değişken t: tekkez<tam32> = tekkez_olustur(1);
+    eğer t == t { imha(t); ver 1; }
+    imha(t);
+    değişken kl = kilit_olustur();
+    eğer kl == kl { kilit_yok(kl); ver 1; }
+    kilit_yok(kl);
+    ver 0;
+}

@@ -1,0 +1,11 @@
+// Satır 925-928: "Açık bir işlevin döndürdüğü özel tipli değer adı yazılmadan tutulabilir, açık işlevlere verilebilir, genel alanları okunabilir."
+// Beklenen: 10, 15, 7
+kullan mod_gizli;
+işlev main() -> tam32 {
+    değişken g = mod_gizli::yap_gizli();
+    yazdir_tam(g.acik);
+    yazdir_tam(mod_gizli::oku_gizli(g));
+    değişken a = mod_gizli::yap_acik();
+    yazdir_tam(a.a);
+    ver 0;
+}

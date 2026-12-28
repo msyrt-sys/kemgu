@@ -364,6 +364,12 @@ test_tumu: calistir_inceleme
 calistir_inceleme: $(BUILD)/codegen$(EXE)
 	@python3 -B -X utf8 tools/derleme/inceleme.py --derleyici "$<" --cc "$(strip $(CC_ASAN))" --is 4
 
+# Derleyicinin `declare`leri ile C calisma zamaninin imzalari ayni (LLVM uyusmazligi sessizce kabul eder, D-295).
+.PHONY: calistir_abi_imza
+test_tumu: calistir_abi_imza
+calistir_abi_imza: $(BUILD)/codegen$(EXE)
+	@python3 -B -X utf8 tools/derleme/abi_imza.py --derleyici "$<" --cc "$(strip $(CC_ASAN))"
+
 # Garanti envanteri (D-1024..D-1026, H3): her garanti x değeri taşıyan her yol; modül sınırında karar değişmez.
 .PHONY: calistir_garanti
 test_tumu: calistir_garanti
@@ -4857,7 +4863,7 @@ kapi_sinifi_derleyici: \
 	calistir_artimli calistir_birim \
 	calistir_kullanici_metin \
 	calistir_bolge_tembel calistir_bolge_yonlendirme \
-	calistir_cekirdek_onbellek calistir_bozma_taramasi calistir_uretken calistir_garanti calistir_inceleme calistir_modul_cifti calistir_anotasyon calistir_esdeger calistir_check_kapisi \
+	calistir_cekirdek_onbellek calistir_bozma_taramasi calistir_uretken calistir_garanti calistir_inceleme calistir_abi_imza calistir_modul_cifti calistir_anotasyon calistir_esdeger calistir_check_kapisi \
 	calistir_codegen_bootstrap \
 	calistir_derleme_olcum calistir_dizi_sinir_test calistir_drf_gorunurluk \
 	calistir_kanal_omru calistir_kripto_check \

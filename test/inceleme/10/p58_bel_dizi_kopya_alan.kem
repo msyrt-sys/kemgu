@@ -1,0 +1,14 @@
+// Satır 1040-1042: "&d[i].alan ve &f().alan da kopyadır... dizi sonra değişir ya da büyürse başvuru eski değeri okur."
+// Beklenen: *p1 == 10 (d[0] değişse de eski değer), *p2 == 77
+yapı Nokta { x: tam32; y: tam32; }
+işlev yap() -> Nokta { ver Nokta { x: 77, y: 88 }; }
+işlev main() -> tam32 {
+    değişken d: Dizi<Nokta> = [Nokta { x: 10, y: 20 }];
+    değişken p1 = &d[0].x;
+    d[0] = Nokta { x: 99, y: 99 };
+    dizi_ekle(d, Nokta { x: 1, y: 2 });
+    yazdir_tam(*p1);
+    değişken p2 = &yap().x;
+    yazdir_tam(*p2);
+    ver 0;
+}

@@ -1,0 +1,12 @@
+// Satır 499-518: v.alan (T007), için x: v (T027), &v[0] (T008), vektor_sakla(&Dizi) (T022), vektor_yukle(d, sabitsüre) (CT002)
+// Beklenen: T007, T027, T008, T022, CT002
+işlev f(rd: &Dizi<tam32>) {
+    değişken v: vektör<tam32, 4> = vektor_doldur(1);
+    değişken a = v.x;
+    için e: v { yazdir_tam(e); }
+    değişken p = &v[0];
+    vektor_sakla(rd, 0, v);
+    değişken s: sabitsüre<tam32> = sabitsüre_olustur(0);
+    değişken v2: vektör<tam32, 4> = vektor_yukle(rd, s);
+}
+işlev main() -> tam32 { ver 0; }

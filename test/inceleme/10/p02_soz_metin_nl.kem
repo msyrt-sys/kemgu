@@ -1,0 +1,9 @@
+// Satır 108: "Satır sonundan önce kapanmayan metin L014"
+// Beklenen: normal metin satır sonundan önce kapanmadığı için L014 ile reddedilmeli
+işlev main() -> tam32 {
+    değişken s = "a\
+b";
+    yazdir_tam(metin_uzunluk(s));
+    yazdir_metin(s);
+    ver 0;
+}
