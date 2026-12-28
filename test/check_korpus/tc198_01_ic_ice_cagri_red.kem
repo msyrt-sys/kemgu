@@ -1,0 +1,21 @@
+// [D-1296] İç içe çağrıda argüman üçüncü kez gezilmez; ilk iki gezintinin tanısı "argümanda hata var" sayılmaya devam eder:
+// T002 13, 14, 15 (13 ve 15'te T001 YOK) · T001 14, 16 (beş yer, bu sırayla), 18 · T010 17; 19 geçerli
+yapı Y { a: tam32; }
+yapı Q { a: tam32; }
+işlev f(x: tam32) -> tam32 { ver x; }
+işlev f2(x: tam32, y: tam32) -> tam32 { ver x + y; }
+işlev fy(y: Y) -> tam32 { ver y.a; }
+işlev qf(x: tam32) -> Q { ver Q { a: x }; }
+işlev mf(x: tam32) -> metin { ver "a"; }
+işlev h0(k: işlev() -> tam32) -> tam32 { ver k(); }
+işlev g<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    değişken a = f(f(f(f(f(fy(qf(yok())))))));
+    değişken b = f(f(f(f(f(mf(yok()))))));
+    değişken c = h0(|| h0(|| h0(|| h0(|| fy(qf(yok()))))));
+    değişken d = f(f2(f2(f2(f2("a", f(mf(1))), fy(qf(2))), "b"), mf(3)));
+    değişken e = g(g(g(g(g(f(1, 2))))));
+    değişken h = f(f(f(f(f(hiç)))));
+    değişken i = f(f(f(f(f(fy(Y { a: f(f(3)) }))))));
+    ver 0;
+}
