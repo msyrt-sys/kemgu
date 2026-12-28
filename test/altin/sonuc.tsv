@@ -1683,7 +1683,7 @@ test/check_korpus/tc191_03_islev_degeri_sonuctan_red.kem	c1e7e206d7a8a0f785a272d
 test/check_korpus/tc192_01_ozellik_istegi_red.kem	1a67cc4e09e0769f89d36f804baad3f49f6fd809bb615f529dc74064f931b0bd	tanı	-	-	["T003:10:11","T003:33:32","T003:34:32","T003:35:32","T003:36:27","T003:37:43"]	-
 test/check_korpus/tc192_02_opak_islenen_red.kem	91a3688174bc449214623e682f3b94a32190cac3f568ab4fb85b2ce004ba7e7c	tanı	-	-	["T004:3:81","T004:4:100","T028:21:23","T028:22:23","T003:23:23","T003:24:24"]	-
 test/check_korpus/tc193_01_metot_siniri_red.kem	af03f3843e2347c6c6480d6917f373289fb866232f7f8d820fc6c5c3f749d1be	tanı	-	-	["T030:25:12","T030:29:23","T030:31:23","T030:32:23","T030:33:21","T030:34:21","T030:37:57"]	-
-test/check_korpus/tc194_01_basvuru_alici_red.kem	a48bd377e83045beb9eaac5c2517c2767e00d93361a09831bed21def4064d98c	tanı	-	-	["T007:11:24","T007:12:25","T007:13:21","T007:14:26","T007:15:35","T007:16:24","T007:17:24","T007:18:21","T007:19:24","T007:22:37","T007:23:48"]	-
+test/check_korpus/tc194_01_basvuru_alici_red.kem	e2f102e7cb12d9072f56e1713eee234f0067b27251983cd779bb4d3ce3402a42	tanı	-	-	["T007:10:24","T007:11:25","T007:12:21","T007:13:26","T007:14:35","T007:15:24","T007:16:24","T007:17:21","T007:18:24","T007:21:37","T007:22:48"]	-
 test/check_korpus/tc19_01_sabitsure.kem	b077802878ffc74bd001c97953f0ee6ba7eb105f0aa84482cc82d12742fecb5d	bariyer	-	-	-	"ret"
 test/check_korpus/tc19_01_sabitsure.kem	=	tanı	-	-	["T021:7:5","CT001:7:5","T021:12:5","CT001:12:5","CT002:18:11","CT003:22:5","CT004:27:41","CT005:31:57","CT006:35:19","CT006:35:57","CT007:40:14","CT008:45:11"]	-
 test/check_korpus/tc19_02_sabitsure_temiz.kem	c1e8fe8116f3c48808b254c70ae2339b6d4d291f3c90d3b951af05b89c234561	bariyer	-	-	-	{"arm_lfence":0,"csdb":10,"lfence":10}
