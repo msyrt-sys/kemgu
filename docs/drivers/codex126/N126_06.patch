@@ -1,0 +1,63 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -25,4 +25,6 @@
+ yapı Ith { yaz: Dizi<metin>; ad: Dizi<metin>; dos: Dizi<metin>; diz: Dizi<metin>; yx: Dzn; ax: Dzn; }
+ yapı Ayr {
++    uye_dizin: Dzn;
++    mod_dizin: Dzn;
+     tn_yer_dizin: Dzn;
+     oz_sira: Dzn;
+@@ -4559,15 +4561,14 @@
+ işlev bag_belirsiz_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
+     değişken b: metin = alias_coz(p, ad);
+-    değişken i: tam32 = 0;
++    bag_dizini(p);
++    değişken i: tam32 = kh_ara(p.ku_tak, p.kuk_k, p.kuk_kap, ad);
+     değişken var: metin = "";
+     değişken sec: tam32 = 0;
+     değişken yer: metin = "";
+-    iken i < dizi_boyut(p.ku_tak) {
+-        eğer metin_esit(dizi_al(p.ku_tak, i), ad) {
+-            değişken y: metin = dizi_al(p.ku_nok, i);
+-            eğer (metin_uzunluk(var) == 0) ve metin_esit(y, b) { var = y; sec = dizi_al(p.ku_sec, i); yer = dizi_al(p.ku_kim, i); }
+-            değilse eğer (metin_uzunluk(var) > 0) ve metin_esit(yer, dizi_al(p.ku_kim, i)) ve (sec == dizi_al(p.ku_sec, i)) ve (metin_esit(y, var) == yanlış) { ver doğru; }
+-        }
+-        i = i + 1;
++    iken i >= 0 {
++        değişken y: metin = dizi_al(p.ku_nok, i);
++        eğer (metin_uzunluk(var) == 0) ve metin_esit(y, b) { var = y; sec = dizi_al(p.ku_sec, i); yer = dizi_al(p.ku_kim, i); }
++        değilse eğer (metin_uzunluk(var) > 0) ve metin_esit(yer, dizi_al(p.ku_kim, i)) ve (sec == dizi_al(p.ku_sec, i)) ve (metin_esit(y, var) == yanlış) { ver doğru; }
++        i = dizi_al(p.kuk_snr, i);
+     }
+     ver yanlış;
+@@ -35354,8 +35355,8 @@
+ }
+ işlev uye_var_mi(p: &değişken Ayr, mad: metin, uad: metin) -> mantıksal {   // [D-824]
+-    değişken i: tam32 = 0;
+-    iken i < dizi_boyut(p.uye_mod) {
+-        eğer metin_esit(dizi_al(p.uye_mod, i), mad) ve metin_esit(dizi_al(p.uye_ad, i), uad) { ver doğru; }
+-        i = i + 1;
++    değişken i: tam32 = dz_ilk(&değişken p.uye_dizin, p.uye_mod, mad);
++    iken i >= 0 {
++        eğer metin_esit(dizi_al(p.uye_ad, i), uad) { ver doğru; }
++        i = dz_sonraki(&değişken p.uye_dizin, i);
+     }
+     ver yanlış;
+@@ -37053,9 +37054,5 @@
+ // D-362 / T016: `X::y` — X bilinen bir modül (ya da çeşit) değilse "modül bulunamadı".
+ işlev modul_ad_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
+-    değişken i: tam32 = 0;
+-    iken i < dizi_boyut(p.mod_ad) {
+-        eğer metin_esit(dizi_al(p.mod_ad, i), ad) { ver doğru; }
+-        i = i + 1;
+-    }
++    eğer dz_ilk(&değişken p.mod_dizin, p.mod_ad, ad) >= 0 { ver doğru; }
+     ver kapsam_modulu_mu(p, ad);
+ }
+@@ -37678,4 +37675,6 @@
+     değişken bost: Dizi<tam32> = [];   // `Dzn`lerin ortak boş dizisi: ilk sorgu kendi dizilerini kurar, buna yazılmaz
+     ver Ayr {
++        uye_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
++        mod_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
+         tn_yer_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
+         oz_sira: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
