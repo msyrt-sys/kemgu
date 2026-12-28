@@ -1,5 +1,6 @@
 """H6 etkileşim dökümü. Depo kökünde python3 -B tools/codex/envanter127.py."""
 from pathlib import Path
+import ast
 import re
 
 KILAVUZ = Path('belgeler/KEMGU_OS_Kullanici_Kilavuzu.md')
@@ -65,6 +66,7 @@ EYLEM = {
     't.gorev.on_dakika=değil': ('F2', 'gunluk_masa127'),
     'kod==339 ve t.gorev.sec': ('Delete', 'masa_eslik117'),
     'ham_kod==62 ve ham_mod==4': ('Alt+F4', 'masa_eslik117'),
+    'değişken menu_cik: mantıksal=eylem==MENU_KAPAT': ('Kapat', 'gunluk_masa127'),
     'ham_kod==59 ve (ham_mod&4)': ('Alt+F1', 'masa_eslik117'),
     'ham_kod==60 ve ham_mod==4': ('Alt+F2', ''),
     'ham_kod==61 ve ham_mod==4': ('Alt+F3', ''),
@@ -145,11 +147,21 @@ def satirlar():
                     yield ad, 'metin', metin, yol, no, fn, ''
 
 
+def belge_kaniti():
+    # Kılavuz denetiminin girdi-kapı tablosunu ikinci bir kopya tutmadan al.
+    agac = ast.parse(Path('tools/belge/iddialar.py').read_text(encoding='utf-8'))
+    for atama in agac.body:
+        if isinstance(atama, ast.Assign) and getattr(atama.targets[0], 'id', '') == 'GIRDI':
+            return ast.literal_eval(atama.value)
+    raise ValueError('Kılavuz girdi tablosu bulunamadı')
+
+
 def envanter():
     rehber = KILAVUZ.read_text(encoding='utf-8').replace('`', '').splitlines()
     ilk = rehber.index('## Masaüstü')+1
     son = rehber.index('## Güncelleme')
     konak = Path('tests/drivers/gunluk127/onarim.py').read_text(encoding='utf-8')
+    girdi = belge_kaniti()
     test = {k: p.read_text(encoding='utf-8') for k, ad in KAPILAR.items()
             if (p := Path('tests/qemu', ad+'.py')).exists()}
     yield 'Alan\tTür\tGirdi veya metin\tKaynak\tİşlev\tKapı\tKılavuz'
@@ -188,8 +200,21 @@ def envanter():
                          and (len(metin)>5 or metin.strip() in re.findall(r'[\w+]+', s))]
                 ilgili = [n for n in uygun if ad in rehber[n-1]]
                 yer = f'{KILAVUZ}:{(ilgili or uygun)[0]}' if uygun else 'belgelenmedi'
+            kapilar_tam = {'calistir_'+k for k in kanit}
+            if tur in ('eylem', 'tuş'):
+                for baslik, hedef in girdi.items():
+                    if ((ad == 'Pencere' and baslik == metin) or
+                            (baslik.startswith(ad+"'da ") or baslik.startswith(ad+"'de ")) and
+                            metin in re.findall(r'[\w+]+', baslik) or
+                            (ad in ('Terminal', 'Düzenle') and baslik == 'Ctrl+C, Ctrl+V'
+                             and metin in ('Ctrl+C', 'Ctrl+V'))):
+                        kapilar_tam.add(hedef)
+            if metin == 'Program bulunamadı. Yolu denetle':
+                kapilar_tam.add('calistir_gunluk_konak127')
+            if metin == 'Kaydetmeden kapat? E/H':
+                kapilar_tam.update(('dalga42-pano', 'dalga42-surukle'))
             yield '\t'.join([ad, tur, metin.replace('\t', ' '), f'{yol}:{no}', fn,
-                         ','.join('calistir_'+k for k in sorted(kanit)) or 'sınanmadı', yer])
+                         ','.join(sorted(kapilar_tam)) or 'sınanmadı', yer])
 
 
 if __name__ == '__main__':
