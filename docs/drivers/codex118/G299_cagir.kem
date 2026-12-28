@@ -1,0 +1,7 @@
+// Beklenen 42
+işlev art(x: tam64) -> tam64 { ver x + 1; }
+işlev main() -> tam32 {
+    değişken f: işlev(tam64) -> tam64 = art;
+    değişken q: &işlev(tam64) -> tam64 = &f;
+    ver (*q)(41) olarak tam32;
+}

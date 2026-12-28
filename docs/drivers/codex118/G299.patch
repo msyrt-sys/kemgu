@@ -1,0 +1,8 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -12456,4 +12456,5 @@
+         // Yerinde yazılmış kapanış `(|| 42)()` ve işlev tipli `sabit`/`küresel` (`W()`, `m::W()`) de böyledir.
+         eğer (dizi_al(p.a_tk, hed) == TK_INDEKS) veya (dizi_al(p.a_tk, hed) == TK_CAGRI) veya (dizi_al(p.a_tk, hed) == TK_KULLAN_IFADE)
++          veya ((dizi_al(p.a_tk, hed) == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, hed), "deref*"))
+           veya (dizi_al(p.a_tk, hed) == TK_LAMBDA) veya ust_duzey_islev_degeri_mi(p, hed) {
+             değişken ifv: metin = ifade_uret(p, hed);
