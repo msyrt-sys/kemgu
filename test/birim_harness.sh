@@ -19,7 +19,7 @@ KOK=$(pwd); K="$KOK/$CODEGEN"
 source test/calisma_dizini.sh
 W=$(calisma_ac "$KOK/build/birim") || exit 1
 calisma_izle "$W"
-hata=0; n=0; baglama=0; modullu=0; arayuzden=0; ayprog=0; negatif=0; karisik=0
+hata=0; n=0; baglama=0; modullu=0; arayuzden=0; ayprog=0; negatif=0; karisik=0; kacan=0
 kirmizi() { echo "  🔴 $b: $*"; hata=1; }
 adlar() { command grep -hE '^define ' "$@" | command grep -v '^define internal ' | command grep -oE '^define [^@]*@[^ (]+' | sed -E 's/.*@//' | command grep -v '^lambda'; }
 arayuzleri_yaz() {   # $1 bağımlılık listesi  $2 hedef dizin
@@ -98,9 +98,15 @@ for f in *.kem; do
     arayuzleri_yaz "$W/$b.dep" "$AY"
     "$K" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | tr -d '\r' > "$W/$b.aydep"
     k=$(command grep -c $'\tarayuz$' "$W/$b.aydep")
+    # [D-1280] Programda kapsayıcıyı kaçıran kapanış varsa denetim gövdeleri KAYNAKTAN okur; girdi listesi bunu söyler.
+    aday=0; { "$K" --arayuz "$f" 2>/dev/null; find "$AY" -name '*.kemi' -exec cat {} +; } | command grep -q $'^GOREV\t[*]deger' && aday=1
+    if [ $aday -eq 1 ]; then
+        [ "$k" -eq 0 ] || kirmizi "kaçıran kapanış var ama $k modül arayüzden okundu diyor"
+        kacan=$((kacan+1))
+    fi
     while IFS=$'\t' read -r yol dosya kip; do
         yf="${yol//:://}"
-        [ "$kip" = kaynak ] && [ -f "$AY/$yf.kemi" ] && ! command grep -qE $'^JENERIK\t|^SABIT\t.*\t\\?\r?$' "$AY/$yf.kemi" \
+        [ $aday -eq 0 ] && [ "$kip" = kaynak ] && [ -f "$AY/$yf.kemi" ] && ! command grep -qE $'^JENERIK\t|^SABIT\t.*\t\\?\r?$' "$AY/$yf.kemi" \
             && kirmizi "'$yol' arayüzü çevrilebilir (JENERIK/? yok) ama KAYNAĞA düştü"
     done < "$W/$b.aydep"
     if ! "$K" --llvm --birim --arayuz-dizini "$AY" "$f" > "$W/$b.ay.ll" 2> "$W/$b.err"; then
@@ -116,11 +122,11 @@ KT=test/arayuz_tuketim; b=kaynaksız
 "$K" --check --arayuz-dizini "$KT" "$KT/ana_hata.kem" 2>&1 | command grep -q T045 || kirmizi "opak alan erişimi T045 VERMEDİ"
 "$K" --check "$KT/ana.kem" 2>&1 | command grep -q T040 || kirmizi "bayraksız T040 vermedi (fikstür kaynağı sızmış)"
 "$K" --llvm --birim --arayuz-dizini "$KT" "$KT/ana.kem" 2>/dev/null | command grep -q '^declare [^@]*@kaynaksiz\.kasa_ac' || kirmizi "'declare @kaynaksiz.kasa_ac' yok"
-for s in "$n:program" "$modullu:modüllü program" "$arayuzden:arayüzden okunan modül" "$negatif:reddedilen program" "$karisik:karışık tahliye kipi"; do
+for s in "$n:program" "$modullu:modüllü program" "$arayuzden:arayüzden okunan modül" "$negatif:reddedilen program" "$karisik:karışık tahliye kipi" "$kacan:kaçıran kapanışlı program"; do
     [ "${s%%:*}" -gt 0 ] || { echo "🔴 hiç ${s#*:} ölçülmedi — kapı kanıt değil"; hata=1; }
 done
 if [ "$hata" -eq 0 ]; then
-    echo "=== ayrı birim (K5): $n program · TEK = BİRİM = BİRİM+ARAYÜZ · $baglama bağlama · $modullu modüllü · $ayprog programda $arayuzden modül arayüzden · $negatif negatif · $karisik karışık tahliye kipi ==="
+    echo "=== ayrı birim (K5): $n program · TEK = BİRİM = BİRİM+ARAYÜZ · $baglama bağlama · $modullu modüllü · $ayprog programda $arayuzden modül arayüzden · $negatif negatif · $karisik karışık tahliye kipi · $kacan kaçıran kapanışlı ==="
     exit 0
 fi
 echo "=== ayrı birim (K5): BAŞARISIZ ==="; exit 2
