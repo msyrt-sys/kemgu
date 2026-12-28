@@ -1,3 +1,5 @@
+[Görsel rehber · Masaüstü, pencere boyutu ve Dosyalar yardım ekranı](../docs/drivers/codex135_ekran/README.md)
+
 # KEMGU-OS kullanıcı kılavuzu
 
 KEMGU-OS'u ilk kez deniyorsan x86_64 USB imajıyla başla.
@@ -164,19 +166,6 @@ biçimindedir. Bu ad yalnız sınama ağında çözülür.
 Seri kabukta `masaustu ac` ile grafik oturumu aç. KEMGU düğmesi uygulama menüsünü açar. Görev çubuğu açık uygulamalar,
 saat, ağ bağlantısı, disk ve bellek durumunu gösterir. Seri kabuktaki
 komutlar grafik oturumdan bağımsız çalışır.
-
-Terminal, Dosyalar, Düzenle, Görüntüleyici, Ayarlar ve Görev yöneticisinde
-başlığın altında araç satırı, en altta durum satırı bulunur. Örneğin
-1280×800 ekranda ilk pencere 800×536 piksel, terminal alanı 98 sütun
-ve 28 satırdır. İkinci pencere ilkinin başlığını açıkta bırakır.
-Uygulamanın tek penceresini başlığından taşırsanız veya sağ alt
-köşesinden boyutlandırırsanız aynı oturumda yeniden açtığınızda
-son konum ve boyut kullanılır.
-
-Dosyalar'da listeye sığmayan adın sonunda … görünür. Dosyayı seçip
-F1'e basarak adını ve kısayolları okuyabilirsiniz. Esc listeye döner.
-1920×1080 ekranda kayıtlı arayüz ölçeği yoksa masaüstü %200 ile açılır.
-Ayarlar'da F10 arayüz ölçeğini, F2 içerik yazısının boyunu değiştirir.
 
 Kurulu x86 masaüstü kapanırken açık pencerelerin türünü, konumunu,
 boyutunu, bağlı oldukları sanal masaüstünü, etkin masaüstünü ve terminal dizinlerini `/ayarlar/masa.dat` içine kaydeder.
