@@ -182,8 +182,13 @@ kayıtta varsayılan terminal açılır.
 | Kilit ekranında F2 | Yerel giriş ekranına döner. Önceki masaüstü bekler ve çalışan işler UID değerlerini korur. | İşlem |
 | Ctrl+Alt+Ok | Dört sanal masaüstü arasında geçer. Sol/Yukarı önceki, Sağ/Aşağı sonraki masayı açar. | Tuş |
 | Ctrl+Alt+Shift+Ok | Odaktaki pencereyi önceki veya sonraki masaüstüne taşır. Etkin masaüstü görev çubuğundaki dört çizgide vurgulanır. | Tuş |
+| Alt+Ok, Alt+Shift+Ok | Pencereyi taşır ya da boyutunu değiştirir. | Tuş |
+| Super+Ok | Yön tuşuyla yarım ekrana, ikinci yönde bir tuşla köşeye döşer. | Tuş |
+| Başlığı sürükleme | Pencereyi taşır. Kenara sürükleme aynı yönde döşer. | İşlem |
+| Kapatma düğmesi | Sağ üstteki çarpıyla kapatır. Kaydedilmemiş belgede E ile vazgeçin, H ile düzenlemeye dönün. | İşlem |
 | Başlığı çift tıklama | Büyütür veya önceki boyuta döner | İşlem |
 | Başlıktaki çizgi, görev çubuğundaki düğme | Küçültür veya geri açar | İşlem |
+| Dosyalar'da Backspace | Üst dizine döner. F4 ile yeni klasör oluşturabilirsiniz. | Tuş |
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | İşlem |
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | İşlem |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | İşlem |
@@ -354,10 +359,17 @@ Home ve End listenin başına veya sonuna gider. Esc paneli kapatır.
 
 **Otuz masaüstü alıştırması**
 
+İlk altı uygulama bu alıştırmalarda Terminal, Dosyalar, Düzenle,
+Görüntüleyici, Ayarlar ve Görev yöneticisidir. Görüntüleyici PNG ve
+JPEG açar. + büyütür, − küçültür, 0 ilk görünüme döner.
+Sol ve Sağ aynı dizindeki resimler arasında gezinir.
+
 Her işe Terminal 1 açıkken başlayın. Uygulamayı Alt+F1 ile menüden
 oklarla seçip Enter'a basın. Dosyalar'da bir yolun her parçasını da
 aynı şekilde açın. “Seç” son adın üzerinde durmak anlamına gelir.
-İstenen metni yazdıktan sonra Enter'a basın. Alt+F4 pencereyi kapatır.
+Bir alıştırma bitince açtığınız pencereleri kapatın. Bir deneme
+taslağını atmak isterseniz onay sorusuna E ile yanıt verin.
+Kısayol dışında, istenen metni yazdıktan sonra Enter'a basın. Alt+F4 pencereyi kapatır.
 Düzenle ilk kayıtta ad sorar. Esc ile çıkarken açık bir taslak varsa
 onay istenir. H ile belgeye dönün. E yalnız o belgeyi kapatır. Ctrl+Shift+S
 başka bir adla kaydeder.
@@ -393,7 +405,7 @@ için deneme sürümü ilgili kayıt hatasını üretir.
 
 11. `Dosyalar → foto/a.png → +` ile resmi iki kat büyütün, ortadaki renkleri görün ve PNG değişmesin.
 
-12. `Ayarlar → F3 → Alt+F4 → Ayarlar` ile yeniden açın, Karşıt tema satırı görünsün ve ayar kaydedilsin.
+12. `Ayarlar → F3 → Alt+F4 → Ayarlar` ile yeniden açın, Karşıt tema satırını doğrulayıp F3 ile normal temaya dönün.
 
 13. `Görev yöneticisi → F2` ile yükü izleyin, bellek grafiğinde 10 dk yazsın.
 

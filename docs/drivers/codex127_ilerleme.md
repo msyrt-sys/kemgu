@@ -58,3 +58,11 @@ en fazla %25 artış eşiklerini bu deney için seçtim. Ölçü birimi
 ARM sayaç tıkı, bellek ölçüsü AEL boş sayfa sayacı. Eksik süre,
 bellek artışı ve yavaşlama yapay örnekleri reddedildi. Kılavuz ve
 seri sıra bozma örnekleriyle toplam sekiz olumsuz deneme.
+
+## D · Yardım ve teslim kapıları
+
+Kılavuzun iki yerleşik biçiminde de bellekte üretilen 30 adımı
+doğruladım. Konak kapısı 3,99 sn, 56 koşul, 15 onarım bozması, bir
+ölçek bozması ve sekiz ölçüm bozması. Kayıt 935 kapı, kapsam, belge
+bağları ve kullanıcı metin bağlantısı geçti. Ön denetim altı bayat
+türev bildirdi. Yenileme son ayrı commit'e bırakıldı.
