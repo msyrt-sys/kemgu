@@ -768,9 +768,10 @@ işlev afd_akis(d: &değişken KabukDisk,r: tam64,fd: tam64,kip: tam64,sinir: ta
         değişken v: Dizi<dtam8> =bayt_sifir(n);
         değişken i: tam32=0;
         iken i<n { dizi_yaz(v,i,kis_buf_oku8(t+4096,i) olarak dtam8); i=i+1; }
-        değişken sonuc: tam64=afd_mutasyon(d,y,FatYazIslem::Degistir(v));
-        eğer sonuc==0 { afd_akis_birak(s); }
-        ver sonuc;
+        eşleş av_mutasyon(d,y,FatYazIslem::Degistir(v),doğru) {
+            hata(e) => { ver ksv_hata(e); }
+            tamam(ok) => { afd_akis_birak(s); ver 0; }
+        }
     }
     eğer t!=0 veya (kip!=1 ve kip!=2) veya sinir<0 veya sinir>67108864 { ver -22; }
     eğer kip==1 {

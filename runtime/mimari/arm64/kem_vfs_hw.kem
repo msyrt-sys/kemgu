@@ -44,7 +44,7 @@ kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz, kume_sektoru, fat32_fsinfo_i
 kullan drivers::fs::fat32_kontrol::{ FatKontrol, FatKontrolRaporu, fat_kontrol_yeni, fat_kontrol_zincir, fat_kontrol_rapor };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
 kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_butcesi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele, FatSektorKaydi, fat_tarama_yeni, FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
-kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_yaz_plan, fat_dosya_yeri };
+kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_akis_plan, fat_dosya_yeri };
 kullan drivers::fs::bagla::{ BagKaydi, BagBolum, bag_bolum, bag_ad, yazma_izni };
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, bayt_sifir, yaz_u8, imza_esit } olarak av_bayt;
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_coz, utf8_kodla };
@@ -164,14 +164,15 @@ işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
     eğer değil av_kok_sec(&değişken d,ilk) { ver hata("FAT32 kok yok"); }
     ver tamam(d);
 }
-işlev av_ext2_kur(d: &değişken KabukDisk,p: DiskBolumu,kimlik: BagBolum,hedef: metin,yazilabilir: mantıksal,ext3: mantıksal) -> sonuç<mantıksal,metin> {
+işlev av_ext2_kur(d: &değişken KabukDisk,p: DiskBolumu,kimlik: BagBolum,hedef: metin,yazilabilir: mantıksal,ext3: mantıksal,ext4: mantıksal) -> sonuç<mantıksal,metin> {
     eğer yazilabilir ve vblk_salt_okunur() { ver hata("ext2 salt okunur"); }
     eğer p.adet<4 veya p.adet>0x3fffffffffffff { ver hata("ext2 bolum boyu"); }
     değişken a: KvExt2Aygit=kv_ext2_ham_aygit(d,0,p.bas,p.adet);
     eşleş kv_ext2_oku(&değişken a,1024,1024) { hata(e) => { ver hata(e); } tamam(b) => {
         eğer yazilabilir ve av_bayt::oku_le16(b,58)!=1 { ver hata("ext2 temiz degil"); }
         değişken fs: sonuç<Ext2Super,metin> = hata("ext dosya sistemi turu");
-        eğer ext3 { fs=ext3_super(b,p.adet*512); }
+        eğer ext4 { fs=ext4_super(b,p.adet*512); }
+        değilse eğer ext3 { fs=ext3_super(b,p.adet*512); }
         değilse { fs=ext2_super(b,p.adet*512); }
         eşleş fs { hata(e) => { ver hata(e); } tamam(s) => {
             değişken birim: Ext2Super=s;
@@ -217,8 +218,9 @@ işlev av_dosya_sistemi_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<man
     değişken kip: metin=kd_bas(arg,ilk);
     değişken yazilabilir: mantıksal=bm_esit(kip,"ext2-rw") veya bm_esit(kip,"ext3-meta");
     değişken ext3: mantıksal=bm_esit(kip,"ext3") veya bm_esit(kip,"ext3-meta");
+    değişken ext4: mantıksal=bm_esit(kip,"ext4");
     değişken iso: mantıksal=bm_esit(kip,"iso");
-    eğer değil iso ve değil ext3 ve değil yazilabilir ve değil bm_esit(kip,"ext2") { ver hata("bagla ext2|ext2-rw|ext3|ext3-meta <bolum> /mnt/<ad>"); }
+    eğer değil iso ve değil ext4 ve değil ext3 ve değil yazilabilir ve değil bm_esit(kip,"ext2") { ver hata("bagla ext2|ext2-rw|ext3|ext3-meta|ext4 <bolum> /mnt/<ad>"); }
     değişken ornek: metin="bagla ext2 <bolum> /mnt/<ad>";
     eğer iso { ornek="bagla iso <bolum> /mnt/<ad>"; }
     değişken kalan: metin = kd_kalan(arg,ilk);
@@ -245,7 +247,7 @@ işlev av_dosya_sistemi_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<man
                     }
                 }
                 eğer iso { ver av_iso_kur(d,p,k,hedef); }
-                ver av_ext2_kur(d,p,k,hedef,yazilabilir,ext3);
+                ver av_ext2_kur(d,p,k,hedef,yazilabilir,ext3,ext4);
             }
         }
     } }
@@ -413,21 +415,27 @@ işlev kv_ext2_ham_yaz(alan: tam64,ofs: tam64,adres: tam64,boy: tam32) -> sonuç
     ver kv_ext2_yazici(alan,ofs,b);
 }
 işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
+    ver av_mutasyon(d,y,islem,yanlış);
+}
+işlev av_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem,akis: mantıksal) -> sonuç<mantıksal,metin> {
     eğer kv_sistem_korumali(d,y) { ver hata("EACCES"); }
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
     eşleş k.ext2 { değer(v) => { ver kd_ext2_islem(d,y,k,v,islem); } hiç => { } }
     eğer k.indeks!=1 ve vblk_salt_okunur() { ver hata("bolum salt okunur"); }
     eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
     eşleş yazma_izni(k.kayit,k.yazilabilir) { hata(e) => { ver hata(e); } tamam(v) => {} }
-    ver av_fat_mutasyon(d,y,k,islem);
+    ver av_fat_planla(d,y,k,islem,akis);
 }
 işlev av_fat_mutasyon(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
+    ver av_fat_planla(d,y,k,islem,yanlış);
+}
+işlev av_fat_planla(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,islem: FatYazIslem,akis: mantıksal) -> sonuç<mantıksal,metin> {
     eğer k.kesik { ver hata("FAT32 salt okunur"); }
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
         değişken f: FatSektor = fat;
         değişken i: tam32=0;
         iken i<=fat_sektor_butcesi(k.bpb) {
-            eşleş fat_yaz_plan(&değişken f,y.yol,islem) {
+            eşleş fat_akis_plan(&değişken f,y.yol,islem,akis) {
                 hata(e) => { eğer f.gerekli<0 { ver hata(e); } }
                 tamam(p) => {
                     eşleş av_fat_islem(d,k,p) {

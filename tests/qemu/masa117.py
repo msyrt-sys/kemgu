@@ -1,0 +1,317 @@
+"""İki kurulu diskte aynı olayları PSF hücreleri ve FAT baytlarıyla doğrula."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import monotonic
+import argparse
+import struct
+
+from arm_kabuk_parite import ISTEM
+from arm_ramfb_kahin import kabuk_ac
+from bekle import BeklemeAsimi
+from dalga41_kur_qemu import komut
+from dalga43_arm import EK, veri_fat
+from dalga43_masaustu import baslat, kapat, tikla, surukle
+from masa100 import (ACILIS, ALT, BOZUK, CEKIRDEK, Fat, KAYNAK, ODAK, PNG, TR,
+                     acilis_konsolu, boot, cekirdek_derle, derle, hucre, imaj, jpeg,
+                     kurulu_imaj, piksel_alani, resim, veri_yukle)
+from oturum104 import Tablet, disk_kur, yonetici_giris
+from smp_kahin import bellek, sayac
+from yas115 import bellek_bekle
+
+UYG = {0: 'Terminal 2', 1: 'Dosyalar', 2: 'Düzenle', 3: 'Görüntüleyici',
+       4: 'Ayarlar', 6: 'Görev yöneticisi'}
+GEN = {4: 560, 6: 560}
+
+
+def menu(c, sira, once, fare):
+    if fare:
+        dokun(c, 40, 787)
+        dokun(c, 45, 582+16*sira)
+    else:
+        c.vurus('f1', 'alt')
+        for _ in range(abs(sira-once)):
+            c.vurus('down' if sira > once else 'up')
+        c.vurus('ret')
+
+
+def dokun(c, *xy):
+    if isinstance(c, Tablet):
+        c.tikla(*xy)
+    else:
+        tikla(c, *xy)
+
+
+def odak(c, n, x=None, y=None):
+    x = 64+16*(n-1) if x is None else x
+    y = 64+8*(n-1) if y is None else y
+    hucre(c, x+8, y+4, f'Terminal {n}', arka=ODAK)
+
+
+def ac_kapat(c, boz):
+    once = 0
+    for fare in (False, True):
+        for i in (*UYG, 0):
+            menu(c, i, once, fare)
+            once = i
+            # Odaksız başlık, yeni yuva gerçekten açılmadan hatayı kabul etmemeyi sağlar.
+            hucre(c, 72, 68, 'T', arka=0x384c65)
+            try:
+                hucre(c, 88, 76, UYG[i], arka=ODAK, sure=1 if boz else 15)
+            except BeklemeAsimi:
+                if not boz:
+                    raise
+                hucre(c, 88, 76, ' '*len(UYG[i]), arka=ODAK)
+            else:
+                assert not boz, ('Çizim sabotajı sessiz', i)
+            if fare:
+                dokun(c, 80+GEN.get(i, 272)-12, 84)
+            else:
+                c.vurus('f4', 'alt')
+            odak(c, 1)
+            print('KIRMIZI' if boz else 'OK', 'fare' if fare else 'klavye', UYG[i])
+
+
+def sec(c, ad, dizin=False):
+    renk = 0x55ffff if dizin else 0xe6eef5
+    y, _ = hucre(c, 168, 116, ad, satirlar=6, on=renk)
+    for _ in range(1+(y-116)//16):
+        c.vurus('down')
+    hucre(c, 168, y, ad, arka=ODAK, on=renk)
+
+
+def ac(c, ad, dizin=False):
+    sec(c, ad, dizin)
+    c.vurus('ret')
+
+
+def dosya(c):
+    menu(c, 1, 0, False)
+    ac(c, 'IS/', True)
+    sec(c, 'asli.bin')
+    for tus, ad in [('f5', 'ara.bin'), ('f6', 'son.bin')]:
+        c.vurus(tus)
+        c.input(ad)
+        hucre(c, 88, 212, 'İşlem tamamlandı', arka=ALT)
+        sec(c, ad)
+    c.vurus('delete')
+    hucre(c, 88, 212, 'Çöpe taşınsın mı? E/H', arka=ALT)
+    c.vurus('e')
+    hucre(c, 88, 212, 'Çöpe taşındı', arka=ALT)
+    c.vurus('f7')
+    sec(c, 'son.bin')
+    c.vurus('f8')
+    hucre(c, 88, 212, 'Geri alındı', arka=ALT)
+    c.vurus('f7')
+    hucre(c, 168, 116, 'son.bin', satirlar=6)
+    print('Kopyala, taşı, çöp ve geri al OK')
+    ac(c, 'not.txt')
+    hucre(c, 104, 84, 'Düzenle', arka=ODAK)
+    c.input(TR)
+    hucre(c, 104, 108, TR)
+    c.vurus('s', 'ctrl')
+    hucre(c, 104, 220, 'Kaydedildi', arka=ALT)
+    c.vurus('f4', 'alt')
+    hucre(c, 88, 76, 'Dosyalar', arka=ODAK)
+    c.vurus('ret')
+    hucre(c, 112, 108, TR[1:])
+    c.vurus('f4', 'alt')
+    hucre(c, 88, 76, 'Dosyalar', arka=ODAK)
+    print('UTF-8 yeniden aç OK')
+    resim(c, ac)
+
+
+def pencereler(c, fare):
+    for i in range(2, 19):
+        menu(c, 0, 0, fare)
+        odak(c, i)
+    for i in range(18, 1, -1):
+        if fare:
+            dokun(c, 64+16*(i-1)+260, 64+8*(i-1)+12)
+        else:
+            c.vurus('f4', 'alt')
+        odak(c, i-1)
+    print('18 pencere', 'fare' if fare else 'klavye', 'OK')
+    menu(c, 0, 0, fare)
+    odak(c, 2)
+    if fare:
+        git = c.surukle if isinstance(c, Tablet) else lambda *a: surukle(c, *a)
+        git(116, 82, 24, 182)
+        odak(c, 2, 0, 172)
+        git(36, 182, 1279, 330)
+    else:
+        for _ in range(11):
+            c.vurus('left', 'alt')
+        odak(c, 2, 0, 72)
+        c.vurus('right', 'meta_l')
+    odak(c, 2, 640, 0)
+    if fare:
+        dokun(c, 1248, 12)
+    else:
+        c.vurus('tab')
+        c.vurus('ret')
+    odak(c, 1)
+    if fare:
+        dokun(c, 136, 788)
+    else:
+        c.vurus('tab', 'alt')
+    odak(c, 2, 640, 0)
+    if fare:
+        dokun(c, 1268, 12)
+    else:
+        c.vurus('f4', 'alt')
+    odak(c, 1)
+    if fare:
+        dokun(c, 324, 76)
+    else:
+        c.vurus('f4', 'alt')
+    def duvar(x, y):
+        adim = (68+y)//24
+        return bytes((16, 30+adim, 48+adim))
+    piksel_alani(c, 156, 68, 120, 16, duvar, 'Son pencereden sonra duvar')
+    menu(c, 0, 0, fare)
+    odak(c, 1)
+
+
+def arm_kaynak(c):
+    # python3 -c 'print(20*8,6*8,2*8)' → KAP_BOY, AFD_YUVA, açık alanı.
+    # AEL tablosundaki her ELF bir süreç kaydı ve hemen ardından
+    # 16 adet 48 baytlık tanıtıcı taşır. 0..2 standart akışlardır.
+    q = c.q
+    q.call('stop')
+    try:
+        tablo = sayac(q, c.w, c.sim['ael_isler'])
+        kayitlar = struct.unpack('<8Q', bellek(q, c.w, tablo, 64)) if tablo else ()
+        fd = soket = 0
+        for r in filter(None, kayitlar):
+            pid = sayac(q, c.w, r+64)
+            t = bellek(q, c.w, r+160, 8+48*16)
+            assert pid and struct.unpack_from('<Q', t)[0] == pid
+            for i in range(3, 16):
+                acik, tur = struct.unpack_from('<Qq', t, 16+48*i)
+                assert acik in (0, 1)
+                fd += acik
+                soket += acik and tur in (-5, -6, -7)
+        return sum(bool(r) for r in kayitlar), fd, soket
+    finally:
+        q.call('cont')
+
+
+def isler(c, boz, ikinci):
+    if ikinci:
+        hucre(c, 88, 116, 'Karşıt tema F3', on=0xffffff, arka=0)
+        return
+    odak(c, 1)
+    if isinstance(c, Tablet):
+        once = arm_kaynak(c)
+        assert once == (1, 0, 0), once
+    ac_kapat(c, boz)
+    if boz:
+        return
+    c.input('echo '+TR)
+    hucre(c, 72, 108, TR)
+    dosya(c)
+    menu(c, 6, 1, False)
+    hucre(c, 88, 132, 'PID   Durum Dilim  Surec')
+    c.vurus('tab', 'alt')
+    c.input('calistir /ev/yuk.elf')
+    hucre(c, 72, 108, 'Gorev yuku hazir', satirlar=6)
+    c.vurus('tab', 'alt')
+    hucre(c, 240, 164, '/ev/yuk.elf' if isinstance(c, Tablet) else 'yuk.elf')
+    for _ in range(2):
+        c.vurus('down')
+    c.vurus('delete')
+    hucre(c, 88, 276, 'PID ')
+    c.vurus('ret')
+    hucre(c, 88, 276, 'Sonlandırma istendi')
+    hucre(c, 240, 164, '       ')
+    hucre(c, 176, 116, 'Süreç 1 ')
+    c.vurus('f4', 'alt')
+    odak(c, 1)
+    menu(c, 0, 6, False)
+    odak(c, 2)
+    c.vurus('f4', 'alt')
+    odak(c, 1)
+    for fare in (False, True):
+        pencereler(c, fare)
+    if isinstance(c, Tablet):
+        sonra = arm_kaynak(c)
+        assert once == sonra, (once, sonra)
+    menu(c, 4, 0, False)
+    c.vurus('f3')
+    hucre(c, 88, 116, 'Karşıt tema F3', on=0xffffff, arka=0)
+
+
+def kos(w, arm, boz):
+    der = 'build/codegen'
+    kaynak = Path('test/kullanici/masaustu.kem')
+    if boz:
+        metin = kaynak.read_text(encoding='utf-8')
+        yer = 'değişken tr: MasaTerminal=dizi_al(ic.oturumlar,p.kimlik-1);'
+        assert metin.count(yer) == 1
+        kaynak = w/'masaustu.kem'
+        kaynak.write_text(metin.replace(yer, yer+'\n        eğer p.kimlik==2 ve y<20 { ver 0; }'), encoding='utf-8')
+    for ad, yol in [('masaustu', kaynak), ('yuk', Path('test/kullanici/dalga43_gorev_yuku.kem'))]:
+        derle(der, yol, w/(ad+'.elf'), arm=arm)
+    veri = {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+            'is': {'asli.bin': KAYNAK, 'not.txt': b''},
+            'foto': {'a.png': PNG[1], 'b.jpeg': jpeg()[0], 'c.png': BOZUK[1]},
+            '': {'yuk.elf': (w/'yuk.elf').read_bytes()}}
+    veri.setdefault('bin' if arm else '', {})['masaustu.elf'] = (w/'masaustu.elf').read_bytes()
+    if arm:
+        img = Path('build/kem_os.img').resolve()
+        disk = disk_kur(w, veri, yonetici=True)
+    else:
+        cekirdek_derle(w, der, CEKIRDEK)
+        disk, bolum = kurulu_imaj(w)
+        sata = imaj(w, 'kucuk.img', 32*2048)
+        veri_yukle(w, bolum, veri)
+    for i in range(1 if boz else 2):
+        bellek_bekle()
+        if arm:
+            with kabuk_ac(w/str(i), img, True, disk=disk, ek=(*EK, '-no-reboot')) as (s, q, _):
+                c = Tablet(w, s, q, img)
+                yonetici_giris(s)
+                isler(c, boz, i)
+                c.vurus('esc')
+                s.bekle(ISTEM)
+                s.komut('sonuc', b'0\n')
+                assert arm_kaynak(c) == (0, 0, 0)
+                assert c.bos() == 3584 and not sayac(q, w, c.sim['ael_dolu'])
+        else:
+            with boot(w, disk, disk, sata, **{**ACILIS, 'ag_aygitlari': ('-nic', 'none')},
+                      gop_coz=(1280, 800)) as (q, p, ser):
+                c = acilis_konsolu(w, q, p, ser)
+                bos = c.bos_cerceve()
+                konum = len(c.output())
+                if i:
+                    c.input('baslat /ev/masaustu.elf oturum')
+                else:
+                    baslat(c)
+                isler(c, boz, i)
+                kapat(c, konum)
+                assert c.bos_cerceve() == bos
+                assert b'KAYNAK surec fd soket 0 0 0\n' in komut(c, 'sistem durum')
+                c.expected = c.output()
+                c.shutdown()
+    if not boz:
+        fat = veri_fat(disk) if arm else Fat(bolum.read())
+        fat.verify_info()
+        d = {a.lower(): fat.get('/IS/'+a) for a in fat.get('/IS') if a.lower().endswith(('.bin', '.txt'))}
+        assert d == {'not.txt': (TR+'\n').encode(), 'asli.bin': KAYNAK, 'son.bin': KAYNAK}, d.keys()
+        return d
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser()
+    p.add_argument('--mimari', choices=['arm', 'x86'])
+    p.add_argument('--sabotaj', action='store_true')
+    a = p.parse_args()
+    son = []
+    for mimari in ([a.mimari] if a.mimari else ['arm', 'x86']):
+        bellek_bekle()
+        with TemporaryDirectory(dir='build', prefix='m117-') as d:
+            bas = monotonic()
+            son.append(kos(Path(d).resolve(), mimari == 'arm', a.sabotaj))
+            print(mimari, 'OK', round(monotonic()-bas, 2), 'sn')
+    if len(son) == 2:
+        assert son[0] == son[1]

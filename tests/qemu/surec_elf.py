@@ -40,6 +40,7 @@ KEMGU_SURUCU = Path("selfhost/codegen.kem")
 KEMGU_DENETIM = Path("test/kullanici/kemgu_denetim.kem.in")
 KEMGU_ARAC_RT = Path("runtime/mimari/x86_64/kullanici/kem_kullanici_arac.kem")
 KEMGU_TUTAMAC_RT = Path("runtime/kullanici/ortak/kem_dosya_tutamac.kem")
+BELLEK_RT = Path("runtime/kullanici/ortak/kem_dosya_bellek.kem")
 TUTAMAC_DENEME = Path("test/kullanici/parcalar/dosya_tutamac.kem")
 KEMGU_METIN_ABI = Path("test/kullanici/parcalar/kemgu_arac_metin.kem")
 KEMGU_KESIR_ABI = Path("test/kullanici/kemgu_kesir_abi.c")
@@ -63,6 +64,7 @@ KULLANICI_SEMBOLLERI = {
     "kdl_metin_baytlari", "kdl_metin_baytlardan",   # [H0]
     "kdl_metin_baytlari_r", "kdl_metin_baytlardan_r",   # [D-986]
     "kdl_metin_esit", "kdl_arg_sayi", "kdl_arg_al", "kdl_dosya_oku", "kdl_dosya_oku_r",
+    "kdl_dosya_parca_yaz", "kdl_dosya_parca_oku", "kdl_dosya_sil", "kdl_dosya_gecersiz",
     "kdl_dosya_ac", "kdl_dosya_bayt_oku", "kdl_dosya_boyut", "kdl_dosya_gecerli", "kdl_dosya_kapat",   # [D-1063]
     "kdl_yaz_karakter", "kdl_yaz_tam",
     "kdl_yaz_bayt", "kdl_yazdir_hata", "kdl_dosya_var_mi", "kdl_ondalik_bicimle",
@@ -280,9 +282,11 @@ def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, s
             ek += ("runtime/mimari/x86_64/kullanici/kem_fark.kem",)
         kemgu_araci = Path(kaynak).stem == "kemgu"
         if kemgu_araci:
-            ek += (KEMGU_TUTAMAC_RT, kemgu_arac_rt, KEMGU_METIN_ABI)
+            ek += (KEMGU_TUTAMAC_RT, BELLEK_RT, kemgu_arac_rt, KEMGU_METIN_ABI)
         elif Path(kaynak).stem == "dosya_tutamac":
-            ek += (KEMGU_TUTAMAC_RT, kemgu_arac_rt, KEMGU_METIN_ABI, TUTAMAC_DENEME)
+            ek += (KEMGU_TUTAMAC_RT, BELLEK_RT, kemgu_arac_rt, KEMGU_METIN_ABI, TUTAMAC_DENEME)
+        else:
+            ek += (KEMGU_TUTAMAC_RT, "runtime/kullanici/ortak/kem_dosya_parca.kem")
         ortak = tuple(p.replace("kullanici/x86_64/", "kullanici/arm64/") for p in ORTAK) if arm else ORTAK
         ek_asm = Path("runtime/kullanici", "arm64" if arm else "x86_64", "parcalar", Path(kaynak).name)
         if ek_asm.is_file():

@@ -13,7 +13,8 @@ kapsamı](surum/1.0.md) ve aşağıdaki deneyler taslağın durumunu gösterir.
 - [Kılavuzdaki](KEMGU_OS_Kullanici_Kilavuzu.md) komutları ve Dosyalar üzerinden yardım metnini açmayı `make calistir_kilavuz` sınar.
 - [Kullanıcı programlarını](KEMGU_OS_Program_Yazma.md) derleyip x86_64 konuğunda çalıştırmak için `make calistir_bm_x86_belge15` kullan.
 - Terminalde `calistir /ev/bin/a.ks` betiğin çıktısını ve çıkış kodunu gösterir. Görev yöneticisinde bir işi seçip Delete ile durdur. `make calistir_betik105` iki mimaride sınar.
-- Dosyalar, düzenleyici, görüntüleyici, ayarlar, terminal ve görev yöneticisi ARM64'te kullanıcı sürecinde çalışır. `make calistir_arm_masa103` bu uygulamaları açar.
+- Terminal, Dosyalar, düzenleyici, görüntüleyici, ayarlar ve görev yöneticisi ARM64 RAMFB ve x86_64 GOP üzerinde aynı masaüstü oturumunda çalışır. `make calistir_masa_eslik117` her pencereyi klavye ve fareyle ayrı açıp kapatır, Türkçe metnin ve tema ayarının yeniden açılışta korunduğunu sınar.
+- KEMGU-OS kullanıcı programları iki mimaride de `dosya_parca_oku` ve `dosya_parca_yaz` kullanabilir. `make calistir_dosya_parca117` FAT ile `/ram` üzerinde yazma ve okumayı, ext4 üzerinde okumayı ve yazmanın reddedildiğini sınar. [Dosya ve bellek ölçümleri](../docs/drivers/codex117_bulgular.md) deneyin sınırlarını açıklar.
 - x86_64 PXE hizmet imajı programları salt okunur RAM diskinden açar. HTTP sunucusu geçici dosyaları sunar. QEMU denemesinde iç diske ve USB belleğe yazılmaz. `make calistir_pxe107` bunu sınar.
 - x86_64 masaüstünde fare hareketi menünün yalnız örtülen satırlarını yeniler. `make calistir_gecikme107` çizim sayılarını ve ekran görüntüsünü denetler.
 - ARM64'te dört sanal işlemci sekiz ELF işini paylaşır. `make calistir_arm_smp105` 200 süreç kapandıktan sonra açık veri dosyası kalmadığını sayar.

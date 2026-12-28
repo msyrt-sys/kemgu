@@ -26,3 +26,5 @@ lint115:
 	@cc -Wall -Wextra -Werror -fsyntax-only tests/qemu/say115.c
 	@$(D102_KONAK) konak $(D102_YOLLAR) -- tests/qemu/saat115.py --denetle
 endif
+
+include tests/drivers/mk/117-eslik.mk

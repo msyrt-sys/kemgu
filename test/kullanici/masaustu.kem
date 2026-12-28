@@ -945,7 +945,9 @@ işlev term_is_bak(t: &değişken MasaTerminal, is: tam64) -> mantıksal {
         değilse eğer t.kesildi veya (t.betik ve ((sis_alan(is,0)==1 ve sis_alan(is,1)==15) veya
             (sis_alan(is,0)==0 ve sis_alan(is,1)==143))) { term_satir(t,"^C"); }
         değilse eğer t.betik ve sis_alan(is,0)==0 { term_satir(t,metin_birlestir("Çıkış ",tam_metin(sis_alan(is,1)))); }
-        değilse eğer sis_alan(is,0)!=0 { t.coktu=doğru; }
+        // İzleyicinin SONLANDIR isteği x86'da sinyal olarak gelir.
+        // Çocuk sonlanır, terminal ARM64'teki gibi açık kalır.
+        değilse eğer sis_alan(is,0)!=0 { t.coktu=değil (sis_alan(is,0)==1 ve sis_alan(is,1)==15); }
         değilse eğer t.indiriyor ve sis_alan(is,1)==0 { t.indirme_bitti=doğru; }
         t.indiriyor=yanlış; t.kesildi=yanlış; t.arka_betik=yanlış;
         t.pid=0; t.cikti=-1; t.girdi=-1; t.kuyruk_boy=0; t.kuyruk_bas=0;
