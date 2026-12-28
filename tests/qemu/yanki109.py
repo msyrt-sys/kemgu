@@ -58,7 +58,7 @@ def dene(w):
     derle(d, Path('tests/qemu/yanki109.kem'), elf, arm=True)
     veri = {'bin': {elf.name: elf.read_bytes()}}
     kaynak = Path('build/kem_os_comb.kem').read_text(encoding='utf-8')
-    eski = degistir(kaynak, 'eğer ara==256 { av_ap_girdi(); ara=0; }', '')
+    eski = degistir(kaynak, '                av_ap_girdi();', '')
     once = imaj(w, eski, d)
     assert olc(w, once, veri, False) == 0
     yeni = w/'yeni'

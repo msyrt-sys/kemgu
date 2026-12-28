@@ -71,3 +71,5 @@ lint109:
 	@git diff --check origin/main -- tests/qemu/*109* tests/drivers/mk/109-* test/kapi_haritasi.d/109-* docs/drivers/codex109_* tools/kosucu/genis109.py
 	@python3 -B -Werror -c 'import sys, pathlib; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' tests/qemu/*109.py tools/kosucu/genis109.py
 endif
+
+include tests/drivers/mk/115-masa.mk

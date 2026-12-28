@@ -829,11 +829,15 @@ add $0, $0, :lo12:ael_isci"# çıktı("=r",&a) } }
         değişken d: tam64=kg_oku64(r+144);
         değişken kutu: tam64=kg_oku64(d+88);
         eğer kutu!=0 {
-            // Kısa hizmet çağrılarında her turda UART yazmacına gitme.
-            değişken ara: tam32=0;
+            // Son denetim ile WFI arasında gelen SGI maskede bekler.
+            // Uyandırma düşerse zamanlayıcı, erken gelirse kutu denetimi korur.
             iken kas_edin(kutu+264)!=0 {
-                ara=ara+1;
-                eğer ara==256 { av_ap_girdi(); ara=0; }
+                av_ap_girdi();
+                değişken maske: tam64=kak_irq_kapat();
+                kas_yayin(kutu+KAS_BSP_BEKLIYOR,1);
+                eğer kas_edin(kutu+264)!=0 { kbk_wfi(); }
+                kas_yayin(kutu+KAS_BSP_BEKLIYOR,0);
+                kak_irq_geri(maske);
             }
             kg_yaz64(d+88,0);
         }

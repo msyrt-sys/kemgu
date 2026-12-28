@@ -43,8 +43,37 @@ def olc(w, img, veri, ad):
         c.komut('sonlandir %2', b'')
         assert b'SONLANDIRILDI' in c.komut('bekle %2')
         assert oku('ael_bos') == 3584 and not oku('ael_dolu')
-        assert not oku(oku('kas_kayitlar')+512+264)
+        kutu = oku('kas_kayitlar')+512
+        assert not oku(kutu+264) and not oku(kutu+456)
+        if ad == 'sabotaj':
+            erken, kayip, acele = [oku(k) for k in ('erken115', 'kayip115', 'acele115')]
+            print('İş bitmeden alınan SGI', erken, 'düşürülen SGI', kayip, 'erken dönüş', acele)
+            assert erken and kayip and not acele
         return bsp/sn
+
+
+def sabotaj(w):
+    # Her deney sayacının tek yazarı var. Üretim kaydını değiştirme.
+    # İş başlamadan yetim SGI gönder, tamamlandığında gerçek uyarıyı düşür.
+    kod = Path('build/kem_os_comb.kem').read_text(encoding='utf-8')
+    for ad in ('erken115', 'kayip115', 'acele115'):
+        kod += f'\nküresel değişken {ad}: tam64=0;\n'
+    isci = 'kas_ap_cagir(p, kg_oku64(p + 272), is_adr);'
+    kod = degistir(kod, isci, 'kas_sgi_yolla(kas_kayitlar, 0); '+isci)
+    kod = degistir(kod, 'KAS_BSP_BEKLIYOR) != 0 { kas_sgi_yolla(kas_kayitlar, 0); }',
+                   'KAS_BSP_BEKLIYOR) != 0 { kas_tik_artir(((&kayip115) olarak *tam64) olarak tam64); }')
+    irq = '    eğer irq == 1 {'
+    kod = degistir(kod, irq, """
+    eğer irq == 0 ve p == kas_kayitlar ve kas_edin(p+KAS_KAYIT+264)!=0 {
+        kas_tik_artir(((&erken115) olarak *tam64) olarak tam64);
+    }
+"""+irq)
+    cikis = '            kg_yaz64(d+88,0);'
+    kod = degistir(kod, cikis, """
+            eğer kas_edin(kutu+264)!=0 { kas_tik_artir(((&acele115) olarak *tam64) olarak tam64); }
+"""+cikis)
+    bellek_bekle()
+    return imaj(w, kod, 'build/codegen')
 
 
 def dene(w, kip):
@@ -53,9 +82,11 @@ def dene(w, kip):
     derle('build/codegen', Path('tests/qemu/yanki109.kem'), elf, arm=True)
     veri = {'bin': {elf.name: elf.read_bytes()}}
     img = Path('build/kem_os.img').resolve()
+    assert kip in ('sonra', 'sabotaj')
+    if kip == 'sabotaj':
+        img = sabotaj(w)
     pay = olc(w, img, veri, kip)
-    if kip != 'once':
-        assert pay < .2, ('BSP dönerek bekliyor', pay)
+    assert pay < .2, ('BSP dönerek bekliyor', pay)
 
 
 if __name__ == '__main__':
