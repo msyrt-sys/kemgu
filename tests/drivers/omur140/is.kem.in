@@ -1,0 +1,75 @@
+// Geçici ELF'ler. Duraklar yalnız tamamlanan işlerden sonra, döngünün başında.
+// --- masaustu
+işlev hasar140(p: tam64) -> tam64 {
+    değişken m: PencereMasa=pnc_masa(MASA_GEN,MASA_YUK);
+    eğer değil pnc_ac(&değişken m,1,64,48,448,264) { ver 6; }
+    değişken h: MasaHasar=masa_hasar_kur(&m,p,512);
+    değişken i: tam64=0;
+    iken doğru {
+        olcu_dur(i,p);
+        eğer i==SON140 { ver 0; }
+        h.adet=0;
+        masa_hasar_izle(&değişken h,&m);
+        m.fare_x=100+(i%2) olarak tam32;
+        masa_hasar_fark(&değişken h,&m);
+        eğer h.adet<1 { ver 7; }
+        i=i+1;
+    }
+    ver 8;
+}
+işlev izle140(t: &değişken MasaTerminal,p: tam64) -> tam64 {
+    t.tur=MENU_IZLEYICI;
+    eğer değil term_oturum_yenile(t) { ver 9; }
+    değişken i: tam64=0;
+    iken doğru {
+        olcu_dur(i,p);
+        eğer i==SON140 { ver 0; }
+        masa_izleme_ciz_yazi(t,p);
+        eğer dizi_al(t.gorev.pidler,0)<=0 { ver 10; }
+        i=i+1;
+    }
+    ver 11;
+}
+// --- dosyalar
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(16384);
+    eğer p==0 { ver 1; }
+    değişken g: GeDurum=GeDurum {yol:"",girdiler:[],sec:0,ust:0,ileti:""};
+    değişken i: tam64=0;
+    iken doğru {
+        olcu_dur(i,p);
+        eğer i==SON140 { ver 0; }
+        eğer ge_liste(&değişken g,"/ev/veri",p)!=0 { ver 2; }
+        eğer dizi_boyut(g.girdiler)!=2 veya değil kag_esit(dizi_al(g.girdiler,1).ad,"a.txt") { ver 3; }
+        i=i+1;
+    }
+    ver 4;
+}
+// --- ssh
+// -L'nin aktarım döngüsüne tek baytlık yerel okumalar ver.
+// Soket uçları yerine sıralı girdi ve kanal mesajının bağımsız denetimi.
+işlev hazir140(s: &değişken SshOturum,p: tam64) -> sonuç<mantıksal,metin> {
+    olcu_dur(s.paket,p);
+    eğer s.paket==SON140 { ver tamam(yanlış); }
+    kag_koy(p,2,0); kag_koy(p+24,2,1);
+    sis_bayt_koy(s.tampon,(s.paket%256) olarak tam32);
+    ver tamam(doğru);
+}
+işlev ilet140(s: &değişken SshOturum,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eğer dizi_boyut(b)!=10 veya dizi_al(b,0) olarak tam32!=94 veya dizi_al(b,8) olarak tam32!=1 veya
+         dizi_al(b,9) olarak tam64!=s.paket%256 { ver hata("Kanal verisi bozuk"); }
+    s.paket=s.paket+1;
+    ver tamam(doğru);
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(4096);
+    eğer p==0 { ver 1; }
+    değişken s: SshOturum=ssh_oturum_bos();
+    s.tampon=p+128;
+    değişken k: SshKanal=SshKanal{es:1,giden:SON140,azami:4096,gelen:0,onceki_gelen:0,eof:yanlış,kod:0};
+    eşleş ssh_yon_aktar(&değişken s,&değişken k,1,p) {
+        hata(e)=>{ sis_metin(e); ver 2; }
+        tamam(v)=>{ eğer k.giden!=0 veya s.paket!=SON140 { ver 3; } }
+    }
+    ver 0;
+}
