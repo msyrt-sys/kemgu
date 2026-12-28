@@ -70,3 +70,53 @@ def dil(hedef, abi, dizin):
             sat.append("B" if eksik else "V" if gereken else "İ")
         sonuc.append(satir(f"`{ad}`", sat))
     return sonuc + [""]
+
+
+def moduller(hedef, dizin):
+    from hedef131 import istekler
+    from concurrent.futures import ThreadPoolExecutor
+
+    # Yalnız jenerik gövdeler bağımsız derlemede hiç IR vermiyor.
+    ornek = {
+        "stdlib/arama.kem": "dogrusal_ara(x, 2);",
+        "stdlib/eslem.kem": "eslem_var_mi(x, 2);",
+        "stdlib/obek.kem": "obek_boyut(x);",
+        "stdlib/sirali.kem": "sirali_dogrula(x);",
+        "stdlib/temel/karsilastir.kem": "sirali_mi(x);",
+        "kütüphane/dizi.kem": "",
+    }
+    def olc(p):
+        kaynak = oku(p)
+        notlar = []
+        if p == "stdlib/kripto/blake3.kem":
+            kaynak = oku("stdlib/kripto/karma.kem") + "\n" + kaynak
+            notlar.append("karma.kem ile")
+        if p in ornek:
+            notlar.append("tam32 örneği")
+            kaynak += "\nişlev deneme(x: Dizi<tam32>) { " + ornek[p] + " }"
+            if not ornek[p]:
+                kaynak += "\nişlev boy_dene(x: &Liste<tam32>) -> tam64 { ver boy(x); }"
+        hucre = []
+        for h in (ARM, BIOS, UEFI):
+            eksik = set()
+            for tah in sorted({"kdl_tahliye_basla" in d for d, _ in hedef[h]}):
+                bayrak = ["--mimari", "arm64" if h == ARM else "x86_64-none"]
+                if tah:
+                    bayrak.append("--tahliye")
+                b = Birim(h, p.replace("/", "-"), kaynak, bayrak, {})
+                istek = {k for k, _, _ in istekler(b.ir(dizin))}
+                for d, f in hedef[h]:
+                    if ("kdl_tahliye_basla" in d) == tah:
+                        eksik.update(istek - f.keys())
+            hucre.append("Var" if not eksik else "Eksik " + ", ".join(f"`{k}`" for k in sorted(eksik)))
+        return satir(f"`{p}`", hucre + [", ".join(notlar)])
+
+    yollar = sorted(p.as_posix() for kok in ("stdlib", "kütüphane") for p in Path(kok).rglob("*.kem"))
+    sonuc = ["## Modüller", "",
+             "Var, üretilen gövdelerde istenen çalışma zamanı simgelerinin hepsinin bulunduğunu belirtir. "
+             "Jeneriklerde yalnız somutlaştırılan gövdeler ölçülür. Kullanılmayan işlevler ayıklanırsa "
+             "bir modülün alt kümesi de bağlanabilir. Bu ölçüm donanım ve çalışma davranışını sınamaz.", "",
+             "| Kaynak | ARM64 | BIOS | UEFI | Kapsam |", "|---|---|---|---|---|"]
+    with ThreadPoolExecutor(2) as havuz:
+        sonuc.extend(havuz.map(olc, yollar))
+    return sonuc

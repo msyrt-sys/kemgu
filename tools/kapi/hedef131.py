@@ -270,8 +270,8 @@ def matris(tarif, dizin):
     satirlar_md += ["", "Yalnız hatalı kod üretiminin tanı işaretleri (altı hedefte de "
                     "tanımsız, bildirimsiz çağrı oluşursa kapı kırmızı) " +
                     ", ".join(f"`{ad}`" for ad in sorted(hata)) + ".", ""]
-    from matris131 import dil
-    return satirlar_md + dil(hedef, abi, dizin), hedef, abi
+    from matris131 import dil, moduller
+    return satirlar_md + dil(hedef, abi, dizin) + moduller(hedef, dizin), hedef, abi
 
 
 
