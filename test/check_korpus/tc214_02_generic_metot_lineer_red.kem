@@ -1,0 +1,13 @@
+// [D-1373] Generic yönteme verilen lineer değer LR002 alır, generic işlevde olduğu gibi. Yöntemde sorulmuyordu, değer iki kez tüketilebiliyordu.
+yapı S { n: tam32; }
+özellik O { işlev oz<T>(&kendin, x: T) -> T; işlev vs<T>(&kendin, x: T) -> T { ver x; } }
+uygula S { işlev tut<T>(&kendin, x: T) -> T { ver x; } işlev sec<T>(&kendin, x: seçimlik<T>) -> tam32 { ver 0; } işlev iki<A, B>(&kendin, a: A, b: B) -> tam32 { ver 0; } }
+uygula O için S { işlev oz<T>(&kendin, x: T) -> T { ver x; } }
+işlev gen<T>(x: T) -> T { ver x; }
+işlev r1() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken s: S = S { n: 1 }; değişken c = s.tut(b); ver kullan(b); }
+işlev r2() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken s: S = S { n: 1 }; ver s.sec(değer(b)); }
+işlev r3() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken s: S = S { n: 1 }; ver s.iki(1, b); }
+işlev r4() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken s: S = S { n: 1 }; değişken c = s.oz(b); ver 0; }
+işlev r5() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken s: S = S { n: 1 }; değişken c = s.vs(b); ver 0; }
+işlev r6() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken c = gen(b); ver 0; }
+işlev main() -> tam32 { ver 0; }

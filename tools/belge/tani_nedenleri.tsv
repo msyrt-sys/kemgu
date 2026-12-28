@@ -83,6 +83,7 @@ G005	İşaretçi yakalayan kapanış kapsam dışına çıkamaz. İşaret edilen
 G006	Başvuru dönüş değeri ya da saklanan veri içinde kalıyor. Yaşam süresi yeterli bir değer seçin.
 G006	Yerel değişkenin adresi kapsam dışına çıkamaz. Adres yerine değeri kopyalayın.
 G42	Tip parametreli uygulamada yöntem kendi tip parametresini alamaz. Tip parametresini uygulamada tanımlayın.
+L001	Devralınan yöntem lineer 'kendin' değerini bir kez tüketmiyor. Yöntemi bu uygulamada yazın.
 L001	Kapsam sonunda kaynak açık kaldı. Çıkmadan önce kaynağı kapatın.
 L001	Kapsam sonunda kilit tutuluyor. Çıkmadan önce kilidi bırakın.
 L001	Lineer değer kapsam sonunda tüketilmedi. Kapsamdan çıkmadan değeri bir kez tüketin.

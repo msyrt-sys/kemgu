@@ -1,0 +1,15 @@
+// [D-1376] Lineer olmayan yük generic kurucuda, lineer yük bildirimi lineer olan çeşitte geçerlidir.
+çeşit C<T> { V(T), S(seçimlik<T>), Y }
+çeşit D { V(tekkez<tam32>), Y }
+yapı Ku<T> { v: T; }
+işlev main() -> tam32 {
+    değişken c = C::V(10);
+    değişken s = C::S(değer(11));
+    değişken k = Ku { v: 12 };
+    değişken t: tam32 = k.v;
+    eşleş c { C::V(x) => { t = t + x; } _ => {} }
+    eşleş s { C::S(o) => { eşleş o { değer(x) => { t = t + x; } hiç => {} } } _ => {} }
+    değişken b: tekkez<tam32> = tekkez_olustur(9);
+    eşleş D::V(b) { D::V(x) => { t = t + kullan(x); } D::Y => {} }
+    ver t;
+}

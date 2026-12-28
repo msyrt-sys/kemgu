@@ -1,0 +1,8 @@
+// [D-1374] `k.x;` lineer alanı taşıyıp atıyordu: alan tüketilmiş sayılıyor, değer düşüyordu.
+yapı tekkez K { x: tekkez<tam32>; n: tam32; }
+yapı tekkez KK { k: K; m: tam32; }
+işlev r1() -> tam32 { değişken k: K = K { x: tekkez_olustur(1), n: 7 }; k.x; imha(k); ver 0; }
+işlev r2() -> tam32 { değişken k: K = K { x: tekkez_olustur(1), n: 7 }; eğer doğru { k.x; } değilse { k.x; } imha(k); ver 0; }
+işlev r3() -> tam32 { değişken k: K = K { x: tekkez_olustur(1), n: 7 }; değişken z: KK = KK { k: k, m: 1 }; z.k; imha(z); ver 0; }
+işlev r4() -> tam32 { değişken k: K = K { x: tekkez_olustur(1), n: 7 }; değişken f = || { k.x; imha(k); ver 1; }; ver f(); }
+işlev main() -> tam32 { ver 0; }

@@ -54,6 +54,8 @@ DT-SOZDIZIM-002.08	Değer döndüren işlevde `ver` çıktısı dönüş tipiyle
 DT-SOZDIZIM-002.09	Değer döndüren işlevin sonuna ulaşmak T047 verir.	ret	check,dump	28288b54a9b40a5940ac9cf3ac1d03426622dfc9b436b6f4386de4a25e37453d
 DT-SOZDIZIM-002.10	Dizi ifadesi ve tur sayısı başlangıçta belirlenir.	çalışma sonucu	check,dump	0f1ecd3395427bd3f8e31783c3c6c4e137d4d754cdf9da8e6102ffab56b2fd17
 DT-SOZDIZIM-002.11	Her tur kendi öğesini o anda okur.	çalışma sonucu	check,dump	9f43ad1e845391aaa514ee92be8c08d5c8ad7d4f6d5fb1623bcb27abd6847b0f
+DT-SOZDIZIM-002.12	Blok, tip, desen, modül 128 kat; ifade 1000 kat sınırlıdır.	ret	-	9f1711b3fe5bf8ce390aa6358a913f4275e143702d27b1737e8e9e1e51a063c8
+DT-SOZDIZIM-002.13	Derinlik sınırını aşan program derlenmez.	ret	-	479db66d3b45f8a08f80f50d021de8ebea54b0fda6f7fec19de4e4a1ce9d6963
 DT-SOZDIZIM-003.01	Üst düzey `sabit` bildiriminde hem tip hem değer zorunludur.	ret	DT-SOZDIZIM-003#2	6210f8fd15065eeb6cbb9a0685116ad6bfb71a8af7a6bd0e17d2b2700231ae97
 DT-SOZDIZIM-003.02	Sabit bir ifadede adıyla okunur.	çalışma sonucu	DT-SOZDIZIM-003#1	3d13c05b551e13c52f60fc55633556c5ff837161c69aa69e8f87d3c3a097a142
 DT-SOZDIZIM-003.03	Sabit doğrudan, başvuruyla veya yöntemle değiştirilemez.	ret	DT-SOZDIZIM-003#4	e6e1a60fc57606c9d6b196b3f706c5a06c93efbccb948c45ec01563d35d3a821
@@ -166,6 +168,7 @@ DT-TIP-010.09	`K<tam64>` için tanımlanan yöntem başka `K<..>` değerinde ça
 DT-TIP-010.10	Generic yöntemin adı özel uygulamada yinelenemez.	ret	DT-TIP-010#2	f8823dd2e328274b7c8b63330118a2b975bb75f9d86eb9e9cfda34ae0c8f3ef9
 DT-TIP-010.11	Varsayılan gövde aynı özelliğin diğer yöntemlerini `kendin` üzerinden çağırabilir.	çalışma sonucu	check,dump	7c901134955a66982f5b118f58803ea86c46e4e955f773b70a85270f94a54302
 DT-TIP-010.12	Başvuru üzerinden değer yöntemi alıcıyı kopyalar.	çalışma sonucu	check,dump	a201600ab58bc9952052f8ab3e4982104d895cdd0d20cdc4cf8c31e588113d7c
+DT-TIP-010.13	Lineer yapı kendini tüketmeyen varsayılan gövdeyi devralamaz.	ret	check	d5de93c5bc073d259f71f483fcf0994649504282cce86a2effc5fdb80333eb0a
 DT-TIP-011.01	Varyant adından sonra yükler bildirim sırasıyla gelir.	kabul	-	bacb4b7cf1bc4f782156e89b6d735d678c968ef9216c9b69fd769f283481524b
 DT-TIP-011.02	Çağrıdaki öğe sayısı ve tipleri bildirimi karşılar.	ret	DT-TIP-011#2,DT-TIP-011#3	58db6dfd3dc04da51d86671fab21a59b9b2114348fd9fbb698270e68c291957f
 DT-TIP-011.03	Yük taşımayan varyant tek başına kullanılabilir.	kabul	-	50467dccfbfdd425632c1b835a03bf356cea4dff822ba1c60e8eff3ea6098a5f
@@ -254,6 +257,9 @@ DT-BEL-002.08	Lineer öğe diziye konamaz.	ret	-	11bff5bc73867e4362e4da3b6463195
 DT-BEL-002.09	Lineer alan için `yapı tekkez` gerekir.	ret	k1397558988	45152ce5c1fcb46d2e5554d2389fcaf47eb129201e5e764d0c84077a2aac3836
 DT-BEL-002.10	Lineer yük taşıyan `seçimlik` ve çeşit de lineerdir.	çalışma sonucu	check,dump	fed1eff56d019b286e87d9d1025783e444cc44825820e03208bebccc90151504
 DT-BEL-002.11	Kısa devreli işlecin yalnız sağında tüketim L005 verir.	ret	check,dump	6d01092cc67f01c39adf99ad8baf8b51190ba8bc12798fc4199e30f5eace1e83
+DT-BEL-002.12	Lineer değer tüketen kapanış düz işlev tipine verilemez.	ret	check	40f7fd60c64f0da97d1113b87c51bafeefdd9834a325471344821a5beafaaf1a
+DT-BEL-002.13	Lineer değer sıradan tip parametresine verilemez.	ret	check	e521a0ff2b6121d6da5af132642a5ec49c9c526a69c9ca38025d4e907698e860
+DT-BEL-002.14	Okunup atılan lineer alan L001 verir.	ret	check	814b1625a4d1f3e689d8d2221f64571ff60a7d6b3fd419b4c2e22678e7b02aae
 DT-BEL-003.01	Yetki kaynak türünü taşır ve lineerdir.	kabul	DT-BEL-003#3	87ddcb8965e4784d503dd5a87d25218c4c5246130d980c7b3f9285d526862c29
 DT-BEL-003.02	Kaynak numarası sabittir.	ret	-	e1572ffa1447bb6a298a0f476293614cb50d3f65466ddac40b4658d97808b254
 DT-BEL-003.03	Kaynak numaraları sırasıyla Dosya, Soket, Bellek, Donanim, OTP_Anahtar ve MMIO’dur.	kabul	DT-BEL-003#1	4f0ce8fc62b74eac1551735a62548e3ef57f20e549f314adbf415f24217fc7f5
@@ -264,6 +270,7 @@ DT-BEL-003.07	Aşan sabit izin CP004 verir, dinamik izin maskelenir.	ret	DT-BEL-
 DT-BEL-003.08	`geri_al(y)` yetkiyi tüketir; `imha(y)` da tüketir ama yetkiyi iptal etmez, yalnız bırakır.	kabul	DT-BEL-003#1	7c46244d3856fbcd3ef91b42d3ed0019ab48eb91913aae1054841a88eca6d251
 DT-BEL-003.09	`bölge_al` bellek yetkisi, öğe sayısı ve beklenen ham işaretçi tipi ister.	kabul	DT-BEL-003#1	c524e9ddf9313fea44ec1379951d5461bccb4602000dae977a9df33eda361c4e
 DT-BEL-003.10	`geri_al` önceki tahsisi serbest bırakmaz, adresin ömrünü bölge belirler.	çalışma sonucu	check,dump	3832e234625185c42e9697e910f12531cbe42bc786138d5404ff7ad0a15e93a6
+DT-BEL-003.11	Eksi sayı ve yetersiz bellek bölge_al çağrısında paniktir.	panik	dump	5dc720df82bd0038b87b09a2045044eba5633953b5e0c7457b6b085da8165c6d
 DT-BEL-004.01	Ham adres işlemleri, assembly ve küresel erişim güvensiz blok ister.	ret	DT-BEL-004#3	e7eb32978042a8627c63a0d32da7ca20a0b52ad64967714c2cce0db0d758d5c9
 DT-BEL-004.02	Adresin ömrü, hizası ve erişim sınırı çağıranın sorumluluğundadır.	kabul	-	28f641343539108f5f1a942eb303fe555b75b2fd53b0603f24709a000982e497
 DT-BEL-004.03	Küresel değişken skaler veya ham işaretçi taşır; `metin` olamaz (E011).	ret	DT-BEL-004#2	efd521a13a259b3a7d0f3a2c4cb0fb010be4d2eb129ff19681078b5581d6b3b7

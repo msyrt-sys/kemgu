@@ -262,6 +262,9 @@ değişken sonuç2 = c();            // HATA L002 — c tekrar çağrıldı
 > **Uygulama (D-1027):** lineer değeri TÜKETEN kapanış yalnız tek kez çalışacağı bilinen yerde yazılabilir:
 > doğrudan bağlama (`değişken c = || kullan(k)`), `görev_başlat`, `tekkez<işlev(..)>` parametresi. Düz `işlev(..)`
 > tipine, alana, diziye ya da `seçimlik`e konursa LC001.
+>
+> **D-1372:** ada bağlı kapanış için karar aynıdır: `f = || kullan(k); iki(f)` de LC001'dir. Beklenen tipi `tekkez<işlev(..)>`
+> olan alan, varyant ve `değer` yükü serbesttir. `kullan(f)` lineerliği silmez: `kullan(f)()` ya da `g = kullan(f)` olur, `g` de bir kez çağrılır.
 
 ### LC-3 (Çağrı = Tüketim)
 Bir `tekkez<işlev(...)>` değerine çağrı uygulamak otomatik `kullan` semantiğine

@@ -1,0 +1,11 @@
+// [D-1375] Özelliğin varsayılan gövdesi değerle aldığı `kendin`i düşürebilir. Lineer yapı bu gövdeyi devralınca L001: 4-9, kendi yöntemini yazınca geçerli: 10, lineer olmayan yapıda geçerli: 11.
+yapı tekkez K { x: tekkez<tam32>; }
+özellik O1 { işlev t(kendin) -> tam32 { ver 42; } } uygula O1 için K {}
+özellik O2 { işlev b2(kendin) -> tam32; işlev t(kendin) -> tam32 { eğer doğru { ver kendin.b2(); } ver 0; } } uygula O2 için K { işlev b2(kendin) -> tam32 { imha(kendin); ver 1; } }
+özellik O3 { işlev b3(kendin) -> tam32; işlev t(kendin) -> tam32 { ver kendin.b3() + kendin.b3(); } } uygula O3 için K { işlev b3(kendin) -> tam32 { imha(kendin); ver 1; } }
+özellik O4 { işlev b4(kendin) -> tam32; işlev t(kendin) -> tam32 { değişken f = || kendin.b4(); ver f() + f(); } } uygula O4 için K { işlev b4(kendin) -> tam32 { imha(kendin); ver 1; } }
+özellik O5 { işlev t<T>(kendin, x: T) -> T { ver x; } } uygula O5 için K {}
+özellik O6 { işlev t(kendin) -> tam32 { değişken z = kendin; ver 1; } } uygula O6 için K {}
+özellik O7 { işlev t(kendin) -> tam32 { ver 42; } } uygula O7 için K { işlev t(kendin) -> tam32 { imha(kendin); ver 1; } }
+yapı D { n: tam32; } özellik O8 { işlev t(kendin) -> tam32 { ver 42; } } uygula O8 için D {}
+işlev main() -> tam32 { ver 0; }

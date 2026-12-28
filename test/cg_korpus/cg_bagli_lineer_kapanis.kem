@@ -1,0 +1,25 @@
+// [D-1372] Tek çağrılık yerler geçerli kalır: doğrudan çağrı, `kullan(f)()`, `tekkez<işlev>` parametresi, alanı, varyantı ve `imha`.
+işlev al(g: tekkez<işlev() -> tam32>) -> tam32 { ver g(); }
+işlev iki(g: işlev() -> tam32) -> tam32 { ver g() + g(); }
+yapı tekkez Q { f: tekkez<işlev() -> tam32>; }
+çeşit R { V(tekkez<işlev() -> tam32>), Y }
+işlev main() -> tam32 {
+    değişken t: tam32 = 0;
+    değişken b1: tekkez<tam32> = tekkez_olustur(2); değişken f1 = || kullan(b1); t = t + f1();
+    değişken b2: tekkez<tam32> = tekkez_olustur(3); değişken f2 = || kullan(b2); t = t + kullan(f2)();
+    değişken b3: tekkez<tam32> = tekkez_olustur(4); değişken f3 = || kullan(b3); t = t + al(f3);
+    değişken b4: tekkez<tam32> = tekkez_olustur(5); değişken f4 = || kullan(b4); değişken g4 = kullan(f4); t = t + g4();
+    değişken b5: tekkez<tam32> = tekkez_olustur(6); değişken f5 = || kullan(b5);
+    değişken q: Q = Q { f: f5 }; değişken h = q.f; imha(q); t = t + h();
+    değişken b6: tekkez<tam32> = tekkez_olustur(7); değişken f6 = || kullan(b6);
+    değişken o: seçimlik<tekkez<işlev() -> tam32>> = değer(f6);
+    eşleş o { değer(g) => { t = t + g(); } hiç => {} }
+    değişken b7: tekkez<tam32> = tekkez_olustur(8);
+    eşleş R::V(|| kullan(b7)) { R::V(g) => { t = t + g(); } R::Y => {} }
+    değişken b8: tekkez<tam32> = tekkez_olustur(9); değişken f8 = || kullan(b8);
+    eğer t > 0 { değişken f8 = || 2; t = t + iki(f8); }
+    imha(f8);
+    değişken b9: tekkez<tam32> = tekkez_olustur(1);
+    değişken f9 = || { değişken g = || 1; değişken u = g; ver kullan(b9) + u() + g(); };
+    ver t + f9();
+}
