@@ -1,0 +1,190 @@
+// [D-1328] Sonlu çeşit zinciri: 60 ayrı tanım, denetim de üretim de kabul eder (eskiden üretim 25'te duruyordu).
+çeşit R0 { A(tam32), B }
+çeşit R1 { A(R0), B }
+çeşit R2 { A(R1), B }
+çeşit R3 { A(R2), B }
+çeşit R4 { A(R3), B }
+çeşit R5 { A(R4), B }
+çeşit R6 { A(R5), B }
+çeşit R7 { A(R6), B }
+çeşit R8 { A(R7), B }
+çeşit R9 { A(R8), B }
+çeşit R10 { A(R9), B }
+çeşit R11 { A(R10), B }
+çeşit R12 { A(R11), B }
+çeşit R13 { A(R12), B }
+çeşit R14 { A(R13), B }
+çeşit R15 { A(R14), B }
+çeşit R16 { A(R15), B }
+çeşit R17 { A(R16), B }
+çeşit R18 { A(R17), B }
+çeşit R19 { A(R18), B }
+çeşit R20 { A(R19), B }
+çeşit R21 { A(R20), B }
+çeşit R22 { A(R21), B }
+çeşit R23 { A(R22), B }
+çeşit R24 { A(R23), B }
+çeşit R25 { A(R24), B }
+çeşit R26 { A(R25), B }
+çeşit R27 { A(R26), B }
+çeşit R28 { A(R27), B }
+çeşit R29 { A(R28), B }
+çeşit R30 { A(R29), B }
+çeşit R31 { A(R30), B }
+çeşit R32 { A(R31), B }
+çeşit R33 { A(R32), B }
+çeşit R34 { A(R33), B }
+çeşit R35 { A(R34), B }
+çeşit R36 { A(R35), B }
+çeşit R37 { A(R36), B }
+çeşit R38 { A(R37), B }
+çeşit R39 { A(R38), B }
+çeşit R40 { A(R39), B }
+çeşit R41 { A(R40), B }
+çeşit R42 { A(R41), B }
+çeşit R43 { A(R42), B }
+çeşit R44 { A(R43), B }
+çeşit R45 { A(R44), B }
+çeşit R46 { A(R45), B }
+çeşit R47 { A(R46), B }
+çeşit R48 { A(R47), B }
+çeşit R49 { A(R48), B }
+çeşit R50 { A(R49), B }
+çeşit R51 { A(R50), B }
+çeşit R52 { A(R51), B }
+çeşit R53 { A(R52), B }
+çeşit R54 { A(R53), B }
+çeşit R55 { A(R54), B }
+çeşit R56 { A(R55), B }
+çeşit R57 { A(R56), B }
+çeşit R58 { A(R57), B }
+çeşit R59 { A(R58), B }
+// Parametre değiş tokuşu ve sabit tipe dönüş büyümez.
+yapı Kutu<T> { d: Dizi<T>; }
+çeşit S<X, Y> { N(Kutu<S<Y, X>>, X), E(Y) }
+işlev ac0(r: R0) -> tam32 { eşleş r { R0::A(n) => { ver n; } R0::B => { ver 0; } } }
+işlev ac1(r: R1) -> tam32 { eşleş r { R1::A(n) => { ver ac0(n); } R1::B => { ver 0; } } }
+işlev ac2(r: R2) -> tam32 { eşleş r { R2::A(n) => { ver ac1(n); } R2::B => { ver 0; } } }
+işlev ac3(r: R3) -> tam32 { eşleş r { R3::A(n) => { ver ac2(n); } R3::B => { ver 0; } } }
+işlev ac4(r: R4) -> tam32 { eşleş r { R4::A(n) => { ver ac3(n); } R4::B => { ver 0; } } }
+işlev ac5(r: R5) -> tam32 { eşleş r { R5::A(n) => { ver ac4(n); } R5::B => { ver 0; } } }
+işlev ac6(r: R6) -> tam32 { eşleş r { R6::A(n) => { ver ac5(n); } R6::B => { ver 0; } } }
+işlev ac7(r: R7) -> tam32 { eşleş r { R7::A(n) => { ver ac6(n); } R7::B => { ver 0; } } }
+işlev ac8(r: R8) -> tam32 { eşleş r { R8::A(n) => { ver ac7(n); } R8::B => { ver 0; } } }
+işlev ac9(r: R9) -> tam32 { eşleş r { R9::A(n) => { ver ac8(n); } R9::B => { ver 0; } } }
+işlev ac10(r: R10) -> tam32 { eşleş r { R10::A(n) => { ver ac9(n); } R10::B => { ver 0; } } }
+işlev ac11(r: R11) -> tam32 { eşleş r { R11::A(n) => { ver ac10(n); } R11::B => { ver 0; } } }
+işlev ac12(r: R12) -> tam32 { eşleş r { R12::A(n) => { ver ac11(n); } R12::B => { ver 0; } } }
+işlev ac13(r: R13) -> tam32 { eşleş r { R13::A(n) => { ver ac12(n); } R13::B => { ver 0; } } }
+işlev ac14(r: R14) -> tam32 { eşleş r { R14::A(n) => { ver ac13(n); } R14::B => { ver 0; } } }
+işlev ac15(r: R15) -> tam32 { eşleş r { R15::A(n) => { ver ac14(n); } R15::B => { ver 0; } } }
+işlev ac16(r: R16) -> tam32 { eşleş r { R16::A(n) => { ver ac15(n); } R16::B => { ver 0; } } }
+işlev ac17(r: R17) -> tam32 { eşleş r { R17::A(n) => { ver ac16(n); } R17::B => { ver 0; } } }
+işlev ac18(r: R18) -> tam32 { eşleş r { R18::A(n) => { ver ac17(n); } R18::B => { ver 0; } } }
+işlev ac19(r: R19) -> tam32 { eşleş r { R19::A(n) => { ver ac18(n); } R19::B => { ver 0; } } }
+işlev ac20(r: R20) -> tam32 { eşleş r { R20::A(n) => { ver ac19(n); } R20::B => { ver 0; } } }
+işlev ac21(r: R21) -> tam32 { eşleş r { R21::A(n) => { ver ac20(n); } R21::B => { ver 0; } } }
+işlev ac22(r: R22) -> tam32 { eşleş r { R22::A(n) => { ver ac21(n); } R22::B => { ver 0; } } }
+işlev ac23(r: R23) -> tam32 { eşleş r { R23::A(n) => { ver ac22(n); } R23::B => { ver 0; } } }
+işlev ac24(r: R24) -> tam32 { eşleş r { R24::A(n) => { ver ac23(n); } R24::B => { ver 0; } } }
+işlev ac25(r: R25) -> tam32 { eşleş r { R25::A(n) => { ver ac24(n); } R25::B => { ver 0; } } }
+işlev ac26(r: R26) -> tam32 { eşleş r { R26::A(n) => { ver ac25(n); } R26::B => { ver 0; } } }
+işlev ac27(r: R27) -> tam32 { eşleş r { R27::A(n) => { ver ac26(n); } R27::B => { ver 0; } } }
+işlev ac28(r: R28) -> tam32 { eşleş r { R28::A(n) => { ver ac27(n); } R28::B => { ver 0; } } }
+işlev ac29(r: R29) -> tam32 { eşleş r { R29::A(n) => { ver ac28(n); } R29::B => { ver 0; } } }
+işlev ac30(r: R30) -> tam32 { eşleş r { R30::A(n) => { ver ac29(n); } R30::B => { ver 0; } } }
+işlev ac31(r: R31) -> tam32 { eşleş r { R31::A(n) => { ver ac30(n); } R31::B => { ver 0; } } }
+işlev ac32(r: R32) -> tam32 { eşleş r { R32::A(n) => { ver ac31(n); } R32::B => { ver 0; } } }
+işlev ac33(r: R33) -> tam32 { eşleş r { R33::A(n) => { ver ac32(n); } R33::B => { ver 0; } } }
+işlev ac34(r: R34) -> tam32 { eşleş r { R34::A(n) => { ver ac33(n); } R34::B => { ver 0; } } }
+işlev ac35(r: R35) -> tam32 { eşleş r { R35::A(n) => { ver ac34(n); } R35::B => { ver 0; } } }
+işlev ac36(r: R36) -> tam32 { eşleş r { R36::A(n) => { ver ac35(n); } R36::B => { ver 0; } } }
+işlev ac37(r: R37) -> tam32 { eşleş r { R37::A(n) => { ver ac36(n); } R37::B => { ver 0; } } }
+işlev ac38(r: R38) -> tam32 { eşleş r { R38::A(n) => { ver ac37(n); } R38::B => { ver 0; } } }
+işlev ac39(r: R39) -> tam32 { eşleş r { R39::A(n) => { ver ac38(n); } R39::B => { ver 0; } } }
+işlev ac40(r: R40) -> tam32 { eşleş r { R40::A(n) => { ver ac39(n); } R40::B => { ver 0; } } }
+işlev ac41(r: R41) -> tam32 { eşleş r { R41::A(n) => { ver ac40(n); } R41::B => { ver 0; } } }
+işlev ac42(r: R42) -> tam32 { eşleş r { R42::A(n) => { ver ac41(n); } R42::B => { ver 0; } } }
+işlev ac43(r: R43) -> tam32 { eşleş r { R43::A(n) => { ver ac42(n); } R43::B => { ver 0; } } }
+işlev ac44(r: R44) -> tam32 { eşleş r { R44::A(n) => { ver ac43(n); } R44::B => { ver 0; } } }
+işlev ac45(r: R45) -> tam32 { eşleş r { R45::A(n) => { ver ac44(n); } R45::B => { ver 0; } } }
+işlev ac46(r: R46) -> tam32 { eşleş r { R46::A(n) => { ver ac45(n); } R46::B => { ver 0; } } }
+işlev ac47(r: R47) -> tam32 { eşleş r { R47::A(n) => { ver ac46(n); } R47::B => { ver 0; } } }
+işlev ac48(r: R48) -> tam32 { eşleş r { R48::A(n) => { ver ac47(n); } R48::B => { ver 0; } } }
+işlev ac49(r: R49) -> tam32 { eşleş r { R49::A(n) => { ver ac48(n); } R49::B => { ver 0; } } }
+işlev ac50(r: R50) -> tam32 { eşleş r { R50::A(n) => { ver ac49(n); } R50::B => { ver 0; } } }
+işlev ac51(r: R51) -> tam32 { eşleş r { R51::A(n) => { ver ac50(n); } R51::B => { ver 0; } } }
+işlev ac52(r: R52) -> tam32 { eşleş r { R52::A(n) => { ver ac51(n); } R52::B => { ver 0; } } }
+işlev ac53(r: R53) -> tam32 { eşleş r { R53::A(n) => { ver ac52(n); } R53::B => { ver 0; } } }
+işlev ac54(r: R54) -> tam32 { eşleş r { R54::A(n) => { ver ac53(n); } R54::B => { ver 0; } } }
+işlev ac55(r: R55) -> tam32 { eşleş r { R55::A(n) => { ver ac54(n); } R55::B => { ver 0; } } }
+işlev ac56(r: R56) -> tam32 { eşleş r { R56::A(n) => { ver ac55(n); } R56::B => { ver 0; } } }
+işlev ac57(r: R57) -> tam32 { eşleş r { R57::A(n) => { ver ac56(n); } R57::B => { ver 0; } } }
+işlev ac58(r: R58) -> tam32 { eşleş r { R58::A(n) => { ver ac57(n); } R58::B => { ver 0; } } }
+işlev ac59(r: R59) -> tam32 { eşleş r { R59::A(n) => { ver ac58(n); } R59::B => { ver 0; } } }
+işlev main() -> tam32 {
+    değişken r0 = R0::A(40);
+    değişken r1 = R1::A(r0);
+    değişken r2 = R2::A(r1);
+    değişken r3 = R3::A(r2);
+    değişken r4 = R4::A(r3);
+    değişken r5 = R5::A(r4);
+    değişken r6 = R6::A(r5);
+    değişken r7 = R7::A(r6);
+    değişken r8 = R8::A(r7);
+    değişken r9 = R9::A(r8);
+    değişken r10 = R10::A(r9);
+    değişken r11 = R11::A(r10);
+    değişken r12 = R12::A(r11);
+    değişken r13 = R13::A(r12);
+    değişken r14 = R14::A(r13);
+    değişken r15 = R15::A(r14);
+    değişken r16 = R16::A(r15);
+    değişken r17 = R17::A(r16);
+    değişken r18 = R18::A(r17);
+    değişken r19 = R19::A(r18);
+    değişken r20 = R20::A(r19);
+    değişken r21 = R21::A(r20);
+    değişken r22 = R22::A(r21);
+    değişken r23 = R23::A(r22);
+    değişken r24 = R24::A(r23);
+    değişken r25 = R25::A(r24);
+    değişken r26 = R26::A(r25);
+    değişken r27 = R27::A(r26);
+    değişken r28 = R28::A(r27);
+    değişken r29 = R29::A(r28);
+    değişken r30 = R30::A(r29);
+    değişken r31 = R31::A(r30);
+    değişken r32 = R32::A(r31);
+    değişken r33 = R33::A(r32);
+    değişken r34 = R34::A(r33);
+    değişken r35 = R35::A(r34);
+    değişken r36 = R36::A(r35);
+    değişken r37 = R37::A(r36);
+    değişken r38 = R38::A(r37);
+    değişken r39 = R39::A(r38);
+    değişken r40 = R40::A(r39);
+    değişken r41 = R41::A(r40);
+    değişken r42 = R42::A(r41);
+    değişken r43 = R43::A(r42);
+    değişken r44 = R44::A(r43);
+    değişken r45 = R45::A(r44);
+    değişken r46 = R46::A(r45);
+    değişken r47 = R47::A(r46);
+    değişken r48 = R48::A(r47);
+    değişken r49 = R49::A(r48);
+    değişken r50 = R50::A(r49);
+    değişken r51 = R51::A(r50);
+    değişken r52 = R52::A(r51);
+    değişken r53 = R53::A(r52);
+    değişken r54 = R54::A(r53);
+    değişken r55 = R55::A(r54);
+    değişken r56 = R56::A(r55);
+    değişken r57 = R57::A(r56);
+    değişken r58 = R58::A(r57);
+    değişken r59 = R59::A(r58);
+    değişken s: S<tam32, mantıksal> = S::N(Kutu { d: [] }, 2);
+    değişken ek = 0;
+    eşleş s { S::N(k, x) => { ek = x; } S::E(y) => { ek = 9; } }
+    ver ac59(r59) + ek;
+}

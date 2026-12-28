@@ -1,0 +1,497 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -24,5 +24,9 @@
+ // [D-1069] Bir birimin `kullan` yolları: yazılan yol · modülün adı · dosyası · dizini.
+ yapı Ith { yaz: Dizi<metin>; ad: Dizi<metin>; dos: Dizi<metin>; diz: Dizi<metin>; yx: Dzn; ax: Dzn; }
++// Dondurulmuş AST, birim denetiminin geçici bölgesine yalnız metin olarak girer.
++yapı AgacOkur { veri: Dizi<tam8>; yer: tam32; }
+ yapı Ayr {
++    ag_metin: metin;
++    ag_bozuk: Dizi<metin>; ag_veri: Dizi<tam8>; ag_ad: Dizi<metin>; ag_yol: Dizi<metin>; ag_bas: Dizi<tam32>; ag_x: Dzn;
+     lin_dizin: Dzn;
+     lin_anahtar: Dizi<metin>;
+@@ -36463,4 +36467,378 @@
+     ver modul_yukle(p, yol, dos, dizi_al(yer, 1), dizin, kok);
+ }
++// Sıfır baytı metni keser. 6 bitlik kümeler 1..64, devam edenler 65..128.
++// Negatif düğüm numaraları da kayıpsız taşınır.
++işlev ag_yaz(v: Dizi<tam8>, x: tam32) -> tam32 {
++    değişken n: tam64 = x olarak tam64;
++    eğer n < 0 { n = (0 - n) * 2 - 1; } değilse { n = n * 2; }
++    iken n >= 64 { dizi_ekle(v, (65 + (n % 64)) olarak tam32 olarak tam8); n = n / 64; }
++    dizi_ekle(v, (n + 1) olarak tam32 olarak tam8);
++    ver 0;
++}
++işlev ag_oku(r: &değişken AgacOkur) -> tam32 {
++    değişken a: tam64 = 0;
++    değişken b: tam64 = 1;
++    değişken c: tam32 = 64;
++    iken c >= 64 {
++        c = ((dizi_al(r.veri, r.yer) olarak tam32) & 255) - 1;
++        r.yer = r.yer + 1;
++        a = a + b * ((c % 64) olarak tam64);
++        b = b * 64;
++    }
++    eğer a % 2 == 1 { ver (0 - a / 2 - 1) olarak tam32; }
++    ver (a / 2) olarak tam32;
++}
++işlev ag_metin_yaz(v: Dizi<tam8>, a: metin) -> tam32 {
++    değişken n: tam32 = metin_uzunluk(a);
++    ag_yaz(v, n);
++    değişken i: tam32 = 0;
++    iken i < n { dizi_ekle(v, metin_bayt(a, i)); i = i + 1; }
++    ver 0;
++}
++işlev ag_metin_oku(r: &değişken AgacOkur) -> metin {
++    değişken n: tam32 = ag_oku(r);
++    değişken i: tam32 = r.yer;
++    r.yer = i + n;
++    ver metin_baytlardan(r.veri, i, n);
++}
++işlev ag_metin_dizi_yaz(v: Dizi<tam8>, l: Dizi<metin>) -> tam32 {
++    ag_yaz(v, dizi_boyut(l));
++    için x: l { ag_metin_yaz(v, x); }
++    ver 0;
++}
++işlev ag_metin_dizi_oku(r: &değişken AgacOkur, l: Dizi<metin>) -> tam32 {
++    değişken n: tam32 = ag_oku(r);
++    eğer n > 0 { dizi_kapasite_ayarla(l, n); }
++    iken n > 0 { dizi_ekle(l, ag_metin_oku(r)); n = n - 1; }
++    ver 0;
++}
++işlev ag_dizi_yaz(v: Dizi<tam8>, l: Dizi<tam32>) -> tam32 {
++    ag_yaz(v, dizi_boyut(l));
++    için x: l { ag_yaz(v, x); }
++    ver 0;
++}
++işlev ag_dizi_oku(r: &değişken AgacOkur, l: Dizi<tam32>) -> tam32 {
++    değişken n: tam32 = ag_oku(r);
++    eğer n > 0 { dizi_kapasite_ayarla(l, n); }
++    iken n > 0 { dizi_ekle(l, ag_oku(r)); n = n - 1; }
++    ver 0;
++}
++// Sütun sırası açma ile aynı. Karma tabloları her yeni Ayr yerel olarak kurar.
++işlev ag_sakla(p: &değişken Ayr, kok: tam32, ad: metin, yol: metin, v: Dizi<tam8>) -> tam32 {
++    ag_metin_yaz(v, ad);
++    ag_metin_yaz(v, yol);
++    // Kayıt boyu için altı basamak. Bütün arşiv tek tamponda büyür.
++    değişken bas: tam32 = dizi_boyut(v);
++    değişken j: tam32 = 0;
++    iken j < 6 { dizi_ekle(v, 1 olarak tam8); j = j + 1; }
++    eğer kok < 0 { ver 0; }   // Sıfır boylu kayıt bozuk dosyayı bildirir.
++    ag_yaz(v, kok);
++    ag_metin_dizi_yaz(v, p.a_ad);
++    ag_dizi_yaz(v, p.a_cb);
++    ag_dizi_yaz(v, p.a_cs);
++    ag_metin_dizi_yaz(v, p.a_deg);
++    ag_dizi_yaz(v, p.a_sat);
++    ag_dizi_yaz(v, p.a_sut);
++    ag_dizi_yaz(v, p.a_tk);
++    ag_metin_dizi_yaz(v, p.asm_bz);
++    ag_dizi_yaz(v, p.asm_cev);
++    ag_metin_dizi_yaz(v, p.asm_ck);
++    ag_metin_dizi_yaz(v, p.asm_cn);
++    ag_metin_dizi_yaz(v, p.asm_cv);
++    ag_metin_dizi_yaz(v, p.asm_gk);
++    ag_dizi_yaz(v, p.asm_hb);
++    ag_dizi_yaz(v, p.asm_hn);
++    ag_dizi_yaz(v, p.asm_hs);
++    ag_metin_dizi_yaz(v, p.asm_mim);
++    ag_dizi_yaz(v, p.asm_node);
++    ag_metin_dizi_yaz(v, p.asm_sab);
++    ag_yaz(v, p.bild_sut);
++    ag_metin_dizi_yaz(v, p.bs_ad);
++    ag_dizi_yaz(v, p.bs_sat);
++    ag_dizi_yaz(v, p.bs_sut);
++    ag_metin_dizi_yaz(v, p.cc_ad);
++    ag_dizi_yaz(v, p.cc_node);
++    ag_dizi_yaz(v, p.cfz);
++    ag_dizi_yaz(v, p.cocuk);
++    ag_metin_dizi_yaz(v, p.cv_ad);
++    ag_metin_dizi_yaz(v, p.cv_cesit);
++    ag_dizi_yaz(v, p.cv_pb);
++    ag_dizi_yaz(v, p.cv_pc);
++    ag_metin_dizi_yaz(v, p.cv_pt);
++    ag_dizi_yaz(v, p.cv_ptn);
++    ag_metin_dizi_yaz(v, p.cv_pyapi);
++    ag_dizi_yaz(v, p.dsy_des);
++    ag_dizi_yaz(v, p.dsy_yol);
++    ag_dizi_yaz(v, p.dy_node);
++    ag_metin_dizi_yaz(v, p.dy_yapi);
++    ag_metin_dizi_yaz(v, p.dyf_alan);
++    ag_dizi_yaz(v, p.dyf_node);
++    ag_yaz(v, p.eger_dali);
++    ag_metin_dizi_yaz(v, p.ek_ad);
++    ag_dizi_yaz(v, p.ek_i);
++    ag_metin_dizi_yaz(v, p.fg_ad);
++    ag_dizi_yaz(v, p.fg_dn);
++    ag_dizi_yaz(v, p.fg_gb);
++    ag_dizi_yaz(v, p.fg_gs);
++    ag_dizi_yaz(v, p.fg_nd);
++    ag_dizi_yaz(v, p.g_ciplak);
++    ag_dizi_yaz(v, p.gen_node);
++    ag_metin_dizi_yaz(v, p.gp_ad);
++    ag_metin_dizi_yaz(v, p.gp_bl);
++    ag_metin_dizi_yaz(v, p.gp_bound);
++    ag_dizi_yaz(v, p.gp_idx);
++    ag_metin_dizi_yaz(v, p.gp_sahip);
++    ag_dizi_yaz(v, p.gy_nd);
++    ag_yaz(v, p.hata_say);
++    ag_yaz(v, p.imlec);
++    ag_dizi_yaz(v, p.kr_bas);
++    ag_metin_dizi_yaz(v, p.kr_dos);
++    ag_metin_dizi_yaz(v, p.kr_kim);
++    ag_dizi_yaz(v, p.kr_son);
++    ag_dizi_yaz(v, p.kref);
++    ag_dizi_yaz(v, p.kref_dg);
++    ag_metin_dizi_yaz(v, p.ku_ad);
++    ag_metin_dizi_yaz(v, p.ku_kim);
++    ag_metin_dizi_yaz(v, p.ku_nok);
++    ag_dizi_yaz(v, p.ku_sat);
++    ag_dizi_yaz(v, p.ku_sec);
++    ag_dizi_yaz(v, p.ku_sut);
++    ag_metin_dizi_yaz(v, p.ku_tak);
++    ag_metin_dizi_yaz(v, p.ku_yol);
++    ag_yaz(v, p.lh_i);
++    ag_metin_dizi_yaz(v, p.ly_ad);
++    ag_metin_dizi_yaz(v, p.mod_ad);
++    ag_yaz(v, p.mod_sut);
++    ag_dizi_yaz(v, p.opak_node);
++    ag_dizi_yaz(v, p.oz_dug);
++    ag_metin_dizi_yaz(v, p.oz_onek);
++    ag_metin_yaz(v, p.pg_ic);
++    ag_yaz(v, p.ph_kis);
++    ag_metin_dizi_yaz(v, p.ph_kod);
++    ag_dizi_yaz(v, p.ph_sat);
++    ag_dizi_yaz(v, p.ph_sut);
++    ag_metin_yaz(v, p.ps_mod);
++    ag_dizi_yaz(v, p.rt_node);
++    ag_metin_dizi_yaz(v, p.si_ad);
++    ag_metin_dizi_yaz(v, p.si_kim);
++    ag_metin_dizi_yaz(v, p.si_mo);
++    ag_metin_dizi_yaz(v, p.si_nok);
++    ag_dizi_yaz(v, p.si_sat);
++    ag_dizi_yaz(v, p.si_sut);
++    ag_metin_dizi_yaz(v, p.si_yol);
++    ag_yaz(v, p.sk_pending);
++    ag_metin_dizi_yaz(v, p.sr_ad);
++    ag_yaz(v, p.sr_i);
++    ag_dizi_yaz(v, p.tasma_node);
++    ag_dizi_yaz(v, p.tf_bas);
++    ag_dizi_yaz(v, p.tf_cagri);
++    ag_dizi_yaz(v, p.tf_say);
++    ag_dizi_yaz(v, p.tf_tip);
++    ag_yaz(v, p.tn_acik);
++    ag_metin_dizi_yaz(v, p.tn_ad);
++    ag_metin_dizi_yaz(v, p.tn_gen);
++    ag_metin_dizi_yaz(v, p.tn_yer);
++    ag_metin_dizi_yaz(v, p.tp_ad);
++    ag_metin_dizi_yaz(v, p.tp_pending);
++    ag_metin_dizi_yaz(v, p.tp_yad);
++    ag_dizi_yaz(v, p.tpc_sat);
++    ag_dizi_yaz(v, p.tpc_sut);
++    ag_dizi_yaz(v, p.ugm_ozgen);
++    ag_metin_dizi_yaz(v, p.ugp_ad);
++    ag_metin_dizi_yaz(v, p.ugp_bl);
++    ag_dizi_yaz(v, p.ugp_uyg);
++    ag_dizi_yaz(v, p.uyg_gen);
++    ag_dizi_yaz(v, p.uyg_hep);
++    ag_dizi_yaz(v, p.uyg_tok);
++    ag_yaz(v, p.vek_var);
++    ag_dizi_yaz(v, p.vm_kop);
++    ag_dizi_yaz(v, p.vm_met);
++    ag_dizi_yaz(v, p.vm_oz);
++    ag_dizi_yaz(v, p.vm_tok);
++    ag_metin_dizi_yaz(v, p.vt_ad);
++    ag_dizi_yaz(v, p.vt_ar);
++    ag_yaz(v, p.vt_tok);
++    ag_yaz(v, p.vt_u);
++    ag_yaz(v, p.yapi_izni);
++    ag_dizi_yaz(v, p.yo_lit);
++    ag_dizi_yaz(v, p.yo_yol);
++    ag_metin_dizi_yaz(v, p.ith.yaz);
++    ag_metin_dizi_yaz(v, p.ith.ad);
++    ag_metin_dizi_yaz(v, p.ith.dos);
++    ag_metin_dizi_yaz(v, p.ith.diz);
++    değişken n: tam32 = dizi_boyut(v) - bas - 6;
++    j = 0;
++    iken j < 6 {
++        dizi_yaz(v, bas + j, (1 + n % 64) olarak tam8);
++        n = n / 64;
++        j = j + 1;
++    }
++    ver 0;
++}
++işlev ag_kur(p: &değişken Ayr, depo: metin) -> tam32 {
++    p.ag_veri = metin_baytlari(depo);
++    değişken r: AgacOkur = AgacOkur { veri: p.ag_veri, yer: 0 };
++    iken r.yer < dizi_boyut(r.veri) {
++        değişken ad: metin = ag_metin_oku(&değişken r);
++        değişken yol: metin = ag_metin_oku(&değişken r);
++        değişken n: tam32 = 0;
++        değişken j: tam32 = 6;
++        iken j > 0 {
++            j = j - 1;
++            n = n * 64 + (dizi_al(r.veri, r.yer + j) olarak tam32) - 1;
++        }
++        r.yer = r.yer + 6;
++        eğer n == 0 {
++            dizi_ekle(p.ag_bozuk, ist_anahtari(ad, yol));
++        } değilse {
++            dizi_ekle(p.ag_ad, ad);
++            dizi_ekle(p.ag_yol, yol);
++            dizi_ekle(p.ag_bas, r.yer);
++        }
++        r.yer = r.yer + n;
++    }
++    ver 0;
++}
++işlev ag_ac(p: &değişken Ayr, veri: Dizi<tam8>, bas: tam32) -> tam32 {
++    değişken r: AgacOkur = AgacOkur { veri: veri, yer: bas };
++    değişken kok: tam32 = ag_oku(&değişken r);
++    // Konum ve takma ad sorguları için belirteçler yerel, AST arşivden.
++    lex_et(p);
++    ag_metin_dizi_oku(&değişken r, p.a_ad);
++    ag_dizi_oku(&değişken r, p.a_cb);
++    ag_dizi_oku(&değişken r, p.a_cs);
++    ag_metin_dizi_oku(&değişken r, p.a_deg);
++    ag_dizi_oku(&değişken r, p.a_sat);
++    ag_dizi_oku(&değişken r, p.a_sut);
++    ag_dizi_oku(&değişken r, p.a_tk);
++    ag_metin_dizi_oku(&değişken r, p.asm_bz);
++    ag_dizi_oku(&değişken r, p.asm_cev);
++    ag_metin_dizi_oku(&değişken r, p.asm_ck);
++    ag_metin_dizi_oku(&değişken r, p.asm_cn);
++    ag_metin_dizi_oku(&değişken r, p.asm_cv);
++    ag_metin_dizi_oku(&değişken r, p.asm_gk);
++    ag_dizi_oku(&değişken r, p.asm_hb);
++    ag_dizi_oku(&değişken r, p.asm_hn);
++    ag_dizi_oku(&değişken r, p.asm_hs);
++    ag_metin_dizi_oku(&değişken r, p.asm_mim);
++    ag_dizi_oku(&değişken r, p.asm_node);
++    ag_metin_dizi_oku(&değişken r, p.asm_sab);
++    p.bild_sut = ag_oku(&değişken r);
++    ag_metin_dizi_oku(&değişken r, p.bs_ad);
++    ag_dizi_oku(&değişken r, p.bs_sat);
++    ag_dizi_oku(&değişken r, p.bs_sut);
++    ag_metin_dizi_oku(&değişken r, p.cc_ad);
++    ag_dizi_oku(&değişken r, p.cc_node);
++    ag_dizi_oku(&değişken r, p.cfz);
++    ag_dizi_oku(&değişken r, p.cocuk);
++    ag_metin_dizi_oku(&değişken r, p.cv_ad);
++    ag_metin_dizi_oku(&değişken r, p.cv_cesit);
++    ag_dizi_oku(&değişken r, p.cv_pb);
++    ag_dizi_oku(&değişken r, p.cv_pc);
++    ag_metin_dizi_oku(&değişken r, p.cv_pt);
++    ag_dizi_oku(&değişken r, p.cv_ptn);
++    ag_metin_dizi_oku(&değişken r, p.cv_pyapi);
++    ag_dizi_oku(&değişken r, p.dsy_des);
++    ag_dizi_oku(&değişken r, p.dsy_yol);
++    ag_dizi_oku(&değişken r, p.dy_node);
++    ag_metin_dizi_oku(&değişken r, p.dy_yapi);
++    ag_metin_dizi_oku(&değişken r, p.dyf_alan);
++    ag_dizi_oku(&değişken r, p.dyf_node);
++    p.eger_dali = ag_oku(&değişken r);
++    ag_metin_dizi_oku(&değişken r, p.ek_ad);
++    ag_dizi_oku(&değişken r, p.ek_i);
++    ag_metin_dizi_oku(&değişken r, p.fg_ad);
++    ag_dizi_oku(&değişken r, p.fg_dn);
++    ag_dizi_oku(&değişken r, p.fg_gb);
++    ag_dizi_oku(&değişken r, p.fg_gs);
++    ag_dizi_oku(&değişken r, p.fg_nd);
++    ag_dizi_oku(&değişken r, p.g_ciplak);
++    ag_dizi_oku(&değişken r, p.gen_node);
++    ag_metin_dizi_oku(&değişken r, p.gp_ad);
++    ag_metin_dizi_oku(&değişken r, p.gp_bl);
++    ag_metin_dizi_oku(&değişken r, p.gp_bound);
++    ag_dizi_oku(&değişken r, p.gp_idx);
++    ag_metin_dizi_oku(&değişken r, p.gp_sahip);
++    ag_dizi_oku(&değişken r, p.gy_nd);
++    p.hata_say = ag_oku(&değişken r);
++    p.imlec = ag_oku(&değişken r);
++    ag_dizi_oku(&değişken r, p.kr_bas);
++    ag_metin_dizi_oku(&değişken r, p.kr_dos);
++    ag_metin_dizi_oku(&değişken r, p.kr_kim);
++    ag_dizi_oku(&değişken r, p.kr_son);
++    ag_dizi_oku(&değişken r, p.kref);
++    ag_dizi_oku(&değişken r, p.kref_dg);
++    ag_metin_dizi_oku(&değişken r, p.ku_ad);
++    ag_metin_dizi_oku(&değişken r, p.ku_kim);
++    ag_metin_dizi_oku(&değişken r, p.ku_nok);
++    ag_dizi_oku(&değişken r, p.ku_sat);
++    ag_dizi_oku(&değişken r, p.ku_sec);
++    ag_dizi_oku(&değişken r, p.ku_sut);
++    ag_metin_dizi_oku(&değişken r, p.ku_tak);
++    ag_metin_dizi_oku(&değişken r, p.ku_yol);
++    p.lh_i = ag_oku(&değişken r);
++    ag_metin_dizi_oku(&değişken r, p.ly_ad);
++    ag_metin_dizi_oku(&değişken r, p.mod_ad);
++    p.mod_sut = ag_oku(&değişken r);
++    ag_dizi_oku(&değişken r, p.opak_node);
++    ag_dizi_oku(&değişken r, p.oz_dug);
++    ag_metin_dizi_oku(&değişken r, p.oz_onek);
++    p.pg_ic = ag_metin_oku(&değişken r);
++    p.ph_kis = ag_oku(&değişken r);
++    ag_metin_dizi_oku(&değişken r, p.ph_kod);
++    ag_dizi_oku(&değişken r, p.ph_sat);
++    ag_dizi_oku(&değişken r, p.ph_sut);
++    p.ps_mod = ag_metin_oku(&değişken r);
++    ag_dizi_oku(&değişken r, p.rt_node);
++    ag_metin_dizi_oku(&değişken r, p.si_ad);
++    ag_metin_dizi_oku(&değişken r, p.si_kim);
++    ag_metin_dizi_oku(&değişken r, p.si_mo);
++    ag_metin_dizi_oku(&değişken r, p.si_nok);
++    ag_dizi_oku(&değişken r, p.si_sat);
++    ag_dizi_oku(&değişken r, p.si_sut);
++    ag_metin_dizi_oku(&değişken r, p.si_yol);
++    p.sk_pending = ag_oku(&değişken r);
++    ag_metin_dizi_oku(&değişken r, p.sr_ad);
++    p.sr_i = ag_oku(&değişken r);
++    ag_dizi_oku(&değişken r, p.tasma_node);
++    ag_dizi_oku(&değişken r, p.tf_bas);
++    ag_dizi_oku(&değişken r, p.tf_cagri);
++    ag_dizi_oku(&değişken r, p.tf_say);
++    ag_dizi_oku(&değişken r, p.tf_tip);
++    p.tn_acik = ag_oku(&değişken r);
++    ag_metin_dizi_oku(&değişken r, p.tn_ad);
++    ag_metin_dizi_oku(&değişken r, p.tn_gen);
++    ag_metin_dizi_oku(&değişken r, p.tn_yer);
++    ag_metin_dizi_oku(&değişken r, p.tp_ad);
++    ag_metin_dizi_oku(&değişken r, p.tp_pending);
++    ag_metin_dizi_oku(&değişken r, p.tp_yad);
++    ag_dizi_oku(&değişken r, p.tpc_sat);
++    ag_dizi_oku(&değişken r, p.tpc_sut);
++    ag_dizi_oku(&değişken r, p.ugm_ozgen);
++    ag_metin_dizi_oku(&değişken r, p.ugp_ad);
++    ag_metin_dizi_oku(&değişken r, p.ugp_bl);
++    ag_dizi_oku(&değişken r, p.ugp_uyg);
++    ag_dizi_oku(&değişken r, p.uyg_gen);
++    ag_dizi_oku(&değişken r, p.uyg_hep);
++    ag_dizi_oku(&değişken r, p.uyg_tok);
++    p.vek_var = ag_oku(&değişken r);
++    ag_dizi_oku(&değişken r, p.vm_kop);
++    ag_dizi_oku(&değişken r, p.vm_met);
++    ag_dizi_oku(&değişken r, p.vm_oz);
++    ag_dizi_oku(&değişken r, p.vm_tok);
++    ag_metin_dizi_oku(&değişken r, p.vt_ad);
++    ag_dizi_oku(&değişken r, p.vt_ar);
++    p.vt_tok = ag_oku(&değişken r);
++    p.vt_u = ag_oku(&değişken r);
++    p.yapi_izni = ag_oku(&değişken r);
++    ag_dizi_oku(&değişken r, p.yo_lit);
++    ag_dizi_oku(&değişken r, p.yo_yol);
++    ag_metin_dizi_oku(&değişken r, p.ith.yaz);
++    ag_metin_dizi_oku(&değişken r, p.ith.ad);
++    ag_metin_dizi_oku(&değişken r, p.ith.dos);
++    ag_metin_dizi_oku(&değişken r, p.ith.diz);
++    yollari_cevir(p);
++    ver kok;
++}
+ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, dosya: metin, diz: metin, importer_dizin: metin, kok: tam32) -> tam32 {
+     değişken gn: tam32 = dizi_boyut(p.kullan_gorulen);
+@@ -36512,10 +36890,22 @@
+     // görmediği) aynı adlı dosya listede yoktur → tam okunur, ayrıştırma hatası kaybolmaz.
+     eğer (p.alt_modul == 1) ve (mimza == 0) ve metin_icerir(p.temiz_yol, temiz_anahtar(mdos)) { mp.govde_atla = 1; }
+-    lex_et(&değişken mp);
+-    eğer (p.alt_modul == 0) veya (dizi_boyut(p.ist_an) > 0) {
+-        mp.ith = ithal_coz(p, kullan_yollari_tara(&değişken mp), mky, yol_ustu(modul_yol), mdiz);
+-        yollari_cevir(&değişken mp);
++    değişken mkok: tam32 = 0 - 1;
++    eğer (p.alt_modul == 1) ve (mimza == 0) {
++        eğer dizi_boyut(p.ag_bozuk) > 0 {
++            eğer ay_metin_listede(p.ag_bozuk, ist_anahtari(mky, mdos)) { ver 0 - 2; }
++        }
++        değişken di: tam32 = dz_ilk(&değişken p.ag_x, p.ag_ad, mky);
++        eğer (di >= 0) ve metin_esit(dizi_al(p.ag_yol, di), mdos) {
++            mkok = ag_ac(&değişken mp, p.ag_veri, dizi_al(p.ag_bas, di));
++        }
++    }
++    eğer mkok < 0 {
++        lex_et(&değişken mp);
++        eğer (p.alt_modul == 0) veya (dizi_boyut(p.ist_an) > 0) {
++            mp.ith = ithal_coz(p, kullan_yollari_tara(&değişken mp), mky, yol_ustu(modul_yol), mdiz);
++            yollari_cevir(&değişken mp);
++        }
++        mkok = parse_program(&değişken mp);
+     }
+-    değişken mkok: tam32 = parse_program(&değişken mp);
+     // [D-890] G32: modülün AYRIŞTIRMA tanıları içe aktaranın tanı listesine (modül dosyasındaki konumlarıyla;
+     // C aynası) ve modül YÜKLENMEZ — çağıran tek T040 basar, adlar kaydedilmediği için kullanım yerinde T002
+@@ -36524,4 +36914,5 @@
+     eğer dizi_boyut(mp.ph_kod) > 0 {
+         eğer p.alt_modul == 1 { ver 0 - 2; }   // [D-898] ana koşu bu tanıları zaten taşıdı
++        eğer mimza == 0 { ag_sakla(&değişken mp, 0 - 1, mky, mdos, p.ag_veri); }
+         değişken hi: tam32 = 0;
+         değişken hbas: tam32 = dizi_boyut(p.th_kod);
+@@ -36536,5 +36927,7 @@
+         ver 0 - 2;
+     }
+-    eğer (p.alt_modul == 0) ve (mimza == 0) { dizi_ekle(p.tmz, temiz_anahtar(mdos)); }   // [D-987]
++    eğer (p.alt_modul == 0) ve (mimza == 0) { dizi_ekle(p.tmz, temiz_anahtar(mdos));
++        ag_sakla(&değişken mp, mkok, mky, mdos, p.ag_veri);
++    }   // [D-987]
+     eğer metin_uzunluk(p.ck_metin) > 0 { tip_adlari_bagla(&değişken mp); }
+     değilse eğer p.alt_modul == 0 {
+@@ -36844,5 +37237,5 @@
+ // serbest bırakılamaz).
+ // Döner: -1 tanı var, değilse gözlem kayıtlarının sınıfları (`goz_maske`; [D-1162] metin dönseydi modülün belleği kapanmazdı).
+-işlev modul_govde_maske(ic: metin, diz: metin, ay: metin, temiz: metin, gz: tam32, ck: metin, kim: metin, mim: metin, ist: metin, bas: metin) -> tam32 {
++işlev modul_govde_maske(depo: metin, i: tam32, ic: metin, diz: metin, ay: metin, temiz: metin, gz: tam32, ck: metin, kim: metin, mim: metin, ist: metin, bas: metin) -> tam32 {
+     değişken mp: Ayr = ayr_olustur(ic);
+     py_baslatan_al(&değişken mp, bas, kim);
+@@ -36853,8 +37246,14 @@
+     mp.giris_dizin = diz;
+     ck_yukle(&değişken mp, ck, kim);
+-    lex_et(&değişken mp);
+     ist_yukle(&değişken mp, ist);
+-    birim_yollari(&değişken mp);
+-    değişken mk: tam32 = parse_program(&değişken mp);
++    ag_kur(&değişken mp, depo);
++    değişken mk: tam32 = 0 - 1;
++    eğer i < dizi_boyut(mp.ag_bas) {
++        mk = ag_ac(&değişken mp, mp.ag_veri, dizi_al(mp.ag_bas, i));
++    } değilse {
++        lex_et(&değişken mp);
++        birim_yollari(&değişken mp);
++        mk = parse_program(&değişken mp);
++    }
+     eğer dizi_boyut(mp.ph_kod) != 0 { ver 0; }
+     mp.gz_iz = gz;
+@@ -36879,4 +37278,5 @@
+ işlev modul_govdeleri_denetle(p: &değişken Ayr) -> tam32 {
+     değişken i: tam32 = 0;
++    p.ag_metin = metin_baytlardan(p.ag_veri, 0, dizi_boyut(p.ag_veri));
+     p.temiz_yol = metin_agac_birlestir(p.tmz);   // [D-987]
+     değişken l: Dizi<metin> = [];
+@@ -36891,5 +37291,5 @@
+     i = 0;
+     iken i < dizi_boyut(p.mg_ic) {
+-        değişken m: tam32 = modul_govde_maske(dizi_al(p.mg_ic, i), dizi_al(p.mg_diz, i), p.ay_dizin, p.temiz_yol, p.gz_iz, p.ck_metin, dizi_al(p.mg_kim, i), p.hedef_mim, p.ist_metin, p.pg_bas);
++        değişken m: tam32 = modul_govde_maske(p.ag_metin, i, dizi_al(p.mg_ic, i), dizi_al(p.mg_diz, i), p.ay_dizin, p.temiz_yol, p.gz_iz, p.ck_metin, dizi_al(p.mg_kim, i), p.hedef_mim, p.ist_metin, p.pg_bas);
+         eğer m < 0 { modul_govde_tanilari_tasi(p, i); m = 3 << 24; }   // kayıtları da alındı; kaçıran kapanış için yeniden sorulur
+         dizi_ekle(p.mg_gz, m);
+@@ -36909,8 +37309,14 @@
+     mp.giris_dizin = dizi_al(p.mg_diz, i);
+     ck_yukle(&değişken mp, p.ck_metin, dizi_al(p.mg_kim, i));
+-    lex_et(&değişken mp);
+     ist_yukle(&değişken mp, p.ist_metin);
+-    birim_yollari(&değişken mp);
+-    değişken mk: tam32 = parse_program(&değişken mp);
++    ag_kur(&değişken mp, p.ag_metin);
++    değişken mk: tam32 = 0 - 1;
++    eğer i < dizi_boyut(mp.ag_bas) {
++        mk = ag_ac(&değişken mp, mp.ag_veri, dizi_al(mp.ag_bas, i));
++    } değilse {
++        lex_et(&değişken mp);
++        birim_yollari(&değişken mp);
++        mk = parse_program(&değişken mp);
++    }
+     eğer dizi_boyut(mp.ph_kod) == 0 {
+         mp.gz_iz = p.gz_iz;
+@@ -37702,4 +38108,6 @@
+     değişken bost: Dizi<tam32> = [];   // `Dzn`lerin ortak boş dizisi: ilk sorgu kendi dizilerini kurar, buna yazılmaz
+     ver Ayr {
++        ag_metin: "", ag_bozuk: [], ag_veri: [], ag_ad: [], ag_yol: [], ag_bas: [],
++        ag_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
+         lin_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
+         lin_anahtar: [],

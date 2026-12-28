@@ -1,0 +1,6 @@
+// [D-1328] Her adımda büyüyen tip argümanı sonsuz örnek ister: T050 (satır 4); eskiden yalnız üretim reddediyordu.
+// Geçerli ikiz `cg_cesit_zinciri`.
+yapı Kutu<T> { d: Dizi<T>; }
+çeşit A<T> { N(Kutu<A<seçimlik<T>>>), E }
+işlev f(a: A<tam32>) -> tam32 { ver 0; }
+işlev main() -> tam32 { ver 0; }

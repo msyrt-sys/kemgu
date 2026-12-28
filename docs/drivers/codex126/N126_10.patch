@@ -1,0 +1,9 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -22073,5 +22073,5 @@
+             // [D-818] opak yapının `genel` işaretsiz alanı: modül dışından gizli.
+             // [D-926] D7c2 2. adım: alanlar VARSAYILAN gizli — opak şartı kalktı (C alan_gizli_disaridan aynası).
+-            eğer ay_listede(p.gen_node, c) == yanlış {
++            eğer gen_isaretli_mi(p, c) == yanlış {
+                 dizi_ekle(p.gz_yapi, dizi_al(p.a_deg, yapi));
+                 dizi_ekle(p.gz_alan, dizi_al(p.a_deg, c));
