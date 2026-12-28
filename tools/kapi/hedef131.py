@@ -161,18 +161,27 @@ def kullanici(tarif, dizin, tum):
     def gecici(**kwargs):
         return TemporaryDirectory(dir=dizin)
 
-    with patch.dict(os.environ, KEMGU_ELF_ONBELLEK="0"), patch.object(elf, "derlemeyi_yurut", al), \
+    okunan = []
+    oku_bayt = Path.read_bytes
+
+    def izle(yol):
+        if yol.name.endswith((".kem", ".kem.in")):
+            okunan.append(str(yol))
+        return oku_bayt(yol)
+
+    with patch.object(Path, "read_bytes", izle), patch.dict(os.environ, KEMGU_ELF_ONBELLEK="0"), patch.object(elf, "derlemeyi_yurut", al), \
             patch.object(elf, "calisma_dizini", gecici):
         for arm in (False, True):
             for p in dosyalar:
                 if not tum and p.stem not in {"merhaba", *elf.TAHLIYELI}:
                     continue
+                okunan.clear()
                 try:
                     elf.derle(KEM, p, dizin / "gecici.elf", arm=arm)
                 except Hazir as kaynak:
                     bayrak = ["--tahliye"] if p.stem in elf.TAHLIYELI else []
                     yield Birim(AELF if arm else XELF, p.stem, kaynak.args[0],
-                                bayrak + ["--mimari", "arm64" if arm else "x86_64-none"], {}, (str(p),))
+                                bayrak + ["--mimari", "arm64" if arm else "x86_64-none"], {}, tuple(okunan))
                 else:
                     raise ValueError("ELF derleme sınırı değişti")
 
