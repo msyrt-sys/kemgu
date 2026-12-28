@@ -1,0 +1,26 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -20962,16 +20962,11 @@
+             p.fh_kap = 0;   // [D-909]
+             // [D-716] generic kaydı (turbofish) da nitelikli anahtarla kopyalanır.
+-            değişken gk: tam32 = 0;
+-            değişken gn: tam32 = dizi_boyut(p.fg_nd);
+-            iken gk < gn {
+-                eğer dizi_al(p.fg_nd, gk) == c {
+-                    // Modül üyesi yalın adla bulunmaz: üst düzeydeki adaş `g(1)` onun tip parametrelerini alıyordu.
+-                    eğer (dizi_al(p.a_tk, kok) == TK_MODUL) ve metin_esit(dizi_al(p.fg_ad, gk), dizi_al(p.a_deg, c)) { dizi_yaz(p.fg_ad, gk, "."); p.fgh_kap = 0; }
+-                    dizi_ekle(p.fg_ad, metin_birlestir(metin_birlestir(onek, "."), dizi_al(p.a_deg, c)));
+-                    dizi_ekle(p.fg_gb, dizi_al(p.fg_gb, gk)); dizi_ekle(p.fg_gs, dizi_al(p.fg_gs, gk));
+-                    dizi_ekle(p.fg_dn, dizi_al(p.fg_dn, gk)); dizi_ekle(p.fg_nd, c);
+-                    gk = gn;
+-                }
+-                gk = gk + 1;
++            değişken gk: tam32 = fg_ilk(p, c);
++            eğer gk >= 0 {
++                // Modül üyesi yalın adla bulunmaz: üst düzeydeki adaş `g(1)` onun tip parametrelerini alıyordu.
++                eğer (dizi_al(p.a_tk, kok) == TK_MODUL) ve metin_esit(dizi_al(p.fg_ad, gk), dizi_al(p.a_deg, c)) { dizi_yaz(p.fg_ad, gk, "."); p.fgh_kap = 0; }
++                dizi_ekle(p.fg_ad, metin_birlestir(metin_birlestir(onek, "."), dizi_al(p.a_deg, c)));
++                dizi_ekle(p.fg_gb, dizi_al(p.fg_gb, gk)); dizi_ekle(p.fg_gs, dizi_al(p.fg_gs, gk));
++                dizi_ekle(p.fg_dn, dizi_al(p.fg_dn, gk)); dizi_ekle(p.fg_nd, c);
+             }
+         }

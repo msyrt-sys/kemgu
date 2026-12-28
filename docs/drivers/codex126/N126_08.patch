@@ -1,0 +1,151 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -25,4 +25,6 @@
+ yapı Ith { yaz: Dizi<metin>; ad: Dizi<metin>; dos: Dizi<metin>; diz: Dizi<metin>; yx: Dzn; ax: Dzn; }
+ yapı Ayr {
++    desen_dizin: Dzn;
++    desen_alan_dizin: Dzn;
+     kyg_hazir: mantıksal;
+     uye_dizin: Dzn;
+@@ -6184,6 +6186,6 @@
+     desen_cesit_coz(p, d, uyg_tip_adi(p, tn));
+     eğer dizi_al(p.a_tk, d) == TK_DESEN_YAPI {
+-        değişken q: tam32 = 0;
+-        iken q < dizi_boyut(p.dyf_node) {
++        değişken q: tam32 = dzt_ilk(&değişken p.desen_alan_dizin, p.dyf_node, d);
++        iken q >= 0 {
+             eğer dizi_al(p.dyf_node, q) == d {
+                 değişken ft: tam32 = 0 - 1;
+@@ -6191,5 +6193,5 @@
+                 eğer kesif { kesif_bagla(p, dizi_al(p.dyf_alan, q), ft); } değilse { gecici_bagla(p, dizi_al(p.dyf_alan, q), ft); }
+             }
+-            q = q + 1;
++            q = dz_sonraki(&değişken p.desen_alan_dizin, q);
+         }
+         ver 0;
+@@ -15312,8 +15314,8 @@
+ // Yapı deseni düğümü `dn` alanı `ad`ı bağlıyor mu (D-318 yan kanalı)?
+ işlev rho_desen_yapi_baglar(p: &değişken Ayr, dn: tam32, ad: metin) -> mantıksal {
+-    değişken i: tam32 = 0;
+-    iken i < dizi_boyut(p.dyf_node) {
++    değişken i: tam32 = dzt_ilk(&değişken p.desen_alan_dizin, p.dyf_node, dn);
++    iken i >= 0 {
+         eğer dizi_al(p.dyf_node, i) == dn ve metin_esit(dizi_al(p.dyf_alan, i), ad) { ver doğru; }
+-        i = i + 1;
++        i = dz_sonraki(&değişken p.desen_alan_dizin, i);
+     }
+     ver yanlış;
+@@ -16351,8 +16353,8 @@
+     eğer n < 0 { ver doğru; }
+     eğer (dizi_al(p.a_tk, n) == TK_DESEN_TANIMLAYICI) { ver ds_yerel_ekle(p, taban, dizi_al(p.a_deg, n), 0); }
+-    değişken y: tam32 = 0;
+-    iken y < dizi_boyut(p.dyf_node) {   // yapı deseninin alan bağlamaları ağaçta değildir
++    değişken y: tam32 = dzt_ilk(&değişken p.desen_alan_dizin, p.dyf_node, n);
++    iken y >= 0 {   // yapı deseninin alan bağlamaları ağaçta değildir
+         eğer dizi_al(p.dyf_node, y) == n { eğer ds_yerel_ekle(p, taban, dizi_al(p.dyf_alan, y), 0) == yanlış { ver yanlış; } }
+-        y = y + 1;
++        y = dz_sonraki(&değişken p.desen_alan_dizin, y);
+     }
+     değişken cb: tam32 = dizi_al(p.a_cb, n);
+@@ -16457,8 +16459,8 @@
+     eğer dizi_al(p.a_tk, n) == TK_DESEN_TANIMLAYICI { ver ds_isaretle(p, taban, dizi_al(p.a_deg, n), d); }
+     değişken deg: tam32 = 0;
+-    değişken y: tam32 = 0;
+-    iken y < dizi_boyut(p.dyf_node) {
++    değişken y: tam32 = dzt_ilk(&değişken p.desen_alan_dizin, p.dyf_node, n);
++    iken y >= 0 {
+         eğer dizi_al(p.dyf_node, y) == n { eğer ds_isaretle(p, taban, dizi_al(p.dyf_alan, y), d) == 1 { deg = 1; } }
+-        y = y + 1;
++        y = dz_sonraki(&değişken p.desen_alan_dizin, y);
+     }
+     değişken i: tam32 = 0;
+@@ -28559,6 +28561,6 @@
+     eğer k == TK_DESEN_YAPI {   // yapı deseni: ad eşleşmeli; bağlanan alanlar kendi tipleriyle
+         değişken yad: metin = "";
+-        değişken i: tam32 = 0;
+-        iken i < dizi_boyut(p.dy_node) { eğer dizi_al(p.dy_node, i) == des { yad = dizi_al(p.dy_yapi, i); } i = i + 1; }
++        değişken i: tam32 = dzt_ilk(&değişken p.desen_dizin, p.dy_node, des);
++        iken i >= 0 { eğer dizi_al(p.dy_node, i) == des { yad = dizi_al(p.dy_yapi, i); } i = dz_sonraki(&değişken p.desen_dizin, i); }
+         uygun = metin_esit(yad, tam_ad(t)) ve (ic_tip_kapali_mi(p, yad) == yanlış);
+         i = yerel_dn_ilk(p, des);
+@@ -29864,6 +29866,6 @@
+     değişken tn: tam32 = tn0;
+     eğer (tn < 0) ve (mi < 0) { tn = tn_basit(p, yad); }
+-    değişken q: tam32 = 0;
+-    iken q < dizi_boyut(p.dyf_node) {
++    değişken q: tam32 = dzt_ilk(&değişken p.desen_alan_dizin, p.dyf_node, desen);
++    iken q >= 0 {
+         eğer dizi_al(p.dyf_node, q) == desen {
+             değişken fad: metin = dizi_al(p.dyf_alan, q);
+@@ -29877,5 +29879,5 @@
+             }
+         }
+-        q = q + 1;
++        q = dz_sonraki(&değişken p.desen_alan_dizin, q);
+     }
+     ver 0;
+@@ -29888,14 +29890,14 @@
+ işlev desen_yapi_dogrula(p: &değişken Ayr, des: tam32) -> tam32 {
+     değişken yad: metin = "";
+-    değişken i: tam32 = 0;
+-    iken i < dizi_boyut(p.dy_node) {
++    değişken i: tam32 = dzt_ilk(&değişken p.desen_dizin, p.dy_node, des);
++    iken i >= 0 {
+         eğer dizi_al(p.dy_node, i) == des { yad = dizi_al(p.dy_yapi, i); }
+-        i = i + 1;
++        i = dz_sonraki(&değişken p.desen_dizin, i);
+     }
+     eğer metin_esit(yad, "") { ver 0; }
+     eğer yapi_idx_bul(p, yad) < 0 { ver 0; }   // yapı bilinmiyor → başka hata
+     değişken listelenen: tam32 = 0;
+-    değişken q: tam32 = 0;
+-    iken q < dizi_boyut(p.dyf_node) {
++    değişken q: tam32 = dzt_ilk(&değişken p.desen_alan_dizin, p.dyf_node, des);
++    iken q >= 0 {
+         eğer dizi_al(p.dyf_node, q) == des {
+             değişken fad: metin = dizi_al(p.dyf_alan, q);
+@@ -29920,5 +29922,5 @@
+             }
+         }
+-        q = q + 1;
++        q = dz_sonraki(&değişken p.desen_alan_dizin, q);
+     }
+     değişken yi: tam32 = yapi_idx_bul(p, yad);
+@@ -31813,6 +31815,6 @@
+             // D-318: yapı deseni alanları da yerel bağlamadır (yan-kanaldan).
+             eğer (ad_tk == TK_DESEN_YAPI) {
+-                değişken q: tam32 = 0;
+-                iken q < dizi_boyut(p.dyf_node) {
++                değişken q: tam32 = dzt_ilk(&değişken p.desen_alan_dizin, p.dyf_node, idx);
++                iken q >= 0 {
+                     eğer dizi_al(p.dyf_node, q) == idx {
+                         dizi_ekle(p.yerel, dizi_al(p.dyf_alan, q));
+@@ -31831,5 +31833,5 @@
+                         dizi_ekle(p.yerel_sab, 0);
+                     }
+-                    q = q + 1;
++                    q = dz_sonraki(&değişken p.desen_alan_dizin, q);
+                 }
+             }
+@@ -36101,11 +36103,11 @@
+     }
+     eğer k == TK_DESEN_YAPI {
+-        değişken i: tam32 = 0;
+-        iken i < dizi_boyut(p.dy_node) {
++        değişken i: tam32 = dzt_ilk(&değişken p.desen_dizin, p.dy_node, n);
++        iken i >= 0 {
+             eğer dizi_al(p.dy_node, i) == n {
+                 değişken yn: tam32 = desen_yol_dugumu(p, n);
+                 eğer yn >= 0 { dizi_yaz(p.dy_yapi, i, dizi_al(p.a_deg, yn)); } değilse { dizi_yaz(p.dy_yapi, i, tip_adi_bagla(p, dizi_al(p.dy_yapi, i), yer, dos)); }
+             }
+-            i = i + 1;
++            i = dz_sonraki(&değişken p.desen_dizin, i);
+         }
+     }
+@@ -37679,4 +37681,6 @@
+     değişken bost: Dizi<tam32> = [];   // `Dzn`lerin ortak boş dizisi: ilk sorgu kendi dizilerini kurar, buna yazılmaz
+     ver Ayr {
++        desen_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
++        desen_alan_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
+         kyg_hazir: yanlış,
+         uye_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },

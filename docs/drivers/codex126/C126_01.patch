@@ -1,0 +1,122 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -3856,9 +3856,6 @@
+         i = i - 1;
+     }
+-    eğer p.cys_n >= 24 {   // `çeşit A<T> { N(Kutu<A<seçimlik<T>>>) }`: her adım yeni bir örnek ister
+-        eğer p.cg_olumcul == 0 { yazdir_hata(metin_birlestir("codegen hatasi: cesit sonsuz sayida ornek istiyor: ", ad)); }
+-        p.cg_olumcul = 1;
+-        ver "{i8}";
+-    }
++    // Aynı somut örnek yukarıda kapanır. Büyüyen parametre çevrimini iki kipin
++    // ortak tip denetimi reddeder. Farklı çeşitlerin sayısı burada sınır değildir.
+     eğer p.cys_n < der { dizi_yaz(p.cys_im, p.cys_n, im); dizi_yaz(p.cys_oz, p.cys_n, 0); } değilse { dizi_ekle(p.cys_im, im); dizi_ekle(p.cys_oz, 0); }
+     p.cys_n = p.cys_n + 1;
+@@ -19093,5 +19090,5 @@
+     eğer metin_esit(k, "T047") { ver "donus tipi olan islevin sonuna 'ver' olmadan ulasilabiliyor"; }
+     eğer metin_esit(k, "T049") { ver "uygula ozelligin imzasina uymuyor (eksik ya da fazla metot, farkli alici, parametre, donus)"; }
+-    eğer metin_esit(k, "T050") { ver "tip kendini deger olarak iceriyor, boyu sonsuz (arada Dizi<..> ya da & olmali)"; }
++    eğer metin_esit(k, "T050") { ver "tipin boyu veya gereken somut ornek sayisi sonsuz"; }
+     eğer metin_esit(k, "T051") { ver "main tanimlayan giris dosyasi ice aktarilamaz; ortak tanimlari ayri bir module tasiyin"; }
+     eğer metin_esit(k, "T052") { ver "cesit en cok 256 varyant bildirebilir"; }
+@@ -33450,4 +33447,94 @@
+     ver 0;
+ }
++// Düğümler (tanım, tip parametresi) çiftleridir. Bir çağrıda kaynak parametre
++// hedefin hangi yuvasına taşınıyor? Sarmal zincirinde en az bir büyüten kenar
++// üzerinden aynı yuvaya geri dönebiliyorsak sonlu sayıda örnek yetmez.
++yapı OrnekAkis { bas: Dizi<tam32>; son: Dizi<tam32>; buyur: Dizi<tam32>; konum: Dizi<tam32>; }
++işlev ornek_yuva(p: &değişken Ayr, ad: metin, par: metin) -> tam32 {
++    değişken i: tam32 = 0;
++    iken i < dizi_boyut(p.tp_yad) {
++        eğer metin_esit(dizi_al(p.tp_yad, i), ad) ve metin_esit(dizi_al(p.tp_ad, i), par) { ver i; }
++        i = i + 1;
++    }
++    ver 0 - 1;
++}
++// Denetimde alan_tnode henüz kurulmadı. tanim_tipleri, alan_tn kullanır.
++işlev ornek_yapi(p: &değişken Ayr, ad: metin) -> mantıksal {
++    eğer yapi_idx(p, ad) < 0 { ver yanlış; }
++    için t: tanim_tipleri(p, ad) { eğer tip_param_gecer_her(p, t, ad) { ver doğru; } }
++    ver yanlış;
++}
++// ll_tip ile aynı taşıma kuralı. Dizi, adres ve işlev tipi argümanını siler.
++// tekkez ve sabitsüre, iç tipi olduğu gibi taşır.
++işlev ornek_kenar(p: &değişken Ayr, g: &değişken OrnekAkis, ad: metin, t: tam32, hedef: tam32, ek: tam32) -> tam32 {
++    eğer t < 0 { ver 0; }
++    değişken k: tam32 = dizi_al(p.a_tk, t);
++    eğer k == TK_TIP_BASIT {
++        eğer hedef >= 0 {
++            değişken u: tam32 = ornek_yuva(p, ad, dizi_al(p.a_deg, t));
++            eğer u >= 0 {
++                dizi_ekle(g.bas, u); dizi_ekle(g.son, hedef);
++                dizi_ekle(g.buyur, ek); dizi_ekle(g.konum, t);
++            }
++        }
++        ver 0;
++    }
++    değişken i: tam32 = 0;
++    değişken z: metin = "";
++    eğer k == TK_TIP_KULLANICI {
++        z = uyg_tip_adi(p, t);
++        eğer (ornek_yapi(p, z) veya mono_gerek_cesit(p, z)) == yanlış { ver 0; }
++        i = 1;
++    } değilse eğer icini_tasir_mi(k) == yanlış { ver 0; }
++    eğer (k != TK_TIP_TEKKEZ) ve (k != TK_TIP_SABITSURE) { ek = 1; }
++    iken i < dizi_al(p.a_cs, t) {
++        değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, t) + i);
++        eğer (k == TK_TIP_KULLANICI) ve (hedef < 0) {
++            değişken v: tam32 = ornek_yuva(p, z, tip_param_ad(p, z, i - 1));
++            eğer v >= 0 { ornek_kenar(p, g, ad, c, v, 0); }
++        }
++        ornek_kenar(p, g, ad, c, hedef, ek);
++        i = i + 1;
++    }
++    ver 0;
++}
++işlev ornek_kontrol(p: &değişken Ayr) -> tam32 {
++    eğer (dizi_boyut(p.cc_ad) == 0) veya (dizi_boyut(p.tp_yad) == 0) { ver 0; }
++    değişken g: OrnekAkis = OrnekAkis { bas: [], son: [], buyur: [], konum: [] };
++    değişken isaret: Dizi<tam32> = [];
++    değişken once: metin = "";
++    için ad: p.tp_yad {
++        dizi_ekle(isaret, 0);
++        eğer metin_esit(once, ad) == yanlış {
++            için t: tanim_tipleri(p, ad) { ornek_kenar(p, &değişken g, ad, t, 0 - 1, 0); }
++        }
++        once = ad;
++    }
++    değişken i: tam32 = 0;
++    iken i < dizi_boyut(g.bas) {
++        eğer dizi_al(g.buyur, i) == 1 {
++            değişken iz: tam32 = i + 1;
++            dizi_yaz(isaret, dizi_al(g.son, i), iz);
++            değişken degisti: mantıksal = doğru;
++            iken degisti {
++                eğer dizi_al(isaret, dizi_al(g.bas, i)) == iz {
++                    sekil_hata(p, dizi_al(g.konum, i), "T050");
++                    ver 0;
++                }
++                degisti = yanlış;
++                değişken j: tam32 = 0;
++                iken j < dizi_boyut(g.bas) {
++                    eğer (dizi_al(isaret, dizi_al(g.bas, j)) == iz) ve (dizi_al(isaret, dizi_al(g.son, j)) != iz) {
++                        dizi_yaz(isaret, dizi_al(g.son, j), iz);
++                        degisti = doğru;
++                    }
++                    j = j + 1;
++                }
++            }
++        }
++        i = i + 1;
++    }
++    ver 0;
++}
+ işlev sonsuz_tip_kontrol(p: &değişken Ayr) -> tam32 {
+     değişken renk: Dizi<tam32> = [];
+@@ -37668,4 +37755,5 @@
+     py_baslatan_topla(p, p.ckok);
+     sonsuz_tip_kontrol(p);
++    eğer dizi_boyut(p.th_kod) == 0 { ornek_kontrol(p); }
+     kontrol_ust(p, kok);
+     yol_gizliligi(p, kok);

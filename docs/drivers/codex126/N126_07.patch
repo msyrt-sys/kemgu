@@ -1,0 +1,29 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -25,4 +25,5 @@
+ yapı Ith { yaz: Dizi<metin>; ad: Dizi<metin>; dos: Dizi<metin>; diz: Dizi<metin>; yx: Dzn; ax: Dzn; }
+ yapı Ayr {
++    kyg_hazir: mantıksal;
+     uye_dizin: Dzn;
+     mod_dizin: Dzn;
+@@ -16121,4 +16122,5 @@
+     p.kyg_kok = govde;
+     p.kyg_say = 0;
++    p.kyg_hazir = yanlış;
+     ver 0;
+ }
+@@ -16127,5 +16129,7 @@
+     eğer (p.kyg_say < 9) veya (govde != p.kyg_kok) veya (dizi_al(p.a_cs, govde) < 32) { ver ky_confined(p, govde, ad); }
+     eğer dizi_al(p.a_tk, govde) != TK_BLOK { ver ky_confined(p, govde, ad); }
+-    eğer dizi_boyut(p.kyg_d) == 0 {
++    // Hiç ad geçmeyen gövdenin dizini de ilk taramadan sonra hazırdır.
++    eğer p.kyg_hazir == yanlış {
++        p.kyg_hazir = doğru;
+         değişken i: tam32 = 0;
+         iken i < dizi_al(p.a_cs, govde) {
+@@ -37675,4 +37679,5 @@
+     değişken bost: Dizi<tam32> = [];   // `Dzn`lerin ortak boş dizisi: ilk sorgu kendi dizilerini kurar, buna yazılmaz
+     ver Ayr {
++        kyg_hazir: yanlış,
+         uye_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
+         mod_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },

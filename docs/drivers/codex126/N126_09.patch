@@ -1,0 +1,50 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -25,4 +25,6 @@
+ yapı Ith { yaz: Dizi<metin>; ad: Dizi<metin>; dos: Dizi<metin>; diz: Dizi<metin>; yx: Dzn; ax: Dzn; }
+ yapı Ayr {
++    rt_dizin: Dzn;
++    rt_sira_dizin: Dzn;
+     desen_dizin: Dzn;
+     desen_alan_dizin: Dzn;
+@@ -37370,10 +37372,5 @@
+
+ işlev rt_islev_mi(p: &değişken Ayr, fn: tam32) -> mantıksal {
+-    değişken i: tam32 = 0;
+-    iken i < dizi_boyut(p.rt_node) {
+-        eğer dizi_al(p.rt_node, i) == fn { ver doğru; }
+-        i = i + 1;
+-    }
+-    ver yanlış;
++    ver dzt_ilk(&değişken p.rt_dizin, p.rt_node, fn) >= 0;
+ }
+ // [D-552] Ada göre `gerçekzamanlı` işlev düğümü (yoksa -1).
+@@ -37457,5 +37454,5 @@
+         eğer k == TK_MODUL { rt_topla(p, c, mangle(onek, dizi_al(p.a_deg, c))); }
+         değilse eğer (k == TK_DISA) veya (k == TK_UYGULA) { rt_topla(p, c, onek); }
+-        değilse eğer k == TK_ISLEV { eğer ay_listede(p.rt_node, c) { dizi_ekle(p.rt_sira, c); dizi_ekle(p.rt_ad, mangle(onek, dizi_al(p.a_deg, c))); dizi_ekle(p.rt_nonek, onek); } }
++        değilse eğer k == TK_ISLEV { eğer rt_islev_mi(p, c) { dizi_ekle(p.rt_sira, c); dizi_ekle(p.rt_ad, mangle(onek, dizi_al(p.a_deg, c))); dizi_ekle(p.rt_nonek, onek); } }
+         i = i + 1;
+     }
+@@ -37594,9 +37591,10 @@
+         eğer rt_islev_mi(p, node) {
+             değişken ad: metin = dizi_al(p.a_deg, node);
+-            değişken rs: tam32 = 0;
++            değişken rs: tam32 = dzt_ilk(&değişken p.rt_sira_dizin, p.rt_sira, node);
+             p.rt_onek = "";
+-            iken rs < dizi_boyut(p.rt_sira) {
+-                eğer dizi_al(p.rt_sira, rs) == node { ad = dizi_al(p.rt_ad, rs); p.rt_onek = dizi_al(p.rt_nonek, rs); }
+-                rs = rs + 1;
++            iken rs >= 0 {
++                ad = dizi_al(p.rt_ad, rs);
++                p.rt_onek = dizi_al(p.rt_nonek, rs);
++                rs = dz_sonraki(&değişken p.rt_sira_dizin, rs);
+             }
+             değişken cb2: tam32 = dizi_al(p.a_cb, node);
+@@ -37681,4 +37679,6 @@
+     değişken bost: Dizi<tam32> = [];   // `Dzn`lerin ortak boş dizisi: ilk sorgu kendi dizilerini kurar, buna yazılmaz
+     ver Ayr {
++        rt_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
++        rt_sira_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
+         desen_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
+         desen_alan_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },

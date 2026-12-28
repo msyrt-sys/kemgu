@@ -1,0 +1,33 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -25,4 +25,5 @@
+ yapı Ith { yaz: Dizi<metin>; ad: Dizi<metin>; dos: Dizi<metin>; diz: Dizi<metin>; yx: Dzn; ax: Dzn; }
+ yapı Ayr {
++    oz_sira: Dzn;
+     kaynak: metin;
+     lh_tok: Dizi<tam32>;   // [D-1012] HATALI belirteçlerin indeksi ve kodu (L0xx); ayrıştırıcı belirtece GELİNCE tanıya döner
+@@ -17543,6 +17544,9 @@
+         }
+         eğer dizi_al(p.a_tk, c) == TK_OZELLIK {
+-            değişken ozi: tam32 = 0;
+-            iken ozi < dizi_boyut(p.oz_dug) { eğer dizi_al(p.oz_dug, ozi) == c { dizi_yaz(p.oz_onek, ozi, p.mod_onek); } ozi = ozi + 1; }
++            değişken ozi: tam32 = dzt_ilk(&değişken p.oz_sira, p.oz_dug, c);
++            iken ozi >= 0 {
++                dizi_yaz(p.oz_onek, ozi, p.mod_onek);
++                ozi = dz_sonraki(&değişken p.oz_sira, ozi);
++            }
+         }
+         eğer (dizi_al(p.a_tk, c) == TK_UYGULA) {   // B2: uygula metod imzaları (CAGRI dispatch için)
+@@ -33264,4 +33268,6 @@
+     değişken fi: tam32 = 0;
+     iken fi < dizi_boyut(p.agp_ad) { dizi_ekle(l, dizi_al(p.agp_ad, fi)); fi = fi + 1; }
++    // Özelliğin ya da uygulamanın ekleyeceği tip parametresi yok.
++    eğer dizi_boyut(p.ugp_uyg) == 0 { p.tpg = l; p.tpg_acik = 1; ver 0; }
+     değişken u: tam32 = metot_uyg_bul(p, fn);
+     değişken i: tam32 = 0;
+@@ -37671,4 +37677,5 @@
+     değişken bost: Dizi<tam32> = [];   // `Dzn`lerin ortak boş dizisi: ilk sorgu kendi dizilerini kurar, buna yazılmaz
+     ver Ayr {
++        oz_sira: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
+         kaynak: kaynak, lh_tok: [], lh_kod: [], lh_i: 0, kbayt: [],
+         t_ad: [], t_sat: [], t_sut: [], t_off: [], t_uz: [],

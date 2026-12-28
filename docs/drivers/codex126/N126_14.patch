@@ -1,0 +1,9 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -4775,4 +4775,6 @@
+     iken kap < n * 4 + 64 { kap = kap * 2; }
+     değişken t: Dizi<tam32> = [];
++    // Kapasite biliniyor. Önceki ara depolar bölge sonuna kadar tutulmasın.
++    dizi_kapasite_ayarla(t, kap);
+     değişken z: tam32 = 0;
+     iken z < kap { dizi_ekle(t, 0); z = z + 1; }

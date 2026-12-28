@@ -1,0 +1,14 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -33568,5 +33568,10 @@
+ işlev om_kok(p: &değişken Ayr, v: tam32) -> tam32 {
+     değişken k: tam32 = v;
+-    iken dizi_al(p.om_ust, k) != k { k = dizi_al(p.om_ust, k); }
++    // Yalnız kökler birleştiriliyor. Kökün ömür bilgisine dokunmadan yolu kısalt.
++    iken dizi_al(p.om_ust, k) != k {
++        değişken ust: tam32 = dizi_al(p.om_ust, k);
++        k = dizi_al(p.om_ust, ust);
++        dizi_yaz(p.om_ust, v, k);
++    }
+     ver k;
+ }
