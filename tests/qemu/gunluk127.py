@@ -118,6 +118,7 @@ class Oturum:
         self.beklenen = {d+'/'+n: b for d, dosyalar in ILK.items() for n, b in dosyalar.items()}
         self.ilk = self.beklenen.copy()
         self.tema = False
+        self.terminal_dolu = False
 
     def hucre(self, x, y, yazi, arka=IC, on=0xe6eef5, satir=1):
         if self.tema:
@@ -197,7 +198,13 @@ class Oturum:
 
     def metin(self, s, yazi, x=88, y=212, arka=m.ALT, satir=1):
         self.c.input(s)
-        self.hucre(x, y, yazi, arka, satir=satir)
+        # İlk turdan sonra ekran doludur. Eski turdaki aynı ileti,
+        # yeni komut bitmeden yanlışlıkla eşleşmesin.
+        if x == 72 and self.terminal_dolu:
+            self.hucre(72, 188, yazi)
+            self.hucre(72, 204, '> ')
+        else:
+            self.hucre(x, y, yazi, arka, satir=satir)
         self.kayit(s)
 
     def yaz(self, s):
@@ -395,6 +402,7 @@ def uzun(o, plan, tohum, rapor):
         rng.shuffle(sira)
         o.cizimler = []
         tur(o, sira)
+        o.terminal_dolu = True
         o.beklenen = o.ilk.copy()
         o.metin('calistir /ev/yaz.elf sifirla', 'Tur temiz', 72, 92, IC, 8)
         if ilk is None:

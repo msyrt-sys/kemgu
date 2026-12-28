@@ -72,6 +72,12 @@ TSC tıkı, bellek ölçüsü fiziksel ayırıcının boş çerçeve sayısı. E
 bellek artışı ve yavaşlama yapay örnekleri reddedildi. Kılavuz ve
 seri sıra bozma örnekleriyle toplam sekiz olumsuz deneme.
 
+İkinci denemede 4 tam turdan sonra 10. işin eski “Dosya hazır” satırı
+erken eşleşti. FAT henüz yazılmadığı için dosya denetimi bunu yakaladı.
+Terminal dolduğunda artık son çıktı ve ardından komut istemi aranıyor.
+20.09'da 127 tohumuyla süre baştan alındı. İlk yedi turda her seferinde
+39706 boş çerçeve ölçüldü.
+
 ## D · Yardım ve teslim kapıları
 
 Kılavuzun iki yerleşik biçiminde de bellekte üretilen 30 adımı
