@@ -49,19 +49,21 @@ def sure():
     return resource.getrusage(resource.RUSAGE_CHILDREN).ru_utime
 
 
-def olc(cift, bek=None):
+def olc(cift, bek=None, tekrar=1):
     sonuc = [[], []]
     for j in range(7):
         for i in ([1, 0] if j % 2 else [0, 1]):
             bas = sure()
-            c = calistir(cift[i], capture_output=True)
-            sonuc[i].append((sure() - bas) * 1000)
-            if bek is None:
-                bek = (c.stdout, c.stderr)
-            if (c.stdout, c.stderr) != bek:
-                raise RuntimeError("Çıktı farkı")
+            for _ in range(tekrar):
+                c = calistir(cift[i], capture_output=True)
+                if bek is None:
+                    bek = (c.stdout, c.stderr)
+                if (c.stdout, c.stderr) != bek:
+                    raise RuntimeError("Çıktı farkı")
+            sonuc[i].append((sure() - bas) * 1000 / tekrar)
+    oran = statistics.median(sonuc[0])
     print("ms", [(round(min(l), 3), round(statistics.median(l), 3)) for l in sonuc],
-          "kazanç %", round(100 * (1 - statistics.median(sonuc[1]) / statistics.median(sonuc[0])), 2))
+          "kazanç %", round(100 * (1 - statistics.median(sonuc[1]) / oran), 2) if oran else "çözünürlük altında")
 
 
 def ses(d, derleyici):

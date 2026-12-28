@@ -1,0 +1,14 @@
+// Tekrarlanan üç genişlikte düşey şeritlerden taşınabilir gri tonlama resmi (P2).
+yapı Resim { cikti: metin; }
+işlev serit(n: tam32, satir: metin) -> metin {
+    değişken y = Resim { cikti: "P2 6 4096 255 " };
+    değişken baslik = y.cikti;
+    değişken i: tam32 = 0;
+    iken i < n { y.cikti = metin_birlestir(y.cikti, satir); i = i + 1; }
+    eğer metin_uzunluk(baslik) != 14 { ver "baslik bozuldu"; }
+    ver y.cikti;
+}
+işlev main() -> tam32 {
+    yazdir(serit(4096, "0 96 96 255 255 255 "));
+    ver 0;
+}

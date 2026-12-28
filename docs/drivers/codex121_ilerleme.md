@@ -14,3 +14,12 @@ Tam takım ve QEMU çalıştırılmadı. Seçici her bölümde önce salt okunur
 - Tek taraflı IR bozma. Temizlemede < yerine <=, toplamda çıkarma,
   kazanç ve karede toplama. Dördünde de rc 0, değer kâhini kırmızı.
 - Köprü kart + 322 test geçti. Ek dalga 99 ile 324 OK, atlama yok.
+
+## B · 15.41
+
+- B tek başına iki kuşak 8.855.493 bayt. 3.531 denetim eşit.
+- İlk kısa ölçüde kullanıcı süresi sıfıra yuvarlandı. Sekizli demetle
+  yeniden ölçüldü. PGM'nin 81.935 baytı kâhinle birebir aynı.
+- ASan iki tarafta alan, göze, kapanış ve 5 sınır örneğini geçti.
+  Eski metni boş verince 32.771 yerine 4 bayt, kâhin kırmızı.
+- Seçici tam takıma düştü. Paralel koşum istisnası uygulandı.
