@@ -1,0 +1,6 @@
+yapı G<T> { v: T; }
+işlev f(x: &G<metin>) -> tam32 { ver metin_uzunluk(x.v); }
+işlev main() -> tam32 {
+    değişken p = &G { v: 1 };
+    ver f(p);
+}

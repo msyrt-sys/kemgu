@@ -1,0 +1,9 @@
+kullan m49;
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken yolla = |x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; };
+    değişken d0: Dizi<tam32> = [9];
+    yolla(d0);
+    değişken d: Dizi<tam32> = [1, 2];
+    ver m49::uyg(|x: Dizi<tam32>| x[0], d);
+}

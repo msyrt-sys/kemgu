@@ -1,0 +1,22 @@
+genel yapı G<T> {
+    genel v: T;
+}
+uygula G<tam64> {
+    işlev g(&kendin) -> tam64 {
+        ver kendin.v + 10000000000;
+    }
+}
+özellik Oz {
+    işlev ic(&kendin) -> tam64;
+    işlev vars(&kendin) -> tam64 {
+        ver kendin.ic() + 10000000000;
+    }
+}
+uygula Oz için seçimlik<tam64> {
+    işlev ic(&kendin) -> tam64 {
+        eşleş kendin {
+            değer(v) => { ver v; }
+            hiç => { ver 0; }
+        }
+    }
+}

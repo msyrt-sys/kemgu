@@ -1,0 +1,14 @@
+yapı Y<T> { v: T; }
+uygula<U> Y<U> {
+    işlev ret(&kendin, p: &Y<U>) -> &Y<U> { ver p; }
+}
+işlev kotu() -> &Y<tam32> {
+    eşleş değer(Y { v: 42 }) {
+        değer(d) => { ver d.ret(&d); }
+        hiç => { ver &Y { v: 0 }; }
+    }
+}
+işlev main() -> tam32 {
+    değişken r = kotu();
+    ver r.v;
+}

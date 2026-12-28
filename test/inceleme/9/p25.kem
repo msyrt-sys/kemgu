@@ -1,0 +1,33 @@
+yapı K<T> { w: T; }
+çeşit C<T> { V(T), B }
+
+işlev koy(k: &K<Dizi<&tam32>>, r: &tam32) -> tam32 {
+    dizi_ekle(k.w, r);
+    ver 0;
+}
+işlev g_c(c: &C<kanal<Dizi<tam64>>>, x: Dizi<tam64>) -> tam32 {
+    eşleş c {
+        C::V(ch) => { kanal_gönder(ch, x); }
+        C::B => {}
+    }
+    ver 0;
+}
+işlev g_arr(a: Dizi<&K<kanal<Dizi<tam64>>>>, x: Dizi<tam64>) -> tam32 {
+    kanal_gönder(a[0].w, x);
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<&tam32> = [];
+    {
+        değişken n: tam32 = 42;
+        koy(&K { w: d }, &n);
+    }
+    değişken ch: kanal<Dizi<tam64>> = kanal_oluştur(4);
+    değişken x1: Dizi<tam64> = [1];
+    değişken x2: Dizi<tam64> = [2];
+    g_c(&C::V(ch), x1);
+    x1[0] = 10;
+    g_arr([&K { w: ch }], x2);
+    x2[0] = 20;
+    ver 0;
+}

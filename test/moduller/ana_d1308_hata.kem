@@ -1,0 +1,8 @@
+// [D-1308] Modülün metodu/işlevi verilen kapanışı saklıyor, çağırıyor ya da döndürüyor; dizi kaçtıktan sonra yazılıyor (L002).
+kullan d1308_alt; kullan d1308_alt::*;
+işlev y1(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken a = A { n: 1 }; a.cal(|x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; }, d); d[0] = 2; }
+işlev y2(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken s = C { f: |x: Dizi<tam32>| x[0] }; koy(&değişken s, |x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; }); (s.f)(d); d[0] = 2; }
+işlev y3(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken s = C { f: |x: Dizi<tam32>| x[0] }; s.ayarla(|x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; }); (s.f)(d); d[0] = 2; }
+işlev y4(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken p = ilk(|x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; }, |x: Dizi<tam32>| x[0]); p(d); d[0] = 2; }
+işlev y5(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken s = kaciran(); (s.f)(d); d[0] = 2; }
+işlev main() -> tam32 { ver 0; }

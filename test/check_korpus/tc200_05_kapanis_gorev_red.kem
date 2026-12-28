@@ -1,0 +1,13 @@
+// [D-1309] Görev başlatan işlev değeri iki kabı iki göreve verebilir (L002): uyan parametre sayılı kapanış (5), adı değer olarak anılan işlev (8; parametre sayısı kayıtta yok, 7 de reddedilir).
+işlev topla(d: Dizi<tam32>) -> tam32 { ver d[0]; }
+işlev baslat(d: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| topla(d)) { tamam(g) => { ver görev_birleştir(g); } hata(_) => { ver 0; } } }
+işlev uc_al(a: Dizi<tam32>, b: Dizi<tam32>, c: tam32) -> tam32 { ver baslat(a) + baslat(b) + c; }
+işlev iki(d: Dizi<tam32>, f: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32) -> tam32 { ver f(d, d); }
+işlev bir_(d: Dizi<tam32>, f: işlev(Dizi<tam32>) -> tam32) -> tam32 { ver f(d); }
+işlev dort(d: Dizi<tam32>, f: işlev(Dizi<tam32>, Dizi<tam32>, tam32, tam32) -> tam32) -> tam32 { ver f(d, d, 1, 2); }
+işlev uc(d: Dizi<tam32>, f: işlev(Dizi<tam32>, Dizi<tam32>, tam32) -> tam32) -> tam32 { ver f(d, d, 1); }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1];
+    değişken t = iki(d, |x: Dizi<tam32>, y: Dizi<tam32>| baslat(x) + baslat(y)) + bir_(d, |x: Dizi<tam32>| baslat(x));
+    ver t + uc(d, uc_al) + dort(d, |x: Dizi<tam32>, y: Dizi<tam32>, a: tam32, b: tam32| x[0] + a + b);
+}

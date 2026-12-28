@@ -465,3 +465,106 @@ c1/t02_islev_degeri_yaris.kem	ret	L002:13
 14/onarim_calisma.kem	kabul	42	
 14/p03_gorev_race.kem	kabul	0	
 14/tasan_bolge.kem	kabul	panik	
+9/m08.kem	parca	-	
+9/m09.kem	parca	-	
+9/m15.kem	parca	-	
+9/m35.kem	parca	-	
+9/m36.kem	parca	-	
+9/p01.kem	ret	T001:2,T001:5	
+9/p02.kem	kabul	0	
+9/p03.kem	ret	T001:7	`boş` ham işaretçi değeri değildir
+9/p04.kem	kabul	0	
+9/p05.kem	kabul	0	
+9/p06.kem	kabul	0	
+9/p07.kem	kabul	0	
+9/p08.kem	kabul	0	
+9/p09.kem	kabul	0	
+9/p10.kem	kabul	0	
+9/p11.kem	kabul	0	
+9/p12.kem	kabul	0	
+9/p13.kem	kabul	0	
+9/p14.kem	kabul	0	
+9/p15.kem	kabul	0	
+9/p16.kem	kabul	-6	sınır dışı yazma paniği
+9/p17.kem	kabul	0	
+9/p18.kem	acik	kabul 0	kusur sayılmadı: boş ham işaretçiden `&S`, dil garantisi dışında (D-1286 kaydı)
+9/p19.kem	kabul	0	
+9/p20.kem	kabul	0	
+9/p21.kem	ret	T022:4,T022:8	
+9/p22.kem	kabul	-6	kapatılmış tutamaç paniği
+9/p23.kem	ret	L002:24	
+9/p24.kem	ret	L002:25,L002:27,L002:29	
+9/p25.kem	ret	G006:23,L002:29	
+9/p26.kem	kabul	0	
+9/p27.kem	kabul	0	
+9/p28.kem	ret	G006:25,G006:29,L002:35,L002:42	
+9/p29.kem	kabul	0	
+9/p30.kem	ret	G006:24,L002:8	
+9/p31.kem	kabul	0	
+9/p32.kem	acik	kabul 0	G372
+9/p33.kem	kabul	0	
+9/p34.kem	kabul	0	
+9/p35.kem	kabul	0	
+9/p36.kem	kabul	0	
+9/p37.kem	kabul	0	
+9/p38.kem	kabul	0	
+9/p39.kem	acik	kabul 0	kusur sayılmadı: boş ham işaretçiden `&S`, dil garantisi dışında (D-1286 kaydı)
+9/p40.kem	kabul	0	
+12/m19.kem	parca	-	
+12/m49.kem	parca	-	
+12/m50.kem	parca	-	
+12/p01.kem	ret	T013:4	
+12/p02.kem	ret	T001:3	
+12/p03.kem	ret	T001:4	
+12/p04.kem	ret	T013:7	bağlamsız dizide ilk öğe belirler (tasarım)
+12/p05.kem	ret	T043:5	
+12/p06.kem	kabul	42	D-1308
+12/p07.kem	kabul	42	D-1308
+12/p08.kem	kabul	42	D-1308
+12/p09.kem	kabul	42	
+12/p10.kem	ret	T043:10	
+12/p11.kem	ret	T043:4	
+12/p12.kem	ret	T001:6	
+12/p13.kem	ret	G006:2	
+12/p14.kem	ret	G006:7	
+12/p15.kem	ret	L002:9	
+12/p16.kem	ret	T043:10	
+12/p17.kem	ret	T043:8	
+12/p18.kem	ret	L002:10	
+12/p19.kem	kabul	42	
+12/p20.kem	ret	T013:7	bağlamsız dizide ilk öğe belirler (tasarım)
+12/p21.kem	kabul	42	
+12/p22.kem	kabul	42	D-1308
+12/p23.kem	ret	L002:7	
+12/p24.kem	ret	T001:2	
+12/p25.kem	kabul	1	`&` alıcıdan `&değişken` parametreye: inceleme emin olamadı
+12/p26.kem	ret	G006:7	
+12/p27.kem	ret	T013:4	
+12/p28.kem	acik	kabul 42	G368
+12/p29.kem	ret	T007:9	
+12/p30.kem	kabul	42	
+12/p31.kem	ret	T007:9	
+12/p32.kem	ret	DRF008:4,L002:13	
+12/p33.kem	ret	T001:5	
+12/p34.kem	ret	T001:5	
+12/p35.kem	ret	T001:5	
+12/p36.kem	kabul	42	
+12/p37.kem	kabul	42	
+12/p38.kem	ret	T001:9	D-1305
+12/p39.kem	ret	T013:6	bağlamsız dizide ilk öğe belirler (tasarım)
+12/p40.kem	kabul	42	
+12/p41.kem	ret	T001:8	D-1305
+12/p42.kem	acik	ret T020:6	G370
+12/p43.kem	kabul	42	
+12/p44.kem	kabul	42	
+12/p45.kem	kabul	-6	dıştaki dizi tek öğeli, `ikinci()` paniği
+12/p46.kem	ret	T043:13	D-1306
+12/p47.kem	kabul	42	
+12/p48.kem	kabul	42	
+12/p49.kem	kabul	42	
+12/p50.kem	ret	L002:6	
+12/p51.kem	acik	ret T030:6	G371
+12/p52.kem	acik	ret T030:21	G371
+12/p53.kem	kabul	42	
+12/p54.kem	ret	T001:6	
+12/p55.kem	ret	T001:5	

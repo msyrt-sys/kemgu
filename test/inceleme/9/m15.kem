@@ -1,0 +1,12 @@
+genel yapı MS {
+    genel d: Dizi<tam8>;
+}
+genel işlev mod_topla(d: Dizi<tam8>) -> tam32 {
+    değişken s: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(d) {
+        s = s + (d[i] olarak tam32);
+        i = i + 1;
+    }
+    ver s;
+}

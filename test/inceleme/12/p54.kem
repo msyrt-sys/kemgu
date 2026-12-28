@@ -1,0 +1,7 @@
+işlev f(x: &seçimlik<metin>) -> tam32 { ver 1; }
+işlev g(x: &Dizi<metin>) -> tam32 { ver 1; }
+işlev main() -> tam32 {
+    değişken p1 = &değer(1);
+    değişken p2 = &[1];
+    ver f(p1) + g(p2);
+}

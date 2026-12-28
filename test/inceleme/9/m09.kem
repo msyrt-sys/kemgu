@@ -1,0 +1,20 @@
+genel çeşit C<T> {
+    V(T),
+    B
+}
+uygula C<tam64> {
+    işlev m(&kendin) -> tam64 {
+        eşleş kendin {
+            C::V(x) => { ver x + 10000000000; }
+            C::B => { ver 0; }
+        }
+    }
+}
+genel yapı G<T> {
+    genel v: T;
+}
+uygula G<tam64> {
+    işlev g(&kendin) -> tam64 {
+        ver kendin.v + 10000000000;
+    }
+}

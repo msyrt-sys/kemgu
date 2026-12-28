@@ -1,0 +1,46 @@
+yapı G<T> { v: T; }
+uygula G<tam64> {
+    işlev al(&kendin) -> tam64 { ver kendin.v; }
+}
+uygula seçimlik<tam64> {
+    işlev al(&kendin) -> tam64 {
+        eşleş kendin {
+            değer(v) => { ver v; }
+            hiç => { ver 0; }
+        }
+    }
+}
+uygula Dizi<tam64> {
+    işlev al(&kendin) -> tam64 { ver kendin[0]; }
+}
+uygula<T> seçimlik<T> {
+    işlev sec(&kendin, y: T) -> T {
+        eşleş kendin {
+            değer(v) => { ver v; }
+            hiç => { ver y; }
+        }
+    }
+}
+uygula sonuç<tam64, tam32> {
+    işlev al_s(&kendin) -> tam64 {
+        eşleş kendin {
+            tamam(v) => { ver v; }
+            hata(_) => { ver 0; }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 10000000000;
+    değişken r1: tam64 = değer(2147483647 + 1).al();
+    değişken r2: tam64 = G { v: 2147483647 + 1 }.al();
+    değişken r3: tam64 = [2147483647 + 1].al();
+    değişken r4: tam64 = değer(2147483647 + 1).sec(x);
+    değişken r5: tam64 = tamam(2147483647 + 1).al_s();
+    yazdir_tam64(r1);
+    yazdir_tam64(r2);
+    yazdir_tam64(r3);
+    yazdir_tam64(r4);
+    yazdir_tam64(r5);
+    eğer (r1 == 2147483648) ve (r2 == 2147483648) ve (r3 == 2147483648) ve (r4 == 2147483648) ve (r5 == 2147483648) { ver 0; }
+    ver 1;
+}

@@ -1,0 +1,15 @@
+yapı K { d: Dizi<tam32>; }
+işlev main() -> tam32 {
+    değişken s: tam32 = 0;
+    değişken i: tam32 = 0;
+    değişken n: tam32 = 0;
+    güvensiz {
+        değişken p: *K = boş;
+        iken i < n {
+            s = s + p.d[i];
+            i = i + 1;
+        }
+    }
+    yazdir_tam(s);
+    ver 0;
+}

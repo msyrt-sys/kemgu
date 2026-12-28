@@ -1,0 +1,9 @@
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken yolla = |x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; };
+    değişken q: &işlev(Dizi<tam32>) -> tam32 = &yolla;
+    (*q)(d);
+    d[0] = 99;
+    ver kanal_al(k)[0];
+}

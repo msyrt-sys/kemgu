@@ -1,0 +1,11 @@
+işlev main() -> tam32 {
+    değişken a: Dizi<tam8> = [10, 20, 30];
+    değişken b: Dizi<tam8> = [0, 0, 0, 0, 0];
+    değişken i: tam32 = 0;
+    iken i < 5 {
+        b[i] = a[i];
+        i = i + 1;
+    }
+    yazdir_tam(b[0] olarak tam32);
+    ver 0;
+}

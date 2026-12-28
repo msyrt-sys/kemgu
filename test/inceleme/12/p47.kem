@@ -1,0 +1,18 @@
+özellik Cv<T> {
+    işlev w(&kendin, v: T) -> tam32;
+    işlev c(&kendin) -> T;
+}
+yapı G<T> { v: T; }
+uygula<U> Cv<U> için G<G<U>> {
+    işlev w(&kendin, v: U) -> tam32 { ver 40; }
+    işlev c(&kendin) -> U { ver kendin.v.v; }
+}
+işlev f<X: Cv>(x: &X) -> tam32 {
+    değişken y: tam64 = x.c();
+    eğer y == 8589934599 { ver x.w(5) + 2; }
+    ver 1;
+}
+işlev main() -> tam32 {
+    değişken g: G<G<tam64>> = G { v: G { v: 8589934599 } };
+    ver f(&g);
+}

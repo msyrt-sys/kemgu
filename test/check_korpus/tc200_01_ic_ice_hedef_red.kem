@@ -1,0 +1,35 @@
+// [D-1305] İç içe `uygula` hedefinin (`uygula<T, E> Dizi<sonuç<T, E>>`) parametreleri alıcıdan bağlanır: argüman ve dönüş sorulur.
+// T001 20..32 (her satırda bir) · 33 geçerli
+yapı G<X> { v: X; }
+çeşit Q<X> { V(X), Bos }
+uygula<T, E> Dizi<sonuç<T, E>> {
+    işlev m(&kendin, x: T, y: E) -> E { eşleş (*kendin)[0] { tamam(_) => { ver y; } hata(e) => { ver e; } } }
+    işlev mt(&kendin, x: T, y: E) -> T { eşleş (*kendin)[0] { tamam(e) => { ver e; } hata(_) => { ver x; } } }
+}
+uygula<T> seçimlik<seçimlik<T>> {
+    işlev s2(kendin, x: T) -> T { eşleş kendin { değer(i) => { eşleş i { değer(e) => { ver e; } hiç => { ver x; } } } hiç => { ver x; } } }
+}
+uygula<T> G<Dizi<T>> { işlev g2(&kendin, x: T) -> T { ver kendin.v[0]; } işlev ds(&kendin) -> Dizi<T> { ver kendin.v; } }
+uygula<T, E> G<sonuç<T, E>> { işlev g3(&kendin, x: T, y: E) -> E { eşleş kendin.v { tamam(_) => { ver y; } hata(e) => { ver e; } } } }
+uygula<T> Q<Dizi<T>> { işlev q2(&kendin, x: T) -> T { eşleş *kendin { Q::V(d) => { ver d[0]; } Q::Bos => { ver x; } } } }
+işlev al(x: Dizi<metin>) -> tam32 { ver 1; }
+işlev main() -> tam32 {
+    değişken x64: tam64 = 8589934599;
+    değişken y32: tam32 = 5;
+    değişken d: Dizi<sonuç<metin, tam64>> = [hata(x64)];
+    [hata(x64)].m("a", y32);
+    [hata(y32)].m("a", "abc");
+    [tamam(x64)].mt(y32, "a");
+    [tamam(y32)].mt("a", 1);
+    değer(değer(x64)).s2(y32);
+    G { v: [x64] }.g2(y32);
+    G { v: hata(x64) }.g3("a", y32);
+    Q::V([y32]).q2("ab");
+    (&[hata(x64)]).m("a", y32);
+    d.m("a", y32);
+    değişken r: tam32 = d.m("a", x64);
+    değişken s: metin = G { v: [x64] }.g2(x64);
+    değişken t = al(G { v: [x64] }.ds());
+    değişken u: tam64 = d.m("a", 5) + [hata(8589934599)].m("a", x64);
+    ver 0;
+}

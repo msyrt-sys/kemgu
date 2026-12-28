@@ -1,0 +1,55 @@
+yapı VA { b: &VB; x: tam32; }
+yapı VB { a: &VA; y: tam32; }
+
+yapı GA<T> { b: &GB<T>; d: Dizi<T>; }
+yapı GB<T> { a: &GA<T>; }
+
+yapı Tut { v: tam32; }
+uygula Tut {
+    işlev don(&kendin, d: Dizi<tam64>, e: Dizi<tam64>) -> Dizi<tam64> {
+        ver e;
+    }
+    işlev say(&kendin, d: Dizi<tam64>) -> tam64 {
+        ver d[0];
+    }
+}
+özellik Oz {
+    işlev say_o(&kendin, d: Dizi<tam64>) -> tam64;
+    işlev ic(&kendin, d: Dizi<tam64>) -> tam64 {
+        değişken r = kendin.say_o(d);
+        dizi_ekle(d, 1);
+        ver r;
+    }
+}
+uygula Oz için Tut {
+    işlev say_o(&kendin, d: Dizi<tam64>) -> tam64 {
+        ver d[0];
+    }
+}
+
+işlev oku_v(b: &VB, r: &tam32) -> tam32 { ver *r; }
+işlev oku_g(gb: &GB<tam32>, r: &tam32) -> tam32 { ver *r; }
+
+işlev f_valid(b: &VB, gb: &GB<tam32>) -> tam32 {
+    değişken s: tam32 = 0;
+    {
+        değişken n: tam32 = 10;
+        s = s + oku_v(b, &n);
+        s = s + oku_g(gb, &n);
+    }
+    ver s;
+}
+
+işlev main() -> tam32 {
+    değişken ch: kanal<Dizi<tam64>> = kanal_oluştur(4);
+    değişken d: Dizi<tam64> = [20];
+    değişken e: Dizi<tam64> = [99];
+    değişken t: Tut = Tut { v: 1 };
+    değişken r = t.don(d, e);
+    kanal_gönder(ch, r);
+    dizi_ekle(d, 22);
+    değişken u: tam64 = t.ic(d);
+    yazdir_tam64(u + d[1]);
+    eğer (u + d[1]) == 42 { ver 0; }
+    ver 1;
+}

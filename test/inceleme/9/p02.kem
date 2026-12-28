@@ -1,0 +1,30 @@
+işlev main() -> tam32 {
+    değişken w: Dizi<dtam8> = [];
+    değişken i: tam32 = 0;
+    iken i < 100 {
+        dizi_ekle(w, 65 olarak dtam8);
+        i = i + 1;
+    }
+    değişken hw: DosyaTutamacı = dosya_ac("build/inceleme9_p02.dat", "yazma");
+    değişken nw: tam32 = dosya_parca_yaz(hw, w, 0, 100);
+    dosya_kapat(hw);
+
+    değişken buf: Dizi<dtam8> = [];
+    değişken nr: tam32 = 0;
+    eşleş görev_başlat(|| {
+        değişken hr: DosyaTutamacı = dosya_ac("build/inceleme9_p02.dat", "okuma");
+        değişken r: tam32 = dosya_parca_oku(hr, buf, 100, yanlış);
+        dosya_kapat(hr);
+        ver r;
+    }) {
+        tamam(g) => { nr = görev_birleştir(g); }
+        hata(_) => { ver 1; }
+    }
+    yazdir_tam(nw);
+    yazdir_tam(nr);
+    yazdir_tam(dizi_boyut(buf));
+    yazdir_tam(buf[0] olarak tam32);
+    yazdir_tam(buf[99] olarak tam32);
+    eğer (nw == 100) ve (nr == 100) ve (dizi_boyut(buf) == 100) ve (buf[99] == 65) { ver 0; }
+    ver 1;
+}

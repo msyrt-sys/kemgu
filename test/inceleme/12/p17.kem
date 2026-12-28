@@ -1,0 +1,9 @@
+uygula<T, E> Dizi<sonuç<T, E>> {
+    işlev m(&kendin, x: T, y: E) -> E {
+        eşleş (*kendin)[0] { tamam(_) => { ver y; } hata(e) => { ver e; } }
+    }
+}
+işlev main() -> tam32 {
+    değişken y32: tam32 = 5;
+    ver [hata(8589934599)].m("a", y32);
+}

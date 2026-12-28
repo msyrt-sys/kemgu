@@ -1,0 +1,22 @@
+// [D-1312] Geçerli: ifade gövdenin geçicisi yalnız gövde içinde okunuyor; dönen değer kopyadır ya da çağıranın başvurusudur.
+yapı G { v: tam32; }
+yapı R { r: &tam32; }
+işlev kim(x: &tam32) -> &tam32 { ver x; }
+işlev topla(x: &Dizi<tam32>) -> tam32 { ver (*x)[0] + (*x)[1]; }
+işlev main() -> tam32 {
+    değişken n: tam32 = 5;
+    değişken kap: Dizi<tam32> = [];
+    değişken a = || topla(&[1, 2]);
+    değişken b = || *kim(&5);
+    değişken c = |x: &tam32| kim(x);
+    değişken d = |g: &G| &g.v;
+    değişken e = |x: &tam32| R { r: x };
+    değişken f = |x: tam32| dizi_ekle(kap, *kim(&(x + 1)));
+    değişken g = || [*kim(&3), 4];
+    değişken h = |k: Dizi<&tam32>, x: &tam32| dizi_ekle(k, x);
+    değişken i = || |x: &tam32| x;
+    değişken k: Dizi<&tam32> = [];
+    f(6); h(k, &n);
+    değişken s = G { v: 9 };
+    ver a() + b() + *c(&n) + *d(&s) + *(e(&n).r) + kap[0] + g()[0] + *k[0] - *(i()(&n)) + 5;
+}

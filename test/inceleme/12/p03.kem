@@ -1,0 +1,6 @@
+yapı G<T> { a: T; b: T; }
+işlev main() -> tam32 {
+    değişken y: tam64 = 8589934599;
+    değişken x: tam32 = G { a: y, b: 1 }.b;
+    ver x;
+}

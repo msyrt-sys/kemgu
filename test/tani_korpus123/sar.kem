@@ -1,0 +1,5 @@
+işlev dene() {
+    değişken d: Dizi<metin >= dizi_olustur(8);
+    değişken satırlar: Dizi<metin >= dizi_olustur(8);
+    değişken sonuçlar: Dizi<metin >= dizi_olustur(8);
+}

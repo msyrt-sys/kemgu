@@ -1,0 +1,88 @@
+sabit SN: tam32 = 4;
+küresel değişken gk: tam32 = 0;
+yapı S { d: Dizi<tam8>; n: tam32; }
+
+işlev main() -> tam32 {
+    değişken d1: Dizi<tam8> = [1, 2, 3, 4];
+    değişken d2: Dizi<tam8> = [10, 20, 30, 40];
+    değişken cur: Dizi<tam8> = d1;
+    değişken i: tam32 = 0;
+    değişken t1: tam32 = 0;
+    iken i < 4 {
+        eğer i == 2 { cur = d2; }
+        t1 = t1 + (cur[i] olarak tam32);
+        i = i + 1;
+    }
+
+    değişken s1: S = S { d: [1, 2, 3, 4], n: 4 };
+    değişken s2: S = S { d: [5, 6, 7, 8], n: 4 };
+    i = 0;
+    değişken t2: tam32 = 0;
+    iken i < s1.n {
+        eğer i == 1 { s1.d = s2.d; }
+        t2 = t2 + (s1.d[i] olarak tam32);
+        i = i + 1;
+    }
+    değişken s3: S = S { d: [1, 2, 3, 4], n: 4 };
+    i = 0;
+    değişken t3: tam32 = 0;
+    iken i < s3.n {
+        eğer i == 2 { s3 = s2; }
+        t3 = t3 + (s3.d[i] olarak tam32);
+        i = i + 1;
+    }
+
+    değişken a: Dizi<tam8> = [10, 20, 30, 40];
+    değişken sf: S = S { d: a, n: SN };
+    değişken gsnap: tam32 = 0;
+    i = 0;
+    güvensiz {
+        iken i < sf.n {
+            değişken tmp: tam32 = sf.d[i] olarak tam32;
+            eğer i > 99 { tmp = tmp + (sf.d[99] olarak tam32); }
+            gk = gk + tmp;
+            i = i + 1;
+        }
+        gsnap = gk;
+    }
+
+    değişken m: Dizi<tam8> = [1, 2, 3];
+    değişken t4: tam32 = 0;
+    değişken r: tam32 = 0;
+    iken r < 3 {
+        değişken c: tam32 = 0;
+        iken c < dizi_boyut(m) {
+            t4 = t4 + (m[c] olarak tam32);
+            c = c + 1;
+        }
+        r = r + 1;
+    }
+    değişken t4b: tam32 = 0;
+    için x: m {
+        için y: m {
+            t4b = t4b + (y olarak tam32);
+        }
+    }
+
+    değişken v: tam32 = 500;
+    değişken t5: tam32 = 0;
+    i = 0;
+    iken i < dizi_boyut(a) {
+        değişken v: tam32 = a[i] olarak tam32;
+        t5 = t5 + v;
+        i = i + 1;
+    }
+
+    değişken t6: tam32 = 0;
+    i = 0;
+    iken i < 0 {
+        t6 = t6 + (a[i] olarak tam32);
+        i = i + 1;
+    }
+
+    yazdir_tam(t1); yazdir_tam(t2); yazdir_tam(t3);
+    yazdir_tam(gsnap); yazdir_tam(t4); yazdir_tam(t4b);
+    yazdir_tam(t5); yazdir_tam(v); yazdir_tam(t6);
+    eğer (t1 == 73) ve (t2 == 22) ve (t3 == 18) ve (gsnap == 100) ve (t4 == 18) ve (t4b == 18) ve (t5 == 100) ve (v == 500) ve (t6 == 0) { ver 0; }
+    ver 1;
+}

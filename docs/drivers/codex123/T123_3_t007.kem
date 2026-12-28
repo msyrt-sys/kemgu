@@ -1,0 +1,1 @@
+işlev bak<T: Çizilebilir>(şekil: T) { şekil.boy(); }

@@ -1,0 +1,1 @@
+işlev main() { değişken n = 1; n = yanlış; }

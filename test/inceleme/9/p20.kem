@@ -1,0 +1,71 @@
+işlev f_dogru() -> mantıksal { ver doğru; }
+işlev f_yanlis() -> mantıksal { ver yanlış; }
+işlev bos_yap<T>() -> Dizi<T> { ver dizi_olustur(0); }
+
+işlev main() -> tam32 {
+    değişken h: tam32 = 0;
+
+    // 1. NUL iceren 9 baytlik dosya yaz + aralik denetimleri
+    değişken v: Dizi<dtam8> = [65, 0, 66, 10, 0, 67, 68, 10, 69];
+    değişken hw: DosyaTutamacı = dosya_ac("build/inceleme9_p20.dat", "yazma");
+    eğer dosya_parca_yaz(hw, v, -1, 1) != -1 { h = h + 1; }
+    eğer dosya_parca_yaz(hw, v, 0, -1) != -1 { h = h + 2; }
+    eğer dosya_parca_yaz(hw, v, 10, 0) != -1 { h = h + 4; }
+    eğer dosya_parca_yaz(hw, v, 9, 1) != -1 { h = h + 8; }
+    eğer dosya_parca_yaz(hw, v, 2147483647, 1) != -1 { h = h + 16; }
+    eğer dosya_parca_yaz(hw, v, 9, 0) != 0 { h = h + 32; }
+    eğer dosya_parca_yaz(hw, v, 0, 9) != 9 { h = h + 64; }
+    // yazma tutamacindan okuma -> hata (-2)
+    değişken tmp: Dizi<dtam8> = [];
+    eğer dosya_parca_oku(hw, tmp, 4, yanlış) != -2 { h = h + 128; }
+    dosya_kapat(hw);
+
+    // 2. Gecersiz tutamac
+    değişken yok: DosyaTutamacı = dosya_ac("build/inceleme9_olmayan_p20_xyz", "okuma");
+    eğer dosya_parca_oku(yok, tmp, 4, yanlış) != -2 { h = h + 256; }
+    eğer dosya_parca_yaz(yok, v, 0, 1) != -1 { h = h + 512; }
+
+    // 3. Satir kipi + NUL + en siniri + dosya sonu + en <= 0
+    değişken hr: DosyaTutamacı = dosya_ac("build/inceleme9_p20.dat", "okuma");
+    değişken hz: DosyaTutamacı = dosya_ac("build/inceleme9_p20.dat", "okuma");   // başarısız yazma tutamağın hata imini bırakır (C FILE)
+    eğer dosya_parca_yaz(hz, v, 0, 1) != -1 { h = h + 1024; }
+    dosya_kapat(hz);
+    değişken out: Dizi<dtam8> = [];
+    eğer dosya_parca_oku(hr, out, 0, f_dogru()) != -2 { h = h + 2048; }
+    eğer dosya_parca_oku(hr, out, -5, f_dogru()) != -2 { h = h + 4096; }
+    eğer dosya_parca_oku(hr, out, 100, f_dogru()) != 4 { h = h + 8192; }
+    eğer dosya_parca_oku(hr, out, 2, f_dogru()) != 2 { h = h + 16384; }
+    eğer dosya_parca_oku(hr, out, 100, f_dogru()) != 2 { h = h + 32768; }
+    eğer dosya_parca_oku(hr, out, 100, f_dogru()) != 1 { h = h + 65536; }
+    eğer dosya_parca_oku(hr, out, 100, f_dogru()) != -1 { h = h + 131072; }
+    eğer (dizi_boyut(out) != 9) veya ((out[1] olarak tam32) != 0) veya ((out[4] olarak tam32) != 0) veya ((out[8] olarak tam32) != 69) { h = h + 262144; }
+    dosya_kapat(hr);
+
+    // 4. 70.000 bayt buyuyen dizi + eleman_byte != 1 yolu
+    değişken buyuk: Dizi<dtam8> = [];
+    değişken i: tam32 = 0;
+    iken i < 70000 {
+        dizi_ekle(buyuk, (i % 251) olarak dtam8);
+        i = i + 1;
+    }
+    değişken hw2: DosyaTutamacı = dosya_ac("build/inceleme9_p20b.dat", "yazma");
+    eğer dosya_parca_yaz(hw2, buyuk, 0, 70000) != 70000 { h = h + 524288; }
+    dosya_kapat(hw2);
+
+    değişken hr2: DosyaTutamacı = dosya_ac("build/inceleme9_p20b.dat", "okuma");
+    değişken oku2: Dizi<dtam8> = [];
+    eğer dosya_parca_oku(hr2, oku2, 100000, f_yanlis()) != 70000 { h = h + 1048576; }
+    eğer dosya_parca_oku(hr2, oku2, 100, f_yanlis()) != -1 { h = h + 2097152; }
+    eğer (dizi_boyut(oku2) != 70000) veya ((oku2[0] olarak tam32) != 0) veya ((oku2[65536] olarak tam32) != (65536 % 251)) veya ((oku2[69999] olarak tam32) != (69999 % 251)) { h = h + 4194304; }
+    dosya_kapat(hr2);
+
+    değişken hr3: DosyaTutamacı = dosya_ac("build/inceleme9_p20.dat", "okuma");
+    değişken genis: Dizi<dtam8> = bos_yap();
+    eğer dosya_parca_oku(hr3, genis, 100, yanlış) != 9 { h = h + 8388608; }
+    eğer (dizi_boyut(genis) != 9) veya ((genis[8] olarak tam32) != 69) { h = h + 16777216; }
+    dosya_kapat(hr3);
+
+    yazdir_tam(h);
+    eğer h == 0 { ver 0; }
+    ver 1;
+}

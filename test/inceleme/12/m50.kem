@@ -1,0 +1,4 @@
+genel işlev yap_cb() -> işlev(Dizi<tam32>) -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    ver |x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; };
+}

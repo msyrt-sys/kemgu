@@ -1,0 +1,84 @@
+işlev main() -> tam32 {
+    değişken a8: Dizi<tam8> = [-5, -128, 127, 0];
+    değişken u8: Dizi<dtam8> = [200, 255, 1, 0];
+    değişken a16: Dizi<tam16> = [-1000, 32767, -32768, 5];
+    değişken u16: Dizi<dtam16> = [60000, 65535, 1, 2];
+    değişken mb: Dizi<mantıksal> = [doğru, yanlış, doğru, doğru];
+    değişken f32: Dizi<kesirli32> = [1.5, -2.5, 4.0, 0.25];
+
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(a8) {
+        eğer i == 1 { a8[i] = -1; }
+        i = i + 1;
+    }
+    değişken s1: tam32 = 0;
+    i = 0;
+    iken i < dizi_boyut(a8) { s1 = s1 + (a8[i] olarak tam32); i = i + 1; }
+    değişken s1b: tam32 = 0;
+    için x: a8 { s1b = s1b + (x olarak tam32); }
+
+    i = 0;
+    iken i < dizi_boyut(u8) {
+        eğer i == 2 { dizi_yaz(u8, i, 128 olarak dtam8); }
+        i = i + 1;
+    }
+    değişken s2: tam32 = 0;
+    i = 0;
+    iken i < dizi_boyut(u8) { s2 = s2 + (dizi_al(u8, i) olarak tam32); i = i + 1; }
+    değişken s2b: tam32 = 0;
+    için x: u8 { s2b = s2b + (x olarak tam32); }
+
+    i = 0;
+    iken i < dizi_boyut(a16) {
+        eğer i == 3 { a16[i] = -2; }
+        i = i + 1;
+    }
+    değişken s3: tam32 = 0;
+    i = 0;
+    iken i < dizi_boyut(a16) { s3 = s3 + (a16[i] olarak tam32); i = i + 1; }
+    değişken s3b: tam32 = 0;
+    için x: a16 { s3b = s3b + (x olarak tam32); }
+
+    i = 0;
+    iken i < dizi_boyut(u16) {
+        eğer i == 2 { dizi_yaz(u16, i, 40000 olarak dtam16); }
+        i = i + 1;
+    }
+    değişken s4: tam32 = 0;
+    i = 0;
+    iken i < dizi_boyut(u16) { s4 = s4 + (u16[i] olarak tam32); i = i + 1; }
+    değişken s4b: tam32 = 0;
+    için x: u16 { s4b = s4b + (x olarak tam32); }
+
+    i = 0;
+    iken i < dizi_boyut(mb) {
+        eğer i == 1 { mb[i] = doğru; }
+        i = i + 1;
+    }
+    değişken s5: tam32 = 0;
+    i = 0;
+    iken i < dizi_boyut(mb) { eğer mb[i] { s5 = s5 + 1; } i = i + 1; }
+    değişken s5b: tam32 = 0;
+    için x: mb { eğer x { s5b = s5b + 1; } }
+
+    i = 0;
+    iken i < dizi_boyut(f32) {
+        eğer i == 3 { f32[i] = 0.5; }
+        i = i + 1;
+    }
+    değişken s6: kesirli32 = 0.0;
+    i = 0;
+    iken i < dizi_boyut(f32) { s6 = s6 + f32[i]; i = i + 1; }
+    değişken s6b: kesirli32 = 0.0;
+    için x: f32 { s6b = s6b + x; }
+
+    yazdir_tam(s1); yazdir_tam(s1b);
+    yazdir_tam(s2); yazdir_tam(s2b);
+    yazdir_tam(s3); yazdir_tam(s3b);
+    yazdir_tam(s4); yazdir_tam(s4b);
+    yazdir_tam(s5); yazdir_tam(s5b);
+    yazdir_tam((s6 * 2.0) olarak tam32);
+    yazdir_tam((s6b * 2.0) olarak tam32);
+    eğer (s1 == 121) ve (s1b == 121) ve (s2 == 583) ve (s2b == 583) ve (s3 == -1003) ve (s3b == -1003) ve (s4 == 165537) ve (s4b == 165537) ve (s5 == 4) ve (s5b == 4) ve (((s6 * 2.0) olarak tam32) == 7) ve (((s6b * 2.0) olarak tam32) == 7) { ver 0; }
+    ver 1;
+}

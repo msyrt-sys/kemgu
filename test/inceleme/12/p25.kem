@@ -1,0 +1,13 @@
+yapı Y<T> { v: T; }
+uygula<U> Y<U> {
+    işlev m(&kendin, p: &değişken Y<U>) -> tam32 {
+        p.v = kendin.v;
+        ver 1;
+    }
+}
+işlev main() -> tam32 {
+    eşleş değer(Y { v: 1 }) {
+        değer(d) => { ver d.m(&d); }
+        hiç => { ver 0; }
+    }
+}

@@ -1,0 +1,11 @@
+uygula seçimlik<dtam64> {
+    işlev m(&kendin) -> tam32 {
+        eşleş *kendin { değer(v) => { eğer v > 100 { ver 42; } ver 1; } hiç => { ver 0; } }
+    }
+}
+uygula seçimlik<metin> {
+    işlev m(&kendin) -> tam32 { ver 99; }
+}
+işlev main() -> tam32 {
+    ver değer(-1).m();
+}

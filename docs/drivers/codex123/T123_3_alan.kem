@@ -1,0 +1,1 @@
+işlev main() { değişken n = 3; yazdir_tam(n.yok); }
