@@ -127,6 +127,9 @@ def dene(c, kare, boy, oran):
     tus('up')
     tus('down')
     tikla('Tarih ve saat', SECIM)
+    # %200'de seçimin altına gelen istemin ilk harfi imleçle örtüşebilir.
+    # Tüm glifleri karşılaştırmadan önce imleci üst kenara taşı.
+    git(c, 8, 8)
     beklenen('YılAyGünSaatDakika', 0x17283b, ON)
     tus('esc')
     assert len(bozulan) >= 12
