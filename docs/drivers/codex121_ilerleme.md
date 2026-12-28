@@ -41,3 +41,13 @@ Tam takım ve QEMU çalıştırılmadı. Seçici her bölümde önce salt okunur
   Yedi çiftte en iyi ortanca düşüş %4,82. Eşik korunarak elendi.
 - Denetim aracında rc=0 olan iki yapay sonuçtan birine tek satır ekledim.
   Bir fark bildirildi, araç 1 döndürdü. Seçici yine tam takımı seçti.
+
+## D · 15.56
+
+- ir121.py ve boy121.py dört gerçek birimi ölçtü. Kabuk en büyük örnek
+  olduğu için ARM OS ve dil örneği de eklendi. Her iki tarafta opt doğruladı.
+- Üç büyük birimde clang -O0 ile altı nesne üretildi. İkinci koşuda da
+  llvm-size text boyları aynı. D.kem ASan altında 42 verdi, sınır 5/5.
+- Ayıklama kuyruğunu boş bırakan karşı deneyde 35.929 bayt değişmedi ve
+  oku_le64 kaldı. Denetim reddetti. Aynı generic gövdeyi iki kez verince
+  sayaç bir tekrar saptadı. Seçici tam takımı seçti, çalıştırılmadı.

@@ -1,0 +1,8 @@
+// Bir sürücü işlevi çağrılıyor. Aynı modülün öteki dışa açık işlevleri kullanılmıyor.
+kullan drivers::ortak::bayt::{oku_u8};
+işlev ayni<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    değişken a: Dizi<dtam8> = [21];
+    yazdir_tam(ayni(oku_u8(a, 0)) + ayni(21));
+    ver 0;
+}
