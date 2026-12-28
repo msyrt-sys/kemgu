@@ -46,6 +46,8 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `dosya_gecersiz() -> DosyaTutamacı` | normal | Geçersiz dosya tutamacı üretir. |
 | `dosya_kapat(DosyaTutamacı) -> boş` | normal | Dosya tutamacını kapatır; kapalı tutamaçta panik. |
 | `dosya_oku(metin) -> metin` | normal | Yoldaki dosyanın tamamını metin olarak okur; okunamazsa sonuç `metin_gecerli` ile geçersizdir. |
+| `dosya_parca_oku(DosyaTutamacı, Dizi<dtam8>, tam32, mantıksal) -> tam32` | normal | Tutamaçtan en çok verilen sayıda baytı dizinin sonuna ekler; NUL sıradan bayttır. Son argüman doğruysa ilk satır sonunda (LF dahil) durur. Eklenen sayıyı verir; hiç bayt yoksa dosya sonunda -1, hatada -2. |
+| `dosya_parca_yaz(DosyaTutamacı, Dizi<dtam8>, tam32, tam32) -> tam32` | normal | Dizinin baş ve boy ile verilen aralığını yazar. Yazılan bayt sayısını verir; hatada ve dizinin dışına taşan aralıkta -1. |
 | `dosya_sil(metin) -> tam32` | normal | Dosyayı silme sonucunu verir. |
 | `dosya_var_mi(metin) -> mantıksal` | normal | Yoldaki dosyanın var ve okunabilir olduğunu sınar; okuma izni yoksa yanlıştır. |
 | `dosya_yaz(DosyaTutamacı, metin) -> tam32` | normal | Tutamaca metin yazıp bayt sayısını döner; boş metin tamponu boşaltır, önceki yazmalardan biri başarısızsa -1 döner. |

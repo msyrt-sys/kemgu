@@ -621,9 +621,43 @@ const char *kdl_metin_biriktir(KdlBolge *rho, KdlBirikim *d, const char *s, cons
  * TAMAMEN tuketilmis olmali (bastaki/sondaki bosluk KABUL EDILMEZ; "12ab"
  * GECERSIZDIR -- strtoll tek basina bunu kabul ederdi).
  * ========================================================================= */
+// İşaretten sonra en çok dokuz ASCII basamak. Bu aralıkta tam32 bile taşmaz.
+static int kdl_kisa_sayi(const char *s, int arti, int64_t *n) {
+    if (!s) return 0;
+    int eksi = *s == '-';
+    if (eksi || (arti && *s == '+')) ++s;
+    int64_t v = 0;
+    int i = 0;
+    while (i < 9 && s[i] >= '0' && s[i] <= '9') {
+        v = v * 10 + (s[i] - '0');
+        ++i;
+    }
+    if (!i || s[i]) return 0;
+    *n = eksi ? -v : v;
+    return 1;
+}
+
+// Çağıran büyüklüğü denetler. Sıfırın kesirli yazımı eski yoldadır.
+static void kdl_kisa_yaz(char *out, int64_t n, int eksi) {
+    char ters[9];
+    int i = 0;
+    if (eksi) *out++ = '-';
+    if (n < 0) n = -n;
+    do {
+        ters[i++] = (char)('0' + n % 10);
+        n /= 10;
+    } while (n);
+    while (i) *out++ = ters[--i];
+    *out = 0;
+}
+
 static const char *kdl_tam_metin_b(KdlBolge *kdl_b, int64_t n) {
     char *buf = (char *)kdl_bolge_ayir(kdl_b, 24);  /* V2-F4.1: sızan → bölge */
     if (!buf) return NULL;
+    if (n >= -999999999 && n <= 999999999) {
+        kdl_kisa_yaz(buf, n, n < 0);
+        return buf;
+    }
     snprintf(buf, 24, "%lld", (long long)n);
     return buf;
 }
@@ -633,6 +667,11 @@ const char *kdl_tam_metin(int64_t n) { return kdl_tam_metin_b(kdl_global_bolge_a
 const char *kdl_tam_metin_r(KdlBolge *rho, int64_t n) { return kdl_tam_metin_b(rho ? rho : kdl_global_bolge_al(), n); }
 
 int32_t kdl_metin_tam_gecerli(const char *s) {
+    int64_t kisa;
+    if (kdl_kisa_sayi(s, 1, &kisa)) {
+        errno = 0;
+        return 1;
+    }
     const char *p = s;
     int rakam = 0;
     if (!s) return 0;
@@ -645,6 +684,11 @@ int32_t kdl_metin_tam_gecerli(const char *s) {
 }
 
 int64_t kdl_metin_tam(const char *s) {
+    int64_t kisa;
+    if (kdl_kisa_sayi(s, 1, &kisa)) {
+        errno = 0;
+        return kisa;
+    }
     if (!kdl_metin_tam_gecerli(s)) return 0;
     return (int64_t)strtoll(s, NULL, 10);
 }
@@ -680,6 +724,10 @@ static int kdl_kesirli_yazimi(const char *s) {
     return (*p == '\0') ? 1 : 0;
 }
 int32_t kdl_metin_kesirli_gecerli(const char *s) {
+    int64_t kisa;
+    if (kdl_kisa_sayi(s, 0, &kisa)) {
+        return 1;
+    }
     double v;
     if (!kdl_kesirli_yazimi(s)) return 0;
     v = strtod(s, NULL);   /* [D-1082] "1e999" sonsuza yuvarlanıyordu; `metin_tam_gecerli`nin taşma kuralı */
@@ -687,6 +735,10 @@ int32_t kdl_metin_kesirli_gecerli(const char *s) {
 }
 
 double kdl_metin_kesirli(const char *s) {
+    int64_t kisa;
+    if (kdl_kisa_sayi(s, 0, &kisa)) {
+        return *s == '-' && !kisa ? -0.0 : (double)kisa;
+    }
     if (!kdl_kesirli_yazimi(s)) return 0.0;
     return strtod(s, NULL);
 }
@@ -1141,6 +1193,10 @@ const char *kdl_kod_metin_r(KdlBolge *rho, int32_t kod) { return kdl_kod_metin_b
 static const char *kdl_kesirli_metin_b(KdlBolge *kdl_b, double d) {
     char *out = (char *)kdl_bolge_ayir(kdl_b, 40);
     if (!out) return "0";
+    if (d != 0.0 && d >= -999999999.0 && d <= 999999999.0 && (double)(int64_t)d == d) {
+        kdl_kisa_yaz(out, (int64_t)d, d < 0.0);
+        return out;
+    }
     if (d != d) { memcpy(out, "nan", 4); return out; }
     if (d > 1.7976931348623157e308) { memcpy(out, "inf", 4); return out; }
     if (d < -1.7976931348623157e308) { memcpy(out, "-inf", 5); return out; }
@@ -2311,6 +2367,84 @@ int32_t kdl_dosya_bayt_yaz(uint64_t h, int32_t b) {
     r = b < 0 || b > 255 || fputc(b, (FILE *)y->nesne) == EOF ? 0 : 1;
     kdl_yuva_cik(y);
     return r;
+}
+
+#ifdef _WIN32
+#  define KDL_DOSYA_KILITLE(f) ((void)0)
+#  define KDL_DOSYA_BIRAK(f) ((void)0)
+#  define KDL_DOSYA_BAYT(f) getc(f)
+#else
+#  define KDL_DOSYA_KILITLE(f) flockfile(f)
+#  define KDL_DOSYA_BIRAK(f) funlockfile(f)
+#  define KDL_DOSYA_BAYT(f) getc_unlocked(f)
+#endif
+/* [D-1271] dosya_parca_oku: `d` dizisinin sonuna en çok `en` bayt ekler, eklenen bayt sayısını döner (NUL sıradan bayttır).
+ * Hiç bayt alınamadıysa dosya sonu -1, hata -2 (`dosya_bayt_oku` ile aynı ayrım; NULL tutamaç ve `en <= 0` da -2).
+ * `satir`: ilk LF eklenir ve durulur, sonrası tutamaçta kalır. Yarıda kalan okumanın hatası dosyada işaretlidir: bu çağrı
+ * alınanı, sonraki çağrı -2 döner. Dolu dizi, dosyada bayt varken büyür: sonda boşuna büyütme olmaz. */
+int32_t kdl_dosya_parca_oku(KdlBolge *rho, uint64_t h, KdlDizi *d, int32_t en, int32_t satir) {
+    KdlYuva *y;
+    FILE *f;
+    int32_t n = 0;
+    int c = 0;
+    if (!h) return -2;
+    y = kdl_yuva_gir(h, KDL_TUT_DOSYA);
+    if (!d || en <= 0) { kdl_yuva_cik(y); return -2; }
+    f = (FILE *)y->nesne;
+    KDL_DOSYA_KILITLE(f);
+    if (satir || d->eleman_byte != 1) {   /* göze genişliği başlıktan (D-778) */
+        while (n < en && !(satir && c == '\n') && (c = KDL_DOSYA_BAYT(f)) != EOF) {
+            kdl_dizi_ekle_tam(rho, d, c);
+            n++;
+        }
+    } else {
+        while (n < en) {
+            size_t yer, okunan;
+            if (d->boyut == d->kapasite) {
+                int64_t yk = (int64_t)d->kapasite * 2, az = (int64_t)d->boyut + (en - n < 65536 ? en - n : 65536);
+                if ((c = KDL_DOSYA_BAYT(f)) == EOF) break;
+                if (yk < az) yk = az;
+                if (yk > INT32_MAX) yk = INT32_MAX;
+                kdl_dizi_buyut(rho, d, (int32_t)yk, 1);
+                ((uint8_t *)d->veri)[d->boyut++] = (uint8_t)c;
+                n++;
+                continue;
+            }
+            yer = (size_t)(d->kapasite - d->boyut);
+            if (yer > (size_t)(en - n)) yer = (size_t)(en - n);
+            okunan = fread((uint8_t *)d->veri + d->boyut, 1, yer, f);
+            d->boyut += (int32_t)okunan;
+            n += (int32_t)okunan;
+            if (okunan < yer) break;
+        }
+    }
+    if (n == 0) n = ferror(f) ? -2 : -1;
+    KDL_DOSYA_BIRAK(f);
+    kdl_yuva_cik(y);
+    return n;
+}
+
+/* [D-1271] dosya_parca_yaz: `d[bas .. bas + boy)` baytlarını yazar, yazılan sayıyı döner; hiç yazılamadıysa, tutamaç NULL ya da
+ * aralık dizinin dışındaysa -1. Eksik yazmayı çağıran sayıdan anlar. */
+int32_t kdl_dosya_parca_yaz(uint64_t h, KdlDizi *d, int32_t bas, int32_t boy) {
+    KdlYuva *y;
+    FILE *f;
+    int32_t n = 0;
+    if (!h) return -1;
+    y = kdl_yuva_gir(h, KDL_TUT_DOSYA);
+    f = (FILE *)y->nesne;
+    if (!d || bas < 0 || boy < 0 || bas > d->boyut || boy > d->boyut - bas) n = -1;
+    else if (boy > 0) {
+        if (d->eleman_byte == 1) n = (int32_t)fwrite((const uint8_t *)d->veri + bas, 1, (size_t)boy, f);
+        else {
+            KDL_DOSYA_KILITLE(f);
+            while (n < boy && putc((int)(uint8_t)kdl_dizi_al_tam(d, bas + n), f) != EOF) n++;
+            KDL_DOSYA_BIRAK(f);
+        }
+        if (n == 0) n = -1;
+    }
+    kdl_yuva_cik(y);
+    return n;
 }
 
 /* dosya_dizin_olustur: 0 basari, -1 hata (zaten varsa da -1). */

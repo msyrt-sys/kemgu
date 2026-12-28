@@ -520,5 +520,32 @@ CEOF
     [ "$fail" = "$h_cip" ] && { echo "  ✅ çıplak hedef satır içi erişim: $n_cip koşum (9 öğe biçimi, -O0/-O2)"; pass=$((pass+1)); }
 fi
 
+# [D-1272] Göze boyu döngüden önce sorulan döngü: hızlı kopyada sınır denetimi ve panik iletisi aynen durur.
+sinir_ileti() { grep -qF "$2" "$TMP/$1.err" || { echo "  🔴 $1: ileti '$2' değil: $(cat "$TMP/$1.err")"; fail=$((fail+1)); }; }
+for t in tam8 dtam16 tam32; do
+panic_bekle "hizli_oku_$t" "işlev f(d: Dizi<$t>, n: tam32) -> tam64 { değişken s: tam64 = 0; değişken i: tam32 = 0; iken i < n { s = s + (d[i] olarak tam64); i = i + 1; } ver s; }
+işlev main() -> tam32 { değişken d: Dizi<$t> = [1, 2, 3]; ver f(d, 4) olarak tam32; }"
+sinir_ileti "hizli_oku_$t" "(i=3, boyut=3)"
+panic_bekle "hizli_yaz_$t" "işlev f(d: Dizi<$t>, i0: tam32) -> tam32 { değişken i: tam32 = i0; iken i >= 0 - 1 { d[i] = d[0]; i = i - 1; } ver 0; }
+işlev main() -> tam32 { değişken d: Dizi<$t> = [1, 2, 3]; ver f(d, 2); }"
+sinir_ileti "hizli_yaz_$t" "(i=-1, boyut=3)"
+done
+panic_bekle hizli_bos "işlev f(d: Dizi<tam32>) -> tam32 { değişken s: tam32 = 0; değişken i: tam32 = 0; iken i < 1 { s = s + d[i]; i = i + 1; } ver s; }
+işlev main() -> tam32 { değişken d: Dizi<tam32> = []; ver f(d); }"
+panic_bekle hizli_icin "işlev f(d: Dizi<tam32>, e: Dizi<tam8>) -> tam32 { değişken s: tam32 = 0; için x: d { s = s + x + (e[x] olarak tam32); } ver s; }
+işlev main() -> tam32 { ver f([0, 1, 2], [5, 6]); }"
+sinir_ileti hizli_icin "(i=2, boyut=2)"
+# Yapı: döngü bir kez hızlı, bir kez eski kopyayla üretilir ve hızlı kopya vektörleşir (yoksa kazanç sessizce kaybolur).
+cat > "$TMP/hizli.kem" <<'KEM'
+işlev topla(d: Dizi<tam32>) -> tam64 { değişken s: tam64 = 0; değişken i: tam32 = 0; iken i < dizi_boyut(d) { s = s + (d[i] olarak tam64); i = i + 1; } ver s; }
+işlev main() -> tam32 { ver topla([40, 2]) olarak tam32; }
+KEM
+"$KEMGU" --llvm "$TMP/hizli.kem" > "$TMP/hizli.ll"
+clang -O2 -Wno-override-module -S -emit-llvm -x ir "$TMP/hizli.ll" -o "$TMP/hizli_o.ll"
+say() { grep -c -- "$1" "$2" || true; }
+if [ "$(say 'call i1 @kdl.gen(' "$TMP/hizli.ll")/$(say 'call i32 @kdl.alh.i32(' "$TMP/hizli.ll")/$(say 'call i32 @kdl.al.i32(' "$TMP/hizli.ll")" = 1/1/1 ] && [ "$(say 'vector.reduce.add' "$TMP/hizli_o.ll")" -gt 0 ]; then
+    echo "  ✅ hizli_kopya: kapı, iki kopya, vektör"; pass=$((pass+1))
+else echo "  🔴 hizli_kopya: kapı/hızlı/eski ya da vektör eksik"; fail=$((fail+1)); fi
+
 echo "=== dizi sınır-güvenliği: $pass/$((pass+fail)) ==="
 [ "$fail" -eq 0 ]

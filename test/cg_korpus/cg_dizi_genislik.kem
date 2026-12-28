@@ -1,0 +1,85 @@
+// [D-1272] Göze boyu döngüden önce bir kez sorulur, döngünün iki kopyası üretilir. Her göze genişliği, her taban (yerel,
+// parametre, `&`, alan, iç içe alan, generic, modül ötesi, kopya, kapanış), boş dizi ve kapının tutmadığı başlık. Exit: 42
+
+modül m {
+    dışa işlev say(d: Dizi<dtam16>, n: tam32) -> tam64 {
+        değişken t: tam64 = 0; değişken i: tam32 = 0;
+        iken i < n { t = t + (d[i] olarak tam64); i = i + 1; }
+        ver t;
+    }
+}
+yapı Ic { b: Dizi<tam8>; n: tam32; }
+yapı K { a: Dizi<dtam8>; ic: Ic; g: Dizi<tam64>; }
+yapı G<T> { v: Dizi<T>; }
+
+işlev de(kosul: mantıksal, ad: metin) -> tam32 { eğer kosul { ver 0; } yazdir(ad); ver 1; }
+
+işlev t8(d: Dizi<tam8>) -> tam64 { değişken t: tam64 = 0; değişken i: tam32 = 0; iken i < dizi_boyut(d) { t = t + (d[i] olarak tam64); i = i + 1; } ver t; }
+işlev u8(d: Dizi<dtam8>) -> tam64 { değişken t: tam64 = 0; değişken i: tam32 = 0; iken i < dizi_boyut(d) { t = t + (d[i] olarak tam64); i = i + 1; } ver t; }
+işlev t16(d: &Dizi<tam16>) -> tam64 { değişken t: tam64 = 0; değişken i: tam32 = 0; iken i < dizi_boyut(d) { t = t + (dizi_al(d, i) olarak tam64); i = i + 1; } ver t; }
+işlev t32(d: &değişken Dizi<tam32>) -> tam64 { değişken t: tam64 = 0; değişken i: tam32 = 0; iken i < dizi_boyut(d) { t = t + (d[i] olarak tam64); d[i] = d[i] + 1; i = i + 1; } ver t; }
+işlev u32(d: Dizi<dtam32>) -> tam64 { değişken t: tam64 = 0; için x: d { t = t + (x olarak tam64); } ver t; }
+işlev t64(d: Dizi<tam64>) -> tam64 { değişken t: tam64 = 0; değişken i: tam32 = 0; iken i < dizi_boyut(d) { t = t + d[i]; i = i + 1; } ver t; }
+işlev k32(d: Dizi<kesirli32>) -> kesirli64 { değişken t: kesirli64 = 0.0; değişken i: tam32 = 0; iken i < dizi_boyut(d) { t = t + (d[i] olarak kesirli64); i = i + 1; } ver t; }
+işlev bl(d: Dizi<mantıksal>) -> tam32 { değişken t: tam32 = 0; için x: d { eğer x { t = t + 1; } } ver t; }
+işlev tersle<T>(d: Dizi<T>, r: Dizi<T>) -> tam32 { değişken i: tam32 = 0; değişken n: tam32 = dizi_boyut(d); iken i < n { r[n - 1 - i] = d[i]; i = i + 1; } ver i; }
+işlev gyaz<T>(g: &değişken G<T>, x: T) -> tam32 { değişken i: tam32 = 0; iken i < dizi_boyut(g.v) { g.v[i] = x; i = i + 1; } ver i; }
+işlev alan(k: &değişken K) -> tam64 {
+    değişken t: tam64 = 0;
+    değişken i: tam32 = 0;
+    k.ic.n = 0;
+    iken i < dizi_boyut(k.a) {
+        değişken x: tam32 = k.ic.b[i] olarak tam32;
+        t = t + (k.a[i] olarak tam64) * 1000 + (x olarak tam64) + k.g[i];
+        eğer x < 0 { k.ic.n = k.ic.n + 1; } değilse { k.a[i] = 7; }
+        i = i + 1;
+    }
+    ver t;
+}
+işlev karisik(a: Dizi<dtam8>, b: Dizi<tam16>, c: Dizi<tam32>) -> tam32 {   // üç genişlik bir döngüde
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(a) { c[i] = (a[i] olarak tam32) + (b[i] olarak tam32); dizi_yaz(b, i, 0 - 5); a[i] = 250; i = i + 1; }
+    ver i;
+}
+işlev main() -> tam32 {
+    değişken h: tam32 = 0;
+    değişken i: tam32 = 0;
+    değişken a: Dizi<tam8> = []; değişken b: Dizi<dtam8> = []; değişken c: Dizi<tam16> = []; değişken d: Dizi<tam32> = [];
+    değişken e: Dizi<dtam32> = []; değişken f: Dizi<tam64> = []; değişken g: Dizi<kesirli32> = []; değişken l: Dizi<mantıksal> = []; değişken u: Dizi<dtam16> = [];
+    h = h + de((t8(a) + u8(b) + t16(&c) + t32(&değişken d) + u32(e) + t64(f) == 0) ve (k32(g) == 0.0) ve (bl(l) == 0), "boş");
+    iken i < 100 {
+        dizi_ekle(a, (0 - i) olarak tam8); dizi_ekle(b, (i + 156) olarak dtam8); dizi_ekle(c, (i - 30000) olarak tam16); dizi_ekle(d, i - 2000000000);
+        dizi_ekle(e, 4000000000); dizi_ekle(f, 8589934592 + (i olarak tam64)); dizi_ekle(g, 0.5); dizi_ekle(l, i % 3 == 0); dizi_ekle(u, 65000);
+        i = i + 1;
+    }
+    h = h + de(t8(a) == -4950, "tam8") + de(u8(b) == 20550, "dtam8") + de(t16(&c) == -2995050, "tam16");
+    h = h + de(t32(&değişken d) == -199999995050, "tam32") + de(t32(&değişken d) == -199999994950, "tam32 yazma");
+    h = h + de(u32(e) == 400000000000, "dtam32") + de(t64(f) == 858993464150, "tam64") + de(k32(g) == 50.0, "kesirli32");
+    h = h + de(bl(l) == 34, "mantıksal") + de(m::say(u, 100) == 6500000, "modül ötesi");
+    değişken a2: Dizi<tam8> = []; değişken c2: Dizi<tam16> = []; değişken f2: Dizi<tam64> = [];
+    için x: a { dizi_ekle(a2, 0); dizi_ekle(c2, 0); dizi_ekle(f2, 0); }
+    h = h + de((tersle(a, a2) + tersle(c, c2) + tersle(f, f2) == 300) ve (t8(a2) == -4950) ve (a2[0] == -99) ve (c2[0] == -29901) ve (f2[99] == 8589934592), "generic");
+    değişken kg = G { v: a };
+    h = h + de((gyaz(&değişken kg, -3 olarak tam8) == 100) ve (t8(a) == -300), "generic alan");
+    değişken k = K { a: b, ic: Ic { b: a, n: 5 }, g: f };
+    h = h + de((alan(&değişken k) == 20550000 - 300 + 858993464150) ve (k.ic.n == 100) ve (b[0] == 156), "alan");
+    değişken kopya: Dizi<dtam8> = [];
+    için x: b { dizi_ekle(kopya, x); }
+    değişken top = || { değişken t: tam32 = 0; değişken j: tam32 = 0; iken j < dizi_boyut(kopya) { t = t + (kopya[j] olarak tam32); j = j + 1; } ver t; };
+    h = h + de(top() == 20550, "kopya ve kapanış");
+    h = h + de((karisik(b, c, d) == 100) ve (b[99] == 250) ve (c[99] == -5) ve (d[0] == -29844) ve (d[99] == -29646) ve (kopya[0] == 156), "karışık");
+
+    // Başlığı elle bozulmuş dizi: dtam8 öğe 4 baytlık gözede. Kapı tutmaz, eski yol doğru okur ve yazar (D-778).
+    değişken s: Dizi<dtam8> = [];
+    güvensiz { değişken bas: *tam32 = s olarak *tam32; bas[4] = 4; }
+    i = 0;
+    iken i < 50 { dizi_ekle(s, (i + 200) olarak dtam8); i = i + 1; }
+    h = h + de(u8(s) == 11225, "sapan genişlik okuma");
+    değişken ki: tam32 = 0;
+    için x: s { ki = ki + (x olarak tam32); }
+    h = h + de(ki == 11225, "sapan genişlik için");
+    karisik(s, c, d);
+    h = h + de((s[0] == 250) ve (s[49] == 250) ve (d[49] == 244) ve (dizi_boyut(s) == 50), "sapan genişlik yazma");
+    eğer h == 0 { ver 42; }
+    ver 7;
+}

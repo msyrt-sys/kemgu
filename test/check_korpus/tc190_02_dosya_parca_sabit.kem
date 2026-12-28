@@ -1,0 +1,11 @@
+// [D-1271] `dosya_parca_oku` hedef diziye yazar: `sabit` ve `&` yolundan T022 (`dizi_ekle` gibi); `dosya_parca_yaz` okur.
+sabit S: Dizi<dtam8> = [1];
+yapı K { veri: Dizi<dtam8>; }
+işlev f(h: DosyaTutamacı, k: &K) -> tam32 { ver dosya_parca_oku(h, k.veri, 4096, doğru); }
+işlev main() -> tam32 {
+    değişken h = dosya_ac("a", "okuma");
+    değişken n: tam32 = dosya_parca_oku(h, S, 1, yanlış);
+    n = n + dosya_parca_yaz(h, S, 0, 1);
+    dosya_kapat(h);
+    ver n;
+}

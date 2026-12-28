@@ -1,0 +1,88 @@
+// [D-1272] Hızlı döngü kopyası yalnız kapının baktığı dizi döngü boyunca aynı kalıyorsa açılır. Aşağıdaki her döngü dizisini
+// ortada, göze boyu farklı bir diziyle (`sapan`) değiştirir; izin listesi gevşerse öğeler yanlış gözeden okunur. Exit: 42
+
+yapı K { a: Dizi<dtam8>; n: tam32; }
+yapı D { k: K; }
+
+işlev sapan() -> Dizi<dtam8> {   // 4 baytlık gözede dtam8: 200 … 215
+    değişken s: Dizi<dtam8> = [];
+    güvensiz { değişken bas: *tam32 = s olarak *tam32; bas[4] = 4; }
+    değişken i: tam32 = 0;
+    iken i < 16 { dizi_ekle(s, (i + 200) olarak dtam8); i = i + 1; }
+    ver s;
+}
+işlev duz() -> Dizi<dtam8> { ver [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; }
+işlev degistir(k: &değişken K, s: Dizi<dtam8>) -> tam32 { k.a = s; ver 0; }
+
+işlev yerel(s: Dizi<dtam8>) -> tam32 {
+    değişken d: Dizi<dtam8> = duz(); değişken t: tam32 = 0; değişken i: tam32 = 0;
+    iken i < 16 { t = t + (d[i] olarak tam32); d = s; i = i + 1; }
+    ver t;
+}
+işlev alan(s: Dizi<dtam8>) -> tam32 {
+    değişken k = K { a: duz(), n: 0 }; değişken y = K { a: s, n: 0 }; değişken t: tam32 = 0; değişken i: tam32 = 0;
+    iken i < 16 { t = t + (k.a[i] olarak tam32); k.a = y.a; i = i + 1; }
+    ver t;
+}
+işlev yapi(s: Dizi<dtam8>) -> tam32 {
+    değişken k = D { k: K { a: duz(), n: 0 } }; değişken y = K { a: s, n: 0 }; değişken t: tam32 = 0; değişken i: tam32 = 0;
+    iken i < 16 { t = t + (k.k.a[i] olarak tam32); k.k = y; i = i + 1; }
+    ver t;
+}
+işlev cagri(s: Dizi<dtam8>) -> tam32 {
+    değişken k = K { a: duz(), n: 0 }; değişken t: tam32 = 0; değişken i: tam32 = 0;
+    iken i < 16 { t = t + (k.a[i] olarak tam32); degistir(&değişken k, s); i = i + 1; }
+    ver t;
+}
+işlev cagri_ifade(s: Dizi<dtam8>) -> tam32 {
+    değişken k = K { a: duz(), n: 0 }; değişken t: tam32 = 0; değişken i: tam32 = 0;
+    iken i < 16 { t = t + (k.a[i] olarak tam32) + degistir(&değişken k, s); i = i + 1; }
+    ver t;
+}
+işlev golge(s: Dizi<dtam8>) -> tam32 {   // döngüde aynı adla başka dizi
+    değişken d: Dizi<dtam8> = duz(); değişken t: tam32 = 0; değişken i: tam32 = 0;
+    iken i < 16 {
+        eğer i == 0 { t = t + (d[i] olarak tam32); }
+        değilse { değişken d: Dizi<dtam8> = s; t = t + (d[i] olarak tam32); }
+        i = i + 1;
+    }
+    ver t;
+}
+işlev ic_dizi(s: Dizi<dtam8>) -> tam32 {   // taban öğeden: `x[0][i]`
+    değişken x: Dizi<Dizi<dtam8>> = [duz()]; değişken t: tam32 = 0; değişken i: tam32 = 0;
+    iken i < 16 { t = t + (x[0][i] olarak tam32); x[0] = s; i = i + 1; }
+    ver t;
+}
+işlev basvuru_ic(r: &değişken K, u: &K, s: Dizi<dtam8>) -> tam32 {   // aynı yapı iki başvurudan
+    değişken t: tam32 = 0; değişken i: tam32 = 0;
+    iken i < 16 { t = t + (u.a[i] olarak tam32); r.a = s; i = i + 1; }
+    ver t;
+}
+işlev basvuru(s: Dizi<dtam8>) -> tam32 { değişken k = K { a: duz(), n: 0 }; ver basvuru_ic(&değişken k, &k, s); }
+işlev ham(s: Dizi<dtam8>, yildiz: mantıksal) -> tam32 {   // başlık döngüde ham işaretçiyle değişir: ilk turda 1, sonra 4 bayt
+    değişken t: tam32 = 0 - 199; değişken i: tam32 = 0;
+    güvensiz {
+        değişken bas: *tam32 = s olarak *tam32;
+        değişken genis: *tam64 = s olarak *tam64;   // bu göze tipi boy sormaz: kapı onu eleyemez
+        değişken yer: *tam32 = ((bas olarak tam64) + 16) olarak *tam32;
+        bas[4] = 1;
+        eğer yildiz { iken i < 16 { t = t + (s[i] olarak tam32); *yer = 4; i = i + 1; } }
+        değilse { iken i < 16 { t = t + (s[i] olarak tam32); genis[2] = 4; i = i + 1; } }
+    }
+    ver t;
+}
+işlev icin(s: Dizi<dtam8>) -> tam32 {
+    değişken d: Dizi<dtam8> = duz(); değişken e: Dizi<dtam8> = duz(); değişken t: tam32 = 0; değişken i: tam32 = 0;
+    için x: d { t = t + (e[i] olarak tam32) + (x olarak tam32) - 1; e = s; i = i + 1; }
+    ver t;
+}
+işlev main() -> tam32 {
+    değişken s: Dizi<dtam8> = sapan();
+    değişken h: tam32 = 0;
+    değişken b: tam32 = 1 + 3120;   // 1 + (201 + … + 215)
+    için t: [yerel(s), alan(s), yapi(s), cagri(s), cagri_ifade(s), golge(s), ic_dizi(s), basvuru(s), icin(s), ham(s, yanlış), ham(s, doğru)] {
+        eğer t != b { yazdir_tam(t); h = h + 1; }
+    }
+    eğer h == 0 { ver 42; }
+    ver 7;
+}
