@@ -1,0 +1,19 @@
+// Bir sonraki istek önceki yanıt doğrulanana kadar gönderilmez.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken fd: tam64=kag_ad_ile_bagla("127.0.0.1",27931,1);
+    eğer fd<0 { ver 1; }
+    değişken p: tam64=kag_ayir(8);
+    eğer p==0 { ver 2; }
+    değişken i: tam64=0;
+    iken i<SON140 {
+        değişken v: tam32=(i%256) olarak tam32;
+        sis_bayt_koy(p,v);
+        eğer sis_gonder(fd,p,1)!=1 { ver 3; }
+        eğer kag_sureli_oku(fd,p,1,20000)!=1 veya sis_bayt_al(p)!=255-v { ver 4; }
+        i=i+1;
+    }
+    sis_yazmayi_kapat(fd);
+    sis_kapat(fd);
+    kag_satir("YANKI140 OK");
+    ver 0;
+}
