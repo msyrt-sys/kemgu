@@ -7146,3 +7146,14 @@
   9. adla yeniden yayımda tanımsız çağrı ve 17. yıldızda T002: adım sayısı yerine ziyaret kümesi. Dallanan yıldızlı zincir (14 kat) eskiden 20 sn + yanlış T002, her dosya bir kez açılınca 1,3 sn.
   20.000 iç içe blok ya da tip sinyal 11 veriyordu → P072 (en çok 128 kat). Kapı `tools/derleme/sinir.py` (28 örnek, `calistir_buyume124` ile).
 - [ ] G382 [S] (kalan, C126-001): 400 dosyalık `kullan` zincirinde 8 MiB yığın taşması; Codex 130 (modül yükleyici).
+- 2026-12-28 D-1338 (ÜSTEL SÜRE ve "bellek bitti", eski; G382 devamı): dallanan çağrı zincirinde kanıtlar her yolu yeniden geziyordu; temiz bitmiş yanıt artık saklanır. Ret saklanmaz: özyineleme ya da derinlik yüzünden verilmiş olabilir.
+  `rho_ihlal_tara` (görev, 15 kat × 3: 6,2 sn), `ea_param_tutmuyor` (saklanmayan dizi, 20 kat × 3: 17 sn sonra ölüyordu), `ds_islev` (saf zincir, 16 × 3: 19 sn sonra ölüyordu), `kanal_takma_hapsedilmis` (5 kat × 8 ad: 8 sn),
+  `tip_eksik_mi` (iki tip parametreli `d(d(…))` 24 katta, `f(f(…))` 453 katta ölüyordu), `alici_tn` (`id((|x| …)(1))`, `*&x << 1`: 2^n). Şimdi hepsi 0,2 sn altında.
+- 2026-12-28 D-1339 (ÜSTEL SÜRE, eski): `sabit B: tam64 = A + A;` zinciri IR'ı 2^n büyütüyordu (25 kat > 15 sn). En dıştaki sabitin içinde hesaplanan skaler sabit yeniden kullanılır; `ve`/`veya` sağ dalında hesaplanan, dalla birlikte unutulur.
+- 2026-12-28 D-1340 (ÇÖKME, eski): 50.000 terimli `a + a + …`, 40.000 `değil`, 20.000 `değilse eğer`, iç içe çağrı/kapanış 8 MB yığında sinyal 11; 20.000 iç içe modül belleği bitiriyordu. İfade ve `değilse eğer` zinciri en çok 1000 kat (P073);
+  desen ve modül blok/tip sayacına katıldı (128, P072). ⚠ Dil kuralı: 1000'den uzun üretilmiş toplamlar artık derlenmez. LR002 iletisi 31 lineer alan sınırını da söyler.
+- 2026-12-28 D-1341 (BELLEK HATASI, eski, `güvensiz`li kod): `bk_islev_temiz` çevrimde (`f` → `g` → `f`) `g`yi taranması bitmemiş `f`ye bakarak "temiz" diye kesinleştiriyordu; `f` sonra kapı çıkınca `g` kendi bölgesini verip serbest bırakıyor,
+  `f`nin küresel işaretçiye koyduğu dizi ölüyordu (ASan: heap-use-after-free; 42 yerine 0). Koşullu yanıt çevrim bitene dek yığında bekler.
+  Kapı: `tools/derleme/sinir.py` 28 → 62 örnek; 17 sabotajın 17'si kırmızı. İzlenen 5136 `.kem`de `--checkdump`, `--llvm`, `--llvm --tahliye` farkı yalnız `test/inceleme/10/x2_iyi.kem` (D-1339: yinelenen `add`/`mul` kalktı, değer aynı).
+- [ ] G390 [S] (HIZ, eski): iç içe generic çağrı `ca(C2 { a: kg(|x| x, …), b: 1 })` denetimde kübik bellek ister: 44 kat 116 MB, 88 kat 830 MB, 130 kat 2,7 GB.
+- [ ] G391 [S] (SIZINTI, bilinçli): `rho_ihlal_tara` 16, `kanal_takma_hapsedilmis` 8 kattan derinde kanıtı bırakır; görevin bölgesi ya da kanal serbest bırakılmaz. Artık bellekli olduklarından sınır büyütülebilir.
