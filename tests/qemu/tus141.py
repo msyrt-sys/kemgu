@@ -56,6 +56,8 @@ def kaynak():
                     eğer t.duzen.imlec!=yaz141%2 { hata141=hata141+1; }
                 }
 ''')
+    ekle('        eğer tur==1 veya tur==2 { son_girdi=sis_tik(); }',
+         Path(__file__).with_name('ekran141.kem.in').read_text(encoding='utf-8'))
     return s
 
 
@@ -79,7 +81,8 @@ def dene(w, q, p, ser, aygit, ham):
         if aygit == 'usb':
             return (oku('kl_rapor_sayisi'),)
         b = oku('ps2_irq_klavye')
-        return oku(b+8), oku(b), oku(b+16)
+        return (oku(b+8), oku(b), oku(b+16), oku(b+1056), oku(b+1048),
+                oku('ps2_irq1_sayi'))
 
     def yolla(xs):
         q.call('input-send-event', {'events': xs})
@@ -104,14 +107,14 @@ def dene(w, q, p, ser, aygit, ham):
                 yolla(xs[i:i+16])
         else:
             # PS/2 ve USB HID ana bilgisayarın da sonlu bir kuyruğu var.
-            # 256 olaylık kullanıcı kuyruğuna yetişmek için raporları tüketimle sınırla.
+            # PS/2'de IRQ üreticisini, USB'de denetleyici raporlarını izle.
+            # PS/2 tüketicisinin boşaltmasını bekleme, çizim sırasında halka dolabilsin.
             for i in range(0, len(xs), 8):
                 yolla(xs[i:i+8])
                 def tuketildi():
-                    r = say()
                     if aygit == 'usb':
-                        return r[0]-once[0] == i+8
-                    return r[0] == r[1] and (r[0]-once[0])%1024 == (i+8)%1024
+                        return oku('kl_rapor_sayisi')-once[0] == i+8
+                    return oku('ps2_irq1_sayi')-once[5] >= i+8
                 bekle('Aygıt tüketimi', tuketildi, aralik=.001, surec=p)
         def sonuc():
             for r in re.finditer(rb'SAY141 (\d+) (\d+) (\d+) (\d+) son', ser.read_bytes()[konum:]):
@@ -135,7 +138,10 @@ def dene(w, q, p, ser, aygit, ham):
             elif aygit == 'usb':
                 assert sonra[0]-once[0] == 2*n
             else:
-                assert sonra == ((once[0]+2*n)%1024, (once[0]+2*n)%1024, 0)
+                assert sonra[0] == sonra[1] and sonra[3] == sonra[4]
+                assert sonra[2] == 0 and sonra[5]-once[5] == 2*n
+                ek = (sonra[3]-once[3]) % 4096
+                assert ek <= 2*n and (once[0]+2*n-ek) % 1024 == sonra[0]
 
 
 def kos(w, aygit, ham):

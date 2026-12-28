@@ -35,3 +35,9 @@ Kurulu ARM64 yönetici oturumunda `masa141.py` 29.02.2025'i reddetti, 29.02.2028
 Saat farkını oturum, kayıp sayılarını pencere verisinde tuttum. Ürün iki mimariye derlendi. Yeni güvensiz blok yok (84 → 84). Ayarlar'ın alt satırları fare tekeriyle de seçilebiliyor. 139'un düğme beklentileri güncellendi. İlk günün üretim şablonu izinli alanın dışında. Kullanıcı başvurusuna güncel masaüstü adımlarını ekledim. Ayrı sayfa denemesinde envanter denetimi reddettiği için mevcut README içindeki bölüme bağladım.
 
 `calistir_kapi_kayit`, `calistir_kapi_kapsam`, `calistir_belge_baglari` ve 137 belge denetimi geçti. Üç ardışık `calistir_arm_masa103` 02.11–02.14 arasında geçti. Bu ilk turda QMP göndermeden önce boş tanıtıcı denetimi vardı. Onarımın kendi etkisini ayırmak için 103 kâhinini dalga tabanındaki haline döndürdüm. Son teslimdeki üçlü ölçümü bununla alacağım.
+
+## C6 · 02.33
+
+- `calistir_bm_x86_ps2_irq` TCG'de 10/10, taşma 0. `lint`, `calistir_chatgpt_kopru` (322 test), kayıt, kapsam ve belge bağlantıları yeşil. `calistir_uretilenler` ön denetiminde yalnız `belgeler/KAPI_YUZEY_HARITASI.md` bayat.
+- 141'in ilk denemesinde PS/2 ek halka 2820 bayt, ARM64 FIFO doruğu 2105 geçiş. Her üç aygıtta 2000/2000/2000, hata 0. Normal hesapta Güç düğmesi satırından aşağı okla doğrudan Yazı'ya dönüldü. Ekran denetimi ilk denemede arkadaki Terminal'in Kopyala düğmesine tıkladı. Düğme satırını odaklı pencere başlığına bağlayıp görev çubuğunu başlık aramasından çıkardım. 1024×768 iki ölçekte geçti. Sonraki denemede 1366×768 PPM boyutu GOP ile uyuşmadı. 135'in GOP okumasını canlı kareye de açtım.
+- Önceki üçlü denemenin ikinci çalışması 143 ile kesildi. Yeni seri 02.30.11–02.32.59 arasında `KEMGU_HIZLANDIRICI=tcg make -j1 D84_ARM_HAZIR=1 calistir_arm_masa103` üç kez art arda 0 döndü. Tabandaki 103 kâhini değişmedi. Her koşuda açılış, klavye, dosya, izle, pencere geçti. Aynı çekirdek önce `calistir_kem_os_arm` ile üretildi.

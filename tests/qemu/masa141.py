@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ekran135 import KAYNAK, bellek_bekle, m
+from oturum104 import kayit
 
 VERI = b'\0ilk\xffson\n'
 
@@ -90,6 +91,30 @@ def ayarlar(c):
     print('Kilit, büyük harf ve parola OK', flush=True)
 
 
+def yetkisiz(w, img, elf):
+    # Aynı ayar dosyasını okuyan normal hesap güç satırından başa dönmeli.
+    w.mkdir()
+    veri = {'bin': {elf.name: elf.read_bytes()}, 'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+            'sistem': {'kullanicilar': kayit('ada', 1000, 42, 'deneme43')}}
+    disk = m.disk_kur(w, veri)
+    bellek_bekle()
+    with m.kabuk_ac(w/'vm', img, True, disk=disk, ek=(*m.EK, '-no-reboot')) as (s, q, _):
+        s.yaz(b'giris ada\n')
+        s.bekle(b'PAROLA\n')
+        s.yaz(b'deneme43\n')
+        c = m.Tablet(w, s, q, img)
+        m.odak(c, 1)
+        m.menu(c, 4, 0, False)
+        c.vurus('up')
+        m.hucre(c, 128, 554, 'Güç düğmesi', on=0xffffff, arka=0x2563eb)
+        c.vurus('down')
+        m.hucre(c, 128, 164, 'Yazı', on=0xffffff, arka=0x2563eb)
+        c.vurus('esc')
+        s.bekle(m.ISTEM)
+        s.komut('sonuc', b'0\n')
+    print('Normal kullanıcıda tarih satırı atlandı')
+
+
 def main():
     bellek_bekle()
     with TemporaryDirectory(dir='build', prefix='m141-') as td:
@@ -116,6 +141,7 @@ def main():
         assert fat.get('/IS/not.txt') == b'a'
         assert fat.get('/IS/asli.bin') == fat.get('/HEDEF/asli.bin') == VERI
         print('Kaynak, hedef ve belge baytları OK')
+        yetkisiz(w/'normal', img, elf)
 
 
 if __name__ == '__main__':
