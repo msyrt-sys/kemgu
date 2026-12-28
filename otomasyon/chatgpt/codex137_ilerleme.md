@@ -43,3 +43,11 @@ Küçük USB'de 7/7 adım. Açılış, seçili menü satırı, başlıklar, yaz�
 kayıt alanı, bildirim, kabuğa dönüş, notun bağımsız okuması ve temiz
 kapanış geçti. Yerel derleme denemelerinin tümü 10 GB üstünde başlatıldı.
 B sonunda aynı test_secili altı bekleyen türevde durdu.
+
+## C · 23.11
+
+Yedi bulgu, her biri için bugünkü yol ve küçük öneri. Gerçek tuşlarla
+iki klasör arasında Ctrl+C ve Ctrl+V sonrası boş hedefi FAT üzerinden
+doğruladım. F5 sonrası kopyayı okudum. UTC farkı +180, süreç seçimi
+ve Kapat sonrası çalışan kabuk geçti. C sonunda test_secili aynı altı
+türevde durdu. Kaynak ve konuk deneyi ayrımı bulgularda.
