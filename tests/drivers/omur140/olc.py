@@ -2,7 +2,6 @@
 import argparse
 from pathlib import Path
 import re
-from statistics import linear_regression
 from struct import unpack_from
 from tempfile import TemporaryDirectory
 from time import sleep
@@ -17,8 +16,7 @@ from smp_kahin import bellek, semboller
 from surec_kahin import kullanici_bellek
 from yigin105 import kullanici_okuyucu, tek_is
 from hazirla import ADLAR, ISINMA, MASA, derle, surec_elf
-
-ALAN = ('elf', 'cerceve', 'cekirdek', 'genel', 'etkin', 'tepe')
+from sinir import ozet, sinirla
 
 
 def say(oku, adres):
@@ -65,19 +63,6 @@ def anlik(w, q, sim, elf, c, pid=None):
         return canli, -4096*bos, cekirdek, genel, etkin, tepe, adet, us
     finally:
         q.call('cont')
-
-
-def ozet(ad, kip, veriler, adet, adim):
-    x, *sutun = zip(*veriler)
-    assert list(x) == list(range(0, adet+1, adim)), ('iş sayacı', ad, x)
-    sonuc = {}
-    for k, y in zip(ALAN, sutun):
-        egim, b = linear_regression(x, y)
-        sapma = max(abs(v-b-egim*n) for v, n in zip(y, x))
-        sonuc[k] = (round(egim, 4), round(sapma, 2), y[-1]-y[0])
-    print('SONUC140', ad, kip, sonuc, 'devir', sutun[-2][-1]-sutun[-2][0],
-          'en_uzun_us', sutun[-1][-1], flush=True)
-    return sonuc
 
 
 def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None):
@@ -131,7 +116,6 @@ def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None):
                             'down': bas, 'key': {'type': 'qcode', 'data': 'a'}}}]})
                         if bas:
                             sleep(.01)
-            ozet(islem, kip, veriler, adet, adim)
             sonuclar[islem, kip] = veriler
         if not sunucu:
             bitir()
@@ -183,13 +167,27 @@ def kos(w, arm, adlar, adet, adim, kip):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('mimari', choices=['aarch64', 'x86_64'])
+    ap.add_argument('--kisa', action='store_true')
+    ap.add_argument('--kapi', action='store_true')
     ap.add_argument('--dizin', action='store_true', help='İki tahliye eşiğini de aşan dizin deneyi')
     ap.add_argument('--ad', nargs='+', choices=ADLAR, default=ADLAR)
     ap.add_argument('--kip', choices=['ikisi', 'bugun', 'tahliye', 'yalin'], default='ikisi')
     a = ap.parse_args()
+    if a.kisa or a.kapi:
+        from adres import denetle
+        from hazirla import UYG
+        denetle(surec_elf.TAHLIYELI, (UYG/'sunucu.kem').read_text(encoding='utf-8'))
+    if a.kisa:
+        a.ad, a.kip = ['nc', 'sunucu'], 'bugun'
     if a.dizin:
         a.ad = ['dosyalar']
     assert 'sunucu' not in a.ad or a.ad[-1] == 'sunucu'
     with TemporaryDirectory(dir='build', prefix='o140-') as tmp:
         adet, adim = (6000, 300) if a.dizin else (1000, 100)
         veriler = kos(Path(tmp).resolve(), a.mimari == 'aarch64', a.ad, adet, adim, a.kip)
+
+        for (ad, kip), seri in veriler.items():
+            if a.kisa or a.kapi or a.dizin:
+                sinirla(ad, kip, seri, a.dizin)
+            else:
+                ozet(ad, kip, seri, adet, adim)

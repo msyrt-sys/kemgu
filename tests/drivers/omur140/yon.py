@@ -12,7 +12,8 @@ import paramiko
 from ag104 import CEKIRDEK, IP, boot, cekirdek_derle, imajlar
 from dalga37_yon_qemu import KULLANICI, Oturum, SshConsole, komut, uret, wait_for
 from hazirla import ASIL, ISINMA, KOK, UYG, surec_elf, zamanla
-from olc import anlik, ozet, semboller
+from olc import anlik, semboller
+from sinir import sinirla
 
 
 def aktar(w, q, c, t, kip):
@@ -41,7 +42,7 @@ def aktar(w, q, c, t, kip):
         assert ch.recv(1) == b''
         ch.shutdown_write()
     wait_for(c.p, lambda: b'YANKI140 OK' in c.ser.read_bytes()[ilk:], seconds=15)
-    ozet('ssh-L', kip, veriler, 1000, 100)
+    sinirla('ssh-L', kip, veriler)
 
 
 def dene(w, tah):
