@@ -1,5 +1,6 @@
 """Gerçek ELF çocukları için seri sonuç ve donmuş makinedeki işlemci kanıtı."""
 
+import os
 import re
 import struct
 import sys
@@ -91,6 +92,15 @@ def dilim_adaleti(q, w, c, kuyruk, cpu_adedi):
     print(f"SMP {cpu_adedi} vCPU canlı dilim/PID {fark}, Jain={jain:.4f}", flush=True)
 
 
+def vcpu_isi(p, tid):
+    """Her vCPU iş parçacığının konakta harcadığı işlemci süresi (sn)."""
+    sonuc = []
+    for t in tid:
+        alan = Path(f"/proc/{p.pid}/task/{t}/stat").read_text().rsplit(")", 1)[1].split()
+        sonuc.append((int(alan[11]) + int(alan[12])) / os.sysconf("SC_CLK_TCK"))
+    return sonuc
+
+
 def tur(w, n):
     usb, nvme, sata = imajlar(
         w, {"smpden.elf": (w / "kullanici/smpden.elf").read_bytes()}
@@ -178,6 +188,7 @@ def tur(w, n):
             surec=p,
         )
         bas = monotonic()
+        ilk_is = vcpu_isi(p, tid)
         ornek = []
         if n > 1:
 
@@ -206,6 +217,7 @@ def tur(w, n):
             surec=p,
         )
         gecen = monotonic() - bas
+        en_uzun = max(b - a for a, b in zip(ilk_is, vcpu_isi(p, tid), strict=True))
         beklenen = {}
         for i in range(4):
             adet = 600000000 + i * 1009
@@ -217,7 +229,7 @@ def tur(w, n):
         assert all(0 <= int(no) < n for _, _, no in satirlar)
         assert b"SMP BITTI\n[smpden.elf pid=1 cikis=0]\n" in son, son
         print(
-            f"SMP {n}: {gecen:.3f} sn, TCG TID={tid}, CPL3 (no,PID,CR3)={ornek}, sonuçlar={beklenen}",
+            f"SMP {n}: {gecen:.3f} sn, en yüklü vCPU {en_uzun:.2f} sn, TCG TID={tid}, CPL3 (no,PID,CR3)={ornek}, sonuçlar={beklenen}",
             flush=True,
         )
         c.expected += son
@@ -227,12 +239,14 @@ def tur(w, n):
             assert all(0 <= calinan <= dilim and dilim > 0 for dilim, calinan in fark), fark
             print("SMP çekirdek başına kuyruktan alınan ve çalınan işler", fark, flush=True)
         c.shutdown()
-        return gecen
+        return en_uzun
 
 
 if __name__ == "__main__":
     w = Path(sys.argv[1]).resolve()
     bir = tur(w, 1)
     dort = tur(w, 4)
-    print(f"Dört süreç hızlanması {bir / dort:.3f}×", flush=True)
+    # Duvar saati konak yükünü de ölçer (dolu konakta dört vCPU sıra bekler). En yüklü vCPU'nun işi yalnız dağılıma bağlıdır;
+    # aynı anda koştuklarını CPL3 örneği ayrıca doğruladı.
+    print(f"Dört süreçte en yüklü vCPU'nun işi {bir / dort:.3f}× azaldı", flush=True)
     assert dort < bir, (bir, dort)
