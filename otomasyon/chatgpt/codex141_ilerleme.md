@@ -21,3 +21,7 @@ ARM64 klavye tanıtıcılarını ön plan adımları arasında toplayıp 4096 ge
 `make -j2 calistir_kem_os_arm` ve `python3 tests/qemu/tus141.py arm ps2 usb` TCG'de geçti. Üç yolda da basış, bırakış ve düzenleyici işlemi 20, 200, 2000 ve sıralama hatası 0. Aygıt yer açtıkça tek dizi gönderildi, tekrar yok. Beklemesiz ayrı ölçümde ARM64 ve PS/2 aynı sonucu verdi. USB'de 20 ve 200 turu tamamlanmadı, 2000 turunda yalnız 173 rapor ölçüldü. PCI klavye 18'in started alanı yanlış, durum listesi boş. Bu iki ham yolu yeşil saymıyorum.
 
 `kapi_secici.py --taban 59fc1a84` tam takım seçtiği için paralel koşum eki gereği bölüm kapıları kullanıldı.
+
+## B3 · 02.09
+
+`tik139.py` altı uygulamada basış ve bırakmayı doğruladı. `masa141.py` kurulu ARM64 TCG'de klasör seçme ve vazgeçme, dosya panosu, aynı ad çakışması ve kirli belgeyle güç menüsünü iptal yollarını geçti. VM kapandıktan sonra FAT'ta kaynak ve hedef sekiz bayt, kaydedilen belge tek bayt. Boş çalışma alanı için onayı Sistem penceresine de bağladım. ABI 109/3 bekleyen düğme olayı istiyor.
