@@ -1,0 +1,43 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -37602,7 +37602,7 @@
+     değişken sd: tam32 = rt_sabiti(p, node);
+     eğer sd >= 0 {   // sabitin değeri burada üretilir
+         değişken onc: tam32 = dizi_boyut(p.th_kod);
+-        eğer p.rt_yigin_n >= 32 { rt_tani(p, "RT005", node); ver doğru; }
++        eğer p.rt_yigin_n >= 32 { rt_sinir(p, node); ver doğru; }
+         rt_yigin_it(p, "sabit");
+         değişken sv: mantıksal = rt_yuru(p, son_cocuk(p, sd), fn_ad);
+         p.rt_yigin_n = p.rt_yigin_n - 1;
+@@ -37660,7 +37660,7 @@
+                 eğer sinif < 2 { rt_tani(p, "RT005", node); ver doğru; }
+                 eğer hedef >= 0 {
+                     // ⚠ Derinlik aşılırsa RT005 — SESSİZ ATLAMA DEĞİL (C D-545).
+-                    eğer p.rt_yigin_n >= 32 { rt_tani(p, "RT005", node); ver doğru; }
++                    eğer p.rt_yigin_n >= 32 { rt_sinir(p, node); ver doğru; }
+                     rt_yigin_it(p, fn_ad);
+                     p.rt_sessiz = p.rt_sessiz + 1;
+                     p.rt_dongu = 0;
+@@ -37676,6 +37676,9 @@
+                     p.rt_onek = eski_onek;
+                     p.rt_sessiz = p.rt_sessiz - 1;
+                     p.rt_yigin_n = p.rt_yigin_n - 1;
++                    eğer p.rt_dongu == 2 {
++                        rt_sinir(p, node); ver doğru;
++                    }
+                     eğer p.rt_dongu == 1 {
+                         p.rt_dongu = 0;
+                         rt_tani(p, "RT003", node); ver doğru;
+@@ -37698,6 +37701,12 @@
+         i = i + 1;
+     }
+     ver yanlış;
++}
++// İç yürüyüşte 1 çevrim, 2 tükenen kanıt bütçesi. Tanı dış çağrı yerinde bir kez çıkar.
++işlev rt_sinir(p: &değişken Ayr, node: tam32) -> tam32 {
++    eğer p.rt_sessiz > 0 { p.rt_dongu = 2; }
++    değilse { p.rt_dongu = 0; rt_tani(p, "RT005", node); }
++    ver 0;
+ }
+ işlev rt_tani(p: &değişken Ayr, kod: metin, node: tam32) -> tam32 {
+     // [D-552] İç keşif yürüyüşünde tanı BASILMAZ (C D-545 `sessiz` aynası).
