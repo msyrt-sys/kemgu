@@ -1,0 +1,9 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -24141,4 +24141,6 @@
+     eğer sabitsure_ifade_mi(p, v) ve bilinen_skaler_mi(h) { ver doğru; }
+     değişken g: metin = ifade_tip(p, v, h);
++    // Desenden gelen &Y yalnız kısa addır. Parametreleri bilinen başvuruyu tam tiple karşılaştır.
++    eğer metin_baslar(h, "&") ve generic_ornek_icerir(h) ve metin_esit(h, tam_ifade(p, v)) { ver yanlış; }
+     eğer bilinen_tip_mi(h) ve bilinen_tip_mi(g) {
+         eğer metin_icerir(h, "?") { ver tam_atanamaz(h, g); }   // [D-1103] `Dizi<?>` / `vektör<?, 4>`: henüz bilinmeyen `T` jokerdir

@@ -1,0 +1,8 @@
+// Beklenen T001
+yapı Y4<U> { x: U; b: Dizi<U>; }
+çeşit C8 { Son(tam32, Y4<tam32>), S }
+uygula<U> Y4<U> { işlev m7(kendin, y: &Y4<U>) -> tam32 { ver 42; } }
+işlev main() -> tam32 {
+    değişken c = C8::Son(1, Y4 { x: 1, b: [] });
+    eşleş c { C8::Son(_, d) => { ver d.m7(d); } C8::S => { ver 1; } }
+}
