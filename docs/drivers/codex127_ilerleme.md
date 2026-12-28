@@ -12,3 +12,9 @@ kısayollar ve dinamik iletiler için sonuç ihtiyatlıdır. Fare dalları kayna
 koşuluyla, tanınmayan tuşlar ham koduyla görünür. Metin taraması sabit
 etiketleri ve ileti parçalarını da içerir. Kapı adı deneyin adresidir,
 o koşumun geçtiği anlamına gelmez.
+
+## A2 · İşler
+
+Kılavuzda 01–30, son on iş hata/iptal. İlk tarama 963 aday satır.
+Seçici f6a99864 üzerinde artık tam takım seçmiyor. A sonundaki
+`test_secili` QEMU'lu belge15 istediğinden etkin servis bitene ertelendi.

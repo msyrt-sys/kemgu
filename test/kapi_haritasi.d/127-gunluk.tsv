@@ -1,0 +1,5 @@
+tools/codex/envanter127.py	calistir_gunluk_konak127
+tests/drivers/mk/127-gunluk.mk	calistir_kapi_kayit calistir_kapi_kapsam
+tests/drivers/gunluk127/*	calistir_gunluk_konak127
+tests/qemu/gunluk127*	calistir_gunluk_masa127
+docs/drivers/codex127_*	calistir_belge_kapisi

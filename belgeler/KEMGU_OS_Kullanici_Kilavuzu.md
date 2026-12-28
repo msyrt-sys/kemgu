@@ -351,6 +351,83 @@ kalır. Temiz kapanış sayacı sıfırlar.
 Alt+F3 bildirim geçmişini açar. Oklar ve PgUp/PgDn listeyi kaydırır.
 Home ve End listenin başına veya sonuna gider. Esc paneli kapatır.
 
+**Otuz masaüstü alıştırması**
+
+Her işe Terminal 1 açıkken başlayın. Uygulamayı Alt+F1 ile menüden
+oklarla seçip Enter'a basın. Dosyalar'da bir yolun her parçasını da
+aynı şekilde açın. “Seç” son adın üzerinde durmak anlamına gelir.
+İstenen metni yazdıktan sonra Enter'a basın. Alt+F4 pencereyi kapatır.
+Düzenle ilk kayıtta ad sorar. Ctrl+Shift+S başka bir adla kaydeder.
+Var olan adı kullanırsanız bir kopya oluşturulmaz.
+
+Deneme imajında /ev/is içinde not.txt “eski eski”, asıl dosyalar
+ad.txt, git.txt ve sil.txt “örnek” içerir. /ev/yeni boştur.
+foto klasöründe a.png sağlam, b.png bozuktur. uzun.txt tek satırda
+8192 harf içerir. /ev/yaz.elf yalnız bu alıştırma için gelir.
+“Hata” işlerinde özgün dosyaları koruyun. Dosya adı geçmeyen
+işlerde belgeler değişmez. Dolu disk ve salt okunur kök sınamaları
+için deneme sürümü ilgili kayıt hatasını üretir.
+
+01. `Düzenle → çığ → Ctrl+S → /ev/yeni/ilk.txt` ile ilk dosyayı oluşturun, Kaydedildi iletisini ve çığ satırını doğrulayın.
+
+02. `Dosyalar → is/ad.txt seç → F6 → son.txt` ile adı değiştirin, İşlem tamamlandı iletisini ve son.txt içinde örnek satırını doğrulayın.
+
+03. `Dosyalar → is/git.txt seç → F6 → /ev/yeni/git.txt` ile taşıyın, İşlem tamamlandı iletisini ve hedefte örnek satırını doğrulayın.
+
+04. `Dosyalar → is/sil.txt seç → Delete → E → F7 → sil.txt seç → F8 → F7` ile çöpten dönün, listede sil.txt ve içinde örnek satırı kalsın.
+
+05. `Düzenle → ışık → Ctrl+S → /ev/yeni/çiçekli-günün-öyküsü.txt` ile uzun ad verin, Kaydedildi iletisini ve ışık satırını doğrulayın.
+
+06. `Dosyalar → is/not.txt → Ctrl+F → eski` ile arayın, Bulundu iletisini görün ve dosyayı değiştirmeyin.
+
+07. `Dosyalar → is/not.txt → Ctrl+H → eski → yeni → 2 → Ctrl+Z` ile iki sözcüğü değiştirip geri alın, ekranda ve diskte eski eski kalsın.
+
+08. `Dosyalar → is/not.txt → Ctrl+Shift+S → /ev/yeni/kopya.txt` ile farklı kaydedin, Kaydedildi iletisi görünsün ve iki dosyada da eski eski kalsın.
+
+09. `Düzenle → taslak → Alt+F4 → H` ile kapatmayı iptal edin, taslak ekranda kalsın ve dosya oluşmasın.
+
+10. `Terminal → calistir /ev/yaz.elf → Dosyalar → yeni/selam.txt` ile terminal çıktısını açın, ekranda ve dosyada merhaba okuyun.
+
+11. `Dosyalar → foto/a.png → +` ile resmi iki kat büyütün, ortadaki renkleri görün ve PNG değişmesin.
+
+12. `Ayarlar → F3 → Alt+F4 → Ayarlar` ile yeniden açın, Karşıt tema satırı görünsün ve ayar kaydedilsin.
+
+13. `Görev yöneticisi → F2` ile yükü izleyin, bellek grafiğinde 10 dk yazsın.
+
+14. `Terminal aç → Super+Sağ` adımlarını yedi kez yineleyin, sağ yarıda en üstte Terminal 8 görünsün.
+
+15. `Alt+F1 → altı uygulamayı sırayla aç ve Alt+F4 ile kapat` yolunu yalnız klavyeyle izleyin, Terminal 1 geri gelsin.
+
+16. `Menüye tıkla → altı uygulamayı sırayla aç ve çarpıyla kapat` yolunu yalnız fareyle izleyin, Terminal 1 geri gelsin.
+
+17. `Dosyalar → is/not.txt seç → F5 → /ev/yeni/yedek.txt` ile kopyalayın, İşlem tamamlandı iletisi ve iki dosyada eski eski görünsün.
+
+18. `Dosyalar → is → F2` ile görünümü değiştirin, not.txt yanında [F] görünsün.
+
+19. `Dosyalar → foto/a.png → + → 0` ile ölçeği sıfırlayın, özgün renkleri ve değişmemiş PNG dosyasını doğrulayın.
+
+20. `Terminal → yardim` ile komutları listeleyin, panonun iki kısayolunu okuyun.
+
+21. Hata · `Düzenle → veri → Ctrl+S → /ev/yeni/dolu.txt` ile dolu diske kaydetmeyi deneyin, yer açma uyarısı çıksın ve dosya oluşmasın.
+
+22. Hata · `Terminal → calistir /ev/yok.elf` ile olmayan dosyayı çalıştırın, bulunamadı iletisini görün.
+
+23. Hata · `Dosyalar → foto/b.png` ile bozuk resmi açın, Resim açılamadı iletisi görünsün ve dosya korunsun.
+
+24. Hata · `Dosyalar → foto/uzun.txt → End → Ctrl+G → 2` ile uzun satırın ötesine gitmeyi deneyin, Satır bulunamadı iletisi görünsün ve 8192 harf korunsun.
+
+25. Hata · `Düzenle → veri → Ctrl+S → /salt.txt` ile salt okunur köke yazmayı deneyin, uyarı çıksın ve dosya oluşmasın.
+
+26. Hata · `Düzenle → başka → Ctrl+S → /ev/is/not.txt` ile kayıtlı bir adı deneyin, çakışma uyarısı çıksın ve eski eski korunsun.
+
+27. Hata · `Düzenle → dene → Ctrl+S → /ev/yok/deneme.txt` ile olmayan dizine yazın, dizin uyarısı çıksın ve dosya oluşmasın.
+
+28. Hata · `Dosyalar → is/not.txt → Ctrl+F → armut` ile olmayan sözcüğü arayın, Bulunamadı iletisini ve değişmemiş dosyayı doğrulayın.
+
+29. Hata · `Terminal → cd /ev/yok` ile olmayan dizine geçin, dizin uyarısı çıksın ve konum değişmesin.
+
+30. Hata · `Düzenle → taslak → Esc → H` ile oturumdan çıkışı iptal edin, taslak ekranda kalsın ve dosya oluşmasın.
+
 ### Pencereli masaüstü
 
 Başlık çubuğundan tutup pencereyi sürükle. Super ve ok tuşuyla
