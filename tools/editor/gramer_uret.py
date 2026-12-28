@@ -48,8 +48,10 @@ def gramer():
         blok,
         {"name": "string.quoted.other.raw.kemgu", "begin": 'r(#*)"', "end": r'"\1'},
         esle("string.quoted.double", r'"(?:[^"\\\n]|\\.)*"'),
-        esle("string.quoted.single", r"'(?:[^'\\\n]|\\.)'"),
-        esle("invalid.illegal.string", r'"[^\n]*|\'[^\'\n]*\'?'),
+        esle("string.quoted.single", r"'(?:[^'\\\n]'|\\'(?!'))"),
+        esle("invalid.illegal.string", r'"[^\n]*|\'\\\'\'|\'[^\'\n]*\'?'),
+        esle("invalid.illegal.number", r"0[xX]_*(?![0-9A-Fa-f_])|0[bB]_*(?![01_])|0[oO]_*(?![0-7_])|"
+             r"[0-9][0-9_]*(?:\.(?!\.)[0-9_]*)?[eE](?:[+-]_*(?![0-9_])|_+(?![0-9_])|(?![0-9_+-]))"),
         esle("constant.numeric", r"0[xX][0-9A-Fa-f_]*|0[bB][01_]*|0[oO][0-7_]*|"
              r"[0-9][0-9_]*(?:\.(?!\.)[0-9_]*)?(?:[eE][+-]?[0-9_]*)?"),
     ]

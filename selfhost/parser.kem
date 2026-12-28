@@ -274,25 +274,35 @@ işlev op_emit(p: &değişken Ayr, kaynak: metin, pos: tam32, uz: tam32, satir: 
     eğer b0 == 59 { tok_ekle(p, "NOKTALI_VIRGUL", satir, sutun, pos, 1); ver 1; }
     tok_ekle(p, "HATALI", satir, sutun, pos, 1); ver 1;
 }
+// Önekten ya da `e`den sonra rakam yoksa (`0x`, `0b_`, `1e+`) sayı değildir: L013.
+işlev sayi_ekle(p: &değişken Ayr, kaynak: metin, tur: metin, satir: tam32, sutun: tam32, pos: tam32, bas: tam32, son: tam32) -> tam32 {
+    değişken i: tam32 = bas;
+    iken i < son {
+        eğer bayt(kaynak, i) != 95 { tok_ekle(p, tur, satir, sutun, pos, son - pos); ver son - pos; }
+        i = i + 1;
+    }
+    tok_ekle(p, "HATALI", satir, sutun, pos, son - pos); ver son - pos;
+}
 işlev sayi_emit(p: &değişken Ayr, kaynak: metin, pos: tam32, uz: tam32, satir: tam32, sutun: tam32) -> tam32 {
     değişken pp: tam32 = pos;
     değişken ondalik: tam32 = 0;
+    değişken us: tam32 = 0;   // üs rakamlarının başı
     eğer bayt(kaynak, pp) == 48 {
         değişken s: tam32 = ikinci_bayt(kaynak, pp + 1, uz);
         eğer (s == 120) veya (s == 88) {
             pp = pp + 2;
             iken (pp < uz) ve (hex_rakam_mi(bayt(kaynak, pp)) veya (bayt(kaynak, pp) == 95)) { pp = pp + 1; }
-            tok_ekle(p, "TAMSAYI", satir, sutun, pos, pp - pos); ver pp - pos;
+            ver sayi_ekle(p, kaynak, "TAMSAYI", satir, sutun, pos, pos + 2, pp);
         }
         eğer (s == 98) veya (s == 66) {
             pp = pp + 2;
             iken (pp < uz) ve ((bayt(kaynak, pp) == 48) veya (bayt(kaynak, pp) == 49) veya (bayt(kaynak, pp) == 95)) { pp = pp + 1; }
-            tok_ekle(p, "TAMSAYI", satir, sutun, pos, pp - pos); ver pp - pos;
+            ver sayi_ekle(p, kaynak, "TAMSAYI", satir, sutun, pos, pos + 2, pp);
         }
         eğer (s == 111) veya (s == 79) {
             pp = pp + 2;
             iken (pp < uz) ve (((bayt(kaynak, pp) >= 48) ve (bayt(kaynak, pp) <= 55)) veya (bayt(kaynak, pp) == 95)) { pp = pp + 1; }
-            tok_ekle(p, "TAMSAYI", satir, sutun, pos, pp - pos); ver pp - pos;
+            ver sayi_ekle(p, kaynak, "TAMSAYI", satir, sutun, pos, pos + 2, pp);
         }
     }
     iken (pp < uz) ve (rakam_mi(bayt(kaynak, pp)) veya (bayt(kaynak, pp) == 95)) { pp = pp + 1; }
@@ -307,8 +317,10 @@ işlev sayi_emit(p: &değişken Ayr, kaynak: metin, pos: tam32, uz: tam32, satir
         ondalik = 1;
         pp = pp + 1;
         eğer (pp < uz) ve ((bayt(kaynak, pp) == 43) veya (bayt(kaynak, pp) == 45)) { pp = pp + 1; }
+        us = pp;
         iken (pp < uz) ve (rakam_mi(bayt(kaynak, pp)) veya (bayt(kaynak, pp) == 95)) { pp = pp + 1; }
     }
+    eğer us > 0 { ver sayi_ekle(p, kaynak, "ONDALIK", satir, sutun, pos, us, pp); }
     eğer ondalik == 1 { tok_ekle(p, "ONDALIK", satir, sutun, pos, pp - pos); }
     değilse { tok_ekle(p, "TAMSAYI", satir, sutun, pos, pp - pos); }
     ver pp - pos;
@@ -320,7 +332,7 @@ işlev dize_emit(p: &değişken Ayr, kaynak: metin, pos: tam32, uz: tam32, satir
         değişken c: tam32 = bayt(kaynak, pp);
         eğer c == 34 { durum = 1; }
         değilse {
-            eğer c == 92 { pp = pp + 1; eğer pp < uz { pp = pp + 1; } }
+            eğer c == 92 { pp = pp + 1; eğer pp < uz { eğer satir_sonu_mu(kaynak, pp) == yanlış { pp = pp + 1; } } }
             değilse {
                 eğer satir_sonu_mu(kaynak, pp) { durum = 2; }
                 değilse { pp = pp + 1; }
@@ -336,14 +348,15 @@ işlev karakter_emit(p: &değişken Ayr, kaynak: metin, pos: tam32, uz: tam32, s
         eğer pp < uz { pp = pp + 1; }
         tok_ekle(p, "HATALI", satir, sutun, pos, pp - pos); ver pp - pos;
     }
-    eğer bayt(kaynak, pp) == 92 {
-        pp = pp + 1;
+    // Kaçış yoktur: `'\'` ters bölüdür, `'\n'` ve `'\''` iki karakterdir.
+    eğer (bayt(kaynak, pp) == 92) ve (ikinci_bayt(kaynak, pp + 1, uz) == 39) ve (ikinci_bayt(kaynak, pp + 2, uz) == 39) { pp = pp + 1; }
+    değişken cl: tam32 = utf8_uz(bayt(kaynak, pp));
+    eğer cl == 0 { cl = 1; }
+    değişken i: tam32 = 0;
+    iken i < cl { eğer pp < uz { pp = pp + 1; } i = i + 1; }
+    eğer (pp - pos > 2) ve (cl == 1) {
         eğer pp < uz { pp = pp + 1; }
-    } değilse {
-        değişken cl: tam32 = utf8_uz(bayt(kaynak, pp));
-        eğer cl == 0 { cl = 1; }
-        değişken i: tam32 = 0;
-        iken i < cl { eğer pp < uz { pp = pp + 1; } i = i + 1; }
+        tok_ekle(p, "HATALI", satir, sutun, pos, pp - pos); ver pp - pos;
     }
     eğer (pp >= uz) veya (bayt(kaynak, pp) != 39) {
         iken (pp < uz) ve (bayt(kaynak, pp) != 39) ve (satir_sonu_mu(kaynak, pp) == yanlış) { pp = pp + 1; }

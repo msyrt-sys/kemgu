@@ -245,26 +245,36 @@ işlev utf8_uz(b: tam32) -> tam32 {
     ver 0;
 }
 
+// Önekten ya da `e`den sonra rakam yoksa (`0x`, `0b_`, `1e+`) sayı değildir: L013.
+işlev sayi_ekle(kaynak: metin, tur: metin, satir: tam32, sutun: tam32, pos: tam32, bas: tam32, son: tam32) -> tam32 {
+    değişken i: tam32 = bas;
+    iken i < son {
+        eğer bayt(kaynak, i) != 95 { emit(tur, satir, sutun, pos, son - pos); ver son - pos; }
+        i = i + 1;
+    }
+    emit("HATALI", satir, sutun, pos, son - pos); ver son - pos;
+}
 // Sayı token'ı emit (C sayi_oku birebir) → tüketilen bayt. TAMSAYI veya ONDALIK.
 işlev sayi_emit(kaynak: metin, pos: tam32, uz: tam32, satir: tam32, sutun: tam32) -> tam32 {
     değişken p: tam32 = pos;
     değişken ondalik: tam32 = 0;
+    değişken us: tam32 = 0;   // üs rakamlarının başı
     eğer bayt(kaynak, p) == 48 {                             // '0' → prefix?
         değişken s: tam32 = ikinci_bayt(kaynak, p + 1, uz);
         eğer (s == 120) veya (s == 88) {                    // 0x 0X (erken return)
             p = p + 2;
             iken (p < uz) ve (hex_rakam_mi(bayt(kaynak, p)) veya (bayt(kaynak, p) == 95)) { p = p + 1; }
-            emit("TAMSAYI", satir, sutun, pos, p - pos); ver p - pos;
+            ver sayi_ekle(kaynak, "TAMSAYI", satir, sutun, pos, pos + 2, p);
         }
         eğer (s == 98) veya (s == 66) {                     // 0b 0B
             p = p + 2;
             iken (p < uz) ve ((bayt(kaynak, p) == 48) veya (bayt(kaynak, p) == 49) veya (bayt(kaynak, p) == 95)) { p = p + 1; }
-            emit("TAMSAYI", satir, sutun, pos, p - pos); ver p - pos;
+            ver sayi_ekle(kaynak, "TAMSAYI", satir, sutun, pos, pos + 2, p);
         }
         eğer (s == 111) veya (s == 79) {                    // 0o 0O
             p = p + 2;
             iken (p < uz) ve (((bayt(kaynak, p) >= 48) ve (bayt(kaynak, p) <= 55)) veya (bayt(kaynak, p) == 95)) { p = p + 1; }
-            emit("TAMSAYI", satir, sutun, pos, p - pos); ver p - pos;
+            ver sayi_ekle(kaynak, "TAMSAYI", satir, sutun, pos, pos + 2, p);
         }
     }
     iken (p < uz) ve (rakam_mi(bayt(kaynak, p)) veya (bayt(kaynak, p) == 95)) { p = p + 1; }  // ondalık gövde
@@ -279,8 +289,10 @@ işlev sayi_emit(kaynak: metin, pos: tam32, uz: tam32, satir: tam32, sutun: tam3
         ondalik = 1;
         p = p + 1;
         eğer (p < uz) ve ((bayt(kaynak, p) == 43) veya (bayt(kaynak, p) == 45)) { p = p + 1; }  // ±
+        us = p;
         iken (p < uz) ve (rakam_mi(bayt(kaynak, p)) veya (bayt(kaynak, p) == 95)) { p = p + 1; }
     }
+    eğer us > 0 { ver sayi_ekle(kaynak, "ONDALIK", satir, sutun, pos, us, p); }
     eğer ondalik == 1 { emit("ONDALIK", satir, sutun, pos, p - pos); }
     değilse { emit("TAMSAYI", satir, sutun, pos, p - pos); }
     ver p - pos;
@@ -298,7 +310,7 @@ işlev dize_emit(kaynak: metin, pos: tam32, uz: tam32, satir: tam32, sutun: tam3
         değilse {
             eğer c == 92 {                                 // \ → \ + 1 (escape ham)
                 p = p + 1;
-                eğer p < uz { p = p + 1; }
+                eğer p < uz { eğer satir_sonu_mu(kaynak, p) == yanlış { p = p + 1; } }   // satır sonunu atlatmaz
             } değilse {
                 eğer satir_sonu_mu(kaynak, p) { durum = 2; }                // \n → L014
                 değilse { p = p + 1; }
@@ -316,14 +328,15 @@ işlev karakter_emit(kaynak: metin, pos: tam32, uz: tam32, satir: tam32, sutun: 
         eğer p < uz { p = p + 1; }
         emit("HATALI", satir, sutun, pos, p - pos); ver p - pos;
     }
-    eğer bayt(kaynak, p) == 92 {                            // \ escape (ham, +1)
-        p = p + 1;
+    // Kaçış yoktur: `'\'` ters bölüdür, `'\n'` ve `'\''` iki karakterdir.
+    eğer (bayt(kaynak, p) == 92) ve (ikinci_bayt(kaynak, p + 1, uz) == 39) ve (ikinci_bayt(kaynak, p + 2, uz) == 39) { p = p + 1; }
+    değişken cl: tam32 = utf8_uz(bayt(kaynak, p));
+    eğer cl == 0 { cl = 1; }
+    değişken i: tam32 = 0;
+    iken i < cl { eğer p < uz { p = p + 1; } i = i + 1; }
+    eğer (p - pos > 2) ve (cl == 1) {
         eğer p < uz { p = p + 1; }
-    } değilse {                                             // tek UTF-8 karakter
-        değişken cl: tam32 = utf8_uz(bayt(kaynak, p));
-        eğer cl == 0 { cl = 1; }
-        değişken i: tam32 = 0;
-        iken i < cl { eğer p < uz { p = p + 1; } i = i + 1; }
+        emit("HATALI", satir, sutun, pos, p - pos); ver p - pos;
     }
     eğer (p >= uz) veya (bayt(kaynak, p) != 39) {           // kapanış ' yok → L010
         iken (p < uz) ve (bayt(kaynak, p) != 39) ve (satir_sonu_mu(kaynak, p) == yanlış) { p = p + 1; }

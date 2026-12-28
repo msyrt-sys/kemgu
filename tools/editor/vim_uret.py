@@ -24,7 +24,7 @@ def vim():
         r'syntax match kemguNumber /\<\%(0[xX][0-9a-fA-F_]*\|0[bB][01_]*\|0[oO][0-7_]*\|[0-9][0-9_]*\%(\.\.\@![0-9_]*\)\?\%([eE][+-]\?[0-9_]*\)\?\)/',
         r'syntax region kemguString start=/"/ skip=/\\./ end=/"/ oneline',
         r'syntax region kemguString start=/\<r\z(#*\)"/ end=/"\z1/',
-        r"syntax match kemguCharacter /'\%(\\.\|[^'\\]\)'/",
+        r"syntax match kemguCharacter /'\%([^'\\]'\|\\''\@!\)/",
         r'syntax match kemguComment +//.*$+',
         r'syntax region kemguBlock start=+/\*+ end=+\*/+ contains=kemguBlock',
         'highlight default link kemguBlock Comment',

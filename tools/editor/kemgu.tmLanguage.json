@@ -23,11 +23,15 @@
     },
     {
       "name": "string.quoted.single.kemgu",
-      "match": "'(?:[^'\\\\\\n]|\\\\.)'"
+      "match": "'(?:[^'\\\\\\n]'|\\\\'(?!'))"
     },
     {
       "name": "invalid.illegal.string.kemgu",
-      "match": "\"[^\\n]*|\\'[^\\'\\n]*\\'?"
+      "match": "\"[^\\n]*|\\'\\\\\\'\\'|\\'[^\\'\\n]*\\'?"
+    },
+    {
+      "name": "invalid.illegal.number.kemgu",
+      "match": "0[xX]_*(?![0-9A-Fa-f_])|0[bB]_*(?![01_])|0[oO]_*(?![0-7_])|[0-9][0-9_]*(?:\\.(?!\\.)[0-9_]*)?[eE](?:[+-]_*(?![0-9_])|_+(?![0-9_])|(?![0-9_+-]))"
     },
     {
       "name": "constant.numeric.kemgu",

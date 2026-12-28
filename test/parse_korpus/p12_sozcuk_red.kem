@@ -1,0 +1,4 @@
+işlev a() -> tam32 { ver 0x; }
+işlev b() -> karakter { ver '\n'; }
+işlev c() -> karakter { ver '\''; }
+işlev e() -> tam32 { ver 1e+; }

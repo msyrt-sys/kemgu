@@ -1,0 +1,5 @@
+// Ters bölü karakteri; önekli ve üslü sayılar.
+işlev a() -> karakter { ver '\'; }
+işlev b() -> metin { ver "a\"b"; }
+işlev c() -> tam32 { ver 0x_F + 0b1_ + 0o7; }
+işlev d() -> kesirli64 { ver 1e1_0 + 2.5E-3; }

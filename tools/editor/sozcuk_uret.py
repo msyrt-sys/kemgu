@@ -40,7 +40,7 @@ def uret():
     imler = string.punctuation.translate(str.maketrans("", "", "_'\""))
     aday = [*imler, *(a+b for a in imler for b in imler if a+b not in ("//", "/*")), "..."]
     simgeler = {k: v for k, v in olc(aday) if v != "HATALI"}
-    ornek = ["0xA_B", "0b10", "0o17", "1_000", "1.2e-3", "2.", "'ş'", r"'\n'",
+    ornek = ["0xA_B", "0b10", "0o17", "1_000", "1.2e-3", "2.", "'ş'", r"'\'", r"'\n'", "0x",
              r'"a\"b"', 'r"a"', 'r##"a"#"##', '// yorum', '/* a /* b */ c */', '@', '#']
     return {"anahtar": anahtar, "tipler": tipler,
             "simgeler": simgeler, "ornekler": dict(olc(ornek)),
