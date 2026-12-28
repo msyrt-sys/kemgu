@@ -8,7 +8,7 @@ import time
 
 
 def bellek():
-    if not Path("/proc/meminfo").is_file():
+    if not Path('/proc/meminfo').is_file():
         return
     while int(re.search(r'MemAvailable:\s+(\d+)', Path('/proc/meminfo').read_text())[1]) < 10485760:
         time.sleep(5)
@@ -44,7 +44,6 @@ def tara(derleyici, hedef, taban):
 
 
 
-ORNEK = Path('docs/drivers/codex123')
 KORPUS = Path('test/tani_korpus123')
 
 
@@ -103,9 +102,75 @@ def ornekler(derleyici, oneriler):
             isaret = {'iki': 'â', 'uc': '€', 'dort': '🙂', 'ardisik': 'â🙂€', 'ascii': '$', 'dogru': ''}
             satirlar = [s for s in h.splitlines() if s.startswith('hata[L013]')]
             iste(''.join(s[-1] for s in satirlar) == isaret[ad], yol)
+        if no == '4':
+            iste(kabul or 'hata[T002]' in h, yol)
+            aday = {'degistir': 'sayım', 'sil': 'sayım', 'ekle': 'sayım',
+                    'turkce': 'işlem', 'islev': 'hesapla'}
+            oneri = re.findall(r'`(\w+)` mi demek istediniz\?', h)
+            iste(oneri == ([aday[ad]] if ad in aday else []), yol)
     iste(len([ad for n, ad in liste if ad.startswith('karisik')]) == 12, 'karışık')
     iste(set(oneriler) <= {n for n, _ in liste}, "öneri numaraları")
     print(f'TANI123 OK {len(liste)} örnek')
+
+
+
+def boz(derleyici, taban):
+    """Kabul edilmiş bağımsız korpus dosyalarında her yerel adın son kullanımını boz."""
+    import tempfile
+    say = onerilen = yanlis = 0
+    kucult = str.maketrans('ışğüöçİŞĞÜÖÇ', 'isguocISGUOC')
+    with tempfile.TemporaryDirectory(dir='build') as dizin:
+        f = Path(dizin) / 'boz.kem'
+        for yol, (dok, _) in sorted(taban.items()):
+            if not yol.startswith('test/cg_korpus/') or dok != 'OK\n':
+                continue
+            s = Path(yol).read_text(encoding='utf-8')
+            if re.search(r'\bkullan\b', s):
+                continue
+            adlar = sorted(set(re.findall(r'\bdeğişken\s+([^\W\d]\w{3,})\b', s)))
+            for ad in adlar:
+                yer = list(re.finditer(rf'(?<![.:])\b{re.escape(ad)}\b', s))
+                if len(yer) < 2:
+                    continue
+                m = yer[-1]
+                bas = ad.translate(kucult)
+                for bozuk in [bas + 'z', bas[:-1] + ('z' if bas[-1] != 'z' else 'y'), bas[:-1]]:
+                    if len(bozuk) < 4 or re.search(rf'\b{bozuk}\b', s):
+                        continue
+                    f.write_text(s[:m.start()] + bozuk + s[m.end():], encoding='utf-8', newline='')
+                    sat = s.count('\n', 0, m.start()) + 1
+                    sut = len(s[:m.start()].split('\n')[-1].encode()) + 1
+                    if f'T002\t{sat}\t{sut}\n' not in dokum(derleyici, f)[0]:
+                        continue
+                    h = denetle(derleyici, f, False)
+                    say += 1
+                    aday = re.search(rf'hata\[T002\]: [^\n]*: {bozuk}\n  `(\w+)` mi demek istediniz\?', h)
+                    if aday:
+                        onerilen += 1
+                        if aday[1] != ad:
+                            yanlis += 1
+                            print(yol, sat, ad, bozuk, aday[1])
+    iste(say and onerilen, 'bozma')
+    print(f'{say} T002, {onerilen} öneri, {yanlis} yanlış, %{100 * yanlis / onerilen:.2f}')
+
+
+def kapsam(derleyici, taban):
+    say = bilinen = korpus = cift = 0
+    for yol, (dok, _) in taban.items():
+        if not re.search(r'^T001\t', dok, re.M):
+            continue
+        h = denetle(derleyici, yol, False)
+        for ileti in re.findall(r'^hata\[T001\]: (.*)$', h, re.M):
+            iste('?' not in ileti, yol)
+            var = 'beklenen ' in ileti and ', bulunan ' in ileti
+            say += 1
+            bilinen += var
+            if yol.startswith('test/check_korpus/'):
+                korpus += 1
+                cift += var
+            print(yol, ileti, sep='\t')
+    iste(cift > 0, 'T001')
+    print(f'T001 tümü {bilinen}/{say}, check_korpus {cift}/{korpus}')
 
 
 if __name__ == '__main__':
@@ -115,8 +180,14 @@ if __name__ == '__main__':
     p.add_argument('--ornekler', action='store_true')
     p.add_argument('--oneri', nargs='+', default=[])
     p.add_argument('--taban', type=Path)
+    p.add_argument('--boz', action='store_true')
+    p.add_argument('--kapsam', action='store_true')
     a = p.parse_args()
-    if a.ornekler:
+    if a.boz or a.kapsam:
+        if not a.taban:
+            p.error('--taban gerekli')
+        (boz if a.boz else kapsam)(a.derleyici, json.loads(a.taban.read_text(encoding='utf-8')))
+    elif a.ornekler:
         ornekler(a.derleyici, a.oneri)
     elif a.hedef:
         tara(a.derleyici, a.hedef, a.taban)

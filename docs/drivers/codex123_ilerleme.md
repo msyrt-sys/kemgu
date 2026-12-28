@@ -19,3 +19,6 @@ tahliye, x86_heap_bagla ve `--check --mimari x86_64-none --tahliye` ile birleşi
   kararlar doğrulandı. Yamasız denetim sırasıyla alan ve ardışık UTF-8 örneklerinde kırmızı.
   Tabanın dört L013 dosyasından yalnız m2_03_karisik sayısı değişti. A sonrası kayıt,
   kapsam (631/631), belge ve bağ kapıları geçti.
+- 17.24 · B4 · 4.846 döküm ve iki IR eşit. 292 bozma, 231 doğru öneri, yanlış yok.
+  Uzak ad kontrolünde ayrılmış sözcük P046 üretti. Sıradan ada geçildi ve T002 şartı
+  eklendi. 55 örnek geçti, yamasız karşı deneme degistir örneğinde rc=1.
