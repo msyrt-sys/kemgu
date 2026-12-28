@@ -101,8 +101,9 @@ def main():
         d = Path(d)
         (d/'girdi').write_text(''.join(f'{p}\n{s}\n' for p, s, _ in ornek), encoding='utf-8')
         kemgu = next(k for k in (Path('build/kemgu'), Path('build/kemgu.exe')) if k.exists())
+        (d/'kosucu.kem').write_bytes(Path('test/regex_kahin/kosucu.kem.in').read_bytes())
         with (d/'k.ll').open('wb') as f:
-            subprocess.run([kemgu, '--llvm', 'test/regex_kahin/kosucu.kem'], stdout=f, check=True)
+            subprocess.run([kemgu, '--llvm', d/'kosucu.kem'], stdout=f, check=True)
         subprocess.run(['clang', '-w', '-O1', '-x', 'ir', d/'k.ll', '-x', 'none', 'runtime/kdl_runtime.c', '-lm',
                         '-lpthread', '-o', d/'k.exe'], check=True)
         r = subprocess.run([d/'k.exe', d/'girdi'], stdout=subprocess.PIPE, timeout=300)
