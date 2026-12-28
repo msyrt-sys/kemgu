@@ -1,0 +1,19 @@
+// [D-1276] Kurucu alıcının yükü `uygula` hedefine uymalı: 10-16. Sessizce kabul ediliyor, 4 baytlık yük 8 bayt okunuyordu.
+yapı G<T> { genel v: T; }
+özellik Ok { işlev u(&kendin) -> tam64; }
+uygula Ok için sonuç<tam8, tam8> { işlev u(&kendin) -> tam64 { ver 1; } }
+uygula Ok için seçimlik<tam64> { işlev u(&kendin) -> tam64 { ver 1; } }
+uygula Ok için Dizi<dtam8> { işlev u(&kendin) -> tam64 { ver 1; } }
+uygula Ok için G<tam32> { işlev u(&kendin) -> tam64 { ver 1; } }
+işlev main() -> tam32 {
+    değişken d: tam32 = 5;
+    değişken a = tamam(300).u();
+    değişken b = değer("a").u();
+    değişken c = değer(1.5).u();
+    değişken e = [1, 300].u();
+    değişken f = G { v: 8589934593 }.u();
+    değişken g = değer(d).u();
+    değişken h = tamam("a").u();
+    değişken i = tamam(5).u() + değer(8589934593).u() + [1, 200].u() + G { v: d }.u();   // geçerli
+    ver 0;
+}
