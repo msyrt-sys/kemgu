@@ -17,8 +17,10 @@
 // BEDELİ AÇIK: GERİ-REFERANS (`\1`) DESTEKLENMEZ — çünkü geri-referans zaten
 // geri izlemeyi ZORUNLU KILAN şeydir. Bu bir eksiklik değil, bilinçli takas.
 //
-// OLMAYANLAR (dürüstçe): geri-referans · tembel niceleyiciler (`*?`)
-// · `\D \W \S`. Geri-referans ve tembel niceleyici GERİ İZLEME gerektirir,
+// Arama metinde TEK geçiştir (D-1322): süre O(n·m), bellek metinden bağımsız olarak O(m).
+//
+// OLMAYANLAR (dürüstçe): geri-referans · tembel niceleyiciler (`*?` `hata` döner)
+// · sınıf içinde `[\D]`. Geri-referans ve tembel niceleyici GERİ İZLEME gerektirir,
 // yani yukarıdaki ReDoS bağışıklığını çöpe atardı — bilinçli takas.
 //
 // [D-463] YAKALAMA GRUPLARI VAR: `ara_gruplar` + `grup_metin` + `grup_sayisi`.
@@ -47,6 +49,8 @@
 // kat büyütür; sınırsız bırakmak `a{1000000}` ile belleği tüketirdi. Sessizce
 // kırpmak yerine AÇIK HATA verilir — kullanıcı ne olduğunu bilmeli.
 sabit RX_TEKRAR_AZAMI: tam32 = 1000;
+sabit RX_DERINLIK_AZAMI: tam32 = 128;    // iç içe grup
+sabit RX_KOMUT_AZAMI: tam32 = 65536;     // açılmış desenin komut sayısı; aşan desen `hata` döner
 
 // ---- Komut kodları (Pike VM) ------------------------------------------------
 // 0 KAR   : a = kod noktası
@@ -76,8 +80,9 @@ genel yapı Regex {
 
 // Ayrıştırma durumu: desen + konum.
 yapı RxAyr {
-    desen: metin;
+    desen: Dizi<tam8>;
     poz: tam32;
+    derinlik: tam32;   // açık grup sayısı
     hatali: mantıksal;
     mesaj: metin;
     // Karakter sınıfları AYRIŞTIRMA sırasında toplanır; `derle` sonunda
@@ -103,34 +108,35 @@ genel yapı Eslesme {
 // UTF-8 okuma. `metin_bayt` İŞARETLİ `tam8` döner → 0..255'e çevirmek şart
 // (stdlib/metin.kem'deki `karakter_sayisi` ile aynı idiom).
 // -----------------------------------------------------------------------------
-işlev rx_bayt(s: metin, i: tam32) -> tam32 {
-    değişken u: tam32 = metin_bayt(s, i) olarak tam32;
-    eğer u < 0 { u = u + 256; }
+işlev rx_bayt(b: Dizi<tam8>, i: tam32) -> tam32 { ver (b[i] olarak tam32) & 255; }
+
+// `i` konumundaki kod noktasının BAYT uzunluğu. Eksik ya da bozuk dizi tek bayttır: eşleşme metnin dışına taşmaz.
+işlev rx_cp_uzunluk(b: Dizi<tam8>, i: tam32) -> tam32 {
+    değişken b0: tam32 = rx_bayt(b, i);
+    değişken u: tam32 = 1;
+    eğer b0 >= 194 { u = 2; }
+    eğer b0 >= 224 { u = 3; }
+    eğer b0 >= 240 { u = 4; }
+    eğer (b0 >= 245) veya (i + u > dizi_boyut(b)) { ver 1; }
+    değişken k: tam32 = 1;
+    iken k < u {
+        eğer (rx_bayt(b, i + k) & 192) != 128 { ver 1; }
+        k = k + 1;
+    }
     ver u;
 }
 
-// `i` konumundaki kod noktasını çöz. Dönüş: kod noktası.
-işlev rx_cp(s: metin, i: tam32) -> tam32 {
-    değişken b0: tam32 = rx_bayt(s, i);
+// `i` konumunda `u` baytlık kod noktasını çöz. Bozuk bayt U+FFFD sayılır.
+işlev rx_cp(b: Dizi<tam8>, i: tam32, u: tam32) -> tam32 {
+    değişken b0: tam32 = rx_bayt(b, i);
     eğer b0 < 128 { ver b0; }
-    eğer b0 >= 240 {
-        ver ((b0 - 240) * 262144) + ((rx_bayt(s, i+1) - 128) * 4096)
-          + ((rx_bayt(s, i+2) - 128) * 64) + (rx_bayt(s, i+3) - 128);
+    eğer u == 2 { ver (b0 - 192) * 64 + rx_bayt(b, i + 1) - 128; }
+    eğer u == 3 { ver (b0 - 224) * 4096 + (rx_bayt(b, i + 1) - 128) * 64 + rx_bayt(b, i + 2) - 128; }
+    eğer u == 4 {
+        ver (b0 - 240) * 262144 + (rx_bayt(b, i + 1) - 128) * 4096 + (rx_bayt(b, i + 2) - 128) * 64
+          + rx_bayt(b, i + 3) - 128;
     }
-    eğer b0 >= 224 {
-        ver ((b0 - 224) * 4096) + ((rx_bayt(s, i+1) - 128) * 64)
-          + (rx_bayt(s, i+2) - 128);
-    }
-    ver ((b0 - 192) * 64) + (rx_bayt(s, i+1) - 128);
-}
-
-// `i` konumundaki kod noktasının BAYT uzunluğu.
-işlev rx_cp_uzunluk(s: metin, i: tam32) -> tam32 {
-    değişken b0: tam32 = rx_bayt(s, i);
-    eğer b0 >= 240 { ver 4; }
-    eğer b0 >= 224 { ver 3; }
-    eğer b0 >= 192 { ver 2; }
-    ver 1;
+    ver 65533;
 }
 
 // -----------------------------------------------------------------------------
@@ -156,15 +162,17 @@ işlev rx_cp_uzunluk(s: metin, i: tam32) -> tam32 {
 }
 
 işlev rx_bitti(a: &değişken RxAyr) -> mantıksal {
-    ver a.poz >= metin_uzunluk(a.desen);
+    ver a.poz >= dizi_boyut(a.desen);
 }
 işlev rx_bak(a: &değişken RxAyr) -> tam32 {
     eğer rx_bitti(a) { ver 0 - 1; }
-    ver rx_cp(a.desen, a.poz);
+    ver rx_cp(a.desen, a.poz, rx_cp_uzunluk(a.desen, a.poz));
 }
 işlev rx_ilerle(a: &değişken RxAyr) -> tam32 {
-    değişken c: tam32 = rx_bak(a);
-    a.poz = a.poz + rx_cp_uzunluk(a.desen, a.poz);
+    eğer rx_bitti(a) { ver 0 - 1; }
+    değişken u: tam32 = rx_cp_uzunluk(a.desen, a.poz);
+    değişken c: tam32 = rx_cp(a.desen, a.poz, u);
+    a.poz = a.poz + u;
     ver c;
 }
 işlev rx_hata(a: &değişken RxAyr, m: metin) -> tam32 {
@@ -187,9 +195,6 @@ işlev rx_hata(a: &değişken RxAyr, m: metin) -> tam32 {
 işlev rx_kacis(a: &değişken RxAyr) -> RxDugum {
     eğer rx_bitti(a) { rx_hata(a,"desen ters bolu ile bitti"); ver RxDugum::Bosluk; }
     değişken c: tam32 = rx_ilerle(a);
-    eğer c == 110 { ver RxDugum::Kar(10); }   // \n
-    eğer c == 116 { ver RxDugum::Kar(9); }    // \t
-    eğer c == 114 { ver RxDugum::Kar(13); }   // \r
     // \d \w \s: hazır sınıflar. Ters çevrilmişleri (\D \W \S) V1'de YOK —
     // eklemek kolay ama ölçülmemiş bir şeyi "destekleniyor" diye yazmam.
     eğer c == 100 { ver RxDugum::Sinif(rx_hazir_sinif(a, 0, 0)); }   // \d
@@ -201,7 +206,15 @@ işlev rx_kacis(a: &değişken RxAyr) -> RxDugum {
     eğer c == 87 { ver RxDugum::Sinif(rx_hazir_sinif(a, 1, 1)); }    // \W
     eğer c == 83 { ver RxDugum::Sinif(rx_hazir_sinif(a, 2, 1)); }    // \S
     // Diğer her şey KENDİSİ: \. \* \[ \ \( ...
-    ver RxDugum::Kar(c);
+    ver RxDugum::Kar(rx_kacis_kar(c));
+}
+
+// `\` ardından gelen harfin karakter değeri; sınıf içinde ve dışında aynı.
+işlev rx_kacis_kar(c: tam32) -> tam32 {
+    eğer c == 110 { ver 10; }   // \n
+    eğer c == 116 { ver 9; }    // \t
+    eğer c == 114 { ver 13; }   // \r
+    ver c;
 }
 
 // Hazır sınıf kaydet (0=\d 1=\w 2=\s) ve indeksini döndür.
@@ -212,6 +225,15 @@ işlev rx_kacis(a: &değişken RxAyr) -> RxDugum {
 // parametre olduğu görüldü.
 işlev rx_hazir_sinif(a: &değişken RxAyr, tur: tam32, ters: tam32) -> tam32 {
     değişken bas: tam32 = dizi_boyut(a.cr_alt);
+    rx_hazir_araliklar(a, tur);
+    değişken adet: tam32 = dizi_boyut(a.cr_alt) - bas;
+    dizi_ekle(a.cls_bas, bas);
+    dizi_ekle(a.cls_adet, adet);
+    dizi_ekle(a.cls_ters, ters);   // [D-472]
+    ver dizi_boyut(a.cls_bas) - 1;
+}
+
+işlev rx_hazir_araliklar(a: &değişken RxAyr, tur: tam32) {
     eğer tur == 0 {
         dizi_ekle(a.cr_alt, 48); dizi_ekle(a.cr_ust, 57);
     }
@@ -225,11 +247,19 @@ işlev rx_hazir_sinif(a: &değişken RxAyr, tur: tam32, ters: tam32) -> tam32 {
         dizi_ekle(a.cr_alt, 32); dizi_ekle(a.cr_ust, 32);
         dizi_ekle(a.cr_alt, 9);  dizi_ekle(a.cr_ust, 13);
     }
-    değişken adet: tam32 = dizi_boyut(a.cr_alt) - bas;
-    dizi_ekle(a.cls_bas, bas);
-    dizi_ekle(a.cls_adet, adet);
-    dizi_ekle(a.cls_ters, ters);   // [D-472]
-    ver dizi_boyut(a.cls_bas) - 1;
+}
+
+// Sınıfın bir ucunu oku. Dönüş: karakter; `\d` `\w` `\s` ise -2 - tür (0, 1, 2).
+işlev rx_sinif_ucu(a: &değişken RxAyr) -> tam32 {
+    değişken c: tam32 = rx_ilerle(a);
+    eğer c != 92 { ver c; }
+    eğer rx_bitti(a) { rx_hata(a, "sinif icinde yarim kacis"); ver 0; }
+    c = rx_ilerle(a);
+    eğer c == 100 { ver 0 - 2; }
+    eğer c == 119 { ver 0 - 3; }
+    eğer c == 115 { ver 0 - 4; }
+    eğer c == 68 veya c == 87 veya c == 83 { rx_hata(a, "sinif icinde ters hazir sinif desteklenmiyor"); }
+    ver rx_kacis_kar(c);
 }
 
 // `[` görüldükten SONRA çağrılır; `]`e kadar okur.
@@ -246,25 +276,24 @@ işlev rx_sinif(a: &değişken RxAyr) -> RxDugum {
             değişken c: tam32 = rx_bak(a);
             eğer c == 93 ve ilk == yanlış { rx_ilerle(a); kapandi = doğru; }
             değilse {
-                rx_ilerle(a);
-                eğer c == 92 {
-                    // Sınıf içinde kaçış: yalnız KARAKTER kaçışları anlamlı.
-                    eğer rx_bitti(a) { rx_hata(a,"sinif icinde yarim kacis"); }
-                    değilse { c = rx_ilerle(a); }
-                }
-                // Aralık mı? `a-z` — ama `-` SON konumdaysa literaldir.
-                değişken alt: tam32 = c;
-                değişken ust: tam32 = c;
+                değişken alt: tam32 = rx_sinif_ucu(a);
+                değişken ust: tam32 = alt;
+                // Aralık mı? `a-z`; `-` SON konumdaysa literaldir.
+                değişken kaydet: tam32 = a.poz;
                 eğer rx_bak(a) == 45 {
-                    // `-`den sonra `]` geliyorsa `-` literaldir.
-                    değişken kaydet: tam32 = a.poz;
                     rx_ilerle(a);
                     eğer rx_bitti(a) veya rx_bak(a) == 93 { a.poz = kaydet; }
-                    değilse { ust = rx_ilerle(a); }
+                    değilse {
+                        ust = rx_sinif_ucu(a);
+                        eğer alt < 0 veya ust < 0 { rx_hata(a, "aralik ucunda hazir sinif"); }
+                    }
                 }
-                eğer ust < alt { rx_hata(a,"ters karakter araligi"); }
-                dizi_ekle(a.cr_alt, alt);
-                dizi_ekle(a.cr_ust, ust);
+                eğer alt < -1 { rx_hazir_araliklar(a, 0 - 2 - alt); }
+                değilse {
+                    eğer ust < alt { rx_hata(a,"ters karakter araligi"); }
+                    dizi_ekle(a.cr_alt, alt);
+                    dizi_ekle(a.cr_ust, ust);
+                }
                 ilk = yanlış;
             }
         }
@@ -288,7 +317,14 @@ işlev rx_atom(a: &değişken RxAyr) -> RxDugum {
         // geleneği açılış parantezi sırasıdır ve kullanıcı beklentisi budur.
         a.grup_say = a.grup_say + 1;
         değişken no: tam32 = a.grup_say;
+        eğer a.derinlik >= RX_DERINLIK_AZAMI {
+            rx_hata(a, "ic ice grup cok derin");
+            a.poz = dizi_boyut(a.desen);
+            ver RxDugum::Bosluk;
+        }
+        a.derinlik = a.derinlik + 1;
         değişken ic: RxDugum = rx_alt(a);
+        a.derinlik = a.derinlik - 1;
         eğer rx_bak(a) != 41 { rx_hata(a,"kapanmamis grup"); }
         değilse { rx_ilerle(a); }
         değişken kutu: Dizi<RxDugum> = [];
@@ -315,8 +351,15 @@ işlev rx_atom(a: &değişken RxAyr) -> RxDugum {
 işlev rx_nicelik(a: &değişken RxAyr) -> RxDugum {
     değişken d: RxDugum = rx_atom(a);
     değişken devam: mantıksal = doğru;
+    değişken kat: tam32 = 0;
     iken devam {
         değişken c: tam32 = rx_bak(a);
+        // `a*?` başka motorlarda tembel niceleyicidir; burada sessizce açgözlü saymak yanıltırdı.
+        eğer c == 63 ve kat > 0 { rx_hata(a, "tembel niceleyici desteklenmiyor"); }
+        eğer c == 42 veya c == 43 veya c == 63 veya c == 123 {
+            kat = kat + 1;
+            eğer kat > 16 { rx_hata(a, "cok fazla niceleyici"); a.poz = dizi_boyut(a.desen); ver d; }
+        }
         eğer c == 42 { rx_ilerle(a); değişken k1: Dizi<RxDugum> = []; dizi_ekle(k1, d); d = RxDugum::Yildiz(k1); }
         değilse { eğer c == 43 { rx_ilerle(a); değişken k2: Dizi<RxDugum> = []; dizi_ekle(k2, d); d = RxDugum::Arti(k2); }
         değilse { eğer c == 63 { rx_ilerle(a); değişken k3: Dizi<RxDugum> = []; dizi_ekle(k3, d); d = RxDugum::Opsiyon(k3); }
@@ -341,6 +384,8 @@ işlev rx_nicelik(a: &değişken RxAyr) -> RxDugum {
 // destekli, yani kopyalar aynı çocuk dizisini PAYLAŞIR. Derleyici AST'yi
 // yalnız OKUDUĞU için bu güvenlidir (mutasyon yok) — ama ileride AST üzerinde
 // dönüşüm yapılırsa bu varsayım KIRILIR.
+işlev rx_bos_mu(d: RxDugum) -> mantıksal { eşleş d { RxDugum::Bosluk => { ver doğru; } _ => { ver yanlış; } } }
+
 işlev rx_tekrar(a: &değişken RxAyr, d: RxDugum) -> RxDugum {
     rx_ilerle(a);   // `{`
     değişken n: tam32 = 0;
@@ -364,6 +409,8 @@ işlev rx_tekrar(a: &değişken RxAyr, d: RxDugum) -> RxDugum {
     eğer (ustsuz == yanlış) ve (m > RX_TEKRAR_AZAMI) { rx_hata(a, "{n,m} ust siniri cok buyuk"); ver d; }
     eğer (ustsuz == yanlış) ve (m < n) { rx_hata(a, "{n,m} icinde m < n"); ver d; }
 
+    // Boşun tekrarı boştur: komut üretmeyen iç içe tekrarlar sınırsız iş yapmasın.
+    eğer rx_bos_mu(d) veya (m == 0 ve ustsuz == yanlış) { ver RxDugum::Bosluk; }
     değişken parcalar: Dizi<RxDugum> = [];
     değişken i: tam32 = 0;
     iken i < n { dizi_ekle(parcalar, d); i = i + 1; }
@@ -436,6 +483,7 @@ işlev rx_yay(r: &değişken Regex, op: tam32, a: tam32, b: tam32) -> tam32 {
 }
 
 işlev rx_derle_dugum(r: &değişken Regex, d: RxDugum) -> tam32 {
+    eğer dizi_boyut(r.op) > RX_KOMUT_AZAMI { ver 0; }   // `derle` hata döner
     eşleş d {
         RxDugum::Kar(c) => { rx_yay(r, 0, c, 0); }
         RxDugum::Her => { rx_yay(r, 1, 0, 0); }
@@ -517,7 +565,7 @@ işlev rx_derle_dugum(r: &değişken Regex, d: RxDugum) -> tam32 {
 // -----------------------------------------------------------------------------
 genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
     değişken a: RxAyr = RxAyr {
-        desen: desen, poz: 0, hatali: yanlış, mesaj: "",
+        desen: metin_baytlari(desen), poz: 0, derinlik: 0, hatali: yanlış, mesaj: "",
         cr_alt: [], cr_ust: [], cls_bas: [], cls_adet: [], cls_ters: [],
         grup_say: 0
     };
@@ -535,6 +583,7 @@ genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
         grup_say: a.grup_say
     };
     rx_derle_dugum(&değişken r, agac);
+    eğer dizi_boyut(r.op) > RX_KOMUT_AZAMI { ver hata("desen cok buyuk"); }
     rx_yay(&değişken r, 4, 0, 0);   // ESLES
     ver tamam(r);
 }
@@ -564,168 +613,166 @@ işlev rx_sinif_eslesir(r: &değişken Regex, idx: tam32, c: tam32) -> mantıksa
     ver bulundu;
 }
 
-// Epsilon kapanışı: pc'yi listeye ekle, CATAL/ATLA/çapaları izle.
-// ⚠ `Dizi<T>` DEĞERLE geçirilir ama HEAP-DESTEKLİDİR: `dizi_ekle`/`dizi_yaz`
-// çağırana YANSIR (ölçüldü, varsayılmadı). Bu yüzden `&değişken` gerekmez ve
-// imza sade kalır — referans işaretlemek burada yanlış bir güvence verirdi
-// (kopya semantiği yok).
-// [D-463] `yuva` = ÇALIŞMA yuva dizisi (nyuva eleman). Epsilon-kapanışı bir
-// DFS'tir ve `yuva` bu DFS boyunca PAYLAŞILIR: KAYDET eski değeri saklar,
-// özyinelemeden sonra GERİ ALIR. Böylece her çatallanmada kopya çıkarmayız —
-// kopya YALNIZ yaprak listeye eklenirken alınır. Doğrusallık korunur.
-//
-// ⚠ KOPYA ŞART: `Dizi<T>` değerle geçse de HEAP-DESTEKLİDİR ve mutasyon
-// çağırana yansır (D-461'de ölçüldü). Yaprakta kopyalamazsak sonraki bir
-// KAYDET, listeye çoktan girmiş iş parçacığının yuvalarını da bozardı —
-// sessiz yanlış yakalama.
-işlev rx_ekle(r: &değişken Regex, liste: Dizi<tam32>, liste_y: Dizi<tam32>,
-              damga: Dizi<tam32>, nesil: tam32,
-              pc: tam32, poz: tam32, uzunluk: tam32,
-              yuva: Dizi<tam32>, nyuva: tam32) -> tam32 {
-    eğer dizi_al(damga, pc) == nesil { ver 0; }   // zaten eklendi
-    dizi_yaz(damga, pc, nesil);
-    değişken op: tam32 = dizi_al(r.op, pc);
-    eğer op == 2 {   // CATAL
-        // Sol kol ÖNCE: `damga` ilk ulaşanı tuttuğu için öncelik buradan doğar.
-        rx_ekle(r, liste, liste_y, damga, nesil, dizi_al(r.a, pc), poz, uzunluk, yuva, nyuva);
-        rx_ekle(r, liste, liste_y, damga, nesil, dizi_al(r.b, pc), poz, uzunluk, yuva, nyuva);
-        ver 0;
-    }
-    eğer op == 3 {   // ATLA
-        rx_ekle(r, liste, liste_y, damga, nesil, dizi_al(r.a, pc), poz, uzunluk, yuva, nyuva);
-        ver 0;
-    }
-    eğer op == 6 {   // ^
-        eğer poz == 0 { rx_ekle(r, liste, liste_y, damga, nesil, pc + 1, poz, uzunluk, yuva, nyuva); }
-        ver 0;
-    }
-    eğer op == 7 {   // $
-        eğer poz == uzunluk { rx_ekle(r, liste, liste_y, damga, nesil, pc + 1, poz, uzunluk, yuva, nyuva); }
-        ver 0;
-    }
-    eğer op == 8 {   // KAYDET — yuvaya konumu yaz, DFS sonrası GERİ AL
-        değişken n: tam32 = dizi_al(r.a, pc);
-        // ⚠ Yakalamasız koşumda (`nyuva == 0`) `yuva` BOŞTUR; korumasız
-        // `dizi_al` runtime SINIR İHLALİ verirdi. KAYDET epsilon olduğu için
-        // atlamak semantik olarak doğrudur — yalnız kayıt düşer.
-        eğer n >= nyuva {
-            rx_ekle(r, liste, liste_y, damga, nesil, pc + 1, poz, uzunluk, yuva, nyuva);
-            ver 0;
-        }
-        değişken eski: tam32 = dizi_al(yuva, n);
-        dizi_yaz(yuva, n, poz);
-        rx_ekle(r, liste, liste_y, damga, nesil, pc + 1, poz, uzunluk, yuva, nyuva);
-        dizi_yaz(yuva, n, eski);
-        ver 0;
-    }
-    // Yaprak: girdi tüketen komut. Yuvaların KOPYASI listeye yazılır.
-    dizi_ekle(liste, pc);
-    değişken i: tam32 = 0;
-    iken i < nyuva { dizi_ekle(liste_y, dizi_al(yuva, i)); i = i + 1; }
-    ver 0;
+// Arama tamponları: bir çağrı (`tum_bul` ve `degistir`de bütün aramalar) boyunca yeniden kullanılır.
+// İş parçacığı k: komut `*_pc[k]`, eşleşmenin başladığı konum `*_bas[k]`, yuvalar `*_y[k * nyuva ..]`.
+yapı RxTampon {
+    damga: Dizi<tam32>;
+    nesil: tam32;
+    et_pc: Dizi<tam32>;
+    et_bas: Dizi<tam32>;
+    et_y: Dizi<tam32>;
+    et_say: tam32;
+    so_pc: Dizi<tam32>;
+    so_bas: Dizi<tam32>;
+    so_y: Dizi<tam32>;
+    so_say: tam32;
+    yigin: Dizi<tam32>;   // epsilon kapanışının açık yığını: (yuva ya da -1, değer) çiftleri
+    yuva: Dizi<tam32>;
+    // Sonuç: bulunan eşleşmenin başı (-1: yok) ve sonu.
+    es_bas: tam32;
+    es_son: tam32;
 }
 
-// `bas` BAYT konumundan başlayarak EN UZUN eşleşmeyi arar.
-// Dönüş: eşleşen BAYT uzunluğu, ya da -1 (eşleşme yok).
-//
-// ⚠ "EN UZUN" (leftmost-longest) seçildi, POSIX geleneği. Geri izlemeli
-// motorların "ilk bulunan" (leftmost-first) davranışı alternatif SIRASINA
-// bağlıdır; Thompson simülasyonunda tüm kollar EŞ ZAMANLI ilerlediği için
-// sıraya bağlı bir "ilk" yoktur — en uzunu bildirmek tek tutarlı seçimdir.
-// [D-463] `son_yuva` ÇIKIŞ parametresidir: en uzun eşleşmeyi bulan iş
-// parçacığının yakalama yuvaları buraya yazılır (yoksa dokunulmaz).
-işlev rx_kosum_y(r: &değişken Regex, s: metin, bas: tam32,
-                 son_yuva: Dizi<tam32>, nyuva: tam32) -> tam32 {
-    değişken n: tam32 = dizi_boyut(r.op);
-    değişken L: tam32 = metin_uzunluk(s);
+işlev rx_tampon(r: &değişken Regex, nyuva: tam32) -> RxTampon {
     değişken damga: Dizi<tam32> = [];
     değişken i: tam32 = 0;
-    iken i < n { dizi_ekle(damga, 0 - 1); i = i + 1; }
-
+    iken i < dizi_boyut(r.op) { dizi_ekle(damga, 0); i = i + 1; }
     değişken yuva: Dizi<tam32> = [];
     i = 0;
     iken i < nyuva { dizi_ekle(yuva, 0 - 1); i = i + 1; }
+    ver RxTampon {
+        damga: damga, nesil: 0,
+        et_pc: [], et_bas: [], et_y: [], et_say: 0,
+        so_pc: [], so_bas: [], so_y: [], so_say: 0,
+        yigin: [], yuva: yuva, es_bas: 0 - 1, es_son: 0 - 1
+    };
+}
 
-    değişken simdi: Dizi<tam32> = [];
-    değişken simdi_y: Dizi<tam32> = [];
-    değişken nesil: tam32 = 0;
-    rx_ekle(r, simdi, simdi_y, damga, nesil, 0, bas, L, yuva, nyuva);
+işlev rx_koy(d: Dizi<tam32>, i: tam32, v: tam32) {
+    eğer i < dizi_boyut(d) { d[i] = v; } değilse { dizi_ekle(d, v); }
+}
 
-    değişken enuzun: tam32 = 0 - 1;
-    değişken poz: tam32 = bas;
-    değişken calis: mantıksal = doğru;
-    iken calis {
-        // Bu konumda ESLES var mı?
-        // ⚠ İlk ESLES'te DURULUR: liste öncelik sırasındadır, dolayısıyla
-        // aynı bitiş konumunda birden çok ESLES varsa EN YÜKSEK ÖNCELİKLİnin
-        // yakalamaları kazanır. Genel eşleşme yine EN UZUN olanıdır (dış döngü
-        // daha uzun bir bitiş bulursa `enuzun` üzerine yazılır).
-        değişken k: tam32 = 0;
-        değişken bulundu: mantıksal = yanlış;
-        iken k < dizi_boyut(simdi) {
-            eğer dizi_al(r.op, dizi_al(simdi, k)) == 4 {
-                eğer bulundu == yanlış {
-                    bulundu = doğru;
-                    enuzun = poz - bas;
-                    değişken q: tam32 = 0;
-                    iken q < nyuva {
-                        dizi_yaz(son_yuva, q, dizi_al(simdi_y, k * nyuva + q));
-                        q = q + 1;
-                    }
+// Epsilon kapanışı: `ilk_pc`den girdi tüketmeden ulaşılan yaprakları öncelik sırasıyla sonraki listeye ekler.
+// Yığın açıktır: iç içe `?` ve gruplar çağrı yığınını desen boyuyla büyütmez.
+// CATAL'da sol kol ÖNCE işlenir; `damga` ilk ulaşanı tuttuğu için öncelik buradan doğar.
+// [D-463] KAYDET yuvaya konumu yazar, eski değer yığına konur ve kol bitince geri alınır.
+işlev rx_ekle(r: &değişken Regex, t: &değişken RxTampon, ilk_pc: tam32, poz: tam32, uzunluk: tam32,
+              bas: tam32, nyuva: tam32) {
+    değişken yigin: Dizi<tam32> = t.yigin;
+    değişken damga: Dizi<tam32> = t.damga;
+    değişken yuva: Dizi<tam32> = t.yuva;
+    değişken nesil: tam32 = t.nesil;
+    rx_koy(yigin, 0, 0 - 1);
+    rx_koy(yigin, 1, ilk_pc);
+    değişken tepe: tam32 = 2;
+    iken tepe > 0 {
+        tepe = tepe - 2;
+        değişken pc: tam32 = yigin[tepe + 1];
+        eğer yigin[tepe] >= 0 { yuva[yigin[tepe]] = pc; }
+        değilse eğer damga[pc] != nesil {
+            damga[pc] = nesil;
+            değişken op: tam32 = r.op[pc];
+            eğer op == 2 {
+                rx_koy(yigin, tepe, 0 - 1); rx_koy(yigin, tepe + 1, r.b[pc]);
+                rx_koy(yigin, tepe + 2, 0 - 1); rx_koy(yigin, tepe + 3, r.a[pc]);
+                tepe = tepe + 4;
+            }
+            değilse eğer op == 3 {
+                rx_koy(yigin, tepe, 0 - 1); rx_koy(yigin, tepe + 1, r.a[pc]);
+                tepe = tepe + 2;
+            }
+            değilse eğer op == 6 veya op == 7 {   // ^ ve $
+                eğer (op == 6 ve poz == 0) veya (op == 7 ve poz == uzunluk) {
+                    rx_koy(yigin, tepe, 0 - 1); rx_koy(yigin, tepe + 1, pc + 1);
+                    tepe = tepe + 2;
                 }
             }
-            k = k + 1;
-        }
-        eğer poz >= L { calis = yanlış; }
-        değilse {
-            eğer dizi_boyut(simdi) == 0 { calis = yanlış; }
-            değilse {
-                değişken c: tam32 = rx_cp(s, poz);
-                değişken adim: tam32 = rx_cp_uzunluk(s, poz);
-                değişken sonraki: Dizi<tam32> = [];
-                değişken sonraki_y: Dizi<tam32> = [];
-                nesil = nesil + 1;
-                değişken j: tam32 = 0;
-                iken j < dizi_boyut(simdi) {
-                    değişken pc: tam32 = dizi_al(simdi, j);
-                    değişken op: tam32 = dizi_al(r.op, pc);
-                    // Bu iş parçacığının yuvalarını ÇALIŞMA dizisine yükle.
-                    // (`rx_ekle` DFS boyunca bunu mutasyona uğratıp geri alır.)
-                    değişken q: tam32 = 0;
-                    iken q < nyuva {
-                        dizi_yaz(yuva, q, dizi_al(simdi_y, j * nyuva + q));
-                        q = q + 1;
-                    }
-                    eğer op == 0 {
-                        eğer dizi_al(r.a, pc) == c {
-                            rx_ekle(r, sonraki, sonraki_y, damga, nesil, pc + 1, poz + adim, L, yuva, nyuva);
-                        }
-                    }
-                    eğer op == 1 {
-                        rx_ekle(r, sonraki, sonraki_y, damga, nesil, pc + 1, poz + adim, L, yuva, nyuva);
-                    }
-                    eğer op == 5 {
-                        eğer rx_sinif_eslesir(r, dizi_al(r.a, pc), c) {
-                            rx_ekle(r, sonraki, sonraki_y, damga, nesil, pc + 1, poz + adim, L, yuva, nyuva);
-                        }
-                    }
-                    j = j + 1;
+            değilse eğer op == 8 {
+                // Yakalamasız koşumda (`nyuva == 0`) KAYDET yalnız geçilir.
+                değişken n: tam32 = r.a[pc];
+                eğer n < nyuva {
+                    rx_koy(yigin, tepe, n); rx_koy(yigin, tepe + 1, yuva[n]);
+                    tepe = tepe + 2;
+                    yuva[n] = poz;
                 }
-                simdi = sonraki;
-                simdi_y = sonraki_y;
-                poz = poz + adim;
+                rx_koy(yigin, tepe, 0 - 1); rx_koy(yigin, tepe + 1, pc + 1);
+                tepe = tepe + 2;
+            }
+            değilse {   // yaprak: girdi tüketen komut ya da ESLES
+                değişken k: tam32 = t.so_say;
+                rx_koy(t.so_pc, k, pc);
+                rx_koy(t.so_bas, k, bas);
+                değişken q: tam32 = 0;
+                iken q < nyuva { rx_koy(t.so_y, k * nyuva + q, yuva[q]); q = q + 1; }
+                t.so_say = k + 1;
             }
         }
     }
-    ver enuzun;
 }
 
-// [D-463] Yakalamasız sarmalayıcı — mevcut çağrı yerleri (ve 29 ölçüm)
-// DEĞİŞMEDEN çalışsın diye. Yuva sayısı 0 ise KAYDET komutları yine
-// çalışır ama hiçbir yuvaya yazılmaz (`nyuva == 0` → döngüler boş geçer).
-işlev rx_kosum(r: &değişken Regex, s: metin, bas: tam32) -> tam32 {
-    değişken bos: Dizi<tam32> = [];
-    ver rx_kosum_y(r, s, bas, bos, 0);
+// `ilk` konumundan başlayarak EN SOLDAKİ, onların da EN UZUN eşleşmesini TEK geçişte bulur; `capali` ise yalnız
+// `ilk`ten başlar. Sonuç `t.es_bas` / `t.es_son` ve (varsa) `son_yuva`.
+//
+// Bütün başlangıçlar aynı kümede yürür. Liste başlangıca, eşit başlangıçta önceliğe göre sıralıdır: ilerleyenler
+// sırasını korur, yeni başlangıç hep sona eklenir. Aynı komuta ulaşan iki iş parçacığının geleceği aynıdır; soldaki
+// kalır. Eşleşme bulununca daha sağdan başlayanlar atılır ve yeni başlangıç açılmaz.
+//
+// ⚠ "EN UZUN" (leftmost-longest) POSIX geleneğidir. Aynı bitişte birden çok ESLES varsa listedeki ilk, yani EN
+// YÜKSEK ÖNCELİKLİ olanın yakalamaları kazanır; daha uzun bir bitiş hepsinin üzerine yazar.
+işlev rx_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8>, ilk: tam32, capali: mantıksal,
+              son_yuva: Dizi<tam32>, nyuva: tam32) {
+    değişken L: tam32 = dizi_boyut(b);
+    değişken poz: tam32 = ilk;
+    değişken devam: mantıksal = doğru;
+    t.es_bas = 0 - 1;
+    t.es_son = 0 - 1;
+    t.so_say = 0;
+    t.nesil = t.nesil + 1;
+    iken devam {
+        eğer t.es_bas < 0 ve (poz == ilk veya değil capali) {
+            değişken y: tam32 = 0;
+            iken y < nyuva { t.yuva[y] = 0 - 1; y = y + 1; }
+            rx_ekle(r, t, 0, poz, L, poz, nyuva);
+        }
+        değişken g: Dizi<tam32> = t.et_pc; t.et_pc = t.so_pc; t.so_pc = g;
+        g = t.et_bas; t.et_bas = t.so_bas; t.so_bas = g;
+        g = t.et_y; t.et_y = t.so_y; t.so_y = g;
+        t.et_say = t.so_say;
+        t.so_say = 0;
+
+        değişken k: tam32 = 0;
+        iken k < t.et_say ve r.op[t.et_pc[k]] != 4 { k = k + 1; }
+        eğer k < t.et_say {
+            t.es_bas = t.et_bas[k];
+            t.es_son = poz;
+            değişken q: tam32 = 0;
+            iken q < nyuva { son_yuva[q] = t.et_y[k * nyuva + q]; q = q + 1; }
+            iken k < t.et_say ve t.et_bas[k] == t.es_bas { k = k + 1; }
+            t.et_say = k;
+        }
+
+        eğer poz >= L veya (t.et_say == 0 ve (t.es_bas >= 0 veya capali)) { devam = yanlış; }
+        değilse {
+            değişken adim: tam32 = rx_cp_uzunluk(b, poz);
+            değişken c: tam32 = rx_cp(b, poz, adim);
+            t.nesil = t.nesil + 1;
+            değişken j: tam32 = 0;
+            iken j < t.et_say {
+                değişken pc: tam32 = t.et_pc[j];
+                değişken op: tam32 = r.op[pc];
+                değişken uyar: mantıksal = op == 1;
+                eğer op == 0 { uyar = r.a[pc] == c; }
+                eğer op == 5 { uyar = rx_sinif_eslesir(r, r.a[pc], c); }
+                eğer uyar {
+                    değişken q: tam32 = 0;
+                    iken q < nyuva { t.yuva[q] = t.et_y[j * nyuva + q]; q = q + 1; }
+                    rx_ekle(r, t, pc + 1, poz + adim, L, t.et_bas[j], nyuva);
+                }
+                j = j + 1;
+            }
+            poz = poz + adim;
+        }
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -734,16 +781,10 @@ işlev rx_kosum(r: &değişken Regex, s: metin, bas: tam32) -> tam32 {
 
 // Desen metnin HERHANGİ bir yerinde eşleşiyor mu? (arama)
 genel işlev ara(r: &değişken Regex, s: metin) -> seçimlik<Eslesme> {
-    değişken L: tam32 = metin_uzunluk(s);
-    değişken i: tam32 = 0;
-    değişken devam: mantıksal = doğru;
-    iken devam {
-        değişken u: tam32 = rx_kosum(r, s, i);
-        eğer u >= 0 { ver değer(Eslesme { baslangic: i, uzunluk: u }); }
-        eğer i >= L { devam = yanlış; }
-        değilse { i = i + rx_cp_uzunluk(s, i); }
-    }
-    ver hiç;
+    değişken t: RxTampon = rx_tampon(r, 0);
+    rx_tara(r, &değişken t, metin_baytlari(s), 0, yanlış, [], 0);
+    eğer t.es_bas < 0 { ver hiç; }
+    ver değer(Eslesme { baslangic: t.es_bas, uzunluk: t.es_son - t.es_bas });
 }
 
 // [D-463] Desendeki yakalama grubu sayısı.
@@ -762,19 +803,13 @@ genel işlev grup_sayisi(r: &değişken Regex) -> tam32 { ver r.grup_say; }
 // öncelik kuralı ise deterministiktir ve alternatifin SOL kolu kazanır.
 genel işlev ara_gruplar(r: &değişken Regex, s: metin) -> seçimlik<Dizi<tam32>> {
     değişken ny: tam32 = 2 * r.grup_say;
-    değişken L: tam32 = metin_uzunluk(s);
-    değişken i: tam32 = 0;
-    değişken devam: mantıksal = doğru;
-    iken devam {
-        değişken yuv: Dizi<tam32> = [];
-        değişken q: tam32 = 0;
-        iken q < ny { dizi_ekle(yuv, 0 - 1); q = q + 1; }
-        değişken u: tam32 = rx_kosum_y(r, s, i, yuv, ny);
-        eğer u >= 0 { ver değer(yuv); }
-        eğer i >= L { devam = yanlış; }
-        değilse { i = i + rx_cp_uzunluk(s, i); }
-    }
-    ver hiç;
+    değişken yuv: Dizi<tam32> = [];
+    değişken q: tam32 = 0;
+    iken q < ny { dizi_ekle(yuv, 0 - 1); q = q + 1; }
+    değişken t: RxTampon = rx_tampon(r, ny);
+    rx_tara(r, &değişken t, metin_baytlari(s), 0, yanlış, yuv, ny);
+    eğer t.es_bas < 0 { ver hiç; }
+    ver değer(yuv);
 }
 
 // [D-463] `ara_gruplar` yuvalarından k. grubun METNİNİ çıkarır (k 1'den başlar).
@@ -791,7 +826,9 @@ genel işlev grup_metin(s: metin, yuvalar: Dizi<tam32>, k: tam32) -> seçimlik<m
 
 // Desen metnin TAMAMINI eşliyor mu?
 genel işlev tam_eslesir(r: &değişken Regex, s: metin) -> mantıksal {
-    ver rx_kosum(r, s, 0) == metin_uzunluk(s);
+    değişken t: RxTampon = rx_tampon(r, 0);
+    rx_tara(r, &değişken t, metin_baytlari(s), 0, doğru, [], 0);
+    ver t.es_son == metin_uzunluk(s);
 }
 
 // Eşleşme VAR MI? (`ara`nın mantıksal kısayolu)
@@ -807,50 +844,43 @@ genel işlev eslesir(r: &değişken Regex, s: metin) -> mantıksal {
 // ⚠ BOŞ EŞLEŞME (`a*` gibi) sonsuz döngü riskidir: eşleşme uzunluğu 0 ise
 // bir KARAKTER ilerleriz. Bu davranış testte açıkça sabitlenmiştir.
 genel işlev tum_bul(r: &değişken Regex, s: metin) -> Dizi<Eslesme> {
+    ver rx_hepsi(r, metin_baytlari(s));
+}
+
+işlev rx_hepsi(r: &değişken Regex, b: Dizi<tam8>) -> Dizi<Eslesme> {
     değişken sonuc: Dizi<Eslesme> = [];
-    değişken L: tam32 = metin_uzunluk(s);
+    değişken t: RxTampon = rx_tampon(r, 0);
     değişken i: tam32 = 0;
-    değişken devam: mantıksal = doğru;
-    iken devam {
-        değişken u: tam32 = rx_kosum(r, s, i);
-        eğer u > 0 {
-            dizi_ekle(sonuc, Eslesme { baslangic: i, uzunluk: u });
-            i = i + u;
+    iken i <= dizi_boyut(b) {
+        rx_tara(r, &değişken t, b, i, yanlış, [], 0);
+        eğer t.es_bas < 0 { ver sonuc; }
+        dizi_ekle(sonuc, Eslesme { baslangic: t.es_bas, uzunluk: t.es_son - t.es_bas });
+        i = t.es_son;
+        eğer t.es_son == t.es_bas {
+            eğer i == dizi_boyut(b) { ver sonuc; }
+            i = i + rx_cp_uzunluk(b, i);
         }
-        değilse {
-            eğer u == 0 { dizi_ekle(sonuc, Eslesme { baslangic: i, uzunluk: 0 }); }
-            eğer i >= L { devam = yanlış; }
-            değilse { i = i + rx_cp_uzunluk(s, i); }
-        }
-        eğer i > L { devam = yanlış; }
     }
     ver sonuc;
 }
 
 // Tüm eşleşmeleri `yeni` ile değiştir.
 genel işlev degistir(r: &değişken Regex, s: metin, yeni: metin) -> metin {
-    değişken parcalar: Dizi<Eslesme> = tum_bul(r, s);
-    değişken cikti: Dizi<tam8> = dizi_olustur(0);
+    değişken b: Dizi<tam8> = metin_baytlari(s);
+    değişken y: Dizi<tam8> = metin_baytlari(yeni);
+    değişken cikti: Dizi<tam8> = [];
     değişken son: tam32 = 0;
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(parcalar) {
-        değişken e: Eslesme = dizi_al(parcalar, i);
-        eğer e.baslangic >= son {
-            rx_dilim_ekle(cikti, s, son, e.baslangic);
-            rx_dilim_ekle(cikti, yeni, 0, metin_uzunluk(yeni));
-            son = e.baslangic + e.uzunluk;
-        }
-        i = i + 1;
+    için e: rx_hepsi(r, b) {
+        rx_dilim_ekle(cikti, b, son, e.baslangic);
+        rx_dilim_ekle(cikti, y, 0, dizi_boyut(y));
+        son = e.baslangic + e.uzunluk;
     }
-    rx_dilim_ekle(cikti, s, son, metin_uzunluk(s));
+    rx_dilim_ekle(cikti, b, son, dizi_boyut(b));
     ver metin_baytlardan(cikti, 0, dizi_boyut(cikti));
 }
 
 // Her dilimi doğrudan sonuca kopyala, önceki dilimlere yeniden dokunma.
-işlev rx_dilim_ekle(d: Dizi<tam8>, s: metin, ilk: tam32, son: tam32) {
-    değişken i = ilk;
-    iken i < son {
-        dizi_ekle(d, metin_bayt(s, i));
-        i = i + 1;
-    }
+işlev rx_dilim_ekle(d: Dizi<tam8>, b: Dizi<tam8>, ilk: tam32, son: tam32) {
+    değişken i: tam32 = ilk;
+    iken i < son { dizi_ekle(d, b[i]); i = i + 1; }
 }

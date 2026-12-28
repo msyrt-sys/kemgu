@@ -2574,6 +2574,18 @@ const char *kdl_dosya_dizin_listele(const char *yol) {
     return sonuc;
 }
 
+/* [D-1321] `--tahliye`: sonuc cagiranin bolgesine (oncesi: malloc, hic birakilmiyordu; `dosya::var_mi` de sizdiriyordu). */
+const char *kdl_dosya_dizin_listele_r(KdlBolge *rho, const char *yol) {
+    KdlBolge *b = rho ? rho : kdl_global_bolge_al();
+    char *t = (char *)kdl_dosya_dizin_listele(yol);
+    if (!t) return NULL;
+    size_t u = strlen(t) + 1;
+    char *k = (char *)kdl_bolge_ayir(b, u);
+    memcpy(k, t, u);
+    free(t);
+    return k;
+}
+
 /* V2-F4.1: kdl_bolge_metin_birlestir(KdlArena*) SİLİNDİ — ölü KdlArena
  * kümesinin parçasıydı (sıfır çağıran; codegen kullanmıyor). */
 

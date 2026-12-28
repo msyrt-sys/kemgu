@@ -1,0 +1,36 @@
+// [D-1321, D-1323] NaN sırası ve eşitliği, taşan ortalama, doyum, NUL'lu dosya, yalnız `\r`, sızmayan dizin listesi.
+kullan stdlib::dosya;
+kullan stdlib::obek;
+kullan stdlib::sirali;
+kullan stdlib::temel::denetli;
+kullan stdlib::temel::karsilastir;
+kullan stdlib::temel::sayisal;
+işlev main() -> tam32 {
+    değişken sif = 0.0;
+    değişken nan = sif / sif;
+    eğer karsilastir::dizi_esit_mi([nan], [1.0]) veya karsilastir::dizi_esit_mi([nan], [nan]) { ver 1; }
+    eğer değil karsilastir::dizi_esit_mi([1, 2], [1, 2]) veya karsilastir::dizi_esit_mi([1, 2], [1]) { ver 2; }
+    eğer karsilastir::sirali_mi([1.0, nan, 0.5]) veya karsilastir::ters_sirali_mi([1.0, nan]) { ver 3; }
+    eğer değil karsilastir::sirali_mi([1, 1, 2]) veya değil karsilastir::ters_sirali_mi([2, 1, 1]) { ver 4; }
+    eğer sirali::sirali_dogrula([nan, 1.0]) veya değil sirali::sirali_dogrula([1, 1, 3]) { ver 5; }
+    eğer obek::obek_gecerli_mi([1.0, nan]) veya değil obek::obek_gecerli_mi([1, 3, 1]) { ver 6; }
+    eğer sayisal::ortalama(1.0e308, 1.0e308) != 1.0e308 veya sayisal::ortalama(-1.0e308, -1.0e308) != -1.0e308 { ver 7; }
+    eğer sayisal::ortalama(2147483647, 2147483645) != 2147483646 veya sayisal::ortalama(1.0, 2.0) != 1.5 { ver 8; }
+    eğer sayisal::karekok(-5) != 0 veya sayisal::karekok(17) != 4 { ver 9; }
+    değişken buyuk: tam64 = 9223372036854775807;
+    eğer denetli::genis_deger(buyuk, buyuk) != 4611686018427387904 { ver 10; }
+    eğer denetli::genis_deger(-buyuk, -buyuk) != -4611686018427387904 { ver 11; }
+    eğer denetli::genis_deger(3, 7) != 12884901895 veya denetli::genis_deger(3221225471, -9223372036854775807) != 4611686014132420609 { ver 12; }
+    değişken y = metin_birlestir(arg_al(0), ".gecici");
+    eşleş dosya::ikili_yaz(y, [97, 98, 0, 99, 10, 100]) { tamam(n) => { } hata(e) => { ver 13; } }
+    eşleş dosya::oku_metin(y) { tamam(m) => { ver 14; } hata(e) => { } }
+    eşleş dosya::oku_satirlar(y) { tamam(m) => { ver 15; } hata(e) => { } }
+    eşleş dosya::ikili_yaz(y, [97, 13, 10, 98, 13]) { tamam(n) => { } hata(e) => { ver 16; } }
+    eşleş dosya::oku_satirlar(y) {
+        tamam(s) => { eğer dizi_boyut(s) != 2 veya metin_uzunluk(s[0]) != 1 veya metin_uzunluk(s[1]) != 2 { ver 17; } }
+        hata(e) => { ver 18; }
+    }
+    eşleş dosya::sil(y) { tamam(n) => { } hata(e) => { ver 19; } }
+    eğer dosya::var_mi(y) { ver 20; }
+    ver 42;
+}

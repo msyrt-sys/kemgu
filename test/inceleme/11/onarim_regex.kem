@@ -1,0 +1,47 @@
+// [D-1322] Düzenli ifade: tek geçiş, sınırlar, sınıf kaçışları, yarım UTF-8. Beklenen değerler elle.
+kullan stdlib::regex::{ derle, ara, tum_bul, ara_gruplar };
+işlev tekrar(s: metin, n: tam32) -> metin {
+    değişken d: Dizi<tam8> = [];
+    değişken b = metin_baytlari(s);
+    değişken i = 0;
+    iken i < n { için x: b { dizi_ekle(d, x); } i = i + 1; }
+    ver metin_baytlardan(d, 0, dizi_boyut(d));
+}
+// baslangic * 1000 + uzunluk; -1 eşleşme yok, -2 desen hatası
+işlev dene(d: metin, s: metin) -> tam32 {
+    eşleş derle(d) {
+        hata(e) => { ver 0 - 2; }
+        tamam(rx) => {
+            değişken r = rx;
+            eşleş ara(&değişken r, s) { değer(e) => { ver e.baslangic * 1000 + e.uzunluk; } hiç => { ver 0 - 1; } }
+        }
+    }
+}
+işlev main() -> tam32 {
+    eğer dene("a.*b", tekrar("a", 60000)) != -1 { ver 1; }
+    eğer dene(metin_birlestir(tekrar("(", 100000), "a"), "a") != -2 { ver 2; }
+    eğer dene(metin_birlestir(tekrar("(", 128), metin_birlestir("a", tekrar(")", 128))), "a") != 1 { ver 3; }
+    eğer dene(metin_birlestir("a", tekrar("*", 100000)), "a") != -2 { ver 4; }
+    eğer dene("((a{100}){100}){100}", "a") != -2 { ver 5; }
+    eğer dene("a{0}{1000}{1000}{1000}b", "ab") != 1001 { ver 6; }
+    eğer dene("((a{0,20}){20}){20}", tekrar("a", 900)) != 900 { ver 7; }
+    eğer dene("a*?", "a") != -2 veya dene("a{2}?", "aa") != -2 veya dene("a+*", "aaa") != 3 { ver 8; }
+    eğer dene("[\n]", kod_metin(10)) != 1 veya dene("[\n]", "n") != -1 { ver 9; }
+    eğer dene("[0-\]]+", "x0]y") != 1002 veya dene("[\d_]+", "ab12_3") != 2004 { ver 10; }
+    eğer dene("[\d-z]", "a") != -2 veya dene("[\D]", "a") != -2 veya dene("[a-]+", "-a-") != 3 { ver 11; }
+    eğer dene(".", metin_kes("ç", 0, 1)) != 1 veya dene("ç", metin_kes("ç", 0, 1)) != -1 { ver 12; }
+    eğer dene("a", metin_birlestir(metin_kes("ç", 0, 1), "a")) != 1001 { ver 13; }
+    eğer dene("(a|ab)(c|bcd)", "xabcd") != 1004 veya dene("bc|abcd", "abcd") != 4 veya dene("abcx|bc", "abcd") != 1002 { ver 14; }
+    eşleş derle("(a+)|(b)") {
+        hata(e) => { ver 15; }
+        tamam(rx) => {
+            değişken r = rx;
+            eşleş ara_gruplar(&değişken r, "xaab") {
+                değer(y) => { eğer y[0] != 1 veya y[1] != 3 veya y[2] != -1 { ver 16; } }
+                hiç => { ver 17; }
+            }
+            eğer dizi_boyut(tum_bul(&değişken r, "aabxb")) != 3 { ver 18; }
+        }
+    }
+    ver 42;
+}

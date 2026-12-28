@@ -7841,7 +7841,7 @@ işlev tahliye_metin_imza(ad: metin) -> metin {
     eğer metin_esit(ad, "kdl_soket_al") { ver "i64, i32"; }
     eğer metin_esit(ad, "kdl_metin_baytlari") { ver "ptr"; }                 // [D-986]
     eğer metin_esit(ad, "kdl_metin_baytlardan") { ver "ptr, i32, i32"; }
-    eğer metin_esit(ad, "kdl_dosya_oku") { ver "ptr"; }                      // [D-1010]
+    eğer metin_esit(ad, "kdl_dosya_oku") veya metin_esit(ad, "kdl_dosya_dizin_listele") { ver "ptr"; }   // [D-1010, D-1321]
     ver "";
 }
 işlev tahliye_metin_uretir(ad: metin) -> mantıksal { ver metin_esit(tahliye_metin_imza(ad), "") == yanlış; }
@@ -7849,7 +7849,8 @@ işlev tahliye_metin_r_bildir() -> tam32 {
     değişken adlar: Dizi<metin> = ["kdl_metin_birlestir", "kdl_metin_kes", "kdl_metin_kucuk", "kdl_metin_buyuk",
         "kdl_metin_kirp", "kdl_metin_yer_degistir", "kdl_metin_kucuk_tr", "kdl_metin_buyuk_tr",
         "kdl_metin_kucuk_ascii", "kdl_metin_buyuk_ascii", "kdl_metin_kopya", "kdl_tam_metin",
-        "kdl_kod_metin", "kdl_kesirli_metin", "kdl_soket_al", "kdl_metin_baytlari", "kdl_metin_baytlardan", "kdl_dosya_oku"];
+        "kdl_kod_metin", "kdl_kesirli_metin", "kdl_soket_al", "kdl_metin_baytlari", "kdl_metin_baytlardan", "kdl_dosya_oku",
+        "kdl_dosya_dizin_listele"];
     değişken i: tam32 = 0;
     iken i < dizi_boyut(adlar) {
         yaz_str("declare ptr @"); yaz_str(dizi_al(adlar, i)); yaz_str("_r(ptr, ");

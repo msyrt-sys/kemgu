@@ -152,8 +152,10 @@ genel işlev satir_oku(d: Dosya) -> sonuç<SatirSonuc, metin> {
     eğer b < -1 { ileti = "okuma hatasi"; }
     değilse eğer dizi_boyut(veri) > 0 {
         değişken n = dizi_boyut(veri);
-        eğer veri[n - 1] == 10 { n = n - 1; }
-        eğer n > 0 ve veri[n - 1] == 13 { n = n - 1; }
+        eğer veri[n - 1] == 10 {
+            n = n - 1;
+            eğer n > 0 ve veri[n - 1] == 13 { n = n - 1; }   // yalnız `\n` öncesindeki `\r` satır sonudur
+        }
         // Metin yerleşiği işaretli bayt ister. Dönüştürürken NUL'u denetle.
         değişken t: Dizi<tam8> = dizi_olustur(n);
         değişken i = 0;
@@ -174,16 +176,28 @@ genel işlev satir_oku(d: Dosya) -> sonuç<SatirSonuc, metin> {
 // Okuma
 // =============================================================================
 
-// Tum dosyayi metin olarak oku.
+// (İç yardımcı) Metin NUL taşıyamaz: `dosya_oku` ilk NUL'da biter. Dosya okunandan uzunsa baytlara bakılır (boyu 0
+// görünen boru ve aygıt ikinci kez okunmaz).
+işlev nul_kirpti_mi(yol: metin, icerik: metin) -> mantıksal {
+    eğer dosya_boyut(yol) <= (metin_uzunluk(icerik) olarak tam64) { ver yanlış; }
+    eşleş ikili_oku(yol) {
+        tamam(b) => { için x: b { eğer x == 0 { ver doğru; } } ver yanlış; }
+        hata(e) => { ver yanlış; }
+    }
+}
+
+// Tum dosyayi metin olarak oku. NUL iceren dosya kirpilmaz, hatadir (`ikili_oku` kullanilir).
 genel işlev oku_metin(yol: metin) -> sonuç<metin, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
     eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
     değişken icerik: metin = dosya_oku(yol);
     eğer değil metin_gecerli(icerik) { ver hata("dosya okunamadi"); }   // [D-1086] dizin, okuma hatası: boş metin değil
+    eğer nul_kirpti_mi(yol, icerik) { ver hata("dosyada NUL bayti var"); }
     ver tamam(icerik);
 }
 
-// Satir satir oku — Dizi<metin>. Satir sonu bayt 10 (`\n`); satir sonundaki bayt 13 (`\r`, CRLF dosyalar) atilir.
+// Satir satir oku — Dizi<metin>. Satir sonu bayt 10 (`\n`); hemen onundeki bayt 13 (`\r`, CRLF dosyalar) atilir.
+// NUL iceren dosya kirpilmaz, hatadir.
 // Son satir `\n` ile bitmiyorsa o da eklenir; bos dosya → bos dizi. UTF-8 guvenli: 10 ve 13 hicbir cok baytli
 // dizinin parcasi olamaz, bolme bayt duzeyinde yapilir.
 // [D-874] G19: onceki surum dosyayi HIC okumuyordu (3 satirlik dosya → `tamam([])`; olmayan dosya da `tamam([])`).
@@ -192,6 +206,7 @@ genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
     eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
     değişken icerik: metin = dosya_oku(yol);
     eğer değil metin_gecerli(icerik) { ver hata("dosya okunamadi"); }   // [D-1086] dizin, okuma hatası: boş metin değil
+    eğer nul_kirpti_mi(yol, icerik) { ver hata("dosyada NUL bayti var"); }
     // Her satırda kaynak uzunluğunu yeniden aramadan diziden dilimle.
     değişken baytlar = metin_baytlari(icerik);
     değişken satirlar: Dizi<metin> = [];
@@ -202,7 +217,7 @@ genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
         eğer i == n veya (baytlar[i] olarak tam32) == 10 {
             eğer i < n veya i > bas {
                 değişken son: tam32 = i;
-                eğer son > bas ve (baytlar[son - 1] olarak tam32) == 13 { son = son - 1; }
+                eğer i < n ve son > bas ve (baytlar[son - 1] olarak tam32) == 13 { son = son - 1; }
                 dizi_ekle(satirlar, metin_baytlardan(baytlar, bas, son - bas));
             }
             bas = i + 1;

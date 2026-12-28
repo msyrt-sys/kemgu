@@ -53,6 +53,9 @@ genel işlev denetli_carp<T>(a: T, b: T, ileti: metin) -> T {
 // yuksek * 2^32 + alcak, tam64'te. |sonuç| 2^62'yi aşıyorsa ±2^62 döner: çağıran bunu dar tipe sığdıramaz.
 // Çarpım toplamları böyle taşınır: ara toplam tam64'ü aşsa da son sonuç tam bilinir.
 genel işlev genis_deger(yuksek: tam64, alcak: tam64) -> tam64 {
+    // alcak >> 32 en çok ±2^31'dir: bu sınırların dışındaki `yuksek` toplamadan önce doyar, toplam sarmaz.
+    eğer yuksek >= 3221225472 { ver 4611686018427387904; }
+    eğer yuksek < -3221225472 { ver -4611686018427387904; }
     değişken y: tam64 = yuksek + (alcak >> 32);
     değişken a: tam64 = alcak & 4294967295;
     eğer y >= 1073741824 { ver 4611686018427387904; }

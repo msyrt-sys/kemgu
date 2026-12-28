@@ -25,14 +25,16 @@ def once(kod):
 
 
 def satirlar(veri):
-    parcalar = veri.split(b"\n")
-    if not parcalar[-1]:
-        parcalar.pop()
+    # Yalnız `\n` öncesindeki `\r` satır sonudur.
+    parcalar = [s.removesuffix(b"\r") for s in veri.split(b"\n")[:-1]]
+    artik = veri[veri.rfind(b"\n") + 1:]
+    if artik:
+        parcalar.append(artik)
     cikti = bytearray()
     for s in parcalar:
         if b"\0" in s:
             return cikti + b"satirda NUL bayti var\n"
-        cikti.extend(s.removesuffix(b"\r") + b"\n")
+        cikti.extend(s + b"\n")
     return cikti + b"0\n"
 
 
