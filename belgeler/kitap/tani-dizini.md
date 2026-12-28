@@ -108,6 +108,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | P062 | <code>'}' bekleniyor</code> | — |
 | P070 | <code>'{' bekleniyor</code> | — |
 | P071 | <code>'}' bekleniyor</code> | — |
+| P072 | <code>bloklar ve tipler ic ice en cok 128 kat olabilir</code> | — |
 | P080 | <code>degisken adi bekleniyor</code> | — |
 | P081 | <code>'=' bekleniyor (degisken degeri)</code> | — |
 | P082 | <code>';' bekleniyor</code> | — |

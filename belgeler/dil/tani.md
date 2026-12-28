@@ -111,6 +111,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | P062 | <code>'}' bekleniyor</code> | <code>'}' bekleniyor</code> | [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) |
 | P070 | <code>'{' bekleniyor</code> | <code>'{' bekleniyor</code> | [DT-SOZDIZIM-002](KEMGU_Dil_Tanimi_1.0.md#dt-sozdizim-002) |
 | P071 | <code>'}' bekleniyor</code> | <code>'}' bekleniyor</code> | [DT-SOZDIZIM-002](KEMGU_Dil_Tanimi_1.0.md#dt-sozdizim-002) |
+| P072 | <code>bloklar ve tipler ic ice en cok 128 kat olabilir</code> | <code>bloklar ve tipler ic ice en cok 128 kat olabilir</code> | [DT-SOZDIZIM-002](KEMGU_Dil_Tanimi_1.0.md#dt-sozdizim-002) |
 | P080 | <code>degisken adi bekleniyor</code> | <code>degisken adi bekleniyor</code> | [DT-SOZDIZIM-002](KEMGU_Dil_Tanimi_1.0.md#dt-sozdizim-002), [DT-SOZ-001](KEMGU_Dil_Tanimi_1.0.md#dt-soz-001) |
 | P081 | <code>'=' bekleniyor (degisken degeri)</code> | <code>'=' bekleniyor (degisken degeri)</code> | [DT-SOZDIZIM-002](KEMGU_Dil_Tanimi_1.0.md#dt-sozdizim-002) |
 | P082 | <code>';' bekleniyor</code> | <code>';' bekleniyor</code> | [DT-SOZDIZIM-002](KEMGU_Dil_Tanimi_1.0.md#dt-sozdizim-002), [DT-SOZ-002](KEMGU_Dil_Tanimi_1.0.md#dt-soz-002) |
