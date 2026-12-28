@@ -22,7 +22,7 @@ ILK = {'is': {'not.txt': b'eski eski\n', 'ad.txt': ORNEK, 'git.txt': ORNEK, 'sil
        'yeni': {}}
 
 
-def kaynak(w):
+def kaynak(w, arm):
     # Ölçüm yalnız yeni ELF'te. Çizim bitişinde gerçek olayın sırasını,
     # çizim sayacını ve konuğun saatini seri hatta gönder.
     s = Path('test/kullanici/masaustu.kem').read_text(encoding='utf-8')
@@ -30,7 +30,9 @@ def kaynak(w):
         nonlocal s
         assert s.count(a) == 1, a
         s = s.replace(a, b)
-    ekle('sabit MASA_PROFIL: mantıksal = yanlış;', 'sabit MASA_PROFIL: mantıksal = doğru;')
+    # ARM oturumunda kullanıcı sayacına erişim 139 ile sonlanıyor.
+    if not arm:
+        ekle('sabit MASA_PROFIL: mantıksal = yanlış;', 'sabit MASA_PROFIL: mantıksal = doğru;')
     ekle('değişken is: tam64=olay+64+(MASA_EN_GEN olarak tam64)*4;', '''
     değişken sira127: tam64=0;
     değişken alan127: tam64=kag_ayir(32);
@@ -62,7 +64,7 @@ def kaynak(w):
 
 def hazirla(w, arm):
     bellek_bekle()
-    m.derle('build/codegen', kaynak(w), w/'masaustu.elf', arm=arm)
+    m.derle('build/codegen', kaynak(w, arm), w/'masaustu.elf', arm=arm)
     bellek_bekle()
     m.derle('build/codegen', Path('tests/qemu/gunluk127_yaz.kem'), w/'yaz.elf', arm=arm)
     veri = {**ILK, 'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
@@ -334,7 +336,7 @@ class Oturum:
                 self.kayit('kapat')
             return
         elif no == 18:
-            self.tus(a[0], '[F] not.txt', 168, 116, IC)
+            self.tus(a[0], '[F] not.txt', 168, 116, m.ODAK)
             self.kapat()
         elif no in (20, 22, 29):
             ileti = {20: 'Pano: Ctrl+C ve Ctrl+V', 22: 'Program bulunamadı', 29: 'Dizin acilamadi'}

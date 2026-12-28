@@ -26,6 +26,11 @@ Kayıt, kapatma ve geri bildirim değişiklikleri konak sınamasında denetlendi
 
 ## H8 · Kanıt sınırları
 
+**C127-016** · ARM64 KVM'de kullanıcı masaüstü ELF'i MASA_PROFIL açıkken
+girişten hemen sonra 139 ile sonlanıyor. Aynı diskte normal ELF ve
+profil kapalı M127 ELF'i açıldı. Kullanıcı sayacı okuması olası neden.
+Kesin neden belirlenmedi. Çekirdek ve derleyici değiştirilmedi.
+
 Kılavuzun Günlük uygulamalar bölümündeki 01–30 adımları kapının girdisidir.
 Kullanıcı belgeleri is, foto ve yeni dizinleri üzerinden izlenir. Deneme
 ELF'i yalnız iki hedefte açma çağrısı yerine dolu disk ve salt okunur

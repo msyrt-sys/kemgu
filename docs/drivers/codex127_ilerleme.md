@@ -47,6 +47,12 @@ masaüstü ve yaz.elf ikilileri bağlandı. İki geçici GPT imajında EFI ve
 FAT kontrolleri geçti. İlk x86 hazırlığında altı bm_x86 nesnesi eksikti.
 Make önkoşullarını derleyip yeniden sınadım.
 
+19.52'de servis inactive oldu. B4'ün 90 dakika ara kaydı (19.57):
+ARM64'te 01–17 ve 18–30 iki ayrı koşumda geçti. 18'de F2 ilk simgeyi
+seçili gösterdiği için PSF beklentisi düzeltildi. C127-016 nedeniyle
+ARM'da çizim profili kapalı. İki mimarinin birlikte koşumu D8'de,
+çizim ölçümü için x86_64 denemesi C6'da.
+
 ## C · Bir saatlik oturum
 
 `make -j1 calistir_gunluk_omur127` yalnız dayanıklılık sınıfında.
