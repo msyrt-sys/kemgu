@@ -273,6 +273,7 @@ test/check_korpus/tc192_02_opak_islenen_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc193_01_metot_siniri_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc194_01_basvuru_alici_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc195_01_basvuru_literal_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc199_01_basvuru_literali_tipi_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc19_01_sabitsure.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc1_02_tanimsiz.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc1_03_kapsam.kem	insan,sonuç	insan,sonuç
