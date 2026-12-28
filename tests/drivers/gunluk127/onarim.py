@@ -8,7 +8,7 @@ kullan drivers::duzenle::islem::{du_goto,du_degistir_sinir,du_sonraki_eslesme,Du
 kullan drivers::ortak::utf8::{utf8_coz,utf8_kodla};
 yapı MasaBelge {
     t: DuTampon; gecmis: DuGecmis; yol: metin; ileti: metin; girdi: tam32;
-    aranan: metin; yerine: metin; sec: tam32; katla: mantıksal;
+    aranan: metin; yerine: metin; sec: tam32; katla: mantıksal; kayit_hata: mantıksal;
 }
 yapı MasaDosya { sec: tam32; ileti: metin; }
 yapı MasaTerminal { tur: tam32; belge: MasaBelge; dosya: MasaDosya; }
@@ -38,7 +38,7 @@ işlev sis_esitle() -> tam64 { ver 0; }
 DENE = """
 işlev dene() -> tam32 {
     değişken b: MasaBelge=MasaBelge {t:du_bos(),gecmis:du_gecmis(),yol:"",ileti:"",
-        girdi:BELGE_KAYDET,aranan:"",yerine:"",sec:-1,katla:yanlış};
+        girdi:BELGE_KAYDET,aranan:"",yerine:"",sec:-1,katla:yanlış,kayit_hata:yanlış};
     b.t.kirli=doğru;
     belge_girdi_uygula(&değişken b,"var","/ev",0);
     eğer değil b.t.kirli { ver 1; }
@@ -90,7 +90,7 @@ BOZ = [
     ('p.acik ve masa_belge_kirli', 'yanlış ve masa_belge_kirli'),
     ('mod==3 ve kod==31', 'mod==2 ve kod==31'),
     ('sonuc== -28', 'sonuc== -29'),
-    ('İsimsiz · Ctrl+S Kaydet', 'İsimsiz'),
+    (' · Ctrl+S Kaydet', ''),
     ('t.dosya.sec<0', 't.dosya.sec>0'),
     ('F5 Kopya F6 Taşı', 'F5/F6'),
     ('sutun-x', 'sutun-x+1'),
@@ -114,14 +114,24 @@ def onarim(bas):
     def satir(ara):
         tek, = [x.strip() for x in s.splitlines() if ara in x]
         return tek
-    govde += 'işlev isimsiz() -> metin { değişken alt: metin=""; '+satir('alt="İsimsiz')+' ver alt; }\n'
-    govde += 'işlev ipucu() -> metin { değişken alt: metin=""; '+satir('alt="F4 Dizin').replace('d.kurulu', 'doğru')+' ver alt; }\n'
+    # Kısayollar artık üstte. Üretim düğmelerindeki başlık, tuş ve tarama kodunu birlikte denetle.
+    arac = s[s.index('işlev masa_arac('):s.index('işlev masa_araclar(')]
+    def etiketler(tur, kodlar):
+        bolum = arac.split('tur==MENU_'+tur+' {', 1)[1].split('}', 1)[0]
+        kayit = re.findall(r'masa_eylem\("([^"]+)","([^"]+)",(\d+),(\d+),0\)', bolum)
+        return ' '.join(tus+' '+ad for ad, tus, kod, mod in kayit if (int(kod), int(mod)) in kodlar)
+
+    kaydet = etiketler('DUZENLE', {(31, 2)})
+    ipucu = etiketler('DOSYALAR', {(k, 0) for k in range(62, 66)})
+    govde += ('işlev isimsiz() -> metin { değişken alt: metin=""; '+satir('alt="İsimsiz')+
+              ' ver metin_birlestir(alt," · '+kaydet+'"); }\n')
+    govde += 'işlev ipucu() -> metin { ver "'+ipucu+'"; }\n'
     i = s.index('eğer t.dosya.sec<0 ve (kod==28')
     govde += 'işlev secimsiz(t: &değişken MasaTerminal,kod: tam64) -> metin {'+s[i:s.index('}', i)+1]+' ver ""; }\n'
     i = s.index('değişken x: tam32=dizi_boyut(utf8_coz(alt))')
     govde += 'işlev kuyruk(alt: metin,sutun: tam32,kodlar: Dizi<tam32>) -> metin {'+s[i:s.index('değişken kodlar:', i)]
     govde += s[s.index('değişken i:', i):s.index('eğer x<sutun', i)]+'ver utf8_kodla(son); }\n'
-    govde += 'işlev program(pid: tam64) -> metin {'+satir('Program bulunamadı').split('değilse ')[1].replace('term_satir(t,','ver ').replace(');',';')+' ver ""; }\n'
+    govde += 'işlev program(pid: tam64) -> metin {'+satir('Program bulunamadı').split('değilse ')[1].split('kutu_ac')[0].replace('term_satir(t,','ver ').replace(');',';')+'}'+' ver ""; }\n'
     govde += 'işlev menuden(eylem: tam32) -> mantıksal {'+satir('değişken menu_cik:')+' ver menu_cik; }\n'
     adlar += ['isimsiz', 'ipucu', 'secimsiz', 'kuyruk', 'program', 'menuden']
     kod = bas.split('işlev ayni')[0]+ORTAK+sabit

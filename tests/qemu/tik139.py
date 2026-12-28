@@ -41,10 +41,21 @@ def dene(c):
             sol(c.q, False)
             dugme(x, ad)
             x = sag+6
+        if no == 0:
+            c.input('cd /ev/yok')
+            m.hucre(c, 336, 326, 'Dizin açılamadı.', arka=0x2b1a20, on=0xffe4e6)
+            c.tikla(620, 410)
+            dugme(120, 'Kopyala')
         if no == 1:
             c.tikla(130, 141)
             m.hucre(c, 120, 608, 'Yardım', arka=m.ALT)
+            dugme(120, 'Geri')
+            c.tikla(130, 141)
+            dugme(120, 'Yardım')
+            c.tikla(232, 141)
+            m.hucre(c, 336, 326, 'Önce oklarla bir dosya seçin', arka=0x2b1a20, on=0xffe4e6)
             c.vurus('esc')
+            dugme(120, 'Yardım')
         if no == 2:
             c.tikla(265, 145)
             m.hucre(c, 120, 136, 'Bul:', arka=m.ALT)

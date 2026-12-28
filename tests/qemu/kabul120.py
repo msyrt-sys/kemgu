@@ -67,7 +67,8 @@ def olaylar():
     yield from yaz('çığ')
     yield 'turkce', 176, 160, 3
     yield kapat
-    yield from yaz('e')
+    # Onayda fiziksel E tarama kodunu da ilet. 30, A tuşudur.
+    yield tus(18, u=ord('e'))
     yield from menu(2)
     yield 'ayarlar', 120, 104, 7
     yield tus(59)

@@ -32,6 +32,13 @@ def dene(c, ad):
     m.odak(c, 1)
     m.menu(c, 1, 1, False)
     m.hucre(c, 128, 104, 'Dosyalar', arka=m.ODAK)
+    # Konum korunur, dizin yeniden /ev olur. Aynı tek öğeli dizine gir.
+    m.hucre(c, 136, 136, 'Yardım', arka=0x223042, on=0xffffff)
+    y, _ = m.hucre(c, 208, 176, 'IS/', satirlar=6, on=0x55ffff)
+    for _ in range(1+(y-176)//16):
+        c.vurus('down')
+    m.hucre(c, 208, y, 'IS/', arka=0x2563eb, on=0xffffff)
+    c.vurus('ret')
     m.hucre(c, 128, 384, '1 öğe', arka=m.ALT)
     print('Sarma, iki başlık, tam ad, dar alt satır ve yeniden açma OK')
 

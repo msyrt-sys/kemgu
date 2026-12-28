@@ -13,6 +13,7 @@ calistir_masa139: calistir_kem_os_arm $(D107_ON) $(BUILD)/kdl_runtime_mmio.o
 	@python3 -B tests/drivers/masa139/palet.py
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/masa139/alan.kem.in
 	@$(D102_ARM) tests/qemu/tik139.py
+	@$(D102_ARM) tests/qemu/arm120_139.py
 	@$(D102_ARM) tests/qemu/butce139.py
 	@$(D105_PY) tests/qemu/ekran139.py
 olc_masa139: calistir_kem_os_arm $(D107_ON)

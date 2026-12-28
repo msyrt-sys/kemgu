@@ -37,21 +37,27 @@ def ciz(yazi, arka, on=0xe6eef5):
     return b''.join(v.to_bytes(3, 'big') for v in p)
 
 
-def liste():
+def alt_cizgili(yazi):
     # Son piksel sırası başlık ile veri arasındaki çizgidir.
+    gen = 8*len(yazi)
+    return ciz(yazi, IC)[:15*gen*3] + bytes.fromhex('829ab5')*gen
+
+
+def liste():
     baslik = 'PID   Durum  Dilim Surec'
     assert len(baslik) == 24
-    return ciz(baslik, IC)[:15*192*3] + bytes.fromhex('829ab5')*192
+    return alt_cizgili(baslik)
 
 
-def beklenen():
+def beklenen(resim_gen=656):
     for ad, yazi, arka in ADIMLAR:
         rgb = ciz(yazi, arka, 0xffffff if ad in ('sec', 'resim') else 0xe6eef5)
         if ad == 'liste':
             rgb = liste()
         if ad == 'png':
-            # 4×1 örnek, 656 piksel genişliğindeki içerikte en yakın komşuyla büyütülür.
-            satir = b''.join(bytes.fromhex(c)*164 for c in ('2050c0', 'f0b820', 'a04050', '40c080'))
+            # 4×1 örnek, pencere iç genişliğine en yakın komşuyla büyütülür.
+            assert resim_gen % 4 == 0
+            satir = b''.join(bytes.fromhex(c)*(resim_gen//4) for c in ('2050c0', 'f0b820', 'a04050', '40c080'))
             rgb = satir*16
         yield ad, sha256(rgb).hexdigest()
 

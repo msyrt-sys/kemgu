@@ -315,7 +315,10 @@ def izleyici(w):
                 al, ver = map(int, re.search(rb'eth0 \d+ \d+ (\d+) (\d+)', ag).groups())
                 hucre(c, 120, 176, f'Bellek {(toplam-bos)*100//toplam}%')
                 hucre(c, 208, 176, f'Süreç {adet} ')
-                hucre(c, 328, 192, f'Ağ bayt {al+ver} ')
+                from piksel139 import eslesme
+                from kosucu.masa120 import alt_cizgili
+                metin = f'Ağ bayt {al+ver} '
+                eslesme(c, 328, 192, 8*len(metin), 16, alt_cizgili(metin), metin)
                 print('Kabuk ve izleyici', bos, toplam, adet, al+ver, flush=True)
                 return bos
 
@@ -416,35 +419,35 @@ def ekran_denetle(c, tur, ac, dokun):
     if not tur:
         ac(c)
         # Geçersiz süre bütün kaydı reddettirmeli.
-        hucre(c, 88, 276, 'Parlaklık %100 F5')
-        hucre(c, 88, 292, 'Boşta ekran (sn): 300 F6')
-        dokun(c, 144, 265)
-        hucre(c, 88, 260, 'Gölge ve animasyon açık F4', arka=ODAK)
+        hucre(c, 360, 400, '%100  F5')
+        hucre(c, 360, 424, '300 sn  F6')
+        dokun(c, 144, 380)
+        hucre(c, 360, 376, 'Açık  F4', on=0xffffff, arka=0x2563eb)
         c.vurus('f7')
-        hucre(c, 88, 308, 'Tekrar: 350 ms F7')
+        hucre(c, 360, 448, '350 ms  F7')
         c.vurus('f8')
-        hucre(c, 88, 324, 'Tekrar: 25 Hz F8')
+        hucre(c, 360, 472, '25 Hz  F8')
         c.vurus('f6')
-        hucre(c, 88, 292, 'Boşta ekran (sn): 60 F6')
+        hucre(c, 360, 424, '60 sn  F6')
         c.vurus('f5')
     else:
         # Oturum kaydı açık Ayarlar penceresini de geri getirir.
-        hucre(c, 88, 76, 'Ayarlar', on=renk['on'], arka=kis(ODAK))
-    for y, metin in [(260, 'Gölge ve animasyon açık F4'), (276, 'Parlaklık %75 F5'),
-                     (292, 'Boşta ekran (sn): 60 F6'), (308, 'Tekrar: 350 ms F7'),
-                     (324, 'Tekrar: 25 Hz F8')]:
-        hucre(c, 88, y, metin, **({**renk, 'arka': kis(ODAK)} if y == 260 and not tur else renk))
+        hucre(c, 120, 104, 'Ayarlar', on=renk['on'], arka=kis(ODAK))
+    for y, metin in [(376, 'Açık  F4'), (400, '%75  F5'), (424, '60 sn  F6'),
+                     (448, '350 ms  F7'), (472, '25 Hz  F8')]:
+        secim = dict(on=kis(0xffffff), arka=kis(0x2563eb))
+        hucre(c, 360, y, metin, **(secim if y == 376 and not tur else renk))
     zemin = 0x101e30 + (160//24)*257
-    piksel_kontrol(c, [(642, 160, kis((zemin & 0xfefefe) >> 1)), (646, 160, kis(zemin))])
+    piksel_kontrol(c, [(914, 160, kis((zemin & 0xfefefe) >> 1)), (918, 160, kis(zemin))])
     if tur:
         # Önce kayıtlı 60 saniyeyi okuduk. Şimdi en kısa süreyi
         # seçip gerçek kararma ve tuşla uyanmayı ekran üzerinden ölç.
         for sn in (15, 5):
             c.vurus('f6')
-            hucre(c, 88, 292, f'Boşta ekran (sn): {sn} F6', **renk)
-        piksel_kontrol(c, [(99, 77, 0), (200, 157, 0), (646, 160, 0), (950, 650, 0)])
+            hucre(c, 360, 424, f'{sn} sn  F6', **renk)
+        piksel_kontrol(c, [(99, 77, 0), (200, 157, 0), (918, 160, 0), (950, 650, 0)])
         c.vurus('spc')
-        hucre(c, 88, 292, 'Boşta ekran (sn): 5 F6', **renk)
+        hucre(c, 360, 424, '5 sn  F6', **renk)
         print('Boşta kararma ve uyanma OK', flush=True)
 
 

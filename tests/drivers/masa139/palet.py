@@ -18,7 +18,9 @@ def denetle(pencere, masa):
     veri = dict(re.findall(r'genel sabit (\w+): tam32 = (0x[\da-f]{6});', pencere))
     for kaynak in (masa, pencere[pencere.index('yapı Pencere'):]):
         for s in kaynak.splitlines():
-            if re.search(r'\b0x[\da-fA-F]{6}\b', s.split('//')[0]) and '0xffff00' not in s:
+            # Bildirim bitleri renk taşımaz. Aynı satırdaki diğer sabitleri de tara.
+            kod = s.split('//')[0].replace('(yeni_durum&0xffff00)!=(durum&0xffff00)', '')
+            if re.search(r'\b0[xX][\da-fA-F]{6}\b', kod):
                 raise ValueError('dağınık renk ' + s)
     oranlar = {3: [], 4.5: []}
     for tema in range(4):
@@ -45,7 +47,10 @@ def denetle(pencere, masa):
         cift('ARAC_IPUCU', 'BASILI')
         cift('HATA_ON', 'HATA')
         cift('UYARI', 'BOLME')
+        cift('BEYAZ', 'BOLME')
         cift('CIZGI', 'ARAC', 3)
+        cift('CIZGI', 'BOLME', 3)
+        cift('CIZGI', 'BASILI', 3)
         cift('HATA_KENAR', 'HATA', 3)
         cift('SECIM', 'BOLME', 3)
     return [(k, len(v), round(min(v), 3)) for k, v in oranlar.items()]
@@ -59,11 +64,13 @@ if __name__ == '__main__':
                         ('0x829ab5', '0x223042', 'CIZGI/ARAC'),
                         ('0x9eb6d0', '0x27303b', 'IPUCU/'),
                         ('0xffe4e6', '0x301920', 'HATA_ON/HATA'),
-                        ('', '', 'dağınık renk')]:
+                        ('0xb1cce8', '0x293849', 'ARAC_IPUCU/'),
+                        ('', '0xa0b0c0', 'dağınık renk'),
+                        ('', '0xffff00', 'dağınık renk')]:
         if a:
             assert p.count(a) == 1
         try:
-            denetle(p.replace(a, b), m if a else m + '\nver 0xa0b0c0;')
+            denetle(p.replace(a, b) if a else p, m if a else m + f'\nver {b};')
         except ValueError as e:
             assert neden in str(e), e
             print('Ret', e)

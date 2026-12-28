@@ -93,3 +93,8 @@ Yalnız yerel QEMU ve build altındaki imajlar. Paralel koşum eki geçerli.
   `güvensiz` bloğu bulundu. Onu kaldırınca masaüstü 84 blok sınırına
   döndü. İki üretim ELF'i ve saatlik deneyin ARM64 ELF'i için önceki ve
   sonraki dosyalar bayt bayt aynı. Yalnız iki türetilmiş harita bayat.
+- 00.59 · `calistir_ekran100` ve `calistir_x86_gop100` geçti. Dört
+  bölgeyi 1024×768, 1366×768, 1920×1080 ve satır dolgulu 1366×768
+  kiplerinde seri kayıt ve GOP belleğiyle karşılaştırdım. QEMU std VGA
+  düz 1366 kipinde 1360 piksel tarıyor. Tam görünür alanı satır dolgulu
+  kip doğruluyor.
