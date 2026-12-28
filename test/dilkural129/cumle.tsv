@@ -63,7 +63,7 @@ DT-TIP-002.02	`kesirli32` ve `kesirli64` kayan noktalıdır.	kabul	-	0ee72fa1c38
 DT-TIP-002.03	`mantıksal` değerleri `doğru` ve `yanlış`tır.	kabul	-	a0fa23ae67ad2dc6bab3a17eed43c65b27a7ebf81b56b9f5799aa38ed256e87f
 DT-TIP-002.04	`metin`, `karakter` ve `boş` ayrı tiplerdir.	kabul	DT-TIP-001#2	726a93298ce6165d7343a3f6b5b249ddc5667fbecfd2bebe93d46133ce37d310
 DT-TIP-002.05	Açıklamasız bağlama sağ tarafın tipini alır.	üretim	DT-TIP-002#1	b41f108394d03e234a07a0202a0c952b2ec15132238d0a250a19dbdb6e678cde
-DT-TIP-002.06	Tamsayı ilk sığan tam32, tam64, dtam64 olur, kesir kesirli64 olur.	üretim	DT-TIP-002#1	3964b341d62e0d31f10063687a06a312cede90754df83fed8407645aa3bf713d
+DT-TIP-002.06	Tamsayı eksisiyle ilk sığan tam32, tam64, dtam64 olur, kesir kesirli64 olur.	üretim	DT-TIP-002#1	cd95370e79bf801830f40eddcbcd2721d2ad2a19b613560adc95bfb40faa85de
 DT-TIP-002.07	Beklenen tip aynı aileden literal aritmetiğine bağlam sağlar.	kabul	-	bdec8f36886cbe324417759b57db7b53201549ba3d685a3e43f6ee58a69f142c
 DT-TIP-002.08	Tamsayı literali hedefe sığmalıdır; işaretsiz tipe eksi literal de sığmaz (T043).	ret	DT-TIP-002#2	71fb39c13f2d1993bfa622f234844e5c108b2f8e5d743880aa111c913640eeab
 DT-TIP-002.09	Sarma istenirse `0 - 1` yazılır.	çalışma sonucu	-	f2a214058410f5928c72a01eba876af85e57e99d77a4a59de8a5fea4c01518c3
