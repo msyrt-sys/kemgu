@@ -1,0 +1,12 @@
+// [D-1309] Geçerli: görev başlatan kapanış tek parametreli; iki parametreli `once` o olamaz, `once(d[1], d[0])` L002 almaz.
+işlev topla(d: Dizi<tam32>) -> tam32 { değişken t: tam32 = 0; için x: d { t = t + x; } ver t; }
+işlev sirala<T>(d: Dizi<T>, once: işlev(T, T) -> mantıksal) { eğer once(d[1], d[0]) { değişken q = d[0]; d[0] = d[1]; d[1] = q; } }
+işlev main() -> tam32 {
+    değişken f = |x: Dizi<tam32>| { eşleş görev_başlat(|| topla(x)) { tamam(g) => { ver görev_birleştir(g); } hata(_) => { ver 0; } } };
+    değişken d: Dizi<tam32> = [30, 10];
+    sirala(d, |a: tam32, b: tam32| a < b);
+    değişken m: Dizi<Dizi<tam32>> = [[2], [1, 1]];
+    sirala(m, |a: Dizi<tam32>, b: Dizi<tam32>| a[0] < b[0]);
+    eğer (d[0] != 10) veya (dizi_boyut(m[0]) != 2) { ver 1; }
+    ver f(d) + f(m[0]);
+}

@@ -1,0 +1,43 @@
+// [D-1308] İşlev değerini saklayan metot/işlev onu alıcıya koyar; sonra ordan çağrılan kapanış diziyi kanala gönderir, çağıran diziyi yazar (L002).
+// k1-k12: çağıran; `A3.cal` ile `guv`: verilen işlev değeri kaçırıyor (aynı adlı `B3.cal` ve `dig` değil).
+yapı C3 { genel f: işlev(Dizi<tam32>) -> tam32; }
+yapı S3 { genel veri: Dizi<tam32>; genel f: işlev(Dizi<tam32>) -> tam32; }
+yapı D3 { genel ic: C3; }
+yapı H3 { genel h: işlev(işlev(Dizi<tam32>) -> tam32, Dizi<tam32>) -> tam32; }
+yapı A3 { genel n: tam32; }
+yapı B3 { genel n: tam32; }
+özellik Oy { işlev oay(&değişken kendin, f: işlev(Dizi<tam32>) -> tam32); }
+uygula Oy için C3 { işlev oay(&değişken kendin, f: işlev(Dizi<tam32>) -> tam32) { kendin.f = f; } }
+uygula C3 {
+    işlev ayarla(&değişken kendin, f: işlev(Dizi<tam32>) -> tam32) { kendin.f = f; }
+    işlev ayarla2(&değişken kendin, f: işlev(Dizi<tam32>) -> tam32) { kendin.ayarla(f); }
+    işlev calistir(&kendin, d: Dizi<tam32>) -> tam32 { ver (kendin.f)(d); }
+    işlev al(&kendin) -> işlev(Dizi<tam32>) -> tam32 { ver kendin.f; }
+}
+uygula S3 {
+    işlev ayarla(&değişken kendin, f: işlev(Dizi<tam32>) -> tam32) { kendin.f = f; }
+    işlev calistir(&kendin) -> tam32 { ver (kendin.f)(kendin.veri); }
+}
+işlev yolla(k: kanal<Dizi<tam32>>, x: Dizi<tam32>) -> tam32 { değişken _ = kanal_gönder(k, x); ver 0; }
+işlev topla(d: Dizi<tam32>) -> tam32 { ver d[0]; }
+işlev koy(s: &değişken C3, f: işlev(Dizi<tam32>) -> tam32) { s.f = f; }
+işlev ilk(f: işlev(Dizi<tam32>) -> tam32, g: işlev(Dizi<tam32>) -> tam32) -> işlev(Dizi<tam32>) -> tam32 { ver f; }
+işlev dig(f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 { ver f(d); }
+uygula A3 { işlev cal(&kendin, f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 { değişken r = f(d); d[0] = 41; ver r; } }
+uygula B3 { işlev cal(&kendin, f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 { ver f(d); } }
+işlev guv(f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 { değişken r = f(d); d[0] = 41; ver r; }
+işlev k1(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken s = C3 { f: |x: Dizi<tam32>| x[0] }; s.ayarla(|x: Dizi<tam32>| yolla(k, x)); (s.f)(d); d[0] = 2; }
+işlev k2(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken s = C3 { f: |x: Dizi<tam32>| x[0] }; s.ayarla2(|x: Dizi<tam32>| yolla(k, x)); s.calistir(d); d[0] = 2; }
+işlev k3(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken s = C3 { f: |x: Dizi<tam32>| x[0] }; s.ayarla(|x: Dizi<tam32>| yolla(k, x)); değişken p = s.al(); p(d); d[0] = 2; }
+işlev k4(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken s = C3 { f: topla }; değişken t = &değişken s; t.ayarla(|x: Dizi<tam32>| yolla(k, x)); (s.f)(d); d[0] = 2; }
+işlev k5(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken s = D3 { ic: C3 { f: |x: Dizi<tam32>| x[0] } }; s.ic.ayarla(|x: Dizi<tam32>| yolla(k, x)); (s.ic.f)(d); d[0] = 2; }
+işlev k6(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken s = C3 { f: |x: Dizi<tam32>| x[0] }; koy(&değişken s, |x: Dizi<tam32>| yolla(k, x)); (s.f)(d); d[0] = 2; }
+işlev k7(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken s = C3 { f: |x: Dizi<tam32>| x[0] }; s.oay(|x: Dizi<tam32>| yolla(k, x)); (s.f)(d); d[0] = 2; }
+işlev k8(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken s = S3 { veri: d, f: |x: Dizi<tam32>| x[0] }; s.ayarla(|x: Dizi<tam32>| yolla(k, x)); s.calistir(); d[0] = 2; }
+işlev k9(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken s = S3 { veri: d, f: |x: Dizi<tam32>| x[0] }; s.ayarla(|x: Dizi<tam32>| yolla(k, x)); (s.f)(s.veri); d[0] = 2; }
+işlev k10(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken p = C3 { f: topla }; değişken q = C3 { f: topla }; değişken r = C3 { f: topla }; değişken t = C3 { f: topla }; değişken u = C3 { f: |x: Dizi<tam32>| yolla(k, x) }; değişken i: tam32 = 0; iken i < 9 { (p.f)(d); p.f = q.f; q.f = r.f; r.f = t.f; t.f = u.f; i = i + 1; } d[0] = 2; }
+işlev k11(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken p = ilk(|x: Dizi<tam32>| yolla(k, x), topla); p(d); d[0] = 2; }
+işlev k12(k: kanal<Dizi<tam32>>) { değişken d: Dizi<tam32> = [1]; değişken w = koy; değişken s = C3 { f: |x: Dizi<tam32>| x[0] }; w(&değişken s, |x: Dizi<tam32>| yolla(k, x)); (s.f)(d); d[0] = 2; }
+işlev m1(k: kanal<Dizi<tam32>>) { değişken a = A3 { n: 1 }; a.cal(|x: Dizi<tam32>| yolla(k, x), [1]); }
+işlev m2(k: kanal<Dizi<tam32>>) { değişken c = H3 { h: dig }; c.h = guv; (c.h)(|x: Dizi<tam32>| yolla(k, x), [1]); }
+işlev main() -> tam32 { ver 0; }
