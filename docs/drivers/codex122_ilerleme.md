@@ -97,3 +97,54 @@ Tüm değişiklikler -O2 ile bağlandı ve karşılaştırma kırmızı oldu.
 | kap | `ekle(a, x); → ekle(a, x + 1);` | olağan |
 | ciz | `şekil_çiz(parçalar) → şekil_çiz(["K", "4"])` | olağan |
 | csv | `dizi_ekle(alanlar, metin_birlestir(anahtar[j] → dizi_ekle(alanlar, metin_birlestir(anahtar[0]` | olağan |
+
+## D · Kalıcı kapı ve teslim
+
+Depo kökünde `make -j2 -f Makefile -f tests/drivers/mk/122-gunluk.mk calistir_gunluk122`
+30 program ve 240 karşılaştırmayı 33,14 saniyede bitirdi. Derleyicinin
+birleşme sonrası yeniden kurulma süresi bu ölçüme dahil değil. Clang ile
+-O2 ve -O1 altında AddressSanitizer ayrı ikililer üretiyor. ASan için
+`ir_isaretle` bütün tanımları işaretliyor ve çalışma zamanı da ASan ile
+derleniyor. Sızıntı taraması kapalı. Girdiler ile beklenen standart çıktı
+ve dönüş kodları her programın `ornek.json` dosyasında. Python hesabı
+her seferinde bu dosyaları sınar. Yalnız `python3 -B test/ornekler/gunluk122/kahin.py --yaz`
+beklentileri değiştirir.
+
+- `python3 -B tools/derleme/gunluk122.py --boz harf` ilk çıktının başındaki
+  eksi işaretini ünlem yaptı. İkili 0 dönmesine rağmen karşılaştırma 1 döndü.
+- `python3 -B tools/derleme/gunluk122.py --boz atla` yalnız büyük sayı
+  programında O2 uç örneğini atladı. Kayıt kümesinde eksik çift bulundu, kod 1.
+- Yardım, örnek ve argümansız kullanım ayrı denendi. 30 × 3 çağrı başarılı.
+  Alıntı önekini komut istemi sanan ilk ölçüm yerine örneğin başlığı ve
+  istek satırı birlikte denetlendi.
+
+Kök Makefile değişmedi. `Makefile.drivers` altındaki konak bağlantısı
+kayıt denetiminden geçti. İlk yüzey denetimi yalnız kök tariflerini
+izlediğinden 34 kaynağı göremedi. Köprünün `--kart` adımı artık 30 giriş
+dosyasını modülleriyle birlikte tip denetiminden geçiriyor. Statik harita
+`dogrula.sh` betiğini kullanan bütün hedefleri sayıyor. Görünen 159 bağlantı
+159 bağımsız deney anlamına gelmiyor.
+
+| Komut veya hedef | Sonuç |
+|---|---|
+| `make -j2 calistir_kapi_kayit` | 930 kapı, 94 gerekçeli istisna |
+| `make -j2 calistir_kapi_kapsam` | 631 çağrı kalıbı ve giriş |
+| `make -j2 calistir_belge_baglari` | 136 belge, 58 tarihsel veya dış ad |
+| `make -j2 calistir_uretilenler` | 65 güncel, denetimde 0 yenileme |
+| `python3 -B tools/kapi/yuzey_haritasi.py` | 4.831 KEMGU dosyası kapsandı |
+| `make -j2 calistir_kitap` | 13 araç testi, 108 koşum, 31 beklenen ret, 0 parça |
+| `make -j2 -f Makefile -f tests/drivers/Makefile.drivers lint` | Geçti, uyarı yok |
+| `make -j2 calistir_chatgpt_kopru` | Kart ve 322 test geçti. Ayrı 99. dalga örneğiyle 324 OK satırı, günlük örneklerde 30 tip kontrolü |
+
+16.49 · Teslim günlüklerinde atlama görülmedi. Son `git fetch origin` ardından
+`origin/main` (`d1728817`), `origin/entegre/113` (`3554ef9b`) ve yerel
+`entegre/113` (`46886a09`) geçmişte doğrulandı. Yerel entegrasyonun
+tohum değişikliği nedeniyle derleyici yeniden kuruldu. Kendi commit'lerimde
+derleyici veya tohum değişikliği yok. Birleşme sonrasındaki seçici önizlemesi
+`test_tumu` seçti, paralel koşum kuralı gereği çalıştırılmadı.
+
+`git diff --name-only 46886a09` içinde 77 yol var. Biri başlangıçtaki
+değiştirilmemiş görev dosyası. Diğer 76 yol izinli, son commit yalnız
+üretilen yüzey haritası. `git diff --name-only origin/main` içinde 847 yol
+var. Kapsam dışındaki 756 yolun tamamı entegrasyon tabanından geliyor.
+Taslak incelemesinde taban farkı ayrıca gösterildi.
