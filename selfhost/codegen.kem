@@ -9963,7 +9963,7 @@ işlev kapanis_tn(p: &değişken Ayr, n: tam32) -> tam32 {
     }
     cg_kapsam_kapat(p, s);
     eğer (r < 0) ve (p.bag_dug == n) ve kapanis_birim_mi(p, g) { r = tn_basit(p, "tam32"); }
-    eğer (r < 0) ve (dizi_al(p.a_tk, g) == TK_BLOK) { eğer ver_eksik_say(p, g) == 0 { r = tn_basit(p, "boş"); } }   // [D-1036]
+    eğer (r < 0) ve (dizi_al(p.a_tk, g) == TK_BLOK) { eğer ver_eksik_say(p, g, yanlış) == 0 { r = tn_basit(p, "boş"); } }   // [D-1036]
     eğer (r < 0) ve bos_cagri_mi(p, g) { r = tn_basit(p, "boş"); }   // `|| yazdir_tam(1)`
     eğer r < 0 { ver 0 - 1; }
     dizi_ekle(kl, r);
@@ -10538,6 +10538,36 @@ işlev sarma_soy(p: &değişken Ayr, t: tam32) -> tam32 {   // `sabitsüre<T>` /
     }
     ver r;
 }
+// [G400] İç içe yerinde çağrılarda T → T gövdesi yalnız bir() ile sonlanıyorsa
+// dışarıdaki sayısal bağlam bütün katlara aittir. Tek kat ve sabit tipli dönüşler kendi yolunda kalır.
+işlev ic_birim_bagla(p: &değişken Ayr, v: tam32, tn: tam32) -> tam32 {
+    değişken n: tam32 = v;
+    değişken kat: Dizi<tam32> = [];
+    iken (dizi_al(p.a_tk, n) == TK_CAGRI) ve (dizi_al(p.a_cs, n) == 1) {
+        değişken l: tam32 = son_cocuk(p, n);
+        eğer (dizi_al(p.a_tk, l) != TK_LAMBDA) veya (dizi_al(p.a_cs, l) != 1) { ver 0; }
+        değişken g: tam32 = son_cocuk(p, l);
+        eğer (dizi_al(p.a_tk, g) != TK_BLOK) veya (dizi_al(p.a_cs, g) != 1) { ver 0; }
+        değişken r: tam32 = son_cocuk(p, g);
+        eğer (dizi_al(p.a_tk, r) != TK_VER) veya (dizi_al(p.a_cs, r) != 1) { ver 0; }
+        değişken c: tam32 = son_cocuk(p, r);
+        eğer (dizi_al(p.a_tk, c) != TK_CAGRI) veya (dizi_al(p.a_cs, c) != 2) veya (tf_bul(p, c) >= 0) { ver 0; }
+        değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, c));
+        değişken f: tam32 = fn_dugum_bul(p, cagri_hedef_coz(p, h));
+        eğer f < 0 { ver 0; }
+        değişken t: Dizi<metin> = islev_tip_paramlari(p, f);
+        eğer (dizi_boyut(t) != 1) veya (fn_param_idx(p, f, t[0]) != 0) { ver 0; }
+        değişken dt: tam32 = ds_donus_dugumu(p, f);
+        eğer (dt < 0) veya (dizi_al(p.a_tk, dt) != TK_TIP_BASIT) veya (metin_esit(dizi_al(p.a_deg, dt), t[0]) == yanlış) { ver 0; }
+        dizi_ekle(kat, c);
+        n = son_cocuk(p, c);
+        eğer dizi_boyut(kat) >= 2 ve birim_deger_mi(p, n) {
+            için a: kat { lb_yaz(p, a, tn); }
+            ver 0;
+        }
+    }
+    ver 0;
+}
 işlev lit_bagla(p: &değişken Ayr, v: tam32, tip: tam32) -> tam32 {
     değişken tn: tam32 = tip_ref_soy(p, tip);
     eğer (v < 0) veya (tn < 0) { ver 0; }
@@ -10584,6 +10614,7 @@ işlev lit_bagla(p: &değişken Ayr, v: tam32, tip: tam32) -> tam32 {
         }
         ver 0;
     }
+    eğer (k == TK_CAGRI) ve (cs == 1) ve (dizi_al(p.a_tk, dizi_al(p.cocuk, cb)) == TK_LAMBDA) ve sayisal_mi(tip_str(p, tn)) { ic_birim_bagla(p, v, tn); }
     eğer (k == TK_CAGRI) veya (k == TK_YOL) veya ((k == TK_LAMBDA) ve (dizi_al(p.a_tk, tn) == TK_TIP_ISLEV) ve (dizi_al(p.a_cs, tn) > 0)) {
         lb_yaz(p, v, stn);
     }
@@ -24695,20 +24726,22 @@ işlev tam_birlik_ic(p: &değişken Ayr, a: metin, b: metin) -> metin {
 // [D-1036] Bağlamsız değerin tipi eksik mi: `hiç`, `tamam(x)`, `hata(x)`, yüksüz generic varyant ve bunları saran literal. T014 alır;
 // öncesinde `değişken a = hiç;` kabul ediliyor, üretilen IR geçersiz çıkıyordu.
 // Bloktaki değerli `ver`ler (iç kapanışlar hariç): 0 yok · 1 hepsinin tipi eksik · 2 tipi belli olan var.
-işlev ver_eksik_say(p: &değişken Ayr, n: tam32) -> tam32 {
+işlev ver_eksik_say(p: &değişken Ayr, n: tam32, tipi_sor: mantıksal) -> tam32 {
     değişken k: tam32 = dizi_al(p.a_tk, n);
     eğer k == TK_LAMBDA { ver 0; }
     değişken cb: tam32 = dizi_al(p.a_cb, n);
     değişken cs: tam32 = dizi_al(p.a_cs, n);
     eğer k == TK_VER {
         eğer cs < 1 { ver 0; }
-        eğer tip_eksik_mi(p, dizi_al(p.cocuk, cb)) { ver 1; }
+        // [G400] Üretici yalnız değerli bir `ver` var mı diye sorar. Bu aşamada
+        // denetleyicinin imza tabloları (fn_psay vb.) kurulmaz.
+        eğer tipi_sor ve tip_eksik_mi(p, dizi_al(p.cocuk, cb)) { ver 1; }
         ver 2;
     }
     değişken r: tam32 = 0;
     değişken i: tam32 = 0;
     iken (i < cs) ve (r < 2) {
-        değişken a: tam32 = ver_eksik_say(p, dizi_al(p.cocuk, cb + i));
+        değişken a: tam32 = ver_eksik_say(p, dizi_al(p.cocuk, cb + i), tipi_sor);
         eğer a > r { r = a; }
         i = i + 1;
     }
@@ -24796,7 +24829,7 @@ işlev tip_eksik_ic(p: &değişken Ayr, v: tam32) -> mantıksal {
         ver cagri_adi_mi(p, v, "değer") ve tip_eksik_mi(p, dizi_al(p.cocuk, cb + 1));
     }
     eğer (k == TK_LAMBDA) ve (cs > 0) {
-        eğer dizi_al(p.a_tk, dizi_al(p.cocuk, cb + cs - 1)) == TK_BLOK { ver ver_eksik_say(p, dizi_al(p.cocuk, cb + cs - 1)) == 1; }
+        eğer dizi_al(p.a_tk, dizi_al(p.cocuk, cb + cs - 1)) == TK_BLOK { ver ver_eksik_say(p, dizi_al(p.cocuk, cb + cs - 1), doğru) == 1; }
         ver tip_eksik_mi(p, dizi_al(p.cocuk, cb + cs - 1));
     }
     eğer (k == TK_DIZI_OLUSTUR) ve (cs > 0) {

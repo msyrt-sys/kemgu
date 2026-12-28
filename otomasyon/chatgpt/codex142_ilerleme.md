@@ -5,6 +5,7 @@
 | G390 ca / krg, 128 kat | 2 GiB sınırı nedeniyle tabanda denenmedi | 29.696 / 31.616 KiB |
 | G154 generic 2.000 → 8.000, -O0 | 91.605 → 1.861.399 µs (20,32×) | 106.994 → 425.233 µs (3,97×) |
 | G154 üç dizin işlevinde dallanma | 3.067.936 → 552.730.506 | 1.013.289 → 4.096.800 (4,04×) |
+| G400 2/3/5 kat, 6 değer | 15 panik, 3 doğru | 18 doğru, 0 panik |
 
 # Dalga 142
 
@@ -28,3 +29,11 @@ Tohumun ürettiği taban IR'ı hazır IR ile aynı.
   en küçük kullanıcı + sistem süresi. İki boyutta da tabanla aynı IR.
   `kh_ara`, `km_ekle`, `kh_ekle_k` içindeki LLVM dal komutları sayıldı.
   Adın bütün baytları başlangıç kovasını belirler. Eşitlik ve sıra aynı kaldı.
+
+## B3 · G400
+
+- Üretici blokta değerli dönüş ararken denetleyicinin boş fn_psay dizisini okuyordu.
+  Denetleyici yine eksik tipleri sayar. Üretici yalnız değerli dönüşün varlığını sorar.
+- İki ve üstü yerinde kapanışta yalnız T → T zincirinden geçen birim değerde
+  beklenen sayı tipi içe taşınır. Tam32 bir(), tam64 bir() ve 8589934599,
+  metin "İz", kesirli64 42.75 ve bir() derlendi, her biri 42 döndü.
