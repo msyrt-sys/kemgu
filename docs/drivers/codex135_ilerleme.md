@@ -45,3 +45,71 @@ Tam takım, uzaktaki koşucular ve fiziksel makine kapsam dışında.
   İlk ve son tur 2.095.616 piksel, 311 glif. Artış iki ölçüde de %0.
 - Seçici ön denetimi bayat sürücü haritası yüzünden tam takımı seçti.
   Paralel koşum kuralı nedeniyle bu çağrı yürütülmedi.
+
+## D • Teslim
+
+- [Son görüntüler](codex135_ekran/sonra.tsv) dört kipte 36/36 geçti.
+  İki serinin toplam 72 PNG dosyası çözüldü ve boyutları kontrol edildi.
+  1920×1080 görev düğmelerinde Türkçe harfler ilk kontrolden kaçmıştı.
+  Düğme rasteri de ölçülünce dört sahnede hata çıktı. Ölçekli metnin
+  ilk UTF-8 baytı maskelendikten sonra tekrar sınandı. Son karelerde
+  ölçülen en düşük metin kontrastı 5,54.
+- 20 sabotaj × 4 kip = 80 beklenen ret. Simge, menü düğmesi, klavye,
+  göstergeler, saat, on ikinci dosya, kısayol, başlık, araç satırı,
+  kontrast, durum, görev düğmesi, pencere boyu, terminal boyu,
+  ekran sınırı, iç boşluk, içerik taşması, sözcük, hata ve fotoğraf.
+  Sağlam kareler de aynı denetleyiciden geçer.
+- Dört ayrı ızgara deneyi, gerçek klavye ve tabletle 32 sütunda
+  sözcük sarma, iki açık başlık ve 30 sütunda uzun Türkçe ad,
+  F1, taşıma, boyut ve yeniden açma geçti. Test şablonu her kipin
+  son hücre indisini o kipin boyundan üretir.
+- [Görsel rehber](codex135_ekran/README.md) ana kullanıcı kılavuzundan
+  bağlantılıdır. Gövdeye doğrudan ekleme kapsam dışındaki iki konuk
+  veri dosyasıyla dizin kaynak dosyasını değiştiriyordu. Yardım dizini
+  aynı 30 konuyla doğrulandı.
+- `calistir_x86_masa100` geçti. Dar terminalde 1002'den 994'e
+  kaydırma, pano, Ctrl+C, FAT, PNG/JPEG, ayarların yeniden açılması
+  ve görev yöneticisi sınandı.
+- `calistir_masa_eslik117` ARM64 ve x86_64'te geçti.
+  `calistir_masa_kabul120` 1 vCPU 800×600 ve 6 vCPU 1024×768'de
+  geçti. İki ölçümde de iç disk ve USB yazma sayacı sıfırdı.
+- `calistir_gunluk_masa127` iki mimaride de 30 iş ve 806 olay geçti.
+  `calistir_chatgpt_kopru` ilk çalışmada kesildi. Baştan tekrarında
+  dil kartı ve 322 test geçti.
+- `calistir_kapi_kayit`, `calistir_kapi_kapsam`, `calistir_belge_baglari`,
+  `calistir_uretilenler` ve `lint` birlikte rc=0. 941 kapı, 631
+  çağrı kalıbı, 136 belge, 65 güncel türev. Yalnız
+  `tools/kapi/surucu_kapilari.tsv` ve `belgeler/KAPI_YUZEY_HARITASI.md`
+  yenilendi.
+- Harita yenilenince seçici 220 hedef bildirdi. Ortak konsolun
+  tüketicileri arasında G6 prova ve dayanıklılık hedefleri de var.
+  Paralel koşum eki uyarınca geniş seçim başlatılmadı. Tam takım
+  bütünleştirmeye bırakıldı. Görev dosyasında ayrıca bir ek havuz yok.
+
+### Yerel tekrarlama
+
+Kök Makefile'ın eklediği dosyalar sabit. Yeni hedefler sürücü alt
+Makefile'ında tanımlı. `calistir_seri_qmp` üzerinden görüntü kapısına da
+ulaşılır. Doğrudan çağırmak için depo kökünde şu komutlar kullanılabilir.
+
+```bash
+make -j1 -f Makefile -f tests/drivers/mk/135-masa.mk calistir_masa135
+make -j1 -f Makefile -f tests/drivers/mk/135-masa.mk olc_masa135
+make -j1 calistir_masa_eslik117 calistir_masa_kabul120 calistir_gunluk_masa127
+make -j1 calistir_kapi_kayit calistir_kapi_kapsam calistir_belge_baglari calistir_uretilenler calistir_chatgpt_kopru lint
+```
+
+Yerel koşumda ARM imajı bir kez hazırlandı ve takip eden çağrılarda
+`D84_ARM_HAZIR=1` kullanıldı. Son denetimlerde doğrulanmış konak
+dosyasını yeniden üretmemek için `-o selfhost/konak.kem` kullanıldı.
+
+### Son doğrulama • 28 Aralık 23.21 TSİ
+
+- Son kodla yinelenen 117, ARM64'te 29,85 sn ve x86_64'te 99,41 sn
+  sürdü. 120 toplam 212 sn, 127 günlük kapısı 332,61 sn sürdü.
+  127 konak kapısında 56 koşul ve kullanıcı ELF metin eşitliği de geçti.
+- Son ölçümdeki 22 olay raporla birebir eşleşti. 72 PNG doğrulandı.
+  Son harita denetiminde 65 türev güncel, değişiklik sayısı sıfır.
+- `git diff --check 1589f244` temiz. 102 yolun tamamı kapsamda.
+  Karşılaştırma verilen görev tabanıyla yapıldı. Dal değişmedi,
+  uzaktaki depoya işlem yapılmadı.
