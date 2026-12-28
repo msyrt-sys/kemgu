@@ -7195,3 +7195,7 @@
 - [ ] G406 [S] (YANLIŞ RET, bilerek; D-1358): `oku(W { d: d, r: &n })` yalnız okusa da G006 (`oku2(d, &n)` öteden beri böyle). `[W { d: d, ay: &ay }]` verilince de: dizide ikinci bir `W` olabilir. İzlenen 5152 dosyada örneği yok.
   Çare gövdeden değil imzadan gelmeli (saklamayan parametre bildirimi), yoksa karar modüllere bölününce değişir.
 - 2026-12-28 D-1369 (kullanılabilirlik; dalga 136): derleyici iletileri iki kısa cümle: ne oldu, ne yapılacak; Türkçe harfler, sözlük, en çok 160 karakter (`docs/drivers/codex136/kural.md`). Kod ve konum değişmedi (5.149 dosya, 27.852 tanı). Kapı `calistir_tani136` tabloyu, sabit ekleri ve 37 örneğin gerçek çıktısını denetler; on bir bozuk ileti yakalanıyor. Yeni tanı kodu eklerken bu kurala uy.
+- 2026-12-29 D-1382 (stdlib, bağımsız inceleme): `regex` fazla uzun, vekil ve U+10FFFF üstü UTF-8 dizilerini reddeder, `derle` geçersiz UTF-8 kalıbı
+  kabul etmez; `sirali`, `obek`, `karsilastir` tek NaN'ı sıralı saymaz; `dosya::tum_metin` boyu 0 bildiren dosyaları (`/proc`) bayt bayt okur, NUL'da hata döner.
+- 2026-12-29 D-1383 (kapı): `calistir_stdlib_check` `build/kdl_runtime.o`yu kullanıyor ama önkoşul saymıyordu; temiz ağaçta koşut derlemede
+  "FAIL(link): json" veriyordu (G6'da iki kez). Önkoşul eklendi; nesneyi kullanıp önkoşul saymayan başka kapı yok (Makefile tarandı).

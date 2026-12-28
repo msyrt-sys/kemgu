@@ -1,4 +1,9 @@
 işlev main() -> tam32 {
     eğer değil farkli_mi(3, 4) veya en_buyuk_uc(7, 9, 8) != 9 { ver 1; }
+    değişken sifir: kesirli64 = 0.0;
+    değişken nan: kesirli64 = sifir / sifir;
+    eğer sirali_mi([nan]) veya ters_sirali_mi([nan]) { ver 2; }
+    eğer değil sirali_mi([1.5]) veya değil ters_sirali_mi([1.5]) { ver 3; }
+    eğer karsilastir(nan, 1.0) != 0 veya esit_mi(nan, 1.0) { ver 4; }
     ver 0;
 }

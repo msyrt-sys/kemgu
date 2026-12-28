@@ -362,6 +362,14 @@ işlev ikili_gidis_donus() -> tam32 {
 // Ham yerleşiklerin uç durumları: NULL handle ve 0..255 dışı bayt.
 işlev ham_bayt_uclari() -> tam32 {
     değişken h: tam32 = 0;
+    // Boyu 0 görünen dosyada da NUL kırpılmaz, içerik tamdır (yalnız Linux'ta var).
+    eğer dosya_var_mi("/proc/self/cmdline") {
+        h = h + bekle_hata_m("oku_metin(cmdline)", "dosyada NUL bayti var", oku_metin("/proc/self/cmdline"));
+        eşleş oku_satirlar("/proc/self/status") {
+            tamam(s) => { eğer dizi_boyut(s) < 10 { yazdir_metin("BASARISIZ /proc/self/status satirlari"); h = h + 1; } }
+            hata(e) => { yazdir_metin(metin_birlestir("BASARISIZ /proc/self/status: ", e)); h = h + 1; }
+        }
+    }
     eğer dosya_bayt_oku(dosya_gecersiz()) != -2 { yazdir_metin("BASARISIZ bayt_oku(NULL) -2 degil"); h = h + 1; }
     eğer dosya_bayt_yaz(dosya_gecersiz(), 65) != 0 { yazdir_metin("BASARISIZ bayt_yaz(NULL) 0 degil"); h = h + 1; }
     değişken yol: metin = "kemgu_test_d804_ham.bin";
