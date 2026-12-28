@@ -1,0 +1,11 @@
+# Dalga 118 · H3
+
+Taban 97dbe635 (görev 5ecfb5ff), aarch64. Başlangıç 14.27 TSİ.
+Başlıkta 15, listede 16 farklı kayıt var. İzlenen derleyiciye dokunulmadı.
+Her yama ayrı kopyada sınandı. Taban aynı deneyi yamasız çalıştıran karşı kontroldür.
+“Eşit” iki IR kuşağının bayt eşitliği ve altı dizindeki 1.622 --check çıktısında
+(rc, stdout, stderr) sıfır fark demektir. G006 33, L002 49, T008 7 dosyada görüldü.
+ASan sonuçları hem IR tanımlarına sanitize_address eklenerek hem çalışma zamanı
+araçlanarak ölçüldü. Geçerli ikizler için 42 iki çalıştırmada da beklenen çıkıştır.
+
+- 14.31 · [G274](codex118/G274.md) · İki clang hatası → T020, ikiz 42, eşit.

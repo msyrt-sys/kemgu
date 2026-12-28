@@ -1,0 +1,3 @@
+// Beklenen T020
+işlev g<T>(a: T) -> T { değişken f = || bir(); ver f(); }
+işlev main() -> tam32 { ver metin_uzunluk(g("a")); }

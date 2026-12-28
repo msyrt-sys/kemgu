@@ -1,0 +1,3 @@
+// Beklenen T020
+işlev g() -> metin { değişken x = bir(); ver x; }
+işlev main() -> tam32 { ver metin_uzunluk(g()); }

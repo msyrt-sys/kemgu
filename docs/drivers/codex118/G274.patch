@@ -1,0 +1,14 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -23393,4 +23393,5 @@
+ // (C'de argümansız örnek: `Kutu<metin>` bekleyen yere uymaz).
+ işlev tam_baglama(p: &değişken Ayr, v: tam32) -> metin {
++    eğer birim_deger_mi(p, v) { ver "tam32"; }
+     eğer cagri_adi_mi(p, v, "sabitsüre_olustur") ve (dizi_al(p.a_cs, v) == 2) {
+         ver metin_birlestir("sabitsüre<", metin_birlestir(ifade_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, v) + 1), "?"), ">"));
+@@ -30983,4 +30984,5 @@
+                 değişken lgm: metin = tam_gizli(p, lg);
+                 eğer lbn < 0 { lgm = tam_deger(p, lg); }   // [D-1150] bildirilen dönüş varsa bağlam o
++                eğer (lbn < 0) ve birim_deger_mi(p, lg) { lgt = "tam32"; lgm = lgt; }
+                 eğer lsy ve (metin_esit(lbs, "?") == yanlış) { lgm = lgt; }   // `işlev() -> tam64 = || 5`
+                 değişken len: tam32 = dizi_boyut(p.lamd_e);
