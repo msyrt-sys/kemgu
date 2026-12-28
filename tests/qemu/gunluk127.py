@@ -2,7 +2,6 @@
 import argparse
 from hashlib import sha256
 from pathlib import Path
-import re
 from tempfile import TemporaryDirectory
 from time import monotonic
 
@@ -14,21 +13,13 @@ from psf_kahin import screendump
 
 from kosucu.masa120 import ciz
 
-KILAVUZ = Path('belgeler/KEMGU_OS_Kullanici_Kilavuzu.md')
+from gunluk127_olcum import butce, isaretler, isler
 IC = 0x17283b
 UZUN = 'çiçekli-günün-öyküsü.txt'
 ORNEK = 'örnek\n'.encode()
 ILK = {'is': {'not.txt': b'eski eski\n', 'ad.txt': ORNEK, 'git.txt': ORNEK, 'sil.txt': ORNEK},
        'foto': {'a.png': m.PNG[1], 'b.png': m.BOZUK[1], 'uzun.txt': b'a'*8189+b'son'},
        'yeni': {}}
-
-
-def isler():
-    metin = KILAVUZ.read_text(encoding='utf-8')
-    satirlar = re.findall(r'^(\d\d)\. (Hata · )?`([^`\n]+)` (.+)$', metin, re.M)
-    assert [int(n) for n, *_ in satirlar] == list(range(1, 31))
-    assert sum(bool(h) for _, h, *_ in satirlar) >= 8
-    return {int(n): g.split(' → ') for n, _, g, _ in satirlar}
 
 
 def kaynak(w):
@@ -118,7 +109,7 @@ def eslesme(c, x, y, gen, boy, rgb, ad, satir=1):
 class Oturum:
     def __init__(self, c, seri, fat):
         self.c, self.seri, self.fat = c, seri, fat
-        self.once = self.sira = 0
+        self.once = self.sira = self.tik = 0
         self.son = ''
         self.cizimler = []
         self.konum = len(seri.read_bytes())
@@ -147,14 +138,8 @@ class Oturum:
                 return f.read()
         veri = bekle('M127 '+ad, oku, lambda b: b.endswith(b'\n') and b'M127 ' in b,
                      sure=8, surec=self.c.p)
-        satirlar = re.findall(rb'M127 (\d+) (\d+) (\d+)\r?\n', veri)
-        assert satirlar and len(satirlar) == veri.count(b'M127 '), veri[-160:]
-        for olay, tik, sure in satirlar:
-            self.sira += 1
-            assert int(olay) == self.sira, (olay, self.sira)
-            self.tik = int(tik)
-            if int(sure):
-                self.cizimler.append(int(sure))
+        self.sira, self.tik, sureler = isaretler(veri, self.sira, self.tik)
+        self.cizimler.extend(sureler)
         self.konum += len(veri)
         dosya = belgeler(self.fat())
         assert dosya == self.beklenen, (ad, {y for y in dosya.keys() | self.beklenen.keys()
@@ -403,10 +388,7 @@ def uzun(o, plan, tohum, rapor):
                     +','.join(str(i) for i, _ in sira)+'\n')
         rapor.flush()
         assert bos >= satirlar[0][0]-64, ('64 sayfadan çok büyüme', bos)
-    n = max(1, len(satirlar)//4)
-    a = median(v for _, v in satirlar[:n])
-    b = median(v for _, v in satirlar[-n:])
-    assert len(satirlar) >= 4 and b <= a*1.25, ('çizim medyanı', a, b)
+    a, b = butce(satirlar, o.tik-ilk)
     print('OTURUM127 OK', len(satirlar), o.tik-ilk, a, b)
     return o.beklenen
 

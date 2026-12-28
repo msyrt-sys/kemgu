@@ -7,6 +7,7 @@ import re
 import subprocess
 
 from onarim import onarim, BOZ
+from gunluk127_olcum import sinama
 
 BAS = """// Beklentiler: python3 tests/drivers/gunluk127/konak.py
 kullan drivers::duzenle::tampon::{du_bos, du_bayt, du_imlec_sozcugu, DuTampon};
@@ -84,6 +85,7 @@ def dogrula(d, kod, hata=0):
 
 if __name__ == '__main__':
     bas = monotonic()
+    sinama()
     kod = BAS+'\n'.join(ornekler())+'\nver 0;\n}\n'
     with TemporaryDirectory(dir='build', prefix='konak127-') as dizin:
         d = Path(dizin)

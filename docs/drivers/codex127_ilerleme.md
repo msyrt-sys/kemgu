@@ -46,3 +46,15 @@ Seri M127 ölçüm işaretini yalnız deneme ELF'ine ekledim. İki mimarinin
 masaüstü ve yaz.elf ikilileri bağlandı. İki geçici GPT imajında EFI ve
 FAT kontrolleri geçti. İlk x86 hazırlığında altı bm_x86 nesnesi eksikti.
 Make önkoşullarını derleyip yeniden sınadım.
+
+## C · Bir saatlik oturum
+
+`make -j1 calistir_gunluk_omur127` yalnız dayanıklılık sınıfında.
+ARM64'te aynı masaüstünde her turda 30 işin tamamı tohum 127 ile
+karıştırılır. İlk turdan sonra en az 360000 konuk tıkı (10 ms)
+beklenir. `build/oturum127-*.tsv` her turda yazılır. İlk turdan
+sonra en fazla 64 sayfa büyüme ve ilk/son çeyrek çizim medyanında
+en fazla %25 artış eşiklerini bu deney için seçtim. Ölçü birimi
+ARM sayaç tıkı, bellek ölçüsü AEL boş sayfa sayacı. Eksik süre,
+bellek artışı ve yavaşlama yapay örnekleri reddedildi. Kılavuz ve
+seri sıra bozma örnekleriyle toplam sekiz olumsuz deneme.
