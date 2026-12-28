@@ -193,3 +193,40 @@ noktasında 332336 satır IR birebir, 630 dosyada tanılar aynı
 5,76 saniyede bitirdi. Sayaçlı kabuk 109440 KiB. Kapı süreyi yalnız
 raporluyor. C sonunda seçici yine `test_tumu` istediği için paralel
 koşum ekine göre izinli hedefler ayrı çalıştırıldı.
+
+## D · Teslim
+
+29 Aralık 01.30 TSİ. ARM64 Linux, kullanıcı systemd kapsamında 2 GiB.
+Kapılar sırayla `make -j1` ile geçti. `calistir_yukleyici138`,
+`calistir_modulhiz130` ve `lint` için
+`-f Makefile -f tests/drivers/Makefile.drivers` kullanıldı. Bağımsız
+`make -j1 -f tests/drivers/Makefile.drivers calistir_yukleyici138`
+tekrarı da 6,01 saniyede geçti (kabuk 109312 KiB).
+
+| Hedef | Sonuç |
+|---|---|
+| `calistir_yukleyici138` | 12 ölçüm, 5,76 s, bellek ve iş sınırları içinde |
+| `calistir_modulhiz130` | 8 grafik × 2 boy × 2 kip, adaş ve tanı, 3,62 s |
+| `calistir_codegen_bootstrap` | Sabit nokta ve tanılar aynı |
+| `calistir_modul_cifti MODUL_CIFTI="--is 2"` | 1119 programdan 208 atlandı, 867 bölündü, 44 bölünmez. 5178 ölçümde 12 bilinen fark ve 0 hata |
+| `calistir_check_kapisi` | 662 dosyada 637 geçti, 25 muaf, 0 ret |
+| `calistir_chatgpt_kopru` | Kart ve 322 test geçti |
+| `calistir_kapi_kayit` | 944 kapı, 94 gerekçeli istisna |
+| `calistir_kapi_kapsam` | 631 çağrı kalıbına 631 giriş |
+| `calistir_uretilenler` | Yenileme sonrası 65 dosya güncel |
+| `calistir_belge_baglari` | 136 belge, 58 tarihsel veya dış ad, 40 açıklanmış kısa ad |
+| `lint` | Çıkış 0, uyarı yok |
+
+İlk üretim denetimi `tools/kapi/surucu_kapilari.tsv` ve
+`belgeler/KAPI_YUZEY_HARITASI.md` farklarını gösterdi.
+`make -j1 uretilenler_yenile` bir kez çalıştı. Yalnız bu iki harita
+değişti. Üretilen sürücü tablosu Dalga 127'nin günlük kapılarını da
+içeriyor. Haritalar ayrı son commit'te. `git diff --check 2a4bbc52`
+ve 35 yolun görev kapsamı denetimi geçti.
+
+D sonunda `python3 -B tools/kapi/kapi_secici.py --taban 2a4bbc52`
+yine tam takım seçti. Paralel koşum eki gereği bu seçimi çalıştırmadım.
+Tam takım, QEMU ve ağ erişimi yok. Dal `codex/dalga138` yerelde kaldı.
+Görevde ayrıca bir ek havuz tanımlanmamış. Ek doğrulamalar ikinci
+derleme düzeyi, sıfır eşik stresi, sığ girdilerde kontrol kopyaları
+ve toplam 11 sabotajı kapsıyor.
