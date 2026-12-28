@@ -1,0 +1,21 @@
+// [D-1286] `&` altındaki literal de taşır: L002 13-17. `gonder(&K { ch: ch }, d)`de `ch` görünmüyor, dizi göreve gittikten sonra yazılabiliyordu.
+yapı K<T> { genel ch: T; }
+çeşit C<T> { V(T), B }
+işlev g1(k: &K<kanal<Dizi<tam32>>>, d: Dizi<tam32>) { değişken _ = kanal_gönder(k.ch, d); }
+işlev g2(k: &Dizi<kanal<Dizi<tam32>>>, d: Dizi<tam32>) { değişken _ = kanal_gönder(k[0], d); }
+işlev g3(k: &seçimlik<kanal<Dizi<tam32>>>, d: Dizi<tam32>) { eşleş k { değer(c) => { değişken _ = kanal_gönder(c, d); } hiç => {} } }
+işlev g4(k: &C<kanal<Dizi<tam32>>>, d: Dizi<tam32>) { eşleş k { C::V(c) => { değişken _ = kanal_gönder(c, d); } C::B => {} } }
+uygula K<kanal<Dizi<tam32>>> { işlev yolla(&kendin, d: Dizi<tam32>) { değişken _ = kanal_gönder(kendin.ch, d); } }
+işlev bak(k: &K<tam32>, d: Dizi<tam32>) -> tam32 { ver k.ch + d[0]; }
+işlev bak2(k: &Dizi<Dizi<tam32>>, d: Dizi<tam32>) -> tam32 { ver k[0][0] + d[0]; }
+
+
+işlev p1(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) { g1(&K { ch: ch }, d); dizi_ekle(d, 1); }
+işlev p2(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) { g2(&[ch], d); dizi_ekle(d, 1); }
+işlev p3(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) { g3(&değer(ch), d); dizi_ekle(d, 1); }
+işlev p4(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) { g4(&C::V(ch), d); dizi_ekle(d, 1); }
+işlev p5(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) { (&K { ch: ch }).yolla(d); dizi_ekle(d, 1); }
+// Geçerli: literalde kanal yok ya da gönderilen dizi sonra kullanılmıyor.
+işlev iyi1(d: Dizi<tam32>) -> tam32 { değişken t = bak(&K { ch: 1 }, d) + bak2(&[d], d); dizi_ekle(d, t); ver t; }
+işlev iyi2(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) { g1(&K { ch: ch }, d); }
+işlev main() -> tam32 { ver 0; }
