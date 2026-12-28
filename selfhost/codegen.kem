@@ -64,7 +64,8 @@ yapı Ayr {
     // -> her parse hatasi SESSIZCE "OK" oluyordu (C: P090/P264/...). Tablo C'nin
     // `--checkdump` bicimiyle (KOD\tsat\tsut) rapor edilebilmesi icin var.
     ph_kod: Dizi<metin>;
-    ayr_der: tam32;   // Aynı anda açık blok ve tip çağrıları, kök dahil.
+    ayr_der: tam32;   // Aynı anda açık blok, tip, desen ve modül çağrıları, kök dahil.
+    if_ac: tam32; if_boy: tam32;   // [D-1340] açık ifade çağrıları · bu çağrıda kurulan en derin ifade ağacı
     ph_kis: tam32;   // 100 tanı sınırı aşıldı: gerisi yazılmaz
     bild_sut: tam32;   // [D-1063] C98-003: içinde bulunulan işlev/metot bildiriminin sütunu (0 = yok)
     eger_dali: tam32;  // 1: sıradaki blok bir `eğer`in ilk dalı (`parse_blok` okur ve sıfırlar)
@@ -2066,14 +2067,15 @@ işlev parse_tek_arg(p: &değişken Ayr, dad: metin, s: tam32, u: tam32, kod_ac:
 }
 
 // Tam tip sözdizimi (ifade.c parse_tip ile birebir) — P4.
+işlev ayr_derin(p: &değişken Ayr, tur: metin) -> tam32 {
+    parse_hata_kaydet(p, "P072");
+    // Kalan alt ağacı kurma. Kapanış beklentileri ikincil tanı üretmesin.
+    p.ph_kis = 1;
+    iken sim_mi(p, "DOSYA_SONU") == yanlış { ilerle(p); }
+    ver dugum0(p, tur, "", sim_sat(p), sim_sut(p));
+}
 işlev parse_tip(p: &değişken Ayr) -> tam32 {
-    eğer p.ayr_der >= 128 {
-        parse_hata_kaydet(p, "P072");
-        // Kalan alt ağacı kurma. Kapanış beklentileri ikincil tanı üretmesin.
-        p.ph_kis = 1;
-        iken sim_mi(p, "DOSYA_SONU") == yanlış { ilerle(p); }
-        ver dugum0(p, "TIP_BASIT", "", sim_sat(p), sim_sut(p));
-    }
+    eğer p.ayr_der >= 128 { ver ayr_derin(p, "TIP_BASIT"); }
     p.ayr_der = p.ayr_der + 1;
     değişken n: tam32 = parse_tip_ic(p);
     p.ayr_der = p.ayr_der - 1;
@@ -2624,9 +2626,28 @@ işlev parse_sonek(p: &değişken Ayr, sol: tam32) -> tam32 {
 }
 
 // Pratt ana döngüsü (ifade.c parse_oncelik ile birebir).
+// [D-1340] İfade ağacı en çok 1000 kat: denetleyici ve üretici ağacı özyineli gezer, uzun `a + a + …` yığını taşırıyordu (sinyal 11).
+// `if_ac` inişi, `if_boy` soldan büyüyen ağacın boyunu ölçer; ikisi de aşılmadan önce durulur.
+işlev ifade_derin(p: &değişken Ayr) -> tam32 {
+    parse_hata_kaydet(p, "P073");
+    p.ph_kis = 1;
+    iken sim_mi(p, "DOSYA_SONU") == yanlış { ilerle(p); }
+    ver dugum0(p, "BOS", "", sim_sat(p), sim_sut(p));
+}
 işlev parse_oncelik(p: &değişken Ayr, min_onc: tam32) -> tam32 {
+    eğer p.if_ac >= 1000 { ver ifade_derin(p); }
+    değişken kardes: tam32 = p.if_boy;
+    p.if_ac = p.if_ac + 1;
+    p.if_boy = 0;
+    değişken n: tam32 = parse_oncelik_ic(p, min_onc);
+    p.if_ac = p.if_ac - 1;
+    eğer kardes > p.if_boy { p.if_boy = kardes; }
+    ver n;
+}
+işlev parse_oncelik_ic(p: &değişken Ayr, min_onc: tam32) -> tam32 {
     değişken sol: tam32 = parse_onek(p);
     değişken devam: mantıksal = doğru;
+    değişken yalin: tam32 = 1;   // önek, dizi ya da kapanış: ağaca bir kat ekler
     iken devam {
         değişken t: metin = simdiki(p);
         eğer sonek_onc(t) > min_onc {
@@ -2642,7 +2663,13 @@ işlev parse_oncelik(p: &değişken Ayr, min_onc: tam32) -> tam32 {
                 sol = dugum2(p, "IKILI", opad, s, u, sol, sag);
             }
         }
+        eğer devam {
+            yalin = 0;
+            p.if_boy = p.if_boy + 1;
+            eğer p.if_ac + p.if_boy > 1000 { ver ifade_derin(p); }
+        }
     }
+    p.if_boy = p.if_boy + yalin;
     ver sol;
 }
 işlev parse_ifade(p: &değişken Ayr) -> tam32 { ver parse_oncelik(p, 0); }
@@ -2705,7 +2732,11 @@ işlev parse_eger(p: &değişken Ayr) -> tam32 {
     dizi_ekle(kids, parse_blok(p));    // eğer dalı
     eğer sim_mi(p, "DEGILSE") {
         ilerle(p);
-        eğer sim_mi(p, "EGER") { dizi_ekle(kids, parse_eger(p)); }  // else-if zinciri
+        eğer sim_mi(p, "EGER") {   // else-if zinciri: derinliği koşulun `parse_oncelik`i sınırlar
+            p.if_ac = p.if_ac + 1;
+            dizi_ekle(kids, parse_eger(p));
+            p.if_ac = p.if_ac - 1;
+        }
         değilse { dizi_ekle(kids, parse_blok(p)); }
     }
     ver dugum_n(p, "EGER", "", s, u, kids);
@@ -2741,6 +2772,13 @@ işlev parse_guvensiz(p: &değişken Ayr) -> tam32 {
 }
 // Desen (eşleş kolları için).
 işlev parse_desen(p: &değişken Ayr) -> tam32 {
+    eğer p.ayr_der >= 128 { ver ayr_derin(p, "DESEN_JOKER"); }
+    p.ayr_der = p.ayr_der + 1;
+    değişken n: tam32 = parse_desen_ic(p);
+    p.ayr_der = p.ayr_der - 1;
+    ver n;
+}
+işlev parse_desen_ic(p: &değişken Ayr) -> tam32 {
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
     eğer sim_mi(p, "TANIMLAYICI") ve metin_esit(sim_lex(p), "_") {
         ilerle(p);
@@ -3505,13 +3543,7 @@ işlev parse_deyim(p: &değişken Ayr) -> tam32 {
     ver parse_ifade_veya_atama(p);
 }
 işlev parse_blok(p: &değişken Ayr) -> tam32 {
-    eğer p.ayr_der >= 128 {
-        parse_hata_kaydet(p, "P072");
-        // Kalan alt ağacı kurma. Kapanış beklentileri ikincil tanı üretmesin.
-        p.ph_kis = 1;
-        iken sim_mi(p, "DOSYA_SONU") == yanlış { ilerle(p); }
-        ver dugum0(p, "BLOK", "", sim_sat(p), sim_sut(p));
-    }
+    eğer p.ayr_der >= 128 { ver ayr_derin(p, "BLOK"); }
     p.ayr_der = p.ayr_der + 1;
     değişken n: tam32 = parse_blok_ic(p);
     p.ayr_der = p.ayr_der - 1;
@@ -4223,6 +4255,13 @@ işlev parse_genel(p: &değişken Ayr) -> tam32 {
     ver n;
 }
 işlev parse_modul(p: &değişken Ayr) -> tam32 {
+    eğer p.ayr_der >= 128 { ver ayr_derin(p, "MODUL"); }
+    p.ayr_der = p.ayr_der + 1;
+    değişken n: tam32 = parse_modul_ic(p);
+    p.ayr_der = p.ayr_der - 1;
+    ver n;
+}
+işlev parse_modul_ic(p: &değişken Ayr) -> tam32 {
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
     ilerle(p);  // modül
     değişken ad: metin = sim_lex(p);
@@ -19066,7 +19105,7 @@ işlev tani_metni(k: metin) -> metin {
     eğer metin_esit(k, "L014") { ver "kapatilmamis metin literali"; }
     eğer metin_esit(k, "L015") { ver "kapatilmamis raw metin literali"; }
     eğer metin_esit(k, "LC001") { ver "lineer deger tuketen kapanis yalniz bir kez calisabilecek yerde kullanilabilir"; }
-    eğer metin_esit(k, "LR002") { ver "lineer deger burada saklanamaz (dizi elemani, siradan yapi alani, tip parametresi, basvuru ya da gecici deger)"; }
+    eğer metin_esit(k, "LR002") { ver "lineer deger burada saklanamaz (dizi elemani, siradan yapi alani, tip parametresi, basvuru, gecici deger ya da ilk 31 alandan sonraki lineer alan)"; }
     eğer metin_esit(k, "M001") { ver "esles butun varyantlari kapsamiyor"; }
     eğer metin_esit(k, "M002") { ver "cesit varyanti bulunamadi"; }
     eğer metin_esit(k, "M003") { ver "cesit varyant yuk sayisi uyumsuz"; }
@@ -19115,7 +19154,8 @@ işlev tani_metni(k: metin) -> metin {
     eğer metin_esit(k, "P061") { ver "'{' bekleniyor"; }
     eğer metin_esit(k, "P062") { ver "'}' bekleniyor"; }
     eğer metin_esit(k, "P070") { ver "'{' bekleniyor"; }
-    eğer metin_esit(k, "P072") { ver "bloklar ve tipler ic ice en cok 128 kat olabilir"; }
+    eğer metin_esit(k, "P072") { ver "bloklar, tipler, desenler ve moduller ic ice en cok 128 kat olabilir"; }
+    eğer metin_esit(k, "P073") { ver "ifadeler ve 'degilse eger' zinciri en cok 1000 kat olabilir"; }
     eğer metin_esit(k, "P071") { ver "'}' bekleniyor"; }
     eğer metin_esit(k, "P080") { ver "degisken adi bekleniyor"; }
     eğer metin_esit(k, "P081") { ver "'=' bekleniyor (degisken degeri)"; }
@@ -38468,7 +38508,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         t_ad: [], t_sat: [], t_sut: [], t_off: [], t_uz: [],
         imlec: 0,
         a_ad: [], a_tk: [], a_deg: [], a_sat: [], a_sut: [], a_cb: [], a_cs: [], cocuk: [],
-        hata_say: 0, ph_kod: [], ph_sat: [], ph_sut: [], ayr_der: 0, ph_kis: 0, bild_sut: 0, eger_dali: 0, mod_sut: 0,
+        hata_say: 0, ph_kod: [], ph_sat: [], ph_sut: [], ayr_der: 0, if_ac: 0, if_boy: 0, ph_kis: 0, bild_sut: 0, eger_dali: 0, mod_sut: 0,
         yapi_izni: 1,
         sk_pending: 0,
         reg: 0,

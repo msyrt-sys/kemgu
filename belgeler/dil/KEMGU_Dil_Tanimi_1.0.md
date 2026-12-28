@@ -246,6 +246,10 @@ Blok sırasıyla çalışır. `eğer` bir dal seçer. `iken` her turdan
 işlevin tipi `boş` olur. Değer döndüren işlevde `ver` çıktısı dönüş
 tipiyle uyumlu olmalıdır.
 
+Bloklar, tipler, desenler ve modüller iç içe en çok 128 kat,
+ifadeler ve `değilse eğer` zinciri en çok 1000 kat olabilir. Fazlası
+derlenmez.
+
 <!-- kos cikis=0 -->
 ```kemgu
 işlev main() -> tam32 {
