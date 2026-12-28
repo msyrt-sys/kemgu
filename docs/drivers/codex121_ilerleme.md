@@ -51,3 +51,38 @@ Tam takım ve QEMU çalıştırılmadı. Seçici her bölümde önce salt okunur
 - Ayıklama kuyruğunu boş bırakan karşı deneyde 35.929 bayt değişmedi ve
   oku_le64 kaldı. Denetim reddetti. Aynı generic gövdeyi iki kez verince
   sayaç bir tekrar saptadı. Seçici tam takımı seçti, çalıştırılmadı.
+
+## E · Birleşik deney ve teslim
+
+- kur121.py Birlik A1 A2 A3 A4 B C6 C7 ile IR2=IR3 8.895.455 bayt.
+  3.531 dosyada fark yok, korunan ret kaybı yok. Ses %88,01, PGM %95,55.
+  Alan, göze, kapanış, ses, dört panik ve D.kem ASan sonuçları eşit.
+- C7'siz Aday kopyasında da IR2=IR3 8.894.019 bayt, 3.531 denetim eşit.
+  PCM %87,93. D üç büyük IR ve altı nesnede önceki boyları yeniden verdi.
+- Ölçüm eksikliği ve yetersiz simge sayısı yapay girdilerle reddedildi.
+  On bir Python dosyası -Werror ile derlendi. bash -n ve sayaç için
+  clang -Wall -Wextra -Werror -fsyntax-only geçti.
+- git fetch origin sonrasında git merge origin/main (d1728817) ve
+  git merge origin/entegre/113 (3554ef9b) zaten güncel döndü.
+  Paralel koşum ekine göre yalnız uzak dallar alındı.
+
+## Son kapılar · 16.02
+
+- İlk calistir_uretilenler koşusu yedi .kem girdisini okuyan kapı bulamadı.
+  121-oneri.mk kısa --check kapısı 7/7 geçti. Kök Makefile değişmedi.
+  112-olcum.mk bir include aldı. Seçiciye 121-oneri.tsv eklendi.
+  Uzun deneyler takıma bağlanmadı.
+- make -j1 -o selfhost/konak.kem uretilenler_yenile iki tabloyu yeniledi.
+  Aynı seçeneklerle calistir_uretilenler, calistir_kapi_kayit,
+  calistir_kapi_kapsam, calistir_belge_baglari ve lint geçti.
+  65 dosya güncel, 929 farklı kapı, 94 gerekçeli istisna. Atlanan kapı yok.
+  -o seçeneği mevcut konak kaynağının yeniden yazılmasını önledi.
+- Son seçimde 8 hedef çıktı. QEMU kullanan calistir_bm_x86_belge15
+  görev gereği çalıştırılmadı. Diğer yedi hedef doğrudan geçti.
+  Bunlara calistir_chatgpt_kopru, calistir_belge_kapisi (9/9),
+  calistir_kapi_secici ve calistir_kapi_yuzey de dahil.
+- C7'siz PGM 5,365/6,987 → 0,107/0,297 ms. ASan üç konumda eşit.
+  D adresi tutulan işlevi ve onun çağırdığı gövdeyi korudu.
+- 88c401bf farkı 42 ölçüm ve belge dosyası, 3 kapı bağlantısı ve
+  ayrı commit'te 2 üretilen tablo. origin/main farkındaki 402 yolun
+  358'i tabanda vardı. Bunların 355'i tabandan beri değişmedi.

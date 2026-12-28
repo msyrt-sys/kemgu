@@ -65,6 +65,7 @@ def cagri(d):
 
 def main(d):
     d.mkdir(parents=True, exist_ok=True)
+    eksik = []
     for ad, n in BOYLAR.items():
         yollar = []
         for k in (n, n*2, n*4):
@@ -82,6 +83,9 @@ def main(d):
                       round(math.log(m[-1] / m[0], 4), 2), flush=True)
             except (ValueError, sp.TimeoutExpired, ZeroDivisionError) as hata:
                 print(ad, kip, "ölçülemedi", hata, flush=True)
+                eksik.append((ad, kip))
+    if eksik:
+        raise RuntimeError(f"Eksik ölçüler: {eksik}")
 
 
 if __name__ == "__main__":

@@ -14,6 +14,8 @@ def main(ikili, kaynak):
         if len(p) == 4 and p[2] in ("T", "t"):
             simgeler.append((int(p[0], 16), int(p[1], 16), p[3]))
     baslar = [a for a, _, _ in simgeler]
+    if not baslar:
+        raise RuntimeError("Deney ikilisinin simge tablosu boş")
     for kip in ("--check", "--llvm"):
         say = Counter()
         for tur in range(7):
@@ -30,6 +32,8 @@ def main(ikili, kaynak):
                         if a <= i < a + boy:
                             isim = f
                     say[isim] += int(n)
+        if len(say.keys() - {"harici"}) < 10:
+            raise RuntimeError(f"{kip} için en az on işlev örneği bekleniyordu")
         print(kip, sum(say.values()), say.most_common(16), flush=True)
 
 

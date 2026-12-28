@@ -15,7 +15,9 @@ def kur():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("ad")
     p.add_argument("yama", nargs="+")
-    p.add_argument("--lto", action="store_true")
+    kip = p.add_mutually_exclusive_group()
+    kip.add_argument("--lto", action="store_true")
+    kip.add_argument("--o1", action="store_true")
     a = p.parse_args()
     if not a.ad.isalnum():
         p.error("Dizin için yalnız harf ve rakam kullanın")
@@ -41,7 +43,7 @@ def kur():
         if a.lto and i == 2:
             kos("clang", "-O2", "-flto", "-x", "ir", ir, "-x", "none", "build/kdl_runtime_lto.o", "-o", k)
         else:
-            kos("clang", "-O0", ir, rt, "-o", k)
+            kos("clang", "-O1" if a.o1 and i == 2 else "-O0", ir, rt, "-o", k)
     kos("python3", "-B", "tools/derleme/oneri121.py", "build/codegen", k)
 
 
