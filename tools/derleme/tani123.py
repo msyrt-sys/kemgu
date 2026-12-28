@@ -88,7 +88,23 @@ def ornekler(derleyici, oneriler):
                 iste('T002 aranan ' not in h and ('eksk' if ad.endswith('3') else 'yanlıs') in h, yol)
             if ad == 'sinir':
                 iste('T007 oku ' in h and 'T031 Kayip ' in h, yol)
+        if no == '3':
+            metinler = {
+                'p010': ['Halka<T>', 'Halka { … }'], 'p319': ["'>='", 'boşluk'],
+                'p220': ["'=>'", 'Koşulu'], 'p051': ['Özellik', 'kaldırın'],
+                'p046': ['ayrılmıştır', 'uygula'], 'alan': ['Alıcının tipini'],
+                't007': ["'boy'", 'özellik sınırını', 'Çizilebilir'],
+            }
+            for metin in metinler.get(ad, []):
+                iste(metin in h, yol)
+            if ad == 'diger':
+                iste('tip yazımı' not in h, yol)
+        if no == '3b':
+            isaret = {'iki': 'â', 'uc': '€', 'dort': '🙂', 'ardisik': 'â🙂€', 'ascii': '$', 'dogru': ''}
+            satirlar = [s for s in h.splitlines() if s.startswith('hata[L013]')]
+            iste(''.join(s[-1] for s in satirlar) == isaret[ad], yol)
     iste(len([ad for n, ad in liste if ad.startswith('karisik')]) == 12, 'karışık')
+    iste(set(oneriler) <= {n for n, _ in liste}, "öneri numaraları")
     print(f'TANI123 OK {len(liste)} örnek')
 
 

@@ -15,3 +15,7 @@ tahliye, x86_heap_bagla ve `--check --mimari x86_64-none --tahliye` ile birleşi
   geçti. Yamayı dışarıda bırakan tek taraflı kontrol A1'de döngüde, A2'de 01'de rc=1.
   A2 sabit nokta ve 4.815 döküm eşit. Seçici QEMU isteyen belge15 ve içte -j10
   seçtiğinden paralel ek uyarınca yalnız izinli kapılar doğrudan çalıştırılıyor.
+- 17.21 · B3 ve B3b · Her ikisinde iki kuşak IR ve 4.831 döküm eşit. 55 örnekte
+  kararlar doğrulandı. Yamasız denetim sırasıyla alan ve ardışık UTF-8 örneklerinde kırmızı.
+  Tabanın dört L013 dosyasından yalnız m2_03_karisik sayısı değişti. A sonrası kayıt,
+  kapsam (631/631), belge ve bağ kapıları geçti.
