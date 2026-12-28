@@ -30,6 +30,8 @@ def sayacli(d):
     z = ekle(z, "char *r = (char *)kdl_bolge_ayir(b, (size_t)uz + 1);", "metin += uz;")
     z = ekle(z, "memcpy(d->veri, s, (size_t)n);", "metin += n;")
     s = ekle(s, "int32_t kdl_dosya_bayt_oku(uint64_t h) {", "okuma++;")
+    s = ekle(s, "int32_t kdl_dosya_parca_oku(KdlBolge *rho, uint64_t h, KdlDizi *d, int32_t en, int32_t satir) {",
+             "okuma++;")
     s = ekle(s, "int8_t kdl_metin_bayt(const char *s, int32_t i) {", "onek++;")
     s = ekle(s, "static const char *kdl_metin_kes_b(KdlBolge *kdl_b, const char *s, int32_t baslangic, int32_t uzunluk) {", "kes++;")
     yol = d / "sayac"

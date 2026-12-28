@@ -1,0 +1,5 @@
+test/stdlib/dalga119/*	calistir_surucu_konak calistir_stdlib_check
+test/olcum/olay112.tsv	calistir_olcum112
+tests/drivers/mk/119-dosya.mk	calistir_surucu_konak calistir_kapi_kayit
+tools/derleme/*119.py	calistir_surucu_konak
+docs/drivers/codex119_*	calistir_belge_baglari

@@ -1,0 +1,47 @@
+// İçerik denetimini yapan çağıran, her satırın sonuna LF ekler.
+işlev bildir(r: sonuç<tam32, metin>) {
+    eşleş r {
+        tamam(n) => { yazdir_tam(n); }
+        hata(e) => { yazdir_metin(e); }
+    }
+}
+
+işlev satirlari_yaz(yol: metin) {
+    eşleş ac(yol, "okuma") {
+        hata(e) => { yazdir_metin(e); }
+        tamam(ilk) => {
+            değişken d: Dosya = ilk;
+            değişken sur = doğru;
+            iken sur {
+                eşleş satir_oku(d) {
+                    hata(e) => { yazdir_metin(e); ver; }
+                    tamam(o) => {
+                        eşleş o.satir {
+                            değer(s) => { yazdir_metin(s); }
+                            hiç => { sur = yanlış; }
+                        }
+                        d = o.d;
+                        imha(o);
+                    }
+                }
+            }
+            bildir(kapat(d));
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    değişken yol = arg_al(2);
+    eğer arg_al(1) == "satir" { satirlari_yaz(yol); }
+    değilse eğer arg_al(1) == "kopya" { bildir(kopyala(yol, arg_al(3))); }
+    değilse {
+        eşleş ikili_oku(yol) {
+            hata(e) => { yazdir_metin(e); }
+            tamam(v) => {
+                yazdir_tam(dizi_boyut(v));
+                bildir(ikili_yaz(arg_al(3), v));
+            }
+        }
+    }
+    ver 0;
+}

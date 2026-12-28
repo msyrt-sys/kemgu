@@ -17,3 +17,13 @@ en çok -j2 ile koştum. Sürücü eklerini gerektiren hedeflerde
 - A3 · calistir_kitap geçti, 13 test ve 106 koşum, 31 ret, 0 parça.
   25 başka tanıyı bin kez eklemek geçiyor. T001 başlığını silmek ve
   örneğiyle birlikte seyrek bir tanıyla değiştirmek ayrı ayrı reddediliyor.
+
+## B · konak, 14.36
+
+- calistir_olcum112 (11), calistir_std113, calistir_program110 (6),
+  calistir_std110 (8), calistir_stdlib_check (11 grup), calistir_ext2_meta ve
+  calistir_ext2_buyuk geçti. Seçici test_tumu önerdi, çalıştırılmadı.
+- 0, 1, 4095, 4096, 4097, 65536 ve 3145728 bayt, NUL, CRLF, eksik LF,
+  dizin, izinsiz dosya ve /dev/full. İlk CR sabotajını stdout normalleştirmesi
+  gizledi. Yalnız konak satır sonu dönüştürülünce CR, NUL, kısa yazma,
+  okumayı ilk blokta kesme ve boşaltma hatasını yutma değişiklikleri reddedildi.
