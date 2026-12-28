@@ -39,7 +39,7 @@ def oku():
             if len(a) != 4 or a[1] not in ('ret', 'kabul', 'uret', 'acik', 'parca'):
                 sys.exit(f'beklenen.tsv:{i}: bozuk satır')
             satirlar.append(a)
-    var = {p.relative_to(KOK).as_posix() for p in KOK.glob('*/*.kem')}
+    var = {p.relative_to(KOK).as_posix() for p in Path().glob('test/inceleme/*/*.kem')}
     ad = [a[0] for a in satirlar]
     if var != set(ad) or len(ad) != len(set(ad)):
         sys.exit(f'beklenen.tsv ile klasör ayrı: {sorted(var ^ set(ad))} yinelenen: {[k for k, n in Counter(ad).items() if n > 1]}')
