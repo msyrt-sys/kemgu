@@ -1,3 +1,36 @@
+| Kapı | Önce CPU / duvar (sn) | Devam koşusu CPU / duvar (sn) | Değişiklik |
+|---|---:|---:|---|
+| 1. `calistir_bm_x86_boru` | 740,315 / 884,004 | 324,482 / 437,735 | Üç boru senaryosu tek açılışta. İlk sütun soğuk, ikinci sütun sıcak. |
+| 2. `calistir_kem_os_arm_ag` | 495,717 / 628,296 | 289,685 / 399,405 | EL0 bitişini WFI ile bekleme. Ağ kapısı ortak çekirdeğin ilk üreticisi. |
+| 8. `calistir_bm_x86_smp_kilit` | 339,754 / 170,783 | 22,488 / 21,780 | AP alanı ve hazır işaretleri beklenirken HLT. Çekişmeye duyarlı. |
+| 39. `calistir_arm_surucu_ssh` | 102,221 / 111,653 | 57,569 / 63,230 | Parite çekirdeği aynı nesneyi kullandı. Üç imaj da yeniden bağlandı. |
+
+## Devam ölçümü ve %50 hedefi
+
+[Devam koşusu](codex114_devam.tsv) yalnız değişen dört kapıyı içerir. Önceki [40 kapı ölçümü](codex114_sonra.tsv) 5486,221 CPU sn, [dalga tabanı](codex114_dokum.tsv) 6157,758 CPU sn. Doğrudan ölçülmüş düşüş %10,91. **Aşağıdaki aşama hesabıyla tahmin %18,96.** İlk 40 yeniden koşulmadı. Özellikle boruda sıcak ELF ve çekirdek isabetlerini yeni kodun kazancı saymadım.
+
+| Aynı işi kapsayan alt süreçler | Önce CPU sn | Devam CPU sn |
+|---|---:|---:|
+| Boş bekleme, x86 kilit, 4 ve 8 vCPU QEMU | 335,803 | 18,522 |
+| Boş bekleme, ARM ağ içindeki 404 D52/D53 konuğu | 230,928 | 100,824 |
+| Tekrar derleme, paritede aynı çekirdeğin clang çağrısı | 35,833 | 0,000 |
+| Tekrar açılış, borunun ilk üç senaryosunun QEMU toplamı | 23,781 | 11,076 |
+
+- Değerler tarifin wait4 kaydındaki alt süreçlerden. 1'de ilk üç QEMU yerine ilki, 2'de ilk altı konuktan sonraki 404 QEMU, 8'de iki QEMU, 39'da IR ve bayrak özeti `368b6c6874…` olan clang seçildi. 39'da diğer iki clang çalıştı. Toplamı yuvarlamadan önce fark 495,925 sn. Diğer maliyetleri sabit tutunca 5486,221 − 495,925 = **4990,296 CPU sn**, hedefin 1911,417 sn üstünde. Yeni özet ve ara denetimlerin konak maliyeti ile konak yükündeki değişim bu tahmini etkiler.
+- Kilit süresi başlangıçtaki tüm işlemcilerin yarışına ve konak zamanlamasına duyarlı. Dört işlemcili QEMU 7,940 → 9,563 sn, sekiz işlemcili 327,863 → 8,959 sn. Bu farkın tamamı HLT'ye bağlanamaz. Kilit kazancı sıfır alınırsa aynı hesap **%13,81** verir. ARM'de de önceki sıcak örnekte bu 404 konuğun maliyeti 136,506 sn idi.
+- **Sınır** — Bu dört satırdaki 626,346 sn'nin tamamı silinse bile 4859,875 sn kalır, düşüş en çok **%21,08** olur. Gerçekte konuklar iş de yapıyor. Dört kapının tamamı bedava olsa dahi kalan 36 kapı 3808,214 sn tutuyor, azalma en çok %38,16. %50 için o 36 kapıdan da en az 729,335 sn gerekir. Bu sınırlar önceki diğer ölçümler sabitken geçerli. 400 MCS turu, ayrı matris hücreleri, temiz başlangıç ve kesinti tekrarları kaldı. Son tablodaki 14 yinelenen çekirdek IR'ının 13'ü önbellek sınamasına ait. Onları paylaşmak sınamanın kendisini ortadan kaldırır.
+
+### Kapsam ve kırmızı denemeler
+
+- **Ağ ve parite** — POSIX takım kipinde `build/cekirdek_onbellek/arm` içinde anahtar başına kilit var. İki yol da KEMGU, süzgeç, simge taraması, bölüm yönlendirmesi, bağlama ve imajı kendisi çalıştırıyor. Yardım ve kılavuz verisi özete giriyor. Bilinmeyen assembler girdisinde paylaşım kapanıyor. WFI yalnız periyodik kesme açıkken kullanılıyor. Beş saniyelik konuk sınırı aynı. 410/410 ve 3/3 açılış, ARM56'da 123 program ve 4 hedef + 15 biçim reddi, paritede ZIP CRC hatası ve SSH'de değişen anahtar reddi korundu.
+- **Önbellek sabotajı** — Yalıtılmış kopyada nesnenin son baytını tersleyince ağ ve parite girişleri ayrı ayrı `Bozuk ARM deney nesnesi cekirdek.ll` verdi. Yeni `ortak_dene` hem ağ → parite hem ters yönde gerçek clang çağrılarını sayıyor. Kaynak ve iki gömülü veri dosyasının her birindeki tek bayt değişimi yeniden derletti. Başka kaydın nesnesi kendi damgasıyla taşınsa da reddedildi. ARM token konuğunda yalnız UART çıkış kodunu bir artırınca `ARM TOKEN SON` ardından 1 geldi, `ornek.kem çıkış kodu` denetimi kırmızı oldu.
+- **Boru** — 12 → 10 açılış. `dolu`, `zincir`, `yon` için komutlar, her bağlama ve dizin seçimi, üç ayrı temiz fsck, NVMe/SATA özetleri korundu. İlk iki ara noktada sync, ESP, tüm BIN girdileri, çalışma dizini, boş RAM dizini ve boş süreç çerçevesi sayısı denetleniyor. Zincirin sonuc.txt dosyası ayrı isimde, yönlendirme yalnız n.txt yazıyor. İkisi de S5 sonrasında yeniden okundu. PID 1, betik kalıcılığı ve farklı diskler ayrı açıldı. İlk komuttan sonra `yaz /ram/kalinti bir` eklenince `ls /ram` ikinci senaryoya geçişi durdurdu. Yedi metin aracı, 78 D55–57 programı ve son beş ret korundu.
+- **x86 kilit** — Bilet alınmışken yeni uyku yok. Ortak yarış her işlemcide 8192, toplam işlemci başına bir milyon. Dört ve sekiz işlemcide 4000003 ve 8000003 son bilet doğrulandı. Son rapordan önce konuk sayacı bir azaltıldı. Dört işlemcide seri ve QMP aynı 3999999 değerini vermesine rağmen kâhin 4000000 beklediği için kırmızı oldu.
+- **Önceki toplu ELF yolu** — Ayrı önbellek kopyasındaki ELF imzalarının ilk baytını sıfırladım. 1, 4–7, 10, 11, 13–20, 22–24, 29, 30, 32–34, 36, 37, 40, 47, 54, 57, 64, 65, 70 ve 74 numaralı 33 tarifin her birinde `ELF denetimi: ET_EXEC, makine, giriş veya başlık boyutu geçersiz` ile hata alındı. 64'te yalnız değişen süreç tarifi çalıştı, 37'de tekli denetim yakaladı. İkinci ELF'te bozuk başlık ve yabancı simge deneyi de geçti.
+- **Önceki küçük ARM konukları** — Altı ayrı derlenebilir bozma QEMU'da ilgili savı düşürdü. 35'te UART bilet toplamı bir eksik, 73'te diskte ARM yerine ilk baytı farklı veri, 76'da XOR 85 yerine 84, 77'de TLB imzası 190013 yerine 190012, 78'de bağ ayırma nesli bir fazla, 84'te son boş çerçeve bir eksik. Önceki 21, 26, 53 ve 90'ın görev belleği ve Dalga 101 bozma kanıtları [ilerlemede](codex114_ilerleme.md). Bilgi amaçlı KVM dalgalanması zorunlu TCG başarılarına eklenmedi.
+
+## İlk ölçüm serisi
+
 | Kapı | Önce CPU / duvar (sn) | Sonra CPU / duvar (sn) | Ne değişti |
 |---|---:|---:|---|
 | **İlk 40 toplamı** | **6157,758 / 9025,972** | **5486,221 / 8364,197** | **CPU %10,91 azaldı** |
@@ -88,5 +121,5 @@ Eşdeğer yazım ve anotasyon sırasıyla 3712 ve 2498 kez clang çalıştırdı
 ### Açık doğrulamalar
 
 - 74. kapının iki işlevsel koşusu geçti. Açılış medyanları ilkinde 655,8 / 567,6 ms, ikincisinde 464,5 / 392,6 ms (konak / konuk). İkisinde de çekişme=4 nedeniyle kâhin OLCULEMEDI dedi. 650 ms sınırı hakkında karar yok.
-- 86. kapı `calistir_altin_sonuc` kırmızı. `bcad1bfd` tabanında da aynı olan `test/altin/sonuc.tsv` satır 3290, `test/ornekler/kem_os_x86_kabuk.kem` için ee2eeed8 sürümünün 2a5647cd331b4308… özetini bekliyor. Güncel özet 3a18bfde1199e0af… ve sonuç yine ret 1. Yazmadan yenileme 3330 satırda yalnız bu özeti farklı buldu. Kapsam dışı altın tablo korunuyor. Entegrasyon sırasında bu tek satırın yenilenmesi gerekiyor.
+- **C114-001** — 86. kapı `calistir_altin_sonuc` kırmızı. `bcad1bfd` tabanında da aynı olan `test/altin/sonuc.tsv` satır 3290, `test/ornekler/kem_os_x86_kabuk.kem` için ee2eeed8 sürümünün 2a5647cd331b4308… özetini bekliyor. Güncel özet 3a18bfde1199e0af… ve sonuç yine ret 1. Yazmadan yenileme 3330 satırda yalnız bu özeti farklı buldu. Kapsam dışı altın tablo korunuyor. Entegrasyon sırasında bu tek satırın yenilenmesi gerekiyor.
 - Windows makinesi kullanılmadı. Windows tekli ELF yolunu koruyor. Ölçüm aracı isteğe bağlı ve Linux'a özel. Yeni derleyici kusuru gözlenmedi.
