@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 
 from PIL import Image
 from bekle import bekle
+from denetim135 import denetle
 from kabul120 import bellek_bekle
 import masa117 as m
 
@@ -82,14 +83,28 @@ def main():
         derle(w, kaynak(KAYNAK.read_text(encoding='utf-8')))
         bellek_bekle()
         m.cekirdek_derle(w, 'build/codegen', m.CEKIRDEK)
+        rapor = ['kip\tsahne\tx,y,en,boy,sütun,satır,ölçek\tçarpan\ten düşük kontrast\tbulgu']
+        kusur = []
         for boy in KIPLER:
             def al(c, kare):
                 for i, sahne in enumerate(SAHNELER):
                     im, alan = kare(i)
                     print(boy, sahne, alan, flush=True)
                     im.save(hedef/f'{ad}_{boy[0]}x{boy[1]}_{sahne}.png')
+                    oran = 2 if boy[0] == 1920 and ad != 'once' else 1
+                    sorun, k = denetle(im, sahne, alan, oran)
+                    rapor.append('\t'.join((f'{boy[0]}x{boy[1]}', sahne, ','.join(map(str, alan)) or '-',
+                                             str(oran), str(round(k, 2)), ','.join(sorun) or 'OK')))
+                    if sorun:
+                        kusur.append(rapor[-1])
                     c.vurus('ret')
             kos(w, boy, al)
+        (hedef/f'{ad}.tsv').write_text('\n'.join(rapor)+'\n', encoding='utf-8', newline='')
+        if ad == 'once':
+            assert len(kusur) == 33
+        else:
+            assert not kusur, kusur
+        print('GOP 135 OK', len(rapor)-1, 'sahne')
 
 
 if __name__ == '__main__':
