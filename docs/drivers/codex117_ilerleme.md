@@ -10,3 +10,10 @@
 - Süreç yöneticisinin SONLANDIR isteğinden sonra x86 terminali de kapandı, ARM64 terminali kaldı. Ekran dökümü boş masaüstünü doğruladı. Sinyal 15 artık çökme sayılmıyor. Ön planda Ctrl+C ve çekirdek kapanış yolu değişmedi.
 - `masa117.py --sabotaj` deney ELF'lerinde ikinci pencerenin başlığı çizilmedi. 2 mimari × 2 girdi × 6 ayrı uygulama kırmızı, ayrıca her dizinin sonunda yeniden açılan terminal de kırmızı. Odaksız ilk pencere ile boş ikinci başlık doğrulandı. ARM64 69,13 sn, x86 90,16 sn.
 - 13.42 · `make -k -j2 test_secili TABAN=412f6eee` 5 dk 29 sn, altı seçili kapıdan beşi geçti. Masa eşliği ARM64 70,40 sn ve x86 49,80 sn, köprü 322 test. `calistir_kapi_secici` önkoşulu iki bayat harita bildirdi, kapanışa bırakıldı. ARM çekirdeğinin küçük RAM açılışlarında [24] üst bellek için beş koşullu atlama satırı var. Masa senaryosunda atlama yok.
+
+## B. Bölge büyümesi
+
+- Dalga 115'in üç gerçek masa turunda aynı global blokta kullanılan alan 44.360 → 44.408 → 44.456. Deney imajında QMP ile süreçleri durdurup bölge başlığını, malloc bloklarını ve son baytları okudum. Son üç metin a, c ve r.png. Geçici sayaç için ürün günlüğünü değiştirmedim.
+- Onarımdan önce hızlandırılmış konukta 500'er tur arayla 99, 99, 99, 100, 100, 100, 101, 101, 101, 102, 102 blok. Eski sürücüyü kullanan negatif kontrol üçüncü büyümede de aynı sızıntıyı gösterdi, eşitlik doğrulaması kırmızı. Onarımdan sonra 11 örneğin tamamında 98 blok ve 44.312 bayt.
+- ARM64 gerçek HTTP 300 ısınma artı 5.000 yanıt, 76,27 sn. Tepe sürekli 1.079.522.368 ve tahliye 23 → 407. x86 tek tek 5.000 yanıtta tepeden başlangıç çıkarılınca 16.288.128 bayt sabit. Kalıcı kapı ardışık istekleri toplu veriyor.
+- 13.46 · RAM taşıma ve eski liste sınaması dahil konak doğrulaması geçti. `make -k -j2 test_secili TABAN=412f6eee` RAM testini eşleyemeyince tam takımı seçti. Koruma bu takımı başlamadan durdurdu (77). RAM testine kendi kapısının eşlemesi eklendi.

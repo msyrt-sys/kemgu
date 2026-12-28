@@ -7,6 +7,13 @@ calistir_masa_eslik117: export KEMGU_ELF_ONBELLEK := 1
 calistir_masa_eslik117: calistir_kem_os_arm $(X86_KAHIN_ON)
 	@$(D102_KONAK) konak $(D102_YOLLAR) -- tests/qemu/masa117.py
 
+.PHONY: calistir_basamak117
+test_dayaniklilik: calistir_basamak117
+kapi_sinifi_uzun-x86-qemu: calistir_basamak117
+calistir_basamak117: export KEMGU_ELF_ONBELLEK := 1
+calistir_basamak117: calistir_kem_os_arm $(D107_ON)
+	@$(D102_KONAK) konak $(D102_YOLLAR) -- tests/qemu/basamak117.py
+
 lint: lint117
 lint117:
 	@git diff --check 412f6eee -- tests/qemu/*117* tests/drivers/mk/117-* docs/drivers/codex117_*
