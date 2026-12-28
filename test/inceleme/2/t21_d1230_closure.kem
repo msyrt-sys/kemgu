@@ -1,0 +1,54 @@
+// t21_d1230_closure.kem: D-1230 unannotated closure param |r| *r = 7, nested closure capture, generic method closure
+// Beklenen: 42
+yapı S { a: dtam8; b: dtam8; c: dtam8; d: dtam8; }
+işlev mk() -> S { ver S { a: 11, b: 200, c: 22, d: 33 }; }
+işlev ok(s: S) -> mantıksal { ver (s.a == 11) ve (s.b == 7) ve (s.c == 22) ve (s.d == 33); }
+
+işlev uyg(r: &değişken dtam8, f: işlev(&değişken dtam8) -> tam32) -> tam32 { ver f(r); }
+
+yapı G<T> { dummy: tam32; }
+uygula<T> G<T> {
+    işlev yaz_kap(&kendin, r: &değişken T, v: T) {
+        değişken f = || { güvensiz { *r = v; } };
+        f();
+    }
+}
+
+işlev main() -> tam32 {
+    // 1. typed fn var with unannotated closure param |r|
+    değişken s1 = mk();
+    değişken f1: işlev(&değişken dtam8) -> tam32 = |r: &değişken dtam8| {
+        değişken v: tam32 = (*r) olarak tam32;
+        güvensiz { *r = 7; }
+        ver v;
+    };
+    eğer f1(&değişken s1.b) != 200 { ver 1; }
+    eğer ok(s1) == yanlış { ver 2; }
+
+    // 2. unannotated closure passed directly to function
+    değişken s2 = mk();
+    değişken v2 = uyg(&değişken s2.b, |r: &değişken dtam8| {
+        değişken prev: tam32 = (*r) olarak tam32;
+        güvensiz { *r = 7; }
+        ver prev;
+    });
+    eğer (v2 != 200) veya (ok(s2) == yanlış) { ver 3; }
+
+    // 3. nested closure capturing &değişken dtam8
+    değişken s3 = mk();
+    değişken p3 = &değişken s3.b;
+    değişken f3 = || {
+        değişken g3 = || { güvensiz { *p3 = 7; } };
+        g3();
+    };
+    f3();
+    eğer ok(s3) == yanlış { ver 4; }
+
+    // 4. generic method closure capturing &değişken T
+    değişken s4 = mk();
+    değişken g4: G<dtam8> = G { dummy: 0 };
+    g4.yaz_kap(&değişken s4.b, 7);
+    eğer ok(s4) == yanlış { ver 5; }
+
+    ver 42;
+}

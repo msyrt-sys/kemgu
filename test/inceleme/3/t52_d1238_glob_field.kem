@@ -1,0 +1,12 @@
+// Test 52: D-1238 - wildcard import `kullan m_sp13::*;` + struct field holding spawning fn + closure in loop (MUST get L002!)
+kullan m_sp13::*;
+yapı K { h: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32; }
+işlev t_glob(y: Dizi<tam32>) -> tam32 {
+    { değişken f: tam32 = 1; }
+    ver f(y, y);
+}
+işlev t_field(y: Dizi<tam32>) -> tam32 {
+    değişken k = K { h: f };
+    ver (k.h)(y, y);
+}
+işlev main() -> tam32 { ver 0; }

@@ -1,0 +1,37 @@
+// D-1266: `gönderen<T>` ve `gönderen<Dizi<tam32>>` alanı L002 taşıyor mu? (TSan yarışı)
+yapı KG<T> { genel g: gönderen<T>; }
+yapı KS { genel g: gönderen<Dizi<tam32>>; }
+işlev yolla_g(k: KG<Dizi<tam32>>, d: Dizi<tam32>) { kanal_gönder(k.g, d); }
+işlev yolla_s(k: KS, d: Dizi<tam32>) { kanal_gönder(k.g, d); }
+işlev main() -> tam32 {
+    değişken ch: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken basla: kanal<tam32> = kanal_oluştur(4);
+    değişken kg: KG<Dizi<tam32>> = KG { g: gönderen(ch) };
+    değişken a = alan(ch);
+    değişken d: Dizi<tam32> = [10, 20];
+    yolla_g(kg, d);
+    eşleş görev_başlat(|| {
+        değişken r: Dizi<tam32> = kanal_al(a);
+        kanal_gönder(basla, 1);
+        değişken i: tam32 = 0;
+        değişken t: tam32 = 0;
+        iken i < 2000 {
+            dizi_ekle(r, i);
+            i = i + 1;
+        }
+        ver dizi_boyut(r);
+    }) {
+        tamam(h) => {
+            değişken _ = kanal_al(basla);
+            değişken j: tam32 = 0;
+            iken j < 2000 {
+                dizi_ekle(d, j);
+                j = j + 1;
+            }
+            değişken s: tam32 = görev_birleştir(h);
+            eğer s != 4002 { ver 1; }
+            ver 0;
+        }
+        hata(_) => { ver 2; }
+    }
+}

@@ -1,0 +1,6 @@
+kullan ak9_m2;
+yapı Gizli { fp: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32; }
+genel işlev cagir(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    değişken g = Gizli { fp: ak9_m2::ver_sp() };
+    ver (g.fp)(a, b);
+}

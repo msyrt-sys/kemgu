@@ -1,0 +1,43 @@
+// D-1261: geçerli alıcı biçimleri (dizi_al, &, *&, &değişken, tekkez, döngü, eşleş, tam64 > 2^33, dtam8 komşu bayt)
+özellik Is<T> {
+    işlev e(&kendin) -> T;
+    işlev s(&kendin) -> T { ver kendin.e() + kendin.e(); }
+}
+yapı G<T> { v: T; }
+uygula<T> Is<T> için G<T> { işlev e(&kendin) -> T { ver kendin.v; } }
+
+yapı B { a: dtam8; b: dtam8; c: dtam8; }
+
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934592;
+    değişken r1: tam64 = dizi_al([G { v: x }], 0).s();
+    eğer r1 != 17179869184 { ver 1; }
+    değişken r2: tam64 = (&G { v: x }).s();
+    eğer r2 != 17179869184 { ver 2; }
+    değişken r3: tam64 = (*&G { v: x }).s();
+    eğer r3 != 17179869184 { ver 3; }
+    değişken r4: tam64 = kullan(tekkez_olustur(G { v: x })).s();
+    eğer r4 != 17179869184 { ver 4; }
+    değişken r5: tam64 = dizi_al(&[G { v: x }], 0).s();
+    eğer r5 != 17179869184 { ver 5; }
+    değişken r6: tam64 = dizi_al([G { v: G { v: x } }], 0).v.s();
+    eğer r6 != 17179869184 { ver 6; }
+
+    // dtam8 genişliği + komşu bayt sağlam mı?
+    değişken b = B { a: 11, b: 100, c: 33 };
+    değişken rb: dtam8 = dizi_al([G { v: b.b }], 0).s();
+    eğer (rb != 200) veya (b.a != 11) veya (b.c != 33) { ver 7; }
+
+    // döngü ve eşleş içinde
+    değişken top: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i < 2 {
+        eşleş değer(x) {
+            değer(q) => { top = top + dizi_al([G { v: q }], 0).s(); }
+            hiç => { ver 8; }
+        }
+        i = i + 1;
+    }
+    eğer top != 34359738368 { ver 9; }
+    ver 42;
+}

@@ -1,0 +1,28 @@
+yapı N { v: tam64; }
+yapı G<T> { v: T; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+}
+uygula<U> Cv<U> için G<U> {
+    işlev c(&kendin) -> U { ver kendin.v; }
+}
+uygula Cv<&N> için G<N> {
+    işlev c(&kendin) -> &N { ver &kendin.v; }
+}
+işlev kotu() -> &N {
+    değişken g = G { v: N { v: 8589934592 } };
+    ver g.d();
+}
+işlev ez() -> tam64 {
+    değişken a: tam64 = 111;
+    değişken b: tam64 = 222;
+    değişken c: tam64 = 333;
+    ver a + b + c;
+}
+işlev main() -> tam32 {
+    değişken r = kotu();
+    değişken z = ez();
+    eğer (r.v == 8589934592) ve (z == 666) { ver 42; }
+    ver 1;
+}

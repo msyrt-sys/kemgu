@@ -1,0 +1,11 @@
+// S1.1b: *p = Kutu { v: 1 } on &değişken Kutu<tam64>
+// Beklenen: 42
+yapı Kutu<T> { v: T; w: T; }
+
+işlev main() -> tam32 {
+    değişken k: Kutu<tam64> = Kutu { v: 8589934592, w: 8589934593 };
+    değişken p = &değişken k;
+    güvensiz { *p = Kutu { v: 1, w: 2 }; }
+    eğer (k.v != 1) veya (k.w != 2) { ver 1; }
+    ver 42;
+}

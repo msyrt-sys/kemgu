@@ -1,0 +1,9 @@
+// D-1265/D-1266: `kanal<T>` ve `kanal<&N>` alanında G006 / DRF008
+yapı N { genel v: tam64; }
+yapı K<T> { genel ch: kanal<T>; }
+yapı KS { genel ch: kanal<&N>; }
+işlev yolla_g(k: K<&N>, r: &N) { kanal_gönder(k.ch, r); }
+işlev yolla_s(k: KS, r: &N) { kanal_gönder(k.ch, r); }
+işlev test1(k: K<&N>) { değişken n = N { v: 8589934592 }; yolla_g(k, &n); }
+işlev test2(k: KS) { değişken n = N { v: 8589934592 }; yolla_s(k, &n); }
+işlev main() -> tam32 { ver 0; }

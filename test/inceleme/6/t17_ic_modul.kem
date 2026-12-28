@@ -1,0 +1,26 @@
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı K<T> { genel v: T; }
+yapı G<T> { genel v: T; }
+yapı G2<T> { genel v: T; }
+özellik Yap<U> { işlev yap(&kendin, k: &N) -> U; }
+uygula Yap<H> için H { işlev yap(&kendin, k: &N) -> H { ver H { r: k }; } }
+modül ic {
+    genel işlev kacir<Z: Yap<Z>>(k: &N, z: &Z) -> Z { ver z.yap(k); }
+    genel işlev iyi<Z>(k: &N, z: Z) -> Z { ver z; }
+    özellik Sakla<T> {
+        işlev ic_m(&kendin, k: &N, kap: &değişken K<T>) -> tam32;
+        işlev koy(&kendin, k: &N, kap: &değişken K<T>) -> tam32 { ver kendin.ic_m(k, kap); }
+    }
+    uygula<U: Yap<U>> Sakla<U> için G<U> {
+        işlev ic_m(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { kap.v = kendin.v.yap(k); ver 0; }
+    }
+    uygula<U> Sakla<U> için G2<U> {
+        işlev ic_m(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { kap.v = kendin.v; ver 0; }
+    }
+}
+işlev k1<Z: Yap<Z>>(z: &Z) -> Z { değişken n = N { v: 1 }; ver ic::kacir(&n, z); }
+işlev k2<Z: Yap<Z>>(g: &G<Z>, kap: &değişken K<Z>) -> tam32 { değişken n = N { v: 1 }; ver g.koy(&n, kap); }
+işlev iyi1<Z>(z: Z) -> Z { değişken n = N { v: 1 }; ver ic::iyi(&n, z); }
+işlev iyi2<Z>(g: &G2<Z>, kap: &değişken K<Z>) -> tam32 { değişken n = N { v: 1 }; ver g.koy(&n, kap); }
+işlev main() -> tam32 { ver 0; }

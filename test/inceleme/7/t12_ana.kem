@@ -1,0 +1,7 @@
+// D-1267/arayüz: `t11_mod`'un `baslat` metodu görev_başlat çağırıyor, programda işlev değeri (`*`) yok!
+kullan t11_mod;
+işlev main() -> tam32 {
+    değişken ar = t11_mod::Arac { x: 1 };
+    değişken z: Dizi<tam32> = [15];
+    ver ar.baslat(z, z);
+}

@@ -1,0 +1,58 @@
+// D-1247: kapsam, gölgeleme, eşleş, döngü, kapanış, sabit — beklenen çıkış 42 (ASan)
+işlev sp(a: tam64) -> tam64 { ver a + 1; }
+işlev ara(f: işlev(tam64) -> tam64, v: tam64) -> tam64 { ver f(v); }
+sabit SB: tam64 = 8589934592;
+işlev t_init() -> tam64 {
+    değişken sp: tam64 = sp(8589934592);
+    ver sp;   // 8589934593
+}
+işlev t_esles(x: seçimlik<tam64>) -> tam64 {
+    değişken r: tam64 = 0;
+    eşleş x {
+        değer(sp) => { r = sp + 10; }
+        hiç => { r = ara(sp, 8589934592); }
+    }
+    değişken h = sp;
+    ver r + h(1);   // x=hiç => 8589934593 + 2 = 8589934595; x=değer(5) => 15 + 2 = 17
+}
+işlev t_eger() -> tam64 {
+    değişken r: tam64 = 0;
+    eğer yanlış {
+        değişken sp: metin = "abc";
+        r = metin_uzunluk(sp) olarak tam64;
+    } değilse {
+        değişken h = sp;
+        r = h(8589934592);
+    }
+    ver r;   // 8589934593
+}
+işlev t_dongu() -> tam64 {
+    değişken i: tam32 = 0;
+    değişken top: tam64 = 0;
+    iken i < 2 {
+        top = top + ara(sp, 10);
+        değişken sp: tam64 = 100;
+        top = top + sp;
+        i = i + 1;
+    }
+    ver top;   // 2 * (11 + 100) = 222
+}
+işlev t_golge_kap() -> tam64 {
+    değişken sp = |x: tam64| x + 100;
+    ver sp(5);   // 105 (yerel kapanış çağrılmalı, küresel sp değil!)
+}
+işlev t_sabit() -> tam64 {
+    { değişken SB: metin = "abc"; }
+    değişken r: tam64 = SB;
+    ver r;   // 8589934592
+}
+işlev main() -> tam32 {
+    eğer t_init() != 8589934593 { ver 1; }
+    eğer t_esles(hiç) != 8589934595 { ver 2; }
+    eğer t_esles(değer(5 olarak tam64)) != 17 { ver 3; }
+    eğer t_eger() != 8589934593 { ver 4; }
+    eğer t_dongu() != 222 { ver 5; }
+    eğer t_golge_kap() != 105 { ver 6; }
+    eğer t_sabit() != 8589934592 { ver 7; }
+    ver 42;
+}

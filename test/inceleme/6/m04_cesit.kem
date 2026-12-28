@@ -1,0 +1,2 @@
+genel yapı N { genel v: tam64; }
+genel çeşit E { Ref(&N), Bos }

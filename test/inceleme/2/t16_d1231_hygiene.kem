@@ -1,0 +1,17 @@
+// t16_d1231_hygiene.kem: D-1231 hygiene bug! Trait Cv<T> has default method go<U>(&kendin, u: U, t: T) -> T
+// Implemented with `uygula<U> Cv<U> için G<U>` -> T is substituted with `U`, captured by method's `<U>`!
+// Beklenen: 42 (g.go("abc", 8589934592) -> 8589934592)
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev go<U>(&kendin, u: U, t: T) -> T { ver t; }
+}
+uygula<U> Cv<U> için G<U> {
+    işlev c(&kendin) -> U { ver kendin.v; }
+}
+işlev main() -> tam32 {
+    değişken g: G<tam64> = G { v: 1 };
+    değişken r: tam64 = g.go("abc", 8589934592);
+    eğer r != 8589934592 { ver 1; }
+    ver 42;
+}

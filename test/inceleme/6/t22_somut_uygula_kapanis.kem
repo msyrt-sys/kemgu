@@ -1,0 +1,19 @@
+yapı N { v: tam64; }
+yapı G<T> { genel v: T; }
+uygula G<tam64> {
+    işlev al(&kendin, f: işlev() -> tam64, r: &N) -> &N {
+        eğer f() == 0 { ver r; }
+        ver r;
+    }
+}
+işlev iyi(g: &G<tam64>, r: &N) -> &N {
+    değişken loc = N { v: 8589934634 };
+    değişken f: işlev() -> tam64 = || loc.v;
+    ver g.al(f, r);
+}
+işlev main() -> tam32 {
+    değişken x = N { v: 8589934634 };
+    değişken g = G { v: 8589934592 };
+    değişken r = iyi(&g, &x);
+    ver ((*r).v - 8589934592) olarak tam32;
+}

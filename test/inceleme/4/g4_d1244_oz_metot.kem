@@ -1,0 +1,15 @@
+// Özellik metodunun kendi sınırlı tip parametresi (`işlev u<X: Cv<tam64>>`)
+özellik Cv<T> { işlev c(&kendin) -> T; }
+özellik Ust { işlev u<X: Cv<tam64>>(&kendin, x: &X) -> tam64 { ver x.c(); } }
+yapı P { v: tam64; }
+yapı M { s: metin; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula Cv<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+uygula Ust için P {}
+işlev main() -> tam32 {
+    değişken p = P { v: 8589934592 };
+    değişken m = M { s: "abc" };
+    eğer p.u(&p) != 8589934592 { ver 1; }
+    değişken bad = p.u(&m);   // T030 beklenir!
+    ver (bad olarak tam32);
+}

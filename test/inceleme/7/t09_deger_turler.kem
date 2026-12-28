@@ -1,0 +1,28 @@
+// D-1268: farklı sayı genişlikleri (tam64 > 2^33, tam8/dtam8), cast, literal-solda, çeşit yapıcısı, hiç, metin alıcısı
+yapı Baytlar { genel a: tam8; genel b: dtam8; genel c: tam8; }
+özellik Ek<U> { işlev ek(&kendin, y: U) -> U; }
+uygula Ek<tam64> için tam64 { işlev ek(&kendin, y: tam64) -> tam64 { ver *kendin + y; } }
+uygula Ek<tam8> için tam8 { işlev ek(&kendin, y: tam8) -> tam8 { ver *kendin + y; } }
+uygula Ek<dtam8> için dtam8 { işlev ek(&kendin, y: dtam8) -> dtam8 { ver *kendin + y; } }
+uygula Ek<tam32> için metin { işlev ek(&kendin, y: tam32) -> tam32 { ver metin_uzunluk(*kendin) + y; } }
+çeşit Kutu<T> { V(T), Y }
+özellik Is<T> { işlev e(&kendin, y: T) -> T; işlev s(&kendin, y: T) -> T { ver kendin.e(y) + kendin.e(y); } }
+uygula<T> Is<T> için Kutu<T> {
+    işlev e(&kendin, y: T) -> T { eşleş *kendin { Kutu::V(q) => { ver q; } Kutu::Y => { ver y; } } }
+}
+uygula<T> Is<T> için seçimlik<T> {
+    işlev e(&kendin, y: T) -> T { eşleş *kendin { değer(q) => { ver q; } hiç => { ver y; } } }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934592;
+    değişken y32: tam32 = 5;
+    değişken b = Baytlar { a: -10, b: 200, c: 120 };
+    eğer (1 + x).ek(x) != x * 2 + 1 { ver 1; }
+    eğer (y32 olarak tam64).ek(x) != x + 5 { ver 2; }
+    eğer (-b.a).ek(b.a) != 0 { ver 3; }
+    eğer (b.b + 10).ek(5) != 215 { ver 4; }
+    eğer (b.a != -10) veya (b.b != 200) veya (b.c != 120) { ver 5; }
+    eğer Kutu::V(x).s(1 olarak tam64) != x * 2 { ver 6; }
+    eğer ("merhaba").ek(3) != 10 { ver 7; }
+    ver 0;
+}

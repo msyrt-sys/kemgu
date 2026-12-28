@@ -1,0 +1,14 @@
+// Test 10: D-1239 - generic impl with concrete invalid metin trait arg, default method NOT called
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c() + bir(); }
+}
+yapı G<U> { v: U; }
+uygula<U> Cv<metin> için G<U> {
+    işlev c(&kendin) -> metin { ver "ok"; }
+}
+işlev main() -> tam32 {
+    değişken g: G<tam64> = G { v: 8589934592 };
+    eğer metin_uzunluk(g.c()) == 2 { ver 42; }
+    ver 1;
+}

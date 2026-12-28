@@ -1,0 +1,40 @@
+// [D-1281] Özelliğin varsayılan metodu üzerinden sorulan işleç isteği (T003): 10 (çağrılmasa da: `uygula`nın özellik argümanı somut), 33-37.
+özellik Cv<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c() + kendin.c(); } }
+özellik Zn<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+    işlev e(&kendin) -> T { ver kendin.d(); }
+}
+özellik Yalin { işlev c(&kendin) -> mantıksal; işlev e(&kendin) -> mantıksal { ver kendin.c(); } }
+yapı G<U> { v: U; }
+uygula<U> Cv<metin> için G<U> { işlev c(&kendin) -> metin { ver "ok"; } }
+yapı Y<U> { v: U; }
+yapı Z<U> { v: U; }
+yapı A<U> { v: U; }
+yapı B<U> { v: U; }
+// Yazılan `c` ya da `d` U'yu topluyor; `e` onlara varsayılan gövdelerden ulaşıyor. Özelliğin tip parametresi olmasa da.
+uygula<U> Zn<U> için Y<U> { işlev c(&kendin) -> U { ver kendin.v + kendin.v; } }
+uygula<U> Zn<U> için Z<U> { işlev c(&kendin) -> U { ver kendin.v; } işlev d(&kendin) -> U { ver kendin.v + kendin.v; } }
+uygula<U> Yalin için A<U> { işlev c(&kendin) -> mantıksal { ver kendin.v + kendin.v == kendin.v; } }
+// Geçerli: `e`, `d`yi yazan `uygula`da toplayan `c`ye ulaşmaz.
+uygula<U> Zn<U> için B<U> { işlev c(&kendin) -> U { ver kendin.v + kendin.v; } işlev d(&kendin) -> U { ver kendin.v; } }
+özellik Is<T> { işlev ek(&kendin, y: T) -> T; işlev s(&kendin, y: T) -> T { ver kendin.ek(y) + kendin.ek(y); } }
+uygula<T> Is<T> için Y<T> { işlev ek(&kendin, y: T) -> T { ver kendin.v; } }
+işlev dolayli<K>(y: &Y<K>) -> tam64 { değişken k = y.e(); ver 1; }
+işlev iyi(m: metin) -> tam64 {
+    değişken b = B { v: m }.e();
+    değişken z = Z { v: m }.c();
+    değişken x: tam64 = 5;
+    değişken g = Y { v: x };
+    ver Y { v: x }.e() + Z { v: x }.e() + dolayli(&g) + dondur(&değişken g).s(x) + (metin_uzunluk(b) olarak tam64);
+}
+işlev kotu(m: metin) -> tam32 {
+    değişken g = Y { v: m };
+    değişken a = Y { v: m }.e();
+    değişken b = Z { v: m }.e();
+    değişken c = A { v: m }.e();
+    değişken d = dolayli(&g);
+    değişken e = dondur(&değişken g).s(m);
+    ver 0;
+}
+işlev main() -> tam32 { ver 0; }

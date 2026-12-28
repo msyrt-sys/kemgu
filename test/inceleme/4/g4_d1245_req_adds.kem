@@ -1,0 +1,13 @@
+// D-1245: varsayılan metot zorunlu `c`yi çağırıyor; `c` uygula'da `+` yapıyor -> metin ile geçer mi?
+özellik Zn<T> {
+    işlev c(&kendin) -> T;
+    işlev e(&kendin) -> T { ver kendin.c(); }
+}
+yapı Y<U> { v: U; }
+uygula<U> Zn<U> için Y<U> {
+    işlev c(&kendin) -> U { ver kendin.v + kendin.v; }
+}
+işlev main() -> tam32 {
+    değişken s: metin = Y { v: "abc" }.e();
+    ver (metin_uzunluk(s) olarak tam32);
+}

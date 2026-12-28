@@ -1,0 +1,13 @@
+// t24 izolasyon: dondur(&değişken g).s(x) metin ile → T003 kaçıyor mu?
+özellik Is<T> {
+    işlev e(&kendin, y: T) -> T;
+    işlev s(&kendin, y: T) -> T { ver kendin.e(y) + kendin.e(y); }
+}
+yapı G<T> { v: T; }
+uygula<T> Is<T> için G<T> { işlev e(&kendin, y: T) -> T { ver kendin.v; } }
+işlev main() -> tam32 {
+    değişken x: metin = "abc";
+    değişken g = G { v: x };
+    dondur(&değişken g).s(x);
+    ver 0;
+}

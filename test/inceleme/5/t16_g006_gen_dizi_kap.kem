@@ -1,0 +1,29 @@
+// G006 kaçışı: generic yapı K<T> { v: Dizi<T> } → om_tn_bayrak T için 0, bit 4 (kap) kayıp!
+yapı N { v: tam64; }
+yapı K<T> { genel v: Dizi<T>; }
+
+işlev koy(k: K<&N>, r: &N) {
+    dizi_ekle(k.v, r);
+}
+
+işlev kacir(k: K<&N>) {
+    değişken n = N { v: 8589934592 };
+    koy(k, &n);
+}
+
+işlev ez(d: tam32) -> tam64 {
+    değişken a: tam64 = 11111111111;
+    değişken b: tam64 = 22222222222;
+    eğer d <= 0 { ver a + b; }
+    ver ez(d - 1) + a;
+}
+
+işlev main() -> tam32 {
+    değişken bos: Dizi<&N> = [];
+    değişken k = K { v: bos };
+    kacir(k);
+    değişken z: tam64 = ez(10);
+    eğer k.v[0].v != 8589934592 { ver 1; }
+    eğer z == 0 { ver 2; }
+    ver 42;
+}

@@ -1,0 +1,7 @@
+// S5.1 (D-1220): sabitsüre<mantıksal> = bir(), sabitsüre<T> = bir()
+// Beklenen: CHECK rc != 0 (T001 veya T003)!
+işlev g<T>() -> sabitsüre<T> { ver bir(); }
+işlev main() -> tam32 {
+    değişken a: sabitsüre<mantıksal> = bir();
+    ver 0;
+}

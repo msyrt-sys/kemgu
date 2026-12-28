@@ -1,0 +1,14 @@
+kullan m_d1244_alt;
+kullan m_d1244_orta;
+yapı N { v: tam64; }
+yapı M { s: metin; }
+uygula m_d1244_alt::Cv<tam64> için N { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula m_d1244_alt::Cv<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+işlev main() -> tam32 {
+    değişken s = m_d1244_alt::S { v: N { v: 8589934592 } };
+    değişken y = m_d1244_alt::Y { a: 8589934595 };
+    eğer m_d1244_orta::orta_p(&s) != 8589934592 { ver 1; }
+    eğer m_d1244_orta::orta_cv(&N { v: 8589934593 }) != 8589934593 { ver 2; }
+    eğer m_d1244_alt::al(&y) != 8589934596 { ver 3; }
+    ver 42;
+}

@@ -1,0 +1,26 @@
+// m18_m2.kem: D-1210 spawning via method, closure factory, and trait default method
+genel yapı S { genel k: tam32; }
+uygula S {
+    işlev baslat_met(&kendin, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+        eşleş görev_başlat(|| { ver a[0]; }) {
+            tamam(g) => { değişken r = görev_birleştir(g); ver r + b[0]; }
+            hata(_) => { ver 0; }
+        }
+    }
+}
+genel işlev yap_kapanis() -> işlev(Dizi<tam32>, Dizi<tam32>) -> tam32 {
+    ver |a: Dizi<tam32>, b: Dizi<tam32>| {
+        eşleş görev_başlat(|| { ver a[0]; }) {
+            tamam(g) => { değişken r = görev_birleştir(g); ver r + b[0]; }
+            hata(_) => { ver 0; }
+        }
+    };
+}
+özellik SpOz {
+    işlev oz_baslat(&kendin, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+        eşleş görev_başlat(|| { ver a[0]; }) {
+            tamam(g) => { değişken r = görev_birleştir(g); ver r + b[0]; }
+            hata(_) => { ver 0; }
+        }
+    }
+}

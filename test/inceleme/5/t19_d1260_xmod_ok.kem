@@ -1,0 +1,23 @@
+// D-1260: başka modüldeki `özellik Ust<X: Cv<tam64>>` ve `IkiSinir<X: Cv<tam64> + Baska>` geçerli + asan
+kullan m_d1260;
+yapı N { a: dtam8; v: tam64; b: dtam8; }
+yapı P { a: tam32; }
+yapı G<T> { v: T; }
+uygula m_d1260::Cv<tam64> için N { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula m_d1260::Baska için N { işlev b(&kendin) -> tam64 { ver 8589934593; } }
+
+uygula m_d1260::Ust<N> için P {}
+uygula m_d1260::IkiSinir<N> için P {}
+uygula<U: m_d1260::Cv<tam64>> m_d1260::Ust<U> için G<U> {}
+
+işlev main() -> tam32 {
+    değişken n = N { a: 11, v: 8589934592, b: 33 };
+    değişken p = P { a: 1 };
+    değişken g = G { v: n };
+    eğer p.u(&n) != 8589934592 { ver 1; }
+    eğer p.u2(&n, 8589934599) != 8589934599 { ver 2; }
+    eğer p.ik(&n) != 17179869185 { ver 3; }
+    eğer g.u(&n) != 8589934592 { ver 4; }
+    eğer (n.a != 11) veya (n.b != 33) { ver 5; }
+    ver 42;
+}

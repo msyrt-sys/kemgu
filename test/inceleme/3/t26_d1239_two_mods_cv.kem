@@ -1,0 +1,22 @@
+// Test 26: D-1239 - two modules defining traits with the SAME name `Cv`!
+modül a {
+    özellik Cv<T> {
+        işlev c(&kendin) -> T;
+        işlev d(&kendin) -> T { ver kendin.c() + bir(); }
+    }
+}
+modül b {
+    özellik Cv<T> {
+        işlev c(&kendin) -> T;
+        işlev d(&kendin) -> T { ver kendin.c(); }
+    }
+}
+yapı M { s: metin; }
+uygula b::Cv<metin> için M {
+    işlev c(&kendin) -> metin { ver kendin.s; }
+}
+işlev main() -> tam32 {
+    değişken m = M { s: "abc" };
+    eğer metin_uzunluk(m.d()) == 3 { ver 42; }
+    ver 1;
+}

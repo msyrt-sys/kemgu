@@ -1,0 +1,7 @@
+// [D-1280] Geçerli: kaçıran kapanış yalnız diziyi bir daha kullanmayan işleve veriliyor, yazan işlev zararsızını alıyor.
+kullan d1280_alt;
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken t: tam32 = d1280_alt::zararsiz(|x: Dizi<tam32>| x[0]) + d1280_alt::kendi(k);
+    ver t + kanal_al(k)[0] * 2;
+}

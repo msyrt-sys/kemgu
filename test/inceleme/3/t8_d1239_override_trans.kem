@@ -1,0 +1,16 @@
+// Test 8: D-1239 - default method e calls kendin.d(); d requires +, M overrides d for metin!
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c() + kendin.c(); }
+    işlev e(&kendin) -> T { ver kendin.d(); }
+}
+yapı M { s: metin; }
+uygula Cv<metin> için M {
+    işlev c(&kendin) -> metin { ver kendin.s; }
+    işlev d(&kendin) -> metin { ver kendin.s; }
+}
+işlev main() -> tam32 {
+    değişken m = M { s: "abc" };
+    eğer metin_uzunluk(m.e()) == 3 { ver 42; }
+    ver 1;
+}

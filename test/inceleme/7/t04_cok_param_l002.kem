@@ -1,0 +1,16 @@
+// D-1266: `I<A, B> { a: A; ch: kanal<B>; }` ile `I<Dizi<tam32>, tam32>` kanalı yük taşımaz (geçerli program).
+yapı I<A, B> { genel a: A; genel ch: kanal<B>; }
+işlev sayi(k: I<Dizi<tam32>, tam32>, d: Dizi<tam32>) {
+    kanal_gönder(k.ch, d[0] + k.a[0]);
+}
+işlev main() -> tam32 {
+    değişken ch: kanal<tam32> = kanal_oluştur(4);
+    değişken a: Dizi<tam32> = [5];
+    değişken k: I<Dizi<tam32>, tam32> = I { a: a, ch: ch };
+    değişken d: Dizi<tam32> = [10];
+    sayi(k, d);
+    dizi_ekle(d, 20);
+    değişken r: tam32 = kanal_al(ch);
+    eğer (r != 15) veya (dizi_boyut(d) != 2) { ver 1; }
+    ver 0;
+}

@@ -1,0 +1,15 @@
+// Test 22: D-1236/1237/1239 - struct literal receiver `G { v: ... }.d()` / `.w(...)`!
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c() + bir(); }
+    işlev w(&kendin, t: T) -> T { ver t; }
+}
+uygula<U> Cv<U> için G<U> {
+    işlev c(&kendin) -> U { ver kendin.v; }
+}
+işlev main() -> tam32 {
+    // (1) invalid op in default method on literal receiver: G { v: "a" }.d() -> MUST FAIL --check!
+    değişken s = G { v: "a" }.d();
+    ver metin_uzunluk(s);
+}

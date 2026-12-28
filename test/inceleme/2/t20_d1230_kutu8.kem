@@ -1,0 +1,12 @@
+// t20_d1230_kutu8.kem: *p = Kutu { v: 1, w: 2 } where p: &değişken Kutu<dtam8> and S<Kutu<dtam8>>
+// Beklenen: 42 (komsular a=11, c=33 bozulmamali!)
+yapı Kutu<T> { v: T; w: T; }
+yapı S { a: dtam8; b: Kutu<dtam8>; c: dtam8; }
+
+işlev main() -> tam32 {
+    değişken s: S = S { a: 11, b: Kutu { v: 200, w: 201 }, c: 33 };
+    değişken p = &değişken s.b;
+    güvensiz { *p = Kutu { v: 1, w: 2 }; }
+    eğer (s.a != 11) veya (s.b.v != 1) veya (s.b.w != 2) veya (s.c != 33) { ver 1; }
+    ver 42;
+}

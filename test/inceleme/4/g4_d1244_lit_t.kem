@@ -1,0 +1,11 @@
+// D-1244 test 2: f<T, X: Cv<T>>(x: &X, v: T) ile untyped tam sayı literali + G { v: "a" } sızması
+özellik Cv<T> { işlev c(&kendin) -> T; işlev w(&kendin, t: T) -> T; }
+yapı P { x: tam64; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.x; } işlev w(&kendin, t: tam64) -> tam64 { ver t + kendin.x; } }
+işlev f<T, X: Cv<T>>(x: &X, v: T) -> T { ver x.w(v); }
+işlev main() -> tam32 {
+    değişken p = P { x: 8589934592 };
+    değişken r: tam64 = f(&p, 5);
+    eğer r != 8589934597 { ver 1; }
+    ver 42;
+}

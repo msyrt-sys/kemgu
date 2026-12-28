@@ -1,0 +1,13 @@
+// Module for Test 44: generic function with trait bound returning generic R containing &N!
+genel yapı N { genel x: tam64; genel y: tam64; }
+genel yapı H { genel r: &N; }
+genel yapı Yapici { genel dummy: tam32; }
+özellik Yap<R> {
+    işlev yap(&kendin, k: &N) -> R;
+}
+uygula Yap<H> için Yapici {
+    işlev yap(&kendin, k: &N) -> H { ver H { r: k }; }
+}
+genel işlev kacir<D: Yap<R>, R>(k: &N, d: &D) -> R {
+    ver d.yap(k);
+}

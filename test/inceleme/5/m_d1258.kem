@@ -1,0 +1,3 @@
+// Modüldeki generic yapı üzerinde D-1258
+genel yapı Mk<T> { genel v: T; }
+genel çeşit Mc<T> { Var(T), Bos }

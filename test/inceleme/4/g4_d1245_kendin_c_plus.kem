@@ -1,0 +1,15 @@
+// D-1245 test 1c: GEÇERLİ program — uygula<U> içinde kendin.c() + kendin.c() tam64 ile yanlış T003 alıyor mu?
+özellik Zn<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+}
+yapı Y<U> { v: U; }
+uygula<U> Zn<U> için Y<U> {
+    işlev c(&kendin) -> U { ver kendin.v; }
+    işlev d(&kendin) -> U { ver kendin.c() + kendin.c(); }
+}
+işlev main() -> tam32 {
+    değişken r: tam64 = Y { v: 8589934592 olarak tam64 }.d();
+    eğer r != 17179869184 { ver 1; }
+    ver 42;
+}

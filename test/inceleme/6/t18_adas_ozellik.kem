@@ -1,0 +1,16 @@
+kullan m18_oz;
+özellik Sakla<T> {
+    işlev baska(&kendin) -> T;
+}
+uygula<U> m18_oz::Sakla<U> için m18_oz::G<U> {
+    işlev ic(&kendin, k: &m18_oz::N, kap: &değişken m18_oz::K<U>) -> tam32 { kap.v = kendin.v; ver (k.v - 8589934592) olarak tam32; }
+}
+işlev iyi<Z>(g: &m18_oz::G<Z>, kap: &değişken m18_oz::K<Z>) -> tam32 {
+    değişken n = m18_oz::N { v: 8589934634 };
+    ver g.koy(&n, kap);
+}
+işlev main() -> tam32 {
+    değişken g = m18_oz::G { v: 8589934595 };
+    değişken kap = m18_oz::K { v: 8589934593 };
+    ver iyi(&g, &değişken kap);
+}

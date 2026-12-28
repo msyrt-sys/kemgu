@@ -1,0 +1,23 @@
+// Test 53: D-1235 - al(&p) returning `&değişken dtam8` and writing through it (neighbor check!) + tam8 sign-ext + loop/eşleş
+yapı S { a: dtam8; b: dtam8; c: dtam8; d: tam8; e: tam8; }
+işlev al<T>(r: &T) -> T { ver *r; }
+işlev main() -> tam32 {
+    değişken s = S { a: 11, b: 200, c: 33, d: -5, e: -6 };
+    değişken p: &değişken dtam8 = &değişken s.b;
+    değişken q = al(&p);
+    güvensiz { *q = 7; }
+    eğer (s.a != 11) veya (s.b != 7) veya (s.c != 33) { ver 1; }
+    değişken pd: &değişken tam8 = &değişken s.d;
+    değişken qd = al(&pd);
+    güvensiz { *qd = -9; }
+    eğer (s.d != -9) veya (s.e != -6) veya (s.c != 33) { ver 2; }
+    // Inside loop & eşleş
+    değişken i: tam32 = 0;
+    iken i < 3 {
+        değişken v: tam64 = 8589934592 + (i olarak tam64);
+        değişken r = al(&(&v));
+        eğer (*r) != (8589934592 + (i olarak tam64)) { ver 3; }
+        i = i + 1;
+    }
+    ver 42;
+}

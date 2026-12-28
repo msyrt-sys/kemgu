@@ -1,0 +1,10 @@
+// S5.2b (D-1221): q = al_gen(&g) (-> &G<tam32>); q = G { v: 9 }
+// Beklenen: CHECK rc != 0 (T001)
+yapı G<T> { v: T; }
+işlev al_gen(r: &G<tam32>) -> &G<tam32> { ver r; }
+işlev main() -> tam32 {
+    değişken g: G<tam32> = G { v: 1 };
+    değişken q = al_gen(&g);
+    q = G { v: 9 };
+    ver 0;
+}

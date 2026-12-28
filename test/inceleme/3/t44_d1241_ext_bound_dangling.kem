@@ -1,0 +1,18 @@
+// Test 44: D-1241 CRITICAL - external module generic fn with trait bound escaping &n via R = H!
+kullan m_bound44;
+işlev kac() -> m_bound44::H {
+    değişken n = m_bound44::N { x: 8589934592, y: 8589934599 };
+    değişken d = m_bound44::Yapici { dummy: 1 };
+    ver m_bound44::kacir(&n, &d);
+}
+işlev boz() -> tam64 {
+    değişken a: tam64 = 111111;
+    değişken b: tam64 = 222222;
+    ver a + b;
+}
+işlev main() -> tam32 {
+    değişken h = kac();
+    değişken _ = boz();
+    eğer h.r.y == 8589934599 { ver 42; }
+    ver 1;
+}

@@ -1,0 +1,15 @@
+// t25b_d1231_adas_wrong.kem: m25a::Cv<tam64> and m25b::Cv<metin> on N; s: tam64 = n.d2() MUST get T001!
+kullan m25a;
+kullan m25b;
+yapı N { m: metin; }
+uygula m25a::Cv<tam64> için N {
+    işlev c1(&kendin) -> tam64 { ver 8589934592; }
+}
+uygula m25b::Cv<metin> için N {
+    işlev c2(&kendin) -> metin { ver kendin.m; }
+}
+işlev main() -> tam32 {
+    değişken n = N { m: "abc" };
+    değişken s: tam64 = n.d2();
+    ver 0;
+}

@@ -1,0 +1,7 @@
+kullan ak2_m1;
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [14];
+    değişken a: tam32 = ak2_m1::temiz(y, y);
+    değişken b: tam32 = ak2_m1::f(y, y);
+    ver a + b;
+}

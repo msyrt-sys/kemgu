@@ -1,0 +1,4 @@
+// D-1248 cross-module: goz_maske bit kaymaları (i:, b:) modül ötesinde çalışıyor mu?
+genel işlev mbve<T>(a: T, b: T) -> T { ver a & b; }
+genel işlev mbdeg<T>(a: T) -> T { ver ~a; }
+genel işlev mbkay<T>(a: T, n: tam32) -> T { ver a << n; }

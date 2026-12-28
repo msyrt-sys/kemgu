@@ -1,0 +1,18 @@
+// t25_d1231_adas_ozellik.kem: two modules both define `özellik Cv<T>`, N implements m25a::Cv<tam64> and m25b::Cv<metin>
+// Beklenen: 42
+kullan m25a;
+kullan m25b;
+yapı N { m: metin; }
+uygula m25a::Cv<tam64> için N {
+    işlev c1(&kendin) -> tam64 { ver 8589934592; }
+}
+uygula m25b::Cv<metin> için N {
+    işlev c2(&kendin) -> metin { ver kendin.m; }
+}
+işlev main() -> tam32 {
+    değişken n = N { m: "abc" };
+    değişken x: tam64 = n.d1();
+    değişken s: metin = n.d2();
+    eğer (x != 8589934592) veya (metin_uzunluk(s) != 3) { ver 1; }
+    ver 42;
+}

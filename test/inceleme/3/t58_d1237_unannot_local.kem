@@ -1,0 +1,14 @@
+// Test 58: D-1237/1236 - unannotated local `değişken g = G { v: 8589934592 };` calling `g.w("bad")` & `x: tam32 = g.d()`!
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+    işlev w(&kendin, t: T) -> T { ver t; }
+}
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+işlev main() -> tam32 {
+    değişken g = G { v: 8589934592 };
+    değişken a: tam32 = g.d();
+    değişken b: tam64 = g.w("bad");
+    ver a + (b % 100) olarak tam32;
+}

@@ -1,0 +1,15 @@
+// [D-1281] [D-1282] `ana_d1281_hata`nın geçerli ikizi.
+kullan d1281_ozellik::{ Yalin, Cv, Ust };
+yapı A<U> { v: U; }
+yapı P { v: tam64; }
+yapı M { s: metin; }
+uygula<U> Yalin için A<U> { işlev c(&kendin) -> tam32 { değişken x = kendin.v + kendin.v; ver 21; } }
+uygula Cv<tam64> için P { işlev al(&kendin) -> tam64 { ver kendin.v; } }
+uygula Cv<metin> için M { işlev al(&kendin) -> metin { ver kendin.s; } }
+uygula Ust için P {}
+işlev main() -> tam32 {
+    değişken p = P { v: 21 };
+    değişken t: tam64 = p.u(&p);
+    değişken b = A { v: 5 }.e();
+    ver b + (t olarak tam32);
+}

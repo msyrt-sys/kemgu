@@ -1,0 +1,39 @@
+yapı P { genel a: tam64; genel b: dtam8; }
+özellik Ys<T, E> {
+    işlev sec(&kendin, y: E) -> E;
+    işlev al(&kendin, x: T) -> T;
+    işlev cevir(&kendin, y: E) -> sonuç<T, E>;
+}
+uygula<T, E> Ys<T, E> için sonuç<T, E> {
+    işlev sec(&kendin, y: E) -> E {
+        eşleş *kendin { tamam(_) => { ver y; } hata(q) => { ver q; } }
+    }
+    işlev al(&kendin, x: T) -> T {
+        eşleş *kendin { tamam(q) => { ver q; } hata(_) => { ver x; } }
+    }
+    işlev cevir(&kendin, y: E) -> sonuç<T, E> {
+        eşleş *kendin { tamam(q) => { ver tamam(q); } hata(_) => { ver hata(y); } }
+    }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934593;
+    değişken p = P { a: x, b: 200 };
+    değişken f = |z: tam64| tamam(p).sec(z);
+    eğer f(x) != x { ver 1; }
+    eğer tamam(p).cevir(x).sec(x + 1) != x + 1 { ver 2; }
+    değişken m: metin = "merhaba";
+    eğer metin_uzunluk(tamam(p).sec(m)) != 7 { ver 3; }
+    değişken p2: P = hata(m).al(p);
+    eğer (p2.a != x) veya (p2.b != 200) { ver 4; }
+    değişken top: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i < 4 {
+        eşleş tamam(p).cevir(x + (i olarak tam64)) {
+            tamam(q) => { top = top + q.a + (q.b olarak tam64); }
+            hata(_) => { ver 5; }
+        }
+        i = i + 1;
+    }
+    eğer top != (x + 200) * 4 { ver 6; }
+    ver 42;
+}

@@ -1,0 +1,30 @@
+kullan m04_cesit;
+çeşit E { Bos }
+özellik Cv<T> {
+    işlev ic(&kendin, k: &m04_cesit::N) -> T;
+    işlev d(&kendin, k: &m04_cesit::N) -> T { ver kendin.ic(k); }
+}
+uygula Cv<m04_cesit::E> için m04_cesit::N {
+    işlev ic(&kendin, k: &m04_cesit::N) -> m04_cesit::E { ver m04_cesit::E::Ref(k); }
+}
+işlev kacir(x: &m04_cesit::N) -> m04_cesit::E {
+    değişken n = m04_cesit::N { v: 9000000001 };
+    ver x.d(&n);
+}
+işlev boz() -> tam64 {
+    değişken a: tam64 = 11111111111;
+    değişken b: tam64 = 22222222222;
+    ver a + b;
+}
+işlev main() -> tam32 {
+    değişken x = m04_cesit::N { v: 1 };
+    değişken e = kacir(&x);
+    değişken y = boz();
+    eşleş e {
+        m04_cesit::E::Ref(r) => {
+            eğer ((*r).v == 9000000001) ve (y > 0) { ver 42; }
+            ver 2;
+        }
+        m04_cesit::E::Bos => { ver 1; }
+    }
+}

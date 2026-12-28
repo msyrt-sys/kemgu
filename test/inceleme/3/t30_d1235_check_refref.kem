@@ -1,0 +1,9 @@
+// Test 30: D-1235 - typechecker `tam_birlestir` with `al(&(&n))` assigned to `N` (should FAIL with T001!)
+yapı N { a: tam64; b: tam64; }
+işlev al<T>(r: &T) -> T { ver *r; }
+işlev main() -> tam32 {
+    değişken n = N { a: 8589934592, b: 8589934599 };
+    değişken x: N = al(&(&n));
+    eğer x.b == 8589934599 { ver 42; }
+    ver 1;
+}

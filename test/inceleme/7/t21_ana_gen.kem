@@ -1,0 +1,16 @@
+// D-1265/D-1266: modül ötesi `m::K<T>` ve `m::Ch<T>` yerel generic yapının alanı olarak
+kullan t21_mod_gen;
+yapı Sarmal<T> { genel k: t21_mod_gen::K<T>; }
+yapı SarmalCh<T> { genel c: t21_mod_gen::Ch<T>; }
+işlev f_g006(s: Sarmal<&t21_mod_gen::N>, r: &t21_mod_gen::N) { t21_mod_gen::k_ekle(s.k, r); }
+işlev f_l002(s: SarmalCh<Dizi<tam32>>, d: Dizi<tam32>) { t21_mod_gen::ch_yolla(s.c, d); }
+işlev test_g006(s: Sarmal<&t21_mod_gen::N>) {
+    değişken n = t21_mod_gen::N { v: 8589934592 };
+    f_g006(s, &n);
+}
+işlev test_l002(s: SarmalCh<Dizi<tam32>>) {
+    değişken d: Dizi<tam32> = [1, 2];
+    f_l002(s, d);
+    dizi_ekle(d, 3);
+}
+işlev main() -> tam32 { ver 0; }

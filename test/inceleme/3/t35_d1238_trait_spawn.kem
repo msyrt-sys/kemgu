@@ -1,0 +1,25 @@
+// Test 35: D-1238 - trait default method spawning a task, called on value (MUST get L002!)
+özellik Kos {
+    işlev baslat(&kendin, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+        eşleş görev_başlat(|| {
+            değişken i: tam32 = 0;
+            iken i < 500 { a[0] = i; i = i + 1; }
+            ver a[0];
+        }) {
+            tamam(g) => {
+                değişken j: tam32 = 0;
+                iken j < 500 { b[0] = j + 1; j = j + 1; }
+                değişken _ = görev_birleştir(g);
+            }
+            hata(_) => {}
+        }
+        ver 0;
+    }
+}
+yapı K { n: tam32; }
+uygula Kos için K {}
+işlev main() -> tam32 {
+    değişken k = K { n: 0 };
+    değişken y: Dizi<tam32> = [0];
+    ver k.baslat(y, y);
+}

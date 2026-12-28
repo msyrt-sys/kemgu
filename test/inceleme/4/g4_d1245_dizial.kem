@@ -1,0 +1,9 @@
+özellik Cv<T> { işlev c(&kendin) -> T; işlev s(&kendin) -> T { ver kendin.c() + kendin.c(); } }
+yapı G<T> { v: T; }
+uygula<T> Cv<T> için G<T> { işlev c(&kendin) -> T { ver kendin.v; } }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934592;
+    değişken r = dizi_al([G { v: x }], 0).s();
+    eğer r != 17179869184 { ver 1; }
+    ver 42;
+}

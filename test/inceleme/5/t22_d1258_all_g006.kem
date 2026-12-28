@@ -1,0 +1,28 @@
+// D-1258: Dizi<U>, çeşit C<U>, sonuç<tam32, U>, başka modül m_d1258::Mk<U>, işlev(U)->tam64 hedeflerinde G006
+kullan m_d1258;
+yapı N { v: tam64; }
+yapı H { r: &N; }
+çeşit C<T> { Var(T), Bos }
+
+özellik Yap<R> { işlev kur(&kendin, n: &N) -> R; }
+özellik Cv<T> {
+    işlev c(&kendin, n: &N, y: T) -> T;
+    işlev d(&kendin, n: &N, y: T) -> T { ver kendin.c(n, y); }
+}
+uygula Yap<H> için H { işlev kur(&kendin, n: &N) -> H { ver H { r: n }; } }
+
+uygula<U: Yap<U>> Cv<U> için Dizi<U> { işlev c(&kendin, n: &N, y: U) -> U { ver kendin[0].kur(n); } }
+uygula<U: Yap<U>> Cv<U> için C<U> { işlev c(&kendin, n: &N, y: U) -> U { eşleş *kendin { C::Var(x) => { ver x.kur(n); } C::Bos => { ver y; } } } }
+uygula<U: Yap<U>> Cv<U> için sonuç<tam32, U> { işlev c(&kendin, n: &N, y: U) -> U { eşleş *kendin { tamam(_) => { ver y; } hata(x) => { ver x.kur(n); } } } }
+uygula<U: Yap<U>> Cv<U> için m_d1258::Mk<U> { işlev c(&kendin, n: &N, y: U) -> U { ver kendin.v.kur(n); } }
+uygula<U: Yap<U>> Cv<U> için işlev(U) -> tam64 { işlev c(&kendin, n: &N, y: U) -> U { ver y.kur(n); } }
+
+işlev fk(h: H) -> tam64 { ver h.r.v; }
+
+işlev s1(h: H) -> H { değişken n = N { v: 1 }; değişken d = [h]; ver d.d(&n, h); }
+işlev s2(h: H) -> H { değişken n = N { v: 1 }; değişken c = C::Var(h); ver c.d(&n, h); }
+işlev s3(h: H) -> H { değişken n = N { v: 1 }; değişken r: sonuç<tam32, H> = hata(h); ver r.d(&n, h); }
+işlev s4(h: H) -> H { değişken n = N { v: 1 }; değişken m = m_d1258::Mk { v: h }; ver m.d(&n, h); }
+işlev s5(h: H) -> H { değişken n = N { v: 1 }; değişken f: işlev(H) -> tam64 = fk; ver f.d(&n, h); }
+
+işlev main() -> tam32 { ver 0; }

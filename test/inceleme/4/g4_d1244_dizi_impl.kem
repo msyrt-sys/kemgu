@@ -1,0 +1,12 @@
+// D-1244 test 1: uygula<U: Cv<tam64>> P için Dizi<U> — Dizi<M> (M: Cv<metin>) geçer mi?
+özellik Cv<T> { işlev c(&kendin) -> T; }
+özellik P { işlev p(&kendin) -> tam64; }
+yapı M { s: metin; }
+uygula Cv<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+uygula<U: Cv<tam64>> P için Dizi<U> { işlev p(&kendin) -> tam64 { ver kendin[0].c(); } }
+işlev f<Z: P>(z: &Z) -> tam64 { ver z.p(); }
+işlev main() -> tam32 {
+    değişken d: Dizi<M> = [M { s: "abc" }];
+    değişken x = f(&d);
+    ver (x olarak tam32);
+}

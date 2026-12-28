@@ -1,0 +1,22 @@
+// [D-1283] `tc194_01`in geçerli ikizi: başvuru alıcılı skaler metot tam genişlikte okur.
+özellik Ok { işlev u(&kendin) -> tam64; işlev iki(&kendin) -> tam64 { ver kendin.u() * 2; } }
+uygula Ok için tam64 { işlev u(&kendin) -> tam64 { ver *kendin; } }
+uygula Ok için tam32 { işlev u(&kendin) -> tam64 { ver (*kendin) olarak tam64; } }
+yapı S { a: tam32; b: tam64; }
+işlev al<T: Ok>(q: &T) -> tam64 { ver q.u(); }
+işlev main() -> tam32 {
+    değişken x: tam32 = 0 - 7;
+    değişken y: tam64 = 8589934592;
+    değişken r = &x;
+    değişken ry = &y;
+    değişken s = S { a: 1, b: 8589934593 };
+    eğer (&x).u() != 0 - 7 { ver 1; }
+    eğer r.u() != 0 - 7 { ver 2; }
+    eğer (&y).u() != 8589934592 { ver 3; }
+    eğer ry.u() != 8589934592 { ver 4; }
+    eğer (&s.b).u() != 8589934593 { ver 5; }
+    eğer (&s.a).u() != 1 { ver 6; }
+    eğer al(ry) + al(r) != 8589934585 { ver 7; }
+    eğer ry.iki() != 17179869184 { ver 8; }
+    ver 42;
+}

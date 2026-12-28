@@ -1,0 +1,5 @@
+// m25b.kem: trait Cv<T> (same name!) with default method d2
+özellik Cv<T> {
+    işlev c2(&kendin) -> T;
+    işlev d2(&kendin) -> T { ver kendin.c2(); }
+}

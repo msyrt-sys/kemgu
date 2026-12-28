@@ -1,0 +1,9 @@
+kullan m_d1246_mod;
+işlev kotu() -> &m_d1246_mod::N {
+    değişken n = m_d1246_mod::N { v: 8589934592 };
+    ver n.d();
+}
+işlev main() -> tam32 {
+    değişken r = kotu();
+    ver (r.v) olarak tam32;
+}

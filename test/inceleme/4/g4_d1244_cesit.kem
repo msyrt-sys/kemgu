@@ -1,0 +1,12 @@
+// Sınırlı çeşit: çeşit E<X: Cv<tam64>>
+özellik Cv<T> { işlev c(&kendin) -> T; }
+yapı P { v: tam64; }
+yapı M { s: metin; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula Cv<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+çeşit E<X: Cv<tam64>> { Var(X), Bos }
+işlev main() -> tam32 {
+    değişken a: E<P> = E::Var(P { v: 8589934592 });
+    değişken b = E::Var(M { s: "abc" });   // T030 beklenir!
+    ver 0;
+}

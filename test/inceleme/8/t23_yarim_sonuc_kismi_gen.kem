@@ -1,0 +1,15 @@
+özellik Ok<E> { işlev m(&kendin, e: E) -> tam64; }
+uygula<E> Ok<E> için sonuç<tam64, E> {
+    işlev m(&kendin, e: E) -> tam64 {
+        eşleş *kendin {
+            tamam(q) => { ver q; }
+            hata(_) => { ver 0; }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934592;
+    değişken r: tam64 = tamam(41).m(x);
+    eğer r != 41 { ver 1; }
+    ver 42;
+}

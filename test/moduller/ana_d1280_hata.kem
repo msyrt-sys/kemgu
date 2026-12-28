@@ -1,0 +1,11 @@
+// [D-1280] Kaçıran kapanış burada, diziyi yazan gövde modülde: L002 modülün satırında (`yazar`, `uc_yazar`); `zararsiz` kaçıran kapanış almıyor.
+// Modülün yalnız arayüzü varsa gövdesi bilinmez, kaçıran kapanışı veren çağrı reddedilir (8, 9).
+kullan d1280_alt;
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken f = |x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; };
+    değişken t: tam32 = d1280_alt::zararsiz(|x: Dizi<tam32>| x[0]);
+    t = t + d1280_alt::yazar(f);
+    t = t + d1280_alt::ileten(f);
+    ver t;
+}

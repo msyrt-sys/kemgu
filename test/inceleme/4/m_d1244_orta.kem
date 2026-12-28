@@ -1,0 +1,3 @@
+kullan m_d1244_alt;
+genel işlev orta_p<Z: m_d1244_alt::P>(z: &Z) -> tam64 { ver z.p(); }
+genel işlev orta_cv<X: m_d1244_alt::Cv<tam64>>(x: &X) -> tam64 { ver x.w(x.c()); }

@@ -1,0 +1,7 @@
+// D-1248: vektör<tam32, 4> & skaler tam32 generic çağrıda geçer mi?
+işlev vb<T>(a: T, m: tam32) -> T { ver a & m; }
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 4> = vektor_doldur(7);
+    değişken w = vb(v, 3);
+    ver vektor_eleman(w, 0);
+}

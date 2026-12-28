@@ -1,0 +1,12 @@
+// Test 60: D-1237 - `G { v: 8589934592 }.l([])` empty array literal on literal receiver!
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev l(&kendin, xs: Dizi<T>) -> tam32 { ver dizi_boyut(xs); }
+}
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+işlev main() -> tam32 {
+    değişken n: tam32 = G { v: 8589934592 }.l([]);
+    eğer n == 0 { ver 42; }
+    ver 1;
+}

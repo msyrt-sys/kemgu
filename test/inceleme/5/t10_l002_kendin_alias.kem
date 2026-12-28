@@ -1,0 +1,20 @@
+// L002: alıcı kendin içindeki dizi ile argüman aynı dizi
+yapı S { d: Dizi<tam32>; }
+uygula S {
+    işlev sp(&kendin, b: Dizi<tam32>) -> tam32 {
+        değişken a: Dizi<tam32> = kendin.d;
+        eşleş görev_başlat(|| { dizi_yaz(a, 0, 11); ver 1; }) {
+            tamam(h) => {
+                dizi_yaz(b, 0, 22);
+                değişken r: tam32 = görev_birleştir(h);
+                ver r + b[0];
+            }
+            hata(_) => { ver 0; }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [0];
+    değişken s = S { d: d };
+    ver s.sp(d);
+}

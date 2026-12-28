@@ -1,0 +1,29 @@
+// D-1244 test 4: GEÇERLİ programlar: çok parametreli özellik, &, Dizi<T>, iç içe generic, iki sınır, sınırlı yapı, özellik içinde özellik
+özellik Cv<T> { işlev c(&kendin) -> T; işlev w(&kendin, t: T) -> T { ver t; } }
+özellik Iki<A, B> { işlev a(&kendin) -> A; işlev b(&kendin) -> B; }
+özellik Ust<X: Cv<tam64>> { işlev u(&kendin, x: &X) -> tam64 { ver x.c(); } }
+yapı P { v: tam64; }
+yapı G<T> { v: T; }
+yapı S<T, X: Cv<T>> { t: T; x: X; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula Iki<tam64, metin> için P { işlev a(&kendin) -> tam64 { ver kendin.v; } işlev b(&kendin) -> metin { ver "ab"; } }
+uygula<T> Cv<Dizi<T>> için G<T> { işlev c(&kendin) -> Dizi<T> { ver [kendin.v]; } }
+uygula Cv<&tam64> için tam64 { işlev c(&kendin) -> &tam64 { ver kendin; } }
+uygula Ust<P> için P {}
+işlev f_iki<X: Cv<tam64> + Iki<tam64, metin>>(x: &X) -> tam64 { ver x.c() + x.a() + (metin_uzunluk(x.b()) olarak tam64); }
+işlev f_dz<T, X: Cv<Dizi<T>>>(x: &X) -> T { ver x.c()[0]; }
+işlev f_ref<X: Cv<&tam64>>(x: &X) -> tam64 { ver *x.c(); }
+işlev f_yap<T, X: Cv<T>>(t: T, x: X) -> S<T, X> { ver S { t: t, x: x }; }
+işlev f_ust<X: Cv<tam64>, Y: Ust<X>>(y: &Y, x: &X) -> tam64 { ver y.u(x); }
+işlev main() -> tam32 {
+    değişken p = P { v: 8589934592 };
+    değişken g = G { v: 8589934593 };
+    değişken n: tam64 = 8589934594;
+    eğer f_iki(&p) != 17179869186 { ver 1; }
+    eğer f_dz(&g) != 8589934593 { ver 2; }
+    eğer f_ref(&n) != 8589934594 { ver 3; }
+    değişken s = f_yap(8589934595 olarak tam64, p);
+    eğer s.t != 8589934595 { ver 4; }
+    eğer f_ust(&p, &p) != 8589934592 { ver 5; }
+    ver 42;
+}

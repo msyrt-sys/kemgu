@@ -1,0 +1,44 @@
+yapı N { a: dtam8; v: tam64; c: tam8; }
+yapı K<T> { genel v: T; }
+yapı G<T> { genel v: T; }
+çeşit E<T> { Var(T), Bos }
+özellik Sakla<T> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<T>) -> tam32;
+    işlev koy(&kendin, k: &N, kap: &değişken K<T>) -> tam32 { ver kendin.ic(k, kap); }
+}
+uygula<U> Sakla<U> için G<U> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { kap.v = kendin.v; ver (k.v - 8589934592) olarak tam32; }
+}
+uygula<U> Sakla<U> için seçimlik<U> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { eşleş *kendin { değer(x) => { kap.v = x; } hiç => {} } ver (k.v - 8589934592) olarak tam32; }
+}
+uygula<U> Sakla<U> için sonuç<U, tam32> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { eşleş *kendin { tamam(x) => { kap.v = x; } hata(_) => {} } ver (k.v - 8589934592) olarak tam32; }
+}
+uygula<U> Sakla<U> için Dizi<U> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { kap.v = (*kendin)[0]; ver (k.v - 8589934592) olarak tam32; }
+}
+uygula<U> Sakla<U> için E<U> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { eşleş *kendin { E::Var(x) => { kap.v = x; } E::Bos => {} } ver (k.v - 8589934592) olarak tam32; }
+}
+işlev f_sec<Z>(s: &seçimlik<Z>, kap: &değişken K<Z>) -> tam32 { değişken n = N { a: 7, v: 8589934597, c: -5 }; ver s.koy(&n, kap); }
+işlev f_deger<Z>(z: Z, kap: &değişken K<Z>) -> tam32 { değişken n = N { a: 7, v: 8589934597, c: -5 }; ver değer(z).koy(&n, kap); }
+işlev f_dizi<Z>(d: &Dizi<Z>, kap: &değişken K<Z>) -> tam32 { değişken n = N { a: 7, v: 8589934597, c: -5 }; ver d.koy(&n, kap); }
+işlev f_dizilit<Z>(z: Z, kap: &değişken K<Z>) -> tam32 { değişken n = N { a: 7, v: 8589934597, c: -5 }; ver [z].koy(&n, kap); }
+işlev f_cesit<Z>(e: &E<Z>, kap: &değişken K<Z>) -> tam32 { değişken n = N { a: 7, v: 8589934597, c: -5 }; ver e.koy(&n, kap); }
+işlev f_cesitlit<Z>(z: Z, kap: &değişken K<Z>) -> tam32 { değişken n = N { a: 7, v: 8589934597, c: -5 }; ver E::Var(z).koy(&n, kap); }
+işlev f_sonuc<Z>(r: &sonuç<Z, tam32>, kap: &değişken K<Z>) -> tam32 { değişken n = N { a: 7, v: 8589934597, c: -5 }; ver r.koy(&n, kap); }
+işlev f_glit<Z>(z: Z, kap: &değişken K<Z>) -> tam32 { değişken n = N { a: 7, v: 8589934597, c: -5 }; ver G { v: z }.koy(&n, kap); }
+işlev main() -> tam32 {
+    değişken kap = K { v: 8589934593 };
+    değişken s: seçimlik<tam64> = değer(8589934594);
+    değişken d: Dizi<tam64> = [8589934595];
+    değişken e: E<tam64> = E::Var(8589934596);
+    değişken r: sonuç<tam64, tam32> = tamam(8589934597);
+    değişken t: tam32 = f_sec(&s, &değişken kap) + f_deger(8589934598, &değişken kap)
+        + f_dizi(&d, &değişken kap) + f_dizilit(8589934599, &değişken kap)
+        + f_cesit(&e, &değişken kap) + f_cesitlit(8589934600, &değişken kap)
+        + f_sonuc(&r, &değişken kap) + f_glit(8589934601, &değişken kap);
+    eğer kap.v != 8589934601 { ver 1; }
+    ver t + 2;
+}

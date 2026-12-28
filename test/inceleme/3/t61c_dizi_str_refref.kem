@@ -1,0 +1,7 @@
+// Test 61c: D-1235 - al(&(&["a"])) vs al(&(&[1]))!
+işlev al<T>(r: &T) -> T { ver *r; }
+işlev main() -> tam32 {
+    değişken q = al(&(&["ab"]));
+    eğer metin_uzunluk((*q)[0]) == 2 { ver 42; }
+    ver 1;
+}

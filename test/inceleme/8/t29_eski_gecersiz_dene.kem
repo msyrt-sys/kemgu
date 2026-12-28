@@ -1,0 +1,30 @@
+yapı N { genel v: tam64; }
+yapı S { genel d: Dizi<&N>; genel n: N; }
+özellik O<T> {
+    işlev al_d(&kendin) -> Dizi<&N>;
+    işlev al_r(&kendin, p: &N) -> &N;
+    işlev d1(&kendin) -> tam64 {
+        değişken r = kendin.al_d();
+        {
+            değişken n = N { v: 7 };
+            koy(r, &n);
+        }
+        ver 1;
+    }
+    işlev d2(&kendin) -> &tam64 {
+        değişken n = N { v: 7 };
+        değişken r = kendin.al_r(&n);
+        ver &r.v;
+    }
+}
+işlev koy(d: Dizi<&N>, b: &N) { dizi_ekle(d, b); }
+uygula O<tam64> için S {
+    işlev al_d(&kendin) -> Dizi<&N> { ver kendin.d; }
+    işlev al_r(&kendin, p: &N) -> &N { ver p; }
+}
+işlev main() -> tam32 {
+    değişken s = S { d: [], n: N { v: 1 } };
+    değişken _ = s.d1();
+    değişken _ = s.d2();
+    ver 42;
+}

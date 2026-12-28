@@ -1,0 +1,45 @@
+// D-1269: 3 eski kaçış yolunun türevleri + `oz_param_alici_mi` istisnasının kapsamlı G006 denetimi (hepsi G006 vermeli)
+yapı N { genel v: tam64; }
+yapı H { genel r: &N; }
+yapı K<T> { genel v: T; }
+yapı S<T> { genel v: T; }
+özellik Yap<R> { işlev kur(&kendin, n: &N) -> R; }
+uygula Yap<H> için H { işlev kur(&kendin, n: &N) -> H { ver H { r: n }; } }
+özellik Cv<T> { işlev c(&kendin) -> T; }
+uygula Cv<H> için N { işlev c(&kendin) -> H { ver H { r: kendin }; } }
+// (1) İki aşamalı varsayılan metot (d2 -> d1 -> ic) + uygula sınırı
+özellik Zincir<T> {
+    işlev ic(&kendin, n: &N, y: T) -> T;
+    işlev d1(&kendin, n: &N, y: T) -> T { ver kendin.ic(n, y); }
+    işlev d2(&kendin, n: &N, y: T) -> T { ver kendin.d1(n, y); }
+}
+uygula<U: Yap<U>> Zincir<U> için seçimlik<U> {
+    işlev ic(&kendin, n: &N, y: U) -> U { eşleş *kendin { değer(x) => { ver x.kur(n); } hiç => { ver y; } } }
+}
+işlev k1(h0: H) -> H { değişken n = N { v: 1 }; değişken s: seçimlik<H> = değer(h0); ver s.d2(&n, h0); }
+// (2) Metodun kendi `<T>`si ile kap argümanına yazma + boş dönüş
+özellik GolKap<T> {
+    işlev ic(&kendin, n: &N, kap: &değişken K<T>);
+    işlev gk<T>(&kendin, n: &N, kap: &değişken K<T>) { kendin.ic(n, kap); }
+}
+uygula GolKap<H> için N { işlev ic(&kendin, n: &N, kap: &değişken K<H>) { kap.v = H { r: n }; } }
+işlev k2(m: &N, kap: &değişken K<H>) { değişken n = N { v: 1 }; m.gk(&n, kap); }
+// (3) `oz_param_alici_mi` istisnası: yerel struct alanı, döngü/eşleş, kapanış, çağrı yeri
+özellik Ust<X: Cv<H>> {
+    işlev cagri_yeri(&kendin, x: &X) -> H { ver x.c(); }
+    işlev alan_yerel(&kendin, y: X) -> H { değişken s = S { v: y }; ver (&s.v).c(); }
+    işlev dongu_yerel(&kendin, p: &X, y: X) -> H {
+        değişken r: &X = p;
+        değişken i: tam32 = 0;
+        iken i < 1 {
+            değişken z: X = y;
+            r = &z;
+            i = i + 1;
+        }
+        ver r.c();
+    }
+    işlev kapanis_kac(&kendin, p: &X) -> işlev() -> H { ver || p.c(); }
+}
+uygula Ust<N> için N {}
+işlev k3(u: &N) -> H { değişken n = N { v: 1 }; ver u.cagri_yeri(&n); }
+işlev main() -> tam32 { ver 0; }

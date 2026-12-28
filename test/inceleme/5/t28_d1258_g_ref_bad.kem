@@ -1,0 +1,20 @@
+// D-1258: `uygula<U: Cv<tam64>> P için G<&U>` geçersiz (T030 beklenir)
+yapı İyi { v: tam64; }
+yapı Kötü { s: metin; }
+yapı G<T> { v: T; }
+özellik Cv<T> { işlev c(&kendin) -> T; }
+uygula Cv<tam64> için İyi { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula Cv<metin> için Kötü { işlev c(&kendin) -> metin { ver kendin.s; } }
+
+özellik P { işlev p(&kendin) -> tam64; }
+uygula<U: Cv<tam64>> P için G<&U> { işlev p(&kendin) -> tam64 { ver kendin.v.c(); } }
+
+işlev iste<X: P>(x: &X) -> tam64 { ver x.p(); }
+
+işlev main() -> tam32 {
+    değişken k = Kötü { s: "abc" };
+    değişken g = G { v: &k };
+    g.p();
+    iste(&g);
+    ver 0;
+}

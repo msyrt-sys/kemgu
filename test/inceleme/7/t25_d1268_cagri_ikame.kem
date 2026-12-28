@@ -1,0 +1,18 @@
+// D-1268 (`cagri_ikame` satır 9426 hâlâ `alici_tn` kullanıyor): `değer(z).s(z)` dönüş tipi çözülemiyor!
+// Kapanışta sessiz i64->i32 kırpılması; zincirli `değer(değer(x).s(x)).s(x)` ve `[değer(x).s(x)]`.
+özellik Is<T> {
+    işlev e(&kendin, y: T) -> T;
+    işlev s(&kendin, y: T) -> T { ver kendin.e(y) + kendin.e(y); }
+}
+uygula<T> Is<T> için seçimlik<T> {
+    işlev e(&kendin, y: T) -> T { eşleş *kendin { değer(q) => { ver q; } hiç => { ver y; } } }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934592;
+    değişken f = |z: tam64| değer(z).s(z);
+    değişken r1: tam64 = f(x);
+    eğer r1 != x * 2 { ver 1; }
+    değişken r2: tam64 = değer(değer(x).s(x)).s(x);
+    eğer r2 != x * 4 { ver 2; }
+    ver 0;
+}

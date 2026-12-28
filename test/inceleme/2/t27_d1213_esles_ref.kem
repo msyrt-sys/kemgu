@@ -1,0 +1,14 @@
+// t27_d1213_esles_ref.kem: D-1213 match directly on &Ce returned from al_ce(&a, &c) (without *)
+// Beklenen: 42
+yapı A { x: tam64; }
+çeşit Ce { P(tam64), Q }
+işlev al_ce(a: &A, c: &Ce) -> &Ce { ver c; }
+işlev main() -> tam32 {
+    değişken a = A { x: 111 };
+    değişken c = Ce::P(8589934599);
+    eşleş al_ce(&a, &c) {
+        Ce::P(v) => { eğer v != 8589934599 { ver 1; } }
+        Ce::Q => { ver 2; }
+    }
+    ver 42;
+}

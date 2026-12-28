@@ -1,0 +1,9 @@
+// [D-1280] Geçerli: kaçıran kapanış `d1280_uc::zararsiz`a veriliyor, diziyi yazan adaşı `d1280_alt::zararsiz` zararsızını alıyor.
+kullan d1280_alt;
+kullan d1280_uc;
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken t: tam32 = d1280_alt::zararsiz(|x: Dizi<tam32>| x[0]) + d1280_alt::kendi(k);
+    değişken u: tam32 = d1280_uc::zararsiz(|x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; });
+    ver t + u + kanal_al(k)[0] + kanal_al(k)[0];
+}

@@ -1,0 +1,11 @@
+// t10c_d1210_fp_icmod.kem: inline `modül ic {}` sets p.pg_ic=1 -> disables `- m10_temiz.f` exemption!
+// Beklenen: 42 (m10_temiz::f gorev baslatmiyor!)
+kullan m10_temiz;
+kullan m10_spawner;
+modül ic {
+    işlev bos_is() -> tam32 { ver 1; }
+}
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [21];
+    ver m10_temiz::f(y, y);
+}

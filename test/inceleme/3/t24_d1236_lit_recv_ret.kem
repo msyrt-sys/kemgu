@@ -1,0 +1,13 @@
+// Test 24: D-1236 - silent truncation on literal receiver: `x: tam32 = G { v: 8589934592 }.d()` -> MUST FAIL --check!
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+}
+uygula<U> Cv<U> için G<U> {
+    işlev c(&kendin) -> U { ver kendin.v; }
+}
+işlev main() -> tam32 {
+    değişken x: tam32 = G { v: 8589934592 }.d();
+    ver x;
+}

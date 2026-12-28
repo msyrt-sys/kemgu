@@ -1,0 +1,42 @@
+// S5.2d (D-1221): valid rebinding & deref of &A, &değişken A, &tam32, &G<tam32>, &C
+// Beklenen: 42
+yapı A { n: tam64; }
+yapı G<T> { v: T; }
+çeşit C { X(tam64), Y }
+
+işlev al_a(r: &A) -> &A { ver r; }
+işlev al_da(r: &değişken A) -> &değişken A { ver r; }
+işlev al_g(r: &G<tam64>) -> &G<tam64> { ver r; }
+işlev al_c(r: &C) -> &C { ver r; }
+
+işlev main() -> tam32 {
+    değişken a1 = A { n: 8589934592 };
+    değişken a2 = A { n: 8589934599 };
+    değişken q = al_a(&a1);
+    eğer (*q).n != 8589934592 { ver 1; }
+    q = &a2;
+    değişken t: &A = q;
+    eğer t.n != 8589934599 { ver 2; }
+
+    değişken qm = al_da(&değişken a1);
+    güvensiz { *qm = A { n: 7 }; }
+    eğer a1.n != 7 { ver 3; }
+    qm = &değişken a2;
+    güvensiz { *qm = A { n: 9 }; }
+    eğer a2.n != 9 { ver 4; }
+
+    değişken g1: G<tam64> = G { v: 8589934592 };
+    değişken g2: G<tam64> = G { v: 8589934593 };
+    değişken qg = al_g(&g1);
+    eğer (*qg).v != 8589934592 { ver 5; }
+    qg = &g2;
+    eğer qg.v != 8589934593 { ver 6; }
+
+    değişken c1 = C::X(8589934594);
+    değişken c2 = C::Y;
+    değişken qc = al_c(&c1);
+    qc = &c2;
+    eşleş *qc { C::Y => {} C::X(_) => { ver 7; } }
+
+    ver 42;
+}

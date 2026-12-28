@@ -1,0 +1,22 @@
+// Test 28: D-1239 - two modules with same trait name `Cv`, flipped!
+modül a {
+    özellik Cv<T> {
+        işlev c(&kendin) -> T;
+        işlev d(&kendin) -> T { ver kendin.c(); }
+    }
+}
+modül b {
+    özellik Cv<T> {
+        işlev c(&kendin) -> T;
+        işlev d(&kendin) -> T { ver kendin.c() + bir(); }
+    }
+}
+yapı M { s: metin; }
+uygula b::Cv<metin> için M {
+    işlev c(&kendin) -> metin { ver kendin.s; }
+}
+işlev main() -> tam32 {
+    değişken m = M { s: "abc" };
+    değişken r = m.d();
+    ver metin_uzunluk(r);
+}

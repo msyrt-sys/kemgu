@@ -1,0 +1,23 @@
+// D-1265/D-1266: işlev alanlı generic yapılar (G006 ve L002)
+yapı N { genel v: tam64; }
+yapı H { genel r: &N; }
+yapı C1<T> { genel f: işlev(&N) -> T; }
+yapı C2<A, B> { genel f: işlev(A) -> B; }
+yapı C3<T> { genel f: işlev(Dizi<T>) -> tam32; }
+işlev uyg1<T>(c: C1<T>, n: &N) -> T { ver (c.f)(n); }
+işlev uyg2<A, B>(c: C2<A, B>, a: A) -> B { ver (c.f)(a); }
+işlev kotu1(c: C1<H>) -> H { değişken n = N { v: 1 }; ver uyg1(c, &n); }
+işlev kotu2(c: C2<&N, H>) -> H { değişken n = N { v: 1 }; ver uyg2(c, &n); }
+işlev kotu3(c: C3<tam32>) -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken r: tam32 = (c.f)(d);
+    dizi_ekle(d, 3);
+    ver r;
+}
+işlev gorevli(d: Dizi<tam32>) -> tam32 {
+    eşleş görev_başlat(|| dizi_boyut(d)) { tamam(h) => { ver görev_birleştir(h); } hata(_) => { ver 0; } }
+}
+işlev main() -> tam32 {
+    değişken c3: C3<tam32> = C3 { f: gorevli };
+    ver kotu3(c3);
+}

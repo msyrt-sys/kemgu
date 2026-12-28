@@ -1,0 +1,15 @@
+// [D-1280] Kapanış parametresini yakaladığı kaba koyuyor; kap göreve ya da kanala gidince parametreye verilen dizi de gitmiştir (L002): 5-8.
+yapı K { genel v: Dizi<Dizi<tam32>>; }
+yapı C3 { genel f: işlev(Dizi<tam32>) -> tam32; }
+işlev ilet(f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 { ver f(d); }
+işlev k1(k: kanal<Dizi<Dizi<tam32>>>) { değişken kap: Dizi<Dizi<tam32>> = []; değişken f = |x: Dizi<tam32>| { dizi_ekle(kap, x); ver 0; }; değişken d: Dizi<tam32> = [1]; f(d); kanal_gönder(k, kap); d[0] = 2; }
+işlev k2(k: kanal<Dizi<Dizi<tam32>>>) { değişken kap = K { v: [] }; değişken c = C3 { f: |x: Dizi<tam32>| { dizi_ekle(kap.v, x); ver 0; } }; değişken d: Dizi<tam32> = [1]; (c.f)(d); kanal_gönder(k, kap.v); d[0] = 2; }
+işlev k3(k: kanal<Dizi<Dizi<tam32>>>) { değişken kap = K { v: [] }; değişken f = |x: Dizi<tam32>| { dizi_ekle(kap.v, x); ver 0; }; değişken d: Dizi<tam32> = [1]; ilet(f, d); kanal_gönder(k, kap.v); d[0] = 2; }
+işlev k4() { değişken kap: Dizi<Dizi<tam32>> = []; değişken f = |x: Dizi<tam32>| { dizi_ekle(kap, x); ver 0; }; değişken d: Dizi<tam32> = [1]; f(d); eşleş görev_başlat(|| kap[0][0]) { tamam(g) => { d[0] = 2; görev_birleştir(g); } hata(_) => {} } }
+// Geçerli: başka dizi değişiyor, kap gitmiyor, görev bittikten sonra yazılıyor, görev kapanışın içinde bitiyor.
+işlev iyi1(k: kanal<Dizi<Dizi<tam32>>>) { değişken kap: Dizi<Dizi<tam32>> = []; değişken f = |x: Dizi<tam32>| { dizi_ekle(kap, x); ver 0; }; değişken d: Dizi<tam32> = [1]; değişken e: Dizi<tam32> = [1]; f(d); kanal_gönder(k, kap); e[0] = 2; }
+işlev iyi2() { değişken kap: Dizi<Dizi<tam32>> = []; değişken f = |x: Dizi<tam32>| { dizi_ekle(kap, x); ver 0; }; değişken d: Dizi<tam32> = [1]; f(d); d[0] = 2; }
+işlev iyi3() { değişken kap: Dizi<Dizi<tam32>> = []; değişken f = |x: Dizi<tam32>| { dizi_ekle(kap, x); ver 0; }; değişken d: Dizi<tam32> = [1]; f(d); eşleş görev_başlat(|| kap[0][0]) { tamam(g) => { görev_birleştir(g); d[0] = 2; } hata(_) => {} } }
+işlev iyi4(k: kanal<Dizi<Dizi<tam32>>>) { değişken kap: Dizi<Dizi<tam32>> = []; değişken f = |x: Dizi<tam32>| { dizi_ekle(kap, [x[0]]); ver 0; }; değişken d: Dizi<tam32> = [1]; f(d); kanal_gönder(k, kap); d[0] = 2; }
+işlev iyi5() { değişken f = |x: Dizi<tam32>| { eşleş görev_başlat(|| x[0]) { tamam(g) => { ver görev_birleştir(g); } hata(_) => { ver 0; } } }; değişken d: Dizi<tam32> = [1]; f(d); d[0] = 2; }
+işlev main() -> tam32 { ver 0; }

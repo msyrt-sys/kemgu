@@ -1,0 +1,19 @@
+// Module for Test 14: external module with safe top-level f and spawning inner mod ic::f
+genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }
+modül ic {
+    genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+        eşleş görev_başlat(|| {
+            değişken i: tam32 = 0;
+            iken i < 500 { a[0] = i; i = i + 1; }
+            ver a[0];
+        }) {
+            tamam(g) => {
+                değişken j: tam32 = 0;
+                iken j < 500 { b[0] = j + 1; j = j + 1; }
+                değişken _ = görev_birleştir(g);
+            }
+            hata(_) => {}
+        }
+        ver 0;
+    }
+}

@@ -1,0 +1,8 @@
+// Module for Test 9: trait with default method having its own generic param K
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c() + bir(); }
+    işlev ik<K>(&kendin, x: K) -> K { ver x + x; }
+}
+genel yapı P { genel x: tam64; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.x; } }

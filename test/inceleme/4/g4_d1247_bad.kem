@@ -1,0 +1,11 @@
+// D-1247: yerel kapsam içindeyken işlev gibi çağrılmamalı (T006) + kapsam dışında metin olmamalı (T001)
+işlev sp(a: tam64) -> tam64 { ver a + 1; }
+işlev bad1() -> tam64 {
+    değişken sp: tam64 = 5;
+    ver sp(1);
+}
+işlev bad2() -> metin {
+    { değişken sp: metin = "abc"; }
+    ver sp;
+}
+işlev main() -> tam32 { ver 0; }

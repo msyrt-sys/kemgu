@@ -1,0 +1,22 @@
+// D-1258 + D-1260: `uygula<U: Cv<tam64>>` hedefinde VARSAYILAN metot çağrısında T030?
+özellik Cv<T> { işlev c(&kendin) -> T; }
+yapı P { v: tam64; }
+yapı M { s: metin; }
+yapı G<T> { v: T; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula Cv<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+
+özellik Ust<X: Cv<tam64>> {
+    işlev u(&kendin, x: &X) -> tam64 { ver x.c(); }
+}
+uygula<U: Cv<tam64>> Ust<U> için G<U> {}
+uygula<U: Cv<tam64>> Ust<U> için Dizi<U> {}
+
+işlev main() -> tam32 {
+    değişken m = M { s: "abc" };
+    değişken g = G { v: m };
+    değişken a: tam64 = g.u(&m);
+    değişken d = [m];
+    değişken b: tam64 = d.u(&m);
+    ver (a + b) olarak tam32;
+}

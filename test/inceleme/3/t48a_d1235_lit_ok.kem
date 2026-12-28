@@ -1,0 +1,11 @@
+// Test 48a: D-1235 - kimlik(&G {...}) and al(&(&değer(8589934599)))
+yapı G<T> { a: tam64; v: T; }
+işlev al<T>(r: &T) -> T { ver *r; }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    değişken q1 = kimlik(&G { a: 8589934592, v: 8589934599 });
+    eğer q1.v != 8589934599 { ver 1; }
+    değişken q3 = al(&(&değer(8589934599)));
+    eşleş *q3 { değer(x) => { eğer x != 8589934599 { ver 3; } } hiç => { ver 4; } }
+    ver 42;
+}
