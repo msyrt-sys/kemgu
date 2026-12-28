@@ -1,5 +1,11 @@
 # Dalga 137 · ilk gün kılavuzu
 
+14 sayfalık kılavuz komut satırı deneyimi olmayan okurla ilk nottan kapanışa gidiyor.
+Yedi adım gerçek tuşlarla ve ekran görüntüleriyle doğrulandı.
+Masaüstünde eksik kalan yedi işlem için [bulgulara](codex137_bulgular.md) bak.
+
+## Başlangıç
+
 28 Aralık, 22.54 · Temiz taban `275a7aa0`, dal `codex/dalga137`. ARM64 konakta
 x86_64 konuk, tek QEMU, seri make. Yalnız build altındaki geçici imajlar.
 Tam takım ve uzak işlemler yok. Seçimi çalıştırmadan önce tabana göre
@@ -51,3 +57,54 @@ iki klasör arasında Ctrl+C ve Ctrl+V sonrası boş hedefi FAT üzerinden
 doğruladım. F5 sonrası kopyayı okudum. UTC farkı +180, süreç seçimi
 ve Kapat sonrası çalışan kabuk geçti. C sonunda test_secili aynı altı
 türevde durdu. Kaynak ve konuk deneyi ayrımı bulgularda.
+
+## D6 · 23.18
+
+- Tek başvuru kaynağı `belgeler/KEMGU_OS_Kullanici_Kilavuzu.md` içindeki
+  komut ve masaüstü tabloları. Kullanıcı metnini düzenlemek için
+  `tests/drivers/kilavuz137/ilk_gun.md.in` içindeki anlatımı değiştir,
+  sonra `python3 -B tests/drivers/kilavuz137/belge.py --yaz` çalıştır.
+  Başvurudaki tablolara dokunduysan `make -j1 uretilenler_yenile` ile
+  konuk dizinini, yardım metinlerini ve hazır listeleri de yenile.
+- `make -j1 -f Makefile -f tests/drivers/mk/137-kilavuz.mk calistir_kilavuz137`
+  iki ardışık x86_64 oturumuyla 122,2 sn sürdü. Küçük USB ve geçici
+  kurulu disk kullanıldı. Ağ kartı yok. Kök tarif sabit olduğu için
+  hedefe ayrıca calistir_x86_surucu_seri alt yapımı üzerinden ulaşılıyor.
+- 14 sayfa, 178 komutluk başvuru, kılavuzda 34 ayrı tuş veya birleşim,
+  9 ad ve 32 ileti. Tuşların işlevleri ve kaynak kodundaki karşılıkları
+  denetleniyor. Ortak anlatım denetimi bağlantıları ve noktalama
+  işaretlerini ayıklayıp art arda 12 aynı sözcüğü arıyor. Farklı
+  cümlelerle aynı konunun tekrarlanması için ayrıca okuma gerekiyor.
+- 12/12 bozma beklenen nedenle reddedildi. Olmayan tuş, menü ve ileti,
+  teknik terim, başlık, F7 yerine F4, yanlış ok sayısı, kayıt yolu,
+  silinen kaynak iletisi, değişen tuş kodu, başvuruda F7 ile F8'in yer
+  değiştirmesi ve başvurudan alınan paragraf. İlk yineleme örneği
+  terim denetimine takıldı. Yinelemeyi tek başına sınamak
+  için teknik terimsiz paragraf kullandım.
+
+## D7 · Teslim denetimleri
+
+- `make -j1 -f tests/drivers/Makefile.drivers lint` geçti. Aynı alt dosyayla
+  calistir_dalga29_kilavuz ve dalga44-kilavuz, ortak calistir_dalga28_kilavuz
+  ile geçti. Üretici 65 dosyadan altısını yeniledi, ikinci okumada fark sıfır.
+- Haritalar arasında önceden bayat olan sürücü ve yüzey kayıtları da var.
+  `test/ornekler/kem_os_kilavuz_indeks.kem` konuk kılavuzunun üretilen
+  konum ve sağlama toplamı dizini. Altı çıktı son ayrı commit için ayrıldı.
+- D sonunda `make -j1 test_secili TABAN=275a7aa0` 14 hedef seçti.
+  calistir_bm_x86_belge15 sekiz örnek, 178 yardım yanıtı ve 30 konuyu
+  geçti. calistir_chatgpt_kopru dil kartı ve 322 testi geçti.
+  calistir_kapi_kapsam 631/631, calistir_kapi_kayit 943 kapı,
+  calistir_kapi_secici, calistir_kapi_yuzey, calistir_belge_baglari ve
+  calistir_belge_kapisi geçti. calistir_kilavuz 36 komut ve yanıtı
+  105,1 sn duvar, 58,2 sn işlemci süresinde eşleştirdi. Kitap geçti.
+- 23.50 · Yerel temiz kurulumda ilk program ve ARM64 oturumu geçti.
+  x86_64 seri örneklerinden önce kısayol dizininin eski sürümü bulundu.
+  Nedeni kurulumun yalnız son commit'i kopyalaması. Güncel türevler o
+  sırada çalışma ağacındaydı. Temiz kurulum tekrarı için altı türevin
+  tek commit'te yer alması gerekiyor.
+- 29 Aralık, 00.03 · Sürücü alt dosyasıyla dalga45-masa-yardim ve
+  dalga43-kilavuz geçti. İkincisi dalga42-kilavuz, ARM64 masaüstü,
+  ayarlar, ekran kipleri, oturum, çöp, yerel tarayıcı, galeri, görev,
+  arama, etkiler, kısayol, bildirim ve kilidi çalıştırdı.
+- `make -j1 -f Makefile -f tests/drivers/mk/97-belge.mk belge97 yedi97`
+  geçti. Teknik başvurunun yedi adımı da çalıştı, 33,1 sn.
