@@ -482,7 +482,23 @@ işlev term_bayt(t: &değişken MasaTerminal,b: tam32) {
     vt_bayt(&değişken t.vt,&değişken t.konsol,b);
 }
 işlev term_satir(t: &değişken MasaTerminal, s: metin) {
-    vt_metin(&değişken t.vt,&değişken t.konsol,s);
+    // Kabuk metninde boşlukta sar. Programların VT kaçışları ve sabit
+    // hücre adresleri için ham bayt yolu olduğu gibi kalır.
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=0;
+    iken i<n {
+        değişken son: tam32=i;
+        değişken boy: tam32=0;
+        iken son<n ve metin_bayt(s,son)!=32 {
+            eğer (metin_bayt(s,son) olarak tam32&192)!=128 { boy=boy+1; }
+            son=son+1;
+        }
+        eğer t.konsol.x>0 ve boy>0 ve boy+t.konsol.x>t.konsol.sutunlar ve boy<=t.konsol.sutunlar {
+            term_bayt(t,10);
+        }
+        eğer son<n { son=son+1; }
+        iken i<son { term_bayt(t,metin_bayt(s,i) olarak tam32); i=i+1; }
+    }
     term_bayt(t,10);
 }
 çıplak işlev term_sayi_koy(p: tam64, i: tam64, v: tam64) {
@@ -2767,8 +2783,9 @@ işlev masa_erisim_bos() -> MasaErisim {
         kip_secim:0,kip_onceki:0,kip_son:0,kip_sayac:0,
         ag_sekme:yanlış,ag_satirlar:[],guncel_gecmis:yanlış,kisisel:yanlış,ortak_tema:0,ortak_klavye:0};
 }
-işlev masa_erisim_oku(is: tam64) -> MasaErisim {
+işlev masa_erisim_oku(is: tam64, buyuk: mantıksal) -> MasaErisim {
     değişken a: MasaErisim=masa_erisim_bos();
+    değişken otomatik: mantıksal=buyuk;
     değişken fd: tam64=sis_ac("/ayarlar/sistem.cfg",0);
     eğer fd>=0 {
         değişken n: tam64=sis_oku(fd,is,1025);
@@ -2777,9 +2794,21 @@ işlev masa_erisim_oku(is: tam64) -> MasaErisim {
             değişken b: Dizi<dtam8> = dizi_olustur(n olarak tam32);
             değişken i: tam64=0;
             iken i<n { dizi_ekle(b,sis_bayt_al(is+i) olarak dtam8); i=i+1; }
-            eşleş ayar_coz(b) { hata(e)=>{} tamam(deger)=>{a.sistem=deger;} }
+            eşleş ayar_coz(b) { hata(e)=>{} tamam(deger)=>{
+                a.sistem=deger;
+                sis_bayt_koy(is+n,0);
+                değişken met: metin=sis_dize(is);
+                i=0;
+                iken otomatik ve i+14<=n {
+                    eğer (i==0 veya sis_bayt_al(is+i-1)==10) ve kag_esit(metin_kes(met,i olarak tam32,14),"arayuz_olcegi=") {
+                        otomatik=yanlış;
+                    }
+                    i=i+1;
+                }
+            } }
         }
     }
+    eğer otomatik { a.sistem.arayuz_olcegi=200; }
     eşleş ayar_esp_ag(a.sistem,masa_efi_oku(is)) { hata(e)=>{} tamam(v)=>{a.sistem=v;} }
     fd=sis_ac("/ayarlar/ses",0);
     eğer fd>=0 {
@@ -2902,7 +2931,7 @@ işlev masa_ayar_sistem(a: &değişken MasaErisim, satirlar: Dizi<metin>,is: tam
 }
 işlev masa_ayar_satir(t: &değişken MasaTerminal,a: &MasaErisim,sat: tam32,yazi: metin) {
     eğer sat>=t.konsol.satirlar { ver; }
-    değişken kodlar: Dizi<tam32> = utf8_coz(yazi);
+    değişken kodlar: Dizi<tam32> = utf8_coz(masa_kisalt(yazi,t.konsol.sutunlar));
     t.konsol.y=sat; t.konsol.arka=PNC_IC; t.konsol.on=TERM_ON;
     eğer a.sec==sat veya (a.sec==17 ve değil a.ag_sekme ve a.olcek==2 ve sat==9) { t.konsol.arka=PNC_ODAK; }
     değişken i: tam32=0;
@@ -3776,9 +3805,23 @@ işlev dosya_cop_ileti(sonuc: tam64,basari: metin) -> metin {
     ver metin_birlestir("Çöp işlemi hatası ",tam_metin(sonuc));
 }
 
+// U+2026 PSF yazı tipinde tek hücredir. UTF-8 baytını ortadan kesme.
+işlev masa_kisalt(ad: metin,gen: tam32) -> metin {
+    eğer gen<=0 { ver ""; }
+    eğer metin_uzunluk(ad)<=gen { ver ad; }
+    değişken xs: Dizi<tam32> = utf8_coz(ad);
+    eğer dizi_boyut(xs)<=gen { ver ad; }
+    değişken ys: Dizi<tam32> = [];
+    değişken i: tam32=0;
+    iken i<gen-1 { dizi_ekle(ys,dizi_al(xs,i)); i=i+1; }
+    dizi_ekle(ys,8230);
+    ver utf8_kodla(ys);
+}
 işlev dosya_satir(t: &değişken MasaTerminal, metinler: metin, x: tam32,y: tam32,gen: tam32,on: tam32,arka: tam32) {
     eğer y>=t.konsol.satirlar { ver; }
     değişken xs: Dizi<tam32> = utf8_coz(metinler);
+    değişken sinir: tam32=masa_alt(gen,t.konsol.sutunlar-x);
+    eğer sinir>0 ve dizi_boyut(xs)>sinir { dizi_yaz(xs,sinir-1,8230); }
     t.konsol.on=on; t.konsol.arka=arka;
     değişken i: tam32=0;
     iken i<gen ve x+i<t.konsol.sutunlar {
@@ -6079,7 +6122,9 @@ işlev belge_satirlar_icerik(u: &değişken MasaTerminal,is: tam64) {
         değişken son: tam32=du_atla(&değişken b.t,i,gen-pay);
         değişken satir_son: tam32=du_son(&değişken b.t,son);
         eğer pay>0 { dosya_satir(u,tam_metin((b.t.ust+y+1) olarak tam64),0,y,pay,0x72839a,PNC_IC); }
-        dosya_satir(u,belge_baytlar(&değişken b.t,is,i,son),pay,y,gen-pay,TERM_ON,PNC_IC);
+        değişken met: metin=belge_baytlar(&değişken b.t,is,i,son);
+        eğer son<satir_son { met=metin_birlestir(met,"…"); }
+        dosya_satir(u,met,pay,y,gen-pay,TERM_ON,PNC_IC);
         eğer renkli {
             değişken alanlar: Dizi<DuRenkAlani> = du_renkler(&değişken b.t,&değişken renk,bas,satir_son,i,son,yanlış);
             için a: alanlar {
@@ -6699,7 +6744,7 @@ işlev masa_izleme_ciz_icerik(t: &değişken MasaTerminal,is: tam64) {
             masa_izleme_satir(t,6,y,masa_izleme_sayi(sis_alan(kayit,1),is+928));
             masa_izleme_satir(t,12,y,masa_izleme_sayi(sis_alan(kayit,2),is+928));
             değişken ad: metin=sis_dize(kayit+24);
-            masa_izleme_satir(t,19,y,metin_kes(ad,0,masa_alt(27,metin_uzunluk(ad))));
+            dosya_satir(t,masa_kisalt(ad,27),19,y,27,TERM_ON,PNC_IC);
             masa_izleme_satir(t,47,y,masa_izleme_sayi(blok,is+928));
         }
         değişken pay: tam64=masa_gorev_cpu(&değişken t.gorev,pid,cpu_us,aralik,ornekle,i olarak tam32);
@@ -7814,7 +7859,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken masa_cwd: metin="/";
     eğer oturum {
         masa_cwd=dizi_al(oturumlar,0).cwd;
-        erisim=masa_erisim_oku(is);
+        erisim=masa_erisim_oku(is,gen>=1920 ve son>=1080);
         eğer erisim.parlaklik!=100 ve sis_gop_parlaklik(erisim.parlaklik olarak tam64)!=0 { erisim.parlaklik=100; }
         masa_kisisel_oku(&değişken erisim,is);
         erisim.kurulu=masa_olcum(is,0).kurulu;
@@ -9398,7 +9443,7 @@ işlev masa_ilk_kaydet(a: &değişken MasaErisim, cevap: Dizi<metin>, ilk: mant�
 }
 
 işlev masa_ilk_acilis(p: tam64, ilk: mantıksal) {
-    değişken a: MasaErisim=masa_erisim_oku(p+512);
+    değişken a: MasaErisim=masa_erisim_oku(p+512,yanlış);
     değişken g: MasaIlkGorunum=MasaIlkGorunum {buyuk:yanlış,karsit:yanlış,satir:0,font:hiç};
     a.kurulu=doğru;
     değişken adlar: Dizi<metin> = ilk_acilis_adlar();
