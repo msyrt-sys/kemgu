@@ -89,3 +89,4 @@ os	644	USB.md	tools/surum/USB.md
 os	644	kem_os_usb.img	build/usb/kem_os_usb.img
 os	644	arm/kem_os.img	build/arm/kem_os.img
 os	644	arm/veri.img	build/arm/veri.img
+dil	755	kemgu	tools/surum/kemgu

@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""KEMGU'nun kurulu modülleriyle tek dosya denetle, bağla veya çalıştır."""
+from pathlib import Path
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+KOK = Path(__file__).resolve().parent
+
+
+def ana(args):
+    if args == ["surum"]:
+        print((KOK / "SURUM").read_text(encoding="utf-8").strip())
+        return 0
+    if not ((len(args) == 2 and args[0] in ("denetle", "calistir")) or
+            (len(args) == 4 and args[0] == "derle" and args[2] == "-o")):
+        sys.exit("Kullanım: kemgu surum | denetle DOSYA | calistir DOSYA | derle DOSYA -o PROGRAM")
+    kip, kaynak = args[0], Path(args[1]).absolute()
+    if not kaynak.is_file():
+        sys.exit(f"Kaynak bulunamadı: {kaynak}")
+    # Derleyici önce kaynağın komşularına, sonra çalışma dizinine bakar.
+    derleyici = KOK / "bin/kemgu"
+    if kip == "denetle":
+        return subprocess.run([derleyici, "--check", kaynak], cwd=KOK).returncode
+    for arac, paket in (("clang", "clang"), ("ld.lld", "lld")):
+        if not shutil.which(arac):
+            sys.exit(f"{arac} bulunamadı, Ubuntu'da {paket} paketini kurun.")
+    hedef = Path(args[3]).absolute() if kip == "derle" else None
+    if hedef and (hedef.resolve() == kaynak.resolve() or hedef.is_symlink()):
+        sys.exit("Çıktı, kaynak dosyası veya simgesel bağ olamaz.")
+    with tempfile.TemporaryDirectory(dir=hedef.parent if hedef else None) as td:
+        ir, prog = Path(td) / "program.ll", Path(td) / "program"
+        with ir.open("wb") as f:
+            subprocess.run([derleyici, "--llvm", kaynak], cwd=KOK, stdout=f, check=True)
+        subprocess.run(["clang", "-O2", "-fuse-ld=lld", ir, KOK / "runtime/kdl_runtime.o",
+                        "-o", prog], check=True)
+        if hedef:
+            os.replace(prog, hedef)
+            return 0
+        return subprocess.run([prog]).returncode
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(ana(sys.argv[1:]))
+    except subprocess.CalledProcessError as hata:
+        sys.exit(hata.returncode)
+    except OSError as hata:
+        sys.exit(str(hata))
