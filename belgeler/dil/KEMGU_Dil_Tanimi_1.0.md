@@ -1422,8 +1422,8 @@ Yakalanan değişebilir dizi görev sürerken yalnız görevindir. Dizinin
 kendisine, ona ulaşan başka bir ada, yapıya, varyanta ya da kapanışa
 dokunmak L002’dir; yardımcı işlev ve döngü turu ayrıcalık getirmez.
 Aynı dizi bir çağrının iki parametresine verilebilir; işlev bunlardan
-birini göreve ya da kanala veriyorsa L002’dir. İşlevin içinde kurulan ve
-dışarı çıkmayan kanal bunun dışındadır; başka görev ona ulaşamaz.
+birini göreve ya da kanala veriyorsa L002’dir (işlevin içinde kurulup
+dışarı çıkmayan kanal sayılmaz, başka görev ona ulaşamaz).
 Görev birleştirilince dizi geri gelir. Kanala gönderilen dizi geri gelmez.
 Görev kapanışı ve kanal öğesi başvuru taşıyamaz; yapı, dizi ya da
 kapanış içindeki başvuru da sayılır (DRF008).
@@ -1622,7 +1622,8 @@ Tamsayı bölme ve kalanda sıfır bölen paniğe yol açar. Kaydırma
 miktarı sıfırdan küçük veya bit genişliğine eşit ya da büyükse panik
 oluşur. Kaydırma sonucunun tipi sol işlenenin tipidir; `>>` sol işlenen
 işaretliyse işareti korur. Miktar başka genişlikte ve işarette olabilir,
-sınırı kendi değeriyle sorulur (`tam8 << 256` paniktir). Soldaki yalın literal
+sınırı kendi değeriyle sorulur (`tam64` bir `n` 256 iken `tam8 << n` paniktir;
+yazılı `256` ise `tam8`e sığmadığı için T043). Soldaki yalın literal
 miktarın tipini alır; başka tip için `1 olarak tam64` yazılır.
 Bit işleçleri tamsayı ister. `main` sonucu konak çıkış kodudur.
 Sıfır başarıyı bildirir.

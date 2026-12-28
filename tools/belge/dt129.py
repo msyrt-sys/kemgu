@@ -203,13 +203,20 @@ yazdir_tam(görev_birleştir(g)); yazdir_tam(d[0]); yazdir_tam(a);
 }
 hata(e) => { ver 1; }
 }"""), "a = 8;", "a = kopya[0];", "L002", "3\n3\n8\n")
-    yield from cift("ortak", "ES.1.6", ana("""değişken a: Dizi<tam32> = [1];
+    yield from cift("ortak", "ES.1.6", ana("""değişken k: kanal<Dizi<tam32>> = kanal_oluştur(1);
+değişken a: Dizi<tam32> = [1];
 değişken b: Dizi<tam32> = [2];
-f(a,b);""", """işlev f(x: Dizi<tam32>, y: Dizi<tam32>) {
+f(k,a,b);""", """işlev f(k: kanal<Dizi<tam32>>, x: Dizi<tam32>, y: Dizi<tam32>) {
+kanal_gönder(k,x); yazdir_tam(y[0]);
+}
+"""), "f(k,a,b)", "f(k,a,a)", "L002", "2\n")
+    # Kanal işlevin içinde kalıyorsa gönderilen dizi başka göreve geçmez.
+    yield Ornek("ortak-yerel", "ES.1.6", ana("""değişken a: Dizi<tam32> = [2];
+f(a,a);""", """işlev f(x: Dizi<tam32>, y: Dizi<tam32>) {
 değişken k: kanal<Dizi<tam32>> = kanal_oluştur(1);
 kanal_gönder(k,x); yazdir_tam(y[0]);
 }
-"""), "f(a,b)", "f(a,a)", "L002", "2\n")
+"""), "2\n")
     yield from cift("yeni", "ES.1.8.10", ana("""değişken k: kanal<Dizi<tam32>> = kanal_oluştur(1);
 değişken a: Dizi<tam32> = [4];
 kanal_gönder(k,a);

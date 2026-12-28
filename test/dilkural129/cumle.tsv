@@ -250,7 +250,7 @@ DT-ES-001.02	Birleştirme görevin bitmesini bekler.	çalışma sonucu	DT-ES-001
 DT-ES-001.03	Sayılar kopyalanır.	çalışma sonucu	-	06cf709f2b76c6619f19406acf06482e0d54e4e092ca0d8313790e72d2fc4de4
 DT-ES-001.04	Yakalanan değişebilir dizi görev sürerken yalnız görevindir.	kabul	-	17b6fa052bd0a20bd467f1a6ab7e29575eb3dedbb81fc3ca06bdf011d3b2ab28
 DT-ES-001.05	Görev sürerken diziye dolaylı erişim de L002 verir.	ret	-	1430ab356aaf4fa91275c5e9b11cd4a5a86fb057f4d3940886a557f4953f30ee
-DT-ES-001.06	Aynı dizi iki parametreden biriyle taşınamaz.	ret	-	860121880a2c2cf91b70732cb801e182e6f50171487cc8e22f2d25cff573e3aa
+DT-ES-001.06	Aynı dizi iki parametreden biriyle taşınamaz.	ret	-	a4ccff1f758fef9358ac4f0626b30f421087ed4f4d0ae517b6e025f5c76b5c97
 DT-ES-001.07	Görev birleştirilince dizi geri gelir.	çalışma sonucu	-	b490de8483e0a3964909943c89c68d0f6fdc1aca9f7523a3acb3a25b5c2ae046
 DT-ES-001.08	Kanala gönderilen dizi geri gelmez.	ret	-	82aa2cacde7af1c6d26e85205723835a9fe9df9568ba589a3bd9e884e452e27e
 DT-ES-001.09	Görev kapanışı veya kanal öğesi dolaylı da başvuru taşıyamaz.	ret	-	b6b35ce7a0fc837444ce79d30010efd86dfd4c600415ee2b5e047b360ffab12f
@@ -287,7 +287,7 @@ DT-CAL-001.03	Kalan bölünenin işaretini izler.	çalışma sonucu	DT-CAL-001#1
 DT-CAL-001.04	Tamsayı bölme ve kalanda sıfır bölen paniğe yol açar.	panik	-	da2dfc54cbaf6d8846a944df5c533167a0c7e0dd9af651d0c29fe8a30a34abff
 DT-CAL-001.05	Negatif veya genişliğe erişen kaydırma panikler.	panik	-	ad049ce6b5714465bd1a60efe8b6b30edfd5c39488168a103a1a0b04b30d0eab
 DT-CAL-001.06	Kaydırma sonucunun tipi sol işlenenin tipidir; `>>` sol işlenen işaretliyse işareti korur.	çalışma sonucu	DT-CAL-001#1	dd578516c1701c4fd0dd19e31b3b9b4a04b37f8cbc21d859bf069a35c22e3103
-DT-CAL-001.07	Farklı tipte kaydırma miktarı daraltılmadan sınanır.	çalışma sonucu	DT-CAL-001#1	7d1a769757e308185c6b5cba5682de0fa2dda7eb8395a98de0fdce8929783b6d
+DT-CAL-001.07	Farklı tipte kaydırma miktarı daraltılmadan sınanır.	çalışma sonucu	DT-CAL-001#1	a949fb99ef4fca6ff579e5e7dad1e32602646f773f44a5417a3bf597cd2ce686
 DT-CAL-001.08	Soldaki yalın literal kaydırma miktarının tipini alır.	kabul	-	2df926216730f1463ac891fac6525a0904a68dfdf856b7fc4b20386500b50fcc
 DT-CAL-001.09	Bit işleçleri tamsayı ister.	ret	DT-CAL-001#2	f0a580803e89c0d3845bfbdc1e82ad002ff36a593b377086c8164bce5c2f41a3
 DT-CAL-001.10	`main` sonucu konak çıkış kodudur.	çalışma sonucu	DT-CAL-001#1	a28e777a52201b42ee227092f465bf939600fb0e0695696d8d711afabaad5367

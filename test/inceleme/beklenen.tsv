@@ -325,7 +325,7 @@
 5/t9_l002_def_metot.kem	ret	L002:19	
 5/t10_l002_kendin_alias.kem	ret	L002:19	
 5/t11_l002_generic_trait.kem	ret	L002:24	
-5/t11_valid.kem	acik	kabul 42	G285/G296 yanlış L002
+5/t11_valid.kem	kabul	42	
 5/t12_d1258_def_metot_t030.kem	ret	T030:18,T030:20	
 5/t13_direct.kem	ret	L002:9	
 5/t13_l002_gen_kanal_escape.kem	ret	L002:22	

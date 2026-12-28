@@ -1,4 +1,5 @@
 """H2 ve H8 için cümle ile tanım örneği arasındaki bağ."""
+import sys
 import tempfile
 import time
 import dt129
@@ -118,5 +119,25 @@ def denetle():
     print(f"{len(gorulen)} örnek, {time.monotonic()-bas:.2f} sn")
 
 
+def yenile():
+    """Metni aynı kalan cümlenin satırını taşı; değişeni yaz, özetini insan gözden geçirsin."""
+    yol = DIZIN / "cumle.tsv"
+    baslik, *satirlar = yol.read_text(encoding="utf-8").splitlines()
+    eski, sirali = {}, {}
+    for s in satirlar:
+        kimlik, *orta, iz = s.split("\t")
+        eski[kimlik.split(".")[0], iz] = orta
+        sirali[kimlik] = orta
+    yeni = [baslik]
+    for ad, s in cumleler(TANIM.read_text(encoding="utf-8")):
+        iz = hashlib.sha256(s.encode()).hexdigest()
+        orta = eski.get((ad.split(".")[0], iz))
+        if orta is None:
+            orta = sirali.get(ad, ["YENİ", "kabul", "-"])
+            print(f"GÖZDEN GEÇİR {ad} [{orta[0]}] {s}")
+        yeni.append("\t".join([ad, *orta, iz]))
+    yol.write_bytes(("\n".join(yeni) + "\n").encode())
+
+
 if __name__ == "__main__":
-    denetle()
+    yenile() if sys.argv[1:] == ["--yenile"] else denetle()

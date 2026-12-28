@@ -4,8 +4,10 @@ from ornek129 import Ornek, ana, cift
 
 def sayi():
     yield Ornek("yalin-kaydirma", "CAL.1.7", ana(
-        "değişken a: tam8 = 1;\nyazdir_tam((a << 256) olarak tam32);"),
+        "değişken a: tam8 = 1;\ndeğişken n: tam64 = 256;\nyazdir_tam((a << n) olarak tam32);"),
         hata="PANIK: kaydirma miktari gecersiz\n", kip=(0,2))
+    yield Ornek("yalin-kaydirma-ret", "CAL.1.7", ana(
+        "değişken a: tam8 = 1;\nyazdir_tam((a << 256) olarak tam32);"), ret="T043:3")
     for bit in (8, 16, 32, 64):
         for isaret in (True, False):
             tip = ("tam" if isaret else "dtam") + str(bit)
