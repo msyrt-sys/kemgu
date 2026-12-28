@@ -1,0 +1,15 @@
+        // Her karede masaüstünün kendi açılış ve yeniden boyutlandırma yolu.
+        eğer m.odak>0 { pnc_kimlik_kapat(&değişken m,m.odak); }
+        değişken uygulama135: tam32=0;
+        değişken belge135: metin="";
+        eşleş kare135 {
+            1=>{ uygulama135=MENU_TERMINAL; }
+            2=>{ uygulama135=MENU_DOSYALAR; }
+            3=>{ uygulama135=MENU_DUZENLE; belge135="/ev/is/not.txt"; }
+            4=>{ uygulama135=MENU_GORUNTULEYICI; belge135="/ev/is/doga.png"; }
+            5=>{ uygulama135=MENU_AYARLAR; }
+            6=>{ uygulama135=MENU_IZLEYICI; }
+            8=>{ uygulama135=MENU_GORUNTULEYICI; belge135="/ev/is/yok.png"; }
+            _=>{}
+        }
+        eğer uygulama135!=0 ve değil masa_uygulama_ac(&değişken m,oturumlar,uygulama135,"/ev/is",belge135,is,erisim) { ver 31; }
