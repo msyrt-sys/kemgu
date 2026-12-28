@@ -115,7 +115,7 @@ def duran(baglanti, istekci, yanitlanan, p):
             return k
 
         simdi = bekle('HTTP gönderim kuyruğu', say, lambda k: k > 0 and monotonic()-son >= 1,
-                      surec=p, ilerleme=lambda k: k, aralik=.1)
+                      sure=70, surec=p, ilerleme=lambda k: k, aralik=.1)   # 60 sn üstü: ilerledikçe sürer, 55 sn duvar sınırı yok
         # Sunucunun 3000 tıklık boş bağlantı süresi içinde 400 ayrı
         # gidiş dönüşü bekleme. İlk bağlantıdan hâlâ tek bayt okuma.
         with istekci() as d:
