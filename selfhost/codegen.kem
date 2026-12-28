@@ -31330,9 +31330,9 @@ işlev py_cagri(p: &değişken Ayr, n: tam32) -> Dizi<tam32> {
         i = i + 1;
     }
     değişken vg: Dizi<tam32> = dg_cagri(p, n, key, fs, ag, ad);   // [D-1280]
-    // Göreve ya da dışarıdan gelen kanala giden argümanlar; hiçbiri gitmiyorsa ortak kap yalnız çağrılanın kendi görevindedir.
+    // Göreve giden argümanlar; hiçbiri gitmiyorsa ortak kap yalnız çağrılanın kendi görevindedir.
     değişken mg: tam32 = 0;
-    eğer basl veya kacar {
+    eğer basl {
         mg = py_gorev_maske(p, key);
         i = 0;
         iken i < na { eğer ((mg >> (i % 30)) & 1) != 0 { p.py_gor = py_kat(p.py_gor, py_ulas(p, dizi_al(ag, i))); } i = i + 1; }
@@ -31345,10 +31345,11 @@ işlev py_cagri(p: &değişken Ayr, n: tam32) -> Dizi<tam32> {
             değişken kapanis: mantıksal = dizi_al(p.a_tk, dizi_al(ad, i)) == TK_LAMBDA;
             eğer (bi >= 0) ve ((bi & 6) == 4) { kapanis = doğru; }
             eğer kapanis ve py_var(py_ulas(p, si), 0) { py_bildir(p, dizi_al(ad, i), "DRF008"); }
-            // Kapanışı birden çok görev koşturabilir; iki argüman aynı kabı iki göreve ya da kanala [D-1347] verebilir.
+            // Kapanışı birden çok görev koşturabilir; iki argüman aynı kabı iki göreve verebilir.
+            // [D-1347] Dizi taşıyan kanal alan işlevde gövdeye bakılmaz: başka modülün gövdesi görünmez, karar bölünmeyle değişirdi.
             değişken gi: mantıksal = ((mg >> (i % 30)) & 1) != 0;
             değişken ortak: mantıksal = basl ve gi ve kapanis ve (kacar == yanlış) ve py_kap_var(p, si);
-            eğer ((dizi_al(es, i) & mg) != 0) veya (gi ve (dizi_al(es, i) != 0)) { ortak = doğru; }
+            eğer ((dizi_al(es, i) & mg) != 0) veya ((gi veya kacar) ve (dizi_al(es, i) != 0)) { ortak = doğru; }
             eğer ortak { py_bildir(p, dizi_al(ad, i), "L002"); }
             i = i + 1;
         }

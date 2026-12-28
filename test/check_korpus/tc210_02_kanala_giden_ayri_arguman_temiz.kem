@@ -1,11 +1,11 @@
-// tc210_01'in geçerli ikizi: ayrı diziler, hiçbiri gönderilmeyen ortak dizi ve işlevin içinde kalan kanal.
+// tc210_01'in geçerli ikizi: ayrı diziler, ortak dizi alan ama yalnız sayı gönderen işlev ve işlevin içinde kalan kanal.
 yapı Tut { d: Dizi<tam32>; }
 işlev yolla(k: kanal<Dizi<tam32>>, x: Dizi<tam32>, y: Dizi<tam32>) -> tam32 {
     kanal_gönder(k, x);
     ver y[0];
 }
-işlev topla(k: kanal<Dizi<tam32>>, x: Dizi<tam32>, y: Dizi<tam32>) -> tam32 {
-    kanal_gönder(k, [x[0] + y[0]]);
+işlev topla(k: kanal<tam32>, x: Dizi<tam32>, y: Dizi<tam32>) -> tam32 {
+    kanal_gönder(k, x[0] + y[0]);
     ver x[0] + y[0];
 }
 işlev yerel(x: Dizi<tam32>, y: Dizi<tam32>) -> tam32 {
@@ -26,7 +26,8 @@ işlev main() -> tam32 {
     değişken b: Dizi<tam32> = [2];
     değişken c: Dizi<tam32> = [3];
     yerel(b, b);
-    topla(k, c, c);
+    değişken s: kanal<tam32> = kanal_oluştur(1);
+    topla(s, c, c);
     yolla(k, a, b);
     uc(gönderen(k), [4], Tut { d: [5] });
     yapidan(Kanalli { k: k, gelen: [] }, [6]);

@@ -250,7 +250,7 @@ DT-ES-001.02	Birleştirme görevin bitmesini bekler.	çalışma sonucu	DT-ES-001
 DT-ES-001.03	Sayılar kopyalanır.	çalışma sonucu	-	06cf709f2b76c6619f19406acf06482e0d54e4e092ca0d8313790e72d2fc4de4
 DT-ES-001.04	Yakalanan değişebilir dizi görev sürerken yalnız görevindir.	kabul	-	17b6fa052bd0a20bd467f1a6ab7e29575eb3dedbb81fc3ca06bdf011d3b2ab28
 DT-ES-001.05	Görev sürerken diziye dolaylı erişim de L002 verir.	ret	-	1430ab356aaf4fa91275c5e9b11cd4a5a86fb057f4d3940886a557f4953f30ee
-DT-ES-001.06	Aynı dizi iki parametreden biriyle taşınamaz.	ret	-	a4ccff1f758fef9358ac4f0626b30f421087ed4f4d0ae517b6e025f5c76b5c97
+DT-ES-001.06	Aynı dizi iki parametreden biriyle taşınamaz.	ret	-	b137190fdf81535dda5575f0a9580ce6373c7867668bc2adbef8436c8317d4f3
 DT-ES-001.07	Görev birleştirilince dizi geri gelir.	çalışma sonucu	-	b490de8483e0a3964909943c89c68d0f6fdc1aca9f7523a3acb3a25b5c2ae046
 DT-ES-001.08	Kanala gönderilen dizi geri gelmez.	ret	-	82aa2cacde7af1c6d26e85205723835a9fe9df9568ba589a3bd9e884e452e27e
 DT-ES-001.09	Görev kapanışı veya kanal öğesi dolaylı da başvuru taşıyamaz.	ret	-	b6b35ce7a0fc837444ce79d30010efd86dfd4c600415ee2b5e047b360ffab12f
