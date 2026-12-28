@@ -6,7 +6,95 @@ genel sabit PNC_KENAR: tam32 = 0x72839a;
 genel sabit PNC_ODAK: tam32 = 0x326fb2;
 genel sabit PNC_BASLIK: tam32 = 0x384c65;
 genel sabit PNC_IC: tam32 = 0x17283b;
-genel sabit PNC_KAPAT: tam32 = 0xba4c58;
+genel sabit PNC_KAPAT: tam32 = 0xb91c1c;
+// Ortak renkler ve mantıksal piksel ölçüleri. Ölçek yalnız sunumda uygulanır.
+genel sabit TERM_ON: tam32 = 0xe6eef5;
+genel sabit CUBUK_ARKA: tam32 = 0x223249;
+genel sabit IPUCU: tam32 = 0x9eb6d0;
+genel sabit VURGU: tam32 = 0x2a6099;
+genel sabit SECIM: tam32 = 0x2563eb;
+genel sabit BEYAZ: tam32 = 0xffffff;
+genel sabit EDILGEN: tam32 = 0x243447;
+genel sabit ARAC: tam32 = 0x223042;
+genel sabit CIZGI: tam32 = 0x829ab5;
+genel sabit BASILI: tam32 = 0x123862;
+genel sabit UYARI: tam32 = 0xf98d8d;
+genel sabit HATA: tam32 = 0x2b1a20;
+genel sabit HATA_KENAR: tam32 = 0xef6868;
+genel sabit HATA_ON: tam32 = 0xffe4e6;
+genel sabit BOLME: tam32 = 0x101720;
+genel sabit SIMGE_KENAR: tam32 = 0x69859e;
+genel sabit BASARI: tam32 = 0x68ce96;
+genel sabit KUCUK: tam32 = 0x29374a;
+genel sabit GOSTERGE: tam32 = 0x8ba1bb;
+genel sabit SES_KAPALI: tam32 = 0xed9998;
+genel sabit BEKLEYEN: tam32 = 0xf2b45d;
+genel sabit PANEL: tam32 = 0x285482;
+genel sabit DIZIN: tam32 = 0x55ffff;
+genel sabit CIKTI: tam32 = 0x28374d;
+genel sabit WEB_LINK_ON: tam32 = 0x73d6f5;
+genel sabit GALERI_TUVAL: tam32 = 0x101d2d;
+genel sabit WEB_IKI: tam32 = 0x9dd9ff;
+genel sabit WEB_UC: tam32 = 0x94dfca;
+genel sabit WEB_KOD: tam32 = 0xf8c673;
+genel sabit WEB_EGIK: tam32 = 0xd4b8ff;
+genel sabit GIRIS_ILK: tam32 = 0x4b8fae;
+genel sabit GIRIS_SON: tam32 = 0x62d3f2;
+genel sabit GOLGE_MASKE: tam32 = 0xfefefe;
+genel sabit MASA_CUBUK_YUK: tam32 = 24;
+genel sabit CUBUK_DUGME: tam32 = 168;
+genel sabit CUBUK_ARALIK: tam32 = 176;
+genel sabit KENAR: tam32 = 8;
+genel sabit ARA: tam32 = 6;
+genel sabit BOLUM: tam32 = 16;
+genel sabit HUCRE: tam32 = 8;
+genel sabit SATIR: tam32 = 16;
+genel sabit BASLIK_YUK: tam32 = 28;
+genel sabit DENETIM: tam32 = 22;
+genel sabit DENETIM_ARA: tam32 = 4;
+genel sabit DENETIM_UST: tam32 = 3;
+genel sabit ARAC_UST: tam32 = 32;
+genel sabit ARAC_YUK: tam32 = 32;
+genel sabit DUGME_YUK: tam32 = 24;
+genel sabit IC_UST: tam32 = 64;
+genel sabit DURUM_YUK: tam32 = 24;
+genel sabit AYAR_YUK: tam32 = 24;
+genel sabit AYAR_ARA: tam32 = 10;
+genel sabit AYAR_DEGER: tam32 = 240;
+genel sabit DISK_GEN: tam32 = 160;
+genel sabit MENU_GEN: tam32 = 200;
+genel sabit MENU_YUK: tam32 = 26;
+genel sabit MENU_PAY: tam32 = 12;
+genel sabit MENU_ARA: tam32 = 6;
+genel sabit MASA_SIMGE_X: tam32 = 16;
+genel sabit MASA_SIMGE_Y: tam32 = 16;
+genel sabit MASA_SIMGE_ADIM: tam32 = 72;
+genel sabit MASA_SIMGE_GEN: tam32 = 64;
+genel sabit MASA_SIMGE_YUK: tam32 = 48;
+genel sabit NUMARA_GEN: tam32 = 40;
+genel sabit T2_PNC_ARKA: tam32 = 0x070b14;
+genel sabit T2_PNC_IC: tam32 = 0x0c1119;
+genel sabit T2_PNC_KENAR: tam32 = 0x8499b3;
+genel sabit T2_PNC_BASLIK: tam32 = 0x252d3a;
+genel sabit T2_PNC_ODAK: tam32 = 0x285482;
+genel sabit T2_CUBUK_ARKA: tam32 = 0x151b25;
+genel sabit T2_TERM_ON: tam32 = 0xe6eef5;
+genel sabit T3_PNC_ARKA: tam32 = 0xaabdc9;
+genel sabit T3_PNC_IC: tam32 = 0xf2f5f8;
+genel sabit T3_PNC_KENAR: tam32 = 0x405972;
+genel sabit T3_PNC_BASLIK: tam32 = 0xb9cad9;
+genel sabit T3_PNC_ODAK: tam32 = 0x9dc3e9;
+genel sabit T3_CUBUK_ARKA: tam32 = 0xd5e0e9;
+genel sabit T3_TERM_ON: tam32 = 0x101820;
+genel sabit T1_PNC_ARKA: tam32 = 0x000000;
+genel sabit T1_PNC_IC: tam32 = 0x000000;
+genel sabit T1_PNC_KENAR: tam32 = 0xffffff;
+genel sabit T1_PNC_BASLIK: tam32 = 0x303030;
+genel sabit T1_PNC_ODAK: tam32 = 0x0648b0;
+genel sabit T1_CUBUK_ARKA: tam32 = 0x111111;
+genel sabit T1_TERM_ON: tam32 = 0xffffff;
+genel sabit ACIK_IPUCU: tam32 = 0x334961;
+genel sabit ACIK_DIZIN: tam32 = 0x00567a;
 genel sabit PNC_YUVA: tam32 = 32;
 genel sabit PNC_MASA_ADEDI: tam32 = 4;
 genel sabit PNC_GOLGE: tam32 = 6;
@@ -468,35 +556,36 @@ genel işlev pnc_satir(m: &PencereMasa, y: tam32, taban: tam64, yaz: işlev(tam6
 genel işlev pnc_tema_renk(renk: tam32,tema: tam32) -> tam32 {
     eğer tema==0 { ver renk; }
     eğer tema==2 {
-        eşleş renk {
-            0x101e30=>{ver 0x070b14;}
-            0x17283b=>{ver 0x0c1119;}
-            0x72839a=>{ver 0x596476;}
-            0x384c65=>{ver 0x252d3a;}
-            0x326fb2=>{ver 0x285482;}
-            0x223249=>{ver 0x151b25;}
-            _=>{ver renk;}
-        }
+        eğer renk==PNC_ARKA { ver T2_PNC_ARKA; }
+        eğer renk==PNC_IC { ver T2_PNC_IC; }
+        eğer renk==PNC_KENAR { ver T2_PNC_KENAR; }
+        eğer renk==PNC_BASLIK { ver T2_PNC_BASLIK; }
+        eğer renk==PNC_ODAK { ver T2_PNC_ODAK; }
+        eğer renk==CUBUK_ARKA { ver T2_CUBUK_ARKA; }
+        eğer renk==TERM_ON { ver T2_TERM_ON; }
     }
     eğer tema==3 {
-        eşleş renk {
-            0x101e30=>{ver 0xaabdc9;}
-            0x17283b=>{ver 0xf2f5f8;}
-            0x72839a=>{ver 0x405972;}
-            0x384c65=>{ver 0xb9cad9;}
-            0x326fb2=>{ver 0x9dc3e9;}
-            0x223249=>{ver 0xd5e0e9;}
-            0xe6eef5=>{ver 0x101820;}
-            _=>{ver renk;}
-        }
+        eğer renk==PNC_ARKA { ver T3_PNC_ARKA; }
+        eğer renk==PNC_IC { ver T3_PNC_IC; }
+        eğer renk==PNC_KENAR { ver T3_PNC_KENAR; }
+        eğer renk==PNC_BASLIK { ver T3_PNC_BASLIK; }
+        eğer renk==PNC_ODAK { ver T3_PNC_ODAK; }
+        eğer renk==CUBUK_ARKA { ver T3_CUBUK_ARKA; }
+        eğer renk==TERM_ON { ver T3_TERM_ON; }
     }
-    eğer renk==PNC_ARKA veya renk==PNC_IC { ver 0; }
-    eğer renk==PNC_KENAR { ver 0xffffff; }
-    eğer renk==PNC_BASLIK { ver 0x303030; }
-    eğer renk==PNC_ODAK { ver 0x0648b0; }
-    eğer renk==PNC_KAPAT { ver 0xa90000; }
-    eğer renk==0xe6eef5 { ver 0xffffff; }
-    eğer renk==0x223249 { ver 0x111111; }
+    eğer tema==1 {
+        eğer renk==PNC_ARKA { ver T1_PNC_ARKA; }
+        eğer renk==PNC_IC { ver T1_PNC_IC; }
+        eğer renk==PNC_KENAR { ver T1_PNC_KENAR; }
+        eğer renk==PNC_BASLIK { ver T1_PNC_BASLIK; }
+        eğer renk==PNC_ODAK { ver T1_PNC_ODAK; }
+        eğer renk==CUBUK_ARKA { ver T1_CUBUK_ARKA; }
+        eğer renk==TERM_ON { ver T1_TERM_ON; }
+    }
+    eğer tema==3 {
+        eğer renk==IPUCU { ver ACIK_IPUCU; }
+        eğer renk==DIZIN { ver ACIK_DIZIN; }
+    }
     ver renk;
 }
 işlev pnc_zemin_bos(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam32) -> tam32 { ver 0; }
@@ -559,11 +648,11 @@ genel işlev pnc_satir_parcasi(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32
     }
     değişken dy: tam32=y-m.fare_y;
     eğer dy>= -3 ve dy<=3 {
-        eğer m.fare_x>=bas ve m.fare_x<son { yaz(taban,m.fare_x,0xffffff); }
+        eğer m.fare_x>=bas ve m.fare_x<son { yaz(taban,m.fare_x,BEYAZ); }
         eğer dy==0 {
             x=bas+pnc_sinir(m.fare_x-3-bas,son-bas);
             değişken uc: tam32=bas+pnc_sinir(m.fare_x+4-bas,son-bas);
-            iken x<uc { yaz(taban,x,0xffffff); x=x+1; }
+            iken x<uc { yaz(taban,x,BEYAZ); x=x+1; }
         }
     }
 }
@@ -610,7 +699,7 @@ genel işlev pnc_satir_bilesik(m: &PencereMasa, y: tam32, sol: tam32, sag: tam32
         eğer dy==0 { yaricap=3; }
         değişken ilk: tam32=bas+pnc_sinir(m.fare_x-yaricap-bas,son-bas);
         değişken uc: tam32=bas+pnc_sinir(m.fare_x+yaricap+1-bas,son-bas);
-        eğer ilk<uc { doldur(taban,ilk,uc,0xffffff); }
+        eğer ilk<uc { doldur(taban,ilk,uc,BEYAZ); }
     }
 }
 
@@ -651,7 +740,7 @@ işlev pnc_gorunen_zemin(m: &PencereMasa, taban: tam64, y: tam32, x: tam32, uc: 
                 değişken son: tam32=((sx+1)*m.gen+r.gen-1)/r.gen;
                 eğer son>uc { son=uc; }
                 değişken renk: tam32=tarama_piksel(r,sx,sy);
-                eğer golge { renk=(renk&0xfefefe)>>1; }
+                eğer golge { renk=(renk&GOLGE_MASKE)>>1; }
                 doldur(taban,s,son,renk);
                 s=son;
             }
@@ -659,7 +748,7 @@ işlev pnc_gorunen_zemin(m: &PencereMasa, taban: tam64, y: tam32, x: tam32, uc: 
         hiç=>{
             değişken renk: tam32=pnc_tema_renk(PNC_ARKA,m.tema);
             eğer m.duvar { renk=renk+(y/24)*257; }
-            eğer golge { renk=(renk&0xfefefe)>>1; }
+            eğer golge { renk=(renk&GOLGE_MASKE)>>1; }
             doldur(taban,x,uc,renk);
         }
     }
@@ -669,8 +758,8 @@ işlev pnc_gorunen_pencere(m: &PencereMasa, p: &Pencere, taban: tam64, x: tam32,
     doldur: işlev(tam64,tam32,tam32,tam32) -> tam32) {
     değişken kenar: tam32=pnc_tema_renk(PNC_KENAR,m.tema);
     eğer dy==0 ve m.giris>0 ve m.giris_kimlik==p.kimlik {
-        kenar=0x4b8fae;
-        eğer m.giris==2 { kenar=0x62d3f2; }
+        kenar=GIRIS_ILK;
+        eğer m.giris==2 { kenar=GIRIS_SON; }
     }
     eğer dy==0 veya dy==p.yuk-1 { doldur(taban,x,uc,kenar); ver; }
     değişken govde: tam32=pnc_govde(m.odak,p.kimlik,dy);
@@ -686,7 +775,7 @@ işlev pnc_gorunen_pencere(m: &PencereMasa, p: &Pencere, taban: tam64, x: tam32,
             değişken sol: tam32=p.x+p.gen-40;
             eğer m.sekme==2 { sol=sol+20; }
             eğer bas>=sol ve bas<sol+16 ve (bas==sol veya bas==sol+15 veya dy==4 veya dy==19) {
-                renk=0xffffff;
+                renk=BEYAZ;
             }
         }
         eğer renk!=govde { doldur(taban,bas,bas+1,pnc_tema_renk(renk,m.tema)); }
