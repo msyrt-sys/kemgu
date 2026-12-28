@@ -39744,7 +39744,7 @@ işlev birlesik_ayristir(p: &değişken Ayr, sarmallar: Dizi<metin>, sarmal_ic: 
     ver kok;
 }
 // [D-971] G52: `--llvm` ana yolu (`main`den ayrıldı; davranış aynı). İlk ayrıştırma tip kapısında (`llvm_tip_kapisi`, D-983).
-işlev llvm_ana(kaynak: metin, yol: metin, mim: metin, trp: metin, ay_dizin: metin, tip_atla: tam32, birim: tam32,
+işlev llvm_ana(okunacak: metin, yol: metin, mim: metin, trp: metin, ay_dizin: metin, tip_atla: tam32, birim: tam32,
                birim_modul: metin, tahliye: tam32, tahliye_bolge: tam32) -> tam32 {
     // ---- D-424: --llvm TİP KAPISI (C `ana.c` mode_llvm / D-337 aynası) ----
     // C, tip hatası varsa hatayı yazar ve **IR ÜRETMEDEN** 1 ile çıkar. Self-host
@@ -39776,24 +39776,38 @@ işlev llvm_ana(kaynak: metin, yol: metin, mim: metin, trp: metin, ay_dizin: met
     // `call %R asm sideeffect ..., "=r"()` yani register kisitini YAPININ TAMAMINA
     // baglayan SESSIZ YANLIS IR. Boru hattinda (`--llvm | clang`) bu, bozuk IR'in
     // sessizce derlenmeye gitmesi demekti.
-    // [D-971] İlk geçiş (parse kapısı + modül kaynakları) bölge-kapalı yardımcıda.
-    // [D-983] H0: parse kapısı + tip kapısı TEK geçiş (tek sözcük/ayrıştırma). `--tip-atla` yalnız tip denetimini atlar.
-    değişken gecis: Dizi<OnKaynak> = [];
-    eğer llvm_tip_kapisi(gecis, kaynak, mim, trp, ay_dizin, yol, tip_atla, birim_modul) > 0 { ver 1; }
-    // --llvm (varsayılan)
-    // D-399: çapraz-dosya modüller. Giriş `kullan` içeriyorsa modül kaynakları
-    // `modül <ad> { }` sarmalıyla ÖNE eklenir ve program YENİDEN parse edilir.
-    // İki geçiş şart: `kullan` listesini öğrenmek için önce parse etmek gerekir.
-    // Modül yoksa hiçbir şey değişmez (birleşik == "") → mevcut çıktı BİREBİR korunur.
+    // İlk tur kaynağı okur. İkinci tur aynı arşivle denetimi ve modül
+    // çözümünü tamamlar. Büyük girdilerde döngü tahliyesi bir sonraki
+    // tura yalnız kaynakları ve sarmalları taşır. Geçici Ayr, ham ağaçlar
+    // ve imzalar artık birleşik ayrıştırmanın kökleri arasında değildir.
+    değişken kaynak: metin = "";
+    değişken mods: metin = "";
     değişken sarmallar: Dizi<metin> = [];
     değişken sarmal_ic: Dizi<metin> = [];
-    değişken giris: Dizi<metin> = [];   // ana dosyanın yolları ada çevrilmiş metni
-    değişken mods: metin = llvm_on_coz(dizi_al(gecis, 0), kaynak, yol, ay_dizin, birim_modul, giris, sarmallar, sarmal_ic);
+    değişken giris: Dizi<metin> = [];
+    değişken tur: tam32 = 0;
+    iken doğru {
+        eğer tur == 0 {
+            kaynak = kaynak_oku(okunacak);
+        } değilse eğer tur == 1 {
+            değişken gecis: Dizi<OnKaynak> = [];
+            eğer llvm_tip_kapisi(gecis, kaynak, mim, trp, ay_dizin, yol, tip_atla, birim_modul) > 0 { ver 1; }
+            mods = llvm_on_coz(dizi_al(gecis, 0), kaynak, yol, ay_dizin, birim_modul, giris, sarmallar, sarmal_ic);
+        } değilse {
+            ver llvm_birlesik_uret(kaynak, yol, mim, trp, ay_dizin, birim, birim_modul, tahliye, tahliye_bolge,
+                                  mods, dizi_al(giris, 0), sarmallar, sarmal_ic);
+        }
+        tur = tur + 1;
+    }
+    ver 1;
+}
+işlev llvm_birlesik_uret(kaynak: metin, yol: metin, mim: metin, trp: metin, ay_dizin: metin, birim: tam32,
+                         birim_modul: metin, tahliye: tam32, tahliye_bolge: tam32, mods: metin,
+                         govde_kaynak: metin, sarmallar: Dizi<metin>, sarmal_ic: Dizi<metin>) -> tam32 {
     // [D-821] D7e1s `--birim-modul Y`: içe aktarılan sarmallar `declare` edilecek; dosyanın
     // KENDİSİ `modül <son_segment(Y)> { }` sarmalına girer (C `birim_modulu_sar` aynası,
     // IR adı yükleyicinin kuralı: `::` → `.`). İç `kullan` satırları sarmalın içinde kalır.
     değişken ithal_say: tam32 = dizi_boyut(sarmallar);
-    değişken govde_kaynak: metin = dizi_al(giris, 0);
     eğer metin_uzunluk(birim_modul) > 0 {
         govde_kaynak = metin_birlestir(metin_birlestir(metin_birlestir("modül ", son_segment(birim_modul)), " { "),
                                        metin_birlestir(govde_kaynak, metin_birlestir(kod_metin(10), "}")));
@@ -41118,20 +41132,16 @@ işlev derleyici_ana() -> tam32 {
     eğer (tah_secildi == 0) ve (metin_icerir(trp, "-none") == yanlış) { tahliye = 1; tahliye_bolge = 1; }
     // [D-1008] Dosya verilmediyse (ya da "-") standart girdi. Açılamayan dosya HATADIR: önce boş kaynak sayılıp
     // `--check` OK, `--llvm` boş modül veriyordu (çıkış 0).
-    değişken kaynak: metin = "";
-    eğer metin_esit(yol, "") veya metin_esit(yol, "-") { kaynak = kaynak_oku("-"); yol = "<stdin>"; }
-    değilse {
-        eğer dosya_dizin_var_mi(yol) veya (dosya_var_mi(yol) == yanlış) { ver kaynak_yok(yol); }
-        kaynak = kaynak_oku(yol);
-    }
-    // [D-971] G52: `--llvm` yolu ilk ayrıştırmayı (yalnız parse kapısı + `kullan` listesi için) BÖLGE-KAPALI
-    // `llvm_tip_kapisi`nda yapar (D-983; önce `llvm_on_gecis`) → o `Ayr` dönüşte toplu serbest. Önce `main`in `p`si birleşik kaynak yeniden
-    // ayrıştırıldıktan SONRA da canlıydı (kabuk çekirdeği: tepe RSS'in ~%10'u).
+    değişken okunacak: metin = yol;
+    eğer metin_esit(yol, "") veya metin_esit(yol, "-") { okunacak = "-"; yol = "<stdin>"; }
+    değilse eğer dosya_dizin_var_mi(yol) veya (dosya_var_mi(yol) == yanlış) { ver kaynak_yok(yol); }
+    // LLVM de aynı dosyayı bir kez okur. Denetim arşivinin son kullanımı llvm_on_coz içindedir.
     eğer (metin_esit(mod, "--token") == yanlış) ve (metin_esit(mod, "--parse") == yanlış) ve (metin_esit(mod, "--ast") == yanlış)
       ve (metin_esit(mod, "--arayuz") == yanlış) ve (metin_esit(mod, "--check") == yanlış) ve (metin_esit(mod, "--checkdump") == yanlış)
       ve (metin_esit(mod, "--bagimliliklar") == yanlış) {
-        ver llvm_ana(kaynak, yol, mim, trp, ay_dizin, tip_atla, birim, birim_modul, tahliye, tahliye_bolge);
+        ver llvm_ana(okunacak, yol, mim, trp, ay_dizin, tip_atla, birim, birim_modul, tahliye, tahliye_bolge);
     }
+    değişken kaynak: metin = kaynak_oku(okunacak);
     değişken p: Ayr = ayr_olustur(kaynak);
     p.hedef_mim = mim;   // D-418: üçlü + AS001 bunu okur
     p.hedef_triple = trp;   // [D-469] konak (bayraksız) ya da açık tablo

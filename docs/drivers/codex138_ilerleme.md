@@ -44,3 +44,16 @@ Paralel koşum eki gereği çalıştırılmadı.
 Harita parçası eklendikten sonra aynı seçici QEMU kullanan
 `calistir_bm_x86_belge15` hedefini içerdi. QEMU yasağı nedeniyle bu
 seçim de koşulmadı. İstenen konak kapıları teslimde doğrudan koşulur.
+
+## B1 · LLVM geçişlerinin ömrü
+
+01.13. [11 çift](codex138/b1.tsv), taban ve birinci aday. Kabuk IR
+499050 → 480010 µs, 219776 → 129760 KiB (en yüksek 129920 KiB).
+Çekirdek IR 488691 → 470728 µs, 220520 → 146100 KiB. 374 çiftin
+çıkış kodu ve iki akışı eşleşti. İlk turda dosya okunur, ikinci turda
+aynı arşivle denetim ve kaynak çözümü tamamlanır. Üçüncü tur taze Ayr
+ile IR üretir. Mevcut döngü tahliyesi eşik aşılınca ikinci turun geçici
+verilerini bırakabilir. Küçük girdilerde ve yüksek eşikte bu geri
+kazanım garanti edilmez. Tohumun izlenen yoldan ürettiği IR ölçülen
+kopyayla eşleşti. Döngüyü sıradan koşullu döngüye çeviren deneyde
+birleşik aday 199296 KiB ile kapıyı düşürdü.
