@@ -179,7 +179,7 @@ D8e dinamik çağrı.
 
 | Ölçüt | Hat | Durum | Kapı | D |
 |---|---|---|---|---|
-| H0 Başarım (≤ C) | Claude | ölçütler karşılandı ve kapıda sert: kabuk süresi `--llvm` 0,62×C, `--check` 0,79×C; bellek 1,08×C / 0,81×C; ölçek 3,8 | derleme_olcum | D-982, D-983, D-986, D-987, D-1009 |
+| H0 Başarım (≤ C) | Claude | ölçütler karşılandı ve kapıda sert: kabuk süresi `--llvm` 0,62×C, `--check` 0,79×C; bellek 1,06×C / 1,09×C (29.12; C’nin son ölçümüne göre, sınır 1,25); ölçek 3,8 | derleme_olcum | D-982, D-983, D-986, D-987, D-1009 |
 | H1 Tek derleyici | Claude | C derleyicisi kaldırıldı (`c-kahin-son`), kurulum depodaki tohumdan; C çıktıları altın tablolarda donuk; 42 sessiz kabul (G79) kapandı | altin_sonuc, altin_cikti, c_mirasi, bozma_taramasi, codegen_bootstrap, rt/cli/lsp kâhinleri | D-991, D-995, D-998…D-1018 |
 | H2 Dil 1.0 | Claude | 40 kural ve 106 doğrulama. Anahtar sözcük sayısı gözden geçirilecek | calistir_dil_tanimi | D-1032…D-1044 |
 | H3 Garantiler | Claude | 346 programın (185 ihlal, 147 modül sınırı, 14 geçerli) 345’i beklendiği gibi, 1’i açık ve dil tanımında yazılı (LOOP G109); görevler arası paylaşım değerle izleniyor; ihlaller 11 bağlamda ve ikişerli birleşimlerinde (23.837 program) reddini koruyor | garanti, uretken | D-1023…D-1044 |

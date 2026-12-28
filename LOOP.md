@@ -7238,4 +7238,5 @@
 - 2026-12-29 D-1386 (HIZ, H0; dalga 138, derleyiciyi doğrudan değiştiren ilk Codex dalgası): denetim arşivi birleşik ayrıştırmadan önce bırakılır. Kabuk
   `--llvm` tepe belleği G6'da 121 (130 öncesi) → 220 (130) → 109 MB, süre 1,04 → 0,88 → 0,87 sn; `--check` 92 → 119 → 98 MB, 0,64 → 0,52 → 0,52 sn.
   5161 dosyada iki kipte bağımsız karşılaştırma: fark 0. `esikler.json`: `kabuk` 127000 → 117000, `kabuk_check` 92900 → 105200 KiB (paket 115 derleyicisi
-  113464 / 102112; +%3). `kabuk_check` hâlâ C derleyicisinin altında. Hızın bedeli bilerek kabul edildi.
+  113464 / 102112; +%3). `kabuk_check` C derleyicisinin son ölçümünün (93,5 MB, D-986; kabuk o gün daha küçüktü)
+  yaklaşık 1,09 katı, sınır 1,25. Denetimin %19 hızlanmasının bedeli olarak kabul edildi.
