@@ -108,3 +108,23 @@ türevde durdu. Kaynak ve konuk deneyi ayrımı bulgularda.
   arama, etkiler, kısayol, bildirim ve kilidi çalıştırdı.
 - `make -j1 -f Makefile -f tests/drivers/mk/97-belge.mk belge97 yedi97`
   geçti. Teknik başvurunun yedi adımı da çalıştı, 33,1 sn.
+
+## Son koşum · 29 Aralık, 00.03–00.33
+
+- Türev commit'i `535b62b0` ardından `KEMGU_ELF_ONBELLEK=1 make -j1 test_secili TABAN=275a7aa0`
+  14 hedefin 13'ünü geçti. Son hedef calistir_x86_surucu_seri içindeki
+  calistir_girdi98, L013 metni nedeniyle başarısız. Çıkış 2.
+  [C137-008](codex137_bulgular.md#c137-008--dalga-98-ve-l013-tanı-metni)
+  tek başına da tekrarlandı. Derleyiciye veya eski teste dokunulmadı.
+- Bu hedefte calistir_kilavuz137 37,0 sn, 12/12 sabotaj, Başlarken
+  7/7 ve kurulu oturum geçti. Kesintiden sonra kalan seri tarifi
+  `make -j1 -f Makefile -f tests/drivers/Makefile.drivers _calistir_seri_qmp`
+  ile ayrıca geçti. FTDI iki yön, UTF-8, boş okuma ve hatalı komut sınandı.
+- Eski calistir_kilavuz 103,4 sn, 36/36. Belge, köprü ve kayıt kapıları
+  yeniden geçti. Temiz Linux kopyası 42, 21 ve dil sunucusunu doğruladı.
+  ARM64 masaüstü ve PSCI, x86_64 iki masaüstü, 79 seri örnek ve 178
+  komut yanıtı ile S5 kapanışı geçti. calistir_kurulum_qemu ARM64,
+  x86_64 USB ve sanal PXE açılışlarını doğruladı.
+- Kapsam denetimi `git diff --name-only 275a7aa0` ile 21 dosya, kapsam
+  dışı sıfır. Tam takım çalıştırılmadı. Görev dosyasında ayrıca ek havuz
+  belirtilmemiş. Son kayıt yalnız ilerleme ve bulgular içindir.

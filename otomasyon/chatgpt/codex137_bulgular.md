@@ -2,7 +2,7 @@
 
 İlk not deneme belleğinde yazılabiliyor, ancak kalıcı kayıt için klasörün yolunu bilmek gerekiyor.
 Masaüstündeki Kapat seçeneği oturumu bitiriyor ve bilgisayar çalışmayı sürdürüyor.
-İlk beş eksik için aşağıda bugünkü en kısa yolu, ölçümü ve küçük bir değişiklik önerisini bulabilirsin.
+Aşağıda yedi masaüstü eksiğinin bugünkü yolları ve seçili koşumu durduran eski tanı uyuşmazlığı var.
 
 ## C · Kurulu x86_64 masaüstü
 
@@ -28,5 +28,22 @@ Masaüstündeki Kapat seçeneği oturumu bitiriyor ve bilgisayar çalışmayı s
   Yardım metnindeki kip ayrımını teknik başvuruda açıkladım.
 - Ctrl+Boşluk düşük düzeyde US ile Türkçe Q arasında geçiş yaptı.
   Ctrl+Alt+Boşluk masaüstünde US, TR-F ve TR-Q etiketlerini sırayla gösterdi.
-- Kullanıcı programları ve masaüstü kodu değiştirilmedi. Derleyici kusuru gözlenmedi.
+- Kullanıcı programları ve masaüstü kodu değiştirilmedi.
   Deneyler fiziksel USB, kablolu internet veya gerçek güç donanımı için kanıt sağlamaz.
+
+## C137-008 · Dalga 98 ve L013 tanı metni
+
+`make -j1 -f tests/drivers/Makefile.drivers calistir_girdi98` içinde
+`nul sonda` karşılaştırması başarısız. Küçük örnek için depo kökünde çalıştır.
+
+```sh
+printf 'işlev f() { }\n\000 @' | build/kemgu --check -
+```
+
+Çıkış 1, L013, satır 2 ve sütun 1 doğru. Tanının sonu “NUL veya geçersiz UTF-8”.
+Test “NUL bayti” alt dizisini arıyor. İki metin `275a7aa0` tabanında da
+farklı. Kaynaklar `selfhost/codegen.kem` satır 1013 ve
+`tests/girdi98/kapi.py` satır 90. İkisi de bu dalganın kapsamı dışında kaldı.
+
+Tanı ve test sorumluları aynı iletiyi esas almalı. Kod, konum ve çıkış
+kontrolleri korunmalı. Burada bir yanlış kabul veya konum hatası ölçülmedi.
