@@ -1,0 +1,234 @@
+kod	ileti	tablo satırı	kod geçen satırlar (yorum ve tablo hariç)	belgede neden sayısı	örnek
+AS001	satirici_asm mimari etiketi hedef mimariyle uyusmuyor (--mimari ile hedef sec)	18980	27498	1	test/gomulu_korpus/tip_kontrol_238a067438.kem
+AS002	asm operandi kopyalanabilir ilkel tip olmali	18981	27443,27444	3	test/gomulu_korpus/tip_kontrol_b9652479ea.kem
+BL001	bolge_al beklenen *T baglami ister (degisken v: *T = bolge_al(bol, n))	18982	28357	1	test/gomulu_korpus/llvm_376e7dfa50.kem
+BL002	bolge_al arguman tipi gecersiz	18983	28346,28353,28354	3	test/kural_korpus/BL002_bolge_al_kontrol_3.kem
+CP004	yetki<R> gecersiz (kaynak tipi ya da arguman)	18984	27341,27346,27348,27352,27356,27359,27362,27401,27404	11	test/gomulu_korpus/capability_7ef613a0b5.kem
+CP005	yetki<R> iki kez tuketildi ya da iptal sonrasi kullanildi	18985	28334,29227,29396,38028,38032	8	test/gomulu_korpus/capability_fe68960a92.kem
+CP006	odunc yetki kacabilecek veya tuketebilecek yere verilemez	18986	19961,25571,30394,32760	1	test/gomulu_korpus/capability_8bb9eda8cb.kem
+CT001	kontrol akisi sabitsure degere bagli olamaz (zamanlama sizintisi)	18987	25507,29429,32915,33002	3	test/gomulu_korpus/sabitsure_ef35a51aae.kem
+CT002	sabitsure tipinde dizi indeksi yasak (cache-timing yan kanali — ifsa(idx) kullanin)	18988	21830,27013,28672	1	test/gomulu_korpus/sabitsure_fc8efc8456.kem
+CT003	sabitsure tipi normal tipe implicit donusturulemez (ifsa(...) zorunlu)	18989	20187,20235,21089,25192,25279,25702,27010,30132,33212,33402,33424,33772	1	test/gomulu_korpus/sabitsure_39b5c259e1.kem
+CT004	sabitsure tipi uzerinde / veya % yasak (variable-time div)	18990	27055	1	test/gomulu_korpus/sabitsure_8956284fc2.kem
+CT005	sabitsure_olustur tam olarak bir arguman gerektirir	18991	27026	1	test/gomulu_korpus/sabitsure_fdd46d1986.kem
+CT006	sabitsure<...> icindeki tip sabit sureye uygun degil	18992	26898,26901,27027,27031	4	test/kural_korpus/CT006_ct006_tip_kontrol_2.kem
+CT007	ifsa tam bir sabitsure arguman ister	18993	27035,27039	2	test/gomulu_korpus/sabitsure_7b248f314e.kem
+CT008	kaydirma miktari sabitsure olamaz (variable-shift variable-time)	18994	27060	1	test/gomulu_korpus/sabitsure_c6af9ccfd7.kem
+DRF001	gorev_baslat parametresiz, kesirli dondurmeyen bir islev ister	18995	22974,27090,27126,27130,27134,27137,27141,27167,30394	5	test/gomulu_korpus/drf_38c9e9da98.kem
+DRF002	gorev_birlestir bir gorev<T> ister	18996	27145,27146	2	test/gomulu_korpus/drf_802ce2b30c.kem
+DRF003	kanal_gonder bir kanal<T> ve T degeri ister	18997	27191,27199,27210,27219	3	test/gomulu_korpus/drf_0b229d87ba.kem
+DRF004	kanal_al bir kanal<T> ister	18998	27152,27153	2	test/gomulu_korpus/drf_65e7f5b4df.kem
+DRF005	dondur bir &degisken T ister	18999	27159,27160	2	test/gomulu_korpus/drf_cebca83304.kem
+DRF006	kanal_olustur tamsayi kapasite ve baglamdan eleman tipi ister	19000	27091,27172,27176,27186,35136	4	test/gomulu_korpus/drf_3590ccc411.kem
+DRF007	kanal ucunun yonu uymuyor	19001	27155,27195	2	test/gomulu_korpus/drf_2ac701c050.kem
+DRF008	gorev kapanisi ve kanal ogesi basvuru tasiyamaz (degeri tasi ya da kanal kullan)	19002	31086,31280,31285,31347,32103	1	test/inceleme/12/p32.kem
+E001	olarak ile tekkez<T> hedeflenemez (Linear Types kuralı)	19003	25689	1	test/gomulu_korpus/tip_kontrol_56d5d47d1f.kem
+E002	olarak: kaynak ve hedef sayisal/karakter olmali	19004	25705,25715,25727	1	test/gomulu_korpus/tip_kontrol_6ec9db1f4f.kem
+E003	olarak ile tekkez<T> kaynaktan extract edilemez (kullan(...) gerekir)	19005	25690	1	test/gomulu_korpus/tip_kontrol_1d5b7102a9.kem
+E004	olarak: hassasiyet kaybi	19006	25732,25734	2	test/kural_korpus/E004_cast_kontrol_2.kem
+E010	kuresel degiskene erisim yalniz guvensiz blokta	19007	32897	1	test/check_korpus/tc8_04_e010_kuresel.kem
+E011	kuresel degisken tipi yalniz skaler/ham-pointer olabilir (Dizi/yapi/metin yasak — allocator'a baglanamaz)	19008	28028	1	test/gomulu_korpus/capability_1e89ec2647.kem
+E012	baslangic degeri sabit olmali (kuresel: yalniz literal; sabit: islev cagrisi ve kendine dayanma yok)	19009	25898,28032,33764	1	test/inceleme/10/x1_a.kem
+E013	çıplak işlev yalnız çıplak/extern çağırabilir (ρ-suz C-ABI)	19010	20104	1	test/gomulu_korpus/tip_kontrol_3974a4bd2e.kem
+G001	ham bellek islemi yalniz guvensiz blok icinde	19011	25945	3	test/gomulu_korpus/tip_kontrol_e29794ca3a.kem
+G002	satirici_asm yalniz guvensiz blok icinde kullanilabilir	19012	32674	1	test/gomulu_korpus/tip_kontrol_6ba79e9147.kem
+G003	stack dizi degiskeni Dizi<T> parametresine gecirilemez (annotasyonlu heap Dizi kullanin: degisken xs: Dizi<T> = [..])	19013	27706	1	test/snapshots/40_dizi_islemler.kem
+G004	islev/lambda degiskeni yeniden atanamaz (V1: KARMA closure temsili deger-bagimli; yeni bir 'degisken' ile baglayin)	19014	33392	1	test/gomulu_korpus/tip_kontrol_27ce8fa4aa.kem
+G005	isaretci yakalayan closure frame'i asamaz (kopyalanan isaretci gosterdigi bolgeyi asabilir): skaler yakalayin, degeri parametre olarak gecirin ya da V2'yi bekleyin	19015	32115,32133,35106	1	test/gomulu_korpus/tip_kontrol_7cddfddc0e.kem
+G006	yerelin adresi kapsamindan kacamaz (degeri kopyala)	19016	35109	2	test/inceleme/6/m06_ara.kem
+G42	generic uygula icinde kendi tip parametresi olan metot desteklenmiyor	19176	38404	1	test/inceleme/8/t26_yarim_sonuc_golge_tp.kem
+L001	lineer deger tuketilmedi (kapsam sonunda sizar)	19017	21020,29422,29629,29635,32228,32707,38074,38077	5	test/gomulu_korpus/linear_d865531d94.kem
+L002	tasima sonrasi erisim: deger tuketildi ya da kullandigi dizi suren bir goreve/kanala verildi	19018	21012,29634,31185,31352,31882,32034,32190,32198,32854,38024,38035,38039	9	test/gomulu_korpus/linear_ced959d74e.kem
+L004	lineer degerin referansi alinamaz	19019	25609	2	test/gomulu_korpus/linear_f591c3f690.kem
+L005	lineer tuketim dallar arasinda tutarsiz	19020	29301	3	test/gomulu_korpus/linear_f27c61aa20.kem
+L007	operand lineer tipte olmali	19021	28052,28060	2	test/gomulu_korpus/linear_d99c84ad8f.kem
+L008	tekkez_olustur tam olarak bir arguman gerektirir	19022	33147	1	test/gomulu_korpus/linear_2994a57fd2.kem
+L009	bos karakter literali	19023	1174	1	test/c_mirasi/lexer_124_karakterler.kem
+L010	karakter literalinde birden fazla karakter	19024	1184,1189	1	test/c_mirasi/lexer_117_kacis_karakter.kem
+L011	gecersiz raw metin baslangici	19026	1199	1	ulaşılamıyor (ham_basi_mi)
+L012	kapatilmamis blok yorum	19025	1335	1	test/lex_korpus/m5_04_kapanmamis_yorum.kem
+L013	Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin	19027	1015,1023,1063,1098,1107,1302,19323	2	docs/drivers/codex123/T123_3b_ascii.kem
+L014	kapatilmamis metin literali	19028	1168	1	test/c_mirasi/lexer_101_metinler.kem
+L015	kapatilmamis raw metin literali	19029	1216	1	test/check_korpus/tc120_04_sozcuk_hatalari.kem
+LC001	lineer deger tuketen kapanis yalniz bir kez calisabilecek yerde kullanilabilir	19030	29572	1	test/kural_korpus/LC001_lin_kapanis_disi_1.kem
+LR002	lineer deger burada saklanamaz (dizi elemani, siradan yapi alani, tip parametresi, basvuru ya da gecici deger)	19031	20120,21057,28401,29623,30246,32830,32834,32848,33516,35722,35758	4	test/gomulu_korpus/drf_725de5f923.kem
+M001	esles butun varyantlari kapsamiyor	19032	29113,35199	2	test/gomulu_korpus/llvm_ac87bfc83a.kem
+M002	cesit varyanti bulunamadi	19033	27837,27860,27989	1	test/moduller/ana_c010_yanlis.kem
+M003	cesit varyant yuk sayisi uyumsuz	19034	27839,27864,27979,27994	2	test/moduller/ana_c010_yanlis.kem
+M004	cesit varyant payload tipi uyumsuz	19035	27908,27910,27913,33280	1	test/kural_korpus/M004_m004_arg_kontrol_2.kem
+MM001	aygit/soket cagrisi arguman sayisi uyumsuz	19036	27293,27318	7	test/kural_korpus/MM001_soket_kontrol_1.kem
+MM002	islem uygun yetki<R> ister	19037	27297,27322	2	test/gomulu_korpus/mmio_aeb89e452c.kem
+MM003	aygit/soket cagrisi arguman tipi uyumsuz	19038	27299,27307,27325,27327	11	test/gomulu_korpus/mmio_8a2d439571.kem
+P000	sozdizimi hatasi	19039	1974,39322,40074	1	yedek (çağrı yok)
+P001	ust duzey tanim bekleniyor (islev/yapi/cesit/ozellik/uygula/kullan/disa/modul/sabit)	19040	4277	1	test/c_mirasi/lexer_131_arti.kem
+P010	Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin.	19041	1928,2510,3535,19233	1	test/gomulu_korpus/lsp_16d0c2d37f.kem
+P011	tip bekleniyor	19042	2204	1	test/c_mirasi/lexer_53_uygula.kem
+P012	parametre adi bekleniyor	19043	2261,2284	2	test/kural_korpus/P012_parse_parametre_2.kem
+P013	parametre tipi icin ':' bekleniyor	19044	2290	1	test/kural_korpus/P013_parse_parametre_1.kem
+P014	islev adi bekleniyor	19045	3583	1	test/c_mirasi/lexer_36_islev.kem
+P015	'(' bekleniyor	19046	3595	1	test/kural_korpus/P015_parse_islev_genel_1.kem
+P016	')' bekleniyor	19047	3605	1	test/kural_korpus/P016_parse_islev_genel_1.kem
+P017	islev govdesi icin '{' bekleniyor	19048	3613	1	test/kural_korpus/P017_parse_islev_genel_1.kem
+P018	sozdizimi: alan adi bekleniyor / 'gerçekzamanlı' ya da 'çıplak' sonrasi 'işlev' bekleniyor	19049	3578,3634	2	test/gomulu_korpus/wcet_6421d2a3f3.kem
+P019	alan tipi icin ':' bekleniyor	19050	3638	1	test/kural_korpus/P019_parse_alan_1.kem
+P020	alan sonunda ';' bekleniyor	19051	3640	1	test/kural_korpus/P020_parse_alan_1.kem
+P021	yapi adi bekleniyor	19052	3658	1	test/c_mirasi/lexer_37_yapi.kem
+P022	'{' bekleniyor	19053	3664	1	test/check_korpus/tc48_18_yapi_suslu.kem
+P023	'}' bekleniyor	19054	3681	1	test/check_korpus/tc48_45_yapi_sag_suslu.kem
+P024	tip parametre adi bekleniyor	19055	2354	1	test/kural_korpus/P024_atla_tip_paramlar_sahipli_1.kem
+P025	tip parametre listesinde '>' bekleniyor	19056	2379	1	test/check_korpus/tc79_31_param_buyuk.kem
+P030	sabit adi bekleniyor	19057	4093	1	test/c_mirasi/lexer_41_sabit.kem
+P031	':' bekleniyor (sabit tipi)	19058	4094	1	test/lex_korpus/m1_01_aritmetik.kem
+P032	'=' bekleniyor (sabit degeri)	19059	4096	1	test/check_korpus/tc48_38_sabit_esit.kem
+P033	';' bekleniyor	19060	4098	1	test/check_korpus/tc48_39_sabit_nv.kem
+P034	'degisken' bekleniyor (kuresel sonrasi)	19061	4105	1	test/check_korpus/tc48_40_kuresel_degisken.kem
+P035	kuresel degisken adi bekleniyor	19062	4107	1	test/kural_korpus/P035_parse_kuresel_1.kem
+P036	':' bekleniyor (kuresel tipi)	19063	4108	1	test/check_korpus/tc48_42_kuresel_iki_nokta.kem
+P037	'=' bekleniyor (kuresel baslangic degeri)	19064	4110	1	test/check_korpus/tc48_43_kuresel_esit.kem
+P038	';' bekleniyor	19065	4112	1	test/check_korpus/tc48_44_kuresel_nv.kem
+P039	'çıplak' modifier iki kez yazılmış	19066	3567	1	test/check_korpus/tc48_75_degistirici_ciplak_iki_kez.kem
+P040	yol bekleniyor	19067	4122	1	test/c_mirasi/lexer_48_kullan.kem
+P041	yol devami bekleniyor	19068	4160	1	test/check_korpus/tc48_69_kullan_yol_seg.kem
+P042	';' bekleniyor	19069	4175	1	test/gomulu_korpus/parser_8a6ffcc7eb.kem
+P043	secili import adi bekleniyor	19070	4146	1	test/check_korpus/tc48_70_kullan_secili_ad.kem
+P044	secili import listesi icin '}' bekleniyor	19071	4156	1	test/kural_korpus/P044_parse_kullan_1.kem
+P045	alias adi bekleniyor	19072	4173	1	test/kural_korpus/P045_parse_kullan_1.kem
+P046	Bu sözcük ayrılmıştır. Başka bir ad seçin	19075	1935,1964,2287,2497	1	docs/drivers/codex123/T123_3_p046.kem
+P050	'disa' sonrasi tanim bekleniyor (islev/yapi/sabit)	19073	4197	1	test/c_mirasi/lexer_49_disa.kem
+P051	'genel' sonrası geçersiz. İşlev, yapı, çeşit, sabit veya seçili ya da yıldızlı 'kullan' yazın.	19074	1925,4212,4219,19233	2	docs/drivers/codex123/T123_3_p051.kem
+P060	modul adi bekleniyor	19076	4228	1	test/c_mirasi/lexer_39_modul.kem
+P061	'{' bekleniyor	19077	4229	1	test/lex_korpus/m3_03_ok_yol_aralik.kem
+P062	'}' bekleniyor	19078	4258	1	test/gomulu_korpus/parser_23becbcd77.kem
+P070	'{' bekleniyor	19079	3525	1	test/kural_korpus/P070_parse_blok_1.kem
+P071	'}' bekleniyor	19081	3547	1	docs/drivers/codex123/T123_2_bozuk.kem
+P072	bloklar ve tipler ic ice en cok 128 kat olabilir	19080	2070,3508	1	işlev f(){ + 130 açan ve 131 kapatan süslü ayraç
+P080	degisken adi bekleniyor	19082	2678	1	test/check_korpus/tc48_02_parse_degisken_adi.kem
+P081	'=' bekleniyor (degisken degeri)	19083	2681	1	test/kural_korpus/P081_parse_degisken_1.kem
+P082	';' bekleniyor	19084	2683	1	tests/editor/ornekler/sinir.kem
+P090	';' bekleniyor	19085	2671	1	test/c_mirasi/lsp_817_test_incremental_ekleme.kem
+P100	';' bekleniyor	19086	2692	1	test/check_korpus/tc48_51_atama_nv.kem
+P101	';' bekleniyor	19087	2695	1	test/kural_korpus/P101_parse_ifade_veya_atama_1.kem
+P110	')' bekleniyor	19088	2493	1	test/lex_korpus/m1_04_yapi.kem
+P120	alan adi bekleniyor	19089	2561	1	test/check_korpus/tc48_85_ifade_nokta_ad.kem
+P121	']' bekleniyor	19090	2567	1	test/check_korpus/tc48_86_ifade_indeks_sag.kem
+P122	cagri argumanlari icin ')' bekleniyor	19091	2585	1	test/kural_korpus/P122_parse_sonek_1.kem
+P123	yol devami bekleniyor	19092	2604	1	test/kural_korpus/P123_parse_sonek_1.kem
+P124	nitelikli tip adi bekleniyor (modul::Tip)	19093	2164	1	test/check_korpus/tc79_29_yol_ad.kem
+P125	turbofish '::<..>' sonrasi '(' bekleniyor (yalniz islev cagrisi)	19094	2596	1	test/kural_korpus/P125_parse_sonek_1.kem
+P130	sozdizimi: alan adi bekleniyor / kullan(...) icin '(' bekleniyor	19095	2221,2458	2	test/check_korpus/tc48_78_ifade_kullan_sol.kem
+P131	sozdizimi: alan icin ':' bekleniyor / kullan(...) icin ')' bekleniyor	19096	2222,2460	2	test/check_korpus/tc48_89_ifade_yapi_iki_nokta.kem
+P132	sozdizimi: yapi olusturmasinda '}' bekleniyor / imha(...) icin '(' bekleniyor	19097	2229,2465	2	test/check_korpus/tc48_90_ifade_yapi_sag_suslu.kem
+P133	imha(...) icin ')' bekleniyor	19098	2467	1	test/check_korpus/tc48_81_ifade_imha_sag.kem
+P140	lambda kapanis '|' bekleniyor	19099	2395	1	test/check_korpus/tc48_91_ifade_lambda_kapanis.kem
+P150	sozdizimi: dizide ']' bekleniyor / delege/geri_al icin '(' bekleniyor	19100	2246,2474	2	test/check_korpus/tc48_82_ifade_geri_al_sol.kem
+P151	delege/geri_al icin ')' bekleniyor	19101	2487	1	test/kural_korpus/P151_parse_birincil_1.kem
+P200	sozdizimi: ozellik adi bekleniyor / degisken adi bekleniyor (icin dongusu)	19102	2723,3990	2	test/c_mirasi/lexer_38_ozellik.kem
+P201	sozdizimi: ozellik govdesi icin '{' bekleniyor / ':' bekleniyor (icin dongusu)	19103	2724,3996	2	test/check_korpus/tc48_27_ozellik_sol_suslu.kem
+P202	ozellik govdesinde 'islev' bekleniyor	19104	4022	1	test/check_korpus/tc48_25_ozellik_govde_uye.kem
+P203	ozellik govde sonu '}' bekleniyor	19105	4025	1	test/check_korpus/tc48_28_ozellik_sag_suslu.kem
+P210	sozdizimi: uygula govdesi icin '{' bekleniyor / yapici deseninde ')' bekleniyor	19106	2839,4061	2	test/check_korpus/tc48_31_uygula_sol_suslu.kem
+P211	sozdizimi: uygula govdesinde 'islev' bekleniyor / desen bekleniyor	19107	2852,4076	2	test/kural_korpus/P211_parse_desen_1.kem
+P212	sozdizimi: uygula govde sonu '}' bekleniyor / Cesit::Varyant deseninde varyant adi bekleniyor	19108	2765,4079	2	test/check_korpus/tc48_32_uygula_sag_suslu.kem
+P213	Cesit::V payload deseninde ')' bekleniyor	19109	2790	1	test/check_korpus/tc48_62_desen_cesit_payload_paren.kem
+P214	yapi deseninde alan adi bekleniyor	19110	2809	1	test/check_korpus/tc48_63_desen_yapi_alan.kem
+P215	yapi deseninde '}' bekleniyor	19111	2814	1	test/check_korpus/tc48_64_desen_yapi_suslu.kem
+P220	Eşleşme kolunda desenden sonra '=>' yazın.	19112	1926,2858,19233	1	docs/drivers/codex123/T123_3_p220.kem
+P221	esles kolu sonunda ';' bekleniyor	19113	2864	1	test/check_korpus/tc48_19_esles_kol_noktali.kem
+P230	esles govdesi icin '{' bekleniyor	19114	2874	1	test/check_korpus/tc48_55_esles_sol_suslu.kem
+P231	esles sonunda '}' bekleniyor	19115	2890	1	test/check_korpus/tc48_56_esles_sag_suslu.kem
+P240	aciklama adi bekleniyor	19116	2734	1	test/kural_korpus/P240_parse_guvensiz_1.kem
+P241	':' bekleniyor	19117	2735	1	test/check_korpus/tc48_58_guvensiz_etiket_iki_nokta.kem
+P242	metin literali bekleniyor	19118	2736	1	test/kural_korpus/P242_parse_guvensiz_1.kem
+P243	guvensiz aciklamasinda ']' bekleniyor	19119	2737	1	test/check_korpus/tc48_60_guvensiz_etiket_koseli.kem
+P260	sozdizimi: satirici_asm govdesi icin '{' bekleniyor / satirici_asm sonunda '}' bekleniyor	19120	3361,3476	2	test/check_korpus/tc80_01_asm_sol_suslu.kem
+P261	sozdizimi: mimari adi bekleniyor (x86_64/arm64) / bilinmeyen satirici_asm clause'u (mimari/sablon/cikti/girdi/bozulan/cevrim)	19121	3388,3472	2	test/check_korpus/tc80_16_asm_cikti_alan_kesik.kem
+P262	':' bekleniyor	19122	3381,3391,3400	1	test/check_korpus/tc80_02_asm_mimari_iki_nokta.kem
+P263	sozdizimi: metin literali bekleniyor	19123	2927,3396,3449,3460,3469	2	test/kural_korpus/P263_parse_satirici_asm_3.kem
+P264	sozdizimi: '(' bekleniyor / ')' bekleniyor	19124	3413,3418,3447,3453,3456,3458,3464,3467	3	test/kural_korpus/P264_parse_satirici_asm_3.kem
+P266	satirici_asm 'mimari:' clause'u zorunlu (arch-tag)	19125	3481	1	test/check_korpus/tc80_03_asm_mimari_sayi.kem
+P267	satirici_asm 'sablon:' clause'u zorunlu	19126	3482	1	test/kural_korpus/P267_parse_satirici_asm_1.kem
+P268	cevrim icin negatif olmayan tam sayi literali bekleniyor	19127	3409	1	test/check_korpus/tc80_09_asm_cevrim_2_63.kem
+P269	sozdizimi: cikti hedefi '&degisken_adi' bekleniyor / cikti hedefinde alan adi bekleniyor	19128	3420,3426,3440	3	test/kural_korpus/P269_parse_satirici_asm_3.kem
+P310	secimlik<...> icin '<' bekleniyor	19129	2102	1	test/check_korpus/tc79_11_secimlik_kucuk.kem
+P311	secimlik<...> icin '>' bekleniyor	19130	2102	1	test/check_korpus/tc79_12_secimlik_buyuk.kem
+P312	sonuc<...> icin '<' bekleniyor	19131	2106	1	test/check_korpus/tc79_13_sonuc_kucuk.kem
+P313	',' bekleniyor (sonuc<T,H>)	19132	2108	1	test/check_korpus/tc79_14_sonuc_virgul.kem
+P314	sonuc<...> icin '>' bekleniyor	19133	2110	1	test/check_korpus/tc79_15_sonuc_buyuk.kem
+P315	islev tipinde '(' bekleniyor	19134	2128	1	test/check_korpus/tc79_20_islev_sol.kem
+P316	islev tipinde ')' bekleniyor	19135	2141	1	test/check_korpus/tc79_21_islev_sag.kem
+P317	islev tipinde '->' bekleniyor	19136	2142	1	test/check_korpus/tc79_22_islev_ok.kem
+P318	tip argumani listesi bos olamaz (en az bir tip yazin)	19137	2039,2045	2	test/check_korpus/tc79_26_dizi_bos.kem
+P318b	Dizi<T> tam olarak bir tip argumani gerektirir	19138	2175	1	test/check_korpus/tc79_25_dizi_iki_arg.kem
+P319	Tip argümanlarını '>' ile kapatın.	19139	1924,2056,19234	1	docs/drivers/codex123/T123_3_p319.kem
+P330	tekkez<...> icin '<' bekleniyor	19140	2097	1	test/kural_korpus/P330_parse_tip_1.kem
+P331	tekkez<...> icin '>' bekleniyor	19141	2097	1	test/kural_korpus/P331_parse_tip_1.kem
+P340	sabitsure<...> icin '<' bekleniyor	19142	2098	1	test/check_korpus/tc79_03_sabitsure_kucuk.kem
+P341	sabitsure<...> icin '>' bekleniyor	19143	2098	1	test/check_korpus/tc79_04_sabitsure_buyuk.kem
+P350	sozdizimi: yetki<...> icin '<' bekleniyor / cesit adi bekleniyor	19144	2101,3705	2	test/check_korpus/tc79_09_yetki_kucuk.kem
+P351	sozdizimi: yetki<...> icin '>' bekleniyor / cesit govdesi icin '{' bekleniyor	19145	2101,3708	2	test/check_korpus/tc48_46_cesit_sol_suslu.kem
+P352	sozdizimi: vektor<T, N> icin '<' bekleniyor / cesit varyant adi bekleniyor	19146	2117,3723	2	test/kural_korpus/P352_parse_cesit_1.kem
+P353	',' bekleniyor (vektor<T, N>)	19147	2119	1	test/check_korpus/tc79_17_vektor_virgul.kem
+P354	sozdizimi: vektor<T, N> ikinci argumani compile-time tamsayi literal olmali / cesit varyant payload'unda ')' bekleniyor	19148	2121,3747	2	test/kural_korpus/P354_parse_cesit_1.kem
+P355	sozdizimi: vektor<...> icin '>' bekleniyor / cesit sonunda '}' bekleniyor	19149	2122,3778	2	test/check_korpus/tc48_48_cesit_sag_suslu.kem
+P360	gorev<...> icin '<' bekleniyor	19150	2099	1	test/kural_korpus/P360_parse_tip_1.kem
+P361	gorev<...> icin '>' bekleniyor	19151	2099	1	test/kural_korpus/P361_parse_tip_1.kem
+P362	kanal<...> icin '<' bekleniyor	19152	2100	1	test/check_korpus/tc79_07_kanal_kucuk.kem
+P363	kanal<...> icin '>' bekleniyor	19153	2100	1	test/check_korpus/tc79_08_kanal_buyuk.kem
+RT001	gercekzamanli islevde bellek tahsisi	19154	38207	2	test/gomulu_korpus/wcet_4b56354174.kem
+RT002	gercekzamanli islevde sinirsiz dongu	19155	38219	2	test/gomulu_korpus/wcet_03827857a0.kem
+RT003	gercekzamanli islevde ozyineleme	19156	38241,38244,38280,38311	2	test/rt_korpus/ozyineleme.kem
+RT004	gercekzamanli islev govdesinde non-realtime cagri	19157	30137,33857,38250	1	test/gomulu_korpus/wcet_74b1fb19a4.kem
+RT005	gercekzamanli cagrinin suresi hesaplanamiyor	19158	32550,38251,38286,38305	3	test/gomulu_korpus/wcet_105fecc392.kem
+RT006	'gerçekzamanlı' modifier iki kez yazılmış	19159	3562	1	test/gomulu_korpus/wcet_34f339eeba.kem
+RT007	gercekzamanli govdede satirici_asm acik 'cevrim:' anotasyonu ister (opak maliyet 0 sayilamaz)	19160	38215	1	test/rt_korpus/asm_arm64_yok.kem
+T001	tip uyumsuz	19161	19217,20194,20202,20204,20212,20217,20237,20238,20253,21096,21106,21120,21121,21122,21132,21797,21816,21906,21936,21970,23948,25003,25027,25056,25064,25480,25486,25495,25577,25580,27181,28606,28607,28944,30078,30104,30136,30418,33193,33208,33306,33313,33317,33409,33415,33426,33434,33518,33526,33534,33536	25	test/gomulu_korpus/parser_995fa3ee22.kem
+T002	Ad bu kapsamda tanımlı değil	19162	25969,27460,27819,27826,28634,28638,32799,32883,33131,33132,33135,33139,33445,37698	8	test/gomulu_korpus/parser_ac83bcbb1c.kem
+T003	sayisal tip gerekir	19163	25358,25544,30135	6	test/gomulu_korpus/tip_kontrol_d2778c60c8.kem
+T004	mantiksal tip gerekir	19164	25513,25562	2	test/gomulu_korpus/tip_kontrol_52e40aab34.kem
+T005	indeks tamsayi olmali	19165	28675,28685	1	test/c_mirasi/tip_kontrol_531_indeks_idx_uyumsuz.kem
+T006	cagri icin islev tipi gerek	19166	25969,28592,28620,28627,28643,28656,33225	1	test/kural_korpus/T006_kontrol_dugum_ic_1.kem
+T007	Bu alıcıda alana erişilemiyor. Alıcının tipini denetleyin.	19167	19234,25970,25980,28554,28557,28558,28561,28562,33221	1	docs/drivers/codex123/T123_3_alan.kem
+T008	indeksleme dizi tipi gerek	19168	28679,28682,28683	1	test/c_mirasi/tip_kontrol_519_indeks_dizi_degil.kem
+T009	alan bulunamadi	19169	25970,28539,30299,33218	2	test/c_mirasi/tip_kontrol_482_erisim_alan_yok.kem
+T010	cagri arguman sayisi uyumsuz	19170	20094,21030,21836,25969,28596,33178,33180	11	test/gomulu_korpus/tip_kontrol_3228965f30.kem
+T011	bilinmeyen tip	19171	26253,26255,26266,26276,26281,36137	3	test/gomulu_korpus/tip_kontrol_5155bea7c7.kem
+T012	yapi alanlarinin hepsi verilmeli	19173	30321,33568	2	test/c_mirasi/tip_kontrol_568_yapi_olustur_alan_eksik.kem
+T013	dizi elemanlari farkli tipte	19174	28384,28410,28412,28414,28428,28446,28456,28475,28483,28491,28510,28512,28514,28515	2	test/gomulu_korpus/tip_kontrol_011e316f78.kem
+T014	tip cikarsanamaz (tip belirtin)	19175	20262,21062,27829,28396,32699,32891,32952,32992,33779	1	test/gomulu_korpus/parser_995fa3ee22.kem
+T015	lambda parametre tip annotasyonu gerek	19177		1	üretici yok
+T016	modul bulunamadi	19178	26254,27806,27809,27834	2	test/gomulu_korpus/parser_53b0c53384.kem
+T017	yapida bilinmeyen alan	19179	33468	1	test/c_mirasi/tip_kontrol_581_yapi_olustur_alan_yok.kem
+T020	ver tipi islev donus tipi ile uyumsuz	19180	25213,25229,25259,25262,25268,25286,25290,25294,33834	2	test/gomulu_korpus/parser_8c3ff6b46e.kem
+T021	kosul mantiksal olmali	19181	25304,25308	2	test/gomulu_korpus/tip_kontrol_8cc4d66674.kem
+T022	gecersiz atama hedefi (yazilabilir bir ad, alan ya da eleman gerekir)	19182	21044,25593,25597,27462,32492,33349,33359,33362,33364	6	test/gomulu_korpus/tip_kontrol_22e1ec03e5.kem
+T023	ver islev govdesi disinda	19183		1	üretici yok
+T024	ad cakismasi	19184	4639,26547,26561,26686,32639,33075,33939,34183,35241,35519,35609,37662,37707	12	test/gomulu_korpus/tip_kontrol_06448271d8.kem
+T026	tip tanimi cakismasi	19185	35518,35532,35533	2	test/gomulu_korpus/tip_kontrol_58f5a326f2.kem
+T027	icin koleksiyonu Dizi<T> olmali	19186	28567,28568,28570	1	test/gomulu_korpus/tip_kontrol_5e9390fcc3.kem
+T028	bit ve kaydirma islecleri tamsayi ister	19187	21796,21824,25528,25553,30138	8	test/gomulu_korpus/tip_kontrol_b8cb19801f.kem
+T030	tip argumani bound'u karsilamiyor (uygula bildirimi yok)	19188	26391	2	test/gomulu_korpus/tip_kontrol_d8974e00fe.kem
+T031	bilinmeyen ozellik (bound olarak)	19189	19232,26390,26555,26689,38385	2	test/gomulu_korpus/parser_47b3d7144f.kem
+T040	Modül yüklenemedi	19190	19243,19334,37675,37676,37721,38837	2	test/gomulu_korpus/parser_581b85ed6d.kem
+T041	modul uyesi 'genel' degil	19191	27822,27828,36135,36137,37700	2	test/kural_korpus/T041_yol_gizliligi_2.kem
+T042	belirsiz ad: birden cok secili import ayni adi getirdi (nitelikli erisim kullanin: modul::ad)	19192	27798,32888	1	test/moduller/ana_son_parca_hata.kem
+T043	sayi literali hedef tipe sigmiyor	19193	22481,30053,30106	1	test/kural_korpus/T043_kontrol_dugum_ic_1.kem
+T044	turbofish tip argumani sayisi islevin generic parametre sayisiyla uyumsuz	19194	21403	1	test/moduller/ana_c27_turbofish_hata.kem
+T045	alan disariya kapali (genel degil)	19195	28536,30305,33474	1	test/kural_korpus/T045_kontrol_dugum_ic_1.kem
+T046	kullan: ayni modul yolu iki ayri dosyaya cozuluyor	19202	37321,37663,38812	1	test/kural_korpus/T046_kullan_yukle_hepsi_1.kem
+T047	donus tipi olan islevin sonuna 'ver' olmadan ulasilabiliyor	19196	25996,33723,35252	1	test/kural_korpus/T047_kontrol_dugum_ic_1.kem
+T048	tip argumani sayisi bildirimle uyusmuyor	19172	26256,26268,26283,34149,35291	1	test/kural_korpus/T048_t011_kontrol_1.kem
+T049	uygula ozelligin imzasina uymuyor (eksik ya da fazla metot, farkli alici, parametre, donus)	19197	26576,26577,26584	1	test/kural_korpus/T049_uygunluk_kontrol_1.kem
+T050	tip kendini sonsuz kez iceriyor: boyu (arada Dizi<..> ya da & olmali) ya da gereken generic ornek sayisi sinirsiz	19198	34033,34112	1	test/check_korpus/tc201_01_buyuyen_cesit_red.kem
+T051	İçe aktarma giriş dosyasına dönüyor. Ortak tanımları ayrı bir modüle taşıyın	19199	37322,37666	1	docs/drivers/codex123/T123_1_dongu.kem
+T052	cesit en cok 256 varyant bildirebilir	19200	34196	1	test/moduller/ana_d1098_hata.kem
+T053	bu tipin degerleri == ve != ile karsilastirilamaz	19201	25431,30134	1	docs/drivers/codex123/T123_5_eksiktip.kem
+V001	vektor elemani sayisal ya da mantiksal olmali	19203	21543,21619,21923,21958,21961,30133	2	test/gomulu_korpus/simd_0ec232fad2.kem
+V002	vektor<T, N> tipinde N {2,4,8,16,32,64} setinde olmali	19204	21544	1	test/gomulu_korpus/simd_00440bef53.kem
+V003	vektor operandlarinin tipi ve lane sayisi esit olmali	19205	21642,21984	5	test/gomulu_korpus/simd_a5d19765fe.kem
+V004	vektor ile skaler karma operasyon V1'de yasak — vektor_doldur(s) ile explicit broadcast kullan	19206	21641	1	test/gomulu_korpus/simd_684f8d1445.kem
+V005	kesirli vektor uzerinde % yasak (FP modulo undefined)	19207	21643	1	test/gomulu_korpus/simd_e17c78834e.kem
+V006	kesirli vektor uzerinde bit operatoru yasak	19208	21640	1	test/kural_korpus/V006_vek_ikili_kontrol_1.kem
+V009	vektor indirgeme cagrisi gecersiz	19209	21945,21975,21977,21978	9	test/kural_korpus/V009_vek_cagri_kontrol_2.kem
+V010	vektor_sec maske ve iki esit vektor ister	19211	21949,21989,21990,21991,21992	3	test/kural_korpus/V010_vek_cagri_kontrol_1.kem
+V011	vektor_yukle serit sayisini baglamdan alir: hedefin tipi vektor<T, N> olarak yazili olmali	19210	21934	1	test/check_korpus/tc159_02_vektor_yukle_baglam.kem
+V020	vektor cagrisi argumanlari gecersiz	19212	21905,21914,21921,21931,21946,21948,21950,21951,21968	9	test/kural_korpus/V020_vek_indis_hatali_1.kem
