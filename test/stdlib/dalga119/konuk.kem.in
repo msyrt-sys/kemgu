@@ -1,0 +1,44 @@
+// Hedefler yalnız bu konuğa ait. CRLF, son satır, gömülü NUL ve kopya.
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
+    değişken yol = "/ram/g119";
+    değişken hedef = "/ram/h119";
+    değişken veri: Dizi<dtam8> = [97,13,10,98,0,255];
+    eşleş ikili_yaz(yol, veri) {
+        hata(e) => { eğer e == "dosya acilamadi" { ver 11; } ver 1; }
+        tamam(n) => { eğer n != 6 { ver 2; } }
+    }
+    eşleş kopyala(yol, hedef) {
+        hata(e) => { ver 3; }
+        tamam(n) => { eğer n != 6 { ver 4; } }
+    }
+    eşleş ikili_oku(hedef) {
+        hata(e) => { ver 5; }
+        tamam(v) => {
+            eğer dizi_boyut(v) != 6 { ver 6; }
+            değişken i = 0;
+            iken i < 6 {
+                eğer v[i] != veri[i] { ver 7; }
+                i = i + 1;
+            }
+        }
+    }
+    eşleş ac(hedef, "okuma") {
+        hata(e) => { ver 8; }
+        tamam(d) => {
+            eşleş satir_oku(d) {
+                hata(e) => { ver 9; }
+                tamam(o) => {
+                    değişken iyi = yanlış;
+                    eşleş o.satir { değer(s) => { iyi = s == "a"; } hiç => {} }
+                    değişken g = o.d;
+                    imha(o);
+                    eşleş satir_oku(g) {
+                        hata(e) => { eğer iyi ve e == "satirda NUL bayti var" { ver 42; } }
+                        tamam(t) => { değişken son = t.d; imha(t); kapat(son); }
+                    }
+                }
+            }
+        }
+    }
+    ver 10;
+}

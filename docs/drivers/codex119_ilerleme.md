@@ -27,3 +27,9 @@ en çok -j2 ile koştum. Sürücü eklerini gerektiren hedeflerde
   dizin, izinsiz dosya ve /dev/full. İlk CR sabotajını stdout normalleştirmesi
   gizledi. Yalnız konak satır sonu dönüştürülünce CR, NUL, kısa yazma,
   okumayı ilk blokta kesme ve boşaltma hatasını yutma değişiklikleri reddedildi.
+
+## B · konuk, 14.46
+
+- Yerel entegre/113 birleştirildi. 117 çalışma zamanıyla tests/drivers/dosya119.py
+  ARM64 ve x86_64 QEMU'da sırayla geçti (42, 42). Doğrudan bağlamada eksik
+  yardımcılar ve test uyarlaması bulgularda. Komut iki Makefile ile qemu-dosya119.

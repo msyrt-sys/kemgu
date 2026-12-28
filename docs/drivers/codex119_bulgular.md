@@ -68,3 +68,24 @@ kendi kopyala işlevleri ayrı. Doğrudan kullanım sonuçları aşağıda.
   olcum113.py yazma örneği 1037 döndürdü, iki hedef de girdiyle aynı.
   belgeler/stdlib/dosya.md satır döngüsü ve kopyalama parçalarının davranışı
   dene.kem.in ile sınandı.
+
+Belgeden alınan satir_say gövdesi ve kopyala ifadesi ayrı bir denemede de
+çalıştırıldı. Her iki sürümde 3 satır, 7 bayt ve aynı yedek (a, CR, LF, LF, son).
+test/bare_metal içindeki satir_oku işlevleri C UART okuyucuları.
+
+### KEMGU-OS bağlama sınırı
+
+Dalga 117'yi içeren e4c070e5 ile doğrudan ELF bağlantısında ld.lld dört eksik
+simge bildirdi. kdl_dosya_var_mi için mevcut kullanıcı aracı gövdesini aldım.
+117 parça yazmasını çağrı içinde tamamlıyor. Yalnız test kopyasındaki bosalt_kapat
+için kdl_dosya_yaz ile boş metin göndermek yerine sıfır baytlık parça yazdım.
+kdl_dosya_dizin_listele ve kdl_metin_gecerli olmadığı için test kopyasında dizin
+listeleme hata döndürüyor. Konukta bu yol sınanmadı. Dört hedef işlevin gövdeleri
+ve Dalga 117 çalışma zamanı aynı kaldı. Bağımsız stdlib modülünü uyarlamasız
+bağlamak için bu dört simge çalışma zamanında tamamlanmalı. Bu bir bağlama eksiği.
+Derleyici kusuru saptanmadı.
+
+ARM'da ek RAM diski olmayan ilk denemede /ram yazması 1 döndürdü. Kalıcı
+deney, konuğa özel FAT imajında ARM için /ev, x86 için /diskler/usb0p2
+kullanıyor. Dört işlev altı baytlık a, CR, LF, b, NUL, 255 örneğinde yazma
+ve kopya uzunluğu, her bayt, ilk satır ve ikinci satırın NUL hatası ile sınandı.
