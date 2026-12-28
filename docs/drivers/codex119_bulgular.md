@@ -89,3 +89,82 @@ ARM'da ek RAM diski olmayan ilk denemede /ram yazması 1 döndürdü. Kalıcı
 deney, konuğa özel FAT imajında ARM için /ev, x86 için /diskler/usb0p2
 kullanıyor. Dört işlev altı baytlık a, CR, LF, b, NUL, 255 örneğinde yazma
 ve kopya uzunluğu, her bayt, ilk satır ve ikinci satırın NUL hatası ile sınandı.
+
+## C · Derleme süresi
+
+Aynı çekirdekte sırayla yeni/tohum ve tohum/yeni, ardından sabit iş birimi
+çalışır. Her süreç için /usr/bin/time %U kullanılır. taskset ile 0-19 maskesi
+verildiğinde hızlı 0xd85 (5–9, 15–19), yalnız 0-4,10-14 verildiğinde 0xd87
+seçildi. Her çiftte işlemci aynı, çiftler arasında aynı türden bir sonraki
+işlemciye geçilir. Kısa sentetik girdilerde %U'nun yüzde bir saniyelik çözünürlüğü
+yetmediği için 20000/5000 ölçek ve mutlak felaket kontrolleri korunuyor.
+
+Yeni/tohum kararında üç sayının ortancası alınır. Bunlar en küçük sürelerin
+oranı, ardışık çiftlerin oranlarının ortancası ve her iki sıranın toplamları
+üzerinden hesaplanan oranların ortancasıdır. Sınıra yakın değerlerde 10 çiftten
+20 ve gerekirse 25 çifte çıkılır. İlk denemede üç kestirimin ikisini sıra
+başına minimumdan almak yükte %15 ek işi --llvm'de 1,067 gösterdi ve kaçırdı.
+Son sürümde eski hatayı temsil eden iki aykırı minimumla öz sınama var.
+
+Sabit iş birimi ve 3,236 / 1,817 referansları değişmedi. Küçük iş birimi
+önbelleğe sığıyor. Aynı kabuk girdisindeki ortak yavaşlamayı yalnız
+sure_taban.json içindeki SHA-256 ile birebir uyuşan kurucu ile düzeltiyoruz.
+Kurucunun iş birimine oranı referansı aşınca ürün oranını aynı katsayıya
+bölüyoruz. Ham değerler de raporda kalır. Bu ikilide yeni/tohum eşiği
+eşit süreyle %15 artışın orta noktası 1,075. Başka bir ikilide düzeltme
+uygulanmaz ve eski eşikler geçerlidir. Bu nedenle tohum ya da araç zinciri
+değişince yük altında yeniden ölçüm gerekir. Otomatik taban yenileme yok.
+
+Deney için test/olcum/derleme_harness.sh ile aynı UEFI_YALNIZ_DERLE=1
+kabuk girdisi, ardından
+`KEMGU_OLCUM_AYRINTI=1 python3 -B test/olcum/deney119.py <comb.kem> --yuk N`.
+yavas119.c gerçek derleyiciyi çalıştırır, wait4 ile kullanıcı süresini ölçer
+ve bunun %15'i kadar ek kullanıcı CPU zamanı tüketir. Çıkış hatasını korur.
+Süre çarpımı veya uyutma yok. Yük üreticisi yalnız kendi çocuklarını sonlandırır.
+
+İlk dört satır 97dbe635 kabuk girdisiyle. Son dört satır e4c070e5 ile
+üretilen, kapının kullandığı comb.kem ile bayt bayt aynı girdide.
+
+| Ek süreç | Sistem yükü, başlangıç → son | İkili | --llvm | --check | Karar |
+|---:|---|---|---:|---:|---|
+| 12 | 41,19 → 40,81 | ürün | 0,942 | 1,000 | geçti |
+| 12 | 40,81 → 46,16 | %15 ek iş | 1,125 | 1,180 | ikisi de ret |
+| 0 | 46,16 → 38,33 | ürün | 1,011 | 1,023 | geçti |
+| 0 | 38,33 → 33,68 | %15 ek iş | 1,135 | 1,137 | ikisi de ret |
+| 0 | 32,80 → 31,61 | ürün | 1,010 | 0,977 | geçti |
+| 0 | 31,61 → 28,74 | %15 ek iş | 1,133 | 1,136 | ikisi de ret |
+| 12 | 28,52 → 48,21 | ürün | 1,017 | 1,000 | geçti |
+| 12 | 48,20 → 41,99 | %15 ek iş | 1,122 | 1,186 | ikisi de ret |
+
+Son koşumda temiz --llvm iş birimi 4,000, kurucu da 4,000 ölçüldü.
+Ortak etki çıkarılınca karar 3,236 oldu. Sabotajda düzeltme sonrası 3,572
+eski sınırın altında kaldı, ama eşleştirilmiş 1,122 oranı yavaşlamayı yakaladı.
+
+Son sürümde hücre başına on çift. Makinenin bir dakikalık yük ortalaması
+önceki dakikayı da içeriyor. Diğer işlere müdahale edilmedi. Mutlak yük 0
+koşulu bu makinede gözlenmedi. Sabit ikilinin kimliği değiştiğinde yeniden
+ölçüm yapılmadan düzeltme uygulanmadığı ayrı öz sınamada doğrulandı.
+
+### --check bellek sınırı
+
+İlk tam derleme kapısında süre ve ölçek geçti. Ürün ve kurucu 97.696 KiB ile
+90.000 KiB sınırını aştı. Bu yüzden girdi değişimini ayrıca ölçtüm. Aynı
+build/codegen, aynı güncel içe aktarma ağacı, aynı x86_heap_bagla.py ve
+`/usr/bin/time -f %M build/codegen --check --mimari x86_64-none <comb.kem>`.
+Yalnız bm_x86_uefi_harness.sh içindeki birleştirilen .kem dosyalarını git show
+ile ilgili sürümden alıp build altında birleştirdim.
+
+| Girdi | Tepe RSS (KiB) |
+|---|---:|
+| 9de0d98e (90.000 sınırının konduğu sürüm) | 88.608 |
+| 41927ef8 öncesi | 89.376 |
+| 41927ef8 (kem_os_betik ayrı modül) | 97.376 |
+| 97dbe635 (Dalga 119 öncesi) | 97.696 |
+| e4c070e5 (117 dahil) | 97.696 |
+
+Son girdide sadece kem_os_betik içe aktarımının yerine aynı modül gövdesini
+koyunca ardışık çiftler 97.696 / 89.536 ve 97.744 / 89.536 KiB verdi.
+Asıl kapıda modül ayrı kalıyor. Eşik konduğundan beri fark 9.088 KiB.
+Yalnız kabuk_check için 9.000 KiB ekleyip tavanı 99.000 KiB yaptım.
+Önceki pay 1.392, yeni pay 1.304 KiB. Tohuma göre 1,25 kat, --llvm
+ve sentetik RSS sınırları korunuyor. Bu deneyde derleyici kodu değişmedi.

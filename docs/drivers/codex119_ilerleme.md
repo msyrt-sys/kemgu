@@ -33,3 +33,18 @@ en çok -j2 ile koştum. Sürücü eklerini gerektiren hedeflerde
 - Yerel entegre/113 birleştirildi. 117 çalışma zamanıyla tests/drivers/dosya119.py
   ARM64 ve x86_64 QEMU'da sırayla geçti (42, 42). Doğrudan bağlamada eksik
   yardımcılar ve test uyarlaması bulgularda. Komut iki Makefile ile qemu-dosya119.
+
+## C · 15.06
+
+- 0 ve 12 ek süreçle hem ilk hem birleşmiş kabuk girdisinde ürün geçti.
+  --llvm ve --check için %15 ek kullanıcı CPU işi iki yükte de reddedildi.
+  Son girdiyle 12 ek süreçte yeni/tohum 1,017 ve 1,000 iken sabotaj
+  1,122 ve 1,186 verdi. Mutlak boş makine ölçülemedi. Bir dakikalık yük
+  ortalamaları ve ilk denemede kaçan sabotaj bulgularda.
+- İlk calistir_derleme_olcum çalışmasında ürün ve tohum bellek sınırını
+  aştı. 41927ef8 öncesi/sonrası ve modülü tekrar gömme deneyiyle
+  fark ayrıldı. Sadece --check RSS tavanı 90.000 → 99.000 KiB.
+- Seçici yine test_tumu önerdi. Paralel koşum kuralı gereği çalıştırılmadı.
+- make -j1 calistir_derleme_olcum geçti. Yük 39,62, yeni/tohum
+  1,023 ve 1,031. İş birimi 4,500 → 3,318 ve 2,421 → 1,944.
+  Ölçek 3,72 ve 3,73. --check 97.184 KiB, --llvm 119.380 KiB.
