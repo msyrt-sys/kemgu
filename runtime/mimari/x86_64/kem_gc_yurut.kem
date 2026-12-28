@@ -254,7 +254,7 @@ setc $1"# çıktı("=&r",&v) çıktı("=q",&ok) bozulan("~{cc}") }
 çıplak işlev kdl_metin_kesirli(s: *tam8) -> kesirli64 { ver ks_metin_kesirli(s); }
 
 çıplak işlev kdl_kesirli_metin(x: kesirli64) -> *tam8 {
-    ver kdl_kesirli_metin_r(kdl_global_bolge_al(),x);
+    ver kem_kesirli_metin_b(kdl_global_bolge_al(),x);
 }
 
 çıplak işlev kdl_ondalik_bicimle(s: *tam8) -> *tam8 {

@@ -32,3 +32,9 @@ yalnız bölüm ve teslim kapıları çalıştırılır. Ayrı bir ek havuz beli
   yalnız RDRAND, yalnız RDSEED ve ARM cortex-a72, max geçti.
   Her olumlu kipte dokuz okuma aynı kalmadı. Bu bir entropi ölçümü değildir.
   İki olumsuz kipte birebir Türkçe panik. Seçici yine tam takım istedi.
+- D7 · Konak ve Python json çıktısı 62 bayt. Taze disklerde ARM64 KVM
+  ve x86_64 UEFI TCG kullanıcı ELF'leri rc=0. QEMU sonrasında bağımsız FAT
+  okuması 62/62 eşit. ARM çekirdek kapısı ve UEFI derlemesi geçti.
+  Normal giriş için _r yerine ortak _b kullanıldı. Böylece izin listesinde
+  olmayan _r ELF'e taşınmadı. Kullanıcı ELF'i için ayrı tarif ve donanım
+  FP etkin, üretim surec_elf.py değişmedi.

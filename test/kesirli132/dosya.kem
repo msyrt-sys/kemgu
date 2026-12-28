@@ -1,0 +1,28 @@
+// Konak ve kullanıcı ELF'i aynı dosya yolunu ve hata kodlarını kullanır.
+işlev donustur(girdi: metin, cikti: metin) -> tam32 {
+    değişken f = dosya_ac(girdi,"okuma");
+    eğer değil dosya_gecerli(f) { ver 2; }
+    değişken d: Dizi<tam8> = dizi_olustur(0);
+    değişken c = dosya_bayt_oku(f);
+    iken c>=0 ve dizi_boyut(d)<65536 {
+        dizi_ekle(d,c olarak tam8);
+        c = dosya_bayt_oku(f);
+    }
+    dosya_kapat(f);
+    eğer c!= -1 { ver 3; }
+    değişken s = isle(metin_baytlardan(d,0,dizi_boyut(d)));
+    değişken n = metin_uzunluk(s);
+    eğer n==0 { ver 4; }
+    değişken b: Dizi<dtam8> = dizi_olustur(n);
+    değişken i = 0;
+    iken i<n {
+        dizi_ekle(b,metin_bayt(s,i) olarak dtam8);
+        i = i+1;
+    }
+    değişken g = dosya_ac(cikti,"yazma");
+    eğer değil dosya_gecerli(g) { ver 5; }
+    değişken yazilan = dosya_parca_yaz(g,b,0,n);
+    dosya_kapat(g);
+    eğer yazilan!=n { ver 6; }
+    ver 0;
+}

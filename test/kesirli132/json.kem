@@ -1,0 +1,38 @@
+kullan stdlib::json::{ JsonDeger, json_ayristir, json_ondalik_al, yaz };
+
+// Tek bir ondalık "fiyat" alanını güncelle. Diğer alanlar sırayla korunur.
+işlev isle(s: metin) -> metin {
+    eşleş json_ayristir(s) {
+        hata(e) => { ver ""; }
+        tamam(d) => {
+            eşleş d {
+                JsonDeger::Nesne(adlar, degerler) => {
+                    değişken bulundu = yanlış;
+                    değişken i = 0;
+                    iken i<dizi_boyut(adlar) {
+                        eğer metin_esit(adlar[i],"fiyat") {
+                            eğer bulundu { ver ""; }
+                            eşleş json_ondalik_al(degerler[i]) {
+                                hiç => { ver ""; }
+                                değer(x) => {
+                                    değişken yeni: JsonDeger = JsonDeger::Ondalik(x+0.125);
+                                    dizi_yaz(degerler,i,yeni);
+                                    bulundu = doğru;
+                                }
+                            }
+                        }
+                        i = i+1;
+                    }
+                    eğer bulundu { ver yaz(d); }
+                }
+                JsonDeger::Bos => { ver ""; }
+                JsonDeger::Metin(t) => { ver ""; }
+                JsonDeger::Sayi(n) => { ver ""; }
+                JsonDeger::Ondalik(v) => { ver ""; }
+                JsonDeger::Dizi(a) => { ver ""; }
+                JsonDeger::Mantik(m) => { ver ""; }
+            }
+        }
+    }
+    ver "";
+}

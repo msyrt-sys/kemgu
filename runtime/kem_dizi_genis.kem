@@ -293,6 +293,10 @@
 kullan runtime::kem_kesirli::{ ks_bicim, ks_bitleri, ks_metin_kesirli, ks_metin_kesirli_gecerli, ks_ondalik };
 
 çıplak işlev kdl_kesirli_metin_r(rho: *tam8, x: kesirli64) -> *tam8 {
+    ver kem_kesirli_metin_b(rho,x);
+}
+
+çıplak işlev kem_kesirli_metin_b(rho: *tam8, x: kesirli64) -> *tam8 {
     değişken r = rho;
     eğer (r olarak tam64)==0 { r = kdl_global_bolge_al(); }
     değişken p = kdl_bolge_ayir(r,40);

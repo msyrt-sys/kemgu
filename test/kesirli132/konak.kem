@@ -1,0 +1,4 @@
+işlev main() -> tam32 {
+    eğer arg_sayi()!=3 { ver 1; }
+    ver donustur(arg_al(1),arg_al(2));
+}
