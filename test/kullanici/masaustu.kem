@@ -6117,8 +6117,8 @@ işlev belge_satirlar_icerik(u: &değişken MasaTerminal,is: tam64) {
         eğer b.t.kirli { alt=metin_birlestir("* ",alt); }
         eğer metin_uzunluk(b.ileti)>0 { alt=b.ileti; }
         eğer b.girdi!=0 { alt=metin_birlestir(belge_girdi_etiketi(b.girdi),satir_metni(u.duzen)); }
-        eğer b.girdi==BELGE_DEGISTIR ve kag_esit(b.ileti,"1 veya 2 girin") {
-            alt=metin_birlestir("1 veya 2 girin: ",satir_metni(u.duzen));
+        eğer b.girdi==BELGE_DEGISTIR ve metin_uzunluk(b.ileti)>0 {
+            alt=metin_birlestir(metin_birlestir(b.ileti,": "),satir_metni(u.duzen));
         }
         eğer b.kapat_onay { alt="Kaydetmeden kapat? E/H"; }
         dosya_satir(u,alt,0,yuk-1,gen,TERM_ON,0x223249);
@@ -6178,7 +6178,10 @@ işlev belge_kaydet_goster(b: &değişken MasaBelge,is: tam64,hedef: metin) {
     }
     değilse eğer sonuc== -17 { b.ileti="Ad kullanımda. Ctrl+Shift+S"; }
     değilse eğer sonuc== -30 { b.ileti="Salt okunur. Ctrl+Shift+S"; }
-    değilse eğer sonuc== -28 { b.ileti="Yer açıp Ctrl+S ile kaydedin"; }
+    değilse eğer sonuc== -28 {
+        b.ileti="Yer açıp Ctrl+S ile kaydedin";
+        eğer yeni ve metin_uzunluk(once)>0 { b.ileti="Yer açıp Ctrl+Shift+S kullanın"; }
+    }
     değilse eğer sonuc== -12 { b.ileti="Bellek az. Pencere kapatın"; }
     değilse eğer sonuc== -2 { b.ileti="Dizini denetleyip kaydedin"; }
     değilse { b.ileti=metin_birlestir("Kaydetme hatası ",tam_metin(sonuc)); }
@@ -6442,7 +6445,7 @@ işlev belge_tus_icerik(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicod
     değişken b: MasaBelge=t.belge;
     değişken yaz: mantıksal=t.tur==MENU_DUZENLE;
     eğer b.girdi!=0 {
-        eğer kod==1 { b.girdi=0; satir_iptal(&değişken t.duzen); }
+        eğer kod==1 { b.girdi=0; b.ileti=""; satir_iptal(&değişken t.duzen); }
         değilse {
             eşleş satir_olay(&değişken t.duzen,term_tus(kod,unicode)) {
                 hiç=>{}

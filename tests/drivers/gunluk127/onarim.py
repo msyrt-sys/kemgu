@@ -5,12 +5,14 @@ import re
 KAYNAK = Path('test/kullanici/masaustu.kem')
 ORTAK = """
 kullan drivers::duzenle::islem::{du_goto,du_degistir_sinir,du_sonraki_eslesme,DuEslesme};
-kullan drivers::ortak::utf8::{utf8_coz};
+kullan drivers::ortak::utf8::{utf8_coz,utf8_kodla};
 yapı MasaBelge {
     t: DuTampon; gecmis: DuGecmis; yol: metin; ileti: metin; girdi: tam32;
     aranan: metin; yerine: metin; sec: tam32; katla: mantıksal;
 }
-yapı MasaTerminal { tur: tam32; belge: MasaBelge; }
+yapı MasaDosya { sec: tam32; ileti: metin; }
+yapı MasaTerminal { tur: tam32; belge: MasaBelge; dosya: MasaDosya; }
+işlev masa_ust(x: tam32,y: tam32) -> tam32 { eğer x>y { ver x; } ver y; }
 yapı Pencere { acik: mantıksal; kimlik: tam32; }
 yapı PencereMasa { pencereler: Dizi<Pencere>; }
 sabit MENU_DUZENLE: tam32=3;
@@ -54,16 +56,23 @@ işlev dene() -> tam32 {
     belge_girdi_uygula(&değişken b,"3","/ev",0);
     eğer b.girdi!=BELGE_DEGISTIR veya değil kag_esit(b.ileti,"1 veya 2 girin") { ver 7; }
     değişken m: PencereMasa=PencereMasa {pencereler:[Pencere {acik:yanlış,kimlik:1},Pencere {acik:doğru,kimlik:2}]};
-    değişken ts: Dizi<MasaTerminal> = [MasaTerminal {tur:3,belge:b},MasaTerminal {tur:3,belge:b}];
+    değişken t: MasaTerminal=MasaTerminal {tur:3,belge:b,dosya:MasaDosya {sec:-1,ileti:""}};
+    değişken ts: Dizi<MasaTerminal> = [t,t];
     eğer masa_kirli_bul(&m,ts)!=2 { ver 8; }
     b.girdi=0;
     kisayol(&değişken b,3,31);
     eğer b.girdi!=BELGE_KAYDET { ver 9; }
     belge_girdi_uygula(&değişken b,"dolu","/ev",0);
-    eğer değil b.t.kirli veya değil kag_esit(b.ileti,"Yer açıp Ctrl+S ile kaydedin") { ver 10; }
+    eğer değil b.t.kirli veya değil kag_esit(b.ileti,"Yer açıp Ctrl+Shift+S kullanın") { ver 10; }
     b.girdi=BELGE_KAYDET;
     belge_girdi_uygula(&değişken b,"yeni","/ev",0);
-    eğer b.t.kirli veya değil kag_esit(b.yol,"/ev/yeni") { ver 11; }
+    eğer b.t.kirli veya değil kag_esit(b.yol,"/ev/yeni") { ver 20; }
+    eğer değil kag_esit(isimsiz(),"İsimsiz · Ctrl+S Kaydet") { ver 11; }
+    secimsiz(&değişken t,63);
+    eğer değil kag_esit(t.dosya.ileti,"Önce oklarla bir dosya seçin") { ver 12; }
+    eğer değil kag_esit(ipucu(),"F4 Dizin F5 Kopya F6 Taşı F7 Çöp") { ver 13; }
+    eğer değil kag_esit(kuyruk("Kopyala hedefi: ",32,utf8_coz("123456789çiçekli.txt")),"56789çiçekli.txt") { ver 14; }
+    eğer değil kag_esit(program(-2),"Program bulunamadı. Yolu denetle") { ver 15; }
     ver 0;
 }
 """
@@ -79,6 +88,11 @@ BOZ = [
     ('p.acik ve masa_belge_kirli', 'yanlış ve masa_belge_kirli'),
     ('mod==3 ve kod==31', 'mod==2 ve kod==31'),
     ('sonuc== -28', 'sonuc== -29'),
+    ('İsimsiz · Ctrl+S Kaydet', 'İsimsiz'),
+    ('t.dosya.sec<0', 't.dosya.sec>0'),
+    ('F5 Kopya F6 Taşı', 'F5/F6'),
+    ('sutun-x', 'sutun-x+1'),
+    ('pid== -2', 'pid== -1'),
 ]
 
 
@@ -94,6 +108,18 @@ def onarim(bas):
     i = s.index('eğer yaz ve mod==3 ve kod==31')
     govde += ('işlev kisayol(b: &değişken MasaBelge,mod: tam64,kod: tam64) {'
               'değişken yaz: mantıksal=doğru; '+s[i:s.index('}', i)+1]+' }\n')
+    def satir(ara):
+        tek, = [x.strip() for x in s.splitlines() if ara in x]
+        return tek
+    govde += 'işlev isimsiz() -> metin { değişken alt: metin=""; '+satir('alt="İsimsiz')+' ver alt; }\n'
+    govde += 'işlev ipucu() -> metin { değişken alt: metin=""; '+satir('alt="F4 Dizin').replace('d.kurulu', 'doğru')+' ver alt; }\n'
+    i = s.index('eğer t.dosya.sec<0 ve (kod==28')
+    govde += 'işlev secimsiz(t: &değişken MasaTerminal,kod: tam64) -> metin {'+s[i:s.index('}', i)+1]+' ver ""; }\n'
+    i = s.index('değişken x: tam32=dizi_boyut(utf8_coz(alt))')
+    govde += 'işlev kuyruk(alt: metin,sutun: tam32,kodlar: Dizi<tam32>) -> metin {'+s[i:s.index('değişken kodlar:', i)]
+    govde += s[s.index('değişken i:', i):s.index('eğer x<sutun', i)]+'ver utf8_kodla(son); }\n'
+    govde += 'işlev program(pid: tam64) -> metin {'+satir('Program bulunamadı').split('değilse ')[1].replace('term_satir(t,','ver ').replace(');',';')+' ver ""; }\n'
+    adlar += ['isimsiz', 'ipucu', 'secimsiz', 'kuyruk', 'program']
     kod = bas.split('işlev ayni')[0]+ORTAK+sabit
     ana = 'işlev main() -> tam32 {\n'
     for no, (eski, yeni) in enumerate([('', ''), *BOZ]):
