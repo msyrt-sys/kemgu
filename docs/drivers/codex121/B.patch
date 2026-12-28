@@ -2,7 +2,7 @@
 +++ b/selfhost/codegen.kem
 @@ -13865,6 +13865,61 @@
  }
- 
+
 +// Döngü dışında tampon paylaşılmaz. İçeride yalnız sabit bir metni ekle ve sayacı ilerlet.
 +// İlk ekleme her zaman kopya alır. Alanın eski değerini tutan adlar bu yüzden korunur.
 +işlev ba_dugum(p: &değişken Ayr, n: tam32, k: tam32, adet: tam32) -> mantıksal {

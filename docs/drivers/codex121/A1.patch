@@ -48,7 +48,7 @@
 +    eğer (ar_dugum(p, kos, TK_IKILI, 2) ve metin_esit(dizi_al(p.a_deg, kos), "<") ve ar_dugum(p, blok, TK_BLOK, 2)) == yanlış { ver eski; }
 +    değişken alt = th_cocuk(p, kos, 0);
 +    değişken ust = th_cocuk(p, kos, 1);
-+    eğer (ar_sayi(p, alt) ve (ar_sayi(p, ust) veya ar_dugum(p, ust, TK_TAM, 0))) == yanlış { ver eski; }
++    eğer (ar_sayi(p, alt) ve (ar_sayi(p, ust) veya (ar_dugum(p, ust, TK_TAM, 0) ve (tamsayi_deger(dizi_al(p.a_deg, ust)) >= 0) ve (tamsayi_deger(dizi_al(p.a_deg, ust)) <= 2147483647)))) == yanlış { ver eski; }
 +    değişken i = dizi_al(p.a_deg, alt);
 +    değişken y = th_cocuk(p, blok, 0);
 +    değişken a = th_cocuk(p, blok, 1);

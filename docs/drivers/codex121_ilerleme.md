@@ -23,3 +23,12 @@ Tam takım ve QEMU çalıştırılmadı. Seçici her bölümde önce salt okunur
 - ASan iki tarafta alan, göze, kapanış ve 5 sınır örneğini geçti.
   Eski metni boş verince 32.771 yerine 4 bayt, kâhin kırmızı.
 - Seçici tam takıma düştü. Paralel koşum istisnası uygulandı.
+
+## C6 · 15.46
+
+- hazir121.py yedi girdiyi yeniden üretti, bayt farkı yok. C6 tek başına
+  iki kuşak 8.831.879 bayt, 3.531 denetim eşit, ASan 5/5.
+- Ek kapasiteyi kaldıran karşı deney tabandır. Ayrı modül tekrar 90.000 KiB
+  üstünde, yama ile yedi koşunun en yükseği 89.760 KiB. Eşik değiştirilmedi.
+- A1'in sabit üst sınırını işaretli tam32 aralığıyla sınırladım.
+  B yamasındaki boş bağlam satırını temizledim. Birleşik kopyada yeniden sınanacak.
