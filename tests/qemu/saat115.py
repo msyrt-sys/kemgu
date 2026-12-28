@@ -56,17 +56,29 @@ def oturum(s, dakika):
         if r['sn'] >= (i+1)*60 or (kayit and r['ms'] <= kayit[-1]['ms']):
             raise ValueError('Dakika kaçtı veya konuk saati geri döndü')
         kayit.append(r)
+    dogrula(kayit, dakika)
+
+
+def dogrula(kayit, dakika):
     sonuc = degerlendir(kayit, dakika)
     print(json.dumps(sonuc, ensure_ascii=False), flush=True)
     if sonuc['sorun']:
         raise ValueError('Artan iş veya kaynak tüketimi '+str(sonuc['sorun']))
-    sizinti(kayit)
+    # PXE deneyi onuncu turda ilk kez 1 KiB ekler. Kısa prova için
+    # her turda ekle ki üç dakikada da bozuk kayıt gerçekten büyüsün.
+    if dakika >= 60:
+        sizinti(kayit)
+    else:
+        bozuk = [dict(r, heap=r['heap']+1024*r['tur']) for r in kayit]
+        assert 'heap' in degerlendir(bozuk, dakika)['sorun']
+        print('Kısa provada 1 KiB/tur sızıntısı yakalandı')
 
 
 def sinama():
     kayit = [dict(tur=i, sn=i*60+8, ms=i*60000, heap=1024, cerceve=11, fd=0, soket=0,
                   yuk=60, adim=39, gecikme_ms=8000+4*i, komut=100000) for i in range(1, 481)]
-    assert degerlendir(kayit, 480)['durum'] == 'YEŞİL'
+    dogrula(kayit, 480)
+    dogrula(kayit[:3], 3)
     for k in ('komut', 'heap'):
         boz = [dict(r, **{k: r[k]+r['tur']}) for r in kayit]
         assert degerlendir(boz, 480)['sorun'] == [k]
