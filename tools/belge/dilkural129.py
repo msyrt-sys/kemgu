@@ -1,4 +1,8 @@
 """H2 ve H8 için cümle ile tanım örneği arasındaki bağ."""
+import tempfile
+import time
+import dt129
+from ornek129 import DER, dene, kos
 from pathlib import Path
 import hashlib
 import re
@@ -46,5 +50,66 @@ def envanter(metin, tablo):
     return bos
 
 
+def bekleyenler():
+    liste = {}
+    numara = set()
+    for satir in (DIZIN / "bekleyen.tsv").read_text(encoding="utf-8").splitlines()[1:]:
+        no, ad, bek, gelen, neden = satir.split("\t")
+        if (not re.fullmatch(r"C129-\d{3}", no) or not neden.strip()
+                or ad in liste or no in numara or gelen != "kabul"):
+            raise ValueError(f"Geçersiz istisna {satir}")
+        liste[ad] = (no, bek)
+        numara.add(no)
+    return liste
+
+
+def denetle():
+    bas = time.monotonic()
+    metin = TANIM.read_text(encoding="utf-8")
+    bos = envanter(metin, (DIZIN / "cumle.tsv").read_text(encoding="utf-8"))
+    tum = dict(cumleler(metin))
+    kalan = bekleyenler()
+    gorulen = set()
+    hatalar = []
+    with tempfile.TemporaryDirectory(dir=Path("build").resolve()) as td:
+        kok = Path(td)
+        # DT-SOZ-002.05 ve .06 tek başına birer geçerli ifade değildir.
+        soz = kok / "soz.kem"
+        soz.write_bytes(b"1..2 -3\n")
+        r = kos([DER, "--token", soz])
+        if r.returncode or [x.split("\t")[0] for x in r.stdout.decode().splitlines()] != [
+                "TAMSAYI", "ARALIK", "TAMSAYI", "EKSI", "TAMSAYI", "DOSYA_SONU"]:
+            raise ValueError("DT-SOZ-002 aralık/eksi")
+        bos -= {"DT-SOZ-002.05", "DT-SOZ-002.06"}
+        for grup in (dt129.dil, dt129.modul, dt129.ayni, dt129.bellek, dt129.es):
+            adet = 0
+            for o in grup():
+                bag = set(o.kimlikler())
+                if not bag or bag - tum.keys() or o.ad in gorulen:
+                    raise ValueError(f"{o.ad} eksik bağ veya yinelenen örnek")
+                gorulen.add(o.ad)
+                bos -= bag
+                adet += 1
+                kayit = kalan.pop(o.ad, None)
+                try:
+                    dene(o, kok)
+                except ValueError as e:
+                    if not (kayit and o.ret == kayit[1] and
+                            str(e) == f"{o.ret} bekleniyor, döküm 0/b'OK\\n', kontrol 0"):
+                        hatalar.append(f"{o.ad} {e}")
+                    else:
+                        print(f"{kayit[0]} {o.ad} bekliyor ({o.ret} yerine kabul)")
+                else:
+                    if kayit:
+                        hatalar.append(f"{kayit[0]} düzeldi, bekleyenden çıkarın")
+            if not adet:
+                raise ValueError(f"{grup.__name__} sıfır örnek")
+            print(f"{grup.__name__} {adet} örnek")
+    if kalan or hatalar:
+        raise ValueError(f"Çalışmayan kayıtlar {kalan}\n" + "\n".join(hatalar))
+    print("Kalan", sorted(bos))
+    print(f"{len(gorulen)} örnek, {time.monotonic()-bas:.2f} sn")
+
+
 if __name__ == "__main__":
-    envanter(TANIM.read_text(encoding="utf-8"), (DIZIN / "cumle.tsv").read_text(encoding="utf-8"))
+    denetle()

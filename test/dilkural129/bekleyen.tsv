@@ -1,0 +1,3 @@
+kimlik	örnek	beklenen	gelen	gerekçe
+C129-001	ortak-ret	L002:8	kabul	DT-ES-001.06 aynı dizi iki parametreye geçiyor ve ilki kanala gidiyor.
+C129-002	ayri-modul-ret	T001:4	kabul	DT-MOD-002.24 iki ayrı dosyanın aynı metni iki çeşit kimliği oluşturmalı.
