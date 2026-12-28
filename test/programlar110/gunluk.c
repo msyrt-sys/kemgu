@@ -173,7 +173,7 @@ static int oku(FILE *f, Rapor *r) {
     size_t kap = 0;
     int no = 0;
     ssize_t n;
-    while ((n = getline(&s, &kap, f)) >= 0) {
+    while ((n = satir_al(&s, &kap, f)) >= 0) {
         no++;
         if (n && s[n - 1] == '\n')
             s[--n] = 0;
