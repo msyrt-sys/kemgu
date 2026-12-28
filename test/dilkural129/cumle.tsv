@@ -54,6 +54,8 @@ DT-SOZDIZIM-002.08	Değer döndüren işlevde `ver` çıktısı dönüş tipiyle
 DT-SOZDIZIM-002.09	Değer döndüren işlevin sonuna ulaşmak T047 verir.	ret	check,dump	28288b54a9b40a5940ac9cf3ac1d03426622dfc9b436b6f4386de4a25e37453d
 DT-SOZDIZIM-002.10	Dizi ifadesi ve tur sayısı başlangıçta belirlenir.	çalışma sonucu	check,dump	0f1ecd3395427bd3f8e31783c3c6c4e137d4d754cdf9da8e6102ffab56b2fd17
 DT-SOZDIZIM-002.11	Her tur kendi öğesini o anda okur.	çalışma sonucu	check,dump	9f43ad1e845391aaa514ee92be8c08d5c8ad7d4f6d5fb1623bcb27abd6847b0f
+DT-SOZDIZIM-002.12	Blok, tip, desen ve modül 128, ifade ve zincir 1000 kat olabilir.	kabul	-	9f1711b3fe5bf8ce390aa6358a913f4275e143702d27b1737e8e9e1e51a063c8
+DT-SOZDIZIM-002.13	Sınırı aşan iç içelik derlenmez.	ret	-	479db66d3b45f8a08f80f50d021de8ebea54b0fda6f7fec19de4e4a1ce9d6963
 DT-SOZDIZIM-003.01	Üst düzey `sabit` bildiriminde hem tip hem değer zorunludur.	ret	DT-SOZDIZIM-003#2	6210f8fd15065eeb6cbb9a0685116ad6bfb71a8af7a6bd0e17d2b2700231ae97
 DT-SOZDIZIM-003.02	Sabit bir ifadede adıyla okunur.	çalışma sonucu	DT-SOZDIZIM-003#1	3d13c05b551e13c52f60fc55633556c5ff837161c69aa69e8f87d3c3a097a142
 DT-SOZDIZIM-003.03	Sabit doğrudan, başvuruyla veya yöntemle değiştirilemez.	ret	DT-SOZDIZIM-003#4	e6e1a60fc57606c9d6b196b3f706c5a06c93efbccb948c45ec01563d35d3a821

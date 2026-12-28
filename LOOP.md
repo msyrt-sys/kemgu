@@ -7199,3 +7199,6 @@
   kabul etmez; `sirali`, `obek`, `karsilastir` tek NaN'ı sıralı saymaz; `dosya::tum_metin` boyu 0 bildiren dosyaları (`/proc`) bayt bayt okur, NUL'da hata döner.
 - 2026-12-29 D-1383 (kapı): `calistir_stdlib_check` `build/kdl_runtime.o`yu kullanıyor ama önkoşul saymıyordu; temiz ağaçta koşut derlemede
   "FAIL(link): json" veriyordu (G6'da iki kez). Önkoşul eklendi; nesneyi kullanıp önkoşul saymayan başka kapı yok (Makefile tarandı).
+- 2026-12-29 D-1384 (HIZ, H0; dalga 130): modül yükleyici her dosyayı bir kez okur ve ayrıştırır (`HamAgac` önbelleği). Çok modüllü denetim %9–22 daha az
+  işlemci, kabuk IR üretiminde tepe bellek 120 → 207 MB (dalga 138 geri almaya çalışıyor). 5161 izlenen dosyada `--checkdump` ve `--llvm` bayt bayt aynı.
+  Yeni ayrıştırıcı sütunu eklenirse `HamAgac` ile açma kodu birlikte güncellenir. Kapı: `calistir_modulhiz130`, `calistir_modul_cifti`.
