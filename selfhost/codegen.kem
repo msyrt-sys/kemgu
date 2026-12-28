@@ -32375,8 +32375,10 @@ işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer (dizi_al(p.a_tk, lc) == TK_PARAMETRE) { etkin_bag_it(p, lc); om_param(p, lc); }
             li = li + 1;
         }
-        p.om_d = p.om_d - 1;
         değişken lg: tam32 = son_cocuk(p, idx);
+        değişken lif: mantıksal = yanlış;   // [D-1312] ifade gövde: `|| &[1, 2]`nin geçicisi kapanışın çerçevesindedir (blok gövde derinliğini kendi artırır)
+        eğer lg >= 0 { lif = dizi_al(p.a_tk, lg) != TK_BLOK; }
+        eğer lif == yanlış { p.om_d = p.om_d - 1; }
         // [D-1027] kapanış kendi çıkışlarıyla ayrı bir lineer çerçevedir (parametreleri dâhil).
         değişken e_lam: tam32 = p.lin_lam;
         değişken e_sn: tam32 = p.lin_lam_sn;
@@ -32401,7 +32403,10 @@ işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
         p.lin_lam_sn = e_sn;
         p.lin_yt = e_yt;
         p.lin_yc = e_yc;
-        eğer (lg >= 0) { eğer dizi_al(p.a_tk, lg) != TK_BLOK { om_ver(p, lg); } }
+        eğer lif {
+            eğer (om_bayrak(p, tam_ifade(p, lg)) % 2) == 0 { p.om_d = p.om_d - 1; om_ver(p, lg); }   // `|z| değer(z).s(z)`: tipi başvurusuz değer geçicinin adresini taşıyamaz (temkinli görünüm `T`yi bilmez)
+            değilse { om_ver(p, lg); p.om_d = p.om_d - 1; }
+        }
         p.om_c = eski_oc;
         eğer lg >= 0 {
             eğer (dizi_al(p.a_tk, lg) == TK_BLOK) { lam_donus_yaz(p, idx, "boş", "boş"); }   // `ver`i olmayan blok (varsa ilk `ver` yazdı)

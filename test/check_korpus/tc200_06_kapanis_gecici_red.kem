@@ -1,0 +1,18 @@
+// [D-1312] İfade gövdeli kapanışın geçicisi kapanışın çerçevesindedir: adresi dönemez, dışarıdaki kaba giremez (G006).
+yapı G { v: tam64; }
+yapı R { r: &tam32; }
+işlev kim(x: &tam32) -> &tam32 { ver x; }
+işlev main() -> tam32 {
+    değişken kap: Dizi<&tam32> = [];
+    değişken a = || &[1, 2];
+    değişken b = || &5;
+    değişken c = || &G { v: 1 };
+    değişken d = || kim(&5);
+    değişken e = || değer(&5);
+    değişken f = || R { r: &5 };
+    değişken g = || &(1 + 2);
+    değişken h: işlev() -> &Dizi<tam64> = || &[8589934599, 8];
+    değişken i = |x: tam32| dizi_ekle(kap, &5);
+    değişken j = || || &7;
+    ver 0;
+}
