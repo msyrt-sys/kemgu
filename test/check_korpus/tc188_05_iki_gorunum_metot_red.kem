@@ -1,0 +1,11 @@
+// [D-1278] Alıcısı yalnız kesin görünümde bilinen çağrı: hangi argümanı döndürdüğü de bilinmez sayılır, main'in reddi korunur: 7 (L002).
+özellik Y { işlev son(&kendin, a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32>; }
+uygula Y için tam64 { işlev son(&kendin, a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> { ver b; } }
+yapı S { genel n: tam64; }
+özellik O<T> {
+    işlev al(&kendin) -> tam64;
+    işlev p6(&kendin, ch: kanal<Dizi<tam32>>, d: Dizi<tam32>, e: Dizi<tam32>) { değişken q = kendin.al(); değişken r = q.son(d, e); değişken _ = kanal_gönder(ch, r); dizi_ekle(d, 1); }
+    işlev iyi4(&kendin, ch: kanal<Dizi<tam32>>, d: Dizi<tam32>, e: Dizi<tam32>) { değişken q: tam64 = kendin.al(); değişken r = q.son(d, e); değişken _ = kanal_gönder(ch, r); dizi_ekle(d, 1); }
+}
+uygula O<tam64> için S { işlev al(&kendin) -> tam64 { ver kendin.n; } }
+işlev main() -> tam32 { ver 0; }

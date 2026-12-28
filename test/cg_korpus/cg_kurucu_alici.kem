@@ -1,0 +1,37 @@
+// [D-1276] Tipi yazılı olmayan kurucu alıcı (`tamam(41).u()`, `değer(..)`, `[..]`, `G { .. }`, `C::A(..)`): literalin tipi ve bilinmeyen taraf `uygula`
+// hedefinden, sonra argümandan gelir; çıplak literal tipi (tam32) ancak başka bağ yoksa belirler. Öncesinde 4 baytlık yük 8 bayt okunuyordu (SESSİZ).
+yapı G<T> { genel v: T; }
+çeşit C<T> { A(T), B }
+özellik Ok { işlev u(&kendin) -> tam64; }
+uygula Ok için sonuç<tam64, tam64> { işlev u(&kendin) -> tam64 { eşleş *kendin { tamam(q) => { ver q; } hata(q) => { ver q; } } } }
+uygula Ok için seçimlik<tam64> { işlev u(&kendin) -> tam64 { eşleş *kendin { değer(q) => { ver q; } hiç => { ver 7; } } } }
+uygula Ok için Dizi<tam64> { işlev u(&kendin) -> tam64 { ver kendin[0] + kendin[1]; } }
+uygula Ok için G<tam64> { işlev u(&kendin) -> tam64 { ver kendin.v; } }
+uygula Ok için C<tam64> { işlev u(&kendin) -> tam64 { eşleş *kendin { C::A(q) => { ver q; } C::B => { ver 7; } } } }
+özellik Sk { işlev k(&kendin) -> tam64; }
+uygula Sk için sonuç<dtam8, tam8> { işlev k(&kendin) -> tam64 { eşleş *kendin { tamam(q) => { ver q olarak tam64; } hata(q) => { ver q olarak tam64; } } } }
+uygula Sk için seçimlik<kesirli32> { işlev k(&kendin) -> tam64 { eşleş *kendin { değer(q) => { ver (q * 2.0) olarak tam64; } hiç => { ver 0; } } } }
+// Aynı `T` iki tarafta da ve argümanda: `tamam(41).e(x)`de T = tam64.
+özellik Es<T> { işlev e(&kendin, y: T) -> T; }
+uygula<T> Es<T> için sonuç<T, T> { işlev e(&kendin, y: T) -> T { eşleş *kendin { tamam(q) => { ver q; } hata(_) => { ver y; } } } }
+// Kısmen somut hedef: tamam tarafı tam64, hata tarafı argümandan.
+özellik Ks<T> { işlev s(&kendin, y: T) -> tam64; }
+uygula<E> Ks<E> için sonuç<tam64, E> { işlev s(&kendin, y: E) -> tam64 { eşleş *kendin { tamam(q) => { ver q; } hata(_) => { ver 5; } } } }
+// Bilinen taraf iki somut `uygula`dan birini seçer.
+özellik Ay { işlev a(&kendin) -> tam64; }
+uygula Ay için sonuç<tam64, metin> { işlev a(&kendin) -> tam64 { eşleş *kendin { tamam(q) => { ver q; } hata(m) => { ver metin_uzunluk(m) olarak tam64; } } } }
+uygula Ay için sonuç<metin, tam64> { işlev a(&kendin) -> tam64 { eşleş *kendin { tamam(m) => { ver metin_uzunluk(m) olarak tam64; } hata(q) => { ver q; } } } }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934593;
+    eğer tamam(41).u() + hata(1).u() != 42 { ver 1; }
+    eğer tamam(8589934593).u() != x veya (&hata(-3)).u() != -3 { ver 2; }
+    eğer değer(41).u() + [1, 2].u() != 44 veya [8589934593, 1].u() != x + 1 { ver 3; }
+    değişken g = G { v: 41 }.u() + C::A(1).u();
+    değişken gb = G { v: 8589934593 }.u();
+    eğer g != 42 veya gb != x { ver 4; }
+    eğer tamam(200).k() + hata(-3).k() + değer(1.5).k() != 200 { ver 5; }
+    eğer tamam(41).e(x) != 41 veya hata(41).e(x) != x { ver 6; }
+    eğer tamam(41).s(x) != 41 veya hata(x).s(x) != 5 { ver 7; }
+    eğer tamam(x).a() + hata(x).a() != x * 2 veya tamam("abc").a() + hata("ab").a() != 5 { ver 8; }
+    ver 42;
+}
