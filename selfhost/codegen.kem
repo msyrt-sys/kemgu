@@ -217,7 +217,7 @@ yapı Ayr {
     // POZİTİF kanıt: bir dizi-değişken literali ρ_yerel'e SADECE govdedeki HER kullanımı
     // confined (var[i] oku/yaz + retain-etmeyen dizi-builtin ilk-arg) ise yönlenir.
     bk_node: Dizi<tam32>;  // [D-936] G52 bölge-kapalı önbelleği: işlev düğümü
-    bk_durum: Dizi<tam32>; // 1 temiz / 2 kaçış kapısı / 3 işleniyor
+    bk_durum: Dizi<tam32>; // `bk_islev_temiz` durumları
     ky_node: Dizi<tam32>;  // kesin-yerel kanıtlanmış DIZI_OLUSTUR düğüm idx'leri (confined dizi-değişken literali)
     ky_base: tam32;        // aktif işlevin ky_node dilim başı (fn-bazlı izolasyon)
     ky_iter_node: Dizi<tam32>;  // F4.3: iterasyon-confined DIZI_OLUSTUR idx'leri (ky_confined ∧ bildirim-döngü-gövdesinde)
@@ -639,6 +639,7 @@ yapı Ayr {
     kullan_dosya: Dizi<metin>;    // [D-988] kullan_gorulen ile koşut: okunan dosya ("" = arayüz/bulunamadı)
     ly_dis: Dizi<metin>;     // başka dosyadan gelen lineer yapılar
     ly_ad: Dizi<metin>;      // D-314: `yapı tekkez K` — lineer yapı adları
+    bk_pos: Dizi<tam32>; bk_alt: Dizi<tam32>; bk_yig: Dizi<tam32>; bk_yn: tam32; bk_en: tam32;   // [D-1341] `bk_islev_temiz` çevrim yığını
     at_d: tam32; at_c: tam32; at_n: Dizi<tam32>; at_e: Dizi<tam32>; at_k: Dizi<tam32>; at_b: Dizi<tam32>; at_r: Dizi<tam32>;   // [D-1296] `alici_tn` sorgu içi önbelleği
     do_d: tam32; do_c: tam32; do_n: Dizi<tam32>; do_e: Dizi<tam32>; do_k: Dizi<tam32>; do_t: Dizi<tam32>; do_r: Dizi<metin>;   // `tam_dogal`ınki
     uye_mod: Dizi<metin>;    // [D-824] yüklenen dosya-modülünün TÜM üye adları — modül (son segment)
@@ -17257,6 +17258,9 @@ işlev bk_kapi(p: &değişken Ayr, d: tam32, adlar: Dizi<metin>, dr: tam32) -> m
     iken i < cs { eğer bk_kapi(p, dizi_al(p.cocuk, cb + i), adlar, dr) { ver doğru; } i = i + 1; }
     ver yanlış;
 }
+// [D-1341] Çevrimde (`f` → `g` → `f`) `g`nin yanıtı, taranması süren `f`ye bağlıdır. Eskiden "temiz" diye kesinleşiyor, `f` sonra
+// kapı çıkınca `g` kendi bölgesini verip dönüşte serbest bırakıyordu (kullanım sonrası serbest). Durum: 1 temiz · 2 kapı · 3 taranıyor ·
+// 4 yığında `bk_alt` konumundaki işlev temizse temiz · 0 yeniden sorulacak.
 işlev bk_islev_temiz(p: &değişken Ayr, fnd: tam32, ad: metin, dr: tam32) -> mantıksal {
     eğer fnd < 0 { ver yanlış; }
     eğer ciplak_mi(p, fnd) == 1 { ver yanlış; }
@@ -17264,9 +17268,23 @@ işlev bk_islev_temiz(p: &değişken Ayr, fnd: tam32, ad: metin, dr: tam32) -> m
     eğer govde < 0 { ver yanlış; }
     eğer dr > 64 { ver yanlış; }
     değişken i: tam32 = dzt_ilk(&değişken p.bkn_x, p.bk_node, fnd);
-    eğer i >= 0 { ver dizi_al(p.bk_durum, i) != 2; }
-    değişken k: tam32 = dizi_boyut(p.bk_node);
-    dizi_ekle(p.bk_node, fnd); dizi_ekle(p.bk_durum, 3);
+    değişken k: tam32 = i;
+    eğer i < 0 {
+        k = dizi_boyut(p.bk_node);
+        dizi_ekle(p.bk_node, fnd); dizi_ekle(p.bk_durum, 3); dizi_ekle(p.bk_pos, 0); dizi_ekle(p.bk_alt, 0);
+    } değilse {
+        değişken d: tam32 = dizi_al(p.bk_durum, i);
+        eğer (d == 3) ve (dizi_al(p.bk_pos, i) < p.bk_en) { p.bk_en = dizi_al(p.bk_pos, i); }
+        eğer (d == 4) ve (dizi_al(p.bk_alt, i) < p.bk_en) { p.bk_en = dizi_al(p.bk_alt, i); }
+        eğer d != 0 { ver d != 2; }
+        dizi_yaz(p.bk_durum, i, 3);
+    }
+    değişken pos: tam32 = p.bk_yn;
+    dizi_yaz(p.bk_pos, k, pos);
+    eğer pos < dizi_boyut(p.bk_yig) { dizi_yaz(p.bk_yig, pos, k); } değilse { dizi_ekle(p.bk_yig, k); }
+    p.bk_yn = pos + 1;
+    değişken eski_en: tam32 = p.bk_en;
+    p.bk_en = 2147483647;
     değişken adlar: Dizi<metin> = [];
     bk_adlari_topla(p, fnd, adlar);
     // Çağrılanın gövdesi KENDİ modül bağlamında çözülür.
@@ -17274,7 +17292,20 @@ işlev bk_islev_temiz(p: &değişken Ayr, fnd: tam32, ad: metin, dr: tam32) -> m
     p.mod_onek = fn_modulu(p, ad);
     değişken kapi: mantıksal = bk_kapi(p, govde, adlar, dr);
     p.mod_onek = eski_on;
-    eğer kapi { dizi_yaz(p.bk_durum, k, 2); } değilse { dizi_yaz(p.bk_durum, k, 1); }
+    değişken en: tam32 = p.bk_en;
+    p.bk_en = eski_en;
+    eğer (kapi == yanlış) ve (en < pos) {
+        dizi_yaz(p.bk_durum, k, 4); dizi_yaz(p.bk_alt, k, en);
+        eğer en < eski_en { p.bk_en = en; }
+        ver doğru;
+    }
+    değişken son: tam32 = 1;
+    eğer kapi { son = 0; }
+    değişken j: tam32 = pos + 1;
+    iken j < p.bk_yn { dizi_yaz(p.bk_durum, dizi_al(p.bk_yig, j), son); j = j + 1; }
+    p.bk_yn = pos;
+    eğer kapi { son = 2; }
+    dizi_yaz(p.bk_durum, k, son);
     ver kapi == yanlış;
 }
 işlev bk_skaler_ir(t: metin) -> mantıksal {
@@ -38465,6 +38496,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         fn_donus: [], fn_psay: [], fn_pbase: [], fn_ptip: [], fn_ptn: [], fn_plin: [], fn_pdizi: [],
         giris_dizin: "", giris_dos: "", kullan_gorulen: [], kullan_dosya: [], ith: ith_bos(), ist_an: [], ist: [], ist_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, ist_metin: "", kn_dos: [], kn_ad: [], kn_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, yz_yol: [], yz_dos: [], yz_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, yol_onek: "",
         pg_ad: [], pg_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, pg_f: [], pg_a: [], pg_im: [], pg_us: [], pg_ib: [], pg_un: 1, pg_bas: "", pg_kim: "", pg_ic: "|", oz_akt: 0 - 1,
+        bk_pos: [], bk_alt: [], bk_yig: [], bk_yn: 0, bk_en: 2147483647,
         at_d: 0, at_c: 0, at_n: [], at_e: [], at_k: [], at_b: [], at_r: [], do_d: 0, do_c: 0, do_n: [], do_e: [], do_k: [], do_t: [], do_r: [],
         ao_kok: 0 - 1, ao_c: 0, ao_e: [], ao_n: [], ao_s: [],
         uye_mod: [], uye_ad: [], gy_nd: [], sim_kok: 0 - 1, sim_ad: [], yuklu_mod: [], ay_dizin: "", ust_imza: 0, birim: 0, tahliye_bolge: 0, tah_gerek: 0, tahliye_R: "", tahliye_ust: "", tahliye_gyerel: "", tah: TahDurum { ad: [], tur: [], destek: [], ic: [], gen: [], kan: [], ktn: [], ky: [] }, tah_hazir: 0, tahliye_onr: "", tahliye_onu: "", birim_bildir: 0, bb_node: [], ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], py_acik: 0, py_sus: 0, py_yb: 0, py_olu: 0, py_b: [], py_k: [], py_ka: [], py_bn: [], py_ba: [], py_bb: [], py_fn: [], py_fa: [], py_fg: [], py_gor: [], py_fm: [], py_bas: [], py_ea: [], py_es: [], py_ic: [], py_gt: [], py_tur: [], py_tas: [], py_yl: [], py_don: [], py_vt: [], dg_ver: [], dg_yeni: [], dg_fn: [], dg_ft: [], dg_fa: [], dg_fo: [], py_cag: [], py_fc: [], py_fs: [], py_fr: [], dg_borc: 0, dg_tn: [], dg_tt: [], dg_mod: 0, dg_tani: [], dg_ky: [], dg_ks: [], om_d: 0, om_c: 1, om_var: yanlış, yk_b: [], yk_n: [], yk_t: [], yk_e: [], yk_l: [], yk_i: [], yk_s: [], om_e: [], om_sev: [], om_id: [], om_ust: [], om_a: [], om_r: [], om_ks: [], om_kd: [], om_kt: [], om_cv: [], om_cl: [], om_ca: [], om_cn: [], om_q: [], om_cq: [], om_ta: [], om_tb: [], cdn_i: [], cdn_t: [], snap_tuk: [], snap_maske: [], lin_siz: [], lin_lam: 0, lin_lam_sn: 0 - 1, lin_yt: [], lin_yc: [], lin_hedef: 0 - 1, lin_oku: 0 - 1, lin_lam_izin: 0 - 1, snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,
