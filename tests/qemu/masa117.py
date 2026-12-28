@@ -246,10 +246,10 @@ def kos(w, arm, boz):
     kaynak = Path('test/kullanici/masaustu.kem')
     if boz:
         metin = kaynak.read_text(encoding='utf-8')
-        yer = 'değişken tr: MasaTerminal=dizi_al(ic.oturumlar,p.kimlik-1);'
+        yer = 'eğer y>=bas ve y<bas+16 {'
         assert metin.count(yer) == 1
         kaynak = w/'masaustu.kem'
-        kaynak.write_text(metin.replace(yer, yer+'\n        eğer p.kimlik==2 ve y<24 { ver 0; }'), encoding='utf-8')
+        kaynak.write_text(metin.replace(yer, yer+'\n        eğer p.kimlik==2 { ver 0; }'), encoding='utf-8')
     for ad, yol in [('masaustu', kaynak), ('yuk', Path('test/kullanici/dalga43_gorev_yuku.kem'))]:
         derle(der, yol, w/(ad+'.elf'), arm=arm)
     veri = {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},

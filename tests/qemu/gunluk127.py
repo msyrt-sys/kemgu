@@ -362,7 +362,7 @@ class Oturum:
             self.hucre(136, 640, 'Resim açılamadı: bozuk', m.ALT)
             self.kapat(2)
         elif no == 24:
-            self.tus(a[0], 'aaaaason', 856, 192, IC)
+            self.tus(a[0], 'aaaaason', 848, 192, IC)
             self.tus(a[1], 'Satıra git:', 136, 640)
             self.metin(a[2], 'Satır bulunamadı', 136, 640)
             self.kapat(2)
