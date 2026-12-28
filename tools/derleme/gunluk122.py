@@ -83,7 +83,7 @@ def main():
     p.add_argument("--boz", choices=["atla", "harf"])
     a = p.parse_args()
     dizinler = sorted(x.parent for x in KÖK.glob("*/ana.kem"))
-    if len(dizinler) != 10:
+    if len(dizinler) != 20:
         raise ValueError("Program sayısı hatalı")
     subprocess.run([sys.executable, "-B", KÖK / "kahin.py"], check=True)
     kapsam = KAPSAM if Path("/run/systemd/system").is_dir() else []

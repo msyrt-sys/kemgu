@@ -12,3 +12,14 @@ Python hesabı, işaretli ASan ve -O2 ile 80/80 koşum 6,91 sn. Ayrıca
 `dogrula.sh` 10/10. Geçici kaynak kopyasında 10 ayrı davranış değişikliği
 derlendi ve 10'u da karşılaştırmayı düşürdü. İlk tanılar düzeltmeden önce
 TSV'ye alındı. Bir satırdaki yinelenen aynı kod tek kayıt.
+
+## A · İkinci on program
+
+16.23 · Satranç, yaşam, matris, büyük sayı, kesir, Huffman, LZ, turnike,
+iki gişe ve yığın makinesi. Kümülatif 160/160 (13,65 sn), yeni örneklerin
+`dogrula.sh` sonucu 10/10. LZ için eşik 3 → 4 ilk turda kaçtı. Altı
+baytlık eşleşme yerine tam üç baytlık tekrar girdisi eklenince aynı
+bozma yakalandı. Sonuç 10/10. Huffman'da ilk yazdığım yardımcı, normal
+yerleşik `yazdir_metin` adını gölgeledi. Bu nedenle tanı ve çıktı yoktu.
+Adını `frekans` yaptım (DT-YER-001). Derleme hatası olmadığı için TSV'ye
+eklemedim.

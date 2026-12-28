@@ -1,0 +1,165 @@
+// ASCII dizisini 64 baytlık pencereyle LZ77 çiftlerine çevir. 0:x doğrudan bayttır.
+kullan test::ornekler::gunluk122::ortak::*;
+
+yapı Eş {
+    uzunluk: tam32;
+    uzaklık: tam32;
+}
+
+işlev bul(d: Dizi<tam32>, i: tam32) -> Eş {
+    değişken uzak = 1;
+    değişken en = 0;
+    değişken seç = 0;
+    iken uzak <= 64 ve uzak <= i {
+        değişken n = 0;
+        iken n<32 ve i + n<dizi_boyut(d) ve d[i + n] == d[i + n - uzak] {
+            n = n + 1;
+        }
+        eğer n>en {
+            en = n;
+            seç = uzak;
+        }
+        uzak = uzak + 1;
+    }
+    ver Eş {uzunluk: en, uzaklık: seç};
+}
+
+işlev sıkıştır(d: Dizi<tam32>) -> Dizi<tam32> {
+    değişken kod: Dizi<tam32> = dizi_olustur(dizi_boyut(d));
+    değişken i = 0;
+    iken i<dizi_boyut(d) {
+        değişken a = bul(d, i);
+        eğer a.uzunluk<3 {
+            dizi_ekle(kod, 0);
+            dizi_ekle(kod, d[i]);
+            i = i + 1;
+        } değilse {
+            dizi_ekle(kod, a.uzaklık);
+            dizi_ekle(kod, a.uzunluk);
+            i = i + a.uzunluk;
+        }
+    }
+    ver kod;
+}
+
+// Geri kopya kendi ürettiği baytlara da başvurabilir.
+işlev çöz(kod: Dizi<tam32>) -> Dizi<tam32> {
+    değişken t: Dizi<tam32> = dizi_olustur(16);
+    değişken i = 0;
+    iken i<dizi_boyut(kod) {
+        değişken uzak = kod[i];
+        değişken x = kod[i + 1];
+        eğer uzak == 0 {
+            dizi_ekle(t, x);
+        } değilse {
+            değişken j = 0;
+            iken j<x {
+                dizi_ekle(t, t[dizi_boyut(t) - uzak]);
+                j = j + 1;
+            }
+        }
+        i = i + 2;
+    }
+    ver t;
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    değişken d: Dizi<tam32> = dizi_olustur(metin_uzunluk(s));
+    değişken i = 0;
+    iken i<metin_uzunluk(s) {
+        değişken b = bayt(s, i);
+        eğer b>127 {
+            ver hata("ASCII gerekiyor");
+        }
+        dizi_ekle(d, b);
+        i = i + 1;
+    }
+    değişken kod = sıkıştır(d);
+    değişken t = çöz(kod);
+    eğer dizi_boyut(t) != dizi_boyut(d) {
+        ver hata("boy uyuşmadı");
+    }
+    i = 0;
+    iken i<dizi_boyut(d) {
+        eğer t[i] != d[i] {
+            ver hata("veri uyuşmadı");
+        }
+        i = i + 1;
+    }
+    değişken çiftler: Dizi<metin> = dizi_olustur(dizi_boyut(kod) / 2);
+    değişken j = 0;
+    iken j<dizi_boyut(kod) {
+        dizi_ekle(çiftler, metin_birlestir(sayı(kod[j]), metin_birlestir(":", sayı(kod[j + 1]))));
+        j = j + 2;
+    }
+    ver tamam(birleştir(çiftler, " "));
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+        }
+    }
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "abcabcabc!");
+    örnek("Örtüşen kopya", "aaaaaaaaa");
+    örnek("Tek bayt", "A");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("ASCII dizisini 64 baytlık pencereyle LZ77 çiftlerine çevir. 0:x doğrudan bayttır.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("abcabcabc!");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek)>32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("abcabcabc!");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

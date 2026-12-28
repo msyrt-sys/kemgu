@@ -1,0 +1,171 @@
+// P para, G geçiş, A arıza, T tamir. Durum ve sayaçları izle.
+kullan test::ornekler::gunluk122::ortak::*;
+
+çeşit Durum {
+    Kilitli, Açık, Arızalı
+}
+
+çeşit Olay {
+    Para, Geç, Tamir, Bozul
+}
+
+işlev simge(x: tam32) -> seçimlik<Olay> {
+    eğer x == 80 {
+        ver değer(Olay::Para);
+    }
+    eğer x == 71 {
+        ver değer(Olay::Geç);
+    }
+    eğer x == 84 {
+        ver değer(Olay::Tamir);
+    }
+    eğer x == 65 {
+        ver değer(Olay::Bozul);
+    }
+    ver hiç;
+}
+
+// Sayaç sırası geçiş, reddedilen girişim, iade ve arıza sayısı.
+işlev artır(d: Dizi<tam32>, k: tam32) {
+    dizi_yaz(d, k, d[k] + 1);
+}
+
+işlev ilerle(durum: Durum, o: Olay, d: Dizi<tam32>) -> Durum {
+    eşleş o {
+        Olay::Para => {
+            eğer durum == Durum::Kilitli {
+                ver Durum::Açık;
+            }
+            artır(d, 2);
+            ver durum;
+        }
+        Olay::Geç => {
+            eğer durum == Durum::Açık {
+                artır(d, 0);
+                ver Durum::Kilitli;
+            }
+            artır(d, 1);
+            ver durum;
+        }
+        Olay::Bozul => {
+            eğer durum == Durum::Açık {
+                artır(d, 2);
+            }
+            eğer durum != Durum::Arızalı {
+                artır(d, 3);
+            }
+            ver Durum::Arızalı;
+        }
+        Olay::Tamir => {
+            eğer durum == Durum::Arızalı {
+                ver Durum::Kilitli;
+            }
+            ver durum;
+        }
+    }
+}
+
+işlev ad(d: Durum) -> metin {
+    eşleş d {
+        Durum::Kilitli => {
+            ver "kilitli";
+        }
+        Durum::Açık => {
+            ver "açık";
+        }
+        Durum::Arızalı => {
+            ver "arızalı";
+        }
+    }
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    değişken durum = Durum::Kilitli;
+    değişken d = doldur(4, 0);
+    değişken i = 0;
+    iken i<metin_uzunluk(s) {
+        eşleş simge(bayt(s, i)) {
+            değer(o) => {
+                durum = ilerle(durum, o, d);
+            }
+            hiç => {
+                ver hata(metin_birlestir("tanımsız olay @", sayı(i)));
+            }
+        }
+        i = i + 1;
+    }
+    değişken özet: Dizi<metin> = [ad(durum)];
+    için n: d {
+        dizi_ekle(özet, sayı(n));
+    }
+    ver tamam(birleştir(özet, " "));
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+        }
+    }
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "PGGAPPGT");
+    örnek("İzinsiz geçiş", "G");
+    örnek("Para iadesi", "PPG");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("P para, G geçiş, A arıza, T tamir. Durum ve sayaçları izle.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("PGGAPPGT");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek)>32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("PGGAPPGT");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

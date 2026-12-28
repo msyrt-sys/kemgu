@@ -1,0 +1,166 @@
+// Geliş,hizmet çiftlerini iki gişeye dağıt. Eşitlikte ilk gişe çalışır.
+kullan test::ornekler::gunluk122::ortak::*;
+
+// Her kaydı işleme almadan önce sayıları ve sütun sayısını doğrula.
+işlev ayrıştır(s: metin) -> sonuç<Dizi<tam32>, metin> {
+    değişken alanlar = böl(s, 44);
+    eğer dizi_boyut(alanlar) % 2 != 0 {
+        ver hata("eksik kayıt");
+    }
+    değişken sayılar: Dizi<tam32> = dizi_olustur(dizi_boyut(alanlar));
+    değişken i = 0;
+    için parça: alanlar {
+        değişken t = metin_kirp(parça);
+        eğer değil aralık(t, 0, 100000) {
+            ver hata(metin_birlestir("geçersiz alan ", sayı(i + 1)));
+        }
+        dizi_ekle(sayılar, oku(t));
+        i = i + 1;
+    }
+    ver tamam(sayılar);
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    eşleş ayrıştır(s) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(d) => {
+            ver hesapla(d);
+        }
+    }
+}
+
+yapı Gişe {
+    bitiş: Dizi<tam32>;
+    yük: Dizi<tam32>;
+    iş: Dizi<tam32>;
+}
+
+işlev seç(g: Gişe, t: tam32) -> tam32 {
+    eğer g.bitiş[0] <= t {
+        ver 0;
+    }
+    eğer g.bitiş[1]<g.bitiş[0] {
+        ver 1;
+    }
+    ver 0;
+}
+
+işlev hizmet(g: Gişe, t: tam32, süre: tam32) -> tam32 {
+    değişken k = seç(g, t);
+    değişken baş = t;
+    eğer g.bitiş[k]>baş {
+        baş = g.bitiş[k];
+    }
+    dizi_yaz(g.bitiş, k, baş + süre);
+    dizi_yaz(g.yük, k, g.yük[k] + süre);
+    dizi_yaz(g.iş, k, g.iş[k] + 1);
+    ver baş - t;
+}
+
+işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    değişken g = Gişe {bitiş: doldur(2, 0), yük: doldur(2, 0), iş: doldur(2, 0)};
+    değişken i = 0;
+    değişken son = 0;
+    değişken uzun = 0;
+    değişken bekleme: tam64 = 0;
+    iken i<dizi_boyut(d) {
+        değişken t = d[i];
+        değişken süre = d[i + 1];
+        eğer t<son {
+            ver hata("geliş sırası");
+        }
+        eğer süre == 0 {
+            ver hata("hizmet süresi");
+        }
+        değişken fark = hizmet(g, t, süre);
+        eğer fark>uzun {
+            uzun = fark;
+        }
+        bekleme = bekleme + (fark olarak tam64);
+        son = t;
+        i = i + 2;
+    }
+    değişken bitiş = g.bitiş[0];
+    eğer g.bitiş[1]>bitiş {
+        bitiş = g.bitiş[1];
+    }
+    değişken rapor: Dizi<metin> = [sayı(bitiş), tam_metin(bekleme), sayı(uzun)];
+    değişken k = 0;
+    iken k<2 {
+        dizi_ekle(rapor, sayı(g.iş[k]));
+        dizi_ekle(rapor, sayı(bitiş - g.yük[k]));
+        k = k + 1;
+    }
+    ver tamam(birleştir(rapor, " "));
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+        }
+    }
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "0,5,0,4,1,6,8,1");
+    örnek("Aynı anda geliş", "0,3,0,4");
+    örnek("Boşta geçen süre", "1,2,8,3");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("Geliş,hizmet çiftlerini iki gişeye dağıt. Eşitlikte ilk gişe çalışır.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("0,5,0,4,1,6,8,1");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek)>32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("0,5,0,4,1,6,8,1");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

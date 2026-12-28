@@ -1,0 +1,159 @@
+// Yığın makinesi. Komutlar it N, kopya, ekle, çıkar ve çarp.
+kullan test::ornekler::gunluk122::ortak::*;
+
+çeşit Komut {
+    İt(tam32), Kopya, Ekle, Çıkar, Çarp
+}
+
+işlev çevir(s: metin) -> sonuç<Dizi<Komut>, metin> {
+    değişken d = böl(s, 32);
+    değişken kod: Dizi<Komut> = dizi_olustur(dizi_boyut(d));
+    değişken i = 0;
+    iken i<dizi_boyut(d) {
+        değişken t = d[i];
+        i = i + 1;
+        eğer metin_esit(t, "it") {
+            eğer i == dizi_boyut(d) veya değil aralık(d[i], -1000000, 1000000) {
+                ver hata("sayı gerekli");
+            }
+            dizi_ekle(kod, Komut::İt(oku(d[i])));
+            i = i + 1;
+        } değilse eğer metin_esit(t, "ekle") {
+            dizi_ekle(kod, Komut::Ekle);
+        } değilse eğer metin_esit(t, "çıkar") {
+            dizi_ekle(kod, Komut::Çıkar);
+        } değilse eğer metin_esit(t, "çarp") {
+            dizi_ekle(kod, Komut::Çarp);
+        } değilse eğer metin_esit(t, "kopya") {
+            dizi_ekle(kod, Komut::Kopya);
+        } değilse {
+            ver hata("bilinmeyen komut");
+        }
+    }
+    ver tamam(kod);
+}
+
+işlev çalıştır(kod: Dizi<Komut>) -> sonuç<metin, metin> {
+    değişken y = doldur(dizi_boyut(kod), 0);
+    değişken n = 0;
+    için op: kod {
+        eşleş op {
+            Komut::İt(x) => {
+                dizi_yaz(y, n, x);
+                n = n + 1;
+            }
+            Komut::Kopya => {
+                eğer n<1 {
+                    ver hata("yığın boş");
+                }
+                dizi_yaz(y, n, y[n - 1]);
+                n = n + 1;
+            }
+            Komut::Ekle => {
+                eğer n<2 {
+                    ver hata("iki sayı gerekli");
+                }
+                n = n - 1;
+                dizi_yaz(y, n - 1, y[n - 1] + y[n]);
+            }
+            Komut::Çıkar => {
+                eğer n<2 {
+                    ver hata("iki sayı gerekli");
+                }
+                n = n - 1;
+                dizi_yaz(y, n - 1, y[n - 1] - y[n]);
+            }
+            Komut::Çarp => {
+                eğer n<2 {
+                    ver hata("iki sayı gerekli");
+                }
+                n = n - 1;
+                dizi_yaz(y, n - 1, y[n - 1] * y[n]);
+            }
+        }
+    }
+    eğer n != 1 {
+        ver hata("tek sonuç bekleniyor");
+    }
+    ver tamam(sayı(y[0]));
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    eşleş çevir(s) {
+        tamam(kod) => {
+            ver çalıştır(kod);
+        }
+        hata(m) => {
+            ver hata(m);
+        }
+    }
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+        }
+    }
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "it 7 kopya çarp it 3 çıkar");
+    örnek("Negatif sayı", "it -3 it 2 çarp");
+    örnek("Eksik işlenen", "it 1 ekle");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("Yığın makinesi. Komutlar it N, kopya, ekle, çıkar ve çarp.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("it 7 kopya çarp it 3 çıkar");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek)>32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("it 7 kopya çarp it 3 çıkar");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

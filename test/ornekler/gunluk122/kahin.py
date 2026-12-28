@@ -196,6 +196,177 @@ kaydet("sudoku", sudoku, "1004041001404001", "1234341221434321",
        "1100000000000000", "çakışma")
 
 
+def satranç(s):
+    taş, ilk, *diğer = s.split(",")
+    dolu = {x[1:]: x[0] for x in diğer}
+    yönler = list(itertools.product((-1, 0, 1), repeat=2))
+    yönler.remove((0, 0))
+    if taş == "N":
+        yönler = [(x, y) for x in (-2, -1, 1, 2) for y in (-2, -1, 1, 2) if abs(x*y) == 2]
+    hedef = []
+    for x, y in yönler:
+        if (taş == "B" and not x*y) or (taş == "R" and x*y):
+            continue
+        for k in range(1, 2 if taş in "KN" else 8):
+            a, b = ord(ilk[0])+x*k, int(ilk[1])+y*k
+            if not 97 <= a <= 104 or not 1 <= b <= 8:
+                break
+            t = chr(a)+str(b)
+            if dolu.get(t) != "+":
+                hedef.append(t)
+            if t in dolu:
+                break
+    return satır(sorted(hedef, key=lambda t: t[::-1]))
+
+
+kaydet("satranc", satranç, "Q,d4,+d5,-f4", "N,a1",
+       "B,c1," + ",".join("+"+x+"2" for x in "abcefgh") + "," +
+       ",".join("-"+x+str(y) for x in "abcdefgh" for y in (6, 7, 8)),
+       "K,e9", "kare hatalı")
+
+
+def yaşam(s):
+    n, a = s.split("|")
+    d = a.split("/")
+    alan = set(itertools.product(range(len(d)), range(len(d[0]))))
+    canlı = {(y, x) for y, x in alan if d[y][x] == "1"}
+    for _ in range(int(n)):
+        c = collections.Counter((y+j, x+i) for y, x in canlı
+                                for i, j in itertools.product(range(-1, 2), repeat=2) if i or j)
+        canlı = {p for p in alan if c[p] == 3 or (c[p] == 2 and p in canlı)}
+    return "/".join("".join(str(int((y, x) in canlı)) for x in range(len(t)))
+                    for y, t in enumerate(d))
+
+
+kaydet("yasam", yaşam, "1|000/111/000", "2|1",
+       "18|" + "/".join(("01001"*6, "00101"*6, "11000"*6)*10), "4|0/11", "satır boyu")
+
+
+def matris(s):
+    from fractions import Fraction
+    n, *d = sayılar(s)
+    a = [list(map(Fraction, r)) for r in zip(*[iter(d)]*(n+1))]
+    # Kesin aritmetik ve geri yerine koyma.
+    for i in range(n):
+        k = next(j for j in range(i, n) if a[j][i])
+        a[i], a[k] = a[k], a[i]
+        for j in range(i+1, n):
+            q = a[j][i]/a[i][i]
+            a[j] = [x-q*y for x, y in zip(a[j], a[i])]
+    x = [0]*n
+    for i in reversed(range(n)):
+        x[i] = (a[i][-1]-sum(p*q for p, q in zip(a[i], x)))/a[i][i]
+    return liste(round(1000*t) for t in x)
+
+
+kaydet("matris", matris, "2,1,1,5,2,-1,1", "2,0,3,1,1,0,-4",
+       "20," + liste(30 if i == j else 1 if j < 20 else i*7
+                     for i in range(20) for j in range(21)), "2,1,1,3,2,2,6", "tekil matris")
+
+kaydet("buyuk", lambda s: math.prod(map(int, s.split("*"))), "-754312345678901*913123456789",
+       "-000*57", "9876543210"*70+"*"+"9"*690, "2*x", "rakam bekleniyor")
+
+
+def kesir(s):
+    from fractions import Fraction
+    return sum(itertools.starmap(Fraction, kayıtlar(s, 2)))
+
+
+kaydet("kesir", kesir, "2,3,1,6", "1,-7,1,7", "1,3,-3,7,5,9,"*120+"1,5", "2,0", "payda sıfır")
+
+
+def huffman(s):
+    import heapq
+    f = collections.Counter(s.encode())
+    h = [(n, b, [b]) for b, n in f.items()]
+    heapq.heapify(h)
+    boy = collections.Counter()
+    for i in range(len(h)-1):
+        n, _, sol = heapq.heappop(h)
+        m, _, sağ = heapq.heappop(h)
+        boy.update(sol+sağ)
+        heapq.heappush(h, (n+m, 256+i, sol+sağ))
+    if len(f) == 1:
+        boy.update(f.keys())
+    return satır([*(f"{x}:{boy[x]}" for x in sorted(f)), sum(f[x]*boy[x] for x in f)])
+
+
+kaydet("huffman", huffman, "abrakadabra", "aaaa", "çığ Şile abcdefg"*200, "", "simge yok")
+
+
+def lz(s):
+    çıktı = []
+    i = 0
+    while i < len(s):
+        for n in range(min(32, len(s)-i), 2, -1):
+            j = s.rfind(s[i:i+n], max(0, i-64), i+n-1)
+            if j >= 0:
+                çıktı.append(f"{i-j}:{n}")
+                i += n
+                break
+        else:
+            çıktı.append(f"0:{ord(s[i])}")
+            i += 1
+    return satır(çıktı)
+
+
+kaydet("lz", lz, "abcabc!", "a"*40, "xxyabcdefg "*450, "ç", "ASCII gerekiyor")
+
+
+def turnike(s):
+    # Satırlar kilitli, açık, arızalı. Her hücre yeni durum ve artan sayaç.
+    tablo = [[(1, None), (0, 1), (2, 3), (0, None)],
+             [(1, 2), (0, 0), (2, 3), (1, None)],
+             [(2, 2), (2, 1), (2, None), (0, None)]]
+    d, k = [0]*4, 0
+    for c in s:
+        if k == 1 and c == "A":
+            d[2] += 1
+        k, alan = tablo[k]["PGAT".index(c)]
+        if alan is not None:
+            d[alan] += 1
+    return satır([["kilitli", "açık", "arızalı"][k], *d])
+
+
+kaydet("turnike", turnike, "PGGAPPGT", "PAAG", "PAPTGPPG"*500+"P", "PX", "tanımsız olay @1")
+
+
+def kuyruk(s):
+    zaman = [0, 0]
+    işler = [[], []]
+    fark = []
+    for t, x in kayıtlar(s, 2):
+        baş, k = min((max(t, n), i) for i, n in enumerate(zaman))
+        zaman[k] = baş+x
+        işler[k].append(x)
+        fark.append(baş-t)
+    son = max(zaman)
+    return satır([son, sum(fark), max(fark), *(x for d in işler for x in (len(d), son-sum(d)))])
+
+
+kaydet("kuyruk", kuyruk, "0,5,0,4,1,6,8,1", "0,4,0,2,10,1",
+       ",".join(f"{i//4},{i%17+1}" for i in range(600)), "3,1,2,1", "geliş sırası")
+
+
+def sanal(s):
+    import operator
+    d = []
+    komutlar = iter(s.split())
+    for op in komutlar:
+        if op == "it":
+            d.append(int(next(komutlar)))
+        elif op == "kopya":
+            d.append(d[-1])
+        else:
+            sağ = d.pop()
+            d.append({"ekle": operator.add, "çıkar": operator.sub, "çarp": operator.mul}[op](d.pop(), sağ))
+    return d.pop()
+
+
+kaydet("sanal", sanal, "it 7 kopya çarp it 3 çıkar", "it -1000000", "it 0"+" it 7 ekle"*350,
+       "it 3 ekle", "iki sayı gerekli")
+
+
 if __name__ == "__main__":
     for ad, veri in örnekler.items():
         yol = KÖK / ad / "ornek.json"
