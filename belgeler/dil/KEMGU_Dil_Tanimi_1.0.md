@@ -85,7 +85,8 @@ Ondalık sayıda alt çizgi grupları ayırabilir. `0x`, `0o` ve `0b`
 sırasıyla on altı, sekiz ve iki tabanını seçer. Önek harfi büyük de
 olabilir. Ondalık kesir nokta veya `e` / `E` ve isteğe bağlı işaretli
 üs içerir. `..` kesir noktası olarak okunmaz. Eksi ayrı işleçtir.
-Tabanın dışındaki rakam aynı sayıya katılamaz.
+Tabanın dışındaki rakam aynı sayıya katılamaz. Önekten ya da `e`den sonra
+en az bir rakam gelir (L013).
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -108,16 +109,25 @@ işlev main() -> tam32 {
 }
 ```
 
+<!-- ret L013 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    ver 0x;
+}
+```
+
 <a id="dt-soz-003"></a>
 
 ### DT-SOZ-003 Metin ve karakter
 
 Çift tırnak içindeki metinde kaçış dönüşümü yoktur. Ters bölü
-tarama sırasında sonraki baytı atlatır ama değerde kalır. Ham metin
+tarama sırasında sonraki baytı atlatır ama değerde kalır: `"\"` kapanmaz.
+Satır sonunu atlatmaz. Ham metin
 `r"..."` veya `r#"..."#` biçimindedir. Satır sonu içerebilir. Açılıştaki
 kadar `#` kapanış tırnağını izler. Satır sonundan önce kapanmayan metin
 L014, dosya sonuna kadar kapanmayan ham metin L015 ile reddedilir.
-Tek tırnak tek karakteri sınırlar.
+Tek tırnak tek karakteri sınırlar; burada da kaçış yoktur. `'\'` ters bölüdür,
+`'\n'` iki karakterdir (L010). Satır sonu `10 olarak karakter` diye yazılır.
 Taşınabilir karakter örneğinde tek bayt kullanılır. Çok baytlı literal ilk UTF-8 baytını verir. Bu durum
 [açık kararlarda](#kararlar) ele alınır.
 `yaz_karakter` ve `yazdir_karakter` değeri UTF-8 olarak yazar; kod noktası
@@ -146,10 +156,40 @@ işlev main() -> tam32 {
 }
 ```
 
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_tam('\' olarak tam32);
+    yazdir_tam(metin_uzunluk("a\"b"));
+    ver 0;
+}
+```
+```cikti
+92
+4
+```
+
+<!-- ret L010 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken k = '\n';
+    ver 0;
+}
+```
+
 <!-- ret L014 satir=2 -->
 ```kemgu
 işlev main() -> tam32 {
     yazdir_metin("a);
+    ver 0;
+}
+```
+
+<!-- ret L014 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_metin("a\
+b");
     ver 0;
 }
 ```
@@ -170,7 +210,8 @@ işlev main() -> tam32 {
 
 [EBNF ve öncelik tablosu](gramer.md) programın biçimini verir.
 Sonekler öneklerden, önekler ikili işleçlerden önce bağlanır.
-Aynı basamaktaki ikili işleçler soldan gruplanır. Atama bir deyimdir.
+Aynı basamaktaki ikili işleçler soldan gruplanır. `ve` ile `veya` sonucu sol
+yanı belirliyorsa sağ yanı hesaplamaz. Atama bir deyimdir.
 `+=` bir atama biçimi olarak kabul edilmez.
 Hedef yazılabilir bir yer olmalıdır. Sonuç yerine yeni değer yazılır.
 
@@ -236,7 +277,8 @@ işlev main() -> tam32 {
 Sabit bir ifadede adıyla okunur. Sabite, elemanına ya da alanına atama
 ve sabite `&değişken` alma T022 ile reddedilir; `&değişken kendin`
 metodu da çağrılamaz. Değer her okumada aynı olmalıdır: işlev çağrısı
-içeremez ve kendisine dayanamaz (E012). Varyant kurma, dizi, yapı ve
+içeremez ve kendisine dayanamaz; başka sabitler, modül yolu ya da başka
+dosya üzerinden dönse de (E012). Varyant kurma, dizi, yapı ve
 kapanış serbesttir.
 
 <!-- kos cikis=0 -->
@@ -252,6 +294,12 @@ işlev main() -> tam32 { yazdir_tam(BOY); ver 0; }
 ```kemgu
 sabit BOY = 4;
 işlev main() -> tam32 { ver BOY; }
+```
+
+<!-- ret E012 satir=1 -->
+```kemgu
+modül m { genel sabit A: tam32 = n::B; }
+modül n { genel sabit B: tam32 = m::A; }
 ```
 
 <!-- ret T022 satir=2 -->
@@ -341,7 +389,9 @@ daraltması üst bitleri atar. İşaretli genişletme işareti korur.
 `kesirli32`ye kayıplı dönüşüm E004 verir. `metin` için ayrıştırma gerekir.
 Kesirli sayı tamsayıya dönüşürken kesir bölümü atılır. Sonuç hedefe
 sığmıyorsa hedefin en yakın sınırıdır; sayı olmayan değer (NaN) 0 verir.
-Vektörden ya da vektöre `olarak` yoktur (E002).
+Vektörden ya da vektöre `olarak` yoktur (E002); aynı vektör tipine yazılan
+`olarak` etkisizdir. `*T olarak metin` yalnız `güvensiz` içinde yazılır (E002):
+metin, sonlandırıcı sıfır baytına kadar okunur.
 Kesirli sayılarda tekli `-` işareti çevirir; `-0.0` eksi sıfırdır.
 NaN hiçbir sayıya, kendine de eşit değildir: `!=` doğru, öteki
 karşılaştırmalar yanlış verir.
@@ -671,9 +721,36 @@ ve metot çağrısı, yapı tipi, yapı literali ve generic gövde içindeki ça
 tipiyle tanımlar; eksik, fazla ya da farklı yöntem T049’dur (özellikte
 olmayan yöntem `uygula S` içinde tanımlanır). Özellikte gövdesi
 yazılmış yöntem varsayılandır, `uygula` içinde yazılmayınca o koşar. Bir
-tipte aynı adlı iki yöntem T024’tür; `uygula K<tam64>` ile `uygula
-K<metin>` de aynı tipi paylaşır. `K<tam64>` için tanımlanan yöntem başka
-`K<..>` değerinde çağrılamaz (T009).
+tipte aynı adlı iki yöntem T024’tür. `K<tam64>` ile `K<metin>` ayrı
+tiplerdir: ikisinin `uygula` bloğu aynı adlı yöntem tanımlayabilir, çağrı
+alıcının tipine göre seçilir. `K<tam64>` için tanımlanan yöntem başka
+`K<..>` değerinde çağrılamaz (T009). `uygula<T> K<T>` bütün `K<..>`
+tiplerini kapsar; ondaki bir adı `uygula K<tam64>` yeniden tanımlayamaz (T024).
+
+<!-- kos cikis=0 -->
+```kemgu
+yapı K<T> { v: T; }
+uygula K<tam64> { işlev boy(&kendin) -> tam32 { ver 8; } }
+uygula K<metin> { işlev boy(&kendin) -> tam32 { ver metin_uzunluk(kendin.v); } }
+işlev main() -> tam32 {
+    değişken a: K<tam64> = K { v: 10 };
+    değişken b = K { v: "xy" };
+    yazdir_tam(a.boy());
+    yazdir_tam(b.boy());
+    ver 0;
+}
+```
+```cikti
+8
+2
+```
+
+<!-- ret T024 satir=3 -->
+```kemgu
+yapı K<T> { v: T; }
+uygula<T> K<T> { işlev boy(&kendin) -> tam32 { ver 1; } }
+uygula K<tam64> { işlev boy(&kendin) -> tam32 { ver 8; } }
+```
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -872,7 +949,8 @@ işlev main() -> tam32 { yazdir_metin(yarisi("a")); ver 0; }
 ### DT-MOD-001 Ad çözümü ve gölgeleme
 
 Önce en iç kapsam aranır. Aynı blokta iki yerel bildirim
-çakışır. İç blok dış adı gölgeleyebilir. İşlev çağrısı daha sonra
+çakışır. İç blok dış adı gölgeleyebilir; işlev gövdesi parametrelere göre
+iç bloktur (`değişken x = x + 1;`). İşlev çağrısı daha sonra
 tanımlanan işlevi de bulur. Bir dosya modülü, çağıranın özel adlarını
 miras almaz.
 
@@ -1025,7 +1103,10 @@ işlev main() -> tam32 {
 
 Skaler argüman değeri kopyalar. `&T` okuma, `&değişken T`
 değiştirme için aynı yere başvurur. `&Dizi<T>` üzerinden
-`dizi_ekle`, `dizi_yaz` ve `dizi_kapasite_ayarla` da yazmadır (T022). `*` başvuruyu açar. Dinamik dizi
+`dizi_ekle`, `dizi_yaz` ve `dizi_kapasite_ayarla` da yazmadır (T022). `*` başvuruyu açar.
+`&değişken T` ile yapının alanına `r.alan = v`, diziye `dizi_yaz` ve
+`dizi_ekle` ile yazılır. Gösterilen yerin tamamını değiştiren `*r = v`
+`güvensiz` blok ister (T022). Dinamik dizi
 başlığını geçirmek elemanların derin kopyasını oluşturmaz. Bölge,
 birlikte bırakılan tahsisleri toplar. İşlevden kaçan değerin verisi
 yaşamalıdır. Yerel hücrenin ve geçici değerin adresi döndürülemez.
@@ -1052,6 +1133,29 @@ işlev main() -> tam32 {
 ```
 ```cikti
 6
+```
+
+<!-- kos cikis=0 -->
+```kemgu
+yapı Sayac { n: tam32; }
+işlev artir(s: &değişken Sayac) { s.n = s.n + 1; }
+işlev koy(r: &değişken tam32) { güvensiz { *r = 9; } }
+işlev main() -> tam32 {
+    değişken s = Sayac { n: 3 };
+    değişken x = 1;
+    artir(&değişken s);
+    koy(&değişken x);
+    yazdir_tam(s.n + x);
+    ver 0;
+}
+```
+```cikti
+13
+```
+
+<!-- ret T022 satir=1 -->
+```kemgu
+işlev koy(r: &değişken tam32) { *r = 9; }
 ```
 
 <!-- ret G006 satir=3 -->
@@ -1126,9 +1230,11 @@ işlev main() -> tam32 {
 Yetki kaynak türünü taşır ve lineerdir. Kaynak numarası sabittir.
 1 Dosya, 2 Soket, 3 Bellek, 4 Donanim, 5 OTP_Anahtar ve 6 MMIO
 kaynağını gösterir. İkinci argüman izin bitlerini taşır. Ödünç alınan yetki
-kaçamaz veya tüketilemez. `delege(y, izin)` alt yetki verir.
-`geri_al(y)` yetkiyi tüketir. `bölge_al` bellek yetkisi, öğe sayısı ve beklenen
-ham işaretçi tipi ister.
+kaçamaz veya tüketilemez. `delege(y, izin)` alt yetki verir; alt yetki
+üstünde olmayan izni taşımaz. İki izin de sabitse aşan bit CP004 ile
+reddedilir, değilse çalışma zamanında atılır. `geri_al(y)` yetkiyi tüketir;
+`imha(y)` da tüketir ama yetkiyi iptal etmez, yalnız bırakır. `bölge_al` bellek
+yetkisi, öğe sayısı ve beklenen ham işaretçi tipi ister.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1143,6 +1249,18 @@ işlev main() -> tam32 {
 ```
 ```cikti
 9
+```
+
+<!-- ret CP004 satir=4 -->
+```kemgu
+işlev main() -> tam32 {
+    // Alt yetki, üstünde olmayan 4 iznini ister.
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken a = delege(y, 5);
+    geri_al(a);
+    geri_al(y);
+    ver 0;
+}
 ```
 
 <!-- ret CP005 satir=3 -->
@@ -1162,21 +1280,30 @@ Ham `*T` işaretçisini açmak, başvurudan ham işaretçiye veya
 tamsayı ile işaretçi arasında dönüşüm yapmak, `satıriçi_asm` kullanmak
 ve küresel değişkene erişmek `güvensiz` blok gerektirir. Adresin ömrü,
 hizası ve erişim sınırı çağıranın sorumluluğundadır. Küresel değişken
-skaler veya ham işaretçi taşır. Başlangıcı kendi tipinde bir literal olmalıdır.
+skaler veya ham işaretçi taşır; `metin` olamaz (E011). Başlangıcı kendi
+tipinde bir literaldir, sayının önünde `-` olabilir (E012). Ham işaretçinin
+tek başlangıcı `boş`tur (0 adresi).
 Modülün küreseli yalnız o modülün gövdesinde görünür, `genel` olamaz (P051);
 `modül::ad` yolu T041 verir, değer modülün işlevleriyle okunur ve yazılır.
 `çıplak` işlevin çağrıları çıplak veya dış işlevlerle sınırlıdır.
 
 <!-- kos cikis=0 -->
 ```kemgu
-küresel değişken sayac: tam32 = 2;
+küresel değişken sayac: tam32 = -2;
+küresel değişken yer: *tam32 = boş;
 işlev main() -> tam32 {
-    güvensiz { sayac = sayac + 1; yazdir_tam(sayac); }
+    güvensiz { sayac = sayac + 1; yazdir_tam(sayac); yazdir_tam64(yer olarak tam64); }
     ver 0;
 }
 ```
 ```cikti
-3
+-1
+0
+```
+
+<!-- ret E011 satir=1 -->
+```kemgu
+küresel değişken ad: metin = "a";
 ```
 
 <!-- ret E010 satir=2 -->
@@ -1492,7 +1619,11 @@ Tamsayı toplama, çıkarma ve çarpma genişlikte sarar.
 Temsil edilebilen işaretli bölüm sıfıra doğru kesilir. Kalan bölünenin işaretini izler.
 Tamsayı bölme ve kalanda sıfır bölen paniğe yol açar. Kaydırma
 miktarı sıfırdan küçük veya bit genişliğine eşit ya da büyükse panik
-oluşur. Bit işleçleri tamsayı ister. `main` sonucu konak çıkış kodudur.
+oluşur. Kaydırma sonucunun tipi sol işlenenin tipidir; `>>` sol işlenen
+işaretliyse işareti korur. Miktar başka genişlikte ve işarette olabilir,
+sınırı kendi değeriyle sorulur (`tam8 << 256` paniktir). Soldaki yalın literal
+miktarın tipini alır; başka tip için `1 olarak tam64` yazılır.
+Bit işleçleri tamsayı ister. `main` sonucu konak çıkış kodudur.
 Sıfır başarıyı bildirir.
 
 <!-- kos cikis=7 -->
@@ -1503,6 +1634,8 @@ işlev main() -> tam32 {
     yazdir_tam(-7 / 2);
     yazdir_tam(-7 % 2);
     yazdir_tam(1 << 3);
+    değişken u: dtam64 = 1;
+    yazdir_tam((n - 127 - 8 >> u) olarak tam32);
     ver 7;
 }
 ```
@@ -1511,6 +1644,7 @@ işlev main() -> tam32 {
 -3
 -1
 8
+-4
 ```
 
 <!-- ret T028 satir=2 -->
@@ -1628,8 +1762,8 @@ Kapatılan ya da yok edilen tutamaç bir daha geçerli olmaz; aynı kaynağın
 kopyaları da geçersizleşir. Kapalı tutamacı kullanmak, ikinci kez
 kapatmak ve tutulan ya da beklenen kilidi, semaforu, bariyeri yok etmek
 paniktir. `dosya_gecerli` ve `soket_gecerli` kapalı tutamaçta yanlış
-verir. Açılamayan dosyanın tutamacında okuma -2, yazma 0 döner, kapatma
-etkisizdir. Okunamayan dosyanın metnini `metin_gecerli` ayırır.
+verir. Açılamayan dosyanın tutamacında okuma -2, yazma 0 döner
+(`dosya_parca_yaz` -1), kapatma etkisizdir. Okunamayan dosyanın metnini `metin_gecerli` ayırır.
 
 <!-- kos cikis=0 -->
 ```kemgu
