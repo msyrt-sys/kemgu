@@ -12,3 +12,31 @@
   yalnız öneridir. Üreticinin envanter girdileriyle build/oneri/tani
   altında denendi. belgeler/kitap/tani-dizini.md tek yeni G42 satırı
   aldı. Asıl araç ve kitap kapsam dışı. Eski 394 dosya engeli görünmedi.
+
+## Büyüme kapısı
+
+Geçici IR'da işlev girişleri ve geri dalların hedefleri sayılır.
+Genişlik dört katına çıkınca yeni örneklerde üst oran 4^1,3, çağrı
+derinliğine dört eklenince üst oran 2. Bekleyenlerin oranı 7 altına
+inerse kaydı silmek gerekir, 48 üstü başka gerileme sayılır.
+Süre yalnız gözlem içindir.
+
+| Örnek | Taban oranı | N oranı |
+|---|---:|---:|
+| işlev | 3,967 | 3,966 |
+| çeşit | 15,806 | 4,000 |
+| iç_dizi | 16,478 | 3,995 |
+| çağrı | 1,570 | 1,570 |
+
+Boş listeyle taban iki yeni gerileme verdi. Eski listeyle N iki kaydın
+silinmesini istedi. Boş listeyle N geçti. On iki doğru ve hatalı örnek
+ayrıca beklenen tanı satırını sınar. Kayıt calistir_surucu_konak
+üzerinden kısa konak zincirine bağlıdır.
+
+## Üretim önkoşulu
+
+D126_01 ve yeni tanı sayfası tek başına denendiğinde yeni kapının yüzey
+haritası da bayattı. Harita yenilendikten sonra izlenmeyen çalışma
+kopyasında lint geçti ve 65 üretilen dosya güncel bulundu.
+Bu sonuç yalnız o kopyaya ait. Asıl çalışma ağacında tanı üreticisi
+değişmediği için üretilenler, seçili takım ve lint G42'de durur.
