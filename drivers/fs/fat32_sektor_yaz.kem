@@ -160,6 +160,7 @@ işlev fsy_tahsis(s: &değişken FatSektor,ipucu: tam64,adet: tam32) -> sonuç<T
 }
 
 işlev fsy_fsinfo_yaz(s: &değişken FatSektor,p: Dizi<FatDegisiklik>,yedek: tam32,fark: tam32,ipucu: tam64) -> sonuç<mantıksal,metin> {
+    değişken bos: tam64 = 4294967295;
     değişken i: tam32 = 0;
     iken i < 2 {
         değişken l: tam32 = s.bpb.fsinfo;
@@ -167,12 +168,13 @@ işlev fsy_fsinfo_yaz(s: &değişken FatSektor,p: Dizi<FatDegisiklik>,yedek: tam
         eğer i == 0 veya (yedek > 0 ve l < s.bpb.ayrilmis) {
             eşleş fsy_duzenle(s,p,l olarak tam64,3) { hata(e) => { ver hata(e); } tamam(b) => {
                 eğer değil fsy_fsinfo_gecerli(b) { ver hata("FSInfo imza"); }
-                değişken bos: tam64 = oku_le32(b,488);
-                eğer bos != 4294967295 {
-                    bos=bos+(fark olarak tam64);
+                // Yedek birincilin değerini alır: başka araçlar (mtools) yalnız birincili güncel tutar.
+                eğer i == 0 {
+                    bos=oku_le32(b,488);
+                    eğer bos != 4294967295 { bos=bos+(fark olarak tam64); }
                     eğer bos < 0 veya bos > s.bpb.kume_sayisi { bos=4294967295; }
-                    yaz_le32(b,488,bos);
                 }
+                yaz_le32(b,488,bos);
                 yaz_le32(b,492,ipucu);
             } }
         }

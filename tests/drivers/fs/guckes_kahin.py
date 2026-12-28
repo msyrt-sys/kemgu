@@ -108,9 +108,9 @@ def kes(w, esp, veri, sira, hedef, *, hazir=None):
     with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI,**makine) as (q,p,seri):
         c = SurecConsole(alt,q,p,seri,disk=etiket)
         iops = 10 if hedef is None else 90
-        # NVMe günlük ve metadata evresinde 90 IOPS ile 80. yazıdan
-        # 87. yazıya tek sorguda geçilebiliyor. Son evreyi ayır.
-        if hazir is not None and hedef is not None and hedef >= 65:
+        # Günlük ve metadata evresinde 90 IOPS ile 80. yazıdan 87. yazıya
+        # tek sorguda geçilebiliyor (NVMe ve USB). Son evreyi ayır.
+        if hedef is not None and hedef >= 65:
             iops = 20
         q.call('block_set_io_throttle', {'device': aygit, 'bps': 0, 'bps_rd': 0, 'bps_wr': 0,
                                         'iops': 0, 'iops_rd': 0, 'iops_wr': iops})

@@ -7170,3 +7170,9 @@
   Kapı: `tools/derleme/sinir.py` 28 → 62 örnek; 17 sabotajın 17'si kırmızı. İzlenen 5136 `.kem`de `--checkdump`, `--llvm`, `--llvm --tahliye` farkı yalnız `test/inceleme/10/x2_iyi.kem` (D-1339: yinelenen `add`/`mul` kalktı, değer aynı).
 - [ ] G390 [S] (HIZ, eski): iç içe generic çağrı `ca(C2 { a: kg(|x| x, …), b: 1 })` denetimde kübik bellek ister: 44 kat 116 MB, 88 kat 830 MB, 130 kat 2,7 GB.
 - [ ] G391 [S] (SIZINTI, bilinçli): `rho_ihlal_tara` 16, `kanal_takma_hapsedilmis` 8 kattan derinde kanıtı bırakır; görevin bölgesi ya da kanal serbest bırakılmaz. Artık bellekli olduklarından sınır büyütülebilir.
+- 2026-12-29 D-1380 (ARM64 kullanıcı penceresi): derleyicinin ARM64 kullanıcı ELF'i (kod + veri) yığın tepesi 0x54100000'ın altındaki yere sığmıyordu.
+  Yığın tepesi pencerenin sonuna, 0x541ff000'e alındı (`KELF_USTK`); derleyicinin havuzu 0x54110000–0x541e0000 (832 KiB), üstündeki 124 KiB yığının.
+  640 KiB havuzla `cg5_fib` "bellek bitti" veriyordu. Ölçüm: `calistir_kem_os_arm`, `calistir_kem_os_arm_ag` yeşil (Spark, KVM).
+- 2026-12-29 D-1381 (FAT32): FSInfo yedeği kendi eski değerinden sayılıyordu; mtools yalnız birincili güncellediği için iki kopya ayrışıyordu.
+  `fsy_fsinfo_yaz` artık birincilin yeni değerini yedeğe de yazar. Kapı: `calistir_arm_fat32` (mtools kurulu makinede; Spark'ta mtools yok).
+  Aynı koşudan test düzeltmeleri: ARM konuk x86 konakta KVM istemez (`dalga36_kripto_kahin`), USB'de elektrik kesme testine IOPS sınırı, `girdi98` yeni L013 metni.

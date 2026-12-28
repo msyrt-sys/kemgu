@@ -69,7 +69,7 @@ def seri(d, ad, boylar, uret):
 if __name__ == "__main__":
     d = dizin("b")
     for ad, uret in DERIN.items():
-        seri(d, ad, [32, 64, 96, 128, 160, 192], uret)
+        seri(d, ad, [20, 40, 60, 80, 100, 120], uret)   # iç içelik sınırı 128
     for ad, (son, uret) in BUYUK.items():
         seri(d, ad, [son // i for i in (32, 16, 8, 4, 2, 1)], uret)
 
@@ -88,7 +88,7 @@ def kisa(k):
         d = Path(tmp)
         yol = d / "b.kem"
         for ad, taban in [("ad", 32768), ("yerel", 2000), ("alan", 2000),
-                          ("tip", 32), ("generic", 32), ("dizi", 32)]:
+                          ("tip", 20), ("generic", 20), ("dizi", 20)]:
             derin = ad in DERIN
             uret = DERIN[ad] if derin else BUYUK[ad][1]
             noktalar = []

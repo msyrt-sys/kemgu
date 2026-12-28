@@ -34,7 +34,7 @@ def elf_derle(w, derleyici, giris, *, girdi=None, surucu=KEMGU_SURUCU):
             f.write(Path('test/kullanici/parcalar/ir_arm_kaynak.kem').read_bytes())
     derleyici_kaynak = w / 'llvm-surucu.kem'
     derleyici_kaynak.write_bytes(surucu.read_bytes() + giris.read_bytes())
-    # Derleyici 2 MB'lık süreç penceresinde yığının (0x54100000) altına sığmalı: hız değil boyut.
+    # Derleyici 2 MB'lık süreç penceresinde havuzun (KAT_LLVM_HEAP) altına sığmalı: hız değil boyut.
     ek = ('-mgeneral-regs-only', '-Oz')
     arac_nesne = nesne(w, derleyici, arac_kaynak, 'arac', ek=ek)
     surucu_nesne = nesne(w, derleyici, derleyici_kaynak, 'surucu', ek=ek)
@@ -58,7 +58,7 @@ def elf_derle(w, derleyici, giris, *, girdi=None, surucu=KEMGU_SURUCU):
     for i in range(adet):
         tur, bayrak, _, va, _, _, boy, _ = unpack_from('<II6Q', veri, phoff + i * phboy)
         if tur == 1:
-            assert bayrak & 3 != 3 and giris <= va <= va + boy <= 0x540f0000, (hex(va), boy)
+            assert bayrak & 3 != 3 and giris <= va <= va + boy <= 0x54110000, (hex(va), boy)
     print(f'ARM LLVM ELF {derleyici} {len(veri)} bayt', flush=True)
     return elf
 

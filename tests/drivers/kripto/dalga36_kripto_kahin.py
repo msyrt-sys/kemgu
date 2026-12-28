@@ -19,6 +19,9 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives.poly1305 import Poly1305
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'qemu'))
+from hizlandirici import sec  # noqa: E402
+
 KONUK = Path(__file__).with_name('dalga36_kripto_konuk.kem.in')
 STDLIB = Path('stdlib/kripto')
 KISA_NONCE = bytes.fromhex('000000000000004a00000000')
@@ -312,7 +315,7 @@ def arm_komutu(w, derleyici, kaynak, *, cekirdek_yolu=Path("build/kem_os_comb.ke
 }
 ''' + kaynak.read_text(encoding='utf-8'), encoding='utf-8')
     imaj = derle(w, derleyici, kaynak)
-    hiz = ('kvm', 'host') if Path('/dev/kvm').exists() else ('tcg', 'cortex-a72')
+    hiz = ('kvm', 'host') if sec('arm64') == 'kvm' else ('tcg', 'cortex-a72')   # x86 konağın KVM'i ARM konuk açamaz
     return ['qemu-system-aarch64', '-M', 'virt', '-accel', hiz[0], '-cpu', hiz[1], '-m', '384M', '-kernel', str(imaj)]
 
 
