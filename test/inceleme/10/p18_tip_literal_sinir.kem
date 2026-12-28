@@ -14,7 +14,7 @@ işlev main() -> tam32 {
     yazdir_tam(b olarak tam32);
     yazdir_isaretsiz_tam64(alu64(u));
     yazdir_tam64(al64(m64));
-    yazdir_tam64(al64(m32));
+    yazdir_tam(al32(m32));
     eğer f32 == 0.0 { yazdir_tam(1); } değilse { yazdir_tam(0); }
     ver 0;
 }
