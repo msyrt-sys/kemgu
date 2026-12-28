@@ -123,6 +123,11 @@ işlev rx_cp_uzunluk(b: Dizi<tam8>, i: tam32) -> tam32 {
         eğer (rx_bayt(b, i + k) & 192) != 128 { ver 1; }
         k = k + 1;
     }
+    // Aşırı uzun yazım (E0, F0), UTF-16 vekili (ED) ve U+10FFFF üstü (F4) ikinci bayttan anlaşılır.
+    eğer u > 2 {
+        değişken b1: tam32 = rx_bayt(b, i + 1);
+        eğer (b0 == 224 ve b1 < 160) veya (b0 == 237 ve b1 > 159) veya (b0 == 240 ve b1 < 144) veya (b0 == 244 ve b1 > 143) { ver 1; }
+    }
     ver u;
 }
 
@@ -569,6 +574,12 @@ genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
         cr_alt: [], cr_ust: [], cls_bas: [], cls_adet: [], cls_ters: [],
         grup_say: 0
     };
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(a.desen) {
+        değişken u: tam32 = rx_cp_uzunluk(a.desen, i);
+        eğer u == 1 ve rx_bayt(a.desen, i) > 127 { ver hata("desen gecerli UTF-8 degil"); }
+        i = i + u;
+    }
     değişken agac: RxDugum = rx_alt(&değişken a);
     // Artık girdi kaldıysa desen bozuktur — örn. kapanmamış `)`.
     eğer a.hatali == yanlış ve rx_bitti(&değişken a) == yanlış {

@@ -33,6 +33,7 @@ genel işlev sirali_boyut<T>(xs: Dizi<T>) -> tam32 {
 // yereli; test değişmezi olarak da kullanışlı.
 genel işlev sirali_dogrula<T>(xs: Dizi<T>) -> mantıksal {
     değişken n: tam32 = sirali_boyut(xs);
+    eğer n == 1 { ver xs[0] <= xs[0]; }   // tek NaN de sırasızdır
     değişken i: tam32 = 0;
     iken i < n - 1 {
         eğer değil (xs[i] <= xs[i + 1]) { ver yanlış; }   // NaN sıralı sayılmaz

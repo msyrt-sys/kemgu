@@ -43,6 +43,7 @@ genel işlev obek_bos_mu<T>(o: Dizi<T>) -> mantıksal {
 // (Hata ayıklama + test değişmezi; normal akışta çağırmak gerekmez.)
 genel işlev obek_gecerli_mi<T>(o: Dizi<T>) -> mantıksal {
     değişken n: tam32 = obek_boyut(o);
+    eğer n == 1 { ver o[0] <= o[0]; }   // tek NaN de düzeni bozar
     değişken i: tam32 = 1;
     iken i < n {
         değişken ebeveyn: tam32 = (i - 1) / 2;

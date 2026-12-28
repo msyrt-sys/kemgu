@@ -8,7 +8,33 @@ işlev dene(r: Regex) -> tam32 {
     }
     ver 0;
 }
+// Bozuk UTF-8 metinde her bayt ayrı U+FFFD'dir, geçerli yazım gibi eşleşmez. `kac`: `.` kaç kez eşleşir.
+işlev bayt_metni(b: Dizi<tam32>) -> metin {
+    değişken t: Dizi<tam8> = [];
+    için x: b { dizi_ekle(t, x olarak tam8); }
+    ver metin_baytlardan(t, 0, dizi_boyut(t));
+}
+işlev kac(desen: metin, b: Dizi<tam32>) -> tam32 {
+    eşleş derle(desen) {
+        hata(h) => { ver -1; }
+        tamam(r) => { ver dizi_boyut(tum_bul(&değişken r, bayt_metni(b))); }
+    }
+    ver -2;
+}
+işlev utf8_dene() -> tam32 {
+    eğer kac("/", [224, 128, 175]) != 0 { ver 10; }              // aşırı uzun üç bayt
+    eğer kac("a", [240, 128, 129, 161]) != 0 { ver 11; }         // aşırı uzun dört bayt
+    eğer kac(".", [237, 160, 128]) != 3 { ver 12; }              // UTF-16 vekili
+    eğer kac(".", [244, 144, 128, 128]) != 4 { ver 13; }         // U+10FFFF üstü
+    eğer kac(".", [224, 160, 128]) != 1 veya kac(".", [237, 159, 191]) != 1 { ver 14; }   // iki yandaki geçerli sınırlar
+    eğer kac(".", [240, 144, 128, 128]) != 1 veya kac(".", [244, 143, 191, 191]) != 1 { ver 15; }
+    eğer kac(bayt_metni([195]), [97]) != -1 veya kac(bayt_metni([97, 237, 160, 128]), [97]) != -1 { ver 16; }
+    eğer kac("ğ", [196, 159]) != 1 { ver 17; }
+    ver 0;
+}
 işlev main() -> tam32 {
+    değişken u: tam32 = utf8_dene();
+    eğer u != 0 { ver u; }
     eşleş derle("(a+)") {
         hata(h) => { ver 4; }
         tamam(r) => { ver dene(r); }
