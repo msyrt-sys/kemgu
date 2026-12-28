@@ -22,3 +22,5 @@ tahliye, x86_heap_bagla ve `--check --mimari x86_64-none --tahliye` ile birleşi
 - 17.24 · B4 · 4.846 döküm ve iki IR eşit. 292 bozma, 231 doğru öneri, yanlış yok.
   Uzak ad kontrolünde ayrılmış sözcük P046 üretti. Sıradan ada geçildi ve T002 şartı
   eklendi. 55 örnek geçti, yamasız karşı deneme degistir örneğinde rc=1.
+- 17.28 · B5 · İki kuşak ve 4.874 döküm eşit. 749 T001'in 583'ünde tip çifti var.
+  Soru işareti yok. 55 örnek geçti, yamasız alan kontrolü rc=1.

@@ -108,6 +108,13 @@ def ornekler(derleyici, oneriler):
                     'turkce': 'işlem', 'islev': 'hesapla'}
             oneri = re.findall(r'`(\w+)` mi demek istediniz\?', h)
             iste(oneri == ([aday[ad]] if ad in aday else []), yol)
+        if no == '5':
+            cift = {'yerel': ('tam32', 'metin'), 'alan': ('tam32', 'metin'),
+                    'arguman': ('metin', 'tam32'), 'atama': ('tam32', 'mantıksal')}
+            if ad in cift:
+                a, b = cift[ad]
+                iste(f'beklenen {a}, bulunan {b}' in h, yol)
+            iste('?' not in h, yol)
     iste(len([ad for n, ad in liste if ad.startswith('karisik')]) == 12, 'karışık')
     iste(set(oneriler) <= {n for n, _ in liste}, "öneri numaraları")
     print(f'TANI123 OK {len(liste)} örnek')

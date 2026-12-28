@@ -1,0 +1,2 @@
+işlev al(n: metin) {}
+işlev main() { al(3); }

@@ -1,0 +1,201 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -19059,4 +19059,15 @@
+ // Listenin `i`. tanısının iletisi: kodun cümlesi ve varsa anılan ad (`P046 .. : uygula`, `T045 .. : Ortam.adlar`).
+ işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
++    eğer metin_esit(kod, "T001") {
++        değişken j: tam32 = 0;
++        iken j < dizi_boyut(p.ek_i) {
++            eğer dizi_al(p.ek_i, j) == i {
++                değişken ek: metin = dizi_al(p.ek_ad, j);
++                eğer metin_icerir(ek, "?") == yanlış { ver metin_birlestir("Tipler uyuşmuyor: ", ek); }
++            }
++            j = j + 1;
++        }
++        ver "Tipler uyuşmuyor. Değerin tipini denetleyin.";
++    }
+     değişken k: tam32 = 0;
+     iken k < dizi_boyut(p.ek_i) {
+@@ -19890,4 +19901,5 @@
+             }
+             eğer (metin_esit(at, "?") == yanlış) ve (tip_atanabilir_s(at, pt) == yanlış) {   // [D-935]
++                tani_tip_cifti(p, pt, at);
+                 dizi_ekle(p.th_kod, "T001");
+                 dizi_ekle(p.th_sat, dizi_al(p.a_sat, arg));
+@@ -19898,5 +19910,5 @@
+         eğer (fn_ptn_bul(p, fad, a - 1) < 0) ve bilinen_tip_mi(pt) ve (dizi_boyut(p.th_kod) == th_arg) ve (odunc_kaciyor == yanlış) {
+             değişken opt: metin = tam_ifade(p, arg);
+-            eğer metin_icerir(opt, "%") ve tam_farkli(pt, opt) { sekil_hata(p, arg, "T001"); }
++            eğer metin_icerir(opt, "%") ve tam_farkli(pt, opt) { tani_tip_cifti(p, pt, opt); sekil_hata(p, arg, "T001"); }
+         }
+         eğer odunc_kaciyor == yanlış { yon_ters_ekle(p, arg, fn_ptn_bul(p, fad, a - 1), "T001", arg, th_y); }   // [D-942]
+@@ -19908,5 +19920,5 @@
+                 eğer (dizi_al(p.a_tk, ypn) == TK_TIP_BASIT) ve yapi_var_mi(p, ypa) ve (generic_param_adi_mi(p, ypa) == yanlış) {
+                     değişken yat: metin = ifade_tip(p, arg, ypa);
+-                    eğer (bilinen_tip_mi(yat) veya yapi_var_mi(p, yat)) ve (metin_esit(yat, ypa) == yanlış) { sekil_hata(p, arg, "T001"); }
++                    eğer (bilinen_tip_mi(yat) veya yapi_var_mi(p, yat)) ve (metin_esit(yat, ypa) == yanlış) { tani_tip_cifti(p, ypa, yat); sekil_hata(p, arg, "T001"); }
+                 }
+             }
+@@ -19933,6 +19945,6 @@
+                         sekil_hata(p, arg, "CT003");
+                     } değilse eğer (gkirp == yanlış) ve bilinen_tip_mi(gph) ve bilinen_tip_mi(gat) {
+-                        eğer tip_atanabilir_s(gat, gph) == yanlış { sekil_hata(p, arg, "T001"); }
+-                    } değilse eğer (metin_baslar(gph, "?") == yanlış) ve tam_tip_uyumsuz(p, gph, "?", arg) { sekil_hata(p, arg, "T001"); }
++                        eğer tip_atanabilir_s(gat, gph) == yanlış { tani_tip_cifti(p, gph, gat); sekil_hata(p, arg, "T001"); }
++                    } değilse eğer (metin_baslar(gph, "?") == yanlış) ve tam_tip_uyumsuz(p, gph, "?", arg) { tani_tip_cifti(p, gph, tam_ifade(p, arg)); sekil_hata(p, arg, "T001"); }
+                 }
+             }
+@@ -19948,4 +19960,5 @@
+         eğer (odunc_kaciyor == yanlış) ve (oz_gen == yanlış)
+              ve islev_tur_uyumsuz(p, tf_param_tn(p, idx, tfg, fn_ptn_bul(p, fad, a - 1)), pt, arg, dizi_boyut(p.th_kod) > th_arg) {   // [D-1023] `f::<S>(x)`
++            tani_tip_cifti(p, tam_tip(p, tf_param_tn(p, idx, tfg, fn_ptn_bul(p, fad, a - 1))), tam_ifade(p, arg));
+             dizi_ekle(p.th_kod, "T001");
+             dizi_ekle(p.th_sat, dizi_al(p.a_sat, arg));
+@@ -20760,4 +20773,5 @@
+             }
+             eğer (metin_esit(at, "?") == yanlış) ve (tip_atanabilir_s(at, pt) == yanlış) {   // [D-935]
++                tani_tip_cifti(p, pt, at);
+                 dizi_ekle(p.th_kod, "T001");
+                 dizi_ekle(p.th_sat, dizi_al(p.a_sat, arg));
+@@ -20770,5 +20784,5 @@
+             eğer metot_hedefi(p, key) < 0 { gmt = tam_varsayilan_tip(p, gnes, key, fn_ptn_bul(p, key, a - 1 + ofs)); }   // [D-1237] özelliğin varsayılan metodu: `t: T`
+             değilse { gmt = gmetot_tam(p, metot_hedefi(p, key), gnes, fn_ptn_bul(p, key, a - 1 + ofs)); }
+-            eğer (metin_icerir(gmt, "?") == yanlış) ve yuk_uyumsuz(p, gmt, arg) { sekil_hata(p, arg, "T001"); }
++            eğer (metin_icerir(gmt, "?") == yanlış) ve yuk_uyumsuz(p, gmt, arg) { tani_tip_cifti(p, gmt, tam_ifade(p, arg)); sekil_hata(p, arg, "T001"); }
+             değişken st: metin = "#i";   // [D-1294]
+             eğer kes_lit_agaci_mi(p, arg) { st = "#k"; } değilse eğer tam_lit_agaci_mi(p, arg) == yanlış { st = tam_gevsek(p, arg); }
+@@ -20784,7 +20798,7 @@
+                         değişken mz: mantıksal = sabitsure_ifade_mi(p, arg) ve (metin_baslar(mb, "sabitsüre<") == yanlış);   // [D-1159] `z + 1`in dizgisi "tam32"dir
+                         eğer (mz == yanlış) ve bilinen_tip_mi(mb) ve bilinen_tip_mi(mg) {
+-                            eğer tip_atanabilir_s(mg, mb) == yanlış { sekil_hata(p, arg, "T001"); }
++                            eğer tip_atanabilir_s(mg, mb) == yanlış { tani_tip_cifti(p, mb, mg); sekil_hata(p, arg, "T001"); }
+                         } değilse eğer mz { sekil_hata(p, arg, "T001"); }
+-                        değilse eğer tam_tip_uyumsuz(p, mb, "?", arg) { sekil_hata(p, arg, "T001"); }
++                        değilse eğer tam_tip_uyumsuz(p, mb, "?", arg) { tani_tip_cifti(p, mb, tam_ifade(p, arg)); sekil_hata(p, arg, "T001"); }
+                     }
+                 }
+@@ -20795,4 +20809,5 @@
+         eğer metin_esit(pt, "?") { gizli_acik_hata(p, arg, fn_ptn_bul(p, key, a - 1 + ofs), arg, th_arg); }
+         eğer islev_tur_uyumsuz(p, fn_ptn_bul(p, key, a - 1 + ofs), pt, arg, dizi_boyut(p.th_kod) > th_arg) {
++            tani_tip_cifti(p, tam_tip(p, fn_ptn_bul(p, key, a - 1 + ofs)), tam_ifade(p, arg));
+             dizi_ekle(p.th_kod, "T001");
+             dizi_ekle(p.th_sat, dizi_al(p.a_sat, arg));
+@@ -24633,4 +24648,5 @@
+     eğer gizli_sizinti_mi(p, v, ti) { ver 0; }   // [D-1159] CT003 sorar
+     eğer islev_tur_uyumsuz(p, ti, annot_str(p, idx), v, alt_hata) {
++        tani_tip_cifti(p, tam_tip(p, ti), tam_ifade(p, v));
+         dizi_ekle(p.th_kod, "T001");
+         dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
+@@ -24639,4 +24655,13 @@
+     }
+     ver 0;
++}
++// İç işaretleri veya eksik tipleri kullanıcıya taşımadan, yalnız ret yolunda.
++işlev tani_tip_cifti(p: &değişken Ayr, bek: metin, bul: metin) -> tam32 {
++    eğer metin_icerir(bek, "?") veya metin_icerir(bul, "?") veya metin_icerir(bek, "#") veya metin_icerir(bul, "#")
++      veya metin_baslar(bek, "<") veya metin_baslar(bul, "<") { ver 0; }
++    değişken a: metin = esitlik_eki(bek, "");
++    değişken b: metin = esitlik_eki(bul, "");
++    eğer (metin_uzunluk(a) == 0) veya (metin_uzunluk(b) == 0) veya metin_esit(a, b) { ver 0; }
++    ver tani_ek(p, metin_agac_birlestir(["beklenen ", a, ", bulunan ", b]));
+ }
+ // T001: annotation vs değer tipi (DEGISKEN/SABIT). Güvenli — yalnız emin olunca.
+@@ -24677,5 +24702,5 @@
+     eğer metin_esit(vt, "?") ve vek_mi(annot) ve cagri_adi_mi(p, vc, "vektor_doldur") ve (dizi_al(p.a_cs, vc) == 2) {   // [D-999]
+         değişken vda: metin = ifade_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, vc) + 1), vek_ic(annot));
+-        eğer vek_eleman_uygun_mu(vda) ve (metin_esit(vda, vek_ic(annot)) == yanlış) { sekil_hata(p, vc, "T001"); }
++        eğer vek_eleman_uygun_mu(vda) ve (metin_esit(vda, vek_ic(annot)) == yanlış) { tani_tip_cifti(p, vek_ic(annot), vda); sekil_hata(p, vc, "T001"); }
+     }
+     eğer metin_esit(vt, "?") ve cagri_adi_mi(p, vc, "sabitsüre_olustur") ve (dizi_al(p.a_cs, vc) == 2) {   // [D-999]
+@@ -24684,4 +24709,5 @@
+     eğer gizli_sizinti_mi(p, vc, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))) { ver 0; }   // [D-950] CT003 sorar
+     eğer (metin_esit(vt, "?") == yanlış) ve (tip_atanabilir_s(vt, annot) == yanlış) {   // [D-935]
++        tani_tip_cifti(p, annot, vt);
+         dizi_ekle(p.th_kod, "T001");
+         dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
+@@ -25106,5 +25132,5 @@
+         eğer metin_baslar(tl, "?") veya metin_baslar(tr, "?") veya metin_baslar(tl, "sabitsüre<") veya metin_baslar(tr, "sabitsüre<") { ver 0; }
+         eğer (metin_baslar(tl, "%") ve sayi_lit_agaci_mi(p, gn)) veya (metin_baslar(tr, "%") ve sayi_lit_agaci_mi(p, sn)) { ver 0; }   // [D-1021] `y != 0`
+-        eğer tam_farkli(tl, tr) { sekil_hata(p, idx, "T001"); }
++        eğer tam_farkli(tl, tr) { tani_tip_cifti(p, tl, tr); sekil_hata(p, idx, "T001"); }
+         ver 0;
+     }
+@@ -25114,4 +25140,5 @@
+          ve (bilinen_sayisal_degil(st) veya bilinen_sayisal_degil(gt)) { ver 0; }
+     eğer metin_esit(ss_soy(st), ss_soy(gt)) == yanlış {
++        tani_tip_cifti(p, st, gt);
+         dizi_ekle(p.th_kod, "T001");
+         dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
+@@ -28137,6 +28164,6 @@
+         eğer dizi_boyut(p.th_kod) == th {
+             eğer bilinen_tip_mi(pt) ve bilinen_tip_mi(at) {
+-                eğer tip_atanabilir_s(at, pt) == yanlış { sekil_hata(p, arg, "T001"); }
+-            } değilse eğer cagri_arg_uyumsuz(p, pt, pt, arg) { sekil_hata(p, arg, "T001"); }
++                eğer tip_atanabilir_s(at, pt) == yanlış { tani_tip_cifti(p, pt, at); sekil_hata(p, arg, "T001"); }
++            } değilse eğer cagri_arg_uyumsuz(p, pt, pt, arg) { tani_tip_cifti(p, pt, tam_ifade(p, arg)); sekil_hata(p, arg, "T001"); }
+         }
+         lin_tuket_dugum(p, arg);
+@@ -32495,5 +32522,5 @@
+                         değişken yuy: mantıksal = bilinen_tip_mi(ypt) ve ((bilinen_tip_mi(yat) ve (tip_atanabilir_s(yat, ypt) == yanlış)) veya opak_mi(p, yarg));
+                         eğer (yuy == yanlış) ve (dizi_boyut(p.th_kod) == yth) ve (ya <= dizi_boyut(yta)) { yuy = cagri_arg_uyumsuz(p, yta[ya - 1], ypt, yarg); }   // [D-1199] dizgide bilinmeyen parametre (`|v: Dizi<A>| ..`)
+-                        eğer yuy { sekil_hata(p, yarg, "T001"); }
++                        eğer yuy { tani_tip_cifti(p, ypt, yat); sekil_hata(p, yarg, "T001"); }
+                         lin_tuket_dugum(p, yarg);
+                         ya = ya + 1;
+@@ -32608,5 +32635,5 @@
+                     eğer metin_esit(bek_e, "?") {   // [D-1007] eleman kullanıcı/gizli/bileşik tip: tam tiple
+                         değişken bet: metin = tam_ic(tam_ifade(p, dizi_al(p.cocuk, hb + 1)), "Dizi");
+-                        eğer (yb_hata == yanlış) ve yuk_uyumsuz(p, bet, arg2) { sekil_hata(p, arg2, "T001"); }
++                        eğer (yb_hata == yanlış) ve yuk_uyumsuz(p, bet, arg2) { tani_tip_cifti(p, bet, tam_ifade(p, arg2)); sekil_hata(p, arg2, "T001"); }
+                     }
+                     eğer metin_esit(bek_e, "?") == yanlış {
+@@ -32614,9 +32641,10 @@
+                         eğer sabitsure_ifade_mi(p, arg2) { et = "<gizli>"; }   // [D-1002] [D-1159] `z + 1`in dizgisi "tam32"dir
+                         eğer (metin_esit(et, "?") == yanlış) ve (metin_esit(et, bek_e) == yanlış) {
++                            tani_tip_cifti(p, bek_e, et);
+                             dizi_ekle(p.th_kod, "T001");
+                             dizi_ekle(p.th_sat, dizi_al(p.a_sat, arg2));
+                             dizi_ekle(p.th_sut, dizi_al(p.a_sut, arg2));
+                         }
+-                        eğer (yb_hata == yanlış) ve (metin_esit(et, "?") veya ic_literal_mi(p, arg2)) ve yuk_uyumsuz(p, bek_e, arg2) { sekil_hata(p, arg2, "T001"); }   // [D-1023] `Dizi<tam64>`e `Kutu<..>`
++                        eğer (yb_hata == yanlış) ve (metin_esit(et, "?") veya ic_literal_mi(p, arg2)) ve yuk_uyumsuz(p, bek_e, arg2) { tani_tip_cifti(p, bek_e, tam_ifade(p, arg2)); sekil_hata(p, arg2, "T001"); }   // [D-1023] `Dizi<tam64>`e `Kutu<..>`
+                     }
+                 }
+@@ -32709,4 +32737,5 @@
+             }
+             eğer (metin_esit(dt, "?") == yanlış) ve (tip_atanabilir_s(dt, ht) == yanlış) {   // [D-935]
++                tani_tip_cifti(p, ht, dt);
+                 dizi_ekle(p.th_kod, "T001");
+                 dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
+@@ -32725,4 +32754,5 @@
+         // [D-1240] `htn` başvuruyu soyar: `q: &K<tam64> = &a; q = &b`de `K<tam64>` ile `&K<tam64>` karşılaştırılıyordu; başvuru aşağıda
+         eğer (g004 == yanlış) ve (metin_baslar(hgt, "&") == yanlış) ve islev_tur_uyumsuz(p, htn, ht, deger, deg_hata veya dugumde_hata_var(p, idx, "CT003")) {
++            tani_tip_cifti(p, hgt, tam_ifade(p, deger));
+             dizi_ekle(p.th_kod, "T001");
+             dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
+@@ -32733,5 +32763,5 @@
+         eğer (g004 == yanlış) ve (dizi_boyut(p.th_kod) == th_deg) {
+             // [D-1221] G234: `hedef_tn` başvuruyu soyar; `q: &A = r; q = dizi_al(d, 0)` göstericiye değer yazıyordu
+-            eğer ((htn < 0) veya metin_baslar(hgt, "&") veya tn_generic_icerir(p, htn)) ve yuk_uyumsuz(p, hgt, deger) { sekil_hata(p, idx, "T001"); }
++            eğer ((htn < 0) veya metin_baslar(hgt, "&") veya tn_generic_icerir(p, htn)) ve yuk_uyumsuz(p, hgt, deger) { tani_tip_cifti(p, hgt, tam_ifade(p, deger)); sekil_hata(p, idx, "T001"); }
+         }
+         lin_atama(p, idx, hedef, deger, dizi_boyut(p.th_kod) == th_ata);   // [D-1027]
+@@ -32816,5 +32846,5 @@
+                     eğer tam_lin(p, tam_ifade(p, val)) { sekil_hata(p, aa, "LR002"); }   // [D-1027] `K { v: b }`
+                 }
+-                eğer (alan_hata == yanlış) ve yuk_uyumsuz(p, gat, val) { sekil_hata(p, aa, "T001"); }   // [D-1019]
++                eğer (alan_hata == yanlış) ve yuk_uyumsuz(p, gat, val) { tani_tip_cifti(p, gat, tam_ifade(p, val)); sekil_hata(p, aa, "T001"); }   // [D-1019]
+                 eğer metin_esit(ft, "?") { ft = sab_hedef_ic(p, ftn); }   // [D-949]
+                 eğer metin_esit(ft, "?") == yanlış {
+@@ -32823,4 +32853,5 @@
+                     eğer gizli_sizinti_mi(p, val, ftn) { vt = "<gizli>"; }   // [D-950] C: alanda yükseltme yok → T001
+                     eğer (metin_esit(vt, "?") == yanlış) ve (tip_atanabilir_s(vt, ft) == yanlış) {   // [D-935]
++                        tani_tip_cifti(p, ft, vt);
+                         dizi_ekle(p.th_kod, "T001");
+                         dizi_ekle(p.th_sat, dizi_al(p.a_sat, aa));
+@@ -32832,4 +32863,5 @@
+                 // Generic alan (`Kutu<işlev..> { f: .. }`) yukarıda ikame edilir (D-861, E5c).
+                 eğer islev_tur_uyumsuz(p, ftn, ft, val, alan_hata veya dugumde_hata_var(p, aa, "T001")) {
++                    tani_tip_cifti(p, tam_tip(p, ftn), tam_ifade(p, val));
+                     dizi_ekle(p.th_kod, "T001");
+                     dizi_ekle(p.th_sat, dizi_al(p.a_sat, aa));

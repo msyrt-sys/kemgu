@@ -1,0 +1,2 @@
+yapı K { x: tam32; }
+işlev main() { değişken k = K { x: "üç" }; }
