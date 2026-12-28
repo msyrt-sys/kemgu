@@ -108,7 +108,7 @@ static void komut(char *s) {
 int main(int argc, char **argv) {
     if (argc != 2)
         return 2;
-    FILE *f = ac(argv[1], "r");
+    FILE *f = ac(argv[1], "rb");
     char *buf = NULL;
     size_t cap = 0;
     while (satir(f, &buf, &cap)) {
