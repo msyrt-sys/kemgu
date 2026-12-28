@@ -1,0 +1,7 @@
+# calistir_hedef131 sürücü alt yapımında konak şemsiyesine bağlıdır.
+tools/kapi/*131*.py	calistir_surucu_konak
+test/hedef131/*	calistir_surucu_konak
+tests/drivers/mk/131-hedef.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex131*	calistir_belge_baglari
+otomasyon/chatgpt/codex131*	calistir_belge_baglari
++runtime/kem_dizi_genis.kem	calistir_surucu_konak

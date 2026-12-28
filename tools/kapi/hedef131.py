@@ -180,7 +180,12 @@ def kullanici(tarif, dizin, tum):
 def temel(tarif, dizin, tum=False):
     yield cekirdek(tarif, ARM)
     yield cekirdek(tarif, BIOS)
-    yield from {b.ad: b for b in uefi(tarif)}.values()
+    uefi_birimleri = {b.ad: b for b in uefi(tarif)}
+    yield from uefi_birimleri.values()
+    if tum:
+        for p in re.findall(r'cat (\S+\.kem) >> "\$W/comb.kem"', oku("test/bm_x86_uefi_harness.sh")):
+            ana = next(b for b in uefi_birimleri.values() if ("--tahliye" in b.bayrak) == ("saglamlik" in p))
+            yield birlestir(UEFI, Path(p).stem, [*ana.yollar, p], ana.bayrak, ana.dis, True)
     yield from kullanici(tarif, dizin, tum)
 
 
@@ -269,6 +274,172 @@ def matris(tarif, dizin):
     return satirlar_md + dil(hedef, abi, dizin), hedef, abi
 
 
+
+def ekler(tarif):
+    # CAT kullanan diğer BIOS deneyleri de kendi RT ve OBJ kümeleriyle ölçülür.
+    komut = "\n".join(t.komut for t in tarif.values())
+    for p in sorted(set(re.findall(r"test/bm_x86_\w+_harness.sh", komut))):
+        kod = oku(p).replace("\\\n", " ")
+        if "cat $RT " not in kod or "UEFI_KAYNAK" in kod:
+            continue
+        if 'RT=$(python3' in kod:
+            rt = oku(re.search(r'Path\("(test/[^"]+\.sh)"\)', kod)[1])
+        else:
+            rt = kod
+        yollar = []
+        for parca in re.findall(r'^RT="([^"]+)"', rt, re.M):
+            yollar.extend(parca.replace("$RT", "").split())
+        if not yollar:
+            raise ValueError(f"{p} RT okunamadı")
+        obj = re.search(r"^(?:OBJ=|ld\.lld ).*", kod, re.M)
+        dis = nesneler(tarif, obj[0])
+        for ek in re.findall(r'cat \$RT (.+?) >', kod):
+            if '"$KAYNAK"' in ek:
+                ek = re.search(r'^KAYNAK=".*?(test/[^"}]+\.kem)', kod, re.M)[1]
+            bayrak = ["--mimari", "x86_64-none"]
+            yield birlestir(BIOS, Path(p).stem, yollar + ek.split(), bayrak, dis, "x86_heap_bagla.py" in kod)
+            if '"--tahliye"' in kod:
+                yield birlestir(BIOS, Path(p).stem + "_tah", yollar + ek.split(),
+                                 bayrak + ["--tahliye"], dis, False)
+
+    for ad, t in tarif.items():
+        if ad.endswith(".elf"):
+            for mim, yol in re.findall(r"--llvm --mimari (\S+) (test/\S+\.kem) >", t.komut):
+                if "linker/user-" in t.komut:
+                    yield birlestir(AELF if mim == "arm64" else XELF, Path(yol).stem,
+                                     [yol], ["--mimari", mim], {}, False)
+
+
+def cagiran(b, ad):
+    ad = ad.strip('"')
+    if "." in ad:
+        aday = Path(*ad.split(".")[:-1]).with_suffix(".kem")
+        if aday.exists():
+            return str(aday)
+    for p in b.yollar:
+        if re.search(r"\bişlev\s+" + re.escape(ad) + r"\s*[(<]", oku(p)):
+            return p
+    return b.yollar[-1] if b.yollar else b.ad
+
+
+def istekler(ir):
+    # Dize sabitlerinde gömülü örnek IR olabilir. Sadece komutları ve işlev
+    # adreslerini işle. ptrtoint(getelementptr(...)) içindeki virgüller argüman değil.
+    simdi = ""
+    for sat in ir.splitlines():
+        if sat.startswith("define "):
+            simdi = sat.split("@", 1)[1].split("(", 1)[0]
+        elif sat == "}":
+            simdi = ""
+        elif simdi and "@" in sat and sat.startswith("  "):
+            if "@kdl_" not in sat and not any(x in sat for x in ("@malloc(", "@free(", "@memcpy(", "@puts(")):
+                continue
+            if "ptrtoint (" in sat:
+                sat = re.sub(r"ptrtoint \(.* to i\d+\)", "0", sat)
+            es = CAGRI.search(sat)
+            if es:
+                yield es[2], imza(es[1], es[3]), simdi
+            for ad in re.findall(r"ptr @(kdl_\w+)\b", sat):
+                yield ad, None, simdi
+
+
+def denetle(b, ir, abi):
+    bildirim, tanim = tablolar(ir)
+    for ad, tip in b.dis.items():
+        if ad in tanim:
+            raise ValueError(f"{b.hedef}/{b.ad} çift güçlü tanım {ad}")
+        tanim[ad] = tip
+    sorun = set()
+    istek = set()
+    for ad, tip, kim in istekler(ir):
+        if (ad, tip, kim) in istek:
+            continue
+        istek.add((ad, tip, kim))
+        neden = ""
+        if ad not in tanim:
+            neden = "güçlü tanım yok"
+        elif tip and tip != tanim[ad]:
+            neden = f"çağrı imzası {tip} ≠ {tanim[ad]}"
+        if neden:
+            sorun.add(f"{b.hedef}/{b.ad} {cagiran(b, kim)} ({kim}) → {ad} {neden}")
+    for ad in (bildirim.keys() | abi.keys()) & tanim.keys():
+        for tip in {bildirim.get(ad), abi.get(ad)} - {None}:
+            if tip != tanim[ad]:
+                sorun.add(f"{b.hedef}/{b.ad} {cagiran(b, ad)} {ad} imza {tip} ≠ {tanim[ad]}")
+    if sorun:
+        raise ValueError("\n".join(sorted(sorun)))
+    return len(istek)
+
+
+
+def arac_istekleri(b, dizin, tanim, abi):
+    # surec_elf.kemgu_arac_nesneleri iki ayrı KEMGU birimi bağlar. --gc-sections
+    # yüzünden yalnız korunan girişlerden erişilebilen işlevleri izle.
+    from dataclasses import replace
+    mim = "aarch64" if b.hedef == AELF else "x86_64"
+    dis = tanim.copy()
+    for p in (elf.KEMGU_KESIR_ABI, elf.KEMGU_ONDALIK):
+        dis.update(c_tanimlari(f"clang -target {mim}-unknown-none -ffreestanding -mgeneral-regs-only -c -o $@", str(p)))
+    # Konuk derleyicisinin C köprüsü binary64 bitlerini genel yazmaçta taşır.
+    for ad, c, kem in (("kdl_metin_kesirli", "i64(ptr)", "double(ptr)"),
+                       ("kdl_kesirli_metin", "ptr(i64)", "ptr(double)"),
+                       ("kdl_metin_kesirli_gecerli", "i32(ptr)", "i1(ptr)")):
+        if dis.get(ad) != c:
+            raise ValueError(f"{b.hedef} konuk C köprüsü {ad} {dis.get(ad)} ≠ {c}")
+        dis[ad] = kem
+    toplam = 0
+    for p, kok, ek in ((elf.KEMGU_LEXER, "main", ""), (elf.KEMGU_SURUCU, "kemgu_denetim_main", oku(elf.KEMGU_DENETIM))):
+        parca = replace(b, ad=p.stem, kaynak=oku(p)+ek, yollar=(str(p),), dis=dis)
+        ir = parca.ir(dizin)
+        gorev = {ad: govde for govde, ad in re.findall(r'^(define [^@\n]+@([^ (]+)\(.*?^})', ir, re.M | re.S)}
+        bekleyen = [kok]
+        gorulen = set()
+        while bekleyen:
+            ad = bekleyen.pop()
+            if ad not in gorulen:
+                gorulen.add(ad)
+                bekleyen.extend(x for x in re.findall(r'@([^\s(),]+)', gorev[ad]) if x in gorev)
+        toplam += denetle(parca, "\n".join(gorev[x] for x in sorted(gorulen)), abi)
+    return toplam
+
+
+def olc(b, dizin, abi):
+    try:
+        ir = b.ir(dizin)
+    except ValueError as hata:
+        # Silinen tanımı başka bir çıplak sarmal da çağırıyorsa T002 önce
+        # gelir. İkinci geçiş yalnız tanı içindir, ilk hata asla yutulmaz.
+        if "T002" in str(hata):
+            from dataclasses import replace
+            try:
+                tani = replace(b, bayrak=b.bayrak + ["--tip-atla"]).ir(dizin)
+                denetle(b, tani, abi)
+            except ValueError as ayrinti:
+                raise ValueError(f"{hata}\n{ayrinti}") from None
+        raise
+    toplam = denetle(b, ir, abi)
+    if b.ad == "kemgu" and b.hedef in (AELF, XELF):
+        toplam += arac_istekleri(b, dizin, tablolar(ir)[1], abi)
+    return toplam
+
+
+def kapi(tarif, dizin):
+    abi, _ = sozlesme()
+    birimler = [*temel(tarif, dizin, True), *ekler(tarif)]
+    from collections import Counter
+    sayi = Counter(b.hedef for b in birimler)
+    if set(sayi) != set(HEDEFLER[1:]) or len({(b.hedef, b.ad) for b in birimler}) != len(birimler):
+        raise ValueError(f"Eksik hedef veya çift birim {sayi}")
+    with ThreadPoolExecutor(2) as havuz:
+        gorevler = [havuz.submit(olc, b, dizin, abi) for b in birimler]
+        try:
+            toplam = sum(g.result() for g in gorevler)
+        finally:
+            for g in gorevler:
+                g.cancel()
+    print(f"HEDEF131 OK {dict(sayi)} · {len(birimler)} birim · {toplam} işlev/simge/imza")
+
+
 def ana():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--matris", action="store_true")
@@ -280,9 +451,12 @@ def ana():
         if a.matris:
             print("\n".join(matris(tarif, dizin)[0]))
         else:
-            raise ValueError("--matris gerekli")
+            kapi(tarif, dizin)
     print(f"hedef131 {time.monotonic()-bas:.2f} s", file=sys.stderr)
 
 
 if __name__ == "__main__":
-    ana()
+    try:
+        ana()
+    except (ValueError, OSError) as hata:
+        sys.exit(f"HEDEF131 HATA {hata}")
