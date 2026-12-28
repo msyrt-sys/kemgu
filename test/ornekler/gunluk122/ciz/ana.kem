@@ -10,14 +10,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -29,6 +22,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("K,kenar veya D,en,boy veya Ü,kenar ile çiz. E,en,boy döndürülmüş eni verir.");
+    yazdir_metin("Dolu alan #, boş alan nokta olarak çizilir.");
+    yazdir_metin("Kenarlar 1 ile 100 arasında olmalı. Üçgen sola yaslıdır.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("Ü,4");
@@ -36,7 +31,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

@@ -8,7 +8,7 @@ yapı Bağlam {
 
 işlev bul(b: Bağlam, ad: metin) -> seçimlik<metin> {
     değişken i = 0;
-    iken i<dizi_boyut(b.ad) {
+    iken i < dizi_boyut(b.ad) {
         eğer metin_esit(b.ad[i], ad) {
             ver değer(b.içerik[i]);
         }
@@ -22,7 +22,7 @@ işlev kur(p: Dizi<metin>) -> sonuç<Bağlam, metin> {
     değişken içerik: Dizi<metin> = dizi_olustur(8);
     değişken b = Bağlam {ad: ad, içerik: içerik};
     değişken i = 1;
-    iken i<dizi_boyut(p) {
+    iken i < dizi_boyut(p) {
         değişken d = böl(p[i], 61);
         eğer dizi_boyut(d) != 2 veya metin_uzunluk(d[0]) == 0 {
             ver hata("alan bekleniyor");
@@ -46,12 +46,12 @@ işlev doldur_alan(s: metin, b: Bağlam) -> sonuç<metin, metin> {
     değişken i = 0;
     değişken baş = 0;
     değişken t = "";
-    iken i<metin_uzunluk(s) {
+    iken i < metin_uzunluk(s) {
         eğer bayt(s, i) == 123 {
             t = metin_birlestir(t, metin_kes(s, baş, i - baş));
             i = i + 1;
             değişken k = i;
-            iken i<metin_uzunluk(s) ve bayt(s, i) != 125 {
+            iken i < metin_uzunluk(s) ve bayt(s, i) != 125 {
                 i = i + 1;
             }
             eğer i == metin_uzunluk(s) {
@@ -66,7 +66,7 @@ işlev doldur_alan(s: metin, b: Bağlam) -> sonuç<metin, metin> {
                     t = metin_birlestir(t, x);
                 }
             }
-            eğer metin_uzunluk(t)>65536 {
+            eğer metin_uzunluk(t) > 65536 {
                 ver hata("çıktı sınırı");
             }
             baş = i + 1;
@@ -91,14 +91,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -110,6 +103,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Metin ve ad=değer çiftlerini | ile ayır. Alan adlarını süslü ayraç içine yaz.");
+    yazdir_metin("Adlar büyük ve küçük harfe duyarlıdır. Değerler tekrar yorumlanmaz.");
+    yazdir_metin("Aynı adı iki kez tanımlama. Değer içinde eşittir kullanma.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("Merhaba {ad}!|ad=İpek");
@@ -117,7 +112,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

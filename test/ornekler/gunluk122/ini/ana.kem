@@ -28,7 +28,7 @@ işlev aç(s: metin) -> sonuç<metin, metin> {
     değişken i = 1;
     değişken baş = 1;
     değişken iç = "";
-    iken i<n {
+    iken i < n {
         eğer bayt(s, i) == 34 {
             iç = metin_birlestir(iç, metin_kes(s, baş, i - baş));
             eğer i == n - 1 {
@@ -49,7 +49,7 @@ işlev aç(s: metin) -> sonuç<metin, metin> {
 
 işlev kayıt(b: metin, s: metin) -> sonuç<Kayıt, metin> {
     değişken i = 0;
-    iken i<metin_uzunluk(s) ve bayt(s, i) != 61 {
+    iken i < metin_uzunluk(s) ve bayt(s, i) != 61 {
         i = i + 1;
     }
     eğer i == metin_uzunluk(s) {
@@ -72,7 +72,7 @@ işlev kayıt(b: metin, s: metin) -> sonuç<Kayıt, metin> {
 
 işlev başlık(s: metin) -> sonuç<metin, metin> {
     değişken n = metin_uzunluk(s);
-    eğer n<3 veya bayt(s, n - 1) != 93 {
+    eğer n < 3 veya bayt(s, n - 1) != 93 {
         ver hata("bölüm kapanmadı");
     }
     değişken b = metin_kirp(metin_kes(s, 1, n - 2));
@@ -89,7 +89,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
     değişken satırlar = böl(s, 124);
     için ham: satırlar {
         değişken t = metin_kirp(ham);
-        eğer metin_uzunluk(t)>0 {
+        eğer metin_uzunluk(t) > 0 {
             değişken c = bayt(t, 0);
             eğer c == 91 {
                 eşleş başlık(t) {
@@ -121,14 +121,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -140,6 +133,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("INI kayıtlarını bölüm,anahtar,değer sütunlarına dönüştür. Satır ayracı |.");
+    yazdir_metin("Her satır bölüm, anahtar ve değerden oluşan bir CSV kaydı verir.");
+    yazdir_metin("# ve noktalı virgülle başlayan satırlar yorumdur. Çift tırnağı iki kez yaz.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("[iş]|ad=Ali|kent=Van");
@@ -147,7 +142,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

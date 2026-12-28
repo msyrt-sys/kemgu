@@ -3,8 +3,8 @@ kullan test::ornekler::gunluk122::ortak::*;
 
 işlev ascii(s: metin) -> mantıksal {
     değişken i = 0;
-    iken i<metin_uzunluk(s) {
-        eğer bayt(s, i)>127 {
+    iken i < metin_uzunluk(s) {
+        eğer bayt(s, i) > 127 {
             ver yanlış;
         }
         i = i + 1;
@@ -20,7 +20,7 @@ işlev satır(t: metin, önce: Dizi<tam32>, c: tam32, niceleyici: tam32) -> Dizi
         dizi_yaz(d, 0, önce[0]);
     }
     değişken j = 1;
-    iken j<dizi_boyut(d) {
+    iken j < dizi_boyut(d) {
         değişken uyum = c == 46 veya c == bayt(t, j - 1);
         eğer boş_olur ve önce[j] == 1 {
             dizi_yaz(d, j, 1);
@@ -47,14 +47,14 @@ işlev dene(p: metin, t: metin) -> sonuç<metin, metin> {
     değişken kabul = doldur(metin_uzunluk(t) + 1, 0);
     dizi_yaz(kabul, 0, 1);
     değişken i = 0;
-    iken i<metin_uzunluk(p) {
+    iken i < metin_uzunluk(p) {
         değişken c = bayt(p, i);
         i = i + 1;
         eğer nicelik(c) {
             ver hata("eksik atom");
         }
         değişken q = 0;
-        eğer i<metin_uzunluk(p) ve nicelik(bayt(p, i)) {
+        eğer i < metin_uzunluk(p) ve nicelik(bayt(p, i)) {
             q = bayt(p, i);
             i = i + 1;
         }
@@ -74,23 +74,21 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
     eğer dizi_boyut(p) != 2 {
         ver hata("desen ve metin gerekli");
     }
-    eğer metin_uzunluk(p[0])>256 veya metin_uzunluk(p[1])>4096 {
-        ver hata("tablo büyük");
+    // Sütun sayısı belleği, desen uzunluğu satır geçişlerini sınırlar.
+    eğer metin_uzunluk(p[0]) > 256 {
+        ver hata("desen 256 baytı aşıyor");
     }
+    eğer metin_uzunluk(p[1]) > 4096 {
+        ver hata("metin 4096 baytı aşıyor");
+    }
+    // Boş desen ile boş metin de geçerli bir çifttir.
     ver dene(p[0], p[1]);
 }
 
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -102,6 +100,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("ASCII desen|metin. Nokta, yıldız ve soru işaretiyle tam eşleme.");
+    yazdir_metin("Çıktı evet veya hayır. Nokta tek bayt, yıldız sıfır veya çok, soru işareti en çok bir tekrar.");
+    yazdir_metin("Desen en çok 256, metin en çok 4096 bayt olabilir.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("ab*c?|abbb");
@@ -109,7 +109,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

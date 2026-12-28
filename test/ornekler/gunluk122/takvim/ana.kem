@@ -56,10 +56,10 @@ işlev haftalar(y: tam32) -> tam32 {
 }
 
 işlev geçerli(y: tam32, a: tam32, g: tam32) -> mantıksal {
-    eğer a>12 {
+    eğer a > 12 {
         ver yanlış;
     }
-    eğer g>31 {
+    eğer g > 31 {
         ver yanlış;
     }
     eğer a == 2 ve g == 29 {
@@ -71,7 +71,7 @@ işlev geçerli(y: tam32, a: tam32, g: tam32) -> mantıksal {
 işlev tarih(y: tam32, a: tam32, g: tam32) -> metin {
     değişken i = 1;
     değişken sıra = g;
-    iken i<a {
+    iken i < a {
         sıra = sıra + günler(y, i);
         i = i + 1;
     }
@@ -82,7 +82,7 @@ işlev tarih(y: tam32, a: tam32, g: tam32) -> metin {
     eğer hafta == 0 {
         yıl = y - 1;
         hafta = haftalar(yıl);
-    } değilse eğer hafta>haftalar(y) {
+    } değilse eğer hafta > haftalar(y) {
         yıl = y + 1;
         hafta = 1;
     }
@@ -93,7 +93,7 @@ işlev tarih(y: tam32, a: tam32, g: tam32) -> metin {
 işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
     değişken i = 0;
     değişken satırlar: Dizi<metin> = dizi_olustur(8);
-    iken i<dizi_boyut(d) {
+    iken i < dizi_boyut(d) {
         değişken y = d[i];
         değişken a = d[i + 1];
         değişken g = d[i + 2];
@@ -109,14 +109,7 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -128,6 +121,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Yıl,ay,gün üçlülerini yılın günü, ISO haftası ve hafta gününe çevir.");
+    yazdir_metin("Çıktı sırası yılın günü, ISO hafta yılı, hafta ve haftanın günüdür.");
+    yazdir_metin("Pazartesi 1, pazar 7. Yıl 1 ile 9999 arasında olmalı.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("2024,2,29,2021,1,1");
@@ -135,7 +130,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

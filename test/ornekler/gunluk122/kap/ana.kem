@@ -4,19 +4,20 @@ kullan test::ornekler::gunluk122::kap::model::*;
 
 işlev işle(s: metin) -> sonuç<metin, metin> {
     değişken p = böl(s, 44);
-    eğer dizi_boyut(p)<2 veya değil aralık(p[0], 1, 256) {
+    eğer dizi_boyut(p) < 2 veya değil aralık(p[0], 1, 256) {
         ver hata("kapasite 1..256 ve veri gerekli");
     }
     değişken n = oku(p[0]);
-    eğer dizi_boyut(p)>4097 {
+    eğer dizi_boyut(p) > 4097 {
         ver hata("en çok 4096 kayıt");
     }
     değişken d: Dizi<tam64> = dizi_olustur(n);
     değişken m: Dizi<metin> = dizi_olustur(n);
+    // Aynı kapasitedeki iki halka farklı öğe tipleri taşır.
     değişken a = kur(d, n);
     değişken b = kur(m, n);
     değişken i = 1;
-    iken i<dizi_boyut(p) {
+    iken i < dizi_boyut(p) {
         eğer değil metin_tam_gecerli(p[i]) {
             ver hata("tam sayı bekleniyor");
         }
@@ -27,7 +28,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
     }
     değişken yanıt: Dizi<metin> = dizi_olustur(n);
     değişken j = 0;
-    iken j<dizi_boyut(d) {
+    iken j < dizi_boyut(d) {
         eşleş al(a, j) {
             hiç => {
                 ver hata("sayı eksik");
@@ -48,20 +49,17 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
         }
         j = j + 1;
     }
-    ver tamam(birleştir(yanıt, ","));
+    // Bir tam tur sonunda ilk geçersiz konum baştaki öğeye sarılmamalı.
+    eşleş al(a, j) {
+        değer(fazla) => { ver hata("halka sınırı aşıldı"); }
+        hiç => { ver tamam(birleştir(yanıt, ",")); }
+    }
 }
 
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -73,6 +71,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Kapasite ve tam64 sayıları gir. Son N öğeyi hem sayı hem metin olarak sırala.");
+    yazdir_metin("En eski kayıt önce yazılır. Sayı ve metin halkalarının sırası karşılaştırılır.");
+    yazdir_metin("Kapasite 1 ile 256 arasında olmalı. En çok 4096 sayı ver.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("2,1,9999999999,3");
@@ -80,7 +80,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

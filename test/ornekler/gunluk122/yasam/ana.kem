@@ -11,7 +11,7 @@ işlev oku_alan(s: metin) -> sonuç<Alan, metin> {
     değişken satır = böl(s, 47);
     değişken w = metin_uzunluk(satır[0]);
     değişken h = dizi_boyut(satır);
-    eğer w == 0 veya w>128 veya h>128 {
+    eğer w == 0 veya w > 128 veya h > 128 {
         ver hata("alan 1..128");
     }
     değişken d: Dizi<tam32> = dizi_olustur(w * h);
@@ -20,9 +20,9 @@ işlev oku_alan(s: metin) -> sonuç<Alan, metin> {
             ver hata("satır boyu");
         }
         değişken i = 0;
-        iken i<w {
+        iken i < w {
             değişken x = bayt(t, i) - 48;
-            eğer x<0 veya x>1 {
+            eğer x < 0 veya x > 1 {
                 ver hata("hücre 0 veya 1");
             }
             dizi_ekle(d, x);
@@ -38,7 +38,7 @@ işlev komşu(a: Alan, x: tam32, y: tam32) -> tam32 {
     iken j <= y + 1 {
         değişken i = x - 1;
         iken i <= x + 1 {
-            eğer i >= 0 ve i<a.en ve j >= 0 ve j<a.boy ve (i != x veya j != y) {
+            eğer i >= 0 ve i < a.en ve j >= 0 ve j < a.boy ve (i != x veya j != y) {
                 n = n + a.hücre[j * a.en + i];
             }
             i = i + 1;
@@ -51,7 +51,7 @@ işlev komşu(a: Alan, x: tam32, y: tam32) -> tam32 {
 işlev ilerle(a: Alan) -> Alan {
     değişken d = doldur(dizi_boyut(a.hücre), 0);
     değişken i = 0;
-    iken i<dizi_boyut(d) {
+    iken i < dizi_boyut(d) {
         değişken n = komşu(a, i % a.en, i / a.en);
         eğer n == 3 veya (n == 2 ve a.hücre[i] == 1) {
             dizi_yaz(d, i, 1);
@@ -65,7 +65,7 @@ işlev çiz(a: Alan) -> metin {
     değişken t = "";
     değişken i = 0;
     için x: a.hücre {
-        eğer i>0 ve i % a.en == 0 {
+        eğer i > 0 ve i % a.en == 0 {
             t = metin_birlestir(t, "/");
         }
         t = metin_birlestir(t, sayı(x));
@@ -86,7 +86,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
         tamam(ilk) => {
             değişken a = ilk;
             değişken n = oku(p[0]);
-            iken n>0 {
+            iken n > 0 {
                 a = ilerle(a);
                 n = n - 1;
             }
@@ -98,14 +98,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -117,6 +110,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Nesil sayısı|0 ve 1 satırları. Kenar ötesi ölü.");
+    yazdir_metin("Son neslin satırları eğik çizgiyle ayrılır.");
+    yazdir_metin("En fazla 128×128 hücre ve 100 nesil kullan.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("1|000/111/000");
@@ -124,7 +119,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

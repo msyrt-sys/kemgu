@@ -21,19 +21,19 @@ işlev işlemi_yaz(h: Hesap, x: tam64) -> Hesap {
     değişken artı = h.giriş;
     değişken eksi = h.çıkış;
     değişken retler = h.retler;
-    eğer yeni<0 {
+    eğer yeni < 0 {
         retler = retler + 1;
         yeni = h.bakiye;
     } değilse {
-        eğer x<0 {
+        eğer x < 0 {
             eksi = eksi - x;
         } değilse {
             artı = artı + x;
         }
-        eğer yeni<alt {
+        eğer yeni < alt {
             alt = yeni;
         }
-        eğer yeni>üst {
+        eğer yeni > üst {
             üst = yeni;
         }
     }
@@ -71,11 +71,11 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
             ver hata("tutar okunamadı");
         }
         değişken x = metin_tam(parça);
-        eğer x< -sınır veya x>sınır {
+        eğer x <  -sınır veya x > sınır {
             ver hata("işlem sınırı");
         }
         eğer i == 0 {
-            eğer x<0 {
+            eğer x < 0 {
                 ver hata("açılış negatif");
             }
             h = aç(x);
@@ -90,14 +90,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -109,6 +102,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Kuruş cinsinden açılış ve hareketleri gir. Eksi bakiye doğuran işlemler reddedilir.");
+    yazdir_metin("Çıktı son, en düşük ve en yüksek bakiye, giriş, çıkış ve ret sayısıdır.");
+    yazdir_metin("Tutarları kuruş olarak ver. Çıktı iki ondalıklı ana para birimindedir.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("9000000000,-300,10,-9999999999");
@@ -116,7 +111,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

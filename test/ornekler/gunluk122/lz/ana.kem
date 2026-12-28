@@ -12,10 +12,10 @@ işlev bul(d: Dizi<tam32>, i: tam32) -> Eş {
     değişken seç = 0;
     iken uzak <= 64 ve uzak <= i {
         değişken n = 0;
-        iken n<32 ve i + n<dizi_boyut(d) ve d[i + n] == d[i + n - uzak] {
+        iken n < 32 ve i + n < dizi_boyut(d) ve d[i + n] == d[i + n - uzak] {
             n = n + 1;
         }
-        eğer n>en {
+        eğer n > en {
             en = n;
             seç = uzak;
         }
@@ -27,9 +27,9 @@ işlev bul(d: Dizi<tam32>, i: tam32) -> Eş {
 işlev sıkıştır(d: Dizi<tam32>) -> Dizi<tam32> {
     değişken kod: Dizi<tam32> = dizi_olustur(dizi_boyut(d));
     değişken i = 0;
-    iken i<dizi_boyut(d) {
+    iken i < dizi_boyut(d) {
         değişken a = bul(d, i);
-        eğer a.uzunluk<3 {
+        eğer a.uzunluk < 3 {
             dizi_ekle(kod, 0);
             dizi_ekle(kod, d[i]);
             i = i + 1;
@@ -46,14 +46,14 @@ işlev sıkıştır(d: Dizi<tam32>) -> Dizi<tam32> {
 işlev çöz(kod: Dizi<tam32>) -> Dizi<tam32> {
     değişken t: Dizi<tam32> = dizi_olustur(16);
     değişken i = 0;
-    iken i<dizi_boyut(kod) {
+    iken i < dizi_boyut(kod) {
         değişken uzak = kod[i];
         değişken x = kod[i + 1];
         eğer uzak == 0 {
             dizi_ekle(t, x);
         } değilse {
             değişken j = 0;
-            iken j<x {
+            iken j < x {
                 dizi_ekle(t, t[dizi_boyut(t) - uzak]);
                 j = j + 1;
             }
@@ -66,9 +66,9 @@ işlev çöz(kod: Dizi<tam32>) -> Dizi<tam32> {
 işlev işle(s: metin) -> sonuç<metin, metin> {
     değişken d: Dizi<tam32> = dizi_olustur(metin_uzunluk(s));
     değişken i = 0;
-    iken i<metin_uzunluk(s) {
+    iken i < metin_uzunluk(s) {
         değişken b = bayt(s, i);
-        eğer b>127 {
+        eğer b > 127 {
             ver hata("ASCII gerekiyor");
         }
         dizi_ekle(d, b);
@@ -80,7 +80,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
         ver hata("boy uyuşmadı");
     }
     i = 0;
-    iken i<dizi_boyut(d) {
+    iken i < dizi_boyut(d) {
         eğer t[i] != d[i] {
             ver hata("veri uyuşmadı");
         }
@@ -88,7 +88,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
     }
     değişken çiftler: Dizi<metin> = dizi_olustur(dizi_boyut(kod) / 2);
     değişken j = 0;
-    iken j<dizi_boyut(kod) {
+    iken j < dizi_boyut(kod) {
         dizi_ekle(çiftler, metin_birlestir(sayı(kod[j]), metin_birlestir(":", sayı(kod[j + 1]))));
         j = j + 2;
     }
@@ -98,14 +98,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -117,6 +110,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("ASCII dizisini 64 baytlık pencereyle LZ77 çiftlerine çevir. 0:x doğrudan bayttır.");
+    yazdir_metin("Sıfırdan büyük ilk sayı geriye uzaklığı, ikincisi kopya uzunluğunu verir.");
+    yazdir_metin("Üç bayttan kısa tekrarlar doğrudan yazılır. Bir kopya en çok 32 bayttır.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("abcabcabc!");
@@ -124,7 +119,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

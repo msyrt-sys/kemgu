@@ -13,7 +13,7 @@ işlev alanlar(s: metin) -> Dizi<metin> {
     değişken d: Dizi<metin> = dizi_olustur(8);
     değişken parçalar = böl(s, 32);
     için t: parçalar {
-        eğer metin_uzunluk(t)>0 {
+        eğer metin_uzunluk(t) > 0 {
             dizi_ekle(d, t);
         }
     }
@@ -22,7 +22,7 @@ işlev alanlar(s: metin) -> Dizi<metin> {
 
 işlev aç(s: metin) -> sonuç<Resim, metin> {
     değişken d = alanlar(s);
-    eğer dizi_boyut(d)<4 veya değil metin_esit(d[0], "P2") {
+    eğer dizi_boyut(d) < 4 veya değil metin_esit(d[0], "P2") {
         ver hata("P2 başlığı");
     }
     eğer değil aralık(d[1], 1, 256) veya değil aralık(d[2], 1, 256) {
@@ -39,7 +39,7 @@ işlev aç(s: metin) -> sonuç<Resim, metin> {
     }
     değişken veri: Dizi<dtam8> = dizi_olustur(en * boy);
     değişken i = 4;
-    iken i<dizi_boyut(d) {
+    iken i < dizi_boyut(d) {
         eğer değil aralık(d[i], 0, üst) {
             ver hata("piksel değeri");
         }
@@ -50,10 +50,11 @@ işlev aç(s: metin) -> sonuç<Resim, metin> {
     ver tamam(Resim {en: en, boy: boy, üst: üst, veri: veri});
 }
 
+// Yeni satır, eski sütunun alttan üste doğru okunmasıdır.
 işlev döndür(r: Resim) -> Resim {
     değişken t: Dizi<dtam8> = dizi_olustur(r.en * r.boy);
     değişken x = 0;
-    iken x<r.en {
+    iken x < r.en {
         değişken y = r.boy - 1;
         iken y >= 0 {
             değişken b = r.veri[y * r.en + x] olarak tam32;
@@ -87,14 +88,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -106,6 +100,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("P2 gri resmi saat yönünde döndür ve negatifini al. Tek boşlukla ayır.");
+    yazdir_metin("Çıktı P2 başlığı, yeni en ve boy, üst değer ve piksellerden oluşur.");
+    yazdir_metin("Yorum satırı kullanma. Renk üst sınırı 1 ile 255 arasında olmalı.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("P2 3 2 9 0 1 2 4 5 6");
@@ -113,7 +109,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

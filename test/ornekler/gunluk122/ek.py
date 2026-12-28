@@ -37,7 +37,7 @@ def üret():
         yield "sanal", k.sanal, f"it {n} it 3 çıkar kopya çarp"
         yield "desen", k.desen, "a?b.*a|"+kelime("ab")
         yield "sablon", k.şablon, "{x}"*n+"|x=İ"
-        yield "duz", k.düz, "- **"+kelime(string.ascii_letters)+"**"
+        yield "duz", k.düz, str(n)+". **"+kelime(string.ascii_letters)+"**"
         yield "pgm", k.pgm, f"P2 {n} 1 255 "+k.satır(dizi(0, 255))
         yield "ses", k.ses, k.liste([r.randint(0, 800)]+dizi(-32768, 32767))
         yield "rapor", k.rapor, k.liste(dizi(-1000, 1000))

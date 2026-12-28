@@ -37,7 +37,7 @@ yapı Kesir {
 }
 
 işlev mutlak(x: tam64) -> tam64 {
-    eğer x<0 {
+    eğer x < 0 {
         ver -x;
     }
     ver x;
@@ -56,7 +56,7 @@ işlev ebob(a: tam64, b: tam64) -> tam64 {
 
 işlev sadeleştir(x: tam64, y: tam64) -> Kesir {
     değişken ortak = ebob(x, y);
-    eğer y<0 {
+    eğer y < 0 {
         ortak = -ortak;
     }
     ver Kesir {pay: x / ortak, payda: y / ortak};
@@ -81,13 +81,13 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
     değişken i = 0;
     // Bir sonraki çarpan en çok 10⁴. Ara toplam için iki terime de yer bırak.
     değişken sınır: tam64 = 100000000000000;
-    iken i<dizi_boyut(d) {
+    iken i < dizi_boyut(d) {
         eğer d[i + 1] == 0 {
             ver hata("payda sıfır");
         }
         değişken y = sadeleştir(d[i] olarak tam64, d[i + 1] olarak tam64);
         x = topla(x, y);
-        eğer mutlak(x.pay)>sınır veya x.payda>sınır {
+        eğer mutlak(x.pay) > sınır veya x.payda > sınır {
             ver hata("ara sonuç büyük");
         }
         i = i + 2;
@@ -98,14 +98,7 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -117,6 +110,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Pay,payda çiftlerini topla. Her adımda sadeleştir.");
+    yazdir_metin("Sonuç sade kesirdir. Payda bir olduğunda yalnız payı görürsün.");
+    yazdir_metin("Payın ve paydanın mutlak değeri en çok 10000 olabilir.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("2,3,1,6");
@@ -124,7 +119,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

@@ -3,21 +3,27 @@ kullan test::ornekler::gunluk122::ortak::*;
 
 işlev bul(s: metin, k: tam32, c: tam32) -> tam32 {
     değişken i = k;
-    iken i<metin_uzunluk(s) ve bayt(s, i) != c {
+    iken i < metin_uzunluk(s) ve bayt(s, i) != c {
         i = i + 1;
     }
     ver i;
 }
 
 işlev başla(s: metin) -> tam32 {
+    // Numaralı listede işaret, ondalık sıra ve noktadan oluşur.
+    değişken k = 0;
+    iken k < metin_uzunluk(s) ve bayt(s, k) >= 48 ve bayt(s, k) <= 57 {
+        k = k + 1;
+    }
+    eğer k > 0 ve metin_esit(metin_kes(s, k, 2), ". ") { ver k + 2; }
     eğer metin_baslar(s, "- ") veya metin_baslar(s, "> ") {
         ver 2;
     }
     değişken i = 0;
-    iken i<metin_uzunluk(s) ve bayt(s, i) == 35 {
+    iken i < metin_uzunluk(s) ve bayt(s, i) == 35 {
         i = i + 1;
     }
-    eğer i>0 ve i <= 6 ve i<metin_uzunluk(s) ve bayt(s, i) == 32 {
+    eğer i > 0 ve i <= 6 ve i < metin_uzunluk(s) ve bayt(s, i) == 32 {
         ver i + 1;
     }
     ver 0;
@@ -29,16 +35,16 @@ işlev düz(s: metin) -> sonuç<metin, metin> {
     değişken i = başla(s);
     değişken t = "";
     değişken baş = i;
-    iken i<metin_uzunluk(s) {
+    iken i < metin_uzunluk(s) {
         değişken c = bayt(s, i);
         eğer c == 96 veya c == 42 {
             t = metin_birlestir(t, metin_kes(s, baş, i - baş));
             değişken n = 1;
-            eğer c == 42 ve i + 1<metin_uzunluk(s) ve bayt(s, i + 1) == 42 {
+            eğer c == 42 ve i + 1 < metin_uzunluk(s) ve bayt(s, i + 1) == 42 {
                 n = 2;
             }
             değişken j = bul(s, i + n, c);
-            eğer j + n>metin_uzunluk(s) veya (n == 2 ve bayt(s, j + 1) != 42) {
+            eğer j + n > metin_uzunluk(s) veya (n == 2 ve bayt(s, j + 1) != 42) {
                 ver hata("açık vurgu");
             }
             t = metin_birlestir(t, metin_kes(s, i + n, j - i - n));
@@ -83,14 +89,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -102,6 +101,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Başlık, liste, vurgu, kod ve bağlantı içeren satırları düz metne dönüştür.");
+    yazdir_metin("Başlık ve liste önekleri atılır. Bağlantıda yalnız etiket kalır.");
+    yazdir_metin("Vurguları iç içe geçirme. Kod parçası içinde yıldızlar korunur.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("# Merhaba **dünya**");
@@ -109,7 +110,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

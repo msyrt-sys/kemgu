@@ -52,8 +52,8 @@ işlev sat(d: Depo, k: tam32, n: tam32, f: tam32) -> tam64 {
 işlev göster(d: Depo, kazanç: tam64) -> metin {
     değişken satırlar: Dizi<metin> = [tam_metin(kazanç)];
     değişken i = 1;
-    iken i<dizi_boyut(d.adet) {
-        eğer d.adet[i]>0 {
+    iken i < dizi_boyut(d.adet) {
+        eğer d.adet[i] > 0 {
             değişken alan: Dizi<metin> = [sayı(i), sayı(d.adet[i]), sayı(d.maliyet[i])];
             dizi_ekle(satırlar, birleştir(alan, ":"));
         }
@@ -66,23 +66,23 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
     değişken depo = Depo {adet: doldur(101, 0), maliyet: doldur(101, 0)};
     değişken i = 0;
     değişken kazanç: tam64 = 0;
-    iken i<dizi_boyut(d) {
+    iken i < dizi_boyut(d) {
         değişken k = d[i];
         değişken n = d[i + 1];
         değişken f = d[i + 2];
-        eğer k<1 veya k>100 {
+        eğer k < 1 veya k > 100 {
             ver hata("ürün 1..100");
         }
-        eğer f<0 veya n == 0 {
+        eğer f < 0 veya n == 0 {
             ver hata("geçersiz işlem");
         }
-        eğer depo.adet[k] + n<0 {
+        eğer depo.adet[k] + n < 0 {
             ver hata("stok yetersiz");
         }
-        eğer depo.adet[k] + n>100000 {
+        eğer depo.adet[k] + n > 100000 {
             ver hata("depo dolu");
         }
-        eğer n>0 {
+        eğer n > 0 {
             al(depo, k, n, f);
         } değilse {
             kazanç = kazanç + sat(depo, k, -n, f);
@@ -95,14 +95,7 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -114,6 +107,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Ürün,adet,birim fiyat üçlüleri. Satış negatif adetle yapılır.");
+    yazdir_metin("Önce gerçekleşen kazanç, sonra ürün:adet:maliyet kayıtları yazılır.");
+    yazdir_metin("Ürün kodu 1 ile 100 arasındadır. Stoksuz satış tüm isteği geçersiz kılar.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("3,10,4,2,5,2,3,-4,7");
@@ -121,7 +116,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

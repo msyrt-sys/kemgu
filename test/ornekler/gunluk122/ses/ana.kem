@@ -37,17 +37,17 @@ işlev kazanç(yüzde: tam32) -> işlev(tam32) -> tam32 {
 }
 
 işlev kırp(x: tam32) -> tam16 {
-    eğer x>32767 {
+    eğer x > 32767 {
         ver 32767;
     }
-    eğer x< -32768 {
+    eğer x <  -32768 {
         ver -32768;
     }
     ver x olarak tam16;
 }
 
 işlev örnek_al(d: Dizi<tam16>, i: tam32) -> tam32 {
-    eğer i<0 {
+    eğer i < 0 {
         ver d[0] olarak tam32;
     }
     eğer i >= dizi_boyut(d) {
@@ -59,7 +59,7 @@ işlev örnek_al(d: Dizi<tam16>, i: tam32) -> tam32 {
 işlev süz(d: Dizi<tam16>) -> Dizi<metin> {
     değişken t: Dizi<metin> = dizi_olustur(dizi_boyut(d));
     değişken i = 0;
-    iken i<dizi_boyut(d) {
+    iken i < dizi_boyut(d) {
         değişken sol = örnek_al(d, i - 1);
         değişken sağ = örnek_al(d, i + 1);
         değişken merkez = örnek_al(d, i);
@@ -71,16 +71,16 @@ işlev süz(d: Dizi<tam16>) -> Dizi<metin> {
 }
 
 işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
-    eğer dizi_boyut(d)<2 {
+    eğer dizi_boyut(d) < 2 {
         ver hata("örnek yok");
     }
-    eğer d[0]<0 veya d[0]>800 {
+    eğer d[0] < 0 veya d[0] > 800 {
         ver hata("kazanç 0..800");
     }
     değişken ölçek = kazanç(d[0]);
     değişken pcm: Dizi<tam16> = dizi_olustur(dizi_boyut(d) - 1);
     değişken i = 1;
-    iken i<dizi_boyut(d) {
+    iken i < dizi_boyut(d) {
         dizi_ekle(pcm, kırp(ölçek(d[i])));
         i = i + 1;
     }
@@ -90,14 +90,7 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -109,6 +102,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Kazanç yüzdesi ve PCM16 örnekleri. Kırpma sonrası üç noktalı süzgeç.");
+    yazdir_metin("Çıktı virgülle ayrılmış işaretli 16 bit örneklerdir.");
+    yazdir_metin("Kazanç 0 ile 800 arasındadır. Kenarlarda en yakın örnek yinelenir.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("125,100,200,-500,600");
@@ -116,7 +111,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

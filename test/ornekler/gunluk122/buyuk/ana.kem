@@ -7,20 +7,20 @@ yapı Sayı {
 }
 
 işlev çöz(s: metin) -> sonuç<Sayı, metin> {
-    değişken negatif = metin_uzunluk(s)>0 ve bayt(s, 0) == 45;
+    değişken negatif = metin_uzunluk(s) > 0 ve bayt(s, 0) == 45;
     değişken baş = 0;
     eğer negatif {
         baş = 1;
     }
     değişken n = metin_uzunluk(s) - baş;
-    eğer n<1 veya n>1024 {
+    eğer n < 1 veya n > 1024 {
         ver hata("basamak sayısı");
     }
     değişken i = metin_uzunluk(s) - 1;
     değişken d: Dizi<tam32> = dizi_olustur(n);
     iken i >= baş {
         değişken x = bayt(s, i) - 48;
-        eğer x<0 veya x>9 {
+        eğer x < 0 veya x > 9 {
             ver hata("rakam bekleniyor");
         }
         dizi_ekle(d, x);
@@ -33,9 +33,9 @@ işlev çöz(s: metin) -> sonuç<Sayı, metin> {
 işlev çarp(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
     değişken d = doldur(dizi_boyut(a) + dizi_boyut(b), 0);
     değişken i = 0;
-    iken i<dizi_boyut(a) {
+    iken i < dizi_boyut(a) {
         değişken j = 0;
-        iken j<dizi_boyut(b) {
+        iken j < dizi_boyut(b) {
             dizi_yaz(d, i + j, d[i + j] + a[i] * b[j]);
             j = j + 1;
         }
@@ -43,7 +43,7 @@ işlev çarp(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
     }
     değişken elde = 0;
     değişken k = 0;
-    iken k<dizi_boyut(d) {
+    iken k < dizi_boyut(d) {
         değişken t = d[k] + elde;
         dizi_yaz(d, k, t % 10);
         elde = t / 10;
@@ -54,7 +54,7 @@ işlev çarp(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
 
 işlev göster(d: Dizi<tam32>, negatif: mantıksal) -> metin {
     değişken i = dizi_boyut(d) - 1;
-    iken i>0 ve d[i] == 0 {
+    iken i > 0 ve d[i] == 0 {
         i = i - 1;
     }
     değişken t = "";
@@ -94,14 +94,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -113,6 +106,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("İşaretli iki ondalık tam sayıyı çarp. Çarpan başına en çok 1024 basamak.");
+    yazdir_metin("Sonuç ondalık yazılır. Baştaki sıfırlar atılır.");
+    yazdir_metin("İşaret gerekiyorsa sayının önüne eksi koy. Arada boşluk kullanma.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("-754312345678901*913123456789");
@@ -120,7 +115,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

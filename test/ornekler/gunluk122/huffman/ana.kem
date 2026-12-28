@@ -4,7 +4,7 @@ kullan test::ornekler::gunluk122::ortak::*;
 işlev frekans(s: metin) -> Dizi<tam32> {
     değişken f = doldur(256, 0);
     değişken i = 0;
-    iken i<metin_uzunluk(s) {
+    iken i < metin_uzunluk(s) {
         değişken b = bayt(s, i);
         dizi_yaz(f, b, f[b] + 1);
         i = i + 1;
@@ -16,9 +16,9 @@ işlev frekans(s: metin) -> Dizi<tam32> {
 işlev çıkar(a: Dizi<tam32>) -> tam32 {
     değişken k = -1;
     değişken i = 0;
-    iken i<dizi_boyut(a) {
-        eğer a[i]>0 {
-            eğer k<0 veya a[i]<a[k] {
+    iken i < dizi_boyut(a) {
+        eğer a[i] > 0 {
+            eğer k < 0 veya a[i] < a[k] {
                 k = i;
             }
         }
@@ -38,7 +38,7 @@ işlev ağaç(f: Dizi<tam32>) -> Dizi<tam32> {
         değişken w = a[x];
         dizi_yaz(a, x, 0);
         değişken y = çıkar(a);
-        eğer y<0 {
+        eğer y < 0 {
             ver üst;
         }
         değişken ata = dizi_boyut(a);
@@ -73,8 +73,8 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
     değişken i = 0;
     değişken bit = 0;
     değişken tablo: Dizi<metin> = dizi_olustur(256);
-    iken i<256 {
-        eğer f[i]>0 {
+    iken i < 256 {
+        eğer f[i] > 0 {
             değişken n = derinlik(d, i);
             bit = bit + n * f[i];
             dizi_ekle(tablo, metin_birlestir(sayı(i), metin_birlestir(":", sayı(n))));
@@ -88,14 +88,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -107,6 +100,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Bayt frekanslarından Huffman kod uzunluklarını ve toplam bit sayısını hesapla.");
+    yazdir_metin("Her çift bayt:kod_uzunluğu biçimindedir. Son sayı toplam bit sayısıdır.");
+    yazdir_metin("Tek simge için bir bit ayrılır. Başlık maliyeti hesaba katılmaz.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("abrakadabra");
@@ -114,7 +109,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

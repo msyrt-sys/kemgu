@@ -13,7 +13,7 @@ genel işlev kur<T>(d: Dizi<T>, n: tam32) -> Halka<T> {
 }
 
 genel işlev ekle<T>(h: Halka<T>, x: T) {
-    eğer dizi_boyut(h.veri)<h.sınır {
+    eğer dizi_boyut(h.veri) < h.sınır {
         dizi_ekle(h.veri, x);
     } değilse {
         değişken k = h.baş[0];
@@ -23,7 +23,7 @@ genel işlev ekle<T>(h: Halka<T>, x: T) {
 }
 
 genel işlev al<T>(h: Halka<T>, i: tam32) -> seçimlik<T> {
-    eğer i<0 veya i >= dizi_boyut(h.veri) {
+    eğer i < 0 veya i >= dizi_boyut(h.veri) {
         ver hiç;
     }
     değişken k = (h.baş[0] + i) % h.sınır;

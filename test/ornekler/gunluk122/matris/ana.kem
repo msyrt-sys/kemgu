@@ -32,14 +32,14 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 }
 
 işlev mutlak(x: kesirli64) -> kesirli64 {
-    eğer x<0.0 {
+    eğer x < 0.0 {
         ver -x;
     }
     ver x;
 }
 
 işlev yuvarla(x: kesirli64) -> tam32 {
-    eğer x<0.0 {
+    eğer x < 0.0 {
         ver -yuvarla(-x);
     }
     ver (x * 1000.0 + 0.5) olarak tam32;
@@ -48,32 +48,32 @@ işlev yuvarla(x: kesirli64) -> tam32 {
 işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
     değişken n = d[0];
     değişken w = n + 1;
-    eğer n<1 veya n>40 veya dizi_boyut(d) != 1 + w * n {
+    eğer n < 1 veya n > 40 veya dizi_boyut(d) != 1 + w * n {
         ver hata("boyut hatalı");
     }
     değişken a: Dizi<kesirli64> = dizi_olustur(n * w);
     değişken i = 1;
-    iken i<dizi_boyut(d) {
+    iken i < dizi_boyut(d) {
         dizi_ekle(a, d[i] olarak kesirli64);
         i = i + 1;
     }
     // Her sütunda en büyük mutlak değerli satırı seç.
     değişken k = 0;
-    iken k<n {
+    iken k < n {
         değişken pivot = k;
         değişken r = k + 1;
-        iken r<n {
-            eğer mutlak(a[r * w + k])>mutlak(a[pivot * w + k]) {
+        iken r < n {
+            eğer mutlak(a[r * w + k]) > mutlak(a[pivot * w + k]) {
                 pivot = r;
             }
             r = r + 1;
         }
         değişken bölen = a[pivot * w + k];
-        eğer mutlak(bölen)<0.000000001 {
+        eğer mutlak(bölen) < 0.000000001 {
             ver hata("tekil matris");
         }
         değişken j = k;
-        iken j<w {
+        iken j < w {
             değişken eski = a[k * w + j];
             değişken yeni = a[pivot * w + j] / bölen;
             dizi_yaz(a, pivot * w + j, eski);
@@ -81,11 +81,11 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
             j = j + 1;
         }
         r = 0;
-        iken r<n {
+        iken r < n {
             eğer r != k {
                 değişken oran = a[r * w + k];
                 j = k;
-                iken j<w {
+                iken j < w {
                     dizi_yaz(a, r * w + j, a[r * w + j] - oran * a[k * w + j]);
                     j = j + 1;
                 }
@@ -96,9 +96,9 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
     }
     değişken cevap: Dizi<metin> = dizi_olustur(n);
     değişken t = 0;
-    iken t<n {
+    iken t < n {
         değişken x = a[t * w + n];
-        eğer mutlak(x)>2000000.0 {
+        eğer mutlak(x) > 2000000.0 {
             ver hata("çözüm çok büyük");
         }
         dizi_ekle(cevap, sayı(yuvarla(x)));
@@ -110,14 +110,7 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -129,6 +122,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Boyut ve genişletilmiş matris. Çözümü binde bir birimlerle yaz.");
+    yazdir_metin("Her sonuç gerçek çözümün 1000 katına yuvarlanır. 2500 değeri 2,5 demektir.");
+    yazdir_metin("Satır sonunda sağ tarafı yaz. Boyut 1 ile 40 arasında olmalı.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("2,1,1,5,2,-1,1");
@@ -136,7 +131,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

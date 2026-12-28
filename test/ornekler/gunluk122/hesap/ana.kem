@@ -23,7 +23,7 @@ işlev öncelik(b: tam32) -> tam32 {
 
 işlev boşluk(s: metin, k: tam32) -> tam32 {
     değişken i = k;
-    iken i<metin_uzunluk(s) ve bayt(s, i) == 32 {
+    iken i < metin_uzunluk(s) ve bayt(s, i) == 32 {
         i = i + 1;
     }
     ver i;
@@ -36,7 +36,7 @@ işlev atom(s: metin, k: tam32, kat: tam32) -> Adım {
     }
     eğer bayt(s, i) == 40 {
         değişken iç = çöz(s, i + 1, 1, kat + 1);
-        eğer metin_uzunluk(iç.sorun)>0 {
+        eğer metin_uzunluk(iç.sorun) > 0 {
             ver iç;
         }
         eğer iç.son == metin_uzunluk(s) veya bayt(s, iç.son) != 41 {
@@ -45,7 +45,7 @@ işlev atom(s: metin, k: tam32, kat: tam32) -> Adım {
         ver Adım {son: iç.son + 1, tutar: iç.tutar, sorun: ""};
     }
     değişken baş = i;
-    iken i<metin_uzunluk(s) ve bayt(s, i) >= 48 ve bayt(s, i) <= 57 {
+    iken i < metin_uzunluk(s) ve bayt(s, i) >= 48 ve bayt(s, i) <= 57 {
         i = i + 1;
     }
     eğer baş == i {
@@ -60,19 +60,19 @@ işlev atom(s: metin, k: tam32, kat: tam32) -> Adım {
 
 // Sağ terimin eşiği bir yüksek olunca eşit öncelik soldan birleşir.
 işlev çöz(s: metin, k: tam32, eşik: tam32, kat: tam32) -> Adım {
-    eğer kat>64 {
+    eğer kat > 64 {
         ver yanlışlık(k, "çok derin");
     }
     değişken sol = atom(s, k, kat);
-    eğer metin_uzunluk(sol.sorun)>0 {
+    eğer metin_uzunluk(sol.sorun) > 0 {
         ver sol;
     }
     değişken n = sol.tutar;
     değişken i = boşluk(s, sol.son);
-    iken i<metin_uzunluk(s) ve öncelik(bayt(s, i)) >= eşik {
+    iken i < metin_uzunluk(s) ve öncelik(bayt(s, i)) >= eşik {
         değişken op = bayt(s, i);
         değişken sağ = çöz(s, i + 1, öncelik(op) + 1, kat + 1);
-        eğer metin_uzunluk(sağ.sorun)>0 {
+        eğer metin_uzunluk(sağ.sorun) > 0 {
             ver sağ;
         }
         değişken x = sağ.tutar;
@@ -95,7 +95,7 @@ işlev çöz(s: metin, k: tam32, eşik: tam32, kat: tam32) -> Adım {
 
 işlev işle(s: metin) -> sonuç<metin, metin> {
     değişken a = çöz(s, 0, 1, 0);
-    eğer metin_uzunluk(a.sorun)>0 {
+    eğer metin_uzunluk(a.sorun) > 0 {
         ver hata(metin_birlestir(a.sorun, metin_birlestir(" @", sayı(a.son))));
     }
     eğer a.son != metin_uzunluk(s) {
@@ -107,14 +107,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -126,6 +119,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Tamsayı ifadesi. Toplama, çıkarma, çarpma, bölme ve parantez.");
+    yazdir_metin("Sonuç işaretli 32 bit tam sayıdır. Bölüm sıfıra doğru kırpılır.");
+    yazdir_metin("Boşluk serbesttir. Negatif sayılar için 0-3 gibi bir ifade yaz.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("2+3*(8-4)");
@@ -133,7 +128,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

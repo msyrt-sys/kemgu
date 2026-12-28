@@ -20,7 +20,7 @@ işlev devam(s: metin, i: tam32) -> mantıksal {
     eğer harf(bayt(s, i)) {
         ver doğru;
     }
-    ver ayraç(bayt(s, i)) ve i + 1<metin_uzunluk(s) ve harf(bayt(s, i + 1));
+    ver ayraç(bayt(s, i)) ve i + 1 < metin_uzunluk(s) ve harf(bayt(s, i + 1));
 }
 
 işlev harf(b: tam32) -> mantıksal {
@@ -38,7 +38,7 @@ işlev harf(b: tam32) -> mantıksal {
 
 işlev kaydet(d: Sözlük, ad: metin) {
     değişken i = 0;
-    iken i<dizi_boyut(d.adlar) {
+    iken i < dizi_boyut(d.adlar) {
         eğer metin_esit(d.adlar[i], ad) {
             dizi_yaz(d.adet, i, d.adet[i] + 1);
             ver;
@@ -52,9 +52,9 @@ işlev kaydet(d: Sözlük, ad: metin) {
 işlev harfler(s: metin) -> tam32 {
     değişken n = 0;
     değişken i = 0;
-    iken i<metin_uzunluk(s) {
+    iken i < metin_uzunluk(s) {
         değişken b = bayt(s, i);
-        eğer b<128 veya b >= 192 {
+        eğer b < 128 veya b >= 192 {
             n = n + 1;
         }
         i = i + 1;
@@ -73,13 +73,13 @@ işlev özet(d: Sözlük) -> metin {
     değişken sık = 0;
     değişken uzun = 0;
     değişken en = 0;
-    iken i<n {
+    iken i < n {
         değişken k = harfler(d.adlar[i]);
-        eğer k>en {
+        eğer k > en {
             uzun = i;
             en = k;
         }
-        eğer d.adet[i]>d.adet[sık] {
+        eğer d.adet[i] > d.adet[sık] {
             sık = i;
         }
         adet = adet + d.adet[i];
@@ -94,13 +94,13 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
     değişken b: Dizi<tam32> = dizi_olustur(16);
     değişken d = Sözlük {adlar: a, adet: b};
     değişken i = 0;
-    iken i<metin_uzunluk(s) {
+    iken i < metin_uzunluk(s) {
         eğer harf(bayt(s, i)) {
             değişken baş = i;
-            iken i<metin_uzunluk(s) ve devam(s, i) {
+            iken i < metin_uzunluk(s) ve devam(s, i) {
                 i = i + 1;
             }
-            eğer i - baş>256 {
+            eğer i - baş > 256 {
                 ver hata("sözcük çok uzun");
             }
             kaydet(d, metin_kes(s, baş, i - baş));
@@ -114,14 +114,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -133,6 +126,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Sözcük sayısı, farklı sözcük, en uzun sözcük ve en sık sözcük.");
+    yazdir_metin("Son sayı en sık sözcüğün tekrar sayısıdır. Eşitlikte ilk görülen seçilir.");
+    yazdir_metin("ASCII dışı baytlar sözcüğe katılır. Büyük ve küçük harfler ayrıdır.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("çay süt çay");
@@ -140,7 +135,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

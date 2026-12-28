@@ -76,10 +76,10 @@ işlev çiz<T: Çizilebilir>(şekil: T) -> sonuç<metin, metin> {
         }
         ver ".";
     };
-    iken y<şekil.boy() {
+    iken y < şekil.boy() {
         değişken sıra = "";
         değişken i = 0;
-        iken i<şekil.en() {
+        iken i < şekil.en() {
             sıra = metin_birlestir(sıra, renk(şekil.içinde(i, y)));
             i = i + 1;
         }
@@ -90,7 +90,7 @@ işlev çiz<T: Çizilebilir>(şekil: T) -> sonuç<metin, metin> {
 }
 
 genel işlev şekil_çiz(d: Dizi<metin>) -> sonuç<metin, metin> {
-    eğer dizi_boyut(d)<2 veya değil aralık(d[1], 1, 100) {
+    eğer dizi_boyut(d) < 2 veya değil aralık(d[1], 1, 100) {
         ver hata("boyut 1..100");
     }
     değişken a = oku(d[1]);

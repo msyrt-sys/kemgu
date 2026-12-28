@@ -47,3 +47,53 @@ eşlenmeyen dosyalar için tam takımı, harita eklendikten sonra Markdown
 için `calistir_bm_x86_belge15` hedefini seçti. Paralel koşum eki ve bu
 dalganın QEMU yasağı nedeniyle A–D boyunca seçicinin çalıştırma adımı
 yerine konak kapıları doğrudan çağrılıyor.
+
+## C · Kitap ve tanılar
+
+16.35 · [Bulgular](codex122_bulgular.md) ilk yazımdaki 39 satırı ve ilk
+başarılı derlemeden sonra ayrıca denenmiş bir desen koşulunu ayrıştırıyor.
+On tanı kodu ve on yazım örneği değerlendirildi. İki dersin doğrudan denetimi
+8 koşum ve 2 beklenen ret verdi. Kitap aracının dosya başlığında kabul
+etmediği `şekil.kem` adını `sekil.kem` yaptım. Bu hata derleyiciye ulaşmadı.
+Her programın yardımına çıktı birimleri ve kullanım sınırları eklendi.
+Özel modüllerle birlikte 150–186 satır, toplam 4.849 satır. Sonraki ek havuz
+tekrarı 1.680/1.680, 39,80 sn.
+
+## Sabotaj günlüğü
+
+Her satır, geçici bir kaynak kopyasında bir kez değiştirilen ifade ve
+farkı ilk gösteren girdidir. Özgün kaynak ve kayıtlı Python sonucu korunur.
+Tüm değişiklikler -O2 ile bağlandı ve karşılaştırma kırmızı oldu.
+
+| Program | Değişiklik | İlk fark |
+|---|---|---|
+| hesap | `n = n * x → n = n + x` | olağan |
+| ini | `hücre(k.anahtar) → hücre(k.bölüm)` | olağan |
+| sar | `konum + 1 + n → konum + 2 + n` | olağan |
+| sayac | `d.adet[i] + 1 → d.adet[i] + 2` | olağan |
+| takvim | `y % 400 == 0 → y % 300 == 0` | büyük |
+| defter | `yeni<0 → yeni<1` | uç |
+| stok | `n * f); → n * f + 1);` | olağan |
+| plan | `ver a<b → ver a>b` | olağan |
+| rota | `yeni<m[j] → yeni>m[j]` | olağan |
+| sudoku | `b.tahta[y * n + j] == x → b.tahta[y * n + j] == 99` | olağan |
+| satranc | `x * y == 2 → x * y == 3` | uç |
+| yasam | `n == 3 → n == 4` | olağan |
+| matris | `x * 1000.0 → x * 100.0` | olağan |
+| buyuk | `t % 10 → t % 9` | olağan |
+| kesir | `a.pay * sol + b.pay → a.pay * sol - b.pay` | olağan |
+| huffman | `bit + n * f[i] → bit + n + f[i]` | olağan |
+| lz | `a.uzunluk<3 → a.uzunluk<4` | olağan |
+| turnike | `artır(d, 1) → artır(d, 0)` | olağan |
+| kuyruk | `baş - t → baş + t` | olağan |
+| sanal | `y[n - 1] - y[n] → y[n - 1] + y[n]` | olağan |
+| desen | `niceleyici == 42 ve d → niceleyici == 63 ve d` | olağan |
+| sablon | `t = metin_birlestir(t, x); → t = metin_birlestir(t, ad);` | olağan |
+| duz | `i = k + 1; → i = k;` | olağan |
+| pgm | `r.üst - b → r.üst - b + 1` | olağan |
+| ses | `2 * merkez → 3 * merkez` | olağan |
+| rapor | `yüzdelik(d, 50) → yüzdelik(d, 0)` | olağan |
+| havuz | `k == 2 → k == 3` | olağan |
+| kap | `ekle(a, x); → ekle(a, x + 1);` | olağan |
+| ciz | `şekil_çiz(parçalar) → şekil_çiz(["K", "4"])` | olağan |
+| csv | `dizi_ekle(alanlar, metin_birlestir(anahtar[j] → dizi_ekle(alanlar, metin_birlestir(anahtar[0]` | olağan |

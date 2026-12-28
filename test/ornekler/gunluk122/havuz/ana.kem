@@ -82,7 +82,7 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
                     değişken toplam = 0;
                     değişken asal = 0;
                     değişken i = 0;
-                    iken i<dizi_boyut(d) {
+                    iken i < dizi_boyut(d) {
                         değişken k = kanal_al(yanıt);
                         eğer k == 2 {
                             asal = asal + 1;
@@ -105,14 +105,7 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -124,6 +117,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("İki işçiye pozitif sayılar gönder. Asal adedi ve bölen sayıları toplamını yaz.");
+    yazdir_metin("Sonuç işlerin tamamlanma sırasından bağımsızdır.");
+    yazdir_metin("Her sayı 1 ile 1000000 arasında olmalı. 1 asal sayılmaz.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("1,2,3,4,5,6");
@@ -131,7 +126,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

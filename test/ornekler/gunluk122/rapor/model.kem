@@ -3,12 +3,12 @@ kullan test::ornekler::gunluk122::ortak::*;
 // Shell sıralamasında son geçişin aralığı 1 olduğundan tüm dizi sıralanır.
 genel işlev sırala(d: Dizi<tam32>) {
     değişken adım = dizi_boyut(d) / 2;
-    iken adım>0 {
+    iken adım > 0 {
         değişken i = adım;
-        iken i<dizi_boyut(d) {
+        iken i < dizi_boyut(d) {
             değişken x = d[i];
             değişken j = i;
-            iken j >= adım ve d[j - adım]>x {
+            iken j >= adım ve d[j - adım] > x {
                 dizi_yaz(d, j, d[j - adım]);
                 j = j - adım;
             }

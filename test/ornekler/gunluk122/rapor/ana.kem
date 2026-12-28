@@ -36,7 +36,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
     değişken n = dizi_boyut(d);
     // Dizideki değerlerin kopyası tutulmaz.
-    eğer n>4096 {
+    eğer n > 4096 {
         ver hata("çok fazla gözlem");
     }
     sırala(d);
@@ -46,12 +46,17 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
     değişken aykırı = 0;
     değişken toplam: tam64 = 0;
     için x: d {
-        eğer 2 * (x - alt)< -3 * fark veya 2 * (x - üst)>3 * fark {
+        eğer 2 * (x - alt) <  -3 * fark veya 2 * (x - üst) > 3 * fark {
             aykırı = aykırı + 1;
         }
         toplam = toplam + (x olarak tam64);
     }
-    değişken alan: Dizi<metin> = [sayı(d[0]), sayı(alt), sayı(yüzdelik(d, 50)), sayı(üst), sayı(d[n - 1])];
+    değişken alan: Dizi<metin> = dizi_olustur(7);
+    dizi_ekle(alan, sayı(d[0]));
+    dizi_ekle(alan, sayı(alt));
+    dizi_ekle(alan, sayı(yüzdelik(d, 50)));
+    dizi_ekle(alan, sayı(üst));
+    dizi_ekle(alan, sayı(d[n - 1]));
     dizi_ekle(alan, tam_metin(toplam));
     dizi_ekle(alan, sayı(aykırı));
     ver tamam(birleştir(alan, " "));
@@ -60,14 +65,7 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -79,6 +77,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Ölçümlerden min, alt çeyrek, ortanca, üst çeyrek, maks, toplam ve aykırı değeri say.");
+    yazdir_metin("Çeyreklerde alt sıra kullanılır. Aykırılık sınırı çeyrekler arası farkın 1,5 katıdır.");
+    yazdir_metin("En çok 4096 ölçüm ver. Her ölçümün mutlak değeri en çok 10000000 olabilir.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("4,8,8,9,30");
@@ -86,7 +86,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

@@ -9,7 +9,7 @@ işlev çevir(s: metin) -> sonuç<Dizi<Komut>, metin> {
     değişken d = böl(s, 32);
     değişken kod: Dizi<Komut> = dizi_olustur(dizi_boyut(d));
     değişken i = 0;
-    iken i<dizi_boyut(d) {
+    iken i < dizi_boyut(d) {
         değişken t = d[i];
         i = i + 1;
         eğer metin_esit(t, "it") {
@@ -43,28 +43,28 @@ işlev çalıştır(kod: Dizi<Komut>) -> sonuç<metin, metin> {
                 n = n + 1;
             }
             Komut::Kopya => {
-                eğer n<1 {
+                eğer n < 1 {
                     ver hata("yığın boş");
                 }
                 dizi_yaz(y, n, y[n - 1]);
                 n = n + 1;
             }
             Komut::Ekle => {
-                eğer n<2 {
+                eğer n < 2 {
                     ver hata("iki sayı gerekli");
                 }
                 n = n - 1;
                 dizi_yaz(y, n - 1, y[n - 1] + y[n]);
             }
             Komut::Çıkar => {
-                eğer n<2 {
+                eğer n < 2 {
                     ver hata("iki sayı gerekli");
                 }
                 n = n - 1;
                 dizi_yaz(y, n - 1, y[n - 1] - y[n]);
             }
             Komut::Çarp => {
-                eğer n<2 {
+                eğer n < 2 {
                     ver hata("iki sayı gerekli");
                 }
                 n = n - 1;
@@ -92,14 +92,7 @@ işlev işle(s: metin) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -111,6 +104,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Yığın makinesi. Komutlar it N, kopya, ekle, çıkar ve çarp.");
+    yazdir_metin("Program yığında tek tam sayı bırakmalı. Çıktı bu sayıdır.");
+    yazdir_metin("Her komut ve işlenen arasında tek boşluk kullan.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("it 7 kopya çarp it 3 çıkar");
@@ -118,7 +113,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

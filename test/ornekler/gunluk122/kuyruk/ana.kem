@@ -41,7 +41,7 @@ işlev seç(g: Gişe, t: tam32) -> tam32 {
     eğer g.bitiş[0] <= t {
         ver 0;
     }
-    eğer g.bitiş[1]<g.bitiş[0] {
+    eğer g.bitiş[1] < g.bitiş[0] {
         ver 1;
     }
     ver 0;
@@ -50,7 +50,7 @@ işlev seç(g: Gişe, t: tam32) -> tam32 {
 işlev hizmet(g: Gişe, t: tam32, süre: tam32) -> tam32 {
     değişken k = seç(g, t);
     değişken baş = t;
-    eğer g.bitiş[k]>baş {
+    eğer g.bitiş[k] > baş {
         baş = g.bitiş[k];
     }
     dizi_yaz(g.bitiş, k, baş + süre);
@@ -65,17 +65,17 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
     değişken son = 0;
     değişken uzun = 0;
     değişken bekleme: tam64 = 0;
-    iken i<dizi_boyut(d) {
+    iken i < dizi_boyut(d) {
         değişken t = d[i];
         değişken süre = d[i + 1];
-        eğer t<son {
+        eğer t < son {
             ver hata("geliş sırası");
         }
         eğer süre == 0 {
             ver hata("hizmet süresi");
         }
         değişken fark = hizmet(g, t, süre);
-        eğer fark>uzun {
+        eğer fark > uzun {
             uzun = fark;
         }
         bekleme = bekleme + (fark olarak tam64);
@@ -83,12 +83,12 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
         i = i + 2;
     }
     değişken bitiş = g.bitiş[0];
-    eğer g.bitiş[1]>bitiş {
+    eğer g.bitiş[1] > bitiş {
         bitiş = g.bitiş[1];
     }
     değişken rapor: Dizi<metin> = [sayı(bitiş), tam_metin(bekleme), sayı(uzun)];
     değişken k = 0;
-    iken k<2 {
+    iken k < 2 {
         dizi_ekle(rapor, sayı(g.iş[k]));
         dizi_ekle(rapor, sayı(bitiş - g.yük[k]));
         k = k + 1;
@@ -99,14 +99,7 @@ işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
 işlev örnek(başlık: metin, istek: metin) {
     yazdir_metin(başlık);
     yazdir_metin(metin_birlestir("> ", istek));
-    eşleş işle(istek) {
-        tamam(yanıt) => {
-            yazdir_metin(yanıt);
-        }
-        hata(neden) => {
-            yazdir_metin(metin_birlestir("Hata: ", neden));
-        }
-    }
+    bildir(istek);
 }
 
 işlev örnekler() {
@@ -118,6 +111,8 @@ işlev örnekler() {
 // Parametre verilmezse yardım metnindeki örneği çalıştır.
 işlev yardım() {
     yazdir_metin("Geliş,hizmet çiftlerini iki gişeye dağıt. Eşitlikte ilk gişe çalışır.");
+    yazdir_metin("Bitiş, toplam ve en uzun beklemeden sonra her gişe için iş ve boş süre yazılır.");
+    yazdir_metin("Gelişler azalmamalı. Hizmet süreleri sıfırdan büyük olmalı.");
     yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
     yazdir_metin("Örnek");
     yazdir_metin("0,5,0,4,1,6,8,1");
@@ -125,7 +120,7 @@ işlev yardım() {
 }
 
 işlev bildir(istek: metin) -> tam32 {
-    eğer metin_uzunluk(istek)>32768 {
+    eğer metin_uzunluk(istek) > 32768 {
         yazdir_metin("Hata: girdi çok uzun");
         ver 2;
     }

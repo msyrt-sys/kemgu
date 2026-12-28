@@ -388,7 +388,7 @@ kaydet("sablon", şablon, "Merhaba {ad}!|ad=İpek", "{x}{x}|x={y}",
 
 
 def düz(s):
-    t = re.sub(r"^(?:#{1,6}|-|>) ", "", s, flags=re.M)
+    t = re.sub(r"^(?:#{1,6}|-|>|[0-9]+\.) ", "", s, flags=re.M)
     t = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", t)
     return re.sub(r"(`|\*\*?)((?:(?!\1).)+)\1", r"\2", t)
 
