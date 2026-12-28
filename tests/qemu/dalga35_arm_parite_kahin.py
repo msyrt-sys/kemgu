@@ -171,5 +171,5 @@ if __name__ == '__main__':
     with calisma_dizini(prefix='arm-parite35-') as td:
         ad = 'codegen'
         w = Path(td)
-        cekirdek = derle(w / (ad + '-derleme'), Path('build') / ad, a.cekirdek)
+        cekirdek = derle(w / (ad + '-derleme'), Path('build') / ad, a.cekirdek, ortak=True)
         kos(w / ad, cekirdek, a.kip or ('zip', 'bul', 'bag', 'dns', 'is'))

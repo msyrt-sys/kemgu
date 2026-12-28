@@ -8,7 +8,7 @@ if [[ -z "${SUREC_USB_CIKTI:-}" ]] && { ! command -v qemu-system-x86_64 >/dev/nu
 fi
 # [D-772] Bir derleyicinin turu: kullanıcı ELF'leri + çekirdek + kâhin. Dizin turun kendisine aittir.
 tur() (
-    local derleyici=$1 w ad kaynak senaryo
+    local derleyici=$1 w senaryo
     w=$(mktemp -d build/surec.XXXXXX)
     calisma_izle "$w"
     mkdir -p "$w/kullanici"
@@ -30,11 +30,9 @@ tur() (
     elif [[ ${SUREC_KAHIN:-} == kaynak_omru_kahin ]]; then
         kaynaklar=(tests/qemu/kaynak_omru.kem)
     fi
-    for kaynak in "${kaynaklar[@]}"; do
-        ad="${kaynak##*/}"
-        python3 tests/qemu/surec_elf.py "$w/kullanici/${ad%.kem}.elf" \
-            --kaynak "$kaynak" --derleyici "$derleyici"
-    done
+    if (( ${#kaynaklar[@]} )); then
+        python3 tests/qemu/surec_elf.py "$w/kullanici" --derleyici "$derleyici" --toplu "${kaynaklar[@]}"
+    fi
     if [[ " ${SUREC_SENARYO:-} " == *" buyukelf "* ]]; then
         python3 tests/qemu/surec_elf.py "$w/kullanici/eski.elf" --eski \
             --kaynak test/kullanici/merhaba.kem --derleyici "$derleyici"
