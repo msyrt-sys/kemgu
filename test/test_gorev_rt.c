@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include "../runtime/kdl_bolge.h"   /* KDL_SAYAC_T (D-1326) */
 
 #if defined(_WIN32)
   #include <windows.h>
