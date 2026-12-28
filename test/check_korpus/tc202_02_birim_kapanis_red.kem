@@ -1,0 +1,35 @@
+// [D-1331] G370: blok gövdeli kapanış `bir()` döndürüyorsa çağrısı `bir()` gibi tamsayıdır; metin/tam64 bekleyen yere girmez: 23, 25, 27, 29, 31, 32, 34.
+işlev al(f: işlev() -> metin) -> metin { ver f(); }
+işlev al64(f: işlev() -> tam64) -> tam64 { ver f(); }
+işlev al32(f: işlev() -> tam32) -> tam32 { ver f(); }
+yapı K { genel s: metin; genel n: tam32; }
+işlev iyi() -> tam32 {
+    değişken f = || { değişken z = 1; ver bir(); };
+    değişken g = |x: tam32| { eğer x > 0 { ver bir(); } ver sıfır(); };
+    değişken a: tam32 = f();
+    değişken k = K { s: "a", n: f() };
+    ver a + g(3) + k.n + al32(f);
+}
+işlev iyi64() -> tam64 {
+    değişken f = || { değişken z = 1; ver bir(); };
+    ver f();
+}
+işlev iyi_metin() -> metin {
+    değişken f = || { değişken z = 1; ver "a"; };
+    ver f();
+}
+işlev k1() -> metin {
+    değişken f = || { değişken z = 1; ver bir(); };
+    ver f(); }
+işlev k2(f0: tam32) -> metin { değişken f = |x: tam32| { eğer x > 0 { ver bir(); } ver -sıfır(); };
+    ver f(f0); }
+işlev k3() -> tam32 { değişken f = || { değişken z = 1; ver bir() + bir(); };
+    değişken m: metin = f(); ver metin_uzunluk(m); }
+işlev k4() -> tam32 { değişken f = || { değişken z = 1; ver bir(); };
+    ver metin_uzunluk(f()); }
+işlev k5() -> tam32 { değişken f = || { değişken z = 1; ver bir(); };
+    değişken m = al(f);
+    değişken n = al64(f); ver 0; }
+işlev k6() -> tam32 { değişken f = || { değişken z = 1; ver bir(); };
+    değişken k = K { s: f(), n: 1 }; ver k.n; }
+işlev main() -> tam32 { ver 0; }
