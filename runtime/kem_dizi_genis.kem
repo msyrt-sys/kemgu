@@ -532,26 +532,20 @@ yapı KsSeri { a: tam64; b: tam64; c: tam64; d: tam64; }
     ver kdl_metin_buyuk_ascii_r(kdl_global_bolge_al(), s);
 }
 
-// Yetki ABI'si kem_heap.kem ile ortak. Üst izni aşan istek, iptal
-// edilmiş ve kimliği sıfır bir sonuçtur. Yedek üç bayt da sıfırlanır.
+// Yetki ABI'si kem_heap.kem ile ortak. [D-1366] Konak eşiyle aynı kural (DT-BEL-003): üst izni aşan bitler atılır,
+// iptal bayrağı üstten gelir. Sonuç ile üst aynı yuva olabilir, bu yüzden üst önce okunur. Yedek üç bayt sıfırlanır.
 çıplak işlev kdl_yetki_delege(sonuc: *tam8, ust: *tam8, izin: dtam16) {
     değişken tur: *dtam16 = ((ust olarak tam64) + 8) olarak *dtam16;
     değişken maske: *dtam16 = ((ust olarak tam64) + 10) olarak *dtam16;
+    değişken bayrak: *dtam8 = ((ust olarak tam64) + 12) olarak *dtam8;
     değişken kt: dtam16 = *tur;
     değişken hak: dtam16 = *maske;
+    değişken iptal: dtam8 = *bayrak;
     değişken son: *tam32 = ((sonuc olarak tam64) + 12) olarak *tam32;
     *son = 0;
-    eğer (hak & izin) == izin {
-        kdl_yetki_olustur(sonuc, kt, izin);
-    } değilse {
-        değişken kimlik: *tam64 = (sonuc olarak tam64) olarak *tam64;
-        değişken tip: *dtam16 = ((sonuc olarak tam64) + 8) olarak *dtam16;
-        değişken alt: *dtam16 = ((sonuc olarak tam64) + 10) olarak *dtam16;
-        *kimlik = 0;
-        *tip = kt;
-        *alt = 0 olarak dtam16;
-        *son = 1;
-    }
+    kdl_yetki_olustur(sonuc, kt, hak & izin);
+    değişken pip: *dtam8 = ((sonuc olarak tam64) + 12) olarak *dtam8;
+    *pip = iptal;
 }
 
 // Sayıları yığın dışında yer ayırmadan en yüksek basamaktan başlayarak yaz.

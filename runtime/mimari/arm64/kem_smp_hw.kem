@@ -100,7 +100,7 @@ bozulan("~{v22}") bozulan("~{v23}") bozulan("~{v24}") bozulan("~{v25}") bozulan(
 bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan("~{cc}") bozulan("~{memory}") } }
 }
 çıplak işlev kem_arm_ap(p: tam64) {
-    kas_kendini_kaydet(p); kah_vektor_kur(p);
+    kas_kendini_kaydet(p); kah_vektor_kur(p); kz_sayac_ac();
     eğer kgic_surum == 3 {
         eğer değil kgic_v3_yerel_kur(kg_oku64(p + 176)) { ver; }
     } değilse {

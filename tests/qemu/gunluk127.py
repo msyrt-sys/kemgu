@@ -30,9 +30,7 @@ def kaynak(w, arm):
         nonlocal s
         assert s.count(a) == 1, a
         s = s.replace(a, b)
-    # ARM oturumunda kullanıcı sayacına erişim 139 ile sonlanıyor.
-    if not arm:
-        ekle('sabit MASA_PROFIL: mantıksal = yanlış;', 'sabit MASA_PROFIL: mantıksal = doğru;')
+    ekle('sabit MASA_PROFIL: mantıksal = yanlış;', 'sabit MASA_PROFIL: mantıksal = doğru;')
     ekle('değişken is: tam64=olay+64+(MASA_EN_GEN olarak tam64)*4;', '''
     değişken sira127: tam64=0;
     değişken alan127: tam64=kag_ayir(32);

@@ -128,6 +128,7 @@ static void donanim(uint64_t n) {
     kdl_yetki_olustur(&ust, (uint16_t)n, (uint16_t)(n >> 16));
     uint16_t izin = (uint16_t)(n >> 32);
     if (n & 1) izin &= ust.izin;
+    if (n & 2) kdl_yetki_geri_al(&ust);   /* [D-1366] iptal bayrağı alt yetkiye geçer */
     kdl_yetki_delege(&c, &ust, izin);
     memset(&alt, 0xff, sizeof alt);
     deney_kdl_yetki_delege(&alt, &ust, izin);
