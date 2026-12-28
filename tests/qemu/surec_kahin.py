@@ -546,12 +546,22 @@ def kos(w, tekrar, senaryo, ilk=1):
             duvar_kos(c, bicim, resim)
             c.shutdown()
         usb, nvme, sata = imajlar(w, programlar, dosyalar=masa_belge_ornekleri())
-        for senaryo_kos in (dosyalar_kos, belgeler_kos):
-            with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800),
-                      ag_aygitlari=("-nic", "none")) as (q, p, seri):
-                c = SurecConsole(w, q, p, seri)
-                senaryo_kos(c)
-                c.shutdown()
+        with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800),
+                  ag_aygitlari=("-nic", "none")) as (q, p, seri):
+            c = SurecConsole(w, q, p, seri)
+            # İki masaüstü de aynı salt okunur örnekleri ve boş /ram dizinini görmeli.
+            c.run("pwd", b"/ev\n")
+            c.run("ls /ram")
+            bos = c.bos_cerceve()
+            dosyalar_kos(c)
+            c.run("sil /ram/alpha.txt")
+            c.run("sil /ram/beta.html")
+            c.run("cd /ev")
+            c.run("pwd", b"/ev\n")
+            c.run("ls /ram")
+            assert c.bos_cerceve() == bos, "Dosyalar çıkışında süreç çerçevesi kaldı"
+            belgeler_kos(c)
+            c.shutdown()
 
 
 if __name__ == "__main__":

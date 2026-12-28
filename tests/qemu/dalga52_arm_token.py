@@ -6,6 +6,7 @@ from struct import pack_into, unpack_from
 import subprocess
 
 from ag_arm_derle import arac
+import deney_nesne
 from arm_deney_derle import deney_derle
 from arm_smp_kahin import makine
 from bekle import bekle
@@ -31,9 +32,10 @@ def nesne(w, derleyici, kaynak, ad, *, ek=()):
         subprocess.run([arac("awk"), "-f", "test/strip_defined_declares.awk", w / f"{ad}.ham.ll"],
                        stdout=f, check=True)
     sonuc = w / f"{ad}.o"
-    subprocess.run([arac("clang"), "-target", "aarch64-unknown-none", "-ffreestanding", "-nostdlib",
-                    "-O2", "-Wno-override-module", "-ffunction-sections", "-fdata-sections",
-                    *ek, "-x", "ir", ir, "-c", "-o", sonuc], check=True)
+    komut = [arac("clang"), "-target", "aarch64-unknown-none", "-ffreestanding", "-nostdlib",
+             "-O2", "-Wno-override-module", "-ffunction-sections", "-fdata-sections",
+             *ek, "-x", "ir", ir, "-c", "-o", sonuc]
+    deney_nesne.derle(kaynak, derleyici, ("arm64", False), ir, sonuc, komut)
     return sonuc
 
 
