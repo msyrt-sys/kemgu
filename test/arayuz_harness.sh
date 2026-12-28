@@ -42,7 +42,7 @@ while IFS=$'\t' read -r b bek; do
     [ "$ol" = "$bek " ] || { echo "  🔴 GÖREV $b: beklenen '$bek', olan '$ol'"; hata=1; }
 done < "$d/gorev.beklenen"
 # [D-1280] Kaynak yanındaysa gövde ondan okunur: tanı kaynaktan denetimle aynıdır ve kaynak, girdi listesinde görünür (artımlı araç).
-for b in ana_d1280_hata ana_d1280 ana_d1280_adas; do
+for b in ana_d1280_hata ana_d1280 ana_d1280_adas ana_d1308_hata ana_d1308; do
     x=$("$CODEGEN" --checkdump "test/moduller/$b.kem"); y=$("$CODEGEN" --checkdump --arayuz-dizini "$W/ay" "test/moduller/$b.kem")
     [ "$x" = "$y" ] || { echo "  🔴 GÖREV $b: kaynaktan '$x', arayüzle '$y'"; hata=1; }
     "$CODEGEN" --bagimliliklar --arayuz-dizini "$W/ay" "test/moduller/$b.kem" | command grep -q "arayuz$" && { echo "  🔴 GÖREV $b: kaynağı okunan modül girdi listesinde arayüz"; hata=1; }

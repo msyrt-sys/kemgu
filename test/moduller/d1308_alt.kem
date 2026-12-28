@@ -1,0 +1,10 @@
+// [D-1308] İşlev değerini saklayan, çağıran ve döndüren modül (ana_d1308.kem, ana_d1308_hata.kem).
+genel yapı A { genel n: tam32; }
+genel yapı C { genel f: işlev(Dizi<tam32>) -> tam32; }
+özellik Cal { işlev cal(&kendin, f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32; }
+uygula Cal için A { işlev cal(&kendin, f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 { değişken r = f(d); d[0] = 41; ver r; } }
+uygula C { işlev ayarla(&değişken kendin, f: işlev(Dizi<tam32>) -> tam32) { kendin.f = f; } }
+genel işlev koy(s: &değişken C, f: işlev(Dizi<tam32>) -> tam32) { s.f = f; }
+genel işlev ilk(f: işlev(Dizi<tam32>) -> tam32, g: işlev(Dizi<tam32>) -> tam32) -> işlev(Dizi<tam32>) -> tam32 { ver f; }
+genel işlev guvenli() -> C { ver C { f: |x: Dizi<tam32>| x[0] }; }
+genel işlev kaciran() -> C { ver C { f: |x: Dizi<tam32>| { değişken q: kanal<Dizi<tam32>> = kanal_oluştur(2); kanal_gönder(q, x); ver 0; } }; }
