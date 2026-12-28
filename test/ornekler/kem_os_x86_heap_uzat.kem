@@ -74,6 +74,22 @@ işlev main() -> tam32 {
         iken i < 1024 { eğer (dizi_al(e, i) olarak tam32) != 128 + (i + k) % 128 { yanlis_kod = 4; } i = i + 1; }
         k = k + 1;
     }
+    // [D-1368] Taşan boy: tahsis yok (0), ne bump ne bölge sayacı oynar. Serbest listede blok varken de.
+    güvensiz {
+        kem_heap_iade(kem_heap_ayir(200));
+        değişken rho: *tam8 = kdl_global_bolge_al();
+        değişken once: *tam8 = kdl_bolge_ayir_dene(rho, 16);
+        değişken b4: tam64 = uzat_bump();
+        değişken buyuk: tam64 = 9223372036854775777;
+        eğer (kem_heap_ayir(0 - 31) olarak tam64) != 0 { yanlis_kod = 5; }
+        eğer (kem_heap_ayir(0 - 1) olarak tam64) != 0 { yanlis_kod = 5; }
+        eğer (kem_heap_ayir(buyuk) olarak tam64) != 0 { yanlis_kod = 5; }
+        eğer (kdl_bolge_ayir_dene(rho, 0 - 32) olarak tam64) != 0 { yanlis_kod = 6; }
+        eğer (kdl_bolge_ayir_dene(rho, buyuk) olarak tam64) != 0 { yanlis_kod = 6; }
+        eğer uzat_bump() != b4 { yanlis_kod = 7; }
+        değişken sonra: *tam8 = kdl_bolge_ayir_dene(rho, 16);
+        eğer (sonra olarak tam64) != (once olarak tam64) + 16 { yanlis_kod = 8; }
+    }
     güvensiz {
         bm_yaz_ham("HEAP_UZAT bayt ");
         uzat_sayi(b3 - b2);

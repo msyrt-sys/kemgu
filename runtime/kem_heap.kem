@@ -44,6 +44,8 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
 çıplak işlev kem_heap_ayir(n: tam64) -> *tam8 {
     değişken istek: tam64 = n;
     eğer istek == 0 { istek = 1; }               // 0-bayt → benzersiz geçerli ptr
+    // [D-1368] Eksi ya da 2^62'den büyük istek: aşağıdaki toplama taşar, blok sınırının dışına yazılırdı. Konak `malloc`u da 0 döner.
+    eğer istek < 0 veya istek > 4611686018427387904 { ver 0 olarak *tam8; }
     değişken toplam: tam64 = ((istek + 31) / 16) * 16;   // header(16)+istek, 16-hizalı
 
     // 1) Serbest-liste EN-UYGUN (best-fit) [D-918], gerekirse BÖLEREK.
@@ -191,6 +193,7 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
     eğer (b olarak tam64) == 0 { ver 0 olarak *tam8; }
     değişken nn: tam64 = n;
     eğer nn == 0 { nn = 1; }
+    eğer nn < 0 veya nn > 4611686018427387904 { ver 0 olarak *tam8; }   // [D-1368]
     değişken hn: tam64 = ((nn + 15) / 16) * 16;    // hiza_yukari
     değişken ba: tam64 = b olarak tam64;
     değişken basp: *tam64 = ba olarak *tam64;

@@ -245,13 +245,15 @@
     eğer (b olarak tam64)==0 { b=kdl_global_bolge_al(); }
     değişken d: *tam8 = kdl_dizi_olustur(b, 1);
     eğer (d olarak tam64)==0 veya (s olarak tam64)==0 { ver d; }
-    değişken n: tam32 = kem_strlen(s) olarak tam32;
-    eğer n==0 { ver d; }
+    değişken uzun: tam64 = kem_strlen(s);
+    eğer uzun==0 { ver d; }
+    eğer uzun>=2147483647 { kem_panik("PANIK: metin cok uzun (2^31 bayt siniri)"); }   // [D-1368]
+    değişken n: tam32 = uzun olarak tam32;
     kdl_dizi_kapasite_ayarla(b,d,n);
     değişken da: tam64 = d olarak tam64;
     değişken kp: *tam32 = (da+12) olarak *tam32;
     değişken kap: tam32 = *kp;
-    eğer kap<n { ver d; }   // tahsis başarısız: boş dizi
+    eğer kap<n { kem_panik("PANIK: bellek bitti"); }   // [D-1368] konak (D-1071) gibi; eskiden sessizce boş dizi
     değişken vp: *tam64 = da olarak *tam64;
     değişken veri: tam64 = *vp;
     memcpy(veri olarak *tam8,s,n olarak tam64);
