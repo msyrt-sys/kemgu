@@ -20,11 +20,20 @@ en az 10 GiB iken başlatıldı. Yığın 64 MiB. Tam takım ve QEMU çalıştı
   zincir 799 aktarım ve 400 hazırlık. Karmaşık alıcılarda ayrı kopya
   gerektiği için sınırlama P130_01.md içinde. Arşiv ile imza değişikliği
   aynı deneyde. Teslim kararı B5 ölçümüne bağlı.
-- [x] B5 · 21.43 · Tek P130_01, kabuk ve beş stdlib girdisi × 41
+- [x] B5 · 21.43 · İlk hız kazanan kopya, kabuk ve beş stdlib girdisi × 41
   dönüşümlü çift × iki ayar. LTO oranları 0,7902–0,9274, kabuk 0,8462.
   -O0 kabuk 0,8594. LTO kabuk tepe RSS 89724 → 107808 KiB. 400
-  dosyalı dört sığ grafikte CPU maliyeti arttı. Ayrıntı P130_01.md.
+  dosyalı dört sığ grafikte CPU maliyeti arttı. Bu ara kopya C130-001
+  nedeniyle teslimden çıkarıldı.
   Bölüm kapıları modulhiz130 (7,06 s), belge_baglari, belge_kapisi,
   kapi_kayit ve kapi_kapsam geçti. Seçici QEMU hedefini yine içeriyor.
   kapi_secici önkoşulunda KAPI_YUZEY_HARITASI bayat çıktı. Paralel
   koşum kuralı gereği haritanın yenilenmesi kapanışa bırakıldı.
+- [x] B5 ek denetim · 22.05 · C130-001 için B126_02'deki açık
+  iş yığınları uyarlandı. İlk uyarlamada LTO kabuk 1,0024 ve TLS
+  1,0102 olduğundan teslim edilmedi. Son kopyada iki ayarda da
+  altı girdinin her birinde 41 çiftin ortanca oranı 1'in altında.
+  LTO kabuk 0,8497 ve tepe RSS 89724 → 105996 KiB. -O0 kabuk 0,7790.
+  400 dosyada yelpaze, yıldız ve ortak küçük yaprak yavaşladı.
+  Yedi grafiğin hepsinde RSS arttı. 8 MiB ile yedi grafik × iki kip
+  hem -O0 hem LTO geçti. Sonuçlar Dalga 126 ile aynı belge dizininde.
