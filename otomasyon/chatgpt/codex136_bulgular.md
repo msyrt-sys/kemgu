@@ -86,3 +86,15 @@ Kurtarma ve konum beklentileri aynı kaldı.
 için RT004'ün sonuna başka bir açıklama ekleniyordu. Bu yola kendi
 iki cümlesi verildi. DRF006 için öğe tipinin hiç verilmemesi,
 taşınamayan bir tip verilmesi ve hatalı kapasite ayrı örneklerle sınandı.
+
+## C136-005 · Yakın ad aramasında gereksiz kopyalar
+
+Tabanda tani_sade (19835–19843), yalnız ASCII içeren bir adayda bile
+12 metin değiştirme adımını çalıştırıyor. Tek başına denetlenen
+test/ornekler/kem_os_x86_kabuk.kem dosyasında 4.146 T002 başlığı var.
+T önerisi, adı bayt bayt tarayıp 128 ve üzeri bir bayt yoksa aynı adı
+döndürüyor. Türkçe harf görüldüğünde mevcut dönüşüm yolu kullanılıyor.
+Bu işlem yalnız öneri üretimi sırasında çalışıyor. İki hızlı derlemede
+bu örneğin tepe RSS değeri değişiklik öncesi 1.692.448 KiB, sonrasında
+59.104 KiB oldu. On küçük ad çiftinin tamamında çıktı aynıydı.
+Ölçüm komutları ve optimize edilmiş sonuçlar ilerleme notunda.

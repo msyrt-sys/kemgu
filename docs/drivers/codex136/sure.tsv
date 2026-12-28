@@ -1,0 +1,73 @@
+girdi	tur	ikili	CPU (s)	geçen (s)	RSS (KiB)
+--check selfhost/codegen.kem	0	build/codegen	0.360	0.760	54536
+--check selfhost/codegen.kem	0	build/oneri/SONUC/cg	0.450	1.660	54624
+--check selfhost/codegen.kem	1	build/oneri/SONUC/cg	0.340	0.510	54560
+--check selfhost/codegen.kem	1	build/codegen	0.350	0.530	54536
+--check selfhost/codegen.kem	2	build/codegen	0.380	0.870	54600
+--check selfhost/codegen.kem	2	build/oneri/SONUC/cg	0.360	0.530	54624
+--check selfhost/codegen.kem	3	build/oneri/SONUC/cg	0.370	0.720	54620
+--check selfhost/codegen.kem	3	build/codegen	0.370	0.870	54536
+--check selfhost/codegen.kem	4	build/codegen	0.340	0.520	54600
+--check selfhost/codegen.kem	4	build/oneri/SONUC/cg	0.280	0.380	54612
+--check selfhost/codegen.kem	5	build/oneri/SONUC/cg	0.340	0.470	54560
+--check selfhost/codegen.kem	5	build/codegen	0.460	2.480	54584
+--check selfhost/codegen.kem	6	build/codegen	0.380	0.900	54584
+--check selfhost/codegen.kem	6	build/oneri/SONUC/cg	0.380	1.040	54624
+--check selfhost/codegen.kem	7	build/oneri/SONUC/cg	0.380	0.720	54612
+--check selfhost/codegen.kem	7	build/codegen	0.420	0.870	54584
+--check selfhost/codegen.kem	8	build/codegen	0.330	0.390	54536
+--check selfhost/codegen.kem	8	build/oneri/SONUC/cg	0.340	0.430	54624
+--check selfhost/codegen.kem	9	build/oneri/SONUC/cg	0.340	0.420	54624
+--check selfhost/codegen.kem	9	build/codegen	0.340	0.370	54536
+--check selfhost/codegen.kem	10	build/codegen	0.400	0.590	54536
+--check selfhost/codegen.kem	10	build/oneri/SONUC/cg	0.340	0.470	54616
+--check selfhost/codegen.kem	ortanca	build/codegen	0.375	0.730	54560
+--check selfhost/codegen.kem	ortanca	build/oneri/SONUC/cg	0.340	0.490	54618
+--llvm --tahliye selfhost/codegen.kem	0	build/codegen	0.940	2.500	83440
+--llvm --tahliye selfhost/codegen.kem	0	build/oneri/SONUC/cg	0.760	0.990	83464
+--llvm --tahliye selfhost/codegen.kem	1	build/oneri/SONUC/cg	0.750	0.890	83520
+--llvm --tahliye selfhost/codegen.kem	1	build/codegen	0.750	0.920	83440
+--llvm --tahliye selfhost/codegen.kem	2	build/codegen	0.750	0.880	83500
+--llvm --tahliye selfhost/codegen.kem	2	build/oneri/SONUC/cg	0.760	0.920	83512
+--llvm --tahliye selfhost/codegen.kem	3	build/oneri/SONUC/cg	0.770	1.040	83464
+--llvm --tahliye selfhost/codegen.kem	3	build/codegen	0.740	0.880	83440
+--llvm --tahliye selfhost/codegen.kem	4	build/codegen	0.680	0.960	83436
+--llvm --tahliye selfhost/codegen.kem	4	build/oneri/SONUC/cg	0.680	0.770	83524
+--llvm --tahliye selfhost/codegen.kem	5	build/oneri/SONUC/cg	0.740	0.980	83520
+--llvm --tahliye selfhost/codegen.kem	5	build/codegen	0.770	1.690	83436
+--llvm --tahliye selfhost/codegen.kem	6	build/codegen	0.710	0.980	83568
+--llvm --tahliye selfhost/codegen.kem	6	build/oneri/SONUC/cg	0.720	1.060	83508
+--llvm --tahliye selfhost/codegen.kem	7	build/oneri/SONUC/cg	0.710	0.830	83592
+--llvm --tahliye selfhost/codegen.kem	7	build/codegen	0.720	0.940	83488
+--llvm --tahliye selfhost/codegen.kem	8	build/codegen	0.710	1.080	83484
+--llvm --tahliye selfhost/codegen.kem	8	build/oneri/SONUC/cg	0.690	0.800	83464
+--llvm --tahliye selfhost/codegen.kem	9	build/oneri/SONUC/cg	0.690	0.910	83528
+--llvm --tahliye selfhost/codegen.kem	9	build/codegen	0.710	0.840	83500
+--llvm --tahliye selfhost/codegen.kem	10	build/codegen	0.700	0.820	83444
+--llvm --tahliye selfhost/codegen.kem	10	build/oneri/SONUC/cg	0.680	0.750	83460
+--llvm --tahliye selfhost/codegen.kem	ortanca	build/codegen	0.715	0.930	83464
+--llvm --tahliye selfhost/codegen.kem	ortanca	build/oneri/SONUC/cg	0.715	0.900	83516
+--check test/ornekler/kem_os_x86_kabuk.kem	0	build/codegen	7.720	9.280	1692616
+--check test/ornekler/kem_os_x86_kabuk.kem	0	build/oneri/SONUC/cg	3.910	4.810	60320
+--check test/ornekler/kem_os_x86_kabuk.kem	1	build/oneri/SONUC/cg	3.810	4.410	60372
+--check test/ornekler/kem_os_x86_kabuk.kem	1	build/codegen	7.480	8.350	1692472
+--check test/ornekler/kem_os_x86_kabuk.kem	2	build/codegen	7.630	8.500	1692480
+--check test/ornekler/kem_os_x86_kabuk.kem	2	build/oneri/SONUC/cg	3.860	4.500	60368
+--check test/ornekler/kem_os_x86_kabuk.kem	3	build/oneri/SONUC/cg	3.800	4.010	60384
+--check test/ornekler/kem_os_x86_kabuk.kem	3	build/codegen	7.560	9.300	1692616
+--check test/ornekler/kem_os_x86_kabuk.kem	4	build/codegen	7.610	9.930	1692480
+--check test/ornekler/kem_os_x86_kabuk.kem	4	build/oneri/SONUC/cg	3.890	5.080	60368
+--check test/ornekler/kem_os_x86_kabuk.kem	5	build/oneri/SONUC/cg	3.910	4.340	60380
+--check test/ornekler/kem_os_x86_kabuk.kem	5	build/codegen	8.650	17.310	1692616
+--check test/ornekler/kem_os_x86_kabuk.kem	6	build/codegen	7.530	8.110	1692616
+--check test/ornekler/kem_os_x86_kabuk.kem	6	build/oneri/SONUC/cg	3.820	4.210	60372
+--check test/ornekler/kem_os_x86_kabuk.kem	7	build/oneri/SONUC/cg	3.840	4.520	60384
+--check test/ornekler/kem_os_x86_kabuk.kem	7	build/codegen	7.760	8.360	1692488
+--check test/ornekler/kem_os_x86_kabuk.kem	8	build/codegen	7.660	7.990	1692488
+--check test/ornekler/kem_os_x86_kabuk.kem	8	build/oneri/SONUC/cg	3.780	3.980	60320
+--check test/ornekler/kem_os_x86_kabuk.kem	9	build/oneri/SONUC/cg	3.770	3.870	60372
+--check test/ornekler/kem_os_x86_kabuk.kem	9	build/codegen	7.440	8.620	1692488
+--check test/ornekler/kem_os_x86_kabuk.kem	10	build/codegen	7.680	9.010	1692616
+--check test/ornekler/kem_os_x86_kabuk.kem	10	build/oneri/SONUC/cg	3.750	3.870	60320
+--check test/ornekler/kem_os_x86_kabuk.kem	ortanca	build/codegen	7.620	8.560	1692488
+--check test/ornekler/kem_os_x86_kabuk.kem	ortanca	build/oneri/SONUC/cg	3.815	4.275	60372

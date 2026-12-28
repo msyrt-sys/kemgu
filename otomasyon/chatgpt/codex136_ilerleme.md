@@ -33,20 +33,22 @@ Her satır bağımsız bir programdır. Her iki ikiliye aynı program standart g
 - B4 · Sözlük tanımdaki varyant, varyant yükü ve lineer terimlerini koruyor.
 - B5 · Aynı kodda neden ayrımı ve konum koruma kuralı yazıldı.
 - C6 · Her grubun yamasını önce temiz kaynakta tek başına, sonra dördünü birlikte denedim. İzlenen derleyici dosyaları değişmedi.
+- C7 · Önceki öneride 4.659 başlıklı örnekte tepe bellek ortancası 1.691.612 KiB’den 1.692.528 KiB’ye çıktı. T yamasında yalnız ASCII içeren adı yeniden kopyalamadan döndürdüm. Bu değişiklik öncesi ve sonrasındaki tekil T ölçümleri, açıklamalar dahil 5.149 dosyada bayt bayt aynı.
 - C8 · Altınlar ve kitap ile dil dizini ayrı yamalarda. Doğrulamada 51 CLI senaryosu, 58 LSP oturumu, 292 C mirası sınaması ve 4.060 sabit çıktı geçti. Mirasın önceden kaydedilmiş dört tanı farkı duruyor. Güncel tabanla yalnız 979 insan çıktısı değişti. Belgede 233 kod ve 413 neden var.
 - D9 · Varsayılan envanter kapısı iki çağrı biçiminde de geçti. Sıkı kaynak denetimi tabanda 549 ihlal buldu. Öneride 233 kısa metin ve 115 sabit ek denetlendi. P020, P033 ve P100 için harf istisnaları test/tani136/muaf.tsv içinde.
 - D10 · İlk 20 örneğin dökümleri iki ikilide aynı. Sınanan 11 bozuk kopya önce LLVM ara gösterimine derlendi. Kapı eksik harf, 160 karakter aşımı, tek ve üç cümle, iki iç terim, iki sözlük hatası, yanlış yazım, kaçış ve başka kodun iletisini kullanma denemelerini ayrı ayrı yakaladı.
 
 ## Sabit nokta ve ağaç taraması
 
-Aynı kaynak için tabanla üretilen ilk ve yeni derleyiciyle üretilen ikinci LLVM dosyası bayt bayt karşılaştırıldı. İkinci üretimde yığın sınırı 900 KiB. P için Clang -O2 -flto, T, G ve kalanlar için -O0 kullanıldı. Harfler yama adıdır.
+Aynı kaynak için tabanla üretilen ilk ve yeni derleyiciyle üretilen ikinci LLVM dosyası bayt bayt karşılaştırıldı. İkinci üretimde yığın sınırı 900 KiB. P için Clang -O2 -flto, T, G ve kalanlar için -O0 kullanıldı. Birleşik ikili -O2 ve LTO ile derlendi.
 
 | Yama | LLVM satırı | İşlev | --checkdump farkı | İnsan çıktısında kod sırası farkı |
 |---|---:|---:|---:|---:|
 | p.patch | 322.734 | 1.940 | 0 | 0 |
-| t.patch | 322.982 | 1.939 | 0 | 0 |
+| t.patch | 323.032 | 1.939 | 0 | 0 |
 | g.patch | 322.851 | 1.938 | 0 | 0 |
 | k.patch | 322.575 | 1.939 | 0 | 0 |
+| Dördü birlikte | 323.903 | 1.942 | 0 | 0 |
 
 Her satır için 5.149 izlenen dosyada 27.852 kod ve konum, insan çıktısında 27.797 başlık, ek hata akışında 25 T022 kaydı karşılaştırıldı. Üretilen selfhost/konak.kem ayrıca OK verdi. İnsan çıktısı yinelenen bazı tanıları göstermiyor. Makine dökümünü bu yüzden ayrı ölçtüm.
 
@@ -57,3 +59,32 @@ Her satır için 5.149 izlenen dosyada 27.852 kod ve konum, insan çıktısında
 - Kural işaretleyicisinin uyarlanmış kopyasında 651 noktanın kimliği, kodu, işlevi ve türü korundu. İşaretli derleyici 1.945 LLVM işlevi üretti. İz kipinde P130, P131 ve V020 görüldü.
 - make -j2 calistir_kapi_kayit calistir_kapi_kapsam calistir_belge_baglari lint geçti. Kayıtta 943 kapı, kapsamda 631 çağrı kalıbı var. make -j2 calistir_chatgpt_kopru kart ve 322 testle geçti.
 - Paylaşımlı koşum talimatı uyarınca tam takım, geniş takım, dayanıklılık, QEMU ve şemsiyeleri başlatan seçili takım çalıştırılmadı. Seçim yalnız tools/kapi/kapi_secici.py --taban 638b0804 ile listelendi.
+
+## Birleşik son denetim
+
+- make -j2 -f tests/drivers/Makefile.drivers calistir_tani136 TANI136_ONERI=build/oneri/SONUC geçti. Ağaç ve 37 ek program birlikte 229 kodda 3.376 farklı gerçek ileti üretti. Ağaçtaki en uzun ileti 122 karakter. Kısa metinlerin 230'u değişti. P010, P051 ve T007 zaten kurala uyuyordu.
+- tools/belge/yan136.py ile temiz kopyada sekiz yama yeniden uygulandı. Altınlar, dizinler ve uyumluluk denetimleri son ikiliyle geçti. Son T değişikliği birleşik ölçümün tamamını da bayt bayt aynı bıraktı.
+- tools/belge/oneri136.py tekrar komutları, derleme girdileri ve yama sırası docs/drivers/codex136/README.md içinde. Karşılaştırmanın kapsamı izlenen programlar ve belirtilen ek örneklerdir. Tetiklenemeyen dört kod için yalnız kaynak denetimi yapılabildi.
+
+## Süre ve bellek
+
+`taskset -c 9 python3 -B tools/belge/sure136.py build/oneri/SONUC/cg`
+komutuyla aynı çekirdekte, aynı -O2 ve LTO ayarlarında bir ısınma ve
+10 ölçüm çifti koştum. İlk çalışan ikili her turda değişti. GNU time
+kullanıcı ve sistem süresi toplamı, duvar süresi ve en yüksek yerleşik
+bellek için ortancalar aşağıda. Ham ölçümler docs/drivers/codex136/sure.tsv
+içinde. Sıfırıncı tur ortancaya dahil edilmedi.
+
+| Girdi | CPU saniye, taban → öneri | Geçen saniye, taban → öneri | Tepe RSS KiB, taban → öneri |
+|---|---:|---:|---:|
+| --check selfhost/codegen.kem | 0,375 → 0,340 | 0,730 → 0,490 | 54.560 → 54.618 |
+| --llvm --tahliye selfhost/codegen.kem | 0,715 → 0,715 | 0,930 → 0,900 | 83.464 → 83.516 |
+| --check test/ornekler/kem_os_x86_kabuk.kem | 7,620 → 3,815 | 8,560 → 4,275 | 1.692.488 → 60.372 |
+
+Son örnek tek başına denetlendiğinde 4.659 başlık üretiyor. Bu girdide
+tepe bellek %96,4 azaldı. Derleyicinin kendi kaynağında RSS ortancası
+sırasıyla 58 KiB (%0,11) ve 52 KiB (%0,06) daha yüksek. Bu ölçüm her
+girdide belleğin hiç artmadığını göstermiyor. Paylaşımlı makinede
+geçen süre yükten etkilenir. İşlemci süresi ortancası üç girdide de
+artmadı. İlk taslaktaki çekirdekleri serbest ölçüm ve iki olumlu girdide
+16 çiftlik deneme, son yama için yukarıdaki ölçüme katılmadı.
