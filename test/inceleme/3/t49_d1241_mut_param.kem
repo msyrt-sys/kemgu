@@ -1,0 +1,12 @@
+// Test 49: D-1241 - external module mutating `&değişken H` with `&n` (MUST get G006!)
+kullan m_d1241;
+işlev main() -> tam32 {
+    değişken ext = m_d1241::N { x: 1 };
+    değişken h = m_d1241::H { r: &ext };
+    {
+        değişken n = m_d1241::N { x: 8589934599 };
+        değişken _ = m_d1241::yaz_h(&değişken h, &n);
+    }
+    eğer h.r.x == 8589934599 { ver 42; }
+    ver 1;
+}

@@ -1,0 +1,42 @@
+// t19_d1220_numeric_all.kem: valid bir()/sıfır() for all 10 numeric types directly and via generic
+// Beklenen: 42
+işlev g_bir<T>() -> T { ver bir(); }
+işlev g_sifir<T>() -> T { ver sıfır(); }
+
+yapı K<T> { x: T; }
+uygula<T> K<T> {
+    işlev b(&kendin) -> T { ver bir(); }
+    işlev s(&kendin) -> T { ver sıfır(); }
+}
+
+işlev main() -> tam32 {
+    değişken a1: tam8 = g_bir::<tam8>();
+    değişken a2: dtam8 = g_bir::<dtam8>();
+    değişken a3: tam16 = g_bir::<tam16>();
+    değişken a4: dtam16 = g_bir::<dtam16>();
+    değişken a5: tam32 = g_bir::<tam32>();
+    değişken a6: dtam32 = g_bir::<dtam32>();
+    değişken a7: tam64 = g_bir::<tam64>();
+    değişken a8: dtam64 = g_bir::<dtam64>();
+    değişken a9: kesirli32 = g_bir::<kesirli32>();
+    değişken a10: kesirli64 = g_bir::<kesirli64>();
+
+    eğer (a1 != 1) veya (a2 != 1) veya (a3 != 1) veya (a4 != 1) veya (a5 != 1) { ver 1; }
+    eğer (a6 != 1) veya (a7 != 1) veya (a8 != 1) veya (a9 != 1.0) veya (a10 != 1.0) { ver 2; }
+
+    değişken z1: tam8 = g_sifir::<tam8>();
+    değişken z2: dtam8 = g_sifir::<dtam8>();
+    değişken z3: tam64 = g_sifir::<tam64>();
+    değişken z4: kesirli32 = g_sifir::<kesirli32>();
+    değişken z5: kesirli64 = g_sifir::<kesirli64>();
+    eğer (z1 != 0) veya (z2 != 0) veya (z3 != 0) veya (z4 != 0.0) veya (z5 != 0.0) { ver 3; }
+
+    değişken k1: K<tam64> = K { x: 8589934592 };
+    eğer (k1.b() != 1) veya (k1.s() != 0) { ver 4; }
+    değişken k2: K<kesirli64> = K { x: 2.5 };
+    eğer (k2.b() != 1.0) veya (k2.s() != 0.0) { ver 5; }
+    değişken k3: K<kesirli32> = K { x: 2.5 };
+    eğer (k3.b() != 1.0) veya (k3.s() != 0.0) { ver 6; }
+
+    ver 42;
+}

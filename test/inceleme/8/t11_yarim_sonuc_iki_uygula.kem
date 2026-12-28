@@ -1,0 +1,12 @@
+özellik Ok { işlev u(&kendin) -> tam64; }
+uygula Ok için sonuç<tam64, metin> {
+    işlev u(&kendin) -> tam64 { eşleş *kendin { tamam(q) => { ver q; } hata(m) => { ver metin_uzunluk(m) olarak tam64; } } }
+}
+uygula Ok için sonuç<metin, tam64> {
+    işlev u(&kendin) -> tam64 { eşleş *kendin { tamam(m) => { ver metin_uzunluk(m) olarak tam64; } hata(q) => { ver q; } } }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934593;
+    eğer tamam(x).u() + hata(x).u() != x * 2 { ver 1; }
+    ver 42;
+}

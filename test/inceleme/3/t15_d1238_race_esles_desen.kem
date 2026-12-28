@@ -1,0 +1,27 @@
+// Test 15: D-1238 - enum variant named `sp` in eşleş pattern vs calling spawning function `sp`!
+çeşit E { sp, B }
+işlev sp(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    eşleş görev_başlat(|| {
+        değişken i: tam32 = 0;
+        iken i < 500 { a[0] = i; i = i + 1; }
+        ver a[0];
+    }) {
+        tamam(g) => {
+            değişken j: tam32 = 0;
+            iken j < 500 { b[0] = j + 1; j = j + 1; }
+            değişken _ = görev_birleştir(g);
+        }
+        hata(_) => {}
+    }
+    ver 0;
+}
+işlev sar(e: E, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    eşleş e {
+        E::sp => { ver sp(a, b); }
+        E::B => { ver 0; }
+    }
+}
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [0];
+    ver sar(E::sp, y, y);
+}

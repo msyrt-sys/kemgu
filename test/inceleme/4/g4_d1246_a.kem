@@ -1,0 +1,17 @@
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı G<T> { v: T; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+}
+uygula Cv<&N> için N { işlev c(&kendin) -> &N { ver kendin; } }
+uygula Cv<H> için G<tam64> { işlev c(&kendin) -> H { değişken n = N { v: 1 }; ver H { r: &n }; } }
+işlev kotu_n() -> &N {
+    değişken n = N { v: 7 };
+    ver n.d();
+}
+işlev main() -> tam32 {
+    değişken r = kotu_n();
+    ver (r.v) olarak tam32;
+}

@@ -1,0 +1,19 @@
+// D-1265: `I<A, B> { a: A; b: Dizi<B>; }` ile `I<&N, tam32>` başvuru tutan kap DEĞİLDİR (geçerli program).
+yapı N { genel v: tam64; }
+yapı I<A, B> { genel a: A; genel b: Dizi<B>; }
+işlev kullan_i(x: I<&N, tam32>, r: &N) -> tam64 {
+    dizi_ekle(x.b, (r.v % 100) olarak tam32);
+    ver x.a.v + r.v;
+}
+işlev iyi(x: I<&N, tam32>) -> tam64 {
+    değişken n = N { v: 8589934592 };
+    ver kullan_i(x, &n);
+}
+işlev main() -> tam32 {
+    değişken m = N { v: 7 };
+    değişken d: Dizi<tam32> = [];
+    değişken x: I<&N, tam32> = I { a: &m, b: d };
+    eğer iyi(x) != 8589934599 { ver 1; }
+    eğer dizi_boyut(x.b) != 1 { ver 2; }
+    ver 0;
+}

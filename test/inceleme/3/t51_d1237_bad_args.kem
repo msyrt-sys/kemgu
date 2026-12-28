@@ -1,0 +1,19 @@
+// Test 51: D-1237 - invalid args on enum/nested/closure/sec default methods (MUST ALL FAIL --check!)
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev w(&kendin, t: T) -> T { ver t; }
+    işlev sec(&kendin, o: seçimlik<T>) -> T { eşleş o { değer(v) => { ver v; } hiç => { ver kendin.c(); } } }
+    işlev kap(&kendin, f: işlev(T) -> T) -> T { ver f(kendin.c()); }
+    işlev ref_al(&kendin, r: &T) -> T { ver *r; }
+}
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+işlev kotu_gen<Z>(g: &G<Z>) -> Z { ver g.w("bad"); }
+işlev main() -> tam32 {
+    değişken g: G<tam64> = G { v: 8589934592 };
+    değişken a = g.sec(değer("bad"));
+    değişken b = g.kap(|x: metin| x);
+    değişken s: metin = "bad";
+    değişken c = g.ref_al(&s);
+    ver 0;
+}

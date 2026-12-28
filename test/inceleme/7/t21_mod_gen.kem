@@ -1,0 +1,6 @@
+// D-1265/D-1266 modül ötesi generic yapılar (başka yapının alanı olarak)
+genel yapı N { genel v: tam64; }
+genel yapı K<T> { genel v: Dizi<T>; }
+genel yapı Ch<T> { genel ch: kanal<T>; }
+genel işlev k_ekle<T>(k: K<T>, x: T) { dizi_ekle(k.v, x); }
+genel işlev ch_yolla<T>(c: Ch<T>, x: T) { kanal_gönder(c.ch, x); }

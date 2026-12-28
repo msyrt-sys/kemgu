@@ -1,0 +1,15 @@
+// S5.2 (D-1221): q = al(r) returning &tam32, &G<tam32>, &C -> assigning value to q!
+// Beklenen: CHECK rc != 0 (T001)!
+yapı G<T> { v: T; }
+çeşit C { A, B(tam32) }
+
+işlev al_tam(r: &tam32) -> &tam32 { ver r; }
+işlev al_gen(r: &G<tam32>) -> &G<tam32> { ver r; }
+işlev al_ces(r: &C) -> &C { ver r; }
+
+işlev main() -> tam32 {
+    değişken x: tam32 = 10;
+    değişken q1 = al_tam(&x);
+    q1 = 5;
+    ver 0;
+}

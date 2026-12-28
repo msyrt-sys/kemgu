@@ -1,0 +1,39 @@
+yapı N { v: tam64; }
+yapı H { r: &N; }
+özellik Yap<R> { işlev kur(&kendin, n: &N) -> R; }
+özellik Cv<T> {
+    işlev c(&kendin, n: &N, y: T) -> T;
+    işlev d(&kendin, n: &N, y: T) -> T { ver kendin.c(n, y); }
+}
+uygula Yap<H> için H { işlev kur(&kendin, n: &N) -> H { ver H { r: n }; } }
+uygula<U: Yap<U>> Cv<U> için seçimlik<U> {
+    işlev c(&kendin, n: &N, y: U) -> U {
+        eşleş *kendin {
+            değer(x) => { ver x.kur(n); }
+            hiç => { ver y; }
+        }
+    }
+}
+işlev kotu(h0: H) -> H {
+    değişken n = N { v: 8589934592 };
+    değişken s: seçimlik<H> = değer(h0);
+    ver s.d(&n, h0);
+}
+işlev ez(k: tam64) -> tam64 {
+    değişken a: tam64 = k + 1;
+    değişken b: tam64 = k + 2;
+    değişken c: tam64 = k + 3;
+    değişken d: tam64 = k + 4;
+    değişken e: tam64 = k + 5;
+    değişken f: tam64 = k + 6;
+    eğer k > 0 { ver ez(k - 1) + a + b + c + d + e + f; }
+    ver a + b + c + d + e + f;
+}
+işlev main() -> tam32 {
+    değişken dis = N { v: 1 };
+    değişken h0 = H { r: &dis };
+    değişken h = kotu(h0);
+    değişken z = ez(10);
+    eğer (h.r.v == 8589934592) ve (z != 0) { ver 42; }
+    ver 1;
+}

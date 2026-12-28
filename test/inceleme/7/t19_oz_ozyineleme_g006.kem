@@ -1,0 +1,32 @@
+// D-1269 (`om_sinirsiz` m < 0): varsayılan metot içinde özyinelemeli `g.d(g, &lokal, 0)` çağrısında
+// `tam_tip(dn) == "%T"` ve `om_tn_bayrak(dn) == 512` -> G006 kaçışı (ASan UAR)!
+yapı N { genel v: tam64; }
+yapı H { genel r: &N; }
+yapı G<U> { genel v: U; }
+özellik Yap<R> { işlev kur(&kendin, n: &N) -> R; }
+uygula Yap<H> için H { işlev kur(&kendin, n: &N) -> H { ver H { r: n }; } }
+özellik O<T> {
+    işlev ic(&kendin, n: &N) -> T;
+    işlev d(&kendin, g: &G<T>, n: &N, k: tam32) -> T {
+        eğer k == 0 { ver kendin.ic(n); }
+        değişken lokal = N { v: 8589934593 };
+        ver g.d(g, &lokal, 0);
+    }
+}
+uygula<U: Yap<U>> O<U> için G<U> {
+    işlev ic(&kendin, n: &N) -> U { ver kendin.v.kur(n); }
+}
+işlev ez(a: tam64) -> tam64 {
+    değişken b0: tam64 = a; değişken b1: tam64 = a + 1; değişken b2: tam64 = a + 2; değişken b3: tam64 = a + 3;
+    değişken b4: tam64 = a + 4; değişken b5: tam64 = a + 5; değişken b6: tam64 = a + 6; değişken b7: tam64 = a + 7;
+    ver b0 + b1 + b2 + b3 + b4 + b5 + b6 + b7;
+}
+işlev main() -> tam32 {
+    değişken n0 = N { v: 7 };
+    değişken g: G<H> = G { v: H { r: &n0 } };
+    değişken h: H = g.d(&g, &n0, 1);
+    değişken z: tam64 = ez(12345);
+    değişken okunan: tam64 = h.r.v;
+    eğer okunan != 8589934593 + (z - z) { ver 1; }
+    ver 0;
+}

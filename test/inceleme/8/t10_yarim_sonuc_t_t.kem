@@ -1,0 +1,15 @@
+özellik Is<T> { işlev e(&kendin, y: T) -> T; }
+uygula<T> Is<T> için sonuç<T, T> {
+    işlev e(&kendin, y: T) -> T {
+        eşleş *kendin {
+            tamam(q) => { ver q + y; }
+            hata(q) => { ver q + y; }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934592;
+    değişken r: tam64 = tamam(41).e(x);
+    eğer r != x + 41 { ver 1; }
+    ver 42;
+}

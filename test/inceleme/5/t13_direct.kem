@@ -1,0 +1,10 @@
+// Karşılaştırma: düz kanal<Dizi<tam32>> L002 alır
+işlev yolla(ch: kanal<Dizi<tam32>>, d: Dizi<tam32>) {
+    kanal_gönder(ch, d);
+}
+işlev main() -> tam32 {
+    değişken ch: kanal<Dizi<tam32>> = kanal_oluştur(2);
+    değişken d: Dizi<tam32> = [0];
+    yolla(ch, d);
+    ver d[0];
+}

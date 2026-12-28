@@ -1,0 +1,10 @@
+// S5.2c (D-1221): q = al_ces(&c) (-> &C); q = C::A
+// Beklenen: CHECK rc != 0 (T001)
+çeşit C { A, B(tam32) }
+işlev al_ces(r: &C) -> &C { ver r; }
+işlev main() -> tam32 {
+    değişken c = C::B(1);
+    değişken q = al_ces(&c);
+    q = C::A;
+    ver 0;
+}

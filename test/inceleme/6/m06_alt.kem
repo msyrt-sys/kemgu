@@ -1,0 +1,5 @@
+genel yapı N { genel v: tam64; }
+genel yapı H { genel r: &N; }
+özellik Yap<U> { işlev yap(&kendin, k: &N) -> U; }
+uygula Yap<H> için H { işlev yap(&kendin, k: &N) -> H { ver H { r: k }; } }
+genel işlev kacir<Z: Yap<Z>>(k: &N, z: &Z) -> Z { ver z.yap(k); }

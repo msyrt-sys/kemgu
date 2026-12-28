@@ -1,0 +1,17 @@
+// D-1269 istisnası (`oz_param_alici_mi`) ayrıntılı sınama
+yapı N { genel v: tam64; }
+yapı H { genel r: &N; }
+yapı HH { genel rr: &&N; }
+özellik Cv<T> { işlev c(&kendin) -> T; }
+uygula Cv<H> için N { işlev c(&kendin) -> H { ver H { r: kendin }; } }
+uygula Cv<HH> için &N { işlev c(&kendin) -> HH { ver HH { rr: kendin }; } }
+özellik Ust1<X: Cv<H>> {
+    işlev iyi(&kendin, x: &X) -> H { ver x.c(); }
+    işlev kotu_lokal(&kendin, y: X) -> H { değişken z: X = y; değişken x: &X = &z; ver x.c(); }
+}
+özellik Ust2<X: Cv<HH>> {
+    işlev d(&kendin, x: &X) -> HH { ver x.c(); }
+}
+uygula Ust1<N> için N {}
+uygula Ust2<&N> için N {}
+işlev main() -> tam32 { ver 0; }

@@ -1,0 +1,3 @@
+// [D-1210] `*` ile gelen ad.
+kullan d1210_alt::*;
+genel işlev globdan(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver g(a, b); }

@@ -1,0 +1,55 @@
+// Test 16b: D-1242 comprehensive Turkish identifiers everywhere (struct, enum, fn, module, trait, field, closure, global)
+kullan t16_özel;
+sabit ÖNCE: tam64 = 8589934592;
+küresel değişken sayaç: tam64 = 0;
+
+modül İçerik {
+    genel yapı Düğüm { genel değerim: tam64; genel ad: metin; }
+    genel işlev üret(d: tam64) -> Düğüm { ver Düğüm { değerim: d, ad: "öğü" }; }
+}
+
+yapı Özet { sayı: tam64; bayt: dtam8; ad: metin; }
+yapı Kutuş<T> { değerş: T; ek: dtam8; }
+uygula<T> Kutuş<T> {
+    işlev al(&kendin) -> T { ver kendin.değerş; }
+    işlev koy(&değişken kendin, v: T) { kendin.değerş = v; }
+}
+
+işlev artır(ö: &değişken Özet) -> tam64 {
+    ö.sayı = ö.sayı + 1;
+    ver ö.sayı;
+}
+
+işlev main() -> tam32 {
+    güvensiz {
+        sayaç = ÖNCE;
+        eğer sayaç != 8589934592 { ver 1; }
+    }
+    değişken düğ = İçerik::üret(8589934593);
+    eğer (düğ.değerim != 8589934593) veya (düğ.ad != "öğü") { ver 2; }
+    değişken ö = Özet { sayı: 8589934592, bayt: 200, ad: "şğ" };
+    değişken f: işlev(&değişken Özet) -> tam64 = artır;
+    eğer f(&değişken ö) != 8589934593 { ver 3; }
+    // Closure capturing Turkish struct
+    değişken kap = || ö.sayı + (ö.bayt olarak tam64);
+    eğer kap() != 8589934793 { ver 4; }
+    // External module Turkish generic struct + trait default method
+    değişken ök: t16_özel::ÖzelKutu<tam64> = t16_özel::ÖzelKutu { değerş: 8589934592, bayt: 200 };
+    eğer t16_özel::ölç(&ök) != 8589934592 { ver 5; }
+    eğer ök.çift() != 17179869184 { ver 6; }
+    // External module Turkish generic enum + eşleş
+    değişken ş: t16_özel::Şekil<Özet> = t16_özel::Şekil::Çember(ö);
+    eşleş ş {
+        t16_özel::Şekil::Çember(x) => { eğer (x.sayı != 8589934593) veya (x.bayt != 200) { ver 7; } }
+        t16_özel::Şekil::Üçgen(_) => { ver 8; }
+        t16_özel::Şekil::Boş => { ver 9; }
+    }
+    // Dizi<Kutuş<Özet>> writeback + &Kutuş<Özet> generic method
+    değişken l: Dizi<Kutuş<Özet>> = [Kutuş { değerş: ö, ek: 77 }];
+    l[0].değerş.sayı = 8589934599;
+    l[0].değerş.bayt = 211;
+    eğer (l[0].değerş.sayı != 8589934599) veya (l[0].değerş.bayt != 211) veya (l[0].ek != 77) { ver 10; }
+    değişken rk = &l[0];
+    eğer rk.al().sayı != 8589934599 { ver 11; }
+    ver 42;
+}

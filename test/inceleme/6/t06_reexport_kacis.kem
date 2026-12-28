@@ -1,0 +1,19 @@
+kullan m06_alt;
+kullan m06_ara;
+işlev sarmal<Z: m06_alt::Yap<Z>>(z: &Z) -> Z {
+    değişken n = m06_alt::N { v: 9000000001 };
+    ver m06_ara::kacir(&n, z);
+}
+işlev boz() -> tam64 {
+    değişken a: tam64 = 11111111111;
+    değişken b: tam64 = 22222222222;
+    ver a + b;
+}
+işlev main() -> tam32 {
+    değişken x = m06_alt::N { v: 1 };
+    değişken h0 = m06_alt::H { r: &x };
+    değişken h = sarmal(&h0);
+    değişken y = boz();
+    eğer ((*h.r).v == 9000000001) ve (y > 0) { ver 42; }
+    ver 1;
+}

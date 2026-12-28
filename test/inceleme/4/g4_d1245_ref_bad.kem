@@ -1,0 +1,11 @@
+// D-1245 test 4: (&G { v: "abc" }).w(1) ve dar hedef (&G { v: 8589934592 olarak tam64 }).s() -> T001?
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev w(&kendin, t: T) -> T { ver t; }
+}
+yapı G<T> { v: T; }
+uygula<T> Cv<T> için G<T> { işlev c(&kendin) -> T { ver kendin.v; } }
+işlev main() -> tam32 {
+    değişken a = (&G { v: "abc" }).w(1);
+    ver (a olarak tam32);
+}

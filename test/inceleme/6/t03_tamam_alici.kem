@@ -1,0 +1,26 @@
+yapı N { v: tam64; }
+yapı K<T> { genel v: T; }
+özellik Sakla<T> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<T>) -> tam32;
+    işlev koy(&kendin, k: &N, kap: &değişken K<T>) -> tam32 { ver kendin.ic(k, kap); }
+}
+uygula<A, B> Sakla<A> için sonuç<A, B> {
+    işlev ic(&kendin, k: &N, kap: &değişken K<A>) -> tam32 {
+        eşleş *kendin { tamam(x) => { kap.v = x; } hata(_) => {} }
+        ver (k.v - 8589934592) olarak tam32;
+    }
+}
+işlev iyi_acik<Z>(z: Z, kap: &değişken K<Z>) -> tam32 {
+    değişken n = N { v: 8589934613 };
+    değişken s: sonuç<Z, tam32> = tamam(z);
+    ver s.koy(&n, kap);
+}
+işlev iyi_dogal<Z>(z: Z, kap: &değişken K<Z>) -> tam32 {
+    değişken n = N { v: 8589934613 };
+    değişken s = tamam(z);
+    ver s.koy(&n, kap);
+}
+işlev main() -> tam32 {
+    değişken kap = K { v: 8589934593 };
+    ver iyi_acik(8589934600, &değişken kap) + iyi_dogal(8589934601, &değişken kap);
+}

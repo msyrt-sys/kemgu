@@ -1,0 +1,37 @@
+// Test 7: D-1235 - unannotated refs, 3-level &, kimlik(&(&n)), generic-in-generic, dtam8/tam64
+yapı N { a: tam64; b: tam64; }
+yapı Dar { a: dtam8; b: dtam8; c: dtam8; }
+işlev al<T>(r: &T) -> T { ver *r; }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev ic_gen<U>(x: &U) -> &U { ver al(&x); }
+işlev al2<T>(r: &&T) -> T { ver **r; }
+işlev main() -> tam32 {
+    değişken n = N { a: 8589934592, b: 8589934599 };
+    // Unannotated p and pp!
+    değişken p = &n;
+    değişken q1 = al(&p);
+    eğer q1.b != 8589934599 { ver 1; }
+    değişken pp = &p;
+    değişken q2 = al(pp);
+    eğer q2.b != 8589934599 { ver 2; }
+    // 3-level &!
+    değişken q3 = al(&(&(&n)));
+    eğer (**q3).b != 8589934599 { ver 3; }
+    // kimlik(&(&n))!
+    değişken q4 = kimlik(&(&n));
+    eğer (**q4).b != 8589934599 { ver 4; }
+    // generic inside generic!
+    değişken q5 = ic_gen(&n);
+    eğer q5.b != 8589934599 { ver 5; }
+    // al2 with &&&n -> T = &N!
+    değişken q6 = al2(&(&(&n)));
+    eğer q6.b != 8589934599 { ver 6; }
+    // narrow dtam8 with &(&dar.b)!
+    değişken dar = Dar { a: 11, b: 200, c: 33 };
+    değişken pd = &dar.b;
+    değişken q7 = al(&pd);
+    eğer (*q7) != 200 { ver 7; }
+    değişken q8 = al(&(&dar.b));
+    eğer (*q8) != 200 { ver 8; }
+    ver 42;
+}

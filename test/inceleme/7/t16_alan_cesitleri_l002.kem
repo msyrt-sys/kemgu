@@ -1,0 +1,20 @@
+// D-1266: çeşit yükü, seçimlik<kanal<T>>, sonuç<kanal<T>, _>, kanal<seçimlik<T>>, kanal<sonuç<T, _>> L002 denetimi
+yapı OC<T> { genel c: seçimlik<kanal<T>>; }
+yapı SC1<T> { genel c: sonuç<kanal<T>, tam32>; }
+yapı SC2<T> { genel c: sonuç<tam32, kanal<T>>; }
+yapı KS<T> { genel c: kanal<seçimlik<T>>; }
+yapı KR<T> { genel c: kanal<sonuç<T, tam32>>; }
+çeşit CC<T> { Ch(kanal<T>), V(Dizi<T>), Y }
+işlev y1(x: OC<Dizi<tam32>>, d: Dizi<tam32>) { eşleş x.c { değer(c) => { kanal_gönder(c, d); } hiç => {} } }
+işlev y2(x: SC1<Dizi<tam32>>, d: Dizi<tam32>) { eşleş x.c { tamam(c) => { kanal_gönder(c, d); } hata(_) => {} } }
+işlev y3(x: SC2<Dizi<tam32>>, d: Dizi<tam32>) { eşleş x.c { tamam(_) => {} hata(c) => { kanal_gönder(c, d); } } }
+işlev y4(x: KS<Dizi<tam32>>, d: Dizi<tam32>) { kanal_gönder(x.c, değer(d)); }
+işlev y5(x: KR<Dizi<tam32>>, d: Dizi<tam32>) { kanal_gönder(x.c, tamam(d)); }
+işlev y6(x: CC<Dizi<tam32>>, d: Dizi<tam32>) { eşleş x { CC::Ch(c) => { kanal_gönder(c, d); } _ => {} } }
+işlev a1(x: OC<Dizi<tam32>>) { değişken d: Dizi<tam32> = [0]; y1(x, d); dizi_ekle(d, 1); }
+işlev a2(x: SC1<Dizi<tam32>>) { değişken d: Dizi<tam32> = [0]; y2(x, d); dizi_ekle(d, 1); }
+işlev a3(x: SC2<Dizi<tam32>>) { değişken d: Dizi<tam32> = [0]; y3(x, d); dizi_ekle(d, 1); }
+işlev a4(x: KS<Dizi<tam32>>) { değişken d: Dizi<tam32> = [0]; y4(x, d); dizi_ekle(d, 1); }
+işlev a5(x: KR<Dizi<tam32>>) { değişken d: Dizi<tam32> = [0]; y5(x, d); dizi_ekle(d, 1); }
+işlev a6(x: CC<Dizi<tam32>>) { değişken d: Dizi<tam32> = [0]; y6(x, d); dizi_ekle(d, 1); }
+işlev main() -> tam32 { ver 0; }

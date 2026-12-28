@@ -1,0 +1,23 @@
+// S3.1 (D-1210): false positive L002 check? S.f spawns, T.f does NOT spawn -> t.f(y, y)
+// Beklenen: 42 (T.f gorev baslatmiyor, ortak dizi gecirilebilmeli!)
+yapı S { n: tam32; }
+yapı T { n: tam32; }
+uygula S {
+    işlev f(&kendin, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+        eşleş görev_başlat(|| { ver a[0]; }) {
+            tamam(g) => { değişken _ = görev_birleştir(g); }
+            hata(_) => {}
+        }
+        ver b[0];
+    }
+}
+uygula T {
+    işlev f(&kendin, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+        ver a[0] + b[0];
+    }
+}
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [21];
+    değişken t = T { n: 1 };
+    ver t.f(y, y);
+}

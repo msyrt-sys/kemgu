@@ -1,0 +1,23 @@
+işlev sp(a: tam64) -> tam64 { ver a + 1; }
+işlev s1() -> tam64 {
+    değişken sp = sp(8589934592);
+    ver sp;
+}
+işlev s2() -> tam64 {
+    değişken r: tam64 = 0;
+    {
+        değişken sp = |x: tam64| x + 100;
+        r = sp(5);
+    }
+    ver r + sp(5);
+}
+işlev s3() -> tam32 {
+    değişken metin_uzunluk = metin_uzunluk("abcd");
+    ver metin_uzunluk;
+}
+işlev main() -> tam32 {
+    eğer s1() != 8589934593 { ver 1; }
+    eğer s2() != 111 { ver 2; }
+    eğer s3() != 4 { ver 3; }
+    ver 42;
+}

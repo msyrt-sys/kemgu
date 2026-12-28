@@ -1,0 +1,21 @@
+// Test 31: D-1241 - DANGLING REFERENCE ESCAPE via inline module `ic::H` returned from `ic::al(&n)`?!
+yapı N { x: tam64; y: tam64; }
+modül ic {
+    genel yapı H { genel r: &N; }
+    genel işlev al(k: &N) -> H { ver H { r: k }; }
+}
+işlev kac() -> ic::H {
+    değişken n = N { x: 8589934592, y: 8589934599 };
+    ver ic::al(&n);
+}
+işlev boz() -> tam64 {
+    değişken a: tam64 = 111;
+    değişken b: tam64 = 222;
+    ver a + b;
+}
+işlev main() -> tam32 {
+    değişken h = kac();
+    değişken _ = boz();
+    eğer h.r.y == 8589934599 { ver 42; }
+    ver 1;
+}

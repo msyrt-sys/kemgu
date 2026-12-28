@@ -1,0 +1,15 @@
+özellik Ok8 { işlev u(&kendin) -> dtam8; }
+uygula Ok8 için sonuç<dtam8, dtam8> {
+    işlev u(&kendin) -> dtam8 {
+        eşleş *kendin {
+            tamam(q) => { ver q; }
+            hata(e) => { ver e; }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken a: dtam8 = tamam(7).u();
+    değişken b: dtam8 = hata(35).u();
+    eğer (a + b) != 42 { ver 1; }
+    ver 42;
+}

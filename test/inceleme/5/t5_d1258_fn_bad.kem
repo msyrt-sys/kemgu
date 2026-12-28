@@ -1,0 +1,20 @@
+// D-1258: işlev(U) -> tam64 hedefinde T030 (kötü)
+yapı İyi { v: tam64; }
+yapı Kötü { v: metin; }
+özellik Cv<T> { işlev c(&kendin) -> T; }
+uygula Cv<tam64> için İyi { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+
+özellik P { işlev p(&kendin) -> tam64; }
+uygula<U: Cv<tam64>> P için işlev(U) -> tam64 {
+    işlev p(&kendin) -> tam64 { ver 1; }
+}
+
+işlev iste<X: P>(x: &X) -> tam64 { ver x.p(); }
+işlev fk(k: Kötü) -> tam64 { ver 2; }
+
+işlev main() -> tam32 {
+    değişken f: işlev(Kötü) -> tam64 = fk;
+    değişken a: tam64 = f.p();
+    değişken b: tam64 = iste(&f);
+    ver (a + b) olarak tam32;
+}

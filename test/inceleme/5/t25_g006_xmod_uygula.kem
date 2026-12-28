@@ -1,0 +1,13 @@
+// Başka modüldeki `uygula<U: Yap<U>>` üzerinden G006 denetimi
+kullan m_g006_u;
+işlev s1(h: m_g006_u::H) -> m_g006_u::H {
+    değişken n = m_g006_u::N { v: 1 };
+    değişken d = [h];
+    ver d.d(&n, h);
+}
+işlev s2(h: m_g006_u::H) -> m_g006_u::H {
+    değişken n = m_g006_u::N { v: 1 };
+    değişken o: seçimlik<m_g006_u::H> = değer(h);
+    ver o.d(&n, h);
+}
+işlev main() -> tam32 { ver 0; }

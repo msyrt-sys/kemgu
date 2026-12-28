@@ -1,0 +1,19 @@
+// D-1248: kapanış, yapı alanı, dizi gözü, eşleş yükü içinde generic bit işlemi -> kesirli64 ile T028 alıyor mu?
+yapı G<T> { v: T; }
+çeşit E<T> { V(T), B }
+işlev k_kap<T>(a: T) -> T { değişken k = || ~a; ver k(); }
+işlev k_alan<T>(g: G<T>) -> T { ver g.v & g.v; }
+işlev k_dizi<T>(d: Dizi<T>) -> T { ver d[0] | d[0]; }
+işlev k_esl<T>(e: E<T>) -> T {
+    eşleş e {
+        E::V(x) => { ver ~x; }
+        E::B => { ver ~0; }
+    }
+}
+işlev main() -> tam32 {
+    değişken a = k_kap(1.5);
+    değişken b = k_alan(G { v: 1.5 });
+    değişken c = k_dizi([1.5]);
+    değişken d = k_esl(E::V(1.5));
+    ver 0;
+}

@@ -1,0 +1,19 @@
+// S3.1 (D-1210): false positive L002 check? Local variable named `sp` shadows/collides with spawning fn `sp`
+// causing `yl` ("*") to get edge to `sp` -> non-spawning closure call `h(y, y)` gets L002!
+// Beklenen: 42 (h gorev baslatmiyor!)
+işlev sp() -> tam32 {
+    eşleş görev_başlat(|| { ver 1; }) {
+        tamam(g) => { değişken _ = görev_birleştir(g); }
+        hata(_) => {}
+    }
+    ver 0;
+}
+işlev ilgisiz() -> tam32 {
+    değişken sp: tam32 = 10;
+    ver sp + 1;
+}
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [21];
+    değişken h: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32 = |a: Dizi<tam32>, b: Dizi<tam32>| a[0] + b[0];
+    ver h(y, y);
+}

@@ -1,0 +1,27 @@
+// Test 40: D-1242 - Turkish type param name, global struct, tekkez, seçimlik, sonuç, &değişken deref
+yapı Özet { sayı: tam64; bayt: dtam8; }
+çeşit Şekil { Çember(Özet), Boş }
+işlev öç<Ö>(x: Ö) -> Ö { ver x; }
+işlev main() -> tam32 {
+    değişken ö = Özet { sayı: 8589934592, bayt: 200 };
+    değişken ö2 = öç(ö);
+    eğer (ö2.sayı != 8589934592) veya (ö2.bayt != 200) { ver 1; }
+    değişken s: seçimlik<Özet> = değer(ö2);
+    eşleş s {
+        değer(x) => { eğer x.sayı != 8589934592 { ver 2; } }
+        hiç => { ver 3; }
+    }
+    değişken r: sonuç<Özet, Şekil> = tamam(ö2);
+    eşleş r {
+        tamam(x) => { eğer x.bayt != 200 { ver 4; } }
+        hata(_) => { ver 5; }
+    }
+    değişken t: tekkez<Özet> = tekkez_olustur(ö2);
+    değişken c = kullan(t);
+    eğer c.sayı != 8589934592 { ver 6; }
+    // &değişken Özet deref write
+    değişken p: &değişken Özet = &değişken ö;
+    güvensiz { *p = Özet { sayı: 8589934599, bayt: 211 }; }
+    eğer (ö.sayı != 8589934599) veya (ö.bayt != 211) { ver 7; }
+    ver 42;
+}

@@ -1,0 +1,22 @@
+// D-1265: seçimlik<Dizi<T>>, sonuç<Dizi<T>, _>, sonuç<_, Dizi<T>>, çeşit yükleri, iç içe generic G006 denetimi
+yapı N { genel v: tam64; }
+yapı O<T> { genel v: seçimlik<Dizi<T>>; }
+yapı S1<T> { genel v: sonuç<Dizi<T>, tam32>; }
+yapı S2<T> { genel v: sonuç<tam32, Dizi<T>>; }
+yapı OR<T> { genel v: seçimlik<&değişken T>; }
+çeşit C<T> { O(seçimlik<Dizi<T>>), S(sonuç<Dizi<T>, tam32>), R(&değişken T), Y }
+yapı K<T> { genel v: Dizi<T>; }
+yapı L<T> { genel k: K<seçimlik<T>>; }
+işlev f1(x: O<&N>, r: &N) { eşleş x.v { değer(d) => { dizi_ekle(d, r); } hiç => {} } }
+işlev f2(x: S1<&N>, r: &N) { eşleş x.v { tamam(d) => { dizi_ekle(d, r); } hata(_) => {} } }
+işlev f3(x: S2<&N>, r: &N) { eşleş x.v { tamam(_) => {} hata(d) => { dizi_ekle(d, r); } } }
+işlev f4(x: OR<&N>, r: &N) { eşleş x.v { değer(p) => { güvensiz { *p = r; } } hiç => {} } }
+işlev f5(x: C<&N>, r: &N) { eşleş x { C::O(o) => { eşleş o { değer(d) => { dizi_ekle(d, r); } hiç => {} } } _ => {} } }
+işlev f6(x: L<&N>, r: &N) { dizi_ekle(x.k.v, değer(r)); }
+işlev t1(x: O<&N>) { değişken n = N { v: 1 }; f1(x, &n); }
+işlev t2(x: S1<&N>) { değişken n = N { v: 1 }; f2(x, &n); }
+işlev t3(x: S2<&N>) { değişken n = N { v: 1 }; f3(x, &n); }
+işlev t4(x: OR<&N>) { değişken n = N { v: 1 }; f4(x, &n); }
+işlev t5(x: C<&N>) { değişken n = N { v: 1 }; f5(x, &n); }
+işlev t6(x: L<&N>) { değişken n = N { v: 1 }; f6(x, &n); }
+işlev main() -> tam32 { ver 0; }

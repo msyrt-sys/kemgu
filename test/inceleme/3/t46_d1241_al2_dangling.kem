@@ -1,0 +1,14 @@
+// Test 46: D-1241 + D-1235 - escaping &n through external module `al(&(&n))`!
+yapı N { x: tam64; y: tam64; }
+modül ic {
+    genel işlev al<T>(r: &T) -> T { ver *r; }
+}
+işlev kac1() -> &N {
+    değişken n = N { x: 8589934592, y: 8589934599 };
+    ver ic::al(&(&n));
+}
+işlev main() -> tam32 {
+    değişken r = kac1();
+    eğer r.y == 8589934599 { ver 42; }
+    ver 1;
+}

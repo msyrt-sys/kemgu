@@ -1,0 +1,39 @@
+// t13_d1213_son_ref.kem: D-1213 al(&a).n with generic, closure, method, chain, enum esles, annotasyonsuz w = al(&a), d[a.i].n
+// Beklenen: 42
+yapı A { n: tam64; i: tam32; }
+yapı B { x: tam64; n: tam64; }
+çeşit Ce { P(tam64), Q }
+
+işlev al_b(a: &A, b: &B) -> &B { ver b; }
+işlev al_gen<T>(a: &A, b: &T) -> &T { ver b; }
+işlev al_ce(a: &A, c: &Ce) -> &Ce { ver c; }
+
+uygula A {
+    işlev ver_b(&kendin, b: &B) -> &B { ver b; }
+}
+
+işlev main() -> tam32 {
+    değişken a = A { n: 111, i: 0 };
+    değişken b = B { x: 222, n: 8589934592 };
+    değişken c = Ce::P(8589934599);
+
+    eğer al_b(&a, &b).n != 8589934592 { ver 1; }
+    eğer al_gen(&a, &b).n != 8589934592 { ver 2; }
+    eğer a.ver_b(&b).n != 8589934592 { ver 3; }
+
+    değişken f = |x: &A, y: &B| y;
+    eğer f(&a, &b).n != 8589934592 { ver 4; }
+
+    değişken w = al_b(&a, &b);
+    eğer w.n != 8589934592 { ver 5; }
+
+    değişken d: Dizi<&B> = [&b];
+    eğer d[a.i].n != 8589934592 { ver 6; }
+
+    eşleş *al_ce(&a, &c) {
+        Ce::P(v) => { eğer v != 8589934599 { ver 7; } }
+        Ce::Q => { ver 8; }
+    }
+
+    ver 42;
+}

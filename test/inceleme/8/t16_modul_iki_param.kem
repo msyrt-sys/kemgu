@@ -1,0 +1,20 @@
+kullan m_iki;
+yapı N { genel v: tam64; }
+işlev ek(x: m_iki::Iki<&N, tam32>, r: &N) -> tam64 { dizi_ekle(x.b, (r.v % 100) olarak tam32); ver x.a.v + r.v; }
+işlev dene(x: m_iki::Iki<&N, tam32>) -> tam64 {
+    değişken n = N { v: 8589934592 };
+    ver ek(x, &n);
+}
+işlev gonder(k: m_iki::J<Dizi<tam32>, tam32>, d: Dizi<tam32>) { kanal_gönder(k.ch, d[0] + k.a[0]); }
+işlev main() -> tam32 {
+    değişken m = N { v: 7 };
+    değişken d: Dizi<tam32> = [];
+    değişken x: m_iki::Iki<&N, tam32> = m_iki::Iki { a: &m, b: d };
+    eğer dene(x) != 8589934599 { ver 1; }
+    değişken ch: kanal<tam32> = kanal_oluştur(4);
+    değişken q: Dizi<tam32> = [10];
+    gonder(m_iki::J { a: [5], ch: ch }, q);
+    dizi_ekle(q, 20);
+    eğer kanal_al(ch) != 15 { ver 2; }
+    ver 42;
+}

@@ -1,0 +1,10 @@
+// D-1267: iç içe özel yapı alanı `g.ic.fp` + `tam32` alanlı özel yapı (yalnız .kemi, JENERIK yok)
+yapı Ic { fp: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32; }
+yapı Dis { ic: Ic; }
+genel işlev ic_cagir(f: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    değişken g = Dis { ic: Ic { fp: f } };
+    ver (g.ic.fp)(a, b);
+}
+genel işlev saf(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    ver a[0] + b[0];
+}

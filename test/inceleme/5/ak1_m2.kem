@@ -1,0 +1,4 @@
+// D-1259 akos testi 1: m2 görev başlatır, m1 takma adla (o::f) çağırır ve m1'de adaş güvenli f vardır; ana yalnız m1'i kullanır
+genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    eşleş görev_başlat(|| a[0]) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } }
+}

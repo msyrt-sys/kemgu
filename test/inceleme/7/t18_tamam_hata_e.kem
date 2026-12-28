@@ -1,0 +1,18 @@
+// D-1268: `tamam(x).h(e)` (E'yi kullanan metot!) ve `hiç.s(x)`
+özellik Is<T, E> {
+    işlev h(&kendin, e: E) -> E;
+}
+uygula<T, E> Is<T, E> için sonuç<T, E> {
+    işlev h(&kendin, e: E) -> E {
+        eşleş *kendin {
+            tamam(_) => { ver e; }
+            hata(q) => { ver q; }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934593;
+    değişken e: tam64 = 8589934599;
+    eğer tamam(x).h(e) != e { ver 1; }
+    ver 0;
+}

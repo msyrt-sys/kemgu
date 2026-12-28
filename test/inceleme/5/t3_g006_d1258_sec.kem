@@ -1,0 +1,31 @@
+yapı N { v: tam64; }
+yapı H { r: &N; }
+
+özellik Yap<U> {
+    işlev yap(&kendin, k: &N) -> U;
+}
+uygula Yap<H> için H {
+    işlev yap(&kendin, k: &N) -> H { ver H { r: k }; }
+}
+
+özellik Cv<T> {
+    işlev c(&kendin, k: &N, h: T) -> T;
+    işlev d(&kendin, k: &N, h: T) -> T { ver kendin.c(k, h); }
+}
+
+uygula<U: Yap<U>> Cv<U> için seçimlik<U> {
+    işlev c(&kendin, k: &N, h: U) -> U { ver h.yap(k); }
+}
+
+işlev kacir<Z>(s: &seçimlik<Z>, h: Z) -> Z {
+    değişken n = N { v: 8589934592 };
+    ver s.d(&n, h);
+}
+
+işlev main() -> tam32 {
+    değişken dis = N { v: 42 };
+    değişken h0 = H { r: &dis };
+    değişken s: seçimlik<H> = değer(h0);
+    değişken h1 = kacir(&s, h0);
+    ver (h1.r.v % 100) olarak tam32;
+}

@@ -1,0 +1,30 @@
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı K<T> { v: T; }
+yapı G<T> { v: T; }
+özellik Yap<R> { işlev kur(&kendin, n: &N) -> R; }
+özellik Cv<T> {
+    işlev c(&kendin, n: &N) -> T;
+    işlev d(&kendin, n: &N) -> T { ver kendin.c(n); }
+}
+uygula Yap<H> için H { işlev kur(&kendin, n: &N) -> H { ver H { r: n }; } }
+uygula<U: Yap<U>> Cv<U> için G<K<U>> {
+    işlev c(&kendin, n: &N) -> U { ver kendin.v.v.kur(n); }
+}
+işlev kotu(h0: H) -> H {
+    değişken n = N { v: 8589934592 };
+    değişken g: G<K<H>> = G { v: K { v: h0 } };
+    ver g.d(&n);
+}
+işlev ez() -> tam64 {
+    değişken a: tam64 = 111;
+    değişken b: tam64 = 222;
+    ver a + b;
+}
+işlev main() -> tam32 {
+    değişken dis = N { v: 1 };
+    değişken h = kotu(H { r: &dis });
+    değişken z = ez();
+    eğer (h.r.v == 8589934592) ve (z == 333) { ver 42; }
+    ver 1;
+}

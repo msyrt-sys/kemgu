@@ -1,0 +1,41 @@
+// D-1266: karşılıklı özyinelemeli generic yapılarda `gez_yaz` eksik kanal biti (1024) saklıyor mu? (L002 kaçışı -> TSan)
+yapı A<T> { genel b: Dizi<B<T>>; genel ch: kanal<T>; }
+yapı B<T> { genel a: Dizi<A<T>>; }
+yapı M { genel x: A<tam32>; genel y: B<Dizi<tam32>>; }
+işlev yolla(m: M, d: Dizi<tam32>) {
+    kanal_gönder(m.y.a[0].ch, d);
+}
+işlev main() -> tam32 {
+    değişken ch32: kanal<tam32> = kanal_oluştur(4);
+    değişken chd: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken basla: kanal<tam32> = kanal_oluştur(4);
+    değişken a32: A<tam32> = A { b: [], ch: ch32 };
+    değişken ad: A<Dizi<tam32>> = A { b: [], ch: chd };
+    değişken bd: B<Dizi<tam32>> = B { a: [ad] };
+    değişken m: M = M { x: a32, y: bd };
+    değişken d: Dizi<tam32> = [10, 20];
+    yolla(m, d);
+    eşleş görev_başlat(|| {
+        değişken r: Dizi<tam32> = kanal_al(chd);
+        kanal_gönder(basla, 1);
+        değişken i: tam32 = 0;
+        iken i < 2000 {
+            dizi_ekle(r, i);
+            i = i + 1;
+        }
+        ver dizi_boyut(r);
+    }) {
+        tamam(h) => {
+            değişken _ = kanal_al(basla);
+            değişken j: tam32 = 0;
+            iken j < 2000 {
+                dizi_ekle(d, j);
+                j = j + 1;
+            }
+            değişken s: tam32 = görev_birleştir(h);
+            eğer s != 4002 { ver 1; }
+            ver 0;
+        }
+        hata(_) => { ver 2; }
+    }
+}

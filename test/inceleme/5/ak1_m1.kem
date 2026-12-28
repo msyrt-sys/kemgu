@@ -1,0 +1,3 @@
+kullan ak1_m2 olarak o;
+genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }
+genel işlev g(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver o::f(a, b); }

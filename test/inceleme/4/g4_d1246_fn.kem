@@ -1,0 +1,24 @@
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı G<A, B> { a: A; b: B; }
+özellik Yap<R> { işlev kur(&kendin, n: &N) -> R; }
+özellik Cv<T> {
+    işlev c(&kendin, n: &N) -> T;
+    işlev d(&kendin, n: &N) -> T { ver kendin.c(n); }
+}
+uygula Yap<H> için H { işlev kur(&kendin, n: &N) -> H { ver H { r: n }; } }
+// Tek tip parametresi yok, ama `uygula<U>` doğrudan `Cv<U>` ve `G<U, tam64>` yerine `uygula<U>` üzerinde `işlev` alanı olan yapı:
+yapı F<T> { f: işlev(&N) -> T; }
+uygula<U> Cv<U> için F<U> {
+    işlev c(&kendin, n: &N) -> U { ver (kendin.f)(n); }
+}
+işlev sar(n: &N) -> H { ver H { r: n }; }
+işlev kotu() -> H {
+    değişken n = N { v: 8589934592 };
+    değişken g: F<H> = F { f: sar };
+    ver g.d(&n);
+}
+işlev main() -> tam32 {
+    değişken h = kotu();
+    ver (h.r.v) olarak tam32;
+}

@@ -1,0 +1,10 @@
+// D-1248: 2 adımlı yerelde mantiksal_olamaz kaçıyor -> kesirli64 ile clang düşüyor mu?
+işlev m2<T>(a: T) -> mantıksal {
+    değişken x = a + a;
+    değişken y = x;
+    ver değil y;
+}
+işlev main() -> tam32 {
+    eğer m2(1.5) { ver 1; }
+    ver 42;
+}

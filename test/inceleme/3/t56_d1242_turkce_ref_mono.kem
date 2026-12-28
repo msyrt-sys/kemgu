@@ -1,0 +1,30 @@
+// Test 56: D-1242 - Turkish generic struct `&Kutuş<Özet>` via for-loop, eşleş, closure, metin/dtam8 return
+yapı Özet { sayı: tam64; bayt: dtam8; ad: metin; }
+yapı Kutuş<T> { değerş: T; }
+uygula<T> Kutuş<T> {
+    işlev al(&kendin) -> T { ver kendin.değerş; }
+    işlev ad_ve_bayt(&kendin) -> T { ver kendin.değerş; }
+}
+işlev main() -> tam32 {
+    değişken ö = Özet { sayı: 8589934592, bayt: 200, ad: metin_birlestir("ş", "ğ") };
+    değişken k: Kutuş<Özet> = Kutuş { değerş: ö };
+    // Unannotated ref in for-loop
+    için r: [&k] {
+        eğer r.al().sayı != 8589934592 { ver 1; }
+        eğer r.al().bayt != 200 { ver 2; }
+        eğer r.al().ad != "şğ" { ver 3; }
+    }
+    // Unannotated ref in eşleş
+    eşleş değer(&k) {
+        değer(r) => { eğer r.al().sayı != 8589934592 { ver 4; } }
+        hiç => { ver 5; }
+    }
+    // Unannotated Kutuş<metin> and Kutuş<dtam8>
+    değişken km = Kutuş { değerş: metin_birlestir("ö", "ç") };
+    değişken rm = &km;
+    eğer rm.al() != "öç" { ver 6; }
+    değişken kb: Kutuş<dtam8> = Kutuş { değerş: 200 };
+    değişken rb = &kb;
+    eğer (rb.al() olarak tam64) != 200 { ver 7; }
+    ver 42;
+}

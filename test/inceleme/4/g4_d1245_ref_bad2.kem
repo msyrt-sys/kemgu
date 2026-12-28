@@ -1,0 +1,11 @@
+// D-1245 test 4b: (&G { v: "abc" }).s() -> T003 almalı mı?
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev s(&kendin) -> T { ver kendin.c() + kendin.c(); }
+}
+yapı G<T> { v: T; }
+uygula<T> Cv<T> için G<T> { işlev c(&kendin) -> T { ver kendin.v; } }
+işlev main() -> tam32 {
+    değişken a = (&G { v: "abc" }).s();
+    ver (metin_uzunluk(a) olarak tam32);
+}

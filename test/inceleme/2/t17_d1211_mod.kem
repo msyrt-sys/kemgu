@@ -1,0 +1,12 @@
+// t17_d1211_mod.kem: D-1211 imported module uygulat escaping local ref -> MUST get G006!
+kullan m17_uyg;
+işlev sar(k: &m17_uyg::N) -> m17_uyg::H { ver m17_uyg::H { r: k }; }
+işlev kacir() -> m17_uyg::H {
+    değişken n = m17_uyg::N { x: 8589934592 };
+    ver m17_uyg::uygulat(&n, sar);
+}
+işlev main() -> tam32 {
+    değişken h = kacir();
+    eğer h.r.x == 8589934592 { ver 42; }
+    ver 1;
+}

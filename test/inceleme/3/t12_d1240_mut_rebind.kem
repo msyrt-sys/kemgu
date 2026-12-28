@@ -1,0 +1,10 @@
+// Test 12: D-1240 - immutable ref assigned to &değişken field / array element
+yapı R { p: &değişken tam64; }
+işlev main() -> tam32 {
+    değişken a: tam64 = 10;
+    değişken b: tam64 = 20;
+    değişken r = R { p: &değişken a };
+    r.p = &b;
+    güvensiz { *r.p = 99; }
+    ver b olarak tam32;
+}

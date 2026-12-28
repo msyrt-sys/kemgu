@@ -1,0 +1,15 @@
+// t16d_d1231_add.kem: default method does T + T, impl Cv<metin> için N!
+// Beklenen: CHECK rc != 0 (T003)!
+yapı N { m: metin; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev iki(&kendin) -> T { ver kendin.c() + kendin.c(); }
+}
+uygula Cv<metin> için N {
+    işlev c(&kendin) -> metin { ver kendin.m; }
+}
+işlev main() -> tam32 {
+    değişken n = N { m: "ab" };
+    değişken s: metin = n.iki();
+    ver metin_uzunluk(s);
+}

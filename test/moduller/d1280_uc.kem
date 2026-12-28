@@ -1,0 +1,3 @@
+// [D-1280] İki modül ötedeki yazan işlev.
+genel işlev uc_yazar(f: işlev(Dizi<tam32>) -> tam32) -> tam32 { değişken d: Dizi<tam32> = [1]; değişken r = f(d); d[0] = 2; ver r; }
+genel işlev zararsiz(f: işlev(Dizi<tam32>) -> tam32) -> tam32 { ver f([20]); }   // `d1280_alt::zararsiz`in adaşı

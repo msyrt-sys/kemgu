@@ -1,0 +1,6 @@
+// Test 14: D-1238 - calling spawning inner module function of external module m_sp14::ic::f(y, y)
+kullan m_sp14;
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [0];
+    ver m_sp14::ic::f(y, y);
+}

@@ -1,0 +1,15 @@
+// S2.1b (D-1231): uygula<U> Cv<tam64> için G<U> -> x: tam32 = g.d() sessiz kabul mu?
+// Beklenen: T001 (CHECK rc != 0)
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+}
+uygula<U> Cv<tam64> için G<U> {
+    işlev c(&kendin) -> tam64 { ver 8589934592; }
+}
+işlev main() -> tam32 {
+    değişken g: G<tam32> = G { v: 1 };
+    değişken x: tam32 = g.d();
+    ver x;
+}

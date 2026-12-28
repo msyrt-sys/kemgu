@@ -1,0 +1,3 @@
+// m11_ref.kem: imported module returning &değişken dtam8
+genel işlev ayni8(r: &değişken dtam8) -> &değişken dtam8 { ver r; }
+genel yapı Kap { genel r: &değişken dtam8; }

@@ -1,0 +1,26 @@
+yapı N { v: tam64; }
+yapı Buyuk { a: tam64; b: tam64; c: tam64; d: tam64; e: tam64; f: tam64; g: tam64; h: tam64; }
+özellik Cv<T> {
+    işlev ic(&kendin, k: &N) -> T;
+    işlev d<T>(&kendin, k: &N) -> T { ver kendin.ic(k); }
+}
+uygula Cv<&N> için N {
+    işlev ic(&kendin, k: &N) -> &N { ver k; }
+}
+işlev kacir(n: &N) -> &N {
+    değişken loc = N { v: 9000000001 };
+    ver n.d(&loc);
+}
+işlev boz(k: tam64, n: tam32) -> tam64 {
+    değişken b = Buyuk { a: k, b: k, c: k, d: k, e: k, f: k, g: k, h: k };
+    eğer n <= 0 { ver b.a + b.h; }
+    ver boz(k + 1, n - 1) + b.b;
+}
+işlev main() -> tam32 {
+    değişken x = N { v: 1 };
+    değişken r = kacir(&x);
+    değişken s = boz(77777777777, 4);
+    eğer s == 0 { ver 1; }
+    eğer (*r).v == 9000000001 { ver 42; }
+    ver 99;
+}

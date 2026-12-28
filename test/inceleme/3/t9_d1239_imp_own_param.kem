@@ -1,0 +1,9 @@
+// Test 9: D-1239 - imported trait default method with own generic param K called with invalid metin
+kullan m_d1239;
+yapı N { x: tam64; }
+uygula m_d1239::Cv<tam64> için N { işlev c(&kendin) -> tam64 { ver kendin.x; } }
+işlev main() -> tam32 {
+    değişken n = N { x: 8589934592 };
+    değişken s = n.ik("abc");
+    ver metin_uzunluk(s);
+}

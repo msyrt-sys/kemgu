@@ -1,0 +1,19 @@
+yapı N { v: tam64; }
+modül m {
+    yapı H { r: &N; }
+}
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+}
+uygula Cv<m::H> için N {
+    işlev c(&kendin) -> m::H { ver m::H { r: kendin }; }
+}
+işlev kotu() -> m::H {
+    değişken n = N { v: 8589934592 };
+    ver n.d();
+}
+işlev main() -> tam32 {
+    değişken h = kotu();
+    ver (h.r.v) olarak tam32;
+}

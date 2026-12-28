@@ -1,0 +1,13 @@
+// Test 13: D-1238 - inner submodule `dis::m_saf13` has same name as safe external module `m_saf13`!
+kullan m_saf13;
+kullan m_sp13;
+modül dis {
+    modül m_saf13 {
+        genel işlev bos() -> tam32 { ver 0; }
+    }
+}
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [21];
+    değişken t: tam32 = m_saf13::f(y, y) + m_sp13::f([1], [2]);
+    ver t;
+}

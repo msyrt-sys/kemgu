@@ -1,0 +1,6 @@
+// m18_ici.kem: L002 occurs INSIDE this module when calling m10_m2::m2_cagir(y, y)!
+kullan m10_m2;
+genel işlev tetikle() -> tam32 {
+    değişken y: Dizi<tam32> = [21];
+    ver m10_m2::m2_cagir(y, y);
+}

@@ -1,0 +1,9 @@
+// Kontrol: somut yapı K { v: Dizi<&N> } G006 alıyor mu?
+yapı N { v: tam64; }
+yapı K { genel v: Dizi<&N>; }
+işlev koy(k: K, r: &N) { dizi_ekle(k.v, r); }
+işlev kacir(k: K) {
+    değişken n = N { v: 8589934592 };
+    koy(k, &n);
+}
+işlev main() -> tam32 { ver 0; }

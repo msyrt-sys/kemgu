@@ -1,0 +1,14 @@
+yapı N { genel v: tam64; }
+yapı S { genel n: N; }
+özellik O<T> {
+    işlev al(&kendin) -> &N;
+    işlev d(&kendin) -> &tam64 {
+        değişken r = kendin.al();
+        ver &r.v;
+    }
+}
+uygula O<tam64> için S { işlev al(&kendin) -> &N { ver &kendin.n; } }
+işlev main() -> tam32 {
+    değişken s = S { n: N { v: 42 } };
+    ver (*s.d()) olarak tam32;
+}

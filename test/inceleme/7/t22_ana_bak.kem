@@ -1,0 +1,9 @@
+kullan t22_mod_bak;
+işlev gorevli(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    eşleş görev_başlat(|| dizi_boyut(a)) { tamam(h) => { dizi_ekle(b, 1); ver görev_birleştir(h); } hata(_) => { ver 0; } }
+}
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [14];
+    değişken t: tam32 = t22_mod_bak::saf(y, y);
+    ver t + t22_mod_bak::ic_cagir(gorevli, y, y);
+}

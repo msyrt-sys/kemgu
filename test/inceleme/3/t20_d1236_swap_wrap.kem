@@ -1,0 +1,32 @@
+// Test 20: D-1236/1237 - multi-param trait, swapped generic impl, wrapped generic impl, valid + runtime values
+yapı Cift<U, V> { u: U; v: V; }
+yapı G<U> { x: U; }
+özellik Iki<A, B> {
+    işlev a(&kendin) -> A;
+    işlev b(&kendin) -> B;
+    işlev sec(&kendin, x: A, y: B) -> B { ver y; }
+    işlev bos_dizi(&kendin, xs: Dizi<A>) -> tam32 { ver dizi_boyut(xs); }
+}
+uygula<U, V> Iki<V, U> için Cift<U, V> {
+    işlev a(&kendin) -> V { ver kendin.v; }
+    işlev b(&kendin) -> U { ver kendin.u; }
+}
+uygula<U> Iki<Dizi<U>, seçimlik<U>> için G<U> {
+    işlev a(&kendin) -> Dizi<U> { ver [kendin.x]; }
+    işlev b(&kendin) -> seçimlik<U> { ver değer(kendin.x); }
+}
+işlev main() -> tam32 {
+    değişken c: Cift<tam64, metin> = Cift { u: 8589934592, v: "merhaba" };
+    // A = metin, B = tam64!
+    değişken r1: tam64 = c.sec("ok", 8589934599);
+    eğer r1 != 8589934599 { ver 1; }
+    eğer c.bos_dizi([]) != 0 { ver 2; }
+    eğer c.bos_dizi(["a", "b"]) != 2 { ver 3; }
+    değişken g: G<tam64> = G { x: 8589934592 };
+    eşleş g.sec([8589934593], değer(8589934599)) {
+        değer(v) => { eğer v != 8589934599 { ver 4; } }
+        hiç => { ver 5; }
+    }
+    eğer g.bos_dizi([]) != 0 { ver 6; }
+    ver 42;
+}

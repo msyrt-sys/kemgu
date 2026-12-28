@@ -1,0 +1,12 @@
+// Kontrol: `uygula<U: Cv<tam64>> P için &U` değerle geçilen `iste2<X: P>(x: X)`'te de T030 alır mı?
+yapı İyi { v: tam64; }
+özellik Cv<T> { işlev c(&kendin) -> T; }
+uygula Cv<tam64> için İyi { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+özellik P { işlev p(&kendin) -> tam64; }
+uygula<U: Cv<tam64>> P için &U { işlev p(&kendin) -> tam64 { ver (*kendin).c(); } }
+işlev iste2<X: P>(x: X) -> tam64 { ver x.p(); }
+işlev main() -> tam32 {
+    değişken iy = İyi { v: 8589934592 };
+    değişken r: &İyi = &iy;
+    ver iste2(r) olarak tam32;
+}

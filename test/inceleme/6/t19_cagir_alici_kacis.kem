@@ -1,0 +1,29 @@
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı Cagir<A, B> { genel f: işlev(A) -> B; }
+yapı Sar<T> { genel ic: T; }
+özellik Cv<T> {
+    işlev ic(&kendin, k: &N) -> T;
+    işlev d(&kendin, k: &N) -> T { ver kendin.ic(k); }
+}
+özellik CvVal<T> {
+    işlev icv(kendin, k: &N) -> T;
+    işlev dv(kendin, k: &N) -> T { ver kendin.icv(k); }
+}
+uygula<U> Cv<U> için Cagir<&N, U> {
+    işlev ic(&kendin, k: &N) -> U { ver (kendin.f)(k); }
+}
+uygula<U> Cv<U> için Cagir<H, U> {
+    işlev ic(&kendin, k: &N) -> U { ver (kendin.f)(H { r: k }); }
+}
+uygula<U> Cv<U> için Sar<Cagir<&N, U>> {
+    işlev ic(&kendin, k: &N) -> U { ver (kendin.ic.f)(k); }
+}
+uygula<U> CvVal<U> için Cagir<&N, U> {
+    işlev icv(kendin, k: &N) -> U { ver (kendin.f)(k); }
+}
+işlev k1<Z>(c: &Cagir<&N, Z>) -> Z { değişken n = N { v: 1 }; ver c.d(&n); }
+işlev k2<Z>(c: &Cagir<H, Z>) -> Z { değişken n = N { v: 1 }; ver c.d(&n); }
+işlev k3<Z>(s: &Sar<Cagir<&N, Z>>) -> Z { değişken n = N { v: 1 }; ver s.d(&n); }
+işlev k4<Z>(c: Cagir<&N, Z>) -> Z { değişken n = N { v: 1 }; ver c.dv(&n); }
+işlev main() -> tam32 { ver 0; }

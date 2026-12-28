@@ -1,0 +1,10 @@
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev w(&kendin, t: T) -> T { ver t; }
+}
+özellik P { işlev p(&kendin) -> tam64; }
+genel yapı S<X> { genel v: X; }
+genel yapı Y { genel a: tam64; }
+uygula<X: Cv<tam64>> P için S<X> { işlev p(&kendin) -> tam64 { ver kendin.v.c(); } }
+uygula Cv<Y> için Y { işlev c(&kendin) -> Y { ver Y { a: kendin.a + 1 }; } }
+genel işlev al<X: Cv<Y>>(x: &X) -> tam64 { ver x.c().a; }

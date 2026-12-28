@@ -1,0 +1,18 @@
+// S3.2 (D-1211): uygulat<A, T>(k: A, f: işlev(A) -> T) -> T escaping local ref
+// Beklenen: CHECK rc != 0 (G006 olmali!), eger gecerse UAF/ASan!
+yapı N { x: tam64; }
+yapı H { r: &N; }
+
+işlev sar(k: &N) -> H { ver H { r: k }; }
+işlev uygulat<A, T>(k: A, f: işlev(A) -> T) -> T { ver f(k); }
+
+işlev kacir() -> H {
+    değişken n = N { x: 8589934592 };
+    ver uygulat(&n, sar);
+}
+
+işlev main() -> tam32 {
+    değişken h = kacir();
+    eğer h.r.x == 8589934592 { ver 42; }
+    ver 1;
+}

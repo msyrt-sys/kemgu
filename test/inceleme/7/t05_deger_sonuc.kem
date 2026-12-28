@@ -1,0 +1,27 @@
+// D-1268: `tamam(x).s(x)`, `hata(x).s(x)`, `(x olarak tam64).m()`, `tam8`/`dtam8` alıcıları
+özellik Is<T> {
+    işlev e(&kendin, y: T) -> T;
+    işlev s(&kendin, y: T) -> T { ver kendin.e(y) + kendin.e(y); }
+}
+uygula<T, E> Is<T> için sonuç<T, E> {
+    işlev e(&kendin, y: T) -> T {
+        eşleş *kendin {
+            tamam(q) => { ver q; }
+            hata(_) => { ver y; }
+        }
+    }
+}
+uygula<T> Is<T> için seçimlik<T> {
+    işlev e(&kendin, y: T) -> T {
+        eşleş *kendin {
+            değer(q) => { ver q; }
+            hiç => { ver y; }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934593;
+    eğer tamam(x).s(1 olarak tam64) != x * 2 { ver 1; }
+    eğer hata(99).s(x) != x * 2 { ver 2; }
+    ver 0;
+}

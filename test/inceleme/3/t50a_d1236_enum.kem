@@ -1,0 +1,20 @@
+// Test 50a: D-1236 - trait default method on generic enum `E<U>`
+çeşit E<U> { Var(U), Bos }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+    işlev sec(&kendin, o: seçimlik<T>) -> T { eşleş o { değer(v) => { ver v; } hiç => { ver kendin.c(); } } }
+    işlev kap(&kendin, f: işlev(T) -> T) -> T { ver f(kendin.c()); }
+}
+işlev v_panic<U>() -> U { ver v_panic(); }
+uygula<U> Cv<U> için E<U> {
+    işlev c(&kendin) -> U { eşleş *kendin { E::Var(v) => { ver v; } E::Bos => { ver v_panic(); } } }
+}
+işlev main() -> tam32 {
+    değişken e: E<tam64> = E::Var(8589934592);
+    eğer e.d() != 8589934592 { ver 1; }
+    eğer e.sec(hiç) != 8589934592 { ver 2; }
+    eğer e.sec(değer(8589934599)) != 8589934599 { ver 3; }
+    eğer e.kap(|x: tam64| x + 7) != 8589934599 { ver 4; }
+    ver 42;
+}

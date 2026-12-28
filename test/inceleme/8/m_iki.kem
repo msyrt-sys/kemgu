@@ -1,0 +1,2 @@
+genel yapı Iki<A, B> { genel a: A; genel b: Dizi<B>; }
+genel yapı J<A, B> { genel a: A; genel ch: kanal<B>; }

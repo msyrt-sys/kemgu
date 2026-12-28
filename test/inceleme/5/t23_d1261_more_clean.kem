@@ -1,0 +1,29 @@
+// D-1261 genişletilmiş geçerli alıcı biçimleri
+özellik Is<T> {
+    işlev e(&kendin, y: T) -> T;
+    işlev s(&kendin, y: T) -> T { ver kendin.e(y) + kendin.e(y); }
+}
+yapı G<T> { v: T; }
+uygula<T> Is<T> için G<T> { işlev e(&kendin, y: T) -> T { ver kendin.v; } }
+uygula<T> Is<T> için seçimlik<T> {
+    işlev e(&kendin, y: T) -> T { eşleş *kendin { değer(q) => { ver q; } hiç => { ver y; } } }
+}
+uygula<T> Is<T> için Dizi<T> {
+    işlev e(&kendin, y: T) -> T { ver kendin[0]; }
+}
+uygula<T> Is<T> için sonuç<T, tam32> {
+    işlev e(&kendin, y: T) -> T { eşleş *kendin { tamam(q) => { ver q; } hata(_) => { ver y; } } }
+}
+
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934592;
+    eğer değer(x).s(x) != 17179869184 { ver 1; }
+    eğer [x].s(x) != 17179869184 { ver 2; }
+    eğer dizi_al([[G { v: x }]], 0)[0].s(x) != 17179869184 { ver 3; }
+    eğer dizi_al(dizi_al([[G { v: x }]], 0), 0).s(x) != 17179869184 { ver 4; }
+    değişken g = G { v: x };
+    eğer dondur(&değişken g).s(x) != 17179869184 { ver 5; }
+    değişken s: sonuç<tam64, tam32> = tamam(x);
+    eğer s.s(x) != 17179869184 { ver 6; }
+    ver 42;
+}

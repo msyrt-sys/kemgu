@@ -1,0 +1,26 @@
+yapı N { v: tam64; }
+yapı G<T> { genel v: T; }
+özellik Cv<T> {
+    işlev ic(&kendin, k: &N) -> T;
+    işlev d<Z>(&kendin, k: &N, z: Z) -> Z { ver z; }
+    işlev d2<Z>(&kendin, k: &N, z: Z) -> Z { ver z; }
+}
+uygula Cv<tam64> için G<tam64> {
+    işlev ic(&kendin, k: &N) -> tam64 { ver kendin.v; }
+    işlev d<Z>(&kendin, k: &N, z: Z) -> Z { ver z; }
+}
+uygula Dizi<tam64> {
+    işlev al_d<Z>(&kendin, k: &N, z: Z) -> Z { ver z; }
+}
+uygula seçimlik<tam64> {
+    işlev al_s<Z>(&kendin, k: &N, z: Z) -> Z { ver z; }
+}
+uygula sonuç<tam64, tam32> {
+    işlev al_r<Z>(&kendin, k: &N, z: Z) -> Z { ver z; }
+}
+işlev f1_override<Z>(g: &G<tam64>, z: Z) -> Z { değişken n = N { v: 1 }; ver g.d(&n, z); }
+işlev f2_default<Z>(g: &G<tam64>, z: Z) -> Z { değişken n = N { v: 1 }; ver g.d2(&n, z); }
+işlev f3_dizi<Z>(d: &Dizi<tam64>, z: Z) -> Z { değişken n = N { v: 1 }; ver d.al_d(&n, z); }
+işlev f4_sec<Z>(s: &seçimlik<tam64>, z: Z) -> Z { değişken n = N { v: 1 }; ver s.al_s(&n, z); }
+işlev f5_son<Z>(r: &sonuç<tam64, tam32>, z: Z) -> Z { değişken n = N { v: 1 }; ver r.al_r(&n, z); }
+işlev main() -> tam32 { ver 42; }
