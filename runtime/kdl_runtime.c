@@ -2369,6 +2369,84 @@ int32_t kdl_dosya_bayt_yaz(uint64_t h, int32_t b) {
     return r;
 }
 
+#ifdef _WIN32
+#  define KDL_DOSYA_KILITLE(f) ((void)0)
+#  define KDL_DOSYA_BIRAK(f) ((void)0)
+#  define KDL_DOSYA_BAYT(f) getc(f)
+#else
+#  define KDL_DOSYA_KILITLE(f) flockfile(f)
+#  define KDL_DOSYA_BIRAK(f) funlockfile(f)
+#  define KDL_DOSYA_BAYT(f) getc_unlocked(f)
+#endif
+/* [D-1271] dosya_parca_oku: `d` dizisinin sonuna en çok `en` bayt ekler, eklenen bayt sayısını döner (NUL sıradan bayttır).
+ * Hiç bayt alınamadıysa dosya sonu -1, hata -2 (`dosya_bayt_oku` ile aynı ayrım; NULL tutamaç ve `en <= 0` da -2).
+ * `satir`: ilk LF eklenir ve durulur, sonrası tutamaçta kalır. Yarıda kalan okumanın hatası dosyada işaretlidir: bu çağrı
+ * alınanı, sonraki çağrı -2 döner. Dolu dizi, dosyada bayt varken büyür: sonda boşuna büyütme olmaz. */
+int32_t kdl_dosya_parca_oku(KdlBolge *rho, uint64_t h, KdlDizi *d, int32_t en, int32_t satir) {
+    KdlYuva *y;
+    FILE *f;
+    int32_t n = 0;
+    int c = 0;
+    if (!h) return -2;
+    y = kdl_yuva_gir(h, KDL_TUT_DOSYA);
+    if (!d || en <= 0) { kdl_yuva_cik(y); return -2; }
+    f = (FILE *)y->nesne;
+    KDL_DOSYA_KILITLE(f);
+    if (satir || d->eleman_byte != 1) {   /* göze genişliği başlıktan (D-778) */
+        while (n < en && !(satir && c == '\n') && (c = KDL_DOSYA_BAYT(f)) != EOF) {
+            kdl_dizi_ekle_tam(rho, d, c);
+            n++;
+        }
+    } else {
+        while (n < en) {
+            size_t yer, okunan;
+            if (d->boyut == d->kapasite) {
+                int64_t yk = (int64_t)d->kapasite * 2, az = (int64_t)d->boyut + (en - n < 65536 ? en - n : 65536);
+                if ((c = KDL_DOSYA_BAYT(f)) == EOF) break;
+                if (yk < az) yk = az;
+                if (yk > INT32_MAX) yk = INT32_MAX;
+                kdl_dizi_buyut(rho, d, (int32_t)yk, 1);
+                ((uint8_t *)d->veri)[d->boyut++] = (uint8_t)c;
+                n++;
+                continue;
+            }
+            yer = (size_t)(d->kapasite - d->boyut);
+            if (yer > (size_t)(en - n)) yer = (size_t)(en - n);
+            okunan = fread((uint8_t *)d->veri + d->boyut, 1, yer, f);
+            d->boyut += (int32_t)okunan;
+            n += (int32_t)okunan;
+            if (okunan < yer) break;
+        }
+    }
+    if (n == 0) n = ferror(f) ? -2 : -1;
+    KDL_DOSYA_BIRAK(f);
+    kdl_yuva_cik(y);
+    return n;
+}
+
+/* [D-1271] dosya_parca_yaz: `d[bas .. bas + boy)` baytlarını yazar, yazılan sayıyı döner; hiç yazılamadıysa, tutamaç NULL ya da
+ * aralık dizinin dışındaysa -1. Eksik yazmayı çağıran sayıdan anlar. */
+int32_t kdl_dosya_parca_yaz(uint64_t h, KdlDizi *d, int32_t bas, int32_t boy) {
+    KdlYuva *y;
+    FILE *f;
+    int32_t n = 0;
+    if (!h) return -1;
+    y = kdl_yuva_gir(h, KDL_TUT_DOSYA);
+    f = (FILE *)y->nesne;
+    if (!d || bas < 0 || boy < 0 || bas > d->boyut || boy > d->boyut - bas) n = -1;
+    else if (boy > 0) {
+        if (d->eleman_byte == 1) n = (int32_t)fwrite((const uint8_t *)d->veri + bas, 1, (size_t)boy, f);
+        else {
+            KDL_DOSYA_KILITLE(f);
+            while (n < boy && putc((int)(uint8_t)kdl_dizi_al_tam(d, bas + n), f) != EOF) n++;
+            KDL_DOSYA_BIRAK(f);
+        }
+        if (n == 0) n = -1;
+    }
+    kdl_yuva_cik(y);
+    return n;
+}
+
 /* dosya_dizin_olustur: 0 basari, -1 hata (zaten varsa da -1). */
 int32_t kdl_dosya_dizin_olustur(const char *yol) {
     if (!yol || !*yol) return -1;

@@ -548,6 +548,9 @@ test/cg_korpus/cg_donustur_ref_sizinti.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_dosya_bayt_dizin.kem	44d957aea0b2467c0b5cde60d482947676961f3aabc4a9e8a441424f7910c544	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_dosya_bayt_dizin.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
 test/cg_korpus/cg_dosya_bayt_dizin.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_dosya_parca.kem	8a7ce48612657f779dba96ad9bd029e326ded875174f3143abd04a328ef7b4e4	bölge	-	-	-	{"dizi":"GGGG","ortam":""}
+test/cg_korpus/cg_dosya_parca.kem	=	yapı	-	-	-	{"imza":["de:i32","doldur:i32","main:i32"],"volatile":0}
+test/cg_korpus/cg_dosya_parca.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_dtam64_ust_yari.kem	61b8034e7f9b07854b8bc491b7db48b913792cd3a1ab920c1b9a4aa6c18c7033	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_dtam64_ust_yari.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
 test/cg_korpus/cg_dtam64_ust_yari.kem	=	çalışma	42	boş	[]	-
@@ -1644,6 +1647,12 @@ test/check_korpus/tc186_01_temkinli_gorunum_red.kem	8ba337cef92b26e952bea72a10b6
 test/check_korpus/tc186_02_ayni_ad_tip_parametresi.kem	572b93f014a95da71c2b922ede52473a7b7071508b21d3e71637437911741ce2	tanı	-	-	["OK"]	-
 test/check_korpus/tc18_01_drf.kem	43931909564006b2cf25908451b474a873b5ef1b100e8d869c46576083d98019	tanı	-	-	["DRF001:6:19","DRF001:6:54","DRF006:10:19","DRF006:10:52","DRF002:14:26","DRF003:18:18","DRF004:22:17","DRF005:25:11","DRF007:31:19"]	-
 test/check_korpus/tc18_02_drf_temiz.kem	4846e5dc8a2ff1b14a1a6c3e636701f80f7bc7b6b627c2acc7b2860c47716264	tanı	-	-	["OK"]	-
+test/check_korpus/tc190_01_dosya_parca_temiz.kem	f50876a5a1525ee12a2dc44c4e9d6304e72e5c5303a9450755ba6bdacd7a7a33	tanı	-	-	["OK"]	-
+test/check_korpus/tc190_02_dosya_parca_sabit.kem	f7cc4ec9f5f33e30844c260fefa989f8b1d972a9dcb6ded24aa79e3b6da7f7c5	tanı	-	-	["T022:4:66","T022:7:42"]	-
+test/check_korpus/tc190_03_dosya_parca_kapali.kem	8e429717b56cc3f5be462f5c4f7f6a7849eb54b245b0dd92f956dc84a9b6e359	tanı	-	-	["CP005:6:20"]	-
+test/check_korpus/tc190_04_dosya_parca_tip.kem	5248fe8e868b73c09f74750e99f8486f4711df8558404c4e278b6e4f2b220144	tanı	-	-	["T001:7:46","T001:8:32","T001:9:38","T010:10:28","T001:11:40"]	-
+test/check_korpus/tc190_05_dosya_parca_golge.kem	530dbf4661fc3a81987a272a73f74693bad924b476e4a65cb2b47338739f1301	tanı	-	-	["OK"]	-
+test/check_korpus/tc190_06_dosya_parca_sizinti.kem	398082e907518e47dd4fbd0e315001c2c98453854068f8fe736e9a96aa00dace	tanı	-	-	["L001:2:1"]	-
 test/check_korpus/tc19_01_sabitsure.kem	b077802878ffc74bd001c97953f0ee6ba7eb105f0aa84482cc82d12742fecb5d	bariyer	-	-	-	"ret"
 test/check_korpus/tc19_01_sabitsure.kem	=	tanı	-	-	["T021:7:5","CT001:7:5","T021:12:5","CT001:12:5","CT002:18:11","CT003:22:5","CT004:27:41","CT005:31:57","CT006:35:19","CT006:35:57","CT007:40:14","CT008:45:11"]	-
 test/check_korpus/tc19_02_sabitsure_temiz.kem	c1e8fe8116f3c48808b254c70ae2339b6d4d291f3c90d3b951af05b89c234561	bariyer	-	-	-	{"arm_lfence":0,"csdb":10,"lfence":10}

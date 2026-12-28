@@ -76,6 +76,8 @@ dosya_yeniden_adlandir	Eski yolu yeni ada taşır.
 dosya_boyut	Dosya boyutunu bayt olarak bildirir; okunamazsa -1 döner.
 dosya_bayt_oku	Tutamaçtan bir bayt okur.
 dosya_bayt_yaz	Tutamaca bir bayt yazar.
+dosya_parca_oku	Tutamaçtan en çok verilen sayıda baytı dizinin sonuna ekler; NUL sıradan bayttır. Son argüman doğruysa ilk satır sonunda (LF dahil) durur. Eklenen sayıyı verir; hiç bayt yoksa dosya sonunda -1, hatada -2.
+dosya_parca_yaz	Dizinin baş ve boy ile verilen aralığını yazar. Yazılan bayt sayısını verir; hatada ve dizinin dışına taşan aralıkta -1.
 dosya_dizin_olustur	Dizin oluşturma sonucunu verir.
 dosya_dizin_sil	Dizin silme sonucunu verir.
 dosya_dizin_var_mi	Dizin varlığını sınar.

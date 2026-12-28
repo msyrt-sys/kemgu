@@ -7942,6 +7942,7 @@ işlev builtin_ret(ad: metin) -> metin {
     eğer metin_esit(ad, "dosya_boyut") { ver "i64"; }
     // [D-804] D5g bayt G/C + dizin — C `src/llvm.c` dosya_ önek tablosuyla AYNI.
     eğer metin_esit(ad, "dosya_bayt_oku") veya metin_esit(ad, "dosya_bayt_yaz")
+         veya metin_esit(ad, "dosya_parca_oku") veya metin_esit(ad, "dosya_parca_yaz")   // [D-1271]
          veya metin_esit(ad, "dosya_dizin_olustur") veya metin_esit(ad, "dosya_dizin_sil") { ver "i32"; }
     eğer metin_esit(ad, "dosya_dizin_var_mi") { ver "i1"; }
     eğer metin_esit(ad, "dosya_dizin_listele") { ver "ptr"; }
@@ -8121,6 +8122,8 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     // [D-804] D5g: bayt G/C + dizin.
     yaz_str("declare i32 @kdl_dosya_bayt_oku(i64)"); yb(10);
     yaz_str("declare i32 @kdl_dosya_bayt_yaz(i64, i32)"); yb(10);
+    yaz_str("declare i32 @kdl_dosya_parca_oku(ptr, i64, ptr, i32, i32)"); yb(10);   // [D-1271] ρ: hedef dizi büyüyebilir
+    yaz_str("declare i32 @kdl_dosya_parca_yaz(i64, ptr, i32, i32)"); yb(10);
     yaz_str("declare i32 @kdl_dosya_dizin_olustur(ptr)"); yb(10);
     yaz_str("declare i32 @kdl_dosya_dizin_sil(ptr)"); yb(10);
     yaz_str("declare i1 @kdl_dosya_dizin_var_mi(ptr)"); yb(10);
@@ -12554,6 +12557,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         eğer (kullanici == 0) ve (p.tahliye_bolge == 1) ve tahliye_metin_uretir(fname) {
             fname = metin_birlestir(fname, "_r"); callee_rho = 1; crho = p.rho_ref;
         }
+        eğer (kullanici == 0) ve metin_esit(fname, "kdl_dosya_parca_oku") { callee_rho = 1; crho = p.rho_ref; }   // [D-1271] `dizi_ekle` gibi
         eğer kullanici == 1 {
             değişken bty: metin = "";
             eğer (callee_rho == 1) ve metin_esit(fname, rn) { bty = bt_sayac(p, idx, rn); }   // [D-1136]
@@ -16685,7 +16689,7 @@ işlev rho_yerel_gerek_dugum(p: &değişken Ayr, n: tam32, bk: mantıksal) -> ma
             }
             eğer yerlesik {
                 eğer bk {
-                    eğer metin_esit(fad, "dizi_olustur") veya metin_esit(fad, "dizi_ekle") veya metin_esit(fad, "dizi_kapasite_ayarla") veya metin_esit(fad, "bölge_bu") { ver doğru; }
+                    eğer metin_esit(fad, "dizi_olustur") veya metin_esit(fad, "dizi_ekle") veya metin_esit(fad, "dizi_kapasite_ayarla") veya metin_esit(fad, "bölge_bu") veya metin_esit(fad, "dosya_parca_oku") { ver doğru; }
                     eğer (p.tahliye_bolge == 1) ve tahliye_metin_uretir(builtin_kdl_ad(fad)) { ver doğru; }
                 }
             } değilse {
@@ -19041,6 +19045,7 @@ işlev builtin_ekle(p: &değişken Ayr) -> tam32 {
     g_ekle(p, "metin_kesirli"); g_ekle(p, "metin_kesirli_gecerli");   // [D-460]
     g_ekle(p, "dosya_sil"); g_ekle(p, "dosya_yeniden_adlandir");
     g_ekle(p, "dosya_bayt_oku"); g_ekle(p, "dosya_bayt_yaz");   // [D-804]
+    g_ekle(p, "dosya_parca_oku"); g_ekle(p, "dosya_parca_yaz");   // [D-1271]
     g_ekle(p, "dosya_dizin_olustur"); g_ekle(p, "dosya_dizin_sil");   // [D-804]
     g_ekle(p, "dosya_dizin_var_mi"); g_ekle(p, "dosya_dizin_listele");   // [D-804]
     g_ekle(p, "otp_anahtar_uret"); g_ekle(p, "otp_xor_uygula");
@@ -21344,6 +21349,8 @@ işlev yerlesik_imzalari_kur(p: &değişken Ayr) -> tam32 {
     // [D-804] D5g bayt G/C + dizin (C src/tip_kontrol.c EKLE_BUILTIN aynası).
     yerlesik_ekle(p, "dosya_bayt_oku", "tam32", ["DosyaTutamacı"]);
     yerlesik_ekle(p, "dosya_bayt_yaz", "tam32", ["DosyaTutamacı", "tam32"]);
+    yerlesik_ekle(p, "dosya_parca_oku", "tam32", ["DosyaTutamacı", "Dizi<dtam8>", "tam32", "mantıksal"]);   // [D-1271]
+    yerlesik_ekle(p, "dosya_parca_yaz", "tam32", ["DosyaTutamacı", "Dizi<dtam8>", "tam32", "tam32"]);
     yerlesik_ekle(p, "dosya_dizin_olustur", "tam32", ["metin"]);
     yerlesik_ekle(p, "dosya_dizin_sil", "tam32", ["metin"]);
     yerlesik_ekle(p, "dosya_dizin_var_mi", "mantıksal", ["metin"]);
@@ -30218,11 +30225,24 @@ işlev yazma_yolu_salt(p: &değişken Ayr, hedef: tam32) -> mantıksal {
     değişken kt: metin = tam_ifade(p, n);
     ver (metin_baslar(kt, "&") veya metin_baslar(kt, "*") veya metin_baslar(kt, "?") veya metin_baslar(kt, "Dizi<") veya metin_baslar(kt, "%")) == yanlış;
 }
+// Denetleyicide `ad` sembol tablosu yerleşiği mi (yerel bağlama, üst düzey, saran modül ya da seçili alım gölgelemiyorsa)?
+işlev denetci_yerlesigi_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
+    değişken i: tam32 = fn_idx(p, ad);
+    eğer (i < 0) veya (i >= p.fn_yerlesik_n) veya yerel_var_mi(p, ad) { ver yanlış; }
+    değişken mo: metin = p.mod_onek;
+    iken metin_uzunluk(mo) > 0 {   // saran modüller de (D-1019)
+        eğer fn_idx(p, mangle(mo, ad)) >= 0 { ver yanlış; }
+        mo = saran_modul(mo);
+    }
+    ver metin_esit(secili_imza_anahtari(p, ad), ad);
+}
 // [D-1028] `dizi_ekle(d, x)` da yazmadır: `d[0] = x` ile aynı kök sorusu (`sabit` → T022).
 işlev salt_dizi_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> tam32 {
     eğer dizi_al(p.a_cs, idx) < 2 { ver 0; }
-    eğer (metin_esit(fad, "dizi_ekle") veya metin_esit(fad, "dizi_yaz") veya metin_esit(fad, "dizi_kapasite_ayarla") veya metin_esit(fad, "vektor_sakla")) == yanlış { ver 0; }
-    değişken n: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1);
+    değişken k: tam32 = 1;
+    eğer metin_esit(fad, "dosya_parca_oku") ve (dizi_al(p.a_cs, idx) > 2) ve denetci_yerlesigi_mi(p, fad) { k = 2; }   // [D-1271] hedef dizi ikinci argüman
+    değilse eğer (metin_esit(fad, "dizi_ekle") veya metin_esit(fad, "dizi_yaz") veya metin_esit(fad, "dizi_kapasite_ayarla") veya metin_esit(fad, "vektor_sakla")) == yanlış { ver 0; }
+    değişken n: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + k);
     eğer (dizi_al(p.a_tk, n) == TK_TEKLI) ve metin_baslar(dizi_al(p.a_deg, n), "&") { n = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
     değişken salt: mantıksal = salt_taban_mi(p, n) veya yazma_yolu_salt(p, n);   // `d: &Dizi<T>`, `a.xs` (a: &A)
     iken (dizi_al(p.a_tk, n) == TK_ERISIM) veya (dizi_al(p.a_tk, n) == TK_INDEKS) { n = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
@@ -35358,6 +35378,7 @@ işlev kd_dosya_yerlesigi(ad: metin) -> mantıksal {
     // [D-804] bayt G/C aynı handle'ı kullanır (C kd_dosya_yerlesigi aynası).
     eğer metin_esit(ad, "dosya_bayt_oku") { ver doğru; }
     eğer metin_esit(ad, "dosya_bayt_yaz") { ver doğru; }
+    eğer metin_esit(ad, "dosya_parca_oku") veya metin_esit(ad, "dosya_parca_yaz") { ver doğru; }   // [D-1271]
     ver metin_esit(ad, "dosya_boyut");
 }
 // [D-571] Soket ailesi — `dosya` ile AYNI durum anlamları (0=açık, 2=kapalı).
