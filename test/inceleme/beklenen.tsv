@@ -390,5 +390,5 @@
 8/t29_eski_gecersiz_dene.kem	ret	G006:10,G006:17	
 8/t30_kar_ozyineleme_nongen.kem	ret	G006:9	
 8/t31_l002_tsan_yaris.kem	ret	L002:20	
-c1/t01_alan_islevi_yaris.kem	acik	ret L002:13	G344
-c1/t02_islev_degeri_yaris.kem	acik	ret L002:13	G344
+c1/t01_alan_islevi_yaris.kem	ret	L002:13	
+c1/t02_islev_degeri_yaris.kem	ret	L002:13	

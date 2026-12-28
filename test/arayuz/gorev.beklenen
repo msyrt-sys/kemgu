@@ -8,3 +8,5 @@ ana_d1210_uzak	OK
 ana_d1238_ic	OK
 ana_d1259_adas_hata	L002:5:47 L002:6:21 L002:7:27 L002:8:25
 ana_d1267_ozel_alan_hata	L002:7:47
+ana_d1280_hata	L002:8:30 L002:9:31
+ana_d1280	OK

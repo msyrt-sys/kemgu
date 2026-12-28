@@ -362,7 +362,7 @@ calistir_esdeger: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 .PHONY: calistir_inceleme
 test_tumu: calistir_inceleme
 calistir_inceleme: $(BUILD)/codegen$(EXE)
-	@python3 -B -X utf8 tools/derleme/inceleme.py --derleyici "$<" --cc "$(CC_ASAN)" --is 4
+	@python3 -B -X utf8 tools/derleme/inceleme.py --derleyici "$<" --cc "$(strip $(CC_ASAN))" --is 4
 
 # Garanti envanteri (D-1024..D-1026, H3): her garanti x değeri taşıyan her yol; modül sınırında karar değişmez.
 .PHONY: calistir_garanti

@@ -786,6 +786,9 @@ test/cg_korpus/cg_isaretsiz_temel.kem	=	çalışma	254	boş	[]	-
 test/cg_korpus/cg_islev_deger_ic_ice.kem	4477357427892ed9f0f1301cbe0c36c9f18b2ec7f3a3779e77a774efd162d7de	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_islev_deger_ic_ice.kem	=	yapı	-	-	-	{"imza":["cagir:i32","ic_ice:i32","kirk:i32","lambda_0:i32","lambda_1:i32","main:i32"],"volatile":0}
 test/cg_korpus/cg_islev_deger_ic_ice.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_islev_degeri_gorev.kem	ccb1363d8b73c92d5517cebd784983b5ba1a2a19f6df3055f3edb5b878be9a1e	bölge	-	-	-	{"dizi":"CCCGGGCC","ortam":"BB"}
+test/cg_korpus/cg_islev_degeri_gorev.kem	=	yapı	-	-	-	{"imza":["alandan:i32","esle$i32$_Kutu:ptr","iki:i32","lambda_0:i32","lambda_1:i1","lambda_2:{ptr,i32}","lambda_3:i32","lambda_4:i32","lambda_5:i32","main:i32","sirala$i32:void","topla:i32","ureten:i32","uygula2:i32"],"volatile":0}
+test/cg_korpus/cg_islev_degeri_gorev.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_islev_degeri_parametresi.kem	74a850b0bd3de13bdca10b7d4aa3edadeb009d25709a31071a82b79d3718e5b7	bariyer	-	-	-	{"arm_lfence":0,"csdb":1,"lfence":1}
 test/cg_korpus/cg_islev_degeri_parametresi.kem	=	bölge	-	-	-	{"dizi":"CCGGGG","ortam":""}
 test/cg_korpus/cg_islev_degeri_parametresi.kem	=	yapı	-	-	-	{"imza":["ad:i32","al:i32","gen$i32:i32","gonder:i32","lambda_0:i32","lambda_1:i32","lambda_2:i32","lambda_3:i32","lambda_4:i32","lambda_5:i32","lambda_6:i32","main:i32"],"volatile":0}
@@ -1671,6 +1674,9 @@ test/check_korpus/tc190_03_dosya_parca_kapali.kem	8e429717b56cc3f5be462f5c4f7f6a
 test/check_korpus/tc190_04_dosya_parca_tip.kem	5248fe8e868b73c09f74750e99f8486f4711df8558404c4e278b6e4f2b220144	tanı	-	-	["T001:7:46","T001:8:32","T001:9:38","T010:10:28","T001:11:40"]	-
 test/check_korpus/tc190_05_dosya_parca_golge.kem	530dbf4661fc3a81987a272a73f74693bad924b476e4a65cb2b47338739f1301	tanı	-	-	["OK"]	-
 test/check_korpus/tc190_06_dosya_parca_sizinti.kem	398082e907518e47dd4fbd0e315001c2c98453854068f8fe736e9a96aa00dace	tanı	-	-	["L001:2:1"]	-
+test/check_korpus/tc191_01_islev_degeri_yarisi_red.kem	22957829c3fad83b478203df815fe4996b5d03eff20130972ef67cb577ed703c	tanı	-	-	["L002:8:140","L002:9:177","L002:10:134","L002:11:125","L002:12:108","L002:13:158","L002:14:132","L002:17:46","L002:18:74","L002:19:119","L002:20:100","L002:20:106","L002:21:138","L002:22:96","L002:25:5","L002:27:5","L002:29:15","L002:16:85","L002:31:5"]	-
+test/check_korpus/tc191_02_islev_degeri_kabi_red.kem	8304983b4eba28d58b573e29621f0470234657b100f717aed2de972683b97221	tanı	-	-	["L002:5:207","L002:6:181","L002:6:186","L002:6:215","L002:7:178","L002:7:207","L002:8:210"]	-
+test/check_korpus/tc191_03_islev_degeri_sonuctan_red.kem	c1e7e206d7a8a0f785a272d44877a2f71e4462e08c5bc6dc67c2443b312dd083	tanı	-	-	["DRF006:5:20","DRF006:6:22","G006:6:75","G006:8:122","L002:5:104","L002:7:104","L002:9:108","L002:13:94"]	-
 test/check_korpus/tc19_01_sabitsure.kem	b077802878ffc74bd001c97953f0ee6ba7eb105f0aa84482cc82d12742fecb5d	bariyer	-	-	-	"ret"
 test/check_korpus/tc19_01_sabitsure.kem	=	tanı	-	-	["T021:7:5","CT001:7:5","T021:12:5","CT001:12:5","CT002:18:11","CT003:22:5","CT004:27:41","CT005:31:57","CT006:35:19","CT006:35:57","CT007:40:14","CT008:45:11"]	-
 test/check_korpus/tc19_02_sabitsure_temiz.kem	c1e8fe8116f3c48808b254c70ae2339b6d4d291f3c90d3b951af05b89c234561	bariyer	-	-	-	{"arm_lfence":0,"csdb":10,"lfence":10}
@@ -2988,6 +2994,7 @@ test/gomulu_korpus/wcet_db8b0d910a.kem	db8b0d910a6cab5c69a066ab53454cee92fba5bab
 test/gomulu_korpus/wcet_dba230d852.kem	dba230d85201a711d766b838f71d14effed15e5880e24202442557ad12426d71	tanı	-	-	["RT002:3:3"]	-
 test/gomulu_korpus/wcet_e9d7f96b70.kem	e9d7f96b70483cca4084b0a7041c16d89a89f8faf360c1e4138397eb7efd99f1	tanı	-	-	["RT002:2:3"]	-
 test/gomulu_korpus/wcet_f7d10b233a.kem	f7d10b233a60784e0bf8cf6f076b3f385aef562a4237150ec1f48fb9c58c182b	tanı	-	-	["OK"]	-
+test/inceleme/4/g4_d1245_ct003_ok.kem	aad4800a65dc5b27245b5c8aefe6c311d735a108aec8754e3986bf1735882666	bariyer	-	-	-	{"arm_lfence":0,"csdb":2,"lfence":2}
 test/kullanici/paket.kem	cbe746d64dad88583f96ca044019b421fc5a5b74424542c0397a2af4fd0f1b55	bariyer	-	-	-	"ret"
 test/moduller/ad2/alt/bir.kem	411c42afa31563bf3e7a034489fcf027de913bb664a13723fad7ce088278511c	modül	-	-	["OK"]	-
 test/moduller/ad2/bir.kem	f1d23401edfcf08c5856901475de9a26165316e545d5505eda489dd104a28f83	modül	-	-	["OK"]	-
@@ -3080,6 +3087,9 @@ test/moduller/ana_d1247_adas_hata.kem	ac005a03acc0a093672d6f3833b078d50d196de21d
 test/moduller/ana_d1258_sinir_hata.kem	8dab07c5de27e192a314c5f96676dfe1dc5a500fdd6b81f23512c6c162fd5de2	ret	1	-	["G006:3:142","T030:9:12"]	-
 test/moduller/ana_d1259_adas_hata.kem	7e6ada6990e26b09a68ec188dc207ee6a7ea83c70bed6df4c7e0725a91f77729	ret	1	-	["L002:5:47","L002:6:21","L002:7:27","L002:8:25"]	-
 test/moduller/ana_d1267_ozel_alan_hata.kem	07fceed00f8c59e4561f2b2383cc6e9b058389865a39e8eef8dc0fd1c39dbdfc	ret	1	-	["L002:7:47"]	-
+test/moduller/ana_d1280.kem	c5125f1967b6fb126f131fe727d97a81a49e98ef59786e1913b99966ba306a33	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1280_alt","d1280_uc"]}
+test/moduller/ana_d1280_adas.kem	e12328c2477681a496d1899fbcb4baa9d24207aecc9afc2bda7b786f97d2b76f	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1280_alt","d1280_uc"]}
+test/moduller/ana_d1280_hata.kem	50d1e1eb5146738f12871877151da90545366e915b0c191923e657f49ff01f98	ret	1	-	["L002:3:118","L002:2:121"]	-
 test/moduller/ana_d3_c001_alias.kem	6bab1504da0f8683a517cad6d6b5b7194fa957e6f65fd78a823859511a290b7c	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_alias_ayri.kem	5785bfb0c5dd78d7614400807552c453ca93c989254708651e76eeb1f94b0e8f	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_nitelikli.kem	498fee0fe87edc108dd01564221191734b135183bfb80c4fbce1b3fa8cfe9691	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
@@ -3259,6 +3269,8 @@ test/moduller/d1245_oz.kem	c933c7b782cef9f259a6c7f2e8ca0e583b3f2e0b9bf680ca03e01
 test/moduller/d1258_alt.kem	6b716bc86a5742040b152f86270e433297455278929effe76d542e6db8ed5c7b	modül	-	-	["OK"]	-
 test/moduller/d1259_alt.kem	9a583f757472c7f52fdacc0311fc6c8726d1c0dfe96c69f9cd1c2d6e9f459f3e	modül	-	-	["OK"]	-
 test/moduller/d1267_alt.kem	740958c4f61c053ae0a8634c7547625aef7b05f767f667e39f265eddfca5e930	modül	-	-	["OK"]	-
+test/moduller/d1280_alt.kem	4e0937a50ecb88deab36035a62e3924d1d5a20ec846a63a5f0f48d230fa41e4f	modül	-	-	["OK"]	-
+test/moduller/d1280_uc.kem	9ba4f1c1e764bc51dc182eb2bbcb0cb206d520dbb9b1d31ae83952bb54818994	modül	-	-	["OK"]	-
 test/moduller/d3_asli_surucu_api.kem	65c6e4feb4d3be93764198a10612d5339e7ff45bc84424cce56b977f0e7a86eb	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["drivers"]}
 test/moduller/d3_c007_api.kem	e5f51fae60807ceb0477ebf516f6aaacc74d3552833534d940c374b915e174ae	modül	-	-	["OK"]	-
 test/moduller/d3_c007_tipler.kem	a08650acdb6b0f89245adac94b9856040ea4bacdaaecf984204885fadd408fab	modül	-	-	["OK"]	-
