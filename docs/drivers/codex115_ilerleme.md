@@ -25,6 +25,25 @@ yalnız QEMU'yu kapsıyor. Madde 7 bu teslimden çıkarıldı.
   `calistir_uretilenler calistir_kapi_kayit calistir_kapi_kapsam
   calistir_belge_baglari calistir_paylasim_denetimi lint` geçti.
   Ayrıntılar `build/kapi115.log` içinde.
+- 11.11 · Üç dakikalık QEMU provasında iki kopma ve üç tur tamamlandı.
+  Ardından önceki sızıntı karşı örneği kırmızı oldu. İlk artışı 10.
+  turda verdiği için üç örneği hiç değiştirmemişti. Kısa prova için
+  her turda artış ekledim. Ölçümü tekrarlamadan `build/saat115.log`
+  satırlarını düzeltilmiş karar ve sızıntı denetiminden geçirdim.
+  Eski 480 satırın kaynak hesabı ve on turda bir sızıntı denetimi de
+  geçti. Sonuçlar `build/tekrar115.log` içinde. Yeni sekiz saatlik
+  kapı baştan sona koşulmadı. Dalga 109 kaydında komut sayacı yok.
+- 11.16 · x86_64 100. turda 1.978.896.760 komut. 443. turda canlı
+  heap 65.584 bayt arttı. 480. turda 1.981.268.142 komut.
+- 12.30 · x86_64 480 tur, ardından 60 çift bitti. Yaşlı eksi taze
+  +308,99 ms, komut farkı +%0,101. İki güven aralığı da sıfırı içerdi.
+- 12.34 · `calistir_arm_yas115` geçti. Kayıt `build/armes115.log`.
+  480 tur ardından eşli test, iki taze konuk ve %10 ek iş için 60'ar
+  çift. Tek konukta 1.000 turluk eski kaydı tekrarlamadım.
+- 12.55 · x86_64 iki taze konukta 60 çift −%0,036. Ek iş kontrolünde
+  ilk 16 çift +%10,07. `git fetch origin main` ve `git merge origin/main`
+  sonucunda `d1728817` zaten dalın atasıydı. Taban dalından devralınan
+  değişiklikler için yeni commit oluşturulmadı.
 
 ## Koşum düzeni
 
