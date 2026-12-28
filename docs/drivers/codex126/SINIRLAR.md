@@ -50,11 +50,11 @@ bulunmadı. Koruyucu bir iyileştirme eşiği çoğu durumda ret üretmez.
 | 5370 br_duz | 8'de açma durur | yok | ✓ 9 iç içe birleştirme |
 | 5407 br_sarma | 6'da doğrudan aktarımı bırakır | yok | ✓ 6 birleştirmenin içindeki çağrı |
 | 7126 mono_alan_bilgi | 8'de ek alan bilgisini bırakır | yok | ✓ Dizi ile bağlı 9 generic yapı |
-| 9326,9329 alici_tn | 1024 doğrudan eşlemeli yuva | 23191,23194 ayrı tablo | n ve n+1024 çakışır, anahtar yeniden doğrulanır |
+| 9326,9329 alici_tn | 1024 doğrudan eşlemeli yuva | 23191,23194 ayrı tablo | ✓ 257. a.x.x ile ilk çakışma |
 | 9847 tip_kesfi | ilk 4096 uzmanlaşma gezilir | yok | ✓ 4097 ayrı çağrı, son gövde bu döngüye girmez |
 | 15550 rho_ihlal_tara | 16 üstü ihtiyatlı ret | yok | ✓ görevden 17 işlev |
 | 15844 ea_param_tutmuyor | 32'de kaçmama kanıtı verilmez | yok | ✓ Dizi aktaran 33 işlev |
-| 15920 kanal_takma_hapsedilmis | 8'de kanıt bırakılır | yok | k_derin=8 |
+| 15920 kanal_takma_hapsedilmis | 8'de kanıt bırakılır | yok | ✓ 9. uç bağlaması |
 | 16332 ds_yerel_ekle | 64 yerel | yok | ✓ 65. yerel |
 | 16640,16649 ds_islev_ic | 24 üstü derinlik, 32 etkin işlev | yok | ✓ 26 işlev, ikinci eşik erişilemez |
 | 16673 ds_islev_ic | 194 yayılım turu | yok | 64×3 artış, 194. tur erişilemez |
@@ -85,7 +85,7 @@ değildir.
 
 ## İki komşu boyda doğrulama
 
-`tools/derleme/sinir126.py` 17 çift üretir. Değişmemiş tabanla checkdump
+`tools/derleme/sinir126.py` 19 çift üretir. Değişmemiş tabanla checkdump
 ve LLVM çalışır. Geçici derleyici, ilgili satıra geldiğinde koşulu ayrıca
 hesaplayıp stderr'e işaret koyar. İşaretler çıkarıldığında LLVM dönüş
 kodu ve iki çıktı tabanla aynı olmalıdır. ✓ işareti ilgili ailede bir
@@ -110,6 +110,15 @@ birlikte artıyor. 25'te dönüş 32 denetiminden önce gerçekleşiyor.
 16332 ve 16430–16431 gereği 64 hücrenin her biri yalnız artarak en
 çok 3'e çıkar. En çok 192 değişen ve bir değişmeyen tur gerekir.
 Bu iki savunma sınırının bağımsız geçerli kaynak tanığı yok.
-Kanal ucundan bir daha gönderen türetmeyi deneyen örnek T002 aldı.
-k_derin=8 için geçerli tanık bulunmadı. 1024 yuvalı tabloda çakışma
-koşulu biliniyor, en küçük kaynak ölçülmedi.
+
+Kanal ucundan bir daha gönderen türetmeyi deneyen ilk örnek T002 aldı.
+Geçerli tanıkta k0 kanalını ana gövdede kur. İlk blokta gönderen(k0)
+sonucunu k1'e bağla. Sonraki kardeş bloklarda önceki uç adını yeni bir
+kanal için kullan. Bu geçerli programda adla arama farklı kapsamları
+birbirine bağlar. Dokuzuncu blokta k_derin=8 ölçüldü. Üretici ihtiyatlı
+davranıp kanıttan vazgeçiyor.
+
+Alıcı tanığında a.x.x ifadesini yeni yerellere bağlayan her deyim dört
+düğüm ekler. 256 deyimden sonra gelen ilk erişim önceki bir düğümden
+1024 sıra uzakta. Aynı yuvada farklı düğüm sayacı yalnız 257. deyimle
+çalıştı. Düğüm numarası doğrulandığından eski sonuç kullanılmıyor.

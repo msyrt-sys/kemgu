@@ -11,9 +11,11 @@ KOSUL = {
     5370: "(k == TK_CAGRI) ve (der >= 8)",
     5407: "(f >= 0) ve (der >= 6)",
     7126: "p.ma_derin >= 8",
+    9330: "(dizi_al(p.at_n, y) >= 0) ve (dizi_al(p.at_n, y) != n)",
     9847: "dizi_boyut(p.kes_fn) > 4096",
     15550: "derinlik > 16",
     15844: "p.ea_derinlik >= 32",
+    15920: "p.k_derin >= 8",
     16332: "p.ds_n - taban >= 64",
     16640: "der > 24",
     17136: "dr > 64",
@@ -47,6 +49,18 @@ def metin(ad, n):
             b += f"sabit A{i}: tam32 = {deger};\n"
         b += f"gerçekzamanlı işlev f() -> tam32 {{ ver A{n-1}; }}"
         m = "ver f();"
+    elif ad == "alıcı":
+        b = "yapı A { x: tam32; } yapı B { x: A; } işlev f(a: B) -> tam32 {\n"
+        b += "".join(f"değişken y{i} = a.x.x;\n" for i in range(n)) + "ver 0; }"
+    elif ad == "uç":
+        # Sonraki blokta aynı adı bu kez kanal olarak bağla.
+        m = "değişken k0: kanal<tam32> = kanal_oluştur(2);\n"
+        for i in range(n):
+            m += "eğer doğru { "
+            if i:
+                m += f"değişken k{i}: kanal<tam32> = kanal_oluştur(2); "
+            m += f"değişken k{i+1}: gönderen<tam32> = gönderen(k{i}); }}\n"
+        m += "ver 0;"
     elif ad == "yerel":
         b = "işlev f() -> tam32 {" + "".join(f"değişken x{i}: tam32 = 0;" for i in range(n)) + "ver 0; }"
         m = "ver f();"
@@ -135,7 +149,7 @@ def ana():
             ("mono", 9, 7126), ("sarma", 6, 5407), ("metin", 9, 5370),
             ("somut", 4097, 9847), ("varyant", 257, None), ("sabit", 33, 37472),
             ("çevrim", 34, 37530), ("yol", 9, 4656), ("seç", 9, 4677), ("yıldız", 17, 4693),
-            ("tip", 8, 35991),
+            ("tip", 8, 35991), ("uç", 9, 15920), ("alıcı", 257, 9330),
         ]:
             for boy in (n-1, n):
                 with TemporaryDirectory(dir=d) as alt:
