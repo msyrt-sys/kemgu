@@ -367,6 +367,106 @@ kaydet("sanal", sanal, "it 7 kopya çarp it 3 çıkar", "it -1000000", "it 0"+" 
        "it 3 ekle", "iki sayı gerekli")
 
 
+def desen(s):
+    p, t = s.split("|")
+    return "evet" if re.fullmatch(p, t) else "hayır"
+
+
+kaydet("desen", desen, "ab*c?|abbb", "a*|", "a*b.?|"+"a"*2400+"bzz", "*a|a", "eksik atom")
+
+
+def şablon(s):
+    t, *alan = s.split("|")
+    return t.format_map(dict(x.split("=") for x in alan))
+
+
+kaydet("sablon", şablon, "Merhaba {ad}!|ad=İpek", "{x}{x}|x={y}",
+       "{ad} {no} "*220+"|ad=Eylül|no=7", "{kent}|ad=Ali", "eksik alan kent")
+
+
+def düz(s):
+    t = re.sub(r"^(?:#{1,6}|-|>) ", "", s, flags=re.M)
+    t = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", t)
+    return re.sub(r"(`|\*\*?)((?:(?!\1).)+)\1", r"\2", t)
+
+
+kaydet("duz", düz, "# Merhaba **dünya**\n- [kılavuz](kitap)", "`*aynı*`",
+       "> *bir* **iki** [üç](ad)\n"*160, "[eksik](a", "bağlantı açık")
+
+
+def pgm(s):
+    _, w, h, üst, *p = s.split()
+    d = list(zip(*[iter(p)]*int(w), strict=True))
+    return satır(["P2", h, w, üst, *(int(üst)-int(x) for r in zip(*reversed(d)) for x in r)])
+
+
+kaydet("pgm", pgm, "P2 3 2 9 0 1 2 4 5 6", "P2  1 1 255 255",
+       "P2 32 48 255 "+satır(i%256 for i in range(1536)), "P2 2 1 9 4", "piksel sayısı")
+
+
+def ses(s):
+    k, *d = sayılar(s)
+    a = [min(32767, max(-32768, math.trunc(k*n/100))) for n in d]
+    return liste(math.trunc((x+2*y+z)/4) for x, y, z in zip([a[0]]+a, a, a[1:]+[a[-1]]))
+
+
+kaydet("ses", ses, "125,100,200,-500,600", "200,-32768,32767",
+       "171,"+liste((i*991)%65536-32768 for i in range(1250)), "801,1", "kazanç 0..800")
+
+
+def rapor(s):
+    d = sorted(sayılar(s))
+    q = [d[(len(d)-1)*k//4] for k in range(5)]
+    eşik = (q[3]-q[1])*1.5
+    return satır([*q, sum(d), sum(not q[1]-eşik <= x <= q[3]+eşik for x in d)])
+
+
+kaydet("rapor", rapor, "4,8,8,9,30", "-23", liste(9999999-i%257 for i in range(2500)),
+       "1,a", "geçersiz alan 2")
+
+
+def havuz(s):
+    # Eratosten benzeri taramayla tüm sayılara aynı anda bölen say.
+    d = sayılar(s)
+    üst = max(d)+1
+    adet = [0]*üst
+    for k in range(1, üst):
+        for i in range(k, üst, k):
+            adet[i] += 1
+    return satır([sum(adet[x] == 2 for x in d), sum(adet[x] for x in d)])
+
+
+kaydet("havuz", havuz, "1,2,3,4,5,6", "2", liste(range(1, 1801)), "1,0", "geçersiz alan 2")
+
+
+def kap(s):
+    n, *d = sayılar(s)
+    return liste(collections.deque(d, maxlen=n))
+
+
+kaydet("kap", kap, "2,1,9999999999,3", "1,-9223372036854775808",
+       "128,"+liste(2**40+i for i in range(800)), "0,3", "kapasite 1..256 ve veri gerekli")
+
+
+def çiz(s):
+    tür, *d = s.split(",")
+    n, m = int(d[0]), int(d[-1])
+    if tür == "E":
+        return m
+    return "\n".join(("#"*(i+1)).ljust(n, ".") if tür == "Ü" else "#"*n for i in range(m))
+
+
+kaydet("ciz", çiz, "Ü,4", "E,7,3", "D,80,40", "K,0", "boyut 1..100")
+
+
+def dönüştür(s):
+    return json.dumps(list(csv.DictReader(s.split("|"))), ensure_ascii=False, separators=(",", ":"))
+
+
+kaydet("csv", dönüştür, 'ad,kent|"Ece, A.",İzmir|Can,Van', 'x,y|"a""b",c\\d',
+       "sıra,ad"+"".join(f"|{i},Ayşe" for i in range(200)), "a,b|1", "sütun sayısı")
+
+
 if __name__ == "__main__":
     for ad, veri in örnekler.items():
         yol = KÖK / ad / "ornek.json"

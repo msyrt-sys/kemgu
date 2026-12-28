@@ -18,3 +18,24 @@ stok	53	L013	benim hatam	değişken satırlar: Dizi<metin> = [tam_metin(kâr)];	
 stok	68	L013	benim hatam	değişken kâr: tam64 = 0;	beklenmeyen karakter
 stok	88	L013	benim hatam	kâr = kâr + sat(depo, k, -n, f);	beklenmeyen karakter
 stok	92	L013	benim hatam	ver tamam(göster(depo, kâr));	beklenmeyen karakter
+ciz/model	3	P051	belge eksik ya da yanıltıcı	genel özellik Çizilebilir {	'genel' sonrasi tanim bekleniyor
+ciz	3	T040	tanı iletisi anlaşılmaz	kullan test::ornekler::gunluk122::ciz::model::*;	kullan: modul yuklenemedi
+ciz	6	T007	tanı iletisi anlaşılmaz	değişken satırlar: Dizi<metin> = dizi_olustur(şekil.boy());	alan erisimi yapi tipi gerek
+ciz	17	T007	tanı iletisi anlaşılmaz	iken y<şekil.boy() {	alan erisimi yapi tipi gerek
+ciz	20	T007	tanı iletisi anlaşılmaz	iken i<şekil.en() {	alan erisimi yapi tipi gerek
+ciz	21	T007	tanı iletisi anlaşılmaz	sıra = metin_birlestir(sıra, renk(şekil.içinde(i, y)));	alan erisimi yapi tipi gerek
+ciz	38	T002	tanı iletisi anlaşılmaz	ver çiz(Kare {a: a});	tanimsiz sembol
+ciz	41	T002	tanı iletisi anlaşılmaz	ver çiz(Üçgen {a: a});	tanimsiz sembol
+ciz	45	T002	tanı iletisi anlaşılmaz	ver çiz(Dikdörtgen {w: a, h: oku(d[2])});	tanimsiz sembol
+ciz	5	T031	tanı iletisi anlaşılmaz	işlev çiz<T: Çizilebilir>(şekil: T) -> sonuç<metin, metin> {	bilinmeyen ozellik (bound olarak)
+kap/model	10	P010	belge eksik ya da yanıltıcı	ver Halka<T> {veri: d, baş: doldur(1, 0), sınır: n};	ifade bekleniyor
+kap	3	T040	tanı iletisi anlaşılmaz	kullan test::ornekler::gunluk122::kap::model::*;	kullan: modul yuklenemedi
+kap	13	T002	tanı iletisi anlaşılmaz	değişken a = kur(d, n);	tanimsiz sembol
+kap	14	T002	tanı iletisi anlaşılmaz	değişken b = kur(m, n);	tanimsiz sembol
+kap	21	T002	tanı iletisi anlaşılmaz	ekle(a, x);	tanimsiz sembol
+kap	22	T002	tanı iletisi anlaşılmaz	ekle(b, tam_metin(x));	tanimsiz sembol
+kap	28	T002	tanı iletisi anlaşılmaz	eşleş al(a, j) {	tanimsiz sembol
+kap	33	T002	tanı iletisi anlaşılmaz	eşleş al(b, j) {	tanimsiz sembol
+kap	38	T002	tanı iletisi anlaşılmaz	eğer değil metin_esit(t, tam_metin(y)) {	tanimsiz sembol
+kap	41	T002	tanı iletisi anlaşılmaz	dizi_ekle(yanıt, t);	tanimsiz sembol
+kap	40	P220	benim hatam	değer(t) eğer metin_esit(t, tam_metin(y)) => {	esles kolunda '=>' bekleniyor

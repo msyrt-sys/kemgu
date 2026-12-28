@@ -1,0 +1,180 @@
+// Başlıklı CSV verisini JSON nesne dizisine çevir. Kayıt ayracı |.
+kullan test::ornekler::gunluk122::ortak::*;
+
+çeşit Satır {
+    Alanlar(Dizi<metin>), Bozuk
+}
+
+yapı Kayıt {
+    satır: Satır;
+}
+
+işlev çöz(s: metin) -> Satır {
+    değişken i = 0;
+    değişken d: Dizi<metin> = dizi_olustur(8);
+    değişken t = "";
+    değişken iç = yanlış;
+    değişken kapalı = yanlış;
+    iken i<metin_uzunluk(s) {
+        değişken c = bayt(s, i);
+        eğer iç {
+            eğer c == 34 {
+                eğer i + 1<metin_uzunluk(s) ve bayt(s, i + 1) == 34 {
+                    t = metin_birlestir(t, kod_metin(34));
+                    i = i + 1;
+                } değilse {
+                    iç = yanlış;
+                    kapalı = doğru;
+                }
+            } değilse {
+                t = metin_birlestir(t, metin_kes(s, i, 1));
+            }
+        } değilse eğer c == 44 {
+            dizi_ekle(d, t);
+            t = "";
+            kapalı = yanlış;
+        } değilse eğer kapalı {
+            ver Satır::Bozuk;
+        } değilse eğer c == 34 {
+            eğer metin_uzunluk(t) != 0 {
+                ver Satır::Bozuk;
+            }
+            iç = doğru;
+        } değilse {
+            t = metin_birlestir(t, metin_kes(s, i, 1));
+        }
+        i = i + 1;
+    }
+    eğer iç {
+        ver Satır::Bozuk;
+    }
+    dizi_ekle(d, t);
+    ver Satır::Alanlar(d);
+}
+
+işlev json(s: metin) -> metin {
+    değişken q = kod_metin(34);
+    değişken b = kod_metin(92);
+    değişken x = metin_yer_degistir(s, b, metin_birlestir(b, b));
+    değişken y = metin_yer_degistir(x, q, metin_birlestir(b, q));
+    ver metin_birlestir(q, metin_birlestir(y, q));
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    değişken i = 0;
+    iken i<metin_uzunluk(s) {
+        eğer bayt(s, i)<32 {
+            ver hata("denetim baytı");
+        }
+        i = i + 1;
+    }
+    değişken d = böl(s, 124);
+    değişken anahtar: Dizi<metin> = dizi_olustur(8);
+    değişken nesneler: Dizi<metin> = dizi_olustur(8);
+    değişken sıra = 0;
+    için sat: d {
+        değişken k = Kayıt {satır: çöz(sat)};
+        eşleş k.satır {
+            Satır::Bozuk => {
+                ver hata("tırnak hatalı");
+            }
+            Satır::Alanlar(p) => {
+                eğer sıra == 0 {
+                    için a: p {
+                        eğer metin_uzunluk(a) == 0 {
+                            ver hata("boş başlık");
+                        }
+                        için eski: anahtar {
+                            eğer metin_esit(eski, json(a)) {
+                                ver hata("çift başlık");
+                            }
+                        }
+                        dizi_ekle(anahtar, json(a));
+                    }
+                } değilse {
+                    eğer dizi_boyut(p) != dizi_boyut(anahtar) {
+                        ver hata("sütun sayısı");
+                    }
+                    değişken alanlar: Dizi<metin> = dizi_olustur(dizi_boyut(p));
+                    değişken j = 0;
+                    iken j<dizi_boyut(p) {
+                        dizi_ekle(alanlar, metin_birlestir(anahtar[j], metin_birlestir(":", json(p[j]))));
+                        j = j + 1;
+                    }
+                    dizi_ekle(nesneler, metin_birlestir("{", metin_birlestir(birleştir(alanlar, ","), "}")));
+                }
+            }
+        }
+        sıra = sıra + 1;
+    }
+    ver tamam(metin_birlestir("[", metin_birlestir(birleştir(nesneler, ","), "]")));
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+        }
+    }
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "ad,kent|Ali,İzmir|Ece,Van");
+    örnek("Tek sütun", "ad|Çiğdem");
+    örnek("İki satır", "kod|B|C");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("Başlıklı CSV verisini JSON nesne dizisine çevir. Kayıt ayracı |.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("ad,kent|Ali,İzmir|Ece,Van");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek)>32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("ad,kent|Ali,İzmir|Ece,Van");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

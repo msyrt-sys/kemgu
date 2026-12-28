@@ -1,11 +1,11 @@
 // Boyut ve genişletilmiş matris. Çözümü binde bir birimlerle yaz.
 kullan test::ornekler::gunluk122::ortak::*;
 
-// Her kaydı işleme almadan önce sayıları ve sütun sayısını doğrula.
+// Her kaydı işleme almadan önce sayı aralığını doğrula.
 işlev ayrıştır(s: metin) -> sonuç<Dizi<tam32>, metin> {
     değişken alanlar = böl(s, 44);
-    eğer dizi_boyut(alanlar) % 1 != 0 {
-        ver hata("eksik kayıt");
+    eğer metin_uzunluk(s) == 0 {
+        ver hata("sayı dizisi boş");
     }
     değişken sayılar: Dizi<tam32> = dizi_olustur(dizi_boyut(alanlar));
     değişken i = 0;

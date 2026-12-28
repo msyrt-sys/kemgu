@@ -1,0 +1,22 @@
+{
+  "olağan": [
+    "Merhaba {ad}!|ad=İpek",
+    0,
+    "Merhaba İpek!\n"
+  ],
+  "uç": [
+    "{x}{x}|x={y}",
+    0,
+    "{y}{y}\n"
+  ],
+  "büyük": [
+    "{ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} {ad} {no} |ad=Eylül|no=7",
+    0,
+    "Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 Eylül 7 \n"
+  ],
+  "bozuk": [
+    "{kent}|ad=Ali",
+    2,
+    "Hata: eksik alan kent\n"
+  ]
+}

@@ -1,0 +1,31 @@
+kullan test::ornekler::gunluk122::ortak::*;
+
+genel yapı Halka<T> {
+    genel veri: Dizi<T>;
+    genel baş: Dizi<tam32>;
+    genel sınır: tam32;
+}
+
+// Baş göstergesi dolunca en eski öğe yeni öğeye yer açar.
+// Çağıran boş bir dizi ve pozitif sınır verir.
+genel işlev kur<T>(d: Dizi<T>, n: tam32) -> Halka<T> {
+    ver Halka {veri: d, baş: doldur(1, 0), sınır: n};
+}
+
+genel işlev ekle<T>(h: Halka<T>, x: T) {
+    eğer dizi_boyut(h.veri)<h.sınır {
+        dizi_ekle(h.veri, x);
+    } değilse {
+        değişken k = h.baş[0];
+        dizi_yaz(h.veri, k, x);
+        dizi_yaz(h.baş, 0, (k + 1) % h.sınır);
+    }
+}
+
+genel işlev al<T>(h: Halka<T>, i: tam32) -> seçimlik<T> {
+    eğer i<0 veya i >= dizi_boyut(h.veri) {
+        ver hiç;
+    }
+    değişken k = (h.baş[0] + i) % h.sınır;
+    ver değer(h.veri[k]);
+}

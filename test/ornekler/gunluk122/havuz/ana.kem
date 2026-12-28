@@ -1,0 +1,172 @@
+// İki işçiye pozitif sayılar gönder. Asal adedi ve bölen sayıları toplamını yaz.
+kullan test::ornekler::gunluk122::ortak::*;
+
+// Her kaydı işleme almadan önce sayı aralığını doğrula.
+işlev ayrıştır(s: metin) -> sonuç<Dizi<tam32>, metin> {
+    değişken alanlar = böl(s, 44);
+    eğer metin_uzunluk(s) == 0 {
+        ver hata("sayı dizisi boş");
+    }
+    değişken sayılar: Dizi<tam32> = dizi_olustur(dizi_boyut(alanlar));
+    değişken i = 0;
+    için parça: alanlar {
+        değişken t = metin_kirp(parça);
+        eğer değil aralık(t, 1, 1000000) {
+            ver hata(metin_birlestir("geçersiz alan ", sayı(i + 1)));
+        }
+        dizi_ekle(sayılar, oku(t));
+        i = i + 1;
+    }
+    ver tamam(sayılar);
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    eşleş ayrıştır(s) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(d) => {
+            ver hesapla(d);
+        }
+    }
+}
+
+işlev bölenler(n: tam32) -> tam32 {
+    değişken k = 1;
+    değişken adet = 0;
+    iken k * k <= n {
+        eğer n % k == 0 {
+            eğer k * k == n {
+                adet = adet + 1;
+            } değilse {
+                adet = adet + 2;
+            }
+        }
+        k = k + 1;
+    }
+    ver adet;
+}
+
+işlev işçi(iş: kanal<tam32>, yanıt: kanal<tam32>) -> tam32 {
+    değişken n = kanal_al(iş);
+    değişken adet = 0;
+    iken n != 0 {
+        kanal_gönder(yanıt, bölenler(n));
+        adet = adet + 1;
+        n = kanal_al(iş);
+    }
+    ver adet;
+}
+
+işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    // Tam kapasite sayesinde üretici sonuç toplamadan önce işleri bitirebilir.
+    değişken iş: kanal<tam32> = kanal_oluştur(dizi_boyut(d) + 2);
+    değişken yanıt: kanal<tam32> = kanal_oluştur(dizi_boyut(d));
+    eşleş görev_başlat(|| işçi(iş, yanıt)) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(birinci) => {
+            eşleş görev_başlat(|| işçi(iş, yanıt)) {
+                hata(neden) => {
+                    kanal_gönder(iş, 0);
+                    değişken biten = görev_birleştir(birinci);
+                    ver hata(neden);
+                }
+                tamam(ikinci) => {
+                    için x: d {
+                        kanal_gönder(iş, x);
+                    }
+                    kanal_gönder(iş, 0);
+                    kanal_gönder(iş, 0);
+                    değişken toplam = 0;
+                    değişken asal = 0;
+                    değişken i = 0;
+                    iken i<dizi_boyut(d) {
+                        değişken k = kanal_al(yanıt);
+                        eğer k == 2 {
+                            asal = asal + 1;
+                        }
+                        toplam = toplam + k;
+                        i = i + 1;
+                    }
+                    değişken a = görev_birleştir(birinci);
+                    değişken b = görev_birleştir(ikinci);
+                    eğer a + b != dizi_boyut(d) {
+                        ver hata("eksik iş");
+                    }
+                    ver tamam(metin_birlestir(sayı(asal), metin_birlestir(" ", sayı(toplam))));
+                }
+            }
+        }
+    }
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+        }
+    }
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "1,2,3,4,5,6");
+    örnek("Tek iş", "2");
+    örnek("Aralık", "7,11,13,17");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("İki işçiye pozitif sayılar gönder. Asal adedi ve bölen sayıları toplamını yaz.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("1,2,3,4,5,6");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek)>32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("1,2,3,4,5,6");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

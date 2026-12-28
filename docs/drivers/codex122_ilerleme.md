@@ -23,3 +23,13 @@ bozma yakalandı. Sonuç 10/10. Huffman'da ilk yazdığım yardımcı, normal
 yerleşik `yazdir_metin` adını gölgeledi. Bu nedenle tanı ve çıktı yoktu.
 Adını `frekans` yaptım (DT-YER-001). Derleme hatası olmadığı için TSV'ye
 eklemedim.
+
+## A · Son on program
+
+16.27 · Desen, şablon, düz metin, PGM, PCM, rapor, iş havuzu, genel kap,
+çizim ve CSV. 30 program 240/240 (36,63 sn). Son grubun 10 davranış
+değişikliği yakalandı. Rapor, kap ve çizim kendi model modülünü içeriyor.
+Program başına ana dosya ile varsa özel model sayıldı, ortak modül hariç.
+Kapanış döndüren işlev ses örneğinde, özellik sınırı ve kapanış çizimde,
+yapı içinde çeşit içinde dizi CSV'de. Desen koşulu denemesi P220 verdi,
+koşulu eşleşme kolunun içine taşıdım.
