@@ -7235,3 +7235,7 @@
   `tekkez_olustur(f)` içine konan lineer kapanış da tek çağrılık kalır (`u = kullan(t); u() + u()` L002).
   Ölçü (D-1370…D-1378): izlenen 5172 dosyada `--checkdump` bir dosyada (`tc158_03`: RT005 → RT004), `--llvm` 12 dosyada (kaçan `bölge_al` sınaması) değişti, geçerli → ret 0. Kendini derleme sabit noktası, tohum derleyicisi, inceleme 591/591, garanti 25531 sargı, modül çifti 1131 program, kural korpusu, bozma taraması (17982) yeşil.
   Taban eksiği de kapandı: D-1340'ın iki cümlesi `cumle.tsv`de yoktu (`dt129.py`ye iki örnek).
+- 2026-12-29 D-1386 (HIZ, H0; dalga 138, derleyiciyi doğrudan değiştiren ilk Codex dalgası): denetim arşivi birleşik ayrıştırmadan önce bırakılır. Kabuk
+  `--llvm` tepe belleği G6'da 121 (130 öncesi) → 220 (130) → 109 MB, süre 1,04 → 0,88 → 0,87 sn; `--check` 92 → 119 → 98 MB, 0,64 → 0,52 → 0,52 sn.
+  5161 dosyada iki kipte bağımsız karşılaştırma: fark 0. `esikler.json`: `kabuk` 127000 → 117000, `kabuk_check` 92900 → 105200 KiB (paket 115 derleyicisi
+  113464 / 102112; +%3). `kabuk_check` hâlâ C derleyicisinin altında. Hızın bedeli bilerek kabul edildi.
