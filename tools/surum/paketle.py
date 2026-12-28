@@ -11,6 +11,7 @@ import tarfile
 import tempfile
 
 from derle import KOK, derle
+from tarama import tara
 
 LISTE = KOK / "tools/surum/icerik.tsv"
 
@@ -48,6 +49,7 @@ def arsiv(yol, kok, paket):
         with tarfile.open(fileobj=gz, mode="w", format=tarfile.USTAR_FORMAT) as tar:
             for ad, (kip, veri) in sorted(paket.items()):
                 bilgi = tarfile.TarInfo(f"{kok}/{ad}")
+                tara(bilgi.name, veri)
                 bilgi.mode = kip
                 bilgi.size = len(veri)
                 tar.addfile(bilgi, io.BytesIO(veri))

@@ -5,3 +5,4 @@ Koşumda en çok iki make işi, bir QEMU ve derleme başında en az 10 GiB kulla
 Tam takım ve yayımlama entegrasyona bırakıldı.
 
 - A1 · 02.42 · Tek içerik listesi, iki arşiv, yerel tohumdan gelen konak derleyicisi, çalışma zamanı ve ayrı dizinlerde yeniden kurulan sistem imajları. Liste denemesinde 84 dil ve 7 sistem üyesi, eksik ARM diski reddedildi. Gerçek arşiv sayıları sonraki eklerle aşağıda.
+- A2 · 02.44 · Tarama kullanıcı, ev, e-posta ve üç özel IPv4 aralığını reddetti. NUL sonlu LLVM sembollerinin birleşmesinden doğan sahte e-postayı ayırdım. USB'de gömülü kılavuzun üç sanal adresi gerçekten yakalandı. Yalnız özel yapım dizinindeki örneği aynı bayt boyunda TEST-NET-1 ile değiştirdim. Her paketlemede tohum bağlamayı yineleyen ilk ölçümü kestim, kök make'in güncel derleyicisini girdi alıyorum. İki konuk çekirdeği her seferinde ayrı dizinde derleniyor.

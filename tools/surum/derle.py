@@ -30,9 +30,21 @@ def derle(dizin):
         shutil.copyfile(KOK / "build/kemgu", dizin / "build/kemgu")
         (dizin / "build/kemgu").chmod(0o755)
     # Çekirdekler ve çalışma zamanı her paketlemede baştan kurulur.
-    for ad in ("Makefile", "boot", "linker", "runtime", "tohum", "tools",
+    for ad in ("Makefile", "linker", "runtime", "tohum", "tools",
                "test", "tests", "drivers", "stdlib", "kütüphane"):
         (dizin / ad).symlink_to(KOK / ad)
+    # Çekirdeğin gömdüğü kılavuzdaki sanal ağ örneğini TEST-NET-1 ile
+    # değiştir. Dizin bayt ofsetlerini ve depodaki kaynağı aynen koru.
+    (dizin / "boot").mkdir()
+    for yol in (KOK / "boot").iterdir():
+        if yol.name != "kilavuz.dat":
+            (dizin / "boot" / yol.name).symlink_to(yol)
+    kilavuz = (KOK / "boot/kilavuz.dat").read_bytes()
+    eski = b"   `10.0.2.42/24 10.0.2.2 10.0.2.3`"
+    yeni = b" `192.0.2.4/24 192.0.2.1 192.0.2.2`"
+    if len(eski) != len(yeni):
+        raise ValueError("Kılavuz örneğinin boyu değişti")
+    (dizin / "boot/kilavuz.dat").write_bytes(kilavuz.replace(eski, yeni))
     ortam = {k: os.environ[k] for k in ("PATH", "HOME") if k in os.environ}
     ortam.update(LC_ALL="C.UTF-8", PYTHONDONTWRITEBYTECODE="1", SOURCE_DATE_EPOCH="0",
                  KEMGU_CEKIRDEK_ONBELLEK="0", DEBUGINFOD_URLS="")
