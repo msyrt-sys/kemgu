@@ -33,3 +33,8 @@ tahliye, x86_heap_bagla ve `--check --mimari x86_64-none --tahliye` ile birleşi
 - 17.32 · C7 · Kitap mevcut iletileri anlatıyor. İlk düzyazı denetiminde derste
   sınanmayan üç kod adı reddedildi. Yükleme durumunu bugünkü iletiyle açıkladım.
   15 olumlu, 15 ret, 141 açıklamalı standart kütüphane örneği geçti.
+- 17.42 · C7 ek denetim · Kitabın 13 birim testinden test_tani_sikligi tabandaki
+  LR002 başlığını reddetti. LR002 örneklerini 05-tekkez dersine taşıdım ve ilk
+  yirmideki T007 için sayıdan alan okuma örneği ekledim. İki kitap tarifini
+  doğrudan çalıştırdım. ornek_test.py 13/13, ornek_denetle.py 107 koşum,
+  32 ret, sıfır parça ve 141 açıklamalı örnek geçti.

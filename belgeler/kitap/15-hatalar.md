@@ -1,6 +1,6 @@
 # Sık yapılan hatalar
 
-Bu on beş kod, derleyicinin kendi testlerinde en sık görülenlerdir. Gerçek kullanıcı sıklığı ölçülmedi. Aynı kodun diğer nedenleri için [tanı dizinine](tani-dizini.md) bak.
+Bu on beş kod, derleyicinin tip denetimi testlerinde en sık görülen yirmi kod arasından seçildi. Gerçek kullanıcı sıklığı ölçülmedi. Aynı kodun diğer nedenleri için [tanı dizinine](tani-dizini.md) bak.
 
 ## T001 · Atamada tip
 
@@ -367,30 +367,30 @@ işlev main() -> tam32 {
 3
 ```
 
-## LR002 · Yapıda doğrusal alan
+## T007 · Sayıdan alan okuma
 
-<!-- ret LR002 -->
+<!-- ret T007 -->
 ```kemgu
-// Alanın sahibinin de doğrusal olması gerekiyor.
-yapı K { r: tekkez<tam32>; }
 işlev main() -> tam32 {
+    değişken puan = 9;
+    yazdir_tam(puan.deger);
     ver 0;
 }
 ```
 
-Alan tek tüketim istiyorsa taşıyıcıyı da tek kullanımlık bildir.
+Noktanın solundaki değerin tipine bak. Burada `puan` bir sayıdır.
+`deger` adlı bir alanı yoktur. Sayıyı doğrudan yazdır.
 
 <!-- kos cikis=0 -->
 ```kemgu
-// Tek kullanımlık alan yalnız doğrusal yapıda taşınır.
-yapı tekkez K { r: tekkez<tam32>; }
 işlev main() -> tam32 {
-    yazdir_metin("tip hazır");
+    değişken puan = 9;
+    yazdir_tam(puan);
     ver 0;
 }
 ```
 ```cikti
-tip hazır
+9
 ```
 
 ## Alıştırma 1
