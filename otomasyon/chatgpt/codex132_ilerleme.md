@@ -38,3 +38,7 @@ yalnız bölüm ve teslim kapıları çalıştırılır. Ayrı bir ek havuz beli
   Normal giriş için _r yerine ortak _b kullanıldı. Böylece izin listesinde
   olmayan _r ELF'e taşınmadı. Kullanıcı ELF'i için ayrı tarif ve donanım
   FP etkin, üretim surec_elf.py değişmedi.
+- D8 · Hesap makinesi öncelik, parantez, eksi sayılar ve dört işlem.
+  Konak Python kâhini ve her iki ELF 200/200 satır, 2740/2740 bayt aynı.
+  Üç bozuk JSON ve beş bozuk ifade konakta rc=4, çıktı yok. Ortak kapı
+  üretim çekirdeği hazırlığından sonra 33,36 saniye (iki ELF çifti ve QEMU).

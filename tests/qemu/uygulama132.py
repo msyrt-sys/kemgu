@@ -61,6 +61,14 @@ def karsilastir(w, ad, girdi, beklenen):
     subprocess.run([exe, giris, sonuc], check=True)
     assert sonuc.read_bytes() == beklenen, (sonuc.read_bytes(), beklenen)
     print(ad, "Konak ve Python aynı", len(beklenen), flush=True)
+    hatalar = ([b'{"fiyat":1e999}', b'{"fiyat":true}', b'{}'] if ad == "json"
+               else [b"(3+4", b"3/0", b"2+4x", b"1..5", b"1+"])
+    for veri in hatalar:
+        giris.write_bytes(veri)
+        sonuc.unlink(missing_ok=True)
+        r = subprocess.run([exe, giris, sonuc])
+        if r.returncode != 4 or sonuc.exists():
+            raise ValueError((veri, r.returncode))
     return {m: derle(w, ad, m).read_bytes() for m in ("x86_64-none", "arm64")}
 
 
@@ -121,6 +129,22 @@ def x86_kos(w, dosyalar):
     denetle(usb[1], dosyalar)
 
 
+def hesaplar():
+    # Her satırın beklenen değeri aynı işlem sırasıyla bağımsız hesaplanır.
+    satir, cikti = [], []
+    for i in range(50):
+        a, b, c = i+0.125, (i%11)+1.25, (i%7)+0.375
+        for s, x in [(f"({a}+{b})*{c}", (a+b)*c),
+                     (f"{a}+{b}*{c}", a+b*c),
+                     (f"(-{a}-{b})/({c}+0.5)", (-a-b)/(c+0.5)),
+                     (f"{a}/{b}-{c}*({a}-0.25)", a/b-c*(a-0.25))]:
+            satir.append(s)
+            cikti.append(next(y for n in range(15, 18)
+                              if float(y := format(x, f".{n}g")) == x))
+    assert len(set(satir)) == 200
+    return ("\n".join(satir)+"\n").encode(), ("\n".join(cikti)+"\n").encode()
+
+
 def kos():
     with TemporaryDirectory(dir="build", prefix="uyg132-") as td:
         w = Path(td).resolve()
@@ -132,7 +156,7 @@ def kos():
                                 UEFI_YALNIZ_DERLE="1", UEFI_KAYNAK="test/ornekler/kem_os_x86_kabuk.kem"))
         bas = monotonic()
         dosyalar = {}
-        for ad, girdi, beklenen in [("json", GIRDI, ornek())]:
+        for ad, girdi, beklenen in [("json", GIRDI, ornek()), ("hesap", *hesaplar())]:
             dosyalar[ad] = (girdi, beklenen, karsilastir(w, ad, girdi, beklenen))
         arm_kos(w, dosyalar)
         x86_kos(w, dosyalar)
