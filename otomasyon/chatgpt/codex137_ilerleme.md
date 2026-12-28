@@ -29,3 +29,10 @@ README ve kurulumdan doğrudan bağlantı verdim. Eski başvuru yolu
 konuk dizini ve kabuk yardımının kaynağı olarak kaldı. 137 belge
 envanteri ve bağlantılar geçti. İlk sayfa provasındaki USB imajında
 Terminal 1, Düzenle, Kaydet: ve Kaydedildi pikselleri ile dosya okuması geçti.
+
+## B3 · 23.07
+
+14 sayfa, en uzunu 174 sözcük. Altı uygulamada ekran kesitleri, ayrı
+hesap, ağ, saklama, ayarlar ve kapanış adımları, altı sorun. Türkçe
+büyük İ ile başlayan iki bağlantı ilk kontrolde düştü. Çapaları
+düzeltince 137 belgenin bağlantıları geçti. Donanıma yazılmadı.
