@@ -23,3 +23,8 @@ yalnız bölüm ve teslim kapıları çalıştırılır. Ayrı bir ek havuz beli
   2048+256 üs çevresi ve 6138 ondalık eşik girdisi. ASan/UBSan alt kümesi
   10000+10000 desen, 2500 metin ve aynı sınırlar. Fark yok.
   `python3 -B test/kesirli132/bozma.py` 9/9 rc=3, her değişim 1 kez.
+- B5 · Uzun koşumda 100000 çağrı başına süreç CPU saatiyle yazma
+  C/KEM 2974,5/953,4 ns, okuma 229,8/193,7 ns. Aynı konak ikilisinde
+  llvm-nm -S toplamı C 1516 bayt (dinamik libc hariç), KEM 5904 bayt.
+  Çekirdek farkı dosyada +7360 ve text +5872. Beş kat yavaşlama yok.
+  B sonrası seçici `test_tumu` istedi, son ek uyarınca başlatılmadı.
