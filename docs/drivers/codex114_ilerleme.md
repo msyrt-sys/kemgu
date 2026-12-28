@@ -49,3 +49,11 @@ python3 -B test/olcum/cpu114_rapor.py ~/te112_tumu_kopya.log build/olcum-114-*
 
 - 02.21–02.23, `~/sinirli.sh make -o selfhost/konak.kem -j3 -k --output-sync=target -f Makefile -f tests/drivers/Makefile.drivers calistir_uretilenler calistir_kapi_kayit calistir_kapi_kapsam calistir_belge_baglari calistir_paylasim_denetimi calistir_editor_gramer calistir_chatgpt_kopru lint` geçti. 910 farklı kapı, 94 gerekçeli istisna. Gramer 4299 kaynakta 2622794 karşılaştırma, sıfır fark. Köprü kart ve 322 testi geçti.
 - Son tablolar ek havuzdan ve kapanış birleşiminden sonra ayrı commit'e bırakıldı. Entegrasyon takımları koşulmadı.
+
+## E — Ek havuz
+
+- 01.39–01.52 altı konak kapısı, 02.24–02.49 kalan 45 hedef. Önceki ölçümlerdeki 9 ek hedefle birlikte 60/60 ölçüldü, 59/60 rc=0. 74'te süre kararı çıkmadı. Yalnız yerel QEMU ve 127.0.0.1 ile çalışan kabul provası kullanıldı. Donanıma bağlantı yok. Disk ve sürücü üst hedefleri ayrı, -j1 çağrılarında ölçüldü.
+- 02.49–02.50, SMP paralel ve AP için tabandaki iki Makefile tarifi ile tekli ELF döngüsünü build altında yeniden oynattım. Elde edilen karşılaştırma ek taban dosyasında. Geçerli tekli CLI ile aynı sıcak önbellek kullanıldı.
+- 02.50–02.51, `~/sinirli.sh python3 -B -X utf8 tools/altin/sonuc.py --derleyici build/codegen --yenile --isci 2` yalnız farkı bastı. Geçici build kopyasında yalnız uyuşmayan kaynak özeti değişince `tests/altin/sonuc_test.py` içindeki 5 üyelik/kaynak ve 7 sonuç bozması yakalandı. Asıl ek kapının hatası korunuyor.
+- 02.52, `git fetch origin` ve `git merge --no-edit origin/main` sonucu zaten güncel (d1728817). `origin/entegre/114` uzakta yok. Görev tabanının main'e göre 111 yolu (LOOP.md ve üç stdlib yolu dahil) bu çalışmadan önce gelmişti. Görev dosyası ve bu yollar değiştirilmedi. Kendi kapsam karşılaştırmam `git diff --name-only bcad1bfd HEAD`.
+- 02.52–03.11, `make -j3 test_secili TABAN=bcad1bfd` geçti. 25 seçili hedefte ARM beş sabotajın tamamını KVM dahil 4/4, x86 3/3 yakaladı.

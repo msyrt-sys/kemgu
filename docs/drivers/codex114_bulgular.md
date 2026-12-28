@@ -41,9 +41,11 @@
 | 38. `calistir_arm_girdi89` | 45,581 / 93,804 | 48,163 / 96,076 | Tarif korundu |
 | 39. `calistir_arm_surucu_ssh` | 69,784 / 79,368 | 102,221 / 111,653 | Tarif korundu |
 | 40. `calistir_bm_x86_saglamlik` | 41,325 / 76,507 | 46,753 / 64,543 | Toplu ELF denetimi |
+| 47. `calistir_bm_x86_smp_paralel` | 62,620 / 69,081 | 77,031 / 87,843 | Toplu ELF denetimi |
 | 53. `calistir_bm_arm_gorev_bellek` | 106,971 / 157,521 | 59,599 / 69,653 | Ortak IR küçültme |
 | 54. `calistir_bm_x86_disk_hata` | 66,451 / 106,095 | 50,353 / 69,176 | Toplu ELF denetimi |
 | 57. `calistir_bm_x86_klavye16` | 209,519 / 297,607 | 204,880 / 246,200 | Toplu ELF denetimi |
+| 64. `calistir_bm_x86_smp_ap` | 27,910 / 33,965 | 26,343 / 31,283 | Toplu ELF denetimi |
 | 65. `calistir_bm_x86_program15` | 48,563 / 80,846 | 38,751 / 48,054 | Toplu ELF denetimi |
 | 70. `calistir_bm_x86_pci16` | 50,343 / 73,404 | 38,038 / 45,326 | Toplu ELF denetimi |
 | 73. `calistir_arm_smp_surec` | 37,903 / 50,491 | 8,863 / 9,196 | Küçük konuk IR’si, -O2 |
@@ -74,3 +76,17 @@
 ## Yinelenen denetim
 
 `tests/qemu/surec_kahin.py:383–390` içindeki `diskleri_koru`, 413. satırda boot bağlamının dışındadır. Konuk kapandıktan sonra finally kolunda NVMe/SATA ve ESP özetlerini denetler. Aynı girdiler başarılı çıkışta 510–511. satırlarda tekrar okunur. Örneğin `calistir_bm_x86_surec` ve `calistir_bm_x86_ekran_fare_bolum_ps2` bu yolu kullanır. Hata halinde çalışan ilk karşılaştırma ayrıca gereklidir. İki denetimi de korudum. Karar Claude'a ait.
+
+## 41–100 ve disk kullanımı
+
+[Ek ölçüm](codex114_ek_sonra.tsv) 60 hedefi içeriyor. Yeni toplu ELF yoluna veya küçük çekirdek yoluna giren 14 ek hedef için [taban](codex114_ek_taban.tsv) da ölçüldü. Ayrıca 93. sıradaki ortak ARM önkoşulu tabloda. 14 hedefin CPU toplamı 876,594 → 592,335 sn (%32,43 düşüş). Diğer ek kapılara önce değeri uydurulmadı. 47 ve 64 için ilk tarif eski çağrı döngüsüyle sonradan tekrar oynatıldı. Isınmış tekli ELF ve toplu ELF yolu karşılaştırıldı. Her iki kapıda da dörder QEMU, AP tarafında 2/4/8 CPU ve dört CPU'lu kabuk aynı kaldı.
+
+Başarılı ARM ağ koşumundan sonra `build/arm_ag` 129 MiB yerine 4 KiB. Çalışma dizini başarısız olursa tanı dosyaları kalır. Bir sonraki kapıya eski geçici derleme taşınmaz.
+
+Eşdeğer yazım ve anotasyon sırasıyla 3712 ve 2498 kez clang çalıştırdı. İki kapı da 606 kaynak kullandı. 3142 ve 1928 varyantta hata yok. 16 küçük bağlantının CPU maliyeti varsayılan 2,042 ve 2,446 sn, integrated-cc1 2,471 sn, tek iş parçacıklı lld 2,724 sn, ikisi birlikte 2,620 sn. Bu seçenekler uygulanmadı.
+
+### Açık doğrulamalar
+
+- 74. kapının iki işlevsel koşusu geçti. Açılış medyanları ilkinde 655,8 / 567,6 ms, ikincisinde 464,5 / 392,6 ms (konak / konuk). İkisinde de çekişme=4 nedeniyle kâhin OLCULEMEDI dedi. 650 ms sınırı hakkında karar yok.
+- 86. kapı `calistir_altin_sonuc` kırmızı. `bcad1bfd` tabanında da aynı olan `test/altin/sonuc.tsv` satır 3290, `test/ornekler/kem_os_x86_kabuk.kem` için ee2eeed8 sürümünün 2a5647cd331b4308… özetini bekliyor. Güncel özet 3a18bfde1199e0af… ve sonuç yine ret 1. Yazmadan yenileme 3330 satırda yalnız bu özeti farklı buldu. Kapsam dışı altın tablo korunuyor. Entegrasyon sırasında bu tek satırın yenilenmesi gerekiyor.
+- Windows makinesi kullanılmadı. Windows tekli ELF yolunu koruyor. Ölçüm aracı isteğe bağlı ve Linux'a özel. Yeni derleyici kusuru gözlenmedi.

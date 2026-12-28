@@ -1,7 +1,9 @@
 sira	kapi	rc	cpu_sn	duvar_sn	kaynak_sn	ir_sn	clang_sn	bag_sn	imaj_sn	qemu_sn	denetim_sn	cekirdek	tekrar_ir	qemu_adet
+47	calistir_bm_x86_smp_paralel	0	62.620	69.081	0.224	0.000	0.796	0.049	0.013	58.659	2.878	0	0	4
 53	calistir_bm_arm_gorev_bellek	0	106.971	157.521	2.303	7.306	65.915	2.883	0.000	23.214	5.350	7	0	28
 54	calistir_bm_x86_disk_hata	0	66.451	106.095	0.346	0.022	1.474	4.810	0.046	42.473	17.281	0	0	6
 57	calistir_bm_x86_klavye16	0	209.519	297.607	0.304	0.000	0.819	4.489	0.051	185.608	18.248	0	0	4
+64	calistir_bm_x86_smp_ap	0	27.910	33.965	0.270	0.000	1.229	2.353	0.167	16.376	7.515	0	0	4
 65	calistir_bm_x86_program15	0	48.563	80.846	0.229	0.068	1.404	4.214	0.088	28.418	14.141	0	0	4
 70	calistir_bm_x86_pci16	0	50.343	73.404	0.256	0.012	1.399	4.796	0.040	30.367	13.474	0	0	4
 73	calistir_arm_smp_surec	0	37.903	50.491	0.300	1.044	33.598	0.291	0.000	2.155	0.515	1	0	3
@@ -11,4 +13,4 @@ sira	kapi	rc	cpu_sn	duvar_sn	kaynak_sn	ir_sn	clang_sn	bag_sn	imaj_sn	qemu_sn	den
 78	calistir_arm_bag_nesli	0	42.266	55.068	0.229	0.911	39.560	0.240	0.000	0.508	0.819	1	0	2
 84	calistir_arm_smp_bellek	0	48.830	59.057	0.364	1.401	38.067	0.564	0.000	7.825	0.608	1	0	4
 90	calistir_bm_x86_gorev_bellek	0	37.154	50.785	0.915	1.386	8.225	0.498	0.000	24.043	2.087	7	0	21
-93	calistir_kem_os_arm	0	59.869	111.885	0.381	1.172	44.809	0.716	0.021	6.068	6.702	1	1	5
+93	calistir_kem_os_arm	0	59.869	111.885	0.381	1.172	44.809	0.716	0.021	6.068	6.702	1	0	5
