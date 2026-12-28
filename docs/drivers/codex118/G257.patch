@@ -1,0 +1,9 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -7156,5 +7156,5 @@
+ //   o şekil ölçülmüş bir kusur üretmiyor, kapsanmadı (dar tut).
+ işlev mono_on_kayit(p: &değişken Ayr) -> tam32 {
+-    değişken irler: Dizi<metin> = ["i1", "i8", "i16", "i32", "i64", "float", "double", "ptr"];
++    değişken irler: Dizi<metin> = ["i1", "i8", "i16", "i32", "i64", "float", "double", "ptr", "{ ptr, ptr }"];
+     değişken k: tam32 = 0;
+     iken k < dizi_boyut(p.yapi_ad) {

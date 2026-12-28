@@ -1,0 +1,8 @@
+// Beklenen 42
+yapı Y<U> { f: Dizi<U>; a: Dizi<Dizi<tam32>>; }
+çeşit C<A> { K(Dizi<Y<A>>), S }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    eşleş kimlik::<C<tam8>>(C::S) { C::K(u) => { u[0].a[0] = [1]; } C::S => { } }
+    ver 42;
+}

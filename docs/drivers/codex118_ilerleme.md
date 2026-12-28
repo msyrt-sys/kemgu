@@ -13,3 +13,4 @@ araçlanarak ölçüldü. Geçerli ikizler için 42 iki çalıştırmada da bekl
 - 14.34 · [G298](codex118/G298.md) · G42 → ASan 42, ikiz 42, eşit.
 - 14.34 · [G299](codex118/G299.md) · Tanımsız @deref* → ASan 42, ikiz 42, eşit.
 - 14.35 · [G272](codex118/G272.md) · Üretimdeki G42 denetime taşındı, ikiz 42, eşit.
+- 14.35 · [G257](codex118/G257.md) · Geçersiz extractvalue → ASan 42, ikiz 42, eşit.
