@@ -42,3 +42,8 @@ yalnız bölüm ve teslim kapıları çalıştırılır. Ayrı bir ek havuz beli
   Konak Python kâhini ve her iki ELF 200/200 satır, 2740/2740 bayt aynı.
   Üç bozuk JSON ve beş bozuk ifade konakta rc=4, çıktı yok. Ortak kapı
   üretim çekirdeği hazırlığından sonra 33,36 saniye (iki ELF çifti ve QEMU).
+- D9 · `python3 -B tools/kapi/hedef131.py --matris` ile ölçülen
+  157 simgede 277 hücreden 258'e inildi. JSON ve rastgelelik üç çekirdekte
+  de Var. calistir_hedef131, yedi çekirdek girişini çağıran olmasa bile
+  imzalarıyla arıyor. ELF'te _r tanımı ayrı denetleniyor. Seçici tam takımı
+  önerdiği için D sonrasında yalnız kendi kapıları çalıştırıldı.
