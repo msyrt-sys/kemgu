@@ -74,7 +74,8 @@ def dene(w, q, p, ser, aygit, ham):
     def say():
         if arm:
             b = (oku('avk_sahip')+4095) & -4096
-            return oku(b+1282, 2), oku(b+1026, 2)-64, 0
+            return (oku(b+1282, 2), oku(b+1026, 2)-64,
+                    *(oku(b+i) for i in (3072, 3080, 3088, 3096)))
         if aygit == 'usb':
             return (oku('kl_rapor_sayisi'),)
         b = oku('ps2_irq_klavye')
@@ -90,10 +91,32 @@ def dene(w, q, p, ser, aygit, ham):
         bekle('Çizim yükü', lambda: b'YUK141' in ser.read_bytes()[konum:], surec=p)
         once = say()
         xs = olaylar(n)
-        for x in xs:
-            yolla([x])
+        # Tek iş dizisi, yeniden gönderim yok. Aygıt yer açtıkça üret.
+        if ham:
+            for x in xs:
+                yolla([x])
+        elif arm:
+            # Her QMP çağrısında bir SYN. 16 geçiş ve SYN için yer ayır.
+            b = (oku('avk_sahip')+4095) & -4096
+            for i in range(0, len(xs), 16):
+                bekle('Virtio boş tanıtıcı', lambda: (oku(b+1026, 2)-oku(b+1282, 2)) & 65535,
+                      lambda n: 17 <= n <= 64, aralik=.001, surec=p)
+                yolla(xs[i:i+16])
+        else:
+            # PS/2 ve USB HID ana bilgisayarın da sonlu bir kuyruğu var.
+            # 256 olaylık kullanıcı kuyruğuna yetişmek için raporları tüketimle sınırla.
+            for i in range(0, len(xs), 8):
+                yolla(xs[i:i+8])
+                def tuketildi():
+                    r = say()
+                    if aygit == 'usb':
+                        return r[0]-once[0] == i+8
+                    return r[0] == r[1] and (r[0]-once[0])%1024 == (i+8)%1024
+                bekle('Aygıt tüketimi', tuketildi, aralik=.001, surec=p)
         def sonuc():
-            return re.search(rb'SAY141 (\d+) (\d+) (\d+) (\d+) son', ser.read_bytes()[konum:])
+            for r in re.finditer(rb'SAY141 (\d+) (\d+) (\d+) (\d+) son', ser.read_bytes()[konum:]):
+                if ham or int(r[1])+int(r[2]) >= n*2:
+                    return r
         try:
             sayilar = tuple(map(int, bekle('Tuşlar', sonuc, surec=p, sure=6 if ham else 50).groups()))
         except BeklemeAsimi:
@@ -105,6 +128,14 @@ def dene(w, q, p, ser, aygit, ham):
         print(aygit, n, 'aygıt', once, sonra, 'bas bırak yaz hata', sayilar, flush=True)
         if not ham:
             assert sayilar == (n, n, n, 0), sayilar
+            if arm:
+                assert sonra[0] == sonra[1] == once[0]+2*n+(2*n+15)//16
+                assert sonra[2] == sonra[3] == once[2]+2*n and sonra[4] == 0
+                assert sonra[5] >= min(2*n, 32)
+            elif aygit == 'usb':
+                assert sonra[0]-once[0] == 2*n
+            else:
+                assert sonra == ((once[0]+2*n)%1024, (once[0]+2*n)%1024, 0)
 
 
 def kos(w, aygit, ham):

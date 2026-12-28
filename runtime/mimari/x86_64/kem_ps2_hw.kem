@@ -88,6 +88,10 @@ gerçekzamanlı çıplak işlev kdl_ps2_irq(irq: tam64) {
  güvensiz { satıriçi_asm { mimari:x86_64 çevrim:1024 şablon:r#"inb $$96, %al"# çıktı("={ax}",&b) bozulan("~{memory}") } }
  ps2_halka_koy(s,b);
 }
+// Eski halkanın 1024 baytlık yerleşimi ve sarma indisleri aynı kalır.
+// Taşma başladığında ek kuyruk boşalana kadar bütün yeni baytlar oraya gider.
+// python3 -c 'print(24+1024,24+1024+16+4096)' → 1048, 5160 bayt.
+sabit PS2_EK: tam64=1048;
 gerçekzamanlı çıplak işlev ps2_halka_koy(s: dtam8,b: dtam8) {
  değişken t: tam64 = ps2_irq_klavye;
  eğer ((s olarak tam32)&32) != 0 { t=ps2_irq_fare; }
@@ -95,6 +99,18 @@ gerçekzamanlı çıplak işlev ps2_halka_koy(s: dtam8,b: dtam8) {
  değişken rp: *tam64 = t olarak *tam64;
  değişken wp: *tam64 = (t+8) olarak *tam64;
  değişken son: tam64 = *wp; değişken yeni: tam64 = (son+1)&1023;
+ eğer t==ps2_irq_klavye {
+  değişken bas: *tam64=(t+PS2_EK) olarak *tam64;
+  değişken bit: *tam64=(t+PS2_EK+8) olarak *tam64;
+  değişken yaz: tam64=*bit;
+  eğer yeni==*rp veya yaz!=*bas {
+   eğer ((yaz+1)&4095)!=*bas {
+    değişken ek: *dtam8=(t+PS2_EK+16+yaz) olarak *dtam8;
+    *ek=b; *bit=(yaz+1)&4095; ver;
+   }
+   değişken eksik: *tam64=(t+16) olarak *tam64; *eksik=*eksik+1; ver;
+  }
+ }
  eğer yeni == *rp {
   değişken kayip: *tam64 = (t+16) olarak *tam64; *kayip=*kayip+1;ver;
  }
@@ -134,23 +150,41 @@ cli"# çıktı("=r",&bayrak) bozulan("~{memory}") } }
     eğer (bayrak&512) != 0 { kz_irq_ac(); }
     ver ok;
 }
-çıplak işlev ps2_halka_yeni() -> tam64 {
- değişken t: tam64 = malloc(1048) olarak tam64;
+çıplak işlev ps2_halka_yeni(klavye: mantıksal) -> tam64 {
+ değişken boy: tam64=PS2_EK;
+ eğer klavye { boy=boy+16+4096; }
+ değişken t: tam64 = malloc(boy) olarak tam64;
  eğer t == 0 { ver 0; }
  // C11-001: açık tam64 dönüşümü dar sabit store dolanmasıdır.
  değişken p: *tam64 = t olarak *tam64;*p=0 olarak tam64;p=(t+8) olarak *tam64;*p=0 olarak tam64;p=(t+16) olarak *tam64;*p=0 olarak tam64;
+ eğer klavye {
+  p=(t+PS2_EK) olarak *tam64; *p=0 olarak tam64;
+  p=(t+PS2_EK+8) olarak *tam64; *p=0 olarak tam64;
+ }
  ver t;
 }
 çıplak işlev ps2_halka_oku(t: tam64) -> tam32 {
  eğer t == 0 { ver -1; }
  değişken rp: *tam64 = t olarak *tam64; değişken wp: *tam64 = (t+8) olarak *tam64;
- değişken bas: tam64 = *rp;eğer bas == *wp { ver -1; }
+ değişken bas: tam64 = *rp;
+ eğer bas == *wp {
+  eğer t!=ps2_irq_klavye { ver -1; }
+  rp=(t+PS2_EK) olarak *tam64; wp=(t+PS2_EK+8) olarak *tam64;
+  bas=*rp; eğer bas==*wp { ver -1; }
+  değişken ek: *dtam8=(t+PS2_EK+16+bas) olarak *dtam8;
+  değişken v: tam32=(*ek) olarak tam32;
+  *rp=(bas+1)&4095; ver v;
+ }
  değişken p: *dtam8 = (t+24+bas) olarak *dtam8;değişken b: tam32 = (*p) olarak tam32;
  *rp=(bas+1)&1023;ver b;
 }
 çıplak işlev ps2_halka_var(t: tam64) -> mantıksal {
  eğer t == 0 { ver yanlış; }
- değişken r: *tam64 = t olarak *tam64; değişken w: *tam64 = (t+8) olarak *tam64;ver *r != *w;
+ değişken r: *tam64 = t olarak *tam64; değişken w: *tam64 = (t+8) olarak *tam64;
+ eğer *r!=*w { ver doğru; }
+ eğer t!=ps2_irq_klavye { ver yanlış; }
+ r=(t+PS2_EK) olarak *tam64; w=(t+PS2_EK+8) olarak *tam64;
+ ver *r!=*w;
 }
 çıplak işlev ps2_kesme_etkin() -> mantıksal { ver ps2_irq_acik != 0; }
 çıplak işlev ps2_kesme_klavye_oku() -> tam32 { ver ps2_halka_oku(ps2_irq_klavye); }
@@ -204,7 +238,7 @@ küresel değişken ps2_paket_kimligi: tam32 = 0;
  ps2_paket_kimligi=kimlik;
  eğer kimlik != 0 ve kimlik != 3 { kz_irq_ac();ver -4; }
  eğer değil ps2_aux_komut(244) { kz_irq_ac();ver -5; }
- ps2_irq_klavye=ps2_halka_yeni();ps2_irq_fare=ps2_halka_yeni();
+ ps2_irq_klavye=ps2_halka_yeni(doğru);ps2_irq_fare=ps2_halka_yeni(yanlış);
  eğer ps2_irq_klavye == 0 veya ps2_irq_fare == 0 { kz_irq_ac();ver -6; }
  eğer değil ps2_yaz(100,32) { kz_irq_ac();ver -7; }
  değişken cfg: tam32 = ps2_yanit();eğer cfg < 0 { kz_irq_ac();ver -8; }

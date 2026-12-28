@@ -81,6 +81,7 @@ sabit MASA_TAM_YUK: tam32 = 800;
 sabit MASA_EN_GEN: tam32 = 2560;
 sabit MASA_SUNUM_SATIR: tam32 = 256;
 sabit MASA_OLCEK_SERIT: tam32 = 32;
+küresel değişken masa_tus_kayip: tam64=0;
 küresel değişken masa_oran: tam32=100;
 küresel değişken masa_fiz_gen: tam32=0;
 küresel değişken masa_fiz_yuk: tam32=0;
@@ -7391,7 +7392,10 @@ işlev masa_izleme_ciz_icerik(t: &değişken MasaTerminal,is: tam64) {
     } değilse eğer metin_uzunluk(ileti)>0 ve değil kag_esit(ileti,"Sonlandırma istendi") ve değil kag_esit(ileti,"Sonlandırma iptal edildi") {
         kutu_ac(t,KUTU_HATA,ileti,"Başka bir süreç seçin."); ileti="";
     }
-    eğer metin_uzunluk(ileti)==0 { ileti="Süreçler"; }
+    eğer metin_uzunluk(ileti)==0 {
+        ileti="Süreçler";
+        güvensiz { eğer masa_tus_kayip>0 { ileti=metin_birlestir("Tuş kaybı ",tam_metin(masa_tus_kayip)); } }
+    }
     dosya_satir(t,ileti,0,t.konsol.satirlar-1,t.konsol.sutunlar,TERM_ON,CUBUK_ARKA);
     eğer t.konsol.satirlar>13 { masa_izleme_satir(t,0,12,"CPU %  60 sn"); }
     eğer sayfali { masa_izleme_satir(t,15,12,"F3: Çekirdek"); }
@@ -8896,6 +8900,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             değişken alan: tam64=masa_olcum_alani(&m);
             eğer alan!=olcum_alani { olcum_alani=alan; sis_masa_ayar_yaz(13,alan,0); }
         }
+        // Eski çekirdek klavye olayında teker alanını doldurmaz.
+        term_sayi_koy(olay,6,0);
         eğer baglam==0 { r=sis_olay_bekle(olay,3,ms); }
         değilse { r=sis_terminal_olay(olay,ms); }
         eğer r<0 { ver 3; }
@@ -8905,6 +8911,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             güvensiz { masa_profil_cizim=0; masa_profil_sunum=0; masa_profil_olcek=0; }
         }
         değişken tur: tam64=sis_alan(olay,0);
+        eğer tur==1 { güvensiz { masa_tus_kayip=sis_alan(olay,6); } }
         eğer tur==1 veya tur==2 { son_girdi=sis_tik(); }
         eğer oturum ve m.odak>0 {
             değişken no: tam32=m.odak-1;
