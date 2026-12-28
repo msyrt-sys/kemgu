@@ -14,3 +14,11 @@
 - 12.07 · `calistir_kem_os_arm_ag` içinde ağ, kabuk ve masaüstü geçti. Ardından yerel `panik0` beklenen SIGABRT’yi verdi ama Apport ile 6,11 sn sürdü. Aynı ikili `prlimit --core=1:` ile 0,04 sn sürdü. Bu sınır yalnız yerel denemeye uygulandı. Beş saniyelik beklenti korunuyor.
 - 12.09 · `calistir_kabuk_eslik116` iki mimaride 152 komutu (129 farklı komut) hem birbirine hem sabit beklentilere göre doğruladı. Her iki mimaride bir ve dört vCPU ile G200 ve G242 ikişer kez geçti. İlk denemedeki x86_64 imajı her iki kusuru da gösteriyordu.
 - 12.11 · Geniş kayıt 64/318. `dalga39-https-qemu` için ayrı tekrar sırada. [Yinelenen sınamalar](codex116_yinelenen.md) için tarif ve iddia karşılaştırması tamamlandı. `--genis` ile seçici, kısa kapılara ek olarak 287 dalga hedefi ve 31 kök kapısını tarıyor. `secici_ornekleri.py` iki kabuk kaynağını, ortak testleri ve alt make ayrımını denetliyor.
+
+## C · Geniş kapılarda ayrıştırma
+
+- 12.13 · `dalga39-https-qemu` burada da kırmızı. Genel hatayı yazan `tls` yerine aynı çağrının dönüş kodunu da yazan geçici tanı imajıyla −105 ölçüldü. QMP kaydı yedi sahipsiz TIME_WAIT ve bir FIN_WAIT_1 gösterdi. Sekiz yuvalı istemci tablosu en eski güvenli kapanışı seçemiyordu. Dinleyicinin 32’ye büyüme yolu korundu.
+- 12.34 · Seçili sınamada 4 vCPU ile `KESME HAM` bildiriminin ardından `HAM 3` yerine `^C` geldi. Test ELF’i olay maskesini bildirimden sonra kuruyordu. İlk bekleme sıfır süreyle bildirimden önceye alındı.
+- 12.42 · Dalga 43’teki aynı ARM adımı bağımsız geçip şemsiyede kaldı ve kılavuzda tekrar geçti. Tablet tıklaması ile klavye Enter olayı arasına seçilen dizinin piksel denetimi eklendi. Kılavuzun kırmızısı daha sonraki türev dosya önkoşulunda.
+- 12.50 · `dalga44-kilavuz` yalnız yerel ağaçta yinelendi. Haritalar güncel, bir örnek, bir komut satırı ve bir kâhin doğrulandı.
+- 13.09 · Ürün onarımından sonra `dalga39-https-qemu` değişmemiş beklentilerle geçti. Doğru ve yanlış sunucu adları, iki parmak izi, indirmeler, HTML ve düz metin gövdeleri ve FAT denetimi geçti.

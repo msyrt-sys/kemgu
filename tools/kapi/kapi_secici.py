@@ -84,6 +84,9 @@ def genis_graf(kok):
         t.komut = t.komut.replace("$(D84_$@)", birimler.get(ad, ""))
         # dalgaNN-x tarifinin alt make ile çağırdığı _dalgaNN-x de tüketicidir.
         for cagri in ALT_MAKE.findall(t.komut.replace("\\\n", " ")):
+            # Dalga 43 şemsiyesinin öneki ve kolları artık sabit sözcükler.
+            cagri = re.sub(r"\$\(addprefix\s+([\w-]+),([\w\s-]+)\)",
+                           lambda m: " ".join(m[1] + adim for adim in m[2].split()), cagri)
             for k in cagri.replace("$@", ad).split():
                 if k in surucu:
                     # Kip atamasıyla alt make şemsiyeden iç tarife geçer (dalga62).

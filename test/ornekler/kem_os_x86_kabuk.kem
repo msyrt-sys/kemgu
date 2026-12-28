@@ -5202,8 +5202,9 @@ işlev ag_tcp_kur() -> mantıksal {
 işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: mantıksal) -> tam64 {
     güvensiz {
         eğer ag_tcp_alan==0 { ver 0; } değişken i: tam32 = 0;
-        // G244. Boş bir yuva her zaman öncelikli. Ancak büyüme olanağı da
-        // tükenmişse son turda sahipsiz kapanışların en eski vadelisini kullan.
+        // G244. Önce boş yuva ara. Gelen bağlantılar tabloyu 32'ye
+        // büyütebilir. İstemci ise sekiz yuvayla da çalışmak zorunda.
+        // Yalnız veri ve onayı kalmamış sahipsiz kapanışı geri al.
         değişken aday: tam64=0; değişken vade: tam64=0;
         iken i<ag_tcp_yuva_sayisi veya aday!=0 {
             değişken k: tam64=aday;
@@ -5227,7 +5228,7 @@ işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: man
                 *p=b; kem_mmio_yaz32(k+576,uyg olarak tam64);
                 kxm_y64(k+608,0); kxm_y64(k+616,0); ag_tcp_etkin=ag_tcp_etkin+1; ver k;
             }
-            eğer ag_tcp_etkin==AG_TCP_COKLU ve tur==5 ve kxm_o64(k+608)==0 {
+            eğer (aktif veya ag_tcp_etkin==AG_TCP_COKLU) ve tur==5 ve kxm_o64(k+608)==0 {
                 değişken son: tam64=tcp_bosaltma_vadesi(&(*p));
                 eğer son>0 ve (aday==0 veya son<vade) { aday=k; vade=son; }
             }

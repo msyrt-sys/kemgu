@@ -135,7 +135,10 @@ def main():
     eksik = adlar - set().union(*graf.values())
     dogrula(not eksik, f"Girdisi bulunamayan geniş kapılar: {sorted(eksik)}")
     for yol, kapi in (
+        ("test/ornekler/kem_os_x86_kabuk.kem", "dalga39-https-qemu"),
         ("tests/drivers/ag/dalga39_https_qemu.py", "dalga39-https-qemu"),
+        ("tests/drivers/ekran/dalga43_surec.sh", "dalga43-kapilari"),
+        ("tests/qemu/dalga43_arm.py", "dalga43-kilavuz"),
         ("tests/drivers/uygulama/t1_stil_test.kem", "dalga59-css"),
         ("tests/qemu/dalga62.py", "dalga62-duzen"),
         ("runtime/kdl_runtime_panik.c", "calistir_panik_bare_metal"),
