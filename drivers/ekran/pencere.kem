@@ -8,6 +8,15 @@ genel sabit PNC_BASLIK: tam32 = 0x384c65;
 genel sabit PNC_IC: tam32 = 0x17283b;
 genel sabit PNC_KAPAT: tam32 = 0xb91c1c;
 // Ortak renkler ve mantıksal piksel ölçüleri. Ölçek yalnız sunumda uygulanır.
+genel sabit KUTU_SUTUN: tam32 = 44;
+genel sabit KUTU_GEN: tam32 = 384;
+genel sabit KUTU_YUK: tam32 = 148;
+genel sabit KUTU_DUGME: tam32 = 88;
+genel sabit KUTU_HATA: tam32 = 1;
+genel sabit KUTU_ONAY: tam32 = 2;
+genel sabit ARAC_IPUCU: tam32 = 0xb1cce8;
+genel sabit EN_DAR: tam32 = 256;
+genel sabit EN_ALCAK: tam32 = 216;
 genel sabit TERM_ON: tam32 = 0xe6eef5;
 genel sabit CUBUK_ARKA: tam32 = 0x223249;
 genel sabit IPUCU: tam32 = 0x9eb6d0;
@@ -230,8 +239,19 @@ genel işlev pnc_konum_kimlik(m: &PencereMasa, x: tam32, y: tam32) -> tam32 {
     }
     ver -1;
 }
-işlev pnc_kapatma_alani(gen: tam32,dx: tam32,dy: tam32) -> mantıksal {
-    ver dx>=gen-20 ve dx<gen-4 ve dy>=4 ve dy<20;
+// Çizim, odak çerçevesi ve fare aynı yarı açık alanı kullanır.
+genel işlev pnc_dugme_sol(gen: tam32,no: tam32) -> tam32 {
+    ver gen-DENETIM_ARA-(3-no)*DENETIM-(2-no)*DENETIM_ARA;
+}
+genel işlev pnc_dugme(gen: tam32,x: tam32,y: tam32) -> tam32 {
+    eğer y<DENETIM_UST veya y>=DENETIM_UST+DENETIM { ver 0; }
+    değişken i: tam32=1;
+    iken i<=2 {
+        değişken sol: tam32=pnc_dugme_sol(gen,i);
+        eğer x>=sol ve x<sol+DENETIM { ver i; }
+        i=i+1;
+    }
+    ver 0;
 }
 genel işlev pnc_kapatma_kimligi(m: &PencereMasa,x: tam32,y: tam32) -> tam32 {
     eğer m.once_sol veya m.suruklenen>=0 { ver -1; }
@@ -239,7 +259,7 @@ genel işlev pnc_kapatma_kimligi(m: &PencereMasa,x: tam32,y: tam32) -> tam32 {
     değişken i: tam32=pnc_ara(m.pencereler,kimlik);
     eğer i>=0 {
         değişken p: Pencere=dizi_al(m.pencereler,i);
-        eğer pnc_kapatma_alani(p.gen,x-p.x,y-p.y) { ver kimlik; }
+        eğer pnc_dugme(p.gen,x-p.x,y-p.y)==2 { ver kimlik; }
     }
     ver -1;
 }
@@ -414,6 +434,9 @@ işlev pnc_sinir(v: tam32, son: tam32) -> tam32 {
 }
 // Alt+ok taşır, Alt+Shift+ok sağ veya alt kenarı bir hücre oynatır.
 genel işlev pnc_adim(m: &değişken PencereMasa,kod: tam32,boyut: mantıksal) -> mantıksal {
+    değişken en: tam32=PNC_EN_AZ_GEN;
+    değişken boy: tam32=PNC_EN_AZ_YUK;
+    eğer m.duvar { en=EN_DAR; boy=EN_ALCAK; }
     değişken i: tam32=pnc_ara(m.pencereler,m.odak);
     eğer i<0 veya m.suruklenen>=0 { ver yanlış; }
     değişken p: Pencere=dizi_al(m.pencereler,i);
@@ -425,8 +448,8 @@ genel işlev pnc_adim(m: &değişken PencereMasa,kod: tam32,boyut: mantıksal) -
         _=>{ver yanlış;}
     }
     eğer boyut {
-        p.gen=PNC_EN_AZ_GEN+pnc_sinir(p.gen+dx-PNC_EN_AZ_GEN,m.gen-p.x-PNC_EN_AZ_GEN);
-        p.yuk=PNC_EN_AZ_YUK+pnc_sinir(p.yuk+dy-PNC_EN_AZ_YUK,m.yuk-p.y-PNC_EN_AZ_YUK);
+        p.gen=en+pnc_sinir(p.gen+dx-en,m.gen-p.x-en);
+        p.yuk=boy+pnc_sinir(p.yuk+dy-boy,m.yuk-p.y-boy);
     } değilse {
         p.x=pnc_sinir(p.x+dx,m.gen-p.gen);
         p.y=pnc_sinir(p.y+dy,m.yuk-p.yuk);
@@ -440,6 +463,9 @@ genel işlev pnc_fare(m: &değişken PencereMasa, x: tam32, y: tam32, sol: mant�
     ver pnc_fare_zaman(m,x,y,sol,-1);
 }
 genel işlev pnc_fare_zaman(m: &değişken PencereMasa, x: tam32, y: tam32, sol: mantıksal, zaman: tam64) -> mantıksal {
+    değişken en: tam32=PNC_EN_AZ_GEN;
+    değişken boy: tam32=PNC_EN_AZ_YUK;
+    eğer m.duvar { en=EN_DAR; boy=EN_ALCAK; }
     eğer m.gen<1 veya m.yuk<1 { ver yanlış; }
     değişken fx: tam32=pnc_sinir(x,m.gen-1);
     değişken fy: tam32=pnc_sinir(y,m.yuk-1);
@@ -469,15 +495,15 @@ genel işlev pnc_fare_zaman(m: &değişken PencereMasa, x: tam32, y: tam32, sol:
         } değilse {
             eğer m.kenar_x<0 {
                 değişken sag: tam32=p.x+p.gen;
-                p.x=pnc_sinir(fx-m.tut_x,sag-PNC_EN_AZ_GEN); p.gen=sag-p.x;
+                p.x=pnc_sinir(fx-m.tut_x,sag-en); p.gen=sag-p.x;
             } değilse eğer m.kenar_x>0 {
-                p.gen=PNC_EN_AZ_GEN+pnc_sinir(fx-p.x+m.tut_x-PNC_EN_AZ_GEN,m.gen-p.x-PNC_EN_AZ_GEN);
+                p.gen=en+pnc_sinir(fx-p.x+m.tut_x-en,m.gen-p.x-en);
             }
             eğer m.kenar_y<0 {
                 değişken alt: tam32=p.y+p.yuk;
-                p.y=pnc_sinir(fy-m.tut_y,alt-PNC_EN_AZ_YUK); p.yuk=alt-p.y;
+                p.y=pnc_sinir(fy-m.tut_y,alt-boy); p.yuk=alt-p.y;
             } değilse eğer m.kenar_y>0 {
-                p.yuk=PNC_EN_AZ_YUK+pnc_sinir(fy-p.y+m.tut_y-PNC_EN_AZ_YUK,m.yuk-p.y-PNC_EN_AZ_YUK);
+                p.yuk=boy+pnc_sinir(fy-p.y+m.tut_y-boy,m.yuk-p.y-boy);
             }
         }
         dizi_yaz(m.pencereler,i,p);
@@ -501,10 +527,10 @@ genel işlev pnc_fare_zaman(m: &değişken PencereMasa, x: tam32, y: tam32, sol:
         değişken p: Pencere=dizi_al(m.pencereler,i);
         değişken dx: tam32=fx-p.x; değişken dy: tam32=fy-p.y;
         eğer p.acik ve p.masa_no==m.masa_no ve değil p.kucuk ve dx>=0 ve dx<p.gen ve dy>=0 ve dy<p.yuk {
-            eğer pnc_kapatma_alani(p.gen,dx,dy) {
+            eğer pnc_dugme(p.gen,dx,dy)==2 {
                 pnc_kapat(m,i);
                 m.tik_kimlik=-1;
-            } değilse eğer m.denetimler ve dx>=p.gen-40 ve dx<p.gen-24 ve dy>=4 ve dy<20 {
+            } değilse eğer m.denetimler ve pnc_dugme(p.gen,dx,dy)==1 {
                 pnc_kucult(m,i);
                 m.tik_kimlik=-1;
             } değilse {
@@ -535,7 +561,7 @@ işlev pnc_tut(m: &değişken PencereMasa, p: Pencere, dx: tam32, dy: tam32, zam
     eğer m.kenar_x!=0 veya m.kenar_y!=0 {
         m.tik_kimlik=-1;
         m.suruklenen=p.kimlik;
-    } değilse eğer dy<24 {
+    } değilse eğer dy<BASLIK_YUK {
         eğer m.denetimler ve zaman>=0 ve m.tik_kimlik==p.kimlik ve zaman>=m.tik_zaman ve zaman-m.tik_zaman<=35 ve
             dx>=m.tik_x-4 ve dx<=m.tik_x+4 ve dy>=m.tik_y-4 ve dy<=m.tik_y+4 {
             pnc_buyut(m,p.kimlik);
@@ -591,17 +617,23 @@ genel işlev pnc_tema_renk(renk: tam32,tema: tam32) -> tam32 {
 işlev pnc_zemin_bos(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam32) -> tam32 { ver 0; }
 
 işlev pnc_govde(odak: tam32, kimlik: tam32, y: tam32) -> tam32 {
-    eğer y>=24 { ver PNC_IC; }
+    eğer y>=BASLIK_YUK { ver PNC_IC; }
     eğer odak==kimlik { ver PNC_ODAK; }
     ver PNC_BASLIK;
 }
 
 işlev pnc_dekor(p: &Pencere, denetimler: mantıksal, x: tam32, y: tam32, govde: tam32) -> tam32 {
     eğer pnc_kenar(x,y,p.gen,p.yuk) { ver PNC_KENAR; }
-    eğer x>=p.gen-20 ve x<p.gen-4 ve y>=4 ve y<20 { ver PNC_KAPAT; }
-    eğer denetimler ve x>=p.gen-40 ve x<p.gen-24 ve y>=4 ve y<20 {
-        eğer x>=p.gen-36 ve x<p.gen-28 ve y>=14 ve y<16 { ver PNC_IC; }
-        ver PNC_KENAR;
+    değişken no: tam32=pnc_dugme(p.gen,x,y);
+    eğer no==2 veya (no==1 ve denetimler) {
+        değişken dx: tam32=x-pnc_dugme_sol(p.gen,no);
+        değişken dy: tam32=y-DENETIM_UST;
+        eğer no==2 {
+            eğer dx>=6 ve dx<16 ve (dx==dy veya dx+dy==DENETIM-1) { ver BEYAZ; }
+            ver PNC_KAPAT;
+        }
+        eğer dx>=6 ve dx<16 ve dy>=14 ve dy<16 { ver BEYAZ; }
+        ver ARAC;
     }
     eğer değil p.buyuk ve y>=p.yuk-PNC_KOSE ve x>=p.gen-PNC_KOSE {
         değişken uzaklik: tam32=(p.gen-x)+(p.yuk-y);
@@ -766,15 +798,14 @@ işlev pnc_gorunen_pencere(m: &PencereMasa, p: &Pencere, taban: tam64, x: tam32,
     doldur(taban,x,uc,pnc_tema_renk(govde,m.tema));
     eğer x==p.x { doldur(taban,x,x+1,kenar); }
     değişken bas: tam32=p.x+p.gen-1;
-    eğer dy>=4 ve dy<20 { bas=p.x+p.gen-40; }
+    eğer dy>=DENETIM_UST ve dy<DENETIM_UST+DENETIM { bas=p.x+pnc_dugme_sol(p.gen,1); }
     değilse eğer dy>=p.yuk-PNC_KOSE { bas=p.x+p.gen-PNC_KOSE; }
     eğer bas<x { bas=x; }
     iken bas<uc {
         değişken renk: tam32=pnc_dekor(p,m.denetimler,bas-p.x,dy,govde);
-        eğer p.kimlik==m.odak ve (m.sekme==1 veya m.sekme==2) ve dy>=4 ve dy<20 {
-            değişken sol: tam32=p.x+p.gen-40;
-            eğer m.sekme==2 { sol=sol+20; }
-            eğer bas>=sol ve bas<sol+16 ve (bas==sol veya bas==sol+15 veya dy==4 veya dy==19) {
+        eğer p.kimlik==m.odak ve m.sekme>0 ve pnc_dugme(p.gen,bas-p.x,dy)==m.sekme {
+            değişken sol: tam32=p.x+pnc_dugme_sol(p.gen,m.sekme);
+            eğer bas==sol veya bas==sol+DENETIM-1 veya dy==DENETIM_UST veya dy==DENETIM_UST+DENETIM-1 {
                 renk=BEYAZ;
             }
         }

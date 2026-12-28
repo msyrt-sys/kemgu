@@ -1,6 +1,5 @@
 """İlk kullanım. Belgelenen girdileri iki kurulu QEMU masaüstünde yürüt."""
 import argparse
-from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from time import monotonic
@@ -9,7 +8,7 @@ import masa117 as m
 from bekle import bekle
 from dalga43_masaustu import ayar_dosyasi
 from kabul120 import bellek_bekle
-from psf_kahin import screendump
+from piksel139 import eslesme
 
 from kosucu.masa120 import ciz
 
@@ -90,22 +89,6 @@ def belgeler(fat):
     return d
 
 
-def eslesme(c, x, y, gen, boy, rgb, ad, satir=1):
-    """Beklenen renkleri konuk çiziminden bağımsız üret, yalnız ilgili alanı karşılaştır."""
-    assert len(rgb) == gen*boy*3
-    hedef = sha256(rgb).digest()
-
-    def oku():
-        g, h, veri = screendump(c.q.f, c.w/'alan127.ppm', c.q.response)
-        assert (g, h) == (1280, 800)
-        for j in range(y, y+16*satir, 16):
-            ekran = b''.join(veri[3*(g*i+x):3*(g*i+x+gen)] for i in range(j, j+boy))
-            if sha256(ekran).digest() == hedef:
-                return j, hedef.hex()
-        return None
-    return bekle(f'{ad} ({x},{y})', oku, sure=12, surec=c.p)
-
-
 class Oturum:
     def __init__(self, c, seri, fat):
         self.c, self.seri, self.fat = c, seri, fat
@@ -161,24 +144,24 @@ class Oturum:
         for i in range(adet):
             self.c.vurus('f4', 'alt')
             if not i and kirli:
-                self.hucre(120, 608, 'Kaydetmeden kapat? E/H', m.ALT)
+                self.hucre(336, 326, 'Kaydetmeden kapat? E/H', 0x101720, 0xffffff)
                 self.kayit('kapatma onayı')
                 self.c.vurus('e')
         self.hucre(104, 72, 'Terminal 1', m.ODAK)
 
     def sec(self, ad, dizin=False):
         renk = 0x55ffff if dizin else 0xe6eef5
-        y = self.hucre(200, 176, ad, on=renk, satir=6)
+        y = self.hucre(280, 176, ad, on=renk, satir=6)
         for _ in range(1+(y-176)//16):
             self.c.vurus('down')
-        self.hucre(200, y, ad, m.ODAK, renk)
+        self.hucre(280, y, ad, 0x2563eb, 0xffffff)
         self.kayit('seç '+ad)
 
     def dosya(self, yol):
         dizin, _, ad = yol.removesuffix(' seç').partition('/')
         self.sec(dizin.upper()+'/', True)
         self.c.vurus('ret')
-        self.hucre(200, 160, '/ev/'+dizin.upper(), m.ALT)
+        self.hucre(280, 160, '/ev/'+dizin.upper(), m.ALT)
         self.kayit('aç '+dizin)
         if ad:
             self.sec(ad)
@@ -187,11 +170,11 @@ class Oturum:
                 self.hucre(136, 136, 'Görüntüleyici' if ad.endswith('.png') else 'Düzenle', m.ODAK)
                 self.kayit('aç '+ad)
 
-    def tus(self, ad, yazi, x=120, y=608, arka=m.ALT, satir=1):
+    def tus(self, ad, yazi, x=120, y=608, arka=m.ALT, satir=1, on=0xe6eef5):
         tuslar = {'Ctrl': 'ctrl', 'Alt': 'alt', 'Shift': 'shift', 'Esc': 'esc'}
         *mod, kod = ad.split('+')
         self.c.vurus(kod.lower(), *(tuslar[k] for k in mod))
-        self.hucre(x, y, yazi, arka, satir=satir)
+        self.hucre(x, y, yazi, arka, on, satir)
         self.kayit(ad)
 
     def metin(self, s, yazi, x=120, y=608, arka=m.ALT, satir=1):
@@ -207,7 +190,7 @@ class Oturum:
 
     def yaz(self, s):
         self.c.input(s)
-        self.hucre(120, 160, s)
+        self.hucre(176, 160, s)
         self.kayit(s)
 
     def is_yap(self, no, adim):
@@ -222,7 +205,7 @@ class Oturum:
             self.yaz(a.pop(0))
         if no in (1, 5, 8, 21, 25, 26, 27):
             x, y = (136, 640) if no == 8 else (120, 608)
-            self.tus(a[0], 'Kaydet:', x, y)
+            self.tus(a[0], 'Kaydet:', x, y-472)
             if no == 1:
                 self.beklenen['yeni/ilk.txt'] = 'çığ\n'.encode()
             elif no == 5:
@@ -231,10 +214,17 @@ class Oturum:
                 self.beklenen['yeni/kopya.txt'] = self.ilk['is/not.txt']
             hata = {21: 'Yer açıp Ctrl+S ile kaydedin', 25: 'Salt okunur. Ctrl+Shift+S',
                     26: 'Ad kullanımda. Ctrl+Shift+S', 27: 'Dizini denetleyip kaydedin'}
-            self.metin(a[1], hata.get(no, 'Kaydedildi'), x, y)
+            if no in hata:
+                c.input(a[1])
+                self.hucre(336, 326, 'Belge kaydedilemedi.', 0x2b1a20, 0xffe4e6)
+                self.hucre(336, 362, hata[no], 0x2b1a20, 0xffe4e6)
+                self.kayit(a[1])
+                c.vurus('ret')
+            else:
+                self.metin(a[1], 'Kaydedildi', x, y)
             self.kapat(2 if no == 8 else 1, no in hata)
         elif no in (2, 3, 17):
-            self.tus(a[0], 'Kopyala hedefi:' if no == 17 else 'Taşı hedefi:')
+            self.tus(a[0], 'Kopyala hedefi:' if no == 17 else 'Taşı hedefi:', 120, 136)
             if no == 17:
                 self.beklenen['yeni/yedek.txt'] = self.ilk['is/not.txt']
             else:
@@ -243,36 +233,36 @@ class Oturum:
             self.metin(a[1], 'İşlem tamamlandı')
             self.kapat()
         elif no == 4:
-            self.tus(a[0], 'Çöpe taşınsın mı? E/H')
+            self.tus(a[0], 'Çöpe taşınsın mı? E/H', 336, 326, 0x101720, on=0xffffff)
             eski = self.beklenen.pop('is/sil.txt')
             self.tus(a[1], 'Çöpe taşındı')
-            self.tus(a[2], 'Çöp kutusu', 200, 160)
+            self.tus(a[2], 'Çöp kutusu', 280, 160)
             self.sec(a[3].removesuffix(' seç'))
             self.beklenen['is/sil.txt'] = eski
             self.tus(a[4], 'Geri alındı')
-            self.tus(a[5], 'sil.txt', 200, 176, IC, 6)
+            self.tus(a[5], 'sil.txt', 280, 176, IC, 6)
             self.kapat()
         elif no in (6, 28):
-            self.tus(a[0], 'Bul:', 136, 640)
+            self.tus(a[0], 'Bul:', 136, 168)
             self.metin(a[1], 'Bulundu' if no == 6 else 'Bulunamadı', 136, 640)
             self.kapat(2)
         elif no == 7:
-            self.tus(a[0], 'Aranan:', 136, 640)
+            self.tus(a[0], 'Aranan:', 136, 168)
             for s, yazi in zip(a[1:4], ['Yerine:', '1 tek, 2 tümü:', 'Değiştirilen 2'], strict=True):
-                self.metin(s, yazi, 136, 640)
-            self.hucre(144, 192, 'eni yeni')
-            self.tus(a[4], 'ski eski', 144, 192, IC)
+                self.metin(s, yazi, 136, 640 if yazi == 'Değiştirilen 2' else 168)
+            self.hucre(200, 192, 'eni yeni')
+            self.tus(a[4], 'ski eski', 200, 192, IC)
             self.kapat(2)
         elif no in (9, 30):
-            self.tus(a[0], 'Kaydetmeden kapat? E/H')
-            self.tus(a[1], 'taslak', 120, 160, IC)
+            self.tus(a[0], 'Kaydetmeden kapat? E/H', 336, 326, 0x101720, on=0xffffff)
+            self.tus(a[1], 'taslak', 176, 160, IC)
             if no == 30:
                 assert a[2:4] == ['Alt+F1', 'Kapat']
                 m.menu(c, 11, self.once, False)
                 self.once = 11
-                self.hucre(120, 608, 'Kaydetmeden kapat? E/H', m.ALT)
+                self.hucre(336, 326, 'Kaydetmeden kapat? E/H', 0x101720, 0xffffff)
                 self.kayit('Menüden çıkış')
-                self.tus(a[4], 'taslak', 120, 160, IC)
+                self.tus(a[4], 'taslak', 176, 160, IC)
             self.kapat(kirli=True)
         elif no == 10:
             self.beklenen['yeni/selam.txt'] = b'merhaba\n'
@@ -280,7 +270,7 @@ class Oturum:
             assert a[1] == 'Dosyalar'
             self.ac(1)
             self.dosya(a[2])
-            self.hucre(144, 192, 'erhaba')
+            self.hucre(200, 192, 'erhaba')
             self.kapat(2)
         elif no in (11, 19):
             self.resim(1)
@@ -296,21 +286,22 @@ class Oturum:
             assert bas == a[2] == 'Ayarlar'
             self.ac(4)
             self.tema = True
-            self.tus(a[0], 'Karşıt tema F3', 120, 176, IC)
+            self.tus(a[0], 'Karşıt  F3', 360, 188, IC)
             self.tus(a[1], 'Terminal 1', 104, 72, m.ODAK)
             self.ac(4)
-            self.hucre(120, 176, 'Karşıt tema F3')
+            self.hucre(360, 188, 'Karşıt  F3')
             fat = self.fat()
             if isinstance(c, m.Tablet):
                 assert fat.get('/SISTEM/masa-0') == bytes([1, 0])
             else:
                 assert ayar_dosyasi(fat, 'erisim') == b'11\n'
             self.tema = False
-            self.tus('F3', 'Normal tema F3', 120, 176, IC)
+            self.tus('F3', 'Normal  F3', 360, 188, IC)
             self.kapat()
         elif no == 13:
             self.ac(6)
-            self.hucre(120, 192, 'PID   Durum Dilim  Surec')
+            from kosucu.masa120 import liste
+            _, self.son = eslesme(c, 120, 192, 192, 16, liste(), 'Süreç sütunları')
             self.tus(a[0], 'Bellek %  10 dk', 512, 352, IC)
             self.kapat()
         elif no == 14:
@@ -350,18 +341,22 @@ class Oturum:
                 self.kayit('kapat')
             return
         elif no == 18:
-            self.tus(a[0], '[F] not.txt', 200, 176, m.ODAK)
+            self.tus(a[0], '[F] not.txt', 280, 176, 0x2563eb, on=0xffffff)
             self.kapat()
         elif no in (20, 22, 29):
             ileti = {20: 'Pano: Ctrl+C ve Ctrl+V', 22: 'Program bulunamadı', 29: 'Dizin acilamadi'}
             self.metin(a[0], ileti[no], 104, 128, IC, 27)
+            if no in (22, 29):
+                self.hucre(320, 294, 'Program bulunamadı.' if no == 22 else 'Dizin açılamadı.', 0x2b1a20, 0xffe4e6)
+                c.vurus('ret')
             return
         elif no == 23:
-            self.hucre(136, 640, 'Resim açılamadı: bozuk', m.ALT)
+            self.hucre(352, 358, 'Resim açılamadı: bozuk veya uyumsuz', 0x2b1a20, 0xffe4e6)
+            c.vurus('ret')
             self.kapat(2)
         elif no == 24:
             self.tus(a[0], 'aaaaason', 848, 192, IC)
-            self.tus(a[1], 'Satıra git:', 136, 640)
+            self.tus(a[1], 'Satıra git:', 136, 168)
             self.metin(a[2], 'Satır bulunamadı', 136, 640)
             self.kapat(2)
         else:

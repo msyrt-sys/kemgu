@@ -41,6 +41,8 @@ def denetle(pencere, masa):
         cift('DIZIN', 'PNC_IC')
         for zemin in ('SECIM', 'PNC_KAPAT', 'ARAC', 'BASILI', 'EDILGEN', 'PANEL', 'KUCUK'):
             cift('BEYAZ', zemin)
+        cift('ARAC_IPUCU', 'ARAC')
+        cift('ARAC_IPUCU', 'BASILI')
         cift('HATA_ON', 'HATA')
         cift('UYARI', 'BOLME')
         cift('CIZGI', 'ARAC', 3)

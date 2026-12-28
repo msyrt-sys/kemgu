@@ -17,12 +17,12 @@ ADIMLAR = (
     ('terminal', 'ışık', IC), ('odak', 'Terminal 1', ODAK),
     ('tasi', 'Terminal 2', ODAK), ('dose', 'Terminal 2', ODAK),
     ('kapat', 'Terminal 1', ODAK), ('dosyalar', 'Dosyalar', ODAK),
-    ('sec', 'BIN/', ODAK), ('resim', 'RENK.PNG', ODAK),
+    ('sec', 'BIN/', 0x2563eb), ('resim', 'RENK.PNG', 0x2563eb),
     ('goruntule', 'Görüntüleyici', ODAK), ('png', '', IC),
     ('geri', 'Dosyalar', ODAK), ('duzenle', 'Düzenle', ODAK),
     ('turkce', 'çığ', IC), ('ayarlar', 'Ayarlar', ODAK),
     ('ag', 'Genel  |  Ağ', ODAK), ('gorev', 'Görev yöneticisi', ODAK),
-    ('liste', 'PID   Durum Dilim  Surec', IC), ('bellek', 'Bellek %  10 dk', IC),
+    ('liste', 'PID   Durum  Dilim Surec', IC), ('bellek', 'Bellek %  10 dk', IC),
     ('don', 'Terminal 1', ODAK),
 )
 font = cache(font_yukle)
@@ -37,9 +37,18 @@ def ciz(yazi, arka, on=0xe6eef5):
     return b''.join(v.to_bytes(3, 'big') for v in p)
 
 
+def liste():
+    # Son piksel sırası başlık ile veri arasındaki çizgidir.
+    baslik = 'PID   Durum  Dilim Surec'
+    assert len(baslik) == 24
+    return ciz(baslik, IC)[:15*192*3] + bytes.fromhex('829ab5')*192
+
+
 def beklenen():
     for ad, yazi, arka in ADIMLAR:
-        rgb = ciz(yazi, arka, 0x55ffff if ad == 'sec' else 0xe6eef5)
+        rgb = ciz(yazi, arka, 0xffffff if ad in ('sec', 'resim') else 0xe6eef5)
+        if ad == 'liste':
+            rgb = liste()
         if ad == 'png':
             # 4×1 örnek, 656 piksel genişliğindeki içerikte en yakın komşuyla büyütülür.
             satir = b''.join(bytes.fromhex(c)*164 for c in ('2050c0', 'f0b820', 'a04050', '40c080'))

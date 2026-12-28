@@ -15,3 +15,14 @@ Yalnız yerel QEMU ve build altındaki imajlar. Paralel koşum eki geçerli.
   giderildikten sonra x86_64 tip kapısı geçti.
 - `python3 -B tools/kapi/kapi_secici.py --taban 1f77e80c` tam takımı
   seçti. Paralel koşum eki nedeniyle `test_secili` yürütülmedi.
+
+## B · On iki madde
+
+- 29 Aralık 00.05 · Çerçeve, araçlar, başlat menüsü, görev çubuğu,
+  simgeler ve altı uygulamanın içerik düzeni değişti. Çizim ile fare aynı
+  araç ve kutu koordinatlarını kullanıyor. Kısayol renkleri dahil 72 metin
+  çifti en az 5,169. Altı renk bozması reddedildi.
+- 117 ARM64 ilk denemede on sekiz pencere kapatıldıktan sonra geri yükleme
+  tıklamasını kaçırdı. Sekmeleri yalnız geçerli masadaki açık kimliklere
+  göre sıralayınca 18 pencere, fare ve klavye geçti. Birleşik kaynak tip
+  kontrolü geçti. Seçici yine tam takıma yöneltti, çalıştırılmadı.
