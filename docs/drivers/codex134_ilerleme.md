@@ -24,3 +24,8 @@ var olan konak tanımını yeniden üretmez. Her derleme grubu öncesi kullanıl
   Envanterdeki `check,dump` satırları için 134 kapısı hem ön yüz sonuçlarını
   hem çalışabilen programların üç kipteki sonuçlarını sınar. Önceki 315 kaydın
   numaraları ve içerikleri korunur. Üretilmiş envanter son commit'e ayrıldı.
+- C7 · 22.36 · `make -j2 -f Makefile -f tests/drivers/Makefile.drivers calistir_dilkural129`
+  iki dalgayı birlikte çalıştırır. Yeni genel kapı yok. 134 önce programları ayrı
+  geçici dizinlerde derler. LLVM işlevlerine ASan özniteliği eklenir, C çalışma
+  zamanı ASan ve UBSan ile ayrıca derlenir. Retler LLVM üretiminden önceki
+  denetimlere ait olduğundan onlar için yürütülebilir dosya beklenmez.
