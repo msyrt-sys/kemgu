@@ -27,7 +27,7 @@ def baglam(w):
         '': {ad: (w / ad).read_bytes() for ad in ('masaustu.elf', 'dosyalar.elf')},
     })
     with boot(w, nvme, nvme, sata, acilis='nvme', xhci=False,
-              klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, s):
+              klavye='ps2', gop_coz=(1280, 800), ag_aygitlari=('-nic', 'none')) as (q, p, s):
         c = acilis_konsolu(w, q, p, s)
         parola_komut(c, 'giris ada', parola, b'GIRIS ada\n')
         for dizin, hata in [('/ev', b'HATA var\n'), ('/ram', b'HATA hedef zaten var\n')]:
@@ -41,70 +41,75 @@ def baglam(w):
         tus_vur(c, 'f1', 'alt')
         tus_vur(c, 'down')
         tus_vur(c, 'ret')
-        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        uygulama_hucre(c, 120, 104, 'Dosyalar', arka=0x2a6099)
 
         def sec(ad, klasor=False):
             on = 0x55ffff if klasor else 0xe6eef5
-            y, _ = uygulama_hucre(c, 168, 116, ad, on=on, satirlar=6)
-            tikla(c, 180, y+6)
-            uygulama_hucre(c, 168, y, ad, on=on, arka=0x326fb2)
+            y, _ = uygulama_hucre(c, 280, 176, ad, on=on, satirlar=6)
+            tikla(c, 292, y+6)
+            uygulama_hucre(c, 280, y, ad, on=0xffffff, arka=0x2563eb)
             if klasor:
                 tus_vur(c, 'ret')
 
         sec('IS/', True)
         sec('not.txt')
         tus_vur(c, 'c', 'ctrl')
+        uygulama_hucre(c, 120, 608, 'Dosya panoda', arka=0x223249)
         tus_vur(c, 'backspace')
         sec('BOS/', True)
         tus_vur(c, 'v', 'ctrl')
+        uygulama_hucre(c, 120, 608, 'İşlem tamamlandı', arka=0x223249)
         tus_vur(c, 'backspace')
-        uygulama_hucre(c, 168, 100, '/ev ', arka=0x223249)
-        if set(Fat(veri.read()).get('/BOS')) - {'.', '..'}:
-            raise ValueError('Dosya panosu değişti, F5 açıklamasını gözden geçir')
+        uygulama_hucre(c, 280, 160, '/ev ', arka=0x223249)
+        if Fat(veri.read()).get('/BOS/not.txt') != b'not':
+            raise ValueError('Ctrl+V kopyasının FAT içeriği yanlış')
         sec('IS/', True)
         sec('not.txt')
         tus_vur(c, 'f5')
-        uygulama_hucre(c, 88, 212, 'Kopyala hedefi:', arka=0x223249)
+        uygulama_hucre(c, 120, 136, 'Kopyala hedefi:', arka=0x223249)
         c.input('/ev/bos/kopya.txt')
-        uygulama_hucre(c, 88, 212, 'İşlem tamamlandı', arka=0x223249)
+        uygulama_hucre(c, 120, 608, 'İşlem tamamlandı', arka=0x223249)
         tus_vur(c, 'f7')
-        uygulama_hucre(c, 168, 100, 'Çöp kutusu', arka=0x223249)
+        uygulama_hucre(c, 280, 160, 'Çöp kutusu', arka=0x223249)
         tus_vur(c, 'f7')
         tus_vur(c, 'f4')
-        uygulama_hucre(c, 88, 212, 'Yeni klasör:', arka=0x223249)
+        uygulama_hucre(c, 120, 136, 'Yeni klasör:', arka=0x223249)
         tus_vur(c, 'esc')
         tus_vur(c, 'f4', 'alt')
         for ad in ('US', 'TR-F', 'TR-Q'):
             tus_vur(c, 'spc', 'ctrl', 'alt')
-            uygulama_hucre(c, 1112, 784, ad, arka=0x223249)
+            uygulama_hucre(c, 1112, 784, ad, on=0x9eb6d0, arka=0x223249)
         for tuslar in [('meta_l',), ('ctrl', 'alt')]:
             tus_vur(c, 'l', *tuslar)
             uygulama_hucre(c, 32, 32, 'Masaüstü kilitli', arka=0x384c65)
+            uygulama_hucre(c, 32, 112, 'TR-Q  Büyük harf kapalı', arka=0x384c65)
+            uygulama_hucre(c, 32, 128, 'Parolanı unuttuysan yöneticine başvur', arka=0x384c65)
             c.input(parola)
-            uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
+            uygulama_hucre(c, 104, 72, 'Terminal 1', arka=0x2a6099)
 
-        def menu(ad, sayi):
+        def menu(ad, sayi, y):
             tus_vur(c, 'f1', 'alt')
             for _ in range(sayi):
                 tus_vur(c, 'down')
-            uygulama_hucre(c, 16, 32, ad, arka=0x326fb2, satirlar=46)
+            uygulama_hucre(c, 20, y, ad, on=0xffffff, arka=0x2563eb)
             tus_vur(c, 'ret')
 
         # Menü son seçimi korur. Dosyalar sonrası Ayarlar, izleyici ve çıkış.
-        menu('Ayarlar', 3)
-        uygulama_hucre(c, 88, 164, 'UTC farkı (dk):')
-        tikla(c, 106, 167)
+        menu('Ayarlar', 3, 559)
+        uygulama_hucre(c, 128, 270, 'UTC farkı')
+        tikla(c, 144, 277)
         c.vurus('4', 'shift')
         c.input('03:00')
-        uygulama_hucre(c, 88, 164, 'UTC farkı (dk): 180', arka=0x326fb2)
+        uygulama_hucre(c, 360, 270, '180 dk', on=0xffffff, arka=0x2563eb)
         tus_vur(c, 'f4', 'alt')
-        menu('Görev yöneticisi', 2)
-        uygulama_hucre(c, 88, 276, 'Süreç seçin, Delete ile sonlandırın')
+        menu('Görev yöneticisi', 2, 611)
+        uygulama_hucre(c, 120, 608, 'Süreçler', arka=0x223249)
         tus_vur(c, 'f4', 'alt')
-        menu('Kapat', 5)
+        menu('Masaüstünden çık', 5, 747)
         kapat(c, konum, esc=False)
+        c.run('cat /ev/bos/not.txt', b'not\n')
         c.run('cat /ev/bos/kopya.txt', b'not\n')
-        print('Ctrl+V sonrası hedef boş, F5 kopyası okundu, UTC +180, süreç seçimi, Kapat → kabuk')
+        print('Ctrl+V ve F5 kopyaları okundu, UTC +180, süreçler, Masaüstünden çık → kabuk')
 
         # Kabuk uygulamasının tam ekran kipinde F7'nin diske etkisini ölç.
         bas = len(c.expected)
