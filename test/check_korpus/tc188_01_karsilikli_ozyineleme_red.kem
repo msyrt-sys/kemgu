@@ -1,0 +1,41 @@
+// [D-1277] Karşılıklı özyinelemeli tiplerin bayrakları sabit noktaya dek yinelenir: `B`, `A` görülürken yarım kalıyordu; 14, 15, 16, 29, 30 (G006), 25-28 (L002).
+yapı N { genel v: tam64; }
+yapı A<T> { genel b: seçimlik<&B<T>>; genel d: Dizi<T>; }
+yapı B<T> { genel a: &A<T>; }
+yapı H<T> { genel f: işlev(A<T>) -> tam32; genel y: &B<T>; }
+yapı P { genel q: seçimlik<&Q>; genel d: Dizi<&N>; }
+yapı Q { genel p: &P; }
+yapı R { genel f: işlev(P) -> tam32; genel y: &Q; }
+çeşit C<T> { V(seçimlik<&D<T>>), Bos }
+yapı D<T> { genel a: seçimlik<&F<T>>; }
+yapı F<T> { genel c: C<T>; genel d: Dizi<T>; }
+işlev koy(h: H<&N>, r: &N) { değişken dd: Dizi<&N> = h.y.a.d; dizi_ekle(dd, r); }
+işlev koy2(h: R, r: &N) { değişken dd: Dizi<&N> = h.y.p.d; dizi_ekle(dd, r); } işlev koy3(c: C<&N>, r: &N) { }
+işlev k1(h: H<&N>) { değişken n = N { v: 1 }; koy(h, &n); }
+işlev k2(h: R) { değişken n = N { v: 1 }; koy2(h, &n); }
+işlev k3(c: C<&N>) { değişken n = N { v: 1 }; koy3(c, &n); }
+yapı S<T> { genel b: seçimlik<&U<T>>; genel ch: kanal<T>; }
+yapı U<T> { genel a: &S<T>; }
+yapı Y<T> { genel f: seçimlik<S<T>>; genel y: &U<T>; }
+yapı Z<T> { genel g: gönderen<T>; }
+yapı KN<T> { genel k: kanal<kanal<T>>; }
+işlev g1(y: Y<Dizi<tam64>>, d: Dizi<tam64>) { değişken _ = kanal_gönder(y.y.a.ch, d); }
+işlev g2(z: Z<Dizi<tam64>>, d: Dizi<tam64>) { değişken _ = kanal_gönder(z.g, d); }
+işlev g3(k: KN<Dizi<tam64>>, d: Dizi<tam64>) { değişken c = kanal_al(k.k); değişken _ = kanal_gönder(c, d); }
+işlev p1(y: Y<Dizi<tam64>>, d: Dizi<tam64>) { g1(y, d); dizi_ekle(d, 1); }
+işlev p2(z: Z<Dizi<tam64>>, d: Dizi<tam64>) { g2(z, d); dizi_ekle(d, 1); }
+işlev p3(k: KN<Dizi<tam64>>, d: Dizi<tam64>) { g3(k, d); dizi_ekle(d, 1); }
+işlev p4(k: kanal<kanal<Dizi<tam64>>>, d: Dizi<tam64>) { g4(k, d); dizi_ekle(d, 1); }
+işlev k4(q: KR<tam64>) { değişken n = N { v: 1 }; koy4(q, &n); }
+işlev k5(q: KG<tam64>) { değişken n = N { v: 1 }; koy5(q, &n); }
+yapı KR<T> { genel c: kanal<&N>; genel t: T; }
+yapı KG<T> { genel c: gönderen<&N>; genel t: T; }
+işlev koy4(q: KR<tam64>, r: &N) { }
+işlev koy5(q: KG<tam64>, r: &N) { }
+işlev g4(k: kanal<kanal<Dizi<tam64>>>, d: Dizi<tam64>) { değişken c = kanal_al(k); değişken _ = kanal_gönder(c, d); }
+// Geçerli: aynı tipler başvuru ya da paylaşılan kap taşımıyor.
+işlev iyi1(h: H<tam64>, r: &N) -> tam64 { ver r.v; }
+işlev iyi2(h: H<tam64>) -> tam64 { değişken n = N { v: 1 }; ver iyi1(h, &n); }
+işlev iyi3(y: Y<tam64>, d: Dizi<tam64>) { değişken _ = kanal_gönder(y.y.a.ch, d[0]); }
+işlev iyi4(y: Y<tam64>, d: Dizi<tam64>) { iyi3(y, d); dizi_ekle(d, 1); }
+işlev main() -> tam32 { ver 0; }
