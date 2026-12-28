@@ -1,0 +1,3 @@
+tests/drivers/mk/117-eslik.mk	calistir_kapi_kayit calistir_kapi_kapsam
+tests/qemu/masa117.py	calistir_masa_eslik117
+docs/drivers/codex117_*	calistir_belge_kapisi
