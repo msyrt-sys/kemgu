@@ -1,0 +1,4 @@
+// [D-1268] `E` ne argümanda ne hedefte: tip uydurmak yerine üretim gürültülü durur.
+özellik Is<T> { işlev e(&kendin, y: T) -> T; }
+uygula<T, E> Is<T> için sonuç<T, E> { işlev e(&kendin, y: T) -> T { eşleş *kendin { tamam(q) => { ver q; } hata(_) => { ver y; } } } }
+işlev main() -> tam32 { ver tamam(41).e(1); }

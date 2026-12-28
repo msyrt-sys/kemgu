@@ -1,5 +1,5 @@
-// [D-1241] `ic::al_x(&n, H { r: ext })` yerel ikizi gibi: `&n` sonuçla dönmez (öncesinde G006). `n`nin adresi `v` ile ya da
-// çağrılan kapanışla dönüyorsa G006 kalır.
+// [D-1269] `modül::işlev` çağrısında `&n` sonuçla dönebilir sayılır: `iyi` geçerli ama temkinli G006 alır (G286 açık).
+// `n`nin adresi `v` ile ya da çağrılan kapanışla dönüyorsa G006 zorunludur.
 yapı N { x: tam64; }
 yapı H { r: &N; }
 modül ic {
