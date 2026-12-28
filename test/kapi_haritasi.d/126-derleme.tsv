@@ -1,0 +1,5 @@
+docs/drivers/codex126/*	calistir_belge_baglari
+docs/drivers/codex126_*	calistir_belge_baglari
+test/buyume124/*	calistir_kapi_kayit
+tools/derleme/*126*.py	calistir_kapi_kayit
+tests/drivers/mk/126-derleme.mk	calistir_kapi_kayit
