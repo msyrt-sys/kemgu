@@ -448,6 +448,9 @@ genel işlev pnc_adim(m: &değişken PencereMasa,kod: tam32,boyut: mantıksal) -
         _=>{ver yanlış;}
     }
     eğer boyut {
+        // Eski kayıttaki küçük pencere tek eksende büyürken öbür kenarı aşmasın.
+        eğer p.gen<en { en=p.gen; }
+        eğer p.yuk<boy { boy=p.yuk; }
         p.gen=en+pnc_sinir(p.gen+dx-en,m.gen-p.x-en);
         p.yuk=boy+pnc_sinir(p.yuk+dy-boy,m.yuk-p.y-boy);
     } değilse {
@@ -493,6 +496,8 @@ genel işlev pnc_fare_zaman(m: &değişken PencereMasa, x: tam32, y: tam32, sol:
             eğer yeni_x!=p.x veya yeni_y!=p.y { m.tik_kimlik=-1; }
             p.x=yeni_x; p.y=yeni_y;
         } değilse {
+            eğer p.gen<en { en=p.gen; }
+            eğer p.yuk<boy { boy=p.yuk; }
             eğer m.kenar_x<0 {
                 değişken sag: tam32=p.x+p.gen;
                 p.x=pnc_sinir(fx-m.tut_x,sag-en); p.gen=sag-p.x;

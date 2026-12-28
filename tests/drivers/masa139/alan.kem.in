@@ -1,0 +1,28 @@
+// 22×22 düğmelerin tüm iç ve dış pikselleri, aralarındaki boşluk dahil.
+kullan drivers::ekran::pencere::{ PencereMasa, pnc_masa, pnc_ac, pnc_dugme, pnc_kapatma_kimligi };
+
+işlev main() -> tam32 {
+    için gen: [256,512,672,800,848,1200] {
+        değişken m: PencereMasa=pnc_masa(1280,776);
+        m.denetimler=doğru; m.duvar=doğru;
+        eğer değil pnc_ac(&değişken m,1,32,64,gen,216) { ver 1; }
+        değişken y: tam32=0;
+        iken y<=28 {
+            değişken x: tam32=gen-56;
+            iken x<gen {
+                değişken no: tam32=0;
+                eğer y>=3 ve y<25 {
+                    eğer x>=gen-52 ve x<gen-30 { no=1; }
+                    eğer x>=gen-26 ve x<gen-4 { no=2; }
+                }
+                eğer pnc_dugme(gen,x,y)!=no { ver 2; }
+                değişken hedef: tam32=pnc_kapatma_kimligi(&m,x+32,y+64);
+                eğer no==2 ve hedef!=1 { ver 3; }
+                eğer no!=2 ve hedef!= -1 { ver 4; }
+                x=x+1;
+            }
+            y=y+1;
+        }
+    }
+    ver 0;
+}
