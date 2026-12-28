@@ -1,0 +1,4 @@
+// [D-1281] Varsayılan `e`, `uygula`nın yazdığı `c`yi çağırıyor; özelliğin tip parametresi yok.
+özellik Yalin { işlev c(&kendin) -> tam32; işlev e(&kendin) -> tam32 { ver kendin.c(); } }
+özellik Cv<T> { işlev al(&kendin) -> T; }
+özellik Ust { işlev u<X: Cv<tam64>>(&kendin, x: &X) -> tam64 { ver x.al(); } }

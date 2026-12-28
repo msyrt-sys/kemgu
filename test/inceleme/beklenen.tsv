@@ -82,7 +82,7 @@
 3/t7_d1235_unannot.kem	kabul	42	
 3/t8_d1239_override_trans.kem	kabul	42	
 3/t9_d1239_imp_own_param.kem	ret	T003:7	
-3/t10_d1239_gen_impl_uncalled.kem	acik	ret T003:7	G345
+3/t10_d1239_gen_impl_uncalled.kem	ret	T003:7	
 3/t11_d1240_dangling_rebind.kem	ret	G006:8	
 3/t12_d1240_mut_rebind.kem	ret	T001:7	
 3/t13_d1238_submod_false.kem	acik	kabul 42	G285/G296 yanlış L002
@@ -145,10 +145,10 @@
 3/t61d_dizi_ref_alone.kem	kabul	42	
 4/g4_d1244_cesit.kem	ret	T030:10	
 4/g4_d1244_dizi_impl.kem	ret	T030:10	
-4/g4_d1244_glit_bad.kem	acik	ret T030:7	G345
+4/g4_d1244_glit_bad.kem	ret	T030:7	
 4/g4_d1244_glit_val.kem	ret	T030:6	
 4/g4_d1244_lit_t.kem	acik	kabul 42	G289
-4/g4_d1244_oz_metot.kem	acik	ret T030:13	G345
+4/g4_d1244_oz_metot.kem	ret	T030:13	
 4/g4_d1244_ozellik_ust.kem	kabul	42	
 4/g4_d1244_uyg_iki.kem	ret	T030:15	
 4/g4_d1244_valid2.kem	acik	kabul 42	G289
@@ -164,11 +164,11 @@
 4/g4_d1245_dizial.kem	kabul	42	
 4/g4_d1245_kendin_c_plus2.kem	acik	kabul 42	G346
 4/g4_d1245_kendin_c_plus.kem	acik	kabul 42	G346
-4/g4_d1245_override_adds2.kem	acik	ret T003:13	G345
+4/g4_d1245_override_adds2.kem	ret	T003:13	
 4/g4_d1245_override_adds.kem	ret	T003:10	
 4/g4_d1245_ref_bad2.kem	ret	T003:9	
 4/g4_d1245_ref_bad.kem	ret	T001:9	
-4/g4_d1245_req_adds.kem	acik	ret T003:11	G345
+4/g4_d1245_req_adds.kem	ret	T003:11	
 4/g4_d1246_a.kem	ret	G006:12	
 4/g4_d1246_c2.kem	ret	G006:16	
 4/g4_d1246_c.kem	ret	G006:15	
@@ -189,10 +189,10 @@
 4/g4_d1247_sneaky.kem	kabul	42	
 4/g4_d1247_valid.kem	kabul	42	
 4/g4_d1248_forms_bad.kem	ret	T028:14,T028:15,T028:16,T028:17	
-4/g4_d1248_m2hop.kem	acik	ret T004:5	G345
-4/g4_d1248_m2hop_f.kem	acik	ret T004:5	G345
+4/g4_d1248_m2hop.kem	ret	T004:5	
+4/g4_d1248_m2hop_f.kem	ret	T004:5	
 4/g4_d1248_neg.kem	ret	T003:26,T003:27,T003:28,T004:29,T004:30,T004:31,T028:11,T028:12,T028:13,T028:14,T028:15,T028:16,T028:17,T028:18,T028:20,T028:21,T028:22,T028:23,T028:24,T028:25	
-4/g4_d1248_veks.kem	acik	ret T028:5	G345
+4/g4_d1248_veks.kem	ret	T028:5	
 4/g4_d1248_widths.kem	kabul	42	
 4/g4_d1248_xmod_bad.kem	ret	T028:3,T028:4,T028:5	
 4/g4_d1248_xmod_ok.kem	kabul	42	
@@ -258,7 +258,7 @@
 5/t10_l002_kendin_alias.kem	ret	L002:19	
 5/t11_l002_generic_trait.kem	ret	L002:24	
 5/t11_valid.kem	acik	kabul 42	G285/G296 yanlış L002
-5/t12_d1258_def_metot_t030.kem	acik	ret T030:18,T030:20	G345
+5/t12_d1258_def_metot_t030.kem	ret	T030:18,T030:20	
 5/t13_direct.kem	ret	L002:9	
 5/t13_l002_gen_kanal_escape.kem	ret	L002:22	
 5/t13_tsan.kem	ret	L002:22	
@@ -285,8 +285,8 @@
 5/t23a.kem	kabul	42	
 5/t23b.kem	kabul	42	
 5/t23c.kem	kabul	42	
-5/t24_d1261_more_bad.kem	ret	T003:16,T003:17,T003:18,T003:19,T003:20	
-5/t24_dondur.kem	acik	ret T003:11	G345
+5/t24_d1261_more_bad.kem	ret	T003:16,T003:17,T003:18,T003:19,T003:20,T003:22	
+5/t24_dondur.kem	ret	T003:11	
 5/t25_g006_xmod_uygula.kem	ret	G006:6,G006:11	
 5/t26_d1258_multi_bad.kem	ret	T030:23,T030:24,T030:26,T030:27	
 5/t26_d1258_multi_ok.kem	kabul	42	

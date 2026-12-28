@@ -1658,7 +1658,7 @@ test/check_korpus/tc184_02_generic_alan_kabi_red.kem	03a62378eebb97db9506fd84369
 test/check_korpus/tc184_03_generic_alan_gorevi_red.kem	713c58c10430b46462f60ad055513dd9b0dd21ccd665877c057f59eb40a04d0a	tanı	-	-	["L002:13:88","L002:14:89","L002:15:76","L002:21:77"]	-
 test/check_korpus/tc185_01_varsayilan_donus_red.kem	61f31786e4b055ca55a17f50abfa9e2fc503251fae91b861384c4152869fa2fd	tanı	-	-	["G006:9:38","G006:10:61","G006:11:61","G006:12:84","G006:12:94","G006:13:69","G006:14:53","G006:15:41","G006:16:60","G006:17:51","G006:24:99","G006:25:83"]	-
 test/check_korpus/tc185_02_varsayilan_uc_kacis_red.kem	b9f7eb0930b3d3760aea76458fdb0def5e72ba512a61bb24cfafce48be05a4b5	tanı	-	-	["G006:11:103","G006:14:106","G006:17:57","G006:21:63","G006:22:64","G006:27:97","G006:28:86"]	-
-test/check_korpus/tc186_01_temkinli_gorunum_red.kem	8ba337cef92b26e952bea72a10b6532cebf0d922c50b074c5d4f81eddf10f73f	tanı	-	-	["G006:18:16","G006:21:98","G006:22:74","G006:23:83","G006:24:92","G006:26:117","G006:29:88","G006:30:102","G006:31:88","G006:44:75","G006:44:84"]	-
+test/check_korpus/tc186_01_temkinli_gorunum_red.kem	8ba337cef92b26e952bea72a10b6532cebf0d922c50b074c5d4f81eddf10f73f	tanı	-	-	["T030:18:16","G006:18:16","G006:21:98","G006:22:74","G006:23:83","G006:24:92","G006:26:117","G006:29:88","G006:30:102","G006:31:88","G006:44:75","G006:44:84"]	-
 test/check_korpus/tc186_02_ayni_ad_tip_parametresi.kem	572b93f014a95da71c2b922ede52473a7b7071508b21d3e71637437911741ce2	tanı	-	-	["OK"]	-
 test/check_korpus/tc187_01_kurucu_alici_red.kem	a023d66247fd5659de4db5c8311319b74dc3431dac812b98d98869d04dd0a428	tanı	-	-	["T043:10:26","T007:11:31","T001:12:26","T043:13:24","T043:14:27","T007:15:29","T007:16:30"]	-
 test/check_korpus/tc188_01_karsilikli_ozyineleme_red.kem	223a35ea5e056fda606963d75266e9efeb9fb8d43f4e75f10dba0f6eda517ff3	tanı	-	-	["G006:14:57","G006:15:54","G006:16:58","G006:29:62","G006:30:62","L002:25:68","L002:26:68","L002:27:69","L002:28:79"]	-
@@ -1677,6 +1677,9 @@ test/check_korpus/tc190_06_dosya_parca_sizinti.kem	398082e907518e47dd4fbd0e31500
 test/check_korpus/tc191_01_islev_degeri_yarisi_red.kem	22957829c3fad83b478203df815fe4996b5d03eff20130972ef67cb577ed703c	tanı	-	-	["L002:8:140","L002:9:177","L002:10:134","L002:11:125","L002:12:108","L002:13:158","L002:14:132","L002:17:46","L002:18:74","L002:19:119","L002:20:100","L002:20:106","L002:21:138","L002:22:96","L002:25:5","L002:27:5","L002:29:15","L002:16:85","L002:31:5"]	-
 test/check_korpus/tc191_02_islev_degeri_kabi_red.kem	8304983b4eba28d58b573e29621f0470234657b100f717aed2de972683b97221	tanı	-	-	["L002:5:207","L002:6:181","L002:6:186","L002:6:215","L002:7:178","L002:7:207","L002:8:210"]	-
 test/check_korpus/tc191_03_islev_degeri_sonuctan_red.kem	c1e7e206d7a8a0f785a272d44877a2f71e4462e08c5bc6dc67c2443b312dd083	tanı	-	-	["DRF006:5:20","DRF006:6:22","G006:6:75","G006:8:122","L002:5:104","L002:7:104","L002:9:108","L002:13:94"]	-
+test/check_korpus/tc192_01_ozellik_istegi_red.kem	1a67cc4e09e0769f89d36f804baad3f49f6fd809bb615f529dc74064f931b0bd	tanı	-	-	["T003:10:11","T003:33:32","T003:34:32","T003:35:32","T003:36:27","T003:37:43"]	-
+test/check_korpus/tc192_02_opak_islenen_red.kem	91a3688174bc449214623e682f3b94a32190cac3f568ab4fb85b2ce004ba7e7c	tanı	-	-	["T004:3:81","T004:4:100","T028:21:23","T028:22:23","T003:23:23","T003:24:24"]	-
+test/check_korpus/tc193_01_metot_siniri_red.kem	af03f3843e2347c6c6480d6917f373289fb866232f7f8d820fc6c5c3f749d1be	tanı	-	-	["T030:25:12","T030:29:23","T030:31:23","T030:32:23","T030:33:21","T030:34:21","T030:37:57"]	-
 test/check_korpus/tc19_01_sabitsure.kem	b077802878ffc74bd001c97953f0ee6ba7eb105f0aa84482cc82d12742fecb5d	bariyer	-	-	-	"ret"
 test/check_korpus/tc19_01_sabitsure.kem	=	tanı	-	-	["T021:7:5","CT001:7:5","T021:12:5","CT001:12:5","CT002:18:11","CT003:22:5","CT004:27:41","CT005:31:57","CT006:35:19","CT006:35:57","CT007:40:14","CT008:45:11"]	-
 test/check_korpus/tc19_02_sabitsure_temiz.kem	c1e8fe8116f3c48808b254c70ae2339b6d4d291f3c90d3b951af05b89c234561	bariyer	-	-	-	{"arm_lfence":0,"csdb":10,"lfence":10}
@@ -3090,6 +3093,8 @@ test/moduller/ana_d1267_ozel_alan_hata.kem	07fceed00f8c59e4561f2b2383cc6e9b05838
 test/moduller/ana_d1280.kem	c5125f1967b6fb126f131fe727d97a81a49e98ef59786e1913b99966ba306a33	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1280_alt","d1280_uc"]}
 test/moduller/ana_d1280_adas.kem	e12328c2477681a496d1899fbcb4baa9d24207aecc9afc2bda7b786f97d2b76f	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1280_alt","d1280_uc"]}
 test/moduller/ana_d1280_hata.kem	50d1e1eb5146738f12871877151da90545366e915b0c191923e657f49ff01f98	ret	1	-	["L002:3:118","L002:2:121"]	-
+test/moduller/ana_d1281.kem	a0cb6dee910c0959c34c1b788080839b30eabc8b440ec4f418141ad059185a3b	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["A","M","P"]}
+test/moduller/ana_d1281_hata.kem	c6238d366bd97181e8c35bb6131f6e7c12b5f530cdc7fe0a510d8cf2c4678e7b	ret	1	-	["T030:15:21","T003:13:34"]	-
 test/moduller/ana_d3_c001_alias.kem	6bab1504da0f8683a517cad6d6b5b7194fa957e6f65fd78a823859511a290b7c	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_alias_ayri.kem	5785bfb0c5dd78d7614400807552c453ca93c989254708651e76eeb1f94b0e8f	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_nitelikli.kem	498fee0fe87edc108dd01564221191734b135183bfb80c4fbce1b3fa8cfe9691	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
@@ -3271,6 +3276,7 @@ test/moduller/d1259_alt.kem	9a583f757472c7f52fdacc0311fc6c8726d1c0dfe96c69f9cd1c
 test/moduller/d1267_alt.kem	740958c4f61c053ae0a8634c7547625aef7b05f767f667e39f265eddfca5e930	modül	-	-	["OK"]	-
 test/moduller/d1280_alt.kem	4e0937a50ecb88deab36035a62e3924d1d5a20ec846a63a5f0f48d230fa41e4f	modül	-	-	["OK"]	-
 test/moduller/d1280_uc.kem	9ba4f1c1e764bc51dc182eb2bbcb0cb206d520dbb9b1d31ae83952bb54818994	modül	-	-	["OK"]	-
+test/moduller/d1281_ozellik.kem	5e1c07df26469931ad0998d12e2d545e1a2400fa1d86f3aab60d96ea8657ad33	modül	-	-	["OK"]	-
 test/moduller/d3_asli_surucu_api.kem	65c6e4feb4d3be93764198a10612d5339e7ff45bc84424cce56b977f0e7a86eb	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["drivers"]}
 test/moduller/d3_c007_api.kem	e5f51fae60807ceb0477ebf516f6aaacc74d3552833534d940c374b915e174ae	modül	-	-	["OK"]	-
 test/moduller/d3_c007_tipler.kem	a08650acdb6b0f89245adac94b9856040ea4bacdaaecf984204885fadd408fab	modül	-	-	["OK"]	-
