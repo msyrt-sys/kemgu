@@ -1,0 +1,16 @@
+// [D-1360] Bağlamsız kurucu doğrudan eşleştirilince desendeki ad tipsizdi, her tipe uyuyordu: T001 9-13, T008 14.
+yapı A { genel v: tam64; }
+çeşit CC<T> { V(T), B }
+işlev g(d: Dizi<A>) { } işlev h(x: metin) { }
+işlev m(p: &değişken A) { p.v = 1; }
+işlev main() -> tam32 {
+    değişken s: tam32 = 5; değişken a = A { v: 1 };
+
+    eşleş CC::V("ab") { CC::V(x) => { g(x); } CC::B => {} }
+    eşleş CC::V(kilit_olustur()) { CC::V(x) => { h(x); } CC::B => {} }
+    eşleş değer(&s) { değer(x) => { h(x); } hiç => {} }
+    eşleş değer(CC::V(s)) { değer(CC::V(x)) => { h(x); } _ => {} }
+    eşleş değer(A { v: 1 }) { değer(x) => { m(&x); } hiç => {} }
+    eşleş değer(&s) { değer(x) => { değişken z = x[0]; } hiç => {} }
+    ver 0;
+}

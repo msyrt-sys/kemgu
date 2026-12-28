@@ -1,0 +1,11 @@
+// [D-1359] LOOP G356 tanığı: içe alınan `d1359_m` varken 9. satır sessizdi.
+kullan d1359_m;
+modül dis {
+    modül d1359_m {
+        genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+            eşleş görev_başlat(|| { dizi_yaz(a, 0, 1); ver 1; }) { tamam(h) => { dizi_yaz(b, 0, 2); ver görev_birleştir(h); } hata(_) => { ver 0; } }
+        }
+    }
+    genel işlev g(y: Dizi<tam32>) -> tam32 { ver d1359_m::f(y, y); }
+}
+işlev main() -> tam32 { değişken y: Dizi<tam32> = [1]; değişken z = dis::g(y); ver 0; }

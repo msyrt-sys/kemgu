@@ -1,0 +1,2 @@
+// [D-1359] İçe alınan `d1359_m::f` güvenlidir.
+genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }

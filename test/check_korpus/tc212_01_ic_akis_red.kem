@@ -1,0 +1,39 @@
+// [D-1357] Kap bir çağrının sonucu: 18-23. [D-1358] Kap ile başvuru tek değerin içinde: 26-38. Hepsi G006; geçerli ikizi cg_ic_akis.kem.
+yapı N { genel v: tam64; }
+yapı R { genel p: &N; }
+yapı NN { genel n: N; genel k: tam64; }
+yapı W { genel d: Dizi<&N>; genel r: &N; }
+yapı WN { genel d: Dizi<&N>; genel r: &NN; }
+yapı WR { genel k: &değişken R; genel r: &N; }
+yapı G<T> { genel d: Dizi<T>; genel r: T; }
+yapı Kendi { genel d: Dizi<&N>; genel n: N; }
+çeşit CW { V(Dizi<&N>, &N), B }
+işlev ayni(d: Dizi<&N>) -> Dizi<&N> { ver d; }
+işlev koy(d: Dizi<&N>, r: &N) { dizi_ekle(d, r); }
+işlev icten(w: W) { dizi_ekle(w.d, w.r); } işlev icten_n(w: WN) { dizi_ekle(w.d, &w.r.n); } işlev icten_r(w: WR) { w.k.p = w.r; }
+işlev icten_g(w: G<&N>) { dizi_ekle(w.d, w.r); } işlev icten_b(w: &W) { değişken e = w.d; dizi_ekle(e, w.r); } işlev icten_s(w: seçimlik<W>) { eşleş w { değer(x) => { icten(x); } hiç => {} } }
+işlev icten_c(w: CW) { eşleş w { CW::V(d, r) => { dizi_ekle(d, r); } CW::B => {} } } işlev icten_d(w: Dizi<Dizi<&N>>) { dizi_ekle(w[0], w[1][0]); }
+uygula W { işlev al(kendin) { dizi_ekle(kendin.d, kendin.r); } }
+uygula Kendi { işlev al(&kendin) { değişken e = kendin.d; dizi_ekle(e, &kendin.n); } }
+işlev a1(d: Dizi<&N>) { değişken n = N { v: 1 }; koy(ayni(d), &n); }
+işlev a2(d: Dizi<&N>) { değişken n = N { v: 1 }; dizi_ekle(ayni(ayni(d)), &n); }
+işlev a3(d: Dizi<&N>) { değişken n = N { v: 1 }; ayni(d)[0] = &n; }
+işlev a4(d: Dizi<&N>) { değişken n = N { v: 1 }; koy((*&d), &n); koy(ayni(ayni(d)), &n); }
+işlev a5(w: W) { değişken n = N { v: 1 }; koy(ayni(w.d), &n); }
+işlev a6(d: Dizi<&N>) { değişken n = N { v: 1 }; koy(W { d: d, r: d[0] }.d, &n); }
+
+// tek değer
+işlev b1(d: Dizi<&N>) { değişken n = N { v: 1 }; icten(W { d: d, r: &n }); }
+işlev b2(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken w = W { d: d, r: &n }; icten(w); }
+işlev b3(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken w = W { d: d, r: &n }; icten_b(&w); }
+işlev b4(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken w = W { d: d, r: &n }; w.al(); }
+işlev b5(d: Dizi<&N>) { değişken n = NN { n: N { v: 1 }, k: 1 }; icten_n(WN { d: d, r: &n }); }
+işlev b6(k: &değişken R) { değişken n = N { v: 1 }; icten_r(WR { k: k, r: &n }); }
+işlev b7(d: Dizi<&N>) { değişken n = N { v: 1 }; icten_g(G { d: d, r: &n }); }
+işlev b8(d: Dizi<&N>) { değişken n = N { v: 1 }; icten_s(değer(W { d: d, r: &n })); }
+işlev b9(d: Dizi<&N>) { değişken n = N { v: 1 }; icten_c(CW::V(d, &n)); }
+işlev b10(d: Dizi<&N>) { değişken n = N { v: 1 }; icten_d([d, [&n]]); }
+işlev b11(d: Dizi<&N>) { değişken k = Kendi { d: d, n: N { v: 1 } }; k.al(); }
+işlev b12(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken f = |w: W| { dizi_ekle(w.d, w.r); ver 0; }; değişken z = f(W { d: d, r: &n }); }
+işlev b13(d: Dizi<&N>) { değişken n = N { v: 1 }; değişken l = değer(W { d: d, r: &n }); eşleş l { değer(w) => { icten(w); } hiç => {} } }
+işlev main() -> tam32 { ver 0; }

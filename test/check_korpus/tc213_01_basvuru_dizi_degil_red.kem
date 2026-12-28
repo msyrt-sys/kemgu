@@ -1,0 +1,24 @@
+// [D-1361] Dizi olmayana başvuru dizi gibi kullanılınca yığındaki değer dizi başlığı diye okunuyordu: T008 9-13, T027 14-15, T001 16-22.
+yapı A { genel v: tam64; }
+yapı K<T> { genel v: T; }
+yapı Q { r: &değişken tam32; }
+işlev don(r: &metin) -> &metin { ver r; }
+
+işlev main() -> tam32 {
+    değişken s: tam32 = 5; değişken m = "ab"; değişken f = |q: tam32| q; değişken o = değer(1); değişken l = kilit_olustur(); değişken r = &değişken s; değişken q = Q { r: &değişken s };
+    değişken a1 = r[0];
+    r[0] = 1;
+    değişken a2 = q.r[0] + (&f)[0];
+    değişken a3 = don(&m)[0];
+    değişken a4 = |x: &kesirli64| x[0];
+    için x: &m { }
+    için x: r { }
+    değişken b1 = dizi_al(r, 0);
+    değişken b2 = dizi_boyut(&m);
+    değişken b3 = dizi_kapasite(&o);
+    dizi_ekle(r, 1);
+    dizi_yaz(q.r, 0, 1);
+    dizi_kapasite_ayarla(&değişken l, 4);
+    değişken b4 = dizi_boyut(&K { v: 1 });
+    ver 0;
+}
