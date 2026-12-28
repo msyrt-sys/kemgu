@@ -1,0 +1,176 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -26,5 +26,9 @@
+ // Dondurulmuş AST, birim denetiminin geçici bölgesine yalnız metin olarak girer.
+ yapı AgacOkur { veri: Dizi<tam8>; yer: tam32; }
++yapı IthalIstegi {
++    yer: Dizi<metin>; yol: metin; diz: metin; dos: metin; sat: tam32; sut: tam32;
++}
+ yapı Ayr {
++    bekleyen: Dizi<IthalIstegi>;
+     ag_metin: metin;
+     ag_bozuk: Dizi<metin>; ag_veri: Dizi<tam8>; ag_ad: Dizi<metin>; ag_yol: Dizi<metin>; ag_bas: Dizi<tam32>; ag_x: Dzn;
+@@ -36452,5 +36456,37 @@
+     ver [dizi_al(t.dos, k), dizi_al(t.diz, k), dizi_al(t.yaz, k)];
+ }
++// Geniş Ayr artık her kenar için yığında tutulmaz. Yeni çocuk dilimi
++// önceki kardeşlerden önce, kendi bildirim sırasıyla tüketilir.
+ işlev ithal_yukle(p: &değişken Ayr, yer: Dizi<metin>, yol: metin, dizin: metin, kok: tam32) -> tam32 {
++    değişken bas: tam32 = dizi_boyut(p.bekleyen);
++    değişken sonuc: tam32 = ithal_tek(p, yer, yol, dizin, kok);
++    eğer bas == dizi_boyut(p.bekleyen) { ver sonuc; }
++    değişken yigin: Dizi<tam32> = [];
++    değişken n: tam32 = 0;
++    değişken devam: mantıksal = doğru;
++    iken devam {
++        değişken son: tam32 = dizi_boyut(p.bekleyen);
++        iken son > bas {
++            son = son - 1;
++            eğer n == dizi_boyut(yigin) { dizi_ekle(yigin, son); } değilse { dizi_yaz(yigin, n, son); }
++            n = n + 1;
++        }
++        eğer n == 0 { ver sonuc; }
++        n = n - 1;
++        değişken istek: IthalIstegi = dizi_al(p.bekleyen, dizi_al(yigin, n));
++        bas = dizi_boyut(p.bekleyen);
++        değişken gyr: tam32 = ithal_tek(p, istek.yer, istek.yol, istek.diz, kok);
++        eğer (gyr == 0 - 3) veya (gyr == 0 - 4) {   // [D-988] [D-1072]
++            değişken gkod: metin = "T046";
++            eğer gyr == 0 - 4 { gkod = "T051"; }
++            dizi_ekle(p.th_kod, gkod);
++            dizi_ekle(p.th_sat, istek.sat);
++            dizi_ekle(p.th_sut, istek.sut);
++            tani_araligi(p, dizi_boyut(p.th_kod) - 1, istek.dos);   // [D-995]
++        }
++    }
++    ver sonuc;
++}
++işlev ithal_tek(p: &değişken Ayr, yer: Dizi<metin>, yol: metin, dizin: metin, kok: tam32) -> tam32 {
+     değişken dos: metin = dizi_al(yer, 0);
+     eğer (p.alt_modul == 0) ve (metin_uzunluk(dos) > 0) {
+@@ -37025,13 +37061,9 @@
+     // [D-898] Geçişli yükleme başarısızsa T040'ı artık ara modülün GÖVDE denetimi kendi `kullan`ında
+     // basar (C sırası: yükleme tanıları → modül gövdeleri); burada basmak çift tanı olurdu.
+-    değişken gyr: tam32 = ithal_yukle(p, ith_yeri(&değişken mp.ith, dizi_al(mp.a_deg, c)), dizi_al(mp.a_deg, c), mdiz, kok);
+-    eğer (gyr == 0 - 3) veya (gyr == 0 - 4) {   // [D-988] [D-1072]
+-        değişken gkod: metin = "T046";
+-        eğer gyr == 0 - 4 { gkod = "T051"; }
+-        dizi_ekle(p.th_kod, gkod);
+-        dizi_ekle(p.th_sat, dizi_al(mp.a_sat, c));
+-        dizi_ekle(p.th_sut, dizi_al(mp.a_sut, c));
+-        tani_araligi(p, dizi_boyut(p.th_kod) - 1, mdos);   // [D-995]
+-    }
++    dizi_ekle(p.bekleyen, IthalIstegi {
++        yer: ith_yeri(&değişken mp.ith, dizi_al(mp.a_deg, c)),
++        yol: dizi_al(mp.a_deg, c), diz: mdiz, dos: mdos,
++        sat: dizi_al(mp.a_sat, c), sut: dizi_al(mp.a_sut, c)
++    });
+     ver 0;
+ }
+@@ -37115,8 +37147,23 @@
+ }
+ // `yol` ada çevrilmiştir; `dosya` ve `mdiz` onun dosyası ve dizini (`ithal_coz`).
+-işlev modul_src_parca(p: &değişken Ayr, yol: metin, dosya: metin, mdiz: metin, sarmallar: Dizi<metin>, sarmal_ic: Dizi<metin>, parcalar: Dizi<metin>) -> tam32 {
++// Giriş kayıtları bağımlılıkları açar. Çıkış kaydı aynı modülü çocuklarından sonra yayar.
++yapı KaynakIsi { yol: metin; dos: metin; diz: metin; bas: metin; }
++işlev kaynak_it(l: Dizi<KaynakIsi>, n: tam32, istek: KaynakIsi) -> tam32 {
++    eğer n == dizi_boyut(l) { dizi_ekle(l, istek); } değilse { dizi_yaz(l, n, istek); }
++    ver n + 1;
++}
++işlev kaynak_cocuklari(l: Dizi<KaynakIsi>, n: tam32, yollar: Dizi<metin>, ith: &değişken Ith) -> tam32 {
++    değişken i: tam32 = dizi_boyut(yollar);
++    iken i > 0 {
++        i = i - 1;
++        değişken k: tam32 = dz_ilk(&değişken ith.yx, ith.yaz, dizi_al(yollar, i));
++        n = kaynak_it(l, n, KaynakIsi { yol: dizi_al(ith.ad, k), dos: dizi_al(ith.dos, k), diz: dizi_al(ith.diz, k), bas: "" });
++    }
++    ver n;
++}
++işlev modul_src_parca(p: &değişken Ayr, yol: metin, dosya: metin, mdiz: metin, l: Dizi<KaynakIsi>, n: tam32) -> tam32 {
+     değişken mad: metin = son_segment(yol);
+     değişken ir_ad: metin = metin_yer_degistir(yol, "::", ".");
+-    eğer dz_ilk(&değişken p.kgr_x, p.kullan_gorulen, yol) >= 0 { ver 0; }   // döngü/çift import
++    eğer dz_ilk(&değişken p.kgr_x, p.kullan_gorulen, yol) >= 0 { ver n; }   // döngü/çift import
+     dizi_ekle(p.kullan_gorulen, yol);
+     değişken ic: metin = "";
+@@ -37130,28 +37177,5 @@
+     // Bulunamadı → SESSİZ atla. Tanı üretmek --check'in işi (T040); burada hata
+     // basmak --llvm çıktısını IR olmayan metinle kirletirdi.
+-    eğer metin_esit(ic, "") { ver 0; }
+-    // Sarmal başlığı ÖZYİNELEMEDEN ÖNCE kurulur. Sonrasında kurmak ÖLÇÜLDÜ ve
+-    // BOZUKTU: `zincir` için ad kayboluyor, `@zincir.dortle_topla` yerine
+-    // `@dortle_topla` yayılıyordu (mat doğruydu — yalnız İÇ ÖZYİNELEME YAPAN
+-    // modül bozuluyordu). Yani `yol`/`ic` gibi metin değerleri, araya giren
+-    // `ayr_olustur`+`lex_et`ten sağ çıkmıyor.
+-    // ⚠ `\n` KEMGU dizgi literalinde KAÇIŞ DEĞİLDİR — düz ters-bölü + 'n'
+-    // (ÖLÇÜLDÜ: `metin_uzunluk("a\nb")` == 4, hem C hem self-host). codegen.kem
+-    // bu yüzden her yerde `yb(10)` kullanır, dizgi içi "\n" değil.
+-    // İlk sürümüm sarmalı "{\n" ile kuruyordu → kaynağa DÜZ `\n` çöpü giriyordu.
+-    // `mat` TESADÜFEN çalışıyordu (çöpün ardından `//` yorumu satırı yutuyor),
+-    // `zincir` çalışmıyordu → "iç içe parse belleği eziyor" diye YANLIŞ bir kök
+-    // aramıştım. Gerçek satır sonlarına yaslanmak doğru çözüm:
+-    //   - Açılış: `{` sonrası BOŞLUK yeter; `ic`in İLK satırı zaten kendi satırı.
+-    //   - Kapanış: `ic` dosya sonu satır-sonuyla biter → `}` yeni satırda başlar.
+-    // D-414: LEGACY biçimde sarmal YOK — modül metni DÜZ eklenir, üyeler global
+-    // ad alanına girer (C'nin legacy yükleyicisinin davranışı). Sarmal koymak
+-    // `@lib_islem.uc_kat` üretip çıplak `@iki_kat` çağrısını tanımsız bırakıyordu.
+-    // [D-585] Bicim kararini CAGIRAN verir — `kullan` dugumunu OKUYAN
+-    // ayristiricinin si_yol/al_yol'u belirleyicidir. Gecisli ithalatta o dugum
+-    // MODULUN KENDI `mp`sindedir; `p` (giris dosyasi) o yolu hic gormedigi icin
+-    // yuklem YANLIS "legacy" diyordu -> modul SARMALANMIYOR, uyeler MANGLE
+-    // EDILMEDEN yayiliyordu (olculdu: virtqueue_bind self 36 nitelikli ad,
+-    // C 63).
++    eğer metin_esit(ic, "") { ver n; }
+     değişken bas: metin = metin_birlestir(metin_birlestir("modül ", mad), " { ");
+     // [D-965] G52: modülün yalnız üst-düzey `kullan` YOLLARI gerekir → TAM AYRIŞTIRMA YERİNE sözcük
+@@ -37161,26 +37185,24 @@
+     mp.govde_atla = 1;   // [D-987] yalnız `kullan` yolları aranır
+     lex_et(&değişken mp);
+-    değişken ith: Ith = ithal_coz(p, kullan_yollari_tara(&değişken mp), ir_ad, yol_ustu(yol), mdiz);
+-    // Transitif bağımlılıklar ÖNCE (kendi gövdesinden önce yayılır).
+-    modul_src_hepsi(p, kullan_yollari_tara(&değişken mp), &değişken ith, sarmallar, sarmal_ic, parcalar);
+-    // F005: kaynak sarmalı hâlâ geçerli bir tanımlayıcı taşır. Tam IR adı
+-    // sarmalların YAYIM sırasıyla saklanır; birleşik AST'de geri yüklenir.
+-    // Ortak yol önekleri için yinelenen iç içe modül düğümleri üretilmez.
+-    dizi_ekle(sarmallar, ir_ad);
+-    dizi_ekle(sarmal_ic, ic);
+-    // İç `kullan` satırları sarmalın İÇİNDE kalır: codegen KULLAN düğümünü
+-    // yok sayar ve nitelikli yollar (mat::topla) MUTLAK çözülür → zararsız.
+-    // (Ölçüldü: ana_zincir bu biçimde 42.)
+-    dizi_ekle(parcalar, bas);
+-    dizi_ekle(parcalar, yollari_cevir_metin(ic, &değişken ith));
+-    dizi_ekle(parcalar, "}");
+-    ver 1;
++    değişken yollar: Dizi<metin> = kullan_yollari_tara(&değişken mp);
++    değişken ith: Ith = ithal_coz(p, yollar, ir_ad, yol_ustu(yol), mdiz);
++    n = kaynak_it(l, n, KaynakIsi { yol: ir_ad, dos: ic, diz: yollari_cevir_metin(ic, &değişken ith), bas: bas });
++    ver kaynak_cocuklari(l, n, yollar, &değişken ith);
+ }
+ işlev modul_src_hepsi(p: &değişken Ayr, yollar: Dizi<metin>, ith: &değişken Ith, sarmallar: Dizi<metin>, sarmal_ic: Dizi<metin>, parcalar: Dizi<metin>) -> tam32 {
+-    değişken i: tam32 = 0;
+-    iken i < dizi_boyut(yollar) {
+-        değişken k: tam32 = dz_ilk(&değişken ith.yx, ith.yaz, dizi_al(yollar, i));
+-        modul_src_parca(p, dizi_al(ith.ad, k), dizi_al(ith.dos, k), dizi_al(ith.diz, k), sarmallar, sarmal_ic, parcalar);
+-        i = i + 1;
++    değişken l: Dizi<KaynakIsi> = [];
++    değişken n: tam32 = kaynak_cocuklari(l, 0, yollar, ith);
++    iken n > 0 {
++        n = n - 1;
++        değişken istek: KaynakIsi = dizi_al(l, n);
++        eğer metin_uzunluk(istek.bas) == 0 {
++            n = modul_src_parca(p, istek.yol, istek.dos, istek.diz, l, n);
++        } değilse {
++            dizi_ekle(sarmallar, istek.yol);
++            dizi_ekle(sarmal_ic, istek.dos);
++            dizi_ekle(parcalar, istek.bas);
++            dizi_ekle(parcalar, istek.diz);
++            dizi_ekle(parcalar, "}");
++        }
+     }
+     ver 0;
+@@ -38108,4 +38130,5 @@
+     değişken bost: Dizi<tam32> = [];   // `Dzn`lerin ortak boş dizisi: ilk sorgu kendi dizilerini kurar, buna yazılmaz
+     ver Ayr {
++        bekleyen: [],
+         ag_metin: "", ag_bozuk: [], ag_veri: [], ag_ad: [], ag_yol: [], ag_bas: [],
+         ag_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },

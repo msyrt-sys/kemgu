@@ -20,3 +20,14 @@ Derleme başında MemAvailable en az 10 GiB, make en çok iki iş. QEMU ve tam t
 - A sonunda make test_secili TABAN=e52574b8 üç kapı seçti. Kayıt 932/94
   geçti. Seçicinin önkoşulu calistir_uretilenler tanı dizininde G42
   nedeniyle durdu (make 2, atlama 0). Diğer kapılar ayrıca çalıştırılıyor.
+
+## B · 18.20–18.39
+
+- 400 ithalde 80601 → 401 ayrıştırma, 80200 yükleyici girişi değişmedi.
+  Üç girdi, iki kipte en yüksek RSS oranı 1,127. Kabukta CPU geriledi.
+- Sekiz sentetik graf ve izlenen 368 modül, üç kipte 1128 karşılaştırma
+  geçti. Bozuk dosyada ilk sayaç beş ayrıştırma gördü. Hata kaydından sonra
+  üçe düştü. Ayrı LLVM yığını onarılmadan önce 400'de sinyal 11, sonra iki
+  kip de geçti. MODUL.md içinde izler ve sınırlar var.
+- make test_secili TABAN=e52574b8 beş hedef seçti, üretilenler G42
+  nedeniyle make 2. Atlama satırı yok. QEMU önkoşuldan ileri geçmedi.
