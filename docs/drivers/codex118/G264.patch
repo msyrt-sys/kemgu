@@ -1,0 +1,45 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -36560,4 +36560,30 @@
+ }
+ 
++// Geçişli dosyanın simgesiyle çakışan yerel modülü yalnız giriş ağacında ayır.
++// '$' kaynak tanımlayıcısında bulunamaz. İthal dosyanın kendi yollarına dokunma.
++işlev ic_modul_ayir(p: &değişken Ayr, kok: tam32, dis: Dizi<metin>, ilk: tam32) -> tam32 {
++    eğer dizi_boyut(dis) == 0 { ver 0; }
++    değişken cb: tam32 = dizi_al(p.a_cb, kok);
++    değişken i: tam32 = ilk;
++    iken i < dizi_al(p.a_cs, kok) {
++        değişken m: tam32 = disa_ac(p, dizi_al(p.cocuk, cb + i));
++        değişken ad: metin = dizi_al(p.a_deg, m);
++        eğer (dizi_al(p.a_tk, m) == TK_MODUL) ve ay_metin_listede(dis, ad) {
++            değişken yeni: metin = metin_birlestir("$ic$", ad);
++            dizi_yaz(p.a_deg, m, yeni);
++            değişken j: tam32 = 0;
++            eğer ilk > 0 { j = dizi_al(p.cocuk, cb + ilk - 1) + 1; }
++            iken j < kok {
++                eğer (dizi_al(p.a_tk, j) == TK_YOL) ve (dizi_al(p.a_cs, j) > 0) {
++                    değişken sol: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, j));
++                    eğer (dizi_al(p.a_tk, sol) == TK_TANIMLAYICI) ve metin_esit(dizi_al(p.a_deg, sol), ad) { dizi_yaz(p.a_deg, sol, yeni); }
++                }
++                j = j + 1;
++            }
++        }
++        i = i + 1;
++    }
++    ver 0;
++}
+ işlev kontrol_program(p: &değişken Ayr, kok: tam32) -> tam32 {
+     p.ckok = kok;   // [D-883]
+@@ -36572,4 +36598,5 @@
+     eğer kullan_yukle_hepsi(p, kok) == 1 { ver 0; }   // TC8a: cross-file dışa semboller (T002'den ÖNCE)
+     bag_cakismalari(p);
++    ic_modul_ayir(p, kok, p.yuklu_mod, 0);
+     modul_bildirim_topla(p, kok); // D-362: dosya içi `modül m` adları (T016)
+     lin_cesit_yay(p);             // [D-1027] imzalardan ÖNCE (parametre lineerliği)
+@@ -36790,4 +36817,5 @@
+         si = si + 1;
+     }
++    ic_modul_ayir(p, kok, sarmallar, dizi_boyut(sarmallar));
+     // [D-819] D7d: sarmalların `genel kullan` adları → ye_* (anahtar sarmal IR adı;
+     // glob kayıtları yukarıda zaten açıldı), sonra seçili kayıtları yönlendir.

@@ -1,0 +1,4 @@
+// Beklenen 42
+kullan G264_orta_mod;
+modül G264_kut_mod { genel işlev f(n: metin) -> tam32 { ver metin_uzunluk(n) + 38; } }
+işlev main() -> tam32 { ver G264_kut_mod::f("a") + G264_orta_mod::hesap(); }

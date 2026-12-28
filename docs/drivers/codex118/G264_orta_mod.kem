@@ -1,0 +1,3 @@
+// Beklenen modül, denetim başarılı
+kullan G264_kut_mod;
+genel işlev hesap() -> tam32 { ver G264_kut_mod::f("abc"); }

@@ -1,0 +1,2 @@
+// Beklenen modül, denetim başarılı
+genel işlev f(s: metin) -> tam32 { ver metin_uzunluk(s); }

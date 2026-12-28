@@ -1,0 +1,3 @@
+// Beklenen G006
+işlev kac() -> &tam32 { değişken n = 3; ver &n; }
+işlev main() -> tam32 { ver 0; }

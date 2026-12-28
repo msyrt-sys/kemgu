@@ -1,0 +1,3 @@
+// Beklenen T008
+işlev yanlis(n: tam32) -> tam32 { ver n[0]; }
+işlev main() -> tam32 { ver 0; }
