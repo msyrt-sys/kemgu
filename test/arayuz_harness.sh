@@ -32,7 +32,7 @@ for k in $(cut -d' ' -f1 "$W/karmalar" | sort | uniq -d); do
 done
 # [D-1210] Görev başlatan işlev kaç modül ötede olursa olsun tanı ARAYÜZDEN de aynıdır. Kaynaklar $W/yok'ta yoktur: yalnız .kemi okunur.
 gorev=0; mkdir -p "$W/ay/d1210_dizin" "$W/yok"
-for f in test/moduller/d1210_*.kem test/moduller/d1259_*.kem test/moduller/d1267_*.kem test/moduller/d1280_*.kem test/moduller/d1210_dizin/*.kem; do
+for f in test/moduller/d1210_*.kem test/moduller/d1259_*.kem test/moduller/d1267_*.kem test/moduller/d1280_*.kem test/moduller/d1308_*.kem test/moduller/d1332_*.kem test/moduller/d1210_dizin/*.kem; do
     m=${f#test/moduller/}; "$CODEGEN" --arayuz "$f" > "$W/ay/${m%.kem}.kemi" || { echo "  🔴 GÖREV $m: arayüz üretilemedi"; hata=1; }
 done
 while IFS=$'\t' read -r b bek; do
@@ -42,11 +42,15 @@ while IFS=$'\t' read -r b bek; do
     [ "$ol" = "$bek " ] || { echo "  🔴 GÖREV $b: beklenen '$bek', olan '$ol'"; hata=1; }
 done < "$d/gorev.beklenen"
 # [D-1280] Kaynak yanındaysa gövde ondan okunur: tanı kaynaktan denetimle aynıdır ve kaynak, girdi listesinde görünür (artımlı araç).
-for b in ana_d1280_hata ana_d1280 ana_d1280_adas ana_d1308_hata ana_d1308; do
+for b in ana_d1280_hata ana_d1280 ana_d1280_adas ana_d1308_hata ana_d1308 ana_d1332_hata ana_d1332_alan_hata; do
     x=$("$CODEGEN" --checkdump "test/moduller/$b.kem"); y=$("$CODEGEN" --checkdump --arayuz-dizini "$W/ay" "test/moduller/$b.kem")
     [ "$x" = "$y" ] || { echo "  🔴 GÖREV $b: kaynaktan '$x', arayüzle '$y'"; hata=1; }
     "$CODEGEN" --bagimliliklar --arayuz-dizini "$W/ay" "test/moduller/$b.kem" | command grep -q "arayuz$" && { echo "  🔴 GÖREV $b: kaynağı okunan modül girdi listesinde arayüz"; hata=1; }
 done
+# [D-1332] Görev başlatan işlev değeri `f(d, d)`ye ulaşıyorsa L002, ulaşmıyorsa tanı yok.
+x=$("$CODEGEN" --checkdump --arayuz-dizini "$W/ay" test/moduller/ana_d1332.kem); [ "$x" = OK ] || { echo "  🔴 GÖREV ana_d1332: arayüzle '$x'"; hata=1; }
+x=$("$CODEGEN" --checkdump --arayuz-dizini "$W/ay" test/moduller/ana_d1332_hata.kem); case "$x" in *L002*) ;; *) echo "  🔴 GÖREV ana_d1332_hata: L002 yok ('$x')"; hata=1 ;; esac
+x=$("$CODEGEN" --bagimliliklar --arayuz-dizini "$W/ay" test/moduller/ana_d1332_dar.kem | command grep -c "arayuz$"); [ "$x" -eq 2 ] || { echo "  🔴 GÖREV ana_d1332_dar: arayüzden okunan modül $x (beklenen 2)"; hata=1; }
 [ "$gorev" -gt 5 ] || { echo "🔴 test/arayuz/gorev.beklenen eksik ($gorev)"; hata=1; }
 [ "$govde" -gt 1 ] && [ "$imza" -gt 1 ] || { echo "🔴 test/arayuz ikizleri eksik (govde=$govde imza=$imza)"; hata=1; }
 [ "$hata" -eq 0 ] && { echo "=== modül arayüzü: gövde ikizi $govde · imza ikizi $imza · arayüzden görev tanısı $gorev ==="; exit 0; }

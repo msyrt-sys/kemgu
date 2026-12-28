@@ -1,0 +1,8 @@
+// [D-1332] Tek modül, değer yapı alanında: görev başlatan kapanış `o.f(d, d)`ye ulaşır (L002 modülün 3. ve 4. satırında).
+kullan d1332_alt::{O, alandan};
+işlev baslat(d: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| d[0]) { tamam(g) => { ver görev_birleştir(g); } hata(_) => { ver 0; } } }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1];
+    değişken o = O { f: |x: Dizi<tam32>, y: Dizi<tam32>| baslat(x) + baslat(y) };
+    ver alandan(d, &o);
+}

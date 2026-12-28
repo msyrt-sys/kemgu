@@ -554,7 +554,7 @@ c1/t02_islev_degeri_yaris.kem	ret	L002:13
 12/p39.kem	ret	T013:6	bağlamsız dizide ilk öğe belirler (tasarım)
 12/p40.kem	kabul	42	
 12/p41.kem	ret	T001:8	D-1305
-12/p42.kem	acik	ret T020:6	G370
+12/p42.kem	ret	T020:6	D-1331
 12/p43.kem	kabul	42	
 12/p44.kem	kabul	42	
 12/p45.kem	kabul	-6	dıştaki dizi tek öğeli, `ikinci()` paniği
@@ -563,8 +563,8 @@ c1/t02_islev_degeri_yaris.kem	ret	L002:13
 12/p48.kem	kabul	42	
 12/p49.kem	kabul	42	
 12/p50.kem	ret	L002:6	
-12/p51.kem	acik	ret T030:6	G371
-12/p52.kem	acik	ret T030:21	G371
+12/p51.kem	ret	T030:6	D-1330
+12/p52.kem	ret	T030:21	D-1330
 12/p53.kem	kabul	42	
 12/p54.kem	ret	T001:6	
 12/p55.kem	ret	T001:5	

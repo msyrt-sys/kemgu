@@ -1,0 +1,16 @@
+// [D-1330, D-1331] Reddedilenlerin en yakın geçerli ikizleri koşar: blok gövdeli `bir()` kapanışı, sınırı sağlayan `&H { v: 42 }`.
+özellik Cv<T> { işlev c(&kendin) -> T; }
+yapı G<T> { v: T; }
+yapı H<T> { v: T; }
+uygula Cv<tam64> için G<tam64> { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula<U> Cv<U> için H<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+işlev f<X: Cv<tam64>>(x: &X) -> tam64 { ver x.c(); }
+işlev al32(k: işlev() -> tam32) -> tam32 { ver k(); }
+işlev genis() -> tam64 { değişken k = || { değişken z = 1; ver bir(); }; ver k(); }
+işlev main() -> tam32 {
+    değişken n: tam64 = 9;
+    değişken k = || { değişken z = 1; ver bir(); };
+    değişken b = |x: tam32| { eğer x > 0 { ver bir(); } ver sıfır(); };
+    değişken t: tam64 = f(&H { v: 20 }) + f(&G { v: n }) + f::<G<tam64>>(&G { v: 8 });
+    ver (t olarak tam32) + k() + b(1) + b(0) + al32(k) + ((genis() + 1) olarak tam32);
+}

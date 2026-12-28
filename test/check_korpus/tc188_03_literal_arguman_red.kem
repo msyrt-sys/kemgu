@@ -7,8 +7,8 @@ işlev koy(x: W<Dizi<&N>>, r: &N) { dizi_ekle(x.w, r); } işlev koy2(x: Dizi<Diz
 işlev koy3(x: seçimlik<Dizi<&N>>, r: &N) { eşleş x { değer(d) => { dizi_ekle(d, r); } hiç => {} } }
 işlev koy4(x: C<Dizi<&N>>, r: &N) { } işlev koy5(x: W<Dizi<Dizi<&N>>>, r: &N) { dizi_ekle(x.w[0], r); }
 işlev g1(k: K<Dizi<tam32>>, d: Dizi<tam32>) { değişken _ = kanal_gönder(k.ch, d); } işlev g2(k: Dizi<kanal<Dizi<tam32>>>, d: Dizi<tam32>) { değişken _ = kanal_gönder(k[0], d); }
-işlev g3(k: C<kanal<Dizi<tam32>>>, d: Dizi<tam32>) { } işlev g4(k: W<K<Dizi<tam32>>>, d: Dizi<tam32>) { değişken _ = kanal_gönder(k.w.ch, d); }
-işlev g5(k: seçimlik<K<Dizi<tam32>>>, d: Dizi<tam32>) { }
+işlev g3(k: C<kanal<Dizi<tam32>>>, d: Dizi<tam32>) { eşleş k { C::V(c) => { kanal_gönder(c, d); } _ => {} } } işlev g4(k: W<K<Dizi<tam32>>>, d: Dizi<tam32>) { değişken _ = kanal_gönder(k.w.ch, d); }
+işlev g5(k: seçimlik<K<Dizi<tam32>>>, d: Dizi<tam32>) { eşleş k { değer(c) => { kanal_gönder(c.ch, d); } hiç => {} } }
 uygula<T> K<T> { işlev yolla(&kendin, d: T) { değişken _ = kanal_gönder(kendin.ch, d); } }
 işlev is(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| a[0]) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } } }
 işlev k1(d: Dizi<&N>) { değişken n = N { v: 1 }; koy(W { w: d }, &n); }

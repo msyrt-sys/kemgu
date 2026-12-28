@@ -1,0 +1,31 @@
+// [D-1330] G371: `f(&G { v: 42 })`de literal kendi tipini alır; sınırı sağlayan `uygula` yoksa T030 (önce denetim geçiyor, üretim reddediyordu): 24-28; 29: kural literalin dışına taşmaz.
+özellik Cv<T> { işlev c(&kendin) -> T; }
+yapı G<T> { v: T; }
+yapı M<T> { v: T; }
+yapı H<T> { v: T; }
+çeşit C<T> { V(T), Y }
+uygula Cv<tam64> için G<tam64> { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula Cv<tam64> için C<tam64> { işlev c(&kendin) -> tam64 { ver 1; } }
+uygula<U> Cv<U> için H<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+uygula Cv<tam64> için M<tam32> { işlev c(&kendin) -> tam64 { ver 1; } }
+işlev f<X: Cv<tam64>>(x: &X) -> tam64 { ver x.c(); }
+işlev s<X: Cv<metin>>(x: &X) -> tam32 { ver 1; }
+işlev iki<X: Cv<tam64>>(x: &X, y: &X) -> tam64 { ver x.c() + y.c(); }
+işlev iyi(n: tam64) -> tam64 {
+    değişken q: G<tam64> = G { v: 42 };
+    değişken a = f(&q) + f(&G { v: n });
+    değişken b = f(&H { v: 42 }) + f(&H { v: n });   // `uygula<U> Cv<U> için H<U>`: H<tam32> da olur, sonuç genişler
+    değişken d = f(&M { v: 42 });
+    değişken e = f::<G<tam64>>(&G { v: 42 });
+    ver a + b + d + e + iki(&q, &q);
+}
+işlev kotu(k: tam32) -> tam64 { değişken q: H<tam32> = H { v: 1 };
+    ver
+        f(&G { v: 42 })
+        + f(&G { v: k })
+        + f(&C::V(42))
+        + iki(&G { v: 1 }, &G { v: 2 })
+        + (s(&H { v: 42 }) olarak tam64)
+        + f(&q);
+}
+işlev main() -> tam32 { ver 0; }
