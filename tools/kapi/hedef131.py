@@ -222,6 +222,8 @@ def profiller(tarif, dizin):
 
 
 def durum(profiller, ad):
+    if ad in {"kdl_metin_biriktir", "kdl_yazdir_puts"} and all(ad not in f for _, f in profiller):
+        return "–"
     # Bir kipte hiç yayılmayan yardımcıyı bağlama kusuru sayma.
     if all(ad in f for _, f in profiller):
         return "V"
@@ -263,7 +265,8 @@ def matris(tarif, dizin):
     satirlar_md += ["", "Yalnız hatalı kod üretiminin tanı işaretleri (altı hedefte de "
                     "tanımsız, bildirimsiz çağrı oluşursa kapı kırmızı) " +
                     ", ".join(f"`{ad}`" for ad in sorted(hata)) + ".", ""]
-    return satirlar_md, hedef, abi
+    from matris131 import dil
+    return satirlar_md + dil(hedef, abi, dizin), hedef, abi
 
 
 def ana():
