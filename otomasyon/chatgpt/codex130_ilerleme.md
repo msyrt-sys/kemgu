@@ -20,3 +20,11 @@ en az 10 GiB iken başlatıldı. Yığın 64 MiB. Tam takım ve QEMU çalıştı
   zincir 799 aktarım ve 400 hazırlık. Karmaşık alıcılarda ayrı kopya
   gerektiği için sınırlama P130_01.md içinde. Arşiv ile imza değişikliği
   aynı deneyde. Teslim kararı B5 ölçümüne bağlı.
+- [x] B5 · 21.43 · Tek P130_01, kabuk ve beş stdlib girdisi × 41
+  dönüşümlü çift × iki ayar. LTO oranları 0,7902–0,9274, kabuk 0,8462.
+  -O0 kabuk 0,8594. LTO kabuk tepe RSS 89724 → 107808 KiB. 400
+  dosyalı dört sığ grafikte CPU maliyeti arttı. Ayrıntı P130_01.md.
+  Bölüm kapıları modulhiz130 (7,06 s), belge_baglari, belge_kapisi,
+  kapi_kayit ve kapi_kapsam geçti. Seçici QEMU hedefini yine içeriyor.
+  kapi_secici önkoşulunda KAPI_YUZEY_HARITASI bayat çıktı. Paralel
+  koşum kuralı gereği haritanın yenilenmesi kapanışa bırakıldı.

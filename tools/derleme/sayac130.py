@@ -22,8 +22,23 @@ def tara(x, d, gercek):
         print(ad, etiket, *say(hata)[:-2], sep="\t", flush=True)
 
 
+def buyuk(x, d):
+    print("aile", "N", "taban_us", "aday_us", "taban_KiB", "aday_KiB", sep="\t")
+    for ad in (*AILE, "çağrı"):
+        yol = yaz(d / ad, grafik(ad, 400))
+        arg = ["--checkdump", yol]
+        a, t, r = kos("build/codegen", arg, d)
+        b, u, s = kos(x, arg, d)
+        if a != b or a != (0, b"OK\n", b""):
+            raise ValueError(ad)
+        print(ad, 400, t, u, r, s, sep="\t", flush=True)
+
+
 if __name__ == "__main__":
     bellek()
     with TemporaryDirectory(dir="build/oneri") as td:
         d = Path(td)
-        tara(kur(d, Path(sys.argv[2])), d, {"aile": False, "gerçek": True}[sys.argv[1]])
+        if sys.argv[1] == "büyük":
+            buyuk(Path(sys.argv[2]), d)
+        else:
+            tara(kur(d, Path(sys.argv[2])), d, {"aile": False, "gerçek": True}[sys.argv[1]])
