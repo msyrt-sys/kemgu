@@ -73,3 +73,21 @@ yelpaze, ortak, yıldız denetim sürelerinin çift oranları sırasıyla
 0,8465 / 0,7899 / 0,8877. Her biri 9 çiftin 9'unda hızlı. İlk turu
 tek gövdeye indiren sabotaj çağrı zincirinde 67392 KiB ile 64 MB
 sınırını aştı. Tohumdan çıkan IR ölçülen kopyayla eşleşti.
+
+## B6 · Doğrudan yol sayısı
+
+01.21. B3–B5 [denemeleri elendi](codex138_bulgular.md). Bağ sayısının
+256 ile sınırlı tahminini yalnız farklı doğrudan yolların sayısı da
+256'yı aşınca büyütüyorum. En çok 512 yol, bir ortak yaprak ve ağaç
+dizisinde varsa önceki kök için yer ayrılıyor. Yeni dosyalar gelirse
+normal büyüme sürüyor. Birleşik adayda ağaçlar ve imzalar LLVM kaynak
+çözümünden sonra birlikte bırakılabilir.
+
+[B2 ile 9 çift](codex138/b60.tsv) aynı tohum ve `-O0`, 72 karşılaştırma,
+sıfır fark. 400 kollu yelpaze, ortak ve yıldız IR tepeleri sırasıyla
+29056 → 26592, 33120 → 30592 ve 38716 → 36032 KiB. Tek modül
+4192 → 4192 KiB. [Son arşiv ölçümünde](codex138/son_dokum.tsv) kabuk
+boş kapasitesi yeniden 6346904 bayt. Yelpazede 1662356 → 573076,
+ortakta 1780268 → 690988, yıldızda 2134036 → 1044756 bayt.
+`kapi_secici.py --taban 2a4bbc52` derleyici için `test_tumu` seçti.
+Paralel koşum eki gereği bölüm kapıları doğrudan çalıştırılıyor.

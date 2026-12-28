@@ -39443,9 +39443,17 @@ işlev kontrol_program(p: &değişken Ayr, kok: tam32) -> tam32 {
     eğer (p.alt_modul == 0) ve (dizi_boyut(p.ku_yol) > 0) {
         // Aynı yola birden fazla ad bağlanabildiği için bu yalnızca bir tahmin.
         değişken adet: tam32 = dizi_boyut(p.ku_yol);
+        // Seçili her ad ku_yol'u büyütür. Büyük Ayr tablosunda eski
+        // 256 sınırını yalnız doğrudan yol sayısı da büyükse aş.
+        // Ortak bir alt modül ve varsa kök ağacı için de yer ayır.
         eğer adet > 256 { adet = 256; }
+        değişken yol_sayisi: tam32 = dizi_boyut(p.ith.yaz);
+        eğer yol_sayisi > 256 {
+            eğer yol_sayisi > 512 { yol_sayisi = 512; }
+            adet = yol_sayisi + 1;
+        }
         dizi_kapasite_ayarla(p.arsiv.imza, adet);
-        dizi_kapasite_ayarla(p.arsiv.agac, adet);
+        dizi_kapasite_ayarla(p.arsiv.agac, adet + dizi_boyut(p.arsiv.agac));
     }
     eğer kullan_yukle_hepsi(p, kok) == 1 { ver 0; }   // TC8a: cross-file dışa semboller (T002'den ÖNCE)
     bag_cakismalari(p);
