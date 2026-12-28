@@ -1,0 +1,25 @@
+--- a/tools/kural/isaretle.py
++++ b/tools/kural/isaretle.py
+@@ -10,4 +10,5 @@
+ # Yardımcıya çağıranın numarası da gider. Başarılı bekle_k çağrısı tanı sayılmaz.
+ YARDIM = {
++    "bekle_ileti": "P", "kaydet_ileti": "P", "vek_ileti": "V",
+     "hatali_ekle": "L", "ph_ekle": "P", "bekle_buyuk": "P", "bekle_k": "P",
+     "parse_hata_konum": "P", "parse_hata_kaydet": "P", "parse_disa_govde": "P",
+@@ -42,5 +43,5 @@
+           "serit_say >= 2": "YUKLE",
+           "sabit_sifirsiz == yanlış": "BOLME",
+-          "(gen > 0) ve (sabit_guvenli == yanlış)": "KAYDIRMA"}
++          "sabit_guvenli == yanlış": "KAYDIRMA"}
+ SATIR_ICI = (("ici_sinir", "dis", (("DIZI_AL", "okur"), ("DIZI_YAZ", "okur == yanlış"))),
+              ("ici_ekle_yaz", "yavas", (("DIZI_EKLE", "doğru"),)))
+@@ -129,4 +130,9 @@
+                 for k in kodlar:
+                     ek(m.end(), nokta(m.start(), k) + ", ")
++                continue
++            # İleti sarmalayıcısı denetim eklemez. Çağıranın noktasını asıl denetime taşı.
++            if (f, ad) in {("bekle_ileti", "bekle_k"), ("kaydet_ileti", "parse_hata_kaydet"),
++                           ("vek_ileti", "vek_hata")}:
++                ek(m.end(), "k95n, 0, " if ad == "bekle_k" else "k95n, ")
+                 continue
+             kod = kodlar[0] if kodlar else YARDIM[ad]
