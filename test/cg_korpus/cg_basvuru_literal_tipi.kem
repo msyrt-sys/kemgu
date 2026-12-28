@@ -1,0 +1,17 @@
+// [D-1303, D-1304] `&` altındaki generic literal: annotasyonsuz bağlamada doğal, argümanda beklenen tip.
+yapı G<T> { v: T; }
+yapı K<A, B> { a: A; b: B; }
+işlev kucuk(x: &G<tam32>) -> tam32 { ver x.v; }
+işlev genis(x: &G<tam64>) -> tam64 { ver x.v; }
+işlev ad(x: &G<metin>) -> tam32 { ver metin_uzunluk(x.v); }
+işlev ikili(x: &K<metin, tam32>) -> tam32 { ver metin_uzunluk(x.a) + x.b; }
+işlev main() -> tam32 {
+    değişken p = &G { v: 7 };
+    değişken q = &G { v: 8589934599 };
+    değişken r = &G { v: "abc" };
+    değişken t: tam32 = kucuk(p) + ad(r) + ikili(&K { a: "on", b: 10 });
+    eğer genis(q) != 8589934599 { ver 1; }
+    eğer genis(&G { v: 8589934600 }) != 8589934600 { ver 2; }
+    değişken ic = G { v: &G { v: 20 } }.v;
+    ver t + kucuk(ic);
+}

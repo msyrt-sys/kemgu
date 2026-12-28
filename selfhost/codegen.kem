@@ -23020,8 +23020,15 @@ işlev tam_dogal(p: &değişken Ayr, v: tam32) -> metin {
     değişken gt: metin = tam_gizli(p, v);
     p.lit_jok = lj;
     eğer (k == TK_TEKLI) ve metin_baslar(gt, "&") ve metin_icerir(gt, "<#") {   // [D-1281] `f(&G { v: "a" })`; sayının tipi bağlamdan gelebilir
-        eğer metin_esit(dizi_al(p.a_deg, v), "&") { ver metin_birlestir("&", tam_gevsek(p, dizi_al(p.cocuk, dizi_al(p.a_cb, v)))); }
-        ver metin_birlestir("&değişken ", tam_gevsek(p, dizi_al(p.cocuk, dizi_al(p.a_cb, v))));
+        değişken gi: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, v));
+        değişken gx: metin = "";
+        eğer p.dogal_bag { gx = tam_dogal(p, gi); } değilse { gx = tam_gevsek(p, gi); }   // [D-1303] `p = &G { v: 1 }`: bağlam yok, `&G<?>` her tipe uyardı
+        eğer metin_esit(dizi_al(p.a_deg, v), "&") { ver metin_birlestir("&", gx); }
+        ver metin_birlestir("&değişken ", gx);
+    }
+    eğer p.dogal_bag ve (metin_icerir(gt, "?") veya metin_icerir(gt, "#")) {   // [D-1303] `p = G { v: &G { v: 1 } }.v`
+        eğer k == TK_ERISIM { ver tam_alan(p, tam_dogal(p, dizi_al(p.cocuk, dizi_al(p.a_cb, v))), dizi_al(p.a_deg, v)); }
+        eğer k == TK_INDEKS { ver tam_ic(tam_soy(tam_dogal(p, dizi_al(p.cocuk, dizi_al(p.a_cb, v)))), "Dizi"); }
     }
     ver gt;
 }
@@ -24234,6 +24241,14 @@ işlev lit_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
     değişken k: tam32 = dizi_al(p.a_tk, v);
     değişken cb: tam32 = dizi_al(p.a_cb, v);
     değişken i: tam32 = 0;
+    eğer (k == TK_TEKLI) ve metin_baslar(h, "&") {   // [D-1304] `f(&G { v: 1 })`, f(x: &G<metin>): sayı adres olarak okunuyordu
+        eğer metin_baslar(dizi_al(p.a_deg, v), "&") {
+            değişken gi: tam32 = dizi_al(p.cocuk, cb);
+            eğer yapici_mi(p, gi) { ver yapici_uyumsuz(p, tam_soy(h), gi); }
+            eğer (dizi_al(p.a_tk, gi) == TK_YAPI_OLUSTUR) veya (dizi_al(p.a_tk, gi) == TK_CAGRI) { ver lit_uyumsuz(p, tam_soy(h), gi); }
+        }
+        ver yanlış;
+    }
     eğer k == TK_DIZI_OLUSTUR {
         eğer metin_baslar(h, "Dizi<") == yanlış { ver doğru; }
         değişken e: metin = tam_ic(h, "Dizi");
