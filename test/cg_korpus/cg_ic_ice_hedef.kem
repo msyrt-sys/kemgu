@@ -1,0 +1,34 @@
+// [D-1305] `tc200_01`in geçerli ikizi: iç içe hedefin parametreleri alıcıdan (8 baytlık değer kırpılmaz).
+yapı G<X> { v: X; }
+çeşit Q<X> { V(X), Bos }
+uygula<T, E> Dizi<sonuç<T, E>> {
+    işlev m(&kendin, x: T, y: E) -> E { eşleş (*kendin)[0] { tamam(_) => { ver y; } hata(e) => { ver e; } } }
+    işlev mt(&kendin, x: T, y: E) -> T { eşleş (*kendin)[0] { tamam(e) => { ver e; } hata(_) => { ver x; } } }
+}
+uygula<T> seçimlik<seçimlik<T>> {
+    işlev s2(kendin, x: T) -> T { eşleş kendin { değer(i) => { eşleş i { değer(e) => { ver e; } hiç => { ver x; } } } hiç => { ver x; } } }
+}
+uygula<T> G<Dizi<T>> { işlev g2(&kendin, x: T) -> T { ver kendin.v[0]; } işlev ds(&kendin) -> Dizi<T> { ver kendin.v; } }
+uygula<T, E> G<sonuç<T, E>> { işlev g3(&kendin, x: T, y: E) -> E { eşleş kendin.v { tamam(_) => { ver y; } hata(e) => { ver e; } } } }
+uygula<T> Q<Dizi<T>> { işlev q2(&kendin, x: T) -> T { eşleş *kendin { Q::V(d) => { ver d[0]; } Q::Bos => { ver x; } } } }
+işlev f<A, B>(a: A, b: B) -> A { ver [hata(a)].m(b, a); }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934599;
+    değişken y: tam64 = 5;
+    değişken d: Dizi<sonuç<metin, tam64>> = [hata(x)];
+    değişken g = G { v: [x] };
+    eğer [hata(x)].m("a", y) != x { ver 1; }
+    eğer [hata(x)].m("a", 5) != x { ver 2; }
+    eğer d.m("a", 5) != x { ver 3; }
+    eğer [tamam(x)].mt(y, "a") != x { ver 4; }
+    eğer değer(değer(x)).s2(5) != x { ver 5; }
+    eğer g.g2(6) != x { ver 6; }
+    eğer (G { v: [8589934599] }.g2(y)) != x { ver 7; }
+    eğer (G { v: hata(x) }.g3("a", 7)) != x { ver 8; }
+    eğer Q::V([x]).q2(9) != x { ver 9; }
+    eğer f(x, "a") != x { ver 10; }
+    değişken s: metin = [hata("abc")].m(3, "d");
+    değişken l: Dizi<tam64> = g.ds();
+    eğer l[0] != x { ver 11; }
+    ver metin_uzunluk(s) + 39;
+}

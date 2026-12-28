@@ -1,0 +1,16 @@
+// [D-1306] `tc200_02`nin geçerli ikizi: literal, uygulamanın tipine sığıyor.
+özellik Cv<T> { işlev w(&kendin, v: T) -> tam32; }
+yapı P { n: tam32; }
+yapı D { n: tam32; }
+yapı K { n: tam32; }
+uygula Cv<tam64> için P { işlev w(&kendin, v: tam64) -> tam32 { eğer v == 8589934599 { ver 20; } eğer v == -128 { ver 2; } ver 0; } }
+uygula Cv<tam8> için D { işlev w(&kendin, v: tam8) -> tam32 { eğer v == -128 { ver 10; } ver 0; } }
+uygula Cv<kesirli64> için K { işlev w(&kendin, v: kesirli64) -> tam32 { eğer v > 1e38 { ver 10; } ver 0; } }
+işlev buyuk<X: Cv>(x: &X) -> tam32 { ver x.w(8589934599); }
+işlev eksi<X: Cv>(x: &X) -> tam32 { ver x.w(-128); }
+işlev kes<X: Cv>(x: &X) -> tam32 { ver x.w(1e39); }
+işlev ust<X: Cv>(x: &X) -> tam32 { ver buyuk(x); }
+işlev main() -> tam32 {
+    değişken p = P { n: 1 }; değişken d = D { n: 1 }; değişken k = K { n: 1 };
+    ver ust(&p) + eksi(&p) + eksi(&d) + kes(&k);
+}
