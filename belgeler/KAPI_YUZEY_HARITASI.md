@@ -10,6 +10,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | dizin | kapı | kapılar |
 |---|---|---|
 | `boot/efi` | 164 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_bosta106 (+158) |
+| `docs/drivers/codex121` | 2 | oneri121, u045_tavan |
 | `drivers/acilis` | 198 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+192) |
 | `drivers/acpi` | 186 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, arayuz (+180) |
 | `drivers/ag` | 196 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+190) |
@@ -25,7 +26,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `drivers/kripto` | 194 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+188) |
 | `drivers/mavlink` | 193 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+187) |
 | `drivers/nvme` | 194 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+188) |
-| `drivers/ortak` | 210 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+204) |
+| `drivers/ortak` | 211 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+205) |
 | `drivers/pci` | 193 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+187) |
 | `drivers/ps2` | 195 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+189) |
 | `drivers/rpi` | 2 | rpi, u045_tavan |
@@ -48,7 +49,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/arm64/rpi` | 48 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+42) |
 | `runtime/mimari/x86_64` | 192 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+186) |
 | `runtime/mimari/x86_64/kullanici` | 153 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+147) |
-| `selfhost` | 271 | ag104, ag105, ag_kosum, alan_uyari, altin_cikti, altin_sonuc (+265) |
+| `selfhost` | 272 | ag104, ag105, ag_kosum, alan_uyari, altin_cikti, altin_sonuc (+266) |
 | `stdlib` | 205 | ag104, ag105, ag_kosum, altin_sonuc, anotasyon, arm_ag_yalitim (+199) |
 | `stdlib/kripto` | 199 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+193) |
 | `stdlib/kripto/cekirdek` | 199 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+193) |
@@ -177,7 +178,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 359 | 0 |
+| test_tumu | 360 | 0 |
 | test_surucu_genis | 441 | 287 |
 | test_dayaniklilik | 40 | 10 |
 | Gerekçeli istisna | 94 | 2 |
