@@ -154,18 +154,25 @@ def aralik(fark):
 
 def esle(ad, sol, sag, tur_al, n=60):
     from random import Random
+    assert n >= 60 and n % 2 == 0
     sira = [0, 1]*(n//2)
     Random(115).shuffle(sira)
-    fark = {'gecikme_ms': [], 'komut': []}
+    fark = {'gecikme_ms': [], 'komut': [], 'yuzde': []}
     for i, ilk in enumerate(sira, 1):
         cift = {}
         for j in (ilk, 1-ilk):
             cift[j] = tur_al((sol, sag)[j], ad == 'arti' and j == 0)
-        for k in fark:
+        for k in ('gecikme_ms', 'komut'):
             fark[k].append(cift[0][k]-cift[1][k])
+        fark['yuzde'].append(100*fark['komut'][-1]/cift[1]['komut'])
         print('ÇİFT', ad, i, ilk, json.dumps(cift), flush=True)
     sonuc = {k: aralik(v) for k, v in fark.items()}
     print('SONUÇ', ad, json.dumps(sonuc), flush=True)
+    ort, alt, ust = sonuc['yuzde']
+    if ad == 'sifir':
+        assert alt <= 0 <= ust, ('İki taze konuk ayrıştı', sonuc)
+    if ad == 'arti':
+        assert alt > 0 and 9 <= ort <= 11, ('Ek iş kalibrasyonu', sonuc)
     return sonuc
 
 
@@ -179,7 +186,9 @@ def tam(s, ek=False):
         def komut(satir, **kw):
             if satir == 'masa kayit kapat':
                 s.komut = asil
-                for _ in range(10):
+                # 1024×768'de bir özet yaklaşık 9,45 milyon komut.
+                # round(0.1 * 1970 / 9.45) = 21. Gerçek oranı sayaçla sına.
+                for _ in range(21):
                     Masa(s, *BOY).denetle('Ek özet')
             return asil(satir, **kw)
         try:
@@ -210,7 +219,7 @@ def uzun(w, kip):
             for _ in range(2):
                 tam(t)
             esle('yas', s, t, tam)
-        for _ in range(s.no, 1000):
+        for _ in range(s.no, 1000 if kip == 'bin' else 540):
             tam(s)
 
 
@@ -218,7 +227,7 @@ if __name__ == '__main__':
     import argparse
     from tempfile import mkdtemp
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('kip', choices=('uzun', 'kontrol'))
+    p.add_argument('kip', choices=('uzun', 'bin', 'kontrol'))
     a = p.parse_args()
     w = Path(mkdtemp(dir='build', prefix='yas115-')).resolve()
     print('Kayıt', w)

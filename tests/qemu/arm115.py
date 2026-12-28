@@ -62,7 +62,19 @@ def ac(w, elf):
         assert c.bos() == 3584 and not c.sayi('ael_dolu')
 
 
+def onlu(c, ek=False):
+    # İki kolda aynı terminal işlemini onar kez, deney kolunda bir kez daha yap.
+    def islem():
+        for _ in range(10+int(ek)):
+            r = c.tur()
+            assert r['etkin'] == 1
+        return r
+    c.no += 1
+    return olc(c, islem, c.no)
+
+
 def tur(c, ek=False):
+    assert not ek
     c.no += 1
     return olc(c, c.tur, c.no)
 
@@ -73,6 +85,14 @@ def kos(w, kip):
     bellek_bekle()
     derle('build/codegen', Path('test/kullanici/masaustu.kem'), elf, arm=True)
     with ac(w/'ana', elf) as c:
+        if kip == 'kontrol':
+            with ac(w/'sifir', elf) as t:
+                for _ in range(2):
+                    tur(c)
+                    tur(t)
+                esle('sifir', c, t, tur)
+                esle('arti', c, t, onlu)
+            return
         for _ in range({'kisa': 12, 'tek': 1000, 'uzun': 480}[kip]):
             tur(c)
         if kip == 'uzun':
@@ -80,8 +100,6 @@ def kos(w, kip):
                 for _ in range(2):
                     tur(t)
                 esle('yas', c, t, tur)
-            for _ in range(c.no, 1000):
-                tur(c)
 
 
 if __name__ == '__main__':
