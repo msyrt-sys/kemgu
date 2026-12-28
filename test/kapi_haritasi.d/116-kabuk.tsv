@@ -1,4 +1,10 @@
 tests/qemu/kabuk_eslik116.py	calistir_kabuk_eslik116
-tests/drivers/mk/116-kabuk.mk	calistir_kabuk_eslik116 calistir_kapi_kayit
 tools/kosucu/genis116.py	calistir_kapi_kayit calistir_kapi_secici
 docs/drivers/codex116_*	calistir_belge_baglari
+tests/qemu/arm_kabuk_parite.py	calistir_kem_os_arm_ag
+tools/kapi/kapi_secici.py	calistir_kapi_secici calistir_kapi_kayit
++runtime/mimari/arm64/kem_vfs_hw.kem	calistir_kabuk_eslik116
++test/ornekler/kem_os_x86_kabuk.kem	calistir_kabuk_eslik116
++tests/qemu/surec108.*	calistir_kabuk_eslik116
++tests/qemu/kabuk102.py	calistir_kabuk_eslik116
++tests/drivers/mk/116-kabuk.mk	calistir_kabuk_eslik116
