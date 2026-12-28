@@ -1,7 +1,9 @@
 # Dalga 127 · İlk masaüstü oturumu
 
 Taban f6a99864, görev 8616f725. Tam takım entegrasyona bırakıldı.
-Başlangıçta kemgu-te113w etkin olduğu için QEMU çalıştırılmadı.
+Başlangıçta kemgu-te113w etkindi. Hazırlık sırasındaki ihlal aşağıda kayıtlı.
+Görevde ayrı KAPSAM satırı veya ek havuz bulunmadığından H6/H8 maddeleri
+ve DOKUNMA listesi esas alındı.
 
 ## A1 · Envanter
 
@@ -159,3 +161,42 @@ oturum kapandıktan sonraki çerçeve ve FAT kontrolüne gelinmedi.
 | 52 | 343773 | 39706 | 0 | 29170655.5 |
 | 53 | 352533 | 39706 | 0 | 24146705 |
 | 54 | 362467 | 39706 | 0 | 24817550 |
+
+## D8 · Teslim denetimi
+
+- `calistir_gunluk_konak127` son koşumda 4,25 sn. 56 koşul,
+  16 onarım bozması, bir ölçek bozması, sekiz ölçüm bozması ve iki
+  yerleşik yardım biçimindeki 30 iş doğrulandı.
+- [Envanter](codex127_envanter.tsv) 964 aday satır içeriyor. Bunların
+  93'ü eylem, 162'si tuş, 87'si fare koşulu ve 622'si metin. 833 satırda
+  doğrudan kapı eşlemesi, 674 satırda birebir belge eşlemesi bulunamadı.
+  Bunlar bağımsız işlev sayıları değildir. Statik tarama bütün dinamik
+  ileti ve çağrı yollarını kanıtlamaz.
+- `make -j1 D84_ARM_HAZIR=1 calistir_gunluk_masa127` ilk birlikte
+  koşumda 461,67 sn, son yardım metniyle 263,31 sn. ARM64 KVM ve
+  x86_64 TCG ayrı ayrı 30 iş, 806 M127 olayı ve 216 adım. Oturum
+  kapatıldığında boş çerçeveler başlangıç değerine döndü. FAT
+  bilgisi ve iki imajın kullanıcı belgeleri karşılaştırıldı.
+  21 ve 25 için hatalar yalnız deney ELF'inde canlandırıldı.
+- `calistir_masa_eslik117` ARM ve x86, `calistir_masa_kabul120`
+  1 ve 6 sanal işlemci ile geçti. Son süreler sırasıyla 90,15 sn,
+  82,33 sn ve 121,87 sn. Kabul deneyi yerel QEMU'nun
+  kısıtlı sanal ağı ve build/ içindeki dosyalarla çalıştı.
+- `_dalga42-pano _dalga42-surukle` 45,01 sn, `_dalga43-baski`
+  116,88 sn. Üçü de geçti. Bu hedefler için
+  `make -j1 -f Makefile -f tests/drivers/Makefile.drivers KEMGU_ELF_ONBELLEK=1`
+  kullanıldı.
+- `calistir_chatgpt_kopru` kart ve 322 test, 255,45 sn.
+  `calistir_kapi_kayit` 935 kapı, `calistir_kapi_kapsam` 631 çağrı,
+  `calistir_belge_baglari` 136 belge, `calistir_uretilenler` 65 dosya,
+  `lint` uyarısız. Hedeflerde atlama yok.
+- Belge bağları yinelenen Super+Ok satırını yakaladı. Tekrar kaldırılıp
+  yerleşik dizin de yenilendi. `calistir_kilavuz` 35 komutu eşledi,
+  ilk güncel koşumda 246,5 sn ile 180 sn sınırını aştı.
+  `make -j1 KEMGU_ELF_ONBELLEK=1 calistir_kilavuz` aynı 35 komutla
+  ve önbellek isabetiyle 127,6 sn sürdü, geçti.
+- `python3 -B tools/kapi/kapi_secici.py --taban f6a99864` son durumda
+  tests/qemu/dalga43_surec.py için eşleme bulamadığından tam takım
+  seçiyor. Paralel koşum eki gereği `test_secili` üzerinden tam takım
+  başlatılmadı. İlgili basınç senaryosu ayrıca çalıştırıldı.
+  Tam takımlar entegrasyona bırakıldı.
