@@ -26563,6 +26563,11 @@ işlev tekli_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken operand: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx));
     eğer metin_esit(op, "neg") {
         değişken t: metin = ifade_tip(p, operand, "?");
+        // [G399] Bağlam olmasa da eksi literal en geniş işaretli tipe sığmalı.
+        // Alt sınırdaki ek birimi lit_sigar tanır. 2^64 ve üstü D-632'de yakalanır.
+        eğer (dizi_al(p.a_tk, operand) == TK_TAM) ve (lit_sigar(lit_deger(dizi_al(p.a_deg, operand)), "tam64", 1) == 0) {
+            t043_raporla(p, operand);
+        }
         değişken vt: mantıksal = yanlış;
         eğer (p.vek_var == 1) ve metin_esit(t, "?") { vt = vek_mi(vek_tam_tip(p, operand)); }   // [D-1102] `vektör<T, 4>`; `%T` skalerdir
         eğer vt veya bilinen_sayisal_degil(t) veya (metin_esit(t, "?") ve sayisal_olamaz(p, operand)) {   // [D-1248] çeşit, işlev adı, kapanış

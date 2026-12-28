@@ -6,6 +6,7 @@
 | G154 generic 2.000 → 8.000, -O0 | 91.605 → 1.861.399 µs (20,32×) | 106.994 → 425.233 µs (3,97×) |
 | G154 üç dizin işlevinde dallanma | 3.067.936 → 552.730.506 | 1.013.289 → 4.096.800 (4,04×) |
 | G400 2/3/5 kat, 6 değer | 15 panik, 3 doğru | 18 doğru, 0 panik |
+| G399 bağlamsız −(2^63+1), −(2^64−1) | 2 kabul | 2 T043 |
 
 # Dalga 142
 
@@ -37,3 +38,10 @@ Tohumun ürettiği taban IR'ı hazır IR ile aynı.
 - İki ve üstü yerinde kapanışta yalnız T → T zincirinden geçen birim değerde
   beklenen sayı tipi içe taşınır. Tam32 bir(), tam64 bir() ve 8589934599,
   metin "İz", kesirli64 42.75 ve bir() derlendi, her biri 42 döndü.
+
+## B4 · G399
+
+- Tekli eksi gezintisinde doğrudan tamsayı operandı için lit_sigar kullanıldı.
+  7 sınır × 5 bağlamda 35 deneme. Dört değişim, ikisi bağlamsız, ikisi
+  kesirli64 bağlamında mevcut T001'e eklenen T043. Tam64 alt sınırı ve
+  dtam64 üst sınırı korundu. 8 MiB altında kurucu ve aday IR'ı aynı.
