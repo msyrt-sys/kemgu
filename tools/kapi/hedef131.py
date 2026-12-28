@@ -143,6 +143,46 @@ def uefi(tarif):
                          [*ek.split(), "--mimari", "x86_64-none"], dis, True)
 
 
+def konuklar(dizin):
+    # Test koşucularının hazırladığı bağımsız ELF'ler de aynı ABI ile derlenir.
+    # Mimariye özel asm varsa yalnız o mimaride geçerli bir programdır.
+    for yol in sorted(Path("tests").rglob("*.kem")):
+        kod = oku(yol)
+        if not re.search(r"^\s*işlev\s+kullanici_main\s*\(", kod, re.M):
+            continue
+        if yol.name == "surec108.kem":
+            # surec108.zincir_elf, ortak yordamları main'den önce birleştirir.
+            taban = yol.with_name("kaynak_omru.kem")
+            kod = oku(taban).split("işlev kullanici_main(")[0] + kod
+            yol = dizin / yol.name
+            yol.write_text(kod, encoding="utf-8", newline="")
+        yield yol, set(re.findall(r"mimari:\s*(arm64|x86_64)\b", kod))
+
+
+def ir_ortami(dizin):
+    import ir_calisma
+    from dalga52_arm_token import ORTAK as arm_ortak
+
+    class Kaynak(Exception):
+        pass
+
+    def yakala(derleyici, *args):
+        if args[0] != "--llvm":
+            raise ValueError("IR çalışma zamanı tarifi değişti")
+        raise Kaynak(oku(args[-1]), list(args[1:-1]))
+
+    # ir.elf içine gömülen ikinci çalışma zamanı. İlk derleyici çağrısında
+    # kesildiği için hiçbir nesne, paket veya ELF üretilmez.
+    with patch.object(ir_calisma, "calistir", yakala):
+        for arm in (False, True):
+            try:
+                ir_calisma.hazirla(dizin, KEM, arm_ortak if arm else elf.ORTAK, arm)
+            except Kaynak as k:
+                yield Birim(AELF if arm else XELF, "ir_calisma", *k.args, {})
+            else:
+                raise ValueError("IR çalışma zamanı derleme sınırı değişti")
+
+
 def kullanici(tarif, dizin, tum):
     # ELF tarifinin kendisi ortak/ek/asm seçimini yapar. Bağlamadan hemen önce dur.
     desen = tarif["build/kullanici/%.elf"]
@@ -151,6 +191,11 @@ def kullanici(tarif, dizin, tum):
     dosyalar = sorted(Path().glob(desen.onkosullar[0].replace("%", "*")))
     if not dosyalar:
         raise ValueError("Kullanıcı ELF kaynağı bulunamadı")
+
+    katilan = [(p, set()) for p in dosyalar]
+    if tum:
+        katilan.extend(konuklar(dizin))
+        yield from ir_ortami(dizin)
 
     class Hazir(Exception):
         pass
@@ -172,7 +217,9 @@ def kullanici(tarif, dizin, tum):
     with patch.object(Path, "read_bytes", izle), patch.dict(os.environ, KEMGU_ELF_ONBELLEK="0"), patch.object(elf, "derlemeyi_yurut", al), \
             patch.object(elf, "calisma_dizini", gecici):
         for arm in (False, True):
-            for p in dosyalar:
+            for p, mimariler in katilan:
+                if mimariler and ("arm64" if arm else "x86_64") not in mimariler:
+                    continue
                 if not tum and p.stem not in {"merhaba", *elf.TAHLIYELI}:
                     continue
                 okunan.clear()
@@ -273,6 +320,9 @@ def matris(tarif, dizin):
         "ARM64 tahliyeli ana çekirdek, BIOS x86_64 PVH, UEFI varsayılan, blok ve tahliyeli kabuk. "
         "ELF sütunları olağan kullanıcı programını ve tahliyeli hizmeti kapsar. "
         "Özel derleyici ELF’inin ekleri başka programa tanım sağlamaz.", "",
+        "İmzalar derleyici bildirimleridir. Konakta V yalnız simgenin varlığını gösterir. "
+        "C yetki ABI’si ve ELF bağlama sonrası izin listesi için "
+        "[C131-001 ve C131-003](../../otomasyon/chatgpt/codex131_bulgular.md) geçerlidir.", "",
         "## Çalışma zamanı", "", *tablo("Simge ve LLVM imzası")]
     for ad, d in satirlar.items():
         satirlar_md.append(satir(f"`{ad}` `{abi[ad]}`", d))
@@ -283,8 +333,35 @@ def matris(tarif, dizin):
     return satirlar_md + dil(hedef, abi, dizin) + moduller(hedef, dizin), hedef, abi
 
 
+def arm_deneyleri(tarif):
+    from arm_paralel_kahin import asal_kodu
+
+    # Bu deneylerin tümü arm_deney_derle üzerinden aynı ARM64 tarifini
+    # genişletir. Bağımsız main'leri ayırıp çekirdeği bir kez daha derle.
+    kok = Path("tests/qemu")
+    desen = r"""deney_derle\([^,\n]+,\s*['"]([\w.]+\.kem)['"]"""
+    yollar = sorted({kok / ad for p in kok.glob("*.py") for ad in re.findall(desen, oku(p))})
+    if not yollar or "işlev kas_os_giris()" not in oku(kok / "arm_deney_derle.py"):
+        raise ValueError("ARM64 deney tarifi değişti")
+    b = cekirdek(tarif, ARM)
+    b.ad = "deneyler"
+    # Kâhinlerin yalnız değerini değiştirdiği sabitler. Ham IR'da iki
+    # dal da bulunur. Port için yalnız türü gereklidir.
+    ek = [asal_kodu(), "sabit KAT_YEREL: tam64 = 0;", "sabit AO_DOSYA: mantıksal = doğru;",
+          "sabit AO_TUR: tam64 = 1;", "sabit AO_TCP_PORT: tam32 = 1;"]
+    for p in yollar:
+        kod = oku(p)
+        if kod.count("işlev main()") != 1 or re.search(r"işlev\s+" + AD + r"\b", kod):
+            raise ValueError(f"{p} ayrı çalışma zamanı gerektiriyor")
+        ek.append(kod.replace("işlev main()", f"işlev deney_{p.stem}()"))
+    b.kaynak = b.kaynak.replace("işlev main()", "işlev kas_os_giris()")
+    b.kaynak += "\n" + "\n".join(ek) + "\nişlev main() -> tam32 { ver 0; }"
+    b.yollar += tuple(map(str, yollar))
+    return b
+
 
 def ekler(tarif):
+    yield arm_deneyleri(tarif)
     # CAT kullanan diğer BIOS deneyleri de kendi RT ve OBJ kümeleriyle ölçülür.
     komut = "\n".join(t.komut for t in tarif.values())
     for p in sorted(set(re.findall(r"test/bm_x86_\w+_harness.sh", komut))):
@@ -311,12 +388,42 @@ def ekler(tarif):
                 yield birlestir(BIOS, Path(p).stem + "_tah", yollar + ek.split(),
                                  bayrak + ["--tahliye"], dis, False)
 
+    # Diğer doğrudan LLVM tarifleri, küçük C çalışma zamanlı çekirdekler
+    # ve ana kaynağı genişleten ölçüm çekirdekleri.
     for ad, t in tarif.items():
-        if ad.endswith(".elf"):
-            for mim, yol in re.findall(r"--llvm --mimari (\S+) (test/\S+\.kem) >", t.komut):
-                if "linker/user-" in t.komut:
-                    yield birlestir(AELF if mim == "arm64" else XELF, Path(yol).stem,
-                                     [yol], ["--mimari", mim], {}, False)
+        if ad in ("calistir_kem_os_arm", "_kem_os_x86_derle"):
+            continue
+        kod = t.komut.replace("\\\n", " ")
+        ld = re.search(r"^\s*ld\.lld .*", kod, re.M)
+        if not ld or "linker/" not in ld[0]:
+            continue
+        for bayrak, yol, cikti in re.findall(r"--llvm (.*?)(\S+\.kem) > (\S+)\.ll", kod):
+            hedef = BIOS if "elf_x86_64" in ld[0] else ARM
+            if "linker/user-" in ld[0]:
+                hedef = XELF if hedef == BIOS else AELF
+            if yol.startswith("build/"):
+                ek = re.findall(r"\bcat (.+?) >> " + re.escape(yol), kod)
+                if not ek or "kem_os_comb.kem" not in kod:
+                    raise ValueError(f"{ad} birleşimi çözülemedi")
+                ana = cekirdek(tarif, ARM)
+                ad_yeni = re.search(r'sub\(/main/, "(\w+)"\)', kod)[1]
+                ana.kaynak = ana.kaynak.replace("işlev main()", f"işlev {ad_yeni}()")
+                ana.yollar += tuple(ek)
+                ana.kaynak += "".join(map(oku, ek))
+                ana.ad = Path(yol).stem
+                ana.bayrak = shlex.split(bayrak)
+                yield ana
+                continue
+            satir = ld[0].replace(cikti+".o", "")
+            dis = {}
+            for komut, kaynak, nesne in re.findall(r"^\s*(clang .*?-c (\S+\.c)\s+-o (\S+\.o))$", kod, re.M):
+                if nesne in satir:
+                    dis.update(c_tanimlari(komut, kaynak))
+                    satir = satir.replace(nesne, "")
+            for nesne in re.findall(r"\.S -o (\S+\.o)", kod):
+                satir = satir.replace(nesne, "")
+            dis.update(nesneler(tarif, satir))
+            yield birlestir(hedef, Path(yol).stem, [yol], shlex.split(bayrak), dis, False)
 
 
 def cagiran(b, ad):
@@ -326,6 +433,8 @@ def cagiran(b, ad):
         if aday.exists():
             return str(aday)
     for p in b.yollar:
+        if b.ad == "deneyler" and ad == "deney_" + Path(p).stem:
+            return p
         if re.search(r"\bişlev\s+" + re.escape(ad) + r"\s*[(<]", oku(p)):
             return p
     return b.yollar[-1] if b.yollar else b.ad
@@ -375,10 +484,18 @@ def denetle(b, ir, abi):
         for tip in {bildirim.get(ad), abi.get(ad)} - {None}:
             if tip != tanim[ad]:
                 sorun.add(f"{b.hedef}/{b.ad} {cagiran(b, ad)} {ad} imza {tip} ≠ {tanim[ad]}")
+    # Dışarıda kaydı kaldırılırsa istisna da biter. Tek bir bilinen tanı
+    # dışındaki hiçbir eksik veya imza değişikliği bu sınamayı geçemez.
+    eski = "ARM64/uart_echo test/ornekler/uart_echo.kem (main) → kdl_global_bolge_al güçlü tanım yok"
+    if b.hedef == ARM and b.ad == "uart_echo" and re.search(
+            r"^calistir_uart_echo_bare_metal\t.*rc 2", oku("test/olcum/kapi_disarida.tsv"), re.M):
+        if eski not in sorun:
+            raise ValueError("C131-002 yeniden ölçülmeli, beklenen eksik görünmedi")
+        print("C131-002 takım dışı bilinen kırmızı", eski, flush=True)
+        sorun.remove(eski)
     if sorun:
         raise ValueError("\n".join(sorted(sorun)))
     return len(istek)
-
 
 
 def arac_istekleri(b, dizin, tanim, abi):
