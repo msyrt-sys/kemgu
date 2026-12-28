@@ -2,7 +2,7 @@
 
 Satır: `dosya<TAB>sınıf<TAB>beklenen<TAB>not`. Beklenen, programın amacından elle çıkarılır, derleyici çıktısından kopyalanmaz.
   ret    `KOD:satır,..`  bu tanıların hepsi çıkmalı (fazlası serbest)
-  kabul  çıkış kodu      ASan altında koşar, kod tutmalı
+  kabul  çıkış kodu      ASan altında koşar, kod tutmalı (`panik`: çalışma zamanı paniğiyle durmalı)
   uret   ileti parçası   denetim kabul eder, üretim bu iletiyle reddeder
   acik   `ret KOD:satır` / `kabul N`   bilinen kusur: beklenen BUGÜN tutmaz. Tutarsa kapı kırmızı olur, satır asıl sınıfına taşınır
   parca  -               başka programın modülü
@@ -60,10 +60,16 @@ class Kapi:
                 sys.exit('çalışma zamanı derlenemedi\n'+metin(r))
             self.rt.append(o)
 
+    def cagir(self, kip, dosya, **a):
+        """Kendi klasöründe derler; `stdlib::` kullanan program kökten derlenir."""
+        yol = KOK/dosya
+        kok = 'stdlib::' in yol.read_text(encoding='utf-8')
+        return subprocess.run([str(self.derleyici), kip, str(yol) if kok else yol.name], cwd=None if kok else yol.parent,
+                              timeout=300, **a)
+
     def dene(self, dosya, sinif, bek):
         """Beklenen tutuyorsa boş dizgi, tutmuyorsa neden."""
-        yer, ad = (KOK/dosya).parent, Path(dosya).name
-        r = kos([self.derleyici, '--check', ad], cwd=yer)
+        r = self.cagir('--check', dosya, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         o = metin(r)
         if r.returncode not in (0, 1):
             return f'denetleyici rc={r.returncode}'
@@ -75,7 +81,7 @@ class Kapi:
             return f'reddedildi {sorted(tani)}'
         taban = self.w/dosya.replace('/', '_')
         with open(f'{taban}.ll', 'wb') as f:
-            u = subprocess.run([str(self.derleyici), '--llvm', ad], cwd=yer, stdout=f, stderr=subprocess.PIPE, timeout=300)
+            u = self.cagir('--llvm', dosya, stdout=f, stderr=subprocess.PIPE)
         if sinif == 'uret':
             return '' if u.returncode and bek in u.stderr.decode('utf-8', 'replace') else f'üretim rc={u.returncode}'
         if u.returncode:
@@ -84,6 +90,8 @@ class Kapi:
         if c.returncode:
             return 'IR derlenmedi: '+metin(c)[:200]
         k = sinirli.kos([*self.on, f'{taban}.exe'], sure=60, asan=True)
+        if bek == 'panik':   # çıkış kodu platforma göre 134, -6, 127
+            return '' if k.kod and 'PANIK' in str(k.hata) else f'panik yok, çıkış {k.kod}'
         return '' if k.kod == int(bek) else f'çıkış {k.kod} {k.durum}, beklenen {bek}: {str(k.hata)[-200:]}'
 
     def satir(self, a):

@@ -82,7 +82,7 @@ extern KdlGorevOpak *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
                                              KdlGorevKapanis fn_kapanis,
                                              void *env, int32_t rho_serbest);
 extern int64_t kdl_gorev_birlestir(KdlGorevOpak *g);
-extern uint64_t kdl_gorev_thread_sayisi;
+extern KDL_SAYAC_T kdl_gorev_thread_sayisi;
 extern uint64_t kdl_gorev_sirali_sayisi;
 extern int kdl_bolge_bakiye(void);   /* D-309 olcum kapisi: acik bolge sayisi */
 

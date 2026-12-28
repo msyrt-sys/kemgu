@@ -1,0 +1,32 @@
+işlev alt() -> tam32 {
+    değişken top: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < 20 {
+        eşleş görev_başlat(|| { ver 1; }) {
+            tamam(g) => { top = top + görev_birleştir(g); }
+            hata(_) => { ver -1; }
+        }
+        i = i + 1;
+    }
+    ver top;
+}
+
+işlev main() -> tam32 {
+    eşleş görev_başlat(|| { ver alt(); }) {
+        tamam(g1) => {
+            eşleş görev_başlat(|| { ver alt(); }) {
+                tamam(g2) => {
+                    değişken a: tam32 = görev_birleştir(g1);
+                    değişken b: tam32 = görev_birleştir(g2);
+                    eğer a + b != 40 { ver 1; }
+                    ver 0;
+                }
+                hata(_) => {
+                    değişken _ = görev_birleştir(g1);
+                    ver 2;
+                }
+            }
+        }
+        hata(_) => { ver 3; }
+    }
+}

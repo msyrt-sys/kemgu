@@ -301,6 +301,9 @@ static int32_t kdl_yuva_acik(uint64_t h, uint32_t tur) {   /* `dosya_gecerli`, `
 
 /* === D.1 IO === */
 
+/* [D-1325] `yazdir`: gecersiz metin (NULL) cokmez. Tek `puts`: gorevler arasi satir bolunmez. */
+int32_t kdl_yazdir_puts(const char *s) { return (int32_t)puts(s ? s : "(bos)"); }
+
 void kdl_yazdir_metin(const char *s) {
     if (s) {
         fputs(s, stdout);
@@ -739,8 +742,8 @@ double kdl_metin_kesirli(const char *s) {
     if (kdl_kisa_sayi(s, 0, &kisa)) {
         return *s == '-' && !kisa ? -0.0 : (double)kisa;
     }
-    if (!kdl_kesirli_yazimi(s)) return 0.0;
-    return strtod(s, NULL);
+    /* [D-1326] Tasan yazim 0'dir (`metin_kesirli_gecerli` yanlis, `metin_tam` gibi); sonsuz donmez. */
+    return kdl_metin_kesirli_gecerli(s) ? strtod(s, NULL) : 0.0;
 }
 
 /* ============================================================================
@@ -1626,7 +1629,7 @@ static void *kdl_gorev_thread_posix(void *param) {
  * D-296: `kdl_gorev_sirali_sayisi` artik DAIMA 0 olmali — sirali fallback
  * kaldirildi (asagiya bak). Sayac INVARYANT TANIGI olarak korunuyor: sifirdan
  * farkli okunmasi, fallback'in bir sekilde geri gelmis oldugunu gosterir. */
-uint64_t kdl_gorev_thread_sayisi = 0;   /* gercek thread spawn edildi */
+KDL_SAYAC_T kdl_gorev_thread_sayisi = 0;   /* gercek thread spawn edildi */
 uint64_t kdl_gorev_sirali_sayisi = 0;   /* D-296: DAIMA 0 (fallback kaldirildi) */
 
 /* === Ortak spawn ===
@@ -1664,13 +1667,13 @@ static int kdl_gorev_spawn(KdlGorev *g) {
 #ifdef KDL_THREAD_WIN
     g->handle = CreateThread(NULL, 0, kdl_gorev_thread_main, g, 0, NULL);
     if (!g->handle) return 0;
-    kdl_gorev_thread_sayisi++;
+    kdl_gorev_thread_sayisi++;   /* _Atomic (D-1326): `++` bolunmez */
     return 1;
 #elif defined(KDL_THREAD_POSIX)
     g->thr_valid = (pthread_create(&g->thr, NULL,
                                     kdl_gorev_thread_posix, g) == 0);
     if (!g->thr_valid) return 0;
-    kdl_gorev_thread_sayisi++;
+    kdl_gorev_thread_sayisi++;   /* _Atomic (D-1326): `++` bolunmez */
     return 1;
 #else
     /* Bu derlemede thread YOK (ne Win32 ne POSIX). `görev` bu platformda
@@ -2160,7 +2163,7 @@ int32_t kdl_dosya_yaz(uint64_t h, const char *s) {
     KdlYuva *y;
     FILE *f;
     int32_t r;
-    if (!h) return 0;
+    if (!h) return s && s[0] == '\0' ? -1 : 0;   /* [D-1326] bosaltma bildirimi basarisizdir */
     y = kdl_yuva_gir(h, KDL_TUT_DOSYA);
     f = (FILE *)y->nesne;
     if (!s) r = 0;

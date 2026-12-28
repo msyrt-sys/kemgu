@@ -7963,6 +7963,8 @@ işlev win_hedef_mi(p: &değişken Ayr) -> mantıksal { ver metin_icerir(p.hedef
 // Runtime declare başlığı (codegen.kem'in kullandığı alt küme + libc).
 işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     yaz_str("declare i32 @puts(ptr)"); yb(10);
+    yaz_str("declare i32 @kdl_yazdir_puts(ptr)"); yb(10);   // [D-1325]
+    yaz_str("declare {i64, i1} @llvm.umul.with.overflow.i64(i64, i64)"); yb(10);   // [D-1324]
     yaz_str("declare ptr @malloc(i64)"); yb(10);
     yaz_str("declare void @free(ptr)"); yb(10);
     yaz_str("declare ptr @kdl_global_bolge_al()"); yb(10);   // V2-F4.2a: main/ρ-seed
@@ -12022,9 +12024,16 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             değişken szi: metin = reg_str(yeni_reg(p));
             yaz_str("  "); yaz_str(szi); yaz_str(" = ptrtoint ptr "); yaz_str(sz);
             yaz_str(" to i64"); yb(10);
+            // [D-1324] Taşan (ya da eksi) boy küçük ayırmaya sarmaz: en büyük boy istenir, ayırıcı karşılayamaz.
+            değişken cift: metin = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(cift); yaz_str(" = call {i64, i1} @llvm.umul.with.overflow.i64(i64 "); yaz_str(nreg);
+            yaz_str(", i64 "); yaz_str(szi); yaz_str(")"); yb(10);
+            değişken carpim: metin = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(carpim); yaz_str(" = extractvalue {i64, i1} "); yaz_str(cift); yaz_str(", 0"); yb(10);
+            değişken tasti: metin = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(tasti); yaz_str(" = extractvalue {i64, i1} "); yaz_str(cift); yaz_str(", 1"); yb(10);
             değişken tot: metin = reg_str(yeni_reg(p));
-            yaz_str("  "); yaz_str(tot); yaz_str(" = mul i64 "); yaz_str(nreg);
-            yaz_str(", "); yaz_str(szi); yb(10);
+            yaz_str("  "); yaz_str(tot); yaz_str(" = select i1 "); yaz_str(tasti); yaz_str(", i64 -1, i64 "); yaz_str(carpim); yb(10);
             değişken br: metin = reg_str(yeni_reg(p));
             // [D-508] BOLGE YONLENDIRMESI (D-494/D-495 in self-host portu).
             // Hapsedilme kaniti VARSA ρ_yerel den tahsis -> islev sonunda TOPLU
@@ -12891,6 +12900,10 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         // çağrılan-özel ρ_yerel seçimi YOK — çağıranın bölgesi rho_ref).
         eğer (kullanici == 0) ve (p.tahliye_bolge == 1) ve tahliye_metin_uretir(fname) {
             fname = metin_birlestir(fname, "_r"); callee_rho = 1; crho = p.rho_ref;
+        }
+        // [D-1325] Geçersiz (NULL) metin `puts`u çökertir; `yazdir_metin` gibi yazılır. Çıplak hedefin `puts`u ayrıdır.
+        eğer (kullanici == 0) ve metin_esit(fname, "puts") ve (metin_icerir(p.hedef_triple, "none") == yanlış) ve (cs >= 2) {
+            eğer dizi_al(p.a_tk, dizi_al(p.cocuk, cb + 1)) != TK_METIN { fname = "kdl_yazdir_puts"; }
         }
         eğer (kullanici == 0) ve metin_esit(fname, "kdl_dosya_parca_oku") { callee_rho = 1; crho = p.rho_ref; }   // [D-1271] `dizi_ekle` gibi
         eğer kullanici == 1 {
