@@ -89,7 +89,7 @@ static void sinirlar(void) {
         oku(uzun);
         ++yarim;
     }
-    assert(yarim == 2046*3);
+    assert(yarim == (2046*2+2)*2*3);
     for (int i=-1075; i<=970; ++i) {
         if (i < -1022) {
             snprintf(uzun,sizeof uzun,"0x1p%d",i);

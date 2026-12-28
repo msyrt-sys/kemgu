@@ -77,9 +77,16 @@ def yarimlar():
         ctx.prec = 1200
         for us in range(-1074, 972):
             adim = Decimal(2) ** (us-1)
-            orta = adim if us == -1074 else ((1 << 53)+1)*adim
-            for x in (orta.next_minus(), orta, orta.next_plus()):
-                yield str(x)
+            # Her normal aralığın ilk ve son yarımı. Son aralık taşmaya komşu.
+            katsayilar = [(1 << 53)+1, (1 << 54)-1]
+            if us == -1074:
+                # Sıfır ve en küçük normal sayının hemen altı.
+                katsayilar.extend([1, (1 << 53)-1])
+            for m in katsayilar:
+                for isaret in (1, -1):
+                    orta = isaret*m*adim
+                    for x in (orta.next_minus(), orta, orta.next_plus()):
+                        yield str(x)
 
 
 if __name__ == "__main__":
