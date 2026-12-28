@@ -3,3 +3,4 @@ tests/drivers/omur140/*	calistir_arm_surucu_ssh
 docs/drivers/codex140*	calistir_belge_baglari
 test/kullanici/nc.kem	calistir_arm_surucu_ssh calistir_bellek111
 +test/kullanici/sunucu.kem	calistir_arm_surucu_ssh
++tests/qemu/surec_elf.py	calistir_arm_surucu_ssh
