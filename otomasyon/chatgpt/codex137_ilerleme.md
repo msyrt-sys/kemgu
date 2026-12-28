@@ -36,3 +36,10 @@ Terminal 1, Düzenle, Kaydet: ve Kaydedildi pikselleri ile dosya okuması geçti
 hesap, ağ, saklama, ayarlar ve kapanış adımları, altı sorun. Türkçe
 büyük İ ile başlayan iki bağlantı ilk kontrolde düştü. Çapaları
 düzeltince 137 belgenin bağlantıları geçti. Donanıma yazılmadı.
+
+## B4 · 23.09
+
+Küçük USB'de 7/7 adım. Açılış, seçili menü satırı, başlıklar, yazı,
+kayıt alanı, bildirim, kabuğa dönüş, notun bağımsız okuması ve temiz
+kapanış geçti. Yerel derleme denemelerinin tümü 10 GB üstünde başlatıldı.
+B sonunda aynı test_secili altı bekleyen türevde durdu.
