@@ -214,6 +214,7 @@ Aynı basamaktaki ikili işleçler soldan gruplanır. `ve` ile `veya` sonucu sol
 yanı belirliyorsa sağ yanı hesaplamaz. Atama bir deyimdir.
 `+=` bir atama biçimi olarak kabul edilmez.
 Hedef yazılabilir bir yer olmalıdır. Sonuç yerine yeni değer yazılır.
+İkili işlecin işlenenleri, çağrı argümanları ve dizi öğeleri soldan sağa hesaplanır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -245,6 +246,8 @@ Blok sırasıyla çalışır. `eğer` bir dal seçer. `iken` her turdan
 öğelerini sırayla bağlar. `ver` işlevden döner. Dönüş tipi yazılmayan
 işlevin tipi `boş` olur. Değer döndüren işlevde `ver` çıktısı dönüş
 tipiyle uyumlu olmalıdır.
+Değer döndüren işlevin sonuna `ver` olmadan ulaşılabiliyorsa T047 verilir.
+`için` döngüsü başlangıçtaki öğe sayısı kadar ilerler.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -280,6 +283,8 @@ metodu da çağrılamaz. Değer her okumada aynı olmalıdır: işlev çağrıs�
 içeremez ve kendisine dayanamaz; başka sabitler, modül yolu ya da başka
 dosya üzerinden dönse de (E012). Varyant kurma, dizi, yapı ve
 kapanış serbesttir.
+Sabitin değeri okunduğunda hesaplanır, okunmayan sabitte sıfıra bölme panik yaratmaz.
+Sabit diziye `dizi_ekle` ile öğe eklenemez (T022).
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -354,6 +359,7 @@ literal aritmetiğine bağlam sağlar. Tamsayı literali hedefe sığmalıdır; 
 sığmaz (T043). Sarma istenirse `0 - 1` yazılır. Kesirli literal en yakın
 değere yuvarlanır; sonsuza taşarsa T043’tür (`kesirli32` için `1e39`),
 sıfıra yuvarlanan çok küçük değer geçerlidir.
+`karakter` 32 bitlik işaretli bir değer taşır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -484,6 +490,7 @@ Metin, dizi ya da yapı yakalayan lambda işlevden döndürülemez (G005) ve
 çerçeveden uzun yaşayan bir yere konamaz (G006); çağrıya argüman
 olarak verilebilir. Normal yerleşiğin adı da değerdir; tek bir işlev
 tipi olmayan ya da `güvensiz` isteyen yerleşik değer olamaz (T002).
+Kapanış oluşturulurken yakalanan sayının değeri kopyalanır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -518,6 +525,8 @@ ile alıcıyı bağlar. `kendin` alıcıdır: `kendin` değeri, `&kendin` ve
 `&değişken kendin` alıcının başvurusunu alır. Başvuru biçiminde
 `kendin`in tipi `&S`’dir; kopyası `*kendin` ile alınır. Sınırdaki
 yöntem çağrısı somut tipe göre çözülür.
+Çağrının beklenen dönüş tipi tek başına tip argümanını belirleyebilir.
+Sınırı olmayan `T` üzerinde yöntem çağrısı T007 verir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -640,6 +649,8 @@ verir; `v` değişmez. Şeridin dışında indis paniktir.
 `vektor_yukle` N'yi bağlamdan alır: hedefin tipi `vektör<T, N>` olarak bilinen
 bildirim, atama, argüman, alan, dizi elemanı, yapıcı yükü ya da `ver`. Bağlam
 yoksa V011 verilir. İndis `sabitsüre<T>` olamaz (CT002).
+Tamsayı vektörlerinde `+` karşılıklı şeritleri toplar.
+`vektor_topla` sonucu şeridin genişliğinde sarar.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -726,6 +737,8 @@ tiplerdir: ikisinin `uygula` bloğu aynı adlı yöntem tanımlayabilir, çağr�
 alıcının tipine göre seçilir. `K<tam64>` için tanımlanan yöntem başka
 `K<..>` değerinde çağrılamaz (T009). `uygula<T> K<T>` bütün `K<..>`
 tiplerini kapsar; ondaki bir adı `uygula K<tam64>` yeniden tanımlayamaz (T024).
+Varsayılan gövde aynı özelliğin diğer yöntemlerini `kendin` üzerinden çağırabilir.
+`&S` üzerinden değer alan bir `kendin` yöntemi çağrılırsa alıcı kopyalanır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1017,6 +1030,8 @@ yerde bir adı iki ayrı modüle bağlamak T024’tür. İç modülde yazılan
 `kullan` da dosyayı yükler; getirdiği ad o modülün gövdesinde ve onun iç
 modüllerinde görünür, dışarıda görünmez (T002, T016). Düz `kullan` iç
 modüle üye katmaz: `ic::ad` yolunu yalnız `genel kullan` açar.
+`kullan m::*` ile gelen işlev aynı adlı yerel işlevle çakışır (T024).
+Giriş dosyası dışındaki iki modül birbirini içe aktarabilir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1120,6 +1135,10 @@ Kapanış, kendi parametresinden gelen başvuruyu dışarıdaki bir kaba
 koyamaz (G006). Bölge ataması ve
 gerektiğinde verinin üst bölgeye taşınması derleyiciye aittir.
 `bölge` ayrılmış bir sözcüktür.
+Lineer olmayan bir yapı atamada ve değer olarak geçirildiğinde kopyalanır.
+`Dizi<T>` parametresine eklenen öğeyi çağıran da görür.
+`r[i]` ile `&Dizi<T>` üzerinden okunabilir, yazmak için `&değişken Dizi<T>` gerekir.
+Dönen başvuru, gösterebileceği yerlerin en kısa ömrünü aşamaz (G006).
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1198,6 +1217,8 @@ Ada bağlanmayan lineer değerin yalnız bir parçasını okumak onu düşürür
 (L001). Dış bağlama döngü içinde tüketilemez. `yapı tekkez`
 yapının kendisini lineer yapar.
 Lineer öğe diziye konamaz. Lineer alan için `yapı tekkez` gerekir.
+Lineer yük taşıyan `seçimlik` ve çeşit de lineerdir.
+Yalnız `ve` ya da `veya` işleminin sağında tüketilen değer L005 verir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1235,6 +1256,7 @@ kaçamaz veya tüketilemez. `delege(y, izin)` alt yetki verir; alt yetki
 reddedilir, değilse çalışma zamanında atılır. `geri_al(y)` yetkiyi tüketir;
 `imha(y)` da tüketir ama yetkiyi iptal etmez, yalnız bırakır. `bölge_al` bellek
 yetkisi, öğe sayısı ve beklenen ham işaretçi tipi ister.
+`geri_al` önceki tahsisi serbest bırakmaz, adresin ömrünü bölge belirler.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1286,6 +1308,7 @@ tek başlangıcı `boş`tur (0 adresi).
 Modülün küreseli yalnız o modülün gövdesinde görünür, `genel` olamaz (P051);
 `modül::ad` yolu T041 verir, değer modülün işlevleriyle okunur ve yazılır.
 `çıplak` işlevin çağrıları çıplak veya dış işlevlerle sınırlıdır.
+`bellek_al`, `bellek_kopyala` ve `bellek_serbest` de `güvensiz` ister (G001).
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1318,6 +1341,7 @@ işlev main() -> tam32 { ver sayac; }
 
 Yığın dizisinden indisle okuma yapılabilir. Başlığı parametre
 olarak alan işleve geçirilecek dizi `Dizi<T>` olarak bildirilir.
+Doğrudan argüman olarak yazılan dizi literali ise parametreden tipini alır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1435,6 +1459,8 @@ Yönlü uçların sınırları DT-ES-004’te açıklanır.
 Görev sonucu ve kanal öğesi tamsayı, `mantıksal`, `karakter`, `metin`,
 yüksüz çeşit ya da dizidir. Kayan nokta, yapı, yüklü çeşit, `seçimlik` ve `sonuç` taşınmaz
 (görevde DRF001, kanalda DRF006).
+Görev tutamacı lineerdir, birleştirilmeden bırakılırsa L001 verilir.
+Konakta bir görev paniklerse süreç sonlanır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1627,6 +1653,8 @@ yazılı `256` ise `tam8`e sığmadığı için T043). Soldaki yalın literal
 miktarın tipini alır; başka tip için `1 olarak tam64` yazılır.
 Bit işleçleri tamsayı ister. `main` sonucu konak çıkış kodudur.
 Sıfır başarıyı bildirir.
+İşaretli en küçük sayının eksisi ve `-1` ile bölümü yine kendisi, kalanı sıfırdır.
+Kesirli sayılarda sıfırın sıfıra bölümü NaN verir, `%` bölümün tam kısmına göre kalanı bulur.
 
 <!-- kos cikis=7 -->
 ```kemgu
@@ -1728,6 +1756,7 @@ işlev main() -> tam32 { ver 0; }
 Normal yerleşiklerde argüman sayısı ve tipler kayıtlı imzaya
 uyar. `metin_uzunluk` sonlandırıcıdan önceki
 bayt sayısını döndürür.
+İlk NUL baytı metni sonlandırır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1766,6 +1795,7 @@ kapatmak ve tutulan ya da beklenen kilidi, semaforu, bariyeri yok etmek
 paniktir. `dosya_gecerli` ve `soket_gecerli` kapalı tutamaçta yanlış
 verir. Açılamayan dosyanın tutamacında okuma -2, yazma 0 döner
 (`dosya_parca_yaz` -1), kapatma etkisizdir. Okunamayan dosyanın metnini `metin_gecerli` ayırır.
+`dosya_gecersiz()` ile üretilen tutamacı kapatmak da etkisizdir.
 
 <!-- kos cikis=0 -->
 ```kemgu

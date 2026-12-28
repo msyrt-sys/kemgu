@@ -1,0 +1,15 @@
+# Dalga 134 ilerlemesi
+
+28 Aralık 2026, İstanbul. Başlangıç 22.23, taban `feb93dd5`, dal `codex/dalga134`.
+Linux aarch64, Clang 18.1.3. Hazır konak derleyicisini kullandım. `make -j2 -o selfhost/konak.kem`
+var olan konak tanımını yeniden üretmez. Her derleme grubu öncesi kullanılabilir belleği kontrol ettim.
+
+- A1 · 22.26 · 53 program ve dört metin sorusunun 12 yanıtı yazılı.
+  Taban dilkural129 geçti (315 cümle, 179 örnek, 51,45 sn). C129-002 mevcut bekleyen kayıt.
+- A2 · 22.29 · 41 program üç kipte (123 yürütme), 16 kaynak reddi.
+  38 soruya 30 cümle. Dil tanımı 40 kural, 117 doğrulama, 137 çift, 278 hüküm.
+  Köprü kart + 322 test geçti. Atlama yok.
+- Kapı seçimi · `python3 -B tools/kapi/kapi_secici.py --taban feb93dd5` ile seçim önizlenir.
+  Yeni test dizini için seçim tam takıma düşüyor. Belge seçimi de QEMU kullanan
+  `calistir_bm_x86_belge15` hedefini içeriyor. Bu yüzden paralel koşum ekine göre
+  doğrudan bölüm ve teslim kapılarını çalıştırdım. Tam takım ve QEMU çalıştırmadım.
