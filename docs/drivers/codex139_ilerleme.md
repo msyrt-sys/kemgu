@@ -50,3 +50,46 @@ Yalnız yerel QEMU ve build altındaki imajlar. Paralel koşum eki geçerli.
   denetlenen en düşük metin karşıtlığı 5,169. Kayıt ve kapsam kapıları geçti.
 - 00.21 · `kapi_secici.py --taban 1f77e80c` tam takımı seçti.
   Paralel koşum ekine uyarak yalnız ilgili kapılara devam ettim.
+- 00.30 · `butce139.py` geçti. Hızlı yolun 22 olaylık toplamı 5.731.185
+  pikselden 4.976.113'e, 1.698 gliften 1.535'e indi. Taban sürümün
+  kullanıcı öbeği üst sınırı 100 turda değişmeden 2.385.344 bayt kaldı.
+- 00.24'te yeniden başlayan saatlik koşum için önceki kısa ve kesilen
+  denemeler toplam süreye katılmadı. Araç oturumları iki kez sonlandığı
+  için son ölçüm geçici kullanıcı hizmetinde çalıştırıldı.
+
+## D · Teslim ve geri dönüş denetimleri
+
+- 00.22 · `calistir_chatgpt_kopru lint` geçti. Belge bağlantıları da geçti.
+- 00.25 · `calistir_gunluk_konak127` geçti. Düzenle ve Dosyalar araçları
+  üretim kaynağından alınıyor. 56 koşul, 16 onarım bozması.
+- 00.27 · `calistir_arm_masa100` geçti. EL0 klavye, süreç, giriş, ekran,
+  dosya, terminal, betik, ayar, pencere, eski RAMFB ve ikinci açılış.
+- 00.32 · `calistir_masa_eslik117` iki mimaride yeniden geçti.
+- 00.33 · `calistir_masa_kabul120` x86_64 üzerinde 800×600 tek işlemcili
+  ve 1024×768 altı işlemcili QEMU'da geçti. E onayında önceki üretici
+  A'nın tarama kodunu veriyordu. Fiziksel E koduyla düzeltildi.
+- 00.36 · `calistir_gunluk_masa127` her mimaride 30 işi geçti.
+  ARM64 806 olay, x86_64 805 olay. Son disk içerikleri eşit.
+- 00.41 · `calistir_masa135` ve `olc_masa135` geçti. 36 GOP sahnesi,
+  kip başına 20 bozma, ARM dar pencere ve 22 olayda tam RGB eşitliği.
+  Yeniden açılan Dosyalar konumu saklıyor ve /ev'den başlıyor.
+  Tek öğe sayımı için aynı IS dizinine tekrar giriliyor.
+- 00.45 · `calistir_x86_masa100`, `calistir_x86_ayar100`,
+  `calistir_x86_pencere100` ve `calistir_x86_klavye100` geçti.
+  Ağ sayacı metnine son piksel sırasında başlık çizgisi eklendi.
+- 00.48 · ARM64 için ek 120 sınamasında 21/21 PSF ve görüntü özeti geçti.
+  RAMFB 1280×800, kurulu FAT'ta BIN önünde üç örnek var.
+  Renk taramasında 76 metin çifti, 20 yüzey çifti ve sekiz bozma geçti.
+- 00.50 · `calistir_masa139` son bileşimle geçti. 144 kare, 68 tek
+  piksel bozması, tablet, ARM64 kabulü ve bütçe ölçümü aynı çağrıda
+  tamamlandı. x86_64 `calistir_masa_kabul120` tekrarı da geçti.
+- 00.54 · Ek GOP 100 denetimi önce eski çubuk rengi ve başlık konumunu,
+  sonra 1920×1080'de otomatik %200 ölçeği yakaladı. PSF beklentisi
+  ölçeği ve son tam hücre satırını hesaba katıyor. Seri özette pencere
+  konumu mantıksal kaldığından fiziksel başlık ile araçları ayrıca sınadım.
+- D seçicisinde `test_tumu` çıktığı için `make test_secili TABAN=1f77e80c`
+  çalıştırılmadı. Ortak haritalar yalnız kapanışta yenileniyor.
+- 00.59 · Üretilenler ön denetiminde yazı tipini ayırırken kalmış iç
+  `güvensiz` bloğu bulundu. Onu kaldırınca masaüstü 84 blok sınırına
+  döndü. İki üretim ELF'i ve saatlik deneyin ARM64 ELF'i için önceki ve
+  sonraki dosyalar bayt bayt aynı. Yalnız iki türetilmiş harita bayat.

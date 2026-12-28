@@ -1452,31 +1452,29 @@ işlev masa_hucre(y: tam64,x: tam64,s: metin,on: tam64,arka: tam64) -> tam64 {
         değişken hucre: tam32=0;
         gen=masa_alt(gen,n*8);
         eğer gen<8 { ver 0; }
-        güvensiz {
-            değişken ic: MasaIcerik=masa_fontu();
-            ic.tema=0; ic.klip_sol=0; ic.klip_sag=gen;
-            değişken yazi: Yuzey=yuzey_bagla(masa_yazi_renk,(MASA_EN_GEN*16) olarak tam64,gen,16,gen);
-            iken bayt<n ve hucre+8<=gen {
-                // İlk UTF-8 baytını işaretsiz karşılaştır. Devam baytları aşağıda maskelenir.
-                değişken kod: tam32=(metin_bayt(s,bayt) olarak tam32)&255;
-                değişken kalan: tam32=0;
-                eğer kod>=240 { kod=kod&7; kalan=3; }
-                değilse eğer kod>=224 { kod=kod&15; kalan=2; }
-                değilse eğer kod>=192 { kod=kod&31; kalan=1; }
-                bayt=bayt+1;
-                iken kalan>0 ve bayt<n {
-                    kod=(kod<<6)|((metin_bayt(s,bayt) olarak tam32)&63);
-                    bayt=bayt+1; kalan=kalan-1;
-                }
-                değişken j: tam32=0;
-                iken j<16 {
-                    değişken satir: tam64=yuzey_satir_kodu(yazi,j);
-                    masa_satir_doldur(satir,hucre,hucre+8,arka olarak tam32);
-                    term_glif_ciz(&ic,satir,hucre,j,kod,on olarak tam32,1);
-                    j=j+1;
-                }
-                hucre=hucre+8;
+        değişken ic: MasaIcerik=masa_fontu();
+        ic.tema=0; ic.klip_sol=0; ic.klip_sag=gen;
+        değişken yazi: Yuzey=yuzey_bagla(masa_yazi_renk,(MASA_EN_GEN*16) olarak tam64,gen,16,gen);
+        iken bayt<n ve hucre+8<=gen {
+            // İlk UTF-8 baytını işaretsiz karşılaştır. Devam baytları aşağıda maskelenir.
+            değişken kod: tam32=(metin_bayt(s,bayt) olarak tam32)&255;
+            değişken kalan: tam32=0;
+            eğer kod>=240 { kod=kod&7; kalan=3; }
+            değilse eğer kod>=224 { kod=kod&15; kalan=2; }
+            değilse eğer kod>=192 { kod=kod&31; kalan=1; }
+            bayt=bayt+1;
+            iken kalan>0 ve bayt<n {
+                kod=(kod<<6)|((metin_bayt(s,bayt) olarak tam32)&63);
+                bayt=bayt+1; kalan=kalan-1;
             }
+            değişken j: tam32=0;
+            iken j<16 {
+                değişken satir: tam64=yuzey_satir_kodu(yazi,j);
+                masa_satir_doldur(satir,hucre,hucre+8,arka olarak tam32);
+                term_glif_ciz(&ic,satir,hucre,j,kod,on olarak tam32,1);
+                j=j+1;
+            }
+            hucre=hucre+8;
         }
         ver masa_olcek_sun((x*8) olarak tam32,(y*16) olarak tam32,hucre,16,masa_yazi_renk,gen olarak tam64);
     }
