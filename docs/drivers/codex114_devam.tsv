@@ -1,0 +1,5 @@
+sira	kapi	rc	cpu_sn	duvar_sn	kaynak_sn	ir_sn	clang_sn	bag_sn	imaj_sn	qemu_sn	denetim_sn	cekirdek	tekrar_ir	qemu_adet
+1	calistir_bm_x86_boru	0	324.482	437.735	0.181	0.377	10.353	3.938	0.017	291.192	18.425	0	0	10
+2	calistir_kem_os_arm_ag	0	289.685	399.405	1.439	5.200	167.743	1.071	0.000	103.510	10.722	3	0	410
+8	calistir_bm_x86_smp_kilit	0	22.488	21.780	0.092	0.079	3.158	0.034	0.147	18.522	0.457	1	0	2
+39	calistir_arm_surucu_ssh	0	57.569	63.230	0.762	2.405	48.211	0.250	0.003	3.785	2.154	2	0	3

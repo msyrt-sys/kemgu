@@ -23,6 +23,7 @@ calistir_arm_smp_paralel	22.085	-	-
 calistir_arm_smp_saglamlik	14.362	-	-
 calistir_arm_smp_surec	9.196	-	-
 calistir_arm_smp_tlb	11.924	-	-
+calistir_arm_surucu_ssh	87.441	-	-
 calistir_arm_uart_mmio32	0.060	0.117	0.117
 calistir_arm_zaman_orani	14.006	-	-
 calistir_artimli	1.351	-	-
@@ -47,7 +48,7 @@ calistir_bm_x86_apic	135.284	143.453	-
 calistir_bm_x86_arac16	40.386	88.895	-
 calistir_bm_x86_belge15	164.674	203.187	-
 calistir_bm_x86_blok	16.503	-	-
-calistir_bm_x86_boru	883.947	232.838	-
+calistir_bm_x86_boru	660.827	232.838	-
 calistir_bm_x86_buyuk_elf	124.346	228.235	-
 calistir_bm_x86_cok_surec_arka	168.275	425.640	469.250
 calistir_bm_x86_cok_surec_cocuk_bolum_1	151.329	-	-
@@ -99,7 +100,7 @@ calistir_bm_x86_smp_ap	31.194	41.744	-
 calistir_bm_x86_smp_bellek	102.135	-	-
 calistir_bm_x86_smp_ipi	19.086	31.752	-
 calistir_bm_x86_smp_kesif	25.641	33.611	-
-calistir_bm_x86_smp_kilit	170.735	-	-
+calistir_bm_x86_smp_kilit	96.202	-	-
 calistir_bm_x86_smp_paralel	87.843	-	-
 calistir_bm_x86_smp_saglamlik	65.831	-	-
 calistir_bm_x86_smp_surec_boru	158.329	-	-
@@ -153,7 +154,7 @@ calistir_kapi_yuzey	0.743	-	-
 calistir_kdl_bolge_test	0.012	-	-
 calistir_kem_malloc_kompozisyon	1.055	-	-
 calistir_kem_os_arm	16.478	-	-
-calistir_kem_os_arm_ag	498.647	-	-
+calistir_kem_os_arm_ag	399.405	-	-
 calistir_kem_os_ayristirici	15.996	37.367	-
 calistir_kem_os_pc_matris_gpt	213.005	-	-
 calistir_kem_os_pc_matris_mbr	223.174	-	-
