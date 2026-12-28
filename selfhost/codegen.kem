@@ -25243,7 +25243,10 @@ işlev yuk_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
     eğer metin_baslar(h, "&") ve generic_ornek_icerir(h) ve (dizi_al(p.a_tk, v) == TK_TEKLI) { eğer kurucu_dugumu(p, v) >= 0 { ver yanlış; } }   // yukarıda alan alan soruldu; kısa tip `&G` argümansızdır
     değişken g: metin = ifade_tip(p, v, h);
     // [D-1287] Desenden bağlanan `d`de `&d`nin kısa tipi `&Y4`tür: argümanları bilinen başvuru tam tiple karşılaştırılır.
-    eğer metin_baslar(h, "&") ve generic_ornek_icerir(h) ve (uyo_joker(h) == yanlış) { eğer metin_esit(h, tam_gizli(p, v)) { ver yanlış; } }
+    eğer metin_baslar(h, "&") ve generic_ornek_icerir(h) ve (uyo_joker(h) == yanlış) {
+        eğer metin_esit(h, tam_gizli(p, v)) { ver yanlış; }
+        eğer metin_uzunluk(acik_cagri_anahtari(p, v)) > 0 { ver tam_tip_uyumsuz_ic(p, h, "?", v); }   // [D-1350] `C2 { a: kim(&C2 { a: 7 }) }`: literali yukarıda soruldu
+    }
     eğer bilinen_tip_mi(h) ve bilinen_tip_mi(g) {
         eğer metin_icerir(h, "?") { ver tam_atanamaz(h, g); }   // [D-1103] `Dizi<?>` / `vektör<?, 4>`: henüz bilinmeyen `T` jokerdir
         ver tip_atanabilir_s(g, h) == yanlış;
