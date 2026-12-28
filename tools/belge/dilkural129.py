@@ -4,6 +4,7 @@ import time
 import dt129
 import sayi129
 import yer129
+import panik129
 from ornek129 import Ayrisma, DER, dene, kos
 from pathlib import Path
 import hashlib
@@ -83,7 +84,10 @@ def denetle():
                 "TAMSAYI", "ARALIK", "TAMSAYI", "EKSI", "TAMSAYI", "DOSYA_SONU"]:
             raise ValueError("DT-SOZ-002 aralık/eksi")
         bos -= {"DT-SOZ-002.05", "DT-SOZ-002.06"}
-        for grup in (dt129.dil, dt129.modul, dt129.ayni, dt129.bellek, dt129.es, sayi129.sayi, yer129.yerlesik):
+        panik129.kaynak(kok)
+        panik129.windows_dali(kok)
+        for grup in (dt129.dil, dt129.modul, dt129.ayni, dt129.bellek, dt129.es,
+                     sayi129.sayi, yer129.yerlesik, panik129.panik, panik129.kutuphane):
             adet = 0
             for o in grup():
                 bag = set(o.kimlikler())
@@ -109,7 +113,8 @@ def denetle():
             print(f"{grup.__name__} {adet} örnek")
     if kalan or hatalar:
         raise ValueError(f"Çalışmayan kayıtlar {kalan}\n" + "\n".join(hatalar))
-    print("Kalan", sorted(bos))
+    if bos:
+        raise ValueError(f"Örneği olmayan cümleler {sorted(bos)}")
     print(f"{len(gorulen)} örnek, {time.monotonic()-bas:.2f} sn")
 
 
