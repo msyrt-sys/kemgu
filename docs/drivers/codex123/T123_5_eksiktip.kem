@@ -1,0 +1,7 @@
+// [D-1310] öbür dalın tipi bilinmiyor (`C<tam32, ?>`): T053 eki "?" göstermez.
+çeşit C<T, U> { A(T), B(U) }
+işlev main() -> tam32 {
+    değişken y = C::A(1);
+    eğer y == y { ver 1; }
+    ver 0;
+}

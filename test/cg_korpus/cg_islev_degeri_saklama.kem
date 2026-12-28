@@ -47,6 +47,12 @@ işlev main() -> tam32 {
     eğer (g(|x: Dizi<tam32>| x[0], d) != 6) veya (d[0] != 41) { ver 5; }
     değişken u = H3 { h: dig }; (u.h)(|x: Dizi<tam32>| yolla(k, x), [8]); u.h = guv;
     eğer (u.h)(|x: Dizi<tam32>| x[0], d) != 41 { ver 6; }
+    değişken e = |x: Dizi<tam32>| yolla(k, x);
+    değişken c2 = C3 { f: |x: Dizi<tam32>| x[0] }; değişken w = || { c2.ayarla(e); ver 0; }; w();   // kapanış `c2`nin kopyasını değiştirir
+    değişken c3 = C3 { f: topla }; değişken c4 = c3; c4.ayarla(e);                                  // `c4` da kopyadır
+    d[0] = 7;
+    eğer (c2.f)(d) + (c3.f)(d) != 14 { ver 7; }
+    d[0] = 8;
     değişken n: tam32 = kanal_al(k)[0] + kanal_al(k)[0] + kanal_al(k)[0];   // 9, 7, 8
     ver n + kanal_al(k)[0] + 10;
 }

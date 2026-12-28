@@ -30822,7 +30822,7 @@ işlev py_koy(p: &değişken Ayr, s: Dizi<tam32>, v: Dizi<tam32>) -> tam32 {   /
     değişken i: tam32 = 0;
     iken i < dizi_boyut(s) {
         değişken o: tam32 = dizi_al(s, i);
-        eğer (o > 2) ve (dizi_al(p.py_tur, o) != 7) { dizi_yaz(p.py_ic, o, py_kat(dizi_al(p.py_ic, o), v)); }
+        eğer (o > 2) ve (dizi_al(p.py_tur, o) != 5) ve (dizi_al(p.py_tur, o) != 7) { dizi_yaz(p.py_ic, o, py_kat(dizi_al(p.py_ic, o), v)); }
         i = i + 1;
     }
     ver 0;
@@ -31091,7 +31091,6 @@ işlev py_cagri(p: &değişken Ayr, n: tam32) -> Dizi<tam32> {
     değişken i: tam32 = 1;
     iken i < cs { dizi_ekle(ad, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + i)); dizi_ekle(ag, py(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + i))); i = i + 1; }
     değişken na: tam32 = dizi_boyut(ag);
-    eğer metin_baslar(key, "!") ve ((metin_baslar(key, "!dizi_") veya metin_esit(key, "!tekkez_olustur")) == yanlış) { i = 0; iken i < na { dg_cagrildi(p, dizi_al(ad, i), dizi_al(ag, i)); i = i + 1; } }
     eğer metin_esit(key, "!görev_başlat") ve (na > 0) {
         eğer py_var(py_ulas(p, dizi_al(ag, 0)), 0) { py_bildir(p, dizi_al(ad, 0), "DRF008"); }
         dizi_ekle(bos, py_tasi(p, dizi_al(ag, 0)));
@@ -31216,19 +31215,11 @@ işlev py_cagirir(p: &değişken Ayr, key: metin, i: tam32) -> tam32 {
     eğer f < 0 { ver 2; }
     ver (dizi_al(p.py_fc, f) >> (i % 30)) & 1;
 }
-// `i`. argümanı öbürlerinden birinin içine koyuyor mu; özelliğin metodunda her tipinkine bakılır.
+// `i`. argümanı öbürlerinden birinin içine koyuyor mu.
 işlev py_saklar(p: &değişken Ayr, key: metin, i: tam32) -> mantıksal {
     değişken f: tam32 = py_bilinen(p, key);
     eğer f >= 0 { ver ((dizi_al(p.py_fs, f) >> (i % 30)) & 1) != 0; }
-    eğer dg_metot_mu(p, key) == yanlış { ver doğru; }   // gövdesi bu dosyada değil
-    değişken bul: mantıksal = yanlış;
-    f = 0;
-    iken f < dizi_boyut(p.py_fa) {
-        değişken a: metin = dizi_al(p.py_fa, f);
-        eğer metin_uzunluk(dizi_al(p.dg_ft, f)) > 0 { eğer metin_esit(nokta_son(a), nokta_son(key)) { bul = doğru; py_maske(p, a); eğer ((dizi_al(p.py_fs, f) >> (i % 30)) & 1) != 0 { ver doğru; } } }
-        f = f + 1;
-    }
-    ver bul == yanlış;
+    ver doğru;   // özelliğin metodu ya da gövdesi bu dosyada olmayan: hangisi olduğu bilinmez
 }
 // `key`in döndürdüğü işlev değerleri; bilinmiyorsa nesne 1. Parametreden gelen, çağrıda argümandan alınır (`py_maske`).
 işlev py_sonuc(p: &değişken Ayr, key: metin) -> Dizi<tam32> {
@@ -31259,7 +31250,6 @@ işlev py_islev(p: &değişken Ayr, fi: tam32) -> tam32 {
     dizi_yaz(p.py_fr, fi, [1]);
     değişken e_cag: Dizi<tam32> = p.py_cag;
     p.py_cag = [];
-    değişken izsiz: Dizi<tam32> = [];
     değişken e_ea: Dizi<metin> = p.py_ea;
     değişken e_es: Dizi<Dizi<tam32>> = p.py_es;
     değişken e_tas: Dizi<tam32> = p.py_tas;
@@ -31274,10 +31264,6 @@ işlev py_islev(p: &değişken Ayr, fi: tam32) -> tam32 {
     iken i < dizi_al(p.a_cs, fn) {
         değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, fn) + i);
         eğer dizi_al(p.a_tk, c) == TK_PARAMETRE { dizi_ekle(po, py_param(p, c, dg_gelir_mi(p, fi, dizi_boyut(po)))); }
-        eğer dizi_al(p.a_tk, c) == TK_PARAMETRE {
-            değişken os: tam32 = dizi_boyut(po) - 1;
-            eğer dg_kapanis_bit(py_bag_bit(p, c)) ve (py_var(dizi_al(p.py_es, dizi_boyut(p.py_es) - 1), dizi_al(po, os)) == yanlış) { dizi_ekle(izsiz, dizi_al(po, os)); }
-        }
         i = i + 1;
     }
     değişken g: tam32 = son_cocuk(p, fn);
@@ -31297,7 +31283,7 @@ işlev py_islev(p: &değişken Ayr, fi: tam32) -> tam32 {
     iken i < dizi_boyut(po) {
         değişken o: tam32 = dizi_al(po, i);
         için x: po { eğer (x != o) ve py_var(py_ulas(p, [x]), o) { ms = ms | (1 << (i % 30)); } }
-        eğer py_var(p.py_cag, 1) veya py_var(p.py_cag, o) veya py_var(izsiz, o) { mc = mc | (1 << (i % 30)); }
+        eğer py_var(p.py_cag, 1) veya py_var(p.py_cag, o) { mc = mc | (1 << (i % 30)); }
         i = i + 1;
     }
     dizi_yaz(p.py_fc, fi, mc);
@@ -31318,7 +31304,7 @@ işlev py_dongu(p: &değişken Ayr, n: tam32) -> tam32 {
     eğer icin { s = py_ulas(p, py(p, dizi_al(p.cocuk, cb))); }
     değişken u: tam32 = dizi_boyut(p.py_ea);
     değişken tur: tam32 = 0;
-    // [D-1308] `f(d); f = g; g = h;`: zincir uzunsa iki tur yetmez. Döngüden önceki nesneler sonludur; adlar yenisini almadığı iki tura dek sürer.
+    // [D-1308] `f(d); f = g; g = h;`: zincir uzunsa iki tur yetmez. Döngüden önceki nesneler sonludur; gövdede kurulan kapanış her turda yeni nesnedir, düğümüyle sayılır. Adlar yenisini almadığı iki tura dek sürer.
     değişken n0: tam32 = dizi_boyut(p.py_tur);
     değişken say: tam32 = 0;
     değişken kal: tam32 = 2;
@@ -31332,7 +31318,14 @@ işlev py_dongu(p: &değişken Ayr, n: tam32) -> tam32 {
         tur = tur + 1;
         kal = kal - 1;
         değişken y: tam32 = 0;
-        için z: p.py_es { için o: z { eğer (o >= 0) ve (o < n0) { y = y + 1; } } }
+        için z: p.py_es {
+            değişken kn: Dizi<tam32> = [];
+            için o: z {
+                eğer (o >= 0) ve (o < n0) { y = y + 1; }
+                değilse eğer o >= n0 { eğer (dizi_al(p.py_tur, o) == 5) ve (dizi_boyut(dizi_al(p.py_gt, o)) > 0) { kn = py_kat(kn, [dizi_al(p.py_gt, o)[1]]); } }
+            }
+            y = y + dizi_boyut(kn);
+        }
         eğer (y > say) ve (tur > 1) { kal = 2; }
         say = y;
     }
@@ -31435,11 +31428,6 @@ işlev py(p: &değişken Ayr, n: tam32) -> Dizi<tam32> {
         ver bos;
     }
     s = py_cocuklar(p, n, 0);
-    eğer (k == TK_YAPI_OLUSTUR) ve (dizi_boyut(s) > 0) {   // [D-1308] adlı işlev (tür 7) paylaşılan nesnedir; yapının kendi yeri olmazsa `t = &değişken s; t.ayarla(f)` `s`te görülmez
-        değişken yk: mantıksal = doğru;
-        için o: s { eğer (o <= 2) veya (dizi_al(p.py_tur, o) != 7) { yk = yanlış; } }
-        eğer yk { dizi_ekle(s, py_yeni(p, 9)); }
-    }
     eğer (k == TK_YAPI_OLUSTUR) veya (k == TK_ALAN_ATAMA) veya (k == TK_KULLAN_IFADE) { ver s; }
     ver bos;
 }
@@ -31706,7 +31694,7 @@ işlev dg_cagrilanlar(p: &değişken Ayr, cs: Dizi<tam32>) -> Dizi<metin> {
     değişken l: Dizi<metin> = [];
     için o: cs {
         değişken t: tam32 = dizi_al(p.py_tur, o);
-        eğer (t != 5) ve (t != 7) ve (t != 9) { ver ["*"]; }
+        eğer (t != 5) ve (t != 7) { ver ["*"]; }
         değişken i: tam32 = 0;
         iken (t == 7) ve (i < dizi_boyut(p.dg_fo)) { eğer dizi_al(p.dg_fo, i) == o { dizi_ekle(l, metin_birlestir(".", nokta_son(dizi_al(p.dg_fa, i)))); } i = i + 1; }
     }
@@ -31722,7 +31710,7 @@ işlev dg_sakla(p: &değişken Ayr, i: tam32, bas: tam32, ag: Dizi<Dizi<tam32>>,
             iken (dizi_al(p.a_tk, a) == TK_ERISIM) veya (dizi_al(p.a_tk, a) == TK_INDEKS) veya (dizi_al(p.a_tk, a) == TK_TEKLI) { a = dizi_al(p.cocuk, dizi_al(p.a_cb, a)); }
             eğer dizi_al(p.a_tk, a) != TK_TANIMLAYICI { ver yanlış; }
             değişken e: tam32 = py_env_bul(p, dizi_al(p.a_deg, a));
-            eğer (e < 0) veya (e < p.py_yb) { ver yanlış; }   // kapanışın yakaladığı ad: gövdedeki değişiklik dışarıdan görülmez
+            eğer e < 0 { ver yanlış; }   // yakalanan ad gövdenin kopyasıdır: dışarıda değişmez
             py_koy(p, dizi_al(ag, j), dizi_al(ag, i));
             dizi_yaz(p.py_es, e, py_kat(dizi_al(p.py_es, e), dizi_al(ag, i)));
         }

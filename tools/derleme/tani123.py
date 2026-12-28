@@ -72,7 +72,7 @@ def iste(kosul, yol):
 
 def ornekler(derleyici, oneriler):
     dosyalar = sorted(Path('docs/drivers/codex123').glob('*.kem'))
-    iste(len(dosyalar) == 56, 'öneri örneklerinin sayısı')
+    iste(len(dosyalar) == 57, 'öneri örneklerinin sayısı')
     liste = {}
     for yol in dosyalar:
         no, ad = yol.stem.split('_', 2)[1:]
