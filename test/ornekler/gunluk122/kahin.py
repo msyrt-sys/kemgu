@@ -1,5 +1,4 @@
 """Örneklerden bağımsız Python hesapları. Beklentileri yenilemek için --yaz."""
-import calendar
 import collections
 import csv
 import datetime
@@ -263,7 +262,11 @@ kaydet("matris", matris, "2,1,1,5,2,-1,1", "2,0,3,1,1,0,-4",
        "20," + liste(30 if i == j else 1 if j < 20 else i*7
                      for i in range(20) for j in range(21)), "2,1,1,3,2,2,6", "tekil matris")
 
-kaydet("buyuk", lambda s: math.prod(map(int, s.split("*"))), "-754312345678901*913123456789",
+def büyük(s):
+    return math.prod(map(int, s.split("*")))
+
+
+kaydet("buyuk", büyük, "-754312345678901*913123456789",
        "-000*57", "9876543210"*70+"*"+"9"*690, "2*x", "rakam bekleniyor")
 
 

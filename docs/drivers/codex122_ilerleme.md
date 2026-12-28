@@ -33,3 +33,17 @@ Program başına ana dosya ile varsa özel model sayıldı, ortak modül hariç.
 Kapanış döndüren işlev ses örneğinde, özellik sınırı ve kapanış çizimde,
 yapı içinde çeşit içinde dizi CSV'de. Desen koşulu denemesi P220 verdi,
 koşulu eşleşme kolunun içine taşıdım.
+
+## B · Kusur incelemesi ve ek havuz
+
+Son grubun `dogrula.sh` sonucu 10/10. İlk otuz programda doğrulanmış derleyici
+veya kitaplık kusuru yok. Ek havuzda sabit tohum 122 ile program başına
+24 yeni istek aynı süreçte arka arkaya verildi. İki kipte 1.440 ek karşılaştırma,
+kayıtlı örneklerle birlikte 1.680/1.680 (39,90 sn). Süreç sayısı ile istek
+sayısı farklıdır. `python3 -B tools/derleme/gunluk122.py --ek` ile tekrarlanır.
+
+`python3 -B tools/kapi/kapi_secici.py --taban 6ce5f6df` başlangıçta
+eşlenmeyen dosyalar için tam takımı, harita eklendikten sonra Markdown
+için `calistir_bm_x86_belge15` hedefini seçti. Paralel koşum eki ve bu
+dalganın QEMU yasağı nedeniyle A–D boyunca seçicinin çalıştırma adımı
+yerine konak kapıları doğrudan çağrılıyor.
