@@ -1,0 +1,5 @@
+// Beklenen 42
+yapı N { v: tam32; }
+özellik Cv<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c() + bir(); } }
+uygula Cv<tam32> için N { işlev c(&kendin) -> tam32 { ver kendin.v; } }
+işlev main() -> tam32 { ver N { v: 41 }.d(); }

@@ -9,3 +9,4 @@ ASan sonuçları hem IR tanımlarına sanitize_address eklenerek hem çalışma 
 araçlanarak ölçüldü. Geçerli ikizler için 42 iki çalıştırmada da beklenen çıkıştır.
 
 - 14.31 · [G274](codex118/G274.md) · İki clang hatası → T020, ikiz 42, eşit.
+- 14.31 · [G284](codex118/G284.md) · D-1239 tabanda etkin, T003 ve ikiz 42. Yama yok.

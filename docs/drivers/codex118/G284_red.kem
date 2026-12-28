@@ -1,0 +1,5 @@
+// Beklenen T003
+yapı N { v: metin; }
+özellik Cv<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c() + bir(); } }
+uygula Cv<metin> için N { işlev c(&kendin) -> metin { ver kendin.v; } }
+işlev main() -> tam32 { ver 42; }
