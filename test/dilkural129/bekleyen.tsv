@@ -1,0 +1,5 @@
+kimlik	örnek	beklenen	gelen	gerekçe
+C129-001	ortak-ret	L002:8	kabul	DT-ES-001.06 aynı dizi iki parametreye geçiyor ve ilki kanala gidiyor.
+C129-002	ayri-modul-ret	T001:4	kabul	DT-MOD-002.24 iki ayrı dosyanın aynı metni iki çeşit kimliği oluşturmalı.
+C129-003	yalin-kaydirma	panik	T043:3	DT-CAL-001.07 yalın 256 örneği miktar tipinden dolayı çalıştırılamıyor.
+C129-004	kopya-sonucu	kabul	memcpy-i32	DT-YER-002.01 bellek_kopyala sonucu metin, LLVM çağrısı i32.
