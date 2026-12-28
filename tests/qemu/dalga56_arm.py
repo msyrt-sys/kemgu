@@ -41,19 +41,24 @@ def bolumler(veri):
             yield izin, ofset, va, dosya
 
 
+def girdi_nesnesi(w, ad, kapasite):
+    girdi = w / (ad + '.S')
+    girdi.write_text(f'.section .rodata\n.balign 8\n.global ir_girdi\nir_girdi:\n.space {kapasite+8}\n',
+                     encoding='utf-8')
+    calistir('clang', '-target', 'aarch64-unknown-none', '-c', girdi, '-o', w / (ad + '.o'))
+    return w / (ad + '.o')
+
+
 def derle(w, d, kapasite=65536):
     arac = w / 'ir.kem'
     parcalar = [*ORTAK, PARCA / 'ir_elf.kem', PARCA / 'ir_arm64.kem', PARCA / 'ir_arm_giris.kem']
     sinir = f'sabit IR_GIRDI: tam64={kapasite};\n'.encode()
     arac.write_bytes(sinir + b'\n'.join(p.read_bytes() for p in parcalar) + hazirla(w, d, ORTAK, True))
     kod = nesne(w, d, arac, 'ir', ek=('-mgeneral-regs-only',))
-    girdi = w / 'girdi.S'
-    girdi.write_text(f'.section .rodata\n.balign 8\n.global ir_girdi\nir_girdi:\n.space {kapasite+8}\n',
-                     encoding='utf-8')
-    calistir('clang', '-target', 'aarch64-unknown-none', '-c', girdi, '-o', w / 'girdi.o')
+    girdi = girdi_nesnesi(w, 'girdi', kapasite)
     elf = w / 'ir.elf'
     calistir('ld.lld', '-m', 'aarch64linux', '-z', 'max-page-size=4096', '-T', 'linker/user-aarch64.ld',
-             '--gc-sections', '-o', elf, kod, w / 'paket.o', w / 'girdi.o')
+             '--gc-sections', '-o', elf, kod, w / 'paket.o', girdi)
     return girdi_bul(elf, kapasite)
 
 
@@ -101,7 +106,6 @@ def calistir_elf(w, cekirdek, hiz, veri, uret=False, kip=b'ir', olc=None):
 
 def kos(w, d, sec, cekirdek=None):
     veri, yer = derle(w, d)
-    on, taban = girdi_bul(elf_derle(w, d, GIRIS, girdi=w / "girdi.o"))
     calisma = w / 'kdl_runtime.o'
     calistir('cc', '-std=c11', '-O0', '-c', 'runtime/kdl_runtime.c', '-o', calisma)
     if cekirdek is None:
@@ -118,6 +122,14 @@ def kos(w, d, sec, cekirdek=None):
         p = w / f'panik{i}.kem'
         p.write_text(metin, encoding='utf-8')
         panik.append(p)
+    # Ön ucun salt okunur girdisi sıfır sonlu kaynak metni. IR çeviricisinin
+    # 64 KiB tamponunu ikinci kez bağlama. ELF ve yığın sınırları değişmez.
+    girdiler = [(p, p.read_bytes()) for p in [*yollar, *ret, *panik]]
+    kapasite = max(len(src) for _, src in girdiler) + 1
+    assert kapasite <= 65536
+    kaynak = girdi_nesnesi(w, 'kaynak', kapasite)
+    on, taban = girdi_bul(elf_derle(w, d, GIRIS, girdi=kaynak), kapasite)
+    print('ARM56 kaynak kapasitesi', kapasite, 'IR kapasitesi', 65536, flush=True)
     ornek = subprocess.check_output(['build/codegen', '--llvm', '--mimari', 'arm64', KORPUS[1]])
     for ad, (girdi, tani) in hedef_retleri(ornek, b'aarch64', b'x86_64').items():
         arac = bytearray(veri)
@@ -134,13 +146,12 @@ def kos(w, d, sec, cekirdek=None):
         assert kod == 1 and m and int(m[1]) <= len(girdi) and m[2] in girdi, (ad, kod, tani)
     print('ARM56 dört hedef ve', len(list(olumsuzlar(b'aarch64'))), 'biçim reddi geçti', d, flush=True)
     sayi = 0
-    for p in [*yollar, *ret, *panik]:
+    for p, src in girdiler:
         if sec and p.stem not in sec:
             continue
         ir = subprocess.check_output(['build/codegen', '--llvm', '--mimari', 'arm64', p])
         assert 0 < len(ir) <= 65536
-        src = p.read_bytes()
-        assert 0 < len(src) < 65536 and 0 not in src
+        assert 0 < len(src) < kapasite and 0 not in src
         derleyici = bytearray(on)
         derleyici[taban+8:taban+8+len(src)] = src
         kod, uretilen = calistir_elf(w / (p.stem + '-llvm'), cekirdek, hiz, derleyici, kip=b'--llvm')
