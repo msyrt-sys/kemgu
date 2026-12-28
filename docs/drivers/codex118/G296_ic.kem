@@ -1,0 +1,9 @@
+// Beklenen 42
+kullan G296_gorev_mod;
+kullan G296_saf_mod;
+modül dis { modül G296_saf_mod {} }
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [21];
+    eğer y[0] == 0 { ver G296_gorev_mod::f([1], [-1]); }
+    ver G296_saf_mod::f(y, y);
+}

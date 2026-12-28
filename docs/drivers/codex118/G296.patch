@@ -1,0 +1,16 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -4128,4 +4128,6 @@
+     değişken devam: mantıksal = doğru;
+     değişken esk_ps: metin = p.ps_mod;   // [C70-002] içteki `kullan`lar bu modüle ait
++    // Nitelikli yolun ilk parçasını yalnız dosyanın doğrudan alt modülleri gölgeler.
++    eğer metin_uzunluk(esk_ps) == 0 { p.pg_ic = metin_birlestir(p.pg_ic, metin_birlestir(ad, "|")); }
+     p.ps_mod = mangle(esk_ps, ad);
+     değişken esk_kim: metin = p.kim;
+@@ -30455,6 +30457,4 @@
+     py_yeni(p, 1);
+     değişken i: tam32 = 0;
+-    iken i < dizi_boyut(p.a_tk) { eğer dizi_al(p.a_tk, i) == TK_MODUL { p.pg_ic = metin_birlestir(p.pg_ic, metin_birlestir(dizi_al(p.a_deg, i), "|")); } i = i + 1; }
+-    i = 0;
+     iken i < dizi_boyut(p.py_fn) { eğer py_ilgili_mi(p, dizi_al(p.py_fn, i)) { py_islev(p, i); } i = i + 1; }
+     ver 0;
