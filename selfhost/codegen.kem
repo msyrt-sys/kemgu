@@ -9207,6 +9207,12 @@ işlev alici_tn_kip(p: &değişken Ayr, n: tam32, k: tam32) -> tam32 {
     ver r;
 }
 işlev deger_tn(p: &değişken Ayr, n: tam32) -> tam32 {   // `alici_tn` + literaller ve `değer(x)`
+    eğer n < 0 { ver deger_tn_ic(p, n); }
+    değişken k: tam32 = dizi_al(p.a_tk, n);
+    eğer (k == TK_DIZI_OLUSTUR) veya (k == TK_CAGRI) veya (k == TK_TEKLI) veya (k == TK_IKILI) { ver tn_bellekli(p, n, 1); }   // [D-1349] her kat birkaç kipte sorulur
+    ver deger_tn_ic(p, n);
+}
+işlev deger_tn_ic(p: &değişken Ayr, n: tam32) -> tam32 {
     değişken k: tam32 = dizi_al(p.a_tk, n);
     eğer p.tn_kip == 1 { eğer sayi_literal_mi(p, n) { ver 0 - 1; } }
     eğer p.tn_kip == 3 { eğer birim_deger_mi(p, n) { ver tn_basit(p, "tam32"); } }
@@ -9523,18 +9529,24 @@ işlev gosterilen_ir(p: &değişken Ayr, n: tam32) -> metin {
 işlev alici_tn(p: &değişken Ayr, n: tam32) -> tam32 {
     eğer n < 0 { ver 0 - 1; }
     değişken k: tam32 = dizi_al(p.a_tk, n);
-    eğer (k != TK_CAGRI) ve (k != TK_ERISIM) ve (k != TK_INDEKS) ve (k != TK_LAMBDA) ve (k != TK_IKILI) ve (k != TK_TEKLI) { ver alici_tn_ic(p, n); }   // [D-1338] kapanış, ikili ve tekli de: `deger_tn` aynı düğümü iki yoldan soruyor
+    eğer (k != TK_CAGRI) ve (k != TK_ERISIM) ve (k != TK_INDEKS) ve (k != TK_LAMBDA) ve (k != TK_IKILI) ve (k != TK_TEKLI) ve (k != TK_YAPI_OLUSTUR) { ver alici_tn_ic(p, n); }   // [D-1338] kapanış, ikili ve tekli de: `deger_tn` aynı düğümü iki yoldan soruyor
+    ver tn_bellekli(p, n, 0);
+}
+// `soru` 0: `alici_tn`, 1: `deger_tn`. Anahtar düğüm, soru ve kiptir; yanıt en dıştaki sorgunun içinde geçerlidir.
+işlev tn_bellekli(p: &değişken Ayr, n: tam32, soru: tam32) -> tam32 {
     eğer dizi_boyut(p.at_n) == 0 {
         değişken z: tam32 = 0;
         iken z < 1024 { dizi_ekle(p.at_n, 0 - 1); dizi_ekle(p.at_e, 0); dizi_ekle(p.at_k, 0); dizi_ekle(p.at_b, 0); dizi_ekle(p.at_r, 0); z = z + 1; }
     }
     eğer p.at_d == 0 { p.at_c = p.at_c + 1; }
-    değişken a: tam32 = n * 4 + p.tn_kip;
-    değişken y: tam32 = a % 1024;
+    değişken kp: tam32 = soru * 4 + p.tn_kip;
+    değişken a: tam32 = n * 8 + kp;
+    değişken y: tam32 = (n + kp * 131) % 1024;
     değişken s: tam32 = p.cg_ust;   // [D-1338] canlı bağlama zinciri; `cg_ad` boyu kapanan kapsamda küçülmediğinden kapanışın içi her soruda yenileniyordu
     eğer (dizi_al(p.at_n, y) == a) ve (dizi_al(p.at_e, y) == p.at_c) ve (dizi_al(p.at_k, y) == s) ve (dizi_al(p.at_b, y) == p.bag_dug) { ver dizi_al(p.at_r, y); }
     p.at_d = p.at_d + 1;
-    değişken r: tam32 = alici_tn_ic(p, n);
+    değişken r: tam32 = 0 - 1;
+    eğer soru == 0 { r = alici_tn_ic(p, n); } değilse { r = deger_tn_ic(p, n); }
     p.at_d = p.at_d - 1;
     dizi_yaz(p.at_n, y, a); dizi_yaz(p.at_e, y, p.at_c); dizi_yaz(p.at_k, y, s); dizi_yaz(p.at_b, y, p.bag_dug); dizi_yaz(p.at_r, y, r);
     ver r;
@@ -23748,7 +23760,7 @@ işlev alici_tam(p: &değişken Ayr, n: tam32) -> metin {
 // en dıştaki sorgu boyunca iç literalin yanıtı saklanır.
 işlev tam_dogal(p: &değişken Ayr, v: tam32) -> metin {
     değişken nk: tam32 = dizi_al(p.a_tk, v);
-    eğer ((nk != TK_YAPI_OLUSTUR) ve (nk != TK_CAGRI)) veya (dizi_al(p.a_cs, v) < 1) { ver tam_dogal_ic(p, v); }
+    eğer ((nk != TK_YAPI_OLUSTUR) ve (nk != TK_CAGRI) ve (nk != TK_DIZI_OLUSTUR) ve (nk != TK_TEKLI)) veya (dizi_al(p.a_cs, v) < 1) { ver tam_dogal_ic(p, v); }   // [D-1350] dizi ve `&` da: her kat birkaç turda sorulur
     eğer dizi_boyut(p.do_n) == 0 {
         değişken z: tam32 = 0;
         iken z < 1024 { dizi_ekle(p.do_n, 0 - 1); dizi_ekle(p.do_e, 0); dizi_ekle(p.do_k, 0); dizi_ekle(p.do_t, 0); dizi_ekle(p.do_r, ""); z = z + 1; }
