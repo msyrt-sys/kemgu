@@ -12,9 +12,14 @@ test-drivers: dalga53-arm
 dalga53-arm:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga53-arm
 
-_dalga53-arm: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@python3 -B tools/kapi/konak.py aarch64 tests/qemu tests/drivers/disk -- tests/qemu/dalga53_arm_llvm.py build/codegen$(EXE) && \
-	  python3 -B tools/kapi/konak.py aarch64 tests/qemu tests/drivers/disk -- tests/qemu/dalga53_arm_ilk_acilis.py build/codegen$(EXE) || exit $$?
+# Dalga 56 aynı LLVM denetimini --ir ekinden önce de çalıştırır.
+.PHONY: _dalga53-arm-llvm _dalga53-arm-ilk
+_dalga53-arm: _dalga53-arm-llvm _dalga53-arm-ilk
+_dalga53-arm-llvm _dalga53-arm-ilk: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
+_dalga53-arm-llvm:
+	@python3 -B tools/kapi/konak.py aarch64 tests/qemu tests/drivers/disk -- tests/qemu/dalga53_arm_llvm.py build/codegen$(EXE)
+_dalga53-arm-ilk:
+	@python3 -B tools/kapi/konak.py aarch64 tests/qemu tests/drivers/disk -- tests/qemu/dalga53_arm_ilk_acilis.py build/codegen$(EXE)
 
 .PHONY: dalga53-ondalik
 test-drivers: dalga53-ondalik

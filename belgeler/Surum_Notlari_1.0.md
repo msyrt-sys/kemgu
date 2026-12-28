@@ -28,11 +28,10 @@ kapsamı](surum/1.0.md) ve aşağıdaki deneyler taslağın durumunu gösterir.
 
 ## Bilinen sınırlar
 
-- Türkçe karakter içeren yapı adına alan ataması derleme sırasında durabilir. [C110-001](../docs/drivers/codex110_bulgular.md) için geçici çözüm yapı adını ASCII ile yazmak. `make calistir_surucu_konak` örneği yeniden derler.
-
-- Küçük USB imajında her program bulunmayabilir. Bir komut çalışmıyorsa ilgili ELF dosyasının imaja eklendiğini kontrol et. [C92-001](../docs/drivers/codex92_bulgular.md) bu farkı gösterir. `make calistir_kurulum` kurulum imajını sınar.
+- Masaüstü kabul imajında klavye ve fare olaylarını çekirdek kuyruğuna betik ekler. `make calistir_masa_kabul120` QEMU'da pencere sırasını ve altı uygulamanın çizimini sınar. [Bu prova](../docs/drivers/codex120_bulgular.md) fiziksel ekranı veya USB girişini doğrulamaz.
+- Küçük USB imajında örneğin `wc` yok. Önce `yardim` ile o imajın komutlarına bak. [C92-001](../docs/drivers/codex92_bulgular.md) bu farkı gösterir. `make calistir_kurulum_qemu` hem listeyi hem eksik komutun yanıtını sınar.
 - Çok baytlı karakter sabitlerinin değerine dayanarak taşınabilir kod yazma. [C81-003](../docs/drivers/codex81_bulgular.md) ve [açık dil kararları](dil/KEMGU_Dil_Tanimi_1.0.md#kararlar) bu davranışı uyumluluk kapsamı dışında tutuyor. `make calistir_dil_tanimi` örnekleri denetler.
 - Tanı ve panik iletilerinin birebir metni değişebilir. Otomasyonda tanı kodunu ve hata sınıfını kullan. [C81-005 ve C81-006](../docs/drivers/codex81_bulgular.md) bu ayrımı açıklar. `make calistir_kitap` ret ve panik örneklerini çalıştırır.
-- Ağ deneyi dört dinleyici, 16 etkin TCP akışı ve bir dinleyicide dört bekleyen bağlantıyı kapsar. ARM64 konuğunda yerel SSH sunucusu yok. [Dalga 105](../docs/drivers/codex105_bulgular.md) sınırları açıklar. `make calistir_ag105` ölçer.
-- Masaüstü oturumu iki mimaride QEMU'da sekiz saat ölçüldü. [Dalga 107](../docs/drivers/codex107_bulgular.md) tabloyu verir. Fiziksel makinede sekiz saatlik kabul henüz yok. `make calistir_omur105_8s` koşuyu yineler.
-- Sınanan donanım QEMU ile sınırlıdır. Fiziksel ARM64 kartı için kurulum sonucu yok. [Dalga 105](../docs/drivers/codex105_bulgular.md) bu sınırı kaydeder. `make calistir_kurulum_qemu` sanal açılışları sınar.
+- İki mimarideki QEMU ağ deneyi dört dinleyici, 16 etkin TCP akışı ve bir dinleyicide dört bekleyen bağlantıyı kapsar. ARM64 konuğunda yerel SSH sunucusu yok. [Dalga 105](../docs/drivers/codex105_bulgular.md) sınırları açıklar. `make calistir_ag105` ölçer.
+- Masaüstü oturumu iki mimaride QEMU'da sekiz saat ölçüldü. [Dalga 107](../docs/drivers/codex107_bulgular.md) tabloyu verir. Yeni altı uygulamalı kabul imajının fiziksel makinede sekiz saatlik sonucu yok. `make calistir_omur105_8s` koşuyu yineler.
+- Kurulum kapısında ARM64 kabuğu, x86_64 USB ve PXE açılışları sanal makinede denenir. Fiziksel ARM64 kartı için kurulum sonucu yok. `make calistir_pi_kuyruk` deneyinde bariyerler kaldırıldığında QEMU’da da kayıp görülmedi. [Dalga 105](../docs/drivers/codex105_bulgular.md) bu sınırı kaydeder. `make calistir_kurulum_qemu` sanal açılışları sınar.

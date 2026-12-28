@@ -1,0 +1,7 @@
+tests/qemu/kabul120.py	calistir_masa_kabul120
+tests/qemu/masa120.kem.in	calistir_masa_kabul120
+tools/kosucu/masa120.py	calistir_masa_kabul120
+docs/drivers/codex120_*	calistir_belge_kapisi
+tests/qemu/gop120.kem.in	calistir_masa_kabul120
+tests/qemu/sabotaj120.py	calistir_masa_kabul120
+tools/kosucu/genis120.py	calistir_kapi_kayit calistir_kapi_secici

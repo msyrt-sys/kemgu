@@ -1,6 +1,6 @@
 # Sık yapılan hatalar
 
-Bu bölümde derleyicinin denetim testlerinde en az 25 kez görülen on beş tanıyı ele alıyoruz. Gerçek kullanıcı sıklığı ölçülmedi. Aynı kodun diğer nedenleri için [tanı dizinine](tani-dizini.md) bak.
+Bu bölümdeki on beş kod, derleyicinin tip denetimi testlerinde en sık görülen yirmi kod arasından seçildi. Gerçek kullanıcı sıklığı ölçülmedi. Aynı kodun diğer nedenleri için [tanı dizinine](tani-dizini.md) bak.
 
 ## T001 · Atamada tip
 
@@ -356,30 +356,27 @@ işlev main() -> tam32 {
 3
 ```
 
-## LR002 · Yapıda doğrusal alan
+## T003 · Sayı ile metni çarpma
 
-<!-- ret LR002 -->
+<!-- ret T003 -->
 ```kemgu
-// Alanın sahibinin de doğrusal olması gerekiyor.
-yapı K { r: tekkez<tam32>; }
 işlev main() -> tam32 {
+    yazdir_tam(3 * "4");
     ver 0;
 }
 ```
 
-Alan tek tüketim istiyorsa taşıyıcıyı da tek kullanımlık bildir.
+Tırnak içindeki `"4"` bir metindir. Dört sayısını yazmak için tırnakları kaldır.
 
 <!-- kos cikis=0 -->
 ```kemgu
-// Tek kullanımlık alan yalnız doğrusal yapıda taşınır.
-yapı tekkez K { r: tekkez<tam32>; }
 işlev main() -> tam32 {
-    yazdir_metin("tip hazır");
+    yazdir_tam(3 * 4);
     ver 0;
 }
 ```
 ```cikti
-tip hazır
+12
 ```
 
 ## Alıştırma 1
