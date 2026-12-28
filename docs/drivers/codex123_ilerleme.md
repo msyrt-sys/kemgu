@@ -1,0 +1,12 @@
+# Dalga 123 · H2, H3 ve H8
+
+Başlangıç 28.12.2026 17.00 TRT. Taban `h3/oneri118` (8d7ac1c1), görev d407e260.
+Derleyici deneyleri yalnız `build/oneri` altında, seri ve 2 GiB kapsamda.
+Önce 4.809 dosya (2.875 kabul) tarandı. P318b geçerli, T022 stderr de yazıyor.
+Karşılaştırma her iki akışı saklıyor. `--checkdump` sıfır döner, ret için `--check` ayrıca ölçülür.
+Kabuğun tek kaynak dosyası bağımsız program değil. UEFI betiğindeki RT sırası,
+tahliye, x86_heap_bagla ve `--check --mimari x86_64-none --tahliye` ile birleşik giriş kabul edildi.
+
+- 17.07 · A1 · İç içe kayıp, bozuk ve giriş çevrimi dahil altı örnek. IR ve 4.809 döküm eşit.
+  İlk denemede -O2 -flto bağlama 4 dakikayı aştı. Ayrı öneriler için aynı bayraklı
+  -O1 kontrol ikilisiyle eşleştirilmiş CPU ve tepe RSS karşılaştırması yapılacak.
