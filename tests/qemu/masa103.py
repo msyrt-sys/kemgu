@@ -19,17 +19,7 @@ class Masa:
         self.sim = semboller(imaj.with_suffix('.elf'))
 
     def vurus(self, ad, *ek):
-        ek = tuple(x for x in ek if x)
-        # Aygıtta boş tanıtıcı yoksa QEMU raporu sessizce atar. Her basış
-        # ve bırakış birer EV_KEY ve SYN tüketir. Çizim bitişini bekleme.
-        def bos():
-            sahip = sayac(self.q, self.w, self.sim['avk_sahip'])
-            if not sahip:
-                return 0
-            b = (sahip+4095) & -4096
-            return (sayac(self.q, self.w, b+1026, 2)-sayac(self.q, self.w, b+1282, 2)) & 65535
-        bekle('Klavye tanıtıcıları', bos, lambda n: 4*(1+len(ek)) <= n <= 64, surec=self.p)
-        tus(self.q, ad, *ek)
+        tus(self.q, ad, *(x for x in ek if x))
 
     def tikla(self, x, y):
         tikla(self.q, x, y, 1280, 800)

@@ -1,6 +1,8 @@
 # Teknik başvuru eki · USB imajında seri oturum
 
 **Masaüstünü kullanmak için [İlk gün kılavuzunu aç](ilk_gun.md).**
+[Klasör seçimi, dosya panosu, saat ve kapatma için güncel adımları izle](#masaüstünde-ilk-gün).
+
 Bu sayfa [teknik başvurunun](../KEMGU_OS_Kullanici_Kilavuzu.md)
 sıralı komut ve çıktı sınamasıdır.
 
@@ -239,3 +241,36 @@ HATA dizin bos degil
 ```
 
 [Başlatma tarifinin son adımıyla](../kurulum/qemu.md#x86_64) kapat.
+
+## Masaüstünde ilk gün
+
+[İlk gün kılavuzunda](ilk_gun.md) **Kapat** diye geçen menü öğesinin yeni adı **Masaüstünden çık**. Bilgisayarı kapatmak için sağdaki güç menüsünü kullan.
+
+### Notu istediğin klasöre kaydet
+
+1. **Düzenle** içinde bir not yaz. **Kaydet** düğmesine tıkla veya **Ctrl+S** tuşlarına bas. Kayıtlı belgeyi başka adla saklayacaksan **Ctrl+Shift+S** kullan.
+2. Adı yazıp **Klasör** düğmesine tıkla veya **F4** tuşuna bas. **Dosyalar** görünümünde bir klasöre çift tıkla. Klavyeyle okları ve **Enter** tuşunu kullanabilirsin. Üst klasöre **Backspace** ile dön.
+3. İstediğin klasör açıkken **Seç** düğmesine tıkla veya **F4** tuşuna bas. **Esc** ile de adı değiştirmeden geri dönebilirsin.
+4. Adı ve yolu kontrol et. **Enter** tuşuna basıp “Kaydedildi” iletisini bekle.
+
+### Dosya kopyala
+
+**Dosyalar** içinde dosyayı seçip **Kopyala** düğmesine tıkla veya **Ctrl+C** tuşlarına bas. “Dosya panoda” göründüğünde hedef klasörü açıp **Yapıştır** düğmesine tıkla veya **Ctrl+V** tuşlarına bas. Kaynağı işlem bitene kadar taşıma. Aynı adda bir dosya varsa “Hedef zaten var” iletisi gelir ve eski içerik korunur. Başka ad vermek için kaynak dosyada **F5** kullan.
+
+### Saati ve bağlantıyı denetle
+
+Kurulu sistemde yönetici hesabıyla **Ayarlar** penceresini aç. **Tarih ve saat** satırını seç. Yıl, ay, gün, saat ve dakikayı boşluksuz yazıp **Enter** tuşuna bas. Örneğin 29 Şubat 2028 günü saat 14.30 için `202802291430` yaz. Bu ayar yalnız açık masaüstü oturumunda geçerlidir. Donanım saatini değiştirmez. Saat tam saatler kadar kayıyorsa **UTC farkı** ayarını da kontrol et.
+
+**Ağ** düğmesi veya **F1** ile kablolu bağlantının ayarlarını aç. Bu sayfada Wi-Fi desteği yoktur.
+
+### Kilidi aç ve takılan işi kontrol et
+
+Kilit ekranında parolayı yazmadan önce klavye düzenini ve büyük harf durumunu kontrol et. Parolanı unuttuysan yöneticine başvur.
+
+Terminalde çalışan program beş saniye boyunca bekleyen girdiyi alamazsa başlıkta “yanıt vermiyor” görünür. Girdi akışı düzelince başlık geri gelir. **Alt+Tab** ile başka pencereye geçip işlerini kaydet. Görev yöneticisinde yalnız tanıdığın bir programı sonlandır.
+
+### Oturumdan çık veya bilgisayarı kapat
+
+- Kabuğa dönmek için **Alt+F1** ile uygulama menüsünü açıp **Masaüstünden çık** öğesini seç.
+- Güç simgesine tıkla veya **Alt+Shift+F1** tuşlarına bas. **Bilgisayarı kapat** öğesini seç. Kaydedilmemiş bir belgen varsa **H** ile geri dönüp kaydet. **E** ile onayladığında açık işler sonlanabilir.
+- Güç düğmesi istenirse düğmeye kısaca basıp ekrandaki onayı izle. Kapatma desteklenmiyorsa masaüstünden çık. Yönetici kabuğunda `kapat` komutunu kullan.

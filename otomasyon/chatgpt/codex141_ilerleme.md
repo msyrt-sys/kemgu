@@ -29,3 +29,9 @@ ARM64 klavye tanıtıcılarını ön plan adımları arasında toplayıp 4096 ge
 ## B4 · 02.11
 
 Kurulu ARM64 yönetici oturumunda `masa141.py` 29.02.2025'i reddetti, 29.02.2028'i kabul etti ve panel 14.30 gösterdi. Ağ başlığı, kilit, Caps Lock geçişi, parolayla geri dönüş geçti. Saat masaüstü oturumuyla sınırlı. Giriş kabuğu kapsam dışında. Yanıt vermeme ölçütü, terminal çocuğunun bekleyen girdide beş saniye ilerlememesi. 499 ve 500 tik sınırı ayrı sahnede denetlenecek.
+
+## B5 · 02.20
+
+Saat farkını oturum, kayıp sayılarını pencere verisinde tuttum. Ürün iki mimariye derlendi. Yeni güvensiz blok yok (84 → 84). Ayarlar'ın alt satırları fare tekeriyle de seçilebiliyor. 139'un düğme beklentileri güncellendi. İlk günün üretim şablonu izinli alanın dışında. Kullanıcı başvurusuna güncel masaüstü adımlarını ekledim. Ayrı sayfa denemesinde envanter denetimi reddettiği için mevcut README içindeki bölüme bağladım.
+
+`calistir_kapi_kayit`, `calistir_kapi_kapsam`, `calistir_belge_baglari` ve 137 belge denetimi geçti. Üç ardışık `calistir_arm_masa103` 02.11–02.14 arasında geçti. Bu ilk turda QMP göndermeden önce boş tanıtıcı denetimi vardı. Onarımın kendi etkisini ayırmak için 103 kâhinini dalga tabanındaki haline döndürdüm. Son teslimdeki üçlü ölçümü bununla alacağım.
