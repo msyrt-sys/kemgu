@@ -1,0 +1,167 @@
+// Önce düğüm sayısı,kaynak,hedef. Sonra yönlü kenarlar için baş,son,uzunluk.
+kullan test::ornekler::gunluk122::ortak::*;
+
+// Her kaydı işleme almadan önce sayıları ve sütun sayısını doğrula.
+işlev ayrıştır(s: metin) -> sonuç<Dizi<tam32>, metin> {
+    değişken alanlar = böl(s, 44);
+    eğer dizi_boyut(alanlar) % 3 != 0 {
+        ver hata("eksik kayıt");
+    }
+    değişken sayılar: Dizi<tam32> = dizi_olustur(dizi_boyut(alanlar));
+    değişken i = 0;
+    için parça: alanlar {
+        değişken t = metin_kirp(parça);
+        eğer değil aralık(t, 0, 100000) {
+            ver hata(metin_birlestir("geçersiz alan ", sayı(i + 1)));
+        }
+        dizi_ekle(sayılar, oku(t));
+        i = i + 1;
+    }
+    ver tamam(sayılar);
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    eşleş ayrıştır(s) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(d) => {
+            ver hesapla(d);
+        }
+    }
+}
+
+sabit YOK: tam32 = 1000000000;
+işlev en_yakın(mesafe: Dizi<tam32>, bitti: Dizi<tam32>) -> tam32 {
+    değişken i = 0;
+    değişken aday = -1;
+    değişken en = YOK;
+    iken i<dizi_boyut(mesafe) {
+        eğer bitti[i] == 0 ve mesafe[i]<en {
+            en = mesafe[i];
+            aday = i;
+        }
+        i = i + 1;
+    }
+    ver aday;
+}
+
+işlev gevşet(d: Dizi<tam32>, m: Dizi<tam32>, k: tam32) {
+    değişken i = 3;
+    iken i<dizi_boyut(d) {
+        eğer d[i] == k {
+            değişken j = d[i + 1];
+            değişken yeni = m[k] + d[i + 2];
+            eğer yeni<m[j] {
+                dizi_yaz(m, j, yeni);
+            }
+        }
+        i = i + 3;
+    }
+}
+
+işlev doğrula(d: Dizi<tam32>, n: tam32) -> mantıksal {
+    eğer n<1 veya n>256 {
+        ver yanlış;
+    }
+    eğer d[1] >= n veya d[2] >= n {
+        ver yanlış;
+    }
+    değişken i = 3;
+    iken i<dizi_boyut(d) {
+        eğer d[i] >= n veya d[i + 1] >= n {
+            ver yanlış;
+        }
+        i = i + 3;
+    }
+    ver doğru;
+}
+
+işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    değişken n = d[0];
+    eğer değil doğrula(d, n) {
+        ver hata("düğüm aralık dışı");
+    }
+    değişken m = doldur(n, YOK);
+    değişken bitti = doldur(n, 0);
+    dizi_yaz(m, d[1], 0);
+    değişken k = en_yakın(m, bitti);
+    iken k >= 0 {
+        eğer k == d[2] {
+            ver tamam(sayı(m[k]));
+        }
+        dizi_yaz(bitti, k, 1);
+        gevşet(d, m, k);
+        k = en_yakın(m, bitti);
+    }
+    ver tamam("yol yok");
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+        }
+    }
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "4,0,3,0,1,5,1,3,7,0,3,15");
+    örnek("Erişilemez hedef", "2,0,1");
+    örnek("Sıfır uzunluk", "2,0,1,0,1,0");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("Önce düğüm sayısı,kaynak,hedef. Sonra yönlü kenarlar için baş,son,uzunluk.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("4,0,3,0,1,5,1,3,7,0,3,15");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek)>32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("4,0,3,0,1,5,1,3,7,0,3,15");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

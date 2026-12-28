@@ -1,0 +1,20 @@
+program	satır	tanı kodu	neden	kaynak	ayrıntı
+ini	18	P319	benim hatam	değişken sütunlar: Dizi<metin >= [hücre(k.bölüm), hücre(k.anahtar), hücre(k.içerik)];	generic tip argumanlari '>' ile kapanmali
+ini	53	P319	benim hatam	değişken tablo: Dizi<metin >= dizi_olustur(16);	generic tip argumanlari '>' ile kapanmali
+sar	18	P319	benim hatam	değişken d: Dizi<metin >= dizi_olustur(8);	generic tip argumanlari '>' ile kapanmali
+sar	37	P319	benim hatam	değişken satırlar: Dizi<metin >= dizi_olustur(8);	generic tip argumanlari '>' ile kapanmali
+sar	70	P319	benim hatam	değişken sonuçlar: Dizi<metin >= dizi_olustur(8);	generic tip argumanlari '>' ile kapanmali
+sayac	71	P319	benim hatam	değişken alan: Dizi<metin >= [sayı(adet), sayı(n), d.adlar[uzun], d.adlar[sık], sayı(d.adet[sık])];	generic tip argumanlari '>' ile kapanmali
+sayac	76	P319	benim hatam	değişken a: Dizi<metin >= dizi_olustur(16);	generic tip argumanlari '>' ile kapanmali
+sayac	77	P319	benim hatam	değişken b: Dizi<tam32 >= dizi_olustur(16);	generic tip argumanlari '>' ile kapanmali
+takvim	10	P319	benim hatam	değişken sayılar: Dizi<tam32 >= dizi_olustur(dizi_boyut(alanlar));	generic tip argumanlari '>' ile kapanmali
+takvim	39	P319	benim hatam	değişken d: Dizi<tam32 >= [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];	generic tip argumanlari '>' ile kapanmali
+takvim	76	P319	benim hatam	değişken alan: Dizi<metin >= [sayı(sıra), sayı(yıl), sayı(hafta), sayı(gün)];	generic tip argumanlari '>' ile kapanmali
+takvim	82	P319	benim hatam	değişken satırlar: Dizi<metin >= dizi_olustur(8);	generic tip argumanlari '>' ile kapanmali
+defter	17	P046	benim hatam	işlev uygula(h: Hesap, x: tam64) -> Hesap {	ayrılmış sözcük ad olarak kullanılamaz: uygula
+defter	83	P046	benim hatam	h = uygula(h, x);	ayrılmış sözcük ad olarak kullanılamaz: uygula
+stok	52	L013	benim hatam	işlev göster(d: Depo, kâr: tam64) -> metin {	beklenmeyen karakter
+stok	53	L013	benim hatam	değişken satırlar: Dizi<metin> = [tam_metin(kâr)];	beklenmeyen karakter
+stok	68	L013	benim hatam	değişken kâr: tam64 = 0;	beklenmeyen karakter
+stok	88	L013	benim hatam	kâr = kâr + sat(depo, k, -n, f);	beklenmeyen karakter
+stok	92	L013	benim hatam	ver tamam(göster(depo, kâr));	beklenmeyen karakter

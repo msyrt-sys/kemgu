@@ -1,0 +1,181 @@
+// Sözcük sayısı, farklı sözcük, en uzun sözcük ve en sık sözcük.
+kullan test::ornekler::gunluk122::ortak::*;
+
+yapı Sözlük {
+    adlar: Dizi<metin>;
+    adet: Dizi<tam32>;
+}
+
+işlev ayraç(b: tam32) -> mantıksal {
+    eğer b == 39 {
+        ver doğru;
+    }
+    eğer b == 45 {
+        ver doğru;
+    }
+    ver yanlış;
+}
+
+işlev devam(s: metin, i: tam32) -> mantıksal {
+    eğer harf(bayt(s, i)) {
+        ver doğru;
+    }
+    ver ayraç(bayt(s, i)) ve i + 1<metin_uzunluk(s) ve harf(bayt(s, i + 1));
+}
+
+işlev harf(b: tam32) -> mantıksal {
+    eğer b >= 128 {
+        ver doğru;
+    }
+    eğer b >= 65 ve b <= 90 {
+        ver doğru;
+    }
+    eğer b >= 97 ve b <= 122 {
+        ver doğru;
+    }
+    ver b >= 48 ve b <= 57;
+}
+
+işlev kaydet(d: Sözlük, ad: metin) {
+    değişken i = 0;
+    iken i<dizi_boyut(d.adlar) {
+        eğer metin_esit(d.adlar[i], ad) {
+            dizi_yaz(d.adet, i, d.adet[i] + 1);
+            ver;
+        }
+        i = i + 1;
+    }
+    dizi_ekle(d.adlar, ad);
+    dizi_ekle(d.adet, 1);
+}
+
+işlev harfler(s: metin) -> tam32 {
+    değişken n = 0;
+    değişken i = 0;
+    iken i<metin_uzunluk(s) {
+        değişken b = bayt(s, i);
+        eğer b<128 veya b >= 192 {
+            n = n + 1;
+        }
+        i = i + 1;
+    }
+    ver n;
+}
+
+// Eşitlikte metinde ilk görünen sözcük kazanır.
+işlev özet(d: Sözlük) -> metin {
+    değişken n = dizi_boyut(d.adlar);
+    eğer n == 0 {
+        ver "0 0";
+    }
+    değişken i = 0;
+    değişken adet = 0;
+    değişken sık = 0;
+    değişken uzun = 0;
+    değişken en = 0;
+    iken i<n {
+        değişken k = harfler(d.adlar[i]);
+        eğer k>en {
+            uzun = i;
+            en = k;
+        }
+        eğer d.adet[i]>d.adet[sık] {
+            sık = i;
+        }
+        adet = adet + d.adet[i];
+        i = i + 1;
+    }
+    değişken alan: Dizi<metin> = [sayı(adet), sayı(n), d.adlar[uzun], d.adlar[sık], sayı(d.adet[sık])];
+    ver birleştir(alan, " ");
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    değişken a: Dizi<metin> = dizi_olustur(16);
+    değişken b: Dizi<tam32> = dizi_olustur(16);
+    değişken d = Sözlük {adlar: a, adet: b};
+    değişken i = 0;
+    iken i<metin_uzunluk(s) {
+        eğer harf(bayt(s, i)) {
+            değişken baş = i;
+            iken i<metin_uzunluk(s) ve devam(s, i) {
+                i = i + 1;
+            }
+            eğer i - baş>256 {
+                ver hata("sözcük çok uzun");
+            }
+            kaydet(d, metin_kes(s, baş, i - baş));
+        } değilse {
+            i = i + 1;
+        }
+    }
+    ver tamam(özet(d));
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+        }
+    }
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "çay süt çay");
+    örnek("Kesme işareti", "Van'da göl");
+    örnek("Tekrar", "bir iki bir");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("Sözcük sayısı, farklı sözcük, en uzun sözcük ve en sık sözcük.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("çay süt çay");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek)>32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("çay süt çay");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

@@ -1,0 +1,188 @@
+// INI kayıtlarını bölüm,anahtar,değer sütunlarına dönüştür. Satır ayracı |.
+kullan test::ornekler::gunluk122::ortak::*;
+
+yapı Kayıt {
+    bölüm: metin;
+    anahtar: metin;
+    içerik: metin;
+}
+
+işlev hücre(s: metin) -> metin {
+    değişken tırnak = kod_metin(34);
+    değişken çift = metin_birlestir(tırnak, tırnak);
+    değişken iç = metin_yer_degistir(s, tırnak, çift);
+    ver metin_birlestir(tırnak, metin_birlestir(iç, tırnak));
+}
+
+işlev yaz(k: Kayıt) -> metin {
+    değişken sütunlar: Dizi<metin> = [hücre(k.bölüm), hücre(k.anahtar), hücre(k.içerik)];
+    ver birleştir(sütunlar, ",");
+}
+
+// Tırnaklı değerde çift tırnak tek tırnağı temsil eder.
+işlev aç(s: metin) -> sonuç<metin, metin> {
+    değişken n = metin_uzunluk(s);
+    eğer n == 0 veya bayt(s, 0) != 34 {
+        ver tamam(s);
+    }
+    değişken i = 1;
+    değişken baş = 1;
+    değişken iç = "";
+    iken i<n {
+        eğer bayt(s, i) == 34 {
+            iç = metin_birlestir(iç, metin_kes(s, baş, i - baş));
+            eğer i == n - 1 {
+                ver tamam(iç);
+            }
+            eğer bayt(s, i + 1) != 34 {
+                ver hata("tırnaktan sonra veri");
+            }
+            iç = metin_birlestir(iç, kod_metin(34));
+            i = i + 2;
+            baş = i;
+        } değilse {
+            i = i + 1;
+        }
+    }
+    ver hata("tırnak kapanmadı");
+}
+
+işlev kayıt(b: metin, s: metin) -> sonuç<Kayıt, metin> {
+    değişken i = 0;
+    iken i<metin_uzunluk(s) ve bayt(s, i) != 61 {
+        i = i + 1;
+    }
+    eğer i == metin_uzunluk(s) {
+        ver hata("eşittir eksik");
+    }
+    değişken ad = metin_kirp(metin_kes(s, 0, i));
+    eğer metin_uzunluk(ad) == 0 {
+        ver hata("anahtar boş");
+    }
+    değişken kalan = metin_kirp(metin_kes(s, i + 1, metin_uzunluk(s) - i - 1));
+    eşleş aç(kalan) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(x) => {
+            ver tamam(Kayıt {bölüm: b, anahtar: ad, içerik: x});
+        }
+    }
+}
+
+işlev başlık(s: metin) -> sonuç<metin, metin> {
+    değişken n = metin_uzunluk(s);
+    eğer n<3 veya bayt(s, n - 1) != 93 {
+        ver hata("bölüm kapanmadı");
+    }
+    değişken b = metin_kirp(metin_kes(s, 1, n - 2));
+    eğer metin_uzunluk(b) == 0 {
+        ver hata("bölüm boş");
+    }
+    ver tamam(b);
+}
+
+// Bölümler yinelenebilir. Satır sırasını ve çift anahtarları koru.
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    değişken b = "";
+    değişken tablo: Dizi<metin> = dizi_olustur(16);
+    değişken satırlar = böl(s, 124);
+    için ham: satırlar {
+        değişken t = metin_kirp(ham);
+        eğer metin_uzunluk(t)>0 {
+            değişken c = bayt(t, 0);
+            eğer c == 91 {
+                eşleş başlık(t) {
+                    tamam(ad) => {
+                        b = ad;
+                    }
+                    hata(m) => {
+                        ver hata(m);
+                    }
+                }
+            } değilse eğer c != 35 ve c != 59 {
+                eşleş kayıt(b, t) {
+                    hata(m) => {
+                        ver hata(m);
+                    }
+                    tamam(k) => {
+                        dizi_ekle(tablo, yaz(k));
+                    }
+                }
+            }
+        }
+    }
+    eğer dizi_boyut(tablo) == 0 {
+        ver hata("kayıt yok");
+    }
+    ver tamam(birleştir(tablo, kod_metin(10)));
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+        }
+    }
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "[iş]|ad=Ali|kent=Van");
+    örnek("Başlıksız anahtar", "tema=mavi");
+    örnek("Eksik değer ayracı", "[yol]|ev");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("INI kayıtlarını bölüm,anahtar,değer sütunlarına dönüştür. Satır ayracı |.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("[iş]|ad=Ali|kent=Van");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek)>32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("[iş]|ad=Ali|kent=Van");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

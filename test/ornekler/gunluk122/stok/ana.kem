@@ -1,0 +1,162 @@
+// Ürün,adet,birim fiyat üçlüleri. Satış negatif adetle yapılır.
+kullan test::ornekler::gunluk122::ortak::*;
+
+// Her kaydı işleme almadan önce sayıları ve sütun sayısını doğrula.
+işlev ayrıştır(s: metin) -> sonuç<Dizi<tam32>, metin> {
+    değişken alanlar = böl(s, 44);
+    eğer dizi_boyut(alanlar) % 3 != 0 {
+        ver hata("eksik kayıt");
+    }
+    değişken sayılar: Dizi<tam32> = dizi_olustur(dizi_boyut(alanlar));
+    değişken i = 0;
+    için parça: alanlar {
+        değişken t = metin_kirp(parça);
+        eğer değil aralık(t, -10000, 10000) {
+            ver hata(metin_birlestir("geçersiz alan ", sayı(i + 1)));
+        }
+        dizi_ekle(sayılar, oku(t));
+        i = i + 1;
+    }
+    ver tamam(sayılar);
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    eşleş ayrıştır(s) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(d) => {
+            ver hesapla(d);
+        }
+    }
+}
+
+yapı Depo {
+    adet: Dizi<tam32>;
+    maliyet: Dizi<tam32>;
+}
+
+işlev al(d: Depo, k: tam32, n: tam32, f: tam32) {
+    dizi_yaz(d.adet, k, d.adet[k] + n);
+    dizi_yaz(d.maliyet, k, d.maliyet[k] + n * f);
+}
+
+// Ortalama maliyeti kuruşa doğru kırp, kalan kuruş son satışa kalır.
+işlev sat(d: Depo, k: tam32, n: tam32, f: tam32) -> tam64 {
+    değişken pay = ((d.maliyet[k] olarak tam64) * (n olarak tam64)) / (d.adet[k] olarak tam64);
+    dizi_yaz(d.adet, k, d.adet[k] - n);
+    dizi_yaz(d.maliyet, k, d.maliyet[k] - (pay olarak tam32));
+    ver ((n * f) olarak tam64) - pay;
+}
+
+işlev göster(d: Depo, kazanç: tam64) -> metin {
+    değişken satırlar: Dizi<metin> = [tam_metin(kazanç)];
+    değişken i = 1;
+    iken i<dizi_boyut(d.adet) {
+        eğer d.adet[i]>0 {
+            değişken alan: Dizi<metin> = [sayı(i), sayı(d.adet[i]), sayı(d.maliyet[i])];
+            dizi_ekle(satırlar, birleştir(alan, ":"));
+        }
+        i = i + 1;
+    }
+    ver birleştir(satırlar, " ");
+}
+
+işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    değişken depo = Depo {adet: doldur(101, 0), maliyet: doldur(101, 0)};
+    değişken i = 0;
+    değişken kazanç: tam64 = 0;
+    iken i<dizi_boyut(d) {
+        değişken k = d[i];
+        değişken n = d[i + 1];
+        değişken f = d[i + 2];
+        eğer k<1 veya k>100 {
+            ver hata("ürün 1..100");
+        }
+        eğer f<0 veya n == 0 {
+            ver hata("geçersiz işlem");
+        }
+        eğer depo.adet[k] + n<0 {
+            ver hata("stok yetersiz");
+        }
+        eğer depo.adet[k] + n>100000 {
+            ver hata("depo dolu");
+        }
+        eğer n>0 {
+            al(depo, k, n, f);
+        } değilse {
+            kazanç = kazanç + sat(depo, k, -n, f);
+        }
+        i = i + 3;
+    }
+    ver tamam(göster(depo, kazanç));
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+        }
+    }
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "3,10,4,2,5,2,3,-4,7");
+    örnek("Kalan maliyet", "1,2,7,1,1,9,1,-1,8");
+    örnek("Eksi stok", "1,-1,9");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("Ürün,adet,birim fiyat üçlüleri. Satış negatif adetle yapılır.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("3,10,4,2,5,2,3,-4,7");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek)>32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("3,10,4,2,5,2,3,-4,7");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

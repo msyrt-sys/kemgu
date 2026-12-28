@@ -1,0 +1,157 @@
+// Kuruş cinsinden açılış ve hareketleri gir. Eksi bakiye doğuran işlemler reddedilir.
+kullan test::ornekler::gunluk122::ortak::*;
+
+yapı Hesap {
+    bakiye: tam64;
+    alt: tam64;
+    üst: tam64;
+    giriş: tam64;
+    çıkış: tam64;
+    retler: tam32;
+}
+
+işlev aç(n: tam64) -> Hesap {
+    ver Hesap {bakiye: n, alt: n, üst: n, giriş: 0, çıkış: 0, retler: 0};
+}
+
+işlev işlemi_yaz(h: Hesap, x: tam64) -> Hesap {
+    değişken yeni = h.bakiye + x;
+    değişken alt = h.alt;
+    değişken üst = h.üst;
+    değişken artı = h.giriş;
+    değişken eksi = h.çıkış;
+    değişken retler = h.retler;
+    eğer yeni<0 {
+        retler = retler + 1;
+        yeni = h.bakiye;
+    } değilse {
+        eğer x<0 {
+            eksi = eksi - x;
+        } değilse {
+            artı = artı + x;
+        }
+        eğer yeni<alt {
+            alt = yeni;
+        }
+        eğer yeni>üst {
+            üst = yeni;
+        }
+    }
+    ver Hesap {bakiye: yeni, alt: alt, üst: üst, giriş: artı, çıkış: eksi, retler: retler};
+}
+
+işlev para(x: tam64) -> metin {
+    değişken lira = tam_metin(x / 100);
+    değişken kuruş = tam_metin(x % 100);
+    eğer metin_uzunluk(kuruş) == 1 {
+        kuruş = metin_birlestir("0", kuruş);
+    }
+    ver metin_birlestir(lira, metin_birlestir(".", kuruş));
+}
+
+işlev rapor(h: Hesap) -> metin {
+    değişken d: Dizi<metin> = dizi_olustur(6);
+    dizi_ekle(d, para(h.bakiye));
+    dizi_ekle(d, para(h.alt));
+    dizi_ekle(d, para(h.üst));
+    dizi_ekle(d, para(h.giriş));
+    dizi_ekle(d, para(h.çıkış));
+    dizi_ekle(d, sayı(h.retler));
+    ver birleştir(d, " ");
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    değişken d = böl(s, 44);
+    değişken h = aç(0);
+    değişken i = 0;
+    // 32768 baytlık girdide toplamlar tam64 aralığında kalır.
+    değişken sınır: tam64 = 1000000000000;
+    için parça: d {
+        eğer değil metin_tam_gecerli(parça) {
+            ver hata("tutar okunamadı");
+        }
+        değişken x = metin_tam(parça);
+        eğer x< -sınır veya x>sınır {
+            ver hata("işlem sınırı");
+        }
+        eğer i == 0 {
+            eğer x<0 {
+                ver hata("açılış negatif");
+            }
+            h = aç(x);
+        } değilse {
+            h = işlemi_yaz(h, x);
+        }
+        i = i + 1;
+    }
+    ver tamam(rapor(h));
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+        }
+    }
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "9000000000,-300,10,-9999999999");
+    örnek("Reddedilen çekim", "0,-100");
+    örnek("Kuruş taşması", "99,2");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("Kuruş cinsinden açılış ve hareketleri gir. Eksi bakiye doğuran işlemler reddedilir.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("9000000000,-300,10,-9999999999");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek)>32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("9000000000,-300,10,-9999999999");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

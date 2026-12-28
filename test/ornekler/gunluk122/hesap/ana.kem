@@ -1,0 +1,174 @@
+// Tamsayı ifadesi. Toplama, çıkarma, çarpma, bölme ve parantez.
+kullan test::ornekler::gunluk122::ortak::*;
+
+yapı Adım {
+    son: tam32;
+    tutar: tam32;
+    sorun: metin;
+}
+
+işlev yanlışlık(i: tam32, m: metin) -> Adım {
+    ver Adım {son: i, tutar: 0, sorun: m};
+}
+
+işlev öncelik(b: tam32) -> tam32 {
+    eğer b == 43 veya b == 45 {
+        ver 1;
+    }
+    eğer b == 42 veya b == 47 {
+        ver 2;
+    }
+    ver 0;
+}
+
+işlev boşluk(s: metin, k: tam32) -> tam32 {
+    değişken i = k;
+    iken i<metin_uzunluk(s) ve bayt(s, i) == 32 {
+        i = i + 1;
+    }
+    ver i;
+}
+
+işlev atom(s: metin, k: tam32, kat: tam32) -> Adım {
+    değişken i = boşluk(s, k);
+    eğer i == metin_uzunluk(s) {
+        ver yanlışlık(i, "sayı eksik");
+    }
+    eğer bayt(s, i) == 40 {
+        değişken iç = çöz(s, i + 1, 1, kat + 1);
+        eğer metin_uzunluk(iç.sorun)>0 {
+            ver iç;
+        }
+        eğer iç.son == metin_uzunluk(s) veya bayt(s, iç.son) != 41 {
+            ver yanlışlık(i, "parantez açık");
+        }
+        ver Adım {son: iç.son + 1, tutar: iç.tutar, sorun: ""};
+    }
+    değişken baş = i;
+    iken i<metin_uzunluk(s) ve bayt(s, i) >= 48 ve bayt(s, i) <= 57 {
+        i = i + 1;
+    }
+    eğer baş == i {
+        ver yanlışlık(i, "sayı bekleniyor");
+    }
+    değişken parça = metin_kes(s, baş, i - baş);
+    eğer değil aralık(parça, 0, 2147483647) {
+        ver yanlışlık(baş, "sayı büyük");
+    }
+    ver Adım {son: i, tutar: oku(parça), sorun: ""};
+}
+
+// Sağ terimin eşiği bir yüksek olunca eşit öncelik soldan birleşir.
+işlev çöz(s: metin, k: tam32, eşik: tam32, kat: tam32) -> Adım {
+    eğer kat>64 {
+        ver yanlışlık(k, "çok derin");
+    }
+    değişken sol = atom(s, k, kat);
+    eğer metin_uzunluk(sol.sorun)>0 {
+        ver sol;
+    }
+    değişken n = sol.tutar;
+    değişken i = boşluk(s, sol.son);
+    iken i<metin_uzunluk(s) ve öncelik(bayt(s, i)) >= eşik {
+        değişken op = bayt(s, i);
+        değişken sağ = çöz(s, i + 1, öncelik(op) + 1, kat + 1);
+        eğer metin_uzunluk(sağ.sorun)>0 {
+            ver sağ;
+        }
+        değişken x = sağ.tutar;
+        eğer op == 43 {
+            n = n + x;
+        } değilse eğer op == 45 {
+            n = n - x;
+        } değilse eğer op == 42 {
+            n = n * x;
+        } değilse {
+            eğer x == 0 {
+                ver yanlışlık(i, "sıfıra bölme");
+            }
+            n = n / x;
+        }
+        i = boşluk(s, sağ.son);
+    }
+    ver Adım {son: i, tutar: n, sorun: ""};
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    değişken a = çöz(s, 0, 1, 0);
+    eğer metin_uzunluk(a.sorun)>0 {
+        ver hata(metin_birlestir(a.sorun, metin_birlestir(" @", sayı(a.son))));
+    }
+    eğer a.son != metin_uzunluk(s) {
+        ver hata("işleç bekleniyor");
+    }
+    ver tamam(sayı(a.tutar));
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+        }
+    }
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "2+3*(8-4)");
+    örnek("Soldan bölme", "24/4/2");
+    örnek("Hatalı bölen", "2/(4-4)");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("Tamsayı ifadesi. Toplama, çıkarma, çarpma, bölme ve parantez.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("2+3*(8-4)");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek)>32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("2+3*(8-4)");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

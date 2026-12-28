@@ -1,0 +1,176 @@
+// Yıl,ay,gün üçlülerini yılın günü, ISO haftası ve hafta gününe çevir.
+kullan test::ornekler::gunluk122::ortak::*;
+
+// Her kaydı işleme almadan önce sayıları ve sütun sayısını doğrula.
+işlev ayrıştır(s: metin) -> sonuç<Dizi<tam32>, metin> {
+    değişken alanlar = böl(s, 44);
+    eğer dizi_boyut(alanlar) % 3 != 0 {
+        ver hata("eksik kayıt");
+    }
+    değişken sayılar: Dizi<tam32> = dizi_olustur(dizi_boyut(alanlar));
+    değişken i = 0;
+    için parça: alanlar {
+        değişken t = metin_kirp(parça);
+        eğer değil aralık(t, 1, 9999) {
+            ver hata(metin_birlestir("geçersiz alan ", sayı(i + 1)));
+        }
+        dizi_ekle(sayılar, oku(t));
+        i = i + 1;
+    }
+    ver tamam(sayılar);
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    eşleş ayrıştır(s) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(d) => {
+            ver hesapla(d);
+        }
+    }
+}
+
+işlev artık(y: tam32) -> mantıksal {
+    ver y % 400 == 0 veya (y % 4 == 0 ve y % 100 != 0);
+}
+
+işlev günler(y: tam32, a: tam32) -> tam32 {
+    değişken d: Dizi<tam32> = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    eğer a == 2 ve artık(y) {
+        ver 29;
+    }
+    ver d[a - 1];
+}
+
+işlev ilk(y: tam32) -> tam32 {
+    değişken t = y - 1;
+    ver (t + t / 4 - t / 100 + t / 400) % 7 + 1;
+}
+
+işlev haftalar(y: tam32) -> tam32 {
+    eğer ilk(y) == 4 veya (ilk(y) == 3 ve artık(y)) {
+        ver 53;
+    }
+    ver 52;
+}
+
+işlev geçerli(y: tam32, a: tam32, g: tam32) -> mantıksal {
+    eğer a>12 {
+        ver yanlış;
+    }
+    eğer g>31 {
+        ver yanlış;
+    }
+    eğer a == 2 ve g == 29 {
+        ver artık(y);
+    }
+    ver g <= günler(y, a);
+}
+
+işlev tarih(y: tam32, a: tam32, g: tam32) -> metin {
+    değişken i = 1;
+    değişken sıra = g;
+    iken i<a {
+        sıra = sıra + günler(y, i);
+        i = i + 1;
+    }
+    değişken gün = (ilk(y) + sıra - 2) % 7 + 1;
+    // ISO haftası perşembenin yılına aittir.
+    değişken hafta = (sıra - gün + 10) / 7;
+    değişken yıl = y;
+    eğer hafta == 0 {
+        yıl = y - 1;
+        hafta = haftalar(yıl);
+    } değilse eğer hafta>haftalar(y) {
+        yıl = y + 1;
+        hafta = 1;
+    }
+    değişken alan: Dizi<metin> = [sayı(sıra), sayı(yıl), sayı(hafta), sayı(gün)];
+    ver birleştir(alan, " ");
+}
+
+işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    değişken i = 0;
+    değişken satırlar: Dizi<metin> = dizi_olustur(8);
+    iken i<dizi_boyut(d) {
+        değişken y = d[i];
+        değişken a = d[i + 1];
+        değişken g = d[i + 2];
+        eğer değil geçerli(y, a, g) {
+            ver hata("geçersiz tarih");
+        }
+        dizi_ekle(satırlar, tarih(y, a, g));
+        i = i + 3;
+    }
+    ver tamam(birleştir(satırlar, kod_metin(10)));
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+        }
+    }
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "2024,2,29,2021,1,1");
+    örnek("Artık yıl", "2000,2,29");
+    örnek("Yüzyıl sınırı", "1900,2,29");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("Yıl,ay,gün üçlülerini yılın günü, ISO haftası ve hafta gününe çevir.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("2024,2,29,2021,1,1");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek)>32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("2024,2,29,2021,1,1");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}
