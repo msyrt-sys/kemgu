@@ -1,0 +1,18 @@
+// [D-1347] aynı dizi iki parametreye veriliyor, işlev birini dışarıdan gelen kanala gönderiyor: öbür ad diziye alıcıyla aynı anda dokunur.
+yapı Tut { d: Dizi<tam32>; }
+işlev yolla(k: kanal<Dizi<tam32>>, x: Dizi<tam32>, y: Dizi<tam32>) -> tam32 {
+    kanal_gönder(k, x);
+    ver y[0];
+}
+işlev ters(k: kanal<Dizi<tam32>>, x: Dizi<tam32>, y: Dizi<tam32>) -> tam32 { ver yolla(k, y, x); }
+işlev uc(k: gönderen<Dizi<tam32>>, x: Dizi<tam32>, t: Tut) { kanal_gönder(k, x); t.d[0] = 7; }
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken a: Dizi<tam32> = [1];
+    değişken b: Dizi<tam32> = [2];
+    değişken c: Dizi<tam32> = [3];
+    yolla(k, a, a);
+    ters(k, b, b);
+    uc(gönderen(k), c, Tut { d: c });
+    ver 0;
+}

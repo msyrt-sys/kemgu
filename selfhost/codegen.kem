@@ -8021,31 +8021,24 @@ işlev builtin_kdl_ad(ad: metin) -> metin {
     ver "";
 }
 // [D-459] Yerleşiğin `indeks`inci parametresinin BİLDİRİLEN IR tipi ("" =
-// bilinmiyor/genişletme gerekmez). C oracle'ın `param_beklenen` tablosunun
-// karşılığıdır; yalnız GENİŞLETME gerektiren (i64) durumlar listelenir —
-// gereksiz yere büyütmek her yerleşiği elle takip etmeyi zorunlu kılardı.
+// genişletme gerekmez). 64 bit isteyen HER yerleşik burada olmalı: eksik olanda literal i32 geçer, LLVM susar ve
+// `yazdir_tam64(-5)` 4294967291 yazar (D-1346). `calistir_abi_imza` üretilen çağrıları bildirimleriyle karşılaştırır.
 işlev builtin_param_ir(ad: metin, indeks: tam32) -> metin {
+    eğer indeks == 2 { eğer metin_esit(ad, "bellek_kopyala") { ver "i64"; } }
     eğer indeks != 0 { ver ""; }
-    eğer metin_esit(ad, "tam_metin") { ver "i64"; }     // D-459
-    eğer metin_esit(ad, "yaz_tam64") { ver "i64"; }     // ÖNCEDEN eksikti
+    eğer metin_esit(ad, "tam_metin") veya metin_esit(ad, "yaz_tam64") veya metin_esit(ad, "yazdir_tam64")
+      veya metin_esit(ad, "yazdir_isaretsiz_tam64") veya metin_esit(ad, "yazdir_onaltilik")
+      veya metin_esit(ad, "yaz_onaltilik") veya metin_esit(ad, "bellek_al") { ver "i64"; }
     ver "";
 }
 
 // Built-in dönüş LLVM tipi (sonek-bazlı).
 işlev builtin_ret(ad: metin) -> metin {
-    // D-388: öneğe uymayan yerleşiklerin DÖNÜŞ tipleri. Ad eşlemesi tek başına
-    // yetmiyordu: tip bilinmeyince `call void @malloc(...)` üretilip DEĞER
-    // kayboluyor, ardından `store ptr 0` gibi çöp IR çıkıyordu.
-    // Tipler C `--llvm` çıktısından ÖLÇÜLDÜ (C `free`yi i32 döndürür — kendi
-    // `declare void @free` satırıyla tutarsız ama LLVM bunu sessizce kabul eder,
-    // D-295; parite için C'nin DAVRANIŞI taklit edilir, "doğrusu" değil).
+    // D-388: öneğe uymayan yerleşiklerin DÖNÜŞ tipleri; `declare` satırıyla aynı olmalı (D-1346).
     eğer metin_esit(ad, "yazdir") { ver "i32"; }        // puts
     eğer metin_esit(ad, "bellek_al") { ver "ptr"; }     // malloc
-    eğer metin_esit(ad, "bellek_serbest") { ver "i32"; }// free (C böyle emit eder)
-    // D-411: C `call i32 @memcpy(...)` yayıyor — kendi `declare ptr @memcpy`
-    // satırıyla TUTARSIZ ama LLVM sessizce kabul eder (D-295). C'nin DAVRANIŞI
-    // taklit edilir, "doğrusu" değil.
-    eğer metin_esit(ad, "bellek_kopyala") { ver "i32"; }
+    eğer metin_esit(ad, "bellek_serbest") { ver "void"; }// free
+    eğer metin_esit(ad, "bellek_kopyala") { ver "ptr"; }   // memcpy hedefi döndürür
     eğer metin_baslar(ad, "otp_") { ver "i32"; }
     eğer metin_esit(ad, "metin_uzunluk") { ver "i32"; }
     eğer metin_esit(ad, "metin_bayt") { ver "i8"; }
@@ -31315,6 +31308,21 @@ işlev py_cagri(p: &değişken Ayr, n: tam32) -> Dizi<tam32> {
     iken i < na {
         değişken b: tam32 = py_bit(p, dizi_al(ad, i));
         eğer (b >= 0) ve ((b & 16) != 0) { kacar = doğru; }       // kap taşıyan kanal alıyor: argümanı gönderebilir
+        i = i + 1;
+    }
+    // [D-1347] Çağrıdan önce ortak olan argümanlar; aşağıdaki `py_koy` içine değer konabilen her argümanı ortak gösterir.
+    değişken es: Dizi<tam32> = [];
+    i = 0;
+    iken (basl veya kacar) ve (i < na) {
+        değişken e: tam32 = 0;
+        j = 0;
+        iken j < i { eğer py_ortak(p, dizi_al(ag, j), dizi_al(ag, i)) { e = e | (1 << (j % 30)); } j = j + 1; }
+        dizi_ekle(es, e);
+        i = i + 1;
+    }
+    i = 0;
+    iken i < na {
+        değişken b: tam32 = py_bit(p, dizi_al(ad, i));
         eğer (b >= 0) ve ((b & 32) != 0) {                         // öbür argümanları saklayabilir
             j = 0;
             iken j < na { eğer j != i { py_koy(p, dizi_al(ag, i), dizi_al(ag, j)); } j = j + 1; }
@@ -31322,9 +31330,9 @@ işlev py_cagri(p: &değişken Ayr, n: tam32) -> Dizi<tam32> {
         i = i + 1;
     }
     değişken vg: Dizi<tam32> = dg_cagri(p, n, key, fs, ag, ad);   // [D-1280]
-    // Göreve giden argümanlar; hiçbiri gitmiyorsa ortak kap yalnız çağrılanın kendi görevindedir.
+    // Göreve ya da dışarıdan gelen kanala giden argümanlar; hiçbiri gitmiyorsa ortak kap yalnız çağrılanın kendi görevindedir.
     değişken mg: tam32 = 0;
-    eğer basl {
+    eğer basl veya kacar {
         mg = py_gorev_maske(p, key);
         i = 0;
         iken i < na { eğer ((mg >> (i % 30)) & 1) != 0 { p.py_gor = py_kat(p.py_gor, py_ulas(p, dizi_al(ag, i))); } i = i + 1; }
@@ -31337,14 +31345,11 @@ işlev py_cagri(p: &değişken Ayr, n: tam32) -> Dizi<tam32> {
             değişken kapanis: mantıksal = dizi_al(p.a_tk, dizi_al(ad, i)) == TK_LAMBDA;
             eğer (bi >= 0) ve ((bi & 6) == 4) { kapanis = doğru; }
             eğer kapanis ve py_var(py_ulas(p, si), 0) { py_bildir(p, dizi_al(ad, i), "DRF008"); }
-            eğer basl {
-                // Kapanışı birden çok görev koşturabilir; iki argüman aynı kabı iki göreve verebilir.
-                değişken gi: mantıksal = ((mg >> (i % 30)) & 1) != 0;
-                değişken ortak: mantıksal = gi ve kapanis ve (kacar == yanlış) ve py_kap_var(p, si);
-                j = 0;
-                iken j < i { eğer (gi veya (((mg >> (j % 30)) & 1) != 0)) ve py_ortak(p, dizi_al(ag, j), si) { ortak = doğru; } j = j + 1; }
-                eğer ortak { py_bildir(p, dizi_al(ad, i), "L002"); }
-            }
+            // Kapanışı birden çok görev koşturabilir; iki argüman aynı kabı iki göreve ya da kanala [D-1347] verebilir.
+            değişken gi: mantıksal = ((mg >> (i % 30)) & 1) != 0;
+            değişken ortak: mantıksal = basl ve gi ve kapanis ve (kacar == yanlış) ve py_kap_var(p, si);
+            eğer ((dizi_al(es, i) & mg) != 0) veya (gi ve (dizi_al(es, i) != 0)) { ortak = doğru; }
+            eğer ortak { py_bildir(p, dizi_al(ad, i), "L002"); }
             i = i + 1;
         }
     }

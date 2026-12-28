@@ -1,0 +1,7 @@
+ad	gerekçe
+mmio_oku16	16 bit aygıt yazmacı gerektirir.
+mmio_oku32	32 bit aygıt yazmacı gerektirir.
+mmio_oku64	64 bit aygıt yazmacı gerektirir.
+mmio_yaz16	16 bit yazılabilir aygıt yazmacı gerektirir.
+mmio_yaz32	32 bit yazılabilir aygıt yazmacı gerektirir.
+mmio_yaz64	64 bit yazılabilir aygıt yazmacı gerektirir.
