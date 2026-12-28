@@ -1,0 +1,47 @@
+işlev main() -> tam32 {
+    değişken a8: Dizi<tam8> = [];
+    değişken u8: Dizi<dtam8> = [];
+    değişken f32: Dizi<kesirli32> = [];
+    değişken i: tam32 = 0;
+    iken i < 1024 {
+        dizi_ekle(a8, ((i % 200) - 100) olarak tam8);
+        dizi_ekle(u8, (128 + (i % 120)) olarak dtam8);
+        dizi_ekle(f32, 0.25);
+        i = i + 1;
+    }
+
+    i = 0;
+    iken i < dizi_boyut(a8) {
+        eğer (i % 2) == 0 {
+            dizi_yaz(a8, i, a8[i] + (1 olarak tam8));
+        }
+        i = i + 1;
+    }
+    değişken sa: tam32 = 0;
+    i = 0;
+    iken i < dizi_boyut(a8) {
+        sa = sa + (a8[i] olarak tam32);
+        i = i + 1;
+    }
+
+    değişken su: tam32 = 0;
+    için x: u8 {
+        su = su + (x olarak tam32);
+    }
+
+    i = 0;
+    iken i < dizi_boyut(f32) {
+        f32[i] = f32[i] + f32[i];
+        i = i + 1;
+    }
+    değişken sf: kesirli32 = 0.0;
+    için y: f32 {
+        sf = sf + y;
+    }
+
+    yazdir_tam(sa);
+    yazdir_tam(su);
+    yazdir_tam(sf olarak tam32);
+    eğer (sa == -2112) ve (su == 190208) ve ((sf olarak tam32) == 512) { ver 0; }
+    ver 1;
+}

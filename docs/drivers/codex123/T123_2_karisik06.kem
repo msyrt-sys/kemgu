@@ -1,0 +1,3 @@
+kullan T123_2_iyi::*;
+kullan T123_2_bozuk::{aranan};
+işlev main() { T123_2_iyi::biline(); aranan(); }

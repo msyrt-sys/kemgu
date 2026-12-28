@@ -1,0 +1,6 @@
+yapı G<T> { v: Dizi<T>; }
+işlev main() -> tam32 {
+    değişken y: tam64 = 8589934599;
+    değişken x: tam32 = G { v: [1, y] }.v[1];
+    ver x;
+}

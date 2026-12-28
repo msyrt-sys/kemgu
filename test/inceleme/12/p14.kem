@@ -1,0 +1,13 @@
+işlev koy(p: &Dizi<&tam32>, k: Dizi<&tam32>) {
+    dizi_ekle(k, (*p)[0]);
+}
+işlev doldur(k: Dizi<&tam32>) {
+    değişken n: tam32 = 42;
+    değişken p = &[&n];
+    koy(p, k);
+}
+işlev main() -> tam32 {
+    değişken k: Dizi<&tam32> = [];
+    doldur(k);
+    ver *k[0];
+}

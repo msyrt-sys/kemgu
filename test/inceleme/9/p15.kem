@@ -1,0 +1,70 @@
+kullan m15;
+
+işlev gen_kopyala_iken<T>(a: Dizi<T>, b: Dizi<T>) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(a) {
+        b[i] = a[i];
+        i = i + 1;
+    }
+    ver i;
+}
+işlev gen_son_icin<T>(a: Dizi<T>, ilk: T) -> T {
+    değişken s: T = ilk;
+    için x: a {
+        s = x;
+    }
+    ver s;
+}
+
+işlev main() -> tam32 {
+    değişken d8: Dizi<tam8> = [10, 20, -5];
+    değişken f1 = || {
+        değişken s: tam32 = 0;
+        değişken i: tam32 = 0;
+        iken i < dizi_boyut(d8) { s = s + (d8[i] olarak tam32); i = i + 1; }
+        ver s;
+    };
+    değişken f2 = || {
+        değişken s: tam32 = 0;
+        için x: d8 { s = s + (x olarak tam32); }
+        ver s;
+    };
+    değişken ms: m15::MS = m15::MS { d: [1, 2, 3, 4] };
+    değişken f3 = || {
+        değişken s: tam32 = 0;
+        değişken i: tam32 = 0;
+        iken i < dizi_boyut(ms.d) { s = s + (ms.d[i] olarak tam32); i = i + 1; }
+        ver s;
+    };
+
+    değişken a8: Dizi<tam8> = [-10, 20, -128];
+    değişken b8: Dizi<tam8> = [0, 0, 0];
+    gen_kopyala_iken(a8, b8);
+    değişken u8: Dizi<dtam8> = [200, 255];
+    değişken bu8: Dizi<dtam8> = [0, 0];
+    gen_kopyala_iken(u8, bu8);
+    değişken a16: Dizi<tam16> = [-500, 30000];
+    değişken g3: tam16 = gen_son_icin(a16, 0 olarak tam16);
+    değişken a64: Dizi<tam64> = [10000000000, 5];
+    değişken b64: Dizi<tam64> = [0, 0];
+    gen_kopyala_iken(a64, b64);
+    değişken g5: dtam8 = gen_son_icin(u8, 0 olarak dtam8);
+
+    değişken r1: tam32 = f1();
+    değişken r2: tam32 = f2();
+    değişken r3: tam32 = f3();
+    değişken r4: tam32 = m15::mod_topla([7, 8, 9]);
+    değişken ms2: m15::MS = m15::MS { d: [3, 4] };
+    değişken r5: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(ms2.d) { r5 = r5 + (ms2.d[i] olarak tam32); i = i + 1; }
+
+    yazdir_tam(r1); yazdir_tam(r2); yazdir_tam(r3); yazdir_tam(r4); yazdir_tam(r5);
+    yazdir_tam(b8[2] olarak tam32);
+    yazdir_tam(bu8[0] olarak tam32);
+    yazdir_tam(g3 olarak tam32);
+    yazdir_tam64(b64[0]);
+    yazdir_tam(g5 olarak tam32);
+    eğer (r1 == 25) ve (r2 == 25) ve (r3 == 10) ve (r4 == 24) ve (r5 == 7) ve ((b8[2] olarak tam32) == -128) ve ((bu8[0] olarak tam32) == 200) ve ((g3 olarak tam32) == 30000) ve (b64[0] == 10000000000) ve ((g5 olarak tam32) == 255) { ver 0; }
+    ver 1;
+}

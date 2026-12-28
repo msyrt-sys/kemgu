@@ -1,0 +1,8 @@
+uygula<T> Dizi<T> {
+    işlev ikinci(&kendin) -> T { ver (*kendin)[1]; }
+}
+işlev main() -> tam32 {
+    değişken r: tam64 = [42, 8589934599].ikinci();
+    eğer r == 8589934599 { ver 42; }
+    ver 1;
+}

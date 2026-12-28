@@ -1,0 +1,1 @@
+işlev oku(a: seçimlik<tam32>) { eşleş a { değer(t) eğer t > 0 => {} hiç => {} } }

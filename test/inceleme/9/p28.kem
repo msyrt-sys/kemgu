@@ -1,0 +1,45 @@
+yapı A { b: &B; }
+yapı B { c: &C; }
+yapı C { a: &A; d: Dizi<&tam32>; }
+
+yapı GA<T> { b: &GB<T>; d: Dizi<T>; }
+yapı GB<T> { a: &GA<T>; }
+
+yapı MA { b: &MB; g: gönderen<Dizi<tam64>>; }
+yapı MB { a: &MA; }
+
+çeşit EC<T> { V(T), B }
+
+işlev koy3(b: &B, r: &tam32) -> tam32 { ver 0; }
+işlev koyg(gb: &GB<&tam32>, r: &tam32) -> tam32 { ver 0; }
+işlev gond_m(mb: &MB, d: Dizi<tam64>) -> tam32 { ver 0; }
+işlev g_ec(c: &EC<kanal<Dizi<tam64>>>, x: Dizi<tam64>) -> tam32 {
+    eşleş c {
+        EC::V(ch) => { kanal_gönder(ch, x); }
+        EC::B => {}
+    }
+    ver 0;
+}
+
+işlev f1(b: &B) -> tam32 {
+    { değişken n: tam32 = 1; koy3(b, &n); }
+    ver 0;
+}
+işlev f2(gb: &GB<&tam32>) -> tam32 {
+    { değişken n: tam32 = 2; koyg(gb, &n); }
+    ver 0;
+}
+işlev f3(mb: &MB) -> tam32 {
+    değişken d: Dizi<tam64> = [1];
+    gond_m(mb, d);
+    d[0] = 5;
+    ver 0;
+}
+işlev f4() -> tam32 {
+    değişken ch: kanal<Dizi<tam64>> = kanal_oluştur(4);
+    değişken x: Dizi<tam64> = [1];
+    g_ec(&EC::V(ch), x);
+    x[0] = 10;
+    ver 0;
+}
+işlev main() -> tam32 { ver f4(); }

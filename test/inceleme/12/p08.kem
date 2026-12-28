@@ -1,0 +1,23 @@
+yapı A { n: tam32; }
+yapı B { n: tam32; }
+uygula A {
+    işlev cal(&kendin, f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 {
+        değişken r: tam32 = f(d);
+        d[0] = 41;
+        ver d[0] + r;
+    }
+}
+uygula B {
+    işlev cal(&kendin, f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 {
+        ver f(d);
+    }
+}
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken a = A { n: 1 };
+    değişken b = B { n: 2 };
+    değişken d1: Dizi<tam32> = [1];
+    değişken d2: Dizi<tam32> = [2];
+    b.cal(|x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; }, d2);
+    ver a.cal(|x: Dizi<tam32>| x[0], d1);
+}

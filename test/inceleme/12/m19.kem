@@ -1,0 +1,3 @@
+özellik Cv {
+    işlev al(&kendin) -> tam32;
+}

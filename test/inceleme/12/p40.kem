@@ -1,0 +1,13 @@
+uygula<T> Dizi<T> {
+    işlev ikinci(&kendin) -> T { ver kendin[1]; }
+}
+işlev ac(s: seçimlik<tam64>) -> tam64 {
+    eşleş s { değer(q) => { ver q; } hiç => { ver 0; } }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934598;
+    eğer [42, x + 1].ikinci() != 8589934599 { ver 1; }
+    eğer [[1, 2], [3, x + 1]].ikinci()[1] != 8589934599 { ver 2; }
+    eğer ac([değer(1), değer(x + 1)].ikinci()) != 8589934599 { ver 3; }
+    ver 42;
+}

@@ -1,0 +1,13 @@
+yapı Cb { f: işlev(Dizi<tam32>) -> tam32; }
+işlev guvenli_cb() -> Cb { ver Cb { f: |x: Dizi<tam32>| x[0] }; }
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken yolla = |x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; };
+    değişken d0: Dizi<tam32> = [9];
+    yolla(d0);
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken c: Cb = guvenli_cb();
+    değişken r: tam32 = (c.f)(d);
+    d[0] = 41;
+    ver d[0] + r;
+}

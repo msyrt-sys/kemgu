@@ -1,0 +1,8 @@
+uygula<T> seçimlik<T> {
+    işlev al(&kendin, x: T) -> T {
+        eşleş kendin {
+            değer(v) => { ver v + x; }
+            hiç => { ver x; }
+        }
+    }
+}

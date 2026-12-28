@@ -1,0 +1,32 @@
+// İlk denemedeki bozuk modülün yanında yerel yardımcılar.
+işlev oku(x: metin) -> tam32 { ver 1; }
+kullan test::ornekler::gunluk122::ciz::model::*;
+
+işlev çiz<T: Çizilebilir>(şekil: T) -> sonuç<metin, metin> {
+    değişken satırlar: Dizi<metin> = dizi_olustur(şekil.boy());
+    değişken y = 0;
+    değişken renk = |x: mantıksal| {
+        eğer x { ver "#"; }
+        ver ".";
+    };
+    iken y<şekil.boy() {
+        değişken sıra = "";
+        değişken i = 0;
+        iken i<şekil.en() {
+            sıra = metin_birlestir(sıra, renk(şekil.içinde(i, y)));
+            i = i + 1;
+        }
+        dizi_ekle(satırlar, sıra);
+        y = y + 1;
+    }
+    ver tamam("");
+}
+işlev dene(d: Dizi<metin>, a: tam32) -> sonuç<metin, metin> {
+    eğer a == 1 {
+        ver çiz(Kare {a: a});
+    }
+    eğer a == 2 {
+        ver çiz(Üçgen {a: a});
+    }
+    ver çiz(Dikdörtgen {w: a, h: oku(d[2])});
+}

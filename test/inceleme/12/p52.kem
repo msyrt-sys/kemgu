@@ -1,0 +1,25 @@
+özellik Cv<T> { işlev c(&kendin) -> T; }
+özellik Oz {
+    işlev al(&kendin) -> tam64;
+    işlev iki(&kendin) -> tam64 { ver kendin.al() + kendin.al(); }
+}
+yapı P { v: tam64; }
+yapı G<T> { v: T; }
+uygula Cv<tam64> için P { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula<U: Cv<tam64>> Oz için G<U> { işlev al(&kendin) -> tam64 { ver kendin.v.c(); } }
+uygula Cv<tam64> için G<tam64> { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+işlev f<X: Cv<tam64>>(x: &X) -> tam64 { ver x.c(); }
+işlev mant(a: tam32, b: tam32) -> tam32 {
+    değişken x = a == b;
+    değişken y = x;
+    eğer y { ver 2; }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken g: G<P> = G { v: P { v: 15 } };
+    değişken r1: tam64 = g.iki();
+    değişken r2: tam64 = f(&G { v: 10 });
+    değişken r3: tam32 = mant(3, 3);
+    eğer (r1 + r2 == 40) ve (r3 == 2) { ver 42; }
+    ver 1;
+}

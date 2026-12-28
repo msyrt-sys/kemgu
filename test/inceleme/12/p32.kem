@@ -1,0 +1,18 @@
+yapı Y<T> { v: T; }
+uygula<U> Y<Dizi<U>> {
+    işlev gonder(&kendin, k: kanal<Dizi<U>>, p: &Y<Dizi<U>>) {
+        kanal_gönder(k, p.v);
+    }
+}
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken a: Dizi<tam32> = [1, 2];
+    eşleş değer(Y { v: a }) {
+        değer(d) => {
+            d.gonder(k, &d);
+            d.v[0] = 99;
+        }
+        hiç => {}
+    }
+    ver kanal_al(k)[0];
+}

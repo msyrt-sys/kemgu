@@ -1,0 +1,12 @@
+modül a48 {
+    genel işlev f<T, U>(a: T, b: U) -> T { ver a + b; }
+}
+modül b48 {
+    genel işlev f<T, U>(a: T, b: U) -> T { ver a; }
+}
+işlev main() -> tam32 {
+    değişken y: tam64 = 2;
+    değişken r1: tam32 = a48::f(20, 20);
+    değişken r2: tam32 = b48::f(2, y);
+    ver r1 + r2;
+}

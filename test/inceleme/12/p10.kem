@@ -1,0 +1,11 @@
+uygula seçimlik<tam8> {
+    işlev m(&kendin) -> tam32 {
+        eşleş *kendin { değer(v) => { ver v olarak tam32; } hiç => { ver 0; } }
+    }
+}
+uygula seçimlik<metin> {
+    işlev m(&kendin) -> tam32 { ver 99; }
+}
+işlev main() -> tam32 {
+    ver değer(300).m();
+}

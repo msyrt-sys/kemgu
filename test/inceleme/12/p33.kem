@@ -1,0 +1,8 @@
+yapı G<T> { v: T; }
+işlev f(x: &G<tam64>) -> tam64 { ver x.v; }
+işlev main() -> tam32 {
+    değişken p = &G { v: 1 };
+    değişken r: tam64 = f(p);
+    eğer r == 1 { ver 42; }
+    ver 1;
+}

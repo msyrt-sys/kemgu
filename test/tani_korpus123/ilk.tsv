@@ -1,0 +1,40 @@
+program	ilk	kod	dosya	satır	kaynak
+ini	18	P319	ini.kem	2	değişken sütunlar: Dizi<metin >= [hücre(k.bölüm), hücre(k.anahtar), hücre(k.içerik)];
+ini	53	P319	ini.kem	3	değişken tablo: Dizi<metin >= dizi_olustur(16);
+sar	18	P319	sar.kem	2	değişken d: Dizi<metin >= dizi_olustur(8);
+sar	37	P319	sar.kem	3	değişken satırlar: Dizi<metin >= dizi_olustur(8);
+sar	70	P319	sar.kem	4	değişken sonuçlar: Dizi<metin >= dizi_olustur(8);
+sayac	71	P319	sayac.kem	2	değişken alan: Dizi<metin >= [sayı(adet), sayı(n), d.adlar[uzun], d.adlar[sık], sayı(d.adet[sık])];
+sayac	76	P319	sayac.kem	3	değişken a: Dizi<metin >= dizi_olustur(16);
+sayac	77	P319	sayac.kem	4	değişken b: Dizi<tam32 >= dizi_olustur(16);
+takvim	10	P319	takvim.kem	2	değişken sayılar: Dizi<tam32 >= dizi_olustur(dizi_boyut(alanlar));
+takvim	39	P319	takvim.kem	3	değişken d: Dizi<tam32 >= [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+takvim	76	P319	takvim.kem	4	değişken alan: Dizi<metin >= [sayı(sıra), sayı(yıl), sayı(hafta), sayı(gün)];
+takvim	82	P319	takvim.kem	5	değişken satırlar: Dizi<metin >= dizi_olustur(8);
+defter	17	P046	defter.kem	1	işlev uygula(h: Hesap, x: tam64) -> Hesap {
+defter	83	P046	defter.kem	5	h = uygula(h, x);
+stok	52	L013	stok.kem	1	işlev göster(d: Depo, kâr: tam64) -> metin {
+stok	53	L013	stok.kem	2	değişken satırlar: Dizi<metin> = [tam_metin(kâr)];
+stok	68	L013	stok.kem	6	değişken kâr: tam64 = 0;
+stok	88	L013	stok.kem	7	kâr = kâr + sat(depo, k, -n, f);
+stok	92	L013	stok.kem	8	ver tamam(göster(depo, kâr));
+ciz/model	3	P051	test/ornekler/gunluk122/ciz/model.kem	1	genel özellik Çizilebilir {
+ciz	3	T040	ciz.kem	3	kullan test::ornekler::gunluk122::ciz::model::*;
+ciz	6	T007	ciz.kem	6	değişken satırlar: Dizi<metin> = dizi_olustur(şekil.boy());
+ciz	17	T007	ciz.kem	12	iken y<şekil.boy() {
+ciz	20	T007	ciz.kem	15	iken i<şekil.en() {
+ciz	21	T007	ciz.kem	16	sıra = metin_birlestir(sıra, renk(şekil.içinde(i, y)));
+ciz	38	T002	ciz.kem	26	ver çiz(Kare {a: a});
+ciz	41	T002	ciz.kem	29	ver çiz(Üçgen {a: a});
+ciz	45	T002	ciz.kem	31	ver çiz(Dikdörtgen {w: a, h: oku(d[2])});
+ciz	5	T031	ciz.kem	5	işlev çiz<T: Çizilebilir>(şekil: T) -> sonuç<metin, metin> {
+kap/model	10	P010	test/ornekler/gunluk122/kap/model.kem	3	ver Halka<T> {veri: d, baş: doldur(1, 0), sınır: n};
+kap	3	T040	kap.kem	3	kullan test::ornekler::gunluk122::kap::model::*;
+kap	13	T002	kap.kem	8	değişken a = kur(d, n);
+kap	14	T002	kap.kem	9	değişken b = kur(m, n);
+kap	21	T002	kap.kem	10	ekle(a, x);
+kap	22	T002	kap.kem	11	ekle(b, tam_metin(x));
+kap	28	T002	kap.kem	13	eşleş al(a, j) {
+kap	33	T002	kap.kem	16	eşleş al(b, j) {
+kap	38	T002	kap.kem	19	eğer değil metin_esit(t, tam_metin(y)) {
+kap	41	T002	kap.kem	22	dizi_ekle(yanıt, t);

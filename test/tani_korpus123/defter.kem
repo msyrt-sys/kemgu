@@ -1,0 +1,6 @@
+işlev uygula(h: Hesap, x: tam64) -> Hesap {
+    ver h;
+}
+işlev dene() {
+    h = uygula(h, x);
+}

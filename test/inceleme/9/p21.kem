@@ -1,0 +1,14 @@
+sabit SD: Dizi<dtam8> = [1, 2];
+yapı S { d: Dizi<dtam8>; }
+işlev f_salt(h: DosyaTutamacı, s: &S) -> tam32 {
+    ver dosya_parca_oku(h, s.d, 4, yanlış);
+}
+işlev main() -> tam32 {
+    değişken h: DosyaTutamacı = dosya_ac("build/inceleme9_p20.dat", "okuma");
+    değişken a: tam32 = dosya_parca_oku(h, SD, 4, yanlış);
+    dosya_kapat(h);
+    değişken b: Dizi<dtam8> = [];
+    değişken r1: tam32 = dosya_parca_oku(h, b, 4, yanlış);
+    değişken r2: tam32 = dosya_parca_yaz(h, b, 0, 0);
+    ver a + r1 + r2;
+}

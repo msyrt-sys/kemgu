@@ -1,0 +1,50 @@
+yapı Ic { d: Dizi<tam16>; }
+yapı Dis { ic: Ic; }
+
+işlev f_ref(d: &Dizi<tam8>) -> tam32 {
+    değişken s: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(d) {
+        s = s + (d[i] olarak tam32);
+        i = i + 1;
+    }
+    ver s;
+}
+işlev f_dref(d: &değişken Dizi<tam8>) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(d) {
+        değişken t: tam8 = d[i] + 1;
+        d[i] = t;
+        i = i + 1;
+    }
+    değişken s: tam32 = 0;
+    için x: d { s = s + (x olarak tam32); }
+    ver s;
+}
+işlev f_sref(s: &Dis) -> tam32 {
+    değişken top: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(s.ic.d) {
+        top = top + (s.ic.d[i] olarak tam32);
+        i = i + 1;
+    }
+    ver top;
+}
+işlev bos_yap<T>() -> Dizi<T> {
+    ver dizi_olustur(0);
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<tam8> = [10, 20, -5];
+    değişken r1: tam32 = f_ref(&a);
+    değişken r2: tam32 = f_dref(&değişken a);
+    değişken dis: Dis = Dis { ic: Ic { d: [100, -50, 25] } };
+    değişken r3: tam32 = f_sref(&dis);
+    değişken b: Dizi<tam8> = bos_yap();
+    dizi_ekle(b, 7 olarak tam8);
+    dizi_ekle(b, 8 olarak tam8);
+    dizi_ekle(b, 9 olarak tam8);
+    değişken r4: tam32 = f_ref(&b);
+    yazdir_tam(r1); yazdir_tam(r2); yazdir_tam(r3); yazdir_tam(r4);
+    eğer (r1 == 25) ve (r2 == 28) ve (r3 == 75) ve (r4 == 24) { ver 0; }
+    ver 1;
+}

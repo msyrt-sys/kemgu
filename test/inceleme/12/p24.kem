@@ -1,0 +1,8 @@
+işlev esit_mi<T, U>(a: T, b: U) -> mantıksal {
+    ver a == b;
+}
+işlev main() -> tam32 {
+    değişken y: tam64 = 4294967297;
+    eğer esit_mi(1, y) { ver 1; }
+    ver 42;
+}

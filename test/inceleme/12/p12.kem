@@ -1,0 +1,7 @@
+işlev f(x: &değişken Dizi<tam32>) -> tam32 {
+    (*x)[0] = 9;
+    ver (*x)[0];
+}
+işlev main() -> tam32 {
+    ver f(&[1]);
+}

@@ -1,0 +1,6 @@
+yapı G<T> { v: T; }
+işlev f(x: &G<tam32>) -> tam32 { ver x.v; }
+işlev main() -> tam32 {
+    değişken p = &G { v: 8589934599 };
+    ver f(p);
+}

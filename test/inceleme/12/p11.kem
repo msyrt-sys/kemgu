@@ -1,0 +1,5 @@
+yapı G<T> { v: T; }
+işlev f(x: &G<tam8>) -> tam32 { ver x.v olarak tam32; }
+işlev main() -> tam32 {
+    ver f(&G { v: 300 });
+}

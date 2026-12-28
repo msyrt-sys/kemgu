@@ -1,0 +1,11 @@
+işlev gonder(k: kanal<Dizi<tam32>>, p: &Dizi<Dizi<tam32>>) {
+    kanal_gönder(k, (*p)[0]);
+}
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken p = &[d];
+    gonder(k, p);
+    d[0] = 99;
+    ver kanal_al(k)[0];
+}

@@ -37,6 +37,7 @@ PY
     "$KEMGU" --check "$kaynak" > "$W/gunluk.chk" 2>&1 || { cat "$W/gunluk.chk"; exit 1; }
   done
   echo "Günlük örneklerin tip denetimi geçti (${#gunluk[@]})"
+  python3 -B -X utf8 tools/derleme/tani123.py "$KEMGU" --ornekler --oneri 1 2 3 3b 4 5 || exit 1
   dosyalar=("$W/kart_ornek.kem")
 fi
 [ ${#dosyalar[@]} -gt 0 ] || { echo "kullanım: $0 <test.kem> ... | --kart"; exit 1; }

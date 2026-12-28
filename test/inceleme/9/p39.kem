@@ -1,0 +1,21 @@
+yapı S { d: Dizi<tam8>; }
+işlev main() -> tam32 {
+    değişken s: tam32 = 0;
+    değişken i: tam32 = 0;
+    değişken bos: Dizi<tam8> = [];
+    güvensiz {
+        değişken p: *S = 0 olarak *S;
+        değişken r: &S = &(*p);
+        iken i < 1 {
+            eğer yanlış {
+                s = s + (r.d[0] olarak tam32);
+            }
+            i = i + 1;
+        }
+        için x: bos {
+            s = s + (r.d[0] olarak tam32) + (x olarak tam32);
+        }
+    }
+    yazdir_tam(s);
+    ver 0;
+}

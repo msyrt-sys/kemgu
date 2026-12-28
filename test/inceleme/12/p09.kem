@@ -1,0 +1,12 @@
+işlev uyg(f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 {
+    ver f(d);
+}
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken d1: Dizi<tam32> = [5];
+    değişken d2: Dizi<tam32> = [1];
+    uyg(|x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; }, d1);
+    değişken r: tam32 = uyg(|x: Dizi<tam32>| x[0], d2);
+    d2[0] = 41;
+    ver d2[0] + r;
+}

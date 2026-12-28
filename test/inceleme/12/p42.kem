@@ -1,0 +1,10 @@
+işlev g() -> metin {
+    değişken f = || {
+        değişken z: tam32 = 1;
+        ver bir();
+    };
+    ver f();
+}
+işlev main() -> tam32 {
+    ver metin_uzunluk(g());
+}
