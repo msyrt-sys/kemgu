@@ -23488,7 +23488,6 @@ işlev tam_dogal(p: &değişken Ayr, v: tam32) -> metin {
     değişken k: tam32 = p.om_eski * 4;
     eğer p.lit_jok { k = k + 1; }
     eğer p.dogal_bag { k = k + 2; }
-    eğer p.snr_dogal { k = k + 8; }
     değişken t: tam32 = p.tcag;
     eğer (dizi_al(p.do_n, y) == v) ve (dizi_al(p.do_e, y) == p.do_c) ve (dizi_al(p.do_k, y) == k) ve (dizi_al(p.do_t, y) == t) { ver dizi_al(p.do_r, y); }
     p.do_d = p.do_d + 1;

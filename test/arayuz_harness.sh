@@ -50,6 +50,7 @@ done
 # [D-1332] Görev başlatan işlev değeri `f(d, d)`ye ulaşıyorsa L002, ulaşmıyorsa tanı yok.
 x=$("$CODEGEN" --checkdump --arayuz-dizini "$W/ay" test/moduller/ana_d1332.kem); [ "$x" = OK ] || { echo "  🔴 GÖREV ana_d1332: arayüzle '$x'"; hata=1; }
 x=$("$CODEGEN" --checkdump --arayuz-dizini "$W/ay" test/moduller/ana_d1332_hata.kem); case "$x" in *L002*) ;; *) echo "  🔴 GÖREV ana_d1332_hata: L002 yok ('$x')"; hata=1 ;; esac
+x=$("$CODEGEN" --bagimliliklar --arayuz-dizini "$W/ay" test/moduller/ana_d1332_dar.kem | command grep -c "arayuz$"); [ "$x" -eq 2 ] || { echo "  🔴 GÖREV ana_d1332_dar: arayüzden okunan modül $x (beklenen 2)"; hata=1; }
 [ "$gorev" -gt 5 ] || { echo "🔴 test/arayuz/gorev.beklenen eksik ($gorev)"; hata=1; }
 [ "$govde" -gt 1 ] && [ "$imza" -gt 1 ] || { echo "🔴 test/arayuz ikizleri eksik (govde=$govde imza=$imza)"; hata=1; }
 [ "$hata" -eq 0 ] && { echo "=== modül arayüzü: gövde ikizi $govde · imza ikizi $imza · arayüzden görev tanısı $gorev ==="; exit 0; }

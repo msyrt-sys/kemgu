@@ -1,4 +1,4 @@
-// [D-1330] G371: `f(&G { v: 42 })`de literal kendi tipini alır; sınırı sağlayan `uygula` yoksa T030 (önce denetim geçiyor, üretim reddediyordu): 24-28.
+// [D-1330] G371: `f(&G { v: 42 })`de literal kendi tipini alır; sınırı sağlayan `uygula` yoksa T030 (önce denetim geçiyor, üretim reddediyordu): 24-28; 29: kural literalin dışına taşmaz.
 özellik Cv<T> { işlev c(&kendin) -> T; }
 yapı G<T> { v: T; }
 yapı M<T> { v: T; }
@@ -19,12 +19,13 @@ işlev iyi(n: tam64) -> tam64 {
     değişken e = f::<G<tam64>>(&G { v: 42 });
     ver a + b + d + e + iki(&q, &q);
 }
-işlev kotu(k: tam32) -> tam64 {
+işlev kotu(k: tam32) -> tam64 { değişken q: H<tam32> = H { v: 1 };
     ver
         f(&G { v: 42 })
         + f(&G { v: k })
         + f(&C::V(42))
         + iki(&G { v: 1 }, &G { v: 2 })
-        + (s(&H { v: 42 }) olarak tam64);
+        + (s(&H { v: 42 }) olarak tam64)
+        + f(&q);
 }
 işlev main() -> tam32 { ver 0; }
