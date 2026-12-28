@@ -4026,4 +4026,3 @@ işlev sk_ayar(k: tam64,ad: tam64,v: tam64) -> tam64 {
         *p=s; eğer s.tcp!=0 { değişken t: *TcpBag = s.tcp olarak *TcpBag; değişken bag: TcpBag = *t; bag.nagle=s.nagle; bag.canli_ms=s.canli; *t=bag; } ver 0;
     }
 }
-
