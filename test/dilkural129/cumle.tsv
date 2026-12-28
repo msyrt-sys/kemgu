@@ -1,0 +1,316 @@
+kimlik	özet	tür	önceki	sha256
+DT-SOZ-001.01	Kaynak UTF-8 olarak okunur; dosya başındaki BOM atılır.	kabul	-	a883992a5b39915d299598be4ef011fcd587baa144e9cfd220cf823d6cb6494f
+DT-SOZ-001.02	Adlar ASCII harf, `_` veya çÇğĞıİöÖşŞüÜ ile başlar.	kabul	DT-SOZ-001#1	34c03b2ed149d76bc9ae82f6987ee6eea2f5f5725b62ba2224b31ccbcec8ae6a
+DT-SOZ-001.03	Devamında ASCII rakam da olabilir.	kabul	DT-SOZ-001#1	e8d1a27af820fb5fc0df948fee4b5d331fd203d50d5dcb8e13d2d021d8a14392
+DT-SOZ-001.04	Büyük ve küçük harf ayrıdır.	kabul	-	2939d548ceefa83431f58d7324a2365242bc4060545ab4d930a63990f21f1aa5
+DT-SOZ-001.05	Boşluk, sekme ve satır sonu sözcükleri ayırır.	kabul	DT-SOZ-001#1	2c77fe4cd1340bc929b24d0b03f26aa7b5438ef02cbc98a000b989e998d1a0c0
+DT-SOZ-001.06	`//` satırın kalanını örter.	kabul	DT-SOZ-001#1	da22de141d8f9cdbb2e6f90f8cbfda8b29ddfc799429c9936b2b2bddf4b098f2
+DT-SOZ-001.07	`/* … */` yorumları iç içe geçebilir.	kabul	DT-SOZ-001#1	8b62b788eecacc43e76e6a3415e231598e272800ca68bab49da62567e0d71d28
+DT-SOZ-001.08	Kapanmayan yorum L012 ile reddedilir.	ret	DT-SOZ-001#3	f9ee148b95b33c3216732a899e16973bb7ef499a9fc07c9c66920739dd6c708d
+DT-SOZ-001.09	Geçersiz karakter ve her konumdaki NUL L013 verir.	ret	DT-SOZ-001#4	69e55e342946d93802d429fe7220e1fe523856e4cac829e92ea9a759c7c33773
+DT-SOZ-001.10	[Anahtar sözcükler](anahtar.md) sıradan ad yerinde kullanılamaz.	ret	DT-SOZ-001#2	5332a7881b95748071435d4688619022a5cd00901fa8d63a0ba7d59663c0d717
+DT-SOZ-001.11	opak, Dizi ve assembly adları bağlama göre anlam kazanır.	kabul	-	6efd4f516df451bf88770afa6e0774aefafbf52bae55ade5665a07da0661bd34
+DT-SOZ-002.01	Ondalık sayıda alt çizgi grupları ayırabilir.	kabul	DT-SOZ-002#1	493ee7bf315cb7ed766b6f1aff052748a961e9eb3b54499d64ddccbaf8ca358d
+DT-SOZ-002.02	`0x`, `0o` ve `0b` sırasıyla on altı, sekiz ve iki tabanını seçer.	kabul	DT-SOZ-002#1	99fab9351103d91c15997a7a77320268a20b77d9a80292000411b4e8e6f46c3c
+DT-SOZ-002.03	Önek harfi büyük de olabilir.	kabul	DT-SOZ-002#1	4c9c43cced37303886251c027449c4c754bc24c8ec279817f838786bad774e32
+DT-SOZ-002.04	Kesir nokta veya işaret alabilen üs içerir.	kabul	DT-SOZ-002#1	76b856bc8174f34cd5b14823ea688a60223a8b4ebf56f75eed60c562b56e7c98
+DT-SOZ-002.05	`..` kesir noktası olarak okunmaz.	üretim	-	0a71458ca9274b915012264f51e4c48246b5e1d8a2f7fd0cbdc10b07990cba34
+DT-SOZ-002.06	Eksi ayrı işleçtir.	üretim	-	3b605097e9e0d8d2f59db9fd1c900389642ad8c4c073d8f10064443e32122fc3
+DT-SOZ-002.07	Tabanın dışındaki rakam aynı sayıya katılamaz.	ret	DT-SOZ-002#2	7495dbeefbcf876aaf96ef1630facd51caecd5f59b936d39ef4712e32ccaff61
+DT-SOZ-002.08	Önekten ya da `e`den sonra en az bir rakam gelir (L013).	ret	DT-SOZ-002#3	96694ee090e034b51a4209ab8c9d6f61fbc73813dc94b4df49bb4a741d2b44cd
+DT-SOZ-003.01	Çift tırnak içindeki metinde kaçış dönüşümü yoktur.	çalışma sonucu	DT-SOZ-003#1	9e6b38276f4cc8cb5a65a85aaed57c21e44b8c4f6879f944f4cbc70339992896
+DT-SOZ-003.02	Ters bölü tarama sırasında sonraki baytı atlatır ama değerde kalır: `"\"` kapanmaz.	çalışma sonucu	DT-SOZ-003#3	0f85a7f40af975472a42918aa8871b81580816de23899af216505341fd2281f5
+DT-SOZ-003.03	Satır sonunu atlatmaz.	ret	DT-SOZ-003#6	ea6dc56c399e07f8f9493fb067bdd0e9b22b13573e6607f8e5599deff5be29a4
+DT-SOZ-003.04	Ham metin `r"..."` veya `r#"..."#` biçimindedir.	kabul	DT-SOZ-003#1	97675360c0ad4ce6fed7d7c61db70cd12806326af9c5145f5735b8df5bac6cda
+DT-SOZ-003.05	Satır sonu içerebilir.	kabul	-	4bb7750d33108e91a74aaae27dac3ac25b3a8d63999f38836fede6f590c95151
+DT-SOZ-003.06	Açılıştaki kadar `#` kapanış tırnağını izler.	kabul	DT-SOZ-003#7	5fde798b5b8beddb46682083c04a2ddc23f02489d23bc5f3d69394c0cbf7449f
+DT-SOZ-003.07	Kapanmayan metin L014, ham metin L015 verir.	ret	DT-SOZ-003#5,DT-SOZ-003#7	04ca075a8c37c18669aa6b348e1fa0fe3b141de6a2f87abbd5ea34a3822c6e2e
+DT-SOZ-003.08	Tek tırnak tek karakteri sınırlar; burada da kaçış yoktur.	ret	DT-SOZ-003#4	44307b914f8505f22302127031c7db7866f6ec2a6611a5fbea9f5fd1a6619ab5
+DT-SOZ-003.09	`'\'` ters bölüdür, `'\n'` iki karakterdir (L010).	ret	DT-SOZ-003#3,DT-SOZ-003#4	cbe7def6b19acdbf7afa5ff80a39475630b4a1aeb86acec32545d37ad7aba9a3
+DT-SOZ-003.10	Satır sonu `10 olarak karakter` diye yazılır.	çalışma sonucu	-	6a8f433598e0f571e4f915c3b71924b571a9abd19e6b8da39437f29f3f523b13
+DT-SOZ-003.11	Taşınabilir karakter örneğinde tek bayt kullanılır.	kabul	DT-SOZ-003#1	abf0295f35e8a1ba428e25d4d36e026b2da0edcb17d772afdd8669accff359ca
+DT-SOZ-003.12	Çok baytlı literal ilk UTF-8 baytını verir.	çalışma sonucu	-	3e3e77e32e3341c7ba50de5268bec6dd5c4aaaa040d63373f4098fdd7817b2bb
+DT-SOZ-003.13	Bu durum [açık kararlarda](#kararlar) ele alınır.	üretim	bag	69babe5bee3f9c57cc1864585f556b378628f0ed5bb7b81be13436f34b2468b5
+DT-SOZ-003.14	UTF-8 çıktısında geçersiz karakter yerine U+FFFD yazılır.	çalışma sonucu	-	f6daf4ead6d62bf20bdf51e5697405cea235b16ed0c93c4365019ee343f5d155
+DT-SOZDIZIM-001.01	[EBNF ve öncelik tablosu](gramer.md) programın biçimini verir.	üretim	gramer	e472abb92556a46f5db292f6ad686b4b8beda97a2f000d9e9feb6ed675354dc6
+DT-SOZDIZIM-001.02	Sonekler öneklerden, önekler ikili işleçlerden önce bağlanır.	üretim	-	6f8673eb02d0adc5d44ab1596bdbe939f957beda5055166fd7aa451bc0a2618d
+DT-SOZDIZIM-001.03	Aynı basamaktaki ikili işleçler soldan gruplanır.	çalışma sonucu	DT-SOZDIZIM-001#1	3676bc2fcb872563eab21ad04ef6184216595ab449aff203b0e5e9195ae72f14
+DT-SOZDIZIM-001.04	`ve` ile `veya` sonucu sol yanı belirliyorsa sağ yanı hesaplamaz.	çalışma sonucu	-	cd0a5e5d8293b8dc5b719fb8242f9184b10bdf794d605e98f8ac55315c92bb1c
+DT-SOZDIZIM-001.05	Atama bir deyimdir.	kabul	DT-SOZDIZIM-001#1	bc5c3de0d942aa25b1c85a382559368c05f2befcfcce7fa3c44a554ef99908a0
+DT-SOZDIZIM-001.06	`+=` bir atama biçimi olarak kabul edilmez.	ret	-	5f3a3c54d90e8662fc51cbf3f5bc73bd0ce5a03b472f545cf3cd7eea0bb35010
+DT-SOZDIZIM-001.07	Hedef yazılabilir bir yer olmalıdır.	ret	DT-SOZDIZIM-001#2	540fd2ca66b6435a0aff34bcaa328f78d93fc0a038bfb55b0cc241445e698daf
+DT-SOZDIZIM-001.08	Sonuç yerine yeni değer yazılır.	çalışma sonucu	DT-SOZDIZIM-001#1	fb1a977ba21d78cc0722cb843bf7c94ad336310bf257b656362b2876bb2384b8
+DT-SOZDIZIM-002.01	Blok sırasıyla çalışır.	çalışma sonucu	DT-SOZDIZIM-002#1	c71ded3a3fdb781a47c69103ceb8127554dceb8ed5a15fbcef2524adbd89261d
+DT-SOZDIZIM-002.02	`eğer` bir dal seçer.	çalışma sonucu	DT-SOZDIZIM-002#1	e73e696d93194d4358a8b3cc45035731a0a16438bf2321e05292155890c117e0
+DT-SOZDIZIM-002.03	`iken` her turdan önce koşulu sınar.	çalışma sonucu	DT-SOZDIZIM-002#1	e705a82c8bc7801caaefbc7360529e613ea242dbcada398c33621f9d0fde6ec5
+DT-SOZDIZIM-002.04	İki koşul da mantıksal olmalıdır.	ret	DT-SOZDIZIM-002#2	a6d420b48df2bcb396a92e68d3cda7e37a68002f6ccf21aa412131a9f3dbdc97
+DT-SOZDIZIM-002.05	`için x: d` dizi öğelerini sırayla bağlar.	çalışma sonucu	-	d63f7ef506e5732a9cce0ba2267e1723cd311ea7dfd9e8f809960720a33bf663
+DT-SOZDIZIM-002.06	`ver` işlevden döner.	çalışma sonucu	DT-SOZDIZIM-002#1	587952505dadb6991769f05bac70ac4abe4f9f7118e5fcf2700aea12be1a1111
+DT-SOZDIZIM-002.07	Dönüş tipi yazılmayan işlevin tipi `boş` olur.	kabul	-	ae23c9bba8a6c4a135ea68b18a4bb533ecdd7344099008fe98ed9e7946cd228c
+DT-SOZDIZIM-002.08	Değer döndüren işlevde `ver` çıktısı dönüş tipiyle uyumlu olmalıdır.	ret	-	2d15d1e6dceda21bdc1dd68827d90861ddfbf7229c380eab2f5f348ce17e3732
+DT-SOZDIZIM-003.01	Üst düzey `sabit` bildiriminde hem tip hem değer zorunludur.	ret	DT-SOZDIZIM-003#2	6210f8fd15065eeb6cbb9a0685116ad6bfb71a8af7a6bd0e17d2b2700231ae97
+DT-SOZDIZIM-003.02	Sabit bir ifadede adıyla okunur.	çalışma sonucu	DT-SOZDIZIM-003#1	3d13c05b551e13c52f60fc55633556c5ff837161c69aa69e8f87d3c3a097a142
+DT-SOZDIZIM-003.03	Sabit doğrudan, başvuruyla veya yöntemle değiştirilemez.	ret	DT-SOZDIZIM-003#4	e6e1a60fc57606c9d6b196b3f706c5a06c93efbccb948c45ec01563d35d3a821
+DT-SOZDIZIM-003.04	Sabit çağrı içeremez ve dolaylı bile kendisine dayanamaz.	ret	DT-SOZDIZIM-003#3,k984313877	3746b6a089f2af3bbaface4556c0b4813306d1cfd0b3d9e0be9a7e2d8739c94b
+DT-SOZDIZIM-003.05	Varyant kurma, dizi, yapı ve kapanış serbesttir.	kabul	-	f65bef7cfaa46feaa0a7d5df5f568fa5e240b2434153a51dccda83c3274439d2
+DT-TIP-001.01	`değişken ad: T = ifade;` yerel bir ad bağlar.	kabul	DT-TIP-001#1	e9cb6c7c7506357734c7a1f1d9e8496c5e021b79ac9c0d474de767d84382aedd
+DT-TIP-001.02	Başlangıç değeri bildirilen tiple uyumlu olmalıdır.	ret	DT-TIP-001#2	2965a6144e6a65e6f0aa5b861f10fdbf37ae4b7d818a3ebbc308982b437d23c4
+DT-TIP-001.03	Rakam içeren bir metin tamsayıya kendiliğinden dönüşmez.	ret	DT-TIP-001#2	d3b360a98aa6c499df4c0ee539e7bbc7d47f4ead367af3a06d91dd9ebebe6011
+DT-TIP-002.01	Tamsayı adının sonu işaretli veya işaretsiz genişliği verir.	kabul	DT-TIP-002#1	e63cf331e050d5fad8d8194c7440cc2ce678d871128621c593c73e9f959f287a
+DT-TIP-002.02	`kesirli32` ve `kesirli64` kayan noktalıdır.	kabul	-	0ee72fa1c3815715f5b2d6313e56ee1a197a130bbf7b7beafb5e548e89b5fd7d
+DT-TIP-002.03	`mantıksal` değerleri `doğru` ve `yanlış`tır.	kabul	-	a0fa23ae67ad2dc6bab3a17eed43c65b27a7ebf81b56b9f5799aa38ed256e87f
+DT-TIP-002.04	`metin`, `karakter` ve `boş` ayrı tiplerdir.	kabul	DT-TIP-001#2	726a93298ce6165d7343a3f6b5b249ddc5667fbecfd2bebe93d46133ce37d310
+DT-TIP-002.05	Açıklamasız bağlama sağ tarafın tipini alır.	üretim	DT-TIP-002#1	b41f108394d03e234a07a0202a0c952b2ec15132238d0a250a19dbdb6e678cde
+DT-TIP-002.06	Tamsayı ilk sığan tam32, tam64, dtam64 olur, kesir kesirli64 olur.	üretim	DT-TIP-002#1	3964b341d62e0d31f10063687a06a312cede90754df83fed8407645aa3bf713d
+DT-TIP-002.07	Beklenen tip aynı aileden literal aritmetiğine bağlam sağlar.	kabul	-	bdec8f36886cbe324417759b57db7b53201549ba3d685a3e43f6ee58a69f142c
+DT-TIP-002.08	Tamsayı literali hedefe sığmalıdır; işaretsiz tipe eksi literal de sığmaz (T043).	ret	DT-TIP-002#2	71fb39c13f2d1993bfa622f234844e5c108b2f8e5d743880aa111c913640eeab
+DT-TIP-002.09	Sarma istenirse `0 - 1` yazılır.	çalışma sonucu	-	f2a214058410f5928c72a01eba876af85e57e99d77a4a59de8a5fea4c01518c3
+DT-TIP-002.10	Kesir en yakına yuvarlanır, sıfır kabul edilir, sonsuza taşma T043 verir.	çalışma sonucu	-	addcf9db77055c9a812fa8e4742eda864f427953f7f4a490bb72b1d0ac1889c2
+DT-TIP-003.01	Tipi belli iki farklı genişlik kendiliğinden eşitlenmez.	ret	-	0c0233799daf6d08a33a968041b0c5fc0d01891a8e997e1df397b9346d054105
+DT-TIP-003.02	`olarak` sayısal veya karakter değerini açıkça dönüştürür.	kabul	DT-TIP-003#1	9882d01b2b3e0fbcef86f9ea6288dcd067a2c6c83fe9c2b1e1e9e83580f6273a
+DT-TIP-003.03	Tamsayı daraltması üst bitleri atar.	çalışma sonucu	DT-TIP-003#2	3ca0199f3e6eb5053dd62918da175d2a257d5f8ce64be3627a29ba024b9c52fa
+DT-TIP-003.04	İşaretli genişletme işareti korur.	çalışma sonucu	-	1b9e4b32ba556eec5ab81125dcb870addeeb2c16c4d74d809c845552294164bb
+DT-TIP-003.05	64 bitten 8/16 bite veya kesirli64’ten kesirli32’ye daraltma E004 verir.	ret	k557636429	dd66430b61c7cce0bd9e3ff6ade94f5bfa2543e9c74e1dc46b570ce610596fcd
+DT-TIP-003.06	`metin` için ayrıştırma gerekir.	ret	DT-TIP-003#3	1238af24eec29fbf2aec91a3d68c0bc9ba59bd888430302b26f19d8c79dbd7d1
+DT-TIP-003.07	Kesirli sayı tamsayıya dönüşürken kesir bölümü atılır.	çalışma sonucu	DT-TIP-003#1	9abad06a821f42e6e53c61e91705f10cde5b5721fd08772962d5baf638ef504f
+DT-TIP-003.08	Dönüşüm sınıra doyar, NaN sıfır verir.	çalışma sonucu	DT-TIP-003#1	c5b76b55054a781ca7913773131289c891f9586fa2ea0f9b57354bc272b41e8f
+DT-TIP-003.09	Vektör dönüşümü yalnız aynı tipe izin verir.	ret	DT-TIP-003#4	514c83a8ca166d1adf979a3a71d95d924f2e4079a8f6511c208896000fc58f35
+DT-TIP-003.10	Ham adres yalnız güvensiz blokta NUL sonlu metne dönüşür.	ret	-	0e5f087302b80a3117d2ea3eae8c1381752de0e8e85fb02a0928aec92bab5058
+DT-TIP-003.11	Kesirli sayılarda tekli `-` işareti çevirir; `-0.0` eksi sıfırdır.	çalışma sonucu	-	22444dc5bb14487e6abe6c29d3e1dae9886c866735fe010918df3d925775f184
+DT-TIP-003.12	NaN karşılaştırmalarında yalnız eşitsizlik doğrudur.	çalışma sonucu	-	74b5b36f0489dc4e43d1d7954ec5d790a3eaabc2e60204318485f6abafc5e8de
+DT-TIP-004.01	Yapı adı tipi belirler.	kabul	DT-TIP-004#1	e25698e99abb9de2697e21c61d9d4baf286019c2c959fac9b3190b4248a72334
+DT-TIP-004.02	Alan seçimi noktayla yapılır.	kabul	DT-TIP-004#1	5280f8d7d505df0fae9278e915cb3d5b2bfe86ed784ab2bb350afcd1aee1af3c
+DT-TIP-004.03	Yapı deseninde tüm alanlar sayılır.	ret	-	271a9ec8a41526c8ad7bcdc3c02a2afd9ba3f2a5b272d1c50a17182216e52112
+DT-TIP-004.04	Dizi tek öğe tipi taşır.	ret	k1791813656	96ba99ad2ef982499bf9fbbd99cc29e56ae039f19b47010f280dab9799713dd2
+DT-TIP-004.05	Boş dizide bu tip bağlamdan gelmelidir.	ret	DT-TIP-004#2	673b481d28082387e4c2cbdaf8379b1488fe68c2641a8e90867a724186f03209
+DT-TIP-004.06	Uzunluğu bilinen açıklamasız yığın dizisi ile `Dizi<T>` başlığı farklıdır.	ret	DT-BEL-005#2	a2330cb86d08aa04b4379bd88af2ee61b66ea520615c214979c84d9d4cc66c90
+DT-TIP-004.07	Yığın dizisi doğrudan dinamik parametreye geçirilemez.	ret	DT-BEL-005#2	d879ee20aa80019ac176e12db3b8dde38351b4eb609f023cc3cda1f068e56518
+DT-TIP-004.08	`Dizi<T>` açıklaması dinamik gösterimi seçer.	kabul	DT-TIP-004#1	145551070515aed4f43de9b3cd38fe3d033cfc23e595b5fb933be8549a7cc8d0
+DT-TIP-005.01	İşlev tipi parametreleri ve sonucu taşır.	kabul	DT-TIP-009#1	b8def5c2036023c6e4b26d07eefa7d0607fdbef34567bf427332e9383c8d16bf
+DT-TIP-005.02	Lambda parametrelerinin tipi yazılır.	kabul	DT-TIP-005#1	dc579a8fe87e6816a2c94f555c4ac023e32c295315eafb91da7b6fbfb3dc3972
+DT-TIP-005.03	Lambda bir ifade veya blok döndürür.	çalışma sonucu	DT-TIP-005#1	5f336828b99b44c3419d098f0cf3a9e364e89dbe9136f5d9d5295001c88187ca
+DT-TIP-005.04	Çevreden değer yakalayabilir.	çalışma sonucu	DT-TIP-005#1	90528678d3060765e5e8f74cc15e605c3ab9e7029a7134ea105286c841d3666b
+DT-TIP-005.05	İşlev ya da lambda bağlaması yeniden atanamaz.	ret	DT-TIP-005#2	e912ad6e653a7c71be6505f72b8d481d2b689e48f42c4a253741f2e62b50b4c9
+DT-TIP-005.06	Metin, dizi veya yapı yakalayan kapanış çerçeveden kaçamaz.	ret	-	13f590bb9e576724f8f08b338c6fc53afc10943b91bd740a906d52f73bcda1aa
+DT-TIP-005.07	Tek güvenli imzası olan normal yerleşik değer olabilir.	ret	-	c459bc253c77548b9cb0be3bb269c0c2446d69dc3fef0ca8a13ca48eda5e4a4e
+DT-TIP-006.01	İşlev ve yapı tip parametreleri alabilir.	kabul	DT-TIP-006#1	a445ebd6498e6c594ee674cfaa0e70c2d067660486e6868f88248db0bff04628
+DT-TIP-006.02	İşlev çağrısında tip argümanı çıkarılır veya `::<T>` ile verilir.	kabul	DT-TIP-006#1	05c3ffb6b583027f4f718cc37af83558b8312b4ba0610b56c5b96ed25cb3f08e
+DT-TIP-006.03	Açık sayı bildirimle eşleşmelidir.	ret	DT-TIP-006#2	46ff11609efbfb5cbb953b73670bb7c25a68839171ced4caa26d35db93589f34
+DT-TIP-006.04	`T: A + B` her iki özelliği ister.	ret	-	58abf83e3b153cb7d898d481245a06f4a5bf1ac6b0320543f3ae11112c217608
+DT-TIP-006.05	`uygula` özellik ile alıcıyı bağlar.	kabul	DT-TIP-006#1	137ee24d1bea465ec834e703a3cc1342092c2598a546ccd35536fbcb89c52bbc
+DT-TIP-006.06	`kendin` alıcıdır: `kendin` değeri, `&kendin` ve `&değişken kendin` alıcının başvurusunu alır.	kabul	DT-TIP-006#1	3b5a20b7580b69f31aea49390338493458fe7076105520518d2df020ca2aabc2
+DT-TIP-006.07	Başvuru biçiminde `kendin`in tipi `&S`’dir; kopyası `*kendin` ile alınır.	kabul	-	c617fa94f4460186e2a5f9f0de4d40deaed41afe22d746aaa99dfd420a8d6790
+DT-TIP-006.08	Sınırdaki yöntem çağrısı somut tipe göre çözülür.	çalışma sonucu	DT-TIP-006#1	f8af74be3db2fd36fbcf112ef6d0a23fedcf99f0bcf1a40b2baabc53b09ed1d3
+DT-TIP-007.01	Bir `çeşit` değeri bir varyantı ve varsa yükünü taşır.	kabul	DT-TIP-007#1	7c0a142c40ef6dc1f3a191ee27e5af3c1402f4b9bab6de23d20da3a994980de1
+DT-TIP-007.02	Bir çeşit en çok 256 varyant bildirir; fazlası T052 ile reddedilir.	ret	-	34a42efce656b4f0c1ee44afb3f24e8ae7904c09e487be845b4c27746dc6e3de
+DT-TIP-007.03	`seçimlik<T>` için `değer(x)` veya `hiç`, `sonuç<T,H>` için `tamam(x)` veya `hata(e)` kullanılır.	kabul	DT-TIP-007#1	567e283330d783c36b84485750ca166849c2c976d2f36d8015e1b6585a40030f
+DT-TIP-007.04	`eşleş` kolları sırayla dener.	çalışma sonucu	-	b1d415491ff007e8e1b4f773bf438ccee0c07be4549a0a8bbf00992e295b7b19
+DT-TIP-007.05	Bir ad yükü bağlar.	çalışma sonucu	DT-TIP-007#1	d6dc5ab0d116829bb2e77d9b48ae0905c04ba4f42e4600c896141540399e702e
+DT-TIP-007.06	`_` kalanları kabul eder.	çalışma sonucu	DT-TIP-007#1	5dc30e1af89539098ca8b74dbf15e39e0b5d76dcec0758ffaf7a28f7a0ca4135
+DT-TIP-007.07	Desenler iç içe yazılabilir ve içteki ad da bağlanır.	kabul	-	f581a5192b48893dbb4b2843797f7254039a8627881b6f84bbc5f21d3d9a92f6
+DT-TIP-007.08	Bu üç ailede hiçbir kola uymayan bir değer varsa M001 verilir.	ret	DT-TIP-007#2	0ae6c75dce9e5f0c786441e40a04c0321f6eead9ccbecffe8796861fdb56062f
+DT-TIP-007.09	Sabit yük deseni kalan değerleri kapsamaz.	ret	-	eb17f453abb64ec7307130141cc00285582905614b6f37e9f61d8f03790f61de
+DT-TIP-008.01	Bir `vektör<T,N>` eş tipte N şerit taşır.	kabul	DT-TIP-008#1	b8316c2c948f92a131118e88de1ec07916b1f459d5d62ca1b438fee06414180d
+DT-TIP-008.02	T tamsayı, kayan nokta ya da mantıksal olabilir.	kabul	-	9d66723a092ce68aa1c08fc247692548be27ea92741c044d2a7d085440716145
+DT-TIP-008.03	N yalnız 2, 4, 8, 16, 32 veya 64 olur.	kabul	DT-TIP-008#2	8ecdbd8b8881411ce5b2d04f220c44ad0aeae0f4cb30d44212b19722819f70d7
+DT-TIP-008.04	Doldurma aynı değeri tüm şeritlere yayar.	çalışma sonucu	DT-TIP-008#1	82895dad660201603728447be9ba7c34b36ad69564a624b83428333e4d550210
+DT-TIP-008.05	Şeritler sıfırdan sayılır.	çalışma sonucu	DT-TIP-008#5	b59ad6d250eb75a7a1fdb7877a98f2217f97c2aac7370ae1f7ff7cbb01629ce5
+DT-TIP-008.06	Başka bir T, `sabitsüre<tam32>` de içinde olmak üzere, V001 alır.	ret	DT-TIP-008#3,k37395567	20fa24277a04de0c11244f2b7998fc58c2b678e2472b0c36ee9ac264fc080999
+DT-TIP-008.07	Somutlaşan şerit tipi de V001 denetiminden geçer.	ret	DT-TIP-008#3	19ddd1a2a1e56bdde98b0db189bf055bbf877bee0eaf34316f5c8752bdc06f00
+DT-TIP-008.08	Vektör dizi değildir.	kabul	DT-TIP-008#4	c8643944794007eae9be6c1fc07bd0b45c4819eca9778334195fde0790e2d303
+DT-TIP-008.09	Vektör indisi, alanı ve yinelemesi T008, T007 ve T027 verir.	ret	DT-TIP-008#4	0faec8e3c28921d19985c9c8489eec796a8a9fe90e75746db5390a4d42bfa2ab
+DT-TIP-008.10	Şerit okunabilir, yerleştirme yeni vektör verir.	çalışma sonucu	DT-TIP-008#1,DT-TIP-008#5	aacd4cf83c2f5174ba1aedeaab25ca703fb3be2c4f2bb3243d8110c2f494dff7
+DT-TIP-008.11	Yükleme diziden ardışık N öğe alır.	çalışma sonucu	DT-TIP-008#5	2f106e1ab1129b0318cac64bd2b3b8266dc9069bc78ac2b4fd86363a392e8a6f
+DT-TIP-008.12	`vektor_sakla(d, i, v)` aynı yere yazar; dizi yazılabilir olmalıdır ve boyu değişmez.	çalışma sonucu	DT-TIP-008#5	4d9ca6118eda2acdbfdb679d14186b61740eaadb800c84c8ef30ac015d31f051
+DT-TIP-008.13	Dizi elemanı ile şerit tipi aynıdır, dönüşüm yapılmaz.	ret	DT-TIP-008#7	e57e9f3dfe93eeac3630edec78a6b8f8fd0b53ac240e95de392aba2392c6bd51
+DT-TIP-008.14	`i` bir tam32'dir.	kabul	k921346214	23f4f48a5370872149b9b447dac06019dffb658caf776d175a5d9e5e6b285c73
+DT-TIP-008.15	Taşan veya negatif vektör aralığı kısmi erişmeden panikler.	panik	-	4fd4036d0dd1966f5ef1a2cd57bc54ea6aba0647b18df3dc779890a95451e668
+DT-TIP-008.16	`vektor_eleman_yerlestir(v, i, s)`, `v`nin `i`. şeridi `s` olan kopyasını verir; `v` değişmez.	çalışma sonucu	-	01a7b1cffc393b29372671a521dfa256c13c87632cc9db19c56e1a7c8a3d807e
+DT-TIP-008.17	Şeridin dışında indis paniktir.	panik	-	48f2bccc7bf9089f3a164bc2edc4a6c369c0bceeb1b464d1de0745805acf0bea
+DT-TIP-008.18	Yükleme şerit sayısını beklenen vektör tipinden alır.	kabul	DT-TIP-008#5	428f9514bf35ca728f3e9939ed5866745de6ac13dc2a680fd086ad809de2fa5a
+DT-TIP-008.19	Bağlam yoksa V011 verilir.	ret	DT-TIP-008#6	36ba11ccc24659a915810cfeb377ee3c45725948e8bfde2f1d867dc276865381
+DT-TIP-008.20	İndis `sabitsüre<T>` olamaz (CT002).	ret	-	3c4ba8f2ceea9038437620b856d8f1c1422817de00273be0425a5ddbee84313e
+DT-TIP-009.01	Aynı genişlikteki işaretli ve işaretsiz tipler farklıdır.	ret	DT-TIP-009#2	c33ba59b6f692930a626d6f73967080c7fa59876b2633a713f2d043d34ad1665
+DT-TIP-009.02	İki somut yapı tipinde ad ve tip argümanları karşılaştırılır.	ret	-	ba8c5db377f95d6d842ede3d45acc74755684991b7c40c9e82da7107e33e86dc
+DT-TIP-009.03	Öğe, başvuru hedefi, değişebilirlik, parametre sırası ve sonuç eşleşir.	ret	DT-TIP-009#1	e66b8a917b53a781b50b8a3cc2c6e855c56237311c7365378d83c4833a5b0db8
+DT-TIP-009.04	Sarıcı tipler iç tiplerine, vektör ayrıca şerit sayısına bakar.	ret	-	b0da1cf297aed839c87e0bfa300a2ffefc2474407029478fb55e5e1001591f0c
+DT-TIP-009.05	Tip parametresi somutlaşana kadar bazı karşılaştırmalar ertelenir.	üretim	DT-TIP-013#3	33747487a385770ad325d8287fcce5d92ede80587a8a6b33a0bab02f7639251c
+DT-TIP-010.01	Bir özellik sınırı, yalnız aynı adlı bir yöntem bulunmasıyla sağlanmaz.	ret	-	e7a9327b66d2feb43dc87de06324bdaaec244b89fb66cae13d9e4b3a4e3f6139
+DT-TIP-010.02	Somut tip için ilgili `uygula` kaydı gerekir.	ret	DT-TIP-010#3,DT-TIP-010#4	53ffe0b74397e1fb77afdff6c4780d0889b2da5c68043534339ea3b64eba4241
+DT-TIP-010.03	Eksik kayıt T030, bilinmeyen özellik T031 verir.	ret	DT-TIP-010#4	abd4098ced63e56eacd863b0e4e61abdfaef90a77f88641e8e5e59d32e051e16
+DT-TIP-010.04	Özellik sınırı her somut kullanımda denetlenir.	ret	DT-TIP-010#4	9e9a0549381f9aa3ed514b428a91fdd623cb26a42be04313eed7f94cc6481551
+DT-TIP-010.05	Özellik yöntemlerinin kümesi ve imzaları eşleşmelidir.	ret	k1651312622	06e19ab2e5b9a03a444011cdfde4762edf82cf49a4675d53b789a3506907657f
+DT-TIP-010.06	Özellikte gövdesi yazılmış yöntem varsayılandır, `uygula` içinde yazılmayınca o koşar.	çalışma sonucu	-	f47672dd10c9bd606d55e368b31397f7e77b9ca0fb4b81ee912742e5ddc9bede
+DT-TIP-010.07	Bir tipte aynı adlı iki yöntem T024’tür.	ret	k1340001121	4d35bdfb73853795ce215e778ac0adba0ecf191242dbd617ea1a315ade188f5e
+DT-TIP-010.08	Farklı somut tipler aynı adlı yöntemleri ayrı seçer.	çalışma sonucu	DT-TIP-010#1	a5de002bc10e7cc325bdb9033455286019bfa17734e37625041b1ec441b6f7b3
+DT-TIP-010.09	`K<tam64>` için tanımlanan yöntem başka `K<..>` değerinde çağrılamaz (T009).	ret	-	d115f6b9609e9438a77bd5a19b49ad2aa114c746c84a23c99e2836813740d050
+DT-TIP-010.10	Generic yöntemin adı özel uygulamada yinelenemez.	ret	DT-TIP-010#2	f8823dd2e328274b7c8b63330118a2b975bb75f9d86eb9e9cfda34ae0c8f3ef9
+DT-TIP-011.01	Varyant adından sonra yükler bildirim sırasıyla gelir.	kabul	-	bacb4b7cf1bc4f782156e89b6d735d678c968ef9216c9b69fd769f283481524b
+DT-TIP-011.02	Çağrıdaki öğe sayısı ve tipleri bildirimi karşılar.	ret	DT-TIP-011#2,DT-TIP-011#3	58db6dfd3dc04da51d86671fab21a59b9b2114348fd9fbb698270e68c291957f
+DT-TIP-011.03	Yük taşımayan varyant tek başına kullanılabilir.	kabul	-	50467dccfbfdd425632c1b835a03bf356cea4dff822ba1c60e8eff3ea6098a5f
+DT-TIP-011.04	Seçimlik ve sonuç yük desenleri tek argüman alır.	ret	DT-TIP-011#4	00827b1914620584653631ebe75ebfcd5b7c0a79b63bdf90848737ff5d899124
+DT-TIP-011.05	Aynı varyant veya alan yinelenemez.	ret	DT-TIP-011#5	7c5ed089a724056c0b38e5180b5940dcd894319d40f59705ca654ee25f30e5aa
+DT-TIP-012.01	Özyineleme sabit boylu dolaylılık üzerinden geçebilir.	kabul	DT-TIP-012#1	aafcb6f5915498bf9c6435e7462a639feb94eb7b77a17b818b85a01d889a34e3
+DT-TIP-012.02	Değer olarak özyineleme sonsuz boy nedeniyle T050 verir.	ret	DT-TIP-012#2	00c93bc5bb0466403c66d4c1e90c8e762c8c08b154615bd1326984ed3d8e832f
+DT-TIP-012.03	Generic tipte argüman ancak alanlarda değer olarak geçiyorsa taşınmış sayılır.	kabul	-	e784df1b0c4e5af3d2729120337bc71359198e5929db32f2496098bf4250a04f
+DT-TIP-013.01	Skaler ve yüksüz çeşit değeri, metin içeriği karşılaştırılır.	kabul	DT-TIP-013#1	8cd7149208fabb2b39facb2542eb3184d3cffcb981f7affc726865b24e8719a2
+DT-TIP-013.02	`&T` ve `*T` adres karşılaştırır.	çalışma sonucu	-	170fdbafccdb668612a327020cb8242a031d487fb33e9ba2b62b341e93969200
+DT-TIP-013.03	Bileşik ve kaynak tiplerinde doğrudan eşitlik T053 verir.	ret	DT-TIP-013#2,DT-TIP-013#3	30c1805020482a7255a414dc9d8eeab87207f0b697a9e7cf2caf150b55c0af51
+DT-TIP-013.04	Generic gövdedeki işlem, tip parametresinin bağlandığı tiple çağrı yerinde sorulur.	ret	DT-TIP-013#3,DT-TIP-013#4	c07b6d7c716943c6c49bce973fd4e30e2832288e00c64e313cc108a982c37494
+DT-TIP-013.05	Generic eşitlik karşılaştırılabilir, aritmetik sayısal tip ister.	ret	DT-TIP-013#3,DT-TIP-013#4	61306c6d5f667457a7f8e695e037edebe53c41e089068706fcc9cb1f9611b529
+DT-TIP-013.06	İleti işlevi ve tipi anar.	ret	-	b81e513d8f71b060f00e083f1554e40e286d881f26ad24441e8d12a4eae46522
+DT-TIP-013.07	Generic kesirli literal kesirli tip ister, tamsayı bağlama uyar.	üretim	DT-TIP-013#1	eb46c191961f84b32f65bd951bb34d29f8720b263bc6673360d514b992225e7f
+DT-MOD-001.01	Önce en iç kapsam aranır.	kabul	DT-MOD-001#1	0d6383ee7fc4b637b220dee7a997cfe4472edb0354abeb4cb0c1444c589325c0
+DT-MOD-001.02	Aynı blokta iki yerel bildirim çakışır.	ret	DT-MOD-001#2	ea2bdc69e78fd887717ff371baf2c618157b787624dde6f23e508909e6c84f53
+DT-MOD-001.03	İç ad dış adı, gövde parametreyi gölgeleyebilir.	kabul	DT-MOD-001#1	35c7c09bf7a30e9f80873431af6dbc8e1aa46f8f97ea583d5286359dd5fb0925
+DT-MOD-001.04	İşlev çağrısı daha sonra tanımlanan işlevi de bulur.	çalışma sonucu	DT-MOD-001#1	a8e14fd83aa0e932ca51c88847e06df6e9dce21164aafdd979f551bdcb8b8619
+DT-MOD-001.05	Bir dosya modülü, çağıranın özel adlarını miras almaz.	ret	-	b1181e9378b7b1e8f012e204fb79af4c1907be2d2551c649aae2a0e1c139b2d4
+DT-MOD-002.01	Yol parçalarını `::` ayırır.	üretim	DT-MOD-002#1	7c74f6f1cc0c34bd8b82d5760e7e66d95da660aa05babb3d13bf9c405767e40d
+DT-MOD-002.02	`kullan` dosya modülünü yükler.	kabul	DT-MOD-002#1	7bece2afed045e6e9a65f6ed3028ffc4275096bbbd074983933100a19940e2ad
+DT-MOD-002.03	`olarak` takma ad verir.	kabul	DT-MOD-002#1	ebe5b427999eea73a660170622cc443649abefccbb11ac5e1064a3fc61876124
+DT-MOD-002.04	`::{a,b}` seçili adları, `::*` açık üyeleri getirir.	kabul	DT-MOD-002#4	adb05284038de0dae759ebca38f8f176c98cb9e740f504846326ec10561d0005
+DT-MOD-002.05	Belirsiz adı modül yoluyla belirtmek gerekir.	ret	-	13d6b02103a590eaab21f8a1c61e8b659112474adc7b83a4c36c6593200539f3
+DT-MOD-002.06	Dosya üyeleri varsayılan olarak özeldir.	ret	DT-MOD-003#2	8eea6c70c32785874f67009d5c5ad3697d61189a05b5d5b8e251efe9a73f05e8
+DT-MOD-002.07	`genel` üyeyi açar.	kabul	DT-MOD-002#1	74537a057c4602cf6643be9aacbed81ebc065d6f27622c304309404b07c6a6b0
+DT-MOD-002.08	`özellik` her zaman açıktır.	kabul	-	36b4672d6eef077cd79e745e336d8c5c7c449db4fc1dceed9a1d009ccc1c1840
+DT-MOD-002.09	`genel kullan` yeniden yayımlar; `::*` bunları da getirir.	kabul	-	5bef58454e2e086c51d38cdd800b17423e6362e7a50959c41f4bc8e6644a1b0e
+DT-MOD-002.10	Özel alan dışarıda okunamaz, yazılamaz veya kurulamaz.	ret	k338552682	342c1491112381649c7fa0c204cc2144fed88987f2c07e4c7584f4fb70ffca7b
+DT-MOD-002.11	`dışa` üst öğe sarmalayıcısıdır.	kabul	-	1ab1cd5133bed32ea5f2000d5d9d9c36915433e333e691f4e795e8e10419aeca
+DT-MOD-002.12	Arama sırası içe aktaran dizin, çalışma dizini, kütüphane dizinidir.	kabul	-	b3eb87e4ae1a064d578ead95e138efb32f15a6ab9f3377432ad6ca0d5ea642ac
+DT-MOD-002.13	Aynı dosya farklı yollardan tek modül sayılır.	kabul	-	63521c6227b7b4951beea22ef74651bc909e7b25c3cfb70acb04899b7066b22a
+DT-MOD-002.14	Aynı modül adına farklı dosyalar T046 verir.	ret	k1280831390	46860eb61348bae8b2842338ea9aa7124a2d30a7267b62d0d514b3542cc73880
+DT-MOD-002.15	Giriş dosyasını kendi modülü yükleyemez.	ret	-	ba71722c7cef90758890ff5727cbaa8e837847f7d0729c1a34a90df8fb6387e7
+DT-MOD-002.16	Gizlilik sınırı dosyadır.	kabul	DT-MOD-003#2	4c583cbd098bda5b1edd155d9338b2ae8030eaf0a15d2c5f74ca2e3c9e9fa153
+DT-MOD-002.17	İç modülün özel üyesi yalnız aynı dosyada açıktır.	ret	-	1b7f1ea18c71875f98db63c9dea01dda7d9d363bd060b044ae738543b676b755
+DT-MOD-002.18	Özel tipin adı dışarıda hiçbir biçimde yazılamaz.	ret	k410139525	ebcf93f40a033f11dae8b02e42ace94235dbe9407a53ab43dcc1ac2c16cf941f
+DT-MOD-002.19	Özel tipli değer adı verilmeden kullanılabilir.	kabul	-	bd25141d261e212441fa595f20156003a2505764c70d1bffb00153e6d441a53a
+DT-MOD-002.20	Varyant deseni çeşit ve isteğe bağlı modül yolu taşır.	kabul	DT-MOD-002#2	ce09b2c6bf015dd882266a5b198dfd7252f3b19383ed08317841f0f132addf6b
+DT-MOD-002.21	Yolun modülü yoksa T016, üyesi yoksa T002, çeşidi özelse T041 verilir.	ret	-	e667863db6285613ac841c1883a6095a7b33598c230397c39f8cd16d814d600b
+DT-MOD-002.22	Yol sınanan değerin çeşidini göstermelidir (T001).	ret	-	085ae19fd8eb7060cd1c27f3098dc010e5259b703f5019ea8719e699d60df73e
+DT-MOD-002.23	Yapı deseni de yolla yazılır: `modül::Yapı { alan }`.	kabul	-	968c1cf261f3bdff60022ab1c5706797ffe07b34f24cf823608b39622a54c025
+DT-MOD-002.24	Ayrı modüllerdeki aynı adlı yapı, çeşit ve özellikler ayrı tiplerdir.	ret	-	ba7a9cfeea74de6036ac11a10fe522fcf5c5ecd5b6862b0222bf8520f65caae6
+DT-MOD-002.25	Alım yerel kapsamdadır, çifte bağlama T024 verir.	ret	k1768129008	387b32cfc49d583a2cf7ed4d720b93ece11307fdc7f53e491fc9403dabfc460f
+DT-MOD-002.26	İç modülün alımı dışarıdan görünmez.	kabul	DT-MOD-002#4,DT-MOD-002#5	e22f18dc9212becdff7bad90d530aacfb61022cc15519aa301b624acd1c388e6
+DT-MOD-002.27	Düz `kullan` iç modüle üye katmaz: `ic::ad` yolunu yalnız `genel kullan` açar.	ret	-	4fde44395ad0b90dd3642adeaa4f10c7c4735758069e6232ff6ac0e13c86796e
+DT-MOD-003.01	Seçili alımda ad doğrudan çağrılabilir.	kabul	DT-MOD-003#1	d80d88dde41a16911d248979a24e4007d1df578b255d408496eca1784c8c65b3
+DT-MOD-003.02	Modülün kendi içinde kullanılan özel işlev, nitelikli çağrıda da dışarıya kapalıdır.	ret	DT-MOD-003#2	dc00e8068e4d7d689eb5d22e3d2cdb6ed0316c2b433cff29c59cdb40debbe825
+DT-MOD-003.03	`genel kullan` için seçili liste veya yıldız gerekir.	ret	-	90d492e16fc21c6b70b68e8735e3b467670cdfc8f593b53f0de5c25655eca621
+DT-BEL-001.01	Skaler argüman değeri kopyalar.	çalışma sonucu	-	031827306942ddf86d12ee3cc1cc1560a4d3d0ca57297a12bf6f468c1961ef42
+DT-BEL-001.02	`&T` okuma, `&değişken T` değiştirme için aynı yere başvurur.	kabul	DT-BEL-001#2	0d21e36792456b6b916a9b6e337539672901a252ec5f37505082be7acce9467d
+DT-BEL-001.03	`&Dizi<T>` üzerinden `dizi_ekle`, `dizi_yaz` ve `dizi_kapasite_ayarla` da yazmadır (T022).	ret	-	158dd614e8aaa5cc7306a1714b2e4598034c15f7ff2ab9713a8173aaf8e4f548
+DT-BEL-001.04	`*` başvuruyu açar.	çalışma sonucu	DT-BEL-001#5	d951428961acbb2563306bfe87623e0ce92cd13f4ab69057ef4bf29e9f84eea9
+DT-BEL-001.05	Değişebilir başvuru alan ve dizi yazmaya izin verir.	çalışma sonucu	DT-BEL-001#1,DT-BEL-001#2	248e503ad3852ba785ce1453ba61dda2bd20cbef80c14a65e0e511c92ebcc419
+DT-BEL-001.06	Gösterilen yerin tamamını değiştiren `*r = v` `güvensiz` blok ister (T022).	ret	DT-BEL-001#2,DT-BEL-001#3	bf0bca21a3038fb374640cbddcf06509b1a9e1ea6bc7613f4a03d5d75fbcad40
+DT-BEL-001.07	Dinamik dizi başlığını geçirmek elemanların derin kopyasını oluşturmaz.	çalışma sonucu	-	efedd0bef89f91c890b386080806d601a2c28ff0710ed978b151a17d593e5ecc
+DT-BEL-001.08	Bölge, birlikte bırakılan tahsisleri toplar.	üretim	-	11f81655e4890ef7783887c4537bbb412485e9cd6ca2d9b8bf81f50043a01062
+DT-BEL-001.09	İşlevden kaçan değerin verisi yaşamalıdır.	üretim	-	97708b959c350a5f79cfdf76fa1d44d5259d7748d21f8b5b82bf8bc762eb9f4e
+DT-BEL-001.10	Yerel hücrenin ve geçici değerin adresi döndürülemez.	ret	DT-BEL-001#4,DT-BEL-001#6	f53776cb8036abb261109d96b1fd850b30a611fdfd8bbabe69d51710caf6b9e4
+DT-BEL-001.11	`&x`, `&x.alan`, `&*p` ve ham işaretçide `&q[i]` yerin kendisini gösterir.	çalışma sonucu	-	8d6af9ebec7021f4550bfeb16c9e5bbdb3e6974291cca19491c2f680fe0e68c9
+DT-BEL-001.12	Dizi öğesine başvuru büyümeden önceki değeri korur.	çalışma sonucu	DT-BEL-001#5	15dca3183d7cfb0eb850c41d5d5b8eb916325569db8493ab63443d3ce58f1268
+DT-BEL-001.13	`&d[i].alan` ve `&f().alan` da kopyadır.	çalışma sonucu	-	82485aa5fd90a68b7f84210cff6af1e71cb29081f5458b474925c13482560b9c
+DT-BEL-001.14	Kopya geçici değerdir: alındığı blokla birlikte ölür, adresi bloğun dışına çıkamaz (G006).	ret	DT-BEL-001#6	d81cc3384816148e839de252df595fc000b4c539cd089eeaecc28d71260c55a1
+DT-BEL-001.15	`&değişken d[i]` yoktur (T022); öğeyi değiştirmek için `d[i] = v` yazılır.	ret	-	b7d788bc26d22e0eda9b52e275364b113f45d5b7af1faaca734a11a82fc8a3f9
+DT-BEL-001.16	Kapanış, kendi parametresinden gelen başvuruyu dışarıdaki bir kaba koyamaz (G006).	ret	-	a79ab0e171ecee9b92f40eb32380356d807fe4fa42698918d1e172414e04a8c3
+DT-BEL-001.17	Bölge ataması ve gerektiğinde verinin üst bölgeye taşınması derleyiciye aittir.	üretim	-	af1607ddacb073964fe4b74929650a4c87301c1da305ea60d648cf7b34c895fa
+DT-BEL-001.18	`bölge` ayrılmış bir sözcüktür.	üretim	token	419e8845da2681cce04092aae57cdaf455afaedeb9ebd94c5209cca7597acbec
+DT-BEL-002.01	Bir lineer bağlama her çıkış yolunda bir kez tüketilir.	ret	DT-BEL-006#1	a4382a309786a34c0bf38a930b2139ff7d429622677dab20c684067646e047d4
+DT-BEL-002.02	`kullan` iç değeri alır.	çalışma sonucu	DT-BEL-002#1	ddeb077800e4f4d28443c5edf0589df5812076d28308ec86766e45b9ff55a241
+DT-BEL-002.03	`imha` değeri bırakır.	kabul	DT-BEL-006#1	f37138d313d01ff373539ab17c26bf537738db0827f69ded42a4b58a2b87ace7
+DT-BEL-002.04	Taşıma eski adı geçersiz kılar; eski adın alanı okunamaz, metodu çağrılamaz (L002).	ret	DT-BEL-002#2	294fb23047b3659c87f6575f93a1ff081a1230fc513eea0183e910e9f9c041a1
+DT-BEL-002.05	Ada bağlanmayan lineer değerin yalnız bir parçasını okumak onu düşürür (L001).	ret	-	f75811e6971a1fcad625ac4f96cce3cee7900b08eb2d940730bb58a3e9b4ce2e
+DT-BEL-002.06	Dış bağlama döngü içinde tüketilemez.	ret	-	043d200840d7b6d9a776ff406b4cf207ccbef92348424f5002e8638e37b4cd27
+DT-BEL-002.07	`yapı tekkez` yapının kendisini lineer yapar.	kabul	k754259273	e82e5c7f3cbc12b728175ae64ff145aae1d3de713efdc49741e0137a7a3c478e
+DT-BEL-002.08	Lineer öğe diziye konamaz.	ret	-	11bff5bc73867e4362e4da3b646319582bce733df2731dd22536b08275066544
+DT-BEL-002.09	Lineer alan için `yapı tekkez` gerekir.	ret	k1397558988	45152ce5c1fcb46d2e5554d2389fcaf47eb129201e5e764d0c84077a2aac3836
+DT-BEL-003.01	Yetki kaynak türünü taşır ve lineerdir.	kabul	DT-BEL-003#3	87ddcb8965e4784d503dd5a87d25218c4c5246130d980c7b3f9285d526862c29
+DT-BEL-003.02	Kaynak numarası sabittir.	ret	-	e1572ffa1447bb6a298a0f476293614cb50d3f65466ddac40b4658d97808b254
+DT-BEL-003.03	Kaynak numaraları sırasıyla Dosya, Soket, Bellek, Donanim, OTP_Anahtar ve MMIO’dur.	kabul	DT-BEL-003#1	4f0ce8fc62b74eac1551735a62548e3ef57f20e549f314adbf415f24217fc7f5
+DT-BEL-003.04	İkinci argüman izin bitlerini taşır.	kabul	DT-BEL-003#2	cc3679da5329fce17aafc79a4b8dfde40aad2f093db20de2e2064cc6773d9e5a
+DT-BEL-003.05	Ödünç alınan yetki kaçamaz veya tüketilemez.	ret	-	e029990dba5c6a54e1d8cf309cd86b69a405e43218440228594cb86e24da012d
+DT-BEL-003.06	`delege(y, izin)` alt yetki verir; alt yetki üstünde olmayan izni taşımaz.	çalışma sonucu	-	8c9c2c9b0bf5e2a646b27f6148c39b91e73c72ba61fac5eb1093f59b82e6a604
+DT-BEL-003.07	Aşan sabit izin CP004 verir, dinamik izin maskelenir.	ret	DT-BEL-003#2	bd1903a403fa3facd92f89b3f1b1e6e1694aab9623e4c0459384da83db6a1ab0
+DT-BEL-003.08	`geri_al(y)` yetkiyi tüketir; `imha(y)` da tüketir ama yetkiyi iptal etmez, yalnız bırakır.	kabul	DT-BEL-003#1	7c46244d3856fbcd3ef91b42d3ed0019ab48eb91913aae1054841a88eca6d251
+DT-BEL-003.09	`bölge_al` bellek yetkisi, öğe sayısı ve beklenen ham işaretçi tipi ister.	kabul	DT-BEL-003#1	c524e9ddf9313fea44ec1379951d5461bccb4602000dae977a9df33eda361c4e
+DT-BEL-004.01	Ham adres işlemleri, assembly ve küresel erişim güvensiz blok ister.	ret	DT-BEL-004#3	e7eb32978042a8627c63a0d32da7ca20a0b52ad64967714c2cce0db0d758d5c9
+DT-BEL-004.02	Adresin ömrü, hizası ve erişim sınırı çağıranın sorumluluğundadır.	kabul	-	28f641343539108f5f1a942eb303fe555b75b2fd53b0603f24709a000982e497
+DT-BEL-004.03	Küresel değişken skaler veya ham işaretçi taşır; `metin` olamaz (E011).	ret	DT-BEL-004#2	efd521a13a259b3a7d0f3a2c4cb0fb010be4d2eb129ff19681078b5581d6b3b7
+DT-BEL-004.04	Başlangıcı kendi tipinde bir literaldir, sayının önünde `-` olabilir (E012).	ret	DT-BEL-004#1,k1026134942	afa536431085913a2ac991c2a8ee5f6e583c729a2502bb295b87ee4a0bae29c6
+DT-BEL-004.05	Ham işaretçinin tek başlangıcı `boş`tur (0 adresi).	kabul	DT-BEL-004#1	b0db8dca0e99f3b8cbc92ebe2baa5e7ab9be585623fd8cf69e7c5880cd821390
+DT-BEL-004.06	Modül küreseli özeldir, dışarıdan ancak işlevle erişilir.	ret	-	162637f022500657543d852a3fa09a7eb3d8d4b318a951f37fe1fe5617503dc5
+DT-BEL-004.07	`çıplak` işlevin çağrıları çıplak veya dış işlevlerle sınırlıdır.	ret	-	b07559e9395de8c47beada8f4c3bdd053efb206852ee45712852441c12d06a5c
+DT-BEL-005.01	Yığın dizisinden indisle okuma yapılabilir.	çalışma sonucu	-	87c9b7618834e236a0ee5fe1b9dae0a8e39eb05b607ad07a1a705afa9e9d6f49
+DT-BEL-005.02	Başlığı parametre olarak alan işleve geçirilecek dizi `Dizi<T>` olarak bildirilir.	kabul	DT-BEL-005#1,DT-BEL-005#2	1ea3a52c0ee6cd6ac1025745bbada13434a12be65c958578cf60ff3fb6ae0ec3
+DT-BEL-006.01	Her çıkış yolunda tüketilmesi gereken bir değer bırakılamaz.	ret	DT-BEL-006#1,DT-BEL-006#2	d751b447b9544d48e266775fb80ed122b23f034740d3d7739477d6600fa3e8d0
+DT-BEL-006.02	Bir dalda iptal, diğerinde açma da bu şartı sağlar.	kabul	DT-BEL-006#1	7f1a0d403346c161763398f8e587b1bc5fab2bac9f4deb33bd8ca9f9604e9900
+DT-BEL-006.03	Döngüde bağlanan değer her tur sonunda tüketilmelidir.	ret	DT-BEL-006#3	d78f2cba0885c9d4719c21217236274e0dd73079fb3d4d659f2f0bce364d2b9f
+DT-BEL-007.01	Bir yerelin adresi, ömrü boyunca aynı tip üzerinden `güvensiz` içinde okunabilir.	çalışma sonucu	DT-BEL-007#1	f83601e821b2967f4370e4917cfe5c8532a70e350540459a04de38191b04ac7c
+DT-BEL-007.02	Ham adresi bu blok dışında açmak G001 verir.	ret	DT-BEL-007#2	c66381672277f68c3d7e7c3fa0dee70e5862828e53acc309a77bdece14a6334f
+DT-ES-001.01	Başlatma sonucu başarıda bir görev, hatada metin taşır.	kabul	DT-ES-001#1	cc40ceae76d519e9dd40ca813c8c9148e0ed455711af9d87cc8119387fb33010
+DT-ES-001.02	Birleştirme görevin bitmesini bekler.	çalışma sonucu	DT-ES-001#1	2226e3633fa084659d956ebed1ab5bf94c60920df76ae313c8e1e183c71516a8
+DT-ES-001.03	Sayılar kopyalanır.	çalışma sonucu	-	06cf709f2b76c6619f19406acf06482e0d54e4e092ca0d8313790e72d2fc4de4
+DT-ES-001.04	Yakalanan değişebilir dizi görev sürerken yalnız görevindir.	kabul	-	17b6fa052bd0a20bd467f1a6ab7e29575eb3dedbb81fc3ca06bdf011d3b2ab28
+DT-ES-001.05	Görev sürerken diziye dolaylı erişim de L002 verir.	ret	-	1430ab356aaf4fa91275c5e9b11cd4a5a86fb057f4d3940886a557f4953f30ee
+DT-ES-001.06	Aynı dizi iki parametreden biriyle taşınamaz.	ret	-	860121880a2c2cf91b70732cb801e182e6f50171487cc8e22f2d25cff573e3aa
+DT-ES-001.07	Görev birleştirilince dizi geri gelir.	çalışma sonucu	-	b490de8483e0a3964909943c89c68d0f6fdc1aca9f7523a3acb3a25b5c2ae046
+DT-ES-001.08	Kanala gönderilen dizi geri gelmez.	ret	-	82aa2cacde7af1c6d26e85205723835a9fe9df9568ba589a3bd9e884e452e27e
+DT-ES-001.09	Görev kapanışı veya kanal öğesi dolaylı da başvuru taşıyamaz.	ret	-	b6b35ce7a0fc837444ce79d30010efd86dfd4c600415ee2b5e047b360ffab12f
+DT-ES-001.10	Ada yeni bir dizi atanınca ad yeniden kullanılabilir.	kabul	-	7958f6a6f5fdb8587b2850bf5ed681c752ed57e8732675cb32e986214a03aef5
+DT-ES-001.11	Kanal paylaşılan bir kuyruğa erişir.	çalışma sonucu	DT-ES-001#1	ac19a7e9a61649e27781bd82ea9e50681979c3439954fcd6b016fbfda598e7f8
+DT-ES-001.12	Gönderme yer, alma öğe bekler.	çalışma sonucu	-	36798f942dbe77dfb8640c2c3a04da49b450ce67aa116e712f8d8315c5754c85
+DT-ES-001.13	Kapasite 0 ya da eksiyse kuyruk 16 öğe alır.	çalışma sonucu	-	4bcefe70dc0460b703bbd1425b8b9aff779280187f13c10e08ff5c8fa4e958f8
+DT-ES-001.14	Öğe tipi `kanal_oluştur`un kullanıldığı yerden gelir; tip veren yer yoksa DRF006.	ret	k1108206344	3589027e9bfbc4653d75720c28497dca2d9e2555b4d3abd65b29ef9fabad2691
+DT-ES-001.15	Yönlü uçların sınırları DT-ES-004’te açıklanır.	üretim	DT-ES-004#2	717db05a25cb868d3d03973416490f696290f6eaa71b5b999ea2ce1044c24d50
+DT-ES-001.16	Görev ve kanal tamsayı, mantıksal, karakter, metin, yüksüz çeşit, dizi taşır.	kabul	DT-ES-001#1	60b60573878bcc252f413933f12756fc0c92eb49c852719e34de4bd4f51cdc3b
+DT-ES-001.17	Taşınamayan sonuç DRF001, kanal öğesi DRF006 verir.	ret	DT-ES-001#2,k1691285128	450190dc901bed5e930b12f5dd7c3f932e4c7500e033cbb7129c8e2883757eb9
+DT-ES-002.01	Sarıcı tamsayı ve mantıksal işlemlerde etiketi taşır.	kabul	DT-ES-002#1	c4bd42bbbf22a1e20edfa8d438def6982f4a0cbe7dc2aa35f2b2bb719f628ae7
+DT-ES-002.02	Etiketli değer doğrudan dal koşulu, dizi indisi veya kaydırma miktarı olamaz.	ret	DT-ES-005#2	b04d6b1406d2df2e7b8e025913c4b3d4828d078d64549216bb56fa2a1b5d6094
+DT-ES-002.03	Bölme ve kalan yasaktır.	ret	DT-ES-002#2	1c195b837056daee2617878f1b6f535c96e17ccbb90c69358e6a84dfc0eb06a8
+DT-ES-002.04	Normal değeri açıkça `ifşa` ile al.	çalışma sonucu	DT-ES-002#1	8aebc5b94b1de53f3542b3fec5c5f4593288d14e0af4029d4058276fa4507d12
+DT-ES-002.05	Etiket kendiliğinden düşmez, argüman ve boyut da denetlenir.	ret	k292656682	2bba5b4c36fca47c4b67bc12206b0b6147ef97a00bcfbcb27fa390d4a3dd344e
+DT-ES-002.06	Bu kurallar kaynak düzeyinde denetlenir.	ret	DT-ES-002#2	92dc14688745eca8ae25f6617022b34dfbb66873b9f507179c35518395f0f024
+DT-ES-003.01	Niteleyici işlevin en kötü durum maliyetinin hesaplanmasını ister.	üretim	-	439b9c5a5535535dd79e38346e69d07b61b8095d1c28b724c1213abdd3de9a78
+DT-ES-003.02	Dinamik tahsis, döngü, özyineleme ve sıradan işlev çağrısı reddedilir.	ret	DT-ES-003#2	1944a47cfba5625021f59e7590c51380c5aec535ebbf5e7169bcf5a8f4901a71
+DT-ES-003.03	Yerel çağrı, metin karşılaştırması ve tahsisli sabit gerçek zamanda reddedilir.	ret	-	0f4ff097594b41683d6dff4362930ff52bfadafe323e99a2e47d212908c4800d
+DT-ES-003.04	İç assembly için çevrim maliyeti gerekir.	ret	-	5289cab83612b3067152a3d00c21a1f1b0de6a059c0c5e53a92fa7ebe6f16771
+DT-ES-003.05	Hesap hedefe bağlıdır.	üretim	-	e42cf4541e5660a784c043a0f0d3aca8737b2c55749711fefec9196d23662d0a
+DT-ES-003.06	Bir işlemcide geçen duvar saatini belirtmez.	üretim	-	a2aac9a4514a008aabe85457a4fed5948b0e011ece20331feae1a8afb276a295
+DT-ES-004.01	Kanal uçları `gönderen(k)` ve `alan(k)` çağrılarıyla seçilir.	kabul	DT-ES-004#1	9e85a99535745bedab7e67046a2a14b2e44d70a18ddd2ee18e557fe300f21ca6
+DT-ES-004.02	Kanal doğrudan uç tipindeki parametreye uydurulmaz.	ret	-	a40d4c624017c62a7d82c38231bbb763fcf13eb675293e005aed56bd0cbd281a
+DT-ES-004.03	Ters yönlü kanal işlemi her bağlamda DRF007 verir.	ret	DT-ES-004#2,DT-ES-004#3	9d56f55b818198a29817d7ea07971e2f89e7c982a97aca58c3f35807b1225dbf
+DT-ES-005.01	Etiketli tamsayıları karşılaştırma etiketli bir mantıksal sonuç verir.	kabul	DT-ES-005#1	0c69f5a48e0351282a5b670eb2a7f9f3a8c9d9d33f65b0144442515ad11c58b5
+DT-ES-005.02	Açıklanmamış sonucu `eğer` koşulu kullanamaz.	ret	DT-ES-005#2	865cb0c3877cefd2a5b96892115b9d7dda2bd8a47ec0df9262c674515f6c4a97
+DT-ES-006.01	Gerçek zaman koşulu çağrılan işleve de taşınır.	kabul	DT-ES-006#1	ac2bedc13845f1fa736f96757db67404ebaa52be87585aa6cd0b5092339ba60e
+DT-ES-006.02	Döngüsüz bir yardımcı bile sıradan işlev olarak bildirilirse RT004 verilir.	ret	DT-ES-006#2	10eff5b568b4df25af9301a7e4c4da15c0d221710671dd26a73356f46d44b341
+DT-CAL-001.01	Tamsayı toplama, çıkarma ve çarpma genişlikte sarar.	çalışma sonucu	DT-CAL-001#1	e825f15e8d26a72441dd36b3242f38061e0bf54e7e1348dd4b45da5a803e0a64
+DT-CAL-001.02	Temsil edilebilen işaretli bölüm sıfıra doğru kesilir.	çalışma sonucu	DT-CAL-001#1	0cc8a76769e11ce04b62ba0b7ee03be895db6777616eec92d8e84b62373b0441
+DT-CAL-001.03	Kalan bölünenin işaretini izler.	çalışma sonucu	DT-CAL-001#1	49d26d136e2b5b4662d5ed200b19b7fc6fb403f8c7f70cdf3b6c003289a27394
+DT-CAL-001.04	Tamsayı bölme ve kalanda sıfır bölen paniğe yol açar.	panik	-	da2dfc54cbaf6d8846a944df5c533167a0c7e0dd9af651d0c29fe8a30a34abff
+DT-CAL-001.05	Negatif veya genişliğe erişen kaydırma panikler.	panik	-	ad049ce6b5714465bd1a60efe8b6b30edfd5c39488168a103a1a0b04b30d0eab
+DT-CAL-001.06	Kaydırma sonucunun tipi sol işlenenin tipidir; `>>` sol işlenen işaretliyse işareti korur.	çalışma sonucu	DT-CAL-001#1	dd578516c1701c4fd0dd19e31b3b9b4a04b37f8cbc21d859bf069a35c22e3103
+DT-CAL-001.07	Farklı tipte kaydırma miktarı daraltılmadan sınanır.	çalışma sonucu	DT-CAL-001#1	7d1a769757e308185c6b5cba5682de0fa2dda7eb8395a98de0fdce8929783b6d
+DT-CAL-001.08	Soldaki yalın literal kaydırma miktarının tipini alır.	kabul	-	2df926216730f1463ac891fac6525a0904a68dfdf856b7fc4b20386500b50fcc
+DT-CAL-001.09	Bit işleçleri tamsayı ister.	ret	DT-CAL-001#2	f0a580803e89c0d3845bfbdc1e82ad002ff36a593b377086c8164bce5c2f41a3
+DT-CAL-001.10	`main` sonucu konak çıkış kodudur.	çalışma sonucu	DT-CAL-001#1	a28e777a52201b42ee227092f465bf939600fb0e0695696d8d711afabaad5367
+DT-CAL-001.11	Sıfır başarıyı bildirir.	çalışma sonucu	DT-CAL-002#1	6bbeea0ace363c5ecb9b6e01506092810a71b6a3c786aa7a6044891b51db4814
+DT-CAL-002.01	Dizide geçerli indisler sıfır ile uzunluğun bir eksiği arasındadır.	çalışma sonucu	DT-CAL-002#1	ff5d6e5bfc1252e41bd9052249a57560a477cd6765b1042e627acb4a6eee6d3d
+DT-CAL-002.02	İndis tamsayı olmalıdır.	ret	DT-CAL-002#2	6ba111056f27746b40cdeee6e3b0697a6154bdfc9ca7f85812b4233e2c5aa73d
+DT-CAL-002.03	Denetimli erişimde sınır aşılırsa yürütme durur.	panik	-	0e0e1da70b2b5927fb106cf9ce9497b5f2de557c39e17de81298eec32f42807b
+DT-CAL-002.04	Güvensiz blokta yığın denetimine güvenilmez.	kabul	-	c6e624cc2ff8133b838cb4032ff6de6e75ecfd9b666d7269187ff978c674703e
+DT-CAL-002.05	[Panik tablosu](panik.md) konak ve yalın makine davranışını ayırır.	kabul	-	4da4b2a53f221fc7706e402a3446b161be4411bffb86eb327b7dc3a8a7142274
+DT-YER-001.01	[İmza dizini](yerlesik.md) normal işlevlerle ayrılmış işlemleri ayırır.	üretim	imza	2e94001ec04d70a2d694186effe5fc1f7ca28865f396d9f09e1ecce44c44d77a
+DT-YER-001.02	Sembol tablosundaki işlevler dış kapsamda bulunur.	kabul	DT-YER-001#1	7f3a1d1806dec0f5918b1bde02a735119f2201cd3f756a367df375074ff598ca
+DT-YER-001.03	Ayrılmış işlem yeniden tanımlanamaz veya çağrıda gölgelenemez.	ret	DT-YER-001#2	5d38db44fb3aa7bdb97182f457a2affa42bf0793a20c3ae74351c67100f8dac7
+DT-YER-001.04	[Tanı dizini](tani.md) iki derleyicinin iletilerini ilgili kurala bağlar.	üretim	tani	584e728e30d766ac15c6bf9b62da4150ae25a97e642132f0be4dc8f2ac148b2d
+DT-YER-001.05	`--check` başarıda 0, kaynak hatasında 1 döner.	çalışma sonucu	check	f243cfd3858fa41b45cea3f17e05e3f4f4f552f25166ba59e862b4ec8250948c
+DT-YER-001.06	`--checkdump` çıktısı kod, satır ve sütun verir.	çalışma sonucu	dump	0ccc6b83868e90e80bcbae1cbe242524a909571aa0aba99b6726cd3caefe5dbb
+DT-YER-002.01	Normal yerleşiklerde argüman sayısı ve tipler kayıtlı imzaya uyar.	ret	DT-YER-002#2	a2f5288bc8c98edb02c45ae792c5c7734a0a6cb4e2f548cee021b6554ed65587
+DT-YER-002.02	`metin_uzunluk` sonlandırıcıdan önceki bayt sayısını döndürür.	çalışma sonucu	DT-YER-002#1	2c17ce8075272361d5ff32571a3cb2a8aa40340bec3e1784b41832659971194d
+DT-YER-003.01	Kilit, semafor, bariyer, soket ve dosya tutamaçları ayrıdır.	kabul	DT-YER-003#1,DT-YER-003#3	e28d6dec65023935a4099dcb3f3411eace65bbf404339c001cb4422916959009
+DT-YER-003.02	Tutamaçta literal, alan, dönüşüm, eşitlik veya metin uyumu yoktur.	ret	DT-YER-003#2	ddb09670003d0e7b562623a9cdb2745e4a18f8dbbc1c206ff3c46acde500702e
+DT-YER-003.03	Kopyalanabilir, yapıda ve dizide durabilir.	kabul	DT-YER-003#1	716cf24999bc0d9e512ef73b933a5a43e20e2640437304da47ec23cb6bf02823
+DT-YER-003.04	Temel tip adları yapı veya çeşit adı olamaz.	ret	DT-YER-003#4	ec7b0c4580850976f1dda03f662286a4503adcc557f3b54b8189dfe2894e9969
+DT-YER-003.05	Kapatma tüm tutamaç kopyalarını kalıcı olarak geçersiz kılar.	panik	-	c5b7de44065c0f3efd93c2fff5663dfa6c9a93a882fa07027658aa99226994df
+DT-YER-003.06	Kapalı tutamaç kullanımı ve meşgul nesneyi yok etme panikler.	panik	-	7f6d0fd3505c67d2a4796b57796dc71bd99f35e8185bd62da6db3e67318d96ca
+DT-YER-003.07	`dosya_gecerli` ve `soket_gecerli` kapalı tutamaçta yanlış verir.	çalışma sonucu	-	88e8f1633c33d3f5ace410adf1d9bed100dd7c2747ed2f4c14435ce278eea9c5
+DT-YER-003.08	Açılamayan dosyanın tutamacında okuma -2, yazma 0 döner (`dosya_parca_yaz` -1), kapatma etkisizdir.	çalışma sonucu	DT-YER-003#1	c2ca400b529bded02bbc69baecc421d19d326f1119cd8de5dfe80432082adc8e
+DT-YER-003.09	Okunamayan dosyanın metnini `metin_gecerli` ayırır.	çalışma sonucu	DT-YER-003#1	5799047f07923b7bf397bd54d5b061638e67882487ba97447747fa54a87d390c
