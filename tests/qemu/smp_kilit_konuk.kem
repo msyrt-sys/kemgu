@@ -56,7 +56,8 @@ popq $0"# çıktı("=r",&r) bozulan("~{memory}") } }
 çıplak işlev kem_smp_acilis_deneyi(no:tam32) {
     eğer no!=0 {
         değişken p:tam64=smp_kilit_alan_oku();
-        iken p==0 { p=smp_kilit_alan_oku(); }
+        // AP saati kurulu, kesmeler açık. Alan yayımlanana dek biletimiz yok.
+        iken p==0 { smp_kilit_tik_bekle(); p=smp_kilit_alan_oku(); }
         güvensiz { smp_kilit_deney_say(p,no); } ver;
     }
     değişken n:tam32=smp_cevrimici_say();
@@ -87,7 +88,8 @@ popq $0"# çıktı("=r",&r) bozulan("~{memory}") } }
     smp_kilit_birak(p);
     değişken j:tam32=1;
     iken j<n {
-        iken kem_mmio_oku64(p+256+(j olarak tam64)*64)==0 { }
+        // Dolu kilit deneyi bitti. Başlangıç işaretini yalnız BSP yazabilir.
+        iken kem_mmio_oku64(p+256+(j olarak tam64)*64)==0 { smp_kilit_tik_bekle(); }
         j=j+1;
     }
     kem_mmio_yaz64(p+144,1);

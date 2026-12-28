@@ -33,7 +33,8 @@ işlev main() -> tam32 {
     uart_satir("ARM TOKEN BAS");
     kem_preempt_ac();
     değişken bas: tam64=kgic_sayac();
-    iken kg_oku64(KG_OLU+t*8)==0 ve kgic_sayac()-bas<5*kz_cntfrq() { }
+    // Açık periyodik zamanlayıcı EL0 görevini çalıştırır ve bekleyeni uyandırır.
+    iken kg_oku64(KG_OLU+t*8)==0 ve kgic_sayac()-bas<5*kz_cntfrq() { kbk_wfi(); }
     // Süre ve frekans yalnız bu deneyin sonuç alanında, dönüş kodundan sonra.
     kg_yaz64(pa+40,kgic_sayac()-bas);
     kg_yaz64(pa+48,kz_cntfrq());
