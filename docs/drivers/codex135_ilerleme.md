@@ -26,3 +26,22 @@ Tam takım, uzaktaki koşucular ve fiziksel makine kapsam dışında.
   9. işinde otomatik açılışın da kullanıcı tercihi sanıldığını kaydedilen
   karede PSF ile doğruladım. Kaydı elle yapılan değişikliklerle sınırladım.
 - Seçili takım 13 hedef seçti. A'daki iki tablo yenilenene kadar rc=2.
+
+## C • Çizim
+
+- x86_64 eşliğinde 18. terminalde seri hat bellek tükenmesi bildirdi.
+  Geçmişi ilk tuşa ertelemek tek başına yetmedi. Üç hücre dizisini
+  bilinen boyda ayırıp 32×8 başlangıç görünümünü aynı tamponlara
+  kurduktan sonra klavye ve fareyle 18 pencere açılıp kapandı.
+- Konsol ve sınır testleri geçti. İlk sabotajda boş hücre yerine 33
+  yazılması boyut değişince silindi. İlk durum da sınanınca iki
+  derleyicide sağlam 0, sabotaj 9 döndü. 127'nin 24. işinde End sonrası
+  imleç için ayrılan son hücreyi saydım ve x=848 konumunu PSF ile doğruladım.
+- 23.06 TSİ, ARM64 KVM, 1280×800. `olc_masa135` geçti. 22 olayın
+  tam RGB kareleri birebir aynı. Piksel ve glif dökümü
+  [bulgularda](codex135_bulgular.md). 100 kez aynı oturumda açma,
+  metni değiştirme, Ctrl+S ve Alt+F4 denendi. Kirli bayrağı ve kayıt
+  iletisi her turda, FAT içeriği ve yapısı çıkışta denetlendi.
+  İlk ve son tur 2.095.616 piksel, 311 glif. Artış iki ölçüde de %0.
+- Seçici ön denetimi bayat sürücü haritası yüzünden tam takımı seçti.
+  Paralel koşum kuralı nedeniyle bu çağrı yürütülmedi.
