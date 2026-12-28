@@ -5241,3 +5241,92 @@ işlev av_elf_imlec(p: tam64,gen: tam64) {
         vblk_y32(a,vblk_o32(a)^16777215); i=i+1;
     }
 }
+
+// Hedef 131. Konuk derleyicinin kendi metin girişleriyle çakışmaması
+// için bu dört ABI adı yalnız çekirdeğin birleştirme biriminde tanımlı.
+çıplak işlev kdl_metin_baslar(s: *tam8, onek: *tam8) -> mantıksal {
+    ver kem_metin_ara(s, onek, 1);
+}
+çıplak işlev kdl_metin_icerir(s: *tam8, aranan: *tam8) -> mantıksal {
+    ver kem_metin_ara(s, aranan, 0);
+}
+çıplak işlev kdl_metin_tam(s: *tam8) -> tam64 {
+    ver kem_metin_sayi(s, yanlış);
+}
+çıplak işlev kdl_metin_yer_degistir(s: *tam8, eski: *tam8, yeni: *tam8) -> *tam8 {
+    ver kdl_metin_yer_degistir_r(kdl_global_bolge_al(), s, eski, yeni);
+}
+
+// Aygıt erişimi yalnız çekirdeğe bağlanır. kem_heap.kem'deki 32 bit
+// girişler gibi tek uçucu yük veya saklama, doğal hizalı adres gerektirir.
+çıplak işlev kdl_mmio_oku16(adres: tam64) -> tam16 {
+    değişken p: *tam16 = adres olarak *tam16;
+    ver *p;
+}
+çıplak işlev kdl_mmio_oku64(adres: tam64) -> tam64 {
+    değişken p: *tam64 = adres olarak *tam64;
+    ver *p;
+}
+çıplak işlev kdl_mmio_yaz16(adres: tam64, deger: tam16) {
+    değişken p: *tam16 = adres olarak *tam16;
+    *p = deger;
+}
+çıplak işlev kdl_mmio_yaz64(adres: tam64, deger: tam64) {
+    değişken p: *tam64 = adres olarak *tam64;
+    *p = deger;
+}
+
+çıplak işlev kdl_yaz_bayt(b: tam32) { kem_uart_bayt(b & 255); }
+çıplak işlev kdl_yaz_tam64(n: tam64) {
+    eğer n < 0 {
+        kem_uart_bayt(45);
+        kem_uart_sayi((0 - n) olarak dtam64, 10);
+    } değilse { kem_uart_sayi(n olarak dtam64, 10); }
+}
+// Çekirdeğin tanı akışı ve standart çıktısı aynı seri hatta gider.
+çıplak işlev kdl_yazdir_hata(s: *tam8) { kem_uart_satir(s); }
+
+// x86_64'te bu girişleri kdl_runtime_yazdir_bare.c sağlar.
+çıplak işlev kdl_yazdir_metin(s: *tam8) { kem_uart_satir(s); }
+çıplak işlev kdl_yazdir_satir() { kem_uart_bayt(10); }
+çıplak işlev kdl_yaz_tam(n: tam32) { kdl_yaz_tam64(n olarak tam64); }
+çıplak işlev kdl_yazdir_tam(n: tam32) { kdl_yaz_tam(n); kem_uart_bayt(10); }
+çıplak işlev kdl_yazdir_tam64(n: tam64) { kdl_yaz_tam64(n); kem_uart_bayt(10); }
+çıplak işlev kdl_yazdir_isaretsiz_tam(n: dtam32) {
+    kem_uart_sayi(n olarak dtam64, 10);
+    kem_uart_bayt(10);
+}
+çıplak işlev kdl_yazdir_isaretsiz_tam64(n: dtam64) {
+    kem_uart_sayi(n, 10);
+    kem_uart_bayt(10);
+}
+çıplak işlev kdl_yaz_onaltilik(n: dtam64) {
+    kem_uart_bayt(48); kem_uart_bayt(120);
+    kem_uart_sayi(n, 16);
+}
+çıplak işlev kdl_yazdir_onaltilik(n: dtam64) { kdl_yaz_onaltilik(n); kem_uart_bayt(10); }
+
+// Geçersiz kod noktası U+FFFD olur. NUL geçerli bir çıkış baytıdır.
+çıplak işlev kdl_yaz_karakter(kod: tam32) {
+    eğer kod < 0 veya kod > 1114111 veya (kod >= 55296 ve kod <= 57343) { kod = 65533; }
+    eğer kod < 128 { kem_uart_bayt(kod); ver; }
+    eğer kod < 2048 { kem_uart_bayt(192 | (kod >> 6)); }
+    değilse {
+        eğer kod < 65536 { kem_uart_bayt(224 | (kod >> 12)); }
+        değilse {
+            kem_uart_bayt(240 | (kod >> 18));
+            kem_uart_bayt(128 | ((kod >> 12) & 63));
+        }
+        kem_uart_bayt(128 | ((kod >> 6) & 63));
+    }
+    kem_uart_bayt(128 | (kod & 63));
+}
+çıplak işlev kdl_yazdir_karakter(kod: tam32) { kdl_yaz_karakter(kod); kem_uart_bayt(10); }
+
+// PL011 ve ikincil seri hattın mevcut halkasını kullan. Çekirdekte
+// dosya sonu yoktur, konaktaki fgetc gibi bir bayt gelene kadar bekle.
+çıplak işlev kdl_oku_karakter() -> tam32 {
+    değişken taban: tam64 = kmmu_uart_taban();
+    iken arm_seri_hazir(taban) == yanlış { }
+    ver arm_seri_oku(taban) & 255;
+}

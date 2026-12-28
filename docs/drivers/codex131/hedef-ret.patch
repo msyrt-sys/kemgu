@@ -1,0 +1,35 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -37230,6 +37230,32 @@
+     eğer tip_atla != 0 { ver 0; }   // D-424 `--tip-atla`: yalnız parse kapısı
+     kontrol_program(&değişken pk, kokk);
+     eğer metin_uzunluk(pk.ck_is) > 0 { pk = yeniden_denetle(&değişken pk); }
++    // Yalnız birleşik sistem birimleri. Tek başına derlenen bir modülün
++    // başka nesnelerden hangi simgeleri alacağı burada henüz bilinmez.
++    eğer (dizi_boyut(pk.th_kod) == 0) ve metin_icerir(trp, "-none-") ve
++         (fn_dugum_bul(&değişken pk, "kem_heap_kur") >= 0) {
++        değişken i: tam32 = 0;
++        iken i < dizi_boyut(pk.a_tk) {
++            değişken ad: metin = kd_cagri_adi(&değişken pk, i);
++            değişken simge: metin = builtin_kdl_ad(ad);
++            eğer metin_esit(ad, "soket_baglan") { simge = "kdl_soket_baglan"; }
++            değişken hizmet: mantıksal = metin_baslar(simge, "kdl_dosya_") veya
++                metin_baslar(simge, "kdl_soket_") veya metin_baslar(simge, "kdl_arg_") veya
++                metin_baslar(simge, "kdl_otp_") veya metin_baslar(simge, "kdl_kilit_") veya
++                metin_baslar(simge, "kdl_semafor_") veya metin_baslar(simge, "kdl_bariyer_") veya
++                metin_esit(simge, "kdl_os_rastgele") veya metin_esit(simge, "puts") veya
++                metin_esit(simge, "kdl_kesirli_metin") veya metin_baslar(simge, "kdl_metin_kesirli") veya
++                metin_esit(simge, "kdl_ondalik_bicimle");
++            eğer hizmet ve (fn_dugum_bul(&değişken pk, simge) < 0) {
++                değişken hata_satiri: metin = tam64_str(dizi_al(pk.a_sat, i) olarak tam64);
++                yazdir_hata(metin_birlestir(metin_birlestir(yol, " satır "), hata_satiri));
++                yazdir_hata(metin_birlestir(metin_birlestir(ad, " bu hedefte sağlanmıyor "), trp));
++                yazdir_hata(metin_birlestir("Eksik çalışma zamanı simgesi ", simge));
++                ver 1;
++            }
++            i = i + 1;
++        }
++    }
+     değişken hi: tam32 = 0;
+     iken hi < dizi_boyut(pk.th_kod) {
+         değişken sat: metin = metin_birlestir(dizi_al(pk.th_kod, hi), " ");
