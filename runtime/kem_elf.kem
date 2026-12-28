@@ -173,7 +173,7 @@ sabit KELF_2MB: tam64 = 2097152;
 //      yükleme başarılı olup çalıştırma başarısız olsaydı sayaç artmazdı.
 sabit KELF_AS: tam64 = 4;                    // 0..3 MB-1 testlerinin
 sabit KELF_KSTK: tam64 = 1191182336;         // 0x47000000: EL0 görevinin çekirdek yığını
-sabit KELF_USTK: tam64 = 1410334720;         // 0x54100000: EL0 user yığını (özel sayfa içi)
+sabit KELF_USTK: tam64 = 1411379200;         // 0x541ff000: EL0 yığın tepesi; üstündeki sayfada argümanlar (x86 ile aynı)
 
 // ============================================================================
 // MB-3b kapısı: W^X DONANIMDA ZORLANIYOR MU?

@@ -7202,3 +7202,9 @@
 - 2026-12-29 D-1384 (HIZ, H0; dalga 130): modül yükleyici her dosyayı bir kez okur ve ayrıştırır (`HamAgac` önbelleği). Çok modüllü denetim %9–22 daha az
   işlemci, kabuk IR üretiminde tepe bellek 120 → 207 MB (dalga 138 geri almaya çalışıyor). 5161 izlenen dosyada `--checkdump` ve `--llvm` bayt bayt aynı.
   Yeni ayrıştırıcı sütunu eklenirse `HamAgac` ile açma kodu birlikte güncellenir. Kapı: `calistir_modulhiz130`, `calistir_modul_cifti`.
+- 2026-12-29 D-1380 (ARM64 kullanıcı penceresi): derleyicinin ARM64 kullanıcı ELF'i (kod + veri) yığın tepesi 0x54100000'ın altındaki yere sığmıyordu.
+  Yığın tepesi pencerenin sonuna, 0x541ff000'e alındı (`KELF_USTK`); derleyicinin havuzu 0x54110000–0x541e0000 (832 KiB), üstündeki 124 KiB yığının.
+  640 KiB havuzla `cg5_fib` "bellek bitti" veriyordu. Ölçüm: `calistir_kem_os_arm`, `calistir_kem_os_arm_ag` yeşil (Spark, KVM).
+- 2026-12-29 D-1381 (FAT32): FSInfo yedeği kendi eski değerinden sayılıyordu; mtools yalnız birincili güncellediği için iki kopya ayrışıyordu.
+  `fsy_fsinfo_yaz` artık birincilin yeni değerini yedeğe de yazar. Kapı: `calistir_arm_fat32` (mtools kurulu makinede; Spark'ta mtools yok).
+  Aynı koşudan test düzeltmeleri: ARM konuk x86 konakta KVM istemez (`dalga36_kripto_kahin`), USB'de elektrik kesme testine IOPS sınırı, `girdi98` yeni L013 metni.
