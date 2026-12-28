@@ -12,7 +12,7 @@ from bekle import bekle
 from calisma_dizini import calisma_dizini
 from dalga52_arm_token import BAS, ORTAK, SON, disk_yaz, nesne
 from qemu_arm import hizlandirici
-from surec_elf import KEMGU_KESIR_ABI, KEMGU_METIN_ABI, KEMGU_ONDALIK, KEMGU_SURUCU, KEMGU_TUTAMAC_RT, TUTAMAC_DENEME
+from surec_elf import BELLEK_RT, KEMGU_KESIR_ABI, KEMGU_METIN_ABI, KEMGU_ONDALIK, KEMGU_SURUCU, KEMGU_TUTAMAC_RT, TUTAMAC_DENEME
 
 RUNTIME = Path('runtime/mimari/arm64/kullanici/kem_llvm.kem')
 GIRIS = Path('test/kullanici/kemgu_arm_llvm.kem.in')
@@ -26,7 +26,7 @@ KAYNAKLAR = {
 
 def elf_derle(w, derleyici, giris, *, girdi=None, surucu=KEMGU_SURUCU):
     arac_kaynak = w / 'llvm-arac.kem'
-    arac_kaynak.write_bytes(b'\n'.join(p.read_bytes() for p in (*ORTAK, KEMGU_TUTAMAC_RT, RUNTIME, KEMGU_METIN_ABI)))
+    arac_kaynak.write_bytes(b'\n'.join(p.read_bytes() for p in (*ORTAK, KEMGU_TUTAMAC_RT, BELLEK_RT, RUNTIME, KEMGU_METIN_ABI)))
     with arac_kaynak.open('ab') as f:
         if girdi is None:
             f.write('\nçıplak işlev kat_ana_kaynak(ad: metin) -> metin { ver kdl_dosya_oku(ad); }\n'.encode())

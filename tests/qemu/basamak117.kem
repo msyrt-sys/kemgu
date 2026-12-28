@@ -1,0 +1,21 @@
+// Masaüstünün aynı boş yuvada sırayla kullandığı üç adı ekransız yinele.
+işlev ad_turu(yol: metin) -> mantıksal {
+    güvensiz {
+        değişken fd: tam64=sis_ac(yol,11);
+        eğer fd<0 { ver yanlış; }
+        değişken n: tam64=sis_yaz(fd,sis_metin_adres("x"),1);
+        eğer sis_kapat(fd)!=0 veya n!=1 { ver yanlış; }
+        ver sis_sil(yol)==0;
+    }
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken i: tam32=0;
+    iken i<500 {
+        eğer değil ad_turu("/ram/a") { ver 1; }
+        eğer değil ad_turu("/ram/c") { ver 2; }
+        eğer değil ad_turu("/ram/r.png") { ver 3; }
+        i=i+1;
+    }
+    kag_satir("500 tur tamam");
+    ver 0;
+}
