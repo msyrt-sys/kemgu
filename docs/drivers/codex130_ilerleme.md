@@ -56,3 +56,22 @@ en az 10 GiB iken başlatıldı. Yığın 64 MiB. Tam takım ve QEMU çalıştı
   kabuk ve iki tahliye ayarı temiz. 8 MiB yığın iki bağlantıda 14/14.
   LLVM kabuk tek ölçüm RSS 119628 → 206588 KiB, IR aynı. Önceki C6 ve
   C7 süreleri ile ASan işlev sayısı LLVM paylaşımından önceki kopyaya ait.
+- [x] C8 · 22.19 · Son kopyada LTO karşılaştırması da bitti.
+  4854 kaynak × 3 kip × 2 ikili, 29124 karşılaştırmada sıfır fark.
+  Kapanışta aşağıdaki komut 0 döndürdü. Var olan konak dosyası
+  şablonla eşleştiğinden yeniden yazılması engellendi.
+
+```bash
+make -j2 -o selfhost/konak.kem -f Makefile -f tests/drivers/Makefile.drivers \
+  calistir_modulhiz130 calistir_kapi_kayit calistir_kapi_kapsam \
+  calistir_belge_baglari calistir_belge_kapisi calistir_uretilenler \
+  calistir_kapi_secici calistir_chatgpt_kopru lint
+```
+
+  Modül kapısı 8,32 s sürdü. Kayıtta 934 farklı kapı ve 94 gerekçeli
+  istisna var. Köprüde dil kartı ve 322 test geçti. Lint uyarısız.
+  Kapanışta bir kez yenilenen 65 dosyadan yalnız kapı yüzey haritası
+  değişti. Denetimde 65 dosya güncel. Harita ayrı teslim ediliyor.
+  Seçici QEMU gerektiren belge hedefini de içerdiğinden toplu
+  `test_secili` yerine konak kapıları çalıştırıldı. Paralel koşum
+  kuralı gereği tam takım entegrasyona bırakıldı.

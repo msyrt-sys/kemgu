@@ -5,7 +5,8 @@
 Tek yama olduğu için tekil ve birleşik deney aynı kopyadır.
 Geçici kopya, tabandaki `build/codegen --llvm --tahliye` ile derlendi.
 İlk IR ve adayın aynı girdiden ürettiği ikinci IR hem -O0 hem LTO bağlantısında `cmp` ile eşleşti.
-Karşılaştırma ikilisi bu ilk IR'ın clang -O0 bağlantısıdır.
+İlk IR ile oluşturulan iki ikili (-O0 ve -O2 -flto) ayrı ayrı tabanla
+karşılaştırıldı. Tablo her ikili için geçerlidir. Toplam 29124 karşılaştırma yapıldı.
 
 | Kip | Girdi | Fark | Çıkış 0 | Çıkış 1 |
 |---|---:|---:|---:|---:|
