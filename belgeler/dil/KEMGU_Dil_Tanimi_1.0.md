@@ -1155,6 +1155,7 @@ Dönen başvuru, gösterebileceği yerlerin en kısa ömrünü aşamaz (G006).
 Lineer olmayan çeşit, `seçimlik` ve `sonuç` değerlerinde yapı yükü kopyalanır.
 Dinamik dizi atamada, yapı alanında ve bu yüklerde öğeleri ve boyu paylaşır.
 Bir metin değişkenine yeni değer atamak eski metni değiştirmez.
+Kapanışın döndürdüğü kaba konan başvuru, kapanışın yakaladığı kaba konmuş sayılır (G006).
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1545,6 +1546,7 @@ ister. Dinamik tahsis, döngü, özyineleme ve sıradan işlev çağrısı
 reddedilir. Yerel bir adla çağrılan işlev, metin karşılaştırması ve
 değeri tahsis isteyen `sabit` de reddedilir. İç assembly için çevrim maliyeti gerekir. Hesap hedefe
 bağlıdır. Bir işlemcide geçen duvar saatini belirtmez.
+Çağrılan yöntem de alıcının tipinde `gerçekzamanlı` olmalıdır, tip parametresinin yöntemi reddedilir (RT005).
 
 <!-- kos cikis=0 -->
 ```kemgu

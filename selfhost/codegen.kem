@@ -490,6 +490,7 @@ yapı Ayr {
     cc_dis: Dizi<metin>;                                             // başka dosyadan gelen çeşitler
     um_ad: Dizi<metin>; um_tam: Dizi<metin>; um_an: Dizi<metin>;     // içe aktarılan `uygula` metotları: `Tip.metot` · hedefin tam tipi · metot anahtarı
     um_cift: tam32;          // [D-1067] başka bir modülün metoduyla çakışan içe aktarım sayısı
+    rt_mn: Dizi<tam32>; rt_ma: Dizi<metin>;                          // [D-1378] gerçekzamanlı işlevdeki yöntem çağrıları: çağrı düğümü, imza anahtarı
     cap_rt: Dizi<metin>; rt_dis_yok: tam32;                          // içe aktarılan gerçekzamanlı işlevler · 1: içe aktarma döngüsel, çağrılamazlar
     glob_iz: Dizi<metin>;   // bu yıldız açılımında açılmış dosyalar
     mod_ad: Dizi<metin>;     // D-362: bilinen modül adları (yüklenen + `modül m` + alias) — T016
@@ -33696,6 +33697,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                 eğer (metin_uzunluk(kut) > 0) ve (dizi_boyut(p.th_kod) == th_h) {   // [D-1276] `değer("a").m()`, `uygula .. için seçimlik<tam64>`
                     eğer yuk_uyumsuz(p, kut, kurucu_dugumu(p, mnes)) { eğer dizi_boyut(p.th_kod) == th_h { sekil_hata(p, mnes, "T001"); } ver 0; }
                 }
+                eğer dizi_boyut(p.rt_node) > 0 { rt_metot_kaydet(p, idx, mnes, mk); }
                 ver metot_arg_kontrol(p, idx, mk);
             }
             eğer sabitsure_ifade_mi(p, mnes) { kontrol_dugum(p, mnes); sekil_hata(p, mnes, "CT003"); ver 0; }   // `uygula tam32` metodu gizli alıcıya açılmaz
@@ -39054,14 +39056,38 @@ işlev mangle_bos(onek: metin, ad: metin) -> metin {
     eğer metin_uzunluk(ad) == 0 { ver onek; }
     ver mangle(onek, ad);
 }
+// [D-1378] Yöntem, adaş serbest işlevle karışmasın: adı imza anahtarıdır (`~S.f`).
+işlev rt_metot_kaydet(p: &değişken Ayr, idx: tam32, nes: tam32, key: metin) -> tam32 {
+    eğer (rt_islev_mi(p, p.aktif_fn) == yanlış) veya ozellik_kendini_mi(p, nes) { ver 0; }
+    eğer metin_baslar(tam_soy(tam_ifade(p, nes)), "%") { ver 0; }
+    dizi_ekle(p.rt_mn, idx); dizi_ekle(p.rt_ma, key);
+    ver 0;
+}
+işlev rt_metot_adi(key: metin) -> metin { ver metin_birlestir("~", key); }
+// Yöntem çağrısının adı; gövdesi bilinmeyen yöntemde (`T`nin sınırı, özelliğin kendi `kendin`i) ve işlev alanında "".
+işlev rt_metot_coz(p: &değişken Ayr, node: tam32) -> metin {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(p.rt_mn) {
+        eğer dizi_al(p.rt_mn, i) == node { ver rt_metot_adi(dizi_al(p.rt_ma, i)); }
+        i = i + 1;
+    }
+    ver "";
+}
 işlev rt_topla(p: &değişken Ayr, n: tam32, onek: metin) -> tam32 {
     değişken i: tam32 = 0;
     iken i < dizi_al(p.a_cs, n) {
         değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n) + i);
         değişken k: tam32 = dizi_al(p.a_tk, c);
         eğer k == TK_MODUL { rt_topla(p, c, mangle(onek, dizi_al(p.a_deg, c))); }
-        değilse eğer (k == TK_DISA) veya (k == TK_UYGULA) { rt_topla(p, c, onek); }
-        değilse eğer k == TK_ISLEV { eğer rt_islev_mi(p, c) { dizi_ekle(p.rt_sira, c); dizi_ekle(p.rt_ad, mangle(onek, dizi_al(p.a_deg, c))); dizi_ekle(p.rt_nonek, onek); } }
+        değilse eğer (k == TK_DISA) veya (k == TK_UYGULA) veya (k == TK_OZELLIK) { rt_topla(p, c, onek); }
+        değilse eğer k == TK_ISLEV {
+            eğer rt_islev_mi(p, c) {
+                dizi_ekle(p.rt_sira, c); dizi_ekle(p.rt_nonek, onek);
+                eğer dizi_al(p.a_tk, n) == TK_UYGULA { dizi_ekle(p.rt_ad, rt_metot_adi(mangle(uyg_anahtar(p, n), nokta_son(dizi_al(p.a_deg, c))))); }
+                değilse eğer dizi_al(p.a_tk, n) == TK_OZELLIK { dizi_ekle(p.rt_ad, rt_metot_adi(mangle(dizi_al(p.a_deg, n), nokta_son(dizi_al(p.a_deg, c))))); }
+                değilse { dizi_ekle(p.rt_ad, mangle(onek, dizi_al(p.a_deg, c))); }
+            }
+        }
         i = i + 1;
     }
     ver 0;
@@ -39126,6 +39152,9 @@ işlev rt_yuru(p: &değişken Ayr, node: tam32, fn_ad: metin) -> mantıksal {
                 p.kps_yol = ek;
                 dis = cad;
                 eğer rt_ad_sinifi(p, cad) != 2 { cad = ""; }
+            } değilse eğer dizi_al(p.a_tk, c0) == TK_ERISIM {
+                cad = rt_metot_coz(p, node);
+                eğer rt_node_ada_gore(p, cad) < 0 { dis = cad; }
             }
             eğer (metin_uzunluk(dis) > 0) ve ay_metin_listede(p.cap_rt, dis) { cad = ""; eğer p.rt_dis_yok == 1 { dis = ""; } }
             değilse { dis = ""; }
@@ -39134,7 +39163,8 @@ işlev rt_yuru(p: &değişken Ayr, node: tam32, fn_ad: metin) -> mantıksal {
                 // [D-552] ZİNCİRDE özyineleme (C D-545): çağrılan işlev ŞU AN
                 // açık zincirdeyse (a->b->a) bu da özyinelemedir.
                 eğer rt_yigin_da_mi(p, cad) { rt_tani(p, "RT003", node); ver doğru; }
-                değişken sinif: tam32 = rt_ad_sinifi(p, cad);
+                değişken sinif: tam32 = 2;
+                eğer dizi_al(p.a_tk, c0) != TK_ERISIM { sinif = rt_ad_sinifi(p, cad); }
                 değişken hsira: tam32 = rt_node_ada_gore(p, cad);
                 değişken hedef: tam32 = hsira;
                 değişken eski_onek: metin = p.rt_onek;
@@ -39344,7 +39374,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         ck_metin: "", ck_is: "", ck_ad: [], ck_yer: [], ck_gen: [], ck_esy: [], ck_esk: [], ck_ym: [], ck_ya: [], ck_yh: [],
         tn_ad: [], tn_yer: [], tn_gen: [], tn_acik: 0, kim: "", kim_dosya: "", kr_bas: [], kr_son: [], kr_kim: [], kr_dos: [], sr_ad: [], sr_i: 0,
         mo_yol: [], mo_ic: [], ku_kim: [], ku_tak: [], ku_ad: [], ku_yol: [], ku_nok: [], kuk_k: [], kuk_kap: 0, kuk_boy: 0, kuk_snr: [], kuk_son: [], si_kim: [], mg_kim: [], mg_gz: [],
-        ku_sec: [], ku_sat: [], ku_sut: [], cc_dis: [], um_ad: [], um_tam: [], um_an: [], um_cift: 0, ly_dis: [], cap_rt: [], rt_dis_yok: 0, glob_iz: [],
+        ku_sec: [], ku_sat: [], ku_sut: [], cc_dis: [], um_ad: [], um_tam: [], um_an: [], um_cift: 0, ly_dis: [], cap_rt: [], rt_mn: [], rt_ma: [], rt_dis_yok: 0, glob_iz: [],
         cv_cesit: [], cv_ad: [], cv_pc: [], cv_pb: [], cv_pt: [], cv_ptn: [], cv_pyapi: [], cc_ad: [], cc_node: [], cfz: [],
         kisa_i: [], kisa_ad: [],
         lbl: 0, bb_term: 0,
