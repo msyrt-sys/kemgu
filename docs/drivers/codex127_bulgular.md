@@ -2,7 +2,7 @@
 
 Düzenleyici ilk kayıtta var olan bir dosyayı kesebiliyor, başarısız kayıtta yeni yolu bağlı tutabiliyordu.
 Esc ile oturumdan çıkmak başka bir penceredeki kaydedilmemiş belgeyi de kaybettirebiliyordu.
-Kayıt, kapatma ve geri bildirim değişiklikleri konak sınamasında denetlendi.
+Bir saatlik oturumda boş bellek değişmedi, çizim medyanı %51,53 arttı.
 
 ## H6 · İlk kullanımdaki sorunlar
 
@@ -25,12 +25,21 @@ Kayıt, kapatma ve geri bildirim değişiklikleri konak sınamasında denetlendi
 | C127-015 | Program bulunamayınca açma hatasından ayırt edilmiyordu | Bulunamayan program için yol denetimi önerisi |
 | C127-017 | Menüdeki Kapat, Esc denetimini atlıyordu | İki çıkış yolu aynı onayı ister. Konak 16, iş 30 |
 
-## H8 · Kanıt sınırları
+## H6 · Açık ölçüm bulguları
 
 **C127-016** · ARM64 KVM'de kullanıcı masaüstü ELF'i MASA_PROFIL açıkken
 girişten hemen sonra 139 ile sonlanıyor. Aynı diskte normal ELF ve
 profil kapalı M127 ELF'i açıldı. Kullanıcı sayacı okuması olası neden.
 Kesin neden belirlenmedi. Çekirdek ve derleyici değiştirilmedi.
+
+**C127-018** · x86_64 TCG, tohum 127, aynı konukta 54 tur. İlk ve
+son 13 turun çizim medyanları 15934813 ve 24146705 TSC tıkı. %25
+sınırı aşıldı. TSC konak beklemelerini de içerebilir. Bu koşumla
+paylaşımlı makine yükü ve uygulama maliyeti birbirinden ayrılamadı.
+Her tur sonunda 39706 boş çerçeve vardı. Ayrıntılar
+[tur tablosunda](codex127_ilerleme.md).
+
+## H8 · Kanıt sınırları
 
 Kılavuzun Günlük uygulamalar bölümündeki 01–30 adımları kapının girdisidir.
 Kullanıcı belgeleri is, foto ve yeni dizinleri üzerinden izlenir. Deneme
