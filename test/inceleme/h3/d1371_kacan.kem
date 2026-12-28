@@ -1,0 +1,12 @@
+// Kaçan `bölge_al`: (2^61 + 1) x 8 bayt 64 bitte taşar. `malloc`a en büyük boy veriliyor ama boş dönüşü sorulmuyordu.
+işlev kac(y: &yetki<Bellek>) -> *tam64 {
+    değişken n: tam64 = (1 olarak tam64 << 61) + 1;
+    değişken p: *tam64 = bölge_al(y, n);
+    ver p;
+}
+işlev main() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken p: *tam64 = kac(&y);
+    geri_al(y);
+    güvensiz { ver p[0] olarak tam32; }
+}

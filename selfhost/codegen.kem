@@ -10786,6 +10786,17 @@ işlev vek_serit_denetle(p: &değişken Ayr, vt: metin, iv: metin, ixn: tam32) -
     eğer (lane > 0) ve (sg == yanlış) { vek_panik_dali(p, iki_islem(p, "icmp uge", "i32", iv, tam64_str(lane)), "vektor"); }
     ver 0;
 }
+// `kos` doğruysa "bellek bitti" paniği: olmayan bölgeden istek (iletisi ve hedefe göre duruşu çalışma zamanındadır).
+işlev bellek_yok_dali(p: &değişken Ayr, kos: metin) -> tam32 {
+    değişken dur_e: metin = yeni_label(p);
+    değişken sur_e: metin = yeni_label(p);
+    yaz_str("  br i1 "); yaz_str(kos); yaz_str(", label %"); yaz_str(dur_e); yaz_str(", label %"); yaz_str(sur_e); yb(10);
+    etiket_yaz(p, dur_e);
+    yaz_str("  "); yaz_str(reg_str(yeni_reg(p))); yaz_str(" = call ptr @kdl_bolge_ayir(ptr null, i64 1)"); yb(10);
+    yaz_str("  unreachable"); yb(10);
+    etiket_yaz(p, sur_e);
+    ver 0;
+}
 // `kos` doğruysa `@.str.<ad>_panik` iletisiyle durur.
 işlev vek_panik_dali(p: &değişken Ayr, kos: metin, ad: metin) -> tam32 {
     değişken dur_e: metin = yeni_label(p);
@@ -12400,7 +12411,11 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             // dosyanın kendi notu "adres kararsız, denetlemiyoruz" diyordu.
             // DERS: bir tahsis yerleşiğini test ederken TAHSİS EDİLEN BELLEĞE
             // YAZ; yalnız çağrının IR ürettiğini görmek yanlış lowering'i geçirir.
+            // [D-1370] Öğe tipi çağrıya bağlanan `*T` düğümünden gelir (bildirim, `ver`, kapanış gövdesi). Yalnız bildirimdeki
+            // yan kanal okunuyordu: `ver bölge_al(y, 4)` (`-> *tam64`) 32 yerine 4 bayt ayırıyordu (SESSİZ taşma).
             değişken pte3: metin = p.bek_pointee;
+            değişken bhd: tam32 = tip_ref_soy(p, lb_bul(p, idx));
+            eğer bhd >= 0 { eğer (dizi_al(p.a_tk, bhd) == TK_TIP_POINTER) ve (dizi_al(p.a_cs, bhd) > 0) { pte3 = ll_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, bhd))); } }
             eğer metin_esit(pte3, "") { pte3 = "i8"; }   // bilinmiyorsa bayt
             değişken nreg: metin = "0";
             eğer cs >= 3 {
@@ -12427,7 +12442,6 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             yaz_str("  "); yaz_str(tasti); yaz_str(" = extractvalue {i64, i1} "); yaz_str(cift); yaz_str(", 1"); yb(10);
             değişken tot: metin = reg_str(yeni_reg(p));
             yaz_str("  "); yaz_str(tot); yaz_str(" = select i1 "); yaz_str(tasti); yaz_str(", i64 -1, i64 "); yaz_str(carpim); yb(10);
-            değişken br: metin = reg_str(yeni_reg(p));
             // [D-508] BOLGE YONLENDIRMESI (D-494/D-495 in self-host portu).
             // Hapsedilme kaniti VARSA ρ_yerel den tahsis -> islev sonunda TOPLU
             // serbest; kanit YOKSA `@malloc` AYNEN kalir = ESKI davranis
@@ -12436,6 +12450,10 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             eğer metin_esit(p.rho_yerel, "") == yanlış {
                 eğer ky_kesin_yerel(p, idx) { byerel = doğru; }
             }
+            // [D-1371] Kaçan işaretçide de yer yoksa panik. Boy ayırmadan önce sorulur: iyileştirici kullanılmayan `malloc`u boş dönüş
+            // sınamasıyla birlikte siler.
+            eğer byerel == yanlış { bellek_yok_dali(p, iki_islem(p, "icmp slt", "i64", tot, "0")); }
+            değişken br: metin = reg_str(yeni_reg(p));
             yaz_str("  "); yaz_str(br);
             eğer byerel {
                 yaz_str(" = call ptr @kdl_bolge_ayir(ptr "); yaz_str(p.rho_yerel);
@@ -12444,6 +12462,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                 yaz_str(" = call ptr @malloc(i64 "); yaz_str(tot);
             }
             yaz_str(")"); yb(10);
+            eğer byerel == yanlış { bellek_yok_dali(p, iki_islem(p, "icmp eq", "ptr", br, "null")); }   // [D-1371]
             p.son_tip = "ptr"; p.son_elem = ""; p.son_ref = ""; p.son_ic = "";
             ver br;
         }

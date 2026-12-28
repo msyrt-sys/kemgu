@@ -573,3 +573,6 @@ h3/d1359_ic_baslatir.kem	ret	L002:10,L002:15,L002:22	D-1359
 h3/d1359_ic_guvenli.kem	kabul	42	D-1359
 h3/d1359_m.kem	parca	-	
 h3/d1359_tanik.kem	ret	L002:9	D-1359 (G356)
+h3/d1370_donus.kem	kabul	42	D-1370
+h3/d1371_kacan.kem	kabul	panik	D-1371
+h3/d1371_eksi.kem	kabul	panik	D-1371
