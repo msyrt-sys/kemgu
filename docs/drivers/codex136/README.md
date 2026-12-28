@@ -56,14 +56,15 @@ başlıklarının kod sırası ve T022 yan çıktısının sayısı korunur.
 İnsan iletilerinin kendisi ayrı denetlenir.
 
 Aşağıdaki komutlarda D birleşik çağrının bildirdiği dizindir.
-Bu koşumda kullanılan dizin örnekte verilmiştir.
+Örnekte bu koşumun dizini ve ölçüm çekirdeği kullanıldı. Başka bir
+makinede taskset için erişilebilir bir çekirdek seçilir.
 
 ```sh
-D=build/oneri/TESLIM
+D=build/oneri/SONUC
 make -j2 -f tests/drivers/Makefile.drivers calistir_tani136 TANI136_ONERI="$D"
 python3 -B test/tani136/sabotaj.py "$D/selfhost/codegen.kem"
 python3 -B tools/belge/yan136.py "$D/cg"
-python3 -B tools/belge/sure136.py "$D/cg"
+taskset -c 9 python3 -B tools/belge/sure136.py "$D/cg"
 ```
 
 yan136.py bütün yamaları yeni bir geçici kökte uygular. Gerekli modülleri

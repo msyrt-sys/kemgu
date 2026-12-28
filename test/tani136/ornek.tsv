@@ -29,3 +29,5 @@ V020	argüman sayısı	işlev f(){ değişken t = vektor_doldur(); }
 DRF006	taşınamaz	işlev f(){ değişken k: kanal<kesirli32> = kanal_oluştur(1); }
 T002	mi demek istediniz	işlev f(){ değişken sepet = 1; sepeti; }
 T002	tanımlı değil	işlev f(){ scope; }
+T002	`ölçüm` mi demek istediniz?	işlev f(){ değişken ölçüm = 1; olcumx; }
+T002	`şerit` mi demek istediniz?	işlev f(){ değişken şerit = 1; şrit; }
