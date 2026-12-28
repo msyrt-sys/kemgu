@@ -2,7 +2,7 @@
 
 Altı uygulamanın sınanan işleri ARM64 RAMFB ile x86_64 GOP üzerinde aynı sonucu verdi, görev yöneticisinde aynı çalıştırılabilir dosyanın yolu farklı gösteriliyor.
 x86_64 masaüstündeki 65.584 baytlık basamağın sahibi kalıcı RAM dosya adlarıydı, ARM64 HTTP sunucusunda ısınma sonrası büyüme tekrarlanmadı.
-1 MiB dosyanın okuma ve doğrulama döngüsü parçalı okumayla son koşumda x86_64 üzerinde 2,25 kat, ARM64 üzerinde 1,59 kat hızlandı.
+1 MiB dosyanın okuma ve doğrulama döngüsü parçalı okumayla son koşumda x86_64 üzerinde 3,01 kat, ARM64 üzerinde 1,93 kat hızlandı.
 
 ## H6 · Ortak masaüstü
 
@@ -32,9 +32,9 @@ ARM64 izinde `av_http_sunucu_yurut → av_http_al → av_http_dosya → av_http_
 
 | Mimari | Bayt, ms | 16 KiB, ms | Oran | Okuma çağrısı | Dosya çağrısı |
 |---|---:|---:|---:|---:|---:|
-| ARM64 KVM | 4,80 | 3,02 | 1,59 | 65 / 65 | 69 / 69 |
-| x86_64 TCG | 118,74 | 52,88 | 2,25 | 65 / 65 | 69 / 69 |
+| ARM64 KVM | 11,07 | 5,73 | 1,93 | 65 / 65 | 69 / 69 |
+| x86_64 TCG | 117,97 | 39,22 | 3,01 | 65 / 65 | 69 / 69 |
 
-Süreler konakta iki UART işareti arasında monoton saatle alınan üçer ölçümün ortancasıdır. Her yol 0…255 dizisini 4.096 kez okur ve her baytı doğrular. ELF yükleme ve dosyayı açarken akışa alma süresi dışarıda. Deney ELF'inde 41, 42, 43, 46, 89 numaralı çağrılar sayıldı. İki yol da 64 veri okuması ve bir son okuması yaptı. Bayt okuyucu da tamponlu. Paylaşımlı makinede özellikle kısa ARM64 süreleri oynuyor. Önceki koşumda oran ARM64 için 1,01 ve x86_64 için 2,57 idi. Hız bir kabul eşiği değildir.
+Süreler konakta iki UART işareti arasında monoton saatle alınan üçer ölçümün ortancasıdır. Her yol 0…255 dizisini 4.096 kez okur ve her baytı doğrular. ELF yükleme ve dosyayı açarken akışa alma süresi dışarıda. Deney ELF'inde 41, 42, 43, 46, 89 numaralı çağrılar sayıldı. İki yol da 64 veri okuması ve bir son okuması yaptı. Bayt okuyucu da tamponlu. Paylaşımlı makinede özellikle kısa ARM64 süreleri oynuyor. Birleşim öncesi iki denemede oran ARM64 için 1,01 ve 1,59, x86_64 için 2,57 ve 2,25 idi. Hız bir kabul eşiği değildir.
 
 `kedi.kem` zaten 4 KiB blokları doğrudan okuyup yazıyor. Bu deney onun konsola aktarımında kazanç göstermiyor. `cp` ve `özet sha256` kabuğun kendi VFS yollarını kullanıyor. Bu nedenle üç komutun akışları ve hata yolları değişmedi. Büyük bir dosyaya yeni parça ekleme, mevcut akışın bütün dosyayı değiştirmesi nedeniyle önceki içeriği tekrar okur. ARM64 akış üst sınırı 1 MiB. ext4 yazma desteği yoktur.
