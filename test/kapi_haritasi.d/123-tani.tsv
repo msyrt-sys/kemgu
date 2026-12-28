@@ -1,0 +1,4 @@
+docs/drivers/codex123/*.kem	calistir_chatgpt_kopru
+docs/drivers/codex123/*	calistir_belge_baglari calistir_chatgpt_kopru
+tools/derleme/tani123.py	calistir_chatgpt_kopru
+test/tani_korpus123/*	calistir_chatgpt_kopru

@@ -10,3 +10,8 @@ tahliye, x86_heap_bagla ve `--check --mimari x86_64-none --tahliye` ile birleşi
 - 17.07 · A1 · İç içe kayıp, bozuk ve giriş çevrimi dahil altı örnek. IR ve 4.809 döküm eşit.
   İlk denemede -O2 -flto bağlama 4 dakikayı aştı. Ayrı öneriler için aynı bayraklı
   -O1 kontrol ikilisiyle eşleştirilmiş CPU ve tepe RSS karşılaştırması yapılacak.
+- 17.14 · A2 · 12 karışık örnekte T040 kaldı. 03 ve 04'te yanlış yazdırma yardımcısının
+  ürettiği fazladan T001 giderildi. Her iki önerinin insan çıktısı kapısı da 49 örnekte
+  geçti. Yamayı dışarıda bırakan tek taraflı kontrol A1'de döngüde, A2'de 01'de rc=1.
+  A2 sabit nokta ve 4.815 döküm eşit. Seçici QEMU isteyen belge15 ve içte -j10
+  seçtiğinden paralel ek uyarınca yalnız izinli kapılar doğrudan çalıştırılıyor.

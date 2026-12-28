@@ -1,0 +1,2 @@
+kullan T123_2_bozuk::*;
+işlev bak<T: Kayip>(x: T) { x.oku(); }

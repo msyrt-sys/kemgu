@@ -29,6 +29,7 @@ if not m: sys.exit("HATA: kartta <!-- ORNEK --> bloğu yok")
 open(sys.argv[1], "w", encoding="utf-8").write(m.group(1) + "\n")
 PY
   [ $? -eq 0 ] || exit 1
+  python3 -B -X utf8 tools/derleme/tani123.py "$KEMGU" --ornekler || exit 1
   dosyalar=("$W/kart_ornek.kem")
 fi
 [ ${#dosyalar[@]} -gt 0 ] || { echo "kullanım: $0 <test.kem> ... | --kart"; exit 1; }

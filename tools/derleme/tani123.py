@@ -1,7 +1,6 @@
 """Dalga 123. Depo kökünden, 2 GiB systemd kapsamında seri çalıştırılır."""
 import argparse
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -9,6 +8,8 @@ import time
 
 
 def bellek():
+    if not Path("/proc/meminfo").is_file():
+        return
     while int(re.search(r'MemAvailable:\s+(\d+)', Path('/proc/meminfo').read_text())[1]) < 10485760:
         time.sleep(5)
 
@@ -42,10 +43,66 @@ def tara(derleyici, hedef, taban):
     print(len(veri), 'dosya, kabul', sum(v[0] == 'OK\n' for v in veri.values()), 'süre', time.monotonic()-bas)
 
 
+
+ORNEK = Path('docs/drivers/codex123')
+KORPUS = Path('test/tani_korpus123')
+
+
+def denetle(derleyici, yol, kabul):
+    bellek()
+    sonuc = subprocess.run([derleyici, '--check', yol], capture_output=True, timeout=120)
+    hata = sonuc.stderr.decode('utf-8', errors='replace')
+    if sonuc.returncode != (0 if kabul else 1) or ('hata[' in hata) == kabul:
+        raise ValueError((yol, sonuc.returncode, hata[:300]))
+    return hata
+
+
+def iste(kosul, yol):
+    if not kosul:
+        raise ValueError(f'Beklenen tanı sağlanmadı: {yol}')
+
+
+def ornekler(derleyici, oneriler):
+    dosyalar = sorted(Path('docs/drivers/codex123').glob('*.kem'))
+    liste = {}
+    for yol in dosyalar:
+        no, ad = yol.stem.split('_', 2)[1:]
+        kabul = ad in {'don', 'iyi', 'dogru', 'olumlu'}
+        h = denetle(derleyici, yol, kabul)
+        liste[no, ad] = h
+        if ad.startswith('karisik'):
+            iste('hata[T040]' in h, yol)
+        if no not in oneriler:
+            continue
+        if no == '1' and ad == 'ic':
+            iste(h.count('hata[T040]') == 2 and 'eksik123.kem bulunamadı' in h
+                 and 'bozuk.kem ayrıştırılamadı' in h and 'düzeltin: 2' in h, yol)
+        if no == '1' and ad == 'dongu':
+            iste('hata[T051]' in h and 'giriş dosyasına dönüyor' in h, yol)
+        if no == '2':
+            if ad in {'karisik02', 'karisik05', 'karisik06'}:
+                iste('hata[T002]' in h and 'T002 aranan ' in h, yol)
+            if ad == 'karisik01':
+                iste('T002 yanlıs ' in h and 'T002 aranan ' in h, yol)
+            if ad in {'karisik03', 'karisik04'}:
+                iste('T002 aranan ' not in h and ('eksk' if ad.endswith('3') else 'yanlıs') in h, yol)
+            if ad == 'sinir':
+                iste('T007 oku ' in h and 'T031 Kayip ' in h, yol)
+    iste(len([ad for n, ad in liste if ad.startswith('karisik')]) == 12, 'karışık')
+    print(f'TANI123 OK {len(liste)} örnek')
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('derleyici')
-    p.add_argument('hedef', type=Path)
+    p.add_argument('hedef', type=Path, nargs='?')
+    p.add_argument('--ornekler', action='store_true')
+    p.add_argument('--oneri', nargs='+', default=[])
     p.add_argument('--taban', type=Path)
     a = p.parse_args()
-    tara(a.derleyici, a.hedef, a.taban)
+    if a.ornekler:
+        ornekler(a.derleyici, a.oneri)
+    elif a.hedef:
+        tara(a.derleyici, a.hedef, a.taban)
+    else:
+        p.error('Döküm dosyası veya --ornekler gerekli')
