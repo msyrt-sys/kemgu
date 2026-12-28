@@ -1,0 +1,7 @@
+// Beklenen G42 denetimde
+yapı K<T> { v: T; }
+uygula<T> K<T> { işlev al<U>(&kendin, x: U) -> U { ver x; } }
+işlev main() -> tam32 {
+    değişken k: K<tam32> = K { v: 1 };
+    ver (k.al(8589934634) - 8589934592) olarak tam32;
+}

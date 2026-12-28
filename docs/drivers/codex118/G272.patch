@@ -1,0 +1,20 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -18833,4 +18833,5 @@
+     eğer metin_esit(k, "T013") { ver "dizi elemanlari farkli tipte"; }
+     eğer metin_esit(k, "T014") { ver "tip cikarsanamaz (tip belirtin)"; }
++    eğer metin_esit(k, "G42") { ver "generic uygula icinde kendi tip parametresi olan metot desteklenmiyor"; }
+     eğer metin_esit(k, "T015") { ver "lambda parametre tip annotasyonu gerek"; }
+     eğer metin_esit(k, "T016") { ver "modul bulunamadi"; }
+@@ -36591,4 +36592,11 @@
+     eğer p.alt_modul == 0 { goz_modullerden_al(p); goz_coz(p); }   // [D-1029]
+     kd_pas(p, kok);   // [D-569] kilit disiplini   // D-550: RT tanıları — tip kontrolünden SONRA (C ana.c sırası)
++    // Üreticinin iki ikame katmanı için verdiği G42'yi denetimde de bildir.
++    eğer dizi_boyut(p.th_kod) > 0 { ver 0; }
++    değişken gi: tam32 = 0;
++    iken gi < dizi_boyut(p.ugm_ozgen) {
++        sekil_hata(p, dizi_al(p.ugm_ozgen, gi), "G42");
++        gi = gi + 1;
++    }
+     ver 0;
+ }
