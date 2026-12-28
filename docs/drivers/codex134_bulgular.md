@@ -1,5 +1,23 @@
 # Dil tanımını okurken
 
+**121 soru · 36 yanıt yazılıydı · 76 yanıt eklendi · 7 karar gerekir · 2 bulgu.**
+76 yanıt 42 yeni cümleye sığdı. Tanım 51.205 bayttan 54.287 bayta çıktı
+(%6,02). Yalnız S ve M girdisi için dağılım 57 soruda 12 yazılı, 38 eklenen,
+5 karar ve 2 bulgudur. Ek 64 soru için 24 yazılı, 38 eklenen ve 2 karar var.
+
+| Program grubu | Olağan çıkış | Ret | Panik | Bekleme |
+|---|---:|---:|---:|---:|
+| Okur S | 33 | 16 | 3 | 1 |
+| Metin M | 4 | 0 | 0 | 0 |
+| Ek B | 50 | 7 | 7 | 0 |
+| Toplam | 87 | 23 | 10 | 1 |
+
+Her kabul için `-O0`, `-O2` ve ASan/UBSan ile gözlenen sonuçlar aynı.
+Retlerde `--check`, `--checkdump` ve `--llvm` birlikte sınandı. Bir saniye
+içinde tamamlanmayan S36 için ayrıca koşul değişkeninde beklemeye girildiği
+doğrulandı. Sonsuz süre doğrudan ölçülemez. Ters örnek B45'te aynı kapasiteli
+kanalda öğe varsa alıcı hemen sonuç üretiyor.
+
 ## A1 · Taban metninde yazılı yanıtlar
 
 [Okurun soruları](../../otomasyon/chatgpt/dalga134_sorular.md) için
@@ -150,6 +168,26 @@ deneylerinde olduğu gibi `-lm` ekleyince üç kipte de aynı sonuç alındı.
   B50'de açıkça boşaltılan üç bayt korunuyor. Panikte tüm açık dosyaları
   boşaltmak veya yalnız önceden boşaltılmış veriye güvenmek mümkün.
   İkinci seçeneği öneriyorum. Deney fiziksel diske kalıcılığı ölçmüyor.
+
+### B bölümünde zaten yazılı olan kurallar
+
+| Sorular | Taban metnindeki dayanak | Ayrıntı neden gözden kaçabilir? |
+|---|---|---|
+| B07, B08 | SOZDIZIM-001 «`ve` ile `veya` sonucu sol yanı belirliyorsa sağ yanı hesaplamaz.» | Öncelik tablosu tek başına yan etkiyi anlatmıyor. |
+| B28 | BEL-001 «dizi sonra değişir ya da büyürse başvuru eski değeri okur.» | Öğeye başvuruyla dizinin kendisine başvuru farklı. |
+| B29 | G006 «yerelin adresi kapsamindan kacamaz» | İç blok örneği için tanı dizinine bakmak gerekiyor. |
+| B31, B32, B52, B53 | MOD-001 «Önce en iç kapsam aranır. Aynı blokta iki yerel bildirim çakışır.» | Gölgeleyen adın hangi blokta tanımlandığı belirleyici. |
+| B36, B37, B60 | BEL-004 «Başlangıcı kendi tipinde bir literaldir» | Bu şart ilk değerlerin birbirine bağlı olmasını dışlıyor. |
+| B38, B39 | CAL-001 «Tamsayı toplama, çıkarma ve çarpma genişlikte sarar.» | Kural işaretli ve işaretsiz için ortak. |
+| B40, B43 | CAL-001 «Tamsayı bölme ve kalanda sıfır bölen paniğe yol açar.» ve «bit genişliğine eşit ya da büyükse panik oluşur.» | Sınır değeri de kapsanıyor. |
+| B41, B42 | TIP-003 «Tamsayı daraltması üst bitleri atar.» ve «sayı olmayan değer (NaN) 0 verir.» | İki farklı dönüşüm türü var. |
+| B45 | Yerleşikler «Kuyruğun başından alır.» | Bekleme için kanal kurucusunun satırına da bakmak gerekiyor. |
+| B50 | Yerleşikler «boş metin tamponu boşaltır» | Ayrı bir boşaltma işlevi arayan okur bunu kaçırabiliyor. |
+| B51 | SOZ-002 «sırasıyla on altı, sekiz ve iki tabanını seçer» ve gramerde hex için `"_"` | Alt çizgi gramerde ayrıca geçiyor. |
+| B59 | YER-003 «aynı kaynağın kopyaları da geçersizleşir.» | İki ad tek tutamaca karşılık geliyor. |
+| B61 | Yerleşikler «İşaretli sayıyı satır sonu eklemeden yazar.» | yaz_tam ile yazdir_tam kolay karışıyor. |
+| B63 | CAL-002 «Denetimli erişimde sınır aşılırsa yürütme durur.» | Geçerli son indis boydan bir eksik. |
+| B64 | TIP-007 «`_` kalanları kabul eder.» | Eşleşmenin kapsayıcı olmasıyla ilk eşleşen kolun seçimi ayrı. |
 
 ## B5 · Kitap
 
