@@ -2,7 +2,7 @@
 import argparse
 from hashlib import sha256
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from time import monotonic
 
 import masa117 as m
@@ -356,7 +356,18 @@ class Oturum:
 def tur(oturum, plan):
     for no, adim in plan:
         print('İŞ', no, *adim, flush=True)
-        oturum.is_yap(no, adim)
+        try:
+            oturum.is_yap(no, adim)
+        except Exception:
+            # Geçici diski silmeden önce yalnız son gözlemi sakla.
+            son = oturum.c.w/'alan127.ppm'
+            if son.is_file():
+                with NamedTemporaryFile(dir='build', prefix=f'hata127-{no}-',
+                                        suffix='.ppm', delete=False) as yedek:
+                    yedek.write(son.read_bytes())
+                    print('Son ekran', yedek.name)
+            print('Son seri', oturum.seri.read_bytes()[-320:], flush=True)
+            raise
     assert oturum.sira > 0
     return oturum.beklenen
 
@@ -435,7 +446,6 @@ def main():
     plan = list(isler().items())
     bas = monotonic()
     if a.uzun:
-        from tempfile import NamedTemporaryFile
         with NamedTemporaryFile('w', encoding='utf-8', dir='build', prefix='oturum127-',
                                 suffix='.tsv', delete=False) as rapor:
             print('Rapor', rapor.name, 'tohum', a.tohum)

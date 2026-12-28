@@ -1,4 +1,5 @@
 tools/codex/envanter127.py	calistir_gunluk_konak127
+tools/codex/dalga32_kilavuz_indeks.py	calistir_gunluk_konak127 calistir_bm_x86_belge15 calistir_uretilenler calistir_kilavuz
 tests/drivers/mk/127-gunluk.mk	calistir_kapi_kayit calistir_kapi_kapsam
 tests/drivers/gunluk127/*	calistir_gunluk_konak127
 tests/qemu/gunluk127*	calistir_gunluk_masa127

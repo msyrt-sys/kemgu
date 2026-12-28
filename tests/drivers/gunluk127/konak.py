@@ -5,9 +5,12 @@ from time import monotonic
 import posixpath
 import re
 import subprocess
+import sys
 
+sys.path.insert(0, str(Path('tools/codex').resolve()))
+from dalga32_kilavuz_indeks import konular, masa_yardim, uret
 from onarim import onarim, BOZ
-from gunluk127_olcum import sinama
+from gunluk127_olcum import isler, sinama
 
 BAS = """// Beklentiler: python3 tests/drivers/gunluk127/konak.py
 kullan drivers::duzenle::tampon::{du_bos, du_bayt, du_imlec_sozcugu, DuTampon};
@@ -86,6 +89,13 @@ def dogrula(d, kod, hata=0):
 if __name__ == '__main__':
     bas = monotonic()
     sinama()
+    kayitlar = konular()
+    kabuk = uret(kayitlar)[1].decode()
+    masa = ' '.join(masa_yardim(kayitlar).decode().split())
+    for no, adim in isler().items():
+        s = ' → '.join(adim)
+        assert f'`{s}`' in kabuk and s in masa, (no, s)
+    print('Kabuk ve masaüstü yardımı OK, 30 iş')
     kod = BAS+'\n'.join(ornekler())+'\nver 0;\n}\n'
     with TemporaryDirectory(dir='build', prefix='konak127-') as dizin:
         d = Path(dizin)
