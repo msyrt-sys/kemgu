@@ -33719,8 +33719,8 @@ işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
         // Dönüşü önceden kaydedilmiş parametre gövdesinin geçici ortamı ayrıdır.
         // İtme, kayıt sorgusu ve kesme birer çağ artırır. Dışarıda aynı bağlamalar kalır.
         değişken yalin: mantıksal = ((p.tuk_kapali > 0) veya (p.ao_tc == dis_cag)) ve yalin_donus_mu(p, idx) ve (dzt_ilk(&değişken p.lmd_x, p.lamd_n, idx) >= 0);
-        // Negatif çağlar yalnız geçici kapsamındır; her girişe dört ayrı değer ayır.
-        eğer yalin { p.gec_cag = p.gec_cag - 4; p.tcag = p.gec_cag; }
+        // Negatif çağlar yalnız geçici kapsamındır; her girişe altmış dört ayrı değer ayır.
+        eğer yalin { p.gec_cag = p.gec_cag - 64; p.tcag = p.gec_cag; }
         değişken li: tam32 = 0;
         değişken eski_oc: tam32 = p.om_c;
         p.om_d = p.om_d + 1;
@@ -33784,7 +33784,8 @@ işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
             }
         }
         etkin_bag_kes(p, lk0);
-        eğer yalin { p.tcag = dis_cag; }
+        // Üçten başka artış, kapanışın kaydı değişti demektir (`lam_birim_yaz`): dışarıdaki yanıtlar da bayattır.
+        eğer yalin { eğer p.tcag == (p.gec_cag + 3) { p.tcag = dis_cag; } değilse { p.tcag = dis_cag + 1; } }
         ver 0;
     }
     eğer (dizi_al(p.a_tk, idx) == TK_DEGISKEN) {
