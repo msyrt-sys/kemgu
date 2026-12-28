@@ -5242,6 +5242,20 @@ işlev av_elf_imlec(p: tam64,gen: tam64) {
     }
 }
 
+// FEAT_RNG yokken RNDR komutuna girme. Zamanlayıcıya geri dönüş yok.
+çıplak işlev kdl_os_rastgele() -> dtam64 {
+    değişken v: dtam64 = 0;
+    eğer gizli_rndr_var() {
+        değişken n = 0;
+        iken n<64 {
+            eğer gizli_rndr(&değişken v) { ver v; }
+            n = n+1;
+        }
+    }
+    kem_panik("donanım rastgelelik kaynağı yok");
+    ver v;
+}
+
 // Hedef 132. Konuk derleyicisinde bu dört adı özel C köprüsü sağlar.
 çıplak işlev kdl_metin_kesirli_gecerli(s: *tam8) -> mantıksal { ver ks_metin_kesirli_gecerli(s); }
 çıplak işlev kdl_metin_kesirli(s: *tam8) -> kesirli64 { ver ks_metin_kesirli(s); }

@@ -28,3 +28,7 @@ yalnız bölüm ve teslim kapıları çalıştırılır. Ayrı bir ek havuz beli
   llvm-nm -S toplamı C 1516 bayt (dinamik libc hariç), KEM 5904 bayt.
   Çekirdek farkı dosyada +7360 ve text +5872. Beş kat yavaşlama yok.
   B sonrası seçici `test_tumu` istedi, son ek uyarınca başlatılmadı.
+- C6 · QEMU TCG gerçek çekirdeğinde aynı görüntüyle x86 donanımsız,
+  yalnız RDRAND, yalnız RDSEED ve ARM cortex-a72, max geçti.
+  Her olumlu kipte dokuz okuma aynı kalmadı. Bu bir entropi ölçümü değildir.
+  İki olumsuz kipte birebir Türkçe panik. Seçici yine tam takım istedi.
