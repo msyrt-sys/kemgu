@@ -22,3 +22,6 @@
 - 12.42 · Dalga 43’teki aynı ARM adımı bağımsız geçip şemsiyede kaldı ve kılavuzda tekrar geçti. Tablet tıklaması ile klavye Enter olayı arasına seçilen dizinin piksel denetimi eklendi. Kılavuzun kırmızısı daha sonraki türev dosya önkoşulunda.
 - 12.50 · `dalga44-kilavuz` yalnız yerel ağaçta yinelendi. Haritalar güncel, bir örnek, bir komut satırı ve bir kâhin doğrulandı.
 - 13.09 · Ürün onarımından sonra `dalga39-https-qemu` değişmemiş beklentilerle geçti. Doğru ve yanlış sunucu adları, iki parmak izi, indirmeler, HTML ve düz metin gövdeleri ve FAT denetimi geçti.
+- 13.18 · Geniş kayıtta `dalga46-arm-tani` panik başlığını gördü, ABI satırına ulaşamadı. Yerel iç tarif eski beklentiyle geçti. `av_tani_panik_yaz` sekiz sektörü sırayla yazıyor. Birinci sektör görünür olduğunda diğer yedisi henüz yazılmamış olabilir. Kâhin aynı 15 saniyede başlıkla birlikte günlük bölümündeki ABI satırını da bekliyor.
+- 13.24 · `dalga46-arm-tani` tam tarifiyle geçti. İşaretli, işaretsiz ve salt okunur ESP, erken tanı, aygıt reddi ve durdurma mutasyonu doğrulandı.
+- 13.25 · `_dalga43-arm` ek seçim denetimiyle geçti. `calistir_arm_kesme111` 1 ve 4 vCPU’da ham 0x03 ve 20.000 bayt dahil geçti.

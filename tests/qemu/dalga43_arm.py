@@ -185,6 +185,9 @@ def kos(w, imaj, ornek, profil):
         y = next(y for y in range(132, 245, 16)
                  if satir_var(w, c, q, 120, y, 'BELGELER/', gen))
         tikla(q, 130, y+3, gen, yuk)
+        # Tablet ve klavye ayrı virtio kuyruklarında. Enter'dan önce
+        # konuğun tıklamayı işleyip doğru satırı seçtiğini ekrandan doğrula.
+        hucre(120, y, 'BELGELER/', on=0x101820, arka=0x9dc3e9)
         tus(q, 'ret')
         hucre(120, 100, '/ev/BELGELER', on=0x101820, arka=0xf2f5f8)
         tus(q, 'delete')
