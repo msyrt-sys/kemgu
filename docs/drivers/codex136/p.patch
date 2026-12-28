@@ -1,0 +1,423 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -1968,2 +1968,20 @@
+ }
++
++// Aynı kodun başka bir nedeni. Kurtarmada atlanan ya da P046 olan tanıya ek yazılmaz.
++işlev bekle_ileti(p: &değişken Ayr, t: metin, kod: metin, ileti: metin) -> tam32 {
++    değişken n: tam32 = dizi_boyut(p.ph_kod);
++    değişken ok: tam32 = bekle_k(p, t, kod);
++    eğer (dizi_boyut(p.ph_kod) > n) ve metin_esit(dizi_al(p.ph_kod, n), kod) {
++        dizi_ekle(p.ek_i, n);
++        dizi_ekle(p.ek_ad, ileti);
++    }
++    ver ok;
++}
++işlev kaydet_ileti(p: &değişken Ayr, kod: metin, ileti: metin) -> tam32 {
++    değişken n: tam32 = dizi_boyut(p.ph_kod);
++    değişken r: tam32 = parse_hata_kaydet(p, kod);
++    eğer dizi_boyut(p.ph_kod) > n { dizi_ekle(p.ek_i, n); dizi_ekle(p.ek_ad, ileti); }
++    ver r;
++}
++
+ // ⚠ ARTIMLI GOC: kodu HENUZ eslenmemis cagri yerleri "P000" kaydeder. Bu BILEREK
+@@ -2457,5 +2475,5 @@
+         ilerle(p);
+-        bekle_k(p, "SOL_PAREN", "P130");   // [D-801] C ifade.c:375
++        bekle_ileti(p, "SOL_PAREN", "P130", "'kullan' çağrısı başlamadı. Değerden önce '(' koyun.");   // [D-801] C ifade.c:375
+         değişken e: tam32 = parse_ic_ifade(p);
+-        bekle_k(p, "SAG_PAREN", "P131");   // [D-801] C ifade.c:378
++        bekle_ileti(p, "SAG_PAREN", "P131", "'kullan' çağrısı kapanmadı. Değerden sonra ')' koyun.");   // [D-801] C ifade.c:378
+         ver dugum1(p, "KULLAN_IFADE", "", s, u, e);
+@@ -2464,3 +2482,3 @@
+         ilerle(p);
+-        bekle_k(p, "SOL_PAREN", "P132");   // [D-801] C ifade.c:390
++        bekle_ileti(p, "SOL_PAREN", "P132", "'imha' çağrısı başlamadı. Değerden önce '(' koyun.");   // [D-801] C ifade.c:390
+         değişken e: tam32 = parse_ic_ifade(p);
+@@ -2473,3 +2491,3 @@
+         ilerle(p);
+-        bekle_k(p, "SOL_PAREN", "P150");   // [D-801] C ifade.c:410
++        bekle_ileti(p, "SOL_PAREN", "P150", "Yetki çağrısı başlamadı. Argümanlardan önce '(' koyun.");   // [D-801] C ifade.c:410
+         değişken kids: Dizi<tam32> = [];
+@@ -2722,4 +2740,4 @@
+     değişken ad: metin = sim_lex(p);
+-    bekle_k(p, "TANIMLAYICI", "P200");   // [D-798] C parser.c:1322
+-    bekle_k(p, "IKI_NOKTA", "P201");     // [D-798] C parser.c:1324
++    bekle_ileti(p, "TANIMLAYICI", "P200", "Döngü değişkeni eksik. 'için' sonrasına bir ad yazın.");   // [D-798] C parser.c:1322
++    bekle_ileti(p, "IKI_NOKTA", "P201", "Döngü değişkeni ayrılmamış. Ad ile dizi arasına ':' koyun.");     // [D-798] C parser.c:1324
+     değişken kol: tam32 = parse_kosul(p);
+@@ -2764,3 +2782,3 @@
+                 vad = sim_lex(p);
+-                bekle_k(p, "TANIMLAYICI", "P212");   // [D-799] C parser.c:1367
++                bekle_ileti(p, "TANIMLAYICI", "P212", "Desende varyant adı eksik. '::' işaretinden sonra varyantı yazın.");   // [D-799] C parser.c:1367
+                 yol = sim_mi(p, "CIFT_IKI_NOKTA");
+@@ -2838,3 +2856,3 @@
+             }
+-            bekle_k(p, "SAG_PAREN", "P210");   // [D-799] C parser.c:1448
++            bekle_ileti(p, "SAG_PAREN", "P210", "Yapıcı deseni kapanmadı. Desenin sonuna ')' koyun.");   // [D-799] C parser.c:1448
+             ver dugum_n(p, "DESEN_YAPICI", ad, s, u, kids);
+@@ -2851,3 +2869,3 @@
+     // kayıyordu. İlerlemeyi `parse_esles` sağlar (`deyim_senkron`).
+-    parse_hata_kaydet(p, "P211");
++    kaydet_ileti(p, "P211", "Eşleşme deseni eksik. '=>' öncesine bir desen yazın.");
+     ver dugum0(p, "HATA", "", s, u);
+@@ -3390,3 +3408,3 @@
+             eğer metin_esit(lx, "şablon") {
+-                ilerle(p); bekle_k(p, "IKI_NOKTA", "P262");   // [D-803] C parser.c:1679
++                ilerle(p); bekle_ileti(p, "IKI_NOKTA", "P262", "Şablon ayrılmamış. 'şablon' sonrasına ':' koyun.");   // [D-803] C parser.c:1679
+                 // [D-803] metin değilse C P263 basar ve belirteci TÜKETİR (1687).
+@@ -3395,3 +3413,3 @@
+                 } değilse {
+-                    parse_hata_kaydet(p, "P263"); ilerle(p);
++                    kaydet_ileti(p, "P263", "Komut şablonu metin değil. Şablonu çift tırnak içine alın."); ilerle(p);
+                 }
+@@ -3399,3 +3417,3 @@
+             eğer metin_esit(lx, "çevrim") {
+-                ilerle(p); bekle_k(p, "IKI_NOKTA", "P262");   // [D-803] C parser.c:1694
++                ilerle(p); bekle_ileti(p, "IKI_NOKTA", "P262", "Çevrim sayısı ayrılmamış. 'çevrim' sonrasına ':' koyun.");   // [D-803] C parser.c:1694
+                 // [D-803] C negatif olmayan tamsayı LİTERALİ ister (1696): düğüm TAM
+@@ -3417,3 +3435,3 @@
+                     ck = vir_ekle(ck, asm_kisit_al(p));                        // D-416
+-                    bekle_k(p, "VIRGUL", "P264");                  // [D-803] C parser.c:1708
++                    bekle_ileti(p, "VIRGUL", "P264", "Çıktı hedefi ayrılmamış. Kısıttan sonra ',' koyun.");                  // [D-803] C parser.c:1708
+                     // [D-803] `&` yoksa C P269'u GEÇERLİ belirtece bağlar, tüketmez (1710).
+@@ -3425,3 +3443,3 @@
+                     // [D-643] C aynasi (parser.c asm clause): P269 hedef adi, P264 paren.
+-                    değişken h_ok: tam32 = bekle_k(p, "TANIMLAYICI", "P269");
++                    değişken h_ok: tam32 = bekle_ileti(p, "TANIMLAYICI", "P269", "Çıktı değişkeni eksik. '&' işaretinden sonra bir ad yazın.");
+                     // [D-722] `&ad.alan...` — C parser.c aynası: SINIRLI lvalue zinciri.
+@@ -3439,3 +3457,3 @@
+                             değişken alan: metin = sim_lex(p);
+-                            eğer bekle_k(p, "TANIMLAYICI", "P269") == 1 {
++                            eğer bekle_ileti(p, "TANIMLAYICI", "P269", "Çıktı alanının adı eksik. Noktadan sonra alan adını yazın.") == 1 {
+                                 hd = dugum1(p, "ERISIM", alan, ns, nu, hd);
+@@ -3446,5 +3464,5 @@
+                     eğer hd >= 0 { dizi_ekle(hnl, hd); } değilse { dizi_ekle(hnl, dugum0(p, "TANIMLAYICI", hn, hs, hu)); }   // [D-723]
+-                    bekle_k(p, "SAG_PAREN", "P264");
++                    bekle_ileti(p, "SAG_PAREN", "P264", "Çıktı bölümü kapanmadı. Hedeften sonra ')' koyun.");
+                 } değilse {
+-                    parse_hata_kaydet(p, "P263"); deyim_senkron(p, p.imlec);   // [D-803]
++                    kaydet_ileti(p, "P263", "Çıktı kısıtı eksik. Kısıtı çift tırnak içinde yazın."); deyim_senkron(p, p.imlec);   // [D-803]
+                 }
+@@ -3452,10 +3470,10 @@
+             eğer metin_esit(lx, "girdi") {
+-                ilerle(p); bekle_k(p, "SOL_PAREN", "P264");   // [D-803] C parser.c:1751
++                ilerle(p); bekle_ileti(p, "SOL_PAREN", "P264", "Girdi bölümü başlamadı. 'girdi' sonrasına '(' koyun.");   // [D-803] C parser.c:1751
+                 eğer sim_mi(p, "METIN") veya sim_mi(p, "HAM_METIN") {
+                     gk = vir_ekle(gk, asm_kisit_al(p));                        // D-416
+-                    bekle_k(p, "VIRGUL", "P264");              // [D-803] C parser.c:1754
++                    bekle_ileti(p, "VIRGUL", "P264", "Girdi değeri ayrılmamış. Kısıttan sonra ',' koyun.");              // [D-803] C parser.c:1754
+                     dizi_ekle(kids, parse_ifade(p));
+-                    bekle_k(p, "SAG_PAREN", "P264");           // [D-803] C parser.c:1756
++                    bekle_ileti(p, "SAG_PAREN", "P264", "Girdi bölümü kapanmadı. Değerden sonra ')' koyun.");           // [D-803] C parser.c:1756
+                 } değilse {
+-                    parse_hata_kaydet(p, "P263"); deyim_senkron(p, p.imlec);   // [D-803]
++                    kaydet_ileti(p, "P263", "Girdi kısıtı eksik. Kısıtı çift tırnak içinde yazın."); deyim_senkron(p, p.imlec);   // [D-803]
+                 }
+@@ -3463,11 +3481,11 @@
+             eğer metin_esit(lx, "bozulan") {
+-                ilerle(p); bekle_k(p, "SOL_PAREN", "P264");   // [D-803] C parser.c:1766
++                ilerle(p); bekle_ileti(p, "SOL_PAREN", "P264", "Bozulan yazmaç bölümü başlamadı. 'bozulan' sonrasına '(' koyun.");   // [D-803] C parser.c:1766
+                 eğer sim_mi(p, "METIN") veya sim_mi(p, "HAM_METIN") {
+                     bz = vir_ekle(bz, asm_kisit_al(p));                        // D-416
+-                    bekle_k(p, "SAG_PAREN", "P264");           // [D-803] C parser.c:1769
++                    bekle_ileti(p, "SAG_PAREN", "P264", "Bozulan yazmaç bölümü kapanmadı. Yazmaçtan sonra ')' koyun.");           // [D-803] C parser.c:1769
+                 } değilse {
+-                    parse_hata_kaydet(p, "P263"); deyim_senkron(p, p.imlec);   // [D-803]
++                    kaydet_ileti(p, "P263", "Bozulan yazmaç eksik. Yazmaç adını çift tırnak içinde yazın."); deyim_senkron(p, p.imlec);   // [D-803]
+                 }
+             } değilse {
+-                parse_hata_kaydet(p, "P261"); ilerle(p);   // [D-649] C parser.c:1773
++                kaydet_ileti(p, "P261", "Satır içi komutta bilinmeyen bölüm var. Mimari, şablon, girdi, çıktı, bozulan veya çevrim adını denetleyin."); ilerle(p);   // [D-649] C parser.c:1773
+             } } } } } }
+@@ -3475,3 +3493,3 @@
+     }
+-    bekle_k(p, "SAG_SUSLU", "P260");   // [D-653] C parser.c:1780
++    bekle_ileti(p, "SAG_SUSLU", "P260", "Satır içi komut bloğu kapanmadı. Sonuna '}' koyun.");   // [D-653] C parser.c:1780
+     // [D-653] ZORUNLU CLAUSE DENETIMLERI — C parser.c:1784-1791 aynasi.
+@@ -3577,3 +3595,3 @@
+         // beklentilerini (P014/P015/P012/P016/P017) de basıyordu.
+-        parse_hata_kaydet(p, "P018");
++        kaydet_ileti(p, "P018", "Niteleyiciden sonra işlev eksik. 'gerçekzamanlı' veya 'çıplak' sonrasına 'işlev' yazın.");
+         ver dugum0(p, "HATA", "", s, u);
+@@ -3704,6 +3722,11 @@
+     değişken ad: metin = sim_lex(p);
+-    bekle_k(p, "TANIMLAYICI", "P350");   // [D-652] C parser.c:607 cesit adi
++    bekle_ileti(p, "TANIMLAYICI", "P350", "Çeşidin adı eksik. 'çeşit' sözcüğünden sonra bir ad yazın.");   // [D-652] C parser.c:607 cesit adi
+     ad = tanim_tip_adi(p, ad);
+     atla_tip_paramlar_sahipli(p, ad);   // D-307: generic çeşit paramlarını yakala (tp_pending)
+-    govde_ac(p, "P351");   // [D-797] C parser.c:623
++    değişken once: tam32 = dizi_boyut(p.ph_kod);
++    govde_ac(p, "P351");
++    eğer dizi_boyut(p.ph_kod) > once {
++        dizi_ekle(p.ek_i, once);
++        dizi_ekle(p.ek_ad, "Çeşit gövdesi başlamadı. Adın ardından '{' koyun.");
++    }   // [D-797] C parser.c:623
+     değişken kids: Dizi<tam32> = [];   // payload tip düğümleri (varyant-sırası düz)
+@@ -3722,3 +3745,3 @@
+                 eğer disaridaki_bildirim_mi(p, p.bild_sut) { devam = yanlış; }   // eksik `}`: yalnız P355
+-                değilse { parse_hata_kaydet(p, "P352"); deyim_senkron(p, p.imlec); }
++                değilse { kaydet_ileti(p, "P352", "Varyantın adı eksik. Çeşidin gövdesine bir ad yazın."); deyim_senkron(p, p.imlec); }
+             } değilse {
+@@ -3746,3 +3769,3 @@
+                 }
+-                bekle_k(p, "SAG_PAREN", "P354");   // [D-797] C parser.c:656
++                bekle_ileti(p, "SAG_PAREN", "P354", "Varyant yükü kapanmadı. Tiplerden sonra ')' koyun.");   // [D-797] C parser.c:656
+             }
+@@ -3777,3 +3800,3 @@
+     }
+-    bekle_k(p, "SAG_SUSLU", "P355");   // [D-797] C parser.c:672
++    bekle_ileti(p, "SAG_SUSLU", "P355", "Çeşit gövdesi kapanmadı. Sonuna '}' koyun.");   // [D-797] C parser.c:672
+     değişken cn: tam32 = dugum_n(p, "CESIT", ad, s, u, kids);
+@@ -19038,117 +19061,117 @@
+     eğer metin_esit(k, "MM003") { ver "aygit/soket cagrisi arguman tipi uyumsuz"; }
+-    eğer metin_esit(k, "P000") { ver "sozdizimi hatasi"; }
+-    eğer metin_esit(k, "P001") { ver "ust duzey tanim bekleniyor (islev/yapi/cesit/ozellik/uygula/kullan/disa/modul/sabit)"; }
++    eğer metin_esit(k, "P000") { ver "Sözdizimi geçersiz. Deyimin yazımını ve ayraçlarını denetleyin."; }
++    eğer metin_esit(k, "P001") { ver "Burada bir tanım bekleniyor. Deyimleri bir işlevin içine taşıyın."; }
+     eğer metin_esit(k, "P010") { ver "Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin."; }
+-    eğer metin_esit(k, "P011") { ver "tip bekleniyor"; }
+-    eğer metin_esit(k, "P012") { ver "parametre adi bekleniyor"; }
+-    eğer metin_esit(k, "P013") { ver "parametre tipi icin ':' bekleniyor"; }
+-    eğer metin_esit(k, "P014") { ver "islev adi bekleniyor"; }
+-    eğer metin_esit(k, "P015") { ver "'(' bekleniyor"; }
+-    eğer metin_esit(k, "P016") { ver "')' bekleniyor"; }
+-    eğer metin_esit(k, "P017") { ver "islev govdesi icin '{' bekleniyor"; }
+-    eğer metin_esit(k, "P018") { ver "sozdizimi: alan adi bekleniyor / 'gerçekzamanlı' ya da 'çıplak' sonrasi 'işlev' bekleniyor"; }
+-    eğer metin_esit(k, "P019") { ver "alan tipi icin ':' bekleniyor"; }
+-    eğer metin_esit(k, "P020") { ver "alan sonunda ';' bekleniyor"; }
+-    eğer metin_esit(k, "P021") { ver "yapi adi bekleniyor"; }
+-    eğer metin_esit(k, "P022") { ver "'{' bekleniyor"; }
+-    eğer metin_esit(k, "P023") { ver "'}' bekleniyor"; }
+-    eğer metin_esit(k, "P024") { ver "tip parametre adi bekleniyor"; }
+-    eğer metin_esit(k, "P025") { ver "tip parametre listesinde '>' bekleniyor"; }
+-    eğer metin_esit(k, "P030") { ver "sabit adi bekleniyor"; }
+-    eğer metin_esit(k, "P031") { ver "':' bekleniyor (sabit tipi)"; }
+-    eğer metin_esit(k, "P032") { ver "'=' bekleniyor (sabit degeri)"; }
+-    eğer metin_esit(k, "P033") { ver "';' bekleniyor"; }
+-    eğer metin_esit(k, "P034") { ver "'degisken' bekleniyor (kuresel sonrasi)"; }
+-    eğer metin_esit(k, "P035") { ver "kuresel degisken adi bekleniyor"; }
+-    eğer metin_esit(k, "P036") { ver "':' bekleniyor (kuresel tipi)"; }
+-    eğer metin_esit(k, "P037") { ver "'=' bekleniyor (kuresel baslangic degeri)"; }
+-    eğer metin_esit(k, "P038") { ver "';' bekleniyor"; }
+-    eğer metin_esit(k, "P039") { ver "'çıplak' modifier iki kez yazılmış"; }
+-    eğer metin_esit(k, "P040") { ver "yol bekleniyor"; }
+-    eğer metin_esit(k, "P041") { ver "yol devami bekleniyor"; }
+-    eğer metin_esit(k, "P042") { ver "';' bekleniyor"; }
+-    eğer metin_esit(k, "P043") { ver "secili import adi bekleniyor"; }
+-    eğer metin_esit(k, "P044") { ver "secili import listesi icin '}' bekleniyor"; }
+-    eğer metin_esit(k, "P045") { ver "alias adi bekleniyor"; }
+-    eğer metin_esit(k, "P050") { ver "'disa' sonrasi tanim bekleniyor (islev/yapi/sabit)"; }
++    eğer metin_esit(k, "P011") { ver "Tip eksik. Buraya tam32 gibi bir tip yazın."; }
++    eğer metin_esit(k, "P012") { ver "Parametrenin adı eksik. Tipten önce bir ad yazın."; }
++    eğer metin_esit(k, "P013") { ver "Parametrenin tipi ayrılmamış. Ad ile tip arasına ':' koyun."; }
++    eğer metin_esit(k, "P014") { ver "İşlevin adı eksik. 'işlev' sözcüğünden sonra bir ad yazın."; }
++    eğer metin_esit(k, "P015") { ver "İşlevin parametre listesi başlamadı. İşlev adından sonra '(' koyun."; }
++    eğer metin_esit(k, "P016") { ver "İşlevin parametre listesi kapanmadı. Son parametreden sonra ')' koyun."; }
++    eğer metin_esit(k, "P017") { ver "İşlevin gövdesi başlamadı. İmzadan sonra '{' koyun."; }
++    eğer metin_esit(k, "P018") { ver "Yapı alanının adı eksik. Tipten önce alan adını yazın."; }
++    eğer metin_esit(k, "P019") { ver "Alanın tipi ayrılmamış. Alan adı ile tip arasına ':' koyun."; }
++    eğer metin_esit(k, "P020") { ver "Alan bildirimi bitmedi. Alan tipinden sonra ';' koyun."; }
++    eğer metin_esit(k, "P021") { ver "Yapının adı eksik. 'yapı' sözcüğünden sonra bir ad yazın."; }
++    eğer metin_esit(k, "P022") { ver "Yapı gövdesi başlamadı. Başına '{' koyun."; }
++    eğer metin_esit(k, "P023") { ver "Yapı gövdesi kapanmadı. Sonuna '}' koyun."; }
++    eğer metin_esit(k, "P024") { ver "Tip parametresinin adı eksik. Listeye T gibi bir ad yazın."; }
++    eğer metin_esit(k, "P025") { ver "Tip parametreleri kapanmadı. Listeyi '>' ile bitirin."; }
++    eğer metin_esit(k, "P030") { ver "Sabitin adı eksik. 'sabit' sözcüğünden sonra bir ad yazın."; }
++    eğer metin_esit(k, "P031") { ver "Sabitin tipi ayrılmamış. Ad ile tip arasına ':' koyun."; }
++    eğer metin_esit(k, "P032") { ver "Sabitin değeri ayrılmamış. Değerden önce '=' koyun."; }
++    eğer metin_esit(k, "P033") { ver "Sabit bildirimi bitmedi. Sonuna ';' koyun."; }
++    eğer metin_esit(k, "P034") { ver "Küresel bildirim eksik. 'küresel' sözcüğünden sonra 'değişken' yazın."; }
++    eğer metin_esit(k, "P035") { ver "Küresel değişkenin adı eksik. 'değişken' sözcüğünden sonra bir ad yazın."; }
++    eğer metin_esit(k, "P036") { ver "Küresel değişkenin tipi ayrılmamış. Ad ile tip arasına ':' koyun."; }
++    eğer metin_esit(k, "P037") { ver "Küresel değişkenin ilk değeri ayrılmamış. Değerden önce '=' koyun."; }
++    eğer metin_esit(k, "P038") { ver "Küresel değişken bildirimi bitmedi. Sonuna ';' koyun."; }
++    eğer metin_esit(k, "P039") { ver "'çıplak' iki kez yazılmış. Birini kaldırın."; }
++    eğer metin_esit(k, "P040") { ver "İçe aktarma yolu eksik. 'kullan' sözcüğünden sonra modül adını yazın."; }
++    eğer metin_esit(k, "P041") { ver "İçe aktarma yolu yarım kaldı. '::' işaretinden sonra bir ad yazın."; }
++    eğer metin_esit(k, "P042") { ver "İçe aktarma bitmedi. Sonuna ';' koyun."; }
++    eğer metin_esit(k, "P043") { ver "İçe aktarılacak ad eksik. Listeye modülden bir ad yazın."; }
++    eğer metin_esit(k, "P044") { ver "İçe aktarma listesi kapanmadı. Son addan sonra '}' koyun."; }
++    eğer metin_esit(k, "P045") { ver "Modülün yeni adı eksik. 'olarak' sözcüğünden sonra bir ad yazın."; }
++    eğer metin_esit(k, "P050") { ver "'dışa' sonrasında tanım eksik. Bir işlev, yapı veya sabit bildirin."; }
+     eğer metin_esit(k, "P051") { ver "'genel' sonrası geçersiz. İşlev, yapı, çeşit, sabit veya seçili ya da yıldızlı 'kullan' yazın."; }
+-    eğer metin_esit(k, "P046") { ver "Bu sözcük ayrılmıştır. Başka bir ad seçin"; }
+-    eğer metin_esit(k, "P060") { ver "modul adi bekleniyor"; }
+-    eğer metin_esit(k, "P061") { ver "'{' bekleniyor"; }
+-    eğer metin_esit(k, "P062") { ver "'}' bekleniyor"; }
+-    eğer metin_esit(k, "P070") { ver "'{' bekleniyor"; }
+-    eğer metin_esit(k, "P072") { ver "bloklar ve tipler ic ice en cok 128 kat olabilir"; }
+-    eğer metin_esit(k, "P071") { ver "'}' bekleniyor"; }
+-    eğer metin_esit(k, "P080") { ver "degisken adi bekleniyor"; }
+-    eğer metin_esit(k, "P081") { ver "'=' bekleniyor (degisken degeri)"; }
+-    eğer metin_esit(k, "P082") { ver "';' bekleniyor"; }
+-    eğer metin_esit(k, "P090") { ver "';' bekleniyor"; }
+-    eğer metin_esit(k, "P100") { ver "';' bekleniyor"; }
+-    eğer metin_esit(k, "P101") { ver "';' bekleniyor"; }
+-    eğer metin_esit(k, "P110") { ver "')' bekleniyor"; }
+-    eğer metin_esit(k, "P120") { ver "alan adi bekleniyor"; }
+-    eğer metin_esit(k, "P121") { ver "']' bekleniyor"; }
+-    eğer metin_esit(k, "P122") { ver "cagri argumanlari icin ')' bekleniyor"; }
+-    eğer metin_esit(k, "P123") { ver "yol devami bekleniyor"; }
+-    eğer metin_esit(k, "P124") { ver "nitelikli tip adi bekleniyor (modul::Tip)"; }
+-    eğer metin_esit(k, "P125") { ver "turbofish '::<..>' sonrasi '(' bekleniyor (yalniz islev cagrisi)"; }
+-    eğer metin_esit(k, "P130") { ver "sozdizimi: alan adi bekleniyor / kullan(...) icin '(' bekleniyor"; }
+-    eğer metin_esit(k, "P131") { ver "sozdizimi: alan icin ':' bekleniyor / kullan(...) icin ')' bekleniyor"; }
+-    eğer metin_esit(k, "P132") { ver "sozdizimi: yapi olusturmasinda '}' bekleniyor / imha(...) icin '(' bekleniyor"; }
+-    eğer metin_esit(k, "P133") { ver "imha(...) icin ')' bekleniyor"; }
+-    eğer metin_esit(k, "P140") { ver "lambda kapanis '|' bekleniyor"; }
+-    eğer metin_esit(k, "P150") { ver "sozdizimi: dizide ']' bekleniyor / delege/geri_al icin '(' bekleniyor"; }
+-    eğer metin_esit(k, "P151") { ver "delege/geri_al icin ')' bekleniyor"; }
+-    eğer metin_esit(k, "P200") { ver "sozdizimi: ozellik adi bekleniyor / degisken adi bekleniyor (icin dongusu)"; }
+-    eğer metin_esit(k, "P201") { ver "sozdizimi: ozellik govdesi icin '{' bekleniyor / ':' bekleniyor (icin dongusu)"; }
+-    eğer metin_esit(k, "P202") { ver "ozellik govdesinde 'islev' bekleniyor"; }
+-    eğer metin_esit(k, "P203") { ver "ozellik govde sonu '}' bekleniyor"; }
+-    eğer metin_esit(k, "P210") { ver "sozdizimi: uygula govdesi icin '{' bekleniyor / yapici deseninde ')' bekleniyor"; }
+-    eğer metin_esit(k, "P211") { ver "sozdizimi: uygula govdesinde 'islev' bekleniyor / desen bekleniyor"; }
+-    eğer metin_esit(k, "P212") { ver "sozdizimi: uygula govde sonu '}' bekleniyor / Cesit::Varyant deseninde varyant adi bekleniyor"; }
+-    eğer metin_esit(k, "P213") { ver "Cesit::V payload deseninde ')' bekleniyor"; }
+-    eğer metin_esit(k, "P214") { ver "yapi deseninde alan adi bekleniyor"; }
+-    eğer metin_esit(k, "P215") { ver "yapi deseninde '}' bekleniyor"; }
+-    eğer metin_esit(k, "P220") { ver "Eşleşme kolunda desenden sonra '=>' yazın."; }
+-    eğer metin_esit(k, "P221") { ver "esles kolu sonunda ';' bekleniyor"; }
+-    eğer metin_esit(k, "P230") { ver "esles govdesi icin '{' bekleniyor"; }
+-    eğer metin_esit(k, "P231") { ver "esles sonunda '}' bekleniyor"; }
+-    eğer metin_esit(k, "P240") { ver "aciklama adi bekleniyor"; }
+-    eğer metin_esit(k, "P241") { ver "':' bekleniyor"; }
+-    eğer metin_esit(k, "P242") { ver "metin literali bekleniyor"; }
+-    eğer metin_esit(k, "P243") { ver "guvensiz aciklamasinda ']' bekleniyor"; }
+-    eğer metin_esit(k, "P260") { ver "sozdizimi: satirici_asm govdesi icin '{' bekleniyor / satirici_asm sonunda '}' bekleniyor"; }
+-    eğer metin_esit(k, "P261") { ver "sozdizimi: mimari adi bekleniyor (x86_64/arm64) / bilinmeyen satirici_asm clause'u (mimari/sablon/cikti/girdi/bozulan/cevrim)"; }
+-    eğer metin_esit(k, "P262") { ver "':' bekleniyor"; }
+-    eğer metin_esit(k, "P263") { ver "sozdizimi: metin literali bekleniyor"; }
+-    eğer metin_esit(k, "P264") { ver "sozdizimi: '(' bekleniyor / ')' bekleniyor"; }
+-    eğer metin_esit(k, "P266") { ver "satirici_asm 'mimari:' clause'u zorunlu (arch-tag)"; }
+-    eğer metin_esit(k, "P267") { ver "satirici_asm 'sablon:' clause'u zorunlu"; }
+-    eğer metin_esit(k, "P268") { ver "cevrim icin negatif olmayan tam sayi literali bekleniyor"; }
+-    eğer metin_esit(k, "P269") { ver "sozdizimi: cikti hedefi '&degisken_adi' bekleniyor / cikti hedefinde alan adi bekleniyor"; }
+-    eğer metin_esit(k, "P310") { ver "secimlik<...> icin '<' bekleniyor"; }
+-    eğer metin_esit(k, "P311") { ver "secimlik<...> icin '>' bekleniyor"; }
+-    eğer metin_esit(k, "P312") { ver "sonuc<...> icin '<' bekleniyor"; }
+-    eğer metin_esit(k, "P313") { ver "',' bekleniyor (sonuc<T,H>)"; }
+-    eğer metin_esit(k, "P314") { ver "sonuc<...> icin '>' bekleniyor"; }
+-    eğer metin_esit(k, "P315") { ver "islev tipinde '(' bekleniyor"; }
+-    eğer metin_esit(k, "P316") { ver "islev tipinde ')' bekleniyor"; }
+-    eğer metin_esit(k, "P317") { ver "islev tipinde '->' bekleniyor"; }
+-    eğer metin_esit(k, "P318") { ver "tip argumani listesi bos olamaz (en az bir tip yazin)"; }
+-    eğer metin_esit(k, "P318b") { ver "Dizi<T> tam olarak bir tip argumani gerektirir"; }
+-    eğer metin_esit(k, "P319") { ver "Tip argümanlarını '>' ile kapatın."; }
+-    eğer metin_esit(k, "P330") { ver "tekkez<...> icin '<' bekleniyor"; }
+-    eğer metin_esit(k, "P331") { ver "tekkez<...> icin '>' bekleniyor"; }
+-    eğer metin_esit(k, "P340") { ver "sabitsure<...> icin '<' bekleniyor"; }
+-    eğer metin_esit(k, "P341") { ver "sabitsure<...> icin '>' bekleniyor"; }
+-    eğer metin_esit(k, "P350") { ver "sozdizimi: yetki<...> icin '<' bekleniyor / cesit adi bekleniyor"; }
+-    eğer metin_esit(k, "P351") { ver "sozdizimi: yetki<...> icin '>' bekleniyor / cesit govdesi icin '{' bekleniyor"; }
+-    eğer metin_esit(k, "P352") { ver "sozdizimi: vektor<T, N> icin '<' bekleniyor / cesit varyant adi bekleniyor"; }
+-    eğer metin_esit(k, "P353") { ver "',' bekleniyor (vektor<T, N>)"; }
+-    eğer metin_esit(k, "P354") { ver "sozdizimi: vektor<T, N> ikinci argumani compile-time tamsayi literal olmali / cesit varyant payload'unda ')' bekleniyor"; }
+-    eğer metin_esit(k, "P355") { ver "sozdizimi: vektor<...> icin '>' bekleniyor / cesit sonunda '}' bekleniyor"; }
+-    eğer metin_esit(k, "P360") { ver "gorev<...> icin '<' bekleniyor"; }
+-    eğer metin_esit(k, "P361") { ver "gorev<...> icin '>' bekleniyor"; }
+-    eğer metin_esit(k, "P362") { ver "kanal<...> icin '<' bekleniyor"; }
+-    eğer metin_esit(k, "P363") { ver "kanal<...> icin '>' bekleniyor"; }
++    eğer metin_esit(k, "P046") { ver "Bu sözcük ayrılmıştır. Başka bir ad seçin."; }
++    eğer metin_esit(k, "P060") { ver "Modülün adı eksik. 'modül' sözcüğünden sonra bir ad yazın."; }
++    eğer metin_esit(k, "P061") { ver "Modül gövdesi başlamadı. Başına '{' koyun."; }
++    eğer metin_esit(k, "P062") { ver "Modül gövdesi kapanmadı. Sonuna '}' koyun."; }
++    eğer metin_esit(k, "P070") { ver "Blok başlamadı. Başına '{' koyun."; }
++    eğer metin_esit(k, "P072") { ver "İç içe yazım sınırı aşıldı. Blokları ve tipleri en çok 128 kat olacak biçimde bölün."; }
++    eğer metin_esit(k, "P071") { ver "Blok kapanmadı. Sonuna '}' koyun."; }
++    eğer metin_esit(k, "P080") { ver "Değişkenin adı eksik. 'değişken' sözcüğünden sonra bir ad yazın."; }
++    eğer metin_esit(k, "P081") { ver "Değişkenin ilk değeri ayrılmamış. Değerden önce '=' koyun."; }
++    eğer metin_esit(k, "P082") { ver "Yerel değişken bildirimi bitmedi. Sonuna ';' koyun."; }
++    eğer metin_esit(k, "P090") { ver "Dönüş deyimi bitmedi. Sonuna ';' koyun."; }
++    eğer metin_esit(k, "P100") { ver "Atama bitmedi. Sonuna ';' koyun."; }
++    eğer metin_esit(k, "P101") { ver "İfade deyimi bitmedi. Sonuna ';' koyun."; }
++    eğer metin_esit(k, "P110") { ver "Parantez içindeki ifade bitmedi. İfadeden sonra ')' koyun."; }
++    eğer metin_esit(k, "P120") { ver "Alan adı eksik. Noktadan sonra bir alan adı yazın."; }
++    eğer metin_esit(k, "P121") { ver "Dizi indisi kapanmadı. İndisten sonra ']' koyun."; }
++    eğer metin_esit(k, "P122") { ver "Çağrı kapanmadı. Argüman listesinden sonra ')' koyun."; }
++    eğer metin_esit(k, "P123") { ver "Ad yolu yarım kaldı. '::' işaretinden sonra bir ad yazın."; }
++    eğer metin_esit(k, "P124") { ver "Modüldeki tipin adı eksik. Yolu modül::Tip biçiminde yazın."; }
++    eğer metin_esit(k, "P125") { ver "Tip argümanlarından sonra çağrı eksik. '::<T>' sonrasına '(' koyun."; }
++    eğer metin_esit(k, "P130") { ver "Yapı değerinde alan adı eksik. Değeri alan: değer biçiminde yazın."; }
++    eğer metin_esit(k, "P131") { ver "Yapı alanının değeri ayrılmamış. Alan adı ile değer arasına ':' koyun."; }
++    eğer metin_esit(k, "P132") { ver "Yapı değeri kapanmadı. Son alandan sonra '}' koyun."; }
++    eğer metin_esit(k, "P133") { ver "'imha' çağrısı kapanmadı. Değerden sonra ')' koyun."; }
++    eğer metin_esit(k, "P140") { ver "Kapanışın parametre listesi bitmedi. Listeyi '|' ile kapatın."; }
++    eğer metin_esit(k, "P150") { ver "Dizi kapanmadı. Son öğeden sonra ']' koyun."; }
++    eğer metin_esit(k, "P151") { ver "Yetki çağrısı kapanmadı. Argümanlardan sonra ')' koyun."; }
++    eğer metin_esit(k, "P200") { ver "Özelliğin adı eksik. 'özellik' sözcüğünden sonra bir ad yazın."; }
++    eğer metin_esit(k, "P201") { ver "Özellik gövdesi başlamadı. Başına '{' koyun."; }
++    eğer metin_esit(k, "P202") { ver "Özellik içinde yöntem bekleniyor. Bildirime 'işlev' ile başlayın."; }
++    eğer metin_esit(k, "P203") { ver "Özellik gövdesi kapanmadı. Sonuna '}' koyun."; }
++    eğer metin_esit(k, "P210") { ver "Uygulama gövdesi başlamadı. Başına '{' koyun."; }
++    eğer metin_esit(k, "P211") { ver "Uygulama içinde yöntem bekleniyor. Tanıma 'işlev' ile başlayın."; }
++    eğer metin_esit(k, "P212") { ver "Uygulama gövdesi kapanmadı. Sonuna '}' koyun."; }
++    eğer metin_esit(k, "P213") { ver "Varyant deseni kapanmadı. Yükten sonra ')' koyun."; }
++    eğer metin_esit(k, "P214") { ver "Yapı deseninde alan adı eksik. Desene bir alan adı yazın."; }
++    eğer metin_esit(k, "P215") { ver "Yapı deseni kapanmadı. Son alanın ardına '}' koyun."; }
++    eğer metin_esit(k, "P220") { ver "Eşleşme kolunda ok eksik. Desenden sonra '=>' yazın."; }
++    eğer metin_esit(k, "P221") { ver "Eşleşme kolu bitmedi. Sonuna ';' koyun."; }
++    eğer metin_esit(k, "P230") { ver "Eşleşme gövdesi başlamadı. Başına '{' koyun."; }
++    eğer metin_esit(k, "P231") { ver "Eşleşme gövdesi kapanmadı. Sonuna '}' koyun."; }
++    eğer metin_esit(k, "P240") { ver "Güvensiz işlem açıklamasının adı eksik. Köşeli paranteze bir ad yazın."; }
++    eğer metin_esit(k, "P241") { ver "Güvensiz işlem açıklamasında ayraç eksik. Addan sonra ':' koyun."; }
++    eğer metin_esit(k, "P242") { ver "Güvensiz işlem açıklamasının metni eksik. Gerekçeyi çift tırnak içinde yazın."; }
++    eğer metin_esit(k, "P243") { ver "Güvensiz işlem açıklaması kapanmadı. Metinden sonra ']' koyun."; }
++    eğer metin_esit(k, "P260") { ver "Satır içi komut bloğu başlamadı. Başına '{' koyun."; }
++    eğer metin_esit(k, "P261") { ver "Mimari adı eksik. 'mimari:' sonrasına arm64 veya x86_64 yazın."; }
++    eğer metin_esit(k, "P262") { ver "Satır içi komut bölümünde ayraç eksik. Bölüm adından sonra ':' koyun."; }
++    eğer metin_esit(k, "P263") { ver "Satır içi komutta metin eksik. Metni çift tırnak içine alın."; }
++    eğer metin_esit(k, "P264") { ver "Satır içi komutta parantez eksik. Bölüm adından sonra '(' koyun."; }
++    eğer metin_esit(k, "P266") { ver "Satır içi komutun mimarisi eksik. 'mimari:' ile hedefi belirtin."; }
++    eğer metin_esit(k, "P267") { ver "Satır içi komutun şablonu eksik. 'şablon:' ile komut metnini belirtin."; }
++    eğer metin_esit(k, "P268") { ver "Çevrim sayısı geçersiz. 'çevrim:' sonrasına negatif olmayan bir tamsayı yazın."; }
++    eğer metin_esit(k, "P269") { ver "Çıktının hedefi eksik. Değişken adından önce '&' koyun."; }
++    eğer metin_esit(k, "P310") { ver "'seçimlik' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
++    eğer metin_esit(k, "P311") { ver "'seçimlik' tipi kapanmadı. Sonuna '>' koyun."; }
++    eğer metin_esit(k, "P312") { ver "'sonuç' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
++    eğer metin_esit(k, "P313") { ver "Sonuç tipinin ayracı eksik. Değer ve hata tipleri arasına ',' koyun."; }
++    eğer metin_esit(k, "P314") { ver "'sonuç' tipi kapanmadı. Sonuna '>' koyun."; }
++    eğer metin_esit(k, "P315") { ver "İşlev tipinin parametre listesi başlamadı. 'işlev' sonrasına '(' koyun."; }
++    eğer metin_esit(k, "P316") { ver "İşlev tipinin parametre listesi kapanmadı. Tiplerden sonra ')' koyun."; }
++    eğer metin_esit(k, "P317") { ver "İşlev tipinin dönüş oku eksik. Dönüş tipinden önce '->' yazın."; }
++    eğer metin_esit(k, "P318") { ver "Tip argümanı listesi boş. Açılı ayraçlara en az bir tip yazın."; }
++    eğer metin_esit(k, "P318b") { ver "Dizi için tip sayısı yanlış. Dizi<T> içinde tek bir tip belirtin."; }
++    eğer metin_esit(k, "P319") { ver "Tip argümanları kapanmadı. Listeyi '>' ile bitirin."; }
++    eğer metin_esit(k, "P330") { ver "'tekkez' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
++    eğer metin_esit(k, "P331") { ver "'tekkez' tipi kapanmadı. Sonuna '>' koyun."; }
++    eğer metin_esit(k, "P340") { ver "'sabitsüre' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
++    eğer metin_esit(k, "P341") { ver "'sabitsüre' tipi kapanmadı. Sonuna '>' koyun."; }
++    eğer metin_esit(k, "P350") { ver "'yetki' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
++    eğer metin_esit(k, "P351") { ver "'yetki' tipi kapanmadı. Sonuna '>' koyun."; }
++    eğer metin_esit(k, "P352") { ver "'vektör' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
++    eğer metin_esit(k, "P353") { ver "Vektörün şerit sayısı ayrılmamış. Tip ile sayı arasına ',' koyun."; }
++    eğer metin_esit(k, "P354") { ver "Vektörün şerit sayısı geçersiz. İkinci argümana doğrudan bir tamsayı yazın."; }
++    eğer metin_esit(k, "P355") { ver "'vektör' tipi kapanmadı. Sonuna '>' koyun."; }
++    eğer metin_esit(k, "P360") { ver "'görev' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
++    eğer metin_esit(k, "P361") { ver "'görev' tipi kapanmadı. Sonuna '>' koyun."; }
++    eğer metin_esit(k, "P362") { ver "'kanal' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
++    eğer metin_esit(k, "P363") { ver "'kanal' tipi kapanmadı. Sonuna '>' koyun."; }
+     eğer metin_esit(k, "RT001") { ver "gercekzamanli islevde bellek tahsisi"; }
+@@ -19216,2 +19239,15 @@
+ işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
++    eğer metin_baslar(kod, "P") {
++        değişken h: tam32 = 0;
++        iken h < dizi_boyut(p.ek_i) {
++            eğer dizi_al(p.ek_i, h) == i {
++                değişken sozcuk: metin = dizi_al(p.ek_ad, h);
++                eğer metin_uzunluk(sozcuk) > 160 { ver tani_metni(kod); }
++                eğer metin_esit(kod, "P046") { ver metin_agac_birlestir(["'", sozcuk, "' sözcüğü ayrılmıştır. Başka bir ad seçin."]); }
++                ver sozcuk;
++            }
++            h = h + 1;
++        }
++        ver tani_metni(kod);
++    }
+     eğer metin_esit(kod, "T001") {
+@@ -40047,3 +40083,3 @@
+         eğer dizi_boyut(p.ph_kod) > 0 { hsay = tani_insan_listesi(&değişken p, yol, p.ph_kod, p.ph_sat, p.ph_sut); }
+-        değilse eğer p.hata_say > 0 { yazdir_hata("hata[P000]: sozdizimi hatasi"); hsay = 1; }
++        değilse eğer p.hata_say > 0 { yazdir_hata(metin_birlestir("hata[P000]: ", tani_metni("P000"))); hsay = 1; }
+         değilse {
