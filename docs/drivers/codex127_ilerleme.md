@@ -56,12 +56,12 @@ ARM'da çizim profili kapalı. İki mimarinin birlikte koşumu D8'de,
 ## C · Bir saatlik oturum
 
 `make -j1 calistir_gunluk_omur127` yalnız dayanıklılık sınıfında.
-ARM64'te aynı masaüstünde her turda 30 işin tamamı tohum 127 ile
+x86_64 üzerinde aynı masaüstünde her turda 30 işin tamamı tohum 127 ile
 karıştırılır. İlk turdan sonra en az 360000 konuk tıkı (10 ms)
 beklenir. `build/oturum127-*.tsv` her turda yazılır. İlk turdan
 sonra en fazla 64 sayfa büyüme ve ilk/son çeyrek çizim medyanında
 en fazla %25 artış eşiklerini bu deney için seçtim. Ölçü birimi
-ARM sayaç tıkı, bellek ölçüsü AEL boş sayfa sayacı. Eksik süre,
+TSC tıkı, bellek ölçüsü fiziksel ayırıcının boş çerçeve sayısı. Eksik süre,
 bellek artışı ve yavaşlama yapay örnekleri reddedildi. Kılavuz ve
 seri sıra bozma örnekleriyle toplam sekiz olumsuz deneme.
 

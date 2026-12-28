@@ -10,7 +10,7 @@ calistir_gunluk_konak127: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/k
 test_tumu: calistir_gunluk_masa127
 kapi_sinifi_x86-qemu: calistir_gunluk_masa127
 test_dayaniklilik: calistir_gunluk_omur127
-kapi_sinifi_uzun-arm-qemu: calistir_gunluk_omur127
+kapi_sinifi_uzun-x86-qemu: calistir_gunluk_omur127
 D127_KOS := $(D102_KONAK) konak $(D102_YOLLAR) tests/drivers/gunluk127 -- tests/qemu/gunluk127.py
 calistir_gunluk_masa127 calistir_gunluk_omur127: export KEMGU_ELF_ONBELLEK := 1
 calistir_gunluk_masa127 calistir_gunluk_omur127: calistir_kem_os_arm $(X86_KAHIN_ON) tests/qemu/gunluk127_yaz.kem

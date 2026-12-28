@@ -390,9 +390,9 @@ def uzun(o, plan, tohum, rapor):
         o.metin('calistir /ev/yaz.elf sifirla', 'Tur temiz', 72, 92, IC, 8)
         if ilk is None:
             ilk = o.tik
-        o.c.hazir()
-        assert m.arm_kaynak(o.c) == (1, 0, 0)
-        bos = o.c.bos()
+        # Çocuğun çıktısı tek başına çıkış kanıtı değil. Komut istemini bekle.
+        o.hucre(72, 204, '> ')
+        bos = o.c.bos_cerceve()
         assert len(o.cizimler) >= 30, len(o.cizimler)
         ortanca = median(o.cizimler)
         fark = 0 if not satirlar else satirlar[-1][0]-bos
@@ -416,7 +416,7 @@ def kos(w, arm, plan, rapor=None, tohum=127):
             m.yonetici_giris(s)
             m.odak(c, 1)
             o = Oturum(c, s.seri, oku)
-            son = uzun(o, plan, tohum, rapor) if rapor else tur(o, plan)
+            son = tur(o, plan)
             c.vurus('esc')
             s.bekle(m.ISTEM)
             s.komut('sonuc', b'0\n')
@@ -428,7 +428,7 @@ def kos(w, arm, plan, rapor=None, tohum=127):
             bos = c.bos_cerceve()
             m.baslat(c)
             o = Oturum(c, ser, oku)
-            son = tur(o, plan)
+            son = uzun(o, plan, tohum, rapor) if rapor else tur(o, plan)
             m.kapat(c, len(c.output()))
             assert c.bos_cerceve() == bos
             c.shutdown()
@@ -450,10 +450,10 @@ def main():
     if a.uzun:
         with NamedTemporaryFile('w', encoding='utf-8', dir='build', prefix='oturum127-',
                                 suffix='.tsv', delete=False) as rapor:
-            print('Rapor', rapor.name, 'tohum', a.tohum)
+            print('Rapor', rapor.name, 'tohum', a.tohum, flush=True)
             rapor.write('tur\ttık\tboş sayfa\tbüyüme\tçizim medyanı\tiş sırası\n')
             with TemporaryDirectory(dir='build', prefix='uzun127-') as d:
-                kos(Path(d).resolve(), True, plan, rapor, a.tohum)
+                kos(Path(d).resolve(), False, plan, rapor, a.tohum)
     else:
         sonuc = []
         for mimari in ([a.mimari] if a.mimari else ['arm', 'x86']):
