@@ -18,3 +18,8 @@ yalnız bölüm ve teslim kapıları çalıştırılır. Ayrı bir ek havuz beli
   `llvm-objdump -d build/kem_os_x86.elf` içinde %xmm sayısı 0.
   Deneyde addsd ile iki ayrı desen üretiliyor. 16 yazmacın tümü ve
   tüm çizelgeleme sıraları için genel garanti değildir.
+- B4 · `python3 -B test/kesirli132/eslik.py --uzun` ve `--asan` ayrı
+  geçti. 2000000+2000000 desen, 500000 üretilmiş metin, iki işaretle
+  2048+256 üs çevresi ve 6138 ondalık eşik girdisi. ASan/UBSan alt kümesi
+  10000+10000 desen, 2500 metin ve aynı sınırlar. Fark yok.
+  `python3 -B test/kesirli132/bozma.py` 9/9 rc=3, her değişim 1 kez.
