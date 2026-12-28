@@ -1,0 +1,26 @@
+// [D-1350] G384: tipi `bir()`den gelen çağrı sayı olmayan yere girmez: T001 9…17, 20, 21, 24; mantıksal yerde T004 18, 19, T021 22.
+yapı G<T> { v: T; s: tam32; }
+yapı N { a: tam32; }
+uygula N { işlev gec<U>(&kendin, u: U) -> U { ver u; } }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev uz(m: metin) -> tam32 { ver metin_uzunluk(m); }
+işlev main() -> tam32 {
+    değişken f = || { değişken z = 1; ver bir(); }; değişken n = N { a: 1 };
+    değişken a: metin = kim(bir());
+    değişken b: metin = kim(f());
+    uz(kim(kim(bir())));
+    değişken h = f; değişken c: metin = h();
+    değişken d = f() == "a";
+    değişken e = kim(bir()) == "a";
+    değişken g: G<metin> = kim(G { v: bir(), s: 9 });
+    değişken i: metin = n.gec(bir());
+    değişken j = metin_uzunluk(kim(bir()));
+    değişken k = doğru ve kim(bir());
+    değişken l = değil kim(bir());
+    değişken xs = [f]; uz(xs[0]());
+    değişken o: işlev() -> metin = kim(f);
+    eğer kim(bir()) { ver 1; }
+    değişken r = h; değişken q = r;
+    uz(q());
+    ver 0;
+}

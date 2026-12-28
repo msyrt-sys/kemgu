@@ -138,6 +138,10 @@ def kaydir(n):   # `deger_tn` ikili ve tekli düğümü iki yoldan sorar
     return {'ana': f'{MAIN}{{ değişken z: tam32 = 0; değişken q = {"(*&"*n}z{" << 1)"*n}; ver q + 42; }}\n'}
 
 
+def ic_birim(on, son, n):   # literalin tipi her katta birkaç kipte sorulur (`tam_tur`, `deger_tn_kip`; bellek yoksa kat başına üç katına çıkar)
+    return {'ana': f'yapı C<T> {{ a: T; b: tam32; }}\n{MAIN}{{ değişken r = {on*n}bir(){son*n}; ver 42; }}\n'}
+
+
 def ifade(on, ic, son, n, tip='tam32'):
     return {'ana': f'işlev f(a: tam32) -> tam32 {{ ver a; }}\n{MAIN}{{ değişken a: {tip} = {"doğru" if tip != "tam32" else 42}; değişken s: {tip} = {on*n}{ic}{son*n}; ver 42; }}\n'}
 
@@ -165,6 +169,7 @@ AILE = {
     'gorev14': (gorev(14, 6), 'OK'), 'gorev40': (gorev(40, 6), 'OK'), 'kacis30': (kacis(30), 'OK'), 'kacis60': (kacis(60), 'OK'), 'kacissak20': (kacissak(20), 'OK'), 'kacissak40': (kacissak(40), 'OK'),
     'ucgen7': (ucgen(7, 8), 'OK'), 'ucgen9': (ucgen(9, 8), 'OK'), 'saf22': (saf(22), 'OK'), 'saf50': (saf(50), 'OK'), 'bolge_cevrim': (bolge_cevrim(), 'OK'),
     'iki_sabit40': (iki_sabit(40), 'OK'), 'kosullu_sabit': (kosullu_sabit(), 'OK'), 'iki_tip60': (iki_tip(60), 'OK'), 'genel450': (genel(450), 'OK'), 'ic_kapanis40': (ic_kapanis(40), 'OK'), 'kaydir40': (kaydir(40), 'OK'),
+    'ic_dizi40': (ic_birim('[', ']', 40), 'OK'), 'ic_yapi40': (ic_birim('C { a: ', ', b: 1 }', 40), 'OK'),
     'topla990': (ifade('a + ', 'a', '', 990), 'OK'), 'topla1001': (ifade('a + ', 'a', '', 1001), 'P073'), 'topla50000': (ifade('a + ', 'a', '', 50000), 'P073'),
     'paren990': (ifade('(', 'a', ')', 990), 'OK'), 'paren20000': (ifade('(', 'a', ')', 20000), 'P073'), 'cagri500': (ifade('f(', 'a', ')', 500), 'OK'), 'cagri20000': (ifade('f(', 'a', ')', 20000), 'P073'),
     'degil990': (ifade('değil ', 'a', '', 990, 'mantıksal'), 'OK'), 'degil40000': (ifade('değil ', 'a', '', 40000, 'mantıksal'), 'P073'),

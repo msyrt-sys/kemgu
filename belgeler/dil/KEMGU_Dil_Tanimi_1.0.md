@@ -360,9 +360,10 @@ işlev main() -> tam32 {
 `kesirli32` ve `kesirli64` kayan noktalıdır. `mantıksal` değerleri
 `doğru` ve `yanlış`tır. `metin`, `karakter` ve `boş` ayrı tiplerdir.
 
-Açıklamasız bağlama sağ tarafın tipini alır. Bağlamsız pozitif
-tamsayı ilk sığdığı `tam32`, `tam64`, `dtam64` tipini, kesir `kesirli64`
-tipini alır. Beklenen sayısal tip, aynı aileden yalın literale ve salt
+Açıklamasız bağlama sağ tarafın tipini alır. Bağlamsız tamsayı ilk
+sığdığı `tam32`, `tam64`, `dtam64` tipini, kesir `kesirli64` tipini alır;
+eksi işaretiyle literal tek değerdir (`-2147483648` `tam32`, `2147483648`
+`tam64`). Beklenen sayısal tip, aynı aileden yalın literale ve salt
 literal aritmetiğine bağlam sağlar. Tamsayı literali hedefe sığmalıdır; işaretsiz tipe eksi literal de
 sığmaz (T043). Sarma istenirse `0 - 1` yazılır. Kesirli literal en yakın
 değere yuvarlanır; sonsuza taşarsa T043’tür (`kesirli32` için `1e39`),

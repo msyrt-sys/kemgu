@@ -1,0 +1,14 @@
+// [D-1352] Gömülü `T`li üyelerin geçerli çağrıları: somut tip, `U` üzerinden, bağlamı üyeden alan literal, metodun kendi parametresi.
+özellik Cv<T> { işlev w(&kendin, b: Dizi<T>) -> T; işlev d(&kendin) -> Dizi<T>; işlev k<V>(&kendin, b: Dizi<V>, c: T) -> V; }
+yapı P { n: tam64; }
+uygula Cv<tam64> için P { işlev w(&kendin, b: Dizi<tam64>) -> tam64 { ver b[0]; } işlev d(&kendin) -> Dizi<tam64> { ver [kendin.n]; } işlev k<V>(&kendin, b: Dizi<V>, c: tam64) -> V { ver b[0]; } }
+işlev fu<X: Cv, U>(x: X, b: Dizi<U>) { x.w(b); }
+işlev fk<X: Cv>(x: X, b: Dizi<metin>, c: tam64) -> metin { ver x.k(b, c); }
+işlev fd<X: Cv>(x: X) -> Dizi<tam64> { ver x.d(); }
+işlev main() -> tam32 {
+    değişken p = P { n: 8589934599 };
+    değişken a: Dizi<tam64> = [8589934592];
+    fu(p, a);
+    eğer (fd(p)[0] - a[0] == 7) ve (fk(p, ["abc"], 1) == "abc") { ver 42; }
+    ver 1;
+}

@@ -1,0 +1,28 @@
+// [D-1349] Dönüşü `bir()` olan kapanışın çağrısı da en zayıf kanıttır: T beklenen tipten gelir. 8, 9: bağlamsız kurucu alıcı ve `eşleş` değeri.
+yapı G<T> { v: T; s: tam32; }
+yapı A { m: &G<tam64>; }
+çeşit C2<T> { V(T, T), Y }
+işlev krg<T>(x: &G<T>) -> &G<T> { ver x; }
+işlev sar<T>(x: T) -> G<T> { ver G { v: x, s: 9 }; }
+işlev kg<T>(x: G<T>) -> G<T> { ver x; }
+işlev f2<T>(x: &G<T>, y: &G<T>) -> T { ver x.v; }
+işlev bak(n: tam32, k: mantıksal) -> tam32 { eğer k { ver 0; } yazdir_tam(n); ver 1; }
+işlev al(m: &G<tam64>) -> tam64 { ver m.v; }
+işlev main() -> tam32 {
+    değişken h = 0; değişken x: tam64 = 8589934599;
+    değişken f = || { değişken z = 1; ver bir(); };
+    değişken k = f;
+    değişken m: &G<tam64> = krg(&G { v: f(), s: 9 });
+    değişken m2: G<tam64> = sar(k());
+    değişken m3: G<tam8> = kg(G { v: f(), s: 9 });
+    değişken a = A { m: krg(krg(&G { v: k(), s: 9 })) };
+    h = h + bak(1, m.v == 1) + bak(2, m2.v == 1) + bak(3, m3.v == 1) + bak(4, a.m.v == 1) + bak(5, al(krg(&G { v: f(), s: 9 })) == 1);
+    h = h + bak(6, f2(&G { v: f(), s: 9 }, &G { v: x, s: 9 }) == 1);
+    değişken y = krg(&G { v: f(), s: 9 });
+    değişken u: tam32 = y.v;
+    h = h + bak(7, u == 1);
+    değişken g = &G { v: x, s: 1 };
+    h = h + bak(8, [krg(&G { v: -5, s: 9 }), g][1].v == x);
+    eşleş C2::V(krg(&G { v: -5, s: 9 }), g) { C2::V(p, r) => { h = h + bak(9, (p.v == -5) ve (r.v == x)); } C2::Y => { h = 9; } }
+    ver 42 + h;
+}
