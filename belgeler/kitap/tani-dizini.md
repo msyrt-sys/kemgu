@@ -193,7 +193,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T004 | <code>'degil' mantiksal ister</code><br><code>mantiksal op iki tarafi mantiksal olmali</code> | — |
 | T005 | <code>indeks tamsayi olmali</code> | — |
 | T006 | <code>cagri icin islev tipi gerek</code> | — |
-| T007 | <code>alan erisimi yapi tipi gerek</code> | — |
+| T007 | <code>alan erisimi yapi tipi gerek</code> | [15-hatalar](15-hatalar.md) |
 | T008 | <code>indeksleme dizi tipi gerek</code> | — |
 | T009 | <code>alan bulunamadi</code><br><code>yapi deseninde bilinmeyen alan</code> | — |
 | T010 | <code>bir() arguman almaz</code><br><code>cagri arguman sayisi uyumsuz</code><br><code>dizi_al iki arguman gerektirir (d, i)</code><br><code>dizi_boyut bir arguman gerektirir</code><br><code>dizi_ekle iki arguman gerektirir (d, e)</code><br><code>dizi_kapasite bir arguman gerektirir</code><br><code>dizi_kapasite_ayarla iki arguman gerektirir</code><br><code>dizi_olustur tam olarak bir arguman gerektirir</code><br><code>dizi_yaz uc arguman gerektirir (d, i, e)</code><br><code>method cagri arguman sayisi uyumsuz</code><br><code>sifir() arguman almaz</code> | — |

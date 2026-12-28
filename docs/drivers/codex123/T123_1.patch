@@ -1,0 +1,106 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -576,4 +576,5 @@
+     ugh_tn: tam32;          // [D-902] aktif uygula hedef TİP DÜĞÜMÜ (`kendin`in tipi; -1 = yok)
+     cg_olumcul: tam32;      // [D-900] emisyon sırasında ölümcül codegen hatası (yazdir_hata ile basıldı)
++    yuk_neden: metin;   // Son başarısız yüklemenin gerekçesi, yalnız tanı için.
+     yuk_hata_mod: Dizi<metin>;   // [D-890] T040 alan (yüklenemeyen) modül yolları — seçili adları tanımlanmaz
+     ckok: tam32;   // [D-883] checker: kontrol edilen programın kök düğümü (-1 = yok)   // [D-883] ilk parametresi referanslı alıcı olan metot anahtarları ("Sayac.artir")
+@@ -19032,5 +19033,5 @@
+     eğer metin_esit(k, "T030") { ver "tip argumani bound'u karsilamiyor (uygula bildirimi yok)"; }
+     eğer metin_esit(k, "T031") { ver "bilinmeyen ozellik (bound olarak)"; }
+-    eğer metin_esit(k, "T040") { ver "kullan: modul yuklenemedi"; }
++    eğer metin_esit(k, "T040") { ver "Modül yüklenemedi"; }
+     eğer metin_esit(k, "T041") { ver "modul uyesi 'genel' degil"; }
+     eğer metin_esit(k, "T042") { ver "belirsiz ad: birden cok secili import ayni adi getirdi (nitelikli erisim kullanin: modul::ad)"; }
+@@ -19041,5 +19042,5 @@
+     eğer metin_esit(k, "T049") { ver "uygula ozelligin imzasina uymuyor (eksik ya da fazla metot, farkli alici, parametre, donus)"; }
+     eğer metin_esit(k, "T050") { ver "tip kendini deger olarak iceriyor, boyu sonsuz (arada Dizi<..> ya da & olmali)"; }
+-    eğer metin_esit(k, "T051") { ver "main tanimlayan giris dosyasi ice aktarilamaz; ortak tanimlari ayri bir module tasiyin"; }
++    eğer metin_esit(k, "T051") { ver "İçe aktarma giriş dosyasına dönüyor. Ortak tanımları ayrı bir modüle taşıyın"; }
+     eğer metin_esit(k, "T052") { ver "cesit en cok 256 varyant bildirebilir"; }
+     eğer metin_esit(k, "T053") { ver "bu tipin degerleri == ve != ile karsilastirilamaz"; }
+@@ -19114,4 +19115,12 @@
+ }
+ // Tanı listesini insan için bas; basılan sayı döner. `td_*`: hangi aralık hangi modül dosyasından (gerisi giriş dosyası).
++işlev tani_dosyasi(p: &değişken Ayr, i: tam32) -> metin {
++    değişken q: tam32 = dizi_boyut(p.td_bas);
++    iken q > 0 {
++        q = q - 1;
++        eğer (i >= dizi_al(p.td_bas, q)) ve (i < dizi_al(p.td_son, q)) { ver dizi_al(p.td_yol, q); }
++    }
++    ver "";
++}
+ işlev tani_insan_listesi(p: &değişken Ayr, yol: metin, kod: Dizi<metin>, sat: Dizi<tam32>, sut: Dizi<tam32>) -> tam32 {
+     değişken say: tam32 = 0;
+@@ -19125,5 +19134,6 @@
+         iken j < i {
+             eğer dizi_al(sat, j) == dizi_al(sat, i) ve dizi_al(sut, j) == dizi_al(sut, i)
+-                 ve metin_esit(dizi_al(kod, j), dizi_al(kod, i)) { tekrar = doğru; }
++                 ve metin_esit(dizi_al(kod, j), dizi_al(kod, i))
++                 ve (metin_esit(dizi_al(kod, i), "T040") == yanlış veya metin_esit(tani_dosyasi(p, i), tani_dosyasi(p, j))) { tekrar = doğru; }
+             j = j + 1;
+         }
+@@ -36375,5 +36385,9 @@
+     değişken mimza: tam32 = 0;
+     eğer metin_esit(aic, "@") == yanlış { ic = aic; mimza = 1; }
+-    değilse { dizi_yaz(p.kullan_dosya, gn, mdos); eğer metin_esit(ic, "") { ver 0 - 1; } }   // D-362: bulunamadı → çağıran T040 verir
++    değilse { dizi_yaz(p.kullan_dosya, gn, mdos); eğer metin_esit(ic, "") {
++        p.yuk_neden = metin_birlestir(mdos, " boş ya da okunamadı. Dosya içeriğini denetleyin.");
++        eğer metin_esit(mdos, "") { p.yuk_neden = metin_birlestir(rel, " bulunamadı. Modül yolunu denetleyin."); }
++        ver 0 - 1;
++    } }
+     değişken mp: Ayr = ayr_olustur(ic);
+     mp.ust_imza = mimza;
+@@ -36395,4 +36409,7 @@
+     // T002, self OK — ölçüldü; loud→silent).
+     eğer dizi_boyut(mp.ph_kod) > 0 {
++        değişken dos: metin = mdos;
++        eğer mimza == 1 { dos = metin_birlestir(modul_yol, " arayüzü"); }
++        p.yuk_neden = metin_birlestir(metin_birlestir(dos, " ayrıştırılamadı. Önce şu satırı düzeltin: "), tam64_str(dizi_al(mp.ph_sat, 0) olarak tam64));
+         eğer p.alt_modul == 1 { ver 0 - 2; }   // [D-898] ana koşu bu tanıları zaten taşıdı
+         değişken hi: tam32 = 0;
+@@ -36507,5 +36524,5 @@
+     eğer (gyr == 0 - 3) veya (gyr == 0 - 4) {   // [D-988] [D-1072]
+         değişken gkod: metin = "T046";
+-        eğer gyr == 0 - 4 { gkod = "T051"; }
++        eğer gyr == 0 - 4 { gkod = "T051"; tani_ek(p, p.giris_dos); }
+         dizi_ekle(p.th_kod, gkod);
+         dizi_ekle(p.th_sat, dizi_al(mp.a_sat, c));
+@@ -36831,4 +36848,5 @@
+     eğer giris_main_mi(p, kok) == yanlış { p.giris_dos = ""; }
+     değişken i: tam32 = 0;
++    değişken neden: Dizi<metin> = [];
+     değişken ertele: Dizi<tam32> = [];   // [D-890]
+     iken i < dizi_boyut(kd) {
+@@ -36844,4 +36862,5 @@
+         eğer myr == 0 - 3 { sekil_hata(p, c, "T046"); myr = 0; }   // [D-988] modül yüklü; ad kullanılabilir
+         eğer myr == 0 - 4 {
++            tani_ek(p, p.giris_dos);
+             sekil_hata(p, c, "T051");
+             dizi_ekle(p.yuk_hata_mod, dizi_al(p.a_deg, c));
+@@ -36850,8 +36869,9 @@
+             // kontrolünde, `kullan` sırasıyla) basar — "dosya bulunamadı" T040'ları önce gelir (ölçüldü).
+             dizi_ekle(ertele, c);
++            dizi_ekle(neden, p.yuk_neden);
+             dizi_ekle(p.yuk_hata_mod, dizi_al(p.a_deg, c));
+         } değilse eğer myr < 0 {
+-            sekil_hata(p, c, "T040");
+-            sekil_hata(p, c, "T040");
++            tani_ek(p, p.yuk_neden); sekil_hata(p, c, "T040");
++            tani_ek(p, p.yuk_neden); sekil_hata(p, c, "T040");
+             dizi_ekle(p.yuk_hata_mod, dizi_al(p.a_deg, c));   // [D-890]
+         } değilse {
+@@ -36898,5 +36918,5 @@
+     eğer p.alt_modul == 0 { p.gz_iz = goz_gerek(p); py_baslatan_topla(p, p.ckok); modul_govdeleri_denetle(p); }   // [D-898] G41 aşama 2
+     değişken ei: tam32 = 0;   // [D-890] ertelenen T040'lar
+-    iken ei < dizi_boyut(ertele) { sekil_hata(p, dizi_al(ertele, ei), "T040"); ei = ei + 1; }
++    iken ei < dizi_boyut(ertele) { tani_ek(p, dizi_al(neden, ei)); sekil_hata(p, dizi_al(ertele, ei), "T040"); ei = ei + 1; }
+     i = 0;
+     iken i < dizi_al(p.a_cs, kok) {   // bu dosyanın iç modüllerinin yeniden yayımları
+@@ -37582,4 +37602,5 @@
+     değişken bost: Dizi<tam32> = [];   // `Dzn`lerin ortak boş dizisi: ilk sorgu kendi dizilerini kurar, buna yazılmaz
+     ver Ayr {
++        yuk_neden: "",
+         kaynak: kaynak, lh_tok: [], lh_kod: [], lh_i: 0, kbayt: [],
+         t_ad: [], t_sat: [], t_sut: [], t_off: [], t_uz: [],

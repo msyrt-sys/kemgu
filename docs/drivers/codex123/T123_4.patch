@@ -1,0 +1,77 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -19004,5 +19004,5 @@
+     eğer metin_esit(k, "RT007") { ver "gercekzamanli govdede satirici_asm acik 'cevrim:' anotasyonu ister (opak maliyet 0 sayilamaz)"; }
+     eğer metin_esit(k, "T001") { ver "tip uyumsuz"; }
+-    eğer metin_esit(k, "T002") { ver "tanimsiz sembol"; }
++    eğer metin_esit(k, "T002") { ver "Ad bu kapsamda tanımlı değil"; }
+     eğer metin_esit(k, "T003") { ver "sayisal tip gerekir"; }
+     eğer metin_esit(k, "T004") { ver "mantiksal tip gerekir"; }
+@@ -19616,4 +19616,61 @@
+ // (işlev/yapı/sabit) SAYMAZ. CAGRI hedefi TANIMLAYICI ve yerel bağlamaysa çağrı
+ // DOLAYLIDIR (işlev-tipli değişken üzerinden); built-in adı yerelde bulunmaz.
++// Tanımlayıcı alfabesindeki her Türkçe harfi tek bayta indir. Büyük/küçük ayrımı korunur.
++işlev tani_sade(ad: metin) -> metin {
++    değişken s: metin = ad;
++    değişken i: tam32 = 0;
++    iken i < 12 {
++        s = metin_yer_degistir(s, metin_kes("ışğüöçİŞĞÜÖÇ", i * 2, 2), metin_kes("isguocISGUOC", i, 1));
++        i = i + 1;
++    }
++    ver s;
++}
++// Ortak önekten sonra en çok bir ekleme, silme ya da değiştirme denenir.
++işlev tani_bir_fark(a: metin, b: metin) -> mantıksal {
++    değişken x: tam32 = metin_uzunluk(a);
++    değişken y: tam32 = metin_uzunluk(b);
++    eğer (y < 4) veya (x > y + 1) veya (y > x + 1) { ver yanlış; }
++    değişken i: tam32 = 0;
++    iken (i < x) ve (i < y) ve (bayt(a, i) == bayt(b, i)) { i = i + 1; }
++    eğer (i == x) veya (i == y) { ver x != y; }
++    değişken j: tam32 = i;
++    eğer x >= y { i = i + 1; }
++    eğer y >= x { j = j + 1; }
++    ver metin_esit(metin_kes(a, i, x - i), metin_kes(b, j, y - j));
++}
++işlev tani_yakin_ad(p: &değişken Ayr, nm: metin, cagri: mantıksal) -> tam32 {
++    eğer (dizi_boyut(p.yuk_hata_mod) > 0) veya (metin_uzunluk(nm) < 4) { ver 0; }
++    değişken a: metin = tani_sade(nm);
++    eğer metin_uzunluk(a) < 4 { ver 0; }
++    değişken aday: metin = "";
++    değişken i: tam32 = 0;
++    iken i < p.et_n {
++        değişken j: tam32 = dizi_al(p.etkin_bag, i);
++        değişken ad: metin = dizi_al(p.yerel, j);
++        eğer (etkin_bag_bul(p, ad) == j) ve tani_bir_fark(a, tani_sade(ad)) {
++            eğer (metin_uzunluk(aday) > 0) veya cagri { ver 0; }
++            aday = ad;
++        }
++        i = i + 1;
++    }
++    i = 0;
++    iken i < dizi_al(p.a_cs, p.ckok) {
++        değişken n: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, p.ckok) + i);
++        değişken tk: tam32 = dizi_al(p.a_tk, n);
++        eğer (tk == TK_ISLEV) veya (tk == TK_SABIT) {
++            değişken ad: metin = dizi_al(p.a_deg, n);
++            eğer (etkin_bag_bul(p, ad) < 0) ve tani_bir_fark(a, tani_sade(ad)) {
++                eğer (metin_uzunluk(aday) > 0) veya (cagri ve (tk != TK_ISLEV)) { ver 0; }
++                aday = ad;
++            }
++        }
++        i = i + 1;
++    }
++    eğer metin_uzunluk(aday) > 0 {
++        dizi_ekle(p.ek_i, dizi_boyut(p.th_kod) - 1);
++        dizi_ekle(p.ek_ad, metin_agac_birlestir([nm, kod_metin(10), "  `", aday, "` mi demek istediniz?"]));
++    }
++    ver 0;
++}
+ işlev ad_tanimli_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
+     // [D-996] yalnız GÖRÜNEN bağlama: işlevin düz yerel listesi blok kapsamını bilmiyordu → kapsam dışı ve bildirimden
+@@ -32189,4 +32246,5 @@
+             dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
+             dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
++            eğer değil deger_degil { tani_yakin_ad(p, nm, cag_adi); }
+         } değilse eğer (yerel_var_mi(p, nm) == yanlış) ve secili_belirsiz_mi(p, nm) {
+             sekil_hata(p, idx, "T042");   // D-361: çıplak ad iki modülden geldi
