@@ -59,7 +59,7 @@ def baski_kos(c, ornek):
     uygulama_hucre(c, 72, 92, '> ')
 
     c.input('calistir yok.elf')
-    _, satir = satiri_bul(c, 'Program acilamadi', pencere=ANA)
+    _, satir = satiri_bul(c, 'Program bulunamadı', pencere=ANA)
     satiri_bul(c, '> ', sonra=satir, pencere=ANA)
     uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
     assert c.sayi('d43_baski_hedef') == 0

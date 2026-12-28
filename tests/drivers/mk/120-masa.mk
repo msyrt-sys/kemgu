@@ -25,3 +25,5 @@ lint120:
 	@python3 -B -Werror -c 'import pathlib,sys; [compile(pathlib.Path(p).read_bytes(),p,"exec") for p in sys.argv[1:]]' tests/qemu/*120.py tools/kosucu/*120.py
 	@git diff --check origin/main -- tests/qemu/*120* tests/drivers/mk/120-* docs/drivers/codex120_* tools/kosucu/*120.py
 endif
+
+include tests/drivers/mk/127-gunluk.mk

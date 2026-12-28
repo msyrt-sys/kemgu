@@ -100,7 +100,9 @@ def masa_yardim(kayitlar):
                     girdi, islev, _ = satir[2:-2].split(' | ')
                     sayfa.append(fill(f'{girdi}  {islev}', width=56, subsequent_indent='  '))
             else:
-                sayfa.append(fill(' '.join(paragraf.splitlines()), width=56))
+                # Alıştırmadaki dosya adını tireden sonra iki satıra ayırma.
+                sayfa.append(fill(' '.join(paragraf.splitlines()), width=56,
+                                  break_on_hyphens=ad != 'gunluk-uygulamalar'))
         sayfalar.append('\n\n'.join(sayfa))
     metin = '\n\n'.join(sayfalar).replace('`', '').replace('**', '')
     veri = metin.encode() + b'\n\0'

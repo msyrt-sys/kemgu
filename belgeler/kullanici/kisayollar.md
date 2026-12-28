@@ -26,8 +26,12 @@ Kullanılabilir uygulamalar imaja bağlıdır.
 | Kilit ekranında F2 | Yerel giriş ekranına döner. Önceki masaüstü bekler ve çalışan işler UID değerlerini korur. | İşlem |
 | Ctrl+Alt+Ok | Dört sanal masaüstü arasında geçer. Sol/Yukarı önceki, Sağ/Aşağı sonraki masayı açar. | Tuş |
 | Ctrl+Alt+Shift+Ok | Odaktaki pencereyi önceki veya sonraki masaüstüne taşır. Etkin masaüstü görev çubuğundaki dört çizgide vurgulanır. | Tuş |
+| Alt+Ok, Alt+Shift+Ok | Pencereyi taşır ya da boyutunu değiştirir. | Tuş |
+| Başlığı sürükleme | Pencereyi taşır. Kenara sürükleme aynı yönde döşer. | İşlem |
+| Kapatma düğmesi | Sağ üstteki çarpıyla kapatır. Kaydedilmemiş belgede E ile vazgeçin, H ile düzenlemeye dönün. | İşlem |
 | Başlığı çift tıklama | Büyütür veya önceki boyuta döner | İşlem |
 | Başlıktaki çizgi, görev çubuğundaki düğme | Küçültür veya geri açar | İşlem |
+| Dosyalar'da Backspace | Üst dizine döner. F4 ile yeni klasör oluşturabilirsiniz. | Tuş |
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | İşlem |
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | İşlem |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | İşlem |
@@ -39,6 +43,7 @@ Kullanılabilir uygulamalar imaja bağlıdır.
 | Dosyalar'da F11 | Seçili dosyayı ZIP'e yazar ve arşiv yöneticisinde açar. | İşlem |
 | Dosyalar'da Ctrl+F | Açık dizinde dosya aramasını başlatır. F2 ile ad ve içerik arasında geçiş yapılır. | Tuş |
 | Düzenle'de Ctrl+S | Belgeyi kaydeder | Tuş |
+| Düzenle'de Ctrl+Shift+S | Yeni bir adla kaydeder. Var olan bir dosyayı seçerseniz özgün belgeye dönersiniz. | Tuş |
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | Tuş |
 | Super+V | Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. Esc panoyu değiştirmeden kapatır. | Tuş |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | İşlem |
