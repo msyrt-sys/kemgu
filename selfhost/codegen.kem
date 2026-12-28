@@ -12087,7 +12087,12 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                 fnop = metin_birlestir("@", mad);
                 // D-309: ρ_sahip POZİTİF hapsedilme kanıtı (C gorev_rho_confined aynası).
                 // Kanıtlıysa runtime join'de ρ_sahip'i geri verir; değilse sızdırır.
-                eğer rho_confined(p, govde) { rhobay = "1"; }
+                değişken bay: tam32 = 0;
+                eğer rho_confined(p, govde) { bay = 1; }
+                // [D-1333] 2: ortam görevindir, birleştirmede bırakılır. Literalin ortamı yalnız bu çağrıya verilir ve gövde
+                // yakaladıklarını girişte yerellerine kopyalar (`lam_emit`); bağlı kapanışınki (aşağıda) başka yerde de yaşar, orada 0 kalır.
+                eğer capcnt > 0 { bay = bay + 2; }
+                rhobay = tam64_str(bay olarak tam64);
             } değilse {
                 // Fat value { fnptr, envptr } → iki alanı ayrı çıkar.
                 değişken fv: metin = ifade_uret(p, lam);

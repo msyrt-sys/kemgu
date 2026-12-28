@@ -1,4 +1,4 @@
-// [D-1331] G370: blok gövdeli kapanış `bir()` döndürüyorsa çağrısı `bir()` gibi tamsayıdır; metin/tam64 bekleyen yere girmez: 23, 25, 27, 29, 31, 32, 34.
+// [D-1331] G370: blok gövdeli kapanış `bir()` döndürüyorsa çağrısı `bir()` gibi tamsayıdır; metin/tam64 bekleyen yere girmez: 23, 25, 27, 29, 31, 32, 34, 38 (tipi belli olan `ver` kapanışınkidir), 40.
 işlev al(f: işlev() -> metin) -> metin { ver f(); }
 işlev al64(f: işlev() -> tam64) -> tam64 { ver f(); }
 işlev al32(f: işlev() -> tam32) -> tam32 { ver f(); }
@@ -32,4 +32,10 @@ işlev k5() -> tam32 { değişken f = || { değişken z = 1; ver bir(); };
     değişken n = al64(f); ver 0; }
 işlev k6() -> tam32 { değişken f = || { değişken z = 1; ver bir(); };
     değişken k = K { s: f(), n: 1 }; ver k.n; }
+işlev iyi_karma(s: tam64) -> tam64 { değişken f = |x: tam32| { eğer x > 0 { ver bir(); } ver s; };
+    değişken y: tam64 = f(1); ver y; }
+işlev k7(s: tam64) -> tam32 { değişken f = |x: tam32| { eğer x > 0 { ver bir(); } ver s; };
+    değişken y: tam32 = f(1); ver y; }
+işlev k8() -> tam32 { değişken f = |x: tam32| { eğer x > 0 { ver bir(); }
+        ver "a"; }; ver 0; }
 işlev main() -> tam32 { ver 0; }

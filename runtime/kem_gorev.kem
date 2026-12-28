@@ -706,7 +706,7 @@ add $0, $0, :lo12:kul_spawner"# çıktı("=r", &x) } }
 // Yeni görev sentetik trap-frame ile `kem_dil_trampolin`e eret eder; frame'in x0
 // yuvasına (@0) görev KAYDI yazılır → trampolin onu ilk argüman olarak alır.
 //
-// Kayıt (8-bayt hücreler): [0]=fn [1]=env [2]=ρ_sahip [3]=rho_serbest [4]=sonuç
+// Kayıt (8-bayt hücreler): [0]=fn [1]=env [2]=ρ_sahip [3]=rho_serbest (bit 0 ρ, bit 1 ortam) [4]=sonuç
 // [5]=bitti (volatile) [6]=yığın tabanı. ρ_sahip her görevin KENDİ bölgesi (R-GÖREV,
 // S1/S2 — host ile aynı); join'de yalnız codegen kanıtı (D-309) varsa serbest.
 // [D-694] dil görevi (KG_DIL_YIGIN … kdl_gorev_birlestir) → kem_gorev_cekirdek.kem;
