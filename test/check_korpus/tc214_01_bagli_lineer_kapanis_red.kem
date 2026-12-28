@@ -20,4 +20,5 @@ işlev r11() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değiş
 işlev r12() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); değişken g = ac(f); ver g() + g(); }
 işlev r13() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); değişken s: S = S { n: 1 }; değişken g = s.ac(f); ver g() + g(); }
 işlev r14() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f: tekkez<işlev() -> tam32> = || kullan(b); ver iki(kullan(f)); }
+işlev r15() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); değişken t = tekkez_olustur(f); değişken u = kullan(t); ver u() + u(); }
 işlev main() -> tam32 { ver 0; }

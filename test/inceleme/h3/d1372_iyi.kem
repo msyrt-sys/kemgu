@@ -21,5 +21,7 @@ işlev main() -> tam32 {
     imha(f8);
     değişken b9: tekkez<tam32> = tekkez_olustur(1);
     değişken f9 = || { değişken g = || 1; değişken u = g; ver kullan(b9) + u() + g(); };
-    ver t + f9();
+    değişken b10: tekkez<tam32> = tekkez_olustur(0); değişken f10 = || kullan(b10);
+    değişken t10 = tekkez_olustur(f10);
+    ver t + f9() + kullan(t10)();
 }

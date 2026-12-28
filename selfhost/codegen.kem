@@ -29982,6 +29982,7 @@ işlev lin_kapanis_acar(p: &değişken Ayr, n: tam32) -> mantıksal {
 }
 işlev lin_kapanis_degeri(p: &değişken Ayr, o: tam32) -> mantıksal {
     eğer dizi_al(p.a_tk, o) == TK_LAMBDA { ver doğru; }
+    eğer cagri_adi_mi(p, o, "tekkez_olustur") ve (dizi_al(p.a_cs, o) == 2) { ver lin_kapanis_degeri(p, dizi_al(p.cocuk, dizi_al(p.a_cb, o) + 1)); }
     eğer dizi_al(p.a_tk, o) == TK_TANIMLAYICI {
         değişken i: tam32 = lin_idx(p, dizi_al(p.a_deg, o));
         eğer i >= 0 { eğer dizi_al(p.lin_fnk, i) >= 1 { ver doğru; } }
@@ -34305,7 +34306,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer (vc2 >= 0) ve (annot_node(p, idx) < 0) {
                 değişken lyn: tam32 = dizi_boyut(p.lin_ad) - 1;
                 eğer lin_kapanis_acar(p, vc2) { dizi_yaz(p.lin_fnk, lyn, 2); }
-                değilse eğer metin_baslar(tam_ifade(p, vc2), "tekkez<işlev<") { dizi_yaz(p.lin_fnk, lyn, 1); }   // `h = q.f`: çağrı tüketir
+                değilse eğer metin_baslar(tam_ifade(p, vc2), "tekkez<işlev<") veya (cagri_adi_mi(p, vc2, "tekkez_olustur") ve lin_kapanis_degeri(p, vc2)) { dizi_yaz(p.lin_fnk, lyn, 1); }   // `h = q.f`: çağrı tüketir
                 eğer (dizi_al(p.a_tk, vc2) == TK_LAMBDA) { dizi_yaz(p.lin_fnk, lyn, 1); eğer vc2 == p.lin_lam_alir { dizi_yaz(p.lin_fnk, lyn, 2); } }
                 eğer cagri_adi_mi(p, vc2, "yetki_olustur") veya (metin_uzunluk(yetki_kaynak_adi(p, bag_tn(p, dizi_al(p.a_deg, idx)))) > 0) veya metin_baslar(tam_ifade(p, vc2), "yetki<") {
                     dizi_yaz(p.lin_yet, lyn, 1);   // [D-999]/[D-1000] CP005
