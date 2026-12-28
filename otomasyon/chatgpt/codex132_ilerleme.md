@@ -13,3 +13,8 @@ yalnız bölüm ve teslim kapıları çalıştırılır. Ayrı bir ek havuz beli
   çekirdeğin iki ABI dosyasında. Deney ELF'leri aynı girişleri ekliyor.
   `make -j2 _kem_os_x86_derle build/bm_a64_start.o` ve 10000+10000 kısa
   karşılaştırma geçti. Yeni ELF 430408, text 367783 bayt.
+- B3 · `python3 -B tests/qemu/kesirli132.py` gerçek PVH çekirdeğinde
+  iki görev, 9212 PIT tiki, XMM0/XMM15 ve metinde 0 fark. Üretim
+  `llvm-objdump -d build/kem_os_x86.elf` içinde %xmm sayısı 0.
+  Deneyde addsd ile iki ayrı desen üretiliyor. 16 yazmacın tümü ve
+  tüm çizelgeleme sıraları için genel garanti değildir.
