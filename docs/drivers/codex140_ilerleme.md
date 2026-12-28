@@ -61,3 +61,33 @@ Kısa kapıda nc için altı ölçünün eğim, sapma ve net artış üst sını
 | Konukta her işe 64 bayt ekleme, iş sayacını sıfıra sabitleme | 2 | 80 B/iş ve 80.000 bayt artış, diğer deneyde beklenen 256 yerine 0 |
 
 Bozuk üç sunucu kopyası da ARM64 ELF'ine derlendi. Bozuk iki nc ELF'i QEMU'da çalıştı. Kalan sekiz sınama liste ya da ölçüm verisini geçici olarak değiştirdi. Başka nedenle oluşan hata sabotaj başarısı sayılmıyor.
+
+## Yeniden ölçüm ve kapsam
+
+`0dd69106` tabanında 29 Aralık 2026, İstanbul saatiyle yaklaşık 01.15'te başladım. Varsayım olarak tam programların her özelliğini tek bir iş saymadım. Her satırda tekrarlanabilen ve sonucunu kontrol edebildiğim tek işlemi seçtim. Ağ deneyi olmayan programların iş başına maliyeti kabuk açılışını içermiyor.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 KEMGU_ELF_ONBELLEK=1
+export PYTHONPATH=tests/qemu:tests/drivers/uart:tests/drivers/disk:tests/drivers/ag:tools:tools/codex
+d=tests/drivers/omur140
+for mimari in aarch64 x86_64; do
+    python3 -B "$d/olc.py" "$mimari" --kapi
+    python3 -B "$d/olc.py" "$mimari" --dizin
+    python3 -B "$d/olc.py" "$mimari" --kip yalin --ad sunucu
+done
+python3 -B "$d/yon.py"
+python3 -B "$d/kabuk.py" --iz
+```
+
+İlk komuttan önce kısa kapı ARM imajını ve derleyiciyi hazırlar. Kabuğun ilk denemesinde Dalga 111'in eski başlık koordinatları artık Terminal yazısını bulamadı. Yalnız bu ölçümün geçici çağrısında üç konumu güncelledim. Hücre, renk, indirilen içerik, açık dosya ve soket denetimleri korundu. İlk işaretli koşu 9 dk 15 sn, blok adreslerini de işaretleyen ikinci koşu 6 dk 1 sn sürdü. [Çağrı ve adres sonuçları](codex140_bulgular.md) ikinci koşuya ait.
+
+## D · Koşum günlüğü
+
+| Denetim | Sonuç |
+|---|---|
+| Başlangıçta `calistir_bellek111` | İki mimaride geçti, 2 dk 29 sn |
+| `calistir_chatgpt_kopru` | Geçti, 3 dk 16 sn |
+| 1.000 iş, iki kip | ARM64 57 sn, x86_64 102 sn. Tam SSH ek deneyi 122 sn |
+| 6.000 iş, iki kip | ARM64 51 sn, x86_64 92 sn |
+| `calistir_omur140` | Kullanıcı ELF önbelleği kapalı ve ARM imajı yeniden yapılarak 60,811 sn, geçti |
+| `calistir_kapi_kayit calistir_kapi_kapsam lint` | Geçti, 11,5 sn |
