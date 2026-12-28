@@ -12,3 +12,6 @@ en az 10 GiB iken başlatıldı. Yığın 64 MiB. Tam takım ve QEMU çalıştı
   Seçici 9ef6234a ile Markdown için QEMU kullanan bm_x86_belge15'i de
   seçtiğinden test_secili topluca çalıştırılmadı. Konak hedefleri
   belge_baglari, belge_kapisi, kapi_kayit ve kapi_secici ayrı çağrıldı.
+- [x] B3 · 20.54 · Geçici kopyada arşiv, gövde ve yıldız açılımı.
+  35 grafik ve 369 gerçek satırda ilk üç sayaç eşit. Üç dosyalı
+  adaş örneğinde üç ayrıştırma. Karmaşık bağlam sınırları P130_01.md içinde.
