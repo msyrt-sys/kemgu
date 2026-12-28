@@ -74,7 +74,7 @@ def baslat(c, *, us=False, olcek=1, acik=False):
     else:
         c.input(KOMUT)
     renkler = dict(on=0x101820, arka=0xf2f5f8) if acik else {}
-    uygulama_hucre(c, 72, 92, '> ', olcek=olcek, **renkler)
+    uygulama_hucre(c, 104, 128, '> ', olcek=olcek, **renkler)
     return konum
 
 
@@ -84,10 +84,10 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
                         '': {'masaustu.elf': elf.read_bytes(), 'duvar.png': png}})
 
     def satir(c, i, metin, *, olcek=1, on=0xe6eef5, arka=0x17283b):
-        return uygulama_hucre(c, 88, 100 + i * 16 * olcek, metin, on=on, arka=arka, olcek=olcek)
+        return uygulama_hucre(c, 120, 160 + i * 16 * olcek, metin, on=on, arka=arka, olcek=olcek)
 
     def sec(c, i, olcek=1):
-        tikla(c, 106, 103 + i * 16 * olcek)
+        tikla(c, 138, 163 + i * 16 * olcek)
 
     def duvar(c):
         x, y = 1000, 500
@@ -111,9 +111,9 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
         sec(c, 1)
         satir(c, 1, 'Açık tema F3', on=0x101820, arka=0x9dc3e9)
         sec(c, 2)
-        satir(c, 7, 'Yol, - (düz), boş (varsayılan)', on=0x101820, arka=0xf2f5f8)
+        satir(c, 27, 'Yol, - (düz), boş (varsayılan)', on=0x101820, arka=0xf2f5f8)
         c.input('/ev/yok.png')
-        satir(c, 8, 'Resim açılamadı', on=0x101820, arka=0xf2f5f8)
+        satir(c, 28, 'Resim açılamadı', on=0x101820, arka=0xd5e0e9)
         sec(c, 2)
         c.input('/ev/duvar.png')
         duvar(c)
@@ -125,7 +125,7 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
         duvar(c)
         sec(c, 4)
         c.input('-14:01')
-        satir(c, 8, 'Geçersiz ayar', on=0x101820, arka=0xf2f5f8)
+        satir(c, 28, 'Geçersiz ayar', on=0x101820, arka=0xd5e0e9)
         assert c.mem(c.symbols['kd_saat_dakika'], 4) == bytes(4)
         sec(c, 4)
         c.vurus('4', 'shift')
@@ -134,7 +134,7 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
         assert int.from_bytes(c.mem(c.symbols['kd_saat_dakika'], 4), 'little') == 180
         sec(c, 5)
         c.input('999.0.0.1/24 10.0.2.2 10.0.2.3')
-        satir(c, 8, 'Geçersiz ayar', on=0x101820, arka=0xf2f5f8)
+        satir(c, 28, 'Geçersiz ayar', on=0x101820, arka=0xd5e0e9)
         sec(c, 5)
         c.input('10.0.2.42/24 10.0.2.2 10.0.2.3')
         satir(c, 5, 'Ağ: Sabit IPv4', on=0x101820, arka=0x9dc3e9)
@@ -150,14 +150,14 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
         satir(c, 3, 'Klavye: US', on=0x101820, arka=0x9dc3e9)
         sec(c, 2)
         c.vurus('bracket_left')
-        satir(c, 8, '> [', on=0x101820, arka=0xf2f5f8)
+        satir(c, 28, '> [', on=0x101820, arka=0xd5e0e9)
         tus_vur(c, 'esc')
         tus_vur(c, 'f2')
         satir(c, 0, 'Yazı 2x  F2', olcek=2, on=0x101820, arka=0xf2f5f8)
         # İlk satır yenilendiğinde alt satırlar hâlâ eski ölçekte olabilir.
         _, yol = satir(c, 10, 'Gölge ve animasyon kapalı F4', olcek=2, on=0x101820, arka=0xf2f5f8)
         ornek.write_bytes(yol.read_bytes())
-        tikla(c, 630, 83)
+        tikla(c, 900, 108)
         kapat(c, konum)
         c.shutdown()
 
@@ -2359,7 +2359,7 @@ def ayar_efi_kos(w, nvme, sata, veri, elf, ornek):
         yaz_ayar('ntp', 'kapali', 'Açılış ayarı kaydedildi')
         yaz_ayar('surucu_kapali', 'hda', 'Açılış ayarı kaydedildi')
         screendump(q.f, ornek, q.response)
-        tikla(c, 630, 83)
+        tikla(c, 900, 108)
         kapat(c, konum)
         c.shutdown()
     beklenen = b'# QMP ayar kopru\nag_log=kapali\nntp=kapali\nsurucu_kapali=hda\n'
@@ -2438,7 +2438,7 @@ def ag_ayar_kos(w, nvme, sata, veri, elf, ornek):
         satir(c, 8, 'Ağ geçidi yanıt verdi')
         screendump(q.f, ornek, q.response)
         tus_vur(c, 'f1')
-        tikla(c, 630, 83)
+        tikla(c, 900, 108)
         kapat(c, konum)
         c.shutdown()
     assert Fat(esp.read()).get('/EFI/KEMGU/AYAR.TXT') == once + f'ag_ipv4={profil}\n'.encode()

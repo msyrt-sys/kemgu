@@ -59,6 +59,10 @@ def denetle(im, ad, alan, oran):
         kontrol(min(ust, dy-(24 if eski else 56), w-8-sut*8*olcek,
                     b-dy-satir*16*olcek)*oran >= 8, 'iç-boşluk')
         kontrol((sut*8*olcek+8 <= w and dy+satir*16*olcek <= b), 'içerik-taşma')
+        if not eski:
+            arac = dict(terminal='Ctrl+C Kopyala', dosyalar='F1 Yardım', duzenle='Ctrl+S Kaydet',
+                        resim='+ Yakınlaştır', hata='+ Yakınlaştır', ayarlar='F1 Ağ', gorev='F2 Süre')
+            kontrol(oku(sx, y+40, arac[ad], ALT), 'araç')
         if ad == 'terminal':
             kontrol(sut >= 80 and satir >= 24, '80×24')
             kontrol(any(oku(sx, sy+j*16, '30  İstanbul ölçüm günlüğü  calistir /ev/deney.elf', IC)
