@@ -8,10 +8,9 @@ AltGr ile @ € ~ | { } [ ] \ yazabilirsiniz. Önce ^,
 kullanarak harfe işareti ekleyin. Caps Lock açıkken i
 harfi İ, ı harfi I olur.
 
-Ctrl+Alt+Boşluk düzeni değiştirir. Etkin düzen ve Caps
-Lock ile Num Lock işaretleri görev çubuğundadır.
-Ayarlarda F7 tekrar gecikmesini, F8 tekrar hızını, F9
-gri tonlu yazıyı ve F10 arayüz ölçeğini değiştirir.
+Masaüstü düzeniyle sürücü geçişini kısayol tablosunda
+ayrı ayrı bulabilirsiniz. Etkin düzen ve Caps Lock ile
+Num Lock işaretleri görev çubuğundadır.
 
 Masaüstü
 
@@ -27,6 +26,11 @@ etkin masaüstünü ve terminal dizinlerini
 /ayarlar/masa.dat içine kaydeder. Masaüstü yeniden
 açıldığında pencereler geri gelir. Eksik ya da bozuk
 kayıtta varsayılan terminal açılır.
+
+Çöp işlemleri yalnız kurulu sistemde geçerlidir. USB
+denemesinde Delete onaydan sonra doğrudan siler.
+Aşağıdaki Dosyalar satırları masaüstü içindir. Kabuktaki
+tam ekran dosyalar ayrı bir uygulamadır.
 
 Alt+F1, oklar, Enter  Uygulama menüsünü açar ve
   uygulamayı seçer
@@ -48,6 +52,19 @@ Super+D  Etkin masaüstündeki pencereleri küçültür. Görev
 
 Super+L  Masaüstünü kilitler. Aynı hesabın parolasıyla
   açık pencerelere dönülür.
+
+Ctrl+Alt+L  Super+L gibi masaüstünü kilitler. İki tuş
+  birleşimi de oturum parolası gerektirir.
+
+Ctrl+Alt+Boşluk  Masaüstünde Türkçe Q, US ve Türkçe F
+  arasında geçer.
+
+Ctrl+Boşluk  x86 klavye sürücüsünde US ve Türkçe Q
+  arasında geçer. Masaüstü ayarını kaydetmez.
+
+Alt+F2  Uygulama kısayollarını düzenler.
+
+Alt+F3  Bildirim geçmişini açar.
 
 Kilit ekranında F2  Yerel giriş ekranına döner. Önceki
   masaüstü bekler ve çalışan işler UID değerlerini
@@ -82,6 +99,15 @@ Dosyalar'da F2, F5, F6  Görünümü değiştirir, kopyalar ya
   da taşır
 
 USB dizininde F3  USB diskini eşitleyip güvenle çıkarır
+
+Dosyalar'da F4  Klasör adı ister. F5 ve F6 için hedef
+  adı veya tam yolu girin.
+
+Dosyalar'da Ctrl+V  Son ekran görüntüsünü yapıştırır.
+  Normal dosya kopyalamak için F5 kullanın.
+
+Dosyalar'da ve Düzenle'de Ctrl+Shift+O  Son dosyaları
+  gösterir.
 
 Dosyalar'da Delete, F7, F8, F9  Çöpe taşır, çöpü açar,
   geri alır veya boşaltır
@@ -205,7 +231,56 @@ PrintScreen / Alt+PrintScreen  Tam ekranı veya etkin
 Shift+PrintScreen  Sol düğmeyle bir alan seçin ve
   bırakın. Esc seçimi iptal eder.
 
-Esc  Grafik kabuğa döner
+Düzenle'de Ctrl+F, Ctrl+H, Ctrl+I  Metin arar,
+  değiştirir veya harf duyarlılığını seçer.
+
+Düzenle'de Ctrl+G, Ctrl+L  Satıra gider veya satır
+  numaralarını gösterir.
+
+Düzenle'de Ctrl+Z, Ctrl+Y  Son değişikliği geri alır
+  veya yineler.
+
+Düzenle'de Ctrl+Shift+Sol, Ctrl+Shift+Sağ  Seçimi sözcük
+  sınırına kadar genişletir.
+
+Terminal'de Ctrl+Shift+C, Ctrl+Shift+V  Seçimi kopyalar
+  veya metni yapıştırır.
+
+Terminal'de PgUp, PgDn  Geçmişte gezinir. Seçim yoksa
+  Ctrl+C yerel ön plan işini durdurur.
+
+Görüntüleyici'de +, -, 0  Yaklaşır, uzaklaşır veya resmi
+  sığdırır. Sol ve Sağ aynı klasörde gezinir.
+
+Görev yöneticisinde Delete  Seçilen süreci durdurmak
+  için onay ister. Enter onaylar, Esc vazgeçer.
+
+Ayarlar'da F4  Gölge ve animasyonu değiştirir.
+
+Ayarlar'da F7, F8, F9, F10  Tekrar gecikmesi, hızı, gri
+  tonlu yazı ve arayüz ölçeğini değiştirir.
+
+Okuyucu ve Metin tarayıcıda Ctrl+L, Alt+Sol, Alt+Sağ
+  Adresi düzenler, geri veya ileri gider.
+
+Okuyucu ve Metin tarayıcıda Ctrl+F, Ctrl+S, Ctrl+D,
+  Ctrl+B, Ctrl+H  Arar, kaydeder, yer imi ekler, yer
+  imlerini veya geçmişi açar.
+
+Okuyucu'da Ctrl+T, Ctrl+Tab, Ctrl+W  Sekme açar,
+  değiştirir veya kapatır.
+
+Okuyucu'da Ctrl+K, Ctrl+Enter, Ctrl+C  Bağlantı adresini
+  kopyalar, bağlantıyı geçmişe ekleyerek açar veya
+  seçimi kopyalar.
+
+Okuyucu'da Ctrl+=, Ctrl+-, Ctrl+0, Ctrl+R  Büyütür,
+  küçültür, ölçeği sıfırlar veya okuma kipini
+  değiştirir.
+
+Esc  Giriş alanı veya panel açık değilken oturumdan
+  kabuğa döner. Kapat da oturumdan çıkar. Bilgisayar
+  çalışmayı sürdürür.
 
 Günlük uygulamalar
 
