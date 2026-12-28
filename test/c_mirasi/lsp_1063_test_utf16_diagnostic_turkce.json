@@ -88,7 +88,7 @@
                 "severity": 1,
                 "code": "T002",
                 "source": "kemgu",
-                "message": "Ad bu kapsamda tanımlı değil"
+                "message": "şey bu kapsamda tanımlı değil. Yazımı ve içe aktarmaları denetleyin."
               }
             ]
           }

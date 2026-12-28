@@ -10,7 +10,7 @@ from time import perf_counter_ns
 
 KEM = Path("build/kemgu").resolve()
 KORPUS = Path("test/girdi_korpus")
-TANI = re.compile(rb"^hata\[([^\]]+)\]: (.*?)\r?\n +--> .*?:(\d+):(\d+)\r?$", re.M)
+TANI = re.compile(rb"^hata\[([^\]]+)\]: ([^\r\n]*(?:\r?\n  [`][^\r\n]* mi demek istediniz[?])?)\r?\n +--> .*?:(\d+):(\d+)\r?$", re.M)
 
 
 def dizin(ad):
