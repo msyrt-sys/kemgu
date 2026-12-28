@@ -123,10 +123,12 @@ static void donanim(uint64_t n) {
     assert(hucre == n);
     KdlDizi d = {.kapasite = (int32_t)n};
     assert(kdl_dizi_kapasite(&d) == deney_kdl_dizi_kapasite(&d));
-    KdlYetki ust = kdl_yetki_olustur((uint16_t)n, (uint16_t)(n >> 16)), alt;
+    /* Konak ABI'sinde de sonuç çağıranın verdiği yuvaya yazılır. */
+    KdlYetki ust, alt, c;
+    kdl_yetki_olustur(&ust, (uint16_t)n, (uint16_t)(n >> 16));
     uint16_t izin = (uint16_t)(n >> 32);
     if (n & 1) izin &= ust.izin;
-    KdlYetki c = kdl_yetki_delege(ust, izin);
+    kdl_yetki_delege(&c, &ust, izin);
     memset(&alt, 0xff, sizeof alt);
     deney_kdl_yetki_delege(&alt, &ust, izin);
     /* Kimlikler farklı sayaçlardan gelir. Sıfır, geçersiz sonuçtur. */

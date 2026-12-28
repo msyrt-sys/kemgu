@@ -56,7 +56,7 @@ def dil(hedef, abi, dizin):
              "İ doğrudan IR veya değer işlemi. Bir tip ya da kipte eksik olması B için yeterli.", "",
              "Belgede “yalnız konak” etiketi " + (f"{belge.lower().count('yalnız konak')} kez geçiyor."
              if "yalnız konak" in belge.lower() else "yok. Konak kaynağı olarak anlatılan "
-             "`os_rastgele` çıplak hedefte de derleniyor, çağrıya tanım yok."), "", *tablo("Dil adı")]
+             "`os_rastgele` çekirdekte donanım gerektirir. Olağan kullanıcı ELF’inde tanım yok."), "", *tablo("Dil adı")]
     for ad, tur in adlar:
         sat = []
         for h in HEDEFLER:

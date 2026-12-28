@@ -1,0 +1,13 @@
+işlev main() -> tam32 {
+    gb_yaz("K132"); gb_bayt(10);
+    değişken ilk = os_rastgele();
+    değişken i = 0;
+    değişken fark = yanlış;
+    iken i<8 {
+        eğer os_rastgele()!=ilk { fark = doğru; }
+        i = i+1;
+    }
+    eğer fark { gb_yaz("DONANIM"); } değilse { gb_yaz("TEKRAR"); }
+    gb_bayt(10);
+    ver 0;
+}

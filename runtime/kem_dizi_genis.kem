@@ -289,6 +289,35 @@
     ver kdl_metin_baytlardan_r(kdl_global_bolge_al(),d,bas,uz);
 }
 
+// Hedef 132. Ortak modül ayırma yapmaz. Yalnız sonuç metni bölgeye aittir.
+kullan runtime::kem_kesirli::{ ks_bicim, ks_bitleri, ks_metin_kesirli, ks_metin_kesirli_gecerli, ks_ondalik };
+
+çıplak işlev kdl_kesirli_metin_r(rho: *tam8, x: kesirli64) -> *tam8 {
+    ver kem_kesirli_metin_b(rho,x);
+}
+
+çıplak işlev kem_kesirli_metin_b(rho: *tam8, x: kesirli64) -> *tam8 {
+    değişken r = rho;
+    eğer (r olarak tam64)==0 { r = kdl_global_bolge_al(); }
+    değişken p = kdl_bolge_ayir(r,40);
+    ks_bicim(p olarak tam64,ks_bitleri(x),15,yanlış);
+    ver p;
+}
+
+yapı KsSeri { a: tam64; b: tam64; c: tam64; d: tam64; }
+çıplak işlev kdl_yazdir_kesirli(x: kesirli64) {
+    değişken z = KsSeri {a:0,b:0,c:0,d:0};
+    değişken p = (&değişken z) olarak *tam8 olarak tam64;
+    ks_bicim(p,ks_bitleri(x),6,doğru);
+    değişken q = p olarak *tam8;
+    iken *q!=0 {
+        kem_uart_bayt((*q) olarak tam32);
+        p = p+1;
+        q = p olarak *tam8;
+    }
+    kem_uart_bayt(10);
+}
+
 // Hedef 131. KdlDizi.kapasite, boyutun hemen ardından gelir (kdl_dizi.inc).
 çıplak işlev kdl_dizi_kapasite(d: *tam8) -> tam32 {
     eğer (d olarak tam64) == 0 { ver 0; }

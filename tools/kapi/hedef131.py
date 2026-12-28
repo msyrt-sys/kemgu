@@ -321,8 +321,8 @@ def matris(tarif, dizin):
         "ELF sütunları olağan kullanıcı programını ve tahliyeli hizmeti kapsar. "
         "Özel derleyici ELF’inin ekleri başka programa tanım sağlamaz.", "",
         "İmzalar derleyici bildirimleridir. Konakta V yalnız simgenin varlığını gösterir. "
-        "C yetki ABI’si ve ELF bağlama sonrası izin listesi için "
-        "[C131-001 ve C131-003](../../otomasyon/chatgpt/codex131_bulgular.md) geçerlidir.", "",
+        "Yetki devri ve ELF bağlama sonrası izin listesi için "
+        "[C132-004 ve C132-003](../../otomasyon/chatgpt/codex132_bulgular.md) geçerlidir.", "",
         "## Çalışma zamanı", "", *tablo("Simge ve LLVM imzası")]
     for ad, d in satirlar.items():
         satirlar_md.append(satir(f"`{ad}` `{abi[ad]}`", d))
@@ -468,6 +468,18 @@ def denetle(b, ir, abi):
             raise ValueError(f"{b.hedef}/{b.ad} çift güçlü tanım {ad}")
         tanim[ad] = tip
     sorun = set()
+    # Dalga 132. Kullanılmayan girişin kaybolması da gerilemedir.
+    beklenen = {}
+    if (b.hedef in (ARM, BIOS) and b.ad == "ana") or b.hedef == UEFI:
+        beklenen = {"kdl_kesirli_metin": "ptr(double)", "kdl_kesirli_metin_r": "ptr(ptr,double)",
+                    "kdl_metin_kesirli": "double(ptr)", "kdl_metin_kesirli_gecerli": "i1(ptr)",
+                    "kdl_ondalik_bicimle": "ptr(ptr)", "kdl_yazdir_kesirli": "void(double)",
+                    "kdl_os_rastgele": "i64()"}
+    elif b.hedef in (XELF, AELF) and b.ad in ("merhaba", *elf.TAHLIYELI):
+        beklenen = {"kdl_kesirli_metin_r": "ptr(ptr,double)"}
+    for ad, tip in beklenen.items():
+        if tanim.get(ad) != tip:
+            sorun.add(f"{b.hedef}/{b.ad} {ad} beklenen {tip}, ölçülen {tanim.get(ad)}")
     istek = set()
     for ad, tip, kim in istekler(ir):
         if (ad, tip, kim) in istek:

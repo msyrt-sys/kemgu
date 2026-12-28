@@ -1,0 +1,71 @@
+// Satır başına bir ifade. Toplama ve çıkarmadan önce çarpma ve bölme.
+yapı Ifade132 { s: metin; i: tam32; son: tam32; iyi: mantıksal; }
+
+işlev bak(a: &değişken Ifade132) -> tam32 {
+    eğer a.i>=a.son { ver -1; }
+    ver metin_bayt(a.s,a.i) olarak tam32;
+}
+
+işlev carpan(a: &değişken Ifade132, derinlik: tam32) -> kesirli64 {
+    eğer derinlik>=32 { a.iyi = yanlış; ver 0.0; }
+    eğer bak(a)==40 {
+        a.i = a.i+1;
+        değişken x: kesirli64 = ifade(a,derinlik+1);
+        eğer bak(a)!=41 { a.iyi = yanlış; ver 0.0; }
+        a.i = a.i+1;
+        ver x;
+    }
+    değişken bas = a.i;
+    eğer bak(a)==45 { a.i = a.i+1; }
+    değişken c = bak(a);
+    iken (c>=48 ve c<=57) veya c==46 {
+        a.i = a.i+1;
+        c = bak(a);
+    }
+    değişken parca = metin_kes(a.s,bas,a.i-bas);
+    eğer değil metin_kesirli_gecerli(parca) { a.iyi = yanlış; ver 0.0; }
+    ver metin_kesirli(parca);
+}
+
+işlev terim(a: &değişken Ifade132, derinlik: tam32) -> kesirli64 {
+    değişken x: kesirli64 = carpan(a,derinlik);
+    iken a.iyi ve (bak(a)==42 veya bak(a)==47) {
+        değişken op = bak(a);
+        a.i = a.i+1;
+        değişken y: kesirli64 = carpan(a,derinlik);
+        eğer op==42 { x = x*y; }
+        değilse eğer y==0.0 { a.iyi = yanlış; ver 0.0; }
+        değilse { x = x/y; }
+    }
+    ver x;
+}
+
+işlev ifade(a: &değişken Ifade132, derinlik: tam32) -> kesirli64 {
+    değişken x: kesirli64 = terim(a,derinlik);
+    iken a.iyi ve (bak(a)==43 veya bak(a)==45) {
+        değişken op = bak(a);
+        a.i = a.i+1;
+        değişken y: kesirli64 = terim(a,derinlik);
+        eğer op==43 { x = x+y; } değilse { x = x-y; }
+    }
+    ver x;
+}
+
+işlev isle(s: metin) -> metin {
+    değişken a = Ifade132 {s:s,i:0,son:metin_uzunluk(s),iyi:doğru};
+    değişken b: Dizi<tam8> = dizi_olustur(0);
+    iken a.i<a.son {
+        değişken x: kesirli64 = ifade(&değişken a,0);
+        eğer değil a.iyi veya (a.i<a.son ve bak(&değişken a)!=10) { ver ""; }
+        değişken sonuc = kesirli_metin(x);
+        eğer değil metin_kesirli_gecerli(sonuc) { ver ""; }
+        değişken i = 0;
+        iken i<metin_uzunluk(sonuc) {
+            dizi_ekle(b,metin_bayt(sonuc,i));
+            i = i+1;
+        }
+        dizi_ekle(b,10);
+        a.i = a.i+1;
+    }
+    ver metin_baytlardan(b,0,dizi_boyut(b));
+}

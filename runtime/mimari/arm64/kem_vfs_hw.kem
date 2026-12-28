@@ -5242,6 +5242,34 @@ işlev av_elf_imlec(p: tam64,gen: tam64) {
     }
 }
 
+// FEAT_RNG yokken RNDR komutuna girme. Zamanlayıcıya geri dönüş yok.
+çıplak işlev kdl_os_rastgele() -> dtam64 {
+    değişken v: dtam64 = 0;
+    eğer gizli_rndr_var() {
+        değişken n = 0;
+        iken n<64 {
+            eğer gizli_rndr(&değişken v) { ver v; }
+            n = n+1;
+        }
+    }
+    kem_panik("donanım rastgelelik kaynağı yok");
+    ver v;
+}
+
+// Hedef 132. Konuk derleyicisinde bu dört adı özel C köprüsü sağlar.
+çıplak işlev kdl_metin_kesirli_gecerli(s: *tam8) -> mantıksal { ver ks_metin_kesirli_gecerli(s); }
+çıplak işlev kdl_metin_kesirli(s: *tam8) -> kesirli64 { ver ks_metin_kesirli(s); }
+
+çıplak işlev kdl_kesirli_metin(x: kesirli64) -> *tam8 {
+    ver kem_kesirli_metin_b(kdl_global_bolge_al(),x);
+}
+
+çıplak işlev kdl_ondalik_bicimle(s: *tam8) -> *tam8 {
+    değişken p = kdl_bolge_ayir(kdl_global_bolge_al(),64);
+    ks_ondalik(p olarak tam64,s);
+    ver p;
+}
+
 // Hedef 131. Konuk derleyicinin kendi metin girişleriyle çakışmaması
 // için bu dört ABI adı yalnız çekirdeğin birleştirme biriminde tanımlı.
 çıplak işlev kdl_metin_baslar(s: *tam8, onek: *tam8) -> mantıksal {
