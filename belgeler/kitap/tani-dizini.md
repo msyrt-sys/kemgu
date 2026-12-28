@@ -43,6 +43,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | G004 | <code>islev/lambda degiskeni yeniden atanamaz (V1: KARMA closure temsili deger-bagimli; yeni bir 'degisken' ile baglayin)</code> | — |
 | G005 | <code>isaretci yakalayan closure frame'i asamaz (kopyalanan isaretci gosterdigi bolgeyi asabilir): skaler yakalayin, degeri parametre olarak gecirin ya da V2'yi bekleyin</code> | — |
 | G006 | <code>yerelin adresi cerceveyi asamaz (donen isaretci olu yigin gozesini gosterir): degeri KOPYALA olarak dondur, cagirandan referans al ya da bolgeden tahsis et</code><br><code>yerelin adresi kapsamindan kacamaz (hedef baglama daha uzun yasar; kapsam bitince isaretci olu gozeyi gosterir): hedefi ayni kapsamda tanimla ya da degeri KOPYALA</code> | [15-hatalar](15-hatalar.md) |
+| G42 | <code>generic uygula icinde kendi tip parametresi olan metot desteklenmiyor</code> | — |
 | L001 | <code>dosya islev cikisinda ACIK (kapatilmadi)</code><br><code>kilit islev cikisinda TUTULU (birakilmadi)</code><br><code>lineer baglama scope sonunda tuketilmedi</code><br><code>lineer deger uretildi ama TUKETILMEDI (sonuc bir degiskene baglanip &#96;esles&#96; ile acilmali)</code><br><code>soket islev cikisinda ACIK (kapatilmadi)</code> | [05-tekkez](05-tekkez.md), [15-hatalar](15-hatalar.md) |
 | L002 | <code>alinmamis kilit birakildi (eslesmeyen/cift birak)</code><br><code>ayni kilit iki kez alindi (self-deadlock)</code><br><code>kapali dosya tekrar kapatildi (cift kapat)</code><br><code>kapali soket tekrar kapatildi (cift kapat)</code><br><code>kismi tasinmis lineer yapi butun olarak tasinamaz (alani disari alinmis; yalniz imha edilebilir)</code><br><code>lineer alan zaten disari tasindi (kismi tasima sonrasi yeniden erisim)</code><br><code>lineer baglama iki kez tuketildi (move sonrasi erisim)</code><br><code>sahipligi goreve ya da kanala tasinmis baglamaya erisim (R-YAKALAMA-THREAD / R-KANAL: yakalama ve gonderim TASIR)</code><br><code>yapi zaten tuketildi (tasima sonrasi alan erisimi)</code> | [05-tekkez](05-tekkez.md), [07-gorev](07-gorev.md), [15-hatalar](15-hatalar.md) |
 | L004 | <code>lineer (tekkez) tipinde &amp;degisken alinamaz</code><br><code>lineer (tekkez) tipinde referans alinamaz</code> | — |
@@ -57,7 +58,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | L014 | <code>kapatilmamis metin literali</code> | — |
 | L015 | <code>kapatilmamis raw metin literali</code> | — |
 | LC001 | <code>lineer deger tuketen kapanis yalniz bir kez calisabilecek yerde kullanilabilir</code> | — |
-| LR002 | <code>dizi elemani lineer tipte olamaz (lineer deger dizi uzerinden iki kez tuketilebilirdi)</code><br><code>dizi elemani tekkez tipinde olamaz (V1: dizi lineer eleman iceremez)</code><br><code>lineer alan yalniz bir BAGLAMA uzerinden tasinabilir (gecici deger veya 32+ alanli yapi desteklenmiyor)</code><br><code>yapi alani lineer tipte olamaz (lineer alan icin &#96;yapi tekkez&#96; kullanin)</code> | [15-hatalar](15-hatalar.md) |
+| LR002 | <code>dizi elemani lineer tipte olamaz (lineer deger dizi uzerinden iki kez tuketilebilirdi)</code><br><code>dizi elemani tekkez tipinde olamaz (V1: dizi lineer eleman iceremez)</code><br><code>lineer alan yalniz bir BAGLAMA uzerinden tasinabilir (gecici deger veya 32+ alanli yapi desteklenmiyor)</code><br><code>yapi alani lineer tipte olamaz (lineer alan icin &#96;yapi tekkez&#96; kullanin)</code> | [05-tekkez](05-tekkez.md) |
 | M001 | <code>esles exhaustive degil — eksik varyant(lar): [%s]</code><br><code>esles exhaustive degil — eksik: […]</code> | [02-akis](02-akis.md) |
 | M002 | <code>cesit varyanti bulunamadi</code> | — |
 | M003 | <code>cesit varyant payload alan sayisi uyumsuz</code><br><code>cesit varyant payload desen sayisi uyumsuz</code> | — |
@@ -192,7 +193,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T004 | <code>'degil' mantiksal ister</code><br><code>mantiksal op iki tarafi mantiksal olmali</code> | — |
 | T005 | <code>indeks tamsayi olmali</code> | — |
 | T006 | <code>cagri icin islev tipi gerek</code> | — |
-| T007 | <code>alan erisimi yapi tipi gerek</code> | — |
+| T007 | <code>alan erisimi yapi tipi gerek</code> | [15-hatalar](15-hatalar.md) |
 | T008 | <code>indeksleme dizi tipi gerek</code> | — |
 | T009 | <code>alan bulunamadi</code><br><code>yapi deseninde bilinmeyen alan</code> | — |
 | T010 | <code>bir() arguman almaz</code><br><code>cagri arguman sayisi uyumsuz</code><br><code>dizi_al iki arguman gerektirir (d, i)</code><br><code>dizi_boyut bir arguman gerektirir</code><br><code>dizi_ekle iki arguman gerektirir (d, e)</code><br><code>dizi_kapasite bir arguman gerektirir</code><br><code>dizi_kapasite_ayarla iki arguman gerektirir</code><br><code>dizi_olustur tam olarak bir arguman gerektirir</code><br><code>dizi_yaz uc arguman gerektirir (d, i, e)</code><br><code>method cagri arguman sayisi uyumsuz</code><br><code>sifir() arguman almaz</code> | — |
