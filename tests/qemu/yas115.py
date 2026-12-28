@@ -26,6 +26,7 @@ def bellek_bekle():
 class Sayac:
     def __init__(self, d, *elfler):
         self.yol = d/'say.bin'
+        self.kol = d.parent.name if d.name == 'pxe' else d.name
         simge = {}
         for elf in elfler:
             for satir in subprocess.check_output(['nm', '-S', elf], text=True).splitlines():
@@ -88,7 +89,7 @@ def olc(s, islem, no):
         r = islem()
     ms = (time.monotonic_ns()-bas)/1e6
     fark = s.say.fark(once)
-    r.update(kol=s.say.yol.parent.parent.name, tur=no, gecikme_ms=ms, komut=sum(fark.values()), kopma=s.kopma)
+    r.update(kol=s.say.kol, tur=no, gecikme_ms=ms, komut=sum(fark.values()), kopma=s.kopma)
     if no in (1, 2, 3, 10, 100, 480, 1000):
         s.m.q.call('stop')
         try:

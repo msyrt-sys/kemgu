@@ -38,6 +38,29 @@ ARM64'te 1280×800 RAMFB üzerinde gerçek EL0 masaüstünde virtio tuşlarıyla
 ikinci terminal açılıp kapatıldı. Her iki odak değişimi ve olay bekleyişi
 denetlendi. ARM64 sonucu bu daha dar etkileşim için geçerli.
 
+## Denetim çiftleri
+
+| Deney | Komut farkı | %95 GA | Süre farkı ve %95 GA, ms |
+|---|---:|---:|---:|
+| x86_64, iki taze | −%0,036 | −%0,260 … +%0,188 | −49,0 [−302,1 … +204,1] |
+| x86_64, ek iş | +%10,311 | +%10,060 … +%10,562 | +4,4 [−257,7 … +266,4] |
+| ARM64, iki taze | −%0,018 | −%0,051 … +%0,014 | −6,3 [−13,2 … +0,6] |
+| ARM64, ek iş | +%10,002 | +%9,992 … +%10,012 | +46,7 [+15,1 … +78,4] |
+
+İki taze konuk eşit sayıda tur aldı. Sonraki 60 çiftte x86_64'te ilk
+kola 21 ek ekran özeti verildi. Hedef yaklaşık %10 idi. ARM64'te
+10 yerine 11 terminal çevrimi yapıldı. İki mimaride de komut farkı
+eşit işi ek işten ayırdı. x86_64'te tek başına geçen süre ek işi
+ayıramadı. Bu yüzden süre farkının sıfıra yakın olması tek başına
+hızın sabit kaldığını göstermiyor.
+
+[Ham çiftler](codex115_ciftler.tsv) dosyasında `ilk_kol` önce çalışan
+konuğu gösterir. Her satırda 0 numaralı koldan 1 numaralı kol çıkarılır.
+`yas` deneyinde 0 yaşlı, `arti` deneyinde 0 ek iş alan konuktur.
+ARM64 ek iş denetiminde tur numarası bir grup çevrimi gösterir.
+Her iki mimaride `yas` ve `sifir` için 60'ar çift, `arti` için 60'ar çift
+vardır. `tests/qemu/yas115.py` içindeki `aralik` işleviyle hesaplanabilir.
+
 ## Komut sayısı ve kaynaklar
 
 | Oturum | 1 | 100 | 480 | 1.000 |

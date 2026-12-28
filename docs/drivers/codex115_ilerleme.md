@@ -45,6 +45,12 @@ yalnız QEMU'yu kapsıyor. Madde 7 bu teslimden çıkarıldı.
   sonucunda `d1728817` zaten dalın atasıydı. Taban dalından devralınan
   değişiklikler için yeni commit oluşturulmadı.
 
+- 13.08 · `build/kontrol115.log` tamamlandı. 60 çiftte ek komut
+  +%10,311. Üç günlükten alınan 360 çiftin her grubunda sıra dengesi
+  30/30 ve çift numaraları 1–60. ARM64'te tekil satırların kol
+  etiketinde üst dizin görünüyordu. Tablo çift içindeki 0 ve 1
+  anahtarlarından üretildi. Sonraki tekil kayıtların etiketini düzelttim.
+
 ## Koşum düzeni
 
 Konuklar tek vCPU ile TCG üzerinde çalıştı. G241 için iki vCPU ile KVM
