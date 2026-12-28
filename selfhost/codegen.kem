@@ -21968,7 +21968,8 @@ işlev dizi_arite_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantık
         }
         eğer metin_baslar(t0, "&") {   // [D-1019] tek başvuru soyulur: `&değişken xs` (xs zaten başvuru) `&&Dizi`dir (çalışınca 134)
             değişken t1: metin = tam_ifade(p, a0);
-            eğer metin_baslar(t1, "&") { eğer metin_baslar(tam_soy(t1), "&") { t0 = "tam32"; } }
+            değişken ti: metin = tam_soy(t1);   // [D-1361] `&tam32`, `&metin`: yazmacın gösterdiği bellek dizi başlığı sanılıyordu
+            eğer metin_baslar(t1, "&") ve (metin_baslar(ti, "Dizi<") == yanlış) ve (metin_baslar(ti, "?") == yanlış) ve (metin_baslar(ti, "#") == yanlış) { t0 = "tam32"; }
         }
         eğer kesin ve (metin_baslar(t0, "Dizi<") == yanlış) ve (metin_baslar(t0, "&") == yanlış) {
             kontrol_dugum(p, a0);
@@ -24468,7 +24469,14 @@ işlev tam_yapici_yuk(p: &değişken Ayr, cad: metin, ptn: tam32, bek: tam32, gy
     eğer bek >= 0 { a = tam_argler(tam_soy(tam_tip(p, bek))); }
     ver tam_cesit_ikame(p, cad, ptn, a);
 }
-işlev tam_varyant_yuk(p: &değişken Ayr, cad: metin, ptn: tam32, skr: tam32) -> metin { ver tam_varyant_yuk_t(p, cad, ptn, tam_soy(tam_ifade(p, skr))); }
+işlev tam_varyant_yuk(p: &değişken Ayr, cad: metin, ptn: tam32, skr: tam32) -> metin { ver tam_varyant_yuk_t(p, cad, ptn, skr_tam(p, skr)); }
+// [D-1360] Eşleşen değerin tam tipi. Bağlamsız kurucunun (`eşleş C::V(s)`, `eşleş değer(&s)`) argümanı yükünden okunur; bilinmeyen kalınca
+// desendeki ad her tipe uyuyordu.
+işlev skr_tam(p: &değişken Ayr, skr: tam32) -> metin {
+    değişken t: metin = tam_soy(tam_ifade(p, skr));
+    eğer metin_icerir(t, "#") veya metin_icerir(t, "?") { ver tam_soy(tam_baglama(p, skr)); }
+    ver t;
+}
 işlev tam_varyant_yuk_t(p: &değişken Ayr, cad: metin, ptn: tam32, t: metin) -> metin {
     eğer ptn < 0 { ver "?"; }
     ver tam_cesit_ikame(p, cad, ptn, tam_argler(t));
@@ -28802,7 +28810,7 @@ işlev t027_kontrol(p: &değişken Ayr, idx: tam32, kol: tam32) -> tam32 {
     eğer bilinen_skaler_mi(ifade_tip(p, kol, "?")) { ver sekil_hata(p, idx, "T027"); }
     eğer islev_adi_degeri_mi(p, kol) { ver sekil_hata(p, idx, "T027"); }   // [D-1019]
     değişken kt: metin = tam_soy(tam_ifade(p, kol));
-    eğer (metin_baslar(kt, "Dizi<") == yanlış) ve (bilesik_deger_mi(kt) veya metin_baslar(kt, "*") veya yapi_var_mi(p, tam_ad(kt)) veya cesit_var_mi(p, tam_ad(kt))) { ver sekil_hata(p, idx, "T027"); }
+    eğer (metin_baslar(kt, "Dizi<") == yanlış) ve (bilesik_deger_mi(kt) veya bilinen_skaler_mi(kt) veya metin_baslar(kt, "işlev<") veya metin_baslar(kt, "*") veya yapi_var_mi(p, tam_ad(kt)) veya cesit_var_mi(p, tam_ad(kt))) { ver sekil_hata(p, idx, "T027"); }
     ver 0;
 }
 // `v`yi beklenen tam tip `t` bağlamında denetler.
@@ -28915,7 +28923,7 @@ işlev indeks_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken ibh: metin = tam_ifade(p, taban);
     değişken ibt: metin = tam_soy(ibh);   // [D-1019] yetki, seçimlik, yapı .. dizinlenemez
     eğer metin_baslar(ibh, "&") ve metin_baslar(ibt, "*") { ver sekil_hata(p, idx, "T008"); }   // [D-1034] `(&v)[0]`, v: *T
-    eğer (metin_baslar(ibt, "Dizi<") == yanlış) ve (bilesik_deger_mi(ibt) veya yapi_var_mi(p, tam_ad(ibt)) veya cesit_var_mi(p, tam_ad(ibt))) { ver sekil_hata(p, idx, "T008"); }
+    eğer (metin_baslar(ibt, "Dizi<") == yanlış) ve (bilesik_deger_mi(ibt) veya bilinen_skaler_mi(ibt) veya metin_baslar(ibt, "işlev<") veya yapi_var_mi(p, tam_ad(ibt)) veya cesit_var_mi(p, tam_ad(ibt))) { ver sekil_hata(p, idx, "T008"); }
     eğer (dizi_ifade_mi(p, taban) veya metin_baslar(tam_soy(tam_ifade(p, taban)), "Dizi<")) ve bilinen_tamsayi_degil(it) {
         ver sekil_hata(p, idx, "T005");
     }
@@ -29183,7 +29191,7 @@ işlev desen_bagla_tip(p: &değişken Ayr, des: tam32, st: metin, skr: tam32) ->
     eğer des < 0 { ver 0; }
     eğer (dizi_al(p.a_tk, des) == TK_DESEN_TANIMLAYICI) ve metin_esit(dizi_al(p.a_deg, des), "hiç") { ver 0; }
     eğer skr >= 0 {   // [D-1002] tam tip
-        değişken kst: metin = tam_soy(tam_ifade(p, skr));
+        değişken kst: metin = skr_tam(p, skr);
         desen_tur_denetle(p, des, kst);   // [D-1006]
     }
     eğer (dizi_al(p.a_tk, des) == TK_DESEN_TANIMLAYICI) {   // [D-999] `x => ..`: skrutininin tipi
