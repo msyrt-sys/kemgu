@@ -9,6 +9,7 @@ import sys
 
 sys.path.insert(0, str(Path('tools/codex').resolve()))
 from dalga32_kilavuz_indeks import konular, masa_yardim, uret
+from envanter127 import envanter
 from onarim import onarim, BOZ
 from gunluk127_olcum import isler, sinama
 
@@ -96,6 +97,14 @@ if __name__ == '__main__':
         s = ' → '.join(adim)
         assert f'`{s}`' in kabuk and s in masa, (no, s)
     print('Kabuk ve masaüstü yardımı OK, 30 iş')
+    alanlar = set()
+    for satir in list(envanter())[1:]:
+        alan, tur, eylem, konum, islev, kapi, rehber = satir.split('\t')
+        assert all((tur, eylem, konum, islev, kapi, rehber)), satir
+        if tur == 'eylem' or tur == 'tuş':
+            alanlar.add(alan)
+    assert alanlar == {'Pencere', 'Terminal', 'Düzenle', 'Dosyalar', 'Ayarlar',
+                       'İzleyici', 'Görüntüleyici'}, alanlar
     kod = BAS+'\n'.join(ornekler())+'\nver 0;\n}\n'
     with TemporaryDirectory(dir='build', prefix='konak127-') as dizin:
         d = Path(dizin)

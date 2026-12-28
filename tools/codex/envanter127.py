@@ -24,6 +24,8 @@ EYLEM = {
     'kod==60 { t.dosya.simge': ('F2', 'gunluk_masa127'),
     'kod==14 { dosya_ac': ('Backspace', 'x86_masa100'),
     'kod==28 { ver dosya_secili': ('Enter', 'masa_eslik117'),
+    'MENU_DOSYALAR ve mod==2 ve kod==33': ('Ctrl+F', ''),
+    'mod==2 ve kod==47 ve t.dosya.islem': ('Ctrl+V', ''),
     'kod==62 veya ((kod==63': ('F4 F5 F6 Delete', 'x86_masa100'),
     'kod==87 { ver dosya_zip': ('F11', ''),
     'kod==61 ve dosya_usb': ('F3', ''),
@@ -33,12 +35,13 @@ EYLEM = {
     'b.girdi=BELGE_SATIR': ('Ctrl+G', 'gunluk_masa127'),
     'b.numara=değil': ('Ctrl+L', ''),
     'b.katla=değil': ('Ctrl+I', ''),
+    'b.t.yer=du_sozcuk_adim(': ('Ctrl+Shift+Sol Ctrl+Shift+Sağ', ''),
     'du_geri_al(&değişken b.t': ('Ctrl+Z Ctrl+Y', 'x86_masa100'),
     'yaz ve mod==3 ve kod==31': ('Ctrl+Shift+S', 'gunluk_masa127'),
     'yaz ve mod==3 ve kod==49': ('Ctrl+Shift+N', ''),
     'yaz ve mod==0 ve kod==65': ('F7', ''),
     'belge_calistir(&değişken b': ('F5 Shift+F5', ''),
-    't.galeri.yakin=tarama_yakinlik(': ('+ − 0', 'x86_masa100'),
+    't.galeri.yakin=tarama_yakinlik(': ('+ - 0', 'x86_masa100'),
     'kod!=331 ve kod!=333 { ver; }': ('Sol Sağ', 'x86_masa100'),
     'pnc_kapat(m,i);': ('Kapatma düğmesi', 'masa_eslik117'),
     'pnc_kucult(m,i);': ('Başlıktaki çizgi', 'masa_eslik117'),
@@ -53,6 +56,9 @@ EYLEM = {
     'term_kaydir(&değişken t,0-teker': ('Tekerlek', ''),
     't.tur==MENU_DUZENLE ve t.belge.girdi==0 ve mod==2 ve kod==46': ('Ctrl+C', ''),
     't.tur==MENU_DUZENLE ve mod==2 ve kod==47': ('Ctrl+V', ''),
+    '(mod==3 veya (denetimler ve mod==2 ve t.sec_bas!=t.sec_son)) ve kod==46': ('Ctrl+C Ctrl+Shift+C', 'x86_masa100'),
+    '(mod==3 veya (denetimler ve mod==2)) ve kod==47': ('Ctrl+V Ctrl+Shift+V', 'x86_masa100'),
+    'denetimler ve mod==2 ve kod==46 ve değil t.uzak': ('Ctrl+C', 'x86_masa100'),
     'ham_kod==24 ve ham_mod==3': ('Ctrl+Shift+O', ''),
     'ham_kod==311 ve ham_mod==0': ('PrintScreen Alt+PrintScreen', ''),
     'masa_kisayol_ilk() ->': ('Alt+T Alt+D Alt+A', ''),
@@ -80,6 +86,7 @@ ADLAR = {'term': 'Terminal', 'dosya': 'Dosyalar', 'belge': 'Düzenle',
          'efi': 'Ayarlar', 'ekran': 'Ayarlar', 'gorev': 'İzleyici', 'izleme': 'İzleyici'}
 TUS = dict(enumerate('F1 F2 F3 F4 F5 F6 F7 F8 F9 F10'.split(), 59))
 TUS.update({1: 'Esc', 14: 'Backspace', 15: 'Tab', 28: 'Enter', 87: 'F11', 88: 'F12',
+            18: 'E', 35: 'H', 46: 'C', 47: 'V', 38: 'L', 50: 'M', 347: 'Super', 348: 'Super',
             327: 'Home', 328: '↑', 329: 'PgUp', 331: '←', 333: '→', 335: 'End', 336: '↓',
             337: 'PgDn', 339: 'Delete'})
 FARE = re.compile(r'tikla|tik_adet|teker|surukle|basili|fare|\bsol\b|\borta\b|cift_tik')
@@ -105,6 +112,10 @@ def satirlar():
                 continue
             if 'tarama_' in fn or 'b.resim' in s:
                 ad = 'Görüntüleyici'
+            if 't.dosya.' in s:
+                ad = 'Dosyalar'
+            if fn == 'term_tus' and (tus := re.match(r'(\d+) =>', s)):
+                yield ad, 'tuş', TUS[int(tus[1])], yol, no, fn, ''
             if 'MENU_' in s:
                 for k, v in {**ADLAR, 'duzenle': 'Düzenle', 'dosyalar': 'Dosyalar',
                              'izleyici': 'İzleyici', 'goruntuleyici': 'Görüntüleyici'}.items():
@@ -118,13 +129,14 @@ def satirlar():
                         ad = 'Düzenle'
                     elif islem == 'Dosya seçimi':
                         ad = 'Dosyalar'
-                    elif islem == 'Tekerlek':
+                    elif islem == 'Tekerlek' or 'denetimler ve mod==' in anahtar:
                         ad = 'Terminal'
                     yield ad, 'eylem', islem, yol, no, fn, kapi
                     break
             else:
-                if kodlar := KOD.findall(s):
-                    yield ad, 'tuş', ' '.join(TUS.get(int(k), 'kod='+k) for k in kodlar), yol, no, fn, ''
+                if fn != 'belge_kisayol' and '(*p).kod' not in s:
+                    for k in dict.fromkeys(KOD.findall(s)):
+                        yield ad, 'tuş', TUS.get(int(k), 'kod='+k), yol, no, fn, ''
             fare = fn.endswith(('fare', 'fare_zaman', '_tut')) or fn == 'masa_yurut'
             if fare and FARE.search(s) and ('eğer' in s or '(' in s):
                 yield ad, 'fare', s, yol, no, fn, ''
@@ -135,6 +147,9 @@ def satirlar():
 
 def envanter():
     rehber = KILAVUZ.read_text(encoding='utf-8').replace('`', '').splitlines()
+    ilk = rehber.index('## Masaüstü')+1
+    son = rehber.index('## Güncelleme')
+    konak = Path('tests/drivers/gunluk127/onarim.py').read_text(encoding='utf-8')
     test = {k: p.read_text(encoding='utf-8') for k, ad in KAPILAR.items()
             if (p := Path('tests/qemu', ad+'.py')).exists()}
     yield 'Alan\tTür\tGirdi veya metin\tKaynak\tİşlev\tKapı\tKılavuz'
@@ -147,23 +162,34 @@ def envanter():
         kapilar = {kapi} if kapi in test else set()
         if tur == 'metin' and len(metin) >= 6:
             kapilar.update(k for k, t in test.items() if repr(metin) in t)
+            if f'kag_esit(b.ileti,"{metin}")' in konak:
+                kapilar.add('gunluk_konak127')
         if tur == 'eylem' and metin in ('F4 F5 F6 Delete', 'Ctrl+Z Ctrl+Y', 'Alt+Ok Alt+Shift+Ok',
                                         'Ctrl+Alt+Ok Ctrl+Alt+Shift+Ok', 'F5 Shift+F5',
-                                        'PrintScreen Alt+PrintScreen', 'Alt+T Alt+D Alt+A', 'ssh indir'):
+                                        'PrintScreen Alt+PrintScreen', 'Alt+T Alt+D Alt+A', 'ssh indir',
+                                        'Ctrl+C Ctrl+Shift+C', 'Ctrl+V Ctrl+Shift+V', 'Sol Sağ', '+ - 0',
+                                        'Ctrl+Shift+Sol Ctrl+Shift+Sağ'):
             parcalar = metin.split()
         else:
             parcalar = [metin]
         for metin in parcalar:
+            kanit = kapilar.copy()
+            if metin in ('Ctrl+Shift+C', 'Ctrl+Shift+V', 'Alt+Shift+Ok'):
+                kanit.discard('x86_masa100')
+                kanit.discard('masa_eslik117')
+            if (ad, metin) in {('Görüntüleyici', '+'), ('Görüntüleyici', '0'),
+                               ('Pencere', 'Ctrl+Alt+Ok'), ('Ayarlar', 'F3')}:
+                kanit.add('gunluk_masa127')
             if tur == 'fare' or metin.startswith('kod='):
                 yer = 'belgelenmedi'
             else:
                 uygun = [n for n, s in enumerate(rehber, 1)
-                         if n >= 162 and metin.strip() in s
+                         if ilk <= n <= son and metin.strip() in s
                          and (len(metin)>5 or metin.strip() in re.findall(r'[\w+]+', s))]
                 ilgili = [n for n in uygun if ad in rehber[n-1]]
                 yer = f'{KILAVUZ}:{(ilgili or uygun)[0]}' if uygun else 'belgelenmedi'
             yield '\t'.join([ad, tur, metin.replace('\t', ' '), f'{yol}:{no}', fn,
-                         ','.join('calistir_'+k for k in sorted(kapilar)) or 'sınanmadı', yer])
+                         ','.join('calistir_'+k for k in sorted(kanit)) or 'sınanmadı', yer])
 
 
 if __name__ == '__main__':
