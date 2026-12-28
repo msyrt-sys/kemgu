@@ -9,6 +9,7 @@ import zlib
 KAYNAK = Path("selfhost/codegen.kem")
 # Yardımcıya çağıranın numarası da gider. Başarılı bekle_k çağrısı tanı sayılmaz.
 YARDIM = {
+    "bekle_ileti": "P", "kaydet_ileti": "P", "vek_ileti": "V",
     "hatali_ekle": "L", "ph_ekle": "P", "bekle_buyuk": "P", "bekle_k": "P",
     "parse_hata_konum": "P", "parse_hata_kaydet": "P", "parse_disa_govde": "P",
     "govde_ac": "P", "kapanis_bekle": "P",
@@ -41,7 +42,7 @@ MUAF = {
 KORUMA = {"(lane > 0) ve (sg == yanlış)": "SERIT",
           "serit_say >= 2": "YUKLE",
           "sabit_sifirsiz == yanlış": "BOLME",
-          "(gen > 0) ve (sabit_guvenli == yanlış)": "KAYDIRMA"}
+          "sabit_guvenli == yanlış": "KAYDIRMA"}
 SATIR_ICI = (("ici_sinir", "dis", (("DIZI_AL", "okur"), ("DIZI_YAZ", "okur == yanlış"))),
              ("ici_ekle_yaz", "yavas", (("DIZI_EKLE", "doğru"),)))
 EK = """
@@ -128,6 +129,11 @@ def isaretle(s):
                     raise ValueError(arg)
                 for k in kodlar:
                     ek(m.end(), nokta(m.start(), k) + ", ")
+                continue
+            # İleti sarmalayıcısı denetim eklemez. Çağıranın noktasını asıl denetime taşı.
+            if (f, ad) in {("bekle_ileti", "bekle_k"), ("kaydet_ileti", "parse_hata_kaydet"),
+                           ("vek_ileti", "vek_hata")}:
+                ek(m.end(), "k95n, 0, " if ad == "bekle_k" else "k95n, ")
                 continue
             kod = kodlar[0] if kodlar else YARDIM[ad]
             n = nokta(m.start(), kod if any(c.isdigit() for c in kod) else ad)

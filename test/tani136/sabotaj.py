@@ -27,7 +27,7 @@ def dene(kaynak):
         ('kaçış', r'Dönüşte \n var. İşareti silin.'),
         ('ortak ileti', metin['P082']),
     ]
-    with tempfile.TemporaryDirectory(dir='build/oneri') as td:
+    with tempfile.TemporaryDirectory(dir='build') as td:
         f = Path(td) / 'selfhost/codegen.kem'
         f.parent.mkdir()
         shutil.copyfile('selfhost/konak.kem', f.with_name('konak.kem'))

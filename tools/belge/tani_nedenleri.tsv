@@ -1,443 +1,414 @@
-AS001	satirici_asm mimari etiketi hedef mimariyle uyusmuyor (--mimari ile hedef sec)
-AS002	asm cikti hedefi lineer (tekkez/yetki) olamaz — asm lineer deger uretemez
-AS002	asm operandi yalniz kopyalanabilir primitif (tamN/dtamN/mantiksal/karakter/*T)
-AS002	lineer (tekkez/yetki) deger asm'e dogrudan gecemez — once ham adres cikar
-BL001	bolge_al beklenen *T baglami ister (degisken v: *T = bolge_al(bol, n))
-BL002	bolge_al eleman sayisi tamsayi (tam64) olmali
-BL002	bolge_al ilk argumani yetki<R> olmali (odunc alinir)
-BL002	bolge_al tam 2 arguman gerektirir (böl: yetki<R>, n: tam64)
-CP004	delege ilk argumani yetki<R> olmali
-CP004	delege izin argumani tamsayi olmali
-CP004	delege tam 2 arguman gerektirir (y, izin)
-CP004	geri_al argumani yetki<R> olmali
-CP004	geri_al tam 1 arguman gerektirir (yetki<R>)
-CP004	yetki<R> icin kaynak tipi gerekli
-CP004	yetki<R>: bilinmeyen kaynak tipi (Dosya/Soket/Bellek/Donanim/MMIO/OTP_Anahtar bekleniyor)
-CP004	yetki_olustur ilk argumani sabit tamsayi olmali (1=Dosya 2=Soket 3=Bellek 4=Donanim 5=OTP_Anahtar 6=MMIO)
-CP004	yetki_olustur izin argumani tamsayi olmali
-CP004	yetki_olustur tam 2 arguman gerektirir (kaynak_tipi: tam16, izin: tam16)
-CP004	yetki_olustur: bilinmeyen kaynak tipi id
-CP005	dosya_kapat sonrasi kullanim (olu handle)
-CP005	iptal edilmis yetki<R> odunc alinamaz (geri_al sonrasi erisim)
-CP005	kilit_yok sonrasi kullanim (olu handle)
-CP005	soket_kapat sonrasi kullanim (olu handle)
-CP005	yetki<R> iki kez tuketildi (move sonrasi erisim)
-CP005	yetki<R> scope sonunda tuketilmedi
-CP005	yetki<R> tipinde &degisken alinamaz (linear ihlal)
-CP005	yetki<R> tipinde referans alinamaz (linear ihlal)
-CP006	odunc yetki kacabilecek veya tuketebilecek yere verilemez
-CT001	eger kosulu sabitsure tipinde olamaz (timing leak; ifsa(...) kullanin)
-CT001	esles deger sabitsure tipinde olamaz (kol secimi timing leak)
-CT001	iken kosulu sabitsure tipinde olamaz (loop iteration count = gizli = timing leak)
-CT002	sabitsure tipinde dizi indeksi yasak (cache-timing yan kanali — ifsa(idx) kullanin)
-CT003	sabitsure tipi normal tipe implicit donusturulemez (ifsa(...) zorunlu)
-CT004	sabitsure tipi uzerinde / veya % yasak (variable-time div)
-CT005	sabitsure_olustur tam olarak bir arguman gerektirir
-CT006	sabitsure<...> sarilan tip constant-time yetenekli degil (kesirli/metin/yapi/secimlik/nesting yasak)
-CT006	sabitsure<sabitsure<T>> nesting yasak
-CT006	sabitsure_olustur: sarilan tip constant-time yetenekli degil
-CT006	sabitsure_olustur: sarilan tip constant-time yetenekli degil (kesirli/metin/yapi yasak)
-CT007	ifsa tam olarak bir arguman gerektirir
-CT007	ifsa(...) operandi sabitsure tipinde olmali
-CT008	kaydirma miktari sabitsure olamaz (variable-shift variable-time)
-DRF001	gorev<T> V1'de kesirli T desteklemiyor (kesirli32/64) — closure tamsayi/isaretci donmeli
-DRF001	gorev<T> V1'de kesirli T desteklemiyor (kesirli32/64) — runtime sonucu tamsayi yazmacindan okur
-DRF001	gorev_baslat argumani islev() -> T tipinde olmali
-DRF001	gorev_baslat closure'i parametresiz olmali (() -> T)
-DRF001	gorev_baslat tam 1 arguman gerektirir (closure: islev() -> T)
-DRF002	gorev_birlestir argumani gorev<T> olmali
-DRF002	gorev_birlestir tam 1 arguman gerektirir (gorev<T>)
-DRF003	kanal_gonder ilk argumani kanal<T> ya da gonderen<T> olmali
-DRF003	kanal_gonder tam 2 arguman gerektirir (kanal<T>, v: T)
-DRF003	kanal_gonder v argumani kanal eleman tipinde olmali
-DRF004	kanal_al argumani kanal<T> ya da alan<T> olmali
-DRF004	kanal_al tam 1 arguman gerektirir (kanal<T>)
-DRF005	dondur argumani &degisken T olmali
-DRF005	dondur tam 1 arguman gerektirir (&degisken T)
-DRF006	kanal<T> V1'de kesirli T desteklemiyor (kesirli32/64) — kanal tamsayi tasir, kesirli deger bozulur
-DRF006	kanal_olustur kapasitesi tamsayi olmali
-DRF006	kanal_olustur tam 1 arguman gerektirir (kapasite: tam32)
-DRF006	kanal_olustur'un eleman tipi baglamdan cikarsanmali (ornek: degisken k: kanal<tam32> = kanal_olustur(8))
-DRF007	alan<T> (alici ucu) uzerinden kanal_gonder yapilamaz — gonderen<T> ya da kanal<T> gerekir
-DRF007	gonderen<T> (gonderici ucu) uzerinden kanal_al yapilamaz — alan<T> ya da kanal<T> gerekir
-DRF008	gorev kapanisi referans yakalayamaz (degeri tasi ya da kanal kullan)
-E001	olarak ile tekkez<T> hedeflenemez (Linear Types kuralı)
-E002	olarak: kaynak ve hedef sayisal/karakter olmali
-E003	olarak ile tekkez<T> kaynaktan extract edilemez (kullan(...) gerekir)
-E004	olarak: kayip prezisyon (kesirli64 -> kesirli32)
-E004	olarak: kayip prezisyon (tam64 -> tam8/tam16)
-E010	kuresel degiskene erisim yalniz guvensiz blokta
-E011	kuresel degisken tipi yalniz skaler/ham-pointer olabilir (Dizi/yapi/metin yasak — allocator'a baglanamaz)
-E012	kuresel degisken baslangic degeri sabit-literal olmali (sayi/mantik/karakter/bos)
-E013	çıplak işlev yalnız çıplak/extern çağırabilir (ρ-suz C-ABI)
-G001	*T ham pointer dereferans yalniz guvensiz blok icinde kullanilabilir
-G001	*T pointer indeksleme yalniz guvensiz blok icinde kullanilabilir
-G001	ham bellek yerlesigi yalniz guvensiz blok icinde kullanilabilir
-G002	satirici_asm yalniz guvensiz blok icinde kullanilabilir
-G003	stack dizi degiskeni Dizi<T> parametresine gecirilemez (annotasyonlu heap Dizi kullanin: degisken xs: Dizi<T> = [..])
-G004	islev/lambda degiskeni yeniden atanamaz (V1: KARMA closure temsili deger-bagimli; yeni bir 'degisken' ile baglayin)
-G005	isaretci yakalayan closure frame'i asamaz (kopyalanan isaretci gosterdigi bolgeyi asabilir): skaler yakalayin, degeri parametre olarak gecirin ya da V2'yi bekleyin
-G006	yerelin adresi cerceveyi asamaz (donen isaretci olu yigin gozesini gosterir): degeri KOPYALA olarak dondur, cagirandan referans al ya da bolgeden tahsis et
-G006	yerelin adresi kapsamindan kacamaz (hedef baglama daha uzun yasar; kapsam bitince isaretci olu gozeyi gosterir): hedefi ayni kapsamda tanimla ya da degeri KOPYALA
-L001	dosya islev cikisinda ACIK (kapatilmadi)
-L001	kilit islev cikisinda TUTULU (birakilmadi)
-L001	lineer baglama scope sonunda tuketilmedi
-L001	lineer deger uretildi ama TUKETILMEDI (sonuc bir degiskene baglanip `esles` ile acilmali)
-L001	soket islev cikisinda ACIK (kapatilmadi)
-L002	alinmamis kilit birakildi (eslesmeyen/cift birak)
-L002	ayni kilit iki kez alindi (self-deadlock)
-L002	kapali dosya tekrar kapatildi (cift kapat)
-L002	kapali soket tekrar kapatildi (cift kapat)
-L002	kismi tasinmis lineer yapi butun olarak tasinamaz (alani disari alinmis; yalniz imha edilebilir)
-L002	lineer alan zaten disari tasindi (kismi tasima sonrasi yeniden erisim)
-L002	lineer baglama iki kez tuketildi (move sonrasi erisim)
-L002	sahipligi goreve ya da kanala tasinmis baglamaya erisim (R-YAKALAMA-THREAD / R-KANAL: yakalama ve gonderim TASIR)
-L002	yapi zaten tuketildi (tasima sonrasi alan erisimi)
-L004	lineer (tekkez) tipinde &degisken alinamaz
-L004	lineer (tekkez) tipinde referans alinamaz
-L005	`%s` govdesi disaridan gelen lineer baglamayi tuketiyor (dongu 0 kez donerse tuketilmez, >=2 kez donerse cift tuketim)
-L005	esles kollari lineer tuketimde tutarsiz (bazi kollar tuketiyor, bazilari tuketmiyor)
-L005	kosullu dallar lineer tuketimde tutarsiz (bir dal tuketiyor, digeri tuketmiyor)
-L007	imha(...) operandi lineer tipte olmali (tekkez<T>, yetki<R>, gorev<T> veya `yapi tekkez`)
-L007	kullan(...) operandi tekkez tipinde olmali
-L008	tekkez_olustur tam olarak bir arguman gerektirir
-L009	bos karakter literali
-L010	karakter literalinde birden fazla karakter
-L011	gecersiz raw metin baslangici
-L012	kapatilmamis blok yorum
-L013	beklenmeyen karakter
-L013	beklenmeyen karakter '!'
-L014	kapatilmamis metin literali
-L015	kapatilmamis raw metin literali
-LR002	dizi elemani lineer tipte olamaz (lineer deger dizi uzerinden iki kez tuketilebilirdi)
-LR002	dizi elemani tekkez tipinde olamaz (V1: dizi lineer eleman iceremez)
-LR002	lineer alan yalniz bir BAGLAMA uzerinden tasinabilir (gecici deger veya 32+ alanli yapi desteklenmiyor)
-LR002	yapi alani lineer tipte olamaz (lineer alan icin `yapi tekkez` kullanin)
-M001	esles exhaustive degil — eksik varyant(lar): [%s]
-M001	esles exhaustive degil — eksik: […]
-M002	cesit varyanti bulunamadi
-M003	cesit varyant payload alan sayisi uyumsuz
-M003	cesit varyant payload desen sayisi uyumsuz
-M004	cesit varyant payload tipi uyumsuz
-MM001	mmio_oku16 tam 2 arguman gerektirir (y: yetki<MMIO>, adres: tam64)
-MM001	mmio_oku32 tam 2 arguman gerektirir (y: yetki<MMIO>, adres: tam64)
-MM001	mmio_oku64 tam 2 arguman gerektirir (y: yetki<MMIO>, adres: tam64)
-MM001	mmio_yaz16 tam 3 arguman gerektirir (y: yetki<MMIO>, adres: tam64, deger: tam16)
-MM001	mmio_yaz32 tam 3 arguman gerektirir (y: yetki<MMIO>, adres: tam64, deger: tam32)
-MM001	mmio_yaz64 tam 3 arguman gerektirir (y: yetki<MMIO>, adres: tam64, deger: tam64)
-MM001	soket_baglan tam 3 arguman gerektirir (y: yetki<Soket>, host: metin, port: tam32)
-MM002	ag islemi ilk argumani yetki<Soket> olmali
-MM002	mmio islemi ilk argumani yetki<MMIO> olmali
-MM003	mmio_oku16 adres argumani tamsayi (tam64) olmali
-MM003	mmio_oku32 adres argumani tamsayi (tam64) olmali
-MM003	mmio_oku64 adres argumani tamsayi (tam64) olmali
-MM003	mmio_yaz16 adres argumani tamsayi (tam64) olmali
-MM003	mmio_yaz16 deger argumani tamsayi (tam16) olmali
-MM003	mmio_yaz32 adres argumani tamsayi (tam64) olmali
-MM003	mmio_yaz32 deger argumani tamsayi (tam32) olmali
-MM003	mmio_yaz64 adres argumani tamsayi (tam64) olmali
-MM003	mmio_yaz64 deger argumani tamsayi (tam64) olmali
-MM003	soket_baglan host argumani metin olmali
-MM003	soket_baglan port argumani tamsayi olmali
-P001	ust duzey tanim bekleniyor (islev/yapi/cesit/ozellik/uygula/kullan/disa/modul/sabit)
-P010	ifade bekleniyor
-P011	tip bekleniyor
-P012	& sonrasi 'kendin' veya 'değişken kendin' bekleniyor
-P012	parametre adi bekleniyor
-P013	parametre tipi icin ':' bekleniyor
-P014	islev adi bekleniyor
-P015	'(' bekleniyor
-P016	')' bekleniyor
-P017	islev govdesi icin '{' bekleniyor
-P018	alan adi bekleniyor
-P018	değiştirici (çıplak/gerçekzamanlı) sonrası 'işlev' bekleniyor
-P019	alan tipi icin ':' bekleniyor
-P020	alan sonunda ';' bekleniyor
-P021	yapi adi bekleniyor
-P022	'{' bekleniyor
-P023	'}' bekleniyor
-P024	tip parametre adi bekleniyor
-P025	tip parametre listesinde '>' bekleniyor
-P030	sabit adi bekleniyor
-P031	':' bekleniyor (sabit tipi)
-P032	'=' bekleniyor (sabit degeri)
-P033	';' bekleniyor
-P034	'degisken' bekleniyor (kuresel sonrasi)
-P035	kuresel degisken adi bekleniyor
-P036	':' bekleniyor (kuresel tipi)
-P037	'=' bekleniyor (kuresel baslangic degeri)
-P038	';' bekleniyor
-P039	'çıplak' modifier iki kez yazılmış
-P040	yol bekleniyor
-P041	yol devami bekleniyor
-P042	';' bekleniyor
-P043	secili import adi bekleniyor
-P044	secili import listesi icin '}' bekleniyor
-P045	alias adi bekleniyor
-P050	'disa' sonrasi tanim bekleniyor (islev/yapi/sabit)
-P051	'genel kullan' yalniz secili liste ya da glob alir (kullan m::{a, b}; / kullan m::*;)
-P051	'genel' sonrasi tanim bekleniyor (islev/yapi/cesit/sabit)
-P060	modul adi bekleniyor
-P061	'{' bekleniyor
-P062	'}' bekleniyor
-P070	'{' bekleniyor
-P071	'}' bekleniyor
-P080	degisken adi bekleniyor
-P081	'=' bekleniyor (degisken degeri)
-P082	';' bekleniyor
-P090	';' bekleniyor
-P100	';' bekleniyor
-P101	';' bekleniyor
-P110	')' bekleniyor
-P120	alan adi bekleniyor
-P121	']' bekleniyor
-P122	cagri argumanlari icin ')' bekleniyor
-P123	yol devami bekleniyor
-P124	nitelikli tip adi bekleniyor (modul::Tip)
-P125	turbofish '::<..>' sonrasi '(' bekleniyor (yalniz islev cagrisi)
-P130	alan adi bekleniyor
-P130	kullan(...) icin '(' bekleniyor
-P131	alan icin ':' bekleniyor
-P131	kullan(...) icin ')' bekleniyor
-P132	imha(...) icin '(' bekleniyor
-P132	yapi olusturmasinda '}' bekleniyor
-P133	imha(...) icin ')' bekleniyor
-P140	lambda kapanis '|' bekleniyor
-P150	delege/geri_al icin '(' bekleniyor
-P150	dizide ']' bekleniyor
-P151	delege/geri_al icin ')' bekleniyor
-P200	degisken adi bekleniyor (icin dongusu)
-P200	ozellik adi bekleniyor
-P201	':' bekleniyor (icin dongusu)
-P201	ozellik govdesi icin '{' bekleniyor
-P202	ozellik govdesinde 'islev' bekleniyor
-P203	ozellik govde sonu '}' bekleniyor
-P210	uygula govdesi icin '{' bekleniyor
-P210	yapici deseninde ')' bekleniyor
-P211	desen bekleniyor
-P211	uygula govdesinde 'islev' bekleniyor
-P212	Cesit::Varyant deseninde varyant adi bekleniyor
-P212	uygula govde sonu '}' bekleniyor
-P213	Cesit::V payload deseninde ')' bekleniyor
-P214	yapi deseninde alan adi bekleniyor
-P215	yapi deseninde '}' bekleniyor
-P220	esles kolunda '=>' bekleniyor
-P221	esles kolu sonunda ';' bekleniyor
-P230	esles govdesi icin '{' bekleniyor
-P231	esles sonunda '}' bekleniyor
-P240	aciklama adi bekleniyor
-P241	':' bekleniyor
-P242	metin literali bekleniyor
-P243	guvensiz aciklamasinda ']' bekleniyor
-P260	satirici_asm govdesi icin '{' bekleniyor
-P260	satirici_asm sonunda '}' bekleniyor
-P261	bilinmeyen satirici_asm clause'u (mimari/sablon/cikti/girdi/bozulan/cevrim)
-P261	mimari adi bekleniyor (x86_64/arm64)
-P262	':' bekleniyor
-P263	kisit icin metin literali bekleniyor
-P263	sablon icin metin literali bekleniyor (r#"..."# onerilir)
-P264	'(' bekleniyor
-P264	')' bekleniyor
-P264	',' bekleniyor
-P266	satirici_asm 'mimari:' clause'u zorunlu (arch-tag)
-P267	satirici_asm 'sablon:' clause'u zorunlu
-P268	cevrim icin negatif olmayan tam sayi literali bekleniyor
-P269	cikti hedef degisken adi bekleniyor
-P269	cikti hedefi '&degisken_adi' bekleniyor
-P269	cikti hedefinde alan adi bekleniyor
-P310	secimlik<...> icin '<' bekleniyor
-P311	secimlik<...> icin '>' bekleniyor
-P312	sonuc<...> icin '<' bekleniyor
-P313	',' bekleniyor (sonuc<T,H>)
-P314	sonuc<...> icin '>' bekleniyor
-P315	islev tipinde '(' bekleniyor
-P316	islev tipinde ')' bekleniyor
-P317	islev tipinde '->' bekleniyor
-P318	'<' bekleniyor (generic)
-P318	generic argumanlari bos olamaz
-P318b	Dizi<T> tam olarak bir tip argumani gerektirir
-P319	'>' bekleniyor (generic)
-P330	tekkez<...> icin '<' bekleniyor
-P331	tekkez<...> icin '>' bekleniyor
-P340	sabitsure<...> icin '<' bekleniyor
-P341	sabitsure<...> icin '>' bekleniyor
-P350	cesit adi bekleniyor
-P350	yetki<...> icin '<' bekleniyor
-P351	cesit govdesi icin '{' bekleniyor
-P351	yetki<...> icin '>' bekleniyor
-P352	cesit varyant adi bekleniyor
-P352	vektor<T, N> icin '<' bekleniyor
-P353	',' bekleniyor (vektor<T, N>)
-P354	cesit varyant payload'unda ')' bekleniyor
-P354	vektor<T, N> ikinci argumani compile-time tamsayi literal olmali
-P355	cesit sonunda '}' bekleniyor
-P355	vektor<...> icin '>' bekleniyor
-P360	gorev<...> icin '<' bekleniyor
-P361	gorev<...> icin '>' bekleniyor
-P362	kanal<...> icin '<' bekleniyor
-P363	kanal<...> icin '>' bekleniyor
-RT001	gercekzamanli islev govdesinde dinamik dizi tahsisi
-RT001	gercekzamanli islev govdesinde lambda (closure tahsis)
-RT002	gercekzamanli islev govdesinde 'icin' loop (V1 yasak)
-RT002	gercekzamanli islev govdesinde 'iken' loop (V1 yasak)
-RT003	gercekzamanli cagri zincirinde ozyineleme (karsilikli/dolayli — V1 yasak)
-RT003	gercekzamanli islev govdesinde ozyineleme (V1 yasak)
-RT004	gercekzamanli islev govdesinde non-realtime cagri
-RT005	gercekzamanli cagri zinciri cok derin (WCET hesaplanamaz)
-RT005	gercekzamanli cagri: callee bilinmiyor (WCET hesaplanamaz)
-RT005	gercekzamanli govdede dolayli cagri (V1 yasak)
-RT006	'gerçekzamanlı' modifier iki kez yazılmış
-RT007	gercekzamanli govdede satirici_asm acik 'cevrim:' anotasyonu ister (opak maliyet 0 sayilamaz)
-T001	'*' sadece pointer ya da referans tipinde kullanilir
-T001	alan tipi uyumsuz
-T001	arguman tipi parametre tipi ile uyumsuz
-T001	atama tipi uyumsuz
-T001	bilinmeyen ikili operator
-T001	bilinmeyen tekli operator
-T001	bit operatoru iki tarafi ayni tip olmali
-T001	degisken tip annot ile baslangic uyumsuz
-T001	desen eslesen degerin tipiyle uyusmuyor
-T001	dizi_al ilk argumani Dizi<T> olmali
-T001	dizi_boyut argumani Dizi<T> olmali
-T001	dizi_ekle eleman tipi Dizi'nin eleman tipinden farkli
-T001	dizi_ekle ilk argumani Dizi<T> olmali
-T001	dizi_kapasite argumani Dizi<T> olmali
-T001	dizi_kapasite_ayarla ilk arg Dizi<T> olmali
-T001	dizi_yaz eleman tipi Dizi'nin eleman tipinden farkli
-T001	dizi_yaz ilk argumani Dizi<T> olmali
-T001	esitlik karsilastirma ayni tip olmali
-T001	ifade beklenirken farkli dugum tipi
-T001	ikili operator iki tarafi ayni tip olmali
-T001	karsilastirma iki tarafi ayni tip olmali
-T001	method arg tipi uyumsuz
-T001	sabit deger tip annot ile uyumsuz
-T001	vektor_doldur arg tipi beklenen element tipi ile uyumsuz
-T001	yapi deseni eslesen degerin tipiyle uyusmuyor
-T002	asm cikti hedefi tanimsiz degisken
-T002	modul uyesi bulunamadi
-T002	secili import: modul uyesi bulunamadi
-T002	tanimsiz sembol
-T002	tanimsiz sembol (modul adi deger degil)
-T002	tanimsiz sembol (tip adi deger degil)
-T002	yapi tanimi bulunamadi
-T002	yapi tipi tanimsiz
-T003	bir() yalniz sayisal tipte kullanilabilir
-T003	ikili operatorun sag tarafi sayisal degil
-T003	ikili operatorun sol tarafi sayisal degil
-T003	karsilastirma sayisal tip ister
-T003	sifir() yalniz sayisal tipte kullanilabilir
-T003	tekli '-' sayisal ister
-T004	'degil' mantiksal ister
-T004	mantiksal op iki tarafi mantiksal olmali
-T005	indeks tamsayi olmali
-T006	cagri icin islev tipi gerek
-T007	alan erisimi yapi tipi gerek
-T008	indeksleme dizi tipi gerek
-T009	alan bulunamadi
-T009	yapi deseninde bilinmeyen alan
-T010	bir() arguman almaz
-T010	cagri arguman sayisi uyumsuz
-T010	dizi_al iki arguman gerektirir (d, i)
-T010	dizi_boyut bir arguman gerektirir
-T010	dizi_ekle iki arguman gerektirir (d, e)
-T010	dizi_kapasite bir arguman gerektirir
-T010	dizi_kapasite_ayarla iki arguman gerektirir
-T010	dizi_olustur tam olarak bir arguman gerektirir
-T010	dizi_yaz uc arguman gerektirir (d, i, e)
-T010	method cagri arguman sayisi uyumsuz
-T010	sifir() arguman almaz
-T011	bilinmeyen kullanici tipi
-T011	bilinmeyen tip
-T011	tip dugumu beklenirken farkli dugum
-T012	yapi deseni TUM alanlari listelemeli (eksik alan sizabilir; `..` V1'de yok)
-T012	yapi olusturmada eksik alan
-T013	dizi elemani beklenen tip ile uyumsuz
-T013	dizi elemanlari farkli tipte
-T014	bos dizi tipi cikarsanamaz (context lazim)
-T015	lambda parametre tip annotasyonu gerek
-T016	modul bulunamadi
-T016	nitelikli tip yolu cozumlenemedi (modul/yapi bulunamadi)
-T017	yapida bilinmeyen alan
-T020	ver tipi islev donus tipi ile uyumsuz
-T020	ver; gerek (donus tipi BOS olmali ya da deger ver)
-T021	eger kosulu mantiksal olmali
-T021	iken kosulu mantiksal olmali
-T022	asm cikti hedefi degisken olmali (lvalue)
-T022	atama hedefi lvalue olmali (tanimlayici/erisim/indeks; *p yalniz guvensiz)
-T022	gecersiz &degisken yolu: elemani yerele al, degistir, dizi_yaz ile geri yaz
-T022	sabite &degisken referans alinamaz
-T022	sabite atama yapilamaz
-T022	salt okunur referans (&T) uzerinden yazma: &degisken T gerekir
-T023	ver islev govdesi disinda
-T024	ayrilmis yerlesik adi yerel baglamayla golgelenemez
-T024	degisken zaten tanimli
-T024	islev adi ayrilmis bir dil yerlesigiyle cakisiyor
-T024	islev tanimi cakismasi
-T024	kullan: ad cakismasi (modul bagi)
-T024	kuresel tanimi cakismasi
-T024	modul tanimi cakismasi
-T024	ozellik tanimi cakismasi
-T024	parametre adi cakismasi
-T024	sabit tanimi cakismasi
-T024	secili import: yerel tanimla ad cakismasi
-T024	yapi alan adi cakismasi
-T026	tip tanimi cakismasi (cesit)
-T026	yapi tanimi cakismasi
-T027	icin koleksiyonu Dizi<T> olmali
-T028	bit DEGIL (~) tamsayi tipi ister
-T028	bit operatoru (& | ^) tamsayi tipi ister
-T028	dizi_al indeks tamsayi olmali
-T028	dizi_kapasite_ayarla yeni kapasite tamsayi olmali
-T028	dizi_olustur kapasite tamsayi olmali
-T028	dizi_yaz indeks tamsayi olmali
-T028	kaydirma miktari tamsayi olmali
-T028	kaydirma operatoru sol taraf tamsayi ister
-T030	tip argumani bound karsilamiyor (uygula bildirimi yok)
-T030	tip argumani islev bound'unu karsilamiyor (uygula bildirimi yok)
-T031	bilinmeyen ozellik (bound olarak)
-T031	bilinmeyen ozellik (islev generic bound)
-T040	kullan: modül dosyası bulunamadı
-T040	kullan: modül yüklenemedi (dosya bulunamadı ya da yükleyici koşmadı)
-T041	modul uyesi 'genel' degil (private-by-default: disari acmak icin 'genel' isareti gerekir)
-T041	secili import: uye 'genel' degil (private-by-default)
-T042	belirsiz ad: birden cok secili import ayni adi getirdi (nitelikli erisim kullanin: modul::ad)
-T043	sayi literali hedef tipe sigmiyor
-T044	turbofish tip argumani sayisi islevin generic parametre sayisiyla uyumsuz
-T045	yapi alani 'genel' degil: %.*s.%.*s (%s)
-T046	kullan: aynı modül yolu iki ayrı dosyaya çözülüyor
-T051	main tanımlayan giriş dosyası içe aktarılamaz; ortak tanımları ayrı bir modüle taşıyın
-T052	çeşit en çok 256 varyant bildirebilir
-T053	bu tipin değerleri == ve != ile karşılaştırılamaz
-V001	vektor<T, N> tipinde T vektor-yetenekli skaler olmali (tam/dtam/kesirli/mantiksal)
-V001	vektor_doldur argumani vektor-yetenekli skaler olmali
-V002	vektor<T, N> tipinde N {2,4,8,16,32,64} setinde olmali
-V003	vektor operandlarinin element tipleri (T) esit olmali
-V003	vektor operandlarinin lane sayilari (N) esit olmali
-V003	vektor_esit her iki argumani vektor olmali
-V003	vektor_esit operandlari ayni T, N olmali
-V003	vektor_kucuk/buyuk operandlari ayni T, N vektor olmali
-V004	vektor ile skaler karma operasyon V1'de yasak — vektor_doldur(s) ile explicit broadcast kullan
-V005	kesirli vektor uzerinde % yasak (FP modulo undefined)
-V006	kesirli vektor uzerinde bit operatoru yasak
-V009	vektor_min/max 1 arguman alir
-V009	vektor_min/max operandi sayisal vektor olmali
-V009	vektor_topla 1 arguman alir
-V009	vektor_topla operandi sayisal vektor olmali
-V009	vektor_topla operandi vektor olmali
-V009	vektor_ve_azalt 1 arguman alir
-V009	vektor_ve_azalt operandi vektor<mantiksal, N> olmali
-V009	vektor_veya_azalt 1 arguman alir
-V009	vektor_veya_azalt operandi vektor<mantiksal, N> olmali
-V010	vektor_sec a/b ayni vektor tipi, N mask ile esit olmali
-V010	vektor_sec mask vektor<mantiksal, N> olmali
-V010	vektor_sec(mask, a, b) 3 arguman alir
-V011	vektor_yukle serit sayisini baglamdan alir: hedefin tipi vektor<T, N> olarak yazili olmali
-V020	vektor_doldur tam olarak 1 arguman alir
-V020	vektor_eleman ikinci arguman tamsayi olmali
-V020	vektor_eleman ilk arguman vektor olmali
-V020	vektor_eleman(v, i) 2 arguman alir
-V020	vektor_eleman_yerlestir(v, i, s) 3 arguman alir
-V020	vektor_esit 2 arguman alir
-V020	vektor_kucuk/buyuk 2 arguman alir
-V020	vektor_sakla(d, i, v) 3 arguman alir; d dizi, v vektor olmali
-V020	vektor_yukle(d, i) 2 arguman alir; d dizi olmali
+AS001	Satır içi komutun mimarisi hedefle uyuşmuyor. Mimari etiketini veya --mimari seçimini düzeltin.
+AS002	Girdi veya çıktı bir yetki ya da tekkez değeri içeriyor. Komutta yalnız kopyalanabilen bir tip kullanın.
+AS002	Komut bu tipte bir değer alamaz. Kopyalanabilen basit bir değer kullanın.
+AS002	Satır içi komut lineer değer taşıyamaz. Kopyalanabilen bir değer kullanın.
+BL001	Bölgeden alınacak öğenin tipi belirsiz. Hedefi *tam32 gibi bir işaretçi tipiyle bildirin.
+BL002	Bölge için argüman sayısı yanlış. bölge_al çağrısına bellek yetkisi ve öğe sayısı verin.
+BL002	Bölge için bellek yetkisi eksik. İlk argümana yetki<Bellek> verin.
+BL002	Bölgedeki öğe sayısı tamsayı değil. İkinci argümana tamsayı verin.
+CP004	Devir eldeki izinleri aşıyor. Yalnız sahip olduğunuz izinleri devredin.
+CP004	Devredilecek değer yetki değil. İlk argümana yetki<R> verin.
+CP004	Geri alma işleminde argüman sayısı yanlış. Tek bir yetki verin.
+CP004	Geri alınacak değer yetki değil. geri_al çağrısına yetki<R> verin.
+CP004	Kaynak türü eksik veya tanınmıyor. Dosya, Soket, Bellek, Donanim, MMIO veya OTP_Anahtar adını denetleyin.
+CP004	Kaynak türü sabit bir sayı değil. Tür numarasını doğrudan yazın.
+CP004	Kaynak türü tanınmıyor. 1 ile 6 arasında geçerli bir tür numarası yazın.
+CP004	Yetki devrinde argüman sayısı yanlış. 'delege' çağrısına yetki ve izin verin.
+CP004	Yetki için argüman sayısı yanlış. Kaynak ve izin değerlerini birlikte verin.
+CP004	İzin değeri 16 bite sığmıyor. En çok 65535 olan bir değer verin.
+CP004	İzin değeri tamsayı değil. İzinler için tamsayı kullanın.
+CP005	Dosya kapatılmış. İşlemi dosyayı kapatmadan önce yapın.
+CP005	Kilit yok edilmiş. Kilidi yok etmeden önce kullanın.
+CP005	Soket kapatılmış. İşlemi soketi kapatmadan önce yapın.
+CP005	Tüketilmiş yetki ödünç alınamaz. İşlemi yetkiyi tüketmeden önce yapın.
+CP005	Yetki daha önce tüketildi. Taşımadan önce kullanın ve yalnız bir kez tüketin.
+CP005	Yetki kapsam sonunda tüketilmedi. Yetkiyi devredin veya bırakın.
+CP005	Yetki kullanılmadan atılıyor. Yetkiyi bir ada bağlayıp tüketin.
+CP005	Yetkiye başvuru alınamaz. Yetkiyi doğrudan ödünç alan bir işlem kullanın.
+CP006	Ödünç yetki burada saklanabilir veya tüketilebilir. Yetkiyi yalnız ödünç alan bir işleme verin.
+CT001	Döngü sayısı gizli bir değere bağlı. Açık bir yineleme sınırı kullanın.
+CT001	Eşleşme kolu gizli bir değere bağlı. Kol seçimini açık bir değerle yapın.
+CT001	Gizli değer bir işlemin çalışıp çalışmayacağını belirliyor. Yan etkili işlemi koşuldan çıkarın.
+CT001	Gizli değer sabit bir desenle sınanamaz. Gizli değerden bağımsız bir desen kullanın.
+CT001	Koşul gizli bir değere bağlı. Dallanmayı açık bir değere dayandırın.
+CT002	İndis gizli bir değere bağlı. Belleğe erişirken gizli veriden bağımsız bir indis kullanın.
+CT003	Gizli değer açık tipe geçemez. Hedefin tipinde sabitsüre etiketini koruyun.
+CT004	Gizli değerle bölme veya kalan işlemi süreyi değiştirebilir. Sabit süreli bir işlem seçin.
+CT005	sabitsüre_olustur için argüman sayısı yanlış. Tek bir değer verin.
+CT006	Bu tip sabit süreli işleme uygun değil. İç tip olarak bir tamsayı seçin.
+CT006	Oluşturucu bu tipi saramıyor. Metin, kesirli sayı veya yapı yerine sabit süreye uygun tip kullanın.
+CT006	İç içe sabitsüre kullanılamaz. Tek bir sabitsüre katmanı bırakın.
+CT007	'ifşa' gizli bir değer bekliyor. Yalnız açıklanmasına izin verilen sabitsüre değerini verin.
+CT007	'ifşa' için argüman sayısı yanlış. Tek bir gizli değer verin.
+CT008	Kaydırma miktarı gizli bir değere bağlı. Açık bir kaydırma miktarı kullanın.
+DRF001	Görev başlatmada argüman sayısı yanlış. Yalnız bir işlev verin.
+DRF001	Görev için işlev bekleniyor. Parametresiz bir işlev veya kapanış verin.
+DRF001	Görev kapanışı parametre alıyor. Parametresiz bir kapanış kullanın.
+DRF001	Görevin sonucu bu tipte taşınamaz. Tamsayı gibi taşınabilir bir değer döndürün.
+DRF002	Birleştirilecek değer görev değil. görev_birleştir çağrısına görev<T> verin.
+DRF002	Birleştirmede argüman sayısı yanlış. Tek bir görev verin.
+DRF003	Gönderilen değer kanalın tipine uymuyor. Kanalın öğe tipinde bir değer verin.
+DRF003	Gönderme hedefi kanal değil. Bir kanal veya gönderen ucu kullanın.
+DRF003	Gönderme işleminde argüman sayısı yanlış. Kanalı ve gönderilecek değeri verin.
+DRF004	Alma işleminde argüman sayısı yanlış. Tek bir kanal veya alan ucu verin.
+DRF004	Alma kaynağı kanal değil. Bir kanal veya alan ucu kullanın.
+DRF005	Dondurma işleminde argüman sayısı yanlış. Tek bir değiştirilebilir başvuru verin.
+DRF005	Dondurulacak değer değiştirilebilir başvuru değil. 'dondur' çağrısına &değişken T verin.
+DRF006	Bu öğe tipi kanalla taşınamaz. Kanal için tam32 gibi bir tip seçin.
+DRF006	Kanal kapasitesi tamsayı değil. Kapasiteyi tam32 olarak verin.
+DRF006	Kanal oluşturmada argüman sayısı yanlış. Yalnız kapasiteyi verin.
+DRF006	Kanalın öğe tipi belirsiz. Değişkeni kanal<tam32> gibi bir tiple bildirin.
+DRF007	Alan ucundan gönderim yapılamaz. Gönderen ucunu veya kanalı kullanın.
+DRF007	Gönderen ucundan veri alınamaz. Alan ucunu veya kanalı kullanın.
+DRF008	Göreve veya kanala başvuru aktarılamaz. Başvuru yerine değeri taşıyın.
+DRF008	Kanal öğesi başvuru taşıyor. Başvurunun gösterdiği değeri kanala aktarın.
+E001	Dönüşüm tekkez<T> üretemez. Değeri tekkez_olustur ile sarın.
+E002	Dönüşüm bu tipler arasında tanımsız. 'olarak' ile sayı veya karakter tipleri kullanın.
+E003	Dönüşüm tekkez<T> içindeki değeri çıkaramaz. Önce 'kullan' ile değeri alın.
+E004	Kesirli değeri daraltmak hassasiyet kaybına yol açabilir. kesirli64 tipini koruyun.
+E004	Tamsayıyı daraltmak hassasiyet kaybına yol açabilir. Daha geniş bir hedef tip seçin.
+E010	Küresel değişkene doğrudan erişilemez. Erişimi denetlenmiş bir güvensiz blokla sınırlayın.
+E011	Küresel değişkenin tipi uygun değil. Basit bir değer veya ham işaretçi kullanın.
+E012	Küresel değişkenin ilk değeri sabit değil. Değeri doğrudan yazın.
+E012	Sabit kendi değerine bağlı. Tanımlar arasındaki döngüyü kaldırın.
+E012	Sabitin değeri hesaplanamadı. İşlev çağrısını veya döngüsel bağımlılığı kaldırın.
+E012	Sabitin değerinde işlev çağrısı var. Çağrı yerine sabit bir ifade yazın.
+E013	Çıplak işlev bu işlevi çağıramaz. Yalnız çıplak veya dışarıda tanımlı işlevleri çağırın.
+G001	Ham bellek işlemi güvenli kapsamda kullanılamaz. Bellek erişimini denetlenmiş bir güvensiz blokla sınırlayın.
+G001	İşaretçiden okuma veya indisle erişim güvenli kapsamda yapılamaz. İşaretçinin geçerliliğini denetleyin.
+G002	Satır içi komut güvenli kapsamda kullanılamaz. Komutu denetlenmiş bir güvensiz blokla sınırlayın.
+G003	Yığındaki dizi Dizi<T> olarak geçirilemez. Diziyi açık bir Dizi<T> tip belirtimiyle tanımlayın.
+G004	İşlev veya kapanış değişkenine yeniden değer atanamaz. Yeni değer için ayrı bir değişken tanımlayın.
+G005	İşaretçi yakalayan kapanış kapsam dışına çıkamaz. İşaret edilen değeri parametre olarak verin.
+G006	Başvuru dönüş değeri ya da saklanan veri içinde kalıyor. Yaşam süresi yeterli bir değer seçin.
+G006	Yerel değişkenin adresi kapsam dışına çıkamaz. Adres yerine değeri kopyalayın.
+G42	Tip parametreli uygulamada yöntem kendi tip parametresini alamaz. Tip parametresini uygulamada tanımlayın.
+L001	Kapsam sonunda kaynak açık kaldı. Çıkmadan önce kaynağı kapatın.
+L001	Kapsam sonunda kilit tutuluyor. Çıkmadan önce kilidi bırakın.
+L001	Lineer değer kapsam sonunda tüketilmedi. Kapsamdan çıkmadan değeri bir kez tüketin.
+L001	Üretilen değer tüketilmeden atılıyor. Sonucu bir ada bağlayın veya eşleşme ile tüketin.
+L002	Alan veya ait olduğu yapı zaten tüketildi. Alanı taşımadan önce kullanın.
+L002	Kaynak zaten kapalı. İkinci kapatma çağrısını kaldırın.
+L002	Kilit tutulmuyor. Yalnız aldığınız kilidi bırakın.
+L002	Kilit zaten tutuluyor. Yeniden almadan önce bırakın.
+L002	Taşınmış değer yeniden kullanıldı. Son kullanımdan sonra taşıyın.
+L002	Yapının bir alanı taşınmış. Yapının tamamını yeniden kullanmayın.
+L004	Lineer değerden değiştirilebilir başvuru alınamaz. Sahipliği doğrudan taşıyın.
+L004	Lineer değere başvuru alınamaz. Değeri doğrudan taşıyın.
+L005	Döngü dışındaki değer birden çok kez tüketilebilir. Her tur için ayrı bir değer kullanın.
+L005	Eşleşmenin kolları farklı değerler tüketiyor. Bütün kollarda aynı lineer değerleri tüketin.
+L005	Lineer değer her dalda aynı biçimde tüketilmiyor. Her çıkış yolunda tam bir kez tüketin.
+L007	'imha' lineer değer gerektiriyor. Sıradan bir değer için çağrıyı kaldırın.
+L007	'kullan' lineer yapıyı açamaz. Yapının lineer alanlarını ayrı ayrı tüketin.
+L007	İşlem lineer bir değer bekliyor. Tüketme işlemini sıradan değerden kaldırın.
+L008	tekkez_olustur için argüman sayısı yanlış. Tek bir değer verin.
+L009	Karakter boş. Tek tırnakların arasına bir karakter yazın.
+L010	Tek tırnak içinde birden çok karakter var. Metin için çift tırnak kullanın.
+L011	Ham metnin başlangıcı geçersiz. r ve varsa # işaretlerinden sonra çift tırnak koyun.
+L012	Blok yorumu kapanmadı. Yorumun sonuna '*/' koyun.
+L013	Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin.
+L013	Kaynakta geçersiz bayt var. NUL karakterini kaldırın ve dosyayı UTF-8 olarak kaydedin.
+L014	Metin kapanmadı. Satır bitmeden çift tırnak koyun.
+L015	Ham metin kapanmadı. Çift tırnaktan sonra baştaki kadar # koyun.
+LC001	Kapanış lineer bir değer tüketiyor. Kapanışı yalnız bir kez çağrılacağı yerde kullanın.
+LR002	Bu alana lineer değer yerleştirilemez. Değeri ayrı bir değişkende tutun.
+LR002	Dizi öğesi lineer olamaz. Her değeri ayrı bir adla yönetin.
+LR002	Geçici yapının lineer alanına erişilemiyor. Önce yapıyı bir ada bağlayın.
+LR002	Lineer değer burada saklanamaz. Değeri ayrı bir ada bağlayıp bir kez tüketin.
+LR002	Tip argümanı lineer değer içeriyor. Değeri ayrı tutup doğrudan tüketin.
+M001	Eşleşmede eksik varyant var. Kalan varyantlar için kol ekleyin.
+M002	Varyant bu çeşitte yok. Çeşit tanımındaki bir varyant adını kullanın.
+M003	Desendeki öğe sayısı varyant yüküne uymuyor. Her öğe için bir desen yazın.
+M003	Varyant yükündeki değer sayısı yanlış. Her yük tipi için bir değer yazın.
+M003	Yapıcı deseni tek bir öğe bekliyor. Paranteze bir desen yazın.
+M004	Varyant yükünün tipi yanlış. Çeşitte belirtilen tipte bir değer verin.
+MM001	Aygıt çağrısında argüman sayısı yanlış. Okuma için yetki ve adres, yazma için ayrıca değer verin.
+MM001	Soket çağrısında argüman sayısı yanlış. Yetki, adres ve bağlantı noktası verin.
+MM001	mmio_oku16, mmio_oku32 ve mmio_oku64 iki değer bekler. Yetki ve adres verin.
+MM001	mmio_yaz16, mmio_yaz32 ve mmio_yaz64 üç değer bekler. Yetki, adres ve değer verin.
+MM002	Aygıt belleği yetkisi eksik. İlk argümana yetki<MMIO> verin.
+MM002	Soket yetkisi eksik. İlk argümana yetki<Soket> verin.
+MM003	Aygıt adresi tamsayı değil. İkinci argümana tamsayı verin.
+MM003	Bağlantı noktası tamsayı değil. Üçüncü argümana tamsayı verin.
+MM003	Soket adresi metin değil. Adresi çift tırnak içinde yazın.
+MM003	Yazılacak değer aygıta uymuyor. Yazma genişliğine uygun bir tamsayı verin.
+P000	Sözdizimi geçersiz. Deyimin yazımını ve ayraçlarını denetleyin.
+P001	Burada bir tanım bekleniyor. Deyimleri bir işlevin içine taşıyın.
+P010	Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin.
+P010	Tip yazımı değer yerine kullanılmış. Yapı değerini adı ve süslü ayraçlarla kurun.
+P011	Tip eksik. Buraya tam32 gibi bir tip yazın.
+P012	Parametre yerine ayrılmış sözcük kullanılmış. Başka bir ad seçin.
+P012	Parametrenin adı eksik. Tipten önce bir ad yazın.
+P013	Parametrenin tipi ayrılmamış. Ad ile tip arasına ':' koyun.
+P014	İşlevin adı eksik. 'işlev' sözcüğünden sonra bir ad yazın.
+P015	İşlevin parametre listesi başlamadı. İşlev adından sonra '(' koyun.
+P016	İşlevin parametre listesi kapanmadı. Son parametreden sonra ')' koyun.
+P017	İşlevin gövdesi başlamadı. İmzadan sonra '{' koyun.
+P018	Niteleyiciden sonra işlev eksik. 'gerçekzamanlı' veya 'çıplak' sonrasına 'işlev' yazın.
+P018	Yapı alanının adı eksik. Tipten önce alan adını yazın.
+P019	Alanın tipi ayrılmamış. Alan adı ile tip arasına ':' koyun.
+P020	Alan bildirimi bitmedi. Alan tipinden sonra ';' koyun.
+P021	Yapının adı eksik. 'yapı' sözcüğünden sonra bir ad yazın.
+P022	Yapı gövdesi başlamadı. Başına '{' koyun.
+P023	Yapı gövdesi kapanmadı. Sonuna '}' koyun.
+P024	Tip parametresinin adı eksik. Listeye T gibi bir ad yazın.
+P025	Tip parametreleri kapanmadı. Listeyi '>' ile bitirin.
+P030	Sabitin adı eksik. 'sabit' sözcüğünden sonra bir ad yazın.
+P031	Sabitin tipi ayrılmamış. Ad ile tip arasına ':' koyun.
+P032	Sabitin değeri ayrılmamış. Değerden önce '=' koyun.
+P033	Sabit bildirimi bitmedi. Sonuna ';' koyun.
+P034	Küresel bildirim eksik. 'küresel' sözcüğünden sonra 'değişken' yazın.
+P035	Küresel değişkenin adı eksik. 'değişken' sözcüğünden sonra bir ad yazın.
+P036	Küresel değişkenin tipi ayrılmamış. Ad ile tip arasına ':' koyun.
+P037	Küresel değişkenin ilk değeri ayrılmamış. Değerden önce '=' koyun.
+P038	Küresel değişken bildirimi bitmedi. Sonuna ';' koyun.
+P039	'çıplak' iki kez yazılmış. Birini kaldırın.
+P040	İçe aktarma yolu eksik. 'kullan' sözcüğünden sonra modül adını yazın.
+P041	İçe aktarma yolu yarım kaldı. '::' işaretinden sonra bir ad yazın.
+P042	İçe aktarma bitmedi. Sonuna ';' koyun.
+P043	İçe aktarılacak ad eksik. Listeye modülden bir ad yazın.
+P044	İçe aktarma listesi kapanmadı. Son addan sonra '}' koyun.
+P045	Modülün yeni adı eksik. 'olarak' sözcüğünden sonra bir ad yazın.
+P046	Bu sözcük ayrılmıştır. Başka bir ad seçin.
+P050	'dışa' sonrasında tanım eksik. Bir işlev, yapı veya sabit bildirin.
+P051	'genel' sonrası geçersiz. İşlev, yapı, çeşit, sabit veya seçili ya da yıldızlı 'kullan' yazın.
+P051	Özellik bildiriminin önüne 'genel' yazılamaz. 'genel' sözcüğünü kaldırın.
+P060	Modülün adı eksik. 'modül' sözcüğünden sonra bir ad yazın.
+P061	Modül gövdesi başlamadı. Başına '{' koyun.
+P062	Modül gövdesi kapanmadı. Sonuna '}' koyun.
+P070	Blok başlamadı. Başına '{' koyun.
+P071	Blok kapanmadı. Sonuna '}' koyun.
+P072	İç içe yazım sınırı aşıldı. Blok, tip, desen ve modülleri en çok 128 kat iç içe yazın.
+P073	İfade ya da 'değilse eğer' zinciri çok derin. En çok 1000 kat olacak biçimde bölün.
+P080	Değişkenin adı eksik. 'değişken' sözcüğünden sonra bir ad yazın.
+P081	Değişkenin ilk değeri ayrılmamış. Değerden önce '=' koyun.
+P082	Yerel değişken bildirimi bitmedi. Sonuna ';' koyun.
+P090	Dönüş deyimi bitmedi. Sonuna ';' koyun.
+P100	Atama bitmedi. Sonuna ';' koyun.
+P101	İfade deyimi bitmedi. Sonuna ';' koyun.
+P110	Parantez içindeki ifade bitmedi. İfadeden sonra ')' koyun.
+P120	Alan adı eksik. Noktadan sonra bir alan adı yazın.
+P121	Dizi indisi kapanmadı. İndisten sonra ']' koyun.
+P122	Çağrı kapanmadı. Argüman listesinden sonra ')' koyun.
+P123	Ad yolu yarım kaldı. '::' işaretinden sonra bir ad yazın.
+P124	Modüldeki tipin adı eksik. Yolu modül::Tip biçiminde yazın.
+P125	Tip argümanlarından sonra çağrı eksik. '::<T>' sonrasına '(' koyun.
+P130	'kullan' çağrısı başlamadı. Değerden önce '(' koyun.
+P130	Yapı değerinde alan adı eksik. Değeri alan: değer biçiminde yazın.
+P131	'kullan' çağrısı kapanmadı. Değerden sonra ')' koyun.
+P131	Yapı alanının değeri ayrılmamış. Alan adı ile değer arasına ':' koyun.
+P132	'imha' çağrısı başlamadı. Değerden önce '(' koyun.
+P132	Yapı değeri kapanmadı. Son alandan sonra '}' koyun.
+P133	'imha' çağrısı kapanmadı. Değerden sonra ')' koyun.
+P140	Kapanışın parametre listesi bitmedi. Listeyi '|' ile kapatın.
+P150	Dizi kapanmadı. Son öğeden sonra ']' koyun.
+P150	Yetki çağrısı başlamadı. Argümanlardan önce '(' koyun.
+P151	Yetki çağrısı kapanmadı. Argümanlardan sonra ')' koyun.
+P200	Döngü değişkeni eksik. 'için' sonrasına bir ad yazın.
+P200	Özelliğin adı eksik. 'özellik' sözcüğünden sonra bir ad yazın.
+P201	Döngü değişkeni ayrılmamış. Ad ile dizi arasına ':' koyun.
+P201	Özellik gövdesi başlamadı. Başına '{' koyun.
+P202	Özellik içinde yöntem bekleniyor. Bildirime 'işlev' ile başlayın.
+P203	Özellik gövdesi kapanmadı. Sonuna '}' koyun.
+P210	Uygulama gövdesi başlamadı. Başına '{' koyun.
+P210	Yapıcı deseni kapanmadı. Desenin sonuna ')' koyun.
+P211	Eşleşme deseni eksik. '=>' öncesine bir desen yazın.
+P211	Uygulama içinde yöntem bekleniyor. Tanıma 'işlev' ile başlayın.
+P212	Desende varyant adı eksik. '::' işaretinden sonra varyantı yazın.
+P212	Uygulama gövdesi kapanmadı. Sonuna '}' koyun.
+P213	Varyant deseni kapanmadı. Yükten sonra ')' koyun.
+P214	Yapı deseninde alan adı eksik. Desene bir alan adı yazın.
+P215	Yapı deseni kapanmadı. Son alanın ardına '}' koyun.
+P220	Desenden sonra '=>' bekleniyor. Koşulu kolun içinde 'eğer' ile sınayın.
+P220	Eşleşme kolunda ok eksik. Desenden sonra '=>' yazın.
+P221	Eşleşme kolu bitmedi. Sonuna ';' koyun.
+P230	Eşleşme gövdesi başlamadı. Başına '{' koyun.
+P231	Eşleşme gövdesi kapanmadı. Sonuna '}' koyun.
+P240	Güvensiz işlem açıklamasının adı eksik. Köşeli paranteze bir ad yazın.
+P241	Güvensiz işlem açıklamasında ayraç eksik. Addan sonra ':' koyun.
+P242	Güvensiz işlem açıklamasının metni eksik. Gerekçeyi çift tırnak içinde yazın.
+P243	Güvensiz işlem açıklaması kapanmadı. Metinden sonra ']' koyun.
+P260	Satır içi komut bloğu başlamadı. Başına '{' koyun.
+P260	Satır içi komut bloğu kapanmadı. Sonuna '}' koyun.
+P261	Mimari adı eksik. 'mimari:' sonrasına arm64 veya x86_64 yazın.
+P261	Satır içi komutta bilinmeyen bölüm var. Mimari, şablon, girdi, çıktı, bozulan veya çevrim adını denetleyin.
+P262	Satır içi komut bölümünde ayraç eksik. Bölüm adından sonra ':' koyun.
+P262	Çevrim sayısı ayrılmamış. 'çevrim' sonrasına ':' koyun.
+P262	Şablon ayrılmamış. 'şablon' sonrasına ':' koyun.
+P263	Bozulan yazmaç eksik. Yazmaç adını çift tırnak içinde yazın.
+P263	Girdi kısıtı eksik. Kısıtı çift tırnak içinde yazın.
+P263	Komut şablonu metin değil. Şablonu çift tırnak içine alın.
+P263	Satır içi komutta metin eksik. Metni çift tırnak içine alın.
+P263	Çıktı kısıtı eksik. Kısıtı çift tırnak içinde yazın.
+P264	Bozulan yazmaç bölümü başlamadı. 'bozulan' sonrasına '(' koyun.
+P264	Bozulan yazmaç bölümü kapanmadı. Yazmaçtan sonra ')' koyun.
+P264	Girdi bölümü başlamadı. 'girdi' sonrasına '(' koyun.
+P264	Girdi bölümü kapanmadı. Değerden sonra ')' koyun.
+P264	Girdi değeri ayrılmamış. Kısıttan sonra ',' koyun.
+P264	Satır içi komutta parantez eksik. Bölüm adından sonra '(' koyun.
+P264	Çıktı bölümü kapanmadı. Hedeften sonra ')' koyun.
+P264	Çıktı hedefi ayrılmamış. Kısıttan sonra ',' koyun.
+P266	Satır içi komutun mimarisi eksik. 'mimari:' ile hedefi belirtin.
+P267	Satır içi komutun şablonu eksik. 'şablon:' ile komut metnini belirtin.
+P268	Çevrim sayısı geçersiz. 'çevrim:' sonrasına negatif olmayan bir tamsayı yazın.
+P269	Çıktı alanının adı eksik. Noktadan sonra alan adını yazın.
+P269	Çıktı değişkeni eksik. '&' işaretinden sonra bir ad yazın.
+P269	Çıktının hedefi eksik. Değişken adından önce '&' koyun.
+P310	'seçimlik' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun.
+P311	'seçimlik' tipi kapanmadı. Sonuna '>' koyun.
+P312	'sonuç' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun.
+P313	Sonuç tipinin ayracı eksik. Değer ve hata tipleri arasına ',' koyun.
+P314	'sonuç' tipi kapanmadı. Sonuna '>' koyun.
+P315	İşlev tipinin parametre listesi başlamadı. 'işlev' sonrasına '(' koyun.
+P316	İşlev tipinin parametre listesi kapanmadı. Tiplerden sonra ')' koyun.
+P317	İşlev tipinin dönüş oku eksik. Dönüş tipinden önce '->' yazın.
+P318	Tip argümanı listesi boş. Açılı ayraçlara en az bir tip yazın.
+P318b	Dizi için tip sayısı yanlış. Dizi<T> içinde tek bir tip belirtin.
+P319	'>=' tek işleçtir. Tipi kapatan '>' ile '=' arasına boşluk koyun.
+P319	Tip argümanları kapanmadı. Listeyi '>' ile bitirin.
+P330	'tekkez' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun.
+P331	'tekkez' tipi kapanmadı. Sonuna '>' koyun.
+P340	'sabitsüre' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun.
+P341	'sabitsüre' tipi kapanmadı. Sonuna '>' koyun.
+P350	'yetki' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun.
+P350	Çeşidin adı eksik. 'çeşit' sözcüğünden sonra bir ad yazın.
+P351	'yetki' tipi kapanmadı. Sonuna '>' koyun.
+P351	Çeşit gövdesi başlamadı. Adın ardından '{' koyun.
+P352	'vektör' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun.
+P352	Varyantın adı eksik. Çeşidin gövdesine bir ad yazın.
+P353	Vektörün şerit sayısı ayrılmamış. Tip ile sayı arasına ',' koyun.
+P354	Varyant yükü kapanmadı. Tiplerden sonra ')' koyun.
+P354	Vektörün şerit sayısı geçersiz. İkinci argümana doğrudan bir tamsayı yazın.
+P355	'vektör' tipi kapanmadı. Sonuna '>' koyun.
+P355	Çeşit gövdesi kapanmadı. Sonuna '}' koyun.
+P360	'görev' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun.
+P361	'görev' tipi kapanmadı. Sonuna '>' koyun.
+P362	'kanal' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun.
+P363	'kanal' tipi kapanmadı. Sonuna '>' koyun.
+RT001	Gerçek zamanlı işlev bellek ayırıyor. Belleği önceden ayırıp işleve verin.
+RT001	Kapanış bellek ayırıyor. Gerekli veriyi çağrıdan önce hazırlayın.
+RT002	'iken' veya 'için' döngüsünün süresi belirsiz. Yineleme sınırını belirtin.
+RT002	Gerçek zamanlı döngünün sınırı belirsiz. Yineleme sayısına sabit bir üst sınır koyun.
+RT003	Gerçek zamanlı çağrı kendine dönüyor. Özyinelemeyi sınırlı bir döngüyle değiştirin.
+RT003	Çağrı zinciri aynı işleve dönüyor. Dolaylı özyinelemeyi kaldırın.
+RT004	Çağrılan işlev gerçek zamanlı değil. Süresi sınırlı bir gerçek zamanlı işlev çağırın.
+RT004	İşlevin süresi metin karşılaştırmasına bağlı. Karşılaştırmayı gerçek zamanlı işlevin dışında yapın.
+RT005	Dolaylı çağrının hedefi bilinmiyor. Süresi bilinen bir işlevi doğrudan çağırın.
+RT005	Çağrı zinciri çok derin. İç içe çağrıları azaltın.
+RT005	Çağrının süresi hesaplanamıyor. Çağrı hedefini ve süre sınırlarını denetleyin.
+RT006	'gerçekzamanlı' iki kez yazılmış. Birini kaldırın.
+RT007	Satır içi komutun süresi eksik. 'çevrim:' ile üst sınırı belirtin.
+T001	Ad ile ilk değer veya atamanın iki tarafı uyuşmuyor. Tip belirtimini ve değeri karşılaştırın.
+T001	Desenin tipi değerle uyuşmuyor. Eşleşen tipin alanlarını denetleyin.
+T001	Dizi işleminin ilk argümanı uygun değil. Dizi<T> tipinde bir değer verin.
+T001	Eklenen veya yazılan öğenin tipi yanlış. Dizinin öğe tipini kullanın.
+T001	Parametre ile argüman farklı tiplerde. İşlev ya da yöntem imzasına uygun bir değer verin.
+T001	Tipler uyuşmuyor. Değerin tipini denetleyin.
+T001	Vektör şeridi ile değer uyuşmuyor. Şerit tipiyle aynı tipte bir değer verin.
+T001	Yıldız işlemi bu değere uygulanamaz. İşaretçi veya başvuru kullanın.
+T001	İndis veya kapasite farklı genişlikte. tam32 tipinde değer verin.
+T001	İşlecin iki tarafında farklı tipler var. Aynı tipte değerler kullanın.
+T002	Ad bu kapsamda tanımlı değil. Yazımı denetleyin veya adı içe aktarın.
+T002	Bu ad içe aktarılan modülde yok. Modülün üyelerini denetleyin.
+T002	Bu değerden kanal ucu alınamaz. Kanal tipinde bir değer verin.
+T002	Kanal ucu için argüman sayısı yanlış. Yalnız bir kanal verin.
+T002	Kanal ucu için değer eksik. Çağrıya bir kanal değeri verin.
+T002	Komutun çıktı hedefi tanımsız. Tanımlı bir değişken kullanın.
+T002	Modül veya tip adı değer yerine kullanılmış. Bir değer yazın.
+T002	Yapı tanımı bulunamadı. Yapının adını ve görünürlüğünü denetleyin.
+T002	Yapıcı tek bir değer bekliyor. Paranteze yalnız bir değer yazın.
+T003	'bir' veya 'sıfır' sayısal tip bekliyor. Beklenen tipi belirtin.
+T003	İşlecin bir tarafı sayı değil. İşaret değiştirme, aritmetik veya sıralama için sayı kullanın.
+T003	İşlem sayı gerektiriyor. Tamsayı veya kesirli bir değer kullanın.
+T004	Mantıksal değer bekleniyor. Doğru ya da yanlış üreten bir ifade yazın.
+T004	Mantıksal işlecin girdisi geçersiz. 'değil', 've' ve 'veya' için mantıksal değer kullanın.
+T005	Dizi indisi tamsayı değil. İndis olarak bir tamsayı kullanın.
+T006	Bu değer çağrılamıyor. Parantezden önce bir işlev adı veya kapanış kullanın.
+T007	Bu alıcıda alana erişilemiyor. Alıcının tipini denetleyin.
+T007	Yöntem bulunamadı. Alıcının özellik sınırını denetleyin.
+T008	Bu değerin indisi yok. Köşeli parantezin soluna bir dizi yazın.
+T009	Alan bulunamadı. Alan adını ve yapının tanımını denetleyin.
+T009	Yapı desenindeki alan tanımsız. Yapının alanlarından birini kullanın.
+T010	'bir' ve 'sıfır' argüman almaz. Parantezlerin içini boş bırakın.
+T010	Argüman sayısı yanlış. Çağrıdaki değerleri parametrelerle eşleştirin.
+T010	Dizi boyutu veya kapasite çağrısı eksik. dizi_boyut, dizi_kapasite ve dizi_olustur için bir, dizi_kapasite_ayarla için iki değer verin.
+T010	Dizi çağrısında değer sayısı yanlış. dizi_al ve dizi_ekle için iki, dizi_yaz için üç değer verin.
+T011	Tip bulunamadı. Tipin adını ve içe aktarma yolunu denetleyin.
+T011	Yazılan ad bir tip belirtmiyor. Tanımlı bir tip seçin.
+T012	Yapı deseninin bir alanı eksik. Desende bütün alanları listeleyin.
+T012	Yapıda eksik alan var. Her alana bir değer verin.
+T013	Dizide farklı tipte öğeler var. Bütün öğeler için aynı tipi kullanın.
+T013	Öğe bildirilen tipe uymuyor. Dizinin tip belirtimini denetleyin.
+T014	Tip belirlenemedi. Değişken adından sonra iki nokta ve tip yazın.
+T015	Kapanış parametresinin tipi eksik. Parametreyi x: tam32 gibi yazın.
+T016	Modül bulunamadı. Modülün adını ve dosya yolunu denetleyin.
+T016	Tip yolundaki modül çözülemedi. Modül adını ve içe aktarma yolunu denetleyin.
+T017	Bu alan yapıda tanımlı değil. Yapı tanımındaki bir alan adını kullanın.
+T020	Döndürülen değer işlevin dönüş tipine uymuyor. 'ver' ile bildirilen tipte bir değer döndürün.
+T020	Dönüş değeri eksik. 'ver' sonrasına bildirilen tipte bir değer yazın.
+T020	Kapanışın dönüş tipi uyuşmuyor. Kapanıştan beklenen tipte bir değer döndürün.
+T021	'eğer' veya 'iken' koşulu mantıksal değil. Bir karşılaştırma kullanın.
+T021	Koşul mantıksal değil. Doğru ya da yanlış üreten bir karşılaştırma yazın.
+T022	Atama hedefi yazılabilir değil. Bir değişken, değiştirilebilir alan veya dizi öğesi seçin.
+T022	Başvuru yolu salt okunur. Yazılabilir bir değişkene başvurun.
+T022	Bu yoldan değiştirilebilir başvuru alınamaz. Öğeyi yerel değişkende değiştirip dizi_yaz ile geri yazın.
+T022	Sabit bir değere yazılamaz. Değer değişecekse değişken tanımlayın.
+T022	Satır içi komut hedefe yazamıyor. Çıktı için değiştirilebilir bir değişken seçin.
+T023	Dönüş deyimi işlev dışında. 'ver' deyimini işlevin içine taşıyın.
+T024	Ad bir yerleşik işlev için ayrılmış. Farklı bir ad seçin.
+T024	Bu ad zaten kullanılıyor. Bildirimlerden birinin adını değiştirin.
+T024	Parametre, değişken veya alan çakışıyor. Aynı kapsamdaki adları ayırın.
+T024	İçe aktarılan ad yerel tanımla çakışıyor. Üyeyi modül adıyla birlikte kullanın.
+T026	Bu tip adı daha önce tanımlanmış. Tipe başka bir ad verin.
+T026	Yapı ya da çeşit daha önce tanımlanmış. Tek bir tanım bırakın.
+T027	Döngünün kaynağı dizi değil. 'için' döngüsüne Dizi<T> tipinde bir değer verin.
+T028	Bit işlemi tamsayı gerektiriyor. İşlecin yanında tamsayı kullanın.
+T028	Dizi indisi tamsayı değil. Çağrının ikinci argümanına tam32 verin.
+T028	Dizi kapasitesi tamsayı değil. Kapasiteyi tam32 olarak verin.
+T028	Kaydırma miktarı veya bit işleminin girdisi geçersiz. Tamsayı kullanın.
+T030	Tip gereken özelliği sağlamıyor. Tip için özelliği 'uygula' ile tanımlayın.
+T030	İşlevin tip parametresi bir özellik istiyor. Özelliği sağlayan bir tip verin.
+T031	Özellik bulunamadı. Sınırdaki adı ve kapsamını denetleyin.
+T040	Modül ayrıştırılamadı. Önce modüldeki sözdizimi hatasını düzeltin.
+T040	Modül dosyası bulunamadı. Dosya yolunu denetleyin.
+T040	Modül yüklenemedi. İçe aktarma yolunu ve dosyayı denetleyin.
+T041	Bu ad modül dışına kapalı. Modülün 'genel' olarak sunduğu bir ad kullanın.
+T041	İçe aktarılan üye dışarıya kapalı. Genel bir üyeyi içe aktarın.
+T042	Aynı ad birden çok modülden geliyor. Modülü modül::ad biçiminde belirtin.
+T043	Sayı hedef tipe sığmıyor. Daha geniş bir tip veya daha küçük bir sayı kullanın.
+T044	Çağrıdaki tip sayısı yanlış. '::<T>' içindeki tipleri işlevin tip parametreleriyle eşleştirin.
+T045	Alan dışarıya kapalı. Yapının sunduğu bir yöntem veya genel alan kullanın.
+T046	Aynı modül yolu iki dosyayı gösteriyor. Dosyalardan birinin adını değiştirin.
+T047	İşlev değer döndürmeden bitebiliyor. Her çıkış yoluna 'ver' ekleyin.
+T048	Tip argümanı sayısı yanlış. Bildirimdeki her tip parametresi için bir tip yazın.
+T049	Yöntem özelliğin imzasına uymuyor. Alıcıyı, parametreleri ve dönüş tipini denetleyin.
+T049	Özelliğin zorunlu bir yöntemi eksik. Uygulamaya eksik yöntemi ekleyin.
+T050	Tip her adımda yeni bir tip gerektiriyor. Yinelenen tanımda tip argümanlarını büyütmeyin.
+T050	Tip kendi içinde sınırsız büyüyor. Araya Dizi<T> veya başvuru koyun.
+T051	İçe aktarma giriş dosyasına dönüyor. Ortak tanımları ayrı bir modüle taşıyın.
+T052	Çeşitte 256'dan fazla varyant var. Varyantları birden çok çeşide ayırın.
+T053	Bu tipte eşitlik karşılaştırması yapılamıyor. Karşılaştırılabilir bir öğe seçin.
+V001	Vektör şeridinin tipi geçersiz. Sayısal veya mantıksal bir tip seçin.
+V001	vektor_doldur için şerit tipi geçersiz. Sayısal veya mantıksal bir değer verin.
+V002	Vektörün şerit sayısı geçersiz. 2, 4, 8, 16, 32 veya 64 şerit seçin.
+V003	Vektör karşılaştırmasında tip veya şerit sayısı farklı. Aynı tipte iki vektör verin.
+V003	Vektörler uyuşmuyor. Şerit tiplerini ve sayılarını eşitleyin.
+V004	Tek bir değer vektörle birlikte kullanılamaz. Değeri vektor_doldur ile şeritlere yayın.
+V005	Kesirli vektörlerde kalan işlemi tanımsız. '%' için tamsayı şeritler kullanın.
+V006	Kesirli vektörlerde bit işlemi tanımsız. Tamsayı şeritler kullanın.
+V009	İndirgeme işlemi vektör bekliyor. Çağrıya tek bir vektör verin.
+V009	İndirgeme mantıksal şerit bekliyor. Mantıksal bir vektör verin.
+V009	İndirgeme sayı bekliyor. Sayısal şeritli bir vektör verin.
+V009	İndirgeme çağrısının argüman sayısı yanlış. Tek bir vektör verin.
+V010	Maske ve vektörlerin boyu farklı. Şerit sayılarını eşitleyin.
+V010	Seçilecek vektörler uyuşmuyor. Aynı tipte iki vektör verin.
+V010	Seçim maskesi geçersiz. İlk argümana mantıksal şeritli bir vektör verin.
+V010	vektor_sec üç değer bekliyor. Maske ve aynı tipte iki vektör verin.
+V011	Yüklenecek şerit sayısı belirsiz. Hedef değişkenin tipini vektör<T, N> biçiminde yazın.
+V020	Saklanacak değer vektör değil. Üçüncü argümana bir vektör verin.
+V020	Vektör aktarımı için dizi eksik. İlk argümana bir dizi verin.
+V020	Vektör aktarımında tip belirsiz. Dizinin veya vektörün tipini yazın.
+V020	Vektör indisi tamsayı değil. İndis için tam32 kullanın.
+V020	Vektör çağrısında değer sayısı yanlış. Doldurma için bir, yükleme için iki, saklama için üç değer verin.
+V020	Şerit erişimi için argüman eksik. Vektör ve indis, yerleştirmede ayrıca değer verin.
+V020	Şerit işlemi vektör bekliyor. İlk argümana bir vektör verin.

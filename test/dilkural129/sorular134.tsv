@@ -49,7 +49,7 @@ S39	Y	TIP-007.04	1\n
 S40	K	K3	5\n
 S41	K	K4	7\n
 S42	E	BEL-001.22	G006:6:28
-S43	C	C134-002	panik sifira bolme|
+S43	C	C134-002	panik sifira bolme|42
 S44	K	K5	L001:4:1
 S45	Y	yerlesik	12\n
 M1	E	BEL-003.10	25\n
@@ -103,7 +103,7 @@ B44	E	CAL-001.13	1\n
 B45	Y	yerlesik	9\n
 B46	E	BEL-004.08	G001:2:25
 B47	E	BEL-004.08	G001:2:15
-B48	K	K6	panik sifira bolme|
+B48	K	K6	panik sifira bolme|önce\n
 B49	K	K7	panik sifira bolme|dosya=
 B50	Y	yerlesik	panik sifira bolme|dosya=616263
 B51	Y	SOZ-002.02	19\n

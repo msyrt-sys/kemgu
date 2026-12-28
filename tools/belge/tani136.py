@@ -1,4 +1,6 @@
-"""Öneriyi denetle. Takımın varsayılan kapısı yalnız envanter136.py çalıştırır."""
+"""Derleyicinin iletileri `docs/drivers/codex136/kural.md` kurallarına uyuyor mu: kaynaktaki tablo ve örnek programlar.
+
+`--olcum` (olc136.py çıktısı) verilirse izlenen bütün programların iletileri de denetlenir."""
 import argparse
 from collections import defaultdict
 import json
@@ -6,7 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from envanter136 import DIZIN, KOD, oku
+from envanter136 import KOD, oku
 from olc136 import bellek, insan, programlar
 
 HARF = re.compile('[çğıöşüÇĞİÖŞÜ]')
@@ -54,10 +56,10 @@ def kurallar(k, m, *, kullanici=False):
 
 
 def kaynak_denetle(s):
-    tablo = TABLO.findall(s.split('işlev tani_metni(')[1].split('\n}')[0])
-    eski = {x.split('\t')[0] for x in oku(DIZIN / 'envanter.tsv').splitlines()[1:]}
-    if len(tablo) != len(eski) or dict(tablo).keys() != eski:
-        raise ValueError('Kod kümesi veya satır sayısı değişti')
+    govde = s.split('işlev tani_metni(')[1].split('\n}')[0]
+    tablo = TABLO.findall(govde)
+    if len(tablo) != govde.count('eğer metin_esit(k, "') or len(dict(tablo)) != len(tablo) or len(tablo) < 230:
+        raise ValueError(f'İleti tablosu okunamadı ({len(tablo)} satır)')
     ters = defaultdict(list)
     hatalar = []
     for k, m in tablo:
@@ -86,8 +88,8 @@ def kaynak_denetle(s):
 
 
 def gercek(der, olcum):
-    veri = json.loads(oku(olcum))
-    if set(veri) != set(programlar()):
+    veri = json.loads(oku(olcum)) if olcum else {}
+    if olcum and set(veri) != set(programlar()):
         raise ValueError('Ölçüm eksik')
     iletiler = defaultdict(set)
     for _, ms, yan in veri.values():
@@ -105,10 +107,10 @@ def gercek(der, olcum):
     ])
     for kod, ipucu, kaynak in ornekler:
         bellek()
-        once, sonra = [subprocess.run([d, '--checkdump', '-'], input=kaynak.encode(), capture_output=True,
-                                     check=True, timeout=30).stdout for d in ['build/codegen', der]]
-        if once != sonra or kod.encode() + b'\t' not in once:
-            raise ValueError(('Kod veya konum', kaynak, once, sonra))
+        dokum = subprocess.run([der, '--checkdump', '-'], input=kaynak.encode(), capture_output=True,
+                               check=True, timeout=30).stdout
+        if kod.encode() + b'\t' not in dokum:
+            raise ValueError(('Kod', kaynak, dokum))
         p = subprocess.run([der, '--check', '-'], input=kaynak.encode(), capture_output=True, timeout=30)
         gorulen = insan(p.stderr)
         if p.returncode != 1 or not any(k == kod and ipucu in m for k, m in gorulen):
@@ -126,9 +128,9 @@ def gercek(der, olcum):
     ortak = [(m, ks) for m, ks in ters.items() if len(ks) > 1]
     if ortak:
         raise ValueError(f'Farklı kodlar aynı iletiyi verdi: {ortak[:3]}')
-    if len(iletiler) < 229:
+    if olcum and len(iletiler) < 229:
         raise ValueError('Gözlenen kod sayısı azaldı')
-    for k in 'P018 P130 P131 P132 P150 P200 P201 P210 P211 P212 P260 P261 P262 P263 P264 P269 P350 P351 P352 P354 P355 T028 T049 T050 CP005'.split():
+    for k in 'P018 P130 P131 P132 P150 P200 P201 P210 P211 P212 P260 P261 P262 P263 P264 P269 P350 P351 P352 P354 P355 T028 T049 T050 CP005'.split() if olcum else []:
         if len(iletiler[k]) < 2:
             raise ValueError(f'{k} neden ayrımı yok')
     print(len(iletiler), 'kod', sum(map(len, iletiler.values())), 'farklı gerçek ileti,', len(ornekler), 'ek program')
@@ -141,7 +143,7 @@ if __name__ == '__main__':
     p.add_argument('--olcum')
     args = p.parse_args()
     kaynak_denetle(oku(args.kaynak))
-    if args.derleyici or args.olcum:
-        if not args.derleyici or not args.olcum:
-            p.error('İkili ve ölçüm birlikte verilir')
+    if args.olcum and not args.derleyici:
+        p.error('--olcum için --derleyici gerekir')
+    if args.derleyici:
         gercek(args.derleyici, args.olcum)

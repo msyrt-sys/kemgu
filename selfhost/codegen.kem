@@ -1974,6 +1974,24 @@ işlev bekle_k(p: &değişken Ayr, t: metin, kod: metin) -> tam32 {
     ph_ekle(p, kod, sim_sat(p), sim_sut(p));
     ver 0;
 }
+
+// Aynı kodun başka bir nedeni. Kurtarmada atlanan ya da P046 olan tanıya ek yazılmaz.
+işlev bekle_ileti(p: &değişken Ayr, t: metin, kod: metin, ileti: metin) -> tam32 {
+    değişken n: tam32 = dizi_boyut(p.ph_kod);
+    değişken ok: tam32 = bekle_k(p, t, kod);
+    eğer (dizi_boyut(p.ph_kod) > n) ve metin_esit(dizi_al(p.ph_kod, n), kod) {
+        dizi_ekle(p.ek_i, n);
+        dizi_ekle(p.ek_ad, ileti);
+    }
+    ver ok;
+}
+işlev kaydet_ileti(p: &değişken Ayr, kod: metin, ileti: metin) -> tam32 {
+    değişken n: tam32 = dizi_boyut(p.ph_kod);
+    değişken r: tam32 = parse_hata_kaydet(p, kod);
+    eğer dizi_boyut(p.ph_kod) > n { dizi_ekle(p.ek_i, n); dizi_ekle(p.ek_ad, ileti); }
+    ver r;
+}
+
 // ⚠ ARTIMLI GOC: kodu HENUZ eslenmemis cagri yerleri "P000" kaydeder. Bu BILEREK
 // boyle: 104 `bekle` cagrisi var (C'de 77 `parser_bekle`) ve hepsini tek seferde
 // eslemek olculmemis bir toplu degisiklik olurdu. Korpusta parse-HATALI dosya
@@ -2464,14 +2482,14 @@ işlev parse_birincil(p: &değişken Ayr) -> tam32 {
     eğer metin_esit(t, "VEYA_BIT") { ver parse_lambda(p); }
     eğer metin_esit(t, "KULLAN") {
         ilerle(p);
-        bekle_k(p, "SOL_PAREN", "P130");   // [D-801] C ifade.c:375
+        bekle_ileti(p, "SOL_PAREN", "P130", "'kullan' çağrısı başlamadı. Değerden önce '(' koyun.");   // [D-801] C ifade.c:375
         değişken e: tam32 = parse_ic_ifade(p);
-        bekle_k(p, "SAG_PAREN", "P131");   // [D-801] C ifade.c:378
+        bekle_ileti(p, "SAG_PAREN", "P131", "'kullan' çağrısı kapanmadı. Değerden sonra ')' koyun.");   // [D-801] C ifade.c:378
         ver dugum1(p, "KULLAN_IFADE", "", s, u, e);
     }
     eğer metin_esit(t, "IMHA") {
         ilerle(p);
-        bekle_k(p, "SOL_PAREN", "P132");   // [D-801] C ifade.c:390
+        bekle_ileti(p, "SOL_PAREN", "P132", "'imha' çağrısı başlamadı. Değerden önce '(' koyun.");   // [D-801] C ifade.c:390
         değişken e: tam32 = parse_ic_ifade(p);
         bekle_k(p, "SAG_PAREN", "P133");   // [D-801] C ifade.c:393
         ver dugum1(p, "IMHA_IFADE", "", s, u, e);
@@ -2480,7 +2498,7 @@ işlev parse_birincil(p: &değişken Ayr) -> tam32 {
     eğer metin_esit(t, "DELEGE") veya metin_esit(t, "GERI_AL") {
         değişken ad: metin = sim_lex(p);
         ilerle(p);
-        bekle_k(p, "SOL_PAREN", "P150");   // [D-801] C ifade.c:410
+        bekle_ileti(p, "SOL_PAREN", "P150", "Yetki çağrısı başlamadı. Argümanlardan önce '(' koyun.");   // [D-801] C ifade.c:410
         değişken kids: Dizi<tam32> = [];
         dizi_ekle(kids, dugum0(p, "TANIMLAYICI", ad, s, u));  // hedef
         eğer sim_mi(p, "SAG_PAREN") == yanlış {
@@ -2758,8 +2776,8 @@ işlev parse_icin(p: &değişken Ayr) -> tam32 {
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
     ilerle(p);  // için
     değişken ad: metin = sim_lex(p);
-    bekle_k(p, "TANIMLAYICI", "P200");   // [D-798] C parser.c:1322
-    bekle_k(p, "IKI_NOKTA", "P201");     // [D-798] C parser.c:1324
+    bekle_ileti(p, "TANIMLAYICI", "P200", "Döngü değişkeni eksik. 'için' sonrasına bir ad yazın.");   // [D-798] C parser.c:1322
+    bekle_ileti(p, "IKI_NOKTA", "P201", "Döngü değişkeni ayrılmamış. Ad ile dizi arasına ':' koyun.");     // [D-798] C parser.c:1324
     değişken kol: tam32 = parse_kosul(p);
     değişken govde: tam32 = parse_blok(p);
     ver dugum2(p, "ICIN", ad, s, u, kol, govde);
@@ -2807,7 +2825,7 @@ işlev parse_desen_ic(p: &değişken Ayr) -> tam32 {
                 ys = sim_sat(p);  yu = sim_sut(p);
                 ilerle(p);
                 vad = sim_lex(p);
-                bekle_k(p, "TANIMLAYICI", "P212");   // [D-799] C parser.c:1367
+                bekle_ileti(p, "TANIMLAYICI", "P212", "Desende varyant adı eksik. '::' işaretinden sonra varyantı yazın.");   // [D-799] C parser.c:1367
                 yol = sim_mi(p, "CIFT_IKI_NOKTA");
                 eğer yol {
                     eğer yn < 0 { yn = dugum0(p, "TANIMLAYICI", ad, s, u); }
@@ -2881,7 +2899,7 @@ işlev parse_desen_ic(p: &değişken Ayr) -> tam32 {
                     değilse { devam = yanlış; }
                 }
             }
-            bekle_k(p, "SAG_PAREN", "P210");   // [D-799] C parser.c:1448
+            bekle_ileti(p, "SAG_PAREN", "P210", "Yapıcı deseni kapanmadı. Desenin sonuna ')' koyun.");   // [D-799] C parser.c:1448
             ver dugum_n(p, "DESEN_YAPICI", ad, s, u, kids);
         }
         ver dugum0(p, "DESEN_TANIMLAYICI", ad, s, u);
@@ -2894,7 +2912,7 @@ işlev parse_desen_ic(p: &değişken Ayr) -> tam32 {
     // [D-799] C parser.c:1485 — tanı bas, İLERLEMEDEN dön (HATA düğümü). Öncesinde sayaç
     // artıyor ama TANI KAYDEDİLMİYORDU ve bir belirteç tüketiliyordu → izleyen `=>` beklentisi
     // kayıyordu. İlerlemeyi `parse_esles` sağlar (`deyim_senkron`).
-    parse_hata_kaydet(p, "P211");
+    kaydet_ileti(p, "P211", "Eşleşme deseni eksik. '=>' öncesine bir desen yazın.");
     ver dugum0(p, "HATA", "", s, u);
 }
 işlev parse_esles_kolu(p: &değişken Ayr) -> tam32 {
@@ -3433,16 +3451,16 @@ işlev parse_satirici_asm(p: &değişken Ayr) -> tam32 {
                 bekle_k(p, "TANIMLAYICI", "P261");            // [D-803] C parser.c:1670
             } değilse {
             eğer metin_esit(lx, "şablon") {
-                ilerle(p); bekle_k(p, "IKI_NOKTA", "P262");   // [D-803] C parser.c:1679
+                ilerle(p); bekle_ileti(p, "IKI_NOKTA", "P262", "Şablon ayrılmamış. 'şablon' sonrasına ':' koyun.");   // [D-803] C parser.c:1679
                 // [D-803] metin değilse C P263 basar ve belirteci TÜKETİR (1687).
                 eğer sim_mi(p, "METIN") veya sim_mi(p, "HAM_METIN") {
                     sab = asm_kisit_al(p);                     // D-416
                 } değilse {
-                    parse_hata_kaydet(p, "P263"); ilerle(p);
+                    kaydet_ileti(p, "P263", "Komut şablonu metin değil. Şablonu çift tırnak içine alın."); ilerle(p);
                 }
             } değilse {
             eğer metin_esit(lx, "çevrim") {
-                ilerle(p); bekle_k(p, "IKI_NOKTA", "P262");   // [D-803] C parser.c:1694
+                ilerle(p); bekle_ileti(p, "IKI_NOKTA", "P262", "Çevrim sayısı ayrılmamış. 'çevrim' sonrasına ':' koyun.");   // [D-803] C parser.c:1694
                 // [D-803] C negatif olmayan tamsayı LİTERALİ ister (1696): düğüm TAM
                 // olmalı ve değeri int64 olarak >= 0 olmalı. 2^63 ve üstü negatif
                 // okunur (`tamsayi_deger` C ile aynı bit desenini verir, D-629).
@@ -3460,7 +3478,7 @@ işlev parse_satirici_asm(p: &değişken Ayr) -> tam32 {
                 // clause'un GERİSİNİ atlar (`asm_kisit_oku` + `continue`, 1707).
                 eğer sim_mi(p, "METIN") veya sim_mi(p, "HAM_METIN") {
                     ck = vir_ekle(ck, asm_kisit_al(p));                        // D-416
-                    bekle_k(p, "VIRGUL", "P264");                  // [D-803] C parser.c:1708
+                    bekle_ileti(p, "VIRGUL", "P264", "Çıktı hedefi ayrılmamış. Kısıttan sonra ',' koyun.");                  // [D-803] C parser.c:1708
                     // [D-803] `&` yoksa C P269'u GEÇERLİ belirtece bağlar, tüketmez (1710).
                     eğer sim_mi(p, "VE_BIT") { ilerle(p); } değilse { parse_hata_kaydet(p, "P269"); }
                     eğer sim_mi(p, "DEGISKEN") { ilerle(p); }
@@ -3468,7 +3486,7 @@ işlev parse_satirici_asm(p: &değişken Ayr) -> tam32 {
                     değişken hs: tam32 = sim_sat(p);  değişken hu: tam32 = sim_sut(p);
                     cv = vir_ekle(cv, hn);   // D-416: çıktı KÖK DEĞİŞKEN adı
                     // [D-643] C aynasi (parser.c asm clause): P269 hedef adi, P264 paren.
-                    değişken h_ok: tam32 = bekle_k(p, "TANIMLAYICI", "P269");
+                    değişken h_ok: tam32 = bekle_ileti(p, "TANIMLAYICI", "P269", "Çıktı değişkeni eksik. '&' işaretinden sonra bir ad yazın.");
                     // [D-722] `&ad.alan...` — C parser.c aynası: SINIRLI lvalue zinciri.
                     // ERISIM düğümleri asm'in ÇOCUĞU YAPILMAZ (`--ast` paritesi: C
                     // dökümü çıktı hedeflerini basmaz); indeksleri yan kanalda.
@@ -3482,43 +3500,43 @@ işlev parse_satirici_asm(p: &değişken Ayr) -> tam32 {
                             değişken ns: tam32 = sim_sat(p);  değişken nu: tam32 = sim_sut(p);
                             ilerle(p);
                             değişken alan: metin = sim_lex(p);
-                            eğer bekle_k(p, "TANIMLAYICI", "P269") == 1 {
+                            eğer bekle_ileti(p, "TANIMLAYICI", "P269", "Çıktı alanının adı eksik. Noktadan sonra alan adını yazın.") == 1 {
                                 hd = dugum1(p, "ERISIM", alan, ns, nu, hd);
                             } değilse { zincir = yanlış; }
                         }
                     }
                     cn = vir_ekle(cn, tam64_str(hd olarak tam64));
                     eğer hd >= 0 { dizi_ekle(hnl, hd); } değilse { dizi_ekle(hnl, dugum0(p, "TANIMLAYICI", hn, hs, hu)); }   // [D-723]
-                    bekle_k(p, "SAG_PAREN", "P264");
+                    bekle_ileti(p, "SAG_PAREN", "P264", "Çıktı bölümü kapanmadı. Hedeften sonra ')' koyun.");
                 } değilse {
-                    parse_hata_kaydet(p, "P263"); deyim_senkron(p, p.imlec);   // [D-803]
+                    kaydet_ileti(p, "P263", "Çıktı kısıtı eksik. Kısıtı çift tırnak içinde yazın."); deyim_senkron(p, p.imlec);   // [D-803]
                 }
             } değilse {
             eğer metin_esit(lx, "girdi") {
-                ilerle(p); bekle_k(p, "SOL_PAREN", "P264");   // [D-803] C parser.c:1751
+                ilerle(p); bekle_ileti(p, "SOL_PAREN", "P264", "Girdi bölümü başlamadı. 'girdi' sonrasına '(' koyun.");   // [D-803] C parser.c:1751
                 eğer sim_mi(p, "METIN") veya sim_mi(p, "HAM_METIN") {
                     gk = vir_ekle(gk, asm_kisit_al(p));                        // D-416
-                    bekle_k(p, "VIRGUL", "P264");              // [D-803] C parser.c:1754
+                    bekle_ileti(p, "VIRGUL", "P264", "Girdi değeri ayrılmamış. Kısıttan sonra ',' koyun.");              // [D-803] C parser.c:1754
                     dizi_ekle(kids, parse_ifade(p));
-                    bekle_k(p, "SAG_PAREN", "P264");           // [D-803] C parser.c:1756
+                    bekle_ileti(p, "SAG_PAREN", "P264", "Girdi bölümü kapanmadı. Değerden sonra ')' koyun.");           // [D-803] C parser.c:1756
                 } değilse {
-                    parse_hata_kaydet(p, "P263"); deyim_senkron(p, p.imlec);   // [D-803]
+                    kaydet_ileti(p, "P263", "Girdi kısıtı eksik. Kısıtı çift tırnak içinde yazın."); deyim_senkron(p, p.imlec);   // [D-803]
                 }
             } değilse {
             eğer metin_esit(lx, "bozulan") {
-                ilerle(p); bekle_k(p, "SOL_PAREN", "P264");   // [D-803] C parser.c:1766
+                ilerle(p); bekle_ileti(p, "SOL_PAREN", "P264", "Bozulan yazmaç bölümü başlamadı. 'bozulan' sonrasına '(' koyun.");   // [D-803] C parser.c:1766
                 eğer sim_mi(p, "METIN") veya sim_mi(p, "HAM_METIN") {
                     bz = vir_ekle(bz, asm_kisit_al(p));                        // D-416
-                    bekle_k(p, "SAG_PAREN", "P264");           // [D-803] C parser.c:1769
+                    bekle_ileti(p, "SAG_PAREN", "P264", "Bozulan yazmaç bölümü kapanmadı. Yazmaçtan sonra ')' koyun.");           // [D-803] C parser.c:1769
                 } değilse {
-                    parse_hata_kaydet(p, "P263"); deyim_senkron(p, p.imlec);   // [D-803]
+                    kaydet_ileti(p, "P263", "Bozulan yazmaç eksik. Yazmaç adını çift tırnak içinde yazın."); deyim_senkron(p, p.imlec);   // [D-803]
                 }
             } değilse {
-                parse_hata_kaydet(p, "P261"); ilerle(p);   // [D-649] C parser.c:1773
+                kaydet_ileti(p, "P261", "Satır içi komutta bilinmeyen bölüm var. Mimari, şablon, girdi, çıktı, bozulan veya çevrim adını denetleyin."); ilerle(p);   // [D-649] C parser.c:1773
             } } } } } }
         }
     }
-    bekle_k(p, "SAG_SUSLU", "P260");   // [D-653] C parser.c:1780
+    bekle_ileti(p, "SAG_SUSLU", "P260", "Satır içi komut bloğu kapanmadı. Sonuna '}' koyun.");   // [D-653] C parser.c:1780
     // [D-653] ZORUNLU CLAUSE DENETIMLERI — C parser.c:1784-1791 aynasi.
     // Self-host'ta BU DENETIMLER HIC YOKTU: `satıriçi_asm { şablon: ... }`
     // (mimari YOK) sessizce KABUL ediliyordu, C ise P266 ile reddediyor (olculdu).
@@ -3614,7 +3632,7 @@ işlev parse_islev_genel(p: &değişken Ayr, imza_yeterli: tam32) -> tam32 {
         // [D-800] C parser.c:326 — değiştiriciden sonra `işlev` yok: tanı + HATA düğümüyle HEMEN
         // dön (ilerleme yok). Öncesinde self beklemeye devam edip ad/parametre/gövde
         // beklentilerini (P014/P015/P012/P016/P017) de basıyordu.
-        parse_hata_kaydet(p, "P018");
+        kaydet_ileti(p, "P018", "Niteleyiciden sonra işlev eksik. 'gerçekzamanlı' veya 'çıplak' sonrasına 'işlev' yazın.");
         ver dugum0(p, "HATA", "", s, u);
     }
     ilerle(p);  // işlev
@@ -3741,10 +3759,15 @@ işlev parse_cesit(p: &değişken Ayr) -> tam32 {
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
     ilerle(p);  // çeşit
     değişken ad: metin = sim_lex(p);
-    bekle_k(p, "TANIMLAYICI", "P350");   // [D-652] C parser.c:607 cesit adi
+    bekle_ileti(p, "TANIMLAYICI", "P350", "Çeşidin adı eksik. 'çeşit' sözcüğünden sonra bir ad yazın.");   // [D-652] C parser.c:607 cesit adi
     ad = tanim_tip_adi(p, ad);
     atla_tip_paramlar_sahipli(p, ad);   // D-307: generic çeşit paramlarını yakala (tp_pending)
-    govde_ac(p, "P351");   // [D-797] C parser.c:623
+    değişken once: tam32 = dizi_boyut(p.ph_kod);
+    govde_ac(p, "P351");
+    eğer dizi_boyut(p.ph_kod) > once {
+        dizi_ekle(p.ek_i, once);
+        dizi_ekle(p.ek_ad, "Çeşit gövdesi başlamadı. Adın ardından '{' koyun.");
+    }   // [D-797] C parser.c:623
     değişken kids: Dizi<tam32> = [];   // payload tip düğümleri (varyant-sırası düz)
     değişken vs: tam32 = 0;
     değişken fs: tam32 = 0;            // [D-1098] etiket i8: 257. varyantın sırası 0'a sarardı
@@ -3759,7 +3782,7 @@ işlev parse_cesit(p: &değişken Ayr) -> tam32 {
                 // ilerleniyordu (D-796'nın `dışa`/`genel` sınıfı) → kapanış beklentisi P000,
                 // üst düzey P001 basıyordu.
                 eğer disaridaki_bildirim_mi(p, p.bild_sut) { devam = yanlış; }   // eksik `}`: yalnız P355
-                değilse { parse_hata_kaydet(p, "P352"); deyim_senkron(p, p.imlec); }
+                değilse { kaydet_ileti(p, "P352", "Varyantın adı eksik. Çeşidin gövdesine bir ad yazın."); deyim_senkron(p, p.imlec); }
             } değilse {
             değişken vad: metin = sim_lex(p);   // varyant adı (dump'a girmez)
             eğer vs == 256 { fs = sim_sat(p); fu = sim_sut(p); }
@@ -3783,7 +3806,7 @@ işlev parse_cesit(p: &değişken Ayr) -> tam32 {
                         değilse { d2 = yanlış; }
                     }
                 }
-                bekle_k(p, "SAG_PAREN", "P354");   // [D-797] C parser.c:656
+                bekle_ileti(p, "SAG_PAREN", "P354", "Varyant yükü kapanmadı. Tiplerden sonra ')' koyun.");   // [D-797] C parser.c:656
             }
             // D3 yan-kanal: varyant disc=cv_* pozisyonu; çeşit-bazlı sıra korunur.
             dizi_ekle(p.cv_cesit, ad);
@@ -3814,7 +3837,7 @@ işlev parse_cesit(p: &değişken Ayr) -> tam32 {
             }
         }
     }
-    bekle_k(p, "SAG_SUSLU", "P355");   // [D-797] C parser.c:672
+    bekle_ileti(p, "SAG_SUSLU", "P355", "Çeşit gövdesi kapanmadı. Sonuna '}' koyun.");   // [D-797] C parser.c:672
     değişken cn: tam32 = dugum_n(p, "CESIT", ad, s, u, kids);
     dizi_ekle(p.cc_ad, ad);       // D3: çeşit-node registry (payload struct için)
     dizi_ekle(p.cc_node, cn);
@@ -19135,265 +19158,306 @@ işlev tani_listesi_yaz(kod: Dizi<metin>, sat: Dizi<tam32>, sut: Dizi<tam32>) ->
 // [D-995] H1: tanı KODU → tek cümlelik ileti (`--check` ve LSP). Kural başına ayrı ileti C'de kalır; sözleşme koddur.
 // `test/tani_metin_harness.sh`: kaynakta geçen her kodun iletisi olmalı.
 işlev tani_metni(k: metin) -> metin {
-    eğer metin_esit(k, "AS001") { ver "satirici_asm mimari etiketi hedef mimariyle uyusmuyor (--mimari ile hedef sec)"; }
-    eğer metin_esit(k, "AS002") { ver "asm operandi kopyalanabilir ilkel tip olmali"; }
-    eğer metin_esit(k, "BL001") { ver "bolge_al beklenen *T baglami ister (degisken v: *T = bolge_al(bol, n))"; }
-    eğer metin_esit(k, "BL002") { ver "bolge_al arguman tipi gecersiz"; }
-    eğer metin_esit(k, "CP004") { ver "yetki<R> gecersiz (kaynak tipi ya da arguman)"; }
-    eğer metin_esit(k, "CP005") { ver "yetki<R> iki kez tuketildi ya da iptal sonrasi kullanildi"; }
-    eğer metin_esit(k, "CP006") { ver "odunc yetki kacabilecek veya tuketebilecek yere verilemez"; }
-    eğer metin_esit(k, "CT001") { ver "kontrol akisi sabitsure degere bagli olamaz (zamanlama sizintisi)"; }
-    eğer metin_esit(k, "CT002") { ver "sabitsure tipinde dizi indeksi yasak (cache-timing yan kanali — ifsa(idx) kullanin)"; }
-    eğer metin_esit(k, "CT003") { ver "sabitsure tipi normal tipe implicit donusturulemez (ifsa(...) zorunlu)"; }
-    eğer metin_esit(k, "CT004") { ver "sabitsure tipi uzerinde / veya % yasak (variable-time div)"; }
-    eğer metin_esit(k, "CT005") { ver "sabitsure_olustur tam olarak bir arguman gerektirir"; }
-    eğer metin_esit(k, "CT006") { ver "sabitsure<...> icindeki tip sabit sureye uygun degil"; }
-    eğer metin_esit(k, "CT007") { ver "ifsa tam bir sabitsure arguman ister"; }
-    eğer metin_esit(k, "CT008") { ver "kaydirma miktari sabitsure olamaz (variable-shift variable-time)"; }
-    eğer metin_esit(k, "DRF001") { ver "gorev_baslat parametresiz, kesirli dondurmeyen bir islev ister"; }
-    eğer metin_esit(k, "DRF002") { ver "gorev_birlestir bir gorev<T> ister"; }
-    eğer metin_esit(k, "DRF003") { ver "kanal_gonder bir kanal<T> ve T degeri ister"; }
-    eğer metin_esit(k, "DRF004") { ver "kanal_al bir kanal<T> ister"; }
-    eğer metin_esit(k, "DRF005") { ver "dondur bir &degisken T ister"; }
-    eğer metin_esit(k, "DRF006") { ver "kanal_olustur tamsayi kapasite ve baglamdan eleman tipi ister"; }
-    eğer metin_esit(k, "DRF007") { ver "kanal ucunun yonu uymuyor"; }
-    eğer metin_esit(k, "DRF008") { ver "gorev kapanisi ve kanal ogesi basvuru tasiyamaz (degeri tasi ya da kanal kullan)"; }
-    eğer metin_esit(k, "E001") { ver "olarak ile tekkez<T> hedeflenemez (Linear Types kuralı)"; }
-    eğer metin_esit(k, "E002") { ver "olarak: kaynak ve hedef sayisal/karakter olmali"; }
-    eğer metin_esit(k, "E003") { ver "olarak ile tekkez<T> kaynaktan extract edilemez (kullan(...) gerekir)"; }
-    eğer metin_esit(k, "E004") { ver "olarak: hassasiyet kaybi"; }
-    eğer metin_esit(k, "E010") { ver "kuresel degiskene erisim yalniz guvensiz blokta"; }
-    eğer metin_esit(k, "E011") { ver "kuresel degisken tipi yalniz skaler/ham-pointer olabilir (Dizi/yapi/metin yasak — allocator'a baglanamaz)"; }
-    eğer metin_esit(k, "E012") { ver "baslangic degeri sabit olmali (kuresel: yalniz literal; sabit: islev cagrisi ve kendine dayanma yok)"; }
-    eğer metin_esit(k, "E013") { ver "çıplak işlev yalnız çıplak/extern çağırabilir (ρ-suz C-ABI)"; }
-    eğer metin_esit(k, "G001") { ver "ham bellek islemi yalniz guvensiz blok icinde"; }
-    eğer metin_esit(k, "G002") { ver "satirici_asm yalniz guvensiz blok icinde kullanilabilir"; }
-    eğer metin_esit(k, "G003") { ver "stack dizi degiskeni Dizi<T> parametresine gecirilemez (annotasyonlu heap Dizi kullanin: degisken xs: Dizi<T> = [..])"; }
-    eğer metin_esit(k, "G004") { ver "islev/lambda degiskeni yeniden atanamaz (V1: KARMA closure temsili deger-bagimli; yeni bir 'degisken' ile baglayin)"; }
-    eğer metin_esit(k, "G005") { ver "isaretci yakalayan closure frame'i asamaz (kopyalanan isaretci gosterdigi bolgeyi asabilir): skaler yakalayin, degeri parametre olarak gecirin ya da V2'yi bekleyin"; }
-    eğer metin_esit(k, "G006") { ver "yerelin adresi kapsamindan kacamaz (degeri kopyala)"; }
-    eğer metin_esit(k, "L001") { ver "lineer deger tuketilmedi (kapsam sonunda sizar)"; }
-    eğer metin_esit(k, "L002") { ver "tasima sonrasi erisim: deger tuketildi ya da kullandigi dizi suren bir goreve/kanala verildi"; }
-    eğer metin_esit(k, "L004") { ver "lineer degerin referansi alinamaz"; }
-    eğer metin_esit(k, "L005") { ver "lineer tuketim dallar arasinda tutarsiz"; }
-    eğer metin_esit(k, "L007") { ver "operand lineer tipte olmali"; }
-    eğer metin_esit(k, "L008") { ver "tekkez_olustur tam olarak bir arguman gerektirir"; }
-    eğer metin_esit(k, "L009") { ver "bos karakter literali"; }
-    eğer metin_esit(k, "L010") { ver "karakter literalinde birden fazla karakter"; }
-    eğer metin_esit(k, "L012") { ver "kapatilmamis blok yorum"; }
-    eğer metin_esit(k, "L011") { ver "gecersiz raw metin baslangici"; }
-    eğer metin_esit(k, "L013") { ver "Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin"; }
-    eğer metin_esit(k, "L014") { ver "kapatilmamis metin literali"; }
-    eğer metin_esit(k, "L015") { ver "kapatilmamis raw metin literali"; }
-    eğer metin_esit(k, "LC001") { ver "lineer deger tuketen kapanis yalniz bir kez calisabilecek yerde kullanilabilir"; }
-    eğer metin_esit(k, "LR002") { ver "lineer deger burada saklanamaz (dizi elemani, siradan yapi alani, tip parametresi, basvuru, gecici deger ya da ilk 31 alandan sonraki lineer alan)"; }
-    eğer metin_esit(k, "M001") { ver "esles butun varyantlari kapsamiyor"; }
-    eğer metin_esit(k, "M002") { ver "cesit varyanti bulunamadi"; }
-    eğer metin_esit(k, "M003") { ver "cesit varyant yuk sayisi uyumsuz"; }
-    eğer metin_esit(k, "M004") { ver "cesit varyant payload tipi uyumsuz"; }
-    eğer metin_esit(k, "MM001") { ver "aygit/soket cagrisi arguman sayisi uyumsuz"; }
-    eğer metin_esit(k, "MM002") { ver "islem uygun yetki<R> ister"; }
-    eğer metin_esit(k, "MM003") { ver "aygit/soket cagrisi arguman tipi uyumsuz"; }
-    eğer metin_esit(k, "P000") { ver "sozdizimi hatasi"; }
-    eğer metin_esit(k, "P001") { ver "ust duzey tanim bekleniyor (islev/yapi/cesit/ozellik/uygula/kullan/disa/modul/sabit)"; }
+    eğer metin_esit(k, "AS001") { ver "Satır içi komutun mimarisi hedefle uyuşmuyor. Mimari etiketini veya --mimari seçimini düzeltin."; }
+    eğer metin_esit(k, "AS002") { ver "Komut bu tipte bir değer alamaz. Kopyalanabilen basit bir değer kullanın."; }
+    eğer metin_esit(k, "BL001") { ver "Bölgeden alınacak öğenin tipi belirsiz. Hedefi *tam32 gibi bir işaretçi tipiyle bildirin."; }
+    eğer metin_esit(k, "BL002") { ver "Bölge için argüman sayısı yanlış. bölge_al çağrısına bellek yetkisi ve öğe sayısı verin."; }
+    eğer metin_esit(k, "CP004") { ver "Yetki için argüman sayısı yanlış. Kaynak ve izin değerlerini birlikte verin."; }
+    eğer metin_esit(k, "CP005") { ver "Yetki daha önce tüketildi. Taşımadan önce kullanın ve yalnız bir kez tüketin."; }
+    eğer metin_esit(k, "CP006") { ver "Ödünç yetki burada saklanabilir veya tüketilebilir. Yetkiyi yalnız ödünç alan bir işleme verin."; }
+    eğer metin_esit(k, "CT001") { ver "Koşul gizli bir değere bağlı. Dallanmayı açık bir değere dayandırın."; }
+    eğer metin_esit(k, "CT002") { ver "İndis gizli bir değere bağlı. Belleğe erişirken gizli veriden bağımsız bir indis kullanın."; }
+    eğer metin_esit(k, "CT003") { ver "Gizli değer açık tipe geçemez. Hedefin tipinde sabitsüre etiketini koruyun."; }
+    eğer metin_esit(k, "CT004") { ver "Gizli değerle bölme veya kalan işlemi süreyi değiştirebilir. Sabit süreli bir işlem seçin."; }
+    eğer metin_esit(k, "CT005") { ver "sabitsüre_olustur için argüman sayısı yanlış. Tek bir değer verin."; }
+    eğer metin_esit(k, "CT006") { ver "Bu tip sabit süreli işleme uygun değil. İç tip olarak bir tamsayı seçin."; }
+    eğer metin_esit(k, "CT007") { ver "'ifşa' gizli bir değer bekliyor. Yalnız açıklanmasına izin verilen sabitsüre değerini verin."; }
+    eğer metin_esit(k, "CT008") { ver "Kaydırma miktarı gizli bir değere bağlı. Açık bir kaydırma miktarı kullanın."; }
+    eğer metin_esit(k, "DRF001") { ver "Görev için işlev bekleniyor. Parametresiz bir işlev veya kapanış verin."; }
+    eğer metin_esit(k, "DRF002") { ver "Birleştirilecek değer görev değil. görev_birleştir çağrısına görev<T> verin."; }
+    eğer metin_esit(k, "DRF003") { ver "Gönderme hedefi kanal değil. Bir kanal veya gönderen ucu kullanın."; }
+    eğer metin_esit(k, "DRF004") { ver "Alma kaynağı kanal değil. Bir kanal veya alan ucu kullanın."; }
+    eğer metin_esit(k, "DRF005") { ver "Dondurulacak değer değiştirilebilir başvuru değil. 'dondur' çağrısına &değişken T verin."; }
+    eğer metin_esit(k, "DRF006") { ver "Kanalın öğe tipi belirsiz. Değişkeni kanal<tam32> gibi bir tiple bildirin."; }
+    eğer metin_esit(k, "DRF007") { ver "Alan ucundan gönderim yapılamaz. Gönderen ucunu veya kanalı kullanın."; }
+    eğer metin_esit(k, "DRF008") { ver "Göreve veya kanala başvuru aktarılamaz. Başvuru yerine değeri taşıyın."; }
+    eğer metin_esit(k, "E001") { ver "Dönüşüm tekkez<T> üretemez. Değeri tekkez_olustur ile sarın."; }
+    eğer metin_esit(k, "E002") { ver "Dönüşüm bu tipler arasında tanımsız. 'olarak' ile sayı veya karakter tipleri kullanın."; }
+    eğer metin_esit(k, "E003") { ver "Dönüşüm tekkez<T> içindeki değeri çıkaramaz. Önce 'kullan' ile değeri alın."; }
+    eğer metin_esit(k, "E004") { ver "Tamsayıyı daraltmak hassasiyet kaybına yol açabilir. Daha geniş bir hedef tip seçin."; }
+    eğer metin_esit(k, "E010") { ver "Küresel değişkene doğrudan erişilemez. Erişimi denetlenmiş bir güvensiz blokla sınırlayın."; }
+    eğer metin_esit(k, "E011") { ver "Küresel değişkenin tipi uygun değil. Basit bir değer veya ham işaretçi kullanın."; }
+    eğer metin_esit(k, "E012") { ver "Sabitin değeri hesaplanamadı. İşlev çağrısını veya döngüsel bağımlılığı kaldırın."; }
+    eğer metin_esit(k, "E013") { ver "Çıplak işlev bu işlevi çağıramaz. Yalnız çıplak veya dışarıda tanımlı işlevleri çağırın."; }
+    eğer metin_esit(k, "G001") { ver "Ham bellek işlemi güvenli kapsamda kullanılamaz. Bellek erişimini denetlenmiş bir güvensiz blokla sınırlayın."; }
+    eğer metin_esit(k, "G002") { ver "Satır içi komut güvenli kapsamda kullanılamaz. Komutu denetlenmiş bir güvensiz blokla sınırlayın."; }
+    eğer metin_esit(k, "G003") { ver "Yığındaki dizi Dizi<T> olarak geçirilemez. Diziyi açık bir Dizi<T> tip belirtimiyle tanımlayın."; }
+    eğer metin_esit(k, "G004") { ver "İşlev veya kapanış değişkenine yeniden değer atanamaz. Yeni değer için ayrı bir değişken tanımlayın."; }
+    eğer metin_esit(k, "G005") { ver "İşaretçi yakalayan kapanış kapsam dışına çıkamaz. İşaret edilen değeri parametre olarak verin."; }
+    eğer metin_esit(k, "G006") { ver "Yerel değişkenin adresi kapsam dışına çıkamaz. Adres yerine değeri kopyalayın."; }
+    eğer metin_esit(k, "L001") { ver "Lineer değer kapsam sonunda tüketilmedi. Kapsamdan çıkmadan değeri bir kez tüketin."; }
+    eğer metin_esit(k, "L002") { ver "Taşınmış değer yeniden kullanıldı. Son kullanımdan sonra taşıyın."; }
+    eğer metin_esit(k, "L004") { ver "Lineer değere başvuru alınamaz. Değeri doğrudan taşıyın."; }
+    eğer metin_esit(k, "L005") { ver "Lineer değer her dalda aynı biçimde tüketilmiyor. Her çıkış yolunda tam bir kez tüketin."; }
+    eğer metin_esit(k, "L007") { ver "İşlem lineer bir değer bekliyor. Tüketme işlemini sıradan değerden kaldırın."; }
+    eğer metin_esit(k, "L008") { ver "tekkez_olustur için argüman sayısı yanlış. Tek bir değer verin."; }
+    eğer metin_esit(k, "L009") { ver "Karakter boş. Tek tırnakların arasına bir karakter yazın."; }
+    eğer metin_esit(k, "L010") { ver "Tek tırnak içinde birden çok karakter var. Metin için çift tırnak kullanın."; }
+    eğer metin_esit(k, "L012") { ver "Blok yorumu kapanmadı. Yorumun sonuna '*/' koyun."; }
+    eğer metin_esit(k, "L011") { ver "Ham metnin başlangıcı geçersiz. r ve varsa # işaretlerinden sonra çift tırnak koyun."; }
+    eğer metin_esit(k, "L013") { ver "Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin."; }
+    eğer metin_esit(k, "L014") { ver "Metin kapanmadı. Satır bitmeden çift tırnak koyun."; }
+    eğer metin_esit(k, "L015") { ver "Ham metin kapanmadı. Çift tırnaktan sonra baştaki kadar # koyun."; }
+    eğer metin_esit(k, "LC001") { ver "Kapanış lineer bir değer tüketiyor. Kapanışı yalnız bir kez çağrılacağı yerde kullanın."; }
+    eğer metin_esit(k, "LR002") { ver "Lineer değer burada saklanamaz. Değeri ayrı bir ada bağlayıp bir kez tüketin."; }
+    eğer metin_esit(k, "M001") { ver "Eşleşmede eksik varyant var. Kalan varyantlar için kol ekleyin."; }
+    eğer metin_esit(k, "M002") { ver "Varyant bu çeşitte yok. Çeşit tanımındaki bir varyant adını kullanın."; }
+    eğer metin_esit(k, "M003") { ver "Varyant yükündeki değer sayısı yanlış. Her yük tipi için bir değer yazın."; }
+    eğer metin_esit(k, "M004") { ver "Varyant yükünün tipi yanlış. Çeşitte belirtilen tipte bir değer verin."; }
+    eğer metin_esit(k, "MM001") { ver "Aygıt çağrısında argüman sayısı yanlış. Okuma için yetki ve adres, yazma için ayrıca değer verin."; }
+    eğer metin_esit(k, "MM002") { ver "Aygıt belleği yetkisi eksik. İlk argümana yetki<MMIO> verin."; }
+    eğer metin_esit(k, "MM003") { ver "Aygıt adresi tamsayı değil. İkinci argümana tamsayı verin."; }
+    eğer metin_esit(k, "P000") { ver "Sözdizimi geçersiz. Deyimin yazımını ve ayraçlarını denetleyin."; }
+    eğer metin_esit(k, "P001") { ver "Burada bir tanım bekleniyor. Deyimleri bir işlevin içine taşıyın."; }
     eğer metin_esit(k, "P010") { ver "Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin."; }
-    eğer metin_esit(k, "P011") { ver "tip bekleniyor"; }
-    eğer metin_esit(k, "P012") { ver "parametre adi bekleniyor"; }
-    eğer metin_esit(k, "P013") { ver "parametre tipi icin ':' bekleniyor"; }
-    eğer metin_esit(k, "P014") { ver "islev adi bekleniyor"; }
-    eğer metin_esit(k, "P015") { ver "'(' bekleniyor"; }
-    eğer metin_esit(k, "P016") { ver "')' bekleniyor"; }
-    eğer metin_esit(k, "P017") { ver "islev govdesi icin '{' bekleniyor"; }
-    eğer metin_esit(k, "P018") { ver "sozdizimi: alan adi bekleniyor / 'gerçekzamanlı' ya da 'çıplak' sonrasi 'işlev' bekleniyor"; }
-    eğer metin_esit(k, "P019") { ver "alan tipi icin ':' bekleniyor"; }
-    eğer metin_esit(k, "P020") { ver "alan sonunda ';' bekleniyor"; }
-    eğer metin_esit(k, "P021") { ver "yapi adi bekleniyor"; }
-    eğer metin_esit(k, "P022") { ver "'{' bekleniyor"; }
-    eğer metin_esit(k, "P023") { ver "'}' bekleniyor"; }
-    eğer metin_esit(k, "P024") { ver "tip parametre adi bekleniyor"; }
-    eğer metin_esit(k, "P025") { ver "tip parametre listesinde '>' bekleniyor"; }
-    eğer metin_esit(k, "P030") { ver "sabit adi bekleniyor"; }
-    eğer metin_esit(k, "P031") { ver "':' bekleniyor (sabit tipi)"; }
-    eğer metin_esit(k, "P032") { ver "'=' bekleniyor (sabit degeri)"; }
-    eğer metin_esit(k, "P033") { ver "';' bekleniyor"; }
-    eğer metin_esit(k, "P034") { ver "'degisken' bekleniyor (kuresel sonrasi)"; }
-    eğer metin_esit(k, "P035") { ver "kuresel degisken adi bekleniyor"; }
-    eğer metin_esit(k, "P036") { ver "':' bekleniyor (kuresel tipi)"; }
-    eğer metin_esit(k, "P037") { ver "'=' bekleniyor (kuresel baslangic degeri)"; }
-    eğer metin_esit(k, "P038") { ver "';' bekleniyor"; }
-    eğer metin_esit(k, "P039") { ver "'çıplak' modifier iki kez yazılmış"; }
-    eğer metin_esit(k, "P040") { ver "yol bekleniyor"; }
-    eğer metin_esit(k, "P041") { ver "yol devami bekleniyor"; }
-    eğer metin_esit(k, "P042") { ver "';' bekleniyor"; }
-    eğer metin_esit(k, "P043") { ver "secili import adi bekleniyor"; }
-    eğer metin_esit(k, "P044") { ver "secili import listesi icin '}' bekleniyor"; }
-    eğer metin_esit(k, "P045") { ver "alias adi bekleniyor"; }
-    eğer metin_esit(k, "P050") { ver "'disa' sonrasi tanim bekleniyor (islev/yapi/sabit)"; }
+    eğer metin_esit(k, "P011") { ver "Tip eksik. Buraya tam32 gibi bir tip yazın."; }
+    eğer metin_esit(k, "P012") { ver "Parametrenin adı eksik. Tipten önce bir ad yazın."; }
+    eğer metin_esit(k, "P013") { ver "Parametrenin tipi ayrılmamış. Ad ile tip arasına ':' koyun."; }
+    eğer metin_esit(k, "P014") { ver "İşlevin adı eksik. 'işlev' sözcüğünden sonra bir ad yazın."; }
+    eğer metin_esit(k, "P015") { ver "İşlevin parametre listesi başlamadı. İşlev adından sonra '(' koyun."; }
+    eğer metin_esit(k, "P016") { ver "İşlevin parametre listesi kapanmadı. Son parametreden sonra ')' koyun."; }
+    eğer metin_esit(k, "P017") { ver "İşlevin gövdesi başlamadı. İmzadan sonra '{' koyun."; }
+    eğer metin_esit(k, "P018") { ver "Yapı alanının adı eksik. Tipten önce alan adını yazın."; }
+    eğer metin_esit(k, "P019") { ver "Alanın tipi ayrılmamış. Alan adı ile tip arasına ':' koyun."; }
+    eğer metin_esit(k, "P020") { ver "Alan bildirimi bitmedi. Alan tipinden sonra ';' koyun."; }
+    eğer metin_esit(k, "P021") { ver "Yapının adı eksik. 'yapı' sözcüğünden sonra bir ad yazın."; }
+    eğer metin_esit(k, "P022") { ver "Yapı gövdesi başlamadı. Başına '{' koyun."; }
+    eğer metin_esit(k, "P023") { ver "Yapı gövdesi kapanmadı. Sonuna '}' koyun."; }
+    eğer metin_esit(k, "P024") { ver "Tip parametresinin adı eksik. Listeye T gibi bir ad yazın."; }
+    eğer metin_esit(k, "P025") { ver "Tip parametreleri kapanmadı. Listeyi '>' ile bitirin."; }
+    eğer metin_esit(k, "P030") { ver "Sabitin adı eksik. 'sabit' sözcüğünden sonra bir ad yazın."; }
+    eğer metin_esit(k, "P031") { ver "Sabitin tipi ayrılmamış. Ad ile tip arasına ':' koyun."; }
+    eğer metin_esit(k, "P032") { ver "Sabitin değeri ayrılmamış. Değerden önce '=' koyun."; }
+    eğer metin_esit(k, "P033") { ver "Sabit bildirimi bitmedi. Sonuna ';' koyun."; }
+    eğer metin_esit(k, "P034") { ver "Küresel bildirim eksik. 'küresel' sözcüğünden sonra 'değişken' yazın."; }
+    eğer metin_esit(k, "P035") { ver "Küresel değişkenin adı eksik. 'değişken' sözcüğünden sonra bir ad yazın."; }
+    eğer metin_esit(k, "P036") { ver "Küresel değişkenin tipi ayrılmamış. Ad ile tip arasına ':' koyun."; }
+    eğer metin_esit(k, "P037") { ver "Küresel değişkenin ilk değeri ayrılmamış. Değerden önce '=' koyun."; }
+    eğer metin_esit(k, "P038") { ver "Küresel değişken bildirimi bitmedi. Sonuna ';' koyun."; }
+    eğer metin_esit(k, "P039") { ver "'çıplak' iki kez yazılmış. Birini kaldırın."; }
+    eğer metin_esit(k, "P040") { ver "İçe aktarma yolu eksik. 'kullan' sözcüğünden sonra modül adını yazın."; }
+    eğer metin_esit(k, "P041") { ver "İçe aktarma yolu yarım kaldı. '::' işaretinden sonra bir ad yazın."; }
+    eğer metin_esit(k, "P042") { ver "İçe aktarma bitmedi. Sonuna ';' koyun."; }
+    eğer metin_esit(k, "P043") { ver "İçe aktarılacak ad eksik. Listeye modülden bir ad yazın."; }
+    eğer metin_esit(k, "P044") { ver "İçe aktarma listesi kapanmadı. Son addan sonra '}' koyun."; }
+    eğer metin_esit(k, "P045") { ver "Modülün yeni adı eksik. 'olarak' sözcüğünden sonra bir ad yazın."; }
+    eğer metin_esit(k, "P050") { ver "'dışa' sonrasında tanım eksik. Bir işlev, yapı veya sabit bildirin."; }
     eğer metin_esit(k, "P051") { ver "'genel' sonrası geçersiz. İşlev, yapı, çeşit, sabit veya seçili ya da yıldızlı 'kullan' yazın."; }
-    eğer metin_esit(k, "P046") { ver "Bu sözcük ayrılmıştır. Başka bir ad seçin"; }
-    eğer metin_esit(k, "P060") { ver "modul adi bekleniyor"; }
-    eğer metin_esit(k, "P061") { ver "'{' bekleniyor"; }
-    eğer metin_esit(k, "P062") { ver "'}' bekleniyor"; }
-    eğer metin_esit(k, "P070") { ver "'{' bekleniyor"; }
-    eğer metin_esit(k, "P072") { ver "bloklar, tipler, desenler ve moduller ic ice en cok 128 kat olabilir"; }
-    eğer metin_esit(k, "P073") { ver "ifadeler ve 'degilse eger' zinciri en cok 1000 kat olabilir"; }
-    eğer metin_esit(k, "P071") { ver "'}' bekleniyor"; }
-    eğer metin_esit(k, "P080") { ver "degisken adi bekleniyor"; }
-    eğer metin_esit(k, "P081") { ver "'=' bekleniyor (degisken degeri)"; }
-    eğer metin_esit(k, "P082") { ver "';' bekleniyor"; }
-    eğer metin_esit(k, "P090") { ver "';' bekleniyor"; }
-    eğer metin_esit(k, "P100") { ver "';' bekleniyor"; }
-    eğer metin_esit(k, "P101") { ver "';' bekleniyor"; }
-    eğer metin_esit(k, "P110") { ver "')' bekleniyor"; }
-    eğer metin_esit(k, "P120") { ver "alan adi bekleniyor"; }
-    eğer metin_esit(k, "P121") { ver "']' bekleniyor"; }
-    eğer metin_esit(k, "P122") { ver "cagri argumanlari icin ')' bekleniyor"; }
-    eğer metin_esit(k, "P123") { ver "yol devami bekleniyor"; }
-    eğer metin_esit(k, "P124") { ver "nitelikli tip adi bekleniyor (modul::Tip)"; }
-    eğer metin_esit(k, "P125") { ver "turbofish '::<..>' sonrasi '(' bekleniyor (yalniz islev cagrisi)"; }
-    eğer metin_esit(k, "P130") { ver "sozdizimi: alan adi bekleniyor / kullan(...) icin '(' bekleniyor"; }
-    eğer metin_esit(k, "P131") { ver "sozdizimi: alan icin ':' bekleniyor / kullan(...) icin ')' bekleniyor"; }
-    eğer metin_esit(k, "P132") { ver "sozdizimi: yapi olusturmasinda '}' bekleniyor / imha(...) icin '(' bekleniyor"; }
-    eğer metin_esit(k, "P133") { ver "imha(...) icin ')' bekleniyor"; }
-    eğer metin_esit(k, "P140") { ver "lambda kapanis '|' bekleniyor"; }
-    eğer metin_esit(k, "P150") { ver "sozdizimi: dizide ']' bekleniyor / delege/geri_al icin '(' bekleniyor"; }
-    eğer metin_esit(k, "P151") { ver "delege/geri_al icin ')' bekleniyor"; }
-    eğer metin_esit(k, "P200") { ver "sozdizimi: ozellik adi bekleniyor / degisken adi bekleniyor (icin dongusu)"; }
-    eğer metin_esit(k, "P201") { ver "sozdizimi: ozellik govdesi icin '{' bekleniyor / ':' bekleniyor (icin dongusu)"; }
-    eğer metin_esit(k, "P202") { ver "ozellik govdesinde 'islev' bekleniyor"; }
-    eğer metin_esit(k, "P203") { ver "ozellik govde sonu '}' bekleniyor"; }
-    eğer metin_esit(k, "P210") { ver "sozdizimi: uygula govdesi icin '{' bekleniyor / yapici deseninde ')' bekleniyor"; }
-    eğer metin_esit(k, "P211") { ver "sozdizimi: uygula govdesinde 'islev' bekleniyor / desen bekleniyor"; }
-    eğer metin_esit(k, "P212") { ver "sozdizimi: uygula govde sonu '}' bekleniyor / Cesit::Varyant deseninde varyant adi bekleniyor"; }
-    eğer metin_esit(k, "P213") { ver "Cesit::V payload deseninde ')' bekleniyor"; }
-    eğer metin_esit(k, "P214") { ver "yapi deseninde alan adi bekleniyor"; }
-    eğer metin_esit(k, "P215") { ver "yapi deseninde '}' bekleniyor"; }
-    eğer metin_esit(k, "P220") { ver "Eşleşme kolunda desenden sonra '=>' yazın."; }
-    eğer metin_esit(k, "P221") { ver "esles kolu sonunda ';' bekleniyor"; }
-    eğer metin_esit(k, "P230") { ver "esles govdesi icin '{' bekleniyor"; }
-    eğer metin_esit(k, "P231") { ver "esles sonunda '}' bekleniyor"; }
-    eğer metin_esit(k, "P240") { ver "aciklama adi bekleniyor"; }
-    eğer metin_esit(k, "P241") { ver "':' bekleniyor"; }
-    eğer metin_esit(k, "P242") { ver "metin literali bekleniyor"; }
-    eğer metin_esit(k, "P243") { ver "guvensiz aciklamasinda ']' bekleniyor"; }
-    eğer metin_esit(k, "P260") { ver "sozdizimi: satirici_asm govdesi icin '{' bekleniyor / satirici_asm sonunda '}' bekleniyor"; }
-    eğer metin_esit(k, "P261") { ver "sozdizimi: mimari adi bekleniyor (x86_64/arm64) / bilinmeyen satirici_asm clause'u (mimari/sablon/cikti/girdi/bozulan/cevrim)"; }
-    eğer metin_esit(k, "P262") { ver "':' bekleniyor"; }
-    eğer metin_esit(k, "P263") { ver "sozdizimi: metin literali bekleniyor"; }
-    eğer metin_esit(k, "P264") { ver "sozdizimi: '(' bekleniyor / ')' bekleniyor"; }
-    eğer metin_esit(k, "P266") { ver "satirici_asm 'mimari:' clause'u zorunlu (arch-tag)"; }
-    eğer metin_esit(k, "P267") { ver "satirici_asm 'sablon:' clause'u zorunlu"; }
-    eğer metin_esit(k, "P268") { ver "cevrim icin negatif olmayan tam sayi literali bekleniyor"; }
-    eğer metin_esit(k, "P269") { ver "sozdizimi: cikti hedefi '&degisken_adi' bekleniyor / cikti hedefinde alan adi bekleniyor"; }
-    eğer metin_esit(k, "P310") { ver "secimlik<...> icin '<' bekleniyor"; }
-    eğer metin_esit(k, "P311") { ver "secimlik<...> icin '>' bekleniyor"; }
-    eğer metin_esit(k, "P312") { ver "sonuc<...> icin '<' bekleniyor"; }
-    eğer metin_esit(k, "P313") { ver "',' bekleniyor (sonuc<T,H>)"; }
-    eğer metin_esit(k, "P314") { ver "sonuc<...> icin '>' bekleniyor"; }
-    eğer metin_esit(k, "P315") { ver "islev tipinde '(' bekleniyor"; }
-    eğer metin_esit(k, "P316") { ver "islev tipinde ')' bekleniyor"; }
-    eğer metin_esit(k, "P317") { ver "islev tipinde '->' bekleniyor"; }
-    eğer metin_esit(k, "P318") { ver "tip argumani listesi bos olamaz (en az bir tip yazin)"; }
-    eğer metin_esit(k, "P318b") { ver "Dizi<T> tam olarak bir tip argumani gerektirir"; }
-    eğer metin_esit(k, "P319") { ver "Tip argümanlarını '>' ile kapatın."; }
-    eğer metin_esit(k, "P330") { ver "tekkez<...> icin '<' bekleniyor"; }
-    eğer metin_esit(k, "P331") { ver "tekkez<...> icin '>' bekleniyor"; }
-    eğer metin_esit(k, "P340") { ver "sabitsure<...> icin '<' bekleniyor"; }
-    eğer metin_esit(k, "P341") { ver "sabitsure<...> icin '>' bekleniyor"; }
-    eğer metin_esit(k, "P350") { ver "sozdizimi: yetki<...> icin '<' bekleniyor / cesit adi bekleniyor"; }
-    eğer metin_esit(k, "P351") { ver "sozdizimi: yetki<...> icin '>' bekleniyor / cesit govdesi icin '{' bekleniyor"; }
-    eğer metin_esit(k, "P352") { ver "sozdizimi: vektor<T, N> icin '<' bekleniyor / cesit varyant adi bekleniyor"; }
-    eğer metin_esit(k, "P353") { ver "',' bekleniyor (vektor<T, N>)"; }
-    eğer metin_esit(k, "P354") { ver "sozdizimi: vektor<T, N> ikinci argumani compile-time tamsayi literal olmali / cesit varyant payload'unda ')' bekleniyor"; }
-    eğer metin_esit(k, "P355") { ver "sozdizimi: vektor<...> icin '>' bekleniyor / cesit sonunda '}' bekleniyor"; }
-    eğer metin_esit(k, "P360") { ver "gorev<...> icin '<' bekleniyor"; }
-    eğer metin_esit(k, "P361") { ver "gorev<...> icin '>' bekleniyor"; }
-    eğer metin_esit(k, "P362") { ver "kanal<...> icin '<' bekleniyor"; }
-    eğer metin_esit(k, "P363") { ver "kanal<...> icin '>' bekleniyor"; }
-    eğer metin_esit(k, "RT001") { ver "gercekzamanli islevde bellek tahsisi"; }
-    eğer metin_esit(k, "RT002") { ver "gercekzamanli islevde sinirsiz dongu"; }
-    eğer metin_esit(k, "RT003") { ver "gercekzamanli islevde ozyineleme"; }
-    eğer metin_esit(k, "RT004") { ver "gercekzamanli islev govdesinde non-realtime cagri"; }
-    eğer metin_esit(k, "RT005") { ver "gercekzamanli cagrinin suresi hesaplanamiyor"; }
-    eğer metin_esit(k, "RT006") { ver "'gerçekzamanlı' modifier iki kez yazılmış"; }
-    eğer metin_esit(k, "RT007") { ver "gercekzamanli govdede satirici_asm acik 'cevrim:' anotasyonu ister (opak maliyet 0 sayilamaz)"; }
-    eğer metin_esit(k, "T001") { ver "tip uyumsuz"; }
-    eğer metin_esit(k, "T002") { ver "Ad bu kapsamda tanımlı değil"; }
-    eğer metin_esit(k, "T003") { ver "sayisal tip gerekir"; }
-    eğer metin_esit(k, "T004") { ver "mantiksal tip gerekir"; }
-    eğer metin_esit(k, "T005") { ver "indeks tamsayi olmali"; }
-    eğer metin_esit(k, "T006") { ver "cagri icin islev tipi gerek"; }
+    eğer metin_esit(k, "P046") { ver "Bu sözcük ayrılmıştır. Başka bir ad seçin."; }
+    eğer metin_esit(k, "P060") { ver "Modülün adı eksik. 'modül' sözcüğünden sonra bir ad yazın."; }
+    eğer metin_esit(k, "P061") { ver "Modül gövdesi başlamadı. Başına '{' koyun."; }
+    eğer metin_esit(k, "P062") { ver "Modül gövdesi kapanmadı. Sonuna '}' koyun."; }
+    eğer metin_esit(k, "P070") { ver "Blok başlamadı. Başına '{' koyun."; }
+    eğer metin_esit(k, "P072") { ver "İç içe yazım sınırı aşıldı. Blok, tip, desen ve modülleri en çok 128 kat iç içe yazın."; }
+    eğer metin_esit(k, "P073") { ver "İfade ya da 'değilse eğer' zinciri çok derin. En çok 1000 kat olacak biçimde bölün."; }
+    eğer metin_esit(k, "P071") { ver "Blok kapanmadı. Sonuna '}' koyun."; }
+    eğer metin_esit(k, "P080") { ver "Değişkenin adı eksik. 'değişken' sözcüğünden sonra bir ad yazın."; }
+    eğer metin_esit(k, "P081") { ver "Değişkenin ilk değeri ayrılmamış. Değerden önce '=' koyun."; }
+    eğer metin_esit(k, "P082") { ver "Yerel değişken bildirimi bitmedi. Sonuna ';' koyun."; }
+    eğer metin_esit(k, "P090") { ver "Dönüş deyimi bitmedi. Sonuna ';' koyun."; }
+    eğer metin_esit(k, "P100") { ver "Atama bitmedi. Sonuna ';' koyun."; }
+    eğer metin_esit(k, "P101") { ver "İfade deyimi bitmedi. Sonuna ';' koyun."; }
+    eğer metin_esit(k, "P110") { ver "Parantez içindeki ifade bitmedi. İfadeden sonra ')' koyun."; }
+    eğer metin_esit(k, "P120") { ver "Alan adı eksik. Noktadan sonra bir alan adı yazın."; }
+    eğer metin_esit(k, "P121") { ver "Dizi indisi kapanmadı. İndisten sonra ']' koyun."; }
+    eğer metin_esit(k, "P122") { ver "Çağrı kapanmadı. Argüman listesinden sonra ')' koyun."; }
+    eğer metin_esit(k, "P123") { ver "Ad yolu yarım kaldı. '::' işaretinden sonra bir ad yazın."; }
+    eğer metin_esit(k, "P124") { ver "Modüldeki tipin adı eksik. Yolu modül::Tip biçiminde yazın."; }
+    eğer metin_esit(k, "P125") { ver "Tip argümanlarından sonra çağrı eksik. '::<T>' sonrasına '(' koyun."; }
+    eğer metin_esit(k, "P130") { ver "Yapı değerinde alan adı eksik. Değeri alan: değer biçiminde yazın."; }
+    eğer metin_esit(k, "P131") { ver "Yapı alanının değeri ayrılmamış. Alan adı ile değer arasına ':' koyun."; }
+    eğer metin_esit(k, "P132") { ver "Yapı değeri kapanmadı. Son alandan sonra '}' koyun."; }
+    eğer metin_esit(k, "P133") { ver "'imha' çağrısı kapanmadı. Değerden sonra ')' koyun."; }
+    eğer metin_esit(k, "P140") { ver "Kapanışın parametre listesi bitmedi. Listeyi '|' ile kapatın."; }
+    eğer metin_esit(k, "P150") { ver "Dizi kapanmadı. Son öğeden sonra ']' koyun."; }
+    eğer metin_esit(k, "P151") { ver "Yetki çağrısı kapanmadı. Argümanlardan sonra ')' koyun."; }
+    eğer metin_esit(k, "P200") { ver "Özelliğin adı eksik. 'özellik' sözcüğünden sonra bir ad yazın."; }
+    eğer metin_esit(k, "P201") { ver "Özellik gövdesi başlamadı. Başına '{' koyun."; }
+    eğer metin_esit(k, "P202") { ver "Özellik içinde yöntem bekleniyor. Bildirime 'işlev' ile başlayın."; }
+    eğer metin_esit(k, "P203") { ver "Özellik gövdesi kapanmadı. Sonuna '}' koyun."; }
+    eğer metin_esit(k, "P210") { ver "Uygulama gövdesi başlamadı. Başına '{' koyun."; }
+    eğer metin_esit(k, "P211") { ver "Uygulama içinde yöntem bekleniyor. Tanıma 'işlev' ile başlayın."; }
+    eğer metin_esit(k, "P212") { ver "Uygulama gövdesi kapanmadı. Sonuna '}' koyun."; }
+    eğer metin_esit(k, "P213") { ver "Varyant deseni kapanmadı. Yükten sonra ')' koyun."; }
+    eğer metin_esit(k, "P214") { ver "Yapı deseninde alan adı eksik. Desene bir alan adı yazın."; }
+    eğer metin_esit(k, "P215") { ver "Yapı deseni kapanmadı. Son alanın ardına '}' koyun."; }
+    eğer metin_esit(k, "P220") { ver "Eşleşme kolunda ok eksik. Desenden sonra '=>' yazın."; }
+    eğer metin_esit(k, "P221") { ver "Eşleşme kolu bitmedi. Sonuna ';' koyun."; }
+    eğer metin_esit(k, "P230") { ver "Eşleşme gövdesi başlamadı. Başına '{' koyun."; }
+    eğer metin_esit(k, "P231") { ver "Eşleşme gövdesi kapanmadı. Sonuna '}' koyun."; }
+    eğer metin_esit(k, "P240") { ver "Güvensiz işlem açıklamasının adı eksik. Köşeli paranteze bir ad yazın."; }
+    eğer metin_esit(k, "P241") { ver "Güvensiz işlem açıklamasında ayraç eksik. Addan sonra ':' koyun."; }
+    eğer metin_esit(k, "P242") { ver "Güvensiz işlem açıklamasının metni eksik. Gerekçeyi çift tırnak içinde yazın."; }
+    eğer metin_esit(k, "P243") { ver "Güvensiz işlem açıklaması kapanmadı. Metinden sonra ']' koyun."; }
+    eğer metin_esit(k, "P260") { ver "Satır içi komut bloğu başlamadı. Başına '{' koyun."; }
+    eğer metin_esit(k, "P261") { ver "Mimari adı eksik. 'mimari:' sonrasına arm64 veya x86_64 yazın."; }
+    eğer metin_esit(k, "P262") { ver "Satır içi komut bölümünde ayraç eksik. Bölüm adından sonra ':' koyun."; }
+    eğer metin_esit(k, "P263") { ver "Satır içi komutta metin eksik. Metni çift tırnak içine alın."; }
+    eğer metin_esit(k, "P264") { ver "Satır içi komutta parantez eksik. Bölüm adından sonra '(' koyun."; }
+    eğer metin_esit(k, "P266") { ver "Satır içi komutun mimarisi eksik. 'mimari:' ile hedefi belirtin."; }
+    eğer metin_esit(k, "P267") { ver "Satır içi komutun şablonu eksik. 'şablon:' ile komut metnini belirtin."; }
+    eğer metin_esit(k, "P268") { ver "Çevrim sayısı geçersiz. 'çevrim:' sonrasına negatif olmayan bir tamsayı yazın."; }
+    eğer metin_esit(k, "P269") { ver "Çıktının hedefi eksik. Değişken adından önce '&' koyun."; }
+    eğer metin_esit(k, "P310") { ver "'seçimlik' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
+    eğer metin_esit(k, "P311") { ver "'seçimlik' tipi kapanmadı. Sonuna '>' koyun."; }
+    eğer metin_esit(k, "P312") { ver "'sonuç' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
+    eğer metin_esit(k, "P313") { ver "Sonuç tipinin ayracı eksik. Değer ve hata tipleri arasına ',' koyun."; }
+    eğer metin_esit(k, "P314") { ver "'sonuç' tipi kapanmadı. Sonuna '>' koyun."; }
+    eğer metin_esit(k, "P315") { ver "İşlev tipinin parametre listesi başlamadı. 'işlev' sonrasına '(' koyun."; }
+    eğer metin_esit(k, "P316") { ver "İşlev tipinin parametre listesi kapanmadı. Tiplerden sonra ')' koyun."; }
+    eğer metin_esit(k, "P317") { ver "İşlev tipinin dönüş oku eksik. Dönüş tipinden önce '->' yazın."; }
+    eğer metin_esit(k, "P318") { ver "Tip argümanı listesi boş. Açılı ayraçlara en az bir tip yazın."; }
+    eğer metin_esit(k, "P318b") { ver "Dizi için tip sayısı yanlış. Dizi<T> içinde tek bir tip belirtin."; }
+    eğer metin_esit(k, "P319") { ver "Tip argümanları kapanmadı. Listeyi '>' ile bitirin."; }
+    eğer metin_esit(k, "P330") { ver "'tekkez' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
+    eğer metin_esit(k, "P331") { ver "'tekkez' tipi kapanmadı. Sonuna '>' koyun."; }
+    eğer metin_esit(k, "P340") { ver "'sabitsüre' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
+    eğer metin_esit(k, "P341") { ver "'sabitsüre' tipi kapanmadı. Sonuna '>' koyun."; }
+    eğer metin_esit(k, "P350") { ver "'yetki' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
+    eğer metin_esit(k, "P351") { ver "'yetki' tipi kapanmadı. Sonuna '>' koyun."; }
+    eğer metin_esit(k, "P352") { ver "'vektör' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
+    eğer metin_esit(k, "P353") { ver "Vektörün şerit sayısı ayrılmamış. Tip ile sayı arasına ',' koyun."; }
+    eğer metin_esit(k, "P354") { ver "Vektörün şerit sayısı geçersiz. İkinci argümana doğrudan bir tamsayı yazın."; }
+    eğer metin_esit(k, "P355") { ver "'vektör' tipi kapanmadı. Sonuna '>' koyun."; }
+    eğer metin_esit(k, "P360") { ver "'görev' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
+    eğer metin_esit(k, "P361") { ver "'görev' tipi kapanmadı. Sonuna '>' koyun."; }
+    eğer metin_esit(k, "P362") { ver "'kanal' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun."; }
+    eğer metin_esit(k, "P363") { ver "'kanal' tipi kapanmadı. Sonuna '>' koyun."; }
+    eğer metin_esit(k, "RT001") { ver "Gerçek zamanlı işlev bellek ayırıyor. Belleği önceden ayırıp işleve verin."; }
+    eğer metin_esit(k, "RT002") { ver "Gerçek zamanlı döngünün sınırı belirsiz. Yineleme sayısına sabit bir üst sınır koyun."; }
+    eğer metin_esit(k, "RT003") { ver "Gerçek zamanlı çağrı kendine dönüyor. Özyinelemeyi sınırlı bir döngüyle değiştirin."; }
+    eğer metin_esit(k, "RT004") { ver "Çağrılan işlev gerçek zamanlı değil. Süresi sınırlı bir gerçek zamanlı işlev çağırın."; }
+    eğer metin_esit(k, "RT005") { ver "Çağrının süresi hesaplanamıyor. Çağrı hedefini ve süre sınırlarını denetleyin."; }
+    eğer metin_esit(k, "RT006") { ver "'gerçekzamanlı' iki kez yazılmış. Birini kaldırın."; }
+    eğer metin_esit(k, "RT007") { ver "Satır içi komutun süresi eksik. 'çevrim:' ile üst sınırı belirtin."; }
+    eğer metin_esit(k, "T001") { ver "Tipler uyuşmuyor. Değerin tipini denetleyin."; }
+    eğer metin_esit(k, "T002") { ver "Ad bu kapsamda tanımlı değil. Yazımı denetleyin veya adı içe aktarın."; }
+    eğer metin_esit(k, "T003") { ver "İşlem sayı gerektiriyor. Tamsayı veya kesirli bir değer kullanın."; }
+    eğer metin_esit(k, "T004") { ver "Mantıksal değer bekleniyor. Doğru ya da yanlış üreten bir ifade yazın."; }
+    eğer metin_esit(k, "T005") { ver "Dizi indisi tamsayı değil. İndis olarak bir tamsayı kullanın."; }
+    eğer metin_esit(k, "T006") { ver "Bu değer çağrılamıyor. Parantezden önce bir işlev adı veya kapanış kullanın."; }
     eğer metin_esit(k, "T007") { ver "Bu alıcıda alana erişilemiyor. Alıcının tipini denetleyin."; }
-    eğer metin_esit(k, "T008") { ver "indeksleme dizi tipi gerek"; }
-    eğer metin_esit(k, "T009") { ver "alan bulunamadi"; }
-    eğer metin_esit(k, "T010") { ver "cagri arguman sayisi uyumsuz"; }
-    eğer metin_esit(k, "T011") { ver "bilinmeyen tip"; }
-    eğer metin_esit(k, "T048") { ver "tip argumani sayisi bildirimle uyusmuyor"; }
-    eğer metin_esit(k, "T012") { ver "yapi alanlarinin hepsi verilmeli"; }
-    eğer metin_esit(k, "T013") { ver "dizi elemanlari farkli tipte"; }
-    eğer metin_esit(k, "T014") { ver "tip cikarsanamaz (tip belirtin)"; }
-    eğer metin_esit(k, "G42") { ver "generic uygula icinde kendi tip parametresi olan metot desteklenmiyor"; }
-    eğer metin_esit(k, "T015") { ver "lambda parametre tip annotasyonu gerek"; }
-    eğer metin_esit(k, "T016") { ver "modul bulunamadi"; }
-    eğer metin_esit(k, "T017") { ver "yapida bilinmeyen alan"; }
-    eğer metin_esit(k, "T020") { ver "ver tipi islev donus tipi ile uyumsuz"; }
-    eğer metin_esit(k, "T021") { ver "kosul mantiksal olmali"; }
-    eğer metin_esit(k, "T022") { ver "gecersiz atama hedefi (yazilabilir bir ad, alan ya da eleman gerekir)"; }
-    eğer metin_esit(k, "T023") { ver "ver islev govdesi disinda"; }
-    eğer metin_esit(k, "T024") { ver "ad cakismasi"; }
-    eğer metin_esit(k, "T026") { ver "tip tanimi cakismasi"; }
-    eğer metin_esit(k, "T027") { ver "icin koleksiyonu Dizi<T> olmali"; }
-    eğer metin_esit(k, "T028") { ver "bit ve kaydirma islecleri tamsayi ister"; }
-    eğer metin_esit(k, "T030") { ver "tip argumani bound'u karsilamiyor (uygula bildirimi yok)"; }
-    eğer metin_esit(k, "T031") { ver "bilinmeyen ozellik (bound olarak)"; }
-    eğer metin_esit(k, "T040") { ver "Modül yüklenemedi"; }
-    eğer metin_esit(k, "T041") { ver "modul uyesi 'genel' degil"; }
-    eğer metin_esit(k, "T042") { ver "belirsiz ad: birden cok secili import ayni adi getirdi (nitelikli erisim kullanin: modul::ad)"; }
-    eğer metin_esit(k, "T043") { ver "sayi literali hedef tipe sigmiyor"; }
-    eğer metin_esit(k, "T044") { ver "turbofish tip argumani sayisi islevin generic parametre sayisiyla uyumsuz"; }
-    eğer metin_esit(k, "T045") { ver "alan disariya kapali (genel degil)"; }
-    eğer metin_esit(k, "T047") { ver "donus tipi olan islevin sonuna 'ver' olmadan ulasilabiliyor"; }
-    eğer metin_esit(k, "T049") { ver "uygula ozelligin imzasina uymuyor (eksik ya da fazla metot, farkli alici, parametre, donus)"; }
-    eğer metin_esit(k, "T050") { ver "tip kendini sonsuz kez iceriyor: boyu (arada Dizi<..> ya da & olmali) ya da gereken generic ornek sayisi sinirsiz"; }
-    eğer metin_esit(k, "T051") { ver "İçe aktarma giriş dosyasına dönüyor. Ortak tanımları ayrı bir modüle taşıyın"; }
-    eğer metin_esit(k, "T052") { ver "cesit en cok 256 varyant bildirebilir"; }
-    eğer metin_esit(k, "T053") { ver "bu tipin degerleri == ve != ile karsilastirilamaz"; }
-    eğer metin_esit(k, "T046") { ver "kullan: ayni modul yolu iki ayri dosyaya cozuluyor"; }
-    eğer metin_esit(k, "V001") { ver "vektor elemani sayisal ya da mantiksal olmali"; }
-    eğer metin_esit(k, "V002") { ver "vektor<T, N> tipinde N {2,4,8,16,32,64} setinde olmali"; }
-    eğer metin_esit(k, "V003") { ver "vektor operandlarinin tipi ve lane sayisi esit olmali"; }
-    eğer metin_esit(k, "V004") { ver "vektor ile skaler karma operasyon V1'de yasak — vektor_doldur(s) ile explicit broadcast kullan"; }
-    eğer metin_esit(k, "V005") { ver "kesirli vektor uzerinde % yasak (FP modulo undefined)"; }
-    eğer metin_esit(k, "V006") { ver "kesirli vektor uzerinde bit operatoru yasak"; }
-    eğer metin_esit(k, "V009") { ver "vektor indirgeme cagrisi gecersiz"; }
-    eğer metin_esit(k, "V011") { ver "vektor_yukle serit sayisini baglamdan alir: hedefin tipi vektor<T, N> olarak yazili olmali"; }
-    eğer metin_esit(k, "V010") { ver "vektor_sec maske ve iki esit vektor ister"; }
-    eğer metin_esit(k, "V020") { ver "vektor cagrisi argumanlari gecersiz"; }
+    eğer metin_esit(k, "T008") { ver "Bu değerin indisi yok. Köşeli parantezin soluna bir dizi yazın."; }
+    eğer metin_esit(k, "T009") { ver "Alan bulunamadı. Alan adını ve yapının tanımını denetleyin."; }
+    eğer metin_esit(k, "T010") { ver "Argüman sayısı yanlış. Çağrıdaki değerleri parametrelerle eşleştirin."; }
+    eğer metin_esit(k, "T011") { ver "Tip bulunamadı. Tipin adını ve içe aktarma yolunu denetleyin."; }
+    eğer metin_esit(k, "T048") { ver "Tip argümanı sayısı yanlış. Bildirimdeki her tip parametresi için bir tip yazın."; }
+    eğer metin_esit(k, "T012") { ver "Yapıda eksik alan var. Her alana bir değer verin."; }
+    eğer metin_esit(k, "T013") { ver "Dizide farklı tipte öğeler var. Bütün öğeler için aynı tipi kullanın."; }
+    eğer metin_esit(k, "T014") { ver "Tip belirlenemedi. Değişken adından sonra iki nokta ve tip yazın."; }
+    eğer metin_esit(k, "G42") { ver "Tip parametreli uygulamada yöntem kendi tip parametresini alamaz. Tip parametresini uygulamada tanımlayın."; }
+    eğer metin_esit(k, "T015") { ver "Kapanış parametresinin tipi eksik. Parametreyi x: tam32 gibi yazın."; }
+    eğer metin_esit(k, "T016") { ver "Modül bulunamadı. Modülün adını ve dosya yolunu denetleyin."; }
+    eğer metin_esit(k, "T017") { ver "Bu alan yapıda tanımlı değil. Yapı tanımındaki bir alan adını kullanın."; }
+    eğer metin_esit(k, "T020") { ver "Döndürülen değer işlevin dönüş tipine uymuyor. 'ver' ile bildirilen tipte bir değer döndürün."; }
+    eğer metin_esit(k, "T021") { ver "Koşul mantıksal değil. Doğru ya da yanlış üreten bir karşılaştırma yazın."; }
+    eğer metin_esit(k, "T022") { ver "Atama hedefi yazılabilir değil. Bir değişken, değiştirilebilir alan veya dizi öğesi seçin."; }
+    eğer metin_esit(k, "T023") { ver "Dönüş deyimi işlev dışında. 'ver' deyimini işlevin içine taşıyın."; }
+    eğer metin_esit(k, "T024") { ver "Bu ad zaten kullanılıyor. Bildirimlerden birinin adını değiştirin."; }
+    eğer metin_esit(k, "T026") { ver "Bu tip adı daha önce tanımlanmış. Tipe başka bir ad verin."; }
+    eğer metin_esit(k, "T027") { ver "Döngünün kaynağı dizi değil. 'için' döngüsüne Dizi<T> tipinde bir değer verin."; }
+    eğer metin_esit(k, "T028") { ver "Bit işlemi tamsayı gerektiriyor. İşlecin yanında tamsayı kullanın."; }
+    eğer metin_esit(k, "T030") { ver "Tip gereken özelliği sağlamıyor. Tip için özelliği 'uygula' ile tanımlayın."; }
+    eğer metin_esit(k, "T031") { ver "Özellik bulunamadı. Sınırdaki adı ve kapsamını denetleyin."; }
+    eğer metin_esit(k, "T040") { ver "Modül yüklenemedi. İçe aktarma yolunu ve dosyayı denetleyin."; }
+    eğer metin_esit(k, "T041") { ver "Bu ad modül dışına kapalı. Modülün 'genel' olarak sunduğu bir ad kullanın."; }
+    eğer metin_esit(k, "T042") { ver "Aynı ad birden çok modülden geliyor. Modülü modül::ad biçiminde belirtin."; }
+    eğer metin_esit(k, "T043") { ver "Sayı hedef tipe sığmıyor. Daha geniş bir tip veya daha küçük bir sayı kullanın."; }
+    eğer metin_esit(k, "T044") { ver "Çağrıdaki tip sayısı yanlış. '::<T>' içindeki tipleri işlevin tip parametreleriyle eşleştirin."; }
+    eğer metin_esit(k, "T045") { ver "Alan dışarıya kapalı. Yapının sunduğu bir yöntem veya genel alan kullanın."; }
+    eğer metin_esit(k, "T047") { ver "İşlev değer döndürmeden bitebiliyor. Her çıkış yoluna 'ver' ekleyin."; }
+    eğer metin_esit(k, "T049") { ver "Yöntem özelliğin imzasına uymuyor. Alıcıyı, parametreleri ve dönüş tipini denetleyin."; }
+    eğer metin_esit(k, "T050") { ver "Tip kendi içinde sınırsız büyüyor. Araya Dizi<T> veya başvuru koyun."; }
+    eğer metin_esit(k, "T051") { ver "İçe aktarma giriş dosyasına dönüyor. Ortak tanımları ayrı bir modüle taşıyın."; }
+    eğer metin_esit(k, "T052") { ver "Çeşitte 256'dan fazla varyant var. Varyantları birden çok çeşide ayırın."; }
+    eğer metin_esit(k, "T053") { ver "Bu tipte eşitlik karşılaştırması yapılamıyor. Karşılaştırılabilir bir öğe seçin."; }
+    eğer metin_esit(k, "T046") { ver "Aynı modül yolu iki dosyayı gösteriyor. Dosyalardan birinin adını değiştirin."; }
+    eğer metin_esit(k, "V001") { ver "Vektör şeridinin tipi geçersiz. Sayısal veya mantıksal bir tip seçin."; }
+    eğer metin_esit(k, "V002") { ver "Vektörün şerit sayısı geçersiz. 2, 4, 8, 16, 32 veya 64 şerit seçin."; }
+    eğer metin_esit(k, "V003") { ver "Vektörler uyuşmuyor. Şerit tiplerini ve sayılarını eşitleyin."; }
+    eğer metin_esit(k, "V004") { ver "Tek bir değer vektörle birlikte kullanılamaz. Değeri vektor_doldur ile şeritlere yayın."; }
+    eğer metin_esit(k, "V005") { ver "Kesirli vektörlerde kalan işlemi tanımsız. '%' için tamsayı şeritler kullanın."; }
+    eğer metin_esit(k, "V006") { ver "Kesirli vektörlerde bit işlemi tanımsız. Tamsayı şeritler kullanın."; }
+    eğer metin_esit(k, "V009") { ver "İndirgeme işlemi vektör bekliyor. Çağrıya tek bir vektör verin."; }
+    eğer metin_esit(k, "V011") { ver "Yüklenecek şerit sayısı belirsiz. Hedef değişkenin tipini vektör<T, N> biçiminde yazın."; }
+    eğer metin_esit(k, "V010") { ver "Seçim maskesi geçersiz. İlk argümana mantıksal şeritli bir vektör verin."; }
+    eğer metin_esit(k, "V020") { ver "Şerit işlemi vektör bekliyor. İlk argümana bir vektör verin."; }
     ver "";
+}
+// Ekler tanı sırasıyla yazılır. Aynı dizindeki ilk eki bul.
+işlev tani_ek_bas(p: &değişken Ayr, i: tam32) -> tam32 {
+    değişken alt: tam32 = 0;
+    değişken ust: tam32 = dizi_boyut(p.ek_i);
+    iken alt < ust {
+        değişken orta: tam32 = alt + (ust - alt) / 2;
+        eğer dizi_al(p.ek_i, orta) < i { alt = orta + 1; }
+        değilse { ust = orta; }
+    }
+    ver alt;
 }
 // Listenin `i`. tanısının iletisi: kodun cümlesi ve varsa anılan ad (`P046 .. : uygula`, `T045 .. : Ortam.adlar`).
 işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
+    eğer metin_baslar(kod, "P") {
+        değişken h: tam32 = 0;
+        iken h < dizi_boyut(p.ek_i) {
+            eğer dizi_al(p.ek_i, h) == i {
+                değişken sozcuk: metin = dizi_al(p.ek_ad, h);
+                eğer metin_uzunluk(sozcuk) > 160 { ver tani_metni(kod); }
+                eğer metin_esit(kod, "P046") { ver metin_agac_birlestir(["'", sozcuk, "' sözcüğü ayrılmıştır. Başka bir ad seçin."]); }
+                ver sozcuk;
+            }
+            h = h + 1;
+        }
+        ver tani_metni(kod);
+    }
     eğer metin_esit(kod, "T001") {
-        değişken j: tam32 = 0;
-        iken j < dizi_boyut(p.ek_i) {
+        değişken j: tam32 = tani_ek_bas(p, i);
+        eğer j < dizi_boyut(p.ek_i) {
             eğer dizi_al(p.ek_i, j) == i {
                 değişken ek: metin = dizi_al(p.ek_ad, j);
-                eğer metin_icerir(ek, "?") == yanlış { ver metin_birlestir("Tipler uyuşmuyor: ", ek); }
+                eğer (metin_icerir(ek, "?") == yanlış) ve (metin_uzunluk(ek) <= 105) { ver metin_agac_birlestir(["Tipler uyuşmuyor: ", ek, ". Değerin tipini düzeltin."]); }
             }
-            j = j + 1;
         }
         ver "Tipler uyuşmuyor. Değerin tipini denetleyin.";
     }
-    değişken k: tam32 = 0;
-    iken k < dizi_boyut(p.ek_i) {
+    değişken k: tam32 = tani_ek_bas(p, i);
+    eğer k < dizi_boyut(p.ek_i) {
         eğer dizi_al(p.ek_i, k) == i {
+            eğer metin_baslar(kod, "V") veya metin_baslar(kod, "MM") veya metin_baslar(kod, "AS") {
+                ver dizi_al(p.ek_ad, k);
+            }
             eğer metin_uzunluk(dizi_al(p.ek_ad, k)) == 0 { ver tani_metni(kod); }   // L013'ün devam baytı
-            eğer metin_esit(kod, "T031") { ver metin_birlestir("Özellik bulunamadı. Sınırdaki adı ve kapsamını denetleyin: ", dizi_al(p.ek_ad, k)); }
+            değişken ayrinti: metin = dizi_al(p.ek_ad, k);
+            eğer metin_baslar(kod, "T") veya metin_baslar(kod, "E") veya metin_baslar(kod, "M0") {
+                eğer metin_uzunluk(ayrinti) > 105 { ver tani_metni(kod); }
+                eğer metin_esit(kod, "T031") { ver metin_agac_birlestir([ayrinti, " özelliği bulunamadı. Adı ve kapsamı denetleyin."]); }
+                eğer metin_esit(kod, "T040") { ver metin_birlestir("Modül yüklenemedi: ", ayrinti); }
+                eğer metin_esit(kod, "T045") { ver metin_agac_birlestir([ayrinti, " dışarıya kapalı. Genel bir alan kullanın."]); }
+                eğer metin_esit(kod, "T047") { ver metin_agac_birlestir([ayrinti, " değer döndürmeden bitebiliyor. Her yola 'ver' ekleyin."]); }
+                eğer metin_esit(kod, "T051") { ver metin_agac_birlestir(["İçe aktarma giriş dosyasına dönüyor: ", ayrinti, ". Ortak kodu ayırın."]); }
+                eğer metin_esit(kod, "T053") { ver metin_birlestir("Eşitlik tanımsız: ", ayrinti); }
+                eğer metin_esit(kod, "T003") { ver metin_birlestir(ayrinti, ". Sayısal bir tip kullanın."); }
+                eğer metin_esit(kod, "T043") { ver metin_birlestir(ayrinti, ". Daha geniş bir tip seçin."); }
+                eğer metin_esit(kod, "T028") ve metin_baslar(ayrinti, "'") { ver metin_birlestir(ayrinti, ". Tamsayı kullanın."); }
+                ver ayrinti;
+            }
             eğer metin_esit(kod, "P010") veya metin_esit(kod, "P051") veya metin_esit(kod, "P220")
               veya metin_esit(kod, "P319") veya metin_esit(kod, "T007") { ver dizi_al(p.ek_ad, k); }
+            eğer metin_esit(kod, "L013") { ver metin_birlestir("Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin: ", dizi_al(p.ek_ad, k)); }
+            eğer metin_esit(kod, "RT004") veya metin_baslar(kod, "L") veya metin_baslar(kod, "CP") veya metin_baslar(kod, "CT")
+              veya metin_baslar(kod, "BL") veya metin_baslar(kod, "DRF") { ver dizi_al(p.ek_ad, k); }
             ver metin_birlestir(tani_metni(kod), metin_birlestir(": ", dizi_al(p.ek_ad, k)));
         }
-        k = k + 1;
     }
     ver tani_metni(kod);
 }
@@ -19426,7 +19490,8 @@ işlev tani_ek(p: &değişken Ayr, s: metin) -> tam32 {
 // `mp`nin `i`. tanısı `p.th_*`a taşınırken adı da taşınır.
 işlev tani_ek_tasi(p: &değişken Ayr, mp: &değişken Ayr, i: tam32) -> tam32 {
     değişken k: tam32 = 0;
-    iken k < dizi_boyut(mp.ek_i) {
+    k = tani_ek_bas(mp, i);
+    iken (k < dizi_boyut(mp.ek_i)) ve (dizi_al(mp.ek_i, k) == i) {
         eğer dizi_al(mp.ek_i, k) == i { dizi_ekle(p.ek_i, dizi_boyut(p.th_kod)); dizi_ekle(p.ek_ad, dizi_al(mp.ek_ad, k)); }
         k = k + 1;
     }
@@ -19994,6 +20059,11 @@ işlev builtin_ekle(p: &değişken Ayr) -> tam32 {
 işlev tani_sade(ad: metin) -> metin {
     değişken s: metin = ad;
     değişken i: tam32 = 0;
+    // Yalnız ASCII içeren bir adda dönüştürülecek Türkçe harf yok.
+    değişken uzunluk: tam32 = metin_uzunluk(ad);
+    iken (i < uzunluk) ve (bayt(ad, i) < 128) { i = i + 1; }
+    eğer i == uzunluk { ver ad; }
+    i = 0;
     iken i < 12 {
         s = metin_yer_degistir(s, metin_kes("ışğüöçİŞĞÜÖÇ", i * 2, 2), metin_kes("isguocISGUOC", i, 1));
         i = i + 1;
@@ -20043,7 +20113,7 @@ işlev tani_yakin_ad(p: &değişken Ayr, nm: metin, cagri: mantıksal) -> tam32 
     }
     eğer metin_uzunluk(aday) > 0 {
         dizi_ekle(p.ek_i, dizi_boyut(p.th_kod) - 1);
-        dizi_ekle(p.ek_ad, metin_agac_birlestir([nm, kod_metin(10), "  `", aday, "` mi demek istediniz?"]));
+        dizi_ekle(p.ek_ad, metin_agac_birlestir(["Ad bu kapsamda tanımlı değil: ", nm, kod_metin(10), "  `", aday, "` mi demek istediniz?"]));
     }
     ver 0;
 }
@@ -20250,6 +20320,7 @@ işlev arite_arg_kontrol(p: &değişken Ayr, idx: tam32, fad: metin, cad: metin)
     değişken ps: tam32 = fn_psay_bul(p, fad);
             // kullanıcı işlevi → arite bilinir
     eğer (hc - 1) != ps {             // çocuk[0]=hedef → arg sayısı = hc-1
+        tani_ek(p, metin_agac_birlestir([yazilan_ad(fad), " için argüman sayısı yanlış. ", tam64_str(ps olarak tam64), " değer verin."]));
         dizi_ekle(p.th_kod, "T010");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
         dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
@@ -20276,7 +20347,7 @@ işlev arite_arg_kontrol(p: &değişken Ayr, idx: tam32, fad: metin, cad: metin)
         iken tj < dizi_al(p.tf_say, tfk2) {
             değişken tfn: tam32 = dizi_al(p.tf_tip, dizi_al(p.tf_bas, tfk2) + tj);
             kontrol_dugum(p, tfn);
-            eğer tip_node_lin_ic(p, tfn) { sekil_hata(p, tfn, "LR002"); }   // [D-1027]
+            eğer tip_node_lin_ic(p, tfn) { tani_ek(p, "Tip argümanı lineer değer içeriyor. Değeri ayrı tutup doğrudan tüketin."); sekil_hata(p, tfn, "LR002"); }   // [D-1027]
             eğer (p.gz_iz > 0) ve (tj < dizi_al(p.fg_gs, tfg)) {   // [D-1029]
                 goz_bagla(p, idx, goz_ad(p, fad, yanlış, dizi_al(p.gp_ad, dizi_al(p.fg_gb, tfg) + tj)), tam_tip(p, tfn));
             }
@@ -21176,7 +21247,7 @@ işlev lin_gecici(p: &değişken Ayr, n: tam32) -> tam32 {
     değişken k: tam32 = dizi_al(p.a_tk, n);
     eğer ((k == TK_CAGRI) veya (k == TK_YAPI_OLUSTUR) veya (k == TK_KULLAN_IFADE)) == yanlış { ver 0; }
     değişken t: metin = tam_ifade(p, n);
-    eğer (p.tuk_kapali == 0) ve tam_lin(p, t) { sekil_hata(p, n, lin_kod_t(t, "L001")); }
+    eğer (p.tuk_kapali == 0) ve tam_lin(p, t) { sekil_hata(p, n, lin_kod_t(p, t, "L001")); }
     ver 0;
 }
 işlev metot_arg_kontrol(p: &değişken Ayr, idx: tam32, key: metin) -> tam32 {
@@ -21186,6 +21257,7 @@ işlev metot_arg_kontrol(p: &değişken Ayr, idx: tam32, key: metin) -> tam32 {
     eğer metot_kendinli_mi(p, key) { ofs = 1; }
     değişken ps: tam32 = fn_psay_bul(p, key) - ofs;
     eğer (hc - 1) != ps {
+        tani_ek(p, metin_agac_birlestir([yazilan_ad(key), " için argüman sayısı yanlış. ", tam64_str(ps olarak tam64), " değer verin."]));
         dizi_ekle(p.th_kod, "T010");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
         dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
@@ -21839,6 +21911,14 @@ işlev vek_hata(p: &değişken Ayr, idx: tam32, yer: tam32, kod: metin) -> mant�
     sekil_hata(p, yer, kod);
     ver doğru;
 }
+
+// İçteki argümanlar kendi tanılarını üretebilir. Açıklama en son eklenen tanıya aittir.
+işlev vek_ileti(p: &değişken Ayr, idx: tam32, yer: tam32, kod: metin, ileti: metin) -> mantıksal {
+    değişken r: mantıksal = vek_hata(p, idx, yer, kod);
+    dizi_ekle(p.ek_i, dizi_boyut(p.th_kod) - 1);
+    dizi_ekle(p.ek_ad, ileti);
+    ver r;
+}
 // [D-998] `dizi_*` yerleşiklerinin aritesi (C T010, konum: çağrı). Yerel aynı adlı bağlama T024 alır (D-788).
 // [D-998] Üst düzey `sabit`in bildirilen tipi. Aynı ad iki kez kayıtlıysa (iki modül) belirsiz → "?".
 işlev sabit_tipi(p: &değişken Ayr, ad: metin) -> metin {
@@ -21952,7 +22032,7 @@ işlev dizi_arite_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantık
         eğer b == 0 { ver yanlış; }
         eğer metin_esit(fad, "dizi_olustur") veya metin_esit(fad, "dizi_kapasite_ayarla") {   // [D-1019] kapasite tamsayıdır
             değişken kpn: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + b);
-            eğer tamsayi_olamaz(p, kpn) { kontrol_dugum(p, kpn); sekil_hata(p, kpn, "T028"); ver doğru; }
+            eğer tamsayi_olamaz(p, kpn) { kontrol_dugum(p, kpn); tani_ek(p, "Dizi kapasitesi tamsayı değil. Kapasiteyi tam32 olarak verin."); sekil_hata(p, kpn, "T028"); ver doğru; }
             eğer baska_genislik_mi(p, kpn) { kontrol_dugum(p, kpn); sekil_hata(p, kpn, "T001"); ver doğru; }
             eğer b == 1 { ver yanlış; }
         }
@@ -21981,7 +22061,7 @@ işlev dizi_arite_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantık
             değişken ixt: metin = ifade_tip(p, ixn, "tam32");
             eğer (bilinen_tip_mi(ixt) ve (tamsayi_mi(ixt) == yanlış)) veya kesin_deger_degil(p, ixn) {   // C T028
                 kontrol_dugum(p, a0); kontrol_dugum(p, ixn);
-                sekil_hata(p, ixn, "T028");
+                tani_ek(p, "Dizi indisi tamsayı değil. Çağrının ikinci argümanına tam32 verin."); sekil_hata(p, ixn, "T028");
                 ver doğru;
             }
             goz_isle(p, ixn);   // [D-1029]
@@ -22062,7 +22142,7 @@ işlev vek_tam_tip(p: &değişken Ayr, a: tam32) -> metin {
 }
 // Şerit ya da dizi indisi tam32 olmalı.
 işlev vek_indis_hatali(p: &değişken Ayr, idx: tam32, a: tam32) -> mantıksal {
-    eğer tamsayi_olamaz(p, a) { ver vek_hata(p, idx, a, "V020"); }
+    eğer tamsayi_olamaz(p, a) { ver vek_ileti(p, idx, a, "V020", "Vektör indisi tamsayı değil. İndis için tam32 kullanın."); }
     eğer baska_genislik_mi(p, a) { ver vek_hata(p, idx, a, "T001"); }
     ver yanlış;
 }
@@ -22071,14 +22151,14 @@ işlev vek_bilinmeyen(p: &değişken Ayr, idx: tam32, a: tam32) -> mantıksal {
     değişken th: tam32 = dizi_boyut(p.th_kod);
     değişken i: tam32 = 1;
     iken i < dizi_al(p.a_cs, idx) { kontrol_dugum(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + i)); i = i + 1; }
-    eğer dizi_boyut(p.th_kod) == th { sekil_hata(p, a, "V020"); }
+    eğer dizi_boyut(p.th_kod) == th { tani_ek(p, "Vektör aktarımında tip belirsiz. Dizinin veya vektörün tipini yazın."); sekil_hata(p, a, "V020"); }
     ver doğru;
 }
 işlev vek_dizi_kontrol(p: &değişken Ayr, idx: tam32, sakla: mantıksal) -> mantıksal {
     değişken cb: tam32 = dizi_al(p.a_cb, idx);
     değişken a0: tam32 = dizi_al(p.cocuk, cb + 1);
     değişken e: metin = vek_dizi_elemani(p, a0);
-    eğer metin_uzunluk(e) == 0 { ver vek_hata(p, idx, a0, "V020"); }
+    eğer metin_uzunluk(e) == 0 { ver vek_ileti(p, idx, a0, "V020", "Vektör aktarımı için dizi eksik. İlk argümana bir dizi verin."); }
     eğer metin_baslar(e, "?") { ver vek_bilinmeyen(p, idx, a0); }
     eğer (vek_eleman_uygun_mu(e) veya metin_baslar(e, "%")) == yanlış { ver vek_hata(p, idx, a0, "V001"); }
     eğer vek_indis_hatali(p, idx, dizi_al(p.cocuk, cb + 2)) { ver doğru; }
@@ -22088,7 +22168,7 @@ işlev vek_dizi_kontrol(p: &değişken Ayr, idx: tam32, sakla: mantıksal) -> ma
         yer = dizi_al(p.cocuk, cb + 3);
         t = vek_tam_tip(p, yer);
         eğer metin_baslar(t, "?") { ver vek_bilinmeyen(p, idx, yer); }
-        eğer vek_mi(t) == yanlış { ver vek_hata(p, idx, yer, "V020"); }
+        eğer vek_mi(t) == yanlış { ver vek_ileti(p, idx, yer, "V020", "Saklanacak değer vektör değil. Üçüncü argümana bir vektör verin."); }
     } değilse {
         eğer metin_esit(t, "!") { ver yanlış; }
         eğer metin_baslar(t, "?") veya metin_baslar(t, "vektör<?") { ver vek_hata(p, idx, idx, "V011"); }
@@ -22109,7 +22189,7 @@ işlev vek_cagri_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıks
     eğer metin_esit(fad, "vektor_sec") { bek = 3; akod = "V010"; }
     eğer metin_esit(fad, "vektor_yukle") { bek = 2; akod = "V020"; }
     eğer metin_esit(fad, "vektor_sakla") veya metin_esit(fad, "vektor_eleman_yerlestir") { bek = 3; akod = "V020"; }
-    eğer n != bek { sekil_hata(p, idx, akod); ver doğru; }
+    eğer n != bek { tani_ek(p, metin_agac_birlestir([fad, " için argüman sayısı yanlış. ", tam64_str(bek olarak tam64), " değer verin."])); sekil_hata(p, idx, akod); ver doğru; }
     eğer metin_esit(fad, "vektor_yukle") veya metin_esit(fad, "vektor_sakla") { ver vek_dizi_kontrol(p, idx, bek == 3); }
     değişken a0: tam32 = dizi_al(p.cocuk, cb + 1);
     değişken t0: metin = ifade_tip(p, a0, "?");
@@ -22134,8 +22214,8 @@ işlev vek_cagri_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıks
         eğer b0 == yanlış { ver yanlış; }
         eğer vek_mi(t0) == yanlış { ver vek_hata(p, idx, idx, "V009"); }
         değişken mask: mantıksal = metin_esit(fad, "vektor_ve_azalt") veya metin_esit(fad, "vektor_veya_azalt");
-        eğer mask ve (metin_esit(vek_ic(t0), "mantıksal") == yanlış) { ver vek_hata(p, idx, idx, "V009"); }
-        eğer (mask == yanlış) ve (sayisal_mi(vek_ic(t0)) == yanlış) { ver vek_hata(p, idx, idx, "V009"); }
+        eğer mask ve (metin_esit(vek_ic(t0), "mantıksal") == yanlış) { ver vek_ileti(p, idx, idx, "V009", "İndirgeme mantıksal şerit bekliyor. Mantıksal bir vektör verin."); }
+        eğer (mask == yanlış) ve (sayisal_mi(vek_ic(t0)) == yanlış) { ver vek_ileti(p, idx, idx, "V009", "İndirgeme sayı bekliyor. Sayısal şeritli bir vektör verin."); }
         ver yanlış;
     }
     değişken t1: metin = ifade_tip(p, dizi_al(p.cocuk, cb + 2), "?");
@@ -22148,8 +22228,8 @@ işlev vek_cagri_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıks
     eğer bilinen_tip_mi(t2) == yanlış { ver yanlış; }
     eğer vek_mi(t0) == yanlış { ver vek_hata(p, idx, idx, "V010"); }
     eğer metin_esit(vek_ic(t0), "mantıksal") == yanlış { ver vek_hata(p, idx, idx, "V010"); }
-    eğer (vek_mi(t1) ve metin_esit(t1, t2)) == yanlış { ver vek_hata(p, idx, idx, "V010"); }
-    eğer metin_esit(tvek_lane(t0), tvek_lane(t1)) == yanlış { ver vek_hata(p, idx, idx, "V010"); }
+    eğer (vek_mi(t1) ve metin_esit(t1, t2)) == yanlış { ver vek_ileti(p, idx, idx, "V010", "Seçilecek vektörler uyuşmuyor. Aynı tipte iki vektör verin."); }
+    eğer metin_esit(tvek_lane(t0), tvek_lane(t1)) == yanlış { ver vek_ileti(p, idx, idx, "V010", "Maske ve vektörlerin boyu farklı. Şerit sayılarını eşitleyin."); }
     ver yanlış;
 }
 // [D-941] G53: `&K` / `&değişken K` / `*K` içindeki KULLANICI YAPISI. D-378 muhafazakârlığı generic `T` için
@@ -23135,7 +23215,7 @@ işlev lam_donus_yaz(p: &değişken Ayr, lam: tam32, t: metin, tam: metin) -> ta
     eğer lam < 0 { ver 0; }
     eğer dzt_ilk(&değişken p.lmd_x, p.lamd_n, lam) >= 0 { ver 0; }   // C: ilk `ver` kazanır
     dizi_ekle(p.lamd_n, lam); dizi_ekle(p.lamd_t, t); dizi_ekle(p.lamd_tam, tam); dizi_ekle(p.lamd_e, ""); dizi_ekle(p.lamd_es, t); dizi_ekle(p.lamd_b, 0);
-    eğer (lam == p.gorev_lam) ve (kesirli_mi(t) veya yuk_tasinmaz_mi(p, tam)) { sekil_hata(p, lam, "DRF001"); }
+    eğer (lam == p.gorev_lam) ve (kesirli_mi(t) veya yuk_tasinmaz_mi(p, tam)) { tani_ek(p, "Görevin sonucu bu tipte taşınamaz. Tamsayı gibi taşınabilir bir değer döndürün."); sekil_hata(p, lam, "DRF001"); }
     ver 0;
 }
 // [D-1034] Kapanışın İKİNCİ ve sonraki `ver`i ilkine uymalı. Hiç sorulmuyordu: `{ eğer .. { ver 1; } ver k; }`
@@ -25489,7 +25569,7 @@ işlev t020_kontrol(p: &değişken Ayr, ver_idx: tam32, alt_hata: mantıksal) ->
     }
     eğer dizi_al(p.a_cs, ver_idx) == 0 {           // ver;  → dönüş boş olmalı
         eğer tip_bos_mu(hd) == yanlış {   // D-422: bos alias
-            dizi_ekle(p.th_kod, "T020");
+            tani_ek(p, "Dönüş değeri eksik. 'ver' sonrasına bildirilen tipte bir değer yazın."); dizi_ekle(p.th_kod, "T020");
             dizi_ekle(p.th_sat, dizi_al(p.a_sat, ver_idx));
             dizi_ekle(p.th_sut, dizi_al(p.a_sut, ver_idx));
         }
@@ -25507,6 +25587,7 @@ işlev t020_kontrol(p: &değişken Ayr, ver_idx: tam32, alt_hata: mantıksal) ->
     }
     eğer metin_esit(vt, "?") ve tip_bos_mu(hd) ve (alt_hata == yanlış) { vt = tam_ifade(p, vc); }   // `ver x` (x: T, yapı) değersiz işlevde
     eğer (metin_esit(vt, "?") == yanlış) ve (tip_atanabilir_s(vt, hd) == yanlış) {   // [D-935]
+        tani_ek(p, metin_agac_birlestir(["Dönüş tipi uyuşmuyor: beklenen ", esitlik_eki(hd, ""), ", bulunan ", esitlik_eki(vt, ""), ". Döndürülen değeri düzeltin."]));
         dizi_ekle(p.th_kod, "T020");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, ver_idx));
         dizi_ekle(p.th_sut, dizi_al(p.a_sut, ver_idx));
@@ -25609,15 +25690,15 @@ işlev esitlik_onerisi(p: &değişken Ayr, t: metin) -> metin {
     eğer metin_uzunluk(t) == 0 { ver ""; }
     değişken b: tam32 = bayt(t, 0);
     eğer (b == 63) veya (b == 35) veya (b == 37) veya (b == 38) veya (b == 42) { ver ""; }   // ? # % & *
-    eğer metin_baslar(t, "Dizi<") { ver "ogeleri dongude karsilastirin"; }
-    eğer metin_baslar(t, "seçimlik<") veya metin_baslar(t, "sonuç<") { ver "'eşleş' ile ayirin"; }
-    eğer metin_baslar(t, "vektör<") { ver "'vektor_esit' kullanin"; }
-    eğer metin_baslar(t, "işlev<") { ver "islev degerlerinin esitligi yoktur"; }
+    eğer metin_baslar(t, "Dizi<") { ver "Öğeleri döngüde karşılaştırın."; }
+    eğer metin_baslar(t, "seçimlik<") veya metin_baslar(t, "sonuç<") { ver "'eşleş' ile ayırın."; }
+    eğer metin_baslar(t, "vektör<") { ver "'vektor_esit' kullanın."; }
+    eğer metin_baslar(t, "işlev<") { ver "İşlevlerin sonuçlarını karşılaştırın."; }
     değişken a: metin = tam_ad(t);
-    eğer yapi_var_mi(p, a) { ver "alanlari tek tek karsilastirin"; }
-    eğer cesit_var_mi(p, a) { eğer cesit_enum_mi(p, a) { ver ""; } ver "'eşleş' ile ayirin"; }   // yüksüz çeşit tek sayıdır
-    eğer metin_esit(a, "tekkez") { ver "'kullan(..)' ile acip ic degeri karsilastirin"; }   // [D-1185] tüketmeden okurdu
-    eğer tutamac_mi(a) veya ay_metin_listede(["görev", "kanal", "gönderen", "alan", "yetki"], a) { ver "tutamaclarin esitligi yoktur"; }
+    eğer yapi_var_mi(p, a) { ver "Alanları tek tek karşılaştırın."; }
+    eğer cesit_var_mi(p, a) { eğer cesit_enum_mi(p, a) { ver ""; } ver "'eşleş' ile ayırın."; }   // yüksüz çeşit tek sayıdır
+    eğer metin_esit(a, "tekkez") { ver "'kullan' ile açıp iç değeri karşılaştırın."; }   // [D-1185] tüketmeden okurdu
+    eğer tutamac_mi(a) veya ay_metin_listede(["görev", "kanal", "gönderen", "alan", "yetki"], a) { ver "Tutamaçlar yerine kaynak kimliklerini karşılaştırın."; }
     ver "";
 }
 // Tam tip dizgisi kullanıcının yazdığı gibi: `Dizi<%T>` → `Dizi<T>`, `Kutu<#` → `Kutu`, `K$lib` → `K`.
@@ -25638,7 +25719,7 @@ işlev esitlik_eki(t: metin, oneri: metin) -> metin {
     }
     s = metin_birlestir(s, metin_kes(t, bas, n - bas));
     eğer metin_uzunluk(oneri) == 0 { ver s; }
-    ver metin_birlestir(s, metin_birlestir(": ", oneri));
+    ver metin_birlestir(s, metin_birlestir(". ", oneri));
 }
 işlev t053_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken op: metin = dizi_al(p.a_deg, idx);
@@ -25728,7 +25809,7 @@ işlev t004_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer (metin_esit(op, "ve") veya metin_esit(op, "veya")) == yanlış { ver 0; }
     değişken cb: tam32 = dizi_al(p.a_cb, idx);
     // [D-1028] kısa devre = sol yana göre dallanma. Sağ yan safsa üretici dallanmaz; değilse gizli sol yan zamanlamadan sızar.
-    eğer sabitsure_ifade_mi(p, dizi_al(p.cocuk, cb)) ve (saf_ifade_mi(p, dizi_al(p.cocuk, cb + 1)) == yanlış) { sekil_hata(p, idx, "CT001"); }
+    eğer sabitsure_ifade_mi(p, dizi_al(p.cocuk, cb)) ve (saf_ifade_mi(p, dizi_al(p.cocuk, cb + 1)) == yanlış) { tani_ek(p, "Gizli değer bir işlemin çalışıp çalışmayacağını belirliyor. Yan etkili işlemi koşuldan çıkarın."); sekil_hata(p, idx, "CT001"); }
     değişken st: metin = ifade_tip(p, dizi_al(p.cocuk, cb), "mantıksal");
     değişken gt: metin = ifade_tip(p, dizi_al(p.cocuk, cb + 1), "mantıksal");
     eğer sabitsure_ifade_mi(p, dizi_al(p.cocuk, cb)) { st = gizli_ic_tip(p, dizi_al(p.cocuk, cb)); }   // [D-1019] gizli tamsayı da mantıksal değil
@@ -25749,6 +25830,7 @@ işlev t028_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken gt: metin = ifade_tip(p, dizi_al(p.cocuk, cb + 1), "?");
     eğer bilinen_tamsayi_degil(st) veya bilinen_tamsayi_degil(gt)
       veya (metin_esit(st, "?") ve sayisal_olamaz(p, dizi_al(p.cocuk, cb))) veya (metin_esit(gt, "?") ve sayisal_olamaz(p, dizi_al(p.cocuk, cb + 1))) {   // [D-1007] [D-1248]
+        tani_ek(p, metin_agac_birlestir([op, " işleci tamsayı bekliyor. İki tarafta da tamsayı kullanın."]));
         dizi_ekle(p.th_kod, "T028");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
         dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
@@ -25814,11 +25896,11 @@ işlev tekli_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
             kok = dizi_al(p.cocuk, dizi_al(p.a_cb, kok));
         }
         eğer (dizi_al(p.a_tk, kok) == TK_TANIMLAYICI) == yanlış {
-            sekil_hata(p, idx, "T022");
-            yazdir_hata("T022: gecersiz &degisken yolu: elemani yerele al, degistir, dizi_yaz ile geri yaz");
+            tani_ek(p, "Bu yoldan değiştirilebilir başvuru alınamaz. Öğeyi yerel değişkende değiştirip dizi_yaz ile geri yazın."); sekil_hata(p, idx, "T022");
+            yazdir_hata("T022: Değiştirilebilir başvuru yolu geçersiz. Öğeyi yerel değişkende değiştirip dizi_yaz ile geri yazın.");
             ver 0;
         }
-        eğer sabit_adi_mi(p, kok) veya yazma_yolu_salt(p, operand) { sekil_hata(p, idx, "T022"); ver 0; }   // [D-1012] sabite, [D-1033] `&T` ardına `&değişken` yok
+        eğer sabit_adi_mi(p, kok) veya yazma_yolu_salt(p, operand) { tani_ek(p, "Başvuru yolu salt okunur. Yazılabilir bir değişkene başvurun."); sekil_hata(p, idx, "T022"); ver 0; }   // [D-1012] sabite, [D-1033] `&T` ardına `&değişken` yok
     }
     // TC5b L004: lineer bağlama referansı alınamaz (& / &değişken).
     eğer metin_esit(op, "&") veya metin_esit(op, "&degisken") {
@@ -25955,7 +26037,7 @@ işlev cast_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer (kw > 0 ve kw <= 64) ve (hw > 0 ve hw <= 64) {
         eğer kw >= 64 ve hw < 32 { ver cast_hata(p, idx, "E004"); }    // tam64 → tam8/tam16
     }
-    eğer (kw >= 320 ve hw >= 320) ve kw > hw { ver cast_hata(p, idx, "E004"); }  // kesirli64 → kesirli32
+    eğer (kw >= 320 ve hw >= 320) ve kw > hw { eğer p.cast_sessiz == 0 { tani_ek(p, "Kesirli değeri daraltmak hassasiyet kaybına yol açabilir. kesirli64 tipini koruyun."); } ver cast_hata(p, idx, "E004"); }  // kesirli64 → kesirli32
     ver 0;
 }
 // ---- D-351: G001 (ham işaretçi) + E010 (küresel erişim) — güvensiz-tier kapıları ----
@@ -26119,7 +26201,7 @@ işlev sabit_gez(p: &değişken Ayr, kok: tam32, n: tam32, gez: Dizi<tam32>, ana
             eğer cag { cag = fn_idx(p, yk) >= 0; }
         }
         eğer dizi_al(p.a_tk, h) == TK_TANIMLAYICI { cag = cag ve ad_tanimli_mi(p, ad); }   // tanımsız ad: T002
-        eğer cag { sekil_hata(p, n, "E012"); }
+        eğer cag { tani_ek(p, "Sabitin değerinde işlev çağrısı var. Çağrı yerine sabit bir ifade yazın."); sekil_hata(p, n, "E012"); }
     }
     değişken i: tam32 = 0;
     iken i < dizi_al(p.a_cs, n) {
@@ -26816,7 +26898,7 @@ işlev uygunluk_kontrol(p: &değişken Ayr, u: tam32) -> tam32 {
                     p.ik_ad = []; p.ik_tip = [];
                 }
             }
-            eğer m < 0 { eğer dizi_al(p.ozm_vs, k) == 0 { sekil_hata(p, u, "T049"); } }
+            eğer m < 0 { eğer dizi_al(p.ozm_vs, k) == 0 { tani_ek(p, "Özelliğin zorunlu bir yöntemi eksik. Uygulamaya eksik yöntemi ekleyin."); sekil_hata(p, u, "T049"); } }
             değilse eğer ozellik_imzasi_farkli(p, u, m, metin_birlestir(metin_birlestir(oz, "."), dizi_al(p.ozm_ad, k))) { sekil_hata(p, m, "T049"); }
         }
         k = dz_sonraki(&değişken p.ozo_x, k);
@@ -26824,7 +26906,7 @@ işlev uygunluk_kontrol(p: &değişken Ayr, u: tam32) -> tam32 {
     k = 2;
     iken k < dizi_al(p.a_cs, u) {   // özellikte olmayan metot
         değişken fm: tam32 = dizi_al(p.cocuk, cb + k);
-        eğer dizi_al(p.a_tk, fm) == TK_ISLEV { eğer fn_psay_bul(p, metin_birlestir(metin_birlestir(oz, "."), nokta_son(dizi_al(p.a_deg, fm)))) < 0 { sekil_hata(p, fm, "T049"); } }
+        eğer dizi_al(p.a_tk, fm) == TK_ISLEV { eğer fn_psay_bul(p, metin_birlestir(metin_birlestir(oz, "."), nokta_son(dizi_al(p.a_deg, fm)))) < 0 { tani_ek(p, "Bu yöntem özellikte yok. Yöntemi özellik uygulamasının dışına taşıyın."); sekil_hata(p, fm, "T049"); } }
         k = k + 1;
     }
     ver 0;
@@ -27138,7 +27220,7 @@ işlev ct006_tip_kontrol(p: &değişken Ayr, tn: tam32) -> tam32 {
     eğer (dizi_al(p.a_tk, tn) == TK_TIP_SABITSURE) == yanlış { ver 0; }
     eğer dizi_al(p.a_cs, tn) == 0 { ver 0; }
     değişken ic: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, tn));
-    eğer (dizi_al(p.a_tk, ic) == TK_TIP_SABITSURE) { ver sekil_hata(p, tn, "CT006"); }   // [D-994] iç içe
+    eğer (dizi_al(p.a_tk, ic) == TK_TIP_SABITSURE) { tani_ek(p, "İç içe sabitsüre kullanılamaz. Tek bir sabitsüre katmanı bırakın."); ver sekil_hata(p, tn, "CT006"); }   // [D-994] iç içe
     eğer (dizi_al(p.a_tk, ic) == TK_TIP_BASIT) == yanlış { ver 0; }
     eğer tip_sabitsure_yetenekli_mi(dizi_al(p.a_deg, ic)) == yanlış {
         sekil_hata(p, tn, "CT006");
@@ -27275,7 +27357,7 @@ işlev ct_cagri_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıksa
         ver yanlış;
     }
     eğer metin_esit(fad, "ifşa") {
-        eğer n != 1 { sekil_hata(p, idx, "CT007"); ver doğru; }
+        eğer n != 1 { tani_ek(p, "'ifşa' için argüman sayısı yanlış. Tek bir gizli değer verin."); sekil_hata(p, idx, "CT007"); ver doğru; }
         değişken a0: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1);
         eğer (sabitsure_ifade_mi(p, a0) == yanlış)
           ve (bilinen_tip_mi(ifade_tip(p, a0, "?")) veya kesin_deger_degil(p, a0) veya opak_mi(p, a0)) {   // [D-999] skaler dışı da
@@ -27330,8 +27412,8 @@ işlev drf_tip_kontrol(p: &değişken Ayr, tn: tam32) -> tam32 {
     // [D-1064] Yük yalnız iki kurucuda sorulur: her iç içe tipte iç tipi metne çevirmek d derinlikte d³ bayttı.
     eğer (dizi_al(p.a_tk, tn) != TK_TIP_GOREV) ve (dizi_al(p.a_tk, tn) != TK_TIP_KANAL) { ver 0; }
     eğer tip_kesirli_arg_mi(p, tn) == yanlış { ver 0; }
-    eğer (dizi_al(p.a_tk, tn) == TK_TIP_GOREV) { ver sekil_hata(p, tn, "DRF001"); }
-    ver sekil_hata(p, tn, "DRF006");
+    eğer (dizi_al(p.a_tk, tn) == TK_TIP_GOREV) { tani_ek(p, "Görevin sonucu bu tipte taşınamaz. Tamsayı gibi taşınabilir bir değer döndürün."); ver sekil_hata(p, tn, "DRF001"); }
+    tani_ek(p, "Bu öğe tipi kanalla taşınamaz. Kanal için tam32 gibi bir tip seçin."); ver sekil_hata(p, tn, "DRF006");
 }
 // [D-992] `c` düğümü `ad(..)` çağrısı mı?
 // Argümanın tipi KESİN bilinip `on1`/`on2` öneklerinden biriyle başlamıyorsa argümanları gez, `kod`u
@@ -27366,40 +27448,40 @@ işlev drf_cagri_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıks
         eğer odunc_kacis(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1)) { ver doğru; }
     }
     eğer metin_esit(fad, "görev_başlat") {   // [D-992]
-        eğer n != 1 { sekil_hata(p, idx, "DRF001"); ver doğru; }
+        eğer n != 1 { tani_ek(p, "Görev başlatmada argüman sayısı yanlış. Yalnız bir işlev verin."); sekil_hata(p, idx, "DRF001"); ver doğru; }
         değişken ga: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1);
         eğer (dizi_al(p.a_tk, ga) == TK_LAMBDA) {
             değişken gg: tam32 = son_cocuk(p, ga);
-            eğer param_say(p, ga) > 0 { kontrol_dugum(p, ga); sekil_hata(p, ga, "DRF001"); ver doğru; }
+            eğer param_say(p, ga) > 0 { kontrol_dugum(p, ga); tani_ek(p, "Görev kapanışı parametre alıyor. Parametresiz bir kapanış kullanın."); sekil_hata(p, ga, "DRF001"); ver doğru; }
             eğer dizi_al(p.a_tk, gg) == TK_BLOK { p.gorev_lam = ga; }   // tipi ilk `ver` denetlenince belli olur (`lam_donus_yaz`)
             eğer (dizi_al(p.a_tk, gg) != TK_BLOK) ve (kesirli_mi(ifade_tip(p, gg, "?")) veya yuk_tasinmaz_mi(p, tam_ifade(p, gg))) {
                 kontrol_dugum(p, ga);
-                sekil_hata(p, ga, "DRF001");
+                tani_ek(p, "Görevin sonucu bu tipte taşınamaz. Tamsayı gibi taşınabilir bir değer döndürün."); sekil_hata(p, ga, "DRF001");
                 ver doğru;
             }
         } değilse eğer drf_arg_tipi(p, idx, 0, "işlev(", "tekkez<", "DRF001") { ver doğru; }
         değişken gt: metin = tam_ifade(p, ga);
         eğer metin_baslar(gt, "işlev<") {
             değişken gl: Dizi<metin> = tam_argler(gt);
-            eğer yuk_tasinmaz_mi(p, dizi_al(gl, dizi_boyut(gl) - 1)) { kontrol_dugum(p, ga); sekil_hata(p, ga, "DRF001"); ver doğru; }
+            eğer yuk_tasinmaz_mi(p, dizi_al(gl, dizi_boyut(gl) - 1)) { kontrol_dugum(p, ga); tani_ek(p, "Görevin sonucu bu tipte taşınamaz. Tamsayı gibi taşınabilir bir değer döndürün."); sekil_hata(p, ga, "DRF001"); ver doğru; }
         }
     }
     eğer metin_esit(fad, "görev_birleştir") {
-        eğer n != 1 { sekil_hata(p, idx, "DRF002"); ver doğru; }
+        eğer n != 1 { tani_ek(p, "Birleştirmede argüman sayısı yanlış. Tek bir görev verin."); sekil_hata(p, idx, "DRF002"); ver doğru; }
         eğer drf_arg_tipi(p, idx, 0, "görev<", "görev<", "DRF002") { ver doğru; }   // [D-992]
         // D-384: `görev_birleştir(g)` görevi TÜKETİR (lineer).
         lin_tuket_dugum(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1));
         ver yanlış;
     }
     eğer metin_esit(fad, "kanal_al") {
-        eğer n != 1 { sekil_hata(p, idx, "DRF004"); ver doğru; }
+        eğer n != 1 { tani_ek(p, "Alma işleminde argüman sayısı yanlış. Tek bir kanal veya alan ucu verin."); sekil_hata(p, idx, "DRF004"); ver doğru; }
         eğer drf_arg_tipi(p, idx, 0, "kanal<", "kanal<", "DRF004") { ver doğru; }   // [D-992]
         değişken ka: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1);
-        eğer metin_baslar(tam_soy(tam_ifade(p, ka)), "gönderen<") { sekil_hata(p, ka, "DRF007"); ver doğru; }
+        eğer metin_baslar(tam_soy(tam_ifade(p, ka)), "gönderen<") { tani_ek(p, "Gönderen ucundan veri alınamaz. Alan ucunu veya kanalı kullanın."); sekil_hata(p, ka, "DRF007"); ver doğru; }
         ver yanlış;
     }
     eğer metin_esit(fad, "dondur") {
-        eğer n != 1 { sekil_hata(p, idx, "DRF005"); ver doğru; }
+        eğer n != 1 { tani_ek(p, "Dondurma işleminde argüman sayısı yanlış. Tek bir değiştirilebilir başvuru verin."); sekil_hata(p, idx, "DRF005"); ver doğru; }
         eğer drf_arg_tipi(p, idx, 0, "&değişken ", "&değişken ", "DRF005") { ver doğru; }   // [D-992]
         ver yanlış;
     }
@@ -27407,16 +27489,16 @@ işlev drf_cagri_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıks
     // FARKLI: görev_başlat → ARGÜMAN düğümü, kanal_oluştur → ÇAĞRI düğümü.
     eğer metin_esit(fad, "görev_başlat") ve metin_esit(p.drf_bek, "görev") {
         eğer n >= 1 {
-            sekil_hata(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1), "DRF001");
+            tani_ek(p, "Görevin sonucu bu tipte taşınamaz. Tamsayı gibi taşınabilir bir değer döndürün."); sekil_hata(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1), "DRF001");
             ver doğru;
         }
     }
     eğer metin_esit(fad, "kanal_oluştur") {   // [D-992]
-        eğer n != 1 { sekil_hata(p, idx, "DRF006"); ver doğru; }
+        eğer n != 1 { tani_ek(p, "Kanal oluşturmada argüman sayısı yanlış. Yalnız kapasiteyi verin."); sekil_hata(p, idx, "DRF006"); ver doğru; }
         değişken kn: metin = ifade_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1), "tam32");
         eğer bilinen_tip_mi(kn) ve (tamsayi_mi(kn) == yanlış) {
             kontrol_dugum(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1));
-            sekil_hata(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1), "DRF006");
+            tani_ek(p, "Kanal kapasitesi tamsayı değil. Kapasiteyi tam32 olarak verin."); sekil_hata(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1), "DRF006");
             ver doğru;
         }
         eğer baska_genislik_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1)) {
@@ -27425,13 +27507,13 @@ işlev drf_cagri_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıks
             ver doğru;
         }
     }
-    eğer metin_esit(fad, "kanal_oluştur") ve metin_esit(p.drf_bek, "kanal") {
-        sekil_hata(p, idx, "DRF006");
+    eğer metin_esit(fad, "kanal_oluştur") ve (metin_esit(p.drf_bek, "kanal") veya metin_esit(p.drf_bek, "kanal_tipsiz")) {
+        eğer metin_esit(p.drf_bek, "kanal") { tani_ek(p, "Bu öğe tipi kanalla taşınamaz. Kanal için tam32 gibi bir tip seçin."); } sekil_hata(p, idx, "DRF006");
         ver doğru;
     }
     eğer metin_esit(fad, "kanal_oluştur") { dizi_ekle(p.ko_n, idx); }
     eğer metin_esit(fad, "kanal_gönder") {
-        eğer n != 2 { sekil_hata(p, idx, "DRF003"); ver doğru; }
+        eğer n != 2 { tani_ek(p, "Gönderme işleminde argüman sayısı yanlış. Kanalı ve gönderilecek değeri verin."); sekil_hata(p, idx, "DRF003"); ver doğru; }
         eğer odunc_kacis(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 2)) { ver doğru; }
         değişken a0: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1);
         eğer metin_baslar(tam_soy(tam_ifade(p, a0)), "alan<") {
@@ -27450,7 +27532,7 @@ işlev drf_cagri_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıks
             eğer sabitsure_ifade_mi(p, va) { vt = "tekkez<?>"; }   // [D-1002] gizli değer açık kanala
             eğer bilinen_tip_mi(vt) ve (tip_atanabilir_s(vt, kt) == yanlış) {
                 kontrol_dugum(p, a0); kontrol_dugum(p, va);
-                sekil_hata(p, va, "DRF003");
+                tani_ek(p, "Gönderilen değer kanalın tipine uymuyor. Kanalın öğe tipinde bir değer verin."); sekil_hata(p, va, "DRF003");
                 ver doğru;
             }
         }
@@ -27459,7 +27541,7 @@ işlev drf_cagri_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıks
         eğer metin_baslar(kgi, "?") { kgi = tam_ic(kgt, "gönderen"); }
         eğer yuk_uyumsuz(p, kgi, va) {
             kontrol_dugum(p, a0); kontrol_dugum(p, va);
-            sekil_hata(p, va, "DRF003");
+            tani_ek(p, "Gönderilen değer kanalın tipine uymuyor. Kanalın öğe tipinde bir değer verin."); sekil_hata(p, va, "DRF003");
             ver doğru;
         }
         ver yanlış;
@@ -27547,7 +27629,7 @@ işlev mmio_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıksal {
         eğer metin_esit(fad, "mmio_yaz16") { mbk = "dtam16"; }
         değişken a2t: metin = ifade_tip(p, a2, mbk);
         değişken genis: mantıksal = tamsayi_mi(a2t) ve (metin_esit(fad, "mmio_yaz64") == yanlış) ve (cast_genislik(a2t) > cast_genislik(mbk));   // üst bitler sessizce atılırdı
-        eğer genis veya bilinen_tamsayi_degil(a2t) veya kesin_deger_degil(p, a2) { sekil_hata(p, a2, "MM003"); }
+        eğer genis veya bilinen_tamsayi_degil(a2t) veya kesin_deger_degil(p, a2) { tani_ek(p, "Yazılacak değer aygıta uymuyor. Yazma genişliğine uygun bir tamsayı verin."); sekil_hata(p, a2, "MM003"); }
     }
     ver yanlış;
 }
@@ -27558,16 +27640,16 @@ işlev mmio_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıksal {
 işlev soket_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıksal {
     eğer metin_esit(fad, "soket_baglan") == yanlış { ver yanlış; }
     değişken n: tam32 = dizi_al(p.a_cs, idx) - 1;
-    eğer n != 3 { sekil_hata(p, idx, "MM001"); ver doğru; }
+    eğer n != 3 { tani_ek(p, "Soket çağrısında argüman sayısı yanlış. Yetki, adres ve bağlantı noktası verin."); sekil_hata(p, idx, "MM001"); ver doğru; }
     değişken cb: tam32 = dizi_al(p.a_cb, idx);
     değişken a0: tam32 = dizi_al(p.cocuk, cb + 1);
     yetki_canli_kontrol(p, a0);   // [D-503]
-    eğer yetki_kaynak_yanlis_mi(p, a0, "Soket") { sekil_hata(p, a0, "MM002"); }   // [D-733]
+    eğer yetki_kaynak_yanlis_mi(p, a0, "Soket") { tani_ek(p, "Soket yetkisi eksik. İlk argümana yetki<Soket> verin."); sekil_hata(p, a0, "MM002"); }   // [D-733]
     değişken ah: tam32 = dizi_al(p.cocuk, cb + 2);
     değişken aht: metin = ifade_tip(p, ah, "metin");   // [D-1019] adres metindir (`soket_baglan(y, 1, 9)` derlenip 139 veriyordu)
-    eğer (bilinen_tip_mi(aht) ve (metin_esit(aht, "metin") == yanlış)) veya kesin_deger_degil(p, ah) { sekil_hata(p, ah, "MM003"); }
+    eğer (bilinen_tip_mi(aht) ve (metin_esit(aht, "metin") == yanlış)) veya kesin_deger_degil(p, ah) { tani_ek(p, "Soket adresi metin değil. Adresi çift tırnak içinde yazın."); sekil_hata(p, ah, "MM003"); }
     değişken a2: tam32 = dizi_al(p.cocuk, cb + 3);
-    eğer bilinen_tamsayi_degil(ifade_tip(p, a2, "tam32")) veya kesin_deger_degil(p, a2) { sekil_hata(p, a2, "MM003"); }
+    eğer bilinen_tamsayi_degil(ifade_tip(p, a2, "tam32")) veya kesin_deger_degil(p, a2) { tani_ek(p, "Bağlantı noktası tamsayı değil. Üçüncü argümana tamsayı verin."); sekil_hata(p, a2, "MM003"); }
     ver yanlış;
 }
 // [D-720] `yetki_olustur` / `delege` CP004 — C tip_kontrol.c Capability V1
@@ -27581,28 +27663,28 @@ işlev yetki_olustur_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mant
     değişken dl: mantıksal = metin_esit(fad, "delege");
     eğer (yo veya dl) == yanlış { ver yanlış; }
     değişken n: tam32 = dizi_al(p.a_cs, idx) - 1;
-    eğer n != 2 { sekil_hata(p, idx, "CP004"); ver doğru; }
+    eğer n != 2 { eğer dl { tani_ek(p, "Yetki devrinde argüman sayısı yanlış. 'delege' çağrısına yetki ve izin verin."); } sekil_hata(p, idx, "CP004"); ver doğru; }
     değişken cb: tam32 = dizi_al(p.a_cb, idx);
     değişken a0: tam32 = dizi_al(p.cocuk, cb + 1);
     değişken a1: tam32 = dizi_al(p.cocuk, cb + 2);
     eğer yo {
-        eğer (dizi_al(p.a_tk, a0) == TK_TAM) == yanlış { sekil_hata(p, a0, "CP004"); ver doğru; }
+        eğer (dizi_al(p.a_tk, a0) == TK_TAM) == yanlış { tani_ek(p, "Kaynak türü sabit bir sayı değil. Tür numarasını doğrudan yazın."); sekil_hata(p, a0, "CP004"); ver doğru; }
         değişken kt: tam64 = lit_deger(dizi_al(p.a_deg, a0));
-        eğer (kt < 1) veya (kt > 6) { sekil_hata(p, a0, "CP004"); ver doğru; }
+        eğer (kt < 1) veya (kt > 6) { tani_ek(p, "Kaynak türü tanınmıyor. 1 ile 6 arasında geçerli bir tür numarası yazın."); sekil_hata(p, a0, "CP004"); ver doğru; }
     } değilse {
         p.lin_oku = a0;   // ödünç
         kontrol_dugum(p, a0);
-        eğer kesin_yetki_degil(p, a0) { sekil_hata(p, a0, "CP004"); ver doğru; }
+        eğer kesin_yetki_degil(p, a0) { tani_ek(p, "Devredilecek değer yetki değil. İlk argümana yetki<R> verin."); sekil_hata(p, a0, "CP004"); ver doğru; }
         lin_tuketilmis(p, a0);
     }
     kontrol_dugum(p, a1);
-    eğer bilinen_tamsayi_degil(ifade_tip(p, a1, "?")) veya kesin_deger_degil(p, a1) { sekil_hata(p, a1, "CP004"); ver doğru; }
+    eğer bilinen_tamsayi_degil(ifade_tip(p, a1, "?")) veya kesin_deger_degil(p, a1) { tani_ek(p, "İzin değeri tamsayı değil. İzinler için tamsayı kullanın."); sekil_hata(p, a1, "CP004"); ver doğru; }
     // Alt yetki üstünde olmayan izni taşıyamaz. İkisi de sabitse burada sorulur; değilse çalışma zamanı üst izinlerle keser.
     değişken iz: tam64 = izin_sabiti(p, a1);
-    eğer iz > 65535 { sekil_hata(p, a1, "CP004"); ver doğru; }
+    eğer iz > 65535 { tani_ek(p, "İzin değeri 16 bite sığmıyor. En çok 65535 olan bir değer verin."); sekil_hata(p, a1, "CP004"); ver doğru; }
     eğer dl ve (iz > 0) {
         değişken ust: tam64 = yetki_izni(p, a0);
-        eğer (ust >= 0) ve ((iz & (~ust)) != 0) { sekil_hata(p, a1, "CP004"); }
+        eğer (ust >= 0) ve ((iz & (~ust)) != 0) { tani_ek(p, "Devir eldeki izinleri aşıyor. Yalnız sahip olduğunuz izinleri devredin."); sekil_hata(p, a1, "CP004"); }
     }
     ver doğru;
 }
@@ -27641,10 +27723,10 @@ işlev ada_atanir_mi(p: &değişken Ayr, n: tam32, ad: metin) -> mantıksal {
 işlev cp004_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıksal {
     eğer metin_esit(fad, "geri_al") == yanlış { ver yanlış; }
     değişken n: tam32 = dizi_al(p.a_cs, idx) - 1;
-    eğer n != 1 { sekil_hata(p, idx, "CP004"); ver doğru; }
+    eğer n != 1 { tani_ek(p, "Geri alma işleminde argüman sayısı yanlış. Tek bir yetki verin."); sekil_hata(p, idx, "CP004"); ver doğru; }
     değişken a0: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1);
     eğer odunc_kacis(p, a0) { ver doğru; }
-    eğer kesin_yetki_degil(p, a0) { sekil_hata(p, a0, "CP004"); ver doğru; }
+    eğer kesin_yetki_degil(p, a0) { tani_ek(p, "Geri alınacak değer yetki değil. geri_al çağrısına yetki<R> verin."); sekil_hata(p, a0, "CP004"); ver doğru; }
     // D-365: `geri_al` yetkiyi TÜKETİR (mmio_*/bölge_al ÖDÜNÇ alır, tüketmez).
     lin_tuket_dugum(p, a0);
     ver yanlış;
@@ -27683,7 +27765,7 @@ işlev asm_tip_lineer_mi(p: &değişken Ayr, t: metin) -> mantıksal {
 }
 işlev asm_tip_denetle(p: &değişken Ayr, idx: tam32, t: metin) -> tam32 {
     eğer metin_esit(t, "?") { ver 0; }
-    eğer asm_tip_lineer_mi(p, t) { sekil_hata(p, idx, "AS002"); ver 0; }
+    eğer asm_tip_lineer_mi(p, t) { tani_ek(p, "Satır içi komut lineer değer taşıyamaz. Kopyalanabilen bir değer kullanın."); sekil_hata(p, idx, "AS002"); ver 0; }
     eğer asm_operand_tip_uygun(t) == yanlış { sekil_hata(p, idx, "AS002"); }
     ver 0;
 }
@@ -28219,7 +28301,7 @@ işlev desen_yolu_denetle(p: &değişken Ayr, des: tam32) -> tam32 {
 }
 // `değer`, `tamam`, `hata` desenleri tek yük taşır (iç desenler dâhil).
 işlev desen_yuk_sayisi(p: &değişken Ayr, des: tam32) -> tam32 {
-    eğer (dizi_al(p.a_tk, des) == TK_DESEN_YAPICI) ve (dizi_al(p.a_cs, des) != 1) { sekil_hata(p, des, "M003"); }
+    eğer (dizi_al(p.a_tk, des) == TK_DESEN_YAPICI) ve (dizi_al(p.a_cs, des) != 1) { tani_ek(p, "Yapıcı deseni tek bir öğe bekliyor. Paranteze bir desen yazın."); sekil_hata(p, des, "M003"); }
     değişken i: tam32 = 0;
     iken i < dizi_al(p.a_cs, des) { desen_yuk_sayisi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, des) + i)); i = i + 1; }
     ver 0;
@@ -28234,7 +28316,7 @@ işlev m002_desen_kontrol(p: &değişken Ayr, des: tam32, cad: metin) -> tam32 {
     }
     değişken an: tam32 = dizi_al(p.a_cs, des);
     eğer (an > 0) ve (an != cesit_varyant_pc(p, cad, vad)) {
-        sekil_hata(p, des, "M003");
+        tani_ek(p, "Desendeki öğe sayısı varyant yüküne uymuyor. Her öğe için bir desen yazın."); sekil_hata(p, des, "M003");
     }
     ver 0;
 }
@@ -28272,7 +28354,7 @@ işlev kuresel_kisit_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken dv: tam32 = 0 - 1;
     eğer cs > 1 { dv = dizi_al(p.cocuk, cb + 1); }
     eğer (dv < 0) veya (sabit_literal_mi(p, dv) == yanlış) {
-        sekil_hata(p, idx, "E012");
+        tani_ek(p, "Küresel değişkenin ilk değeri sabit değil. Değeri doğrudan yazın."); sekil_hata(p, idx, "E012");
         ver 0;
     }
     eğer izinli == yanlış { ver 0; }
@@ -28292,7 +28374,7 @@ işlev l007_kontrol(p: &değişken Ayr, idx: tam32, op: tam32, kullan_mi: mantı
             // KESİN lineer yapı + `kullan` → L007. Bit 0 ise (tekkez<T> ya da
             // annotasyonsuz bağlama) SUSULUR — 0 "yapı" demek DEĞİL, "bilinmiyor".
             eğer kullan_mi ve (dizi_al(p.lin_tek, li) == 1) {
-                sekil_hata(p, idx, "L007");
+                tani_ek(p, "'kullan' lineer yapıyı açamaz. Yapının lineer alanlarını ayrı ayrı tüketin."); sekil_hata(p, idx, "L007");
                 ver doğru;
             }
             ver yanlış;   // lineer ve uygun → hata yok
@@ -28574,7 +28656,7 @@ işlev yetki_canli_kontrol(p: &değişken Ayr, node: tam32) -> tam32 {
     eğer idx < 0 { ver 0; }
     eğer dizi_al(p.lin_yet, idx) != 1 { ver 0; }   // yalniz yetki baglamasi
     eğer dizi_al(p.lin_tuk, idx) >= 1 {
-        dizi_ekle(p.th_kod, "CP005");
+        tani_ek(p, "Tüketilmiş yetki ödünç alınamaz. İşlemi yetkiyi tüketmeden önce yapın."); dizi_ekle(p.th_kod, "CP005");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, node));
         dizi_ekle(p.th_sut, dizi_al(p.a_sut, node));
     }
@@ -28593,8 +28675,8 @@ işlev bolge_al_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıksa
     değişken ba: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1);
     değişken bn: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 2);
     değişken byt: metin = tam_soy(tam_ifade(p, ba));
-    eğer kesin_deger_degil(p, ba) veya ((metin_baslar(byt, "?") == yanlış) ve (metin_esit(byt, "yetki<Bellek>") == yanlış)) { sekil_hata(p, ba, "BL002"); }
-    eğer bilinen_tamsayi_degil(ifade_tip(p, bn, "?")) veya kesin_deger_degil(p, bn) { sekil_hata(p, bn, "BL002"); }
+    eğer kesin_deger_degil(p, ba) veya ((metin_baslar(byt, "?") == yanlış) ve (metin_esit(byt, "yetki<Bellek>") == yanlış)) { tani_ek(p, "Bölge için bellek yetkisi eksik. İlk argümana yetki<Bellek> verin."); sekil_hata(p, ba, "BL002"); }
+    eğer bilinen_tamsayi_degil(ifade_tip(p, bn, "?")) veya kesin_deger_degil(p, bn) { tani_ek(p, "Bölgedeki öğe sayısı tamsayı değil. İkinci argümana tamsayı verin."); sekil_hata(p, bn, "BL002"); }
     değişken bt: tam32 = m4_bek_bul(p, idx);
     eğer (bt >= 0) ve (dizi_al(p.a_tk, bt) == TK_TIP_POINTER) { ver yanlış; }
     sekil_hata(p, idx, "BL001");
@@ -29467,7 +29549,11 @@ işlev lin_yetki_mi(p: &değişken Ayr, i: tam32) -> mantıksal {
     ver dizi_al(p.lin_yet, i) == 1;
 }
 işlev lin_kod(p: &değişken Ayr, i: tam32, kod: metin) -> metin {
-    eğer lin_yetki_mi(p, i) { ver "CP005"; }
+    eğer lin_yetki_mi(p, i) {
+        eğer metin_esit(kod, "L001") { tani_ek(p, "Yetki kapsam sonunda tüketilmedi. Yetkiyi devredin veya bırakın."); }
+        eğer metin_esit(kod, "L004") { tani_ek(p, "Yetkiye başvuru alınamaz. Yetkiyi doğrudan ödünç alan bir işlem kullanın."); }
+        ver "CP005";
+    }
     ver kod;
 }
 // D-316: parametre tip düğümü LİNEER mi? tekkez<T> VEYA `yapı tekkez K`.
@@ -29635,8 +29721,8 @@ işlev tam_lin(p: &değişken Ayr, t: metin) -> mantıksal {
     }
     ver (dizi_boyut(p.ly_ad) > 0) ve lineer_yapi_mi(p, tam_ad(t));
 }
-işlev lin_kod_t(t: metin, kod: metin) -> metin {
-    eğer metin_baslar(t, "yetki<") { ver "CP005"; }
+işlev lin_kod_t(p: &değişken Ayr, t: metin, kod: metin) -> metin {
+    eğer metin_baslar(t, "yetki<") { tani_ek(p, "Yetki kullanılmadan atılıyor. Yetkiyi bir ada bağlayıp tüketin."); ver "CP005"; }
     ver kod;
 }
 // Tam tipi `t` olan yeni lineer bağlama.
@@ -29662,14 +29748,14 @@ işlev lin_desen(p: &değişken Ayr, des: tam32, t: metin) -> tam32 {
     eğer des < 0 { ver 0; }
     değişken k: tam32 = dizi_al(p.a_tk, des);
     eğer k == TK_DESEN_JOKER {
-        eğer (p.tuk_kapali == 0) ve tam_lin(p, t) { sekil_hata(p, des, lin_kod_t(t, "L001")); }
+        eğer (p.tuk_kapali == 0) ve tam_lin(p, t) { sekil_hata(p, des, lin_kod_t(p, t, "L001")); }
         ver 0;
     }
     eğer k == TK_DESEN_TANIMLAYICI {
         eğer (metin_esit(dizi_al(p.a_deg, des), "hiç") == yanlış) ve tam_lin(p, t) { lin_ekle_t(p, des, t); }
         ver 0;
     }
-    eğer (k == TK_DESEN_LITERAL) ve metin_baslar(t, "sabitsüre<") { sekil_hata(p, des, "CT001"); ver 0; }   // [D-1028] gizli yükle karşılaştırıp dallanır
+    eğer (k == TK_DESEN_LITERAL) ve metin_baslar(t, "sabitsüre<") { tani_ek(p, "Gizli değer sabit bir desenle sınanamaz. Gizli değerden bağımsız bir desen kullanın."); sekil_hata(p, des, "CT001"); ver 0; }   // [D-1028] gizli yükle karşılaştırıp dallanır
     eğer dizi_al(p.a_cs, des) < 1 { ver 0; }
     değişken cb: tam32 = dizi_al(p.a_cb, des);
     eğer k == TK_DESEN_YAPICI {
@@ -30127,10 +30213,10 @@ işlev goz_cagri_eki(k: metin, ek: metin) -> metin {
     değişken i: tam32 = bayt_yeri(k, 124);
     değişken a: metin = metin_kes(k, 2, i - 2);
     eğer metin_icerir(a, "!") { a = metin_kes(a, 0, bayt_yeri(a, 33)); }
-    değişken ne: metin = "' iceride sayi islemi yapiyor, ";
-    eğer metin_baslar(k, "e:") veya metin_baslar(k, "r:") { ne = "' iceride karsilastiriyor, "; }
-    eğer metin_baslar(k, "k:") { ne = "' iceride kesirli sabitle islem yapiyor, "; }
-    eğer metin_baslar(k, "i:") veya metin_baslar(k, "b:") { ne = "' iceride bit islemi yapiyor, "; }
+    değişken ne: metin = "' sayı işlemi yapıyor, ";
+    eğer metin_baslar(k, "e:") veya metin_baslar(k, "r:") { ne = "' karşılaştırıyor, "; }
+    eğer metin_baslar(k, "k:") { ne = "' kesirli sabitle işlem yapıyor, "; }
+    eğer metin_baslar(k, "i:") veya metin_baslar(k, "b:") { ne = "' bit işlemi yapıyor, "; }
     değişken s: metin = metin_birlestir("'", metin_birlestir(nokta_son(a), ne));
     eğer bayt(k, n - 1) != 42 { s = metin_birlestir(s, metin_birlestir(metin_kes(k, i + 1, n - i - 1), " = ")); }
     ver metin_birlestir(s, ek);
@@ -30292,8 +30378,8 @@ işlev esit_tani(p: &değişken Ayr, i: tam32, on: metin, a: metin, b: metin, ko
     değişken k: tam32 = 0;
     iken k < dizi_boyut(p.th_kod) { eğer (dizi_al(p.th_sat, k) == s) ve (dizi_al(p.th_sut, k) == u) { ver 0; } k = k + 1; }   // çağrının tanısı var
     değişken ad: metin = nokta_son(metin_kes(on, 0, metin_uzunluk(on) - 1));
-    değişken ne: metin = "' iceride ayni tip bekliyor: ";
-    eğer metin_esit(kod, "T043") { ne = "' iceride bu tipe sigmayan sayi veriyor: "; b = ""; } değilse { b = metin_birlestir(" / ", esitlik_eki(b, "")); }
+    değişken ne: metin = "' aynı tipi bekliyor: ";
+    eğer metin_esit(kod, "T043") { ne = "' bu tipe sığmayan sayı veriyor: "; b = ""; } değilse { b = metin_birlestir(" / ", esitlik_eki(b, "")); }
     tani_ek(p, metin_agac_birlestir(["'", ad, ne, esitlik_eki(a, ""), b]));
     dizi_ekle(p.th_kod, kod); dizi_ekle(p.th_sat, s); dizi_ekle(p.th_sut, u);
     eğer metin_uzunluk(dizi_al(p.gb_m, i)) > 0 { tani_araligi(p, k, dizi_al(p.gb_m, i)); }
@@ -30382,7 +30468,9 @@ işlev goz_coz(p: &değişken Ayr) -> tam32 {
             değişken yinele: mantıksal = (tb > 0) ve (metin_uzunluk(dizi_al(p.gzb_ek, k)) > 0);   // aynı çağrıya tek işleç tanısı
             eğer yinele { yinele = (dizi_al(p.th_sat, tb - 1) == dizi_al(p.gzb_sat, k)) ve (dizi_al(p.th_sut, tb - 1) == dizi_al(p.gzb_sut, k)); }
             eğer yinele == yanlış {
-                eğer metin_uzunluk(dizi_al(p.gzb_ek, k)) > 0 { tani_ek(p, goz_cagri_eki(dizi_al(p.gzb_k, k), dizi_al(p.gzb_ek, k))); }
+                eğer metin_uzunluk(dizi_al(p.gzb_ek, k)) > 0 { eğer metin_esit(kd, "RT004") {
+                    tani_ek(p, "İşlevin süresi metin karşılaştırmasına bağlı. Karşılaştırmayı gerçek zamanlı işlevin dışında yapın.");
+                } değilse { tani_ek(p, goz_cagri_eki(dizi_al(p.gzb_k, k), dizi_al(p.gzb_ek, k))); } }
                 dizi_ekle(p.th_kod, kd); dizi_ekle(p.th_sat, dizi_al(p.gzb_sat, k)); dizi_ekle(p.th_sut, dizi_al(p.gzb_sut, k));
             }
             eğer metin_uzunluk(dizi_al(p.gzb_mod, k)) > 0 { tani_araligi(p, tb, dizi_al(p.gzb_mod, k)); }
@@ -31376,6 +31464,7 @@ işlev py_bildir(p: &değişken Ayr, n: tam32, kod: metin) -> tam32 {
         }
         i = i + 1;
     }
+    eğer metin_esit(kod, "L002") { tani_ek(p, "Değer görev veya kanala taşındı. Aktardıktan sonra aynı veriye erişmeyin."); }
     ver sekil_hata(p, n, kod);
 }
 // ---- ortam ----
@@ -33142,7 +33231,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                 } değilse {
                     değişken ebit: tam32 = bit_kaydir_sol(1, eord);
                     eğer ((dizi_al(p.lin_maske, eli) & ebit) != 0) veya (dizi_al(p.lin_tuk, eli) >= 1) {   // alan ya da yapının kendisi gitti
-                        dizi_ekle(p.th_kod, "L002");
+                        tani_ek(p, "Alan veya ait olduğu yapı zaten tüketildi. Alanı taşımadan önce kullanın."); dizi_ekle(p.th_kod, "L002");
                         dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
                         dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
                     } değilse {
@@ -33174,7 +33263,13 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
             dizi_ekle(p.th_kod, "T002");
             dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
             dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
+            değişken ek_say: tam32 = dizi_boyut(p.ek_i);
             eğer değil deger_degil { tani_yakin_ad(p, nm, cag_adi); }
+            eğer ek_say == dizi_boyut(p.ek_i) {
+                dizi_ekle(p.ek_i, dizi_boyut(p.th_kod) - 1);
+                eğer deger_degil { dizi_ekle(p.ek_ad, metin_birlestir(nm, " bir değer değil. Değer üreten bir ifade yazın.")); }
+                değilse { dizi_ekle(p.ek_ad, metin_birlestir(nm, " bu kapsamda tanımlı değil. Yazımı ve içe aktarmaları denetleyin.")); }
+            }
         } değilse eğer (yerel_var_mi(p, nm) == yanlış) ve secili_belirsiz_mi(p, nm) {
             sekil_hata(p, idx, "T042");   // D-361: çıplak ad iki modülden geldi
         } değilse {
@@ -33203,7 +33298,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         kontrol_dugum(p, kosul);
         t021_kontrol(p, idx, kosul);
         // D-367 CT001: gizli veri üzerinde dallanma = branch-timing yan kanalı.
-        eğer sabitsure_ifade_mi(p, kosul) { sekil_hata(p, idx, "CT001"); }
+        eğer sabitsure_ifade_mi(p, kosul) { eğer ad_tk == TK_IKEN { tani_ek(p, "Döngü sayısı gizli bir değere bağlı. Açık bir yineleme sınırı kullanın."); } sekil_hata(p, idx, "CT001"); }
         eğer (ad_tk == TK_IKEN) {
             // D-317 L-LOOP: gövde dış lineer bağlamayı tüketemez.
             değişken lb: tam32 = lin_snap_it(p);
@@ -33290,7 +33385,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         eğer ec > 0 { lin_tuket_dugum(p, dizi_al(p.cocuk, eb)); }
         // [D-946] CT001: gizli skrutini üzerinde kol seçimi = dallanma yan kanalı (C SABITSURE_MATCH; skrutini
         // tüketiminden SONRA, kollardan ÖNCE). Self eskiden hiç sormuyordu.
-        eğer (ec > 0) ve sabitsure_ifade_mi(p, dizi_al(p.cocuk, eb)) { sekil_hata(p, idx, "CT001"); }
+        eğer (ec > 0) ve sabitsure_ifade_mi(p, dizi_al(p.cocuk, eb)) { tani_ek(p, "Eşleşme kolu gizli bir değere bağlı. Kol seçimini açık bir değerle yapın."); sekil_hata(p, idx, "CT001"); }
         değişken en0: tam32 = lin_dilim_n(p);
         değişken eb0: tam32 = lin_snap_it(p);
         değişken kcl: Dizi<tam32> = lin_sifir(p, eb0, en0, yanlış);
@@ -33419,15 +33514,15 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer dizi_arite_kontrol(p, idx, fad) { ver 0; }   // [D-998]
             // [D-999] `alan(k)`/`gönderen(k)`: kullanıcı işlevi yoksa yalnız tek kanal argümanıyla vardır (C T002).
             eğer (metin_esit(fad, "alan") veya metin_esit(fad, "gönderen")) ve (yerel_var_mi(p, fad) == yanlış) ve (fn_idx(p, fad) < 0) {
-                eğer hc != 2 { sekil_hata(p, hedef, "T002"); ver 0; }
-                eğer kesin_deger_degil(p, dizi_al(p.cocuk, hb + 1)) { sekil_hata(p, hedef, "T002"); ver 0; }
+                eğer hc != 2 { tani_ek(p, "Kanal ucu için argüman sayısı yanlış. Yalnız bir kanal verin."); sekil_hata(p, hedef, "T002"); ver 0; }
+                eğer kesin_deger_degil(p, dizi_al(p.cocuk, hb + 1)) { tani_ek(p, "Kanal ucu için değer eksik. Çağrıya bir kanal değeri verin."); sekil_hata(p, hedef, "T002"); ver 0; }
                 değişken kut: metin = tam_ifade(p, dizi_al(p.cocuk, hb + 1));
                 eğer metin_baslar(kut, "&") { kut = tam_soy(kut); }
-                eğer (metin_baslar(kut, "?") == yanlış) ve (metin_baslar(kut, "kanal<") == yanlış) { sekil_hata(p, hedef, "T002"); ver 0; }
+                eğer (metin_baslar(kut, "?") == yanlış) ve (metin_baslar(kut, "kanal<") == yanlış) { tani_ek(p, "Bu değerden kanal ucu alınamaz. Kanal tipinde bir değer verin."); sekil_hata(p, hedef, "T002"); ver 0; }
             }
             eğer (metin_esit(fad, "değer") veya metin_esit(fad, "tamam") veya metin_esit(fad, "hata"))
               ve (hc != 2) ve (yerel_var_mi(p, fad) == yanlış) {   // [D-998] yükü olmayan/çok yüklü yapıcı (C T002)
-                sekil_hata(p, hedef, "T002");
+                tani_ek(p, "Yapıcı tek bir değer bekliyor. Paranteze yalnız bir değer yazın."); sekil_hata(p, hedef, "T002");
                 ver 0;
             }
             eğer ct_cagri_kontrol(p, idx, fad) { ver 0; }    // D-367 CT005/CT007
@@ -33733,6 +33828,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken tad: metin = dizi_al(p.a_deg, idx);
         eğer (yapi_var_mi(p, tad) == yanlış) veya yo_modul_disi_mi(p, idx) veya ((nitelikli_literal_mi(p, idx) == yanlış) ve ic_tip_kapali_mi(p, tad)) {   // [D-917] [D-1059]
             eğer nitelikli_literal_mi(p, idx) == yanlış { kisa_tani(p, tad, dizi_boyut(p.th_kod)); }
+            tani_ek(p, metin_birlestir(yazilan_ad(tad), " yapısına erişilemiyor. Yapı adını ve görünürlüğünü denetleyin."));
             dizi_ekle(p.th_kod, "T002");
             dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
             dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
@@ -33804,7 +33900,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                 // değeri bir yapıya KOYMAK imkânsızdı.
                 lin_tuket_dugum(p, val);
                 eğer (ybt < 0) ve (ikn < 0) ve (lineer_yapi_mi(p, tad) == yanlış) ve (alan_hata == yanlış) ve tn_generic_icerir(p, ftn) {
-                    eğer tam_lin(p, tam_ifade(p, val)) { sekil_hata(p, aa, "LR002"); }   // [D-1027] `K { v: b }`
+                    eğer tam_lin(p, tam_ifade(p, val)) { tani_ek(p, "Bu alana lineer değer yerleştirilemez. Değeri ayrı bir değişkende tutun."); sekil_hata(p, aa, "LR002"); }   // [D-1027] `K { v: b }`
                 }
                 eğer (alan_hata == yanlış) ve yuk_uyumsuz(p, gat, val) { tani_tip_cifti(p, gat, tam_ifade(p, val)); sekil_hata(p, aa, "T001"); }   // [D-1019]
                 eğer metin_esit(ft, "?") { ft = sab_hedef_ic(p, ftn); }   // [D-949]
@@ -33902,7 +33998,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken dan: tam32 = annot_node(p, idx);
         p.drf_bek = "";
         // [D-992] annotasyonsuz `k = kanal_oluştur(n)`: eleman tipi çıkarsanamaz → DRF006.
-        eğer (dan < 0) ve cagri_adi_mi(p, son_cocuk(p, idx), "kanal_oluştur") { p.drf_bek = "kanal"; }
+        eğer (dan < 0) ve cagri_adi_mi(p, son_cocuk(p, idx), "kanal_oluştur") { p.drf_bek = "kanal_tipsiz"; }
         eğer tip_kesirli_arg_mi(p, dan) {
             eğer (dizi_al(p.a_tk, dan) == TK_TIP_GOREV) { p.drf_bek = "görev"; }
             eğer (dizi_al(p.a_tk, dan) == TK_TIP_KANAL) { p.drf_bek = "kanal"; }
@@ -34052,7 +34148,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
     }
     eğer ad_tk == TK_SABIT {
         değişken sgez: Dizi<tam32> = [];
-        eğer sabit_gez(p, idx, son_cocuk(p, idx), sgez, mangle(bulunulan_kapsam(p), dizi_al(p.a_deg, idx)), yanlış) { sekil_hata(p, idx, "E012"); }
+        eğer sabit_gez(p, idx, son_cocuk(p, idx), sgez, mangle(bulunulan_kapsam(p), dizi_al(p.a_deg, idx)), yanlış) { tani_ek(p, "Sabit kendi değerine bağlı. Tanımlar arasındaki döngüyü kaldırın."); sekil_hata(p, idx, "E012"); }
     }
     // D-367 CT003: sabitsüre değer NORMAL tipli bağlamaya implicit akamaz.
     eğer (ad_tk == TK_DEGISKEN) veya (ad_tk == TK_SABIT) {
@@ -34122,7 +34218,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer (p.odunc_lam == p.gyl_dugum) ve (p.odunc_lam >= 0) ve kapanis_birim_mi(p, son_cocuk(p, p.odunc_lam)) { lvt = "tam32"; lvm = lvt; }   // [D-1287]
         }
         eğer p.aktif_donus_tn >= 0 { lvt = p.aktif_donus; lvm = tam_tip(p, p.aktif_donus_tn); }   // [D-1036]
-        değilse eğer lam_ver_uyumsuz(p, p.odunc_lam, idx, lvm) { sekil_hata(p, idx, "T020"); }
+        değilse eğer lam_ver_uyumsuz(p, p.odunc_lam, idx, lvm) { tani_ek(p, "Kapanışın dönüş tipi uyuşmuyor. Kapanıştan beklenen tipte bir değer döndürün."); sekil_hata(p, idx, "T020"); }
         değişken len: tam32 = dizi_boyut(p.lamd_e);
         lam_donus_yaz(p, p.odunc_lam, lvt, lvm);
         eğer (p.aktif_donus_tn < 0) ve (dizi_al(p.a_cs, idx) > 0) {   // [D-1331]
@@ -34403,7 +34499,7 @@ işlev ornek_kontrol(p: &değişken Ayr) -> tam32 {
             değişken degisti: mantıksal = doğru;
             iken degisti {
                 eğer dizi_al(isaret, dizi_al(g.bas, i)) == iz {
-                    sekil_hata(p, dizi_al(g.konum, i), "T050");
+                    tani_ek(p, "Tip her adımda yeni bir tip gerektiriyor. Yinelenen tanımda tip argümanlarını büyütmeyin."); sekil_hata(p, dizi_al(g.konum, i), "T050");
                     ver 0;
                 }
                 degisti = yanlış;
@@ -38200,6 +38296,7 @@ işlev kullan_yukle_hepsi(p: &değişken Ayr, kok: tam32) -> tam32 {
                     // [D-824] C `kullan_isle` sırası: önce VARLIK (T002 "secili import: modul
                     // uyesi bulunamadi"), sonra görünürlük (T041). Self varlığı hiç sormuyordu.
                     eğer ay_metin_listede(p.yuklu_mod, sm) ve (uye_var_mi(p, sm, uye) == yanlış) {
+                        tani_ek(p, metin_birlestir(uye, " modülde bulunamadı. İçe aktardığınız adı denetleyin."));
                         sekil_hata(p, c, "T002");
                     } değilse eğer ozel_uye_mi(p, sm, uye) {
                         sekil_hata(p, c, "T041");
@@ -38526,22 +38623,24 @@ işlev kd_yuru(p: &değişken Ayr, node: tam32) -> tam32 {
                         eğer dizi_al(p.kd_aile, ix) >= 1 {
                             // [D-571] dosya (1) ve soket (2) AYNI durum makinesi.
                             eğer metin_esit(cad, "dosya_kapat") veya metin_esit(cad, "soket_kapat") {
-                                eğer d == 2 { th_ekle(p, "L002", node); dizi_yaz(p.kd_durum, ix, 3); }
+                                eğer d == 2 { tani_ek(p, "Kaynak zaten kapalı. İkinci kapatma çağrısını kaldırın."); th_ekle(p, "L002", node); dizi_yaz(p.kd_durum, ix, 3); }
                                 değilse { dizi_yaz(p.kd_durum, ix, 2); }
                             }
                             değilse {
-                                eğer d == 2 { th_ekle(p, "CP005", node); dizi_yaz(p.kd_durum, ix, 3); }
+                                eğer d == 2 { eğer dizi_al(p.kd_aile, ix) == 1 { tani_ek(p, "Dosya kapatılmış. İşlemi dosyayı kapatmadan önce yapın."); }
+                                değilse { tani_ek(p, "Soket kapatılmış. İşlemi soketi kapatmadan önce yapın."); }
+                                th_ekle(p, "CP005", node); dizi_yaz(p.kd_durum, ix, 3); }
                             }
                         }
                         değilse {
-                            eğer d == 2 { th_ekle(p, "CP005", node); dizi_yaz(p.kd_durum, ix, 3); }
+                            eğer d == 2 { tani_ek(p, "Kilit yok edilmiş. Kilidi yok etmeden önce kullanın."); th_ekle(p, "CP005", node); dizi_yaz(p.kd_durum, ix, 3); }
                             değilse {
                                 eğer metin_esit(cad, "kilit_al") {
-                                    eğer d == 1 { th_ekle(p, "L002", node); dizi_yaz(p.kd_durum, ix, 3); }
+                                    eğer d == 1 { tani_ek(p, "Kilit zaten tutuluyor. Yeniden almadan önce bırakın."); th_ekle(p, "L002", node); dizi_yaz(p.kd_durum, ix, 3); }
                                     değilse { dizi_yaz(p.kd_durum, ix, 1); }
                                 }
                                 eğer metin_esit(cad, "kilit_birak") {
-                                    eğer d == 0 { th_ekle(p, "L002", node); dizi_yaz(p.kd_durum, ix, 3); }
+                                    eğer d == 0 { tani_ek(p, "Kilit tutulmuyor. Yalnız aldığınız kilidi bırakın."); th_ekle(p, "L002", node); dizi_yaz(p.kd_durum, ix, 3); }
                                     değilse { dizi_yaz(p.kd_durum, ix, 0); }
                                 }
                                 eğer metin_esit(cad, "kilit_yok") { dizi_yaz(p.kd_durum, ix, 2); }
@@ -38576,10 +38675,10 @@ işlev kd_pas(p: &değişken Ayr, node: tam32) -> tam32 {
         iken i < dizi_boyut(p.kd_ad) {
             değişken dd: tam32 = dizi_al(p.kd_durum, i);
             eğer dizi_al(p.kd_aile, i) == 0 {
-                eğer dd == 1 { th_ekle(p, "L001", node); }
+                eğer dd == 1 { tani_ek(p, "Kapsam sonunda kilit tutuluyor. Çıkmadan önce kilidi bırakın."); th_ekle(p, "L001", node); }
             }
             değilse {
-                eğer dd == 0 { th_ekle(p, "L001", node); }
+                eğer dd == 0 { tani_ek(p, "Kapsam sonunda kaynak açık kaldı. Çıkmadan önce kaynağı kapatın."); th_ekle(p, "L001", node); }
             }
             i = i + 1;
         }
@@ -40557,7 +40656,7 @@ işlev derleyici_ana() -> tam32 {
     eğer metin_esit(mod, "--check") {
         değişken hsay: tam32 = 0;
         eğer dizi_boyut(p.ph_kod) > 0 { hsay = tani_insan_listesi(&değişken p, yol, p.ph_kod, p.ph_sat, p.ph_sut); }
-        değilse eğer p.hata_say > 0 { yazdir_hata("hata[P000]: sozdizimi hatasi"); hsay = 1; }
+        değilse eğer p.hata_say > 0 { yazdir_hata(metin_birlestir("hata[P000]: ", tani_metni("P000"))); hsay = 1; }
         değilse {
             kontrol_program(&değişken p, kok);
             eğer metin_uzunluk(p.ck_is) > 0 { p = yeniden_denetle(&değişken p); }

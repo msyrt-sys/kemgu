@@ -69,6 +69,9 @@ SIGABRT (doğrudan çocukta −6, kabukta 134). O2 ve sanitizer aynı.
 Bu sürümde `kdl_panik` yalnız stderr tamponunu boşaltıyor. Bu gözlemi dil
 garantisi yapmadım. Onarım gelince gözlemi ve B48'i yeniden değerlendirin.
 
+**Kapandı (D-1365):** panik artık stdout tamponunu da boşaltıyor. S43 `42`, B48 `önce` ve satır sonunu veriyor;
+K6 bu yönde karara bağlandı. K7 (açık dosyalar) açık.
+
 ## A3 · Karar gerekir
 
 | No | Gözlem | Seçenekler | Öneri |
@@ -136,7 +139,7 @@ sayıyı döndürür. Böylece doğru aritmetik sonuç, yanlış hesap sırasın
 | B45 | S36 kanalına önce öğe koyarsak döner mi? | 9 |
 | B46 | Ham alan ayırma blok dışında kabul edilir mi? | G001 |
 | B47 | Sıfır baytlık kopya blok dışında kabul edilir mi? | G001 |
-| B48 | Satır sonu, panikten önce borudaki çıktıyı kurtarır mı? | Hayır, K6 |
+| B48 | Satır sonu, panikten önce borudaki çıktıyı kurtarır mı? | Evet, satır sonu gerekmeden (D-1365) |
 | B49 | Panik açık dosya tamponunu boşaltır mı? | Dosya var, boy 0, K7 |
 | B50 | Önce boş metin yazılması neyi değiştirir? | Aynı panik, dosyada abc |
 | B51 | İki farklı taban ve alt çizgi birlikte geçer mi? | 19 |
