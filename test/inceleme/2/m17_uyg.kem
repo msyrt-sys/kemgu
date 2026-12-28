@@ -1,0 +1,9 @@
+// m17_uyg.kem: imported module for D-1211 G006 testing
+genel yapı N { genel x: tam64; }
+genel yapı H { genel r: &N; }
+genel işlev uygulat<T>(k: &N, f: işlev(&N) -> T) -> T { ver f(k); }
+genel işlev al_x<T>(k: &N, v: T) -> T { ver v; }
+genel yapı Cagir<T> { genel f: işlev(&N) -> T; }
+uygula<T> Cagir<T> {
+    işlev calistir(&kendin, k: &N) -> T { ver (kendin.f)(k); }
+}

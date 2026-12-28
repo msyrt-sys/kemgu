@@ -1,0 +1,13 @@
+// Test 59: D-1239 - unannotated local `değişken g = G { v: 8589934592 };` calling valid `g.d()` (with `+ bir()`)!
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c() + bir(); }
+}
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+işlev main() -> tam32 {
+    değişken g = G { v: 8589934592 };
+    değişken r: tam64 = g.d();
+    eğer r == 8589934593 { ver 42; }
+    ver 1;
+}

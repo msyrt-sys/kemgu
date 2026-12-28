@@ -1,0 +1,5 @@
+// f<X: Cv<tam64>> içinde kapanış, varsayılan metot, yanlış dönüş
+özellik Cv<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c(); } işlev w(&kendin, t: T) -> T { ver t; } }
+işlev f1<X: Cv<tam64>>(x: &X) -> tam64 { değişken k = || x.w("a"); ver k(); }
+işlev f2<X: Cv<tam64>>(x: &X) -> metin { ver x.d(); }
+işlev main() -> tam32 { ver 0; }

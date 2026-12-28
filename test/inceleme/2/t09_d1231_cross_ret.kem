@@ -1,0 +1,11 @@
+// S2.2 (D-1231): cross-module Cm<tam64> return type check (x: tam32 = n.dm() -> T001?)
+kullan m09_oz;
+yapı N { n: tam32; }
+uygula m09_oz::Cm<tam64> için N {
+    işlev cm(&kendin) -> tam64 { ver 8589934592; }
+}
+işlev main() -> tam32 {
+    değişken n = N { n: 1 };
+    değişken x: tam32 = n.dm();
+    ver x;
+}

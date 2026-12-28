@@ -1,0 +1,6 @@
+// Non-generic modül: özel alanlı genel yapı (JENERIK yok -> akos.sh yalnız .kemi kullanır)
+genel yapı N { genel v: tam64; }
+genel yapı K { v: Dizi<&N>; }
+genel yapı Ch { ch: kanal<Dizi<tam32>>; }
+genel işlev k_ekle(k: K, x: &N) { dizi_ekle(k.v, x); }
+genel işlev ch_yolla(c: Ch, d: Dizi<tam32>) { kanal_gönder(c.ch, d); }

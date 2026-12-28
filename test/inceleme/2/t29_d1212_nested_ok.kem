@@ -1,0 +1,27 @@
+// t29_d1212_nested_ok.kem: D-1212 T = &N in Kp<T>, Dizi<T>, seçimlik<T>, sonuç<T, E>, Kp<Kp<T>>, generic-in-generic
+// Beklenen: 42
+yapı N { a: tam64; b: dtam8; }
+yapı Kp<T> { d: T; }
+işlev al_kp<T>(k: &Kp<T>) -> T { ver k.d; }
+işlev al_dizi<T>(d: Dizi<T>) -> T { ver d[0]; }
+işlev al_opt<T>(o: seçimlik<T>, yedek: T) -> T {
+    eşleş o { değer(v) => { ver v; } hiç => { ver yedek; } }
+}
+işlev al_ic<T>(k: &Kp<Kp<T>>) -> T { ver al_kp(&k.d); }
+
+işlev main() -> tam32 {
+    değişken n = N { a: 8589934592, b: 200 };
+    değişken k = Kp { d: &n };
+    eğer (al_kp(&k).a != 8589934592) veya (al_kp(&k).b != 200) { ver 1; }
+
+    değişken d: Dizi<&N> = [&n];
+    eğer al_dizi(d).a != 8589934592 { ver 2; }
+
+    değişken o: seçimlik<&N> = değer(&n);
+    eğer al_opt(o, &n).a != 8589934592 { ver 3; }
+
+    değişken kk = Kp { d: Kp { d: &n } };
+    eğer al_ic(&kk).a != 8589934592 { ver 4; }
+
+    ver 42;
+}

@@ -1,0 +1,12 @@
+kullan t11_mod;
+işlev gorevli(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    eşleş görev_başlat(|| dizi_boyut(a)) { tamam(h) => { dizi_ekle(b, 1); ver görev_birleştir(h); } hata(_) => { ver 0; } }
+}
+işlev main() -> tam32 {
+    değişken ar = t11_mod::Arac { x: 1 };
+    değişken y: Dizi<tam32> = [14];
+    değişken r1: tam32 = ar.cagir(gorevli, y, y);
+    değişken z: Dizi<tam32> = [15];
+    değişken r2: tam32 = ar.baslat(z, z);
+    ver r1 + r2;
+}

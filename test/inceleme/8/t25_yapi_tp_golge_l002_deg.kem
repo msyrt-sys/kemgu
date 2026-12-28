@@ -1,0 +1,23 @@
+yapı T { genel x: tam32; }
+yapı K<T> { genel ch: kanal<T>; }
+işlev gonder(k: K<Dizi<tam32>>, d: Dizi<tam32>) { kanal_gönder(k.ch, d); }
+işlev main() -> tam32 {
+    değişken ch: kanal<Dizi<tam32>> = kanal_oluştur(2);
+    değişken hazir: kanal<tam32> = kanal_oluştur(2);
+    değişken d: Dizi<tam32> = [1, 2, 3];
+    değişken g = görev_başlat(|| {
+        değişken a: Dizi<tam32> = kanal_al(ch);
+        kanal_gönder(hazir, 1);
+        değişken s: tam32 = 0;
+        değişken i: tam32 = 0;
+        iken i < 50000 { s = s + dizi_boyut(a); i = i + 1; }
+        ver s;
+    });
+    değişken kk: K<Dizi<tam32>> = K { ch: ch };
+    gonder(kk, d);
+    değişken _ = kanal_al(hazir);
+    değişken j: tam32 = 0;
+    iken j < 50000 { dizi_ekle(d, j); j = j + 1; }
+    eşleş g { tamam(h) => { değişken _ = görev_birleştir(h); } hata(_) => {} }
+    ver 42;
+}

@@ -1,0 +1,11 @@
+// Test 16a: External module with Turkish name for D-1242
+genel yapı ÖzelKutu<T> { genel değerş: T; genel bayt: dtam8; }
+genel çeşit Şekil<T> { Çember(T), Üçgen(tam64), Boş }
+özellik Ölçü<T> {
+    işlev değer_al(&kendin) -> T;
+    işlev çift(&kendin) -> T { ver kendin.değer_al() + kendin.değer_al(); }
+}
+uygula<T> Ölçü<T> için ÖzelKutu<T> {
+    işlev değer_al(&kendin) -> T { ver kendin.değerş; }
+}
+genel işlev ölç<T>(k: &ÖzelKutu<T>) -> T { ver k.değerş; }

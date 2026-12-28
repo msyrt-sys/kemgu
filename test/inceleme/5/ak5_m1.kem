@@ -1,0 +1,4 @@
+modül ic {
+    genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }
+}
+genel işlev cagir(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver ic::f(a, b); }

@@ -1,0 +1,7 @@
+kullan ak7_m2 olarak o;
+işlev sp(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }
+genel işlev dolayli(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    değişken h: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32 = o::sp;
+    ver h(a, b);
+}
+genel işlev temiz(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver sp(a, b); }

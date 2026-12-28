@@ -1,0 +1,32 @@
+// D-1258 çok parametreli ve bağımlı sınırlar — GEÇERSİZ (T030 beklenir)
+özellik Cv<T> { işlev c(&kendin) -> T; }
+yapı N { v: tam64; }
+yapı M { s: metin; }
+uygula Cv<tam64> için N { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula Cv<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+
+özellik P { işlev p(&kendin) -> tam64; }
+uygula<A: Cv<tam64>, B: Cv<metin>> P için sonuç<A, B> {
+    işlev p(&kendin) -> tam64 { ver 1; }
+}
+özellik Q { işlev q(&kendin) -> tam64; }
+uygula<A, B: Cv<A>> Q için işlev(A) -> B {
+    işlev q(&kendin) -> tam64 { ver 2; }
+}
+
+işlev iste_p<X: P>(x: &X) -> tam64 { ver x.p(); }
+işlev iste_q<X: Q>(x: &X) -> tam64 { ver x.q(); }
+işlev f_bad(x: metin) -> N { ver N { v: 1 }; }
+
+işlev main() -> tam32 {
+    değişken r1: sonuç<N, N> = tamam(N { v: 1 });
+    r1.p();
+    iste_p(&r1);
+    değişken r2: sonuç<M, M> = hata(M { s: "a" });
+    r2.p();
+    iste_p(&r2);
+    değişken fn1: işlev(metin) -> N = f_bad;
+    fn1.q();
+    iste_q(&fn1);
+    ver 0;
+}

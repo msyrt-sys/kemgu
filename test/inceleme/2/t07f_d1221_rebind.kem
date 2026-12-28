@@ -1,0 +1,33 @@
+// Check simple rebinding of &T for various T: tam32, G<tam64>, C, Dizi<tam32>, A
+yapı A { n: tam32; }
+yapı G<T> { v: T; }
+çeşit C { X(tam64), Y }
+
+işlev main() -> tam32 {
+    değişken x: tam32 = 1;
+    değişken y: tam32 = 2;
+    değişken qt: &tam32 = &x;
+    qt = &y;
+
+    değişken a1 = A { n: 1 };
+    değişken a2 = A { n: 2 };
+    değişken qa: &A = &a1;
+    qa = &a2;
+
+    değişken g1: G<tam64> = G { v: 1 };
+    değişken g2: G<tam64> = G { v: 2 };
+    değişken qg: &G<tam64> = &g1;
+    qg = &g2;
+
+    değişken c1 = C::X(1);
+    değişken c2 = C::Y;
+    değişken qc: &C = &c1;
+    qc = &c2;
+
+    değişken d1: Dizi<tam32> = [1];
+    değişken d2: Dizi<tam32> = [2];
+    değişken qd: &Dizi<tam32> = &d1;
+    qd = &d2;
+
+    ver 42;
+}

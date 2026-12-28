@@ -1,0 +1,28 @@
+// Geçerli program: generic işlev `x: &X` üzerinden görev başlatan özellik metodunu iki AYRI diziyle çağırıyor
+yapı S { n: tam32; }
+özellik Sp {
+    işlev sp(&kendin, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32;
+}
+uygula Sp için S {
+    işlev sp(&kendin, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+        eşleş görev_başlat(|| { dizi_yaz(a, 0, 11); ver 1; }) {
+            tamam(h) => {
+                dizi_yaz(b, 0, 22);
+                değişken r: tam32 = görev_birleştir(h);
+                ver r + b[0];
+            }
+            hata(_) => { ver 0; }
+        }
+    }
+}
+işlev ara<X: Sp>(x: &X, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    ver x.sp(a, b);
+}
+işlev main() -> tam32 {
+    değişken s = S { n: 1 };
+    değişken d1: Dizi<tam32> = [0];
+    değişken d2: Dizi<tam32> = [0];
+    değişken r: tam32 = ara(&s, d1, d2);
+    eğer (r != 23) veya (d1[0] != 11) veya (d2[0] != 22) { ver 1; }
+    ver 42;
+}

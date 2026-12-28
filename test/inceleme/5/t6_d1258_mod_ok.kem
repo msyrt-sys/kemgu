@@ -1,0 +1,20 @@
+kullan m_d1258;
+yapı İyi { v: tam64; }
+özellik Cv<T> { işlev c(&kendin) -> T; }
+uygula Cv<tam64> için İyi { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+
+özellik P { işlev p(&kendin) -> tam64; }
+uygula<U: Cv<tam64>> P için m_d1258::Mk<U> { işlev p(&kendin) -> tam64 { ver kendin.v.c(); } }
+uygula<U: Cv<tam64>> P için m_d1258::Mc<U> { işlev p(&kendin) -> tam64 { ver 8589934593; } }
+
+işlev iste<X: P>(x: &X) -> tam64 { ver x.p(); }
+
+işlev main() -> tam32 {
+    değişken a = m_d1258::Mk { v: İyi { v: 8589934592 } };
+    değişken b: m_d1258::Mc<İyi> = m_d1258::Mc::Var(İyi { v: 8589934592 });
+    eğer a.p() != 8589934592 { ver 1; }
+    eğer iste(&a) != 8589934592 { ver 2; }
+    eğer b.p() != 8589934593 { ver 3; }
+    eğer iste(&b) != 8589934593 { ver 4; }
+    ver 42;
+}

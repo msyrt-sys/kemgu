@@ -1,0 +1,5 @@
+// Test 61d: check `değişken p = &[1]; ver (*p)[0];` (does `&[1]` work WITHOUT `al`?)
+işlev main() -> tam32 {
+    değişken p = &[42];
+    ver (*p)[0];
+}

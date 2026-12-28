@@ -1,0 +1,17 @@
+// D-1245 test 2: CT003 (sabitsüre) varsayılan metot geçersiz kılma (hem geçersiz kılınmış hem kılınmamış)
+özellik Zn<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { eğer kendin.c() == kendin.c() { ver kendin.c(); } ver kendin.c(); }
+    işlev e(&kendin) -> T { ver kendin.d(); }
+}
+yapı Y1<U> { v: U; }
+uygula<U> Zn<U> için Y1<U> {
+    işlev c(&kendin) -> U { ver kendin.v; }
+    işlev d(&kendin) -> U { ver kendin.v; }
+}
+işlev main() -> tam32 {
+    değişken s: sabitsüre<tam64> = sabitsüre_olustur(8589934592 olarak tam64);
+    değişken r = Y1 { v: s }.e();
+    eğer ifşa(r) != 8589934592 { ver 1; }
+    ver 42;
+}

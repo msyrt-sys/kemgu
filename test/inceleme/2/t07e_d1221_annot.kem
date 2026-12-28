@@ -1,0 +1,18 @@
+// Minimal check: annotasyonlu vs annotasyonsuz qg = &g2 and qc = &c2
+// Beklenen: 42 (gecerli program!)
+yapı G<T> { v: T; }
+çeşit C { X(tam64), Y }
+işlev al_g(r: &G<tam64>) -> &G<tam64> { ver r; }
+işlev al_c(r: &C) -> &C { ver r; }
+işlev main() -> tam32 {
+    değişken g1: G<tam64> = G { v: 1 };
+    değişken g2: G<tam64> = G { v: 2 };
+    değişken qg: &G<tam64> = al_g(&g1);
+    qg = &g2;
+    değişken c1 = C::X(1);
+    değişken c2 = C::Y;
+    değişken qc: &C = al_c(&c1);
+    qc = &c2;
+    eğer qg.v != 2 { ver 1; }
+    ver 42;
+}

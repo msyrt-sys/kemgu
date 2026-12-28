@@ -1,0 +1,25 @@
+// G006 kaçışı şüphesi: `m::H` nitelikli adıyla `om_tn_bayrak`
+kullan m_g006_h;
+yapı S { genel h: m_g006_h::H; }
+özellik Cv<T> {
+    işlev c(&kendin, k: &m_g006_h::N) -> T;
+    işlev d(&kendin, k: &m_g006_h::N) -> T { ver kendin.c(k); }
+}
+yapı P { a: tam32; }
+uygula Cv<m_g006_h::H> için P {
+    işlev c(&kendin, k: &m_g006_h::N) -> m_g006_h::H { ver m_g006_h::H { r: k }; }
+}
+işlev kacir1() -> S {
+    değişken n = m_g006_h::N { v: 8589934592 };
+    ver S { h: m_g006_h::H { r: &n } };
+}
+işlev kacir2(p: &P) -> m_g006_h::H {
+    değişken n = m_g006_h::N { v: 8589934592 };
+    ver p.d(&n);
+}
+işlev main() -> tam32 {
+    değişken s = kacir1();
+    değişken p = P { a: 1 };
+    değişken h = kacir2(&p);
+    ver (s.h.r.v + h.r.v) olarak tam32;
+}

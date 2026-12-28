@@ -1,0 +1,14 @@
+// Test 34: D-1240 - invalid assignments to reference vars (`q = || 1`, `q = f`, `&değişken Dizi` = `&Dizi`)
+yapı K<T> { v: T; }
+işlev f() -> tam32 { ver 1; }
+işlev main() -> tam32 {
+    değişken d1: Dizi<tam64> = [1];
+    değişken d2: Dizi<tam64> = [2];
+    değişken qd: &değişken Dizi<tam64> = &değişken d1;
+    qd = &d2;
+    değişken k1: K<tam64> = K { v: 1 };
+    değişken qk: &K<tam64> = &k1;
+    qk = || 1;
+    qk = f;
+    ver 0;
+}

@@ -1,0 +1,18 @@
+// Test 41: D-1241 - `yapı H { x: tam64; }` declared BEFORE `kullan m_d1241;`!
+yapı H { x: tam64; }
+kullan m_d1241;
+işlev kac() -> m_d1241::H {
+    değişken n = m_d1241::N { x: 8589934592 };
+    ver m_d1241::kacir_h(&n);
+}
+işlev boz() -> tam64 {
+    değişken a: tam64 = 123456;
+    değişken b: tam64 = 654321;
+    ver a + b;
+}
+işlev main() -> tam32 {
+    değişken h = kac();
+    değişken _ = boz();
+    eğer h.r.x == 8589934592 { ver 42; }
+    ver 1;
+}

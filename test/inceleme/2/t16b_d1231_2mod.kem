@@ -1,0 +1,9 @@
+// t16b_d1231_2mod.kem: trait in m1, impl in m2, called from main
+// Beklenen: 42
+kullan m16_m2;
+işlev main() -> tam32 {
+    değişken n = m16_m2::N { v: 8589934592 };
+    eğer m16_m2::al_dm(&n) != 8589934592 { ver 1; }
+    eğer n.dm() != 8589934592 { ver 2; }
+    ver 42;
+}

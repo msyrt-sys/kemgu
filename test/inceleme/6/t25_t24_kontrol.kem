@@ -1,0 +1,23 @@
+kullan m24_bos;
+uygula m24_bos::Bos { işlev b(&kendin) -> tam32 { ver 0; } }
+yapı N { v: tam64; }
+yapı G<T> { genel v: T; }
+uygula N {
+    işlev al_n(&kendin, f: işlev() -> tam64, r: &N) -> &N {
+        eğer f() == 0 { ver r; }
+        ver r;
+    }
+}
+uygula G<tam64> {
+    işlev al_g<Z>(&kendin, k: &N, z: Z) -> Z { ver z; }
+}
+işlev iyi_n(x: &N, r: &N) -> &N {
+    değişken loc = N { v: 8589934634 };
+    değişken f: işlev() -> tam64 = || loc.v;
+    ver x.al_n(f, r);
+}
+işlev iyi_g<Z>(g: &G<tam64>, z: Z) -> Z {
+    değişken n = N { v: 8589934634 };
+    ver g.al_g(&n, z);
+}
+işlev main() -> tam32 { ver 42; }

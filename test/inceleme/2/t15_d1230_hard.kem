@@ -1,0 +1,65 @@
+// t15_d1230_hard.kem: D-1230 tekkez, kanal, gorev, secimlik/sonuc deref-write, signed/unsigned 8/16/32/64, loop
+// Beklenen: 42
+yapı S<T> { a: dtam8; b: T; c: T; d: dtam8; }
+
+işlev id<T>(x: T) -> T { ver x; }
+
+işlev main() -> tam32 {
+    // 1. tekkez<&değişken dtam8>
+    değişken s1: S<dtam8> = S { a: 11, b: 200, c: 22, d: 33 };
+    değişken t1: tekkez<&değişken dtam8> = tekkez_olustur(&değişken s1.b);
+    güvensiz { *kullan(t1) = 7; }
+    eğer (s1.a != 11) veya (s1.b != 7) veya (s1.c != 22) veya (s1.d != 33) { ver 1; }
+
+    // 2. kanal<*dtam8>
+    değişken s2: S<dtam8> = S { a: 11, b: 200, c: 22, d: 33 };
+    değişken k2: kanal<*dtam8> = kanal_oluştur(2);
+    güvensiz {
+        kanal_gönder(k2, (&değişken s2.b) olarak *dtam8);
+        değişken p2 = kanal_al(k2);
+        eğer (*p2) olarak tam64 != 200 { ver 2; }
+        *p2 = 7;
+    }
+    eğer (s2.a != 11) veya (s2.b != 7) veya (s2.c != 22) veya (s2.d != 33) { ver 3; }
+
+    // 3. *p = değer(1), *p = değer(8589934592), *p = hiç on &değişken seçimlik<tam64>
+    değişken s3: S<seçimlik<tam64>> = S { a: 11, b: hiç, c: değer(8589934599), d: 33 };
+    değişken p3 = &değişken s3.b;
+    güvensiz { *p3 = değer(8589934592); }
+    eşleş s3.b { değer(v) => { eğer v != 8589934592 { ver 4; } } hiç => { ver 5; } }
+    güvensiz { *p3 = değer(1); }
+    eşleş s3.b { değer(v) => { eğer v != 1 { ver 6; } } hiç => { ver 7; } }
+    güvensiz { *p3 = hiç; }
+    eşleş s3.b { değer(_) => { ver 8; } hiç => {} }
+    eşleş s3.c { değer(v) => { eğer v != 8589934599 { ver 9; } } hiç => { ver 10; } }
+
+    // 4. signed/unsigned ext checks: tam8 (-128), dtam16 (65000), tam16 (-30000), dtam32 (3000000000)
+    değişken s4: S<tam8> = S { a: 11, b: -128, c: 127, d: 33 };
+    değişken p4 = &değişken s4.b;
+    eğer (*p4) olarak tam64 != -128 { ver 11; }
+    güvensiz { *p4 = -1; }
+    eğer ((*p4) olarak tam64 != -1) veya (s4.c != 127) { ver 12; }
+
+    değişken s5: S<dtam16> = S { a: 11, b: 65000, c: 40000, d: 33 };
+    değişken p5 = &değişken s5.b;
+    eğer (*p5) olarak tam64 != 65000 { ver 13; }
+    güvensiz { *p5 = 50000; }
+    eğer (s5.b != 50000) veya (s5.c != 40000) veya (s5.a != 11) { ver 14; }
+
+    değişken s6: S<dtam32> = S { a: 11, b: 3000000000, c: 123, d: 33 };
+    değişken p6 = &değişken s6.b;
+    eğer (*p6) olarak tam64 != 3000000000 { ver 15; }
+    güvensiz { *p6 = 3500000000; }
+    eğer ((*p6) olarak tam64 != 3500000000) veya (s6.c != 123) { ver 16; }
+
+    // 5. generic id(*dtam8)
+    değişken s7: S<dtam8> = S { a: 11, b: 200, c: 22, d: 33 };
+    güvensiz {
+        değişken hp = id((&değişken s7.b) olarak *dtam8);
+        eğer (*hp) olarak tam64 != 200 { ver 17; }
+        *hp = 7;
+    }
+    eğer (s7.a != 11) veya (s7.b != 7) veya (s7.c != 22) veya (s7.d != 33) { ver 18; }
+
+    ver 42;
+}

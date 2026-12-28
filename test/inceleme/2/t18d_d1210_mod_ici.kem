@@ -1,0 +1,5 @@
+// t18d_d1210_mod_ici.kem: main only calls m18_ici::tetikle(); L002 is inside m18_ici!
+kullan m18_ici;
+işlev main() -> tam32 {
+    ver m18_ici::tetikle();
+}

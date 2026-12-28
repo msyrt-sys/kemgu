@@ -1,0 +1,9 @@
+kullan ak5_m1;
+kullan ak5_m2;
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [14];
+    değişken a: tam32 = ak5_m1::cagir(y, y);
+    değişken b: tam32 = ak5_m1::ic::f(y, y);
+    değişken c: tam32 = ak5_m2::f(y, y);
+    ver a + b + c;
+}

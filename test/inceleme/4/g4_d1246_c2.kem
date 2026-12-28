@@ -1,0 +1,23 @@
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı G<T> { v: T; }
+özellik Yap<R> { işlev kur(&kendin, n: &N) -> R; }
+özellik Cv<T> {
+    işlev c(&kendin, n: &N) -> T;
+    işlev d(&kendin, n: &N) -> T { ver kendin.c(n); }
+}
+uygula Yap<H> için H { işlev kur(&kendin, n: &N) -> H { ver H { r: n }; } }
+uygula<U: Yap<U>> Cv<U> için Dizi<U> {
+    işlev c(&kendin, n: &N) -> U { ver kendin[0].kur(n); }
+}
+işlev kotu(h0: H) -> H {
+    değişken n = N { v: 8589934592 };
+    değişken d: Dizi<H> = [h0];
+    ver d.c(&n);
+}
+işlev main() -> tam32 {
+    değişken dis = N { v: 1 };
+    değişken h0 = H { r: &dis };
+    değişken h = kotu(h0);
+    ver (h.r.v) olarak tam32;
+}

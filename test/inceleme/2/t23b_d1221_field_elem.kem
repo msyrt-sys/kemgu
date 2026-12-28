@@ -1,0 +1,23 @@
+// t23b_d1221_field_elem.kem: D-1221 assigning value to &A in field, array element, loop var, annotasyonsuz &a / h.r
+// Beklenen: ALL 5 assignments MUST get T001!
+yapı A { n: tam32; }
+yapı H { r: &A; }
+
+işlev main() -> tam32 {
+    değişken a = A { n: 1 };
+    değişken h = H { r: &a };
+    h.r = a;
+
+    değişken d: Dizi<&A> = [&a];
+    d[0] = a;
+
+    için r: d { r = a; }
+
+    değişken q1 = &a;
+    q1 = a;
+
+    değişken q2 = h.r;
+    q2 = a;
+
+    ver 0;
+}

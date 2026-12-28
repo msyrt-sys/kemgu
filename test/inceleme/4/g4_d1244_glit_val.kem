@@ -1,0 +1,8 @@
+özellik Cv<T> { işlev c(&kendin) -> T; }
+yapı G<U> { v: U; }
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+işlev f<X: Cv<tam64>>(x: X) -> tam64 { ver x.c(); }
+işlev main() -> tam32 {
+    değişken x = f(G { v: "abc" });
+    ver (x olarak tam32);
+}

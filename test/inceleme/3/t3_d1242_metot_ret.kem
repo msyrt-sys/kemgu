@@ -1,0 +1,14 @@
+// Test 3: D-1242 line 8435 - Turkish struct method returning metin / dtam8 / tam8
+yapı Özet { sayı: dtam8; ad: metin; }
+uygula Özet {
+    işlev ad_al(&kendin) -> metin { ver kendin.ad; }
+    işlev bayt_al(&kendin) -> dtam8 { ver kendin.sayı; }
+}
+işlev main() -> tam32 {
+    değişken ö = Özet { sayı: 200, ad: metin_birlestir("mer", "haba") };
+    eğer ö.ad_al() != "merhaba" { ver 1; }
+    eğer ö.bayt_al() < 100 { ver 2; }
+    değişken g: tam64 = ö.bayt_al() olarak tam64;
+    eğer g != 200 { ver 3; }
+    ver 42;
+}

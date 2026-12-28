@@ -1,0 +1,15 @@
+// t23a_d1220_bir_reject.kem: D-1220 all non-numeric bir()/sıfır() forms MUST be rejected!
+işlev g_dizi<T>() -> Dizi<T> { ver [bir()]; }
+işlev g_opt<T>() -> seçimlik<T> { ver değer(bir()); }
+işlev g_son<T>() -> sonuç<T, tam32> { ver tamam(sıfır()); }
+işlev ic<T>() -> T { ver bir(); }
+işlev dis<U>() -> U { ver ic::<U>(); }
+
+işlev main() -> tam32 {
+    değişken f1: işlev() -> metin = || { ver bir(); };
+    değişken a = g_dizi::<metin>();
+    değişken b = g_opt::<mantıksal>();
+    değişken c = g_son::<karakter>();
+    değişken d = dis::<metin>();
+    ver 0;
+}

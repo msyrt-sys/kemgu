@@ -1,0 +1,72 @@
+// S1.2b (D-1230): extensive edge cases — raw ptr, unsigned zext, float 0.1, bool, char, bir(), loop, sonuc, Bos
+// Beklenen: 42
+yapı Bos {}
+yapı S<T> { a: dtam8; b: T; c: T; d: dtam8; }
+
+işlev ham_yaz(p: *dtam8) { güvensiz { *p = 7; } }
+işlev ham_oku(p: *dtam8) -> tam64 { güvensiz { ver (*p) olarak tam64; } }
+
+işlev main() -> tam32 {
+    // 1. raw ptr *dtam8 via cast & param
+    değişken s1: S<dtam8> = S { a: 11, b: 200, c: 22, d: 33 };
+    güvensiz {
+        değişken hp = (&değişken s1.b) olarak *dtam8;
+        eğer ham_oku(hp) != 200 { ver 1; }
+        eğer (*hp) olarak tam64 != 200 { ver 2; }
+        ham_yaz(hp);
+    }
+    eğer (s1.a != 11) veya (s1.b != 7) veya (s1.c != 22) veya (s1.d != 33) { ver 3; }
+
+    // 2. annotasyonsuz x = *p for dtam8 -> zext check!
+    değişken s2: S<dtam8> = S { a: 11, b: 200, c: 22, d: 33 };
+    değişken p2 = &değişken s2.b;
+    değişken x2 = *p2;
+    eğer (x2 olarak tam64) != 200 { ver 4; }
+
+    // 3. kesirli32 non-exact literal 0.1
+    değişken s3: S<kesirli32> = S { a: 11, b: 1.5, c: 2.5, d: 33 };
+    değişken p3 = &değişken s3.b;
+    güvensiz { *p3 = 0.1; }
+    eğer (s3.a != 11) veya (s3.c != 2.5) veya (s3.d != 33) { ver 5; }
+    eğer (s3.b < 0.09) veya (s3.b > 0.11) { ver 6; }
+
+    // 4. tam64 > 2^33 write & read
+    değişken s4: S<tam64> = S { a: 11, b: -1, c: 8589934599, d: 33 };
+    değişken p4 = &değişken s4.b;
+    güvensiz { *p4 = 8589934592; }
+    eğer (s4.a != 11) veya (s4.b != 8589934592) veya (s4.c != 8589934599) veya (s4.d != 33) { ver 7; }
+
+    // 5. *p = bir() for dtam8 and tam64
+    değişken s5: S<dtam8> = S { a: 11, b: 200, c: 22, d: 33 };
+    değişken p5 = &değişken s5.b;
+    güvensiz { *p5 = bir(); }
+    eğer (s5.a != 11) veya (s5.b != 1) veya (s5.c != 22) veya (s5.d != 33) { ver 8; }
+
+    değişken s6: S<tam64> = S { a: 11, b: -1, c: 8589934599, d: 33 };
+    değişken p6 = &değişken s6.b;
+    güvensiz { *p6 = bir(); }
+    eğer (s6.a != 11) veya (s6.b != 1) veya (s6.c != 8589934599) veya (s6.d != 33) { ver 9; }
+
+    // 6. mantıksal & karakter
+    değişken s7: S<mantıksal> = S { a: 11, b: yanlış, c: doğru, d: 33 };
+    değişken p7 = &değişken s7.b;
+    güvensiz { *p7 = doğru; }
+    eğer (s7.a != 11) veya (s7.b != doğru) veya (s7.c != doğru) veya (s7.d != 33) { ver 10; }
+
+    // 7. sonuc match binding
+    değişken s8: S<dtam8> = S { a: 11, b: 200, c: 22, d: 33 };
+    değişken r8: sonuç<&değişken dtam8, tam32> = tamam(&değişken s8.b);
+    eşleş r8 {
+        tamam(rp) => { güvensiz { *rp = 7; } }
+        hata(_) => { ver 11; }
+    }
+    eğer (s8.a != 11) veya (s8.b != 7) veya (s8.c != 22) veya (s8.d != 33) { ver 12; }
+
+    // 8. Bos (alansiz yapi) deref
+    değişken s9: S<Bos> = S { a: 11, b: Bos {}, c: Bos {}, d: 33 };
+    değişken p9 = &değişken s9.b;
+    güvensiz { *p9 = Bos {}; }
+    eğer (s9.a != 11) veya (s9.d != 33) { ver 13; }
+
+    ver 42;
+}

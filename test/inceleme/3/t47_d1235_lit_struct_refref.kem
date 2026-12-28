@@ -1,0 +1,11 @@
+// Test 47: D-1235 CRITICAL - `al(&(&G { v: 8589934599 }))` (address of generic struct literal!) & `al(&(&N { ... }))`!
+yapı N { a: tam64; b: tam64; }
+yapı G<T> { a: tam64; v: T; }
+işlev al<T>(r: &T) -> T { ver *r; }
+işlev main() -> tam32 {
+    değişken q1 = al(&(&N { a: 8589934592, b: 8589934599 }));
+    eğer q1.b != 8589934599 { ver 1; }
+    değişken q2 = al(&(&G { a: 8589934592, v: 8589934599 }));
+    eğer q2.v != 8589934599 { ver 2; }
+    ver 42;
+}

@@ -1,0 +1,43 @@
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı Kutu<T> { genel v: T; }
+yapı G<T> { genel v: T; }
+
+özellik Yap<U> { işlev yap(&kendin, k: &N) -> U; }
+uygula Yap<H> için H { işlev yap(&kendin, k: &N) -> H { ver H { r: k }; } }
+
+özellik Sakla<T> {
+    işlev ic(&kendin, k: &N, kap: &değişken Kutu<T>) -> tam32;
+    işlev koy(&kendin, k: &N, kap: &değişken Kutu<T>) -> tam32 { ver kendin.ic(k, kap); }
+}
+
+uygula<U: Yap<U>> Sakla<U> için G<U> {
+    işlev ic(&kendin, k: &N, kap: &değişken Kutu<U>) -> tam32 {
+        kap.v = kendin.v.yap(k);
+        ver 0;
+    }
+}
+
+işlev kacir<Z: Yap<Z>>(g: &G<Z>, kap: &değişken Kutu<Z>) -> tam32 {
+    değişken n = N { v: 8589934592 };
+    ver g.koy(&n, kap);
+}
+
+işlev ez(d: tam32) -> tam64 {
+    değişken a: tam64 = 11111111111;
+    değişken b: tam64 = 22222222222;
+    eğer d <= 0 { ver a + b; }
+    ver ez(d - 1) + a;
+}
+
+işlev main() -> tam32 {
+    değişken dis = N { v: 42 };
+    değişken h0 = H { r: &dis };
+    değişken g = G { v: h0 };
+    değişken kap = Kutu { v: h0 };
+    kacir(&g, &değişken kap);
+    değişken z: tam64 = ez(10);
+    eğer kap.v.r.v != 8589934592 { ver 1; }
+    eğer z == 0 { ver 2; }
+    ver 42;
+}

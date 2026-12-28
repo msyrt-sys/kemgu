@@ -1,0 +1,14 @@
+// Test 27: D-1239 - VALID literal receiver `G { v: 8589934592 }.d()` falsely rejected with T = #!
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c() + bir(); }
+}
+uygula<U> Cv<U> için G<U> {
+    işlev c(&kendin) -> U { ver kendin.v; }
+}
+işlev main() -> tam32 {
+    değişken r: tam64 = G { v: 8589934592 }.d();
+    eğer r == 8589934593 { ver 42; }
+    ver 1;
+}

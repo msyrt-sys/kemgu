@@ -1,0 +1,12 @@
+// t16c_d1231_bir.kem: D-1231 + D-1220: default method uses bir() for T, impl Cv<metin> için N
+// Beklenen: CHECK rc != 0 (T001 veya T003)!
+yapı N { x: tam32; }
+özellik Cv<T> {
+    işlev d(&kendin) -> T { ver bir(); }
+}
+uygula Cv<metin> için N {}
+işlev main() -> tam32 {
+    değişken n = N { x: 1 };
+    değişken s: metin = n.d();
+    ver metin_uzunluk(s);
+}

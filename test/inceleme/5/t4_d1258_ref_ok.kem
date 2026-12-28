@@ -1,0 +1,20 @@
+// D-1258: &U hedefinde GEÇERLİ kullanım
+yapı İyi { v: tam64; }
+özellik Cv<T> { işlev c(&kendin) -> T; }
+uygula Cv<tam64> için İyi { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+
+özellik P { işlev p(&kendin) -> tam64; }
+uygula<U: Cv<tam64>> P için &U {
+    işlev p(&kendin) -> tam64 { ver (*kendin).c(); }
+}
+
+işlev iste<X: P>(x: &X) -> tam64 { ver x.p(); }
+
+işlev main() -> tam32 {
+    değişken iy = İyi { v: 8589934592 };
+    değişken r: &İyi = &iy;
+    değişken a: tam64 = r.p();
+    değişken b: tam64 = iste(&r);
+    eğer (a != 8589934592) veya (b != 8589934592) { ver 1; }
+    ver 42;
+}

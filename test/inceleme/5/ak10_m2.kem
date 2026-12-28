@@ -1,0 +1,7 @@
+// D-1259 / arayüz L002 kaçışı: m1 özel yapı alanından işlev değeri çağırır, `·fp -> *` arayüze yazılmaz!
+genel işlev sp(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    eşleş görev_başlat(|| { dizi_ekle(a, 1); ver 1; }) {
+        tamam(h) => { dizi_ekle(b, 2); ver görev_birleştir(h) + dizi_boyut(b); }
+        hata(_) => { ver 0; }
+    }
+}

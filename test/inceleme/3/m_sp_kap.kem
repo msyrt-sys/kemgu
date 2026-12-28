@@ -1,0 +1,18 @@
+// Module for Test 38: returns a closure that spawns a task
+genel işlev ver_sp() -> işlev(Dizi<tam32>, Dizi<tam32>) -> tam32 {
+    ver |a: Dizi<tam32>, b: Dizi<tam32>| {
+        eşleş görev_başlat(|| {
+            değişken i: tam32 = 0;
+            iken i < 500 { a[0] = i; i = i + 1; }
+            ver a[0];
+        }) {
+            tamam(g) => {
+                değişken j: tam32 = 0;
+                iken j < 500 { b[0] = j + 1; j = j + 1; }
+                değişken _ = görev_birleştir(g);
+            }
+            hata(_) => {}
+        }
+        ver 0;
+    };
+}

@@ -1,0 +1,33 @@
+// D-1265: karşılıklı özyinelemeli generic yapılarda `gez_yaz` eksik bayrak saklıyor (G006 kaçışı -> ASan UAR!)
+yapı N { genel v: tam64; }
+yapı A<T> { genel b: seçimlik<&B<T>>; genel v: Dizi<T>; }
+yapı B<T> { genel a: seçimlik<&A<T>>; }
+yapı M { genel x: A<tam32>; genel y: B<&N>; }
+işlev koy(m: M, r: &N) {
+    eşleş m.y.a {
+        değer(ap) => { değişken d: Dizi<&N> = ap.v; dizi_ekle(d, r); }
+        hiç => {}
+    }
+}
+işlev kacir(m: M) {
+    değişken n = N { v: 8589934593 };
+    koy(m, &n);
+}
+işlev ez(a: tam64) -> tam64 {
+    değişken b0: tam64 = a; değişken b1: tam64 = a + 1; değişken b2: tam64 = a + 2; değişken b3: tam64 = a + 3;
+    değişken b4: tam64 = a + 4; değişken b5: tam64 = a + 5; değişken b6: tam64 = a + 6; değişken b7: tam64 = a + 7;
+    ver b0 + b1 + b2 + b3 + b4 + b5 + b6 + b7;
+}
+işlev main() -> tam32 {
+    değişken d32: Dizi<tam32> = [];
+    değişken dn: Dizi<&N> = [];
+    değişken a32: A<tam32> = A { b: hiç, v: d32 };
+    değişken an: A<&N> = A { b: hiç, v: dn };
+    değişken bn: B<&N> = B { a: değer(&an) };
+    değişken m: M = M { x: a32, y: bn };
+    kacir(m);
+    değişken z: tam64 = ez(12345);
+    değişken okunan: tam64 = an.v[0].v;
+    eğer okunan != 8589934593 + (z - z) { ver 1; }
+    ver 0;
+}

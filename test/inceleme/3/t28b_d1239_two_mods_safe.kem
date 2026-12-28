@@ -1,0 +1,22 @@
+// Test 28b: D-1239 - two inline modules with same trait name `Cv`, implementing the SAFE `a::Cv` when `b::Cv` has `+ bir()`!
+modül a {
+    özellik Cv<T> {
+        işlev c(&kendin) -> T;
+        işlev d(&kendin) -> T { ver kendin.c(); }
+    }
+}
+modül b {
+    özellik Cv<T> {
+        işlev c(&kendin) -> T;
+        işlev d(&kendin) -> T { ver kendin.c() + bir(); }
+    }
+}
+yapı M { s: metin; }
+uygula a::Cv<metin> için M {
+    işlev c(&kendin) -> metin { ver kendin.s; }
+}
+işlev main() -> tam32 {
+    değişken m = M { s: "abc" };
+    eğer metin_uzunluk(m.d()) == 3 { ver 42; }
+    ver 1;
+}

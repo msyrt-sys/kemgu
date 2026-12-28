@@ -1,0 +1,23 @@
+// D-1267: genel METOT içinde özel işlev alanı ve doğrudan görev_başlat — .kemi'den L002 korunuyor mu?
+yapı Gizli { fp: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32; }
+genel yapı Arac { genel x: tam32; }
+uygula Arac {
+    işlev cagir(&kendin, f: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+        değişken g = Gizli { fp: f };
+        ver (g.fp)(a, b);
+    }
+    işlev baslat(&kendin, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+        eşleş görev_başlat(|| {
+            değişken i: tam32 = 0;
+            iken i < 2000 { dizi_ekle(a, i); i = i + 1; }
+            ver dizi_boyut(a);
+        }) {
+            tamam(h) => {
+                değişken j: tam32 = 0;
+                iken j < 2000 { dizi_ekle(b, j); j = j + 1; }
+                ver görev_birleştir(h);
+            }
+            hata(_) => { ver 0; }
+        }
+    }
+}

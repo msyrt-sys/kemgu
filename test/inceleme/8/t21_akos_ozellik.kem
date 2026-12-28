@@ -1,0 +1,9 @@
+kullan m_ara::*;
+işlev f<Z>(g: &G<Z>) -> Z {
+    değişken n = N { v: 1 };
+    ver g.d(&n);
+}
+işlev main() -> tam32 {
+    değişken g = G { v: 42 };
+    ver f(&g);
+}

@@ -1,0 +1,4 @@
+// Safe external module for Test 13
+genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    ver a[0] + b[0];
+}

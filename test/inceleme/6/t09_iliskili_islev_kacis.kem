@@ -1,0 +1,25 @@
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı S { x: tam32; }
+özellik Yap<U> { işlev yap(&kendin, k: &N) -> U; }
+uygula Yap<H> için H { işlev yap(&kendin, k: &N) -> H { ver H { r: k }; } }
+uygula S {
+    işlev kacir<Z: Yap<Z>>(k: &N, z: &Z) -> Z { ver z.yap(k); }
+}
+işlev sarmal<Z: Yap<Z>>(z: &Z) -> Z {
+    değişken n = N { v: 9000000001 };
+    ver S::kacir(&n, z);
+}
+işlev boz() -> tam64 {
+    değişken a: tam64 = 11111111111;
+    değişken b: tam64 = 22222222222;
+    ver a + b;
+}
+işlev main() -> tam32 {
+    değişken x = N { v: 1 };
+    değişken h0 = H { r: &x };
+    değişken h = sarmal(&h0);
+    değişken y = boz();
+    eğer ((*h.r).v == 9000000001) ve (y > 0) { ver 42; }
+    ver 1;
+}

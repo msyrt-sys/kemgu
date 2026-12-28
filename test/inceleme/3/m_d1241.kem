@@ -1,0 +1,12 @@
+// External module for D-1241 tests (clean)
+genel yapı N { genel x: tam64; }
+genel yapı H { genel r: &N; }
+genel çeşit C { R(&N), Yok }
+genel yapı Cagir<A, T> { genel f: işlev(A) -> T; }
+
+genel işlev kacir_h(k: &N) -> H { ver H { r: k }; }
+genel işlev kacir_c(k: &N) -> C { ver C::R(k); }
+genel işlev kacir_sec(k: &N) -> seçimlik<&N> { ver değer(k); }
+genel işlev cagir_sarmal<T>(k: &N, c: Cagir<&N, T>) -> T { ver (c.f)(k); }
+genel işlev al_x<T>(k: &N, v: T) -> T { ver v; }
+genel işlev yaz_h(h: &değişken H, k: &N) -> tam32 { h.r = k; ver 0; }

@@ -1,0 +1,24 @@
+// Test 1: D-1238 - does `değişken sp: tam32 = 1; sp(y, y)` resolve to function `sp` and bypass L002?
+işlev sp(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    eşleş görev_başlat(|| {
+        değişken i: tam32 = 0;
+        iken i < 1000 { a[0] = i; i = i + 1; }
+        ver a[0];
+    }) {
+        tamam(g) => {
+            değişken j: tam32 = 0;
+            iken j < 1000 { b[0] = j + 1; j = j + 1; }
+            değişken _ = görev_birleştir(g);
+        }
+        hata(_) => {}
+    }
+    ver 0;
+}
+işlev yardim(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    değişken sp: tam32 = 1;
+    ver sp(a, b);
+}
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [0];
+    ver yardim(y, y);
+}

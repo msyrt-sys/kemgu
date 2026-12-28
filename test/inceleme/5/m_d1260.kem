@@ -1,0 +1,14 @@
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev w(&kendin, t: T) -> T { ver t; }
+}
+özellik Baska {
+    işlev b(&kendin) -> tam64;
+}
+özellik Ust<X: Cv<tam64>> {
+    işlev u(&kendin, x: &X) -> tam64 { ver x.c(); }
+    işlev u2(&kendin, x: &X, v: tam64) -> tam64 { ver x.w(v); }
+}
+özellik IkiSinir<X: Cv<tam64> + Baska> {
+    işlev ik(&kendin, x: &X) -> tam64 { ver x.c() + x.b(); }
+}

@@ -1,0 +1,23 @@
+kullan m_adas;
+yapı N { genel v: tam64; }
+yapı Iki<A, B> { genel a: A; genel b: Dizi<B>; }
+işlev koy(x: m_adas::Iki<&N, tam32>, r: &N) {
+    değişken dd: Dizi<&N> = x.a;
+    dizi_ekle(dd, r);
+}
+işlev kacir(x: m_adas::Iki<&N, tam32>) {
+    değişken n = N { v: 8589934593 };
+    koy(x, &n);
+}
+işlev ez() -> tam64 {
+    değişken k: Dizi<tam64> = [11, 22, 33, 44, 55, 66];
+    ver k[0] + k[5];
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<&N> = [];
+    değişken x: m_adas::Iki<&N, tam32> = m_adas::Iki { a: d, b: 1 };
+    kacir(x);
+    değişken z: tam64 = ez();
+    eğer d[0].v == 8589934593 + z - z { ver 42; }
+    ver 1;
+}

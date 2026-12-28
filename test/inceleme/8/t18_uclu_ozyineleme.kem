@@ -1,0 +1,26 @@
+yapı N { genel v: tam64; }
+çeşit C<T> { B(seçimlik<&B<T>>), Bos }
+yapı B<T> { genel a: seçimlik<&A<T>>; }
+yapı A<T> { genel c: C<T>; genel d: Dizi<T>; }
+işlev koy(c: C<&N>, r: &N) {
+    eşleş c {
+        C::B(değer(b)) => {
+            eşleş b.a {
+                değer(a) => { değişken dd: Dizi<&N> = a.d; dizi_ekle(dd, r); }
+                hiç => {}
+            }
+        }
+        _ => {}
+    }
+}
+işlev kacir(c: C<&N>) {
+    değişken n = N { v: 8589934593 };
+    koy(c, &n);
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<&N> = [];
+    değişken a: A<&N> = A { c: C::Bos, d: d };
+    değişken b: B<&N> = B { a: değer(&a) };
+    kacir(C::B(değer(&b)));
+    ver 42;
+}

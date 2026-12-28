@@ -1,0 +1,44 @@
+// D-1248: tüm tamsayı genişlikleri (tam8, dtam8, tam16, dtam16, tam32, dtam32, tam64 > 2^33, dtam64) + vektörler + mantıksal
+yapı Komsu { a: dtam8; b: dtam8; c: tam8; d: dtam8; }
+işlev bve<T>(a: T, b: T) -> T { ver a & b; }
+işlev bveya<T>(a: T, b: T) -> T { ver a | b; }
+işlev bxor<T>(a: T, b: T) -> T { ver a ^ b; }
+işlev bdeg<T>(a: T) -> T { ver ~a; }
+işlev bsol<T>(a: T, n: tam32) -> T { ver a << n; }
+işlev bsag<T>(a: T, n: tam32) -> T { ver a >> n; }
+işlev mant_es<T>(a: T, b: T) -> mantıksal { ver (a == b) veya değil (a != b); }
+işlev main() -> tam32 {
+    // tam64 > 2^33
+    değişken x64: tam64 = 8589934595;   // 2^33 + 3
+    değişken y64: tam64 = 8589934597;   // 2^33 + 5
+    eğer bve(x64, y64) != 8589934593 { ver 1; }
+    eğer bveya(x64, y64) != 8589934599 { ver 2; }
+    eğer bxor(x64, y64) != 6 { ver 3; }
+    eğer bdeg(x64) != (0 - 8589934596) { ver 4; }
+    eğer bsol(x64, 1) != 17179869190 { ver 5; }
+    eğer bsag(x64, 1) != 4294967297 { ver 6; }
+    // dtam64 (işaretsiz sağa kaydırma)
+    değişken u64: dtam64 = 17179869184;   // 2^34
+    eğer bsag(u64, 1) != 8589934592 { ver 7; }
+    // tam8 / dtam8 komşu bayt kontrolü
+    değişken k = Komsu { a: 170, b: 240, c: -5, d: 85 };
+    k.b = bve(k.b, 204 olarak dtam8);    // 0xF0 & 0xCC = 0xC0 = 192
+    k.c = bdeg(k.c);                     // ~(-5) = 4
+    eğer (k.a != 170) veya (k.b != 192) veya (k.c != 4) veya (k.d != 85) { ver 8; }
+    // tam16 / dtam16
+    değişken s16: tam16 = -256;
+    eğer bsag(s16, 2) != -64 { ver 9; }
+    değişken u16: dtam16 = 65280;
+    eğer bsag(u16, 8) != 255 { ver 10; }
+    // vektör<tam64, 2> ve vektör<dtam8, 16>
+    değişken v64: vektör<tam64, 2> = vektor_doldur(8589934595 olarak tam64);
+    değişken w64 = bve(v64, vektor_doldur(8589934597 olarak tam64));
+    eğer vektor_eleman(w64, 1) != 8589934593 { ver 11; }
+    değişken v8: vektör<dtam8, 16> = vektor_doldur(240 olarak dtam8);
+    değişken w8 = bxor(v8, vektor_doldur(15 olarak dtam8));
+    eğer vektor_eleman(w8, 15) != 255 { ver 12; }
+    // mantıksal ile geçerli generic
+    eğer mant_es(doğru, yanlış) { ver 13; }
+    eğer mant_es(doğru, doğru) == yanlış { ver 14; }
+    ver 42;
+}

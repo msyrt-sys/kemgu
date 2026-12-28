@@ -1,0 +1,28 @@
+// D-1247: kapanış içinde işlevle adaş yerel (hem öncesi hem sonrası) — beklenen çıkış 42
+işlev sp(a: tam64) -> tam64 { ver a + 1; }
+işlev c1() -> tam64 {
+    { değişken sp: metin = "abc"; }
+    değişken f = || sp(8589934592);
+    ver f();   // 8589934593
+}
+işlev c2() -> tam64 {
+    değişken f = || sp(8589934592);
+    değişken sp: tam64 = 100;
+    ver f() + sp;   // 8589934593 + 100 = 8589934693
+}
+işlev c3() -> tam64 {
+    değişken sp: tam64 = 8589934592;
+    değişken f = || sp;
+    ver f();   // 8589934592
+}
+işlev c4() -> tam64 {
+    değişken sp = sp;
+    ver sp(8589934592);   // 8589934593
+}
+işlev main() -> tam32 {
+    eğer c1() != 8589934593 { ver 1; }
+    eğer c2() != 8589934693 { ver 2; }
+    eğer c3() != 8589934592 { ver 3; }
+    eğer c4() != 8589934593 { ver 4; }
+    ver 42;
+}

@@ -1,0 +1,10 @@
+kullan m_d1248_bit;
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934595;
+    değişken v: vektör<tam64, 2> = vektor_doldur(x);
+    eğer m_d1248_bit::mbve(x, 8589934597 olarak tam64) != 8589934593 { ver 1; }
+    eğer m_d1248_bit::mbdeg(x) != (0 - 8589934596) { ver 2; }
+    eğer m_d1248_bit::mbkay(x, 1) != 17179869190 { ver 3; }
+    eğer vektor_eleman(m_d1248_bit::mbve(v, v), 0) != x { ver 4; }
+    ver 42;
+}

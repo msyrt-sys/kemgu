@@ -1,0 +1,33 @@
+// D-1248: tüm geçersiz bit/mantık çağrıları T028/T003/T004 alıyor mu?
+yapı S { x: tam32; }
+çeşit U { A, B }
+işlev fn0() -> tam32 { ver 1; }
+işlev bve<T>(a: T, b: T) -> T { ver a & b; }
+işlev bdeg<T>(a: T) -> T { ver ~a; }
+işlev bkay<T>(a: T) -> T { ver a << 1; }
+işlev main() -> tam32 {
+    değişken v32: vektör<tam32, 4> = vektor_doldur(3);
+    değişken vf: vektör<kesirli32, 4> = vektor_doldur(1.5 olarak kesirli32);
+    değişken r1 = bve(1.5, 2.5);
+    değişken r2 = bve("a", "b");
+    değişken r3 = bve(doğru, yanlış);
+    değişken r4 = bve(vf, vf);
+    değişken r5 = bdeg(v32);
+    değişken r6 = bkay(v32);
+    değişken r7 = bdeg(S { x: 1 });
+    değişken r8 = bdeg(U::A);
+    değişken k = || 1;
+    değişken r9 = ~U::A;
+    değişken r10 = ~fn0;
+    değişken r11 = ~k;
+    değişken r12 = U::A & U::A;
+    değişken r13 = fn0 & fn0;
+    değişken r14 = k & k;
+    değişken r15 = -U::A;
+    değişken r16 = -fn0;
+    değişken r17 = -k;
+    değişken r18 = değil U::A;
+    değişken r19 = değil fn0;
+    değişken r20 = değil k;
+    ver 0;
+}

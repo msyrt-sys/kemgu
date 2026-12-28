@@ -1,0 +1,4 @@
+kullan ak8_m2 olarak o;
+işlev sp(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }
+genel işlev ver_f() -> işlev(Dizi<tam32>, Dizi<tam32>) -> tam32 { ver o::sp; }
+genel işlev temiz(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver sp(a, b); }

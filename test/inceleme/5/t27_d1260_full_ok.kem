@@ -1,0 +1,41 @@
+// D-1260 geçerli: tek dosyada tam64 > 2^33, dtam8 komşu bayt, bağımlı sınır, çoklu sınır, kapanış, döngü, eşleş
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev w(&kendin, t: T) -> T { ver t; }
+}
+özellik Art { işlev a(&kendin) -> dtam8; }
+yapı N { k1: dtam8; v: tam64; b: dtam8; k2: dtam8; }
+yapı P { z: tam32; }
+yapı G<T> { v: T; }
+
+uygula Cv<tam64> için N { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula Art için N { işlev a(&kendin) -> dtam8 { ver kendin.b; } }
+
+özellik Ust<X: Cv<tam64> + Art> {
+    işlev u(&kendin, x: &X) -> tam64 { ver x.c() + (x.a() olarak tam64); }
+    işlev kapanis(&kendin, x: &X) -> tam64 {
+        değişken f = |v: tam64| v + x.c();
+        ver f(1);
+    }
+}
+özellik Bag<T, X: Cv<T>> {
+    işlev b(&kendin, x: &X) -> T { ver x.c(); }
+}
+
+uygula Ust<N> için P {}
+uygula<U: Cv<tam64> + Art> Ust<U> için G<U> {}
+uygula Bag<tam64, N> için P {}
+uygula<A, B: Cv<A>> Bag<A, B> için G<B> {}
+
+işlev main() -> tam32 {
+    değişken n = N { k1: 11, v: 8589934592, b: 200, k2: 33 };
+    değişken p = P { z: 1 };
+    değişken g = G { v: n };
+    eğer p.u(&n) != 8589934792 { ver 1; }
+    eğer p.kapanis(&n) != 8589934593 { ver 2; }
+    eğer g.u(&n) != 8589934792 { ver 3; }
+    eğer p.b(&n) != 8589934592 { ver 4; }
+    eğer g.b(&n) != 8589934592 { ver 5; }
+    eğer (n.k1 != 11) veya (n.k2 != 33) { ver 6; }
+    ver 42;
+}

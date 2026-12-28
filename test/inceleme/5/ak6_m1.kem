@@ -1,0 +1,8 @@
+// D-1259 akos testi 6: m1'in kendi içinde görev başlatan modül ic::sp ve aynı adlı güvenli üst düzey sp!
+genel işlev sp(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }
+modül ic {
+    genel işlev sp(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+        eşleş görev_başlat(|| a[0]) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } }
+    }
+}
+genel işlev cagir_ic(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver ic::sp(a, b); }

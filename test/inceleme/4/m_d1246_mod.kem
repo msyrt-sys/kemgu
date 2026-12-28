@@ -1,0 +1,8 @@
+yapı N { v: tam64; }
+yapı H { r: &N; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+}
+uygula Cv<&N> için N { işlev c(&kendin) -> &N { ver kendin; } }
+uygula Cv<H> için H { işlev c(&kendin) -> H { ver H { r: kendin.r }; } }

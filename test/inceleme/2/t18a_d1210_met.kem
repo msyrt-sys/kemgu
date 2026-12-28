@@ -1,0 +1,6 @@
+// t18a_d1210_met.kem: 2-hop via method -> MUST get L002!
+kullan m18_m1;
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [21];
+    ver m18_m1::cagir_met(y, y);
+}

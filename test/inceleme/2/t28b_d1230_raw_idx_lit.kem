@@ -1,0 +1,28 @@
+// t28b_d1230_raw_idx_lit.kem: raw pointer p[0] = bir() / 0.1 / 8589934592 / -1 on *dtam8, *tam64, *kesirli32
+// Beklenen: 42
+yapı S<T> { a: dtam8; b: T; c: T; d: dtam8; }
+işlev yaz_ham<T>(p: *T, v: T) { güvensiz { p[0] = v; } }
+
+işlev main() -> tam32 {
+    değişken s1: S<tam64> = S { a: 11, b: -1, c: 8589934599, d: 33 };
+    güvensiz {
+        değişken p1 = (&değişken s1.b) olarak *tam64;
+        p1[0] = 8589934592;
+        eğer (s1.b != 8589934592) veya (s1.c != 8589934599) { ver 1; }
+        p1[0] = bir();
+        eğer (s1.b != 1) veya (s1.c != 8589934599) { ver 2; }
+    }
+    değişken s2: S<kesirli32> = S { a: 11, b: 1.5, c: 2.5, d: 33 };
+    güvensiz {
+        değişken p2 = (&değişken s2.b) olarak *kesirli32;
+        p2[0] = 0.1;
+        eğer (s2.b < 0.09) veya (s2.b > 0.11) veya (s2.c != 2.5) { ver 3; }
+    }
+    değişken s3: S<dtam8> = S { a: 11, b: 200, c: 22, d: 33 };
+    güvensiz {
+        değişken p3 = (&değişken s3.b) olarak *dtam8;
+        yaz_ham(p3, 7);
+    }
+    eğer (s3.a != 11) veya (s3.b != 7) veya (s3.c != 22) veya (s3.d != 33) { ver 4; }
+    ver 42;
+}

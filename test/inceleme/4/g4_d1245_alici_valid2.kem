@@ -1,0 +1,39 @@
+// D-1245: r1..r6 + çağrıya generic literal argümanı
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev s(&kendin) -> T { ver kendin.c() + kendin.c(); }
+    işlev w(&kendin, t: T) -> T { ver t; }
+}
+yapı G<T> { v: T; }
+yapı P<A, B> { a: A; b: B; }
+çeşit E<T> { Var(T), Bos }
+uygula<T> Cv<T> için G<T> { işlev c(&kendin) -> T { ver kendin.v; } }
+uygula<A, B> Cv<B> için P<A, B> { işlev c(&kendin) -> B { ver kendin.b; } }
+uygula<T> Cv<T> için E<T> {
+    işlev c(&kendin) -> T {
+        eşleş *kendin {
+            E::Var(x) => { ver x; }
+            E::Bos => { ver kendin.c(); }
+        }
+    }
+}
+işlev yap<T>(x: T) -> G<T> { ver G { v: x }; }
+işlev id<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934592;
+    değişken r1 = G { v: x }.s();
+    değişken r2 = G { v: G { v: x } }.v.s();
+    değişken r3 = [G { v: x }][0].s();
+    değişken r4 = yap(x).s();
+    değişken r5 = P { a: "hi", b: x }.s();
+    değişken r6 = E::Var(x).s();
+    değişken r7 = id(G { v: x }).s();
+    eğer r1 != 17179869184 { ver 1; }
+    eğer r2 != 17179869184 { ver 2; }
+    eğer r3 != 17179869184 { ver 3; }
+    eğer r4 != 17179869184 { ver 4; }
+    eğer r5 != 17179869184 { ver 5; }
+    eğer r6 != 17179869184 { ver 6; }
+    eğer r7 != 17179869184 { ver 7; }
+    ver 42;
+}

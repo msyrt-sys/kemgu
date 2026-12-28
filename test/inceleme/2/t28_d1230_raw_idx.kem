@@ -1,0 +1,38 @@
+// t28_d1230_raw_idx.kem: raw pointer indexing p[0] = 7, p[0] olarak tam64, (*p).b = 7, annotasyonsuz *dtam8!
+// Beklenen: 42
+yapı S { a: dtam8; b: dtam8; c: dtam8; d: dtam8; }
+
+işlev main() -> tam32 {
+    // 1. annotasyonsuz p = (&değişken s.b) olarak *dtam8 -> p[0] read & write
+    değişken s1 = S { a: 11, b: 200, c: 22, d: 33 };
+    güvensiz {
+        değişken p1 = (&değişken s1.b) olarak *dtam8;
+        eğer (p1[0]) olarak tam64 != 200 { ver 1; }
+        p1[0] = 7;
+    }
+    eğer (s1.a != 11) veya (s1.b != 7) veya (s1.c != 22) veya (s1.d != 33) { ver 2; }
+
+    // 2. annotasyonlu p: *dtam8 -> p[0] read (zext!) & write
+    değişken s2 = S { a: 11, b: 200, c: 22, d: 33 };
+    güvensiz {
+        değişken p2: *dtam8 = (&değişken s2.b) olarak *dtam8;
+        eğer (p2[0]) olarak tam64 != 200 { ver 3; }
+        p2[0] = 7;
+    }
+    eğer (s2.a != 11) veya (s2.b != 7) veya (s2.c != 22) veya (s2.d != 33) { ver 4; }
+
+    // 3. (*p).b = 7 on p: &değişken S and p: *S
+    değişken s3 = S { a: 11, b: 200, c: 22, d: 33 };
+    değişken p3 = &değişken s3;
+    (*p3).b = 7;
+    eğer (s3.a != 11) veya (s3.b != 7) veya (s3.c != 22) veya (s3.d != 33) { ver 5; }
+
+    değişken s4 = S { a: 11, b: 200, c: 22, d: 33 };
+    güvensiz {
+        değişken p4 = (&değişken s4) olarak *S;
+        (*p4).b = 7;
+    }
+    eğer (s4.a != 11) veya (s4.b != 7) veya (s4.c != 22) veya (s4.d != 33) { ver 6; }
+
+    ver 42;
+}

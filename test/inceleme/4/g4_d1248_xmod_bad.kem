@@ -1,0 +1,7 @@
+kullan m_d1248_bit;
+işlev main() -> tam32 {
+    değişken a = m_d1248_bit::mbve(1.5, 2.5);
+    değişken b = m_d1248_bit::mbdeg(1.5);
+    değişken c = m_d1248_bit::mbkay("abc", 1);
+    ver 0;
+}

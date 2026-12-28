@@ -1,0 +1,6 @@
+// m09_oz.kem: cross-module trait with default method
+yapı Y { gizli: tam8; }
+özellik Cm<T> {
+    işlev cm(&kendin) -> T;
+    işlev dm(&kendin) -> T { değişken y = Y { gizli: 7 }; değişken a: T = kendin.cm(); ver a; }
+}

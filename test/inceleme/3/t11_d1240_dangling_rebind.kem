@@ -1,0 +1,12 @@
+// Test 11: D-1240 - dangling reference via rebinding &Dizi<tam64> / &K<tam64> / &C
+yapı K<T> { v: T; }
+işlev main() -> tam32 {
+    değişken a: Dizi<tam64> = [8589934592];
+    değişken q: &Dizi<tam64> = &a;
+    {
+        değişken b: Dizi<tam64> = [8589934599];
+        q = &b;
+    }
+    eğer (*q)[0] == 8589934599 { ver 42; }
+    ver 1;
+}

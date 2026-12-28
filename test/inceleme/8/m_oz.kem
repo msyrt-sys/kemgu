@@ -1,0 +1,9 @@
+genel yapı N { genel v: tam64; }
+genel yapı G<T> { genel v: T; }
+özellik Cv<T> {
+    işlev c(&kendin, p: &N) -> T;
+    işlev d(&kendin, p: &N) -> T { ver kendin.c(p); }
+}
+uygula<U> Cv<U> için G<U> {
+    işlev c(&kendin, p: &N) -> U { ver kendin.v; }
+}

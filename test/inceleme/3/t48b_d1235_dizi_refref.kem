@@ -1,0 +1,9 @@
+// Test 48b: D-1235 - minimal `al(&(&[8589934599]))` vs `al(&[8589934599])`
+işlev al<T>(r: &T) -> T { ver *r; }
+işlev main() -> tam32 {
+    değişken q1 = al(&[8589934599]);
+    eğer q1[0] != 8589934599 { ver 1; }
+    değişken q2 = al(&(&[8589934599]));
+    eğer (*q2)[0] != 8589934599 { ver 2; }
+    ver 42;
+}

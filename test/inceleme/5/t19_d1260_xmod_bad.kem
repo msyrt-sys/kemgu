@@ -1,0 +1,12 @@
+// D-1260: başka modüldeki `özellik Ust<X: Cv<tam64>>` ve `IkiSinir<X: Cv<tam64> + Baska>` sınır ihlalleri
+kullan m_d1260;
+yapı N { v: tam64; }
+yapı M { s: metin; }
+yapı P { a: tam32; }
+uygula m_d1260::Cv<tam64> için N { işlev c(&kendin) -> tam64 { ver kendin.v; } }
+uygula m_d1260::Cv<metin> için M { işlev c(&kendin) -> metin { ver kendin.s; } }
+
+uygula m_d1260::Ust<M> için P {}
+uygula m_d1260::IkiSinir<N> için P {}
+
+işlev main() -> tam32 { ver 0; }

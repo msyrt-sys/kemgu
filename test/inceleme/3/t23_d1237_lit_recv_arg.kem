@@ -1,0 +1,14 @@
+// Test 23: D-1237 - invalid argument on literal receiver: G { v: 8589934592 }.w("bad") -> MUST FAIL --check!
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev d(&kendin) -> T { ver kendin.c(); }
+    işlev w(&kendin, t: T) -> T { ver t; }
+}
+uygula<U> Cv<U> için G<U> {
+    işlev c(&kendin) -> U { ver kendin.v; }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = G { v: 8589934592 }.w("bad");
+    ver (x % 100) olarak tam32;
+}

@@ -1,0 +1,1 @@
+genel yapı Iki<A, B> { genel a: Dizi<A>; genel b: B; }

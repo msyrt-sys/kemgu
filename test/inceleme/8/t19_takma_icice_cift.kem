@@ -1,0 +1,23 @@
+yapı N { genel v: tam64; }
+yapı Iki<A, B> { genel a: A; genel b: Dizi<B>; }
+yapı Ters<X, Y> { genel k: Iki<Y, X>; }
+yapı Ic<P, Q> { genel k: Ters<Q, P>; }
+yapı Ayni<A, B> { genel x: Iki<A, A>; genel y: B; }
+işlev ok1(x: Ters<tam32, &N>, r: &N) -> tam64 { dizi_ekle(x.k.b, (r.v % 10) olarak tam32); ver x.k.a.v + r.v; }
+işlev ok2(x: Ic<&N, tam32>, r: &N) -> tam64 { dizi_ekle(x.k.k.b, (r.v % 10) olarak tam32); ver x.k.k.a.v + r.v; }
+işlev ok3(x: Ayni<tam32, &N>, r: &N) -> tam64 { dizi_ekle(x.x.b, (r.v % 10) olarak tam32); ver x.y.v + r.v; }
+işlev dene(x1: Ters<tam32, &N>, x2: Ic<&N, tam32>, x3: Ayni<tam32, &N>) -> tam64 {
+    değişken n = N { v: 8589934592 };
+    ver ok1(x1, &n) + ok2(x2, &n) + ok3(x3, &n);
+}
+işlev main() -> tam32 {
+    değişken m = N { v: 1 };
+    değişken d1: Dizi<tam32> = [];
+    değişken d2: Dizi<tam32> = [];
+    değişken d3: Dizi<tam32> = [];
+    değişken t: Ters<tam32, &N> = Ters { k: Iki { a: &m, b: d1 } };
+    değişken ic: Ic<&N, tam32> = Ic { k: Ters { k: Iki { a: &m, b: d2 } } };
+    değişken ay: Ayni<tam32, &N> = Ayni { x: Iki { a: 0, b: d3 }, y: &m };
+    eğer dene(t, ic, ay) != (8589934593 * 3) { ver 1; }
+    ver 42;
+}

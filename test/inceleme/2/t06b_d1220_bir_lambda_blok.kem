@@ -1,0 +1,10 @@
+// S5.1b (D-1220): block lambda returning bir(), generic with block lambda, valid numeric types
+// Beklenen: CHECK rc != 0 (T001 veya T003)
+işlev g<T>() -> T {
+    değişken f: işlev() -> T = || { ver bir(); };
+    ver f();
+}
+işlev main() -> tam32 {
+    değişken s: metin = g::<metin>();
+    ver metin_uzunluk(s);
+}

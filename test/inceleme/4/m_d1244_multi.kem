@@ -1,0 +1,4 @@
+// D-1244 cross-module multi-bound (sinir_tasi ile `,` ayrımı + iki sınır)
+özellik Cv<T> { işlev c(&kendin) -> T; }
+özellik Iki<A, B> { işlev a(&kendin) -> A; işlev b(&kendin) -> B; }
+genel işlev mf<X: Cv<tam64> + Iki<tam64, metin>>(x: &X) -> tam64 { ver x.c() + x.a() + (metin_uzunluk(x.b()) olarak tam64); }

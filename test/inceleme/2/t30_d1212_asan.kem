@@ -1,0 +1,11 @@
+// t30_d1212_asan.kem: 32-byte struct N with al<T>(r: &T) -> T called on &p (&&N) -> ASan stack-buffer-overflow!
+yapı N { a: tam64; b: tam64; c: tam64; d: tam64; }
+işlev al<T>(r: &T) -> T { ver *r; }
+
+işlev main() -> tam32 {
+    değişken n = N { a: 8589934592, b: 8589934593, c: 8589934594, d: 8589934595 };
+    değişken p: &N = &n;
+    değişken q = al(&p);
+    eğer (q.a != 8589934592) veya (q.d != 8589934595) { ver 1; }
+    ver 42;
+}

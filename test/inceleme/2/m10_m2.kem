@@ -1,0 +1,5 @@
+// m10_m2.kem: middle module calls m3 via alias
+kullan m10_m3 olarak m3;
+genel işlev m2_cagir(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    ver m3::m3_baslat(a, b);
+}

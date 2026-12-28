@@ -1,0 +1,29 @@
+// Test 33: D-1240 - rebinding runtime test (asan) + mutability check for &değişken Dizi/K + closure assigned to &K
+yapı K<T> { v: T; }
+çeşit C { X(tam64), Y }
+işlev main() -> tam32 {
+    değişken k1: K<tam64> = K { v: 8589934592 };
+    değişken k2: K<tam64> = K { v: 8589934599 };
+    değişken qk: &K<tam64> = &k1;
+    qk = &k2;
+    eğer qk.v != 8589934599 { ver 1; }
+    değişken c1 = C::X(8589934592);
+    değişken c2 = C::X(8589934599);
+    değişken qc: &C = &c1;
+    qc = &c2;
+    eşleş *qc { C::X(v) => { eğer v != 8589934599 { ver 2; } } C::Y => { ver 3; } }
+    değişken d1: Dizi<tam64> = [8589934592];
+    değişken d2: Dizi<tam64> = [8589934599];
+    değişken qd: &Dizi<tam64> = &d1;
+    qd = &d2;
+    eğer (*qd)[0] != 8589934599 { ver 4; }
+    // Rebind &değişken dtam8 and write through it (check neighbors!)
+    değişken b1: dtam8 = 11;
+    değişken b2: dtam8 = 22;
+    değişken b3: dtam8 = 33;
+    değişken qb: &değişken dtam8 = &değişken b1;
+    qb = &değişken b2;
+    güvensiz { *qb = 200; }
+    eğer (b1 != 11) veya (b2 != 200) veya (b3 != 33) { ver 5; }
+    ver 42;
+}

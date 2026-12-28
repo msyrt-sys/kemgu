@@ -1,0 +1,16 @@
+// m18_m1.kem: calls m18_m2's method, closure factory, and trait default method
+kullan m18_m2;
+genel yapı W { genel x: tam32; }
+uygula m18_m2::SpOz için W {}
+genel işlev cagir_met(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    değişken s = m18_m2::S { k: 1 };
+    ver s.baslat_met(a, b);
+}
+genel işlev cagir_kap(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    değişken f = m18_m2::yap_kapanis();
+    ver f(a, b);
+}
+genel işlev cagir_oz(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    değişken w = W { x: 1 };
+    ver w.oz_baslat(a, b);
+}

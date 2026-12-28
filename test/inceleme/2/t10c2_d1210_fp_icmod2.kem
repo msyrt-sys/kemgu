@@ -1,0 +1,14 @@
+// t10c2_d1210_fp_icmod2.kem: main is py_ilgili + inline `modül ic {}` -> false L002 on m10_temiz::f(y, y)!
+// Beklenen: 42 (m10_temiz::f gorev baslatmiyor!)
+kullan m10_temiz;
+kullan m10_spawner;
+modül ic {
+    işlev bos_is() -> tam32 { ver 1; }
+}
+işlev main() -> tam32 {
+    değişken z: Dizi<tam32> = [1];
+    değişken w: Dizi<tam32> = [2];
+    değişken _ = m10_spawner::f(z, w);
+    değişken y: Dizi<tam32> = [21];
+    ver m10_temiz::f(y, y);
+}

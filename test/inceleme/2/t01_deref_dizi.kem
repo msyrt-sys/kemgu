@@ -1,0 +1,12 @@
+// S1.1: *p = [1, 2] on &değişken Dizi<tam64>
+// Beklenen: 42 (s.b[0] == 1, s.b[1] == 2, komsular bozulmaz)
+yapı S { a: dtam8; b: Dizi<tam64>; c: dtam8; }
+
+işlev main() -> tam32 {
+    değişken s = S { a: 11, b: [8589934592, 8589934593], c: 33 };
+    değişken p = &değişken s.b;
+    güvensiz { *p = [1, 2]; }
+    eğer (s.a != 11) veya (s.c != 33) { ver 1; }
+    eğer (s.b[0] != 1) veya (s.b[1] != 2) { ver 2; }
+    ver 42;
+}

@@ -1,0 +1,5 @@
+kullan ak9_m1;
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [14];
+    ver ak9_m1::cagir(y, y);
+}

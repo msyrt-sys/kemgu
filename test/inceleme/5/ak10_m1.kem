@@ -1,0 +1,5 @@
+yapı Gizli { fp: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32; }
+genel işlev cagir(f: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    değişken g = Gizli { fp: f };
+    ver (g.fp)(a, b);
+}

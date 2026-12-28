@@ -1,0 +1,19 @@
+// Test 19: D-1239 - default method with unary `-`, float lit `+ 1.5`, `%`, `vektör<T, 4>`
+özellik Neg<T> {
+    işlev c(&kendin) -> T;
+    işlev n(&kendin) -> T { ver -kendin.c(); }
+}
+özellik Kes<T> {
+    işlev c(&kendin) -> T;
+    işlev k(&kendin) -> T { ver kendin.c() + 1.5; }
+}
+özellik Vek<T> {
+    işlev c(&kendin) -> T;
+    işlev v(&kendin) -> vektör<T, 4> { ver vektor_doldur(kendin.c()); }
+}
+yapı A { x: metin; }
+yapı B { x: tam64; }
+uygula Neg<metin> için A { işlev c(&kendin) -> metin { ver kendin.x; } }
+uygula Kes<tam64> için B { işlev c(&kendin) -> tam64 { ver kendin.x; } }
+uygula Vek<metin> için A { işlev c(&kendin) -> metin { ver kendin.x; } }
+işlev main() -> tam32 { ver 0; }

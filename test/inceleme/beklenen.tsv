@@ -1,0 +1,394 @@
+# dosya	sınıf	beklenen	not — biçim: tools/derleme/inceleme.py
+2/m09_oz.kem	parca	-	
+2/m10_m1.kem	parca	-	
+2/m10_m2.kem	parca	-	
+2/m10_m3.kem	parca	-	
+2/m10_spawner.kem	parca	-	
+2/m10_temiz.kem	parca	-	
+2/m11_ref.kem	parca	-	
+2/m16_m1.kem	parca	-	
+2/m16_m2.kem	parca	-	
+2/m17_uyg.kem	parca	-	
+2/m18_ici.kem	parca	-	
+2/m18_m1.kem	parca	-	
+2/m18_m2.kem	parca	-	
+2/m25a.kem	parca	-	
+2/m25b.kem	parca	-	
+2/t01_deref_dizi.kem	kabul	42	
+2/t01b_deref_yapi.kem	kabul	42	
+2/t02_deref_desen.kem	kabul	42	
+2/t03_ozellik_gen_ret.kem	ret	T001:13	
+2/t03b_ozellik_gen_trunc.kem	ret	T001:13	
+2/t04_g006_generic_fn.kem	ret	G006:11	
+2/t05_d1212_ref_ref.kem	kabul	42	
+2/t05b_d1212_ref_ref_sessiz.kem	kabul	42	
+2/t06_d1220_sabitsure_bir.kem	ret	T001:5	
+2/t06b_d1220_bir_lambda_blok.kem	ret	T003:8	
+2/t07_d1221_ref_tam.kem	ret	T001:13	
+2/t07b_d1221_ref_gen.kem	ret	T001:8	
+2/t07c_d1221_ref_ces.kem	ret	T001:8	
+2/t07d_d1221_valid.kem	kabul	42	
+2/t07e_d1221_annot.kem	kabul	42	
+2/t07f_d1221_rebind.kem	kabul	42	
+2/t07g_d1221_more_false_t001.kem	kabul	42	
+2/t08_d1230_more.kem	kabul	42	
+2/t09_d1231_cross_ret.kem	ret	T001:9	
+2/t10_d1210_3hop.kem	ret	L002:5	
+2/t10b_d1210_fp_method.kem	kabul	42	
+2/t10c2_d1210_fp_icmod2.kem	kabul	42	
+2/t10c_d1210_fp_icmod.kem	kabul	42	
+2/t10d_d1210_fp_yerel.kem	kabul	42	
+2/t11_d1230_edge.kem	kabul	42	
+2/t13_d1213_son_ref.kem	kabul	42	
+2/t15_d1230_hard.kem	kabul	42	
+2/t16_d1231_hygiene.kem	kabul	42	
+2/t16b_d1231_2mod.kem	kabul	42	
+2/t16c_d1231_bir.kem	ret	T003:7	
+2/t16d_d1231_add.kem	ret	T003:8	
+2/t17_d1211_mod.kem	ret	G006:6	
+2/t17b_d1211_mod_met.kem	ret	G006:7	
+2/t17c_d1211_valid.kem	kabul	42	
+2/t18a_d1210_met.kem	ret	L002:5	
+2/t18b_d1210_kap.kem	ret	L002:5	
+2/t18c_d1210_oz.kem	ret	L002:5	
+2/t18d_d1210_mod_ici.kem	ret	L002:5	
+2/t19_d1220_numeric_all.kem	kabul	42	
+2/t20_d1230_kutu8.kem	kabul	42	
+2/t20b_d1230_esles_cagri.kem	kabul	42	
+2/t21_d1230_closure.kem	kabul	42	
+2/t22_d1231_swap_scalar.kem	kabul	42	
+2/t23a_d1220_bir_reject.kem	ret	T003:10,T003:11,T003:12,T003:13	
+2/t23b_d1221_field_elem.kem	ret	T001:9,T001:12,T001:14,T001:17,T001:20	
+2/t24_d1230_kendin_skaler.kem	kabul	42	
+2/t25_d1231_adas_ozellik.kem	kabul	42	
+2/t25b_d1231_adas_wrong.kem	ret	T001:13	
+2/t27_d1213_esles_ref.kem	kabul	42	
+2/t28_d1230_raw_idx.kem	kabul	42	
+2/t28b_d1230_raw_idx_lit.kem	kabul	42	
+2/t29_d1212_nested_ok.kem	kabul	42	
+2/t30_d1212_asan.kem	kabul	42	
+3/m_bound44.kem	parca	-	
+3/m_d1239.kem	parca	-	
+3/m_d1241.kem	parca	-	
+3/m_saf13.kem	parca	-	
+3/m_sp13.kem	parca	-	
+3/m_sp14.kem	parca	-	
+3/m_sp_kap.kem	parca	-	
+3/t1_d1238_shadow.kem	ret	T006:19	
+3/t2_d1241_ext_h.kem	ret	G006:5	
+3/t3_d1242_metot_ret.kem	kabul	42	
+3/t4_d1241_cagir.kem	ret	G006:6	
+3/t6_d1240_fnref.kem	ret	T001:8	
+3/t7_d1235_unannot.kem	kabul	42	
+3/t8_d1239_override_trans.kem	kabul	42	
+3/t9_d1239_imp_own_param.kem	ret	T003:7	
+3/t10_d1239_gen_impl_uncalled.kem	acik	ret T003:7	G345
+3/t11_d1240_dangling_rebind.kem	ret	G006:8	
+3/t12_d1240_mut_rebind.kem	ret	T001:7	
+3/t13_d1238_submod_false.kem	acik	kabul 42	G285/G296 yanlış L002
+3/t14_d1238_race_mod_inline.kem	ret	L002:5	
+3/t15_d1238_race_esles_desen.kem	ret	L002:26	
+3/t16_d1242_turkce_her_yer.kem	kabul	42	
+3/t16_özel.kem	parca	-	
+3/t17_d1238_ic_safe.kem	acik	kabul 42	G285/G296 yanlış L002
+3/t18_d1239_ic_modul_oz.kem	ret	T003:9	
+3/t19_d1239_ops.kem	ret	T003:16	
+3/t20_d1236_swap_wrap.kem	kabul	42	
+3/t21_d1235_exprs.kem	acik	kabul 42	G299
+3/t21b_d1235_exprs.kem	kabul	42	
+3/t21c_deref_call.kem	acik	kabul 42	G299
+3/t22_d1239_lit_recv_op.kem	ret	T003:13	
+3/t23_d1237_lit_recv_arg.kem	ret	T001:12	
+3/t24_d1236_lit_recv_ret.kem	ret	T001:11	
+3/t25_d1239_closure_body.kem	ret	T003:10	
+3/t26_d1239_two_mods_cv.kem	kabul	42	
+3/t27_d1239_lit_recv_valid.kem	kabul	42	
+3/t28_d1239_two_mods_flip.kem	ret	T003:15	
+3/t28b_d1239_two_mods_safe.kem	kabul	42	
+3/t30_d1235_check_refref.kem	ret	T001:6	
+3/t31_d1241_ic_yapi_kacis.kem	ret	G006:9	
+3/t33_d1240_rebind_run.kem	kabul	42	
+3/t34_d1240_bad_assign.kem	ret	T001:11,T001:12	
+3/t35_d1238_trait_spawn.kem	ret	L002:24	
+3/t36_d1241_dangling_homonym.kem	ret	G006:6	
+3/t37_d1241_ic_homonym.kem	ret	G006:10	
+3/t37b_d1241_ic_homonym2.kem	ret	G006:10	
+3/t38_d1238_race_ext_closure.kem	ret	L002:10	
+3/t39_d1238_alias_metot.kem	ret	L002:12,L002:17	
+3/t40_d1242_turkce_more.kem	kabul	42	
+3/t41_d1241_homonym_before.kem	ret	G006:6	
+3/t42_d1241_cagir_homonym.kem	ret	G006:7	
+3/t43_d1241_ext_valid.kem	acik	kabul 42	G286
+3/t44_d1241_ext_bound_dangling.kem	ret	G006:6	
+3/t45_d1241_ext_alias.kem	acik	kabul 42	G286
+3/t46_d1241_al2_dangling.kem	ret	G006:8	
+3/t47_d1235_lit_struct_refref.kem	kabul	42	
+3/t48_d1235_lit_more.kem	acik	kabul 42	G297
+3/t48a_d1235_lit_ok.kem	kabul	42	
+3/t48b_d1235_dizi_refref.kem	acik	kabul 42	G297
+3/t49_d1241_mut_param.kem	ret	G006:8	
+3/t50_d1236_enum_nested.kem	acik	kabul 42	G298
+3/t50a_d1236_enum.kem	kabul	42	
+3/t50b_d1236_nested_gg.kem	acik	kabul 42	G298
+3/t51_d1237_bad_args.kem	ret	T001:11,T001:14,T001:15,T001:17	
+3/t52_d1238_glob_field.kem	ret	L002:6,L002:10	
+3/t53_d1235_mut_narrow.kem	kabul	42	
+3/t56_d1242_turkce_ref_mono.kem	kabul	42	
+3/t57_d1235_edge2.kem	acik	kabul 42	G297
+3/t57b_d1235_edge2.kem	kabul	42	
+3/t58_d1237_unannot_local.kem	ret	T001:11,T001:12	
+3/t59_d1239_unannot_local_valid.kem	kabul	42	
+3/t60_d1237_lit_empty_arr.kem	kabul	42	
+3/t61_dizi_ref_check.kem	acik	kabul 42	G297
+3/t61b_dizi_ref_check.kem	kabul	42	
+3/t61c_dizi_str_refref.kem	kabul	42	
+3/t61d_dizi_ref_alone.kem	kabul	42	
+4/g4_d1244_cesit.kem	ret	T030:10	
+4/g4_d1244_dizi_impl.kem	ret	T030:10	
+4/g4_d1244_glit_bad.kem	acik	ret T030:7	G345
+4/g4_d1244_glit_val.kem	ret	T030:6	
+4/g4_d1244_lit_t.kem	acik	kabul 42	G289
+4/g4_d1244_oz_metot.kem	acik	ret T030:13	G345
+4/g4_d1244_ozellik_ust.kem	kabul	42	
+4/g4_d1244_uyg_iki.kem	ret	T030:15	
+4/g4_d1244_valid2.kem	acik	kabul 42	G289
+4/g4_d1244_valid.kem	acik	kabul 42	G289
+4/g4_d1244_x_def_bad.kem	ret	T001:3	
+4/g4_d1244_xmod_bad.kem	ret	T030:7	
+4/g4_d1244_xmod_multi_bad.kem	ret	T030:7	
+4/g4_d1244_xmod_multi_ok.kem	kabul	42	
+4/g4_d1244_xmod_ok.kem	kabul	42	
+4/g4_d1245_alici_valid2.kem	kabul	42	
+4/g4_d1245_alici_valid.kem	kabul	42	
+4/g4_d1245_ct003_ok.kem	kabul	42	
+4/g4_d1245_dizial.kem	kabul	42	
+4/g4_d1245_kendin_c_plus2.kem	acik	kabul 42	G346
+4/g4_d1245_kendin_c_plus.kem	acik	kabul 42	G346
+4/g4_d1245_override_adds2.kem	acik	ret T003:13	G345
+4/g4_d1245_override_adds.kem	ret	T003:10	
+4/g4_d1245_ref_bad2.kem	ret	T003:9	
+4/g4_d1245_ref_bad.kem	ret	T001:9	
+4/g4_d1245_req_adds.kem	acik	ret T003:11	G345
+4/g4_d1246_a.kem	ret	G006:12	
+4/g4_d1246_c2.kem	ret	G006:16	
+4/g4_d1246_c.kem	ret	G006:15	
+4/g4_d1246_dref.kem	ret	G006:15	
+4/g4_d1246_e.kem	acik	kabul 42	G289
+4/g4_d1246_fn.kem	ret	G006:19	
+4/g4_d1246_m.kem	ret	G006:14	
+4/g4_d1246_nest.kem	ret	G006:17	
+4/g4_d1246_sec.kem	ret	G006:20	
+4/g4_d1246_sec_c.kem	ret	G006:20	
+4/g4_d1246_sec_clob.kem	ret	G006:20	
+4/g4_d1246_spec.kem	ret	G006:15	
+4/g4_d1246_t_shadow.kem	ret	G006:10	
+4/g4_d1246_u_shadow.kem	ret	G006:12	
+4/g4_d1246_xmod.kem	ret	G006:4	
+4/g4_d1247_bad.kem	ret	T006:5,T020:9	
+4/g4_d1247_closure.kem	kabul	42	
+4/g4_d1247_sneaky.kem	kabul	42	
+4/g4_d1247_valid.kem	kabul	42	
+4/g4_d1248_forms_bad.kem	ret	T028:14,T028:15,T028:16,T028:17	
+4/g4_d1248_m2hop.kem	acik	ret T004:5	G345
+4/g4_d1248_m2hop_f.kem	acik	ret T004:5	G345
+4/g4_d1248_neg.kem	ret	T003:26,T003:27,T003:28,T004:29,T004:30,T004:31,T028:11,T028:12,T028:13,T028:14,T028:15,T028:16,T028:17,T028:18,T028:20,T028:21,T028:22,T028:23,T028:24,T028:25	
+4/g4_d1248_veks.kem	acik	ret T028:5	G345
+4/g4_d1248_widths.kem	kabul	42	
+4/g4_d1248_xmod_bad.kem	ret	T028:3,T028:4,T028:5	
+4/g4_d1248_xmod_ok.kem	kabul	42	
+4/m_d1244_alt.kem	parca	-	
+4/m_d1244_multi.kem	parca	-	
+4/m_d1244_orta.kem	parca	-	
+4/m_d1246_mod.kem	parca	-	
+4/m_d1248_bit.kem	parca	-	
+5/ak1_ana.kem	ret	L002:5	
+5/ak1_m1.kem	parca	-	
+5/ak1_m2.kem	parca	-	
+5/ak2_ana.kem	ret	L002:5	
+5/ak2_m1.kem	parca	-	
+5/ak2_m2.kem	parca	-	
+5/ak5_ana.kem	ret	L002:7	
+5/ak5_m1.kem	parca	-	
+5/ak5_m2.kem	parca	-	
+5/ak6_ana.kem	ret	L002:5,L002:6	
+5/ak6_m1.kem	parca	-	
+5/ak7_ana.kem	ret	L002:5	
+5/ak7_m1.kem	parca	-	
+5/ak7_m2.kem	parca	-	
+5/ak8_ana.kem	ret	L002:6	
+5/ak8_m1.kem	parca	-	
+5/ak8_m2.kem	parca	-	
+5/ak9_ana.kem	ret	L002:4	
+5/ak9_m1.kem	parca	-	
+5/ak9_m2.kem	parca	-	
+5/ak10_ana.kem	ret	L002:5	
+5/ak10_m1.kem	parca	-	
+5/ak10_m2.kem	parca	-	
+5/ana_d1210_uzak_hata.kem	ret	L002:8,L002:12,L002:13,L002:14,L002:15,L002:16,L002:17,L002:18,L002:19,L002:20,L002:21,L002:22,L002:25	
+5/d1210_alt.kem	parca	-	
+5/d1210_disa.kem	parca	-	
+5/d1210_glob.kem	parca	-	
+5/d1210_golge.kem	parca	-	
+5/d1210_govde.kem	parca	-	
+5/d1210_kanal.kem	parca	-	
+5/d1210_orta.kem	parca	-	
+5/d1210_saf.kem	parca	-	
+5/d1210_uc.kem	parca	-	
+5/d1210_uygulat.kem	parca	-	
+5/m_d1258.kem	parca	-	
+5/m_d1260.kem	parca	-	
+5/m_g006_h.kem	parca	-	
+5/m_g006_u.kem	parca	-	
+5/t1_direct.kem	ret	G006:20	
+5/t1_direct_bound.kem	ret	G006:20	
+5/t1_g006_def_ret_tam32.kem	ret	G006:29	
+5/t1_with_bound.kem	ret	G006:23	
+5/t2_g006_def_non_gen_trait.kem	ret	G006:28	
+5/t2_with_bound.kem	ret	G006:22	
+5/t3_g006_d1258_sec.kem	ret	G006:22	
+5/t4_ctrl.kem	acik	kabul 0	G346
+5/t4_d1258_ref_bad.kem	ret	T030:19	
+5/t4_d1258_ref_ok.kem	acik	kabul 42	G346
+5/t5_d1258_fn_bad.kem	ret	T030:17,T030:18	
+5/t5_d1258_fn_ok.kem	kabul	42	
+5/t6_d1258_mod_bad.kem	ret	T030:16	
+5/t6_d1258_mod_ok.kem	kabul	42	
+5/t8_l002_metot_shift.kem	ret	L002:18	
+5/t9_l002_def_metot.kem	ret	L002:19	
+5/t10_l002_kendin_alias.kem	ret	L002:19	
+5/t11_l002_generic_trait.kem	ret	L002:24	
+5/t11_valid.kem	acik	kabul 42	G285/G296 yanlış L002
+5/t12_d1258_def_metot_t030.kem	acik	ret T030:18,T030:20	G345
+5/t13_direct.kem	ret	L002:9	
+5/t13_l002_gen_kanal_escape.kem	ret	L002:22	
+5/t13_tsan.kem	ret	L002:22	
+5/t14_l002_gen_dizi_escape.kem	ret	L002:19	
+5/t14_race2.kem	ret	L002:22	
+5/t14_race.kem	ret	L002:19	
+5/t14_tsan.kem	ret	L002:22	
+5/t15_l002_s_dizi_valid.kem	kabul	42	
+5/t16_ctrl.kem	ret	G006:7	
+5/t16_g006_gen_dizi_kap.kem	ret	G006:11	
+5/t16b_g006_gen_ref_kap.kem	ret	G006:11	
+5/t17_g006_xmod_qual.kem	ret	G006:18	
+5/t18_g006_kanal_kap.kem	ret	DRF008:6	
+5/t18b_g006_kanal_closure.kem	ret	DRF008:12	
+5/t19_d1260_xmod_bad.kem	ret	T030:9,T030:10	
+5/t19_d1260_xmod_ok.kem	kabul	42	
+5/t20_d1260_edge_bad.kem	ret	T001:10	
+5/t21_d1261_alici_ok.kem	kabul	42	
+5/t22_d1258_all_g006.kem	ret	G006:22,G006:23,G006:24,G006:25,G006:26	
+5/t23_d1261_more_clean.kem	kabul	42	
+5/t23a1.kem	kabul	42	
+5/t23a2.kem	kabul	42	
+5/t23a3.kem	kabul	42	
+5/t23a.kem	kabul	42	
+5/t23b.kem	kabul	42	
+5/t23c.kem	kabul	42	
+5/t24_d1261_more_bad.kem	ret	T003:16,T003:17,T003:18,T003:19,T003:20	
+5/t24_dondur.kem	acik	ret T003:11	G345
+5/t25_g006_xmod_uygula.kem	ret	G006:6,G006:11	
+5/t26_d1258_multi_bad.kem	ret	T030:23,T030:24,T030:26,T030:27	
+5/t26_d1258_multi_ok.kem	kabul	42	
+5/t27_d1260_full_ok.kem	acik	kabul 42	G298
+5/t27b_d1260_full_ok.kem	kabul	42	
+5/t28_d1258_g_ref_bad.kem	ret	T030:17,T030:18	
+5/t28_d1258_g_ref_ok.kem	acik	kabul 42	G298
+6/m04_cesit.kem	parca	-	
+6/m06_alt.kem	parca	-	
+6/m06_ara.kem	parca	-	
+6/m07_oz.kem	parca	-	
+6/m08_oz_kacis.kem	parca	-	
+6/m18_oz.kem	parca	-	
+6/m24_bos.kem	parca	-	
+6/t01_iki_uygula_kacis.kem	ret	T024:7	
+6/t02_somut_generic_uygula.kem	acik	kabul 42	G324
+6/t03_tamam_alici.kem	ret	T014:20	
+6/t04_mod_cesit_kacis.kem	ret	G006:12	
+6/t05_mod_cesit_yerel_n.kem	ret	G006:13	
+6/t06_reexport_kacis.kem	ret	G006:5	
+6/t07_modul_varsayilan.kem	acik	kabul 42	G289
+6/t08_modul_kacis.kem	ret	G006:4,G006:8,G006:12,G006:18	
+6/t09_iliskili_islev_kacis.kem	ret	G006:11	
+6/t10_golge_tp_kacis.kem	ret	G006:12	
+6/t11_golge_tp_clob.kem	ret	G006:13	
+6/t12_kapanis_cagir_kacis.kem	ret	G006:9	
+6/t13_somut_uygula_cesitli.kem	acik	kabul 42	G324
+6/t14_icice_varsayilan_ve_sinir.kem	ret	G006:48,G006:49,G006:50,G006:51,G006:52,G006:53,G006:54,G006:55	
+6/t15_golge_min.kem	ret	G006:12	
+6/t16_sarmalayan_gecerli.kem	acik	kabul 42	G324
+6/t17_ic_modul.kem	ret	G006:22,G006:23	
+6/t18_adas_ozellik.kem	acik	kabul 42	G324
+6/t19_cagir_alici_kacis.kem	ret	G006:25,G006:26,G006:27,G006:28	
+6/t20_kapanis_ve_dongu_gecerli.kem	acik	kabul 42	G324
+6/t21_golge_kap_kacis.kem	ret	G006:14	
+6/t22_somut_uygula_kapanis.kem	acik	kabul 42	G324
+6/t23_golge_kendin_kacis.kem	ret	G006:13	
+6/t24_mxa_jok_kanit.kem	acik	kabul 42	G324
+6/t25_t24_kontrol.kem	acik	kabul 42	G324
+7/t02_gonderen_l002.kem	ret	L002:28	
+7/t03_cok_param_g006.kem	kabul	0	
+7/t04_cok_param_l002.kem	kabul	0	
+7/t05_deger_sonuc.kem	uret	obur tarafi cozulemedi	G325
+7/t06_ana.kem	ret	G006:4,L002:9	
+7/t06_mod.kem	parca	-	
+7/t07_oz_istisna_test.kem	ret	G006:10	
+7/t08_kanal_g006.kem	ret	DRF008:5,DRF008:6	
+7/t09_deger_turler.kem	kabul	0	
+7/t10_ana.kem	ret	G006:4,L002:9	
+7/t10_mod.kem	parca	-	
+7/t11_ana.kem	ret	L002:8	
+7/t11_mod.kem	parca	-	
+7/t12_ana.kem	ret	L002:6	
+7/t13_karsilikli_g006.kem	ret	G006:14	
+7/t14_karsilikli_l002.kem	ret	L002:32	
+7/t15_alan_cesitleri_g006.kem	ret	G006:16,G006:17,G006:18,G006:19,G006:20	
+7/t16_alan_cesitleri_l002.kem	ret	L002:14,L002:15,L002:16,L002:17,L002:18,L002:19	
+7/t18_tamam_hata_e.kem	kabul	0	
+7/t19_oz_ozyineleme_g006.kem	ret	G006:13	
+7/t20_d1269_varyantlar.kem	ret	G006:19,G006:26,G006:30,G006:39,G005:41,G006:44	
+7/t21_ana_gen.kem	ret	G006:9,L002:14	
+7/t21_mod_gen.kem	parca	-	
+7/t22_ana_bak.kem	ret	L002:8	
+7/t22_mod_bak.kem	parca	-	
+7/t23_islev_alani_g006.kem	ret	G006:9,G006:10	
+7/t24_d1268_dongu_esles.kem	kabul	0	
+7/t25_d1268_cagri_ikame.kem	kabul	0	
+8/m_adas.kem	parca	-	
+8/m_ara.kem	parca	-	
+8/m_iki.kem	parca	-	
+8/m_oz.kem	parca	-	
+8/t01_eski_cagri_kf.kem	acik	kabul 35	temkinli görünüm geçerli programı reddediyor (D-1265)
+8/t02_kar_ozyineleme_om.kem	ret	G006:9	
+8/t03_yapi_tp_golge.kem	ret	G006:7	
+8/t04_yarim_sonuc_somut.kem	kabul	42	
+8/t05_yarim_sonuc_gen_iki.kem	kabul	42	
+8/t06_eski_l002.kem	kabul	42	
+8/t07_eski_adres_ref.kem	acik	kabul 42	temkinli görünüm geçerli programı reddediyor (D-1265)
+8/t08_eski_kapanis_t.kem	acik	kabul 42	temkinli görünüm geçerli programı reddediyor (D-1265)
+8/t10_yarim_sonuc_t_t.kem	kabul	42	
+8/t11_yarim_sonuc_iki_uygula.kem	kabul	42	
+8/t12_yarim_sonuc_tam8.kem	kabul	42	
+8/t13_yarim_sonuc_dizi.kem	uret	G42	
+8/t14_yapi_tp_golge_l002.kem	ret	L002:19	
+8/t14b_kontrol_l002.kem	ret	L002:11	
+8/t15_l002_yapi_lit_yaris.kem	ret	L002:18	
+8/t16_modul_iki_param.kem	kabul	42	
+8/t17_modul_sarmal_param.kem	kabul	42	
+8/t18_uclu_ozyineleme.kem	ret	G006:18	
+8/t19_takma_icice_cift.kem	kabul	42	
+8/t20_yarim_sonuc_kapanis_dongu.kem	kabul	42	
+8/t21_akos_ozellik.kem	ret	G006:4	
+8/t22_modul_adas_generic.kem	ret	G006:10	
+8/t22b_modul_adas_yanlis_ret.kem	kabul	42	
+8/t23_yarim_sonuc_kismi_gen.kem	kabul	42	
+8/t24_yarim_sonuc_kapanis_arg.kem	kabul	42	
+8/t25_yapi_tp_golge_l002_deg.kem	ret	L002:20	
+8/t26_yarim_sonuc_golge_tp.kem	uret	G42	
+8/t27_yarim_sonuc_arg_hata.kem	uret	obur tarafi cozulemedi	
+8/t28_l002_kontrol.kem	ret	L002:12	
+8/t29_eski_gecersiz_dene.kem	ret	G006:10,G006:17	
+8/t30_kar_ozyineleme_nongen.kem	ret	G006:9	
+8/t31_l002_tsan_yaris.kem	ret	L002:20	
+c1/t01_alan_islevi_yaris.kem	acik	ret L002:13	G344
+c1/t02_islev_degeri_yaris.kem	acik	ret L002:13	G344

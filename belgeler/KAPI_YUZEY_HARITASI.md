@@ -48,7 +48,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/arm64/rpi` | 45 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+39) |
 | `runtime/mimari/x86_64` | 189 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+183) |
 | `runtime/mimari/x86_64/kullanici` | 150 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+144) |
-| `selfhost` | 268 | ag104, ag105, ag_kosum, alan_uyari, altin_cikti, altin_sonuc (+262) |
+| `selfhost` | 269 | ag104, ag105, ag_kosum, alan_uyari, altin_cikti, altin_sonuc (+263) |
 | `stdlib` | 202 | ag104, ag105, ag_kosum, altin_sonuc, anotasyon, arm_ag_yalitim (+196) |
 | `stdlib/kripto` | 196 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+190) |
 | `stdlib/kripto/cekirdek` | 196 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+190) |
@@ -177,7 +177,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 356 | 0 |
+| test_tumu | 357 | 0 |
 | test_surucu_genis | 441 | 287 |
 | test_dayaniklilik | 39 | 10 |
 | Gerekçeli istisna | 94 | 2 |
