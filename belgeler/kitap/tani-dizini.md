@@ -43,6 +43,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | G004 | <code>islev/lambda degiskeni yeniden atanamaz (V1: KARMA closure temsili deger-bagimli; yeni bir 'degisken' ile baglayin)</code> | — |
 | G005 | <code>isaretci yakalayan closure frame'i asamaz (kopyalanan isaretci gosterdigi bolgeyi asabilir): skaler yakalayin, degeri parametre olarak gecirin ya da V2'yi bekleyin</code> | — |
 | G006 | <code>yerelin adresi cerceveyi asamaz (donen isaretci olu yigin gozesini gosterir): degeri KOPYALA olarak dondur, cagirandan referans al ya da bolgeden tahsis et</code><br><code>yerelin adresi kapsamindan kacamaz (hedef baglama daha uzun yasar; kapsam bitince isaretci olu gozeyi gosterir): hedefi ayni kapsamda tanimla ya da degeri KOPYALA</code> | [15-hatalar](15-hatalar.md) |
+| G42 | <code>generic uygula icinde kendi tip parametresi olan metot desteklenmiyor</code> | — |
 | L001 | <code>dosya islev cikisinda ACIK (kapatilmadi)</code><br><code>kilit islev cikisinda TUTULU (birakilmadi)</code><br><code>lineer baglama scope sonunda tuketilmedi</code><br><code>lineer deger uretildi ama TUKETILMEDI (sonuc bir degiskene baglanip &#96;esles&#96; ile acilmali)</code><br><code>soket islev cikisinda ACIK (kapatilmadi)</code> | [05-tekkez](05-tekkez.md), [15-hatalar](15-hatalar.md) |
 | L002 | <code>alinmamis kilit birakildi (eslesmeyen/cift birak)</code><br><code>ayni kilit iki kez alindi (self-deadlock)</code><br><code>kapali dosya tekrar kapatildi (cift kapat)</code><br><code>kapali soket tekrar kapatildi (cift kapat)</code><br><code>kismi tasinmis lineer yapi butun olarak tasinamaz (alani disari alinmis; yalniz imha edilebilir)</code><br><code>lineer alan zaten disari tasindi (kismi tasima sonrasi yeniden erisim)</code><br><code>lineer baglama iki kez tuketildi (move sonrasi erisim)</code><br><code>sahipligi goreve ya da kanala tasinmis baglamaya erisim (R-YAKALAMA-THREAD / R-KANAL: yakalama ve gonderim TASIR)</code><br><code>yapi zaten tuketildi (tasima sonrasi alan erisimi)</code> | [05-tekkez](05-tekkez.md), [07-gorev](07-gorev.md), [15-hatalar](15-hatalar.md) |
 | L004 | <code>lineer (tekkez) tipinde &amp;degisken alinamaz</code><br><code>lineer (tekkez) tipinde referans alinamaz</code> | — |
@@ -223,7 +224,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T047 | <code>donus tipi olan islevin sonuna 'ver' olmadan ulasilabiliyor</code> | — |
 | T048 | <code>tip argumani sayisi bildirimle uyusmuyor</code> | — |
 | T049 | <code>uygula ozelligin imzasina uymuyor (eksik ya da fazla metot, farkli alici, parametre, donus)</code> | — |
-| T050 | <code>tip kendini deger olarak iceriyor, boyu sonsuz (arada Dizi&lt;..&gt; ya da &amp; olmali)</code> | [03-veri](03-veri.md) |
+| T050 | <code>tipin boyu veya gereken somut ornek sayisi sonsuz</code> | [03-veri](03-veri.md) |
 | T051 | <code>main tanımlayan giriş dosyası içe aktarılamaz; ortak tanımları ayrı bir modüle taşıyın</code> | — |
 | T052 | <code>çeşit en çok 256 varyant bildirebilir</code> | — |
 | T053 | <code>bu tipin değerleri == ve != ile karşılaştırılamaz</code> | [11-generic](11-generic.md) |

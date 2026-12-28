@@ -9,7 +9,7 @@ import re
 
 KITAP = Path("belgeler/kitap")
 HEDEF = KITAP / "tani-dizini.md"
-KOD = r"[A-Z]+[0-9]{3}[a-z]?"
+KOD = r"(?:G42|[A-Z]+[0-9]{3}[a-z]?)"
 
 
 def tani_metinleri():
