@@ -223,3 +223,47 @@ işlev bm_pci_bul(sinif: tam32, alt_sinif: tam32, prog_if: tam32) -> sonuç<tam3
     ver kdl_metin_kes_r(rho,s,bas,son-bas);
 }
 çıplak işlev kdl_metin_kirp(s: *tam8) -> *tam8 { ver kdl_metin_kirp_r(kdl_global_bolge_al(),s); }
+
+// Hedef 131. Konuk derleyicinin kendi metin girişleriyle çakışmaması
+// için bu dört ABI adı yalnız çekirdeğin birleştirme biriminde tanımlı.
+çıplak işlev kdl_metin_baslar(s: *tam8, onek: *tam8) -> mantıksal {
+    ver kem_metin_ara(s, onek, 1);
+}
+çıplak işlev kdl_metin_icerir(s: *tam8, aranan: *tam8) -> mantıksal {
+    ver kem_metin_ara(s, aranan, 0);
+}
+çıplak işlev kdl_metin_tam(s: *tam8) -> tam64 {
+    ver kem_metin_sayi(s, yanlış);
+}
+çıplak işlev kdl_metin_yer_degistir(s: *tam8, eski: *tam8, yeni: *tam8) -> *tam8 {
+    ver kdl_metin_yer_degistir_r(kdl_global_bolge_al(), s, eski, yeni);
+}
+
+// Aygıt erişimi yalnız çekirdeğe bağlanır. kem_heap.kem'deki 32 bit
+// girişler gibi tek uçucu yük veya saklama, doğal hizalı adres gerektirir.
+çıplak işlev kdl_mmio_oku16(adres: tam64) -> tam16 {
+    değişken p: *tam16 = adres olarak *tam16;
+    ver *p;
+}
+çıplak işlev kdl_mmio_oku64(adres: tam64) -> tam64 {
+    değişken p: *tam64 = adres olarak *tam64;
+    ver *p;
+}
+çıplak işlev kdl_mmio_yaz16(adres: tam64, deger: tam16) {
+    değişken p: *tam16 = adres olarak *tam16;
+    *p = deger;
+}
+çıplak işlev kdl_mmio_yaz64(adres: tam64, deger: tam64) {
+    değişken p: *tam64 = adres olarak *tam64;
+    *p = deger;
+}
+
+çıplak işlev kdl_yaz_bayt(b: tam32) { kem_uart_bayt(b & 255); }
+çıplak işlev kdl_yaz_tam64(n: tam64) {
+    eğer n < 0 {
+        kem_uart_bayt(45);
+        kem_uart_sayi((0 - n) olarak dtam64, 10);
+    } değilse { kem_uart_sayi(n olarak dtam64, 10); }
+}
+// Çekirdeğin tanı akışı ve standart çıktısı aynı seri hatta gider.
+çıplak işlev kdl_yazdir_hata(s: *tam8) { kem_uart_satir(s); }
