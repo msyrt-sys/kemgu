@@ -1,0 +1,11 @@
+// [D-1359] Geçerli ikiz: çağrılan `f`lerin hepsi güvenli, adaşları görev başlatır.
+kullan d1359_b;
+modül dis {
+    modül d1359_b { genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; } }
+    genel işlev g(y: Dizi<tam32>) -> tam32 { ver d1359_b::f(y, y); }
+}
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [21];
+    değişken z: Dizi<tam32> = [0];
+    ver dis::g(y) + d1359_b::f(z, [0]) - 1;   // 42 + 1 - 1
+}

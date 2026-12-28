@@ -158,7 +158,7 @@
 3/t15_d1238_race_esles_desen.kem	ret	L002:26	
 3/t16_d1242_turkce_her_yer.kem	kabul	42	
 3/t16_özel.kem	parca	-	
-3/t17_d1238_ic_safe.kem	acik	kabul 42	G285/G296 yanlış L002
+3/t17_d1238_ic_safe.kem	kabul	42	D-1359
 3/t18_d1239_ic_modul_oz.kem	ret	T003:9	
 3/t19_d1239_ops.kem	ret	T003:16	
 3/t20_d1236_swap_wrap.kem	kabul	42	
@@ -537,7 +537,7 @@ c1/t02_islev_degeri_yaris.kem	ret	L002:13
 12/p22.kem	kabul	42	D-1308
 12/p23.kem	ret	L002:7	
 12/p24.kem	ret	T001:2	
-12/p25.kem	kabul	1	`&` alıcıdan `&değişken` parametreye: inceleme emin olamadı
+12/p25.kem	ret	T001:10	D-1360: `d` bağlamsız `değer(Y { .. })` deseninde tipsizdi; `değişken d = Y { v: 1 }` ile aynı ret
 12/p26.kem	ret	G006:7	
 12/p27.kem	ret	T013:4	
 12/p28.kem	acik	kabul 42	G368
@@ -568,3 +568,8 @@ c1/t02_islev_degeri_yaris.kem	ret	L002:13
 12/p53.kem	kabul	42	
 12/p54.kem	ret	T001:6	
 12/p55.kem	ret	T001:5	
+h3/d1359_b.kem	parca	-	
+h3/d1359_ic_baslatir.kem	ret	L002:10,L002:15,L002:22	D-1359
+h3/d1359_ic_guvenli.kem	kabul	42	D-1359
+h3/d1359_m.kem	parca	-	
+h3/d1359_tanik.kem	ret	L002:9	D-1359 (G356)

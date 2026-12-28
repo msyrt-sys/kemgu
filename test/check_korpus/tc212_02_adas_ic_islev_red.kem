@@ -1,0 +1,13 @@
+// [D-1359] `dis`in `f`si görev başlatır, dosyanınki güvenlidir: 8 L002, 11 geçerli. Özet ada göre tutulunca ilk `f` ikisini de yanıtlıyordu.
+işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }
+modül dis {
+    genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+        eşleş görev_başlat(|| { a[0] = 1; ver 1; }) { tamam(h) => { b[0] = 2; ver görev_birleştir(h); } hata(_) => { ver 0; } }
+    }
+
+    genel işlev g(y: Dizi<tam32>) -> tam32 { ver f(y, y); }
+}
+işlev main() -> tam32 { değişken y: Dizi<tam32> = [1];
+    değişken t = f(y, y);
+    ver t + dis::g(y);
+}
