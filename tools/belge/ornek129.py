@@ -23,6 +23,7 @@ class Ornek:
     arg: tuple = ()
     bildirim: tuple = ()
     bagla: tuple = ()
+    turlar: tuple = ()
 
     def kimlikler(self):
         for b in self.bag.split():
@@ -48,6 +49,14 @@ def kos(komut, **ek):
     return subprocess.run(komut, capture_output=True, timeout=8, **ek)
 
 
+class Ayrisma(ValueError):
+    """Yalnız doğrulanmış kabul/ret ayrışmaları bekleyebilir."""
+
+    def __init__(self, gelen):
+        self.gelen = gelen
+        super().__init__(f"Gerçekleşen {gelen}")
+
+
 def dene(o, kok):
     """Tanı satırı kaynağın başından sayılır. Her kipi temiz dizinde çalıştır."""
     with tempfile.TemporaryDirectory(dir=kok) as td:
@@ -62,6 +71,8 @@ def dene(o, kok):
             kod, satir = o.ret.split(":")
             d = kos([DER, "--checkdump", kaynak])
             c = kos([DER, "--check", kaynak])
+            if d.returncode == c.returncode == 0 and d.stdout == b"OK\n" and c.stdout.startswith(b"OK:"):
+                raise Ayrisma("kabul")
             if (d.returncode or c.returncode != 1 or
                     not re.search(rf"^{kod}\t{satir}\t[1-9]\d*$", d.stdout.decode(), re.M)
                     or f"hata[{kod}]:" not in (c.stdout + c.stderr).decode()):
@@ -71,6 +82,12 @@ def dene(o, kok):
                     raise ValueError(f"tanıda {soz!r} yok")
             return
         ir = kos([DER, "--llvm", kaynak])
+        if ir.returncode == 1:
+            d = kos([DER, "--checkdump", kaynak])
+            c = kos([DER, "--check", kaynak])
+            m = re.fullmatch(rb"([A-Z]+[0-9]+)\t([0-9]+)\t[0-9]+\n", d.stdout)
+            if m and not d.returncode and c.returncode == 1 and b"hata["+m[1]+b"]:" in c.stdout+c.stderr:
+                raise Ayrisma(m[1].decode()+":"+m[2].decode())
         if ir.returncode or not ir.stdout:
             raise ValueError(f"LLVM {ir.returncode}: {ir.stderr.decode()[:400]}")
         ll = dizin / "ana.ll"
@@ -79,11 +96,18 @@ def dene(o, kok):
             calisma = dizin / str(kip)
             calisma.mkdir()
             ikili = calisma / "ana"
-            bag = kos(["clang", f"-O{kip}", ll, RT, *o.bagla, "-o", ikili])
+            ek = []
+            if "PANIK: " in o.hata or o.turlar:
+                nesne = kok / "panik.o"
+                if not nesne.exists():
+                    subprocess.run(["clang", "-c", "test/dilkural129/panik.c", "-o", nesne], check=True)
+                ek.append(nesne)
+            bag = kos(["clang", f"-O{kip}", ll, RT, *ek, *o.bagla, "-o", ikili])
             if bag.returncode:
                 raise ValueError(f"bağlama {bag.returncode}: {bag.stderr.decode()[:500]}")
-            r = kos([ikili, *o.arg], cwd=calisma, input=o.girdi)
-            sonuc = (r.returncode, r.stdout, r.stderr)
-            bek = (-6 if "PANIK: " in o.hata else 0, o.cikti.encode(), o.hata.encode())
-            if sonuc != bek:
-                raise ValueError(f"O{kip} beklenen {bek!r}, gelen {sonuc!r}")
+            for arg, cikti, hata in o.turlar or [(o.arg, o.cikti, o.hata)]:
+                r = kos([ikili, *arg], cwd=calisma, input=o.girdi)
+                sonuc = (r.returncode, r.stdout, r.stderr)
+                bek = (-6 if "PANIK: " in hata else 0, cikti.encode(), hata.encode())
+                if sonuc != bek:
+                    raise ValueError(f"O{kip} {arg} beklenen {bek!r}, gelen {sonuc!r}")
