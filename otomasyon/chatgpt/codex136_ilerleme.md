@@ -6,3 +6,4 @@
 - A2 · CLI, LSP, C mirası, kitap, editör ve kapı bağımlılıkları bagimlilik.md içinde sınıflandırıldı.
 - B3 · Sorun ve yapılacak düzeltme için iki cümle, 160 karakter sınırı.
 - B4 · Sözlük tanımdaki varyant, varyant yükü ve lineer terimlerini koruyor.
+- B5 · Aynı kodda neden ayrımı ve konum koruma kuralı yazıldı.

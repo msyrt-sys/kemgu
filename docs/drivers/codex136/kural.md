@@ -17,3 +17,13 @@ Dil tanımı 549, 819, 845 ve 1008. satırlarda çeşit için
 yerine bu terimler kullanılır. Tanım 1194–1199'da **lineer** der.
 Bu nedenle tek kullanımlık değer için lineer değer denir. Bir kez
 tüketmenin ne anlama geldiği düzeltme cümlesinde gösterilir.
+
+## Kod kararlılığı
+
+Kod birden çok nedenle üretildiğinde aynı kod ve konum saklanır.
+Ayrıştırıcı ancak tanı gerçekten eklendiğinde açıklamayı kaydeder.
+Aynı konumdaki ikinci hatayı bastırma ve ayrılmış sözcük için P046
+seçme kararları korunur. Tip denetiminde açıklama ilgili tanının
+diziniyle taşınır. Modülden gelen ekler mevcut taşıma yolunu kullanır.
+Yedi noktalı virgül tanısı sırayla sabit, küresel değişken, içe aktarma,
+yerel değişken, dönüş, atama ve ifade deyimini adlandırır.
