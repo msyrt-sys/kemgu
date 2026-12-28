@@ -1,0 +1,160 @@
+// Nesil sayısı|0 ve 1 satırları. Kenar ötesi ölü.
+kullan test::ornekler::gunluk122::ortak::*;
+
+yapı Alan {
+    en: tam32;
+    boy: tam32;
+    hücre: Dizi<tam32>;
+}
+
+işlev oku_alan(s: metin) -> sonuç<Alan, metin> {
+    değişken satır = böl(s, 47);
+    değişken w = metin_uzunluk(satır[0]);
+    değişken h = dizi_boyut(satır);
+    eğer w == 0 veya w > 128 veya h > 128 {
+        ver hata("alan 1..128");
+    }
+    değişken d: Dizi<tam32> = dizi_olustur(w * h);
+    için t: satır {
+        eğer metin_uzunluk(t) != w {
+            ver hata("satır boyu");
+        }
+        değişken i = 0;
+        iken i < w {
+            değişken x = bayt(t, i) - 48;
+            eğer x < 0 veya x > 1 {
+                ver hata("hücre 0 veya 1");
+            }
+            dizi_ekle(d, x);
+            i = i + 1;
+        }
+    }
+    ver tamam(Alan {en: w, boy: h, hücre: d});
+}
+
+işlev komşu(a: Alan, x: tam32, y: tam32) -> tam32 {
+    değişken n = 0;
+    değişken j = y - 1;
+    iken j <= y + 1 {
+        değişken i = x - 1;
+        iken i <= x + 1 {
+            eğer i >= 0 ve i < a.en ve j >= 0 ve j < a.boy ve (i != x veya j != y) {
+                n = n + a.hücre[j * a.en + i];
+            }
+            i = i + 1;
+        }
+        j = j + 1;
+    }
+    ver n;
+}
+
+işlev ilerle(a: Alan) -> Alan {
+    değişken d = doldur(dizi_boyut(a.hücre), 0);
+    değişken i = 0;
+    iken i < dizi_boyut(d) {
+        değişken n = komşu(a, i % a.en, i / a.en);
+        eğer n == 3 veya (n == 2 ve a.hücre[i] == 1) {
+            dizi_yaz(d, i, 1);
+        }
+        i = i + 1;
+    }
+    ver Alan {en: a.en, boy: a.boy, hücre: d};
+}
+
+işlev çiz(a: Alan) -> metin {
+    değişken t = "";
+    değişken i = 0;
+    için x: a.hücre {
+        eğer i > 0 ve i % a.en == 0 {
+            t = metin_birlestir(t, "/");
+        }
+        t = metin_birlestir(t, sayı(x));
+        i = i + 1;
+    }
+    ver t;
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    değişken p = böl(s, 124);
+    eğer dizi_boyut(p) != 2 veya değil aralık(p[0], 0, 100) {
+        ver hata("nesil 0..100");
+    }
+    eşleş oku_alan(p[1]) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(ilk) => {
+            değişken a = ilk;
+            değişken n = oku(p[0]);
+            iken n > 0 {
+                a = ilerle(a);
+                n = n - 1;
+            }
+            ver tamam(çiz(a));
+        }
+    }
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    bildir(istek);
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "1|000/111/000");
+    örnek("Tek hücre", "1|1");
+    örnek("Sabit kare", "5|11/11");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("Nesil sayısı|0 ve 1 satırları. Kenar ötesi ölü.");
+    yazdir_metin("Son neslin satırları eğik çizgiyle ayrılır.");
+    yazdir_metin("En fazla 128×128 hücre ve 100 nesil kullan.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("1|000/111/000");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek) > 32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("1|000/111/000");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

@@ -1,0 +1,4 @@
+test/ornekler/gunluk122/*	calistir_surucu_konak
+tools/derleme/gunluk122.py	calistir_surucu_konak
+docs/drivers/codex122_*.tsv	calistir_belge_baglari
+otomasyon/chatgpt/dogrula.sh	calistir_chatgpt_kopru

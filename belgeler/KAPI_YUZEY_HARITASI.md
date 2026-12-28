@@ -102,6 +102,37 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/olu_bolge` | 2 | olu_bolge, u045_tavan |
 | `test/ornekler` | 209 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+203) |
 | `test/ornekler/eski` | 2 | altin_cikti, u045_tavan |
+| `test/ornekler/gunluk122` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/buyuk` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/ciz` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/csv` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/defter` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/desen` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/duz` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/havuz` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/hesap` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/huffman` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/ini` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/kap` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/kesir` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/kuyruk` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/lz` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/matris` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/pgm` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/plan` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/rapor` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/rota` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/sablon` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/sanal` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/sar` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/satranc` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/sayac` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/ses` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/stok` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/sudoku` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/takvim` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/turnike` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `test/ornekler/gunluk122/yasam` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
 | `test/ornekler/programlar` | 4 | dil_tanimi, kitap, u045_tavan, yigin_geri |
 | `test/ornekler/programlar/betik` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/ornekler/programlar/depo` | 3 | dil_tanimi, kitap, u045_tavan |
@@ -177,7 +208,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 360 | 0 |
+| test_tumu | 361 | 0 |
 | test_surucu_genis | 441 | 287 |
 | test_dayaniklilik | 41 | 10 |
 | Gerekçeli istisna | 94 | 2 |

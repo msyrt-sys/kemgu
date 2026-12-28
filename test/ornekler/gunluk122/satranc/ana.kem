@@ -1,0 +1,166 @@
+// N,B,R,Q,K için şah tehdidine bakmadan hedef üret. + dost, - rakip.
+kullan test::ornekler::gunluk122::ortak::*;
+
+işlev kare(s: metin) -> tam32 {
+    eğer metin_uzunluk(s) != 2 {
+        ver -1;
+    }
+    değişken x = bayt(s, 0) - 97;
+    değişken y = bayt(s, 1) - 49;
+    eğer x < 0 veya x > 7 veya y < 0 veya y > 7 {
+        ver -1;
+    }
+    ver y * 8 + x;
+}
+
+işlev mutlak(x: tam32) -> tam32 {
+    eğer x < 0 {
+        ver -x;
+    }
+    ver x;
+}
+
+işlev yön(x: tam32) -> tam32 {
+    eğer x == 0 {
+        ver 0;
+    }
+    ver x / mutlak(x);
+}
+
+işlev ulaşır(t: metin, a: tam32, b: tam32, d: Dizi<tam32>) -> mantıksal {
+    eğer a == b veya d[b] == 1 {
+        ver yanlış;
+    }
+    değişken dx = b % 8 - a % 8;
+    değişken dy = b / 8 - a / 8;
+    değişken x = mutlak(dx);
+    değişken y = mutlak(dy);
+    eğer metin_esit(t, "N") {
+        ver x * y == 2;
+    }
+    eğer metin_esit(t, "K") {
+        ver x <= 1 ve y <= 1;
+    }
+    değişken çapraz = x == y;
+    değişken düz = x == 0 veya y == 0;
+    eğer metin_esit(t, "B") ve değil çapraz {
+        ver yanlış;
+    }
+    eğer metin_esit(t, "R") ve değil düz {
+        ver yanlış;
+    }
+    eğer değil düz ve değil çapraz {
+        ver yanlış;
+    }
+    değişken adım = yön(dx) + 8 * yön(dy);
+    değişken i = a + adım;
+    iken i != b {
+        eğer d[i] != 0 {
+            ver yanlış;
+        }
+        i = i + adım;
+    }
+    ver doğru;
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    değişken p = böl(s, 44);
+    eğer dizi_boyut(p) < 2 veya metin_uzunluk(p[0]) != 1 veya değil metin_icerir("NBRQK", p[0]) {
+        ver hata("taş bekleniyor");
+    }
+    değişken a = kare(p[1]);
+    eğer a < 0 {
+        ver hata("kare hatalı");
+    }
+    değişken d = doldur(64, 0);
+    dizi_yaz(d, a, 1);
+    değişken i = 2;
+    iken i < dizi_boyut(p) {
+        değişken k = p[i];
+        değişken b = kare(metin_kes(k, 1, 2));
+        eğer metin_uzunluk(k) != 3 veya b < 0 veya d[b] != 0 {
+            ver hata("engel hatalı");
+        }
+        eğer bayt(k, 0) == 43 {
+            dizi_yaz(d, b, 1);
+        } değilse eğer bayt(k, 0) == 45 {
+            dizi_yaz(d, b, 2);
+        } değilse {
+            ver hata("renk eksik");
+        }
+        i = i + 1;
+    }
+    değişken hedef: Dizi<metin> = dizi_olustur(32);
+    değişken j = 0;
+    iken j < 64 {
+        eğer ulaşır(p[0], a, j, d) {
+            dizi_ekle(hedef, metin_birlestir(kod_metin(97 + j % 8), sayı(j / 8 + 1)));
+        }
+        j = j + 1;
+    }
+    ver tamam(birleştir(hedef, " "));
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    bildir(istek);
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "Q,d4,+d5,-f4");
+    örnek("Köşede at", "N,a1");
+    örnek("Önü kapalı kale", "R,a1,+a2,+b1");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("N,B,R,Q,K için şah tehdidine bakmadan hedef üret. + dost, - rakip.");
+    yazdir_metin("Hedefler önce sıra, sonra sütuna göre dizilir. Özel hamleler ve piyon yoktur.");
+    yazdir_metin("N at, B fil, R kale, Q vezir, K şah. Sütunlar a-h ve sıralar 1-8.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("Q,d4,+d5,-f4");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek) > 32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("Q,d4,+d5,-f4");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

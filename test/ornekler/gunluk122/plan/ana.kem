@@ -1,0 +1,164 @@
+// Öncelik,süre çiftlerini gir. Küçük sayı önceliklidir.
+kullan test::ornekler::gunluk122::ortak::*;
+
+// Her kaydı işleme almadan önce sayıları ve sütun sayısını doğrula.
+işlev ayrıştır(s: metin) -> sonuç<Dizi<tam32>, metin> {
+    değişken alanlar = böl(s, 44);
+    eğer dizi_boyut(alanlar) % 2 != 0 {
+        ver hata("eksik kayıt");
+    }
+    değişken sayılar: Dizi<tam32> = dizi_olustur(dizi_boyut(alanlar));
+    değişken i = 0;
+    için parça: alanlar {
+        değişken t = metin_kirp(parça);
+        eğer değil aralık(t, 0, 10000) {
+            ver hata(metin_birlestir("geçersiz alan ", sayı(i + 1)));
+        }
+        dizi_ekle(sayılar, oku(t));
+        i = i + 1;
+    }
+    ver tamam(sayılar);
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    eşleş ayrıştır(s) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(d) => {
+            ver hesapla(d);
+        }
+    }
+}
+
+// Öbek işlerin sıra numaralarını tutar. Eşit öncelikte FIFO.
+işlev önce(d: Dizi<tam32>, a: tam32, b: tam32) -> mantıksal {
+    eğer d[2 * a] == d[2 * b] {
+        ver a < b;
+    }
+    ver d[2 * a] < d[2 * b];
+}
+
+işlev değiş(h: Dizi<tam32>, a: tam32, b: tam32) {
+    değişken t = h[a];
+    dizi_yaz(h, a, h[b]);
+    dizi_yaz(h, b, t);
+}
+
+işlev yükselt(d: Dizi<tam32>, h: Dizi<tam32>, k: tam32) {
+    dizi_ekle(h, k);
+    değişken i = k;
+    iken i > 0 {
+        değişken ata = (i - 1) / 2;
+        eğer değil önce(d, h[i], h[ata]) {
+            ver;
+        }
+        değiş(h, i, ata);
+        i = ata;
+    }
+}
+
+işlev indir(d: Dizi<tam32>, h: Dizi<tam32>, n: tam32) {
+    değişken i = 0;
+    iken 2 * i + 1 < n {
+        değişken j = 2 * i + 1;
+        eğer j + 1 < n ve önce(d, h[j + 1], h[j]) {
+            j = j + 1;
+        }
+        eğer değil önce(d, h[j], h[i]) {
+            ver;
+        }
+        değiş(h, i, j);
+        i = j;
+    }
+}
+
+işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    değişken h: Dizi<tam32> = dizi_olustur(dizi_boyut(d) / 2);
+    değişken n = 0;
+    iken 2 * n < dizi_boyut(d) {
+        eğer d[2 * n + 1] == 0 {
+            ver hata("süre sıfır");
+        }
+        yükselt(d, h, n);
+        n = n + 1;
+    }
+    değişken zaman = 0;
+    değişken toplam: tam64 = 0;
+    değişken sıra: Dizi<metin> = dizi_olustur(n);
+    iken n > 0 {
+        değişken iş = h[0];
+        toplam = toplam + (zaman olarak tam64);
+        zaman = zaman + d[2 * iş + 1];
+        dizi_ekle(sıra, metin_birlestir(sayı(iş + 1), metin_birlestir("@", sayı(zaman))));
+        n = n - 1;
+        dizi_yaz(h, 0, h[n]);
+        indir(d, h, n);
+    }
+    dizi_ekle(sıra, tam_metin(toplam));
+    ver tamam(birleştir(sıra, " "));
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    bildir(istek);
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "2,4,1,2,1,3");
+    örnek("Eşit öncelik", "1,3,1,2");
+    örnek("Kesintisiz tek iş", "0,9");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("Öncelik,süre çiftlerini gir. Küçük sayı önceliklidir.");
+    yazdir_metin("Her iş için sıra@bitiş, sonda toplam bekleme süresi yazılır.");
+    yazdir_metin("Tüm işler aynı anda hazırdır. Aynı öncelikte giriş sırası korunur.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("2,4,1,2,1,3");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek) > 32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("2,4,1,2,1,3");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}

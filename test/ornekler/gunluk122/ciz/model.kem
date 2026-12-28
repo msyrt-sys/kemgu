@@ -1,0 +1,114 @@
+kullan test::ornekler::gunluk122::ortak::*;
+
+özellik Çizilebilir {
+    işlev en(kendin) -> tam32;
+    işlev boy(kendin) -> tam32;
+    işlev içinde(kendin, x: tam32, y: tam32) -> mantıksal;
+}
+
+yapı Kare {
+    a: tam32;
+}
+
+yapı Dikdörtgen {
+    w: tam32;
+    h: tam32;
+}
+
+yapı Üçgen {
+    a: tam32;
+}
+
+özellik Dönüşüm {
+    işlev döndür(kendin) -> Dikdörtgen;
+}
+
+uygula Dönüşüm için Dikdörtgen {
+    işlev döndür(kendin) -> Dikdörtgen {
+        ver Dikdörtgen {w: kendin.h, h: kendin.w};
+    }
+}
+
+uygula Çizilebilir için Kare {
+    işlev en(kendin) -> tam32 {
+        ver kendin.a;
+    }
+    işlev boy(kendin) -> tam32 {
+        ver kendin.a;
+    }
+    işlev içinde(kendin, x: tam32, y: tam32) -> mantıksal {
+        ver doğru;
+    }
+}
+
+uygula Çizilebilir için Dikdörtgen {
+    işlev en(kendin) -> tam32 {
+        ver kendin.w;
+    }
+    işlev boy(kendin) -> tam32 {
+        ver kendin.h;
+    }
+    işlev içinde(kendin, x: tam32, y: tam32) -> mantıksal {
+        ver doğru;
+    }
+}
+
+uygula Çizilebilir için Üçgen {
+    işlev en(kendin) -> tam32 {
+        ver kendin.a;
+    }
+    işlev boy(kendin) -> tam32 {
+        ver kendin.a;
+    }
+    işlev içinde(kendin, x: tam32, y: tam32) -> mantıksal {
+        ver x <= y;
+    }
+}
+
+işlev çiz<T: Çizilebilir>(şekil: T) -> sonuç<metin, metin> {
+    değişken satırlar: Dizi<metin> = dizi_olustur(şekil.boy());
+    değişken y = 0;
+    // Dışarıdan yakalanan simgelerle şeklin piksellerini metne çevir.
+    değişken dolu = "#";
+    değişken renk = |x: mantıksal| {
+        eğer x {
+            ver dolu;
+        }
+        ver ".";
+    };
+    iken y < şekil.boy() {
+        değişken sıra = "";
+        değişken i = 0;
+        iken i < şekil.en() {
+            sıra = metin_birlestir(sıra, renk(şekil.içinde(i, y)));
+            i = i + 1;
+        }
+        dizi_ekle(satırlar, sıra);
+        y = y + 1;
+    }
+    ver tamam(birleştir(satırlar, kod_metin(10)));
+}
+
+genel işlev şekil_çiz(d: Dizi<metin>) -> sonuç<metin, metin> {
+    eğer dizi_boyut(d) < 2 veya değil aralık(d[1], 1, 100) {
+        ver hata("boyut 1..100");
+    }
+    değişken a = oku(d[1]);
+    eğer dizi_boyut(d) == 2 {
+        eğer metin_esit(d[0], "K") {
+            ver çiz(Kare {a: a});
+        }
+        eğer metin_esit(d[0], "Ü") {
+            ver çiz(Üçgen {a: a});
+        }
+    }
+    eğer dizi_boyut(d) == 3 ve metin_esit(d[0], "D") ve aralık(d[2], 1, 100) {
+        ver çiz(Dikdörtgen {w: a, h: oku(d[2])});
+    }
+    // Döndürülmüş dikdörtgenin genişliğini çizmeden öğren.
+    eğer dizi_boyut(d) == 3 ve metin_esit(d[0], "E") ve aralık(d[2], 1, 100) {
+        değişken kutu = Dikdörtgen {w: a, h: oku(d[2])};
+        ver tamam(sayı(kutu.döndür().en()));
+    }
+    ver hata("şekil hatalı");
+}

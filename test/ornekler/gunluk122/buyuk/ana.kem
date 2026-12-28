@@ -1,0 +1,156 @@
+// İşaretli iki ondalık tam sayıyı çarp. Çarpan başına en çok 1024 basamak.
+kullan test::ornekler::gunluk122::ortak::*;
+
+yapı Sayı {
+    eksi: mantıksal;
+    basamak: Dizi<tam32>;
+}
+
+işlev çöz(s: metin) -> sonuç<Sayı, metin> {
+    değişken negatif = metin_uzunluk(s) > 0 ve bayt(s, 0) == 45;
+    değişken baş = 0;
+    eğer negatif {
+        baş = 1;
+    }
+    değişken n = metin_uzunluk(s) - baş;
+    eğer n < 1 veya n > 1024 {
+        ver hata("basamak sayısı");
+    }
+    değişken i = metin_uzunluk(s) - 1;
+    değişken d: Dizi<tam32> = dizi_olustur(n);
+    iken i >= baş {
+        değişken x = bayt(s, i) - 48;
+        eğer x < 0 veya x > 9 {
+            ver hata("rakam bekleniyor");
+        }
+        dizi_ekle(d, x);
+        i = i - 1;
+    }
+    ver tamam(Sayı {eksi: negatif, basamak: d});
+}
+
+// Katsayıları önce topla. Her biri en çok 1024 * 81.
+işlev çarp(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
+    değişken d = doldur(dizi_boyut(a) + dizi_boyut(b), 0);
+    değişken i = 0;
+    iken i < dizi_boyut(a) {
+        değişken j = 0;
+        iken j < dizi_boyut(b) {
+            dizi_yaz(d, i + j, d[i + j] + a[i] * b[j]);
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    değişken elde = 0;
+    değişken k = 0;
+    iken k < dizi_boyut(d) {
+        değişken t = d[k] + elde;
+        dizi_yaz(d, k, t % 10);
+        elde = t / 10;
+        k = k + 1;
+    }
+    ver d;
+}
+
+işlev göster(d: Dizi<tam32>, negatif: mantıksal) -> metin {
+    değişken i = dizi_boyut(d) - 1;
+    iken i > 0 ve d[i] == 0 {
+        i = i - 1;
+    }
+    değişken t = "";
+    eğer negatif ve d[i] != 0 {
+        t = "-";
+    }
+    iken i >= 0 {
+        t = metin_birlestir(t, sayı(d[i]));
+        i = i - 1;
+    }
+    ver t;
+}
+
+işlev işle(s: metin) -> sonuç<metin, metin> {
+    değişken parçalar = böl(s, 42);
+    eğer dizi_boyut(parçalar) != 2 {
+        ver hata("iki çarpan gerekli");
+    }
+    eşleş çöz(parçalar[0]) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(a) => {
+            eşleş çöz(parçalar[1]) {
+                hata(neden) => {
+                    ver hata(neden);
+                }
+                tamam(b) => {
+                    değişken d = çarp(a.basamak, b.basamak);
+                    ver tamam(göster(d, a.eksi != b.eksi));
+                }
+            }
+        }
+    }
+}
+
+işlev örnek(başlık: metin, istek: metin) {
+    yazdir_metin(başlık);
+    yazdir_metin(metin_birlestir("> ", istek));
+    bildir(istek);
+}
+
+işlev örnekler() {
+    örnek("Temel kullanım", "-754312345678901*913123456789");
+    örnek("Baştaki sıfırlar", "0012*003");
+    örnek("Sıfırla çarpma", "0*9");
+}
+
+// Parametre verilmezse yardım metnindeki örneği çalıştır.
+işlev yardım() {
+    yazdir_metin("İşaretli iki ondalık tam sayıyı çarp. Çarpan başına en çok 1024 basamak.");
+    yazdir_metin("Sonuç ondalık yazılır. Baştaki sıfırlar atılır.");
+    yazdir_metin("İşaret gerekiyorsa sayının önüne eksi koy. Arada boşluk kullanma.");
+    yazdir_metin("--örnekler ile iki ek durum ve sonuçlarını gör.");
+    yazdir_metin("Örnek");
+    yazdir_metin("-754312345678901*913123456789");
+    yazdir_metin("Birden fazla istek için her birini ayrı argüman olarak ver.");
+}
+
+işlev bildir(istek: metin) -> tam32 {
+    eğer metin_uzunluk(istek) > 32768 {
+        yazdir_metin("Hata: girdi çok uzun");
+        ver 2;
+    }
+    eşleş işle(istek) {
+        tamam(yanıt) => {
+            yazdir_metin(yanıt);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("Hata: ", neden));
+            ver 2;
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 1 {
+        ver bildir("-754312345678901*913123456789");
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--yardım") {
+        yardım();
+        ver 0;
+    }
+    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--örnekler") {
+        örnekler();
+        ver 0;
+    }
+    değişken sıra = 1;
+    değişken durum = 0;
+    iken sıra < arg_sayi() {
+        değişken kod = bildir(arg_al(sıra));
+        eğer kod != 0 {
+            durum = kod;
+        }
+        sıra = sıra + 1;
+    }
+    ver durum;
+}
