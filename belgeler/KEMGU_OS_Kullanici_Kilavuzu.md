@@ -1,9 +1,13 @@
-# KEMGU-OS kullanıcı kılavuzu
+# KEMGU-OS teknik başvurusu
 
-KEMGU-OS'u ilk kez deniyorsan x86_64 USB imajıyla başla.
-[Kurulum kılavuzu](KEMGU_Kurulum.md) imajın nasıl hazırlanacağını
-ve QEMU'da nasıl açılacağını anlatır. Buradaki oturumlar x86 kabuğu içindir.
-ARM64 seri kabuğunda komut kümesi daha küçüktür.
+KEMGU masaüstünü ilk kez kullanıyorsan [İlk gün](kullanici/ilk_gun.md)
+ile bir not yazıp kaydet. Bu başvuru, kabuğu ve sanal makineleri kullananlar
+içindir. Örnekler x86_64 kabuğuna göre hazırlanmıştır. ARM64 seri kabuğunun
+komut kümesi daha küçüktür.
+
+[Sanal makine tarifleri](kurulum/qemu.md) · [Seri hat](#seri-konsol) ·
+[PXE](#ağdan-açılış) · [MAVLink](#telemetri-başvurusu) ·
+[USB imajıyla sınama](kullanici/README.md) · [Yedi adımlı deney](#yedi-adımda-ilk-oturum)
 
 Depo kökünde `make kurulum_imajlari` ile hazırlanan küçük USB imajını
 kurulum kılavuzundaki seri konsol komutuyla aç. Bu komut ağ kartını ve
@@ -474,9 +478,8 @@ için deneme sürümü ilgili kayıt hatasını üretir.
 
 ### Pencereli masaüstü
 
-Başlık çubuğundan tutup pencereyi sürükle. Super ve ok tuşuyla
-pencereyi ekranın yarısına yerleştir. Alt+Tab ile diğer pencereye
-geç. Kaydetmeden önce pencereyi kapatma.
+Pencere yönetimi için [girdi tablosunu](#masaüstü) kullan.
+Kayıtlı masaüstü yerleşimi, düzenleyicideki kaydedilmemiş değişiklikleri korumaz.
 
 ### ARM64 RAMFB masaüstü
 
@@ -624,8 +627,7 @@ Ağdan açtıysan dosya `/mnt/agram/KEMGU/YARDIM.TXT` yolundadır.
 
 ### Notlar
 
-Kısa metinleri kaydederken hedef dizine dikkat et. Oturumu kapatmadan
-önce dosyayı yeniden açıp içeriğine bak.
+İlk notun için [Düzenle sayfasına](kullanici/ilk_gun.md#düzenle) bak.
 
 ## Güncelleme
 

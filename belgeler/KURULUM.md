@@ -1,5 +1,7 @@
 # Kurulum paketlerinin kaynakları
 
+Masaüstünü denemek için [İlk gün kılavuzuna](kullanici/ilk_gun.md) git.
+
 Kurulum için [derleyici paketlerini](kurulum/README.md) ve gerekiyorsa
 [QEMU paketlerini](kurulum/qemu.md) kullan.
 Bu tablo bakım içindir. CI ile yerel geliştirme ortamında açıkça

@@ -21,3 +21,11 @@ Tam takım ve uzak işlemler yok. Seçimi çalıştırmadan önce tabana göre
   calistir_uretilenler altı bayat çıktı bildirdi. Türevler son ayrı commit
   için bekliyor. Yeni kapı dosyalarını eklerken eşlenmeyen yolun tam takım
   seçtiğini gördüm. Harita parçasını bu nedenle erkenden ekledim.
+
+## B2 · 23.04
+
+İlk gün sayfasını teknik başvurudan ve seri oturum ekinden ayırdım.
+README ve kurulumdan doğrudan bağlantı verdim. Eski başvuru yolu
+konuk dizini ve kabuk yardımının kaynağı olarak kaldı. 137 belge
+envanteri ve bağlantılar geçti. İlk sayfa provasındaki USB imajında
+Terminal 1, Düzenle, Kaydet: ve Kaydedildi pikselleri ile dosya okuması geçti.
