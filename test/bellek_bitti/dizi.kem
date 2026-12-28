@@ -5,6 +5,7 @@ işlev bir_dizi(n: tam32) -> Dizi<tam64> {
     ver a;
 }
 işlev main() -> tam32 {
+    yazdir_tam(41);
     değişken t: Dizi<Dizi<tam64> > = [];
     değişken i: tam32 = 0;
     iken i < 6000000 {

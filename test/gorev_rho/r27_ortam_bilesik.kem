@@ -1,0 +1,15 @@
+// [D-1333] Ortam bırakılırken içindeki değerler yaşamaya devam eder: metin, yapı, kapanış yakalayan ve görev başlatan görevler; sonradan hepsi okunur.
+// RHO_BEKLE: 0,0,0,1
+// ORTAM_BEKLE: 1,1,1,1
+yapı N { a: tam32; b: tam32; }
+işlev bekle(s: sonuç<görev<tam32>, metin>) -> tam32 { eşleş s { tamam(g) => { ver görev_birleştir(g); } hata(_) => { ver 0 - 100; } } }
+işlev main() -> tam32 {
+    değişken x: tam32 = 3;
+    değişken m: metin = metin_birlestir("ab", "cd");
+    değişken n = N { a: 1, b: 2 };
+    değişken t: tam32 = bekle(görev_başlat(|| metin_uzunluk(m) + n.a + n.b));
+    t = t + bekle(görev_başlat(|| { değişken k: tam32 = x; ver bekle(görev_başlat(|| k + x)); }));
+    değişken f = |z: tam32| z + x;
+    t = t + bekle(görev_başlat(|| f(1)));
+    ver t + f(8) + metin_uzunluk(m) + n.b + x + 5;
+}

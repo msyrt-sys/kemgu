@@ -100,13 +100,16 @@ for f in *.kem; do
     k=$(command grep -c $'\tarayuz$' "$W/$b.aydep")
     # [D-1280] Programda kapsayıcıyı kaçıran kapanış varsa denetim gövdeleri KAYNAKTAN okur; girdi listesi bunu söyler.
     aday=0; { "$K" --arayuz "$f" 2>/dev/null; find "$AY" -name '*.kemi' -exec cat {} +; } | command grep -q $'^GOREV\t[*]deger' && aday=1
+    # [D-1332] Programda görev başlatan işlev değeri varsa onu çağırabilen modül de kaynaktan okunur (hangisi: arayuz_harness).
+    tetik=0; "$K" --arayuz "$f" > "$W/$b.anaay" 2>/dev/null
+    command grep -q $'^GOREV\t[*][0-9?]' "$W/$b.anaay" && command grep -q $'^GOREV\t.*\tgörev_başlat' "$W/$b.anaay" && tetik=1
     if [ $aday -eq 1 ]; then
         [ "$k" -eq 0 ] || kirmizi "kaçıran kapanış var ama $k modül arayüzden okundu diyor"
         kacan=$((kacan+1))
     fi
     while IFS=$'\t' read -r yol dosya kip; do
         yf="${yol//:://}"
-        [ $aday -eq 0 ] && [ "$kip" = kaynak ] && [ -f "$AY/$yf.kemi" ] && ! command grep -qE $'^JENERIK\t|^SABIT\t.*\t\\?\r?$' "$AY/$yf.kemi" \
+        [ $aday -eq 0 ] && [ $tetik -eq 0 ] && [ "$kip" = kaynak ] && [ -f "$AY/$yf.kemi" ] && ! command grep -qE $'^JENERIK\t|^SABIT\t.*\t\\?\r?$' "$AY/$yf.kemi" \
             && kirmizi "'$yol' arayüzü çevrilebilir (JENERIK/? yok) ama KAYNAĞA düştü"
     done < "$W/$b.aydep"
     if ! "$K" --llvm --birim --arayuz-dizini "$AY" "$f" > "$W/$b.ay.ll" 2> "$W/$b.err"; then

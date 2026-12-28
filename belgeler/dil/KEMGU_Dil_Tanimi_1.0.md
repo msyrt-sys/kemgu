@@ -252,6 +252,10 @@ Değer döndüren işlevin sonuna `ver` olmadan ulaşılabiliyorsa T047 verilir.
 `için` dizi ifadesini bir kez hesaplar ve başlangıçtaki öğe sayısı kadar ilerler.
 Her tur kendi öğesini o anda okur.
 
+Bloklar, tipler, desenler ve modüller iç içe en çok 128 kat,
+ifadeler ve `değilse eğer` zinciri en çok 1000 kat olabilir. Fazlası
+derlenmez.
+
 <!-- kos cikis=0 -->
 ```kemgu
 işlev main() -> tam32 {
@@ -1457,8 +1461,7 @@ Yakalanan değişebilir dizi görev sürerken yalnız görevindir. Dizinin
 kendisine, ona ulaşan başka bir ada, yapıya, varyanta ya da kapanışa
 dokunmak L002’dir; yardımcı işlev ve döngü turu ayrıcalık getirmez.
 Aynı dizi bir çağrının iki parametresine verilebilir; işlev bunlardan
-birini göreve ya da kanala veriyorsa L002’dir (işlevin içinde kurulup
-dışarı çıkmayan kanal sayılmaz, başka görev ona ulaşamaz).
+birini göreve veriyorsa ya da dizi taşıyan bir kanal alıyorsa L002’dir.
 Görev birleştirilince dizi geri gelir. Kanala gönderilen dizi geri gelmez.
 Görev kapanışı ve kanal öğesi başvuru taşıyamaz; yapı, dizi ya da
 kapanış içindeki başvuru da sayılır (DRF008).

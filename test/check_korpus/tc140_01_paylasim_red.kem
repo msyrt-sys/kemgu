@@ -34,7 +34,7 @@ işlev dizi_icinde() {
     dizi_ekle(k, d);
     eşleş görev_başlat(|| dizi_al(d, 0)) { tamam(g) => { değişken y = k[1]; görev_birleştir(g); } hata(x) => { } }
 }
-işlev bas(d: Dizi<tam32>) -> sonuç<görev<tam32>, metin> { ver görev_başlat(|| 1 + 1); }
+işlev bas(d: Dizi<tam32>) -> sonuç<görev<tam32>, metin> { ver görev_başlat(|| d[0] + 1); }
 işlev gorev_donen() {
     değişken d: Dizi<tam32> = [1];
     eşleş bas(d) { tamam(g) => { dizi_ekle(d, 2); görev_birleştir(g); } hata(x) => { } }

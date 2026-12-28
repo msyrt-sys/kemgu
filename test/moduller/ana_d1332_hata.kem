@@ -1,0 +1,7 @@
+// [D-1332] G373: görev başlatan kapanış iki modül öteye verilir; `f(d, d)` aynı diziyi iki göreve verir (L002 modülün 3. ve 4. satırında).
+kullan d1332_ara::{gec};
+işlev baslat(d: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| d[0]) { tamam(g) => { ver görev_birleştir(g); } hata(_) => { ver 0; } } }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1];
+    ver gec(d, |x: Dizi<tam32>, y: Dizi<tam32>| baslat(x) + baslat(y));
+}

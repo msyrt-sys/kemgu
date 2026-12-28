@@ -1483,7 +1483,18 @@ const char *kdl_metin_yer_degistir_r(KdlBolge *rho, const char *s, const char *e
  * (→ kdl_panik_dur, UART+halt). kdl_panik codegen inline-OOB (src/llvm.c)
  * tarafından da çağrılır → evrensel panik girişi.
  */
+/* [D-1365] abort() stdio tamponunu bosaltmaz: boruya ya da dosyaya giden cikti panikte kayboluyordu (cekirdekte UART
+ * tamponsuz, orada gorunuyordu). Kilidi baska is parcacigi tutuyorsa beklenmez: panik asili kalmamali. */
+static void kdl_panik_bosalt(void) {
+#ifdef _WIN32
+    fflush(stdout);
+#else
+    if (ftrylockfile(stdout) == 0) { fflush(stdout); funlockfile(stdout); }
+#endif
+}
+
 __attribute__((noreturn)) void kdl_panik(const char *mesaj) {
+    kdl_panik_bosalt();
     fprintf(stderr, "PANIK: %s\n", mesaj ? mesaj : "(bilinmiyor)");
     fflush(stderr);
     abort();
@@ -1588,7 +1599,9 @@ typedef struct {
     /* D-309: ρ_sahip join'de serbest birakilabilir mi? Codegen'in POZITIF
      * hapsedilme (confinement) kanitinin sonucu (gorev_rho_confined).
      * 0 = kanit YOK -> sizdir (eski guvenli davranis). Runtime BU BAYRAGA
-     * GUVENIR; kaniti codegen uretir (bkz. llvm.c D-309 blogu). */
+     * GUVENIR; kaniti codegen uretir (bkz. llvm.c D-309 blogu).
+     * [D-1333] Bit 0: rho; bit 1: env malloc'ludur ve YALNIZ bu gorevindir
+     * (literal kapanis) -> birlestirmede free. */
     int32_t rho_serbest;
 #ifdef KDL_THREAD_WIN
     HANDLE handle;
@@ -1719,7 +1732,7 @@ KdlGorev *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
      * (MemorySanitizer ile olculdu: kdl_runtime.c:1301). Tek satir eklemek
      * yalniz bu ornegi kapatirdi; calloc SINIFI kapatir. */
     KdlGorev *g = (KdlGorev *)calloc(1, sizeof(KdlGorev));
-    if (!g) return NULL;
+    if (!g) { if (rho_serbest & 2) free(env); return NULL; }
     g->f = NULL;
     g->fn_bare = fn_bare;
     g->fn_kapanis = fn_kapanis;
@@ -1728,10 +1741,15 @@ KdlGorev *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
     g->result = 0;
     g->done = 0;
     g->rho = kdl_bolge_olustur();       /* R-GÖREV: ρ_sahip(t_yeni) */
-    if (!g->rho) { free(g); return NULL; }
+    if (!g->rho) { if (rho_serbest & 2) free(env); free(g); return NULL; }
     /* D-30x: spawn basarisizsa ρ_sahip'i de serbest birak (henuz gorev yok,
      * confinement sorunu yok — govde hic calismadi) ve NULL don. */
-    if (!kdl_gorev_spawn(g)) { kdl_bolge_serbest(g->rho); free(g); return NULL; }
+    if (!kdl_gorev_spawn(g)) {
+        kdl_bolge_serbest(g->rho);
+        if (rho_serbest & 2) free(env);
+        free(g);
+        return NULL;
+    }
     return g;
 }
 
@@ -1771,7 +1789,8 @@ int64_t kdl_gorev_birlestir(KdlGorev *g) {
     int64_t r = g->result;   /* D-294: T'ye daraltma codegen'de (trunc/inttoptr) */
     /* D-309: yalniz codegen POZITIF confinement kaniti verdiyse serbest birak.
      * Kanit yoksa (rho_serbest==0) eskisi gibi sizdir — guvenli taraf. */
-    if (g->rho_serbest && g->rho) kdl_bolge_serbest(g->rho);
+    if ((g->rho_serbest & 1) && g->rho) kdl_bolge_serbest(g->rho);
+    if (g->rho_serbest & 2) free(g->env);   /* [D-1333] */
     free(g);
     return r;
 }
@@ -3030,6 +3049,7 @@ void kdl_bellek_hizali_serbest(void *p) {
  * → harness link satırları değişmez). quote-include kdl_runtime.c'nin dizinini
  * (runtime/) arar. Standalone kdl_bolge.o yalnız birim testinde linklenir;
  * hiçbir hedef kdl_runtime.o + kdl_bolge.o'yu birlikte linklemez → çift-sembol yok. */
+#define KDL_PANIK_BOSALT() kdl_panik_bosalt()   /* [D-1365] */
 #include "kdl_bolge.c"
 
 /* ========================================================================

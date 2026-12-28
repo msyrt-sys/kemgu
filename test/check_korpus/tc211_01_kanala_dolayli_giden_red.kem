@@ -1,0 +1,27 @@
+// Dizi kanala doğrudan, dönüşle, başka diziye konarak, yapıyla, takma adla, kapanışla gidiyor; sonraki yazma L002.
+yapı Kutu { d: Dizi<tam32>; }
+yapı Ic { d: Dizi<Dizi<tam32>>; }
+özellik Yollar { işlev yo(&kendin, k: kanal<Dizi<tam32>>, x: Dizi<tam32>); }
+işlev duz(k: kanal<Dizi<tam32>>, x: Dizi<tam32>) { kanal_gönder(k, x); }
+işlev ayni(x: Dizi<tam32>) -> Dizi<tam32> { ver x; }
+işlev donus(k: kanal<Dizi<tam32>>, x: Dizi<tam32>) { duz(k, ayni(x)); }
+işlev kapla(k: kanal<Dizi<Dizi<tam32>>>, x: Dizi<tam32>) { kanal_gönder(k, [x]); }
+işlev biriktir(k: kanal<Dizi<Dizi<tam32>>>, t: Dizi<Dizi<tam32>>, x: Dizi<tam32>) { dizi_ekle(t, x); kanal_gönder(k, t); }
+işlev alan(k: kanal<Dizi<tam32>>, t: Kutu) { değişken u = t; kanal_gönder(k, u.d); }
+işlev kosullu(k: kanal<Dizi<tam32>>, x: Dizi<tam32>, n: tam32) { eğer n > 0 { değişken y = x; iken n > 5 { duz(k, y); ver; } } }
+işlev ozyine(k: kanal<Dizi<tam32>>, x: Dizi<tam32>, n: tam32) { eğer n > 0 { ozyine(k, x, n - 1); ver; } kanal_gönder(k, x); }
+işlev genel_<X: Yollar>(o: &X, k: kanal<Dizi<tam32>>, x: Dizi<tam32>) { o.yo(k, x); }
+işlev kapanis(k: kanal<Dizi<tam32>>, x: Dizi<tam32>) { değişken f = || { kanal_gönder(k, x); ver 0; }; f(); }
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(9);
+    değişken kk: kanal<Dizi<Dizi<tam32>>> = kanal_oluştur(9);
+    değişken a: Dizi<tam32> = [1]; duz(k, a); a[0] = 2;
+    değişken b: Dizi<tam32> = [1]; donus(k, b); b[0] = 2;
+    değişken c: Dizi<tam32> = [1]; kapla(kk, c); c[0] = 2;
+    değişken d: Dizi<tam32> = [1]; biriktir(kk, [], d); d[0] = 2;
+    değişken e: Dizi<tam32> = [1]; alan(k, Kutu { d: e }); e[0] = 2;
+    değişken f: Dizi<tam32> = [1]; kosullu(k, f, 9); f[0] = 2;
+    değişken g: Dizi<tam32> = [1]; ozyine(k, g, 3); g[0] = 2;
+    değişken h: Dizi<tam32> = [1]; kapanis(k, h); h[0] = 2;
+    ver 0;
+}

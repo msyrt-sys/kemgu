@@ -303,7 +303,11 @@ void *kdl_bolge_ayir_dene(KdlBolge *b, uint64_t n) {
 /* [D-1071] Bu dosya tek başına da bağlanır (birim testleri) → konakta kdl_panik'e bağımlı değildir. */
 #if __STDC_HOSTED__ && !defined(KEMGU_BARE_METAL)
 #include <stdio.h>
+#ifndef KDL_PANIK_BOSALT
+#define KDL_PANIK_BOSALT() ((void)0)
+#endif
 static void bellek_bitti(void) {
+    KDL_PANIK_BOSALT();
     fputs("PANIK: bellek bitti\n", stderr);
     fflush(stderr);
     abort();

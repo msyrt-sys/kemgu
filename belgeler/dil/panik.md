@@ -4,7 +4,8 @@
 [DT-CAL-002](KEMGU_Dil_Tanimi_1.0.md#dt-cal-002) için konak iletileri.
 
 Konak çalışma zamanı standart hataya `PANIK: ` önekini, ileti ve satır
-sonunu yazar. Ardından `abort()` çağırır. Linux'ta SIGABRT doğrudan
+sonunu yazar. Önce standart çıktıda bekleyen yazılar boşaltılır, sonra
+`abort()` çağrılır; açık dosyaların tamponu boşaltılmaz. Linux'ta SIGABRT doğrudan
 çocuk süreçte −6, kabukta genellikle 134 olarak görülür. Yalın makinede
 panik yolu UART'a yazıp durur. Panik bir `sonuç` değeri üretmez.
 

@@ -1,5 +1,6 @@
 // Bellek sınırı altında metin ikiye katlanır. Bellek bitince PANİK beklenir; boş ya da kısa metinle sürerse 3.
 işlev main() -> tam32 {
+    yazdir_tam(41);
     değişken s: metin = "0123456789abcdef";
     değişken i: tam32 = 0;
     iken i < 26 {
