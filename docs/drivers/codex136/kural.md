@@ -7,3 +7,13 @@ Kod, dosya, konum ve kaynak çizimi bu sınıra dahil değildir.
 Kullanıcının uzun bir adı tek başına sınırı aşabiliyorsa adı kesmeden
 kısa açıklamaya dönülür. Dilin yazıldığı gibi kullanılması gereken
 yerleşik işlev adları korunur. Bilinmeyen tip işareti öneriye konmaz.
+
+## Sözlük
+
+Başvuru, işaretçi, kapanış, şerit, işleç, içe aktarma, kapsam, yöntem,
+tip belirtimi, öğe, taşıma, yığın, bağlam ve hassasiyet kullanılır.
+Dil tanımı 549, 819, 845 ve 1008. satırlarda çeşit için
+**varyant** ve **varyant yükü** der. Seçenek ve seçenek verisi
+yerine bu terimler kullanılır. Tanım 1194–1199'da **lineer** der.
+Bu nedenle tek kullanımlık değer için lineer değer denir. Bir kez
+tüketmenin ne anlama geldiği düzeltme cümlesinde gösterilir.
