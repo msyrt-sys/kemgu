@@ -646,6 +646,7 @@ yapı Ayr {
     ea_bel: Bel; ea_cag: tam32; rho_bel: Bel; rho_cag: tam32; tek_bel: Bel; kt_ad: Dizi<metin>; kt_kok: Dizi<tam32>;   // [D-1338] kanıt bellekleri (`ea_param_tutmuyor`, `rho_ihlal_tara`, `tip_eksik_mi`, `kanal_takma_hapsedilmis`)
     sbu_d: tam32; sbu_n: tam32; sbu_i: Dizi<tam32>; sbu_v: Dizi<metin>;   // [D-1339] en dıştaki `sabit_uret`te hesaplanmış skaler sabitler
     cg_ust: tam32; cgv_alt: Dizi<tam32>;   // [D-1338] canlı son bağlama · bağlamanın altındaki canlı bağlama
+    tn_kip: tam32;   // [D-1349] `deger_tn` kipi (`kip_al`)
     at_d: tam32; at_c: tam32; at_n: Dizi<tam32>; at_e: Dizi<tam32>; at_k: Dizi<tam32>; at_b: Dizi<tam32>; at_r: Dizi<tam32>;   // [D-1296] `alici_tn` sorgu içi önbelleği
     do_d: tam32; do_c: tam32; do_n: Dizi<tam32>; do_e: Dizi<tam32>; do_k: Dizi<tam32>; do_t: Dizi<tam32>; do_r: Dizi<metin>;   // `tam_dogal`ınki
     uye_mod: Dizi<metin>;    // [D-824] yüklenen dosya-modülünün TÜM üye adları — modül (son segment)
@@ -6859,15 +6860,19 @@ işlev cagri_tp_dugumu(p: &değişken Ayr, fn: tam32, tp: metin, cagri: tam32) -
     eğer cagri < 0 { ver 0 - 1; }
     değişken kay: tam32 = 0;   // [D-1038] `k.m(a)`: 0. parametre alıcıdır, argümanlar bir kayar (öncesinde U, `a` yerine sonraki argümandan bağlanıyordu)
     eğer (dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, cagri))) == TK_ERISIM) ve fn_kendinli_mi(p, fn) { kay = 1; }
+    değişken ek: tam32 = p.tn_kip;
     değişken tur: tam32 = 0;
-    iken tur < 2 {
+    iken tur < kip_say(ek) {   // yalnız `bir()` bağlıyorsa tam32: `m = kim(bir())`, `kim(G { v: bir() })`
         değişken i: tam32 = 0;
         değişken pi: tam32 = 0 - kay;
         iken i < dizi_al(p.a_cs, fn) {
             değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, fn) + i);
             eğer dizi_al(p.a_tk, c) == TK_PARAMETRE {
                 eğer (dizi_al(p.a_cs, c) > 0) ve (pi >= 0) ve (pi + 1 < dizi_al(p.a_cs, cagri)) {
-                    değişken r: tam32 = tip_esle_ifade(p, dizi_al(p.cocuk, dizi_al(p.a_cb, c)), dizi_al(p.cocuk, dizi_al(p.a_cb, cagri) + 1 + pi), tp, tur == 1);
+                    değişken r: tam32 = 0 - 1;
+                    p.tn_kip = kip_al(3, tur);
+                    eğer kip_atla(p, tur, dizi_al(p.cocuk, dizi_al(p.a_cb, cagri) + 1 + pi)) == yanlış { r = tip_esle_ifade(p, dizi_al(p.cocuk, dizi_al(p.a_cb, c)), dizi_al(p.cocuk, dizi_al(p.a_cb, cagri) + 1 + pi), tp, tur > 0); }
+                    p.tn_kip = ek;
                     eğer r >= 0 { ver r; }
                 }
                 pi = pi + 1;
@@ -6884,7 +6889,7 @@ işlev cagri_tp_dugumu(p: &değişken Ayr, fn: tam32, tp: metin, cagri: tam32) -
         tur = tur + 1;
     }
     değişken lp: tam32 = fn_param_idx(p, fn, tp) - kay;   // [D-1038] yalnız sayı literali bağlıyor: `[değer(kimlik(8589934592))]`
-    eğer (lp >= 0) ve (lp + 1 < dizi_al(p.a_cs, cagri)) {
+    eğer (ek == 0) ve (lp >= 0) ve (lp + 1 < dizi_al(p.a_cs, cagri)) {
         değişken la: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, cagri) + 1 + lp);
         ver deger_tn(p, la);   // sayı literali ya da `alici_tn`in tanımadığı değer (`kim([40, 2])`)
     }
@@ -8994,22 +8999,22 @@ işlev cesit_deger_tn(p: &değişken Ayr, n: tam32, cad: metin) -> tam32 {
     değişken g: tam32 = 0;
     iken g < tip_param_say(p, cad) {
         değişken r: tam32 = 0 - 1;
+        değişken gecti: mantıksal = yanlış;
         değişken tur: tam32 = 0;   // [D-1150] çıplak sayı en son (`cesit_dogal` ile aynı sıra)
-        iken (r < 0) ve (tur < 2) {
+        iken (r < 0) ve (tur < kip_say(p.tn_kip)) {
             değişken i: tam32 = 1;
             iken (r < 0) ve (i < dizi_al(p.a_cs, n)) ve (pb + i - 1 < dizi_boyut(p.cv_ptn)) {
                 değişken pn: tam32 = dizi_al(p.cv_ptn, pb + i - 1);
                 değişken ya: tam32 = dizi_al(p.cocuk, cb + i);
-                eğer ((sayi_literal_mi(p, ya) veya birim_deger_mi(p, ya)) == (tur == 1)) ve tn_param_icerir(p, pn, [tip_param_ad(p, cad, g)]) {
-                    değişken d: tam32 = deger_tn(p, ya);
-                    eğer (d < 0) ve birim_deger_mi(p, ya) { d = tn_basit(p, "tam32"); }   // [D-1287] `S::V(bir(), y)`: önce `y`
-                    eğer d < 0 { ver 0 - 1; }
-                    r = tip_esle_deger(p, pn, d, tip_param_ad(p, cad, g));
+                eğer (kip_atla(p, tur, ya) == yanlış) ve tn_param_icerir(p, pn, [tip_param_ad(p, cad, g)]) {
+                    değişken d: tam32 = deger_tn_kip(p, ya, kip_al(3, tur));   // `S::V(bir(), y)`: önce `y`
+                    eğer d < 0 { gecti = doğru; } değilse { r = tip_esle_deger(p, pn, d, tip_param_ad(p, cad, g)); }
                 }
                 i = i + 1;
             }
             tur = tur + 1;
         }
+        eğer (r < 0) ve gecti { ver 0 - 1; }
         eğer r < 0 { r = tn_basit(p, "tam32"); }
         dizi_ekle(kl, r);
         g = g + 1;
@@ -9032,15 +9037,15 @@ işlev yapi_deger_tn(p: &değişken Ayr, n: tam32, yad: metin) -> tam32 {
         değişken r: tam32 = 0 - 1;
         değişken gecti: mantıksal = yanlış;
         değişken tur: tam32 = 0;
-        iken (r < 0) ve (tur < 2) {
+        iken (r < 0) ve (tur < kip_say(p.tn_kip)) {
             değişken i: tam32 = 0;
             iken (r < 0) ve (i < dizi_al(p.a_cs, n)) {
                 değişken an: tam32 = dizi_al(p.cocuk, cb + i);
                 değişken v: tam32 = son_cocuk(p, an);
                 değişken j: tam32 = yapi_alan_idx(p, yad, dizi_al(p.a_deg, an));
-                eğer (v >= 0) ve (j >= 0) ve (sayi_literal_mi(p, v) == (tur == 1)) {
+                eğer (v >= 0) ve (j >= 0) ve (kip_atla(p, tur, v) == yanlış) {
                     değişken at: tam32 = dizi_al(p.alan_tnode, base + j);
-                    eğer tn_param_icerir(p, at, [tip_param_ad(p, yad, g)]) { gecti = doğru; r = tip_esle_deger(p, at, deger_tn(p, v), tip_param_ad(p, yad, g)); }
+                    eğer tn_param_icerir(p, at, [tip_param_ad(p, yad, g)]) { gecti = doğru; r = tip_esle_deger(p, at, deger_tn_kip(p, v, kip_al(p.tn_kip, tur)), tip_param_ad(p, yad, g)); }
                 }
                 i = i + 1;
             }
@@ -9092,10 +9097,17 @@ işlev bagsiz_tn(p: &değişken Ayr, v: tam32) -> tam32 {
     ver 0 - 1;
 }
 // `-9223372036854775808`: rakamlar tek başına dtam64'tür, işaretle birlikte en küçük tam64.
-işlev en_kucuk_literal_mi(p: &değişken Ayr, n: tam32) -> mantıksal {
-    eğer (dizi_al(p.a_tk, n) != TK_TEKLI) veya (metin_esit(dizi_al(p.a_deg, n), "neg") == yanlış) { ver yanlış; }
+işlev en_kucuk_literal_mi(p: &değişken Ayr, n: tam32) -> mantıksal { ver metin_esit(eksi_lit_tipi(p, n), "tam64"); }
+// [D-1351] Eksi ile literali tek değerdir: bağlamsız `-2147483648` tam32, `-9223372036854775808` tam64. Büyüklükleri tek başına bir üst
+// tipindir. Öteki değerlerde "" (tip büyüklükten).
+işlev eksi_lit_tipi(p: &değişken Ayr, n: tam32) -> metin {
+    eğer (dizi_al(p.a_tk, n) != TK_TEKLI) veya (metin_esit(dizi_al(p.a_deg, n), "neg") == yanlış) { ver ""; }
     değişken e: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
-    ver (dizi_al(p.a_tk, e) == TK_TAM) ve metin_esit(tam64_str(lit_deger(dizi_al(p.a_deg, e))), "-9223372036854775808");
+    eğer dizi_al(p.a_tk, e) != TK_TAM { ver ""; }
+    değişken v: tam64 = lit_deger(dizi_al(p.a_deg, e));
+    eğer v == 2147483648 { ver "tam32"; }
+    eğer metin_esit(tam64_str(v), "-9223372036854775808") { ver "tam64"; }
+    ver "";
 }
 işlev lit_agaci_mi(p: &değişken Ayr, n: tam32) -> mantıksal {   // yalnız sayı literalleri ve işleçler
     değişken k: tam32 = dizi_al(p.a_tk, n);
@@ -9148,6 +9160,7 @@ işlev bag_deger_tn(p: &değişken Ayr, v: tam32) -> tam32 {
     p.bag_dug = v;
     değişken t: tam32 = deger_tn(p, v);
     p.bag_dug = eb;
+    eğer t < 0 { t = deger_tn_kip(p, v, 3); }
     eğer t >= 0 { ver t; }
     eğer birim_deger_mi(p, v) { ver tn_basit(p, "tam32"); }
     eğer dizi_al(p.a_cs, v) == 0 { ver t; }
@@ -9172,11 +9185,34 @@ işlev kapanis_birim_mi(p: &değişken Ayr, g: tam32) -> mantıksal {   // `|| b
     eğer (dizi_al(p.a_tk, v) != TK_VER) veya (dizi_al(p.a_cs, v) == 0) { ver yanlış; }
     ver birim_deger_mi(p, son_cocuk(p, v));
 }
+// [D-1349] Literalin tipi en zayıf kanıttır. Sırayla sorulur: literale bağlı olmayan tip (1), sayı literalinin kendi tipi (2),
+// `bir()`/`sıfır()` için tam32 (3). Kip 0 hepsidir; yalın `bir()` orada bilinmez kalır (bağlamı çağıran verir). Kurucu, dizi ve generic çağrı
+// içlerine aynı kipi sorar: `f2(&G { v: 40 }, &G { v: s })`da T'yi `s` belirler. Denetleyicideki karşılığı `tam_gevsek` / `tam_dogal` / `p.dogal_bag`.
+// Kip 2 iki turdur: içinde literal olan değer çıplak literalden önce (`G { v: 1, w: [8589934592] }`: tam64).
+işlev kip_say(k: tam32) -> tam32 { eğer k == 1 { ver 1; } eğer k == 2 { ver 3; } ver 4; }
+işlev kip_al(k: tam32, i: tam32) -> tam32 { eğer i == 0 { ver 1; } eğer i < 3 { ver 2; } ver k; }
+işlev kip_atla(p: &değişken Ayr, i: tam32, v: tam32) -> mantıksal { eğer i != 1 { ver yanlış; } ver gec_baglanir_mi(p, v); }
+işlev deger_tn_kip(p: &değişken Ayr, n: tam32, k: tam32) -> tam32 {
+    değişken e: tam32 = p.tn_kip;
+    p.tn_kip = k;
+    değişken r: tam32 = deger_tn(p, n);
+    p.tn_kip = e;
+    ver r;
+}
+işlev alici_tn_kip(p: &değişken Ayr, n: tam32, k: tam32) -> tam32 {
+    değişken e: tam32 = p.tn_kip;
+    p.tn_kip = k;
+    değişken r: tam32 = alici_tn(p, n);
+    p.tn_kip = e;
+    ver r;
+}
 işlev deger_tn(p: &değişken Ayr, n: tam32) -> tam32 {   // `alici_tn` + literaller ve `değer(x)`
     değişken k: tam32 = dizi_al(p.a_tk, n);
+    eğer p.tn_kip == 1 { eğer sayi_literal_mi(p, n) { ver 0 - 1; } }
+    eğer p.tn_kip == 3 { eğer birim_deger_mi(p, n) { ver tn_basit(p, "tam32"); } }
     eğer (k == TK_TEKLI) ve deger_isleci_mi(p, n) {
         değişken en: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
-        eğer en_kucuk_literal_mi(p, n) { ver tn_basit(p, "tam64"); }
+        eğer metin_uzunluk(eksi_lit_tipi(p, n)) > 0 { ver tn_basit(p, eksi_lit_tipi(p, n)); }
         ver deger_tn(p, en);
     }
     eğer (k == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, n), "degil") { ver tn_basit(p, "mantıksal"); }
@@ -9209,10 +9245,12 @@ işlev deger_tn(p: &değişken Ayr, n: tam32) -> tam32 {   // `alici_tn` + liter
     eğer (k == TK_DIZI_OLUSTUR) ve (dizi_al(p.a_cs, n) > 0) {
         eğer lb_bul(p, n) >= 0 { ver lb_bul(p, n); }   // [D-1276]
         değişken e: tam32 = 0 - 1;
-        değişken ei: tam32 = dizi_ornek_ogesi(p, n);
-        eğer ei > 0 { e = deger_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + ei)); }   // [D-1285] `[42, x]`: tip `x`ten
-        ei = 0;
-        iken (e < 0) ve (ei < dizi_al(p.a_cs, n)) { e = deger_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + ei)); ei = ei + 1; }   // `[S::Y, S::V("a")]`
+        değişken ek: tam32 = 0;
+        iken (e < 0) ve (ek < kip_say(p.tn_kip)) {   // [D-1285] `[42, x]`: tip `x`ten
+            değişken ei: tam32 = 0;
+            iken (e < 0) ve (ei < dizi_al(p.a_cs, n)) { e = deger_tn_kip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + ei), kip_al(p.tn_kip, ek)); ei = ei + 1; }   // `[S::Y, S::V("a")]`
+            ek = ek + 1;
+        }
         eğer e < 0 { ver 0 - 1; }
         ver tn_uret(p, n, "TIP_DIZI", "", [e]);
     }
@@ -9491,13 +9529,14 @@ işlev alici_tn(p: &değişken Ayr, n: tam32) -> tam32 {
         iken z < 1024 { dizi_ekle(p.at_n, 0 - 1); dizi_ekle(p.at_e, 0); dizi_ekle(p.at_k, 0); dizi_ekle(p.at_b, 0); dizi_ekle(p.at_r, 0); z = z + 1; }
     }
     eğer p.at_d == 0 { p.at_c = p.at_c + 1; }
-    değişken y: tam32 = n % 1024;
+    değişken a: tam32 = n * 4 + p.tn_kip;
+    değişken y: tam32 = a % 1024;
     değişken s: tam32 = p.cg_ust;   // [D-1338] canlı bağlama zinciri; `cg_ad` boyu kapanan kapsamda küçülmediğinden kapanışın içi her soruda yenileniyordu
-    eğer (dizi_al(p.at_n, y) == n) ve (dizi_al(p.at_e, y) == p.at_c) ve (dizi_al(p.at_k, y) == s) ve (dizi_al(p.at_b, y) == p.bag_dug) { ver dizi_al(p.at_r, y); }
+    eğer (dizi_al(p.at_n, y) == a) ve (dizi_al(p.at_e, y) == p.at_c) ve (dizi_al(p.at_k, y) == s) ve (dizi_al(p.at_b, y) == p.bag_dug) { ver dizi_al(p.at_r, y); }
     p.at_d = p.at_d + 1;
     değişken r: tam32 = alici_tn_ic(p, n);
     p.at_d = p.at_d - 1;
-    dizi_yaz(p.at_n, y, n); dizi_yaz(p.at_e, y, p.at_c); dizi_yaz(p.at_k, y, s); dizi_yaz(p.at_b, y, p.bag_dug); dizi_yaz(p.at_r, y, r);
+    dizi_yaz(p.at_n, y, a); dizi_yaz(p.at_e, y, p.at_c); dizi_yaz(p.at_k, y, s); dizi_yaz(p.at_b, y, p.bag_dug); dizi_yaz(p.at_r, y, r);
     ver r;
 }
 işlev alici_tn_ic(p: &değişken Ayr, n: tam32) -> tam32 {
@@ -9601,9 +9640,14 @@ işlev alici_tn_ic(p: &değişken Ayr, n: tam32) -> tam32 {
         ver 0 - 1;
     }
     eğer (a_tk == TK_IKILI) ve aritmetik_mi(dizi_al(p.a_deg, n)) {
-        değişken s1: tam32 = alici_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n)));
-        eğer s1 >= 0 { ver s1; }
-        ver alici_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + 1));
+        değişken ik: tam32 = 0;
+        iken ik < kip_say(p.tn_kip) {   // `kim(bir()) + x`: tip `x`ten
+            değişken s1: tam32 = alici_tn_kip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n)), kip_al(p.tn_kip, ik));
+            eğer s1 < 0 { s1 = alici_tn_kip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + 1), kip_al(p.tn_kip, ik)); }
+            eğer s1 >= 0 { ver s1; }
+            ik = ik + 1;
+        }
+        ver 0 - 1;
     }
     ver 0 - 1;
 }
@@ -10111,6 +10155,15 @@ işlev kesif_yuru(p: &değişken Ayr, n: tam32) -> tam32 {
     eğer (k == TK_CAGRI) ve (cs > 1) {
         değişken lh: metin = cagri_hedef_coz(p, dizi_al(p.cocuk, cb));
         eğer fn_dugum_bul(p, lh) >= 0 { i = 1; iken i < cs { lit_bagla_arg(p, n, lh, i - 1, dizi_al(p.cocuk, cb + i)); i = i + 1; } i = 0; }
+    }
+    eğer k == TK_YAPI_OLUSTUR { eğer tip_param_say(p, dizi_al(p.a_deg, n)) == 0 { lit_bagla(p, n, tn_basit(p, dizi_al(p.a_deg, n))); } }   // [D-1349] `a = A { m: kg(..) }`
+    eğer lb_bul(p, n) < 0 { eğer kurucu_dugumu(p, n) == n { lit_bagla(p, n, deger_tn(p, n)); } }   // `K2 { a: krg(&G { v: 5 }), b: g }` (g: &G<tam64>)
+    eğer (k == TK_CAGRI) ve (cs > 1) {
+        değişken yh: tam32 = dizi_al(p.cocuk, cb);
+        eğer (dizi_al(p.a_tk, yh) == TK_YOL) ve (dizi_al(p.a_cs, yh) > 0) {
+            değişken yc: metin = dizi_al(p.a_deg, dizi_al(p.cocuk, dizi_al(p.a_cb, yh)));
+            eğer cesit_var_mi(p, yc) { eğer tip_param_say(p, yc) == 0 { lit_bagla(p, n, tn_basit(p, yc)); } }
+        }
     }
     değişken er: tam32 = p.cur_ret_tn;
     eğer k == TK_LAMBDA {   // [D-1023] gövdedeki `ver` kapsayan işlevin değil kapanışın dönüş bağlamını alır
@@ -20441,6 +20494,7 @@ işlev fn_generic_donus(p: &değişken Ayr, idx: tam32, fad: metin) -> metin {
     eğer (dizi_al(p.a_tk, dn) == TK_TIP_BASIT) == yanlış { ver ""; }
     değişken gb: tam32 = dizi_al(p.fg_gb, fi);
     değişken g: tam32 = 0;
+    değişken ert: metin = "";
     iken g < dizi_al(p.fg_gs, fi) {
         eğer metin_esit(dizi_al(p.gp_ad, gb + g), dizi_al(p.a_deg, dn)) {
             değişken j: tam32 = 0;
@@ -20450,13 +20504,21 @@ işlev fn_generic_donus(p: &değişken Ayr, idx: tam32, fad: metin) -> metin {
                     değişken gad: metin = dizi_al(p.a_deg, dn);
                     değişken garg: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1 + j);
                     // T'yi ANAN İLK parametre belirler (C bağlama sırası): `x: T` · `xs: Dizi<T>`; başka şekil → bilinmiyor.
-                    eğer (dizi_al(p.a_tk, tn) == TK_TIP_BASIT) ve metin_esit(dizi_al(p.a_deg, tn), gad) { ver ifade_tip(p, garg, "?"); }
-                    eğer tip_dugumu_aniyor(p, tn, gad) {
+                    // [D-1350] Tipi literalden gelen argüman (`1 + 2`, `[5]`) sonrakine bırakır: `dt([5], x)`de T'yi `x` belirler.
+                    değişken gec: mantıksal = sayi_lit_agaci_mi(p, garg);
+                    eğer (gec == yanlış) ve (dizi_al(p.a_tk, garg) == TK_DIZI_OLUSTUR) { gec = metin_icerir(tam_tur(p, garg, 0), "?"); }
+                    eğer (dizi_al(p.a_tk, tn) == TK_TIP_BASIT) ve metin_esit(dizi_al(p.a_deg, tn), gad) {
+                        eğer gec == yanlış { ver ifade_tip(p, garg, "?"); }
+                        eğer metin_uzunluk(ert) == 0 { ert = ifade_tip(p, garg, "?"); }
+                    } değilse eğer tip_dugumu_aniyor(p, tn, gad) {
                         eğer (dizi_al(p.a_tk, tn) == TK_TIP_DIZI) {
                             değişken ge: tam32 = dizi_eleman_tn(p, tn);
-                            eğer (ge >= 0) ve (dizi_al(p.a_tk, ge) == TK_TIP_BASIT) { ver dizi_ic_tip(ifade_tip(p, garg, "?")); }
-                        }
-                        ver "?";
+                            eğer (ge >= 0) ve (dizi_al(p.a_tk, ge) == TK_TIP_BASIT) {
+                                değişken gd: metin = dizi_ic_tip(ifade_tip(p, garg, "?"));
+                                eğer gec == yanlış { ver gd; }
+                                eğer metin_uzunluk(ert) == 0 { ert = gd; }
+                            } değilse { ver "?"; }
+                        } değilse { ver "?"; }
                     }
                 }
                 j = j + 1;
@@ -20464,7 +20526,7 @@ işlev fn_generic_donus(p: &değişken Ayr, idx: tam32, fad: metin) -> metin {
         }
         g = g + 1;
     }
-    ver "";
+    ver ert;
 }
 // [D-715] Modül işlevlerini imza tablosuna NİTELİKLİ adla da kaydet (`m.f`,
 // `m.ic.h`). Çıplak kayıt (genel_topla) aynen kalır. Kaynak tanımlayıcısında
@@ -22759,6 +22821,7 @@ işlev ifade_tip_tam(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
     eğer ((k == TK_ERISIM) veya (k == TK_CAGRI) veya (k == TK_INDEKS)) == yanlış { ver r; }
     eğer odunc_hata_mi(p, idx) { ver r; }
     değişken t: metin = tam_ifade_oz(p, idx);
+    eğer (k == TK_CAGRI) ve metin_baslar(t, "?") { ver acik_cagri_tipi(p, idx, beklenen); }   // [D-1350]
     eğer (bilinen_tip_mi(t) == yanlış) veya metin_baslar(t, "sabitsüre<") { ver r; }
     değişken i: tam32 = 0;
     iken i < metin_uzunluk(t) {
@@ -22921,7 +22984,7 @@ işlev ifade_tip_ic(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
             değişken t: metin = ifade_tip(p, operand, beklenen);
             p.neg_lit = eski_neg;
             eğer bilinen_sayisal_degil(t) { ver "?"; }
-            eğer en_kucuk_literal_mi(p, idx) ve (tamsayi_mi(beklenen) == yanlış) { ver "tam64"; }   // -2^63: büyüklüğü tek başına dtam64
+            eğer tamsayi_mi(beklenen) == yanlış { eğer metin_uzunluk(eksi_lit_tipi(p, idx)) > 0 { ver eksi_lit_tipi(p, idx); } }
             ver t;
         }
         // D-380: `&x` / `&değişken x` → referans tipi; `*r` → hedef tipi.
@@ -23163,11 +23226,27 @@ işlev birim_kapanis_cagrisi_mi(p: &değişken Ayr, v: tam32) -> mantıksal {   
 }
 işlev birim_kapanis_mi(p: &değişken Ayr, h: tam32) -> mantıksal {   // `h`: böyle bir kapanışa bağlı ad
     eğer dizi_al(p.a_tk, h) != TK_TANIMLAYICI { ver yanlış; }
-    değişken l: tam32 = bag_lam(p, dizi_al(p.a_deg, h));
-    eğer l < 0 { ver yanlış; }
-    değişken i: tam32 = dzt_ilk(&değişken p.lmd_x, p.lamd_n, l);
-    eğer i < 0 { ver yanlış; }
-    ver (dizi_al(p.lamd_b, i) == 1) ve metin_esit(dizi_al(p.lamd_tam, i), "?");
+    ver birim_lam_mi(p, kapanis_koku(p, dizi_al(p.a_deg, h)));
+}
+// `ad`a bağlı kapanış; annotasyonsuz kopyada (`h = f`) kaynağınki. -1: yok. Kaynak, kopyadan önce bildirilmiş bağlama olmalı.
+işlev kapanis_koku(p: &değişken Ayr, ad0: metin) -> tam32 {
+    değişken ad: metin = ad0;
+    değişken son: tam32 = dizi_boyut(p.a_tk);
+    iken doğru {
+        değişken l: tam32 = bag_lam(p, ad);
+        değişken i: tam32 = etkin_bag_bul(p, ad);
+        eğer i < 0 { ver 0 - 1; }
+        değişken dn: tam32 = dizi_al(p.yerel_dn, i);
+        eğer (dn < 0) veya (dn >= son) { ver 0 - 1; }
+        eğer l >= 0 { ver l; }
+        eğer dizi_al(p.a_tk, dn) != TK_DEGISKEN { ver 0 - 1; }
+        eğer (annot_node(p, dn) >= 0) veya (dizi_al(p.a_cs, dn) < 1) { ver 0 - 1; }
+        değişken v: tam32 = son_cocuk(p, dn);
+        eğer dizi_al(p.a_tk, v) != TK_TANIMLAYICI { ver 0 - 1; }
+        ad = dizi_al(p.a_deg, v);
+        son = dn;
+    }
+    ver 0 - 1;
 }
 // Kapanışın `ver v`sinden (ya da ifade gövdesinden) sonra. `{ eğer k { ver bir(); } ver s; }`: tipi belli olan ilk `ver` kapanışınkidir
 // (tam64 `s` tam32 yere sessizce giriyordu). doğru: önceki `bir()` o tipte olamaz (`ver "a"`).
@@ -23651,7 +23730,7 @@ işlev tam_birlestir(p: &değişken Ayr, tn: tam32, t: metin) -> tam32 {   // `t
 işlev alici_tam(p: &değişken Ayr, n: tam32) -> metin {
     değişken kt: metin = alici_cozum(p, n);   // [D-1276]
     eğer metin_uzunluk(kt) > 0 { ver kt; }
-    değişken t: metin = tam_ifade(p, n);
+    değişken t: metin = tam_kapali(p, n);
     eğer metin_icerir(t, "<#") { t = tam_dogal(p, n); }
     eğer (metin_icerir(t, "?") veya metin_icerir(t, "#")) ve (dizi_al(p.a_cs, n) > 0) {   // `G { v: G { v: x } }.v.m()`, `[G { v: x }][0].m()`
         değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
@@ -23675,10 +23754,11 @@ işlev tam_dogal(p: &değişken Ayr, v: tam32) -> metin {
         iken z < 1024 { dizi_ekle(p.do_n, 0 - 1); dizi_ekle(p.do_e, 0); dizi_ekle(p.do_k, 0); dizi_ekle(p.do_t, 0); dizi_ekle(p.do_r, ""); z = z + 1; }
     }
     eğer p.do_d == 0 { p.do_c = p.do_c + 1; }
-    değişken y: tam32 = v % 1024;
     değişken k: tam32 = p.om_eski * 4;
     eğer p.lit_jok { k = k + 1; }
     eğer p.dogal_bag { k = k + 2; }
+    eğer p.snr_dogal { k = k + 8; }
+    değişken y: tam32 = (v + k * 131) % 1024;
     değişken t: tam32 = p.tcag;
     eğer (dizi_al(p.do_n, y) == v) ve (dizi_al(p.do_e, y) == p.do_c) ve (dizi_al(p.do_k, y) == k) ve (dizi_al(p.do_t, y) == t) { ver dizi_al(p.do_r, y); }
     p.do_d = p.do_d + 1;
@@ -23686,6 +23766,40 @@ işlev tam_dogal(p: &değişken Ayr, v: tam32) -> metin {
     p.do_d = p.do_d - 1;
     dizi_yaz(p.do_n, y, v); dizi_yaz(p.do_e, y, p.do_c); dizi_yaz(p.do_k, y, k); dizi_yaz(p.do_t, y, t); dizi_yaz(p.do_r, y, r);
     ver r;
+}
+// [D-1350] Kurucunun, dizinin ve generic çağrının içindeki değerin tip kanıtı, zayıflığa göre üç tur (üreticideki `kip_al`): literale bağlı
+// olmayan tip, sayı literalinin kendi tipi, çağıranın kipi (bağlamsızda `bir()` tam32).
+işlev tam_tur(p: &değişken Ayr, v: tam32, tur: tam32) -> metin {
+    değişken el: mantıksal = p.lit_jok;
+    değişken es: mantıksal = p.snr_dogal;
+    değişken eb: mantıksal = p.dogal_bag;
+    eğer tur == 0 { p.lit_jok = doğru; p.snr_dogal = yanlış; p.dogal_bag = yanlış; }
+    eğer (tur == 1) ve gec_baglanir_mi(p, v) { ver "?"; }   // üreticideki `kip_atla`
+    eğer (tur == 1) veya (tur == 2) { eğer eb { p.snr_dogal = doğru; p.dogal_bag = yanlış; } }
+    değişken t: metin = tam_dogal(p, v);
+    p.lit_jok = el;
+    p.snr_dogal = es;
+    p.dogal_bag = eb;
+    ver t;
+}
+işlev tur_say(p: &değişken Ayr) -> tam32 {
+    eğer p.dogal_bag { ver 4; }
+    eğer p.lit_jok { ver 1; }
+    ver 3;
+}
+// Dizide ve kurucuda tipi literale kalmış kapanış (`[f]`, `f = || { değişken z = 1; ver bir(); }`): üretilen gövde i32 döndürür.
+işlev kapanis_kapat(p: &değişken Ayr, v: tam32, t: metin) -> metin {
+    eğer (metin_baslar(t, "işlev<") == yanlış) veya (metin_biter(t, "?>") == yanlış) { ver t; }
+    değişken l: tam32 = v;
+    eğer dizi_al(p.a_tk, v) == TK_TANIMLAYICI { l = kapanis_koku(p, dizi_al(p.a_deg, v)); }
+    eğer birim_lam_mi(p, l) == yanlış { ver t; }
+    ver metin_birlestir(metin_kes(t, 0, metin_uzunluk(t) - 2), "tam32>");
+}
+işlev birim_lam_mi(p: &değişken Ayr, l: tam32) -> mantıksal {   // gövdesi gezilmiş, dönüşü `bir()` gibi olan kapanış
+    eğer l < 0 { ver yanlış; }
+    değişken i: tam32 = dzt_ilk(&değişken p.lmd_x, p.lamd_n, l);
+    eğer i < 0 { ver yanlış; }
+    ver (dizi_al(p.lamd_b, i) == 1) ve metin_esit(dizi_al(p.lamd_tam, i), "?");
 }
 işlev tam_dogal_ic(p: &değişken Ayr, v: tam32) -> metin {
     eğer p.lit_jok { eğer sayi_lit_agaci_mi(p, v) { ver "?"; } }
@@ -23701,14 +23815,16 @@ işlev tam_dogal_ic(p: &değişken Ayr, v: tam32) -> metin {
     değişken k: tam32 = dizi_al(p.a_tk, v);
     eğer k == TK_DIZI_OLUSTUR {
         değişken es: metin = "?";
-        değişken i: tam32 = 0;
-        değişken brm: mantıksal = yanlış;
-        iken (i < dizi_al(p.a_cs, v)) ve metin_icerir(es, "?") {
-            değişken oe: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, v) + i);
-            eğer birim_deger_mi(p, oe) { brm = p.dogal_bag; } değilse { es = tam_birlik(es, tam_dogal(p, oe)); }
-            i = i + 1;
+        değişken tur: tam32 = 0;
+        iken tur < tur_say(p) {   // `[bir(), y]`, `[kim(bir()), y]`, `[42, y]`: tipi `y` belirler; `[G { v: 1 }, G { v: y }]`de ilk öğe (T013)
+            değişken i: tam32 = 0;
+            iken (i < dizi_al(p.a_cs, v)) ve metin_icerir(es, "?") {
+                değişken oe: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, v) + i);
+                eğer kurucu_dugumu(p, oe) >= 0 { es = tam_birlik(es, tam_dogal(p, oe)); } değilse { es = tam_birlik(es, tam_tur(p, oe, tur)); }
+                i = i + 1;
+            }
+            tur = tur + 1;
         }
-        eğer brm ve metin_esit(es, "?") { es = "tam32"; }   // [D-1287] `[bir(), y]`: tipi `y` belirler
         ver metin_birlestir("Dizi<", metin_birlestir(es, ">"));
     }
     eğer k == TK_YAPI_OLUSTUR { eğer tip_param_say(p, dizi_al(p.a_deg, v)) > 0 { ver yapi_dogal(p, v); } }
@@ -23723,9 +23839,12 @@ işlev tam_dogal_ic(p: &değişken Ayr, v: tam32) -> metin {
         }
     }
     değişken lj: mantıksal = p.lit_jok;
-    p.lit_jok = yanlış;   // önbellekli sorgular (`tam_ifade_oz`) kipten etkilenmez
+    değişken db: mantıksal = p.dogal_bag;
+    değişken sd: mantıksal = p.snr_dogal;
+    p.lit_jok = yanlış; p.dogal_bag = yanlış; p.snr_dogal = yanlış;   // önbellekli sorgular (`tam_ifade_oz`) kipten etkilenmez
     değişken gt: metin = tam_gizli(p, v);
-    p.lit_jok = lj;
+    p.lit_jok = lj; p.dogal_bag = db; p.snr_dogal = sd;
+    eğer p.dogal_bag { gt = kapanis_kapat(p, v, gt); }
     eğer (k == TK_TEKLI) ve metin_baslar(gt, "&") ve metin_icerir(gt, "<#") {   // [D-1281] `f(&G { v: "a" })`; sayının tipi bağlamdan gelebilir
         değişken gi: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, v));
         değişken gx: metin = "";
@@ -23733,17 +23852,143 @@ işlev tam_dogal_ic(p: &değişken Ayr, v: tam32) -> metin {
         eğer metin_esit(dizi_al(p.a_deg, v), "&") { ver metin_birlestir("&", gx); }
         ver metin_birlestir("&değişken ", gx);
     }
-    eğer p.dogal_bag ve (metin_icerir(gt, "?") veya metin_icerir(gt, "#")) {   // [D-1303] `p = G { v: &G { v: 1 } }.v`
+    eğer (p.dogal_bag veya p.snr_dogal) ve (metin_icerir(gt, "?") veya metin_icerir(gt, "#")) {   // [D-1303] `p = G { v: &G { v: 1 } }.v`
         eğer k == TK_ERISIM { ver tam_alan(p, tam_dogal(p, dizi_al(p.cocuk, dizi_al(p.a_cb, v))), dizi_al(p.a_deg, v)); }
         eğer k == TK_INDEKS { ver tam_ic(tam_soy(tam_dogal(p, dizi_al(p.cocuk, dizi_al(p.a_cb, v)))), "Dizi"); }
+    }
+    eğer (p.dogal_bag veya p.snr_dogal) ve (metin_icerir(gt, "?") veya metin_icerir(gt, "#")) {   // [D-1350] `m = kim(bir())`, `h = bir() + bir()`
+        eğer k == TK_CAGRI { gt = cagri_dogal(p, v, gt); }
+        eğer p.dogal_bag ve metin_baslar(gt, "?") { eğer birim_gibi_mi(p, v) { ver "tam32"; } }
     }
     // [D-1288] `al(&[1])`, `p = &[1]; al(&p)`: `&Dizi<?>` hiçbir tipe uymuyordu (T001).
     eğer (k == TK_TEKLI) ve metin_baslar(gt, "&") ve metin_icerir(gt, "?") { ver metin_birlestir(metin_kes(gt, 0, metin_uzunluk(gt) - metin_uzunluk(tam_soy(gt))), tam_dogal(p, son_cocuk(p, v))); }
     ver gt;
 }
+// [D-1350] Tipi literale kalmış generic çağrı (`kim(bir())`, `krg(&G { v: 42 })`, `n.m(bir())`): imza anahtarı; açık argümanlı ya da
+// generic olmayan çağrıda "".
+işlev acik_cagri_anahtari(p: &değişken Ayr, v: tam32) -> metin {
+    eğer (dizi_al(p.a_tk, v) != TK_CAGRI) veya (dizi_al(p.a_cs, v) < 2) { ver ""; }
+    eğer tf_bul(p, v) >= 0 { ver ""; }
+    değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, v));
+    değişken ad: metin = dizi_al(p.a_deg, h);
+    eğer dizi_al(p.a_tk, h) == TK_YOL { ad = yol_imza_anahtari(p, h); }
+    değilse eğer dizi_al(p.a_tk, h) == TK_ERISIM { ad = metot_anahtari(p, dizi_al(p.cocuk, dizi_al(p.a_cb, h)), ad); }
+    değilse eğer dizi_al(p.a_tk, h) != TK_TANIMLAYICI { ver ""; }
+    değilse eğer yerel_var_mi(p, ad) { ver ""; }
+    eğer metin_uzunluk(ad) == 0 { ver ""; }
+    eğer acik_cagri_fi(p, v, ad) < 0 { ver ""; }
+    ver ad;
+}
+işlev acik_cagri_fi(p: &değişken Ayr, v: tam32, ad: metin) -> tam32 {
+    eğer dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, v))) != TK_ERISIM { ver fg_bul(p, ad); }
+    değişken m: tam32 = metot_dugum_hep(p, ad);
+    eğer m < 0 { ver 0 - 1; }
+    ver fg_ilk(p, m);
+}
+// `v`nin dönüş ve parametre tam tipleri; argümanların bağlamadığı terimleri `h` (beklenen tip, yoksa "?") bağlar.
+işlev acik_ikame(p: &değişken Ayr, v: tam32, ad: metin, h: metin) -> Dizi<metin> {
+    değişken r: Dizi<metin> = [];
+    değişken fi: tam32 = acik_cagri_fi(p, v, ad);
+    değişken metot: mantıksal = dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, v))) == TK_ERISIM;
+    değişken ofs: tam32 = 0;
+    değişken dn: tam32 = 0 - 1;
+    eğer metot {
+        dn = donus_tn(p, metot_dugum_hep(p, ad));
+        eğer metot_kendinli_mi(p, ad) { ofs = 1; }
+    } değilse { dn = ifade_tip_dugumu(p, v); }
+    eğer dn < 0 { ver r; }
+    değişken yt: Dizi<metin> = tam_baglar(p, v, ad, fi, ofs);
+    değişken ea: Dizi<metin> = p.ik_ad;
+    değişken et: Dizi<metin> = p.ik_tip;
+    değişken ya: Dizi<metin> = [];
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(yt) { dizi_ekle(ya, dizi_al(p.gp_ad, dizi_al(p.fg_gb, fi) + i)); i = i + 1; }
+    p.ik_ad = ya;
+    p.ik_tip = yt;
+    tam_birlestir(p, dn, h);
+    i = 0;
+    iken i < dizi_boyut(yt) { eğer metin_uzunluk(dizi_al(yt, i)) == 0 { dizi_yaz(yt, i, "?"); } i = i + 1; }
+    dizi_ekle(r, tam_tip(p, dn));
+    i = ofs;
+    iken (i - ofs + 1 < dizi_al(p.a_cs, v)) ve (i < fn_psay_bul(p, ad)) { dizi_ekle(r, tam_tip(p, fn_ptn_bul(p, ad, i))); i = i + 1; }
+    p.ik_ad = ea;
+    p.ik_tip = et;
+    ver r;
+}
+// Bağlam yoksa (`m = kim(bir())`) eksik terimleri literalin kendi tipi tamamlar: önce sayı literali, sonra `bir()` için tam32
+// (üreticideki kip 2 ve 3).
+işlev cagri_dogal(p: &değişken Ayr, v: tam32, t: metin) -> metin {
+    değişken ad: metin = acik_cagri_anahtari(p, v);
+    eğer metin_uzunluk(ad) == 0 { ver t; }
+    değişken es: mantıksal = p.snr_dogal;
+    değişken eb: mantıksal = p.dogal_bag;
+    p.snr_dogal = doğru;
+    p.dogal_bag = yanlış;
+    değişken r: metin = t;
+    değişken a: Dizi<metin> = acik_ikame(p, v, ad, "?");
+    eğer dizi_boyut(a) > 0 { r = tam_birlik(r, dizi_al(a, 0)); }
+    p.snr_dogal = es;
+    p.dogal_bag = eb;
+    eğer eb ve metin_icerir(r, "?") {
+        a = acik_ikame(p, v, ad, "?");
+        eğer dizi_boyut(a) > 0 { r = tam_birlik(r, dizi_al(a, 0)); }
+    }
+    ver r;
+}
+// Tipi bağlamdan gelemeyen yerdeki (`kim(bir()).v`, `krg(&G { v: 42 }).m()`) değerin tam tipi.
+işlev tam_kapali(p: &değişken Ayr, v: tam32) -> metin {
+    değişken t: metin = tam_ifade(p, v);
+    eğer (metin_icerir(t, "?") == yanlış) veya (p.om_eski == 1) { ver t; }
+    değişken e: mantıksal = p.dogal_bag;
+    değişken l: mantıksal = p.lit_jok;
+    p.dogal_bag = doğru;
+    p.lit_jok = yanlış;
+    t = cagri_dogal(p, v, t);
+    p.dogal_bag = e;
+    p.lit_jok = l;
+    ver t;
+}
+// `h` bekleyen yerde tipi literale kalmış generic çağrı: tip parametresini beklenen tip bağlar (üreticide `cagri_tp_dugumu`), literaller o
+// tipe uymalıdır. `x: metin = kim(bir())` denetimden geçip 1'i adres sayıyordu (SEGV); `m: &G<metin> = krg(&G { v: 42 })` de.
+işlev cagri_acik_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
+    değişken ad: metin = acik_cagri_anahtari(p, v);
+    eğer metin_uzunluk(ad) == 0 { ver yanlış; }
+    eğer metin_icerir(tam_ifade(p, v), "?") == yanlış { ver yanlış; }
+    değişken pt: Dizi<metin> = acik_ikame(p, v, ad, h);
+    değişken i: tam32 = 1;
+    iken i < dizi_boyut(pt) {
+        değişken a: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, v) + i);
+        eğer lit_acik_mi(p, a) { eğer yuk_uyumsuz(p, dizi_al(pt, i), a) { ver doğru; } }
+        i = i + 1;
+    }
+    ver yanlış;
+}
+// Bilinen skaler bağlamda tipi literale kalmış çağrının kısa tipi (`bir()` gibi): sayı bekleyen yerde o tip, değilse kendi tipi; yoksa "?".
+işlev acik_cagri_tipi(p: &değişken Ayr, v: tam32, bek: metin) -> metin {
+    eğer (bilinen_tip_mi(bek) == yanlış) veya metin_baslar(bek, "sabitsüre<") veya (metin_uzunluk(acik_cagri_anahtari(p, v)) == 0) { ver "?"; }
+    değişken t: metin = tam_kapali(p, v);
+    eğer bilinen_skaler_mi(t) == yanlış { ver "?"; }
+    eğer sayisal_mi(bek) ve sayisal_mi(t) { eğer cagri_acik_uyumsuz(p, bek, v) == yanlış { ver bek; } }
+    ver t;
+}
+işlev lit_acik_mi(p: &değişken Ayr, v: tam32) -> mantıksal {   // tipi (ya da bir terimi) literale kalmış değer
+    eğer birim_gibi_mi(p, v) { ver doğru; }
+    eğer kurucu_dugumu(p, v) >= 0 { ver metin_icerir(tam_gevsek(p, v), "?"); }
+    eğer (dizi_al(p.a_tk, v) == TK_LAMBDA) veya birim_kapanis_mi(p, v) { ver metin_icerir(tam_ifade(p, v), "?"); }
+    eğer metin_uzunluk(acik_cagri_anahtari(p, v)) == 0 { ver yanlış; }
+    ver metin_icerir(tam_ifade(p, v), "?");
+}
+// `bir()`, sayı literali ve birim kapanışı çağrısından kurulu işlem `h` tipinde olamaz mı (`x: metin = bir() + bir()`)?
+işlev birim_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
+    eğer birim_deger_mi(p, v) { ver sayisal_mi(h) == yanlış; }
+    eğer (dizi_al(p.a_tk, v) == TK_TAM) veya (dizi_al(p.a_tk, v) == TK_CAGRI) { ver tamsayi_mi(h) == yanlış; }
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, v) { eğer birim_uyumsuz(p, h, dizi_al(p.cocuk, dizi_al(p.a_cb, v) + i)) { ver doğru; } i = i + 1; }
+    ver yanlış;
+}
 // Tip parametresini öteki argümanlardan sonra bağlar: çıplak sayı literali, `&` altında kurucu (`iki(&değer(5), s)`, s: seçimlik<tam64>).
 işlev gec_baglanir_mi(p: &değişken Ayr, v: tam32) -> mantıksal {
-    eğer sayi_literal_mi(p, v) { ver doğru; }
+    eğer sayi_lit_agaci_mi(p, v) { ver doğru; }
     eğer dizi_al(p.a_tk, v) != TK_TEKLI { ver yanlış; }
     ver metin_baslar(dizi_al(p.a_deg, v), "&") ve (kurucu_dugumu(p, v) >= 0);
 }
@@ -24099,13 +24344,13 @@ işlev cesit_dogal(p: &değişken Ayr, v: tam32, cad: metin, vad: metin) -> meti
             değişken g: tam32 = 0;
             iken g < tip_param_say(p, cad) {
                 değişken s: metin = "?";
-                değişken tur: tam32 = 0;   // [D-1150] çıplak sayı en son: `C2::V(1, g)` (g: tam64) C2<tam64>, `yapi_dogal` gibi
-                iken tur < 2 {
+                değişken tur: tam32 = 0;   // [D-1150] literal en son: `C2::V(1 + 2, g)` (g: tam64) C2<tam64>, `yapi_dogal` gibi
+                iken tur < tur_say(p) {
                     değişken i: tam32 = 0;
                     iken (i < dizi_al(p.cv_pc, k)) ve (i + 1 < dizi_al(p.a_cs, v)) ve metin_icerir(s, "?") {
                         değişken pn: tam32 = dizi_al(p.cv_ptn, dizi_al(p.cv_pb, k) + i);
                         değişken ya: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, v) + i + 1);
-                        eğer (pn >= 0) ve ((sayi_literal_mi(p, ya) veya birim_deger_mi(p, ya)) == (tur == 1)) { s = tam_birlik(s, tn_t_karsiligi(p, pn, tip_param_ad(p, cad, g), tam_dogal(p, ya))); }
+                        eğer pn >= 0 { s = tam_birlik(s, tn_t_karsiligi(p, pn, tip_param_ad(p, cad, g), tam_tur(p, ya, tur))); }
                         i = i + 1;
                     }
                     tur = tur + 1;
@@ -24127,14 +24372,14 @@ işlev yapi_dogal(p: &değişken Ayr, v: tam32) -> metin {
     değişken g: tam32 = 0;
     iken g < n {
         değişken s: metin = "?";
-        değişken tur: tam32 = 0;   // [D-1037] çıplak sayı literali en son (`yapi_deger_tn` ile aynı sıra)
-        iken tur < 2 {
+        değişken tur: tam32 = 0;   // [D-1037] literal en son (`yapi_deger_tn` ile aynı sıra)
+        iken tur < tur_say(p) {
             değişken i: tam32 = 0;
             iken (i < dizi_al(p.a_cs, v)) ve metin_icerir(s, "?") {
                 değişken an: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, v) + i);
                 değişken ft: tam32 = alan_tn_bul(p, ad, dizi_al(p.a_deg, an));
-                eğer (ft >= 0) ve ((sayi_literal_mi(p, son_cocuk(p, an)) veya birim_deger_mi(p, son_cocuk(p, an))) == (tur == 1)) {
-                    s = tam_birlik(s, tn_t_karsiligi(p, ft, tip_param_ad(p, ad, g), tam_dogal(p, son_cocuk(p, an))));
+                eğer ft >= 0 {
+                    s = tam_birlik(s, tn_t_karsiligi(p, ft, tip_param_ad(p, ad, g), tam_tur(p, son_cocuk(p, an), tur)));
                 }
                 i = i + 1;
             }
@@ -24232,7 +24477,7 @@ işlev tam_baglama(p: &değişken Ayr, v: tam32) -> metin {
         iken yi < tip_param_say(p, yc) { yt = metin_birlestir(yt, ", tam32"); yi = yi + 1; }
         ver metin_birlestir(yt, ">");
     }
-    p.dogal_bag = doğru;
+    p.dogal_bag = (dizi_al(p.a_tk, v) != TK_LAMBDA) ve (birim_kapanis_mi(p, v) == yanlış);   // `f = || { .. ver bir(); }`: `f()` her tamsayı yerine girer
     değişken t: metin = tam_dogal(p, v);
     p.dogal_bag = yanlış;
     eğer metin_biter(t, "<#") { ver metin_birlestir(metin_kes(t, 0, metin_uzunluk(t) - 1), ">"); }   // `s = Secim::Var(..)`: argümansız örnek
@@ -24301,6 +24546,7 @@ işlev tam_baglar(p: &değişken Ayr, c: tam32, key: metin, fi: tam32, ofs: tam3
         ver yt;
     }
     değişken ag: Dizi<metin> = [];
+    değişken a0: Dizi<metin> = [];   // [D-1350] `f2(G { v: 40 }, G { v: s })`: T'yi `s` belirler
     değişken sonra: mantıksal = yanlış;   // bağlamı aranan argüman geçildi
     i = 1;
     iken i < dizi_al(p.a_cs, c) {
@@ -24309,9 +24555,10 @@ işlev tam_baglar(p: &değişken Ayr, c: tam32, key: metin, fi: tam32, ofs: tam3
         eğer dizi_al(p.a_tk, av) == TK_LAMBDA {
             // gövdesi henüz gezilmemiş kapanışın dönüşü bilinmez: parametreleri kapsamda değildir, aynı adlı dış bağlamaya çözülürdü
             değişken gz: mantıksal = (av != p.tb_haric) ve (dzt_ilk(&değişken p.lmd_x, p.lamd_n, av) >= 0);
-            eğer gz { dizi_ekle(ag, tam_dogal(p, av)); } değilse { dizi_ekle(ag, kapanis_param_tam(p, av)); }
-        } değilse eğer (av == p.tb_haric) veya (p.tb_once ve (sonra veya sayi_literal_mi(p, av))) { dizi_ekle(ag, "?"); }
-        değilse { dizi_ekle(ag, tam_dogal(p, av)); }
+            eğer gz { dizi_ekle(a0, tam_tur(p, av, 0)); dizi_ekle(ag, tam_dogal(p, av)); }
+            değilse { dizi_ekle(ag, kapanis_param_tam(p, av)); dizi_ekle(a0, dizi_al(ag, i - 1)); }
+        } değilse eğer (av == p.tb_haric) veya (p.tb_once ve (sonra veya sayi_literal_mi(p, av))) { dizi_ekle(ag, "?"); dizi_ekle(a0, "?"); }
+        değilse { dizi_ekle(a0, tam_tur(p, av, 0)); dizi_ekle(ag, tam_dogal(p, av)); }
         i = i + 1;
     }
     değişken ea: Dizi<metin> = p.ik_ad;
@@ -24321,6 +24568,11 @@ işlev tam_baglar(p: &değişken Ayr, c: tam32, key: metin, fi: tam32, ofs: tam3
     iken i < dizi_al(p.fg_gs, fi) { dizi_ekle(ya, dizi_al(p.gp_ad, dizi_al(p.fg_gb, fi) + i)); dizi_ekle(yt, ""); i = i + 1; }
     p.ik_ad = ya;
     p.ik_tip = yt;
+    i = 0;
+    iken (i < dizi_boyut(a0)) ve (i + ofs < fn_psay_bul(p, key)) {
+        tam_birlestir(p, fn_ptn_bul(p, key, i + ofs), dizi_al(a0, i));
+        i = i + 1;
+    }
     değişken tur: tam32 = 0;   // [D-1038] çıplak sayı literali T'yi en son bağlar: `gk(-1, k)` (k: tam64) T001 değil
     iken tur < 2 {
         i = 0;
@@ -24798,7 +25050,7 @@ işlev tam_ifade_oz_ic(p: &değişken Ayr, v: tam32) -> metin {
     }
     eğer k == TK_LAMBDA { ver tam_islev(p, v); }
     eğer k == TK_ERISIM {
-        değişken st: metin = tam_ifade(p, dizi_al(p.cocuk, cb));
+        değişken st: metin = tam_kapali(p, dizi_al(p.cocuk, cb));
         eğer (p.om_eski == 0) ve metin_icerir(st, "<#") {   // [D-1290] `x: tam32 = G { v: y }.v` (y: tam64); literal alanı bağlamdan tiplenir (`lit_alan_degeri`)
             değişken ej: mantıksal = p.lit_jok;
             p.lit_jok = doğru;
@@ -24809,7 +25061,7 @@ işlev tam_ifade_oz_ic(p: &değişken Ayr, v: tam32) -> metin {
         ver tam_alan(p, st, dizi_al(p.a_deg, v));
     }
     eğer (k == TK_INDEKS) ve (dizi_al(p.a_cs, v) > 0) {
-        değişken it: metin = tam_ifade(p, dizi_al(p.cocuk, cb));
+        değişken it: metin = tam_kapali(p, dizi_al(p.cocuk, cb));
         eğer metin_baslar(it, "*") { ver metin_kes(it, 1, metin_uzunluk(it) - 1); }
         ver tam_ic(it, "Dizi");
     }
@@ -24976,6 +25228,7 @@ işlev yuk_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
     eğer yapici_mi(p, v) { ver yapici_uyumsuz(p, h, v); }
     eğer lit_uyumsuz(p, h, v) { ver doğru; }   // [D-1023] `ifade_tip` dizi literalinde beklenen tipi geri verir
     eğer sabitsure_ifade_mi(p, v) ve bilinen_skaler_mi(h) { ver doğru; }
+    eğer metin_baslar(h, "&") ve generic_ornek_icerir(h) ve (dizi_al(p.a_tk, v) == TK_TEKLI) { eğer kurucu_dugumu(p, v) >= 0 { ver yanlış; } }   // yukarıda alan alan soruldu; kısa tip `&G` argümansızdır
     değişken g: metin = ifade_tip(p, v, h);
     // [D-1287] Desenden bağlanan `d`de `&d`nin kısa tipi `&Y4`tür: argümanları bilinen başvuru tam tiple karşılaştırılır.
     eğer metin_baslar(h, "&") ve generic_ornek_icerir(h) ve (uyo_joker(h) == yanlış) { eğer metin_esit(h, tam_gizli(p, v)) { ver yanlış; } }
@@ -25020,7 +25273,10 @@ işlev lit_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
     eğer hic_mi(p, v) { ver metin_baslar(h, "seçimlik<") == yanlış; }
     // [D-1220] G233: bağlamı `T` olan `bir()` / `sıfır()`: T sayı olmalı (metinle bağlayan çağrı T003 alır).
     eğer birim_deger_mi(p, v) { t_iste(p, "n:", h); ver ((sayisal_mi(h)) veya metin_baslar(h, "%") veya metin_baslar(h, "sabitsüre<")) == yanlış; }
-    eğer birim_kapanis_cagrisi_mi(p, v) ve (tamsayi_mi(h) == yanlış) ve (metin_baslar(h, "%") == yanlış) ve (metin_baslar(h, "sabitsüre<") == yanlış) { ver doğru; }   // [D-1331]
+    eğer (metin_baslar(h, "%") == yanlış) ve (metin_baslar(h, "sabitsüre<") == yanlış) {   // [D-1331], [D-1350]
+        eğer birim_gibi_mi(p, v) ve (tam_lit_agaci_mi(p, v) == yanlış) { eğer birim_uyumsuz(p, h, v) { ver doğru; } }
+    }
+    eğer cagri_acik_uyumsuz(p, h, v) { ver doğru; }
     eğer kanal_kur_mi(p, v) {   // [D-1196] G224
         eğer metin_baslar(h, "kanal<?") veya metin_baslar(h, "kanal<#") { ver yanlış; }
         dizi_ekle(p.ko_c, v);
@@ -25069,6 +25325,15 @@ işlev lit_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
         }
         ver yanlış;
     }
+    eğer metin_baslar(h, "işlev<") ve ((k == TK_LAMBDA) veya (k == TK_TANIMLAYICI)) {   // [D-1350] `k: işlev() -> metin = kim(f)`
+        değişken bl: tam32 = v;
+        eğer k == TK_TANIMLAYICI { bl = kapanis_koku(p, dizi_al(p.a_deg, v)); }
+        eğer birim_lam_mi(p, bl) {
+            değişken ba: Dizi<metin> = tam_argler(h);
+            değişken br: metin = dizi_al(ba, dizi_boyut(ba) - 1);
+            eğer bilinen_tip_mi(br) ve (metin_esit(br, "tam32") == yanlış) ve ((k == TK_TANIMLAYICI) veya (tamsayi_mi(br) == yanlış)) { ver doğru; }
+        }
+    }
     eğer (k == TK_LAMBDA) ve metin_baslar(h, "işlev<") {
         değişken g: tam32 = son_cocuk(p, v);
         eğer ic_literal_mi(p, g) veya hic_mi(p, g) veya kanal_kur_mi(p, g) veya birim_deger_mi(p, g) {
@@ -25115,7 +25380,8 @@ işlev tam_tip_uyumsuz_ic(p: &değişken Ayr, h: metin, bek: metin, v: tam32) ->
         eğer bilinen_tip_mi(gh) ve bilinen_tip_mi(gg) ve (metin_esit(gh, gg) == yanlış) { ver doğru; }
     }
     eğer (metin_baslar(g, "sabitsüre<") == yanlış) ve sabitsure_ifade_mi(p, v) { g = "sabitsüre<?>"; }   // işlemler, `sabitsüre_olustur(1)`
-    eğer metin_baslar(g, "?") { sinir_donus_iste(p, h, v); ver yanlış; }
+    eğer metin_icerir(g, "?") { sinir_donus_iste(p, h, v); }   // [D-1352] `Dizi<?>` da
+    eğer metin_baslar(g, "?") { ver yanlış; }
     eğer bilinen_tip_mi(bek) ve bilinen_tip_mi(g) ve (metin_esit(ifade_tip(p, v, bek), "?") == yanlış) { ver yanlış; }
     eğer metin_baslar(h, "sabitsüre<") ve (dizi_al(p.a_tk, v) == TK_IKILI) ve sabitsure_ifade_mi(p, v) {
         değişken hi: metin = tam_ic(h, "sabitsüre");
@@ -25689,6 +25955,16 @@ işlev t001_ikili_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken st: metin = ikili_sol(ik);
     değişken gt: metin = ikili_sag(ik);
     eğer bm ve ((tamsayi_mi(ss_soy(st)) ve tamsayi_mi(ss_soy(gt))) == yanlış) { ver 0; }   // tamsayı olmayan operand T028 alır
+    eğer metin_esit(st, "?") != metin_esit(gt, "?") {   // [D-1350] `f() == "a"`, `kim(bir()) == y`
+        değişken an: tam32 = dizi_al(p.cocuk, cb);
+        değişken bt: metin = gt;
+        eğer metin_esit(gt, "?") { an = dizi_al(p.cocuk, cb + 1); bt = st; }
+        eğer bilinen_tip_mi(bt) ve (tutamac_mi(bt) == yanlış) ve lit_acik_mi(p, an) {
+            eğer (aritmetik_mi(op) veya sirali_kars_mi(op)) ve bilinen_sayisal_degil(bt) { ver 0; }
+            eğer yuk_uyumsuz(p, bt, an) { ver sekil_hata(p, idx, "T001"); }
+            ver 0;
+        }
+    }
     eğer (metin_esit(st, "?") veya metin_esit(gt, "?")) ve (aritmetik_mi(op) == yanlış) ve (sirali_kars_mi(op) == yanlış) {   // [D-1005] == / !=
         değişken sn: tam32 = dizi_al(p.cocuk, cb);
         değişken gn: tam32 = dizi_al(p.cocuk, cb + 1);
@@ -30194,23 +30470,29 @@ işlev esit_bagla(p: &değişken Ayr, c: tam32, hedef: metin, t: metin) -> tam32
 }
 // [D-1294] Argümansız `X: Cv` (özellik Cv<T>): `x.w(a)`da `a`nın, `y: H = x.c()`de H'nin tipi, X'i somutlayan çağrıda `uygula Cv<..>`dan sorulur.
 // İstek "@yT,Cv,TİP": y = a (değer `T`ye girer) / d (`T` beklenen `TİP`e girer), T = özellik parametresinin sırası, TİP "#i"/"#k": sayı literali (`v`)
-// ve sığdığı tipler ("#i;tam64;dtam64;").
+// ve sığdığı tipler ("#i;tam64;dtam64;"). [D-1352] Gömülü parametrede (`b: Dizi<T>`, `-> seçimlik<T>`) TİP, T'nin yerindeki parçadır ve
+// aynısı istenir: y = e.
 işlev sinir_iste(p: &değişken Ayr, nes: tam32, key: metin, tn: tam32, yon: metin, t: metin, v: tam32) -> tam32 {
     eğer ((p.gz_iz & 4) == 0) veya (p.aktif_fn < 0) veya (tn < 0) { ver 0; }
-    eğer dizi_al(p.a_tk, tn) != TK_TIP_BASIT { ver 0; }
+    değişken gom: mantıksal = dizi_al(p.a_tk, tn) != TK_TIP_BASIT;
     değişken lt: mantıksal = metin_esit(t, "#i") veya metin_esit(t, "#k");
-    eğer (lt == yanlış) ve esit_belirsiz(t) { ver 0; }
+    eğer gom { eğer lt veya (metin_uzunluk(t) == 0) veya uyo_joker(t) { ver 0; } }
+    değilse eğer (lt == yanlış) ve esit_belirsiz(t) { ver 0; }
     değişken al: metin = alici_tam(p, nes);
     eğer metin_baslar(al, "%") == yanlış { ver 0; }
     değişken ad: metin = nokta_onek(key);
     değişken o: tam32 = ozellik_dugumu(p, ad);
     eğer o < 0 { ver 0; }
     eğer ay_metin_listede(tp_sinir_tam(p, tp_adi(al)), ad) == yanlış { ver 0; }
-    eğer metot_oz_param_mi(p, uye_metot(p, o, nokta_son(key)), dizi_al(p.a_deg, tn)) { ver 0; }
+    eğer gom == yanlış { eğer metot_oz_param_mi(p, uye_metot(p, o, nokta_son(key)), dizi_al(p.a_deg, tn)) { ver 0; } }
     eğer lt { t = metin_birlestir(t, lit_sigdiklari(p, v)); }
     değişken i: tam32 = 0;
     için x: ozellik_parametreleri(p, o) {
-        eğer metin_esit(x, dizi_al(p.a_deg, tn)) { ver esit_ekle(p, goz_ben(p, tp_adi(al)), metin_agac_birlestir(["@", yon, tam64_str(i olarak tam64), ",", ad, ",", t])); }
+        eğer gom {
+            değişken gt: metin = "?";
+            eğer metot_oz_param_mi(p, uye_metot(p, o, nokta_son(key)), x) == yanlış { gt = tn_t_karsiligi(p, tn, x, t); }
+            eğer esit_belirsiz(gt) == yanlış { esit_ekle(p, goz_ben(p, tp_adi(al)), metin_agac_birlestir(["@e", tam64_str(i olarak tam64), ",", ad, ",", gt])); }
+        } değilse eğer metin_esit(x, dizi_al(p.a_deg, tn)) { ver esit_ekle(p, goz_ben(p, tp_adi(al)), metin_agac_birlestir(["@", yon, tam64_str(i olarak tam64), ",", ad, ",", t])); }
         i = i + 1;
     }
     ver 0;
@@ -30334,7 +30616,8 @@ işlev sinir_istegi_coz(p: &değişken Ayr, i: tam32, on: metin, a: metin, r: me
     }
     için x: l {
         eğer uyo_joker(x) { ver 0; }
-        eğer metin_baslar(r, "@a") { eğer giris_olur(x, t) { ver 0; } } değilse eğer giris_olur(t, x) { ver 0; }
+        eğer metin_baslar(r, "@e") { eğer tam_farkli(x, t) == yanlış { ver 0; } }
+        değilse eğer metin_baslar(r, "@a") { eğer giris_olur(x, t) { ver 0; } } değilse eğer giris_olur(t, x) { ver 0; }
     }
     değişken kod: metin = "T001";
     değişken h0: metin = ss_soy(dizi_al(l, 0));
@@ -30441,41 +30724,19 @@ işlev goz_tasi(p: &değişken Ayr, mp: &değişken Ayr, yol: metin) -> tam32 {
 }
 işlev lin_generic_kontrol(p: &değişken Ayr, c: tam32, key: metin, fi: tam32, ofs: tam32) -> tam32 {
     eğer (fi < 0) veya (p.tuk_kapali > 0) { ver 0; }
-    değişken ag: Dizi<metin> = [];
     değişken var: mantıksal = yanlış;
     değişken i: tam32 = 1;
     iken i < dizi_al(p.a_cs, c) {
         değişken t: metin = tam_dogal(p, dizi_al(p.cocuk, dizi_al(p.a_cb, c) + i));
-        dizi_ekle(ag, t);
         eğer metin_icerir(t, "tekkez<") veya metin_icerir(t, "yetki<") veya metin_icerir(t, "görev<") veya (dizi_boyut(p.ly_ad) > 0) { var = doğru; }
         eğer ((p.gz_iz & 1) == 1) ve (metin_icerir(t, "sabitsüre<") veya metin_icerir(t, "%")) { var = doğru; }
         i = i + 1;
     }
     eğer (var == yanlış) ve (p.gz_iz < 2) { ver 0; }
-    değişken ea: Dizi<metin> = p.ik_ad;
-    değişken et: Dizi<metin> = p.ik_tip;
-    değişken ya: Dizi<metin> = [];
-    değişken yt: Dizi<metin> = [];
-    i = 0;
-    iken i < dizi_al(p.fg_gs, fi) { dizi_ekle(ya, dizi_al(p.gp_ad, dizi_al(p.fg_gb, fi) + i)); dizi_ekle(yt, ""); i = i + 1; }
-    p.ik_ad = ya;
-    p.ik_tip = yt;
-    i = 0;
-    değişken tur: tam32 = 0;   // [D-1293] çıplak literal en son bağlar (`tam_baglar` gibi)
-    iken tur < 2 {
-        i = 0;
-        iken i < dizi_boyut(ag) {
-            eğer gec_baglanir_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, c) + 1 + i)) == (tur == 1) { tam_birlestir(p, fn_ptn_bul(p, key, i + ofs), dizi_al(ag, i)); }
-            i = i + 1;
-        }
-        tur = tur + 1;
-    }
-    değişken r: Dizi<metin> = p.ik_tip;
-    p.ik_ad = ea;
-    p.ik_tip = et;
+    değişken r: Dizi<metin> = tam_baglar(p, c, key, fi, ofs);   // [D-1350] tek kaynak: `f2(&G { v: 40 }, &G { v: s })`da T'yi `s` belirler
     i = 0;
     eğer p.gz_iz > 0 {   // [D-1029]
-        iken i < dizi_boyut(r) { goz_bagla(p, c, goz_ad(p, key, yanlış, dizi_al(ya, i)), dizi_al(r, i)); i = i + 1; }
+        iken (i < dizi_boyut(r)) ve (i < dizi_al(p.fg_gs, fi)) { goz_bagla(p, c, goz_ad(p, key, yanlış, dizi_al(p.gp_ad, dizi_al(p.fg_gb, fi) + i)), dizi_al(r, i)); i = i + 1; }
         i = 0;
     }
     iken i < dizi_boyut(r) { eğer tam_lin(p, dizi_al(r, i)) { sekil_hata(p, c, "LR002"); ver 0; } i = i + 1; }
@@ -38737,7 +38998,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         pg_ad: [], pg_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, pg_f: [], pg_a: [], pg_im: [], pg_us: [], pg_ib: [], pg_un: 1, pg_bas: "", pg_kim: "", pg_ic: "|", oz_akt: 0 - 1,
         bk_pos: [], bk_alt: [], bk_yig: [], bk_yn: 0, bk_en: 2147483647,
         ea_bel: bel_bos(), ea_cag: 0, rho_bel: bel_bos(), rho_cag: 0, tek_bel: bel_bos(), kt_ad: [], kt_kok: [], sbu_d: 0, sbu_n: 0, sbu_i: [], sbu_v: [], cg_ust: 0 - 1, cgv_alt: [],
-        at_d: 0, at_c: 0, at_n: [], at_e: [], at_k: [], at_b: [], at_r: [], do_d: 0, do_c: 0, do_n: [], do_e: [], do_k: [], do_t: [], do_r: [],
+        tn_kip: 0, at_d: 0, at_c: 0, at_n: [], at_e: [], at_k: [], at_b: [], at_r: [], do_d: 0, do_c: 0, do_n: [], do_e: [], do_k: [], do_t: [], do_r: [],
         ao_kok: 0 - 1, ao_c: 0, ao_e: [], ao_n: [], ao_s: [],
         uye_mod: [], uye_ad: [], gy_nd: [], sim_kok: 0 - 1, sim_ad: [], yuklu_mod: [], ay_dizin: "", ust_imza: 0, birim: 0, tahliye_bolge: 0, tah_gerek: 0, tahliye_R: "", tahliye_ust: "", tahliye_gyerel: "", tah: TahDurum { ad: [], tur: [], destek: [], ic: [], gen: [], kan: [], ktn: [], ky: [] }, tah_hazir: 0, tahliye_onr: "", tahliye_onu: "", birim_bildir: 0, bb_node: [], ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], py_acik: 0, py_sus: 0, py_yb: 0, py_olu: 0, py_b: [], py_k: [], py_ka: [], py_bn: [], py_ba: [], py_bb: [], py_fn: [], py_fa: [], py_fg: [], py_gor: [], py_fm: [], py_bas: [], py_ea: [], py_es: [], py_ic: [], py_gt: [], py_tur: [], py_tas: [], py_yl: [], py_don: [], py_vt: [], dg_ver: [], dg_yeni: [], dg_fn: [], dg_ft: [], dg_fa: [], dg_fo: [], py_cag: [], py_fc: [], py_fs: [], py_fr: [], dg_borc: 0, dg_tn: [], dg_tt: [], dg_mod: 0, dg_tani: [], dg_ky: [], dg_ks: [], dg_kk: [], om_d: 0, om_c: 1, om_var: yanlış, yk_b: [], yk_n: [], yk_t: [], yk_e: [], yk_l: [], yk_i: [], yk_s: [], om_e: [], om_sev: [], om_id: [], om_ust: [], om_a: [], om_r: [], om_ks: [], om_kd: [], om_kt: [], om_cv: [], om_cl: [], om_ca: [], om_cn: [], om_q: [], om_cq: [], om_ta: [], om_tb: [], cdn_i: [], cdn_t: [], snap_tuk: [], snap_maske: [], lin_siz: [], lin_lam: 0, lin_lam_sn: 0 - 1, lin_yt: [], lin_yc: [], lin_hedef: 0 - 1, lin_oku: 0 - 1, lin_lam_izin: 0 - 1, snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,
         th_kod: [], th_sat: [], th_sut: [], t043_node: [], tasma_node: [], neg_lit: 0,

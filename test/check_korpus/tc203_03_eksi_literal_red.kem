@@ -1,0 +1,11 @@
+// [D-1351] Bağlamsız -2147483648 tam32'dir, bir eksiği ve artı işaretlisi tam64: T001 5, 6, 7, 8.
+işlev al32(x: tam32) {}
+işlev al64(x: tam64) {}
+işlev main() -> tam32 {
+    değişken x = -2147483648; al64(x);
+    değişken y = -2147483649; al32(y);
+    değişken z = 2147483648; al32(z);
+    değişken e = -9223372036854775808; al32(e);
+    al32(-2147483648); al64(-2147483648);
+    ver 0;
+}

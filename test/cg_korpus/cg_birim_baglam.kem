@@ -1,0 +1,36 @@
+// [D-1349, D-1350] G384: `kim(bir())` bağlamın sayı tipini, bağlam yoksa öteki değerin tipini, o da yoksa tam32'yi alır.
+yapı G<T> { v: T; s: tam32; }
+yapı A { m: G<tam64>; s: tam32; }
+yapı N { a: tam32; }
+uygula N { işlev gec<U>(&kendin, u: U) -> U { ver u; } }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev kg<T>(x: G<T>) -> G<T> { ver x; }
+işlev i2<T>(x: T, y: T) -> T { ver y; }
+işlev al64(x: tam64) -> tam64 { ver x + 8589934592; }
+işlev don64() -> tam64 { ver kim(bir()); }
+işlev es(a: tam64, b: tam64) -> mantıksal { ver a == b; }   // yazılı tip: iki yan da 32 bite kırpılıp eşit çıkmasın
+işlev bak(n: tam32, k: mantıksal) -> tam32 { eğer k { ver 0; } yazdir_tam(n); ver 1; }
+işlev main() -> tam32 {
+    değişken y: tam64 = 8589934599;
+    değişken h: tam32 = 0;
+    değişken f = || { değişken z = 1; ver bir(); };
+    değişken a: tam64 = kim(bir());
+    h = h + bak(1, es(a + y, 8589934600)) + bak(2, es(al64(kim(bir())), 8589934593)) + bak(3, es(don64() + y, 8589934600));
+    değişken m = kim(bir());
+    h = h + bak(4, m + 2147483646 == 2147483647) + bak(5, es(i2(kim(bir()), y), 8589934599));
+    değişken d = [kim(bir()), y];
+    h = h + bak(6, es(d[0] + d[1], 8589934600)) + bak(7, es(kim(bir()) + y, 8589934600));
+    değişken g: G<tam64> = kg(G { v: bir(), s: 9 });
+    h = h + bak(8, es(g.v + y, 8589934600));
+    değişken b = A { m: kg(G { v: bir(), s: 9 }), s: 9 };
+    h = h + bak(9, es(b.m.v + y, 8589934600));
+    değişken k = f;
+    değişken t: tam32 = k();
+    değişken xs = [f];
+    değişken n = N { a: 1 };
+    değişken o: tam64 = n.gec(bir());
+    h = h + bak(10, t == 1) + bak(11, xs[0]() == 1) + bak(12, es(o + y, 8589934600)) + bak(13, kim(f()) == 1);
+    değişken ks: kesirli64 = kim(bir());
+    h = h + bak(14, ks == 1.0);
+    ver 42 + h;
+}

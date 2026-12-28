@@ -22,6 +22,8 @@ eğer doğru veya yan() { yazdir_tam(7); }""",
         "işlev yan() -> mantıksal { yazdir_tam(0); ver doğru; }\n"), "-9\n7\n")
     yield from cift("atama", "SOZDIZIM.1.6", ana("değişken x = 1; x = 2; yazdir_tam(x);"),
                     "x = 2", "x += 2", "P101", "2\n")
+    yield from cift("eksi-literal", "TIP.2.6", ana("değişken x = -2147483648; yazdir_tam(x);"),
+                    "-2147483648", "-2147483649", "T001", "-2147483648\n")
     yield from cift("donus", "SOZDIZIM.2.5.7.8", ana("g();", """işlev g() {
 değişken d: Dizi<tam32> = [3,1]; için x: d { yaz_tam(x); }
 ver;

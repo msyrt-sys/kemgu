@@ -1,0 +1,23 @@
+// [D-1351] Eksi ile literali tek değerdir: bağlamsız -2147483648 tam32, -9223372036854775808 tam64 (DT-TIP-002).
+sabit gk: tam64 = -2147483648;
+yapı K { a: tam64; b: tam32; }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev al64(a: tam64) -> tam32 { eğer a - (-2147483648) == 2147483649 { ver 0; } ver 1; }
+işlev al32(a: tam32) -> tam32 { eğer a == -2147483648 { ver 0; } ver 1; }
+işlev bak(n: tam32, k: mantıksal) -> tam32 { eğer k { ver 0; } yazdir_tam(n); ver 1; }
+işlev main() -> tam32 {
+    değişken x = -2147483648;
+    değişken h: tam32 = al32(x) + al64(1) + al32(kim(-2147483648));
+    değişken d = [5, -2147483648];
+    h = h + al32(d[1]);
+    değişken y: tam64 = -2147483648;
+    değişken k = K { a: -2147483648, b: -2147483648 };
+    h = h + bak(1, y - 1 == -2147483649) + bak(2, k.a - 1 == -2147483649) + bak(3, k.b == x) + bak(4, gk - 1 == -2147483649);
+    değişken z: tam64 = kim::<tam64>(-2147483648);
+    değişken w: Dizi<tam64> = [-2147483648];
+    h = h + bak(5, z - 1 == -2147483649) + bak(6, w[0] - 1 == -2147483649) + bak(7, (x olarak tam64) - 1 == -2147483649);
+    değişken e = -9223372036854775808;
+    değişken b = -2147483649;
+    h = h + bak(8, e + 9223372036854775807 == -1) + bak(9, b == y - 1) + bak(10, x + 1 == -2147483647) + bak(11, -2147483648 < 0);
+    ver 42 + h;
+}

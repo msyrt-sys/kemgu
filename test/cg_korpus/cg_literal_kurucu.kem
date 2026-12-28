@@ -1,0 +1,21 @@
+// [D-1349] Bildirimsiz generic kurucunun içindeki çağrı, T'yi kurucunun öteki değerinden alır (`&G<tam32>` kuruluyor, 4 baytlık yerden 8 bayt okunuyordu).
+yapı G<T> { v: T; s: tam32; }
+yapı K2<T> { a: T; b: T; }
+çeşit C2<T> { V(T, T), Y }
+işlev krg<T>(x: &G<T>) -> &G<T> { ver x; }
+işlev es(a: tam64, b: tam64) -> mantıksal { ver a == b; }
+işlev bak(n: tam32, k: mantıksal) -> tam32 { eğer k { ver 0; } yazdir_tam(n); ver 1; }
+işlev gen<T>(y: T) -> T { değişken q = K2 { a: krg(&G { v: sıfır(), s: 1 }), b: &G { v: y, s: 1 } }; ver q.a.v + q.b.v; }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934599; değişken h = 0;
+    değişken k = K2 { a: krg(&G { v: -5, s: 9 }), b: &G { v: x, s: 1 } };
+    h = h + bak(1, es(k.a.v, -5) ve es(k.b.v, 8589934599));
+    değişken d = [krg(&G { v: -5, s: 9 }), &G { v: x, s: 1 }];
+    h = h + bak(2, es(d[0].v, -5) ve es(d[1].v, 8589934599));
+    değişken c = C2::V(krg(&G { v: -5, s: 9 }), &G { v: x, s: 1 });
+    eşleş c { C2::V(p, r) => { h = h + bak(3, es(p.v, -5) ve es(r.v, 8589934599)); } C2::Y => { h = 9; } }
+    değişken e = [K2 { a: krg(&G { v: -5, s: 9 }), b: &G { v: x, s: 1 } }];
+    h = h + bak(4, es(e[0].a.v, -5) ve es(e[0].b.v, 8589934599));
+    h = h + bak(5, es(gen(x), 8589934599) ve (gen(7) == 7) ve (gen(3 olarak tam8) == 3));
+    ver 42 + h;
+}
