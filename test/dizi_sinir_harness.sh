@@ -547,5 +547,10 @@ if [ "$(say 'call i1 @kdl.gen(' "$TMP/hizli.ll")/$(say 'call i32 @kdl.alh.i32(' 
     echo "  ✅ hizli_kopya: kapı, iki kopya, vektör"; pass=$((pass+1))
 else echo "  🔴 hizli_kopya: kapı/hızlı/eski ya da vektör eksik"; fail=$((fail+1)); fi
 
+# [D-1365] Panikten önceki çıktı kaybolmaz: stdout dosyaya giderken satır sonusuz yazı da görünür.
+panic_bekle cikti_once 'işlev main() -> tam32 { yazdir_tam(41); yaz_tam(42); değişken d: Dizi<tam32> = [1]; değişken i = 5; ver d[i]; }'
+if [ "$(tr '\r\n' ' ;' < "$TMP/cikti_once.out" | tr -d ' ')" = "41;42" ]; then echo "  ✅ cikti_once: panikten önceki çıktı duruyor"; pass=$((pass+1))
+else echo "  🔴 cikti_once: panikten önceki çıktı kayıp: $(cat "$TMP/cikti_once.out")"; fail=$((fail+1)); fi
+
 echo "=== dizi sınır-güvenliği: $pass/$((pass+fail)) ==="
 [ "$fail" -eq 0 ]

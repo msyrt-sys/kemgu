@@ -1483,7 +1483,18 @@ const char *kdl_metin_yer_degistir_r(KdlBolge *rho, const char *s, const char *e
  * (→ kdl_panik_dur, UART+halt). kdl_panik codegen inline-OOB (src/llvm.c)
  * tarafından da çağrılır → evrensel panik girişi.
  */
+/* [D-1365] abort() stdio tamponunu bosaltmaz: boruya ya da dosyaya giden cikti panikte kayboluyordu (cekirdekte UART
+ * tamponsuz, orada gorunuyordu). Kilidi baska is parcacigi tutuyorsa beklenmez: panik asili kalmamali. */
+static void kdl_panik_bosalt(void) {
+#ifdef _WIN32
+    fflush(stdout);
+#else
+    if (ftrylockfile(stdout) == 0) { fflush(stdout); funlockfile(stdout); }
+#endif
+}
+
 __attribute__((noreturn)) void kdl_panik(const char *mesaj) {
+    kdl_panik_bosalt();
     fprintf(stderr, "PANIK: %s\n", mesaj ? mesaj : "(bilinmiyor)");
     fflush(stderr);
     abort();
@@ -3038,6 +3049,7 @@ void kdl_bellek_hizali_serbest(void *p) {
  * → harness link satırları değişmez). quote-include kdl_runtime.c'nin dizinini
  * (runtime/) arar. Standalone kdl_bolge.o yalnız birim testinde linklenir;
  * hiçbir hedef kdl_runtime.o + kdl_bolge.o'yu birlikte linklemez → çift-sembol yok. */
+#define KDL_PANIK_BOSALT() kdl_panik_bosalt()   /* [D-1365] */
 #include "kdl_bolge.c"
 
 /* ========================================================================
