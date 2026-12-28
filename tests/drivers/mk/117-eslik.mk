@@ -26,3 +26,5 @@ lint117:
 	@git diff --check origin/main -- tests/qemu/*117* tests/drivers/mk/117-* docs/drivers/codex117_*
 	@python3 -B -Werror -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' tests/qemu/*117.py
 endif
+
+include tests/drivers/mk/120-masa.mk

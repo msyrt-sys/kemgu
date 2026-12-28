@@ -1,0 +1,36 @@
+
+// Kısa kabul imajında aynı GOP okuyucusuna sağ kenardaki 8×16 alanı ver.
+// Yalnız ilk 17 satır kullanılır. Satır sonunda 13 piksel dolgu bulunur.
+işlev m120_matris(ekran: Ekran) {
+    değişken e: Ekran=ekran;
+    güvensiz { e.fb=malloc((2560+13)*4*17) olarak tam64; }
+    eğer e.fb==0 { m120_yaz("HATA","tampon"); ver; }
+    değişken genislikler: Dizi<tam32> = [800,1024,1920,2560];
+    değişken yukseklikler: Dizi<tam32> = [600,768,1080,1440];
+    değişken i: tam32=0;
+    iken i<4 {
+        e.gen=genislikler[i]; e.yuk=yukseklikler[i]; e.adim=(e.gen olarak tam64)*4+52;
+        değişken boy: metin=metin_birlestir(metin_birlestir(tam_metin(e.gen olarak tam64),"x"),tam_metin(e.yuk olarak tam64));
+        e.bicim=0;
+        iken e.bicim<2 {
+            değişken r: tam32=0;
+            iken r<16 {
+                değişken c: tam32=0;
+                iken c<8 {
+                    değişken k: tam64=32+(r olarak tam64);
+                    değişken m: tam64=128+(c olarak tam64);
+                    değişken renk: tam64=k+16384+(m<<16);
+                    eğer e.bicim==1 { renk=m+16384+(k<<16); }
+                    lfb_px(e.fb,e.adim,e.gen,e.yuk,e.gen-8+c,r+1,renk);
+                    c=c+1;
+                }
+                r=r+1;
+            }
+            değişken son: metin="-rgb";
+            eğer e.bicim==1 { son="-bgr"; }
+            m120_olc(e,metin_birlestir(metin_birlestir("gop",boy),son),e.gen-8,1,8);
+            e.bicim=e.bicim+1;
+        }
+        i=i+1;
+    }
+}
