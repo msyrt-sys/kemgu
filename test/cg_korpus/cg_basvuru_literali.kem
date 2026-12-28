@@ -1,0 +1,21 @@
+// [D-1288] `&` altındaki kurucu literal bağlamın genişliğinde kurulur (`p: &Dizi<tam64> = &[..]` 4 baytlık öğe yazıyordu) ve generic çağrıda tipi bilinir
+işlev al<T>(r: &T) -> T { ver *r; }
+işlev iki<T>(r: &T, y: T) -> T { ver *r; }
+yapı G<T> { a: tam8; v: T; }
+yapı Y4<U> { x: U; b: Dizi<U>; }
+çeşit C8<V> { Son(tam32, Y4<V>), S }
+uygula<U> Y4<U> { işlev m7(kendin, y: &Y4<U>) -> U { ver (*y).x; } }
+işlev f(p: &G<tam64>) -> tam64 { ver p.v; }
+işlev s(p: &seçimlik<tam64>) -> tam64 { eşleş p { değer(x) => { ver x; } hiç => { ver 0; } } }
+işlev c<Z>(k: C8<Z>, w: Z) -> Z { eşleş k { C8::Son(_, d) => { ver d.m7(&d); } C8::S => { ver w; } } }
+işlev main() -> tam32 {
+    değişken p: &Dizi<tam64> = &[8589934599, 8589934600]; eğer ((*p)[0] != 8589934599) veya ((*p)[1] != 8589934600) { ver 1; }
+    eğer (f(&G { a: 1, v: 5 }) != 5) veya (f(&G { a: 1, v: 8589934599 }) != 8589934599) { ver 2; }
+    eğer (s(&değer(5)) != 5) veya (s(&değer(8589934599)) != 8589934599) { ver 3; }
+    eğer al(&[8589934599])[0] != 8589934599 { ver 4; }
+    değişken q2 = al(&(&[8589934599])); eğer (*q2)[0] != 8589934599 { ver 5; }
+    değişken q3 = al(&(&değer(8589934599))); eşleş *q3 { değer(x) => { eğer x != 8589934599 { ver 6; } } hiç => { ver 7; } }
+    değişken q4 = al(&["ab"]); eğer q4[0] != "ab" { ver 8; }
+    değişken y: seçimlik<tam64> = değer(1); eşleş iki(&değer(5), y) { değer(x) => { eğer x != 5 { ver 9; } } hiç => { ver 10; } }
+    ver (c(C8::Son(1, Y4 { x: 8589934634, b: [] }), 1 olarak tam64) - 8589934592) olarak tam32;
+}

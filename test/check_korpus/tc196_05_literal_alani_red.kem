@@ -1,0 +1,12 @@
+// [D-1290] `G { v: E }.v`nin değeri E'dir: bilinen tip T001, sığmayan literal T043, gizli CT003: CT003 12, T001 4, 6, 9, 10, T043 7, 8
+yapı G<T> { v: T; }
+işlev al(x: tam32) {}
+işlev f(y: tam64) -> tam32 { değişken x: tam32 = G { v: y }.v; ver x; }
+işlev main() -> tam32 {
+    al(G { v: "a" }.v);
+    değişken x: tam32 = 0; x = G { v: 8589934592 }.v;
+    değişken y: tam32 = G { v: G { v: 8589934592 } }.v.v;
+    değişken z: metin = G { v: 1 }.v;
+    değişken w: metin = G { v: [1] }.v[0];
+    değişken t: tam64 = G { v: 1 }.v; değişken u: tam8 = G { v: G { v: 5 } }.v.v; ver 0; }
+işlev g(k: sabitsüre<tam32>) -> tam32 { değişken x: tam32 = G { v: k }.v; ver x; }

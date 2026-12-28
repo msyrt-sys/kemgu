@@ -1,0 +1,27 @@
+// [D-1293], [D-1294] Tipleri tutan çağrılar: iki tip parametresi, argümansız özellik sınırı, çıplak literalin en son bağlanması
+işlev h1<T, U>(a: T, b: U) -> T { değişken c = a; değişken d = b; ver c + d; }
+işlev h2<T>(a: T, y: tam64) -> T { ver a + y; }
+işlev h3<T>(a: T) -> T { ver h1(a, 1 olarak tam64); }
+işlev kay<T, U>(a: T, b: U) -> T { ver a << b; }
+işlev cift<T, U>(a: T, b: T, c: U) -> T { ver a + b + c; }
+işlev ust<T, U>(a: T, b: U, f: işlev(U) -> T) -> T { ver a + f(b); }
+işlev giz(k: sabitsüre<tam32>, m: tam32) -> tam32 { değişken r = h1(k, m); ver ifşa(r); }
+özellik Tp { işlev top<A, B>(&kendin, a: A, b: B) -> A { ver a + b; } }
+yapı R { q: tam32; }
+uygula Tp için R { }
+özellik Cv<T> { işlev w(&kendin, a: T) -> tam32; işlev c(&kendin) -> T; }
+yapı P { v: tam32; } yapı M { v: tam32; }
+uygula Cv<tam64> için P { işlev w(&kendin, a: tam64) -> tam32 { eğer a > 8589934592 { ver 1; } ver kendin.v; } işlev c(&kendin) -> tam64 { ver 8589934592; } }
+uygula Cv<metin> için M { işlev w(&kendin, a: metin) -> tam32 { ver metin_uzunluk(a); } işlev c(&kendin) -> metin { ver "abc"; } }
+işlev d1<X: Cv>(x: X) -> tam32 { ver x.w("a"); }
+işlev d3<X: Cv>(x: X) -> tam32 { ver x.w(5); }
+işlev d4<X: Cv>(x: X) -> tam32 { değişken q = x.c(); ver x.w(q); }
+işlev d5<X: Cv, Y: Cv>(x: X, y: Y) -> tam32 { ver x.w(y.c()); }
+işlev main() -> tam32 {
+    değişken y: tam64 = 5; değişken r = R { q: 1 };
+    eğer (h1(20, 21 olarak tam32) != 41) veya (h2(10 olarak tam64, 5) != 15) veya (h3(1 olarak tam64) != 2) { ver 1; }
+    eğer (kay(21, 1 olarak tam64) != 42) veya (cift(1, y, y) != 11) veya (giz(sabitsüre_olustur(2), 3) != 5) { ver 2; }
+    eğer (ust(1, "abc", |s: metin| metin_uzunluk(s)) != 4) veya (r.top(10 olarak tam64, y) != 15) { ver 3; }
+    değişken m = M { v: 1 };
+    ver d1(m) + d3(P { v: 34 }) + d4(m) + d4(P { v: 1 }) + d5(m, m);
+}

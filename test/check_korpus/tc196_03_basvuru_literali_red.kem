@@ -1,0 +1,18 @@
+// [D-1288] `&` altındaki literalin tipi bilinir: uyumsuz ikinci argüman ve hedef: T001 4, 5, 7, 10, 11, 13, T013 5, 6
+işlev al<T>(x: &T, y: T) {}
+işlev met(x: &Dizi<metin>) {}
+işlev main() -> tam32 { al(&[1], "a");
+    al(&[1], ["a"]);
+    değişken p = &[1]; al(p, ["a"]);
+    al(&değer(1), değer("a"));
+    değişken c = C8::Son(1, Y4 { x: 1, b: [] });
+    eşleş c { C8::Son(_, d) => {
+        değişken z: Y4<metin> = Y4 { x: "a", b: [] }; değişken k = d.m7(&z);
+        değişken l = d.m7(d); değişken m = d.m7(&d);
+    } C8::S => { } }
+    değişken e: &seçimlik<metin> = &değer(1);
+    ver 0;
+}
+yapı Y4<U> { x: U; b: Dizi<U>; }
+çeşit C8 { Son(tam32, Y4<tam32>), S }
+uygula<U> Y4<U> { işlev m7(kendin, y: &Y4<U>) -> tam32 { ver 42; } }

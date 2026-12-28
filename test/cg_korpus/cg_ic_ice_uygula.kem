@@ -1,0 +1,19 @@
+// [D-1287] `uygula<U> Cv<U> için G<G<U>>`: tip parametresi iç içe hedeften eşlenir (üretim duruyordu)
+yapı C<A, B> { a: A; b: B; }
+yapı G<T> { v: T; }
+özellik Cv<T> { işlev al(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.al(); } }
+uygula<U> Cv<U> için G<Dizi<U>> { işlev al(&kendin) -> U { ver kendin.v[1]; } }
+uygula<U, V> C<U, G<V>> { işlev iki(&kendin) -> V { ver kendin.b.v; } işlev ilk(&kendin) -> U { ver kendin.a; } }
+uygula<U> G<seçimlik<U>> { işlev ya(&kendin, y: U) -> U { eşleş kendin.v { değer(x) => { ver x; } hiç => { ver y; } } } }
+yapı P { a: tam64; b: tam32; }
+işlev f<Z>(z: Z) -> Z { değişken c: C<tam8, G<Z>> = C { a: 1, b: G { v: z } }; ver c.iki(); }
+işlev main() -> tam32 {
+    değişken g: G<Dizi<tam64>> = G { v: [1, 8589934634] };
+    değişken h: G<Dizi<metin>> = G { v: ["a", "bc"] };
+    eğer (h.al() != "bc") veya (h.d() != "bc") veya (g.d() != 8589934634) { ver 1; }
+    değişken c: C<metin, G<tam64>> = C { a: "xy", b: G { v: 8589934632 } };
+    eğer (metin_uzunluk(c.ilk()) != 2) veya (c.iki() != 8589934632) { ver 2; }
+    eğer (f("abc") != "abc") veya (f(8589934592) != 8589934592) { ver 3; }
+    değişken s: G<seçimlik<P>> = G { v: değer(P { a: 8589934592, b: 42 }) };
+    ver s.ya(P { a: 1, b: 1 }).b;
+}

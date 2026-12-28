@@ -85,7 +85,8 @@
 3/t10_d1239_gen_impl_uncalled.kem	ret	T003:7	
 3/t11_d1240_dangling_rebind.kem	ret	G006:8	
 3/t12_d1240_mut_rebind.kem	ret	T001:7	
-3/t13_d1238_submod_false.kem	acik	kabul 42	G285/G296 yanlış L002
+3/t13_d1238_submod_false.kem	kabul	42	
+3/t13b_d1287_submod_red.kem	ret	L002:13	
 3/t14_d1238_race_mod_inline.kem	ret	L002:5	
 3/t15_d1238_race_esles_desen.kem	ret	L002:26	
 3/t16_d1242_turkce_her_yer.kem	kabul	42	
@@ -94,9 +95,9 @@
 3/t18_d1239_ic_modul_oz.kem	ret	T003:9	
 3/t19_d1239_ops.kem	ret	T003:16	
 3/t20_d1236_swap_wrap.kem	kabul	42	
-3/t21_d1235_exprs.kem	acik	kabul 42	G299
+3/t21_d1235_exprs.kem	kabul	42	
 3/t21b_d1235_exprs.kem	kabul	42	
-3/t21c_deref_call.kem	acik	kabul 42	G299
+3/t21c_deref_call.kem	kabul	42	
 3/t22_d1239_lit_recv_op.kem	ret	T003:13	
 3/t23_d1237_lit_recv_arg.kem	ret	T001:12	
 3/t24_d1236_lit_recv_ret.kem	ret	T001:11	
@@ -123,23 +124,23 @@
 3/t45_d1241_ext_alias.kem	acik	kabul 42	G286
 3/t46_d1241_al2_dangling.kem	ret	G006:8	
 3/t47_d1235_lit_struct_refref.kem	kabul	42	
-3/t48_d1235_lit_more.kem	acik	kabul 42	G297
+3/t48_d1235_lit_more.kem	kabul	42	
 3/t48a_d1235_lit_ok.kem	kabul	42	
-3/t48b_d1235_dizi_refref.kem	acik	kabul 42	G297
+3/t48b_d1235_dizi_refref.kem	kabul	42	
 3/t49_d1241_mut_param.kem	ret	G006:8	
-3/t50_d1236_enum_nested.kem	acik	kabul 42	G298
+3/t50_d1236_enum_nested.kem	kabul	42	
 3/t50a_d1236_enum.kem	kabul	42	
-3/t50b_d1236_nested_gg.kem	acik	kabul 42	G298
+3/t50b_d1236_nested_gg.kem	kabul	42	
 3/t51_d1237_bad_args.kem	ret	T001:11,T001:14,T001:15,T001:17	
 3/t52_d1238_glob_field.kem	ret	L002:6,L002:10	
 3/t53_d1235_mut_narrow.kem	kabul	42	
 3/t56_d1242_turkce_ref_mono.kem	kabul	42	
-3/t57_d1235_edge2.kem	acik	kabul 42	G297
+3/t57_d1235_edge2.kem	kabul	42	
 3/t57b_d1235_edge2.kem	kabul	42	
 3/t58_d1237_unannot_local.kem	ret	T001:11,T001:12	
 3/t59_d1239_unannot_local_valid.kem	kabul	42	
 3/t60_d1237_lit_empty_arr.kem	kabul	42	
-3/t61_dizi_ref_check.kem	acik	kabul 42	G297
+3/t61_dizi_ref_check.kem	kabul	42	
 3/t61b_dizi_ref_check.kem	kabul	42	
 3/t61c_dizi_str_refref.kem	kabul	42	
 3/t61d_dizi_ref_alone.kem	kabul	42	
@@ -293,7 +294,7 @@
 5/t27_d1260_full_ok.kem	acik	kabul 42	G298
 5/t27b_d1260_full_ok.kem	kabul	42	
 5/t28_d1258_g_ref_bad.kem	ret	T030:17,T030:18	
-5/t28_d1258_g_ref_ok.kem	acik	kabul 42	G298
+5/t28_d1258_g_ref_ok.kem	kabul	42	
 6/m04_cesit.kem	parca	-	
 6/m06_alt.kem	parca	-	
 6/m06_ara.kem	parca	-	
@@ -384,7 +385,7 @@
 8/t23_yarim_sonuc_kismi_gen.kem	kabul	42	
 8/t24_yarim_sonuc_kapanis_arg.kem	kabul	42	
 8/t25_yapi_tp_golge_l002_deg.kem	ret	L002:20	
-8/t26_yarim_sonuc_golge_tp.kem	uret	G42	
+8/t26_yarim_sonuc_golge_tp.kem	ret	G42:2	
 8/t27_yarim_sonuc_arg_hata.kem	uret	obur tarafi cozulemedi	
 8/t28_l002_kontrol.kem	ret	L002:12	
 8/t29_eski_gecersiz_dene.kem	ret	G006:10,G006:17	

@@ -1,0 +1,18 @@
+// [D-1295] Tanımın `T`si adaş küresel tipi iki görünümde de örter; tipi gerçekten kap/kanal/başvuru taşıyan örnek yine L002/G006: G006 12, L002 14, 16
+yapı T { ch: kanal<Dizi<tam32>>; }
+yapı N { v: tam32; }
+yapı K<T> { x: T; }
+yapı M<T> { k: K<T>; }
+yapı L<T> { d: Dizi<T>; }
+işlev gon(k: K<kanal<Dizi<tam32>>>, d: Dizi<tam32>) { değişken _ = kanal_gönder(k.x, d); }
+işlev gon2(k: M<kanal<Dizi<tam32>>>, d: Dizi<tam32>) { değişken _ = kanal_gönder(k.k.x, d); }
+işlev koy(k: L<&N>, r: &N) { dizi_ekle(k.d, r); }
+işlev bak(k: K<tam32>, r: &N, d: Dizi<tam32>) -> tam32 { ver k.x + r.v + d[0]; }
+işlev g1(k: L<&N>) { değişken n = N { v: 1 };
+    koy(k, &n); }
+işlev g2(k: K<kanal<Dizi<tam32>>>, d: Dizi<tam32>) {
+    gon(k, d); d[0] = 2; }
+işlev g3(k: M<kanal<Dizi<tam32>>>, d: Dizi<tam32>) {
+    gon2(k, d); d[0] = 2; }
+işlev g4(k: K<tam32>, d: Dizi<tam32>) -> tam32 { değişken n = N { v: 1 }; değişken a = bak(k, &n, d); d[0] = 2; ver a; }
+işlev main() -> tam32 { ver 0; }

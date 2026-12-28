@@ -1,0 +1,11 @@
+// [D-1290] Özelliğin argüman sayısı `uygula`da tutmalı: T048 5, 6, 7
+yapı Q { v: tam32; } yapı R { v: tam32; } yapı S { v: tam32; }
+özellik Cv<T> { işlev al(&kendin) -> tam32; }
+özellik D { işlev e(&kendin) -> tam32; }
+uygula Cv için Q { işlev al(&kendin) -> tam32 { ver kendin.v; } }
+uygula Cv<tam32, metin> için R { işlev al(&kendin) -> tam32 { ver kendin.v; } }
+uygula D<tam32> için R { işlev e(&kendin) -> tam32 { ver 1; } }
+uygula Cv<tam32> için S { işlev al(&kendin) -> tam32 { ver kendin.v; } }
+uygula D için S { işlev e(&kendin) -> tam32 { ver 1; } }
+işlev f<X: Cv>(x: X) -> tam32 { ver x.al(); }
+işlev main() -> tam32 { ver f(S { v: 42 }); }

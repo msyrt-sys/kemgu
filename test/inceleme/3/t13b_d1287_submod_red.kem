@@ -1,0 +1,14 @@
+// Test 13b: iç modül dıştaki adaşı yalnız kendi içinde gölgeler; görev başlatan dış modül yine L002 (t13'ün ret ikizi)
+kullan m_saf13;
+kullan m_sp13;
+modül dis {
+    modül m_sp13 {
+        genel işlev bos() -> tam32 { ver 0; }
+    }
+    modül m_saf13 { }
+}
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [21];
+    değişken t: tam32 = m_saf13::f(y, y);
+    ver t + m_sp13::f(y, y);
+}

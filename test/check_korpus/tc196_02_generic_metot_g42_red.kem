@@ -1,0 +1,5 @@
+// [D-1289] Generic `uygula` içinde kendi tip parametresi olan metot üretimde duruyordu, `--check` geçiyordu; somut `uygula`da geçerli: G42 3
+yapı K<T> { v: T; }
+uygula<T> K<T> { işlev al(&kendin) -> tam32 { ver 1; } işlev m<U>(&kendin, x: U) -> U { ver x; } }
+uygula K<tam32> { işlev n<U>(&kendin, x: U) -> U { ver x; } }
+işlev main() -> tam32 { değişken k: K<tam32> = K { v: 1 }; ver k.n(42); }

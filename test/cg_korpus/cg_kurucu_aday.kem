@@ -1,0 +1,31 @@
+// [D-1291] Literalin türüne uyan tek `uygula` seçilir · [D-1292] iç içe yarım `sonuç`un bilinen tarafı eşlenir
+yapı G<T> { v: T; }
+çeşit C<T> { A(T), B }
+uygula seçimlik<tam64> { işlev m(&kendin) -> tam64 { eşleş *kendin { değer(q) => { ver q; } hiç => { ver 7; } } } }
+uygula seçimlik<metin> { işlev m(&kendin) -> tam64 { ver 1; } }
+uygula seçimlik<kesirli32> { işlev m(&kendin) -> tam64 { eşleş *kendin { değer(q) => { eğer q == 1.5 { ver 2; } ver 8; } hiç => { ver 7; } } } }
+uygula Dizi<tam64> { işlev n(&kendin) -> tam64 { ver kendin[0] + kendin[1]; } }
+uygula Dizi<metin> { işlev n(&kendin) -> tam64 { ver 2; } }
+uygula G<tam64> { işlev n(&kendin) -> tam64 { ver kendin.v; } }
+uygula G<metin> { işlev n(&kendin) -> tam64 { ver 3; } }
+uygula C<tam64> { işlev n(&kendin) -> tam64 { eşleş *kendin { C::A(q) => { ver q; } C::B => { ver 7; } } } }
+uygula C<metin> { işlev n(&kendin) -> tam64 { ver 4; } }
+uygula<T, E> Dizi<sonuç<T, E>> { işlev m2(&kendin, y: T) -> T { eşleş kendin[0] { tamam(q) => { ver q; } hata(_) => { ver y; } } } }
+uygula<T, E> G<sonuç<T, E>> {
+    işlev m2(&kendin, y: T) -> T { eşleş kendin.v { tamam(q) => { ver q; } hata(_) => { ver y; } } }
+    işlev e2(&kendin, y: T, z: E) -> E { eşleş kendin.v { tamam(_) => { ver z; } hata(q) => { ver q; } } }
+}
+uygula<T, E> seçimlik<sonuç<T, E>> { işlev m3(&kendin, y: T) -> T { eşleş *kendin { değer(r) => { eşleş r { tamam(q) => { ver q; } hata(_) => { ver y; } } } hiç => { ver y; } } } }
+uygula<T, E> C<sonuç<T, E>> { işlev m4(&kendin, y: T) -> T { eşleş *kendin { C::A(r) => { eşleş r { tamam(q) => { ver q; } hata(_) => { ver y; } } } C::B => { ver y; } } } }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934634;
+    eğer (değer(41).m() != 41) veya (değer("a").m() != 1) veya (değer(x).m() != x) veya (değer(1.5).m() != 2) veya ((&değer(41)).m() != 41) { ver 1; }
+    eğer ([40, 1].n() != 41) veya (["a"].n() != 2) { ver 2; }
+    değişken g1 = G { v: 41 }.n() + G { v: "a" }.n(); eğer g1 != 44 { ver 3; }
+    eğer (C::A(41).n() != 41) veya (C::A("a").n() != 4) { ver 4; }
+    eğer ([hata(41)].m2(x) != x) veya ([tamam(5), hata("a")].m2(x) != 5) { ver 5; }
+    değişken g2 = G { v: hata(41) }.m2(x); eğer g2 != x { ver 6; }
+    değişken g3 = G { v: hata(x) }.e2("a", 1); eğer g3 != x { ver 7; }
+    eğer (değer(hata(41)).m3(x) != x) veya (C::A(hata(41)).m4(x) != x) { ver 8; }
+    ver 42;
+}
