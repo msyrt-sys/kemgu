@@ -58,7 +58,10 @@ def olc(d, x, gercek):
         (rc2, cik2, hata2), _, _ = kos(x, arg, d)
         if rc or rc2 or not cik or cik != cik2 or hata or (not gercek and cik != b"OK\n"):
             raise ValueError((yol, rc, rc2, cik[:100], hata[:100], hata2[:100]))
-        print(ad, etiket, *say(hata2), cpu, rss, cik.split()[0].decode(), sep="\t", flush=True)
+        v = say(hata2)
+        if v[3] != v[5]:
+            raise ValueError(("taban her aktarımda imza hazırlamalı", v))
+        print(ad, etiket, *v[:5], *v[-2:], cpu, rss, cik.split()[0].decode(), sep="\t", flush=True)
 
 
 if __name__ == "__main__":

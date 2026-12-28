@@ -15,3 +15,8 @@ en az 10 GiB iken başlatıldı. Yığın 64 MiB. Tam takım ve QEMU çalıştı
 - [x] B3 · 20.54 · Geçici kopyada arşiv, gövde ve yıldız açılımı.
   35 grafik ve 369 gerçek satırda ilk üç sayaç eşit. Üç dosyalı
   adaş örneğinde üç ayrıştırma. Karmaşık bağlam sınırları P130_01.md içinde.
+- [x] B4 · 21.10 · 35 grafikte ve 369 gerçek girdide hazırlık sayacı
+  eklendi. Önceki beş sayaçla satır satır eşleşti. 400 halkalı çağrılı
+  zincir 799 aktarım ve 400 hazırlık. Karmaşık alıcılarda ayrı kopya
+  gerektiği için sınırlama P130_01.md içinde. Arşiv ile imza değişikliği
+  aynı deneyde. Teslim kararı B5 ölçümüne bağlı.

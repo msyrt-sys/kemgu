@@ -5,6 +5,7 @@ from pathlib import Path
 
 AILE = ("zincir", "yelpaze", "elmas", "yıldız", "ortak", "büyük")
 SAYAC = ("kaynak_oku", "lex_et", "parse_program", "capraz_imza_tasi", "modul_yukle")
+HAZIRLIK = "imza_hazırlığı"
 YUKLE = "kullan_yukle_hepsi"
 
 
@@ -50,6 +51,12 @@ def kur(d, ir, hizli=False):
     for i, isim in enumerate((*SAYAC, YUKLE)):
         def ekle(m):
             govde = m[0]
+            if isim == "capraz_imza_tasi":
+                # İki gezinti art arda yapılır. İlkini bir hazırlık say.
+                desen = r"^  %\d+ = call i32 @itd_gez\("
+                if len(re.findall(desen, govde, re.M)) != 2:
+                    raise ValueError("yalın ve nitelikli imza geçişi bulunamadı")
+                govde = re.sub(desen, r"  call void @say130(i32 6)\n\g<0>", govde, count=1, flags=re.M)
             if isim == YUKLE:
                 govde, adet = re.subn(r"^  ret ", "  call void @say130(i32 -1)\n  ret ", govde, flags=re.M)
                 if not adet:
@@ -70,10 +77,10 @@ def kur(d, ir, hizli=False):
 
 
 def say(sonuc):
-    m = re.fullmatch(rb"M130((?: \d+){7})\n", sonuc)
+    m = re.fullmatch(rb"M130((?: \d+){8})\n", sonuc)
     if not m:
         raise ValueError(sonuc[:250])
     deger = list(map(int, m[1].split()))
-    if min(deger[:3]) < 1 or not 0 <= deger[-2] <= deger[-1]:
+    if min(deger[:3]) < 1 or deger[5] > deger[3] or not 0 <= deger[-2] <= deger[-1]:
         raise ValueError(deger)
     return deger
