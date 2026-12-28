@@ -321,8 +321,8 @@ def matris(tarif, dizin):
         "ELF sütunları olağan kullanıcı programını ve tahliyeli hizmeti kapsar. "
         "Özel derleyici ELF’inin ekleri başka programa tanım sağlamaz.", "",
         "İmzalar derleyici bildirimleridir. Konakta V yalnız simgenin varlığını gösterir. "
-        "C yetki ABI’si ve ELF bağlama sonrası izin listesi için "
-        "[C131-001 ve C131-003](../../otomasyon/chatgpt/codex131_bulgular.md) geçerlidir.", "",
+        "Yetki devri ve ELF bağlama sonrası izin listesi için "
+        "[C132-004 ve C132-003](../../otomasyon/chatgpt/codex132_bulgular.md) geçerlidir.", "",
         "## Çalışma zamanı", "", *tablo("Simge ve LLVM imzası")]
     for ad, d in satirlar.items():
         satirlar_md.append(satir(f"`{ad}` `{abi[ad]}`", d))
