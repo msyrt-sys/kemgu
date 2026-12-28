@@ -1,0 +1,190 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -34,6 +34,5 @@
+     t_sat: Dizi<tam32>;
+     t_sut: Dizi<tam32>;
+-    t_off: Dizi<tam32>;
+-    t_uz: Dizi<tam32>;
++    t_aralik: Dizi<tam64>;   // Alt 32 bit başlangıç, üst 32 bit uzunluk.
+     // Parser imleci
+     imlec: tam32;
+@@ -781,10 +780,12 @@
+
+ // ---- Token tablosuna ekle (lexer emit sink) ----
++işlev tok_aralik(o: tam32, u: tam32) -> tam64 {
++    ver ((u olarak tam64) << 32) | ((o olarak tam64) & 4294967295);
++}
+ işlev tok_ekle(p: &değişken Ayr, ad: metin, satir: tam32, sutun: tam32, offset: tam32, uzunluk: tam32) -> tam32 {
+     dizi_ekle(p.t_ad, ad);
+     dizi_ekle(p.t_sat, satir);
+     dizi_ekle(p.t_sut, sutun);
+-    dizi_ekle(p.t_off, offset);
+-    dizi_ekle(p.t_uz, uzunluk);
++    dizi_ekle(p.t_aralik, tok_aralik(offset, uzunluk));
+     ver 0;
+ }
+@@ -973,5 +974,5 @@
+         değişken n: tam32 = dizi_boyut(p.ph_kod);
+         parse_hata_konum(p, dizi_al(p.lh_kod, p.lh_i), dizi_al(p.t_sat, t), dizi_al(p.t_sut, t));
+-        değişken o: tam32 = dizi_al(p.t_off, t);
++        değişken o: tam32 = (dizi_al(p.t_aralik, t) olarak tam32);
+         eğer (dizi_boyut(p.ph_kod) > n) ve (kb(p.kbayt, o) == 192) ve (kb(p.kbayt, o + 1) == 128) {
+             dizi_ekle(p.ek_i, n); dizi_ekle(p.ek_ad, "NUL bayti (dosya bozuk ya da UTF-8 metin degil)");
+@@ -1219,5 +1220,5 @@
+     değişken uz: tam32 = metin_uzunluk(p.kaynak);
+     p.kbayt = metin_baytlari(p.kaynak);   // [H0]
+-    // [H0] Sözcük tablosuna yer BAŞTAN ayrılır. Beş koşut dizi aynı bölgede dönüşümlü büyüdüğü için
++    // [H0] Sözcük tablosuna yer BAŞTAN ayrılır. Dört koşut dizi aynı bölgede dönüşümlü büyüdüğü için
+     // `kdl_bolge_uzat` hiç yerinde uzatamaz; her ikiye katlama eski tamponu bölge kapanana dek çöp bırakıyordu.
+     // Ölçülen yoğunluk ~4,5 bayt/sözcük; tahmin aşılırsa dizi yine kendisi büyür (yalnız başarım, davranış değil).
+@@ -1226,6 +1227,5 @@
+     dizi_kapasite_ayarla(p.t_sat, tk);
+     dizi_kapasite_ayarla(p.t_sut, tk);
+-    dizi_kapasite_ayarla(p.t_off, tk);
+-    dizi_kapasite_ayarla(p.t_uz, tk);
++    dizi_kapasite_ayarla(p.t_aralik, tk);
+     değişken kaynak: Dizi<tam8> = p.kbayt;
+     değişken pos: tam32 = 0;
+@@ -1244,6 +1244,7 @@
+         değişken trivia: mantıksal = doğru;
+         iken trivia {
+-            eğer (pos < uz) ve bosluk_mu(kb(kaynak, pos)) {
+-                eğer satir_sonu_mu(kaynak, pos) { satir = satir + 1; sutun = 1; }
++            değişken ilk = kb(kaynak, pos);
++            eğer (pos < uz) ve bosluk_mu(ilk) {
++                eğer (ilk == 10) veya ((ilk == 13) ve (kb(kaynak, pos + 1) != 10)) { satir = satir + 1; sutun = 1; }
+                 değilse { sutun = sutun + 1; }
+                 pos = pos + 1;
+@@ -1702,5 +1703,5 @@
+ işlev lex_i(p: &değişken Ayr, i: tam32) -> metin {
+     eğer i >= dizi_boyut(p.t_ad) { ver ""; }
+-    ver metin_baytlardan(p.kbayt, dizi_al(p.t_off, i), dizi_al(p.t_uz, i));
++    ver metin_baytlardan(p.kbayt, (dizi_al(p.t_aralik, i) olarak tam32), ((dizi_al(p.t_aralik, i) >> 32) olarak tam32));
+ }
+ işlev simdiki(p: &değişken Ayr) -> metin {
+@@ -2341,6 +2342,6 @@
+     }
+     eğer metin_esit(t, "METIN") veya metin_esit(t, "HAM_METIN") {
+-        değişken off: tam32 = dizi_al(p.t_off, p.imlec);
+-        değişken ln: tam32 = dizi_al(p.t_uz, p.imlec);
++        değişken off: tam32 = (dizi_al(p.t_aralik, p.imlec) olarak tam32);
++        değişken ln: tam32 = ((dizi_al(p.t_aralik, p.imlec) >> 32) olarak tam32);
+         değişken onl: tam32 = 1;
+         değişken icuz: tam32 = ln - 2;
+@@ -2357,6 +2358,6 @@
+     }
+     eğer metin_esit(t, "KARAKTER") {
+-        değişken off: tam32 = dizi_al(p.t_off, p.imlec);
+-        değişken ln: tam32 = dizi_al(p.t_uz, p.imlec);
++        değişken off: tam32 = (dizi_al(p.t_aralik, p.imlec) olarak tam32);
++        değişken ln: tam32 = ((dizi_al(p.t_aralik, p.imlec) >> 32) olarak tam32);
+         değişken kp: tam32 = 0;
+         eğer ln >= 3 { kp = kb(p.kbayt, off + 1); }
+@@ -4725,9 +4726,14 @@
+ }
+ işlev kh_ara(anahtar: Dizi<metin>, tablo: Dizi<tam32>, kap: tam32, ad: metin) -> tam32 {
+-    değişken j: tam32 = (fh_ozet(ad) % (kap olarak tam64)) olarak tam32;
+-    iken dizi_al(tablo, j) != 0 {
+-        değişken k: tam32 = dizi_al(tablo, j) - 1;
++    eğer dizi_boyut(anahtar) == 0 { ver 0 - 1; }
++    değişken ozet = fh_ozet(ad);
++    değişken j: tam32 = (ozet olarak tam32) & (kap - 1);
++    eğer (kap & (kap - 1)) != 0 { j = (ozet % (kap olarak tam64)) olarak tam32; }
++    değişken hucre = dizi_al(tablo, j);
++    iken hucre != 0 {
++        değişken k: tam32 = hucre - 1;
+         eğer metin_esit(dizi_al(anahtar, k), ad) { ver k; }
+         j = j + 1; eğer j >= kap { j = 0; }
++        hucre = dizi_al(tablo, j);
+     }
+     ver 0 - 1;
+@@ -4736,5 +4742,5 @@
+     değişken kap: tam32 = 64;
+     iken kap < n * 4 + 64 { kap = kap * 2; }
+-    değişken t: Dizi<tam32> = [];
++    değişken t: Dizi<tam32> = dizi_olustur(kap);
+     değişken z: tam32 = 0;
+     iken z < kap { dizi_ekle(t, 0); z = z + 1; }
+@@ -35328,5 +35334,5 @@
+     eğer (dizi_boyut(p.lh_tok) > 0) veya (ith_degisen(&değişken p.ith) == yanlış) { ver 0; }
+     değişken na: Dizi<metin> = []; değişken ns: Dizi<tam32> = []; değişken nu: Dizi<tam32> = [];
+-    değişken no: Dizi<tam32> = []; değişken nz: Dizi<tam32> = [];
++    değişken no: Dizi<tam64> = [];
+     değişken i: tam32 = 0;
+     iken i < dizi_boyut(p.t_ad) {
+@@ -35334,5 +35340,5 @@
+         eğer k < 0 {
+             dizi_ekle(na, dizi_al(p.t_ad, i)); dizi_ekle(ns, dizi_al(p.t_sat, i)); dizi_ekle(nu, dizi_al(p.t_sut, i));
+-            dizi_ekle(no, dizi_al(p.t_off, i)); dizi_ekle(nz, dizi_al(p.t_uz, i));
++            dizi_ekle(no, dizi_al(p.t_aralik, i));
+             i = i + 1;
+         } değilse {
+@@ -35341,6 +35347,6 @@
+             iken j < dizi_boyut(a) {
+                 değişken t: metin = dizi_al(a, j);
+-                eğer j > 0 { t = "::"; dizi_ekle(na, "CIFT_IKI_NOKTA"); yol_sozcugu_ekle(p, t, ns, nu, no, nz, i); t = dizi_al(a, j); }
+-                dizi_ekle(na, "TANIMLAYICI"); yol_sozcugu_ekle(p, t, ns, nu, no, nz, i);
++                eğer j > 0 { t = "::"; dizi_ekle(na, "CIFT_IKI_NOKTA"); yol_sozcugu_ekle(p, t, ns, nu, no, i); t = dizi_al(a, j); }
++                dizi_ekle(na, "TANIMLAYICI"); yol_sozcugu_ekle(p, t, ns, nu, no, i);
+                 j = j + 1;
+             }
+@@ -35348,10 +35354,10 @@
+         }
+     }
+-    p.t_ad = na; p.t_sat = ns; p.t_sut = nu; p.t_off = no; p.t_uz = nz;
+-    ver 0;
+-}
+-işlev yol_sozcugu_ekle(p: &değişken Ayr, t: metin, ns: Dizi<tam32>, nu: Dizi<tam32>, no: Dizi<tam32>, nz: Dizi<tam32>, i: tam32) -> tam32 {
++    p.t_ad = na; p.t_sat = ns; p.t_sut = nu; p.t_aralik = no;
++    ver 0;
++}
++işlev yol_sozcugu_ekle(p: &değişken Ayr, t: metin, ns: Dizi<tam32>, nu: Dizi<tam32>, no: Dizi<tam64>, i: tam32) -> tam32 {
+     dizi_ekle(ns, dizi_al(p.t_sat, i)); dizi_ekle(nu, dizi_al(p.t_sut, i));
+-    dizi_ekle(no, dizi_boyut(p.kbayt)); dizi_ekle(nz, metin_uzunluk(t));
++    dizi_ekle(no, tok_aralik(dizi_boyut(p.kbayt), metin_uzunluk(t)));
+     değişken b: Dizi<tam8> = metin_baytlari(t);
+     değişken k: tam32 = 0;
+@@ -35372,8 +35378,8 @@
+         eğer k < 0 { i = i + 1; }
+         değilse {
+-            dizi_ekle(l, metin_baytlardan(q.kbayt, son, dizi_al(q.t_off, i) - son));
++            dizi_ekle(l, metin_baytlardan(q.kbayt, son, (dizi_al(q.t_aralik, i) olarak tam32) - son));
+             dizi_ekle(l, yol_yeni(&değişken q, i, k));
+             i = i + yol_sozcuk(dizi_al(ith.yaz, k));
+-            son = dizi_al(q.t_off, i - 1) + dizi_al(q.t_uz, i - 1);
++            son = (dizi_al(q.t_aralik, i - 1) olarak tam32) + ((dizi_al(q.t_aralik, i - 1) >> 32) olarak tam32);
+         }
+     }
+@@ -36650,5 +36656,5 @@
+     ver Ayr {
+         kaynak: kaynak, lh_tok: [], lh_kod: [], lh_i: 0, kbayt: [],
+-        t_ad: [], t_sat: [], t_sut: [], t_off: [], t_uz: [],
++        t_ad: [], t_sat: [], t_sut: [], t_aralik: [],
+         imlec: 0,
+         a_ad: [], a_tk: [], a_deg: [], a_sat: [], a_sut: [], a_cb: [], a_cs: [], cocuk: [],
+@@ -36697,6 +36703,6 @@
+         yaz_tam(dizi_al(p.t_sat, i)); yb(9);
+         yaz_tam(dizi_al(p.t_sut, i)); yb(9);
+-        yaz_tam(dizi_al(p.t_off, i)); yb(9);
+-        yaz_tam(dizi_al(p.t_uz, i));  yb(10);
++        yaz_tam((dizi_al(p.t_aralik, i) olarak tam32)); yb(9);
++        yaz_tam(((dizi_al(p.t_aralik, i) >> 32) olarak tam32));  yb(10);
+         i = i + 1;
+     }
+@@ -37697,7 +37703,7 @@
+     iken i < dizi_boyut(p.t_ad) {
+         değişken t: tam32 = ls_belirtec_turu(dizi_al(p.t_ad, i));
+-        değişken b: tam32 = dizi_al(p.t_off, i);
++        değişken b: tam32 = (dizi_al(p.t_aralik, i) olarak tam32);
+         değişken u: tam32 = 0;
+-        eğer t >= 0 { u = ls_utf16(d.b, b, b + dizi_al(p.t_uz, i)); }
++        eğer t >= 0 { u = ls_utf16(d.b, b, b + ((dizi_al(p.t_aralik, i) >> 32) olarak tam32)); }
+         eğer u > 0 {
+             değişken s: tam32 = dizi_al(p.t_sat, i) - 1;
+@@ -37751,5 +37757,5 @@
+     değişken p: Ayr = ayr_olustur(ad);
+     lex_et(&değişken p);
+-    ver (dizi_boyut(p.t_ad) == 2) ve metin_esit(dizi_al(p.t_ad, 0), "TANIMLAYICI") ve (dizi_al(p.t_uz, 0) == metin_uzunluk(ad));
++    ver (dizi_boyut(p.t_ad) == 2) ve metin_esit(dizi_al(p.t_ad, 0), "TANIMLAYICI") ve (((dizi_al(p.t_aralik, 0) >> 32) olarak tam32) == metin_uzunluk(ad));
+ }
+ işlev ls_red(y: &değişken LsY, m: metin) -> tam32 {

@@ -1,0 +1,5 @@
+tests/drivers/mk/121-oneri.mk	calistir_oneri121 calistir_kapi_kayit
+docs/drivers/codex121/*	calistir_oneri121 calistir_belge_baglari
+docs/drivers/codex121_*	calistir_belge_baglari
+tools/derleme/*121.py	calistir_oneri121
+tools/derleme/tekrar121.sh	calistir_oneri121

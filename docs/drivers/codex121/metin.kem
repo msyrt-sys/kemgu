@@ -1,0 +1,45 @@
+// Sabit genişlikli işlem günlüğü. Önceki günlüğü tutan ad aynı kalmalı.
+yapı Gunluk { cikti: metin; }
+işlev alan(n: tam32, x: metin) -> metin {
+    değişken y = Gunluk { cikti: "ilk" };
+    değişken eski = y.cikti;
+    değişken i: tam32 = 0;
+    iken i < n { y.cikti = metin_birlestir(y.cikti, x); i = i + 1; }
+    eğer metin_esit(eski, "ilk") == yanlış { ver "bozuk"; }
+    ver y.cikti;
+}
+işlev goz(n: tam32, x: metin) -> metin {
+    değişken a: Dizi<metin> = ["ilk"];
+    değişken i: tam32 = 0;
+    iken i < n { a[0] = metin_birlestir(a[0], x); i = i + 1; }
+    ver a[0];
+}
+işlev yakalanan(n: tam32, x: metin) -> metin {
+    değişken s: metin = "ilk";
+    değişken oku = || s;
+    değişken i: tam32 = 0;
+    iken i < n { s = metin_birlestir(s, x); i = i + 1; }
+    eğer metin_esit(oku(), "ilk") == yanlış { ver "bozuk"; }
+    ver s;
+}
+işlev anlik() -> metin {
+    değişken y = Gunluk { cikti: "" };
+    değişken eski: metin = "";
+    değişken i: tam32 = 0;
+    iken i < 25 {
+        eğer i == 12 { eski = y.cikti; }
+        y.cikti = metin_birlestir(y.cikti, "a");
+        i = i + 1;
+    }
+    ver eski;
+}
+işlev main() -> tam32 {
+    değişken n: tam32 = 2048;
+    eğer arg_sayi() > 1 { n = 8192; }
+    değişken satir = " OK ";
+    değişken m = alan(n, satir);
+    eğer arg_sayi() > 2 { yazdir(alan(0, satir)); yazdir(alan(1, satir)); yazdir(anlik()); }
+    yazdir_tam(metin_uzunluk(m));
+    yazdir(metin_kes(m, metin_uzunluk(m) - 4, 4));
+    ver 0;
+}

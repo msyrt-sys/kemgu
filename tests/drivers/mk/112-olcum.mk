@@ -21,3 +21,4 @@ lint112:
 endif
 
 include tests/drivers/mk/116-kabuk.mk
+include tests/drivers/mk/121-oneri.mk

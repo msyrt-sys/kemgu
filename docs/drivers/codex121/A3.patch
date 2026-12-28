@@ -1,0 +1,13 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -11197,4 +11197,10 @@
+         ver ar_goz(p, th_cocuk(p, v, 0), i) ve ar_goz(p, th_cocuk(p, v, 1), i);
+     }
++    eğer ar_dugum(p, v, TK_IKILI, 2) ve metin_esit(dizi_al(p.a_deg, v), "*") {
++        değişken sol = th_cocuk(p, v, 0);
++        değişken sag = th_cocuk(p, v, 1);
++        ver ar_goz(p, sol, i) ve ar_ad(p, th_cocuk(p, sol, 0), dizi_al(p.a_deg, th_cocuk(p, h, 0)))
++            ve (ar_sayi(p, sag) veya ar_dugum(p, sag, TK_TAM, 0));
++    }
+     ver ar_sayi(p, v) veya ar_dugum(p, v, TK_TAM, 0);
+ }
