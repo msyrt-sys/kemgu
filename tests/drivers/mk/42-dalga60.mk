@@ -36,10 +36,8 @@ _dalga60-masa: $(X86_KAHIN_ON)
 
 .PHONY: dalga60-envanter
 test-dalga60: dalga60-envanter
-dalga60-envanter:
+dalga60-envanter: dalga59-envanter
 	@python3 -B tools/kapi/guvensiz.py --derleyici build/codegen
-	@python3 -B tests/drivers/tarayici/envanter.py
-	@python3 -B tests/drivers/tarayici/belge.py
 
 .PHONY: dalga60-olcum
 dalga60-olcum:
