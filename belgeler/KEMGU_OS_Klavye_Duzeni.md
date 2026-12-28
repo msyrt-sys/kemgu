@@ -87,22 +87,10 @@ Ctrl+C ön plan sürecini sonlandırır. Kabuk `^C` yazar ve komut almaya döner
 
 ## Uygulama kısayolları
 
-| Uygulama | Tuş | İşlem |
-|---|---|---|
-| Düzenleyici | Ctrl+F | İleri ara. Dosyanın sonunda arama başa döner. Terminal düzenleyicisinde Ctrl+B geriye doğru arar. |
-| Web görüntüleyici | Ctrl+L, Alt+Sol / Alt+Sağ | Adres çubuğu, geri ve ileri. |
-| Web görüntüleyici | Ctrl+F, Ctrl+S | Sayfada bul ve HTML içeriğini `/ev` dizinine kaydet. |
-| Web görüntüleyici | Ctrl+D, Ctrl+B, Ctrl+H | Yer imi ekle, yer imlerini aç veya ziyaret geçmişini göster. Oklarla seç, Enter ile aç, Esc ile listeyi kapat. |
-| Düzenleyici | Ctrl+I | Türkçe harfe duyarlı veya duyarsız karşılaştırmayı seç. |
-| Düzenleyici | Ctrl+H | Arananı ve yeni metni gir. 1 tek eşleşmeyi, 2 tümünü seçer. Masaüstünde Enter uygular, Esc iptal eder. Terminal düzenleyicisinde E ile onaylayabilirsin. |
-| Düzenleyici | Ctrl+G | Birden başlayan satır numarasına git. |
-| Masaüstü düzenleyicisi | Ctrl+L | Satır numaralarını göster veya gizle. |
-| Düzenleyici | Ctrl+Z / Ctrl+Y | Son 128 değişikliği geri al veya yinele. Yeni düzenleme, ileri geçmişi bırakır. |
-| Masaüstü düzenleyicisi | Alt+F4 | Pencereyi kapat. Kaydedilmemiş değişiklik varsa E kapatır, H veya Esc düzenlemeye döner. |
-| Bildirim geçmişi | Alt+F3, PgUp/PgDn, Home/End | Paneli aç, sayfa kaydır veya listenin başına ya da sonuna git. Esc paneli kapatır. |
-| Gezgin | F5 / F6 | Seçili dosyayı kopyala / taşı. Hedef aynı dizinde bir ad veya mutlak yol olabilir. |
-| Gezgin | F7 / Delete | Yeni dizin oluştur / seçili girdiyi onayla sil. |
-| Her ikisi | Escape | Açık giriş veya onay kutusunu iptal et. |
+[Masaüstü tuşları](KEMGU_OS_Kullanici_Kilavuzu.md#masaüstü) ile
+[kabuk programlarının tuşları](KEMGU_OS_Kullanici_Kilavuzu.md#kabuk-komut-başvurusu)
+ayrı bağlamlarda çalışır. Özellikle dosya yöneticisini nasıl açtığına
+[dikkat et](KEMGU_OS_Kullanici_Kilavuzu.md#masaüstünde-oturum-ve-çöp-kutusu).
 
 Arama, değiştirme ve hedef yolu alanları en çok 255 UTF-8 baytı alır. Alan dolduğunda Enter işlemi başlatmaz. Geri Sil ile bir karakter kaldırın veya Escape ile iptal edin.
 
