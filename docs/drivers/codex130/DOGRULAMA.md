@@ -54,3 +54,31 @@ Aynı girdiyi 8 MiB ile adaya verir. Altı grafik ve çağrılı zincirde
 N=400, `--checkdump` ile `--llvm` kiplerinde dönüş kodu ve iki
 çıktı akışı hem -O0 hem LTO için eşleşti. Derin yıldız açılımı ve her türlü modül
 çevrimi için aynı sınır ayrıca kanıtlanmadı.
+
+## C7 · Sayım kapısı
+
+`calistir_modulhiz130` geçici bir kopyaya yamayı uygular. Kaynakta
+zaten varsa ters uygulamanın mümkün olduğunu sınar. Yeni IR'a yalnız
+kopyada sayaç eklenir. Sekiz grafik N=16 ve 64 için sınanır.
+Okuma, sözcükleme ve ayrıştırma dosya sayısına, imza hazırlığı modül
+sayısına eşit olmalı. Aktarım en çok dosya sayısının iki katı,
+yükleme en çok kenar sayısının iki katı olabilir. Adaşlar ve hatalı
+dönüş ayrı sınanır. Geçme kararı süreye bağlı değildir.
+
+Her bozma, ayrı kopyada yeniden derlenip olumlu kapıyla aynı sınamalara
+girdi. Yanlış örnekte düşme, derlenememe veya sessiz geçme başarısızlıktır.
+
+| Devre dışı bırakılan yol | İlk kırılan örnek | Gözlem |
+|---|---|---|
+| Kaynağı bulma | Zincir 16 | 17 yerine 32 okuma |
+| Gövde ağacı | Zincir 16 | 17 yerine 33 ayrıştırma |
+| Alıcı kapsamı | Zincir 16 | 136 aktarım |
+| Geçişli dalı kesme | Çağrı 16 | 136 aktarım |
+| Hazır imza | Yıldız 16 | 17 yerine 33 hazırlık |
+| Yıldız ağacı | Yıldız 16 | 18 yerine 19 ayrıştırma |
+| Adaş kökün ağacı | Adaş | 3 yerine 4 ayrıştırma |
+| Tanı geçişinde ağaç | Hatalı dönüş | 5 yerine 6 ayrıştırma |
+
+Son kopya doğrudan 5,22 s, hazır bağımlılıklarla birleşik make
+çağrısında 8 MiB yığında 8,59 s sürdü. Ağ ve sanal makine gerekmedi.
+Sekiz bozma kısa takımın dışında ayrı olarak çalıştırılır.

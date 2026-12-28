@@ -43,3 +43,8 @@ en az 10 GiB iken başlatıldı. Yığın 64 MiB. Tam takım ve QEMU çalıştı
   ikinci IR ilkine eşit. ASan 1942 işlev, 368 modül × 3 kip, kabuk,
   normal ve sıfır eşikli grafikler temiz. Geçici kopyaya yeniden
   uygulanan yama ile denenen kaynak aynı.
+- [x] C7 · 22.06 · 8 grafik × 2 boy, adaş ve T020. 8/8 bozma doğru
+  örnekte kırmızı. Süre 64 MiB'de 5,22 s, 8 MiB'de make ile 8,59 s.
+  35 grafik ve 369 girdi sayımları son kopyayla birebir aynı. Kayıt,
+  kapsam, belge_baglari ve belge_kapisi geçti. Seçiciye göre toplu
+  test_secili yine QEMU içeriyor. Kapanışta konak kapıları çağrılacak.
