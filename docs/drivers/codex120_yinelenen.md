@@ -13,6 +13,7 @@
 ## Süre
 
 - [Servis kaydında](codex120_genis.tsv) Dalga 62'nin üç yaprağı 79,874 + 95,356 + 150,671 = 325,901 sn. Aynı 17 kipi yeniden koşan şemsiye 329,855 sn. Planın kaldırdığı ölçülmüş iş bu ikinci koşu. Şemsiyeyi çözmek için kalan make başlangıcı bu sayıya dahil. Bütün takımın yeni süresi ölçülmedi.
+- On RTC yaprağı 109,235 sn, yeniden on açılış yapan `calistir_bm_x86_rtc_stres` 78,479 sn sürdü. Bu ikinci iş ve Dalga 62 birlikte 408,334 sn tutuyor. İki şemsiyede de yeniden çağrı gerekmiyorsa `make -n` kalan konuk sayısını sıfır gösteriyor.
 - Tek make sürecinde 61 zaten 60’ı paylaşabiliyordu. Bu durumda eski dört envanter, dört belge ve üç güvensiz kullanım çağrısı 4,82 sn sürdü. Aynı makinede yeni üç komut toplam 1,62 sn sürdü. Kazanç bu örnekte 3,20 sn. İki sırada da dönüş kodu sıfır.
 - Dalga 43’te kısmen kırmızı ölçümlerin sürelerini toplayarak kazanç çıkarmadık. ARM ağ kapısı başka bir süreçte farklı imajlar da sınar. Onun ölçümüne, özel RTC stres sayısına ve farklı süreli yük deneylerine dokunulmadı.
 
