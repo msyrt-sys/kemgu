@@ -1,0 +1,51 @@
+// İki PCM kanalını birleştirip kazanç ve enerji hesaplar. İlk 65536 örnek bir bloktur.
+genel işlev temizle(a: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < n { a[i] = 0; i = i + 1; }
+    ver i;
+}
+genel işlev sabit_blok(a: Dizi<tam32>) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < 65536 { a[i] = 0; i = i + 1; }
+    ver i;
+}
+genel işlev karistir(a: Dizi<tam32>, b: Dizi<tam32>, c: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < n { a[i] = b[i] + c[i]; i = i + 1; }
+    ver i;
+}
+genel işlev kazanc(a: Dizi<tam32>, k: tam32, n: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < n { a[i] = a[i] * k; i = i + 1; }
+    ver i;
+}
+genel işlev kare(x: tam32) -> tam32 { ver x * x; }
+genel işlev enerji(a: Dizi<tam32>, b: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < n { a[i] = kare(b[i]); i = i + 1; }
+    ver i;
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<tam32> = [];
+    değişken b: Dizi<tam32> = [];
+    değişken c: Dizi<tam32> = [];
+    değişken i: tam32 = 0;
+    iken i < 65536 {
+        dizi_ekle(a, 0);
+        dizi_ekle(b, (i % 4096) - 2048);
+        dizi_ekle(c, (i % 1536) - 768);
+        i = i + 1;
+    }
+    değişken tur: tam32 = 0;
+    değişken ozet: tam64 = 0;
+    iken tur < 1024 {
+        sabit_blok(a);
+        karistir(a, b, c, 65536);
+        kazanc(a, 2, 65536);
+        enerji(a, a, 65536);
+        ozet = ozet + (a[tur * 61] olarak tam64);
+        tur = tur + 1;
+    }
+    yazdir_tam64(ozet);
+    ver 0;
+}

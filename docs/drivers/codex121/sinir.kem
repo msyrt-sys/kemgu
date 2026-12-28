@@ -1,0 +1,23 @@
+// ses.kem içindeki işlevleri küçük ve ortak tamponlarla da dene.
+kullan docs::drivers::codex121::ses::{temizle, karistir, kazanc, enerji};
+işlev main() -> tam32 {
+    değişken a: Dizi<tam32> = [2147483647];
+    değişken b: Dizi<tam32> = a;
+    temizle(a, 0);
+    yazdir_tam(a[0]);
+    karistir(a, a, b, 1);
+    yazdir_tam(b[0]);
+    kazanc(b, 3, 1);
+    enerji(a, a, 1);
+    yazdir_tam(a[0]);
+    değişken i: tam32 = 1;
+    iken i < 513 { dizi_ekle(a, i); i = i + 1; }
+    karistir(a, b, b, 513);
+    yazdir_tam(b[512]);
+    değişken c: Dizi<tam32> = [3, 6, 9];
+    eğer arg_sayi() == 2 { karistir(a, a, c, 513); }
+    eğer arg_sayi() == 3 { temizle(c, 4); }
+    eğer arg_sayi() == 4 { kazanc(c, 2, 4); }
+    eğer arg_sayi() == 5 { enerji(a, c, 4); }
+    ver 0;
+}

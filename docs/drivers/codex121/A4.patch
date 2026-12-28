@@ -1,0 +1,41 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -11078,4 +11078,24 @@
+     ver doğru;
+ }
++// Doğrudan çağrılan tek parametreli tam32 işlevi: ver x * x veya ver x * sabit.
++işlev ar_saf(p: &değişken Ayr, c: tam32) -> mantıksal {
++    eğer ar_dugum(p, c, TK_CAGRI, 2) == yanlış { ver yanlış; }
++    değişken h = th_cocuk(p, c, 0);
++    eğer ar_dugum(p, h, TK_TANIMLAYICI, 0) == yanlış { ver yanlış; }
++    değişken ad = dizi_al(p.a_deg, h);
++    eğer (cg_ara(p, ad) >= 0) veya (ust_duzey_tn(p, ad) >= 0) { ver yanlış; }
++    değişken f = fn_dugum_bul(p, cagri_hedef_coz(p, h));
++    eğer (f < 0) veya (ar_dugum(p, f, TK_ISLEV, 3) == yanlış) veya generic_dugum_mu(p, f) { ver yanlış; }
++    değişken x = th_cocuk(p, f, 0);
++    değişken b = th_cocuk(p, f, 2);
++    eğer (ar_dugum(p, x, TK_PARAMETRE, 1) ve ar_dugum(p, b, TK_BLOK, 1)) == yanlış { ver yanlış; }
++    eğer (metin_esit(dizi_al(p.a_deg, th_cocuk(p, x, 0)), "tam32") ve metin_esit(dizi_al(p.a_deg, th_cocuk(p, f, 1)), "tam32")) == yanlış { ver yanlış; }
++    değişken y = th_cocuk(p, b, 0);
++    eğer ar_dugum(p, y, TK_VER, 1) == yanlış { ver yanlış; }
++    değişken v = th_cocuk(p, y, 0);
++    eğer (ar_dugum(p, v, TK_IKILI, 2) ve metin_esit(dizi_al(p.a_deg, v), "*")) == yanlış { ver yanlış; }
++    değişken sag = th_cocuk(p, v, 1);
++    ver ar_ad(p, th_cocuk(p, v, 0), dizi_al(p.a_deg, x)) ve (ar_ad(p, sag, dizi_al(p.a_deg, x)) veya ar_dugum(p, sag, TK_TAM, 0));
++}
+ işlev gk_ifade(p: &değişken Ayr, n: tam32, yad: Dizi<metin>, d: Dizi<tam32>) -> mantıksal {   // yan etkisiz skaler ifade
+     değişken k: tam32 = dizi_al(p.a_tk, n);
+@@ -11119,4 +11139,7 @@
+         değişken h: tam32 = dizi_al(p.cocuk, cb);
+         eğer dizi_al(p.a_tk, h) != TK_TANIMLAYICI { ver yanlış; }
++        eğer (cs == 2) ve (gk_var(yad, dizi_al(p.a_deg, h)) == yanlış) ve ar_saf(p, n) {
++            ver gk_ifade(p, th_cocuk(p, n, 1), yad, d);
++        }
+         eğer metin_esit(dizi_al(p.a_deg, h), "dizi_boyut") ve (cs == 2) { ver gk_kok(p, dizi_al(p.cocuk, cb + 1)); }
+         eğer metin_esit(dizi_al(p.a_deg, h), "dizi_al") ve (cs == 3) {
+@@ -11203,4 +11226,5 @@
+             ve (ar_sayi(p, sag) veya ar_dugum(p, sag, TK_TAM, 0));
+     }
++    eğer ar_saf(p, v) { ver ar_goz(p, th_cocuk(p, v, 1), i); }
+     ver ar_sayi(p, v) veya ar_dugum(p, v, TK_TAM, 0);
+ }
