@@ -21,7 +21,7 @@ def kopyala(d, gruplar):
     for f in (KAYNAK, Path("selfhost/konak.kem")):
         shutil.copyfile(f, d / f)
     for grup in gruplar:
-        for i in range(1, {"N": 14, "B": 2, "C": 1}[grup] + 1):
+        for i in range(1, {"N": 14, "B": 3, "C": 1}[grup] + 1):
             yama = YAMA / f"{grup}126_{i:02}.patch"
             for sec in (["--check"], []):
                 subprocess.run(["git", "apply", *sec, "--directory=" + str(d), yama], check=True)

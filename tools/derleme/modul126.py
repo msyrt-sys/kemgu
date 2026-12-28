@@ -25,6 +25,16 @@ def ornekler():
                    "a": "kullan c;\n" + f.replace("1", "doğru"),
                    "b": g.replace("2", "doğru"), "c": f.replace("1", "doğru")}
 
+    for n in (1, 2, 8, 17):
+        yol = {f"m{i}": f"genel kullan m{i+1}::*;\n" for i in range(n)}
+        yol[f"m{n}"] = f
+        yol["ana"] = "kullan m0::*;\n" + ana.replace("0", "f()")
+        yield "yayım" + str(n), yol
+    for ad, b in [("sıra", f), ("bozuk", "genel işlev f( {"), ("çevrim", "genel kullan a::*;\n" + f)]:
+        yield "yıldız-" + ad, {"ana": "kullan b;\nkullan a;\n" + ana, "a": "genel kullan b::*;\n", "b": b}
+    yield "yıldız-elmas", {"ana": "kullan a;\nkullan b;\n" + ana,
+                           "a": "genel kullan c::*;\n", "b": "genel kullan c::*;\n", "c": f}
+
 
 def dene(yol, aday):
     for kip in ("--check", "--checkdump", "--llvm"):

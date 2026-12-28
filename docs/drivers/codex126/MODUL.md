@@ -21,20 +21,24 @@ gerekir. Arşiv süreç dışına yazılmaz.
 
 Aynı clang -O0 bağlantısı, 64 MiB yığın. Tablo tek koşuluk kullanıcı ve
 sistem CPU toplamını saniye, RSS'i KiB verir. Hız dizisindeki 41 çift bu
-ayrı deneye ait değildir. Ölçüm bozuk kayıt eklenmeden önce temiz girdilerde.
+ayrı deneye ait değildir. Ölçüm N ve B126_01–03 ile son kopyada yapıldı.
 
 | Girdi | Kip | CPU | RSS |
 |---|---|---:|---:|
-| zincir 400 | check | 4,708 → 3,655 | 33824 → 25792 |
-| zincir 400 | llvm | 4,656 → 4,303 | 34176 → 26400 |
-| yıldız 400 | check | 0,040 → 0,097 | 14720 → 15168 |
-| yıldız 400 | llvm | 0,062 → 0,083 | 14972 → 15800 |
-| x86 kabuk | check | 1,305 → 2,097 | 90464 → 101972 |
-| x86 kabuk | llvm | 2,351 → 3,075 | 121444 → 120696 |
+| zincir 400 | check | 3,267 → 1,844 | 33744 → 26268 |
+| zincir 400 | llvm | 1,807 → 1,759 | 34432 → 26940 |
+| yıldız 400 | check | 0,044 → 0,047 | 14760 → 15484 |
+| yıldız 400 | llvm | 0,032 → 0,056 | 15072 → 15936 |
+| x86 kabuk | check | 0,979 → 1,584 | 90256 → 101768 |
+| x86 kabuk | llvm | 3,151 → 2,018 | 121252 → 120736 |
+| 8 yeniden yayım | check | 0,0093 → 0,0095 | 14760 → 14760 |
+| 8 yeniden yayım | llvm | 0,0058 → 0,0107 | 14760 → 14760 |
 
-En yüksek oran 1,127. Yıldız ve kabuk yavaşladığı için bu öneri N
-dizisinden ayrıdır. Özellikle yayvan grafikte her gövde tüm arşivin
-başlıklarına bakıyor. Yükleme ve imza aktarma karesel kalıyor.
+En yüksek oran 1,128. Küçük örneklerde başlatıcı RSS alt sınırı olabilir.
+Önceki kopyada kabuk LLVM CPU 2,351 → 3,075 saniyeydi. Ölçümler
+değişken ve kabuk denetimi her iki koşuda da yavaşladı. B dizisi ayrı
+değerlendirilmeli. Her gövde arşivin bütün başlıklarına bakıyor.
+Yükleme ve imza aktarma karesel kalıyor.
 
 | İthal sayısı | modul_yukle, iki sürüm | parse_program, taban | parse_program, B |
 |---:|---:|---:|---:|
@@ -45,8 +49,20 @@ başlıklarına bakıyor. Yükleme ve imza aktarma karesel kalıyor.
 Sayaçlar --check için işlev girişine yazdir_hata konarak alındı.
 Son öneride --checkdump ile aynı sayılar, çevrim 3, eksik 2, bozuk 3,
 iki elmas 4'er, yıldız 2, adaş 3, sıralı tanılar 4. Her birinde ana dosya
-dahil gerçek dosya sayısı kadar ayrıştırma. Bu ölçüm iç içe yeniden dışa
-verilen yıldızları, arayüzleri ve yeniden adlandırma geçişini kapsamıyor.
+dahil gerçek dosya sayısı kadar ayrıştırma.
+B126_03 ana arşivden önce yıldızla istenen dosyayı ayrı saklar. Ana
+yüklemede gerçek yol dönüşümü gerekiyorsa bu kayıt kullanılmaz.
+Bozuk dosyanın da hatadan önce tanınmış üyeleri olabilir. Yalnız hata
+işaretiyle üç dosyada dört ayrıştırma oldu. Kısmi AST'yi ön okumaya
+saklayınca üçe düştü. Sıra, bozuk, çevrim ve elmas için sayılar 3, 3,
+3, 4. Yeniden yayımlı 1, 2, 8, 17 ara dosyada 5, 12, 250, 1955
+ayrıştırma 3, 4, 10, 19 oldu. Sonuncuda T002 değişmedi. 2107 arşiv
+açılışı var. Arşiv açma maliyeti hâlâ yüksek.
+
+Adaş iki tipli 11 dosyada 22 ayrıştırma ölçüldü. İlk geçiş çakışmayı
+buluyor, ikinci geçiş nitelikli adlarla baştan okuyor. Arayüzler ve
+farklı yol çözümlemeleri için dosya başına tek okuma güvencesi yok.
+
 LLVM üretimi denetimden sonra birleşik kaynağı ayrıca ayrıştırır.
 
 ## C126-001 · Dosya yığını
@@ -60,7 +76,7 @@ modul_kullanlari, ithal_yukle, modul_kullanlari, ithal_yukle ve 722.
 400'de yine düştü. İkinci iz ayr_olustur, modul_src_parca, modul_src_hepsi
 tekrarı ve llvm_on_coz. B126_02 denetimde bekleyen ithalleri, üretimde
 giriş ve çıkışları ayrı açık yığınlarla işler. 8 MiB'de son kopya 400'ü
-iki kipte geçti (26048 ve 26560 KiB). Üretimde çocuk önce yayılır.
+iki kipte geçti (25688 ve 26704 KiB). Üretimde çocuk önce yayılır.
 Denetimde kardeşlerin üyeleri alt ithallerden önce kaydedilebilir.
 Özel ad çakışmalarında daha geniş doğrulama gerekir.
 
