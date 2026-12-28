@@ -1,0 +1,45 @@
+// [D-1357] [D-1358] tc212_01'in geçerli ikizi: kap yerel, başvuru dışarıdan ya da tip kaçışa elvermiyor.
+yapı N { genel v: tam64; }
+yapı M { genel v: tam64; }
+yapı W { genel d: Dizi<&N>; genel r: &N; }
+yapı Ayar { genel x: tam64; genel ad: metin; }
+yapı Baglam { genel cikti: Dizi<&N>; genel ayar: &Ayar; }
+yapı WM { genel d: Dizi<&N>; genel r: &M; }
+yapı S { genel d: Dizi<tam64>; genel r: &N; genel f: işlev(tam64) -> tam64; }
+işlev ayni(d: Dizi<&N>) -> Dizi<&N> { ver d; }
+işlev koy(d: Dizi<&N>, r: &N) { dizi_ekle(d, r); }
+işlev icten(w: W) { dizi_ekle(w.d, w.r); }
+işlev icten_b(w: &W) { değişken e = w.d; dizi_ekle(e, w.r); }
+işlev bas(b: Baglam) { eğer b.ayar.x > 0 { dizi_ekle(b.cikti, b.cikti[0]); } }
+işlev oku_m(w: WM) -> tam64 { ver w.r.v + w.d[0].v; }
+işlev say(s: S) { dizi_ekle(s.d, (s.f)(s.r.v)); }
+işlev yerel(g: &N) -> tam64 {   // kap da başvuru da bu işlevin
+    değişken n = N { v: 5 };
+    değişken d: Dizi<&N> = [g];
+    koy(ayni(d), &n);
+    ayni(d)[0] = &n;
+    icten(W { d: d, r: &n });
+    değişken w = W { d: d, r: &n };
+    icten_b(&w);
+    ver d[0].v + d[1].v + d[2].v + d[3].v;   // 20
+}
+işlev gecir(d: Dizi<&N>, g: &N) { koy(ayni(d), g); icten(W { d: d, r: g }); }   // başvuru da dışarıdan
+işlev ayri(d: Dizi<&N>, t: Dizi<tam64>) -> tam64 {   // yerelin adresi veriliyor ama tipi kaba konamaz
+    değişken a = Ayar { x: 1, ad: "a" };
+    değişken m = M { v: 3 };
+    değişken n = N { v: 4 };
+    bas(Baglam { cikti: d, ayar: &a });
+    say(S { d: t, r: &n, f: |x: tam64| x + m.v });
+    ver oku_m(WM { d: d, r: &m });   // 3 + 2
+}
+işlev main() -> tam32 {
+    değişken g = N { v: 2 };
+    değişken d: Dizi<&N> = [&g];
+    değişken t: Dizi<tam64> = [];
+    değişken s: tam64 = yerel(&g);          // 20
+    gecir(d, &g);
+    s = s + ayri(d, t);                     // 25
+    için x: d { s = s + x.v; }              // 33
+    s = s + t[0] + 2;                       // 42
+    ver s olarak tam32;
+}

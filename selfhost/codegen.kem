@@ -34872,7 +34872,7 @@ işlev om_bagla(p: &değişken Ayr, i: tam32, v: tam32) -> tam32 {
 // Değerin değişkeni; başvuru taşıyamayan ve kap olmayan tipte −1.
 işlev om_deger(p: &değişken Ayr, e: tam32) -> tam32 {
     eğer p.om_var == yanlış { ver 0 - 1; }
-    değişken f: tam32 = om_ifade_bayrak(p, e);
+    değişken f: tam32 = om_lit_bayrak(p, e);   // [D-1358] `l = değer(W { d: d, r: &n })`: tipi `seçimlik<?>`, kabı içinde
     eğer f == 0 { ver 0 - 1; }
     değişken v: tam32 = om_yeni(p, 1000000);
     eğer (f % 2) == 1 { om_topla(p, e, v); }
@@ -35101,7 +35101,7 @@ işlev om_takma(p: &değişken Ayr, e: tam32, v: tam32) -> tam32 {
     }
     değişken i: tam32 = 0;
     eğer k == TK_CAGRI {
-        eğer (om_ifade_bayrak(p, e) & 6) == 0 { ver 0; }
+        eğer (om_lit_bayrak(p, e) & 6) == 0 { ver 0; }
         i = 1;
         değişken hd: tam32 = dizi_al(p.cocuk, cb);
         eğer (dizi_al(p.a_tk, hd) == TK_ERISIM) ve (dizi_al(p.a_cs, hd) > 0) { om_takma(p, dizi_al(p.cocuk, dizi_al(p.a_cb, hd)), v); }
@@ -35129,7 +35129,10 @@ işlev om_atama(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken v: tam32 = om_deger(p, deger);
     eğer v < 0 { ver 0; }
     değişken bi: tam32 = om_yol_kok(p, hedef);
-    eğer bi < 0 { ver 0; }
+    eğer bi < 0 {   // [D-1357] `ayni(d)[0] = &n`
+        için kb: om_kokler(p, hedef) { om_denetle_kap(p, v, kb, deger); om_akis(p, v, om_bag(p, kb), 0); }
+        ver 0;
+    }
     eğer dizi_al(p.a_tk, hedef) == TK_TANIMLAYICI { om_denetle(p, v, om_bag_sev(p, bi), 0 - 1, deger); }
     değilse { om_denetle_kap(p, v, bi, deger); }
     ver om_bagla(p, bi, v);
@@ -35221,6 +35224,7 @@ işlev om_cagri(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer p.om_var == yanlış { ver 0; }
     değişken cb: tam32 = dizi_al(p.a_cb, idx);
     değişken cs: tam32 = dizi_al(p.a_cs, idx);
+    om_ic_akis(p, idx);
     eğer cs < 2 { ver 0; }
     eğer om_yapici_mi(p, idx) { ver 0; }
     değişken hd: tam32 = dizi_al(p.cocuk, cb);
@@ -35273,9 +35277,203 @@ işlev om_kap_hedef(p: &değişken Ayr, ag: Dizi<tam32>, fl: Dizi<tam32>, j: tam
         }
         ver 0;
     }
-    değişken l: Dizi<tam32> = om_lit_ici(p, e);
+    değişken l: Dizi<tam32> = om_deger_ici(p, e);
     için c: l { eğer om_lit_kap(p, c) { om_kap_hedef(p, ag, fl, j, c, cz); } }
     ver 0;
+}
+// [D-1357] Kökü olmayan değerin içindekiler: literalin içi; çağrının alıcısı, argümanları ve (kapanışsa) kendisi; `f(d).a`, `f(d)[0]`da soyulan değer.
+// `koy(ayni(d), &n)`, `e = ayni(d); koy(e, &n)` gibidir: çağrı aldığı kabı döndürebilir (`om_takma`).
+işlev om_deger_ici(p: &değişken Ayr, e: tam32) -> Dizi<tam32> {
+    değişken k: tam32 = dizi_al(p.a_tk, e);
+    değişken cb: tam32 = dizi_al(p.a_cb, e);
+    değişken cs: tam32 = dizi_al(p.a_cs, e);
+    eğer ((k == TK_ERISIM) veya (k == TK_INDEKS) veya (k == TK_KULLAN_IFADE)) ve (cs > 0) { ver [dizi_al(p.cocuk, cb)]; }
+    eğer (k == TK_TEKLI) ve (cs > 0) { eğer metin_esit(dizi_al(p.a_deg, e), "deref*") { ver [dizi_al(p.cocuk, cb)]; } }
+    eğer (k != TK_CAGRI) veya om_yapici_mi(p, e) { ver om_lit_ici(p, e); }
+    değişken l: Dizi<tam32> = [];
+    değişken hd: tam32 = dizi_al(p.cocuk, cb);
+    eğer (dizi_al(p.a_tk, hd) == TK_ERISIM) ve (dizi_al(p.a_cs, hd) > 0) { dizi_ekle(l, dizi_al(p.cocuk, dizi_al(p.a_cb, hd))); }
+    değişken i: tam32 = 1;
+    iken i < cs { dizi_ekle(l, dizi_al(p.cocuk, cb + i)); i = i + 1; }
+    ver l;
+}
+işlev om_kokler(p: &değişken Ayr, e: tam32) -> Dizi<tam32> {   // `e`nin gösterebileceği kapların bağlamaları
+    değişken kb: tam32 = om_yol_kok(p, e);
+    eğer kb >= 0 { ver [kb]; }
+    değişken r: Dizi<tam32> = [];
+    için c: om_deger_ici(p, e) { eğer om_lit_kap(p, c) { için k: om_kokler(p, c) { dizi_ekle(r, k); } } }
+    ver r;
+}
+// ---- [D-1358] tek değerin içindeki akış: `icten(W { d: d, r: &n })`, gövdesi `dizi_ekle(w.d, w.r)` ----
+// `icten2(d, &n)`nin bir yapıda toplanmış biçimi. Çağrılanın gövdesine bakılmaz (karar modüllere bölününce değişmemeli); bildirilen parametre
+// TİPİ sorulur: içindeki bir kaba, aynı değerin başka yerindeki başvuru konabilir mi? `W { d: Dizi<&N>; r: &N; }` evet; `r: &M`, `W<A, B>`, `Dizi<&N>` hayır.
+yapı IcAk {
+    st: Dizi<metin>; sk: Dizi<tam32>;   // kaynak: başvuru ya da işlev değeri tipi, içinde durduğu kap (-1: yok)
+    kt: Dizi<metin>; ku: Dizi<tam32>;   // kap: öğe tipi, içinde durduğu kap
+    oz: mantıksal;                      // özyinelemeli tip: aynı kaptan birden çok olabilir
+}
+işlev ia_gez(p: &değişken Ayr, t: metin, k: tam32, yol: Dizi<metin>, a: &değişken IcAk) -> tam32 {
+    eğer metin_uzunluk(t) == 0 veya metin_baslar(t, "?") veya metin_baslar(t, "#") { dizi_ekle(a.st, "?"); dizi_ekle(a.sk, k); ver 0; }
+    eğer metin_baslar(t, "%") { dizi_ekle(a.st, t); dizi_ekle(a.sk, k); ver 0; }
+    eğer bilinen_skaler_mi(t) veya metin_baslar(t, "*") { ver 0; }
+    eğer metin_baslar(t, "işlev<") { dizi_ekle(a.st, "işlev"); dizi_ekle(a.sk, k); ver 0; }
+    değişken ic: Dizi<metin> = tam_argler(t);
+    değişken yk: tam32 = k;
+    değişken kap: mantıksal = metin_baslar(t, "Dizi<") veya metin_baslar(t, "kanal<") veya metin_baslar(t, "gönderen<");
+    eğer metin_baslar(t, "&") {
+        dizi_ekle(a.st, t); dizi_ekle(a.sk, k);
+        ic = [tam_soy(t)];
+        kap = metin_baslar(t, "&değişken ");
+    }
+    eğer kap { yk = dizi_boyut(a.kt); dizi_ekle(a.kt, dizi_al(ic, 0)); dizi_ekle(a.ku, k); }
+    değişken ad: metin = tam_ad(t);
+    eğer (metin_baslar(t, "&") == yanlış) ve (yapi_var_mi(p, ad) veya cesit_var_mi(p, ad)) {
+        eğer ay_metin_listede(yol, ad) { a.oz = doğru; ver 0; }
+        değişken yy: Dizi<metin> = [ad];
+        için y: yol { dizi_ekle(yy, y); }
+        değişken yi: tam32 = yapi_idx(p, ad);
+        değişken i: tam32 = 0;
+        eğer yi >= 0 {
+            iken i < dizi_al(p.yapi_acount, yi) { ia_gez(p, tam_alan(p, t, dizi_al(p.alan_ad, dizi_al(p.yapi_abase, yi) + i)), k, yy, a); i = i + 1; }
+        } değilse { için yn: cesit_yukleri(p, ad) { ia_gez(p, tam_cesit_ikame(p, ad, yn, ic), k, yy, a); } }
+        ver 0;
+    }
+    için x: ic { ia_gez(p, x, yk, yol, a); }
+    ver 0;
+}
+işlev ia_bak(p: &değişken Ayr, t: metin) -> IcAk {
+    değişken a: IcAk = IcAk { st: [], sk: [], kt: [], ku: [], oz: yanlış };
+    değişken yol: Dizi<metin> = [];
+    ia_gez(p, t, 0 - 1, yol, &değişken a);
+    ver a;
+}
+işlev ia_uyar(p: &değişken Ayr, s: metin, h: metin) -> mantıksal {   // `s` kaynağından `h` tipli kaynak elde edilir mi (`&W`den `&w.n`)
+    eğer metin_esit(s, h) veya metin_baslar(s, "?") veya metin_baslar(h, "?") { ver doğru; }
+    eğer (metin_baslar(s, "&") ve metin_baslar(h, "&")) == yanlış { ver yanlış; }
+    eğer metin_icerir(s, "?") veya metin_icerir(h, "?") { ver doğru; }
+    değişken yol: Dizi<metin> = [];
+    ver ia_degerde(p, tam_soy(s), tam_soy(h), yol);
+}
+işlev ia_degerde(p: &değişken Ayr, t: metin, h: metin, yol: Dizi<metin>) -> mantıksal {   // `t`nin kendi belleğinde `h` var mı (alanlar; başvurunun ötesi başka bellektir)
+    eğer metin_esit(t, h) { ver doğru; }
+    değişken yi: tam32 = yapi_idx(p, tam_ad(t));
+    eğer (yi < 0) veya ay_metin_listede(yol, tam_ad(t)) { ver yanlış; }
+    dizi_ekle(yol, tam_ad(t));
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.yapi_acount, yi) {
+        eğer ia_degerde(p, tam_alan(p, t, dizi_al(p.alan_ad, dizi_al(p.yapi_abase, yi) + i)), h, yol) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
+işlev ia_adres(p: &değişken Ayr, t: metin) -> mantıksal {   // `&w`nin (`w: t`) adresi ya da `&w.n`, `w`nin içindeki bir kaba konabilir mi
+    değişken s: metin = metin_birlestir("&", t);
+    için k: ia_bak(p, t).kt { için h: ia_bak(p, k).st { eğer ia_uyar(p, s, h) { ver doğru; } } }
+    ver yanlış;
+}
+işlev ia_icinde(a: &IcAk, k: tam32, kap: tam32) -> mantıksal {
+    değişken i: tam32 = k;
+    iken i >= 0 { eğer i == kap { ver doğru; } i = dizi_al(a.ku, i); }
+    ver yanlış;
+}
+işlev ia_var(p: &değişken Ayr, t: metin) -> mantıksal {
+    değişken a: IcAk = ia_bak(p, t);
+    değişken k: tam32 = 0;
+    iken k < dizi_boyut(a.kt) {
+        değişken e: IcAk = ia_bak(p, dizi_al(a.kt, k));
+        eğer (dizi_boyut(e.st) > 0) ve (a.oz veya (dizi_al(a.ku, k) >= 0)) { ver doğru; }
+        değişken i: tam32 = 0;
+        iken i < dizi_boyut(a.st) {
+            eğer ia_icinde(&a, dizi_al(a.sk, i), k) == yanlış { için h: e.st { eğer ia_uyar(p, dizi_al(a.st, i), h) { ver doğru; } } }
+            i = i + 1;
+        }
+        k = k + 1;
+    }
+    ver yanlış;
+}
+işlev ia_param_adlari(p: &değişken Ayr, tn: tam32, l: Dizi<metin>) -> tam32 {
+    eğer (dizi_al(p.a_tk, tn) == TK_TIP_BASIT) ve om_tip_paramli(p, tn) { dizi_ekle(l, dizi_al(p.a_deg, tn)); }
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, tn) { ia_param_adlari(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tn) + i), l); i = i + 1; }
+    ver 0;
+}
+işlev ia_param_tipi(p: &değişken Ayr, tn: tam32) -> metin {   // bildirilen tip; çağrılanın tip parametreleri opak (`%T`)
+    değişken ea: Dizi<metin> = p.ik_ad;
+    değişken et: Dizi<metin> = p.ik_tip;
+    değişken ya: Dizi<metin> = [];
+    ia_param_adlari(p, tn, ya);
+    değişken yt: Dizi<metin> = [];
+    için x: ya { dizi_ekle(yt, metin_birlestir("%", x)); }
+    p.ik_ad = ya;
+    p.ik_tip = yt;
+    değişken r: metin = tam_tip(p, tn);
+    p.ik_ad = ea;
+    p.ik_tip = et;
+    ver r;
+}
+işlev om_ic_akis(p: &değişken Ayr, idx: tam32) -> tam32 {
+    eğer om_yapici_mi(p, idx) { ver 0; }
+    değişken cb: tam32 = dizi_al(p.a_cb, idx);
+    değişken cs: tam32 = dizi_al(p.a_cs, idx);
+    değişken hd: tam32 = dizi_al(p.cocuk, cb);
+    değişken hk: tam32 = dizi_al(p.a_tk, hd);
+    değişken key: metin = "";
+    değişken ofs: tam32 = 0;
+    eğer hk == TK_TANIMLAYICI {
+        eğer yerel_var_mi(p, dizi_al(p.a_deg, hd)) == yanlış {
+            key = secili_imza_anahtari(p, dizi_al(p.a_deg, hd));
+            eğer fn_psay_bul(p, key) < 0 { ver 0; }                     // yerleşik: argümanını kendi içine koymaz
+            eğer fn_kullanici_idx(p, dizi_al(p.a_deg, hd)) < 0 { ver 0; }
+        }
+    } değilse eğer hk == TK_YOL { key = yol_imza_anahtari(p, hd); }
+    değilse eğer (hk == TK_ERISIM) ve (dizi_al(p.a_cs, hd) > 0) {
+        değişken al: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, hd));
+        key = metot_anahtari(p, al, dizi_al(p.a_deg, hd));
+        eğer metin_uzunluk(key) > 0 {
+            eğer metot_kendinli_mi(p, key) { ofs = 1; }
+            om_ic_deger(p, idx, al, 0 - 1, kref_sfn_mi(p, key) veya metot_dref_alici_mi(p, key));
+        }
+    }
+    değişken i: tam32 = 1;
+    iken i < cs {
+        değişken pn: tam32 = 0 - 1;
+        eğer metin_uzunluk(key) > 0 { eğer i - 1 + ofs < fn_psay_bul(p, key) { pn = fn_ptn_bul(p, key, i - 1 + ofs); } }
+        om_ic_deger(p, idx, dizi_al(p.cocuk, cb + i), pn, yanlış);
+        i = i + 1;
+    }
+    ver 0;
+}
+// `a`: çağrının argümanı ya da alıcısı; `pn`: bildirilen tipi (-1: bilinmiyor, değerin tipi sorulur); `adr`: alıcı adresiyle geçer (`&kendin`).
+işlev om_ic_deger(p: &değişken Ayr, idx: tam32, a: tam32, pn: tam32, adr: mantıksal) -> tam32 {
+    eğer (om_lit_bayrak(p, a) & 5) != 5 { ver 0; }
+    değişken t: metin = "";
+    eğer pn >= 0 { t = ia_param_tipi(p, pn); }
+    eğer pn < 0 { t = ia_deger_tipi(p, a); } değilse eğer om_cevirmez(p, idx) == yanlış {
+        değişken dt: metin = ia_deger_tipi(p, a);   // `T`nin sınırı ya da işlev değeri içini açabilir
+        eğer ia_var(p, t) == yanlış { t = dt; }
+    }
+    değişken x: tam32 = a;
+    değişken adres: mantıksal = adr;
+    iken (dizi_al(p.a_tk, x) == TK_TEKLI) ve metin_baslar(dizi_al(p.a_deg, x), "&") { x = dizi_al(p.cocuk, dizi_al(p.a_cb, x)); adres = doğru; }
+    değişken yalin: mantıksal = ia_var(p, tam_soy(t));
+    adres = adres ve ia_adres(p, tam_soy(t));   // `ic(&w)`, gövdesi `dizi_ekle(w.d, &w.n)`
+    eğer (yalin veya adres) == yanlış { ver 0; }
+    değişken kk: Dizi<tam32> = om_kokler(p, x);
+    eğer dizi_boyut(kk) == 0 { ver 0; }
+    değişken v: tam32 = om_yeni(p, 1000000);
+    om_topla(p, x, v);
+    eğer adres { om_adres(p, x, v); }
+    için kb: kk {
+        om_denetle_kap(p, v, kb, a);
+        dizi_yaz(p.om_cl, dizi_boyut(p.om_cl) - 1, 0 - 1);   // `om_coz`: aynı kap başka yerde bildirildiyse yinelenmez
+        om_akis(p, v, om_bag(p, kb), 0);
+    }
+    ver 0;
+}
+işlev ia_deger_tipi(p: &değişken Ayr, a: tam32) -> metin {
+    değişken t: metin = tam_ifade(p, a);
+    eğer metin_icerir(t, "#") veya metin_icerir(t, "?") { t = tam_dogal(p, a); }
+    ver t;
 }
 işlev om_lit_ici(p: &değişken Ayr, e: tam32) -> Dizi<tam32> {   // literalin (`[a]`, `S { x: a }`, `değer(a)`, `C::V(a)`, `&` altında da) içindeki değerler
     değişken l: Dizi<tam32> = [];
@@ -35348,16 +35546,25 @@ işlev om_coz(p: &değişken Ayr) -> tam32 {
             i = i + 1;
         }
     }
+    değişken bil: Dizi<tam32> = [];   // tanı almış kaplar
     i = 0;
-    iken i < dizi_boyut(p.om_cv) {
-        değişken sinir: tam32 = dizi_al(p.om_cl, i);
-        eğer dizi_al(p.om_ca, i) >= 0 { sinir = dizi_al(p.om_a, om_kok(p, dizi_al(p.om_ca, i))); }
-        değişken cq: tam32 = dizi_al(p.om_cq, i);
-        değişken cv: tam32 = om_kok(p, dizi_al(p.om_cv, i));
-        eğer (dizi_al(p.om_r, cv) > sinir) veya (dizi_al(p.om_e, cv) > sinir) veya ((cq > 0) ve (dizi_al(p.om_q, cv) >= cq)) { om_bildir(p, dizi_al(p.om_cn, i)); }
+    iken i < dizi_boyut(p.om_cv) * 2 {
+        eğer om_coz_bak(p, i % dizi_boyut(p.om_cv), i >= dizi_boyut(p.om_cv), bil) { om_bildir(p, dizi_al(p.om_cn, i % dizi_boyut(p.om_cv))); }
         i = i + 1;
     }
     ver 0;
+}
+işlev om_coz_bak(p: &değişken Ayr, i: tam32, ic: mantıksal, bil: Dizi<tam32>) -> mantıksal {   // `ic`: ikinci tur, tek değerin içindeki akışlar [D-1358]
+        değişken sinir: tam32 = dizi_al(p.om_cl, i);
+        eğer (sinir == 0 - 1) != ic { ver yanlış; }
+        değişken ka: tam32 = 0 - 1;
+        eğer dizi_al(p.om_ca, i) >= 0 { ka = om_kok(p, dizi_al(p.om_ca, i)); sinir = dizi_al(p.om_a, ka); }
+        eğer ic ve py_var(bil, ka) { ver yanlış; }
+        değişken cq: tam32 = dizi_al(p.om_cq, i);
+        değişken cv: tam32 = om_kok(p, dizi_al(p.om_cv, i));
+        değişken r: mantıksal = (dizi_al(p.om_r, cv) > sinir) veya (dizi_al(p.om_e, cv) > sinir) veya ((cq > 0) ve (dizi_al(p.om_q, cv) >= cq));
+        eğer r ve (ka >= 0) { dizi_ekle(bil, ka); }
+        ver r;
 }
 // Aynı satırda G005 (`ver || s`) varsa yinelenmez.
 işlev om_bildir(p: &değişken Ayr, n: tam32) -> tam32 {
