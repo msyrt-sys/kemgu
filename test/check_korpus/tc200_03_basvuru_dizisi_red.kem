@@ -1,0 +1,23 @@
+// [D-1307] `&[..]` literalinin öğeleri beklenen `&Dizi<T>`ye uymalı: tür T001, aralık T043. Bilinen tipli öğe uyarlanmaz.
+// T001 13, 14, 15, 16, 17, 20 (14 ve 15 T013 de) · T043 18, 19 · 21 geçerli
+yapı S { r: &Dizi<tam64>; }
+işlev al(x: &Dizi<tam64>) -> tam32 { ver 1; }
+işlev al8(x: &Dizi<dtam8>) -> tam32 { ver 1; }
+işlev alm(x: &Dizi<metin>) -> tam32 { ver 1; }
+işlev ald(x: &değişken Dizi<tam64>) -> tam32 { ver 1; }
+işlev als(x: &Dizi<seçimlik<metin>>) -> tam32 { ver 1; }
+işlev alt(x: &tam64) -> tam32 { ver 1; }
+işlev main() -> tam32 {
+    değişken n: tam32 = 1;
+    değişken p = &[42];
+    değişken a1 = al(p);
+    değişken a2 = al(&[n]);
+    değişken a3 = alm(&[1]);
+    değişken a4 = als(&[değer(1)]);
+    değişken a5 = ald(&[1]);
+    değişken a6 = al8(&[-1, 2]);
+    değişken a7 = al8(&[1, 256]);
+    değişken a8 = alt(&6);
+    değişken s = S { r: &[1, 2] }; değişken g: &Dizi<tam64> = &[3]; değişken m: tam64 = 1; değişken a9 = al(&[1, m]) + al8(&[255]);
+    ver 0;
+}

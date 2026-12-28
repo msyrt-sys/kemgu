@@ -19909,7 +19909,7 @@ işlev arite_arg_kontrol(p: &değişken Ayr, idx: tam32, fad: metin, cad: metin)
         // pas 2 `tip_belirle_beklenen(arg, param)`). Dizgi bağlamı + işlev türü kuralı için düğüm bağlamı.
         değişken pt_d: metin = fn_ptip_bul(p, fad, a - 1);
         değişken eski_db2: metin = p.dizi_bek;
-        eğer metin_baslar(pt_d, "Dizi<") { p.dizi_bek = dizi_ic_tip(pt_d); }
+        eğer metin_baslar(pt_d, "Dizi<") { p.dizi_bek = dizi_ic_tip(pt_d); } değilse { dizi_bek_kur(p, arg, pt_d); }
         p.dizi_bek_tn = dizi_eleman_tn(p, tf_param_tn(p, idx, tfg, fn_ptn_bul(p, fad, a - 1)));
         arg_bagla(p, arg, tf_param_tn(p, idx, tfg, fn_ptn_bul(p, fad, a - 1)));   // [D-861] E5c
         generic_arg_bagla(p, idx, fad, a - 1);
@@ -22515,7 +22515,10 @@ işlev ifade_tip_ic(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
         }
         // D-380: `&x` / `&değişken x` → referans tipi; `*r` → hedef tipi.
         eğer metin_esit(op, "&") veya metin_esit(op, "&degisken") {
-            değişken bt: metin = ifade_tip(p, operand, "?");
+            değişken obk: metin = "?";
+            // [D-1307] G357: `f(&[7])`, f(x: &Dizi<tam64>): literal öğeler `&`nin altında da beklenene uyar (üretici D-1288'den beri öyle kuruyor)
+            eğer (dizi_al(p.a_tk, operand) == TK_DIZI_OLUSTUR) ve metin_baslar(beklenen, "&Dizi<") { eğer kurucu_uyar_s(p, beklenen, operand) { obk = tam_soy(beklenen); } }
+            değişken bt: metin = ifade_tip(p, operand, obk);
             eğer (bilinen_tip_mi(bt) veya yapi_var_mi(p, bt)) == yanlış { ver "?"; }   // [D-998] `&k` (k: K) → &K
             eğer metin_baslar(bt, "tekkez<") veya lineer_yapi_mi(p, bt) { ver "?"; }   // L004: ifade hatalı (C TIP_HATA)
             eğer metin_esit(op, "&degisken") { ver metin_birlestir("&değişken ", bt); }
@@ -24563,14 +24566,6 @@ işlev lit_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
     değişken k: tam32 = dizi_al(p.a_tk, v);
     değişken cb: tam32 = dizi_al(p.a_cb, v);
     değişken i: tam32 = 0;
-    eğer (k == TK_TEKLI) ve metin_baslar(h, "&") {   // [D-1304] `f(&G { v: 1 })`, f(x: &G<metin>): sayı adres olarak okunuyordu
-        eğer metin_baslar(dizi_al(p.a_deg, v), "&") {
-            değişken gi: tam32 = dizi_al(p.cocuk, cb);
-            eğer yapici_mi(p, gi) { ver yapici_uyumsuz(p, tam_soy(h), gi); }
-            eğer (dizi_al(p.a_tk, gi) == TK_YAPI_OLUSTUR) veya (dizi_al(p.a_tk, gi) == TK_CAGRI) { ver lit_uyumsuz(p, tam_soy(h), gi); }
-        }
-        ver yanlış;
-    }
     eğer k == TK_DIZI_OLUSTUR {
         eğer metin_baslar(h, "Dizi<") == yanlış { ver doğru; }
         değişken e: metin = tam_ic(h, "Dizi");
@@ -31978,6 +31973,7 @@ işlev yerlesik_yuk_tipi(p: &değişken Ayr, c: tam32, ad: metin) -> metin {
 // [D-1022] `v` bir dizi literaliyse beklenen tam tipin (`Dizi<E>`) elemanını bağlam yapar; bilinmiyorsa bağlam değişmez.
 // Çağıran `p.dizi_bek`i saklayıp geri yükler.
 işlev dizi_bek_kur(p: &değişken Ayr, v: tam32, bek: metin) -> tam32 {
+    eğer (dizi_al(p.a_tk, v) == TK_TEKLI) ve metin_baslar(bek, "&") ve metin_baslar(dizi_al(p.a_deg, v), "&") { ver dizi_bek_kur(p, son_cocuk(p, v), tam_soy(bek)); }   // [D-1307] `&[m, 42]`
     eğer dizi_al(p.a_tk, v) != TK_DIZI_OLUSTUR { ver 0; }
     değişken e: metin = tam_ic(bek, "Dizi");
     değişken c: metin = e;
@@ -32820,7 +32816,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         m4_isaretle_yapi(p, deger, htn);   // [D-861] E5c
         eğer htn >= 0 { p.yapici_bek = tip_str(p, htn); }   // [D-959] `s = değer([..])`
         değişken eski_adb: metin = p.dizi_bek;
-        eğer dizi_al(p.a_tk, deger) == TK_DIZI_OLUSTUR { dizi_bek_kur(p, deger, tam_ifade(p, hedef)); }   // [D-1022]
+        eğer (dizi_al(p.a_tk, deger) == TK_DIZI_OLUSTUR) veya (dizi_al(p.a_tk, deger) == TK_TEKLI) { dizi_bek_kur(p, deger, tam_ifade(p, hedef)); }   // [D-1022]
         eğer (htn < 0) ve ((dizi_al(p.a_tk, deger) == TK_YAPI_OLUSTUR) veya (dizi_al(p.a_tk, deger) == TK_CAGRI)) { dizi_ekle(p.gyb_n, deger); dizi_ekle(p.gyb_t, tam_ifade(p, hedef)); }   // [D-1037] `z = K { v: "a" }`
         baglam_ver(p, deger, tam_ifade(p, hedef));
         kontrol_dugum(p, deger);
