@@ -27,3 +27,20 @@ seçme kararları korunur. Tip denetiminde açıklama ilgili tanının
 diziniyle taşınır. Modülden gelen ekler mevcut taşıma yolunu kullanır.
 Yedi noktalı virgül tanısı sırayla sabit, küresel değişken, içe aktarma,
 yerel değişken, dönüş, atama ve ifade deyimini adlandırır.
+
+## Biçim istisnaları
+
+- P020, P033, P100 için doğru yazımda özel harf gerekmiyor. İstisna
+  tam kod ve tam metin eşleşmesiyle test/tani136/muaf.tsv içinde tutulur.
+- T002 yakın ad önerisinde ikinci cümle ayrı satırda sorudur.
+  Adın kendisi kaynak programdan gelir. Örneğin kullanıcı değişkenine
+  “scope” adını verebilir. Bu sözlük istisnası sabit metne uygulanmaz.
+- T040 ayrıştırma hatasında son öğe satır numarasıdır.
+  L013'te son öğe sorunlu karakter veya NUL açıklamasıdır.
+  İkisine de sonradan nokta eklemek kopyalanan değeri belirsizleştirir.
+  Ters eğik çizginin kendisi hatalı girdi olarak gösterilebilir.
+
+Bu biçimler yalnız gerçek çıktının tümü bilinen kalıba uyarsa kabul
+edilir. Uzunluk kuralı her durumda uygulanır. Türkçe harf denetimi tek
+başına imla doğrulaması sağlamaz. Kapı ayrıca bilinen hatalı yazımları
+ve yabancı terimleri arar.
