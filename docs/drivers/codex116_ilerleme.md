@@ -30,3 +30,10 @@
 - 14.05 · `dalga45-masa-yardim` ve `dalga43-kilavuz` geçti. İkinci hedefte az önce aynı ağaçta geçen 13 ortak Dalga 43 önkoşulu GNU make `-o` ile yeniden çalıştırılmadı. `dalga42-kilavuz` ve türev denetimli `calistir_dalga28_kilavuz` çalıştı.
 - 14.05 · Seçili koşumda 4 vCPU’lu imajdan 12 saniyede ilk istem alınamadı. `calistir_arm_surec108` tek başına mevcut imajla 32,04 saniyede geçti. İki turda da 200 öksüz sonrası süreç ve soket sayısı sıfırdı.
 - 14.27 · `make -j1 test_secili TABAN=5e50d3b8` 19 kapının tümüyle geçti. Bu tekrar önceki seri istem ve yerel QEMU başlatma zaman aşımlarını da kapsıyor. Koşucu birim testi, makine belleğini doğru görebilmesi için ayrı konak sürecinde aynı hedefle çalıştı. Diğer seçili hedefler `SINIR=2G` ile seri çalıştı. Sürücü köprüsünde 322 birim testi ve ARM ağ kapısında 123 LLVM örneği doğrulandı.
+
+## D · Teslim
+
+- 14.36.46 · Üç saatlik bekleme sonunda [tablo](codex116_genis.tsv) 213 satır olarak alındı. [Bulgularda](codex116_bulgular.md) 207 yeşil ve altı kırmızı sonucun dağılımı ile kesite yetişmeyen 105 ad var. Yerel kopyanın baytları kesitle aynı.
+- 14.37 · `git merge entegre/113` (`e4c070e5`) ve ardından `git merge origin/main` (`d1728817`) uygulandı. İkinci hedef günceldi. Dalga 115’in süre bekleyişi ve derleyici değişiklikleri bütünleşme dalından geldi. Doğrudan değişiklikler `git diff --name-only e4c070e5` ile ayrıca kontrol edildi. Üretilen iki harita ve ham tablo ayrı commit’te.
+- 14.38 · `make -j1 calistir_kapi_kayit calistir_kapi_kapsam calistir_belge_baglari calistir_paylasim_denetimi` ve `make -j1 calistir_kapi_butcesi` geçti. 928 kapı kaydı, 246 QEMU bellek kaydı, sıfır paylaşım çakışması. Konak koşucu testlerinde 58 testten biri atlandı.
+- 14.53 · Birleşik kaynaklardan kurulan derleyici ve imajlarla `make -j1 calistir_kabuk_eslik116` geçti. ARM64 ve x86_64 için 152/152 komut eşit. Ardından `make -j1 calistir_uretilenler lint calistir_kapi_secici calistir_kapi_yuzey` geçti. 65 türev güncel. Tam takım çalıştırılmadı.
