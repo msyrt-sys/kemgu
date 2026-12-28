@@ -487,6 +487,12 @@ test/cg_korpus/cg_dizi_eleman_isaretsiz.kem	ae77f5c4b7d5c452969ed0c4dea5a8375be3
 test/cg_korpus/cg_dizi_eleman_isaretsiz.kem	=	bölge	-	-	-	{"dizi":"CGGGY","ortam":""}
 test/cg_korpus/cg_dizi_eleman_isaretsiz.kem	=	yapı	-	-	-	{"imza":["g:i32","main:i32","yap:ptr"],"volatile":0}
 test/cg_korpus/cg_dizi_eleman_isaretsiz.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_dizi_genislik.kem	66f64fb7cf6f6da5f6697a4a0cf635d766a1b33bc1781a4d8b8fc715672054ca	bölge	-	-	-	{"dizi":"GGGGGGYGYYYYGG","ortam":"B"}
+test/cg_korpus/cg_dizi_genislik.kem	=	yapı	-	-	-	{"imza":["alan:i64","bl:i32","de:i32","gyaz$i8:i32","k32:double","karisik:i32","lambda_0:i32","m.say:i64","main:i32","t16:i64","t32:i64","t64:i64","t8:i64","tersle$i16:i32","tersle$i64:i32","tersle$i8:i32","u32:i64","u8:i64"],"volatile":0}
+test/cg_korpus/cg_dizi_genislik.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_dizi_genislik_kapi.kem	3bc9465ef9ce641d7d8f5424b6245f30c1ecffce891b4b5fe24ad88f725bba46	bölge	-	-	-	{"dizi":"CCCG","ortam":""}
+test/cg_korpus/cg_dizi_genislik_kapi.kem	=	yapı	-	-	-	{"imza":["alan:i32","basvuru:i32","basvuru_ic:i32","cagri:i32","cagri_ifade:i32","degistir:i32","duz:ptr","golge:i32","ham:i32","ic_dizi:i32","icin:i32","main:i32","sapan:ptr","yapi:i32","yerel:i32"],"volatile":1}
+test/cg_korpus/cg_dizi_genislik_kapi.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_dizi_indeks_yaz_genislik.kem	38591ed24529bac56fb63163d0a8dbcab82dc221851929cb8bb653f8e72287a5	bölge	-	-	-	{"dizi":"YYYYYYYYYYYYYYYYYYYYYYYY","ortam":""}
 test/cg_korpus/cg_dizi_indeks_yaz_genislik.kem	=	yapı	-	-	-	{"imza":["g:ptr","main:i32","t48:i32","t54:i32","t55:i32","t56:i32","t57:i32","t80:i32","t81:i32","t82:i32","t83:i32","t84:i32","t85:i32","t86:i32","t87:i32","t88:i32","t89:i32","t90:i32","t91:i32"],"volatile":0}
 test/cg_korpus/cg_dizi_indeks_yaz_genislik.kem	=	çalışma	142	boş	[]	-
