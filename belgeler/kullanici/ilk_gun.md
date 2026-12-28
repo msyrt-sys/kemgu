@@ -29,7 +29,7 @@ ve masaüstünü kendiliğinden açan `kem_os_usb.img` dosyasını edin.
 Bu dosya belleğin tamamının kalıbıdır. Sende yoksa sistemi hazırlayan
 kişiden [küçük deneme kalıbını](../kurulum/qemu.md#i%CC%87majları-hazırla) iste.
 
-**Seçtiğin diskteki her şey silinir.** Belgelerini yedekle. Diğer taşınabilir
+__Seçtiğin diskteki her şey silinir.__ Belgelerini yedekle. Diğer taşınabilir
 diskleri çıkar. Hangi aygıtın USB belleğin olduğundan emin değilsen dur.
 
 1. Ubuntu’da Diskler uygulamasını aç. Belleği tak. Listede yeni beliren aygıtın modelini ve kapasitesini belleğinle karşılaştır.
@@ -50,14 +50,14 @@ ekranını görürsen her adımı **Enter** ile onayla. **F2** bir önceki adım
 
 1. “Dil” adımında Türkçeyi onayla. “Klavye düzeni” için Türkçe Q klavyede `tr-q`, Türkçe F klavyede `tr-f` yaz.
 2. “Saat dilimi” için Türkiye’de `+03:00` yaz.
-3. “İlk kullanıcı” sorulursa örneğin `ada` gibi bir hesap adı seç. İlk hesap yöneticidir. “Parola” alanına yalnız senin bildiğin uzun bir parola gir. Yazarken yıldızlar görünür. En az sekiz harf veya rakam kullan.
+3. “İlk kullanıcı” sorulursa örneğin `ada` gibi bir hesap adı seç. İlk hesap yöneticidir. “Parola” alanına yalnız senin bildiğin uzun bir parola gir. Yazarken yıldızlar görünür. Harf ve rakam kullanıyorsan en az sekiz karakter gir.
 4. “Ağ” adımında otomatik ayar için `dhcp` yaz. Sana bir adres verilmediyse “Güncelleme kaynağı” alanını boş bırak. “Ayarları onaylayın” ekranında seçimlerini kaydet.
 
 Sonraki açılışta “KEMGU Yerel Oturum” ekranında önce adını, sonra
 parolanı yaz. Masadan kalkarken **Super+L** ile kilitle. Super çoğu
 klavyede pencere logolu tuştur. **Ctrl+Alt+L** de çalışır.
 
-**Parolanı unuttuysan** önce klavye düzenine ve büyük harf ışığına bak.
+__Parolanı unuttuysan__ önce klavye düzenine ve büyük harf ışığına bak.
 Giriş ekranında parola sıfırlama yok. Yöneticinden yardım iste.
 Tek yönetici sensen verilerini kurtarmadan yeniden kurulum yapma.
 
@@ -65,12 +65,12 @@ Tek yönetici sensen verilerini kurtarmadan yeniden kurulum yapma.
 
 ## İnternete bağlanma
 
-**Yalnız kablolu bağlantı var.** Bu masaüstünde Wi-Fi ağı seçemezsin.
+__Yalnız kablolu bağlantı var.__ Bu masaüstünde Wi-Fi ağı seçemezsin.
 Ağ kablosunun bir ucunu bilgisayara, diğerini modemdeki ağ yuvasına tak.
 
 1. **Alt+F1** ile menüyü aç. Oklarla **Ayarlar** seçeneğine gel ve **Enter** tuşuna bas.
-2. **F1** ile ağ sayfasını aç. “DHCP uygula” satırını seç. Bu işlem modemden otomatik adres ister.
-3. “Bağlantıyı test et” satırını seç. “Ağ geçidi yanıt verdi” iletisi bilgisayarın modeme ulaşabildiğini gösterir.
+2. **F1** ile ağ sayfasını aç. “DHCP uygula” satırına tıkla. Bu işlem modemden otomatik adres ister.
+3. “Bağlantıyı test et” satırına tıkla. “Ağ geçidi yanıt verdi” iletisi bilgisayarın modeme ulaşabildiğini gösterir.
 4. Menüde **Okuyucu** varsa aç. **Ctrl+L** ile adres alanına geç, bildiğin bir sayfanın tam adresini yaz ve **Enter** tuşuna bas. Sayfanın geldiğini kontrol et.
 
 Modeme ulaşsan da internet kesik olabilir. Deneme bilgisayarının ağ
@@ -83,9 +83,9 @@ kartı yoksa çevrimdışı çalışabilirsin.
 Bir dosyanın adresindeki eğik çizgiler klasörleri birbirinden ayırır.
 Örneğin `/ev/ada/not.txt`, `ev` içindeki `ada` klasöründe duran bir nottur.
 
-- **Saklayacağın dosyalar** için kurulu bilgisayarda `/ev` altındaki kendi klasörünü kullan. Hesabın `ada` ise önce `/ev/ada` klasörünün varlığını kontrol et. Kayıtlar kapanıştan sonra kalır.
-- **Geçici işler** için `/ram` kullan. Bilgisayar kapanınca içeriği silinir. Deneme belleğinde veya ağdan açılan bilgisayarda `/ev` yazılabilir olmayabilir.
-- **Başka bir USB bellek** takınca **Dosyalar** penceresinde soldaki bölümlere bak. Örneğin `/diskler/usb0p2` ilk USB aygıtının ikinci bölümüdür. Numara değişebilir.
+- __Saklayacağın dosyalar__ için kurulu bilgisayarda `/ev` altındaki kendi klasörünü kullan. Hesabın `ada` ise önce `/ev/ada` klasörünün varlığını kontrol et. Kayıtlar kapanıştan sonra kalır.
+- __Geçici işler__ için `/ram` kullan. Bilgisayar kapanınca içeriği silinir. Deneme belleğinde veya ağdan açılan bilgisayarda `/ev` yazılabilir olmayabilir.
+- __Başka bir USB bellek__ takınca **Dosyalar** penceresinde soldaki bölümlere bak. Örneğin `/diskler/usb0p2` ilk USB aygıtının ikinci bölümüdür. Numara değişebilir.
 
 Bellekteki dosyaları kapat. Belleğin klasöründeyken **F3** tuşuna bas.
 “Güvenle çıkarıldı” iletisini bekle. Hata çıkarsa belleği takılı bırak.
@@ -113,7 +113,7 @@ Seçim yoksa **Ctrl+C** çalışan işi durdurabilir.
 
 ![Dosyalar penceresi](../../docs/drivers/codex100_dosyalar.png)
 
-Menüden **Dosyalar** aç. Oklarla bir klasör seçip **Enter** tuşuna bas.
+Menüden **Dosyalar** uygulamasını aç. Oklarla bir klasör seçip **Enter** tuşuna bas.
 **Backspace** bir üst klasöre döner. Yeni klasör için **F4** tuşuna bas.
 “Yeni klasör:” alanına adını yaz ve **Enter** ile bitir.
 
@@ -124,7 +124,7 @@ Başka klasöre kopyalıyorsan klasörü ve dosya adını birlikte yaz.
 
 Kurulu sistemde **Delete** çöpe taşıma onayı ister. **F7** ile çöpü aç,
 dosyayı seçip **F8** ile geri al. **F7** ile klasöre dön.
-**Deneme belleğinde silmeyi onaylarsan dosya doğrudan silinebilir.**
+__Deneme belleğinde silmeyi onaylarsan dosya doğrudan silinebilir.__
 
 <div style="break-before: page"></div>
 
@@ -132,7 +132,7 @@ dosyayı seçip **F8** ile geri al. **F7** ile klasöre dön.
 
 ![Düzenle penceresi](../../docs/drivers/codex100_duzenle.png)
 
-Menüden **Düzenle** aç ve notunu yaz. **Ctrl+S** tuşlarına bas.
+Menüden **Düzenle** uygulamasını aç ve notunu yaz. **Ctrl+S** tuşlarına bas.
 “Kaydet:” alanına tam adresi yaz. Örneğin kendi klasörün `/ev/ada`
 ise `/ev/ada/liste.txt` kullan. **Enter** tuşuna bas. Klasörü fareyle
 seçemezsin. Önceden oluşturulmuş bir klasör gerekir.
@@ -142,7 +142,7 @@ Notunu seçip **Enter** ile aç. İçeriği kontrol et.
 
 Açık belgeyi başka adla kaydetmek için **Ctrl+Shift+S** kullan.
 **Ctrl+Z** son değişikliği geri alır. Kapatırken “Kaydetmeden kapat? E/H”
-sorulursa **H** ile belgeye dönüp kaydet. **E** kaydedilmemiş değişiklikleri siler.
+sorulursa **H** ile belgeye dönüp kaydet. **E** ile kapatırsan son değişikliklerin kaybolur.
 
 <div style="break-before: page"></div>
 
@@ -166,7 +166,7 @@ hâlâ bağlı olduğunu kontrol et.
 
 ![Ayarlar penceresi](../../docs/drivers/codex100_ayarlar.png)
 
-Menüden **Ayarlar** aç. **F2** ile yazıyı büyüt. Harfler arka planda
+Menüden **Ayarlar** penceresini aç. **F2** ile yazıyı büyüt. Harfler arka planda
 kayboluyorsa **F3** ile temayı değiştir. “Karşıt tema F3” satırını
 gördüğünde yeni görünümü dene.
 
@@ -181,7 +181,7 @@ seçimlerini tekrar kullanabilirsin.
 
 ![Görev yöneticisi penceresi](../../docs/drivers/codex100_izleyici.png)
 
-Menüden **Görev yöneticisi** aç. Çalışan programları ve bellek kullanımını
+Menüden **Görev yöneticisi** penceresini aç. Çalışan programları ve bellek kullanımını
 burada görebilirsin. Yüksek bir sayı tek başına programın donduğunu göstermez.
 Pencerenin yanıt verip vermediğini kendin kontrol etmelisin.
 
@@ -197,7 +197,7 @@ Durdurduğun işte kaydetmediğin bilgiler kaybolabilir.
 Ses için alt çubukta ses göstergesi varsa üzerinde fare tekerleğini
 çevir. Sağ tık sesi kapatır veya geri açar. Bir ses dosyasını yeniden çal.
 
-**Ayarlar** içinde **F5** ekran parlaklığını değiştirir.
+**Ayarlar** içinde **F5** görüntüyü açar veya koyulaştırır.
 **F6** kullanılmayan ekranın ne zaman kararacağını değiştirir.
 Boyutu değiştirmek için ekran satırında oklarla seçim yap.
 **Enter** ile önizle. Görüntü iyiyse 15 saniye içinde tekrar **Enter**
@@ -221,7 +221,7 @@ yanlışsa yöneticinden saati ağ üzerinden eşitlemesini iste.
 Aşağıdaki iki yoldan birini kullan.
 
 - Bilgisayarın güç düğmesine kısa bas. “Kapatılsın mı? E/H” sorusu gelirse **E** ile onayla. “Belge kaydedilmedi. E/H” görürsen **H** ile vazgeçip belgeni kaydet.
-- Klavyeyle menüyü açıp **Kapat** seçeneğini seç. Bu yalnızca masaüstünden çıkar. “KABUK_HAZIR” gördüğünde yönetici hesabında `kapat` yazıp **Enter** tuşuna bas. Yönetici değilsen yardım iste.
+- Klavyeyle menüyü açıp **Kapat** satırında **Enter** tuşuna bas. Bu işlem masaüstünü kapatır. “KABUK_HAZIR” gördüğünde yönetici hesabında `kapat` yazıp **Enter** tuşuna bas. Yönetici değilsen yardım iste.
 
 Düğme ekranı karartıyorsa bir tuşla uyandır ve klavye yolunu kullan.
 Bilgisayar kapanana kadar belleği ve güç kablosunu yerinde bırak.
@@ -230,26 +230,26 @@ Bilgisayar kapanana kadar belleği ve güç kablosunu yerinde bırak.
 
 ## Sorun giderme
 
-**Ekran dondu.** Bir tuşa bas. **Alt+Tab** ile başka pencereye geçmeyi
+__Ekran dondu.__ Bir tuşa bas. **Alt+Tab** ile başka pencereye geçmeyi
 dene. Ekran boyutunu yeni değiştirdiysen geri dönüşü bekle.
 
-**İnternet yok.** “Bağlantı yok” görürsen kablonun iki ucunu kontrol et.
+__İnternet yok.__ “Bağlantı yok” görürsen kablonun iki ucunu kontrol et.
 [Ağ sınamasını](#i%CC%87nternete-bağlanma) tekrarla. Modem yanıt veriyorsa
 aynı ağı kullanan başka bir cihazda sayfanın açılıp açılmadığına bak.
 
-**Ses yok.** Hoparlörü aç, kablosunu ve sessiz ayarını kontrol et.
+__Ses yok.__ Hoparlörü aç, kablosunu ve sessiz ayarını kontrol et.
 Alt çubukta ses göstergesi yoksa bilgisayarın ses aygıtı desteklenmiyor olabilir.
 
-**Dosya kaydedilmiyor.** “Ad kullanımda. Ctrl+Shift+S” görürsen yeni bir ad ver.
+__Dosya kaydedilmiyor.__ “Ad kullanımda. Ctrl+Shift+S” görürsen yeni bir ad ver.
 “Dizini denetleyip kaydedin” görürsen klasörü önce oluştur.
 “Salt okunur. Ctrl+Shift+S” durumunda kendi klasörüne kaydet.
 Yer kalmadıysa belgeyi açık tutup başka bir yere kopya kaydet.
 
-**Bilgisayar kapanmıyor.** [Kapatma](#kapatma) adımlarında hangi ekranda
+__Bilgisayar kapanmıyor.__ [Kapatma](#kapatma) adımlarında hangi ekranda
 kaldığına bak. Bekleyen bir kayıt sorusu olabilir. Gücü aniden kesmek
 verilerini bozabilir. Yanıt alamıyorsan yardım iste.
 
-**Bir program yanıt vermiyor.** Önce açık bir soru kutusu olup olmadığına bak.
+__Bir program yanıt vermiyor.__ Önce açık bir soru kutusu olup olmadığına bak.
 Diğer pencereler çalışıyorsa [Görev yöneticisi](#görev-yöneticisi) sayfasını izle.
 
 [Başa dön](#başlarken) · [Teknik başvuru](../KEMGU_OS_Kullanici_Kilavuzu.md)
