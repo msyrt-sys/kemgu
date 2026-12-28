@@ -8926,8 +8926,11 @@ işlev lit_tipli_mi(p: &değişken Ayr, n: tam32) -> mantıksal {   // `42`, `[1
     değişken cb: tam32 = dizi_al(p.a_cb, n);
     değişken cs: tam32 = dizi_al(p.a_cs, n);
     eğer (k == TK_TEKLI) ve metin_baslar(dizi_al(p.a_deg, n), "&") { ver lit_tipli_mi(p, dizi_al(p.cocuk, cb)); }
-    eğer k == TK_DIZI_OLUSTUR { ver lit_tipli_mi(p, dizi_al(p.cocuk, cb + dizi_ornek_ogesi(p, n))); }
     değişken i: tam32 = 0;
+    eğer k == TK_DIZI_OLUSTUR {   // tek geçiş: örnek öğeyi bulup yeniden sormak iç içe dizide her düzeyi iki kez gezerdi (2^derinlik)
+        iken i < cs { eğer lit_tipli_mi(p, dizi_al(p.cocuk, cb + i)) == yanlış { ver yanlış; } i = i + 1; }
+        ver doğru;
+    }
     eğer k == TK_CAGRI {
         eğer kurucu_dugumu(p, n) != n { ver yanlış; }
         i = 1;
