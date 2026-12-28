@@ -460,3 +460,8 @@
 8/t31_l002_tsan_yaris.kem	ret	L002:20	
 c1/t01_alan_islevi_yaris.kem	ret	L002:13	
 c1/t02_islev_degeri_yaris.kem	ret	L002:13	
+11/onarim_kitaplik.kem	kabul	42	
+11/onarim_regex.kem	kabul	42	
+14/onarim_calisma.kem	kabul	42	
+14/p03_gorev_race.kem	kabul	0	
+14/tasan_bolge.kem	kabul	panik	

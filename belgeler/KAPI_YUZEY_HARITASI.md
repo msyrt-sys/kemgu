@@ -48,7 +48,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/arm64/rpi` | 48 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+42) |
 | `runtime/mimari/x86_64` | 193 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+187) |
 | `runtime/mimari/x86_64/kullanici` | 153 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+147) |
-| `selfhost` | 274 | abi_imza, ag104, ag105, ag_kosum, alan_uyari, altin_cikti (+268) |
+| `selfhost` | 273 | ag104, ag105, ag_kosum, alan_uyari, altin_cikti, altin_sonuc (+267) |
 | `stdlib` | 207 | ag104, ag105, ag_kosum, altin_sonuc, anotasyon, arm_ag_yalitim (+201) |
 | `stdlib/kripto` | 200 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+194) |
 | `stdlib/kripto/cekirdek` | 200 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+194) |
@@ -72,7 +72,8 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/eszamanli` | 2 | eszamanli_kosum, u045_tavan |
 | `test/gomulu_korpus` | 5 | altin_cikti, altin_sonuc, bozma_taramasi, modul_cifti, u045_tavan |
 | `test/gorev_rho` | 2 | gorev_rho, u045_tavan |
-| `test/inceleme/10` | 1 | inceleme |
+| `test/inceleme/11` | 1 | inceleme |
+| `test/inceleme/14` | 1 | inceleme |
 | `test/inceleme/2` | 1 | inceleme |
 | `test/inceleme/3` | 1 | inceleme |
 | `test/inceleme/4` | 1 | inceleme |
@@ -217,7 +218,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 363 | 0 |
+| test_tumu | 362 | 0 |
 | test_surucu_genis | 441 | 287 |
 | test_dayaniklilik | 41 | 10 |
 | Gerekçeli istisna | 94 | 2 |

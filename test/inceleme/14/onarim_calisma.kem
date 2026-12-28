@@ -1,0 +1,10 @@
+// [D-1325, D-1326] Geçersiz metin yazdırmak çökmez; taşan kesirli yazım 0; geçersiz tutamaçta boşaltma -1.
+işlev main() -> tam32 {
+    değişken s = dosya_oku("/olmayan/dosya");
+    yazdir(s);
+    yazdir(metin_birlestir("a", "b"));
+    eğer metin_kesirli("1e999") != 0.0 veya metin_kesirli("-1e999") != 0.0 { ver 1; }
+    eğer metin_kesirli("1e308") != 1.0e308 veya metin_kesirli("2.5") != 2.5 { ver 2; }
+    eğer dosya_yaz(dosya_gecersiz(), "") != -1 veya dosya_yaz(dosya_gecersiz(), "x") != 0 { ver 3; }
+    ver 42;
+}

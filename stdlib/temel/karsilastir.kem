@@ -67,13 +67,13 @@ işlev dizi_uzunluk<T>(xs: Dizi<T>) -> tam32 {
     ver n;
 }
 
-// Sıralı mı — azalmayan (non-decreasing) sırada mı. Boş/tek -> doğru.
+// Sıralı mı — azalmayan (non-decreasing) sırada mı. Boş/tek -> doğru. NaN hiçbir sıraya girmez -> yanlış.
 genel işlev sirali_mi<T>(xs: Dizi<T>) -> mantıksal {
     değişken n: tam32 = dizi_uzunluk(xs);
     eğer n < 2 { ver doğru; }
     değişken i: tam32 = 1;
     iken i < n {
-        eğer xs[i - 1] > xs[i] { ver yanlış; }
+        eğer değil (xs[i - 1] <= xs[i]) { ver yanlış; }
         i = i + 1;
     }
     ver doğru;
@@ -85,7 +85,7 @@ genel işlev ters_sirali_mi<T>(xs: Dizi<T>) -> mantıksal {
     eğer n < 2 { ver doğru; }
     değişken i: tam32 = 1;
     iken i < n {
-        eğer xs[i - 1] < xs[i] { ver yanlış; }
+        eğer değil (xs[i - 1] >= xs[i]) { ver yanlış; }
         i = i + 1;
     }
     ver doğru;
@@ -107,10 +107,16 @@ genel işlev dizi_karsilastir<T>(a: Dizi<T>, b: Dizi<T>) -> tam32 {
     ver 0;
 }
 
-// Dizi eşit mi — lexicographic karşılaştırma 0 ise eşit (< > destekli T;
-// dizi_karsilastir üzerinden).
+// Dizi eşit mi — aynı uzunluk ve öğeler tek tek `==`. NaN kendine de eşit değildir.
 genel işlev dizi_esit_mi<T>(a: Dizi<T>, b: Dizi<T>) -> mantıksal {
-    ver dizi_karsilastir(a, b) == 0;
+    değişken n: tam32 = dizi_uzunluk(a);
+    eğer n != dizi_uzunluk(b) { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < n {
+        eğer değil (a[i] == b[i]) { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
 }
 
 // En küçük eleman (generic; boş ise hiç). sayisal'ın tam32 dizi_min'inin

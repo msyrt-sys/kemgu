@@ -46,7 +46,7 @@ genel işlev obek_gecerli_mi<T>(o: Dizi<T>) -> mantıksal {
     değişken i: tam32 = 1;
     iken i < n {
         değişken ebeveyn: tam32 = (i - 1) / 2;
-        eğer o[i] < o[ebeveyn] { ver yanlış; }
+        eğer değil (o[ebeveyn] <= o[i]) { ver yanlış; }   // NaN düzeni bozar
         i = i + 1;
     }
     ver doğru;
