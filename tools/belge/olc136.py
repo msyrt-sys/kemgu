@@ -20,6 +20,14 @@ def programlar():
     return veri.decode().rstrip('\0').split('\0')
 
 
+def insan(hata):
+    metin = hata.decode(errors='replace')
+    iletiler = re.findall(r'^hata\[(\w+)\]: (.*(?:\n  [`][^\n]* mi demek istediniz[?])?)', metin, re.M)
+    if len(iletiler) != len(re.findall(r'^hata\[', metin, re.M)):
+        raise ValueError('Tanı başlığı ayrıştırılamadı')
+    return iletiler
+
+
 def olc(ikili, dosya, taban=None):
     eski = json.loads(Path(taban).read_text(encoding='utf-8')) if taban else None
     sonuc = {}
@@ -36,7 +44,7 @@ def olc(ikili, dosya, taban=None):
         iletiler = []
         if veri != 'OK\n':
             p = subprocess.run([ikili, '--check', yol], capture_output=True, timeout=240)
-            iletiler = re.findall(r'^hata\[(\w+)\]: (.*(?:\n  [`][^\n]* mi demek istediniz[?])?)', p.stderr.decode(errors='replace'), re.M)
+            iletiler = insan(p.stderr)
             if p.returncode != 1 or not iletiler:
                 raise ValueError((yol, p.returncode, p.stderr[:200]))
         sonuc[yol] = [veri, iletiler, yan]
