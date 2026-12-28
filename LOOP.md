@@ -1275,7 +1275,7 @@
 - [x] (✓ D-1238) G283 [S] (YANLIŞ RET, YENİ: D-1210 getirdi) görev başlatan işlevle adaş YEREL değişken ilgisiz kapanış çağrısına L002 verdiriyor. Kök `py_anilan`: gölgelemeyi sormuyor.
 - [x] (✓ D-1239) G284 [S] (`--check` geçer clang düşer, eski) özelliğin varsayılan gövdesindeki `bir()` / `+` sayı olmayan `uygula Cv<metin>` için denetlenmiyor (`goz_k` istekleri argümanla eşleşmiyor).
 - [x] (✓ D-1238) G285 [S] (YANLIŞ RET, eski) dosyada ilgisiz `modül ic {}` varsa görev başlatmayan `m1::f(y, y)` L002 alıyor (`p.pg_ic` bütün noktalı anahtarları kapatıyor).
-- [x] (✓ D-1241) G286 [S] (YANLIŞ RET, eski) `m::al_x(&n, H { r: ext })` G006; aynı işlevin yerel ikizi geçiyor (`om_topla` `TK_YOL`u çözmüyor).
+- [ ] G286 [S] (YANLIŞ RET, eski; D-1241 onarmıştı, D-1269 ile geri alındı: main'in G006 dediğini hiçbir dal kabul etmez) `m::al_x(&n, H { r: ext })` G006; aynı işlevin yerel ikizi geçiyor (`om_topla` `TK_YOL`u çözmüyor).
 - [x] (✓ D-1242) G287 [S] (`--check` geçer clang düşer; C110-001) adında Türkçe harf olan yapının alanına atama.
 - [x] (✓ D-1244) G288 [M] (SESSİZ YANLIŞ; D-1237 sırasında ölçüldü, eski) özellik sınırının tip argümanı ayrıştırmada düşüyor (`sinir_oku`, `gp_bl` yalnız ad taşır): `f<X: Cv<tam64>>(x: &X)` içinde `x.w("a")` kabul ediliyor; `Cv<metin>` uygulayan `M` ile `f(&m)` de kabul ediliyor, clang düşüyor. `X: Cv` (argümansız) sınırında `T` bilinmezken de `x.w("a")` sessiz.
 - [ ] G289 [M] (YANLIŞ RET; D-1246 ve D-1264 ile gevşetildi, üç kaçış açtığı için D-1269 ile geri alındı; D-1239 sırasında ölçüldü, eski) `uygula<U> Cv<U> için G<U>` ile `f<Z>(g: &G<Z>) -> Z { ver g.d(); }` (`d` varsayılan metot) G006; uygulamada yazılı `g.c()` geçiyor. `om_sinirsiz`/`om_tn_bayrak` özelliğin `T`sini başvuru olabilir sayıyor.
@@ -7029,11 +7029,21 @@
 - 2026-12-28 D-1266 (H3, VERİ YARIŞI, inceleme 5 madde 3): aynı kör nokta L002'de: `kanal<T>` ve `Dizi<T>` alanı `K<Dizi<..>>`de yük taşımıyor sayılıyordu (TSan yarışı doğruladı). `tc184_03`.
 - 2026-12-28 D-1267 (H3, inceleme 5 madde 4): özel yapının işlev alanından çağrı `.kemi`ye görev kenarı olarak yazılır; L002 yalnız arayüzle derlenince kayboluyordu. `ana_d1267_ozel_alan_hata` (arayüz kapısında).
 - 2026-12-28 D-1268 (H3, inceleme 5 madde 5): `değer(x).m()`, `(-x).m()`, `(5).m()` alıcısı tipinden çözülür; birden çok `uygula` varken geçerli programa sessizce `llvm.trap` üretiliyordu. `cg_deger_alicisi`.
-- [ ] G320 (YANLIŞ RET): aynı adlı parametresi (`T`) olan iki generic özellikten ilki varsayılan metot taşıyorsa ikincinin somut `uygula`sı T049 alır (`özellik Is<T> { işlev s(&kendin, y: T) -> T { ver y; } }`, sonra `uygula Ek<tam64> için tam64`).
-- [ ] G321: metot çağrısının sonucu alıcıysa (`(değer(değer(x)).e(değer(x))).s(x)`) ve birden çok `uygula` varsa hâlâ `llvm.trap` üretilir (gürültülü ama derlemede değil).
+- [x] (✓ D-1269) G320 (YANLIŞ RET): aynı adlı parametresi (`T`) olan iki generic özellikten ilki varsayılan metot taşıyorsa ikincinin somut `uygula`sı T049 alır (`özellik Is<T> { işlev s(&kendin, y: T) -> T { ver y; } }`, sonra `uygula Ek<tam64> için tam64`).
+- [x] (✓ D-1268) G321: metot çağrısının sonucu alıcıysa (`(değer(değer(x)).e(değer(x))).s(x)`) ve birden çok `uygula` varsa hâlâ `llvm.trap` üretilir (gürültülü ama derlemede değil).
 - 2026-12-28 D-1269 (H3, SESSİZ BELLEK HATASI, bağımsız inceleme 6 madde 1): D-1246 gevşetmesi (ve onu daraltan D-1264) tümüyle geri alındı: metodun kendi `<T>`si özelliğin `T`sini gölgeleyince yerelin adresi yine kaçıyordu. Varsayılan metotta
   karar D-1246 öncesidir; G289 yeniden açık. Kalan sıkılaştırmalar: D-1258 (`uygula` sınırı her hedefte okunur), çözülemeyen ad ve alıcı G006 (D-1264). D-1257 yalnız o kabul yoluna dayanıyordu, onunla gitti.
   Özelliğin gövdesinde `x.c()` (`x: &X`, `X` özelliğin parametresi) kabul kalır: D-1260 dönüş tipini çözünce D-1246 öncesinde geçen program G006 alırdı. Örnekler: `cg_varsayilan_donus` → `tc185_01` (hepsi G006); `cg_varsayilan_metot_kabi`nin
   generic yarısı → `tc185_02`; `cg_ilgisiz_basvuru` silindi (aynı şekil `tc182_04` `iyi`); `cg_sinir_argumani`de `iki`, `once` artık sonucu döndürmüyor; `cg_uygula_siniri_hedef` ve
   `ana_d1258_sinir_hata` `s2` varsayılan `d` yerine `uygula`daki `c`yi çağırır (varsayılan ikizleri `tc185_01`).
 - [ ] G324 (YANLIŞ RET, inceleme 6 madde 2, eski): somut generic `uygula`da (`uygula G<tam64> { işlev al<Z>(&kendin, k: &N, z: Z) -> Z }`) `g.al(&n, z)` G006: `metot_dugum_hep` `G<tam64>.al` anahtarını bulamıyor.
+- 2026-12-28 D-1269 (ek; H3, SESSİZ BELLEK HATASI, bağımsız inceleme 7 madde 1): geri alma birebir değildi: D-1239/D-1260 özelliğin `T`sini ve `kendin.m()`nin tipini kesinleştirince `om_*` kendiliğinden gevşemişti
+  (`t19`: özyinelemeli varsayılan metot yerelin adresini döndürüyor). Artık kural yapıca "main'in kararı VE yeni sıkılaştırmalar": kaçış çözümlemesi her soruyu iki tip görünümüyle sorar (`p.om_eski`); temkinli görünümde özelliğin
+  `T`si, varsayılan gövdedeki `kendin.m()`, generic `uygula`nın verdiği dönüş ve bunlardan türeyen bağlama ile kapanış tipi bilinmezdir. `x: &X` istisnası yalnız kesin görünümdedir. `tc186_01`. D-1241 (`m::f`) geri alındı (G286 yeniden açık,
+  `tc179_06` `iyi` G006). Programda `özellik`/`uygula` yoksa ikinci soru sorulmaz. Bedeli: `cg_ozellik_varsayilan_generic`in `ver f(xs[0])` satırı (kapanış `kendin.e(q)` döndürüyor; geçerli) main'deki gibi G006 alır, örnek sonucu döndürmeyecek biçimde değiştirildi (G289). Ölçüm: main'le yan yana 9.700 üretilmiş program ve {3..7} arşivi; "main G006, yeni kabul" 0.
+  Yanlış T049 da onarıldı (G320): imza karşılaştırması son denetlenen gövdenin `<T>`sini görüyordu. `tc186_02`.
+- 2026-12-28 D-1265, D-1266 (ek; YANLIŞ RET, inceleme 7 madde 6): kap bayrağı tip parametresi başına izlenir: `I<A, B> { a: A; b: Dizi<B>; }`, `I<&N, tam32>` başvuru tutan kap değildir; `J<Dizi<tam32>, tam32>`de `kanal<B>` ve `alan<T>` alanı yük taşımaz.
+  `cg_cok_parametre`.
+- 2026-12-28 D-1268 (ek; SESSİZ YANLIŞ, inceleme 7 madde 4, 5): `tamam(x).m(..)`, `hata(e).m(..)` alıcısında `sonuç`un öbür tarafı uyduruluyordu (`tam32`/`metin`; i64 → i32 kırpma). Şimdi metodun argümanından ya da `uygula` hedefinden okunur;
+  okunamazsa ya da birden çok `uygula` varsa üretim durur. Dönüş tipi de (`cagri_ikame`) aynı işlevden gelir. `cg_yarim_sonuc`, `cg_red_yarim_sonuc`, `cg_red_yarim_sonuc_iki`.
+- [ ] G325 [S] (KABUL sonrası üretim reddi, D-1268 sırasında ölçüldü): `tamam(41).e(1)`de `E` hiçbir yerden bilinmiyorsa ret `--check`te değil üretimde (`t05`); denetleyici aynı şeyi tanıyla söylemeli.

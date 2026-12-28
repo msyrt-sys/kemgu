@@ -7,7 +7,7 @@ yapı G<U> { v: U; }
     işlev d(&kendin) -> T { değişken a: T = kendin.c(); ver kendin.e(a) + bir(); }
     işlev g(&kendin) -> mantıksal { ver kendin.e(kendin.c()) == kendin.c(); }
     işlev h<K>(&kendin, k: K) -> K { değişken t: T = kendin.e(kendin.c()); ver k; }
-    işlev z(&değişken kendin, xs: Dizi<T>) -> T { değişken f = |q: T| kendin.e(q); ver f(xs[0]); }
+    işlev z(&değişken kendin, xs: Dizi<T>) -> T { değişken f = |q: T| kendin.e(q); eğer f(xs[0]) == xs[0] { ver xs[0]; } ver kendin.c(); }   // `ver f(xs[0])` temkinli G006 alır (G289)
 }
 uygula Cv<tam64> için N { işlev c(&kendin) -> tam64 { ver 4294967296; } }
 uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
