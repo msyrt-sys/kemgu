@@ -1,0 +1,6 @@
+// [D-1332] Aldığı işlev değerini çağıran modül: tek başına temizdir, değer görev başlatıyorsa `iki` yarıştır (ana_d1332_hata.kem, ana_d1332.kem).
+genel yapı O { genel f: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32; }
+genel işlev iki(d: Dizi<tam32>, f: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32) -> tam32 { ver f(d, d); }
+genel işlev alandan(d: Dizi<tam32>, o: &O) -> tam32 { ver o.f(d, d); }
+genel işlev ayri(d: Dizi<tam32>, f: işlev(Dizi<tam32>, Dizi<tam32>, tam32) -> tam32) -> tam32 { değişken e = [3]; ver f(d, e, 1); }
+genel işlev sayi(d: Dizi<tam32>) -> tam32 { ver dizi_boyut(d); }

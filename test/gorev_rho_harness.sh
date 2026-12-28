@@ -11,6 +11,9 @@
 # yerde sağlamsızdı (D-805: bağlama çözümü, çağrılan gövdede yanlış kapsam, `ver`
 # ifadesinin içi taranmıyordu).
 #
+# [D-1333] Aynı argümanın 2. biti: görev ortamının sahibidir (literal kapanış) ve ortam birleştirmede bırakılır. Fikstür
+# `// ORTAM_BEKLE: 0,1,..` ile bunu, `// SIZINTI_BEKLE: yok` ile hiçbir şeyin sızmadığını söyler (LeakSanitizer; Windows'ta yok).
+#
 # Görev başlatan depo dosyalarındaki bayrakları say. Fikstürlerde
 # RHO_BEKLE başlığını doğrula ve çalıştırılabilir olanları ASan ile sına.
 set -u
@@ -27,8 +30,9 @@ hata=0
 
 bayrak() {   # $1 = .ll → "0,1,..." (spawn sırasıyla)
     grep -oE "call ptr @kdl_gorev_basla_kapanis\([^)]*\)" "$1" \
-        | grep -oE "i32 [0-9]+\)$" | tr -d ')' | awk '{print $2}' | paste -sd, -
+        | grep -oE "i32 [0-9]+\)$" | tr -d ')' | awk -v o="${2:-0}" '{ if (o) print int($2 / 2) % 2; else print $2 % 2 }' | paste -sd, -
 }
+sizar=1; case "$(uname -s)" in Linux) ;; *) sizar=0 ;; esac
 
 # (1) PARİTE — süreç ikamesi YOK (D-563: MSYS2 araçlarıyla çalışmaz).
 # Yalnız DEPO dosyaları (`git ls-files`): düz `grep -r .` git'in yok saydığı
@@ -54,7 +58,7 @@ if ! clang -fsanitize=address -c runtime/kdl_runtime.c -o "$W/rt.o" 2>"$W/rt.err
    ! clang -fsanitize=address -c runtime/kdl_runtime_mmio.c -o "$W/mmio.o" 2>>"$W/rt.err"; then
     echo "🔴 ASan runtime derlenemedi"; head -3 "$W/rt.err"; exit 2
 fi
-m=0
+m=0; ort=0
 for f in test/gorev_rho/r*.kem; do
     [ -f "$f" ] || continue
     b=$(basename "$f" .kem)
@@ -82,15 +86,24 @@ for f in test/gorev_rho/r*.kem; do
     if [ "$g" != "$bek" ]; then
         echo "  🔴 $b $et BEKLENTİ: bayrak=[$g] beklenen=[$bek]"; hata=1
     fi
+    obek=$(grep -m1 -oE "ORTAM_BEKLE: [0-9,]+" "$f" | awk '{print $2}')
+    if [ -n "$obek" ]; then
+        o=$(bayrak "$W/$et.ll" 1); ort=$((ort+1))
+        [ "$o" = "$obek" ] || { echo "  🔴 $b $et ORTAM: bayrak=[$o] beklenen=[$obek]"; hata=1; }
+    fi
     [ "$kosum" -eq 1 ] || continue
     python3 tools/derleme/ir_isaretle.py address "$W/$et.ll" || { echo "🔴 IR işaretlenemedi"; exit 1; }
     if ! clang -fsanitize=address -x ir "$W/$et.ll" -x none "$W/rt.o" "$W/mmio.o" -o "$W/$et.a" 2>/dev/null; then
         echo "  🔴 $b $et: ASan ikilisi linklenemedi"; hata=1; continue
     fi
-    ASAN_OPTIONS=detect_leaks=0 timeout 60 $ASAN_RUN "$W/$et.a" >/dev/null 2>"$W/$et.err"; arc=$?
+    dl=0; [ "$sizar" -eq 1 ] && grep -q "^// SIZINTI_BEKLE: yok" "$f" && dl=1
+    ASAN_OPTIONS=detect_leaks=$dl timeout 60 $ASAN_RUN "$W/$et.a" >/dev/null 2>"$W/$et.err"; arc=$?
     # POZİTİF KANIT (D-551): 127/124 = hiç koşmadı / asıldı → ölçüm YAPILMADI.
     if [ "$arc" -eq 127 ] || [ "$arc" -eq 124 ]; then
         echo "  🔴 $b $et SAĞLIK: ASan ikilisi KOŞMADI (rc=$arc)"; hata=1; continue
+    fi
+    if grep -q "ERROR: LeakSanitizer" "$W/$et.err"; then
+        echo "  🔴 $b $et SIZINTI: $(grep -m1 "^SUMMARY" "$W/$et.err")"; hata=1; continue
     fi
     if grep -q "ERROR: AddressSanitizer" "$W/$et.err"; then
         echo "  🔴 $b $et SAĞLIK: $(grep -m1 -oE 'AddressSanitizer: [a-z-]+' "$W/$et.err")"; hata=1; continue
@@ -99,6 +112,7 @@ for f in test/gorev_rho/r*.kem; do
 
 done
 [ "$m" -gt 0 ] || { echo "🔴 test/gorev_rho fikstürü yok"; hata=1; }
+[ "$ort" -gt 1 ] || { echo "🔴 ORTAM_BEKLE taşıyan fikstür eksik ($ort)"; hata=1; }
 if [ "$hata" -eq 0 ]; then
     echo "=== görev ρ_sahip kanıtı: bayrak $n dosya · beklenti+ASan $m fikstür ==="
     exit 0

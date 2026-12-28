@@ -1,0 +1,7 @@
+// [D-1332] Program görev başlatır, ama hiçbir işlev değeri başlatmaz: arayüzden okunan modülün kaynağına bakılmaz (girdi listesinde arayüz kalır).
+kullan d1332_ara::{gec};
+işlev baslat(d: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| d[0]) { tamam(g) => { ver görev_birleştir(g); } hata(_) => { ver 0; } } }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [14];
+    ver gec(d, |x: Dizi<tam32>, y: Dizi<tam32>| x[0] + y[0]) + baslat(d);
+}

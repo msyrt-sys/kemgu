@@ -1,0 +1,18 @@
+// [D-1333] Ortamı görevden sonra yaşayabilen kapanış (adla verilen, iki göreve verilen, saklanan, döndürülen; kanaldan işlev değeri geçmez, DRF006): ortam bırakılmaz.
+// Bırakılsaydı sonraki çağrı serbest bellekten okurdu (ASan heap-use-after-free).
+// RHO_BEKLE: 0,0,0,0,0
+// ORTAM_BEKLE: 0,0,0,0,0
+yapı S { genel f: işlev() -> tam32; }
+işlev bekle(s: sonuç<görev<tam32>, metin>) -> tam32 { eşleş s { tamam(g) => { ver görev_birleştir(g); } hata(_) => { ver 0 - 100; } } }
+işlev yap(n: tam32) -> işlev() -> tam32 { ver || n + 1; }
+işlev param(f: işlev() -> tam32) -> tam32 { ver bekle(görev_başlat(f)) + f(); }
+işlev main() -> tam32 {
+    değişken x: tam32 = 2;
+    değişken f = || x + 1;
+    değişken t: tam32 = bekle(görev_başlat(f)) + bekle(görev_başlat(f)) + f();
+    değişken s = S { f: || x + 2 };
+    t = t + bekle(görev_başlat(s.f)) + s.f();
+    değişken d = yap(3);
+    t = t + bekle(görev_başlat(d)) + d();
+    ver t + param(|| x) + 13;
+}
