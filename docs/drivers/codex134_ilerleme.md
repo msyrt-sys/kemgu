@@ -20,3 +20,7 @@ var olan konak tanımını yeniden üretmez. Her derleme grubu öncesi kullanıl
   kapanışa bıraktım ve örnek denetleyicisini doğrudan çalıştırdım.
 - B5 · 22.33 · Doğrudan kitap denetimi 108 koşum, 32 ret, 0 parça.
   Beş ders ile yerleşik anlam tablosunda altı satır güncellendi.
+- C6 · 22.35 · 42 yeni cümlenin her birine en az bir program bağlandı.
+  Envanterdeki `check,dump` satırları için 134 kapısı hem ön yüz sonuçlarını
+  hem çalışabilen programların üç kipteki sonuçlarını sınar. Önceki 315 kaydın
+  numaraları ve içerikleri korunur. Üretilmiş envanter son commit'e ayrıldı.
