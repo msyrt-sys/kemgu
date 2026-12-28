@@ -59,6 +59,37 @@ def kaydet(c):
     print('Kirli belge ve klasör seçimi OK', flush=True)
 
 
+def ayarlar(c):
+    m.menu(c, 4, 2, False)
+    dugme(c, 128, 'Ağ')
+    c.vurus('f1')
+    m.hucre(c, 120, 160, 'Genel  |  Ağ  ·  Kablolu; Wi-Fi yok', arka=m.ODAK)
+    c.tikla(142, 141)
+    dugme(c, 128, 'Ağ')
+    c.vurus('up')
+    c.vurus('down')
+    m.hucre(c, 128, 578, 'Tarih ve saat', on=0xffffff, arka=0x2563eb)
+    c.vurus('ret')
+    c.input('202502290915')
+    m.hucre(c, 120, 608, 'Geçersiz tarih veya saat', arka=m.ALT)
+    c.tikla(170, 582)
+    c.input('202802291430')
+    m.hucre(c, 120, 608, 'Oturum saati ayarlandı', arka=m.ALT)
+    m.hucre(c, 1208, 784, '14:30:', arka=m.ALT)
+    c.vurus('f4', 'alt')
+    m.odak(c, 1)
+    print('Kablolu ağ, geçersiz gün ve artık yıl OK', flush=True)
+    c.vurus('l', 'ctrl', 'alt')
+    m.hucre(c, 32, 112, 'TR-Q  Büyük harf kapalı', arka=0x384c65)
+    m.hucre(c, 32, 128, 'Parolanı unuttuysan yöneticine başvur', arka=0x384c65)
+    c.vurus('caps_lock')
+    m.hucre(c, 32, 112, 'TR-Q  Büyük harf açık', arka=0x384c65)
+    c.vurus('caps_lock')
+    c.input('deneme43')
+    m.odak(c, 1)
+    print('Kilit, büyük harf ve parola OK', flush=True)
+
+
 def main():
     bellek_bekle()
     with TemporaryDirectory(dir='build', prefix='m141-') as td:
@@ -76,6 +107,7 @@ def main():
             m.odak(c, 1)
             dosyalar(c)
             kaydet(c)
+            ayarlar(c)
             c.vurus('esc')
             s.bekle(m.ISTEM)
             s.komut('sonuc', b'0\n')

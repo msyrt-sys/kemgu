@@ -25,3 +25,7 @@ ARM64 klavye tanıtıcılarını ön plan adımları arasında toplayıp 4096 ge
 ## B3 · 02.09
 
 `tik139.py` altı uygulamada basış ve bırakmayı doğruladı. `masa141.py` kurulu ARM64 TCG'de klasör seçme ve vazgeçme, dosya panosu, aynı ad çakışması ve kirli belgeyle güç menüsünü iptal yollarını geçti. VM kapandıktan sonra FAT'ta kaynak ve hedef sekiz bayt, kaydedilen belge tek bayt. Boş çalışma alanı için onayı Sistem penceresine de bağladım. ABI 109/3 bekleyen düğme olayı istiyor.
+
+## B4 · 02.11
+
+Kurulu ARM64 yönetici oturumunda `masa141.py` 29.02.2025'i reddetti, 29.02.2028'i kabul etti ve panel 14.30 gösterdi. Ağ başlığı, kilit, Caps Lock geçişi, parolayla geri dönüş geçti. Saat masaüstü oturumuyla sınırlı. Giriş kabuğu kapsam dışında. Yanıt vermeme ölçütü, terminal çocuğunun bekleyen girdide beş saniye ilerlememesi. 499 ve 500 tik sınırı ayrı sahnede denetlenecek.
