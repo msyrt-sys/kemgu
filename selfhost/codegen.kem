@@ -5100,12 +5100,15 @@ işlev kullan_adlari(mp: &değişken Ayr, c: tam32, mdiz: metin) -> Dizi<metin> 
 işlev fh_ozet(s: metin) -> tam64 {
     // Yalnız başlangıç kovası. Tam ad eşitliği ve yoklama sırası korunur.
     değişken n: tam32 = metin_uzunluk(s);
-    eğer n == 0 { ver 0; }
-    değişken h: tam64 = (n olarak tam64) * 131 + (metin_bayt(s, 0) olarak tam64);
-    eğer n > 2 { h = h * 131 + (metin_bayt(s, (n - 1) / 2) olarak tam64); }
-    eğer n > 3 { h = h * 131 + (metin_bayt(s, n - 2) olarak tam64); }
-    eğer n > 1 { h = h * 131 + (metin_bayt(s, n - 1) olarak tam64); }
-    ver h & 9223372036854775807;
+    // [G154] Tür adının ortasını örneklemek A1000, A2000, ... ve bunların
+    // özelleştirmelerini aynı kovaya düşürüyordu. Her bayt sırayla katılır.
+    değişken h: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i < n {
+        h = h * 131 + (metin_bayt(s, i) olarak tam64);
+        i = i + 1;
+    }
+    ver (h ^ (h >> 16)) & 9223372036854775807;
 }
 // Genel yardımcılar: `anahtar` dizisinin karma tablosu (`tablo[j]` 0 boş, aksi hâlde indeks+1; doğrusal yoklama).
 işlev kh_ekle(anahtar: Dizi<metin>, tablo: Dizi<tam32>, kap: tam32, k: tam32) -> tam32 { ver kh_ekle_k(anahtar, tablo, kap, k, yanlış); }

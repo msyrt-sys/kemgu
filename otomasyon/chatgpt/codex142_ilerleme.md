@@ -3,6 +3,8 @@
 | G390 ca, 44 kat | 274.496 KiB, tek düğümde 16.525 hesap | 10.240 KiB, tek düğümde 137 hesap |
 | G390 krg, 12 kat | 19.360 KiB, 112.983 ömür bayrağı sorgusu | 4.888 KiB, 844 sorgu |
 | G390 ca / krg, 128 kat | 2 GiB sınırı nedeniyle tabanda denenmedi | 29.696 / 31.616 KiB |
+| G154 generic 2.000 → 8.000, -O0 | 91.605 → 1.861.399 µs (20,32×) | 106.994 → 425.233 µs (3,97×) |
+| G154 üç dizin işlevinde dallanma | 3.067.936 → 552.730.506 | 1.013.289 → 4.096.800 (4,04×) |
 
 # Dalga 142
 
@@ -19,3 +21,10 @@ Tohumun ürettiği taban IR'ı hazır IR ile aynı.
 - 128 katta ca için 61.907 doğal tip hesabı (düğüm başına en çok 305),
   krg için 9.428 ömür bayrağı sorgusu. Aday kendini derledi, IR karşılaştırması geçti.
 - `selfhost/*` seçimi `test_tumu` olduğundan paralel koşum eki gereği doğrudan bölüm kapıları kullanıldı.
+
+## A2 · G154
+
+- `tests/girdi98/sekiller.py` içindeki generic üreticisi, --llvm, CPU 9, yedi koşunun
+  en küçük kullanıcı + sistem süresi. İki boyutta da tabanla aynı IR.
+  `kh_ara`, `km_ekle`, `kh_ekle_k` içindeki LLVM dal komutları sayıldı.
+  Adın bütün baytları başlangıç kovasını belirler. Eşitlik ve sıra aynı kaldı.
