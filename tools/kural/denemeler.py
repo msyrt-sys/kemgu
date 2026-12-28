@@ -5,6 +5,11 @@ from yuzey import Deney
 # Satır numarası yerine sabit nokta kimliği. Her aile üç farklı kaynak üretir.
 def bicimler():
     yield (1601475966,), ['r', 'r#', 'r##ad']
+    # Kaynağı okunmayan modül yalnız `--arayuz-dizini` ile doğar; bu üç çağrının kaynağı elde. Kuralı `calistir_arayuz` (`ana_d1280_adas`) sınar.
+    yield (1081054956,), [
+        'modül m { genel işlev uy(f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 { ver f(d); } }\n'
+        'işlev main() -> tam32 { değişken d = [1]; değişken r = m::' + c + '; dizi_ekle(d, 2); ver r; }\n'
+        for c in ('uy(|x| x[0], d)', 'uy(|x| { ver dizi_boyut(x); }, d)', 'uy(|x| { dizi_ekle(x, 3); ver 0; }, d)')]
     yield (381481224, 1482635828), ['işlev', 'işlev f(', 'işlev f() { ver 1 }']
     yield (1759238052,), ['işlev f() {}\0', '// \0', 'işlev f() -> metin { ver "\0"; }']   # D-1063: NUL; bu biçimler noktaya ulaşır
     yield (888915558,), ['işlev f(x: S) {}', 'işlev f(x: S<>) {}', 'işlev f() { f::<>(); }']

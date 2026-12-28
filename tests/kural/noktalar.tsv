@@ -13,11 +13,11 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 1888762465	ph_ekle	kapanis_bekle	1	tanı	1	-	gizli
 1169445354	bekle_k	kapanis_bekle	1	tanı	42	test/check_korpus/tc48_28_ozellik_sag_suslu.kem	yakalandı
 735720256	bekle_k	govde_ac	1	tanı	120	test/check_korpus/tc48_03_parse_blok_suslu.kem	yakalandı
-1653295201	parse_hata_konum	ph_ekle	1	tanı	4618	test/check_korpus/tc149_01_sozcuk_ad_red.kem	yakalandı
-255480014	kod	parse_hata_konum	1	tanı	4671	test/check_korpus/tc120_03_acik_yorum.kem	yakalandı
+1653295201	parse_hata_konum	ph_ekle	1	tanı	4621	test/check_korpus/tc149_01_sozcuk_ad_red.kem	yakalandı
+255480014	kod	parse_hata_konum	1	tanı	4674	test/check_korpus/tc120_03_acik_yorum.kem	yakalandı
 1323240795	ph_ekle	parse_hata_kaydet	1	tanı	3111	test/check_korpus/tc48_06_asm_bilinmeyen_clause.kem	yakalandı
 860445966	P046	bekle_k	1	tanı	75	test/check_korpus/tc48_24_islev_adi_anahtar.kem	yakalandı
-1805205242	ph_ekle	bekle_k	1	tanı	1715	test/check_korpus/tc48_01_parse_hatasi.kem	yakalandı
+1805205242	ph_ekle	bekle_k	1	tanı	1718	test/check_korpus/tc48_01_parse_hatasi.kem	yakalandı
 381481224	P000	bekle	1	tanı	0	-	izsiz
 888915558	P318	parse_generic_args	1	tanı	0	-	izsiz
 770873308	P318	parse_generic_args	2	tanı	36	test/check_korpus/tc79_24_kullanici_bos.kem	yakalandı
@@ -48,7 +48,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 1160341440	P317	parse_tip	1	tanı	12	test/check_korpus/tc79_22_islev_ok.kem	yakalandı
 790242583	P124	parse_tip	1	tanı	6	-	gizli
 1813853562	P318b	parse_tip	1	tanı	6	-	gizli
-100950434	P011	parse_tip	1	tanı	434	test/check_korpus/tc48_21_uygula_tip.kem	yakalandı
+100950434	P011	parse_tip	1	tanı	437	test/check_korpus/tc48_21_uygula_tip.kem	yakalandı
 2072429088	P130	parse_yapi_olustur	1	tanı	25	-	gizli
 2051319831	P131	parse_yapi_olustur	1	tanı	38	test/check_korpus/tc48_89_ifade_yapi_iki_nokta.kem	yakalandı
 2013402702	P132	parse_yapi_olustur	1	tanı	55	test/check_korpus/tc48_90_ifade_yapi_sag_suslu.kem	yakalandı
@@ -56,7 +56,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 74042472	P012	parse_parametre	1	tanı	157	test/kural_korpus/P012_parse_parametre_1.kem	yakalandı
 492871122	P012	parse_parametre	2	tanı	1626	test/kural_korpus/P012_parse_parametre_2.kem	yakalandı
 884905094	P046	parse_parametre	1	tanı	14	test/kural_korpus/P046_parse_parametre_1.kem	yakalandı
-95135327	P013	parse_parametre	1	tanı	43	test/kural_korpus/P013_parse_parametre_1.kem	yakalandı
+95135327	P013	parse_parametre	1	tanı	46	test/kural_korpus/P013_parse_parametre_1.kem	yakalandı
 784202980	P024	atla_tip_paramlar_sahipli	1	tanı	11	test/kural_korpus/P024_atla_tip_paramlar_sahipli_1.kem	yakalandı
 796890835	P025	atla_tip_paramlar_sahipli	1	tanı	54	test/check_korpus/tc79_31_param_buyuk.kem	yakalandı
 698848524	P140	parse_lambda	1	tanı	148	test/check_korpus/tc48_91_ifade_lambda_kapanis.kem	yakalandı
