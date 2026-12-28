@@ -45,6 +45,9 @@ def denetle(im, ad, alan, oran):
     kontrol(oku((g//oran-168)//8*8, sat, 'TR-Q', ALT), 'klavye')
     kontrol(oku((g//oran-368)//8*8, sat, 'Disk', ALT) and
             oku((g//oran-272)//8*8, sat, 'Bellek', ALT), 'göstergeler')
+    saat = (g//oran-72)//8*8
+    kontrol(all(any(oku(saat+i*8, sat, k, ALT) for k in (':' if i in (2, 5) else '0123456789-'))
+                for i in range(8)), 'saat')
     if ad == 'menu':
         kontrol(any(oku(8, j, ' Terminal') for j in range(sat-32, 0, -16)), 'menü')
     if ad in BASLIK:
@@ -60,9 +63,20 @@ def denetle(im, ad, alan, oran):
                     b-dy-satir*16*olcek)*oran >= 8, 'iç-boşluk')
         kontrol((sut*8*olcek+8 <= w and dy+satir*16*olcek <= b), 'içerik-taşma')
         if not eski:
-            arac = dict(terminal='Ctrl+C Kopyala', dosyalar='F1 Yardım', duzenle='Ctrl+S Kaydet',
-                        resim='+ Yakınlaştır', hata='+ Yakınlaştır', ayarlar='F1 Ağ', gorev='F2 Süre')
-            kontrol(oku(sx, y+40, arac[ad], ALT), 'araç')
+            arac = dict(terminal='Ctrl+C Kopyala   Ctrl+V Yapıştır   PgUp Geçmiş',
+                        dosyalar='F1 Yardım   Enter Aç   F2 Görünüm   Ctrl+F Ara',
+                        duzenle='Ctrl+S Kaydet   Ctrl+F Bul   Ctrl+Z Geri al',
+                        resim='+ Yakınlaştır   0 Sığdır   Oklar Önceki / Sonraki',
+                        ayarlar='F1 Ağ   F3 Tema   F10 Arayüz   Enter Seç',
+                        gorev='F2 Süre   F3 Çekirdek   Delete Sonlandır')
+            kontrol(oku(sx, y+40, arac['resim' if ad == 'hata' else ad], ALT), 'araç')
+            durum = dict(terminal='Kabuk   |   Enter Çalıştır', duzenle='/ev/is/not.txt',
+                         resim='Görüntüleyici   |   Alt+F4 Kapat', ayarlar='Açılış ayarları F12',
+                         gorev='Süreç seçin, Delete ile sonlandırın')
+            if ad in durum:
+                kontrol(oku(sx, y+b-24, durum[ad], ALT), 'durum')
+            dugme = 'Görev yönetic…' if ad == 'gorev' else BASLIK[ad]
+            kontrol(oku(80, sat, dugme, 0x2a6099), 'görev-düğmesi')
         if ad == 'terminal':
             kontrol(sut >= 80 and satir >= 24, '80×24')
             kontrol(any(oku(sx, sy+j*16, '30  İstanbul ölçüm günlüğü  calistir /ev/deney.elf', IC)

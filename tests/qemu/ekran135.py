@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 from bekle import bekle
 from denetim135 import denetle
+from sabotaj135 import boz
 from kabul120 import bellek_bekle
 import masa117 as m
 
@@ -87,6 +88,7 @@ def main():
         kusur = []
         for boy in KIPLER:
             def al(c, kare):
+                olumsuz = 0
                 for i, sahne in enumerate(SAHNELER):
                     im, alan = kare(i)
                     print(boy, sahne, alan, flush=True)
@@ -97,7 +99,13 @@ def main():
                                              str(oran), str(round(k, 2)), ','.join(sorun) or 'OK')))
                     if sorun:
                         kusur.append(rapor[-1])
+                    elif ad != 'once':
+                        olumsuz += boz(im, sahne, alan, oran)
                     c.vurus('ret')
+                if ad != 'once':
+                    print(boy, 'sabotaj', olumsuz)
+                    if not kusur:
+                        assert olumsuz == 20
             kos(w, boy, al)
         (hedef/f'{ad}.tsv').write_text('\n'.join(rapor)+'\n', encoding='utf-8', newline='')
         if ad == 'once':

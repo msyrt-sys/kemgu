@@ -378,6 +378,7 @@ işlev masa_ic_ust(p: Pencere,t: &MasaTerminal) -> tam32 {
     eğer t.iskelet ve p.yuk>=128 { ver 64; }
     ver 28;
 }
+// C135-001: Ad desenleri ilk kola bağlandığı için türleri açıkça karşılaştır.
 işlev masa_arac(tur: tam32) -> Dizi<tam32> {
     eğer tur==MENU_TERMINAL {ver utf8_coz("Ctrl+C Kopyala   Ctrl+V Yapıştır   PgUp Geçmiş");}
     eğer tur==MENU_DOSYALAR {ver utf8_coz("F1 Yardım   Enter Aç   F2 Görünüm   Ctrl+F Ara");}
@@ -1142,7 +1143,8 @@ işlev masa_hucre(y: tam64,x: tam64,s: metin,on: tam64,arka: tam64) -> tam64 {
             ic.tema=0; ic.klip_sol=0; ic.klip_sag=gen;
             değişken yazi: Yuzey=yuzey_bagla(masa_yazi_renk,(MASA_EN_GEN*16) olarak tam64,gen,16,gen);
             iken bayt<n ve hucre+8<=gen {
-                değişken kod: tam32=metin_bayt(s,bayt) olarak tam32;
+                // İlk UTF-8 baytını işaretsiz karşılaştır. Devam baytları aşağıda maskelenir.
+                değişken kod: tam32=(metin_bayt(s,bayt) olarak tam32)&255;
                 değişken kalan: tam32=0;
                 eğer kod>=240 { kod=kod&7; kalan=3; }
                 değilse eğer kod>=224 { kod=kod&15; kalan=2; }
@@ -1935,7 +1937,7 @@ işlev masa_arka_ciz(h: &değişken MasaHasar, m: &PencereMasa, baglam: tam64) -
     h.adet=0;
     ver doğru;
 }
-// Sayfa tuşunda pencere çerçevesi sabit. Önceki görünümü en büyük
+// Metin ve seçim değiştiğinde çerçeve sabit. Önceki görünümü en büyük
 // ızgara kadar sakla, sonraki tuşlarda aynı alanı yeniden kullan.
 işlev belge_hucreleri_al(h: &değişken MasaHasar,k: &Konsol) {
     değişken i: tam32=0;
@@ -5567,9 +5569,7 @@ işlev dosya_ciz_icerik(t: &değişken MasaTerminal) {
     eğer d.islem==59 {
         konsol_alan_sil(&değişken t.konsol,0,sutun*satir);
         değişken j: tam32=0;
-        için sat: ["F2 Görünüm", "F4 Dizin", "F5 Kopya", "F6 Taşı", "F7 Çöp", "F8 Geri al", "F9 Boşalt", "F11 ZIP"] {
-            dosya_satir(t,sat,0,j,sutun,TERM_ON,PNC_IC); j=j+1;
-        }
+        // Alçak pencerede seçilen adı kısayollardan önce göster.
         eğer d.sec>=0 ve d.sec<dizi_boyut(d.girdiler) {
             değişken kodlar: Dizi<tam32> = utf8_coz(dizi_al(d.girdiler,d.sec).ad);
             değişken a: tam32=0;
@@ -5580,6 +5580,9 @@ işlev dosya_ciz_icerik(t: &değişken MasaTerminal) {
                 }
                 dosya_satir(t,utf8_kodla(parca),0,j,sutun,TERM_ON,PNC_IC); j=j+1;
             }
+        }
+        için sat: ["F2 Görünüm", "F4 Dizin", "F5 Kopya", "F6 Taşı", "F7 Çöp", "F8 Geri al", "F9 Boşalt", "F11 ZIP"] {
+            dosya_satir(t,sat,0,j,sutun,TERM_ON,PNC_IC); j=j+1;
         }
         dosya_satir(t,"Esc Geri",0,satir-1,sutun,TERM_ON,0x223249);
     }
