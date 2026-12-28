@@ -27,7 +27,7 @@ geçince tam LLVM çıktısı değişti, arayüz ve alıcı birimi sabit kaldı.
 Dönüş tipi mantıksala çevrilince T020 satır 2, bayt 26 çıktı. İlk
 içeriğe dönünce dört çıktı da eski değerini aldı.
 
-ASan için 1942 IR tanımına `sanitize_address` eklendi. Nesnede hem yükleme
+ASan için 1945 IR tanımına `sanitize_address` eklendi. Nesnede hem yükleme
 hem yazma kancaları `nm` ile arandı. Çalışma zamanı da ASan ile
 derlendi. Artımlı deney, altı grafik N=50 için iki kip ve 368 modül
 için üç kip temiz geçti. Ayrıca kabuk ve tahliye eşiği sıfırken
@@ -59,11 +59,14 @@ N=400, `--checkdump` ile `--llvm` kiplerinde dönüş kodu ve iki
 
 `calistir_modulhiz130` geçici bir kopyaya yamayı uygular. Kaynakta
 zaten varsa ters uygulamanın mümkün olduğunu sınar. Yeni IR'a yalnız
-kopyada sayaç eklenir. Sekiz grafik N=16 ve 64 için sınanır.
-Okuma, sözcükleme ve ayrıştırma dosya sayısına, imza hazırlığı modül
+kopyada sayaç eklenir. Sekiz grafik N=16 ve 64 için hem denetimde hem LLVM üretiminde sınanır.
+Denetimde okuma, sözcükleme ve ayrıştırma dosya sayısına, imza hazırlığı modül
 sayısına eşit olmalı. Aktarım en çok dosya sayısının iki katı,
 yükleme en çok kenar sayısının iki katı olabilir. Adaşlar ve hatalı
 dönüş ayrı sınanır. Geçme kararı süreye bağlı değildir.
+
+LLVM üretiminde tabanla tam IR eşitliği, dosya başına bir okuma
+ve birleşik metin için birer ek sözcükleme ve ayrıştırma beklenir.
 
 Her bozma, ayrı kopyada yeniden derlenip olumlu kapıyla aynı sınamalara
 girdi. Yanlış örnekte düşme, derlenememe veya sessiz geçme başarısızlıktır.
@@ -76,9 +79,9 @@ girdi. Yanlış örnekte düşme, derlenememe veya sessiz geçme başarısızlı
 | Geçişli dalı kesme | Çağrı 16 | 136 aktarım |
 | Hazır imza | Yıldız 16 | 17 yerine 33 hazırlık |
 | Yıldız ağacı | Yıldız 16 | 18 yerine 19 ayrıştırma |
+| LLVM kaynak paylaşımı | Zincir 16 | 17 yerine 33 okuma, aynı IR |
 | Adaş kökün ağacı | Adaş | 3 yerine 4 ayrıştırma |
 | Tanı geçişinde ağaç | Hatalı dönüş | 5 yerine 6 ayrıştırma |
 
-Son kopya doğrudan 5,22 s, hazır bağımlılıklarla birleşik make
-çağrısında 8 MiB yığında 8,59 s sürdü. Ağ ve sanal makine gerekmedi.
-Sekiz bozma kısa takımın dışında ayrı olarak çalıştırılır.
+Son kopyada genişletilmiş kapı 4,95 s sürdü. Ağ ve sanal makine
+gerekmedi. Dokuz bozma kısa takımın dışında ayrı olarak çalıştırılır.

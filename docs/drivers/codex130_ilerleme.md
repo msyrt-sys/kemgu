@@ -31,7 +31,7 @@ en az 10 GiB iken başlatıldı. Yığın 64 MiB. Tam takım ve QEMU çalıştı
   koşum kuralı gereği haritanın yenilenmesi kapanışa bırakıldı.
 - [x] B5 ek denetim · 22.05 · C130-001 için B126_02'deki açık
   iş yığınları uyarlandı. İlk uyarlamada LTO kabuk 1,0024 ve TLS
-  1,0102 olduğundan teslim edilmedi. Son kopyada iki ayarda da
+  1,0102 olduğundan teslim edilmedi. Bu ara kopyada iki ayarda da
   altı girdinin her birinde 41 çiftin ortanca oranı 1'in altında.
   LTO kabuk 0,8497 ve tepe RSS 89724 → 105996 KiB. -O0 kabuk 0,7790.
   400 dosyada yelpaze, yıldız ve ortak küçük yaprak yavaşladı.
@@ -45,6 +45,14 @@ en az 10 GiB iken başlatıldı. Yığın 64 MiB. Tam takım ve QEMU çalıştı
   uygulanan yama ile denenen kaynak aynı.
 - [x] C7 · 22.06 · 8 grafik × 2 boy, adaş ve T020. 8/8 bozma doğru
   örnekte kırmızı. Süre 64 MiB'de 5,22 s, 8 MiB'de make ile 8,59 s.
-  35 grafik ve 369 girdi sayımları son kopyayla birebir aynı. Kayıt,
+  35 grafik ve 369 girdi sayımları o kopyayla birebir aynı. Kayıt,
   kapsam, belge_baglari ve belge_kapisi geçti. Seçiciye göre toplu
   test_secili yine QEMU içeriyor. Kapanışta konak kapıları çağrılacak.
+- [x] B3–C7 ek doğrulama · 22.15 · LLVM kaynak paylaşımı ve tanı
+  satırında arşiv kullanımı tek P130_01 içinde. Son kopyada zincir
+  N=16 için LLVM okuma 33 → 17, sözcükleme 35 → 18. 9/9 bozma kırmızı.
+  8 grafik × 2 boy × 2 kip 4,95 s. Altı girdi × 41 çift, LTO kabuk
+  0,8386, -O0 kabuk 0,7600. 4854 × 3 kip -O0 eşit. ASan 1945 işlev,
+  kabuk ve iki tahliye ayarı temiz. 8 MiB yığın iki bağlantıda 14/14.
+  LLVM kabuk tek ölçüm RSS 119628 → 206588 KiB, IR aynı. Önceki C6 ve
+  C7 süreleri ile ASan işlev sayısı LLVM paylaşımından önceki kopyaya ait.

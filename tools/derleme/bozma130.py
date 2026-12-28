@@ -17,6 +17,7 @@ BOZMA = (
      "eğer doğru {\n        mp.itd_tn", 1),
     ("yıldız", "yıldız16", "(no >= 0) ve (ith_degisen(&değişken mp.ith) == yanlış)",
      "yanlış", 1),
+    ("llvm", "llvm-zincir", "no = arsiv_bul(&değişken p.arsiv, ir_ad, dosya);", "no = 0 - 1;", 1),
     ("adaş", "adaş", "kok = arsiv_ac(&değişken y, ai)", "lex_et(&değişken y); kok = parse_program(&değişken y)", 1),
     ("tanı", "bozuk", "ai >= 0 { mk = arsiv_ac", "yanlış { mk = arsiv_ac", 1),
 )

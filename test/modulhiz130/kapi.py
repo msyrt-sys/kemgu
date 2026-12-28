@@ -63,6 +63,18 @@ def grafik(ad, n):
     return aile(ad, n)
 
 
+def llvm_olc(x, d, ad, n):
+    p = grafik(ad, n)
+    yol = yaz(d / ("llvm-" + ad + str(n)), p)
+    # Kaynak dosyaların ardından birleşik metin için bir ek geçiş var.
+    arg = ["--llvm", yol]
+    a = subprocess.run(["build/codegen", *arg], capture_output=True, check=True, timeout=10)
+    b = subprocess.run([x, *arg], capture_output=True, check=True, timeout=10)
+    v = say(b.stderr)[:3]
+    if not a.stdout or a.stderr or a.stdout != b.stdout or v != [len(p), len(p)+1, len(p)+1]:
+        raise ValueError(("llvm-" + ad, n, len(p), v, a.stdout == b.stdout))
+
+
 def denetle(x, d):
     for ad in (*AILE, "çağrı", "yayım"):
         # Dört kat boyut. Elmasın her katta iki çıkışı vardır.
@@ -81,6 +93,9 @@ def denetle(x, d):
         if any(y > 4*x0 + 3 for x0, y in zip(a[:4], b[:4])):
             raise ValueError((ad, "doğrusal sınır", a, b))
         print(ad, a, "→", b, flush=True)
+    for ad in (*AILE, "çağrı", "yayım"):
+        for n in (16, 64):
+            llvm_olc(x, d, ad, n)
     adas = {"ana": "kullan a;\nkullan b;\nişlev main() -> tam32 { ver 0; }\n",
             "a": "genel yapı S { n: tam32; }", "b": "genel yapı S { z: tam64; }"}
     olc(x, d, "adaş", adas)
@@ -98,7 +113,7 @@ def ana(yama):
         d = Path(os.path.relpath(td))
         hazirla(d, yama)
         denetle(derle(d), d)
-    print(f"MODULHIZ130 OK · 8 grafik × 2 boy, adaş ve tanı · {monotonic()-bas:.2f} s")
+    print(f"MODULHIZ130 OK · 8 grafik × 2 boy × 2 kip, adaş ve tanı · {monotonic()-bas:.2f} s")
 
 
 if __name__ == "__main__":
