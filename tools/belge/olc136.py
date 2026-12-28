@@ -36,11 +36,12 @@ def olc(ikili, dosya, taban=None):
         iletiler = []
         if veri != 'OK\n':
             p = subprocess.run([ikili, '--check', yol], capture_output=True, timeout=240)
-            iletiler = re.findall(r'^hata\[(\w+)\]: (.*)', p.stderr.decode(errors='replace'), re.M)
+            iletiler = re.findall(r'^hata\[(\w+)\]: (.*(?:\n  [`][^\n]* mi demek istediniz[?])?)', p.stderr.decode(errors='replace'), re.M)
             if p.returncode != 1 or not iletiler:
                 raise ValueError((yol, p.returncode, p.stderr[:200]))
         sonuc[yol] = [veri, iletiler, yan]
-        if eski and eski[yol][0] != veri:
+        if eski and (eski[yol][0] != veri or [k for k, _ in eski[yol][1]] != [k for k, _ in iletiler]
+                     or [v.partition(':')[0] for v in eski[yol][2]] != [v.partition(':')[0] for v in yan]):
             raise ValueError((yol, eski[yol][0][:500], veri[:500]))
     if eski and sonuc.keys() != eski.keys():
         raise ValueError('Dosya kümesi değişti')

@@ -51,17 +51,22 @@ def yan_metin():
     # Kodlu iletiler dışında kalan basım yollarını da görünür tut.
     yield 'satır\tişlev\tifade'
     islev = ''
+    devam = False
     for n, s in enumerate(oku(KAYNAK).splitlines(), 1):
         if s.startswith('işlev '):
             islev = s.split('(')[0].split()[1]
         if s.strip().startswith('//'):
             continue
-        if (re.search(r'\b(yazdir_hata|ls_hata|lj_hata|tani_ek|tani_ek_alan|hatali_ekle|bag_tani|cli_hata)\(', s)
+        if (devam or 'yb(92); yaz_str("00")' in s and 'yaz_str("' in s.split('yb(92)')[0]
+                or 'yaz_str("  ; HATA:' in s
+                or 'yaz_str("OK: ' in s or 'yaz_str("HATA: ' in s
+                or re.search(r'\b(yazdir_hata|ls_hata|lj_hata|tani_ek|tani_ek_alan|hatali_ekle|bag_tani|cli_hata)\(', s)
                 or 'p.yuk_neden =' in s or 'p.ek_ad,' in s
-                or islev in {'tani_iletisi', 'goz_cagri_eki', 'esit_tani', 'parse_hata_konum',
+                or islev in {'kaynak_yok', 'tani_iletisi', 'goz_cagri_eki', 'esit_tani', 'parse_hata_konum',
                               'esitlik_onerisi', 'esitlik_eki', 'tani_tip_cifti', 'tani_yakin_ad'}
                 and '"' in s):
             yield f'{n}\t{islev}\t{s.strip()}'
+            devam = s.partition('//')[0].rstrip().endswith((',', '('))
 
 
 def denetle(yaz=False):
