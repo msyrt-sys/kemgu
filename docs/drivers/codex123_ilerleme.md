@@ -30,3 +30,6 @@ tahliye, x86_heap_bagla ve `--check --mimari x86_64-none --tahliye` ile birleşi
   Köprüde insan/makine kararını ve ilk tanıyı eşleştirdim. Kart ve 322 test geçti.
   Eklenen son 1:1 çakışma örneği C123-001'i gösterdi. Altı tekil ikilinin eksik kalan
   yeni dosyalarını da karşılaştırdım, her biri için 4.875/4.875 aynı.
+- 17.32 · C7 · Kitap mevcut iletileri anlatıyor. İlk düzyazı denetiminde derste
+  sınanmayan üç kod adı reddedildi. Yükleme durumunu bugünkü iletiyle açıkladım.
+  15 olumlu, 15 ret, 141 açıklamalı standart kütüphane örneği geçti.

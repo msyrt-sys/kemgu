@@ -12,7 +12,7 @@ işlev main() -> tam32 {
 }
 ```
 
-Başlangıç değerini bildirilen tipe uydur. Sayı yazacaksan tırnakları kaldır.
+T001 iletisi her zaman iki tipi de yazmaz. Burada soldaki `tam32` beklenen tiptir. Sağdaki `"3"` ise `metin` değeridir. Başlangıç değerini bildirilen tipe uydur. Sayı yazacaksan tırnakları kaldır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -169,6 +169,17 @@ işlev main() -> tam32 {
 ```
 
 İsmi önce bağla. Yazımını ve geçerli olduğu kapsamı denetle.
+
+Birden çok ad birden bulunamıyorsa önce `kullan` satırına bak.
+Örneğin `kullan model::*;` satırında `kullan: modul yuklenemedi` yazıyorsa
+`model.kem` dosyasının yolunu denetle. Dosyayı doğrudan
+`build/kemgu --check model.kem` ile sına. Modülün kendi ilk hatasını
+düzeltip asıl dosyayı yeniden denetle. Eksik ad, yöntem ve özellik
+bildirimlerine ilişkin hataların bir bölümü bu adımda ortadan kalkabilir.
+
+Seçili bir adı `kullan model::{oku};` ile alırsın. `kullan model::oku;`
+ayrı bir modül yolu arar. [Modül dersinde](06-moduller.md) iki dosyayı
+birlikte deneyebilirsin.
 
 <!-- kos cikis=0 -->
 ```kemgu
