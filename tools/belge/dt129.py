@@ -27,6 +27,12 @@ değişken d: Dizi<tam32> = [3,1]; için x: d { yaz_tam(x); }
 ver;
 }
 """), "ver;", "ver 1;", "T020", "31")
+    # Gövde bir kat sayılır: 127 iç blok sınırda, bir fazlası dışarıda. Zincirde sınır 997 halka.
+    yield from cift("ickat", "SOZDIZIM.2.9.10", ana("{ " * 127 + "yazdir_tam(7); " + "} " * 127),
+                    "yazdir_tam(7);", "{ yazdir_tam(7); }", "P072", "7\n")
+    yield from cift("zincir", "SOZDIZIM.2.9.10", ana("eğer yanlış { } " + "değilse eğer yanlış { } " * 997
+                    + "değilse { yazdir_tam(7); }"),
+                    "değilse { yaz", "değilse eğer yanlış { } değilse { yaz", "P073", "7\n")
     yield Ornek("sabit", "SOZDIZIM.3.5", ana("""yazdir_tam(f(a[0]));
 eşleş b { değer(x) => { yazdir_tam(x.n); } hiç => { ver 1; } }""",
         """yapı K { n: tam32; }
