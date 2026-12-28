@@ -72,14 +72,14 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/eszamanli` | 2 | eszamanli_kosum, u045_tavan |
 | `test/gomulu_korpus` | 5 | altin_cikti, altin_sonuc, bozma_taramasi, modul_cifti, u045_tavan |
 | `test/gorev_rho` | 2 | gorev_rho, u045_tavan |
-| `test/inceleme/2` | 2 | inceleme, u045_tavan |
-| `test/inceleme/3` | 2 | inceleme, u045_tavan |
-| `test/inceleme/4` | 2 | inceleme, u045_tavan |
-| `test/inceleme/5` | 2 | inceleme, u045_tavan |
-| `test/inceleme/6` | 2 | inceleme, u045_tavan |
-| `test/inceleme/7` | 2 | inceleme, u045_tavan |
-| `test/inceleme/8` | 2 | inceleme, u045_tavan |
-| `test/inceleme/c1` | 2 | inceleme, u045_tavan |
+| `test/inceleme/2` | 1 | inceleme |
+| `test/inceleme/3` | 1 | inceleme |
+| `test/inceleme/4` | 1 | inceleme |
+| `test/inceleme/5` | 1 | inceleme |
+| `test/inceleme/6` | 1 | inceleme |
+| `test/inceleme/7` | 1 | inceleme |
+| `test/inceleme/8` | 1 | inceleme |
+| `test/inceleme/c1` | 1 | inceleme |
 | `test/kaydirma` | 2 | sifir_bolme, u045_tavan |
 | `test/kullanici` | 167 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+161) |
 | `test/kullanici/kilavuz` | 2 | bm_x86_belge15, u045_tavan |
