@@ -23,7 +23,14 @@ calistir_omur140_uzun: $(X86_KAHIN_ON)
 	@$(D140_PY) $(D140)/olc.py x86_64 --kapi
 	@$(D140_PY) $(D140)/olc.py aarch64 --dizin
 	@$(D140_PY) $(D140)/olc.py x86_64 --dizin
-	@$(D140_PY) $(D140)/yon.py
+	@$(D140_PY) $(D140)/devir.py aarch64 masaustu
+	@$(D140_PY) $(D140)/devir.py x86_64 masaustu
+	@$(D140_PY) $(D140)/devir.py aarch64 dosyalar
+	@$(D140_PY) $(D140)/devir.py x86_64 dosyalar
+	@$(D140_PY) $(D140)/devir.py aarch64 dosyalar --pencere
+	@$(D140_PY) $(D140)/devir.py x86_64 dosyalar --pencere
+	@$(D140_PY) $(D140)/yon.py aarch64
+	@$(D140_PY) $(D140)/yon.py x86_64
 	@$(D140_PY) $(D140)/kabuk.py --iz
 endif
 endif

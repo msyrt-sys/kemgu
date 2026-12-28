@@ -188,6 +188,6 @@ if __name__ == '__main__':
 
         for (ad, kip), seri in veriler.items():
             if a.kisa or a.kapi or a.dizin:
-                sinirla(ad, kip, seri, a.dizin)
+                sinirla(ad, kip, seri, a.dizin, arm=a.mimari == 'aarch64')
             else:
                 ozet(ad, kip, seri, adet, adim)
