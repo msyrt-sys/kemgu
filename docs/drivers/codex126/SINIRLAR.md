@@ -44,21 +44,24 @@ bulunmadı. Koruyucu bir iyileştirme eşiği çoğu durumda ret üretmez.
 |---|---|---|---|
 | 3644,3700 parse_cesit | 8 bit ayraç, 256 varyant | T052 | ✓ 256 geçer, 257. ad 1:1439 ret |
 | 3846 cesit_struct_ir | 24 etkin çeşit, üretim reddi | yok | ✓ 26 tanım |
-| 4650 yeniden_mangle, 4672 yeniden_si_coz, 35972 tip_yeri | 8 yeniden yayım adımı | ortak çözümleme | 9. bağlantı |
-| 4693 kullan_adlari | glob derinliği 16 | ortak | glob_d=16 iken yeni yıldız |
-| 5407 br_sarma | 6'da doğrudan aktarımı bırakır | yok | der=6 |
-| 7126 mono_alan_bilgi | 8'de ek alan bilgisini bırakır | yok | ma_derin=8 |
+| 4650 yeniden_mangle, 4672 yeniden_si_coz | 8 yeniden yayım adımı | ortak çözümleme | ✓ 9. bağlantıda yanlış çağrı |
+| 35972 tip_yeri | 8 yerde tanım arar | ortak | ✓ iki adaş tipte 8. bağlantıda bir T002 daha |
+| 4693 kullan_adlari | glob derinliği 16 | ortak | ✓ 16 ara dosya geçer, 17. dosyada T002 |
+| 5370 br_duz | 8'de açma durur | yok | ✓ 9 iç içe birleştirme |
+| 5407 br_sarma | 6'da doğrudan aktarımı bırakır | yok | ✓ 6 birleştirmenin içindeki çağrı |
+| 7126 mono_alan_bilgi | 8'de ek alan bilgisini bırakır | yok | ✓ Dizi ile bağlı 9 generic yapı |
 | 9326,9329 alici_tn | 1024 doğrudan eşlemeli yuva | 23191,23194 ayrı tablo | n ve n+1024 çakışır, anahtar yeniden doğrulanır |
 | 9847 tip_kesfi | ilk 4096 uzmanlaşma gezilir | yok | ✓ 4097 ayrı çağrı, son gövde bu döngüye girmez |
-| 15550 rho_ihlal_tara | 16 üstü ihtiyatlı ret | yok | derinlik=17 |
-| 15844 ea_param_tutmuyor | 32'de kaçmama kanıtı verilmez | yok | ea_derinlik=32 |
+| 15550 rho_ihlal_tara | 16 üstü ihtiyatlı ret | yok | ✓ görevden 17 işlev |
+| 15844 ea_param_tutmuyor | 32'de kaçmama kanıtı verilmez | yok | ✓ Dizi aktaran 33 işlev |
 | 15920 kanal_takma_hapsedilmis | 8'de kanıt bırakılır | yok | k_derin=8 |
-| 16332 ds_yerel_ekle | 64 yerel | yok | 65. yerel |
-| 16640,16649 ds_islev_ic | 24 üstü derinlik, 32 etkin işlev | yok | der=25 veya ds_yn=32, ikincisi önceki korumaya takılabilir |
-| 16673 ds_islev_ic | 194 yayılım turu | yok | 64×3 düzey, ayrı erişilebilir tanık saptanmadı |
-| 17136 bk_islev_temiz | 64 üstü kanıt yok | yok | dr=65 |
-| 17969 th_destekli | 64 üstü tahliye desteği yok | yok | derinlik=65 |
-| 37472,37530 rt | 32 etkin gerçekzamanlı çağrı | RT005 | 33. giriş |
+| 16332 ds_yerel_ekle | 64 yerel | yok | ✓ 65. yerel |
+| 16640,16649 ds_islev_ic | 24 üstü derinlik, 32 etkin işlev | yok | ✓ 26 işlev, ikinci eşik erişilemez |
+| 16673 ds_islev_ic | 194 yayılım turu | yok | 64×3 artış, 194. tur erişilemez |
+| 17136 bk_islev_temiz | 64 üstü kanıt yok | yok | ✓ 66 işlev |
+| 17969 th_destekli | 64 üstü tahliye desteği yok | yok | ✓ 65 seçimlik katmanı |
+| 37472 rt_yuru | 32 etkin sabit | RT005 | ✓ 33. sabit |
+| 37530 rt_yuru | 32 etkin çağrı | iç RT005 sessiz | ✓ 34 işlevli çevrim kabul |
 
 4096 deneyi için aile.kaynak("somut", n, False) ve "genel_zincir"
 önüne `yapı Kut<T> { v: T; }` eklendi. Bu tanım olmadan tip_kesfi
@@ -78,3 +81,35 @@ değildir.
 - 1877 ayrıştırıcı 100 tanıda kısar. 29239 ve 32241 maske sıra
   numarası 31'den itibaren, 30941 ve 30998 ise 31. parametreden
   itibaren ihtiyatlı davranır. Bunlar denetim tarafıdır.
+
+
+## İki komşu boyda doğrulama
+
+`tools/derleme/sinir126.py` 17 çift üretir. Değişmemiş tabanla checkdump
+ve LLVM çalışır. Geçici derleyici, ilgili satıra geldiğinde koşulu ayrıca
+hesaplayıp stderr'e işaret koyar. İşaretler çıkarıldığında LLVM dönüş
+kodu ve iki çıktı tabanla aynı olmalıdır. ✓ işareti ilgili ailede bir
+eksiği de koşulan eşiği gösterir. Bu araç tabanın davranışını kaydeder.
+Bulgular onarıldığında beklentiler de değişmelidir.
+
+- **C126-007** Gerçekzamanlı f0 → … → f32 → f0 çevriminde RT003.
+  Bir işlev daha eklenince checkdump OK, check ve LLVM 0. İç yürüyüş
+  37530'da RT005 ister. 37569'daki rt_tani sessiz kipte yalnız RT003
+  bilgisini üst çağrıya taşıyor. 33 sabitli örnek ise RT005 verir.
+- **C126-008** m0'dan m9'a dokuz genel yeniden yayımda tanım
+  `@m9.f`. `kullan m0::{f}` ile çağrı `@f`, `m0::f()` ile `@m8.f`.
+  Taban iki girdiyi kabul ediyor. İki IR da clang -c ile tanımsız simge
+  hatası veriyor. Sekiz bağlantıda ikisi de nesneye çevrildi.
+- **C126-009** Yıldızlı yeniden yayımda 16 ara dosya geçer, 17 dosyada
+  ad bulunamaz. T002 ana dosyada 2. satır, 30. sütun. Çakışan iki A
+  tipinin yeniden denetiminde 7 bağlantıda zaten bir T002 var. 8'de
+  ikinci T002 ve tip_yeri sonundaki işaret birlikte görülüyor.
+
+ds_islev'e ilk girişte der ve ds_yn sıfır. Her alt çağrıda iki sayaç
+birlikte artıyor. 25'te dönüş 32 denetiminden önce gerçekleşiyor.
+16332 ve 16430–16431 gereği 64 hücrenin her biri yalnız artarak en
+çok 3'e çıkar. En çok 192 değişen ve bir değişmeyen tur gerekir.
+Bu iki savunma sınırının bağımsız geçerli kaynak tanığı yok.
+Kanal ucundan bir daha gönderen türetmeyi deneyen örnek T002 aldı.
+k_derin=8 için geçerli tanık bulunmadı. 1024 yuvalı tabloda çakışma
+koşulu biliniyor, en küçük kaynak ölçülmedi.
