@@ -558,6 +558,7 @@ işlev kutu_bos() -> MasaKutu {
 }
 işlev kutu_ac(t: &değişken MasaTerminal,tur: tam32,bir: metin,iki: metin) {
     eğer değil t.iskelet { ver; }
+    eğer t.kutu.tur!=tur { t.kutu.basili=0; }
     t.kutu.tur=tur;
     değişken i: tam32=0;
     için yazi: [bir,iki] {
@@ -603,9 +604,19 @@ işlev kutu_satiri(ic: &MasaIcerik,taban: tam64,p: Pencere,k: &MasaKutu,y: tam32
     iken j<2 {
         değişken dy: tam32=sat-36-j*36;
         eğer dy>=0 ve dy<2*SATIR {
+            // İki satıra sığıyorsa sözcüğü bütünüyle ikinci satıra geçir.
+            değişken kes: tam32=n;
+            değişken ilk: tam32=j*KUTU_SUTUN;
+            eğer n<KUTU_SUTUN ve dizi_al(k.satir,ilk+n)!=32 {
+                iken kes>KUTU_SUTUN-n ve dizi_al(k.satir,ilk+kes-1)!=32 { kes=kes-1; }
+                eğer dizi_al(k.satir,ilk+kes-1)!=32 { kes=n; }
+            }
             değişken i: tam32=0;
-            iken i<n ve i+n*(dy/SATIR)<KUTU_SUTUN {
-                değişken kod: tam32=dizi_al(k.satir,j*KUTU_SUTUN+i+n*(dy/SATIR));
+            değişken bas: tam32=kes*(dy/SATIR);
+            değişken son: tam32=kes;
+            eğer bas>0 { son=KUTU_SUTUN-bas; }
+            iken i<son {
+                değişken kod: tam32=dizi_al(k.satir,ilk+bas+i);
                 term_glif_ciz(ic,taban,x+BOLUM+i*HUCRE,dy%SATIR,kod,on,1);
                 i=i+1;
             }
@@ -3663,11 +3674,18 @@ işlev ayar_liste(t: &değişken MasaTerminal,a: &MasaErisim) {
 işlev masa_erisim_ayar_icerik(t: &değişken MasaTerminal,a: MasaErisim) {
     konsol_alan_sil(&değişken t.konsol,0,t.konsol.sutunlar*t.konsol.satirlar);
     t.ayar_ilk= -1; t.ayar_girdi=a.duzen>=0 ve değil a.ag_sekme; t.kutu.tur=0;
+    eğer a.ag_sekme ve dizi_boyut(t.arac)!=2 {
+        t.arac=[masa_eylem("Geri","F1",59,0,0),masa_eylem("Seç","Enter",28,0,0)];
+    } değilse eğer değil a.ag_sekme ve dizi_boyut(t.arac)==2 { t.arac=masa_arac(MENU_AYARLAR); }
     eğer a.kip_son>0 {
         kutu_ac(t,KUTU_ONAY,"Yeni ekran kipi kalsın mı?",metin_birlestir(tam_metin(a.kip_sayac)," sn sonra geri alınır."));
     } değilse eğer kag_esit(a.ileti,"Ayar kaydedilemedi") veya kag_esit(a.ileti,"Ağ ayarı kaydedilemedi") veya
         kag_esit(a.ileti,"Resim açılamadı") veya kag_esit(a.ileti,"Ekran kipi kaydedilemedi") veya
         kag_esit(a.ileti,"Açılış ayarı kaydedilemedi") veya kag_esit(a.ileti,"Ekran kipi uygulanamadı") veya
+        kag_esit(a.ileti,"Geçersiz ayar") veya kag_esit(a.ileti,"Geçersiz ağ ayarı") veya
+        kag_esit(a.ileti,"Geçersiz açılış ayarı") veya kag_esit(a.ileti,"Parlaklık uygulanamadı") veya
+        kag_esit(a.ileti,"GOP kipi bulunamadı") veya kag_esit(a.ileti,"Önceki ekran kipi uygulanamadı") veya
+        kag_esit(a.ileti,"Kurulu veri bölümü gerekli") veya kag_esit(a.ileti,"Bağlantı sınanamadı") veya
         kag_esit(a.ileti,"Güncelleme başarısız") { kutu_ac(t,KUTU_HATA,a.ileti,"Ayarı kontrol edip tekrar deneyin."); }
     eğer a.ag_sekme { masa_ayar_ag_ciz(t,&a); ver; }
     eğer t.iskelet ve a.duzen<0 {
@@ -6008,7 +6026,7 @@ işlev dosya_ciz_icerik(t: &değişken MasaTerminal) {
     değilse eğer d.islem==0 ve metin_uzunluk(alt)>0 ve değil kag_esit(alt,"İşlem tamamlandı") ve
         değil kag_esit(alt,"Çöpe taşındı") ve değil kag_esit(alt,"Geri alındı") ve değil kag_esit(alt,"Çöp boşaltıldı") ve
         değil kag_esit(alt,"İşlem iptal edildi") ve değil kag_esit(alt,"Kopyalama iptal edildi") ve
-        değil kag_esit(alt,"Güvenle çıkarıldı") ve değil kag_esit(alt,"Ekran görüntüsü yapıştırıldı") ve değil kag_esit(alt,"ZIP oluşturuldu") {
+        değil kag_esit(alt,"USB çıkarıldı") ve değil kag_esit(alt,"Güvenle çıkarıldı") ve değil kag_esit(alt,"Ekran görüntüsü yapıştırıldı") ve değil kag_esit(alt,"ZIP oluşturuldu") {
         kutu_ac(t,KUTU_HATA,alt,"Adı ve hedefi denetleyin."); alt="";
     }
     eğer d.islem==0 ve metin_uzunluk(alt)==0 {

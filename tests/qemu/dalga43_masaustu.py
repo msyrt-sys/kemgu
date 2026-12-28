@@ -131,7 +131,8 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
         duvar(c)
         sec(c, 4)
         c.input('-14:01')
-        satir(c, 28, 'Geçersiz ayar', on=0x101820, arka=0xd5e0e9)
+        uygulama_hucre(c, 336, 326, 'Geçersiz ayar', on=0xffe4e6, arka=0x2b1a20)
+        c.vurus('esc')
         assert c.mem(c.symbols['kd_saat_dakika'], 4) == bytes(4)
         sec(c, 4)
         c.vurus('4', 'shift')
@@ -140,7 +141,8 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
         assert int.from_bytes(c.mem(c.symbols['kd_saat_dakika'], 4), 'little') == 180
         sec(c, 5)
         c.input('999.0.0.1/24 10.0.2.2 10.0.2.3')
-        satir(c, 28, 'Geçersiz ayar', on=0x101820, arka=0xd5e0e9)
+        uygulama_hucre(c, 336, 326, 'Geçersiz ayar', on=0xffe4e6, arka=0x2b1a20)
+        c.vurus('esc')
         sec(c, 5)
         c.input('10.0.2.42/24 10.0.2.2 10.0.2.3')
         satir(c, 5, 'Sabit IPv4', on=0xffffff, arka=0x2563eb)
@@ -164,7 +166,7 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
         # Sekmeyle son görünür satırın ötesine gidip kaydırmayı da sına.
         for _ in range(6):
             tus_vur(c, 'tab')
-        _, yol = uygulama_hucre(c, 504, 524, 'Kapalı  F4', olcek=2, on=0xffffff, arka=0x2563eb)
+        _, yol = uygulama_hucre(c, 504, 496, 'Kapalı  F4', olcek=2, on=0xffffff, arka=0x2563eb)
         ornek.write_bytes(yol.read_bytes())
         tikla(c, 900, 108)
         kapat(c, konum)
