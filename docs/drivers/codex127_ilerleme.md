@@ -39,3 +39,10 @@ farklı kaydetme, boş ad, salt okunur hedef, boş arama, yanlış değiştirme
 seçimi, arka plandaki kirli belge ve dolu disk için geçici kopyada on ayrı
 bozma beklenen 1–10 kodlarını verdi. Konak kapısı 2,63 sn. Köprü 322
 test ve kart, 254,05 sn, atlama 0. Ekran kontrolleri B4'e bağlı.
+
+## B4 · QEMU hazırlığı
+
+Seri M127 ölçüm işaretini yalnız deneme ELF'ine ekledim. İki mimarinin
+masaüstü ve yaz.elf ikilileri bağlandı. İki geçici GPT imajında EFI ve
+FAT kontrolleri geçti. İlk x86 hazırlığında altı bm_x86 nesnesi eksikti.
+Make önkoşullarını derleyip yeniden sınadım.

@@ -195,6 +195,7 @@ kayıtta varsayılan terminal açılır.
 | Dosyalar'da F11 | Seçili dosyayı ZIP'e yazar ve arşiv yöneticisinde açar. | İşlem |
 | Dosyalar'da Ctrl+F | Açık dizinde dosya aramasını başlatır. F2 ile ad ve içerik arasında geçiş yapılır. | Tuş |
 | Düzenle'de Ctrl+S | Belgeyi kaydeder | Tuş |
+| Düzenle'de Ctrl+Shift+S | Yeni bir adla kaydeder. Var olan bir dosyayı seçerseniz özgün belgeye dönersiniz. | Tuş |
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | Tuş |
 | Super+V | Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. Esc panoyu değiştirmeden kapatır. | Tuş |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | İşlem |
@@ -357,7 +358,9 @@ Her işe Terminal 1 açıkken başlayın. Uygulamayı Alt+F1 ile menüden
 oklarla seçip Enter'a basın. Dosyalar'da bir yolun her parçasını da
 aynı şekilde açın. “Seç” son adın üzerinde durmak anlamına gelir.
 İstenen metni yazdıktan sonra Enter'a basın. Alt+F4 pencereyi kapatır.
-Düzenle ilk kayıtta ad sorar. Ctrl+Shift+S başka bir adla kaydeder.
+Düzenle ilk kayıtta ad sorar. Esc ile çıkarken açık bir taslak varsa
+onay istenir. H ile belgeye dönün. E yalnız o belgeyi kapatır. Ctrl+Shift+S
+başka bir adla kaydeder.
 Var olan adı kullanırsanız bir kopya oluşturulmaz.
 
 Deneme imajında /ev/is içinde not.txt “eski eski”, asıl dosyalar
@@ -394,7 +397,7 @@ için deneme sürümü ilgili kayıt hatasını üretir.
 
 13. `Görev yöneticisi → F2` ile yükü izleyin, bellek grafiğinde 10 dk yazsın.
 
-14. `Terminal aç → Super+Sağ` adımlarını yedi kez yineleyin, sağ yarıda en üstte Terminal 8 görünsün.
+14. `Terminal aç → Sol/Üst → Sağ/Üst → Sol/Alt → Sağ/Alt → Ctrl+Alt+Sağ, Sol/Üst → Sağ/Üst → Sol/Alt` sırasıyla her köşe için yeni terminal açıp Super basılıyken iki yön tuşuna basın, iki masada dört ve üç pencereyle sonuncu solda altta görünsün.
 
 15. `Alt+F1 → altı uygulamayı sırayla aç ve Alt+F4 ile kapat` yolunu yalnız klavyeyle izleyin, Terminal 1 geri gelsin.
 
