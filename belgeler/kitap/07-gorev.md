@@ -31,7 +31,7 @@ işlev main() -> tam32 {
 
 Bir sayı kopyalanabilir. Kanal görevler arasında haberleşmek için
 paylaşılır. Değiştirilebilir bir diziyi görev kapanışı yakalarsa
-sahiplik taşınır. Eski bağlamadan yapılan erişim L002 verir.
+sahiplik taşınır. Görev birleştirilene kadar eski bağlamadan erişim L002 verir.
 
 <!-- ret L002 -->
 ```kemgu

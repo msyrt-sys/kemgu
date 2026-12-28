@@ -150,3 +150,37 @@ deneylerinde olduğu gibi `-lm` ekleyince üç kipte de aynı sonuç alındı.
   B50'de açıkça boşaltılan üç bayt korunuyor. Panikte tüm açık dosyaları
   boşaltmak veya yalnız önceden boşaltılmış veriye güvenmek mümkün.
   İkinci seçeneği öneriyorum. Deney fiziksel diske kalıcılığı ölçmüyor.
+
+## B5 · Kitap
+
+17 ders ve çözümlerde 140 KEMGU bloğu bulunuyor. Her çalışan örnekte
+çıktı ve çıkış kodu, her rette derleyicinin hata kodu örneğin beklentisiyle
+uyuştu. Örneğin 10. dersteki son program −3 ve −2 yazarken 7 ile çıkıyor.
+Kitapta kısmi KEMGU bloğu yok. Standart kitaplık örneklerinin çıktılarını
+kendi belgelenmiş sözleşmeleriyle birlikte değerlendirdim.
+
+| Bölüm | Çalıştı | Ret | Denetlenen anlam |
+|---|---:|---:|---|
+| 01 | 2 | 1 | Sarma ve açık genişletme |
+| 02 | 3 | 1 | Döngü, yakalama, kapsama, öncelik |
+| 03 | 4 | 0 | Yük, bayt, seçimlik ve özyineleme |
+| 04 | 3 | 1 | Başvuru, tahsis ömrü, küresel görünürlük |
+| 05 | 2 | 4 | Tüketim yolları ve lineer alan |
+| 06 | 5 | 0 | Modül yolları ve özellik |
+| 07 | 3 | 2 | Görev, kanal, kilit ve paylaşım |
+| 08 | 2 | 3 | Etiket, yetki ve gerçek zaman |
+| 09 | 3 | 0 | Bayt, Türkçe harf, ham metin |
+| 10 | 3 | 0 | Hata yükü, işaretli bölüm, çıkış |
+| 11 | 3 | 2 | Generic eşitlik ve sınır |
+| 12 | 2 | 0 | Dinamik dizi ve şerit |
+| 13 | 3 | 2 | Sayı, sabit, modül ve tanı |
+| 14 | 1 | 1 | Gölgelenme ve özel ad |
+| 15 | 15 | 15 | Her tanının çalışan karşı örneği |
+| 16 | 1 | 0 | Bayt uzunluğu |
+| 17 | 2 | 0 | En küçük öğe ve rakam sınırı |
+| Çözümler | 51 | 0 | Her dersin üç alıştırması |
+
+04'te tahliyenin koşulunu ve tahsisin ömrünü, 07'de erişim yasağının süresini,
+09'da metin eşitliğini, 11'de yöntem sınırını, 12'de doğrudan dizi literalini
+netleştirdim. Yerleşiklerde «normal» adın kayıt biçimidir. Üç ham bellek
+işleminin açıklamasında gereken `güvensiz` blok ayrıca belirtilir.

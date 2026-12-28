@@ -9,17 +9,16 @@ nesneleri bulmak için arka planda çalışan bir çöp toplayıcı gerekmez.
 
 Bunun bir bedeli var. Aynı bölgede sürekli yeni dizi üreten uzun bir
 döngü bellek biriktirebilir. En dıştaki `iken doğru` döngüsünde derleyici
-bunu kendisi çözer: bölge yeterince büyüyünce, tur başında yaşayan
-değerleri yeni bir bölgeye taşır ve eskisini kapatır. Duraklama yaşayan
-verinin boyuyla orantılıdır, döngü boştayken hiç olmaz. Döngü başlarken
-kapsamda bir kapanış, kanal, görev ya da generic tipli değer varsa taşıma
-yapılmaz. Koşullu döngülerde de (`iken i < n`) yapılmaz. Oralarda
+bölge büyüdükçe canlı değerleri yeni bir bölgeye taşıyıp eskisini
+kapatabilir. Bu işlem her döngüde yapılmaz. Örneğin döngü başlarken
+kapsamda bir bellek yetkisi, kapanış, kanal, görev ya da generic tipli
+değer varsa taşıma yapılmaz. Koşullu döngülerde de (`iken i < n`) yapılmaz. Oralarda
 mümkünse mevcut diziyi güncelle. `--tahliye-yok` taşımayı kapatır.
 
 ## Ödünç alma ve sınır
 
 `&` okumaya, `&değişken` değiştirmeye izin veren referanstır.
-Aşağıdaki iki işleve aynı diziyi veriyoruz. İkinci çağrı birincinin
+Aşağıdaki iki işleve aynı diziyi veriyoruz. Okuma çağrısı artırma işleminin
 yaptığı değişikliği görür.
 
 <!-- kos cikis=0 -->
@@ -49,14 +48,14 @@ işlev main() -> tam32 {
 dizin geçersiz
 ```
 
-Tek öğenin dizini sıfırdır. İkinci çağrıda koruma olmasa `dizi_al`
+Tek öğenin dizini sıfırdır. Son çağrıda koruma olmasa `dizi_al`
 sınır paniğiyle programı durdururdu. Bu paniği `eşleş` ile yakalayamazsın.
 Sınır dışı erişimi ayrıca `make calistir_dizi_sinir_test` ile sınayabilirsin.
 
 ## Ham işaretçi
 
 `bölge_al` için bellek yetkisi gerekir. Aşağıda bir öğe ayırıyoruz.
-`geri_al` yetkiyi tüketir. Ayrılan yerin ömrünü bölge belirler.
+`geri_al` yetkiyi tüketir. [Ayrılan yerin ömrünü bölge belirler](../dil/KEMGU_Dil_Tanimi_1.0.md#dt-bel-003).
 `*tam32` adresini `güvensiz` içinde kullanırken doğru dizini ve
 yazmadan önce ayrılmış olmasını sağlamak sana düşer.
 

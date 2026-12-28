@@ -18,3 +18,5 @@ var olan konak tanımını yeniden üretmez. Her derleme grubu öncesi kullanıl
   B44 için eksik matematik kitaplığı bağını düzelttim. Dil tanımı tekrar geçti.
   İlk kitap çağrısı üretim önkoşulunda iki bayat harita bildirdi. Harita yenilemeyi
   kapanışa bıraktım ve örnek denetleyicisini doğrudan çalıştırdım.
+- B5 · 22.33 · Doğrudan kitap denetimi 108 koşum, 32 ret, 0 parça.
+  Beş ders ile yerleşik anlam tablosunda altı satır güncellendi.
