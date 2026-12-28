@@ -9,6 +9,9 @@ sistemi KEMGU-OS var. İlk programın kendi bilgisayarında çalışır.
 
 ## On dakikada ilk program
 
+Elinde Linux aday arşivi varsa [paket kurulumunu](belgeler/Kurulum_Paket.md)
+izle. Aşağıdaki adımlar kaynak depodan derleme içindir.
+
 1. [Kurulumdan](belgeler/kurulum/README.md) kendi sistemini seç.
    Paketleri hazırla ve depo kökünde derleyiciyle çalışma zamanını derle.
    İlk derleme depodaki hazır ara koddan başlar. Süre bilgisayarına bağlıdır.
