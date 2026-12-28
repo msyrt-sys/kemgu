@@ -1422,7 +1422,8 @@ Yakalanan değişebilir dizi görev sürerken yalnız görevindir. Dizinin
 kendisine, ona ulaşan başka bir ada, yapıya, varyanta ya da kapanışa
 dokunmak L002’dir; yardımcı işlev ve döngü turu ayrıcalık getirmez.
 Aynı dizi bir çağrının iki parametresine verilebilir; işlev bunlardan
-birini göreve ya da kanala veriyorsa L002’dir.
+birini göreve ya da kanala veriyorsa L002’dir. İşlevin içinde kurulan ve
+dışarı çıkmayan kanal bunun dışındadır; başka görev ona ulaşamaz.
 Görev birleştirilince dizi geri gelir. Kanala gönderilen dizi geri gelmez.
 Görev kapanışı ve kanal öğesi başvuru taşıyamaz; yapı, dizi ya da
 kapanış içindeki başvuru da sayılır (DRF008).

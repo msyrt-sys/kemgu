@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 KAYNAK = ('runtime/kdl_runtime.c', 'runtime/kdl_runtime_mmio.c', 'runtime/kdl_yetki_bare.c')
@@ -46,6 +47,25 @@ def imzalar(ir, sozcuk):
     return sonuc
 
 
+SABIT = re.compile(r'\s+(?:%[\w.$"]+|@[\w.$"]+|-?[\d.e+x]+|null|true|false|undef|poison|zeroinitializer|0x\w+'
+                   r'|(?:ptrtoint|getelementptr|bitcast|inttoptr)\b.*)$')
+
+
+def cagri_farki(kod, yol):
+    """Dosyanın ürettiği her çalışma zamanı çağrısı kendi `declare` satırıyla aynı mı?"""
+    r = subprocess.run([kod, '--llvm', str(yol)], capture_output=True, timeout=120)
+    ir = r.stdout.decode('utf-8', 'replace') if r.returncode == 0 else ''
+    bildirim, say, fark = imzalar(ir, 'declare'), 0, set()
+    for m in re.finditer(r'\bcall ([^@\n%]*?) ?@([\w.]+)\((.*)\)', ir):
+        if m[2] not in bildirim or m[2].startswith('llvm.'):
+            continue
+        say += 1
+        cagri = (tip(m[1]), [SABIT.sub('', x).strip() for x in bol(m[3])])
+        if cagri != bildirim[m[2]]:
+            fark.add(f'{yol}: {m[2]} çağrısı {cagri}, bildirim {bildirim[m[2]]}')
+    return say, fark
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--derleyici', required=True)
@@ -66,6 +86,14 @@ def main():
                 if kem[ad] != c[ad] and not (kem[ad][0] == 'i1' and c[ad][0] == 'i32' and kem[ad][1] == c[ad][1]):
                     kirmizi += 1
                     print(f'✗ {ad}: derleyici {kem[ad]}, {kaynak} {c[ad]}')
+    with ThreadPoolExecutor(4) as e:
+        sonuc = list(e.map(lambda y: cagri_farki(str(Path(a.derleyici).resolve()), y), sorted(Path('test/cg_korpus').glob('*.kem'))))
+    cagri = sum(n for n, _ in sonuc)
+    for f in sorted(set().union(*(f for _, f in sonuc))):
+        kirmizi += 1
+        print('✗', f)
+    print(f'{cagri} çalışma zamanı çağrısı bildirimiyle karşılaştırıldı')
+    kirmizi += cagri < 5000
     print(f'=== abi: {ortak-kirmizi}/{ortak} imza aynı ({len(kem)} bildirim) ===')
     return 1 if kirmizi or ortak < 100 else 0
 

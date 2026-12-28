@@ -7146,3 +7146,5 @@
   9. adla yeniden yayımda tanımsız çağrı ve 17. yıldızda T002: adım sayısı yerine ziyaret kümesi. Dallanan yıldızlı zincir (14 kat) eskiden 20 sn + yanlış T002, her dosya bir kez açılınca 1,3 sn.
   20.000 iç içe blok ya da tip sinyal 11 veriyordu → P072 (en çok 128 kat). Kapı `tools/derleme/sinir.py` (28 örnek, `calistir_buyume124` ile).
 - [ ] G382 [S] (kalan, C126-001): 400 dosyalık `kullan` zincirinde 8 MiB yığın taşması; Codex 130 (modül yükleyici).
+- 2026-12-28 D-1346 (SESSİZ YANLIŞ, eski; Codex 129'dan çıkan iz): `yazdir_tam64(-5)` 4294967291 yazıyordu. 64 bit isteyen yedi yerleşikte literal i32 geçiyordu (`builtin_param_ir` yalnız ikisini biliyordu). `bellek_kopyala` sonucu da i32 okunuyordu (bağlanan ad kırpık adres taşırdı). `calistir_abi_imza` artık `cg_korpus`taki 6.500 çağrıyı bildirimiyle karşılaştırır. `cg_yerlesik_literal`.
+- [ ] G396 [S] (Codex 129, C129-002; yanlış kabul): `m::V` değerinde `eşleş a { n::V::A => .. }` geçiyor (iki modülde aynı metinli çeşit); T001 olmalı.

@@ -8021,31 +8021,24 @@ işlev builtin_kdl_ad(ad: metin) -> metin {
     ver "";
 }
 // [D-459] Yerleşiğin `indeks`inci parametresinin BİLDİRİLEN IR tipi ("" =
-// bilinmiyor/genişletme gerekmez). C oracle'ın `param_beklenen` tablosunun
-// karşılığıdır; yalnız GENİŞLETME gerektiren (i64) durumlar listelenir —
-// gereksiz yere büyütmek her yerleşiği elle takip etmeyi zorunlu kılardı.
+// genişletme gerekmez). 64 bit isteyen HER yerleşik burada olmalı: eksik olanda literal i32 geçer, LLVM susar ve
+// `yazdir_tam64(-5)` 4294967291 yazar (D-1346). `calistir_abi_imza` üretilen çağrıları bildirimleriyle karşılaştırır.
 işlev builtin_param_ir(ad: metin, indeks: tam32) -> metin {
+    eğer indeks == 2 { eğer metin_esit(ad, "bellek_kopyala") { ver "i64"; } }
     eğer indeks != 0 { ver ""; }
-    eğer metin_esit(ad, "tam_metin") { ver "i64"; }     // D-459
-    eğer metin_esit(ad, "yaz_tam64") { ver "i64"; }     // ÖNCEDEN eksikti
+    eğer metin_esit(ad, "tam_metin") veya metin_esit(ad, "yaz_tam64") veya metin_esit(ad, "yazdir_tam64")
+      veya metin_esit(ad, "yazdir_isaretsiz_tam64") veya metin_esit(ad, "yazdir_onaltilik")
+      veya metin_esit(ad, "yaz_onaltilik") veya metin_esit(ad, "bellek_al") { ver "i64"; }
     ver "";
 }
 
 // Built-in dönüş LLVM tipi (sonek-bazlı).
 işlev builtin_ret(ad: metin) -> metin {
-    // D-388: öneğe uymayan yerleşiklerin DÖNÜŞ tipleri. Ad eşlemesi tek başına
-    // yetmiyordu: tip bilinmeyince `call void @malloc(...)` üretilip DEĞER
-    // kayboluyor, ardından `store ptr 0` gibi çöp IR çıkıyordu.
-    // Tipler C `--llvm` çıktısından ÖLÇÜLDÜ (C `free`yi i32 döndürür — kendi
-    // `declare void @free` satırıyla tutarsız ama LLVM bunu sessizce kabul eder,
-    // D-295; parite için C'nin DAVRANIŞI taklit edilir, "doğrusu" değil).
+    // D-388: öneğe uymayan yerleşiklerin DÖNÜŞ tipleri; `declare` satırıyla aynı olmalı (D-1346).
     eğer metin_esit(ad, "yazdir") { ver "i32"; }        // puts
     eğer metin_esit(ad, "bellek_al") { ver "ptr"; }     // malloc
-    eğer metin_esit(ad, "bellek_serbest") { ver "i32"; }// free (C böyle emit eder)
-    // D-411: C `call i32 @memcpy(...)` yayıyor — kendi `declare ptr @memcpy`
-    // satırıyla TUTARSIZ ama LLVM sessizce kabul eder (D-295). C'nin DAVRANIŞI
-    // taklit edilir, "doğrusu" değil.
-    eğer metin_esit(ad, "bellek_kopyala") { ver "i32"; }
+    eğer metin_esit(ad, "bellek_serbest") { ver "void"; }// free
+    eğer metin_esit(ad, "bellek_kopyala") { ver "ptr"; }   // memcpy hedefi döndürür
     eğer metin_baslar(ad, "otp_") { ver "i32"; }
     eğer metin_esit(ad, "metin_uzunluk") { ver "i32"; }
     eğer metin_esit(ad, "metin_bayt") { ver "i8"; }
