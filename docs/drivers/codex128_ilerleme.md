@@ -5,3 +5,4 @@ Taban 850f61fb, ARM64. Deneyler build/oneri altında, systemd kullanıcı kapsam
 
 - A1 · P128_01. Tabanı geri koyunca 9 geçişte iki çağrı clang'da kırmızı.
   Kopyada 8 ve 9 geçti. Adaş tipte 8 geçişin ikinci tanısı kalktı.
+- A2 · P128_02. Yıldızlı 16/17/34 bağlantı geçti. Karşılıklı iki yıldız sonlandı. Seçili çevrim ayrıca B6 kapsamına alındı.
