@@ -37,7 +37,7 @@ class Masa:
 
 def pencere(c, tur):
     def odak(i):
-        hucre(c, 72+16*(i-1), 68+8*(i-1), f'Terminal {i}', arka=ODAK)
+        hucre(c, 104+16*(i-1), 72+32*((i-1)%6), f'Terminal {i}', arka=ODAK)
     for i in range(2, 11):
         c.vurus('f1', 'alt')
         c.vurus('ret')
@@ -75,7 +75,7 @@ def kos(w, imaj, elf, secim):
     with kabuk_ac(w/'vm', imaj, True, dosyalar=veri, ek=(*EK, '-smp', '2', '-no-reboot')) as (seri, q, _):
         c = Masa(w, seri, q, imaj)
         seri.yaz(b'baslat masaustu oturum\n')
-        hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+        hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
         # Bindirilmiş eski masaüstü bu TTBR ve SVC çerçevesini üretmez.
         adres = sayac(q, w, c.sim['ael_isler'])
         r = sayac(q, w, adres)
@@ -92,27 +92,27 @@ def kos(w, imaj, elf, secim):
         elif secim == 'izle':
             menu(c, 'Görev yöneticisi', 6)
             c.vurus('tab', 'alt')
-            hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+            hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
             c.input('calistir /ev/bin/yuk.elf')
-            hucre(c, 72, 108, 'Gorev yuku hazir', satirlar=5, sure=20)
+            hucre(c, 104, 144, 'Gorev yuku hazir', satirlar=5, sure=20)
             c.vurus('tab', 'alt')
-            hucre(c, 240, 164, '/ev/bin/yuk.elf', sure=20)
-            c.tikla(120, 169)
-            hucre(c, 128, 164, '>', sure=20)
+            hucre(c, 272, 224, '/ev/bin/yuk.elf', sure=20)
+            c.tikla(152, 229)
+            hucre(c, 160, 224, '>', sure=20)
             c.vurus('delete')
-            hucre(c, 88, 276, 'PID 2 sonlandırılsın mı? Enter/Esc', sure=20)
+            hucre(c, 336, 326, 'PID 2 sonlandırılsın mı?', on=0xffffff, arka=0x101720, sure=20)
             c.vurus('ret')
-            hucre(c, 88, 276, 'Sonlandırma istendi', sure=20)
-            hucre(c, 240, 164, '       ', sure=20)
+            hucre(c, 120, 608, 'Sonlandırma istendi', arka=0x223249, sure=20)
+            hucre(c, 272, 224, '       ', sure=20)
             c.vurus('f4', 'alt')
-            hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+            hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
             assert sayac(q, w, adres+8) == 0
         elif secim == 'pencere':
             pencere(c, 100)
         else:
             menu(c, 'Terminal 2', 0)
             c.vurus('f4', 'alt')
-            hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+            hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
         c.vurus('esc')
         seri.bekle(ISTEM)
         seri.komut('sonuc', b'0\n')

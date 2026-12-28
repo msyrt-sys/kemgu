@@ -42,7 +42,7 @@ OLAY = {
 }
 
 
-def kaynak(hizli):
+def kaynak(hizli, oturum=False):
     s = KAYNAK.read_text(encoding='utf-8')
 
     def degis(a, b):
@@ -99,6 +99,14 @@ def kaynak(hizli):
     değişken sinir135: tam64={len(OLAY)};
     değişken tur135: tam64={100 if hizli else 0};''')
     metin = Path(__file__).with_suffix('.kem.in').read_text(encoding='utf-8')
+    if oturum:
+        # Bırakılmış blokları da içeren yığın üst sınırını ölç.
+        degis('say135: tam64=kag_ayir(16)', 'say135: tam64=kag_ayir(24)')
+        yer = 'eğer masa_oran==100 { ver sis_piksel_satiri'
+        degis(yer, 'term_sayi_koy(masa_kare_profili,2,kem_bump-kul_heap_alt()); '+yer)
+        metin = metin.replace('eğer sira135<=sinir135 {', """
+                sis_metin("BELLEK139 "); kag_satir(masa_izleme_sayi(sis_alan(say135,2),yazi135));
+                eğer sira135<sinir135+tur135*5 {""")
     olaylar = []
     for i, o in enumerate(OLAY.values()):
         kod = o if isinstance(o, str) else ' '.join(f'term_sayi_koy(olay,{j},{v});' for j, v in enumerate(o) if v)
@@ -107,10 +115,10 @@ def kaynak(hizli):
     return s
 
 
-def kos(w, hizli):
+def kos(w, hizli, oturum=None):
     bellek_bekle()
     p = w/'masaustu.kem'
-    p.write_text(kaynak(hizli), encoding='utf-8', newline='')
+    p.write_text(kaynak(hizli, oturum is not None), encoding='utf-8', newline='')
     m.derle('build/codegen', p, w/'masaustu.elf', arm=True)
     veri = {'bin': {'masaustu.elf': (w/'masaustu.elf').read_bytes()},
             'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
@@ -138,6 +146,8 @@ def kos(w, hizli):
             kareler[ad] = int(r[1]), int(r[2]), rgb
             print(ad, *kareler[ad][:2], flush=True)
             c.vurus('ret')
+        if oturum:
+            oturum(c, oku)
         b = bekle('SON135', oku, lambda veri: b'SON135\n' in veri, sure=240, surec=c.p)
         s.bekle(m.ISTEM)
         s.komut('sonuc', b'0\n')

@@ -1,4 +1,4 @@
-        eğer kare135==1 {
+        eğer kare135%9==1 {
             değişken tr135: MasaTerminal=dizi_al(oturumlar,0);
             değişken n135: tam32=1;
             iken n135<=30 {
@@ -7,10 +7,16 @@
             }
             dizi_yaz(oturumlar,0,tr135);
         }
+        eğer kare135%9==2 {
+            değişken belge139: MasaTerminal=dizi_al(oturumlar,0);
+            dosya_sec(&değişken belge139,0);
+            dosya_ciz(&değişken belge139);
+            dizi_yaz(oturumlar,0,belge139);
+        }
         masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
         eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
             değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 32; }
-        eğer kare135==7 ve değil masa_menu_ciz(&değişken h,&m,&ana_menu,yanlış) { ver 33; }
+        eğer kare135%9==7 ve değil masa_menu_ciz(&değişken h,&m,&ana_menu,yanlış) { ver 33; }
         sis_metin("KARE135 ");
         sis_metin(tam_metin(kare135 olarak tam64));
         için pp: m.pencereler {

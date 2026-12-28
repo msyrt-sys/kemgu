@@ -26,7 +26,7 @@ GEN = {i: 800 for i in UYG}
 def menu(c, sira, once, fare):
     if fare:
         dokun(c, 40, 787)
-        dokun(c, 45, 582+16*sira)
+        dokun(c, 45, 463+26*sira)
     else:
         c.vurus('f1', 'alt')
         for _ in range(abs(sira-once)):
@@ -73,10 +73,10 @@ def ac_kapat(c, boz):
 
 def sec(c, ad, dizin=False):
     renk = 0x55ffff if dizin else 0xe6eef5
-    y, _ = hucre(c, 200, 176, ad, satirlar=6, on=renk)
+    y, _ = hucre(c, 280, 176, ad, satirlar=6, on=renk)
     for _ in range(1+(y-176)//16):
         c.vurus('down')
-    hucre(c, 200, y, ad, arka=ODAK, on=renk)
+    hucre(c, 280, y, ad, arka=0x2563eb, on=0xffffff)
 
 
 def ac(c, ad, dizin=False):
@@ -94,7 +94,7 @@ def dosya(c):
         hucre(c, 120, 608, 'İşlem tamamlandı', arka=ALT)
         sec(c, ad)
     c.vurus('delete')
-    hucre(c, 120, 608, 'Çöpe taşınsın mı? E/H', arka=ALT)
+    hucre(c, 336, 326, 'Çöpe taşınsın mı? E/H', arka=0x101720, on=0xffffff)
     c.vurus('e')
     hucre(c, 120, 608, 'Çöpe taşındı', arka=ALT)
     c.vurus('f7')
@@ -102,18 +102,18 @@ def dosya(c):
     c.vurus('f8')
     hucre(c, 120, 608, 'Geri alındı', arka=ALT)
     c.vurus('f7')
-    hucre(c, 200, 176, 'son.bin', satirlar=6)
+    hucre(c, 280, 176, 'son.bin', satirlar=6)
     print('Kopyala, taşı, çöp ve geri al OK')
     ac(c, 'not.txt')
     hucre(c, 136, 136, 'Düzenle', arka=ODAK)
     c.input(TR)
-    hucre(c, 136, 192, TR)
+    hucre(c, 192, 192, TR)
     c.vurus('s', 'ctrl')
     hucre(c, 136, 640, 'Kaydedildi', arka=ALT)
     c.vurus('f4', 'alt')
     hucre(c, 120, 104, 'Dosyalar', arka=ODAK)
     c.vurus('ret')
-    hucre(c, 144, 192, TR[1:])
+    hucre(c, 200, 192, TR[1:])
     c.vurus('f4', 'alt')
     hucre(c, 120, 104, 'Dosyalar', arka=ODAK)
     print('UTF-8 yeniden aç OK')
@@ -151,7 +151,7 @@ def pencereler(c, fare):
         c.vurus('ret')
     odak(c, 1)
     if fare:
-        dokun(c, 136, 788)
+        dokun(c, 320, 788)
     else:
         c.vurus('tab', 'alt')
     odak(c, 2, 640, 0)
@@ -198,7 +198,7 @@ def arm_kaynak(c):
 
 def isler(c, boz, ikinci):
     if ikinci:
-        hucre(c, 120, 176, 'Karşıt tema F3', on=0xffffff, arka=0)
+        hucre(c, 360, 188, 'Karşıt  F3', on=0xffffff, arka=0)
         return
     odak(c, 1)
     if isinstance(c, Tablet):
@@ -211,7 +211,9 @@ def isler(c, boz, ikinci):
     hucre(c, 104, 144, TR)
     dosya(c)
     menu(c, 6, 1, False)
-    hucre(c, 120, 192, 'PID   Durum Dilim  Surec')
+    from piksel139 import eslesme
+    from kosucu.masa120 import liste
+    eslesme(c, 120, 192, 192, 16, liste(), 'Süreç sütunları')
     c.vurus('tab', 'alt')
     c.input('calistir /ev/yuk.elf')
     hucre(c, 104, 144, 'Gorev yuku hazir', satirlar=6)
@@ -220,7 +222,7 @@ def isler(c, boz, ikinci):
     for _ in range(2):
         c.vurus('down')
     c.vurus('delete')
-    hucre(c, 120, 608, 'PID ', arka=ALT)
+    hucre(c, 336, 326, 'PID ', arka=0x101720, on=0xffffff)
     c.vurus('ret')
     hucre(c, 120, 608, 'Sonlandırma istendi', arka=ALT)
     hucre(c, 272, 224, '       ')
@@ -238,7 +240,7 @@ def isler(c, boz, ikinci):
         assert once == sonra, (once, sonra)
     menu(c, 4, 0, False)
     c.vurus('f3')
-    hucre(c, 120, 176, 'Karşıt tema F3', on=0xffffff, arka=0)
+    hucre(c, 360, 188, 'Karşıt  F3', on=0xffffff, arka=0)
 
 
 def kos(w, arm, boz):

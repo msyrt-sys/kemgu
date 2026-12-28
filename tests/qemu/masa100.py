@@ -79,7 +79,12 @@ def terminal(c, *, surukle=surukle, mimari='x86'):
     hucre(c, 120, 176, 'echo '+TR, on=0x17283b, arka=0xe6eef5)
     c.vurus('c', 'ctrl')
     c.vurus('v', 'ctrl')
-    hucre(c, 120, 272, '> echo '+TR)
+    from piksel139 import eslesme
+    from kosucu.masa120 import ciz
+    komut = '> echo '+TR
+    rgb = bytearray(ciz(komut, 0x17283b))
+    rgb[48:24*len(komut)] = bytes.fromhex('829ab5')*(8*len(komut)-16)
+    eslesme(c, 120, 272, 8*len(komut), 16, rgb, komut)
     c.vurus('ret')
     hucre(c, 120, 256, TR)
     c.input('calistir /ev/tarih.elf')
@@ -103,12 +108,12 @@ def terminal(c, *, surukle=surukle, mimari='x86'):
 
 def sec(c, ad, dizin=False):
     renk = 0x55ffff if dizin else 0xe6eef5
-    y, _ = hucre(c, 200, 176, ad, satirlar=6, on=renk)
+    y, _ = hucre(c, 280, 176, ad, satirlar=6, on=renk)
     if hasattr(c, "tikla"):
-        c.tikla(212, y+6)
+        c.tikla(292, y+6)
     else:
-        tikla(c, 212, y+6)
-    hucre(c, 200, y, ad, arka=ODAK, on=renk)
+        tikla(c, 292, y+6)
+    hucre(c, 280, y, ad, arka=0x2563eb, on=0xffffff)
 
 
 def ac(c, ad, dizin=False):
@@ -141,17 +146,21 @@ def dosyalar(c, kurulu=True):
 
     def islem(tus, istem, yol, sonuc='İşlem tamamlandı'):
         c.vurus(tus)
-        hucre(c, 120, 608, istem, arka=ALT)
+        hucre(c, 120, 136, istem, arka=ALT)
         c.input(yol)
-        hucre(c, 120, 608, sonuc, arka=ALT)
+        if sonuc == 'Hedef zaten var':
+            hucre(c, 336, 326, sonuc, arka=0x2b1a20, on=0xffe4e6)
+            c.vurus('ret')
+        else:
+            hucre(c, 120, 608, sonuc, arka=ALT)
 
     dosya_adimlari(islem, partial(sec, c), lambda: ac(c, 'yeni/', True), lambda: goruntu(c, 'dosyalar'))
     c.vurus('delete')
-    hucre(c, 120, 608, 'Çöpe taşınsın mı? E/H' if kurulu else 'Silinsin mi? E/H', arka=ALT)
+    hucre(c, 336, 326, 'Çöpe taşınsın mı? E/H' if kurulu else 'Silinsin mi? E/H', arka=0x101720, on=0xffffff)
     c.vurus('e')
     hucre(c, 120, 608, 'Çöpe taşındı' if kurulu else 'İşlem tamamlandı', arka=ALT)
     c.vurus('backspace')
-    hucre(c, 200, 160, '/ev/IS ' if kurulu else '/IS ', arka=ALT)
+    hucre(c, 280, 160, '/ev/IS ' if kurulu else '/IS ', arka=ALT)
 
 
 def degistir(vurus, gir, denetle):
@@ -170,14 +179,14 @@ def degistir(vurus, gir, denetle):
 
 def duzenle(c, dosya_ac=ac):
     dosya_ac(c, 'not.txt')
-    hucre(c, 144, 192, 'ski eski')
+    hucre(c, 200, 192, 'ski eski')
     def denetle(sozcuk, ilk):
         if ilk:
             hucre(c, 136, 640, 'Değiştirilen 2', arka=ALT)
-        hucre(c, 144, 192, sozcuk[1:]+' '+sozcuk)
+        hucre(c, 200, 192, sozcuk[1:]+' '+sozcuk)
 
     degistir(c.vurus, lambda istem, metin: c.input(metin), denetle)
-    hucre(c, 136, 640, 'Kaydetmeden kapat? E/H', arka=ALT)
+    hucre(c, 352, 358, 'Kaydetmeden kapat? E/H', arka=0x101720, on=0xffffff)
     goruntu(c, 'duzenle')
     c.vurus('h')
     c.vurus('s', 'ctrl')
@@ -211,7 +220,8 @@ def resim(c, dosya_ac=ac):
         piksel_alani(c, 136, 192, 784, 440, renk, f'{z}x resim')
 
     resim_adimlari(c.vurus, kare, lambda: goruntu(c, 'resim'), True)
-    hucre(c, 136, 640, 'Resim açılamadı: bozuk', arka=ALT)
+    hucre(c, 352, 358, 'Resim açılamadı: bozuk veya uyumsuz', arka=0x2b1a20, on=0xffe4e6)
+    c.vurus('ret')
     c.vurus('left')
     kare(jpeg()[1], 1)
     c.vurus('left')
@@ -226,10 +236,10 @@ def klavye(c):
     # Her yeni dizinde seçim -1'den başlar. Sırayı FAT'tan varsayma.
     def tusla_ac(c, ad, dizin=False):
         renk = 0x55ffff if dizin else 0xe6eef5
-        y, _ = hucre(c, 200, 176, ad, satirlar=6, on=renk)
+        y, _ = hucre(c, 280, 176, ad, satirlar=6, on=renk)
         for _ in range(1+(y-176)//16):
             c.vurus('tab')
-        hucre(c, 200, y, ad, arka=ODAK, on=renk)
+        hucre(c, 280, y, ad, arka=0x2563eb, on=0xffffff)
         c.vurus('ret')
 
     c.input('echo '+TR)
@@ -237,7 +247,7 @@ def klavye(c):
     menu(c, 'Dosyalar', 1)
     tusla_ac(c, 'IS/', True)
     c.vurus('f4')
-    hucre(c, 120, 608, 'Yeni klasör:', arka=ALT)
+    hucre(c, 120, 136, 'Yeni klasör:', arka=ALT)
     c.input('yeni')
     hucre(c, 120, 608, 'İşlem tamamlandı', arka=ALT)
     duzenle(c, tusla_ac)
@@ -246,13 +256,14 @@ def klavye(c):
     menu(c, 'Ayarlar', 3)
     for durum in ('açık', 'kapalı'):
         c.vurus('f4')
-        hucre(c, 120, 320, 'Gölge ve animasyon '+durum+' F4')
+        hucre(c, 360, 376, durum.capitalize()+'  F4')
     c.vurus('f4', 'alt')
     hucre(c, 104, 72, 'Terminal', arka=ODAK)
     menu(c, 'Görev yöneticisi', 2)
     c.vurus('tab')
     c.vurus('delete')
-    hucre(c, 120, 608, 'Masaüstü bu listeden sonlandırılamaz', arka=ALT)
+    hucre(c, 336, 326, 'Masaüstü bu listeden sonlandırılamaz', arka=0x2b1a20, on=0xffe4e6)
+    c.vurus('ret')
     c.vurus('f4', 'alt')
     hucre(c, 104, 144, TR)
     print('Yalnız klavye, altı uygulama OK', flush=True)
@@ -304,7 +315,10 @@ def izleyici(w):
                 al, ver = map(int, re.search(rb'eth0 \d+ \d+ (\d+) (\d+)', ag).groups())
                 hucre(c, 120, 176, f'Bellek {(toplam-bos)*100//toplam}%')
                 hucre(c, 208, 176, f'Süreç {adet} ')
-                hucre(c, 328, 192, f'Ağ bayt {al+ver} ')
+                from piksel139 import eslesme
+                from kosucu.masa120 import alt_cizgili
+                metin = f'Ağ bayt {al+ver} '
+                eslesme(c, 328, 192, 8*len(metin), 16, alt_cizgili(metin), metin)
                 print('Kabuk ve izleyici', bos, toplam, adet, al+ver, flush=True)
                 return bos
 
@@ -319,10 +333,10 @@ def izleyici(w):
             assert sayac(2) < ilk
             ps = komut('ps', b'yuk.elf')
             assert re.search(fr'^{pid} \S+ yuk\.elf '.encode(), ps, re.M), ps
-            hucre(c, 120, 224, str(pid)+' ')
+            hucre(c, 120, 224, f'{pid:4} ')
             tikla(c, 152, 229)
             c.vurus('delete')
-            hucre(c, 120, 608, f'PID {pid} sonlandırılsın mı? Enter/Esc', arka=ALT)
+            hucre(c, 336, 326, f'PID {pid} sonlandırılsın mı?', arka=0x101720, on=0xffffff)
             goruntu(c, 'izleyici')
             c.vurus('ret')
             hucre(c, 120, 608, 'Sonlandırma istendi', arka=ALT)
@@ -347,8 +361,8 @@ def pencere(c, *, tikla=tikla, surukle=surukle):
 
     # Fareyle başlat, odağı değiştir, taşı, kenara döşe ve kapat.
     tikla(c, 40, 787)
-    hucre(c, 8, 576, ' Terminal', arka=ODAK)
-    tikla(c, 45, 582)
+    hucre(c, 20, 455, 'Terminal', arka=0x2563eb, on=0xffffff)
+    tikla(c, 45, 463)
     odak(2)
     tikla(c, 104, 114)
     odak(1)
@@ -370,7 +384,7 @@ def pencere(c, *, tikla=tikla, surukle=surukle):
     c.vurus('right', 'alt')
     odak(2, 120, 96)
     surukle(c, 919, 631, 80, 65)
-    kenar(120, 96, 64, 48)
+    kenar(120, 96, 256, 216)
     c.vurus('left', 'meta_l')
     odak(2, 0, 0)
     kenar(0, 0, 640, 776)
@@ -383,7 +397,7 @@ def pencere(c, *, tikla=tikla, surukle=surukle):
     for i in range(9, 0, -1):
         c.vurus('f4', 'alt')
         odak(i)
-    print('İki giriş yolu, 64×48, kenarlar, on pencere OK', flush=True)
+    print('İki giriş yolu, 256×216, kenarlar, on pencere OK', flush=True)
     ilk = c.bos_cerceve()
     for i in range(100):
         menu(c, 'Terminal 2', 0)
@@ -405,35 +419,35 @@ def ekran_denetle(c, tur, ac, dokun):
     if not tur:
         ac(c)
         # Geçersiz süre bütün kaydı reddettirmeli.
-        hucre(c, 88, 276, 'Parlaklık %100 F5')
-        hucre(c, 88, 292, 'Boşta ekran (sn): 300 F6')
-        dokun(c, 144, 265)
-        hucre(c, 88, 260, 'Gölge ve animasyon açık F4', arka=ODAK)
+        hucre(c, 360, 400, '%100  F5')
+        hucre(c, 360, 424, '300 sn  F6')
+        dokun(c, 144, 380)
+        hucre(c, 360, 376, 'Açık  F4', on=0xffffff, arka=0x2563eb)
         c.vurus('f7')
-        hucre(c, 88, 308, 'Tekrar: 350 ms F7')
+        hucre(c, 360, 448, '350 ms  F7')
         c.vurus('f8')
-        hucre(c, 88, 324, 'Tekrar: 25 Hz F8')
+        hucre(c, 360, 472, '25 Hz  F8')
         c.vurus('f6')
-        hucre(c, 88, 292, 'Boşta ekran (sn): 60 F6')
+        hucre(c, 360, 424, '60 sn  F6')
         c.vurus('f5')
     else:
         # Oturum kaydı açık Ayarlar penceresini de geri getirir.
-        hucre(c, 88, 76, 'Ayarlar', on=renk['on'], arka=kis(ODAK))
-    for y, metin in [(260, 'Gölge ve animasyon açık F4'), (276, 'Parlaklık %75 F5'),
-                     (292, 'Boşta ekran (sn): 60 F6'), (308, 'Tekrar: 350 ms F7'),
-                     (324, 'Tekrar: 25 Hz F8')]:
-        hucre(c, 88, y, metin, **({**renk, 'arka': kis(ODAK)} if y == 260 and not tur else renk))
+        hucre(c, 120, 104, 'Ayarlar', on=renk['on'], arka=kis(ODAK))
+    for y, metin in [(376, 'Açık  F4'), (400, '%75  F5'), (424, '60 sn  F6'),
+                     (448, '350 ms  F7'), (472, '25 Hz  F8')]:
+        secim = dict(on=kis(0xffffff), arka=kis(0x2563eb))
+        hucre(c, 360, y, metin, **(secim if y == 376 and not tur else renk))
     zemin = 0x101e30 + (160//24)*257
-    piksel_kontrol(c, [(642, 160, kis((zemin & 0xfefefe) >> 1)), (646, 160, kis(zemin))])
+    piksel_kontrol(c, [(914, 160, kis((zemin & 0xfefefe) >> 1)), (918, 160, kis(zemin))])
     if tur:
         # Önce kayıtlı 60 saniyeyi okuduk. Şimdi en kısa süreyi
         # seçip gerçek kararma ve tuşla uyanmayı ekran üzerinden ölç.
         for sn in (15, 5):
             c.vurus('f6')
-            hucre(c, 88, 292, f'Boşta ekran (sn): {sn} F6', **renk)
-        piksel_kontrol(c, [(99, 77, 0), (200, 157, 0), (646, 160, 0), (950, 650, 0)])
+            hucre(c, 360, 424, f'{sn} sn  F6', **renk)
+        piksel_kontrol(c, [(99, 77, 0), (200, 157, 0), (918, 160, 0), (950, 650, 0)])
         c.vurus('spc')
-        hucre(c, 88, 292, 'Boşta ekran (sn): 5 F6', **renk)
+        hucre(c, 360, 424, '5 sn  F6', **renk)
         print('Boşta kararma ve uyanma OK', flush=True)
 
 

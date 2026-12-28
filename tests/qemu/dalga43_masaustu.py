@@ -84,10 +84,15 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
                         '': {'masaustu.elf': elf.read_bytes(), 'duvar.png': png}})
 
     def satir(c, i, metin, *, olcek=1, on=0xe6eef5, arka=0x17283b):
-        return uygulama_hucre(c, 120, 160 + i * 16 * olcek, metin, on=on, arka=arka, olcek=olcek)
+        # 98 sütun, yazı iki katken 49 sütun. İlk değer alanı 30 veya 24 hücrede.
+        x = 120 + (30 if olcek == 1 else 24)*8*olcek
+        y = 160 + (4+24*i+(10 if i >= 3 else 0))*olcek
+        if i >= 27:
+            x, y = 120, 160+i*16
+        return uygulama_hucre(c, x, y, metin, on=on, arka=arka, olcek=olcek)
 
     def sec(c, i, olcek=1):
-        tikla(c, 138, 163 + i * 16 * olcek)
+        tikla(c, 138, 160 + (12+24*i+(10 if i >= 3 else 0))*olcek)
 
     def duvar(c):
         x, y = 1000, 500
@@ -98,22 +103,23 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
         c = acilis_konsolu(w, q, p, ser)
         konum = baslat(c)
         ayarlar_ac(c)
-        satir(c, 0, 'Yazı 1x  F2')
-        satir(c, 3, 'Klavye: Türkçe Q')
-        satir(c, 5, 'Ağ: DHCP')
+        satir(c, 0, '1x  F2', on=0xffffff, arka=0x2563eb)
+        satir(c, 3, 'Türkçe Q')
+        satir(c, 5, 'DHCP')
         sec(c, 1)
-        satir(c, 1, 'Açık tema F3', on=0x101820, arka=0x9dc3e9)
+        satir(c, 1, 'Açık  F3', on=0xffffff, arka=0x2563eb)
         sec(c, 1)
-        satir(c, 1, 'Koyu tema F3', arka=0x285482)
+        satir(c, 1, 'Koyu  F3', on=0xffffff, arka=0x2563eb)
         sec(c, 1)
-        satir(c, 1, 'Karşıt tema F3', on=0xffffff, arka=0x0648b0)
+        satir(c, 1, 'Karşıt  F3', on=0xffffff, arka=0x2563eb)
         uygulama_hucre(c, 1000, 500, '    ', arka=0)
         sec(c, 1)
-        satir(c, 1, 'Açık tema F3', on=0x101820, arka=0x9dc3e9)
+        satir(c, 1, 'Açık  F3', on=0xffffff, arka=0x2563eb)
         sec(c, 2)
         satir(c, 27, 'Yol, - (düz), boş (varsayılan)', on=0x101820, arka=0xf2f5f8)
         c.input('/ev/yok.png')
-        satir(c, 28, 'Resim açılamadı', on=0x101820, arka=0xd5e0e9)
+        uygulama_hucre(c, 336, 326, 'Resim açılamadı', on=0xffe4e6, arka=0x2b1a20)
+        c.vurus('ret')
         sec(c, 2)
         c.input('/ev/duvar.png')
         duvar(c)
@@ -125,37 +131,42 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
         duvar(c)
         sec(c, 4)
         c.input('-14:01')
-        satir(c, 28, 'Geçersiz ayar', on=0x101820, arka=0xd5e0e9)
+        uygulama_hucre(c, 336, 326, 'Geçersiz ayar', on=0xffe4e6, arka=0x2b1a20)
+        c.vurus('esc')
         assert c.mem(c.symbols['kd_saat_dakika'], 4) == bytes(4)
         sec(c, 4)
         c.vurus('4', 'shift')
         c.input('03:00')
-        satir(c, 4, 'UTC farkı (dk): 180', on=0x101820, arka=0x9dc3e9)
+        satir(c, 4, '180 dk', on=0xffffff, arka=0x2563eb)
         assert int.from_bytes(c.mem(c.symbols['kd_saat_dakika'], 4), 'little') == 180
         sec(c, 5)
         c.input('999.0.0.1/24 10.0.2.2 10.0.2.3')
-        satir(c, 28, 'Geçersiz ayar', on=0x101820, arka=0xd5e0e9)
+        uygulama_hucre(c, 336, 326, 'Geçersiz ayar', on=0xffe4e6, arka=0x2b1a20)
+        c.vurus('esc')
         sec(c, 5)
         c.input('10.0.2.42/24 10.0.2.2 10.0.2.3')
-        satir(c, 5, 'Ağ: Sabit IPv4', on=0x101820, arka=0x9dc3e9)
+        satir(c, 5, 'Sabit IPv4', on=0xffffff, arka=0x2563eb)
         assert c.sayi('ag_ayar_dns') == 167772675
         assert int.from_bytes(c.mem(c.sayi('ag_l3_alan') + 8, 8), 'little') == 167772714
         sec(c, 5)
-        satir(c, 5, 'Ağ: DHCP', on=0x101820, arka=0x9dc3e9)
+        satir(c, 5, 'DHCP', on=0xffffff, arka=0x2563eb)
         assert c.mem(c.symbols['ag_otomatik_adres'], 1) == b'\x01'
         sec(c, 6)
         c.input('10.0.2.42/24 10.0.2.2 10.0.2.3')
-        satir(c, 5, 'Ağ: Sabit IPv4', on=0x101820, arka=0xf2f5f8)
+        satir(c, 5, 'Sabit IPv4', on=0x101820, arka=0xf2f5f8)
         sec(c, 3)
-        satir(c, 3, 'Klavye: US', on=0x101820, arka=0x9dc3e9)
+        satir(c, 3, 'US', on=0xffffff, arka=0x2563eb)
         sec(c, 2)
         c.vurus('bracket_left')
-        satir(c, 28, '> [', on=0x101820, arka=0xd5e0e9)
+        uygulama_hucre(c, 120, 136, '> [', on=0x101820, arka=0xd5e0e9)
         tus_vur(c, 'esc')
         tus_vur(c, 'f2')
-        satir(c, 0, 'Yazı 2x  F2', olcek=2, on=0x101820, arka=0xf2f5f8)
+        satir(c, 0, '2x  F2', olcek=2, on=0x101820, arka=0xf2f5f8)
         # İlk satır yenilendiğinde alt satırlar hâlâ eski ölçekte olabilir.
-        _, yol = satir(c, 10, 'Gölge ve animasyon kapalı F4', olcek=2, on=0x101820, arka=0xf2f5f8)
+        # Sekmeyle son görünür satırın ötesine gidip kaydırmayı da sına.
+        for _ in range(6):
+            tus_vur(c, 'tab')
+        _, yol = uygulama_hucre(c, 504, 496, 'Kapalı  F4', olcek=2, on=0xffffff, arka=0x2563eb)
         ornek.write_bytes(yol.read_bytes())
         tikla(c, 900, 108)
         kapat(c, konum)
@@ -172,10 +183,10 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
         konum = baslat(c, us=True, olcek=2, acik=True)
         duvar(c)
         ayarlar_ac(c)
-        satir(c, 0, 'Yazı 2x  F2', olcek=2, on=0x101820, arka=0xf2f5f8)
-        satir(c, 3, 'Klavye: US', olcek=2, on=0x101820, arka=0xf2f5f8)
-        satir(c, 4, 'UTC farkı (dk): 180', olcek=2, on=0x101820, arka=0xf2f5f8)
-        satir(c, 5, 'Ağ: Sabit IPv4', olcek=2, on=0x101820, arka=0xf2f5f8)
+        satir(c, 0, '2x  F2', olcek=2, on=0xffffff, arka=0x2563eb)
+        satir(c, 3, 'US', olcek=2, on=0x101820, arka=0xf2f5f8)
+        satir(c, 4, '180 dk', olcek=2, on=0x101820, arka=0xf2f5f8)
+        satir(c, 5, 'Sabit IPv4', olcek=2, on=0x101820, arka=0xf2f5f8)
         kapat(c, konum)
         c.shutdown()
     print('DALGA43 AYAR OK PNG, 3 tema, 2x, UTC+03:00, US, DHCP ve sabit IPv4; kalıcı', flush=True)

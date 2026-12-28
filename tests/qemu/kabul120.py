@@ -52,10 +52,10 @@ def olaylar():
     yield from menu(1)
     yield 'dosyalar', 120, 104, 8
     yield tus(336)
-    yield 'sec', 200, 176, 4
+    yield 'sec', 280, 176, 4
     yield tus(28)
     yield tus(336)
-    yield 'resim', 200, 176, 8
+    yield 'resim', 280, 176, 8
     yield tus(28)
     yield 'goruntule', 136, '72+(e.gen/1024)*64', 13
     yield 'png', 136, '128+(e.gen/1024)*64', 82
@@ -65,9 +65,10 @@ def olaylar():
     yield from menu(1)
     yield 'duzenle', 120, 104, 7
     yield from yaz('çığ')
-    yield 'turkce', 120, 160, 3
+    yield 'turkce', 176, 160, 3
     yield kapat
-    yield from yaz('e')
+    # Onayda fiziksel E tarama kodunu da ilet. 30, A tuşudur.
+    yield tus(18, u=ord('e'))
     yield from menu(2)
     yield 'ayarlar', 120, 104, 7
     yield tus(59)

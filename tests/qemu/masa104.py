@@ -17,36 +17,36 @@ from oturum104 import Tablet, disk_kur, yonetici_giris
 
 AYAR = {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\n'}
 ACIK = dict(on=0x101820, arka=0xf2f5f8)
-SEC = dict(on=0x101820, arka=0x9dc3e9)
+SEC = dict(on=0xffffff, arka=0x2563eb)
 
 
 def oturum(c, ikinci):
     def sec(i):
-        x, y = 106, 103+i*16
+        x, y = 138, 172+i*24+(10 if i>=3 else 0)
         if isinstance(c, Masa):
             c.tikla(x, y)
         else:
             tikla(c, x, y)
 
     if not ikinci:
-        hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+        hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
         menu(c, 'Ayarlar', 4)
-        hucre(c, 88, 148, 'Klavye: Türkçe Q')
+        hucre(c, 360, 246, 'Türkçe Q')
         sec(1)
-        hucre(c, 88, 116, 'Açık tema F3', **SEC)
+        hucre(c, 360, 188, 'Açık  F3', **SEC)
         sec(4)
-        hucre(c, 88, 212, 'UTC veya +SS:DD', **ACIK)
+        hucre(c, 120, 592, 'UTC veya +SS:DD', **ACIK)
         c.vurus('4', 'shift')
         c.input('03:00')
-        hucre(c, 88, 164, 'UTC farkı (dk): 180', **SEC)
+        hucre(c, 360, 270, '180 dk', **SEC)
         sec(3)
-        hucre(c, 88, 148, 'Klavye: US', **SEC)
+        hucre(c, 360, 246, 'US', **SEC)
         c.vurus('right', 'alt')
-        hucre(c, 96, 116, 'Açık tema F3', **ACIK)
+        hucre(c, 368, 188, 'Açık  F3', **ACIK)
     else:
         # Ayarlar penceresi varsayılan konumdan sekiz piksel sağda açılmalı.
-        for y, metin in [(116, 'Açık tema F3'), (148, 'Klavye: US'), (164, 'UTC farkı (dk): 180')]:
-            hucre(c, 96, y, metin, **ACIK)
+        for y, metin in [(188, 'Açık  F3'), (246, 'US'), (270, '180 dk')]:
+            hucre(c, 368, y, metin, **ACIK)
 
 
 def disk_denetle(fat):

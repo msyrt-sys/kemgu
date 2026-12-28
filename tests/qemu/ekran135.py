@@ -39,10 +39,12 @@ def derle(w, kod):
     m.derle('build/codegen', p, w/'masaustu.elf')
 
 
-def kos(w, boy, al):
+def kos(w, boy, al, oran=0):
     bellek_bekle()
     g, y = boy
-    d = w/str(g)
+    d = w/f'{g}-{oran}'
+    # Çözünürlüğü GOP zaten seçti. Ayar çözücüsünün kip listesi bağımsızdır.
+    ayar = f'arayuz_olcegi={oran*100}\n' if oran else f'ekran={g}x{y}\n'
     d.mkdir()
     shutil.copytree(w/'esp', d/'esp')
     shutil.copyfile(w/'k.elf', d/'k.elf')
@@ -51,7 +53,7 @@ def kos(w, boy, al):
     dosya = {'not.txt': ''.join(f'{i:02}  Güneş doğarken kıyıdaki ışık değişiyor.\n' for i in range(1, 41)).encode(),
              'doga.png': Path('tests/drivers/masa135/provence.png').read_bytes(),
              **{f'kayit{i:02}.txt': f'Ölçüm {i}\n'.encode() for i in range(1, 11)}}
-    m.veri_yukle(d, bolum, {'ayarlar': {'sistem.cfg': f'ekran={g}x{y}\n'.encode()},
+    m.veri_yukle(d, bolum, {'ayarlar': {'sistem.cfg': ayar.encode()},
                             'is': dosya, '': {'masaustu.elf': (w/'masaustu.elf').read_bytes()}})
     with m.boot(d, disk, disk, sata, **{**m.ACILIS, 'ag_aygitlari': ('-nic', 'none')},
                 gop_coz=boy) as (q, p, ser):

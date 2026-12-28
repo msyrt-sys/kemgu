@@ -21,7 +21,7 @@ def boz(im, ad, alan, oran):
     if ad == 'masa':
         sat = (h//oran-16)//16*16
         x = (g//oran-168)//8*8
-        dene('simge-örtüşme', (64, 56, 80, 72), '#102032')
+        dene('simge-örtüşme', (64, 48, 80, 64), '#102032')
         dene('menü-düğmesi', (16, sat, 32, sat+16))
         dene('klavye', (x, sat, x+32, sat+16))
         dene('göstergeler', (x-200, sat, x-168, sat+16))
@@ -30,8 +30,8 @@ def boz(im, ad, alan, oran):
         x, y, w, b, sut, satir, _ = alan
         sx, sy = x+8, y+64
         if ad == 'dosyalar':
-            dene('12-dosya', (sx+80, sy+192, sx+168, sy+208))
-            dene('kısayol', (sx+216, y+b-24, sx+256, y+b-8))
+            dene('12-dosya', (sx+160, sy+192, sx+248, sy+208))
+            dene('kısayol', (sx+8, y+40, sx+88, y+56))
             dene('başlık', (sx, y+8, sx+8, y+24))
             dene('araç', (sx, y+40, sx+16, y+56))
             # Gerçek glif maskesi kalsın, yalnız arka plan parlaklığı değişsin.
@@ -55,7 +55,8 @@ def boz(im, ad, alan, oran):
             dene('içerik-taşma', indis=5, deger=satir+4)
             dene('kelime', (sx+32*8, sy, sx+38*8, y+b-24), '#17283b')
         if ad == 'hata':
-            dene('hata', (sx, y+b-24, sx+40, y+b-8))
+            sol, ust = x+(w-384)//2, y+(b-148)//2
+            dene('hata', (sol+16, ust+36, sol+56, ust+52))
         if ad == 'resim':
             dene('fotoğraf', (sx, sy, x+w-8, y+b-32))
     return n
