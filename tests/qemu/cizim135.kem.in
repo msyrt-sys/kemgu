@@ -1,0 +1,58 @@
+        değilse {
+            // Son olayın boyut ve içerik güncellemesi de tamamlandı.
+            eğer sira135>0 ve (sira135<=sinir135 veya (sira135-sinir135)%5==0) {
+                sis_metin("IS135 ");
+                sis_metin(masa_izleme_sayi(sira135,yazi135)); sis_metin(" ");
+                sis_metin(masa_izleme_sayi(sis_alan(say135,0),yazi135)); sis_metin(" ");
+                sis_metin(masa_izleme_sayi(sis_alan(say135,1),yazi135)); kag_satir(" ok");
+                eğer sira135<=sinir135 {
+                    değişken bekle135: mantıksal=doğru;
+                    iken bekle135 {
+                        eğer sis_terminal_olay(olay,500)<0 { ver 70; }
+                        eğer sis_alan(olay,0)==1 ve sis_alan(olay,3)==1 ve sis_alan(olay,1)==28 { bekle135=yanlış; }
+                    }
+                }
+            }
+            eğer sira135==sinir135+tur135*5 { kag_satir("SON135"); ver 0; }
+            eğer sira135<=sinir135 veya (sira135-sinir135)%5==0 {
+                term_sayi_koy(say135,0,0); term_sayi_koy(say135,1,0);
+            }
+            değişken alan135: tam64=0;
+            iken alan135<7 { term_sayi_koy(olay,alan135,0); alan135=alan135+1; }
+            değişken ac135: tam32=0;
+            değişken yol135: metin="";
+            eşleş sira135 {
+                // OLAYLAR
+                _=>{
+                    değişken adim135: tam64=(sira135-sinir135)%5;
+                    eğer adim135==0 {
+                        eğer m.odak!=1 { ver 71; }
+                        ac135=MENU_DUZENLE; yol135="/ev/is/tur.txt";
+                    } değilse {
+                        eğer m.odak!=2 { ver 72; }
+                        değişken belge135: MasaTerminal=dizi_al(oturumlar,1);
+                        term_sayi_koy(olay,0,1); term_sayi_koy(olay,3,1);
+                        eğer adim135==1 { term_sayi_koy(olay,1,339); }
+                        eğer adim135==2 {
+                            term_sayi_koy(olay,1,30); term_sayi_koy(olay,2,97+((sira135-sinir135)/5)%2);
+                        }
+                        eğer adim135==3 {
+                            eğer değil belge135.belge.t.kirli { ver 73; }
+                            term_sayi_koy(olay,1,31); term_sayi_koy(olay,4,2);
+                        }
+                        eğer adim135==4 {
+                            eğer belge135.belge.t.kirli veya değil kag_esit(belge135.belge.ileti,"Kaydedildi") { ver 74; }
+                            term_sayi_koy(olay,1,62); term_sayi_koy(olay,4,4);
+                        }
+                    }
+                }
+            }
+            eğer ac135!=0 {
+                masa_hasar_izle(&değişken h,&m);
+                eğer değil masa_uygulama_ac(&değişken m,oturumlar,ac135,"/ev/is",yol135,is,erisim) { ver 75; }
+                masa_hasar_fark(&değişken h,&m);
+                eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
+                    değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 76; }
+            }
+            sira135=sira135+1;
+        }

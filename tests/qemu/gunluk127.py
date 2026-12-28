@@ -127,9 +127,9 @@ class Oturum:
 
     def resim(self, z):
         px = m.PNG[2]
-        rgb = b''.join(px[(y+60*(z-1))*3//(120*z)][(x+128*(z-1))*4//(256*z)]
-                       for y in range(120) for x in range(256))
-        _, self.son = eslesme(self.c, 104, 108, 256, 120, rgb, f'PNG {z}x')
+        rgb = b''.join(px[(y+220*(z-1))*3//(440*z)][(x+392*(z-1))*4//(784*z)]
+                       for y in range(440) for x in range(784))
+        _, self.son = eslesme(self.c, 136, 192, 784, 440, rgb, f'PNG {z}x')
 
     def kayit(self, ad):
         assert self.son, ad
@@ -154,60 +154,60 @@ class Oturum:
         if not fare:
             self.once = no
         ad = m.UYG[no] if no else f'Terminal {pencere}'
-        self.hucre(72+16*(pencere-1), 68+8*(pencere-1), ad, m.ODAK)
+        self.hucre(104+16*(pencere-1), 72+32*((pencere-1)%6), ad, m.ODAK)
         self.kayit(ad)
 
     def kapat(self, adet=1, kirli=False):
         for i in range(adet):
             self.c.vurus('f4', 'alt')
             if not i and kirli:
-                self.hucre(88, 212, 'Kaydetmeden kapat? E/H', m.ALT)
+                self.hucre(120, 608, 'Kaydetmeden kapat? E/H', m.ALT)
                 self.kayit('kapatma onayı')
                 self.c.vurus('e')
-        self.hucre(72, 68, 'Terminal 1', m.ODAK)
+        self.hucre(104, 72, 'Terminal 1', m.ODAK)
 
     def sec(self, ad, dizin=False):
         renk = 0x55ffff if dizin else 0xe6eef5
-        y = self.hucre(168, 116, ad, on=renk, satir=6)
-        for _ in range(1+(y-116)//16):
+        y = self.hucre(200, 176, ad, on=renk, satir=6)
+        for _ in range(1+(y-176)//16):
             self.c.vurus('down')
-        self.hucre(168, y, ad, m.ODAK, renk)
+        self.hucre(200, y, ad, m.ODAK, renk)
         self.kayit('seç '+ad)
 
     def dosya(self, yol):
         dizin, _, ad = yol.removesuffix(' seç').partition('/')
         self.sec(dizin.upper()+'/', True)
         self.c.vurus('ret')
-        self.hucre(168, 100, '/ev/'+dizin.upper(), m.ALT)
+        self.hucre(200, 160, '/ev/'+dizin.upper(), m.ALT)
         self.kayit('aç '+dizin)
         if ad:
             self.sec(ad)
             if not yol.endswith(' seç'):
                 self.c.vurus('ret')
-                self.hucre(104, 84, 'Görüntüleyici' if ad.endswith('.png') else 'Düzenle', m.ODAK)
+                self.hucre(136, 136, 'Görüntüleyici' if ad.endswith('.png') else 'Düzenle', m.ODAK)
                 self.kayit('aç '+ad)
 
-    def tus(self, ad, yazi, x=88, y=212, arka=m.ALT, satir=1):
+    def tus(self, ad, yazi, x=120, y=608, arka=m.ALT, satir=1):
         tuslar = {'Ctrl': 'ctrl', 'Alt': 'alt', 'Shift': 'shift', 'Esc': 'esc'}
         *mod, kod = ad.split('+')
         self.c.vurus(kod.lower(), *(tuslar[k] for k in mod))
         self.hucre(x, y, yazi, arka, satir=satir)
         self.kayit(ad)
 
-    def metin(self, s, yazi, x=88, y=212, arka=m.ALT, satir=1):
+    def metin(self, s, yazi, x=120, y=608, arka=m.ALT, satir=1):
         self.c.input(s)
         # İlk turdan sonra ekran doludur. Eski turdaki aynı ileti,
         # yeni komut bitmeden yanlışlıkla eşleşmesin.
-        if x == 72 and self.terminal_dolu:
-            self.hucre(72, 188, yazi)
-            self.hucre(72, 204, '> ')
+        if x == 104 and self.terminal_dolu:
+            self.hucre(104, 544, yazi)
+            self.hucre(104, 560, '> ')
         else:
             self.hucre(x, y, yazi, arka, satir=satir)
         self.kayit(s)
 
     def yaz(self, s):
         self.c.input(s)
-        self.hucre(88, 100, s)
+        self.hucre(120, 160, s)
         self.kayit(s)
 
     def is_yap(self, no, adim):
@@ -221,7 +221,7 @@ class Oturum:
             self.ac(2)
             self.yaz(a.pop(0))
         if no in (1, 5, 8, 21, 25, 26, 27):
-            x, y = (104, 220) if no == 8 else (88, 212)
+            x, y = (136, 640) if no == 8 else (120, 608)
             self.tus(a[0], 'Kaydet:', x, y)
             if no == 1:
                 self.beklenen['yeni/ilk.txt'] = 'çığ\n'.encode()
@@ -246,41 +246,41 @@ class Oturum:
             self.tus(a[0], 'Çöpe taşınsın mı? E/H')
             eski = self.beklenen.pop('is/sil.txt')
             self.tus(a[1], 'Çöpe taşındı')
-            self.tus(a[2], 'Çöp kutusu', 168, 100)
+            self.tus(a[2], 'Çöp kutusu', 200, 160)
             self.sec(a[3].removesuffix(' seç'))
             self.beklenen['is/sil.txt'] = eski
             self.tus(a[4], 'Geri alındı')
-            self.tus(a[5], 'sil.txt', 168, 116, IC, 6)
+            self.tus(a[5], 'sil.txt', 200, 176, IC, 6)
             self.kapat()
         elif no in (6, 28):
-            self.tus(a[0], 'Bul:', 104, 220)
-            self.metin(a[1], 'Bulundu' if no == 6 else 'Bulunamadı', 104, 220)
+            self.tus(a[0], 'Bul:', 136, 640)
+            self.metin(a[1], 'Bulundu' if no == 6 else 'Bulunamadı', 136, 640)
             self.kapat(2)
         elif no == 7:
-            self.tus(a[0], 'Aranan:', 104, 220)
+            self.tus(a[0], 'Aranan:', 136, 640)
             for s, yazi in zip(a[1:4], ['Yerine:', '1 tek, 2 tümü:', 'Değiştirilen 2'], strict=True):
-                self.metin(s, yazi, 104, 220)
-            self.hucre(112, 108, 'eni yeni')
-            self.tus(a[4], 'ski eski', 112, 108, IC)
+                self.metin(s, yazi, 136, 640)
+            self.hucre(144, 192, 'eni yeni')
+            self.tus(a[4], 'ski eski', 144, 192, IC)
             self.kapat(2)
         elif no in (9, 30):
             self.tus(a[0], 'Kaydetmeden kapat? E/H')
-            self.tus(a[1], 'taslak', 88, 100, IC)
+            self.tus(a[1], 'taslak', 120, 160, IC)
             if no == 30:
                 assert a[2:4] == ['Alt+F1', 'Kapat']
                 m.menu(c, 11, self.once, False)
                 self.once = 11
-                self.hucre(88, 212, 'Kaydetmeden kapat? E/H', m.ALT)
+                self.hucre(120, 608, 'Kaydetmeden kapat? E/H', m.ALT)
                 self.kayit('Menüden çıkış')
-                self.tus(a[4], 'taslak', 88, 100, IC)
+                self.tus(a[4], 'taslak', 120, 160, IC)
             self.kapat(kirli=True)
         elif no == 10:
             self.beklenen['yeni/selam.txt'] = b'merhaba\n'
-            self.metin(a[0], 'Dosya hazır', 72, 108, IC, 6)
+            self.metin(a[0], 'Dosya hazır', 104, 144, IC, 26)
             assert a[1] == 'Dosyalar'
             self.ac(1)
             self.dosya(a[2])
-            self.hucre(112, 108, 'erhaba')
+            self.hucre(144, 192, 'erhaba')
             self.kapat(2)
         elif no in (11, 19):
             self.resim(1)
@@ -296,22 +296,22 @@ class Oturum:
             assert bas == a[2] == 'Ayarlar'
             self.ac(4)
             self.tema = True
-            self.tus(a[0], 'Karşıt tema F3', 88, 116, IC)
-            self.tus(a[1], 'Terminal 1', 72, 68, m.ODAK)
+            self.tus(a[0], 'Karşıt tema F3', 120, 176, IC)
+            self.tus(a[1], 'Terminal 1', 104, 72, m.ODAK)
             self.ac(4)
-            self.hucre(88, 116, 'Karşıt tema F3')
+            self.hucre(120, 176, 'Karşıt tema F3')
             fat = self.fat()
             if isinstance(c, m.Tablet):
                 assert fat.get('/SISTEM/masa-0') == bytes([1, 0])
             else:
                 assert ayar_dosyasi(fat, 'erisim') == b'11\n'
             self.tema = False
-            self.tus('F3', 'Normal tema F3', 88, 116, IC)
+            self.tus('F3', 'Normal tema F3', 120, 176, IC)
             self.kapat()
         elif no == 13:
             self.ac(6)
-            self.hucre(88, 132, 'PID   Durum Dilim  Surec')
-            self.tus(a[0], 'Bellek %  10 dk', 360, 292, IC)
+            self.hucre(120, 192, 'PID   Durum Dilim  Surec')
+            self.tus(a[0], 'Bellek %  10 dk', 512, 352, IC)
             self.kapat()
         elif no == 14:
             assert bas == 'Terminal aç'
@@ -323,18 +323,18 @@ class Oturum:
                 self.ac(0, pencere=n)
                 yatay, dikey = yon.split('/')
                 x = {'Sol': 8, 'Sağ': 648}[yatay]
-                y = {'Üst': 4, 'Alt': 392}[dikey]
+                y = {'Üst': 8, 'Alt': 396}[dikey]
                 c.vurus('left' if x == 8 else 'right', 'meta_l')
-                self.hucre(x, 4, f'Terminal {n}', m.ODAK)
+                self.hucre(x, 8, f'Terminal {n}', m.ODAK)
                 self.kayit('Super+'+yatay)
-                c.vurus('up' if y == 4 else 'down', 'meta_l')
+                c.vurus('up' if y == 8 else 'down', 'meta_l')
                 self.hucre(x, y, f'Terminal {n}', m.ODAK)
                 self.kayit('Super+'+dikey)
             assert n == 8
             for _ in range(3):
                 c.vurus('f4', 'alt')
             c.vurus('left', 'ctrl', 'alt')
-            self.hucre(648, 392, 'Terminal 5', m.ODAK)
+            self.hucre(648, 396, 'Terminal 5', m.ODAK)
             self.kayit('ilk masa')
             self.kapat(4)
         elif no in (15, 16):
@@ -343,26 +343,26 @@ class Oturum:
             for i in m.UYG:
                 self.ac(i, fare)
                 if fare:
-                    m.dokun(c, 80+m.GEN.get(i, 272)-12, 84)
+                    m.dokun(c, 112+m.GEN[i]-12, 108)
                 else:
                     c.vurus('f4', 'alt')
-                self.hucre(72, 68, 'Terminal 1', m.ODAK)
+                self.hucre(104, 72, 'Terminal 1', m.ODAK)
                 self.kayit('kapat')
             return
         elif no == 18:
-            self.tus(a[0], '[F] not.txt', 168, 116, m.ODAK)
+            self.tus(a[0], '[F] not.txt', 200, 176, m.ODAK)
             self.kapat()
         elif no in (20, 22, 29):
             ileti = {20: 'Pano: Ctrl+C ve Ctrl+V', 22: 'Program bulunamadı', 29: 'Dizin acilamadi'}
-            self.metin(a[0], ileti[no], 72, 92, IC, 8)
+            self.metin(a[0], ileti[no], 104, 128, IC, 27)
             return
         elif no == 23:
-            self.hucre(104, 108, 'Resim açılamadı: bozuk')
+            self.hucre(136, 640, 'Resim açılamadı: bozuk', m.ALT)
             self.kapat(2)
         elif no == 24:
-            self.tus(a[0], 'aaaaason', 288, 108, IC)
-            self.tus(a[1], 'Satıra git:', 104, 220)
-            self.metin(a[2], 'Satır bulunamadı', 104, 220)
+            self.tus(a[0], 'aaaaason', 848, 192, IC)
+            self.tus(a[1], 'Satıra git:', 136, 640)
+            self.metin(a[2], 'Satır bulunamadı', 136, 640)
             self.kapat(2)
         else:
             raise ValueError(no)
@@ -402,11 +402,11 @@ def uzun(o, plan, tohum, rapor):
         tur(o, sira)
         o.terminal_dolu = True
         o.beklenen = o.ilk.copy()
-        o.metin('calistir /ev/yaz.elf sifirla', 'Tur temiz', 72, 92, IC, 8)
+        o.metin('calistir /ev/yaz.elf sifirla', 'Tur temiz', 104, 128, IC, 27)
         if ilk is None:
             ilk = o.tik
         # Çocuğun çıktısı tek başına çıkış kanıtı değil. Komut istemini bekle.
-        o.hucre(72, 204, '> ')
+        o.hucre(104, 560, '> ')
         bos = o.c.bos_cerceve()
         assert len(o.cizimler) >= 30, len(o.cizimler)
         ortanca = median(o.cizimler)

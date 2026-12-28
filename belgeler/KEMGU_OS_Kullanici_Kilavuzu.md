@@ -1,3 +1,5 @@
+[Görsel rehber · Masaüstü, pencere boyutu ve Dosyalar yardım ekranı](../docs/drivers/codex135_ekran/README.md)
+
 # KEMGU-OS kullanıcı kılavuzu
 
 KEMGU-OS'u ilk kez deniyorsan x86_64 USB imajıyla başla.

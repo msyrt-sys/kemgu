@@ -1,0 +1,31 @@
+        eğer kare135==1 {
+            değişken tr135: MasaTerminal=dizi_al(oturumlar,0);
+            değişken n135: tam32=1;
+            iken n135<=30 {
+                term_satir(&değişken tr135,metin_birlestir(tam_metin(n135 olarak tam64),"  İstanbul ölçüm günlüğü  calistir /ev/deney.elf"));
+                n135=n135+1;
+            }
+            dizi_yaz(oturumlar,0,tr135);
+        }
+        masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
+        eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
+            değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 32; }
+        eğer kare135==7 ve değil masa_menu_ciz(&değişken h,&m,&ana_menu,yanlış) { ver 33; }
+        sis_metin("KARE135 ");
+        sis_metin(tam_metin(kare135 olarak tam64));
+        için pp: m.pencereler {
+            eğer pp.acik {
+                değişken tt: MasaTerminal=dizi_al(oturumlar,pp.kimlik-1);
+                için v: [pp.x,pp.y,pp.gen,pp.yuk,tt.konsol.sutunlar,tt.konsol.satirlar,tt.olcek] {
+                    sis_metin(" "); sis_metin(tam_metin(v olarak tam64));
+                }
+            }
+        }
+        kag_satir(" bitti");
+        değişken bekle135: mantıksal=doğru;
+        iken bekle135 {
+            eğer sis_terminal_olay(olay,500)<0 { ver 34; }
+            eğer sis_alan(olay,0)==1 ve sis_alan(olay,3)==1 ve sis_alan(olay,1)==28 { bekle135=yanlış; }
+        }
+        kare135=kare135+1;
+        eğer kare135==9 { ver 0; }

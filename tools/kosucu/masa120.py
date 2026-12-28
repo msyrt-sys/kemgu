@@ -10,7 +10,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'tests/qemu'))
 from psf_kahin import font_yukle, glif_ciz
 
-ODAK, IC = 0x326fb2, 0x17283b
+ODAK, IC = 0x2a6099, 0x17283b
 # Ekrana gönderilen olaylardan bağımsız beklentiler. Sıra da sözleşmedir.
 ADIMLAR = (
     ('ilk', 'Terminal 1', ODAK), ('ac', 'Terminal 2', ODAK),
@@ -41,8 +41,8 @@ def beklenen():
     for ad, yazi, arka in ADIMLAR:
         rgb = ciz(yazi, arka, 0x55ffff if ad == 'sec' else 0xe6eef5)
         if ad == 'png':
-            # 4×1 örnek, 256×120 içerikte en yakın komşuyla büyütülür.
-            satir = b''.join(bytes.fromhex(c)*64 for c in ('2050c0', 'f0b820', 'a04050', '40c080'))
+            # 4×1 örnek, 656 piksel genişliğindeki içerikte en yakın komşuyla büyütülür.
+            satir = b''.join(bytes.fromhex(c)*164 for c in ('2050c0', 'f0b820', 'a04050', '40c080'))
             rgb = satir*16
         yield ad, sha256(rgb).hexdigest()
 
