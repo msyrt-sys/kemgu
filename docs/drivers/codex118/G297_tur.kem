@@ -1,0 +1,3 @@
+// Beklenen T001
+işlev al<T>(x: &T, y: T) {}
+işlev main() -> tam32 { al(&[1], "a"); ver 0; }

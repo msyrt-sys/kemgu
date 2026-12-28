@@ -1,0 +1,3 @@
+// Beklenen 42
+işlev al<T>(x: &T) -> tam32 { ver 42; }
+işlev main() -> tam32 { ver al(&[1]); }

@@ -17,3 +17,4 @@ araçlanarak ölçüldü. Geçerli ikizler için 42 iki çalıştırmada da bekl
 - 14.37 · [G264](codex118/G264.md) · T001 ve çift simge → 42, ikiz 42, 10 ret, eşit.
 - 14.37 · [G265](codex118/G265.md) · T001 → 42, ikiz 42, 10 ret, eşit.
 - 14.37 · [G296](codex118/G296.md) · L002 → 42, ikiz 42, 10 ret, eşit.
+- 14.37 · [G297](codex118/G297.md) · İki T001 → 42, ikiz 42, 10 ret, eşit.

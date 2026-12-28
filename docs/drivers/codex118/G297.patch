@@ -1,0 +1,12 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -22956,4 +22956,9 @@
+     eğer p.dogal_bag { eğer cagri_adi_mi(p, v, "dizi_olustur") { ver "Dizi<tam32>"; } }
+     değişken k: tam32 = dizi_al(p.a_tk, v);
++    eğer (k == TK_TEKLI) ve (dizi_al(p.a_cs, v) == 1) {
++        değişken op: metin = dizi_al(p.a_deg, v);
++        eğer metin_esit(op, "&") { ver metin_birlestir("&", tam_dogal(p, son_cocuk(p, v))); }
++        eğer metin_esit(op, "&degisken") { ver metin_birlestir("&değişken ", tam_dogal(p, son_cocuk(p, v))); }
++    }
+     eğer k == TK_DIZI_OLUSTUR {
+         değişken es: metin = "?";
