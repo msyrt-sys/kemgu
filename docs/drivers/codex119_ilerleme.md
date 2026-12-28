@@ -48,3 +48,26 @@ en çok -j2 ile koştum. Sürücü eklerini gerektiren hedeflerde
 - make -j1 calistir_derleme_olcum geçti. Yük 39,62, yeni/tohum
   1,023 ve 1,031. İş birimi 4,500 → 3,318 ve 2,421 → 1,944.
   Ölçek 3,72 ve 3,73. --check 97.184 KiB, --llvm 119.380 KiB.
+
+## D · Teslim
+
+- git fetch origin, ardından origin/main (d1728817), entegre/113 (e4c070e5)
+  ve origin/entegre/113 (3554ef9b) birleştirme komutları çalıştı.
+  Üç uç da dalın geçmişinde. Rebase yok. Görev dosyası 84359401 ile aynı.
+- make -j1 uretilenler_yenile sonunda 65 dosya güncel, değişen 0.
+  Üretilen dosya commit'i gerekmedi.
+- Birleşme sonrasında make -j1 calistir_chatgpt_kopru geçti (kart + 322 test).
+- entegre/113 ile fark görev dosyası dahil 24 yol. Bu çalışmada yazılan
+  23 yol görev kapsamı içinde. origin/main karşılaştırmasındaki 339 yolun
+  268'i kapsam dışında. Bunların tamamı önceden paket geçmişinde bulunuyor.
+  git diff --check temiz. Hiçbir tam takım çalıştırılmadı.
+- 15.07.04–15.07.57 · make -j2 calistir_uretilenler calistir_kapi_kayit
+  calistir_kapi_kapsam calistir_belge_baglari calistir_stdlib_check
+  calistir_kitap geçti. 927 kapı ve 94 gerekçeli istisna, 631/631 çağrı
+  kalıbı. Kitap 13 test, 106 koşum ve 31 ret.
+- 15.07.57–15.08.29 · İki Makefile ile -j2 calistir_olcum112 calistir_std113
+  lint geçti. 11 işin onar sayacı, 62 dosya örneği × iki sürüm,
+  10.018 girdi ve 10.100 sayı geçti. Lint uyarısı yok.
+- 15.08.29–15.08.42 · İki Makefile ile -j2 qemu-dosya119 D84_ARM_HAZIR=1
+  geçti. Aynı ARM çekirdeği kullanıldı. İki kullanıcı ELF'i yeniden bağlandı.
+  ARM64 KVM ve x86_64 QEMU sırayla 42 döndürdü. Teslimde atlanan kapı yok.
