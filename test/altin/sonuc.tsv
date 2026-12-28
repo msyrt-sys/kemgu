@@ -229,6 +229,9 @@ test/cg_korpus/cg_baglam_yazma.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_baglam_yuk.kem	0e65ccb2b4441ca69e60edd5c6e3ac46ddff00725d767896963a18f75e6a1e80	bölge	-	-	-	{"dizi":"CCCCCCCCYYYYYYYYYYYYYYYYYCCCCC","ortam":""}
 test/cg_korpus/cg_baglam_yuk.kem	=	yapı	-	-	-	{"imza":["C.f:i64","boy:i32","desen:i64","don2:{i8,ptr}","don:{i8,%N,ptr}","goz:i64","ic_hic2:{i8,i8}","ic_hic:{i8,i8}","iki$i8i64:{i8,i64}","main:i32","varyant:i64","yuk:i64"],"volatile":0}
 test/cg_korpus/cg_baglam_yuk.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_basvuru_alici.kem	d6af508ee3604315f3caf527975fdb131f7ec27830b4914aad1239006bd3bfaf	bölge	-	-	-	{"dizi":"","ortam":""}
+test/cg_korpus/cg_basvuru_alici.kem	=	yapı	-	-	-	{"imza":["al$i32:i64","al$i64:i64","main:i32","tam32.iki:i64","tam32.u:i64","tam64.iki:i64","tam64.u:i64"],"volatile":0}
+test/cg_korpus/cg_basvuru_alici.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_basvuru_basvurusu.kem	6bd49343a2ff28bffae06506fb04b61b3d84f97b4bcc444ebba745f366508c2b	bölge	-	-	-	{"dizi":"CCG","ortam":""}
 test/cg_korpus/cg_basvuru_basvurusu.kem	=	yapı	-	-	-	{"imza":["\"al$&<Dizi<tam64>>\":ptr","\"al$&<N>\":ptr","\"al$&<metin>\":ptr","\"al$&<tam64>\":ptr","\"ald$&<N>\":ptr","\"dal$&<N>\":ptr","\"gal$&<N>\":ptr","\"ic$&<N>\":ptr","al$_N:{i64,i64}","al2$_N:{i64,i64}","bir_param:i64","lambda_0:i64","main:i32","tipler:i32","uz:i64"],"volatile":0}
 test/cg_korpus/cg_basvuru_basvurusu.kem	=	çalışma	42	boş	[]	-
@@ -1680,6 +1683,7 @@ test/check_korpus/tc191_03_islev_degeri_sonuctan_red.kem	c1e7e206d7a8a0f785a272d
 test/check_korpus/tc192_01_ozellik_istegi_red.kem	1a67cc4e09e0769f89d36f804baad3f49f6fd809bb615f529dc74064f931b0bd	tanı	-	-	["T003:10:11","T003:33:32","T003:34:32","T003:35:32","T003:36:27","T003:37:43"]	-
 test/check_korpus/tc192_02_opak_islenen_red.kem	91a3688174bc449214623e682f3b94a32190cac3f568ab4fb85b2ce004ba7e7c	tanı	-	-	["T004:3:81","T004:4:100","T028:21:23","T028:22:23","T003:23:23","T003:24:24"]	-
 test/check_korpus/tc193_01_metot_siniri_red.kem	af03f3843e2347c6c6480d6917f373289fb866232f7f8d820fc6c5c3f749d1be	tanı	-	-	["T030:25:12","T030:29:23","T030:31:23","T030:32:23","T030:33:21","T030:34:21","T030:37:57"]	-
+test/check_korpus/tc194_01_basvuru_alici_red.kem	a48bd377e83045beb9eaac5c2517c2767e00d93361a09831bed21def4064d98c	tanı	-	-	["T007:11:24","T007:12:25","T007:13:21","T007:14:26","T007:15:35","T007:16:24","T007:17:24","T007:18:21","T007:19:24","T007:22:37","T007:23:48"]	-
 test/check_korpus/tc19_01_sabitsure.kem	b077802878ffc74bd001c97953f0ee6ba7eb105f0aa84482cc82d12742fecb5d	bariyer	-	-	-	"ret"
 test/check_korpus/tc19_01_sabitsure.kem	=	tanı	-	-	["T021:7:5","CT001:7:5","T021:12:5","CT001:12:5","CT002:18:11","CT003:22:5","CT004:27:41","CT005:31:57","CT006:35:19","CT006:35:57","CT007:40:14","CT008:45:11"]	-
 test/check_korpus/tc19_02_sabitsure_temiz.kem	c1e8fe8116f3c48808b254c70ae2339b6d4d291f3c90d3b951af05b89c234561	bariyer	-	-	-	{"arm_lfence":0,"csdb":10,"lfence":10}

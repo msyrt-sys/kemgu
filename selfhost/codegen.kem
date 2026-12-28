@@ -27794,6 +27794,7 @@ işlev t007_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer islev_adi_degeri_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))) { ver sekil_hata(p, idx, "T007"); }   // [D-1005]
     değişken ntt: metin = tam_soy(tam_ifade(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))));
     eğer (idx == p.cagri_hedef) ve metin_baslar(ntt, "%") { ver 0; }   // [D-1030] `T: Alan` metodu: metot yolu sorar (yanlış adda T007)
+    eğer bilinen_skaler_mi(ntt) { ver sekil_hata(p, idx, "T007"); }   // [D-1283] `(&x).u()`, `r.u()` (r: &tam32): 4 baytlık yuvadan 8 bayt okunuyordu
     eğer bilesik_deger_mi(ntt) veya metin_baslar(ntt, "işlev<") veya cesit_var_mi(p, tam_ad(ntt)) { ver sekil_hata(p, idx, "T007"); }   // [D-1019] `xs.alan`
     ver 0;
 }

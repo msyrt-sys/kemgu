@@ -1,0 +1,24 @@
+// [D-1283] Başvuru alıcılı skaler metot: `uygula Ok için tam64` tam32'yi vermez, metot adı da sorulur (T007): 11-19, 22, 23.
+özellik Ok { işlev u(&kendin) -> tam64; }
+uygula Ok için tam64 { işlev u(&kendin) -> tam64 { ver *kendin; } }
+yapı S { a: tam32; b: tam64; }
+işlev main() -> tam32 {
+    değişken x: tam32 = 7;
+    değişken y: tam64 = 7;
+    değişken r = &x;
+    değişken ry = &y;
+    değişken s = S { a: 1, b: 2 };
+    değişken a = (&x).u();
+    değişken b = (&41).u();
+    değişken c = r.u();
+    değişken d = (&s.a).u();
+    değişken e = (&değişken x).u();
+    değişken f = (&x).yok();
+    değişken g = (&y).yok();
+    değişken h = r.yok();
+    değişken i = (&x).alan;
+    ver (y.u() + (&y).u() + ry.u() + (&s.b).u() + (*ry).u() + (&değişken y).u() + gecerli(&y)) olarak tam32;
+}
+işlev p(q: &tam32) -> tam64 { ver q.u(); }
+işlev w(q: &değişken tam32) -> tam64 { ver q.u(); }
+işlev gecerli(q: &tam64) -> tam64 { ver q.u(); }
