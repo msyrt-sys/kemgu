@@ -38600,7 +38600,7 @@ işlev modul_govdeleri_denetle(p: &değişken Ayr) -> tam32 {
     değişken ms: Dizi<tam32> = [];
     değişken alt: tam32 = 0;
     iken alt < dizi_boyut(p.mg_ic) {
-        değişken ust: tam32 = alt + 24;
+        değişken ust: tam32 = alt + 64;
         eğer ust > dizi_boyut(p.mg_ic) { ust = dizi_boyut(p.mg_ic); }
         govde_kumeleri(p.arsiv, p.mg_yol, p.mg_ic, p.mg_diz, p.ay_dizin, p.temiz_yol, p.gz_iz, p.ck_metin,
                        p.mg_kim, p.hedef_mim, p.ist_metin, p.pg_bas, ms, alt, ust);
@@ -38620,7 +38620,15 @@ işlev govde_kumeleri(a: Arsiv, yol: Dizi<metin>, ic: Dizi<metin>, diz: Dizi<met
                      temiz: metin, gz: tam32, ck: metin, kim: Dizi<metin>, mim: metin,
                      ist: metin, bas: metin, ms: Dizi<tam32>, alt: tam32, ust: tam32) -> tam32 {
     değişken i: tam32 = alt;
-    değişken son: tam32 = alt + 3;
+    // İlk turda küçük gövdeler tek başına tahliye eşiğine ulaşmaz.
+    // Grubu dosya ve kaynak boyuyla sınırla. Büyük gövdelerden sonra
+    // geçici tabloları daha erken ikinci tura bırak.
+    değişken son: tam32 = alt;
+    değişken bayt_sayisi: tam32 = 0;
+    iken (son < ust) ve (son < alt + 12) ve (bayt_sayisi < 16384) {
+        bayt_sayisi = bayt_sayisi + metin_uzunluk(dizi_al(ic, son));
+        son = son + 1;
+    }
     değişken n: tam32 = dizi_boyut(a.agac);
     iken doğru {
         eğer i >= ust { ver 0; }

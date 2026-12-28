@@ -57,3 +57,19 @@ verilerini bırakabilir. Küçük girdilerde ve yüksek eşikte bu geri
 kazanım garanti edilmez. Tohumun izlenen yoldan ürettiği IR ölçülen
 kopyayla eşleşti. Döngüyü sıradan koşullu döngüye çeviren deneyde
 birleşik aday 199296 KiB ile kapıyı düşürdü.
+
+## B2 · Gövde kümeleri
+
+01.15. [9 çift](codex138/b2.tsv), B1 ve ikinci aday. Küme tavanı
+24 → 64. İlk tur en çok 12 gövde alır, birikmiş kaynak 16 KiB'ye
+ulaşınca yeni gövde almaz. İkinci tur kalan üyeleri sırayla denetler.
+Böylece çok küçük modüllerde ilk tur mevcut tahliye eşiğine daha sık
+ulaşır. Büyük modüllerin tümünü ilk turda tutma riski de azalır.
+Küme sayısı ve boyutu performans ayarlarıdır.
+
+306 çift eşleşti. Kabuk IR 479721 → 473073 µs ve 129760 → 108960 KiB.
+Çekirdek IR 474563 → 476886 µs ve 146108 → 134944 KiB. 400 kollu
+yelpaze, ortak, yıldız denetim sürelerinin çift oranları sırasıyla
+0,8465 / 0,7899 / 0,8877. Her biri 9 çiftin 9'unda hızlı. İlk turu
+tek gövdeye indiren sabotaj çağrı zincirinde 67392 KiB ile 64 MB
+sınırını aştı. Tohumdan çıkan IR ölçülen kopyayla eşleşti.
