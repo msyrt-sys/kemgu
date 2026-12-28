@@ -32,3 +32,12 @@ Tam takım ve QEMU çalıştırılmadı. Seçici her bölümde önce salt okunur
   üstünde, yama ile yedi koşunun en yükseği 89.760 KiB. Eşik değiştirilmedi.
 - A1'in sabit üst sınırını işaretli tam32 aralığıyla sınırladım.
   B yamasındaki boş bağlam satırını temizledim. Birleşik kopyada yeniden sınanacak.
+
+## C7 · 15.53
+
+- Sayaçta --check 4.931, --llvm 9.135 örnek. İlk on ve geometrik boyutlar
+  bulgularda. C121-001 ve C121-002 için küçük girdiler eklendi.
+- C7 tek başına IR2=IR3 8.833.127 bayt, 3.531 denetim eşit, ASan 5/5.
+  Yedi çiftte en iyi ortanca düşüş %4,82. Eşik korunarak elendi.
+- Denetim aracında rc=0 olan iki yapay sonuçtan birine tek satır ekledim.
+  Bir fark bildirildi, araç 1 döndürdü. Seçici yine tam takımı seçti.

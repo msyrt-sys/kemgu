@@ -1,0 +1,2 @@
+işlev f(x: tam32) -> tam32 { ver x; }
+işlev main() -> tam32 { değişken a = f(f(f(f(f(f(f(f(f(f(f(f(f(f(f(f(f(f(f(f(1)))))))))))))))))))); ver 0; }
