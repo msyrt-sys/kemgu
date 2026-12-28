@@ -5,6 +5,13 @@ KEMGU-OS'u ilk kez deniyorsan x86_64 USB imajıyla başla.
 ve QEMU'da nasıl açılacağını anlatır. Buradaki oturumlar x86 kabuğu içindir.
 ARM64 seri kabuğunda komut kümesi daha küçüktür.
 
+Depo kökünde `make kurulum_imajlari` ile hazırlanan küçük USB imajını
+kurulum kılavuzundaki seri konsol komutuyla aç. Bu komut ağ kartını ve
+grafik ekranı kapatır. İlk denemede `yardim` ve `echo merhaba` yaz.
+USB imajında yalnız masaüstü programı ve kısa yardım var. Örneğin
+`wc` yok. Dosya, ağ ve pencere alıştırmalarını birlikte denemek için
+[Yedi adımda ilk oturum](#yedi-adımda-ilk-oturum) deneyini kullan.
+
 [Açılış](#açılış) · [Kabuk](#kabuk) · [Dosyalar](#dosyalar) ·
 [Ağ](#ağ) · [Masaüstü](#masaüstü) · [Uygulamalar](#uygulamalar) ·
 [Güncelleme](#güncelleme) · [Sorun giderme](#sorun-giderme) ·
@@ -27,7 +34,8 @@ Türkçe karakterler için terminali UTF-8'e ayarla. Satırlar kayıyorsa
 
 ### Ağdan açılış
 
-PXE imajında yükleyici, çekirdek ve RAM diski aynı yayından gelmeli.
+Aşağıdaki adımlar x86_64 hizmet imajı içindir. Kurulumdaki küçük PXE
+imajı yalnız masaüstünü açmayı sınar. PXE imajında yükleyici, çekirdek ve RAM diski aynı yayından gelmeli.
 İmza reddedilirse kaynağı ve yayın anahtarını doğrula. x86_64 hizmet
 imajında `RAMDISK kok /ev salt okunur` satırını ara. `ls /ev/bin` ile
 programları listele. Bu imajda `merhaba`, `indir`, HTTP sunucusu, hizmet
@@ -74,10 +82,12 @@ merhaba
 
 ### Yedi adımda ilk oturum
 
-Bu alıştırma x86_64 QEMU'da, yazılabilir USB veri bölümünde boş bir
-`/ev/veri` dizini, masaustu, echo, duzenle, indir, kemgu ve ir programlarıyla çalışır.
-Sınama eşi yalnız bu sanal ağda bir metin sayfası sunar. Her komutu
-ayrı satırda yaz. Dosyaları korumak için anlık görüntü kipini kapat.
+Depo kökünde `make -j1 -f Makefile -f tests/drivers/mk/97-belge.mk yedi97`
+yedi adımı sırayla uygular. Deney x86_64 QEMU için geçici USB imajı,
+boş bir `/ev/veri` dizini ve masaustu, echo, duzenle, indir, kemgu ve ir
+programlarını hazırlar. Sanal klavyeyi kendisi kullanır. Ağdaki metin
+sayfasına yalnız bu deneyin sanal kartıyla ulaşılır. İmaj geçicidir.
+Aynı düzeni elle izliyorsan her komutu ayrı satıra yaz.
 
 1. Seri konsolda `KABUK_HAZIR` satırını bekle.
 2. `cd /ev/veri` yaz. `yaz not.txt ilk`, `cat not.txt`, `yaz not.txt son` (var olan dosya için HATA var), `cat not.txt`, `echo son > not.txt`, `cat not.txt` ile önce iki kez ilk, sonra son yazdığını gör.
@@ -99,7 +109,9 @@ yaz. Kısa adı `kilavuz konu yerel-ag-ve-http` gibi kullan.
 
 İlk denemeyi geçici `/ram` dizininde yap. `yaz` yeni dosya oluşturur.
 FAT32 üzerinde aynı ad varsa `HATA var` ile durur. İçeriği değiştirmek
-için `echo son > not.txt` kullan. Bu komut satır sonu da ekler. Bu örnek için yeni bir oturum kullan.
+için ikinci adımdaki yönlendirmeyi kullan. Orada çalışma dizini
+`/ev/veri`. Aşağıdaki örnekte tam yollar kullanılır ve yalnız RAM
+değişir. Yeni bir oturumla başla.
 
 ```oturum
 > yaz /ram/not.txt ilk
@@ -357,10 +369,10 @@ bağlıysa `giris` başarılı olduğunda masaüstü açılır. Esc ile seri kab
 dönebilirsin. RAMFB olmadan giriş doğrudan seri kabuğa döner. İki mimaride
 de program arama yoluna kurulan masaüstünü `baslat masaustu oturum` ile
 açabilirsin. ARM64 için virtio klavye ve tablet gerekir. ELF kurulmamışsa
-çekirdek kendi masaüstünü açmaz. Terminalde örneğin
-`calistir /ev/bin/deneme.ks iki` yazabilirsin. Betik ayrı bir süreçte
+çekirdek kendi masaüstünü açmaz. `make calistir_betik105` deneyindeki
+betikler kuruluysa terminalde `calistir /ev/bin/a.ks iki` yazabilirsin. Betik ayrı bir süreçte
 çalışır. Ön plandaki betiği Ctrl+C ile durdurabilirsin.
-`cd /ev/bin` ardından `calistir deneme.ks iki &` yazarsan aynı terminalde
+`cd /ev/bin` ardından `calistir iki.ks &` yazarsan aynı terminalde
 `echo` veya `pwd` kullanabilirsin. Pencere başına bir çocuk çalışır.
 İkinci iş için başka terminal aç ve Alt+Tab ile geçiş yap. Arka plandaki
 betiği Görev yöneticisinden durdurabilirsin. Bittiğinde çıkış kodu görünür.
@@ -494,8 +506,9 @@ Kısa metinleri kaydederken hedef dizine dikkat et. Oturumu kapatmadan
 
 ## Güncelleme
 
-Önce verilerini yedekle. `guncelle --denetle` ile yayın bilgisini
-incele. Yalnız güvendiğin kaynaktan imzalı aday kullan. Kurulu sistemde
+Önce verilerini yedekle. Yayın bilgisini incelemek için bildirim adresi
+gerekir. Örneğin `guncelle --denetle https://dalga39.test/kararli`
+yalnız kapalı sınama ağında çalışır. Yalnız güvendiğin kaynaktan imzalı aday kullan. Kurulu sistemde
 aday boş yuvaya yazılır. Yeniden açılışta seçilen yuvayı ve dosyalarını
 kontrol et. Geri dönüş olursa aynı adayı tekrar denemeden günlüğü oku.
 [Ayrıntılı kurulum adımları](KEMGU_Kurulum.md#kesinti-imza-ve-geri-dönüş)

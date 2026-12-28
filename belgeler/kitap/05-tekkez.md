@@ -64,6 +64,32 @@ işlev bitir(iptal: mantıksal) {
 işlev main() -> tam32 { bitir(doğru); ver 0; }
 ```
 
+## LR002 · Yapıda doğrusal alan
+
+<!-- ret LR002 -->
+```kemgu
+// Alanın sahibinin de doğrusal olması gerekiyor.
+yapı K { r: tekkez<tam32>; }
+işlev main() -> tam32 {
+    ver 0;
+}
+```
+
+Alan tek tüketim istiyorsa taşıyıcıyı da tek kullanımlık bildir.
+
+<!-- kos cikis=0 -->
+```kemgu
+// Tek kullanımlık alan yalnız doğrusal yapıda taşınır.
+yapı tekkez K { r: tekkez<tam32>; }
+işlev main() -> tam32 {
+    yazdir_metin("tip hazır");
+    ver 0;
+}
+```
+```cikti
+tip hazır
+```
+
 ## Alıştırma 1
 
 L002 örneğindeki bileti bir kez tüketip numarasını iki kez yaz.

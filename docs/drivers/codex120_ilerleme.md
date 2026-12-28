@@ -20,3 +20,13 @@
 - 15.49 · `build/m120-son` kabul imajı tek vCPU ile ayrıca iki gerçek GOP kipinde çalıştı. 1920×1080 ve 2560×1440 ayrı ayrı 21 bölge, 8 dolgulu bellek örneği, 5 NVMe ve 19 USB okuması, sıfır yazma. Konuk ölçümü 1.506 ve 2.323 ms. Bu süre açılışı içermez.
 - 15.49 · B için bölüm seçimi 10 hedef. Belge kapısı 9/9 dalı ölçtü. Beş türevin yenilenmesi beklendiği için rc 2. Başta iki kapı haritasına kılavuz dizininin iki çıktısı ve kitap tanı dizini eklendi.
 - 15.50 · `python3 -B tools/kural/olc.py --is 2 --rapor build/noktalar120.tsv` raporu 639 nokta içeriyor. Sadece 20 dosya sayısı değişmiş. Ölçüm farkı nedeniyle rc 1 beklenen biçimde korundu.
+
+## C · H2, H5, H6, H7, H8
+
+- `make -j1 calistir_dil_tanimi` 40 kural, 106 doğrulama, 46 anahtar kaydı, 137 yerleşik, 231 tanı. C110-001, C81-003, C81-005 ve C81-006 konak derleyicisiyle ayrı ayrı yeniden denendi. [Sonuçlar](codex120_bulgular.md).
+- `calistir_kitap` gövdesinin ilk koşumu tanı sıklığı nedeniyle durdu. LR002 örneğini koruyarak T003 eklendi. Türev kontrolü hariç tekrarda 13 birim testi, 107 koşum ve 32 ret geçti. Kapanışta türevlerle birlikte koşulacak.
+- `make -j1 -f Makefile -f tests/drivers/mk/97-belge.mk yedi97` 7/7, konuk oturumu 27,5 sn. İlk dosya, var olanı koruma, yönlendirme, pencere döşeme, yerel HTTP, düzenleme, derleme, 42 çıkışı, günlük, kapatma ve FAT karşılaştırması geçti. [Örnek komutların dökümü](codex120_komutlar.md).
+- `calistir_pxe107` 64,82 sn. Salt okunur kök, HTTP ve iki terminal, NVMe 8 okuma ve USB 46 okuma, ikisi de 0 yazma. `calistir_ag105` 82,32 sn, iki mimaride 4 dinleyici, 16 etkin TCP akışı, tek dinleyicide 4 bekleyen bağlantı ve port iadesi.
+- `calistir_pi_kuyruk` 7,84 sn. Ürün ve deney imajı 32 turda sıfır kayıp. Sanal makinede bariyer sabotajı kırmızı üretmedi. Fiziksel kart denenmedi.
+- `calistir_kurulum_qemu` ilk koşumu 179,89 sn. `calistir_kurulum` temiz klonda tohumdan 42, 21 ve LSP adımlarından sonra x86 kabuğundaki `yardim cat` tutarsızlığını buldu. 0dff45a4 sonrasında `calistir_kurulum_qemu` 215,14 sn, rc 0. Küçük imajda yardım listesini, `yardim cat` yanıtını, RAM dosyasına yazıp okumayı ve `yardim kedi` reddini birlikte denetliyor. İmza reddi ve yetersiz bellek deneyleri geçti.
+- 15.54 · C için bölüm seçimi 18 hedef. Belge ölçümü 9/9, ardından aynı beş türev bekleniyor (rc 2).
