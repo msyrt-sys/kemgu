@@ -98,3 +98,32 @@ Yalnız yerel QEMU ve build altındaki imajlar. Paralel koşum eki geçerli.
   kiplerinde seri kayıt ve GOP belleğiyle karşılaştırdım. QEMU std VGA
   düz 1366 kipinde 1360 piksel tarıyor. Tam görünür alanı satır dolgulu
   kip doğruluyor.
+- 01.10 · `calistir_x86_sabotaj100` geçti. Sarma, klasör, büyütme,
+  süreç sayısı, ayar, GOP, kesme, ad çakışması ve tırnak denemeleri
+  doğru noktada reddedildi. Sağdan hizalama ile aynı sayı yordamı birden
+  çok kez kullanıldığı için bozmayı yalnız süreç sayısı satırına bağladım.
+- 40 PNG açılıp boyutları doğrulandı. 18 önce görüntüsü 135 ile bayt
+  bayt eşit ve her biri yeni karşılığından farklı. TSV'de 144 ayrı
+  çözünürlük, ölçek, boyut ve sahne birleşimi var.
+- 01.12 · Son kaynakla `calistir_masa139` yeniden geçti. ARM64
+  kabulünün 21 adımı, 22 olay bütçesi ve 144 GOP karesi doğrulandı.
+- 01.14 · `calistir_kapi_kayit calistir_kapi_kapsam calistir_belge_baglari`
+  ile `calistir_chatgpt_kopru lint` aynı çağrıda geçti. Kayıt denetimi
+  944 kapı, 94 gerekçeli istisna bildirdi.
+- 01.24 · `olc_masa139` tek ARM64 KVM oturumunda geçti. 100 tur,
+  ilk ve son örnek arası 3.600,055 saniye. Her tur 1.666.816 piksel,
+  251 glif, 2.385.344 bayt ayırıcı üst sınırı verdi. Her ölçünün ilk
+  ve son farkı ve eğimi sıfır. FAT ve son kayıt geçti. Dalga 135'in
+  sabit gösterge düzeninde tur aralığı yaklaşık 36,36 saniyeydi.
+- Paralel koşum eki uyarınca tam takım, geniş sürücü ve dayanıklılık
+  takımları çağrılmadı. Bütün denemeler yerel. Birleştirme ve teslim
+  takımı entegrasyona bırakıldı.
+- 01.25 · `uretilenler_yenile` yalnız `tools/kapi/surucu_kapilari.tsv`
+  ve `belgeler/KAPI_YUZEY_HARITASI.md` dosyalarını yeniledi.
+  `calistir_uretilenler` 65 güncel dosya, sıfır fark bildirdi.
+  `calistir_kapi_kapsam calistir_belge_baglari` yeniden geçti.
+- Yenilenmiş haritada `kapi_secici.py --taban 1f77e80c` 220 hedef
+  seçti. Listede `calistir_g6_kabul_prova` ve dayanıklılık kapıları da
+  olduğundan toplu çağrı yapılmadı. İstenen masaüstü ve teslim kapıları
+  ayrı ayrı çalıştırıldı. `git diff --check 1f77e80c` ve görevdeki
+  kapsam denetimi geçti. Değişen 79 dosyanın 40'ı PNG, ikisi harita.
