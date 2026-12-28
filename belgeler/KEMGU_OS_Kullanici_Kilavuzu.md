@@ -108,13 +108,16 @@ yaz. Kısa adı `kilavuz konu yerel-ag-ve-http` gibi kullan.
 ## Dosyalar
 
 İlk denemeyi geçici `/ram` dizininde yap. `yaz` yeni dosya oluşturur.
-FAT32 üzerinde aynı ad varsa `HATA var` ile durur. İçeriği değiştirmek
+Aynı ad FAT32 üzerinde `HATA var`, geçici alanda `HATA hedef zaten var`
+yanıtını verir. Her iki durumda da ilk metin korunur. İçeriği değiştirmek
 için ikinci adımdaki yönlendirmeyi kullan. Orada çalışma dizini
 `/ev/veri`. Aşağıdaki örnekte tam yollar kullanılır ve yalnız RAM
 değişir. Yeni bir oturumla başla.
 
 ```oturum
 > yaz /ram/not.txt ilk
+> yaz /ram/not.txt son
+HATA hedef zaten var
 > cat /ram/not.txt
 ilk
 > kopyala /ram/not.txt /ram/yedek.txt
@@ -170,6 +173,10 @@ boyutunu, bağlı oldukları sanal masaüstünü, etkin masaüstünü ve termina
 Masaüstü yeniden açıldığında pencereler geri gelir. Eksik ya da bozuk
 kayıtta varsayılan terminal açılır.
 
+Çöp işlemleri yalnız kurulu sistemde geçerlidir. USB denemesinde
+Delete onaydan sonra doğrudan siler. Aşağıdaki Dosyalar satırları
+masaüstü içindir. Kabuktaki tam ekran `dosyalar` ayrı bir uygulamadır.
+
 | Girdi | İşlev | Tür |
 | --- | --- | --- |
 | Alt+F1, oklar, Enter | Uygulama menüsünü açar ve uygulamayı seçer | Tuş |
@@ -179,6 +186,11 @@ kayıtta varsayılan terminal açılır.
 | Alt+F4 | Odaktaki pencereyi kapatır. | Tuş |
 | Super+D | Etkin masaüstündeki pencereleri küçültür. Görev çubuğundan veya Alt+Tab ile geri açabilirsiniz. | Tuş |
 | Super+L | Masaüstünü kilitler. Aynı hesabın parolasıyla açık pencerelere dönülür. | Tuş |
+| Ctrl+Alt+L | Super+L gibi masaüstünü kilitler. İki tuş birleşimi de oturum parolası gerektirir. | Tuş |
+| Ctrl+Alt+Boşluk | Masaüstünde Türkçe Q, US ve Türkçe F arasında geçer. | Tuş |
+| Ctrl+Boşluk | x86 klavye sürücüsünde US ve Türkçe Q arasında geçer. Masaüstü ayarını kaydetmez. | Tuş |
+| Alt+F2 | Uygulama kısayollarını düzenler. | Tuş |
+| Alt+F3 | Bildirim geçmişini açar. | Tuş |
 | Kilit ekranında F2 | Yerel giriş ekranına döner. Önceki masaüstü bekler ve çalışan işler UID değerlerini korur. | İşlem |
 | Ctrl+Alt+Ok | Dört sanal masaüstü arasında geçer. Sol/Yukarı önceki, Sağ/Aşağı sonraki masayı açar. | Tuş |
 | Ctrl+Alt+Shift+Ok | Odaktaki pencereyi önceki veya sonraki masaüstüne taşır. Etkin masaüstü görev çubuğundaki dört çizgide vurgulanır. | Tuş |
@@ -190,6 +202,9 @@ kayıtta varsayılan terminal açılır.
 | Dosyalar'da Backspace | Üst dizine döner. F4 ile yeni klasör oluşturabilirsiniz. | Tuş |
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | İşlem |
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | İşlem |
+| Dosyalar'da F4 | Klasör adı ister. F5 ve F6 için hedef adı veya tam yolu girin. | Tuş |
+| Dosyalar'da Ctrl+V | Son ekran görüntüsünü yapıştırır. Normal dosya kopyalamak için F5 kullanın. | Tuş |
+| Dosyalar'da ve Düzenle'de Ctrl+Shift+O | Son dosyaları gösterir. | Tuş |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | İşlem |
 | Düzenleyici'de F5 | Kayıtlı .kem dosyasını kemgu.elf ve ir.elf ile derleyip çalıştırır. Altta ilk altı çıktı satırını, çıkış kodunu, ayrılan belleği ve süreyi gösterir. Shift+F5 masaüstüne F5 ELF kısayolu ekler. Kaynakta hata varsa imleç ilk tanıya gider. --ornekler ile kurulan kesir.kem, lambda.kem, ulke.kem, yazi.kem ve zaman.kem dosyalarını açabilirsiniz. | İşlem |
 | Düzenleyici'de F7 | Kayıtlı `.kem` dosyasını `kemgu.elf --check` ile denetler. İlk altı tanıdan birine tıklayarak satır ve sütuna gidin. | İşlem |
@@ -226,7 +241,22 @@ kayıtta varsayılan terminal açılır.
 | Hesap makinesinde F2 | Temel ve bilimsel kip arasında geçer. Yukarı/Aşağı son 16 ifadeyi geri çağırır. PgUp/PgDn sonuçları kaydırır. | İşlem |
 | PrintScreen / Alt+PrintScreen | Tam ekranı veya etkin pencereyi `/ev/Resimler` altında PNG olarak kaydeder. | Tuş |
 | Shift+PrintScreen | Sol düğmeyle bir alan seçin ve bırakın. Esc seçimi iptal eder. | Tuş |
-| Esc | Grafik kabuğa döner | İşlem |
+| Düzenle'de Ctrl+F, Ctrl+H, Ctrl+I | Metin arar, değiştirir veya harf duyarlılığını seçer. | Tuş |
+| Düzenle'de Ctrl+G, Ctrl+L | Satıra gider veya satır numaralarını gösterir. | Tuş |
+| Düzenle'de Ctrl+Z, Ctrl+Y | Son değişikliği geri alır veya yineler. | Tuş |
+| Düzenle'de Ctrl+Shift+Sol, Ctrl+Shift+Sağ | Seçimi sözcük sınırına kadar genişletir. | Tuş |
+| Terminal'de Ctrl+Shift+C, Ctrl+Shift+V | Seçimi kopyalar veya metni yapıştırır. | Tuş |
+| Terminal'de PgUp, PgDn | Geçmişte gezinir. Seçim yoksa Ctrl+C yerel ön plan işini durdurur. | Tuş |
+| Görüntüleyici'de +, -, 0 | Yaklaşır, uzaklaşır veya resmi sığdırır. Sol ve Sağ aynı klasörde gezinir. | Tuş |
+| Görev yöneticisinde Delete | Seçilen süreci durdurmak için onay ister. Enter onaylar, Esc vazgeçer. | Tuş |
+| Ayarlar'da F4 | Gölge ve animasyonu değiştirir. | Tuş |
+| Ayarlar'da F7, F8, F9, F10 | Tekrar gecikmesi, hızı, gri tonlu yazı ve arayüz ölçeğini değiştirir. | Tuş |
+| Okuyucu ve Metin tarayıcıda Ctrl+L, Alt+Sol, Alt+Sağ | Adresi düzenler, geri veya ileri gider. | Tuş |
+| Okuyucu ve Metin tarayıcıda Ctrl+F, Ctrl+S, Ctrl+D, Ctrl+B, Ctrl+H | Arar, kaydeder, yer imi ekler, yer imlerini veya geçmişi açar. | Tuş |
+| Okuyucu'da Ctrl+T, Ctrl+Tab, Ctrl+W | Sekme açar, değiştirir veya kapatır. | Tuş |
+| Okuyucu'da Ctrl+K, Ctrl+Enter, Ctrl+C | Bağlantı adresini kopyalar, bağlantıyı geçmişe ekleyerek açar veya seçimi kopyalar. | Tuş |
+| Okuyucu'da Ctrl+=, Ctrl+-, Ctrl+0, Ctrl+R | Büyütür, küçültür, ölçeği sıfırlar veya okuma kipini değiştirir. | Tuş |
+| Esc | Giriş alanı veya panel açık değilken oturumdan kabuğa döner. Kapat da oturumdan çıkar. Bilgisayar çalışmayı sürdürür. | İşlem |
 
 ### Türkçe klavye düzenleri
 
@@ -237,9 +267,9 @@ AltGr ile `@ € ~ | { } [ ] \` yazabilirsiniz. Önce `^`, `¨` veya `´`
 ölü tuşunu, ardından bir sesli harfi kullanarak harfe işareti ekleyin.
 Caps Lock açıkken `i` harfi `İ`, `ı` harfi `I` olur.
 
-Ctrl+Alt+Boşluk düzeni değiştirir. Etkin düzen ve Caps Lock ile Num Lock
-işaretleri görev çubuğundadır. Ayarlarda F7 tekrar gecikmesini, F8 tekrar
-hızını, F9 gri tonlu yazıyı ve F10 arayüz ölçeğini değiştirir.
+Masaüstü düzeniyle sürücü geçişini kısayol tablosunda ayrı ayrı
+bulabilirsiniz. Etkin düzen ve Caps Lock ile Num Lock işaretleri görev
+çubuğundadır.
 
 ### Günlük uygulamalar
 
@@ -531,9 +561,11 @@ açılışta uygulanır. Geçersiz girişte pencere hata gösterir.
 
 ### Masaüstünde oturum ve çöp kutusu
 
-Super+L ile kilitle. Aynı hesapla açtığında pencerelere dönersin.
-Dosyalar içinde F7 ile çöp kutusunu aç. Geri almak için dosyayı
-seçip F8'e bas.
+Kilit ve çöp işlemleri için [masaüstü tablosuna](#masaüstü) bak.
+Çöp kutusu kurulu sistem gerektirir. USB denemesinde silme onayı
+dosyayı doğrudan siler. Kabuktan açılan `dosyalar` ayrı bir programdır.
+Komut yardımındaki F5, F6 ve F7 tam ekran kipine aittir. F7 burada
+dizin oluşturur. `--pencere` kipinde bu üç tuş işlenmez.
 
 ### Masaüstünde uygulama alıştırmaları
 
@@ -549,7 +581,7 @@ Bazı araçlar görev çubuğundan veya kısayoldan açılır.
 | Uygulama | İlk işlem |
 |---|---|
 | Terminal | Çalışma dizinini görmek için `pwd` yaz. |
-| Dosyalar | Oklarla seç, Enter ile aç. F3 ile USB'yi güvenle çıkar. |
+| Dosyalar | Oklarla seç, Enter ile aç. F3 yalnız USB dizininde çıkarma ister. |
 | Düzenle | Ctrl+F ile ara, Ctrl+S ile kaydet. |
 | Görüntüleyici | Dosyalar içinden bir resmi aç. |
 | Ayarlar | Tema seç, yazıyı F2 ile büyüt. |

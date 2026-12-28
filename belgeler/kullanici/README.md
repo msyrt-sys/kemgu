@@ -34,7 +34,8 @@ temizler. Ctrl+C girişi iptal eder.
 ## Dosya oluştur ve taşı
 
 İlk deneme için `/ram` altında bir dizin oluştur. Bu alan kapanınca
-silinir. `yaz` aynı adlı dosyanın içeriğini değiştirir.
+silinir. Aynı adı ikinci kez denediğinde ilk içerik korunur.
+[Dosya sistemine göre hata iletisine](../KEMGU_OS_Kullanici_Kilavuzu.md#dosyalar) bak.
 
 ```oturum
 > mkdir /ram/deney
@@ -42,6 +43,8 @@ silinir. `yaz` aynı adlı dosyanın içeriğini değiştirir.
 > pwd
 /ram/deney
 > yaz a elma
+> yaz a armut
+HATA hedef zaten var
 > cat a
 elma
 > cp a b
