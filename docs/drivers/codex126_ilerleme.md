@@ -31,3 +31,12 @@ Derleme başında MemAvailable en az 10 GiB, make en çok iki iş. QEMU ve tam t
   kip de geçti. MODUL.md içinde izler ve sınırlar var.
 - make test_secili TABAN=e52574b8 beş hedef seçti, üretilenler G42
   nedeniyle make 2. Atlama satırı yok. QEMU önkoşuldan ileri geçmedi.
+
+## C · 18.29–18.41
+
+- 26 tanımlı ilk ayrışma, parametre akışı yaması, 18 tanık × 3 kip
+  geçti. Büyüme işaretini atlama sabotajında gerçek sonsuz örnek kaçtı.
+  256/257 varyant ve 4096/4097 keşif kayıtları ölçüldü. İç sınırların
+  tamamı için en küçük kaynak tanığı yok. SINIRLAR.md ayrımı gösteriyor.
+- make test_secili TABAN=e52574b8 beş hedef, G42 nedeniyle make 2,
+  sıfır atlama satırı.
