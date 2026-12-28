@@ -13,3 +13,8 @@ var olan konak tanımını yeniden üretmez. Her derleme grubu öncesi kullanıl
   Yeni test dizini için seçim tam takıma düşüyor. Belge seçimi de QEMU kullanan
   `calistir_bm_x86_belge15` hedefini içeriyor. Bu yüzden paralel koşum ekine göre
   doğrudan bölüm ve teslim kapılarını çalıştırdım. Tam takım ve QEMU çalıştırmadım.
+- A3 · Beş kararı ve C134-001 ile C134-002'yi ayrı kaydettim.
+- B4 · 22.32 · 55 ek soru ve dokuz karşı örnek. 57 kabul × 3 kip, yedi ret.
+  B44 için eksik matematik kitaplığı bağını düzelttim. Dil tanımı tekrar geçti.
+  İlk kitap çağrısı üretim önkoşulunda iki bayat harita bildirdi. Harita yenilemeyi
+  kapanışa bıraktım ve örnek denetleyicisini doğrudan çalıştırdım.

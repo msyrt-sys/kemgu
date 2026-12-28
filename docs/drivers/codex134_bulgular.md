@@ -62,3 +62,91 @@ garantisi yapmadım. Onarım gelince gözlemi ve B48'i yeniden değerlendirin.
 | K5 · S44 | Alanın tüketilmesine rağmen yapı için L001 geliyor. | Bütün yapının tüketimini zorunlu tutmak veya tüketilmiş alanları izlemek | Mevcut bütün yapı kuralını koruyup tanıda hangi bağın kaldığını belirtin. |
 
 Bu beş program gözlem olarak korunur. Dil tanımına yeni bir zorunluluk eklemezler.
+
+## B4 · 64 ek soru
+
+[Programlar](../../tools/belge/ek134.py) ile [tam çıktılar](../../test/dilkural129/sorular134.tsv)
+aynı B numarasını kullanır. `izle` her çağrıda önce rakamı yazar, sonra aynı
+sayıyı döndürür. Böylece doğru aritmetik sonuç, yanlış hesap sırasını gizleyemez.
+
+| No | Soru | Ölçüm |
+|---|---|---|
+| B01 | Çarpım ve toplamada hangisi önce çağrılır? | 123 ardından 5 |
+| B02 | Üç argüman değerlerine göre mi sıralanır? | Kaynak sırası 312, sonuç 0 |
+| B03 | Ters yazılmış yapı alanları bildirim sırasını mı izler? | Yazım sırası 21, a alanı 1 |
+| B04 | Açıklamasız dizide öğeler ne sırada hesaplanır? | 32, ilk öğe 3 |
+| B05 | İndis mi, yazılacak değer mi önce? | İndis 1, değer 3, okuma 3 |
+| B06 | Alıcı mı, argüman mı önce? | Alıcı 1, argüman 2, toplam 3 |
+| B07 | İki kısa devre de yan etkiyi atlar mı? | Yalnız 3 |
+| B08 | Sonuç soldan belli değilse sağ yan kaç kez çalışır? | Birer kez, 4567 |
+| B09 | Döngüde dizi üreten çağrı tekrarlanır mı? | 9 bir kez, ardından 12 |
+| B10 | Henüz gezilmeyen öğe değişirse görülür mü? | 18 |
+| B11 | Kaynak ad yeni diziye bağlanırsa gezi değişir mi? | İlk diziden 12 |
+| B12 | Eşleşmenin konusu her kolda yeniden mi hesaplanır? | Bir kez 2, sonra 3 |
+| B13 | İki aynı literalden hangisi kazanır? | İlk kol 4 |
+| B14 | Kaynak yapı değişince kopya değişir mi? | 1 kalır |
+| B15 | Dizi atamasında öğe ve boy birlikte görünür mü? | 7 ve 3 |
+| B16 | Yapı kopyasının dizi alanı paylaşılır mı? | 8 |
+| B17 | Yeni metin ataması eski değeri etkiler mi? | a ve ab |
+| B18 | Kaynak bayt dizisine yazma metni etkiler mi? | abc kalır |
+| B19 | Kapanış dizi adını mı, diziyi mi saklar? | İlk dizideki 4 |
+| B20 | Kapanış yapı alanının değişimini görür mü? | 1 kalır |
+| B21 | Çeşitteki yapı ilk değeri korur mu? | İki açmada da 1 |
+| B22 | Seçimlikteki yapı paylaşılır mı? | 1 ve 1 |
+| B23 | Başarı yükündeki yapı paylaşılır mı? | 1 ve 1 |
+| B24 | Hata yükündeki yapı paylaşılır mı? | 1 ve 1 |
+| B25 | Çeşitten açılan diziye yazma görünür mü? | 6 |
+| B26 | Seçimlikten açılan diziye yazma görünür mü? | 6 |
+| B27 | Sonuçtan açılan diziye yazma görünür mü? | 6 |
+| B28 | Öğenin adresi büyümeden sonra ne okur? | Eski değer 1 |
+| B29 | İç blok yerelinin adresi dışarı çıkabilir mi? | G006 |
+| B30 | Sayı yakalayan kapanış dönebilir mi? | 8 |
+| B31 | Gölgeleyenin ilk değerinde hangi ad okunur? | İçte 4, dışta 3 |
+| B32 | Aynı blokta ikinci bildirim geçer mi? | T024 |
+| B33 | Yük adı dış adı kalıcı olarak değiştirir mi? | İçte 3, dışta 5 |
+| B34 | Ölü dalda geçen sabit panik yaratır mı? | Yalnız 4 |
+| B35 | Sabit dizinin kopyasına yazı sonraki okumaya geçer mi? | 3 kalır |
+| B36 | İki küreselin ilk değerleri girişte hazır mı? | 74 |
+| B37 | İkincisi ilk küreselden başlatılır mı? | E012 |
+| B38 | tam16 üstüne bir eklenirse ne olur? | −32768 |
+| B39 | dtam8 üstüne bir eklenirse ne olur? | 0 |
+| B40 | Tamsayıda sıfırla kalan alınır mı? | Bölme paniği |
+| B41 | 511 sekiz işaretli bite nasıl daralır? | −1 |
+| B42 | Negatif kesir ve NaN tamsayıda ne verir? | −3 ve 0 |
+| B43 | 32 bitte 32 kaydırılır mı? | Kaydırma paniği |
+| B44 | Eksi kesrin kalanı hangi işarettedir? | −1,5 karşılaştırması 1 |
+| B45 | S36 kanalına önce öğe koyarsak döner mi? | 9 |
+| B46 | Ham alan ayırma blok dışında kabul edilir mi? | G001 |
+| B47 | Sıfır baytlık kopya blok dışında kabul edilir mi? | G001 |
+| B48 | Satır sonu, panikten önce borudaki çıktıyı kurtarır mı? | Hayır, K6 |
+| B49 | Panik açık dosya tamponunu boşaltır mı? | Dosya var, boy 0, K7 |
+| B50 | Önce boş metin yazılması neyi değiştirir? | Aynı panik, dosyada abc |
+| B51 | İki farklı taban ve alt çizgi birlikte geçer mi? | 19 |
+| B52 | Yerel değişken üst düzey sabiti gölgeler mi? | 2 |
+| B53 | Döngü adı dış adı değiştirir mi? | 34 ardından 1 |
+| B54 | tam64 en küçük değerinin −1 ile bölümü ve kalanı? | −2⁶³ ve 0 |
+| B55 | Aynı işlem tam16 için ne verir? | −32768 ve 0 |
+| B56 | Okuma başvurusuyla indis yazılabilir mi? | T022 |
+| B57 | Başvurudan değer alıcısına yazmak kaynağı değiştirir mi? | Yöntemde 8, kaynakta 1 |
+| B58 | Vektör toplamı şeritleri karıştırır mı? | 3 ve 7 |
+| B59 | Kapatılmış tutamacın kopyası kapatılabilir mi? | Tutamaç paniği |
+| B60 | Küresel ilk değerde işlev çağrılabilir mi? | E012 |
+| B61 | S43 normal sonlanınca boruya ne gider? | Satır sonu olmadan 42 |
+| B62 | Yalın ad deseninde dış ad geri gelir mi? | İçte 2, dışta 1 |
+| B63 | Boya eşit indis geçerli mi? | İndis 2, boy 2 ile panik |
+| B64 | S37'ye son bir joker kol eklenirse ne olur? | 2 ardından 9 |
+
+Küresel ilk değerler yalnız literal olabildiğinden yan etkilerle gözlenebilen
+bir başlatma sırası yok. B36, B37 ve B60'tan dosyalar arası sıra çıkarılamaz.
+B44'te değişkenli kalan için bağlayıcı `fmod` aradı. Depodaki konak
+deneylerinde olduğu gibi `-lm` ekleyince üç kipte de aynı sonuç alındı.
+
+### Ek kararlar
+
+- **K6** · B48'de satır sonuna rağmen stdout boş. Panikte çıktı garantisi
+  vermek veya tamponu kaybetmeyi kabul etmek mümkün. S43 onarımıyla birlikte
+  boruya yazılmış çıktının korunmasını öneriyorum.
+- **K7** · B49'da üç bayt yazma başarılı olduğu halde dosya boş.
+  B50'de açıkça boşaltılan üç bayt korunuyor. Panikte tüm açık dosyaları
+  boşaltmak veya yalnız önceden boşaltılmış veriye güvenmek mümkün.
+  İkinci seçeneği öneriyorum. Deney fiziksel diske kalıcılığı ölçmüyor.

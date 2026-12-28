@@ -215,6 +215,8 @@ yanı belirliyorsa sağ yanı hesaplamaz. Atama bir deyimdir.
 `+=` bir atama biçimi olarak kabul edilmez.
 Hedef yazılabilir bir yer olmalıdır. Sonuç yerine yeni değer yazılır.
 İkili işlecin işlenenleri, çağrı argümanları ve dizi öğeleri soldan sağa hesaplanır.
+Yapı alanlarının değerleri yazıldıkları sırada hesaplanır.
+Yöntemin alıcısı argümanlardan, diziye atamada indis sağ taraftan önce hesaplanır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -247,7 +249,8 @@ Blok sırasıyla çalışır. `eğer` bir dal seçer. `iken` her turdan
 işlevin tipi `boş` olur. Değer döndüren işlevde `ver` çıktısı dönüş
 tipiyle uyumlu olmalıdır.
 Değer döndüren işlevin sonuna `ver` olmadan ulaşılabiliyorsa T047 verilir.
-`için` döngüsü başlangıçtaki öğe sayısı kadar ilerler.
+`için` dizi ifadesini bir kez hesaplar ve başlangıçtaki öğe sayısı kadar ilerler.
+Her tur kendi öğesini o anda okur.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -285,6 +288,7 @@ dosya üzerinden dönse de (E012). Varyant kurma, dizi, yapı ve
 kapanış serbesttir.
 Sabitin değeri okunduğunda hesaplanır, okunmayan sabitte sıfıra bölme panik yaratmaz.
 Sabit diziye `dizi_ekle` ile öğe eklenemez (T022).
+Sabit diziden alınan kopyayı değiştirmek sonraki okumayı etkilemez.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -491,6 +495,8 @@ Metin, dizi ya da yapı yakalayan lambda işlevden döndürülemez (G005) ve
 olarak verilebilir. Normal yerleşiğin adı da değerdir; tek bir işlev
 tipi olmayan ya da `güvensiz` isteyen yerleşik değer olamaz (T002).
 Kapanış oluşturulurken yakalanan sayının değeri kopyalanır.
+Yapı da böyle kopyalanır, dinamik dizide aynı diziye erişim saklanır.
+Yalnız sayı yakalayan kapanış işlevden döndürülebilir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -562,6 +568,8 @@ bağlar. `_` kalanları kabul eder. Desenler iç içe yazılabilir ve
 içteki ad da bağlanır. Bu üç ailede hiçbir kola uymayan bir değer
 varsa M001 verilir. Denetim iç desenleri de sayar: `değer(5)` yalnız
 5'i karşılar, kalanlar için `değer(n)` ya da `_` gerekir.
+`eşleş` sınadığı ifadeyi bir kez hesaplar ve ilk uyan kolu çalıştırır.
+Desenin bağladığı ad yalnız o kolda dış adı gölgeler.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1139,6 +1147,9 @@ Lineer olmayan bir yapı atamada ve değer olarak geçirildiğinde kopyalanır.
 `Dizi<T>` parametresine eklenen öğeyi çağıran da görür.
 `r[i]` ile `&Dizi<T>` üzerinden okunabilir, yazmak için `&değişken Dizi<T>` gerekir.
 Dönen başvuru, gösterebileceği yerlerin en kısa ömrünü aşamaz (G006).
+Lineer olmayan çeşit, `seçimlik` ve `sonuç` değerlerinde yapı yükü kopyalanır.
+Dinamik dizi atamada, yapı alanında ve bu yüklerde öğeleri ve boyu paylaşır.
+Bir metin değişkenine yeni değer atamak eski metni değiştirmez.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1757,6 +1768,7 @@ Normal yerleşiklerde argüman sayısı ve tipler kayıtlı imzaya
 uyar. `metin_uzunluk` sonlandırıcıdan önceki
 bayt sayısını döndürür.
 İlk NUL baytı metni sonlandırır.
+`metin_baytlardan` seçilen baytları kopyalar.
 
 <!-- kos cikis=0 -->
 ```kemgu
