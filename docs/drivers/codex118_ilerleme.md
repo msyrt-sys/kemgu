@@ -10,3 +10,4 @@ araçlanarak ölçüldü. Geçerli ikizler için 42 iki çalıştırmada da bekl
 
 - 14.31 · [G274](codex118/G274.md) · İki clang hatası → T020, ikiz 42, eşit.
 - 14.31 · [G284](codex118/G284.md) · D-1239 tabanda etkin, T003 ve ikiz 42. Yama yok.
+- 14.34 · [G298](codex118/G298.md) · G42 → ASan 42, ikiz 42, eşit.

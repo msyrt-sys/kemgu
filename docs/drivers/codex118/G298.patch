@@ -1,0 +1,16 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -26817,4 +26817,13 @@
+                 k = k + 1;
+             }
++            // İç içe hedefte (G<G<U>>) U'yu dış kabuğun IR adından çıkaramayız.
++            eğer (metin_uzunluk(ir) == 0) ve (at >= 0) {
++                değişken alt: tam32 = tip_esle_tp(p, ht, at, tp);
++                eğer alt >= 0 {
++                    idn = tn_kapat(p, alt);
++                    ir = ll_tip(p, alt);
++                    imet = tn_im(p, tn_somut(p, alt));
++                }
++            }
+             eğer metin_uzunluk(ir) == 0 { ver ""; }
+             eğer metin_uzunluk(sp) > 0 { sp = metin_birlestir(sp, " "); si = metin_birlestir(si, "|"); sm = metin_birlestir(sm, " "); }

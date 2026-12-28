@@ -1,0 +1,8 @@
+// Beklenen 42
+yapı G<T> { v: T; }
+özellik Cv<T> { işlev al(&kendin) -> T; }
+uygula<U> Cv<U> için G<U> { işlev al(&kendin) -> U { ver kendin.v; } }
+işlev main() -> tam32 {
+    değişken g: G<tam64> = G { v: 8589934634 };
+    ver (g.al() - 8589934592) olarak tam32;
+}
