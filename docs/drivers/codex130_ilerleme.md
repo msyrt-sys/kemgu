@@ -37,3 +37,9 @@ en az 10 GiB iken başlatıldı. Yığın 64 MiB. Tam takım ve QEMU çalıştı
   400 dosyada yelpaze, yıldız ve ortak küçük yaprak yavaşladı.
   Yedi grafiğin hepsinde RSS arttı. 8 MiB ile yedi grafik × iki kip
   hem -O0 hem LTO geçti. Sonuçlar Dalga 126 ile aynı belge dizininde.
+- [x] C6 · 22.06 · Tek yama hem tekil hem birleşik kopyadır. 4854 ×
+  3 kip, -O0 ile sıfır fark. 366 arayüz, 16 özel örnek, 16 benzer ad,
+  tek yaprak gövde ve imza değişimi ile geri dönüş geçti. -O0 ve LTO
+  ikinci IR ilkine eşit. ASan 1942 işlev, 368 modül × 3 kip, kabuk,
+  normal ve sıfır eşikli grafikler temiz. Geçici kopyaya yeniden
+  uygulanan yama ile denenen kaynak aynı.
