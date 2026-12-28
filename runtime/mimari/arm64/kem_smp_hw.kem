@@ -398,6 +398,12 @@ isb"# girdi("r",v) bozulan("~{memory}") } }
         değişken pl011: tam64 = kdtb_uyumlu_ara(dtb, "arm,pl011");
         değişken uart: tam64 = kmmu_uart_taban();
         eğer arm_seri_taban == 0 ve pl011 != 0 ve kdtb_reg_cift(dtb, pl011, 0) == uart {
+            // [D-1385] UARTLCR_H: 8N1 ve 16 baytlık donanım tamponu (FEN). Sıfırlamada kapalıdır, açılış yazılımı açmayabilir:
+            // seriye yalnız tıkta bakılırken tıkta tek bayt alınır, gerçek hatta fazlası kaybolurdu. Önce gönderim biter.
+            değişken tur: tam32 = 0;
+            iken tur < 100000 ve (kgic_oku32(uart + 24) & 8) != 0 { tur = tur + 1; }
+            değişken cr: tam32 = kgic_oku32(uart + 48);
+            kgic_yaz32(uart + 48, 0); kgic_yaz32(uart + 44, 112); kgic_yaz32(uart + 48, cr | 769);
             // UARTIMSC: alma eşiği (4) ve alma zaman aşımı (6). İkisi de FIFO boşalınca düşer.
             kgic_yaz32(uart + 56, kgic_oku32(uart + 56) | 80);
             kbk_hat_kur(t, 0, dtb, pl011);

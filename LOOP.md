@@ -7220,3 +7220,5 @@
 - [ ] G398 [S] (YANLIŞ RET, eski, gürültülü; G385'in kalanı): `&G<Dizi<tam64>> = krg(&G { v: [-42, 8589934599] })` T013 (iç dizi beklenen tipi almıyor); `R { x: &G { v: 42 } }.x.c()` (`uygula Cv<tam64> için G<tam64>`) denetimden geçip üretimde "metot alicinin tipi icin yazilmamis" der, denetleyicide T030 olmalı.
 - [ ] G399 [S] (YANLIŞ KABUL, eski): bağlamsız `x = -9223372036854775809` hiçbir tamsayı tipine sığmaz ama kabul edilir; büyüklüğü dtam64 sayılıyor. T043 olmalı.
 - [ ] G400 [S] (DERLEYİCİ PANİĞİ, eski): `(|| { ver kim((|| { ver kim(bir()); })()); })()` denetimden geçer, üretici `dizi sınır ihlali` ile durur; tek katlısı D-1349 ile düzeldi.
+- 2026-12-29 D-1385 (ARM64 seri, eski): çekirdek PL011'in 16 baytlık alma tamponunu açmıyordu; ön planda okumayan program koşarken tıkta 1 bayt alınıyordu.
+  6000 bayt G6'da (TCG) 62 sn; `calistir_arm_kesme111` 40 sn sınırında kırmızı. `kbk_kur` UARTLCR_H = 0x70 yazar: 62 → 2,2 sn; 20.000 bayt 10–23 → 0,8 sn (1 ve 4 vCPU).
