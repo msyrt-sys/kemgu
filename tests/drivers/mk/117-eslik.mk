@@ -23,6 +23,6 @@ calistir_dosya_parca117: calistir_kem_os_arm $(X86_KAHIN_ON)
 
 lint: lint117
 lint117:
-	@git diff --check -- tests/qemu/*117* tests/drivers/mk/117-* docs/drivers/codex117_*
+	@git diff --check origin/main -- tests/qemu/*117* tests/drivers/mk/117-* docs/drivers/codex117_*
 	@python3 -B -Werror -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' tests/qemu/*117.py
 endif

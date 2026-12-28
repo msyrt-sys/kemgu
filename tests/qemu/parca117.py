@@ -95,6 +95,7 @@ def dene(komut, kok, seri):
             continue
         b, ms = sure_olc(komut, f'baslat p {kip} {kok}/veri/mb.bin', seri)
         print(kip, ms, 'ms', b)
+        # python3 -c 'print(2**20//16384+1,2**20//16384+5)' → son okuma ve dört ek çağrı.
         assert re.findall(rb'oku (\d+) dosya (\d+)\n', b) == [(b'65', b'69')], b
         if ms is not None:
             sure[kip].append(ms)

@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
 import argparse
+import struct
 
 from arm_kabuk_parite import ISTEM
 from arm_ramfb_kahin import kabuk_ac
@@ -14,7 +15,8 @@ from masa100 import (ACILIS, ALT, BOZUK, CEKIRDEK, Fat, KAYNAK, ODAK, PNG, TR,
                      acilis_konsolu, boot, cekirdek_derle, derle, hucre, imaj, jpeg,
                      kurulu_imaj, piksel_alani, resim, veri_yukle)
 from oturum104 import Tablet, disk_kur, yonetici_giris
-from smp_kahin import sayac
+from smp_kahin import bellek, sayac
+from yas115 import bellek_bekle
 
 UYG = {0: 'Terminal 2', 1: 'Dosyalar', 2: 'Düzenle', 3: 'Görüntüleyici',
        4: 'Ayarlar', 6: 'Görev yöneticisi'}
@@ -170,11 +172,38 @@ def pencereler(c, fare):
     odak(c, 1)
 
 
+def arm_kaynak(c):
+    # python3 -c 'print(20*8,6*8,2*8)' → KAP_BOY, AFD_YUVA, açık alanı.
+    # AEL tablosundaki her ELF bir süreç kaydı ve hemen ardından
+    # 16 adet 48 baytlık tanıtıcı taşır. 0..2 standart akışlardır.
+    q = c.q
+    q.call('stop')
+    try:
+        tablo = sayac(q, c.w, c.sim['ael_isler'])
+        kayitlar = struct.unpack('<8Q', bellek(q, c.w, tablo, 64)) if tablo else ()
+        fd = soket = 0
+        for r in filter(None, kayitlar):
+            pid = sayac(q, c.w, r+64)
+            t = bellek(q, c.w, r+160, 8+48*16)
+            assert pid and struct.unpack_from('<Q', t)[0] == pid
+            for i in range(3, 16):
+                acik, tur = struct.unpack_from('<Qq', t, 16+48*i)
+                assert acik in (0, 1)
+                fd += acik
+                soket += acik and tur in (-5, -6, -7)
+        return sum(bool(r) for r in kayitlar), fd, soket
+    finally:
+        q.call('cont')
+
+
 def isler(c, boz, ikinci):
     if ikinci:
         hucre(c, 88, 116, 'Karşıt tema F3', on=0xffffff, arka=0)
         return
     odak(c, 1)
+    if isinstance(c, Tablet):
+        once = arm_kaynak(c)
+        assert once == (1, 0, 0), once
     ac_kapat(c, boz)
     if boz:
         return
@@ -204,6 +233,9 @@ def isler(c, boz, ikinci):
     odak(c, 1)
     for fare in (False, True):
         pencereler(c, fare)
+    if isinstance(c, Tablet):
+        sonra = arm_kaynak(c)
+        assert once == sonra, (once, sonra)
     menu(c, 4, 0, False)
     c.vurus('f3')
     hucre(c, 88, 116, 'Karşıt tema F3', on=0xffffff, arka=0)
@@ -234,6 +266,7 @@ def kos(w, arm, boz):
         sata = imaj(w, 'kucuk.img', 32*2048)
         veri_yukle(w, bolum, veri)
     for i in range(1 if boz else 2):
+        bellek_bekle()
         if arm:
             with kabuk_ac(w/str(i), img, True, disk=disk, ek=(*EK, '-no-reboot')) as (s, q, _):
                 c = Tablet(w, s, q, img)
@@ -242,6 +275,7 @@ def kos(w, arm, boz):
                 c.vurus('esc')
                 s.bekle(ISTEM)
                 s.komut('sonuc', b'0\n')
+                assert arm_kaynak(c) == (0, 0, 0)
                 assert c.bos() == 3584 and not sayac(q, w, c.sim['ael_dolu'])
         else:
             with boot(w, disk, disk, sata, **{**ACILIS, 'ag_aygitlari': ('-nic', 'none')},
@@ -274,6 +308,7 @@ if __name__ == '__main__':
     a = p.parse_args()
     son = []
     for mimari in ([a.mimari] if a.mimari else ['arm', 'x86']):
+        bellek_bekle()
         with TemporaryDirectory(dir='build', prefix='m117-') as d:
             bas = monotonic()
             son.append(kos(Path(d).resolve(), mimari == 'arm', a.sabotaj))
