@@ -1,29 +1,20 @@
-"""H0 kapısı. Öneriyi ayrı kopyada uygular, grafikleri çağrı sayılarıyla sınar."""
+"""H0 kapısı. Derleyicinin sayaçlı kopyasıyla modül grafiklerini çağrı sayılarıyla sınar."""
 from pathlib import Path
 import os
 import shutil
 import subprocess
-import sys
 from tempfile import TemporaryDirectory
 from time import monotonic
 
 from olcum import AILE, aile, kur, say, yaz
 
 KAYNAK = Path("selfhost/codegen.kem")
-YAMA = Path("docs/drivers/codex130/P130_01.patch")
 
 
-def hazirla(d, yama):
+def hazirla(d):
     (d / "selfhost").mkdir()
     for p in [KAYNAK, Path("selfhost/konak.kem")]:
         shutil.copyfile(p, d / p)
-    komut = ["git", "apply", "--directory=" + os.path.relpath(d)]
-    if subprocess.run([*komut, "--check", yama], capture_output=True).returncode == 0:
-        subprocess.run([*komut, yama], check=True)
-        print("Yama geçici kopyaya uygulandı.", flush=True)
-    else:
-        subprocess.run([*komut, "--check", "--reverse", yama], check=True)
-        print("Yama kaynakta zaten var.", flush=True)
 
 
 def derle(d):
@@ -106,15 +97,15 @@ def denetle(x, d):
     olc(x, d, "bozuk", p, f"T020\t1\t{satir.encode().index(b'ver') + 1}\n".encode())
 
 
-def ana(yama):
+def ana():
     bas = monotonic()
     Path("build/oneri").mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir="build/oneri", prefix="modul130-") as td:
         d = Path(os.path.relpath(td))
-        hazirla(d, yama)
+        hazirla(d)
         denetle(derle(d), d)
     print(f"MODULHIZ130 OK · 8 grafik × 2 boy × 2 kip, adaş ve tanı · {monotonic()-bas:.2f} s")
 
 
 if __name__ == "__main__":
-    ana(Path(sys.argv[1]) if len(sys.argv) > 1 else YAMA)
+    ana()
