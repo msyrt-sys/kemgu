@@ -8569,7 +8569,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 }
             }
         }
-        eğer eylem==MENU_KAPAT { masa_oturum_kaydet(masa_kayit,&m,oturumlar); ver 0; }
+        // Menüden çıkış da Esc ile aynı kaydedilmemiş belge denetimine gider.
+        değişken menu_cik: mantıksal=eylem==MENU_KAPAT;
+        eğer menu_cik { eylem=0; }
         eğer eylem==MENU_UYKU {
             eğer sis_masa_guc(2)==0 { masa_oturum_kaydet(masa_kayit,&m,oturumlar); ver 0; }
             bildirimler=bildirimler|8192;
@@ -8690,8 +8692,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
             } değilse eğer değil masa_ciz_aralik(&m,olay+64,baglam,0,16) { ver 3; }
         }
-        eğer değil menu_tusu ve tur==1 ve ham_kod==1 ve sis_alan(olay,3)==1 {
-            değişken cik: mantıksal=baglam==0 veya m.odak<1 veya (sis_alan(olay,4)&15)==3;
+        eğer menu_cik veya (değil menu_tusu ve tur==1 ve ham_kod==1 ve sis_alan(olay,3)==1) {
+            değişken cik: mantıksal=menu_cik veya baglam==0 veya m.odak<1 veya (sis_alan(olay,4)&15)==3;
             eğer değil cik {
                 değişken odak: MasaTerminal=dizi_al(oturumlar,m.odak-1);
                 cik=odak.pid==0 ve (odak.tur!=MENU_DOSYALAR veya odak.dosya.islem==0) ve odak.belge.girdi==0 ve

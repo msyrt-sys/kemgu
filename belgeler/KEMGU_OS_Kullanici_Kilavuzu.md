@@ -441,7 +441,7 @@ için deneme sürümü ilgili kayıt hatasını üretir.
 
 29. Hata · `Terminal → cd /ev/yok` ile olmayan dizine geçin, dizin uyarısı çıksın ve konum değişmesin.
 
-30. Hata · `Düzenle → taslak → Esc → H` ile oturumdan çıkışı iptal edin, taslak ekranda kalsın ve dosya oluşmasın.
+30. Hata · `Düzenle → taslak → Esc → H → Alt+F1 → Kapat → H` ile iki çıkış yolunu da iptal edin, taslak ekranda kalsın ve dosya oluşmasın.
 
 ### Pencereli masaüstü
 

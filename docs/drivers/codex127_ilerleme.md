@@ -53,6 +53,13 @@ seçili gösterdiği için PSF beklentisi düzeltildi. C127-016 nedeniyle
 ARM'da çizim profili kapalı. İki mimarinin birlikte koşumu D8'de,
 çizim ölçümü için x86_64 denemesi C6'da.
 
+x86_64 ilk turu 30 iş, 793 olay, 95,74 sn. İlk karışık turda
+16→12 geçişinde Kapat seçildi. Fare seçiminin klavye satırını
+değiştirmediğini doğrulayıp betiği düzelttim. Menüdeki Kapat için de
+veri kaybını önleyen onayı ekledim. Bu değişiklikten önceki tek tam
+karışık turu süreye katmadım. 20.02'de yeni ikiliyle baştan başladım.
+Konak, kayıt ve kapsam 6,31 sn, 16 onarım sabotajı.
+
 ## C · Bir saatlik oturum
 
 `make -j1 calistir_gunluk_omur127` yalnız dayanıklılık sınıfında.

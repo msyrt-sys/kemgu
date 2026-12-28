@@ -23,6 +23,7 @@ Kayıt, kapatma ve geri bildirim değişiklikleri konak sınamasında denetlendi
 | C127-013 | F6 ile yeniden adlandırma ve F5 ile kopyalama gizliydi | Dosyalar alt satırında işlem adları |
 | C127-014 | Uzun hedefin sonu görünmüyordu | Etiket genişliğini karakterle ölç ve son bölümü göster |
 | C127-015 | Program bulunamayınca açma hatasından ayırt edilmiyordu | Bulunamayan program için yol denetimi önerisi |
+| C127-017 | Menüdeki Kapat, Esc denetimini atlıyordu | İki çıkış yolu aynı onayı ister. Konak 16, iş 30 |
 
 ## H8 · Kanıt sınırları
 

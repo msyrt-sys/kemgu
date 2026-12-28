@@ -151,7 +151,9 @@ class Oturum:
 
     def ac(self, no, fare=False, pencere=2):
         m.menu(self.c, no, self.once, fare)
-        self.once = no
+        # Fare satırı doğrudan açar, klavyenin menu.secim değeri değişmez.
+        if not fare:
+            self.once = no
         ad = m.UYG[no] if no else f'Terminal {pencere}'
         self.hucre(72+16*(pencere-1), 68+8*(pencere-1), ad, m.ODAK)
         self.kayit(ad)
@@ -259,6 +261,13 @@ class Oturum:
         elif no in (9, 30):
             self.tus(a[0], 'Kaydetmeden kapat? E/H')
             self.tus(a[1], 'taslak', 88, 100, IC)
+            if no == 30:
+                assert a[2:4] == ['Alt+F1', 'Kapat']
+                m.menu(c, 11, self.once, False)
+                self.once = 11
+                self.hucre(88, 212, 'Kaydetmeden kapat? E/H', m.ALT)
+                self.kayit('Menüden çıkış')
+                self.tus(a[4], 'taslak', 88, 100, IC)
             self.kapat(kirli=True)
         elif no == 10:
             self.beklenen['yeni/selam.txt'] = b'merhaba\n'

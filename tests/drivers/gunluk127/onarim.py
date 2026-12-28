@@ -16,6 +16,7 @@ işlev masa_ust(x: tam32,y: tam32) -> tam32 { eğer x>y { ver x; } ver y; }
 yapı Pencere { acik: mantıksal; kimlik: tam32; }
 yapı PencereMasa { pencereler: Dizi<Pencere>; }
 sabit MENU_DUZENLE: tam32=3;
+sabit MENU_KAPAT: tam32=6;
 işlev kag_esit(x: metin,y: metin) -> mantıksal { ver metin_esit(x,y); }
 işlev masa_alt(x: tam32,y: tam32) -> tam32 { eğer x<y { ver x; } ver y; }
 işlev kag_sayi(s: metin,n: tam64) -> tam64 { ver 0; }
@@ -73,6 +74,7 @@ işlev dene() -> tam32 {
     eğer değil kag_esit(ipucu(),"F4 Dizin F5 Kopya F6 Taşı F7 Çöp") { ver 13; }
     eğer değil kag_esit(kuyruk("Kopyala hedefi: ",32,utf8_coz("123456789çiçekli.txt")),"56789çiçekli.txt") { ver 14; }
     eğer değil kag_esit(program(-2),"Program bulunamadı. Yolu denetle") { ver 15; }
+    eğer değil menuden(6) veya menuden(3) { ver 16; }
     ver 0;
 }
 """
@@ -93,6 +95,7 @@ BOZ = [
     ('F5 Kopya F6 Taşı', 'F5/F6'),
     ('sutun-x', 'sutun-x+1'),
     ('pid== -2', 'pid== -1'),
+    ('eylem==MENU_KAPAT', 'eylem!=MENU_KAPAT'),
 ]
 
 
@@ -119,7 +122,8 @@ def onarim(bas):
     govde += 'işlev kuyruk(alt: metin,sutun: tam32,kodlar: Dizi<tam32>) -> metin {'+s[i:s.index('değişken kodlar:', i)]
     govde += s[s.index('değişken i:', i):s.index('eğer x<sutun', i)]+'ver utf8_kodla(son); }\n'
     govde += 'işlev program(pid: tam64) -> metin {'+satir('Program bulunamadı').split('değilse ')[1].replace('term_satir(t,','ver ').replace(');',';')+' ver ""; }\n'
-    adlar += ['isimsiz', 'ipucu', 'secimsiz', 'kuyruk', 'program']
+    govde += 'işlev menuden(eylem: tam32) -> mantıksal {'+satir('değişken menu_cik:')+' ver menu_cik; }\n'
+    adlar += ['isimsiz', 'ipucu', 'secimsiz', 'kuyruk', 'program', 'menuden']
     kod = bas.split('işlev ayni')[0]+ORTAK+sabit
     ana = 'işlev main() -> tam32 {\n'
     for no, (eski, yeni) in enumerate([('', ''), *BOZ]):
