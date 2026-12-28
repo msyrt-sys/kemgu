@@ -122,6 +122,7 @@ def kur(w, cikti, sunucu, dakika):
     ortak, = [s.split('RT="$RT ')[1].split('"')[0] for s in
               harness.read_text(encoding='utf8').splitlines()
               if s.strip().startswith('kem_os_x86_kabuk.kem)')]
+    assert sum(yol.endswith('blok_ortak.kem') for yol in ortak.split()) == 1
     parcalar = []
     for yol in ortak.split():
         metin = Path(yol).read_text(encoding='utf8')

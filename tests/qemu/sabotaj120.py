@@ -29,5 +29,7 @@ def dene(veri):
     kontrol('yazma', boz(b'SON', lambda a: a[:2]+[b'1']+a[3:]), 1)
     i = konum[b'png']
     kontrol('satır kaybı', b'\n'.join(satirlar[:i]+satirlar[i+1:]), 2)
+    kontrol('CRLF', b'\r\n'.join(satirlar), 0)
+    kontrol('çift satır', b'\n'.join(satirlar[:i+1]+satirlar[i:]), 2)
     kontrol('sağlama', veri.replace(b' png ', b' xng ', 1), 2)
     kontrol('yarım', b'\n'.join(satirlar[:konum[b'SON']]), 2)

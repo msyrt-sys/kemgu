@@ -33,4 +33,5 @@ işlev m120_matris(ekran: Ekran) {
         }
         i=i+1;
     }
+    güvensiz { free(e.fb olarak *tam8); }
 }
