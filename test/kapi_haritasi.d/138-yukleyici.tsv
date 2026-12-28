@@ -1,0 +1,5 @@
+# Yükleyici kapısı sürücü alt yapımında konak şemsiyesine bağlıdır.
+test/yukleyici138/*	calistir_surucu_konak
+tools/derleme/*138*	calistir_kapi_kayit
++tests/drivers/mk/138-yukleyici.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex138*	calistir_belge_baglari

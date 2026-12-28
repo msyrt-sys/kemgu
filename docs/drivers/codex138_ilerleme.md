@@ -1,0 +1,46 @@
+| A · Girdi | Kip | 130 öncesi µs / KiB | 138 tabanı µs / KiB |
+|---|---|---:|---:|
+| Kabuk | check | 323768 / 90744 | 278455 / 118400 |
+| Kabuk | llvm | 568646 / 120780 | 502369 / 219776 |
+| Çekirdek | check | 355948 / 113432 | 311433 / 134812 |
+| Çekirdek | llvm | 551922 / 112548 | 487053 / 220524 |
+
+# Dalga 138 · H0 yükleyici
+
+## A · Ölçüm
+
+29 Aralık, 00.58–01.05 TSİ. ARM64 Linux, işlemci 17, aynı çalışma zamanı,
+tohum ve Clang 18 `-O2 -flto`. Dalga 130 öncesi `9ef6234a`, bu dalganın
+tabanı `2a4bbc52`. Tohumdan yeniden üretilen IR ile hazır taban IR'ı
+`cmp` ile eşleşti. Önceki derleyicinin izlenen kaynağını `git show` ile
+`build/` altına çıkarıp aynı `konak.kem` ile kurdum. Ölçümler 2 GiB
+systemd kapsamında. Girdiler değişmeden [9 AB/BA çifti](codex138/ilk.tsv)
+çalıştı. 0 eski, 1 taban. 17 girdi × 2 kip × 18 süreç, 612 başarı.
+CPU kullanıcı ve sistem toplamı, bellek `wait4` tepe RSS. Küçük programda
+Python başlatıcısının 28504 KiB tabanını gördükten sonra `olc.c` içindeki
+küçük başlatıcıyla bütün ölçümleri yeniledim. İki aracın geçmişleri farklı.
+Örneğin renk IR'ında tabanda `kdl_yazdir_puts` bildirimi var. Tarihsel
+IR eşitliği teslim ölçütü değil. Yeni sürüm `2a4bbc52` ile karşılaştırılır.
+
+Kabuk ve çekirdek sırasıyla UEFI kabuk ve ARM64 Makefile birleşimleri.
+Geri kalanlar Dalga 130'un `kullan stdlib::` kullanan en büyük beş
+programı, iki birleşik giriş hariç `main` ve `kullan` içeren en büyük
+beş kaynak (bayt sırası), sıfır ve tek modül, 400 kollu üç sığ grafik.
+`olcum138.py` bunları izlenen girdilerden seçer. Birleşik girdilerde
+`--mimari x86_64-none` ve `--mimari arm64` kullanıldı.
+
+[Arşiv dökümü](codex138/dokum.tsv) yalnız ölçüm IR'ında ana
+`kontrol_program` dönüşünde alınır. Birden fazla geçiş varsa en büyük
+toplam seçilir. Eski derleyicide bu arşiv yoktur, tüm sütunları sıfırdır.
+Dizi başlığı ve ayrılmış kapasite, adres başına bir kez, önce ham ağaca
+sonra imzaya yüklenir. Dizin sütunu kalan dizileri içerir. Dizgiler ayrı,
+NUL dahil. Son iki sütun toplamın içindeki boş kapasite ve farklı adreslerde
+yinelenen metindir. Diziye çevrilmiş kaynak baytları ağaca dahildir.
+Erişilemeyen eski tamponlar, ayırıcı gideri ve geçici çalışma alanı bu
+sayıma girmez. Kabukta ağaç 20319327, imza 6971232, dizin 18272, metin
+1948178 bayt. Sayaçlı ve sayaçsız çıktılar 34 ölçümde eşleşti.
+A bölümünde seçici eşlenmeyen yeni dosyalar için tam takım istedi.
+Paralel koşum eki gereği çalıştırılmadı.
+Harita parçası eklendikten sonra aynı seçici QEMU kullanan
+`calistir_bm_x86_belge15` hedefini içerdi. QEMU yasağı nedeniyle bu
+seçim de koşulmadı. İstenen konak kapıları teslimde doğrudan koşulur.
