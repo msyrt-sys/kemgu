@@ -261,12 +261,16 @@ def kabuk(derleyici, kontrol, tekrar, betik):
                     islem.returncode = os.waitstatus_to_exitcode(durum)
                     iste(islem.returncode == 0, cg)
                 t = r.ru_utime + r.ru_stime
-                olcum[j].append((t, r.ru_maxrss))
-                print(cg, time.monotonic() - bas, t, r.ru_maxrss, flush=True)
-    for i, etiket in enumerate(['CPU (s)', 'RSS (KiB)']):
+                gecen = time.monotonic() - bas
+                olcum[j].append((gecen, t, r.ru_maxrss))
+                print(cg, gecen, t, r.ru_maxrss, flush=True)
+    asan = []
+    for i, etiket in enumerate(['Geçen (s)', 'CPU (s)', 'RSS (KiB)']):
         a, b = [statistics.median(v[i] for v in z) for z in olcum]
         print(etiket, a, b, 100 * (b / a - 1))
-        iste(b <= 1.01 * a, etiket)
+        if b > 1.01 * a:
+            asan.append(etiket)
+    iste(not asan, '%1 sınırı aşıldı ' + ', '.join(asan))
 
 
 if __name__ == '__main__':
