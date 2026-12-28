@@ -6,6 +6,8 @@ import posixpath
 import re
 import subprocess
 
+from onarim import onarim, BOZ
+
 BAS = """// Beklentiler: python3 tests/drivers/gunluk127/konak.py
 kullan drivers::duzenle::tampon::{du_bos, du_bayt, du_imlec_sozcugu, DuTampon};
 kullan drivers::duzenle::islem::{du_gecmis, du_geri_al, du_duzelt_sinir, du_metin_baytlari, DuGecmis};
@@ -89,4 +91,6 @@ if __name__ == '__main__':
         boz = kod.replace('tarama_gorunum(r,0,0,8,6,1)', 'tarama_gorunum(r,0,0,8,6,2)')
         assert boz != kod
         dogrula(d, boz, 10)
+        dogrula(d, onarim(BAS))
+        print("Onarım sabotajları KIRMIZI", len(BOZ))
     print('KONAK127 OK', kod.count('eğer '), 'koşul', round(monotonic()-bas, 2), 'sn')

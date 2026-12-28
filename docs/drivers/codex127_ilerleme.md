@@ -31,3 +31,11 @@ UTF-8 bayt konumları, sözcük aralıkları, posixpath ve merkez ölçek
 hesabı karşılaştırıldı. İlk pikselde 1× yerine 2× sabotajı derlendi ve
 çalıştırmada 10 ile reddedildi. İmzasız bayt karşılaştırması için iki
 taraf da 0–255 aralığına alındı.
+
+## B5 · İlk kullanım
+
+İki ELF de bağlandı. Kayıt yolunun korunması, yeni dosyada çakışma,
+farklı kaydetme, boş ad, salt okunur hedef, boş arama, yanlış değiştirme
+seçimi, arka plandaki kirli belge ve dolu disk için geçici kopyada on ayrı
+bozma beklenen 1–10 kodlarını verdi. Konak kapısı 2,63 sn. Köprü 322
+test ve kart, 254,05 sn, atlama 0. Ekran kontrolleri B4'e bağlı.
