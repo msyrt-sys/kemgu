@@ -2677,6 +2677,8 @@ işlev kd_harici(ad: metin) -> mantıksal {
     ver yanlış;
 }
 işlev kd_konu_var(d: &değişken KabukDisk,programlar: Dizi<metin>,ad: metin) -> mantıksal {
+    // Dosya okuma kabukta yerleşik. Yalnız süreç olarak başlatılan cat, kedi.elf arar.
+    eğer bm_esit(ad,"cat") { ver doğru; }
     değişken asil: metin=ks_program_takma(ad);
     eğer değil kd_harici(asil) { ver doğru; }
     için dosya: programlar {
