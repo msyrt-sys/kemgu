@@ -10,7 +10,7 @@ from olcum130 import bellek, programlar
 from olcum import aile, yaz
 
 sys.path.insert(0, "test/yukleyici138")
-from girdi import birlestir
+from girdi import birlestir, hazirla, olc
 
 
 def girdiler(d):
@@ -35,30 +35,13 @@ def girdiler(d):
         yield ad, yaz(d / ad, aile(ad, 400)), []
 
 
-def olc(x, arg, d):
-    bellek()
-    with (d / "cik").open("w+b") as cik, (d / "hata").open("w+b") as hata:
-        arac = d / "olc"
-        pid = os.posix_spawn(arac, [arac, x, *arg], os.environ, file_actions=[
-            (os.POSIX_SPAWN_DUP2, cik.fileno(), 1), (os.POSIX_SPAWN_DUP2, hata.fileno(), 2)])
-        _, rc, _ = os.wait4(pid, 0)
-        cik.seek(0)
-        hata.seek(0)
-        hata, ayrac, olcum = hata.read().rpartition(b"\nM138 ")
-        if not ayrac:
-            raise ValueError((rc, olcum[:200]))
-        cpu, rss = map(int, olcum.split())
-        return (os.waitstatus_to_exitcode(rc), cik.read(), hata), cpu, rss
-
-
 def cift(a, b, cpu, n, secim=".*"):
     os.sched_setaffinity(0, {int(cpu)})
     print("girdi", "kip", "tur", "aday", "cpu_us", "rss_KiB", "rc", "eşit", sep="\t")
     with TemporaryDirectory(dir="build") as td:
         d = Path(td)
         bellek()
-        subprocess.run(["cc", "-O2", "-Wall", "-Wextra", "test/yukleyici138/olc.c",
-                        "-o", d / "olc"], check=True)
+        hazirla(d)
         grup = [g for g in girdiler(d) if re.fullmatch(secim, g[0])]
         if not grup:
             raise ValueError(secim)
@@ -67,6 +50,7 @@ def cift(a, b, cpu, n, secim=".*"):
                 for kip in ("--check", "--llvm"):
                     once = None
                     for j in (i % 2, 1 - i % 2):
+                        bellek()
                         v, cpu_us, rss = olc((a, b)[j], [kip, *ek, yol], d)
                         if v[0] not in (0, 1) or not any(v[1:]):
                             raise ValueError((ad, kip, v[0], v[2][:200]))

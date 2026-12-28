@@ -1,11 +1,63 @@
-| A · Girdi | Kip | 130 öncesi µs / KiB | 138 tabanı µs / KiB |
-|---|---|---:|---:|
-| Kabuk | check | 323768 / 90744 | 278455 / 118400 |
-| Kabuk | llvm | 568646 / 120780 | 502369 / 219776 |
-| Çekirdek | check | 355948 / 113432 | 311433 / 134812 |
-| Çekirdek | llvm | 551922 / 112548 | 487053 / 220524 |
+| Girdi | Kip | 130 öncesi µs / KiB | 138 tabanı µs / KiB | Son µs / KiB | Son / taban CPU |
+|---|---|---:|---:|---:|---:|
+| kabuk | check | 323768 / 90744 | 287341 / 118272 | 283456 / 97304 | 0,9788 |
+| kabuk | llvm | 568646 / 120780 | 508341 / 219712 | 487409 / 108960 | 0,9449 |
+| çekirdek | check | 355948 / 113432 | 325618 / 134860 | 326115 / 123552 | 0,998 |
+| çekirdek | llvm | 551922 / 112548 | 507451 / 220516 | 490330 / 134892 | 0,9448 |
+| tls_kripto_test | check | 36780 / 15164 | 30501 / 22560 | 31191 / 22428 | 1,0107 |
+| tls_kripto_test | llvm | 56841 / 20860 | 50828 / 29696 | 51135 / 29264 | 1,0082 |
+| zamanlayici | check | 5043 / 5296 | 4647 / 5440 | 4645 / 5296 | 1,0129 |
+| zamanlayici | llvm | 8820 / 6620 | 8607 / 7936 | 8700 / 7936 | 0,9981 |
+| depo | check | 5406 / 5464 | 5199 / 5696 | 5021 / 5616 | 1,0034 |
+| depo | llvm | 9363 / 6940 | 9000 / 8416 | 9324 / 8480 | 1,0118 |
+| renk | check | 3205 / 4656 | 2919 / 4640 | 2884 / 4448 | 0,9641 |
+| renk | llvm | 5416 / 5340 | 5311 / 6236 | 5265 / 6236 | 0,9905 |
+| bicim | check | 5026 / 5296 | 4836 / 5376 | 4745 / 5248 | 1,0011 |
+| bicim | llvm | 9247 / 6620 | 8607 / 7936 | 8733 / 7936 | 0,9935 |
+| codegen | check | 173371 / 56208 | 173321 / 57040 | 174647 / 56928 | 0,9983 |
+| codegen | llvm | 349589 / 85696 | 340111 / 118712 | 335392 / 72928 | 0,9778 |
+| klavye_tr_test | check | 7955 / 5932 | 7341 / 6432 | 7171 / 6368 | 0,9768 |
+| klavye_tr_test | llvm | 12341 / 7100 | 11766 / 9752 | 11657 / 9744 | 1,0128 |
+| klavye_us_test | check | 8090 / 5932 | 7271 / 6908 | 7036 / 6848 | 1,0015 |
+| klavye_us_test | llvm | 11955 / 7156 | 11849 / 10064 | 12106 / 10016 | 0,9961 |
+| harf_test | check | 5125 / 5300 | 4076 / 5792 | 4100 / 5728 | 1,0352 |
+| harf_test | llvm | 9361 / 7152 | 7612 / 8416 | 7574 / 8416 | 0,9929 |
+| fs_fat32_dizin_test | check | 7060 / 6100 | 6626 / 7136 | 6702 / 7064 | 1,0112 |
+| fs_fat32_dizin_test | llvm | 11006 / 7900 | 10952 / 10656 | 10807 / 10708 | 0,993 |
+| sıfır | check | 724 / 3324 | 656 / 3200 | 610 / 3200 | 0,9203 |
+| sıfır | llvm | 743 / 3948 | 694 / 3964 | 784 / 4192 | 1,0245 |
+| tek | check | 807 / 3532 | 708 / 3520 | 732 / 3384 | 1,0076 |
+| tek | llvm | 942 / 4060 | 971 / 4308 | 1011 / 4256 | 0,9216 |
+| yelpaze | check | 13269 / 14588 | 25677 / 39392 | 20270 / 24980 | 0,8138 |
+| yelpaze | llvm | 18467 / 15152 | 28662 / 42048 | 23918 / 26656 | 0,8276 |
+| ortak | check | 19266 / 15324 | 31134 / 51840 | 23250 / 29304 | 0,7524 |
+| ortak | llvm | 25391 / 15740 | 35780 / 55008 | 28801 / 30496 | 0,7886 |
+| yıldız | check | 31761 / 33624 | 67920 / 59200 | 61010 / 34576 | 0,8886 |
+| yıldız | llvm | 38942 / 34192 | 75396 / 62976 | 66240 / 36096 | 0,8832 |
 
 # Dalga 138 · H0 yükleyici
+
+Tabloda süreç CPU ve tepe RSS ortancaları var. Son sütun her
+çiftin süre oranlarının ortancası. 130 öncesi değerler A bölümündeki
+9 çiftten. Taban ve son sürüm [ayrı kopyalarla 11 çift](codex138/ayri.tsv).
+Önceki [ortak ikili ölçümü](codex138/son.tsv) de saklandı. Codegen
+girdisi her kampanyada o andaki çalışma ağacıdır. Tarihsel sütunla
+süre kıyaslarken bu dosyanın değiştiğine dikkat edilmeli.
+
+Kabuk IR'ı 219712 → 108960 KiB. En yüksek tepe 108960 KiB,
+111575040 bayt. Sayacı olmayan ikililerde 11 çiftin 10'unda süre
+azaldı. [130 öncesi ile doğrudan 11 çift](codex138/eski2.tsv)
+571693 → 480326 µs ve 120712 → 108896 KiB verdi. Eskiye göre
+CPU kazancı ilk kampanyada %9,50, son kampanyada %16,85. Kabuk
+denetiminde bu oranlar %13,90 ve %15,84 oldu. Her iki kipte de
+kazancın dörtte üçü korundu. Tarihsel farklara başka derleyici
+değişiklikleri de giriyor. İlk ve son kampanyanın zamanları farklı.
+
+400 kollu yelpaze, ortak ve yıldız denetiminde 11 çiftin tamamı
+daha hızlı. Bu grafikler yine de 130 öncesinden yavaş. Sıfır ve tek
+modül için [kontrollü ölçüm](codex138_bulgular.md) kullanıldı.
+Kapasite değişikliğini tek başına sınayan [B2 / B6 LTO çiftlerinde](codex138/b6.tsv)
+yelpaze IR 29056 → 26656, ortak 33056 → 30368, yıldız 38524 → 35968 KiB.
 
 ## A · Ölçüm
 
@@ -91,3 +143,53 @@ boş kapasitesi yeniden 6346904 bayt. Yelpazede 1662356 → 573076,
 ortakta 1780268 → 690988, yıldızda 2134036 → 1044756 bayt.
 `kapi_secici.py --taban 2a4bbc52` derleyici için `test_tumu` seçti.
 Paralel koşum eki gereği bölüm kapıları doğrudan çalıştırılıyor.
+
+## C · Doğruluk ve kapı
+
+[Çalıştırma tarifi](codex138/TEKRAR.md). Tohumla derlenen geçici
+kopyalar üzerinde 11 bozmanın 11'i kırmızı. Her birinde değiştirilecek
+parçanın tek oluşu ve değişmesi doğrulandı. Kalıcı test kaynaklarına
+yazılmadı. 8 MiB yığında son sürümle, donmuş tabana karşı 12 olumlu
+ve olumsuz ölçüm 7,05 saniye. Kabukta 109664 KiB, 181 okuma,
+182 sözcükleme, 182 ayrıştırma, 647 imza aktarımı, 1291 yükleme ve
+180 hazırlık. Aşağıdaki tabloda boyut 400. Tanı örneğinde boyut 4.
+
+| No | Geçici değişiklik | İlk kırmızı |
+|---:|---|---|
+| 1 | LLVM geçişlerini sıradan döngüde tut | Kabuk 199136 KiB > 135 MB |
+| 2 | İlk turda yalnız bir gövde al | Çağrı 67008 KiB > 64 MB |
+| 3 | Alt yüklemede kaynak isabetini yok say | Okuma 401 → 800 |
+| 4 | Gövdeyi ham ağaçtan açma | Sözcükleme ve ayrıştırma 401 → 801 |
+| 5 | LLVM ön geçişinde dosyayı yeniden oku | Okuma 401 → 801 |
+| 6 | Hazır yolları bırak, yeniden tara | LLVM sözcükleme 402 → 802 |
+| 7 | Alt yüklemede imza isabetini yok say | Hazırlık 400 → 799 |
+| 8 | Hazır imzayı aktarırken yeniden hazırla | Hazırlık 400 → 799 |
+| 9 | Tanılı gövdeyi yeniden ayrıştır | Sözcükleme ve ayrıştırma 5 → 6 |
+| 10 | Geniş arşiv payını kaldır | Yelpaze 400 imzada 512 yuva |
+| 11 | Farklı yol yerine tüm bağları say | Kabuk 180 imzada 513 yuva |
+
+ASan 01.18. 1990 işlev işaretlendi. Nesnede hem okuma hem yazma
+denetimi doğrulandı. Çalışma zamanı da ASan ile derlendi. 377 modül ×
+3 kip, 6 grafik × 2 kip, artımlı örnekler ve kabuk denetimi geçti.
+Sıfır eşikte 8 grafik, ayrıca 600000 baytlık yorumla büyütülmüş 400
+modüllü çağrı ve yelpaze IR'ı geçti. Olağan eşikte kabuk IR'ı da
+eşleşti. Sızıntı denetimi kapalıydı. Ek sıfır eşik kabuk deneyinin
+sınırı [C138-001](codex138_bulgular.md) altında.
+
+01.28. İzlenen 5162 KEMGU dosyasının her birinde üç kipin çıkış kodu,
+stdout ve stderr baytları tabanla eşleşti. Hem `-O0` hem üretim LTO
+derleyicisinde ayrı ayrı 15486 karşılaştırma yapıldı. Yığın 8 MiB.
+
+| Kip | Çıkış 0 | Çıkış 1 | stderr dolu | Fark |
+|---|---:|---:|---:|---:|
+| `--check` | 3045 | 2117 | 2117 | 0 |
+| `--checkdump` | 5162 | 0 | 13 | 0 |
+| `--llvm` | 3038 | 2124 | 2124 | 0 |
+
+Her iki derleyicide de 400 modüllük yedi grafikte üçer kip, iki
+tahliye eşiğinde 12'şer sınır örneği eşleşti. Kendini derleme sabit
+noktasında 332336 satır IR birebir, 630 dosyada tanılar aynı
+(538 hatalı girdi). Üretim kapısı `calistir_yukleyici138` 12 ölçümü
+5,76 saniyede bitirdi. Sayaçlı kabuk 109440 KiB. Kapı süreyi yalnız
+raporluyor. C sonunda seçici yine `test_tumu` istediği için paralel
+koşum ekine göre izinli hedefler ayrı çalıştırıldı.

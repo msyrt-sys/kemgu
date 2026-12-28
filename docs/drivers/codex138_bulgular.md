@@ -68,3 +68,29 @@ birlikte gözetiyor. Farklı grafiklerde en iyi olacağına dair garanti yok.
   başvuruyor. `yollari_cevir_metin` dönüşüm gerekmiyorsa özgün metni
   döndürüyor. Sözcüklemenin ayrı bayt dizisi değiştirilmiş yollara
   da yer açabiliyor. Onu salt okunur kaynakla birleştirmedim.
+
+## Ölçüm aracının yanlış alarmı
+
+İlk karşılaştırma aracı `--checkdump` için stderr boşluğunu da aradı.
+`test/check_korpus/c6_001_alan_indeks.kem` dosyasında taban ve aday
+çıkış 0, stdout 11 bayt (`T022`, satır 7, sütun 102) ve stderr 164
+bayt üretti. İki akış da ayrı ayrı `cmp` ile eşleşti. Aracın ek
+boşluk varsayımını kaldırdım. stderr karşılaştırması her girdide sürüyor.
+
+## Sığ girdi ölçümünün tekrarı
+
+İlk [101 çift](codex138/sig.tsv), taban ve üretim ikilileri aynı
+zamanda korpus doğrulamasında da çalışırken alındı. Sıfır modülde
+check 558 → 627 µs, llvm 654 → 788 µs. Tek modülde check 669 → 755 µs,
+llvm 845 → 955 µs. [Ön kontrol](codex138/gurultu.tsv) aynı ikilinin
+iki çalıştırmasıydı. Çıktı sakin görünse de başlatma maliyetini gerçek
+çiftlerle aynı anda ölçmüyordu. İlk farkın nedeni kesinleşmedi.
+
+İkişer ayrı kopyayı dönüşümlü ölçtüm. İlk 128 turda aynı çekirdekte
+ayrı bir süre ölçümü de vardı. Sıfır modül check/llvm ve tek modül
+check/llvm için tur farkı ortancaları +4,25 / +28,25 / −5,75 / −18,75
+µs, aynı ikili içindeki mutlak fark ortancaları 66,5 / 73 / 75 / 97 µs.
+Diğer süre ölçümü bitince [128 turu yeniden koştum](codex138/kisa2.tsv).
+Bu kez farklar −0,5 / +11,25 / −2,25 / −19,75 µs, aynı ikili içindeki
+oynaklık 42 / 58 / 61,5 / 84 µs. Bu ölçekte tekrarlanabilir ek
+maliyet ayırt edilmiyor. Alt milisaniye sonuçları için hızlanma iddiası yok.

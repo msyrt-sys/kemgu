@@ -1,4 +1,4 @@
-"""Yalnız birleşik KEMGU kaynağını üret. Önyükleme ve disk gerekmez."""
+"""Birleşik girdi ve çocuk süreç ölçümü. Önyükleme ve disk gerekmez."""
 from pathlib import Path
 import re
 import subprocess
@@ -20,3 +20,21 @@ def birlestir(d, kabuk=True):
     subprocess.run([sys.executable, "test/x86_heap_bagla.py", *([] if kabuk else ["--arm"]), p],
                    check=True)
     return p
+
+
+def hazirla(d):
+    subprocess.run(["cc", "-O2", "-Wall", "-Wextra", Path(__file__).with_name("olc.c"),
+                    "-o", d / "olc"], check=True)
+
+
+def olc(x, arg, d):
+    # Alt sürecin CPU ve RSS değerleri. Ölçüm satırı dışındaki stderr aynen korunur.
+    with (d / "cik").open("w+b") as cik, (d / "hata").open("w+b") as hata:
+        r = subprocess.run([d / "olc", x, *arg], stdout=cik, stderr=hata)
+        cik.seek(0)
+        hata.seek(0)
+        ileti, ayrac, olcum = hata.read().rpartition(b"\nM138 ")
+        if not ayrac:
+            raise ValueError((arg, r.returncode, olcum[:200]))
+        cpu, rss = map(int, olcum.split())
+        return (r.returncode, cik.read(), ileti), cpu, rss
