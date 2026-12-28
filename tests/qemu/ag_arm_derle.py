@@ -20,7 +20,7 @@ def arac(ad):
     `.exe` eklemez (`ld.lld` → WinError 2, CI); shutil.which PATHEXT'i uygular."""
     return shutil.which(ad) or ad
 
-def derle(w,derleyici,kaynak,*,baslangic='build/bm_a64_start.o',tahliye=None, koru=None):
+def derle(w,derleyici,kaynak,*,baslangic='build/bm_a64_start.o',tahliye=None, koru=None, ortak=False):
     # [D-1070] Üretim çekirdeği tahliyelidir; aynı kaynaktan kurulan deney de öyle derlenir.
     if tahliye is None:
         tahliye='küresel değişken kem_tahliye_sayisi' in Path(kaynak).read_text(encoding='utf-8')
@@ -41,7 +41,7 @@ def derle(w,derleyici,kaynak,*,baslangic='build/bm_a64_start.o',tahliye=None, ko
         cekirdek_ir.kucult(ir, [baslangic], koru)
     komut = [arac('clang'), '-target', 'aarch64-unknown-none', '-ffreestanding', '-nostdlib', '-O2',
              '-Wno-override-module', '-ffunction-sections', '-fdata-sections', '-x', 'ir', ir, '-c', '-o', nesne]
-    deney_nesne.derle(kaynak, derleyici, ('arm64', tahliye), ir, nesne, komut)
+    deney_nesne.derle(kaynak, derleyici, ('arm64', tahliye), ir, nesne, komut, ortak=ortak)
     # KEMGU-OS'un kullanıcı bölümlerini özgün bağlayıcı betiğinin karşıladığı adlara taşı.
     semboller=subprocess.check_output([arac('llvm-nm'),nesne],text=True)
     bayrak=[]
@@ -63,7 +63,7 @@ def efi_elf(w, *, baslangic='build/bm_a64_start.o'):
 
 
 def takim(w):
-    imaj=derle(w/'self',Path('build/codegen'),Path('build/kem_os_comb.kem'))
+    imaj=derle(w/'self',Path('build/codegen'),Path('build/kem_os_comb.kem'), ortak=True)
     if not shutil.which('qemu-system-aarch64'):
         print('ATLANDI (qemu-system-aarch64 yok): ARM TCP/HTTP çalışma zamanı')
         return

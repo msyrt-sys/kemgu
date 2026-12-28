@@ -104,6 +104,67 @@ define void @dis() { ret void }
     print('ARM deney nesnesi OK. Kaynak, bayrak, derleyici, IR, bozuk nesne ve eksik simge sınandı.')
 
 
+def ortak_dene(w, derleyici):
+    # İki ayrı kapı dizini aynı nesneyi görür. Asıl boot verisine dokunma.
+    kok = w.resolve() / 'ortak'
+    d = Path(shutil.which(derleyici) or derleyici).resolve()
+    clang = shutil.which('clang')
+    for ad in ('boot', 'test', 'ag', 'parite'):
+        (kok / ad).mkdir(parents=True)
+    shutil.copy('test/strip_defined_declares.awk', kok / 'test')
+    kaynak = kok / 'birlesik.kem'
+    kaynak.write_bytes(b'// A')
+    yardim = kok / 'boot/kabuk_yardim.dat'
+    yardim.write_bytes(b'A')
+    kilavuz = kok / 'boot/kilavuz.dat'
+    kilavuz.write_bytes(b'X')
+
+    def uret(kapi, adet):
+        ir = kok / kapi / 'cekirdek.ll'
+        ir.write_bytes(br'module asm ".incbin \22boot/kabuk_yardim.dat\22\0A.incbin \22boot/kilavuz.dat\22"')
+        nesne = ir.with_suffix('.o')
+        nesne.unlink(missing_ok=True)
+        komut = [clang, '-target', 'aarch64-unknown-none', '-O2', '-Wno-override-module',
+                 '-x', 'ir', ir, '-c', '-o', nesne]
+        with patch('deney_nesne.subprocess.run', wraps=subprocess.run) as kos:
+            derle(kaynak, d, ('arm64', True), ir, nesne, komut, ortak=True)
+            assert kos.call_count == adet, (kapi, kos.call_count, adet)
+        return nesne.read_bytes()
+
+    once = Path.cwd()
+    try:
+        os.chdir(kok)
+        with patch.dict(os.environ, KEMGU_CEKIRDEK_ONBELLEK_KOK=str(kok), KEMGU_TAM_TAKIM='1',
+                        KEMGU_CEKIRDEK_ONBELLEK='1'):
+            ilk = uret('ag', 1)
+            assert uret('parite', 0) == ilk
+            bir, = (kok / 'arm').glob('*.o')
+            kaynak.write_bytes(b'// B')
+            assert uret('parite', 1) == ilk
+            assert uret('ag', 0) == ilk
+            yardim.write_bytes(b'B')
+            yeni = uret('ag', 1)
+            assert yeni != ilk and uret('parite', 0) == yeni
+            kilavuz.write_bytes(b'Y')
+            son = uret('parite', 1)
+            assert son not in (ilk, yeni)
+            diger, = (p for p in (kok / 'arm').glob('*.o') if p.read_bytes() == son)
+            # Geçerli başka bir nesne ve kendi damgası yanlış anahtarda reddedilmeli.
+            for uzanti in ('.o', '.sha256'):
+                ilk_yol = bir.with_suffix(uzanti)
+                son_yol = diger.with_suffix(uzanti)
+                son_yol.write_bytes(ilk_yol.read_bytes())
+            try:
+                uret('parite', 0)
+            except ValueError as hata:
+                assert 'Bozuk ARM deney nesnesi' in str(hata)
+            else:
+                raise AssertionError('Başka anahtarın damgası kabul edildi')
+    finally:
+        os.chdir(once)
+    print('ARM ortak nesne OK. İki yön, kaynak ve iki gömülü veride tek bayt, yabancı damga.')
+
+
 def toplu_elf(w, derleyici):
     import surec_elf
 
@@ -128,5 +189,7 @@ def toplu_elf(w, derleyici):
 
 if __name__ == '__main__':
     dene(Path(sys.argv[1]), sys.argv[2])
+    if os.name == 'posix':
+        ortak_dene(Path(sys.argv[1]), sys.argv[2])
     if os.name != 'nt':
         toplu_elf(Path(sys.argv[1]), sys.argv[2])
