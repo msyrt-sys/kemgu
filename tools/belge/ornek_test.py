@@ -104,10 +104,23 @@ class Belge(unittest.TestCase):
                     if re.fullmatch(r"[A-Z]+[0-9]{3}[a-z]?", kod):
                         say[kod] += 1
         ders = Path("belgeler/kitap/15-hatalar.md").read_text(encoding="utf-8")
+        self.sik_tanilar(ders, say)
+
+        # Başka tanıların çoğalması mevcut dersleri geçersiz kılamaz.
+        say.update({f"DEN{n:03}": 1000 for n in range(25)})
+        self.sik_tanilar(ders, say)
+        with self.assertRaises(AssertionError):
+            self.sik_tanilar(ders.replace("## T001 · ", "## Silindi "), say)
+        with self.assertRaisesRegex(AssertionError, "SEY001"):
+            self.sik_tanilar(ders.replace("T001", "SEY001"), say)
+
+    def sik_tanilar(self, ders, say):
         baslik = re.findall(r"^## (\w+) · ", ders, re.M)
+        self.assertEqual(len(baslik), 15)
         self.assertEqual(len(set(baslik)), 15)
-        esik = say.most_common(20)[-1][1]   # 20. sırayla eşit sayıda görülen kodlar da sayılır
-        self.assertLessEqual(set(baslik), {k for k, n in say.items() if n >= esik})
+        # G302: ders seçildiğinde en az görülen LR002 için 25 tanı vardı.
+        for kod in baslik:
+            self.assertGreaterEqual(say[kod], 25, kod)
         self.assertEqual(re.findall(r"<!-- ret (\w+) -->", ders), baslik)
 
     def test_cikis(self):

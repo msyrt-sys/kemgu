@@ -1,6 +1,6 @@
 # Sık yapılan hatalar
 
-Bu on beş kod, derleyicinin kendi testlerinde en sık görülenlerdir. Gerçek kullanıcı sıklığı ölçülmedi. Aynı kodun diğer nedenleri için [tanı dizinine](tani-dizini.md) bak.
+Bu bölümde derleyicinin denetim testlerinde en az 25 kez görülen on beş tanıyı ele alıyoruz. Gerçek kullanıcı sıklığı ölçülmedi. Aynı kodun diğer nedenleri için [tanı dizinine](tani-dizini.md) bak.
 
 ## T001 · Atamada tip
 

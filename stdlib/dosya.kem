@@ -142,21 +142,27 @@ genel işlev bosalt(d: Dosya) -> sonuç<Dosya, metin> {
 // `oku_satirlar` ile aynıdır. Yazma kipiyle açılan dosyada ve dizinde hata. Metin NUL baytı taşıyamaz: NUL içeren
 // satır kırpılmaz, hatadır (`ikili_oku` kullanılır).
 genel işlev satir_oku(d: Dosya) -> sonuç<SatirSonuc, metin> {
-    değişken t: Dizi<tam8> = [];
+    değişken veri: Dizi<dtam8> = [];
+    değişken b: tam32 = dosya_parca_oku(d.h, veri, 65536, doğru);
+    iken b > 0 ve veri[dizi_boyut(veri) - 1] != 10 {
+        b = dosya_parca_oku(d.h, veri, 65536, doğru);
+    }
     değişken ileti: metin = "";
     değişken satir: seçimlik<metin> = hiç;
-    değişken b: tam32 = dosya_bayt_oku(d.h);
-    değişken bitti: mantıksal = b == -1;
-    iken (b >= 0) ve (b != 10) {
-        eğer b == 0 { ileti = "satirda NUL bayti var"; }
-        dizi_ekle(t, b olarak tam8);
-        b = dosya_bayt_oku(d.h);
-    }
     eğer b < -1 { ileti = "okuma hatasi"; }
-    eğer değil bitti {
-        değişken n: tam32 = dizi_boyut(t);
-        eğer n > 0 { eğer dizi_al(t, n - 1) == 13 { n = n - 1; } }
-        satir = değer(metin_baytlardan(t, 0, n));
+    değilse eğer dizi_boyut(veri) > 0 {
+        değişken n = dizi_boyut(veri);
+        eğer veri[n - 1] == 10 { n = n - 1; }
+        eğer n > 0 ve veri[n - 1] == 13 { n = n - 1; }
+        // Metin yerleşiği işaretli bayt ister. Dönüştürürken NUL'u denetle.
+        değişken t: Dizi<tam8> = dizi_olustur(n);
+        değişken i = 0;
+        iken i < n ve veri[i] != 0 {
+            dizi_ekle(t, veri[i] olarak tam8);
+            i = i + 1;
+        }
+        eğer i == n { satir = değer(metin_baytlardan(t, 0, n)); }
+        değilse { ileti = "satirda NUL bayti var"; }
     }
     eşleş surdur(d, metin_uzunluk(ileti) == 0, ileti) {
         tamam(g) => { ver tamam(SatirSonuc { d: g, satir: satir }); }
@@ -310,7 +316,7 @@ genel işlev yeniden_adlandir(eski: metin, yeni: metin) -> sonuç<tam32, metin> 
     ver tamam(0);
 }
 
-// Kopyala — BAYT BAYT.
+// Kaynağı hedefi açmadan önce oku. İki yol aynı dosyayı gösterebilir.
 // ⚠ [D-804] Eskiden `dosya_oku` (metin) ile okuyup `dosya_yaz` ile yazıyordu;
 // metin NUL'da BİTER, bu yüzden ilk NUL baytta KIRPIYORDU ve yine `tamam`
 // diyordu (ölçüldü: 5 baytlık `ab\0cd` → 2 baytlık kopya, sonuç `tamam(2)`).
@@ -339,53 +345,25 @@ genel işlev kopyala(kaynak: metin, hedef: metin) -> sonuç<tam32, metin> {
 // =============================================================================
 //
 // KARAR (2026-11-06): `yetki<Dosya>` YOK, mevcut `Dosya` modeli; ikili okuma
-// `Dizi<dtam8>` döner (metin NUL'da kırpar). Yerleşikler bayt düzeyindedir ve
-// mevcut handle üzerinde çalışır; dizi burada KEMGU'da kurulur. Bilerek böyle:
-// `Dizi` parametreli bir yerleşik, C derleyicide doğrudan `[..]` literalini
-// YIĞIN dizisi olarak geçirirdi ve çalışma zamanı onu dizi başlığı sanardı.
+// D-1271 ile parça işlemleri NUL dahil bütün baytları doğrudan diziden taşır.
 
-// Açık handle'a dizinin TÜM baytlarını yaz; hepsi yazıldıysa doğru (iç yardımcı).
+// Eksik yazmayı da hata say. Tampon boşaltma sonucunu çağıran ayrıca denetler.
 işlev bayt_yaz_hepsi(h: DosyaTutamacı, veri: Dizi<dtam8>) -> mantıksal {
     değişken n: tam32 = dizi_boyut(veri);
-    değişken kapasite = n;
-    eğer kapasite > 65536 { kapasite = 65536; }
-    değişken tampon: Dizi<tam8> = dizi_olustur(kapasite);
-    değişken i = 0;
-    iken i < n {
-        // Metin NUL'da biter. NUL'u ayrı yaz, diğer baytları toplu gönder.
-        eğer veri[i] == 0 {
-            eğer dosya_bayt_yaz(h, 0) != 1 { ver yanlış; }
-            i = i + 1;
-        } değilse {
-            değişken j = 0;
-            iken j < kapasite ve i < n ve veri[i] != 0 {
-                değişken b = veri[i] olarak tam8;
-                eğer j < dizi_boyut(tampon) { dizi_yaz(tampon, j, b); }
-                değilse { dizi_ekle(tampon, b); }
-                i = i + 1;
-                j = j + 1;
-            }
-            eğer dosya_yaz(h, metin_baytlardan(tampon, 0, j)) != j { ver yanlış; }
-        }
-    }
-    ver doğru;
+    ver dosya_parca_yaz(h, veri, 0, n) == n;
 }
 
-// Tüm dosyayı bayt dizisi olarak oku. NUL dahil her bayt korunur.
-// `dosya_bayt_oku`: 0..255 · dosya sonu -1 · okuma hatası -2. Ayrım şart:
-// Linux'ta bir DİZİN `okuma` kipinde açılabilir ve ilk okuma hemen biter —
-// ayrım olmasa boş dosya gibi `tamam([])` dönerdi.
+// Pozitif kısa okuma dosya sonu olmayabilir. Sonraki çağrıda -1 ile
+// okuma hatasını (-2, örneğin dizin) ayır.
 genel işlev ikili_oku(yol: metin) -> sonuç<Dizi<dtam8>, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
     eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
     değişken h: DosyaTutamacı = dosya_ac(yol, "okuma");
     eğer değil handle_gecerli_mi(h) { ver hata("dosya acilamadi"); }
     değişken veri: Dizi<dtam8> = [];
-    değişken b: tam32 = dosya_bayt_oku(h);
-    iken b >= 0 {
-        dizi_ekle(veri, b olarak dtam8);
-        b = dosya_bayt_oku(h);
-    }
+    // Küçük dosya için ilk büyümede 64 KiB ayırma.
+    değişken b: tam32 = dosya_parca_oku(h, veri, 4096, yanlış);
+    iken b > 0 { b = dosya_parca_oku(h, veri, 65536, yanlış); }
     dosya_kapat(h);
     eğer b != -1 { ver hata("okuma hatasi"); }
     ver tamam(veri);

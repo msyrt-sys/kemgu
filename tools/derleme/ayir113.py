@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from deney112 import KOK, RT, bagla, degistir, ir, nesne, oku
+from deney112 import KOK, RT, bagla, okuma_deneyi, ir, nesne, oku
 from dilsinama110_program import c_derle
 from olcum112 import buyut, olc
 from program112 import program
@@ -37,9 +37,7 @@ def ana():
             s = oku(KOK / (ad + ".kem"))
             ll = ir(d, s)
             if ad == "sikistir":
-                yeni = degistir(ll, "%43 = call i32 @kdl_dosya_bayt_oku(i64 %42)",
-                                "%43 = call i32 @oku113(ptr %a0, ptr %rho, ptr %41)")
-                yeni += "\ndeclare i32 @oku113(ptr, ptr, ptr)\n"
+                yeni = okuma_deneyi(ll, "oku113")
             else:
                 yeni = ir(d, program(ad, s))
             olc(d, max(os.sched_getaffinity(0)), ad, {

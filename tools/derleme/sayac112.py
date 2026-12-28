@@ -30,16 +30,18 @@ def sayacli(d):
     z = ekle(z, "char *r = (char *)kdl_bolge_ayir(b, (size_t)uz + 1);", "metin += uz;")
     z = ekle(z, "memcpy(d->veri, s, (size_t)n);", "metin += n;")
     s = ekle(s, "int32_t kdl_dosya_bayt_oku(uint64_t h) {", "okuma++;")
+    s = ekle(s, "int32_t kdl_dosya_parca_oku(KdlBolge *rho, uint64_t h, KdlDizi *d, int32_t en, int32_t satir) {",
+             "okuma++;")
     s = ekle(s, "int8_t kdl_metin_bayt(const char *s, int32_t i) {", "onek++;")
     s = ekle(s, "static const char *kdl_metin_kes_b(KdlBolge *kdl_b, const char *s, int32_t baslangic, int32_t uzunluk) {", "kes++;")
     yol = d / "sayac"
     yol.mkdir()
     (yol / "kdl_bolge.c").write_text(b, encoding="utf-8")
     (yol / "kdl_dizi.inc").write_text(z, encoding="utf-8")
-    isim = "ayir bayt birak buyu metin kes onek okuma sinir".split()
+    isim = "ayir bayt birak buyu metin kes onek okuma sinir hizli".split()
     ek = ", ".join(isim)
     rapor = " ".join(["%llu"] * len(isim))
-    s = f"static unsigned long long {', '.join(isim[:-1])};\nunsigned long long sinir;\n" + s + f"""
+    s = f"static unsigned long long {', '.join(isim[:-2])};\nunsigned long long sinir, hizli;\n" + s + f"""
 __attribute__((destructor)) static void say112(void) {{
     fprintf(stderr, "{rapor}\\n", {ek});
 }}
@@ -49,12 +51,15 @@ __attribute__((destructor)) static void say112(void) {{
 
 def say(d, ll, rt, args):
     # Ölçülen sayı IR'daki erişim sayısıdır. LLVM'in elediği sınamalar dahildir.
-    ll = re.sub(r"(define internal [^\n]+ @kdl\.(?:al|yaz)\.\w+\([^\n]+\n\w+:\n)",
-                r"\1  %adet112 = load volatile i64, ptr @sinir\n  %yeni112 = add i64 %adet112, 1\n  store volatile i64 %yeni112, ptr @sinir\n", ll)
-    x = bagla(d, "say", ll+"\n@sinir = external global i64\n", rt)
+    # D-1272 aynı erişimi göze boyunu yeniden sormayan alh/yazh yoluna taşıyabilir.
+    for ek, ad in (("", "sinir"), ("h", "hizli")):
+        ll = re.sub(rf"(define internal [^\n]+ @kdl\.(?:al|yaz){ek}\.\w+\([^\n]+\n\w+:\n)",
+                    rf"\1  %adet112 = load volatile i64, ptr @{ad}\n  %yeni112 = add i64 %adet112, 1\n  store volatile i64 %yeni112, ptr @{ad}\n", ll)
+        ll += f"\n@{ad} = external global i64\n"
+    x = bagla(d, "say", ll, rt)
     p = calistir(x, args)
     sonuc = tuple(map(int, p.stderr.split()))
-    if len(sonuc) != 9:
+    if len(sonuc) != 10:
         raise ValueError(p.stderr)
     return p.stdout, sonuc
 

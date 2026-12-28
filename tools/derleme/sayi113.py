@@ -1,4 +1,4 @@
-"""Öneriyi yalnız geçici kaynakta ölç. --yama ile farkı stdout'a ver."""
+"""Ürünü kısa yolları kapatılmış geçici kopyayla karşılaştır. --yama ile farkı stdout'a ver."""
 
 import difflib
 import random
@@ -11,35 +11,16 @@ from dilsinama110_ortak import SINIR, karsilastir, kos
 from dilsinama110_program import KOK, c_derle
 
 
-def oner(s):
-    bas = "static const char *kdl_tam_metin_b("
-    s = degistir(s, bas, oku(EKLER / "sayi113.inc") + "\n" + bas)
-    satir = '    snprintf(buf, 24, "%lld", (long long)n);'
-    s = degistir(s, satir, """    if (n >= -999999999 && n <= 999999999) {
-        kdl_kisa_yaz(buf, n, n < 0);
-        return buf;
-    }
-""" + satir)
-    for imza, tam, don in [
-        ("int32_t kdl_metin_tam_gecerli", True, "1"),
-        ("int64_t kdl_metin_tam", True, "kisa"),
-        ("int32_t kdl_metin_kesirli_gecerli", False, "1"),
-        ("double kdl_metin_kesirli", False, "*s == '-' && !kisa ? -0.0 : (double)kisa"),
-    ]:
-        satir = imza + "(const char *s) {"
-        sifirla = "        errno = 0;\n" if tam else ""
-        s = degistir(s, satir, satir + f"""
-    int64_t kisa;
-    if (kdl_kisa_sayi(s, {int(tam)}, &kisa)) {{
-{sifirla}        return {don};
-    }}""")
-    satir = '    char *out = (char *)kdl_bolge_ayir(kdl_b, 40);\n    if (!out) return "0";'
-    # Negatif sıfır ve sıfır için %g yolu kalsın.
-    return degistir(s, satir, satir + """
-    if (d != 0.0 && d >= -999999999.0 && d <= 999999999.0 && (double)(int64_t)d == d) {
-        kdl_kisa_yaz(out, (int64_t)d, d < 0.0);
-        return out;
-    }""")
+def yavas(s):
+    # D-1270 öncesindeki strtoll, strtod ve snprintf yollarını zorla.
+    # Okuma ve yazma dallarının altısı da bulunmalı.
+    for kosul, adet in (("kdl_kisa_sayi(", 4), ("n >= -999999999 &&", 1),
+                        ("d != 0.0 && d >= -999999999.0 &&", 1)):
+        bas = "    if (" + kosul
+        if s.count(bas) != adet:
+            raise ValueError((kosul, s.count(bas)))
+        s = s.replace(bas, "    if (0 && " + kosul)
+    return s
 
 
 def ornekler():
@@ -58,8 +39,10 @@ def ornekler():
 
 def ana():
     import subprocess
-    s = oku(RT)
-    yeni = oner(s)
+    yeni = oku(RT)
+    s = yavas(yeni)
+    if "--sabotaj" in sys.argv:
+        yeni = degistir(yeni, "return *s == '-' && !kisa ? -0.0 : (double)kisa;", "return (double)kisa;")
     if "--yama" in sys.argv:
         sys.stdout.writelines(difflib.unified_diff(s.splitlines(True), yeni.splitlines(True),
                                                    "a/"+str(RT), "b/"+str(RT), n=1))
@@ -80,7 +63,7 @@ def ana():
                 raise ValueError(ad)
             sonuc.append(p.stdout)
             ikili[ad] = x
-        karsilastir("sayı", *sonuc)
+        karsilastir("sayı", sonuc[1], sonuc[0])
         print(len(ornek), "sayı ve yazım OK")
         if "--olc" in sys.argv:
             from olcum113 import karsilastir as olc
