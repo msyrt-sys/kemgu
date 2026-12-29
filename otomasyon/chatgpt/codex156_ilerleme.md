@@ -8,3 +8,11 @@ ile önce hedefler okunur. Yasak hedefi çağıracak test_secili yürütülmez.
 - [x] 1 · 07.37–07.40. Taban kabul155 21/21. Kayıtlı 58 satırda
   3 karşılandı, 37 açık, 15 ölçülmüyor, 3 karar. On beşinin boşluk ve
   kaynakları bulgulara yazıldı. Seçici belge15 ile QEMU çağırıyor.
+- [x] 2 · 07.40–07.50. Bölüm 1 belge_kapisi 9/9. C arşivinin
+  ortak kabukta iki 7'li tekrarı aynı alt süreleri ve üst RSS'leri
+  verdi (iki kümenin birlikte uçları ilk kümede). İlk derleme_olcum
+  C oranları 0,64990 / 0,99606 / 0,52586 / 1,02060, dört sert sınır
+  geçti. Ayrı iş birimi ölçümü 4,000 ve 2,333 ile kırmızı (rc 2,
+  sabit False), dolayısıyla takım kanıtı olarak kullanılmadı.
+  Üç birim testi geçti. Dört eşiği birer birim aşma, yabancı tür,
+  eksik ve çift kayıt yakalandı. Seçim bu bölümden itibaren test_tumu.

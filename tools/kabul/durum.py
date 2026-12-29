@@ -19,6 +19,9 @@ from kapi_secici import degisenler, kurallari_oku, yollar
 from kayit_denetimi import SURUCU_MK, alt_make_ulasimi
 from make_tarifleri import tarifleri_oku
 
+sys.path.insert(0, str(KOK / "test/olcum"))
+import c_son
+
 DIZIN = KOK / "tools/kabul"
 BELGE = KOK / "belgeler/KEMGU_1.0_Hedefi.md"
 BAS = "<!-- kabul155 başlangıç -->"
@@ -148,6 +151,11 @@ def degerlendir(m, tarifler, kayit, izler, yuzey):
             return sonuc("açık", "fiziksel kabul eksik veya başarısız")
     elif neden := hata(k):
         return sonuc("açık", neden)
+    elif ad in (*c_son.MADDELER, "H0.6", "H1.12"):
+        durum, neden = c_son.karar(ad, k.gunluk)
+        if durum == "karşılandı" and "DERLEME OK build/derleme_olcum.json" not in k.gunluk.splitlines():
+            return sonuc("açık", "derleme ölçümü tamamlanmadı")
+        return sonuc(durum, neden)
     elif not dogrula(m, k.gunluk):
         if kapi == "calistir_anahtar_kelime_kapisi" and (n := sozcuk_sayisi(k.gunluk)):
             return sonuc("açık", f"ölçüm {n}, eşik {m['esik']}")
@@ -178,7 +186,7 @@ def markdown(sonuclar):
         if m["tur"] == "fiziksel":
             kapi = "fiziksel · " + kapi
         durum = m["durum"]
-        if durum in ("bayat", "açık") and m["neden"] != "kanıt yok":
+        if durum in ("bayat", "açık", "ölçülmüyor", "kullanıcı kararı") and m["neden"] != "kanıt yok":
             durum += " · " + m["neden"]
         zaman = f'{m["tarih"]} · {m["commit"][:10] or "?"}' if m["tarih"] else "—"
         alanlar = [m["id"], m["iddia"] + " · " + m["esik"], kapi, durum, zaman, m["karar"]]
@@ -195,7 +203,7 @@ def terminal(sonuclar):
     for m in sonuclar:
         iz = f' {m["tarih"]} {m["commit"][:10]}' if m["tarih"] else ""
         print(f'{m["id"]:6} {m["durum"]:16} {m["iddia"]} · {m["kapi"].removeprefix("calistir_")}{iz}'
-              + (f' · {m["neden"]}' if m["durum"] in ("bayat", "açık") else ""))
+              + (f' · {m["neden"]}' if m["durum"] != "karşılandı" else ""))
     sayi = Counter(m["durum"] for m in sonuclar)
     print(" · ".join(f"{sayi[d]} {d}" for d in DURUMLAR))
 

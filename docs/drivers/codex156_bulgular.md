@@ -23,3 +23,36 @@ kısa kapı adları `calistir_` önekiyle okunur.
 | H5.11 | Her main birleşmesi otomatik G6 kapısından geçer. | Sanal açılış ve tek elle deney diziyi kanıtlamaz. | Birleşme aralığı ve her birleşmenin otomatik fiziksel koşu satırı |
 | H8.3 | G6 kılavuzunun PXE ve USB yolları günceldir. | Sanal kurulum fiziksel adımları doğrulamaz. | Aynı kılavuz ve imajla iki fiziksel açılış kaydı |
 
+## H0 ve H1.12 · C kaydının yeniden üretimi
+
+D-1018 (`cfd5ba1f`, 23 Aralık) LLVM ve denetim için 0,63 ve 0,81
+süre, 1,04 ve 0,74 bellek oranlarını veriyor. Bu dört oranın ham
+paydaları kayıtlı değil. D-986'nın 106,6 ve 93,5 MB değerleri başka
+girdiden. Etiketteki esikler.json tavanları ölçüm yerine kullanılmadı.
+
+C'nin son sürümünü (`c-kahin-son^{commit}`, a37898d5) bir kereliğine
+build altında arşivden açtım. Etiketteki kemgu_o2 tarifiyle aynı 22
+çeviri birimi, GCC 13.3.0, -std=c11 -O2. İlk 30.594 satırlık kabukta
+güncel derleyici üç ithal modülde 11 T022 verdi. Arşivle çalışma
+ağacını karıştırmak ayrıca T046 üretti. Güncel kabukta C, P122 verdi.
+İki tarafın da kabul ettiği 24616868 sürümünde (değişebilir başvuru
+düzeltmesi) arşiv girdisi ve tüm ithaller yalıtıldı. İki kipte iki
+derleyici de 0 döndü. LLVM çıktıları sırasıyla 12.772.403 ve 12.517.923
+bayt. Eşit çıktı iddiası yok.
+
+[Ham kayıt](../../test/olcum/c_son.json) bu tekrarın yedi CPU µs ve
+tepe KiB çiftini tutar. Tarihî katsayılarla çarpma yok. Yeniden ölçüm
+için yalnız yerel arşivdeki a37898d5 src dosyalarını geçici dizine
+aç, `gcc -w -std=c11 -O2 -o kemgu_o2 src/*.c` ile orada derle.
+`test/olcum/c_son.py` içindeki hazirla ile ayrı bir geçici dizine
+30.605 satırlık girdiyi kur. olc işlevine arşiv ikilisinin mutlak
+yolunu, bu dizini, aynı türden çekirdeği (ölçümde 5), sırasıyla llvm
+ve check ver. İşlemci süresi kullanıcı ve çekirdek toplamının en
+küçüğü, RSS yedi tepenin en büyüğü. C paydaları LLVM için 1.490.655 µs
+ve 109.648 KiB, denetimde 601.260 µs ve 96.288 KiB.
+
+Olağan derleme_olcum yalnız güncel KEMGU ikilisini aynı donmuş girdide
+ölçer. Paylaşılan GitHub koşucusunun kendi C ölçümü yok. Tür eşleşmezse
+veya yerel geçmişte girdi yoksa oran verilmez. Güncel kabuk için var
+olan tohum, ölçek ve mutlak tavan sınamaları sürer. Yük ve frekans
+değişikliği işlemci süresine de etki edebilir.
