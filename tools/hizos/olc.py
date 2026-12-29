@@ -6,6 +6,7 @@ from time import monotonic
 
 import cekirdek
 import masa
+from kiyas import oranlar
 from hazirla import cekirdek as derle
 
 
@@ -25,6 +26,7 @@ def kos():
         derle(w)
         masa.kos(w, kaydet)
         cekirdek.kos(w, kaydet)
+    print('Alt sınıra oran', json.dumps(oranlar(sonuc)))
     print(f'HIZ173 {len(sonuc)} kayıt, {monotonic()-bas:.2f} sn. TCG süresi donanım hızı değildir.')
     return sonuc
 

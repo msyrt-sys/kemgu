@@ -19,3 +19,13 @@ ile seçimi önce sorguladım. Tam takım seçilirse bölüm kapılarını doğr
   her birinde 32 istek, 131.072 bayt. Her iki TCP yönü 65.536 bayt.
   32 süreç dört sekizli grup. 32 yuva deneyi gerçek seçiciye yapay maske verir.
   Seçici `test_tumu` istedi.
+
+## B · 18.21–18.22
+
+- Konak aarch64, /boot altındaki NVIDIA çekirdekleri kullanıcıya kapalı.
+  Aynı x86_64 OVMF konuğunda hazır Linux bulunmadığından alt sınırı seçtim.
+  Ham A kaydından 30 oran hesapladım. Sıralı istekte 8×, dağınıkta 1×,
+  TCP veri çerçevesinde 47/45. QMP görüntüsünde değişen piksel başına
+  sunum 3,769–240,629×.
+- `oranlar` üç ayrı bozmada tek baytlık sunumu, tek dağınık isteği ve
+  tek TCP çerçevesini reddetti. Sağlam girdi rc 0. Seçim `test_tumu`.
