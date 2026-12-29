@@ -1,0 +1,40 @@
+// Kabuk ve ELF aynı tek aygıtı kullanır. İkinci açılış RX sıfırlaması demektir.
+kullan drivers::ortak::bayt::{ bayt_sifir };
+sabit SK_ADET: tam32=2;
+sabit SK_ADIM: tam64=1024;
+küresel değişken sk_alan: tam64=0;
+küresel değişken acilis: tam32=0;
+küresel değişken teslim: tam32=0;
+yapı L3 { ip: tam64; }
+yapı ArmAg {
+    taban: tam64; l3: L3; tcp_dinle: mantıksal; tcp_yanki: mantıksal;
+    gelen: seçimlik<tam32>; tcp_bayt: Dizi<dtam8>; elf_halkalar: Dizi<AvHalka>;
+}
+yapı AvKabuk { ag: seçimlik<ArmAg>; }
+yapı KabukDisk { elf_ag: Dizi<AvElfAg>; }
+çıplak işlev ayir181(n: tam64) -> *tam8 { ver 1024 olarak *tam8; }
+işlev kap_sifir(a: tam64,n: tam64) {}
+işlev arm_ag_yeni(t: tam32) -> ArmAg {
+    ver ArmAg {taban:t olarak tam64,l3:L3 {ip:1},tcp_dinle:yanlış,tcp_yanki:yanlış,gelen:hiç,tcp_bayt:[],elf_halkalar:[]};
+}
+işlev arm_ag_ac() -> ArmAg { güvensiz { acilis=acilis+1; } ver arm_ag_yeni(1); }
+işlev arm_ag_kira(a: &değişken ArmAg) -> mantıksal { ver doğru; }
+işlev arm_ag_ham_oku(a: &değişken ArmAg) -> tam32 { ver 60; }
+işlev av_tcp_girdi(v: &değişken AvElfAg,n: tam32) -> mantıksal {
+    güvensiz { teslim=teslim+1; ver teslim==1 ve dizi_boyut(v.halkalar)==2; }
+}
+işlev main() -> tam32 {
+    değişken d: KabukDisk=KabukDisk {elf_ag:[]};
+    değişken p: AvKabuk=AvKabuk {ag:hiç};
+    av_elf_ag_kur(&değişken d,&değişken p);
+    eşleş av_ag_baglan(&değişken p) {
+        hata(e)=>{ ver 111; }
+        tamam(a)=>{
+            değişken ag: ArmAg=a;
+            güvensiz { eğer acilis!=1 { ver 112; } }
+            eğer arm_ag_oku(&değişken ag)!=0 { ver 113; }
+            eğer arm_ag_oku(&değişken ag)!=60 { ver 114; }
+        }
+    }
+    ver 0;
+}

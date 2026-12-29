@@ -37,3 +37,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - Eski kapatma 61, ağ çağrısız tur 60. FD bağı hemen çözülüyor. Ortak kabuk ve ön plan adımında pompa 300 ms gecikmeli ACK'lerle sırayla 65536 baytı, FIN'i ve TIME_WAIT'i tamamladı. Yeniden kullanılan fd'nin hazır biti ezilmedi. İlk çözümde kalıcı doluluk kaydı sızdırdı (67). Sahipsiz soket için ilerleme olmadığında sekiz azami RTO (480 s) sınırı ekledim. İlerledikçe yenilenir.
 - Geri alma 60, erken silme 61, vade kaldırma 67. Seçici tam takım. `calistir_onarim181` ve hiz176'nın yedi konak deneyi geçti. Hız deneyi yalnız gönderim döngüsünü ayırıyor.
+
+## 4e. Ağ E5 · 20.14
+
+- İlk kabuk komutunda ikinci açılış 112. Aygıt ve halka tanıtıcıları paylaşıldığında kabuk okuması ELF paketini hâlâ tüketti (113). Ortak alımda ELF eşlemesi eklendi. Eşleşmeyen paket kabuğa kalıyor. Alt kabuk da ana aygıtı alıyor.
+- İki ayrı geri alma 112 ve 113. Seçici tam takım. `calistir_onarim181` geçti. Model aygıt açılış sayısını ve teslim kararını sınar, canlı eşzamanlı kabuk trafiğinin süresini ölçmez.

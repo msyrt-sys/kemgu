@@ -89,9 +89,23 @@ def orta():
     dene("orta", kod)
 
 
+def ortak():
+    v = oku(ARM / "kem_vfs_hw.kem")
+    m = oku("runtime/kem_ag_arm.kem")
+    kod = kes(v, "sabit AV_TCP_HALKA:", "işlev av_ag_yuva(")
+    kod = kod.replace("malloc(boy)", "ayir181(boy)")
+    kod += govde(v, "av_ag_baglan")
+    if "işlev arm_ag_ham_oku(" in m:
+        kod += govde(m, "arm_ag_oku")
+    else:
+        kod += "işlev arm_ag_oku(a: &değişken ArmAg) -> tam32 { ver arm_ag_ham_oku(a); }\n"
+    dene("ortak", kod + oku(DIZIN / "ortak.kem.in"))
+
+
 if __name__ == "__main__":
     x86()
     soket()
     arm()
     dene("ahci", oku(DIZIN / "ahci.kem.in"))
     orta()
+    ortak()

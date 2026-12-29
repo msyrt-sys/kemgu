@@ -2546,6 +2546,7 @@ işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir:
     }
     güvensiz { kbk_is=kbk_is+1; }
     değişken alt: AvKabuk=av_kabuk_yeni(doğru);
+    alt.ag=p.ag;
     alt.islevler=y.betik.islevler; alt.disari=y.disari; alt.takmalar=y.takmalar; alt.ortam=y.ortam; alt.son_kod=y.kod; alt.betik_args=y.betik.args;
     değişken eski_yol: metin=d.cwd; d.cwd=y.yol;
     değişken uid: tam32=d.uid; değişken gid: tam32=d.gid;
@@ -4900,6 +4901,9 @@ işlev av_elf_ag_kur(d: &değişken KabukDisk,p: &değişken AvKabuk) {
             dizi_ekle(halkalar,AvHalka {rx:bayt_sifir(AV_TCP_HALKA),tx:bayt_sifir(AV_TCP_HALKA)});
             i=i+1;
         }
+        // Aynı donanımı ikinci kez açma. Kabuğun işlem tamponunu koru.
+        güvensiz { eğer sk_alan!=0 { a.elf_halkalar=halkalar; } }
+        p.ag=değer(a);
         a.tcp_bayt=bayt_sifir(4096);
     }
     dizi_ekle(d.elf_ag,AvElfAg {ag:a,halkalar:halkalar});
@@ -4966,15 +4970,16 @@ işlev av_tcp_girdi(v: &değişken AvElfAg,n: tam32) -> mantıksal {
             değişken b: TcpBag=*p;
             tcp_al(&değişken b,&bas,rx,h,arm_ag_ms(&değişken v.ag));
             *p=b;
+            ver doğru;
         }
     }
-    ver doğru;
+    ver yanlış;
 }
 işlev av_ag_pompa(v: &değişken AvElfAg) {
     güvensiz { eğer sk_alan==0 { ver; } }
     değişken i: tam32=0;
     iken i<8 {
-        değişken n: tam32=arm_ag_oku(&değişken v.ag);
+        değişken n: tam32=arm_ag_ham_oku(&değişken v.ag);
         eğer n==0 { i=8; } değilse {
             eğer değil av_tcp_girdi(v,n) { arm_ag_l3(&değişken v.ag,n); }
             i=i+1;

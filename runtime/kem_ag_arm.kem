@@ -27,6 +27,7 @@ yapı ArmTcpSyn { ip: tam64; mac: tam64; v: TcpBaslik; }
 sabit ARM_TCP_BEKLEYEN: tam32=8;
 sabit ARM_TCP_SESSIZ: tam64=2000;
 yapı ArmAg {
+    elf_halkalar: Dizi<AvHalka>;
     ip6: ArmAg6;
     taban: tam64; frekans: tam64; ar: AgArayuz; l3: AgL3; kira: DhcpKirasi;
     dhcp_acik: mantıksal; dhcp_mac: tam64; dhcp_s: seçimlik<DhcpSunucu>;
@@ -194,7 +195,7 @@ işlev arm_ag_yeni(hazir: tam32) -> ArmAg {
     değişken bos: Ip6Adres=Ip6Adres {ust:0,alt:0};
     değişken ip6: ArmAg6=ArmAg6 {acik:yanlış,yerel:ip6_yerel(mac),adres:bos,aday_son:0,gecerli_son:0,tercih_son:0,
         hedef:bos,kaynak:bos,mac:0,bekleme:0,kimlik:0};
-    ver ArmAg {ip6:ip6,taban:base,frekans:frekans,ar:AgArayuz {model:model,mac:mac,bagli:arm_ag_bagli(base),rx:0,tx:0,rx_bayt:0,tx_bayt:0,atilan:0},
+    ver ArmAg {elf_halkalar:[],ip6:ip6,taban:base,frekans:frekans,ar:AgArayuz {model:model,mac:mac,bagli:arm_ag_bagli(base),rx:0,tx:0,rx_bayt:0,tx_bayt:0,atilan:0},
         l3:l3_yeni(mac,t),kira:dhcp_yeni((mac^arm_ag_sayac())&4294967295),rx:bayt_sifir(1536),tx:bayt_sifir(1536),
         dhcp_acik:yanlış,dhcp_mac:0,dhcp_s:hiç,dns_adet:0,dns_kayit:[],dns_ad:[],
         dns_tcp:0,dns_elle:0,dns_elle2:0,dns_on_ad:[],dns_on_ip:0,dns_on_son:0,
@@ -223,7 +224,17 @@ işlev arm_ag_gonder(a: &değişken ArmAg,n: tam32) -> mantıksal {
     eğer vnet_gonder(a.taban,i)!=0 { a.ar.atilan=a.ar.atilan+1; ver yanlış; }
     a.ar.tx=a.ar.tx+1; a.ar.tx_bayt=a.ar.tx_bayt+(i olarak tam64); ver doğru;
 }
+// Kabuk ping veya DHCP beklerken gelen ELF paketini kendi
+// dinleyicisine vermeden önce soket tablosuna teslim et.
 işlev arm_ag_oku(a: &değişken ArmAg) -> tam32 {
+    değişken n: tam32=arm_ag_ham_oku(a);
+    eğer n>=54 ve dizi_boyut(a.elf_halkalar)>0 {
+        değişken v: AvElfAg=AvElfAg {ag:*a,halkalar:a.elf_halkalar};
+        eğer av_tcp_girdi(&değişken v,n) { ver 0; }
+    }
+    ver n;
+}
+işlev arm_ag_ham_oku(a: &değişken ArmAg) -> tam32 {
     eğer a.ar.model==2 { ver ae_oku(a); }
     değişken n: tam32=vnet_al(a.taban);
     eğer n<=0 { ver 0; }

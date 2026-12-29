@@ -25,7 +25,7 @@ küresel değişken saat: tam64=100;
 çıplak işlev kg_yaz64(a: tam64,x: tam64) { değişken p: *tam64=a olarak *tam64; *p=x; }
 işlev sk_siradaki(a: tam64) -> tam64 { ver 0; }
 işlev arm_ag_ms(a: &değişken ArmAg) -> tam64 { güvensiz { saat=saat+1; ver saat; } }
-işlev arm_ag_oku(a: &değişken ArmAg) -> tam32 { ver 0; }
+işlev arm_ag_ham_oku(a: &değişken ArmAg) -> tam32 { ver 0; }
 işlev arm_ag_l3(a: &değişken ArmAg,n: tam32) {}
 işlev av_tcp_girdi(v: &değişken AvElfAg,n: tam32) -> mantıksal { ver yanlış; }
 işlev eth_yaz(d: Dizi<dtam8>,hedef: tam64,kaynak: tam64,tur: tam32) {}
