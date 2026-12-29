@@ -102,20 +102,23 @@ için bu seyrek örneklerin yanında TCG ve QMP sayıları kullanıldı.
 | TCG veya QMP ölçüsü | Taban | Son | Kabul |
 |---|---:|---:|---:|
 | ael_sayfa ve ael_ayir komutu | 7 240 325 | 2 297 040 | 1–3 999 999 |
-| afd_boru_bayt komutu | 8 423 925 | 3 191 112 | 1–3 999 999 |
+| afd_boru_bayt komutu | 8 423 962 | 3 191 112 | 1–3 999 999 |
 | Dört dosya okuması ve kabuk komutu, okuma isteği | 967 | 151 | 1–200 |
 | Dizin ve oluştur/sil, okuma isteği | 181 | 59 | 1–80 |
 | Aynı işte yazma / flush | 56 / 32 | 40 / 24 | 40 / 24 |
 
-Kapıdaki ek sınır ELF'i FAT yerleşimini değiştirir. İlk sondadaki
-969 → 165 ile bu yüzden fark var. Konukta her dosyanın içeriği de
-doğrulanır. Önbellek TCG'de ücretsiz değil. İlk sondada disk komutu
-toplamı 101,38 milyondan 103,84 milyona çıktı. Kazanç QEMU'ya daha az
+Kapıdaki ek sınır ELF'i iki tarafta da aynı FAT yerleşimiyle kullanıldı.
+Konukta her dosyanın içeriği de doğrulanır. Disk komutundaki toplam
+TCG sayısı 100 024 062 → 104 339 773 (+%4,31). Kazanç QEMU'ya daha az
 istek gönderilmesinde. Okuma süresini veya toplam TCG komutunu tek
 başına kabul koşulu yapmadım.
 
 - Değişiklikler öncesi imajla aynı kapı beş ayrı sınırda kırmızı.
   Önceki imajı `kapi.py --imaj build/taban186.img` ile aynı başlatıcıya ver.
+- Tek tek geri alma deneyinde yalnız eski boru 8 423 925 komut,
+  yalnız eski temizleme 7 240 325 komut, yalnız önbelleksiz okuma
+  967 ve 181 istekle reddedildi. FSInfo düzeltmesi öncesindeki
+  imaj yalnız 56 yazma ve 32 flush nedeniyle reddedildi.
 - Birleşik kaynağın ayrı geçici kopyalarında yazma öncesi nesil artışını
   kaldırmak oluştur/sil işinde 15, hizalı kopyada ikinci baytın düşük
   bitini değiştirmek sınır işinde 46 verdi.
