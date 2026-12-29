@@ -115,6 +115,36 @@ class Olcum(unittest.TestCase):
                             dene()
                             self.assertEqual(iz, [('x', 237, -1, 236)])
 
+    def test_smp(self):
+        import smp_kahin
+        for hiz in (60, 300):
+            for kayip in (False, True):
+                with sanal(hiz) as (p, tik, _):
+                    def sayac(q, w, adres):
+                        return 0 if kayip and adres == 80 else tik()
+                    q = SimpleNamespace(call=lambda _: None)
+                    with patch('smp_kahin.seri_oku', return_value=b'UEFI_HAZIR\n'), patch(
+                            'smp_kahin.tik_kayitlari', return_value=[0, 64]), patch('smp_kahin.sayac', sayac):
+                        if kayip:
+                            with self.assertRaisesRegex(AssertionError, 'çekirdek tık farkları'):
+                                smp_kahin.tik(q, p, None, None, {}, 2)
+                        else:
+                            smp_kahin.tik(q, p, None, None, {}, 2)
+                            self.assertGreaterEqual(tik(), 150)
+
+    def test_zamanli_is(self):
+        from dalga31_zaman_kahin import baslangic, zamanli_isi_bekle
+        for hiz in (60, 300):
+            for vade in (10, 60):
+                with sanal(hiz) as (p, tik, _):
+                    c = SimpleNamespace(p=p, ser=None, expected=b'', sayi=lambda _: tik(),
+                                        output=lambda: b'vakit' if tik() >= vade else b'')
+                    if vade < 30:
+                        with self.assertRaises(AssertionError):
+                            zamanli_isi_bekle(c, b'vakit', baslangic(c), 30)
+                    else:
+                        zamanli_isi_bekle(c, b'vakit', baslangic(c), 30)
+
     def test_ilk_kare(self):
         from bosta106 import kuyruk_ilk_kareden_once
         for hiz in (60, 300):
