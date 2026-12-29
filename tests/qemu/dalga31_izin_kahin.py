@@ -107,7 +107,9 @@ def kos(w):
         _, _, en, _ = gorunum139.tuval(1280, 800, 2)
         izin = en//8-5
         uygulama_hucre(c, *gorunum139.hucre(2, izin), 'İzin', arka=gorunum139.ALT)
-        uygulama_hucre(c, *gorunum139.hucre(2, izin, 2), '700')
+        # Dizin izni de aynı satırdaki dosya adıyla aynı renktedir.
+        y, _ = uygulama_hucre(c, *gorunum139.dosya(satir=2), 'kilit/', on=gorunum139.DIZIN)
+        uygulama_hucre(c, gorunum139.hucre(2, izin)[0], y, '700', on=gorunum139.DIZIN)
         tikla(c, *gorunum139.kapat(2))
         c.input('masaustu kapat')
         tamam(c, 'masaustu', 4)
