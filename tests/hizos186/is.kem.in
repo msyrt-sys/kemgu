@@ -1,0 +1,141 @@
+// Sayaç okuması mevcut ARM kullanıcı kodundan eklenir. Zamanın dışında doğrula.
+işlev bildir(ad: metin, bas: tam64) {
+    değişken fark: tam64=masa_profil_saat()-bas;
+    kag_satir(metin_birlestir(ad,tam_metin(fark)));
+}
+
+işlev oku186(p: tam64, yol: metin, boy: tam64, ad: metin) -> tam64 {
+    değişken fd: tam64=sis_ac(yol,0);
+    eğer fd<3 { ver 10; }
+    değişken i: tam64=0;
+    değişken bas: tam64=masa_profil_saat();
+    iken i<boy {
+        değişken n: tam64=boy-i;
+        eğer n>16384 { n=16384; }
+        eğer sis_oku(fd,p+i,n)!=n { ver 11; }
+        i=i+n;
+    }
+    bildir(ad,bas);
+    eğer sis_oku(fd,p,1)!=0 veya sis_kapat(fd)!=0 { ver 12; }
+    i=0;
+    iken i<boy {
+        eğer sis_bayt_al(p+i)!=(((i+i/4096)&255) olarak tam32) { ver 13; }
+        sis_bayt_koy(p+i,0);
+        i=i+1;
+    }
+    ver 0;
+}
+
+işlev bekle186(pid: tam64,p: tam64) -> mantıksal {
+    ver pid>0 ve sis_bekle(pid,p)==0 ve sis_alan(p,0)==0 ve sis_alan(p,1)==0;
+}
+
+işlev boru186(p: tam64) -> tam64 {
+    eğer sis_boru(p)!=0 veya sis_boru(p+16)!=0 { ver 20; }
+    değişken yaz: tam64=sis_alan(p,1);
+    değişken oku: tam64=sis_alan(p,2);
+    kag_koy(p,4,sis_alan(p,0)); kag_koy(p,5,sis_alan(p,3));
+    değişken pid: tam64=sis_baslat_eslemeli("/ev/bin/es.elf",0,p+32);
+    eğer pid<1 veya sis_kapat(sis_alan(p,0))!=0 veya sis_kapat(sis_alan(p,3))!=0 { ver 21; }
+    değişken i: tam64=0;
+    değişken bas: tam64=0;
+    iken i<65 {
+        eğer i==1 { bas=masa_profil_saat(); }
+        sis_bayt_koy(p,i olarak tam32);
+        eğer sis_yaz(yaz,p,1)!=1 veya sis_oku(oku,p+1,1)!=1 veya sis_bayt_al(p+1)!=(i olarak tam32) { ver 22; }
+        i=i+1;
+    }
+    bildir("boru ",bas);
+    i=0;
+    iken i<4096 { sis_bayt_koy(p+i,(i&255) olarak tam32); i=i+1; }
+    bas=masa_profil_saat();
+    i=0;
+    iken i<64 {
+        sis_bayt_koy(p,i olarak tam32);
+        eğer sis_yaz(yaz,p,4096)!=4096 { ver 23; }
+        i=i+1;
+    }
+    eğer sis_oku(oku,p,1)!=1 veya sis_bayt_al(p)!=63 { ver 24; }
+    bildir("boru_akis ",bas);
+    eğer sis_kapat(yaz)!=0 veya sis_kapat(oku)!=0 veya değil bekle186(pid,p) { ver 25; }
+    ver 0;
+}
+
+işlev tcp186(p: tam64,port: tam64) -> tam64 {
+    değişken fd: tam64=kag_ad_ile_bagla("10.0.2.2",port,1);
+    eğer fd<0 { ver 30; }
+    değişken i: tam64=0;
+    değişken bas: tam64=0;
+    iken i<17 {
+        eğer i==1 { bas=masa_profil_saat(); }
+        sis_bayt_koy(p,i olarak tam32);
+        eğer sis_gonder(fd,p,1)!=1 veya sis_al(fd,p+1,1)!=1 veya sis_bayt_al(p+1)!=(i olarak tam32) { ver 31; }
+        i=i+1;
+    }
+    bildir("tcp ",bas);
+    i=0;
+    iken i<32768 { sis_bayt_koy(p+i,(i&255) olarak tam32); i=i+1; }
+    bas=masa_profil_saat();
+    eğer kag_hepsini_yaz(fd,p,32768)!=32768 veya sis_al(fd,p,1)!=1 veya sis_bayt_al(p)!=255 { ver 32; }
+    bildir("tcp_akis ",bas);
+    ver sis_kapat(fd);
+}
+
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(1048576);
+    eğer p==0 veya argc!=2 { ver 1; }
+    kag_satir(metin_birlestir("hz ",tam_metin(kz_cntfrq())));
+    değişken ad: metin=sis_argv(argv,1);
+    değişken i: tam64=0;
+    değişken bas: tam64=0;
+    eğer kag_esit(ad,"cpu") {
+        değişken kim: tam64=sis_pid();
+        eğer kim<1 { ver 2; }
+        bas=masa_profil_saat();
+        iken i<8192 { eğer sis_pid()!=kim { ver 3; } i=i+1; }
+        bildir("pid ",bas);
+        i=0; bas=masa_profil_saat();
+        iken i<128 {
+            değişken a: tam64=0x54c00000+i*4096;
+            eğer sis_bayt_al(a)!=0 { ver 4; }
+            sis_bayt_koy(a,186);
+            i=i+1;
+        }
+        bildir("sayfa ",bas);
+        i=0; bas=masa_profil_saat();
+        iken i<8 {
+            eğer değil bekle186(sis_baslat("/ev/bin/bos.elf",0),p) { ver 5; }
+            i=i+1;
+        }
+        bildir("surec ",bas);
+        ver boru186(p);
+    }
+    eğer kag_esit(ad,"disk") {
+        iken i<1048576 { sis_bayt_koy(p+i,0); i=i+4096; }
+        değişken r: tam64=oku186(p,"/ev/veri/k",4096,"k_ilk ");
+        eğer r!=0 { ver r; }
+        r=oku186(p,"/ev/veri/k",4096,"k_tekrar ");
+        eğer r!=0 { ver r; }
+        r=oku186(p,"/ev/veri/b",1048576,"b_ilk ");
+        eğer r!=0 { ver r; }
+        ver oku186(p,"/ev/veri/b",1048576,"b_tekrar ");
+    }
+    eğer kag_esit(ad,"dizin") {
+        bas=masa_profil_saat();
+        iken i<8 {
+            değişken f: tam64=sis_ac("/ev/liste",16);
+            eğer f<3 veya sis_dizin_oku(f,p,4096)!=64 veya sis_dizin_oku(f,p,4096)!=0 veya sis_kapat(f)!=0 { ver 14; }
+            i=i+1;
+        }
+        bildir("dizin ",bas);
+        i=0; bas=masa_profil_saat();
+        iken i<4 {
+            değişken f: tam64=sis_ac("/ev/yeni",35);
+            eğer f<3 veya sis_kapat(f)!=0 veya sis_sil("/ev/yeni")!=0 { ver 15; }
+            i=i+1;
+        }
+        bildir("olustur_sil ",bas);
+        ver 0;
+    }
+    ver tcp186(p,kag_sayi(ad,65535));
+}
