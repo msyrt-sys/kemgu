@@ -110,3 +110,36 @@ def sandiklar(ek):
             args = [adlar, *("".join(r.sample(adlar, r.randint(1, len(adlar))))
                              for _ in range(r.randint(1, 25)))]
             yield args, sandik(*args)
+
+
+def sudokular(ek):
+    from itertools import permutations, product
+
+    # Satır permütasyonlarını çarp. KEMGU gibi kare seçip geri dönme.
+    satirlar = list(map("".join, permutations("1234")))
+    tumu = []
+    for a, b in product(satirlar, repeat=2):
+        if set(a[:2]) & set(b[:2]):
+            continue
+        for c in satirlar:
+            if any(z in (x, y) for x, y, z in zip(a, b, c)):
+                continue
+            d = "".join((set("1234") - set(s)).pop() for s in zip(a, b, c))
+            if d in satirlar and not set(c[:2]) & set(d[:2]):
+                tumu.append(a+b+c+d)
+    if len(tumu) != 288:
+        raise ValueError("4 × 4 çözüm sayısı farklı")
+    yield [], "HATA girdi"
+    for s, hata in [("1234", "boy"), ("0" + "."*15, "simge"), ("11" + "."*14, "çakışma"),
+                    ("1...1" + "."*11, "çakışma"), ("1....1" + "."*10, "çakışma")]:
+        yield [s], "HATA " + hata
+    girdiler = ["."*16, tumu[0], tumu[-1][:-1] + ".", "123....4........",
+                "1234............", "1..4.41..14.4..1", "1.3..4..2..3.3.1"]
+    if ek:
+        r = Random(150)
+        for _ in range(64):
+            girdiler.append("".join(r.choice((c, ".")) for c in r.choice(tumu)))
+    for s in girdiler:
+        eslesen = [t for t in tumu if all(x in (".", y) for x, y in zip(s, t))]
+        ortak = "".join(v[0] if len(set(v)) == 1 else "." for v in zip(*eslesen))
+        yield [s], f"çözüm {len(eslesen)}" + "".join("\n" + ortak[i:i+4] for i in range(0, len(ortak), 4))
