@@ -25,3 +25,5 @@
 - 14.25 · ARM tarifine seçenek ekleyince kapı kapsamı eski çağrıyı aradı. TCG sınırını 167 alt tarifinde hedefe özel değişkene taşıdım. Kapsam 631/631. Seçici önizlemesi yine tam takım seçti. Paralel koşum eki gereği çalıştırılmadı.
 - 14.29 · İçe aktarma yolları için yalıtılmış ikinci giriş eklendi. Ses, A/B, güncelleme, kanal ve bildirim tekrar geçti.
 - 14.32 · Son tarifle TCG 37,23 ms, KVM 10,79 ms. Fare ilk ölçüm ve iki tekrarında geçti. 4 sn sınırı aynı.
+- 14.38 · Son kodla calistir_senaryo167, calistir_yerlesim164, calistir_sabotaj158, calistir_kapi_kayit, calistir_kapi_kapsam, calistir_kapi_butcesi, calistir_belge_baglari, calistir_belge154 ve calistir_chatgpt_kopru döndü. Dokuzunun da çıkışı 0. 374 betik, 228 eşleme, 5 birim sınaması ve dört zorunlu bozma. Köprüde kart ve 322 test geçti.
+- 14.44 · dalga56-oz tam koşum 1.663,45 sn, çıkış 0. Parça 342,64 ve tam birim 1.271,52 vCPU saniyesi. Bellek reddi, 42, simge sınırı, 64 KiB ve 131.073 bayt ile disk karşılaştırmaları geçti. [Hedef tablosu](../../docs/drivers/codex167_bulgular.md) 59 geçti, 1 kaldı, 0 konak atlaması. C167-001 kapsam dışı sabit tablo farkı.
