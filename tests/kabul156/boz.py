@@ -1,0 +1,45 @@
+"""Ölçerin kurallarını bellekte tek tek gevşet. Kaynağa ve önbelleğe yazma."""
+import inspect
+import unittest
+from unittest.mock import patch
+
+import kapi
+from kapi import c_son, dil, dis
+
+# İşlev, tekil eski ifade, derlenebilir bozuk ifade, bunu yakalaması gereken sınama.
+BOZ = (
+    (c_son.asimlar, "a * 100 > b * t", "False", kapi.Oran.test_dort_sert_sinir),
+    (c_son.denetle, "return sorun", "return []", kapi.Oran.test_olcum_yolu),
+    (c_son.karar, "t = 200", "t = 201", kapi.Oran.test_iki_kat),
+    (c_son.oranlar, 'veri["makine"] != taban["makine"]', "False", kapi.Oran.test_yabanci_ve_eksik),
+    (c_son.ozet, "n <= 0", "n < 0", kapi.Oran.test_yabanci_ve_eksik),
+    (dil.envanter, "or (ornek and", "or (False and", kapi.Dil.test_dokuz_bag),
+    (dil.envanter, 'hukum == "panik" and', "False and", kapi.Dil.test_dokuz_bag),
+    (dil.aciklar, "acik.pop(ad, None)", "pass", kapi.Dil.test_g_durumu),
+    (dil.uyum, 'if ad in acik', 'if False', kapi.Dil.test_taslak),
+    (dis.kayitlar, 'etiket != TABAN["derleyici"] or etiket != son["commit"]', "False", kapi.Dis.test_etiket),
+    (dis.kayitlar, 'ad == "H1.14" and {', 'False and {', kapi.Dis.test_iki_ci),
+    (dis.birlesmeler, 's["sonuc"] != "geçti"', "False", kapi.Dis.test_birlesme_araligi),
+)
+
+
+def sına(islev, eski, yeni, test):
+    kaynak = inspect.getsource(islev)
+    if eski == yeni or kaynak.count(eski) != 1:
+        raise ValueError(f"Tekil bozma uygulanamadı {eski}")
+    ad = islev.__name__
+    ortam = {}
+    exec(compile(kaynak.replace(eski, yeni), "<bozulan "+ad+">", "exec"), islev.__globals__, ortam)
+    sonuc = unittest.TestResult()
+    with patch.object(inspect.getmodule(islev), ad, ortam[ad]):
+        sinif = getattr(kapi, test.__qualname__.split(".")[0])
+        sinif(test.__name__).run(sonuc)
+    if sonuc.errors or not sonuc.failures or sonuc.testsRun != 1:
+        raise AssertionError(f"{ad}: beklenen sınama bozulmadı {sonuc.errors}")
+    print(f"{ad} → {test.__qualname__} yakaladı")
+
+
+if __name__ == "__main__":
+    for bozma in BOZ:
+        sına(*bozma)
+    print(f"SABOTAJ156 OK {len(BOZ)}")

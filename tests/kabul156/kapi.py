@@ -1,0 +1,324 @@
+"""Kabul raporunun kaynak ve günlük bozma sınamaları."""
+from collections import Counter
+from contextlib import redirect_stdout
+from io import StringIO
+import os
+from copy import deepcopy
+import hashlib
+import subprocess
+from tempfile import TemporaryDirectory
+from dataclasses import replace
+from datetime import date
+from unittest.mock import Mock, patch
+import json
+from pathlib import Path
+import sys
+import unittest
+
+KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK / "tools/kabul"))
+import durum
+import kanit
+from durum import c_son, dis, dil_kaniti as dil
+
+
+def ornek_c(t=c_son.TABAN):
+    return dict(makine=t["makine"], sinif=t["sinif"], taban=c_son.kimlik(t),
+                **{kip: [list(c_son.ozet(t[kip], 3*c_son.TEKRAR)) for _ in range(c_son.TEKRAR)] for kip in c_son.KIPLER})
+
+
+def c_gunluk(veri):
+    return c_son.ON_EK + json.dumps(veri) + "\nC-SON-SERT 4/4\nDERLEME OK build/derleme_olcum.json"
+
+
+class Oran(unittest.TestCase):
+    def test_dort_sert_sinir(self):
+        # Tam tavan = taban * yüzde // 100. CPU en küçük, RSS en büyük.
+        for ad, (_, b, t) in c_son.oranlar(ornek_c()).items():
+            with self.subTest(ad=ad):
+                i = c_son.MADDELER.index(ad)
+                veri = ornek_c()
+                for ek in (0, 1):
+                    for cift in veri[c_son.KIPLER[i//2]]:
+                        cift[i%2] = b*t//100 + ek
+                    self.assertEqual(c_son.asimlar(c_son.oranlar(veri)), [ad] if ek else [])
+                    for m in (ad, "H0.6"):
+                        self.assertEqual(c_son.karar(m, c_gunluk(veri))[0], "açık" if ek else "karşılandı")
+        self.assertEqual(c_son.karar("H0.6", c_gunluk(ornek_c()).replace("4/4", "3/4"))[0], "açık")
+
+    def test_olcum_yolu(self):
+        # Gerçek ölçüm işlevi her aşımı üst kapının hata listesine taşımalı.
+        with (patch.dict(os.environ, {"RUNNER_ENVIRONMENT": ""}),
+              patch.object(c_son.sys, "platform", "linux"),
+              patch.object(c_son.subprocess, "run", return_value=Mock(returncode=0)),
+              patch.object(c_son, "hazirla"), patch.object(c_son, "olc") as olc,
+              TemporaryDirectory() as td):
+            for ad in (None, *c_son.MADDELER):
+                v = ornek_c()
+                if ad:
+                    i = c_son.MADDELER.index(ad)
+                    for ornek in v[c_son.KIPLER[i//2]]:
+                        ornek[i%2] *= 2
+                olc.side_effect = [v["llvm"], v["check"]]
+                log = StringIO()
+                with redirect_stdout(log):
+                    hatalar = c_son.denetle(td, lambda: (v["makine"], [0]))
+                self.assertEqual([h.split()[0] for h in hatalar], [ad] if ad else [])
+                self.assertEqual("C-SON-SERT" in log.getvalue(), not ad)
+            olc.reset_mock()
+            log = StringIO()
+            with redirect_stdout(log):
+                c_son.denetle(td, lambda: ("yabancı", [0]))
+            olc.assert_not_called()
+            self.assertIn("ölçülemedi", log.getvalue())
+
+    def test_iki_kat(self):
+        v = ornek_c()
+        for ek in (0, 1):
+            for cift in v["llvm"]:
+                cift[0] = 2*c_son.ozet(c_son.TABAN["llvm"], 3*c_son.TEKRAR)[0]+ek
+            self.assertEqual(c_son.karar("H1.12", c_gunluk(v))[0], "açık" if ek else "karşılandı")
+            self.assertEqual(c_son.karar("H0.1", c_gunluk(v))[0], "açık")
+
+    def test_yabanci_ve_eksik(self):
+        v = ornek_c()
+        for alan, yeni in (("makine", "x86_64"), ("sinif", "github-hosted"), ("taban", "eski"),
+                           ("check", []), ("llvm", [[0, 1]]*7), ("llvm", [[True, 1]]*7)):
+            s = c_gunluk(dict(v, **{alan: yeni}))
+            self.assertEqual(c_son.karar("H0.1", s)[0], "ölçülmüyor")
+        self.assertEqual(c_son.karar("H0.1", (c_gunluk(v)+"\n")*2)[0], "ölçülmüyor")
+        t = dict(c_son.TABAN, sinif="github-hosted")
+        self.assertEqual(c_son.oranlar(ornek_c(t), t)["H0.3"][2], 125)
+
+
+class Dil(unittest.TestCase):
+    def test_dokuz_bag(self):
+        tanim = dil.oku(dil.TANIM)
+        g = dil.satirlar("test/garanti/beklenen.tsv")
+        i = dil.satirlar("test/inceleme/beklenen.tsv")
+        bag, _, _ = dil.envanter(tanim, g, i)
+        self.assertEqual(len(bag), 9)
+        for ad, satir in bag.items():
+            with self.subTest(ad=ad):
+                # Beklenen tanıyı, kabul sonucunu veya panik çıkışını tek tek boz.
+                kopya = deepcopy(i)
+                kayit, = [x for x in kopya if x[0] == satir["inceleme"]]
+                kayit[2] = "0"
+                self.assertNotEqual(kopya, i)
+                with self.assertRaisesRegex(ValueError, ad):
+                    dil.envanter(tanim, g, kopya)
+        with self.assertRaisesRegex(ValueError, "DRF"):
+            dil.envanter(tanim, [s for s in g if s[1] != "D ref"], i)
+        with self.assertRaisesRegex(ValueError, "cümlesi"):
+            dil.envanter(tanim.replace("bir kez tüketilir.", "iki kez tüketilir."), g, i)
+        # Tek olumlu örneği kaldır, cümlelerin karması aynı kalsın.
+        ornek = next(m for m in dil.dilkural129.ORNEK.finditer(tanim) if m[1] is not None)
+        with self.assertRaisesRegex(ValueError, "örnek"):
+            dil.envanter(tanim[:ornek.start()] + tanim[ornek.end():], g, i)
+
+    def test_sessiz_korpus(self):
+        asil = dil.satirlar
+        def bozuk(yol):
+            satirlar = asil(yol)
+            for s in satirlar:
+                if s[:2] == ["ihlal", "D ref"]:
+                    s[2] = "ACIK"
+                if s[0] == "10/p40_bel_lineer_neg.kem":
+                    s[1:3] = ["acik", "ret " + s[2]]
+            return satirlar
+        with patch.object(dil, "satirlar", bozuk):
+            veri = dil.kaynak()
+        for ad, ornek in (("DRF", "D ref"), ("lineer", "10/p40_bel_lineer_neg.kem")):
+            self.assertIn(ornek, veri["baglar"][ad]["acik"])
+            self.assertIn(ornek, dil.birlesik("H3.3", veri, {}))
+        with self.assertRaises(ValueError):
+            dil.aciklar(["# LOOP"])
+
+    def test_g_durumu(self):
+        s = ["- [ ] G1 (SESSİZ YANLIŞ)", "- [ ] G2 (YANLIŞ RET)",
+             "- [~] G3 (VERİ YARIŞI)", "- [ ] G4 (yanlış kabul)",
+             "- [x] (✓ D-1, kalan G3) G1 (SESSİZ YANLIŞ)", "- 2026 G5 SESSİZ YANLIŞ"]
+        self.assertEqual([x.split()[0] for x in dil.sessiz(dil.aciklar(s))], ["G3", "G4"])
+        self.assertEqual(len(dil.sessiz(dil.aciklar(s[:4]))), 3)
+
+    def test_taslak(self):
+        tanim = ("## Açık dil kararları\n| D8e | 1.0 dışında |\n## 1.x uyumluluk sözü\n"
+                 "1.x derleyicisinde de derlenir. Tanımlı sonuçlar ve yan etkiler korunur.")
+        surum = "1.x'te de derlenecek"
+        self.assertFalse(dil.uyum(tanim, surum, {}))
+        self.assertTrue(dil.uyum(tanim, surum+" taslak", {}))
+        self.assertTrue(dil.uyum(tanim.replace("1.0 dışında", "belirsiz"), surum, {}))
+        self.assertIn("G62", dil.uyum(tanim, surum, {"G62": ""}))
+
+    def test_sozcukler(self):
+        self.assertEqual(len(dil.ESKI), 41)
+        self.assertEqual(dil.sozcuk_farki(), "46 sözcük, eski sayımın kaçırdıkları "
+                         "genel, küresel, satıriçi_asm, çeşit, çıplak")
+        with patch.object(dil, "anahtarlar", return_value=[("uydurma", "BOŞ")]):
+            with self.assertRaisesRegex(ValueError, "dizini"):
+                dil.sozcuk_farki()
+
+    def test_hiz(self):
+        kaynak = dil.oku(KOK/"CLAUDE.md")
+        self.assertTrue(dil.hiz(kaynak))
+        for once in ("D-780", "varsayılan açık", "arka plan GC'si", "--tahliye-yok"):
+            self.assertFalse(dil.hiz(kaynak.replace(once, "XXX")))
+
+
+class Dis(unittest.TestCase):
+    def setUp(self):
+        self.w = dict(id="H1.14", tarih=str(date.today()), commit="a"*40,
+                      kanal="windows-tohum", kaynak="123/1", sonuc="geçti")
+        self.l = dict(self.w, kanal="linux-tohum", kaynak="123/2")
+
+    def test_iki_ci(self):
+        def kod(*satirlar):
+            return dis.kayitlar(satirlar)["H1.14"].kod
+        self.assertEqual(kod(self.w, self.l), 0)
+        self.assertEqual(kod(self.l), 1)
+        self.assertEqual(kod(self.w, dict(self.l, commit="b"*40)), 1)
+        self.assertEqual(kod(self.w, dict(self.l, sonuc="kaldı")), 1)
+        for bozuk in (self.w, dict(self.l, kaynak="123/1"), dict(self.l, kaynak="sözlü"),
+                      dict(self.l, kanal="linux"), dict(self.l, tarih="2999-01-01")):
+            with self.assertRaises(ValueError):
+                kod(self.w, bozuk)
+
+    def test_etiket(self):
+        etiket = dict(self.w, id="H1.11", kanal="etiket", kaynak="c-kahin-son",
+                      commit=c_son.TABAN["derleyici"])
+        with patch.object(dis, "git", return_value=etiket["commit"]):
+            self.assertEqual(dis.kayitlar([etiket])["H1.11"].kod, 0)
+            with self.assertRaises(ValueError):
+                dis.kayitlar([dict(etiket, kaynak="main")])
+        with patch.object(dis, "git", return_value="a"*40):
+            self.assertEqual(dis.kayitlar([etiket])["H1.11"].kod, 1)
+
+    def test_birlesme_araligi(self):
+        dizi = [dict(self.w, id="H5.11", kanal="main-otomatik-G6", commit=str(n)*40,
+                     kaynak=f"otomatik.log:{n}") for n in range(1, 4)]
+        gecmis = [s["commit"] for s in dizi[::-1]]
+        self.assertFalse(dis.birlesmeler(dizi, gecmis))
+        self.assertTrue(dis.birlesmeler(dizi[::2], gecmis))
+        self.assertTrue(dis.birlesmeler(dizi[:-1], gecmis))
+        self.assertTrue(dis.birlesmeler(dizi[1:], gecmis))
+        dizi[1]["sonuc"] = "kaldı"
+        self.assertTrue(dis.birlesmeler(dizi, gecmis))
+
+    def test_fiziksel(self):
+        liste = durum.olcutler(durum.DIZIN/"olcut.tsv")
+        yuzey = Mock()
+        yuzey.bayat.return_value = ""
+        def dene(k):
+            return durum.degerlendir(liste["H8.3"], {}, {}, {"H8.3": k}, yuzey)["durum"]
+        iz = durum.Kanit(self.w["tarih"], self.w["commit"], "donanim.log:5",
+                         "PXE=KABUK_HAZIR USB=KABUK_HAZIR", 0)
+        self.assertEqual(dene(iz), "karşılandı")
+        self.assertEqual(dene(replace(iz, kaynak="donanim.log")), "açık")
+        self.assertEqual(dene(replace(iz, gunluk="PXE=KABUK_HAZIR")), "açık")
+        for ad in dis.BEKLENEN:
+            s = durum.degerlendir(liste[ad], {}, {}, {}, yuzey)
+            self.assertEqual((s["durum"], s["neden"]), ("ölçülmüyor", dis.BEKLENEN[ad]))
+
+
+def tek_derleyici():
+    # Bağımsız belge denetimi ikili gerektirmez. H1.6 için iki özet de şart.
+    son = ".exe" if sys.platform == "win32" else ""
+    yollar = [KOK / "build" / (ad + son) for ad in ("kemgu", "codegen")]
+    if all(p.is_file() and p.stat().st_size for p in yollar):
+        a, b = [hashlib.sha256(p.read_bytes()).hexdigest() for p in yollar]
+        if a == b:
+            print(f"DERLEYICI build/kemgu=build/codegen sha256={a}")
+
+
+class Takim(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.gerekli = set()
+        cls.tarifler = durum.kapilar(tumu=cls.gerekli)
+        cls.head = dis.git("rev-parse", "HEAD")
+        cls.bugun = str(date.today())
+        cls.g6 = durum.Kanit(cls.bugun, cls.head, "deney.log:1", "G6-tam", 0)
+
+    def ornek(self):
+        gunluk = {ad: "OK" for ad in self.gerekli}
+        gunluk.update(
+            calistir_derleme_olcum=c_gunluk(ornek_c()) + (
+                "\nölçek --llvm 20000/5000: 4.50 (tavan 4.5; 4.5/1 sn CPU)"
+                "\nölçek --check 20000/5000: 4.49 (tavan 4.5; 4.49/1 sn CPU)"
+                "\nkabuk --llvm rss_kib 156250 (tohum 111222)"),
+            calistir_tohum_prova="Sabit nokta GEÇTİ: src yok, örnek\nDepo tohumları GEÇTİ: örnek",
+            calistir_codegen_bootstrap="=== kendini derleme sabit noktası: 9999 IR satırı birebir, örnek ===",
+            calistir_kabul155="KABUL156 OK\nSABOTAJ156 OK 12\nKABUL155 OK\nDERLEYICI build/kemgu=build/codegen sha256="+"a"*64,
+            calistir_anahtar_kelime_kapisi="=== anahtar kelime kapısı: 41 sözcüğün tamamı gramerde geçiyor ===")
+        return gunluk
+
+    def test_sabotaj_kaniti(self):
+        s = self.ornek()["calistir_kabul155"]
+        m = {"kapi": "calistir_kabul155"}
+        self.assertTrue(kanit.dogrula(m, s))
+        self.assertFalse(kanit.dogrula(m, s.replace("SABOTAJ156 OK 12", "SABOTAJ156 OK 1")))
+
+    def test_abi_sayaci(self):
+        s = "ABI hata: 24 satır\nSabotaj hata reddedildi (ABI hata satırı)"
+        self.assertFalse(kanit.hata(replace(self.g6, gunluk=s)))
+        self.assertTrue(kanit.hata(replace(self.g6, gunluk=s+"\n1 hata")))
+
+    def test_cli(self):
+        gunluk = self.ornek()
+        self.assertTrue(any(k.startswith("dalga") for k in gunluk))
+        with TemporaryDirectory() as td:
+            yol = Path(td) / "takim.txt"
+            s = f"commit={self.head} tarih={self.bugun}\n"
+            s += "".join(f"KAPI {ad} rc=0\n{gunluk[ad]}\n" for ad in sorted(gunluk))
+            yol.write_text(s, encoding="utf-8", newline="")
+            cikti = subprocess.check_output([sys.executable, "-B", "-X", "utf8",
+                                            durum.__file__, "--takim", yol, "--json"], cwd=KOK)
+            rapor = json.loads(cikti)
+            self.assertEqual(len(rapor), 58)
+            kapanan = {m["id"] for m in rapor if m["durum"] == "karşılandı" and m["tur"] == "otomatik"}
+            self.assertEqual(kapanan, {"H0.1", "H0.2", "H0.3", "H0.4", "H0.5", "H0.6",
+                                       "H1.1", "H1.2", "H1.12", "H1.13", "H8.8"})
+            self.assertEqual(next(m["durum"] for m in rapor if m["id"] == "H2.2"), "kullanıcı kararı")
+            kayit = kanit.takim(yol)
+        self.assertEqual(set(kayit), self.gerekli)
+        self.assertEqual(kanit.tum_takim(self.gerekli, kayit, self.g6), "")
+        self.assertTrue(kanit.tum_takim(self.gerekli, kayit, replace(self.g6, commit="0"*40)))
+        ad = next(k for k in kayit if k.startswith("dalga"))
+        once = kayit.pop(ad)
+        self.assertIn("eksik", kanit.tum_takim(self.gerekli, kayit, self.g6))
+        for kotu in (replace(once, kod=1), replace(once, gunluk="ATLANDI"), replace(once, gunluk="")):
+            kayit[ad] = kotu
+            self.assertIn(ad, kanit.tum_takim(self.gerekli, kayit, self.g6))
+        kayit[ad] = once
+        kayit["calistir_kabul155"] = replace(once, gunluk="KABUL156 OK\nSABOTAJ156 OK 12\nKABUL155 OK")
+        self.assertIn("derleyici", kanit.tum_takim(self.gerekli, kayit, self.g6))
+
+    def test_dil_ortak_kanit(self):
+        # Kaynaklardaki açıklar kapanmış varsayımı yalnız bu bellek içi sınamadadır.
+        veri = dict(dil.kaynak(), acik=[], uyum="")
+        say = Counter(s[0] for s in dil.satirlar("test/garanti/beklenen.tsv"))
+        a, b, c = [say[k] for k in ("ihlal", "modul", "gecerli")]
+        n = sum(len(xs) for xs in dil.dilkural129.oku(dil.oku(dil.TANIM)).values())
+        metinler = {
+            "calistir_dil_tanimi": f"Dil tanımı geçti. {veri['kural']} kural, {n} doğrulama.\n"
+                                   "Kural korpusu geçti. 137 çift, 278 tam hüküm.",
+            "calistir_inceleme": veri["inceleme"],
+            "calistir_garanti": f"GARANTI OK: {a+b+c} program ({a} ihlal, {b} modul, {c} gecerli), "
+                                "25531 sargili, 0 bilinen acik, 0 hata",
+            "calistir_dilkural129": f"{veri['kural']} DT, {veri['cumle']} cümle, 1 taban boşluğu\n1 örnek, 1.00 sn",
+            "calistir_kabul155": "KABUL156 OK\nSABOTAJ156 OK 12\nKABUL155 OK",
+        }
+        kayit = {k: replace(self.g6, gunluk=s) for k, s in metinler.items()}
+        for ad in ("H2.3", "H3.2", "H3.3"):
+            self.assertEqual(dil.birlesik(ad, veri, kayit), "")
+            self.assertIn("G386", dil.birlesik(ad, dict(veri, acik=["G386"]), kayit))
+            for k in kayit:
+                self.assertTrue(dil.birlesik(ad, veri, dict(kayit, **{k: replace(kayit[k], kod=1)})))
+            self.assertTrue(dil.birlesik(ad, veri, dict(kayit, calistir_inceleme=self.g6)))
+
+
+if __name__ == "__main__":
+    if not unittest.main(verbosity=2, exit=False).result.wasSuccessful():
+        raise SystemExit(1)
+    tek_derleyici()
+    print("KABUL156 OK")

@@ -9,7 +9,7 @@ import re
 
 KOK = Path(__file__).resolve().parents[2]
 UST = re.compile(r"commit=([0-9a-f]{7,40}) tarih=(\d{4}-\d\d-\d\d)")
-KAPI = re.compile(r"KAPI (calistir_\w+) rc=(\d+)")
+KAPI = re.compile(r"KAPI (calistir_\w+|dalga\d+-[\w-]+) rc=(\d+)")
 KIRMIZI = re.compile(r"🔴|\b(?:atla\w*|skip(?:ped)?|kaldı|kırmızı|kirmizi|başarısız|hata|fail(?:ed)?|error)\b|"
                      r"\brc=[1-9]|\*\*\*|Traceback", re.I)
 
@@ -123,6 +123,7 @@ def hata(k):
     # Başarılı özetlerdeki “0 hata” sayacını ve meşru “hatalı” sözcüğünü koru.
     temiz = re.sub(r"\b0 hata\b", "", k.gunluk)
     temiz = re.sub(r"^Sabotaj hata reddedildi \(ABI hata satırı\)$", "", temiz, flags=re.M)
+    temiz = re.sub(r"^ABI hata: [1-9]\d* satır$", "", temiz, flags=re.M)
     if m := KIRMIZI.search(temiz):
         return f"günlükte {m[0]}"
     if not k.commit:
@@ -213,6 +214,28 @@ def dogrula(m, metin):
         "kilavuz": (r"QEMU kılavuz: [1-9]\d* komut ve çıktı eşit",),
         "belge_baglari": (r"Belge envanteri: [1-9]\d* belge, .+",),
         "belge_kapisi": (r"=== belge/ölçüm kapısı: ([1-9]\d*)/\1 kaçış kolu ölçülüyor ===",),
-        "kabul155": (r"KABUL155 OK",),
+        "kabul155": (r"KABUL155 OK", r"KABUL156 OK", r"SABOTAJ156 OK 12"),
     }
     return ad in desenler and all(re.search("^"+d+"$", metin, re.M) for d in desenler[ad])
+
+
+def tum_takim(gerekli, kayit, fizik):
+    """Tüm şemsiyelerdeki çalıştırılabilir tarifler ve fiziksel kabul aynı sürümden gelmeli."""
+    if not gerekli:
+        return "takım grafı boş"
+    eksik = gerekli - kayit.keys()
+    if eksik:
+        return f"{len(eksik)} kapı eksik, ilk {min(eksik)}"
+    for ad in sorted(gerekli):
+        k = kayit[ad]
+        if sorun := hata(k):
+            return f"{ad} · {sorun}"
+        if k.commit != fizik.commit:
+            return f"{ad} ve G6 farklı commit"
+    for ad in ("calistir_tohum_prova", "calistir_codegen_bootstrap", "calistir_kabul155"):
+        if ad not in gerekli or not dogrula({"kapi": ad}, kayit[ad].gunluk):
+            return f"{ad} başarı imzası eksik"
+    kabul = kayit["calistir_kabul155"].gunluk
+    if not sayac(r"^DERLEYICI build/kemgu=build/codegen sha256=([0-9a-f]{64})$", kabul):
+        return "tek derleyici doğrulanmadı"
+    return ""
