@@ -1,0 +1,11 @@
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken x: dtam32 = t olarak dtam32;
+    değişken i = 0;
+    iken i < n {
+        x = x ^ (x << 13);
+        x = x ^ (x >> 17);
+        x = x ^ (x << 5);
+        i = i + 1;
+    }
+    ver (x olarak tam32) olarak tam64;
+}

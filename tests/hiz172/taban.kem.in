@@ -1,0 +1,10 @@
+// Park–Miller dizisinin son durumu.
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken x = t olarak tam64;
+    değişken i = 0;
+    iken i < n {
+        x = x * 48271 % 2147483647;
+        i = i + 1;
+    }
+    ver x;
+}
