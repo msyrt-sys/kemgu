@@ -156,6 +156,127 @@ ayrı bir programdan alınmıştır. Son sütundan programı açabilirsin.
 | T014 | `p = &hiç` | Yokluğun hangi tipe ait olduğu belirsiz. Başvurunun hedefini belirt. | [`p: &seçimlik<tam32> = &hiç`](../../tests/kural169/ornek/belirsiz.kem) |
 | T050 | `K<A<seçimlik<T>>>` | Her düzeyde bir seçimlik katmanı daha oluşuyor. Alt düğümler aynı tip parametresiyle ilerlesin. | [`K<A<T>>`](../../tests/kural169/ornek/agac.kem) |
 
+### Hangi kol çalışır?
+
+Sayıya, metne veya yüksüz bir çeşide başvuruyu sınadığında desen
+gösterilen değerle karşılaştırılır. Tek başına yazılan ad ise başvuruyu
+bağlar. Bütün değerleri alan bir kolun arkasındaki kollara sıra gelmez.
+Vektörde de tümünü alan kol kullanabilir veya kolları boş bırakabilirsin.
+
+`boş` tipinin tek değerini aynı adlı desen karşılar. Bu yükü tip
+parametresiyle taşısan da ikinci bir değer araman gerekmez. Başarı
+değerinden doğrudan eşleştirmede hata yükünü hiç kullanmıyorsan
+onun tipini belirtmen gerekmez.
+
+<!-- örnek başvuru -->
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n = 42;
+    eşleş &n { 42 => { yazdir_tam(n); } _ => {} }
+    eşleş &tamam(7) { tamam(x) => { yazdir_tam(x); } hata(_) => {} }
+    ver 0;
+}
+```
+```cikti
+42
+7
+```
+
+### Tanıyı kendin gör
+
+<details>
+<summary>T024 tanısını dene</summary>
+
+<!-- örnek T024 -->
+<!-- ret T024 -->
+```kemgu
+yapı N { x: tam32; y: tam32; }
+işlev main() -> tam32 {
+    değişken n = N { x: 42, y: 2 };
+    eşleş n { N { x, x } => { yazdir_tam(x); } }
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>M003 tanısını dene</summary>
+
+<!-- örnek M003 -->
+<!-- ret M003 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken r: sonuç<tam32, tam32> = hata(42);
+    eşleş r {
+        tamam => { yazdir_tam(0); }
+        hata(e) => { yazdir_tam(e); }
+    }
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T001 tanısını dene</summary>
+
+<!-- örnek T001 -->
+<!-- ret T001 -->
+```kemgu
+işlev main() -> tam32 {
+    eşleş 42 { hiç => {} n => { yazdir_tam(n); } }
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>P220 tanısını dene</summary>
+
+<!-- örnek P220 -->
+<!-- ret P220 -->
+```kemgu
+işlev main() -> tam32 {
+    eşleş 42 { 40 + 2 => { yazdir_tam(42); } _ => {} }
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T043 tanısını dene</summary>
+
+<!-- örnek T043 -->
+<!-- ret T043 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken x: kesirli32 = 1e38;
+    eşleş x { 1e39 => { yazdir_tam(42); } _ => {} }
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T014 tanısını dene</summary>
+
+<!-- örnek T014 -->
+<!-- ret T014 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken r: sonuç<tam32, tam32> = tamam(42);
+    eşleş tamam(42) { tamam(n) => { yazdir_tam(n); } hata(e) => { yazdir_tam(e + 1); } }
+    ver 0;
+}
+```
+
+</details>
+
 ## Alıştırma 1
 
 `ağ` sözcüğünün UTF-8 uzunluğunu ve sonuna `!` eklenmiş biçimini yaz.

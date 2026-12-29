@@ -140,6 +140,25 @@ Bir "örnek" yaz.
 için `kod_metin(10)` kullan. Ham metin kuralları
 [DT-SOZ-003](../dil/KEMGU_Dil_Tanimi_1.0.md#dt-soz-003) altında.
 
+## Metinleri karşılaştır
+
+Bir başvuruyu açıp metinle karşılaştırdığında iki metnin içeriği
+karşılaştırılır. Ayrı yerlerde tutulan aynı yazı eşit çıkar.
+
+<!-- örnek metin -->
+<!-- kos cikis=0 -->
+```kemgu
+işlev aynı(r: &metin, s: metin) -> mantıksal { ver *r == s; }
+işlev main() -> tam32 {
+    değişken ad = metin_birlestir("de", "niz");
+    eğer aynı(&ad, "deniz") { yazdir_metin(ad); }
+    ver 0;
+}
+```
+```cikti
+deniz
+```
+
 ## Alıştırma 1
 
 `çığ` sözcüğünün hem bayt hem kod noktası sayısını yaz.

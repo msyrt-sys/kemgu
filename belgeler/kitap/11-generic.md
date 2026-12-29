@@ -134,6 +134,179 @@ Kendi programında seçtiğin tipin kaydını denetle.
 | G006 | `yerel(&depo)` | Yerel adres yöntemden sonra depoda kalabilir. Bu hesap için sayıyı okuyup sonuç döndüren alıcı kullan. | [`yerel(&ölçü)`](../../tests/kural169/ornek/sinir.kem) |
 | G006 | `d: Dizi<&tam32>` | Alıcının alanı adres tutabiliyorsa yöntem saklamasa bile çağrı reddedilebilir. Adres gerekmiyorsa sayıyı sakla. | [`d: Dizi<tam32>`](../../tests/kural169/ornek/temkin.kem) |
 
+Bir özelliğin yöntemine yerel bir sayının adresini veriyorsun. Aşağıda
+yöntem yalnız sayıyı okuyor. Yine de alıcının dizisi başvuru saklayabildiği
+için **çağrı** G006 alıyor. Derleyici burada alıcının tipine bakıyor.
+Dizinin yalnız sayıları tutması yeterliyse ikinci biçimi kullan.
+
+<!-- örnek G006 -->
+<!-- ret G006 -->
+```kemgu
+özellik Al { işlev al(&kendin, x: &tam32) -> tam32; }
+yapı S { d: Dizi<&tam32>; }
+uygula Al için S { işlev al(&kendin, x: &tam32) -> tam32 { ver *x; } }
+işlev yerel<Q: Al>(q: &Q) -> tam32 { değişken n = 42; ver q.al(&n); }
+işlev main() -> tam32 {
+    değişken s = S { d: [] };
+    yazdir_tam(yerel(&s));
+    ver 0;
+}
+```
+
+<!-- örnek alıcı -->
+<!-- kos cikis=0 -->
+```kemgu
+özellik Al { işlev al(&kendin, x: &tam32) -> tam32; }
+yapı S { d: Dizi<tam32>; }
+uygula Al için S { işlev al(&kendin, x: &tam32) -> tam32 { ver *x; } }
+işlev yerel<Q: Al>(q: &Q) -> tam32 { değişken n = 42; ver q.al(&n); }
+işlev main() -> tam32 {
+    değişken s = S { d: [] };
+    yazdir_tam(yerel(&s));
+    ver 0;
+}
+```
+```cikti
+42
+```
+
+Benzer bir ret, dizi veya seçimlik içinden alınan bir değerin
+sınırlı yöntemini çağırıp sonucunu döndürürken de görülebilir.
+Sonuç bir başvuru taşıyorsa onu çağıranın hazırlaması ömrü açık eder.
+
+### Yöntemin tipini seç
+
+`kendin` yöntemin ilk parametresidir. Yöntemin kendi tip argümanını
+çağrıda verebilirsin. Fazla tip argümanı T044 verir. İçe aktarılan
+bir işlevde de beklenen dönüş tipi, tip argümanını belirleyebilir.
+
+<!-- örnek yöntem -->
+<!-- kos cikis=0 -->
+```kemgu
+yapı Seçici { sıra: tam32; }
+uygula Seçici { işlev seç<T>(&kendin, x: T) -> T { ver x; } }
+işlev main() -> tam32 {
+    değişken s = Seçici { sıra: 1 };
+    değişken n: tam64 = s.seç::<tam64>(42);
+    yazdir_tam(n olarak tam32);
+    ver 0;
+}
+```
+```cikti
+42
+```
+
+Sınırlı tipin kendisi başvuruysa yöntem çağrısı gerçek alıcıya ulaşır.
+Kapanış içinden çağırdığın yöntem de çevreleyen yöntemin alıcısını
+kullanır. Doğrudan çift başvuruda ise önce bir kat açman gerekir.
+
+### Tanıyı kendin gör
+
+<details>
+<summary>T020 tanısını dene</summary>
+
+<!-- örnek T020 -->
+<!-- ret T020 -->
+```kemgu
+uygula<T> Dizi<T> { işlev al(kendin) -> Dizi<metin> { ver kendin; } }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [42];
+    yazdir_tam(dizi_boyut(d.al()));
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T007 tanısını dene</summary>
+
+<!-- örnek T007 -->
+<!-- ret T007 -->
+```kemgu
+özellik Oku {
+    işlev oku(&kendin) -> tam32;
+    işlev al(&kendin) -> tam32 { ver kendin.yok(); }
+}
+yapı S { n: tam32; }
+uygula Oku için S { işlev oku(&kendin) -> tam32 { ver kendin.n; } }
+işlev main() -> tam32 {
+    değişken s = S { n: 42 };
+    yazdir_tam(s.al());
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T049 tanısını dene</summary>
+
+<!-- örnek T049 -->
+<!-- ret T049 -->
+```kemgu
+özellik P {}
+uygula P için tam32 {}
+özellik Seç { işlev seç<T>(&kendin, x: T) -> T; }
+yapı S { n: tam32; }
+uygula Seç için S { işlev seç<U: P>(&kendin, x: U) -> U { ver x; } }
+işlev main() -> tam32 {
+    değişken s = S { n: 42 };
+    yazdir_tam(s.seç(s.n));
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T024 tanısını dene</summary>
+
+<!-- örnek T024 -->
+<!-- ret T024 -->
+```kemgu
+özellik A { işlev al(&kendin) -> tam32 { ver 42; } }
+özellik B { işlev al(&kendin) -> tam32 { ver 2; } }
+yapı S { n: tam32; }
+uygula A için S {}
+uygula B için S {}
+işlev main() -> tam32 {
+    değişken s = S { n: 1 };
+    yazdir_tam(s.al());
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T002 tanısını dene</summary>
+
+<!-- örnek T002 -->
+<!-- ret T002 -->
+```kemgu
+işlev oku(kendin) -> tam32 { ver 42; }
+işlev main() -> tam32 {
+    yazdir_tam(oku(42));
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T044 tanısını dene</summary>
+
+<!-- örnek T044 -->
+<!-- ret T044 -->
+```kemgu
+yapı Seçici { sıra: tam32; }
+uygula Seçici { işlev seç<T>(&kendin, x: T) -> T { ver x; } }
+işlev al(s: Seçici) -> tam32 { ver s.seç::<tam32, tam8>(3); }
+```
+
+</details>
+
 ## Alıştırma 1
 
 Genel bir işlevle iki sayıdan ve iki metinden ilkini seç.

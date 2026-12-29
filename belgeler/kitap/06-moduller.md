@@ -184,6 +184,144 @@ aynı adlı bir işlev bulunması bunu değiştirmez. Birden çok dosyalı
 | T016 | `uygula yok::P` | Özelliğin yolu yüklenmeyen bir modüle gidiyor. Tanımlandığı modülü kullan. | [`uygula m::P`](../../tests/kural169/ornek/modul.kem) |
 | T046 | `modül a { sabit K: tam32 = 40; }` | Aynı ad iç içe iki yerde ve dolaylı yüklenen dosyada geçiyor. Dıştaki modülü yeniden adlandır. | [`modül b { sabit K: tam32 = 40; }`](../../tests/kural169/ornek/cakisma.kem) |
 
+Yıldızla alım, yeniden yayımlanan üyeleri ve dışa açılan işlevleri
+de getirir. Aynı adlı tipler varsa işlevi hangi modülden istediğini
+yoluyla belirt. İç modül ile başka bir dosyanın yüklediği adaş
+modül ayrıdır. Başka bir modüldeki adaş sabit, senin küresel
+değişkenini salt okunur yapmaz. İşaretsiz büyük bir sabit de
+modül arayüzünden geçtiğinde işaret değiştirmez.
+
+### Tanıyı kendin gör
+
+<details>
+<summary>T001 tanısını dene</summary>
+
+<!-- örnek T001 -->
+<!-- ret T001 -->
+```kemgu
+// dosya: ana.kem
+kullan a;
+kullan b::{f};
+işlev main() -> tam32 {
+    değişken g: işlev(metin) -> metin = f;
+    yazdir_tam(f(42));
+    ver 0;
+}
+// dosya: a.kem
+işlev f(x: metin) -> metin { ver x; }
+// dosya: b.kem
+genel işlev f(x: tam32) -> tam32 { ver x; }
+```
+
+</details>
+
+<details>
+<summary>T041 tanısını dene</summary>
+
+<!-- örnek T041 -->
+<!-- ret T041 -->
+```kemgu
+// dosya: ana.kem
+kullan m;
+işlev Giz() -> tam32 { ver 1; }
+işlev main() -> tam32 {
+    değişken k: Giz = m::kur();
+    yazdir_tam(k.x);
+    ver 0;
+}
+// dosya: m.kem
+yapı Giz { genel x: tam32; }
+genel işlev kur() -> Giz { ver Giz { x: 42 }; }
+```
+
+</details>
+
+<details>
+<summary>T006 tanısını dene</summary>
+
+<!-- örnek T006 -->
+<!-- ret T006 -->
+```kemgu
+sabit metin_uzunluk: tam32 = 42;
+işlev main() -> tam32 {
+    yazdir_tam(metin_uzunluk("abc") olarak tam32);
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T002 tanısını dene</summary>
+
+<!-- örnek T002 -->
+<!-- ret T002 -->
+```kemgu
+modül m { sabit K: tam32 = 42; }
+işlev main() -> tam32 {
+    yazdir_tam(K);
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T016 tanısını dene</summary>
+
+<!-- örnek T016 -->
+<!-- ret T016 -->
+```kemgu
+modül m { modül n { genel işlev f() -> tam32 { ver 42; } } }
+işlev main() -> tam32 {
+    yazdir_tam(n::f());
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T024 tanısını dene</summary>
+
+<!-- örnek T024 -->
+<!-- ret T024 -->
+```kemgu
+modül m {
+    genel işlev f() -> tam32 { ver 42; }
+    genel işlev f() -> tam32 { ver 2; }
+}
+işlev main() -> tam32 {
+    yazdir_tam(m::f());
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T046 tanısını dene</summary>
+
+<!-- örnek T046 -->
+<!-- ret T046 -->
+```kemgu
+// dosya: ana.kem
+kullan ara;
+modül q { modül a { sabit K: tam32 = 2; } genel işlev al() -> tam32 { ver a::K; } }
+modül a { sabit K: tam32 = 40; }
+işlev main() -> tam32 {
+    yazdir_tam(ara::al() + q::al());
+    ver 0;
+}
+// dosya: ara.kem
+kullan a;
+genel işlev al() -> tam32 { ver a::K; }
+// dosya: a.kem
+genel sabit K: tam32 = 40;
+```
+
+</details>
+
 ## Alıştırma 1
 
 İki metinden ikincisini seç. Aynı genel işlevle iki tamsayıdan da

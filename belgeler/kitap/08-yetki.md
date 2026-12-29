@@ -84,6 +84,75 @@ koruyoruz. Örnekler açıklanmasına izin verilmiş deneme verisi kullanır.
 | CT001 | `değer(42) => { yazdir_tam(42); }` | Kol seçimi gizli sayıyı ele verir. Yalnız yükü bağla ve sonucu izinli yerde açıkla. | [`değer(p) => { yazdir_tam(ifşa(*p)); }`](../../tests/kural169/ornek/gizli.kem) |
 | CP004 | `yetki_olustur(3, -1)` | Eksi izin maskesi geçersiz. Örnekte yalnız gerekli iki izin bitini aç. | [`yetki_olustur(3, 3)`](../../tests/kural169/ornek/izin.kem) |
 
+### Alt baytı al
+
+İlk programda gizlilik etiketi korunsa bile doğrudan daraltma E004
+verir. İkinci programda 298 sayısının alt sekiz biti 42 eder.
+
+<!-- örnek E004 -->
+<!-- ret E004 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken x: sabitsüre<dtam64> = sabitsüre_olustur(298);
+    değişken alt = x olarak sabitsüre<dtam8>;
+    yazdir_tam(ifşa(alt) olarak tam32);
+    ver 0;
+}
+```
+
+<!-- örnek bayt -->
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken x: sabitsüre<dtam64> = sabitsüre_olustur(298);
+    değişken alt = x olarak sabitsüre<dtam32> olarak sabitsüre<dtam8>;
+    yazdir_tam(ifşa(alt) olarak tam32);
+    ver 0;
+}
+```
+```cikti
+42
+```
+
+Açık bir koşul sonucu zaten belirliyorsa kısa devre sayesinde sağdaki
+işlem çalışmaz. Gizli bir koşulun sağında ise paniğe yol açabilen bir
+hesabı sabit adıyla gizleyemezsin. İçe aktarılan sabitin değeri de
+denetlenir.
+
+### Tanıyı kendin gör
+
+<details>
+<summary>E002 tanısını dene</summary>
+
+<!-- örnek E002 -->
+<!-- ret E002 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n = "42" olarak sabitsüre<tam32>;
+    yazdir_tam(ifşa(n));
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>CP004 tanısını dene</summary>
+
+<!-- örnek CP004 -->
+<!-- ret CP004 -->
+```kemgu
+işlev main() -> tam32 {
+    // Bu yetki yalnız bu işlemin bellek bölgesi için alınır.
+    değişken y: yetki<Bellek> = yetki_olustur(3, -1);
+    geri_al(y);
+    yazdir("bırakıldı");
+    ver 0;
+}
+```
+
+</details>
+
 ## Alıştırma 1
 
 İki farklı deneme baytının yalnız eşitlik sonucunu açıkla.

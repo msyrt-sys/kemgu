@@ -16,3 +16,7 @@ Koşumlar en çok iki make işiyle, QEMU kullanmadan yapıldı.
    4,93 sn, eski kabul + güncel ret + çıktı 56/56. Tırnaklı metni korumak
    için TSV'de CSV tırnak çözümünü kapattım. Döngüde iki T002 de denetleniyor.
    Seçim `test_tumu`.
+3. 15.35 · On derste kapsam tamamlandı. İlk denemede düzyazı denetimi
+   ikinci dersteki üç kod için örnek istedi. Açılır ret blokları eklendi.
+   `tools/belge/ornek_denetle.py` ile 137 koşum, 68 ret, 0 parça ve
+   düzyazı geçti. Seçim `test_tumu`. Tanı dizini sonda üretilecek.

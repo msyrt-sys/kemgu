@@ -45,6 +45,23 @@ Bu dört şeridin sonuncusu 3 numaralıdır. Şeritlerin tipi aynıdır.
 [İmza ve maliyet dizininde](../stdlib/README.md) her modülün önkoşuluna
 ve onu kullanan testlere bakabilirsin.
 
+Şerit sayısını onaltılık, ikilik veya alt çizgili sayı olarak da
+yazabilirsin. Burada üç gösterim de dört şerit bildirir.
+
+<!-- örnek şerit -->
+<!-- kos cikis=0 -->
+```kemgu
+işlev aktar(v: vektör<tam32, 0x4>) -> vektör<tam32, 0b100> { ver v; }
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 0_4> = vektor_doldur(7);
+    yazdir_tam(vektor_topla(aktar(v)));
+    ver 0;
+}
+```
+```cikti
+28
+```
+
 ## Bir ayın günlerini say
 
 Standart kütüphanedeki `stdlib::zaman` modülü `ay_gun_sayisi` sunar.
