@@ -1,5 +1,4 @@
 tests/drivers/senaryo167/*	calistir_senaryo167
-+tests/drivers/mk/*.mk	calistir_senaryo167
 +tests/drivers/*.sh	calistir_senaryo167
 +tests/qemu/dalga*.py	calistir_senaryo167
 +tests/drivers/*/*.py	calistir_senaryo167

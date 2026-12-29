@@ -14,7 +14,7 @@ import sys
 from kanit import KOK, Kanit, dogrula, hata, otomatik, sozcuk_sayisi, tum_takim
 
 sys.path.insert(0, str(KOK / "tools/kapi"))
-from kapi_haritasi import harita_oku
+from kapi_haritasi import eslesme, harita_oku
 from kapi_secici import degisenler, kurallari_oku, yollar
 from kayit_denetimi import SURUCU_MK, TAKIMLAR, alt_make_ulasimi, kapi as kapi_mi
 from make_tarifleri import tarifleri_oku
@@ -104,12 +104,8 @@ class Yuzey:
 
     @cache
     def eslesme(self, yol):
-        # Haritadaki ilk normal desen ve tüm + ekleri. Eşlenmemiş yol,
-        # seçicinin ihtiyaten çalıştırdığı tam takımla aynı şey değildir.
-        ilk = next((k for d, k in self.kurallar.items()
-                    if not d.startswith("+") and fnmatchcase(yol, d)), set())
-        return ilk.union(*(k for d, k in self.kurallar.items()
-                           if d.startswith("+") and fnmatchcase(yol, d[1:])))
+        # Seçicinin eşlenmeyen yoldaki ihtiyat kararı bir bayatlık kanıtı değildir.
+        return eslesme(self.kurallar, yol)[1]
 
     def bayat(self, m, commit):
         fark = self.fark(commit)

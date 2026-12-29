@@ -1,0 +1,4 @@
+tools/kapi/olcum178.py	calistir_kapi_secici calistir_kapi_kayit
+tests/kapi178/*	calistir_surucu_konak calistir_kapi_secici
+tests/drivers/mk/178-kapi.mk	calistir_surucu_konak
+docs/drivers/codex178*	calistir_belge_baglari

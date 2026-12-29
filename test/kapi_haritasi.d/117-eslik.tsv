@@ -7,6 +7,6 @@ tests/qemu/parca117.*	calistir_dosya_parca117
 runtime/kullanici/ortak/kem_dosya_parca.kem	calistir_dosya_parca117
 runtime/kullanici/ortak/kem_dosya_bellek.kem	calistir_dosya_parca117
 tests/qemu/dalga53_arm_llvm.py	calistir_dosya_parca117
-runtime/mimari/arm64/kem_fd_hw.kem	calistir_arm_fd calistir_dosya_parca117
+runtime/mimari/arm64/kem_fd_hw.kem	calistir_arm_fd calistir_dosya_parca117 calistir_hiz174
 runtime/kullanici/x86_64/kem_dosya_bellek.kem	calistir_arm_fd
 runtime/kullanici/x86_64/kem_dosya_parca.kem	calistir_arm_fd calistir_dosya_parca117
