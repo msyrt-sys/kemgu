@@ -37,3 +37,9 @@ Koşumlar en çok iki make işiyle, QEMU kullanmadan yapıldı.
    * Çıktı 43 → “beklenen (0, '43\n'), gelen (0, '42\n')”
    * Ara genişlik 16 → “önerisi başarısız. kontrol rc=1 hata[E004]”
    * Seçim yine dokuz hedef, QEMU içeriyor.
+7. 15.43 · İki toplu dosyadan sınırlı boş dizi için T014 ve tek kullanımlık
+   işlev argümanı için T001 ayrıldı. Güncel toplam **103 ölçüm, 58 ret çifti,
+   41 yeni kitap bloğu, 45 diğer ölçüm**. İki uçta 51/51 örnek kabul.
+   `calistir_belge154 calistir_kural169` rc=0, 7 sn. İki uçtaki 58 çift
+   ayrıca geçti. Tanım dayanakları ve C169-001…007 bulgularda. Dokuz hedeflik
+   seçim QEMU içeriyor.
