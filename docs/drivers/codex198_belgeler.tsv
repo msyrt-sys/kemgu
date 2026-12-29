@@ -1,0 +1,8 @@
+yol	okur	durum ve ölçüm	karar	tarihsel veya dış adlar
+docs/drivers/codex198_bulgular.md	Araştırmacı	586 ölçüm, 100000 eşlik turu	Ölçüm tanımını sonuçlarla birlikte tut	LLVM, Clang
+docs/drivers/codex198_lig.tsv	Katkıcı	417 genel işlev, 13 şablon, 1 iç işlev	tests/lig198/tablo.py ile üret	libsodium, OpenSSL
+docs/drivers/codex198_yamalar/C198-001.patch	Derleyici geliştiricisi	Geçici LLVM karşılaştırması	Öneri, uygulanmadı	alwaysinline
+docs/drivers/codex198_yamalar/C198-002.patch	Çalışma zamanı geliştiricisi	Kesit uzunluğu deneyi	Öneri, uygulanmadı	memchr
+docs/drivers/codex198_yamalar/C198-003.patch	Derleyici geliştiricisi	İki dış çağrı	Öneri, uygulanmadı	LLVM
+otomasyon/chatgpt/codex198_ilerleme.md	Entegrasyon sorumlusu	Konak kapıları ve dışarıda kalanlar	Teslim kaydı	6e264a93f
+belgeler/stdlib/README.md	Programcı	Üç sabit maliyetli metin işlevi	Sözleşme aracından üret	-
