@@ -72,6 +72,13 @@ def sonuc(v, ayar, olay):
     if PXE in v:
         r['H5.1'] = GECTI, 'imzalı PXE, kabuk hazır'
         r['H5.2'] = YOK, 'USB için ayrı açılış gerekli'
+    elif ayar['fiziksel']:
+        usb = olay.get('usb', YOK)
+        r['H5.2'] = (GECTI if usb == GECTI else YOK), f'yerel kabuk, USB seçimi {usb}'
+    if ayar['fiziksel']:
+        giris = [olay.get(ad, YOK) for ad in ('klavye', 'fare')]
+        durum = KALDI if KALDI in giris else YOK if YOK in giris else GECTI
+        r['H5.9'] = durum, f'insan gözlemi, klavye {giris[0]}, fare {giris[1]}'
     hazir = tek(v, HAZIR)
     yol = 'PXE' if PXE in v else 'yerel'
     ekran = hazir[0] if hazir and sirali(v, KABUK, hazir[0]) else 'hazır satırı eksik'

@@ -6,6 +6,7 @@ from ipaddress import IPv4Address
 import json
 from pathlib import Path
 import re
+import select
 import socket
 import sys
 from time import monotonic
@@ -100,6 +101,29 @@ class Gunluk:
             self.ekle('tcp', GECTI)
 
 
+def gozlem(metin, sure):
+    print(metin, f'[e/h, {sure} sn]', flush=True)
+    if not select.select([sys.stdin], [], [], sure)[0]:
+        return YOK
+    return {'e': GECTI, 'h': KALDI}.get(sys.stdin.readline().strip().lower(), YOK)
+
+
+def insan(g, sure, sor=gozlem):
+    from kanit157 import PXE
+    if not g.ayar['fiziksel'] or acilis(g.v, g.ayar['beklenen'])[0] != GECTI:
+        return
+    isler = {}
+    if PXE not in g.v:
+        isler['usb'] = 'USB takılıyken bu açılışta UEFI menüsünden USB seçtiğinizi doğrulayın.'
+    if any(s.startswith('G157 SONRA ') for s in g.v):
+        isler['klavye'] = 'USB klavyeyi takıp terminale ığüşöç yazın, ekrandaki sırayı doğrulayın.'
+        isler['fare'] = 'USB fareyi oynatıp imlecin izlediğini ve tıklamayla odak değiştiğini doğrulayın.'
+    for ad, metin in isler.items():
+        if ad not in g.olay:
+            g.ekle(ad, sor(metin, sure))
+        print(ad, g.olay[ad])
+
+
 def rapor(g):
     r = sonuc(g.v, g.ayar, g.olay)
     for ad, (durum, bilgi) in r.items():
@@ -117,12 +141,15 @@ def main(argv=None):
     p.add_argument('--port', type=int, default=9001)
     p.add_argument('--dakika', type=int, choices=(5, 480), default=5)
     p.add_argument('--fiziksel', action='store_true')
+    p.add_argument('--insan', type=int, metavar='SANIYE', help='her gözlem için bekleme')
     p.add_argument('--surdur', action='store_true')
     a = p.parse_args(argv)
     if a.yeniden:
         return rapor(Gunluk(a.yeniden))
     if not re.fullmatch('[0-9a-f]{40}', a.beklenen or '') or not 1 <= a.port <= 65535:
         p.error('tam --beklenen commit ve geçerli port gerekli')
+    if a.insan is not None and (not a.fiziksel or not 1 <= a.insan <= 600):
+        p.error('--insan fiziksel koşuda 1..600 saniye alır')
     if a.adres and not a.fiziksel and str(a.adres) != '127.0.0.1':
         p.error('prova yalnız 127.0.0.1 kullanır')
     dizin = KOK/a.beklenen
@@ -135,6 +162,8 @@ def main(argv=None):
         if not (a.surdur and any(s.startswith('G157 SONRA ') for s in g.v)):
             g.topla(a.seri)
         g.ag(a.adres, a.port)
+        if a.insan:
+            insan(g, a.insan)
     except (EOFError, OSError, KeyboardInterrupt):
         print('Bağlantı kesildi, --surdur ile devam edilebilir.', file=sys.stderr)
         rapor(g)

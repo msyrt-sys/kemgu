@@ -7,7 +7,7 @@ import unittest
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK/'tools/g6'))
 from kanit157 import GECTI, KALDI, YOK, sonuc
-from tek_kosu import Gunluk
+from tek_kosu import Gunluk, insan
 
 KAYIT = Path(__file__).with_name('uefi.txt')
 V = KAYIT.read_text(encoding='utf-8').splitlines()
@@ -23,6 +23,22 @@ class Kosu(unittest.TestCase):
                 self.assertEqual(sonuc([s for s in V if s != sil], AYAR, {})['H5.1'][0], YOK)
         self.assertEqual(sonuc(V+[V[0]], AYAR, {})['H5.1'][0], KALDI)
         self.assertEqual(sonuc(V, dict(AYAR, beklenen='0'*40), {})['H5.1'][0], KALDI)
+
+    def test_insan(self):
+        with TemporaryDirectory(dir='build') as td:
+            ayar = dict(AYAR, fiziksel=True)
+            g = Gunluk(Path(td)/'ham.jsonl', ayar)
+            g.topla(str(KAYIT))
+            yanit = iter((GECTI, YOK))
+            insan(g, 1, lambda *_: next(yanit))
+            insan(Gunluk(g.yol), 1, lambda *_: self.fail('tekrar sordu'))
+            self.assertEqual(sonuc(V, ayar, g.olay)['H5.9'][0], YOK)
+            ikisi = dict(g.olay, fare=GECTI, usb=GECTI)
+            self.assertEqual(sonuc(V, ayar, ikisi)['H5.9'][0], GECTI)
+            self.assertEqual(sonuc(V, ayar, ikisi)['H5.2'][0], YOK)
+            yerel = V[:1]+V[2:]
+            self.assertEqual(sonuc(yerel, ayar, ikisi)['H5.2'][0], GECTI)
+            self.assertEqual(sonuc(yerel, ayar, {})['H5.2'][0], YOK)
 
     def test_devam(self):
         with TemporaryDirectory(dir='build') as td:
