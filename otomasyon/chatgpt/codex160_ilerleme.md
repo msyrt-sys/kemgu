@@ -35,3 +35,11 @@ Tam takıma düşen seçimlerde yalnız bölüm kapılarını koştum.
    beklenen iletiyle yakaladı (her biri rc=1). Çok satırlı unittest
    farkına bağlanmamak için piksel hatası konumla ve iki renkle yazılıyor.
    `python3 -B tests/lsp153/sabotaj.py` 13/13. Seçim tam takım.
+7. 09.26 · `calistir_duzenleyici160` 9,672 sn, 11 Node, 3 paket
+   (içinde 1 kurulu uzantı), 2 piksel, 4 bozma. QEMU yok. Dalga 82'de
+   silinen `calistir_lsp_test` adına güncel kâhini bağladım, 58/58.
+   `calistir_kapi_kayit` 969 farklı kapı, `calistir_kapi_kapsam`
+   631/631, `calistir_kapi_butcesi` 337 kısa kapı, 250 QEMU bellek kaydı.
+   Koşucu birimlerinde 58 testten yalnız shellcheck gerektiren sınama
+   atlandı (araç yok). Yeni harita ile seçici artık 10 kapı seçiyor.
+   Tek QEMU ve son harita yenilemesi nedeniyle seçili koşum kapanışta.

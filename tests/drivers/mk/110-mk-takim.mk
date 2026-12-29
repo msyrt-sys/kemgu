@@ -48,3 +48,4 @@ endif
 include tests/drivers/mk/147-onbellek.mk
 include tests/drivers/mk/152-surec.mk
 include tests/drivers/mk/159-ilkgun.mk
+include tests/drivers/mk/160-duzenleyici.mk
