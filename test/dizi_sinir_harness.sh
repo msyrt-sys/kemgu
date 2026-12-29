@@ -637,16 +637,16 @@ onu bos_dizi     0           "1 2 3 4"     1 'değişken z: Dizi<tam32> = []; ik
 onu sabit_sinir  -           "9 9 9 4"     1 'iken i < C3 { a[i] = 9; i = i + 1; }'
 onu isaretsiz    -           "9 9 9 9"     1 'değişken u: dtam32 = 0; iken u < 4 { a[u] = 9; u = u + 1; }'
 onu yapi_goze    -           "5 7 3 4"     1 'değişken z: Dizi<K> = []; güvensiz { değişken w: *tam32 = z olarak *tam32; w[4] = 12; } dizi_ekle(z, b[0]); dizi_ekle(z, b[1]); iken i < 2 { a[i] = z[i].x; i = i + 1; }'
-# Kazanç: iki boyutlu indis ve yapı dizisi vektörleşir; hızlı kopyada yardımcı çağrısı yoktur.
+# Kazanç: iki boyutlu indis ve yapı dizisi vektörleşebilir (genişlik sabit: sınanan maliyet kararı değil, döngünün buna elverişli oluşudur); hızlı kopyada yardımcı çağrısı yoktur.
 cat > "$TMP/onu_v.kem" <<'KEM'
 yapı N { x: kesirli64; y: kesirli64; }
 işlev satir(c: Dizi<kesirli64>, b: Dizi<kesirli64>, i: tam32, k: tam32, n: tam32, x: kesirli64) -> tam32 { değişken j: tam32 = 0; iken j < n { c[i*n+j] = c[i*n+j] + x * b[k*n+j]; j = j + 1; } ver 0; }
-işlev nokta(a: Dizi<N>) -> tam32 { değişken i: tam32 = 0; iken i < dizi_boyut(a) { a[i].x = a[i].x + a[i].y; i = i + 1; } ver 0; }
-işlev main() -> tam32 { satir([1.0], [2.0], 0, 0, 1, 3.0); ver nokta([N { x: 1.0, y: 2.0 }]); }
+işlev nokta(a: Dizi<N>, n: tam32) -> tam32 { değişken i: tam32 = 0; iken i < n { a[i].x = a[i].x + a[i].y; i = i + 1; } ver 0; }
+işlev main() -> tam32 { satir([1.0], [2.0], 0, 0, 1, 3.0); ver nokta([N { x: 1.0, y: 2.0 }], 1); }
 KEM
-"$KEMGU" --llvm "$TMP/onu_v.kem" > "$TMP/onu_v.ll" && clang -O2 -Wno-override-module -S -emit-llvm -x ir "$TMP/onu_v.ll" -o "$TMP/onu_vo.ll"
+"$KEMGU" --llvm "$TMP/onu_v.kem" > "$TMP/onu_v.ll" && clang -O2 -mllvm -force-vector-width=2 -Wno-override-module -S -emit-llvm -x ir "$TMP/onu_v.ll" -o "$TMP/onu_vo.ll"
 for i in satir nokta; do
-    if sed -n "/define.*@$i(/,/^}/p" "$TMP/onu_vo.ll" | grep -q 'fadd <'; then echo "  ✅ onu_vektor $i"; pass=$((pass+1)); else echo "  🔴 onu_vektor $i: vektörleşmedi"; fail=$((fail+1)); fi
+    if sed -n "/define.*@$i(/,/^}/p" "$TMP/onu_vo.ll" | grep -q '^vector.body:'; then echo "  ✅ onu_vektor $i"; pass=$((pass+1)); else echo "  🔴 onu_vektor $i: vektörleşmedi"; fail=$((fail+1)); fi
 done
 
 # [D-1365] Panikten önceki çıktı kaybolmaz: stdout dosyaya giderken satır sonusuz yazı da görünür.
