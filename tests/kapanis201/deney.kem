@@ -1,0 +1,70 @@
+// Sol ve sağ taramada sırayı da ölçen, taşması tanımlı birikimler.
+işlev katla201(d: Dizi<tam32>, f: işlev(tam32, tam32) -> tam32) -> tam32 {
+    değişken a = 0;
+    için x: d { a = f(a, x); }
+    ver a;
+}
+işlev sol201(d: Dizi<tam32>) -> tam32 {
+    ver katla201(d, |a: tam32, x: tam32| a * 31 + x);
+}
+işlev ters201(d: Dizi<tam32>, f: işlev(tam32, tam32) -> tam32) -> tam32 {
+    değişken a = 0;
+    değişken i = dizi_boyut(d) - 1;
+    iken i >= 0 { a = f(d[i], a); i = i - 1; }
+    ver a;
+}
+işlev sag201(d: Dizi<tam32>) -> tam32 {
+    ver ters201(d, |x: tam32, a: tam32| a * 31 + x);
+}
+işlev sec201(d: Dizi<tam32>, c: Dizi<tam32>, f: işlev(tam32) -> mantıksal) -> tam32 {
+    için x: d { eğer f(x) { dizi_ekle(c, x); } }
+    ver dizi_boyut(c);
+}
+işlev suz201(d: Dizi<tam32>, c: Dizi<tam32>) -> tam32 {
+    ver sec201(d, c, |x: tam32| x > 5);
+}
+işlev esle201(d: Dizi<tam32>, c: Dizi<tam32>, f: işlev(tam32) -> tam32) -> tam32 {
+    için x: d { dizi_ekle(c, f(x)); }
+    ver dizi_boyut(c);
+}
+işlev harita201(d: Dizi<tam32>, c: Dizi<tam32>) -> tam32 {
+    ver esle201(d, c, |x: tam32| x + 1);
+}
+// İlk boy sabit, her okumada güncel veri. Yakalanan dizi büyür ve
+// sıradaki öğe yazılır. İzde hem çağrı sayısı hem sıra gözlenir.
+işlev gez201(d: Dizi<tam32>, f: işlev(tam32) -> tam32) -> tam32 {
+    değişken a = 0;
+    için x: d { a = a + f(x); }
+    ver a;
+}
+işlev buyut201(d: Dizi<tam32>, iz: Dizi<tam32>) -> tam32 {
+    ver gez201(d, |x: tam32| {
+        dizi_ekle(iz, x);
+        dizi_ekle(d, x);
+        d[dizi_boyut(iz)] = x + 1;
+        ver x;
+    });
+}
+işlev kisa201(d: Dizi<tam32>, f: işlev(tam32) -> mantıksal) -> mantıksal {
+    için x: d { eğer f(x) { ver doğru; } }
+    ver yanlış;
+}
+işlev dur201(d: Dizi<tam32>, iz: Dizi<tam32>) -> mantıksal {
+    ver kisa201(d, |x: tam32| { dizi_ekle(iz, x); ver x > 5; });
+}
+işlev bol201(d: Dizi<tam32>, f: işlev(tam32) -> tam32) -> tam32 {
+    değişken a = 0;
+    için x: d { a = a + f(x); }
+    ver a;
+}
+işlev sifir201(d: Dizi<tam32>) -> tam32 {
+    ver bol201(d, |x: tam32| 100 / x);
+}
+işlev yaz201(d: Dizi<tam32>, f: işlev(tam32) -> tam32) -> tam32 {
+    değişken a = 0;
+    için x: d { a = a + f(x); }
+    ver a;
+}
+işlev panik201(d: Dizi<tam32>) -> tam32 {
+    ver yaz201(d, |x: tam32| { yaz_tam(x); ver 100 / x; });
+}

@@ -29,3 +29,12 @@ Yalnız çağrıların başı sayılınca 14/14 özel kopya çıktı. 8 KiB'de
 Koşullu eklemede tüm girdi kadar yer istemek boş çıktı için işe yaramadı.
 Yalnız büyürken ve döngü sonunda başlığa boyu yazmak kapasiteyi korudu.
 `test_secili` önizlemesi tam takımı seçiyor.
+
+## 4. Sıra ve panik
+
+02.10 · Taban ikilisi ve son kaynaktan tohumu kullanarak kurulan deneme
+ikilisine ayrı ayrı 100000 girdi verildi. İlk iki panikte sıfıra bölme,
+üçüncüde ikinci okumada `i=1, boyut=1` sınır iletisi ve SIGABRT.
+Yazdıran kapanışın izi tam `820`. ASan ve UBSan birlikte geçti.
+Kısaltma ve veri adresini değiştirme örnekleri ABI'den, büyütme ve sıradaki
+öğeyi değiştirme KEMGU'dan. Altı yanlış değer ve bir yanlış kapı yakalandı.
