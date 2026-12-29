@@ -68,6 +68,7 @@ işlev bc_alan(o: &değişken BicimOkuyucu,v: metin) -> sonuç<metin,metin> {
         115=>{eğer hassas<0 { s=tamam(v); sifir=yanlış; }}
         100=>{eğer hassas<0 { s=bc_tamsayi(v); }}
         102=>{eğer hassas<0 { hassas=6; } s=kayan_sabit(v,hassas);}
+        _=>{}
     }
     eşleş s {
         hata(e)=>{ver hata(e);}

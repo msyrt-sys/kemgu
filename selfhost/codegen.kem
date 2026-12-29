@@ -31322,7 +31322,7 @@ işlev kol_deseni(p: &değişken Ayr, kol: tam32) -> tam32 {
     eğer dizi_al(p.a_cs, kol) == 0 { ver 0 - 1; }
     ver dizi_al(p.cocuk, dizi_al(p.a_cb, kol));
 }
-// `eşleş`in sınadığı değer kapalı tipte mi (eksik kol M001)? Skaler `eşleş` eksik kalabilir.
+// `eşleş`in sınadığı değer kapalı tipte mi (eksik kol M001)? Tamsayı ayrıca sorulur (`m001_kontrol`); öteki skalerlerde eksik kalabilir.
 işlev esles_kapali_mi(p: &değişken Ayr, idx: tam32) -> mantıksal {
     değişken sk: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx));
     değişken st: metin = tam_soy(tam_ifade(p, sk));
@@ -31338,7 +31338,12 @@ işlev m001_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken ec: tam32 = dizi_al(p.a_cs, idx);
     eğer ec < 1 { ver 0; }
     eğer kollar_kapsar(p, idx, ec) { ver 0; }
-    eğer esles_kapali_mi(p, idx) { m001_yaz(p, idx); }
+    eğer esles_kapali_mi(p, idx) { ver m001_yaz(p, idx); }
+    // [D-1543] Tutmayan sayı sessizce atlanıyordu. Düşen yol gerçektir: lineerlik onu dal saymayı sürdürür (`esles_duser`).
+    eğer tamsayi_mi(tam_soy(tam_ifade(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))))) {
+        tani_ek(p, "Eşleşme her sayıyı karşılamıyor. Sona '_' kolu ekleyin.");
+        m001_yaz(p, idx);
+    }
     ver 0;
 }
 // ---- TC5b: lineer akış izleme yardımcıları ----
