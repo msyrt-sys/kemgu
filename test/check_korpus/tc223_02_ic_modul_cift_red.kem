@@ -1,0 +1,7 @@
+// [D-1505] İç modülün üyeleri arasında çift tanım T024.
+modül m {
+    genel işlev f() -> tam32 { ver 1; }
+    genel işlev f() -> tam32 { ver 2; }
+    modül i { sabit g: tam32 = 1; yapı g { a: tam32; } küresel değişken k: tam32 = 1; dışa işlev k() -> tam32 { ver 1; } }
+}
+işlev main() -> tam32 { ver 0; }

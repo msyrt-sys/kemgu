@@ -1,0 +1,2 @@
+genel işlev f() -> tam32 { ver 10; }
+genel işlev say() -> tam32 { ver 10; }

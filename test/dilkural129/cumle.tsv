@@ -228,6 +228,7 @@ DT-MOD-002.26	İç modülün alımı dışarıdan görünmez.	kabul	DT-MOD-002#4
 DT-MOD-002.27	Düz `kullan` iç modüle üye katmaz: `ic::ad` yolunu yalnız `genel kullan` açar.	ret	-	4fde44395ad0b90dd3642adeaa4f10c7c4735758069e6232ff6ac0e13c86796e
 DT-MOD-002.28	`kullan m::*` ile gelen işlev aynı adlı yerel işlevle çakışır (T024).	ret	check,dump	644fc4220d5033753a50aa1cd3b286da72908c633ace544a36acadf335e60c91
 DT-MOD-002.29	Giriş dosyası dışındaki iki modül birbirini içe aktarabilir.	çalışma sonucu	check,dump	3550ee2759c8ffbe690390ef643048bbf14a39931b0024af50554b40e21a15e5
+DT-MOD-002.30	İç modül, yüklenen aynı adlı dosya modülünden ayrıdır: `m::ad` iç modülün üyesidir.	kabul	-	2556c0d40e4995e89c085aefffc07b99285ac53ac8d68c5dab577d913a779c66
 DT-MOD-003.01	Seçili alımda ad doğrudan çağrılabilir.	kabul	DT-MOD-003#1	d80d88dde41a16911d248979a24e4007d1df578b255d408496eca1784c8c65b3
 DT-MOD-003.02	Modülün kendi içinde kullanılan özel işlev, nitelikli çağrıda da dışarıya kapalıdır.	ret	DT-MOD-003#2	dc00e8068e4d7d689eb5d22e3d2cdb6ed0316c2b433cff29c59cdb40debbe825
 DT-MOD-003.03	`genel kullan` için seçili liste veya yıldız gerekir.	ret	-	90d492e16fc21c6b70b68e8735e3b467670cdfc8f593b53f0de5c25655eca621

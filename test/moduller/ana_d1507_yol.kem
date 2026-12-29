@@ -1,0 +1,12 @@
+// [D-1507] Takma ad, iç modül ve göreli yolla yazılan özellik.
+kullan d1507_o olarak o;
+modül d {
+    modül i { özellik O { işlev v(&kendin) -> tam32 { ver 3; } } genel yapı K { genel x: tam32; } }
+    yapı P { a: tam32; }
+    uygula i::O için P {}
+    işlev c<T: i::O>(x: T) -> tam32 { ver x.v(); }
+    genel işlev al() -> tam32 { ver c(P { a: 1 }); }
+}
+uygula o::Boy için o::N { işlev boy(&kendin) -> tam32 { ver kendin.x; } }
+işlev oku<T: o::Boy>(x: T) -> tam32 { ver x.boy(); }
+işlev main() -> tam32 { değişken k = d::i::K { x: 9 }; ver oku(o::N { x: 30 }) + d::al() + k.x; }

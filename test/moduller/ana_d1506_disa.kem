@@ -1,0 +1,5 @@
+// [D-1506] `::*` açık üyeleri getirir; `dışa` üye de açıktır, yeniden yayımlanır da.
+kullan d1506_a::*;
+kullan d1506_b;
+kullan d1506_c;
+işlev main() -> tam32 { ver kare(5) + d1506_b::kare(4) + d1506_c::kare(1); }

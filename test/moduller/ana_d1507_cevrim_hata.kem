@@ -1,0 +1,3 @@
+// [D-1507] Birbirini yeniden yayımlayan modüllerin hiçbiri `f`yi tanımlamıyor (T002).
+kullan d1507_c::{f};
+işlev main() -> tam32 { ver f(); }

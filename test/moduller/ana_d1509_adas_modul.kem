@@ -1,0 +1,27 @@
+// [D-1509] İç modül, dolaylı yüklenen dosya modülünün adaşı: üyeleri karışmaz, sabiti dosyanınkine katlanmaz.
+kullan d1509_orta;
+kullan d1509_ic;
+modül komsu { genel işlev f() -> tam32 { ver d1509_kut::f(); } }
+modül d1509_kut {
+    genel sabit K: tam32 = 10;
+    genel yapı Y { genel b: tam64; genel a: tam32; }
+    genel çeşit C { A(tam32), B }
+    özellik O { işlev v(&kendin) -> tam32 { ver K; } }
+    uygula Y { işlev m(&kendin) -> tam32 { ver kendin.a + K; } }
+    uygula O için Y {}
+    genel işlev f() -> tam32 { ver K; }
+    genel işlev g<T>(x: T) -> T { ver x; }
+}
+işlev s<T: d1509_kut::O>(x: T) -> tam32 { ver x.v(); }
+işlev al(y: &d1509_kut::Y) -> tam32 { ver y.a; }
+işlev main() -> tam32 {
+    değişken y: d1509_kut::Y = d1509_kut::Y { b: 1, a: 2 };
+    değişken c: d1509_kut::C = d1509_kut::C::A(4);
+    değişken r = 0;
+    eşleş c { d1509_kut::C::A(n) => { r = n; } d1509_kut::C::B => {} }
+    eşleş y { d1509_kut::Y { b, a } => { r = r + a; } }
+    değişken fp: işlev() -> tam32 = d1509_kut::f;
+    değişken d1509_kut = 1;
+    r = r + d1509_kut + y.m() + s(y) + al(&y) + fp() + d1509_kut::g::<tam32>(3) + komsu::f() + d1509_kut::K;
+    ver r + d1509_orta::al() + d1509_ic::al() - 47;
+}

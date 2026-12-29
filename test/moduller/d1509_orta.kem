@@ -1,0 +1,2 @@
+kullan d1509_kut;
+genel işlev al() -> tam32 { değişken y: d1509_kut::Y = d1509_kut::Y { a: 1 }; ver d1509_kut::K + d1509_kut::f() + y.a; }

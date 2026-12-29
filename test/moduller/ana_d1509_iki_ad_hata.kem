@@ -1,0 +1,5 @@
+// [D-1509] Adaş iç modülün adı içteki bir modülde de geçiyorsa ayrı ad verilmez; ortak üye sessizce karışmaz, T046.
+kullan d1509_orta;
+modül q { modül d1509_kut { genel sabit K: tam32 = 3; } genel işlev f() -> tam32 { ver d1509_kut::K; } }
+modül d1509_kut { genel sabit K: tam32 = 10; }
+işlev main() -> tam32 { ver d1509_kut::K + q::f() + d1509_orta::al(); }
