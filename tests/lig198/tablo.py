@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 import subprocess as sp
+from statistics import median
 import sys
 
 from lig import IS, KOK, oku, yaz
@@ -42,20 +43,63 @@ def kapsam(ad,tur):
 
 
 def neden(ad):
-    mod=ad.split('.')[0]
+    mod,fn=ad.split('.')
+    kem,c,tur,_=IS[ad]
+    if 'sifre_sifir32'==fn:
+        return 'Kitaplık dört sözcük ekliyor, C aynı tamponu memset ile dolduruyor'
+    if 'sifre_baytlara'==fn:
+        return 'Kitaplık kaydırarak ayırıyor, küçük sonlu C doğrudan memcpy kullanıyor'
     if mod.startswith('kripto/'):
-        return 'Kitaplık, uyum.h sağlayıcısı ile sabitsüre dizilerinin blok ve dönüşüm maliyeti'
-    if mod=='regex' and ad!=OZEL:
-        return 'Kitaplık, sabit C deseni karşısında genel ayrıştırıcı ve komut dizileri'
+        return 'Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor'
+    if ad==OZEL:
+        return 'Derleyici, dört denetimli vektör yükü ve yatay toplam, C metin.h içinde doğrudan yüklüyor'
+    if ad=='regex.derle':
+        return 'Kitaplık komut ve iki bağımsız argüman dizisi kuruyor, C düz deseni tek arabelleğe açıyor'
+    if mod=='regex':
+        if fn=='grup_metin':
+            return 'Kitaplık grup aralığını ve metin kesimini denetliyor (C198-002)'
+        return 'Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor'
     if mod in ('dosya','ag'):
-        return 'Çalışma zamanı, tutamaç işlemleri ve geçici aktarım tamponları'
-    if ad in ('dizi.harita','dizi.harita_yerinde_tam','dizi.katla_sag','dizi.filtre') or 'indirgeme' in ad or 'uygun' in ad or ad.startswith(('dizi.say','dizi.bir_mu','dizi.tum_mu')):
-        return 'Derleyici, geri çağrı ve dizi döngüsü (C198-001)'
-    if mod in ('metin','json') or ad==OZEL:
-        return 'Metin taraması, dönüşüm ve tahsis ayrımı için C198-002'
-    if IS[ad][2]=='d':
-        return 'Derleyici, öğe başına kapasite ve uzunluk denetimi (C198-003)'
-    return 'Kitaplık, isler.py içindeki aynı adlı C döngüsüyle karşılaştırıldı'
+        if fn in ('uzanti','yol_birlestir'):
+            return 'Kitaplık yol parçalarını metin yerleşikleriyle işliyor, C doğrudan bayt arıyor veya kopyalıyor'
+        return 'Çalışma zamanı tutamaçları ve aktarım tamponları var, bu süreye sistem çağrısı da dahil'
+    if '|' in kem:
+        return 'Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)'
+    if mod=='metin':
+        if fn in ('bos_mu','dolu_mu','sarmala','uzunluk'):
+            return 'Çalışma zamanında ayrı yerleşik çağrısı var, C doğrudan ilk baytı veya strlen kullanıyor'
+        if fn in ('kes','on_ek_kaldir','son_ek_kaldir','kes_arasi','basharf_buyut'):
+            return 'Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)'
+        if fn in ('birlestir','birlestir_uc','birlestir_liste','tekrarla','doldur_sol','doldur_sag'):
+            return 'Kitaplık parçaları art arda işliyor, C bir() ile tek sonuç ayırıyor'
+        if 'kdl_metin_' in c:
+            return 'Aynı çalışma zamanı işlevini sarmalayan iki yol ölçüldü, küçük farkın nedeni ayrışmadı'
+        if 'str' in c and 'chr' in c:
+            return 'Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor'
+        return 'Kitaplık metin yerleşiklerini çağırıyor, isler.py içindeki C doğrudan baytlar üzerinde çalışıyor'
+    if mod=='json':
+        if fn=='json_alan':
+            return 'Kitaplık çeşit ve alan dizilerini açıyor, C tek anahtar üzerinde strcmp çağırıyor'
+        return 'Kitaplık metin_baytlari ve metin_baytlardan ile kopyalıyor, C denetlerken çıktıyı yazıyor'
+    if mod=='matris':
+        return 'Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor'
+    if mod=='obek':
+        return 'Kitaplık yığın düzenini denetimli dizi erişimleriyle kuruyor, C ele() doğrudan indisliyor'
+    if mod=='tablo':
+        return 'Kitaplık sondalama boyunca dizi sınırlarını denetliyor, C işaretçi üzerinden geziyor'
+    if mod=='rastgele':
+        return 'Kitaplıkta ardışık üreteç adımları ve dizi erişimleri var, C aynı adımı döngü içinde hesaplıyor'
+    if fn.endswith('en_sik') or fn.endswith('medyan') or 'sirala' in fn:
+        return 'Kitaplık sıralı dizi yardımcılarını çağırıyor, C qsort kullanıyor'
+    if 'varyans' in fn or 'sapma' in fn:
+        return 'Kitaplık kare toplamını iki yarıda tutuyor, C doğrudan __int128 topluyor'
+    if mod=='temel/matematik':
+        return 'Kitaplık denetimli sayı yardımcılarını çağırıyor, C obeb döngüsünü doğrudan kuruyor'
+    if 'memcmp' in c or 'memcpy' in c:
+        return 'Derleyici denetimli dizi döngüsü üretiyor, C blok işlemi kullanıyor'
+    if tur=='d':
+        return 'Kitaplık başlık ve kapasiteyi ayrı çağrılarla kurup öğe ekliyor (C198-003)'
+    return 'Derleyici indis sınırı denetimli okuma üretiyor, C deney boyunu kullanarak doğrudan okuyor'
 
 
 def olcum(veri):
@@ -103,8 +147,17 @@ def tablo(veri):
     return '\n'.join(satir)+'\n'
 
 
+def ortanca(turlar):
+    if not turlar or any(t.keys()!=turlar[0].keys() for t in turlar):
+        raise ValueError('Tur kapsamları farklı')
+    return {k:[median(t[k][i] for t in turlar) for i in range(3)] for k in turlar[0]}
+
+
 if __name__=='__main__':
-    ham=sp.check_output([sys.executable,'-B',KOK/'lig.py','--eski'],encoding='utf-8')
-    s=tablo(olcum(ham))
+    turlar=[]
+    for _ in range(3):
+        ham=sp.check_output([sys.executable,'-B',KOK/'lig.py','--eski'],encoding='utf-8')
+        turlar.append(olcum(ham))
+    s=tablo(ortanca(turlar))
     yaz(LIG,s)
     print(LIG,len(IS),'iş',len(s.splitlines())-1,'satır')
