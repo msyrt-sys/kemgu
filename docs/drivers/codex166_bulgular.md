@@ -13,6 +13,12 @@ Taban `0f17d52e8`. [51 yolun işlevleri ve durum alanları](codex166_yollar.tsv)
 | C166-005 | Küçük kayıt kip 11 ile önce eski dosyayı kesiyor. Büyük kayıtta yazma akışı tüm içerik hazır olunca yayımlanıyor. | Kusur. İlk yazma reddedildiğinde kirli tampon yerinde kalsa da özgün dosya kaybolabilir. `ksv_dosya_ac` içindeki KSV_KES dalı bunu yazmadan önce yapıyor. |
 | C166-006 | Güç menüsündeki yeniden başlatma ve uyku doğrudan çıkabiliyor. Seri kabuk isteği de durumun 8 bitini görünce çıkıyor. | Kusur. Oturum kaydı belge baytlarını içermediğinden kirli belge korunmalı. Fiziksel güç ilkesi ayrı bir ayardır. |
 
+### Sınırlar ve kullanıcıya etkisi
+
+- C166-006 için seri kabuğun `ks_masa_kapat` alanı süreç bitene kadar açık kalıyor. [Kabukta](../../test/ornekler/kem_os_x86_kabuk.kem) ardışık iki isteği ayıran bir sayaç yok. İlk istek onay açar. H sonrasında aynı istek yinelenmez. Kullanıcı çıkışı Esc, menü veya masaüstündeki Terminal ile yeniden başlatır. Çekirdeğe dokunulmadı.
+- [Kullanıcı kılavuzu](../../belgeler/kullanici/README.md) dosya panosunu, güncel menü adını ve bu dalganın onay davranışını anlatıyor. Üretilen kısayol tablosundaki eski F5 ve Kapat açıklamalarının kaynağı bu dalganın kapsamı dışında.
+- C166-005 için ilk yazıda döndürülen hata ile gerçek FAT alan yetersizliği ayrı sınandı. İkincisinde 32 kümelik özgün dosyanın 33 kümelik yeni içeriğine 16 boş küme yetmedi. İki girişte de özgün baytlar ve henüz kaydedilmemiş düzenleme korundu.
+
 ## H6.2 · Ortak durum ve bilinçli ayrımlar
 
 | İş | Karşılaştırma ve kanıt |
