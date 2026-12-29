@@ -452,7 +452,7 @@ void kdl_yaz_bayt(int32_t b) {
 
 /* ondalik_bicimle: float lexeme'i ('_' ayraçlı) C parser gibi strtod + "%g"
  * ile biçimle (self-host parser KESIRLI dump'ı ast_duz_yaz ile birebir). */
-const char *kdl_ondalik_bicimle(const char *lex) {
+static const char *ondalik_bicimle_b(KdlBolge *b, const char *lex) {
     if (!lex) return "0";
     /* [D-633] Tampon LEXEME boyunda: eskiden sabit 64 bayt + `j < 63` kirpmasi
      * uzun literalin USSUNU dusuruyordu (`1.000...0e10` -> 1.0; C ayristiricisiyla
@@ -467,8 +467,7 @@ const char *kdl_ondalik_bicimle(const char *lex) {
     buf[j] = '\0';
     double d = strtod(buf, NULL);
     free(buf);
-    char *out = (char *)kdl_sizan_al(64);  /* V2-F4.1: sızan → bölge */
-    if (!out) return "0";
+    char *out = (char *)kdl_bolge_ayir(b, 64);
     /* [D-457] "%g" ALTI anlamli basamak verir -> self-host, kesirli LEXEME'i
      * `3.14159265358979` -> `3.14159` yapiyordu; bu deger hem `--ast` dokumune
      * hem LLVM IR'ina gidiyor, yani DERLEME ZAMANINDA SESSIZ VERI KAYBIYDI.
@@ -482,6 +481,8 @@ const char *kdl_ondalik_bicimle(const char *lex) {
     }
     return out;
 }
+const char *kdl_ondalik_bicimle(const char *lex) { return ondalik_bicimle_b(kdl_global_bolge_al(), lex); }
+const char *kdl_ondalik_bicimle_r(KdlBolge *rho, const char *lex) { return ondalik_bicimle_b(rho ? rho : kdl_global_bolge_al(), lex); }
 
 void kdl_yaz_karakter(int32_t cp) {
     unsigned char buf[4];
