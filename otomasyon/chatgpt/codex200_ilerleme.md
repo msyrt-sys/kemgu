@@ -52,3 +52,10 @@ sunum atlanıyor. KVM 2 276 → 1 784 ns, PC 33 241 → 24 406 komut.
 Dalga 179'un 2 048 olayında bütün pikseller eşit. Bozmalar 55 ve 56
 ile reddedildi. İlk son-piksel örneği tek renk etiketine denk gelip
 sonraki olayda 12 verdi. Önce renkli yuva kurulunca tam o adımda 56 verdi.
+
+02.02. İlk hiz176 denemesi gerçek modül sınırında T045 verdi. Özel
+Yuzey alanları yerine yüzeyin açık satır API'si kullanıldı. İki mimaride
+tam masaüstü ve ölçüm ELF'leri derlendi. Ölçüm programı da artık üretim
+modülünü içe aktarıyor. 256 sınır durumu, 2 048 olay ve beş bozma yeniden
+geçti. Eski masaüstünü aynı koşullarda ölçmek için --taban seçeneği,
+sıfır, tavan ve her bozuk özet için ayrı ret sınamaları eklendi.

@@ -62,9 +62,9 @@ işlev term_glif(f: tam32,kod: tam32) -> tam32 { ver -1; }
 işlev ozet200(ad: metin,c: Yuzey) {
     değişken v: tam64=1;
     değişken j: tam32=0;
-    iken j<c.yuk {
+    iken j<64 {
         değişken i: tam32=0;
-        iken i<c.gen {
+        iken i<128 {
             v=(v*257+(yuzey_oku(c,i,j) olarak tam64))&2147483647; i=i+1;
         }
         j=j+1;

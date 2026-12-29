@@ -1452,13 +1452,17 @@ işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 
 çıplak işlev masa_kopyala(d: Yuzey,x: tam32,y: tam32,k: Yuzey,sx: tam32,sy: tam32,g: tam32,h: tam32) {
     değişken yaz: tam64=yuzey_alan_adresi(d,x,y,g,h);
     değişken oku: tam64=yuzey_alan_adresi(k,sx,sy,g,h);
-    eğer yaz==0 veya oku==0 veya ((yaz|oku)&7)!=0 veya ((g|d.adim|k.adim)&1)!=0 veya
-        (d.adres==k.adres ve y==sy ve x>sx) {
+    değişken a: tam64=0;
+    değişken b: tam64=0;
+    eğer h>1 {
+        a=yuzey_satir(d,1)-yuzey_satir(d,0);
+        b=yuzey_satir(k,1)-yuzey_satir(k,0);
+    }
+    eğer yaz==0 veya oku==0 veya ((yaz|oku|a|b)&7)!=0 veya (g&1)!=0 veya
+        (y==sy ve yaz>oku ve yaz-oku<(g olarak tam64)*4) {
         yuzey_kopyala(d,x,y,k,sx,sy,g,h);
         ver;
     }
-    değişken a: tam64=(d.adim olarak tam64)*4;
-    değişken b: tam64=(k.adim olarak tam64)*4;
     eğer y>sy {
         yaz=yaz+((h-1) olarak tam64)*a;
         oku=oku+((h-1) olarak tam64)*b;
@@ -1481,7 +1485,9 @@ işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 
 // Çift pikseli dört kez yaz. Artan tek pikseli genel yol taşısın.
 çıplak işlev masa_doldur(c: Yuzey,x: tam32,y: tam32,g: tam32,h: tam32,renk: tam32) {
     değişken p: tam64=yuzey_alan_adresi(c,x,y,g,h);
-    eğer p==0 veya (p&7)!=0 veya (c.adim&1)!=0 veya g<8 {
+    değişken adim: tam64=0;
+    eğer h>1 { adim=yuzey_satir(c,1)-yuzey_satir(c,0); }
+    eğer p==0 veya ((p|adim)&7)!=0 veya g<8 {
         yuzey_doldur(c,x,y,g,h,renk);
         ver;
     }
@@ -1498,7 +1504,7 @@ işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 
         }
         iken i<n { term_sayi_koy(p,i,v); i=i+1; }
         eğer (g&1)!=0 { yuzey_yaz(c,x+g-1,y+j,renk); }
-        p=p+(c.adim olarak tam64)*4; j=j+1;
+        p=p+adim; j=j+1;
     }
 }
 çıplak işlev masa_satir_doldur(taban: tam64, sol: tam32, sag: tam32, renk: tam32) -> tam32 {
@@ -1632,7 +1638,8 @@ sabit MASA_GLIF_EK: tam64=272;
 işlev masa_yazi_ciz(yazi: Yuzey,gen: tam32,s: metin,on: tam64,arka: tam64) -> tam32 {
     değişken ic: MasaIcerik=masa_fontu();
     değişken ilk: tam64=yuzey_alan_adresi(yazi,0,0,gen,16);
-    değişken hizli: mantıksal=ilk!=0 ve (ilk&7)==0 ve (yazi.adim&1)==0;
+    değişken adim: tam64=yuzey_satir(yazi,1)-yuzey_satir(yazi,0);
+    değişken hizli: mantıksal=ilk!=0 ve ((ilk|adim)&7)==0;
     değişken tablo: tam64=0;
     eğer hizli { tablo=masa_glif_tablosu(ic.glifler,on,arka); }
     değişken n: tam32=metin_uzunluk(s);
@@ -1669,7 +1676,7 @@ işlev masa_yazi_ciz(yazi: Yuzey,gen: tam32,s: metin,on: tam64,arka: tam64) -> t
                 term_sayi_koy(p,1,sis_alan(tablo,sol+1));
                 term_sayi_koy(p,2,sis_alan(tablo,sag));
                 term_sayi_koy(p,3,sis_alan(tablo,sag+1));
-                p=p+(yazi.adim olarak tam64)*4;
+                p=p+adim;
                 j=j+1;
             }
         }

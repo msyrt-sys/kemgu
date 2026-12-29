@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from imaj197 import bagla
-from olc200 import IS, MASA, YUZ, arm_olc, denetle, elfler, kaynak, oku, pc_olc
+from olc200 import IS, MASA, arm_olc, denetle, elfler, kaynak, oku, pc_olc
 
 # Üç açılış ve kesme payı. Saat hızına veya konak yüküne eşik koyma.
 TAVAN = {
@@ -22,12 +22,30 @@ def sinir(ad, sayi):
         assert 0 < sayi[k] < t, (ad, k, sayi[k], t)
 
 
+def bozmalari_dene(ad, sayi, v):
+    # Tam tavana değen, sıfırlanan bir pencere geçemez.
+    for k, t in zip(IS, TAVAN[ad], strict=True):
+        for deger in (0, t):
+            try:
+                sinir(ad, dict(sayi, **{k: deger}))
+            except AssertionError:
+                continue
+            raise AssertionError((ad, k, deger))
+    for i in range(1, 5):
+        k = f'resim{i}'
+        try:
+            denetle(dict(v, **{k: v[k] ^ 1}))
+        except AssertionError:
+            continue
+        raise AssertionError((ad, k))
+
+
 def dene(ad):
     bas = monotonic()
     with TemporaryDirectory(dir='build', prefix='k200-') as td:
         w = Path(td).resolve()
         arm = ad == 'arm'
-        s = kaynak(arm, oku(MASA), oku(YUZ))
+        s = kaynak(arm, oku(MASA))
         elf = elfler(w, arm, s)
         if arm:
             v, sayi, _ = arm_olc(w/'q', elf, None, Path('build/kem_os.img'), True)
@@ -37,6 +55,7 @@ def dene(ad):
             assert 100000000 < ilk < 2000000000, ilk
         denetle(v)
         sinir(ad, sayi)
+        bozmalari_dene(ad, sayi, v)
         print('CEKIRDEK200 OK', ad, len(sayi), 'pencere, 4 ekran', round(monotonic()-bas, 2), 'sn')
 
 

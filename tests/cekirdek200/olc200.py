@@ -40,17 +40,24 @@ def font():
     return {ord(c)*16+j: veri[off+kod[ord(c)]*16+j] for c in 'KEMGU' for j in range(16)}
 
 
-def kaynak(arm, masa, yuz):
+def kaynak(arm, masa, taban=False):
     eski = oku(olc.KOK/'is.kem.in')
     s = ''.join(govde(eski, ad) for ad in ('bildir', 'bekle186', 'boru186'))
-    s += yuz.replace('genel ', '')+'\n'
-    for ad in ('MASA_IZ_BAS', 'MASA_GLIF_EK'):
-        s += next(l for l in masa.splitlines() if l.startswith('sabit '+ad+':'))+'\n'
-    s += ''.join(govde(masa, ad) for ad in ('term_sayi_koy', 'masa_iz_boy', 'masa_iz_sil',
-                                             'masa_iz_kare', 'masa_kopyala', 'masa_doldur', 'masa_glif_tablosu', 'masa_yazi_ciz'))
+    s += next(l for l in masa.splitlines() if l.startswith('kullan drivers::ekran::yuzey::'))+'\n'
+    s += next(l for l in masa.splitlines() if l.startswith('sabit MASA_IZ_BAS:'))+'\n'
+    yuk = oku(D/'yuk.kem.in')
+    adlar = ['term_sayi_koy', 'masa_iz_boy', 'masa_iz_sil', 'masa_iz_kare']
+    if taban:
+        # Adresleri sabit tut. Eski glif çizimi ön eki kullanmaz.
+        yuk = yuk.replace('MASA_GLIF_EK', '272').replace('masa_kopyala(', 'yuzey_kopyala(')
+        yuk = yuk.replace('masa_doldur(', 'yuzey_doldur(')
+    else:
+        s += next(l for l in masa.splitlines() if l.startswith('sabit MASA_GLIF_EK:'))+'\n'
+        adlar += ['masa_kopyala', 'masa_doldur', 'masa_glif_tablosu']
+    s += ''.join(govde(masa, ad) for ad in [*adlar, 'masa_yazi_ciz'])
     s += 'işlev font_yukle200(g: tam64) {\n'
     s += ''.join(f'    sis_bayt_koy(g+{i},{b});\n' for i, b in font().items())+'}\n'
-    s += oku(D/'yuk.kem.in')
+    s += yuk
     if arm:
         saat = olc.parca('runtime/kullanici/arm64/parcalar/masaustu.kem', 'masa_profil_saat')
         saat += olc.parca('runtime/mimari/arm64/kem_gic_hw.kem', 'kz_cntfrq')
@@ -201,7 +208,13 @@ def main():
     p.add_argument('--kip', default='linux,arm,pc')
     p.add_argument('--tsv', type=Path)
     p.add_argument('--dokum', type=Path)
+    p.add_argument('--taban', action='store_true', help='2253ceebc masaüstü, ARM için --imaj ile eski çekirdek gerekir')
     a = p.parse_args()
+    masa = oku(MASA)
+    if a.taban:
+        if 'arm' in a.kip and a.imaj == Path('build/kem_os.img'):
+            p.error('Taban ARM imajının yolunu verin')
+        masa = subprocess.check_output(['git', 'show', f'2253ceebc:{MASA}'], encoding='utf-8')
     assert a.tur > 0
     with TemporaryDirectory(dir='build', prefix='c200-') as td:
         w = Path(td).resolve()
@@ -212,7 +225,7 @@ def main():
             grup[ad] = []
             arm = ad == 'arm'
             if ad != 'linux':
-                elf = elfler(w, arm, kaynak(arm, oku(MASA), oku(YUZ)))
+                elf = elfler(w, arm, kaynak(arm, masa, a.taban))
                 if a.dokum:
                     with (a.dokum/(ad+'.asm')).open('wb') as f:
                         subprocess.run(['llvm-objdump', '-d', w/'is.elf'], stdout=f, check=True)

@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import asama
 from boz import degistir
 from kapali import simge
-from olc200 import MASA, YUZ, arm_olc, denetle, elfler, kaynak, oku
+from olc200 import MASA, arm_olc, denetle, elfler, kaynak, oku
 from smp_kahin import sayac
 
 # Dalga 197 bağlayıcısı yedi QMP simgesini dışa açar. Üretim ABI'si ve
@@ -34,7 +34,7 @@ def olc(w):
     with patch.object(asama, 'isaretle', isaretle):
         asama.derle(w, '')
     imaj = w/'kem_os.img'
-    s = kaynak(True, oku(MASA), oku(YUZ))
+    s = kaynak(True, oku(MASA))
     for i, ad in enumerate(('boru186', 'cift200'), 1):
         j = s.index('işlev '+ad+'(')
         k = s.index('bas=masa_profil_saat();', j)
