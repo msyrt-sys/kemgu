@@ -13,7 +13,7 @@ from dalga31_arm_kullanici_kahin import kayit, parola_yurut
 from dalga43_arm import EK, tus, piksel_kahini
 from masa_eslik import kilit_kontrol, arama_kontrol
 from masa_ozet import arm_hazir
-from masa_temel import duvar_ornekleri, resim_denetle, yazi_denetle, ODAK
+from masa_temel import duvar_ornekleri, resim_denetle, rgb, yazi_denetle
 
 
 def kos(w, imaj=None, *, dongu=None):
@@ -34,7 +34,7 @@ def kos(w, imaj=None, *, dongu=None):
 
         def baslik(x, y, ad):
             hucre(x, y, ad, arka=gorunum139.PNC_ODAK)
-            yazi_denetle(kare()[2], x, y, ad, ODAK)
+            yazi_denetle(kare()[2], x, y, ad, rgb(gorunum139.PNC_ODAK))
 
         def yaz(s, gizli=False):
             for i, harf in enumerate(s, 1):
