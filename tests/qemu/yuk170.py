@@ -9,8 +9,15 @@ from surec_elf import CODEGEN, derle
 def yerel_yuk(w):
     # Ürün ELF'inde yerel ve surekli aynı argümanı kullanır.
     elf = w/'pay170.elf'
-    derle(CODEGEN, Path('tests/qemu/yuk170/hesap.kem'), elf)
+    derle(CODEGEN, Path('tests/qemu/uygulama/hesap.kem'), elf)
     return {elf.name: elf.read_bytes()}
+
+
+def uyuyan(w):
+    # Uyku durumunu gözleyen ps, top ve sinyal denetimleri bitene kadar yaşar.
+    return olcum_elfi(w, 'surecden', [
+        ('ver sis_uyu(60000);', 'iken doğru { eğer sis_uyu(60000)!=0 { ver 1; } }'),
+    ])
 
 
 def dilim_bekle(c, pid, alt):

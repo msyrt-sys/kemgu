@@ -1,6 +1,7 @@
 """Kaynak ömrü: bırakılan yuva, ön plan kimliği, bekleme sınırı ve bitmiş çocuğun kaynakları."""
 
 import re
+import struct
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -55,9 +56,14 @@ def x86(w, cpu, secili, hatalar):
                     # İki boru aşaması ve altı iş sekiz yuvayı doldurur.
                     for i in range(6):
                         n = len(c.output())
-                        c.input(f"calistir {yol} uyu 60000 &")
+                        c.input(f"calistir {yol} yer-tut &")
                         bekle("arka plan işi", lambda: c.output()[n:], lambda s: s.endswith(b"KABUK_HAZIR\n"),
                               sure=30, surec=p)
+                    # Altı işi gerçekten canlı görmeden boru sonucunu kabul etme.
+                    def yer_tutanlar():
+                        ham = c.mem(c.symbols["kdl_dilim_tablo"], 8*272)
+                        return {r[21] for r in struct.iter_unpack("<34Q", ham) if r[20] == 5}
+                    bekle("altı uyuyan iş", yer_tutanlar, lambda pids: len(pids) == 6, surec=p)
                     once = len(c.output())
                     c.input(f"{yol} doldur | {yol} cik 37")
                 else:

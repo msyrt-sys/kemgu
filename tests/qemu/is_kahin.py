@@ -13,12 +13,13 @@ from dalga32_zaman_kahin import zaman_kos
 from duzenle_kahin import yaz
 from psf_kahin import kabuk_goruntu, karsilastir, screendump
 from surec_imaj import imajlar
-from yuk170 import yerel_yuk
+from yuk170 import uyuyan, yerel_yuk
 
 
 def kos(w):
     uygulamalar = {ad: (w / 'kullanici' / ad).read_bytes()
-                   for ad in ('isden.elf', 'hesap.elf', 'sinyal.elf', 'surecden.elf')}
+                   for ad in ('isden.elf', 'hesap.elf', 'sinyal.elf')}
+    uygulamalar['surecden.elf'] = uyuyan(w)
     usb, nvme, sata = imajlar(w, uygulamalar | yerel_yuk(w))
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as ayir:
         ayir.bind(('127.0.0.1',0))

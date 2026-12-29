@@ -1,0 +1,6 @@
+// İzleyicide sonlandırma ya da terminalde Ctrl+C gelene kadar çalışır.
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
+    kag_satir("Gorev yuku hazir");
+    iken doğru { sis_tik(); }
+    ver 0;
+}

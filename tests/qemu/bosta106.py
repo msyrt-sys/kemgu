@@ -8,7 +8,6 @@ import socket
 import struct
 import sys
 from tempfile import TemporaryDirectory
-from time import sleep
 
 from arm_kabuk_parite import ISTEM
 from arm_ramfb_kahin import kabuk_ac
@@ -55,9 +54,17 @@ class Sayaclar:
         bekle(f'{n} tık', lambda: sayac(self.q, self.w, self.sim['kem_tik']) >= a.tik+n, sure=60, surec=self.p)
         return a, self.oku()
 
+    def uyku_bekle(self, ad):
+        # Başka hatlar da uyandırabilir. Her girdi için yeni bir uykuya
+        # giriş bekle, sınanan hattın sayacını başarı koşuluna katma.
+        def oku():
+            return sayac(self.q, self.w, self.tablo+8)
+        ilk = oku()
+        bekle(ad+' uykuya giriş', oku, lambda n: n > ilk, surec=self.p, aralik=.002)
+
     def bosta(self, ad):
         # Tık 100 Hz'dir. Uyuyan döngü tık başına bir tur atar, uyumayan binlerce.
-        sleep(.3)
+        self.uyku_bekle(ad)
         a, b = self.arada(100)
         tik = b.tik-a.tik
         tur, uyku, ap = b.tur-a.tur, b.uyku-a.uyku, [y-x for x, y in zip(a.ap, b.ap)]
@@ -69,9 +76,9 @@ class Sayaclar:
     def uyandirir(self, ad, tur, olay, n=20):
         a = self.oku()
         for i in range(n):
-            sleep(.05)
+            self.uyku_bekle(ad)
             olay(i)
-        sleep(.05)
+        self.uyku_bekle(ad)
         b = self.oku()
         fark = sum(b.hat.get(tur, [0]))-sum(a.hat.get(tur, [0]))
         print(f'{ad}: {n} olayda {fark} kesmeyle uyanma', flush=True)
@@ -143,8 +150,10 @@ def kos(w, img, derleyici, cekirdek, hiz, gic):
         a, b = o.arada(50)
         print(f'hesap: {b.tik-a.tik} tıkta {b.tur-a.tur} tur, {b.uyku-a.uyku} uyku', flush=True)
         assert b.tur > a.tur and b.uyku == a.uyku, ('iş varken uyudu', b.uyku-a.uyku)
-        s.bekle(ISTEM, sure=60)
-        s.komut('sonuc', b'0\n')
+        # Ölçümü bitiren konaktır. Erken çıkış ya da kaybolan Ctrl+C kabul edilmez.
+        s.yaz(b'\x03')
+        s.bekle(b'^C\n'+ISTEM, sure=60)
+        s.komut('sonuc', b'143\n')
 
         # PID sırayla her işlemciye düşer. Boştaki AP işi beklemeden almalı.
         for _ in range(cekirdek):

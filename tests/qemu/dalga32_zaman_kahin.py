@@ -8,6 +8,7 @@ import sys
 from dalga12_kahin import boot, wait_for
 from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
+from yuk170 import uyuyan
 
 
 def zaman_kos(c):
@@ -70,12 +71,9 @@ def zaman_kos(c):
 def kos(w):
     from boru_kahin import BoruConsole
 
-    derleyici=Path(CODEGEN)
-    uygulamalar={}
-    for ad in ('hesap','surecden'):
-        elf=w/f'{ad}.elf'
-        derle(derleyici,Path(f'test/kullanici/{ad}.kem'),elf)
-        uygulamalar[elf.name]=elf.read_bytes()
+    elf=w/'hesap.elf'
+    derle(CODEGEN,Path('test/kullanici/hesap.kem'),elf)
+    uygulamalar={elf.name:elf.read_bytes(), 'surecden.elf':uyuyan(w)}
     usb,nvme,sata=imajlar(w,uygulamalar)
     with boot(w,usb[0],nvme,sata,ag_aygitlari=('-nic','none')) as (q,p,seri):
         c=BoruConsole(w,q,p,seri)
