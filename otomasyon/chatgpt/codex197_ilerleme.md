@@ -97,3 +97,26 @@ Yeni 3 çift önceki PC sürelerini güncelledi. 1 MiB ilk 580303533 →
 toplam 79736 ns. Son calistir_onbellek197 hazır çekirdeklerle 44 sn,
 onbellek197_kenar 24 sn. Üretim derlemesi ve 2 mimarinin 16'şar
 tekil bozması geçti. Derleyici kusuru saptanmadı.
+
+## Kapanış
+
+01.26–01.28. tools/sabotaj/denetle.py --yaz ve uretilenler_yenile
+birer kez çalıştı. Yalnız codex158_envanter.tsv ve KAPI_YUZEY_HARITASI.md
+değişti. Son denetimde 65 türev güncel. Sabotaj158 856 kayıt, 131
+çözülemeyen kalıp, 0 hata. Geniş koşum kaydı olmadığından yerleşim
+doğrulanmadı uyarısı var. Bütçedeki 58 koşucu sınamasının biri
+shellcheck kurulu olmadığı için atlandı. Ağdan indirme yapılmadı.
+
+- Geçti — calistir_kem_os_arm, calistir_onbellek193,
+  calistir_onbellek197, onbellek197_kenar, calistir_hizos186,
+  calistir_hiz176, calistir_onarim181, _dalga49-arm-fs.
+- Geçti — calistir_bm_x86_kabuk (son tekrar 15 açılış),
+  calistir_bm_x86_uefi_kabuk, calistir_bm_x86_kabuk14,
+  calistir_bm_x86_dosyalar, calistir_bm_x86_smp_surec_dosyalar,
+  calistir_bm_x86_v1_kesinti, calistir_x86_bolum_kesinti.
+- Geçti — calistir_sabotaj158, calistir_kapi_kayit, calistir_kapi178,
+  calistir_kapi_kapsam, calistir_kapi_butcesi, calistir_uretilenler,
+  calistir_belge_baglari, calistir_belge154, calistir_tarif_tasinabilir,
+  lint ve calistir_chatgpt_kopru (kart ve 322 sınama).
+- ecf9e3cc4 tabanına göre 26 izinli dosya. git diff --check temiz.
+  Teslim takımı ve birleştirme entegrasyona bırakıldı.
