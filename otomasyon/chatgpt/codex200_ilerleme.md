@@ -96,3 +96,38 @@ Boru akışında Linux zamanı oynadığı için KVM önce/sonra kullanıldı
 ARM önkoşulunun RAM ≤1 GiB koşullu üst bellek notu ve [34] durum
 satırı dörder kez çıktı. Ölçüm yükü atlanmadı. hiz176 düzeltmeden sonra
 33 sn, dört sabit SHA-256 ve Ctrl+C ile geçti.
+
+## Kapanış denetimleri
+
+02.17. hiz179 (68 sn) ve arm_fd (26 sn) geçti. Gerçek PC masaüstü için
+173 sayacı ayrıca 1 109 317 284 komutun %82,74'ünü OVMF ve EFI'de gördü.
+Belge denetimi önce dalga raporlarını envantere koyduğum için reddetti.
+Araç yalnız kök ve belgeler/ altındaki Markdown dosyalarını envantere
+alıyor. Bu sınıfta yeni belge yok, 186 ve 197 gibi başlık korundu.
+
+Kök make ile -j1, sürücü alt hedeflerinde -f Makefile -f tests/drivers/Makefile.drivers.
+ARM imajı hazırken bağımlı kapılarda D84_ARM_HAZIR=1. Tam kapanış
+ölçümünde calistir_cekirdek200 bu bayrak olmadan çalıştırıldı.
+
+| Kapı | Saniye | Sonuç |
+|---|---:|---|
+| calistir_kem_os_arm | — | 42 işaret ve KEMGU KEM-OS OK |
+| calistir_hizos186 | 5 | geçti |
+| calistir_onbellek197 | 44 | geçti |
+| calistir_sabotaj158 | 2 | 870 kayıt, 145 çözülemedi, 0 hata |
+| calistir_kapi_kayit | 2 | geçti |
+| calistir_kapi178 | 3 | geçti |
+| calistir_kapi_kapsam | 1 | geçti |
+| calistir_kapi_butcesi | 4 | geçti, 58 koşucu testinden shellcheck gerektiren biri atlandı |
+| calistir_uretilenler | 8 | 65 dosya güncel |
+| calistir_kapi_secici | 9 | geçti |
+| calistir_belge_baglari | 2 | geçti |
+| calistir_belge154 | 4 | geçti |
+| calistir_tarif_tasinabilir | <1 | geçti |
+| lint | 9 | uyarısız geçti |
+
+Geniş koşum kaydı olmadığından sabotaj158 yaş ve yerleşimi doğrulamadı.
+14 yeni dolaylı adayda statik çözümleme hedef sayısını çıkaramadı.
+Kaynak bozmaları geçici dosyalarda derlenip beklenen çıkışlarla sınandı.
+Üretilen ortak tablolar yalnız python3 -B tools/sabotaj/denetle.py --yaz
+ve make -j1 uretilenler_yenile ile yenilendi.

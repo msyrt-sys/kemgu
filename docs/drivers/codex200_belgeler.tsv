@@ -1,5 +1,1 @@
 yol	okur	durum ve ölçüm	karar	tarihsel veya dış adlar
-docs/drivers/codex200_bulgular.md	çekirdek ve masaüstü geliştiricisi	ARM64 KVM süreleri ve x86_64 TCG sayımları	üçer tekrar ve sınırlamalar	Dalga 186, 193 ve 197
-docs/drivers/codex200_harita.tsv	ölçüm karşılaştıran geliştirici	12 pencere, türetilen geçiş ve üç açılış satırı	komut ve süre ayrı	Linux, QEMU
-docs/drivers/codex200_yamalar/C200-001-002.md	derleyici ve çalışma zamanı geliştiricisi	iki ARM64 küçültmesi	kaynak önerileri	LLVM, clang
-otomasyon/chatgpt/codex200_ilerleme.md	entegrasyon sorumlusu	komut, sonuç ve geri alınan deneyler	yerel doğrulama	codex/dalga197

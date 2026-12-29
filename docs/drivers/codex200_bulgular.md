@@ -163,6 +163,14 @@ işaretleri aynı okumaya girebildiği için ayrı maliyet yüklenmedi. DISK USB
 ile KABUK_HAZIR arası 10,48 ms, komuttan çıktıya 62,23 ms. Toplam 4 312 ms
 TCG duvar saati Linux'la oranlanmadı.
 
+Dalga 179 kapısındaki ayrı 173 deneyi gerçek PC masaüstü istemine kadar
+1 109 317 284 komut saydı. OVMF/EFI %82,74, çekirdek %0,74, tarama
+%3,22, masaüstü %13,31. Bu deneyde `bm_gc_olay_bekle` 15 820 745
+komut kullandı. Sabit isteklerin toplamı 150 056 µs, olaya bağlı
+isteklerin tavanı 44 000 µs. Bunlar istek değerleridir, geçen süreye
+eklenemez. Farklı istemciler sebebiyle bu döküm haritadaki kısa ELF
+açılışından ayrı tutuldu.
+
 Beklemeler denetlendi. ARM64 `kgic_bekle` RWP/uyandırma için en çok
 1 s, `avm_sifirla` VirtIO durumunun sıfırlanması için en çok 100 ms
 bekler. Bit temizlenince ikisi de hemen çıkar. PC `kap_pit_bekle` 50 µs
