@@ -1,0 +1,16 @@
+// [D-1520] Ham işaretçi üstünden çift katlı alan yazımı.
+yapı N { x: tam64; }
+işlev main() -> tam32 {
+    değişken n = N { x: 1 };
+    değişken m = N { x: 2 };
+    güvensiz {
+        değişken p: *N = (&n) olarak *N;
+        değişken pp: **N = (&p) olarak **N;
+        (**pp).x = 8589934592; eğer n.x != 8589934592 { ver 1; }
+        değişken rp: &değişken *N = &değişken p;
+        (**rp).x = 4; eğer n.x != 4 { ver 3; }
+        *rp = (&m) olarak *N; (*p).x = 9; eğer m.x != 9 { ver 4; }
+        (*p).x = 10; eğer m.x != 10 { ver 5; }
+    }
+    ver 42;
+}

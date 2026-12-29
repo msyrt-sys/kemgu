@@ -137,6 +137,7 @@ DT-TIP-007.12	Desende literalden sonra işlem P220 alır.	ret	-	e69015a52f20e312
 DT-TIP-007.13	`hiç`, `boş` ve literal deseni sınanan değerin tipine uymalıdır (T001).	ret	-	2e3e5c6b0545fdba9f231ff4971513b043f2eb03c0cae7b0e18b9c60dee5d0f1
 DT-TIP-007.14	Başvuru sınanırsa gösterdiği değer eşleşir, ad ise başvuruyu bağlar.	çalışma sonucu	-	7e2eab699e58cd8ceea881bafcd7d5e10ad4d65661080390448c35f994b8f817
 DT-TIP-007.15	Skaler `eşleş`in düşüş yolu lineerlik ve yarış denetimine katılır.	ret	-	d3d534b83b5020e045b024a26b0679f482767a598b184b3c949ad6d53ef88dae
+DT-TIP-007.16	Desen başvurunun tek katını açar; çift başvuruda T001.	ret	-	dd0d69aa0a6321bd6e9b8cc3f541664fbcecc3186f7941705124186716ed2248
 DT-TIP-008.01	Bir `vektör<T,N>` eş tipte N şerit taşır.	kabul	DT-TIP-008#1	b8316c2c948f92a131118e88de1ec07916b1f459d5d62ca1b438fee06414180d
 DT-TIP-008.02	T tamsayı, kayan nokta ya da mantıksal olabilir.	kabul	-	9d66723a092ce68aa1c08fc247692548be27ea92741c044d2a7d085440716145
 DT-TIP-008.03	N yalnız 2, 4, 8, 16, 32 veya 64 olur.	kabul	DT-TIP-008#2	8ecdbd8b8881411ce5b2d04f220c44ad0aeae0f4cb30d44212b19722819f70d7

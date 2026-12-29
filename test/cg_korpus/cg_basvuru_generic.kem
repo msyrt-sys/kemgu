@@ -1,0 +1,11 @@
+// [D-1524] Başvuru altındaki generic çağrı.
+işlev i64(r: &tam64) -> tam64 { ver *r; }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev yal<T>() -> seçimlik<T> { ver hiç; }
+işlev main() -> tam32 {
+    değişken r: &tam64 = &kim(8589934592); eğer *r != 8589934592 { ver 1; }
+    eğer i64(&kim(8589934592)) != 8589934592 { ver 2; }
+    değişken q: &seçimlik<tam64> = &yal(); eşleş q { değer(_) => { ver 3; } hiç => {} }
+    değişken z: &seçimlik<tam64> = &kim(hiç); eşleş z { değer(_) => { ver 4; } hiç => {} }
+    ver 42;
+}

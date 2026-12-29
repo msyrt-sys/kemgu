@@ -1,0 +1,29 @@
+// [D-1526] Ham işaretçi açma nereden gelirse gelsin `güvensiz` ister (G001).
+yapı K { p: *tam32; n: *N; }
+yapı N { x: tam32; }
+yapı Kg<T> { v: T; }
+çeşit C<T> { V(T), Y }
+işlev don(p: *tam32) -> *tam32 { ver p; }
+işlev f0(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { eşleş p { q => { ver *q; } } ver 0; }
+işlev f1(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { değişken o: seçimlik<*tam32> = değer(p); eşleş o { değer(q) => { ver *q; } hiç => {} } ver 0; }
+işlev f2(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { değişken o: seçimlik<sonuç<tam32, *tam32>> = değer(hata(p)); eşleş o { değer(hata(q)) => { ver q[0]; } _ => {} } ver 0; }
+işlev f3(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { değişken c: C<*tam32> = C::V(p); eşleş c { C::V(q) => { ver *q; } C::Y => {} } ver 0; }
+işlev f4(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { eşleş k { K { p, n } => { ver *p; } } ver 0; }
+işlev f5(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { değişken g: Kg<*tam32> = Kg { v: p }; eşleş g { Kg { v } => { ver *v; } } ver 0; }
+işlev f6(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { için q: [p] { ver *q; } ver 0; }
+işlev f7(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { için q: d { (*q).x = 3; } ver 0; }
+işlev f8(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { için q: &d { ver q[0].x; } ver 0; }
+işlev f9(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { değişken q = k.p; ver *q; ver 0; }
+işlev f10(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { değişken q = d[0]; ver (*q).x; ver 0; }
+işlev f11(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { değişken q = don(p); q[0] = 1; ver 0; }
+işlev f12(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { değişken f = |q: *tam32| *q; ver f(p); ver 0; }
+işlev f13(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { değişken f = || { eşleş p { q => { ver *q; } } ver 0; }; ver f(); ver 0; }
+işlev f14(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { ver *k.p; ver 0; }
+işlev f15(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { ver k.n[0].x; ver 0; }
+işlev f16(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { k.n[0].x = 3; ver 0; }
+işlev f17(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { ver (*d[0]).x; ver 0; }
+işlev f18(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { ver *don(p); ver 0; }
+işlev f19(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { ver don(p)[0]; ver 0; }
+işlev f20(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { değişken r = &p; ver **r; ver 0; }
+işlev f21(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { değişken a = &k.p[0]; ver *a; ver 0; }
+işlev f22(p: *tam32, k: K, d: Dizi<*N>) -> tam32 { eşleş *k.n { N { x } => { ver x; } } ver 0; }

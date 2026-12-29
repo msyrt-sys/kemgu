@@ -1,0 +1,29 @@
+// [D-1521] `*r == s` metinde içeriği karşılaştırır, adresi değil.
+yapı K { m: metin; r: &metin; }
+işlev es<T>(a: &T, b: T) -> mantıksal { ver *a == b; }
+işlev es2<T>(a: &T, b: &T) -> mantıksal { ver *a == *b; }
+işlev don(r: &metin) -> &metin { ver r; }
+işlev main() -> tam32 {
+    değişken a = metin_birlestir("mer", "haba");
+    değişken b = metin_birlestir("merh", "aba");
+    değişken r = &a; değişken rr = &r;
+    eğer *r != b { ver 1; } eğer b != *r { ver 2; }
+    eğer *r != "merhaba" { ver 3; }
+    eğer **rr != b { ver 4; }
+    eğer es(&a, b) == yanlış { ver 5; } eğer es2(&a, &b) == yanlış { ver 6; }
+    değişken k = K { m: a, r: r };
+    eğer *k.r != b { ver 7; }
+    eğer *don(r) != b { ver 8; }
+    eğer *(&k.m) != b { ver 9; }
+    için q: [r] { eğer *q != b { ver 10; } }
+    eşleş değer(r) { değer(q) => { eğer *q != b { ver 11; } } hiç => { ver 12; } }
+    değişken f = |q: &metin| *q == b;
+    eğer f(&a) == yanlış { ver 13; }
+    değişken g = || *r == b; eğer g() == yanlış { ver 14; }
+    güvensiz { değişken p: *metin = (&a) olarak *metin; eğer *p != b { ver 15; } eğer p[0] != b { ver 16; } }
+    değişken d: Dizi<&metin> = [r]; eğer *d[0] != b { ver 17; }
+    eşleş *r { "merhaba" => {} _ => { ver 18; } }
+    eğer (*r != b) veya (*r == "x") { ver 19; }
+    eşleş k { K { m, r } => { eğer *r != m { ver 20; } } }
+    ver 42;
+}

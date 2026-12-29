@@ -1,0 +1,11 @@
+// [D-1528] Gizli başvuruyu ada bağlamak ve gizli olmayan yükü sınamak geçerlidir.
+çeşit C<T> { V(T), Y }
+sabit PATLA: tam32 = 1 / 0;
+sabit DOLAY: tam32 = PATLA;
+işlev f0(r: &sabitsüre<tam32>) -> tam32 { eşleş r { x => { ver ifşa(*x); } } ver 0; }
+işlev f1(o: seçimlik<&sabitsüre<tam32>>) -> tam32 { eşleş o { değer(x) => { ver ifşa(*x); } _ => {} } ver 0; }
+işlev f2(o: seçimlik<seçimlik<&sabitsüre<tam32>>>) -> tam32 { eşleş o { değer(değer(x)) => { ver ifşa(*x); } _ => {} } ver 0; }
+işlev f3(o: seçimlik<&seçimlik<sabitsüre<tam32>>>) -> tam32 { eşleş o { değer(değer(_)) => {} _ => {} } ver 0; }
+işlev f4(o: sonuç<tam32, &sabitsüre<tam32>>) -> tam32 { eşleş o { tamam(1) => {} _ => {} } ver 0; }
+işlev f5(c: C<&sabitsüre<tam32>>) -> tam32 { eşleş c { C::V(x) => { ver ifşa(*x); } _ => {} } ver 0; }
+işlev f6(t: sabitsüre<mantıksal>, s: sabitsüre<tam32>) -> tam32 { değişken m = t ve (s == 7); ver 0; }

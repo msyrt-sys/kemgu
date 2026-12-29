@@ -621,6 +621,8 @@ Desendeki literal tek başına yazılır; ardından işlem gelemez (P220).
 Başvuru sınanırsa gösterdiği değer eşleşir, tek başına yazılan ad ise
 başvurunun kendisini bağlar. Öteki tiplerde hiçbir kol
 tutmayabilir; bu yol da lineerlik ve yarış denetimine katılır.
+Desen başvurunun tek katını açar: çift başvuruda ad ve `_` dışındaki
+desen T001 alır; `*` ile bir kat açılıp sınanır.
 
 <!-- kos cikis=0 -->
 ```kemgu
