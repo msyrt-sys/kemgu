@@ -88,9 +88,9 @@ def dene(w, yol):
                                         'UTC farkı', 'Ağ DHCP', 'Sabit IPv4 adresi', 'RAMFB 1024x768'), 1):
                     bas('tab')
                     hucre(104, 92+16*i, ad, arka=0x285482)
-                for x in (616, 636):
+                for x in (604, 630):
                     bas('tab')
-                    renk(x, 68, 'ffffff')
+                    renk(x, 67, 'ffffff')
                 bas('ret')
             else:
                 tikla(q, 644, 76, *BOY)
