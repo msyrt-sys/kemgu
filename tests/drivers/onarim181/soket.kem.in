@@ -1,0 +1,188 @@
+// Gerçek soket ve fd yerleşimi. python3 -c 'print(4*8, 8*536, 32*1024//8)'
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8 };
+kullan drivers::ag::tcp::{ TcpBag,tcp_yeni,tcp_kapat_iste,tcp_al,tcp_baslik,tcp_bas_yaz,TcpBaslik,TCP_FIN_1,tcp_oku,tcp_yaz,tcp_rx_tuket,tcp_cikar,tcp_sure,TCP_BAGLI,TCP_KAPALI,TCP_KAPAT_BEKLE,TCP_KAPANIYOR,TCP_SON_ACK,TCP_SURE_BEKLE };
+kullan drivers::ag::bayt::{ ag_b8,ag_be16,ag_be32,ag_y8 };
+kullan drivers::ag::eth::{ eth_yaz,eth_tur,eth_mac };
+kullan drivers::ag::ipv4::{ ip4_yaz,ip4_baslik };
+yapı L3 { ip: tam64; }
+yapı AvHalka { s: tam32; }
+yapı Kart { model: tam32; mac: tam64; }
+yapı ArmAg { ar: Kart; l3: L3; rx: Dizi<dtam8>; elf_halkalar: Dizi<AvHalka>; tx: Dizi<dtam8>; taban: tam64; tcp_bayt: Dizi<dtam8>; }
+yapı AvElfAg { ag: ArmAg; halkalar: Dizi<AvHalka>; }
+yapı KabukDisk { elf_ag: Dizi<AvElfAg>; }
+yapı AtlsTcp { ag: ArmAg; tcp: TcpBag; mac: tam64; kimlik: tam32; }
+işlev arm_ag_tcp_girdi(a: &değişken ArmAg,s: &değişken TcpBag,n: tam32) {}
+sabit AFD_TCP: tam64= -6;
+işlev yanit181(b: &değişken TcpBag,p: Dizi<dtam8>,f: tam32,ms: tam64) {
+    değişken n: tam32=tcp_bas_yaz(p,0,0,2,1,20,10,b.beklenen,b.sonraki,f,65535);
+    değişken h: TcpBaslik=tcp_baslik(p,0,n,2,1);
+    tcp_al(b,&h,p,0,ms);
+}
+sabit vnet_dma: tam64=0;
+sabit NO_TXAVAIL: tam64=16768;
+sabit NO_TXUSED: tam64=16800;
+küresel değişken ae_tx: tam64=0;
+küresel değişken tel: tam32= -1;
+küresel değişken giden: tam64=0;
+küresel değişken atilan: tam64=0;
+küresel değişken vnet_tx_kilitli: mantıksal=yanlış;
+küresel değişken bitti: mantıksal=yanlış;
+küresel değişken saat: tam64=100;
+çıplak işlev kg_oku64(a: tam64) -> tam64 { değişken p: *tam64=a olarak *tam64; ver *p; }
+çıplak işlev kg_yaz64(a: tam64,x: tam64) { değişken p: *tam64=a olarak *tam64; *p=x; }
+işlev sk_siradaki(a: tam64) -> tam64 { ver 0; }
+işlev arm_ag_ms(a: &değişken ArmAg) -> tam64 { güvensiz { saat=saat+1; ver saat; } }
+küresel değişken boy181: tam32=0;
+işlev arm_ag_ham_oku(a: &değişken ArmAg) -> tam32 { güvensiz { ver boy181; } }
+işlev arm_ag_l3(a: &değişken ArmAg,n: tam32) {}
+işlev sk_gelen_ayir(ip: tam64,es: tam64,port: tam32,ep: tam32,lo: mantıksal) -> tam64 { ver 0; }
+işlev av_tcp_kur(v: &değişken AvElfAg,k: tam64,mac: tam64,ip: tam64,port: tam32,es: tam32,aktif: mantıksal) {}
+// Kabuk henüz DHCP yanıtı beklerken ELF soketinin yerel IP'si belli.
+işlev teslim181(a: &değişken ArmAg,k: tam64) -> tam32 {
+    güvensiz {
+        değişken p: *SkKayit=k olarak *SkKayit;
+        değişken r: SkKayit=*p; r.port=10; r.uzak=2; r.uzak_port=20; *p=r;
+        değişken t: *TcpBag=(k+AV_BAG) olarak *TcpBag;
+        dizi_ekle(a.elf_halkalar,AvHalka {s:1});
+        boy181=55; eth_yaz(a.rx,0,4,2048); ag_y8(a.rx,54,90);
+        için hedef: [3,1] {
+            ip4_yaz(a.rx,2,hedef olarak tam64,6,21,1);
+            tcp_bas_yaz(a.rx,34,1,2,hedef olarak tam64,20,10,0,1,16,4096);
+            değişken n: tam32=arm_ag_oku(a);
+            eğer hedef==3 ve (n!=55 veya (*t).rx_boy!=0) { ver 115; }
+            eğer hedef==1 ve (n!=0 veya (*t).rx_boy!=1 veya oku_u8((*t).rx,0)!=90) { ver 116; }
+        }
+        boy181=0;
+    }
+    ver 0;
+}
+çıplak işlev vblk_o8(p: tam64) -> dtam8 {
+    eğer p!=4096+ae_tx*16+12 veya giden>=32 { ver 0 olarak dtam8; }
+    ver 1 olarak dtam8;
+}
+çıplak işlev vblk_o16(p: tam64) -> dtam16 {
+    eğer p==NO_TXUSED+2 ve değil bitti { ver 65535 olarak dtam16; }
+    ver 0 olarak dtam16;
+}
+çıplak işlev vblk_dsb() {}
+işlev arm_ag_gonder(a: &değişken ArmAg,n: tam32) -> mantıksal {
+    güvensiz {
+        eğer (a.ar.model==2 ve giden>=32) veya vnet_tx_kilitli { atilan=atilan+1; ver yanlış; }
+        eğer tel>=0 {
+            değişken h: TcpBaslik=tcp_baslik(a.tx,34,n-34,1,2);
+            eğer h.h!=20 { tel= -2; ver yanlış; }
+            değişken j: tam32=54;
+            iken j<n {
+                eğer oku_u8(a.tx,j)!=(tel&255) { tel= -3; ver yanlış; }
+                tel=tel+1; j=j+1;
+            }
+        }
+        giden=giden+1; ae_tx=(ae_tx+1)%32; ver doğru;
+    }
+}
+işlev bagla() -> tam64 {
+    güvensiz {
+        değişken k: tam64=sk_yeni(1);
+        değişken p: *SkKayit=k olarak *SkKayit;
+        değişken r: SkKayit=*p; r.tcp=k+AV_BAG; r.durum=2; *p=r;
+        değişken t: *TcpBag=r.tcp olarak *TcpBag;
+        değişken b: TcpBag=tcp_yeni(1,2,10,20,1,bayt_sifir(AV_TCP_HALKA),bayt_sifir(AV_TCP_HALKA));
+        b.durum=TCP_BAGLI; b.tx_boy=16384; b.cwnd=16384; b.pencere=16384;
+        *t=b;
+        kg_yaz64(k+AV_FD,k+832); kg_yaz64(k+832,k);
+        ver k;
+    }
+}
+işlev kis_buf_oku8(c: tam64,i: tam32) -> tam32 { ver 0; }
+işlev kis_buf_yaz8(c: tam64,i: tam32,x: tam32) {}
+işlev afd_aralik(c: tam64,n: tam64,y: mantıksal) -> mantıksal { ver doğru; }
+işlev av_ag_bekle(t: tam64,s: tam64) -> tam64 { ver -11; }
+işlev main() -> tam32 {
+    değişken alan: Dizi<tam64> = [];
+    iken dizi_boyut(alan)<4096 { dizi_ekle(alan,0); }
+    değişken v: AvElfAg=AvElfAg {halkalar:[],ag:ArmAg {l3:L3 {ip:0},rx:bayt_sifir(1518),elf_halkalar:[],ar:Kart {model:2,mac:0},taban:1,tx:bayt_sifir(1518),tcp_bayt:bayt_sifir(4096)}};
+    güvensiz {
+        değişken tut: *tam64=(&alan) olarak *tam64;
+        sk_alan=kg_oku64(*tut);
+        değişken sonuc: tam32=teslim181(&değişken v.ag,bagla());
+        eğer sonuc!=0 { ver sonuc; }
+        kg_yaz64(sk_alan,0);
+        değişken i: tam32=0;
+        iken i<4 { bagla(); i=i+1; }
+        değişken k: tam64=bagla();
+        değişken t: *TcpBag=(k+AV_BAG) olarak *TcpBag;
+        av_ag_pompa(&değişken v);
+        eğer giden!=32 veya atilan!=0 veya (kg_oku64(k+872)&4)!=0 { ver 21; }
+        eğer (*t).tx_ucus!=0 veya (*t).sonraki!=1 veya (*t).alarm!=0 { ver 22; }
+        // Kabuk da aynı dolu aygıta denk gelebilir. TCP taşıyıcısı
+        // tekrar denemeli, sıra numarası yalnız teslimde ilerlemeli.
+        değişken tas: AtlsTcp=AtlsTcp {ag:v.ag,tcp:*t,mac:4,kimlik:1};
+        eğer değil atls_tcp_adim(&değişken tas) veya tas.tcp.tx_ucus!=0 veya tas.kimlik!=1 veya atilan!=0 { ver 25; }
+        giden=0;
+        eğer değil atls_tcp_adim(&değişken tas) veya tas.tcp.tx_ucus!=536 veya tas.kimlik!=2 { ver 26; }
+        i=0;
+        iken i<4 { kg_yaz64(sk_alan+(i olarak tam64)*SK_ADIM,0); i=i+1; }
+        giden=0; v.ag.ar.model=7; vnet_tx_kilitli=doğru;
+        av_ag_pompa(&değişken v);
+        eğer giden!=0 veya atilan!=0 veya (*t).tx_ucus!=0 veya (kg_oku64(k+872)&4)!=0 { ver 23; }
+        bitti=doğru; av_ag_pompa(&değişken v);
+        eğer giden!=8 veya (*t).tx_ucus!=4288 { ver 24; }
+        değişken b: TcpBag=tcp_yeni(1,2,10,20,1,bayt_sifir(32),bayt_sifir(32));
+        b.durum=TCP_BAGLI; *t=b;
+        eğer oku181(&değişken v,k,1)!= -11 { ver 30; }
+        b.durum=TCP_KAPALI; b.hata_kodu= -104; b.rx_boy=1; *t=b;
+        eğer oku181(&değişken v,k,0)!=0 veya oku181(&değişken v,k,8)!=1 { ver 31; }
+        eğer oku181(&değişken v,k,8)!= -104 { ver 32; }
+        b.rx_boy=0; b.hata_kodu= -110; *t=b;
+        eğer oku181(&değişken v,k,8)!= -110 { ver 33; }
+        b.hata_kodu=0;
+        için durum: [TCP_KAPALI,TCP_KAPAT_BEKLE,TCP_KAPANIYOR,TCP_SON_ACK,TCP_SURE_BEKLE] {
+            b.durum=durum; *t=b;
+            eğer oku181(&değişken v,k,1)!=0 { ver 34; }
+            av_ag_pompa(&değişken v);
+            eğer (kg_oku64(k+872)&1)==0 { ver 35; }
+        }
+        değişken arka: KabukDisk=KabukDisk {elf_ag:[v]};
+        b.durum=TCP_BAGLI; b.tx_boy=8; b.pencere=32; *t=b;
+        tur181(&değişken arka);
+        eğer (*t).tx_ucus!=8 { ver 60; }
+        // 64 KiB kuyruk, ilk ACK 300 ms sonra. Kullanıcı fd'si tekrar kullanılabilir.
+        b=tcp_yeni(1,2,10,20,1,bayt_sifir(AV_TCP_HALKA),bayt_sifir(AV_TCP_HALKA));
+        b.durum=TCP_BAGLI; b.tx_boy=65536; b.cwnd=14600; b.pencere=65535; b.mss=1460;
+        i=0;
+        iken i<65536 { dizi_yaz(b.tx,i,(i&255) olarak dtam8); i=i+1; }
+        tel=0; *t=b;
+        değişken d: KabukDisk=KabukDisk {elf_ag:[v]};
+        kg_yaz64(k+848,AFD_TCP);
+        av_ag_birak(&değişken d,k+832);
+        eğer kg_oku64(k)==0 veya kg_oku64(k+AV_FD)!=0 veya değil (*t).kapat { ver 61; }
+        kg_yaz64(k+872,99);
+        değişken paket: Dizi<dtam8> = bayt_sifir(64);
+        i=0;
+        iken (*t).tx_boy>0 ve i<20 {
+            saat=saat+300;
+            tur181(&değişken d);
+            b=*t;
+            eğer b.tx_ucus==0 veya b.durum!=TCP_BAGLI { ver 62; }
+            yanit181(&değişken b,paket,16,saat); *t=b;
+            i=i+1;
+        }
+        av_ag_pompa(&değişken v); b=*t;
+        eğer tel!=65536 veya b.sonraki!=65538 veya b.durum!=TCP_FIN_1 { ver 63; }
+        yanit181(&değişken b,paket,17,saat); *t=b;
+        av_ag_pompa(&değişken v);
+        eğer (*t).durum!=TCP_SURE_BEKLE veya kg_oku64(k)==0 { ver 64; }
+        saat=saat+3990; av_ag_pompa(&değişken v);
+        eğer kg_oku64(k)==0 { ver 65; }
+        saat=saat+10; av_ag_pompa(&değişken v);
+        eğer kg_oku64(k)!=0 veya kg_oku64(k+872)!=99 { ver 66; }
+        // Kalıcı dolulukta sahipsiz kayıt da sonsuza kadar tutulmamalı.
+        k=bagla(); tel= -1; vnet_tx_kilitli=doğru; bitti=yanlış;
+        kg_yaz64(k+848,AFD_TCP);
+        av_ag_birak(&değişken d,k+832);
+        saat=saat+480001;
+        tur181(&değişken d);
+        eğer kg_oku64(k)!=0 { ver 67; }
+    }
+    ver 0;
+}

@@ -97,9 +97,12 @@ genel çıplak işlev tcp_rx_tuket(s: &değişken TcpBag,n: tam32) {
     değişken bos: tam32 = kap-s.rx_boy;
     değişken esik: tam32 = s.mss;
     eğer esik>kap/2 { esik=kap/2; }
-    // Eş küçük pozitif pencereyi bekliyor olabilir. Bir kesit sığar sığmaz ilan et.
+    // İlk gösterilebilir pencereyi ve bir kesitlik boşluğu ayrı izle.
+    değişken adim: tam32=1;
+    eğer s.biz_olcek>0 { adim=1<<s.biz_olcek; }
+    eğer esik<adim { esik=adim; }
     // Alım FIN'inden sonra uygulamanın okuması yeni pencere ilanı üretmez.
-    eğer s.durum>=TCP_BAGLI ve s.durum<=TCP_FIN_2 ve (bos==0 veya (bos<esik ve bos+n>=esik)) { s.onay=doğru; }
+    eğer s.durum>=TCP_BAGLI ve s.durum<=TCP_FIN_2 ve ((bos<adim ve bos+n>=adim) veya (bos<esik ve bos+n>=esik)) { s.onay=doğru; }
     s.rx_ilk=(s.rx_ilk+n)%kap; s.rx_boy=s.rx_boy-n;
 }
 genel işlev tcp_oku(s: &değişken TcpBag,b: Dizi<dtam8>,ofs: tam32,n: tam32) -> tam32 {
@@ -236,7 +239,14 @@ genel işlev tcp_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,
     // Kesit eskidir, ama onayı atılırsa FIN'imiz ancak RTO dolunca yinelenir.
     değişken eski: mantıksal = fin ve ack ve değil syn ve değil rst ve s.durum>=TCP_BAGLI ve tcp_sira(v.seq+(v.n olarak tam64)+1)==s.beklenen;
     eğer eski { s.onay=doğru; }
-    eğer v.seq!=s.beklenen ve değil eski {
+    // Yeniden paketlenmiş kesitin yalnız eski ön ekini at. Sıra
+    // sarmasında da uzaklığı 32 bit halkada hesapla.
+    değişken atla: tam32=0;
+    eğer ack ve değil rst ve değil syn ve s.durum>=TCP_BAGLI ve tcp_once(v.seq,s.beklenen) {
+        değişken fark: tam64=tcp_sira(s.beklenen-v.seq);
+        eğer fark<(v.n olarak tam64) veya (fin ve fark==(v.n olarak tam64)) { atla=fark olarak tam32; }
+    }
+    eğer v.seq!=s.beklenen ve değil eski ve atla==0 {
         eğer syn ve s.durum==TCP_SYN_GELDI ve tcp_sira(v.seq+1)==s.beklenen { s.hizli=doğru; ver; }
         eğer rst veya syn veya tcp_once(v.seq,s.beklenen) veya tcp_sira(v.seq-s.beklenen)>=(dizi_boyut(s.rx)-s.rx_boy) olarak tam64 {
             eğer değil rst ve (v.n>0 veya fin veya syn veya (ack ve tcp_sira(v.seq+1)==s.beklenen)) { s.onay=doğru; } ver;
@@ -287,19 +297,19 @@ genel işlev tcp_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,
     eğer eski { eğer s.durum==TCP_SURE_BEKLE { s.son_ms=ms+4000; } ver; }
     eğer v.n==0 ve değil fin { ver; } s.onay=doğru;
     eğer s.durum!=TCP_BAGLI ve s.durum!=TCP_FIN_1 ve s.durum!=TCP_FIN_2 { ver; }
-    eğer v.seq!=s.beklenen { tcp_ara_al(s,v,b,o); ver; }
+    eğer v.seq!=s.beklenen ve atla==0 { tcp_ara_al(s,v,b,o); ver; }
     değişken delik_vardi: mantıksal = s.sackli ve s.sira_disi;
     değişken kap: tam32 = dizi_boyut(s.rx);
-    değişken al: tam32 = v.n; eğer al>kap-s.rx_boy { al=kap-s.rx_boy; }
+    değişken al: tam32 = v.n-atla; eğer al>kap-s.rx_boy { al=kap-s.rx_boy; }
     eğer değil s.sira_disi {
-        tcp_halkaya(s.rx,s.rx_ilk+s.rx_boy,b,o+v.h,al);
+        tcp_halkaya(s.rx,s.rx_ilk+s.rx_boy,b,o+v.h+atla,al);
     } değilse {
         // Delik kapanırken daha önce alınan baytların ilk kopyasını koru.
         değişken i: tam32 = 0;
         iken i<al {
-            değişken j: tam64 = tcp_sira(v.seq+(i olarak tam64));
+            değişken j: tam64 = tcp_sira(s.beklenen+(i olarak tam64));
             eğer tcp_once(j,s.ara_bas) veya değil tcp_once(j,s.ara_son) {
-                dizi_yaz(s.rx,(s.rx_ilk+s.rx_boy+i)%kap,dizi_al(b,o+v.h+i));
+                dizi_yaz(s.rx,(s.rx_ilk+s.rx_boy+i)%kap,dizi_al(b,o+v.h+atla+i));
             }
             i=i+1;
         }
@@ -312,7 +322,9 @@ genel işlev tcp_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,
     eğer s.gecikmeli ve değil fin ve değil delik_vardi ve al>0 ve s.rx_boy<kap {
         eğer s.ack_ms==0 { s.ack_ms=ms+25; s.onay=yanlış; } değilse { s.ack_ms=0; s.onay=doğru; }
     }
-    eğer fin ve al==v.n ve kap>s.rx_boy {
+    // FIN sıra numarası tüketir, halkada yer tutmaz. Delik
+    // kapanınca FIN konumunu geçmişsek eski FIN'i uygulama.
+    eğer fin ve al==v.n-atla ve s.beklenen==tcp_sira(v.seq+(v.n olarak tam64)) {
         s.beklenen=tcp_sira(s.beklenen+1);
         eğer s.durum==TCP_BAGLI { s.durum=TCP_KAPAT_BEKLE; }
         değilse eğer s.durum==TCP_FIN_1 { s.durum=TCP_KAPANIYOR; } değilse { tcp_zaman_bekle(s,ms); }

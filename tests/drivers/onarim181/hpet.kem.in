@@ -1,0 +1,25 @@
+// 40 ms'de 80 milyon TSC ve 400 bin LAPIC. Python: 400000*2000000*10//80000000
+küresel değişken kap_tsc_ms: tam64=0;
+küresel değişken bm_cevrim_us: tam64=0;
+küresel değişken kap_hpet_fs: tam64=0;
+küresel değişken var181: mantıksal=doğru;
+işlev uefi_hpet_kalibre() {
+    güvensiz {
+        eğer var181 { kap_tsc_ms=2000000; bm_cevrim_us=2000; kap_hpet_fs=100000000; }
+    }
+}
+işlev kap_dok(ad: metin,a: tam64,b: tam64,c: tam64) {}
+işlev main() -> tam32 {
+    eğer periyot181()!=100000 { ver 91; }
+    güvensiz {
+        eğer bm_cevrim_us!=2000 veya kap_tsc_ms!=2000000 { ver 92; }
+        var181=yanlış; kap_hpet_fs=0;
+    }
+    eğer periyot181()!=90000 { ver 93; }
+    ver 0;
+}
+işlev periyot181() -> tam64 {
+    değişken en_iyi: tam64=1800;
+    değişken fark: tam64=400000;
+    değişken sure: tam64=10;
+    değişken tsc_farki: tam64=80000000;

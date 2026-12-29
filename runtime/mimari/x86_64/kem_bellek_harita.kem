@@ -41,6 +41,7 @@ küresel değişken uefi_surec_ayirici: tam64 = 0;
  ver taban;
 }
 çıplak işlev uefi_sayfa_sifirla(taban: tam64,adet: tam32) {
+ eğer adet<=0 { ver; }
  // Yeni ayrılan 4 KiB çerçevelerin tüm baytlarını yayımlamadan önce temizle.
  değişken sozcuk: tam64=(adet olarak tam64)*512;
  güvensiz { satıriçi_asm {
