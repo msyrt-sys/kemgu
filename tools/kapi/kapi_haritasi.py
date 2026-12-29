@@ -2,6 +2,7 @@
 
 import argparse
 import ast
+from fnmatch import fnmatchcase
 import re
 import sys
 from collections import defaultdict
@@ -180,6 +181,18 @@ def harita_oku(dizin=DIZIN_HARITA, surucu=SURUCU_TABLOSU):
                 konumlar[desen] = konum
             satirlar.append(satir)
     return "\n".join(satirlar) + "\n"
+
+
+def eslesme(kurallar, yol):
+    """Tutan satırlar ve kapıları. Eşleşmeyen yolun politikası çağırana aittir."""
+    desenler = []
+    normal = False
+    for desen in kurallar:
+        ek = desen.startswith("+")
+        if (ek or not normal) and fnmatchcase(yol, desen.removeprefix("+")):
+            desenler.append(desen)
+            normal |= not ek
+    return desenler, frozenset().union(*(kurallar[d] for d in desenler))
 
 
 def harita_metni(alanlar, metin):

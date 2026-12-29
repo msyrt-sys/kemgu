@@ -1,13 +1,12 @@
 """Çalışma ağacı değişikliklerini bildirime göre GNU make kapılarına dönüştürür."""
 
 import argparse
-import fnmatch
 import os
 import re
 import subprocess
 import sys
 
-from kapi_haritasi import KOK, harita_oku, harita_metni, kaynak_grafi, surucu_kapilari
+from kapi_haritasi import KOK, eslesme, harita_oku, harita_metni, kaynak_grafi, surucu_kapilari
 from make_tarifleri import make_programi, tarifleri_ayir, tarifleri_oku, veritabani_oku
 
 TAM = frozenset({"test_tumu"})
@@ -53,19 +52,16 @@ def kurallari_oku(metin):
 def sec(kurallar, dosyalar, genis=None):
     sonuc = set()
     nedenler = []
-    # + ile başlayan ek kurallar ilk eşleşmenin kapılarını korur.
-    ekler = {d[1:]: k for d, k in kurallar.items() if d.startswith("+")}
     for yol in sorted(set(dosyalar)):
-        desen = next((d for d in kurallar if not d.startswith("+") and fnmatch.fnmatchcase(yol, d)), None)
+        tutan, kapilar = eslesme(kurallar, yol)
+        desen = next((d for d in tutan if not d.startswith("+")), None)
         # Yalnız geniş takımda tüketilen bir test dosyası için bütün kısa
         # takımı başlatma. Açık test_tumu kuralları her zaman geçerlidir.
         if desen is None and genis and genis.get(yol) and yol.startswith(("tests/", "test/")):
             nedenler.append((yol, "geniş takım", genis[yol]))
             continue
-        kapilar = kurallar.get(desen, TAM)
-        for ek, hedefler in ekler.items():
-            if fnmatch.fnmatchcase(yol, ek):
-                kapilar |= hedefler
+        if desen is None:
+            kapilar |= TAM
         sonuc.update(kapilar)
         nedenler.append((yol, desen or "eşlenmeyen dosya", kapilar))
     return (TAM if "test_tumu" in sonuc else sonuc), nedenler
