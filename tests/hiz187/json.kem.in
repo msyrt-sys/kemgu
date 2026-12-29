@@ -1,0 +1,21 @@
+// Hata iletisini ve normalleştirilmiş çıktıyı ayrı etiketlerle karşılaştır.
+işlev cevir187(s: metin) -> metin {
+    eşleş json_ayristir(s) {
+        tamam(d) => { ver metin_birlestir("+", yaz(d)); }
+        hata(h) => { ver metin_birlestir("-", h); }
+    }
+    ver "";
+}
+
+işlev sayi187(s: metin) -> kesirli64 {
+    eşleş json_ayristir(s) {
+        tamam(d) => {
+            eşleş d {
+                JsonDeger::Ondalik(x) => { ver x; }
+                _ => { ver 1.0; }
+            }
+        }
+        hata(h) => { ver 2.0; }
+    }
+    ver 3.0;
+}
