@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 from io import StringIO
 import os
+import runpy
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -43,6 +44,30 @@ class Sinama(unittest.TestCase):
             self.assertEqual(k.efi([a, b]), b)
             a.touch()
             self.assertEqual(k.efi([a, b]), a)
+
+    def test_eksik_arac_girisleri(self):
+        # Gerçek girişler eksik önkoşulda, derleme ve konuktan önce dönmeli.
+        yollar = ['tools', 'tests/drivers/disk', 'tests/drivers/ag', 'tests/drivers/fs']
+        with TemporaryDirectory(dir='build') as kok, patch.object(sys, 'path', [*sys.path, *yollar]), \
+                patch.dict(os.environ, KEMGU_TAM_TAKIM='1'), patch.object(k, 'efi', return_value=None), \
+                patch('subprocess.Popen', side_effect=AssertionError('Beklenmeyen alt süreç')):
+            for betik, arg, eksik, hedef in (
+                    ('drivers/gizli/hibrit', [], 'keytool', 'dalga66-hibrit'),
+                    ('drivers/gizli/hibrit', [], 'java', 'dalga66-hibrit'),
+                    ('qemu/dalga31_arm_parite_kahin', [], 'xorriso', 'calistir_dalga31_arm'),
+                    ('qemu/dalga51_arm', [kok], 'ARM EFI', 'dalga51-arm'),
+                    ('qemu/dalga53_arm_ilk_acilis', ['build/codegen'], 'ARM EFI', 'dalga53-arm')):
+                yol = f'tests/{betik}.py'
+                with self.subTest(eksik=eksik, hedef=hedef), redirect_stdout(StringIO()) as cikti, \
+                        patch.object(sys, 'argv', [yol, *arg]), \
+                        patch.object(k, 'arac', side_effect=lambda ad: None if ad == eksik else ad):
+                    with self.assertRaises(SystemExit) as hata:
+                        runpy.run_path(yol, run_name='__main__')
+                    self.assertEqual(hata.exception.code, 0)
+                    satir, = atlama_satirlari(cikti.getvalue().splitlines())
+                    self.assertIn(eksik, satir)
+                    self.assertIn(hedef, satir)
+                    self.assertIn('ATLANDI', satir)
 
     def test_atlama(self):
         with patch.dict(os.environ, KEMGU_TAM_TAKIM='1'), redirect_stdout(StringIO()) as cikti:
