@@ -4711,7 +4711,13 @@ işlev web_harf_rengi(h: HtmlHarf) -> tam32 {
 işlev web_tuval(w: &MasaWeb) -> Yuzey {
     ver yuzey_bagla(w.tuval,(TUVAL_EN*TUVAL_BOY) olarak tam64,w.plan_gen,w.yuk,TUVAL_EN);
 }
+// Araç çubuğu ve başlık için çözülen UTF-8 dizileri yalnız çizimde yaşar.
+// Sayfa ve yerleşim kendi bölgelerini kullanmayı sürdürür.
+sabit MASA_BOLGE_WEB_CIZ: tam32=106;
 işlev web_ciz(t: &değişken MasaTerminal) {
+    masa_gecici_ciz(t,0,MASA_BOLGE_WEB_CIZ,hiç);
+}
+işlev web_ciz_icerik(t: &değişken MasaTerminal) {
     konsol_alan_sil(&değişken t.konsol,0,t.konsol.sutunlar*t.konsol.satirlar);
     değişken arac: metin="Geri   İleri    Ctrl+L Adres   Ctrl+F Bul   Ctrl+S Kaydet";
     eğer t.web.tuval!=0 { arac="Geri   İleri    Ctrl+L Adres   Okuyucu  Ctrl+F Bul  Ctrl+S Kaydet"; }
@@ -5088,6 +5094,7 @@ işlev masa_uygulama_bolge(ham: tam64,bolge: tam64,tur: tam64) {
                         değer(a)=>{masa_erisim_ayar_icerik(&değişken oturum,a);}
                     }
                 }
+                değilse eğer tur==MASA_BOLGE_WEB_CIZ olarak tam64 { web_ciz_icerik(&değişken oturum); }
                 değilse eğer tur==MENU_IZLEYICI olarak tam64 { masa_izleme_ciz_icerik(&değişken oturum,(*p).is); }
                 değilse eğer tur==MENU_TAKVIM olarak tam64 { masa_takvim_ciz_icerik(&değişken oturum,(*p).is); }
                 değilse eğer tur==MENU_SAAT olarak tam64 { masa_saat_panel_ciz_icerik(&değişken oturum); }

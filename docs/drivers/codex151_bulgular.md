@@ -28,3 +28,11 @@ QMP duruşlarında kullanıcı ve çekirdek yığınlarından serbest bloklar d�
 | x86_64 | 278.928 | 3.364.384 | 0 / 0 / 0 | 6.000 | 4.435,572 | 4.859,720 |
 
 İlk x86_64 koşusunda 256. turda görülen 10.940,063 µs tüm seri boyunca maksimum kaldı. Sonraki ölçümde ilk 256 devrin tepe süresini ayrı tuttum. 8 ms sınırı sonrasındaki **bütün** devirlere uygulanır. Ölçüm yeni bölgenin kuruluşundan sonraki eşiğin hesabına kadar sürer. ARM64 sanal sayaç frekansı ve x86_64 kalibre edilmiş TSC kullanılır. Bu süre tam kare çizim süresi değildir. Örnek ekranlarında takılan seçim görülmedi. Her karenin sunum zamanını veya fiziksel ekranı ölçmedim.
+
+## B · Ortak oturum
+
+`masaustu terminal 1` içinde gerçek pencere açma yordamı ile Dosyalar ve Tarayıcı da açılır. Bir sanal saniyede Terminal'e bir harf yazılıp silinir, Dosyalar FAT'tan listeyi okuyup konsoluna çizer, Tarayıcı iki ayrı HTML başlığını sırayla ayrıştırıp çizer. Her beş sanal dakikada üç pencere de açık olmalı ve masaüstü sunulmalı. Bu, 3.600 işlik hızlandırılmış bir saatlik yük modelidir. Ağ gecikmesi, işletim sistemi saatinin hızlandırılması ve bir saatlik duvar süresi bu modele dahil değildir. Masaüstünün yerleşik Dosyalar penceresi ve bağımsız dosyalar.elf ayrı kod yollarıdır.
+
+ARM64'te beşinci dakikadan 60. dakikaya kadar önce canlı ELF +1.246.096 B ve çerçeveler +1.273.856 B büyüdü. Genel bölge 384,8005 B/tur arttı. Ayrı tarayıcı ölçümünde yalnız sayfa açılıyordu. Karma yükteki web_ciz, araç çubuğu, adres ve başlığı dosya_satir ile çiziyor, orada utf8_coz geçici diziler oluşturuyordu. Artık masa_gecici_ciz bu çağrıya özel bölgeyi bırakıyor. Kalıcı konsola kod değerleri yazılıyor. web_planla ve web_paket_ac tarafından ayrı ayrı yönetilen yerleşim ve sayfa bölgeleri korunuyor. Masaüstünün tamamına tahliye eklenmedi.
+
+Aynı konukta onarımdan sonra 300–3.600 arası 12 örnekte kullanıcı 1.542.384 B, genel bölge 199.672 B, çekirdek 2.651.664 B, boş çerçeve 2.800. Bütün sütunların eğimi, sapması ve net farkı sıfır. Çerçeve baytları kullanıcı sayfalarını da içerdiğinden bu üç ölçüyü üst üste toplamadım.

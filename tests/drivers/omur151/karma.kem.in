@@ -1,0 +1,46 @@
+// Bir sanal saniye bir terminal düzenlemesi, bir dizin ve bir sayfa yenilemesi.
+// Sunum ve QMP örneği her beş sanal dakikanın sonunda.
+işlev karma151(m: &değişken PencereMasa,ts: Dizi<MasaTerminal>,is: tam64,erisim: MasaErisim,h: &değişken MasaHasar,baglam: tam64) -> tam64 {
+    eğer dizi_boyut(ts)!=1 veya değil pnc_acik_mi(m,1) { ver 11; }
+    eğer değil masa_uygulama_ac(m,ts,MENU_DOSYALAR,"/ev/veri","",is,erisim) { ver 12; }
+    eğer değil masa_uygulama_ac(m,ts,MENU_TARAYICI,"/ev","",is,erisim) { ver 13; }
+    değişken t: MasaTerminal=dizi_al(ts,0);
+    değişken d: MasaTerminal=dizi_al(ts,1);
+    değişken w: MasaTerminal=dizi_al(ts,2);
+    eğer t.tur!=MENU_TERMINAL veya d.tur!=MENU_DOSYALAR veya w.tur!=MENU_TARAYICI { ver 14; }
+    değişken n: tam64=0;
+    iken doğru {
+        eğer n%300==0 {
+            eğer değil pnc_acik_mi(m,1) veya değil pnc_acik_mi(m,2) veya değil pnc_acik_mi(m,3) { ver 15; }
+            dizi_yaz(ts,0,t); dizi_yaz(ts,1,d); dizi_yaz(ts,2,w);
+            h.adet=0;
+            masa_hasar_ekle(h,m,masa_dikdortgen(0,0,m.gen,m.yuk));
+            eğer değil masa_arka_ciz(h,m,baglam) { ver 16; }
+            olcu_dur(n,is);
+            eğer n==3600 { ver 0; }
+        }
+        term_duzen(&değişken t,term_tus(30,97),yanlış,"");
+        eğer dizi_boyut(t.duzen.kodlar)!=1 { ver 17; }
+        term_duzen(&değişken t,term_tus(14,0),yanlış,"");
+        eğer dizi_boyut(t.duzen.kodlar)!=0 { ver 18; }
+        dosya_ac(&değişken d.dosya,"/ev/veri",is);
+        eğer metin_uzunluk(d.dosya.ileti)!=0 veya dizi_boyut(d.dosya.girdiler)!=1 veya
+            değil kag_esit(dizi_al(d.dosya.girdiler,0).ad,"a.txt") { ver 19; }
+        dosya_ciz(&değişken d);
+        değişken baslik: metin="Deniz";
+        değişken html: metin="<html><title>Deniz</title><p>Merhaba</p></html>";
+        eğer n%2==1 { baslik="Orman"; html="<html><title>Orman</title><p>Merhaba</p></html>"; }
+        web_sayfa_birak(&değişken w.web);
+        w.web.govde_boy=metin_uzunluk(html);
+        değişken j: tam32=0;
+        iken j<w.web.govde_boy {
+            sis_bayt_koy(w.web.govde+(j olarak tam64),metin_bayt(html,j) olarak tam32);
+            j=j+1;
+        }
+        web_paket_ac(&değişken w,is,doğru);
+        eğer değil kag_esit(w.web.belge.baslik,baslik) { ver 20; }
+        web_ciz(&değişken w);
+        n=n+1;
+    }
+    ver 21;
+}
