@@ -1,0 +1,28 @@
+yapı Konum { x: kesirli64; y: kesirli64; }
+yapı Nokta { k: Konum; }
+
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken a: Dizi<Nokta> = dizi_olustur(1024);
+    değişken i = 0;
+    iken i < 1024 {
+        dizi_ekle(a, Nokta { k: Konum { x: i olarak kesirli64, y: t olarak kesirli64 } });
+        i = i + 1;
+    }
+    değişken tur = 0;
+    iken tur < n {
+        i = 0;
+        iken i < 1024 {
+            a[i].k.x = a[i].k.x + a[i].k.y;
+            a[i].k.y = a[i].k.y + 1.0;
+            i = i + 1;
+        }
+        tur = tur + 1;
+    }
+    değişken s: kesirli64 = 0.0;
+    i = 0;
+    iken i < 1024 {
+        s = s + a[i].k.x + a[i].k.y;
+        i = i + 1;
+    }
+    ver s olarak tam64;
+}

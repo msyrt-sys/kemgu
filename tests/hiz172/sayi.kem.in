@@ -1,0 +1,10 @@
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken s: tam64 = 0;
+    değişken i = 0;
+    iken i < n {
+        değişken m = tam_metin((i + t) olarak tam64);
+        s = s + metin_tam(m);
+        i = i + 1;
+    }
+    ver s;
+}
