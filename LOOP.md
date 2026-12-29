@@ -7287,3 +7287,5 @@
   ARM resim sınamaları son pikseli değil resmin bütününü bekler.
 - 2026-12-29 Geniş sürücü takımı: `calistir_x86_sabotaj100` ve `calistir_sabotaj107`nin bozma kalıpları dalga 139'un menü ve terminal çizimine göre yenilendi;
   takım G6'da 6 dakikada koştu, başka kırmızı yok.
+- 2026-12-29 PR #588 CI kırmızıları (Linux): `ekran100` modeli Pillow istiyordu, standart kütüphaneye indi (üç kipte çıktı aynı); `gunluk127` QEMU'suz konakta öteki masaüstü
+  kapıları gibi bildirerek atlanır; `hedef131` yeni clang'in `captures(address, provenance)` özniteliğindeki virgülü parametre ayracı sanıyordu.

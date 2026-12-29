@@ -23,8 +23,10 @@ KEM = Path("build/kemgu.exe" if os.name == "nt" else "build/kemgu")
 ARM, BIOS, UEFI, XELF, AELF = "ARM64", "BIOS", "UEFI", "ELF-x86_64", "ELF-ARM64"
 HEDEFLER = ("Konak", ARM, BIOS, UEFI, XELF, AELF)
 AD = r"(?:kdl_\w+|puts|malloc|free|memcpy)"
-BASLIK = re.compile(r"^(declare|define) (.+?) @(" + AD + r")\(([^)]*)\)", re.M)
-CAGRI = re.compile(r"\bcall (\w+) @(" + AD + r")\(([^)]*)\)")
+# clang öznitelikleri ayraç ve virgül taşır: captures(address, provenance).
+ARG = r"\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)"
+BASLIK = re.compile(r"^(declare|define) (.+?) @(" + AD + ")" + ARG, re.M)
+CAGRI = re.compile(r"\bcall (\w+) @(" + AD + ")" + ARG)
 ISLEV = re.compile(r"^define [^@\n]+@([^ (]+)\(", re.M)
 
 
@@ -47,6 +49,8 @@ def bellek():
 
 
 def imza(donus, arg):
+    while "(" in arg:
+        arg = re.sub(r"\([^()]*\)", "", arg)
     return donus.split()[-1] + "(" + ",".join(x.split()[0] for x in arg.split(",") if x.strip()) + ")"
 
 
