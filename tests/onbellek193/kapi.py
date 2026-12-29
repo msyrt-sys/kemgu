@@ -84,6 +84,10 @@ def dene(w, imaj, dosyalar, cpu, acik):
                 assert durum() == (0,)*5 and son['rd_bytes'] <= ilk['rd_bytes']
         if not acik:
             return
+        # Tek CPU'da sıcak yol kullanıldı mı? AP'ler doğrudan erişemez.
+        hizli = sayac(q, w, h+104)
+        assert (hizli >= 65 if cpu == 1 else hizli == 0), (cpu, hizli)
+        print('Kısa yoldan okuma', hizli)
         # Yeni yazım tüm eski adları düşürür. Bir sonraki kısa okuma soğuk.
         for ad in ('ilk', 'yaz', 'kes', 'tasi', 'sil'):
             fark = kos(ad)

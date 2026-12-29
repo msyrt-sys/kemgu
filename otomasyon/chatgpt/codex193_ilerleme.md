@@ -30,3 +30,10 @@ Seçicinin tam takıma döndüğü yerde yalnız bölüm kapıları çalıştır
    olduğu için omur140'ta durdu. Aynı imajda hedef tek başına tüm
    sütunlarda sıfır sapmayla geçti. calistir_uretilenler yeni kapı
    nedeniyle yüzey haritasını bayat buldu. Yenileme yalnız kapanışta.
+
+4. Okuma yolu, 23.52–23.58. Tek CPU'da eşlenmiş aralık ve aynı kök
+   bağlamında 67 kısa yol isabeti, SMP'de 0. Sınırı aşan ve hizasız
+   okumalar, EOF, EFAULT ve önden okuma geçti. test_secili
+   TABAN=codex/dalga186 ARM SMP, yığın, sürücü ve SSH sonrasında bayat
+   KAPI_YUZEY_HARITASI nedeniyle durdu. SMP paralel hız satırı
+   OLCULEMEDI CPU=1.00 1.273, işlevsel sonuçlar geçti.

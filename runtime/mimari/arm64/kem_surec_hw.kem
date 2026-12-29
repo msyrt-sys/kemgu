@@ -787,6 +787,7 @@ sabit AEL_OKSUZ: tam64= -1;
         kg_yaz64(r+40,139); kg_yaz64(r+152,va); ver 2;
     }
     değişken num: tam64=kg_oku64(sp+64);
+    eğer (num==41 veya num==43 veya num==47) ve afd_sicak(sp,r,num) { ver 0; }
     eğer num==13 { kg_yaz64(r+40,kg_oku64(sp)); ver 2; }
     eğer num==11 { kg_yaz64(sp,kg_oku64(r+64)); ver 0; }
     eğer num==10 { kg_yaz64(sp,kem_tik_oku()); ver 0; }

@@ -1,6 +1,6 @@
 kullan runtime::kem_dosya_onbellek::{ do_adet, do_boy, do_kur, do_ad, do_dogrula, do_doldur, do_oku, do_kopyala };
 
-// Adres açılıştan sonra değişmez. Son 4096 bayt dizin serileştirme alanı.
+// Adres açılıştan sonra değişmez. Ek alan dizin için 4096, son yol için 288 bayt.
 // BSP, AP isteklerini de afd_vekil içinde kesmeler kapalıyken yürütür.
 // Vekilden dışarı ad yuvası veya kullanıcı adresi çıkarılmaz.
 küresel değişken afd_onbellek: tam64=0;
@@ -9,7 +9,7 @@ küresel değişken afd_onbellek_acik: tam64=1;
     değişken ayar: *tam64=(&afd_onbellek_acik) olarak *tam64;
     eğer *ayar!=1 veya afd_onbellek!=0 { ver; }
     değişken n: tam64=do_adet(kdtb_ram_boyutu(kdtb_adres()));
-    değişken boy: tam64=do_boy(n)+4096;
+    değişken boy: tam64=do_boy(n)+4096+288;
     eğer n==0 veya kem_son-kem_bump<boy+8388608 { ver; }
     değişken h: tam64=malloc(boy) olarak tam64;
     eğer do_kur(h,n) { afd_onbellek=h; }
@@ -790,6 +790,7 @@ işlev afd_hizmet(d: &değişken KabukDisk,r: tam64,num: tam64,a: tam64,b: tam64
             eğer n>0 { kg_yaz64(s+40,konum+n); }
             ver n;
         }
+        eğer y.indeks>=dizi_boyut(d.baglar) { ver -19; }
         eğer num==43 { ver afd_onbellek_oku(d,s,y,b,c); }
         eğer num==44 { ver afd_yaz(d,s,y,b,c); }
         eğer num==45 { ver afd_konumla(d,s,y,b,c); }
@@ -805,7 +806,11 @@ işlev afd_hizmet(d: &değişken KabukDisk,r: tam64,num: tam64,a: tam64,b: tam64
     } değilse {
     eşleş kd_yol(d,m) { hata(e) => { ver ksv_hata(e); } tamam(v) => { y=v; } }
     }
-    eğer num==41 { ver afd_ac(d,t,y,b); }
+    eğer num==41 {
+        değişken fd: tam64=afd_ac(d,t,y,b);
+        eğer fd>=3 ve (b==0 veya b==16) { afd_son_yol(d,m,y); }
+        ver fd;
+    }
     eğer num==48 { ver afd_mutasyon(d,y,FatYazIslem::DizinOlustur); }
     eğer num==49 { ver afd_mutasyon(d,y,FatYazIslem::DosyaSil); }
     eğer num==50 {
@@ -956,4 +961,98 @@ işlev afd_akis(d: &değişken KabukDisk,r: tam64,fd: tam64,kip: tam64,sinir: ta
         }
     }
     kg_yaz64(s,t); kg_yaz64(s+40,0); ver 0;
+}
+
+// Tek işlemcide EL0 çağrısı zaten dosya vekilinin işlemcisindedir.
+// Yalnız eşlenmiş kullanıcı sayfaları. Tahsis ve blok isteği yok.
+// Diğer durumlar (özellikle ilk dokunuş ve SMP) olağan vekile bırakılır.
+// Bağdan çıkarma kd_icerik_surumu, aygıtın tekrar kurulması ve OUT
+// vblk_yazim ile anında görülür. MMIO yapılandırmasını açmada oku.
+çıplak işlev afd_saglam(disk: *KabukDisk,indeks: tam64) -> mantıksal {
+    eğer indeks<0 veya indeks>=(dizi_boyut((*disk).baglar) olarak tam64) { ver yanlış; }
+    değişken k: KabukBag=dizi_al((*disk).baglar,indeks olarak tam32);
+    ver değil k.kesik ve k.indeks==0;
+}
+çıplak işlev afd_sicak(sp: tam64,r: tam64,num: tam64) -> mantıksal {
+    değişken h: tam64=afd_onbellek;
+    eğer h==0 veya av_bagli_disk==0 veya kas_adet>1 veya vblk_kilitli { ver yanlış; }
+    değişken t: tam64=afd_tablo(r);
+    eğer kg_oku64(t)!=kg_oku64(r+64) { ver yanlış; }
+    değişken disk: *KabukDisk=av_bagli_disk olarak *KabukDisk;
+    eğer (*disk).uid!=0 veya kg_oku64(h+48)!=0 veya kg_oku64(h+56)!=((*disk).gid olarak tam64) veya
+         kg_oku64(h+16)!=kd_icerik_surumu veya kg_oku64(h+24)!=vblk_yazim veya
+         (*disk).taban!=kg_oku64(h+32) veya (*disk).taban==0 { ver yanlış; }
+    eğer num==41 { ver afd_sicak_ac(h,t,sp,disk); }
+    değişken s: tam64=afd_yuva(t,kg_oku64(sp));
+    eğer s==0 veya kg_oku64(s)!=0 veya kg_oku64(s+16)<0 { ver yanlış; }
+    eğer değil afd_saglam(disk,kg_oku64(s+16)) { ver yanlış; }
+    değişken dizin: mantıksal=kg_oku64(s+32)==16;
+    eğer (num==47)!=dizin { ver yanlış; }
+    değişken p: tam64=kg_oku64(sp+8);
+    değişken n: tam64=kg_oku64(sp+16);
+    eğer n<1 veya n>16384 veya (dizin ve n>4096) veya p<KG_ELF_ALT veya p>KG_ELF_UST-n { ver yanlış; }
+    değişken yol: tam64=kg_oku64(s+24);
+    değişken a: tam64=do_ad(h,kg_oku64(s+16),yol,metin_uzunluk(afd_metin(yol)) olarak tam64,yanlış);
+    eğer a==0 veya (dizin ve kg_oku64(a+16)!=2) veya (değil dizin ve kg_oku64(a+16)!=1) { ver yanlış; }
+    değişken ofs: tam64=kg_oku64(s+40);
+    değişken son: tam64=kg_oku64(a+32);
+    eğer dizin ve (son<0 veya (ofs!=son ve (ofs!=0 veya n<kg_oku64(a+24)))) { ver yanlış; }
+    değişken adres: tam64=p;
+    iken adres<p+n {
+        eğer değil afd_izin(adres,doğru) { ver yanlış; }
+        adres=((adres>>12)+1)<<12;
+    }
+    eğer dizin ve ofs==son { kg_yaz64(sp,0); ver doğru; }
+    değişken al: tam64=do_oku(h,a,ofs,p,n);
+    eğer al<0 { ver yanlış; }
+    kg_yaz64(h+104,kg_oku64(h+104)+1);
+    eğer dizin { kg_yaz64(s+40,son); } değilse { kg_yaz64(s+40,ofs+al); }
+    kg_yaz64(sp,al); ver doğru;
+}
+
+// Yalnız başarılı açmanın çözümlenmiş mutlak yolunu hatırla.
+// Göreli yol, farklı kök veya farklı kullanıcı her zaman olağan yola gider.
+çıplak işlev afd_son_yol(d: &değişken KabukDisk,m: metin,y: KabukYol) {
+    değişken h: tam64=afd_onbellek;
+    eğer h==0 veya d.uid!=0 veya y.indeks<0 veya kas_adet>1 { ver; }
+    değişken n: tam64=metin_uzunluk(m) olarak tam64;
+    eğer n<1 veya n>255 veya metin_bayt(m,0)!=(47 olarak tam8) { ver; }
+    değişken a: tam64=do_ad(h,y.indeks olarak tam64,afd_adres(y.yol),metin_uzunluk(y.yol) olarak tam64,yanlış);
+    eğer a==0 veya kg_oku64(a+16)<1 { ver; }
+    değişken b: tam64=h+do_boy(kg_oku64(h))+4096;
+    kg_yaz64(b,d.kok olarak tam64);
+    kg_yaz64(b+8,kv_ev_sira olarak tam64);
+    kg_yaz64(b+16,kv_ayar_sira olarak tam64);
+    kg_yaz64(b+24,n);
+    do_kopyala(b+32,afd_adres(m),n+1);
+    kg_yaz64(h+112,a); kg_yaz64(h+120,kg_oku64(a));
+}
+çıplak işlev afd_sicak_ac(h: tam64,t: tam64,sp: tam64,disk: *KabukDisk) -> mantıksal {
+    değişken kip: tam64=kg_oku64(sp+8);
+    değişken a: tam64=kg_oku64(h+112);
+    eğer a==0 veya kg_oku64(a)!=kg_oku64(h+120) { ver yanlış; }
+    eğer değil afd_saglam(disk,kg_oku64(a+8)) { ver yanlış; }
+    eğer değil ((kip==0 ve kg_oku64(a+16)==1) veya (kip==16 ve kg_oku64(a+16)==2)) { ver yanlış; }
+    değişken b: tam64=h+do_boy(kg_oku64(h))+4096;
+    eğer kg_oku64(b)!=((*disk).kok olarak tam64) veya kg_oku64(b+8)!=(kv_ev_sira olarak tam64) veya
+         kg_oku64(b+16)!=(kv_ayar_sira olarak tam64) { ver yanlış; }
+    değişken n: tam64=kg_oku64(b+24);
+    değişken p: tam64=kg_oku64(sp);
+    eğer p<KG_ELF_ALT veya p>=KG_ELF_UST-n veya değil afd_izin(p,yanlış) { ver yanlış; }
+    eğer (p>>12)!=((p+n)>>12) ve değil afd_izin(p+n,yanlış) { ver yanlış; }
+    değişken i: tam32=0;
+    iken (i olarak tam64)<=n {
+        eğer kis_buf_oku8(p,i)!=kis_buf_oku8(b+32,i) { ver yanlış; }
+        i=i+1;
+    }
+    eğer (vblk_o32((*disk).taban+252) olarak tam64)!=kg_oku64(h+40) { ver yanlış; }
+    değişken fd: tam64=3;
+    iken fd<16 ve kg_oku64(t+16+fd*AFD_YUVA)!=0 { fd=fd+1; }
+    eğer fd==16 { ver yanlış; }
+    değişken s: tam64=t+8+fd*AFD_YUVA;
+    değişken yol: tam64=t+8+AFD_META+(fd+1)*4096;
+    do_kopyala(yol,a+64,kg_oku64(a+40)); kis_buf_yaz8(yol,kg_oku64(a+40) olarak tam32,0);
+    kg_yaz64(s+16,kg_oku64(a+8)); kg_yaz64(s+24,yol);
+    kg_yaz64(s+56,0); kg_yaz64(s+32,kip); kg_yaz64(s+40,0); kg_yaz64(s+8,1);
+    kg_yaz64(sp,fd); ver doğru;
 }
