@@ -32,8 +32,10 @@ kapanırsa uzantı oturum başına iki kez yeniden dener. Başlatılamazsa yolu
 ve çalıştırma iznini denetle. Komşu modülü düzenlediğinde dil sunucusu,
 onu doğrudan veya dolaylı olarak kullanan açık belgelerin tanılarını
 yeniler. Kaydetmeden önce açık metni, dosyayı kapatınca diskteki sürümü
-kullanır. Kapalı bir dosyanın değiştiğini veya silindiğini öğrenmesi için
-düzenleyicinin bildirim göndermesi gerekir.
+kullanır. Mevcut VS Code uzantısında bu tanıları Sorunlar panelinde
+görmek için komşuyu kaydet. Kapalı bir dosyanın değiştiğini veya
+silindiğini sunucunun öğrenmesi için düzenleyicinin bildirim göndermesi
+gerekir.
 
 ## Başka düzenleyiciler
 

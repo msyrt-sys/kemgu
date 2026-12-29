@@ -132,12 +132,12 @@ class Komsu(oturum.Sunucu):
                 self.bildirim("didChange", self.yan, IYI if n % 2 else KOTU)
 
         # Boru kapasitesine bağlı kalmadan yaz ve oku. Her sürüm için
-        # komşudan hemen sonra tüketiciye gelen yayını da sırayla denetle.
+        # tüketicinin yayını değiştirilen belgenin yanıtından önce bitmeli.
         with ThreadPoolExecutor(max_workers=1) as havuz:
             istek = havuz.submit(gonder)
             for n in range(50):
-                self.assertEqual(self.tani(dict(uri=self.yan.as_uri())), [])
                 self.assertEqual(self.tani(self.belge), [] if n % 2 else hata)
+                self.assertEqual(self.tani(dict(uri=self.yan.as_uri())), [])
             istek.result()
         self.bitir()
 

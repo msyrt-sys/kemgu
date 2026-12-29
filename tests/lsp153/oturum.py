@@ -197,15 +197,15 @@ class Sunucu(unittest.TestCase):
         komsu = dict(uri=yan.as_uri())
         self.gonder("textDocument/didOpen", dict(textDocument=dict(
             komsu, languageId="kemgu", version=1, text=iyi)))
-        self.assertEqual(self.tani(komsu), denetle(yan))
         self.assertEqual(self.tani(self.belge), denetle(self.yol))
+        self.assertEqual(self.tani(komsu), denetle(yan))
         for no, s in enumerate([iyi.replace("ölç", "başka"), iyi], 2):
             yan.write_bytes(s.encode())
             self.gonder("textDocument/didChange", dict(textDocument=dict(komsu, version=no),
                                                          contentChanges=[dict(text=s)]))
-            self.assertEqual(self.tani(komsu), denetle(yan))
             # Ana belgeye boş değişiklik göndermeden bildirim gelmeli.
             tanilar = self.tani(self.belge)
+            self.assertEqual(self.tani(komsu), denetle(yan))
             self.assertEqual(tanilar, denetle(self.yol))
             self.assertEqual(len(tanilar), 2 if no == 2 else 0)
         self.bitir()

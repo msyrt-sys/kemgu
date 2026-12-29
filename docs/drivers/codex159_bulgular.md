@@ -31,3 +31,21 @@ Ayrıca `true`, `false`, `True`, `False`, `None`, `Some` için T002,
 olabilir. Tablodaki doğru yazım yalnız gösterilen program içindir.
 `--x;` ise iki eksi ile geçerli bir ifade deyimi, eksiltme yapmaz.
 Bu nedenle 80 ret örneğine katılmadı.
+
+## C159-003 · VS Code uzantısı kendiliğinden gelen tanıyı göstermiyor
+
+`editor/vscode-kemgu/istemci.js` içinde `publishDiagnostics` alınırken
+URI için istek kuyruğu boşsa ileti atılıyor. `tests/lsp153/oturum.py
+Sunucu.test_komsu` artık açık ana dosya için iki T002 ve düzeltmeden
+sonra boş liste alıyor. VSIX istemcisi bu yayınları ancak o dosya
+için bekleyen bir işlem varsa işliyor. Kaydetmede diğer açık dosyaları
+kapatıp yeniden açtırmayı sürdürüyor. Bu yüzden sunucunun seçici
+davranışı uzantının ayrıca gönderdiği kapatma ve açma isteklerini
+engellemiyor. İstemci kapsam dışı.
+
+İlk denemede sunucu önce değiştirilen belgenin yanıtını verince hemen
+ardından gönderilen kaydetme olayında önceki yayın yeni kuyruğa girebildi.
+`tests/lsp153/kurulu.js` satır 41 iki T002 beklerken boş liste gördü.
+Tüketicilerin yayını aynı değişikliğin yanıtından önce tamamlanınca
+değiştirilmemiş kurulu VSIX sınaması art arda üç kez geçti. Bu sıra
+50 değişiklikte ayrıca sınanıyor. Gerçek VS Code arayüzü açılmadı.

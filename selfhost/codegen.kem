@@ -1209,6 +1209,10 @@ işlev hatali_bildir(p: &değişken Ayr) -> tam32 {
             eğer (b >= 32) ve (b != 127) ve (uz > 0) ve (o + uz <= dizi_boyut(p.kbayt)) {
                 ad = metin_baytlardan(p.kbayt, o, uz);
             }
+            // '1 ! 2' belirsiz. Yalnız bir ifadenin başında olumsuzlama öner.
+            eğer metin_esit(ad, "!")
+              ve ((t == 0) veya ay_metin_listede(["ver", "eğer", "iken", "=", "(", "[", "{", ";", ",", "ve", "veya"], lex_i(p, t - 1)))
+              ve ay_metin_listede(["TANIMLAYICI", "SOL_PAREN", "DOGRU", "YANLIS"], tip_i(p, t + 1)) { ad = "önek !"; }
             // Boş ek, önceki L013'te gösterilmiş UTF-8 devam baytını işaretler.
             eğer (b >= 128) ve (b < 192) ve (n > 0) ve metin_esit(dizi_al(p.ph_kod, n - 1), "L013")
               ve (dizi_al(p.ph_sat, n) == dizi_al(p.ph_sat, n - 1)) ve (dizi_al(p.ph_sut, n) == dizi_al(p.ph_sut, n - 1) + 1) { ad = ""; }
@@ -20007,7 +20011,7 @@ işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
             }
             eğer metin_esit(kod, "P010") veya metin_esit(kod, "P051") veya metin_esit(kod, "P220")
               veya metin_esit(kod, "P319") veya metin_esit(kod, "T007") { ver dizi_al(p.ek_ad, k); }
-            eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "!") { ver ilk_ileti(ayrinti); }
+            eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "önek !") { ver ilk_ileti("!"); }
             eğer metin_esit(kod, "L013") { ver metin_birlestir("Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin: ", dizi_al(p.ek_ad, k)); }
             eğer metin_esit(kod, "RT004") veya metin_baslar(kod, "L") veya metin_baslar(kod, "CP") veya metin_baslar(kod, "CT")
               veya metin_baslar(kod, "BL") veya metin_baslar(kod, "DRF") { ver dizi_al(p.ek_ad, k); }
@@ -42545,8 +42549,10 @@ işlev ls_isle(govde: metin, ev: Dizi<tam32>, du: Dizi<tam32>, ur: Dizi<metin>, 
     eğer metin_baslar(yeni, "+") {
         değişken icerik: metin = metin_kes(yeni, 1, metin_uzunluk(yeni) - 1);
         dizi_yaz(ic, yuva, icerik);
-        ls_incele(iz, ur, ic, yuva);
-        ver ls_tuketiciler(iz, ur, ic, yol);
+        // İstemci kendi belgesinin yanıtını alınca yeni bir kaydetme
+        // başlatabilir. Önce bu sürümün tüketici yayınlarını tamamla.
+        ls_tuketiciler(iz, ur, ic, yol);
+        ver ls_incele(iz, ur, ic, yuva);
     }
     eğer metin_esit(istek, "didClose") {
         dizi_yaz(ur, yuva, ""); dizi_yaz(ic, yuva, ""); dizi_yaz(du, yuva, 0);

@@ -35,3 +35,10 @@ yalnız bölüm kapıları koşuldu.
    geçirme istedi. Üretilen cümle haritasında bu satırın özetini de
    güncelledim. İkinci üretim aynı, 40 kural ve 371 cümle denetlendi.
    Tablo son üretim commit'ine ayrıldı. Seçici tam takımı seçti.
+
+4. Ek doğrulama · Kurulu VSIX ile ilk deneme, yeni bildirim ile kaydetme
+   kuyruğunun yarıştığını gösterdi. Tüketici önce, değiştirilen belge
+   sonra yayımlandığında aynı kurulu paket sınaması 3/3 geçti. Ayrıca
+   ilk altın karşılaştırma `1 ! 2` için gereksiz öneriyi buldu. Öneriyi
+   önekle sınırladım. `tc120_04_sozcuk_hatalari.kem` insan çıktısı
+   tekrar birebir aynı. Yedi ek bağlam sınaması geçti.

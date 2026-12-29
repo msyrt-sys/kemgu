@@ -82,7 +82,22 @@ def dene(derleyici, yol):
         raise ValueError(("sınanmayan öneri", set(satirlar) ^ iletiler))
     if say != {"öneri": 53, "koru": 16, "tip": 11, "artık": 4}:
         raise ValueError(say)
-    print(f"{len(programlar)} ret ve düzeltme, {len(iletiler)} farklı öneri, {dict(say)}")
+    # Bağlam belirsizse genel tanı kalsın. Ayrı belirteçlerden ve geçerli
+    # kullanıcı adlarından yabancı dil işleci veya anahtar sözcük türetme.
+    for kaynak, kod in [
+        ("fn;", "P001"),
+        ("işlev f() -> tam32 { ver 1 ! 2; }", "L013"),
+        ("işlev f() -> tam32 { ver 3 + +; }", "P010"),
+        ("işlev f() -> tam32 { ver 1 == = 2; }", "P010"),
+        ("işlev f() { değişken return = 1; return\n yazdir_tam(1); }", "P101"),
+    ]:
+        yol.write_bytes(kaynak.encode())
+        hata = kos("--check", 1).stderr
+        if not hata.startswith(f"hata[{kod}]: ") or any(m in hata for m in iletiler):
+            raise ValueError((kaynak, hata))
+    derle("işlev f() { değişken fn = 1; değişken true = fn; değişken None = true; }")
+    derle("işlev f() { değişken x = 1; x--1; }")
+    print(f"{len(programlar)} ret ve düzeltme, {len(iletiler)} farklı öneri, 7 bağlam, {dict(say)}")
 
 
 if __name__ == "__main__":
