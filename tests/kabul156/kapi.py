@@ -98,6 +98,14 @@ class Dil(unittest.TestCase):
         self.assertTrue(dil.uyum(tanim.replace("1.0 dışında", "belirsiz"), surum, {}))
         self.assertIn("G62", dil.uyum(tanim, surum, {"G62": ""}))
 
+    def test_sozcukler(self):
+        self.assertEqual(len(dil.ESKI), 41)
+        self.assertEqual(dil.sozcuk_farki(), "46 sözcük, eski sayımın kaçırdıkları "
+                         "genel, küresel, satıriçi_asm, çeşit, çıplak")
+        with patch.object(dil, "anahtarlar", return_value=[("uydurma", "BOŞ")]):
+            with self.assertRaisesRegex(ValueError, "dizini"):
+                dil.sozcuk_farki()
+
     def test_hiz(self):
         kaynak = dil.oku(KOK/"CLAUDE.md")
         self.assertTrue(dil.hiz(kaynak))

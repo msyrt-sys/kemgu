@@ -80,3 +80,26 @@ programlar için ispat değildir.
 - H4.4 yalnız Hız paragrafını okur. Konakta varsayılan tahliye ve
   yalın hedefte açıkça istenmesi de aranır. Bu, hizmet belleğinin
   24 saatlik eğilimine ilişkin bir sonuç vermez.
+
+## H2.2 · 41 ve 46
+
+Beş sözcük **genel, küresel, satıriçi_asm, çeşit, çıplak**.
+D-492'nin 09053f02 sürümündeki C tablosu zaten 46 girdi taşıyordu.
+Eski anahtar_kelime_kapisi.sh yalnız adı ve ardından boşlukları
+olan C yorumlarını saydığı için açıklama içeren bu beş satır kaçtı.
+Bunlar sonradan eklenmiş beş dil özelliği değildir. Yeniden üretim
+için depo kökünde şu kod çalışır.
+
+```python
+import re, subprocess, sys
+sys.path.insert(0, "tools/belge")
+from dil_uret import anahtarlar
+c = subprocess.check_output(["git", "show", "09053f02:src/anahtar_kelime.c"]).decode()
+eski = set(re.findall(r"/\* (\w+) +\*/", c))
+tum = set(re.findall(r"TOK_\w+\s*\},\s*/\* (\w+)", c))
+simdi = {ad for ad, _ in anahtarlar()}
+print(len(eski), len(tum), len(simdi), sorted(simdi-eski), tum == simdi)
+```
+
+Gramerde bulunma sınaması ve sayım ayrıdır. Hedefteki 41 korunur.
+Sahibinin kararını ne 41 ne 46 yazan günlük kapatabilir.

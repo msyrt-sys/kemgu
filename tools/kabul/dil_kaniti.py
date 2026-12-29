@@ -8,6 +8,26 @@ from kanit import KOK, dogrula, hata, oku, sayac
 
 sys.path.insert(0, str(KOK / "tools/belge"))
 import dilkural129
+from dil_uret import anahtarlar
+
+# D-492 (09053f02), eski kapının yalnız tek sözcüklü yorumları aldığı küme.
+ESKI = frozenset("""boş bölge delege değer değil değilse değişken doğru dışa eğer
+eşleş geri_al gerçekzamanlı görev güvensiz hata hiç iken imha için
+işlev kanal kendin kullan modül olarak sabit sabitsüre seçimlik sonuç
+tamam tekkez uygula ve vektör ver veya yanlış yapı yetki
+özellik""".split())
+
+
+def sozcuk_farki():
+    gercek = {ad for ad, _ in anahtarlar()}
+    dizin = oku(KOK / "belgeler/dil/anahtar.md")
+    satirlar = re.findall(r"^\| (\w+) \| [A-Z_]+ \|$", dizin, re.M)
+    if len(satirlar) != len(gercek) or set(satirlar) != gercek:
+        raise ValueError("anahtar dizini ile derleyici farklı")
+    fark = ", ".join(sorted(gercek - ESKI))
+    eksik = ", ".join(sorted(ESKI - gercek))
+    return f"{len(gercek)} sözcük, eski sayımın kaçırdıkları {fark}" + (f", eksilenler {eksik}" if eksik else "")
+
 
 TANIM = KOK / dilkural129.TANIM
 # İddia, cümle, garanti ihlali ve tanısı, bağımsız inceleme ve hükmü.

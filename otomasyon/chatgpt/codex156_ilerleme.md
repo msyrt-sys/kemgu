@@ -26,3 +26,7 @@ ile önce hedefler okunur. Yasak hedefi çağıracak test_secili yürütülmez.
   reddedildi. Dış kayıt eklenmedi. Seçim test_tumu. İkinci derleme
   koşusunda da C sınırları 4/4, önceki iş birimi 4,167 ve 2,222 ile
   kırmızı. Tohum karması sabit kontrol kaydıyla farklı.
+- [x] 5 · 07.55–07.56. 12/12 test. Anahtar kapısı 46/46. D-492
+  çıkarımı 41, eski C ve bugünkü tablo 46, kümeler eşit. Değişik
+  sözcük dizini yakalandı. H2.2 eşik 41 ve karar bekliyor.
+  Seçim test_tumu.
