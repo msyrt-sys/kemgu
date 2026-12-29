@@ -1,0 +1,16 @@
+işlev esle187(s: metin, p: metin) -> metin {
+    eşleş derle(p) {
+        hata(h) => { ver h; }
+        tamam(x) => {
+            değişken r = x;
+            eşleş ara(&değişken r, s) {
+                değer(e) => {
+                    değişken konum = tam_metin(e.baslangic olarak tam64);
+                    ver metin_birlestir(metin_birlestir(konum, ","), tam_metin(e.uzunluk olarak tam64));
+                }
+                hiç => { ver "-"; }
+            }
+        }
+    }
+    ver "";
+}

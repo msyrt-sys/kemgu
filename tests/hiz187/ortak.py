@@ -11,7 +11,9 @@ def oku(p):
 
 
 def derle(d, ad, eski=False, say=False, boz=None):
-    p = Path("stdlib") / (ad + ".kem")
+    # Tabanda alt dizgi araması yalnız metin modülündeydi.
+    modul = "metin" if eski and ad == "arama" else ad
+    p = Path("stdlib") / (modul + ".kem")
     kaynak = (sp.check_output(["git", "show", TABAN + ":" + p.as_posix()]).decode()
               if eski else oku(p))
     if boz:

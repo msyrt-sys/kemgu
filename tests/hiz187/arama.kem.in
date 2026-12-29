@@ -1,0 +1,12 @@
+işlev bul187(s: metin, p: metin) -> tam32 {
+    eşleş alt_dizgi_ara(s, p) {
+        değer(i) => { ver i; }
+        hiç => { ver -1; }
+    }
+    ver -2;
+}
+
+işlev say187bayt(s: metin, p: metin) -> tam32 {
+    eğer metin_uzunluk(p) != 1 { ver 0; }
+    ver bayt_say(s, metin_bayt(p, 0));
+}

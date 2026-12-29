@@ -10,7 +10,8 @@ def aracla(ir):
     satirlar = []
     izler = ["load <16 x i8>", "call ptr @kdl_metin_baytlardan",
              "call i32 @kdl_metin_kesirli_gecerli", "call void @kdl.ekle.i8",
-             "call i32 @ja_genislik"]
+             "call i32 @ja_genislik", "call {i8, i32} @arama_kmp(",
+             "call void @rx_ekle(", "call void @rx_sabit_tara("]
     for s in ir.splitlines():
         for i, iz in enumerate(izler):
             if iz in s and (i != 0 or s.endswith(", align 1")):
@@ -43,7 +44,41 @@ def json(d, boz=None):
     olc(exe, b'[' * 129, "-JSON derinlik sınırı".encode())
 
 
+def arama(d, boz=None):
+    exe = derle(d, "arama", say=aracla, boz=boz)
+
+    def ara(s, p):
+        bekle = f"{s.find(p)},{s.count(p) if len(p) == 1 else 0}"
+        return olc(exe, s + b"\t" + p, bekle.encode())
+
+    for n in range(65):
+        for p in (b"", b"z", b"az", b"aza", b"aa", b"zaa", b"aaaaa"):
+            ara(b"a" * n + b"zaa", p)
+    tek = ara(b"a" * 4096, b"z")
+    cift = ara(b"a" * 4096, b"aaaaZaaaa")
+    yogun = ara(b"a" * 513 + b"za", b"a" * 30 + b"za")
+    print("Arama", tek, cift, yogun)
+    if tek[0] != 512 or cift[0] != 510 or cift[5] or yogun[5] != 1 or yogun[0] != 4:
+        raise ValueError("tek bayt, seyrek çift veya KMP")
+
+
+def regex(d, boz=None):
+    exe = derle(d, "regex", say=aracla, boz=boz)
+    s = b"a" * 4096 + b"z31"
+    a = olc(exe, s + b"\tz[0-9]{2}", b"4096,3")
+    b = olc(exe, s + b"\t[zZ][0-9]+", b"4096,3")
+    print("Regex", a, b)
+    if a[6] or a[7] != 1 or not 0 < b[6] < 12:
+        raise ValueError("geçiş tablosu veya başlangıç kümesi")
+    for n in (1, 2, 62, 63, 64, 65):
+        olc(exe, b"a" * n + b"\ta{" + str(n).encode() + b"}", f"0,{n}".encode())
+    olc(exe, "şşaab\t(a|aa)b".encode(), b"4,3")
+    olc(exe, b"xyz\ta*", b"0,0")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir="build") as yol:
         json(Path(yol))
+        arama(Path(yol))
+        regex(Path(yol))
     print("HIZ187 OK")

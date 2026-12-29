@@ -18,6 +18,23 @@ static void dene(KdlBolge *b, char *s) {
 }
 #endif
 
+#if defined(ARAMA) || defined(REGEX)
+extern int bul187(KdlBolge *, const char *, const char *);
+extern int say187bayt(KdlBolge *, const char *, const char *);
+extern const char *esle187(KdlBolge *, const char *, const char *);
+static void dene(KdlBolge *b, char *s) {
+    char *p = strchr(s, '\t');
+    if (!p) exit(3);
+    *p++ = 0;
+#ifdef ARAMA
+    int i = bul187(b, s, p);
+    printf("%d,%d\n", i, say187bayt(b, s, p));
+#else
+    puts(esle187(b, s, p));
+#endif
+}
+#endif
+
 int main(int argc, char **argv) {
     char s[65536];
     while (fgets(s, sizeof s, stdin)) {

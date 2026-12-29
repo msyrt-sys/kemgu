@@ -627,6 +627,9 @@ işlev rx_sinif_eslesir(r: &değişken Regex, idx: tam32, c: tam32) -> mantıksa
 // Arama tamponları: bir çağrı (`tum_bul` ve `degistir`de bütün aramalar) boyunca yeniden kullanılır.
 // İş parçacığı k: komut `*_pc[k]`, eşleşmenin başladığı konum `*_bas[k]`, yuvalar `*_y[k * nyuva ..]`.
 yapı RxTampon {
+    gecis: Dizi<tam64>;
+    kabul: tam64;
+    sabit_boy: tam32;
     damga: Dizi<tam32>;
     nesil: tam32;
     et_pc: Dizi<tam32>;
@@ -644,6 +647,80 @@ yapı RxTampon {
     es_son: tam32;
 }
 
+// Shift-And. Bir satırdaki i. bit, bu ASCII baytının i. komutu
+// tüketebildiğini söyler. En çok 63 komut ve 128 × 8 bayt. Değişken
+// uzunluklu desende yalnız zorunlu ilk komutun kümesiyle atla.
+// ASCII dışında da eşleşebilen bir sınıfı hiçbir zaman süzme.
+işlev rx_ascii(r: &değişken Regex, pc: tam32) -> mantıksal {
+    eğer r.op[pc] == 0 { ver r.a[pc] < 128; }
+    eğer r.op[pc] != 5 { ver yanlış; }
+    değişken k = r.a[pc];
+    eğer r.cls_ters[k] != 0 { ver yanlış; }
+    değişken i = r.cls_bas[k];
+    değişken son = i + r.cls_adet[k];
+    iken i < son {
+        eğer r.cr_ust[i] >= 128 { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+işlev rx_gecis(r: &değişken Regex, t: &değişken RxTampon) {
+    değişken pc = 0;
+    iken r.op[pc] == 8 { pc = pc + 1; }
+    eğer değil rx_ascii(r, pc) { ver; }
+    değişken n = dizi_boyut(r.op) - 1;
+    değişken boy = 1;
+    eğer pc == 0 ve n <= 63 {
+        iken boy < n ve rx_ascii(r, boy) { boy = boy + 1; }
+        eğer boy == n { t.sabit_boy = n; }
+        değilse { boy = 1; }
+    }
+    değişken i = 0;
+    iken i < 128 { dizi_ekle(t.gecis, 0); i = i + 1; }
+    değişken maske: tam64 = 1;
+    i = 0;
+    iken i < boy {
+        değişken a = r.a[pc + i];
+        eğer r.op[pc + i] == 0 {
+            t.gecis[a] = t.gecis[a] | maske;
+        } değilse {
+            değişken k = r.cls_bas[a];
+            değişken son = k + r.cls_adet[a];
+            iken k < son {
+                değişken c = r.cr_alt[k];
+                iken c <= r.cr_ust[k] {
+                    t.gecis[c] = t.gecis[c] | maske;
+                    c = c + 1;
+                }
+                k = k + 1;
+            }
+        }
+        t.kabul = maske;
+        maske = maske * 2;
+        i = i + 1;
+    }
+}
+
+işlev rx_sabit_tara(t: &değişken RxTampon, b: Dizi<tam8>, ilk: tam32, capali: mantıksal) {
+    değişken son = dizi_boyut(b);
+    eğer son - ilk < t.sabit_boy { ver; }
+    eğer capali { son = ilk + t.sabit_boy; }
+    değişken durum: tam64 = 0;
+    değişken i = ilk;
+    iken i < son {
+        değişken c = b[i] olarak tam32;
+        eğer c < 0 { durum = 0; }
+        değilse { durum = (durum * 2 + 1) & t.gecis[c]; }
+        i = i + 1;
+        eğer (durum & t.kabul) != 0 {
+            t.es_bas = i - t.sabit_boy;
+            t.es_son = i;
+            ver;
+        }
+    }
+}
+
 işlev rx_tampon(r: &değişken Regex, nyuva: tam32) -> RxTampon {
     değişken damga: Dizi<tam32> = [];
     değişken i: tam32 = 0;
@@ -651,12 +728,15 @@ işlev rx_tampon(r: &değişken Regex, nyuva: tam32) -> RxTampon {
     değişken yuva: Dizi<tam32> = [];
     i = 0;
     iken i < nyuva { dizi_ekle(yuva, 0 - 1); i = i + 1; }
-    ver RxTampon {
+    değişken t = RxTampon {
+        gecis: [], kabul: 0, sabit_boy: 0,
         damga: damga, nesil: 0,
         et_pc: [], et_bas: [], et_y: [], et_say: 0,
         so_pc: [], so_bas: [], so_y: [], so_say: 0,
         yigin: [], yuva: yuva, es_bas: 0 - 1, es_son: 0 - 1
     };
+    rx_gecis(r, &değişken t);
+    ver t;
 }
 
 işlev rx_koy(d: Dizi<tam32>, i: tam32, v: tam32) {
@@ -739,7 +819,19 @@ işlev rx_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8>, ilk
     t.es_son = 0 - 1;
     t.so_say = 0;
     t.nesil = t.nesil + 1;
+    eğer t.sabit_boy > 0 {
+        rx_sabit_tara(t, b, ilk, capali);
+        ver;
+    }
     iken devam {
+        // Canlı bir kol varken hiçbir bayt atlanamaz. ASCII zorunlu
+        // başlangıç UTF-8 devam baytında bulunamaz.
+        eğer t.so_say == 0 ve t.es_bas < 0 ve değil capali ve dizi_boyut(t.gecis) > 0 {
+            iken poz < L ve (b[poz] < 0 veya t.gecis[b[poz] olarak tam32] == 0) {
+                poz = poz + 1;
+            }
+            eğer poz == L { ver; }
+        }
         eğer t.es_bas < 0 ve (poz == ilk veya değil capali) {
             değişken y: tam32 = 0;
             iken y < nyuva { t.yuva[y] = 0 - 1; y = y + 1; }
