@@ -31,3 +31,11 @@ belirsiz. Ayrıca beklenen dönüş tipinden T çıkaran `üret<T>()` var.
 C165-003 dört T001, C165-004 altı tanımsız LLVM simgesi. Konumdan
 bağımsız clang tanısı saklandı. Seçim geçti, matris 29,00 sn, 2062
 ölçüm, 48 açık kip kaydı.
+
+## 4 · Sıra ve kısa devre
+
+11.19 · İki dosya türünde 36 birleşim. Altı sıra deneyi, iki işleç,
+iki sol değer ve üç sağ yan. C165-005 iki kısa devrede de yalnız
+etiketli dosyada sıfıra bölme paniği. Seçim geçti, kısa matris
+44,54 sn, 2134 ölçüm, 52 açık kip kaydı. Beş kökün küçük örnekleri
+ayrıca tek tek denendi.

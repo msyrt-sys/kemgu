@@ -147,7 +147,9 @@ def olc(durumlar, tam):
             ayir = d.ad if d.yer == "çift_değişir" and d.tip == "Kayıt" else ""
             if d.yer == "bağlam_başvuru" and d.islem in {"literal", "hiç"}:
                 ayir = d.ad
-            gruplar[d.ek, d.aile, d.tip, ayir].append(d)
+            if d.yer == "kısa_devre" and d.islem.endswith("_sabit"):
+                ayir = d.ad
+            gruplar[d.ek, d.aile, d.tip, d.tur, ayir].append(d)
     if not gruplar or not retler:
         raise ValueError("sıfır birleşim")
     for grup in gruplar.values():

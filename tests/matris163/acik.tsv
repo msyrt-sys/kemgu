@@ -47,3 +47,7 @@ C165-004	bağlam_başvuru/üçlü/hiç	-O0	IR	0 0	clang rc=1 use of undefined va
 C165-004	bağlam_başvuru/üçlü/hiç	-O2	IR	0 0	clang rc=1 use of undefined value '@hiç'
 C165-004	bağlam_başvuru/iç_seçim/hiç	-O0	IR	0 0	clang rc=1 use of undefined value '@hiç'
 C165-004	bağlam_başvuru/iç_seçim/hiç	-O2	IR	0 0	clang rc=1 use of undefined value '@hiç'
+C165-005	kısa_devre/etiketli/ve_yanlış_sabit	-O0	çalışma hatası	1 0 1 0	rc=-6 b'PANIK: sifira bolme\n'
+C165-005	kısa_devre/etiketli/ve_yanlış_sabit	-O2	çalışma hatası	1 0 1 0	rc=-6 b'PANIK: sifira bolme\n'
+C165-005	kısa_devre/etiketli/veya_doğru_sabit	-O0	çalışma hatası	1 1 1 1	rc=-6 b'PANIK: sifira bolme\n'
+C165-005	kısa_devre/etiketli/veya_doğru_sabit	-O2	çalışma hatası	1 1 1 1	rc=-6 b'PANIK: sifira bolme\n'
