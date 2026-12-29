@@ -1,0 +1,56 @@
+işlev islem185(n: tam32) {
+    değişken t = grup_olustur(n);
+    değişken eski = tablo_olustur(n);
+    değişken x = 185;
+    değişken i = 0;
+    iken i < 2048 {
+        x = (x * 73 + 29) % 10007;
+        değişken k = x % (n*2+1) - n;
+        eğer i < n { k = i - n/2; }
+        eğer i == n { k = -2147483647 - 1; }
+        eğer i == n+1 { k = 2147483647; }
+        eğer i < n+2 veya i % 5 < 2 {
+            yazdir_tam(grup_koy(t, k, i));
+            tablo_koy(eski, k, i);
+        } değilse eğer i % 5 == 2 {
+            eğer grup_sil(t, k) { yazdir_tam(1); } değilse { yazdir_tam(0); }
+            tablo_sil(eski, k);
+        } değilse eğer i % 5 == 3 {
+            eşleş grup_bul(t, k) {
+                değer(v) => { yazdir_tam(v); }
+                hiç => { yazdir_tam(-1); }
+            }
+        } değilse {
+            eğer grup_var(t, k) { yazdir_tam(1); } değilse { yazdir_tam(0); }
+        }
+        eğer i % 31 == 0 { yazdir_tam(tablo_boyut(eski)); }
+        i = i + 1;
+    }
+}
+işlev main() -> tam32 {
+    eğer arg_sayi() > 1 {
+        değişken t = grup_olustur(256);
+        değişken i = 0;
+        iken i < 256 { grup_koy(t, i*128, i); i = i + 1; }
+        i = 0;
+        iken i < 1024 {
+            eğer grup_var(t, 1) { ver 1; }
+            i = i + 1;
+        }
+        yazdir_tam(i);
+        ver 0;
+    }
+    için n: [1, 15, 16, 17, 31, 32, 33, 128, 257] { islem185(n); }
+    değişken a: Dizi<tam32> = [-1, 2, 2, -1, 3, -2147483647 - 1, 2147483647, 3];
+    için x: grup_benzersiz(a) { yazdir_tam(x); }
+    // Aynı gruba ve aynı parmak izine düşen anahtarlarda mezar sonrası güncelleme.
+    değişken t = grup_olustur(32);
+    değişken i = 0;
+    iken i < 32 { yazdir_tam(grup_koy(t, i*256, i)); i = i + 1; }
+    grup_sil(t, 0);
+    yazdir_tam(grup_koy(t, 31*256, 42));
+    yazdir_tam(grup_koy(t, 32*256, 43));
+    yazdir_tam(grup_koy(t, 33*256, 44));
+    eşleş grup_bul(t, 31*256) { değer(v) => { yazdir_tam(v); } hiç => { ver 1; } }
+    ver 0;
+}

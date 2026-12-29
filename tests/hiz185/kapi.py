@@ -117,7 +117,43 @@ def sirala(td, derleyici):
         raise ValueError(("Ağ, taban veya paralel birleştirme", s))
 
 
-DENEY = [serit, matris, sirala]
+def grup(td, derleyici):
+    kod = "kullan stdlib::tablo::*;\n" + oku("stdlib/gruplu.kem.in") + oku(KOK / "grup.kem.in")
+    bekle = []
+    for n in [1, 15, 16, 17, 31, 32, 33, 128, 257]:
+        t, x = {}, 185
+        for i in range(2048):
+            x = (x*73 + 29) % 10007
+            k = i - n//2 if i < n else x % (2*n+1) - n
+            if i == n:
+                k = -2**31
+            if i == n+1:
+                k = 2**31-1
+            if i < n+2 or i % 5 < 2:
+                rc = 0 if k in t else (1 if len(t) < n else -1)
+                if rc >= 0:
+                    t[k] = i
+            elif i % 5 == 2:
+                rc = int(t.pop(k, None) is not None)
+            elif i % 5 == 3:
+                rc = t.get(k, -1)
+            else:
+                rc = int(k in t)
+            bekle.append(rc)
+            if i % 31 == 0:
+                bekle.append(len(t))
+    bekle.extend(dict.fromkeys([-1, 2, 2, -1, 3, -2**31, 2**31-1, 3]))
+    bekle += [1]*32 + [0, 1, -1, 42]
+    exe = derle(td, "grup", kod, derleyici)
+    yok = dene(exe, [1024], "yok")
+    if yok["oku"] > 2500 or yok["esit"] < 2*16*1024:
+        raise ValueError(("Yok aramasında eleme", yok))
+    s = dene(exe, bekle)
+    if not (s["esit"] > 110000 and s["yukle"] > 71000 and s["sec"] > 31000):
+        raise ValueError(("Grup sayacı", s))
+
+
+DENEY = [serit, matris, sirala, grup]
 
 
 def main():

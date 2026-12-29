@@ -30,3 +30,9 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği başlatıl
    düzeltmesini kaldırma 588. indiste fark. Beşi de kırmızı. Seçici tam
    takım dedi. Hız 185, 175, stdlib_check, stdlib_ithal ve sirali kâhini
    (2004 × iki kip) geçti.
+
+4. 21.18 · Eşlem ve küme. 19.076 çıktı, 9 kapasite, tam dolu tabloda
+   1024 yok araması. Mezar yerine boş yazma (6382. indis), izleri eşit
+   sayma (1920 → 86001 okuma), tam anahtarı atlama ve tablo_boyut vektörünü
+   kaldırma kırmızı. Seçici tam takım dedi. Hız 185, 180, 175, stdlib_check
+   ve eslem/tablo kâhinleri (her biri 2004 × iki kip) geçti.
