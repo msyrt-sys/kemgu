@@ -7276,4 +7276,4 @@
 - [ ] G424 [S] (YANLIŞ RET, eski): `uretken --karma --tohum 720042`, `720158`, `721276` geçerli programda G006 (`dizi_ekle(kendin.tu, tk1::goz(kendin.tu, 1, d))`; kapanış alan yöntem çağrısı).
 - [ ] G425 [S] (HIZ; KIRMIZI KAPI, paket 115 tabanında da var): `calistir_kucuk142` `ca 128`de düşüyor: `tam_dogal_ic` 66674, sınır 64000; 32/64/128'de 8336/22709/66674, doğrusaldan hızlı.
   Taban `4bd49838` aynı sayıları verir. Kapı orada durduğu için `krg` ölçülmüyor; o da tabanda sınır dışı (128'de 18152, sınır 5760; düğüm başına 45, sınır 30). D-1394…D-1398 `krg`yi 20533 ve 50 yaptı
-  (doğrusal, +%13). Sınırlar değiştirilmedi.
+  (doğrusal, +%13). `generic` de tabanda ölçülemiyor: `say.c`nin sayacı 8192 düğümle sınırlı, taşınca `abort`. Sınırlar değiştirilmedi.
