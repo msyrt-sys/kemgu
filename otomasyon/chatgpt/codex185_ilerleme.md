@@ -36,3 +36,11 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği başlatıl
    sayma (1920 → 86001 okuma), tam anahtarı atlama ve tablo_boyut vektörünü
    kaldırma kırmızı. Seçici tam takım dedi. Hız 185, 180, 175, stdlib_check
    ve eslem/tablo kâhinleri (her biri 2004 × iki kip) geçti.
+
+5. 21.21 · Metin, JSON ve dizi. 4142 + 398 + 2136 sonuç ve taşma paniği.
+   Arama, bölme, sayma, karşılaştırma, kod noktaları, sayı ve JSON
+   dizgisinde vektörü ayrı ayrı devreden çıkarma, vekil kodu geçirme,
+   toplamı ve süzmeyi skalere döndürme, min ve maks yönlerini değiştirme
+   (12 bozma) kırmızı. Seçici tam takım dedi. Hız 185, 175, 180, stdlib_check,
+   stdlib_ithal, std113 (10018 girdi, 10100 sayı) ve dizi/json/metin
+   kâhinleri (her biri 2004 × iki kip) geçti.

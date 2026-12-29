@@ -128,8 +128,25 @@ genel işlev indirgeme_tam(xs: Dizi<tam32>, baslangic: tam32,
 // Toplam — sayısal Dizi<tam32> toplamı. [D-1115] tam32'ye sığmıyorsa panik.
 genel işlev toplam_tam(xs: Dizi<tam32>) -> tam32 {
     değişken s: tam64 = 0;
-    için x: xs {
-        s = s + (x olarak tam64);
+    değişken i = 0;
+    değişken n = dizi_boyut(xs);
+    değişken toplam: vektör<tam64, 4> = vektor_doldur(0);
+    iken i <= n - 4 {
+        değişken v: vektör<tam32, 4> = vektor_yukle(xs, i);
+        // C185-001: her şeridi toplamadan önce genişlet. Tek şerit de
+        // yatay toplam da en çok (2^31-1) * 2^31 büyüklüğündedir.
+        değişken g: vektör<tam64, 4> = vektor_doldur(0);
+        g = vektor_eleman_yerlestir(g, 0, vektor_eleman(v, 0) olarak tam64);
+        g = vektor_eleman_yerlestir(g, 1, vektor_eleman(v, 1) olarak tam64);
+        g = vektor_eleman_yerlestir(g, 2, vektor_eleman(v, 2) olarak tam64);
+        g = vektor_eleman_yerlestir(g, 3, vektor_eleman(v, 3) olarak tam64);
+        toplam = toplam + g;
+        i = i + 4;
+    }
+    s = vektor_topla(toplam);
+    iken i < n {
+        s = s + (xs[i] olarak tam64);
+        i = i + 1;
     }
     ver tam32_sigdir(s, "PANIK: sonuc donus tipine sigmiyor (toplam_tam)");
 }
@@ -150,8 +167,21 @@ genel işlev carpim_tam(xs: Dizi<tam32>) -> tam32 {
 genel işlev min_tam(xs: Dizi<tam32>) -> seçimlik<tam32> {
     eğer bos_mu(xs) { ver hiç; }
     değişken m: tam32 = xs[0];
-    için x: xs {
-        eğer x < m { m = x; }
+    değişken i = 0;
+    değişken n = dizi_boyut(xs);
+    eğer n >= 16 {
+        değişken en: vektör<tam32, 16> = vektor_yukle(xs, 0);
+        i = 16;
+        iken i <= n - 16 {
+            değişken v: vektör<tam32, 16> = vektor_yukle(xs, i);
+            en = vektor_sec(vektor_kucuk(v, en), v, en);
+            i = i + 16;
+        }
+        m = vektor_min(en);
+    }
+    iken i < n {
+        eğer xs[i] < m { m = xs[i]; }
+        i = i + 1;
     }
     ver değer(m);
 }
@@ -160,8 +190,21 @@ genel işlev min_tam(xs: Dizi<tam32>) -> seçimlik<tam32> {
 genel işlev maks_tam(xs: Dizi<tam32>) -> seçimlik<tam32> {
     eğer bos_mu(xs) { ver hiç; }
     değişken m: tam32 = xs[0];
-    için x: xs {
-        eğer x > m { m = x; }
+    değişken i = 0;
+    değişken n = dizi_boyut(xs);
+    eğer n >= 16 {
+        değişken en: vektör<tam32, 16> = vektor_yukle(xs, 0);
+        i = 16;
+        iken i <= n - 16 {
+            değişken v: vektör<tam32, 16> = vektor_yukle(xs, i);
+            en = vektor_sec(vektor_buyuk(v, en), v, en);
+            i = i + 16;
+        }
+        m = vektor_max(en);
+    }
+    iken i < n {
+        eğer xs[i] > m { m = xs[i]; }
+        i = i + 1;
     }
     ver değer(m);
 }

@@ -226,6 +226,20 @@ işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: m
     ver yerler;
 }
 
+// İlk aday grubun veya kuyruğun başı. Eşleşmeyen grupta
+// şerit ayıklama yok. Çok sık ayraçta aynı alanı yeniden tarama.
+işlev metin_atla(d: Dizi<tam8>, bas: tam32, b: tam8) -> tam32 {
+    değişken i = bas;
+    değişken n = dizi_boyut(d);
+    değişken aranan: vektör<tam8, 16> = vektor_doldur(b);
+    iken i <= n - 16 {
+        değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+        eğer vektor_veya_azalt(vektor_esit(v, aranan)) { ver i; }
+        i = i + 16;
+    }
+    ver i;
+}
+
 // Bol_metin (split) — `ayrac` alt metnine göre böl, Dizi<metin> ver.
 // `bol`'un (karakter ayraç) gerçek işlevsel eşi. Ardışık ayraçlar boş parça
 // üretir ("a,,b" -> ["a","","b"]). Boş kaynak -> boş dizi.
@@ -240,12 +254,17 @@ genel işlev bol_metin(s: metin, ayrac: metin) -> Dizi<metin> {
     eğer m == 1 {
         değişken ayraç = metin_bayt(ayrac, 0);
         değişken i = 0;
-        için b: d {
-            eğer b == ayraç {
-                dizi_ekle(sonuc, metin_baytlardan(d, baş, i - baş));
-                baş = i + 1;
+        iken i < dizi_boyut(d) {
+            i = metin_atla(d, i, ayraç);
+            değişken son = dizi_boyut(d);
+            eğer i <= son - 16 { son = i + 16; }
+            iken i < son {
+                eğer d[i] == ayraç {
+                    dizi_ekle(sonuc, metin_baytlardan(d, baş, i - baş));
+                    baş = i + 1;
+                }
+                i = i + 1;
             }
-            i = i + 1;
         }
         dizi_ekle(sonuc, metin_baytlardan(d, baş, i - baş));
         ver sonuc;
@@ -291,9 +310,10 @@ işlev metin_parca_ekle(d: Dizi<tam8>, s: metin) {
 genel işlev indeks(s: metin, alt: metin) -> seçimlik<tam32> {
     eğer metin_uzunluk(alt) == 1 {
         değişken aranan = metin_bayt(alt, 0);
-        değişken i = 0;
-        için b: metin_baytlari(s) {
-            eğer b == aranan { ver değer(i); }
+        değişken d = metin_baytlari(s);
+        değişken i = metin_atla(d, 0, aranan);
+        iken i < dizi_boyut(d) {
+            eğer d[i] == aranan { ver değer(i); }
             i = i + 1;
         }
         ver hiç;
@@ -309,8 +329,20 @@ genel işlev say(s: metin, alt: metin) -> tam32 {
     eğer metin_uzunluk(alt) == 1 {
         değişken aranan = metin_bayt(alt, 0);
         değişken adet = 0;
-        için b: metin_baytlari(s) {
-            eğer b == aranan { adet = adet + 1; }
+        değişken d = metin_baytlari(s);
+        değişken i = 0;
+        değişken a: vektör<tam8, 16> = vektor_doldur(aranan);
+        değişken birler: vektör<tam8, 16> = vektor_doldur(1);
+        değişken sifir: vektör<tam8, 16> = vektor_doldur(0);
+        iken i <= dizi_boyut(d) - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            değişken m = vektor_esit(v, a);
+            adet = adet + (vektor_topla(vektor_sec(m, birler, sifir)) olarak tam32);
+            i = i + 16;
+        }
+        iken i < dizi_boyut(d) {
+            eğer d[i] == aranan { adet = adet + 1; }
+            i = i + 1;
         }
         ver adet;
     }
@@ -561,6 +593,17 @@ genel işlev sozluk_karsilastir(a: metin, b: metin) -> tam32 {
     değişken n: tam32 = La;
     eğer Lb < n { n = Lb; }
     değişken i: tam32 = 0;
+    eğer n >= 32 {
+        değişken x = metin_baytlari(a);
+        değişken y = metin_baytlari(b);
+        değişken ayni = doğru;
+        iken ayni ve i <= n - 16 {
+            değişken u: vektör<tam8, 16> = vektor_yukle(x, i);
+            değişken v: vektör<tam8, 16> = vektor_yukle(y, i);
+            ayni = vektor_ve_azalt(vektor_esit(u, v));
+            eğer ayni { i = i + 16; }
+        }
+    }
     iken i < n {
         değişken ua: tam32 = metin_bayt(a, i) olarak tam32;
         eğer ua < 0 { ua = ua + 256; }
@@ -578,18 +621,33 @@ genel işlev sozluk_karsilastir(a: metin, b: metin) -> tam32 {
 // [D-731] kod_noktalari — UTF-8 çöz, kod noktalarını diziye ekle.
 // Geçersiz bayt 65533 (U+FFFD) olur. [D-1091] Aşırı uzun yazım, vekil (U+D800..DFFF) ve U+10FFFF üstü de geçersizdir.
 genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
-    değişken d: Dizi<tam32> = [];
     değişken L: tam32 = metin_uzunluk(s);
+    değişken d: Dizi<tam32> = dizi_olustur(L);
+    değişken bayt = metin_baytlari(s);
     değişken i: tam32 = 0;
+    değişken dene = 0;
     iken i < L {
-        değişken u: tam32 = metin_bayt(s, i) olarak tam32;
+        // İşaretli baytların tümü pozitifse bu 16 bayt tek başına
+        // geçerli ASCII'dir. Karma grupta eski kod noktası kuralları geçerli.
+        iken i >= dene ve i <= L - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(bayt, i);
+            dene = i + 16;
+            eğer vektor_min(v) >= 0 {
+                iken i < dene {
+                    dizi_ekle(d, bayt[i] olarak tam32);
+                    i = i + 1;
+                }
+            }
+        }
+        eğer i == L { ver d; }
+        değişken u: tam32 = bayt[i] olarak tam32;
         eğer u < 0 { u = u + 256; }
         eğer u < 128 {
             dizi_ekle(d, u);
             i = i + 1;
         } değilse eğer u >= 194 ve u <= 223 {
             eğer i + 1 < L {
-                değişken b1: tam32 = metin_bayt(s, i + 1) olarak tam32;
+                değişken b1: tam32 = bayt[i + 1] olarak tam32;
                 eğer b1 < 0 { b1 = b1 + 256; }
                 eğer b1 >= 128 ve b1 <= 191 {
                     dizi_ekle(d, (u - 192) * 64 + (b1 - 128));
@@ -605,9 +663,9 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
         } değilse eğer u >= 224 ve u <= 239 {
             değişken ok: mantıksal = yanlış;
             eğer i + 2 < L {
-                değişken b1: tam32 = metin_bayt(s, i + 1) olarak tam32;
+                değişken b1: tam32 = bayt[i + 1] olarak tam32;
                 eğer b1 < 0 { b1 = b1 + 256; }
-                değişken b2: tam32 = metin_bayt(s, i + 2) olarak tam32;
+                değişken b2: tam32 = bayt[i + 2] olarak tam32;
                 eğer b2 < 0 { b2 = b2 + 256; }
                 değişken k: tam32 = (u - 224) * 4096 + (b1 - 128) * 64 + (b2 - 128);
                 eğer b1 >= 128 ve b1 <= 191 ve b2 >= 128 ve b2 <= 191 ve k >= 2048 ve (k < 55296 veya k > 57343) {
@@ -623,11 +681,11 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
         } değilse eğer u >= 240 ve u <= 247 {
             değişken ok: mantıksal = yanlış;
             eğer i + 3 < L {
-                değişken b1: tam32 = metin_bayt(s, i + 1) olarak tam32;
+                değişken b1: tam32 = bayt[i + 1] olarak tam32;
                 eğer b1 < 0 { b1 = b1 + 256; }
-                değişken b2: tam32 = metin_bayt(s, i + 2) olarak tam32;
+                değişken b2: tam32 = bayt[i + 2] olarak tam32;
                 eğer b2 < 0 { b2 = b2 + 256; }
-                değişken b3: tam32 = metin_bayt(s, i + 3) olarak tam32;
+                değişken b3: tam32 = bayt[i + 3] olarak tam32;
                 eğer b3 < 0 { b3 = b3 + 256; }
                 değişken k: tam32 = (u - 240) * 262144 + (b1 - 128) * 4096 + (b2 - 128) * 64 + (b3 - 128);
                 eğer b1 >= 128 ve b1 <= 191 ve b2 >= 128 ve b2 <= 191 ve b3 >= 128 ve b3 <= 191 ve k >= 65536 ve k <= 1114111 {

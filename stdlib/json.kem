@@ -292,7 +292,32 @@ işlev ja_genislik(s: Dizi<tam8>, i: tam32) -> tam32 {
 // Dizgi: açılış `"` tüketilmiş DEĞİL — burada tüketilir.
 işlev ja_metin(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     a.poz = a.poz + 1;                       // açılış tırnağı
-    değişken sonuc: Dizi<tam8> = dizi_olustur(0);
+    // Uzun ve kaçışsız ASCII metnin ilk bölümünde tek tek kopyalama.
+    // İlk özel grubun tamamını eski UTF-8 ve kaçış doğrulayıcısı işler.
+    değişken bas = a.poz;
+    değişken tir: vektör<tam8, 16> = vektor_doldur(34);
+    değişken ters: vektör<tam8, 16> = vektor_doldur(92);
+    değişken tara = doğru;
+    iken tara ve a.boy - a.poz >= 16 {
+        değişken v: vektör<tam8, 16> = vektor_yukle(a.baytlar, a.poz);
+        eğer vektor_min(v) < 32 veya vektor_veya_azalt(vektor_esit(v, tir))
+            veya vektor_veya_azalt(vektor_esit(v, ters)) { tara = yanlış; }
+        değilse { a.poz = a.poz + 16; }
+    }
+    eğer a.poz > bas {
+        iken a.poz < a.boy ve ja_bak(a) >= 32 ve ja_bak(a) != 92 {
+            eğer ja_bak(a) == 34 {
+                a.poz = a.poz + 1;
+                ver tamam(JsonDeger::Metin(metin_baytlardan(a.baytlar, bas, a.poz - bas - 1)));
+            }
+            a.poz = a.poz + 1;
+        }
+    }
+    değişken sonuc: Dizi<tam8> = dizi_olustur(a.poz - bas);
+    iken bas < a.poz {
+        dizi_ekle(sonuc, dizi_al(a.baytlar, bas));
+        bas = bas + 1;
+    }
     iken doğru {
         eğer ja_bitti(a) { ver hata("dizgi kapanmadan girdi bitti"); }
         değişken b: tam32 = ja_bak(a);
@@ -400,6 +425,24 @@ işlev satir_basi() -> metin { ver kod_metin(13); }
 işlev geri_sil() -> metin { ver kod_metin(8); }    // \b
 işlev sayfa_ileri() -> metin { ver kod_metin(12); } // \f
 
+// Sayının değerine dokunmadan rakam dizisinin sonunu bul. Ondalık
+// yuvarlamayı ve tam64 sınırını yine çalışma zamanı belirler.
+işlev ja_rakam_sonu(d: Dizi<tam8>, bas: tam32, son: tam32) -> tam32 {
+    değişken i = bas;
+    değişken tara = doğru;
+    iken tara ve son - i >= 16 {
+        değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+        eğer vektor_min(v) < 48 veya vektor_max(v) > 57 { tara = yanlış; }
+        değilse { i = i + 16; }
+    }
+    iken i < son {
+        değişken b = d[i];
+        eğer b < 48 veya b > 57 { ver i; }
+        i = i + 1;
+    }
+    ver i;
+}
+
 işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     // [D-460] Sayının BAŞLANGIÇ konumu: ondalık çıkarsa ham metni buradan
     // keseceğiz (işaret dâhil). Sonradan geriye sayarak hesaplamak kırılgandı.
@@ -408,20 +451,10 @@ işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     eğer ja_bitti(a) { ver hata("sayi yarim"); }
     değişken b0: tam32 = ja_bak(a);
     eğer (b0 < 48) veya (b0 > 57) { ver hata("sayi bekleniyordu"); }
-    // ⚠ KEMGU'da `break` YOK → döngü bayrakla sonlandırılır.
-    değişken ilk: tam32 = a.poz;
-    değişken devam: mantıksal = doğru;
-    iken devam {
-        eğer ja_bitti(a) { devam = yanlış; }
-        değilse {
-            değişken b: tam32 = ja_bak(a);
-            eğer (b < 48) veya (b > 57) { devam = yanlış; }
-            değilse {
-                eğer b0 == 48 ve a.poz > ilk { ver hata("baştaki sıfır"); }
-                a.poz = a.poz + 1;
-            }
-        }
-    }
+    a.poz = a.poz + 1;
+    eğer b0 == 48 {
+        eğer ja_bak(a) >= 48 ve ja_bak(a) <= 57 { ver hata("baştaki sıfır"); }
+    } değilse { a.poz = ja_rakam_sonu(a.baytlar, a.poz, a.boy); }
     // [D-460] ONDALIK / ÜSTEL. Buraya kadar TAMSAYI kısmı okundu; şimdi `.`
     // ya da `e/E` geliyorsa sayı ondalıktır.
     //
@@ -440,15 +473,7 @@ işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
             a.poz = a.poz + 1;
             eğer ja_bitti(a) { ver hata("ondalik kismi eksik"); }
             eğer (ja_bak(a) < 48) veya (ja_bak(a) > 57) { ver hata("ondalik kismi eksik"); }
-            değişken d2: mantıksal = doğru;
-            iken d2 {
-                eğer ja_bitti(a) { d2 = yanlış; }
-                değilse {
-                    değişken bb: tam32 = ja_bak(a);
-                    eğer (bb < 48) veya (bb > 57) { d2 = yanlış; }
-                    değilse { a.poz = a.poz + 1; }
-                }
-            }
+            a.poz = ja_rakam_sonu(a.baytlar, a.poz, a.boy);
         }
         // Üstel kısım
         eğer ja_bitti(a) == yanlış {
@@ -460,15 +485,7 @@ işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
                 eğer s0 == 43 veya s0 == 45 { a.poz = a.poz + 1; }
                 eğer ja_bitti(a) { ver hata("ustel kismi eksik"); }
                 eğer (ja_bak(a) < 48) veya (ja_bak(a) > 57) { ver hata("ustel kismi eksik"); }
-                değişken d3: mantıksal = doğru;
-                iken d3 {
-                    eğer ja_bitti(a) { d3 = yanlış; }
-                    değilse {
-                        değişken cc: tam32 = ja_bak(a);
-                        eğer (cc < 48) veya (cc > 57) { d3 = yanlış; }
-                        değilse { a.poz = a.poz + 1; }
-                    }
-                }
+                a.poz = ja_rakam_sonu(a.baytlar, a.poz, a.boy);
             }
         }
         değişken ham: metin = metin_baytlardan(a.baytlar, bas, a.poz - bas);

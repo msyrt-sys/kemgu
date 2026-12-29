@@ -142,3 +142,28 @@ genel işlev sirala_paralel(a: Dizi<tam32>) -> Dizi<tam32> {
     iken i < n { a[i] = b[i]; i = i + 1; }
     ver a;
 }
+
+// Genel geri çağrı yan etkili olabilir. Yalnız saf eşik karşılaştırması
+// için vektörle eleme yap. Geçenler özgün sırada kalır.
+genel işlev suz_buyuk(a: Dizi<tam32>, esik: tam32) -> Dizi<tam32> {
+    değişken n = dizi_boyut(a);
+    değişken b: Dizi<tam32> = dizi_olustur(0);
+    değişken i = 0;
+    değişken t: vektör<tam32, 4> = vektor_doldur(esik);
+    iken i <= n - 4 {
+        değişken v: vektör<tam32, 4> = vektor_yukle(a, i);
+        değişken m = vektor_buyuk(v, t);
+        eğer vektor_veya_azalt(m) {
+            eğer vektor_eleman(m, 0) { dizi_ekle(b, vektor_eleman(v, 0)); }
+            eğer vektor_eleman(m, 1) { dizi_ekle(b, vektor_eleman(v, 1)); }
+            eğer vektor_eleman(m, 2) { dizi_ekle(b, vektor_eleman(v, 2)); }
+            eğer vektor_eleman(m, 3) { dizi_ekle(b, vektor_eleman(v, 3)); }
+        }
+        i = i + 4;
+    }
+    iken i < n {
+        eğer a[i] > esik { dizi_ekle(b, a[i]); }
+        i = i + 1;
+    }
+    ver b;
+}

@@ -153,7 +153,69 @@ def grup(td, derleyici):
         raise ValueError(("Grup sayacı", s))
 
 
-DENEY = [serit, matris, sirala, grup]
+def dizi(td, derleyici):
+    kod = "kullan stdlib::dizi::{ toplam_tam, min_tam, maks_tam };\n"
+    kod += oku("stdlib/paralel.kem.in") + oku(KOK / "dizi.kem.in")
+    exe = derle(td, "dizi", kod, derleyici)
+    p = sp.run([exe, "tasma"], capture_output=True, timeout=5)
+    if not p.returncode or b"sonuc donus tipine sigmiyor (toplam_tam)" not in p.stderr:
+        raise ValueError("Dizi toplamı taşması")
+    diziler = [[2**31-1, -2**31, 0, 0]*2]
+    for n in [0, 1, 3, 4, 5, 15, 16, 17, 31, 32, 33, 4099]:
+        diziler.append([(i*37+5) % 47-21 for i in range(n)])
+    bekle = []
+    for a in diziler:
+        b = [x for x in a if x > 2]
+        bekle.extend([sum(a), min(a, default=185), max(a, default=185), len(b), *b])
+    s = dene(exe, bekle)
+    if s["yukle"] != sum(2*(len(a)//4+len(a)//16) for a in diziler):
+        raise ValueError(("Toplam, uçlar, süzme", s))
+
+
+def metin(td, derleyici):
+    kod = "kullan stdlib::metin::*;\n" + oku(KOK / "metin.kem.in") + "işlev main() -> tam32 {\n"
+    bekle = []
+    for n in [0, 1, 15, 16, 17, 31, 32, 33, 257]:
+        for son, diger in [("", ""), (",,ı🌊,", ",,z"), ("ğ", "ş"), (","*33, ","*32)]:
+            a, b = "a"*n + son, "a"*n + diger
+            kod += f'met185("{a}", "{b}");\n'
+            parcalar = a.split(",") if a else []
+            bekle += [a.find(","), a.count(","), int(a > b)-int(a < b), len(parcalar)]
+            for p in parcalar:
+                bekle.extend([len(p.encode()), *p.encode()])
+            bekle.extend(map(ord, a))
+    s = dene(derle(td, "metin", kod+"ver 0; }\n", derleyici), bekle)
+    if s["yukle"] < 660 or s["sec"] < 110 or s["esit"] < 440:
+        raise ValueError(("Metin taraması", s))
+
+
+def sayi(td, derleyici):
+    import json
+    kod = "kullan stdlib::json::*;\n" + oku(KOK / "json.kem.in") + "işlev main() -> tam32 {\n"
+    bekle = []
+    veriler = [str(x).encode() for x in [-2**63-1, -2**63, 0, 2**63-1, 2**63]]
+    veriler += [b"00", b"-01", b"1.", b"1e+", b"1.250000000000000000000e000000000000000000"]
+    for n in [15, 16, 17, 64]:
+        for son in [b"", b"\\n", "🌊".encode(), b"\xc0\x80", b"\xed\xa0\x80",
+                    b"\xf4\x90\x80\x80", b"\x01", b"\xe2\x82"]:
+            veriler.append(b'"' + b"a"*n + son + b'"')
+    for veri in veriler:
+        try:
+            x = json.loads(veri.decode())
+        except ValueError:
+            x = None
+        if isinstance(x, str):
+            bekle.extend([len(x.encode()), *x.encode()])
+        else:
+            bekle.append(x if type(x) is int and -2**63 <= x < 2**63 else 125 if x == 1.25 else -185)
+        bayt = ",".join(str((x+128) % 256-128) for x in veri)
+        kod += f"json185([{bayt}]);\n"
+    s = dene(derle(td, "sayi", kod+"ver 0; }\n", derleyici), bekle)
+    if s["yukle"] < 64 or s["esit"] < 99:
+        raise ValueError(("UTF-8 veya sayı", s))
+
+
+DENEY = [serit, matris, sirala, grup, dizi, metin, sayi]
 
 
 def main():

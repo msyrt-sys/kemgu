@@ -1,0 +1,12 @@
+işlev met185(s: metin, b: metin) {
+    eşleş indeks(s, ",") { değer(i) => { yazdir_tam(i); } hiç => { yazdir_tam(-1); } }
+    yazdir_tam(say(s, ","));
+    yazdir_tam(sozluk_karsilastir(s, b));
+    değişken p = bol_metin(s, ",");
+    yazdir_tam(dizi_boyut(p));
+    için z: p {
+        yazdir_tam(metin_uzunluk(z));
+        için x: metin_baytlari(z) { yazdir_tam((x olarak tam32) & 255); }
+    }
+    için k: kod_noktalari(s) { yazdir_tam(k); }
+}
