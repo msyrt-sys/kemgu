@@ -224,6 +224,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `tests/drivers/uygulama` | 50 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+44) |
 | `tests/drivers/virtio` | 3 | sabotaj158, surucu_kosum, u045_tavan |
 | `tests/editor/ornekler` | 2 | editor_gramer, u045_tavan |
+| `tests/hizos173` | 2 | u045_tavan, x86_surucu_seri |
 | `tests/kural169/olcum` | 2 | kural169, u045_tavan |
 | `tests/kural169/ornek` | 2 | kural169, u045_tavan |
 | `tests/qemu` | 183 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_bosta106 (+177) |
@@ -241,7 +242,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 403 | 0 |
+| test_tumu | 404 | 0 |
 | test_surucu_genis | 441 | 287 |
 | test_dayaniklilik | 48 | 10 |
 | Gerekçeli istisna | 94 | 2 |
