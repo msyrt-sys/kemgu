@@ -896,6 +896,12 @@ def surukle_kos(c, ornek=None):
     uygulama_hucre(c, fx, fy+16, 'ikinci.txt')
     surukle(fx+6, fy+8, *r.hucre())
     uygulama_hucre(c, *r.hucre(), '> ')
+    # Terminale bırakma odağı Dosyalar'da tutar. Dosyalar, düzenleyicinin
+    # durum satırını örttüğünden belgeyi görünür başlığından öne al.
+    git(c, bx+dx+40, by+4)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    git(c, 1200, 600)
     uygulama_hucre(c, ax+dx, ay, 'İsimsiz', arka=r.ALT)
     once = c.tik()
     bekle('Dosya çift tıklama aralığı doldu', c.tik,
