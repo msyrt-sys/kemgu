@@ -93,7 +93,7 @@ işlev ortalama64(xs: Dizi<tam32>, n: tam32) -> tam64 {
     ver t / (n olarak tam64);
 }
 
-// (İç yardımcı) Varyans, tam64. n > 0 olmalı. Kare farkların toplamı 2^64'ü aşabilir; bölüm ve kalan ayrı toplanır.
+// (İç yardımcı) Varyans, tam64. n > 0 olmalı. Kare farkların toplamı 2^64'ü aşabilir; üst ve alt 32 bit ayrı toplanır.
 işlev varyans64(xs: Dizi<tam32>, n: tam32) -> tam64 {
     değişken ort: tam64 = ortalama64(xs, n);
     değişken bolen: dtam64 = n olarak dtam64;

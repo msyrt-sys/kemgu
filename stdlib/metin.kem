@@ -39,8 +39,8 @@ genel işlev farkli_mi(a: metin, b: metin) -> mantıksal {
 }
 
 // Boş mu (uzunluk 0). D-440: `s == ""` İŞARETÇİ karşılaştırmasıdır —
-// hesaplanmış boş dizgide yanlış cevap verirdi. Uzunluk sorgusu hem doğru
-// hem de niyeti doğrudan söylüyor.
+// hesaplanmış boş dizgide yanlış cevap verirdi. İlk bayt denetimi hesaplanmış
+// metinlerde de geçerlidir.
 genel işlev bos_mu(s: metin) -> mantıksal {
     // NUL sonlandırıcı boş metinde ilk bayttır. Tümünü tarama.
     ver metin_bayt(s, 0) == 0;
@@ -523,7 +523,7 @@ genel işlev sadece_rakam_mi(s: metin) -> mantıksal {
     değişken L: tam32 = metin_uzunluk(s);
     eğer L == 0 { ver yanlış; }
     değişken i: tam32 = 0;
-    eğer L >= 64 {
+    eğer L >= 128 {
         değişken d = metin_baytlari(s);
         iken i <= L - 16 {
             değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
@@ -548,9 +548,9 @@ genel işlev sadece_harf_mi(s: metin) -> mantıksal {
     değişken L: tam32 = metin_uzunluk(s);
     eğer L == 0 { ver yanlış; }
     değişken i: tam32 = 0;
-    eğer L >= 64 {
+    eğer L >= 128 {
         değişken d = metin_baytlari(s);
-        // Aynı kasadaki blokları hızla geç. Karışık blok ve Türkçe
+        // Tümü büyük veya tümü küçük harfli blokları hızla geç. Karışık blok ve Türkçe
         // harflerde baytları eski kurallarla baştan denetle.
         değişken ascii = doğru;
         iken ascii ve i <= L - 16 {
