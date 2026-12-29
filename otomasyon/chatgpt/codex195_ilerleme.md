@@ -49,3 +49,53 @@ Bu ağaçta yalnız yerel commit. QEMU ve tam takım yok. Her bölümde
    dört kurulu modül ve gruplu için 0 bayt. Paralel şablon düz bağlamada
    +28713 bayt ile sınırı aşıyor (C195-001). İşlev bölümleri ve bağlayıcı
    ayıklamasıyla altısı da 0 bayt. Seçim `test_tumu`.
+
+## Kapanış ve ek sınamalar
+
+00.43 TRT · Son ölçümde geniş üs 3,04×, sabit regex 2,20×, seçmeli
+süzme 1,68×, JSON 1,65×, metin.say 1,03×. C'nin %80'ine yalnız geniş
+üs ulaştı. Değişmeyen 187 bayt sayacında %0,5 ve UTF-8'de %2,1 daha
+uzun süre görüldü. Tüm işlerde gerilememe ölçütü doğrulanamadı.
+[Ayrıntılı sonuçlar ve C195-001…003](../../docs/drivers/codex195_bulgular.md).
+
+Görev ayrı bir ek liste vermediği için 187 üreticileriyle 150280 JSON,
+20000 regex ve 115100 sayı da sınandı. JSON ve regex çalışma dalının
+ilk tabanı 4f71b93e6 ile birebir çıktı verdi. Sayı kâhini geçti.
+
+- `make -j2 -f Makefile -f tests/drivers/mk/195-hiz.mk calistir_hiz195`
+  son koşum 28 s. Komut tavanları, 502500 × 6 eşlik, 10 bozma,
+  seçmeli ithalat ve boy denetimi geçti. Düz paralel ithalatında
+  4 KiB ölçütü sağlanmadığı için yalnız ayıklamalı tüketici kullanıldı.
+- `calistir_hiz172`, `calistir_hiz187`, `calistir_asan_matris` (17/17),
+  `calistir_stdlib_check`, `calistir_stdlib_ithal`, `stdlib90`,
+  `calistir_std110`, `calistir_std113`, `regex-kahin` geçti.
+  ASan için sanal adres alanı yerine 4 GiB bellek grubu sınırı kullanıldı.
+- `calistir_kapi_kayit` (1001 kapı), `calistir_kapi178`,
+  `calistir_kapi_kapsam`, `calistir_tarif_tasinabilir`, `calistir_uretilenler`,
+  `calistir_belge_baglari`, `calistir_belge154`, `calistir_chatgpt_kopru`
+  (kart ve 322 test) ve `lint` geçti. `calistir_kapi_butcesi` geçti,
+  58 sınamadan biri ShellCheck bulunmadığından atlandı.
+  `calistir_sabotaj158` 858 kayıt, 133 çözülemeyen, 0 hata.
+  Geniş takım ölçüm kaydı yok. İki C dosyası Clang -Wall -Wextra -Werror
+  ile uyarısız. Her bölümde ve kapanışta seçici tam takım istediği için
+  yalnız ilgili kapılar koşuldu. QEMU, tam, geniş ve dayanıklılık
+  takımları çalıştırılmadı.
+
+### Dalda kırmızı kalan üç kapı
+
+- `calistir_hiz185` ilk NEON yükünü bulamıyor. Kapsam dışındaki özgün
+  dosyalar korunarak `python3 -B tests/hiz195/incele185.py` ile geçici
+  kopyada dokuz denetim aynı eşiklerle geçti (C195-003).
+- `calistir_altin_cikti` 4545 satırda 17 eski kaynak farkı bildirdi.
+  Dizi, matris, sirali, tablo ve tc166_04 girdileri bu dalda değişmedi.
+  Araçla yalnız JSON, metin ve regex için 12 satır yenilendi.
+- `calistir_altin_sonuc` ön denetimde tc166_04_vektor_donusum_red.kem
+  kaynak özetinde durdu. Ayrı yerel karşılaştırmada 4014 satırda yalnız
+  bu özet farklı, dört tanı aynı. Dört x86_64 örneği yalnız nesneye
+  derlendi. 16 çekirdek biriminin yapı denetimi geçti.
+
+Koşum sırasında entegre/paket118 üzerindeki 07f1b2802 üretim kaydı
+geldi. Salt okunur karşılaştırmada o kaydın kapsam dışı satırlarıyla
+bu dalın 12 satırı geçici tabloda 4545/4545 eşleşti. Aynı kayıtta
+sonuç ön denetimi geçti ve tek farklı konak satırı da eşleşti.
+Dal tabanı değiştirilmedi. Üretilen üç dosya son ayrı commit'e ayrıldı.
