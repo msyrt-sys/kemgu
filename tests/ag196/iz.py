@@ -6,7 +6,7 @@ import subprocess
 from ag_arm_derle import derle
 
 OLAY = ('', 'çağrı', 'hazır', 'bildir', 'iade', 'rx', 'ack', 'uyku',
-        'uyan', 'kesme', 'dön', 'sınır', 'işle', 'toplu')
+        'uyan', 'kesme', 'dön', 'sınır', 'işle', 'toplu', 'yayım', 'used')
 
 
 def damga(ad, x='0', y='0'):
@@ -49,7 +49,7 @@ def hazirla(w, imaj):
         ekle('işlev av_tcp_toplu(', son='alan196: tam64,say196: tam64,')
         ekle('paket: tam32=av_tcp_toplu(', son='iz196,adet196,')
         iz = damga('hazır', 'b.sonraki', '(h+n) olarak tam64')
-        ekle('değişken n: tam32=b.tx_ucus-once;', son=iz.replace('iz196', 'alan196').replace('adet196', 'say196'))
+        ekle('} değilse {\n            değişken n: tam32=b.tx_ucus-once;', son=iz.replace('iz196', 'alan196').replace('adet196', 'say196'))
         ekle('            eğer paket>0 {\n                    av_tx_kayit=k;', on='eğer iz196!=0 { adet196=adet196+(paket olarak tam64); }')
         ekle('vblk_y32(v.ag.taban+VM_QUEUE_NOTIFY,1);', on=damga('toplu', 'paket olarak tam64'))
         ekle('av_tx_kayit=0;', on=damga('iade'))
@@ -64,8 +64,19 @@ def hazirla(w, imaj):
     ekle('        ver n olarak tam64;\n    }\n}\nişlev av_ag_istek(',
          on=damga('dön', 'num', 'n olarak tam64'))
     if 'işlev av_tcp_toplu(' in s:
-        ekle('            ver adet olarak tam64;\n        }\n        eğer num!=78',
-             on=damga('dön', 'num', 'adet olarak tam64'))
+        ekle('            ver adet olarak tam64;', on=damga('dön', 'num', 'adet olarak tam64'))
+    if 'işlev av_tx_grup(' in s:
+        # Birden çok yayın aynı anda bekleyebilir. İndeks ve zincir kimliğini
+        # ayrı kaydet. Eski tek uçuş süresine bu olayları ekleme.
+        ekle('av_tx_ekle(id,k,b.tx_boy);', on=damga('hazır', 'b.sonraki', '(h+n) olarak tam64'))
+        ekle('vblk_y16(av_tx_a+2,av_tx_son olarak dtam16);',
+             on=damga('yayım', 'av_tx_son olarak tam64', 'av_tx_iade olarak tam64'))
+        ekle('av_tx_iade=(av_tx_iade+1)&65535;',
+             son=damga('used', 'av_tx_iade olarak tam64', 'id olarak tam64'))
+        ekle('av_rx_emanet=p;', son=damga('rx', 'id olarak tam64'))
+        ekle('değişken al: tam32=tcp_odunc_al(&değişken b,&bas,rx,h,arm_ag_ms(&değişken v.ag));',
+             on=damga('işle', 'bas.ack', 'bas.seq'), son=damga('ack', 'b.una', 'b.tx_ucus olarak tam64'))
+        ekle('            ver al olarak tam64;', on=damga('dön', 'num', 'al olarak tam64'))
     kaynak = w/'iz.kem'
     kaynak.write_text(s, encoding='utf-8', newline='')
     return derle(w/'iz', Path('build/kemgu'), kaynak)
