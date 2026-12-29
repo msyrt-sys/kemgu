@@ -1,6 +1,5 @@
 """Kurulu iki masaüstünde gerçek klavye, PSF pikselleri ve bağımsız FAT okuması."""
 import argparse
-import subprocess
 import struct
 from contextlib import contextmanager
 from hashlib import sha256
@@ -20,6 +19,7 @@ from dalga47_dayanik import wav_muzik_denetle, wav_ornek
 from kosucu.masa120 import ciz
 from piksel139 import eslesme
 from psf_kahin import ekran_metni, screendump
+from smp_kahin import sayac
 from uefi_kabuk_kahin import keys
 
 KOK = Path('test/kullanici')
@@ -65,23 +65,9 @@ def hazirla(w, arm, isler):
         del veri['album']
     if 'e' not in isler:
         del uygulamalar['indir']
-    elif arm:
-        uygulamalar['kedi'] = KOK/'kedi.kem'
     for ad, yol in uygulamalar.items():
         elf = w/(ad+'.elf')
-        if arm and 'e' in isler and ad == 'masaustu':
-            # C184-002. Ağ halkalarıyla birlikte yükleyiciye sığması için
-            # yalnız bu ELF'te boyuta göre derle ve simge tablosunu çıkar.
-            bayrak = surec_elf.IR_BAYRAKLARI
-            try:
-                surec_elf.IR_BAYRAKLARI = (*bayrak, '-Oz', '-mllvm', '-enable-machine-outliner=always')
-                m.derle(DER, yol, elf, arm=True)
-            finally:
-                surec_elf.IR_BAYRAKLARI = bayrak
-            subprocess.run(['llvm-strip', elf], check=True)
-            surec_elf.yuklemeyi_denetle(elf, arm=True)
-        else:
-            m.derle(DER, yol, elf, arm=arm)
+        m.derle(DER, yol, elf, arm=arm)
         dizin = '' if ad == 'masaustu' and not arm else 'bin'
         veri[dizin][elf.name] = elf.read_bytes()
     if not arm:
@@ -367,16 +353,12 @@ def ag(c, oku):
     indir('tam')
     hucre(c, g.hucre(satir=3), f'indir tamam {len(INDIR)}', satir=8)
     dogrula(oku(), 'yeni/ag.txt', INDIR)
-    if isinstance(c, m.Tablet):
-        c.input('calistir /ev/bin/kedi.elf /ev/yeni/ag.txt')
-        hucre(c, g.hucre(satir=6), INDIR.decode().rstrip(), satir=8)
-    else:
-        klasor(c, 'YENI')
-        m.ac(c, 'ag.txt')
-        hucre(c, g.baslik(3), 'Düzenle', g.ODAK)
-        hucre(c, g.belge(3, 1), INDIR.decode()[1:-1])
-        kapat(c, 'Dosyalar', 2)
-        kapat(c)
+    klasor(c, 'YENI')
+    m.ac(c, 'ag.txt')
+    hucre(c, g.baslik(3), 'Düzenle', g.ODAK)
+    hucre(c, g.belge(3, 1), INDIR.decode()[1:-1])
+    kapat(c, 'Dosyalar', 2)
+    kapat(c)
     return {'yeni/ag.txt': INDIR}
 
 
@@ -415,6 +397,7 @@ def tanila(c):
 
 def oturum(c, oku, isler, s=None):
     beklenen = {}
+    w = c.w
     seri = s.seri if s else c.ser
     if s:
         # ARM çerçeve havuzunu ilk süreç kurar. Oturumu bir kez ısıt.
@@ -424,6 +407,11 @@ def oturum(c, oku, isler, s=None):
         s.bekle(m.ISTEM)
         s.komut('sonuc', b'0\n')
         assert m.arm_kaynak(c) == (0, 0, 0)
+        # C184-002: ağ aygıtı ve bir masaüstü yüklemesinden sonra hiç dokunulmamış çekirdek yığını. Peşin ayrılan
+        # halkalar ya da bütün okunan ELF bunu 7 MB'a indirir (ölçülen 13,7 MB).
+        yigin = sayac(c.q, w, c.sim['kem_son'])-sayac(c.q, w, c.sim['kem_bump'])
+        print('Çekirdek yığınında dokunulmamış', yigin)
+        assert yigin > 12*1024*1024, yigin
     else:
         parola_komut(c, 'giris yon', 'deneme43', b'GIRIS yon\n')
         assert b'KAYNAK surec fd soket 0 0 0\n' in m.komut(c, 'sistem durum')
@@ -461,7 +449,7 @@ def oturum(c, oku, isler, s=None):
             if kod == 'c':
                 assert b'T002 1 ' in iz and b'kemgu: derleme basarisiz' in iz, iz[-500:]
             adet = [int(t.splitlines()[0]) for t in iz.split(b'A184 ')[1:]]
-            tepe = {'a': 2, 'b': 3, 'd': 5, 'e': 1 if s else 3, 'c': 1, 'f': 2, 'dönüş': 2}
+            tepe = {'a': 2, 'b': 3, 'd': 5, 'e': 3, 'c': 1, 'f': 2, 'dönüş': 2}
             assert adet[0] == adet[-1] == 1 and max(adet) == tepe[kod], (kod, adet)
             if s:
                 c.vurus('esc')
@@ -550,10 +538,6 @@ if __name__ == '__main__':
         p.error('İşler a-f arasında olmalı')
     bas = monotonic()
     for mimari in ([a.mimari] if a.mimari else ['arm', 'x86']):
-        gruplar = [a.isler]
-        if mimari == 'arm' and 'e' in a.isler:
-            gruplar = [a.isler.replace('e', ''), 'e']
-        for isler in filter(None, gruplar):
-            with TemporaryDirectory(dir='build', prefix='a184-') as td:
-                kos(Path(td).resolve(), mimari == 'arm', isler)
+        with TemporaryDirectory(dir='build', prefix='a184-') as td:
+            kos(Path(td).resolve(), mimari == 'arm', a.isler)
         print('Bitti', mimari, round(monotonic()-bas, 2), 'sn')

@@ -65,7 +65,7 @@ işlev pompa(v: &değişken AvElfAg,b: &değişken TcpBag) -> tam64 {
     değişken k: tam64=0;
     değişken bit: tam64=0;
 '''+pompa[i:j].replace('&değişken b,', 'b,')+'ver bit;\n}\n'
-    assert 'rx:bayt_sifir(AV_TCP_HALKA),tx:bayt_sifir(AV_TCP_HALKA)' in vfs
+    assert 'malloc(32+(AV_TCP_HALKA olarak tam64))' in govde(vfs, 'av_halka_ayir')
     assert 'n=av_tcp_oku(&değişken b,buf,c,n);' in govde(vfs, 'av_elf_tcp')
     dene(w, 'soket', soket)
     print('ARM soket 16 KiB tek okuma, 8 kesit, iletim hatasında durma')

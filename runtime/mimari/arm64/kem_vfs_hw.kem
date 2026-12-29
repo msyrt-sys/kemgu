@@ -4877,7 +4877,6 @@ işlev kv_abi_dosya(b: &değişken KsvBaglam,num: tam64,a: tam64,c: tam64,d: tam
 // Kayıt başına TCP durumu ve fd geri bağlantısı. RX/TX dizileri kabuk
 // bölgesinde yaşar, SVC'nin geçici bölgesinden işaretçi saklanmaz.
 sabit SK_ADIM: tam64=1024;
-// SK_ADET=32 için iki sıkışık bayt halkası toplam 4 MiB.
 sabit AV_TCP_HALKA: tam32=65536;
 sabit AV_BAG: tam64=128;
 sabit AV_FD: tam64=768;
@@ -4887,10 +4886,50 @@ sabit AV_KALAN: tam64=792;
 // TCP'nin sekiz denemelik üst bütçesi. Kalıcı sıfır pencere veya
 // iade edilmeyen TX tamponunda motorun yeniden iletim sayacı işlemez.
 sabit AV_ILERLEME_MS: tam64=8*60000;
-yapı AvHalka { rx: Dizi<dtam8>; tx: Dizi<dtam8>; }
-yapı AvElfAg { ag: ArmAg; halkalar: Dizi<AvHalka>; }
+yapı AvElfAg { ag: ArmAg; }
 sabit AFD_TCP: tam64= -6;
 sabit AFD_ICMP: tam64= -7;
+// [D-1611] Alım ve gönderim halkası soketle doğar, kaydıyla birlikte yığına döner. Tek sahibi kayıttır: adres yalnız
+// AV_HALKA_RX/TX'te durur. Üst sınır SK_ADET çift, 4 MiB. Blok (başlık 32 + veri) 64 KiB'lik bölge bloğuyla aynı
+// yığın boyundadır (65584): geri verilen halka bölgeye, bölge bloğu halkaya parçalanmadan yeniden verilir.
+sabit AV_HALKA_RX: tam64=800;
+sabit AV_HALKA_TX: tam64=808;
+sabit AV_HALKA_BLOK: tam64=65584;
+// Soketler kabuğun ve dosya hizmetinin son belleğini alamaz: bölge ayırma başarısızlığı çekirdeği durdurur.
+sabit AV_HALKA_PAY: tam64=2097152;
+çıplak işlev av_halka_dizi(a: tam64) -> Dizi<dtam8> { değişken p: *Dizi<dtam8> = (&a) olarak *Dizi<dtam8>; ver *p; }
+çıplak işlev av_halka_yer_var() -> mantıksal { güvensiz {
+    değişken bos: tam64=kem_son-kem_bump;
+    değişken b: tam64=kem_bos;
+    iken b!=0 ve bos<AV_HALKA_PAY+2*AV_HALKA_BLOK {
+        değişken n: tam64=kg_oku64(b);
+        eğer n>=AV_HALKA_BLOK { bos=bos+n; }
+        b=kg_oku64(b+8);
+    }
+    ver bos>=AV_HALKA_PAY+2*AV_HALKA_BLOK;
+} }
+çıplak işlev av_halka_ayir() -> tam64 { güvensiz {
+    değişken a: tam64=malloc(32+(AV_TCP_HALKA olarak tam64)) olarak tam64;
+    eğer a==0 { ver 0; }
+    // Önceki soketin ya da bölgenin baytı yeni sahibine görünmesin.
+    memset(a olarak *tam8,0,32+(AV_TCP_HALKA olarak tam64));
+    kg_yaz64(a,a+32); kg_yaz64(a+16,1);
+    kg_yaz64(a+8,(AV_TCP_HALKA olarak tam64)|((AV_TCP_HALKA olarak tam64)<<32));
+    ver a;
+} }
+çıplak işlev av_halka_birak(k: tam64) { güvensiz {
+    free(kg_oku64(k+AV_HALKA_RX) olarak *tam8); free(kg_oku64(k+AV_HALKA_TX) olarak *tam8);
+    kg_yaz64(k+AV_HALKA_RX,0); kg_yaz64(k+AV_HALKA_TX,0);
+} }
+çıplak işlev av_tcp_birak(k: tam64) { av_halka_birak(k); kg_yaz64(k,0); }
+// Bellek yoksa kaydı da bırakır.
+çıplak işlev av_halka_al(k: tam64) -> mantıksal {
+    eğer av_halka_yer_var() {
+        kg_yaz64(k+AV_HALKA_RX,av_halka_ayir()); kg_yaz64(k+AV_HALKA_TX,av_halka_ayir());
+        eğer kg_oku64(k+AV_HALKA_RX)!=0 ve kg_oku64(k+AV_HALKA_TX)!=0 { ver doğru; }
+    }
+    av_tcp_birak(k); ver yanlış;
+}
 işlev av_elf_ag_kur(d: &değişken KabukDisk,p: &değişken AvKabuk) {
     eğer dizi_boyut(d.elf_ag)>0 { ver; }
     değişken a: ArmAg=arm_ag_yeni(0);
@@ -4899,24 +4938,17 @@ işlev av_elf_ag_kur(d: &değişken KabukDisk,p: &değişken AvKabuk) {
         değer(eski)=>{ a=eski; }
     }
     a.tcp_dinle=yanlış; a.tcp_yanki=yanlış; a.gelen=hiç;
-    değişken halkalar: Dizi<AvHalka> = [];
     eğer a.taban!=0 {
         güvensiz {
             değişken boy: tam64=SK_ADIM*(SK_ADET olarak tam64);
             sk_alan=malloc(boy) olarak tam64;
             eğer sk_alan!=0 { kap_sifir(sk_alan,boy); }
         }
-        değişken i: tam32=0;
-        iken i<SK_ADET {
-            dizi_ekle(halkalar,AvHalka {rx:bayt_sifir(AV_TCP_HALKA),tx:bayt_sifir(AV_TCP_HALKA)});
-            i=i+1;
-        }
         // Aynı donanımı ikinci kez açma. Kabuğun işlem tamponunu koru.
-        güvensiz { eğer sk_alan!=0 { a.elf_halkalar=halkalar; } }
         p.ag=değer(a);
         a.tcp_bayt=bayt_sifir(4096);
     }
-    dizi_ekle(d.elf_ag,AvElfAg {ag:a,halkalar:halkalar});
+    dizi_ekle(d.elf_ag,AvElfAg {ag:a});
 }
 işlev av_ag_yuva(t: tam64,tur: tam64) -> tam64 {
     değişken fd: tam64=3;
@@ -4942,8 +4974,8 @@ işlev av_tcp_kur(v: &değişken AvElfAg,k: tam64,mac: tam64,ip: tam64,port: tam
     güvensiz {
         değişken p: *SkKayit=k olarak *SkKayit;
         değişken s: SkKayit=*p;
-        değişken h: AvHalka=dizi_al(v.halkalar,((k-sk_alan)/SK_ADIM) olarak tam32);
-        değişken b: TcpBag=tcp_yeni(v.ag.l3.ip,ip,port,es,arm_ag_sayac()&4294967295,h.rx,h.tx);
+        değişken b: TcpBag=tcp_yeni(v.ag.l3.ip,ip,port,es,arm_ag_sayac()&4294967295,
+            av_halka_dizi(kg_oku64(k+AV_HALKA_RX)),av_halka_dizi(kg_oku64(k+AV_HALKA_TX)));
         arm_ag_tcp_secenek(&değişken v.ag,&değişken b);
         b.nagle=s.nagle; b.canli_ms=s.canli; b.canli_son=arm_ag_ms(&değişken v.ag);
         eğer aktif { tcp_aktif(&değişken b,b.canli_son); s.durum=1; }
@@ -4979,7 +5011,11 @@ işlev av_tcp_girdi(v: &değişken AvElfAg,n: tam32) -> mantıksal {
         }
         eğer k==0 ve hedef!=0 ve hedef==v.ag.l3.ip ve (bas.bayrak&23)==2 {
             k=sk_gelen_ayir(v.ag.l3.ip,ip,bas.dp,bas.sp,yanlış);
-            eğer k!=0 { av_tcp_kur(v,k,eth_mac(rx,6),ip,bas.dp,bas.sp,yanlış); }
+            // Bellek yoksa SYN düşer, karşı uç yeniden dener.
+            eğer k!=0 {
+                eğer av_halka_al(k) { av_tcp_kur(v,k,eth_mac(rx,6),ip,bas.dp,bas.sp,yanlış); }
+                değilse { ver doğru; }
+            }
         }
         eğer k!=0 {
             değişken p: *TcpBag=(k+AV_BAG) olarak *TcpBag;
@@ -5046,7 +5082,7 @@ işlev av_ag_pompa(v: &değişken AvElfAg) {
                     eğer b.rx_boy>0 veya b.durum==TCP_KAPAT_BEKLE veya b.durum==TCP_KAPALI veya b.durum>=TCP_KAPANIYOR { bit=bit|1; }
                     eğer b.durum==TCP_KAPALI {
                         bit=bit|4;
-                        eğer (*p).dinleyen!=0 veya fd==0 { kg_yaz64(k,0); }
+                        eğer (*p).dinleyen!=0 veya fd==0 { av_tcp_birak(k); }
                     }
                     eğer (b.durum==TCP_BAGLI veya b.durum==TCP_KAPAT_BEKLE) ve b.tx_boy<dizi_boyut(b.tx) { bit=bit|2; }
                 }
@@ -5085,7 +5121,7 @@ işlev av_ag_birak(d: &değişken KabukDisk,s: tam64) {
             iken i<(SK_ADET olarak tam64) {
                 değişken a: tam64=sk_alan+i*SK_ADIM; i=i+1;
                 değişken q: *SkKayit=a olarak *SkKayit;
-                eğer (*q).ref>0 ve (*q).dinleyen==k { kg_yaz64(a,0); }
+                eğer (*q).ref>0 ve (*q).dinleyen==k { av_tcp_birak(a); }
             }
         } değilse eğer (*p).tcp!=0 {
             değişken v: AvElfAg=dizi_al(d.elf_ag,0);
@@ -5101,7 +5137,7 @@ işlev av_ag_birak(d: &değişken KabukDisk,s: tam64) {
             dizi_yaz(d.elf_ag,0,v);
             ver;
         }
-        kg_yaz64(k+AV_FD,0); kg_yaz64(k,0);
+        kg_yaz64(k+AV_FD,0); av_tcp_birak(k);
     }
 }
 işlev av_ag_adres(a: &değişken ArmAg,p: tam64,c: tam64) -> tam64 {
@@ -5199,6 +5235,7 @@ işlev av_elf_tcp(v: &değişken AvElfAg,t: tam64,s: tam64,num: tam64,c: tam64,d
             eğer değil arm_ag_kira(&değişken v.ag) { ver -19; }
             kayit.port=port; kayit.durum=3; kayit.kuyruk=d olarak tam32;
             kayit.yalniz_dongu=c>65535; *q=kayit;
+            av_halka_birak(k); // Dinleyici veri taşımaz.
             ver 0;
         }
         eğer num==75 ve kayit.tcp==0 {
@@ -5261,9 +5298,9 @@ işlev av_ag_istek(v: &değişken AvElfAg,b: &değişken KsvBaglam,num: tam64,a:
         eğer a==1 ve v.ag.taban==0 { ver -105; }
         eğer a==1 {
             değişken k: tam64=sk_yeni(1);
-            eğer k==0 { ver -105; }
+            eğer k==0 veya değil av_halka_al(k) { ver -105; }
             değişken fd: tam64=av_tcp_fd(t,k);
-            eğer fd<0 { kg_yaz64(k,0); }
+            eğer fd<0 { av_tcp_birak(k); }
             ver fd;
         }
         eğer a==3 { ver av_ag_yuva(t,AFD_ICMP); }

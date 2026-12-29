@@ -24,7 +24,7 @@ FAT boş küme bilgisi yeniden denetlenir.
 | b · Düzenle | İlk işte veri bölümünde sıfır boş küme vardır. Ctrl+F ile ışık bulunur. Ctrl+H iki çığ sözcüğünü göl yapar. Ctrl+S önce dolu diski, sonra salt okunur EFI bölümünü ve mevcut a.bin dosyasını dener. Alt+Tab ile terminale dönülür. Yer açıldıktan sonra aynı belgenin 18 UTF-8 baytı, son satır sonu ve yeniden açılan metin denetlenir. |
 | c · Terminal | Türkçe Q ile yazılan tek satırı y.elf dosyaya geçirir. `ver yok;` için T002, çıkış kodu 1 ve ELF yokluğu aranır. `ver 0;` ile konuk kemgu.elf ve ir.elf derlemeyi bitirir. ELF başlığı, mimari, yükleme alanı, ekranda deneme ve hemen sonraki istem denetlenir. |
 | d · Medya | PNG'nin iki büyütmedeki renk alanları, Super+Sol ve Super+Sağ, Alt+Shift+Ok ile sekiz piksellik genişleme ve geri dönüş, Alt+Tab ve Ctrl+Alt+Ok ile iki çalışma alanı sınanır. Ctrl+Alt+M, Ctrl+L ve Enter ile WAV açılır. x86_64 HDA kaydında en az üç saniye 500 Hz sınama tonu aranır. ARM64 sınırlaması aşağıdadır. |
-| e · İndir | Kısıtlı QEMU ağında yalnız 127.0.0.1 üzerindeki geçici sunucuya iki HTTP isteği gider. İlkinde 17 bayt bildirilip üç bayttan sonra bağlantı kapanır. Hata ve hedefin yokluğu aranır. İkincide 17 baytlık İğde çiçeği metni doğrulanır. x86_64'te Düzenle, ARM64'te kedi.elf aynı oturumda dosyayı açar. |
+| e · İndir | Kısıtlı QEMU ağında yalnız 127.0.0.1 üzerindeki geçici sunucuya iki HTTP isteği gider. İlkinde 17 bayt bildirilip üç bayttan sonra bağlantı kapanır. Hata ve hedefin yokluğu aranır. İkincide 17 baytlık İğde çiçeği metni doğrulanır. İki mimaride de Düzenle aynı oturumda dosyayı açar. |
 | f · Ayarlar | F3 ile yüksek karşıtlık açılır. Alt+F4 ile terminale dönülür. Gerçek çıkış ve aynı hesaba parola ile ikinci girişten sonra hem başlık rengi hem Ayarlar hem de sistem/masa-0 dosyasındaki 01 00 baytları denetlenir. |
 
 Dolu disk deneyi için b ilk koşar. Konukta yer.elf yalnız sınama için ayrılan
@@ -65,56 +65,30 @@ Enter ile açmaktır. `sis_masa_ses` çağrısı 108 numaralı hizmeti ister.
 ARM64 kapısı dosya seçimini, açıklamayı ve pencere işlemlerini doğrular.
 Bu mimaride ses üretimi doğrulanamadı.
 
-## C184-002 · ARM64 ağ aygıtıyla masaüstü yükleme
+## C184-002 · ARM64 ağ aygıtıyla masaüstü yükleme (kapandı, D-1611 ve D-1612)
 
-Aynı kurulu diskte virtio-net-device açıkken olağan -O2 masaüstü ELF'i
-ile `baslat masaustu oturum` komutu ilk pencere öncesinde
-`PANIK: bellek bitti` üretiyor. Ağsız denetim açılıyor. İlk ölçümde
-1418272 baytlık ELF ile çekirdek yığın ayırıcısında kalan alan 5957712
-bayttan 13536 bayta indi. `av_elf_ag_kur` aygıt varken 32 çift 65536
-baytlık halka ayırıyor. Bu bulgu tek başına bütün tüketimi açıklamıyor.
+Ağ aygıtı açıkken olağan -O2 masaüstü ilk pencereden önce
+`PANIK: bellek bitti` veriyordu. İki tüketici 16 MB'lık çekirdek
+yığınını birlikte bitiriyordu. 32 soketin 64 KB'lık halkaları açılışta
+ayrılıyor ve kendi bölge bloklarıyla 8,4 MB tutuyordu. 1,4 MB'lık ELF de
+bütün okunurken 7 MB geçici bellek istiyordu.
 
-Yalnız ARM64 e akışı ayrı imajda, -Oz ve makine kodu ortaklaştırmasıyla
-derlenmiş, simge tablosu çıkarılmış masaüstünde koşar. Diğer beş ARM64
-işi normal derleme ayarlarını kullanır. Çekirdek değiştirilmedi.
+Halkalar artık soketle doğar, kapanış bitince iade edilir ve her yeni
+sahibine sıfırlanarak verilir. En çok 32 soket 4,2 MB tutar. Çekirdeğe
+2 MB pay kalmayacaksa soket açma -105 döndürür. ELF ise 64 KB'lık
+parçalarla doğrudan sürecin sayfalarına okunur.
 
-## C184-003 · Boyut için derlenen ARM64 masaüstünde Düzenle
+## C184-003 · Boyut için derlenen ARM64 masaüstünde Düzenle (kapandı, D-1610)
 
-Ağ aygıtı olmadan, e akışındaki aynı küçük ELF ile oturum açıp Alt+F1,
-Aşağı, Aşağı ve Enter tuşlarına basınca masaüstü seri kabuğa dönüyor.
-`sonuc` çıktısı 139. Aynı tuşlarla olağan -O2 derlemesinde Düzenle
-açılıyor. Bu, ağdan bağımsız bir sorun. Kaynağını tek bir derleme
-bayrağına ya da çekirdeğe indirgemek için yeterli kanıt yok. e akışında
-bu nedenle ARM64, indirilen dosyayı terminalde kedi.elf ile açıyor.
+Neden derleyicideydi. `masa_uygulama_cagir` asm içinden `bl` ile çağrı
+yapar ve bozulan listesinde `~{x30}` yazar. LLVM bu adı uyarısız yok
+sayar, tanıdığı ad `~{lr}`dir. Yaprak işlev dönüş adresini saklamayınca
+kendi çağrısının sonrasına ikinci kez dönüyordu. -Oz tek başına yeterliydi.
+Makine kodu ortaklaştırması ve simge soyma -O2'de sorunsuzdu. -O2'de
+aynı işlev başka çağrılar yüzünden x30'u zaten saklıyordu.
 
-C184-002 ve C184-003 için en küçük tekrar, yukarıdaki Python çağrısında
-betik yerine aşağıdaki içeriği build altında çalıştırmaktır. İki denemede
-de yalnız ilk oturum ve doğrudan ilgili adım var. Kusur giderildiğinde
-eski hatayı bekleyen bu tanı örneği zaman aşımına uğramalıdır.
-
-```python
-from pathlib import Path
-from tempfile import TemporaryDirectory
-import akis184 as a
-
-img = Path('build/kem_os.img').resolve()
-for kucuk in (False, True):
-    with TemporaryDirectory(dir='build') as td, a.yerel(True) as (ag, _):
-        w = Path(td).resolve()
-        disk, _ = a.hazirla(w, True, 'e' if kucuk else 'a')
-        with a.m.kabuk_ac(w/'vm', img, True, disk=disk,
-                          ag=('-nic', 'none') if kucuk else ag,
-                          ek=(*a.m.EK, '-no-reboot')) as (s, q, _):
-            c = a.m.Tablet(w, s, q, img)
-            a.m.yonetici_giris(s)
-            if kucuk:
-                a.m.odak(c, 1)
-                a.m.menu(c, 2, 0, False)
-                s.bekle(a.m.ISTEM, sure=5)
-                print(s.komut('sonuc'))
-            else:
-                print(s.bekle(b'PANIK: bellek bitti\n', sure=5))
-```
+En küçük örnek `test/cg_korpus/cg_asm_bozulan_x30_arm64.kem`, beklenen
+çıkış 42. Eski derleyiciyle -O0'da 139 verir.
 
 ## Olumsuz kontroller
 
