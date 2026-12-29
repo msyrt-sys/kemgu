@@ -68,3 +68,10 @@ yalnız bölüm kapıları koşuldu.
    | `değil a` yerine `ve a` öner | 1, “Örneğin 've a' yazın” |
    | Tüketici yayınını kapat | `FAIL: test_iz_kayit` |
    | Her açık belgeyi incele | `FAIL: test_iz_yuk` |
+
+8. `calistir_ilkgun159` derleyici sınıfına ve seçiciye bağlandı.
+   Kurulu derleyiciyle 3 sn. 80 ret, 80 düzeltme, 7 bağlam ve 6
+   LSP oturumu geçti. Ek oturum aynı adlı iki dosya, UTF-8 yol ve
+   yıldızlı içe aktarmayı sınadı. `calistir_editor153` ve
+   `calistir_tani136` geçti. 30 belgeli ölçümün ve ek 10.000 değişiklik
+   deneyinin süre ve bellek verileri C159-004'te. Seçici tam takımı seçti.

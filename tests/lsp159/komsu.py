@@ -104,6 +104,24 @@ class Komsu(oturum.Sunucu):
         self.assertEqual(self.yayin(self.yan), [[]])
         self.bitir()
 
+    def test_iz_ayni_ad(self):
+        # Aynı son bileşen, farklı modül. Yüzde kodlu URI ve yıldızlı
+        # içe aktarma da açık kaynağı bulmalı.
+        alt = self.dizin / "ölçü"
+        alt.mkdir()
+        baska = alt / "yan.kem"
+        baska.write_bytes(IYI.encode())
+        self.ac(ANA.replace("yan::{ölç}", "ölçü::yan::*"))
+        self.belge_ac(self.yan, IYI)
+        self.belge_ac(baska, IYI, self.yol)
+        self.bildirim("didChange", self.yan, KOTU)
+        self.assertEqual(self.yayin(self.yan), [[]])
+        self.bildirim("didChange", baska, KOTU)
+        self.assertEqual([t["code"] for t in self.yayin(self.yol, baska)[0]], ["T002"])
+        self.bildirim("didChange", baska, IYI)
+        self.assertEqual(self.yayin(self.yol, baska), [[], []])
+        self.bitir()
+
     def test_iz_cevrim(self):
         a = "kullan yan; genel işlev ilk() {}"
         b = "kullan a; genel işlev son() {}"
@@ -148,6 +166,8 @@ class Komsu(oturum.Sunucu):
             self.belge_ac(y, '// kullan yan;\nsabit S: metin = "kullan yan;";')
         self.bildirim("didOpen", self.yan, IYI)
         taban = "--taban" in sys.argv
+        uzun = "--uzun" in sys.argv
+        adet = 10000 if uzun else 500
         yollar = [self.yan] if taban else [self.yan, self.yol]
         self.yayin(*yollar)
         self.yan.write_bytes(KOTU.encode())
@@ -156,19 +176,26 @@ class Komsu(oturum.Sunucu):
         self.assertEqual(len(hata), 2)
         sure, rss = [], []
         durum = Path(f"/proc/{self.p.pid}/status")
-        for n in range(500):
+        for n in range(adet):
             t = monotonic()
             self.bildirim("didChange", self.yan, IYI if n % 2 else KOTU)
-            sonuc = self.yayin(*yollar)
+            if uzun:
+                # Ek ölçümde iki değişiklik arasına başka istek girmesin.
+                sonuc = [self.tani(dict(uri=y.as_uri())) for y in reversed(yollar)][::-1]
+            else:
+                sonuc = self.yayin(*yollar)
             sure.append((monotonic() - t)*1000)
             self.assertEqual(sonuc, [[]] if taban else [[], [] if n % 2 else hata])
             if durum.exists():
                 rss.append(int(re.search(r"VmRSS:\s+(\d+)", durum.read_text(encoding="utf-8"))[1]))
         self.bitir()
-        print(f"30 belge, 500 değişiklik, ms ortanca {statistics.median(sure):.3f}, "
-              f"p95 {sorted(sure)[474]:.3f}, en çok {max(sure):.3f}")
+        print(f"30 belge, {adet} değişiklik, ms ortanca {statistics.median(sure):.3f}, "
+              f"p95 {sorted(sure)[adet * 95 // 100 - 1]:.3f}, en çok {max(sure):.3f}")
         if rss:
-            r = rss[50:]
+            self.assertEqual(len(rss), adet)
+            if uzun:
+                print("500 adım sonları", rss[499::500])
+            r = rss[500 if uzun else 50:]
             print(f"RSS KiB ilk/son {rss[0]}/{rss[-1]}, ısınma sonrası {min(r)}–{max(r)}, "
                   f"eğim {statistics.linear_regression(range(len(r)), r).slope:.4f}")
             self.assertLessEqual(max(r)-min(r), 2048)
@@ -179,6 +206,6 @@ class Komsu(oturum.Sunucu):
 if __name__ == "__main__":
     oturum.KEMGU = Path(sys.argv[1]).resolve()
     # Eksiği olan taban yalnız karşılaştırmalı süre ölçümünde kullanılır.
-    adlar = ["Komsu.test_iz_yuk"] if "--taban" in sys.argv else [
+    adlar = ["Komsu.test_iz_yuk"] if {"--taban", "--uzun"}.intersection(sys.argv) else [
         "Komsu." + ad for ad in vars(Komsu) if ad.startswith("test_iz_")]
     unittest.main(argv=[sys.argv[0], *adlar], verbosity=2)

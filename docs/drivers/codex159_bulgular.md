@@ -49,3 +49,34 @@ ardından gönderilen kaydetme olayında önceki yayın yeni kuyruğa girebildi.
 Tüketicilerin yayını aynı değişikliğin yanıtından önce tamamlanınca
 değiştirilmemiş kurulu VSIX sınaması art arda üç kez geçti. Bu sıra
 50 değişiklikte ayrıca sınanıyor. Gerçek VS Code arayüzü açılmadı.
+
+## C159-004 · Yerleşik bellek sabit kalmadı
+
+30 açık belge, bir doğrudan tüketici, 28 ilgisiz belge ve diskteki
+sürümü değişmeyen bir komşu kullandım. Komşuda bir adı 500 kez bozup
+geri koydum (250 çift). Her tam metin değişikliğinden sonraki istek
+yanıtına dek tüm yayınları saydım. Taban yalnız komşuyu yayımladı.
+Yeni sürüm her değişiklikte tüketiciyi ve komşuyu birer kez yayımladı.
+Süreler paylaşımlı makinede tek koşumdan, her iki ikili de optimize.
+
+| İkili | Ortanca ms | p95 ms | En çok ms | İlk ve son RSS, KiB | İlk 50 sonrası aralık, KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 518438db0 | 0,046 | 3,043 | 4,685 | 4116 → 5216 | 4324–5216 |
+| Dalga 159 | 0,108 | 3,525 | 6,465 | 5116 → 5644 | 5320–5644 |
+
+`/proc/PID/status` üzerinden ölçülen artış son sürümde 528 KiB.
+İlk 50 değişiklikten sonraki açıklık 324 KiB. Mevcut LSP testlerinin
+2048 KiB sınırının altında kaldığı için kapı yeşil. Sıfır büyüme doğrulanmadı.
+
+Ek deneyde araya istek koymadan 10.000 değişiklik gönderdim. İlk 500
+sonrasında tabanda 5148 → 6740 KiB, yeni sürümde 5328 → 6908 KiB
+ölçtüm. Doğrusal eğimler sırasıyla 0,1621 ve 0,1604 KiB/değişiklik.
+RSS tek başına sızıntı kanıtı sağlamaz. Tahliye veya çalışma zamanı
+kurallarında değişiklik yapılmadı.
+
+```sh
+python3 -B tests/lsp159/komsu.py build/d159/once --taban
+python3 -B tests/lsp159/komsu.py build/kemgu
+python3 -B tests/lsp159/komsu.py build/d159/once --taban --uzun
+python3 -B tests/lsp159/komsu.py build/kemgu --uzun
+```
