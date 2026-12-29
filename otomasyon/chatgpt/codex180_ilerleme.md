@@ -35,3 +35,11 @@ Paylaşımlı koşum eki gereği en çok iki yapım işi kullanıldı. Seçicini
    kalan 448 → 736 bayt oldu, yeni denetim 9'u reddetti. Geri alındı.
    Tüm tabanda 12 sayaç reddi, 0 çıktı farkı. Seçici tam takım dedi.
    `calistir_hiz180` ve `calistir_hiz175` geçti, atlama yok.
+
+5. **19.49 · Eski tohum.** `python3 -B tests/hiz180/kapi.py --derleyici build/kurucu`
+   ile üç programın 70 girdisi ve iki panik sınaması geçti. Güncel derleyiciyle
+   sayaç dökümleri birebir aynı. `calistir_codegen_bootstrap` 365686 IR satırında
+   sabit nokta, 754 dosyada aynı tanılar (624 hatalı girdi). `calistir_modul_cifti`
+   1243 program, 5884 ölçüm, 6 bilinen fark, 0 hata. Kapı 212 programı atladı,
+   55'i bölünmedi. `calistir_std113` geçti. Seçici tam takım dedi. Yeni C180
+   derleyici kusuru gözlenmedi.
