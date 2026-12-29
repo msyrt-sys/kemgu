@@ -4696,36 +4696,49 @@ işlev av_elf_ekran(e: &değişken AvElfEkran,num: tam64,a: tam64,b: tam64,c: ta
     ver av_elf_olay(e,num,a,b,c);
 }
 
+// Önce iade edilen tüm kimlikler, sonra indis, en son bildirim görünür.
+işlev avt_yayinla(t: &AvTablet) {
+    vblk_dsb(); vblk_y16(t.dma+AVT_AVAIL+2,t.hazir olarak dtam16);
+    vblk_dsb(); vblk_y32(t.aygit+VM_QUEUE_NOTIFY,0);
+    vblk_y32(t.aygit+100,vblk_o32(t.aygit+96)&1);
+}
 // VirtIO mutlak konumları tek SYN_REPORT sonunda kullanıcıya verilir.
 işlev av_elf_fare(t: &değişken AvTablet,p: tam64,gen: tam32,yuk: tam32) -> tam64 {
     değişken b: tam64=t.dma;
     değişken gelen: tam32=avt_gelen(b);
     eğer ((gelen-t.kullanilan)&65535)>AVT_ADET { ver -5; }
+    değişken ilk: tam32=t.kullanilan;
     iken t.kullanilan!=gelen {
         değişken h: tam64=b+AVT_USED+4+(((t.kullanilan%AVT_ADET) olarak tam64)*8);
         değişken id: tam32=vblk_o32(h);
-        eğer id<0 veya id>=AVT_ADET veya vblk_o32(h+4)!=8 { ver -5; }
+        eğer id<0 veya id>=AVT_ADET veya vblk_o32(h+4)!=8 {
+            eğer t.kullanilan!=ilk { avt_yayinla(t); }
+            ver -5;
+        }
         değişken olay: tam64=b+AVT_OLAY+(id olarak tam64)*8;
         değişken tur: tam32=vblk_o16(olay) olarak tam32;
         değişken kod: tam32=vblk_o16(olay+2) olarak tam32;
         değişken v: tam32=vblk_o32(olay+4);
         vblk_y16(b+AVT_AVAIL+4+(((t.hazir%AVT_ADET) olarak tam64)*2),id olarak dtam16);
         t.kullanilan=(t.kullanilan+1)&65535; t.hazir=(t.hazir+1)&65535;
-        vblk_dsb(); vblk_y16(b+AVT_AVAIL+2,t.hazir olarak dtam16);
-        vblk_dsb(); vblk_y32(t.aygit+VM_QUEUE_NOTIFY,0);
-        vblk_y32(t.aygit+100,vblk_o32(t.aygit+96)&1);
-        // Onay, bu olaydan sonra gelenin kesmesini de silmiş olabilir.
-        gelen=avt_gelen(b);
         eğer tur==3 ve kod==0 { t.x=avt_olcekle(v,t.sinir_x,gen); }
         eğer tur==3 ve kod==1 { t.y=avt_olcekle(v,t.sinir_y,yuk); }
         eğer tur==1 ve kod==272 { t.sol=v!=0; }
         eğer tur==0 ve kod==0 {
+            avt_yayinla(t);
             // Eksenler ayrı kesmelerde gelebilir. Farkı yalnız SYN_REPORT tüketir.
             kg_yaz64(p,(t.x-t.son_x) olarak tam64); kg_yaz64(p+8,(t.y-t.son_y) olarak tam64);
             t.son_x=t.x; t.son_y=t.y;
             kg_yaz64(p+16,t.x olarak tam64); kg_yaz64(p+24,t.y olarak tam64);
             değişken sol: tam64=0; eğer t.sol { sol=1; }
             kg_yaz64(p+32,sol); kg_yaz64(p+40,0); ver 0;
+        }
+        eğer t.kullanilan==gelen {
+            avt_yayinla(t);
+            ilk=t.kullanilan;
+            // Kesme onayıyla yarışan yeni raporu kaçırma.
+            gelen=avt_gelen(b);
+            eğer ((gelen-ilk)&65535)>AVT_ADET { ver -5; }
         }
     }
     ver 1;

@@ -21,3 +21,9 @@ Taban `be86745f8`. Başlangıç 29 Aralık 18.26 TSİ. Paralel koşum eki gereğ
 - 256 örnekte iki parçalı halka, iki uçta kısa Nagle yazısı ve 64 HTTP yanıtı eski ve yeni uygulamada doğrulandı. Kalan hesabı 4381 → 4, kısa ikinci yazı 25 → 0 ms, 1024 baytlık satırın metin maliyeti 524800 → 1024 bayt.
 - ARM64 soket başına 2 × 64 KiB, doğrudan 16 KiB alım ve en çok sekiz kesit. Boş VirtIO alımında sayaç okuma 101 → 0 (100 MHz, okuma başına bir çevrim modeli). Geri alma deneyleri 36, 32, 46, 77, 71, 75, 81 kodlarıyla kırmızı.
 - ARM64 1 MiB TCP ve 1048459 bayt HTTP, 152 HTTP bağlantısı, yalıtım, fd ve Ctrl+C kolları geçti. x86 temel ve sıfır pencere, kayıp (iki yönde 4 MiB, konuk ve tel 131 tekrar), seçenek ve 64 MiB aktarımları geçti. Seçici yine tam takım istediği için çalıştırılmadı.
+
+## 4. Sınırlar, tablet ve ek havuz · 19.03
+
+- Tek X, Y, düğme ve SYN grubunda dört yerine bir bildirim. İki parça, 16 bit sarma, geçersiz kimlikten önceki iadeler ve kesme onayıyla yarışan olay doğrulandı. Önceki gövde kod 65 ile kırmızı. ARM64 RAMFB, tablet, odak, çift tıklama, sürükleme ve yeniden açılış geçti.
+- Ek sınır tablosu boş, tek bayt, tam ve bir fazla yazı, sıfır pencere yoklaması ve yeniden ilan, 12/13/2048/2049 bayt VirtIO, 1024/1025 bayt HTTP, bozuk CRLF ve taşan gövdeyi kapsıyor. HTTP satır tavanını artırınca kod 44. SACK açık ve kapalı 64 MiB eşleşti.
+- Yedi sayaç deneyi hem build/kemgu hem build/codegen ile derlendi ve çalıştı. Altı mevcut sürücü testi geçti. Derleyicide doğrulanmış C176 kusuru yok.
