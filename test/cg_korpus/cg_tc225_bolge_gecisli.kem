@@ -1,0 +1,50 @@
+// [D-1560] Bölgesi elenen çağrıların sonucu çağrıdan sonra da geçerlidir; elenmeyenler kendi bölgesinde kalır. Çıkış 42.
+modül m {
+    genel işlev cift(n: tam32) -> tam32 { eğer n == 0 { ver 1; } ver tek(n - 1); }
+    genel işlev tek(n: tam32) -> tam32 { eğer n == 0 { ver 0; } ver cift(n - 1); }
+    genel işlev harfler(n: tam32) -> metin { eğer n < 1 { ver ""; } ver metin_birlestir(harfler(n - 1), "ab"); }
+    genel işlev boy(n: tam32) -> tam32 { eğer n < 1 { ver 0; } eğer n == 2 { ver metin_uzunluk(harfler(3)); } ver boy(n - 1); }
+}
+yapı Kutu { d: Dizi<tam32>; ad: metin; }
+uygula Kutu {
+    işlev dizi(&kendin) -> Dizi<tam32> { ver kendin.d; }
+    işlev uzun(&kendin, n: tam32) -> tam32 { eğer n < 1 { ver metin_uzunluk(kendin.ad); } ver kendin.uzun(n - 1); }
+}
+işlev sec<T>(a: T, b: T, k: tam32) -> T { eğer k == 0 { ver a; } ver b; }
+işlev aynen(d: Dizi<tam32>, n: tam32) -> Dizi<tam32> { eğer n < 1 { ver d; } ver aynen(d, n - 1); }
+işlev kendi_adi(s: metin, n: tam32) -> metin { eğer n < 1 { ver s; } ver kendi_adi(s, n - 1); }
+işlev bir_ekle(n: tam32) -> tam32 { ver n + 1; }
+işlev boylu(n: tam32) -> tam32 { ver metin_uzunluk(metin_birlestir("abc", tam_metin(n olarak tam64))); }
+işlev kac(d: Dizi<tam32>, n: tam32) -> tam32 { eğer n < 1 { ver dizi_boyut(d); } değişken k: Dizi<tam32> = [n]; dizi_ekle(k, n); ver kac(k, n - 1); }
+// `bir_ekle` burada parametredir: aynı adlı işlevin kanıtı kullanılamaz.
+işlev uygula_n(bir_ekle: işlev(tam32) -> tam32, n: tam32) -> tam32 {
+    değişken t: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken doğru {
+        eğer i >= n { ver t; }
+        t = t + bir_ekle(i);
+        i = i + 1;
+    }
+    ver t;
+}
+işlev tut(k: &değişken Kutu, n: tam32) {   // tur içinde ayrılan yer döngüyü aşar
+    değişken i: tam32 = 0;
+    iken i < n {
+        dizi_ekle(k.d, m::cift(i) + m::boy(i));
+        k.ad = kendi_adi(m::harfler(2), i % 3);
+        i = i + 1;
+    }
+}
+işlev main() -> tam32 {
+    değişken k: Kutu = Kutu { d: [], ad: "" };
+    tut(&değişken k, 200);
+    değişken t: tam32 = 0;
+    için x: k.dizi() { değişken a: Dizi<tam32> = aynen(k.d, 2); t = t + x + dizi_al(a, 0) - 1; }
+    eğer t != 100 + 198 * 6 { ver 1; }
+    eğer metin_esit(sec(k.ad, "", 0), "abab") == yanlış { ver 2; }
+    eğer k.uzun(5) != 4 { ver 3; }
+    eğer uygula_n(bir_ekle, 10) != 55 { ver 4; }
+    eğer uygula_n(boylu, 11) != 45 { ver 5; }
+    eğer kac(k.d, 0) + kac(k.d, 4) != 202 { ver 6; }
+    ver 42;
+}
