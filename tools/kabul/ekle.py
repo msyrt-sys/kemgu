@@ -12,7 +12,6 @@ from tempfile import TemporaryDirectory
 
 from kanit import KOK, Kanit, hata
 
-sys.path.insert(0, str(KOK / "test/olcum"))
 sys.path.insert(0, str(KOK / "tools/g6"))
 import kanit157 as g6
 import dis_kayit as dis

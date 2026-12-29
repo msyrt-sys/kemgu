@@ -1,12 +1,15 @@
 """Dış doğrulayıcıların yayımladığı kayıtları ağ erişimi olmadan değerlendir."""
 from collections import defaultdict
 from datetime import date
+import json
 import os
 import re
 import subprocess
 
 from kanit import Kanit, KOK
-from c_son import TABAN
+
+# Etiket denetimi yalnız arşiv kimliğini kullanır. Derleme ölçerini yükleme.
+TABAN = json.loads((KOK / "test/olcum/c_son.json").read_text(encoding="utf-8"))
 
 BEKLENEN = {
     "H1.11": "Yayın sorumlusu c-kahin-son etiketinin yayımlanan hedefini kaydetmeli.",

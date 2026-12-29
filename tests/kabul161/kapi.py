@@ -232,7 +232,7 @@ class Kilavuz(unittest.TestCase):
             girdi.mkdir(parents=True)
             for yol in ("tools/kabul/ekle.py", "tools/kabul/kayit.py", "tools/kabul/kanit.py",
                         "tools/g6/kanit157.py", "tools/yuk/kabul_egilim.py", "tools/kosucu/masa120.py",
-                        "tests/qemu/psf_kahin.py", "test/olcum/c_son.py"):
+                        "tests/qemu/psf_kahin.py"):
                 (kok / yol).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(KOK / yol, kok / yol)
             for ad in ("dis.tsv", "fiziksel.tsv"):
@@ -254,6 +254,7 @@ class Kilavuz(unittest.TestCase):
             tam = git("commit-tree", agac, "-p", onay, "-p", b, "-m", "birleşme")
             git("update-ref", "refs/remotes/origin/main", tam)
             git("tag", "-a", "c-kahin-son", a, "-m", "arşiv")
+            (kok / "test/olcum").mkdir(parents=True)
             (kok / "test/olcum/c_son.json").write_bytes(json.dumps({"derleyici": a}).encode())
             kaynak = (durum.DIZIN / "dis_kayit.py").read_bytes()
             self.assertEqual(kaynak.count(dis.ONAY.encode()), 1)
