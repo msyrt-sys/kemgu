@@ -24,6 +24,15 @@ def damga(ad, x='0', y='0'):
 def hazirla(w, imaj):
     s = imaj.with_name('kem_os_comb.kem').read_text(encoding='utf-8')
 
+    # CAT içindeki kullan satırı derleme anında çözülür. Eski çekirdeği
+    # bugünkü TCP ile ölçmemek için eş modülü deney dizininde ayır.
+    if 'işlev av_tcp_toplu(' not in s:
+        tcp = imaj.with_name('tcp.kem').read_bytes()
+        assert b'tcp_ayrik_cikar' not in tcp and w.name.isidentifier()
+        (w/'tcp.kem').write_bytes(tcp)
+        assert s.count('kullan drivers::ag::tcp::{') == 1
+        s = s.replace('kullan drivers::ag::tcp::{', 'kullan build::'+w.name+'::tcp::{')
+
     def ekle(yer, on='', son=''):
         nonlocal s
         assert s.count(yer) == 1, yer

@@ -93,3 +93,16 @@ komut hedefi geçti. İki kat Linux süresi hedefi açık. Yeni imajın
 izinde sekiz toplu bildirim, bir boş onay bildirimi, bir WFI görüldü.
 Sunucu son yanıtı 40 ms tuttuğunda 12 WFI ve vade geçmiş altı uyanış
 sayılmış olması, damgaların uyku ve tık sınırlarını gördüğünü doğruladı.
+
+### İz aracının çapraz denetimi
+
+00.54–00.56. Saklanan birleşik kaynağı yeniden derlemek eski TCP'yi
+kendiliğinden getirmedi. İlk yeniden derlemede yazı başına üç
+kesitin hemen çıkması, dalga başındaki iki kesit gözlemiyle çelişti.
+Bu karma iz atıldı. b6747d83c TCP modülü ayrı deney dizininden
+yüklenince sekiz kez 2920 baytta durma yeniden görüldü. Saklanan
+ikili ve ELF ile yapılan süre ve TCG koşumlarına bu yeniden derleme
+girmedi. Yeni çizelge 48 kesit. Özgün 186 aracıyla beş ayrı çiftte
+32 KiB 5,920 / 5,213 / 0,082 ms. calistir_ag196 imajı baştan
+derleyerek 41 sn, son araç değişikliğinden sonra hazır imajla 6 sn.
+16 bozma da hedeflenen kodla kırmızı. Derleyici kusuru saptanmadı.

@@ -187,7 +187,7 @@ def main():
     assert not a.taban or (not a.iz and not a.say and a.taban.resolve() != a.imaj.resolve())
     assert a.tekrar > 0 and not (a.iz and a.say) and (not a.uzun or a.say)
     os.environ['KEMGU_ARM_HIZ'] = 'tcg' if a.say else 'kvm'
-    with TemporaryDirectory(dir='build', prefix='ag196-') as d:
+    with TemporaryDirectory(dir='build', prefix='ag196_') as d:
         w = Path(d).resolve()
         dosyalar = program(w, a.uzun or not (a.say or a.iz))
         if a.say:
