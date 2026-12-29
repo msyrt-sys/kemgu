@@ -23,6 +23,7 @@ bir sanal makine açabilirsin. Bir dil kuralında farklı anlatımlarla karşıl
 ## Programcı
 
 Çalışan örnek arıyorsan [40 komut satırı programına](../ornekler/gercek/README.md) bak.
+Dilin hangi birleşimlerde ölçüldüğü [doğruluk matrisinde](../docs/drivers/codex163_bulgular.md) yazıyor.
 
 - [KEMGU dil tanımı 1.0](dil/KEMGU_Dil_Tanimi_1.0.md)
 - [Terimler ve kural dizini](dil/dizin.md)
