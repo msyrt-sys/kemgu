@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 import re
 
-from takim import kok_verisi, veriler
+from takim import alt_tarifler, kok_verisi, veriler
 
 RAPOR = Path("docs/drivers/codex158_genis.tsv")
 ESKI = Path("docs/drivers/codex120_genis.tsv")
@@ -29,6 +29,28 @@ URUN = {
     "66": "Hibrit uygulama", "69": "MAVLink", "73": "PXE ve hat",
 }
 OZEL = {
+    "calistir_arm_masa100": "ARM masaüstü çizimi ve etkileşim",
+    "calistir_x86_ayar100": "x86 masaüstü ekran ayarları",
+    "calistir_x86_gop100": "x86 UEFI GOP ekran kipleri",
+    "calistir_x86_klavye100": "x86 masaüstü klavye girdisi",
+    "calistir_x86_pencere100": "x86 masaüstü pencere yönetimi",
+    "calistir_sftp105": "ARM ve x86 SFTP dosya aktarımı",
+    "calistir_arm_kuyruk_hazir": "ARM SMP iş kuyruğu hazır durumu",
+    "calistir_kem_os_arm": "ARM çekirdeği ve konuk açılışı",
+    "calistir_kem_os_dtb_arm": "ARM DTB ile bellek keşfi",
+    "calistir_panik_bare_metal": "İşletim sistemi olmadan panik yordamı",
+    "calistir_tcp_kayip_pcap": "TCP paket kaybı sonrası yeniden iletim sayısı",
+    "calistir_tcp_sack": "TCP seçici alındı bildirimi",
+    "calistir_uart_16550_bare_metal": "16550 UART çapraz derlemesi",
+    "calistir_uart_pl011_bare_metal": "PL011 UART çapraz derlemesi",
+    "calistir_yazdir_bare_bare_metal": "PL011 ile çıplak donanımda yazdırma",
+    "calistir_kripto_check": "Kriptografi modüllerinin tip denetimi",
+    "calistir_kural_korpus": "Derleyici kuralları ve tanı korpusu",
+    "calistir_kural_sabotaj": "Derleyici kural ölçümünün olumsuz kontrolleri",
+    "calistir_programlar": "Örnek programların derlenmesi ve çalışması",
+    "calistir_smp_queue_test_arm": "ARM SMP dinamik iş kuyruğu",
+    "calistir_stdlib_check": "Standart kitaplık tip denetimi",
+    "calistir_uretilenler": "Üretilmiş dosyaların güncelliği",
     "calistir_dalga30_x86": "x86 DHCP, iki konuk", "calistir_dalga32_arm": "ARM medya",
     "calistir_dalga32_x86": "x86 ext3", "calistir_dalga33_x86": "x86 9P",
     "calistir_dalga34_x86": "x86 gzip", "calistir_dalga34_arm": "ARM HTTP",
@@ -43,6 +65,8 @@ OZEL = {
 def urun(h):
     if h in OZEL:
         return OZEL[h]
+    if h.startswith("calistir_bm_x86_rtc_"):
+        return "x86 gerçek zaman saati · " + h.split("_")[-1]
     ad = h.removeprefix("calistir_")
     m = re.fullmatch(r"dalga(\d+)[_-]?(.*)", ad)
     konu, parca = (URUN[m[1]], m[2]) if m else ("", ad)
@@ -54,17 +78,36 @@ def kopru():
     veri = kok_verisi()
     tum, = re.findall(r"^CHATGPT_TESTLER := (.*)$", veri, re.M)
     k = set(tum.split())
-    return {ad: f"{len(k.intersection(s.split()))}/{len(s.split())}"
-            for ad, s in re.findall(r"^D84_(dalga\S+|calistir_\S+) := (.*)$", veri, re.M)}
+    dosyalar = {ad: set(s.split()) for ad, s in re.findall(
+        r"^D84_(dalga\S+|calistir_\S+) := (.*)$", veri, re.M)}
+    saf = set(dosyalar)
+    # Karma tarifler önce birim girdilerini doğrular, sonra ayrı bir
+    # konuk veya konak deneyi yapar. İkinci adımı kapsanmış sayma.
+    for ad, tarif in alt_tarifler().items():
+        satirlar = tarif.komut.strip().splitlines()
+        girdiler = re.findall(r"\$\(call d84_dogrula,([^)]*)\)", tarif.komut)
+        if not girdiler:
+            continue
+        hedef = ad.removeprefix("_")
+        if len(girdiler) == len(satirlar):
+            saf.add(hedef)
+        for satir in girdiler:
+            for desen in satir.split():
+                bulunan = {str(yol) for yol in Path().glob(desen)}
+                dosyalar.setdefault(hedef, set()).update(bulunan or {desen})
+    return {ad: f"{len(k & g)}/{len(g)}" for ad, g in dosyalar.items()}, saf
 
 
 def oneri(h, grup, ortak, olcu):
     if ortak:
         return "ortak", "Tam takımın da önkoşulu"
-    ortak_girdi = kopru().get(h, "0/0").split("/")
-    if grup == "BIRIM" and ortak_girdi[0] != "0" and ortak_girdi[0] == ortak_girdi[1]:
+    girdiler, saf = kopru()
+    ortak_girdi = girdiler.get(h, "0/0").split("/")
+    if h in saf and ortak_girdi[0] != "0" and ortak_girdi[0] == ortak_girdi[1]:
         return "geniş", "Köprü aynı girdileri doğruluyor"
-    if "onkosul" in h:
+    if h == "calistir_programlar":
+        return "geniş", "Kitap kapısı aynı kısa örnekleri çalıştırıyor"
+    if "onkosul" in h or h == "dalga39-derleyiciler":
         return "geniş", "Hazırlık kontrolü, ürün davranışı üst hedefte sınanıyor"
     if re.search("g6|amt|m900|sol$", h):
         return "geniş", "Bu koşumun erişim kapsamı dışında"
@@ -83,7 +126,7 @@ def oneri(h, grup, ortak, olcu):
 
 def satirlar(olcum):
     genis, (tum, _, _) = veriler()
-    girdiler = kopru()
+    girdiler, _ = kopru()
     with ESKI.open(encoding="utf-8", newline="") as f:
         eski = {r["hedef"]: r for r in csv.DictReader(f, delimiter="\t")}
     yeni = {}
@@ -114,12 +157,15 @@ def dogrula():
     g, (tum, _, _) = veriler()
     if len(kayitlar) != len(g) or {r["hedef"] for r in kayitlar} != set(g):
         raise ValueError("Geniş takım listesi güncel değil")
-    k = kopru()
+    k, _ = kopru()
     for r in kayitlar:
         h = r["hedef"]
+        if None in r or r["ürün"] != urun(h):
+            raise ValueError(f"Ürün veya sütun farkı: {h}")
         olcu = {} if r["saniye"] == "ölçülmedi" else r
         if olcu:
-            if not (0 < float(r["saniye"]) < 7200 and int(r["tepe_KiB"]) > 0):
+            if not (0 < float(r["saniye"]) < 7200 and int(r["tepe_KiB"]) > 0
+                    and int(r["rc"]) >= 0 and int(r["atlama"]) >= 0):
                 raise ValueError(f"Geçersiz ölçüm: {h}")
         elif any(r[a] != "-" for a in ("tepe_KiB", "rc", "atlama")):
             raise ValueError(f"Ölçülmeyen hedefte sonuç var: {h}")

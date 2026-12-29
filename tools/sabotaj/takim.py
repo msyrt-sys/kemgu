@@ -15,10 +15,15 @@ def kok_verisi():
 
 
 @lru_cache(None)
+def alt_tarifler():
+    return tarifleri_ayir(veritabani_oku(KOK, "Makefile", SURUCU_MK))
+
+
+@lru_cache(None)
 def veriler():
     veri = kok_verisi()
     ana = tarifleri_ayir(veri)
-    alt = tarifleri_ayir(veritabani_oku(KOK, "Makefile", SURUCU_MK))
+    alt = alt_tarifler()
     gruplar = dict(re.findall(r"^D84_(TEMEL|MASA|UYGULAMA|BIRIM) := (.*)$", veri, re.M))
     if len(gruplar) != 4:
         raise ValueError("D84 grupları eksik")

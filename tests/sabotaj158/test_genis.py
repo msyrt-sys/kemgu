@@ -14,3 +14,9 @@ class Oneri(unittest.TestCase):
             self.assertEqual(oneri("örnek", "MASA", False, temiz | alan)[0], beklenen)
         self.assertEqual(oneri("örnek", "MASA", False, {})[0], "geniş")
         self.assertEqual(oneri("örnek", "ÖNKOŞUL", True, temiz)[0], "ortak")
+
+    def test_kopru_ile_karma_tarif(self):
+        temiz = dict(rc=0, saniye=4, tepe_KiB=52000, atlama=0)
+        self.assertEqual(oneri("dalga60-ag", "UYGULAMA", False, temiz)[0], "geniş")
+        self.assertEqual(oneri("dalga46-i219", "MASA", False, temiz)[0], "aday")
+        self.assertEqual(oneri("dalga39-derleyiciler", "TEMEL", False, temiz)[0], "geniş")
