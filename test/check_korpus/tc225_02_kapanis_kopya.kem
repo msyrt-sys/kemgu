@@ -1,4 +1,4 @@
-// [D-1542] Kapanışın kendi yereli, parametresi, gölgeleyen adı; başvuru ve dizi öğesi üzerinden yazma; küresel değişken geçerlidir.
+// [D-1551] Kapanışın kendi yereli, parametresi, gölgeleyen adı; başvuru ve dizi öğesi üzerinden yazma; küresel değişken geçerlidir.
 yapı K { a: tam32; }
 yapı W { r: &değişken K; }
 küresel değişken G: tam32 = 1;

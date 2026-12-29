@@ -1,4 +1,4 @@
-// [D-1542] Kapanış dıştaki değeri kopyalar: ona yazmak dışarıya yansımaz (T022). İç kapanış, yapı alanı, metin, dizinin kendisi ve başvurunun yeniden bağlanması da böyledir.
+// [D-1551] Kapanış dıştaki değeri kopyalar: ona yazmak dışarıya yansımaz (T022). İç kapanış, yapı alanı, metin, dizinin kendisi ve başvurunun yeniden bağlanması da böyledir.
 yapı K { a: tam32; }
 çeşit C { A, B }
 işlev tam() { değişken x = 1; değişken f = || { x = 5; }; f(); }
