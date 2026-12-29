@@ -131,3 +131,20 @@ Geniş koşum kaydı olmadığından sabotaj158 yaş ve yerleşimi doğrulamadı
 Kaynak bozmaları geçici dosyalarda derlenip beklenen çıkışlarla sınandı.
 Üretilen ortak tablolar yalnız python3 -B tools/sabotaj/denetle.py --yaz
 ve make -j1 uretilenler_yenile ile yenilendi.
+
+02.22. Son doğrulamada calistir_chatgpt_kopru 64 sn, kart ve 322 test geçti.
+Tek tek ek masaüstü kapıları da geçti.
+
+- calistir_masa135, 48 sn, 36 sahne.
+- calistir_masa139, 118 sn, 144 GOP karesi.
+- calistir_masa141, 190 sn, ARM, PS/2 ve USB'de 2 000'er olay hatasız.
+  Dört çözünürlük × iki ölçek, her durumda 22 piksel bozması.
+  Normal kullanıcının tarih satırını atlaması beklenen gezinme davranışı.
+
+Harita ham sonuçlardan tekrar üretilerek bayt bayt karşılaştırıldı.
+16 satırın oranları, bağlantılar ve git diff --check codex/dalga197 temiz.
+Kapsamda 22 yol değişti. Taban farkındaki 23. yol Claude'un görev dosyası,
+d6d9b6917 ile aynı. Görevde ayrı ek havuz listesi yoktu. Aktarım,
+seri yoklama payları, iki bozuk ARM imajı, Linux konuk açılışı ve ek
+masaüstü kontrolleri yapıldı. Tam, geniş ve dayanıklılık takımları ile
+birleştirme entegrasyona bırakıldı. Push veya PR yapılmadı.
