@@ -1,0 +1,105 @@
+kullan ornekler::orta145::ortak::*;
+
+// İlk satırda zaman dilimi sayısı ve odaların kapasiteleri bulunur.
+// Sonraki her satır bir dersin aynı anda sağlanması gereken koşullarıdır.
+genel yapı Plan {
+    genel zaman: tam32;
+    genel oda: Dizi<tam32>;
+    genel ad: Dizi<metin>;
+    genel öğretmen: Dizi<metin>;
+    genel grup: Dizi<metin>;
+    genel kişi: Dizi<tam32>;
+    genel uygun: Dizi<metin>;
+}
+
+genel işlev oda_oku(p: Plan, g: Dizi<metin>) -> metin {
+    eğer p.zaman < 1 veya p.zaman > 16 {
+        ver "zaman";
+    }
+    eğer dizi_boyut(g) < 2 veya dizi_boyut(g) > 9 {
+        ver "oda";
+    }
+    değişken i = 1;
+    iken i < dizi_boyut(g) {
+        değişken n = doğal(g[i], 1000);
+        eğer n <= 0 {
+            ver "kapasite";
+        }
+        dizi_ekle(p.oda, n);
+        i = i + 1;
+    }
+    ver "";
+}
+
+işlev maske_mi(t: metin, n: tam32) -> mantıksal {
+    eğer metin_uzunluk(t) != n {
+        ver yanlış;
+    }
+    değişken i = 0;
+    iken i < n {
+        değişken b = bayt(t, i);
+        eğer b != 48 ve b != 49 {
+            ver yanlış;
+        }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+işlev ad_mı(s: metin) -> mantıksal {
+    eğer metin_uzunluk(s) == 0 veya metin_uzunluk(s) > 32 {
+        ver yanlış;
+    }
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        değişken b = bayt(s, i);
+        eğer b < 33 veya b == 127 {
+            ver yanlış;
+        }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+genel işlev ders_oku(p: Plan, sat: metin) -> metin {
+    değişken g = böl(sat, 32);
+    eğer dizi_boyut(g) != 5 {
+        ver "alan";
+    }
+    değişken i = 0;
+    iken i < 3 {
+        eğer ad_mı(g[i]) == yanlış {
+            ver "ad";
+        }
+        i = i + 1;
+    }
+    eğer sıra(p.ad, g[0]) >= 0 {
+        ver "tekrar";
+    }
+    değişken n = doğal(g[3], 1000);
+    eğer n < 1 {
+        ver "kişi";
+    }
+    eğer maske_mi(g[4], p.zaman) == yanlış {
+        ver "maske";
+    }
+    dizi_ekle(p.ad, g[0]);
+    dizi_ekle(p.öğretmen, g[1]);
+    dizi_ekle(p.grup, g[2]);
+    dizi_ekle(p.kişi, n);
+    dizi_ekle(p.uygun, g[4]);
+    ver "";
+}
+
+// Tek tamsayıdan oda ve zaman türetilir. -1 henüz yerleşmedi.
+genel işlev saat(p: Plan, k: tam32) -> tam32 {
+    ver k / dizi_boyut(p.oda);
+}
+
+genel işlev salon(p: Plan, k: tam32) -> tam32 {
+    ver k % dizi_boyut(p.oda);
+}
+
+genel işlev çakışır(p: Plan, i: tam32, j: tam32) -> mantıksal {
+    ver p.öğretmen[i] == p.öğretmen[j] veya p.grup[i] == p.grup[j];
+}

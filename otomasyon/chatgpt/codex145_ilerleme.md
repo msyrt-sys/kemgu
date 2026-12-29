@@ -11,3 +11,4 @@ Kitap 06, 09, 16, 17 ve kılavuzla başladım. Kaynak aramasından önceki notla
 - [x] A · yorum · 18 vaka · döngü son turu kaldırılınca #0 kırmızı, geri alındı · 0 tanı · 03:33:11
 - [x] A · rota · 14 vaka · eşit yolların toplamını bozunca #1 kırmızı, geri alındı · 0 tanı · 03:34:45
 - [x] A · duzen · 14 vaka · geri → ileri, #0 kırmızı, geri alındı · 2 tanı C145-009 · 03:36:18
+- [x] A · ders · 13 vaka · kapasite eşitliğini reddedince #0 kırmızı, geri alındı · 4 tanı C145-010 · 03:37:53

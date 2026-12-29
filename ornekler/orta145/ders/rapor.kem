@@ -1,0 +1,62 @@
+kullan ornekler::orta145::ortak::*;
+kullan ornekler::orta145::ders::veri::*;
+
+// Aramanın sayaçlarını kullanmadan her çifti yeniden denetle.
+genel işlev denetle(p: Plan, yer: Dizi<tam32>) -> mantıksal {
+    değişken i = 0;
+    iken i < dizi_boyut(yer) {
+        değişken k = yer[i];
+        eğer k < 0 veya k >= p.zaman * dizi_boyut(p.oda) {
+            ver yanlış;
+        }
+        eğer bayt(p.uygun[i], saat(p, k)) != 49 {
+            ver yanlış;
+        }
+        eğer p.kişi[i] > p.oda[salon(p, k)] {
+            ver yanlış;
+        }
+        değişken j = 0;
+        iken j < i {
+            eğer yer[j] == k {
+                ver yanlış;
+            }
+            eğer saat(p, yer[j]) == saat(p, k) {
+                eğer p.grup[j] == p.grup[i] {
+                    ver yanlış;
+                }
+                eğer p.öğretmen[j] == p.öğretmen[i] {
+                    ver yanlış;
+                }
+            }
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+genel işlev çizelge(p: Plan, yer: Dizi<tam32>) -> metin {
+    değişken çıktı = birikim();
+    değişken kalan_koltuk = 0;
+    değişken k = 0;
+    iken k < p.zaman * dizi_boyut(p.oda) {
+        değişken i = 0;
+        iken i < dizi_boyut(yer) {
+            eğer yer[i] == k {
+                değişken r = salon(p, k);
+                değişken d = birikim();
+                dizi_ekle(d, ondalık(1 + saat(p, k)));
+                dizi_ekle(d, ondalık(1 + r));
+                dizi_ekle(d, p.ad[i]);
+                dizi_ekle(d, p.öğretmen[i]);
+                dizi_ekle(d, p.grup[i]);
+                dizi_ekle(çıktı, birleştir(d, " "));
+                kalan_koltuk = kalan_koltuk + p.oda[r] - p.kişi[i];
+            }
+            i = i + 1;
+        }
+        k = k + 1;
+    }
+    dizi_ekle(çıktı, metin_birlestir("boş koltuk ", ondalık(kalan_koltuk)));
+    ver birleştir(çıktı, kod_metin(10));
+}
