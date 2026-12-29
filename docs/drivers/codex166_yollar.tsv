@@ -1,0 +1,52 @@
+iş	yol	işlevler	durum alanları
+Belge aç	Alt+F1 Düzenle veya menü tıklaması	masa_menu_secim masa_uygulama_ac belge_ac belge_ac_icerik	tur iskelet belge.t numara katla gecmis yol
+Belge aç	Dosyalar Enter	dosya_tus dosya_secili masa_belge_tur masa_uygulama_ac belge_ac_icerik	dosya.sec yol t indeks ileti onizleme numara son dosyalar
+Belge aç	Dosyalar Aç	masa_arac_fare masa_tus_yolla dosya_tus dosya_secili	t.basili kod mod dosya.sec ardından Enter
+Belge aç	Dosyalar çift tıklama	dosya_fare dosya_secili masa_belge_tur masa_uygulama_ac	tik zaman sec yol ardından Enter ile aynı
+Belge aç	Son dosyalar Ctrl+Shift+O Enter	masa_yurut masa_son_dosya_yol masa_belge_tur masa_uygulama_ac	son_dosya_sec son_dosyalar_acik son_dosya_ileti belge eylem
+Belge aç	Arama Enter veya çift tıklama	arama_ac masa_belge_tur masa_uygulama_ac	arama.sec sonuc tur yol cwd
+Belge aç	Sürükleyip Düzenle’ye bırak	dosya_surukle_basla belge_birak belge_birak_icerik	dosya_surukle.yol t indeks numara katla yol ileti son dosyalar
+Belge aç	64 KiB üstü ikinci sunum	masa_yurut belge_ac belge_ac_icerik	onizleme t indeks yol son dosyalar
+Belge aç	Ctrl+Shift+N şablonu	belge_tus_icerik belge_yapistir	belge.t yer kirli gecmis numara katla yol ileti
+Kaydet	Ctrl+S	belge_tus_icerik belge_kisayol belge_kaydet_goster	girdi veya yol kayitli kirli ileti kayit_hata son dosyalar
+Kaydet	Kaydet düğmesi	masa_arac_fare masa_tus_yolla belge_kisayol	kod mod ardından Ctrl+S
+Farklı kaydet	Ctrl+Shift+S veya adsız Ctrl+S ve Enter	belge_tus_icerik belge_girdi_uygula belge_kaydet_goster	girdi duzen yol kayitli kirli ileti kayit_hata
+Farklı kaydet	F4 klasör seçici veya Klasör ve Seç	masa_arac_fare belge_tus_icerik dosya_tus belge_girdi_uygula	dosya.yol duzen girdi ardından Enter
+Kapat	Alt+F4	masa_yurut masa_belge_kirli masa_belge_onay pnc_kimlik_kapat	odak kapat_belge kapat_onay kutu acik
+Kapat	Çarpı	pnc_kapatma_kimligi masa_belge_kirli masa_belge_onay pnc_fare_zaman	aday odak kapat_belge kapat_onay kutu acik
+Kapat	E veya Enter, H veya Esc, kutu düğmeleri	kutu_fare masa_yurut pnc_kimlik_kapat masa_belge_onay	kutu.basili kapat_belge kapat_onay acik
+Kapat	Esc, Ctrl+Shift+Esc veya menü Kapat	masa_yurut masa_kirli_bul masa_belge_onay masa_kapanis	menu_cik cik masa_no odak kapat_belge masa_kayit
+Kapat	Terminalde masaustu kapat	term_duzen masa_yurut	duzen komut oturum çıkış kodu
+Kapat	Güç menüsü, yeniden başlat, uyku	masa_yurut masa_kirli_bul kutu_ac masa_oturum_kaydet	kapatma kutu guc_onay_paneli durum masa_kayit
+Pencere aç	Alt+F1, menü tıklaması, Alt+T/D/A, simge çift tıklama	masa_kisayol_eylem masa_menu_secim masa_uygulama_ac pnc_ac	eylem belge no tur odak cwd iskelet x y gen yuk
+Pencere aç	Yeni pencere veya kapalı yuvayı kullan	masa_uygulama_ac term_yeni term_oturum_yenile masa_ilk_alan_hesapla	oturum_bolge konsol duzen vt araclar sec_bas sec_son geri
+Pencere aç	Başlangıç ayarı ve oturum geri yükleme	masa_yurut masa_erisim_oku masa_oturum_oku masa_oturum_kur masa_uygulama_ac	erisim yerler tur cwd x y gen yuk kucuk masa_no odak
+Pencere aç	Komut satırı masaustu ac veya kullanıcı başlangıcı	kullanici_main masa_yurut pnc_ac	oturum denetimler oturumlar odak masa_cwd
+Taşı	Alt+Ok veya Alt+Shift+Ok	pnc_adim	x y gen yuk buyuk dose_x dose_y
+Taşı	Başlık veya kenar sürükleme	pnc_fare_zaman	x y gen yuk surukle dose_x dose_y
+Taşı	Ctrl+Alt+Shift+Ok	pnc_masa_tasi	masa_no odak
+Büyüt	Başlığa çift tıklama ve geri dönüş	pnc_fare_zaman pnc_buyut	buyuk x y gen yuk dose_x dose_y
+Döşe	Super+Ok, ikinci eksen	pnc_dose_yon pnc_dose_konum	dose_x dose_y x y gen yuk
+Döşe	Kenara veya köşeye sürükle	pnc_fare_zaman pnc_dose_konum	dose_x dose_y x y gen yuk
+Sekme	Okuyucu Ctrl+T, Ctrl+Tab, Ctrl+W	web_tus web_sekme web_sekme_sec	acik sekme yanit govde konum kaydir yakin girdi panel
+Sekme	Pencereler arası Alt+Tab veya görev çubuğu	pnc_gecis_yaz masa_cubuk_tikla pnc_uste	gecis.sira odak kucuk
+Kopyala yapıştır	Düzenle Ctrl+C/V	belge_kopyala belge_pano belge_yapistir	sec yer pano t kirli gecmis
+Kopyala yapıştır	Terminal Ctrl+C/V, Ctrl+Shift+C/V, araçlar	masa_arac_fare term_pano term_kopyala term_duzen	sec_bas sec_son pano duzen pid
+Kopyala yapıştır	Super+V Enter	pano_gecmis_oku masa_yurut	pano_gecmis.sec pano
+Kopyala yapıştır	Dosyalar Ctrl+C/V, araçlar, PNG	masa_arac_fare dosya_surukle_basla dosya_uygula masa_pano_resim_yapistir	pano_dosya pano_resim dosya.yol girdiler ileti
+Kopyala yapıştır	Dosyalar F5 veya Kopya	dosya_tus dosya_isle dosya_uygula dosya_kopyala	islem duzen kaynak_ad hedef girdiler ileti
+Ara	Düzenle Ctrl+F veya Bul, Ctrl+H, Ctrl+I	belge_kisayol belge_girdi_uygula belge_bul	girdi aranan yerine katla sec t.yer
+Ara	Dosyalar Ctrl+F veya Ara, F2	masa_yurut masa_uygulama_ac arama_tus arama_baslat	dosya.yol arama.yol sonuc sec
+Ara	Super veya menü Arama	masa_genel_arama_ac masa_uygulama_ac arama_baslat	odak arama.yol sonuc sec
+Ara	Okuyucu Ctrl+F	web_tus web_bul	girdi kaydir
+Sil ve geri al	Düzenle Delete, Backspace, Ctrl+Z/Y veya Geri al	belge_tus_icerik belge_sec_sil belge_kisayol du_geri_al	sec t.yer t.boy t.kirli gecmis.surum
+Sil ve geri al	Dosyalar Delete ve E/H	dosya_tus dosya_isle dosya_uygula dosya_cop_at	islem sec cop_yuva girdiler ileti
+Sil ve geri al	Çöp F7, F8, F9 veya araçlar	dosya_tus dosya_cop_goster dosya_cop_geri dosya_cop_bosalt	cop sec islem girdiler ileti
+Yeniden adlandır	Dosyalar F6 veya Taşı ve Enter	dosya_tus dosya_isle dosya_uygula	islem duzen kaynak_ad hedef girdiler ileti
+Ayar değiştir	Ayarlar tıklama veya oklar ve Enter	masa_ayar_tus masa_ayar_sec masa_erisim_uygula	sec duzen sistem olcek tema ileti
+Ayar değiştir	İşlev tuşları veya araçlar	masa_arac_fare masa_ayar_tus masa_ayar_sec	sec sistem olcek kip_son ileti
+Ayar değiştir	Ctrl+Alt+Boşluk veya Klavye satırı	masa_ayar_sec masa_ayar_klavye	sistem klavye ileti
+Ayar değiştir	İlk açılış F3/F4 ve sonraki başlangıç	masa_ilk_acilis masa_ilk_kaydet masa_erisim_oku	buyuk karsit sistem
+Oturumu kaydet	Menü Kapat veya Esc	masa_kapanis masa_oturum_kaydet	tur geometri masa_no kucuk odak terminal.cwd CRC
+Oturumu kaydet	Eski iki terminal kipi	masa_kapanis masa_oturum_yaz	kayit kayit_yolu pencereler
+Oturumu kaydet	Güç olayı veya kabuktan çıkış isteği	masa_yurut masa_oturum_kaydet	durum masa_kayit odak pencereler CRC
