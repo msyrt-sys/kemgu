@@ -107,7 +107,8 @@ def onarim(kok, derleyici, secim):
         else:
             raise AssertionError(ad)
 
-    kirmizi('sarma', 'terminal', "1234567890"+masa100.TR+"' (8, 80)",
+    # Boyut değişmeyince komut satırı sarılmaz ve çıktı bir satır yukarı kayar.
+    kirmizi('sarma', 'terminal', "' (104, 160)",
             'eğer denetimler ve vt_boyutla(', 'eğer yanlış ve vt_boyutla(')
     kirmizi('klasor', 'dosya', 'İşlem tamamlandı',
             '(*p).sonuc=sis_olustur_dizin(hedef);', '(*p).sonuc= -22;')
