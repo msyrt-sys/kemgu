@@ -78,7 +78,7 @@ class Kaynak:
 
 # Konuk seçeneklerinin komut başına tam eşlemesini belge_baglari yapar.
 # Burada konak seçeneklerini ve betiklere iletilen seçenekleri ayır.
-DIS_ARAC = {"--defsym", "--version", "--no-hardlinks", "--needed", "--output-sync", "--shutdown", "--now"}
+DIS_ARAC = {"--tags", "--defsym", "--version", "--no-hardlinks", "--needed", "--output-sync", "--shutdown", "--now"}
 EK_KAYNAK = {
     "Dosya_Sistemi_Yazma_Sirasi.md": ["tests/drivers/fs/dalga49_kesinti.py"],
     "Test_Kosucu.md": ["tests/qemu/dalga48_yuk.py"],
@@ -97,7 +97,7 @@ def betik_bayraklari(p):
         for dongu in ast.walk(ast.parse(metin)):
             if (isinstance(dongu, ast.For) and isinstance(dongu.target, ast.Name)
                     and isinstance(dongu.iter, (ast.Tuple, ast.List))
-                    and f"add_argument('--'+{dongu.target.id}," in metin):
+                    and f"add_argument('--'+{dongu.target.id}," in metin.replace('"', "'")):
                 sonuc.update("--" + a.value for a in dongu.iter.elts
                              if isinstance(a, ast.Constant) and isinstance(a.value, str))
     return sonuc
