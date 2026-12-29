@@ -1,0 +1,36 @@
+"""Yerel git tabanı ile çalışma ağacını aynı süreçte karşılaştır."""
+import subprocess as sp
+import tempfile
+from pathlib import Path
+from lig import KOK, ayir, derle, kaynak, oku, sinirla
+
+MODUL = {
+    'metin':'metin regex',
+    'dizi':'temel/denetli sirali dizi karma eslem istatistik temel/sayisal',
+    'cekirdek':'kripto/cekirdek/sifre_cekirdek',
+}
+
+
+def dene(d, adet):
+    ek = []
+    for grup, yollar in MODUL.items():
+        for eski in (True,False):
+            kod = [kaynak(y, eski) for y in yollar.split()]
+            if grup!='cekirdek':
+                kod.append(oku(KOK/(grup+'198.kem.in')))
+            if grup=='dizi':
+                kod.append(oku(KOK/'sayi198.kem.in'))
+            ll=derle(d,grup+str(int(eski)),'\n'.join(kod))
+            if eski:
+                ayir(ll)
+            ek.append(ll)
+    exe=d/'eslik.exe'
+    sp.run(['clang','-Wno-override-module','-O2','-Iruntime',*ek,KOK/'eslik.c',
+            'build/kdl_runtime.o','-lm','-o',exe],check=True,timeout=45)
+    sp.run([exe,str(adet)],check=True,timeout=180)
+
+
+if __name__=='__main__':
+    sinirla()
+    with tempfile.TemporaryDirectory(dir='build',prefix='eslik198-') as td:
+        dene(Path(td),100000)

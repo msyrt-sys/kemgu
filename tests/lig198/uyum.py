@@ -51,17 +51,19 @@ def kur():
 kur()
 
 PARAM = f'x:{B}, y:{B}, pk:{B}, im:{B}, key:{W}, iv:{W}, tag:{W}, wx:{W}, wd:{W}, d:{B}, n:tam32'
-C = """
+def cagri(ad, fn):
+    # Akışta tüm çıktı yazılır. Sözcük API'si girdideki hedefi de okur.
+    tampon = 'n+16' if 'aead_' in ad or 'akis' in ad else '0'
+    return """
     D pk={(int*)acik,32,32,1,NULL}, im={(int*)imza,64,64,1,NULL};
     D key={(int*)anahtar,8,8,4,NULL}, iv={(int*)nonce,3,3,4,NULL};
     int mac[4];memcpy(mac,etiket,16);
     D tag={mac,4,4,4,NULL}, wx={x->v,n/4,n/4,4,NULL};
-    D *d=yer(b,n+16,1);
-    d->n=n;
-    memset(d->v,0,n);
+    D *d=yer(b,BOY,1);
+    if(d->n){d->n=n;memset(d->v,0,n);}
     D wd={d->v,n/4,n/4+4,4,b};
     DON(FN(b,x,y,&pk,&im,&key,&iv,&tag,&wx,&wd,d,n));
-"""
+""".replace('FN',fn).replace('BOY',tampon)
 
 AYGIT = 'kripto/drbg_chacha20'
 for ad in ['ac','oku']:

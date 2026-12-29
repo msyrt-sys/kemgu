@@ -1,0 +1,22 @@
+// Tam genişlikte iki bölüm, iki standart sapma ve her iki API'nin sınırları.
+işlev sayi198(x: Dizi<tam32>) -> Dizi<tam64> {
+    değişken d: Dizi<tam64> = [];
+    değişken n = dizi_boyut(x);
+    eğer n > 0 {
+        dizi_ekle(d,ist_varyans64(x,n));
+        dizi_ekle(d,varyans64(x,n));
+    }
+    eşleş ist_varyans(x) {
+        değer(k) => {
+            dizi_ekle(d,k olarak tam64);
+            dizi_ekle(d,varyans(x) olarak tam64);
+        }
+        hiç => { dizi_ekle(d,-1); }
+    }
+    eşleş ist_std_sapma(x) {
+        değer(k) => { dizi_ekle(d,k olarak tam64); }
+        hiç => { dizi_ekle(d,-1); }
+    }
+    dizi_ekle(d,std_sapma(x) olarak tam64);
+    ver d;
+}

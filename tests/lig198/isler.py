@@ -37,9 +37,8 @@ def metin():
     m('yer_degistir','@(s,"a","x")','DON(kdl_metin_yer_degistir_r(b,s,"a","x"));')
     m('tekrarla','@(s,3)','DON(bir(b,s,s,s));')
     m('karakter_sayisi','@(s)','DON(karakter(s));','i')
-    m('yansit','@(s)','int l=strlen(s);char *z=kdl_bolge_ayir(b,l+1);int j=0;'
-      'while(l){int k=l-1;while(k&&(s[k]&192)==128)--k;while(k<l)z[j++]=s[k++];l=strlen(s)-j;}z[j]=0;DON(z);'.replace(
-          'while(l){','int boy=l;while(l){').replace('l=strlen(s)-j','l=boy-j'))
+    m('yansit','@(s)','int l=strlen(s),boy=l;char *z=kdl_bolge_ayir(b,l+1);int j=0;'
+      'while(l){int k=l-1;while(k&&(s[k]&192)==128)--k;while(k<l)z[j++]=s[k++];l=boy-j;}z[j]=0;DON(z);')
     for ad,ayrac in [('bol','44 olarak karakter'),('bol_metin','","')]:
         m(ad,'@(s,'+ayrac+')','int k=1;for(S p=s;*p;p++)k+=*p==44;D *d=yer(b,k,sizeof(S));'
           'S *v=(S*)d->v;int j=0;S p;while((p=strchr(s,44))){v[j++]=kes(b,s,p-s);s=p+1;}'
@@ -119,8 +118,8 @@ def diziler():
     ekle('temel/karsilastir.ters_sirali_mi','@(x)','for(int i=1;i<n;i++)if(x->v[i-1]<x->v[i])DON(0);DON(1);','b','azalan')
     ekle('sirali.sirali_ekle','@(x,7)','D *d=dizi(b,n+1);int i=0;while(i<n&&x->v[i]<7){d->v[i]=x->v[i];i++;}'
          'd->v[i]=7;memcpy(d->v+i+1,x->v+i,4*(n-i));DON(d);','d','artan')
-    ekle('sirali.birlestir_sirali','@(x,y)','D *d=dizi(b,2*n);int i=0,j=0;while(i+j<2*n){d->v[i+j]=(j==n||'
-         '(i<n&&x->v[i]<=y->v[j]))?x->v[i++]:y->v[j++];}DON(d);'.replace('d->v[i+j]','int k=i+j;d->v[k]'),'d','artan')
+    ekle('sirali.birlestir_sirali','@(x,y)','D *d=dizi(b,2*n);int i=0,j=0;while(i+j<2*n){int k=i+j;d->v[k]=(j==n||'
+         '(i<n&&x->v[i]<=y->v[j]))?x->v[i++]:y->v[j++];}DON(d);','d','artan')
     ekle('dizi.sirala sirali.hizli_sirala','@(x)','qsort(x->v,n,4,sirala);DON(x);','d','yerinde')
     ekle('dizi.ters_cevir','@(x)','for(int i=0;i<n/2;i++){int t=x->v[i];x->v[i]=x->v[n-1-i];x->v[n-1-i]=t;}DON(x);','d','yerinde')
     ekle('dizi.esit_mi temel/karsilastir.dizi_esit_mi','@(x,y)','DON(n==y->n&&!memcmp(x->v,y->v,4*n));','b','esit')

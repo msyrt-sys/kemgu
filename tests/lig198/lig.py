@@ -34,7 +34,7 @@ def kaynak(ad, eski):
     p = 'stdlib/' + ad + '.kem'
     s = sp.check_output(['git', 'show', TABAN + ':' + p]).decode() if eski else oku(p)
     if ad == uyum.SIF:
-        return s
+        return s.replace('stdlib::kripto::cekirdek::sifre_cekirdek', 'sifre_cekirdek')
     return re.sub(r'^kullan stdlib::.*?;$', '', s, flags=re.M)
 
 
@@ -90,7 +90,7 @@ def baslik(isler, eski):
             for on in (['','eski_'] if eski else ['']):
                 tip = 'int64_t' if tur=='b' else 'D *'
                 kod.append(f'extern {tip} {on}{k}(KdlBolge *, '+ 'D *,'*10 + 'int);')
-                kod.append(f'static R f{on}{k}(PARAM){{'+uyum.C.replace('FN',on+k).replace('n+16', 'n+16' if 'aead_' in ad or 'akis' in ad else '16').replace('d->n=n;', 'd->n=n;' if 'aead_' in ad or 'akis' in ad else '').replace('memset(d->v,0,n);','memset(d->v,0,n);' if 'aead_' in ad else '')+'}')
+                kod.append(f'static R f{on}{k}(PARAM){{'+uyum.cagri(ad,on+k)+'}')
         else:
             tip = {'s': 'S', 'l': 'D *', 'h':'D *', 'd': 'D *'}.get(tur, 'int64_t')
             for on in (['', 'eski_'] if eski else ['']):
@@ -112,9 +112,13 @@ def kur(d, grup, isler, eski=False, say=False, boz=None):
         ek.extend(['-DUYUM', '-l:libsodium.so.23', '-l:libcrypto.so.3'])
     yaz(d/'isler.h', baslik(isler, eski))
     if eski:
+        if grup == 'sifre':
+            yaz(d/'sifre_cekirdek.kem', kaynak(uyum.CEK, True))
         once = derle(d, 'once', govde(grup, isler, True))
         ayir(once)
         ek.append(once)
+    if grup == 'sifre':
+        yaz(d/'sifre_cekirdek.kem', kaynak(uyum.CEK, False))
     s = govde(grup, isler, False)
     if boz:
         a, b = boz
