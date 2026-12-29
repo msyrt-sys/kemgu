@@ -23,7 +23,7 @@ def kitaplik(d, ad, derleyici, rev=None):
             (agac / p).write_bytes(sp.check_output(['git', 'show', rev + ':' + p], cwd=DEPO))
     else:
         shutil.copytree(DEPO / 'stdlib/kripto', agac / 'stdlib/kripto')
-    shutil.copy(KOK / 'sarma.kem', agac / 'sarma.kem')
+    shutil.copy(KOK / 'sarma.kem.in', agac / 'sarma.kem')
     ll = agac / 'sarma.ll'
     ll.write_bytes(sp.check_output([derleyici, '--llvm', 'sarma.kem'], cwd=agac, timeout=60))
     return bagla(ll, agac / 'sarma.so', '-O3')
