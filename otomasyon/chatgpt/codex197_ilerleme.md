@@ -48,3 +48,21 @@ f7aafd57a. Paylaşımlı koşumda tam, geniş ve dayanıklılık takımı yok.
    koşulu da saydı. Eski işlevlerin sınırına çekildi, 11 bozma ile
    ONBELLEK193 OK 9,62 sn. Taban PC yazım ve flush farkları üç
    aygıtta da aynı. calistir_chatgpt_kopru, hiz176, onarim181 geçti.
+
+5. 01.08–01.18. Sağlam BIOS/virt ve 16 tekil bozmada iki hedefin
+   çıkış kodları tam eşleşti. İlk deneyde iptal bozması sonraki
+   önkoşulda görüldü, ayrı denetim öne alındı. Dalga 193'ün eski
+   bozuk imajı ikinci iptal yolunda toparlanıyordu. Tekil ve toplu
+   iptallerdeki kimlik silmeyi birlikte bozunca 14/15/17/20/21/34/32
+   kodları alındı. Öğeyi yalnız ilk kurulumda sıfırlama deneyi geçici.
+
+   onbellek197_kenar 20 sn. Dolu FAT iki kopyada doğrulandı. Açık
+   tanıtıcıyı tutan ebeveyn çocuk yazarken bekledi, B'yi okudu. QMP
+   quit sonrası aynı imajda B. İlk UEFI hub denemesi kabuğa düştü.
+   NVMe'den açarak USB'yi aynı porta yeniden taktım, yeni ortamda C.
+   ARM ayırma/nesil 193, 50 kesinti Dalga 49, x86 NBD 20 kesinti ve
+   11 flush grubu, v1-kesinti 10 tur, SMP dosyalar ve UEFI kabuk yeşil.
+   197 ilk çağrıda Python imaj adı çakıştı, imaj197 adıyla 44 sn geçti.
+   Ek sayaç tekrarında kabuk14 kendi içinde iki konuk başlatınca
+   kısa süre 3 QEMU görüldü. Ek konuk durduruldu, kalanlar sıralandı.
+   Seçici FAT değişikliğiyle 216 hedef seçti. Tam takım koşulmadı.

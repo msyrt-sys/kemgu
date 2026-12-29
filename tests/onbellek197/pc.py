@@ -6,16 +6,14 @@ import re
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-from imaj import bagla
+from imaj197 import bagla
 
 from dalga12_kahin import boot, Console
 from kabuk100 import seri_komut
 from seri_akis import SeriAkis
 from ortak import anlik, hazirla, tutarli, veriler
 from surec_imaj import imajlar
-
-
-D = Path(__file__).parent
+from yas115 import Sayac
 
 
 def say(q):
@@ -31,8 +29,9 @@ def say(q):
 def dene(w, acik):
     elf = hazirla(w)
     usb, nvme, sata = imajlar(w, elf, ek_dizinler=veriler(), yazilacak=('sata','nvme'))
+    iz = Sayac(w,w/'k.elf') if acik else None
     with boot(w, usb[0], nvme, sata, smp=1, klavye='ps2', seri_stdio=True,
-              ag_aygitlari=('-nic','none')) as (q, p, seri), seri.open('rb') as f:
+              ag_aygitlari=('-nic','none'),qemu_ek=iz.ek if iz else ()) as (q, p, seri), seri.open('rb') as f:
         c = Console(w, q, p, seri)
         f.seek(0,2)
         uart = SeriAkis(p,f)
@@ -48,13 +47,28 @@ def dene(w, acik):
         def kos(ad, disk):
             yol = '/diskler/'+disk+('0p2' if disk=='usb' else '0p1')
             once = say(q)
+            if iz:
+                bas = iz.oku()
             def kontrol(veri):
                 assert re.fullmatch(rb'\[d.elf pid=\d+ cikis=0\]\n', veri), (ad, veri)
             ham = seri_komut(uart, 'calistir /diskler/usb0p2/bin/d.elf '+ad+' '+yol)
             assert ham.startswith(b'\n') and ham.endswith(b'KABUK_HAZIR\n')
             kontrol(ham[1:-len(b'KABUK_HAZIR\n')])
             fark = say(q)-once
-            print(disk, ad, dict(fark), flush=True)
+            # UART yankısı ve GOP çizimi yükten bağımsız. Yalnız dosya
+            # vekili, FAT planı ve ortak önbellek simgelerini say.
+            komut = 0
+            if iz:
+                alan = ('k/xfd_', 'k/kv_aralik', 'k/kd_doldur',
+                        'k/drivers.fs.fat32_sektor.', 'k/runtime.kem_dosya_onbellek.')
+                farklar = iz.fark(bas)
+                komut = sum(v for k,v in farklar.items() if k.startswith(alan))
+                if ad in ('kucuk','buyuk','dizin') and not fark:
+                    assert farklar.get('k/runtime.kem_dosya_onbellek.do_oku',0)>0
+            print(disk, ad, dict(fark), komut, flush=True)
+            if iz and ad in ('kucuk','buyuk','dizin'):
+                tavan = (15000000 if fark else 2000000) if ad=='buyuk' else (500000 if fark else 30000)
+                assert 0<komut<tavan
             return fark
         kos('bos','usb')
         assert not kos('bos','usb')
@@ -67,26 +81,26 @@ def dene(w, acik):
                 if acik:
                     assert not son
                     assert 0<ilk[disk+'_rd_operations']<={'kucuk':6,'dizin':1,'buyuk':65}[ad]
+                    assert ilk[disk+'_rd_bytes']<={'kucuk':6656,'dizin':1536,'buyuk':1064960}[ad]
                     # Gerçek bağ ve aygıt türü başlıkta ayrı durur.
                     assert oku(h+32)%4 == {'sata':1, 'nvme':2, 'usb':3}[disk]
                     assert oku(h+24) == oku(c.symbols['bd_usb_yazma' if disk=='usb' else 'bd_ic_yazma'])
-        if not acik:
-            for disk in ('sata', 'nvme', 'usb'):
-                bolum = disk+('0p2' if disk=='usb' else '0p1')
-                assert seri_komut(uart, 'bagla --yazilabilir '+bolum) == b'\nKABUK_HAZIR\n'
+        def sayaclar():
+            return [oku(c.symbols[s]) for s in ('bd_ic_yazma','bd_usb_yazma')]
+
+        for disk in ('sata', 'nvme', 'usb'):
+            bolum = disk+('0p2' if disk=='usb' else '0p1')
+            assert seri_komut(uart, 'bagla --yazilabilir '+bolum) == b'\nKABUK_HAZIR\n'
+            if not acik:
                 for ad in ('hazir','degistir','dogrula'):
                     kos(ad,disk)
-        else:
-            for disk in ('sata', 'nvme', 'usb'):
-                bolum = disk+('0p2' if disk=='usb' else '0p1')
-                assert seri_komut(uart, 'bagla --yazilabilir '+bolum) == b'\nKABUK_HAZIR\n'
-                def sayaclar():
-                    return [oku(c.symbols[s]) for s in ('bd_ic_yazma','bd_usb_yazma')]
-                eski = sayaclar()
-                tutarli(lambda ad: kos(ad,disk), lambda: anlik(c.mem, h), disk)
-                yeni = sayaclar()
-                i = int(disk=='usb')
-                assert eski[i]<yeni[i]==oku(h+24) and eski[1-i]==yeni[1-i]
+                continue
+            eski = sayaclar()
+            tutarli(lambda ad: kos(ad,disk), lambda: anlik(c.mem, h), disk)
+            yeni = sayaclar()
+            i = int(disk=='usb')
+            assert eski[i]<yeni[i]==oku(h+24) and eski[1-i]==yeni[1-i]
+        if acik:
             for ad in ('ilk','yaz','kes','tasi','sil'):
                 kos(ad,'usb')
         c.expected = c.output()

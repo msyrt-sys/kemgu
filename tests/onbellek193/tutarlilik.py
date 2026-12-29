@@ -13,13 +13,15 @@ KAYNAK = Path('runtime/kem_dosya_onbellek.kem')
 def boz(w):
     ana = Path('build/kem_os_comb.kem').read_text(encoding='utf-8')
     s = KAYNAK.read_text(encoding='utf-8')
-    satir = '        do_unut(h);'
-    assert s.count(satir) == 1
+    # İlk kurulum sağlam. Toplu ve tekil silmede aynı kimlik yazısını boz.
+    satir = 'do_koy(a,0);'
+    assert s.count(satir) == 2
+    bozuk = s.replace(satir, 'eğer do_al(h+8)==0 { do_koy(a,0); }')
     # Yalnız geçici deney biriminde, aynı kaynak doğrudan derlenir.
     i = ana.index('kullan runtime::kem_dosya_onbellek::')
     j = ana.index(';', i)+1
     kaynak = w/'boz.kem'
-    kaynak.write_text(ana[:i]+s.replace(satir, '').replace('{ do_koy(a,0); }','{ }')+ana[j:], encoding='utf-8', newline='')
+    kaynak.write_text(ana[:i]+bozuk+ana[j:], encoding='utf-8', newline='')
     return derle(w/'boz', Path('build/kemgu'), kaynak)
 
 

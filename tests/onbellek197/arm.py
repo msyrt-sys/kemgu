@@ -7,9 +7,35 @@ from kapi import io, IMAJ
 from kapali import simge
 from ortak import anlik, hazirla, tutarli, veriler
 from smp_kahin import bellek, sayac
+from yas115 import Sayac
+
+
+def oku(w, elf):
+    iz = Sayac(w, IMAJ.with_suffix('.elf'))
+    with kabuk_ac(w/'tek', IMAJ, dosyalar={'bin':elf, **veriler()},
+                  ek=('-no-reboot',*iz.ek)) as (c,q,_):
+        c.komut('baslat d bos /ev', b'')
+        c.komut('sonuc', b'0\n')
+        for ad, istek in (('kucuk',3),('buyuk',65),('dizin',1)):
+            for sicak in (False,True):
+                once = io(q)
+                bas = iz.oku()
+                c.komut('baslat d '+ad+' /ev', b'')
+                komut = sum(iz.fark(bas).values())
+                fark = io(q)-once
+                c.komut('sonuc', b'0\n')
+                print('ARM',ad,komut,dict(fark),flush=True)
+                tavan = (18000000 if sicak else 52000000) if ad=='buyuk' else 3000000
+                assert 0<komut<tavan
+                if sicak:
+                    assert not fark
+                else:
+                    assert 0<fark['rd_operations']<=istek
+                    assert fark['rd_bytes']<={'kucuk':6144,'dizin':1536,'buyuk':1064960}[ad]
 
 
 def dene(w, elf):
+    oku(w, elf)
     with kabuk_ac(w/'q', IMAJ, dosyalar={'bin':elf, **veriler()},
                   ek=('-no-reboot','-smp','2')) as (c,q,_):
         assert len(q.call('query-cpus-fast'))==2
