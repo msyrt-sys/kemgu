@@ -50,7 +50,7 @@ işlev kv_aralik(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,g
 // Yazıcı modeli, başarıda aynı ilk kümeye sahip kısalmış bir zincir verir.
 // İşlem türünden bağımsız nesil değişikliğini üretim kodu yapmalıdır.
 işlev fat_akis_plan(f: &değişken FatSektor,yol: metin,islem: FatYazIslem,akis: mantıksal) -> sonuç<tam32,metin> { ver tamam(1); }
-işlev av_fat_islem(d: &değişken KabukDisk,k: KabukBag,p: tam32) -> sonuç<mantıksal,metin> { d.degisti=doğru; ver tamam(doğru); }
+işlev av_fat_islem(d: &değişken KabukDisk,k: KabukBag,p: tam32,eski: Dizi<FatSektorKaydi>) -> sonuç<mantıksal,metin> { d.degisti=doğru; ver tamam(doğru); }
 işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> { ver hata("eksik"); }
 işlev dene174(b: Fat32Bpb,islem: FatYazIslem) -> tam32 {
     değişken k: KabukBag=KabukBag { bpb:b, kesik:yanlış };

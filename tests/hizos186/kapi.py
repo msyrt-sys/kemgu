@@ -2,9 +2,12 @@
 import argparse
 from collections import Counter
 import os
+import struct
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from arm_blok_kahin import host_liste
+from arm_fat_kahin import host_fat
 from arm_ramfb_kahin import kabuk_ac
 from olc import AG, girdi, programlar, sunucu
 from yas115 import Sayac
@@ -47,8 +50,10 @@ def kos(w, imaj):
             if ad == 'dizin':
                 if not 0 < isler['rd_operations'] <= 80:
                     hatalar.append(('dizin', isler['rd_operations']))
-                # Dört oluşturma ve silme çiftinin kirli, veri ve temiz evreleri.
-                assert isler['wr_operations'] == 56 and isler['flush_operations'] == 32
+                # Python: 4*2*(2+1+2) yazma, 4*2*3 kalıcılaştırma.
+                # İki BPB kirlenir, dizin güncellenir ve iki BPB temizlenir.
+                if (isler['wr_operations'], isler['flush_operations']) != (40, 24):
+                    hatalar.append(('boş dosya', isler))
         for _ in range(2):
             c.komut('baslat sinir', b'')
             c.komut('sonuc', b'0\n')
@@ -58,7 +63,20 @@ def kos(w, imaj):
         c.komut('yaz /ev/deneme iki', b'')
         c.komut('cat /ev/deneme', b'iki\n')
         assert not hatalar, hatalar
-    print('HIZOS186 OK')
+    # QEMU kapandıktan sonra ana ve yedek FSInfo'yu ayırma tablosuyla karşılaştır.
+    disk = w/'q'/'disk.img'
+    _, lba, _ = host_liste(disk)[1]
+    fat = host_fat(disk, lba)
+    kok = {ad.lower(): ad for ad in fat.directory(fat.root)}
+    assert 'yeni' not in kok and fat.get(kok['deneme']) == b'iki'
+    bos = sum(v & 0xfffffff == 0 for v, in struct.iter_unpack('<I', fat.fat[8:(2+fat.count)*4]))
+    for ofset in (0, fat.backup):
+        assert fat.data[ofset*512+65] & 1 == 0
+        bilgi = (ofset+fat.info)*512
+        kayit, ipucu = struct.unpack_from('<II', fat.data, bilgi+488)
+        assert kayit == bos, (ofset, kayit, bos)
+        assert 2 <= ipucu < fat.count+2 and struct.unpack_from('<I', fat.fat, ipucu*4)[0] & 0xfffffff == 0
+    print('HIZOS186 OK', bos)
 
 
 if __name__ == '__main__':
