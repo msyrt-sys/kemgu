@@ -1,0 +1,4 @@
+sabit GIZ: işlev() -> tam32 = || 99;
+sabit GIZT: tam32 = 99;
+işlev metin_bayt(s: metin, i: tam32) -> tam32 { ver 1; }
+genel işlev k() -> tam32 { ver GIZ() - GIZT + metin_bayt("a", 0); }

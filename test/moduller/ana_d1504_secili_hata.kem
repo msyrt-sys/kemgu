@@ -1,0 +1,3 @@
+// [D-1504] Seçili sabit yerleşiği örter: skaler sabit çağrılamaz (T006), imza sabitinkidir (T001).
+kullan d1504_a::{metin_uzunluk, metin_esit};
+işlev main() -> tam32 { ver metin_uzunluk("abc") + metin_esit("a"); }

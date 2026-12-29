@@ -1,0 +1,8 @@
+// [D-1507] Olmayan modülün yolu yapı kurulumunda T002, özellikte T016; modülde olmayan özellik T031.
+kullan d1507_o;
+yapı P { n: tam32; }
+yapı Q { n: tam32; }
+uygula hayali::Boy için P { işlev boy(&kendin) -> tam32 { ver kendin.n; } }
+uygula d1507_o::Boy için Q { işlev boy(&kendin) -> tam32 { ver kendin.n; } }
+işlev oku<T: hayali::Boy>(x: T) -> tam32 { ver x.boy(); }
+işlev main() -> tam32 { değişken n = hayali::olmayan::P { n: 42 }; ver n.n; }

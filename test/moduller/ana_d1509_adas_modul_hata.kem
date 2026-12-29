@@ -1,0 +1,4 @@
+// [D-1509] Üye yalnız adaş dosyadaysa iç modülde yoktur (T002); denetim iç modülün imzasına bakar (T001).
+kullan d1509_orta;
+modül d1509_kut { genel işlev f(x: metin) -> tam32 { ver 1; } }
+işlev main() -> tam32 { ver d1509_kut::yalniz() + d1509_kut::f(1); }

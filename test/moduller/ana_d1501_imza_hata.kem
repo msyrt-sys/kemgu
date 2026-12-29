@@ -1,0 +1,11 @@
+// [D-1501] Yanlış işlev tipi T001; adı modülde özel bir işlev olan sabit çağrılamaz (T006); seçilmeyen ad tanımsız ad gibidir (T002, `::<>` ile T044).
+kullan d1501_a;
+kullan d1501_b::{f};
+sabit X: tam32 = 5;
+işlev main() -> tam32 {
+    değişken fp: işlev(metin) -> metin = f;
+    değişken y = X(1);
+    değişken z = g(1);
+    değişken k = kim::<tam32>(1);
+    ver 0;
+}

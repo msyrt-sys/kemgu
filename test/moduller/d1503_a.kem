@@ -1,0 +1,11 @@
+yapı Giz { genel x: tam32; }
+yapı GizG<T> { genel v: T; }
+çeşit GizE { A(tam32), B }
+genel yapı Acik { genel a: tam32; }
+genel işlev kur() -> Giz { ver Giz { x: 42 }; }
+genel işlev kurg() -> GizG<tam32> { ver GizG { v: 42 }; }
+genel işlev kure() -> GizE { ver GizE::A(42); }
+modül ic {
+    yapı GizI { genel x: tam32; }
+    genel işlev kur() -> GizI { ver GizI { x: 42 }; }
+}

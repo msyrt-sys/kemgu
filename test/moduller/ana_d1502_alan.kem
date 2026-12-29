@@ -1,0 +1,3 @@
+// [D-1502] Açık alan çağrılır, kapalı alan yalnız modülünün yöntemiyle.
+kullan d1502_a;
+işlev main() -> tam32 { değişken k = d1502_a::kur(); ver k.g() + k.c(); }

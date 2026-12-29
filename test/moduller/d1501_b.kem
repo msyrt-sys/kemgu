@@ -1,0 +1,4 @@
+genel işlev f(x: tam64) -> tam64 { ver x + 1; }
+genel işlev g(x: tam64) -> tam64 { ver x; }
+genel işlev kim<A, B>(a: A, b: B) -> A { ver a; }
+genel sabit c: tam64 = 20;

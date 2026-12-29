@@ -1,0 +1,2 @@
+kullan d1507_b;
+genel işlev fa() -> tam32 { ver 42; }

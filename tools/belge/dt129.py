@@ -162,6 +162,10 @@ işlev f<T:A>(t: T) -> tam32 { ver 1; }
             "değişken a = m::V::A;\neşleş a { m::V::A => { yazdir_tam(1); } _ => {} }",
             "kullan m; kullan n;\n"), "m::V::A =>", yol + "::A =>", kod, "1\n",
             dosya={"m.kem": tip, "n.kem": tip + " genel sabit AYRI: tam32 = 9;"})
+    sabit = "genel sabit S: tam32 = 5; genel sabit T: tam32 = 6;"
+    yield from cift("adas", "MOD.2.30", ana("yazdir_tam(m::S + n::al());",
+        "kullan n;\nmodül m { genel sabit S: tam32 = 10; }\n"), "m::S", "m::T", "T002:4", "15\n",
+        dosya={"m.kem": sabit, "n.kem": "kullan m; genel işlev al() -> tam32 { ver m::S; }"})
     yield Ornek("yapi-yolu", "MOD.2.23", ana("""değişken a = m::K { x: 4 };
 eşleş a { m::K { x } => { yazdir_tam(x); } }""", "kullan m;\n"), "4\n",
         dosya={"m.kem": tip})

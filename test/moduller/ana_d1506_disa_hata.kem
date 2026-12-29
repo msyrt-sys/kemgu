@@ -1,0 +1,3 @@
+// [D-1506] Düz `kullan` `dışa` üyeyi yalın adla getirmez (T002).
+kullan d1506_a;
+işlev main() -> tam32 { ver kare(6); }

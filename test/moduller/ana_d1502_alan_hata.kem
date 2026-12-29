@@ -1,0 +1,4 @@
+// [D-1502] `genel` olmayan işlev tipli alan dışarıdan çağrılamaz (T045), başvurudan da.
+kullan d1502_a;
+işlev al(k: &d1502_a::Kap) -> tam32 { ver k.f(); }
+işlev main() -> tam32 { değişken k = d1502_a::kur(); ver k.f(); }

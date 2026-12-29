@@ -1122,6 +1122,8 @@ modüllerinde görünür, dışarıda görünmez (T002, T016). Düz `kullan` iç
 modüle üye katmaz: `ic::ad` yolunu yalnız `genel kullan` açar.
 `kullan m::*` ile gelen işlev aynı adlı yerel işlevle çakışır (T024).
 Giriş dosyası dışındaki iki modül birbirini içe aktarabilir.
+İç modül, başka modüllerin yüklediği aynı adlı dosya modülünden
+ayrıdır: `m::ad` iç modülün üyesidir.
 
 <!-- kos cikis=0 -->
 ```kemgu

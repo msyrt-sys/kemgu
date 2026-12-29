@@ -1,0 +1,2 @@
+modül d1509_kut { genel sabit K: tam32 = 7; genel işlev f() -> tam32 { ver K; } }
+genel işlev al() -> tam32 { ver d1509_kut::K + d1509_kut::f(); }

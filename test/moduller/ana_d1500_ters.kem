@@ -1,0 +1,9 @@
+// [D-1500] Modülün özel sabiti giriş dosyasının işlevinin, yerleşiği gölgeleyen işlevi de girişin yerleşiğinin yerine geçmez.
+kullan d1500_b;
+işlev GIZ() -> tam32 { ver 20; }
+işlev GIZT() -> tam32 { ver 10; }
+işlev main() -> tam32 {
+    değişken a: işlev() -> tam32 = GIZ;
+    değişken b: işlev() -> tam32 = GIZT;
+    ver a() + b() + d1500_b::k() + (metin_bayt("Q", 0) olarak tam32) - 70;
+}

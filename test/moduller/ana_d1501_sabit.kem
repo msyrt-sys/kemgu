@@ -1,0 +1,11 @@
+// [D-1501] İşlev tipli sabit ve kapanış, modülün özel generic işleviyle adaş olabilir.
+kullan d1501_a;
+sabit g: işlev(tam32) -> tam32 = |x: tam32| x + 1;
+sabit kim: tam32 = 3;
+işlev uyg(f: işlev(tam32) -> tam32) -> tam32 { ver f(1); }
+işlev main() -> tam32 {
+    değişken h = g;
+    değişken u = uyg(g);
+    { değişken kim: işlev(tam32) -> tam32 = |x: tam32| x; u = u + kim(1) + uyg(kim); }
+    ver g(36) + h(1) + u - 1;
+}

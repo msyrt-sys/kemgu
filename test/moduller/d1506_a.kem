@@ -1,0 +1,1 @@
+dışa işlev kare(x: tam32) -> tam32 { ver x * x; }

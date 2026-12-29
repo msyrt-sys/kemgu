@@ -1,0 +1,6 @@
+// [D-1506] Seçili ad, dosyanın `dışa` işleviyle ve küreseliyle de çakışır (T024).
+kullan d1506_d::{f};
+kullan d1506_d::{say};
+dışa işlev f() -> tam32 { ver 20; }
+küresel değişken say: tam32 = 1;
+işlev main() -> tam32 { ver 0; }
