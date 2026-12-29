@@ -2099,6 +2099,130 @@ işlev ph_ekle(p: &değişken Ayr, kod: metin, sat: tam32, sut: tam32) -> tam32 
     eğer n > 0 { eğer (dizi_al(p.ph_sat, n - 1) == sat) ve (dizi_al(p.ph_sut, n - 1) == sut) { p.hata_say = p.hata_say + 1; ver 0; } }
     ver parse_hata_konum(p, kod, sat, sut);
 }
+// Yalnız önceden seçilen tanının metni değişir. Anahtarlar belirteçlerden
+// gelir; yorum, metin sabiti veya ayrı yazılmış iki işleç eşleşmez.
+işlev ilk_ileti(anahtar: metin) -> metin {
+    eğer metin_esit(anahtar, "!") { ver "'!' mantıksal olumsuzlama işareti değildir. Örneğin 'değil a' yazın."; }
+    eğer metin_esit(anahtar, "||") { ver "'||' mantıksal işleç değildir. İki koşulu 'veya' ile bağlayın."; }
+    eğer metin_esit(anahtar, "not") { ver "'not' olumsuzlama yapmaz. Koşulun önüne 'değil' yazın."; }
+    eğer metin_esit(anahtar, "and") { ver "'and' bağlaç değildir. İki koşulu 've' ile bağlayın."; }
+    eğer metin_esit(anahtar, "or") { ver "'or' bağlaç değildir. İki koşulu 'veya' ile bağlayın."; }
+    eğer metin_esit(anahtar, "===") { ver "'===' eşitlik işleci değildir. Eşitlik için '==' yazın."; }
+    eğer metin_esit(anahtar, "!==") { ver "'!==' eşitsizlik işleci değildir. Eşitsizlik için '!=' yazın."; }
+    eğer metin_esit(anahtar, "<>") { ver "'<>' eşitsizlik işleci değildir. Eşitsizlik için '!=' yazın."; }
+    eğer metin_esit(anahtar, "+=") { ver "'+=' ile atama yapılamaz. Örneğin 'x = x + 1;' yazın."; }
+    eğer metin_esit(anahtar, "-=") { ver "'-=' ile atama yapılamaz. Örneğin 'x = x - 1;' yazın."; }
+    eğer metin_esit(anahtar, "*=") { ver "'*=' ile atama yapılamaz. Örneğin 'x = x * 1;' yazın."; }
+    eğer metin_esit(anahtar, "/=") { ver "'/=' ile atama yapılamaz. Örneğin 'x = x / 1;' yazın."; }
+    eğer metin_esit(anahtar, "%=") { ver "'%=' ile atama yapılamaz. Örneğin 'x = x % 1;' yazın."; }
+    eğer metin_esit(anahtar, "&=") { ver "'&=' ile atama yapılamaz. Örneğin 'x = x & 1;' yazın."; }
+    eğer metin_esit(anahtar, "|=") { ver "'|=' ile atama yapılamaz. Örneğin 'x = x | 1;' yazın."; }
+    eğer metin_esit(anahtar, "^=") { ver "'^=' ile atama yapılamaz. Örneğin 'x = x ^ 1;' yazın."; }
+    eğer metin_esit(anahtar, "<<=") { ver "'<<=' ile atama yapılamaz. Örneğin 'x = x << 1;' yazın."; }
+    eğer metin_esit(anahtar, ">>=") { ver "'>>=' ile atama yapılamaz. Örneğin 'x = x >> 1;' yazın."; }
+    eğer metin_esit(anahtar, "++") { ver "'++' ile değer değiştirilemez. Örneğin 'x = x + 1;' yazın."; }
+    eğer metin_esit(anahtar, "--") { ver "'--' ile değer değiştirilemez. Örneğin 'x = x - 1;' yazın."; }
+    eğer metin_esit(anahtar, "=") { ver "'=' ile koşul sınanamaz. Eşitlik için '==' yazın."; }
+    eğer metin_esit(anahtar, ":=") { ver "':=' ile ilk değer verilemez. Örneğin 'değişken x = 1;' yazın."; }
+    eğer metin_esit(anahtar, "let") { ver "'let' ile değişken bildirilemez. Yerine 'değişken' yazın."; }
+    eğer metin_esit(anahtar, "var") { ver "'var' ile değişken bildirilemez. Yerine 'değişken' yazın."; }
+    eğer metin_esit(anahtar, "auto") { ver "'auto' ile değişken bildirilemez. Yerine 'değişken' yazın."; }
+    eğer metin_esit(anahtar, "mut") { ver "'mut' ile değişken bildirilemez. Yerine 'değişken' yazın."; }
+    eğer metin_esit(anahtar, "fn") { ver "'fn' ile işlev bildirilemez. Yerine 'işlev' yazın."; }
+    eğer metin_esit(anahtar, "func") { ver "'func' ile işlev bildirilemez. Yerine 'işlev' yazın."; }
+    eğer metin_esit(anahtar, "function") { ver "'function' ile işlev bildirilemez. Yerine 'işlev' yazın."; }
+    eğer metin_esit(anahtar, "def") { ver "'def' ile işlev bildirilemez. Yerine 'işlev' yazın."; }
+    eğer metin_esit(anahtar, "pub") { ver "'pub' ile dışa açık tanım bildirilemez. Yerine 'genel' yazın."; }
+    eğer metin_esit(anahtar, "public") { ver "'public' ile dışa açık tanım bildirilemez. Yerine 'genel' yazın."; }
+    eğer metin_esit(anahtar, "struct") { ver "'struct' ile yapı bildirilemez. Yerine 'yapı' yazın."; }
+    eğer metin_esit(anahtar, "enum") { ver "'enum' ile çeşit bildirilemez. Yerine 'çeşit' yazın."; }
+    eğer metin_esit(anahtar, "const") { ver "'const' ile sabit bildirilemez. Yerine 'sabit' yazın."; }
+    eğer metin_esit(anahtar, "return") { ver "'return' işlevden döndürmez. Değerin önüne 'ver' yazın."; }
+    eğer metin_esit(anahtar, "dön") { ver "'dön' işlevden döndürmez. Değerin önüne 'ver' yazın."; }
+    eğer metin_esit(anahtar, "if") { ver "'if' ile koşul yazılamaz. Koşulun önüne 'eğer' yazın."; }
+    eğer metin_esit(anahtar, "else") { ver "'else' koşulun ikinci dalını başlatmaz. Yerine 'değilse' yazın."; }
+    eğer metin_esit(anahtar, "while") { ver "'while' döngü başlatmaz. Koşulun önüne 'iken' yazın."; }
+    eğer metin_esit(anahtar, "for") { ver "'for' ile aralık üzerinde dönülemez. Örneğin 'değişken i = 0; iken i < 10 { i = i + 1; }' yazın."; }
+    eğer metin_esit(anahtar, "in") { ver "'in' döngü değişkenini diziden ayırmaz. Örneğin 'için i: d' yazın."; }
+    eğer metin_esit(anahtar, "as") { ver "'as' tip dönüşümü yapmaz. Değer ile tip arasına 'olarak' yazın."; }
+    eğer metin_esit(anahtar, "ok") { ver "Dönüş tipinden önce '->' eksik. Örneğin 'işlev f() -> tam32' yazın."; }
+    eğer metin_esit(anahtar, ": tip") { ver "':' dönüş tipini ayırmaz. Tipin önüne '->' yazın."; }
+    eğer metin_esit(anahtar, "=>") { ver "'=>' dönüş tipini ayırmaz. Tipin önüne '->' yazın."; }
+    eğer metin_esit(anahtar, ": blok") { ver "':' blok başlatmaz. Gövdeyi '{' ve '}' arasına yazın."; }
+    eğer metin_esit(anahtar, ": koşul") { ver "':' koşuldan sonra gereksiz. Bloğu doğrudan '{' ile başlatın."; }
+    eğer metin_esit(anahtar, "parametre") { ver "Parametreler arasında ',' eksik. Sonraki parametreden önce ',' koyun."; }
+    eğer metin_esit(anahtar, "çağrı") { ver "Çağrıda iki değer yan yana. Ayrı argümanlar için araya ',' koyun."; }
+    eğer metin_esit(anahtar, "dizi") { ver "Dizide iki değer yan yana. Ayrı öğeler için araya ',' koyun."; }
+    eğer metin_esit(anahtar, ")") { ver "Parametre listesi kapanmadı. Gövdeden önce ')' koyun."; }
+    ver "";
+}
+işlev bitisik_mi(p: &değişken Ayr, i: tam32) -> mantıksal {
+    ver (i >= 0) ve (i + 1 < dizi_boyut(p.t_off)) ve (dizi_al(p.t_off, i) + dizi_al(p.t_uz, i) == dizi_al(p.t_off, i + 1));
+}
+işlev ilk_yazim(p: &değişken Ayr, kod: metin) -> metin {
+    değişken i: tam32 = p.imlec;
+    değişken bu: metin = sim_lex(p);
+    değişken sol: metin = "";
+    eğer i > 0 { sol = lex_i(p, i - 1); }
+    değişken sag: metin = lex_i(p, i + 1);
+    eğer metin_esit(kod, "P001") {
+        eğer ay_metin_listede(["pub", "public"], bu) ve metin_esit(sag, "işlev") { ver bu; }
+        eğer metin_esit(tip_i(p, i + 1), "TANIMLAYICI") {
+            değişken son: metin = lex_i(p, i + 2);
+            eğer metin_esit(son, "(") ve ay_metin_listede(["fn", "func", "function", "def"], bu) { ver bu; }
+            eğer metin_esit(son, "{") ve ay_metin_listede(["struct", "enum"], bu) { ver bu; }
+            eğer metin_esit(son, ":") ve metin_esit(bu, "const") { ver bu; }
+        }
+    }
+    eğer metin_esit(kod, "P101") {
+        eğer ay_metin_listede(["+=", "-=", "*=", "/=", "%="], bu) { ver bu; }
+        eğer ay_metin_listede(["let", "var", "auto", "mut"], sol) ve sim_mi(p, "TANIMLAYICI")
+          ve (metin_esit(sag, "=") veya metin_esit(sag, ":")) { ver sol; }
+        eğer ay_metin_listede(["return", "dön", "if", "while"], sol) ve (i > 0) ve (sim_sat(p) == dizi_al(p.t_sat, i - 1))
+          ve (sim_mi(p, "SAG_SUSLU") == yanlış) ve (sim_mi(p, "DOSYA_SONU") == yanlış) { ver sol; }
+        eğer metin_esit(sol, "for") ve metin_esit(sag, "in") ve metin_esit(tip_i(p, i + 3), "ARALIK") { ver sol; }
+    }
+    eğer ay_metin_listede(["P090", "P082", "P100", "P101"], kod) {
+        eğer metin_esit(sol, "not") ve sim_mi(p, "TANIMLAYICI") { ver sol; }
+        eğer ay_metin_listede(["and", "or", "as"], bu) ve metin_esit(tip_i(p, i + 1), "TANIMLAYICI") { ver bu; }
+    }
+    eğer metin_esit(kod, "P010") {
+        eğer bitisik_mi(p, i - 1) {
+            eğer metin_esit(bu, "=") ve ay_metin_listede(["==", "!=", "&", "|", "^", "<<", ">>"], sol) { ver metin_birlestir(sol, bu); }
+            eğer metin_esit(sol, "<") ve metin_esit(bu, ">") { ver "<>"; }
+            eğer metin_esit(sol, "+") ve metin_esit(bu, "+") ve metin_esit(sag, ";") { ver "++"; }
+        }
+        eğer metin_esit(bu, "+") ve metin_esit(sag, "+") ve bitisik_mi(p, i)
+          ve metin_esit(tip_i(p, i + 2), "TANIMLAYICI") ve metin_esit(lex_i(p, i + 3), ";") { ver "++"; }
+        eğer metin_esit(bu, ";") ve metin_esit(sol, "-") ve bitisik_mi(p, i - 2) ve metin_esit(lex_i(p, i - 2), "-") { ver "--"; }
+    }
+    eğer metin_esit(kod, "P013") ve (i >= 4) ve bitisik_mi(p, i - 3) ve metin_esit(tip_i(p, i - 4), "TANIMLAYICI")
+      ve metin_esit(lex_i(p, i - 3), "|") ve metin_esit(lex_i(p, i - 2), "|") { ver "||"; }
+    eğer metin_esit(kod, "P011") ve metin_esit(sol, ":") ve metin_esit(bu, "=") ve bitisik_mi(p, i - 1)
+      ve (i >= 3) ve metin_esit(lex_i(p, i - 3), "değişken") { ver ":="; }
+    eğer metin_esit(kod, "P070") {
+        eğer metin_esit(bu, "=") ve (i >= 2) ve ay_metin_listede(["eğer", "iken"], lex_i(p, i - 2)) { ver "="; }
+        eğer metin_esit(bu, ":") ve metin_esit(sag, "{") { ver ": koşul"; }
+    }
+    eğer metin_esit(kod, "P130") ve metin_esit(sol, "{") ve (i >= 3)
+      ve metin_esit(lex_i(p, i - 2), "else") ve metin_esit(lex_i(p, i - 3), "}") { ver "else"; }
+    eğer metin_esit(kod, "P201") ve metin_esit(bu, "in") { ver bu; }
+    eğer metin_esit(kod, "P017") ve metin_esit(sol, ")") {
+        eğer sim_mi(p, "TANIMLAYICI") ve metin_esit(sag, "{") { ver "ok"; }
+        eğer metin_esit(bu, ":") ve (metin_esit(sag, "ver") veya metin_esit(sag, "{")) { ver ": blok"; }
+        eğer metin_esit(lex_i(p, i + 2), "{") {
+            eğer metin_esit(bu, ":") { ver ": tip"; }
+            eğer metin_esit(bu, "=>") { ver bu; }
+        }
+    }
+    eğer metin_esit(kod, "P016") ve sim_mi(p, "TANIMLAYICI") ve metin_esit(sag, ":") { ver "parametre"; }
+    eğer metin_esit(kod, "P012") ve metin_esit(sol, "(") ve metin_esit(bu, "{") { ver ")"; }
+    eğer sim_mi(p, "TAMSAYI") ve (i > 0) ve metin_esit(tip_i(p, i - 1), "TAMSAYI") {
+        eğer metin_esit(kod, "P122") { ver "çağrı"; }
+        eğer metin_esit(kod, "P150") { ver "dizi"; }
+    }
+    ver "";
+}
 // [D-653] KONUMU VERILEN tani. `parse_hata_kaydet` GECERLI token'in konumunu kullanir; bazi tanilar BASKA bir token'a
 // baglanir (or. zorunlu asm clause eksikligi `satıriçi_asm` sozcugune). Ayni yere iki ayri neden yazilabilir (P266, P267).
 işlev parse_hata_konum(p: &değişken Ayr, kod: metin, sat: tam32, sut: tam32) -> tam32 {
@@ -2106,6 +2230,10 @@ işlev parse_hata_konum(p: &değişken Ayr, kod: metin, sat: tam32, sut: tam32) 
     eğer dizi_boyut(p.ph_kod) >= 100 { p.ph_kis = 1; }
     eğer p.ph_kis == 1 { ver 0; }
     değişken ek: metin = "";
+    eğer metin_baslar(kod, "P") ve (p.imlec < dizi_boyut(p.t_ad)) ve (sat == sim_sat(p)) ve (sut == sim_sut(p)) {
+        değişken yazim: metin = ilk_yazim(p, kod);
+        eğer metin_uzunluk(yazim) > 0 { ek = ilk_ileti(yazim); }
+    }
     eğer metin_esit(kod, "P319") ve sim_mi(p, "BUYUK_ESIT") { ek = "'>=' tek işleçtir. Tipi kapatan '>' ile '=' arasına boşluk koyun."; }
     eğer metin_esit(kod, "P051") ve sim_mi(p, "OZELLIK") { ek = "Özellik bildiriminin önüne 'genel' yazılamaz. 'genel' sözcüğünü kaldırın."; }
     eğer metin_esit(kod, "P220") ve sim_mi(p, "EGER") { ek = "Desenden sonra '=>' bekleniyor. Koşulu kolun içinde 'eğer' ile sınayın."; }
@@ -19874,6 +20002,7 @@ işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
             }
             eğer metin_esit(kod, "P010") veya metin_esit(kod, "P051") veya metin_esit(kod, "P220")
               veya metin_esit(kod, "P319") veya metin_esit(kod, "T007") { ver dizi_al(p.ek_ad, k); }
+            eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "!") { ver ilk_ileti(ayrinti); }
             eğer metin_esit(kod, "L013") { ver metin_birlestir("Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin: ", dizi_al(p.ek_ad, k)); }
             eğer metin_esit(kod, "RT004") veya metin_baslar(kod, "L") veya metin_baslar(kod, "CP") veya metin_baslar(kod, "CT")
               veya metin_baslar(kod, "BL") veya metin_baslar(kod, "DRF") { ver dizi_al(p.ek_ad, k); }

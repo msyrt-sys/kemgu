@@ -12,3 +12,9 @@ yalnız bölüm kapıları koşuldu.
    53 sözcükleyici veya ayrıştırıcı önerisi hedeflendi. 11 örnekte yalnız
    tip tanısı var. Tabloda satır sonu `\n`, dökümde kod, satır ve bayt
    sütunu iki noktayla ayrılır. Seçici ölçüm dosyası için tam takım seçti.
+
+2. Tohumun ürettiği IR, clang ile hızlı deneme ikilisine bağlandı.
+   `python3 -B tests/ilkgun159/dene.py build/d159/yeni` ile 80/80 ret,
+   döküm ve düzeltme geçti. 52 farklı ileti 53 örnekte sınandı (ön ve
+   son `++` aynı öneri). `tani136.py` 234 metin ve 119 sabit ek, 37
+   ek programla geçti. Seçici tam takımı seçti.
