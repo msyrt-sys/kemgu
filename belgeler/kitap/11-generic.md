@@ -206,7 +206,9 @@ Kapanış içinden çağırdığın yöntem de çevreleyen yöntemin alıcısın
 kullanır. Doğrudan çift başvuruda ise önce bir kat açman gerekir.
 `rr: &&S` için `(*rr).oku()` yaz. Açık tip verirken de aynı adımı
 uygula. Örneğin yöntemin bir tip parametresi varsa
-`(*rr).oku::<tam32>(1)` yazabilirsin.
+`(*rr).oku::<tam32>(1)` yazabilirsin. Bir kat açmadan çağırırsan
+[yalın çağrıda T007, açık tipli örnekte T044](../dil/KEMGU_Dil_Tanimi_1.0.md#cift-alici)
+alırsın. Bu örnekte tip argümanı sayısını değiştirmen gerekmez.
 
 ### Tanıyı kendin gör
 

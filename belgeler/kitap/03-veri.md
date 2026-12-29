@@ -164,9 +164,8 @@ bağlar. Bütün değerleri alan bir kolun arkasındaki kollara sıra gelmez.
 Vektörde de tümünü alan kol kullanabilir veya kolları boş bırakabilirsin.
 
 `sabit A: tam32 = 1;` bildirilmişse 1 sayısını sınamak için `1 =>` yaz.
-Bugün `A =>` yeni bir ad bağlar ve 2 sayısını da kabul eder.
-[Onaylanan değişiklik](../dil/KEMGU_Dil_Tanimi_1.0.md#bekleyen-kurallar)
-bu ad çakışmasını reddedecek.
+`A =>` ve `değer(A) =>` [görünür sabitin adını](../dil/KEMGU_Dil_Tanimi_1.0.md#desen-sabiti)
+bağlamaya çalıştığı için T024 alır. Değeri bağlamak istiyorsan başka bir ad seç.
 
 `boş` tipinin tek değerini aynı adlı desen karşılar. Bu yükü tip
 parametresiyle taşısan da ikinci bir değer araman gerekmez. Başarı

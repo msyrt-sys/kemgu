@@ -97,8 +97,9 @@ işlev main() -> tam32 {
 Burada `duzelt(8)` dışarıdaki 3 değerini ekledi. Kapanış,
 oluşturulduğu yerdeki bir değeri kullanabilen işlevdir.
 `ek` sayısı kapanış kurulurken kopyalanır. Hesabın sonucunu döndür.
-Yakalanan sayıya yeniden atama [bekleyen kurallarda](../dil/KEMGU_Dil_Tanimi_1.0.md#bekleyen-kurallar)
-reddedilecek.
+[Yakalanan bağa atama](../dil/KEMGU_Dil_Tanimi_1.0.md#kapanis-atama)
+T022 verir. Bu kural metin ve yapı alanı için de geçerli. Diziyi yeniden
+bağlayamazsın ama `d[0] = 5` ile öğesini değiştirirsen dışarıdan da 5 okursun.
 
 ## Bütün durumları ele al
 
@@ -120,9 +121,8 @@ işlev main() -> tam32 { ver 0; }
 İkinci dal olarak `Durum::Durdu => { ver 0; }` ekleyip yeniden
 denetle. İki durum da karşılanınca eksik dal hatası kalkar.
 
-Tamsayıda son bir `_` kolu yaz. Bugün bir sayı hiçbir kola uymazsa
-program sonraki deyime geçer. Kalan değerleri karşılayan bir kol
-[zorunlu olacak](../Surum_Notlari_1.0.md#onaylanan-ama-henüz-uygulanmayan-denetimler).
+Tamsayıda [kalan değerleri karşılayan bir kol](../dil/KEMGU_Dil_Tanimi_1.0.md#tamsayi-kolu)
+yoksa M001 alırsın. O değeri kullanacaksan son kola bir ad, atlayacaksan `_` yaz.
 Örneğin iki dışında her sayıda 0 yazmak için
 `eşleş n { 2 => { yazdir_tam(2); } _ => { yazdir_tam(0); } }` kullan.
 

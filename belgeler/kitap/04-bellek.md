@@ -146,8 +146,9 @@ başvuru verebilirsin. Tersi geçerli olmaz.
 
 Bir çağrıda iki değiştirilebilir başvuru gerekiyorsa farklı yerler
 seç. Örneğin aynı yapının `k.a` ve `k.b` alanlarını verebilirsin.
-[Aynı yere iki başvurunun denetimi](../dil/KEMGU_Dil_Tanimi_1.0.md#bekleyen-kurallar)
-yazımdan anlaşılabilen durumlar için gelecek.
+[Aynı yere iki kez](../dil/KEMGU_Dil_Tanimi_1.0.md#cift-basvuru)
+`&değişken k.a` yazarsan T054 alırsın. `&değişken k` ile
+`&değişken k.a` da çakışır.
 
 <!-- örnek sayaç -->
 <!-- kos cikis=0 -->

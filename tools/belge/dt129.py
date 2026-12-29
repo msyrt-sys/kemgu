@@ -67,6 +67,10 @@ eşleş &n { 4 => { yazdir_tam(8); } _ => { } }'''), "7\n8\n")
     yield from cift("desen-lineer-yuk", "TIP.11.6", ana("""değişken k = K::A(tekkez_olustur(7));
 eşleş k { K::A(t) => { yazdir_tam(kullan(t)); } K::B => { } }""", "çeşit K { A(tekkez<tam32>), B }\n"),
                     "K::A(t) => { yazdir_tam(kullan(t)); }", "K::A => { }", "L001", "7\n")
+    yield from cift("yakalanan-dizi", "TIP.5.9", ana("""değişken d: Dizi<tam32> = [1];
+değişken f = || { d[0] = 5; };
+f();
+yazdir_tam(d[0]);"""), "d[0] = 5", "d = [5]", "T022", "5\n")
     yield from cift("yakala", "TIP.5.6", ana("değişken f = al(4); yazdir_tam(f());",
         'işlev al(x: tam32) -> işlev() -> tam32 { değişken m = "a"; ver || x; }\n'),
         "|| x", "|| metin_uzunluk(m)", "G005", "4\n")

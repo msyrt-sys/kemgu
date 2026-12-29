@@ -14,7 +14,7 @@ Boş çıktı bloğu sessiz sonlanma demektir.
 [Sözcükler](#dt-soz-001) · [Sözdizimi](#dt-sozdizim-001) ·
 [Tipler](#dt-tip-001) · [Modüller](#dt-mod-001) · [Bellek](#dt-bel-001) ·
 [Eşzamanlılık](#dt-es-001) · [Çalışma zamanı](#dt-cal-001) ·
-[Yerleşikler](#dt-yer-001) · [Bekleyen kurallar](#bekleyen-kurallar) · [Açık kararlar](#kararlar)
+[Yerleşikler](#dt-yer-001) · [Açık kararlar](#kararlar)
 
 [Terimler, kural dizini ve kitap bağlantıları](dizin.md) · [Uyumluluk taslağı](#uyumluluk)
 
@@ -562,6 +562,73 @@ işlev main() -> tam32 {
 }
 ```
 
+<a id="kapanis-atama"></a>
+
+#### Kapanışın kopyası ve paylaşılan öğe
+
+Kapanışın dışarıdan yakaladığı bağa atama T022 verir. Kural bütün
+değer tiplerini kapsar. Örneğin metni, çeşidi, `seçimlik` veya `sonuç`
+değerini, diziyi ya da başvuruyu yeniden bağlayamazsınız. Kopyalanan
+yapının alanına `k.a = 5` yazmak da aynı hatayı verir. Yeni değeri
+döndürün veya kapanış içinde ayrı bir yerel değişken kullanın.
+
+`d = [5]` bağı değiştirir. Buna karşılık `d[0] = 5` paylaşılan öğeye
+yazar. Dışarıda da 5 okunur. Yakalanan değiştirilebilir başvuru
+üzerinden hedefe yazılabilir.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1];
+    değişken yaz = || { d[0] = 5; };
+    yaz();
+    yazdir_tam(d[0]);
+    ver 0;
+}
+```
+```cikti
+5
+```
+
+<!-- ret T022 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1];
+    değişken yaz = || { d = [5]; };
+    yaz();
+    ver 0;
+}
+```
+
+**Kopyaya dolaylı yazma (G550).** Kapanış içinde kopyanın
+`&değişken` başvurusunu almak ve `&değişken kendin` yöntemi
+çağırmak geçer. İki işlem de aşağıda yalnız kopyayı değiştirir.
+Son satırda dışarıdaki alan hâlâ 1'dir.
+
+<!-- kos cikis=0 -->
+```kemgu
+yapı K { a: tam32; }
+işlev yaz(r: &değişken K) { r.a = 3; }
+uygula K { işlev yaz(&değişken kendin) { kendin.a = 5; } }
+işlev main() -> tam32 {
+    değişken k = K { a: 1 };
+    değişken f = || {
+        yaz(&değişken k);
+        yazdir_tam(k.a);
+        k.yaz();
+        yazdir_tam(k.a);
+    };
+    f();
+    yazdir_tam(k.a);
+    ver 0;
+}
+```
+```cikti
+3
+5
+1
+```
+
 <a id="dt-tip-006"></a>
 
 ### DT-TIP-006 Tip parametreleri ve özellikler
@@ -632,10 +699,64 @@ uygula S { işlev topla(x: tam32, kendin) -> tam32 { ver x; } }
 
 #### Çift başvuruda tanı
 
-`rr: &&S` için `rr.oku()` T007 verir. Açık tip argümanı taşıyan
-`rr.oku::<tam32>(1)` örneğinde bugünkü tanı T044 olur.
-[İki biçimde de T007 bekleniyor](#bekleyen-kurallar).
-Önce bir kat açın ve yöntemi `(*rr).oku::<tam32>(1)` ile çağırın.
+Yukarıdaki T007 kuralı çift başvuruda yalın çağrı için geçerlidir.
+Yöntem çağrısı yalnız bir kat başvuruyu kendiliğinden açar.
+`rr: &&S` için `rr.oku(1)` T007, `rr.oku::<tam32>(1)` T044 verir.
+[Açık tipli çağrıda](../../docs/drivers/codex177_bulgular.md)
+tip sayısı doğru olsa da bu tanı gelir. Her iki durumda önce `*` ile
+bir kat açın.
+
+<!-- kos cikis=0 -->
+```kemgu
+yapı S { n: tam32; }
+uygula S { işlev oku<T>(&kendin, x: T) -> tam32 { ver kendin.n; } }
+işlev main() -> tam32 {
+    değişken s = S { n: 7 };
+    değişken r = &s;
+    değişken rr = &r;
+    yazdir_tam((*rr).oku::<tam32>(1));
+    ver 0;
+}
+```
+```cikti
+7
+```
+
+<!-- ret T007 satir=3 -->
+```kemgu
+yapı S { n: tam32; }
+uygula S { işlev oku<T>(&kendin, x: T) -> tam32 { ver kendin.n; } }
+işlev al(rr: &&S) -> tam32 { ver rr.oku(1); }
+```
+
+<!-- ret T044 satir=3 -->
+```kemgu
+yapı S { n: tam32; }
+uygula S { işlev oku<T>(&kendin, x: T) -> tam32 { ver kendin.n; } }
+işlev al(rr: &&S) -> tam32 { ver rr.oku::<tam32>(1); }
+```
+
+<a id="tip-parametre-listesi"></a>
+
+#### Tip parametreleri
+
+Boş tip parametresi listesi `<>` P024 verir. Bu kural işlev, yapı,
+çeşit, özellik, `uygula` ve yöntem bildirimlerinde geçerlidir.
+Parametre yoksa ayraçları kaldırın. Dolu listenin sonunda virgül olabilir.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev al<T,>(x: T) -> T { ver x; }
+işlev main() -> tam32 { yazdir_tam(al(5)); ver 0; }
+```
+```cikti
+5
+```
+
+<!-- ret P024 satir=1 -->
+```kemgu
+işlev al<>() {}
+```
 
 <a id="dt-tip-007"></a>
 
@@ -678,6 +799,129 @@ işlev main() -> tam32 {
 ```kemgu
 işlev al(x: sonuç<tam32, metin>) -> tam32 {
     eşleş x { tamam(n) => { ver n; } }
+}
+```
+
+<a id="tamsayi-kolu"></a>
+
+#### Tamsayıda kapsayıcı kol
+
+Tamsayıda `_` veya bir ad kolu zorunludur (M001). Bu kural
+işaretli ve işaretsiz tamsayılara, başvuruyla sınanan tamsayıya ve
+yük içindeki sayıya da uygulanır. `_` kalan değeri atar, ad onu bağlar.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    eşleş 2 { 1 => {} n => { yazdir_tam(n); } }
+    ver 0;
+}
+```
+```cikti
+2
+```
+
+<!-- ret M001 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    eşleş 2 { 1 => {} }
+    ver 0;
+}
+```
+
+**Hiçbir kol tutmazsa (G551).** Karakter, metin, kesirli ve mantıksal
+değerler için kapsayıcı kol gerekmez. Dört eşleşmede de program
+sonraki deyime geçer.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    eşleş 'b' { 'a' => { ver 1; } }
+    eşleş "b" { "a" => { ver 2; } }
+    eşleş 2.5 { 1.5 => { ver 3; } }
+    eşleş yanlış { doğru => { ver 4; } }
+    yazdir_tam(5);
+    ver 0;
+}
+```
+```cikti
+5
+```
+
+<a id="desen-sabiti"></a>
+
+#### Desende ad ve değer
+
+Görünür bir sabitin yalın adı desende T024 verir. Bu kural içe
+aktarılan sabitler ve `değer(A)` gibi yük desenleri için de geçerlidir.
+Bir sayıyı sınamak için değerini yazın. Yerel bir bağın örttüğü ad
+ve yapı deseninde alan adı kullanılabilir.
+
+<!-- kos cikis=0 -->
+```kemgu
+sabit A: tam32 = 1;
+işlev main() -> tam32 {
+    eşleş 2 { 1 => {} n => { yazdir_tam(n); } }
+    ver 0;
+}
+```
+```cikti
+2
+```
+
+<!-- ret T024 satir=3 -->
+```kemgu
+sabit A: tam32 = 1;
+işlev main() -> tam32 {
+    eşleş 2 { A => {} _ => {} }
+    ver 0;
+}
+```
+
+**Küresel değişken ve işlev (G552).** Bu adlar desende yeni bir bağ
+kurar. Aşağıdaki kollar her sayıyı kabul eder. `G` küresel değeri
+okumaz, `al` işlevi çağırmaz.
+
+<!-- kos cikis=0 -->
+```kemgu
+küresel değişken G: tam32 = 1;
+işlev al() -> tam32 { ver 1; }
+işlev main() -> tam32 {
+    eşleş 2 { G => { yazdir_tam(G); } }
+    eşleş 3 { al => { yazdir_tam(al); } }
+    ver 0;
+}
+```
+```cikti
+2
+3
+```
+
+<a id="kurucu-yolu"></a>
+
+#### Yerleşik kurucular
+
+Desende `hiç`, `değer`, `tamam` veya `hata` ardından `::` gelemez (P212).
+Bir varyantı seçmek için çeşit adını kullanın.
+
+<!-- kos cikis=0 -->
+```kemgu
+çeşit C { V }
+işlev main() -> tam32 {
+    eşleş C::V { C::V => { yazdir_tam(1); } }
+    ver 0;
+}
+```
+```cikti
+1
+```
+
+<!-- ret P212 satir=3 -->
+```kemgu
+çeşit C { V }
+işlev main() -> tam32 {
+    eşleş C::V { hiç::V => {} _ => {} }
+    ver 0;
 }
 ```
 
@@ -983,6 +1227,30 @@ işlev main() -> tam32 {
     değişken n = Nokta { x: 1, x: 2 };
     ver n.x;
 }
+```
+
+<a id="varyant-virgulu"></a>
+
+#### Varyantları ayırma
+
+İki varyant arasında virgül zorunludur (P353). Satır sonu virgülün
+yerini tutmaz. Son varyantın ardından virgül konabilir.
+
+<!-- kos cikis=0 -->
+```kemgu
+çeşit C { A, B(tam32), }
+işlev main() -> tam32 {
+    eşleş C::B(7) { C::A => {} C::B(n) => { yazdir_tam(n); } }
+    ver 0;
+}
+```
+```cikti
+7
+```
+
+<!-- ret P353 satir=1 -->
+```kemgu
+çeşit C { A B }
 ```
 
 <a id="dt-tip-012"></a>
@@ -1371,6 +1639,75 @@ işlev ilk(d: Dizi<tam32>) -> &tam32 {
 }
 ```
 
+<a id="cift-basvuru"></a>
+
+#### Aynı çağrıda iki değiştirilebilir başvuru
+
+Aynı çağrıda aynı yere iki açık `&değişken` argümanı vermek T054 üretir.
+Bu denetim aynı adı, aynı alan yolunu ve bir yolun diğerinin başlangıcı
+olduğu durumu kapsar. Örneğin `k` ile `k.a` çakışır. Ayrı alanlar
+kullanılabilir. Dizi öğesine doğrudan `&değişken d[i]` zaten T022 verir.
+
+<!-- kos cikis=0 -->
+```kemgu
+yapı K { a: tam32; b: tam32; }
+işlev yaz(a: &değişken tam32, b: &değişken tam32) {
+    yazdir_tam(*a + *b);
+}
+işlev main() -> tam32 {
+    değişken k = K { a: 2, b: 3 };
+    yaz(&değişken k.a, &değişken k.b);
+    ver 0;
+}
+```
+```cikti
+5
+```
+
+<!-- ret T054 satir=4 -->
+```kemgu
+işlev yaz(a: &değişken tam32, b: &değişken tam32) {}
+işlev main() -> tam32 {
+    değişken x = 1;
+    yaz(&değişken x, &değişken x);
+    ver 0;
+}
+```
+
+**Denetimin sınırı (G553).** Bir salt okunur ve bir değiştirilebilir
+başvuru, yöntem alıcısıyla aynı yer ve önceden alınmış başvurunun iki
+kez verilmesi kabul edilir. Bu çağrılarda birinden yazılan değer
+diğerinden okunabilir. Başvuru dizisinde `yaz(d[i], d[j])` çağrısında
+da derleyici indisleri karşılaştırmaz.
+
+<!-- kos cikis=0 -->
+```kemgu
+yapı K { a: tam32; }
+işlev f(a: &K, b: &değişken K) { b.a = 2; yazdir_tam(a.a); }
+uygula K {
+    işlev m(&değişken kendin, b: &değişken K) {
+        b.a = 3;
+        yazdir_tam(kendin.a);
+    }
+}
+işlev ikisi(a: &değişken K, b: &değişken K) { b.a = 4; yazdir_tam(a.a); }
+işlev main() -> tam32 {
+    değişken k = K { a: 1 };
+    f(&k, &değişken k);
+    k.m(&değişken k);
+    değişken p = &değişken k;
+    ikisi(p, p);
+    yazdir_tam(k.a);
+    ver 0;
+}
+```
+```cikti
+2
+3
+4
+4
+```
+
 <a id="saklama-olasiligi"></a>
 
 #### Alıcı yerel adresi saklayabiliyorsa
@@ -1429,6 +1766,35 @@ işlev main() -> tam32 {
 `kullan(paket.r)` lineer alanı tüketir. Yapının kendisi hâlâ
 `paket` adına bağlıdır. Bütün yapıyı da tüketin. Örneğin
 `imha(paket);` çağrısını atlamak L001 verir.
+
+L001 iletisi tüketilmeyen bağın adını belirtir. Alan tüketildiyse
+iletide bunun yapıyı tüketmeye yetmediği de yazılır.
+
+<!-- kos cikis=0 -->
+```kemgu
+// Tek kullanımlık alanı taşıyan yapı ayrıca tüketilir.
+yapı tekkez K { r: tekkez<tam32>; }
+işlev main() -> tam32 {
+    değişken paket = K { r: tekkez_olustur(5) };
+    yazdir_tam(kullan(paket.r));
+    imha(paket);
+    ver 0;
+}
+```
+```cikti
+5
+```
+
+<!-- ret L001 satir=4 -->
+```kemgu
+// Alanı tüketip taşıyıcıyı bırakmayan yolu sınar.
+yapı tekkez K { r: tekkez<tam32>; }
+işlev main() -> tam32 {
+    değişken paket = K { r: tekkez_olustur(5) };
+    kullan(paket.r);
+    ver 0;
+}
+```
 
 <a id="dt-bel-003"></a>
 
@@ -2065,23 +2431,6 @@ işlev main() -> tam32 {
 yapı DosyaTutamacı { a: tam32; }
 işlev main() -> tam32 { ver 0; }
 ```
-
-<a id="bekleyen-kurallar"></a>
-
-## Onaylanan ve uygulaması beklenen kurallar
-
-Bu bölüm sonraki denetimi tarif eder. Bugünkü derleyicinin kabul ettiği
-yazımlar ve [taşıma örnekleri](../Surum_Notlari_1.0.md) ayrı gösterilir.
-
-| İlgili kural | Beklenen değişiklik |
-|---|---|
-| [Kapanış](#dt-tip-005) | Değerle yakalanan sayıya kapanış içinde yeniden atama reddedilecek. Yeni sayıyı sonuç olarak döndürün. |
-| [Eşleşme](#dt-tip-007) | Tamsayıda kalan her değeri kapsayan bir kol gerekecek. Örneğin son kola `_ => {}` yazın. |
-| [Desen](#dt-tip-007) | Görünür bir sabitin adı desen bağı olarak reddedilecek. Sayıyı sınamak için değerini, bağlamak için başka bir ad yazın. |
-| [Başvuru](#dt-bel-001) | Aynı çağrıda aynı yere iki değiştirilebilir başvuru verildiği yazımdan açıksa çağrı reddedilecek. Ayrı alanlar serbest. Değişken indislerden eşitlik çıkarılmayacak. Bu karar `&değişken d[i]` yasağını kaldırmaz. |
-| [Lineer yapı](#dt-bel-002) | Alanı tüketmek bütünü tüketmez. Bu kural bugün de geçerli. L001 iletisi tüketilmeyen bağın adını da söyleyecek. |
-| [Bildirim ve desen](gramer.md) | Ayrıştırıcı boş tip parametresi listesini, aralarında virgül olmayan varyantları ve `hiç::V` desenini reddedecek. |
-| [Yöntem alıcısı](#dt-tip-006) | `&&S` üzerinde doğrudan çağrı açık tip argümanıyla da T007 verecek. Bugün yalın çağrı T007 verirken açık tipli örnek T044 veriyor. |
 
 <a id="kararlar"></a>
 
