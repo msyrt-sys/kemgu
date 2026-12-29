@@ -1,11 +1,11 @@
 """Aynı işlemi iki girişle çalıştır, ızgara hücrelerini ve FAT baytlarını karşılaştır."""
 import argparse
 import socket
-from bekle import bekle
 from pathlib import Path
 import zlib
 
 import gorunum139 as g
+from bekle import bekle
 from calisma_dizini import calisma_dizini
 from dalga12_fat import Fat
 from dalga12_kahin import boot
@@ -27,12 +27,16 @@ def ac(c, ad='Düzenle'):
     hucre(c, *g.baslik(2), ad, arka=g.ODAK)
 
 
-def kaydet(c, ad, arac=False):
+def kaydet_tusu(c, arac, no=2):
     if arac:
-        x, y = g.istem()
+        x, y = g.istem(no)
         tikla(c, x+16, y+8)
     else:
         c.vurus('s', 'ctrl')
+
+
+def kaydet(c, ad, arac=False):
+    kaydet_tusu(c, arac)
     if ad:
         c.input(ad)
     hucre(c, *g.durum(), 'Kaydedildi', arka=g.ALT)
@@ -48,9 +52,7 @@ def sablon(c, diger):
         c.vurus('f4', 'alt')
         c.vurus('d', 'alt')
         hucre(c, *g.baslik(2), 'Dosyalar', arka=g.ODAK)
-        x, y = g.dosya()
-        satir, _ = hucre(c, x, y, 'ornek.txt', satirlar=12)
-        tikla(c, x+8, satir+8)
+        dosya_sec(c, 2, 'ornek.txt')
         c.vurus('ret')
         hucre(c, *g.baslik(3), 'Düzenle', arka=g.ODAK)
     no = 2 if diger else 3
@@ -98,8 +100,7 @@ def klavye(c, diger):
     if diger:
         c.vurus('f1')
     c.vurus('spc', 'ctrl', 'alt')
-    en, boy = BOY
-    hucre(c, en-168, boy-16, 'US', on=g.IPUCU, arka=g.ALT)
+    hucre(c, *g.cubuk_klavye(*BOY), 'US', on=g.IPUCU, arka=g.ALT)
     if diger:
         c.vurus('f1')
     hucre(c, *g.ayar(2, 3, deger=True), 'US')
@@ -111,21 +112,39 @@ def dolu(c, arac):
     yaz(c, 'koru')
     kaydet(c, 'son.txt')
     yaz(c, 'x')
-    if arac:
-        x, y = g.istem()
-        tikla(c, x+16, y+8)
-    else:
-        c.vurus('s', 'ctrl')
-    for ikinci, metin in enumerate(('Belge kaydedilemedi.', 'Yer açıp Ctrl+S ile kaydedin')):
-        hucre(c, *g.kutu(*BOY, aciklama=ikinci), metin, on=g.HATA_ON, arka=g.HATA)
-    c.vurus('ret')
-    c.vurus('f4', 'alt')
-    hucre(c, *g.kutu(*BOY), 'Kaydetmeden kapat? E/H', arka=g.BOLME, on=g.BEYAZ)
-    c.vurus('h')
+    kaydet_tusu(c, arac)
+    dolu_onay(c, 2)
     hucre(c, *g.belge(2), 'korux')
     c.vurus('s', 'ctrl', 'shift')
     c.input('yedek.txt')
     hucre(c, *g.durum(), 'Kaydedildi', arka=g.ALT)
+    c.vurus('esc')
+
+
+def dolu_onay(c, no):
+    for ikinci, metin in enumerate(('Belge kaydedilemedi.', 'Yer açıp Ctrl+S ile kaydedin')):
+        hucre(c, *g.kutu(*BOY, no, aciklama=ikinci), metin, on=g.HATA_ON, arka=g.HATA)
+    c.vurus('ret')
+    c.vurus('f4', 'alt')
+    hucre(c, *g.kutu(*BOY, no), 'Kaydetmeden kapat? E/H', arka=g.BOLME, on=g.BEYAZ)
+    c.vurus('h')
+
+
+def kapasite(c, arac):
+    c.vurus('d', 'alt')
+    hucre(c, *g.baslik(2), 'Dosyalar', arka=g.ODAK)
+    dosya_sec(c, 2, 'dolu.txt')
+    c.vurus('ret')
+    hucre(c, *g.belge(3, 1), 'oru')
+    yaz(c, 'x')
+    kaydet_tusu(c, arac, 3)
+    dolu_onay(c, 3)
+    hucre(c, *g.belge(3), 'x')
+    hucre(c, *g.belge(3, 2), 'oru')
+    c.vurus('f4', 'alt')
+    hucre(c, *g.kutu(*BOY, 3), 'Kaydetmeden kapat? E/H', arka=g.BOLME, on=g.BEYAZ)
+    c.vurus('e')
+    hucre(c, *g.baslik(2), 'Dosyalar', arka=g.ODAK)
     c.vurus('esc')
 
 
@@ -152,9 +171,9 @@ def eksik(c, panel):
     hucre(c, *g.baslik(2), 'Dosyalar', arka=g.ODAK)
     if panel:
         c.vurus('o', 'ctrl', 'shift')
-        hucre(c, 32, 32, 'Son kullanılan dosyalar', arka=g.PASIF)
+        hucre(c, *g.panel_satir(2), 'Son kullanılan dosyalar', arka=g.PASIF)
         c.vurus('ret')
-        hucre(c, 32, 9*16, 'Belge açılamadı', arka=g.PASIF)
+        hucre(c, *g.panel_satir(9), 'Belge açılamadı', arka=g.PASIF)
         c.vurus('esc')
     else:
         c.vurus('ret')
@@ -262,18 +281,36 @@ def dene(w, elf, islem, yol):
         dosyalar['sinir.txt'] = b'z'*(4*1024*1024+1)
     sata = imaj(w, 'kucuk.img', 32 * 2048)
     menu = b'ayarlar' if islem == klavye else b'duzenle'
-    veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
-                                     'menu': menu+b'\nterminal\ndosyalar\nkapat\n'},
-                         '': dosyalar})
+    dizinler = {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
+                            'menu': menu+b'\nterminal\ndosyalar\nkapat\n'}, '': dosyalar}
+    if islem == kapasite:
+        # Eski içerik 32 küme. Yeni sürüm için yalnız 16 küme kalsın.
+        dosyalar['dolu.txt'] = b'koru\n'+b'a'*(16384-5)
+        veri_yukle(w, veri, dizinler)
+        fat = Fat(veri.read())
+        fat.verify_info()
+        assert fat.spc == 1
+        i = fat.info*512+488
+        bos = int.from_bytes(fat.data[i:i+4], 'little')
+        dizinler['ayarlar']['dolgu.bin'] = bytes((bos-16)*512)
+    veri_yukle(w, veri, dizinler)
+    if islem == kapasite:
+        assert int.from_bytes(veri.read()[i:i+4], 'little') == 16
     with boot(w, nvme, nvme, sata, **{**ACILIS, 'ag_aygitlari': ('-nic', 'none')}) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         konum = baslat(c)
         islem(c, yol)
         kapat(c, konum, esc=False)
+        if islem == kapasite:
+            # Kapanış günlüğünün de yer bulamadığını seri hattan doğrula.
+            c.expected += b'UYARI kapanis kaydi disk dolu\n'
         c.shutdown()
     fat = Fat(veri.read())
     fat.verify_info()
     assert fat.get('/ornek.txt') == SABLON
+    if islem == kapasite:
+        assert fat.get('/dolu.txt') == dosyalar['dolu.txt']
+        return fat.get('/dolu.txt')
     if islem == sinir:
         assert fat.get('/sinir.txt') == dosyalar['sinir.txt']
         return fat.get('/sinir.txt')
@@ -301,7 +338,7 @@ if __name__ == '__main__':
         kok = Path(tmp)
         elf = kok / 'masaustu.elf'
         derle('build/codegen', a.kaynak, elf)
-        isler = {f.__name__: f for f in (sablon, kapanis, klavye, yeniden, eksik, dolu, birak, sinir, seri)}
+        isler = {f.__name__: f for f in (sablon, kapanis, klavye, yeniden, eksik, dolu, birak, sinir, seri, kapasite)}
         for ad in a.senaryo or isler:
             islem = isler[ad]
             konuk = elf

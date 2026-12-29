@@ -82,6 +82,14 @@ def ayar(no, sira, olcek=1, deger=False, *, ilk=0):
     return x + 8*sutun*olcek, y + (24*(sira-ilk)+ara+4)*olcek
 
 
+def panel_satir(satir):
+    return 4*8, satir*16
+
+
+def cubuk_klavye(gen, yuk):
+    return (gen-168)//8*8, yuk-16
+
+
 def istem(no=2):
     x, y = baslik(no)
     return x, y+32
