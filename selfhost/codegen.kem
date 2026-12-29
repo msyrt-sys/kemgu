@@ -35786,6 +35786,7 @@ işlev sinir_tipleri(p: &değişken Ayr, bl: metin) -> tam32 {
             eğer say != dizi_al(p.a_cs, n) { sekil_hata(p, n, "T048"); }
             değişken i: tam32 = 1;
             iken i < dizi_al(p.a_cs, n) { kontrol_dugum(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + i)); i = i + 1; }
+            ozellik_arg_sinirlari(p, n, o);   // [D-1416] `T: Ust<tam32>`, `özellik Ust<X: Cv>`
         }
     }
     ver 0;
@@ -37253,7 +37254,7 @@ işlev satirici_modul_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
     ver ay_metin_listede(p.sim_ad, ad) ve (ay_metin_listede(p.yuklu_mod, ad) == yanlış);
 }
 // [D-1260] `uygula Ust<M> için P`: M, `özellik Ust<X: Cv>`nin sınırını sağlamalı. Kendi `U`su kendi sınırlarıyla (`l`) bilinir.
-işlev uygula_ozellik_siniri(p: &değişken Ayr, u: tam32, l: Dizi<metin>) -> tam32 {
+işlev uygula_ozellik_siniri(p: &değişken Ayr, u: tam32) -> tam32 {
     eğer dizi_al(p.a_cs, u) < 2 { ver 0; }
     değişken on: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, u) + 1);
     eğer dizi_al(p.a_tk, on) == TK_ISLEV { ver 0; }
@@ -37262,27 +37263,24 @@ işlev uygula_ozellik_siniri(p: &değişken Ayr, u: tam32, l: Dizi<metin>) -> ta
     değişken oas: tam32 = 0;
     eğer dizi_al(p.a_tk, on) == TK_TIP_KULLANICI { oas = dizi_al(p.a_cs, on) - 1; }
     eğer oas != dizi_boyut(ozellik_parametreleri(p, o)) { ver sekil_hata(p, on, "T048"); }   // [D-1290] `uygula Cv için Q`
+    ver ozellik_arg_sinirlari(p, on, o);
+}
+// Yazılı özelliğin (`uygula Ust<M> için P`, `T: Ust<M>`) argümanları `o`nun parametre sınırlarını sağlamalı; `p.tpg` kuruludur.
+işlev ozellik_arg_sinirlari(p: &değişken Ayr, on: tam32, o: tam32) -> tam32 {
     eğer metin_uzunluk(uygula_sinirlari(p, o)) == 0 { ver 0; }
-    değişken efn: tam32 = p.aktif_fn;
-    değişken eu: Dizi<metin> = p.ugp_akt;
     değişken ea: Dizi<metin> = p.ik_ad;
     değişken et: Dizi<metin> = p.ik_tip;
-    p.aktif_fn = 0 - 1; p.ugp_akt = l; p.oz_akt = u;
-    değişken lt: Dizi<metin> = [];
-    için a: l { dizi_ekle(lt, metin_birlestir("%", a)); }
-    p.ik_ad = l; p.ik_tip = lt;
+    p.ik_ad = p.tpg; p.ik_tip = opak_tipler(p.tpg);
     değişken pt: Dizi<metin> = [];
     değişken i: tam32 = 1;
     iken i < dizi_al(p.a_cs, on) { dizi_ekle(pt, tam_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, on) + i))); i = i + 1; }
     p.ik_ad = ea; p.ik_tip = et;
     değişken pa: Dizi<metin> = ozellik_parametreleri(p, o);
     i = 0;
-    değişken k: tam32 = 0;
-    iken (i < dizi_boyut(p.ugp_uyg)) ve (k < dizi_boyut(pt)) {
-        eğer dizi_al(p.ugp_uyg, i) == o { sinir_sor(p, dizi_al(p.cocuk, dizi_al(p.a_cb, on) + k + 1), dizi_al(pt, k), dizi_al(p.ugp_bl, i), pa, pt); k = k + 1; }
+    için bl: ozellik_param_sinirlari(p, o) {
+        eğer i < dizi_boyut(pt) { sinir_sor(p, dizi_al(p.cocuk, dizi_al(p.a_cb, on) + i + 1), pt[i], bl, pa, pt); }
         i = i + 1;
     }
-    p.aktif_fn = efn; p.ugp_akt = eu; p.oz_akt = 0 - 1;
     ver 0;
 }
 // `uygula` ya da `özellik` düğümünün tip parametreleri.
@@ -37308,8 +37306,8 @@ işlev kontrol_uygula_hedef(p: &değişken Ayr, u: tam32) -> tam32 {
     p.tpg_acik = 1;
     kontrol_dugum(p, ht);
     parametre_sinir_tipleri(p, u);
+    uygula_ozellik_siniri(p, u);
     p.tpg_acik = 0;
-    uygula_ozellik_siniri(p, u, l);
     ver 0;
 }
 // [D-1019] Modül gövdesi KENDİ kapsamında denetlenir: çıplak ad önce bu modülün, sonra saran modüllerin işlevi,
