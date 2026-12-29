@@ -1,0 +1,201 @@
+// Tercihli oylama. İlk argüman aday sırası, kalanlar birer pusula.
+// Örnek: sandik ABC AC BA C CB
+yapı Sandık {
+    adaylar: metin;
+    pusula: Dizi<metin>;
+    etkin: Dizi<tam32>;
+}
+
+işlev harf(s: metin, i: tam32) -> metin {
+    ver metin_kes(s, i, 1);
+}
+
+işlev yer(s: metin, aranan: metin) -> tam32 {
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        eğer harf(s, i) == aranan {
+            ver i;
+        }
+        i = i + 1;
+    }
+    ver -1;
+}
+
+işlev yinelenen(s: metin) -> mantıksal {
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        eğer yer(s, harf(s, i)) != i {
+            ver doğru;
+        }
+        i = i + 1;
+    }
+    ver yanlış;
+}
+
+işlev adaylar_geçerli(s: metin) -> mantıksal {
+    değişken n = metin_uzunluk(s);
+    eğer n < 2 veya n > 12 {
+        ver yanlış;
+    }
+    değişken i = 0;
+    iken i < n {
+        değişken c = metin_bayt(s, i) olarak tam32;
+        eğer c < 65 veya c > 90 {
+            ver yanlış;
+        }
+        i = i + 1;
+    }
+    ver değil yinelenen(s);
+}
+
+işlev pusula_sorunu(s: metin, adaylar: metin) -> metin {
+    değişken n = metin_uzunluk(s);
+    eğer n < 1 veya n > metin_uzunluk(adaylar) {
+        ver "boy";
+    }
+    değişken i = 0;
+    iken i < n {
+        eğer yer(adaylar, harf(s, i)) < 0 {
+            ver "aday";
+        }
+        i = i + 1;
+    }
+    eğer yinelenen(s) {
+        ver "tekrar";
+    }
+    ver "";
+}
+
+işlev dizi_kur(n: tam32, ilk: tam32) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = dizi_olustur(0);
+    iken dizi_boyut(d) < n {
+        dizi_ekle(d, ilk);
+    }
+    ver d;
+}
+
+işlev sayı(n: tam32) -> metin {
+    ver tam_metin(n olarak tam64);
+}
+
+işlev oku() -> sonuç<Sandık, metin> {
+    eğer arg_sayi() < 3 veya arg_sayi() > 258 {
+        ver hata("girdi");
+    }
+    değişken adaylar = arg_al(1);
+    eğer değil adaylar_geçerli(adaylar) {
+        ver hata("adaylar");
+    }
+    değişken pusula: Dizi<metin> = dizi_olustur(0);
+    değişken i = 2;
+    iken i < arg_sayi() {
+        değişken s = arg_al(i);
+        değişken eksik = pusula_sorunu(s, adaylar);
+        eğer eksik != "" {
+            değişken sıra = metin_birlestir(sayı(i - 1), " ");
+            ver hata(metin_birlestir(sıra, eksik));
+        }
+        dizi_ekle(pusula, s);
+        i = i + 1;
+    }
+    ver tamam(Sandık {
+        adaylar: adaylar,
+        pusula: pusula,
+        etkin: dizi_kur(metin_uzunluk(adaylar), 1)
+    });
+}
+
+// Pusulanın henüz elenmemiş ilk tercihi bu turda bir oy alır.
+işlev tercih(k: Sandık, s: metin) -> tam32 {
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        değişken j = yer(k.adaylar, harf(s, i));
+        eğer dizi_al(k.etkin, j) == 1 {
+            ver j;
+        }
+        i = i + 1;
+    }
+    ver -1;
+}
+
+işlev say(k: Sandık, oy: Dizi<tam32>) -> tam32 {
+    değişken toplam = 0;
+    için s: k.pusula {
+        değişken j = tercih(k, s);
+        eğer j >= 0 {
+            dizi_yaz(oy, j, dizi_al(oy, j) + 1);
+            toplam = toplam + 1;
+        }
+    }
+    ver toplam;
+}
+
+işlev döküm(k: Sandık, oy: Dizi<tam32>, toplam: tam32) {
+    değişken satır = "";
+    değişken i = 0;
+    iken i < dizi_boyut(oy) {
+        eğer dizi_al(k.etkin, i) == 1 {
+            değişken ad = harf(k.adaylar, i);
+            satır = metin_birlestir(satır, ad);
+            satır = metin_birlestir(satır, "=");
+            satır = metin_birlestir(satır, sayı(dizi_al(oy, i)));
+            satır = metin_birlestir(satır, " ");
+        }
+        i = i + 1;
+    }
+    değişken tükenen = dizi_boyut(k.pusula) - toplam;
+    değişken son = metin_birlestir("tükenen=", sayı(tükenen));
+    yazdir_metin(metin_birlestir(satır, son));
+}
+
+// Çoğunluk yalnız hâlâ sayılabilen pusulalar üzerinden hesaplanır.
+// Tam yarısı yetmez. Tek sayıda pusula kalırsa bölümü yuvarlama.
+işlev çoğunluk(n: tam32, toplam: tam32) -> mantıksal {
+    ver n * 2 > toplam;
+}
+
+// Son sırayı paylaşanlardan aday listesinde en sağdaki elenir.
+işlev seç(k: Sandık) -> metin {
+    değişken kalan = metin_uzunluk(k.adaylar);
+    iken kalan > 0 {
+        değişken oy = dizi_kur(metin_uzunluk(k.adaylar), 0);
+        değişken toplam = say(k, oy);
+        döküm(k, oy, toplam);
+        eğer toplam == 0 {
+            ver "oy kalmadı";
+        }
+        değişken en_az = toplam + 1;
+        değişken son = -1;
+        değişken i = 0;
+        iken i < dizi_boyut(oy) {
+            eğer dizi_al(k.etkin, i) == 1 {
+                değişken n = dizi_al(oy, i);
+                eğer çoğunluk(n, toplam) {
+                    ver metin_birlestir("kazanan ", harf(k.adaylar, i));
+                }
+                eğer n <= en_az {
+                    en_az = n;
+                    son = i;
+                }
+            }
+            i = i + 1;
+        }
+        yazdir_metin(metin_birlestir("elenen ", harf(k.adaylar, son)));
+        dizi_yaz(k.etkin, son, 0);
+        kalan = kalan - 1;
+    }
+    ver "oy kalmadı";
+}
+
+işlev main() -> tam32 {
+    // Bozuk tek bir pusula bile varsa kısmi döküm yazma.
+    eşleş oku() {
+        tamam(k) => {
+            yazdir_metin(seç(k));
+        }
+        hata(neden) => {
+            yazdir_metin(metin_birlestir("HATA ", neden));
+        }
+    }
+    ver 0;
+}

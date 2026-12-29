@@ -69,3 +69,44 @@ def dene(kaynak, vakalar, derle, kos, ek=False):
                 raise SystemExit(f"{kaynak} #{sayi} {args} beklenen {beklenen!r} gelen {gelen!r}")
             sayi += 1
         print(f"OKUR {kaynak.stem} {satir} satır, {sayi} vaka")
+
+
+def sandik(adlar, *oylar):
+    kalan = list(adlar)
+    satirlar = []
+    while kalan:
+        say = {ad: 0 for ad in kalan}
+        for oy in oylar:
+            for ad in oy:
+                if ad in say:
+                    say[ad] += 1
+                    break
+        n = sum(say.values())
+        satirlar.append(" ".join([*(f"{a}={say[a]}" for a in kalan), f"tükenen={len(oylar)-n}"]))
+        ilk = max(kalan, key=say.get)
+        if say[ilk] >= n//2 + 1:
+            satirlar.append("kazanan " + ilk)
+            return "\n".join(satirlar)
+        son = min(reversed(kalan), key=say.get)
+        satirlar.append("elenen " + son)
+        kalan.remove(son)
+    raise AssertionError(oylar)
+
+
+def sandiklar(ek):
+    for args, hata in [(["AB"], "girdi"), (["AA", "A"], "adaylar"), (["AÇ", "A"], "adaylar"),
+                       (["AB", "A", "AA"], "2 tekrar"), (["AB", "C"], "1 aday"),
+                       (["AB", ""], "1 boy"), (["AB"] + ["A"]*257, "girdi")]:
+        yield args, "HATA " + hata
+    for args in [["AB", "B", "A"], ["ABC", "AC", "BA", "C", "CB"],
+                 ["CAB", "C", "A", "B"], ["ABD", "BA", "B", "D", "DA", "AD"],
+                 ["AB", "B"], ["AB"] + ["AB"]*128 + ["B"]*128,
+                 ["ABCDEFGHIJKL", "A", "F", "B", "F", "BF"]]:
+        yield args, sandik(*args)
+    if ek:
+        r = Random(149)
+        for _ in range(64):
+            adlar = "ABCDEFG"[:r.randint(2, 7)]
+            args = [adlar, *("".join(r.sample(adlar, r.randint(1, len(adlar))))
+                             for _ in range(r.randint(1, 25)))]
+            yield args, sandik(*args)
