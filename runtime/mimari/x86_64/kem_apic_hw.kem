@@ -111,12 +111,43 @@ işlev kap_yol_kur(m: Madt, irq: tam32, vektor: tam32, hedef: tam32, maskeli: ma
       eğer irq == 1 { kap_io1=g.adres;kap_reg1=r; }
       eğer irq == 12 { kap_io12=g.adres;kap_reg12=r; }
      }
-     kap_dok("APIC_YOL",irq olarak tam64,y.gsi,v.alt); ver tamam(doğru);
+     eğer vektor==78 { kap_dok("APIC_SERI",irq olarak tam64,y.gsi,v.alt); }
+     değilse { kap_dok("APIC_YOL",irq olarak tam64,y.gsi,v.alt); }
+     ver tamam(doğru);
     } }
    }
   } }
  } }
  ver hata("GSI IOAPIC disinda");
+}
+// ISA COM1/2: yalnız doğrulanmış, BSP'ye yöneltilen bağlantı. PCI ve
+// standart dışı uçlarda eski alıcı sürer. 78 mevcut IDT koçanlarından biri.
+işlev kap_seri_kur(m: Madt,id: tam32) {
+ güvensiz {
+  değişken p: tam64=kem_uart_port olarak tam64;
+  eğer (p!=1016 ve p!=760) veya değil kem_uart_var() veya (kem_uart_oku(p+3)&128)!=0 { ver; }
+  değişken irq: tam32=4;
+  eğer p==760 { irq=3; }
+  değişken eski: tam32=kem_uart_oku(p+4);
+  eğer kem_uart_oku(p+1)!=0 veya değil kesme_kaydet(78,10) { ver; }
+  değişken alan: tam64=malloc(4096) olarak tam64;
+  eğer alan==0 { kesme_birak(78); ver; }
+  eşleş kap_yol_kur(m,irq,78,id,yanlış) {
+   hata(e)=>{}
+   tamam(v)=>{
+    kem_uart_yaz(p+4,eski|8);
+    kem_uart_yaz(p+1,1);
+    eğer (kem_uart_oku(p+4)&8)!=0 ve kem_uart_oku(p+1)==1 {
+     ku_halka=alan; ver;
+    }
+    kem_uart_yaz(p+1,0);
+    kem_uart_yaz(p+4,eski);
+    eşleş kap_yol_kur(m,irq,78,id,doğru) { hata(h)=>{} tamam(k)=>{} }
+   }
+  }
+  free(alan olarak *tam8);
+  kesme_birak(78);
+ }
 }
 çıplak işlev kap_pit_bekle(n: tam64) -> mantıksal {
  değişken i: tam32 = 0;
@@ -211,6 +242,7 @@ işlev uefi_apic_kur(b: UefiBilgi) -> sonuç<mantıksal,metin> {
   eşleş kap_yol_kur(m,0,32,id,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
   güvensiz { smp_lapic_periyodu=periyot; }
   kap_dok("APIC_KAL",sure,fark,periyot);
+  kap_seri_kur(m,id);
   kem_mmio_yaz32(a+800,131120);kem_mmio_yaz32(a+896,periyot);
   kz_irq_ac();
   güvensiz { eğer uefi_surec_ayirici != 0 ve smp_birden_cok ve smp_acilis_izin {
