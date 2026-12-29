@@ -1,0 +1,36 @@
+# Dalga 150 sözdizimi bulguları
+
+Taban `c8d933c8`. Her kısa örneği bir dosyaya koyup
+`build/codegen --checkdump dosya.kem` ile ölçmek mümkün. Çıkış kodu
+tanı varken de sıfır. Aşağıda konumlar yerine tanı kodları verildi.
+`tani.md` içindeki P kodları, DT-SOZ ile ilişkili L kodları ve iki
+kez yazılan niteleyicinin RT006 kodu ayrıştırıcı reddi sayıldı.
+Örneğin `işlev f(){a;}` için T002, `işlev f()->tam32{ver doğru;}`
+için T020 sözdizimi kabulüdür. `işlev f(){ver 1}` için P090 rettir.
+
+## Belgeden derleyiciye
+
+İlk türetimde 64 üretim, 373 dal ve 196 ayrı kaynak vardı. 25 ret
+aşağıdaki ilk iki satıra indi. Ek sınır denemelerinde aynı üretimlerin
+birlikte kullanılmasından doğan koşullar da denetlendi.
+
+| Bulgu | En küçük ayırt edici biçimler | Kök ve işlem |
+|---|---|---|
+| C150-001 | `işlev f(){satıriçi_asm{}}` P266 ve P267, yalnız `mimari:x` P267, yalnız `şablon:"x"` P266 | Belge sıfır maddeye izin veriyordu. On reddin ortak nedeni eksik zorunlu madde. İki sıralama da yazıldı. Son şablon `""` ise yine P267. |
+| C150-002 | `işlev f(){0x;}` L013, aynı yerde `0o`, `0b`, büyük harfleri, `0x_`, `0o_`, `0b_`, `1e`, `1.e`, `1E`, `1e+`, `1e-`, `1e_` | Belgedeki yineleme hiç rakam üretmeyebiliyordu. On beş ret DT-SOZ-002 ile uyumlu. Her tabanda ve üste en az bir rakam zorunlu kılındı. |
+| C150-003 | `işlev f(){delege(1,);}` ve `geri_al(1,)` P010, `f(1,)` sözdizimi kabulü | Belge sıradan çağrının son virgülünü iki özel çağrıya da taşıyordu. Bunların argüman listesi ayrıldı. |
+| C150-004 | `işlev f(){x olarak T < a;}` P319, `x olarak T::<A>()` P124 | Adla başlayan tip önce kendi yolunu ve tip argümanlarını okuyor. Karşılaştırma veya çağrı için dönüşümü paranteze alma kuralı açıklandı. |
+| C150-005 | `işlev f(){eşleş x{_()=>{}}}` P220, `işlev f(x:Dizi<A,B>){}` P318b | Joker ve niteliksiz Dizi sıradan ad yerinde özel anlam kazanıyor. Bağlam koşulları belirtildi. |
+
+## Dal kapsaması
+
+`python3 -B -X utf8 tests/belge/gramer150.py --tablo > build/dal150.tsv`
+her satırda üretim ve alt düğüm yolu, seçenek numarası, sonuç ve tam
+kaynağı verir. Kökte tek seçenek de sayılır. Köşeli ve küme ayraçları
+için boş ve dolu durum ayrı seçenektir. Aynı kaynağa ulaşan yollar
+bir kez derlenir. Bu ölçü tüm olası dal birleşimlerini kapsamaz.
+
+| Türetim | Üretim | Hedeflenen dal | Ayrı program | Sözdizimi kabulü |
+|---|---:|---:|---:|---:|
+| Taban | 64 | 373 | 196 | 171 |
+| A sonu | 68 | 404 | 208 | 208 |
