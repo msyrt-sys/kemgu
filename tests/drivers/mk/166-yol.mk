@@ -12,7 +12,7 @@ calistir_yol166: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtim
 # Her denemede tek konuk çalışır. Derlemeyi yollar arasında paylaş.
 calistir_yol166_qemu: export KEMGU_ELF_ONBELLEK := 1
 calistir_yol166_qemu: $(X86_KAHIN_ON)
-	@PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools python3 -B -X utf8 tests/qemu/yol166.py
+	@python3 -B -u -X utf8 tools/kapi/konak.py yalniz:x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools -- tests/qemu/yol166.py
 else
 calistir_yol166 calistir_yol166_qemu:
 	+$(MAKE) -f Makefile $@
