@@ -7,7 +7,7 @@ MKT_KONAK := calistir_mmio_mock_test calistir_blk_oku_test calistir_duzenle_pano
 	calistir_dalga28_qmp_akisi calistir_dalga36_vt
 MKT_SSH := calistir_dalga36_kripto calistir_dalga36_sha512 calistir_dalga36_rastgele calistir_dalga37_p256_vektor \
 	calistir_dalga37_konak calistir_dalga37_terminal
-MKT_KABUK := calistir_ext2_vfs calistir_dalga28_betik calistir_dalga29_ses
+MKT_KABUK := calistir_ext2_vfs calistir_dalga28_betik calistir_dalga29_ses calistir_tampon144
 MKT_ARM := calistir_dalga35_arm_parite calistir_dalga37_ssh_arm
 
 ifneq ($(filter Makefile,$(MAKEFILE_LIST)),)
