@@ -38,3 +38,123 @@ Yeni 51 belirsiz birleşim için iki soru daha var.
   diğer yedi konum 4 verdi. Yapı ve iç içe seçimlikte yalnız başvuru
   kabul edildi. Yapı komşuları ve iç desen tutmadı (−701 ve −702).
   Diğer 14 kaynak T001, T020 veya T013 aldı.
+
+## Gözlenen beş kök
+
+Kümeler gözlenebilen davranışa dayanıyor. Derleyici kaynağı incelenmedi.
+[Açık tablosunda](../../tests/matris163/acik.tsv) her birleşim ve kip
+için beklenen ve gelen çıktı ayrı. Aşağıdaki örnekler daha küçük
+olduğu için bazı sayılar farklı. Her örnek ayrı bir dosya.
+
+### C165-001 · Küresel alıcıda değişiklik kalmıyor
+
+DT-TIP-006, DT-BEL-001 ve DT-BEL-004. Değişebilir alıcı aynı yere
+başvurur. Üç birleşim, iki kipte de aynı fark. Küçük örnekte 37
+beklenirken 9 yazılıyor. Matriste yöntemin içinden okunan yeni değer
+doğru, çağrıdan sonraki küresel okuma eski. Aynı yöntemin yerel ve alan
+alıcısında iki okuma da yeni değeri veriyor.
+
+```kemgu
+küresel değişken x: tam64 = 9;
+uygula tam64 {
+    işlev koy(&değişken kendin) { güvensiz { *kendin = 37; } }
+}
+işlev main() -> tam32 {
+    güvensiz { x.koy(); yazdir_tam64(x); }
+    ver 0;
+}
+```
+
+### C165-002 · Çift başvuruda alan yazma
+
+DT-BEL-001 ve DT-TIP-004. `*p` değişebilir yapı başvurusunu verir.
+Aşağıda iki kipte de beklenen 37, gelen 13. Matrisin beş birleşiminde
+alan, iç alan, kopya, ikinci başvuru ve art arda yazma etkileniyor.
+-O2'de beşi eski değeri okudu. -O0'da alan, ikinci başvuru ve art arda
+yazma SIGSEGV ile sonlandı. Kopyada özgün değer değişmedi, iç alanda
+ayrıca komşu kontrolü −503 yazdı. Süreç hataları mimariye ve yerleşime
+duyarlı olabilir. Açık tablosu bu değişikliği de bildirir. Aynı
+başvurudan bütün yapıyı değiştirme ve yöntem çağrısı geçti.
+
+```kemgu
+yapı K { sol: tam32; v: tam64; }
+işlev main() -> tam32 {
+    değişken x = K { sol: 31, v: 13 };
+    değişken r = &değişken x;
+    değişken p = &değişken r;
+    (*p).v = 37;
+    yazdir_tam64(x.v);
+    ver 0;
+}
+```
+
+### C165-003 · Sayısal literal başvuru altında hedef tipi almıyor
+
+DT-TIP-001, DT-TIP-002, DT-TIP-009 ve DT-BEL-001. Bildirimdeki
+`&tam64` hedefinin gösterdiği tip `tam64`. Aynı aileden 37 bu tipe
+sığıyor. Beklenen kabul ve 37, gelen T001 (`&tam32`). Aynı fark
+`tam8`, `dtam64` ve `kesirli32` (37.25) ile toplam dört birleşim.
+Başvuru dışındaki yedi konumda değerler doğru. Ret, iyileştirmeden
+önceki ortak denetimde oluşuyor.
+
+```kemgu
+işlev main() -> tam32 {
+    değişken r: &tam64 = &37;
+    yazdir_tam64(*r);
+    ver 0;
+}
+```
+
+### C165-004 · Başvuru altındaki hiç için geçersiz LLVM
+
+DT-TIP-007, DT-TIP-009 ve DT-BEL-001. Altı birleşim. Açıkça
+`seçimlik<T>` beklenen yerde `hiç` boş seçeneği verir. Aşağıda beklenen
+çıkış 0. Denetim başarılı, her iki kipte clang
+`use of undefined value '@hiç'` ile duruyor. `&[]`, `&değer(...)`
+ve `&üret()` aynı konumda çalışıyor.
+
+```kemgu
+işlev main() -> tam32 {
+    değişken r: &seçimlik<tam64> = &hiç;
+    eşleş *r { hiç => { ver 0; } _ => { ver 1; } }
+}
+```
+
+### C165-005 · Dosyada sabitsüre varken kısa devrede sabit okunuyor
+
+DT-SOZDIZIM-001 ve DT-SOZDIZIM-003. Soldaki değer sonucu belirlediğinde
+sağdaki sabit okunmaz. DT-ES-002'deki etiket bu ifadenin işleneni değil.
+İki birleşim, iki kip. Beklenen çıkış 0, gelen sıfıra bölme paniği
+(SIGABRT). Matris `yanlış ve b` ile `doğru veya b` örneklerinin ikisini
+de içeriyor. Etiketsiz dosyada ve sağ yan işlev ya da yöntem olduğunda
+kısa devre doğru.
+
+```kemgu
+sabit b: mantıksal = (1 / 0) == 0;
+işlev main() -> tam32 {
+    değişken v: sabitsüre<tam32> = sabitsüre_olustur(4);
+    eğer yanlış ve b { ver 1; }
+    ver 0;
+}
+```
+
+### Tekrar
+
+Küçük örneği `build/kucuk165.kem` adıyla kaydettikten sonra her kipi
+aynı IR'den bağlamak için şu komutlar kullanılabilir. C165-003 için ilk
+adım, C165-004 için bağlama adımı ret verir.
+
+```bash
+(
+    set -e
+    ulimit -v 2097152
+    ulimit -c 0
+    p=$(mktemp -d build/deneme165.XXXXXX)
+    timeout 10 build/kemgu --check build/kucuk165.kem
+    timeout 10 build/kemgu --llvm build/kucuk165.kem > "$p/a.ll"
+    for kip in -O0 -O2; do
+        timeout 10 clang "$kip" "$p/a.ll" build/kdl_runtime.o -pthread -lm -o "$p/a$kip"
+        timeout 10 "$p/a$kip"
+    done
+)
+```

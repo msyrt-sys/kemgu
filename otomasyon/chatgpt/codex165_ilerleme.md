@@ -46,3 +46,10 @@ ayrıca tek tek denendi.
 424 eski ve 51 yeni sorulu satırda 340 kabul, 135 ret ve 680 çalışma
 gözlemi. Eski satırların 306'sı kabul, 118'i ret. Toplam 15 soru.
 Seçim geçti, kısa matris 42,69 sn, 2134 ölçüm.
+
+## 6 · Kökler
+
+11.23 · C165-001…005 sırasıyla 3, 5, 4, 6 ve 2 birleşim.
+Küçük örnekler, kurallar ve karşılıkları bulgular belgesinde.
+20 yeni birleşim × 2 kip ve önceki 12 kayıt birebir eşleşti.
+Seçim geçti, kısa matris 46,02 sn, 2134 ölçüm.
