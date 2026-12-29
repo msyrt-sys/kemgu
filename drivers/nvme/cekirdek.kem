@@ -2,7 +2,7 @@
 // DMA sözleşmesi: taban'dan başlayan, 4096 hizalı alan çağırana aittir.
 // İlk 4 sayfa ASQ/ACQ/SQ1/CQ1, ardından 64 KiB veri ve bir PRP liste sayfası.
 // İki çift istenirse SQ2/CQ2 için sona iki sayfa daha ayrılır.
-kullan drivers::blok::kurtarma::{ disk_yeniden_dene };
+kullan drivers::blok::kurtarma::{ disk_yeniden_dene, disk_yoklama_us };
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
 kullan drivers::ortak::bayt::{ yaz_le32, bayt_sifir, oku_u8, oku_le16 };
 kullan drivers::nvme::kayit::{ NvmeCap, nvme_cap_coz, nvme_hazir, nvme_fatal };
@@ -14,7 +14,7 @@ genel yapı NvmeSaglik {
 genel yapı NvmeDurum {
     genel saglik_tamponu: tam64; genel saglik: seçimlik<NvmeSaglik>;
     genel cerceve_hedefi: tam64;
-    deneme: tam32; genel son_sc: tam32; genel son_sct: tam32; genel cq1_kesmeli: mantıksal; genel adim: tam32; taban: tam64; qboy: tam32; dstrd: tam32; sinir: tam32; beklenen: tam32;
+    deneme: tam32; genel son_sc: tam32; genel son_sct: tam32; genel cq1_kesmeli: mantıksal; genel adim: tam32; taban: tam64; qboy: tam32; dstrd: tam32; sinir: tam32; beklenen_us: tam32;
     genel hazir: mantıksal; mesaj: metin; genel yonetim: tam32; cid: tam32;
     aq_son: tam32; aq_bas: tam32; aq_faz: mantıksal; io_son: tam32; io_bas: tam32; io_faz: mantıksal;
     io_diger_son: tam32; io_diger_bas: tam32; io_diger_faz: mantıksal;
@@ -36,7 +36,7 @@ genel işlev nvme_yeni_kuyruklu(taban: tam64,qboy: tam32,adet: tam32) -> sonuç<
     değişken bayt: tam64 = 86016+((adet-1) olarak tam64)*8192;
     eğer taban <= 0 veya taban%4096 != 0 veya taban > 9223372036854775807-bayt veya qboy < 2 veya qboy > 64 { ver hata("nvme dma veya kuyruk"); }
     değişken bos: Dizi<dtam8> = [];
-    ver tamam(NvmeDurum { saglik_tamponu:0, saglik:hiç, cerceve_hedefi:0, deneme:0, son_sc:0, son_sct:0, cq1_kesmeli:yanlış, adim: 0, taban: taban, qboy: qboy, dstrd: 0, sinir: 500, beklenen: 0, hazir: yanlış, mesaj: "", yonetim: 0, cid: 0, aq_son: 0, aq_bas: 0, aq_faz: doğru, io_son: 0, io_bas: 0, io_faz: doğru,
+    ver tamam(NvmeDurum { saglik_tamponu:0, saglik:hiç, cerceve_hedefi:0, deneme:0, son_sc:0, son_sct:0, cq1_kesmeli:yanlış, adim: 0, taban: taban, qboy: qboy, dstrd: 0, sinir: 500, beklenen_us: 0, hazir: yanlış, mesaj: "", yonetim: 0, cid: 0, aq_son: 0, aq_bas: 0, aq_faz: doğru, io_son: 0, io_bas: 0, io_faz: doğru,
         io_diger_son:0,io_diger_bas:0,io_diger_faz:doğru,io_qid:1,kuyruk_cifti:adet,k1_tamam:0,k2_tamam:0,en_cok_bekleyen:0,
         azami: 65536, blok_bayt: 512, kapasite: 0, islem: 0, lba: 0, kalan: 0, tamamlanan: 0, parca: 0, veri: bos, sonuc: bos, komut: bos, prp: bos });
 }
@@ -119,12 +119,15 @@ işlev cq_oku(s: &değişken NvmeDurum) -> GcIstek {
     s.adim=26; ver GcIstek::BellekOku(adres,16);
 }
 işlev bekle(s: &değişken NvmeDurum, adim: tam32) -> GcIstek {
-    eğer s.beklenen >= s.sinir {
+    eğer s.beklenen_us >= s.sinir*1000 {
         // İsteğe bağlı sağlık sayfası ayrı bir DMA sayfasına yazılır.
         eğer s.yonetim==8 { ver tamamlandi(s); }
         ver nvme_hata(s,"nvme zaman asimi");
     }
-    s.beklenen=s.beklenen+1; s.adim=adim; ver GcIstek::Bekle(1000);
+    // Yalnız komut tamamlanmasını hızlandır. Hazır ve sıfırlama evreleri değişmez.
+    değişken us: tam32=1000;
+    eğer adim==27 { us=disk_yoklama_us(s.beklenen_us); }
+    s.beklenen_us=s.beklenen_us+us; s.adim=adim; ver GcIstek::Bekle(us);
 }
 genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
     eğer s.adim == 0-1 { ver GcIstek::Hata(s.mesaj); }
@@ -159,7 +162,7 @@ genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
     eğer s.adim == 8 { s.adim=9; değişken q: tam64 = (s.qboy-1) olarak tam64; ver GcIstek::Yaz32(36,q|(q<<16)); }
     eğer s.adim == 9 { s.adim=10; ver GcIstek::Yaz64(40,s.taban); }
     eğer s.adim == 10 { s.adim=11; ver GcIstek::Yaz64(48,s.taban+4096); }
-    eğer s.adim == 11 { s.adim=12; s.beklenen=0; ver GcIstek::Yaz32(20,4587521); }
+    eğer s.adim == 11 { s.adim=12; s.beklenen_us=0; ver GcIstek::Yaz32(20,4587521); }
     eğer s.adim == 12 veya s.adim == 14 { s.adim=13; ver GcIstek::Oku32(28); }
     eğer s.adim == 13 {
         eğer nvme_fatal(y.deger) { ver nvme_hata(s,"nvme cfs"); }
@@ -179,7 +182,7 @@ genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
         }
         s.adim=24; ver GcIstek::Yaz32(zil(s,yanlış),son olarak tam64);
     }
-    eğer s.adim == 24 veya s.adim == 27 { eğer s.adim == 24 { s.beklenen=0; } s.adim=25; ver GcIstek::Oku32(28); }
+    eğer s.adim == 24 veya s.adim == 27 { eğer s.adim == 24 { s.beklenen_us=0; } s.adim=25; ver GcIstek::Oku32(28); }
     eğer s.adim == 25 { eğer nvme_fatal(y.deger) { ver nvme_hata(s,"nvme cfs"); } ver cq_oku(s); }
     eğer s.adim == 26 veya s.adim == 31 {
         eşleş nvme_cq_coz(y.baytlar) {

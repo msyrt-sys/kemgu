@@ -1,0 +1,49 @@
+// Python: list(itertools.accumulate([8,16,32,64,128,256,496])).
+// Aygıt 40 us sonra hazırsa ilk gözlem anı ve hiç bitmezse toplam bütçe.
+kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_yeni, nvme_adim };
+kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_yeni, ahci_adim };
+kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni, usb_depo_adim };
+kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+işlev main() -> tam32 {
+    eşleş nvme_yeni(65536,2) { hata(e)=>{ver 1;} tamam(n)=>{
+    eşleş ahci_yeni(65536,0) { hata(e)=>{ver 2;} tamam(a)=>{
+    eşleş usb_depo_yeni(65536,8196,4152,1,2,129,0) { hata(e)=>{ver 3;} tamam(u)=>{
+        değişken nv: NvmeDurum=n;
+        değişken ah: AhciDurum=a;
+        değişken us: UsbDepo=u;
+        değişken y: GcYanit=gc_bos();
+        y.baytlar=bayt_sifir(16);
+        değişken hata_adet: tam32=0;
+        değişken tur: tam32=0;
+        iken tur<3 {
+            değişken toplam: tam32=0;
+            değişken son: tam32=0;
+            değişken sinir: tam32=500000;
+            eğer tur==1 { sinir=1000000; }
+            eğer tur==2 { sinir=999000; }
+            iken toplam<=sinir {
+                değişken q: GcIstek=GcIstek::Bitti;
+                eğer tur==0 { nv.adim=26; q=nvme_adim(&değişken nv,y); }
+                eğer tur==1 { ah.adim=42; y.deger=1; q=ahci_adim(&değişken ah,y); }
+                eğer tur==2 { us.t=9; q=usb_depo_adim(&değişken us,y); }
+                eşleş q {
+                    GcIstek::Bekle(t)=>{
+                        eğer t<son veya t<=0 veya t>1000 veya t>sinir-toplam { ver 4; }
+                        son=t;
+                        eğer toplam<40 ve toplam+t>=40 {
+                            yazdir_tam(toplam+t);
+                            eğer toplam+t>56 { hata_adet=hata_adet+1; }
+                        }
+                        toplam=toplam+t;
+                    }
+                    GcIstek::Hata(m)=>{ eğer toplam!=sinir { ver 5; } toplam=toplam+1; }
+                    _=>{ver 6;}
+                }
+            }
+            tur=tur+1;
+        }
+        ver hata_adet;
+    } } } } } }
+}

@@ -1,6 +1,6 @@
 // Sans-IO AHCI: port başına tek istek. Bütün uygulanmış portlar taranır.
 // DMA: 4096 hizalı 73728 bayt; CLB +0, FB +1024, tablo +4096, veri +8192.
-kullan drivers::blok::kurtarma::{ disk_yeniden_dene };
+kullan drivers::blok::kurtarma::{ disk_yeniden_dene, disk_yoklama_us };
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32 };
 kullan drivers::ahci::kayit::{ AhciCap, ahci_cap_coz, ahci_tfd_hata, ahci_tfd_mesgul, ahci_tfes };
@@ -11,7 +11,7 @@ genel yapı AhciDurum {
     genel cerceve_hedefi: tam64; atapi: mantıksal; genel kimlik: seçimlik<AtaKimlik>;
     genel deneme: tam32; genel son_is: tam64; genel son_tfd: tam64; sctl: tam64; eski_tfd: mantıksal; genel adim: tam32; taban: tam64; secim: tam32; genel port: tam32; aranan: tam32; nport: tam32; nyuva: tam32;
     genel portlar: Dizi<tam32>; pi: tam64; cmd: tam64; aktif: tam64; genel yuva: tam32; mesgul: mantıksal;
-    beklenen: tam32; sinir: tam32; genel hazir: mantıksal; mesaj: metin; genel kapasite: tam64; genel blok_bayt: tam32;
+    beklenen_us: tam32; sinir: tam32; genel hazir: mantıksal; mesaj: metin; genel kapasite: tam64; genel blok_bayt: tam32;
     genel islem: tam32; genel lba: tam64; kalan: tam32; parca: tam32; tamamlanan: tam32; bayt: tam32;
     veri: Dizi<dtam8>; genel sonuc: Dizi<dtam8>; baslik: Dizi<dtam8>; tablo: Dizi<dtam8>;
 }
@@ -21,7 +21,7 @@ genel çıplak işlev ahci_okuma_tamponlari(s: &değişken AhciDurum,once: AhciD
 genel işlev ahci_yeni(taban: tam64, port: tam32) -> sonuç<AhciDurum,metin> {
     eğer taban <= 0 veya taban%4096 != 0 veya taban > 9223372036854775807-73728 veya port < 0-1 veya port > 31 { ver hata("ahci dma veya port"); }
     değişken b: Dizi<dtam8> = []; değişken ps: Dizi<tam32> = [];
-    ver tamam(AhciDurum { cerceve_hedefi:0, atapi:yanlış, kimlik:hiç, deneme:0, son_is:0, son_tfd:0, sctl:0, eski_tfd:yanlış, adim: 0, taban: taban, secim: port, port: 0-1, aranan: 0, nport: 0, nyuva: 0, portlar: ps, pi: 0, cmd: 0, aktif: 0, yuva: 0, mesgul: yanlış, beklenen: 0, sinir: 1000, hazir: yanlış, mesaj: "", kapasite: 0, blok_bayt: 512, islem: 0, lba: 0, kalan: 0, parca: 0, tamamlanan: 0, bayt: 0, veri: b, sonuc: b, baslik: b, tablo: b });
+    ver tamam(AhciDurum { cerceve_hedefi:0, atapi:yanlış, kimlik:hiç, deneme:0, son_is:0, son_tfd:0, sctl:0, eski_tfd:yanlış, adim: 0, taban: taban, secim: port, port: 0-1, aranan: 0, nport: 0, nyuva: 0, portlar: ps, pi: 0, cmd: 0, aktif: 0, yuva: 0, mesgul: yanlış, beklenen_us: 0, sinir: 1000, hazir: yanlış, mesaj: "", kapasite: 0, blok_bayt: 512, islem: 0, lba: 0, kalan: 0, parca: 0, tamamlanan: 0, bayt: 0, veri: b, sonuc: b, baslik: b, tablo: b });
 }
 genel işlev ahci_atapi_yeni(taban: tam64, port: tam32) -> sonuç<AhciDurum,metin> {
     eğer port<0 { ver hata("ATAPI port gerekli"); }
@@ -37,8 +37,11 @@ işlev bekle(s: &değişken AhciDurum, adim: tam32) -> GcIstek {
     // değildir (D-1077). Yalnız onun tamamlanması uzun beklenir, öbür adımların sınırı değişmez.
     değişken sinir: tam32 = s.sinir;
     eğer adim == 43 ve s.hazir ve s.islem == 3 { sinir=30000; }
-    eğer s.beklenen >= sinir { ver hata_ver(s,"ahci zaman asimi"); }
-    s.beklenen=s.beklenen+1; s.adim=adim; ver GcIstek::Bekle(1000);
+    eğer s.beklenen_us >= sinir*1000 { ver hata_ver(s,"ahci zaman asimi"); }
+    // Yalnız komut tamamlanmasını hızlandır. Hazır ve sıfırlama evreleri değişmez.
+    değişken us: tam32=1000;
+    eğer adim==43 { us=disk_yoklama_us(s.beklenen_us); }
+    s.beklenen_us=s.beklenen_us+us; s.adim=adim; ver GcIstek::Bekle(us);
 }
 işlev tara(s: &değişken AhciDurum) -> GcIstek {
     iken s.aranan < s.nport {
@@ -48,7 +51,7 @@ işlev tara(s: &değişken AhciDurum) -> GcIstek {
     eğer s.port < 0 { ver hata_ver(s,"ahci sata aygiti yok"); }
     s.adim=7; ver GcIstek::Oku32(p(s,24));
 }
-işlev komut_baslat(s: &değişken AhciDurum) -> GcIstek { s.beklenen=0; s.adim=30; ver GcIstek::Oku32(p(s,32)); }
+işlev komut_baslat(s: &değişken AhciDurum) -> GcIstek { s.beklenen_us=0; s.adim=30; ver GcIstek::Oku32(p(s,32)); }
 işlev tablo_yaz(s: &değişken AhciDurum) -> GcIstek { s.adim=36; ver GcIstek::BellekYaz(s.taban+4096,s.tablo); }
 işlev emir_hazirla(s: &değişken AhciDurum) -> GcIstek {
     değişken op: tam32 = 236; değişken sayi: tam32 = 0; değişken lba: tam64 = 0; s.parca=0;
@@ -77,7 +80,7 @@ işlev tamamlandi(s: &değişken AhciDurum) -> GcIstek {
 // Komut tablosu ve DMA bellekleri port çalışmayı bırakana kadar yeniden kullanılmaz.
 işlev kurtarma_baslat(s: &değişken AhciDurum,m: metin) -> GcIstek {
     eğer değil s.hazir { ver hata_ver(s,m); }
-    s.mesaj=m; s.beklenen=0; s.adim=60; ver GcIstek::Oku32(p(s,32));
+    s.mesaj=m; s.beklenen_us=0; s.adim=60; ver GcIstek::Oku32(p(s,32));
 }
 işlev port_baslat(s: &değişken AhciDurum) -> GcIstek {
     s.adim=73; ver GcIstek::Yaz32(p(s,24),s.cmd|17);
@@ -152,7 +155,7 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
     eğer s.adim == 23 { s.adim=24; ver GcIstek::Yaz32(p(s,20),0); }
     eğer s.adim == 24 { s.adim=26; ver GcIstek::Yaz32(p(s,24),s.cmd|17); }
     // [D-742] FRE+ST sonrası imzayı sınırlı yokla: 0xFFFFFFFF = henüz gelmedi.
-    eğer s.adim == 26 veya s.adim == 28 { eğer s.adim == 26 { s.beklenen=0; } s.adim=27; ver GcIstek::Oku32(p(s,36)); }
+    eğer s.adim == 26 veya s.adim == 28 { eğer s.adim == 26 { s.beklenen_us=0; } s.adim=27; ver GcIstek::Oku32(p(s,36)); }
     eğer s.adim == 27 {
         eğer y.deger == 4294967295 { ver bekle(s,28); }
         // Aday ATAPI/başka imza çıktıysa kullanıcı açısından "SATA disk yok" ile aynıdır

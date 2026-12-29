@@ -1,5 +1,5 @@
 // USB BOT/SCSI; xHCI üzerinden sans-IO aktarım. Sabit kâhini: dalga4_scsi.py.
-kullan drivers::blok::kurtarma::{ disk_yeniden_dene };
+kullan drivers::blok::kurtarma::{ disk_yeniden_dene, disk_yoklama_us };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32, oku_le64, oku_be32, yaz_u8, yaz_le32, yaz_le64, yaz_be16, yaz_be32 };
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
 kullan drivers::usb::xhci_trb::{ xhci_normal, xhci_trb_kur, xhci_setup, xhci_status, xhci_olay_coz };
@@ -72,9 +72,7 @@ işlev usb_olay_bekle(s: &değişken UsbDepo) -> GcIstek {
     değişken sinir: tam32 = 999000;
     eğer s.is == 12 ve s.evre == 3 { sinir=30000000; }
     eğer s.bekleme_us >= sinir { ver usb_hata(s,"usb zaman asimi"); }
-    // İlk milisaniyede yüksek hızlı USB mikroçerçevesi kadar bekle.
-    değişken sure: tam32 = 1000;
-    eğer s.bekleme_us < 1000 { sure=125; }
+    değişken sure: tam32 = disk_yoklama_us(s.bekleme_us);
     s.bekleme_us=s.bekleme_us+sure; s.t=6;
     ver GcIstek::Bekle(sure);
 }
