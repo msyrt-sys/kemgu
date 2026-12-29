@@ -21,8 +21,8 @@ def damga(ad, x='0', y='0'):
 '''
 
 
-def hazirla(w):
-    s = Path('build/kem_os_comb.kem').read_text(encoding='utf-8')
+def hazirla(w, imaj):
+    s = imaj.with_name('kem_os_comb.kem').read_text(encoding='utf-8')
 
     def ekle(yer, on='', son=''):
         nonlocal s
@@ -51,8 +51,12 @@ def hazirla(w):
          on=damga('işle', 'bas.ack', 'bas.seq'), son=damga('ack', 'b.una', 'b.tx_ucus olarak tam64'))
     ekle('        kbk_wfi();\n', on=damga('uyku', 'sinir'), son=damga('uyan', 'sinir'))
     ekle('kgic_yaz32(a + 100, d);', on=damga('kesme', 'a', 'd olarak tam64'))
-    ekle('    eğer sonuc!=AFD_BEKLIYOR { kg_yaz64(t+8,0); }',
-         on='    güvensiz {'+damga('dön', 'num', 'sonuc')+'}\n')
+    # Kopyalanan bayt sayısını av_elf_tcp'nin başarılı dönüşünde kaydet.
+    ekle('        ver n olarak tam64;\n    }\n}\nişlev av_ag_istek(',
+         on=damga('dön', 'num', 'n olarak tam64'))
+    if 'işlev av_tcp_toplu(' in s:
+        ekle('            ver adet olarak tam64;\n        }\n        eğer num!=78',
+             on=damga('dön', 'num', 'adet olarak tam64'))
     kaynak = w/'iz.kem'
     kaynak.write_text(s, encoding='utf-8', newline='')
     return derle(w/'iz', Path('build/kemgu'), kaynak)
@@ -78,6 +82,7 @@ def rapor(w, q, imaj):
         q.call('cont')
     toplam = {'uyku': 0, 'tık': 0}
     assert satir[0][1:] == (1, 78, 4096), satir[0]
+    tx = None
     bas = satir[0][0]
     for t, no, x, y in satir:
         ad = OLAY[no]
@@ -85,8 +90,9 @@ def rapor(w, q, imaj):
         if ad in ('bildir', 'toplu'):
             tx = t
             tur = ad
-        if ad == 'iade':
+        if ad == 'iade' and tx is not None:
             toplam[tur] = toplam.get(tur, 0)+t-tx
+            tx = None
         if ad == 'uyku':
             uyku = t
         if ad == 'uyan':

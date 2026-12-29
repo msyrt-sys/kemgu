@@ -79,3 +79,17 @@ Zaman aşımı süresini geçiren kapalı soketin iki halkası da iade
 sonrası bırakıldı. Üç ömür bozması 46, 52, 53 ile yakalandı.
 calistir_kem_os_arm_ag (389 sn, ARM56 123 girdi) ve
 calistir_arm_http111 (6 sn, iki kez 152 bağlantı, sıfır yineleme) geçti.
+
+## 6. Ölçüm
+
+00.52–00.54. calistir_hiz176 (21 sn) geçti. TCG'nin imajla eş ELF
+üzerinde saydığı tüm komutlar 32 KiB'de 2 488 515 → 644 990, 4 MiB'de
+285 363 021 → 55 597 786. Her iki durumda da veri sayısı aynı kaldı
+(24 ve 3 072). Ağ komutları paket başına 91 696 → 14 922 ve
+89 029 → 13 571. Taban iki sayımda da yeni kapının tavanını aşıyor.
+11 değişimli KVM çiftinde medyanlar önce / sonra / Linux sırasıyla
+3,683 / 1,935 / 0,187 ms ve 627,870 / 229,049 / 4,017 ms. Üç kat
+komut hedefi geçti. İki kat Linux süresi hedefi açık. Yeni imajın
+izinde sekiz toplu bildirim, bir boş onay bildirimi, bir WFI görüldü.
+Sunucu son yanıtı 40 ms tuttuğunda 12 WFI ve vade geçmiş altı uyanış
+sayılmış olması, damgaların uyku ve tık sınırlarını gördüğünü doğruladı.

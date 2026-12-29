@@ -10,6 +10,7 @@ from statistics import median
 import subprocess
 from tempfile import TemporaryDirectory
 from threading import Thread
+from time import sleep
 
 from arm_ramfb_kahin import kabuk_ac
 from olc import AG, KOK, parca
@@ -66,7 +67,7 @@ def linux_derle(w):
 
 
 @contextmanager
-def sunucu(uzun, say=None):
+def sunucu(uzun, say=None, geciktir=False):
     bitti = []
     ornek = bytes(range(256)) * (KISA // 256)
 
@@ -90,6 +91,9 @@ def sunucu(uzun, say=None):
                     self.server.fark = say.fark(self.server.ilk)
                     self.server.ilk = say.oku()
                 assert b == ornek * (n//KISA)
+                if geciktir:
+                    # Yalnız iz okuyucusunun olumlu denetiminde kullanılır.
+                    sleep(0.04)
                 s.sendall(b'\xff')
             bitti.append(1)
 
@@ -106,6 +110,11 @@ def sayim(fark, pcap, port, uzun):
     with pcap.open('rb') as f:
         paket = [p for p in pcap_kayitlari(f) if p.protokol == 6 and p.hedef_port == port]
     boy = [len(p.yuk)-4*(p.yuk[12] >> 4) for p in paket]
+    sonraki = None
+    for p, n in zip(paket, boy, strict=True):
+        if n:
+            assert sonraki is None or p.sira == sonraki, (p.sira, sonraki)
+            sonraki = (p.sira+n) & 0xffffffff
     boy = [n for n in boy if n]
     assert boy[:17] == [1]*17
     boy = boy[17:]
@@ -124,13 +133,19 @@ def sayim(fark, pcap, port, uzun):
         simge[k.split('/')[-1].split('.')[-1]] += n
     print('PCAP', Counter(boy), 'veri', adet, 'TCG', sum(simge.values()))
     print(simge.most_common(30))
+    for ad, grup in (
+            ('Sağlama ve okuma', ('av_tx_toplam', 'ag_saglama', 'ag_be16')),
+            ('Kopya', ('ag_kopyala', 'av_tx_kopya')),
+            ('Kuyruk', ('av_tcp_toplu', 'arm_ag_gonder', 'vnet_gonder', 'av_tx_tanim')),
+            ('Çağrı', ('av_elf_tcp', 'kv_abi_ag'))):
+        print(ad, {k: simge[k] for k in grup}, sum(simge[k] for k in grup))
     ag = sum(n for k, n in simge.items() if k.startswith(
         ('av_ag_', 'av_tcp_', 'av_tx_', 'kv_abi_ag', 'av_elf_tcp', 'arm_ag_', 'vnet_', 'ag_', 'tcp_', 'ip4_', 'eth_')))
     print('Ağ', ag, 'komut/paket', ag/adet)
     return ag, adet
 
 
-def konuk(w, imaj, dosyalar, cpu, tcg, izle=False, uzun=False):
+def konuk(w, imaj, dosyalar, cpu, tcg, izle=False, uzun=False, geciktir=False):
     ek = ['-no-reboot']
     say = None
     if tcg:
@@ -141,7 +156,7 @@ def konuk(w, imaj, dosyalar, cpu, tcg, izle=False, uzun=False):
         assert q.call('query-kvm')['enabled'] == (not tcg)
         if not tcg:
             os.sched_setaffinity(vcpu['thread-id'], {cpu})
-        with sunucu(uzun or not (tcg or izle), say) as t:
+        with sunucu(uzun or not (tcg or izle), say, geciktir) as t:
             port = t.server_address[1]
             b = c.komut(f'baslat akis {port}', sure=40)
             print(imaj, b)
@@ -165,7 +180,11 @@ def main():
     p.add_argument('--say', action='store_true')
     p.add_argument('--uzun', action='store_true', help='--say ile 4 MiB say')
     p.add_argument('--iz', action='store_true')
+    p.add_argument('--geciktir', action='store_true', help='--iz sırasında sunucu son yanıtı 40 ms tutsun')
     a = p.parse_args()
+    assert not a.geciktir or a.iz
+    assert a.say or (a.cpu in os.sched_getaffinity(0) and 0 <= a.cpu < 1024)
+    assert not a.taban or (not a.iz and not a.say and a.taban.resolve() != a.imaj.resolve())
     assert a.tekrar > 0 and not (a.iz and a.say) and (not a.uzun or a.say)
     os.environ['KEMGU_ARM_HIZ'] = 'tcg' if a.say else 'kvm'
     with TemporaryDirectory(dir='build', prefix='ag196-') as d:
@@ -175,7 +194,7 @@ def main():
             return konuk(w, a.imaj, dosyalar, a.cpu, True, uzun=a.uzun)
         if a.iz:
             from iz import hazirla
-            return konuk(w, hazirla(w), dosyalar, a.cpu, False, True)
+            return konuk(w, hazirla(w, a.imaj), dosyalar, a.cpu, False, True, geciktir=a.geciktir)
         linux_derle(w)
         sira = [a.imaj] if not a.taban else [a.taban, a.imaj]
         tablo = {k: [] for k in [*sira, 'Linux']}
@@ -187,6 +206,7 @@ def main():
             with sunucu(True) as t:
                 b = subprocess.check_output([w/'linux', str(t.server_address[1]), str(a.cpu)],
                                             text=True, timeout=30)
+            print('Linux', b.splitlines())
             tablo['Linux'].append({k: int(v) for k, v in (l.split() for l in b.splitlines())})
         for ad in ('tcp', 'tcp_akis', 'buyuk'):
             print(ad, {str(k): median(x[ad] for x in satir)/(16 if ad == 'tcp' else 1)
