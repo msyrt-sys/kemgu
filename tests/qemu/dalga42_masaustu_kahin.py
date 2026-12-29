@@ -420,7 +420,7 @@ def cubuk_kos(c, ornek=None):
 
 
 MENU_DOSYASI = b'ayarlar\nterminal\ndosyalar\nduzenle\ngoruntuleyici\nkapat\n'
-MENU_ADLARI = ('Ayarlar', 'Terminal', 'Dosyalar', 'Düzenle', 'Görüntüleyici', 'Kapat')
+MENU_ADLARI = ('Ayarlar', 'Terminal', 'Dosyalar', 'Düzenle', 'Görüntüleyici', 'Masaüstünden çık')
 
 
 def menu_kos(c, ornek=None):

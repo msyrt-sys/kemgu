@@ -62,7 +62,14 @@ def kos(w, boy, al, oran=0):
         fb, boyut, gen, yuk, adim, bicim = (bilgi[i] for i in range(3, 9))
         assert (gen, yuk, bicim) == (g, y, 1) and boyut >= adim*y
         c.input('baslat /ev/masaustu.elf oturum')
-        def kare(no):
+        def goruntu():
+            # GOP satır adımı görünür enle aynı olmayabilir.
+            ham = c.mem(fb, adim*y)
+            return Image.frombytes('RGB', boy, ham, 'raw', 'BGRX', adim)
+
+        def kare(no=None):
+            if no is None:
+                return goruntu(), []
             desen = rb'KARE135 '+str(no).encode()+rb'((?: \d+)*) bitti'
             def oku():
                 s = c.output()
@@ -70,8 +77,7 @@ def kos(w, boy, al, oran=0):
                     raise AssertionError(s[-500:])
                 return re.search(desen, s)
             r = bekle(f'GOP {boy} kare {no}', oku, sure=60, surec=p)
-            ham = c.mem(fb, adim*y)
-            return Image.frombytes('RGB', boy, ham, 'raw', 'BGRX', adim), list(map(int, r[1].split()))
+            return goruntu(), list(map(int, r[1].split()))
         al(c, kare)
 
 
