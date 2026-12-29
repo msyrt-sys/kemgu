@@ -1,6 +1,7 @@
 """Doğrudan çağrı için python3 -B tools/hiz/kapi.py --help."""
 import argparse
 import json
+import math
 import tempfile
 import time
 from pathlib import Path
@@ -22,6 +23,8 @@ def tavanlar():
     d = {r['iş']: (int(r['çıktı']), float(r['K/C']), float(r['K/G'])) for r in satirlar}
     if len(d) != len(satirlar) or d.keys() != isler().keys():
         raise ValueError('Tavan ve iş listesi uyuşmuyor')
+    if not all(math.isfinite(x) and x > 0 for r in d.values() for x in r[1:]):
+        raise ValueError('Geçersiz tavan')
     return d
 
 
@@ -37,11 +40,32 @@ def uzunluk(s):
         raise ValueError(f"{s['iş']} ölçümü kısa, iş boyunu yeniden ayarla")
 
 
+def ornek_al(w, ad, n, tekrar, kipler):
+    # Çok hızlı konakta 50 ms veri kalitesi eşiğidir. Aynı sayıda
+    # bağımsız çağrıyı her kipte topla, iş miktarını eşit tut.
+    s = olc(w, ad, n, tekrar, kipler)
+    for adet in range(1, 17):
+        if min(sure(s, k) for k in kipler) > 50000:
+            s['paket'] = adet
+            return s
+        if adet == 16:
+            break
+        ek = olc(w, ad, n, tekrar, kipler)
+        if ek['çıktı'] != s['çıktı']:
+            raise ValueError(f'{ad} paketler arasında değişti')
+        for k in kipler:
+            for a, b in zip(s['örnekler'][k], ek['örnekler'][k], strict=True):
+                a[0] += b[0]
+                a[1] += b[1]
+                a[2] = max(a[2], b[2])
+    raise ValueError(f'{ad} yeterli süre üretmedi')
+
+
 def sinama(w, ad, n, tavan, kipler=KIP):
     # İlk aşımda bağımsız doğrulama. Gürültüyü ve kalıcı aşımı ayrı kaydet.
     kanit = []
-    for tekrar in (2, 3):
-        s = olc(w, ad, n, tekrar, kipler)
+    for tekrar in (2, 3, 5):
+        s = ornek_al(w, ad, n, tekrar, kipler)
         kanit.append(s)
         satir_yaz(s)
         uzunluk(s)

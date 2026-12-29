@@ -1,13 +1,11 @@
 """H0 için karşılaştırmalı ölçüm. Her derlemede temiz, özel çalışma dizini."""
 import csv
-import hashlib
 import os
 import re
-import struct
 import subprocess
-from functools import reduce
-from operator import xor
 from pathlib import Path
+
+from kahin import beklenen
 
 KOK = Path(__file__).resolve().parents[2]
 IS = KOK / 'tests/hiz172'
@@ -40,7 +38,7 @@ def isler():
 def sabitle():
     def hiz(i):
         cpu = Path(f'/sys/devices/system/cpu/cpu{i}')
-        for dosya in ['cpu_capacity', 'cpufreq/cpuinfo_max_freq']:
+        for dosya in ['cpufreq/cpuinfo_max_freq', 'cpu_capacity']:
             if (cpu / dosya).exists():
                 return int(oku(cpu / dosya))
         return 0
@@ -51,7 +49,7 @@ def sabitle():
     uygun = sorted(i for i in aday if hizlar[i] == en)
     cpu = uygun[os.getpid() % len(uygun)]
     os.sched_setaffinity(0, {cpu})
-    print(f'CPU {cpu}, kapasite {en}, {len(uygun)} eş çekirdek', flush=True)
+    print(f'CPU {cpu}, en yüksek hız sınıfı {en}, {len(uygun)} eş çekirdek', flush=True)
 
 
 def komut(*args, **kw):
@@ -94,13 +92,6 @@ def kos(w, ad, kip, n, t=TOHUM):
     return r.stdout, us, sistem, rss, p.stat().st_size
 
 
-def ozet(n, t):
-    for _ in range(n):
-        h = hashlib.sha256(t.to_bytes(4, 'big')).digest()
-        t = reduce(xor, struct.unpack('>8I', h))
-    return int.from_bytes(t.to_bytes(4, 'big'), 'big', signed=True)
-
-
 def dogrula(w, ad, kucuk, kipler=KIP):
     sonuclar = set()
     for t in (11, TOHUM):
@@ -108,8 +99,8 @@ def dogrula(w, ad, kucuk, kipler=KIP):
         if len(set(ciktilar.values())) != 1:
             raise ValueError((ad, t, ciktilar))
         v = int(next(iter(ciktilar.values())))
-        if ad == 'sha256' and v != ozet(kucuk, t):
-            raise ValueError('SHA-256 kâhiniyle uyuşmadı')
+        if v != beklenen(ad, kucuk, t):
+            raise ValueError(f'{ad} bağımsız kâhinle uyuşmadı, tohum {t}')
         sonuclar.add(v)
     if len(sonuclar) != 2:
         raise ValueError(f'{ad} girdiye duyarsız')

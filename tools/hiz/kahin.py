@@ -1,10 +1,23 @@
 """Küçük işlerin sonuçlarını üç ikiliden bağımsız hesapla."""
 import bisect
+import hashlib
 import json
 import math
+import struct
+from functools import reduce
+from operator import xor
+
+
+def ozet(n, t):
+    for _ in range(n):
+        h = hashlib.sha256(t.to_bytes(4, 'big')).digest()
+        t = reduce(xor, struct.unpack('>8I', h))
+    return int.from_bytes(t.to_bytes(4, 'big'), 'big', signed=True)
 
 
 def beklenen(ad, n, t):
+    if ad == 'sha256':
+        return ozet(n, t)
     if ad == 'cagri':
         a, b = 0, 1
         for _ in range(n + t % 2):

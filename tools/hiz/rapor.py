@@ -27,6 +27,7 @@ def olcumler(veri):
 
 def turlar(satirlar):
     tavan = tavanlar()
+    boylar = isler()
     sayac = Counter()
     ilk, son = set(), set()
     gorulen = set()
@@ -36,12 +37,13 @@ def turlar(satirlar):
         gorulen.add((tur, ad))
         for s in kayit:
             uzunluk(s)
-            if ad != s['iş'] or s['n'] != isler()[ad][0]:
+            if ad != s['iş'] or s['n'] != boylar[ad][0]:
                 raise ValueError(ad)
         if denetle(kayit[0], tavan[ad]):
             ilk.add(tur)
             sayac[ad] += 1
-        if len(kayit) != 1 + int(denetle(kayit[0], tavan[ad])):
+        if (len(kayit) > 3 or (asti and len(kayit) != 3)
+                or not all(denetle(s, tavan[ad]) for s in kayit[:-1])):
             raise ValueError('Doğrulama sayısı hatalı')
         if asti != denetle(kayit[-1], tavan[ad]):
             raise ValueError('Karar ile kanıt uyuşmuyor')
