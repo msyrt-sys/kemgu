@@ -98,9 +98,10 @@ def iddialar(yol, metin, k):
 
 def ornekler(yol, metin):
     for no, tur, kod, once in bloklar(yol, metin):
-        if tur in ("kemgu", "kem") or (not tur and yol.parent == DIZIN / "stdlib"):
-            hata = kontrol(yol, kod, once)
-            yield no, "örnek", RET.fullmatch(once)[1] if RET.fullmatch(once) else "kabul", hata or "geçti"
+        if tur in ("kemgu", "kem", "kemgu-govde", "imza") or (not tur and yol.parent == DIZIN / "stdlib"):
+            hata = kontrol(yol, kod, once, tur)
+            ret = RET.fullmatch(once)
+            yield no, "imza" if tur == "imza" else "örnek", ret[1] if ret else "kabul", hata or "geçti"
 
 
 def rapor():

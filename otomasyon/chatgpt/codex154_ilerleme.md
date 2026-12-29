@@ -20,3 +20,21 @@ ile okudum. Tam takım seçilirse `test_secili` de onu başlatacağından çalı
   girdileriyle geçti. Dil tanımında 48 kabul ve 69 ret (kod ve satır) geçti.
 - Seçim `test_tumu` (envanter TSV dosyası eşlenmiyor). Bağımsız
   `make -j2 calistir_chatgpt_kopru` geçti, kart ve 322 test, 120,4 sn, atlama yok.
+
+## B · Onarım (07.02)
+
+- Beş okur grubu, kökten bağlantı, sekiz yeni arşiv metni. Eski yollar
+  üzerindeki envanter ve kod bağımlılıkları için bkz. C154-003. Ham tanı
+  kaydının içeriği korunur. Kılavuz ve kripto sayfasının eski sürümleri
+  arşivdedir. Tek derleyici yolu, süreç ve PC matrisi, profil hedefi ve
+  araştırma notlarındaki uygulama durumu güncellendi.
+- Standart kütüphanede 176 imza bloğu kaynakla eşleşti, 176 örnek
+  modül bağlamında geçti. Türsüz üç boş dizi T014 verdi, türleri yazıldı.
+  Uygulama metni ile örnek ayrıldı. İmza blokları gövde gibi derlenmiyor.
+- Seçim yine `test_tumu`. `calistir_anahtar_kelime_kapisi` 46 sözcükle,
+  `calistir_belge_baglari` 148 belgeyle geçti. İlk taramada eski iki yolun
+  etiketle birlikte yazılması önceki envanterle çelişti. Etiket ve yol
+  ayrılınca geçti. `calistir_kitap` önkoşulu yüzey haritasını bayat buldu.
+  Harita kapanışta yenilenecek. Aynı tarifin iki Python komutu doğrudan
+  geçti (55 sn, 13 araç testi, 129 koşum, 36 ret, 0 parça, 141 açıklamalı
+  kitaplık örneği). Tam takım başlatılmadı.

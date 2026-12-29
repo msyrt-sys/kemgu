@@ -39,9 +39,23 @@ def baglam(yol, kod, once):
     return kod, []
 
 
-def kontrol(yol, kod, once):
+def imza(yol, kod):
+    # İmza tek başına program değildir. Tüm satırı modül kaynağıyla eşleştir.
+    kaynak = kutuphane(yol.stem)
+    basliklar = re.findall(r"^(?:genel )?(?:işlev [^{]+|yapı [^}]+})", kaynak, re.M)
+    bilinen = {" ".join(s.split()) for s in basliklar}
+    for satir in kod.strip().split("\n"):
+        if " ".join(satir.split()) not in bilinen:
+            return f"modülde imza yok: {satir}"
+
+
+def kontrol(yol, kod, once, tur="kemgu"):
     if not kod.strip():
         return "boş örnek"
+    if tur == "imza":
+        return imza(yol, kod)
+    if tur == "kemgu-govde":
+        kod = "işlev deneme() {\n" + kod + "}\n"
     ret = RET.fullmatch(once)
     if once.startswith("<!-- ret") and not ret:
         return "bozuk ret etiketi"
