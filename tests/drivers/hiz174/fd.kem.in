@@ -3,8 +3,15 @@ kullan drivers::fs::fat32_bpb::{ bpb_coz };
 kullan tests::drivers::fs::sektor_fikstur::{ sektor };
 kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le32 };
 yapı KabukYol { indeks: tam32; yol: metin; }
-yapı KabukBag { bpb: Fat32Bpb; kesik: mantıksal; }
-yapı KabukDisk { baglar: Dizi<KabukBag>; degisti: mantıksal; }
+yapı KabukBag { bpb: Fat32Bpb; kesik: mantıksal; indeks: tam32; }
+yapı KabukDisk { baglar: Dizi<KabukBag>; degisti: mantıksal; taban: tam64; }
+// Dosya önbelleği bu modelde kapalı: taban sıfırken do_yazildi'ye varılmaz.
+küresel değişken vblk_yazim: tam64=0;
+küresel değişken vblk_kilitli: mantıksal=yanlış;
+işlev afd_havuz() -> tam64 { ver 0; }
+işlev afd_adres(s: metin) -> tam64 { ver 0; }
+işlev vblk_o32(a: tam64) -> tam32 { ver 0; }
+işlev do_yazildi(h: tam64,bag: tam64,yol: tam64,n: tam64,surum: tam64,once: tam64,sonra: tam64,aygit: tam64,nesil: tam64) {}
 çeşit FatYazIslem { Yaz(Dizi<dtam8>), Degistir(Dizi<dtam8>), DosyaSil }
 küresel değişken konum174: tam64=0;
 küresel değişken surum174: tam64=0;
@@ -53,8 +60,8 @@ işlev fat_akis_plan(f: &değişken FatSektor,yol: metin,islem: FatYazIslem,akis
 işlev av_fat_islem(d: &değişken KabukDisk,k: KabukBag,p: tam32,eski: Dizi<FatSektorKaydi>) -> sonuç<mantıksal,metin> { d.degisti=doğru; ver tamam(doğru); }
 işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> { ver hata("eksik"); }
 işlev dene174(b: Fat32Bpb,islem: FatYazIslem) -> tam32 {
-    değişken k: KabukBag=KabukBag { bpb:b, kesik:yanlış };
-    değişken d: KabukDisk=KabukDisk { baglar:[k], degisti:yanlış };
+    değişken k: KabukBag=KabukBag { bpb:b, kesik:yanlış, indeks:0 };
+    değişken d: KabukDisk=KabukDisk { baglar:[k], degisti:yanlış, taban:0 };
     değişken y: KabukYol=KabukYol { indeks:0,yol:"/a" };
     kg_yaz64(40,0); kg_yaz64(56,0);
     eğer afd_oku(&değişken d,0,y,0,16384)!=16384 veya kg_oku64(64)!=31 { ver 1; }
