@@ -1,38 +1,89 @@
-kullan drivers::uygulama::bul::{ satirda_bul };
+kullan drivers::uygulama::bul::{ bul_harf, bul_kod_on_ek, bul_katli_kodlar };
+kullan drivers::ortak::utf8::{ utf8_coz, utf8_bayt_coz };
 kullan stdlib::regex::{ Regex, derle, eslesir };
 
-yapı BulDesen { metin_degeri: metin; katla: mantıksal; ifade: seçimlik<Regex>; }
+yapı BulDesen { aranan: metin; hazir: mantıksal; kodlar: Dizi<tam32>; on_ek: Dizi<tam32>; katla: mantıksal; ifade: seçimlik<Regex>; }
 
-işlev bul_esles(d: &değişken BulDesen,satir: metin) -> mantıksal {
+işlev bul_esles(d: &değişken BulDesen,satir: tam64,boy: tam32) -> mantıksal {
     eşleş d.ifade {
-        hiç => { ver satirda_bul(satir,d.metin_degeri,d.katla); }
-        değer(r) => { değişken rx: Regex = r; ver eslesir(&değişken rx,satir); }
+        değer(r) => { değişken rx: Regex = r; ver eslesir(&değişken rx,sis_dize(satir)); }
+        hiç => {}
     }
+    // İlk eksiksiz satıra kadar desen için yer ayırma.
+    eğer değil d.hazir {
+        eğer d.katla { d.kodlar=bul_katli_kodlar(d.aranan); }
+        değilse { d.kodlar=utf8_coz(d.aranan); }
+        d.on_ek=bul_kod_on_ek(d.kodlar);
+        d.hazir=doğru;
+    }
+    değişken n: tam32=dizi_boyut(d.kodlar);
+    eğer n==0 { ver doğru; }
+    değişken i: tam32=0;
+    değişken j: tam32=0;
+    iken i<boy {
+        değişken k: tam32=sis_bayt_al(satir+(i olarak tam64));
+        eğer k>=128 {
+            // ASCII önekinin eşleşmesini koru. Kalan bölümde her bozuk
+            // bayt için U+FFFD üreten ortak çözücüyü kullan.
+            değişken kalan: Dizi<dtam8> = dizi_olustur(boy-i);
+            iken i<boy {
+                dizi_ekle(kalan,sis_bayt_al(satir+(i olarak tam64)) olarak dtam8);
+                i=i+1;
+            }
+            için kod: utf8_bayt_coz(kalan,0,dizi_boyut(kalan)) {
+                j=bul_ilerle(d,j,kod);
+                eğer j==n { ver doğru; }
+            }
+            ver yanlış;
+        }
+        j=bul_ilerle(d,j,k);
+        eğer j==n { ver doğru; }
+        i=i+1;
+    }
+    ver yanlış;
+}
+işlev bul_ilerle(d: &değişken BulDesen,bas: tam32,kod: tam32) -> tam32 {
+    değişken k: tam32=kod;
+    eğer d.katla { k=bul_harf(kod); }
+    değişken j: tam32=bas;
+    iken j>0 ve d.kodlar[j]!=k { j=d.on_ek[j-1]; }
+    eğer d.kodlar[j]==k { ver j+1; }
+    ver j;
 }
 
-işlev bul_oku(fd: tam64,yol: metin,desen: &değişken BulDesen,adli: mantıksal,p: tam64,satir: tam64,sinir: tam64) -> tam64 {
+işlev bul_oku(fd: tam64,yol: metin,desen: &değişken BulDesen,adli: mantıksal,p: tam64,blok: tam64,sinir: tam64) -> tam64 {
     değişken sira: tam64 = 1; değişken boy: tam64 = 0; değişken adet: tam64 = 0;
     iken doğru {
-        değişken n: tam64 = sis_oku(fd,p,1024);
+        // Önceki parçanın ardına oku. Tam satırı yerinde sonlandır,
+        // yalnız blok sonunda yarım kalan satırı başa taşı.
+        değişken alan: tam64=5120-boy;
+        eğer alan>blok { alan=blok; }
+        değişken n: tam64=sis_oku(fd,p+boy,alan);
         eğer n < 0 { ver -1; }
+        değişken satir: tam64=p;
         değişken i: tam64 = 0;
+        değişken bas: tam64=p+boy;
         iken i < n veya (n == 0 ve boy > 0) {
-            değişken b: tam32 = 10; eğer i < n { b=sis_bayt_al(p+i); }
+            değişken b: tam32 = 10; eğer i < n { b=sis_bayt_al(bas+i); }
             eğer b == 10 {
                 sis_bayt_koy(satir+boy,0);
-                eğer bul_esles(desen,sis_dize(satir)) {
+                eğer bul_esles(desen,satir,boy olarak tam32) {
                     eğer adli { eğer sis_metin(yol) < 0 veya sis_bayt_yaz(1,58) != 1 { ver -1; } }
                     eğer sis_metin(tam_metin(sira)) < 0 veya sis_bayt_yaz(1,58) != 1 veya sis_yaz(1,satir,boy) != boy veya sis_bayt_yaz(1,10) != 1 { ver -1; }
                     adet=adet+1;
                     eğer sinir>0 ve adet>=sinir { ver adet; }
                 }
-                boy=0; sira=sira+1;
+                satir=bas+i+1; boy=0; sira=sira+1;
             } değilse {
-                eğer boy >= 4096 veya b == 0 { ver -2; } sis_bayt_koy(satir+boy,b); boy=boy+1;
+                eğer boy >= 4096 veya b == 0 { ver -2; } boy=boy+1;
             }
             i=i+1;
         }
         eğer n == 0 { ver adet; }
+        eğer satir!=p {
+            değişken j: tam64=0;
+            iken j<boy { sis_bayt_koy(p+j,sis_bayt_al(satir+j)); j=j+1; }
+        }
     } ver -1;
 }
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
@@ -52,7 +103,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
     }
     eğer a >= argc { kag_satir("bul [-i|-E] desen [dosya...]"); ver 2; }
     değişken aranan: metin = sis_argv(argv,a); a=a+1;
-    değişken d: BulDesen = BulDesen {metin_degeri:aranan,katla:katla,ifade:hiç};
+    değişken d: BulDesen = BulDesen {aranan:aranan,hazir:yanlış,kodlar:[],on_ek:[],katla:katla,ifade:hiç};
     eğer regex {
         eğer katla { kag_satir("HATA bul -i ve -E birlikte kullanilamaz"); ver 2; }
         eğer metin_uzunluk(aranan)>128 { kag_satir("HATA bul desen siniri"); ver 2; }
@@ -61,13 +112,16 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
             tamam(r) => { d.ifade=değer(r); }
         }
     }
+    // Standart girdide ve erken çıkışta ileri okumayı büyütme.
+    değişken blok: tam64=1024;
+    eğer a<argc ve sinir==0 { blok=4096; }
     değişken p: tam64 = malloc(5121) olarak tam64; eğer p == 0 { ver 3; }
     değişken adli: mantıksal = argc-a > 1; değişken toplam: tam64 = 0;
     iken doğru {
         değişken yol: metin = ""; değişken fd: tam64 = 0;
         eğer a < argc { yol=sis_argv(argv,a); fd=sis_ac(yol,0); }
         eğer fd < 0 { sis_metin(metin_birlestir("HATA dosya ",yol)); sis_bayt_yaz(1,10); ver 2; }
-        değişken n: tam64 = bul_oku(fd,yol,&değişken d,adli,p,p+1024,sinir-toplam);
+        değişken n: tam64 = bul_oku(fd,yol,&değişken d,adli,p,blok,sinir-toplam);
         eğer a < argc { sis_kapat(fd); }
         eğer n < 0 { sis_metin("HATA metin okuma veya 4096 bayt satir siniri"); sis_bayt_yaz(1,10); ver 2; }
         toplam=toplam+n; a=a+1;

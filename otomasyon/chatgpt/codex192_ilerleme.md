@@ -21,3 +21,7 @@ Kapı kaydı 995 kapıyla geçti. Paylaşılan entegre/paket117 başı ec2330091
 23.53 · FAT kısa adını yalnız gerekince oluşturma, ASCII uzun ve ham adlar, zincir içinde sıralı sektör arama, artan kümede döngü taramasını atlama, USTAR adları ve sağlama toplamı. Biçim, yazma planı, hata ve flush sözleşmesi aynı. dogrula.sh ile 17 fat32 ve 1 ustar testi (bozuk görüntü, döngü, günlük dâhil), calistir_kem_os_arm ve calistir_arm_fat32 (TCG ve KVM 26 yazma, 6 flush), calistir_bm_x86_v1_kesinti 10/10 kapanış fsck, kesinti93 11/12/13 onarım ve fsck geçti. x86 v1 koşucusu make -j1 içinde varsayılan iki işçi kullandı. Sonraki komutlarda SUREC_TUR_ISCISI=1. calistir_chatgpt_kopru kart ve 322 test geçti.
 
 İlk karşılaştırmada ELF boyları değişince kaydetme ve kopyalama dört ek istek gösterdi. Sabit yerleşimi ayrıca sınayacağım. Ek sayaçla üç dizin okuma çağrısının birlikte payı %99,32–99,55.
+
+## 3b. Arama ve sayfalama
+
+23.58 · bul için ilk tam satırda tek desen ve önek tablosu, ASCII taraması, Unicode son ek çözümü, tek 5.121 baytlık tampon ve sınırsız dosya aramasında en çok 4 KiB okuma. daha son bayt elemesi ve grep bayt dizisiyle desen kurma. Üçer açılışta 8 KiB arama 8.787.424→2.419.216, istek 58→22. Tam 4.096, 4.097, yarım satır, bozuk UTF-8, Türkçe katlama, boş desen, NUL ve regex yolları geçti. İlk taslakta aranan sözcüğü dosya açmadan çözmek ve ayrı okuma alanı kullanmak öbeği büyüttü. Tek tampona ve ilk satırda hazırlamaya geçince artış kalmadı.
