@@ -1,0 +1,61 @@
+// Yalnız sınama imajında. Son 2048 sektörün kullanılmadığını konak da denetler.
+işlev hiz173_disk(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken pos: tam32=kd_bosluk(arg);
+    değişken ad: metin=kd_bas(arg,pos);
+    değişken kip: tam64=kd_sayi_arg(kd_kalan(arg,pos));
+    eğer kip<0 veya kip>3 { ver hata("kip"); }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(d.aygitlar) {
+        değişken a: BlokDonanim=dizi_al(d.aygitlar,i);
+        eğer bm_esit(a.ad,ad) {
+            değişken bas: tam64=blok_kapasite(a.aygit)-33-2048;
+            eğer bas!=2049+131072-2048 ve bas!=2048+2*131072-2048 { ver hata("deney diski"); }
+            değişken b: Dizi<dtam8> =bd_bayt::bayt_sifir(4096);
+            değişken j: tam32=0;
+            iken j<4096 { dizi_yaz(b,j,((j*17+3)%256) olarak dtam8); j=j+1; }
+            değişken n: tam64=0;
+            iken n<8 {
+                değişken lba: tam64=bas+n*8;
+                eğer kip>=2 { lba=bas+128+((n*5+3)%8)*128; }
+                dizi_yaz(b,0,((n+41) olarak tam32) olarak dtam8);
+                eğer kip%2==0 {
+                    eşleş bd_dogrudan_yaz(&değişken a,lba,b) {
+                        hata(e)=>{ver hata(e);} tamam(v)=>{}
+                    }
+                } değilse {
+                    eşleş bd_dogrudan_oku(&değişken a,lba,8) {
+                        hata(e)=>{ver hata(e);}
+                        tamam(v)=>{
+                            eğer dizi_boyut(v)!=4096 { ver hata("boy"); }
+                            j=0;
+                            iken j<4096 {
+                                eğer dizi_al(v,j)!=dizi_al(b,j) { ver hata("veri"); }
+                                j=j+1;
+                            }
+                        }
+                    }
+                }
+                n=n+1;
+            }
+            dizi_yaz(d.aygitlar,i,a);
+            bm_yaz(metin_birlestir("BLOK173 ",tam_metin(n)));
+            ver tamam(doğru);
+        }
+        i=i+1;
+    }
+    ver hata("disk dizini");
+}
+
+// Bir tek hazır iş en sonda. kg_hazir_sec gerçek kuyruk seçicisidir.
+işlev hiz173_sec(n: tam64) -> sonuç<mantıksal,metin> {
+    eğer n!=1 ve n!=8 ve n!=32 { ver hata("yuva"); }
+    değişken i: tam64=0;
+    değişken toplam: tam64=0;
+    iken i<4096 {
+        değişken s: tam64=i%n;
+        toplam=toplam+kg_hazir_sec((1 olarak tam64)<<s,(s+1)%n,n);
+        i=i+1;
+    }
+    bm_yaz(metin_birlestir("SEC173 ",tam_metin(toplam)));
+    ver tamam(doğru);
+}

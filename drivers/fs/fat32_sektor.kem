@@ -43,13 +43,25 @@ genel işlev fat_sektor_al(s: &değişken FatSektor, lba: tam64) -> sonuç<Dizi<
     için k: s.kayitlar { eğer k.lba == lba { ver tamam(k.veri); } }
     s.gerekli=lba; ver hata("gerekli");
 }
-işlev sonraki(s: &değişken FatSektor, c: tam64) -> sonuç<tam64,metin> {
+// Bir FAT sektöründe 128 bağlantı var. Her yürüyücü yalnız kendi
+// son sektörünü bu plan boyunca tutar. Eksik sektör dönüşünde iz kalmaz.
+yapı FatIz { son: seçimlik<FatSektorKaydi>; }
+işlev zincir_degeri(s: &FatSektor, b: Dizi<dtam8>, c: tam64) -> sonuç<tam64,metin> {
+    değişken n: tam64 = oku_le32(b,((c*4)%512) olarak tam32)&268435455;
+    eğer n >= 268435448 { ver tamam(n); }
+    eğer n < 2 veya n-2 >= s.bpb.kume_sayisi veya n == 268435447 { ver hata("fat bozuk zincir"); }
+    ver tamam(n);
+}
+işlev sonraki(s: &değişken FatSektor, c: tam64, iz: &değişken FatIz) -> sonuç<tam64,metin> {
     eğer c < 2 veya c-2 >= s.bpb.kume_sayisi veya c*4 >= s.bpb.fat_sektor*512 { ver hata("fat kume araligi"); }
-    eşleş fat_sektor_al(s,(s.bpb.ayrilmis olarak tam64)+(c*4)/512) { hata(e) => { ver hata(e); } tamam(b) => {
-        değişken n: tam64 = oku_le32(b,((c*4)%512) olarak tam32)&268435455;
-        eğer n >= 268435448 { ver tamam(n); }
-        eğer n < 2 veya n-2 >= s.bpb.kume_sayisi veya n == 268435447 { ver hata("fat bozuk zincir"); }
-        ver tamam(n);
+    değişken lba: tam64=(s.bpb.ayrilmis olarak tam64)+(c*4)/512;
+    eşleş iz.son {
+        değer(k)=>{ eğer k.lba==lba { ver zincir_degeri(s,k.veri,c); } }
+        hiç=>{}
+    }
+    eşleş fat_sektor_al(s,lba) { hata(e) => { ver hata(e); } tamam(b) => {
+        iz.son=değer(FatSektorKaydi {lba:lba,veri:b});
+        ver zincir_degeri(s,b,c);
     } }
 }
 işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
@@ -60,6 +72,7 @@ işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal)
     eğer boy > 65536 { ver hata("dosya siniri"); }
     eğer değil dizin ve boy == 0 { ver tamam(out); }
     değişken c: tam64 = ilk;
+    değişken hizli_iz: FatIz=FatIz {son:hiç};
     iken dizi_boyut(gezilen) < 128 {
         eğer c < 2 veya c-2 >= s.bpb.kume_sayisi { ver hata("fat kume araligi"); }
         için eski: gezilen { eğer eski == c { ver hata("fat dongu"); } }
@@ -83,7 +96,7 @@ işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal)
             i=i+1;
             eğer değil dizin ve (dizi_boyut(out) olarak tam64) == boy { ver tamam(out); }
         }
-        eşleş sonraki(s,c) { hata(e) => { ver hata(e); } tamam(n) => {
+        eşleş sonraki(s,c,&değişken hizli_iz) { hata(e) => { ver hata(e); } tamam(n) => {
             eğer n >= 268435448 {
                 eğer değil dizin { ver hata("kisa zincir"); }
                 out=dizi_olustur(dizi_boyut(parcalar)*512);
@@ -215,6 +228,8 @@ işlev fat_sektor_aralik_plani(s: &değişken FatSektor, kayit: DizinGirdisi, ko
     değişken c: tam64 = kayit.ilk_kume;
     // Floyd yürüyüşünde yavaş işaretçi her ikinci adımda ilerler.
     değişken yavas: tam64 = c;
+    değişken yavas_iz: FatIz=FatIz {son:hiç};
+    değişken hizli_iz: FatIz=FatIz {son:hiç};
     değişken adim: tam64 = 0;
     // Mutlak adım sayısı hem Floyd paritesini hem de zincir sınırını korur.
     eğer s.imlec_etkin ve s.imlec_surumu==s.bag_surumu ve s.imlec_ilk==c ve c>=2 ve
@@ -251,13 +266,13 @@ işlev fat_sektor_aralik_plani(s: &değişken FatSektor, kayit: DizinGirdisi, ko
             }
             ic=0;
         }
-        eşleş sonraki(s,c) { hata(e) => { ver hata(e); } tamam(n) => {
+        eşleş sonraki(s,c,&değişken hizli_iz) { hata(e) => { ver hata(e); } tamam(n) => {
             eğer n >= 268435448 { ver hata("kisa zincir"); }
             c=n;
         } }
         adim=adim+1;
         eğer adim%2 == 0 {
-            eşleş sonraki(s,yavas) { hata(e) => { ver hata(e); } tamam(n) => { yavas=n; } }
+            eşleş sonraki(s,yavas,&değişken yavas_iz) { hata(e) => { ver hata(e); } tamam(n) => { yavas=n; } }
         }
         eğer c == yavas { ver hata("fat dongu"); }
     }

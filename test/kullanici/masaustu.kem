@@ -855,7 +855,8 @@ işlev term_govde(ic: MasaIcerik,tr: MasaTerminal,taban: tam64,p: Pencere,y: tam
                 masa_vurgu(h.arka,ic.tema));
         }
         eğer ayar ve sutun==0 ve h.arka==SECIM { masa_dolgu(&ic,taban,x,3,BEYAZ); }
-        eğer glif_y>=0 ve glif_y<hucre_yuk { term_glif_ciz(&ic,taban,x,glif_y,h.kod,h.on,tr.olcek); }
+        // Boşluğun arka planı ve seçimi hazır, ön plan çizimi yok.
+        eğer h.kod!=32 ve glif_y>=0 ve glif_y<hucre_yuk { term_glif_ciz(&ic,taban,x,glif_y,h.kod,h.on,tr.olcek); }
         sutun=sutun+1;
     }
     eğer tr.tur==MENU_DOSYALAR ve tr.dosya.islem!=59 ve satir<adet-1 {

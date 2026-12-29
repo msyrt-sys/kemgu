@@ -816,6 +816,8 @@ tools/derleme/sayi113.py	18	runtime/kdl_runtime.c	-	    if (d != 0.0 && d >= -99
 tools/derleme/sayi113.py	45	runtime/kdl_runtime.c	-	return *s == '-' && !kisa ? -0.0 : (double)kisa;	return (double)kisa;	1	elle	dışarıda	evet	-
 tools/donusum/uret.py	145	?	aday	return '', bag if op == 'ara' else bag.replace('değişken q = x + 1; y = q', 'y = (x + 1)')	?	?	?	?	?	Üretecin seçtiği dönüşüm kuralı
 tools/donusum/uret.py	147	?	aday	return '', bag if op == 'tip' else bag.replace(': '+t, '')	?	?	?	?	?	Üretecin seçtiği dönüşüm kuralı
+tools/hizos/hazirla.py	16	?	aday	kod = kod.replace(kanca, '''    eğer bm_esit(cmd,\"blok173\") { ver hiz173_disk(d,arg); }	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tools/hizos/hazirla.py	27	?	aday	tarif = tarif.replace(adim, adim+'\\npython3 -IB tools/hizos/ekle.py \"$W/comb.kem\"')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tools/kapi/hedef131.py	360	?	aday	ek.append(kod.replace(\"işlev main()\", f\"işlev deney_{p.stem}()\"))	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
 tools/kapi/hedef131.py	361	?	aday	b.kaynak = b.kaynak.replace(\"işlev main()\", \"işlev kas_os_giris()\")	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
 tools/kapi/hedef131.py	414	?	aday	ana.kaynak = ana.kaynak.replace(\"işlev main()\", f\"işlev {ad_yeni}()\")	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
