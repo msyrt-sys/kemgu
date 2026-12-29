@@ -7323,7 +7323,7 @@ işlev belge_birak_icerik(t: &değişken MasaTerminal,yol: metin,is: tam64) {
     eğer t.belge.t.kirli { t.belge.ileti="Önce belgeyi kaydedin"; }
     değilse eğer masa_belge_tur(yol)!=MENU_DUZENLE { t.belge.ileti="Desteklenmeyen belge"; }
     değilse {
-        değişken b: MasaBelge=belge_bos();
+        değişken b: MasaBelge=belge_bos(); b.numara=t.belge.numara;   // görünüm tercihi yeni belgede korunur (C164-002)
         değişken r: tam64=belge_yukle(&değişken b,yol,is,doğru);
         eğer r==0 {
             eğer b.t.boy<=65536 { du_indeksle(&değişken b.t); } b.yol=metin_kes(yol,0,metin_uzunluk(yol)); t.belge=b;
