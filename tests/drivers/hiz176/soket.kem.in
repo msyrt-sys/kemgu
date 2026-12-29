@@ -1,5 +1,5 @@
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8 };
-kullan drivers::ag::tcp::{ TcpBag,tcp_yeni,tcp_rx_tuket,tcp_oku,tcp_cikar,TCP_BAGLI,TCP_KAPAT_BEKLE,TCP_KAPALI,TCP_SURE_BEKLE };
+kullan drivers::ag::tcp::{ TcpBag,tcp_yeni,tcp_rx_tuket,tcp_oku,tcp_cikar,tcp_sure,TCP_BAGLI,TCP_KAPAT_BEKLE,TCP_KAPALI,TCP_SURE_BEKLE };
 sabit AV_MAC: tam64=0;
 yapı Kart { mac: tam64; }
 yapı Ag { tx: Dizi<dtam8>; ar: Kart; }
@@ -10,6 +10,7 @@ küresel değişken kusur: tam32=0;
 işlev kg_oku64(k: tam64) -> tam64 { ver 1; }
 işlev eth_yaz(d: Dizi<dtam8>,hedef: tam64,kaynak: tam64,tur: tam32) {}
 işlev ip4_yaz(d: Dizi<dtam8>,ip: tam64,es: tam64,tur: tam32,n: tam32,ttl: tam32) {}
+işlev arm_ag_tx_hazir(a: &değişken Ag) -> mantıksal { ver doğru; }
 işlev arm_ag_gonder(a: &değişken Ag,n: tam32) -> mantıksal {
     güvensiz { giden=giden+1; ver giden!=kusur; }
 }

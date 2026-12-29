@@ -4973,7 +4973,7 @@ işlev av_ag_pompa(v: &değişken AvElfAg) {
                     // Her sokete sınırlı sıra ver. Pencere, RTO ve Nagle
                     // kararını her kesit için TCP motoru yeniden verir.
                     değişken kalan: tam32=8;
-                    iken kalan>0 ve bit==0 {
+                    iken kalan>0 ve bit==0 ve arm_ag_tx_hazir(&değişken v.ag) {
                         değişken n: tam32=tcp_cikar(&değişken b,v.ag.tx,34,simdi);
                         eğer n<=0 { kalan=0; } değilse {
                             eth_yaz(v.ag.tx,kg_oku64(k+AV_MAC),v.ag.ar.mac,2048);
@@ -4982,6 +4982,8 @@ işlev av_ag_pompa(v: &değişken AvElfAg) {
                             kalan=kalan-1;
                         }
                     }
+                    // Dolu kuyruk kapanış ve bağlantı vadelerini durdurmaz.
+                    eğer kalan>0 ve bit==0 { tcp_sure(&değişken b,simdi); }
                     *t=b;
                     eğer b.rx_boy>0 veya b.durum==TCP_KAPAT_BEKLE veya b.durum==TCP_KAPALI { bit=bit|1; }
                     eğer b.durum==TCP_KAPALI {

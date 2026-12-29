@@ -1,0 +1,76 @@
+// Gerçek soket ve fd yerleşimi. python3 -c 'print(4*8, 8*536, 32*1024//8)'
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8 };
+kullan drivers::ag::tcp::{ TcpBag,tcp_yeni,tcp_cikar,tcp_sure,TCP_BAGLI,TCP_KAPALI,TCP_KAPAT_BEKLE,TCP_KAPANIYOR,TCP_SON_ACK,TCP_SURE_BEKLE };
+yapı Kart { model: tam32; mac: tam64; }
+yapı ArmAg { ar: Kart; tx: Dizi<dtam8>; taban: tam64; tcp_bayt: Dizi<dtam8>; }
+yapı AvElfAg { ag: ArmAg; }
+sabit vnet_dma: tam64=0;
+sabit NO_TXAVAIL: tam64=16768;
+sabit NO_TXUSED: tam64=16800;
+küresel değişken ae_tx: tam64=0;
+küresel değişken giden: tam64=0;
+küresel değişken atilan: tam64=0;
+küresel değişken vnet_tx_kilitli: mantıksal=yanlış;
+küresel değişken bitti: mantıksal=yanlış;
+küresel değişken saat: tam64=100;
+çıplak işlev kg_oku64(a: tam64) -> tam64 { değişken p: *tam64=a olarak *tam64; ver *p; }
+çıplak işlev kg_yaz64(a: tam64,x: tam64) { değişken p: *tam64=a olarak *tam64; *p=x; }
+işlev sk_siradaki(a: tam64) -> tam64 { ver 0; }
+işlev arm_ag_ms(a: &değişken ArmAg) -> tam64 { güvensiz { ver saat; } }
+işlev arm_ag_oku(a: &değişken ArmAg) -> tam32 { ver 0; }
+işlev arm_ag_l3(a: &değişken ArmAg,n: tam32) {}
+işlev av_tcp_girdi(v: &değişken AvElfAg,n: tam32) -> mantıksal { ver yanlış; }
+işlev eth_yaz(d: Dizi<dtam8>,hedef: tam64,kaynak: tam64,tur: tam32) {}
+işlev ip4_yaz(d: Dizi<dtam8>,ip: tam64,es: tam64,tur: tam32,n: tam32,ttl: tam32) {}
+çıplak işlev vblk_o8(p: tam64) -> dtam8 {
+    eğer p!=4096+ae_tx*16+12 veya giden>=32 { ver 0 olarak dtam8; }
+    ver 1 olarak dtam8;
+}
+çıplak işlev vblk_o16(p: tam64) -> dtam16 {
+    eğer p==NO_TXUSED+2 ve değil bitti { ver 65535 olarak dtam16; }
+    ver 0 olarak dtam16;
+}
+çıplak işlev vblk_dsb() {}
+işlev arm_ag_gonder(a: &değişken ArmAg,n: tam32) -> mantıksal {
+    güvensiz {
+        eğer (a.ar.model==2 ve giden>=32) veya vnet_tx_kilitli { atilan=atilan+1; ver yanlış; }
+        giden=giden+1; ae_tx=(ae_tx+1)%32; ver doğru;
+    }
+}
+işlev bagla() -> tam64 {
+    güvensiz {
+        değişken k: tam64=sk_yeni(1);
+        değişken p: *SkKayit=k olarak *SkKayit;
+        değişken r: SkKayit=*p; r.tcp=k+AV_BAG; r.durum=2; *p=r;
+        değişken t: *TcpBag=r.tcp olarak *TcpBag;
+        değişken b: TcpBag=tcp_yeni(1,2,10,20,1,bayt_sifir(AV_TCP_HALKA),bayt_sifir(AV_TCP_HALKA));
+        b.durum=TCP_BAGLI; b.tx_boy=16384; b.cwnd=16384; b.pencere=16384;
+        *t=b;
+        kg_yaz64(k+AV_FD,k+832); kg_yaz64(k+832,k);
+        ver k;
+    }
+}
+işlev main() -> tam32 {
+    değişken alan: Dizi<tam64> = [];
+    iken dizi_boyut(alan)<4096 { dizi_ekle(alan,0); }
+    değişken v: AvElfAg=AvElfAg {ag:ArmAg {ar:Kart {model:2,mac:0},taban:1,tx:bayt_sifir(1518),tcp_bayt:bayt_sifir(4096)}};
+    güvensiz {
+        değişken tut: *tam64=(&alan) olarak *tam64;
+        sk_alan=kg_oku64(*tut);
+        değişken i: tam32=0;
+        iken i<4 { bagla(); i=i+1; }
+        değişken k: tam64=bagla();
+        değişken t: *TcpBag=(k+AV_BAG) olarak *TcpBag;
+        av_ag_pompa(&değişken v);
+        eğer giden!=32 veya atilan!=0 veya (kg_oku64(k+872)&4)!=0 { ver 21; }
+        eğer (*t).tx_ucus!=0 veya (*t).sonraki!=1 veya (*t).alarm!=0 { ver 22; }
+        i=0;
+        iken i<4 { kg_yaz64(sk_alan+(i olarak tam64)*SK_ADIM,0); i=i+1; }
+        giden=0; v.ag.ar.model=7; vnet_tx_kilitli=doğru;
+        av_ag_pompa(&değişken v);
+        eğer giden!=0 veya atilan!=0 veya (*t).tx_ucus!=0 veya (kg_oku64(k+872)&4)!=0 { ver 23; }
+        bitti=doğru; av_ag_pompa(&değişken v);
+        eğer giden!=8 veya (*t).tx_ucus!=4288 { ver 24; }
+    }
+    ver 0;
+}

@@ -6,3 +6,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - 600 ve 500 ms gecikmeli AP'lerde eski ortak sayaç 12, yalnız sayaç onarımı geç AP'de 16, tam onarım 0, geri alma 12. AP yayımı iptal kaydını ezmiyor. Zaman aşımında BSP aynı sayfayı koruyup INIT gönderiyor.
 - Seçici tam takıma düştü. `calistir_onarim181 calistir_hiz174 calistir_bm_x86_smp_ap` geçti. Yedi AP modeli 11400 µs. QEMU TCG 2/4/8 CPU ve dört CPU'lu UEFI kabuğu, QMP'de ayrı yığınlar ve CR3 doğrulandı. Atlama yok.
+
+## 2. Y1 · 20.00
+
+- Beş soket, 32 dolu e1000e tanımlayıcısı, VirtIO tek tampon kilidi ve sayaç sarması. Eski kod ve pompa geri alındığında 21. Yeni kodda beşinci soketin sıra ve alarmı sabit, atılan 0, tamamlanınca sekiz kesit.
+- Seçici tam takım. `calistir_onarim181 calistir_hiz176` 41 sn, atlama yok. İletim hatası denetimi ve 16 KiB okuma korundu.

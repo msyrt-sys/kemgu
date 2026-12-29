@@ -34,5 +34,18 @@ def x86():
     dene("sipi", oku(DIZIN / "sipi.kem.in") + s[s.index("        no = 1;"):])
 
 
+def soket():
+    v = oku(ARM / "kem_vfs_hw.kem")
+    m = oku("runtime/kem_ag_arm.kem")
+    ortak = oku("test/ornekler/kem_os_vfs_ortak.kem")
+    kod = kes(ortak, "sabit SK_ADET:", "işlev sk_port_bul(")
+    kod += kes(v, "sabit SK_ADIM:", "yapı AvHalka")
+    kod += govde(v, "av_ag_pompa")
+    if "işlev arm_ag_tx_hazir(" in m:
+        kod += govde(m, "arm_ag_tx_hazir")
+    dene("soket", kod + oku(DIZIN / "soket.kem.in"))
+
+
 if __name__ == "__main__":
     x86()
+    soket()
