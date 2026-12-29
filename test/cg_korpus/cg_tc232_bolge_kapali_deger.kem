@@ -1,0 +1,63 @@
+// [D-1590] Gövdesi bilinmeyen çağrı (`sabit` işlev değeri, yapı deseniyle bağlanan alan) bulunan işlev bölge-kapalı değildir:
+// çağrılanın sakladığı metin dönüşten sonra da yaşar. Bu şekiller yerleşik çağrısı sanılıyor, metin dönüşte serbest bırakılıyordu.
+yapı Kap { calistir: işlev(tam32) -> tam32; }
+küresel değişken SAKLI: *tam8 = boş;
+
+işlev kaciran(n: tam32) -> tam32 {
+    değişken s: metin = metin_birlestir("SAKLANAN_METIN_", tam_metin(n olarak tam64));
+    güvensiz {
+        değişken sp: *tam64 = (&s) olarak *tam64;
+        SAKLI = (*sp) olarak *tam8;
+    }
+    ver metin_uzunluk(s);
+}
+sabit W: işlev(tam32) -> tam32 = kaciran;
+sabit W2: işlev(tam32) -> tam32 = W;
+sabit L: işlev(tam32) -> tam32 = |n: tam32| kaciran(n);
+sabit SK: Kap = Kap { calistir: kaciran };
+
+işlev dogrudan(n: tam32) -> tam32 { ver kaciran(n); }
+işlev sabitten(n: tam32) -> tam32 { ver W(n); }
+işlev zincirden(n: tam32) -> tam32 { ver W2(n); }
+işlev kapanistan(n: tam32) -> tam32 { ver L(n); }
+işlev desenden(n: tam32) -> tam32 {
+    değişken k: Kap = Kap { calistir: kaciran };
+    eşleş k { Kap { calistir } => { ver calistir(n); } }
+    ver 0;
+}
+yapı Ortulu { temiz: işlev(tam32) -> tam32; }
+işlev temiz(n: tam32) -> tam32 { ver n; }   // desen bu adı örter: çağrılan `kaciran`dır
+işlev ortulu_desenden(n: tam32) -> tam32 {
+    değişken k: Ortulu = Ortulu { temiz: kaciran };
+    eşleş k { Ortulu { temiz } => { ver temiz(n); } }
+    ver 0;
+}
+işlev sabit_desenden(n: tam32) -> tam32 {
+    eşleş SK { Kap { calistir } => { ver calistir(n); } }
+    ver 0;
+}
+işlev kirlet() -> tam32 {
+    değişken i: tam32 = 0;
+    değişken t: tam32 = 0;
+    iken i < 2000 {
+        t = (t + metin_uzunluk(metin_birlestir("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX", "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY"))) % 1000;
+        i = i + 1;
+    }
+    ver t;
+}
+işlev duruyor() -> mantıksal {
+    değişken t: tam32 = kirlet();
+    değişken ok: mantıksal = yanlış;
+    güvensiz { ok = metin_esit(SAKLI olarak metin, "SAKLANAN_METIN_42"); }
+    ver ok;
+}
+işlev main() -> tam32 {
+    eğer (dogrudan(42) != 17) veya (duruyor() == yanlış) { ver 1; }
+    eğer (sabitten(42) != 17) veya (duruyor() == yanlış) { ver 2; }
+    eğer (zincirden(42) != 17) veya (duruyor() == yanlış) { ver 3; }
+    eğer (kapanistan(42) != 17) veya (duruyor() == yanlış) { ver 4; }
+    eğer (desenden(42) != 17) veya (duruyor() == yanlış) { ver 5; }
+    eğer (sabit_desenden(42) != 17) veya (duruyor() == yanlış) { ver 6; }
+    eğer (ortulu_desenden(42) != 17) veya (duruyor() == yanlış) { ver 7; }
+    ver 42;
+}

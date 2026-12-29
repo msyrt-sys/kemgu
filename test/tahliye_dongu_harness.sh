@@ -47,7 +47,7 @@ for n in 1000 4000; do
     [ -n "$a" ] && [ "$a" = "$b" ] || kirmizi "n=$n son farklı (kapalı '$a', tahliye '$b')"
 done
 # yapı: 3 döngü bölgesi (calis, dongu_ref, calis_son) + kapanışlı döngü notlu
-nd=$(grep -c 'call i64 @kdl_tahliye_esik_ilk()' "$W/tah.ll"); nk=$(grep -c '; \[D-834\] tahliye: dongu kapali (f: desteksiz tip)' "$W/tah.ll")
+nd=$(grep -c 'call i64 @kdl_tahliye_esik_ilk()' "$W/tah.ll"); nk=$(grep -c '; \[D-834\] tahliye: dongu kapali (s: desteksiz tip)' "$W/tah.ll")
 nd=$((nd - 4))   # dongu_dizi (D-835) + calis_ham/ic_dongu/calis_ic (D-840); yapı denetimi ilk üçü sayar
 # [D-838] her döngü bölgesi elle-başlık kuralını etkinleştirir (runtime bayrağı)
 ne=$(grep -c 'call void @kdl_tahliye_etkinlestir()' "$W/tah.ll")

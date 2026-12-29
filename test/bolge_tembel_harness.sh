@@ -13,6 +13,8 @@
 #   (3) çıkış 42
 #   (4) [D-1560] test/perf/bolge_gecisli.kem: geçişli kanıt. Tahsise ulaşmayan çağrı (özyineleme, karşılıklı özyineleme, yöntem,
 #       aynen dönen dizi) 0, ulaşan tam 1 bölge açar; 10 milyon turda bellek artmaz. "Hepsi gerekmez" ve "hepsi gerekir" kırmızıdır.
+#   (5) [D-1590] test/perf/bolge_kanit.kem: kanıtın yanıldığı biçimler (sabit zinciri, örten bağ, yerleşiğe benzeyen ad, yapı deseni,
+#       tahliye kökü, büyüyen dizi). Her biçim 2 milyon turda sabit bellekte kalır; `yerlesik_adi_mi` imza tablosuyla aynıdır.
 # ============================================================================
 set -u
 : "${EXE=$(test -x build/codegen.exe && echo .exe)}"
@@ -51,7 +53,27 @@ if python3 -c 'import resource' 2>/dev/null; then
 subprocess.run(sys.argv[1:],stdout=subprocess.DEVNULL); print(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)' "$W/g.out" 770000 $k)
     [ "$m" -lt 40000 ] || { echo "🔴 şekil $k: 10 milyon turda $m KiB (tavan 40000): bölge açılmadığı için sızıyor"; hata=1; }
   done
+  K=test/perf/bolge_kanit.kem
+  "$CODEGEN" --llvm "$K" > "$W/k.ll" || { echo "🔴 $K: --llvm başarısız"; exit 1; }
+  clang -O1 -w -x ir "$W/k.ll" -x none "$RT" -o "$W/k.out" 2>"$W/k.err" || { echo "🔴 $K link başarısız"; head -3 "$W/k.err"; exit 1; }
+  "$W/k.out"; rc=$?; [ $rc -eq 42 ] || { echo "🔴 $K çıkış $rc (bekl 42; 100+k: biçim k)"; hata=1; }
+  for k in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
+    m=$(python3 -B -c 'import resource,subprocess,sys
+r=subprocess.run(sys.argv[1:],stdout=subprocess.DEVNULL).returncode; print(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss if r==42 else 99999999)' "$W/k.out" 2000000 $k)
+    [ "$m" -lt 40000 ] || { echo "🔴 kanıt biçimi $k: 2 milyon turda $m KiB (tavan 40000)"; hata=1; }
+  done
 else echo "⚠ bellek ölçümü bu platformda yok (resource); bölge sayıları ölçüldü"; fi
+
+python3 -B - <<'PY' || hata=1
+import re,sys
+s=open('selfhost/codegen.kem',encoding='utf-8').read()
+def govde(ad):
+    i=s.index('işlev '+ad+'('); return s[i:s.index('\n}\n',i)]
+a=set(re.findall(r'yerlesik_ekle\(p, "([^"]+)"',govde('yerlesik_imzalari_kur')))
+b=set(re.findall(r'metin_esit\(ad, "([^"]+)"\)',govde('yerlesik_adi_mi')))
+if len(a)<70 or a!=b:
+    print('🔴 yerlesik_adi_mi imza tablosundan ayrı:',sorted(a^b)); sys.exit(1)
+PY
 
 [ $hata -eq 0 ] && echo "=== bölge tembelliği: 4/4 işlev bulundu, yaprak bölgesiz, döngü bölgesiz, tahsisli bir bölge, çıkış 42 ===" && exit 0
 exit 2

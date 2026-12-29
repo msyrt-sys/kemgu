@@ -1,0 +1,30 @@
+// RHO_BEKLE: 0,0
+// [D-1590] `sabit` işlev değerinin gövdesi kanıtta görünmez. İşlev tablosunda bulunmayınca zararsız sayılıyordu: kanala konan dizi
+// birleştirmede serbest bırakılıyor, `güvensiz` kullanmayan program serbest bellekten okuyordu.
+işlev gonder(k: kanal<Dizi<tam32>>) -> tam32 {
+    değişken d: Dizi<tam32> = [];
+    değişken i: tam32 = 0;
+    iken i < 50000 { dizi_ekle(d, i); i = i + 1; }
+    kanal_gönder(k, d);
+    ver 1;
+}
+sabit G: işlev(kanal<Dizi<tam32>>) -> tam32 = gonder;
+sabit metin_yolla: işlev(kanal<Dizi<tam32>>) -> tam32 = gonder;
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken u: tam32 = 0;
+    eşleş görev_başlat(|| { G(k); ver 1; }) {
+        tamam(g) => { u = görev_birleştir(g); }
+        hata(_) => { ver 1; }
+    }
+    eşleş görev_başlat(|| { metin_yolla(k); ver 1; }) {   // yerleşik adına benzeyen ad da
+        tamam(g) => { u = görev_birleştir(g); }
+        hata(_) => { ver 1; }
+    }
+    değişken r2: Dizi<tam32> = kanal_al(k);
+    eğer r2[7] != 7 { ver 4; }
+    değişken r: Dizi<tam32> = kanal_al(k);
+    eğer dizi_boyut(r) != 50000 { ver 2; }
+    eğer r[49999] != 49999 { ver 3; }
+    ver 42;
+}
