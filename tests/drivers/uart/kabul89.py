@@ -2,6 +2,8 @@
 from functools import partial
 from pathlib import Path
 import ramfb_eski
+from dalga42_masaustu_kahin import cift_tikla
+import gorunum139 as r
 from tempfile import TemporaryDirectory
 import sys
 
@@ -9,7 +11,7 @@ from arm_ramfb_kahin import kabuk_ac
 from arm_kabuk_parite import ISTEM
 from dalga43_arm import EK, tus, piksel_kahini
 from dalga43_masaustu import (ACILIS, CEKIRDEK, acilis_konsolu, baslat, boot, cekirdek_derle,
-                              derle, dugme_bekle, git, imaj, kapat, kurulu_imaj, tus_vur,
+                              derle, git, imaj, kapat, kurulu_imaj, tus_vur,
                               uygulama_hucre, veri_yukle)
 from dalga12_fat import Fat
 from masa_ozet import arm_hazir
@@ -21,7 +23,7 @@ from bekle import bekle
 KIPLER = [(1024, 768), (1920, 1080), (2560, 1440)]
 TR = 'ğüşıöçİ'
 AD = TR+'.txt'
-ODAK, SEC, DURUM = 0x326fb2, 0x285482, 0x223249
+ODAK, SEC, DURUM = r.PNC_ODAK, r.PANEL, r.ALT
 
 
 def fikstur(gen, yuk):
@@ -38,9 +40,17 @@ def yaz(bas, metin, beklet=None):
             beklet(metin[:i])
 
 
-def duzenle(bas, hucre, arm):
-    x, y, alt, renk = (120, 100, 116, SEC) if arm else (104, 108, 220, DURUM)
-    hucre(x, y-24, 'Düzenle', arka=ODAK)
+def duzenle(bas, hucre, arm, boy):
+    if arm:
+        x, y, alt, renk = 120, 100, 116, SEC
+        hucre(x, y-24, 'Düzenle', arka=ODAK)
+    else:
+        _, sol, ust, _, boyut = r.pencere(*boy, 3)
+        x, y, alt, renk = sol+64, ust+64, ust+min(boyut-24, 64+47*16), DURUM
+        hucre(*r.baslik(3, *boy), 'Düzenle', arka=r.ODAK)
+
+    def durum(metin):
+        hucre(x if arm else sol+8, alt, metin, arka=renk)
     hucre(x+8, y, 'ot')
     yaz(bas, TR, lambda s: hucre(x, y, s))
     bas('left')
@@ -56,17 +66,24 @@ def duzenle(bas, hucre, arm):
         bas('f', 'ctrl')
         yaz(bas, s, (lambda v: hucre(x, alt, 'Ara '+v, arka=renk)) if arm else None)
         bas('ret')
-        hucre(x, alt, sonuc, arka=renk)
+        durum(sonuc)
     if not arm:
-        hucre(x, y, TR, arka=ODAK)
+        hucre(x, y, TR, arka=r.ODAK)
     bas('s', 'ctrl')
-    hucre(x, alt, 'Kaydedildi', arka=renk)
+    durum('Kaydedildi')
     bas('f4', 'alt')
 
 
 def senaryo(bas, hucre, kare, boy, arm, ac):
+    vurgu = ODAK if arm else r.ODAK
+    _, _, _, en, h = r.pencere(*boy, 2)
+
+    def hata(no, metin):
+        hucre(*r.kutu(*boy, no), metin, arka=r.HATA, on=r.HATA_ON)
+        bas('ret')
+
     def baslik(ad):
-        hucre(x, y, ad, arka=ODAK)
+        hucre(x, y, ad, arka=vurgu)
 
     def ara(s, ad):
         bas('f', 'ctrl')
@@ -78,24 +95,24 @@ def senaryo(bas, hucre, kare, boy, arm, ac):
 
     def geri():
         bas('f4', 'alt')
-        hucre(tx, ty, 'Terminal', arka=ODAK)
+        hucre(tx, ty, 'Terminal', arka=vurgu)
 
-    tx, ty = (200, 132) if arm else (72, 68)
-    x, y = (104, 68) if arm else (88, 76)
-    hucre(tx, ty, 'Terminal', arka=ODAK)
+    tx, ty = (200, 132) if arm else r.baslik(1, *boy)
+    x, y = (104, 68) if arm else r.baslik(2, *boy)
+    hucre(tx, ty, 'Terminal', arka=vurgu)
     assert kare()[:2] == boy, (kare()[:2], boy)
     yaz(bas, 'echo a')
     bas('ret')
-    hucre(tx, ty+(56 if arm else 40), 'a')
+    hucre(tx, ty+(56 if arm else 72), 'a')
     yaz(bas, 'zzz')
     bas('ret')
-    hucre(tx, ty+(56 if arm else 72), 'boru komutu bilinmiyor' if arm else 'Komutlar')
+    hucre(tx, ty+(56 if arm else 104), 'boru komutu bilinmiyor' if arm else 'Komutlar')
     print('Terminal OK', flush=True)
     if not arm and boy == (1920, 1080):
         bas('right', 'alt')
-        hucre(tx+8, ty, 'Terminal', arka=ODAK)
+        hucre(tx+8, ty, 'Terminal', arka=vurgu)
         bas('left', 'alt')
-        hucre(tx, ty, 'Terminal', arka=ODAK)
+        hucre(tx, ty, 'Terminal', arka=vurgu)
     ac('Dosyalar')
     baslik('Dosyalar')
     if arm:
@@ -104,7 +121,7 @@ def senaryo(bas, hucre, kare, boy, arm, ac):
     else:
         ac('BELGE/')
         ac(AD)
-    duzenle(bas, hucre, arm)
+    duzenle(bas, hucre, arm, boy)
     baslik('Dosyalar')
     print('Düzenle OK', flush=True)
     if arm:
@@ -115,16 +132,17 @@ def senaryo(bas, hucre, kare, boy, arm, ac):
         bas('ret')
     else:
         ac('bozuk.png')
-        hucre(104, 108, 'Resim açılamadı')
+        hata(3, 'Resim açılamadı')
         bas('f4', 'alt')
         baslik('Dosyalar')
         ac('resim.png')
-    hucre(x+16, y+8, 'Görüntüleyici', arka=ODAK)
-    sx, sy = (663, 403) if arm else (359, 227)
+    hucre(x+16, y+(8 if arm else 32), 'Görüntüleyici', arka=vurgu)
+    sol, ust, gen, yuk = r.tuval(*boy)
+    sx, sy = (663, 403) if arm else (sol+gen-1, ust+yuk-1)
     i = 3*(boy[0]*sy+sx)
     bekle('Son PNG pikseli', lambda: kare()[2][i:i+3],
           lambda v: v == duvar_ornekleri()[0][2][-1][-1])
-    resim_denetle(kare()[2], 'aarch64' if arm else 'x86_64', boy[0])
+    resim_denetle(kare()[2], 'aarch64' if arm else 'x86_64', *boy)
     bas('f4', 'alt')
     baslik('Dosyalar')
     geri()
@@ -135,26 +153,35 @@ def senaryo(bas, hucre, kare, boy, arm, ac):
         if arm:
             hucre(x, y+24, f'Yazı {olcek}', arka=SEC, olcek=olcek)
         else:
-            hucre(x, y+24, f'Yazı {olcek}x  F2', olcek=olcek)
+            renk = dict(olcek=olcek, on=r.BEYAZ, arka=r.SECIM)
+            sutun = min(30, (en-16)//(16*olcek))
+            hucre(x+8*olcek, 160+4*olcek, 'Yazı', **renk)
+            hucre(x+8*sutun*olcek, 160+4*olcek, f'{olcek}x  F2', **renk)
         if i < 2:
             bas('ret' if arm else 'f2')
-    for _ in range(2 if arm else 3):
+    for _ in range(2):
         bas('down')
     bas('ret')
     yaz(bas, '/yok', (lambda s: hucre(x, 220, s, arka=SEC)) if arm else None)
     bas('ret')
-    hucre(x, y+152, 'Resim açılamadı')
+    if arm:
+        hucre(x, y+152, 'Resim açılamadı')
+    else:
+        hata(2, 'Resim açılamadı')
     if not arm and boy == (2560, 1440):
         for _ in range(5):
             bas('down')
-        hucre(x, 212, 'Ekran: 2560x1440', arka=ODAK)
+        hucre(x+8, 342, 'Ekran', **renk)
+        hucre(x+240, 342, '2560x1440', **renk)
         bas('right')
-        hucre(x, 228, 'Seçim: 1024x768')
+        hucre(x, 160+47*16, 'Seçim: 1024x768', arka=r.ALT)
         bas('ret')
-        hucre(x, 228, 'Enter Onayla / Esc Geri al')
+        hucre(336, 334, 'Yeni ekran kipi kalsın mı?', arka=r.BOLME, on=r.BEYAZ)
         assert kare()[:2] == (1024, 768)
         bas('esc')
-        hucre(x, 228, 'Önceki ekran kipi geri geldi')
+        # Kip küçülünce açık pencereler 1024×744 alana sığdırılır.
+        tx, ty = 8, 8
+        hucre(8, 720, 'Önceki ekran kipi geri geldi', arka=r.ALT)
         assert kare()[:2] == boy
     geri()
     ac('Görev yöneticisi')
@@ -166,12 +193,12 @@ def senaryo(bas, hucre, kare, boy, arm, ac):
         bas('delete')
         hucre(x, 140, 'Sayaçlar salt okunur')
     else:
-        hucre(x, 132, 'PID   Durum Dilim  Surec')
+        hucre(x, 192, 'PID   Durum  Dilim Surec', alt_cizgi=True)
         bas('f2')
-        hucre(360, 292, 'Bellek %  10 dk')
+        hucre(x+8*min(79, (en-16)//16), 352, 'Bellek %  10 dk')
         bas('tab')
         bas('delete')
-        hucre(88, 276, 'Masaüstü bu listeden sonlandırılamaz')
+        hata(2, 'Masaüstü bu listeden sonlandırılamaz')
     geri()
     print('Ayarlar, Görev yöneticisi OK', boy, flush=True)
 
@@ -199,6 +226,8 @@ def x86_kos(w, boy):
     nvme, veri = kurulu_imaj(w)
     sata = imaj(w, 'kucuk.img', 32*2048)
     dosyalar = fikstur(*boy)
+    # Üç GOP kipinde fiziksel hücreleri tek tek karşılaştır.
+    dosyalar['ayarlar']['sistem.cfg'] += b'arayuz_olcegi=100\n'
     dosyalar['belge'] = dosyalar.pop('')
     dosyalar[''] = {}
     dosyalar['']['masaustu.elf'] = (w/'masaustu.elf').read_bytes()
@@ -225,24 +254,23 @@ def x86_kos(w, boy):
                 if ad == 'Dosyalar':
                     for i, etiket in enumerate(('Terminal', 'Dosyalar', 'Düzenle', 'Görüntüleyici',
                                                  'Ayarlar', 'Hesap makinesi', 'Görev yöneticisi')):
-                        hucre(8, ((boy[1]-16)//16-13+i)*16, ' '+etiket.ljust(17),
-                              arka=ODAK if i == 1 else 0x384c65)
+                        hucre(12, boy[1]-345+26*i, ' '+etiket.ljust(17),
+                              arka=r.SECIM if i == 1 else r.BOLME, on=r.BEYAZ)
                 bas('ret')
             else:
-                y, _ = hucre(168, 116, ad, satirlar=7, on=0x55ffff if ad.endswith('/') else 0xe6eef5)
+                y, _ = hucre(280, 176, ad, satirlar=7, on=r.DIZIN if ad.endswith('/') else r.ON)
                 if boy == (1920, 1080):
-                    hedef = (y-116)//16
+                    hedef = (y-176)//16
                     for _ in range(abs(hedef-secim)):
                         bas('tab' if hedef > secim else 'up')
-                    hucre(168, y, ad, on=0x55ffff if ad.endswith('/') else 0xe6eef5, arka=ODAK)
+                    hucre(280, y, ad, on=r.BEYAZ, arka=r.SECIM)
                     secim = -1 if ad.endswith('/') else hedef
                     bas('ret')
                     return
-                git(c, 180, y+6)
-                for _ in range(2):
-                    dugme_bekle(c, True)
-                    dugme_bekle(c, False)
-                git(c, 800, 640)
+                git(c, 292, y+6)
+                cift_tikla(c)
+                # İmleç en büyük PNG tuvaline ve hata kutusuna girmesin.
+                git(c, 64, 640)
 
         senaryo(bas, hucre, kare, boy, False, ac)
         kapat(c, konum)

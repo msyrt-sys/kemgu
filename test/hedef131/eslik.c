@@ -38,26 +38,24 @@ AYNI(yaz_bayt);
 AYNI(yazdir_hata);
 #ifdef ARM64
 AYNI(oku_karakter);
-static unsigned bekle, oku;
+static unsigned oku;
 static int32_t veri;
 int64_t kmmu_uart_taban(void) { return (intptr_t)&veri; }
-_Bool arm_seri_hazir(int64_t taban) {
-    assert(taban == (intptr_t)&veri && oku == 0);
-    return ++bekle == 3;
-}
+_Bool arm_seri_hazir(int64_t taban) { return taban == (intptr_t)&veri; }
+/* Sürücü gibi: tampon boşken -1. Hazır görünen tamponu Ctrl+C boşaltabilir, okuyan yeniden dener. */
 int32_t arm_seri_oku(int64_t taban) {
-    assert(taban == (intptr_t)&veri && bekle == 3 && ++oku == 1);
-    return veri;
+    assert(taban == (intptr_t)&veri && oku < 3);
+    return ++oku == 3 ? veri : -1;
 }
 static void al(int32_t sayi) {
-    veri = sayi;
-    bekle = oku = 0;
+    veri = sayi & 0xFF;
+    oku = 0;
     unsigned char bayt = (unsigned char)sayi;
     FILE *eski = stdin;
     stdin = fmemopen(&bayt, 1, "r");
     assert(stdin);
     assert(kdl_oku_karakter() == deney_kdl_oku_karakter());
-    assert(oku == 1 && fclose(stdin) == 0);
+    assert(oku == 3 && fclose(stdin) == 0);
     stdin = eski;
 }
 AYNI(yaz_tam);

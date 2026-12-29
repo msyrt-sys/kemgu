@@ -1,5 +1,6 @@
 """H6. Tek açılışta giriş, altı uygulama, ağ, betik ve sürekli pencere çevrimi."""
 import argparse
+import gorunum139 as gor
 from functools import partial
 import json
 from math import ceil
@@ -58,7 +59,7 @@ def oturum(c, elf, http, sure, aralik, seri=None):
     sim = semboller(elf)
     olc = arm_olc if arm else x86_olc
     dokun = Tablet.tikla if arm else tikla
-    hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+    hucre(c, *gor.baslik(), 'Terminal 1', arka=ODAK)
     if arm:
         c.hazir()
     if seri:
@@ -68,8 +69,8 @@ def oturum(c, elf, http, sure, aralik, seri=None):
             seri.tikla(x, y)
     klavye(c)
     c.input('calistir /ev/bin/a.ks')
-    hucre(c, 72, 92, 'oturum105', satirlar=8)
-    hucre(c, 72, 92, 'Çıkış 0', satirlar=8)
+    hucre(c, 104, 128, 'oturum105', satirlar=8)
+    hucre(c, 104, 128, 'Çıkış 0', satirlar=8)
     komut = f'calistir /ev/bin/indir.elf http://{IP}/a.txt /ev/indi.txt'
     if arm:
         from uefi_kabuk_kahin import keys
@@ -80,25 +81,25 @@ def oturum(c, elf, http, sure, aralik, seri=None):
                 c.hazir()
     else:
         c.input(komut)
-    hucre(c, 72, 92, f'indir tamam {len(VERI)}', satirlar=8, sure=30)
+    hucre(c, 104, 128, f'indir tamam {len(VERI)}', satirlar=8, sure=30)
     assert http.istek == [b'GET /a.txt HTTP/1.1'] or (
         len(http.istek) == 1 and http.istek[0].startswith(b'GET /a.txt '))
     print('Betik ve indirme OK')
     def kilit():
         kilit_kontrol(c.vurus, partial(hucre, c))
         c.input('deneme43')
-        hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+        hucre(c, *gor.baslik(), 'Terminal 1', arka=ODAK)
 
     def tur():
         if not arm and not seri:
             return ps2_turu(c)[0]
         t = monotonic()
         dokun(c, 40, 787)
-        hucre(c, 8, 576, ' Terminal', arka=ODAK)
-        dokun(c, 45, 582)
-        hucre(c, 88, 76, 'Terminal 2', arka=ODAK)
+        hucre(c, 20, 455, 'Terminal', arka=gor.SECIM, on=gor.BEYAZ)
+        dokun(c, 45, 463)
+        hucre(c, *gor.baslik(2), 'Terminal 2', arka=ODAK)
         c.vurus('f4', 'alt')
-        hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+        hucre(c, *gor.baslik(), 'Terminal 1', arka=ODAK)
         return (monotonic()-t)*1000
 
     kilit()
@@ -106,9 +107,9 @@ def oturum(c, elf, http, sure, aralik, seri=None):
     c.vurus('f1', 'alt')
     for _ in range(6):
         c.vurus('up')
-    hucre(c, 8, 576, ' Terminal', arka=ODAK)
+    hucre(c, 20, 455, 'Terminal', arka=gor.SECIM, on=gor.BEYAZ)
     c.vurus('esc')
-    hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+    hucre(c, *gor.baslik(), 'Terminal 1', arka=ODAK)
     for _ in range(10):
         tur()
     ilk = olc(c, sim)

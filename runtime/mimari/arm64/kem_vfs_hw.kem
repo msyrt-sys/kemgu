@@ -2280,8 +2280,8 @@ işlev av_kesme(p: &değişken AvKabuk,r: tam64,ham: tam64) -> mantıksal {
     eğer p.arka { ver yanlış; }
     değişken y: tam64=ael_onplan(r);
     değişken s: tam32=arm_seri_topla(kmmu_uart_taban(),ham!=0 ve ham==kg_oku64(y+64),kgic_sayac(),2*kz_cntfrq());
-    eğer s==2 { ekran_cift_yaz("HATA seri girdi dolu"); }
-    eğer s!=1 { ver yanlış; }
+    eğer (s&2)!=0 { ekran_cift_yaz("HATA seri girdi dolu"); }
+    eğer (s&1)==0 { ver yanlış; }
     ekran_cift_yaz("^C");
     ael_kes(y);
     p.kesildi=y==r;
@@ -2483,7 +2483,7 @@ işlev av_is_al(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,onceki:
 // PL011 tek tüketicidir. Betik her satırdan sonra UART'a tekrar sıra verir.
 // Beklenen iş arka planda kalır. Ön plan ELF'inin 143 kuralı av_kesme'de.
 işlev av_bekle_iptal() -> mantıksal {
-    ver arm_seri_topla(kmmu_uart_taban(),yanlış,kgic_sayac(),2*kz_cntfrq())==1;
+    ver (arm_seri_topla(kmmu_uart_taban(),yanlış,kgic_sayac(),2*kz_cntfrq())&1)!=0;
 }
 işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir: mantıksal,on: mantıksal) {
     değişken y: AvIs=dizi_al(p.isler,i);
@@ -4587,9 +4587,10 @@ işlev av_elf_onplan(d: &değişken KabukDisk,p: &değişken AvKabuk,r: tam64,ma
         eşleş av_yol_oku(d,"/ayarlar/sistem.cfg") { hata(h)=>{} tamam(x)=>{
             eşleş ayar_coz(x) { hata(h)=>{} tamam(v)=>{klavye_duzen_ayarla(&değişken e.tus,v.us,v.f);} }
         } }
-        // Aygıt DRIVER_OK görmeden gelen tuşu atar. Kuyruk masaüstünün ilk karesinden önce hazır olmalı.
-        av_elf_giris_kur(&değişken e);
     }
+    // Aygıt DRIVER_OK görmeden gelen tuşu atar. İlk istekte kurulunca, istekten hemen önce basılan tuş kayboluyor,
+    // program yalnız bırakılışını görüyordu. Kuyruk programın ilk komutundan önce hazır olmalı.
+    eğer e.fb!=0 { av_elf_giris_kur(&değişken e); }
     iken değil av_kesme(p,r,e.ham) ve değil ael_adim(r) {
         eşleş e.k { hiç=>{} değer(k)=>{
             değişken kl: AvTablet=k;
@@ -5396,6 +5397,8 @@ işlev av_elf_imlec(p: tam64,gen: tam64) {
 // dosya sonu yoktur, konaktaki fgetc gibi bir bayt gelene kadar bekle.
 çıplak işlev kdl_oku_karakter() -> tam32 {
     değişken taban: tam64 = kmmu_uart_taban();
-    iken arm_seri_hazir(taban) == yanlış { }
-    ver arm_seri_oku(taban) & 255;
+    // Hazır denetimiyle okuma arasında Ctrl+C bekleyen baytları atabilir. O zaman okuma -1 verir, yeni bayt beklenir.
+    değişken b: tam32 = -1;
+    iken b < 0 { b = arm_seri_oku(taban); }
+    ver b & 255;
 }

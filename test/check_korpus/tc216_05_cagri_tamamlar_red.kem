@@ -1,0 +1,8 @@
+// [D-1393] tc216_04'ün kaçan ikizi: çağrının tamamladığı tip başvuru ya da kapanış taşıyorsa G006 sürer.
+yapı N { v: tam32; }
+işlev cag<U>(p: U, s: işlev(tam32) -> U) -> U { ver s(1); }
+işlev k1() -> sonuç<&N, metin> { değişken n = N { v: 1 }; ver cag(hata(""), |a: tam32| tamam(&n)); }
+işlev k2() -> seçimlik<&N> { değişken n = N { v: 1 }; ver cag(hiç, |a: tam32| değer(&n)); }
+işlev k3() -> sonuç<işlev() -> tam32, metin> { değişken n = N { v: 1 }; değişken r = &n; ver cag(hata(""), |a: tam32| tamam(|| r.v)); }
+işlev k4(d: Dizi<sonuç<&N, metin>>) { değişken n = N { v: 1 }; dizi_ekle(d, cag(hata(""), |a: tam32| tamam(&n))); }
+işlev main() -> tam32 { ver 0; }

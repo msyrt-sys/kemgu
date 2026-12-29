@@ -10,6 +10,7 @@ from dalga12_kahin import boot
 from dalga58_pxe import derle
 from kilavuz import denetle
 from kisa_yardim import kisa_yardim
+from gorunum139 import ODAK, PNC_ODAK, baslik
 from dalga42_masaustu_kahin import git, dugme_bekle, uygulama_hucre, tus_vur, uygulamayi_kapat
 from surec_elf import derle as elf
 from surec_imaj import imajlar
@@ -23,21 +24,21 @@ def yardimi_ac(c, metin):
     komut = "baslat masaustu oturum"
     konum = len(c.expected)
     c.input(komut)
-    uygulama_hucre(c, 72, 92, "> ")
+    uygulama_hucre(c, 104, 128, "> ")
     tus_vur(c, "f1", "alt")
     tus_vur(c, "down")
     tus_vur(c, "ret")
-    uygulama_hucre(c, 88, 76, "Dosyalar", arka=0x326fb2)
-    uygulama_hucre(c, 168, 116, "yardim.txt")
-    git(c, 180, 124)
+    uygulama_hucre(c, *baslik(2), "Dosyalar", arka=ODAK)
+    uygulama_hucre(c, 280, 176, "yardim.txt")
+    git(c, 292, 184)
     dugme_bekle(c, True)
     dugme_bekle(c, False)
     git(c, 600, 400)
     tus_vur(c, "ret")
-    uygulama_hucre(c, 104, 84, "Düzenle", arka=0x326fb2)
+    uygulama_hucre(c, *baslik(3), "Düzenle", arka=ODAK)
     tus_vur(c, "end")
     for i, satir in enumerate(metin.decode().splitlines()):
-        uygulama_hucre(c, 104, 108+16*i, satir)
+        uygulama_hucre(c, 192, 192+16*i, satir)
     print("USB yardim.txt Dosyalar → Düzenle OK", flush=True)
     tus_vur(c, "f4", "alt")
     tus_vur(c, "f4", "alt")
@@ -48,7 +49,7 @@ def yardimi_ac(c, metin):
     dugme_bekle(c, True)
     dugme_bekle(c, False)
     tus_vur(c, "ret")
-    uygulama_hucre(c, 88, 76, "Sistem Bilgisi", arka=0x326fb2)
+    uygulama_hucre(c, 88, 76, "Sistem Bilgisi", arka=PNC_ODAK)
     tus_vur(c, "f4", "alt")
     uygulamayi_kapat(c, konum, komut)
 

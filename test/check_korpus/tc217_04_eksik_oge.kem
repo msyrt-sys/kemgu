@@ -1,0 +1,17 @@
+// [D-1396] tc217_03'ün geçerli ikizi.
+yapı Uc<T> { a: seçimlik<T>; b: seçimlik<T>; }
+çeşit Ck<T> { V(T), Y }
+işlev kos<U>(f: işlev() -> U) -> U { ver f(); }
+işlev f(y: tam32, x: tam64) {
+    değişken a = [hiç, değer(1), değer(2)];
+    değişken b = [değer(1), hiç, değer(3)];
+    değişken c = [[hiç], [değer(1)], [değer(2)]];
+    değişken d = [Ck::Y, Ck::V(1), Ck::V(2)];
+    değişken g = [hiç, değer(x), değer(x)];
+    için q: [hiç, değer(1), değer(2)] { }
+    değişken k = || { eğer y == 1 { ver hiç; } eğer y == 2 { ver değer(1); } ver değer(3); };
+    değişken l = || { eğer y == 1 { ver hiç; } ver değer(1); };
+    değişken m: seçimlik<tam32> = l();
+    değişken n: seçimlik<tam64> = kos(|| { eğer y == 1 { ver hiç; } ver değer(x); });
+}
+işlev main() -> tam32 { ver 0; }

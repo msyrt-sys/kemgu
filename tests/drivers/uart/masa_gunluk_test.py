@@ -6,10 +6,17 @@ import sys
 
 KOK = Path(__file__).resolve().parents[3]
 G6 = KOK/'tools/g6'
+sys.path.insert(0, str(KOK/'tests/qemu'))
+from gorunum139 import duvar_rengi
+from masa_ozet import ozetler
 
 
 def dene():
     veri = Path(__file__).with_name('masa76.log.txt').read_bytes()
+    # Dalga 76 seri biçiminin eski pencere kayıtlarını koru. Duvar örneği
+    # simgelerin dışında kalır, PIL gerektirmeden aynı şeritlerden üret.
+    rgb = b''.join(duvar_rengi(y).to_bytes(3, 'big')*1024 for y in range(768))
+    veri = veri.replace(b'@DUVAR@', ozetler(rgb, 1024, 768, None)[0])
     satirlar = veri.splitlines(keepends=True)
     assert len([s for s in satirlar if s.startswith(b'EKRAN OZET')]) == 4
     with TemporaryDirectory(dir='build', prefix='gunluk76-') as tmp:

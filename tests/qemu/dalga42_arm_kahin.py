@@ -1,4 +1,5 @@
 """ARM64 RAMFB ve virtio tablet ile masaüstü oturumunu sına."""
+import gorunum139
 import argparse
 from pathlib import Path
 import ramfb_eski
@@ -28,7 +29,7 @@ def kare_beklenen(ps, odak, fare, dugmeler):
 
     for i in dugmeler:
         x=8+128*(abs(i)-1)
-        renk=0x326fb2 if i==odak else (0x29374a if i<0 else 0x384c65)
+        renk=gorunum139.PNC_ODAK if i==odak else (0x29374a if i<0 else gorunum139.PASIF)
         for y in range(380,400):
             satir(x,y,112,renk.to_bytes(3,'big'))
         yazi(satir,x+8,380,str(abs(i)))

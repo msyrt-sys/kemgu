@@ -1,0 +1,14 @@
+// [D-1393] `tamam(q)`nun hata tarafı kapanışın gövdesinden çıkmaz, çağrıdan çıkar; bilinmeyen terim "kapanış taşıyabilir" sayılınca geçerli gövde G006 alıyordu.
+çeşit C<A> { S(Dizi<A>), K(A) }
+işlev cag<U>(p: U, s: işlev(tam32) -> U) -> U { ver p; }
+uygula<A> C<A> {
+    işlev u(r: tam64, x: A) -> A { ver x; }
+    işlev x(kendin, q: A, p: C<A>) -> tam32 {
+        eşleş cag(hata(""), |a: tam32| { ver tamam(q); }) {
+            tamam(d) => { p = C::K(d); }
+            _ => { |v: tam32| { ver p.u(9, q); }; }
+        }
+        ver 0;
+    }
+}
+işlev main() -> tam32 { ver 0; }

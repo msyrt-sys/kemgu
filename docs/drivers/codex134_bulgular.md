@@ -58,6 +58,9 @@ T001 (3,12), `--check` çıkışı 1. Aynı sayıyı S2b'deki gibi açıkça
 `tam32` bağlamında yazınca kabul ediliyor. Beklenen bağlamsız çıkarım kararı
 derleyici çalışmasına ait. Tanıma eklenmedi.
 
+[D-1390] Karar D-1351 ile verildi: eksi ile literali tek değerdir, bağlamsız `-2147483648` tam32 olur
+(DT-TIP-002.06). S13 artık bu cümlenin çalışan örneğidir.
+
 ### C134-002 · S43
 
 `işlev main() -> tam32 { yaz_tam(42); değişken s = 0; yazdir_tam(1 / s); ver 0; }`

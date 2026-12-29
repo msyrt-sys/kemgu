@@ -1,4 +1,5 @@
 """Boşta kalınca kararan masaüstü, klavye ve fare ile geri gelir."""
+import gorunum139
 from pathlib import Path
 import shutil
 import sys
@@ -32,7 +33,7 @@ def kos(kok, derleyici):
         c = acilis_konsolu(w, q, p, seri)
         uygulama_hucre(c, 72, 92, "> ")
         ayarlar_ac(c)
-        uygulama_hucre(c, 88, 76, "Ayarlar", arka=0x326fb2)
+        uygulama_hucre(c, 88, 76, "Ayarlar", arka=gorunum139.PNC_ODAK)
         for _ in range(3):
             c.vurus("f6")
 
@@ -43,7 +44,7 @@ def kos(kok, derleyici):
         for uyandir in (lambda: c.vurus("spc"), lambda: git(c, 600, 300)):
             bekle("Tüm GOP yüzeyi karardı", karardi, sure=15, aralik=.25, surec=p)
             uyandir()
-            _, kanit = uygulama_hucre(c, 88, 76, "Ayarlar", arka=0x326fb2)
+            _, kanit = uygulama_hucre(c, 88, 76, "Ayarlar", arka=gorunum139.PNC_ODAK)
             shutil.copyfile(kanit, w / "uyandi.ppm")
         q.call("quit")
         assert p.wait(timeout=5) == 0

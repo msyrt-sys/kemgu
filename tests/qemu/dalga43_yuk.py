@@ -1,5 +1,6 @@
 """Tohumlu masaüstü iş yükü, yerel ağ eşleri ve QMP bellek örnekleri."""
 
+import gorunum139
 import argparse
 import csv
 from contextlib import ExitStack
@@ -40,16 +41,16 @@ def menuden(c, indis, ad):
     # 776 piksel çalışma alanında sekiz satırlık varsayılan menü.
     tikla(c, 40, 787)
     tikla(c, 40, 648 + 16 * indis)
-    uygulama_hucre(c, 88, 76, ad, arka=0x326fb2)
+    uygulama_hucre(c, 88, 76, ad, arka=gorunum139.PNC_ODAK)
 
 
 def kapat(c, *, kirli=False):
     tikla(c, 344, 82)
     if kirli:
         # Geri silmek değişiklik geçmişini sıfırlamaz.
-        uygulama_hucre(c, 88, 100, 'Kaydetmeden kapat? E/H', satirlar=8, arka=0x223249)
+        uygulama_hucre(c, 88, 100, 'Kaydetmeden kapat? E/H', satirlar=8, arka=gorunum139.ALT)
         tus_vur(c, 'e')
-    uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
+    uygulama_hucre(c, 72, 68, 'Terminal 1', arka=gorunum139.PNC_ODAK)
 
 
 def komut_yuku(c, sayac):
@@ -62,9 +63,9 @@ def komut_yuku(c, sayac):
 def pencere_yuku(c, _sayac):
     menuden(c, 0, 'Terminal 2')
     tus_vur(c, 'tab', 'alt')
-    uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
+    uygulama_hucre(c, 72, 68, 'Terminal 1', arka=gorunum139.PNC_ODAK)
     tus_vur(c, 'tab', 'alt')
-    uygulama_hucre(c, 88, 76, 'Terminal 2', arka=0x326fb2)
+    uygulama_hucre(c, 88, 76, 'Terminal 2', arka=gorunum139.PNC_ODAK)
     kapat(c)
 
 
@@ -73,12 +74,12 @@ def kopyalama_yuku(c, _sayac):
     y, _ = uygulama_hucre(c, 168, 116, 'alpha.txt', satirlar=5)
     tikla(c, 180, y + 8)
     tus_vur(c, 'f5')
-    uygulama_hucre(c, 88, 212, 'Kopyala hedefi: ', arka=0x223249)
+    uygulama_hucre(c, 88, 212, 'Kopyala hedefi: ', arka=gorunum139.ALT)
     c.input('kopya.txt')
     y, _ = uygulama_hucre(c, 168, 132, 'kopya.txt', satirlar=4)
     tikla(c, 180, y + 8)
     tus_vur(c, 'delete')
-    uygulama_hucre(c, 88, 212, 'Silinsin mi? E/H', arka=0x223249)
+    uygulama_hucre(c, 88, 212, 'Silinsin mi? E/H', arka=gorunum139.ALT)
     tus_vur(c, 'e')
     git(c, 600, 400)
     uygulama_hucre(c, 168, y, '         ')
@@ -90,7 +91,7 @@ def duzenleyici_yuku(c, _sayac):
     tus_vur(c, 'a')
     uygulama_hucre(c, 88, 100, 'a')
     tus_vur(c, 'backspace')
-    uygulama_hucre(c, 88, 100, ' ', arka=0x326fb2)
+    uygulama_hucre(c, 88, 100, ' ', arka=gorunum139.PNC_ODAK)
     kapat(c, kirli=True)
 
 

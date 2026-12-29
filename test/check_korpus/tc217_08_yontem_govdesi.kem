@@ -1,0 +1,24 @@
+// [D-1394, D-1397] tc217_07'nin geçerli ikizi.
+yapı S { q: tam32; }
+yapı Ku<T> { v: T; }
+yapı N { a: tam32; }
+özellik Say { işlev say(&kendin) -> tam32; }
+uygula Say için S { işlev say(&kendin) -> tam32 { ver kendin.q; } }
+uygula N {
+    işlev es<U>(&kendin, a: Dizi<U>, b: Dizi<U>) -> mantıksal { ver a[0] == b[0]; }
+    işlev top<U>(&kendin, a: Dizi<U>) -> U { ver a[0] + a[0]; }
+    işlev ks<U>(&kendin, a: Ku<U>) -> mantıksal { ver a.v < a.v; }
+    işlev kf<U>(&kendin, f: işlev() -> U) -> mantıksal { ver f() == f(); }
+    işlev sk<U: Say>(&kendin, f: işlev() -> U) -> tam32 { ver f().say(); }
+    işlev kt<U>(&kendin, a: Dizi<U>) -> U { ver a[0]; }
+}
+işlev f(n: N, s: S, g: sabitsüre<tam32>, x: tam64) {
+    n.es([1], [2]);
+    n.top([x]);
+    n.ks(Ku { v: x });
+    n.kf(|| 5);
+    n.kf(|| { ver x; });
+    n.sk(|| s);
+    değişken z: sabitsüre<tam32> = n.kt([g]);
+}
+işlev main() -> tam32 { ver 0; }

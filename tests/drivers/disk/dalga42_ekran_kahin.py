@@ -1,5 +1,6 @@
 """PrintScreen çıktısını bağımsız FAT, PSF ve pencere modelleriyle denetle."""
 
+import gorunum139
 import argparse
 from datetime import datetime, timedelta
 from io import BytesIO
@@ -67,7 +68,7 @@ def sinama(w, elf, ornek=None):
                 c.input('echo ekran')
             ekran(c, pencereler, 1, (0, 0), {1: satirlar}, 'bağımsız kaynak görüntü',
                   gen=GEN, yuk=YUK, duvar=True)
-            uygulama_hucre(c, 1224, 784, ':', arka=0x223249)
+            uygulama_hucre(c, 1224, 784, ':', arka=gorunum139.ALT)
             disk = doluluk(veri)
             toplam, = struct.unpack('<I', c.mem(c.sayi('uefi_surec_ayirici') + 24, 4))
             bellek = 100 * (toplam - c.bos_cerceve()) // toplam

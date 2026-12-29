@@ -1,5 +1,6 @@
 """Düzenleyicinin FAT içeriği, QMP görünümü ve klavye karesi süreleri."""
 
+import gorunum139
 import os
 from pathlib import Path
 from statistics import median
@@ -27,7 +28,10 @@ def profil_kaynagi(kaynak, w, *, tum_tuslar=False):
     j = s.index(son, i) + len(son)
     assert 'belge_hucreleri_al(' in s[i:j] and 'belge_hucre_farki(' in s[i:j]
     if tum_tuslar:
-        i = s.index('            değişken kod: tam64=sis_alan(olay,1);', s.index('girdi_basi=masa_profil_saat();'))
+        # Menü de aynı kodu okur. Ölçüm, kopyalama bayrağının bulunduğu dalda kalmalı.
+        yer = '\n            değişken kod: tam64=sis_alan(olay,1);\n            değişken mod: tam64=sis_alan(olay,4)&15;\n            değişken kopyalandi:'
+        assert s.count(yer) == 1
+        i = s.index(yer) + 1
         j = s.index('            eğer kopyalandi {', i)
         assert 'dosya_tus(' in s[i:j] and 'belge_tus(' in s[i:j]
     s = (s[:i] + '                değişken dalga48_bas: tam64=masa_profil_saat();\n'
@@ -80,8 +84,8 @@ def satir(i):
 def metin_dizini_ac(c):
     c.vurus('f1', 'alt')
     c.vurus('ret')
-    uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
-    y, _ = uygulama_hucre(c, 168, 116, 'METIN/', on=0x55ffff, satirlar=7)
+    uygulama_hucre(c, 88, 76, 'Dosyalar', arka=gorunum139.PNC_ODAK)
+    y, _ = uygulama_hucre(c, 168, 116, 'METIN/', on=gorunum139.DIZIN, satirlar=7)
     git(c, 184, y + 6)
     for _ in range(2):
         dugme_bekle(c, True)
@@ -119,7 +123,7 @@ def buyuk_kos(w, nvme, sata, veri, elf, ornek):
         git(c, 1180, 640)
         if adet is None:
             ileti = 'Belge açılamadı' if temel else 'Belge çok büyük'
-            uygulama_hucre(c, 104, 108, ileti, satirlar=8, arka=0x223249)
+            uygulama_hucre(c, 104, 108, ileti, satirlar=8, arka=gorunum139.ALT)
         else:
             metin(c, 1)
             acilis = 1000 * (perf_counter() - bas)
@@ -142,10 +146,10 @@ def buyuk_kos(w, nvme, sata, veri, elf, ornek):
                 c.vurus('x')
                 bas = perf_counter()
                 c.vurus('s', 'ctrl')
-                uygulama_hucre(c, 104, 108, 'Kaydedildi', satirlar=8, arka=0x223249)
+                uygulama_hucre(c, 104, 108, 'Kaydedildi', satirlar=8, arka=gorunum139.ALT)
                 print(f'DALGA48 DÜZENLE {ad} kaydet {1000 * (perf_counter() - bas):.1f} ms', flush=True)
         c.vurus('f4', 'alt')
-        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=gorunum139.PNC_ODAK)
 
     with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
@@ -207,7 +211,7 @@ def renk_kos(w, nvme, sata, veri, elf, ornek):
         satira_git(c, 7)
         uygulama_hucre(c, 112, 108, 'ğer yorum', on=8563860, satirlar=7)
         c.vurus('f4', 'alt')
-        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=gorunum139.PNC_ODAK)
         ac(c, 'ornek.txt')
         satira_git(c, 2)
         uygulama_hucre(c, 104, 108, 'işlev')

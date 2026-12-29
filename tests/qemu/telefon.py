@@ -1,4 +1,5 @@
 """Telefon paketini üret, belgedeki komutlarla aç ve bu makinede baslat.sh ile koş. Telefonda sınama değildir."""
+import gorunum139 as gor
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -12,6 +13,7 @@ from tempfile import TemporaryDirectory
 
 from arm_kabuk_parite import ArmKabuk, ISTEM
 from arm_ramfb_kahin import Qmp, qmp_baglan
+from piksel139 import istem
 from masa100 import ODAK
 from oturum104 import Tablet, hucre
 from telefon_paketi import paketle
@@ -158,8 +160,8 @@ def vnc_kos(w, dizin, ortam):
         c.yaz(b"baslat masaustu oturum\n")
         with qmp_baglan(w / "q", p) as sock, sock.makefile("wb", buffering=0) as fw, sock.makefile("rb") as fr:
             masa = Tablet(w, c, Qmp(fw, fr), imaj)
-            hucre(masa, 72, 68, "Terminal 1", arka=ODAK, sure=60)
-            hucre(masa, 72, 92, "> ")
+            hucre(masa, *gor.baslik(), "Terminal 1", arka=ODAK, sure=60)
+            hucre(masa, 104, 128, "> ")
             masa.hazir()
             v = Rfb(str(w / "v"))
             if v.boy != (1280, 800):
@@ -171,8 +173,8 @@ def vnc_kos(w, dizin, ortam):
                 v.tus(x11.get(harf, ord(harf)))
                 masa.hazir()
             v.tus(0xff0d)
-            hucre(masa, 72, 92, "> echo " + yazi)
-            hucre(masa, 72, 108, yazi)
+            istem(masa, "echo " + yazi)
+            hucre(masa, 104, 144, yazi)
             masa.hazir()
             v.tus(0xff1b)
             c.bekle(ISTEM, sure=20)

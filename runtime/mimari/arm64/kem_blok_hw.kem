@@ -402,7 +402,7 @@ küresel değişken arm_seri_vade: tam64=0;
     ver arm_seri_adet>0 veya (vblk_o32(taban+24)&16)==0 veya
         (arm_seri_taban!=0 ve (kis_buf_oku8(arm_seri_taban,5)&1)!=0);
 }
-// 1: Ctrl+C geldi, önceki baytlar atıldı. 2: dolu halkadan sonra bayt atılmaya başlandı. 0: ikisi de değil.
+// 1: Ctrl+C geldi, önceki baytlar atıldı. 2: dolu halkadan sonra bayt atılmaya başlandı. 3: ikisi aynı turda. 0: hiçbiri.
 // Dolu halka önce göndereni bekletir. Program `sure` boyunca hiç okumazsa fazlası atılır ki Ctrl+C görülebilsin.
 çıplak işlev arm_seri_topla(taban: tam64,ham: mantıksal,simdi: tam64,sure: tam64) -> tam32 {
     eğer arm_seri_halka==0 { arm_seri_halka=malloc(ARM_SERI_BOY) olarak tam64; }
@@ -416,7 +416,7 @@ küresel değişken arm_seri_vade: tam64=0;
         }
         değişken b: tam32=arm_seri_ham(taban);
         eğer b<0 { ver sonuc; }
-        eğer b==3 ve değil ham { arm_seri_adet=0; arm_seri_vade=0; ver 1; }
+        eğer b==3 ve değil ham { arm_seri_adet=0; arm_seri_vade=0; ver sonuc|1; }
         eğer arm_seri_adet<ARM_SERI_BOY {
             kis_buf_yaz8(arm_seri_halka+(arm_seri_bas+arm_seri_adet)%ARM_SERI_BOY,0,b);
             arm_seri_adet=arm_seri_adet+1;

@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic_ns
 
 from dalga43_arm import tus
-from masa100 import hucre
+from piksel139 import istem
 from olcum104 import ADET, arm
 from surec_elf import derle
 
@@ -18,14 +18,14 @@ def olc(w, elf, cpu):
     def gozle(c):
         # Her tuştan önce farklı bir satır gerekir. Tablet.vurus içindeki
         # sabit 20 ms beklemeyi QMP → piksel aralığına katma.
-        hucre(c, 72, 92, '> ')
-        satir = '> '
+        istem(c, '')
+        satir = ''
         ornek = []
         for harf in 'xy':
             satir += harf
             bas = monotonic_ns()
             tus(c.q, harf)
-            hucre(c, 72, 92, satir)
+            istem(c, satir)
             ornek.append((monotonic_ns()-bas)/1e6)
         tuslar.append(ornek)
         yuk.append(os.getloadavg()[0])

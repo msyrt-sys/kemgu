@@ -1,0 +1,18 @@
+// [D-1395] Çağrının yalnız bir bölümünü bağladığı dizi literali (`A` boşta, `B` belli) öğe öğe sorulur. [D-1398] Boştaki terimi literalin kendisi verir.
+yapı Cift<A, B> { a: A; b: B; }
+yapı N { a: tam32; }
+uygula N { işlev p2<A, B>(&kendin, d: Dizi<Cift<A, B>>, b: B) -> B { ver b; } }
+işlev p2<A, B>(d: Dizi<Cift<A, B>>, b: B) -> B { ver b; }
+işlev ok<T, E>(d: Dizi<sonuç<T, E>>, y: E) { }
+işlev f(n: N, m: metin, t8: tam8, x: tam64) {
+    p2([Cift { a: 1, b: 2 }], m);
+    p2([Cift { a: 1, b: 300 }], t8);
+    p2([Cift { a: 1, b: x }, Cift { a: "a", b: x }], x);
+    n.p2([Cift { a: 1, b: 2 }], m);
+    n.p2([Cift { a: 1, b: 300 }], t8);
+    ok([tamam(1), hata(300)], m);
+    ok([tamam(1), tamam("a")], m);
+    p2([Cift { a: hiç, b: 2 }], m);
+    n.p2([Cift { a: hiç, b: 300 }], t8);
+}
+işlev main() -> tam32 { ver 0; }

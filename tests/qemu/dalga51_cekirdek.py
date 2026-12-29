@@ -1,5 +1,6 @@
 """Görev yöneticisindeki per-core yüzdeleri PSF piksellerinden oku."""
 
+import gorunum139
 import argparse
 from itertools import product
 import re
@@ -19,9 +20,9 @@ from surec_imaj import imajlar
 
 def kalip(font, metin):
     gen = 8 * 9
-    tampon = [0x17283B] * (gen * 16)
+    tampon = [gorunum139.IC] * (gen * 16)
     for i, harf in enumerate(metin):
-        glif_ciz(tampon, gen, 16, font, i * 8, 0, ord(harf), 0xE6EEF5, 0x17283B)
+        glif_ciz(tampon, gen, 16, font, i * 8, 0, ord(harf), gorunum139.ON, gorunum139.IC)
     return b"".join(p.to_bytes(3, "big") for p in tampon)
 
 

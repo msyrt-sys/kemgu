@@ -37,9 +37,9 @@ işlev literaller() -> tam32 {
     değişken b: G<S> = G { v: hiç };                        // T001
     değişken c: G<Dizi<tam64>> = kutula([5]);               // T001
     değişken e: G<metin> = kutula(G { v: hiç }).v;          // T001
-    değişken f: seçimlik<Dizi<S>> = değer([1]);             // T001
+    değişken f: seçimlik<Dizi<S>> = değer([1]);             // T013
     değişken g: işlev() -> seçimlik<S> = || değer(1);       // T001
-    değişken h = yf(|| [1]);                                // T001
+    değişken h = yf(|| [1]);                                // T013
     değişken y: G<tam64> = G { v: 1 };
     değişken i = [y, G { v: "a" }];                         // T013
     değişken j = uc(G { v: "a" }, y);                       // T001

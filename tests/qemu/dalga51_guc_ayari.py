@@ -1,5 +1,6 @@
 """Masaüstü güç düğmesi tercihini QMP, GOP ve FAT üzerinden doğrula."""
 
+import gorunum139
 from pathlib import Path
 import socket
 import sys
@@ -43,14 +44,14 @@ def dene(kok):
         return c
 
     def satir(c, etiket, secili=True):
-        arka = 0x326FB2 if secili else 0x17283B
+        arka = gorunum139.PNC_ODAK if secili else gorunum139.IC
         uygulama_hucre(c, 88, 372, "Güç düğmesi: " + etiket, arka=arka)
 
     with boot(w, esp, nvme, sata, **sec, qemu_ek=s3_yok, seri_baglanti=True) as (q, p, seri):
         c = ac(q, p, seri)
         assert b"ACPI_S3 " not in seri.read_bytes()
         q.call("system_powerdown")
-        uygulama_hucre(c, 1032, 744, "Kapatılsın mı? E/H", arka=0x223249)
+        uygulama_hucre(c, 1032, 744, "Kapatılsın mı? E/H", arka=gorunum139.ALT)
         tus_vur(c, "esc")
         bekle("Güç onayı iptal edildi", lambda: c.mem(c.symbols["ks_guc_onay"], 1),
               lambda b: b == b"\0", sure=10, surec=p)

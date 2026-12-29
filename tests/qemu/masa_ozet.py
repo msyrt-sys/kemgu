@@ -13,10 +13,12 @@ def bolgeler(gen, yuk, pencere):
         yield 'icerik', x, y+24, min(160, g), min(32, h-24)
 
 
-def ozetler(veri, gen, yuk, pencere):
+def ozetler(veri, gen, yuk, pencere, *, liste=False):
     assert len(veri) == gen*yuk*3
     sonuc = []
     for ad, x, y, g, h in bolgeler(gen, yuk, pencere):
+        if liste and ad == 'icerik':
+            ad, y, h = 'liste', pencere[2]+60, 16
         assert 0 <= x <= gen-g and 0 <= y <= yuk-h
         ozet = sha256()
         for r in range(y, y+h):

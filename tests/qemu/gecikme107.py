@@ -81,16 +81,20 @@ def oku(c):
     return bekle('Masaüstü beklemede', bosta, aralik=.002, surec=c.p)
 
 
-# 5fdf7fb2 masaustu.elf, 1280x800 RGB, değişken saat ve CPU şeridinin üstü.
-# Önceki ELF ile aşağıdaki denetle adımlarında Python hesabı
-# hashlib.sha256(screendump(c.q.f, yol, c.q.response)[2][:1280*776*3]).hexdigest()
-TEK = 'aea334c8dd3758742845cf7b0e43ff31f80214c688d385969cfb1fb3912e6a56'
-MENU = '8f0f229bf2190c9ef5fc4f86d53d409f5a98a3d34c4214044b46bcda1652ca84'
-IC = 'e738727e1191ac09b33f4a2ee9b28aa341b71a75f17e305a8eb863121ee5003c'
-IKI = 'ffdf5883c38079854254388fe11284f408017ea0c29f706695bc0caf60d7876d'
-
-
 def piksel(c):
+    # 1280×776 gövdeyi PSF gliflerinden kur. Açık menü imleci örter.
+    from masa_model139 import model
+    from gorunum139 import pencere, SECIM, BEYAZ
+
+    def hedef(n, fare=(1125, 640), menu=False):
+        ps = [pencere(1280, 800, i+1) for i in range(n)]
+        veri = model(1280, 800, ps, n, fare, menu_acik=menu)
+        return sha256(veri[:1280*776*3]).hexdigest()
+
+    tek, iki = hedef(1), hedef(2)
+    menu = hedef(1, menu=True)
+    ic = hedef(1, (45, 463), True)
+
     def denetle(ad, hedef):
         oku(c)
         gen, yuk, veri = screendump(c.q.f, c.w/'piksel.ppm', c.q.response)
@@ -98,33 +102,41 @@ def piksel(c):
         ozet = sha256(veri[:gen*776*3]).hexdigest()
         assert ozet == hedef, ('piksel', ad, ozet, hedef)
 
-    git(c, 1180, 640)
-    denetle('ilk', TEK)
+    git(c, 1125, 640)
+    denetle('ilk', tek)
     tikla(c, 40, 787)
-    uygulama_hucre(c, 8, 576, ' Terminal', arka=ODAK)
-    gop_hucre(c, 8, 576, ' Terminal')
-    denetle('menü', MENU)
-    git(c, 45, 582)
-    denetle('ilk satır', IC)
-    git(c, 45, 610)
-    denetle('ikinci satır', IC)
-    git(c, 1180, 640)
-    denetle('menüden çıkış', MENU)
-    tikla(c, 45, 582)
-    uygulama_hucre(c, 88, 76, 'Terminal 2', arka=ODAK)
-    gop_hucre(c, 88, 76, 'Terminal 2')
-    denetle('iki pencere', IKI)
+    uygulama_hucre(c, 20, 455, 'Terminal', arka=SECIM, on=BEYAZ)
+    gop_hucre(c, 20, 455, 'Terminal', SECIM, BEYAZ)
+    denetle('menü', menu)
+    git(c, 45, 463)
+    denetle('ilk satır', ic)
+    git(c, 45, 489)
+    denetle('ikinci satır', ic)
+    git(c, 1125, 640)
+    denetle('menüden çıkış', menu)
+    tikla(c, 45, 463)
+    uygulama_hucre(c, 120, 104, 'Terminal 2', arka=ODAK)
+    gop_hucre(c, 120, 104, 'Terminal 2')
+    denetle('iki pencere', iki)
     tus_vur(c, 'f4', 'alt')
-    uygulama_hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
-    gop_hucre(c, 72, 68, 'Terminal 1')
-    denetle('kapanış', TEK)
+    uygulama_hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
+    gop_hucre(c, 104, 72, 'Terminal 1')
+    denetle('kapanış', tek)
 
 
 def sayac(r):
     # Turda 58 hareket ve dört düğme olayı. Saat kesmeleri ek sunum yapabilir.
     assert r['olay'] == 62, ('PS/2', r)
     assert 0 < r['gecis'] <= 2*r['olay'], ('geçiş', r)
-    assert 0 < r['piksel'] <= 360000, ('piksel sayısı', r)
+    # Odak değişimi iki pencerenin ortak dış dikdörtgenini kirletir.
+    # Açma ve kapama için bu dikdörtgeni ve menüyü birer kere say.
+    # 107'nin fazladan çizim bütçesini piksel cinsinden sabit tut.
+    from gorunum139 import pencere
+    _, x, y, _, _ = pencere(1280, 800)
+    _, u, v, w, h = pencere(1280, 800, 2)
+    eski = 2*((272+16)*(160+8) + 144*192)
+    zorunlu = 2*((u+w-x)*(v+h-y) + 200*318)
+    assert 0 <= r['piksel']-zorunlu <= 360000-eski, ('piksel sayısı', r)
     assert 0 < r['hucre'] and 0 < r['dik'] and 0 < r['satir'], r
     assert r['hucre']+r['dik']+r['satir'] <= 5*r['olay'], ('çizim/olay', r)
 

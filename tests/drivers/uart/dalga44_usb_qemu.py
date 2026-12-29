@@ -1,5 +1,6 @@
 """QMP ile eklenen USB diski için bağlama, Dosyalar ve güvenli çıkarma kâhini."""
 
+import gorunum139
 import argparse
 from pathlib import Path
 import socket
@@ -47,23 +48,23 @@ def deney(w, elf, sayac):
         tus_vur(c, "f1", "alt")
         tus_vur(c, "down")
         tus_vur(c, "ret")
-        uygulama_hucre(c, 88, 76, "Dosyalar", arka=0x326fb2)
+        uygulama_hucre(c, 88, 76, "Dosyalar", arka=gorunum139.PNC_ODAK)
         surukle(c, 349, 229, 500, 430)
         q.call("blockdev-add", {"node-name": "masa-usb", "driver": "raw",
                                "file": {"driver": "file", "filename": str(parti.disk)}})
         q.call("device_add", {"driver": "usb-storage", "id": "masa-depo",
                              "drive": "masa-usb", "bus": "x.0", "port": "4"})
         bildirim_goster(c, "USB takıldı")
-        satir, _ = uygulama_hucre(c, 88, 132, "usb1p1", arka=0x223249, satirlar=12)
+        satir, _ = uygulama_hucre(c, 88, 132, "usb1p1", arka=gorunum139.ALT, satirlar=12)
         tikla(c, 116, satir + 8)
-        uygulama_hucre(c, 168, 100, "/diskler/usb1p1", arka=0x223249)
+        uygulama_hucre(c, 168, 100, "/diskler/usb1p1", arka=gorunum139.ALT)
         with socket.socket(socket.AF_UNIX) as moni:
             moni.connect(str(w / "dalga12-uart.sock"))
             seri_komut(c, moni, "bagla --yazilabilir usb1p1", b"KABUK_HAZIR")
             seri_komut(c, moni, "yaz /diskler/usb1p1/iz.txt dalga44", b"KABUK_HAZIR")
             assert not temiz(parti)
             tus_vur(c, "f3")
-            _, ekran = uygulama_hucre(c, 88, 116, "Güvenle çıkarıldı", arka=0x223249, satirlar=25)
+            _, ekran = uygulama_hucre(c, 88, 116, "Güvenle çıkarıldı", arka=gorunum139.ALT, satirlar=25)
             (w / "ornek.ppm").write_bytes(ekran.read_bytes())
             assert temiz(parti)
             seri_komut(c, moni, "cat /diskler/usb1p1/iz.txt", b"usb bellek cikarildi")

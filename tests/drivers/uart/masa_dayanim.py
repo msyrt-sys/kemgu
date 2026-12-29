@@ -9,7 +9,7 @@ from dalga75 import Bellek
 from dayanim_ag import baglan
 from dayanim_olcut import KISA, Ornek, denetle
 from masa_olay import yanit, fare, tus
-from masa_piksel import ILK, model, karsilastir
+from masa_piksel import ILK, IKI, TASINDI, model, karsilastir
 
 
 def simgeler(elf):
@@ -100,8 +100,8 @@ def dongu(s, oku, m, elf, sure=0):
     yanit(s, 'masa kayit ac', b'MASA KAYIT ACIK')
     uygulama = simgeler(elf)
     ilk = model(1024, 768)
-    acik = model(1024, 768, (ILK, (2, 80, 72)), 2)[:744*3072]
-    tasindi = model(1024, 768, (ILK, (2, 184, 120)), 2, (224, 130))[:744*3072]
+    acik = model(1024, 768, (ILK, IKI), 2)[:744*3072]
+    tasindi = model(1024, 768, (ILK, TASINDI), 2, (256, 154))[:744*3072]
     yarim = model(1024, 768, (ILK, (2, 512, 0, 512, 744)), 2)[:744*3072]
     ornekler = []
     bas = monotonic()
@@ -109,10 +109,10 @@ def dongu(s, oku, m, elf, sure=0):
         tus(s, 59, 4)
         tus(s, 28)
         assert oku().startswith(acik), 'pencere açılmadı'
-        fare(s, 120, 82)
-        fare(s, 120, 82, 1)
-        fare(s, 224, 130, 1)
-        fare(s, 224, 130, 0)
+        fare(s, 152, 106)
+        fare(s, 152, 106, 1)
+        fare(s, 256, 154, 1)
+        fare(s, 256, 154, 0)
         assert oku().startswith(tasindi), 'pencere taşınmadı'
         tus(s, 347, bas=1)
         tus(s, 333)

@@ -1,5 +1,6 @@
 """ARM64 RAMFB masaüstünde WFI ve zamanlayıcı ilerlemesini gözle."""
 
+import gorunum139
 import argparse
 import json
 from pathlib import Path
@@ -44,7 +45,7 @@ def dene(w, imaj, sure, bekle_wfi):
         c.yaz(b"baslat masaustu ayarlar\n")
         arm_hazir(c)
         _, hucre = piksel_kahini(w, c, q)
-        hucre(104, 92, "Yazı 1", arka=0x285482)
+        hucre(104, 92, "Yazı 1", arka=gorunum139.PANEL)
         uyku, ornekler = 0, 0
 
         def ornekle():
@@ -115,7 +116,7 @@ def yuva_dene(w, elf, efi, saglam, *, bellek="128M", eski_yerlesim=False):
                 bekle("ARM yuva sağlığı", c.seri.read_bytes,
                       lambda b: b"ARM EFI ESP SAGLIKLI 2\n" in b, surec=c.surec)
                 _, hucre = piksel_kahini(c.seri.parent, c, q)
-                hucre(104, 92, "Yazı 1", arka=0x285482)
+                hucre(104, 92, "Yazı 1", arka=gorunum139.PANEL)
             else:
                 c.komut("echo arm-yuva", b"arm-yuva\n")
                 assert b"ARM EFI ESP SAGLIKLI" not in c.seri.read_bytes()
