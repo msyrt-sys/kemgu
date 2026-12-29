@@ -18,3 +18,11 @@ sarıldığında başlık artığı zaman aşımına yol açtı. İkisi de düze
 Üretim değişikliği yokken uygulama132.py derlemesinde kullanıcı ELF'inde
 kdl_metin_tam_gecerli dış sembolü bulundu. Kapsam dışı. Derleyici
 kaynağına veya kullanıcı çalışma zamanına müdahale edilmedi.
+
+## 2 · Zaman çizgisi
+
+01.12. İz imajı ayrı dizinde, tabanın TCP kaynağına bağlı.
+Üç koşumda 1024 toplu bildirim, sıfır pencere ve cwnd duruşu.
+Ortadaki süre 196,238 ms, ilk engellenen yazıdan iadeye 126,592 ms.
+QEMU ana iş parçacığı 81,554 ms, vCPU 75,389 ms, sunucu 28,823 ms CPU.
+Sayaç sınırları bulgularda. Hazır ARM imajıyla seçili tekrar C199-001.
