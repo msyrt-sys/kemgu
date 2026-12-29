@@ -116,6 +116,7 @@ static double olc(Satir a, Is f, int boy,int tur,R *r,KdlBolge *b) {
     if(!strcmp(tip,"rakam"))memset(s,'8',boy);
     if(!strcmp(tip,"bosluk"))memset(s,' ',boy);
     if(!strcmp(tip,"ara"))memcpy(s+boy-3,"Z31",3);
+    if(!strcmp(tip,"son_aday"))s[0]='Z';
     if(!strcmp(tip,"cift202"))memcpy(s+boy-33,"Z31",3);
     if(!strcmp(tip,"json"))s[0]=s[boy-1]='"';
     if(!strcmp(tip,"ayrac"))for(int i=31;i<boy;i+=64)s[i]=',';
@@ -224,6 +225,7 @@ static void kos(Satir a,int boy,int prova){
             }
         }
     }
+    if(prova==2)return; // Ek eşlik girdisi ölçüm tablosuna girmez.
     printf("%s\t%d",a.ad,boy);
     for(int i=0;i<adet;i++){
         qsort(ns[i],tekrar,sizeof(double),karsilastir);
@@ -233,6 +235,13 @@ static void kos(Satir a,int boy,int prova){
 }
 int main(int argc,char **argv){
     for(unsigned i=0;i<sizeof(isler)/sizeof(*isler);i++){
+        // Yokluk girdisinde 64 baytlık tarama bütün diziyi atlayabilir.
+        // Ayrıca ilk baytta tek adayla son 16'lık taramayı da denetle.
+        if(argc>1 && !strcmp(isler[i].ad,"metin.son_indeks")){
+            Satir ek=isler[i];
+            ek.girdi="son_aday";
+            kos(ek,8192,2);
+        }
         if(argc>1)kos(isler[i],strstr(isler[i].ad,"rastgele_aygit_")?4096:8192,1);
         else if(strstr(isler[i].ad,"rastgele_aygit_")){kos(isler[i],64,0);kos(isler[i],4096,0);}
         else {kos(isler[i],64,0);kos(isler[i],8192,0);kos(isler[i],1048576,0);}
