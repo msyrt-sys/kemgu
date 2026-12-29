@@ -1,6 +1,7 @@
 """Kütüphanenin gerçek IR'sinde dinamik iş ve bölge ölçümü. Süre eşik değildir."""
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import random
 import re
@@ -134,7 +135,7 @@ def kos(td, ad, taban):
         if any(s[0] != j+1 or len(s) != len(ALAN)+1 for s in olcu):
             raise ValueError((ad, isim, "sayaç sırası"))
         sonuc[isim] = [dict(zip(ALAN, s[1:])) for s in olcu[-3:]]
-    return p.stdout.replace(b"\r\n", b"\n"), sonuc
+    return p.stdout.replace(os.linesep.encode(), b"\n"), sonuc
 
 
 def main():

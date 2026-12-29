@@ -36,3 +36,8 @@ Geri alma deneyi aynı derleme ve sayaçla `--taban 5bcf08890` üzerinden eski m
   solun üst sözcüğüyle toplama taşma paniği verdi. JSON sekmesini CR yapma önce sessiz kaldı.
   1–31 denetim baytlarının hepsini ekleyip taban izini yeniden aldım, aynı bozma kırmızı oldu.
   Küme önerisi, sürücü eklenerek derlenen bir .kem.in şablonu oldu. Alt make girdileri açık yazıldı.
+- 18.46 · Eski kurucu 16 düzenlenmiş kaynağı --check ile kabul etti. Ayrıca sayacı katmadan
+  build/kurucu --llvm ve build/kemgu --llvm --tahliye ile 17'şer programı çalıştırdım.
+  İlk ham karşılaştırmada dosya izindeki CRLF farkı aracın Linux'ta da CR silmesinden
+  kaynaklandı. Yalnız konak satır sonunu dönüştürdüm, metin uzunluğunu da çıktıya ekledim.
+  Tekrar 34/34 çıkış 0, tabanla aynı. Toplu geri alma hâlâ 52 kırmızı.

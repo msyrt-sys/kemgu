@@ -62,7 +62,7 @@ ekle("dosya", """
 ], """
     değişken yollar: Dizi<metin> = ["", "eksik", "nul", "bos", "satir"];
     için yol: yollar {
-        eşleş oku_metin(yol) { tamam(v) => { yazdir_metin(v); } hata(h) => { yazdir_metin(h); } }
+        eşleş oku_metin(yol) { tamam(v) => { bildir175(metin_uzunluk(v)); yazdir_metin(v); } hata(h) => { yazdir_metin(h); } }
         eşleş boyut(yol) { tamam(v) => { yazdir_metin(tam_metin(v)); } hata(h) => { yazdir_metin(h); } }
         eşleş oku_satirlar(yol) {
             tamam(v) => { bildir175(dizi_boyut(v)); için z: v { yazdir_metin(z); } }
