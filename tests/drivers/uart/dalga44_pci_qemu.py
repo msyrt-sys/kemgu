@@ -1,5 +1,6 @@
 """PCI sürücü seçimini ve başarısız bağlamayı üç QEMU yerleşimiyle doğrula."""
 
+import gorunum139
 import argparse
 from pathlib import Path
 import re
@@ -46,7 +47,7 @@ def deney(w, elf, kip):
             assert b"HDA_CIKIS 3 2" in rapor
             assert b"NVMe nvme" in rapor and b"AHCI ahci" in rapor
         baslat(c)
-        renk = 0x68ce96 if kip == "tum" else 0x223249
+        renk = gorunum139.BASARI if kip == "tum" else gorunum139.ALT
         piksel_kontrol(c, [(1190 + i * 2, 791, renk) for i in range(5)])
     print(f"DALGA44 PCI {kip}: QMP PCI kimliği, bağlama nedeni ve masaüstü")
 

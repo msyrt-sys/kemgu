@@ -11,7 +11,7 @@ from ekran135 import KIPLER, bellek_bekle, derle, kos, m
 from tus141 import kaynak
 from kosucu.masa120 import ciz
 
-BEYAZ, ON, SECIM, DUGME, ODAK = 0xffffff, 0xe6eef5, 0x2563eb, 0x223042, 0x2a6099
+from gorunum139 import BEYAZ, ON, SECIM, ARAC as DUGME, ODAK, IC
 
 
 def bul(veri, gen, sablon, sat=None):
@@ -130,7 +130,7 @@ def dene(c, kare, boy, oran):
     # %200'de seçimin altına gelen istemin ilk harfi imleçle örtüşebilir.
     # Tüm glifleri karşılaştırmadan önce imleci üst kenara taşı.
     git(c, 8, 8)
-    beklenen('YılAyGünSaatDakika', 0x17283b, ON)
+    beklenen('YılAyGünSaatDakika', IC, ON)
     tus('esc')
     assert len(bozulan) >= 12
     print(boy, oran, 'ölçek, klavye ve fare OK, piksel sabotajı', len(bozulan), flush=True)

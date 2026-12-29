@@ -1,5 +1,6 @@
 """QMP taşıyıcı kenarını kâhin pikselleri, TCP ve DHCP tel kaydıyla doğrula."""
 
+import gorunum139
 import argparse
 from pathlib import Path
 import socket
@@ -57,7 +58,7 @@ def deney(w, model, negatif, ornek):
                     bag.settimeout(5)
                     assert bag.recv(1) == b"K"
                     q.call("set_link", {"name": "nic44", "up": False})
-                    _, ekran = uygulama_hucre(c, 1032, 744, "Ağ bağlantısı kesildi", arka=0x223249)
+                    _, ekran = uygulama_hucre(c, 1032, 744, "Ağ bağlantısı kesildi", arka=gorunum139.ALT)
                     ornek.write_bytes(ekran.read_bytes())
                     bekle("TCP E100 ile bitti", dosya.read_bytes,
                           lambda s: b"DALGA44 TCP E100" in s, sure=7, surec=p)

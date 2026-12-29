@@ -1,4 +1,5 @@
 """İmzalı canlı sistemin uygulamalarında baskı, silme, dolu disk ve kapanış."""
+import gorunum139
 from contextlib import contextmanager
 from pathlib import Path
 import re
@@ -190,7 +191,7 @@ def kurulu(w):
         c = SimpleNamespace(w=w, q=q, p=None)
         q.call('cont')
         assert s.bekle(sure=120).count(b'KEMGU EFI GIRIS') == 1
-        hucre(c, 32, 32, 'İlk açılış', arka=0x326fb2, on=0xffffff)
+        hucre(c, 32, 32, 'İlk açılış', arka=gorunum139.PNC_ODAK, on=gorunum139.BEYAZ)
         q.call('send-key', {'keys': [{'type': 'qcode', 'data': 'esc'}]})
         dogrula(s.bekle(b'MASAUSTU HAZIR 1024x768\n', sure=30))
         komut(s, 'cd /ram')

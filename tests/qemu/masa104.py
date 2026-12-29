@@ -1,4 +1,5 @@
 """Aynı tuşların ve ayar kayıtlarının ikinci açılışta iki mimarideki etkisi."""
+import gorunum139
 from pathlib import Path
 import shutil
 import sys
@@ -17,7 +18,7 @@ from oturum104 import Tablet, disk_kur, yonetici_giris
 
 AYAR = {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\n'}
 ACIK = dict(on=0x101820, arka=0xf2f5f8)
-SEC = dict(on=0xffffff, arka=0x2563eb)
+SEC = dict(on=gorunum139.BEYAZ, arka=gorunum139.SECIM)
 
 
 def oturum(c, ikinci):

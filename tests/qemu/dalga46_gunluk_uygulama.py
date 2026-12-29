@@ -1,4 +1,5 @@
 """Günlükler penceresini ve üç UDP durumunu QMP piksellerinden denetle."""
+import gorunum139
 from pathlib import Path
 import shutil
 import socket
@@ -46,9 +47,9 @@ def kos(w, derleyici):
                     git(c,x,y)
                     dugme_bekle(c,True)
                     dugme_bekle(c,False)
-                uygulama_hucre(c,88,76,'Günlükler',arka=0x326fb2)
+                uygulama_hucre(c,88,76,'Günlükler',arka=gorunum139.PNC_ODAK)
                 uygulama_hucre(c,88,100,'KEMGU 1 ')
-                uygulama_hucre(c,88,404,f'UDP günlük {durum}',arka=0x223249,satirlar=3)
+                uygulama_hucre(c,88,404,f'UDP günlük {durum}',arka=gorunum139.ALT,satirlar=3)
                 q.call('quit')
                 assert p.wait(timeout=5)==0
             print(f'Günlükler {kip}: başlık, ESP kaydı ve UDP durumu eşleşti',flush=True)

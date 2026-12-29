@@ -1,5 +1,6 @@
 """ESP saat diliminin masaüstü saatine ulaştığını piksel kâhiniyle doğrula."""
 
+import gorunum139
 from pathlib import Path
 import sys
 
@@ -21,7 +22,7 @@ def kos(kok, derleyici):
                   gop_coz=(1280, 800)) as (q, p, seri):
             c = acilis_konsolu(w, q, p, seri)
             uygulama_hucre(c, 72, 92, "> ")
-            uygulama_hucre(c, 1208, 784, saat, arka=0x223249)
+            uygulama_hucre(c, 1208, 784, saat, arka=gorunum139.ALT)
             assert c.mem(c.symbols["ag_ntp_oto"], 1) == b"\0"
             q.call("quit")
             assert p.wait(timeout=5) == 0

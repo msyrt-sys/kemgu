@@ -1,4 +1,5 @@
 """Sahne kancası olmadan, gerçek tablette dar pencere ve konum belleği."""
+import gorunum139
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -13,19 +14,19 @@ def dene(c, ad):
     m.hucre(c, 104, 160, 'a'*25+'       ')
     m.hucre(c, 104, 176, 'calistir')
     m.menu(c, 1, 0, False)
-    m.hucre(c, 104, 72, 'Terminal 1', arka=0x384c65)
+    m.hucre(c, 104, 72, 'Terminal 1', arka=gorunum139.PASIF)
     m.hucre(c, 120, 104, 'Dosyalar', arka=m.ODAK)
     m.ac(c, 'IS/', True)
     m.sec(c, ad)
     # 30 sütun, 15 satır. Listede 10 sütun soldaki disklere ayrılmıştır.
     c.surukle(911, 631, 367, 407)
-    m.hucre(c, 200, 176, ad[:19]+'…', arka=0x2563eb, on=0xffffff)
+    m.hucre(c, 200, 176, ad[:19]+'…', arka=gorunum139.SECIM, on=gorunum139.BEYAZ)
     m.hucre(c, 120, 384, '1 öğe', arka=m.ALT)
-    m.hucre(c, 128, 136, 'Yardım', arka=0x223042, on=0xffffff)
+    m.hucre(c, 128, 136, 'Yardım', arka=gorunum139.ARAC, on=gorunum139.BEYAZ)
     c.vurus('f1')
     m.hucre(c, 120, 160, ad, satirlar=13)
     c.vurus('esc')
-    m.hucre(c, 200, 176, ad[:19]+'…', arka=0x2563eb, on=0xffffff)
+    m.hucre(c, 200, 176, ad[:19]+'…', arka=gorunum139.SECIM, on=gorunum139.BEYAZ)
     c.vurus('right', 'alt')
     m.hucre(c, 128, 104, 'Dosyalar', arka=m.ODAK)
     c.vurus('f4', 'alt')
@@ -33,11 +34,11 @@ def dene(c, ad):
     m.menu(c, 1, 1, False)
     m.hucre(c, 128, 104, 'Dosyalar', arka=m.ODAK)
     # Konum korunur, dizin yeniden /ev olur. Aynı tek öğeli dizine gir.
-    m.hucre(c, 136, 136, 'Yardım', arka=0x223042, on=0xffffff)
-    y, _ = m.hucre(c, 208, 176, 'IS/', satirlar=6, on=0x55ffff)
+    m.hucre(c, 136, 136, 'Yardım', arka=gorunum139.ARAC, on=gorunum139.BEYAZ)
+    y, _ = m.hucre(c, 208, 176, 'IS/', satirlar=6, on=gorunum139.DIZIN)
     for _ in range(1+(y-176)//16):
         c.vurus('down')
-    m.hucre(c, 208, y, 'IS/', arka=0x2563eb, on=0xffffff)
+    m.hucre(c, 208, y, 'IS/', arka=gorunum139.SECIM, on=gorunum139.BEYAZ)
     c.vurus('ret')
     m.hucre(c, 128, 384, '1 öğe', arka=m.ALT)
     print('Sarma, iki başlık, tam ad, dar alt satır ve yeniden açma OK')

@@ -1,5 +1,6 @@
 """Donanım raporunu QMP PCI, UEFI RAM tanımları, FAT ve PSF ile karşılaştır."""
 
+import gorunum139
 import argparse
 from pathlib import Path
 import re
@@ -61,9 +62,9 @@ def deney(w, elf, negatif):
         konum = baslat(c)
         # İkinci güç menüsü satırına başka bir aygıt eklenmesi Sistem Bilgisi'nin ilk sıradaki yerini değiştirmez.
         tikla(c, 1180, 788)
-        y = uygulama_hucre(c, 1120, 720, " Sistem Bilgisi   ", arka=0x326fb2, satirlar=2)[0]
+        y = uygulama_hucre(c, 1120, 720, " Sistem Bilgisi   ", arka=gorunum139.PNC_ODAK, satirlar=2)[0]
         tikla(c, 1160, y + 8)
-        uygulama_hucre(c, 88, 76, "Sistem Bilgisi", arka=0x326fb2)
+        uygulama_hucre(c, 88, 76, "Sistem Bilgisi", arka=gorunum139.PNC_ODAK)
         uygulama_hucre(c, 88, 100, "CPU KEMGUQEMUCPU")
         seri = c.ser.read_bytes()
         cevrim_ms = int(re.search(rb"^ACILIS_CEVRIM_MS (\d+)$", seri, re.M)[1])
@@ -75,7 +76,7 @@ def deney(w, elf, negatif):
         if not negatif:
             kapat(c, konum)
             c.input(KOMUT)
-            uygulama_hucre(c, 88, 76, "Sistem Bilgisi", arka=0x326fb2)
+            uygulama_hucre(c, 88, 76, "Sistem Bilgisi", arka=gorunum139.PNC_ODAK)
             uygulama_hucre(c, 88, 100, "CPU KEMGUQEMUCPU")
         q.call("quit")
         assert p.wait(timeout=5) == 0

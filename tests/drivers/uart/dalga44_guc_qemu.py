@@ -1,5 +1,6 @@
 """Sabit ACPI güç düğmesini QMP, FAT ve yeniden açılan masaüstüyle denetle."""
 
+import gorunum139
 import argparse
 from pathlib import Path
 import struct
@@ -28,13 +29,13 @@ def deney(w, elf, ornek):
         tus_vur(c, "f1", "alt")
         tus_vur(c, "down")
         tus_vur(c, "ret")
-        uygulama_hucre(c, 88, 76, "Dosyalar", arka=0x326FB2)
+        uygulama_hucre(c, 88, 76, "Dosyalar", arka=gorunum139.PNC_ODAK)
         surukle(c, 112, 82, 370, 260)
-        uygulama_hucre(c, 346, 254, "Dosyalar", arka=0x326FB2)
+        uygulama_hucre(c, 346, 254, "Dosyalar", arka=gorunum139.PNC_ODAK)
 
         ilk = len(q.olaylar)
         q.call("system_powerdown")
-        _, ekran = uygulama_hucre(c, 1032, 744, "Kapatılsın mı? E/H", arka=0x223249)
+        _, ekran = uygulama_hucre(c, 1032, 744, "Kapatılsın mı? E/H", arka=gorunum139.ALT)
         ornek.write_bytes(ekran.read_bytes())
         assert q.call("query-status")["status"] == "running"
         q.call("send-key", {"keys": [{"type": "qcode", "data": "e"}]})
@@ -55,7 +56,7 @@ def deney(w, elf, ornek):
         c = acilis_konsolu(w, q, p, ser)
         konum = len(c.output())
         c.input(KOMUT)
-        uygulama_hucre(c, 346, 254, "Dosyalar", arka=0x326FB2)
+        uygulama_hucre(c, 346, 254, "Dosyalar", arka=gorunum139.PNC_ODAK)
         kapat(c,konum)
         c.shutdown()
     print("DALGA44 SCI: QMP güç düğmesi, onay pikselleri, temiz FAT ve geri gelen oturum")

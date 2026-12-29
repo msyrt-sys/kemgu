@@ -1,4 +1,5 @@
 """Kılavuzun küçük pencere kesitlerini QEMU'nun gerçek RAMFB çıktısıyla karşılaştır."""
+import gorunum139
 import argparse
 from functools import partial
 from pathlib import Path
@@ -68,7 +69,7 @@ def kos(w, yaz=False):
             arama_kontrol(hucre, "aarch64", ad, dosya)
             bas("ret")
 
-        vurgu = 0x326fb2
+        vurgu = gorunum139.PNC_ODAK
         hucre(200, 132, "Terminal", arka=vurgu)
         for i, harf in enumerate("echo kemgu", 1):
             bas("spc" if harf == " " else harf)
@@ -83,7 +84,7 @@ def kos(w, yaz=False):
         ara("rapor", "a-rapor.txt")
         hucre(120, 76, "Düzenle", arka=vurgu)
         hucre(120, 100, "Bugün hava açık.")
-        hucre(120, 116, "Ctrl+S Kaydet", arka=0x285482)
+        hucre(120, 116, "Ctrl+S Kaydet", arka=gorunum139.PANEL)
         kesit("duzenle", 112, 72, 560, 128)
         bas("f4", "alt")
         hucre(104, 68, "Dosyalar", arka=vurgu)
@@ -98,7 +99,7 @@ def kos(w, yaz=False):
         bas("f4", "alt")
         bas("f1")
         hucre(104, 68, "Ayarlar", arka=vurgu)
-        hucre(104, 92, "Yazı 1", arka=0x285482)
+        hucre(104, 92, "Yazı 1", arka=gorunum139.PANEL)
         hucre(104, 204, "RAMFB 1024x768")
         kesit("ayarlar", 96, 64, 560, 208)
         bas("f4", "alt")

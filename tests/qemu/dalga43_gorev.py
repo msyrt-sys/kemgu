@@ -1,5 +1,6 @@
 """Gerçek süreç ve grafik geçmişini QMP ile doğrular."""
 
+import gorunum139
 import argparse
 from pathlib import Path
 import struct
@@ -109,9 +110,9 @@ def kos(w, derleyici, kaynak, ornek):
         font = font_yukle()
         cpu_beklenen = set()
         for pay in range(1, 101):
-            pikseller = [0x17283b] * (24 * 16)
+            pikseller = [gorunum139.IC] * (24 * 16)
             for i, harf in enumerate(str(pay)):
-                glif_ciz(pikseller, 24, 16, font, i * 8, 0, ord(harf), 0xe6eef5, 0x17283b)
+                glif_ciz(pikseller, 24, 16, font, i * 8, 0, ord(harf), gorunum139.ON, gorunum139.IC)
             cpu_beklenen.add(b''.join(p.to_bytes(3, 'big') for p in pikseller))
 
         def cpu_satiri():

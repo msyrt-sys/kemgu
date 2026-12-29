@@ -1,4 +1,5 @@
 """Aynı hareketi iki ayrı konukta yap. Kapanıştaki gerçek FAT kaydını karşılaştır."""
+import gorunum139
 from functools import partial
 from hashlib import sha256
 from pathlib import Path
@@ -37,7 +38,7 @@ def dene(w, yol):
         bas = partial(tus, q)
 
         def odak(x, y):
-            hucre(x+8, y+4, 'Terminal', arka=0x326fb2)
+            hucre(x+8, y+4, 'Terminal', arka=gorunum139.PNC_ODAK)
 
         def renk(x, y, rgb):
             i = 3*(y*1024+x)
@@ -81,13 +82,13 @@ def dene(w, yol):
                 bas('f1')
             else:
                 tikla(q, 800, 754, *BOY)
-            hucre(104, 68, 'Ayarlar', arka=0x326fb2)
+            hucre(104, 68, 'Ayarlar', arka=gorunum139.PNC_ODAK)
             sonuc.extend(alan(kare()[2], 104, 68, 56, 16))
             if yol == 'klavye':
                 for i, ad in enumerate(('Koyu tema', 'Duvar Varsayılan', 'Klavye Türkçe Q',
                                         'UTC farkı', 'Ağ DHCP', 'Sabit IPv4 adresi', 'RAMFB 1024x768'), 1):
                     bas('tab')
-                    hucre(104, 92+16*i, ad, arka=0x285482)
+                    hucre(104, 92+16*i, ad, arka=gorunum139.PANEL)
                 for x in (604, 630):
                     bas('tab')
                     renk(x, 67, 'ffffff')
@@ -100,7 +101,7 @@ def dene(w, yol):
             def tik(x, y):
                 tikla(q, x, y, *BOY)
 
-            def izle(x, y, ad, arka=0x326fb2):
+            def izle(x, y, ad, arka=gorunum139.PNC_ODAK):
                 hucre(x, y, ad, arka=arka)
                 sonuc.extend(alan(kare()[2], x, y, 8*len(ad), 16))
 
@@ -125,7 +126,7 @@ def dene(w, yol):
                         bas('tab')
                 else:
                     tik(122, y+5)
-                izle(104, y, ad, 0x285482)
+                izle(104, y, ad, gorunum139.PANEL)
                 if klavye:
                     bas('ret')
                 else:
@@ -134,14 +135,14 @@ def dene(w, yol):
                     izle(120, 76, 'Düzenle')
                     # Metin girişi ortak, kaydetme ve pencere yönetimi ayrı.
                     bas('a')
-                    izle(120, 100, 'anot', 0x17283b)
+                    izle(120, 100, 'anot', gorunum139.IC)
                     if klavye:
                         bas('tab')
                         renk(120, 131, 'e6eef5')
                         bas('ret')
                     else:
                         tik(130, 120)
-                    izle(120, 116, 'Kaydedildi', 0x285482)
+                    izle(120, 116, 'Kaydedildi', gorunum139.PANEL)
                 else:
                     izle(120, 76, 'Görüntüleyici')
                     bekle('Son PNG pikseli', lambda: alan(kare()[2], 663, 403, 1, 1),
@@ -150,10 +151,10 @@ def dene(w, yol):
                     resim_denetle(b, 'aarch64')
                     sonuc.extend(alan(b, 120, 100, 544, 304))
                 kapat(660, 84)
-                hucre(104, 68, 'Dosyalar', arka=0x326fb2)
+                hucre(104, 68, 'Dosyalar', arka=gorunum139.PNC_ODAK)
             kapat()
             odak(72, 80)
-            hucre(696, 748, 'Görev', arka=0x384c65)
+            hucre(696, 748, 'Görev', arka=gorunum139.PASIF)
             if klavye:
                 bas('f4')
             else:
@@ -166,7 +167,7 @@ def dene(w, yol):
                 bas('ret')
             else:
                 tik(122, 130)
-            izle(104, 108, 'Ağ bayt ', 0x17283b)
+            izle(104, 108, 'Ağ bayt ', gorunum139.IC)
             kapat()
             odak(72, 80)
         c.yaz(b'q')

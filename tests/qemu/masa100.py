@@ -1,4 +1,5 @@
 """H6 iş akışları. Gerçek PS/2 olayları, QMP kareleri ve kapalı FAT bölümü."""
+import gorunum139
 import argparse
 import shutil
 from pathlib import Path
@@ -76,13 +77,13 @@ def terminal(c, *, surukle=surukle, mimari='x86'):
     c.vurus('pgup')
     hucre(c, 120, 176, 'echo '+TR)
     surukle(c, 122, 180, 122+8*(4+len(TR)), 180)
-    hucre(c, 120, 176, 'echo '+TR, on=0x17283b, arka=0xe6eef5)
+    hucre(c, 120, 176, 'echo '+TR, on=gorunum139.IC, arka=gorunum139.ON)
     c.vurus('c', 'ctrl')
     c.vurus('v', 'ctrl')
     from piksel139 import eslesme
     from kosucu.masa120 import ciz
     komut = '> echo '+TR
-    rgb = bytearray(ciz(komut, 0x17283b))
+    rgb = bytearray(ciz(komut, gorunum139.IC))
     rgb[48:24*len(komut)] = bytes.fromhex('829ab5')*(8*len(komut)-16)
     eslesme(c, 120, 272, 8*len(komut), 16, rgb, komut)
     c.vurus('ret')
@@ -107,13 +108,13 @@ def terminal(c, *, surukle=surukle, mimari='x86'):
 
 
 def sec(c, ad, dizin=False):
-    renk = 0x55ffff if dizin else 0xe6eef5
+    renk = gorunum139.DIZIN if dizin else gorunum139.ON
     y, _ = hucre(c, 280, 176, ad, satirlar=6, on=renk)
     if hasattr(c, "tikla"):
         c.tikla(292, y+6)
     else:
         tikla(c, 292, y+6)
-    hucre(c, 280, y, ad, arka=0x2563eb, on=0xffffff)
+    hucre(c, 280, y, ad, arka=gorunum139.SECIM, on=gorunum139.BEYAZ)
 
 
 def ac(c, ad, dizin=False):
@@ -149,14 +150,14 @@ def dosyalar(c, kurulu=True):
         hucre(c, 120, 136, istem, arka=ALT)
         c.input(yol)
         if sonuc == 'Hedef zaten var':
-            hucre(c, 336, 326, sonuc, arka=0x2b1a20, on=0xffe4e6)
+            hucre(c, 336, 326, sonuc, arka=gorunum139.HATA, on=gorunum139.HATA_ON)
             c.vurus('ret')
         else:
             hucre(c, 120, 608, sonuc, arka=ALT)
 
     dosya_adimlari(islem, partial(sec, c), lambda: ac(c, 'yeni/', True), lambda: goruntu(c, 'dosyalar'))
     c.vurus('delete')
-    hucre(c, 336, 326, 'Çöpe taşınsın mı? E/H' if kurulu else 'Silinsin mi? E/H', arka=0x101720, on=0xffffff)
+    hucre(c, 336, 326, 'Çöpe taşınsın mı? E/H' if kurulu else 'Silinsin mi? E/H', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
     c.vurus('e')
     hucre(c, 120, 608, 'Çöpe taşındı' if kurulu else 'İşlem tamamlandı', arka=ALT)
     c.vurus('backspace')
@@ -186,7 +187,7 @@ def duzenle(c, dosya_ac=ac):
         hucre(c, 200, 192, sozcuk[1:]+' '+sozcuk)
 
     degistir(c.vurus, lambda istem, metin: c.input(metin), denetle)
-    hucre(c, 352, 358, 'Kaydetmeden kapat? E/H', arka=0x101720, on=0xffffff)
+    hucre(c, 352, 358, 'Kaydetmeden kapat? E/H', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
     goruntu(c, 'duzenle')
     c.vurus('h')
     c.vurus('s', 'ctrl')
@@ -220,7 +221,7 @@ def resim(c, dosya_ac=ac):
         piksel_alani(c, 136, 192, 784, 440, renk, f'{z}x resim')
 
     resim_adimlari(c.vurus, kare, lambda: goruntu(c, 'resim'), True)
-    hucre(c, 352, 358, 'Resim açılamadı: bozuk veya uyumsuz', arka=0x2b1a20, on=0xffe4e6)
+    hucre(c, 352, 358, 'Resim açılamadı: bozuk veya uyumsuz', arka=gorunum139.HATA, on=gorunum139.HATA_ON)
     c.vurus('ret')
     c.vurus('left')
     kare(jpeg()[1], 1)
@@ -235,11 +236,11 @@ def resim(c, dosya_ac=ac):
 def klavye(c):
     # Her yeni dizinde seçim -1'den başlar. Sırayı FAT'tan varsayma.
     def tusla_ac(c, ad, dizin=False):
-        renk = 0x55ffff if dizin else 0xe6eef5
+        renk = gorunum139.DIZIN if dizin else gorunum139.ON
         y, _ = hucre(c, 280, 176, ad, satirlar=6, on=renk)
         for _ in range(1+(y-176)//16):
             c.vurus('tab')
-        hucre(c, 280, y, ad, arka=0x2563eb, on=0xffffff)
+        hucre(c, 280, y, ad, arka=gorunum139.SECIM, on=gorunum139.BEYAZ)
         c.vurus('ret')
 
     c.input('echo '+TR)
@@ -262,7 +263,7 @@ def klavye(c):
     menu(c, 'Görev yöneticisi', 2)
     c.vurus('tab')
     c.vurus('delete')
-    hucre(c, 336, 326, 'Masaüstü bu listeden sonlandırılamaz', arka=0x2b1a20, on=0xffe4e6)
+    hucre(c, 336, 326, 'Masaüstü bu listeden sonlandırılamaz', arka=gorunum139.HATA, on=gorunum139.HATA_ON)
     c.vurus('ret')
     c.vurus('f4', 'alt')
     hucre(c, 104, 144, TR)
@@ -336,7 +337,7 @@ def izleyici(w):
             hucre(c, 120, 224, f'{pid:4} ')
             tikla(c, 152, 229)
             c.vurus('delete')
-            hucre(c, 336, 326, f'PID {pid} sonlandırılsın mı?', arka=0x101720, on=0xffffff)
+            hucre(c, 336, 326, f'PID {pid} sonlandırılsın mı?', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
             goruntu(c, 'izleyici')
             c.vurus('ret')
             hucre(c, 120, 608, 'Sonlandırma istendi', arka=ALT)
@@ -361,7 +362,7 @@ def pencere(c, *, tikla=tikla, surukle=surukle):
 
     # Fareyle başlat, odağı değiştir, taşı, kenara döşe ve kapat.
     tikla(c, 40, 787)
-    hucre(c, 20, 455, 'Terminal', arka=0x2563eb, on=0xffffff)
+    hucre(c, 20, 455, 'Terminal', arka=gorunum139.SECIM, on=gorunum139.BEYAZ)
     tikla(c, 45, 463)
     odak(2)
     tikla(c, 104, 114)
@@ -415,14 +416,14 @@ def ekran_denetle(c, tur, ac, dokun):
     def kis(renk):
         return int.from_bytes(bytes(x*75//100 for x in renk.to_bytes(3, 'big')), 'big')
 
-    renk = dict(on=kis(0xe6eef5), arka=kis(0x17283b))
+    renk = dict(on=kis(gorunum139.ON), arka=kis(gorunum139.IC))
     if not tur:
         ac(c)
         # Geçersiz süre bütün kaydı reddettirmeli.
         hucre(c, 360, 400, '%100  F5')
         hucre(c, 360, 424, '300 sn  F6')
         dokun(c, 144, 380)
-        hucre(c, 360, 376, 'Açık  F4', on=0xffffff, arka=0x2563eb)
+        hucre(c, 360, 376, 'Açık  F4', on=gorunum139.BEYAZ, arka=gorunum139.SECIM)
         c.vurus('f7')
         hucre(c, 360, 448, '350 ms  F7')
         c.vurus('f8')
@@ -435,7 +436,7 @@ def ekran_denetle(c, tur, ac, dokun):
         hucre(c, 120, 104, 'Ayarlar', on=renk['on'], arka=kis(ODAK))
     for y, metin in [(376, 'Açık  F4'), (400, '%75  F5'), (424, '60 sn  F6'),
                      (448, '350 ms  F7'), (472, '25 Hz  F8')]:
-        secim = dict(on=kis(0xffffff), arka=kis(0x2563eb))
+        secim = dict(on=kis(gorunum139.BEYAZ), arka=kis(gorunum139.SECIM))
         hucre(c, 360, y, metin, **(secim if y == 376 and not tur else renk))
     zemin = 0x101e30 + (160//24)*257
     piksel_kontrol(c, [(914, 160, kis((zemin & 0xfefefe) >> 1)), (918, 160, kis(zemin))])

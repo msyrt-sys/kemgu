@@ -1,4 +1,5 @@
 """ACPI güç isteği için onay, iptal ve kalıcı temiz kapanış kâhini."""
+import gorunum139
 from pathlib import Path
 import sys
 
@@ -22,7 +23,7 @@ def kos(kok, d):
         uygulama_hucre(c, 72, 92, "> ")
         for tuş in ("h", "e"):
             q.call("system_powerdown")
-            _, ornek = uygulama_hucre(c, 1032, 744, "Kapatılsın mı? E/H", arka=0x223249)
+            _, ornek = uygulama_hucre(c, 1032, 744, "Kapatılsın mı? E/H", arka=gorunum139.ALT)
             if tuş == "e":
                 (w / "onay.ppm").write_bytes(ornek.read_bytes())
             assert q.call("query-status")["status"] == "running"
@@ -54,14 +55,14 @@ def kos(kok, d):
         c.input("baslat masaustu oturum")
         uygulama_hucre(c, 72, 92, "> ")
         q.call("system_powerdown")
-        uygulama_hucre(c, 1032, 744, "Kapatılsın mı? E/H", arka=0x223249)
+        uygulama_hucre(c, 1032, 744, "Kapatılsın mı? E/H", arka=gorunum139.ALT)
         c.vurus("h")
         assert q.call("query-status")["status"] == "running"
         # İkinci isteğin görünmesi için önceki düğme olayı tüketilmiş olmalı.
         c.input("echo devam")
         satiri_bul(c, "devam", pencere=(64, 64))
         q.call("system_powerdown")
-        uygulama_hucre(c, 1032, 744, "Kapatılsın mı? E/H", arka=0x223249)
+        uygulama_hucre(c, 1032, 744, "Kapatılsın mı? E/H", arka=gorunum139.ALT)
         q.call("send-key", {"keys": [{"type": "qcode", "data": "e"}]})
         wait_for(p, lambda: q.call("query-status")["status"] == "shutdown")
         q.call("quit")

@@ -1,5 +1,6 @@
 """Ekran PNG'sini panodan Dosyalar'a yapıştır ve imajdan doğrula."""
 
+import gorunum139
 import argparse
 from io import BytesIO
 from pathlib import Path
@@ -38,8 +39,8 @@ def kos(w, derleyici, kaynak, ornek):
         konum = baslat(c)
         tus_vur(c, "f1", "alt")
         tus_vur(c, "ret")
-        uygulama_hucre(c, 88, 76, "Dosyalar", arka=0x326fb2)
-        y, _ = uygulama_hucre(c, 168, 116, "HEDEF/", on=0x55ffff, satirlar=7)
+        uygulama_hucre(c, 88, 76, "Dosyalar", arka=gorunum139.PNC_ODAK)
+        y, _ = uygulama_hucre(c, 168, 116, "HEDEF/", on=gorunum139.DIZIN, satirlar=7)
         tikla(c, 184, y + 6)
         tus_vur(c, "ret")
         uygulama_hucre(c, 168, 116, "ekran_001.png", satirlar=7)
@@ -48,7 +49,7 @@ def kos(w, derleyici, kaynak, ornek):
         tus_vur(c, "print", "alt")
         bildirim_goster(c, "Ekran görüntüsü kaydedildi")
         tus_vur(c, "v", "ctrl")
-        uygulama_hucre(c, 88, 212, SONUC, arka=0x223249)
+        uygulama_hucre(c, 88, 212, SONUC, arka=gorunum139.ALT)
         tus_vur(c, "v", "ctrl")
         _, ppm = uygulama_hucre(c, 168, 116, "ekran_003.png", satirlar=7)
         if ornek:

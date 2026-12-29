@@ -1,4 +1,5 @@
 """İki mimaride aynı PSF, gerçek giriş, çocuk süreç ve FAT denetimleri."""
+import gorunum139
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import shutil
@@ -57,13 +58,13 @@ def senaryo(c, dokun):
     dokun(c, 168, 277)
     hucre(c, 176, 272, '>')
     c.vurus('delete')
-    hucre(c, 352, 358, 'PID 6 sonlandırılsın mı?', on=0xffffff, arka=0x101720)
+    hucre(c, 352, 358, 'PID 6 sonlandırılsın mı?', on=gorunum139.BEYAZ, arka=gorunum139.BOLME)
     c.vurus('esc')
     hucre(c, 176, 272, '>')
     c.vurus('delete')
-    hucre(c, 352, 358, 'PID 6 sonlandırılsın mı?', on=0xffffff, arka=0x101720)
+    hucre(c, 352, 358, 'PID 6 sonlandırılsın mı?', on=gorunum139.BEYAZ, arka=gorunum139.BOLME)
     c.vurus('ret')
-    hucre(c, 136, 640, 'Sonlandırma istendi', arka=0x223249)
+    hucre(c, 136, 640, 'Sonlandırma istendi', arka=gorunum139.ALT)
     hucre(c, 224, 208, 'Süreç 2 ')
     c.vurus('f4', 'alt')
     hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
