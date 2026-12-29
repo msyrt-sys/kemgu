@@ -20,3 +20,9 @@ Sekiz ayrı program commit'i, 116 vaka, sekiz derlenen bozma ve her geri yüklem
 Seçicinin 6774e379 tabanlı önizlemesi ilerleme notunun *.md kuralı nedeniyle calistir_bm_x86_belge15 seçti. Hedef x86 QEMU süreç betiğine gidiyor. Görevin QEMU yasağı ve son paralel ek uyarınca A, B ve C için test_secili yerine doğrudan ilgili kapılar kullanıldı. Takım, ağ, fetch, push ve PR yok.
 
 Kayıt denetimi 949 kapı, 94 gerekçeli istisna. İlk üretim kontrolü iç içe glob nedeniyle 30 kaynağı kapsamsız saydı. Gerçekte denetlenen dizinler tek tek belirtildi. İkinci denetimde yalnız yüzey haritası bayattı. Yenileme son commit'e bırakıldı.
+
+## B · Günlük ve ek havuz
+
+İlk başarılı derlemelere kadar toplam 36 tanı (19+10+1+2+4). C145-001–011, küçük örnekler, ilk iletiler, etki × kolaylık sırası ve ölçüm tablosu [bulgu raporunda](../../docs/drivers/codex145_bulgular.md). İlk ölçüm 16,033 sn. Ek sınır karşılaştırmalarında tablonun çıplak tırnak, tek CR, eksik adres, küçük harfli ifade, başında sıfır olan aralık ve 4.400 basamaklı sayı ile defterin fazla alanlı ay komutunda Python ayrıştı. Bağımsız karşılıkları düzelttim, yedi sabit beklenti ekledim. 123 vakayla --olc 17,206 sn, sekiz yükte beşer tekrarın tümü eşit. Seçici önizlemesi yine x86 belge hedefini içerdi.
+
+Görev dosyasında adlandırılmış ek havuz yoktu. Her programa 32 deterministik girdi üreten ayrı havuz ekledim. İlk ve son koşumda 256/256 geçti. Tekrar komutu `systemd-run --user --scope -p MemoryMax=2G python3 -B tests/orta145/ek.py`. Defterde her çağrıdan sonra kalıcı dosyaların baytları da eşit.
