@@ -1,0 +1,2 @@
+// RET T001 2 40 1814834286
+işlev f(d: Dizi<tam32>) { dizi_ekle(d,f); }
