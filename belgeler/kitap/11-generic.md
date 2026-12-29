@@ -102,13 +102,15 @@ yöntemle sayılar ve metinler için ayrı kaplar kuruluyor.
 
 ## Özellik sınırını nerede ara?
 
-Sınır, tipin kullanıldığı her yerde geçerlidir. Aşağıdaki sayı
-örneklerinde yalnız 64 bitlik işaretli tip istenen özelliğe kayıtlı.
+Sınır, tipin kullanıldığı her yerde geçerlidir. Çoğu sayı örneğinde
+yalnız 64 bitlik işaretli tip kayıtlı. Boş dizi boyunu soran örnekte
+ise 32 bitlik tip kayıtlı.
 Kendi programında seçtiğin tipin kaydını denetle.
 
 | Tanı | Reddedilen yazım | Neden | Çalışan örnek |
 |---|---|---|---|
 | T030 | `d: Dizi<tam32>` | Boş dizinin öğe tipi dönüş bağlamından geliyor. Bu tip de sınırı sağlamalı. | [`d: Dizi<tam64>`](../../tests/kural169/ornek/donus.kem) |
+| T014 | `kur()` | Yalnız dizinin boyu sorulunca öğe tipi çıkarılamaz. Kurucuya sınırı sağlayan tipi ver. | [`kur::<tam32>()`](../../tests/kural169/ornek/belirle.kem) |
 | T030 | `Dış<U>` | İç alan sınırlıysa dış yapının parametresi bu koşulu taşımalı. | [`Dış<U: P>`](../../tests/kural169/ornek/bildirim.kem) |
 | T030 | `T: Üst<tam32>` | Özelliğe verilen tip de o özelliğin koşulunu sağlamalı. | [`T: Üst<tam64>`](../../tests/kural169/ornek/ust.kem) |
 | T030 | `n: tam32` | Kurucuya giren sayının tipi alanı belirliyor. Özelliğe kayıtlı tipi kullan. | [`n: tam64`](../../tests/kural169/ornek/kurulum.kem) |
@@ -201,6 +203,23 @@ Kapanış içinden çağırdığın yöntem de çevreleyen yöntemin alıcısın
 kullanır. Doğrudan çift başvuruda ise önce bir kat açman gerekir.
 
 ### Tanıyı kendin gör
+
+<details>
+<summary>T014 tanısını dene</summary>
+
+<!-- örnek T014 -->
+<!-- ret T014 -->
+```kemgu
+özellik P {}
+uygula P için tam32 {}
+işlev kur<T: P>() -> Dizi<T> { ver []; }
+işlev main() -> tam32 {
+    yazdir_tam(dizi_boyut(kur()));
+    ver 0;
+}
+```
+
+</details>
 
 <details>
 <summary>T020 tanısını dene</summary>

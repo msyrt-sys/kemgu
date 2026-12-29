@@ -1,6 +1,11 @@
-işlev oku(p: &tam32) -> tam32 { değişken q = p; ver *q; }
+işlev oku(p: &tam32) -> tam32 {
+    değişken q = p;
+    ver *q;
+}
+
+// Önerinin kullanımı
 işlev main() -> tam32 {
     değişken n = 42;
-    yazdir_tam(n);
+    yazdir_tam(oku(&n));
     ver 0;
 }

@@ -111,8 +111,8 @@ def denetle():
         belge(g, g.ders.read_text(encoding="utf-8"), notlar, dizin)
     ornek = list(bloklar())
     diger = [k for k in kayitlar() if k["değişim"] != "ret"]
-    if (len(gecis), len(ornek), len(diger)) != (56, 40, 45):
-        raise ValueError("56 geçiş, 40 kitap örneği ve 45 ek ölçüm bekleniyor.")
+    if (len(gecis), len(ornek), len(diger)) != (58, 41, 45):
+        raise ValueError("58 geçiş, 41 kitap örneği ve 45 ek ölçüm bekleniyor.")
     if {Path(k["örnek"]) for k in diger if k["örnek"].startswith("tests/")} != set(
             Path("tests/kural169/olcum").glob("*.kem")):
         raise ValueError("Ölçüm dosyaları tabloyla uyuşmuyor.")

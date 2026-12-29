@@ -28,9 +28,12 @@ class Gecis:
 
     def metinler(self):
         kaynak = self.yol.read_text(encoding="utf-8")
-        if kaynak.count(self.yeni) != 1 or self.eski == self.yeni:
+        # İmza değiştiğinde yeni çağıranın hata vermesi, eski bildirimin
+        # hangi kurala takıldığını gizlememeli.
+        bildirim = kaynak.partition("\n// Önerinin kullanımı\n")[0]
+        if bildirim.count(self.yeni) != 1 or self.eski == self.yeni:
             raise ValueError(f"{self.yol} önerisi tek bir yeri göstermeli.")
-        return kaynak.replace(self.yeni, self.eski), kaynak
+        return bildirim.replace(self.yeni, self.eski), kaynak
 
 
 def kayitlar():

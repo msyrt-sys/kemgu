@@ -16,12 +16,14 @@ D-1412	ret	kabul	G006	G006	tests/kural169/ornek/kurucu.kem	11	ver kendin[0].kur(
 D-1412	ret	kabul	T020	T020	tests/kural169/ornek/hedef.kem	11	-> Dizi<metin>	-> Dizi<T>	1
 D-1413	ret	kabul	T007	T007	tests/kural169/ornek/varsayilan.kem	11	kendin.yok()	kendin.oku()	42
 D-1414	ret	kabul	T030	T030	tests/kural169/ornek/donus.kem	11	d: Dizi<tam32>	d: Dizi<tam64>	42
+D-1414	ret	kabul	T014	T014	tests/kural169/ornek/belirle.kem	11	kur()	kur::<tam32>()	0
 D-1415	ret	kabul	T030	T030	tests/kural169/ornek/bildirim.kem	11	Dış<U>	Dış<U: P>	42
 D-1416	ret	kabul	T030	T030	tests/kural169/ornek/ust.kem	11	T: Üst<tam32>	T: Üst<tam64>	42
 D-1417	ret	kabul	T030	T030	tests/kural169/ornek/kurulum.kem	11	n: tam32	n: tam64	42
 D-1418	ret	kabul	T030	T030	tests/kural169/ornek/yazan.kem	11	yap(&s)	yap(&değişken s)	42
 D-1419	ret	kabul	T001	T001	tests/kural169/ornek/adres.kem	02	yazdir_tam(k.f)	yazdir_tam(k.f())	42
 D-1420	ret	kabul	T006	T006	tests/kural169/ornek/cagri.kem	02	yazdir_tam(oku()())	yazdir_tam(oku())	42
+D-1420	ret	kabul	T001	T001	tests/kural169/ornek/tekcagri.kem	02	f("42")	f(42)	42
 D-1421	ret	kabul	G003	G003	tests/kural169/ornek/yigin.kem	04	d = [42]	d: Dizi<tam32> = [42]	42
 D-1422	ret	kabul	T049	T049	tests/kural169/ornek/ek.kem	11	seç<U: P>	seç<U>	42
 D-1422	ret	kabul	T049	T049	tests/kural169/ornek/imza.kem	11	x: tam32	x: tam64	42

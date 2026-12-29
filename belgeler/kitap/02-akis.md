@@ -152,6 +152,7 @@ bağlantılar her değişikliği tam bir program içinde gösterir.
 |---|---|---|---|
 | T001 | `yazdir_tam(k.f)` | Sayı beklenen yere işlevin kendisi gidiyor. Döndürdüğü sayıyı yazdır. | [`yazdir_tam(k.f())`](../../tests/kural169/ornek/adres.kem) |
 | T006 | `yazdir_tam(oku()())` | İlk çağrı bir sayı veriyor. Sayıyı yeniden çağıramazsın. | [`yazdir_tam(oku())`](../../tests/kural169/ornek/cagri.kem) |
+| T001 | `f("42")` | Tek kullanımlık işlev de kendi imzasını korur. Sayı bekliyorsa metin veremezsin. | [`f(42)`](../../tests/kural169/ornek/tekcagri.kem) |
 | G004 | `f = art; ver f(41);` | İşlev parametresine yeniden atama yapılamaz. Yeni işlevi ayrı bir ada bağla. | [`değişken g = art; ver g(41);`](../../tests/kural169/ornek/islev.kem) |
 
 ### Tanıyı kendin gör

@@ -1,10 +1,13 @@
 özellik P {}
 uygula P için tam64 {}
-özellik Üst<X: P> {}
+özellik Üst<X: P> { işlev sayı(&kendin) -> tam32; }
+işlev dene<T: Üst<tam64>>(x: T) -> tam32 { ver x.sayı(); }
+
+// Önerinin kullanımı
 yapı S { n: tam32; }
-işlev dene<T: Üst<tam64>>(x: T) -> tam32 { ver 42; }
+uygula Üst<tam64> için S { işlev sayı(&kendin) -> tam32 { ver kendin.n; } }
 işlev main() -> tam32 {
     değişken d = S { n: 42 };
-    yazdir_tam(d.n);
+    yazdir_tam(dene(d));
     ver 0;
 }
