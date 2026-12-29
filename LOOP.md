@@ -7464,3 +7464,4 @@
 - [ ] G623 (birikme): D-1622, D-1624, D-1625 çekirdekte kapalı.
 - **30.12 · ARM64 KEMGU-OS içindeki derleyici** D-1620…D-1625 ile havuz sınırını 239 bayt aştı; `KAT_LLVM_HEAP` 0x54120000 (havuz 768 KiB). Her büyümede 64 KiB alınıyor; kalıcı çözüm G541.
 - **30.12 · D-1617 (hız):** `metin_kes` bütün metni ölçmüyor, yalnız istenen kesitin sonuna dek NUL arıyor (C198-002). 8 KiB: `metin.kes` 129 → 63 ns. Çıktı aynı; negatif uzunluk ve taşan toplam eski yolda. C198-003 alınmadı (ölçülebilir kazanç yok), C198-001 dalga 201'e verildi.
+- **30.12 · D-1626 (hız, D-1624 gerilemesi):** kapalı döngünün tur başı sorusu satır içi (`@kdl.tur`): `eski_kul + bas->kullanilan < sinir` ise çağrı yok; eklenen bölgeler (`kdl_bolge_ekle`) `eski_kul`da sayıldığı için birikme koruması aynı. Ofsetler `runtime/kdl_bolge.c`de derleme anında doğrulanır. hiz172 `birlestir` 90 → 71 ms (C 84). `tarama` farkı kod değil yerleşimdi: 64 bayt döngü hizasında beş derleyici eşit.

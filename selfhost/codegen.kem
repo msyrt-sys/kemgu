@@ -9046,7 +9046,7 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     yaz_str("declare void @llvm.stackrestore.p0(ptr)"); yb(10);   // [D-753] C10-002
     yaz_str("declare void @kdl_yazdir_tam64(i64)"); yb(10);
     yaz_str("declare ptr @kdl_ondalik_bicimle(ptr)"); yb(10);
-    eğer p.ici_konak { yaz_str("declare void @kdl_bolge_tur(ptr, ptr)"); yb(10); yaz_str("declare void @kdl_bolge_don(ptr, ptr)"); yb(10); yaz_str("declare ptr @kdl_bolge_isaretle(ptr)"); yb(10); yaz_str("declare ptr @kdl_bolge_dongu()"); yb(10); }
+    eğer p.ici_konak { yaz_str("declare void @kdl_bolge_tur(ptr, ptr)"); yb(10); yaz_str("declare void @kdl_bolge_don(ptr, ptr)"); yb(10); yaz_str("declare ptr @kdl_bolge_isaretle(ptr)"); yb(10); yaz_str("declare ptr @kdl_bolge_dongu()"); yb(10); tur_yardimci(); }
     eğer p.ici_konak ve (p.tahliye_bolge == 1) { yaz_str("declare ptr @kdl_ondalik_bicimle_r(ptr, ptr)"); yb(10); }
     yaz_str("declare void @kdl_yazdir_isaretsiz_tam(i32)"); yb(10);
     yaz_str("declare void @kdl_yazdir_isaretsiz_tam64(i64)"); yb(10);
@@ -19874,6 +19874,27 @@ işlev tur_kapali(p: &değişken Ayr, idx: tam32) -> mantıksal {
     eğer icin == yanlış { eğer bk_kapi(p, dizi_al(p.cocuk, cb), adlar, 0) { ver yanlış; } }
     ver bk_kapi(p, govde, adlar, 0) == yanlış;   // K1
 }
+// Tur başındaki sorunun hızlı yolu: bölgenin toplam kullanımı (`eski_kul + bas->kullanilan`) işaretteki sınırın altındaysa
+// çağrı yok. Ofsetler runtime/kdl_bolge.c'de derleme anında doğrulanır.
+işlev tur_yardimci() -> tam32 {
+    ysat("define internal void @kdl.tur(ptr %b, ptr %m) alwaysinline {");
+    ysat("  %p = load ptr, ptr %b");
+    ysat("  %eq = getelementptr i8, ptr %b, i64 40");
+    ysat("  %e = load i64, ptr %eq");
+    ysat("  %kq = getelementptr i8, ptr %p, i64 16");
+    ysat("  %k = load i64, ptr %kq");
+    ysat("  %t = add i64 %e, %k");
+    ysat("  %s = load i64, ptr %m");
+    ysat("  %az = icmp ult i64 %t, %s");
+    ysat("  br i1 %az, label %son, label %don");
+    ysat("don:");
+    ysat("  call void @kdl_bolge_tur(ptr %b, ptr %m)");
+    ysat("  br label %son");
+    ysat("son:");
+    ysat("  ret void");
+    ysat("}");
+    ver 0;
+}
 işlev tur_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     // İşlevin ya da dıştaki kapalı döngünün bölgesi varsa ikincisi açılmaz: tur o bölgedeki işarete döner.
     değişken r: metin = p.rho_yerel;
@@ -19913,7 +19934,7 @@ işlev tur_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     ver 0;
 }
 işlev tur_bosalt_emit(p: &değişken Ayr, govde: tam32) -> tam32 {
-    yaz_str("  call void @kdl_bolge_tur(ptr "); yaz_str(p.rho_ref); yaz_str(", ptr "); yaz_str(p.tur_isr); yaz_str(")"); yb(10);
+    yaz_str("  call void @kdl.tur(ptr "); yaz_str(p.rho_ref); yaz_str(", ptr "); yaz_str(p.tur_isr); yaz_str(")"); yb(10);
     değişken k: tam32 = 0;
     değişken ic: Dizi<metin> = [];
     eğer dizi_boyut(p.br_ad) > 0 { bk_adlari_topla(p, govde, ic); }
