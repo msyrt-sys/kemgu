@@ -34,3 +34,47 @@ bir kez derlenir. Bu ölçü tüm olası dal birleşimlerini kapsamaz.
 |---|---:|---:|---:|---:|
 | Taban | 64 | 373 | 196 | 171 |
 | A sonu | 68 | 404 | 208 | 208 |
+| B sonu | 68 | 406 | 209 | 209 |
+
+## Derleyiciden belgeye
+
+| Bulgu | Derleyicinin fazladan kabulü | Öneri ve gerekçe |
+|---|---|---|
+| C150-006 | `yapı K<T,>{}` → OK | Belgeye girdi, çünkü `test/check_korpus/tc79_32_param_sondaki_virgul.kem` bu biçimi D-802'den beri geçerli sayıyor. |
+| C150-007 | `işlev f<>(){}` → OK | Derleyici reddetsin, çünkü bildirimde boş liste tip parametresi tanımlamıyor ve uygulamada boş liste zaten P318 veriyor. |
+| C150-008 | `çeşit C{A B}` → OK | Derleyici reddetsin, çünkü aradaki virgülün eksikliği yanlışlıkla ikinci bir varyant tanımlayabiliyor. |
+| C150-009 | `işlev f(){eşleş x{hiç::V=>{}}}` → T002, aynı sonuç `değer`, `tamam`, `hata` ile | Derleyici reddetsin, çünkü yapıcı anahtar sözcükleri modül yolu başlatmıyor. |
+| C150-010 | `işlev f(){satıriçi_asm{mimari:x şablon:"x" çevrim:(1)}}` → G002 ve AS001 | Belgeye girdi, çünkü parantezler ayrıştırılmış tamsayı düğümünü değiştirmiyor. |
+
+C150-007…009 karar önerisidir. Bunlar için tanıyıcı ret, derleyici
+sözdizimi kabulü vermeli. Bir karar değiştiğinde örnekler yeniden
+değerlendirilmeli. Derleyici kodunda değişiklik yapılmadı.
+
+### Ölçümün sınırı
+
+`--checkdump` komşu modüllerin tanılarını da veriyor. Örneğin
+`docs/drivers/codex123/T123_1_ara.kem` P010 ve T040 bildiriyor.
+Aynı baytlar tek başına ölçüldüğünde P010 kayboluyor. T040 ile
+sözdizimi tanısı birlikte gelirse giriş geçici dizinde yeniden sınanır.
+19 giriş bu şekilde ayrıldı. Hatalı modüller kendi yollarıyla ayrıca
+ölçüldü. Tanıyıcı dosyanın tamamını tüketmek zorunda.
+
+### Tek simge değişiklikleri
+
+Tohum 150. Sayılar derleyicinin sözdizimi kararıdır. Beş ayrışmanın
+her birinde tek virgül eklemek tanıyıcının kararını da kabule çevirdi.
+
+| İşlem | Kabul | Ret | C150-008 |
+|---|---:|---:|---:|
+| Silme | 20 | 730 | 0 |
+| Ekleme | 8 | 742 | 1 |
+| Komşu çiftin yerini değiştirme | 2 | 748 | 2 |
+| Yineleme | 8 | 742 | 2 |
+
+### Ağaç denetimi
+
+`--parse` çıktısındaki derinlik ve düğüm değerleriyle EBNF tanıyıcısının
+tükettiği simge aralıkları ayrı ayrı denetlenir. Gruplamalar
+`(a-b)-c`, `(değil a)==b`, `-(a olarak T)`, `(a<b)>(c)` şeklindedir.
+`a >> b` tek kaydırma, `A<B<C>>` iki tip kapanışıdır.
+Bağımsız blok ve koşul sonuna eklenen `;` P010 verir.

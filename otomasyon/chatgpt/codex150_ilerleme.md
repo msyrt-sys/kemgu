@@ -14,3 +14,17 @@ yürütmeden okunur. Tam takım ve QEMU engeli seçimden önceliklidir.
   208/208 kaynak geçti. Ayrıntılar [bulgularda](../../docs/drivers/codex150_bulgular.md).
 - Seçici `test_tumu` verdi. Doğrudan `make -j2 calistir_dil_tanimi`
   geçti. 8 araç testi, 137 çift, 278 hüküm, 40 kural, 117 doğrulama.
+
+## B · 05.30
+
+- `python3 -B -X utf8 tests/belge/gramer150.py --uzun` 8 dk 33 sn.
+  5.248 izlenen dosyanın 4.885'i sözdizimi kabulü, 363'ü ret, iki
+  yönde de 0 dosya farkı. 19 girişte bozuk bağımlılığın tanısı ayrıldı.
+  `selfhost/codegen.kem` dahil. İlk taramanın kaçırdığı tek geçerli
+  kaynak D-802'nin son virgül testiydi. Belge düzeltildi.
+- 406 dal ve 209 ayrı tanık iki tarafta geçti. Altı ağaç deneyi,
+  bloktan sonra noktalı virgül ve diğer sınırlar geçti. Tohum 150,
+  4 × 750 değişik, beş farkın hepsi C150-008. Üç karar önerisi açık.
+  Kısa koşum 17 sn, 200 değişik, sekiz dosya. Seçici yine tam takımdı.
+- `calistir_chatgpt_kopru` 341,4 sn, kart ve 322 test geçti. 324
+  doğrulama satırına kart ve önkoşuldaki biçim testi de dahil.
