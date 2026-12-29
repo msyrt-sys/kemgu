@@ -1,0 +1,41 @@
+işlev esle187(s: metin, p: metin) -> metin {
+    eşleş derle(p) {
+        hata(h) => { ver h; }
+        tamam(x) => {
+            değişken r = x;
+            eşleş ara(&değişken r, s) {
+                değer(e) => {
+                    değişken konum = tam_metin(e.baslangic olarak tam64);
+                    ver metin_birlestir(metin_birlestir(konum, ","), tam_metin(e.uzunluk olarak tam64));
+                }
+                hiç => { ver "-"; }
+            }
+        }
+    }
+    ver "";
+}
+
+işlev ayri187(s: metin, n: tam32) -> metin {
+    ver metin_birlestir(metin_birlestir(s, ","), tam_metin(n olarak tam64));
+}
+
+işlev tum187(s: metin, p: metin) -> metin {
+    eşleş derle(p) {
+        hata(h) => { ver h; }
+        tamam(x) => {
+            değişken r = x;
+            değişken sonuc = esle187(s, p);
+            eğer tam_eslesir(&değişken r, s) { sonuc = metin_birlestir(sonuc, "T"); }
+            eşleş ara_gruplar(&değişken r, s) {
+                değer(y) => { için v: y { sonuc = ayri187(sonuc, v); } }
+                hiç => { sonuc = metin_birlestir(sonuc, "-"); }
+            }
+            sonuc = metin_birlestir(sonuc, "|");
+            için e: tum_bul(&değişken r, s) {
+                sonuc = ayri187(ayri187(sonuc, e.baslangic), e.uzunluk);
+            }
+            ver metin_birlestir(sonuc, degistir(&değişken r, s, "X"));
+        }
+    }
+    ver "";
+}

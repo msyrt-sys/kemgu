@@ -1,0 +1,2 @@
+// Sonuç metnini yeniden okumada asıl yerleşik sözleşmesini de denetle.
+işlev oku187(s: metin) -> kesirli64 { ver metin_kesirli(s); }

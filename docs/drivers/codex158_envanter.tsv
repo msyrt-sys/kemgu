@@ -347,6 +347,7 @@ tests/gercek162/kapi.py	72	?	aday	kaynak = kaynak.replace(\"kullan girdi::*;\", 
 tests/gercek162/kapi.py	73	?	aday	kaynak = kaynak.replace(f\"kullan {ad}_model::{{hesapla}};\", \"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz175/kapi.py	112	?	aday	kaynak = kaynak.replace(\"@DENEY175@\", kod)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz175/kapi.py	138	?	aday	return p.stdout.replace(os.linesep.encode(), b\"\\n\"), sonuc	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/hiz187/ortak.py	23	?	aday	kaynak = kaynak.replace(once, sonra)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ilkgun159/boz.py	21	?	aday	kem.write_bytes(kaynak.replace(eski, yeni).encode())	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ilkgun159/dene.py	47	?	aday	kaynak = kaynak.replace(r\"\\n\", \"\\n\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ilkgun159/dene.py	48	?	aday	dogru = dogru.replace(r\"\\n\", \"\\n\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
