@@ -5,8 +5,8 @@ import struct
 import sys
 
 from dalga12_kahin import boot, wait_for
-from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
+from yuk170 import yerel_yuk
 
 
 def oncelik_kos(c):
@@ -51,13 +51,13 @@ def oncelik_kos(c):
         dusuk,yuksek=wait_for(c.p,farklar)
         for pid in pids:
             c.run(f'sonlandir {pid}')
-            c.run(f'bekle {pid}',f'[hesap.elf pid={pid} SONLANDIRILDI: sonlandir (kullanici)]\n'.encode())
+            c.run(f'bekle {pid}',f'[pay170.elf pid={pid} SONLANDIRILDI: sonlandir (kullanici)]\n'.encode())
         assert dusuk[0]>0 and dusuk[1]>0, (dusuk,yuksek)
         return yuksek[0]/dusuk[0],yuksek[1]/dusuk[1],(dusuk[0],yuksek[0])
 
-    taban_dilim,taban_cpu,taban_sayi=olc(('hesap uzun yerel &','hesap uzun yerel &'))
+    taban_dilim,taban_cpu,taban_sayi=olc(('pay170 &','pay170 &'))
     assert .9<=taban_dilim<=1.1 and .8<=taban_cpu<=1.2, (taban_dilim,taban_cpu,taban_sayi)
-    dilim,cpu,sayi=olc(('oncelik 1 hesap uzun yerel &','oncelik 4 hesap uzun yerel &'))
+    dilim,cpu,sayi=olc(('oncelik 1 pay170 &','oncelik 4 pay170 &'))
     print(f'ONCELIK payı 1:1 {taban_sayi} {taban_dilim:.3f}× dilim {taban_cpu:.3f}× TSC, '
           f'1:4 {sayi} {dilim:.3f}× dilim {cpu:.3f}× TSC',flush=True)
     assert 3.6<=dilim<=4.4 and 3.0<=cpu<=5.0, (dilim,cpu,sayi)
@@ -66,9 +66,7 @@ def oncelik_kos(c):
 def kos(w):
     from boru_kahin import BoruConsole
 
-    elf=w/'hesap.elf'
-    derle(Path(CODEGEN),Path('test/kullanici/hesap.kem'),elf)
-    usb,nvme,sata=imajlar(w,{'hesap.elf':elf.read_bytes()})
+    usb,nvme,sata=imajlar(w,yerel_yuk(w))
     with boot(w,usb[0],nvme,sata,ag_aygitlari=('-nic','none')) as (q,p,seri):
         c=BoruConsole(w,q,p,seri)
         oncelik_kos(c)

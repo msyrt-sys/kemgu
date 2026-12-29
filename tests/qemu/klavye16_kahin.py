@@ -213,9 +213,9 @@ def ozel(c):
 def kes(c):
     arka = c.sayi('kxs_pid_son') + 1
     on = arka + 1
-    c.input('baslat /diskler/usb0p2/bin/hesap.elf uzun &')
+    c.input('baslat /diskler/usb0p2/bin/hesap.elf uzun surekli &')
     satir(c, f'pid={arka}')
-    c.input('calistir /diskler/usb0p2/bin/hesap.elf uzun')
+    c.input('calistir /diskler/usb0p2/bin/hesap.elf uzun surekli')
     wait_for(c.p, lambda: c.sayi('kxs_on_pid') == on)
     tus(c, 'c', ctrl=True)
     satir(c, '^C')

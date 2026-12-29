@@ -6,6 +6,7 @@ from protokol_suresi import BOSTA_GOZLEM
 import argparse
 import os
 import re
+from yuk170 import dilim_bekle
 import struct
 import subprocess
 import time
@@ -460,7 +461,7 @@ def kos(w, tekrar, senaryo, ilk=1, *, hazir=None):
                 c.run("calistir /diskler/usb0p2/bin/eski.elf", b"/diskler/usb0p2/bin/eski.elf\n[eski.elf pid=3 cikis=1]\n")
                 print(f"✓ {len(programlar['buyukelf.elf'])} bayt ELF, 1280 KiB BSS, 4 MiB heap, kabuk heap farkı {fark}", flush=True)
             if kip == "arka":
-                c.run("baslat /diskler/usb0p2/bin/hesap.elf uzun &", b"pid=2\n")
+                c.run("baslat /diskler/usb0p2/bin/hesap.elf uzun surekli &", b"pid=2\n")
                 once_dilim = c.sayi("kdl_dilim_sayisi")
                 c.run("echo cevap", b"cevap\n")
                 c.run(f"calistir {exe}", f"{exe}\n[merhaba.elf pid=3 cikis=1]\n".encode())
@@ -468,6 +469,7 @@ def kos(w, tekrar, senaryo, ilk=1, *, hazir=None):
                     durum = rb"(?:hazir|kosuyor)" if (smp or 1)>1 else rb"hazir"
                     m = re.fullmatch(rb"2 "+durum+rb" hesap\.elf ([0-9]+)\n", seri)
                     assert m and int(m[1]) >= 2, seri
+                dilim_bekle(c, 2, 2)
                 c.run("ps", ps)
                 assert c.sayi("kdl_dilim_sayisi") > once_dilim
                 c.run("sonlandir 2")

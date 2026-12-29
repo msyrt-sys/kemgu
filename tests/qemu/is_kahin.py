@@ -13,12 +13,13 @@ from dalga32_zaman_kahin import zaman_kos
 from duzenle_kahin import yaz
 from psf_kahin import kabuk_goruntu, karsilastir, screendump
 from surec_imaj import imajlar
+from yuk170 import yerel_yuk
 
 
 def kos(w):
     uygulamalar = {ad: (w / 'kullanici' / ad).read_bytes()
                    for ad in ('isden.elf', 'hesap.elf', 'sinyal.elf', 'surecden.elf')}
-    usb, nvme, sata = imajlar(w, uygulamalar)
+    usb, nvme, sata = imajlar(w, uygulamalar | yerel_yuk(w))
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as ayir:
         ayir.bind(('127.0.0.1',0))
         port = ayir.getsockname()[1]
@@ -79,7 +80,7 @@ def kos(w):
         c.vurus('k')
         cikti('TUS k\n[isden.elf pid=2 cikis=0]\nKABUK_HAZIR\n')
 
-        c.run('hesap uzun &',b'pid=3\n')
+        c.run('hesap uzun surekli &',b'pid=3\n')
         c.run('isler',bekleyen(3,3,'hesap'))
         c.run('sonlandir %3')
         c.run('isler',b'[3] hesap.elf sonlandi pid=3\n')

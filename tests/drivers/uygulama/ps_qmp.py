@@ -58,7 +58,7 @@ def kos(w):
 
         c.run('top', bos_top)
         bos = c.bos_cerceve()
-        c.run('baslat hesap uzun &', b'pid=1\n')
+        c.run('baslat hesap uzun surekli &', b'pid=1\n')
         hesap_bos = c.bos_cerceve()
         c.run('baslat surecden uzun-uyku &', b'pid=2\n')
         uyuyan_bos = c.bos_cerceve()
