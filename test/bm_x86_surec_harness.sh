@@ -2,6 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source test/calisma_dizini.sh
+source test/kullanici_onbellek.sh
+# Kâhinin kendi derlediği ELF'ler de aynı önbelleği kullanır.
+export KEMGU_ELF_ONBELLEK=${KEMGU_ELF_ONBELLEK:-1}
 if [[ -z "${SUREC_USB_CIKTI:-}" ]] && { ! command -v qemu-system-x86_64 >/dev/null || [[ ! -f /usr/share/OVMF/OVMF_CODE_4M.fd ]]; }; then
     echo 'ATLANDI (QEMU veya OVMF yok)'
     exit 0
@@ -12,23 +15,12 @@ tur() (
     w=$(mktemp -d build/surec.XXXXXX)
     calisma_izle "$w"
     mkdir -p "$w/kullanici"
-    local -a kaynaklar=(test/kullanici/*.kem)
-    # Belge kâhini kaynak listesini denetler ve kullandığı her ELF’i kendisi derler.
-    if [[ ${SUREC_KAHIN:-} == belge15_kahin ]]; then
-        kaynaklar=()
-    elif [[ ${SUREC_KAHIN:-} == program15_kahin && ${PROGRAM15_TEK:-} == saat ]]; then
-        kaynaklar=(test/kullanici/saat.kem)
-    fi
-    if [[ ${SUREC_SENARYO:-} == fd-yalitim ]]; then
-        kaynaklar=(test/kullanici/merhaba.kem test/kullanici/surecden.kem)
-    elif [[ ${SUREC_KAHIN:-} == smp_surec_kahin ]]; then
-        kaynaklar=(test/kullanici/smpden.kem)
-    elif [[ ${SUREC_KAHIN:-} == smp_saglamlik_kahin ]]; then
-        kaynaklar=(test/kullanici/hesap.kem)
-    elif [[ ${SUREC_KAHIN:-} == smp_paralel_kahin ]]; then
-        kaynaklar=(test/kullanici/paralel.kem)
-    elif [[ ${SUREC_KAHIN:-} == kaynak_omru_kahin ]]; then
-        kaynaklar=(tests/qemu/kaynak_omru.kem)
+    local -a kaynaklar
+    surec_kaynaklari
+    if [[ -n ${SUREC_ORTAK_TAR:-} ]]; then
+        [[ ${kaynaklar[0]} == test/kullanici/merhaba.kem ]]
+        tar -xf "$SUREC_ORTAK_TAR" -C "$w"
+        kaynaklar=("${kaynaklar[@]:1}")
     fi
     if (( ${#kaynaklar[@]} )); then
         python3 tests/qemu/surec_elf.py "$w/kullanici" --derleyici "$derleyici" --toplu "${kaynaklar[@]}"
@@ -37,8 +29,9 @@ tur() (
         python3 tests/qemu/surec_elf.py "$w/kullanici/eski.elf" --eski \
             --kaynak test/kullanici/merhaba.kem --derleyici "$derleyici"
     fi
-    UEFI_CALISMA_DIZINI="$w" UEFI_YALNIZ_DERLE=1 UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
-        UEFI_DERLEYICI="$derleyici" bash test/bm_x86_uefi_harness.sh
+    if [[ -z ${SUREC_ORTAK_TAR:-} ]]; then
+        surec_cekirdegi "$w" "$derleyici"
+    fi
     if [[ -n "${SUREC_USB_CIKTI:-}" ]]; then
         yerel_ayar=()
         if [[ ${SUREC_TANI_IMAJ:-0} == 1 ]]; then yerel_ayar+=(--tani); fi

@@ -64,3 +64,11 @@ kilidi altında. Aynı anahtar için derleme de kilitli. Tamamlanmayan veya
 sınırı var. İki dizin karşılaştırmasında da önbelleksiz 75 referans ELF'in
 tamamı birebir eşleşti (taban ve yeni kod, `diff -qr` 0). Taslak kodun
 yalıtılmış deposunda son durumda 64 ELF kaldı.
+
+`bm_x86_surec_harness.sh` artık tekil çağrılarda da önbelleği açıyor.
+`KEMGU_ELF_ONBELLEK=0` eski derleme listesini ve doğrudan derlemeyi
+koruyor. Senaryoların program kümeleri birleştiriliyor. Örneğin çocuk ve
+düzenleyici ikişer ELF, V1 altı ELF, boru ilk aşamada 12 ELF istiyor.
+İmajı kendi kuran, ELF kullanmayan kâhinlerde derleme yok. Bilinmeyen
+senaryo ve dağıtım imajı tam liste alıyor. Kâhinler, tur sayıları, süre
+sınırları ve denetimler değişmedi.
