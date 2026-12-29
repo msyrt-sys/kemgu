@@ -50,7 +50,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `examples/orta/yorum` | 166 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+160) |
 | `kütüphane` | 9 | alan_uyari, altin_cikti, altin_sonuc, arayuz, birim, bozma_taramasi (+3) |
 | `ornekler/gercek` | 2 | gercek162, u045_tavan |
-| `runtime` | 203 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+197) |
+| `runtime` | 204 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+198) |
 | `runtime/kullanici/arm64` | 75 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+69) |
 | `runtime/kullanici/arm64/parcalar` | 75 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+69) |
 | `runtime/kullanici/ortak` | 160 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+154) |
@@ -61,7 +61,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/arm64/rpi` | 51 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+45) |
 | `runtime/mimari/x86_64` | 199 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+193) |
 | `runtime/mimari/x86_64/kullanici` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
-| `selfhost` | 288 | abi_imza, ag104, ag105, ag_kosum, alan_uyari, altin_cikti (+282) |
+| `selfhost` | 289 | abi_imza, ag104, ag105, ag_kosum, alan_uyari, altin_cikti (+283) |
 | `stdlib` | 217 | ag104, ag105, ag_kosum, altin_sonuc, anotasyon, arm_ag_yalitim (+211) |
 | `stdlib/kripto` | 206 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+200) |
 | `stdlib/kripto/cekirdek` | 206 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+200) |
@@ -242,7 +242,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 404 | 0 |
+| test_tumu | 407 | 0 |
 | test_surucu_genis | 441 | 287 |
 | test_dayaniklilik | 48 | 10 |
 | Gerekçeli istisna | 94 | 2 |
