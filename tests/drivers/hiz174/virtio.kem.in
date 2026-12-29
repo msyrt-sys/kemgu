@@ -8,12 +8,14 @@ küresel değişken hata_zili: tam32=0;
 küresel değişken azami: tam32=16384;
 küresel değişken parca: tam32=1;
 küresel değişken kisa: tam32=0;
+küresel değişken nesil174: tam32=0;
 küresel değişken bozuk: tam32=0;
 çıplak işlev dma_frekans() -> tam64 { ver 100; }
 çıplak işlev dma_sayac() -> tam64 { ver 1; }
 çıplak işlev dma_soluklan() {}
 çıplak işlev kem_dma_bariyeri() {}
 çıplak işlev vblk_o32(a: tam64) -> tam32 {
+    eğer a==65536+252 ve nesil174>0 { nesil174=nesil174+1; ver nesil174; }
     eğer a==65536+256 { ver 4096; }
     eğer a==65536+264 { ver azami; }
     eğer a==65536+268 { ver parca; }
@@ -65,6 +67,10 @@ işlev main() -> tam32 {
         eğer oku174(1)!=-1 veya zil!=0 { ver 6; }
         parca=1;
         eğer oku174(4090)!=-1 veya oku174(0)!=-1 veya zil!=0 { ver 7; }
+        // Sürekli değişen nesli sekiz denemeden sonra reddet.
+        nesil174=1;
+        eğer ab_parca_siniri(65536)!=0 veya nesil174!=17 veya zil!=0 { ver 9; }
+        nesil174=0;
         kisa=1; hata_zili=0;
         eğer oku174(1)!=-1 veya zil!=1 { ver 8; }
     }

@@ -1,0 +1,21 @@
+tests/drivers/hiz174/*	calistir_hiz174
++tests/drivers/mk/174-hiz.mk	calistir_hiz174 calistir_kapi_kayit
+docs/drivers/codex174*	calistir_hiz174 calistir_belge_baglari
+otomasyon/chatgpt/codex174*	calistir_hiz174
++runtime/kem_virtio_blk.kem	calistir_hiz174
++runtime/mimari/arm64/kem_blok_hw.kem	calistir_hiz174
++runtime/mimari/*/kem_vfs_hw.kem	calistir_hiz174
++runtime/mimari/arm64/kem_fd_hw.kem	calistir_hiz174
++runtime/mimari/arm64/kem_smp_hw.kem	calistir_hiz174
++runtime/mimari/x86_64/kem_bellek_harita.kem	calistir_hiz174
++runtime/mimari/x86_64/kem_surec_hw.kem	calistir_hiz174
++runtime/mimari/x86_64/kem_apic_hw.kem	calistir_hiz174
++runtime/mimari/x86_64/kem_acpi_uefi.kem	calistir_hiz174
++drivers/ahci/cekirdek.kem	calistir_hiz174
++drivers/bellek/cerceve.kem	calistir_hiz174
++drivers/blok/kurtarma.kem	calistir_hiz174
++drivers/blok/onbellek.kem	calistir_hiz174
++drivers/fs/fat32_sektor.kem	calistir_hiz174
++drivers/nvme/cekirdek.kem	calistir_hiz174
++drivers/usb/depo.kem	calistir_hiz174
++tests/drivers/hiz174/sifir.*	calistir_bm_x86_surec

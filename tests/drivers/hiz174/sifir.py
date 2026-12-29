@@ -1,4 +1,5 @@
 """Çıkan x86 kodunu kirli sayfalarda çalıştır, yazma adımlarını konuktan al."""
+import argparse
 import re
 import shutil
 import subprocess
@@ -15,7 +16,7 @@ def islev(s, ad):
     return s[i:s.index("\n}", i) + 2] + "\n"
 
 
-def sifir():
+def sifir(konuk):
     d = Path(__file__).parent
     x = Path("runtime/mimari/x86_64")
     s = oku(x / "kem_surec_hw.kem")
@@ -35,6 +36,13 @@ def sifir():
         asm = subprocess.check_output(cc + ["-O2", "-ffreestanding", "-mgeneral-regs-only",
                                             "-Wno-override-module", "-S", "-x", "ir", "-", "-o", "-"],
                                       input=ir).decode()
+        if not konuk:
+            # Konak kapısında derlenmiş komutu ve tekrar sayısının kaynağını denetle.
+            assert re.search(r"\brep\s+stosq\b", asm) and "cld" in asm
+            assert "sozcuk: tam64=(adet olarak tam64)*512;" in kod
+            assert 'girdi("r",sozcuk)' in kod and 'bozulan("~{memory}")' in kod
+            print("x86 rep stosq", 3594 * 512)
+            return
         # R10 yalnız deney sayacı. Derleyici onu kullanırsa sessizce ezme.
         assert "%r10" not in asm
         asm = re.sub(r"(?m)^(\s*movb\s+%[^,]+,.*\(.*)$", r"\tincq %r10\n\1", asm)
@@ -57,4 +65,6 @@ def sifir():
 
 
 if __name__ == "__main__":
-    sifir()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--konuk", action="store_true")
+    sifir(parser.parse_args().konuk)

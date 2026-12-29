@@ -1,7 +1,6 @@
 """Üretim işlevlerini sayaç ve yerel aygıt modeli ile yeniden derle."""
 from pathlib import Path
 import random
-import shutil
 import subprocess
 import tempfile
 
@@ -30,7 +29,7 @@ def dene(ad, kod):
         subprocess.run(["clang", "-Wno-override-module", "-x", "ir", ir, "-x", "none",
                         "build/kdl_runtime.o", "build/kdl_runtime_mmio.o", "-o", p], check=True)
         print(ad, flush=True)
-        subprocess.run([shutil.which(str(p)) or p], check=True, timeout=45)
+        subprocess.run([p], check=True, timeout=45)
 
 
 def blok():
