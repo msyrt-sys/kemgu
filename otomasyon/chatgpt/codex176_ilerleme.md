@@ -15,3 +15,9 @@ Taban `be86745f8`. Başlangıç 29 Aralık 18.26 TSİ. Paralel koşum eki gereğ
 - Seçici 223 ekran bağımlılığı ve bekleyen harita güncellemesi nedeniyle tam takım döndürdü. Paralel koşum eki uyarınca çalıştırılmadı. ARM masa103, masa135 ve masa139 geçti. Masa141'in son x86 komutu dışarıdan sonlandırıldı (143). Aynı ekran141 komutu yeniden çalıştırıldığında dört çözünürlükte iki ölçek de geçti.
 - Yüzeyin eski gövdesi sayaçta 21 ile kırmızı. Eski masaüstü 104 kopya, 208 glif araması, 24 satır ve 6 hücre çağrısıyla yeni sınırları aşıyor. Düğmesiz harekette eski kod 5 arama yaptı ve denetim düştü.
 - Son görüntüdeki tek satır farkı EOF zamanlamasıydı. İstemi bekleyen deneyde 1 MiB sonunda da tam eşleşme var. Taban okuma sayısı EOF dahil 2052. Kayıt geçti. Sabotaj envanterinin yenilenmesi son üretilen dosya commit'ine bırakıldı.
+
+## 3. TCP ve HTTP · 19.02
+
+- 256 örnekte iki parçalı halka, iki uçta kısa Nagle yazısı ve 64 HTTP yanıtı eski ve yeni uygulamada doğrulandı. Kalan hesabı 4381 → 4, kısa ikinci yazı 25 → 0 ms, 1024 baytlık satırın metin maliyeti 524800 → 1024 bayt.
+- ARM64 soket başına 2 × 64 KiB, doğrudan 16 KiB alım ve en çok sekiz kesit. Boş VirtIO alımında sayaç okuma 101 → 0 (100 MHz, okuma başına bir çevrim modeli). Geri alma deneyleri 36, 32, 46, 77, 71, 75, 81 kodlarıyla kırmızı.
+- ARM64 1 MiB TCP ve 1048459 bayt HTTP, 152 HTTP bağlantısı, yalıtım, fd ve Ctrl+C kolları geçti. x86 temel ve sıfır pencere, kayıp (iki yönde 4 MiB, konuk ve tel 131 tekrar), seçenek ve 64 MiB aktarımları geçti. Seçici yine tam takım istediği için çalıştırılmadı.

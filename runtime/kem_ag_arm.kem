@@ -533,7 +533,7 @@ işlev arm_ag_ad(a: &değişken ArmAg,ad: metin) -> tam64 {
 // Ağ modüllerinin bölme/sınır denetimleri ARM çekirdeğinin mevcut panik yolunu kullanır.
 çıplak işlev kdl_panik(m: metin) { kem_panik(m); }
 
-kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, tcp_yeni, tcp_aktif, tcp_baslik, tcp_al, tcp_yaz, tcp_oku, tcp_cikar, tcp_kapat_iste, tcp_red, TCP_BAGLI, TCP_FIN_2, TCP_KAPAT_BEKLE, TCP_KAPALI, TCP_SURE_BEKLE };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, tcp_yeni, tcp_aktif, tcp_baslik, tcp_al, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_cikar, tcp_kapat_iste, tcp_red, TCP_BAGLI, TCP_FIN_2, TCP_KAPAT_BEKLE, TCP_KAPALI, TCP_SURE_BEKLE };
 kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_ilk, http_alan, http_istek, http_parca_boyu, HttpUrl, http_url, http_yon,
     http_indirme_istegi, http_icerik_araligi_oku, HTTP_GZIP, HTTP_DIGER, http_crlf, http_goreli, http_gzip_kabul,
     http_aralik_oku, http_aralik_sinirla, http_icerik_araligi_yaz };
@@ -572,12 +572,17 @@ işlev arm_ag_kaydet(alan: tam64,n: tam32,http: mantıksal) -> mantıksal {
 }
 yapı ArmAgAkis {
     http: mantıksal; istek: metin; giden: tam32; alinan: tam32; alan: tam64; sinir: tam32;
-    baslik: HttpBaslik; satir: metin; ilk: mantıksal; cr: mantıksal; govde: mantıksal; bitti: mantıksal;
+    baslik: HttpBaslik; satir: Dizi<tam8>; satir_boy: tam32; ilk: mantıksal; cr: mantıksal; govde: mantıksal; bitti: mantıksal;
     parca: tam64; evre: tam32;
 }
 işlev arm_ag_akis(http: mantıksal,istek: metin,alan: tam64,sinir: tam32) -> ArmAgAkis {
+    değişken satir: Dizi<tam8> = [];
+    eğer http {
+        değişken b: Dizi<tam8> = dizi_olustur(1024);
+        satir=b;
+    }
     ver ArmAgAkis {http:http,istek:istek,giden:0,alinan:0,alan:alan,sinir:sinir,
-        baslik:http_yeni(),satir:"",ilk:doğru,cr:yanlış,govde:yanlış,bitti:yanlış,parca:0,evre:0};
+        baslik:http_yeni(),satir:satir,satir_boy:0,ilk:doğru,cr:yanlış,govde:yanlış,bitti:yanlış,parca:0,evre:0};
 }
 işlev arm_ag_bayt(i: tam32) -> tam32 { ver (i*37+i/251)&255; }
 işlev arm_ag_akis_yaz(u: &değişken ArmAgAkis,v: tam32) -> mantıksal {
@@ -586,29 +591,31 @@ işlev arm_ag_akis_yaz(u: &değişken ArmAgAkis,v: tam32) -> mantıksal {
     ver doğru;
 }
 işlev arm_ag_http_satir(u: &değişken ArmAgAkis) -> mantıksal {
+    // CRLF gelince bir kez metne çevir. Kalıcı başlık alanları tampondan bağımsız.
+    değişken satir: metin=metin_baytlardan(u.satir,0,u.satir_boy);
     eğer u.ilk {
-        eğer değil http_ilk(&değişken u.baslik,u.satir,doğru) { ver yanlış; }
+        eğer değil http_ilk(&değişken u.baslik,satir,doğru) { ver yanlış; }
         u.ilk=yanlış;
     } değilse eğer değil u.govde {
-        eğer metin_uzunluk(u.satir)==0 {
+        eğer metin_uzunluk(satir)==0 {
             u.govde=doğru;
             eğer u.baslik.kod!=200 ve u.baslik.kod!=206 { u.bitti=doğru; }
             değilse eğer u.baslik.boy>(u.sinir olarak tam64) { ver yanlış; }
             değilse eğer u.baslik.boy==0 ve değil u.baslik.parcali { u.bitti=doğru; }
-        } değilse eğer değil http_alan(&değişken u.baslik,u.satir) { ver yanlış; }
+        } değilse eğer değil http_alan(&değişken u.baslik,satir) { ver yanlış; }
     } değilse eğer u.evre==0 {
-        u.parca=http_parca_boyu(u.satir,(u.sinir-u.alinan) olarak tam64);
+        u.parca=http_parca_boyu(satir,(u.sinir-u.alinan) olarak tam64);
         eğer u.parca<0 veya u.parca>((u.sinir-u.alinan) olarak tam64) { ver yanlış; }
         eğer u.parca==0 { u.evre=4; } değilse { u.evre=1; }
     } değilse {
-        eğer metin_uzunluk(u.satir)==0 { u.bitti=doğru; }
+        eğer metin_uzunluk(satir)==0 { u.bitti=doğru; }
         değilse {
             değişken son: HttpBaslik=http_yeni();
-            eğer değil http_alan(&değişken son,u.satir) veya son.boy>=0 veya son.parcali
+            eğer değil http_alan(&değişken son,satir) veya son.boy>=0 veya son.parcali
                 veya son.icerik_kodu>=0 veya metin_uzunluk(son.icerik_araligi)>0 { ver yanlış; }
         }
     }
-    u.satir="";
+    u.satir_boy=0;
     ver doğru;
 }
 işlev arm_ag_http_bayt(u: &değişken ArmAgAkis,v: tam32) -> mantıksal {
@@ -631,8 +638,10 @@ işlev arm_ag_http_bayt(u: &değişken ArmAgAkis,v: tam32) -> mantıksal {
         u.cr=yanlış; ver arm_ag_http_satir(u);
     }
     eğer v==13 { u.cr=doğru; ver doğru; }
-    eğer v<32 veya v>126 veya metin_uzunluk(u.satir)>=1024 { ver yanlış; }
-    u.satir=metin_birlestir(u.satir,kod_metin(v)); ver doğru;
+    eğer v<32 veya v>126 veya u.satir_boy>=1024 { ver yanlış; }
+    eğer u.satir_boy==dizi_boyut(u.satir) { dizi_ekle(u.satir,v olarak tam8); }
+    değilse { dizi_yaz(u.satir,u.satir_boy,v olarak tam8); }
+    u.satir_boy=u.satir_boy+1; ver doğru;
 }
 işlev arm_ag_veri_al(u: &değişken ArmAgAkis,b: Dizi<dtam8>,n: tam32) -> mantıksal {
     değişken i: tam32=0;
@@ -685,7 +694,9 @@ işlev arm_ag_tcp_girdi(a: &değişken ArmAg,s: &değişken TcpBag,n: tam32) {
 sabit ARM_TCP_HALKA: tam32=131072;
 işlev arm_ag_tcp_secenek(a: &değişken ArmAg,s: &değişken TcpBag) {
     s.olcek_iste=a.tcp_olcek; s.damga_iste=doğru; s.sack_iste=doğru;
-    s.gecikmeli=doğru; s.nagle=doğru;
+    // Kısa yazılarda eşin Nagle kuyruğunu onay zamanlayıcısına bağlama.
+    // Kullanıcı soketinin kendi Nagle seçimini av_tcp_kur uygular.
+    s.gecikmeli=yanlış; s.nagle=doğru;
 }
 
 // ARM bağlamı aynı anda bir TCP akışı yürütür. Her bağlantıda indisler
