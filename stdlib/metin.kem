@@ -566,6 +566,13 @@ genel işlev son_indeks(s: metin, alt: metin) -> seçimlik<tam32> {
         değişken aranan = metin_bayt(alt, 0);
         değişken d = metin_baytlari(s);
         değişken i = dizi_boyut(d);
+        değişken h: vektör<tam8, 16> = vektor_doldur(aranan);
+        değişken ara = doğru;
+        iken i >= 16 ve ara {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i - 16);
+            eğer vektor_veya_azalt(vektor_esit(v, h)) { ara = yanlış; }
+            değilse { i = i - 16; }
+        }
         iken i > 0 {
             i = i - 1;
             eğer d[i] == aranan { ver değer(i); }
