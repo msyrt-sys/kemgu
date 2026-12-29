@@ -20367,14 +20367,22 @@ işlev ay_metin(s: metin) -> metin {
     }
     ver metin_birlestir(r, kod_metin(34));
 }
+// [D-1470] Tamsayı literalinin işaretsiz onluk yazımı: `a_deg` 2^63 ve üstünü eksi tutar, arayüze `-1` diye geçiyordu.
+işlev tam_yazimi(deg: metin) -> metin {
+    değişken v: tam64 = lit_deger(deg);
+    eğer v >= 0 { ver deg; }
+    değişken b: tam64 = ((v >> 1) & 9223372036854775807) / 5;
+    ver metin_birlestir(tam64_str(b), tam64_str(v - b * 10));
+}
 işlev ay_deger(p: &değişken Ayr, d: tam32) -> metin {
     eğer d < 0 { ver "?"; }
     değişken a: metin = dizi_al(p.a_ad, d);
     değişken a_tk: tam32 = dizi_al(p.a_tk, d);   // [H0] tür kodu
-    eğer (a_tk == TK_TAM) veya (a_tk == TK_KESIRLI) { ver dizi_al(p.a_deg, d); }
+    eğer a_tk == TK_TAM { ver tam_yazimi(dizi_al(p.a_deg, d)); }
+    eğer a_tk == TK_KESIRLI { ver dizi_al(p.a_deg, d); }
     eğer (a_tk == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, d), "neg") ve (dizi_al(p.a_cs, d) >= 1) {
         değişken o: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, d));
-        eğer (dizi_al(p.a_tk, o) == TK_TAM) { ver metin_birlestir("-", dizi_al(p.a_deg, o)); }
+        eğer (dizi_al(p.a_tk, o) == TK_TAM) { ver metin_birlestir("-", tam_yazimi(dizi_al(p.a_deg, o))); }
         ver "?";
     }
     eğer (a_tk == TK_MANTIKSAL) {
@@ -28208,7 +28216,9 @@ işlev capraz_sabit_kopyala(p: &değişken Ayr, mp: &değişken Ayr, n: tam32, o
     değişken t: tam32 = annot_node(mp, n);
     eğer t < 0 { ver 0 - 1; }
     değişken kids: Dizi<tam32> = [capraz_tip_kopyala(p, mp, t)];
-    eğer (dizi_boyut(p.rt_node) > 0) veya (dizi_al(mp.a_tk, son_cocuk(mp, n)) == TK_TAM) { dizi_ekle(kids, capraz_deger_kopyala(p, mp, son_cocuk(mp, n), onek)); }
+    değişken yk: tam32 = son_cocuk(mp, n);
+    eğer (dizi_al(mp.a_tk, yk) == TK_TEKLI) ve metin_esit(dizi_al(mp.a_deg, yk), "neg") { yk = son_cocuk(mp, yk); }   // [D-1468] `sabit E: tam64 = -1` de izin değeridir
+    eğer (dizi_boyut(p.rt_node) > 0) veya (dizi_al(mp.a_tk, yk) == TK_TAM) { dizi_ekle(kids, capraz_deger_kopyala(p, mp, son_cocuk(mp, n), onek)); }
     değilse {   // değerin yalnız sayısı (yetki izni) ya da andığı sabitler taşınır: dosyalar arası döngü (E012)
         değişken adk: Dizi<tam32> = [];
         capraz_ad_topla(p, mp, son_cocuk(mp, n), onek, adk);
