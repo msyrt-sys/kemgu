@@ -61,6 +61,8 @@ KAPASITE.update("""kopyala birlestir_iki dilimle tekrarla aralik aralik_adim son
 
 
 def denetle(ad, d, isler, n):
+    if ad in BOYLAR.values() or ad == "rastgele_boyut":
+        return 0 < isler[0] <= 5 and len(set(isler)) == 1 and not d[0]["oku"]
     if ad == "mat_carp" and not (0 < d[0]["oku"] <= 24*n):
         return False
     if ad == "tablo_bos_mu" and any(s["oku"] != 2 for s in d):
@@ -218,3 +220,9 @@ ekle("tablo", "", [
     }
     liste175(t);
 """)
+
+BOYLAR = {"istatistik": "ist_boyut", "geometri": "geo_boyut",
+          "temel/karsilastir": "dizi_uzunluk", "temel/sayisal": "dizi_say",
+          "kesir": "kesir_gecerli_mi"}
+for modul, ad in BOYLAR.items():
+    ekle(modul, "", [cagir(ad, ad + "(x)", "mantik175" if modul == "kesir" else "bildir175")])

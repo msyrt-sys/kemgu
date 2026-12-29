@@ -82,11 +82,7 @@ genel işlev rastgele_dizi(n: tam32, tohum: tam32) -> Dizi<tam32> {
 
 // (İç yardımcı) Eleman sayısı — modül bağımsız derlensin diye yerel.
 işlev rastgele_boyut<T>(xs: Dizi<T>) -> tam32 {
-    değişken n: tam32 = 0;
-    için x: xs {
-        n = n + 1;
-    }
-    ver n;
+    ver dizi_boyut(xs);
 }
 
 // Karıştır — Fisher-Yates, YERİNDE; aynı tohum -> aynı permütasyon.

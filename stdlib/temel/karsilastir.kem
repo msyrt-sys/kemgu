@@ -51,7 +51,7 @@ genel işlev karsilastir_ters<T>(a: T, b: T) -> tam32 {
 // Dizi karşılaştırma yardımcıları (generic; sıralanabilir T)
 // =============================================================================
 //
-// Saf KEMGU; `için` sayımı + indeksleme. Modül kendi kendine yeterli (import
+// Saf KEMGU; `dizi_boyut` ve indeksleme. Modül kendi kendine yeterli (import
 // yok), bu yüzden yerel `dizi_uzunluk` helper'ı.
 //
 // KISIT: `<` / `>` gerektiren fonksiyonlar (sirali_mi, dizi_karsilastir,
@@ -61,11 +61,7 @@ genel işlev karsilastir_ters<T>(a: T, b: T) -> tam32 {
 
 // Dizi eleman sayısı (yerel helper).
 işlev dizi_uzunluk<T>(xs: Dizi<T>) -> tam32 {
-    değişken n: tam32 = 0;
-    için x: xs {
-        n = n + 1;
-    }
-    ver n;
+    ver dizi_boyut(xs);
 }
 
 // Sıralı mı — azalmayan (non-decreasing) sırada mı. Boş/tek -> doğru. NaN hiçbir sıraya girmez -> yanlış.

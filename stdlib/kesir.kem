@@ -94,11 +94,7 @@ genel işlev kesir_payda(k: Dizi<tam32>) -> tam32 {
 
 // Geçerli mi — 2 elemanlı ve payda > 0 mu?
 genel işlev kesir_gecerli_mi(k: Dizi<tam32>) -> mantıksal {
-    değişken n: tam32 = 0;
-    için x: k {
-        n = n + 1;
-    }
-    eğer n != 2 { ver yanlış; }
+    eğer dizi_boyut(k) != 2 { ver yanlış; }
     ver k[1] > 0;
 }
 

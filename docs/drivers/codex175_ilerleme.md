@@ -17,3 +17,5 @@ Geri alma deneyi aynı derleme ve sayaçla `--taban 5bcf08890` üzerinden eski m
 - 18.37 · 18 · 11 modül geçti. mat_carp ve mat_konum ile tablo_bos_mu, tablo_bul, tablo_koy,
   tablo_sil eski sürümde kırmızı. İki sütunlu birikim, tek sütun artığı, ara toplam taşması ve
   mezartaşı sınandı. Düz tablo düzeni korundu, tablo_boyut taraması kaldı.
+- 18.37 · 19 · 16 modül geçti. Altı sayma döngüsünün eski sürümü kırmızı.
+  128 ve 512 öğede beş boy sorgusu 1, kesir denetimi 2 iş, her birinde 0 öğe okuması.
