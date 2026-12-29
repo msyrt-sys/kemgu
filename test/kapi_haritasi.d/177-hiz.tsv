@@ -1,0 +1,9 @@
+tests/drivers/hiz176/*	calistir_hiz176
++tests/drivers/mk/177-hiz.mk	calistir_hiz176
++test/kullanici/masaustu.kem*	calistir_hiz176
++runtime/kem_ag_arm.kem	calistir_hiz176
++runtime/mimari/arm64/kem_vfs_hw.kem*	calistir_hiz176
++drivers/ag/tcp.kem	calistir_hiz176
++drivers/ekran/yuzey.kem	calistir_hiz176
+docs/drivers/codex176*	calistir_hiz176 calistir_belge_baglari
+otomasyon/chatgpt/codex176*	calistir_hiz176

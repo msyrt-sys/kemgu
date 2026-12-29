@@ -1,0 +1,79 @@
+// Tek okur/yazar. Kısmi yazı, sarma, EAGAIN ve EOF için belirlenimci uç.
+sabit TERM_GIRDI_SINIR: tam32=4096;
+yapı MasaTerminal {
+    pid: tam64; girdi: tam64; cikti: tam64; tur: tam32;
+    kuyruk: tam64; kuyruk_bas: tam32; kuyruk_boy: tam32; boru_bos: tam32;
+}
+küresel değişken kalan: tam64=1048576;
+küresel değişken alinan: tam64=0;
+küresel değişken okuma: tam32=0;
+küresel değişken yazma: tam32=0;
+küresel değişken yoklama: tam32=0;
+küresel değişken son: tam32=0;
+küresel değişken bekleme: tam64=0;
+küresel değişken tavan: tam64=128;
+küresel değişken konum: tam64=0;
+küresel değişken kusur: tam32=0;
+çıplak işlev term_sayi_koy(p: tam64,i: tam64,v: tam64) {}
+çıplak işlev sis_kapat(fd: tam64) {}
+çıplak işlev sis_alan(p: tam64,i: tam64) -> tam64 { ver 0; }
+çıplak işlev sis_terminal_olay(p: tam64,ms: tam64) -> tam64 { ver 0; }
+çıplak işlev sis_bekle_coklu(is: tam64,n: tam64,ms: tam64) -> tam64 {
+    eğer ms>0 { bekleme=ms; }
+    yoklama=yoklama+1; ver 1;
+}
+çıplak işlev sis_yaz(fd: tam64,p: tam64,n: tam64) -> tam64 {
+    yazma=yazma+1;
+    eğer p!=konum veya n<1 veya p+n>4096 { kusur=1; }
+    eğer tavan==0 { ver -11; }
+    eğer n>tavan { n=tavan; }
+    konum=(konum+n)%4096;
+    ver n;
+}
+çıplak işlev sis_oku(fd: tam64,p: tam64,n: tam64) -> tam64 {
+    okuma=okuma+1;
+    eğer kalan<0 { ver -11; }
+    eğer n>kalan { n=kalan; }
+    kalan=kalan-n; ver n;
+}
+çıplak işlev sis_bayt_al(p: tam64) -> tam32 { ver (p-24) olarak tam32; }
+çıplak işlev term_bayt(t: &değişken MasaTerminal,b: tam32) { alinan=alinan+1; }
+çıplak işlev web_mi(tur: tam32) -> mantıksal { ver tur==1; }
+çıplak işlev web_bekle(t: &değişken MasaTerminal,is: tam64,n: tam64) -> mantıksal { ver n==512; }
+çıplak işlev term_is_bitir(t: &değişken MasaTerminal,is: tam64) -> mantıksal {
+    eğer alinan!=1048576 { kusur=2; }
+    son=son+1; t.pid=0; ver doğru;
+}
+işlev main() -> tam32 {
+    değişken t: MasaTerminal=MasaTerminal {pid:1,girdi:3,cikti:4,tur:0,kuyruk:0,kuyruk_bas:0,kuyruk_boy:128,boru_bos:4096};
+    güvensiz {
+        eğer değil term_girdi_yaz(&değişken t,0) veya yazma!=1 veya yoklama!=1 veya t.kuyruk_boy!=0 { ver 11; }
+        değişken seed: tam32=176;
+        değişken i: tam32=0;
+        iken i<500 {
+            seed=(seed*25173+13849)&65535;
+            t.kuyruk_bas=seed%4096; t.kuyruk_boy=seed%256+1; t.boru_bos=4096;
+            konum=t.kuyruk_bas olarak tam64; tavan=(i%31+1) olarak tam64;
+            değişken n: tam32=masa_alt(t.kuyruk_boy,128);
+            değişken yeni: tam32=(t.kuyruk_bas+n)%4096;
+            değişken artan: tam32=t.kuyruk_boy-n;
+            eğer değil term_girdi_yaz(&değişken t,0) veya t.kuyruk_bas!=yeni veya t.kuyruk_boy!=artan veya kusur!=0 { ver 12; }
+            i=i+1;
+        }
+        t.kuyruk_boy=7; tavan=0;
+        eğer term_girdi_yaz(&değişken t,0) veya t.girdi!=3 veya t.kuyruk_boy!=7 { ver 13; }
+        term_olay_bekle(0,0,2,500);
+        eğer bekleme!=10 { ver 14; }
+        yoklama=0;
+        iken t.pid!=0 ve okuma<300 {
+            değişken ilk: tam32=okuma;
+            eğer değil term_is_bak(&değişken t,0) veya okuma-ilk>4 { ver 15; }
+        }
+        eğer okuma!=257 veya yoklama!=257 veya son!=1 veya kusur!=0 { ver 16; }
+        t.pid=1; kalan= -1;
+        eğer term_is_bak(&değişken t,0) veya son!=1 { ver 17; }
+        t.tur=1; kalan=4096;
+        eğer değil term_is_bak(&değişken t,0) veya kalan!=3584 { ver 18; }
+    }
+    ver 0;
+}

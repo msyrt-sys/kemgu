@@ -239,7 +239,7 @@ yapı MasaTerminal {
     girdi: tam64;
     aktarim_kayip: tam64; toplam_kayip: tam64;
     yanit_bas: tam64; donuk: mantıksal; donuk_ad: Dizi<tam32>;
-    kuyruk: tam64; kuyruk_bas: tam32; kuyruk_boy: tam32;
+    kuyruk: tam64; kuyruk_bas: tam32; kuyruk_boy: tam32; boru_bos: tam32;
     geri: tam32;
     sec_bas: tam32;
     sec_son: tam32;
@@ -289,7 +289,7 @@ işlev term_yeni(cwd: metin, esnek: mantıksal, sutun: tam32, satir: tam32) -> s
             cekirdekler:[],cpu_ilk:0},
             yeniden_boyutlanir:esnek,gecmis_hazir:değil esnek,duzen_bolge:0,oturum_bolge:0,belge:belge_bos(),arsiv:arsiv_bos(),web:web_bos(),galeri:galeri_bos(),arama:arama_bos(),dosya:dosya_bos(),takvim:masa_takvim_bos(yanlış),saat:masa_saat_bos(),muzik:muzik_bos(),cwd:cwd,cwd_taban:0,tur:MENU_TERMINAL,bilimsel:yanlış,ad:[],gorunur_sutun:TERM_SUTUN,gorunur_satir:TERM_SATIR,duzen:satir_yeni(),konsol:ekran,vt:vt_yeni(TERM_ON,PNC_IC),
             pid:0,betik:yanlış,arka_betik:yanlış,uzak:yanlış,kesildi:yanlış,indiriyor:yanlış,indirme_bitti:yanlış,coktu:yanlış,bellek_yetmedi:yanlış,
-            cikti:-1,girdi:-1,aktarim_kayip:0,toplam_kayip:0,yanit_bas:0,donuk:yanlış,donuk_ad:utf8_coz("yanıt vermiyor"),kuyruk:0,kuyruk_bas:0,kuyruk_boy:0,geri:0,sec_bas:-1,sec_son:-1,fare_basili:0,fare_x:1,fare_y:1});
+            cikti:-1,girdi:-1,aktarim_kayip:0,toplam_kayip:0,yanit_bas:0,donuk:yanlış,donuk_ad:utf8_coz("yanıt vermiyor"),kuyruk:0,kuyruk_bas:0,kuyruk_boy:0,boru_bos:0,geri:0,sec_bas:-1,sec_son:-1,fare_basili:0,fare_x:1,fare_y:1});
     } }
 }
 // Kaydırma sonradan komutun geçici bölgesinde de gerçekleşebilir.
@@ -1081,7 +1081,7 @@ işlev term_baslat(t: &değişken MasaTerminal, komut: Dizi<metin>, is: tam64) {
     }
     t.betik=betik; t.arka_betik=arka; t.uzak=yanlış;
     eğer arka { term_satir(t,metin_birlestir("İş ",tam_metin(pid))); }
-    t.pid=pid; t.cikti=rd; t.girdi=gonder;
+    t.pid=pid; t.cikti=rd; t.girdi=gonder; t.boru_bos=TERM_GIRDI_SINIR;
     sis_terminal_boyutu_bildir(pid,t.gorunur_sutun olarak tam64,t.gorunur_satir olarak tam64);
 }
 
@@ -1116,13 +1116,22 @@ işlev term_girdi_yaz(t: &değişken MasaTerminal, is: tam64) -> mantıksal {
     eğer t.girdi<0 veya n==0 { ver yanlış; }
     term_sayi_koy(is,0,t.girdi); term_sayi_koy(is,1,2); term_sayi_koy(is,2,0);
     değişken i: tam32=0;
-    // Yazılabilirlik bir baytı garanti eder. Çocuk okumuyorsa olay döngüsünü bekletme.
+    // Yeni boruda tek yazar biziz. x86 tam yazıyı bekler, ARM kısmi
+    // yazabilir. Kanıtlı boşluk tükenince hazır biti yalnız bir bayt verir.
     iken i<n ve i<128 ve sis_bekle_coklu(is,1,0)>0 {
         değişken konum: tam32=(t.kuyruk_bas+i)%TERM_GIRDI_SINIR;
-        eğer sis_yaz(t.girdi,t.kuyruk+(konum olarak tam64),1)!=1 {
+        değişken adet: tam32=masa_alt(n-i,128-i);
+        adet=masa_alt(adet,TERM_GIRDI_SINIR-konum);
+        adet=masa_alt(adet,masa_ust(1,t.boru_bos));
+        değişken yaz: tam64=sis_yaz(t.girdi,t.kuyruk+(konum olarak tam64),adet olarak tam64);
+        eğer yaz== -11 veya yaz==0 {
+            t.kuyruk_bas=konum; t.kuyruk_boy=n-i; ver i>0;
+        }
+        eğer yaz<0 veya yaz>(adet olarak tam64) {
             sis_kapat(t.girdi); t.girdi=-1; t.kuyruk_boy=0; t.kuyruk_bas=0; ver doğru;
         }
-        i=i+1;
+        i=i+(yaz olarak tam32);
+        t.boru_bos=masa_ust(0,t.boru_bos-(yaz olarak tam32));
     }
     eğer i==0 { ver yanlış; }
     t.kuyruk_bas=(t.kuyruk_bas+i)%TERM_GIRDI_SINIR; t.kuyruk_boy=n-i;
@@ -1357,35 +1366,56 @@ işlev term_tus(kod: tam64, unicode: tam64) -> TusOlayi {
 
 işlev term_is_bak(t: &değişken MasaTerminal, is: tam64) -> mantıksal {
     eğer t.pid==0 { ver yanlış; }
-    term_sayi_koy(is,0,t.cikti); term_sayi_koy(is,1,1); term_sayi_koy(is,2,0);
-    eğer sis_bekle_coklu(is,1,0)<=0 { ver yanlış; }
-    değişken n: tam64=sis_oku(t.cikti,is+24,512);
-    eğer web_mi(t.tur) { ver web_bekle(t,is,n); }
-    eğer n<=0 {
-        vt_oturum_bitir(&değişken t.vt,&değişken t.konsol);
-        t.fare_basili=0;
-        eğer t.konsol.x!=0 { term_bayt(t,10); }
-        sis_kapat(t.cikti);
-        eğer t.girdi>=0 { sis_kapat(t.girdi); }
-        eğer sis_bekle(t.pid,is)<0 { term_satir(t,"Sonuç yok. Süreçleri kontrol edin."); }
-        // SONLANDIR, x86'da sinyal olarak, ARM'da 128 + sinyal olarak döner.
-        değilse eğer t.kesildi veya (t.betik ve ((sis_alan(is,0)==1 ve sis_alan(is,1)==15) veya
-            (sis_alan(is,0)==0 ve sis_alan(is,1)==143))) { term_satir(t,"^C"); }
-        değilse eğer t.betik ve sis_alan(is,0)==0 { term_satir(t,metin_birlestir("Çıkış ",tam_metin(sis_alan(is,1)))); }
-        // İzleyicinin SONLANDIR isteği x86'da sinyal olarak gelir.
-        // Çocuk sonlanır, terminal ARM64'teki gibi açık kalır.
-        değilse eğer sis_alan(is,0)!=0 { t.coktu=değil (sis_alan(is,0)==1 ve sis_alan(is,1)==15); }
-        değilse eğer t.indiriyor ve sis_alan(is,1)==0 { t.indirme_bitti=doğru; }
-        t.indiriyor=yanlış; t.kesildi=yanlış; t.arka_betik=yanlış;
-        t.pid=0; t.cikti=-1; t.girdi=-1; t.kuyruk_boy=0; t.kuyruk_bas=0;
-        ver doğru;
-    }
-    değişken i: tam64=0;
-    iken i<n {
-        term_bayt(t,sis_bayt_al(is+24+i));
-        i=i+1;
+    // Web ayrıştırıcısının parça ve ilerleme sözleşmesi 512 bayt.
+    değişken parca: tam64=4096;
+    eğer web_mi(t.tur) { parca=512; }
+    değişken tur: tam32=0;
+    iken tur<4 {
+        term_sayi_koy(is,0,t.cikti); term_sayi_koy(is,1,1); term_sayi_koy(is,2,0);
+        eğer sis_bekle_coklu(is,1,0)<=0 { ver tur>0; }
+        değişken n: tam64=sis_oku(t.cikti,is+24,parca);
+        eğer n== -11 { ver tur>0; }
+        eğer web_mi(t.tur) { ver web_bekle(t,is,n); }
+        eğer n<=0 { ver term_is_bitir(t,is); }
+        değişken i: tam64=0;
+        iken i<n {
+            term_bayt(t,sis_bayt_al(is+24+i));
+            i=i+1;
+        }
+        tur=tur+1;
     }
     ver doğru;
+}
+
+işlev term_is_bitir(t: &değişken MasaTerminal,is: tam64) -> mantıksal {
+    vt_oturum_bitir(&değişken t.vt,&değişken t.konsol);
+    t.fare_basili=0;
+    eğer t.konsol.x!=0 { term_bayt(t,10); }
+    sis_kapat(t.cikti);
+    eğer t.girdi>=0 { sis_kapat(t.girdi); }
+    eğer sis_bekle(t.pid,is)<0 { term_satir(t,"Sonuç yok. Süreçleri kontrol edin."); }
+    // SONLANDIR, x86'da sinyal olarak, ARM'da 128 + sinyal olarak döner.
+    değilse eğer t.kesildi veya (t.betik ve ((sis_alan(is,0)==1 ve sis_alan(is,1)==15) veya
+        (sis_alan(is,0)==0 ve sis_alan(is,1)==143))) { term_satir(t,"^C"); }
+    değilse eğer t.betik ve sis_alan(is,0)==0 { term_satir(t,metin_birlestir("Çıkış ",tam_metin(sis_alan(is,1)))); }
+    // İzleyicinin SONLANDIR isteği x86'da sinyal olarak gelir.
+    // Çocuk sonlanır, terminal ARM64'teki gibi açık kalır.
+    değilse eğer sis_alan(is,0)!=0 { t.coktu=değil (sis_alan(is,0)==1 ve sis_alan(is,1)==15); }
+    değilse eğer t.indiriyor ve sis_alan(is,1)==0 { t.indirme_bitti=doğru; }
+    t.indiriyor=yanlış; t.kesildi=yanlış; t.arka_betik=yanlış;
+    t.pid=0; t.cikti=-1; t.girdi=-1; t.kuyruk_boy=0; t.kuyruk_bas=0;
+    ver doğru;
+}
+
+// Fare fd değildir. Önce hazır pencere olayını al, sonra en çok bir
+// zamanlayıcı tıkı boyunca çıktı ve ön plan klavyesini birlikte bekle.
+işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 {
+    değişken r: tam64=sis_terminal_olay(olay,0);
+    eğer r<0 veya sis_alan(olay,0)!=0 veya ms==0 { ver r; }
+    eğer ms>10 { ms=10; }
+    term_sayi_koy(liste,adet*3,0); term_sayi_koy(liste,adet*3+1,1);
+    sis_bekle_coklu(liste,adet+1,ms);
+    ver sis_terminal_olay(olay,0);
 }
 
 // Pencere geri çağrıları satır kodu taşır. Sistem çağrıları gerçek adresi alır.
@@ -8847,6 +8877,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
         }
         değişken ms: tam64=500;
+        değişken borular: tam64=is+16400;
+        değişken beklenen: tam64=0;
         değişken yenile: mantıksal=yanlış;
         değişken cubuk_yenile: mantıksal=yanlış;
         eğer erisim.guncel_gecmis {
@@ -8962,7 +8994,11 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 eğer oturum { bildirimler=bildirimler|32; }
                 t.bellek_yetmedi=yanlış; dizi_yaz(oturumlar,i,t);
             }
-            eğer t.pid!=0 ve ms>30 { ms=30; }
+            eğer t.pid!=0 ve t.cikti>=0 ve beklenen<15 {
+                term_sayi_koy(borular,beklenen*3,t.cikti);
+                term_sayi_koy(borular,beklenen*3+1,1);
+                beklenen=beklenen+1;
+            }
             i=i+1;
         }
         eğer yenile {
@@ -9105,6 +9141,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         // Eski çekirdek klavye olayında teker alanını doldurmaz.
         term_sayi_koy(olay,6,0);
         eğer baglam==0 { r=sis_olay_bekle(olay,3,ms); }
+        değilse eğer beklenen>0 { r=term_olay_bekle(olay,borular,beklenen,ms); }
         değilse { r=sis_terminal_olay(olay,ms); }
         eğer r<0 { ver 3; }
         değişken girdi_basi: tam64=0;
@@ -10514,7 +10551,7 @@ işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
     eğer argc>=3 ve argc<=31 ve metin_esit(sis_argv(argv,1),"--betik") { ver term_betik(argc,argv); }
     eğer argc<1 veya argc>4 { ver 2; }
     // Olay ve çizgi alanından sonra is, 4 KiB dizin veya 16 KiB akış alır.
-    değişken olay: tam64=kag_ayir(64+(MASA_EN_GEN olarak tam64)*4+16400);
+    değişken olay: tam64=kag_ayir(64+(MASA_EN_GEN olarak tam64)*4+16400+16*24);
     eğer olay==0 { ver 3; }
     eğer argc==1 { değişken bos: Dizi<MasaTerminal> = []; ver masa_yurut(olay,0,bos,2,yanlış,yanlış,yanlış); }
     eğer argc==2 ve kag_esit(sis_argv(argv,1),"izleyici") {
