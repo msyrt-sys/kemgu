@@ -1,4 +1,5 @@
-tools/matris163/*	calistir_kapi_secici
-tests/matris163/*	calistir_kapi_secici
+tools/matris163/*	calistir_matris163
+tests/matris163/*	calistir_matris163
 +docs/drivers/codex163*	calistir_belge_baglari
 +otomasyon/chatgpt/codex163*	calistir_belge_baglari
++tests/drivers/mk/163-matris.mk	calistir_matris163

@@ -61,3 +61,14 @@ T053 yerine T001 istenince “farklı tanı”, eşitlik yerine okuma üretilinc
 kipi, sınıfı, beklentisi ve çıktısı eşleşti. Tek bir metin grubunda
 kaydı silmek ve geleni değiştirmek “yeni sapma”, yerel ikizi açık
 göstermek “bayat açık satırı” verdi. Seçim 17,2 sn, rc=2, aynı envanter.
+
+## 8 · Kapı ve bozma
+
+10.44 · `make -j1 matris163_bozma` 34,4 sn, 4/4. Bağımsız kapıların
+her biri rc=1 verdi. “eksik eksen”, “sıfır birleşim”, “yeni sapma”
+(yerel/tam8/oku için -92 -92 beklenirken -93 -93) ve “bayat açık satırı”
+(yerel/tam8/oku -O0) iletileri doğrulandı. Kopyalar silindi.
+Seçim 189,6 sn, rc=2. Matris 12,92 sn, 1225 ölçüm. Kayıt 970 kapı,
+köprü kart ve 322 test geçti. Aynı envanter tekrarı ve yenilenmesi
+sona bırakılan KAPI_YUZEY_HARITASI.md kırmızı. Seçici bu önkoşul
+yüzünden çalışmadı. Kısa kapı test_tumu ve derleyici sınıfına bağlı.
