@@ -89,26 +89,12 @@ genel işlev bol(s: metin, ayirac: karakter) -> Dizi<metin> {
 
 // Kucuk harfe donustur — Turkce I->ı, İ->i (ASCII + UTF-8 farkindali).
 genel işlev kucukharf(s: metin) -> metin {
-    // C90-004: yerleşik yalnız ASCII ve I/İ çiftlerini dönüştürür.
-    değişken t: metin = metin_kucuk(s);
-    t = metin_yer_degistir(t, "Ç", "ç");
-    t = metin_yer_degistir(t, "Ğ", "ğ");
-    t = metin_yer_degistir(t, "Ö", "ö");
-    t = metin_yer_degistir(t, "Ş", "ş");
-    t = metin_yer_degistir(t, "Ü", "ü");
-    ver t;
+    ver metin_kucuk(s);
 }
 
 // Buyuk harfe donustur — Turkce i->İ, ı->I.
 genel işlev buyukharf(s: metin) -> metin {
-    // C90-004: yerleşik yalnız ASCII ve I/İ çiftlerini dönüştürür.
-    değişken t: metin = metin_buyuk(s);
-    t = metin_yer_degistir(t, "ç", "Ç");
-    t = metin_yer_degistir(t, "ğ", "Ğ");
-    t = metin_yer_degistir(t, "ö", "Ö");
-    t = metin_yer_degistir(t, "ş", "Ş");
-    t = metin_yer_degistir(t, "ü", "Ü");
-    ver t;
+    ver metin_buyuk(s);
 }
 
 // Icerir — alt metni iceriyor mu (byte tabanli, UTF-8 prefix-safe).
@@ -275,7 +261,13 @@ genel işlev bol_metin(s: metin, ayrac: metin) -> Dizi<metin> {
 // Birleştir_liste (join) — parçaları ayraç ile birleştir. bol_metin'in tersi.
 // Boş dizi -> "". Tek eleman -> o eleman (ayraç eklenmez).
 genel işlev birlestir_liste(parcalar: Dizi<metin>, ayrac: metin) -> metin {
-    değişken d: Dizi<tam8> = dizi_olustur(0);
+    değişken adet = dizi_boyut(parcalar);
+    eğer adet == 0 { ver ""; }
+    // Toplamı geniş hesapla. Sığmayan boyda eski büyüme denetimi geçerli.
+    değişken boy = ((adet - 1) olarak tam64) * (metin_uzunluk(ayrac) olarak tam64);
+    için p: parcalar { boy = boy + (metin_uzunluk(p) olarak tam64); }
+    eğer boy > 2147483647 { boy = 0; }
+    değişken d: Dizi<tam8> = dizi_olustur(boy olarak tam32);
     değişken ilk_mi = doğru;
     için p: parcalar {
         eğer değil ilk_mi { metin_parca_ekle(d, ayrac); }
