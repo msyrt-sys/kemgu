@@ -1188,9 +1188,26 @@ işlev rx_hepsi(r: &değişken Regex, b: Dizi<tam8>) -> Dizi<Eslesme> {
 genel işlev degistir(r: &değişken Regex, s: metin, yeni: metin) -> metin {
     değişken b: Dizi<tam8> = metin_baytlari(s);
     değişken y: Dizi<tam8> = metin_baytlari(yeni);
+    değişken esler = rx_hepsi(r, b);
+    // Eşit boyda değiştirme konumları kaydırmaz. Önce tümünü doğrula,
+    // sonra yalnız bu çağrının sahip olduğu bayt kopyasına yaz.
+    değişken uyumlu = doğru;
+    için e: esler {
+        eğer e.uzunluk != dizi_boyut(y) { uyumlu = yanlış; }
+    }
+    eğer uyumlu {
+        için e: esler {
+            değişken j = 0;
+            iken j < dizi_boyut(y) {
+                b[e.baslangic + j] = y[j];
+                j = j + 1;
+            }
+        }
+        ver metin_baytlardan(b, 0, dizi_boyut(b));
+    }
     değişken cikti: Dizi<tam8> = [];
     değişken son: tam32 = 0;
-    için e: rx_hepsi(r, b) {
+    için e: esler {
         rx_dilim_ekle(cikti, b, son, e.baslangic);
         rx_dilim_ekle(cikti, y, 0, dizi_boyut(y));
         son = e.baslangic + e.uzunluk;
