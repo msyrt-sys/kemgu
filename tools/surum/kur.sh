@@ -122,6 +122,9 @@ def tamamla(islem, eski, yeni):
     if (islem.is_symlink() or sil.is_symlink() or eski == yeni
             or simdi not in (eski, yeni)):
         sys.exit("Kurulum işlem dizini tutarsız.")
+    # Yeniden çalıştırmalar arasında iki ağaçtan biri düzenlenmiş olabilir.
+    if simdi != "x" and not (yeni == "x" and sil.exists()):
+        dogrula(surum(simdi), simdi)
     if yeni != "x" and simdi == eski:
         if not os.path.lexists(surum(yeni)):
             # Yalnız özel çalışma dizinindeki yayımlanmamış kopya yarım.
@@ -143,7 +146,8 @@ def tamamla(islem, eski, yeni):
     if eski != "x":
         once = surum(eski)
         if not sil.exists() and (simdi == eski or (once / "SHA256SUMS").exists()):
-            dogrula(once, eski)
+            if simdi != eski:
+                dogrula(once, eski)
             once.rename(sil)
         if yeni == "x" and simdi == eski:
             giris.unlink()
@@ -170,8 +174,12 @@ def kur(olusturdu, liste):
             sys.exit("Kurulum bulunamadı.")
         yeni = "x"
     else:
-        yeni = liste["SHA256SUMS"] + ("-y" if sahip else "")
-        if os.path.lexists(surum(yeni)):
+        ozet = liste["SHA256SUMS"]
+        # Eski kurucu ilk taşımanın ardından işlem kaydı bırakmıyordu.
+        if eski == "x" and surum(ozet + "-y").is_dir():
+            sahip = True
+        yeni = ozet + ("-y" if sahip else "")
+        if eski != yeni and os.path.lexists(surum(yeni)):
             dogrula(surum(yeni), yeni)
 
     if eski != yeni:

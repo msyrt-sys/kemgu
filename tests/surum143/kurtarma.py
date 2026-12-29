@@ -119,6 +119,71 @@ shutil.copyfile = lambda *a, **kw: os._exit(74)
         self.assertFalse(self.giris.is_symlink())
         self.assertEqual(surum.read_bytes(), b"bozuk")
 
+    def test_a1_kopya(self):
+        self.kur()
+        olcum(self.b, """
+asil = shutil.copyfile
+def yarida(*a):
+    asil(*a)
+    if a[0].name == "SURUM":
+        os._exit(73)
+shutil.copyfile = yarida
+""")
+        self.kur(self.b, betik="olcum.sh", kod=73)
+        self.assertEqual(self.kos(self.giris, "surum").stdout, "1.0.0-aday2\n")
+        self.kur(self.b)
+        self.assertEqual(self.kos(self.giris, "surum").stdout, "1.0.0-aday10\n")
+        self.kur(kaldir=True)
+        self.assertFalse(self.hedef.exists())
+
+    def test_a3_etkin_degisti(self):
+        self.kur()
+        eski = self.giris.resolve()
+        olcum(self.b, """
+def kes(*a, **kw):
+    os._exit(73)
+os.replace = kes
+""")
+        self.kur(self.b, betik="olcum.sh", kod=73)
+        uye = eski.parent / "bin/kemgu"
+        asil = uye.read_bytes()
+        uye.write_bytes(b"yerel")
+        self.kur(self.b, hata="Sağlama hatası")
+        self.assertEqual(self.giris.resolve(), eski)
+        self.assertEqual(uye.read_bytes(), b"yerel")
+        uye.write_bytes(asil)
+        self.kur(self.b)
+        self.kur(kaldir=True)
+        self.assertFalse(self.hedef.exists())
+
+    def test_a3_kayitsiz_hazir(self):
+        surum = self.hazir()
+        # Önceki biçimde hazır -y dizini var, işlem kaydı yok.
+        islem, = self.hedef.glob(".kemgu-islem-*")
+        islem.rmdir()
+        self.kur()
+        self.assertEqual(self.giris.resolve().parent, surum.parent)
+        self.kur(kaldir=True)
+        self.assertFalse(self.hedef.exists())
+
+    def test_a4_notu_geri_tasi(self):
+        self.kur()
+        notum = self.giris.resolve().parent / "notum"
+        notum.write_bytes(b"koru")
+        olcum(self.b, """
+asil = os.rename
+def kes(kaynak, hedef):
+    asil(kaynak, hedef)
+    if kaynak.name == "sil":
+        os._exit(73)
+os.rename = kes
+""")
+        self.kur(self.b, betik="olcum.sh", kod=73)
+        self.kur(self.b)
+        self.kur(kaldir=True)
+        self.assertEqual(notum.read_bytes(), b"koru")
+        self.assertEqual(list(self.hedef.iterdir()), [notum.parent])
+
     def test_a4_kullanici(self):
         self.kur()
         eski = self.giris.resolve().parent
@@ -208,8 +273,6 @@ fcntl.flock = bekle
     def test_c8_qemu(self):
         arac = self.ev / "araç"
         arac.mkdir()
-        for ad in ("readlink", "realpath"):
-            (arac / ad).symlink_to(shutil.which(ad))
         betik = self.a / "qemu.sh"
         shutil.copy(ARACLAR / "qemu.sh", betik)
         bag = self.ev / "başlat"
@@ -221,6 +284,7 @@ fcntl.flock = bekle
             sahte = arac / ("qemu-system-" + mim)
             sahte.write_bytes(b'#!/bin/sh\npwd -P\n')
             sahte.chmod(0o755)
+        (arac / "realpath").symlink_to(shutil.which("realpath"))
         for yol, dizin in [("qemu.sh", self.a), (bag, Path("/")), ("ilk/qemu.sh", self.ev)]:
             with self.subTest(yol=yol):
                 p = self.kos(self.kabuk, yol, "arm64", dizin=dizin)
@@ -240,7 +304,6 @@ fcntl.flock = bekle
         for parca in ("Uyarı", "1.0.0-aday10", "1.0.0-aday2"):
             self.assertIn(parca, uyari)
         self.assertEqual(self.kos(self.giris, "surum").stdout, "1.0.0-aday2\n")
-
 
     def test_d10_kesintiler(self):
         # Önce gerçek işlem sırasını çıkar. Her başarılı adımın hemen ardından

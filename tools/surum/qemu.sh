@@ -12,13 +12,17 @@ gerekli() {
     }
 }
 
+dizine_gec() {
+    unset CDPATH
+    betik=$(realpath -- "$0")
+    cd -P -- "${betik%/*}"
+}
+
 [ "$#" -eq 1 ] || kullanim
-unset CDPATH
-betik=$(realpath -- "$0")
-cd -P -- "${betik%/*}"
-case "${1-}" in
+case "$1" in
   aarch64|arm64)
     gerekli qemu-system-aarch64 qemu-system-arm
+    dizine_gec
     exec qemu-system-aarch64 -accel tcg -M virt,gic-version=2 -cpu cortex-a72 \
       -m 512M -display none -monitor none -serial stdio -no-reboot -nic none \
       -kernel arm/kem_os.img -global virtio-mmio.force-legacy=false \
@@ -30,6 +34,7 @@ case "${1-}" in
         echo "OVMF bulunamadı, Ubuntu'da ovmf paketini kurun." >&2
         exit 1
     fi
+    dizine_gec
     exec qemu-system-x86_64 -accel tcg -M q35 -m 512M -vga std \
       -display none -monitor none -serial stdio -no-reboot -nic none \
       -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \

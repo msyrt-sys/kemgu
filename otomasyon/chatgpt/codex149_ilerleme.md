@@ -48,3 +48,12 @@ başka dalgaların masaüstü ve QEMU deneylerini de başlatıyor.
   Üst yol yasağını, iki Python yalıtımını ayrı ayrı ve argüman sayısı
   denetimini kaldırmak, sürüm karşılaştırmasını ters çevirmek birer
   kırmızı verdi. Seçici B ile aynı.
+
+## Ek denemeler · 05.07
+
+- Görevde ayrıca adlandırılmış ek havuz yok. Kopyanın ortasında kesinti ve
+  kullanıcı notu geri taşınırken kesinti geçti. Kesinti sırasında etkin
+  sürümün değiştirilmesi, kayıtsız hazır -y ağacı ve realpath de bulunmayan
+  PATH'te iki QEMU tanısı önce kırmızıydı. Bağ değişiminden önce eski ağacı
+  da doğruladım, hazır -y ağacını tanıdım ve araç yokluğunu önce denetledim.
+  A–C tekrarında 32/32, 10,7 sn.
