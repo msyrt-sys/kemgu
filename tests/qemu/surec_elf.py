@@ -71,7 +71,7 @@ KULLANICI_SEMBOLLERI = {
     "kdl_yaz_karakter", "kdl_yaz_tam",
     "kdl_yaz_bayt", "kdl_yazdir_hata", "kdl_dosya_var_mi", "kdl_ondalik_bicimle",
     "kdl_metin_icerir", "kdl_metin_kesirli", "kdl_metin_kesirli_gecerli", "kdl_kesirli_metin",
-    "kdl_metin_yer_degistir", "kdl_metin_tam", "kdl_metin_baslar",
+    "kdl_metin_yer_degistir", "kdl_metin_tam", "kdl_metin_tam_gecerli", "kdl_metin_baslar",
     "kdl_metin_birlestir", "kdl_tam_metin", "kdl_kod_metin",
     # [D-842] metin yerleşiklerinin bölge parametreli gövdesi (_b) ve --tahliye varyantı (_r)
     "kdl_metin_birlestir_b", "kdl_tam_metin_b", "kdl_kod_metin_b",
