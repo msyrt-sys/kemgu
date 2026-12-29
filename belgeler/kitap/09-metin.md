@@ -23,6 +23,19 @@ izmir
 Birleşen işaretler içeren bir yazıda tek görünür harf birden fazla kod noktası içerebilir.
 Türkçe dönüşümde `i` büyüyünce `İ`, `I` küçülünce `ı` olur.
 
+## İki karakteri karşılaştır
+
+`'a' != 'b'` doğrudur. `<` ise sayı ister. İki `karakter` değerini
+bu işleçle sıralayamazsın.
+
+<!-- ret T003 -->
+```kemgu
+işlev main() -> tam32 {
+    eğer 'a' < 'b' { ver 1; }
+    ver 0;
+}
+```
+
 ## Bir alanı kes
 
 <!-- kos cikis=0 -->

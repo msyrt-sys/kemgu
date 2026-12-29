@@ -28,6 +28,10 @@ panik yolu UART'a yazıp durur. Panik bir `sonuç` değeri üretmez.
 | Rastgelelik kaynağı | `os_rastgele: BCryptGenRandom basarisiz`, `os_rastgele: /dev/urandom acilamadi` veya `os_rastgele: /dev/urandom kisa okuma` |
 | Bölge tahliyesi | `tahliye: ` ardından `metin kopyalanamadi`, `dizi basligi kopyalanamadi`, `dizi tamponu kopyalanamadi`, `is listesi buyutulemedi` veya `yukseltme baslatilamadi` |
 
+Dosyaya `abc` yazdıktan hemen sonra panik olursa dosya boş kalabilir.
+Önce `dosya_yaz(f, "")` ile tamponu başarıyla boşaltırsan panikten sonra
+`abc` okunur. Bu güvence fiziksel diskte kalıcılığı kapsamaz.
+
 ## Standart kütüphane
 
 Sonucu dönüş tipine sığmayan ya da girdisi geçersiz olan stdlib işlevi de panikler

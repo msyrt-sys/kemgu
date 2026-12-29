@@ -46,8 +46,17 @@ tip = yol [ uyarlama ] | "boş" | "&" [ "değişken" ] tip | "*" tip
 `Dizi` uygulamasında ikinci tip ayrıştırma sırasında P318b verir.
 Adla başlayan tipte `::` ve `<` önce tipe bağlanır. Örneğin
 `(x olarak T) < y` yazımında ayraçlar karşılaştırmayı belirginleştirir.
-Özellikte
-noktalı virgül imzayı bitirir. Uygulamada gövde gerekir.
+Özellikte noktalı virgül imzayı bitirir. Uygulamada gövde gerekir.
+
+`değiştirgenler` yazılırsa ilk tip parametresi zorunludur.
+Parametresiz bildirim `işlev f()`, tek parametreli bildirim
+`işlev f<T>()` biçimindedir. `çeşit` üretiminde iki varyantın arasına
+virgül girer. Son virgül isteğe bağlıdır. Örneğin `çeşit C { A, B }`
+ve `çeşit C { A, B, }` aynı iki varyantı bildirir.
+
+Bugünkü ayrıştırıcı `işlev f<>()` ve `çeşit C { A B }` yazımlarını da
+kabul eder. Bu iki yazım yukarıdaki dilbilgisinin dışındadır.
+[Ret denetimi bekleniyor](KEMGU_Dil_Tanimi_1.0.md#bekleyen-kurallar).
 
 ## Blok ve desen
 
@@ -82,6 +91,11 @@ uyuşur. Mimari ve şablon her iki sırada da yazılabilir. Son şablonun
 içeriği boş olamaz. Şablon ve kısıtlar normal ya da ham metin olabilir.
 Çevrim sayısı ayrıştırıldığında negatif olmayan bir tam sayı olmalıdır.
 Desenin başındaki `_` tek başına jokerdir, yük veya alan almaz.
+
+Desende `::` ile süren yol bir adla başlar. `hiç` bir anahtar sözcüktür.
+Seçimlik için `hiç`, çeşidin varyantı için `C::V` yazılır.
+`hiç::V` dilbilgisine uymaz. Bugünkü ayrıştırıcı bu yazımı tip
+denetimine bırakır. Ayrıştırma sırasında ret bekleniyor.
 
 ## İfade
 

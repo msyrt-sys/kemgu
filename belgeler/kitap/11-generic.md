@@ -19,6 +19,9 @@ aynı tipe uymalıdır. `tam32` ve `dtam32` aynı genişliktedir ama işaretleri
 farklıdır. Bir yapı için alanların aynı olması da tek başına tip eşitliği sağlamaz.
 
 Eşitlik ve aritmetik işlemleri çağrıda somut tiple denetlenir.
+Örneğin `x + x` için `tam32` uygun bir tiptir. Sınırı olmayan `T`
+üzerinde ise `x.n = 3` veya `x.n + 1` yazamazsın. Alanı kullanmak
+için yapının tipini belirt.
 Yöntem çağırmak içinse `T` üzerinde uygun özellik sınırını bildir. `a == b` yazan
 gövde sayı, metin ve yük taşımayan çeşitle çağrılır. Yapıda, yüklü çeşitte
 ve dizide `==` olmadığı için aşağıdaki çağrı reddedilir. Yapının alanlarını
@@ -201,6 +204,9 @@ işlev main() -> tam32 {
 Sınırlı tipin kendisi başvuruysa yöntem çağrısı gerçek alıcıya ulaşır.
 Kapanış içinden çağırdığın yöntem de çevreleyen yöntemin alıcısını
 kullanır. Doğrudan çift başvuruda ise önce bir kat açman gerekir.
+`rr: &&S` için `(*rr).oku()` yaz. Açık tip verirken de aynı adımı
+uygula. Örneğin yöntemin bir tip parametresi varsa
+`(*rr).oku::<tam32>(1)` yazabilirsin.
 
 ### Tanıyı kendin gör
 

@@ -1,0 +1,13 @@
+karar	program	eski_rc	yeni_rc
+4	işlev main() -> tam32 { değişken n = 1; değişken f = || { n = n + 1; ver n; }; yazdir_tam(f()); ver 0; }	0	1
+5	işlev main() -> tam32 { değişken n = 2; eşleş n { 1 => {} } ver 0; }	0	1
+6	sabit A: tam32 = 1; işlev main() -> tam32 { değişken n = 2; eşleş n { A => {} _ => {} } ver 0; }	0	1
+7	işlev yaz(a: &değişken tam32, b: &değişken tam32) {} işlev main() -> tam32 { değişken x = 1; değişken y = 2; yaz(&değişken x, &değişken x); ver 0; }	0	1
+7-alan	yapı K { a: tam32; b: tam32; } işlev yaz(a: &değişken tam32, b: &değişken tam32) {} işlev main() -> tam32 { değişken k = K { a: 1, b: 2 }; yaz(&değişken k.a, &değişken k.a); ver 0; }	0	1
+7-indis	işlev yaz(a: &değişken tam32, b: &değişken tam32) {} işlev main() -> tam32 { değişken x = 1; değişken y = 2; değişken d: Dizi<&değişken tam32> = [&değişken x, &değişken y]; değişken i = 0; değişken j = 1; yaz(d[i], d[j]); ver 0; }	0	0
+9	// Alan yalnız bir defa okunur, taşıyıcı ayrıca tüketilir.\nyapı tekkez K { r: tekkez<tam32>; } işlev main() -> tam32 { değişken paket = K { r: tekkez_olustur(5) }; kullan(paket.r); ver 0; }	1	1
+11	işlev f<>() {} işlev main() -> tam32 { f(); ver 0; }	0	1
+12	çeşit C { A B } işlev main() -> tam32 { değişken x = C::A; ver 0; }	0	1
+13	çeşit C { V } işlev main() -> tam32 { değişken x = C::V; eşleş x { hiç::V => {} _ => {} } ver 0; }	1	1
+15	yapı S { n: tam32; } uygula S { işlev oku<T>(&kendin, x: T) -> tam32 { ver kendin.n; } } işlev al(rr: &&S) -> tam32 { ver rr.oku::<tam32>(1); } işlev main() -> tam32 { ver 0; }	1	1
+15-yalın	yapı S { n: tam32; } uygula S { işlev oku(&kendin) -> tam32 { ver kendin.n; } } işlev al(rr: &&S) -> tam32 { ver rr.oku(); } işlev main() -> tam32 { ver 0; }	1	1

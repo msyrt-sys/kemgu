@@ -7,14 +7,14 @@ dilbilgisini, TIP türleri, MOD adları ve modülleri, BEL belleği,
 ES eşzamanlılık ve zaman kısıtlarını, CAL çalışma zamanını, YER
 yerleşikleri gösterir.
 
-Her kuralın altında önce çalışan program ve çıktısı, sonra reddedilen
+Her DT kuralının altında önce çalışan program ve çıktısı, sonra reddedilen
 program bulunur. Tanı satırı örneğin ilk satırından başlayarak sayılır.
 Boş çıktı bloğu sessiz sonlanma demektir.
 
 [Sözcükler](#dt-soz-001) · [Sözdizimi](#dt-sozdizim-001) ·
 [Tipler](#dt-tip-001) · [Modüller](#dt-mod-001) · [Bellek](#dt-bel-001) ·
 [Eşzamanlılık](#dt-es-001) · [Çalışma zamanı](#dt-cal-001) ·
-[Yerleşikler](#dt-yer-001) · [Açık kararlar](#kararlar)
+[Yerleşikler](#dt-yer-001) · [Bekleyen kurallar](#bekleyen-kurallar) · [Açık kararlar](#kararlar)
 
 [Terimler, kural dizini ve kitap bağlantıları](dizin.md) · [Uyumluluk taslağı](#uyumluluk)
 
@@ -76,6 +76,14 @@ işlev main() -> tam32 {
     ver 1 @ 2;
 }
 ```
+
+<a id="ayrilmis-adlar"></a>
+
+#### Ayrılmış adlar
+
+[46 anahtar sözcük](anahtar.md) vardır. Örneğin `genel` bir bildirimde
+görünürlüğü belirtir. Değişken adı olarak `genel` reddedilir (P046),
+`geneli` kabul edilir.
 
 <a id="dt-soz-002"></a>
 
@@ -238,6 +246,24 @@ işlev main() -> tam32 {
     ver 0;
 }
 ```
+
+<a id="atama-etkisi"></a>
+
+#### Atama hangi değeri değiştirir?
+
+Sayı parametresine atama çağırandaki sayıyı değiştirmez. `eşleş`
+kolunda sayısal yüke, `için` döngüsünde sayısal öğeye bir ad verilebilir.
+Bu ada atama yalnız yerel kopyayı değiştirir.
+`d[i].n = 8` yazılabilir dizideki öğenin alanını değiştirir.
+Aynı dinamik diziyi paylaşan adlar yeni değeri görür.
+Salt okunur başvuruyla bu alana yazılamaz (T022).
+`&d[i].n` ise o anda alınmış kopyayı gösterir.
+
+`Dizi<tam32>` parametresinde `d[0] = 2` çağıranın da gördüğü öğeye yazar.
+Ardından `d = [3]` yazılırsa yalnız işlevdeki ad yeni diziye bağlanır.
+Çağıran ilk dizide 2 okur.
+
+[Çalışan örnek](../kitap/02-akis.md) bu dört atamadan sonra kaynağı yeniden okur.
 
 <a id="dt-sozdizim-002"></a>
 
@@ -602,6 +628,15 @@ yapı S { n: tam32; }
 uygula S { işlev topla(x: tam32, kendin) -> tam32 { ver x; } }
 ```
 
+<a id="cift-alici"></a>
+
+#### Çift başvuruda tanı
+
+`rr: &&S` için `rr.oku()` T007 verir. Açık tip argümanı taşıyan
+`rr.oku::<tam32>(1)` örneğinde bugünkü tanı T044 olur.
+[İki biçimde de T007 bekleniyor](#bekleyen-kurallar).
+Önce bir kat açın ve yöntemi `(*rr).oku::<tam32>(1)` ile çağırın.
+
 <a id="dt-tip-007"></a>
 
 ### DT-TIP-007 Kapalı tipler ve eşleşme
@@ -645,6 +680,17 @@ işlev al(x: sonuç<tam32, metin>) -> tam32 {
     eşleş x { tamam(n) => { ver n; } }
 }
 ```
+
+<a id="yuk-tipi"></a>
+
+#### Yükün tipi bilinmiyorsa
+
+`tamam(42)` başarı tipini verir. Hata kolunda `e + 1` hesaplanacaksa
+hata tipi de bilinmelidir. Bağlam bunu vermiyorsa T014 gelir.
+`eşleş` öncesinde `değişken r: sonuç<tam32, tam32> = tamam(42);` yazın.
+`hata(_)` ile kullanılmadan bırakılan yük için bu bilgi gerekmez.
+`&hiç` için de başvurunun tipini belirtin. Örneğin
+`değişken p: &seçimlik<tam32> = &hiç;` yeterlidir.
 
 <a id="dt-tip-008"></a>
 
@@ -977,6 +1023,15 @@ yapı Dugum { n: tam32; sonraki: seçimlik<Dugum>; }
 işlev main() -> tam32 { ver 0; }
 ```
 
+<a id="buyuyen-tip"></a>
+
+#### Her adımda büyüyen tip
+
+Boyun sonlu olması tek başına yetmez. `K<T>` yalnız `Dizi<T>` taşısın.
+`A<T>` içinde `K<A<T>>` alanı aynı tipe geri döner.
+`K<A<seçimlik<T>>>` alanı ise her adımda bir `seçimlik` daha ekler.
+Sonsuz sayıda farklı tip gerektiren bu tanım T050 ile reddedilir.
+
 <a id="dt-tip-013"></a>
 
 ### DT-TIP-013 Eşitlik ve generic işlem
@@ -1044,6 +1099,19 @@ işlev main() -> tam32 {
 işlev yarisi<T>(x: T) -> T { ver x / 2; }
 işlev main() -> tam32 { yazdir_metin(yarisi("a")); ver 0; }
 ```
+
+<a id="alan-ve-islem"></a>
+
+#### Alan erişimi ve sayı işlemi
+
+Sınırı olmayan `T` için `x.n = 3` ve `x.n + 1` geçersizdir (T007).
+Çağrıda verilen yapının `n` alanı olması bunu değiştirmez.
+Alan için somut yapı tipini yazın. Doğrudan `x + x` işleminin
+geçerliliği ise çağrıda belirlenir. `tam32` kabul edilir,
+yapı tipi T003 alır.
+
+`karakter` değerlerinde `==` ve `!=` kullanılabilir.
+`'a' < 'b'` bir sayı karşılaştırması istediğinden T003 alır.
 
 ## Adlar ve modüller
 
@@ -1303,6 +1371,16 @@ işlev ilk(d: Dizi<tam32>) -> &tam32 {
 }
 ```
 
+<a id="saklama-olasiligi"></a>
+
+#### Alıcı yerel adresi saklayabiliyorsa
+
+Özellik sınırı üzerinden çağrılan yönteme yerel bir adres verilirse
+denetim alıcının tipini de hesaba katar. Örneğin alıcıda
+`Dizi<&tam32>` alanı varsa yöntem yalnız `*x` okusa bile G006 gelebilir.
+[Aynı çağrı](../../tests/kural169/ornek/temkin.kem) alan
+`Dizi<tam32>` olduğunda geçer.
+
 <a id="dt-bel-002"></a>
 
 ### DT-BEL-002 Tek kullanımlık değerler
@@ -1343,6 +1421,14 @@ işlev main() -> tam32 {
     ver 0;
 }
 ```
+
+<a id="yapi-tuketimi"></a>
+
+#### Alanı kullandıktan sonra
+
+`kullan(paket.r)` lineer alanı tüketir. Yapının kendisi hâlâ
+`paket` adına bağlıdır. Bütün yapıyı da tüketin. Örneğin
+`imha(paket);` çağrısını atlamak L001 verir.
 
 <a id="dt-bel-003"></a>
 
@@ -1395,6 +1481,14 @@ işlev main() -> tam32 {
 }
 ```
 
+<a id="izin-araligi"></a>
+
+#### İzin değeri
+
+Sabit izin değeri 0…65535 aralığındadır. İki uç da geçerlidir.
+`yetki_olustur(3, -1)` ve `yetki_olustur(3, 65536)` CP004 verir.
+Bu aralık, alt yetkinin üstte bulunmayan bitleri almasına izin vermez.
+
 <a id="dt-bel-004"></a>
 
 ### DT-BEL-004 Güvensiz işlemler ve küresel durum
@@ -1435,6 +1529,15 @@ küresel değişken ad: metin = "a";
 küresel değişken sayac: tam32 = 2;
 işlev main() -> tam32 { ver sayac; }
 ```
+
+<a id="tahliye-adresi"></a>
+
+#### Tahliyede ham adres
+
+Tahliye canlı veriyi başka bir bölgeye taşıyabilir. Eski ham adres
+bu sırada geçersiz kalabilir. Programcı taşıma sonrasında eski adresi
+kullanmamalı, adresi yaşayan değerden yeniden almalıdır.
+`güvensiz` bloğunun kabul edilmesi adresin geçerli kaldığını göstermez.
 
 <a id="dt-bel-005"></a>
 
@@ -1616,6 +1719,16 @@ işlev main() -> tam32 {
     ver 0;
 }
 ```
+
+<a id="gizli-secim"></a>
+
+#### Gizli değere bağlı seçim
+
+`ve` ya da `veya` işleminin sol yanı gizliyken sağ yanda okunması
+paniğe yol açabilecek bir sabit kullanılamaz (CT001). Örneğin
+`sabit K: tam32 = 1 / 0;` böyle bir sabittir.
+Gizli yükü `değer(42)` gibi sabit bir desenle sınamak da CT001 verir.
+Yükü bir ada bağlamak, içindeki gizli sayıyı sınamaz.
 
 <a id="dt-es-003"></a>
 
@@ -1818,6 +1931,15 @@ işlev main() -> tam32 {
 }
 ```
 
+<a id="panik-dosya"></a>
+
+#### Panik sırasında dosya
+
+Konakta [panik](panik.md) standart çıktıyı boşaltır. Açık bir dosyada
+yalnız önceden başarıyla boşaltılmış veriye güvenilebilir.
+`dosya_yaz(f, "")` dosya tamponunu boşaltır. Bu işlem verinin
+fiziksel diskte kalıcılığını garanti etmez.
+
 ## Yerleşikler ve tanılar
 
 <a id="dt-yer-001"></a>
@@ -1944,6 +2066,23 @@ yapı DosyaTutamacı { a: tam32; }
 işlev main() -> tam32 { ver 0; }
 ```
 
+<a id="bekleyen-kurallar"></a>
+
+## Onaylanan ve uygulaması beklenen kurallar
+
+Bu bölüm sonraki denetimi tarif eder. Bugünkü derleyicinin kabul ettiği
+yazımlar ve [taşıma örnekleri](../Surum_Notlari_1.0.md) ayrı gösterilir.
+
+| İlgili kural | Beklenen değişiklik |
+|---|---|
+| [Kapanış](#dt-tip-005) | Değerle yakalanan sayıya kapanış içinde yeniden atama reddedilecek. Yeni sayıyı sonuç olarak döndürün. |
+| [Eşleşme](#dt-tip-007) | Tamsayıda kalan her değeri kapsayan bir kol gerekecek. Örneğin son kola `_ => {}` yazın. |
+| [Desen](#dt-tip-007) | Görünür bir sabitin adı desen bağı olarak reddedilecek. Sayıyı sınamak için değerini, bağlamak için başka bir ad yazın. |
+| [Başvuru](#dt-bel-001) | Aynı çağrıda aynı yere iki değiştirilebilir başvuru verildiği yazımdan açıksa çağrı reddedilecek. Ayrı alanlar serbest. Değişken indislerden eşitlik çıkarılmayacak. Bu karar `&değişken d[i]` yasağını kaldırmaz. |
+| [Lineer yapı](#dt-bel-002) | Alanı tüketmek bütünü tüketmez. Bu kural bugün de geçerli. L001 iletisi tüketilmeyen bağın adını da söyleyecek. |
+| [Bildirim ve desen](gramer.md) | Ayrıştırıcı boş tip parametresi listesini, aralarında virgül olmayan varyantları ve `hiç::V` desenini reddedecek. |
+| [Yöntem alıcısı](#dt-tip-006) | `&&S` üzerinde doğrudan çağrı açık tip argümanıyla da T007 verecek. Bugün yalın çağrı T007 verirken açık tipli örnek T044 veriyor. |
+
 <a id="kararlar"></a>
 
 ## Açık dil kararları
@@ -1977,7 +2116,11 @@ Bu taslak dil sahibinin onayını bekler.
 
 ## Örnekleri yeniden çalıştırma
 
-Depo kökünde `make calistir_dil_tanimi` çalıştırılır. Her örnek ayrı
+[Karar dizinindeki](../../docs/drivers/codex171_kararlar.tsv) örnekleri ve
+[sürüm notundaki](../Surum_Notlari_1.0.md) taşıma önerilerini denemek için
+`make -f Makefile -f tests/drivers/mk/171-kural.mk calistir_kural171` çalıştırın.
+
+DT örnekleri için depo kökünde `make calistir_dil_tanimi` çalıştırılır. Her örnek ayrı
 bir geçici dizinde denenir. Olumlu örnekler tip denetiminden geçer,
 LLVM çıktısı Clang ile bağlanır ve program çalıştırılır. Çıktı ile
 çıkış kodu birlikte karşılaştırılır. Olumsuz örneklerde insanın

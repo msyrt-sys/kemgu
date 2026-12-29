@@ -96,6 +96,9 @@ işlev main() -> tam32 {
 
 Burada `duzelt(8)` dışarıdaki 3 değerini ekledi. Kapanış,
 oluşturulduğu yerdeki bir değeri kullanabilen işlevdir.
+`ek` sayısı kapanış kurulurken kopyalanır. Hesabın sonucunu döndür.
+Yakalanan sayıya yeniden atama [bekleyen kurallarda](../dil/KEMGU_Dil_Tanimi_1.0.md#bekleyen-kurallar)
+reddedilecek.
 
 ## Bütün durumları ele al
 
@@ -117,6 +120,12 @@ işlev main() -> tam32 { ver 0; }
 İkinci dal olarak `Durum::Durdu => { ver 0; }` ekleyip yeniden
 denetle. İki durum da karşılanınca eksik dal hatası kalkar.
 
+Tamsayıda son bir `_` kolu yaz. Bugün bir sayı hiçbir kola uymazsa
+program sonraki deyime geçer. Kalan değerleri karşılayan bir kol
+[zorunlu olacak](../Surum_Notlari_1.0.md#onaylanan-ama-henüz-uygulanmayan-denetimler).
+Örneğin iki dışında her sayıda 0 yazmak için
+`eşleş n { 2 => { yazdir_tam(2); } _ => { yazdir_tam(0); } }` kullan.
+
 ## Öncelik ve atama
 
 <!-- kos cikis=0 -->
@@ -135,6 +144,54 @@ işlev main() -> tam32 {
 Çarpma önce yapılır. İki çıkarma soldan sağa gruplanır. Atama yeni
 değeri yazılabilir bir yere koyar. Artırma için `kalan = kalan + 1;`
 yaz. `+=` bir atama biçimi değildir.
+
+## Atamadan sonra kaynağı oku
+
+Her sayı çiftinde önce değişen adı, sonra kaynağı oku. İşlevin sayı
+parametresi, `eşleş` kolunun açtığı sayı ve `için` döngüsünün öğesi
+birer kopyadır. Son çiftte `a` ile `b` aynı diziyi gösterir.
+`a[0].n` alanına yazınca iki adla da 8 okursun.
+
+<!-- kos cikis=0 -->
+```kemgu
+yapı K { n: tam32; }
+
+işlev değiştir(x: tam32) {
+    x = 2;
+    yazdir_tam(x);
+}
+
+işlev main() -> tam32 {
+    değişken x = 1;
+    değiştir(x);
+    yazdir_tam(x);
+
+    değişken o = değer(3);
+    eşleş o { değer(n) => { n = 4; yazdir_tam(n); } hiç => { ver 1; } }
+    eşleş o { değer(n) => { yazdir_tam(n); } hiç => { ver 1; } }
+
+    değişken d: Dizi<tam32> = [5];
+    için i: d { i = 6; yazdir_tam(i); }
+    yazdir_tam(d[0]);
+
+    değişken a: Dizi<K> = [K { n: 7 }];
+    değişken b = a;
+    a[0].n = 8;
+    yazdir_tam(a[0].n);
+    yazdir_tam(b[0].n);
+    ver 0;
+}
+```
+```cikti
+2
+1
+4
+3
+6
+5
+8
+8
+```
 
 ## Kalanı sına
 

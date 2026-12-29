@@ -1,0 +1,21 @@
+karar	durum	tanım çapası	denetlenen ifade	başvuru
+1	güncel	atama-etkisi	Bu ada atama yalnız yerel kopyayı değiştirir.	belgeler/kitap/02-akis.md
+2	güncel	alan-ve-islem	Sınırı olmayan `T` için `x.n = 3` ve `x.n + 1` geçersizdir (T007).	belgeler/kitap/11-generic.md
+3	güncel	alan-ve-islem	`'a' < 'b'` bir sayı karşılaştırması istediğinden T003 alır.	belgeler/kitap/09-metin.md
+4	bekleyen	bekleyen-kurallar	Değerle yakalanan sayıya kapanış içinde yeniden atama reddedilecek.	belgeler/kitap/02-akis.md
+5	bekleyen	bekleyen-kurallar	Tamsayıda kalan her değeri kapsayan bir kol gerekecek.	belgeler/kitap/02-akis.md
+6	bekleyen	bekleyen-kurallar	Görünür bir sabitin adı desen bağı olarak reddedilecek.	belgeler/kitap/03-veri.md
+7	bekleyen	bekleyen-kurallar	Ayrı alanlar serbest. Değişken indislerden eşitlik çıkarılmayacak.	belgeler/kitap/04-bellek.md
+8	güncel	tahliye-adresi	Eski ham adres bu sırada geçersiz kalabilir.	belgeler/kitap/04-bellek.md
+9	bekleyen	bekleyen-kurallar	L001 iletisi tüketilmeyen bağın adını da söyleyecek.	belgeler/kitap/05-tekkez.md
+10	güncel	panik-dosya	Bu işlem verinin fiziksel diskte kalıcılığını garanti etmez.	belgeler/dil/panik.md
+11	bekleyen	bekleyen-kurallar	Ayrıştırıcı boş tip parametresi listesini	belgeler/dil/gramer.md
+12	bekleyen	bekleyen-kurallar	aralarında virgül olmayan varyantları	belgeler/dil/gramer.md
+13	bekleyen	bekleyen-kurallar	`hiç::V` desenini reddedecek.	belgeler/dil/gramer.md
+14	güncel	ayrilmis-adlar	[46 anahtar sözcük](anahtar.md) vardır.	belgeler/kitap/01-baslangic.md
+15	bekleyen	bekleyen-kurallar	`&&S` üzerinde doğrudan çağrı açık tip argümanıyla da T007 verecek.	belgeler/kitap/11-generic.md
+16	güncel	saklama-olasiligi	yöntem yalnız `*x` okusa bile G006 gelebilir.	belgeler/kitap/11-generic.md
+17	güncel	buyuyen-tip	Sonsuz sayıda farklı tip gerektiren bu tanım T050 ile reddedilir.	belgeler/kitap/03-veri.md
+18	güncel	yuk-tipi	hata tipi de bilinmelidir.	belgeler/kitap/03-veri.md
+19	güncel	izin-araligi	Sabit izin değeri 0…65535 aralığındadır.	belgeler/kitap/08-yetki.md
+20	güncel	gizli-secim	Gizli yükü `değer(42)` gibi sabit bir desenle sınamak da CT001 verir.	belgeler/kitap/08-yetki.md
