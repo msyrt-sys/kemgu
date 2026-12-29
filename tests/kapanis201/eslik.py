@@ -7,10 +7,10 @@ import subprocess as sp
 import sys
 import tempfile
 
-from olc import oku, sinirla, tanim, yaz
+from olc import sinirla, tanim, yaz
 
 DIZIN = Path(__file__).resolve().parent
-KAYNAK = DIZIN/"deney.kem"
+KAYNAK = DIZIN/"deney.kem.in"
 PANIK = {
     -1: (b"", "sifira bolme"),
     -2: (b"820", "sifira bolme"),
@@ -56,10 +56,10 @@ def dogrula(exe):
 def bozmalar(d, ir):
     # İki tarafı birlikte değiştirmemek için yalnız KEMGU IR'ını boz.
     for ad, a, b, fark in [
-        ("lambda_0", ", 31", ", 30", "katla"),
+        ("lambda_0", ", 31", ", 30", "dar"),
         ("lambda_1", ", 31", ", 32", "katla"),
         ("lambda_2", ", 5", ", 4", "suz"),
-        ("lambda_3", ", 1", ", 2", "harita"),
+        ("lambda_3", ", 1", ", 2", "bayt"),
         ("lambda_4", "add i32", "sub i32", "sira"),
         ("lambda_5", ", 5", ", 4", "dur"),
         ("sec201$tek.lambda_2", "icmp slt i64", "icmp sle i64", "kapı"),

@@ -38,3 +38,13 @@ ikilisine ayrı ayrı 100000 girdi verildi. İlk iki panikte sıfıra bölme,
 Yazdıran kapanışın izi tam `820`. ASan ve UBSan birlikte geçti.
 Kısaltma ve veri adresini değiştirme örnekleri ABI'den, büyütme ve sıradaki
 öğeyi değiştirme KEMGU'dan. Altı yanlış değer ve bir yanlış kapı yakalandı.
+
+## 5. Kısa kapı ve bozma
+
+02.18 · `make -j2 -f Makefile -f tests/drivers/Makefile.drivers calistir_kapanis201`
+11,04 sn. 14 komut tavanı, yedi SIMD okuması, on çağrı biçimi, iki
+çıplak hedef, 100000 girdi, 1/2 baytlık göze, üç panik ve yedi bozma geçti.
+`boz201.py` ayrıca dokuz geçici derleyiciyle seçim değişimini gösterdi.
+Bağımsız C karşılaştırmasının kaynağı şablona taşındı. Kök grafiğin
+doğrudan okuduğu yeni cg örneği tabanda ve yeni derleyicide 42 verdi.
+`test_secili` yine tam takımı seçti.

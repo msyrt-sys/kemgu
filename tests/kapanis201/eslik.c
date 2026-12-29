@@ -60,6 +60,25 @@ int main(int argc, char **argv) {
         if(adet==-2) return panik201(b,girdi);
         return gez201(b,girdi,(Is){degistir,NULL});
     }
+    // 1 ve 2 baytlık çalışma zamanı gözeleri genişlik kapısını düşürür.
+    // Dar çıkışta 255 + 1 yalnız bir bayta yazılırken sıfıra sarar.
+    for(int en=1;en<=2;en++) {
+        KdlBolge *b=kdl_bolge_olustur();
+        D *d=kdl_dizi_olustur(b,en), *c=kdl_dizi_olustur(b,en);
+        kdl_dizi_ekle_tam(b,d,255);
+        kdl_dizi_ekle_tam(b,d,3);
+        kdl_dizi_kapasite_ayarla(b,c,2);
+        if(sol201(b,d)!=255*31+3 || harita201(b,d,c)!=2 || c->n!=2)
+            return hata("dar",en);
+        if(en==1) {
+            uint8_t *v=(uint8_t *)c->v;
+            if(v[0]!=0 || v[1]!=4) return hata("bayt",en);
+        } else {
+            uint16_t *v=(uint16_t *)c->v;
+            if(v[0]!=256 || v[1]!=4) return hata("dar",en);
+        }
+        kdl_bolge_serbest(b);
+    }
     for (int t=0;t<adet;t++) {
         KdlBolge *b=kdl_bolge_olustur();
         int n=sec()%98, ilk=sec()%5, j=0, dur=n;
