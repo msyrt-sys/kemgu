@@ -192,12 +192,20 @@ işlev uefi_apic_kur(b: UefiBilgi) -> sonuç<mantıksal,metin> {
   // Geciken IRQ tesliminde duvar zamanını kanal 2'den düzelt.
   eğer en_iyi>0 ve en_iyi<=100000 {
    tsc_ms=en_iyi*1000;
-   periyot=(fark*(tsc_ms*10))/tsc_farki;
-   kap_dok("APIC_REF",tsc_farki,tsc_ms,periyot);
   }
   güvensiz {
    kap_tsc_ms=tsc_ms;
    eğer kap_tsc_ms>=1000 { bm_cevrim_us=kap_tsc_ms/1000; }
+  }
+  // PIT yedek saatini hazırla, ardından son TSC ölçeğiyle
+  // BSP ve AP için tek bir LAPIC periyodu kur.
+  uefi_hpet_kalibre();
+  güvensiz {
+   eğer kap_hpet_fs!=0 veya (en_iyi>0 ve en_iyi<=100000) {
+    tsc_ms=kap_tsc_ms;
+    periyot=(fark*(tsc_ms*10))/tsc_farki;
+    kap_dok("APIC_REF",tsc_farki,tsc_ms,periyot);
+   }
   }
   eğer periyot < 100 veya periyot > 2147483647 { ver hata("LAPIC kalibrasyon araligi"); }
   eşleş kap_yol_kur(m,0,32,id,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }

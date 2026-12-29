@@ -126,6 +126,12 @@ def http():
     dene("http", kod + model[:model.index("işlev main()")] + oku(DIZIN / "http.kem.in"))
 
 
+def hpet():
+    apic = oku(X86 / "kem_apic_hw.kem")
+    kod = kes(apic, "  değişken periyot: tam64 = (fark", "  eğer periyot < 100")
+    dene("hpet", oku(DIZIN / "hpet.kem.in") + kod + "  ver periyot;\n}\n")
+
+
 if __name__ == "__main__":
     x86()
     soket()
@@ -137,3 +143,4 @@ if __name__ == "__main__":
     dar()
     uyari()
     http()
+    hpet()

@@ -62,3 +62,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - Başlıkla son alanlara ortak 64 alan ve 8192 bayt sınırı, HTTP alanında HTAB kabulü. Kodlama ve gövde boyunu değiştiren son alanlar yine yasak. Eski ve geri alınmış akış 82, 85, 86. ARM'deki belgeli 1024 sınırı ve 1025 reddini isteyen hız testi korundu.
 - Seçici tam takım. `calistir_onarim181` ve `http_test.kem` geçti.
+
+## 4i. Disk E-1 · 20.20
+
+- PIT 1,8 ve HPET 2 GHz modelinde AP açılışı öncesi LAPIC periyodu 90000 yerine 100000. HPET yokken 90000 korunuyor. Önce ve geri almada 91. APIC_REF artık son ölçeği raporluyor.
+- Seçici tam takım. `calistir_onarim181 calistir_hiz174` 4 sn, örtüşme modeli yine 48020 µs.
