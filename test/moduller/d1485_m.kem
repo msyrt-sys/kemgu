@@ -1,0 +1,3 @@
+// [D-1485] Modüldeki generic işlev yerelinin adresini sınırlı alıcıya verir.
+özellik Ref { işlev al(&kendin, x: &tam32) -> tam32; }
+genel işlev yerel<Q: Ref>(q: &Q) -> tam32 { değişken n: tam32 = 41; ver q.al(&n); }

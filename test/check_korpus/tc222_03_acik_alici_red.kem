@@ -1,0 +1,23 @@
+// [D-1483, D-1484] Salt okunur yol `*` ile yazılabilir olmaz (T022); yerelin yönteminden dönen başvuru yine kaçamaz (G006).
+yapı S { a: tam32; b: tam32; }
+yapı K { x: tam64; s: S; r: &değişken S; }
+yapı G<T> { x: tam64; v: T; }
+uygula S {
+    işlev al(&kendin) -> &tam32 { ver &kendin.a; }
+    işlev ben(&kendin) -> &S { ver kendin; }
+    işlev deg(kendin) -> tam32 { ver kendin.a; }
+    işlev artir(&değişken kendin) -> tam32 { kendin.a = kendin.a + 1; ver kendin.a; }
+}
+
+yapı L { r: &S; }
+işlev y1(r: &S) { (*r).artir(); }
+işlev y2(r: &S) { değişken q = &değişken (*r).a; }
+işlev y3(l: L) { (*l.r).artir(); }
+işlev y4(l: &değişken L) { değişken q = &değişken (*(*l).r).a; }
+işlev y5(d: Dizi<S>) { değişken q = &değişken (*(&d[0])).a; }
+işlev k1() -> &tam32 { değişken s: S = S { a: 1, b: 2 }; değişken p = &s; ver p.al(); }
+işlev k2() -> &tam32 { değişken s: S = S { a: 1, b: 2 }; değişken p = &s; ver (*p).al(); }
+işlev k3(s: S) -> &tam32 { ver s.al(); }
+işlev k4(k: K) -> &tam32 { ver k.s.al(); }
+işlev k5(d: Dizi<&tam32>) { değişken s: S = S { a: 1, b: 2 }; değişken p = &s; dizi_ekle(d, p.al()); }
+işlev k6(d: Dizi<S>) -> &tam32 { için e: d { ver e.al(); } ver d[0].al(); }

@@ -1231,6 +1231,7 @@ Lineer olmayan çeşit, `seçimlik` ve `sonuç` değerlerinde yapı yükü kopya
 Dinamik dizi atamada, yapı alanında ve bu yüklerde öğeleri ve boyu paylaşır.
 Bir metin değişkenine yeni değer atamak eski metni değiştirmez.
 Kapanışın döndürdüğü kaba konan başvuru, kapanışın yakaladığı kaba konmuş sayılır (G006).
+Kapanışının `T` taşıyan parametresini dışarıdaki kaba koyan işlevde `T`ye başvuru ya da kapanış bağlayan çağrı G006 alır.
 
 <!-- kos cikis=0 -->
 ```kemgu

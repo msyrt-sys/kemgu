@@ -219,8 +219,8 @@
 4/g4_d1244_oz_metot.kem	ret	T030:13	
 4/g4_d1244_ozellik_ust.kem	kabul	42	
 4/g4_d1244_uyg_iki.kem	ret	T030:15	
-4/g4_d1244_valid2.kem	acik	kabul 42	G289
-4/g4_d1244_valid.kem	acik	kabul 42	G289
+4/g4_d1244_valid2.kem	kabul	42	
+4/g4_d1244_valid.kem	kabul	42	
 4/g4_d1244_x_def_bad.kem	ret	T001:3	
 4/g4_d1244_xmod_bad.kem	ret	T030:7	
 4/g4_d1244_xmod_multi_bad.kem	ret	T030:7	
@@ -390,10 +390,10 @@
 6/t19_cagir_alici_kacis.kem	ret	G006:25,G006:26,G006:27,G006:28	
 6/t20_kapanis_ve_dongu_gecerli.kem	acik	kabul 42	G324
 6/t21_golge_kap_kacis.kem	ret	G006:14	
-6/t22_somut_uygula_kapanis.kem	acik	kabul 42	G324
+6/t22_somut_uygula_kapanis.kem	kabul	42	
 6/t23_golge_kendin_kacis.kem	ret	G006:13	
-6/t24_mxa_jok_kanit.kem	acik	kabul 42	G324
-6/t25_t24_kontrol.kem	acik	kabul 42	G324
+6/t24_mxa_jok_kanit.kem	kabul	42	
+6/t25_t24_kontrol.kem	kabul	42	
 7/t02_gonderen_l002.kem	ret	L002:28	
 7/t03_cok_param_g006.kem	kabul	0	
 7/t04_cok_param_l002.kem	kabul	0	
