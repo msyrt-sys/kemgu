@@ -1,0 +1,95 @@
+kullan ornekler::orta145::ortak::*;
+kullan ornekler::orta145::rota::harita::*;
+kullan ornekler::orta145::rota::kuyruk::*;
+
+// Dijkstra. Eşit bedelle ulaşılan yollar için ilk öncülü koru.
+// Pozitif ağırlık sayesinde tüm öncüller hedeften önce kesinleşir.
+genel işlev ara(h: Harita, önceki: Dizi<tam32>, sayı: Dizi<tam32>) -> tam32 {
+    değişken n = dizi_boyut(h.simge);
+    değişken q = Kuyruk {
+        düğüm: doldur(n, 0),
+        yer: doldur(n, -1),
+        boy: [0],
+        bedel: doldur(n, 1000000)
+    };
+    değişken baş = h.uç[0];
+    değişken son = h.uç[1];
+    dizi_yaz(sayı, baş, 1);
+    güncelle(q, baş, 0);
+    iken q.boy[0] > 0 {
+        değişken a = çıkar(q);
+        eğer a == son {
+            ver q.bedel[a];
+        }
+        değişken yön = 0;
+        iken yön < 4 {
+            değişken b = komşu(h, a, yön);
+            eğer b >= 0 ve q.yer[b] != -2 {
+                değişken yeni = q.bedel[a] + ücret(h, b);
+                eğer yeni < q.bedel[b] {
+                    dizi_yaz(önceki, b, a);
+                    dizi_yaz(sayı, b, sayı[a]);
+                    güncelle(q, b, yeni);
+                } değilse {
+                    eğer yeni == q.bedel[b] {
+                        değişken adet = (sayı[b] + sayı[a]) % 1000000007;
+                        dizi_yaz(sayı, b, adet);
+                    }
+                }
+            }
+            yön = yön + 1;
+        }
+    }
+    ver -1;
+}
+
+// Öncül zincirini tersine çevir, ardından kesintisiz adımları birleştir.
+genel işlev izle(h: Harita, önceki: Dizi<tam32>, iz: Dizi<tam32>) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = dizi_olustur(0);
+    değişken i = h.uç[1];
+    iken i != h.uç[0] {
+        dizi_ekle(d, i);
+        dizi_yaz(iz, i, 1);
+        i = önceki[i];
+    }
+    dizi_ekle(d, i);
+    ver d;
+}
+
+genel işlev tarif(h: Harita, yol: Dizi<tam32>) -> metin {
+    değişken d = birikim();
+    değişken i = dizi_boyut(yol) - 1;
+    değişken son = "";
+    değişken adet = 0;
+    iken i > 0 {
+        değişken ad = işaret(h, yol[i], yol[i - 1]);
+        eğer ad != son {
+            eğer adet > 0 {
+                dizi_ekle(d, metin_birlestir(son, ondalık(adet)));
+            }
+            son = ad;
+            adet = 0;
+        }
+        adet = adet + 1;
+        i = i - 1;
+    }
+    dizi_ekle(d, metin_birlestir(son, ondalık(adet)));
+    ver birleştir(d, " ");
+}
+
+genel işlev çiz(h: Harita, iz: Dizi<tam32>) -> metin {
+    değişken d = birikim();
+    değişken i = 0;
+    iken i < dizi_boyut(h.simge) {
+        eğer i > 0 ve i % h.en == 0 {
+            dizi_ekle(d, kod_metin(10));
+        }
+        eğer iz[i] == 1 ve i != h.uç[1] {
+            dizi_ekle(d, "*");
+        } değilse {
+            dizi_ekle(d, kod_metin(h.simge[i]));
+        }
+        i = i + 1;
+    }
+    ver birleştir(d, "");
+}
