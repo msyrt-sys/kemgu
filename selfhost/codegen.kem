@@ -842,7 +842,7 @@ yapı Ayr {
     ly_dis: Dizi<metin>;     // başka dosyadan gelen lineer yapılar
     ly_ad: Dizi<metin>;      // D-314: `yapı tekkez K` — lineer yapı adları
     bk_pos: Dizi<tam32>; bk_alt: Dizi<tam32>; bk_yig: Dizi<tam32>; bk_yn: tam32; bk_en: tam32;   // [D-1341] `bk_islev_temiz` çevrim yığını
-    ea_bel: Bel; ea_cag: tam32; rho_bel: Bel; rho_cag: tam32; tek_bel: Bel; kt_ad: Dizi<metin>; kt_kok: Dizi<tam32>;   // [D-1338] kanıt bellekleri (`ea_param_tutmuyor`, `rho_ihlal_tara`, `tip_eksik_mi`, `kanal_takma_hapsedilmis`)
+    ea_bel: Bel; ea_cag: tam32; rho_bel: Bel; rho_cag: tam32; rho_kip: tam32; rho_dar: mantıksal; tek_bel: Bel; kt_ad: Dizi<metin>; kt_kok: Dizi<tam32>;   // [D-1338] kanıt bellekleri (`ea_param_tutmuyor`, `rho_ihlal_tara`, `tip_eksik_mi`, `kanal_takma_hapsedilmis`)
     sbu_d: tam32; sbu_n: tam32; sbu_i: Dizi<tam32>; sbu_v: Dizi<metin>;   // [D-1339] en dıştaki `sabit_uret`te hesaplanmış skaler sabitler
     cg_ust: tam32; cgv_alt: Dizi<tam32>;   // [D-1338] canlı son bağlama · bağlamanın altındaki canlı bağlama
     tn_kip: tam32;   // [D-1349] `deger_tn` kipi (`kip_al`)
@@ -8857,6 +8857,7 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     // BİREBİR aynı; kanal declare'i host (kdl_runtime.c) ve bare-metal (kdl_kanal.c)
     // sürümlerinin ikisine de uyar.
     yaz_str("declare i64 @kdl_gorev_birlestir(ptr)"); yb(10);
+    eğer p.ici_konak { yaz_str("declare i64 @kdl_gorev_birlestir_r(ptr, ptr)"); yb(10); }
     // D-309: 4. param = rho_serbest (confinement kanıtı). declare ve call AYNI
     // commit'te değişir — LLVM imza uyuşmazlığını SESSİZCE kabul eder (D-295).
     yaz_str("declare ptr @kdl_gorev_basla_kapanis(ptr, ptr, ptr, i32)"); yb(10);   // D-300/D-309
@@ -13546,7 +13547,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                 // D-309: ρ_sahip POZİTİF hapsedilme kanıtı (C gorev_rho_confined aynası).
                 // Kanıtlıysa runtime join'de ρ_sahip'i geri verir; değilse sızdırır.
                 değişken bay: tam32 = 0;
-                eğer rho_confined(p, govde) { bay = 1; }
+                eğer rho_confined(p, govde) { bay = 1; } değilse eğer rho_donusle_kacar(p, govde, capbase, capcnt) { bay = 4; }
                 // [D-1333] 2: ortam görevindir, birleştirmede bırakılır. Literalin ortamı yalnız bu çağrıya verilir ve gövde
                 // yakaladıklarını girişte yerellerine kopyalar (`lam_emit`); bağlı kapanışınki (aşağıda) başka yerde de yaşar, orada 0 kalır.
                 eğer capcnt > 0 { bay = bay + 2; }
@@ -13989,6 +13990,11 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             }
             p.birlestir_bek = "";   // yalnız DOĞRUDAN değer — iç ifadelere sızmaz
             değişken gbg: metin = ifade_uret(p, gbd);
+            // [D-1620] İşaretçi taşıyabilen sonuç: görevin bölgesi bu çağrının bölgesine katılır.
+            eğer p.ici_konak ve (metin_esit(gbt, "void") == yanlış) ve (rho_skaler_ir(gbt) == yanlış) {
+                değişken gbr: metin = bolge_yerel_yonlendir(p, idx, "i32");   // işaret yalnız hapsedilmiş `Dizi<skaler>` bağlamasındadır
+                ver i64_daralt(p, "kdl_gorev_birlestir_r", metin_birlestir(gbr, metin_birlestir(", ptr ", gbg)), gbt);
+            }
             ver i64_daralt(p, "kdl_gorev_birlestir", gbg, gbt);
         }
         // CG8: dizi_* element-tip polimorfik built-in'leri (özel — arg sırasına bağlı).
@@ -17215,7 +17221,7 @@ işlev rho_ihlal_tara(p: &değişken Ayr, idx: tam32, kok: tam32, derinlik: tam3
     // --- P1: dönüş KANITLI skaler olmalı ---
     eğer (a_tk == TK_VER) {
         eğer cs == 0 { ver yanlış; }
-        eğer rho_skaler_ifade(p, dizi_al(p.cocuk, cb), kok) == yanlış { ver doğru; }
+        eğer (p.rho_kip == 0) ve (rho_skaler_ifade(p, dizi_al(p.cocuk, cb), kok) == yanlış) { ver doğru; }
         // [D-805] Dönüş ifadesinin İÇİ de taranmalı (C `rho_confine_tara` VER aynası).
         // Önceden `ver yanlış;` ile dönülüyordu → `ver gonder(k, d)` içindeki çağrının
         // gövdesi HİÇ taranmıyor, orada ρ_sahip dizisini kanala gönderen P2 ihlali
@@ -17253,12 +17259,12 @@ işlev rho_ihlal_tara(p: &değişken Ayr, idx: tam32, kok: tam32, derinlik: tam3
         // join'den sonra gösterirdi). Skaler `dizi_yaz` büyütmez.
         eğer metin_esit(fad, "dizi_ekle") veya metin_esit(fad, "dizi_kapasite_ayarla") {
             eğer cs < 2 { ver doğru; }
-            eğer rho_yerel_taze(p, dizi_al(p.cocuk, cb + 1), kok) == yanlış { ver doğru; }
+            eğer (p.rho_dar == yanlış) ve (rho_yerel_taze(p, dizi_al(p.cocuk, cb + 1), kok) == yanlış) { ver doğru; }
         }
         eğer metin_esit(fad, "dizi_yaz") {
             eğer cs < 4 { ver doğru; }
             eğer rho_skaler_ifade(p, dizi_al(p.cocuk, cb + 3), kok) == yanlış {
-                eğer rho_yerel_taze(p, dizi_al(p.cocuk, cb + 1), kok) == yanlış { ver doğru; }
+                eğer (p.rho_dar == yanlış) ve (rho_yerel_taze(p, dizi_al(p.cocuk, cb + 1), kok) == yanlış) { ver doğru; }
             }
         }
         // Kullanıcı işlevi → gövdesine in (call-graph kapanışı); gövde kendi modülünde çözülür.
@@ -17271,6 +17277,7 @@ işlev rho_ihlal_tara(p: &değişken Ayr, idx: tam32, kok: tam32, derinlik: tam3
         eğer fi >= 0 {
             değişken fgov: tam32 = fn_govde_bul(p, fi);
             eğer fgov < 0 { ver doğru; }
+            eğer (p.rho_kip == 1) ve (ciplak_mi(p, fi) == 1) { ver doğru; }   // ham işaretçiyi `güvensiz` bloksuz kullanır
             // [D-805] Kök = ISLEV düğümü: parametreler de bağlama sayılır ve dış (spawn
             // yeri) kapsam KAPANIR (`rho_dis_kapsam_mi`).
             değişken eski_mo: metin = p.mod_onek;
@@ -17295,7 +17302,10 @@ işlev rho_ihlal_tara(p: &değişken Ayr, idx: tam32, kok: tam32, derinlik: tam3
         // görevin kanala koyduğu dizi birleştirmede serbest bırakılıyordu (güvenli kodda kullanım sonrası serbest).
         eğer (fi < 0) ve metin_esit(ha, "TANIMLAYICI") {
             değişken tur: tam32 = ad_turu(p, fad);
-            eğer (tur < 2) veya ((tur == 2) ve yerlesik_adi_mi(fad)) { ver doğru; }
+            eğer (tur < 2) veya ((tur == 2) ve yerlesik_adi_mi(fad)) {
+                // [D-1620] Argümanını saklamayan yerleşik (`metin_birlestir`) yalnız dönüş değeri verir.
+                eğer (p.rho_kip == 0) veya (tur < 2) veya (ds_yerlesik_izinli(fad) == yanlış) { ver doğru; }
+            }
         }
         // Argümanları da tara (iç lambda/çağrı olabilir).
         değişken ai: tam32 = 1;
@@ -17312,9 +17322,12 @@ işlev rho_ihlal_tara(p: &değişken Ayr, idx: tam32, kok: tam32, derinlik: tam3
         değişken hd: tam32 = dizi_al(p.cocuk, cb);
         eğer (dizi_al(p.a_tk, hd) == TK_TANIMLAYICI) == yanlış {
             eğer rho_skaler_ifade(p, dizi_al(p.cocuk, cb + 1), kok) == yanlış {
-                eğer (dizi_al(p.a_tk, hd) == TK_INDEKS) == yanlış { ver doğru; }
-                eğer dizi_al(p.a_cs, hd) < 1 { ver doğru; }
-                eğer rho_yerel_taze(p, dizi_al(p.cocuk, dizi_al(p.a_cb, hd)), kok) == yanlış { ver doğru; }
+                eğer p.rho_dar { eğer dizi_al(p.a_tk, ds_atama_kok(p, hd)) != TK_TANIMLAYICI { ver doğru; } }
+                değilse {
+                    eğer (dizi_al(p.a_tk, hd) == TK_INDEKS) == yanlış { ver doğru; }
+                    eğer dizi_al(p.a_cs, hd) < 1 { ver doğru; }
+                    eğer rho_yerel_taze(p, dizi_al(p.cocuk, dizi_al(p.a_cb, hd)), kok) == yanlış { ver doğru; }
+                }
             }
         }
     }
@@ -17350,6 +17363,24 @@ işlev rho_confined(p: &değişken Ayr, govde: tam32) -> mantıksal {
         eğer rho_skaler_ifade(p, govde, govde) == yanlış { ver yanlış; }
     }
     ver rho_ihlal_tara(p, govde, govde, 0) == yanlış;
+}
+// [D-1620] G615: görevin bölgesine ayrılan, dışarı YALNIZ dönüş değeriyle mi çıkıyor? Öyleyse birleştirme bölgeyi sızdırmak yerine
+// çağıranın bölgesine katar (`kdl_gorev_birlestir_r`). P1 dışındaki her kapı (kanal, iç görev, dolaylı çağrı, bilinmeyen düğüm)
+// aynen sorulur. Yakaladığı her şey skaler ya da `metin` ise görev dışarıdaki bir nesneye ulaşamaz: P6'nın hedef denetimi gerekmez.
+işlev rho_donusle_kacar(p: &değişken Ayr, govde: tam32, capbase: tam32, capcnt: tam32) -> mantıksal {
+    eğer (govde < 0) veya (p.ici_konak == yanlış) { ver yanlış; }
+    p.rho_tp = [];
+    p.rho_cag = p.rho_cag + 1;
+    p.rho_dar = doğru;
+    değişken i: tam32 = capbase;
+    iken i < capbase + capcnt {
+        eğer (rho_skaler_ir(dizi_al(p.lam_capir, i)) == yanlış) ve ((dizi_al(p.lam_capbit, i) / 2) % 2 == 0) { p.rho_dar = yanlış; }
+        i = i + 1;
+    }
+    p.rho_kip = 1;
+    değişken r: mantıksal = rho_ihlal_tara(p, govde, govde, 0) == yanlış;
+    p.rho_kip = 0; p.rho_dar = yanlış;
+    ver r;
 }
 işlev lam_cap_tara(p: &değişken Ayr, node: tam32, lam: tam32, base: tam32) -> tam32 {
     eğer node < 0 { ver 0; }
@@ -17927,7 +17958,7 @@ işlev ky_isaretle(p: &değişken Ayr, node: tam32, govde: tam32, dongu_d: tam32
                     eğer dizi_al(p.a_cs, deger) >= 1 {
                         değişken dh: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, deger));
                         eğer (dizi_al(p.a_tk, dh) == TK_TANIMLAYICI)
-                          ve metin_esit(dizi_al(p.a_deg, dh), "dizi_olustur") ve ky_yonlenir(p, annot)
+                          ve (metin_esit(dizi_al(p.a_deg, dh), "dizi_olustur") veya (p.ici_konak ve metin_esit(dizi_al(p.a_deg, dh), "görev_birleştir"))) ve ky_yonlenir(p, annot)
                           ve ky_govde(p, govde, dizi_al(p.a_deg, node)) {
                             dizi_ekle(p.ky_node, deger);
                             eğer dongu_d >= 1 { dizi_ekle(p.ky_iter_node, deger); }
@@ -43305,7 +43336,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         giris_dizin: "", giris_dos: "", kullan_gorulen: [], kullan_dosya: [], ith: ith_bos(), ist_an: [], ist: [], ist_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, ist_metin: "", kn_dos: [], kn_ad: [], kn_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, yz_yol: [], yz_dos: [], yz_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, yol_onek: "",
         pg_ad: [], pg_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, pg_f: [], pg_a: [], pg_im: [], pg_us: [], pg_ib: [], pg_un: 1, pg_bas: "", pg_kim: "", pg_ic: "|", oz_akt: 0 - 1,
         bk_pos: [], bk_alt: [], bk_yig: [], bk_yn: 0, bk_en: 2147483647,
-        ea_bel: bel_bos(), ea_cag: 0, rho_bel: bel_bos(), rho_cag: 0, tek_bel: bel_bos(), kt_ad: [], kt_kok: [], sbu_d: 0, sbu_n: 0, sbu_i: [], sbu_v: [], cg_ust: 0 - 1, cgv_alt: [],
+        ea_bel: bel_bos(), ea_cag: 0, rho_bel: bel_bos(), rho_cag: 0, rho_kip: 0, rho_dar: yanlış, tek_bel: bel_bos(), kt_ad: [], kt_kok: [], sbu_d: 0, sbu_n: 0, sbu_i: [], sbu_v: [], cg_ust: 0 - 1, cgv_alt: [],
         tn_kip: 0, birim_tn: 0 - 1, at_d: 0, at_c: 0, at_n: [], at_e: [], at_k: [], at_b: [], at_r: [], do_d: 0, do_c: 0, do_n: [], do_e: [], do_k: [], do_t: [], do_r: [],
         ao_saf: bel_bos(), saf_bel: bel_bos(), gec_cag: 0 - 1, ao_tc: 0 - 1, ao_kok: 0 - 1, ao_c: 0, ao_e: [], ao_n: [], ao_s: [],
         uye_mod: [], uye_ad: [], gy_nd: [], sim_kok: 0 - 1, sim_ad: [], yuklu_mod: [], ay_dizin: "", ust_imza: 0, birim: 0, tahliye_bolge: 0, tah_gerek: 0, tahliye_R: "", tahliye_ust: "", tahliye_gyerel: "", tah: TahDurum { ad: [], tur: [], destek: [], ic: [], gen: [], kan: [], ktn: [], ky: [] }, tah_hazir: 0, tahliye_onr: "", tahliye_onu: "", birim_bildir: 0, bb_node: [], ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], py_acik: 0, py_sus: 0, py_yb: 0, py_olu: 0, py_b: [], py_k: [], py_ka: [], py_bn: [], py_ba: [], py_bb: [], py_fn: [], py_fa: [], py_fg: [], py_gor: [], py_fm: [], py_bas: [], py_ea: [], py_es: [], py_ic: [], py_gt: [], py_tur: [], py_tas: [], py_yl: [], py_don: [], py_vt: [], dg_ver: [], dg_yeni: [], dg_fn: [], dg_ft: [], dg_fa: [], dg_fo: [], py_cag: [], py_fc: [], py_fs: [], py_fr: [], dg_borc: 0, dg_tn: [], dg_tt: [], dg_mod: 0, dg_tani: [], dg_ky: [], dg_ks: [], dg_kk: [], om_d: 0, om_c: 1, om_var: yanlış, yk_b: [], yk_n: [], yk_t: [], yk_e: [], yk_l: [], yk_i: [], yk_s: [], om_e: [], om_ic: [], om_sev: [], om_id: [], om_ust: [], om_a: [], om_r: [], om_ks: [], om_kd: [], om_kt: [], om_cv: [], om_cl: [], om_ca: [], om_cn: [], om_q: [], om_y: [], om_ov: [], om_oc: [], om_ot: [], om_ct: [], om_kd_tip: "", om_sv: [], om_sk: [], om_sa: [], om_sq: [], om_ta: [], om_tb: [], cdn_i: [], cdn_t: [], snap_tuk: [], snap_maske: [], lin_siz: [], lin_lam: 0, lin_lam_sn: 0 - 1, lin_yt: [], lin_yc: [], lin_hedef: 0 - 1, lin_oku: 0 - 1, lin_lam_alir: 0 - 1, lin_ad_izin: 0 - 1, kd_kotu: yanlış, lin_lam_izin: 0 - 1, snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,

@@ -1723,6 +1723,7 @@ KdlGorev *kdl_gorev_basla_i32(int32_t (*f)(void)) {
  * alir; cagiranin ρ'su PAYLASILMAZ. Boylece cagiran ile gorev ayni bolgeye
  * es zamanli erisemez — S1 yapisal olarak korunur (paylasilan-ρ yarisi
  * imkansiz). */
+static void gorev_bolge_kucuk(KdlBolge *b);
 KdlGorev *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
                                   KdlGorevKapanis fn_kapanis,
                                   void *env, int32_t rho_serbest) {
@@ -1742,6 +1743,7 @@ KdlGorev *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
     g->done = 0;
     g->rho = kdl_bolge_olustur();       /* R-GÖREV: ρ_sahip(t_yeni) */
     if (!g->rho) { if (rho_serbest & 2) free(env); free(g); return NULL; }
+    if (rho_serbest & 4) gorev_bolge_kucuk(g->rho);   /* [D-1620] birlestirmede katilir: kucuk sonuc 64 KB tutmasin */
     /* D-30x: spawn basarisizsa ρ_sahip'i de serbest birak (henuz gorev yok,
      * confinement sorunu yok — govde hic calismadi) ve NULL don. */
     if (!kdl_gorev_spawn(g)) {
@@ -1766,7 +1768,8 @@ KdlGorev *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
  * = DENY) ve spawn'da `rho_serbest` bayragiyla buraya tasir. Bayrak 0 iken
  * eski davranis (sizdir) aynen korunur. kdl_bolge_bakiye() ikisini de
  * durustce raporlar. */
-int64_t kdl_gorev_birlestir(KdlGorev *g) {
+static void gorev_bolge_dolu(KdlBolge *b);
+static int64_t gorev_bekle(KdlGorev *g) {
     /* D-296: eskiden `if (!g) return 0;` idi — SESSIZ YANLIS CEVAP. Cagiran
      * gorevin sonucunu ister; donen 0, gercekten 0 donmus bir gorevden AYIRT
      * EDILEMEZ (D-292'de kapatilan bos-kanal hatasiyla AYNI sinif).
@@ -1786,11 +1789,27 @@ int64_t kdl_gorev_birlestir(KdlGorev *g) {
 #elif defined(KDL_THREAD_POSIX)
     if (g->thr_valid) pthread_join(g->thr, NULL);
 #endif
-    int64_t r = g->result;   /* D-294: T'ye daraltma codegen'de (trunc/inttoptr) */
+    return g->result;   /* D-294: T'ye daraltma codegen'de (trunc/inttoptr) */
+}
+int64_t kdl_gorev_birlestir(KdlGorev *g) {
+    int64_t r = gorev_bekle(g);
     /* D-309: yalniz codegen POZITIF confinement kaniti verdiyse serbest birak.
      * Kanit yoksa (rho_serbest==0) eskisi gibi sizdir — guvenli taraf. */
-    if ((g->rho_serbest & 1) && g->rho) kdl_bolge_serbest(g->rho);
+    if ((g->rho_serbest & 5) && g->rho) kdl_bolge_serbest(g->rho);   /* bit 2: tek cikis donus degeri, o da burada skaler */
     if (g->rho_serbest & 2) free(g->env);   /* [D-1333] */
+    free(g);
+    return r;
+}
+/* [D-1620] G615: sonuc isaretci tasiyabilir. Bit 2 = gorevin ayirdiklari YALNIZ donus degeriyle disari cikar (kanit codegen'de):
+ * gorevin bolgesi `rho`ya katilir, sonuc `rho` kadar yasar. Kanit yoksa eskisi gibi sizar. */
+int64_t kdl_gorev_birlestir_r(KdlBolge *rho, KdlGorev *g) {
+    int64_t r = gorev_bekle(g);
+    if ((g->rho_serbest & 1) && g->rho) kdl_bolge_serbest(g->rho);
+    else if ((g->rho_serbest & 4) && g->rho) {
+        gorev_bolge_dolu(g->rho);
+        kdl_bolge_ekle(rho ? rho : kdl_global_bolge_al(), g->rho);
+    }
+    if (g->rho_serbest & 2) free(g->env);
     free(g);
     return r;
 }
@@ -3051,6 +3070,9 @@ void kdl_bellek_hizali_serbest(void *p) {
  * hiçbir hedef kdl_runtime.o + kdl_bolge.o'yu birlikte linklemez → çift-sembol yok. */
 #define KDL_PANIK_BOSALT() kdl_panik_bosalt()   /* [D-1365] */
 #include "kdl_bolge.c"
+static void gorev_bolge_kucuk(KdlBolge *b) { b->ilk_kap = 1024; }
+/* [D-1620] Tahliye esigi kullanilan bayti sayar; katilan bolgenin yari bos bloklari da yer tutar. */
+static void gorev_bolge_dolu(KdlBolge *b) { if (b->bas) b->eski_kul = kdl_bolge_bayt(b) - b->bas->kullanilan; }
 
 /* ========================================================================
  * [D-829] E4k-A1b — DİZİ ve METİN YÜRÜYÜCÜLERİ (host). KdlDizi burada tanımlı (kdl_dizi.inc) →
