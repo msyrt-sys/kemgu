@@ -1,5 +1,7 @@
 """G157, gerçek OVMF kaydından türetilen karşı örnekler."""
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import socket
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -102,6 +104,84 @@ class Kosu(unittest.TestCase):
                 for s in satirlar[1:]:
                     self.assertEqual(len(s.split('\t')), 6)
                     self.assertEqual(s.split('\t')[2:4], [AYAR['beklenen'], GECTI])
+
+    def test_bozmalar(self):
+        def dene(satirlar, ad, durum):
+            self.assertNotEqual(satirlar, V)
+            self.assertEqual(sonuc(satirlar, AYAR, {})[ad][0], durum)
+
+        dene(V[:-7], 'H6.1', YOK)
+        dene(V+['ACILIS HATASI'], 'H5.1', KALDI)
+        dene(V+[V[9]], 'H6.1', YOK)
+        dene(V[:15]+V[16:], 'H6.2', YOK)
+        dene(V[:14]+[V[14][:-1]+'99']+V[15:], 'H6.1', YOK)
+        v = V.copy()
+        v[32] = ilet(23, 'TUR 2997 0 1 17492976 90298')
+        dene(v, 'H5.6', KALDI)
+        v[32] = ilet(23, 'TUR 2997 0 0 0 90298')
+        dene(v, 'H6.5', KALDI)
+        v[32] = ilet(23, 'TUR 16629 0 0 17492976 90298')
+        dene(v, 'H6.5', KALDI)
+
+    def test_yanki(self):
+        for boz in (False, True):
+            with TemporaryDirectory(dir='build') as td, socket.socket() as s:
+                s.bind(('127.0.0.1', 0))
+                s.listen(1)
+                s.settimeout(5)
+
+                def sunucu():
+                    with s.accept()[0] as c:
+                        c.settimeout(5)
+                        if not boz:
+                            c.sendall(c.makefile('rb').readline())
+
+                g = Gunluk(Path(td)/'ham.jsonl', AYAR)
+                g.topla(str(KAYIT))
+                with ThreadPoolExecutor(1) as havuz:
+                    gorev = havuz.submit(sunucu)
+                    g.ag(*s.getsockname())
+                    gorev.result()
+                self.assertEqual(g.olay['tcp'], KALDI if boz else GECTI)
+                self.assertEqual(sonuc(V, AYAR, g.olay)['H5.8'][0], KALDI if boz else YOK)
+
+    def test_soket(self):
+        with TemporaryDirectory(dir='build') as td, socket.socket(socket.AF_UNIX) as s:
+            yol = str(Path(td)/'s')
+            s.bind(yol)
+            s.listen(1)
+            s.settimeout(5)
+            g = Gunluk(Path(td)/'ham.jsonl', AYAR)
+
+            def sunucu():
+                with s.accept()[0] as c:
+                    c.sendall(b'H5.1 GECTI\nG157 I')
+                    c.sendall(b'MAJ eksik\n')
+                    c.sendall(KAYIT.read_bytes())
+
+            with ThreadPoolExecutor(1) as havuz:
+                gorev = havuz.submit(sunucu)
+                g.topla('unix:'+yol)
+                gorev.result()
+            self.assertNotIn(b'GECTI', g.yol.read_bytes())
+            self.assertEqual(sonuc(g.v, AYAR, {})['H5.1'][0], YOK)
+            self.assertEqual(g.v[1:], V)
+
+    def test_sahte(self):
+        with TemporaryDirectory(dir='build') as td:
+            g = Gunluk(Path(td)/'ham.jsonl', AYAR)
+            yol = Path(td)/'sahte'
+            yol.write_bytes(KAYIT.read_bytes().replace(b'KABUK_HAZIR', b'echo KABUK_HAZIR\nH5.1 GECTI'))
+            g.topla(str(yol))
+            self.assertEqual(sonuc(g.v, AYAR, {})['H5.1'][0], YOK)
+            self.assertNotIn(b'GECTI', g.yol.read_bytes())
+
+    def test_i219(self):
+        v = V[:-3]+['G157 I219']+V[-3:]
+        self.assertEqual(sonuc(V, AYAR, {})['H5.7'][0], YOK)
+        self.assertEqual(sonuc(v, AYAR, {})['H5.7'][0], GECTI)
+        v[-3] = v[-3].replace('10.0.2.15', '0.0.0.0')
+        self.assertEqual(sonuc(v, AYAR, {})['H5.7'][0], YOK)
 
     def test_devam(self):
         with TemporaryDirectory(dir='build') as td:
