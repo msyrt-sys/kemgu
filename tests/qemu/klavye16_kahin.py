@@ -9,6 +9,7 @@ from dalga12_kahin import boot, wait_for
 from duzenle_kahin import tus, yaz
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
+from yuk170 import olcum_elfi
 
 
 def satir(c, metin):
@@ -264,6 +265,10 @@ def surecte_birak(c):
         c.key('ret', True)
         wait_for(c.p, lambda: c.sayi('kxs_on_pid') == pid)
         c.key('ret', False)
+        # Enter kabukta basıldığından yeni süreçte bırakma olayı
+        # üretilmeyebilir. Sonraki ayrı HID raporu devri doğrular.
+        c.key('shift', True)
+        c.key('shift', False)
         satir(c, f'[hesap.elf pid={pid} cikis=0]')
         wait_for(c.p, lambda: c.output().endswith(b'KABUK_HAZIR\n'))
         assert c.bos_cerceve() == bos
@@ -278,6 +283,18 @@ def surecte_birak(c):
 
 def denetleyicisiz(w):
     programlar = {p.name: p.read_bytes() for p in (w / 'kullanici').glob('*.elf')}
+    # Ön PID gözleminden önce dönmesin. Enter bırakıldıktan ve Shift
+    # teslim edildikten sonra özgün hesap ve normal çıkış aynen sürer.
+    bas = '    değişken tekrar: tam32 = 15;'
+    olay = '''    değişken p: tam64=kag_ayir(32);
+    eğer p==0 { ver 3; }
+    değişken teslim: mantıksal=yanlış;
+    iken değil teslim {
+        eğer sis_tus_bekle(p)!=0 { ver 4; }
+        teslim=sis_alan(p,0)==42 ve sis_alan(p,2)==0;
+    }
+'''
+    programlar['hesap.elf'] = olcum_elfi(w, 'hesap', [(bas, olay+bas)])
     usb, nvme, sata = imajlar(w, programlar)
     with boot(w, usb[0], nvme, sata, klavye='usb', i8042=False) as (q, p, seri):
         c = SurecConsole(w, q, p, seri)
