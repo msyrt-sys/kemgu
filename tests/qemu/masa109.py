@@ -13,6 +13,8 @@ from unittest.mock import patch
 from yuk import masa108
 from masa108 import Masa139, liste_hedef, seri
 from masa_ozet import ozetler
+from masa_model139 import PID
+from masa_temel import alan
 from gorunum139 import ALT, baslik
 from oturum104 import Tablet
 from psf_kahin import screendump
@@ -74,6 +76,15 @@ class ArmMasa(Masa139):
             g, y, son = screendump(self.c.q.f, self.c.w/'kare.ppm', self.c.q.response)
             assert (g, y) == BOY
             sablon = liste_hedef(hedef, son, BOY, p) if liste else hedef
+            # Başlık ve araç çubuğu, PNG'nin son satırından önce çizilebilir.
+            if ad == 'Resim aç' and not self.resim_hazir(son, p):
+                return None
+            if liste:
+                # Sayaç satırı PID başlığından önce görünür olabilir.
+                _, x, y, _, _ = p
+                yer = (x+8, y+96, len(PID)*8, 16, g)
+                if alan(son, *yer) != alan(hedef, *yer):
+                    return None
             if sablon is None:
                 return None
             kesitler = ozetler(sablon, *BOY, p, liste=liste)
@@ -183,7 +194,7 @@ def calistir(w):
         ramfb = arm(d, veri, cpu)
         for a, b in zip(gop, ramfb, strict=True):
             assert a == b, (a, b)
-        print(cpu, 'vCPU, 39 kare ve', sum(len(k) for _, k in ramfb), 'bölge eşit')
+        print(cpu, 'vCPU, 39 kare ve', sum(len(k) for _, k in ramfb), 'bölge eşit (canlı yüzdeler ayrı doğrulandı)')
 
 
 if __name__ == '__main__':
