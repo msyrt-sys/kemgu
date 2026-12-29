@@ -4587,9 +4587,10 @@ işlev av_elf_onplan(d: &değişken KabukDisk,p: &değişken AvKabuk,r: tam64,ma
         eşleş av_yol_oku(d,"/ayarlar/sistem.cfg") { hata(h)=>{} tamam(x)=>{
             eşleş ayar_coz(x) { hata(h)=>{} tamam(v)=>{klavye_duzen_ayarla(&değişken e.tus,v.us,v.f);} }
         } }
-        // Aygıt DRIVER_OK görmeden gelen tuşu atar. Kuyruk masaüstünün ilk karesinden önce hazır olmalı.
-        av_elf_giris_kur(&değişken e);
     }
+    // Aygıt DRIVER_OK görmeden gelen tuşu atar. İlk istekte kurulunca, istekten hemen önce basılan tuş kayboluyor,
+    // program yalnız bırakılışını görüyordu. Kuyruk programın ilk komutundan önce hazır olmalı.
+    eğer e.fb!=0 { av_elf_giris_kur(&değişken e); }
     iken değil av_kesme(p,r,e.ham) ve değil ael_adim(r) {
         eşleş e.k { hiç=>{} değer(k)=>{
             değişken kl: AvTablet=k;

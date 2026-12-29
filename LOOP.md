@@ -7277,3 +7277,8 @@
 - [ ] G425 [S] (HIZ; KIRMIZI KAPI, paket 115 tabanında da var): `calistir_kucuk142` `ca 128`de düşüyor: `tam_dogal_ic` 66674, sınır 64000; 32/64/128'de 8336/22709/66674, doğrusaldan hızlı.
   Taban `4bd49838` aynı sayıları verir. Kapı orada durduğu için `krg` ölçülmüyor; o da tabanda sınır dışı (128'de 18152, sınır 5760; düğüm başına 45, sınır 30). D-1394…D-1398 `krg`yi 20533 ve 50 yaptı
   (doğrusal, +%13). `generic` de tabanda ölçülemiyor: `say.c`nin sayacı 8192 düğümle sınırlı, taşınca `abort`. Sınırlar değiştirilmedi.
+- 2026-12-29 D-1379 (ARM64 klavye, eski; 114'te de var): giriş aygıtı ilk tuş isteğinde kuruluyordu, aygıt DRIVER_OK görmeden gelen tuşu atar. Program açılır
+  açılmaz basılan tuşun yalnız bırakılışı geliyordu: G6'da (TCG) `calistir_bellek111` `nc` 8 koşumun 6'sında 45 sn bekledi. `av_elf_onplan` aygıtları artık program
+  başlamadan kurar. Teşhis dersi: beklemenin boş çıktısı "açılmadı" değil, SONRAKİ adımın olayı eksik demekti; adım başına döküm bir turda gösterdi.
+- 2026-12-29 Takım onarımları: `hedef131` eşliğinin sahte seri okuyucusu sürücü gibi -1 döndürür; `arm86` başlık rengi `PNC_ODAK`; G6 koşularında
+  çekirdek/ELF önbelleği tek tek kapılarda ve `TAKIM`da kapalı kalıyordu (`~/g6_is.sh`), artık açık.
