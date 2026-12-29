@@ -27,3 +27,6 @@ Geri alma deneyi aynı derleme ve sayaçla `--taban 5bcf08890` üzerinden eski m
   yakaladı. Özel ad json_dizgi_ekle oldu. stdlib_check ve stdlib_ithal tekrar geçti (30/30).
 - 18.42 · 16 ek ölçüm · Genel API'de ardışık eşitliklerden ve tekrar aramasındaki aynı
   okumadan yararlanıldı. Gruplu girdide beş geri alma kırmızı. 17 deney ve iki stdlib kapısı geçti.
+- 18.43 · Dalga 113 eski ve yeni kaçışları kaynaktan keserek karşılaştırıyor. İlk denemede
+  kesitte JsonDeger yoktu, kacisla eksikti. Paylaşılan kaçış gövdesi ve özel girişle
+  python3 -B tools/derleme/stdlib113.py geçti (10018 girdi, 1141428 bayt). JSON izi değişmedi.

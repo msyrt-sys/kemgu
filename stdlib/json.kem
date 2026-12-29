@@ -54,8 +54,7 @@ işlev json_ekle(d: Dizi<tam8>, s: metin) {
 }
 
 // JSON dizgi kaçışı: `"` ve `\` ters-bölü ile, kontrol karakterleri \u00XX.
-işlev json_dizgi_ekle(sonuc: Dizi<tam8>, s: metin) {
-    dizi_ekle(sonuc, 34);
+işlev json_kacis_ekle(sonuc: Dizi<tam8>, s: metin) {
     değişken baytlar = metin_baytlari(s);
     için b: baytlar {
         eğer b == 34 veya b == 92 {
@@ -78,7 +77,38 @@ işlev json_dizgi_ekle(sonuc: Dizi<tam8>, s: metin) {
             dizi_ekle(sonuc, b);
         }
     }
+}
+
+// Kaçışları tek başına sınayan Dalga 113 bu girişten yararlanır.
+işlev kacisla(s: metin) -> metin {
+    değişken sonuc: Dizi<tam8> = dizi_olustur(metin_uzunluk(s));
+    json_kacis_ekle(sonuc, s);
+    ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
+}
+
+işlev json_dizgi_ekle(sonuc: Dizi<tam8>, s: metin) {
     dizi_ekle(sonuc, 34);
+    json_kacis_ekle(sonuc, s);
+    dizi_ekle(sonuc, 34);
+}
+
+genel işlev yaz(d: JsonDeger) -> metin {
+    // Tek başına yazılan sabit ve sayılarda tampon gerekmez.
+    eşleş d {
+        JsonDeger::Bos => { ver "null"; }
+        JsonDeger::Mantik(b) => { eğer b { ver "true"; } ver "false"; }
+        JsonDeger::Sayi(n) => { ver tam_metin(n); }
+        JsonDeger::Ondalik(x) => {
+            eğer değil (x - x == 0.0) { ver ""; }
+            ver kesirli_metin(x);
+        }
+        JsonDeger::Metin(s) => { }
+        JsonDeger::Dizi(ogeler) => { }
+        JsonDeger::Nesne(anahtarlar, degerler) => { }
+    }
+    değişken sonuc: Dizi<tam8> = dizi_olustur(0);
+    eğer değil json_tampona(sonuc, d) { ver ""; }
+    ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
 }
 
 // Her alt ağacı doğrudan aynı tampona yaz. Sonlu olmayan sayı bütün
@@ -123,25 +153,6 @@ işlev json_tampona(sonuc: Dizi<tam8>, d: JsonDeger) -> mantıksal {
         }
     }
     ver doğru;
-}
-
-genel işlev yaz(d: JsonDeger) -> metin {
-    // Tek başına yazılan sabit ve sayılarda tampon gerekmez.
-    eşleş d {
-        JsonDeger::Bos => { ver "null"; }
-        JsonDeger::Mantik(b) => { eğer b { ver "true"; } ver "false"; }
-        JsonDeger::Sayi(n) => { ver tam_metin(n); }
-        JsonDeger::Ondalik(x) => {
-            eğer değil (x - x == 0.0) { ver ""; }
-            ver kesirli_metin(x);
-        }
-        JsonDeger::Metin(s) => { }
-        JsonDeger::Dizi(ogeler) => { }
-        JsonDeger::Nesne(anahtarlar, degerler) => { }
-    }
-    değişken sonuc: Dizi<tam8> = dizi_olustur(0);
-    eğer değil json_tampona(sonuc, d) { ver ""; }
-    ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
 }
 
 // =============================================================================
