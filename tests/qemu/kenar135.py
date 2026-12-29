@@ -11,11 +11,11 @@ def dene(c, ad):
     # 32 sütunda son sözcüğün ilk altı harfi önceki satıra sığar.
     c.surukle(895, 599, 367, 279)
     c.input('echo '+'a'*25+' calistir')
-    m.hucre(c, 104, 160, 'a'*25+'       ')
-    m.hucre(c, 104, 176, 'calistir')
+    m.hucre(c, *gorunum139.hucre(satir=2), 'a'*25+'       ')
+    m.hucre(c, *gorunum139.hucre(satir=3), 'calistir')
     m.menu(c, 1, 0, False)
-    m.hucre(c, 104, 72, 'Terminal 1', arka=gorunum139.PASIF)
-    m.hucre(c, 120, 104, 'Dosyalar', arka=m.ODAK)
+    m.hucre(c, *gorunum139.baslik(), 'Terminal 1', arka=gorunum139.PASIF)
+    m.hucre(c, *gorunum139.baslik(2), 'Dosyalar', arka=m.ODAK)
     m.ac(c, 'IS/', True)
     m.sec(c, ad)
     # 30 sütun, 15 satır. Listede 10 sütun soldaki disklere ayrılmıştır.

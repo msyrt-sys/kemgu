@@ -104,8 +104,10 @@ def sinama(w, elf, ornek=None):
             assert pikseller[:len(govde)] == govde, (i, 'pencere ve duvar pikselleri')
             cubuk = pikseller[len(govde):]
             if not any(cubuk_eslesir(cubuk, b) for b in cubuklar):
-                j = next(j for j in range(0, len(cubuk), 3)
-                         if not any(cubuk[j:j+3] == b[j:j+3] for b in cubuklar))
+                j = next((j for j in range(0, len(cubuk), 3)
+                         if not any(cubuk[j:j+3] == b[j:j+3] for b in cubuklar)), None)
+                if j is None:
+                    raise AssertionError((i, "Görev çubuğu tek bir saat örneğiyle eşleşmedi"))
                 raise AssertionError((i, 'görev çubuğu', j//3 % GEN, j//3//GEN,
                                       cubuk[j:j+3].hex(), cubuklar[0][j:j+3].hex()))
     print('DALGA42 PNG OK iki bağımsız PSF karşılaştırması ve önceki dosya korunuyor')

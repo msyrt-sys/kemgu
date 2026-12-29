@@ -116,7 +116,8 @@ def model(gen, yuk, pencereler=None, odak=1, fare=(0, 0), girdi='', menu_acik=Fa
     im = Image.new('RGB', (gen, yuk))
     duvar(im)
     for p in (r.pencere(gen, yuk),) if pencereler is None else pencereler:
-        terminal(im, p, odak, girdi if p[0] == odak else '', gecmis if p[0] == odak else ())
+        etkin = bool(p) and p[0] == odak
+        terminal(im, p, odak, girdi if etkin else '', gecmis if etkin else ())
     cubuk(im)
     x, y = fare
     kutu(im, x-3, y, 7, 1, r.BEYAZ)

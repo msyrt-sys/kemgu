@@ -1,4 +1,5 @@
 """Okuyucu T3, gerçek QEMU ve yalnız döngü arabiriminde HTTP(S)."""
+import gorunum139
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -297,7 +298,7 @@ BOZUK = YER.encode() + b"\0fazla\n"
 
 def yeniden_ac(c, satir):
     tus_vur(c, "f4", "alt")
-    uygulama_hucre(c, 72, 92, "> ")
+    uygulama_hucre(c, *gorunum139.hucre(), "> ")
     tus_vur(c, "f1", "alt")
     tus_vur(c, "ret")
     satir(2, "Ctrl+L ile HTTP veya HTTPS adresi girin")

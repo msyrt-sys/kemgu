@@ -57,7 +57,7 @@ def cekirdek_derle(w, derleyici, kaynak):
 def baski_kos(c, ornek):
     konum = len(c.output())
     c.input(KOMUT)
-    uygulama_hucre(c, 72, 92, '> ')
+    uygulama_hucre(c, *gorunum139.hucre(), '> ')
 
     c.input('calistir yok.elf')
     _, satir = satiri_bul(c, 'Program bulunamadı', pencere=ANA)
@@ -90,7 +90,7 @@ def baski_kos(c, ornek):
 def cokme_kos(c, elf, ornek, tekrar):
     konum = len(c.output())
     c.input(KOMUT)
-    uygulama_hucre(c, 72, 92, '> ')
+    uygulama_hucre(c, *gorunum139.hucre(), '> ')
     adresler = semboller(elf)
     assert len(adresler) == 5, adresler
     bos = c.bos_cerceve()
@@ -104,9 +104,9 @@ def cokme_kos(c, elf, ornek, tekrar):
         pid = c.sayi('kxs_pid_son')
         tikla(40, 787)
         tikla(40, 648)
-        uygulama_hucre(c, 88, 76, 'Terminal 2', arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, *gorunum139.baslik(2), 'Terminal 2', arka=gorunum139.ODAK)
         c.input('calistir /diskler/usb0p2/bin/ariza.elf')
-        uygulama_hucre(c, 72, 68, 'Terminal 1', arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, *gorunum139.baslik(1), 'Terminal 1', arka=gorunum139.ODAK)
         _, yol = uygulama_hucre(c, 344, 128, ' ', arka=gorunum139.duvar_rengi(128))
         assert c.sayi('kxs_pid_son') == pid + 1
         assert len(list(surec_sayfalari(c))) == 1

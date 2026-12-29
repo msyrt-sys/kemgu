@@ -20,7 +20,7 @@ def kos(kok, d):
     w, esp, nvme, sata = imaj_hazirla(kok, "guc", tani=True, masaustu=masa.read_bytes())
     with boot(w, esp, nvme, sata, kapaninca_dur=True, **sec) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
         for tuş in ("h", "e"):
             q.call("system_powerdown")
             _, ornek = uygulama_hucre(c, 1032, 744, "Kapatılsın mı? E/H", arka=gorunum139.ALT)
@@ -53,7 +53,7 @@ def kos(kok, d):
     with boot(w, esp, nvme, sata, kapaninca_dur=True, **sec) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         c.input("baslat masaustu oturum")
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
         q.call("system_powerdown")
         uygulama_hucre(c, 1032, 744, "Kapatılsın mı? E/H", arka=gorunum139.ALT)
         c.vurus("h")

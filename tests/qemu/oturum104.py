@@ -1,4 +1,5 @@
 """Kurulu ARM diskinde girişten EL0 masaüstüne ve seri kabuğa dönüş."""
+import gorunum139
 from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -86,13 +87,13 @@ def giris(w, img, elf):
         s.bekle(b'PAROLA\n')
         s.yaz(b'deneme43\n')
         c = Tablet(w, s, q, img)
-        hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
+        hucre(c, *gorunum139.baslik(), 'Terminal 1', arka=ODAK)
         c.hazir()
         kilit_kontrol(c.vurus, partial(hucre, c))
         c.input('yanlis43')
         hucre(c, 32, 80, 'Parola yanlış', arka=0x384c65)
         c.input('deneme43')
-        hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
+        hucre(c, *gorunum139.baslik(), 'Terminal 1', arka=ODAK)
         c.vurus('esc')
         s.bekle(ISTEM)
         s.komut('echo seri', b'seri\n')
@@ -114,7 +115,7 @@ def ekran(w, img, elf):
             c = Tablet(w, s, q, img)
             yonetici_giris(s)
             if not tur:
-                hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
+                hucre(c, *gorunum139.baslik(), 'Terminal 1', arka=ODAK)
                 c.hazir()
             ekran_denetle(c, tur, lambda c: menu(c, 'Ayarlar', 4), Tablet.tikla)
             c.vurus('esc')
@@ -150,7 +151,7 @@ def kos(w, derleyici, ad, img, *, sure=0):
     with kabuk_ac(w/'vm', img, True, disk=disk, ek=(*EK, '-no-reboot')) as (s, q, _):
         c = Tablet(w, s, q, img)
         yonetici_giris(s)
-        hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
+        hucre(c, *gorunum139.baslik(), 'Terminal 1', arka=ODAK)
         c.hazir()
         if ad == 'pencere':
             # Dalga 103 ile aynı ilk dokunma turu. Sonra dalga 100'ün

@@ -1,5 +1,6 @@
 """Boştayken ve üç AP yükteyken masaüstü sürükleme karelerini ölç."""
 
+import gorunum139
 import argparse
 import json
 from pathlib import Path
@@ -48,7 +49,7 @@ def dene(w, yalniz_bos):
     with boot(w, usb[0], nvme, sata, klavye="ps2", smp=4, gop_coz=(1280, 800),
               ag_aygitlari=("-nic", "none"), seri_baglanti=True) as (q, p, seri):
         c = acilis_konsolu(w, q, p, seri)
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
         print(json.dumps(kareler(c, elf, "bos")), flush=True)
         if yalniz_bos:
             return

@@ -69,8 +69,8 @@ def oturum(c, elf, http, sure, aralik, seri=None):
             seri.tikla(x, y)
     klavye(c)
     c.input('calistir /ev/bin/a.ks')
-    hucre(c, 104, 128, 'oturum105', satirlar=8)
-    hucre(c, 104, 128, 'Çıkış 0', satirlar=8)
+    hucre(c, *gor.hucre(), 'oturum105', satirlar=8)
+    hucre(c, *gor.hucre(), 'Çıkış 0', satirlar=8)
     komut = f'calistir /ev/bin/indir.elf http://{IP}/a.txt /ev/indi.txt'
     if arm:
         from uefi_kabuk_kahin import keys
@@ -81,7 +81,7 @@ def oturum(c, elf, http, sure, aralik, seri=None):
                 c.hazir()
     else:
         c.input(komut)
-    hucre(c, 104, 128, f'indir tamam {len(VERI)}', satirlar=8, sure=30)
+    hucre(c, *gor.hucre(), f'indir tamam {len(VERI)}', satirlar=8, sure=30)
     assert http.istek == [b'GET /a.txt HTTP/1.1'] or (
         len(http.istek) == 1 and http.istek[0].startswith(b'GET /a.txt '))
     print('Betik ve indirme OK')

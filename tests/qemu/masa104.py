@@ -23,31 +23,34 @@ SEC = dict(on=gorunum139.BEYAZ, arka=gorunum139.SECIM)
 
 def oturum(c, ikinci):
     def sec(i):
-        x, y = 138, 172+i*24+(10 if i>=3 else 0)
+        x, y = gorunum139.ayar(2, i)
+        x, y = x+10, y+8
         if isinstance(c, Masa):
             c.tikla(x, y)
         else:
             tikla(c, x, y)
 
     if not ikinci:
-        hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
+        hucre(c, *gorunum139.baslik(), 'Terminal 1', arka=ODAK)
         menu(c, 'Ayarlar', 4)
-        hucre(c, 360, 246, 'Türkçe Q')
+        hucre(c, *gorunum139.ayar(2, 3, deger=True), 'Türkçe Q')
         sec(1)
-        hucre(c, 360, 188, 'Açık  F3', **SEC)
+        hucre(c, *gorunum139.ayar(2, 1, deger=True), 'Açık  F3', **SEC)
         sec(4)
-        hucre(c, 120, 592, 'UTC veya +SS:DD', **ACIK)
+        hucre(c, *gorunum139.hucre(2, satir=27), 'UTC veya +SS:DD', **ACIK)
         c.vurus('4', 'shift')
         c.input('03:00')
-        hucre(c, 360, 270, '180 dk', **SEC)
+        hucre(c, *gorunum139.ayar(2, 4, deger=True), '180 dk', **SEC)
         sec(3)
-        hucre(c, 360, 246, 'US', **SEC)
+        hucre(c, *gorunum139.ayar(2, 3, deger=True), 'US', **SEC)
         c.vurus('right', 'alt')
-        hucre(c, 368, 188, 'Açık  F3', **ACIK)
+        x, y = gorunum139.ayar(2, 1, deger=True)
+        hucre(c, x+8, y, 'Açık  F3', **ACIK)
     else:
         # Ayarlar penceresi varsayılan konumdan sekiz piksel sağda açılmalı.
-        for y, metin in [(188, 'Açık  F3'), (246, 'US'), (270, '180 dk')]:
-            hucre(c, 368, y, metin, **ACIK)
+        for i, metin in [(1, 'Açık  F3'), (3, 'US'), (4, '180 dk')]:
+            x, y = gorunum139.ayar(2, i, deger=True)
+            hucre(c, x+8, y, metin, **ACIK)
 
 
 def disk_denetle(fat):

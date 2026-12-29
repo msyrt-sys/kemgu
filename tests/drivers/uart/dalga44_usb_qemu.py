@@ -41,30 +41,30 @@ def deney(w, elf, sayac):
               seri_baglanti=True, gop_coz=(1280, 800), qemu_ek=ses) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         sihirbazi_gec(c)
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
         ses_pikselleri = [(1190 + i * 2, 791, 0x61748c) for i in range(5)]
         piksel_kontrol(c, ses_pikselleri)
         assert c.sayi("ks_masa_usb_kayip") == sayac
         tus_vur(c, "f1", "alt")
         tus_vur(c, "down")
         tus_vur(c, "ret")
-        uygulama_hucre(c, 88, 76, "Dosyalar", arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, *gorunum139.baslik(2), "Dosyalar", arka=gorunum139.ODAK)
         surukle(c, 349, 229, 500, 430)
         q.call("blockdev-add", {"node-name": "masa-usb", "driver": "raw",
                                "file": {"driver": "file", "filename": str(parti.disk)}})
         q.call("device_add", {"driver": "usb-storage", "id": "masa-depo",
                              "drive": "masa-usb", "bus": "x.0", "port": "4"})
         bildirim_goster(c, "USB takıldı")
-        satir, _ = uygulama_hucre(c, 88, 132, "usb1p1", arka=gorunum139.ALT, satirlar=12)
+        satir, _ = uygulama_hucre(c, *gorunum139.yalin(2, satir=2), "usb1p1", arka=gorunum139.ALT, satirlar=12)
         tikla(c, 116, satir + 8)
-        uygulama_hucre(c, 168, 100, "/diskler/usb1p1", arka=gorunum139.ALT)
+        uygulama_hucre(c, *gorunum139.dosya(satir=0), "/diskler/usb1p1", arka=gorunum139.ALT)
         with socket.socket(socket.AF_UNIX) as moni:
             moni.connect(str(w / "dalga12-uart.sock"))
             seri_komut(c, moni, "bagla --yazilabilir usb1p1", b"KABUK_HAZIR")
             seri_komut(c, moni, "yaz /diskler/usb1p1/iz.txt dalga44", b"KABUK_HAZIR")
             assert not temiz(parti)
             tus_vur(c, "f3")
-            _, ekran = uygulama_hucre(c, 88, 116, "Güvenle çıkarıldı", arka=gorunum139.ALT, satirlar=25)
+            _, ekran = uygulama_hucre(c, *gorunum139.yalin(2, satir=1), "Güvenle çıkarıldı", arka=gorunum139.ALT, satirlar=25)
             (w / "ornek.ppm").write_bytes(ekran.read_bytes())
             assert temiz(parti)
             seri_komut(c, moni, "cat /diskler/usb1p1/iz.txt", b"usb bellek cikarildi")

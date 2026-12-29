@@ -1,4 +1,5 @@
 """Kurulu x86 konuğunda ayar ve kopyalama hatalarından sonra diski dışarıdan oku."""
+import gorunum139
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import sys
@@ -46,20 +47,20 @@ def dene(w, kip):
                 c.vurus('down')
                 c.vurus('ret')
                 uygulama_hucre(c, *baslik(2), 'Dosyalar', arka=ODAK)
-                y, _ = uygulama_hucre(c, 280, 176, 'kaynak.bin', satirlar=7)
+                y, _ = uygulama_hucre(c, *gorunum139.dosya(), 'kaynak.bin', satirlar=7)
                 tikla(c, 292, y+6)
 
                 def kopyala(hedef, ileti, iptal=False):
                     c.vurus('f5')
-                    uygulama_hucre(c, 120, 136, 'Kopyala hedefi: ', arka=ALT)
+                    uygulama_hucre(c, *gorunum139.istem(), 'Kopyala hedefi: ', arka=ALT)
                     c.input(hedef)
                     if iptal:
                         c.vurus('esc')
                     if ileti in ('Disk dolu', 'Bölüm salt okunur'):
-                        uygulama_hucre(c, 336, 326, ileti, arka=0x2b1a20, on=0xffe4e6)
+                        uygulama_hucre(c, *gorunum139.kutu(1280, 800), ileti, arka=0x2b1a20, on=0xffe4e6)
                         c.vurus('esc')
                     else:
-                        uygulama_hucre(c, 120, 608, ileti, arka=ALT)
+                        uygulama_hucre(c, *gorunum139.durum(), ileti, arka=ALT)
                     print(hedef, ileti, flush=True)
 
                 if kip == 'dolu':

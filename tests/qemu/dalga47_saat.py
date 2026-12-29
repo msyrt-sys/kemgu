@@ -21,7 +21,7 @@ def kos(kok, derleyici):
         with boot(w, esp, nvme, sata, klavye="ps2", ag_aygitlari=("-nic", "none"),
                   gop_coz=(1280, 800)) as (q, p, seri):
             c = acilis_konsolu(w, q, p, seri)
-            uygulama_hucre(c, 72, 92, "> ")
+            uygulama_hucre(c, *gorunum139.hucre(), "> ")
             uygulama_hucre(c, 1208, 784, saat, arka=gorunum139.ALT)
             assert c.mem(c.symbols["ag_ntp_oto"], 1) == b"\0"
             q.call("quit")

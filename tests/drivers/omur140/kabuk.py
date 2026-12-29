@@ -9,7 +9,7 @@ from unittest.mock import patch
 from bekle import bekle
 from omur105 import kos, cekirdek_derle
 from omur112 import goruntu
-from oturum111 import islemler, hucre
+from oturum111 import islemler
 
 
 def dene(w, adet, iz):
@@ -63,13 +63,7 @@ def dene(w, adet, iz):
         print('Ek bloklar', sorted(map(hex, ek)), 'canlı kalan', sorted(map(hex, ek & blok.keys())))
         assert not ek.intersection(blok)
 
-    def guncel(c, x, y, *args, **kw):
-        # Dalga 135 ortak başlık ve araç çubuğu. Glifler aynı.
-        x, y = {(72, 68): (104, 72), (88, 76): (120, 104),
-                (88, 100): (120, 160)}.get((x, y), (x, y))
-        return hucre(c, x, y, *args, **kw)
-
-    with patch('omur105.cekirdek_derle', derle), patch('oturum111.hucre', guncel):
+    with patch('omur105.cekirdek_derle', derle):
         kos(w, 'build/codegen', False, 0, 0, islem=acik, smp=4, kapaninca=kapali)
 
 

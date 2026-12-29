@@ -1,4 +1,5 @@
 """Başlarken sayfasını küçük USB imajında gerçek tuşlarla ve ekranla doğrula."""
+import gorunum139
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
@@ -53,11 +54,11 @@ def ilk_gun(w, metin):
         tus_vur(c, 'ret')
         uygulama_hucre(c, *baslik(2), menu[2], arka=ODAK)
         c.input(yaz[0])
-        uygulama_hucre(c, 176, 160, yaz[0])
+        uygulama_hucre(c, *gorunum139.belge(2), yaz[0])
         tus_vur(c, 's', 'ctrl')
-        uygulama_hucre(c, 120, 136, kayit[1], arka=ALT)
+        uygulama_hucre(c, *gorunum139.istem(), kayit[1], arka=ALT)
         c.input(kayit[2])
-        uygulama_hucre(c, 120, 608, kayit[4], arka=ALT)
+        uygulama_hucre(c, *gorunum139.durum(), kayit[4], arka=ALT)
         tus_vur(c, 'f4', 'alt')
         uygulama_hucre(c, *baslik(), kapat[1], arka=ODAK)
         tus_vur(c, 'esc')

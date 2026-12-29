@@ -1,4 +1,5 @@
 """Tek ön plan masaüstünde dört ayrı yük ve eşzamanlı indirme + kayıt."""
+import gorunum139
 import argparse
 from hashlib import sha256
 import os
@@ -143,7 +144,7 @@ def kos(w, arm, adet, izli, taban):
         satir(b'BITTI144\n')
         assert len(http.istek) == 2*(adet+1), len(http.istek)
         assert all(x.startswith(b'GET /a.txt ') for x in http.istek)
-        omur105.hucre(c, 104, 72, 'Terminal 1', arka=omur105.ODAK)
+        omur105.hucre(c, *gorunum139.baslik(), 'Terminal 1', arka=omur105.ODAK)
 
     with patch.object(omur105, 'derle', lambda *args, **kw: hazirla(w, *args, **kw)), \
          patch.object(omur105, 'cekirdek_derle', derle), \

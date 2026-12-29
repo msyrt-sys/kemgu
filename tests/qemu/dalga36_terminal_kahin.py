@@ -11,15 +11,15 @@ from dalga33_pencere_kahin import (bekle, boot, derle, dugme, ekran, fare_olayi,
 from surec_kahin import SurecConsole
 
 
-def satiri_bul(c, metin, renk=bytes.fromhex('e6eef5'), sonra=0, *, pencere=(192, 128), satirlar=8):
+def satiri_bul(c, metin, renk=bytes.fromhex('e6eef5'), sonra=0, *, pencere=(192, 128), satirlar=8, baslangic=None):
     noktalar = []
     yazi(lambda x, y, n, rgb: noktalar.append((x, y)), 0, 0, metin)
 
     def olc():
         gen, _, b = screendump(c.q.f, c.w / 'dalga36-terminal.ppm', c.q.response)
         for s in range(satirlar):
-            y = pencere[1]+28+s*16
-            x = pencere[0]+8
+            x, ilk = baslangic or (pencere[0]+8, pencere[1]+28)
+            y = ilk+s*16
             if y > sonra and all(b[3*(gen*(y+gy)+x+gx):3*(gen*(y+gy)+x+gx)+3] == renk for gx, gy in noktalar):
                 return x, y
         return None

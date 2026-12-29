@@ -135,7 +135,8 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
             return
         dosya_sec("hata.kem")
         c.vurus("f5" if f5 else "f7")
-        y, dump = uygulama_hucre(c, dx, dy-16, f"{kod}  {satir}:{sutun}", arka=0x28374d)
+        y, dump = uygulama_hucre(c, dx, dy-16, f"{kod}  {satir}:{sutun}",
+                                  arka=0x28374d, numara_ayraci=True)
         uygulama_hucre(c, dx, y + 16, "Denetim tanıları", arka=gorunum139.ALT)
         # F5 ilk tanıya kendiliğinden, F7 tıklayınca gitmeli.
         if not f5:

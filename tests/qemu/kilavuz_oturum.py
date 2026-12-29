@@ -1,4 +1,5 @@
 """Kılavuz oturumunu ve araçların yardım listesine etkisini iki imajda sına."""
+import gorunum139
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -24,12 +25,12 @@ def yardimi_ac(c, metin):
     komut = "baslat masaustu oturum"
     konum = len(c.expected)
     c.input(komut)
-    uygulama_hucre(c, 104, 128, "> ")
+    uygulama_hucre(c, *gorunum139.hucre(), "> ")
     tus_vur(c, "f1", "alt")
     tus_vur(c, "down")
     tus_vur(c, "ret")
     uygulama_hucre(c, *baslik(2), "Dosyalar", arka=ODAK)
-    uygulama_hucre(c, 280, 176, "yardim.txt")
+    uygulama_hucre(c, *gorunum139.dosya(), "yardim.txt")
     git(c, 292, 184)
     dugme_bekle(c, True)
     dugme_bekle(c, False)
@@ -49,7 +50,7 @@ def yardimi_ac(c, metin):
     dugme_bekle(c, True)
     dugme_bekle(c, False)
     tus_vur(c, "ret")
-    uygulama_hucre(c, 88, 76, "Sistem Bilgisi", arka=PNC_ODAK)
+    uygulama_hucre(c, *gorunum139.yalin(2, baslik=True), "Sistem Bilgisi", arka=PNC_ODAK)
     tus_vur(c, "f4", "alt")
     uygulamayi_kapat(c, konum, komut)
 

@@ -46,7 +46,7 @@ def baski(m, c, i):
     # Altı ortak uygulama iskeletli pencere kullanır. Diğer başlıklar
     # küçük pencere düzenindedir, saat ve takvim sağ alta sabitlenir.
     ortak = i in (0, 1, 2, 3, 4, 6)
-    x, y = gorunum139.baslik(2, *BOY) if ortak else (88, 76)
+    x, y = gorunum139.baslik(2, *BOY) if ortak else gorunum139.yalin(2, baslik=True)
     _, sol, ust, _, boy = gorunum139.pencere(*BOY, 2)
     alt = ust+boy-24
     if i in (3, 15):

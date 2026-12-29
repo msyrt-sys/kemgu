@@ -40,12 +40,13 @@ def dene(kok):
     def ac(q, p, seri):
         c = acilis_konsolu(w, q, p, seri)
         sihirbazi_gec(c)
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
         return c
 
     def satir(c, etiket, secili=True):
-        arka = gorunum139.PNC_ODAK if secili else gorunum139.IC
-        uygulama_hucre(c, 88, 372, "Güç düğmesi: " + etiket, arka=arka)
+        renk = dict(on=gorunum139.BEYAZ, arka=gorunum139.SECIM) if secili else {}
+        uygulama_hucre(c, *gorunum139.ayar(2, 15), "Güç düğmesi", **renk)
+        uygulama_hucre(c, *gorunum139.ayar(2, 15, deger=True), etiket, **renk)
 
     with boot(w, esp, nvme, sata, **sec, qemu_ek=s3_yok, seri_baglanti=True) as (q, p, seri):
         c = ac(q, p, seri)
@@ -67,7 +68,7 @@ def dene(kok):
         tus_vur(c, "ret")
         satir(c, "Kapat")
         tikla(c, 125, 378)
-        satir(c, "Uyku / ekran kapat")
+        satir(c, "Uyku")
         assert b"guc_dugmesi=uyku\n" in ayar()
         q.call("system_powerdown")
         ppm = w / "guc.ppm"
@@ -75,7 +76,7 @@ def dene(kok):
               sure=12, surec=p)
         assert q.call("query-status")["status"] == "running"
         tus_vur(c, "shift")
-        satir(c, "Uyku / ekran kapat")
+        satir(c, "Uyku")
         screendump(q.f, ppm, q.response)
         with Image.open(ppm) as resim:
             resim.save(w / "guc-ayari.png")
@@ -85,7 +86,7 @@ def dene(kok):
     with boot(w, esp, nvme, sata, **sec, qemu_ek=s3_yok) as (q, p, seri):
         c = ac(q, p, seri)
         ayarlar_ac(c)
-        satir(c, "Uyku / ekran kapat", secili=False)
+        satir(c, "Uyku", secili=False)
         tikla(c, 125, 378)
         satir(c, "Sor")
         assert b"guc_dugmesi=" not in ayar()
@@ -108,7 +109,7 @@ def dene(kok):
         ayarlar_ac(c)
         satir(c, "Kapat", secili=False)
         tikla(c, 125, 378)
-        satir(c, "Uyku / ekran kapat")
+        satir(c, "Uyku")
         q.call("system_powerdown")
         bekle("Uyku tercihi ile ACPI S3", lambda: q.call("query-status")["status"],
               lambda s: s == "suspended", sure=15, surec=p)
@@ -117,7 +118,7 @@ def dene(kok):
         bekle("S3 uyanışından sonra masaüstü", lambda: seri.read_bytes().count(b"KEMGU-OS UEFI\n"),
               lambda n: n == 2, sure=50, surec=p)
         sihirbazi_gec(c)
-        satir(c, "Uyku / ekran kapat", secili=False)
+        satir(c, "Uyku", secili=False)
         assert [o["event"] for o in q.olaylar if o["event"] in ("SUSPEND", "WAKEUP")] == ["SUSPEND", "WAKEUP"]
     fsck(w, esp, "guc-ayari-esp")
     fsck(w, veri, "guc-ayari-veri")

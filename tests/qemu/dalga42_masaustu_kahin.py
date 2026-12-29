@@ -594,7 +594,7 @@ def tus_vur(c, ad, *degistiriciler):
 from gorunum139 import ON, IC as IC_RENK, CIZGI
 
 
-def uygulama_hucre(c, x, y, metin, *, on=ON, arka=IC_RENK, satirlar=1, olcek=1, sure=15, alt_cizgi=False, istem=False):
+def uygulama_hucre(c, x, y, metin, *, on=ON, arka=IC_RENK, satirlar=1, olcek=1, sure=15, alt_cizgi=False, istem=False, numara_ayraci=False):
     gen = len(metin) * 8
     font = font_yukle()
     pikseller = [arka] * (gen * 16)
@@ -605,6 +605,10 @@ def uygulama_hucre(c, x, y, metin, *, on=ON, arka=IC_RENK, satirlar=1, olcek=1, 
         pikseller[16:gen] = [CIZGI]*(gen-16)
     if alt_cizgi:
         pikseller[-gen:] = [CIZGI]*gen
+    if numara_ayraci:
+        # Düzenle numara çizgisini tanı kodundan sonraki ikinci boşluğa çizer.
+        assert metin[5] == ' '
+        pikseller[40::gen] = [CIZGI]*16
     gen_ilk = gen
     gen = gen * olcek
     yuk = 16 * olcek
@@ -634,16 +638,16 @@ def dosyalar_kos(c, ornek=None):
     komut_satiri = 'baslat masaustu oturum'
     konum = len(c.expected)
     c.input(komut_satiri)
-    uygulama_hucre(c, 104, 128, '> ')
+    uygulama_hucre(c, *r.hucre(), '> ')
     tus_vur(c, 'f1', 'alt')
     tus_vur(c, 'down')
     tus_vur(c, 'ret')
-    uygulama_hucre(c, 120, 104, 'Dosyalar', arka=r.ODAK)
-    uygulama_hucre(c, 120, 160, 'Diskler', arka=r.ALT)
-    uygulama_hucre(c, 280, 160, '/ram', arka=r.ALT)
-    uygulama_hucre(c, 120, 192, 'usb0p2', arka=r.ALT, satirlar=5)
-    uygulama_hucre(c, 120, 192, 'nvme0p1', arka=r.ALT, satirlar=5)
-    uygulama_hucre(c, 120, 192, 'sata0p1', arka=r.ALT, satirlar=5)
+    uygulama_hucre(c, *r.baslik(2), 'Dosyalar', arka=r.ODAK)
+    uygulama_hucre(c, *r.hucre(2, satir=0), 'Diskler', arka=r.ALT)
+    uygulama_hucre(c, *r.dosya(satir=0), '/ram', arka=r.ALT)
+    uygulama_hucre(c, *r.hucre(2, satir=2), 'usb0p2', arka=r.ALT, satirlar=5)
+    uygulama_hucre(c, *r.hucre(2, satir=2), 'nvme0p1', arka=r.ALT, satirlar=5)
+    uygulama_hucre(c, *r.hucre(2, satir=2), 'sata0p1', arka=r.ALT, satirlar=5)
 
     def tikla(x, y):
         git(c, x, y)
@@ -651,38 +655,38 @@ def dosyalar_kos(c, ornek=None):
         dugme_bekle(c, False)
         git(c, 600, 400)
 
-    uygulama_hucre(c, 280, 176, 'alpha.txt')
-    uygulama_hucre(c, 280, 192, 'beta.html')
+    uygulama_hucre(c, *r.dosya(), 'alpha.txt')
+    uygulama_hucre(c, *r.dosya(satir=2), 'beta.html')
     tus_vur(c, 'f2')
-    _, yol = uygulama_hucre(c, 280, 176, '[F] alpha.t', arka=r.SECIM, on=r.BEYAZ)
+    _, yol = uygulama_hucre(c, *r.dosya(), '[F] alpha.t', arka=r.SECIM, on=r.BEYAZ)
     if ornek:
         ornek.write_bytes(yol.read_bytes())
     tus_vur(c, 'f2')
     tikla(292, 184)
-    uygulama_hucre(c, 280, 176, 'alpha.txt', arka=r.SECIM, on=r.BEYAZ)
+    uygulama_hucre(c, *r.dosya(), 'alpha.txt', arka=r.SECIM, on=r.BEYAZ)
     tus_vur(c, 'f5')
-    uygulama_hucre(c, 120, 136, 'Kopyala hedefi: ', arka=r.ALT)
+    uygulama_hucre(c, *r.istem(), 'Kopyala hedefi: ', arka=r.ALT)
     c.input('kopya.txt')
-    uygulama_hucre(c, 280, 208, 'kopya.txt')
+    uygulama_hucre(c, *r.dosya(satir=3), 'kopya.txt')
     tikla(292, 216)
     tus_vur(c, 'f6')
-    uygulama_hucre(c, 120, 136, 'Taşı hedefi: ', arka=r.ALT)
+    uygulama_hucre(c, *r.istem(), 'Taşı hedefi: ', arka=r.ALT)
     c.input('tasinan.txt')
-    uygulama_hucre(c, 280, 208, 'tasinan.txt')
+    uygulama_hucre(c, *r.dosya(satir=3), 'tasinan.txt')
     tikla(292, 216)
     tus_vur(c, 'delete')
     uygulama_hucre(c, *r.kutu(1280, 800), 'Silinsin mi? E/H', arka=r.BOLME, on=r.BEYAZ)
     tus_vur(c, 'h')
-    uygulama_hucre(c, 280, 208, 'tasinan.txt', arka=r.SECIM, on=r.BEYAZ)
+    uygulama_hucre(c, *r.dosya(satir=3), 'tasinan.txt', arka=r.SECIM, on=r.BEYAZ)
     tus_vur(c, 'delete')
     tus_vur(c, 'e')
-    uygulama_hucre(c, 280, 208, '           ')
+    uygulama_hucre(c, *r.dosya(satir=3), '           ')
     tikla(292, 200)
-    uygulama_hucre(c, 280, 192, 'beta.html', arka=r.SECIM, on=r.BEYAZ)
+    uygulama_hucre(c, *r.dosya(satir=2), 'beta.html', arka=r.SECIM, on=r.BEYAZ)
     git(c, 292, 200)
     cift_tikla(c)
     git(c, 600, 400)
-    uygulama_hucre(c, 136, 136, 'Görüntüleyici', arka=r.ODAK)
+    uygulama_hucre(c, *r.baslik(3), 'Görüntüleyici', arka=r.ODAK)
     uygulamayi_kapat(c, konum, komut_satiri)
     liste = komut(c, 'ls /ram')
     assert b'alpha.txt' in liste and b'beta.html' in liste and b'tasinan.txt' not in liste, liste
@@ -706,11 +710,11 @@ def belgeler_kos(c, ornek=None):
     komut_satiri = 'baslat masaustu oturum'
     konum = len(c.expected)
     c.input(komut_satiri)
-    uygulama_hucre(c, 104, 128, '> ')
+    uygulama_hucre(c, *r.hucre(), '> ')
     tus_vur(c, 'f1', 'alt')
     tus_vur(c, 'down')
     tus_vur(c, 'ret')
-    uygulama_hucre(c, 120, 104, 'Dosyalar', arka=r.ODAK)
+    uygulama_hucre(c, *r.baslik(2), 'Dosyalar', arka=r.ODAK)
 
     def ac(y, ad):
         # Örtüşen pencerelerin odak çizimi çift tıklama aralığına girmesin.
@@ -732,11 +736,11 @@ def belgeler_kos(c, ornek=None):
         git(c, 1200, 600)
 
     ac(176, 'bir.txt')
-    uygulama_hucre(c, 136, 136, 'Düzenle', arka=r.ODAK)
+    uygulama_hucre(c, *r.baslik(3), 'Düzenle', arka=r.ODAK)
     tasi(168, 138, 440, 42)
     uygulama_hucre(c, 408, 40, 'Düzenle', arka=r.ODAK)
     ac(192, 'iki.txt')
-    uygulama_hucre(c, 152, 168, 'Düzenle', arka=r.ODAK)
+    uygulama_hucre(c, *r.baslik(4), 'Düzenle', arka=r.ODAK)
     tasi(184, 170, 520, 180)
     uygulama_hucre(c, 488, 178, 'Düzenle', arka=r.ODAK)
     tus_vur(c, 'end')
@@ -861,12 +865,12 @@ def surukle_kos(c, ornek=None):
     masa = 'baslat masaustu oturum'
     konum = len(c.expected)
     c.input(masa)
-    uygulama_hucre(c, 72, 92, '> ')
+    uygulama_hucre(c, *r.hucre(), '> ')
     tus_vur(c, 'f1', 'alt')
     for _ in range(2):
         tus_vur(c, 'down')
     tus_vur(c, 'ret')
-    uygulama_hucre(c, 88, 76, 'Düzenle', arka=r.PNC_ODAK)
+    uygulama_hucre(c, *r.baslik(2), 'Düzenle', arka=r.ODAK)
 
     def surukle(x, y, sx, sy):
         git(c, x, y)
@@ -876,35 +880,43 @@ def surukle_kos(c, ornek=None):
         dugme_bekle(c, False)
         git(c, 1200, 600)
 
-    surukle(135, 82, 455, 82)
+    bx, by = r.baslik(2)
+    dx = 320
+    surukle(bx+40, by+4, bx+40+dx, by+4)
+    ex, ey = r.belge(2)
+    ax, ay = r.durum()
+    fx, fy = r.dosya(3)
+    # Dosyalar öndeyken düzenleyicinin sağ bölümü açıkta kalır.
+    hedef = ex+dx+480, ey+8
     tus_vur(c, 'f1', 'alt')
     tus_vur(c, 'up')
     tus_vur(c, 'ret')
-    uygulama_hucre(c, 104, 84, 'Dosyalar', arka=r.PNC_ODAK)
-    uygulama_hucre(c, 184, 124, 'ilk.txt')
-    uygulama_hucre(c, 184, 140, 'ikinci.txt')
-    surukle(190, 132, 76, 124)
-    uygulama_hucre(c, 72, 92, '> ')
-    uygulama_hucre(c, 408, 212, 'İsimsiz', arka=r.ALT)
+    uygulama_hucre(c, *r.baslik(3), 'Dosyalar', arka=r.ODAK)
+    uygulama_hucre(c, fx, fy, 'ilk.txt')
+    uygulama_hucre(c, fx, fy+16, 'ikinci.txt')
+    surukle(fx+6, fy+8, *r.hucre())
+    uygulama_hucre(c, *r.hucre(), '> ')
+    uygulama_hucre(c, ax+dx, ay, 'İsimsiz', arka=r.ALT)
     once = c.tik()
     bekle('Dosya çift tıklama aralığı doldu', c.tik,
           lambda tik: tik >= once + 45, sure=5, surec=c.p)
 
-    surukle(190, 132, 425, 116)
-    uygulama_hucre(c, 408, 100, 'B', arka=r.PNC_ODAK)
-    uygulama_hucre(c, 416, 100, 'irinci')
-    _, yol = uygulama_hucre(c, 408, 212, '/ram/ilk.txt', arka=r.ALT)
+    surukle(fx+6, fy+8, *hedef)
+    uygulama_hucre(c, ex+dx, ey, 'B', arka=r.ODAK)
+    uygulama_hucre(c, ex+dx+8, ey, 'irinci')
+    _, yol = uygulama_hucre(c, ax+dx, ay, '/ram/ilk.txt', arka=r.ALT)
     if ornek:
         ornek.write_bytes(yol.read_bytes())
 
     tus_vur(c, 'end')
     tus_vur(c, 'x')
-    uygulama_hucre(c, 408, 100, 'Birincix')
-    surukle(190, 148, 425, 116)
-    uygulama_hucre(c, 408, 212, 'Önce belgeyi kaydedin', arka=r.ALT)
-    uygulama_hucre(c, 408, 100, 'Birincix')
+    uygulama_hucre(c, ex+dx, ey, 'Birincix')
+    surukle(fx+6, fy+24, *hedef)
+    uygulama_hucre(c, ax+dx, ay, 'Önce belgeyi kaydedin', arka=r.ALT)
+    uygulama_hucre(c, ex+dx, ey, 'Birincix')
     tus_vur(c, 'esc')
-    uygulama_hucre(c, 408, 212, 'Kaydetmeden kapat? E/H', arka=r.ALT)
+    kx, ky = r.kutu(1280, 800)
+    uygulama_hucre(c, kx+dx, ky, 'Kaydetmeden kapat? E/H', arka=r.BOLME, on=r.BEYAZ)
     tus_vur(c, 'e')
     uygulamayi_kapat(c, konum, masa)
     c.expected = c.output()
@@ -963,19 +975,19 @@ def bildirim_kos(w, derleyici, masaustu, ornek, *, gecmis=False):
         with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=(1280, 800), ag_aygitlari=ag,
                   seri_baglanti=True, cpu_modeli='max,+rdrand') as (q, p, dosya):
             c = SurecConsole(w, q, p, dosya)
-            uygulama_hucre(c, 72, 92, '> ')
+            uygulama_hucre(c, *r.hucre(), '> ')
             if gecmis:
                 tus_vur(c, 'f3', 'alt')
                 uygulama_hucre(c, 32, 32, 'Bildirim geçmişi', arka=r.PASIF)
                 uygulama_hucre(c, 32, 48, 'Henüz bildirim yok', arka=r.PASIF)
                 tus_vur(c, 'esc')
-                uygulama_hucre(c, 72, 92, '> ')
+                uygulama_hucre(c, *r.hucre(), '> ')
             with socket.socket(socket.AF_UNIX) as seri:
                 seri.connect(str(w / 'dalga12-uart.sock'))
                 seri_komut(c, seri, 'ag ayarla 10.0.2.15/24 10.0.2.2', b'AG AYAR OK\n')
                 seri_komut(c, seri, 'ag dns tcp 10.0.2.100', b'DNS TCP 10.0.2.100\n')
                 c.input('indir http://dalga39.test/duz /ram/yok.txt')
-                y, _ = uygulama_hucre(c, 72, 108, 'indir hata ', satirlar=6)
+                y, _ = uygulama_hucre(c, *r.hucre(satir=1), 'indir hata ', satirlar=6)
                 uygulama_hucre(c, 72, y + 16, '> ', satirlar=2)
                 uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
                 c.input('indir https://dalga39.test/duz /ram/indir.txt')

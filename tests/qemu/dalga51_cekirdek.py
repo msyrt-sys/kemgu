@@ -102,7 +102,7 @@ def dene(cekirdek, adet, grafik=False):
     with boot(w, usb[0], nvme, sata, klavye="ps2", smp=adet, gop_coz=(1280, 800),
               ag_aygitlari=("-nic", "none"), seri_baglanti=True) as (q, p, seri):
         c = acilis_konsolu(w, q, p, seri)
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
         if grafik:
             cubuk_denetle(c)
             return
@@ -110,7 +110,7 @@ def dene(cekirdek, adet, grafik=False):
         for _ in range(6):
             tus_vur(c, "down")
         tus_vur(c, "ret")
-        uygulama_hucre(c, 88, 132, "PID   Durum Dilim  Surec")
+        uygulama_hucre(c, *gorunum139.hucre(2, satir=2), "PID   Durum  Dilim Surec", alt_cizgi=True)
 
         def goruntu():
             gen, _, piksel = screendump(q.f, yol, q.response)
@@ -126,7 +126,7 @@ def dene(cekirdek, adet, grafik=False):
                     lambda a: a[0] >= 0 and all(0 <= n <= 4 for n in a[1:]), sure=12, surec=p)
         print(f"Görev yöneticisi {adet} CPU boşta {bos}", flush=True)
         if adet == 1:
-            uygulama_hucre(c, 256, 100, " " * 9)
+            uygulama_hucre(c, *gorunum139.hucre(2, 21), " " * 9)
             return
         with socket.socket(socket.AF_UNIX) as soket:
             soket.connect(str(w / "dalga12-uart.sock"))

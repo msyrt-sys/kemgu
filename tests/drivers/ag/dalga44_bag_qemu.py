@@ -37,7 +37,7 @@ def deney(w, model, negatif, ornek):
         with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800), ag_aygitlari=ag,
                   seri_baglanti=True) as (q, p, dosya):
             c = SurecConsole(w, q, p, dosya)
-            uygulama_hucre(c, 72, 92, "> ")
+            uygulama_hucre(c, *gorunum139.hucre(), "> ")
             if negatif:
                 git(c, 1154, 789)
                 dugme_bekle(c, True)

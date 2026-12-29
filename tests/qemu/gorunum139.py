@@ -32,8 +32,9 @@ def tuval(gen, yuk, no=3):
     return x+8, y+64, w-16, h-96
 
 
-def kutu(gen, yuk, no=2):
-    return onay(pencere(gen, yuk, no))
+def kutu(gen, yuk, no=2, *, aciklama=False):
+    x, y = onay(pencere(gen, yuk, no))
+    return x, y+36 if aciklama else y
 
 
 def onay(p):
@@ -69,16 +70,16 @@ def belge(no=3, sutun=0, satir=0):
     return hucre(no, 7+sutun, satir)
 
 
-def yalin(no, baslik=False):
+def yalin(no, baslik=False, *, sutun=0, satir=0):
     """Ortak araç çubuğu olmayan Yardım, Hesap, Arama ve LLVM pencereleri."""
-    return 64+16*(no-1)+8, 64+8*(no-1)+(4 if baslik else 28)
+    return 64+16*(no-1)+8+8*sutun, 64+8*(no-1)+(4 if baslik else 28)+16*satir
 
 
-def ayar(no, sira, olcek=1, deger=False):
+def ayar(no, sira, olcek=1, deger=False, *, ilk=0):
     x, y, w, _ = tuval(1280, 800, no)
-    ara = sum(sira >= i for i in (3, 8, 13))*10
+    ara = sum(ilk < i <= sira for i in (3, 8, 13))*10
     sutun = min(30, w//(16*olcek)) if deger else 1
-    return x + 8*sutun*olcek, y + (24*sira+ara+4)*olcek
+    return x + 8*sutun*olcek, y + (24*(sira-ilk)+ara+4)*olcek
 
 
 def istem(no=2):
@@ -90,3 +91,8 @@ def sigdir(p, gen, yuk):
     no, x, y, w, h = p
     w, h = min(w, gen), min(h, yuk)
     return no, min(x, gen-w), min(y, yuk-h), w, h
+
+
+def kapat(no):
+    _, x, y, w, _ = pencere(1280, 800, no)
+    return x+w-4-11, y+3+11
