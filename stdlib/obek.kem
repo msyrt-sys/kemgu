@@ -109,8 +109,26 @@ genel işlev obek_kur<T>(xs: Dizi<T>) -> Dizi<T> {
     değişken n: tam32 = obek_boyut(xs);
     değişken o: Dizi<T> = xs;
     değişken i: tam32 = n / 2 - 1;
+    // Çok büyük dizide eski çocuk indeksi taşma davranışını koru.
+    eğer n >= 1073741824 {
+        iken i >= 0 { o = obek_asagi_ele(o, i); i = i - 1; }
+        ver o;
+    }
     iken i >= 0 {
-        o = obek_asagi_ele(o, i);
+        // Kökü elde tut. Her düzeyde yalnız seçilen çocuğu yukarı taşı.
+        değişken kök = o[i];
+        değişken k = i;
+        değişken sür = doğru;
+        iken sür ve k < n / 2 {
+            değişken sol = k * 2 + 1;
+            değişken en = k;
+            değişken x = kök;
+            eğer o[sol] < x { en = sol; x = o[sol]; }
+            eğer sol + 1 < n ve o[sol + 1] < x { en = sol + 1; x = o[sol + 1]; }
+            eğer en == k { sür = yanlış; }
+            değilse { o[k] = x; k = en; }
+        }
+        eğer k != i { o[k] = kök; }
         i = i - 1;
     }
     ver o;
