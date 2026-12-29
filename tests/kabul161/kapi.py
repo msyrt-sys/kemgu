@@ -3,6 +3,7 @@ from datetime import date
 from pathlib import Path
 import sys
 import unittest
+import inspect
 import os
 import shlex
 import shutil
@@ -31,6 +32,10 @@ class Defter(unittest.TestCase):
         for deger in ("", "HEAD", "0"*40, self.tam[:6]):
             with self.subTest(deger=deger), self.assertRaisesRegex(ValueError, "commit"):
                 kayit.denetle([dict(self.s, commit=deger)], [])
+
+    def test_olmayan(self):
+        with self.assertRaisesRegex(ValueError, "commit depoda yok", msg="depoda olmayan commit kabul edildi"):
+            kayit.denetle([dict(self.s, commit="0"*40)], [])
 
     def test_alanlar(self):
         kayit.denetle([self.s], [])
@@ -122,7 +127,7 @@ class Aktar(unittest.TestCase):
     def test_sonuc(self):
         veri = ci_ornek(self.tam)
         veri["runs"]["workflow_runs"][0]["conclusion"] = "cancelled"
-        with self.assertRaisesRegex(ValueError, "CI sonucu"):
+        with self.assertRaisesRegex(ValueError, "CI sonucu", msg="iptal edilen koşu kabul edildi"):
             ekle.ci(json.dumps(veri).encode())
 
     def test_g6_ret(self):
@@ -284,7 +289,36 @@ class Kilavuz(unittest.TestCase):
                 self.assertEqual(durum.fiziksel_izler(fizik, durum.olcutler(durum.DIZIN/"olcut.tsv"))["H8.3"].kod, 0)
 
 
+def bozmalar():
+    # Kaynağa ve bayt kodu önbelleğine yazmadan her seferinde tek bir kuralı kaldır.
+    deneyler = (
+        (kayit.commit, 'git("rev-parse", "--verify", kisa + "^{commit}")', "kisa",
+         Defter, "test_olmayan", "depoda olmayan commit kabul edildi"),
+        (ekle.basari, 'adim.get("conclusion") != "success"', "False",
+         Aktar, "test_sonuc", "iptal edilen koşu kabul edildi"),
+        (durum.degerlendir, 'ad != "H1.11" and', "False and",
+         Rapor, "test_bayat", "bayat CI kabul edildi"),
+        (dis.eksikler, 'sha not in bulunan', "False",
+         Main, "test_eksik", "eksik birleşme gizlendi"),
+    )
+    for islev, eski, yeni, sinif, test, ileti in deneyler:
+        metin = inspect.getsource(islev)
+        if metin.count(eski) != 1:
+            raise AssertionError(f"Bozma tekil değil {eski}")
+        ortam = {}
+        exec(compile(metin.replace(eski, yeni), "<bozma161>", "exec"), islev.__globals__, ortam)
+        ad = islev.__name__
+        sonuc = unittest.TestResult()
+        with patch.object(inspect.getmodule(islev), ad, ortam[ad]):
+            sinif(test).run(sonuc)
+        if (sonuc.testsRun != 1 or sonuc.errors or len(sonuc.failures) != 1
+                or ileti not in sonuc.failures[0][1].splitlines()[-1]):
+            raise AssertionError(f"{ad} beklenen ileti yok {sonuc.errors} {sonuc.failures}")
+        print(f"Bozma {ad} → {ileti}")
+
+
 if __name__ == "__main__":
     if not unittest.main(verbosity=2, exit=False).result.wasSuccessful():
         raise SystemExit(1)
+    bozmalar()
     print("KANIT161 OK")

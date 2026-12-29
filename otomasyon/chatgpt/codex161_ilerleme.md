@@ -29,3 +29,10 @@ entegrasyona bırakıldı.
 - [x] 6 · 09.25 · 16/16, 3,94 sn. Kılavuzdan alınan üç komutun
   önizleme, yazma ve yineleneni reddetme yolları ayrı geçici depoda
   sınandı. Seçili koşum 12 sn, rc=2, yüzey ve sürücü haritaları bekliyor.
+- [x] 7 · 09.26 · 17/17 ve 4/4 bozma, 4,63 sn. Her bozmada yalnız
+  beklenen sınamanın son hata satırı doğrulandı. Seçili koşum 10 sn,
+  rc=2, bekleyen iki harita.
+  - Commit denetimi kaldırıldı → depoda olmayan commit kabul edildi
+  - Sonuç yok sayıldı → iptal edilen koşu kabul edildi
+  - Bayatlık kapatıldı → bayat CI kabul edildi
+  - Eksik birleşme gizlendi → eksik birleşme gizlendi
