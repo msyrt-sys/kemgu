@@ -1,6 +1,6 @@
 # KEMGU Dil Tanımı 1.0
 
-Bu taslak, C önyükleyicisinin ve KEMGU derleyicisinin ortak davranışını
+Bu taslak, KEMGU ile yazılmış derleyicinin davranışını
 tanımlar. Kuralların kimlikleri baskılar arasında değişmez. Bir kural
 kalkarsa numarası yeniden kullanılmaz. SOZ sözcük yapısını, SOZDIZIM
 dilbilgisini, TIP türleri, MOD adları ve modülleri, BEL belleği,
@@ -1753,7 +1753,7 @@ işlev main() -> tam32 {
 [İmza dizini](yerlesik.md) normal işlevlerle ayrılmış işlemleri
 ayırır. Sembol tablosundaki işlevler dış kapsamda bulunur. Ayrılmış
 işlem adını işlev olarak yeniden tanımlamak veya aynı adlı yereli
-çağırarak gölgelemek yasaktır. [Tanı dizini](tani.md) iki derleyicinin
+çağırarak gölgelemek yasaktır. [Tanı dizini](tani.md) KEMGU derleyicisinin
 iletilerini ilgili kurala bağlar. `--check` başarıda 0, kaynak hatasında
 1 döner. `--checkdump` çıktısı kod, satır ve sütun verir.
 

@@ -29,8 +29,13 @@ ikinci komut 42 yazmalı.
 
 Güvenilmeyen çalışma alanında istemci başlamaz. Sunucu beklenmedik biçimde
 kapanırsa uzantı oturum başına iki kez yeniden dener. Başlatılamazsa yolu
-ve çalıştırma iznini denetle. Komşu modüldeki değişikliği diske kaydet.
-Uzantı diğer açık KEMGU dosyalarını o zaman yeniden denetler.
+ve çalıştırma iznini denetle. Komşu modülü düzenlediğinde dil sunucusu,
+onu doğrudan veya dolaylı olarak kullanan açık belgelerin tanılarını
+yeniler. Kaydetmeden önce açık metni, dosyayı kapatınca diskteki sürümü
+kullanır. Mevcut VS Code uzantısında bu tanıları Sorunlar panelinde
+görmek için komşuyu kaydet. Kapalı bir dosyanın değiştiğini veya
+silindiğini sunucunun öğrenmesi için düzenleyicinin bildirim göndermesi
+gerekir.
 
 ## Başka düzenleyiciler
 
