@@ -188,11 +188,12 @@ def toplu_derle(derleyici, kaynaklar, dizin):
     with calisma_dizini(prefix="toplu-", dir=dizin, soket=False) as tmp:
         isabetler = {}
         urunler = []
+        ortak = ortak_ozet(derleyici) if onbellek_acik() else None
         for kaynak in kaynaklar:
             hedef = Path(tmp) / (kaynak.stem + ".elf")
             if hedef in urunler:
                 raise ValueError(f"Aynı ELF iki kez istendi: {hedef.name}")
-            derle(derleyici, kaynak, hedef, _isabetler=isabetler)
+            derle(derleyici, kaynak, hedef, _isabetler=isabetler, _ortak=ortak)
             urunler.append(hedef)
         _isabetleri_denetle(isabetler)
         for hedef in urunler:
@@ -207,50 +208,115 @@ def ir_parcalari(w, derleyici, kaynak, birlesik):
         f.write(hazirla(w, derleyici, ORTAK))
 
 
-def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, kemgu_araci=False):
+# Aynı bayrakları anahtar ve gerçek komut paylaşır. Diğer sabit komutları
+# (kemgu'nun C parçaları, objcopy ve IR düzeltmeleri) bu dosyanın özeti kapsar.
+IR_BAYRAKLARI = ("-ffreestanding", "-nostdlib", "-mgeneral-regs-only", "-O2",
+                 "-Wno-override-module", "-ffunction-sections", "-fdata-sections")
+LD_BAYRAKLARI = ("--gc-sections", "-z", "max-page-size=4096")
+BAGLAYICI = Path("linker/user-x86_64.ld")
+
+
+def ortak_ozet(derleyici):
+    # Toplu derlemede de yalnız bu çağrı boyunca paylaş. Bir sonraki tur
+    # aynı yoldaki yeni ikiliyi mtime ve boy değişmese bile görür.
     ozet = hashlib.sha256()
-    for yol in (birlesik, Path(arac(derleyici)), baglayici,   # Windows: .exe (arac/PATHEXT)
-                Path("test/strip_defined_declares.awk"), Path(__file__)):
+    for yol in (Path(arac(derleyici)), Path("test/strip_defined_declares.awk"),
+                Path(__file__), KOK / "test/cekirdek_modulleri.py"):
         ozet.update(hashlib.sha256(yol.read_bytes()).digest())
-    if kaynak.stem == "ir_elf":
-        ozet.update((birlesik.parent / "rt.bin").read_bytes())
-        ozet.update((birlesik.parent / "paket.o").read_bytes())
-    ozet.update(modul_ozeti(birlesik).encode("ascii"))
-    ozet.update(hashlib.sha256((KOK / "test/cekirdek_modulleri.py").read_bytes()).digest())
-    # Assembler bu metni doğrudan ELF'e ekler. Kaynak özeti dosyanın içeriğini kapsamaz.
-    if b'.incbin "boot/masa_yardim.dat"' in birlesik.read_bytes():
-        ozet.update(hashlib.sha256(MASA_YARDIM.read_bytes()).digest())
-    ozet.update(str(eski).encode("ascii"))
-    ozet.update(kaynak.stem.encode("utf-8"))
-    araclar = ("clang", "ld.lld", "awk")
-    if kemgu_araci:
-        for yol in KEMGU_ARAC_GIRDI:
-            ozet.update(hashlib.sha256(yol.read_bytes()).digest())
-        araclar += ("llvm-objcopy",)
-    for ad in araclar:
+    for ad in ("clang", "ld.lld", "awk"):
         yol = Path(arac(ad)).resolve(strict=True)
-        # Boy ve zaman damgası aynı kalsa da araç değişmiş olabilir.
-        with yol.open("rb") as girdi:
-            ozet.update(hashlib.sha256(girdi.read()).digest())
-        bilgi = yol.stat()
-        ozet.update(f"{yol}\0{bilgi.st_size}\0{bilgi.st_mtime_ns}\0{bilgi.st_ctime_ns}\0".encode("utf-8"))
+        ozet.update(str(yol).encode("utf-8") + b"\0")
+        ozet.update(hashlib.sha256(yol.read_bytes()).digest())
+        if ad != "awk":
+            ozet.update(hashlib.sha256(subprocess.check_output([arac(ad), "--version"])).digest())
+    return ozet
+
+
+def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, kemgu_araci=False,
+                     *, arm=False, ortak=None):
+    ozet = (ortak or ortak_ozet(derleyici)).copy()
+    veri = birlesik.read_bytes()
+    ozet.update(hashlib.sha256(veri).digest())
+    ozet.update(hashlib.sha256(baglayici.read_bytes()).digest())
+    ozet.update(modul_ozeti(birlesik).encode("ascii"))
+    for alan in (kaynak.stem, str(eski), str(arm), str(kaynak.stem in TAHLIYELI),
+                 *IR_BAYRAKLARI, *LD_BAYRAKLARI):
+        ozet.update(alan.encode("utf-8") + b"\0")
+    if kaynak.stem == "ir_elf":
+        for ad in ("rt.bin", "paket.o"):
+            ozet.update(hashlib.sha256((birlesik.parent / ad).read_bytes()).digest())
+    if b'.incbin "boot/masa_yardim.dat"' in veri:
+        ozet.update(hashlib.sha256(MASA_YARDIM.read_bytes()).digest())
+    if kemgu_araci:
+        for yol in (*KEMGU_ARAC_GIRDI, Path(arac("llvm-objcopy"))):
+            ozet.update(hashlib.sha256(yol.read_bytes()).digest())
+            if yol.suffix == ".kem":
+                ozet.update(modul_ozeti(yol).encode("ascii"))
     return ozet.hexdigest()
 
 
-def derleme_kaydet(elf, kayit):
+# Çekirdek gibi son kullanılan 64 kayıt, ayrıca ELF'ler için toplam bayt sınırı.
+KAYIT_SINIRI = 64
+BAYT_SINIRI = 64 * 1024 * 1024
+
+
+def buda(kok):
+    kayitlar = [p for p in kok.glob("*.elf") if re.fullmatch(r"[0-9a-f]{64}", p.stem)
+                and not p.is_symlink() and p.is_file()]
+    toplam = 0
+    for i, yol in enumerate(sorted(kayitlar, key=lambda p: p.stat().st_mtime_ns, reverse=True)):
+        toplam += yol.stat().st_size
+        if i >= KAYIT_SINIRI or toplam > BAYT_SINIRI:
+            yol.with_suffix(".sha256").unlink(missing_ok=True)
+            yol.unlink()
+
+
+def atomik_yaz(yol, veri):
     ara = None
     try:
-        with NamedTemporaryFile(dir=kayit.parent, prefix=".yaz-", delete=False) as dosya:
+        with NamedTemporaryFile(dir=yol.parent, prefix=".yaz-", delete=False) as dosya:
             ara = Path(dosya.name)
-            with elf.open("rb") as girdi:
-                shutil.copyfileobj(girdi, dosya)
-        ara.replace(kayit)
+            dosya.write(veri)
+        ara.replace(yol)
     finally:
         if ara:
             ara.unlink(missing_ok=True)
 
 
-def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, ssh_kanal=None, ssh_terminal=None, ssh_sftp=None, ssh_kimlik=None, ssh_yon=None, tls=None, kemgu_arac_rt=KEMGU_ARAC_RT, _isabetler=None):
+def kayit_ozeti(kayit, veri):
+    return hashlib.sha256(bytes.fromhex(kayit.stem) + veri).digest()
+
+
+def derleme_kaydet(elf, kayit):
+    veri = elf.read_bytes()
+    # Budama yalnız bu kısa kilit altında çalışır. Derleyici çalışırken
+    # diğer anahtarlar okunabilir. Son yayınlanan özet kaydı tamamlar.
+    with kilit_al(kayit.parent / "depo.lock"):
+        atomik_yaz(kayit, veri)
+        atomik_yaz(kayit.with_suffix(".sha256"), kayit_ozeti(kayit, veri))
+        buda(kayit.parent)
+
+
+def derleme_oku(kayit, elf):
+    with kilit_al(kayit.parent / "depo.lock"):
+        try:
+            if kayit.stat().st_size > BAYT_SINIRI:
+                return False
+            veri = kayit.read_bytes()
+            if kayit.with_suffix(".sha256").read_bytes() != kayit_ozeti(kayit, veri):
+                return False
+        except FileNotFoundError:
+            return False
+        kayit.touch()
+    elf.write_bytes(veri)
+    return True
+
+
+def onbellek_acik():
+    return os.environ.get("KEMGU_ELF_ONBELLEK", os.environ.get("KEMGU_TAM_TAKIM")) == "1"
+
+
+def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, ssh_kanal=None, ssh_terminal=None, ssh_sftp=None, ssh_kimlik=None, ssh_yon=None, tls=None, kemgu_arac_rt=KEMGU_ARAC_RT, _isabetler=None, _ortak=None):
     hedef.parent.mkdir(parents=True, exist_ok=True)
     hedef.unlink(missing_ok=True)
     with calisma_dizini(prefix="elf-", dir=hedef.parent, soket=False) as tmp:
@@ -294,7 +360,7 @@ def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, s
         birlesik.write_bytes(b"\n".join(Path(p).read_bytes() for p in (*ortak, *ek, kaynak)))
         if Path(kaynak).stem == "ir_elf":
             ir_parcalari(w, derleyici, Path(kaynak), birlesik)
-        linker = Path("linker/user-x86_64.ld")
+        linker = BAGLAYICI
         if arm and (eski or Path(kaynak).stem == "ir_elf"):
             raise ValueError("Bu eski ELF yolu yalnız x86 içindir")
         if eski:
@@ -304,15 +370,16 @@ def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, s
             ld = linker.read_text().replace("0x54200000", "0x54000000").replace("0x54600000", "0x54100000").replace("0x54e00000", "0x541ef000")
             linker = w / "eski.ld"
             linker.write_text(ld)
-        onbellek = os.environ.get("KEMGU_ELF_ONBELLEK", os.environ.get("KEMGU_TAM_TAKIM")) == "1"
-        if onbellek:
+        if onbellek_acik():
             kok = Path(os.environ.get("KEMGU_ELF_ONBELLEK_KOK", "build/surec_elf_onbellek"))
             kok.mkdir(parents=True, exist_ok=True)
-            anahtar = derleme_anahtari(birlesik, derleyici, linker, Path(kaynak), eski, kemgu_araci)
+            anahtar = derleme_anahtari(birlesik, derleyici, linker, Path(kaynak), eski, kemgu_araci,
+                                       arm=arm, ortak=_ortak)
             kayit = kok / (anahtar + ".elf")
-            with kilit_al(kok / (anahtar + ".lock")):
-                if kayit.exists():
-                    shutil.copyfile(kayit, elf)
+            # Sabit sayıda kilit dosyası. Aynı anahtarı bekleyen ikinci iş
+            # kilit açıldığında ilk işin doğrulanmış ürününü okur.
+            with kilit_al(kok / (anahtar[:2] + ".lock")):
+                if derleme_oku(kayit, elf):
                     mesaj = f"KULLANICI_ELF_ONBELLEK isabet {anahtar[:12]} ({derleyici})"
                     if _isabetler is None:
                         print(mesaj)
@@ -331,9 +398,8 @@ def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, s
 
 def ir_nesne(ir, nesne, arm=False):
     subprocess.run([
-        arac("clang"), "-target", "aarch64-unknown-none" if arm else "x86_64-unknown-none", "-ffreestanding", "-nostdlib",
-        "-mgeneral-regs-only", "-O2", "-Wno-override-module", "-ffunction-sections",
-        "-fdata-sections", "-x", "ir", ir, "-c", "-o", nesne,
+        arac("clang"), "-target", "aarch64-unknown-none" if arm else "x86_64-unknown-none",
+        *IR_BAYRAKLARI, "-x", "ir", ir, "-c", "-o", nesne,
     ], check=True)
 
 
@@ -382,8 +448,8 @@ def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, ke
     if kemgu_araci:
         nesneler.extend(kemgu_arac_nesneleri(derleyici, ir.parent, arm))
     subprocess.run([
-        arac("ld.lld"), "-m", "aarch64linux" if arm else "elf_x86_64", "--gc-sections", "-T", linker,
-        "-z", "max-page-size=4096", "-o", elf, *nesneler,
+        arac("ld.lld"), "-m", "aarch64linux" if arm else "elf_x86_64", *LD_BAYRAKLARI,
+        "-T", linker, "-o", elf, *nesneler,
     ], check=True)
     denetle(elf, arm)
 

@@ -47,3 +47,20 @@ işlev main() -> tam32 { ver kat(14)-1; }
 Konakta `build/codegen --llvm --mimari x86_64-none` bu dosyayı derledi.
 Sorunun derleyiciye mi yoksa konuk çalışma zamanına mı ait olduğu henüz
 ayrışmadı. Kâhinin beklentisi ve derleyici kaynakları korundu.
+
+A için `make test_secili TABAN=e2b6748a` iki kapı seçti. Belge 9/9 ve
+üretim 65/65 geçti. `belge15_kahin.py:33` pencere denetimi tabanda
+15,010 etkin saniyede zaman aşımına uğradı (make 2). Atlama yok.
+
+## B · Derleme ve hazırlık
+
+Mevcut önbelleğin anahtarına mimari, etkin bayraklar, clang ve ld.lld sürüm
+çıktıları, araç programının içe aktarmaları eklendi. Araç ikilileri her
+toplu çağrıda bir kez okunuyor. Her ELF ve anahtara bağlı özeti geçici
+dosyadan ayrı ayrı atomik yayımlanıyor. Okuma, yayın ve budama kısa depo
+kilidi altında. Aynı anahtar için derleme de kilitli. Tamamlanmayan veya
+özeti tutmayan çift ıskalama sayılıyor. İsabette ELF denetimleri sürüyor.
+Çekirdekteki gibi son kullanılan 64 kayıt korunuyor, ayrıca 64 MiB ELF
+sınırı var. İki dizin karşılaştırmasında da önbelleksiz 75 referans ELF'in
+tamamı birebir eşleşti (taban ve yeni kod, `diff -qr` 0). Taslak kodun
+yalıtılmış deposunda son durumda 64 ELF kaldı.
