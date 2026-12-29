@@ -11,3 +11,12 @@ Paralel koşum ekine göre tam, geniş ve dayanıklılık takımları çalışt�
    blok, boşta uyku ve seri sınamalarından sonra yine `smp105.py:50` satırında durdu.
 3. 02.35 – 02.39. PC, TCG, 1 vCPU, USB klavye. 100 tıkta 100 seri okumasından
    101 tıkta 0'a. xHCI iki kez de sıfır. QMP vektör 78 artışı ve USB tuşları geçti.
+   İkinci seçili koşum (hazır ARM imajı) yine tabandaki smp105 satırında durdu.
+4. 02.40 – 02.43. Tek aday, FD vekili, uç başına bekleme ve PID. İki defa
+   11 tur, ilkinde PID 50,85 → 61,94 ns. İkinci seride kısa PID yolu
+   52,72 → 48,09 ns. Boru 2.151,5 ns, UDP 892 ns. ARM açılış kapısı geçti.
+5. 02.43. Boşta KVM tek çekirdekte 100 tık, 100 WFI dönüşü. PL011 200 → 0.
+   32 komutun tamamı yankılandı. Taban ve yeni PC ile ayrı aygıt izleri de geçti.
+6. Ölçümde tek yönlü TCG bellek kancası ilk başta tabanı da sıfır gösterdi.
+   İki yönü kaydedip yazmaları eleyince boruda 192 ve çiftte 128 okuma tekrar
+   görüldü. Yeni imajda 12 pencere sıfır, pencere dışı okuma pozitif.
