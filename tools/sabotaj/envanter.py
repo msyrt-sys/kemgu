@@ -1,6 +1,7 @@
 """Tek arabirim: listele() sınamaların kendi tablolarından Kalip üretir."""
 import ast
 import re
+import subprocess
 from functools import lru_cache
 
 from kalip import Sinama, deger, oku
@@ -51,7 +52,7 @@ def qemu():
                 yield s.kalip(c, "tests/qemu/dalga62.py", eski, yeni, bolum="liste")
             elif ast.unparse(eski) == "bekle":
                 # Kaynakta iki işlev arasındaki dilimi değiştiren iç çağrı.
-                yield s.kalip(c, ARM, *yeni.args, bolum="av_ag_bekle", adet=2, sayiyor=False, kapi="calistir_arm_sabotaj108")
+                yield s.kalip(c, ARM, *yeni.args, bolum="av_ag_bekle", adet=2, kapi="calistir_arm_sabotaj108")
             else:
                 hedef = ARM
                 if ad.startswith("CEKIRDEK"):
@@ -150,8 +151,16 @@ def araclar():
         if isinstance(x, ast.Yield):
             eski, yeni = x.value.elts[2:4]
             if isinstance(eski, ast.Call):
-                yield s.kalip(x, DER, ast.unparse(eski), ast.unparse(yeni),
-                              neden="İkinci gövde geçmiş Git nesnesinden okunuyor")
+                nesne, = re.findall(r'"git", "show", "([^"]+)"', s.kod)
+                git = subprocess.run(["git", "show", nesne], capture_output=True)
+                if git.returncode:
+                    yield s.kalip(x, DER, "işlev fh_ozet(", ast.unparse(yeni),
+                                  neden=f"Yerel Git nesnesi bulunamadı ({nesne})")
+                else:
+                    def ozet(k):
+                        i = k.index("işlev fh_ozet(")
+                        return k[i:k.index("\n}", i)+2]
+                    yield s.kalip(x, DER, ozet(oku(DER)), ozet(git.stdout.decode()))
             else:
                 yield s.kalip(x, DER, eski, yeni)
     s = Sinama("test/tani136/sabotaj.py")

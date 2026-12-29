@@ -14,7 +14,7 @@ CASES = {
     "ortak": ("kabuk14", SHELL, "ortak=i; }", "ortak=i; eğer i < dizi_boyut(ilk) { ortak=i+1; } }", "kabuk girdi pikselleri"),
     "tik-satir": ("gezgin", "test/kullanici/dosyalar.kem", "((sis_alan(p,4)/16) olarak tam32)-1", "((sis_alan(p,4)/16) olarak tam32)-2", "ekran farklı"),
     "ust-yol": ("gezgin", "test/kullanici/dosyalar.kem", "yol=ge_ust(g.yol);", "yol=g.yol;", "ekran farklı"),
-    "utf8": ("duzenle-icerik", "drivers/duzenle/tampon.kem", "bas=du_geri(t,bas);", "eğer bas > 0 { bas=bas-1; }", "kaydedilen UTF-8 içerik farklı"),
+    "utf8": ("duzenle-icerik", "drivers/duzenle/tampon.kem", "eğer geri { bas=du_geri(t,bas); }", "eğer geri { eğer bas > 0 { bas=bas-1; } }", "kaydedilen UTF-8 içerik farklı"),
     "birlestir": ("duzenle-icerik", "drivers/duzenle/tampon.kem", "eğer bas == son { ver; }", "eğer bas == son { ver; } eğer du_bayt(t,bas) == 10 ve son < t.boy { son=du_ileri(t,son); }", "kaydedilen UTF-8 içerik farklı"),
     "kaydet": ("duzenle", "test/kullanici/duzenle.kem", "ver sis_esitle();", "ver 0;", "Dirty bit is set."),
     "hucre": ("ekran-ps2", "test/ornekler/kem_os_x86_vfs_ortak.kem", "((c olarak tam32)+i)*8,(a olarak tam32)*16", "((a olarak tam32)+i)*8,(c olarak tam32)*16", "uygulama pikselleri"),
@@ -24,9 +24,9 @@ CASES = {
                "    rep movsq\n    movq $0, -48(%rdi)\n    movq $0, kdl_dilim_etkin", "hesap.elf pid=2 cikis=1"),
     # Çocuk girişinde özel CR3 yüklemesi atlanır. Dönülen çekirdek kökü
     # gözetmen sayfaları içerdiğinden kullanıcı girişinde #PF beklenir.
-    "adres": ("cocuk", CORE, "    kxm_cr3_yaz(kxs_cr3);",
-              "    eğer kxs_pid < 3 { kxm_cr3_yaz(kxs_cr3); }", "çocuklar ortak adres doğrulamasına ulaşamadı"),
-    "cerceve": ("hesap", SHELL, '    eşleş serbest_ardisik(&değişken ayirici,fizik,kxs_cerceve_sayisi(yer)) {\n        hata(e) => { bm_yaz(e); kem_qemu_cik(1); }\n        tamam(v) => { }\n    }',
+    "adres": ("cocuk", CORE, "kxs_fp_gir(yuva);\n    smp_alan_degistir(kxs_cr3,kxs_pid);",
+              "kxs_fp_gir(yuva);\n    eğer kxs_pid < 3 { smp_alan_degistir(kxs_cr3,kxs_pid); }", "çocuklar ortak adres doğrulamasına ulaşamadı"),
+    "cerceve": ("hesap", SHELL, '    eşleş uefi_cerceve_iade(&değişken ayirici,fizik,kxs_cerceve_sayisi(yer)) {\n        hata(e) => { bm_yaz(e); kem_qemu_cik(1); }\n        tamam(v) => { }\n    }',
                 "", "süreç çerçevesi geri dönmedi"),
     "ofset": ("buyukelf", SHELL, "ks_parca_kopyala(b,q.bas,q.boy,hedef)", "ks_parca_kopyala(b,q.bas,q.boy,hedef+1)", "buyukelf.elf pid=2 cikis=11"),
     "bss": ("buyukelf", CORE, "kxs_esle(taban,yer,s.sanal_adres,s.sanal_adres+s.bellek_boyu,izin);",

@@ -4,3 +4,4 @@ Taban 2d5dcf25a, başlangıç 29.12.2026 08.09 TSİ. Tekil ölçümler için mak
 
 1. İlk taramada 469 kayıt çıktı. 127'nin üretilen işlev gövdesi iki tüketici için aynı yordamdan geliyor. Üretilen TSV kapanışta ayrı commit'e giriyor.
 2. İlk statik denetimde 17 hata çıktı. Eski kodu sıfır kez gören 16 kalıp ve birden çok gören bir kalıp. Dört dinamik kayıt gerekçeli. Seçici önizlemesi test_tumu döndürdü, paralel koşum kuralı gereği çalıştırılmadı.
+3. 15 kalıp onarıldı. 108'de iç değişimin iki eşleşmesi de sayılıyor. 36'nın iki eski sarmalayıcı kalıbı C158-001 olarak ayrı sayıldı. 142 için yerel Git nesnesi varsa iki gövde de karşılaştırılıyor. Çalışma anında seçilen üç değerin kaynak tarafı da denetleniyor.

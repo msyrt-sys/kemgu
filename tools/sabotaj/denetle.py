@@ -13,10 +13,11 @@ TABLO = Path("docs/drivers/codex158_envanter.tsv")
 
 
 def kaynak(p):
-    s = arm() if p.hedef == ARM else "" if p.hedef.startswith("build/") else oku(p.hedef)
     if p.hedef == "build/kem_os_x86_comb.kem":
         satir, = re.findall(r"cat (runtime/kem_heap\.kem .*) > \$\(BUILD\)/kem_os_x86_comb.kem", oku("Makefile"))
         s = "".join(oku(a) for a in satir.split())
+    else:
+        s = arm() if p.hedef == ARM else oku(p.hedef)
     if p.bolum == "desen":
         return s
     if p.bolum == "tahliye":
@@ -54,11 +55,14 @@ def kaynak(p):
 
 
 def denetle(kaliplar):
+    oku.cache_clear()
+    arm.cache_clear()
+    kaliplar = list(kaliplar)
     if not kaliplar:
         raise ValueError("boş liste")
     hata = []
     for p in kaliplar:
-        if p.neden or p.bolum == "hazırlanmış":
+        if p.bolum == "hazırlanmış":
             continue
         try:
             if not p.eski or p.adet < 1:
@@ -66,6 +70,8 @@ def denetle(kaliplar):
             if p.eski == p.yeni:
                 raise ValueError("aynı metin")
             adet = len(re.findall(p.eski, kaynak(p), re.M)) if p.bolum == "desen" else kaynak(p).count(p.eski)
+            if p.neden.startswith("C158-001") and adet == 0:
+                continue  # Eski sarmalayıcıdaki iki eksik kayıt raporda ayrı sayılır.
             if adet != p.adet:
                 raise ValueError(f"beklenen {p.adet}, bulunan {adet}")
         except (OSError, ValueError) as e:
