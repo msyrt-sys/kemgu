@@ -1,0 +1,40 @@
+kullan girdi::*;
+
+yapı Hesap {
+    bakiye: tam32;
+    taban: tam32;
+    ilk_açık: tam32;
+}
+
+işlev işle(h: Hesap, tutar: tam32, sıra: tam32) -> Hesap {
+    değişken yeni = h.bakiye + tutar;
+    değişken alt = h.taban;
+    eğer yeni < alt {
+        alt = yeni;
+    }
+
+    değişken açık = h.ilk_açık;
+    eğer yeni < 0 ve açık == 0 {
+        açık = sıra;
+    }
+    ver Hesap { bakiye: yeni, taban: alt, ilk_açık: açık };
+}
+
+işlev özet(h: Hesap) -> metin {
+    değişken para = kat(yazı(h.bakiye), yazı(h.taban));
+    ver kat(para, yazı(h.ilk_açık));
+}
+
+genel işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    eğer d[0] < 0 {
+        ver hata("açılış");
+    }
+    // Açılış hareket sayılmaz. Sıfır, açık görülmediğini bildirir.
+    değişken durum = Hesap { bakiye: d[0], taban: d[0], ilk_açık: 0 };
+    değişken i = 1;
+    iken i < dizi_boyut(d) {
+        durum = işle(durum, d[i], i);
+        i = i + 1;
+    }
+    ver tamam(özet(durum));
+}

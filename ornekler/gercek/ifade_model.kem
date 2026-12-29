@@ -1,0 +1,63 @@
+kullan girdi::*;
+
+işlev rakam(b: tam32) -> mantıksal {
+    ver b >= 48 ve b <= 57;
+}
+
+işlev işleç(b: tam32) -> mantıksal {
+    // ASCII artı ve yıldız.
+    ver b == 43 veya b == 42;
+}
+
+işlev terim(s: metin, baş: tam32, son: tam32) -> seçimlik<tam64> {
+    eğer son == baş veya son - baş > 2 {
+        ver hiç;
+    }
+    değişken kesit = metin_kes(s, baş, son - baş);
+    ver değer(metin_tam(kesit));
+}
+
+genel işlev hesapla(s: metin) -> sonuç<metin, metin> {
+    eğer s == "" {
+        ver hata("ifade");
+    }
+    değişken i = 0;
+    değişken n = metin_uzunluk(s);
+    değişken toplam: tam64 = 0;
+    değişken çarpım: tam64 = 1;
+    değişken adet = 0;
+    // Toplamı yalnız artıda veya ifade sonunda güncelle.
+    iken i <= n {
+        değişken baş = i;
+        iken i < n ve rakam(metin_bayt(s, i) olarak tam32) {
+            i = i + 1;
+        }
+        eşleş terim(s, baş, i) {
+            hiç => {
+                ver hata("terim");
+            }
+            değer(t) => {
+                adet = adet + 1;
+                eğer adet > 4 {
+                    ver hata("çarpan");
+                }
+                çarpım = çarpım * t;
+            }
+        }
+        eğer i == n {
+            ver tamam(tam_metin(toplam + çarpım));
+        }
+        değişken işlem = metin_bayt(s, i) olarak tam32;
+        eğer değil işleç(işlem) {
+            ver hata(kat("işleç", yazı(i + 1)));
+        }
+        // Yıldız sonraki terimi bekler.
+        eğer işlem == 43 {
+            toplam = toplam + çarpım;
+            çarpım = 1;
+            adet = 0;
+        }
+        i = i + 1;
+    }
+    ver hata("ifade");
+}

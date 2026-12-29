@@ -1,0 +1,43 @@
+kullan girdi::*;
+
+yapı Matris {
+    boy: tam32;
+    baş: tam32;
+    veri: Dizi<tam32>;
+}
+
+işlev hücre(m: Matris, satır: tam32, sütun: tam32) -> tam32 {
+    değişken konum = m.baş + satır * m.boy + sütun;
+    ver dizi_al(m.veri, konum);
+}
+
+işlev iç_çarpım(a: Matris, b: Matris, i: tam32, j: tam32) -> tam32 {
+    değişken k = 0;
+    değişken toplam = 0;
+    iken k < a.boy {
+        toplam = toplam + hücre(a, i, k) * hücre(b, k, j);
+        k = k + 1;
+    }
+    ver toplam;
+}
+
+genel işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    değişken n = d[0];
+    eğer n < 1 veya 1 + 2 * n * n != dizi_boyut(d) {
+        ver hata("boyut");
+    }
+    // İki görünüm de aynı veriyi okur.
+    değişken a = Matris { boy: n, baş: 1, veri: d };
+    değişken b = Matris { boy: n, baş: 1 + n * n, veri: d };
+    değişken çıktı: Dizi<tam32> = dizi_olustur(n * n);
+    değişken i = 0;
+    iken i < n {
+        değişken j = 0;
+        iken j < n {
+            dizi_ekle(çıktı, iç_çarpım(a, b, i, j));
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    ver tamam(liste(çıktı));
+}

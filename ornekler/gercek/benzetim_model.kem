@@ -1,0 +1,41 @@
+kullan girdi::*;
+
+yapı Gişe {
+    bitiş: tam32;
+    bekleme: tam32;
+    ara: tam32;
+}
+
+işlev ilerlet(g: Gişe, geliş: tam32, süre: tam32) -> Gişe {
+    değişken baş = g.bitiş;
+    değişken ara = g.ara;
+    eğer geliş > baş {
+        ara = ara + geliş - baş;
+        baş = geliş;
+    }
+    değişken bekleme = g.bekleme + baş - geliş;
+    ver Gişe { bitiş: baş + süre, bekleme: bekleme, ara: ara };
+}
+
+genel işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    eğer dizi_boyut(d) % 2 != 0 {
+        ver hata("çift");
+    }
+    değişken önceki = 0;
+    değişken i = 0;
+    değişken durum = Gişe { bitiş: 0, bekleme: 0, ara: 0 };
+    iken i < dizi_boyut(d) {
+        değişken geliş = d[i];
+        değişken süre = d[i + 1];
+        eğer geliş < önceki {
+            ver hata("sıra");
+        }
+        eğer süre == 0 {
+            ver hata("süre");
+        }
+        durum = ilerlet(durum, geliş, süre);
+        önceki = geliş;
+        i = i + 2;
+    }
+    ver tamam(liste([durum.bitiş, durum.bekleme, durum.ara]));
+}
