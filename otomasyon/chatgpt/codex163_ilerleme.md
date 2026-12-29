@@ -44,3 +44,13 @@ belge envanteri. İkili ve IR geçici dizinleri koşumla silindi.
 iki kipte de 1 / 0 verdi. Beklenen 1 / 1. Sağ işleneni ve iki işleneni
 açınca da aynı fark oluştu. Aynı nesneyi okumak farkı göstermiyor.
 Seçim 15,4 sn, rc=2, yine yalnız yinelenen belge kaydı.
+
+## 6 · Ret tablosu
+
+10.39 · Ayrı ret kaynağı başına --check rc ve bütün hata kodları
+denetlendi. Tam ölçümde E011 126, E002 137, T001 264, T003 290, T004 526,
+T007 263, T022 138, T053 216. Haksız kabul yok. Küresel metnin ilk
+değerini yalın literal yaptım, böylece tür kuralını tek başına sınadım.
+Kısa rapor 944 geçerli kip satırı, 281 ret ve 424 belirsiz satırı içerdi.
+T053 yerine T001 istenince “farklı tanı”, eşitlik yerine okuma üretilince
+“haksız kabul” ölçüldü. Seçim 13,2 sn, rc=2, aynı envanter tekrarı.

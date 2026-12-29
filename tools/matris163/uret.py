@@ -167,7 +167,8 @@ def ornek(d, ad):
             destek = f"işlev bak{ad}(x: {tur}) -> tam64 {{ {sag}{e} }}"
             govde = ilk + f"ver bak{ad}(x);"
         elif y == "küresel":
-            destek = f"küresel değişken x{ad}: {tur} = {a};"
+            başlangıç = f'"{d.ilk}"' if t == "metin" else a
+            destek = f"küresel değişken x{ad}: {tur} = {başlangıç};"
             govde = sag + "güvensiz { " + e + " }"
         elif y in {"yük", "iç_yük"}:
             tip, kur, desen = f"seçimlik<{tur}>", "değer(v)", "değer(x)"
