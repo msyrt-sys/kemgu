@@ -67,11 +67,5 @@ tur() (
     cp -a "$w/esp" "$w/yok/"
     python3 tests/drivers/uart/dalga44_donanim_qemu.py "$w/yok" "$w/masaustu.elf" --negatif
 )
-tur kemgu &
-c_pid=$!
-tur codegen &
-s_pid=$!
-rc=0
-wait "$c_pid" || rc=$?
-wait "$s_pid" || rc=$?
-exit "$rc"
+source tests/drivers/uart/dalga44_turlar.sh
+dalga44_turlar
