@@ -30,8 +30,11 @@ def sinir(w):
     s += sis[sis.index('çıplak işlev sis_metin_adres('):sis.index('çıplak işlev sis_metin(')]
     s += next(l for l in sis.splitlines() if 'işlev sis_alan(' in l)+'\n'
     s += govde(masa, 'term_sayi_koy') + govde(masa, 'masa_kopyala') + govde(masa, 'masa_doldur')
+    s += next(l for l in masa.splitlines() if l.startswith('sabit MASA_GLIF_EK:'))+'\n'
+    s += govde(masa, 'masa_glif_tablosu')
     s += oku(D/'sinir.kem.in')
     kontrol(w, 'sinir', s)
+    kontrol(w, 'renk', degistir(s, 've sis_alan(p,1)==anahtar', ''), 53)
     kontrol(w, 'dolgu', degistir(s, 'v=v|(v<<32)', 'v=v|(v<<31)'), 52)
     kontrol(w, 'kopya', degistir(s, 'sis_alan(oku,i+3)', 'sis_alan(oku,i+2)'), 51)
 

@@ -87,7 +87,8 @@ işlev kare200(c: Yuzey,iz: tam64) -> tam32 {
 işlev ciz200(p: tam64) -> tam64 {
     değişken c: Yuzey=yuzey_bagla(p,8192,128,64,128);
     değişken k: Yuzey=yuzey_bagla(p+32768,8192,128,64,128);
-    değişken g: tam64=p+65536;
+    değişken g: tam64=p+65536+MASA_GLIF_EK;
+    term_sayi_koy(p+65536,0,0);
     değişken ascii: Dizi<tam32> = [];
     değişken i: tam32=0;
     iken i<128 { dizi_ekle(ascii,i); i=i+1; }

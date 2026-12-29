@@ -40,3 +40,7 @@ Köprü kart ve 322 testi geçti (72,55 sn).
   ARM TCG 3 372 468 → 1 738 192 komut. Birleşik ARM kaynağının iki
   geçici kopyasında dördüncü sözcük ve sekizinci bayt ayrı bozuldu.
   Dalga 186 sınır ELF'i gerçek imajda 0, ikisinde de 46 döndürdü.
+- 01.55 Yazı. 16 yarım satır biçimi iki renk ile anahtarlanıyor.
+  İki turda 1 299 → 492 ns, PC 27 994 → 7 611 komut/iş, ARM TCG
+  2 372 869 → 779 658 komut/pencere. Anahtarı yok sayan bozma 53 verdi.
+  Dört renk geçişinde 64'er piksel tek tek doğrulandı.

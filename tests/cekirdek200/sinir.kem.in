@@ -1,6 +1,23 @@
 // Python: 2*32*4*4 = 1024 bayt. Sağda ve solda ikişer, üst ve altta birer bekçi.
 işlev dene200(p: tam64) -> tam32 {
+    term_sayi_koy(p,0,0);
     değişken tur: tam32=0;
+    iken tur<4 {
+        değişken on: tam64=11;
+        değişken arka: tam64=33;
+        eğer tur>=1 { on=112233; }
+        eğer tur>=2 { arka=556677; }
+        değişken tablo: tam64=masa_glif_tablosu(p+MASA_GLIF_EK,on,arka);
+        değişken i: tam64=0;
+        iken i<64 {
+            değişken renk: tam64=arka;
+            eğer ((i/4)&(8>>(i%4)))!=0 { renk=on; }
+            eğer (yuzey_al(tablo+i*4) olarak tam64)!=renk { ver 53; }
+            i=i+1;
+        }
+        tur=tur+1;
+    }
+    tur=0;
     iken tur<256 {
         değişken t: Yuzey=yuzey_bagla(p,128,32,4,32);
         değişken u: Yuzey=yuzey_bagla(p+512,128,32,4,32);

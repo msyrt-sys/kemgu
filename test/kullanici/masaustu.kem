@@ -317,8 +317,10 @@ işlev term_kur(cwd: metin, adet: tam32, denetimler: mantıksal) -> sonuç<MasaI
             değişken k: tam32=dizi_al(f.kodlar,i);
             eğer k>=128 ve k<384 { dizi_yaz(ascii,k,dizi_al(f.indeksler,i)); }
         }
-        değişken glifler: tam64=kag_ayir((f.glif_sayisi olarak tam64)*16);
+        değişken glifler: tam64=kag_ayir(MASA_GLIF_EK+(f.glif_sayisi olarak tam64)*16);
         eğer glifler==0 { ver hata("Bellek az. Bir pencere kapatın."); }
+        term_sayi_koy(glifler,0,0);
+        glifler=glifler+MASA_GLIF_EK;
         i=0;
         iken i<f.glif_sayisi {
             değişken satir: tam32=0;
@@ -1600,10 +1602,39 @@ işlev masa_hucre(y: tam64,x: tam64,s: metin,on: tam64,arka: tam64) -> tam64 {
         ver masa_olcek_sun((x*8) olarak tam32,(y*16) olarak tam32,hucre,16,masa_yazi_renk,gen olarak tam64);
     }
 }
+// Dört pikselin 16 olası biçimini tek renk çifti için aç.
+// Tablo glif belleğinin başında, gliflerle aynı ömürdedir.
+// Python: 2*8 + 16*4*4 = 272 bayt (geçerlilik, renkler, pikseller).
+sabit MASA_GLIF_EK: tam64=272;
+çıplak işlev masa_glif_tablosu(glifler: tam64,on: tam64,arka: tam64) -> tam64 {
+    değişken p: tam64=glifler-MASA_GLIF_EK;
+    değişken anahtar: tam64=(on<<32)|(arka&4294967295);
+    eğer sis_alan(p,0)==1 ve sis_alan(p,1)==anahtar { ver p+16; }
+    değişken i: tam64=0;
+    iken i<16 {
+        değişken j: tam64=0;
+        iken j<2 {
+            değişken a: tam64=arka;
+            değişken b: tam64=arka;
+            eğer (i&(8>>(2*j)))!=0 { a=on; }
+            eğer (i&(4>>(2*j)))!=0 { b=on; }
+            term_sayi_koy(p,2+2*i+j,(a&4294967295)|(b<<32));
+            j=j+1;
+        }
+        i=i+1;
+    }
+    term_sayi_koy(p,1,anahtar);
+    term_sayi_koy(p,0,1);
+    ver p+16;
+}
 // Çubuk etiketinde kırpılmamış 8×16 glif sabit. Tema ve kırpma
 // alanlarını değiştirmeden glif adresini on altı satır için bir kez çöz.
 işlev masa_yazi_ciz(yazi: Yuzey,gen: tam32,s: metin,on: tam64,arka: tam64) -> tam32 {
     değişken ic: MasaIcerik=masa_fontu();
+    değişken ilk: tam64=yuzey_alan_adresi(yazi,0,0,gen,16);
+    değişken hizli: mantıksal=ilk!=0 ve (ilk&7)==0 ve (yazi.adim&1)==0;
+    değişken tablo: tam64=0;
+    eğer hizli { tablo=masa_glif_tablosu(ic.glifler,on,arka); }
     değişken n: tam32=metin_uzunluk(s);
     değişken bayt: tam32=0;
     değişken hucre: tam32=0;
@@ -1627,6 +1658,21 @@ işlev masa_yazi_ciz(yazi: Yuzey,gen: tam32,s: metin,on: tam64,arka: tam64) -> t
             eğer i>=0 { glif=ic.glifler+((i*16) olarak tam64); }
         }
         değişken j: tam32=0;
+        eğer hizli {
+            değişken p: tam64=ilk+(hucre olarak tam64)*4;
+            iken j<16 {
+                değişken b: tam64=0;
+                eğer glif!=0 { b=sis_bayt_al(glif+(j olarak tam64)) olarak tam64; }
+                değişken sol: tam64=(b>>4)*2;
+                değişken sag: tam64=(b&15)*2;
+                term_sayi_koy(p,0,sis_alan(tablo,sol));
+                term_sayi_koy(p,1,sis_alan(tablo,sol+1));
+                term_sayi_koy(p,2,sis_alan(tablo,sag));
+                term_sayi_koy(p,3,sis_alan(tablo,sag+1));
+                p=p+(yazi.adim olarak tam64)*4;
+                j=j+1;
+            }
+        }
         iken j<16 {
             değişken b: tam32=0;
             eğer glif!=0 { b=sis_bayt_al(glif+(j olarak tam64)); }
