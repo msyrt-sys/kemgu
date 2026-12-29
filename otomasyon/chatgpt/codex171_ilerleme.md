@@ -48,3 +48,35 @@ seçildiğinde yalnız bölüm kapıları doğrudan çağrıldı.
   209 ayrı program. 154, belge bağları, dil tanımı, belge kapısı,
   kapı kaydı ve taşınabilir tarifler geçti. İlk üretim denetiminde
   yüzey haritası ile kitap tanı dizini bayat çıktı. Yenileme en sonda.
+
+## Teslim · 17.48
+
+Üreticiler `tools/belge/dil_uret.py --yaz`, `tools/belge/dil_editor.py --yaz`
+ve `make uretilenler_yenile` çalıştı. Yalnız yüzey haritası (403 → 404)
+ve kitapta T003 ders bağlantısı değişti. İkisi ayrı son commit'te.
+158 envanterinin yenilenmesi gerekmedi.
+
+Son koşum 97 sn, çıkış 0, atlama satırı yok. Komut aşağıda.
+
+```sh
+make -j2 -o selfhost/konak.kem -k -f Makefile \
+  -f tests/drivers/mk/171-kural.mk -f tests/drivers/mk/150-gramer.mk \
+  -f tests/drivers/mk/129-dilkural.mk -f tests/drivers/mk/134-dilkural.mk \
+  -f tests/drivers/mk/154-belge.mk calistir_kural171 calistir_kural169 \
+  calistir_kitap calistir_gramer150 calistir_dilkural129 calistir_belge154 \
+  calistir_belge_baglari calistir_sabotaj158 calistir_kapi_kayit \
+  calistir_kapi_kapsam calistir_uretilenler calistir_tarif_tasinabilir \
+  lint calistir_dil_tanimi calistir_kapi_secici
+```
+
+- 171 6,20 sn, 39 örnek ve 39 bozma, 10 öneri, 2 sınır, 20 karar.
+  169 10,41 sn. Kitap ve kök README birlikte 138 koşum, 70 ret,
+  0 parça. 129 ve 134 yeniden geçti. C129-002 mevcut bekleyen kayıt.
+- 65/65 üretilen dosya güncel. 981 ayrı kapı, 631 çağrı kalıbı,
+  144 tarif dosyası. 158'de 818 kayıt, 94 çözülemeyen, 0 hata.
+  Geniş koşum kaydı bulunmadığından 167 yerleşim doğrulaması uyardı.
+  Tam, geniş ve dayanıklılık takımları ile QEMU çalıştırılmadı.
+  Seçicinin kendi sınaması geçti. Köprü sonucu A bölümünde.
+- `git diff --check f96319489` temiz. 25 yol kapsam içinde.
+  Görev dosyasında ayrı ek havuz yok. Dal değişmedi, birleştirme,
+  push veya PR yapılmadı.
