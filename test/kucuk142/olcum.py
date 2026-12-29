@@ -75,7 +75,7 @@ def olc(d, x, ad, n, referans):
     if q.returncode or not m or not cik:
         raise ValueError((ad, n, q.returncode, hata[:300]))
     if kip == "--llvm":
-        if re.findall(rb"^define %A(\d+) @f\$_A\1\(", cik, re.M) != [str(i).encode() for i in range(n)]:
+        if re.findall(rb"^define (?:internal )?%A(\d+) @f\$_A\1\(", cik, re.M) != [str(i).encode() for i in range(n)]:
             raise ValueError((ad, n, "özelleştirmeler eksik"))
     elif cik != b"OK\n":
         raise ValueError((ad, n, cik[:200]))
