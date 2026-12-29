@@ -20,7 +20,7 @@ BOZ = [
     ("denetim", "json_ozel(v, oku)", "yanlış"),
     ("kacis", "ilk < a.poz { json_aralik", "ilk > a.poz { json_aralik"),
     ("tam", "a.poz - ilk < 18", "a.poz - ilk < 17"),
-    ("regex", "vektor_esit(v, hedef)) { i = dene;", "vektor_esit(v, hedef)) veya doğru { i = dene;"),
+    ("regex", "vektor_alt(m) | vektor_ust(m)", "vektor_alt(m)"),
     ("sinir", "tara ve durum == 0 ve i", "tara ve i"),
     ("say", "vektor_topla(x + y) olarak tam32);\n            i", "vektor_topla(x) olarak tam32);\n            i"),
     ("utf8", "vektor_min(v) >= 0", "doğru"),

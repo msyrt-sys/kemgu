@@ -717,7 +717,9 @@ işlev rx_sabit_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8
         iken tara ve durum == 0 ve i >= dene ve son - i >= 64 {
             değişken v: vektör<tam8, 64> = vektor_yukle(b, i);
             dene = i + 64;
-            eğer değil vektor_veya_azalt(vektor_esit(v, hedef)) { i = dene; }
+            // Adayın konumu gerekmiyor. İki yarıyı tek maskeye indir.
+            değişken m = vektor_esit(v, hedef);
+            eğer değil vektor_veya_azalt(vektor_alt(m) | vektor_ust(m)) { i = dene; }
         }
         eğer i == son { ver; }
         değişken c = b[i] olarak tam32;
