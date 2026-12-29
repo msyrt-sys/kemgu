@@ -30,7 +30,7 @@ hata=0
 
 bayrak() {   # $1 = .ll → "0,1,..." (spawn sırasıyla)
     grep -oE "call ptr @kdl_gorev_basla_kapanis\([^)]*\)" "$1" \
-        | grep -oE "i32 [0-9]+\)$" | tr -d ')' | awk -v o="${2:-0}" '{ if (o) print int($2 / 2) % 2; else print $2 % 2 }' | paste -sd, -
+        | grep -oE "i32 [0-9]+\)$" | tr -d ')' | awk -v o="${2:-0}" '{ if (o) print int($2 / (2 * o)) % 2; else print $2 % 2 }' | paste -sd, -
 }
 sizar=1; case "$(uname -s)" in Linux) ;; *) sizar=0 ;; esac
 
@@ -58,7 +58,7 @@ if ! clang -fsanitize=address -c runtime/kdl_runtime.c -o "$W/rt.o" 2>"$W/rt.err
    ! clang -fsanitize=address -c runtime/kdl_runtime_mmio.c -o "$W/mmio.o" 2>>"$W/rt.err"; then
     echo "🔴 ASan runtime derlenemedi"; head -3 "$W/rt.err"; exit 2
 fi
-m=0; ort=0
+m=0; ort=0; don=0
 for f in test/gorev_rho/r*.kem; do
     [ -f "$f" ] || continue
     b=$(basename "$f" .kem)
@@ -91,6 +91,11 @@ for f in test/gorev_rho/r*.kem; do
         o=$(bayrak "$W/$et.ll" 1); ort=$((ort+1))
         [ "$o" = "$obek" ] || { echo "  🔴 $b $et ORTAM: bayrak=[$o] beklenen=[$obek]"; hata=1; }
     fi
+    dbek=$(grep -m1 -oE "DONUS_BEKLE: [0-9,]+" "$f" | awk '{print $2}')   # [D-1620] bit 2: bölge birleştirmede çağıranınkine katılır
+    if [ -n "$dbek" ]; then
+        o=$(bayrak "$W/$et.ll" 2); don=$((don+1))
+        [ "$o" = "$dbek" ] || { echo "  🔴 $b $et DÖNÜŞ: bayrak=[$o] beklenen=[$dbek]"; hata=1; }
+    fi
     [ "$kosum" -eq 1 ] || continue
     python3 tools/derleme/ir_isaretle.py address "$W/$et.ll" || { echo "🔴 IR işaretlenemedi"; exit 1; }
     if ! clang -fsanitize=address -x ir "$W/$et.ll" -x none "$W/rt.o" "$W/mmio.o" -o "$W/$et.a" 2>/dev/null; then
@@ -113,6 +118,7 @@ for f in test/gorev_rho/r*.kem; do
 done
 [ "$m" -gt 0 ] || { echo "🔴 test/gorev_rho fikstürü yok"; hata=1; }
 [ "$ort" -gt 1 ] || { echo "🔴 ORTAM_BEKLE taşıyan fikstür eksik ($ort)"; hata=1; }
+[ "$don" -gt 1 ] || { echo "🔴 DONUS_BEKLE taşıyan fikstür eksik ($don)"; hata=1; }
 if [ "$hata" -eq 0 ]; then
     echo "=== görev ρ_sahip kanıtı: bayrak $n dosya · beklenti+ASan $m fikstür ==="
     exit 0

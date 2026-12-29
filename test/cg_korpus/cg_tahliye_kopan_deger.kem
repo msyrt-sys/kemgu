@@ -1,0 +1,69 @@
+// [D-1621] `iken doğru` içinde çağıranın nesnesi parametreden koparılır: sonradan yalnız çağıran okur. Eskiden R ile bırakılmış bellek
+// okunuyordu (KEMGU_TAHLIYE_ESIK=0 ile ASan'da görünür).
+yapı K { ad: metin; ms: Dizi<metin>; n: tam32; }
+yapı Q { d: Dizi<K>; }
+işlev m(i: tam32) -> metin { ver metin_birlestir("deger", tam_metin(i olarak tam64)); }
+işlev yeniden(y: Dizi<metin>) -> tam32 {
+    değişken i: tam32 = 0;
+    iken doğru { eğer i == 3 { y = []; } dizi_ekle(y, m(i)); i = i + 1; eğer i > 10 { ver 0; } }
+}
+işlev icteki(y: Dizi<Dizi<metin>>) -> tam32 {
+    değişken i: tam32 = 0;
+    iken doğru {
+        eğer i == 3 { değişken b: Dizi<metin> = []; y[0] = b; }
+        değişken e: Dizi<metin> = y[0];
+        dizi_ekle(e, m(i)); i = i + 1; eğer i > 10 { ver 0; }
+    }
+}
+işlev kopar(y: Dizi<Dizi<metin>>) -> tam32 { değişken b: Dizi<metin> = []; dizi_yaz(y, 0, b); ver 0; }
+işlev cagriyla(y: Dizi<Dizi<metin>>) -> tam32 {
+    değişken i: tam32 = 0;
+    iken doğru { eğer i == 3 { kopar(y); } değişken e: Dizi<metin> = y[0]; dizi_ekle(e, m(i)); i = i + 1; eğer i > 10 { ver 0; } }
+}
+işlev buyuyen(x: Dizi<tam32>) -> tam32 {
+    değişken i: tam32 = 0;
+    değişken s: metin = "";
+    iken doğru { eğer i < 40 { dizi_ekle(x, i); } eğer i == 40 { x = [1]; } s = m(i); i = i + 1; eğer i > 60 { ver metin_uzunluk(s); } }
+}
+işlev alan(z: &değişken K) -> tam32 {
+    değişken i: tam32 = 0;
+    iken doğru { eğer i == 3 { değişken b: Dizi<metin> = []; z.ms = b; } dizi_ekle(z.ms, m(i)); i = i + 1; eğer i > 10 { ver 0; } }
+}
+işlev basvuru(z: &değişken K, q: &değişken K) -> tam32 {
+    değişken i: tam32 = 0;
+    iken doğru { eğer i == 3 { z = q; } z.ad = m(i); i = i + 1; eğer i > 10 { ver 0; } }
+}
+işlev yapida(q: Q) -> tam32 {
+    değişken i: tam32 = 0;
+    iken doğru {
+        eğer i == 3 { değişken b: Dizi<metin> = []; q.d[0].ms = b; }
+        değişken e: Dizi<metin> = q.d[0].ms;
+        dizi_ekle(e, m(i)); i = i + 1; eğer i > 10 { ver 0; }
+    }
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<metin> = ["x"];
+    yeniden(a);
+    değişken b: Dizi<metin> = ["x"]; değişken bb: Dizi<Dizi<metin>> = [b];
+    icteki(bb);
+    değişken c: Dizi<metin> = ["x"]; değişken cc: Dizi<Dizi<metin>> = [c];
+    cagriyla(cc);
+    değişken d: Dizi<tam32> = [7];
+    buyuyen(d);
+    değişken e: Dizi<metin> = ["x"];
+    değişken k = K { ad: "x", ms: e, n: 1 };
+    alan(&değişken k);
+    değişken k1 = K { ad: "x", ms: e, n: 1 }; değişken k2 = K { ad: "y", ms: e, n: 2 };
+    basvuru(&değişken k1, &değişken k2);
+    değişken f: Dizi<metin> = ["x"];
+    değişken q = Q { d: [K { ad: "x", ms: f, n: 1 }] };
+    yapida(q);
+    eğer metin_esit(a[3], "deger2") == yanlış { ver 1; }
+    eğer metin_esit(b[3], "deger2") == yanlış { ver 2; }
+    eğer metin_esit(c[3], "deger2") == yanlış { ver 3; }
+    eğer d[40] != 39 { ver 4; }
+    eğer metin_esit(e[3], "deger2") == yanlış { ver 5; }
+    eğer (metin_esit(k1.ad, "deger2") ve metin_esit(k2.ad, "deger10")) == yanlış { ver 6; }
+    eğer metin_esit(f[3], "deger2") == yanlış { ver 7; }
+    ver 42;
+}

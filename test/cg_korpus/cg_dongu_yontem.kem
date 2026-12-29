@@ -1,0 +1,27 @@
+// [D-1624] Yöntemle dışarıya yazılan tur değeri sağ kalır: sayılı döngü, `için`, iç içe, kapanış, generic, iç dizi. Yöntem çağrısı
+// döngüyü kapalı olmaktan çıkarır (`bk_kapi`: çağrılanı düz ad ya da yol olmayan çağrı kapıdır).
+yapı K { m: metin; l: Dizi<metin>; n: tam32; }
+uygula K {
+    işlev koy(&değişken kendin, s: metin) -> tam32 { kendin.m = s; ver 0; }
+    işlev ek(&değişken kendin, s: metin) -> tam32 { dizi_ekle(kendin.l, s); ver 0; }
+    işlev al(&kendin) -> metin { ver kendin.m; }
+}
+yapı G<T> { v: T; }
+uygula<T> G<T> { işlev koy(&değişken kendin, s: T) -> tam32 { kendin.v = s; ver 0; } }
+işlev m(a: metin, i: tam32) -> metin { ver metin_birlestir(a, tam_metin(i olarak tam64)); }
+işlev kirlet() -> tam32 { değişken i: tam32 = 0; değişken t: tam32 = 0; iken i < 3000 { t = t + metin_uzunluk(m("kirli-kirli", i)); i = i + 1; } ver t; }
+işlev a1() -> metin { değişken k: K = K { m: "", l: [], n: 0 }; değişken i: tam32 = 0; iken i < 3000 { k.koy(m("a", i)); i = i + 1; } kirlet(); ver metin_birlestir(k.m, ""); }
+işlev a2() -> metin { değişken k: K = K { m: "", l: [], n: 0 }; değişken xs: Dizi<tam32> = []; değişken j: tam32 = 0; iken j < 3000 { dizi_ekle(xs, j); j = j + 1; } için x: xs { k.ek(m("b", x)); } kirlet(); ver metin_birlestir(k.l[7], k.l[2999]); }
+işlev a3() -> metin { değişken g: G<metin> = G { v: "" }; değişken i: tam32 = 0; iken i < 3000 { g.koy(m("c", i)); i = i + 1; } kirlet(); ver metin_birlestir(g.v, ""); }
+işlev a4(k: &değişken K) -> tam32 { değişken i: tam32 = 0; iken i < 60 { değişken j: tam32 = 0; iken j < 60 { k.koy(m("d", i * j)); j = j + 1; } i = i + 1; } kirlet(); ver 0; }
+işlev a5() -> metin { değişken ks: Dizi<K> = [K { m: "", l: [], n: 0 }]; değişken i: tam32 = 0; iken i < 3000 { değişken y: K = ks[0]; y.ek(m("e", i)); ks[0] = y; i = i + 1; } kirlet(); ver metin_birlestir(ks[0].l[5], ks[0].l[2999]); }
+işlev a6() -> metin { değişken k: K = K { m: "", l: [], n: 0 }; değişken f: işlev(tam32) -> tam32 = |i: tam32| { değişken s: metin = m("f", i); ver k.ek(s); }; değişken i: tam32 = 0; iken i < 3000 { f(i); i = i + 1; } kirlet(); ver metin_birlestir(k.l[2999], ""); }
+işlev a7() -> metin { değişken k: K = K { m: "", l: [], n: 0 }; değişken i: tam32 = 0; iken doğru { değişken j: tam32 = 0; iken j < 40 { k.koy(m("g", i + j)); k.ek(m("h", j)); j = j + 1; } i = i + 1; eğer i > 80 { kirlet(); ver metin_birlestir(k.al(), k.l[39]); } } }
+işlev a8() -> metin { değişken son: metin = ""; değişken i: tam32 = 0; değişken k: K = K { m: "ilk", l: [], n: 0 }; iken i < 3000 { değişken y: K = K { m: m("i", i), l: [], n: 0 }; k.koy(y.al()); i = i + 1; } kirlet(); son = k.al(); ver metin_birlestir(son, ""); }
+işlev bak(ad: metin, a: metin, b: metin) -> tam32 { eğer metin_esit(a, b) { ver 0; } yazdir(ad); yazdir(a); ver 1; }
+işlev main() -> tam32 {
+    değişken h: tam32 = bak("a1", a1(), "a2999") + bak("a2", a2(), "b7b2999") + bak("a3", a3(), "c2999");
+    değişken k: K = K { m: "", l: [], n: 0 }; a4(&değişken k); h = h + bak("a4", k.m, "d3481");
+    h = h + bak("a5", a5(), "e5e2999") + bak("a6", a6(), "f2999") + bak("a7", a7(), "g119h39") + bak("a8", a8(), "i2999");
+    eğer h == 0 { ver 42; } ver h;
+}
