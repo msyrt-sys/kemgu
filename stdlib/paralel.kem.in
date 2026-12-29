@@ -1,3 +1,4 @@
+kullan stdlib::sirali::{ hizli_sirala, birlestir_sirali };
 kullan stdlib::matris::{ mat_carp, mat_gecerli_mi };
 
 // C185-003: işçiye yalnız kendi satırları ve sağ tarafın özel kopyası
@@ -34,4 +35,110 @@ genel işlev mat_carp_paralel(a: Dizi<tam32>, b: Dizi<tam32>, m: tam32, n: tam32
         ver mat_carp(a, b, m, n, p);
     }
     ver mat_satirlar(a, b, m, n, p, 8);
+}
+
+// C185-002: sabit indisli yerleştirmeler LLVM'de şerit permütasyonuna
+// dönüşür. Üç katman (01,23), (02,13), (12). Aynı anahtarlar ayırt edilmez.
+işlev sirala_dort(v: vektör<tam32, 4>) -> vektör<tam32, 4> {
+    değişken x = v;
+    değişken y = vektor_eleman_yerlestir(x, 0, vektor_eleman(x, 1));
+    y = vektor_eleman_yerlestir(y, 1, vektor_eleman(x, 0));
+    y = vektor_eleman_yerlestir(y, 2, vektor_eleman(x, 3));
+    y = vektor_eleman_yerlestir(y, 3, vektor_eleman(x, 2));
+    değişken k = vektor_kucuk(x, y);
+    k = vektor_eleman_yerlestir(k, 1, vektor_eleman(k, 0));
+    k = vektor_eleman_yerlestir(k, 3, vektor_eleman(k, 2));
+    x = vektor_sec(k, x, y);
+    y = vektor_eleman_yerlestir(x, 0, vektor_eleman(x, 2));
+    y = vektor_eleman_yerlestir(y, 1, vektor_eleman(x, 3));
+    y = vektor_eleman_yerlestir(y, 2, vektor_eleman(x, 0));
+    y = vektor_eleman_yerlestir(y, 3, vektor_eleman(x, 1));
+    k = vektor_kucuk(x, y);
+    k = vektor_eleman_yerlestir(k, 2, vektor_eleman(k, 0));
+    k = vektor_eleman_yerlestir(k, 3, vektor_eleman(k, 1));
+    x = vektor_sec(k, x, y);
+    y = vektor_eleman_yerlestir(x, 1, vektor_eleman(x, 2));
+    y = vektor_eleman_yerlestir(y, 2, vektor_eleman(x, 1));
+    k = vektor_kucuk(x, y);
+    k = vektor_eleman_yerlestir(k, 2, vektor_eleman(k, 1));
+    ver vektor_sec(k, x, y);
+}
+
+// LSD: son baytta işaret bitini tersle. Her tur soldan sağa kararlı dağıtır.
+işlev taban_gecis(a: Dizi<tam32>, b: Dizi<tam32>, sayac: Dizi<tam32>, bit: tam32, isaret: tam32) {
+    değişken i = 0;
+    iken i < 256 { sayac[i] = 0; i = i + 1; }
+    için x: a {
+        değişken k = ((x >> bit) & 255) ^ isaret;
+        sayac[k] = sayac[k] + 1;
+    }
+    değişken bas = 0;
+    i = 0;
+    iken i < 256 {
+        değişken n = sayac[i];
+        sayac[i] = bas;
+        bas = bas + n;
+        i = i + 1;
+    }
+    için x: a {
+        değişken k = ((x >> bit) & 255) ^ isaret;
+        değişken yer = sayac[k];
+        b[yer] = x;
+        sayac[k] = yer + 1;
+    }
+}
+
+genel işlev sirala_tam(a: Dizi<tam32>) -> Dizi<tam32> {
+    değişken n = dizi_boyut(a);
+    eğer n == 4 {
+        değişken v: vektör<tam32, 4> = vektor_yukle(a, 0);
+        vektor_sakla(a, 0, sirala_dort(v));
+        ver a;
+    }
+    eğer n < 256 { ver hizli_sirala(a); }
+    değişken b: Dizi<tam32> = dizi_olustur(n);
+    değişken sayac: Dizi<tam32> = dizi_olustur(256);
+    değişken i = 0;
+    iken i < 256 { dizi_ekle(sayac, 0); i = i + 1; }
+    i = 0;
+    iken i < n { dizi_ekle(b, 0); i = i + 1; }
+    taban_gecis(a, b, sayac, 0, 0);
+    taban_gecis(b, a, sayac, 8, 0);
+    taban_gecis(a, b, sayac, 16, 0);
+    taban_gecis(b, a, sayac, 24, 128);
+    ver a;
+}
+
+// Alt ağaçlar sıralama ve birleştirmeyi eşzamanlı yürütür.
+// Eşit anahtarda soldan al. Başlatma başarısızsa özgün dizi hazırdır.
+işlev sirala_dallar(a: Dizi<tam32>, pay: tam32) -> Dizi<tam32> {
+    değişken n = dizi_boyut(a);
+    eğer n < 131072 veya pay == 1 { ver sirala_tam(a); }
+    değişken sol: Dizi<tam32> = dizi_olustur(n/2);
+    değişken sag: Dizi<tam32> = dizi_olustur(n-n/2);
+    değişken i = 0;
+    iken i < n/2 { dizi_ekle(sol, a[i]); i = i + 1; }
+    iken i < n { dizi_ekle(sag, a[i]); i = i + 1; }
+    eşleş görev_başlat(|| sirala_dallar(sag, pay/2)) {
+        tamam(g) => {
+            değişken ilk = sirala_dallar(sol, pay/2);
+            değişken son: Dizi<tam32> = görev_birleştir(g);
+            ver birlestir_sirali(ilk, son);
+        }
+        hata(_) => { ver sirala_tam(a); }
+    }
+}
+
+genel işlev sirala_paralel(a: Dizi<tam32>) -> Dizi<tam32> {
+    değişken n = dizi_boyut(a);
+    eğer n < 131072 { ver sirala_tam(a); }
+    değişken b = sirala_dallar(a, 8);
+    değişken i = 0;
+    iken i <= n - 16 {
+        değişken v: vektör<tam32, 16> = vektor_yukle(b, i);
+        vektor_sakla(a, i, v);
+        i = i + 16;
+    }
+    iken i < n { a[i] = b[i]; i = i + 1; }
+    ver a;
 }

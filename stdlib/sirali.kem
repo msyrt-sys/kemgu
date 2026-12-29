@@ -124,14 +124,32 @@ işlev sirali_gecis<T>(kaynak: Dizi<T>, hedef: Dizi<T>, n: tam32, en: tam32) {
         eğer en < n - orta { son = orta + en; }
         değişken sol = baş;
         değişken sağ = orta;
-        iken baş < son {
-            eğer sağ == son veya (sol < orta ve değil (kaynak[sağ] < kaynak[sol])) {
-                hedef[baş] = kaynak[sol];
-                sol = sol + 1;
-            } değilse {
-                hedef[baş] = kaynak[sağ];
-                sağ = sağ + 1;
+        // Her iki başı tut. Karşılaştırmadan sonra yalnız tüketilen
+        // başı yenile. Eşit ve sırasız çiftte yine önce sol taraf alınır.
+        eğer sağ < son {
+            değişken a = kaynak[sol];
+            değişken b = kaynak[sağ];
+            iken sol < orta ve sağ < son {
+                eğer b < a {
+                    hedef[baş] = b;
+                    sağ = sağ + 1;
+                    eğer sağ < son { b = kaynak[sağ]; }
+                } değilse {
+                    hedef[baş] = a;
+                    sol = sol + 1;
+                    eğer sol < orta { a = kaynak[sol]; }
+                }
+                baş = baş + 1;
             }
+        }
+        iken sol < orta {
+            hedef[baş] = kaynak[sol];
+            sol = sol + 1;
+            baş = baş + 1;
+        }
+        iken sağ < son {
+            hedef[baş] = kaynak[sağ];
+            sağ = sağ + 1;
             baş = baş + 1;
         }
     }

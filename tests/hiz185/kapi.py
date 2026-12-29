@@ -42,8 +42,8 @@ def derle(td, ad, kod, derleyici, say=True):
     return exe
 
 
-def dene(exe, bekle):
-    p = sp.run([exe], capture_output=True, check=True, timeout=5)
+def dene(exe, bekle, *args):
+    p = sp.run([exe, *args], capture_output=True, check=True, timeout=5)
     gelen = list(map(int, p.stdout.split()))
     if gelen != bekle:
         i = next((i for i, (x, y) in enumerate(zip(gelen, bekle)) if x != y), min(len(gelen), len(bekle)))
@@ -94,7 +94,30 @@ def matris(td, derleyici):
         raise ValueError(("Panel, çarpma veya görev", s))
 
 
-DENEY = [serit, matris]
+def sirala(td, derleyici):
+    def dizi(n):
+        a = [((i*1664525+1013904223+2**31) % 2**32)-2**31 if i % 5 else 17 for i in range(n)]
+        if n >= 3:
+            a[1:3] = [-2**31, 2**31-1]
+        return sorted(a)
+
+    kod = oku("stdlib/paralel.kem.in") + oku(KOK / "sirala.kem.in")
+    exe = derle(td, "sirala", kod, derleyici)
+    s = dene(exe, dizi(4097), "genel")
+    if not 0 < s["oku"] < 16*4097 or s["gorev"]:
+        raise ValueError(("Birleştirme başları", s))
+    bekle = []
+    for i in range(81):
+        bekle.extend(sorted(i//3**j % 3 for j in range(4)))
+    for n in (0, 1, 3, 5, 255, 256, 257, 262145):
+        bekle.extend(dizi(n))
+    s = dene(exe, bekle)
+    if not (s["gorev"] == s["katil"] == 3 and s["sakla"] == 81+262145//16
+            and s["sec"] >= 3*81 and 12*262145 <= s["yaz"] < 13*262145):
+        raise ValueError(("Ağ, taban veya paralel birleştirme", s))
+
+
+DENEY = [serit, matris, sirala]
 
 
 def main():

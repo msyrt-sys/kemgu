@@ -22,3 +22,11 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği başlatıl
    Hız 180 iş 15, görev tabanında da 2048 okumayla kırmızıydı. Döngü önü
    denetiminin doğrudan LLVM yüklerini saymıyor. Geniş yolda ilk çarpımla
    başlatıp bir tur kaldırınca 2064 okuma, yeşil. Test değişmedi.
+
+3. 21.16 · Sıralama. Genel 4097 öğe, ayrıca 263.246 çıktı (81 üç
+   değerli dörtlü, işaret uçları, 262145 öğede üç görev). Genel yolu tabana
+   alma 59.406 → 130.148 okuma. Ağı kaldırma 243 → 0 seçim, tabanı
+   kaldırma 3.153.694 → 4.003.358 yazma, görevi kapatma 3 → 0, işaret
+   düzeltmesini kaldırma 588. indiste fark. Beşi de kırmızı. Seçici tam
+   takım dedi. Hız 185, 175, stdlib_check, stdlib_ithal ve sirali kâhini
+   (2004 × iki kip) geçti.
