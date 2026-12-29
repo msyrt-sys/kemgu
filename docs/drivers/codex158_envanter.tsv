@@ -224,6 +224,10 @@ tests/drivers/gunluk127/onarim.py	95	test/kullanici/masaustu.kem	hazırlanmış	
 tests/drivers/gunluk127/onarim.py	96	test/kullanici/masaustu.kem	hazırlanmış	sutun-x	sutun-x+1	1	calistir_gunluk_konak127	tam	evet	-
 tests/drivers/gunluk127/onarim.py	97	test/kullanici/masaustu.kem	hazırlanmış	pid== -2	pid== -1	1	calistir_gunluk_konak127	tam	evet	-
 tests/drivers/gunluk127/onarim.py	98	test/kullanici/masaustu.kem	hazırlanmış	eylem==MENU_KAPAT	eylem!=MENU_KAPAT	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/hiz174/kapi.py	49	?	aday	dene(\"fat\", s.replace(nokta, nokta + \" s.cozum_sayisi=s.cozum_sayisi+1;\") +	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz174/kapi.py	57	?	aday	dene(\"cerceve\", s.replace(nokta, nokta + \" bakis=bakis+1;\") + oku(DIZIN / \"cerceve.kem.in\"))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz174/kapi.py	64	?	aday	dene(\"onbellek\", s.replace(nokta, \"güvensiz { arama=arama+1; } \" + nokta) +	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz174/kapi.py	93	?	aday	model = model.replace(\"// BASLA\", \"uefi_hpet_basla();\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/kilavuz137/belge.py	186	belgeler/kullanici/ilk_gun.md	-	Alt+F1	Alt+F13	2	kilavuz137_belge	tam	hayır	-
 tests/drivers/kilavuz137/belge.py	187	belgeler/kullanici/ilk_gun.md	-	**Düzenle**	**Yazı masası**	3	kilavuz137_belge	tam	hayır	-
 tests/drivers/kilavuz137/belge.py	188	belgeler/kullanici/ilk_gun.md	-	“Kaydedildi”	“Kayıt tamam”	2	kilavuz137_belge	tam	hayır	-
