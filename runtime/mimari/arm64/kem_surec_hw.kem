@@ -675,9 +675,13 @@ işlev ael_yukle(r: tam64,e: Elf64,b: Dizi<dtam8>,argv: Dizi<metin>,ortam: Dizi<
         iken i<s.bellek_boyu {
             değişken pa: tam64=ael_sayfa(r,s.sanal_adres+i,s.bayraklar);
             eğer pa==0 { ver yanlış; }
-            değişken j: tam64=0;
-            iken j<4096 ve i+j<s.dosya_boyu {
-                kg_yigin_bayt(pa+j,dizi_al(b,(s.dosya_ofseti+i+j) olarak tam32)); j=j+1;
+            // Yalnız dosyada bulunan baytlar. BSS, ael_ayir'ın sıfırlarıdır.
+            değişken al: tam64=s.dosya_boyu-i;
+            eğer al>4096 { al=4096; }
+            eğer al>0 {
+                değişken kaynak: tam64=s.dosya_ofseti+i;
+                eğer kaynak<0 veya kaynak>(dizi_boyut(b) olarak tam64)-al { ver yanlış; }
+                do_kopyala(pa,afd_veri(b)+kaynak,al);
             }
             eğer s.bayraklar==5 {
                 // CTR_EL0.DminLine birimi dört bayt.

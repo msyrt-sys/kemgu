@@ -1,0 +1,4 @@
+tests/onbellek197/*	calistir_arm_surucu_ssh
+docs/drivers/codex197*	calistir_belge_baglari
+otomasyon/chatgpt/codex197*	calistir_belge_baglari
++tests/drivers/mk/197-onbellek.mk	calistir_arm_surucu_ssh calistir_kapi_kayit

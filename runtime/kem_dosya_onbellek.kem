@@ -82,11 +82,19 @@ genel çıplak işlev do_ad(h: tam64,bag: tam64,yol: tam64,n: tam64,kur: mantık
     do_koy(h+8,kim);
     do_kopyala(a+64,yol,n);
     do_koy(a+8,bag); do_koy(a+16,0); do_koy(a+24,0); do_koy(a+32,-1);
-    do_koy(a+40,n); do_koy(a,kim);
+    do_koy(a+40,n); do_koy(a+48,0); do_koy(a,kim);
     ver a;
 }
-çıplak işlev do_yuva(h: tam64,kim: tam64,no: tam64) -> tam64 {
-    ver h+DO_ILK+((kim%do_al(h)*17+no)%do_al(h))*DO_ADIM;
+// Büyük bir akış ikinci başlatmayı, küçük çalıştırılabilir de aynı
+// akışın tekrarını dışlamasın. Küçük havuzun tamamı ortak kalır.
+çıplak işlev do_yuva(h: tam64,a: tam64,no: tam64) -> tam64 {
+    değişken n: tam64=do_al(h);
+    değişken ilk: tam64=0;
+    eğer n==320 {
+        n=304;
+        eğer do_al(a+48)==1 { ilk=304; n=16; }
+    }
+    ver h+DO_ILK+(ilk+(do_al(a)%n*17+no)%n)*DO_ADIM;
 }
 // Yalnız tam sayfalar ve dosyanın doğrulanmış son parçası saklanır.
 genel çıplak işlev do_doldur(h: tam64,a: tam64,ofs: tam64,kaynak: tam64,n: tam64) {
@@ -97,7 +105,7 @@ genel çıplak işlev do_doldur(h: tam64,a: tam64,ofs: tam64,kaynak: tam64,n: ta
         eğer boy>4096 { boy=4096; }
         eğer boy<4096 ve ofs+n!=do_al(a+24) { ver; }
         değişken no: tam64=(ofs+i)/4096;
-        değişken p: tam64=do_yuva(h,do_al(a),no);
+        değişken p: tam64=do_yuva(h,a,no);
         eğer do_al(p)!=0 { do_koy(h+88,do_al(h+88)+1); }
         do_kopyala(p+16,kaynak+i,boy);
         do_koy(p+8,no); do_koy(p,do_al(a));
@@ -113,7 +121,7 @@ genel çıplak işlev do_oku(h: tam64,a: tam64,ofs: tam64,hedef: tam64,n: tam64)
     değişken ilk: tam64=ofs/4096;
     değişken no: tam64=ilk;
     iken no*4096<ofs+boy {
-        değişken p: tam64=do_yuva(h,do_al(a),no);
+        değişken p: tam64=do_yuva(h,a,no);
         eğer do_al(p)!=do_al(a) veya do_al(p+8)!=no { ver -1; }
         no=no+1;
     }
@@ -123,7 +131,7 @@ genel çıplak işlev do_oku(h: tam64,a: tam64,ofs: tam64,hedef: tam64,n: tam64)
         değişken kay: tam64=(ofs+i)&4095;
         değişken k: tam64=4096-kay;
         eğer k>boy-i { k=boy-i; }
-        do_kopyala(hedef+i,do_yuva(h,do_al(a),(ofs+i)/4096)+16+kay,k);
+        do_kopyala(hedef+i,do_yuva(h,a,(ofs+i)/4096)+16+kay,k);
         i=i+k;
     }
     ver boy;

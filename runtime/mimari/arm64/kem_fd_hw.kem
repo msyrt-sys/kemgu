@@ -1060,24 +1060,29 @@ işlev afd_akis(d: &değişken KabukDisk,r: tam64,fd: tam64,kip: tam64,sinir: ta
     kg_yaz64(sp,fd); ver doğru;
 }
 
-// ELF başlatma da dosya hizmetinin sıralı okumasıdır. Büyük FAT32
-// dosyasında tek sonuç dizisi ayır. Her 64 KiB dilimde ikinci bir
-// ara dizi açmak yerine sayfa isabetlerini doğrudan bu diziye al.
+// ELF baytları normal FAT32 okumasıyla paylaşılır. Çözümleme, pencere,
+// çalıştırma izni ve W^X denetimleri her başlatmada yeniden yapılır.
 işlev afd_elf(d: &değişken KabukDisk,y: KabukYol) -> sonuç<Dizi<dtam8>,metin> {
-    değişken h: tam64=afd_havuz();
-    eğer h==0 veya y.indeks<0 veya y.indeks>=dizi_boyut(d.baglar) { ver kv_tum_izinle(d,y,4194304,1); }
+    değişken a: tam64=afd_ad(d,y,doğru);
+    eğer a==0 { ver kv_tum_izinle(d,y,4194304,1); }
     değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+    eğer k.indeks!=0 { ver kv_tum_izinle(d,y,4194304,1); }
+    değişken h: tam64=afd_havuz();
+    değişken boy: tam64=kg_oku64(a+24);
+    // Sıcak dosya için FAT bilgisi de gerekmez. Yarım isabette aynı
+    // tamponu soğuk yolda kullan, ikinci büyük tahsisten kaçın.
+    değişken cikti: Dizi<dtam8> = [];
+    eğer kg_oku64(a+16)==1 ve boy>0 ve boy<=kg_oku64(h)*4096 {
+        cikti=bayt_sifir(boy olarak tam32);
+        eğer do_oku(h,a,0,afd_veri(cikti),boy)==boy { ver tamam(cikti); }
+    }
     eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(fat)=>{
         değişken f: FatSektor=fat;
         eşleş kv_bilgi(d,y,&değişken f) { hata(e)=>{ver hata(e);} tamam(g)=>{
             eğer g.dizin_mi { ver hata("dosya degil"); }
             eğer g.boyut>4194304 { ver hata("dosya siniri"); }
-            eğer g.boyut<=65536 { ver kv_aralik_izinle(d,y,&değişken f,g,0,g.boyut olarak tam32,1); }
-            // afd_ad yalnız korunmayan, kesintisiz FAT32 bağlarında kayıt verir.
-            // İzin maskeli ext2 ve diğer türler her zaman özgün okuyucuya gider.
-            değişken a: tam64=afd_ad(d,y,doğru);
-            eğer a==0 veya k.indeks!=0 { ver kv_tum_izinle(d,y,4194304,1); }
-            değişken cikti: Dizi<dtam8> =bayt_sifir(g.boyut olarak tam32);
+            eğer g.boyut<=65536 { kg_yaz64(a+48,1); }
+            eğer (dizi_boyut(cikti) olarak tam64)!=g.boyut { cikti=bayt_sifir(g.boyut olarak tam32); }
             değişken hedef: tam64=afd_veri(cikti);
             değişken ofs: tam64=0;
             f.imlec_etkin=doğru;
