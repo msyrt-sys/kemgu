@@ -1,0 +1,4 @@
+tests/hiz180/*	calistir_surucu_konak calistir_stdlib_check
++tests/drivers/mk/180-hiz.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex180*	calistir_belge_baglari
+otomasyon/chatgpt/codex180*	calistir_belge_baglari

@@ -1,0 +1,124 @@
+"""Ürün IR'sinde olayları say, çıktıyı bağımsız sonuçlarla karşılaştır."""
+import argparse
+from pathlib import Path
+import re
+import subprocess as sp
+import tempfile
+
+DIZIN = Path(__file__).resolve().parent
+OLCU = "dal oku yaz ekle buyu bol dizi bolge_ac secim ayrac kalan tepe".split()
+YARDIM = """
+işlev sinir180(no: tam32) {}
+işlev yaz180(v: tam32) { yazdir_tam64(v olarak tam64); }
+işlev yazmantik180(v: mantıksal) { eğer v { yaz180(1); } değilse { yaz180(0); } }
+"""
+
+
+def aracla(ir):
+    # Dalga 175'in on sayaçlı bölge ölçücüsü. İlk altı olay aynı.
+    ek = []
+    olay = [r"^\s*br |call i32 @kdl\.boy\(", r"call .*@kdl\.alh?\.",
+            r"call .*@kdl\.yazh?\.", r"call .*@kdl\.ekle\.", r"call .*@kdl_dizi_ekle_",
+            r" = [su](div|rem) ", r"call ptr @kdl_dizi_olustur\(",
+            r"call ptr @kdl_bolge_olustur\(", r" = select ", r"call .*@kdl_dizi_kapasite_ayarla"]
+    desen = re.compile("|".join(f"({x})" for x in olay).replace("(div|rem)", "(?:div|rem)"))
+    for satir in ir.splitlines():
+        if "call void @sinir180(" in satir:
+            satir = satir.replace("@sinir180(", "@olcum175(")
+        if m := desen.search(satir):
+            ek.append(f"  call void @say175(i32 {m.lastindex-1})")
+        ek.append(satir)
+    return "\n".join(ek + ["declare void @say175(i32)", "declare void @olcum175(ptr, i32)", ""])
+
+
+def dizin():
+    for n in [0, 1, 2, 15, 16, 17, 31, 32, 33, 127, 128, 1280]:
+        bekle = [777, 1-n if n else 777, int(not n)]
+        for i in range(max(n, 1)):
+            bekle.extend([3*i-17 if n else -20, -i if i < n-1 else 42])
+        yield f"esle180({n});", n, [1, 2, 3], bekle
+        if n:
+            # İlk anahtar son kovada, kalanı başa sarar. İlk mezar yeniden kullanılır.
+            anahtar = [i*n-1 for i in range(1, n)] + [-1]
+            deger = list(range(1, n)) + [0]
+            isaret = [2]*n
+            deger[n-2] = 99
+            isaret[n-2] = 1
+            if n > 1:
+                anahtar[-1], deger[-1], isaret[-1] = -1-n, 12, 1
+            bekle = [1]*n + [0, -1, 0] + [1]*(n-1) + [n-1, 0, 1 if n > 1 else -1]
+            yield f"tablo180({n});", n, [4, 5, 6, 7, 8], bekle + [n] + anahtar + deger + isaret
+
+
+DENEY = {"dizin": (["eslem", "tablo"], dizin)}
+
+
+def denetle(no, n, s):
+    if no <= 8 and n >= 128:
+        return (s["kalan"] == s["dizi"] == 0 and
+                (n <= s["oku"] <= n+1 and 0 < s["dal"] <= 4*n if no <= 3 else
+                 n < s["oku"] <= 2*n+2 and s["bol"] == 1 and 0 < s["dal"] <= 10*n))
+    return True
+
+
+def kos(td, ad, args):
+    moduller, deney = DENEY[ad]
+    def kaynak(isim):
+        yol = Path("stdlib", isim + ".kem")
+        if args.taban:
+            return sp.check_output(["git", "show", args.taban + ":" + yol.as_posix()]).decode()
+        return yol.read_text(encoding="utf-8")
+
+    kod = "\n".join(map(kaynak, moduller)) + YARDIM
+    kod += (DIZIN / (ad + ".kem.in")).read_text(encoding="utf-8")
+    ornek = list(deney())
+    kod += "\nişlev main() -> tam32 {\n" + "\n".join(x[0] for x in ornek) + "\nver 0;\n}\n"
+    kem, ll, exe = [td / (ad + "." + uz) for uz in ("kem", "ll", "exe")]
+    kem.write_text(kod, encoding="utf-8", newline="")
+    ir = sp.check_output([args.derleyici, "--llvm", kem], timeout=30).decode()
+    ll.write_text(aracla(ir), encoding="utf-8", newline="")
+    sp.run(["clang", "-Wno-override-module", ll, td / "sayac.o", "build/kdl_runtime.o",
+            "-o", exe], check=True, timeout=30)
+    p = sp.run([exe], capture_output=True, check=True, timeout=40)
+    cikti = p.stdout.decode().splitlines()
+    satirlar = p.stderr.decode().splitlines()
+    hata = set()
+    for cagri, n, numaralar, bekle in ornek:
+        if cikti[:len(bekle)] != list(map(str, bekle)):
+            raise ValueError((cagri, "davranış", cikti[:6], bekle[:6]))
+        del cikti[:len(bekle)]
+        for no in numaralar:
+            kimlik, *veri = map(int, satirlar.pop(0).split())
+            if no != kimlik or len(veri) != len(OLCU):
+                raise ValueError((cagri, no, kimlik, veri))
+            s = dict(zip(OLCU, veri))
+            if n in (128, 1280):
+                print(ad, no, n, *(f"{k}={v}" for k, v in s.items() if v or k in ("kalan", "tepe")))
+            if not denetle(no, n, s):
+                hata.add(no)
+    if cikti or satirlar:
+        raise ValueError("Fazla çıktı veya sayaç")
+    print(ad, len(ornek), "örnek")
+    return hata
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--taban")
+    ap.add_argument("--derleyici", default="build/kemgu")
+    ap.add_argument("deney", nargs="*")
+    args = ap.parse_args()
+    hata = set()
+    with tempfile.TemporaryDirectory(dir="build", prefix="hiz180-") as dizin:
+        td = Path(dizin)
+        sp.run(["clang", "-std=c11", "-Iruntime", "-c", "tests/hiz175/sayac.c",
+                "-o", td / "sayac.o"], check=True, timeout=30)
+        for ad in args.deney or DENEY:
+            hata.update(kos(td, ad, args))
+    if hata:
+        raise SystemExit(f"HIZ180 kırmızı {sorted(hata)}")
+    print("HIZ180 OK")
+
+
+if __name__ == "__main__":
+    main()
