@@ -12,7 +12,8 @@ def yollar():
     once = sys.path[:]
     try:
         sys.path.extend(["tests/qemu", "tests/drivers/uart", "tests/drivers/disk",
-                         "tests/drivers/ag", "tests/drivers/fs", "tools", "tools/codex", "tests/drivers/gunluk127"])
+                         "tests/drivers/ag", "tests/drivers/fs", "tools", "tools/codex", "tests/drivers/gunluk127",
+                         "tests/drivers/omur140", "tests/drivers/omur151"])
         yield
     finally:
         sys.path[:] = once
@@ -86,6 +87,7 @@ def kurulanlar():
         for x in s.tablo("BOZ"):
             kaydet(s.yol, x.lineno, str(onarim.KAYNAK), govde, *s.hesapla(x), s.kapi)
         sondalar(kaydet)
+        uygulamalar(kaydet)
         yield from kayitlar
 
 
@@ -130,3 +132,47 @@ def sondalar(kaydet):
             ilk.sonda(w)
         with patch.object(ilk, "degis", izle(ilk, "calistir_ilk108", ilk.CEKIRDEK)), patch.object(ilk, "cekirdek_derle"):
             ilk.cekirdek(w, "", oku(ilk.CEKIRDEK))
+
+def uygulamalar(kaydet):
+    import hazirla
+    import bellek111
+    import dosya
+    import olay
+    import karma
+    from kalip import Sinama
+    import runpy
+
+    yol = "tests/drivers/gunluk127/konak.py"
+    s = Sinama(yol, "calistir_gunluk_konak127")
+    konak = runpy.run_path(yol)
+    x, = s.cagrilar("replace")
+    kaydet(yol, x.lineno, yol, "\\n".join(konak["ornekler"]()), *map(s.hesapla, x.args), s.kapi)
+
+    def degis(s, eski, yeni):
+        cer = sys._getframe(1)
+        yol = Path(cer.f_code.co_filename).resolve().relative_to(Path.cwd()).as_posix()
+        hedef = "test/kullanici/"+ad+".kem"
+        if s is bellek111.BOLUM[0] or eski in bellek111.BOLUM[0]:
+            hedef = "tests/qemu/bellek111.kem.in"
+        elif cer.f_locals.get("m") is s:
+            hedef = str(hazirla.ORTAK/("kem_"+cer.f_locals["mod"]+".kem"))
+        elif cer.f_locals.get("ek") is s:
+            hedef = "tests/drivers/omur151/yenile.kem.in"
+        kapi = "calistir_omur140" if "omur140" in yol else "calistir_omur151"
+        return kaydet(yol, cer.f_lineno, hedef, s, eski, yeni, kapi)
+
+    w = Path("build")
+    with patch.object(Path, "write_text"), patch("subprocess.Popen", side_effect=RuntimeError("Alt süreç")):
+        with patch.object(hazirla, "degis", degis):
+            for ad in hazirla.ADLAR:
+                hazirla.kaynak(w, ad, 100, 10)
+        with patch.object(olay, "degis", degis):
+            for ad in olay.OLAY:
+                olay.kaynak(ad, 100, 10)
+        ad = "dosyalar"
+        with patch.object(dosya, "degis", degis):
+            for panel in (False, True):
+                dosya.kaynak(oku("test/kullanici/dosyalar.kem"), 100, 10, panel)
+        ad = "masaustu"
+        with patch.object(karma, "degis", degis), patch.object(karma.surec_elf, "derle"):
+            karma.derle(w, False, ad, 100, 10, False)

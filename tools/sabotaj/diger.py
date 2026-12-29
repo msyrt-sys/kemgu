@@ -303,3 +303,18 @@ def olcumler():
         yield s.kalip(imza, gc, *imza.args)
         yield s.kalip(yol, "test/bm_x86_uefi_harness.sh", gc, ast.unparse(yol.args[1]),
                       neden="Sınama kopyasının geçici yolu koşumda seçiliyor")
+
+    s = Sinama("tests/yuk/uart_tikanma.py", "calistir_yuk_arac")
+    yield from s.ciftler(s.sabitler(1000)["KAYNAK"])
+    s = Sinama("tests/drivers/d70/olcum.py", "olcum-dalga70")
+    for x in s.cagrilar("replace"):
+        if ast.unparse(x.func.value) == "s":
+            for hedef in (KABUK, ARM):
+                yield s.kalip(x, hedef, *x.args)
+    for yol, kapi, hedef in [
+        ("omur140/yon", "calistir_omur140", "runtime/kullanici/ortak/kem_ssh_yon.kem"),
+        ("tampon144/olc", "calistir_tampon144", MASA),
+    ]:
+        s = Sinama(f"tests/drivers/{yol}.py", kapi)
+        for x in s.cagrilar("degis"):
+            yield s.kalip(x, hedef, *x.args[1:])

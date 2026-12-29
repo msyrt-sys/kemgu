@@ -149,6 +149,52 @@ def oncekiler():
 
 
 def araclar():
+    s = Sinama("tests/drivers/masa139/palet.py", "calistir_masa139")
+    for x, (a, b) in s.dongu("a", "b"):
+        if s.hesapla(a):
+            yield s.kalip(x, s.sabitler(x.lineno)["PENCERE"], a, b)
+    s = Sinama("tests/qemu/ramfb_eski.py", "calistir_arm_sabotaj102")
+    dal, govde = oku(RAMFB).split("// --- gövdeler ---\n")
+    for x, (a, b) in s.dongu("eski", "yeni"):
+        yield s.kalip(x, ARM, a, deger(b, {"dal": dal, "govde": govde}))
+    s = Sinama("tests/kural/boz.py", "calistir_kural_sabotaj")
+    for x in s.cagrilar("replace"):
+        if ast.unparse(x.func.value) == "kaynak":
+            yield s.kalip(x, "tools/kural/olc.py", x.args[0], ast.unparse(x.args[1]),
+                          neden="Yakalanan iz numarası korpus koşumunda belirleniyor")
+    s = Sinama("tests/birim96/eslik.py", "calistir_birim96")
+    yield from s.ciftler(s.yol, bolum="temel")
+    s = Sinama("tools/derleme/dizin126.py")
+    dongu, = (x for x in s.dugumler if isinstance(x, ast.For) and ast.unparse(x.target) == "n"
+              and isinstance(x.iter, ast.Tuple))
+    for x, (ad, eski, yeni) in s.dongu("ad", "eski", "yeni"):
+        for n in s.hesapla(dongu.iter):
+            yield s.kalip(x, DER, eski, deger(yeni, {"n": n}), bolum=s.hesapla(ad))
+            if isinstance(yeni, ast.Constant):
+                break
+    for x in s.cagrilar("replace"):
+        if isinstance(x.args[0], ast.Constant):
+            yield s.kalip(x, DER, *x.args, sayiyor=False)
+
+    rt = "runtime/kdl_runtime.c"
+    s = Sinama("tools/derleme/sayi113.py")
+    bas, = (x.value for x in s.dugumler if isinstance(x, ast.Assign) and ast.unparse(x.targets[0]) == "bas")
+    yama, = s.cagrilar("replace")
+    for x, (kosul, adet) in s.dongu("kosul", "adet"):
+        adlar = {"kosul": s.hesapla(kosul)}
+        yield s.kalip(x, rt, deger(bas, adlar), deger(yama.args[1], adlar), adet=s.hesapla(adet))
+    for x in s.cagrilar("degistir"):
+        yield s.kalip(x, rt, *x.args[1:])
+    s = Sinama("tools/derleme/program112.py")
+    for x in s.cagrilar("degistir"):
+        yield s.kalip(x, "test/programlar110/zamanlayici.kem", *x.args[1:])
+    s = Sinama("tools/derleme/sayac112.py")
+    yama, = s.cagrilar("degistir")
+    for x in s.cagrilar("ekle"):
+        ad, a, b = x.args
+        hedef = {"b": "runtime/kdl_bolge.c", "z": "runtime/kdl_dizi.inc", "s": rt}[ad.id]
+        yield s.kalip(x, hedef, a, deger(yama.args[2], {"imza": s.hesapla(a), "ek": s.hesapla(b)}))
+
     s = Sinama("tests/lsp153/sabotaj.py")
     for x in s.tablo("BOZ"):
         yield s.kalip(x, "editor/vscode-kemgu/istemci.js", *x.elts[1:3])
@@ -157,6 +203,9 @@ def araclar():
         if ast.unparse(x.args[0]) == "karar":
             yield s.kalip(x, "tools/kemgu_artimli.py", *x.args)
 
+    for x, (yeni,) in s.dongu("yeni"):
+        yield s.kalip(x, "m.kemi", s.sabitler(x.lineno)["satir"], yeni, bolum="üretilen",
+                      neden="Derleme anında üretilen modül arayüzü")
     for n in (130, 138):
         s = Sinama(f"tools/derleme/bozma{n}.py")
         for x in s.tablo("BOZMA"):

@@ -26,6 +26,8 @@ def kaynak(p):
             s += oku("runtime/kem_tahliye.kem")
     elif p.bolum == "KX_SIS_KAPAT":
         s, = re.findall(r"eğer num == KX_SIS_KAPAT \{ ([^{}]+) \}", s)
+    elif p.bolum == "temel":
+        s = Sinama(p.hedef).sabitler(p.satir)["temel"]
     elif p.bolum == "DURAK":
         s = Sinama(p.hedef).sabitler(p.satir)["DURAK"]
     elif p.bolum == "ramfb":
@@ -73,6 +75,8 @@ def denetle(kaliplar):
                 raise ValueError("boş kalıp veya geçersiz adet")
             if p.eski == p.yeni:
                 raise ValueError("aynı metin")
+            if p.bolum == "üretilen" and p.neden:
+                continue
             adet = len(re.findall(p.eski, kaynak(p), re.M)) if p.bolum == "desen" else kaynak(p).count(p.eski)
             if p.neden.startswith("C158-001") and adet == 0:
                 continue  # Eski sarmalayıcıdaki iki eksik kayıt raporda ayrı sayılır.
@@ -112,6 +116,9 @@ def ana():
         TABLO.write_text(icerik, encoding="utf-8", newline="")
     elif oku(TABLO) != icerik:
         hatalar.append(f"{TABLO} güncel değil. python3 -B tools/sabotaj/denetle.py --yaz")
+    if not a.yaz:
+        from genis import dogrula
+        dogrula()
     for hata in hatalar:
         print(hata, file=sys.stderr)
     nedenler = [p for p in kayit if p.neden]

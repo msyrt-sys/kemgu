@@ -37,6 +37,8 @@ def deger(x, adlar):
         return adlar[x.id]
     if isinstance(x, ast.BinOp) and isinstance(x.op, ast.Add):
         return deger(x.left, adlar) + deger(x.right, adlar)
+    if isinstance(x, ast.BinOp) and isinstance(x.op, ast.Sub):
+        return deger(x.left, adlar) - deger(x.right, adlar)
     if isinstance(x, ast.BinOp) and isinstance(x.op, ast.Mult):
         return deger(x.left, adlar) * deger(x.right, adlar)
     if isinstance(x, ast.Call):
