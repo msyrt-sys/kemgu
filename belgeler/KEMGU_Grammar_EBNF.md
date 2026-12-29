@@ -1,7 +1,17 @@
 # KEMGU EBNF Grammar Tanımı
 
-Bu belge KEMGU dilinin tam formal grammar tanımını içerir.
-Parser implementasyonu bu grammar'a dayanır.
+> **Tarihçe.** Güncel sözdizimi için [EBNF ve öncelik tablosunu](dil/gramer.md),
+> kurallar ve örnekler için [KEMGU Dil Tanımı 1.0'ı](dil/KEMGU_Dil_Tanimi_1.0.md)
+> kullanın. Aşağıdaki taslak ve sonradan eklenen notlar eski bağlantılarını korur.
+
+| Konu | Eski taslak | Güncel karşılık |
+|---|---|---|
+| Bildirim ve alım | `dışa özellik`, yalın modül yolu | `dışa çeşit`, seçili ve yıldızlı alım, takma ad ve `genel kullan` |
+| Yöntem | Yalnız adlı parametreler, `uygula T : Ö` | `kendin` ve başvuru biçimleri, `uygula Ö için T`, tip parametresi sınırları |
+| Blok ve atama | Blok bir ifade, atama hedefi adla başlıyor | Bağımsız blok bir deyim. Yazılabilirlik tip denetiminde sınanır. |
+| Öncelik | Sekiz basamak | Bit işleçleri, kaydırmalar, `~`, `olarak` ve `::<T>()` dahil on iki basamak |
+| Yapı değeri | Büyük harf veya alan adına göre tahmin | Koşulda yapı kurulumu kapanır, ayraç içinde yeniden açılır. |
+| Assembly | Bütün maddeler isteğe bağlı | Mimari ve boş olmayan son şablon zorunlu. |
 
 ## Notasyon Kuralları
 ```

@@ -28,3 +28,15 @@ yürütmeden okunur. Tam takım ve QEMU engeli seçimden önceliklidir.
   Kısa koşum 17 sn, 200 değişik, sekiz dosya. Seçici yine tam takımdı.
 - `calistir_chatgpt_kopru` 341,4 sn, kart ve 322 test geçti. 324
   doğrulama satırına kart ve önkoşuldaki biçim testi de dahil.
+
+## C · 05.31
+
+- Eski EBNF başlıkları korundu, altı fark grubu ve asıl belge bağlantısı
+  eklendi. Dil tanımının cümleleri değişmedi. `dilkural129.py --yenile`
+  gerekmedi. Editör raporu son tablo commit'inde.
+- Taslağın kalıpları 30 sayıdan ikisini, üç ham metinden birini
+  kaçırdı. Bellekte kesir kısmını gevşetmek farkı sıfırladı, kısa ham
+  biçimi bozmak farkı ikiye çıkardı. Editör kaynağına yazılmadı.
+- `calistir_editor_gramer` 18 test geçti, TextMate ile 5.248 kaynaktaki
+  2.983.013 simgede sıfır fark. `calistir_belge_baglari` geçti.
+  Seçici tam takım verdiği için doğrudan bölüm kapıları çalıştırıldı.
