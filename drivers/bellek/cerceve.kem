@@ -1,7 +1,10 @@
 // Kullanılabilir hizalı sayfaların sıkıştırılmış bit eşlemi; fiziksel boşluklar bit tüketmez.
 kullan drivers::bellek::harita::{ BellekBolgesi, harita_duzenle };
-kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8 };
-genel yapı CerceveAyirici { bolgeler: Dizi<BellekBolgesi>; genel bitmap: Dizi<dtam8>; sabit_bitmap: Dizi<dtam8>; genel toplam: tam32; }
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le64 };
+genel yapı CerceveAyirici { bolgeler: Dizi<BellekBolgesi>; genel bitmap: Dizi<dtam8>; sabit_bitmap: Dizi<dtam8>; genel toplam: tam32;
+    // Değer kopyaları aynı eşlemi kullanır. İlk olası boş bit ve boş sayısı da ortaktır.
+    durum: Dizi<tam32>;
+}
 genel işlev cerceve_yeni(harita: Dizi<BellekBolgesi>) -> sonuç<CerceveAyirici, metin> {
     değişken xs: Dizi<BellekBolgesi> = [];
     eşleş harita_duzenle(harita) { hata(e) => { ver hata(e); } tamam(v) => { xs = v; } }
@@ -25,7 +28,7 @@ genel işlev cerceve_yeni(harita: Dizi<BellekBolgesi>) -> sonuç<CerceveAyirici,
     }
     değişken bitmap: Dizi<dtam8> = bayt_sifir(((toplam + 7) / 8) olarak tam32);
     değişken sabitler: Dizi<dtam8> = bayt_sifir(((toplam + 7) / 8) olarak tam32);
-    ver tamam(CerceveAyirici { bolgeler: bolgeler, bitmap: bitmap, sabit_bitmap: sabitler, toplam: toplam olarak tam32 });
+    ver tamam(CerceveAyirici { bolgeler: bolgeler, bitmap: bitmap, sabit_bitmap: sabitler, toplam: toplam olarak tam32, durum:[0,toplam olarak tam32] });
 }
 çıplak işlev bit_oku(b: Dizi<dtam8>, n: tam32) -> mantıksal { ver (oku_u8(b, n / 8) & (1 << (n % 8))) != 0; }
 çıplak işlev bit_yaz(b: Dizi<dtam8>, n: tam32, v: mantıksal) {
@@ -35,7 +38,9 @@ genel işlev cerceve_yeni(harita: Dizi<BellekBolgesi>) -> sonuç<CerceveAyirici,
     dizi_yaz(b, n / 8, eski olarak dtam8);
 }
 genel çıplak işlev ayir_ardisik(d: &değişken CerceveAyirici, n: tam32) -> seçimlik<tam64> {
-    eğer n <= 0 veya n > d.toplam { ver hiç; }
+    eğer n <= 0 veya n > dizi_al(d.durum,1) { ver hiç; }
+    değişken ilk: tam32=dizi_al(d.durum,0);
+    değişken delik: tam32=d.toplam;
     değişken temel: tam32 = 0;
     değişken i: tam32 = 0;
     iken i < dizi_boyut(d.bolgeler) {
@@ -43,12 +48,24 @@ genel çıplak işlev ayir_ardisik(d: &değişken CerceveAyirici, n: tam32) -> s
         değişken adet: tam32 = (b.uzunluk / 4096) olarak tam32;
         değişken seri: tam32 = 0;
         değişken j: tam32 = 0;
+        eğer ilk>temel { j=ilk-temel; }
         iken j < adet {
-            eğer bit_oku(d.bitmap, temel + j) { seri = 0; } değilse { seri = seri + 1; }
+            değişken bit: tam32=temel+j;
+            // Sözcük fiziksel bölge sınırını ve son baytı aşamaz.
+            eğer bit%64==0 ve adet-j>=64 ve oku_le64(d.bitmap,bit/8)== -1 {
+                seri=0; j=j+63;
+            } değilse eğer bit_oku(d.bitmap,bit) { seri=0; } değilse {
+                eğer delik==d.toplam { delik=bit; }
+                seri=seri+1;
+            }
             eğer seri == n {
                 değişken bas: tam32 = j - n + 1;
                 değişken k: tam32 = 0;
                 iken k < n { bit_yaz(d.bitmap, temel + bas + k, doğru); k = k + 1; }
+                // Küçük bir boşluk atlandıysa sonraki tek sayfa onu bulmalı.
+                eğer delik==temel+bas { delik=bit+1; }
+                dizi_yaz(d.durum,0,delik);
+                dizi_yaz(d.durum,1,dizi_al(d.durum,1)-n);
                 ver değer(b.taban + (bas olarak tam64) * 4096);
             }
             j = j + 1;
@@ -77,6 +94,8 @@ genel çıplak işlev serbest_ardisik(d: &değişken CerceveAyirici, adres: tam6
             }
             k=0;
             iken k < adet { bit_yaz(d.bitmap,n+k,yanlış); k=k+1; }
+            eğer n<dizi_al(d.durum,0) { dizi_yaz(d.durum,0,n); }
+            dizi_yaz(d.durum,1,dizi_al(d.durum,1)+adet);
             ver tamam(doğru);
         }
         temel=temel+(b.uzunluk/4096) olarak tam32; i=i+1;
@@ -100,6 +119,9 @@ genel işlev ayrilmis_isaretle(d: &değişken CerceveAyirici, taban: tam64, uzun
         iken j < adet {
             değişken adres: tam64 = b.taban + (j olarak tam64) * 4096;
             eğer adres < son ve adres + 4096 > taban {
+                eğer değil bit_oku(d.bitmap,temel+j) {
+                    dizi_yaz(d.durum,1,dizi_al(d.durum,1)-1);
+                }
                 bit_yaz(d.bitmap, temel + j, doğru); bit_yaz(d.sabit_bitmap, temel + j, doğru);
             }
             j = j + 1;
@@ -110,8 +132,5 @@ genel işlev ayrilmis_isaretle(d: &değişken CerceveAyirici, taban: tam64, uzun
 }
 // Son bayttaki hizalama bitleri yönetilen sayfalardan sayılmaz.
 genel çıplak işlev cerceve_bos(d: &CerceveAyirici) -> tam32 {
-    değişken bos: tam32 = 0;
-    değişken i: tam32 = 0;
-    iken i < d.toplam { eğer değil bit_oku(d.bitmap,i) { bos=bos+1; } i=i+1; }
-    ver bos;
+    ver dizi_al(d.durum,1);
 }

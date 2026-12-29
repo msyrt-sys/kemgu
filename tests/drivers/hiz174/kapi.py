@@ -50,9 +50,17 @@ def fat():
          oku(DIZIN / "fat.kem.in"))
 
 
+def cerceve():
+    s = oku("drivers/bellek/cerceve.kem")
+    nokta = "işlev bit_oku(b: Dizi<dtam8>, n: tam32) -> mantıksal {"
+    assert s.count(nokta) == 1
+    dene("cerceve", s.replace(nokta, nokta + " bakis=bakis+1;") + oku(DIZIN / "cerceve.kem.in"))
+
+
 if __name__ == "__main__":
     dene("yoklama", oku(DIZIN / "yoklama.kem"))
     blok()
     fat()
+    cerceve()
     dene("dma", kes(oku(ARM / "kem_blok_hw.kem"), "işlev arm_gc_dma_oku", "işlev arm_gc_yurut")
          + oku(DIZIN / "dma.kem.in"))
