@@ -211,7 +211,7 @@ Aşağıdaki otomatik kayıtta görünen 41, önceki sayımın eşiğidir.
 | H1.13 | Kabuk tepe belleği · ≤ 160 MB | derleme_olcum | açık | — | - |
 | H1.14 | Tohumdan CI · Windows ve Linux yeşil | CI | açık · kayıt bekleniyor · commit, tarih, koşu kimliği, sonuç, SHA-256 · CI sorumlusu aynı commit için tohumdan Windows ve Linux koşu kimliklerini kaydetmeli. | — | - |
 | H2.1 | Dil tanımı · Her kuralın olumlu ve olumsuz örneği geçer | dil_tanimi | bayat · Makefile | 2026-12-29 · 766ed45494 | D-1032…1044 |
-| H2.2 | Anahtar sözcük dizini · = 46 | anahtar_kelime_kapisi | otomatik | 2026-12-29 · 766ed45494 | - |
+| H2.2 | Anahtar sözcük dizini · = 46 | anahtar_kelime_kapisi | bayat · Makefile | 2026-12-29 · 766ed45494 | - |
 | H2.3 | Kaynak uyumu ve açık dil kararları · 1.x sözü kesinleşir, kapsam dışı kararlar ayrılır | dil_tanimi | açık · 1.x sözü taslak veya eksik, dil kararları kesinleşmedi, G62, G375 | 2026-12-29 · 766ed45494 | - |
 | H3.1 | Garanti korpusu · İhlal, modül ve geçerli programlar beklenen sonucu verir | garanti | açık | — | D-1023…1044 |
 | H3.2 | Garanti envanteri · Her garantiye karşı örnek, sabotaj ve olumlu örnek | garanti | açık · açık bulgular G358 (TIP-010), G396 (MOD-002.24), G386 (ES-001), G399 (TIP-002.08), G412 (kural bağı gerekli), G441 (kural bağı gerekli), G443 (kural bağı gerekli), G500 (kural bağı gerekli), C129-002 | — | - |
