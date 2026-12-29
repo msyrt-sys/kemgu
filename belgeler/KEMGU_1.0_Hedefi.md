@@ -193,9 +193,9 @@ H8 için [sürüm notları](Surum_Notlari_1.0.md) geçerlidir.
 | H0.6 | C oranlarının zorunlu tutulması · Her aşım hata | - | ölçülmüyor | — | - |
 | H1.1 | Depo tohumu · Karma doğrulanır, src olmadan derlenir | tohum_prova | açık | — | D-991 |
 | H1.2 | Sabit nokta · İki kuşağın IR çıktısı özdeş | codegen_bootstrap | açık | — | D-1018 |
-| H1.3 | Komut satırı ve tanılar · Donmuş senaryolarda fark yok | cli_kahin | karşılandı | 2026-12-29 · 766ed45494 | D-995 |
+| H1.3 | Komut satırı ve tanılar · Donmuş senaryolarda fark yok | cli_kahin | bayat · selfhost/codegen.kem | 2026-12-29 · 766ed45494 | D-995 |
 | H1.4 | Dil sunucusu · Bütün LSP vakaları geçer | lsp_kahin | açık | — | D-995 |
-| H1.5 | Gerçek zaman ve WCET · Kayıtlı tanılar aynı | rt_kahin | karşılandı | 2026-12-29 · 766ed45494 | D-995 |
+| H1.5 | Gerçek zaman ve WCET · Kayıtlı tanılar aynı | rt_kahin | bayat · selfhost/codegen.kem | 2026-12-29 · 766ed45494 | D-995 |
 | H1.6 | Tek derleyiciyle bütün takımlar · Çekirdek, sürücü, çıplak hedef, QEMU ve G6 birlikte yeşil | - | ölçülmüyor | — | - |
 | H1.7 | Altın metin çıktıları · Tanı ve dökümlerde fark yok | altin_cikti | açık | — | D-1018 |
 | H1.8 | Altın program sonuçları · IR yapısı ve çalışma sonuçları korunur | altin_sonuc | açık | — | D-1018 |
@@ -205,7 +205,7 @@ H8 için [sürüm notları](Surum_Notlari_1.0.md) geçerlidir.
 | H1.12 | Kabuk süresi · ≤ 2 × C-son | - | ölçülmüyor | — | - |
 | H1.13 | Kabuk tepe belleği · ≤ 160 MB | derleme_olcum | açık | — | - |
 | H1.14 | Tohumdan CI · Windows ve Linux yeşil | - | ölçülmüyor | — | - |
-| H2.1 | Dil tanımı · Her kuralın olumlu ve olumsuz örneği geçer | dil_tanimi | karşılandı | 2026-12-29 · 766ed45494 | D-1032…1044 |
+| H2.1 | Dil tanımı · Her kuralın olumlu ve olumsuz örneği geçer | dil_tanimi | bayat · selfhost/codegen.kem | 2026-12-29 · 766ed45494 | D-1032…1044 |
 | H2.2 | Anahtar sözcük dizini · = 41 | anahtar_kelime_kapisi | bayat · belgeler/KEMGU_Grammar_EBNF.md | 2026-12-29 · 766ed45494 | - |
 | H2.3 | Kaynak uyumu ve açık dil kararları · 1.x sözü kesinleşir, kapsam dışı kararlar ayrılır | - | ölçülmüyor | — | - |
 | H3.1 | Garanti korpusu · İhlal, modül ve geçerli programlar beklenen sonucu verir | garanti | açık | — | D-1023…1044 |
