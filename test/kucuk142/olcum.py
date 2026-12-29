@@ -133,9 +133,10 @@ def hiz(d, x, ad, ref):
         if not 0 < rss * 1024 < 200_000_000:
             raise ValueError((ad, n, "RSS", rss))
         if ad == "ca":
-            uygun = 0 < t <= 500*n and 0 < en <= 4*n and 80*n <= gez <= 100*n
+            # D-1391 ile D-1398 birlikte sabit katlı iş ekler (32'de %8,6, 128'de %4,3); büyüme oranı aynı.
+            uygun = 0 < t <= 550*n and 0 < en <= 4*n and 80*n <= gez <= 100*n
         else:
             uygun = (0 < t <= 45*n and 0 < en <= 30 and 0 < om <= 80*n
                      and 0 < arg <= 100*n and 20*n <= gez <= 30*n)
-        if not uygun or ara > 50*n or not (t <= sor <= 600*n and en <= tepe <= 5*n):
+        if not uygun or ara > 50*n or not (t <= sor <= 650*n and en <= tepe <= 5*n):
             raise ValueError((ad, n, "iş", t, en, om, arg, gez, sor, tepe, ara))
