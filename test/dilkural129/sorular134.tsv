@@ -42,9 +42,9 @@ S33c	E	BEL-002.10	L001:4:1
 S34	E	ES-001.18	L001:4:41
 S35	E	ES-001.19	panik sifira bolme|
 S36	Y	ES-001.12	bekliyor
-S37	K	K1	9\n
+S37	K	K1	M001:4:1
 S37b	Y	gramer	1\n
-S38	K	K2	10\n
+S38	K	K2	T024:5:13
 S39	Y	TIP-007.04	1\n
 S40	K	K3	5\n
 S41	K	K4	7\n

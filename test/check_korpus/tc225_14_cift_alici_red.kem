@@ -1,0 +1,19 @@
+// [D-1547] Başvurunun başvurusunda yöntem çağrısı (T007): yalnız bir kat açılır, `(*q).m()` yazılır. Yerel, parametre, dönüş, alan, öğe, `için`, desen, generic.
+yapı S { a: tam32; }
+yapı W { q: &&S; }
+yapı G<T> { a: T; }
+özellik O { işlev o(&kendin) -> tam32; }
+uygula O için S { işlev o(&kendin) -> tam32 { ver kendin.a; } }
+uygula S { işlev m(&kendin) -> tam32 { ver kendin.a; } işlev y(&değişken kendin) { kendin.a = 9; } işlev d(kendin) -> tam32 { ver kendin.a; } işlev z(&kendin) -> tam32 { ver (&kendin).m(); } }
+uygula<T> G<T> { işlev m(&kendin) -> tam32 { ver 7; } }
+uygula tam32 { işlev m(&kendin) -> tam32 { ver 7; } }
+işlev don(q: &&S) -> &&S { ver q; }
+işlev a(q: &&S) -> tam32 { ver q.m() + q.d() + don(q).m(); }
+işlev b(q: &&değişken S) { q.y(); }
+işlev c(r: &S) -> tam32 { değişken q = &r; ver q.m() + (&r).m(); }
+işlev e(w: W) -> tam32 { ver w.q.m(); }
+işlev f(d: Dizi<&&S>) -> tam32 { için q: d { q.m(); } ver d[0].m(); }
+işlev g(o: seçimlik<&&S>) -> tam32 { eşleş o { değer(q) => { ver q.m(); } hiç => { ver 0; } } }
+işlev h<T: O>(t: &&T) -> tam32 { ver t.o(); }
+işlev i(q: &&G<tam32>, n: &&tam32) -> tam32 { ver q.m() + n.m(); }
+işlev main() -> tam32 { ver 0; }

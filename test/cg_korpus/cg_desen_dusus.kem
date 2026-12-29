@@ -1,7 +1,7 @@
 // [D-1399] Skaler `eşleş`in düşüş yolunda lineer değer canlıdır. [D-1411] `boş` kolu kapsar. [D-1409] kesirli literal sınanan tipte.
 işlev al(x: tam32) -> tam32 {
     değişken b: tekkez<tam32> = tekkez_olustur(x * 10);
-    eşleş x { 1 => { imha(b); ver 1; } 2 => { ver kullan(b) + 2; } }
+    eşleş x olarak kesirli64 { 1.0 => { imha(b); ver 1; } 2.0 => { ver kullan(b) + 2; } }
     ver kullan(b);
 }
 işlev bos_mu(o: seçimlik<boş>) -> tam32 { eşleş o { değer(boş) => { ver 4; } hiç => { ver 5; } } }

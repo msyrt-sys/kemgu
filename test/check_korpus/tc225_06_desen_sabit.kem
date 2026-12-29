@@ -1,0 +1,11 @@
+// [D-1544] `için` adı, `değişken`, parametre ve yapı deseninin alanı sabiti gölgeleyebilir; yerelin örttüğü ad ve görünmeyen modül sabiti desende de serbesttir.
+yapı P { A: tam32; }
+sabit A: tam32 = 1;
+modül n { genel sabit B: tam32 = 1; }
+işlev a() -> tam32 { değişken t = 0; için A: [1, 2] { t = t + A; } ver t; }
+işlev b() -> tam32 { değişken A = 4; ver A; }
+işlev c(A: tam32) -> tam32 { eşleş 7 { 1 => { ver 0; } A => { ver A; } } }
+işlev d(p: P) -> tam32 { eşleş p { P { A } => { ver A; } } }
+işlev e(x: tam32) -> tam32 { eşleş x { 1 => { ver n::B; } B => { ver B; } } }
+işlev f(x: tam32) -> tam32 { eşleş x { 1 => { ver 0; } a => { ver a; } } }
+işlev main() -> tam32 { ver 0; }

@@ -96,6 +96,8 @@ def hazirla(dizin):
 # SONRA yalnız bu dosyalara ara adım eklenir. Tabanın ölçümü değişmez; eklenen dönüşümler bizim süremize yazılır.
 DARALTAN = ("stdlib/kripto/egri25519.kem", "stdlib/kripto/sha512.kem", "stdlib/kripto/sha384.kem",
             "drivers/kripto/p256.kem")
+# [D-1543] Tamsayı `eşleş`i artık kapsayıcı kol ister (M001); girdideki tek eksik yere boş kol eklenir, davranış aynıdır.
+SON_KOL = "            4=>{fs=ext4_super(b,p.adet*512);}\n"
 
 
 def uyarla(dizin):
@@ -108,6 +110,11 @@ def uyarla(dizin):
         if eski not in metin:
             raise ValueError(f"C-son uyarlaması bayat: {ad}")
         yol.write_text(metin.replace(eski, ara + eski), encoding="utf-8", newline="")
+    yol = dizin / "work/comb.kem"
+    metin = yol.read_text(encoding="utf-8")
+    if metin.count(SON_KOL) != 1:
+        raise ValueError("C-son uyarlaması bayat: ext4_super kolu")
+    yol.write_text(metin.replace(SON_KOL, SON_KOL + "            _=>{}\n"), encoding="utf-8", newline="")
 
 
 def olc(derleyici, dizin, cpu, kip):

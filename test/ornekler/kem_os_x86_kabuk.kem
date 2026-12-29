@@ -373,6 +373,7 @@ işlev kd_ext2_kur(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,kimlik: 
             2=>{fs=ext2_super(b,p.adet*512);}
             3=>{fs=ext3_super(b,p.adet*512);}
             4=>{fs=ext4_super(b,p.adet*512);}
+            _=>{}
         }
         eşleş fs { hata(e) => { ver hata(e); } tamam(s) => {
             değişken birim: Ext2Super=s;

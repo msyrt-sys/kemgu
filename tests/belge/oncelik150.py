@@ -32,17 +32,10 @@ def oncelik(der, tani):
 
 def sinirlar(der, tani):
     # Birer sözcük silmek veya yer değiştirmek ayrımı görünür yapar.
-    # Bu üç biçim için karar verilene dek iki tarafın sonucunu ayrı kilitle.
-    farklar = [
-        ("boş bildirim listesi", "işlev f<>(){}"),
-        ("virgülsüz varyantlar", "çeşit C{A B}"),
-        *(("yapıcı ile yol", f"işlev f(){{eşleş x{{{a}::V=>{{}}}}}}")
-          for a in ("hiç", "değer", "tamam", "hata")),
-    ]
-    for grup, x in farklar:
-        if der.dene(x) or tani.tani(x):
-            raise ValueError(("Karar satırını yeniden değerlendir", grup, x))
     for x, kod in [
+        # C150-007…009 karara bağlandı (D-1548…D-1550): iki taraf da reddeder.
+        ("işlev f<>(){}", "P024"), ("yapı K<>{}", "P024"), ("çeşit C{A B}", "P353"), ("çeşit C{A(T) B}", "P353"),
+        *((f"işlev f(){{eşleş x{{{a}::V=>{{}}}}}}", "P212") for a in ("hiç", "değer", "tamam", "hata")),
         ("işlev f<T,>(){}", ""), ("çeşit C{A,B}", ""), ("yapı opak {}", ""),
         ("işlev f(x:T,){}", "P012"), ("işlev f(x:Dizi<A,B>){}", "P318b"),
         ("işlev f(x:m::Dizi<A,B>){}", ""), ("işlev f(x:Dizi<&A,>){}", ""),

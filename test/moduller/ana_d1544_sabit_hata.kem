@@ -1,0 +1,6 @@
+// [D-1544] Seçilerek ya da yıldızla alınan sabitin adı desende kullanılamaz (T024).
+kullan d1544_a::{AZ};
+kullan d1544_a::*;
+işlev a(x: tam32) -> tam32 { eşleş x { AZ => { ver 1; } } ver 0; }
+işlev b(x: tam32) -> tam32 { eşleş x { COK => { ver 1; } } ver 0; }
+işlev main() -> tam32 { ver 0; }

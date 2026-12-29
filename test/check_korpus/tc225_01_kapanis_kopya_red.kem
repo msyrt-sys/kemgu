@@ -1,0 +1,17 @@
+// [D-1551] Kapanış dıştaki değeri kopyalar: ona yazmak dışarıya yansımaz (T022). İç kapanış, yapı alanı, metin, dizinin kendisi ve başvurunun yeniden bağlanması da böyledir.
+yapı K { a: tam32; }
+çeşit C { A, B }
+işlev tam() { değişken x = 1; değişken f = || { x = 5; }; f(); }
+işlev alan() { değişken k = K { a: 1 }; değişken f = || { k.a = 5; }; f(); }
+işlev butun() { değişken k = K { a: 1 }; değişken f = || { k = K { a: 5 }; }; f(); }
+işlev yazi() { değişken m = "a"; değişken f = || { m = "bc"; }; f(); }
+işlev dizi() { değişken d = [1]; değişken f = || { d = [1, 2]; }; f(); }
+işlev cesit() { değişken c = C::A; değişken f = || { c = C::B; }; f(); }
+işlev secim(o: seçimlik<tam32>) { değişken f = || { o = değer(5); }; f(); }
+işlev icteki() { değişken x = 1; değişken f = || { değişken g = || { x = 5; }; g(); }; f(); }
+işlev aradaki() { değişken f = || { değişken y = 1; değişken g = || { y = 2; }; g(); ver y; }; f(); }
+işlev sayac() -> tam32 { değişken x = 1; değişken f = || { x = x + 1; ver x; }; ver f(); }
+işlev yerinde() { değişken x = 1; (|| { x = 5; })(); }
+işlev bagla(r: &değişken K, q: &değişken K) { değişken f = || { r = q; }; f(); }
+işlev genel_tip<T>(a: T, b: T) { değişken f = || { a = b; }; f(); }
+işlev main() -> tam32 { ver 0; }
