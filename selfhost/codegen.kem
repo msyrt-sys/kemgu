@@ -20709,7 +20709,10 @@ işlev generic_arg_bagla(p: &değişken Ayr, idx: tam32, fad: metin, j: tam32) -
 işlev arg_beklenen_tam(p: &değişken Ayr, idx: tam32, key: metin, j: tam32, v: tam32, metot: mantıksal) -> metin {
     p.tb_haric = v;
     değişken t: metin = "?";
-    eğer dizi_al(p.a_tk, v) != TK_LAMBDA {
+    // Tek argümana başka argümandan kanıt gelmez; kendi kanıtı da yalnız dizi öğelerini birbirine uydurur (iç içe `ca(C2 { a: ca(..) })`de iş büyüyordu).
+    değişken gerek: mantıksal = metot veya (dizi_al(p.a_cs, idx) != 2);
+    eğer gerek == yanlış { gerek = dizi_literalli_mi(p, v); }
+    eğer (dizi_al(p.a_tk, v) != TK_LAMBDA) ve gerek {
         değişken zayif: mantıksal = metin_icerir(tam_tur(p, v, 0), "?");
         p.tb_guclu = doğru;
         p.tb_once = zayif == yanlış;
@@ -20726,6 +20729,16 @@ işlev arg_beklenen_tam(p: &değişken Ayr, idx: tam32, key: metin, j: tam32, v:
     eğer metin_icerir(t, "?") { eğer (dizi_al(p.a_tk, v) != TK_LAMBDA) ve metin_icerir(tam_dogal(p, v), "?") { t = cagri_param_tam(p, idx, key, j, metot); } }
     p.tb_haric = 0 - 1;
     ver t;
+}
+// `v` literalinde (`&`, kurucu ve alanlarının içi dahil; çağrıların içi değil) dizi literali var mı?
+işlev dizi_literalli_mi(p: &değişken Ayr, v: tam32) -> mantıksal {
+    değişken k: tam32 = dizi_al(p.a_tk, v);
+    eğer k == TK_DIZI_OLUSTUR { ver doğru; }
+    değişken i: tam32 = 0;
+    eğer k == TK_CAGRI { eğer ic_literal_mi(p, v) == yanlış { ver yanlış; } i = 1; }
+    değilse eğer (k != TK_TEKLI) ve (k != TK_YAPI_OLUSTUR) ve (k != TK_ALAN_ATAMA) { ver yanlış; }
+    iken i < dizi_al(p.a_cs, v) { eğer dizi_literalli_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, v) + i)) { ver doğru; } i = i + 1; }
+    ver yanlış;
 }
 işlev cagri_param_tam(p: &değişken Ayr, idx: tam32, key: metin, j: tam32, metot: mantıksal) -> metin {
     eğer metot { ver metot_param_tam(p, idx, key, fn_ptn_bul(p, key, j)); }
