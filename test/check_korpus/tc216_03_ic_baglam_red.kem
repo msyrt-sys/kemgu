@@ -2,11 +2,12 @@
 yapı Ku<T> { v: T; }
 çeşit Ck<T> { V(T), Y }
 yapı Kutu<T> { v: T; }
+işlev tek<T>(x: T) -> T { ver x; }
 işlev iki<T>(x: T, y: T) -> T { ver y; }
 işlev uc<T>(x: T, z: T, y: T) -> T { ver z; }
 işlev rd<T>(x: &T, y: &T) -> tam32 { ver 0; }
 işlev al(x: seçimlik<Dizi<Ku<tam8>>>) -> tam32 { ver 0; }
-işlev f(om: seçimlik<metin>, ob: seçimlik<mantıksal>, rm: sonuç<metin, tam8>, m: metin, dk: Dizi<seçimlik<Ku<tam8>>>, dc: Dizi<Ck<tam8>>, oo: Dizi<seçimlik<seçimlik<metin>>>, r8: Dizi<sonuç<tam32, tam8>>) {
+işlev f(om: seçimlik<metin>, ob: seçimlik<mantıksal>, rm: sonuç<metin, tam8>, m: metin, dk: Dizi<seçimlik<Ku<tam8>>>, dc: Dizi<Ck<tam8>>, oo: Dizi<seçimlik<seçimlik<metin>>>, r8: Dizi<sonuç<tam32, tam8>>, y: tam8) {
     iki([om], [ob]);
     iki([om], [m]);
     iki([rm], [om]);
@@ -19,6 +20,7 @@ işlev f(om: seçimlik<metin>, ob: seçimlik<mantıksal>, rm: sonuç<metin, tam8
     rd(&[hata(300)], &r8);
     değişken km: Kutu<metin> = Kutu { v: "a" };
     rd(&Kutu { v: 300 }, &km);
+    tek(tek([hiç, değer(300), değer(y)]));   // tek argüman: kendi içindeki kanıt
     iki([Ck::Y, Ck::V(300)], dc);
     iki([Ck::Y, Ck::V("a")], dc);
     uc([Ck::Y, Ck::V("a")], [Ck::Y, Ck::V("a")], dc);
