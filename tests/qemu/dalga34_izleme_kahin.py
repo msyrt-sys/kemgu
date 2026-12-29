@@ -8,6 +8,7 @@ import sys
 from dalga12_kahin import boot, wait_for
 from psf_kahin import screendump
 from surec_imaj import imajlar
+from yuk170 import olcum_elfi
 from surec_kahin import SurecConsole
 
 CPU, BELLEK, AG = bytes.fromhex('62d3f2'), bytes.fromhex('79db99'), bytes.fromhex('f8c673')
@@ -40,8 +41,18 @@ def bekle_uygulama(c, komut):
 
 
 def kos(w):
-    program = ('masaustu', 'sunucu', 'izlemeyuk')
-    u, n, s = imajlar(w, {f'{ad}.elf': (w/f'{ad}.elf').read_bytes() for ad in program},
+    program = {f'{ad}.elf': (w/f'{ad}.elf').read_bytes() for ad in ('masaustu', 'sunucu')}
+    # Grafik örneği onaylanana kadar CPU yükü sürsün. Aynı normal çıkış
+    # bildirimini korumak için kâhin RAM diskinde bitiş işareti bırakır.
+    program['izlemeyuk.elf'] = olcum_elfi(w, 'izlemeyuk', [
+        ('değişken son: tam64=sis_tik()+400;', 'değişken p: tam64=kag_ayir(64); eğer p==0 { ver 1; }'),
+        ('iken sis_tik()<son { }', '''iken sis_bilgi("/ram/olculdu",p)== -2 {
+        değişken tik: tam64=sis_tik();
+        iken sis_tik()==tik { }
+    }
+    eğer sis_bilgi("/ram/olculdu",p)!=0 { ver 2; }'''),
+    ])
+    u, n, s = imajlar(w, program,
                      dosyalar={'yuk.bin': YUK})
     net = ('-netdev', 'user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:0-10.0.2.15:8080',
            '-device', 'e1000,netdev=n0')
@@ -82,9 +93,11 @@ def kos(w):
         olcum = wait_for(p,yuk,seconds=12)
         print(f'İzleyici grafikleri boşta={ilk} yükte={olcum}', flush=True)
         kapat(c,bas)
+        c.input('yaz /ram/olculdu tamam')
         # Kapanıştan önce arka plandaki yükün çıkış bildirimini al.
         yuk_cikisi = rb'(?m)^\[\d+\] izlemeyuk\.elf bitti cikis=0\n'
-        wait_for(p, lambda: re.search(yuk_cikisi, c.output()), seconds=12)
+        wait_for(p, lambda: re.search(yuk_cikisi, c.output()[bas:]) and
+                 c.output()[bas:].count(b'KABUK_HAZIR\n') == 2, seconds=12)
         c.expected = c.output()
         c.shutdown()
 

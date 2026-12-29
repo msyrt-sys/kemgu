@@ -2,7 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 import sys
-from time import monotonic, sleep
+from bekle import bekle
 
 from boru_kahin import BoruConsole
 from dalga12_fat import Fat
@@ -43,11 +43,13 @@ def kos(w):
         c.run('cikis', b'GIRIS HAZIR\n')
         for parola in (eski, 'yanlisyerel', 'yanlisyerel', 'yanlisyerel', 'yanlisyerel'):
             assert parola_komut(c, 'giris ada', parola, b'HATA giris basarisiz\n') > .40
-        kilit = monotonic()
+        # kd_giris_ms = kem_tik * 10. Son ret geldikten sonra en az 30000 ms.
+        kilit = c.sayi('kem_tik')
         assert parola_komut(c, 'giris ada', yeni, b'HATA giris basarisiz\n') > .40
         parola_komut(c, 'giris bora', obur, b'GIRIS bora\n')
         c.run('cikis', b'GIRIS HAZIR\n')
-        sleep(max(0, 31 - (monotonic() - kilit)))
+        bekle('Hesap kilidi sonu', lambda: c.sayi('kem_tik'),
+              lambda tik: tik-kilit >= 30000//10, sure=60, aralik=.1, surec=p)
         parola_komut(c, 'giris ada', yeni, b'GIRIS ada\n')
         assert all(x.encode() not in c.output() for x in (eski, yeni, obur, 'yanlisyerel', 'baskayerel'))
     ilk, ikinci = Fat(u[1].read()).get('/SISTEM/kullanicilar').splitlines()

@@ -1,0 +1,8 @@
+tests/drivers/hiz170/*	calistir_senaryo167
++tests/drivers/mk/170-hiz.mk	calistir_senaryo167
++tests/qemu/?*.py	calistir_senaryo167
++tests/drivers/?*.py	calistir_senaryo167
+tests/qemu/uygulama/hesap.kem	calistir_senaryo167 calistir_bm_x86_cok_surec_arka
+tests/qemu/uygulama/masa170.kem	calistir_senaryo167 calistir_x86_masa100 calistir_arm_masa103 calistir_arm_oturum104 calistir_masa_eslik117
+docs/drivers/codex170*	calistir_senaryo167
+otomasyon/chatgpt/codex170*	calistir_senaryo167

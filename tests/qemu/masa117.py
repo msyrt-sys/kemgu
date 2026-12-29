@@ -254,7 +254,7 @@ def kos(w, arm, boz):
         assert metin.count(yer) == 1
         kaynak = w/'masaustu.kem'
         kaynak.write_text(metin.replace(yer, yer+'\n        eğer p.kimlik==2 { ver 0; }'), encoding='utf-8')
-    for ad, yol in [('masaustu', kaynak), ('yuk', Path('test/kullanici/dalga43_gorev_yuku.kem'))]:
+    for ad, yol in [('masaustu', kaynak), ('yuk', Path('tests/qemu/uygulama/masa170.kem'))]:
         derle(der, yol, w/(ad+'.elf'), arm=arm)
     veri = {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
             'is': {'asli.bin': KAYNAK, 'not.txt': b''},

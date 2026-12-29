@@ -8,9 +8,9 @@ import subprocess
 from bekle import vcpu_saati
 from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck, sha
-from dalga32_kilitle_kahin import kilit_kos
+from dalga32_kilitle_kahin import kilit_elfi, kilit_kos
 from dalga32_betik_kahin import DOSYALAR as UZUN_BETIKLER, uzun_betik_kos
-from surec_elf import CODEGEN, derle
+from surec_elf import CODEGEN
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
 from uefi_kabuk_kahin import keys
@@ -248,9 +248,7 @@ def kos(w,tur, secim=None):
     dosyalar={p.name:p.read_bytes() for p in (w/'kullanici').glob('*.elf')}
     dosyalar.update({'iz.txt':notlar,'akim.txt':buyuk})
     if tur == 'abi':
-        kilitle=w/'kilitle.elf'
-        derle(Path(CODEGEN),Path('test/kullanici/kilitle.kem'),kilitle)
-        dosyalar[kilitle.name]=kilitle.read_bytes()
+        dosyalar['kilitle.elf']=kilit_elfi(w)
     if tur == 'betik':
         dosyalar.update(UZUN_BETIKLER)
         dosyalar.update(DALGA52_BETIK_DOSYALARI)

@@ -484,8 +484,8 @@ def hazirla(w, derleyici):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     shutil.copyfile('tests/drivers/ekran/dalga36_terminal_konuk.kem.in', w/'tarih.kem')
     derle(derleyici, w/'tarih.kem', w/'tarih.elf')
-    for ad, kaynak in [('masaustu', 'masaustu'), ('yuk', 'dalga43_gorev_yuku')]:
-        derle(derleyici, Path(f'test/kullanici/{kaynak}.kem'), w/f'{ad}.elf')
+    derle(derleyici, Path('test/kullanici/masaustu.kem'), w/'masaustu.elf')
+    derle(derleyici, Path('tests/qemu/uygulama/masa170.kem'), w/'yuk.elf')
 
 
 def kos(w, secim, *, yalniz_resim=False):

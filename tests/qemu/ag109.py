@@ -5,7 +5,6 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
-from time import sleep
 
 from ag_es import ES_IP, ES_MAC, KONUK_IP, dhcp_yanit, dhcp_secenekleri
 from ag_http_ham_es import ham_depo
@@ -68,7 +67,7 @@ class Tel:
                 self.tut('govde')
         return False
 
-    def kes(self, q, gorev=None):
+    def kes(self, q, kayip_bekle, gorev=None):
         def hazir():
             if gorev is not None and gorev.done():
                 raise AssertionError(('Kesinti noktasına ulaşılmadı', gorev.result()))
@@ -80,12 +79,11 @@ class Tel:
             bag(q, False)
         finally:
             self.devam.set()
-        # PCI sürücüsünün 100 ms yoklama aralığından daha uzun kayıp.
-        sleep(.35)
+        kayip_bekle()
         bag(q, True)
 
 
-def dene(t, q, komut, kaynak, arm, boy, adet):
+def dene(t, q, komut, kaynak, arm, boy, adet, kayip_bekle):
     def hazir():
         bekle('Otomatik DHCP', lambda: komut('ag durum'),
               lambda v: b'DHCP 3 ip 192.0.2.2 dns 192.0.2.1' in v, sure=20)
@@ -97,25 +95,28 @@ def dene(t, q, komut, kaynak, arm, boy, adet):
 
     with ThreadPoolExecutor(1) as havuz:
         # ARM seri kabuğunda istemciyi yalnız bir kez, hat hâlâ kapalıyken aç.
+        konum = arm.konum if arm else None
         ilk = havuz.submit(komut, 'ag dhcp istemci') if arm else None
         if arm:
-            sleep(.15)
+            # Hat kapalıyken kira OLMAMALI. Komutun UART yankısını gör.
+            bekle('DHCP komut yankısı', arm.seri.read_bytes,
+                  lambda b: b'ag dhcp istemci' in b[konum:], surec=arm.surec, bildirim=arm.seri)
         assert t.kira == 0
         bag(q, True)
-        t.kes(q, ilk)
+        t.kes(q, kayip_bekle, ilk)
         if arm:
             assert b'DHCP IP 192.0.2.2' in ilk.result()
         hazir()
         ping()
         t.evre = 'yenile'
-        t.kes(q)
+        t.kes(q, kayip_bekle)
         hazir()
         ping()
         print('Açılış, DHCP isteği ve kira yenileme geçti', flush=True)
         for evre in ('tcp', 'govde'):
             t.evre = evre
             sonuc = havuz.submit(komut, f'indir http://192.0.2.1:8016/veri.bin /ev/{evre}.bin')
-            t.kes(q, sonuc)
+            t.kes(q, kayip_bekle, sonuc)
             v = sonuc.result()
             assert any(k in v for k in (b'indir tamam', b'indir hata', b'indir:', b'HATA indir')), v
             if b'indir tamam' in v:
@@ -196,7 +197,15 @@ def sanal(w, model, arm, adet, img=IMG):
                         finally:
                             q.call('cont')
                     raise AssertionError('ARM kabuk bölgesi tahliye edilmedi')
-                dene(t, q, lambda cmd: c.komut(cmd, sure=60), kaynak, True, len(veri), adet)
+
+                def kayip_bekle():
+                    # ARM kayıp aralığını 100 Hz konuk saatinde ölç.
+                    def tik():
+                        return sayac(q, w, sim['kem_tik'])
+                    ilk = tik()
+                    bekle('ARM hat kesintisi', tik, lambda n: n-ilk >= 35, surec=c.surec)
+
+                dene(t, q, lambda cmd: c.komut(cmd, sure=60), kaynak, c, len(veri), adet, kayip_bekle)
             fat = veri_fat(w/'vm/disk.img')
         else:
             cekirdek_derle(w, 'build/codegen', CEKIRDEK)
@@ -224,7 +233,13 @@ def sanal(w, model, arm, adet, img=IMG):
                         heap, gecici = map(int, satir)
                         assert 0 < gecici < heap
                         return c.bos_cerceve(), heap-gecici
-                    dene(t, q, lambda cmd: seri_komut(s, cmd), kaynak, False, len(veri), adet)
+
+                    def kayip_bekle():
+                        # ag_son_link = link + 1. Sıfır henüz okunmadı demektir.
+                        bekle('PCI taşıyıcı kaybı', lambda: sayac(q, w, c.symbols['ag_son_link'], 4),
+                              lambda n: n == 1, surec=p)
+
+                    dene(t, q, lambda cmd: seri_komut(s, cmd), kaynak, None, len(veri), adet, kayip_bekle)
                     seri_komut(s, 'sync')
             fat = Fat(usb[1].read())
         assert istek.count('/veri.bin') >= 2, istek

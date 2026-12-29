@@ -59,3 +59,4 @@ include tests/drivers/mk/167-senaryo.mk
 include tests/drivers/mk/168-lsp.mk
 include tests/drivers/mk/169-kural.mk
 include tests/drivers/mk/175-kopya.mk
+include tests/drivers/mk/170-hiz.mk

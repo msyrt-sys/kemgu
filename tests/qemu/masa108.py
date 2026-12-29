@@ -102,6 +102,13 @@ class Masa139(masa108.Masa):
         self.boy = gen//self.z, yuk//self.z//16*16
         self.fareli = False
 
+    def resim_hazir(self, asil, p):
+        _, x, y, w, h = p
+        en, boy = (w-16)*self.z, (h-96)*self.z
+        with Image.open(BytesIO(desen())) as png:
+            resim = png.resize((en, boy), Image.Resampling.NEAREST).tobytes()
+        return alan(asil, (x+8)*self.z, (y+64)*self.z, en, boy, self.gen) == resim
+
     def kare(self, ad, p, liste, hedef, veri):
         if veri is None:
             veri = masa108.komut(self.s, 'ekran ozet liste' if liste else 'ekran ozet')
@@ -150,10 +157,7 @@ class Masa139(masa108.Masa):
                 hucre(x+64, y+64, metin)
             hucre(x+64+len(metin)*8, y+64, ' ', r.ODAK)
         elif adim == 'Görüntüleyici':
-            en, boy = w-16, h-96
-            with Image.open(BytesIO(desen())) as png:
-                resim = png.resize((en*self.z, boy*self.z), Image.Resampling.NEAREST).tobytes()
-            assert bolge(asil, x+8, y+64, en, boy) == resim, ad
+            assert self.resim_hazir(asil, p), ad
         elif adim == 'Ayarlar':
             hucre(x+16, y+68, 'Yazı', r.SECIM, r.BEYAZ)
             hucre(x+248, y+92, 'Karşıt' if karsit else 'Normal',
@@ -161,7 +165,19 @@ class Masa139(masa108.Masa):
         elif ad == 'Komut':
             hucre(x+8, y+64, '> '+metin)
             hucre(x+8, y+80, 'ok')
-        self.kareler.append((ad, gelen))
+        ortak = gelen
+        if liste and self.z == 1:
+            # Canlı CPU ve C0 yüzdeleri iki makinede eşzamanlı değildir.
+            # liste_hedef glifleri, kare ise canlı özetin tamamını doğruladı.
+            # Eşlik karşılaştırmasında yalnız iki sayıyı ve yüzde işaretini
+            # ortak zemine döndür. Etiketler ve geri kalan pikseller kalır.
+            sabit = bytearray(asil)
+            for satir in range(y+64, y+80):
+                for sol in (x+8+4*8, x+104+3*8):
+                    i = 3*(satir*self.gen+sol)
+                    sabit[i:i+4*8*3] = hedef[i:i+4*8*3]
+            ortak = ozetler(sabit, self.gen, self.yuk, p, liste=True)
+        self.kareler.append((ad, ortak))
         self.adim += 1
         print(ad, *[v.decode() for v in gelen], sep='\n', flush=True)
 

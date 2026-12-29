@@ -653,6 +653,7 @@ tests/qemu/yigin102.py	16	build/kem_os_comb.kem	-	kul_kap_svc(13,kim,0);	eğer k
 tests/qemu/yigin102.py	18	build/kem_os_comb.kem	-	kap_sifir(pa,4096);	memset(pa olarak *tam8,165,4096);	1	calistir_arm_yigin102	tam	evet	-
 tests/qemu/yigin102.py	19	build/kem_os_comb.kem	-	değişken sp: tam64 = y+16384-816;	memset(y olarak *tam8,165,16384);\n    değişken sp: tam64 = y+16384-816;	1	calistir_arm_yigin102	tam	evet	-
 tests/qemu/yol166.py	205	?	aday	p.write_text(s.replace(satir, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/qemu/yuk170.py	43	?	aday	metin = metin.replace(yer, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/stdlib/ornek.py	150	test/ornekler/arama90.kem	-	yaz_tam(sutun + 1);	yaz_tam(sutun);	1	ornek90	dışarıda	evet	-
 tests/stdlib/ornek.py	151	test/ornekler/json90.kem	-	tut = değil sil;	tut = doğru;	1	ornek90	dışarıda	evet	-
 tests/stdlib/ornek.py	152	test/ornekler/csv90.kem	-	toplam + (x olarak tam64)	toplam - (x olarak tam64)	1	ornek90	dışarıda	evet	-

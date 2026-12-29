@@ -73,7 +73,7 @@ def kos(w, imaj, dosya):
             iade()
 
         for i in (1, 2):
-            c.komut('baslat hesap uzun &', f'pid={i}\n'.encode())
+            c.komut('baslat hesap uzun surekli &', f'pid={i}\n'.encode())
             c.komut(f'oldur -DURDUR {i}', f'[{i}] durdu\n'.encode())
         q.call('stop')
         try:

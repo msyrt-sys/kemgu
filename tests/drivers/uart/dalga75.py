@@ -83,7 +83,7 @@ def sayac(s, m):
         assert 0 <= m.sayi('kem_tik')*10-once < 500, ornek
         m.dogrula(ornek)
     # Canlı bir ELF ile sıfırdan farklı eşlemeyi de QMP'den doğrula.
-    cevap(s, 'baslat /mnt/agram/hesap.elf uzun &', b'pid=1\n')
+    cevap(s, 'baslat /mnt/agram/hesap.elf uzun surekli &', b'pid=1\n')
     s.sonraki()
     o = s.ornekler[-1]
     assert o.surec == 1 and o.kullanici_heap == 8 << 20, o

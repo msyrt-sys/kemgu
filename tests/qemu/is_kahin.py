@@ -13,12 +13,22 @@ from dalga32_zaman_kahin import zaman_kos
 from duzenle_kahin import yaz
 from psf_kahin import kabuk_goruntu, karsilastir, screendump
 from surec_imaj import imajlar
+from yuk170 import olcum_elfi, uyuyan, yerel_yuk
 
 
 def kos(w):
     uygulamalar = {ad: (w / 'kullanici' / ad).read_bytes()
-                   for ad in ('isden.elf', 'hesap.elf', 'sinyal.elf', 'surecden.elf')}
-    usb, nvme, sata = imajlar(w, uygulamalar)
+                   for ad in ('hesap.elf', 'sinyal.elf')}
+    # İki işi de yerel UDP eşinin işareti serbest bırakır. Duraklatma
+    # ve ekran denetiminde geçen süre dinleyiciyi sonlandırmasın.
+    uygulamalar['isden.elf'] = olcum_elfi(w, 'isden', [
+        ('eğer sis_bekle_coklu(p,1,15000)!=1 { ver 3; }',
+         '''değişken hazir: tam64=0;
+    iken hazir==0 { hazir=sis_bekle_coklu(p,1,15000); }
+    eğer hazir!=1 { ver 3; }'''),
+    ])
+    uygulamalar['surecden.elf'] = uyuyan(w)
+    usb, nvme, sata = imajlar(w, uygulamalar | yerel_yuk(w))
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as ayir:
         ayir.bind(('127.0.0.1',0))
         port = ayir.getsockname()[1]
@@ -45,8 +55,16 @@ def kos(w):
             return denetle
 
         c.run('ag ayarla 10.0.2.15/24 10.0.2.2',b'AG AYAR OK\n')
-        c.input('isden&')
-        cikti('pid=1\nKABUK_HAZIR\nIS HAZIR\n','isden&')
+        def dinle(komut, pid):
+            c.input(komut)
+            # Gerçek sırayı görüntü kâhinine de taşı. Yinelenen ya da
+            # eksik satırlar iki olası tam yanıttan birini oluşturamaz.
+            izin = (f'pid={pid}\nKABUK_HAZIR\nIS HAZIR\n', f'pid={pid}\nIS HAZIR\nKABUK_HAZIR\n')
+            son = bekle('İş ve kabuk hazır', lambda: c.output()[len(c.expected):],
+                        lambda b: b in (izin[0].encode(), izin[1].encode()), surec=p)
+            cikti(son.decode(), komut)
+
+        dinle('isden&', 1)
         c.run('isler',bekleyen(1,1,'isden'))
         girdi = 'echo korundu'
         yaz(c,girdi)
@@ -62,8 +80,7 @@ def kos(w):
         c.run('isler')
 
         komut = 'calistir /diskler/usb0p2/bin/isden.elf tus &'
-        c.input(komut)
-        cikti('pid=2\nKABUK_HAZIR\nIS HAZIR\n',komut)
+        dinle(komut, 2)
         c.input('on 2')
         wait_for(p,lambda:c.sayi('kxs_on_pid')==2)
         c.vurus('z','ctrl')
@@ -79,7 +96,7 @@ def kos(w):
         c.vurus('k')
         cikti('TUS k\n[isden.elf pid=2 cikis=0]\nKABUK_HAZIR\n')
 
-        c.run('hesap uzun &',b'pid=3\n')
+        c.run('hesap uzun surekli &',b'pid=3\n')
         c.run('isler',bekleyen(3,3,'hesap'))
         c.run('sonlandir %3')
         c.run('isler',b'[3] hesap.elf sonlandi pid=3\n')

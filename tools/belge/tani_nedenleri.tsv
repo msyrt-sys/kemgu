@@ -17,6 +17,7 @@ CP004	Yetki devrinde argüman sayısı yanlış. 'delege' çağrısına yetki ve
 CP004	Yetki için argüman sayısı yanlış. Kaynak ve izin değerlerini birlikte verin.
 CP004	İzin değeri 16 bite sığmıyor. En çok 65535 olan bir değer verin.
 CP004	İzin değeri tamsayı değil. İzinler için tamsayı kullanın.
+CP005	Desen varyantın lineer yükünü atıyor. Yükü parantez içinde bir ada bağlayıp tüketin.
 CP005	Dosya kapatılmış. İşlemi dosyayı kapatmadan önce yapın.
 CP005	Kilit yok edilmiş. Kilidi yok etmeden önce kullanın.
 CP005	Soket kapatılmış. İşlemi soketi kapatmadan önce yapın.
@@ -81,6 +82,7 @@ G003	Yığındaki dizi Dizi<T> olarak geçirilemez. Diziyi açık bir Dizi<T> ti
 G004	İşlev veya kapanış değişkenine yeniden değer atanamaz. Yeni değer için ayrı bir değişken tanımlayın.
 G005	İşaretçi yakalayan kapanış kapsam dışına çıkamaz. İşaret edilen değeri parametre olarak verin.
 G006	Başvuru dönüş değeri ya da saklanan veri içinde kalıyor. Yaşam süresi yeterli bir değer seçin.
+G006	Çağrılan işlev kendi yerelinin adresini '%s' kabına koyabilir. Başvuru saklamayan bir tip kullanın.
 G006	Yerel değişkenin adresi kapsam dışına çıkamaz. Adres yerine değeri kopyalayın.
 G42	Tip parametreli uygulamada yöntem kendi tip parametresini alamaz. Tip parametresini uygulamada tanımlayın.
 L001	Devralınan yöntem lineer 'kendin' değerini bir kez tüketmiyor. Yöntemi bu uygulamada yazın.
@@ -340,6 +342,7 @@ T012	Yapı deseninin bir alanı eksik. Desende bütün alanları listeleyin.
 T012	Yapıda eksik alan var. Her alana bir değer verin.
 T013	Dizide farklı tipte öğeler var. Bütün öğeler için aynı tipi kullanın.
 T013	Öğe bildirilen tipe uymuyor. Dizinin tip belirtimini denetleyin.
+T014	Desendeki yükün tipi belirlenemedi. Sınanan değeri tipi yazılı bir değişkene koyun.
 T014	Tip belirlenemedi. Değişken adından sonra iki nokta ve tip yazın.
 T015	Kapanış parametresinin tipi eksik. Parametreyi x: tam32 gibi yazın.
 T016	Modül bulunamadı. Modülün adını ve dosya yolunu denetleyin.
