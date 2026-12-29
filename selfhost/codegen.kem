@@ -3777,14 +3777,17 @@ işlev asm_kanal_idx(p: &değişken Ayr, idx: tam32) -> tam32 {
 }
 // [D-1610] LLVM IR'ı ARM64'ün x29 ve x30'unu bozulan listesinde yalnız `fp` ve `lr` adıyla tanır, `~{x30}`u uyarısız
 // yok sayar: asm içindeki `bl` dönüş adresini bozar, yaprak işlev onu saklamaz. clang da C'deki adı böyle çevirir.
-işlev asm_bozulan_llvm(bz: metin) -> metin {
+// [D-1613] x86'da `~{cc}` de tanınmaz (adı `~{flags}`): karşılaştırma asm'den önce, dallanması sonra kalınca sonuç asm'nin
+// bıraktığı bayraktan okunuyordu. clang gibi x86'da bayraklar yazılmasa da bozulmuş sayılır.
+işlev asm_bozulan_llvm(bz: metin, x86: mantıksal) -> metin {
     değişken cikti: metin = "";
+    eğer x86 { cikti = "~{dirflag},~{fpsr},~{flags}"; }
     değişken i: tam32 = 0;
     iken i < liste_say(bz) {
         değişken o: metin = liste_oge(bz, i);
         eğer metin_esit(o, "~{x30}") { o = "~{lr}"; }
         değilse eğer metin_esit(o, "~{x29}") { o = "~{fp}"; }
-        cikti = vir_ekle(cikti, o);
+        eğer değil (x86 ve (metin_esit(o, "~{cc}") veya metin_esit(o, "~{flags}") veya metin_esit(o, "~{dirflag}"))) { cikti = vir_ekle(cikti, o); }
         i = i + 1;
     }
     ver cikti;
@@ -15800,7 +15803,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken ck: metin = dizi_al(p.asm_ck, ai);
         değişken cv: metin = dizi_al(p.asm_cv, ai);
         değişken gk: metin = dizi_al(p.asm_gk, ai);
-        değişken bz: metin = asm_bozulan_llvm(dizi_al(p.asm_bz, ai));   // [D-1610]
+        değişken bz: metin = asm_bozulan_llvm(dizi_al(p.asm_bz, ai), metin_esit(asm_mimari_bul(p, idx), "x86_64"));   // [D-1610, D-1613]
         değişken nc: tam32 = liste_say(ck);
         // Girdi operandları: AST çocukları (parser yalnız onları çocuk yapıyor).
         değişken gcb: tam32 = dizi_al(p.a_cb, idx);
@@ -19753,6 +19756,7 @@ işlev th_sinif(p: &değişken Ayr, t: tam32) -> tam32 {
     eğer (ta_tk == TK_TIP_DIZI) { ver 2; }
     eğer (ta_tk == TK_TIP_SECIMLIK) { ver 5; }
     eğer (ta_tk == TK_TIP_SONUC) { ver 6; }
+    eğer (ta_tk == TK_TIP_VEKTOR) { ver 0; }   // [D-1614]
     değişken ad: metin = th_tip_adi(p, t);
     eğer metin_esit(ad, "") { ver 0 - 1; }
     eğer (ta_tk == TK_TIP_BASIT) {
@@ -20178,6 +20182,17 @@ işlev tah_yapi_durum(p: &değişken Ayr, ad: metin) -> tam32 {   // -1 desteksi
     eğer dizi_al(d.destek, i) == 0 { ver 0 - 1; }
     ver dizi_al(d.ic, i);
 }
+// [D-1614] Tipte etkin tip parametresi geçiyor mu? `yapı T` varken `son: T` (`T = metin`) o yapı sanılır, kök atlanırdı.
+işlev th_ikame_var(p: &değişken Ayr, t: tam32) -> mantıksal {
+    eğer t < 0 { ver yanlış; }
+    eğer metin_uzunluk(subst_bul(p, th_tip_adi(p, t))) > 0 { ver doğru; }
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, t) {
+        eğer th_ikame_var(p, th_cocuk(p, t, i)) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
 // Kökün tip düğümü: yazılan tip, yoksa değerden çıkarılan (`f = bul(9)`); çıkarılan desteklenmiyorsa -1 (IR yedeği).
 işlev tah_kok_tn(p: &değişken Ayr, d: TahDurum, i: tam32) -> tam32 {
     değişken tn: tam32 = dizi_al(p.cg_atn, i);
@@ -20186,7 +20201,7 @@ işlev tah_kok_tn(p: &değişken Ayr, d: TahDurum, i: tam32) -> tam32 {
     eğer tn < 0 { ver 0 - 1; }
     değişken k: tam32 = tn;
     eğer dizi_al(p.a_tk, k) == TK_TIP_REFERANS { k = th_cocuk(p, k, 0); }
-    eğer (th_sinif(p, k) < 0) veya (th_destekli(p, d, k, 0) == yanlış) { ver 0 - 1; }
+    eğer (th_sinif(p, k) < 0) veya (th_destekli(p, d, k, 0) == yanlış) veya th_ikame_var(p, k) { ver 0 - 1; }
     ver tn;
 }
 // [D-1590] DEĞİŞMEZ KÖK. Yürüyücüsü olmayan tip (işlev değeri, onu taşıyan yapı, generic yapı) döngü boyunca değişmiyorsa taşınacak bir
@@ -20362,7 +20377,7 @@ işlev tah_kok_topla(p: &değişken Ayr, dongu: tam32, kreg: Dizi<metin>, ktur: 
                     tn = th_cocuk(p, tn, 0);
                     dol = 1;
                 }
-                eğer (th_sinif(p, tn) < 0) veya (th_destekli(p, d, tn, 0) == yanlış) {
+                eğer (th_sinif(p, tn) < 0) veya (th_destekli(p, d, tn, 0) == yanlış) veya th_ikame_var(p, tn) {
                     eğer tah_degismez_kok(p, i, dongu) == yanlış { ver metin_birlestir(ad, ": desteksiz tip"); }
                 } değilse eğer th_ic(p, d, tn) {
                     dizi_ekle(kreg, areg); dizi_ekle(ktur, 0); dizi_ekle(ktn, tn); dizi_ekle(kad, ""); dizi_ekle(kdol, dol);
@@ -20372,14 +20387,15 @@ işlev tah_kok_topla(p: &değişken Ayr, dongu: tam32, kreg: Dizi<metin>, ktur: 
                 değişken tur: tam32 = 0 - 1;
                 değişken yad: metin = "";
                 değişken atla: mantıksal = yanlış;
-                eğer metin_uzunluk(el) > 0 {
+                değişken duz: mantıksal = metin_esit(at, "ptr");   // [D-1614] `seçimlik<Dizi<..>>` (`{i8, ptr}`) dizi değildir
+                eğer duz ve (metin_uzunluk(el) > 0) {
                     eğer tah_skaler_ir(el) { tur = 2; }
                     değilse eğer metin_esit(el, "ptr") ve metin_esit(dizi_al(p.cg_aemet, i), "1") { tur = 3; }
                     değilse {
                         yad = tah_ir_yapi_adi(el);
                         eğer metin_uzunluk(yad) > 0 ve tah_yapi_durum(p, yad) >= 0 { tur = 5; }
                     }
-                } değilse eğer metin_esit(dizi_al(p.cg_amet, i), "1") { tur = 1; }
+                } değilse eğer duz ve metin_esit(dizi_al(p.cg_amet, i), "1") { tur = 1; }
                 değilse eğer metin_esit(at, "%kdl_yetki") == yanlış {
                     yad = tah_ir_yapi_adi(at);
                     eğer metin_uzunluk(yad) > 0 {

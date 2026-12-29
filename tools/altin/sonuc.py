@@ -26,7 +26,7 @@ TABLO = Path("test/altin/sonuc.tsv")
 BASLIK = "dosya\tkaynak_sha256\tkip\tçıkış\tstdout_sha256\tilk_satırlar_veya_tanılar\tyapı"
 ACIK = Path("test/gomulu_korpus/acik.tsv")
 KONAK = "arm64" if platform.machine().lower() in ("arm64", "aarch64") else "x86_64"
-X86 = {"cg_asm_cok_diyez", "cg_asm_sablon_yuzde", "cg_satirici_asm", "cg_satirici_asm_alan"}
+X86 = {"cg_asm_cok_diyez", "cg_asm_sablon_yuzde", "cg_satirici_asm", "cg_asm_bayrak", "cg_satirici_asm_alan"}
 
 
 def ozet(veri):

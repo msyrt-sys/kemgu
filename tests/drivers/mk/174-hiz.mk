@@ -5,6 +5,8 @@ ifneq ($(filter Makefile,$(MAKEFILE_LIST)),)
 test_tumu kapi_sinifi_diger: calistir_hiz174
 # Bellek bütçesi var olan x86 süreç kapısında, konuk ondan önce tek başına koşar.
 .PHONY: hiz174_sifir_qemu
+# Ölçü TCG konuğu içindir; KVM'li konakta sarmalayıcı `-accel tcg`yi kvm yapar ve düz BIOS konuğu bitmez.
+hiz174_sifir_qemu: export KEMGU_HIZLANDIRICI := tcg
 calistir_bm_x86_surec: hiz174_sifir_qemu
 hiz174_sifir_qemu: $(BUILD)/kemgu$(EXE) tests/drivers/hiz174/sifir.S tests/drivers/hiz174/sifir.ld
 	@python3 -B -X utf8 tests/drivers/hiz174/sifir.py --konuk
