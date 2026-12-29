@@ -163,6 +163,27 @@ işlev main() -> tam32 {
 2
 ```
 
+## Ad hangi dosyaya ait?
+
+Bir modül kendi adlarını kendi kapsamında çözer. Giriş dosyasında
+aynı adlı bir işlev bulunması bunu değiştirmez. Birden çok dosyalı
+örneklerde her dosya başlığının altını ayrı kaydet.
+
+| Tanı | Reddedilen yazım | Neden | Çalışan örnek |
+|---|---|---|---|
+| T001 | `g: işlev(metin) -> metin = f` | Bir başka dosyanın özel işlevi imzayı belirlemez. Seçtiğin işlev sayı alıp sayı döndürüyor. | [`g: işlev(tam32) -> tam32 = f`](../../tests/kural169/ornek/secim.kem) |
+| T045 | `k.f()` | İşlev tutan alan da özel olabilir. Modülün sunduğu yöntemi çağır. | [`k.oku()`](../../tests/kural169/ornek/ozel.kem) |
+| T041 | `k: Giz = m::kur()` | Özel tipi dışarıda adıyla yazamazsın. Açık kurucudan gelen değerin tipini derleyici çıkarsın. | [`k = m::kur()`](../../tests/kural169/ornek/tip.kem) |
+| T006 | `sabit metin_uzunluk` | Sabit, yerleşik işlevin adını örtüyor. Sabite başka bir ad ver. | [`sabit uzunluk`](../../tests/kural169/ornek/golge.kem) |
+| T002 | `yazdir_tam(K)` | İç modülün sabiti dışarıdan yalın adıyla görünmez. Yolunu yaz. | [`yazdir_tam(m::K)`](../../tests/kural169/ornek/ic.kem) |
+| T016 | `yazdir_tam(n::f())` | İçteki modüle ulaşırken onu saran modülü atlama. | [`yazdir_tam(m::n::f())`](../../tests/kural169/ornek/icad.kem) |
+| T024 | `işlev f() -> tam32 { ver 2; }` | İç modülde iki işlev aynı adı taşıyor. İkinci işleve ayrı ad ver. | [`işlev g() -> tam32 { ver 2; }`](../../tests/kural169/ornek/ciftad.kem) |
+| T002 | `kullan m;` | Düz içe aktarma dışa açılan işlevi yalın adla getirmez. Kullanacağın adı seç. | [`kullan m::{kare};`](../../tests/kural169/ornek/disa.kem) |
+| T024 | `kullan m::{f};` | Seçilen ad dosyanın dışa açtığı işlevle çakışıyor. Yalnız modülü yükle. | [`kullan m;`](../../tests/kural169/ornek/secili.kem) |
+| T002 | `genel kullan a::{f};` | İki modül birbirine gönderiyor ve hiçbiri işlevi tanımlamıyor. Birinde gövdeyi yaz. | [`genel işlev f() -> tam32 { ver 42; }`](../../tests/kural169/ornek/cevrim.kem) |
+| T016 | `uygula yok::P` | Özelliğin yolu yüklenmeyen bir modüle gidiyor. Tanımlandığı modülü kullan. | [`uygula m::P`](../../tests/kural169/ornek/modul.kem) |
+| T046 | `modül a { sabit K: tam32 = 40; }` | Aynı ad iç içe iki yerde ve dolaylı yüklenen dosyada geçiyor. Dıştaki modülü yeniden adlandır. | [`modül b { sabit K: tam32 = 40; }`](../../tests/kural169/ornek/cakisma.kem) |
+
 ## Alıştırma 1
 
 İki metinden ikincisini seç. Aynı genel işlevle iki tamsayıdan da

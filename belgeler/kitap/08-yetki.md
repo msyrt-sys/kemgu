@@ -69,6 +69,21 @@ gerçekzamanlı işlev olcek(n: tam32) -> tam32 { ver yardim(n); }
 işlev main() -> tam32 { ver 0; }
 ```
 
+## Gizli değerin genişliği
+
+Dönüşümde iç tipleri karşılaştır. 64 bitten doğrudan 8 ya da 16 bite
+geçemezsin. Üst bitlere ihtiyacın varsa genişliği koru. Burada yalnız
+alt baytı istiyoruz. 32 bit üzerinden geçerken de gizlilik etiketini
+koruyoruz. Örnekler açıklanmasına izin verilmiş deneme verisi kullanır.
+
+| Tanı | Reddedilen yazım | Neden | Çalışan örnek |
+|---|---|---|---|
+| E004 | `x olarak sabitsüre<dtam8>` | Üst bitler kaybolur. Yalnız alt bayt isteniyorsa iki adımda daralt. | [`x olarak sabitsüre<dtam32> olarak sabitsüre<dtam8>`](../../tests/kural169/ornek/daralt.kem) |
+| E002 | `"42" olarak sabitsüre<tam32>` | Metin adresi sayı değildir. Sayısal değeri sar veya önce metni ayrıştır. | [`42 olarak sabitsüre<tam32>`](../../tests/kural169/ornek/metin.kem) |
+| CT001 | `sabit K: tam32 = 1 / 0` | Gizli koşulun sağındaki sabit paniğe yol açabilir. Hesabı koşuldan bağımsız ve geçerli kıl. | [`sabit K: tam32 = 1`](../../tests/kural169/ornek/sabit.kem) |
+| CT001 | `değer(42) => { yazdir_tam(42); }` | Kol seçimi gizli sayıyı ele verir. Yalnız yükü bağla ve sonucu izinli yerde açıkla. | [`değer(p) => { yazdir_tam(ifşa(*p)); }`](../../tests/kural169/ornek/gizli.kem) |
+| CP004 | `yetki_olustur(3, -1)` | Eksi izin maskesi geçersiz. Örnekte yalnız gerekli iki izin bitini aç. | [`yetki_olustur(3, 3)`](../../tests/kural169/ornek/izin.kem) |
+
 ## Alıştırma 1
 
 İki farklı deneme baytının yalnız eşitlik sonucunu açıkla.

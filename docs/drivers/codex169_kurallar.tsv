@@ -73,7 +73,7 @@ D-1505	ret	kabul	T024	T024	tests/kural169/ornek/ciftad.kem	06	işlev f() -> tam3
 D-1506	kabul	T002	42:	-	test/moduller/ana_d1506_disa.kem	06	-	-	-
 D-1506	ret	kabul	T002	T002	tests/kural169/ornek/disa.kem	06	kullan m;	kullan m::{kare};	36
 D-1506	ret	kabul	T024	T024	tests/kural169/ornek/secili.kem	06	kullan m::{f};	kullan m;	42
-D-1507	ret	kabul	T002	T002	tests/kural169/ornek/cevrim.kem	06	genel kullan a::{f};	genel işlev f() -> tam32 { ver 42; }	42
+D-1507	ret	kabul	T002,T002	T002	tests/kural169/ornek/cevrim.kem	06	genel kullan a::{f};	genel işlev f() -> tam32 { ver 42; }	42
 D-1507	ret	kabul	T016	T016	tests/kural169/ornek/modul.kem	06	uygula yok::P	uygula m::P	42
 D-1507	üretim	clang=1	42:	-	test/moduller/ana_d1507_yildiz.kem	06	-	-	-
 D-1508	kabul	T011,T002,T016	42:	-	test/moduller/ana_d1508_cakisan.kem	06	-	-	-

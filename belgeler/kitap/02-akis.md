@@ -142,6 +142,18 @@ yaz. `+=` bir atama biçimi değildir.
 `6 % 3 == 0` doğrudur. Bir sayının tam bölündüğünü böyle anlarsın.
 Bölen sıfır olamaz.
 
+## İşlev mi, çağrı sonucu mu?
+
+Bir alanın tipi işlevse parantez, alandaki işlevi çağırır. İkinci
+parantez ancak dönen değer de işlevse anlamlıdır. Son sütundaki
+bağlantılar her değişikliği tam bir program içinde gösterir.
+
+| Tanı | Reddedilen yazım | Neden | Çalışan örnek |
+|---|---|---|---|
+| T001 | `yazdir_tam(k.f)` | Sayı beklenen yere işlevin kendisi gidiyor. Döndürdüğü sayıyı yazdır. | [`yazdir_tam(k.f())`](../../tests/kural169/ornek/adres.kem) |
+| T006 | `yazdir_tam(oku()())` | İlk çağrı bir sayı veriyor. Sayıyı yeniden çağıramazsın. | [`yazdir_tam(oku())`](../../tests/kural169/ornek/cagri.kem) |
+| G004 | `f = art; ver f(41);` | İşlev parametresine yeniden atama yapılamaz. Yeni işlevi ayrı bir ada bağla. | [`değişken g = art; ver g(41);`](../../tests/kural169/ornek/islev.kem) |
+
 ## Alıştırma 1
 
 Bir dizideki çift sayıların adedini döndüren bir işlev yaz.

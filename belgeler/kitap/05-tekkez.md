@@ -90,6 +90,18 @@ işlev main() -> tam32 {
 tip hazır
 ```
 
+## Varyant yükünü tüket
+
+Yük lineerse yalnız varyantın adını yazmak kaynağı sahipsiz bırakır.
+Yükü ada bağla ve türüne göre işlem yap. Yapı deseninden aldığın
+alan da kendi tüketim kuralını korur.
+
+| Tanı | Reddedilen yazım | Neden | Çalışan örnek |
+|---|---|---|---|
+| L001 | `Bilet::Var => { ver 1; }` | Biletin numarasını tek kullanımlık sarıcıdan bir kez al. | [`Bilet::Var(b) => { yazdir_tam(kullan(b)); }`](../../tests/kural169/ornek/varyant.kem) |
+| CP005 | `K::Var => {}` | Bellek yetkisini atmak yerine aynı kolda geri al. | [`K::Var(y) => { geri_al(y); }`](../../tests/kural169/ornek/yetki.kem) |
+| L007 | `yazdir_tam(kullan(b));` | Lineer yapı bir sarıcı değildir. Numarayı oku ve yapıyı tüket. | [`yazdir_tam(b.no); imha(b);`](../../tests/kural169/ornek/tuketim.kem) |
+
 ## Alıştırma 1
 
 L002 örneğindeki bileti bir kez tüketip numarasını iki kez yaz.

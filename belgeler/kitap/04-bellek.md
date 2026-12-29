@@ -117,6 +117,23 @@ Küresel değişkeni `genel` yapmak P051 verir. Ayrıntılar
 genel küresel değişken sıra: tam32 = 40;
 ```
 
+## Yazma ve saklama izni
+
+Bir başvuruyu açmak veya ona yeni bir ad vermek yazma izni kazandırmaz.
+Yazacaksan çağıran da değiştirilebilir başvuru vermeli. Saklayacaksan
+başvurunun gösterdiği yerin ne zaman ortadan kalkacağını düşün.
+
+| Tanı | Reddedilen yazım | Neden | Çalışan örnek |
+|---|---|---|---|
+| T022 | `yaz(r: &S)` | İşlev, salt okunur başvuruyu açıp alana yazıyor. Yazma gereğini imzada bildir. | [`yaz(r: &değişken S)`](../../tests/kural169/ornek/yol.kem) |
+| T022 | `dizi_ekle(&d, 42)` | Ekleme dizinin boyunu değiştirir. Burada değiştirilebilen diziyi doğrudan ver. | [`dizi_ekle(d, 42)`](../../tests/kural169/ornek/ekle.kem) |
+| T022 | `eşleş &s` | Tek adla bağlanan değer de başvurudur. Alanı değiştireceksen yazılabilir başvuruyu sına. | [`eşleş &değişken s`](../../tests/kural169/ornek/desen.kem) |
+| T007 | `rr.oku()` | Yöntem somut çift başvuruda aranmaz. Önce dış başvuruyu aç. | [`(*rr).oku()`](../../tests/kural169/ornek/cift.kem) |
+| G006 | `-> &&S { ver &kendin; }` | Alıcının başvurusunu tutan yerel yuva dönüşte yok olur. Alıcının kendisine başvur. | [`-> &S { ver kendin; }`](../../tests/kural169/ornek/yuva.kem) |
+| G006 | `dizi_ekle(d, w);` | Yapıdaki adres kapanıştan sonra geçersiz kalabilir. Sayıyı okuyup sayı dizisine ekle. | [`dizi_ekle(v, *w.p);`](../../tests/kural169/ornek/kapanis.kem) |
+| G003 | `d = [42]` | Tipi yazılmayan yığın dizisini işlev değerine dinamik dizi gibi geçiremezsin. Tipi baştan belirt. | [`d: Dizi<tam32> = [42]`](../../tests/kural169/ornek/yigin.kem) |
+| G001 | `p: *tam32` | Ham işaretçiye yeni ad vermek okumayı güvenli kılmaz. Yalnız ödünç okuma gerekiyorsa başvuru al. | [`p: &tam32`](../../tests/kural169/ornek/ham.kem) |
+
 ## Alıştırma 1
 
 Boş dizinin son öğesini güvenle sorgula. Yokluğu `hiç` ile bildir.

@@ -11,3 +11,8 @@ Koşumlar en çok iki make işiyle, QEMU kullanmadan yapıldı.
    kc125 ile kabul, bu ağaçta ret. İlk L001 denetimi rc=1. D-1427'de iki uç da
    42 döndü. Seçim `test_tumu`. Taban kapıları `calistir_kitap calistir_chatgpt_kopru lint`
    rc=0, 78 sn, 129 koşum + 36 ret, kart + 322 test.
+2. 15.27 · Yedi derste 56 satırın her birinde eski yazım, gerekçe ve tam
+   öneriye bağlantı var. `python3 -IB tests/kural169/ornekler.py /home/msyrt/Desktop/kc125/build/codegen`
+   4,93 sn, eski kabul + güncel ret + çıktı 56/56. Tırnaklı metni korumak
+   için TSV'de CSV tırnak çözümünü kapattım. Döngüde iki T002 de denetleniyor.
+   Seçim `test_tumu`.
