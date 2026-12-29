@@ -249,9 +249,82 @@ işlev ks_yaz(pay: tam64, us: tam32) -> metin {
     ver metin_birlestir(metin_birlestir(s, "e"), ussu);
 }
 
+// Beş göze ile yüksek basamakları taşı. Her kırpmada sonuç >= 10^36,
+// atılan parça < 1 göze birimi. En çok 90 çarpımda bağıl eksik
+// < 10^-33, son değer < 10^45 olduğundan mutlak eksik < 10^12.
+// 19. rakam için en az 18 basamak atılacak. Alt 18 basamağa 10^12
+// eklemek elde üretebiliyorsa veya kalıntı sıfır görünüyorsa tam yola dön.
+yapı KsUst { ust: tam64; orta: tam64; kayma: tam32; }
+
+işlev ks_ust(m: tam64, e: tam32) -> KsUst {
+    değişken a = m % 1000000000;
+    değişken b = m / 1000000000;
+    değişken c: tam64 = 0;
+    değişken d: tam64 = 0;
+    değişken f: tam64 = 0;
+    değişken kayma = 0;
+    değişken kalan = e;
+    değişken taban: tam64 = 2;
+    değişken adim = 29;
+    değişken k: tam64 = 536870912;
+    eğer e < 0 {
+        kalan = 0 - e;
+        taban = 5;
+        adim = 12;
+        k = 244140625;
+    }
+    iken kalan > 0 {
+        eğer kalan < adim {
+            k = 1;
+            iken kalan > 0 { k = k * taban; kalan = kalan - 1; }
+        } değilse { kalan = kalan - adim; }
+        a = a * k;
+        b = b * k + a / 1000000000;
+        c = c * k + b / 1000000000;
+        d = d * k + c / 1000000000;
+        f = f * k + d / 1000000000;
+        eğer f >= 1000000000 {
+            a = b % 1000000000;
+            b = c % 1000000000;
+            c = d % 1000000000;
+            d = f % 1000000000;
+            f = f / 1000000000;
+            kayma = kayma + 9;
+        } değilse {
+            a = a % 1000000000;
+            b = b % 1000000000;
+            c = c % 1000000000;
+            d = d % 1000000000;
+        }
+    }
+    eğer f == 0 veya (kayma > 0 ve (b >= 999999000 veya (a == 0 ve b == 0))) {
+        kayma = -1;
+    }
+    ver KsUst { ust: f * 1000000000 + d, orta: c, kayma: kayma };
+}
+
+işlev ks_ust_bol(t: KsUst, bolen: tam64) -> KsBolum {
+    değişken x = t.ust * (1000000000 / bolen) + t.orta / bolen;
+    ver KsBolum { pay: x, son: (t.orta / (bolen / 10)) % 10, artik: doğru };
+}
+
 işlev ks_aralik(m: tam64, e: tam32, dar: mantıksal) -> metin {
     değişken alt: tam64 = 4 * m - 2;
     eğer dar { alt = alt + 1; }
+    eğer e < -64 veya e > 128 {
+        değişken u = ks_ust(4 * m + 2, e);
+        eğer u.kayma > 0 {
+            değişken v = ks_ust(4 * m, e);
+            değişken w = ks_ust(alt, e);
+            eğer v.kayma == u.kayma ve w.kayma == u.kayma {
+                değişken q: tam64 = 10;
+                değişken s = u.kayma + 19;
+                eğer e < 0 { s = s + e; }
+                iken q <= u.ust / 1000000000 { q = q * 10; s = s + 1; }
+                ver ks_yuvarla(m, ks_ust_bol(w, q), ks_ust_bol(v, q), ks_ust_bol(u, q), s);
+            }
+        }
+    }
     değişken ust = ks_carpan(4 * m + 2, e);
     değişken k = dizi_boyut(ust) - 3;
     değişken bolen: tam64 = 1;
@@ -264,6 +337,11 @@ işlev ks_aralik(m: tam64, e: tam32, dar: mantıksal) -> metin {
     değişken a = ks_bol(ks_carpan(alt, e), k, bolen);
     değişken b = ks_bol(ks_carpan(4 * m, e), k, bolen);
     değişken c = ks_bol(ust, k, bolen);
+    ver ks_yuvarla(m, a, b, c, us);
+}
+
+işlev ks_yuvarla(m: tam64, a: KsBolum, b: KsBolum, c: KsBolum, kayma: tam32) -> metin {
+    değişken us = kayma;
     // Tam orta nokta yalnız çift anlamlıya aittir.
     değişken sol = a.pay;
     değişken sag = c.pay;

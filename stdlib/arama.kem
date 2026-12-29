@@ -134,6 +134,17 @@ genel işlev bayt_say(s: metin, hedef: tam8) -> tam32 {
     değişken hayir: vektör<tam8, 16> = vektor_doldur(0);
     değişken i = 0;
     değişken adet = 0;
+    // Dört blokta tek yatay toplam. Toplam en çok 64, tam8 taşmaz.
+    iken n - i >= 64 {
+        değişken a: vektör<tam8, 16> = vektor_yukle(b, i);
+        değişken c: vektör<tam8, 16> = vektor_yukle(b, i + 16);
+        değişken d: vektör<tam8, 16> = vektor_yukle(b, i + 32);
+        değişken e: vektör<tam8, 16> = vektor_yukle(b, i + 48);
+        değişken x = vektor_sec(vektor_esit(a, h), evet, hayir) + vektor_sec(vektor_esit(c, h), evet, hayir);
+        değişken y = vektor_sec(vektor_esit(d, h), evet, hayir) + vektor_sec(vektor_esit(e, h), evet, hayir);
+        adet = adet + (vektor_topla(x + y) olarak tam32);
+        i = i + 64;
+    }
     iken n - i >= 16 {
         değişken v: vektör<tam8, 16> = vektor_yukle(b, i);
         adet = adet + (vektor_topla(vektor_sec(vektor_esit(v, h), evet, hayir)) olarak tam32);

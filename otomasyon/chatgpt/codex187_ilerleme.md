@@ -30,3 +30,9 @@ Paralel koşum eki geçerli. Seçicinin ön izlemesi `test_tumu` verdiğinde
   30002 arama ve 20000 regex girdisinde tabanla bayt eşliği. Aramayı
   ayrıca Python ile doğruladım. Yalnız yeni sürümün tam64 hata iletisini
   değiştirince satır 17'de kırmızı. `calistir_hiz187` geçti. Seçici tam takım.
+- 22.03–22.08 · 5 · İlk ölçümde geniş üs ve tek bayt sayma geriledi.
+  Beş gözede üst basamaklar ve dört vektörde tek yatay toplama ile
+  yeniden ölçtüm. Çekirdek 19, yedi turun en iyisi, sekiz işte de
+  tabandan hızlı. `boz.py` 13/13 kırmızı, tam çarpıma dönüşte
+  14724 → 96108 çağrı, saymada 64 → 256 toplam. Eşlik tekrarı geçti.
+  `calistir_hiz172` 22 iş × 3 ikili geçti. Seçici tam takım.

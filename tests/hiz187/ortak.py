@@ -10,7 +10,7 @@ def oku(p):
     return p.read_text(encoding="utf-8")
 
 
-def derle(d, ad, eski=False, say=False, boz=None):
+def derle(d, ad, eski=False, say=False, boz=None, kosucu="kos.c"):
     # Tabanda alt dizgi araması yalnız metin modülündeydi.
     modul = "metin" if eski and ad == "arama" else ad
     p = Path("stdlib") / (modul + ".kem")
@@ -35,6 +35,6 @@ def derle(d, ad, eski=False, say=False, boz=None):
     ll.write_text(ir, encoding="utf-8", newline="")
     exe = d / (isim + ".exe")
     sp.run(["clang", "-O3", "-Wno-override-module", "-Iruntime", "-D" + ad.upper(),
-            ll, KOK / "kos.c", "build/kdl_runtime.o", "-lm", "-o", exe],
+            ll, KOK / kosucu, "build/kdl_runtime.o", "-lm", "-o", exe],
            check=True, timeout=25)
     return exe

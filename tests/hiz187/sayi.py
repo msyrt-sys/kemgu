@@ -52,8 +52,9 @@ def sinama(d, n=2, say=False, boz=None):
         bekle = kisa32(x) if tur == "f" else Decimal(repr(abs(x)))
         if abs(Decimal(s)) != bekle:
             raise ValueError((tur, x, x.hex(), s, bekle))
-    print("Kesir", len(ornek), p.stderr.strip())
-    return list(map(int, p.stderr.split()))
+    adet = list(map(int, p.stderr.split()))
+    print("Kesir", len(ornek), "aralık, yerleşik, tam çarpım, üst basamaklar", adet[8:12])
+    return adet
 
 
 if __name__ == "__main__":
