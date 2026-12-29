@@ -42,7 +42,8 @@ genel işlev farkli_mi(a: metin, b: metin) -> mantıksal {
 // hesaplanmış boş dizgide yanlış cevap verirdi. Uzunluk sorgusu hem doğru
 // hem de niyeti doğrudan söylüyor.
 genel işlev bos_mu(s: metin) -> mantıksal {
-    ver metin_uzunluk(s) == 0;
+    // NUL sonlandırıcı boş metinde ilk bayttır. Tümünü tarama.
+    ver metin_bayt(s, 0) == 0;
 }
 
 // Dolu mu.
