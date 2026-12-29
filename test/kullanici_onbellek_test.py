@@ -150,12 +150,21 @@ class Secim(unittest.TestCase):
         self.assertEqual(self.sec("hesap arka cocuk"),
                          ["merhaba", "hesap", "isden", "sinyal", "surecden"])
         self.assertEqual(self.sec("kaynak-editor"), ["merhaba", "duzenle"])
-        self.assertEqual(self.sec("kabuk14"), ["merhaba", "kedi"])
         self.assertEqual(self.sec("v1-kesinti"), ["merhaba", "dosyalar", "duzenle"])
         self.assertEqual(self.sec(kahin="log_kahin"), [])
         self.assertEqual(self.sec(kahin="program15_kahin", PROGRAM15_TEK="saat"), ["saat"])
         self.assertCountEqual(self.sec(kahin="boru_kahin"),
                               "kedi say bul boruden echo wc head tail sort uniq grep diff".split())
+
+    def test_kabuk_yardimi(self):
+        from yardim_kayit import imaj_konulari, yardim_satirlari
+
+        secilen = self.sec("kabuk14")
+        konular = [ad for ad, _ in yardim_satirlari()]
+        self.assertEqual(imaj_konulari(ad + ".elf" for ad in secilen), konular)
+        self.assertNotEqual(imaj_konulari(["merhaba.elf", "kedi.elf"]), konular)
+        self.assertNotIn("boruden", secilen)
+        self.assertEqual(len(secilen), len(set(secilen)))
 
     def test_tam_liste(self):
         tumu = [p.stem for p in Path("test/kullanici").glob("*.kem")]

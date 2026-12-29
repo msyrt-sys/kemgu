@@ -95,3 +95,35 @@ geri alındı, depodaki kodla olumlu testler tekrar geçti.
 
 B ve C seçim önizlemesinde yeni `test/*onbellek*` dosyaları eşlenmediği
 için `test_tumu` seçildi. Paralel koşum kuralı gereği bu seçimi çalıştırmadım.
+
+### Yardım listesi düzeltmesi
+
+İlk daraltmada kabuk14 için yalnız merhaba ve kedi seçmiştim. Gerçek QEMU
+ilk `yardim` çıktısında eksik komutları yakaladı. Kabuk, kılavuz konularını
+diskteki ELF'lere göre süzüyor. İki dosyalı seçimi yeni birim testi de
+reddetti. `yardim_kayit.program_konulari()` ile 44 kaynak seçilince özgün
+kâhin 5/5 geçti. Yeni kapının son sonucu **11/11**, 41,267 sn. Ayrı bir
+make denemesinde iki tüketici aynı arşiv özetini aldı, tek hazırlık
+çalıştı ve make arşivi sildi.
+
+### C147-001 ek doğrulama
+
+Yeni `boru` koşumu aynı altı deneyden sonra aynı komutta durdu (make 2).
+Taban ve son koşumda `k.elf`, `kemgu.elf`, `ir.elf` ve Dalga 54'ün
+`surec.fat` dosyaları `cmp` ile özdeş. İki bağımsız OVMF açılışında,
+aynı derleyici ve örnekle şu ayrımı gözledim.
+
+| Konuk işlemi | Sonuç |
+| --- | --- |
+| `cat /ev/veri/kat.kem` ve fiziksel bölüm yoluyla okuma | İkisi de 91 bayt birebir |
+| `baslat kemgu --token /ev/veri/kat.kem` | Sözcük dökümü |
+| `baslat kemgu --check /ev/veri/kat.kem` | OK, çıkış 0 |
+| `/ev/bin/kemgu.elf --check /ev/veri/kat.kem > /ev/kat.txt` | Dosyada `OK` ve satır sonu |
+| `baslat kemgu --llvm /ev/veri/kat.kem` | Kaynak okunamadı, çıkış 1 |
+| Yönlendirilmiş `--llvm` | Aynı hata |
+
+Hata yönlendirmeden bağımsız, konukta LLVM üretim yoluna özgü görünüyor.
+Dalga 54 sonrası deneyler bu yüzden ölçülemedi. Aynı noktaya kadarki süre
+207,935 sn. İlk 12 ELF 6,576 sn, üç ek derleme çağrısı 6,341 sn,
+çekirdek 3,825 sn, imaj 4,158 sn, açılış 58,239 sn, kalan işler 128,797 sn.
+Burada 15 ELF'in 12'si ve çekirdek isabetti. İlk ölçüm soğuktu.

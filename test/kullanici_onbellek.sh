@@ -47,7 +47,10 @@ surec_kaynaklari() {
                     bolme|hesap|buyukelf) adlar+=" $senaryo" ;;
                     arka) adlar+=" hesap isden sinyal surecden" ;;
                     cocuk|fd-yalitim) adlar+=" surecden" ;;
-                    kabuk14) adlar+=" kedi" ;;
+                    kabuk14)
+                        # yardim çıktısı diskteki ELF'lere göre süzülür. Kâhin
+                        # tam komut listesini bekler, yalnız yerleşikler yetmez.
+                        adlar+=" $(PYTHONPATH=tests/qemu python3 -B -c 'from yardim_kayit import program_konulari; print(" ".join(sorted(program_konulari())))')" ;;
                     kaynak-cocuk) adlar+=" kaynakden" ;;
                     kaynak-editor|duzenle|duzenle-icerik) adlar+=" duzenle" ;;
                     gezgin|gezgin-salt|v1-kesinti) adlar+=" dosyalar duzenle" ;;
