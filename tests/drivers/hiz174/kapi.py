@@ -57,10 +57,26 @@ def cerceve():
     dene("cerceve", s.replace(nokta, nokta + " bakis=bakis+1;") + oku(DIZIN / "cerceve.kem.in"))
 
 
+def onbellek():
+    s = oku("drivers/blok/onbellek.kem")
+    nokta = "eğer k.lba==lba { ver i; }"
+    assert s.count(nokta) == 1
+    dene("onbellek", s.replace(nokta, "güvensiz { arama=arama+1; } " + nokta) +
+         oku(DIZIN / "onbellek.kem.in"))
+
+
+def onden():
+    dene("onden", oku("drivers/fs/fat32_sektor.kem") +
+         kes(oku(ARM / "kem_vfs_hw.kem"), "işlev kd_doldur(", "işlev av_bagla(") +
+         oku(DIZIN / "onden.kem.in"))
+
+
 if __name__ == "__main__":
     dene("yoklama", oku(DIZIN / "yoklama.kem"))
     blok()
     fat()
     cerceve()
+    onbellek()
+    onden()
     dene("dma", kes(oku(ARM / "kem_blok_hw.kem"), "işlev arm_gc_dma_oku", "işlev arm_gc_yurut")
          + oku(DIZIN / "dma.kem.in"))

@@ -16,12 +16,14 @@ genel işlev fat_tarama_yeni() -> FatTarama {
 }
 // Yalnız açık dosya yolunda etkin. Başarısız plan, son sağlam konumu bozmaz.
 genel yapı FatSektor {
+    // Önden gelen sektörler yalnız bu okuma planında, talep edilene dek ayrı kalır.
+    genel on_surumu: tam64; genel on_bas: tam64; genel on_veri: Dizi<dtam8>; genel on_son: tam64;
     genel imlec_etkin: mantıksal; genel imlec_surumu: tam64; genel imlec_ilk: tam64;
     genel imlec_adim: tam64; genel imlec_kume: tam64; genel imlec_yavas: tam64;
     genel tarama: FatTarama; genel bpb: Fat32Bpb; genel kayitlar: Dizi<FatSektorKaydi>; genel gerekli: tam64; genel dizinler: Dizi<FatDizinKaydi>; genel cozum_sayisi: tam32; genel bag_surumu: tam64; }
 genel işlev fat_sektor_yeni(b: Fat32Bpb) -> sonuç<FatSektor,metin> {
     eğer b.sektor_bayt != 512 { ver hata("sektor boyu desteklenmiyor"); }
-    ver tamam(FatSektor { imlec_etkin:yanlış, imlec_surumu:-1, imlec_ilk:0, imlec_adim:0,
+    ver tamam(FatSektor { on_surumu:-1, on_bas:0, on_veri:[], on_son:-2, imlec_etkin:yanlış, imlec_surumu:-1, imlec_ilk:0, imlec_adim:0,
         imlec_kume:0, imlec_yavas:0, tarama:fat_tarama_yeni(), bpb: b, kayitlar: [], gerekli: 0, dizinler: [], cozum_sayisi: 0, bag_surumu: -1 });
 }
 // FAT kopyalarına ek olarak dizin, veri ve FSInfo sektörlerine yer ayır.

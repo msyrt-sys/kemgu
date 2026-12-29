@@ -1,0 +1,48 @@
+// Python: 1+(17-1)//8 = 3. Bölümün sonundaki 17 ardışık istek.
+yapı KabukDisk { zil174: tam32; son174: tam64; boz: mantıksal; }
+yapı Bolum174 { bas: tam64; }
+yapı KabukBag { bpb: Fat32Bpb; indeks: tam32; bolum: Bolum174; }
+işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    d.zil174=d.zil174+1;
+    eğer n<1 veya lba+(n olarak tam64)>d.son174 { ver hata("bolum"); }
+    eğer n>1 ve d.boz { ver hata("ek sektor"); }
+    değişken veri: Dizi<dtam8> = bayt_sifir(n*512);
+    değişken i: tam32=0;
+    iken i<n {
+        dizi_yaz(veri,i*512,((((lba+(i olarak tam64))&255) olarak tam32)) olarak dtam8);
+        i=i+1;
+    }
+    ver tamam(veri);
+}
+işlev deneme174(b: Fat32Bpb,boz: mantıksal) -> tam32 {
+    değişken k: KabukBag=KabukBag {bpb:b,indeks:0,bolum:Bolum174 {bas:7}};
+    değişken d: KabukDisk=KabukDisk {zil174:0,son174:b.toplam_sektor+7,boz:boz};
+    eşleş fat_sektor_yeni(b) { hata(e)=>{ver 1;} tamam(v)=>{
+        değişken f: FatSektor=v;
+        f.imlec_etkin=doğru;
+        değişken i: tam64=b.toplam_sektor-17;
+        iken i<b.toplam_sektor {
+            f.gerekli=i;
+            eşleş kd_doldur(&değişken d,k,&değişken f) { hata(e)=>{ver 2;} tamam(v)=>{} }
+            eşleş fat_sektor_al(&değişken f,i) { hata(e)=>{ver 3;} tamam(b)=>{
+                eğer oku_u8(b,0)!=(((i+7)&255) olarak tam32) { ver 4; }
+            } }
+            i=i+1;
+        }
+        yazdir_tam(d.zil174);
+        eğer değil boz ve d.zil174!=3 { ver 5; }
+        eğer boz ve d.zil174<17 { ver 6; }
+        f.gerekli=i;
+        eşleş kd_doldur(&değişken d,k,&değişken f) { hata(e)=>{ver 0;} tamam(v)=>{ver 7;} }
+    } }
+}
+kullan drivers::fs::fat32_bpb::{ bpb_coz };
+kullan tests::drivers::fs::sektor_fikstur::{ sektor };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+işlev main() -> tam32 {
+    eşleş bpb_coz(sektor(0)) { hata(e)=>{ver 8;} tamam(b)=>{
+        değişken rc: tam32=deneme174(b,yanlış);
+        eğer rc!=0 { ver rc; }
+        ver deneme174(b,doğru);
+    } }
+}

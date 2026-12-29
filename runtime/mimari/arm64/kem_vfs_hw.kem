@@ -125,6 +125,32 @@ işlev kd_iso_oku(d: &değişken KabukDisk,indeks: tam32,bas: tam64,lba: tam64,n
 }
 işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> {
     eğer f.gerekli < 0 veya f.gerekli >= k.bpb.toplam_sektor { ver hata("bolum disi okuma"); }
+    // Yalnız ardışık açık dosya okumaları. Yazma planı, kirli kayıtlar ve
+    // kalıcılaştırma sırası bu geçici pencereden bağımsızdır.
+    eğer f.imlec_etkin {
+        eğer f.on_surumu!=f.bag_surumu {
+            f.on_surumu=f.bag_surumu; f.on_veri=[]; f.on_son= -2;
+        }
+        değişken lba: tam64=f.gerekli;
+        değişken sirali: mantıksal=f.on_son+1==lba;
+        f.on_son=lba;
+        değişken n: tam64=k.bpb.toplam_sektor-lba;
+        eğer n>8 { n=8; }
+        eğer sirali ve n>1 ve (lba<f.on_bas veya lba-f.on_bas>=((dizi_boyut(f.on_veri)/512) olarak tam64)) {
+            eşleş kd_oku(d,k.indeks,k.bolum.bas+lba,n olarak tam32) {
+                hata(e)=>{ f.on_son= -2; }
+                tamam(b)=>{ f.on_bas=lba; f.on_veri=b; }
+            }
+        }
+        eğer lba>=f.on_bas ve lba-f.on_bas<((dizi_boyut(f.on_veri)/512) olarak tam64) {
+            değişken i: tam32=0;
+            değişken bas: tam32=((lba-f.on_bas) olarak tam32)*512;
+            değişken b: Dizi<dtam8> = dizi_olustur(512);
+            iken i<512 { dizi_ekle(b,dizi_al(f.on_veri,bas+i)); i=i+1; }
+            ver fat_sektor_koy(f,lba,b);
+        }
+    }
+    // Fazladan istenen sektör okunamazsa yalnız talep edilen sektörü dene.
     eşleş kd_oku(d,k.indeks,k.bolum.bas+f.gerekli,1) {
         hata(e) => { ver hata(e); } tamam(b) => { ver fat_sektor_koy(f,f.gerekli,b); }
     }
