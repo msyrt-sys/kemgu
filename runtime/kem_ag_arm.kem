@@ -558,7 +558,7 @@ işlev arm_ag_ad(a: &değişken ArmAg,ad: metin) -> tam64 {
 çıplak işlev kdl_panik(m: metin) { kem_panik(m); }
 
 kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, tcp_yeni, tcp_aktif, tcp_baslik, tcp_al, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_sure, tcp_cikar, tcp_kapat_iste, tcp_red, TCP_BAGLI, TCP_FIN_2, TCP_KAPAT_BEKLE, TCP_KAPANIYOR, TCP_KAPALI, TCP_SURE_BEKLE };
-kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_ilk, http_alan, http_istek, http_parca_boyu, HttpUrl, http_url, http_yon,
+kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_ilk, http_alan, http_son_alan, http_istek, http_parca_boyu, HttpUrl, http_url, http_yon,
     http_indirme_istegi, http_icerik_araligi_oku, HTTP_GZIP, HTTP_DIGER, http_crlf, http_goreli, http_gzip_kabul,
     http_aralik_oku, http_aralik_sinirla, http_icerik_araligi_yaz };
 
@@ -633,11 +633,7 @@ işlev arm_ag_http_satir(u: &değişken ArmAgAkis) -> mantıksal {
         eğer u.parca==0 { u.evre=4; } değilse { u.evre=1; }
     } değilse {
         eğer metin_uzunluk(satir)==0 { u.bitti=doğru; }
-        değilse {
-            değişken son: HttpBaslik=http_yeni();
-            eğer değil http_alan(&değişken son,satir) veya son.boy>=0 veya son.parcali
-                veya son.icerik_kodu>=0 veya metin_uzunluk(son.icerik_araligi)>0 { ver yanlış; }
-        }
+        değilse eğer değil http_son_alan(&değişken u.baslik,satir) { ver yanlış; }
     }
     u.satir_boy=0;
     ver doğru;
@@ -662,7 +658,7 @@ işlev arm_ag_http_bayt(u: &değişken ArmAgAkis,v: tam32) -> mantıksal {
         u.cr=yanlış; ver arm_ag_http_satir(u);
     }
     eğer v==13 { u.cr=doğru; ver doğru; }
-    eğer v<32 veya v>126 veya u.satir_boy>=1024 { ver yanlış; }
+    eğer (v<32 ve v!=9) veya v>126 veya u.satir_boy>=1024 { ver yanlış; }
     eğer u.satir_boy==dizi_boyut(u.satir) { dizi_ekle(u.satir,v olarak tam8); }
     değilse { dizi_yaz(u.satir,u.satir_boy,v olarak tam8); }
     u.satir_boy=u.satir_boy+1; ver doğru;

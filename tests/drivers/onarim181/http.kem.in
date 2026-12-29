@@ -1,0 +1,42 @@
+// | CRLF. Başlangıçta tek Transfer-Encoding alanı var. Python: 64-1.
+işlev son181() -> tam32 {
+    değişken u: ArmAgAkis=arm_ag_akis(doğru,"",0,3);
+    eğer değil aktar(&değişken u,"HTTP/1.1 200 OK|Transfer-Encoding: chunked||0|") { ver 80; }
+    değişken i: tam32=0;
+    iken i<63 {
+        eğer değil aktar(&değişken u,"X: a|") { ver 81; }
+        i=i+1;
+    }
+    eğer aktar(&değişken u,"X: a|") { ver 82; }
+    ver 0;
+}
+işlev boy181() -> tam32 {
+    değişken u: ArmAgAkis=arm_ag_akis(doğru,"",0,3);
+    eğer değil aktar(&değişken u,"HTTP/1.1 200 OK|Transfer-Encoding: chunked||0|") { ver 83; }
+    değişken i: tam32=0;
+    iken i<8 {
+        eğer değil aktar(&değişken u,"X:") { ver 84; }
+        değişken j: tam32=2;
+        iken j<1024 {
+            eğer değil arm_ag_http_bayt(&değişken u,65) { ver 84; }
+            j=j+1;
+        }
+        eğer aktar(&değişken u,"|")!=(i<7) { ver 85; }
+        i=i+1;
+    }
+    ver 0;
+}
+işlev alan181() -> tam32 {
+    değişken u: ArmAgAkis=arm_ag_akis(doğru,"",0,3);
+    eğer değil aktar(&değişken u,"HTTP/1.1 200 OK|Server:") veya değil arm_ag_http_bayt(&değişken u,9) { ver 86; }
+    eğer değil aktar(&değişken u,"kemgu|Transfer-Encoding: chunked||0|") { ver 87; }
+    eğer aktar(&değişken u,"Content-Length: 3|") { ver 88; }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken eksik: tam32=0;
+    için kod: [son181(),boy181(),alan181()] {
+        eğer kod!=0 { yazdir_tam(kod); eksik=eksik+1; }
+    }
+    ver eksik;
+}

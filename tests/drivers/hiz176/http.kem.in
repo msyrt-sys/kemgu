@@ -1,5 +1,5 @@
 // Gövde toplamı python3 -c "print(sum(b'abc'))"
-kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_ilk, http_alan, http_parca_boyu };
+kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_ilk, http_alan, http_son_alan, http_parca_boyu };
 kullan drivers::ortak::bayt::{ bayt_sifir };
 küresel değişken tasinan: tam32=0;
 küresel değişken toplam: tam32=0;

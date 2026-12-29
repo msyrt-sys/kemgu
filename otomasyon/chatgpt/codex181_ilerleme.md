@@ -57,3 +57,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - 100 µs sonra gelen kesmeyi bekleyen işte eski kod ve geri alma 101. Aralık yalnız ilerleyen işe uygulandığında zaman sınırı bildirimi 103. 3 ms için aynı mutlak vade bekleme kaydına ve sayaç biriminde kbk_vade_ver'e gidince geçti. Dilim geçişi ve uyku işlevleri değişmedi.
 - Seçici tam takım. `calistir_onarim181` geçti.
+
+## 4ı. Ağ E6 · 20.20
+
+- Başlıkla son alanlara ortak 64 alan ve 8192 bayt sınırı, HTTP alanında HTAB kabulü. Kodlama ve gövde boyunu değiştiren son alanlar yine yasak. Eski ve geri alınmış akış 82, 85, 86. ARM'deki belgeli 1024 sınırı ve 1025 reddini isteyen hız testi korundu.
+- Seçici tam takım. `calistir_onarim181` ve `http_test.kem` geçti.

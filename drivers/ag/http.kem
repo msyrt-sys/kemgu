@@ -109,6 +109,16 @@ işlev http_baglanti(h: &değişken HttpBaslik,s: metin,bas: tam32,son: tam32) -
     }
     ver yanlış;
 }
+// Son alanlar ana başlığın kalan bütçesini kullanır. Gövde
+// çerçevelemesini ve ilk başlıkta seçilmiş yorumlamayı değiştiremez.
+genel işlev http_son_alan(h: &değişken HttpBaslik,s: metin) -> mantıksal {
+    değişken son: HttpBaslik=http_yeni();
+    son.sayi=h.sayi; son.bayt=h.bayt;
+    eğer değil http_alan(&değişken son,s) veya son.boy>=0 veya son.parcali
+        veya son.icerik_kodu>=0 veya metin_uzunluk(son.icerik_araligi)>0 { ver yanlış; }
+    h.sayi=son.sayi; h.bayt=son.bayt;
+    ver doğru;
+}
 genel işlev http_alan(h: &değişken HttpBaslik,s: metin) -> mantıksal {
     değişken n: tam32=metin_uzunluk(s);
     eğer n<2 veya n>2048 veya h.bayt>8192-n-2 veya h.sayi>=64 { ver yanlış; }

@@ -119,6 +119,13 @@ def uyari():
     dene("uyari", govde(v, "av_ag_bekle") + oku(DIZIN / "uyari.kem.in") + parca + "    ver y.sonraki;\n}\n")
 
 
+def http():
+    s = oku("runtime/kem_ag_arm.kem")
+    kod = kes(s, "yapı ArmAgAkis", "işlev arm_ag_veri_al")
+    model = oku(Path("tests/drivers/hiz176/http.kem.in"))
+    dene("http", kod + model[:model.index("işlev main()")] + oku(DIZIN / "http.kem.in"))
+
+
 if __name__ == "__main__":
     x86()
     soket()
@@ -129,3 +136,4 @@ if __name__ == "__main__":
     dene("tcp", oku("drivers/ag/tcp.kem") + oku(DIZIN / "tcp.kem.in"))
     dar()
     uyari()
+    http()
