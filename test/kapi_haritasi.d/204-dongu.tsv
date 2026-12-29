@@ -1,0 +1,4 @@
+tests/dongu204/*	calistir_surucu_konak calistir_codegen_bootstrap
++tests/drivers/mk/204-dongu.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex204*	calistir_belge_baglari
+otomasyon/chatgpt/codex204*	calistir_belge_baglari
