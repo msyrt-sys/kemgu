@@ -7395,3 +7395,5 @@
 - [ ] G550 [S] (karar bekliyor; SESSİZ kayıp, eski): kapanışta yakalanan değerin `&değişken x` başvurusu ve `&değişken kendin` yöntemi (`k.yaz()`) de yalnız kopyayı değiştirir; kural yalnız atamayı kapsar.
 - **29.12 · D-1543 (onaylı kural):** tamsayı `eşleş`inde `_` ya da ad kolu yoksa M001. Depoda 7 dosya kırıldı (2'si ürün kaynağı: `drivers/uygulama/bicim.kem`, x86 kabuğu), `_ => {}` eklendi. Düşüş yolunun lineerlik sınamaları (`tc218`, `cg_desen_dusus`) kesirliye taşındı. `tc225_03/04`.
 - [ ] G551 [S] (karar bekliyor; eski): `karakter`, `metin`, kesirli ve `mantıksal` `eşleş`te tutmayan değer hâlâ sessizce atlanır.
+- **29.12 · D-1544 (onaylı kural):** desende görünen bir sabitin yalın adı T024 (yükün içinde, seçili ve yıldızlı içe aktarmada, saran modülde de). Yerelin örttüğü ad ve yapı deseninin alan adı serbest. Dilde yerel `sabit` yok (P010). Depoda kırılan 0. `tc225_05/06`, `ana_d1544_sabit(_hata)`.
+- [ ] G552 [S] (karar bekliyor; eski): desende küresel değişkenin ya da işlevin adı aynı biçimde sessizce yeni ad bağlar.

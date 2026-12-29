@@ -30045,6 +30045,12 @@ işlev desen_ad_yinele(p: &değişken Ayr, des: tam32, adlar: &değişken Dizi<m
             ver sekil_hata(p, des, "T024");
         }
         dizi_ekle(adlar, dizi_al(p.a_deg, des));
+        // [D-1544] `A => ..` sabitin değerini sınamaz, her değeri `A` adına bağlardı
+        eğer sabit_dugumu_ust(p, dizi_al(p.a_deg, des)) >= 0 {
+            eğer yerel_var_mi(p, dizi_al(p.a_deg, des)) { ver 0; }
+            tani_ek(p, metin_agac_birlestir(["'", dizi_al(p.a_deg, des), "' bir sabitin adı, desende sınanmaz. Değerini yazın ya da adı değiştirin."]));
+            ver sekil_hata(p, des, "T024");
+        }
         ver 0;
     }
     eğer dizi_al(p.a_tk, des) == TK_DESEN_YAPI {

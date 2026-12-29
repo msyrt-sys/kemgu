@@ -1,0 +1,12 @@
+// [D-1544] Sabitin adı desende değeri sınamaz, her değeri o ada bağlardı (T024). Yükün içinde ve modülde de.
+sabit A: tam32 = 1;
+sabit M: metin = "a";
+işlev a(x: tam32) -> tam32 { eşleş x { A => { ver 10; } } ver 0; }
+işlev b(o: seçimlik<tam32>) -> tam32 { eşleş o { değer(A) => { ver A; } _ => { ver 0; } } }
+işlev c(m: metin) -> tam32 { eşleş m { "b" => { ver 1; } M => { ver 2; } } }
+modül n {
+    sabit B: tam32 = 1;
+    genel işlev d(x: tam32) -> tam32 { eşleş x { A => { ver 1; } } ver 0; }
+    genel işlev e(x: tam32) -> tam32 { eşleş x { B => { ver 1; } } ver 0; }
+}
+işlev main() -> tam32 { ver 0; }

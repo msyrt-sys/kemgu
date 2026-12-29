@@ -1,0 +1,4 @@
+// [D-1544] Seçilerek ve yıldızla alınan sabitler.
+genel sabit AZ: tam32 = 1;
+genel sabit COK: tam32 = 2;
+sabit GIZLI: tam32 = 3;
