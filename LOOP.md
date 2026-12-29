@@ -7397,3 +7397,5 @@
 - [ ] G551 [S] (karar bekliyor; eski): `karakter`, `metin`, kesirli ve `mantıksal` `eşleş`te tutmayan değer hâlâ sessizce atlanır.
 - **29.12 · D-1544 (onaylı kural):** desende görünen bir sabitin yalın adı T024 (yükün içinde, seçili ve yıldızlı içe aktarmada, saran modülde de). Yerelin örttüğü ad ve yapı deseninin alan adı serbest. Dilde yerel `sabit` yok (P010). Depoda kırılan 0. `tc225_05/06`, `ana_d1544_sabit(_hata)`.
 - [ ] G552 [S] (karar bekliyor; eski): desende küresel değişkenin ya da işlevin adı aynı biçimde sessizce yeni ad bağlar.
+- **29.12 · D-1545 (onaylı kural):** aynı çağrıda aynı yere iki `&değişken` T054 (yeni kod; öteki kodların hiçbiri takma adı anlatmıyor). Dizi öğesinin `&değişken` başvurusu zaten T022 olduğundan indis kuralı gerekmedi. Depoda kırılan 0. `tc225_07/08`.
+- [ ] G553 [S] (karar bekliyor; eski): `f(&x, &değişken x)`, `k.m(&değişken k)` ve `p = &değişken x; f(p, p)` kabul edilir; ilkinde yazılan değer salt okunur başvurudan görünür.

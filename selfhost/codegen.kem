@@ -20204,6 +20204,7 @@ işlev tani_metni(k: metin) -> metin {
     eğer metin_esit(k, "T051") { ver "İçe aktarma giriş dosyasına dönüyor. Ortak tanımları ayrı bir modüle taşıyın."; }
     eğer metin_esit(k, "T052") { ver "Çeşitte 256'dan fazla varyant var. Varyantları birden çok çeşide ayırın."; }
     eğer metin_esit(k, "T053") { ver "Bu tipte eşitlik karşılaştırması yapılamıyor. Karşılaştırılabilir bir öğe seçin."; }
+    eğer metin_esit(k, "T054") { ver "Aynı yere iki değiştirilebilir başvuru veriliyor. Birini kaldırın ya da ayrı bir değer verin."; }
     eğer metin_esit(k, "T046") { ver "Aynı modül yolu iki dosyayı gösteriyor. Dosyalardan birinin adını değiştirin."; }
     eğer metin_esit(k, "V001") { ver "Vektör şeridinin tipi geçersiz. Sayısal veya mantıksal bir tip seçin."; }
     eğer metin_esit(k, "V002") { ver "Vektörün şerit sayısı geçersiz. 2, 4, 8, 16, 32 veya 64 şerit seçin."; }
@@ -30729,6 +30730,57 @@ işlev t027_kontrol(p: &değişken Ayr, idx: tam32, kol: tam32) -> tam32 {
     eğer (metin_baslar(kt, "Dizi<") == yanlış) ve (bilesik_deger_mi(kt) veya bilinen_skaler_mi(kt) veya metin_baslar(kt, "işlev<") veya metin_baslar(kt, "*") veya yapi_var_mi(p, tam_ad(kt)) veya cesit_var_mi(p, tam_ad(kt))) { ver sekil_hata(p, idx, "T027"); }
     ver 0;
 }
+// [D-1545] `f(&değişken x, &değişken x)`: işlev iki ayrı yer sanır, birine yazınca öteki de değişir. Yalnız yazımdan belli olan
+// sorulur: aynı ad, aynı alan yolu ya da biri ötekinin öneki. Dizi öğesinin değiştirilebilir başvurusu zaten yoktur (T022).
+işlev yol_soy(p: &değişken Ayr, n: tam32) -> tam32 {   // `(*r).a` ile `r.a` aynı yerdir
+    iken (dizi_al(p.a_tk, n) == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, n), "deref*") { n = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
+    ver n;
+}
+işlev ayni_yer(p: &değişken Ayr, a0: tam32, b0: tam32) -> mantıksal {
+    değişken a: tam32 = yol_soy(p, a0);
+    değişken b: tam32 = yol_soy(p, b0);
+    değişken k: tam32 = dizi_al(p.a_tk, a);
+    eğer (k != dizi_al(p.a_tk, b)) veya (metin_esit(dizi_al(p.a_deg, a), dizi_al(p.a_deg, b)) == yanlış) { ver yanlış; }
+    eğer k == TK_TANIMLAYICI { ver doğru; }
+    ver (k == TK_ERISIM) ve ayni_yer(p, dizi_al(p.cocuk, dizi_al(p.a_cb, a)), dizi_al(p.cocuk, dizi_al(p.a_cb, b)));
+}
+işlev yol_onek_mi(p: &değişken Ayr, a: tam32, b0: tam32) -> mantıksal {   // `a`, `b0`ın kendisi ya da öneki mi?
+    değişken b: tam32 = yol_soy(p, b0);
+    iken dizi_al(p.a_tk, b) == TK_ERISIM {
+        eğer ayni_yer(p, a, b) { ver doğru; }
+        b = yol_soy(p, dizi_al(p.cocuk, dizi_al(p.a_cb, b)));
+    }
+    ver ayni_yer(p, a, b);
+}
+işlev degisken_basvuru_mu(p: &değişken Ayr, n: tam32) -> mantıksal {
+    eğer dizi_al(p.a_tk, n) != TK_TEKLI { ver yanlış; }
+    ver metin_esit(dizi_al(p.a_deg, n), "&degisken");
+}
+işlev cift_degisken_basvuru(p: &değişken Ayr, idx: tam32) -> tam32 {
+    değişken cb: tam32 = dizi_al(p.a_cb, idx);
+    değişken cs: tam32 = dizi_al(p.a_cs, idx);
+    değişken i: tam32 = 2;
+    iken i < cs {
+        değişken b: tam32 = dizi_al(p.cocuk, cb + i);
+        eğer degisken_basvuru_mu(p, b) {
+            değişken j: tam32 = 1;
+            iken j < i {
+                değişken a: tam32 = dizi_al(p.cocuk, cb + j);
+                eğer degisken_basvuru_mu(p, a) {
+                    değişken x: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, a));
+                    değişken y: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, b));
+                    eğer yol_onek_mi(p, x, y) veya yol_onek_mi(p, y, x) {
+                        eğer dugumde_hata_var(p, b, "T054") == yanlış { sekil_hata(p, b, "T054"); }
+                        j = i;
+                    }
+                }
+                j = j + 1;
+            }
+        }
+        i = i + 1;
+    }
+    ver 0;
+}
 // `v`yi beklenen tam tip `t` bağlamında denetler.
 işlev baglamli_kontrol(p: &değişken Ayr, v: tam32, t: metin) -> tam32 {
     değişken eski: metin = p.dizi_bek;
@@ -35612,6 +35664,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                 ver 0;
             }
         }
+        eğer hc > 2 { cift_degisken_basvuru(p, idx); }   // [D-1545]
         // D-357 (B): çeşit yapıcısı `Çeşit::V(...)` — C bunu normal çağrı yolundan
         // ÖNCE dener ve hata varsa erken döner (argüman kontrolü yok).
         değişken th_m: tam32 = dizi_boyut(p.th_kod);
