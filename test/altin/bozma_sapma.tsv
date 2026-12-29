@@ -73,3 +73,4 @@
 17451	OK	`~42` değişmez ağacıdır ve bağlam tipine uyar; değer her genişlikte doğru (ölçüldü). C uyarlamıyordu
 17456	OK	`~42` değişmez ağacıdır ve bağlam tipine uyar; değer her genişlikte doğru (ölçüldü). C uyarlamıyordu
 17489	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+160,1887,4077,4481,7591,7752,7843,8112,8191,8902,8904,8905,9251	T022	`dizi_ekle(&d, x)`: `&d` salt okunurdur, `r = &d; dizi_ekle(r, x)` gibi reddedilir; C ilk `&`yi soyuyordu (D-1444)

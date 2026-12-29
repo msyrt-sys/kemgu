@@ -537,7 +537,7 @@ ile alıcıyı bağlar. `kendin` alıcıdır: `kendin` değeri, `&kendin` ve
 `kendin`in tipi `&S`’dir; kopyası `*kendin` ile alınır. Sınırdaki
 yöntem çağrısı somut tipe göre çözülür.
 Çağrının beklenen dönüş tipi tek başına tip argümanını belirleyebilir.
-Sınırı olmayan `T` üzerinde yöntem çağrısı T007 verir.
+Sınırı olmayan `T` ve çift başvuru üzerinde yöntem çağrısı T007 verir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -577,7 +577,8 @@ varsa M001 verilir. Denetim iç desenleri de sayar: `değer(5)` yalnız
 Desenin bağladığı ad yalnız o kolda dış adı gölgeler.
 Desendeki literal tek başına yazılır; ardından işlem gelemez (P220).
 `hiç`, `boş` ve literal deseni sınanan değerin tipine uymalıdır (T001).
-Başvuru sınanırsa gösterdiği değer eşleşir. Öteki tiplerde hiçbir kol
+Başvuru sınanırsa gösterdiği değer eşleşir, tek başına yazılan ad ise
+başvurunun kendisini bağlar. Öteki tiplerde hiçbir kol
 tutmayabilir; bu yol da lineerlik ve yarış denetimine katılır.
 
 <!-- kos cikis=0 -->
@@ -1136,7 +1137,7 @@ işlev main() -> tam32 {
 ### DT-BEL-001 Değer, başvuru ve bölge
 
 Skaler argüman değeri kopyalar. `&T` okuma, `&değişken T`
-değiştirme için aynı yere başvurur. `&Dizi<T>` üzerinden
+değiştirme için aynı yere başvurur. `&Dizi<T>` ve `&d` üzerinden
 `dizi_ekle`, `dizi_yaz` ve `dizi_kapasite_ayarla` da yazmadır (T022). `*` başvuruyu açar.
 `&değişken T` ile yapının alanına `r.alan = v`, diziye `dizi_yaz` ve
 `dizi_ekle` ile yazılır. Gösterilen yerin tamamını değiştiren `*r = v`
@@ -1150,8 +1151,8 @@ değişir ya da büyürse başvuru eski değeri okur. `&d[i].alan` ve `&f().alan
 da kopyadır. Kopya geçici değerdir: alındığı blokla birlikte ölür, adresi
 bloğun dışına çıkamaz (G006). `&değişken d[i]` yoktur (T022); öğeyi
 değiştirmek için `d[i] = v` yazılır.
-Kapanış, kendi parametresinden gelen başvuruyu dışarıdaki bir kaba
-koyamaz (G006). Bölge ataması ve
+Kapanış, kendi parametresinden gelen başvuruyu, bir yapının, varyantın
+ya da dizinin içinde gelse de, dışarıdaki bir kaba koyamaz (G006). Bölge ataması ve
 gerektiğinde verinin üst bölgeye taşınması derleyiciye aittir.
 `bölge` ayrılmış bir sözcüktür.
 Lineer olmayan bir yapı atamada ve değer olarak geçirildiğinde kopyalanır.

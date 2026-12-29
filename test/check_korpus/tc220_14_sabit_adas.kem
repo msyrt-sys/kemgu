@@ -1,0 +1,6 @@
+// [D-1447] Başka modüldeki adaş, küreseli salt okunur yapmaz ve sabiti `güvensiz` istemez.
+modül m { sabit N: tam32 = 10; dışa işlev al() -> tam32 { ver N; } }
+modül k { küresel değişken M: tam32 = 1; dışa işlev koy() -> tam32 { güvensiz { M = 32; ver M; } } }
+küresel değişken N: tam32 = 1;
+sabit M: tam32 = 10;
+işlev main() -> tam32 { güvensiz { N = 32; } ver M + m::al() + k::koy(); }

@@ -117,7 +117,7 @@ DT-TIP-006.06	`kendin` alıcıdır: `kendin` değeri, `&kendin` ve `&değişken 
 DT-TIP-006.07	Başvuru biçiminde `kendin`in tipi `&S`’dir; kopyası `*kendin` ile alınır.	kabul	-	c617fa94f4460186e2a5f9f0de4d40deaed41afe22d746aaa99dfd420a8d6790
 DT-TIP-006.08	Sınırdaki yöntem çağrısı somut tipe göre çözülür.	çalışma sonucu	DT-TIP-006#1	f8af74be3db2fd36fbcf112ef6d0a23fedcf99f0bcf1a40b2baabc53b09ed1d3
 DT-TIP-006.09	Çağrının beklenen dönüş tipi tek başına tip argümanını belirleyebilir.	çalışma sonucu	check,dump	9433d166cc4afdaca5cc5b6de2402d8d722149069475abfbba26c14f374bf447
-DT-TIP-006.10	Sınırı olmayan `T` üzerinde yöntem çağrısı T007 verir.	ret	check,dump	079da1667d1d74bcf215dec9941defbcb69e214c024eeda3c166375b5fcb00af
+DT-TIP-006.10	Sınırsız `T` ve çift başvuru üzerinde yöntem çağrısı T007 verir.	ret	check,dump	3792a6ec11fa9218c7daf46b801446bebbee3cd9d7c482d86d3a2b6bda46cdd8
 DT-TIP-007.01	Bir `çeşit` değeri bir varyantı ve varsa yükünü taşır.	kabul	DT-TIP-007#1	7c0a142c40ef6dc1f3a191ee27e5af3c1402f4b9bab6de23d20da3a994980de1
 DT-TIP-007.02	Bir çeşit en çok 256 varyant bildirir; fazlası T052 ile reddedilir.	ret	-	34a42efce656b4f0c1ee44afb3f24e8ae7904c09e487be845b4c27746dc6e3de
 DT-TIP-007.03	`seçimlik<T>` için `değer(x)` veya `hiç`, `sonuç<T,H>` için `tamam(x)` veya `hata(e)` kullanılır.	kabul	DT-TIP-007#1	567e283330d783c36b84485750ca166849c2c976d2f36d8015e1b6585a40030f
@@ -131,7 +131,7 @@ DT-TIP-007.10	`eşleş` sınadığı ifadeyi bir kez hesaplar ve ilk uyan kolu �
 DT-TIP-007.11	Desenin bağladığı ad yalnız o kolda dış adı gölgeler.	çalışma sonucu	check,dump	5103448d52ecfa3919fd190f29bd99c9e8999323eb1cab686a0a60fd71585d17
 DT-TIP-007.12	Desende literalden sonra işlem P220 alır.	ret	-	e69015a52f20e312157b19af047378df553b07c8d572e8acb30d03b1f2eb26ac
 DT-TIP-007.13	`hiç`, `boş` ve literal deseni sınanan değerin tipine uymalıdır (T001).	ret	-	2e3e5c6b0545fdba9f231ff4971513b043f2eb03c0cae7b0e18b9c60dee5d0f1
-DT-TIP-007.14	Başvuru sınanırsa gösterdiği değer eşleşir.	çalışma sonucu	-	c7b75592cd355edad8006d8a46de3b0d7da2f35fa787e2a7e4bb663373db84c9
+DT-TIP-007.14	Başvuru sınanırsa gösterdiği değer eşleşir, ad ise başvuruyu bağlar.	çalışma sonucu	-	7e2eab699e58cd8ceea881bafcd7d5e10ad4d65661080390448c35f994b8f817
 DT-TIP-007.15	Skaler `eşleş`in düşüş yolu lineerlik ve yarış denetimine katılır.	ret	-	d3d534b83b5020e045b024a26b0679f482767a598b184b3c949ad6d53ef88dae
 DT-TIP-008.01	Bir `vektör<T,N>` eş tipte N şerit taşır.	kabul	DT-TIP-008#1	b8316c2c948f92a131118e88de1ec07916b1f459d5d62ca1b438fee06414180d
 DT-TIP-008.02	T tamsayı, kayan nokta ya da mantıksal olabilir.	kabul	-	9d66723a092ce68aa1c08fc247692548be27ea92741c044d2a7d085440716145
@@ -228,7 +228,7 @@ DT-MOD-003.02	Modülün kendi içinde kullanılan özel işlev, nitelikli çağr
 DT-MOD-003.03	`genel kullan` için seçili liste veya yıldız gerekir.	ret	-	90d492e16fc21c6b70b68e8735e3b467670cdfc8f593b53f0de5c25655eca621
 DT-BEL-001.01	Skaler argüman değeri kopyalar.	çalışma sonucu	-	031827306942ddf86d12ee3cc1cc1560a4d3d0ca57297a12bf6f468c1961ef42
 DT-BEL-001.02	`&T` okuma, `&değişken T` değiştirme için aynı yere başvurur.	kabul	DT-BEL-001#2	0d21e36792456b6b916a9b6e337539672901a252ec5f37505082be7acce9467d
-DT-BEL-001.03	`&Dizi<T>` üzerinden `dizi_ekle`, `dizi_yaz` ve `dizi_kapasite_ayarla` da yazmadır (T022).	ret	-	158dd614e8aaa5cc7306a1714b2e4598034c15f7ff2ab9713a8173aaf8e4f548
+DT-BEL-001.03	`&Dizi<T>` ve `&d` üzerinden `dizi_ekle`, `dizi_yaz` ve `dizi_kapasite_ayarla` da yazmadır (T022).	ret	-	9b388f5d99747ec62c9fe70aedd1cf694f0d6b52f189093c33d7cbde24c9d5f3
 DT-BEL-001.04	`*` başvuruyu açar.	çalışma sonucu	DT-BEL-001#5	d951428961acbb2563306bfe87623e0ce92cd13f4ab69057ef4bf29e9f84eea9
 DT-BEL-001.05	Değişebilir başvuru alan ve dizi yazmaya izin verir.	çalışma sonucu	DT-BEL-001#1,DT-BEL-001#2	248e503ad3852ba785ce1453ba61dda2bd20cbef80c14a65e0e511c92ebcc419
 DT-BEL-001.06	Gösterilen yerin tamamını değiştiren `*r = v` `güvensiz` blok ister (T022).	ret	DT-BEL-001#2,DT-BEL-001#3	bf0bca21a3038fb374640cbddcf06509b1a9e1ea6bc7613f4a03d5d75fbcad40
@@ -241,7 +241,7 @@ DT-BEL-001.12	Dizi öğesine başvuru büyümeden önceki değeri korur.	çalı�
 DT-BEL-001.13	`&d[i].alan` ve `&f().alan` da kopyadır.	çalışma sonucu	-	82485aa5fd90a68b7f84210cff6af1e71cb29081f5458b474925c13482560b9c
 DT-BEL-001.14	Kopya geçici değerdir: alındığı blokla birlikte ölür, adresi bloğun dışına çıkamaz (G006).	ret	DT-BEL-001#6	d81cc3384816148e839de252df595fc000b4c539cd089eeaecc28d71260c55a1
 DT-BEL-001.15	`&değişken d[i]` yoktur (T022); öğeyi değiştirmek için `d[i] = v` yazılır.	ret	-	b7d788bc26d22e0eda9b52e275364b113f45d5b7af1faaca734a11a82fc8a3f9
-DT-BEL-001.16	Kapanış, kendi parametresinden gelen başvuruyu dışarıdaki bir kaba koyamaz (G006).	ret	-	a79ab0e171ecee9b92f40eb32380356d807fe4fa42698918d1e172414e04a8c3
+DT-BEL-001.16	Kapanış, parametresinden gelen başvuruyu yükün içinde de dışarıdaki kaba koyamaz (G006).	ret	-	d11aeefe116fe05c5581917473fffa05eb336fbcda214a82a8ae0c5320e4e800
 DT-BEL-001.17	Bölge ataması ve gerektiğinde verinin üst bölgeye taşınması derleyiciye aittir.	üretim	-	af1607ddacb073964fe4b74929650a4c87301c1da305ea60d648cf7b34c895fa
 DT-BEL-001.18	`bölge` ayrılmış bir sözcüktür.	üretim	token	419e8845da2681cce04092aae57cdaf455afaedeb9ebd94c5209cca7597acbec
 DT-BEL-001.19	Lineer olmayan bir yapı atamada ve değer olarak geçirildiğinde kopyalanır.	çalışma sonucu	check,dump	dde31c100194e13561481d67f9d1c58430d5119a2e7fedf4fbb3a3383db5017c

@@ -1,0 +1,6 @@
+// [D-1447] Sabit ile küresel aynı adı taşıyorsa bulunulan modülün üyesi, sonra üst düzeyin üyesi geçerlidir; sabite yazılmaz (T022).
+modül m { sabit N: tam32 = 10; dışa işlev koy() { güvensiz { N = 32; } } }
+modül k { küresel değişken M: tam32 = 1; dışa işlev al() -> tam32 { ver M; } }
+küresel değişken N: tam32 = 1;
+sabit M: tam32 = 10;
+işlev main() -> tam32 { güvensiz { M = 3; } ver N; }

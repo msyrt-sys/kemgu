@@ -1,0 +1,10 @@
+// [D-1442] `kendin` ve alanlarının adresi çağıranındır; `&kendin` yöntemin içinde kullanılabilir.
+yapı S { a: tam32; }
+işlev bak(p: &&S) -> tam32 { ver (**p).a; }
+uygula S {
+    işlev ben(&kendin) -> &S { ver kendin; }
+    işlev al(&kendin) -> &tam32 { ver &kendin.a; }
+    işlev ek(&kendin, d: Dizi<&S>) { dizi_ekle(d, kendin); }
+    işlev g(&kendin) -> tam32 { değişken q = &kendin; ver bak(q) + bak(&kendin); }
+}
+işlev main() -> tam32 { ver 0; }
