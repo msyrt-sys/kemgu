@@ -80,6 +80,9 @@ KAPASITE.update("""kopyala birlestir_iki dilimle tekrarla aralik aralik_adim son
 
 
 def denetle(ad, d, isler, n):
+    sinir = {"grup_benzersiz": 3, "grup_birlesim": 6, "gec_tekrar": 1}
+    if ad in sinir and not (0 < d[0]["oku"] <= sinir[ad] * n):
+        return False
     if ad in ("ekle_satir", "boyut", "oku_metin", "oku_satirlar"):
         adet = 2 if ad.startswith("oku_") else 1
         if any(s["dosya"] != adet for s in d):
@@ -157,7 +160,31 @@ ekle("json", """
 for modul, ad in [("kuyruk", "kuyruk_cikar"), ("yigin", "yigin_cek"), ("obek", "obek_cek")]:
     ekle(modul, "obek_kur(x);" if modul == "obek" else "", [cagir(ad, ad + "(x)")])
 
-ekle("dizi", "", [
+ekle("dizi", """
+    // Gruplu veride aynı üyelik sonucu pek çok kez istenir.
+    değişken gruplu: Dizi<tam32> = [];
+    değişken karsit: Dizi<tam32> = [];
+    değişken gec: Dizi<tam32> = [];
+    i = 0;
+    iken i < n {
+        eğer olc {
+            dizi_ekle(gruplu, i * 16 / n);
+            dizi_ekle(karsit, i * 16 / n + 8);
+            eğer i == n - 1 { dizi_ekle(gec, 0); }
+            değilse { dizi_ekle(gec, i); }
+        } değilse {
+            dizi_ekle(gruplu, x[i]);
+            dizi_ekle(karsit, y[i]);
+            dizi_ekle(gec, x[i]);
+        }
+        i = i + 1;
+    }
+""", [
+    cagir("grup_benzersiz", "benzersiz(gruplu)"),
+    cagir("grup_kesisim", "kesisim(gruplu, karsit)"),
+    cagir("grup_fark", "fark(gruplu, karsit)"),
+    cagir("grup_birlesim", "birlesim(gruplu, karsit)"),
+    cagir("gec_tekrar", "tekrar_eden_mi(gec)", "mantik175"),
     cagir("kopyala", "kopyala(x)"),
     cagir("birlestir_iki", "birlestir_iki(x, y)"),
     cagir("dilimle", "dilimle(x, n / 5, n + 1)"),
@@ -166,6 +193,14 @@ ekle("dizi", "", [
     cagir("aralik_adim", "aralik_adim(0 - n, n, 3)"),
     cagir("son_n", "son_n(x, n / 3)"),
 ], """
+    // Ayrı oluşturulmuş eşit metinler de aynı üyelik kuralından geçer.
+    değişken a: Dizi<metin> = ["z", metin_birlestir("", "z"), "a", "z", "a"];
+    değişken b: Dizi<metin> = ["z", "z", "z", "b"];
+    için s: benzersiz(a) { yazdir_metin(s); }
+    için s: kesisim(a,b) { yazdir_metin(s); }
+    için s: fark(a,b) { yazdir_metin(s); }
+    için s: birlesim(a,b) { yazdir_metin(s); }
+    mantik175(tekrar_eden_mi(a));
     liste175(tekrarla(x, -1));
     liste175(son_n(x, -2));
     liste175(son_n(x, n + 1));

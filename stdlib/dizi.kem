@@ -316,15 +316,24 @@ genel işlev birlestir_iki<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
     ver sonuc;
 }
 
+// Aynı değerin ardışık tekrarlarında üyelik sonucu değişmez.
+// Yalnız == gerekir. Sırasız girdide de ilk görülme sırası korunur.
+işlev dizi_kume_ekle<T>(sonuc: Dizi<T>, xs: Dizi<T>) {
+    değişken n = dizi_boyut(xs);
+    değişken i = 0;
+    iken i < n {
+        değişken x = xs[i];
+        eğer değil icerir(sonuc, x) { dizi_ekle(sonuc, x); }
+        i = i + 1;
+        iken i < n ve xs[i] == x { i = i + 1; }
+    }
+}
+
 // Benzersiz — yinelenen elemanları çıkar (ilk görülen korunur). T == destekli.
 // O(n²) — küçük diziler için. Hash-set tabanlı sürüm constraint sistemi sonrası.
 genel işlev benzersiz<T>(xs: Dizi<T>) -> Dizi<T> {
     değişken sonuc: Dizi<T> = dizi_olustur(0);
-    için x: xs {
-        eğer değil icerir(sonuc, x) {
-            dizi_ekle(sonuc, x);
-        }
-    }
+    dizi_kume_ekle(sonuc, xs);
     ver sonuc;
 }
 
@@ -448,38 +457,39 @@ genel işlev bir_mu<T>(xs: Dizi<T>, pred: işlev(T) -> mantıksal) -> mantıksal
 // yerine (`s = kesisim(a,b); s[0]` — codegen F4 sınırı) sonucu `uzunluk`/
 // `toplam_tam` gibi parametre-üzerinden-indirgeyen bir işleve geçir.
 
-// Kesişim — hem a'da hem b'de bulunan elemanlar (tekrarsız).
-genel işlev kesisim<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
+// Ortak üyeleri ya da yalnız a'da olanları seç. Eşit öğe başına
+// aynı b taramasını tekrarlamamak için ardışık grubu birlikte geç.
+işlev dizi_kume_sec<T>(a: Dizi<T>, b: Dizi<T>, ortak: mantıksal) -> Dizi<T> {
     değişken sonuc: Dizi<T> = dizi_olustur(0);
-    için x: a {
-        eğer icerir(b, x) ve değil icerir(sonuc, x) {
+    değişken n = dizi_boyut(a);
+    değişken i = 0;
+    iken i < n {
+        değişken x = a[i];
+        eğer (icerir(b, x) == ortak) ve değil icerir(sonuc, x) {
             dizi_ekle(sonuc, x);
         }
+        i = i + 1;
+        iken i < n ve a[i] == x { i = i + 1; }
     }
     ver sonuc;
+}
+
+// Kesişim — hem a'da hem b'de bulunan elemanlar (tekrarsız).
+genel işlev kesisim<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
+    ver dizi_kume_sec(a, b, doğru);
 }
 
 // Birleşim — a veya b'de bulunan tüm elemanlar (tekrarsız, a önce).
 genel işlev birlesim<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
     değişken sonuc: Dizi<T> = dizi_olustur(0);
-    için x: a {
-        eğer değil icerir(sonuc, x) { dizi_ekle(sonuc, x); }
-    }
-    için y: b {
-        eğer değil icerir(sonuc, y) { dizi_ekle(sonuc, y); }
-    }
+    dizi_kume_ekle(sonuc, a);
+    dizi_kume_ekle(sonuc, b);
     ver sonuc;
 }
 
 // Fark — a'da olup b'de olmayan elemanlar (tekrarsız).
 genel işlev fark<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
-    için x: a {
-        eğer değil icerir(b, x) ve değil icerir(sonuc, x) {
-            dizi_ekle(sonuc, x);
-        }
-    }
-    ver sonuc;
+    ver dizi_kume_sec(a, b, yanlış);
 }
 
 // Pozisyonlar — hedef değere eşit elemanların TÜM indeksleri (yoksa boş dizi).
@@ -515,9 +525,10 @@ genel işlev tekrar_eden_mi<T>(xs: Dizi<T>) -> mantıksal {
     değişken n: tam32 = uzunluk(xs);
     değişken i: tam32 = 0;
     iken i < n {
+        değişken x = xs[i];
         değişken j: tam32 = i + 1;
         iken j < n {
-            eğer xs[i] == xs[j] { ver doğru; }
+            eğer x == xs[j] { ver doğru; }
             j = j + 1;
         }
         i = i + 1;

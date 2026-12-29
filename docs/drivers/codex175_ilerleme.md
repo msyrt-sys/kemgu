@@ -25,3 +25,5 @@ Geri alma deneyi aynı derleme ve sayaçla `--taban 5bcf08890` üzerinden eski m
   geri alındığında kırmızı. Boş, olmayan, NUL ve CRLF içeren dosyalar aynı sonuçları verdi.
 - 18.41 · İlk calistir_stdlib_check birleşik kaynakta test yardımcısıyla json_dizgi ad çakışmasını
   yakaladı. Özel ad json_dizgi_ekle oldu. stdlib_check ve stdlib_ithal tekrar geçti (30/30).
+- 18.42 · 16 ek ölçüm · Genel API'de ardışık eşitliklerden ve tekrar aramasındaki aynı
+  okumadan yararlanıldı. Gruplu girdide beş geri alma kırmızı. 17 deney ve iki stdlib kapısı geçti.
