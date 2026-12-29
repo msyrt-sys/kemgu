@@ -191,10 +191,12 @@ def cubuk_kare(acik, odak, saat, durum, olcum=None):
     for x, gen, bas, son in ((538, 2, 7, 10), (544, 2, 7, 10), (536, 12, 10, 16), (541, 2, 16, 19)):
         for y in range(bas, son):
             satir(x, y, gen, guc)
-    if olcum is not None:
+    # 640 pikselde ikinci sekme ölçümlerin başlangıcını örter.
+    # Konuk bu durumda iki yüzdeyi de gizler, düğmenin tamamı görünür.
+    if olcum is not None and 8 + 176 * len(acik) <= 272:
         disk, bellek = olcum
-        yazi(satir, 272, 8, f'Disk {disk}%')
-        yazi(satir, 368, 8, f'Bellek {bellek}%')
+        yazi(satir, 272, 8, f'Disk {disk}%', on=rgb(renkler.IPUCU))
+        yazi(satir, 368, 8, f'Bellek {bellek}%', on=rgb(renkler.IPUCU))
     yazi(satir, 568, 8, saat)
     return bytes(alan)
 

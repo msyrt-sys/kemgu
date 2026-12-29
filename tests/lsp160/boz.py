@@ -1,4 +1,5 @@
 """Her bozmayı ayrı kopyada çalıştır, yalnız beklenen iddia düşerse kabul et."""
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -13,7 +14,8 @@ def dene(dizin, kaynak, eski, yeni, komut, ileti):
     hedef = dizin / kaynak
     hedef.parent.mkdir(parents=True, exist_ok=True)
     hedef.write_bytes(metin.replace(eski, yeni).encode())
-    sonuc = subprocess.run(komut, cwd=dizin, capture_output=True, timeout=10, encoding='utf-8')
+    ortam = dict(os.environ, PYTHONPATH=str(Path('tests/qemu').resolve()))
+    sonuc = subprocess.run(komut, cwd=dizin, env=ortam, capture_output=True, timeout=10, encoding='utf-8')
     cikti = sonuc.stdout + sonuc.stderr
     if sonuc.returncode != 1 or ileti not in cikti:
         raise AssertionError((ileti, sonuc.returncode, cikti))
@@ -36,9 +38,7 @@ def kos(dizin):
     # Yalnız değişen iki modülü kopyala. Diğer kâhinler depodan salt okunur.
     (dizin / 'tests/qemu').mkdir()
     shutil.copyfile('tests/qemu/belge15_kahin.py', dizin / 'tests/qemu/belge15_kahin.py')
-    python = [sys.executable, '-B', '-X', 'utf8', '-c',
-              f'import sys, runpy; sys.path.append({str(Path("tests/qemu").resolve())!r}); '
-              'runpy.run_path("tests/lsp160/pencere.py", run_name="__main__")']
+    python = [sys.executable, '-B', '-X', 'utf8', 'tests/lsp160/pencere.py', 'Pencere.test_baslik']
     kaynak = 'tests/qemu/dalga33_pencere_kahin.py'
     dene(dizin, kaynak, 'kapat = x + w - ARA - DUGME', 'kapat = x + w - ARA - DUGME + 1',
          python, "pencere (262,27) beklenen b91c1c görülen 326fb2")

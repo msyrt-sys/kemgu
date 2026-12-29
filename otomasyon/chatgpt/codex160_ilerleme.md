@@ -48,3 +48,8 @@ Tam takıma düşen seçimlerde yalnız bölüm kapılarını koştum.
   aşamada 105 didChange, 1 didSave, 0 didOpen ve 0 didClose. Çökme
   sonrasında diskte silinen komşu için 29 belge kaldı ve tüketici T040
   aldı. Aynı tamponu kaydedince 30 belgenin tamamı temiz. Geçti.
+- 09.57 · İlk dalga41-durum koşumu görev çubuğu karşılaştırmasında
+  kırmızı. İki sekmenin kapladığı alan ve tek sekmede yüzde yazısı rengi
+  düzeltildi. İki dolulukta 32'şer örnek ve ikinci pencereyi kapatan ek
+  QEMU deneyinde disk %2/%40, bellek %33 geçti. Üç piksel testi ve
+  dört bozma yeşil. Köprü 164,827 sn, kart ve 322 test geçti.

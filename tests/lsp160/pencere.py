@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'qemu'))
 from belge15_kahin import pencere_karesi
-from dalga33_pencere_kahin import kare
+from dalga33_pencere_kahin import cubuk_kare, kare
 
 
 class Pencere(unittest.TestCase):
@@ -32,6 +32,18 @@ class Pencere(unittest.TestCase):
                 gercek = goruntu[i:i+3].hex()
                 if gercek != renk:
                     self.fail(f'pencere ({x},{y}) beklenen {renk} görülen {gercek}')
+
+    def test_cubukta_yer(self):
+        # python3 -c 'print(8+176, 640-368, 8+2*176)' -> 184 272 360
+        # Tek sekme yüzdelere yer bırakır. İki sekmede düğme ezilmemeli.
+        def ciz(acik, olcum):
+            return cubuk_kare(acik, 1, '10:11:12', 3, olcum)
+
+        tek = ciz((1,), (7, 32))
+        self.assertNotEqual(tek, ciz((1,), (8, 32)))
+        self.assertNotEqual(tek, ciz((1,), (7, 33)))
+        self.assertIn(bytes.fromhex('9eb6d0'), tek)
+        self.assertEqual(ciz((1, 2), (7, 32)), ciz((1, 2), None))
 
     def test_odaksiz(self):
         # İkinci denetimin sol kenarı 262 - 4 - 22 = 236.
