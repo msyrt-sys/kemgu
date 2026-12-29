@@ -27603,10 +27603,25 @@ işlev sinir_karsilar(v: metin, oz: metin, sy: mantıksal) -> mantıksal {
     }
     ver metin_icerir(v, "<") ve metin_esit(tam_ad(v), tam_ad(oz)) ve (tam_farkli(v, oz) == yanlış);
 }
+// Başvuru katlarından biri salt okunur mu (`&S`, `&değişken &S`)?
+işlev salt_basvuru_mu(t: metin) -> mantıksal {
+    eğer metin_baslar(t, "&değişken ") { ver salt_basvuru_mu(metin_kes(t, metin_uzunluk("&değişken "), metin_uzunluk(t) - metin_uzunluk("&değişken "))); }
+    ver metin_baslar(t, "&");
+}
+// Özelliğin `&değişken kendin` alan yöntemi var mı? `&S` böyle bir özelliği sağlamaz: gövde salt okunur değeri değiştirirdi.
+işlev ozellik_degistirir_mi(p: &değişken Ayr, oz: metin) -> mantıksal {
+    değişken k: tam32 = dz_ilk(&değişken p.ozo_x, p.ozm_oz, oz);
+    iken k >= 0 {
+        eğer metin_esit(dizi_al(p.ozm_oz, k), oz) ve metot_dref_alici_mi(p, mangle(oz, dizi_al(p.ozm_ad, k))) { ver doğru; }
+        k = dz_sonraki(&değişken p.ozo_x, k);
+    }
+    ver yanlış;
+}
 // `t` tam tipi `oz` özelliğini sağlıyor mu? Sınır sorusunun tek yanıtı; emin olunmayan tipte doğru.
 işlev sinir_sagla(p: &değişken Ayr, t0: metin, oz: metin) -> mantıksal {
     değişken t: metin = tam_soy(t0);
     eğer (metin_uzunluk(t) == 0) veya metin_baslar(t, "?") { ver doğru; }
+    eğer salt_basvuru_mu(t0) { eğer ozellik_degistirir_mi(p, tam_ad(oz)) { ver yanlış; } }   // [D-1418]
     değişken i: tam32 = 0;
     eğer metin_baslar(t, "%") {   // çevreleyen işlevin (ya da `uygula`nın) tip parametresi: kendi sınırlarında yazılı olmalı
         değişken ad: metin = metin_kes(t, 1, metin_uzunluk(t) - 1);

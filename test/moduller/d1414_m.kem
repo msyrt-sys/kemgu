@@ -1,0 +1,14 @@
+// [D-1414..D-1418] Sınırlı bildirimler başka modülde: ana_d1414_sinir ve _hata içe alır.
+özellik P { işlev p(&kendin) -> tam32; }
+özellik Deg { işlev artir(&değişken kendin); }
+özellik Ust<X: P> { işlev u(&kendin, x: X) -> tam32; }
+genel yapı Kap<T: P> { genel ic: T; }
+genel yapı S { genel n: tam32; }
+uygula P için S { işlev p(&kendin) -> tam32 { ver kendin.n; } }
+uygula Deg için S { işlev artir(&değişken kendin) { kendin.n = kendin.n + 1; } }
+uygula Ust<S> için S { işlev u(&kendin, x: S) -> tam32 { ver kendin.n + x.n; } }
+genel işlev bos<T: P>() -> Dizi<T> { değişken d: Dizi<T> = []; ver d; }
+genel işlev yap<T: Deg>(x: T) { x.artir(); }
+genel yapı M { genel n: tam32; }
+uygula M { işlev bosm<T: P>(&kendin) -> seçimlik<T> { ver hiç; } }
+genel işlev kur() -> M { ver M { n: 1 }; }
