@@ -30321,6 +30321,7 @@ işlev esles_skrutini_tipi(p: &değişken Ayr, kosul: tam32) -> metin {
 işlev desen_yutar_mi(p: &değişken Ayr, d: tam32) -> mantıksal {   // her değeri kabul eden desen
     eğer d < 0 { ver doğru; }
     değişken k: tam32 = dizi_al(p.a_tk, d);
+    eğer (k == TK_DESEN_LITERAL) ve (dizi_al(p.a_cs, d) > 0) { ver dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, d))) == TK_BOS; }   // [D-1411] `boş`un tek değeri var
     ver (k == TK_DESEN_JOKER) veya (k == TK_DESEN_YAPI) veya desen_ad_mi(p, d);
 }
 işlev desen_kurucu(p: &değişken Ayr, d: tam32) -> metin {   // desenin sınadığı kurucu; literalde yalnız mantıksalınki
