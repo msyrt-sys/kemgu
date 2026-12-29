@@ -8,13 +8,13 @@ from types import SimpleNamespace
 
 from dalga36_pty_qemu import uefi_komutu
 from dalga73_pxe import derle as cekirdek
-from masa108 import seri
+from masa108 import Masa139, seri
 from ovmf_gop_kipi import gop_kipi
 from surec_imaj import kurulu_esp, usb_hazirla
 from masa100 import ALT, ODAK, hucre
 from pxe107 import konuk
 from surec_elf import derle
-from yuk.masa108 import Masa, RESIM
+from yuk.masa108 import RESIM
 from yuk.uzun107 import komut, dogrula
 
 BOY = (1024, 768)
@@ -43,7 +43,12 @@ def bos(s):
 def baski(m, c, i):
     s = m.s
     ad = ADLAR[i]
-    x, y = 88, 76
+    # Altı ortak uygulama iskeletli pencere kullanır. Diğer başlıklar
+    # küçük pencere düzenindedir, saat ve takvim sağ alta sabitlenir.
+    ortak = i in (0, 1, 2, 3, 4, 6)
+    x, y = gorunum139.baslik(2, *BOY) if ortak else (88, 76)
+    _, sol, ust, _, boy = gorunum139.pencere(*BOY, 2)
+    alt = ust+boy-24
     if i in (3, 15):
         # Başka bir dosya oluşturmadan önce tek satırı seç.
         m.ac(1)
@@ -51,12 +56,14 @@ def baski(m, c, i):
         m.tus(28)
         x, y = 104, 84
         if i == 3:
+            x, y = gorunum139.baslik(3, *BOY)
             m.denetle('Resim', RESIM, ad)
     elif i == 18:
         m.ac(4)
         m.tus(59)
-        hucre(c, 88, 292, ad)
-        m.fare(108, 298)
+        satir = ust+64+12*16
+        hucre(c, sol+8, satir, ad)
+        m.fare(sol+28, satir+6)
         x, y = 104, 84
     elif i == 19:
         m.ac(2)
@@ -64,7 +71,7 @@ def baski(m, c, i):
         m.tus(31, 2)
         m.yaz('/ram/a.kem')
         m.tus(28)
-        hucre(c, 88, 212, 'Kaydedildi', arka=ALT)
+        hucre(c, sol+8, alt, 'Kaydedildi', arka=ALT)
         m.tus(65, 1)
         x, y = 104, 84
     elif i == 16:
@@ -77,7 +84,7 @@ def baski(m, c, i):
         m.ac(i)
         if i == 11:
             x, y = BOY[0]-456, BOY[1]-268
-    hucre(c, x, y, ad, arka=ODAK)
+    hucre(c, x, y, ad, arka=ODAK if ortak else gorunum139.PNC_ODAK)
     komut(s, 'yaz koru once')
     komut(s, 'yaz gecici sil')
     once = bos(s)
@@ -111,25 +118,28 @@ def baski(m, c, i):
         m.tus(31, 2)
         m.yaz('not')
         m.tus(28)
-        hucre(c, 88, 212, 'Yer açıp Ctrl+S ile kaydedin', arka=ALT)
+        kx, ky = gorunum139.kutu(*BOY)
+        hucre(c, kx, ky, 'Belge kaydedilemedi.', arka=gorunum139.HATA, on=gorunum139.HATA_ON)
+        hucre(c, kx, ky+36, 'Yer açıp Ctrl+S ile kaydedin', arka=gorunum139.HATA, on=gorunum139.HATA_ON)
+        m.tus(28)
         m.tus(62, 4)
-        hucre(c, 88, 212, 'Kaydetmeden kapat? E/H', arka=ALT)
+        hucre(c, kx, ky, 'Kaydetmeden kapat? E/H', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
         m.yaz('h')
-        hucre(c, 88, 100, 'kaybolmasin')
+        hucre(c, sol+64, ust+64, 'kaybolmasin')
     komut(s, 'cat koru', b'\nonce\n')
     for j in range(adet):
         komut(s, f'sil f{j}')
     if i == 2:
         m.tus(31, 2)
-        hucre(c, 88, 212, 'Kaydedildi', arka=ALT)
+        hucre(c, sol+8, alt, 'Kaydedildi', arka=ALT)
         komut(s, 'cat not', b'\nkaybolmasin\n')
         komut(s, 'sil not')
     if i in (18, 19):
         m.tus(62, 4)
-        hucre(c, 88, 76, 'Ayarlar' if i == 18 else 'Düzenle', arka=ODAK)
+        hucre(c, *gorunum139.baslik(2, *BOY), 'Ayarlar' if i == 18 else 'Düzenle', arka=ODAK)
     if i in (3, 15):
         m.tus(62, 4)
-        hucre(c, 88, 76, 'Dosyalar', arka=ODAK)
+        hucre(c, *gorunum139.baslik(2, *BOY), 'Dosyalar', arka=ODAK)
     m.kapat(ad)
     komut(s, f'oldur -SONLANDIR {pid}')
     komut(s, 'sil koru')
@@ -154,7 +164,7 @@ def kos(w):
         komut(s, 'masaustu ac')
         dogrula(s.bekle(b'MASAUSTU HAZIR 1024x768\n', sure=45))
         komut(s, 'masa kayit ac', b'MASA KAYIT ACIK\n')
-        m = Masa(s, *BOY)
+        m = Masa139(s, *BOY)
         for i in range(18):
             if i == 3:
                 komut(s, 'cp /ev/bin/renk.png r.png')
@@ -196,7 +206,7 @@ def kurulu(w):
         dogrula(s.bekle(b'MASAUSTU HAZIR 1024x768\n', sure=30))
         komut(s, 'cd /ram')
         komut(s, 'masa kayit ac', b'MASA KAYIT ACIK\n')
-        m = Masa(s, *BOY)
+        m = Masa139(s, *BOY)
         baski(m, c, 18)
         baski(m, c, 19)
         komut(s, 'masa kayit kapat')

@@ -9,15 +9,18 @@ from arm_ramfb_kahin import kabuk_ac
 from bekle import bekle
 from dalga43_arm import EK, git, sol
 from masa100 import hucre, ODAK
-from masa108 import seri
+from unittest.mock import patch
+from yuk import masa108
+from masa108 import Masa139, liste_hedef, seri
+from masa_ozet import ozetler
+from gorunum139 import ALT, baslik
 from oturum104 import Tablet
 from psf_kahin import screendump
 from pxe107 import konuk, DATA
 from g6.ramdisk import olustur
 from surec_elf import derle
 from uefi_kabuk_kahin import keys
-from yuk.masa108 import Masa, tur, ILK, GOREV
-from yuk.piksel108 import beklenen
+from yuk.masa108 import tur, GOREV
 from yuk.pxe107 import desen
 
 BOY = (1280, 800)
@@ -36,16 +39,17 @@ def bolge(rgb, satir):
     return satir.rsplit(b' ', 1)[0]+b' '+karma.hexdigest().encode()
 
 
-class ArmMasa(Masa):
+class ArmMasa(Masa139):
     def __init__(self, s, c):
         super().__init__(s, *BOY)
         self.c = c
         self.okumalar = []
 
     def baslat(self):
+        self.fareli = False
         self.secim = 0
         self.s.yaz(b'baslat masaustu oturum\n')
-        hucre(self.c, 72, 68, 'Terminal 1', arka=ODAK, sure=45)
+        hucre(self.c, *baslik(), 'Terminal 1', arka=ODAK, sure=45)
         self.c.hazir()
 
     def bitir(self):
@@ -60,15 +64,24 @@ class ArmMasa(Masa):
         # Ön planda seri kabuk askıda. Dosyayı ilk istemde, silmeden önce oku.
         self.okumalar.append((komut_adi, veri))
 
-    def denetle(self, ad, p=ILK, *icerik):
-        hedef = beklenen(*BOY, p, *icerik)
+    def kare(self, ad, p, liste, hedef, veri):
+        # ARM seri kabuğu ön plandaki masaüstü sırasında askıda. Aynı
+        # dikdörtgenleri doğrudan RAMFB çıktısından, aynı karede ölç.
+        son = None
+
         def al():
-            g, y, v = screendump(self.c.q.f, self.c.w/'kare.ppm', self.c.q.response)
+            nonlocal son
+            g, y, son = screendump(self.c.q.f, self.c.w/'kare.ppm', self.c.q.response)
             assert (g, y) == BOY
-            return [bolge(v, satir) for satir in hedef]
-        gelen = bekle(ad, al, lambda v: v == hedef, surec=self.c.p, sure=15)
-        self.kareler.append((ad, gelen))
-        print('RAMFB', len(self.kareler), ad, flush=True)
+            sablon = liste_hedef(hedef, son, BOY, p) if liste else hedef
+            if sablon is None:
+                return None
+            kesitler = ozetler(sablon, *BOY, p, liste=liste)
+            gelen = [bolge(son, satir) for satir in kesitler]
+            return gelen if gelen == kesitler else None
+
+        gelen = bekle(ad, al, surec=self.c.p, sure=15)
+        return son, gelen
 
     def yaz(self, yazi):
         for ch in yazi:
@@ -96,22 +109,22 @@ class ArmMasa(Masa):
         self.ac(6)
         self.denetle('Görev yöneticisi', GOREV, 'Görev yöneticisi')
         self.ac(0)
-        hucre(self.c, 104, 84, 'Terminal 3', arka=ODAK)
+        hucre(self.c, *baslik(3), 'Terminal 3', arka=ODAK)
         self.c.input('calistir /ev/bin/yuk.elf')
-        hucre(self.c, 104, 124, 'Gorev yuku hazir', satirlar=5, sure=20)
+        hucre(self.c, 136, 208, 'Gorev yuku hazir', satirlar=5, sure=20)
         self.c.vurus('tab', 'alt')
-        hucre(self.c, 240, 164, '/ev/bin/yuk.elf', sure=20)
+        hucre(self.c, 272, 224, '/ev/bin/yuk.elf', sure=20)
         # Tablet.tikla imleci duvar örneğinin üstüne koyar. GOP ile aynı
         # boş noktaya dön ve son imleç dahil tüm pikselleri karşılaştır.
-        self.fare(120, 169)
-        hucre(self.c, 128, 164, '>', sure=20)
+        self.fare(152, 229)
+        hucre(self.c, 160, 224, '>', sure=20)
         self.c.vurus('delete')
         self.c.vurus('ret')
-        hucre(self.c, 88, 276, 'Sonlandırma istendi', sure=20)
-        hucre(self.c, 240, 164, '       ', sure=20)
+        hucre(self.c, 120, 608, 'Sonlandırma istendi', arka=ALT, sure=20)
+        hucre(self.c, 272, 224, '       ', sure=20)
         self.denetle('Durdur', GOREV, 'Görev yöneticisi')
         self.c.vurus('f4', 'alt')
-        hucre(self.c, 104, 84, 'Terminal 3', arka=ODAK)
+        hucre(self.c, *baslik(3), 'Terminal 3', arka=ODAK)
         self.kapat('Görev yöneticisi')
 
 
@@ -157,7 +170,8 @@ def arm(w, dosyalar, cpu):
 def calistir(w):
     gop = []
     with konuk(w/'gop', kip=BOY, oturum_ac=seri) as (s, _):
-        tur(s, BOY, gop)
+        with patch.object(masa108, 'Masa', Masa139):
+            tur(s, BOY, gop)
     assert len(gop) == 39
     veri = {'bin': {'renk.png': desen()}, 'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'}}
     for kaynak, ad in [('masaustu', 'masaustu.elf'), ('dalga43_gorev_yuku', 'yuk.elf')]:
