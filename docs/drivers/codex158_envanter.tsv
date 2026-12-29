@@ -50,6 +50,7 @@ test/modulhiz130/kapi.py	47	?	aday	p[f\"m{i}\"] = p[f\"m{i}\"].replace(f\"ver {i
 test/modulhiz130/kapi.py	95	?	aday	p[\"m0\"] = p[\"m0\"].replace(\"ver 0\", \"ver doğru\")	?	?	?	?	?	Ölçüm anında üretilen modül grafiği
 test/olcum/c_son.py	112	?	aday	yol.write_text(metin.replace(eski, ara + eski), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 test/olcum/c_son.py	117	?	aday	yol.write_text(metin.replace(SON_KOL, SON_KOL + \"            _=>{}\\n\"), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+test/tahliye_dongu_harness.sh	130	?	aday	for k in $(sed -n 's/.*kip == \"\\([a-zA-Z_]*\\)\".*/\\1/p' test/tahliye/birikme.kem); do	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 test/tani136/sabotaj.py	18	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	Donus bitmedi. Sonuna nokta koyun.	1	elle	dışarıda	evet	-
 test/tani136/sabotaj.py	19	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	Dönüş çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok uzun. Kısaltın.	1	elle	dışarıda	evet	-
 test/tani136/sabotaj.py	20	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	Dönüş deyimi bitmedi.	1	elle	dışarıda	evet	-
