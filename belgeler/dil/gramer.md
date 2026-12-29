@@ -54,9 +54,8 @@ Parametresiz bildirim `işlev f()`, tek parametreli bildirim
 virgül girer. Son virgül isteğe bağlıdır. Örneğin `çeşit C { A, B }`
 ve `çeşit C { A, B, }` aynı iki varyantı bildirir.
 
-Bugünkü ayrıştırıcı `işlev f<>()` ve `çeşit C { A B }` yazımlarını da
-kabul eder. Bu iki yazım yukarıdaki dilbilgisinin dışındadır.
-[Ret denetimi bekleniyor](KEMGU_Dil_Tanimi_1.0.md#bekleyen-kurallar).
+Ayrıştırıcı `işlev f<>()` için [P024](KEMGU_Dil_Tanimi_1.0.md#tip-parametre-listesi),
+`çeşit C { A B }` için [P353](KEMGU_Dil_Tanimi_1.0.md#varyant-virgulu) verir.
 
 ## Blok ve desen
 
@@ -94,8 +93,8 @@ Desenin başındaki `_` tek başına jokerdir, yük veya alan almaz.
 
 Desende `::` ile süren yol bir adla başlar. `hiç` bir anahtar sözcüktür.
 Seçimlik için `hiç`, çeşidin varyantı için `C::V` yazılır.
-`hiç::V` dilbilgisine uymaz. Bugünkü ayrıştırıcı bu yazımı tip
-denetimine bırakır. Ayrıştırma sırasında ret bekleniyor.
+`hiç`, `değer`, `tamam` veya `hata` ile başlayan `hiç::V` gibi
+yollar ayrıştırma sırasında [P212](KEMGU_Dil_Tanimi_1.0.md#kurucu-yolu) alır.
 
 ## İfade
 

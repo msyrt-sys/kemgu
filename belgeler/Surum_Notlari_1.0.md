@@ -38,27 +38,23 @@ Solda eski yazım, sağda aynı örneğin önerilen biçimi var. Her bağlantı 
 - [İç modüller](kitap/06-moduller.md) · T002 `yazdir_tam(K)` → `yazdir_tam(m::K)` · T016 `yazdir_tam(n::f())` → `yazdir_tam(m::n::f())` · T024 `işlev f() -> tam32 { ver 2; }` → `işlev g() -> tam32 { ver 2; }` · T046 `modül a { sabit K: tam32 = 40; }` → `modül b { sabit K: tam32 = 40; }` <!-- Kanıt: `make calistir_kural169` -->
 - [İçe aktarma](kitap/06-moduller.md) · T002 `kullan m;` → `kullan m::{kare};` · T024 `kullan m::{f};` → `kullan m;` · T002 `genel kullan a::{f};` → `genel işlev f() -> tam32 { ver 42; }` · T016 `uygula yok::P` → `uygula m::P` <!-- Kanıt: `make calistir_kural169` -->
 
-### Onaylanan ama henüz uygulanmayan denetimler
+### Uygulanan denetimler
 
-Aşağıdaki değişiklikler [dil tanımında](dil/KEMGU_Dil_Tanimi_1.0.md#bekleyen-kurallar) ayrı tutuluyor. İlk tablodaki sol sütun bugünkü derleyiciden geçiyor. Sağdaki yazımı şimdiden kullanabilirsin. [Tam programlar](../tests/kural171/bekleyen.tsv) için eski ve beklenen çıkışlar ayrı kayıtlı. <!-- Kanıt: `make calistir_surucu_konak` -->
+Soldaki yazım belirtilen tanıyı verir. Sağdaki yazım aynı programda derlenir. [Dil tanımında](dil/KEMGU_Dil_Tanimi_1.0.md) çalışan örnekleri ve [çift başvuruda tanı farkını](dil/KEMGU_Dil_Tanimi_1.0.md#cift-alici) inceleyebilirsin. <!-- Kanıt: `make calistir_surucu_konak` -->
 
-| Önce | Sonra | Neden |
-|---|---|---|
-| `n = n + 1; ver n;` | `ver n + 1;` | Kapanışın değerle yakaladığı sayıyı değiştirmeden sonucu döndür. |
-| `eşleş n { 1 => {} }` | `eşleş n { 1 => {} _ => {} }` | Diğer tamsayılarda ne yapılacağını da göster. |
-| `A => {}` | `1 => {}` | `A` sabiti 1 ise değeriyle sına. Bugün ad yazıldığında başka sayılar da bu kola girer. |
-| `yaz(&değişken x, &değişken x)` | `yaz(&değişken x, &değişken y)` | İki ayrı değişken ver. |
-| `yaz(&değişken k.a, &değişken k.a)` | `yaz(&değişken k.a, &değişken k.b)` | Aynı yapının ayrı alanlarını kullanabilirsin. Başvuru dizisinde `yaz(d[i], d[j])` gibi değişken indisli çağrılar da serbest kalacak. |
-| `işlev f<>()` | `işlev f()` | Tip parametresi yoksa ayraçları kaldır. |
-| `çeşit C { A B }` | `çeşit C { A, B }` | Varyantların arasına virgül koy. |
-
-Şu üç örnek bugün de reddediliyor. Değişiklik tanının içeriğinde veya verildiği aşamada. <!-- Kanıt: `make calistir_surucu_konak` -->
-
-| Önce | Sonra | Beklenen tanı |
-|---|---|---|
-| `kullan(paket.r);` | `kullan(paket.r); imha(paket);` | L001, tüketilmeyen yapının adı olan `paket`i belirtecek. |
-| `hiç::V` | `C::V` | Çeşit adı yerine `hiç` yazmak ayrıştırma sırasında reddedilecek. Bugün örnek T001 alıyor. |
-| `rr.oku::<tam32>(1)` | `(*rr).oku::<tam32>(1)` | `rr: &&S` için açık tipli çağrıda da T044 yerine T007 bekleniyor. |
+<table> <!-- Kanıt: `make calistir_surucu_konak` -->
+<tr><th>Önce</th><th>Sonra</th><th>Tanı</th><th>Gerekçe</th></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
+<tr><td><code>n = n + 1; ver n;</code></td><td><code>ver n + 1;</code></td><td>T022</td><td>Kapanışta yakalanan bağa atama yapmadan yeni değeri döndür.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
+<tr><td><code>eşleş n { 1 =&gt; {} }</code></td><td><code>eşleş n { 1 =&gt; {} _ =&gt; {} }</code></td><td>M001</td><td>Kalan tamsayıları da karşıla. Değeri kullanacaksan _ yerine ad ver.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
+<tr><td><code>A =&gt; {}</code></td><td><code>1 =&gt; {}</code></td><td>T024</td><td>A sabiti 1 ise desene değerini yaz.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
+<tr><td><code>yaz(&amp;değişken x, &amp;değişken x)</code></td><td><code>yaz(&amp;değişken x, &amp;değişken y)</code></td><td>T054</td><td>Aynı değişkeni iki kez vermek yerine ayrı değişkenler kullan.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
+<tr><td><code>yaz(&amp;değişken k.a, &amp;değişken k.a)</code></td><td><code>yaz(&amp;değişken k.a, &amp;değişken k.b)</code></td><td>T054</td><td>Aynı yapının ayrı alanlarını kullanabilirsin.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
+<tr><td><code>işlev f&lt;&gt;()</code></td><td><code>işlev f()</code></td><td>P024</td><td>Tip parametresi yoksa ayraçları kaldır.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
+<tr><td><code>çeşit C { A B }</code></td><td><code>çeşit C { A, B }</code></td><td>P353</td><td>Varyantları virgülle ayır.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
+<tr><td><code>kullan(paket.r);</code></td><td><code>kullan(paket.r); imha(paket);</code></td><td>L001</td><td>İleti, alanı kullandıktan sonra tüketmen gereken yapının adını da verir.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
+<tr><td><code>hiç::V</code></td><td><code>C::V</code></td><td>P212</td><td>Ayrıştırıcı yerleşik kurucudan sonra :: kabul etmez. Çeşidin adını yaz.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
+<tr><td><code>rr.oku::&lt;tam32&gt;(1)</code></td><td><code>(*rr).oku::&lt;tam32&gt;(1)</code></td><td>T044</td><td>Çift başvuruda önce bir kat aç. Yalın çağrıda aynı hata T007 verir.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
+</table> <!-- Kanıt: `make calistir_surucu_konak` -->
 
 ### Düzelen sonuçlar
 

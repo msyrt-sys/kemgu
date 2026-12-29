@@ -30,8 +30,8 @@ def oku(metin):
         capa, kimlik, _ = baslik.groups()
         if kimlik in kurallar or capa != kimlik.lower():
             raise ValueError(f"{kimlik} yinelenmiş veya çapayla uyuşmuyor")
-        # Sonraki kuralın veya bölümün örneklerini bu kurala yazma.
-        parca = re.split(r'^## |^<a id=', metin[baslik.end():], maxsplit=1, flags=re.M)[0]
+        # Kural içindeki çapalı alt başlıkların örnekleri de aynı DT'ye aittir.
+        parca = re.split(r'^## |^<a id="dt-', metin[baslik.end():], maxsplit=1, flags=re.M)[0]
         if not parca.partition("<!--")[0].strip():
             raise ValueError(f"{kimlik} kural metni yok")
         ornekler = kurallar[kimlik] = []
