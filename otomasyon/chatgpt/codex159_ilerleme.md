@@ -21,3 +21,11 @@ yalnız bölüm kapıları koşuldu.
 
 3. [Bulgular](../../docs/drivers/codex159_bulgular.md) · Aynı kapıda
    80 ilk ve 4 artık tanı iki sürümde eşit. Seçici tam takımı seçti.
+
+4. C153-001 · Her belgenin çözümlenen modül yolları son tanı koşusunda
+   yenilenir. Sunucu açık tamponu okur, kapanışta diske döner. Kayıt ve
+   dosya değişim bildirimlerini işler. Hızlı ikiliyle LSP kâhini 58/58,
+   eski oturumlar 4/4, yeni oturumlar 5/5 geçti. Kapalı ve açık ara
+   modül, eski bağı kaldırma, döngü, silme ve diskte olmayan komşu,
+   arka arkaya 50 değişiklik, 30 açık belgede 500 değişiklik denendi.
+   İlgisiz 28 belgeye yayın gelmedi. Seçici tam takımı seçti.

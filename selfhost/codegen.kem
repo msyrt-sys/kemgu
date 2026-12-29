@@ -167,8 +167,13 @@ yapı HamAgac {
     t_uz: Dizi<tam32>;
     ith: Ith;
 }
+// Yalnız dil sunucusunda dolu. Her tanı koşusunun iz listesi kendine ait;
+// alt modüller aynı açık metinleri ve aynı listeyi görür.
+yapı LsKaynak { yol: Dizi<metin>; ic: Dizi<metin>; iz: Dizi<metin>; }
+işlev ls_bos() -> LsKaynak { ver LsKaynak { yol: [], ic: [], iz: [] }; }
 // Ömür bir denetimle sınırlı. Yıldızlı ön okuma, gövde ve tanı geçişleri aynı dizini kullanır.
 yapı Arsiv {
+    acik: LsKaynak;
     yol: Dizi<metin>; ad: Dizi<metin>; ic: Dizi<metin>; agac: Dizi<HamAgac>; x: Dzn;
     yildiz: Dizi<Dizi<metin>>;
     imza: Dizi<Ayr>; sira: Dizi<tam32>; yalın: mantıksal;
@@ -5181,7 +5186,7 @@ işlev kullan_adlari(mp: &değişken Ayr, c: tam32, mdiz: metin) -> Dizi<metin> 
                     eğer (metin_esit(hdos, "") == yanlış) ve (ay_metin_listede(mp.glob_iz, yol_norm(hdos)) == yanlış) {
                         değişken ai: tam32 = arsiv_bul(&değişken mp.arsiv, modul_anahtari(yol), hdos);
                         eğer ai >= 0 { hic = dizi_al(mp.arsiv.ic, ai); }
-                        değilse { hic = kaynak_oku(hdos); }
+                        değilse { hic = ls_kaynak_oku(mp.arsiv.acik, hdos); }
                     }
                 }
                 eğer metin_esit(hic, "") == yanlış {
@@ -39025,7 +39030,9 @@ işlev ithal_coz(p: &değişken Ayr, yollar: Dizi<metin>, kim: metin, onek: meti
                 değişken diz: metin = "";
                 eğer metin_uzunluk(dizin) > 0 {
                     dos = metin_birlestir(metin_birlestir(dizin, "/"), rel);
-                    eğer dosya_var_mi(dos) { ad = yol_ekle(onek, y); } değilse { dos = ""; }
+                    eğer dosya_var_mi(dos) veya ((dizi_boyut(p.arsiv.acik.yol) > 0)
+                      ve ay_metin_listede(p.arsiv.acik.yol, yol_norm(dos))) { ad = yol_ekle(onek, y); }
+                    değilse { dos = ""; }
                 }
                 eğer metin_uzunluk(dos) == 0 { dos = modul_dosya("", rel); }
                 eğer metin_uzunluk(dos) == 0 {
@@ -39036,6 +39043,12 @@ işlev ithal_coz(p: &değişken Ayr, yollar: Dizi<metin>, kim: metin, onek: meti
                     değişken nd: metin = yol_norm(dos);
                     değişken k: tam32 = dz_ilk(&değişken p.kn_x, p.kn_dos, nd);
                     eğer k >= 0 { ad = dizi_al(p.kn_ad, k); } değilse { dizi_ekle(p.kn_dos, nd); dizi_ekle(p.kn_ad, ad); }
+                }
+                // Silinmiş komşu tekrar açıldığında da tüketiciyi bul.
+                eğer dizi_boyut(p.arsiv.acik.yol) > 0 {
+                    değişken hedef: metin = dos;
+                    eğer metin_uzunluk(hedef) == 0 { hedef = metin_agac_birlestir([dizin, "/", rel]); }
+                    dizi_ekle(p.arsiv.acik.iz, yol_norm(hedef));
                 }
                 dizi_ekle(r.yaz, y); dizi_ekle(r.ad, ad); dizi_ekle(r.dos, dos); dizi_ekle(r.diz, diz);
                 eğer metin_esit(ad, y) == yanlış {
@@ -39210,7 +39223,7 @@ işlev ithal_tek(p: &değişken Ayr, yer: Dizi<metin>, yol: metin, dizin: metin,
         değişken k: tam32 = dz_ilk(&değişken p.yz_x, p.yz_yol, y);
         eğer k < 0 { dizi_ekle(p.yz_yol, y); dizi_ekle(p.yz_dos, dos); }
         değilse eğer metin_esit(yol_norm(dizi_al(p.yz_dos, k)), yol_norm(dos)) == yanlış {
-            eğer (metin_esit(kaynak_oku(dizi_al(p.yz_dos, k)), kaynak_oku(dos)) == yanlış) ve (arayuz_var_mi(p, yol) == yanlış) { ver 0 - 3; }
+            eğer (metin_esit(ls_kaynak_oku(p.arsiv.acik, dizi_al(p.yz_dos, k)), ls_kaynak_oku(p.arsiv.acik, dos)) == yanlış) ve (arayuz_var_mi(p, yol) == yanlış) { ver 0 - 3; }
         }
     }
     ver modul_yukle(p, yol, dos, dizi_al(yer, 1), dizin, kok);
@@ -39599,7 +39612,7 @@ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, dosya: metin, diz: meti
     eğer metin_esit(mdos, "") == yanlış {
         değişken ai: tam32 = arsiv_bul(&değişken p.arsiv, mky, mdos);
         eğer ai >= 0 { ic = dizi_al(p.arsiv.ic, ai); }
-        değilse { ic = kaynak_oku(mdos); }
+        değilse { ic = ls_kaynak_oku(p.arsiv.acik, mdos); }
         eğer p.alt_modul == 0 {
             değişken nd: metin = yol_norm(mdos);
             eğer dz_ilk(&değişken p.kn_x, p.kn_dos, nd) < 0 { dizi_ekle(p.kn_dos, nd); dizi_ekle(p.kn_ad, modul_yol); }
@@ -41085,7 +41098,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         gh_sonuc: SonArama { ad: "", yer: 0 - 2 },
         cch_sonuc: SonArama { ad: "", yer: 0 - 2 },
         hazir: yanlış, dogrudan: 0,
-        arsiv: Arsiv { yol: [], ad: [], ic: [], agac: [], yildiz: [], imza: [], sira: [], yalın: doğru, x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost } },
+        arsiv: Arsiv { acik: ls_bos(), yol: [], ad: [], ic: [], agac: [], yildiz: [], imza: [], sira: [], yalın: doğru, x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost } },
         lin_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
         lin_anahtar: [],
         pg_parca: [],
@@ -41893,14 +41906,28 @@ işlev ls_dosya(uri: metin) -> metin {
     eğer kb(o, 2) == 58 { bas = 1; }   // /C:/…
     ver metin_baytlardan(o, bas, dizi_boyut(o) - bas);
 }
-işlev ls_ayr(icerik: metin, uri: metin, denetim: mantıksal) -> Ayr {
+işlev ls_kaynak_oku(acik: LsKaynak, dos: metin) -> metin {
+    eğer dizi_boyut(acik.yol) > 0 {
+        değişken hedef: metin = yol_norm(dos);
+        değişken i: tam32 = 0;
+        iken i < dizi_boyut(acik.yol) {
+            eğer metin_esit(dizi_al(acik.yol, i), hedef) { ver dizi_al(acik.ic, i); }
+            i = i + 1;
+        }
+    }
+    ver kaynak_oku(dos);
+}
+işlev ls_ayr(icerik: metin, uri: metin, acik: LsKaynak) -> Ayr {
     değişken p: Ayr = ayr_olustur(icerik);
     p.giris_dizin = dizin_al(ls_dosya(uri));   // `kullan` arama yolu
     p.giris_dos = yol_norm(ls_dosya(uri));
     p.hedef_mim = konak_mimari();
     p.hedef_triple = konak_triple();
     lex_et(&değişken p);
-    eğer denetim { birim_yollari(&değişken p); }   // öteki istekler belirteçleri belgedeki yerleriyle okur
+    eğer dizi_boyut(acik.yol) > 0 {   // öteki istekler belirteçleri belgedeki yerleriyle okur
+        p.arsiv.acik = acik;
+        birim_yollari(&değişken p);
+    }
     p.ckok = parse_program(&değişken p);
     ver p;
 }
@@ -41999,9 +42026,9 @@ işlev ls_kimlik(y: &değişken LsY, j: &değişken LsJ, kok: tam32) -> tam32 {
     eğer lj_tur(j, id) == 3 { ver ls_dize(y, dizi_al(j.s, id)); }
     ver ls_yaz(y, "null");
 }
-işlev ls_tanilar(uri: metin, icerik: metin) -> tam32 {
+işlev ls_tanilar(uri: metin, icerik: metin, acik: LsKaynak) -> tam32 {
     değişken y: LsY = LsY { b: [] };
-    değişken p: Ayr = ls_ayr(icerik, uri, doğru);
+    değişken p: Ayr = ls_ayr(icerik, uri, acik);
     değişken d: LsB = ls_belge(icerik);
     değişken kod: Dizi<metin> = p.ph_kod;
     değişken sat: Dizi<tam32> = p.ph_sat;
@@ -42049,8 +42076,11 @@ işlev ls_tanilar(uri: metin, icerik: metin) -> tam32 {
     ls_yaz(&değişken y, "]}}");
     ver ls_gonder(&değişken y);
 }
-işlev ls_baslat(y: &değişken LsY) -> tam32 {
-    ls_yaz(y, ",'result':{'capabilities':{'textDocumentSync':2,'hoverProvider':true,'definitionProvider':true,");
+işlev ls_baslat(y: &değişken LsY, kayit: mantıksal) -> tam32 {
+    ls_yaz(y, ",'result':{'capabilities':{'textDocumentSync':");
+    eğer kayit { ls_yaz(y, "{'openClose':true,'change':2,'save':{'includeText':true}}"); }
+    değilse { ls_yaz(y, "2"); }
+    ls_yaz(y, ",'hoverProvider':true,'definitionProvider':true,");
     ls_yaz(y, "'completionProvider':{'triggerCharacters':['.']},'documentSymbolProvider':true,'referencesProvider':true,");
     ls_yaz(y, "'renameProvider':true,'workspaceSymbolProvider':true,'semanticTokensProvider':{'legend':{");
     // Tanılar `publishDiagnostics` ile gider; çekme (`textDocument/diagnostic`) yok, ilan da edilmez.
@@ -42216,7 +42246,7 @@ işlev ls_eslesir(ad: metin, sorgu: metin) -> mantıksal {
 }
 işlev ls_calisma_sembolleri(y: &değişken LsY, sorgu: metin, uri: metin, icerik: metin, say0: tam32) -> tam32 {
     değişken say: tam32 = say0;
-    değişken p: Ayr = ls_ayr(icerik, uri, yanlış);
+    değişken p: Ayr = ls_ayr(icerik, uri, ls_bos());
     değişken d: LsB = ls_belge(icerik);
     değişken s: LsS = ls_semboller(&değişken p);
     değişken i: tam32 = 0;
@@ -42246,7 +42276,7 @@ işlev ls_red(y: &değişken LsY, m: metin) -> tam32 {
 }
 // Konumlu istekler: hover · definition · references · rename.
 işlev ls_konumlu(y: &değişken LsY, j: &değişken LsJ, prm: tam32, istek: metin, uri: metin, icerik: metin) -> tam32 {
-    değişken p: Ayr = ls_ayr(icerik, uri, yanlış);
+    değişken p: Ayr = ls_ayr(icerik, uri, ls_bos());
     değişken d: LsB = ls_belge(icerik);
     değişken s: LsS = ls_semboller(&değişken p);
     değişken l: Dizi<tam32> = [];
@@ -42381,17 +42411,36 @@ işlev ls_hata(j: &değişken LsJ, kok: tam32, kod: tam64, m: metin) -> tam32 {
     ver ls_gonder(&değişken y);
 }
 işlev ls_belge_bildirimi_mi(y: metin) -> mantıksal {
-    ver metin_esit(y, "textDocument/didOpen") veya metin_esit(y, "textDocument/didChange") veya metin_esit(y, "textDocument/didClose");
+    ver metin_esit(y, "textDocument/didOpen") veya metin_esit(y, "textDocument/didChange") veya metin_esit(y, "textDocument/didClose")
+      veya metin_esit(y, "textDocument/didSave");
 }
 işlev ls_belge_istegi_mi(y: metin) -> mantıksal {
     ver metin_esit(y, "textDocument/hover") veya metin_esit(y, "textDocument/definition") veya metin_esit(y, "textDocument/references")
       veya metin_esit(y, "textDocument/rename") veya metin_esit(y, "textDocument/completion")
       veya metin_esit(y, "textDocument/semanticTokens/full") veya metin_esit(y, "textDocument/documentSymbol");
 }
+// Her kökün son çözümlemesinde doğrudan ve dolaylı yollar zaten toplandı.
+// Bir belgeyi en çok bir defa yayımla; çevrimde de özyineleme gerekmez.
+yapı LsIz { yol: Dizi<metin>; bag: Dizi<Dizi<metin>>; }
+işlev ls_incele(iz: LsIz, ur: Dizi<metin>, ic: Dizi<metin>, i: tam32) -> tam32 {
+    değişken bag: Dizi<metin> = [];
+    dizi_yaz(iz.bag, i, bag);
+    ver ls_tanilar(dizi_al(ur, i), dizi_al(ic, i), LsKaynak { yol: iz.yol, ic: ic, iz: bag });
+}
+işlev ls_tuketiciler(iz: LsIz, ur: Dizi<metin>, ic: Dizi<metin>, yol: metin) -> tam32 {
+    eğer metin_uzunluk(yol) == 0 { ver 0; }
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(ur) {
+        eğer (metin_uzunluk(dizi_al(ur, i)) > 0) ve (metin_esit(dizi_al(iz.yol, i), yol) == yanlış)
+          ve ay_metin_listede(dizi_al(iz.bag, i), yol) { ls_incele(iz, ur, ic, i); }
+        i = i + 1;
+    }
+    ver 0;
+}
 // Tek ileti. Dönüş: 0 sürer · 1 kapanıştan sonra `exit` · 2 kapanışsız `exit`. `du` yuva dolu mu, `ur`/`ic` belge adı ve metni.
 // [D-1063] C98-012…014: `ev[0]` oturum evresi: 0 başlatılmadı · 1 açık · 2 `shutdown` alındı. Kimlikli her istek yanıt alır
 // (yanıtsız istekte istemci bekler); kimliksiz iletiye yanıt verilmez.
-işlev ls_isle(govde: metin, ev: Dizi<tam32>, du: Dizi<tam32>, ur: Dizi<metin>, ic: Dizi<metin>) -> tam32 {
+işlev ls_isle(govde: metin, ev: Dizi<tam32>, du: Dizi<tam32>, ur: Dizi<metin>, ic: Dizi<metin>, iz: LsIz) -> tam32 {
     değişken j: LsJ = LsJ { b: metin_baytlari(govde), i: 1, hm: "", tur: [], ad: [], s: [], n: [], ilk: [], son: [] };
     değişken kok: tam32 = lj_deger(&değişken j);
     eğer kok < 0 { yazdir_hata(metin_birlestir("LSP: json parse hatasi: ", j.hm)); ver 0; }
@@ -42403,12 +42452,31 @@ işlev ls_isle(govde: metin, ev: Dizi<tam32>, du: Dizi<tam32>, ur: Dizi<metin>, 
     değişken evre: tam32 = dizi_al(ev, 0);
     eğer metin_esit(yontem, "exit") { eğer evre == 2 { ver 1; } ver 2; }
     değişken kimlikli: mantıksal = lj_alan(&değişken j, kok, "id") >= 0;
+    eğer (evre == 1) ve (kimlikli == yanlış) ve metin_esit(yontem, "workspace/didChangeWatchedFiles") {
+        değişken olaylar: tam32 = lj_alan(&değişken j, prm, "changes");
+        eğer lj_tur(&değişken j, olaylar) != 2 { ver 0; }
+        değişken olay: tam32 = dizi_al(j.ilk, olaylar);
+        iken olay >= 0 {
+            değişken adres: metin = lj_metin(&değişken j, lj_alan(&değişken j, olay, "uri"));
+            ls_tuketiciler(iz, ur, ic, yol_norm(ls_dosya(adres)));
+            olay = dizi_al(j.son, olay);
+        }
+        ver 0;
+    }
     eğer (kimlikli == yanlış) ve ((evre != 1) veya (ls_belge_bildirimi_mi(yontem) == yanlış)) { ver 0; }
     eğer evre == 2 { ver ls_hata(&değişken j, kok, -32600, "sunucu kapatildi, yalniz 'exit' beklenir"); }
     eğer (evre == 0) ve (metin_esit(yontem, "initialize") == yanlış) { ver ls_hata(&değişken j, kok, -32002, "sunucu baslatilmadi, once 'initialize' gonderin"); }
     eğer metin_esit(yontem, "initialize") veya metin_esit(yontem, "shutdown") {
         ls_kimlik(&değişken y, &değişken j, kok);
-        eğer metin_esit(yontem, "initialize") { dizi_yaz(ev, 0, 1); ls_baslat(&değişken y); ver ls_gonder(&değişken y); }
+        eğer metin_esit(yontem, "initialize") {
+            dizi_yaz(ev, 0, 1);
+            değişken yetenek: tam32 = lj_alan(&değişken j, prm, "capabilities");
+            değişken belge: tam32 = lj_alan(&değişken j, yetenek, "textDocument");
+            değişken esleme: tam32 = lj_alan(&değişken j, belge, "synchronization");
+            değişken kayit: tam32 = lj_alan(&değişken j, esleme, "didSave");
+            ls_baslat(&değişken y, (lj_tur(&değişken j, kayit) == 6) ve (dizi_al(j.n, kayit) == 1));
+            ver ls_gonder(&değişken y);
+        }
         dizi_yaz(ev, 0, 2);
         ls_yaz(&değişken y, ",'result':null}");
         ver ls_gonder(&değişken y);
@@ -42438,6 +42506,7 @@ işlev ls_isle(govde: metin, ev: Dizi<tam32>, du: Dizi<tam32>, ur: Dizi<metin>, 
         ver ls_hata(&değişken j, kok, -32602, "params.textDocument.uri gerekli");
     }
     değişken uri: metin = lj_metin(&değişken j, un);
+    değişken yol: metin = yol_norm(ls_dosya(uri));
     değişken yuva: tam32 = 0 - 1;
     değişken bosu: tam32 = 0 - 1;
     iken i < dizi_boyut(du) {
@@ -42451,12 +42520,22 @@ işlev ls_isle(govde: metin, ev: Dizi<tam32>, du: Dizi<tam32>, ur: Dizi<metin>, 
         eğer lj_tur(&değişken j, tn) != 3 { ver 0; }
         yeni = metin_birlestir("+", lj_metin(&değişken j, tn));
         eğer yuva < 0 {
-            eğer bosu < 0 { bosu = dizi_boyut(du); dizi_ekle(du, 0); dizi_ekle(ur, ""); dizi_ekle(ic, ""); }
+            eğer bosu < 0 {
+                bosu = dizi_boyut(du);
+                dizi_ekle(du, 0); dizi_ekle(ur, ""); dizi_ekle(ic, "");
+                dizi_ekle(iz.yol, ""); dizi_ekle(iz.bag, []);
+            }
             yuva = bosu;
             dizi_yaz(du, yuva, 1);
-            dizi_yaz(ur, yuva, uri);
+            dizi_yaz(ur, yuva, uri); dizi_yaz(iz.yol, yuva, yol);
             dizi_yaz(ic, yuva, "");
         }
+    }
+    eğer metin_esit(istek, "didSave") {
+        eğer yuva < 0 { ver ls_tuketiciler(iz, ur, ic, yol); }
+        değişken met: tam32 = lj_alan(&değişken j, prm, "text");
+        eğer lj_tur(&değişken j, met) == 3 { yeni = metin_birlestir("+", lj_metin(&değişken j, met)); }
+        değilse { yeni = metin_birlestir("+", dizi_al(ic, yuva)); }
     }
     eğer yuva < 0 {
         eğer ls_belge_bildirimi_mi(yontem) { ver 0; }
@@ -42466,14 +42545,17 @@ işlev ls_isle(govde: metin, ev: Dizi<tam32>, du: Dizi<tam32>, ur: Dizi<metin>, 
     eğer metin_baslar(yeni, "+") {
         değişken icerik: metin = metin_kes(yeni, 1, metin_uzunluk(yeni) - 1);
         dizi_yaz(ic, yuva, icerik);
-        ver ls_tanilar(uri, icerik);
+        ls_incele(iz, ur, ic, yuva);
+        ver ls_tuketiciler(iz, ur, ic, yol);
     }
     eğer metin_esit(istek, "didClose") {
         dizi_yaz(ur, yuva, ""); dizi_yaz(ic, yuva, ""); dizi_yaz(du, yuva, 0);
+        dizi_yaz(iz.yol, yuva, ""); dizi_yaz(iz.bag, yuva, []);
         ls_yaz(&değişken y, "{'jsonrpc':'2.0','method':'textDocument/publishDiagnostics','params':{'uri':");
         ls_dize(&değişken y, uri);
         ls_yaz(&değişken y, ",'diagnostics':[]}}");
-        ver ls_gonder(&değişken y);
+        ls_gonder(&değişken y);
+        ver ls_tuketiciler(iz, ur, ic, yol);
     }
     eğer ls_belge_bildirimi_mi(yontem) { ver 0; }   // değişikliği olmayan `didChange`
     değişken metni: metin = dizi_al(ic, yuva);
@@ -42482,7 +42564,7 @@ işlev ls_isle(govde: metin, ev: Dizi<tam32>, du: Dizi<tam32>, ur: Dizi<metin>, 
         ls_konumlu(&değişken y, &değişken j, prm, istek, uri, metni);
         ver ls_gonder(&değişken y);
     }
-    değişken p: Ayr = ls_ayr(metni, uri, yanlış);
+    değişken p: Ayr = ls_ayr(metni, uri, ls_bos());
     değişken d: LsB = ls_belge(metni);
     eğer metin_esit(istek, "completion") {
         değişken s: LsS = ls_semboller(&değişken p);
@@ -42512,10 +42594,11 @@ işlev lsp_calistir() -> tam32 {
     değişken du: Dizi<tam32> = [];
     değişken ur: Dizi<metin> = [];
     değişken ic: Dizi<metin> = [];
-    iken doğru {   // tahliye döngüsü: turlar arasında yalnız ev/du/ur/ic yaşar
+    değişken iz: LsIz = LsIz { yol: [], bag: [] };
+    iken doğru {   // tahliye döngüsü: turlar arasında yalnız ev/du/ur/ic/iz yaşar
         değişken g: metin = ls_oku();
         eğer metin_baslar(g, "+") == yanlış { ver 0; }
-        değişken r: tam32 = ls_isle(g, ev, du, ur, ic);
+        değişken r: tam32 = ls_isle(g, ev, du, ur, ic, iz);
         eğer r == 1 { ver 0; }
         eğer r == 2 { ver 1; }   // `shutdown`suz `exit`
     }
