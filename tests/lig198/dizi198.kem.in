@@ -1,0 +1,10 @@
+işlev dizi198(x: Dizi<tam32>, y: Dizi<tam32>, hedef: tam32) -> Dizi<tam32> {
+    değişken a = eslem_sil_anahtar(x, hedef);
+    değişken b = eslem_sil_deger(x, y, hedef);
+    değişken z = karma_dizi_tam(x);
+    değişken k = say_tam(x, |t: tam32| t > 5);
+    değişken d: Dizi<tam32> = [z, k, dizi_boyut(a), dizi_boyut(b)];
+    için v: a { dizi_ekle(d,v); }
+    için v: b { dizi_ekle(d,v); }
+    ver d;
+}

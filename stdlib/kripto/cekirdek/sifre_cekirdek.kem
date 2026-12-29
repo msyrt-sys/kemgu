@@ -188,8 +188,19 @@ genel işlev poly1305_r_clamp(r: Dizi<sabitsüre<dtam8>>) -> tam32 {
 
 genel işlev sifre_sifir32(n: tam32) -> Dizi<sabitsüre<dtam32>> {
     değişken d: Dizi<sabitsüre<dtam32>> =dizi_olustur(n);
-    değişken i: tam32=0;
-    iken i<n { dizi_ekle(d,sabitsüre_olustur(0 olarak dtam32)); i=i+1; }
+    değişken i = n;
+    değişken sifir = sabitsüre_olustur(0 olarak dtam32);
+    iken i >= 4 {
+        dizi_ekle(d, sifir);
+        dizi_ekle(d, sifir);
+        dizi_ekle(d, sifir);
+        dizi_ekle(d, sifir);
+        i = i - 4;
+    }
+    iken i > 0 {
+        dizi_ekle(d, sifir);
+        i = i - 1;
+    }
     ver d;
 }
 
@@ -446,7 +457,15 @@ genel işlev sifre_sozcuk_sinir(d: Dizi<sabitsüre<dtam32>>, n: tam32) -> mantı
 genel işlev sifre_baytlara(d: Dizi<sabitsüre<dtam32>>, n: tam32) -> Dizi<sabitsüre<dtam8>> {
     değişken b: Dizi<sabitsüre<dtam8>> =dizi_olustur(n*4);
     değişken i: tam32=0;
-    iken i<n*4 { dizi_ekle(b,sifre_bayt(d,i)); i=i+1; }
+    // Eski tam32 boy hesabını koru. Her sözcüğü yalnız bir kez oku.
+    iken i<n*4 {
+        değişken x = d[i/4];
+        dizi_ekle(b,x olarak sabitsüre<dtam8>);
+        dizi_ekle(b,(x>>8) olarak sabitsüre<dtam8>);
+        dizi_ekle(b,(x>>16) olarak sabitsüre<dtam8>);
+        dizi_ekle(b,(x>>24) olarak sabitsüre<dtam8>);
+        i=i+4;
+    }
     ver b;
 }
 

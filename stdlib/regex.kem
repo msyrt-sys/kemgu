@@ -574,7 +574,33 @@ genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
         cr_alt: [], cr_ust: [], cls_bas: [], cls_adet: [], cls_ters: [],
         grup_say: 0
     };
+    // ASCII harf ve rakam dizisi yalnız Kar komutları üretir. Başka bir
+    // baytta tam ayrıştırıcı bütün deseni (UTF-8 ve hata sırası dahil) okur.
+    değişken n = dizi_boyut(a.desen);
     değişken i: tam32 = 0;
+    değişken yalın = doğru;
+    iken i < n ve yalın {
+        değişken c = a.desen[i] olarak tam32;
+        eğer değil ((c >= 48 ve c <= 57) veya (c >= 65 ve c <= 90) veya (c >= 97 ve c <= 122)) { yalın = yanlış; }
+        i = i + 1;
+    }
+    eğer yalın ve n > 0 {
+        eğer n > RX_KOMUT_AZAMI { ver hata("desen cok buyuk"); }
+        değişken op: Dizi<tam32> = dizi_olustur(n + 1);
+        değişken x: Dizi<tam32> = dizi_olustur(n + 1);
+        değişken y: Dizi<tam32> = dizi_olustur(n + 1);
+        için b: a.desen {
+            dizi_ekle(op, 0);
+            dizi_ekle(x, b olarak tam32);
+            dizi_ekle(y, 0);
+        }
+        dizi_ekle(op, 4);
+        dizi_ekle(x, 0);
+        dizi_ekle(y, 0);
+        ver tamam(Regex { op: op, a: x, b: y, cr_alt: [], cr_ust: [],
+            cls_bas: [], cls_adet: [], cls_ters: [], grup_say: 0 });
+    }
+    i = 0;
     iken i < dizi_boyut(a.desen) {
         değişken u: tam32 = rx_cp_uzunluk(a.desen, i);
         eğer u == 1 ve rx_bayt(a.desen, i) > 127 { ver hata("desen gecerli UTF-8 degil"); }
@@ -677,7 +703,10 @@ işlev rx_gecis(r: &değişken Regex, t: &değişken RxTampon) {
         değilse { boy = 1; }
     }
     değişken i = 0;
-    iken i < 128 { dizi_ekle(t.gecis, 0); i = i + 1; }
+    // Boyu sabit olan geçiş tablosunu ara büyüme olmadan kur.
+    değişken tablo: Dizi<tam64> = dizi_olustur(128);
+    iken i < 128 { dizi_ekle(tablo, 0); i = i + 1; }
+    t.gecis = tablo;
     değişken maske: tam64 = 1;
     i = 0;
     iken i < boy {
@@ -735,20 +764,31 @@ işlev rx_sabit_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8
 }
 
 işlev rx_tampon(r: &değişken Regex, nyuva: tam32) -> RxTampon {
-    değişken damga: Dizi<tam32> = [];
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(r.op) { dizi_ekle(damga, 0); i = i + 1; }
-    değişken yuva: Dizi<tam32> = [];
-    i = 0;
-    iken i < nyuva { dizi_ekle(yuva, 0 - 1); i = i + 1; }
+    // Sabit yolda yalnız geçiş tablosu kullanılır. Pike dizileri
+    // gerekirse ilk yazımdan önce birbirinden bağımsız olarak kurulur.
+    değişken bos: Dizi<tam32> = [];
     değişken t = RxTampon {
         gecis: [], kabul: 0, sabit_boy: 0,
-        damga: damga, nesil: 0,
-        et_pc: [], et_bas: [], et_y: [], et_say: 0,
-        so_pc: [], so_bas: [], so_y: [], so_say: 0,
-        yigin: [], yuva: yuva, es_bas: 0 - 1, es_son: 0 - 1
+        damga: bos, nesil: 0,
+        et_pc: bos, et_bas: bos, et_y: bos, et_say: 0,
+        so_pc: bos, so_bas: bos, so_y: bos, so_say: 0,
+        yigin: bos, yuva: bos, es_bas: 0 - 1, es_son: 0 - 1
     };
     rx_gecis(r, &değişken t);
+    eğer t.sabit_boy > 0 { ver t; }
+    değişken i = 0;
+    iken i < dizi_boyut(r.op) { dizi_ekle(bos, 0); i = i + 1; }
+    değişken yuva: Dizi<tam32> = dizi_olustur(nyuva);
+    i = 0;
+    iken i < nyuva { dizi_ekle(yuva, 0 - 1); i = i + 1; }
+    t.yuva = yuva;
+    t.et_pc = [];
+    t.et_bas = [];
+    t.et_y = [];
+    t.so_pc = [];
+    t.so_bas = [];
+    t.so_y = [];
+    t.yigin = [];
     ver t;
 }
 
@@ -840,6 +880,21 @@ işlev rx_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8>, ilk
         // Canlı bir kol varken hiçbir bayt atlanamaz. ASCII zorunlu
         // başlangıç UTF-8 devam baytında bulunamaz.
         eğer t.so_say == 0 ve t.es_bas < 0 ve değil capali ve dizi_boyut(t.gecis) > 0 {
+            // Kaydet komutları giriş tüketmez. İlk zorunlu komut
+            // ASCII sabitiyse eşleşme adayı olmayan blokları geç.
+            eğer L - poz >= 64 {
+                değişken pc = 0;
+                iken r.op[pc] == 8 { pc = pc + 1; }
+                eğer r.op[pc] == 0 {
+                    değişken h: vektör<tam8, 16> = vektor_doldur(r.a[pc] olarak tam8);
+                    değişken ara = doğru;
+                    iken ara ve L - poz >= 16 {
+                        değişken v: vektör<tam8, 16> = vektor_yukle(b, poz);
+                        eğer vektor_veya_azalt(vektor_esit(v, h)) { ara = yanlış; }
+                        değilse { poz = poz + 16; }
+                    }
+                }
+            }
             iken poz < L ve (b[poz] < 0 veya t.gecis[b[poz] olarak tam32] == 0) {
                 poz = poz + 1;
             }
@@ -1162,9 +1217,26 @@ işlev rx_hepsi(r: &değişken Regex, b: Dizi<tam8>) -> Dizi<Eslesme> {
 genel işlev degistir(r: &değişken Regex, s: metin, yeni: metin) -> metin {
     değişken b: Dizi<tam8> = metin_baytlari(s);
     değişken y: Dizi<tam8> = metin_baytlari(yeni);
+    değişken esler = rx_hepsi(r, b);
+    // Eşit boyda değiştirme konumları kaydırmaz. Önce tümünü doğrula,
+    // sonra yalnız bu çağrının sahip olduğu bayt kopyasına yaz.
+    değişken uyumlu = doğru;
+    için e: esler {
+        eğer e.uzunluk != dizi_boyut(y) { uyumlu = yanlış; }
+    }
+    eğer uyumlu {
+        için e: esler {
+            değişken j = 0;
+            iken j < dizi_boyut(y) {
+                b[e.baslangic + j] = y[j];
+                j = j + 1;
+            }
+        }
+        ver metin_baytlardan(b, 0, dizi_boyut(b));
+    }
     değişken cikti: Dizi<tam8> = [];
     değişken son: tam32 = 0;
-    için e: rx_hepsi(r, b) {
+    için e: esler {
         rx_dilim_ekle(cikti, b, son, e.baslangic);
         rx_dilim_ekle(cikti, y, 0, dizi_boyut(y));
         son = e.baslangic + e.uzunluk;

@@ -136,20 +136,23 @@ genel işlev ist_aralik(xs: Dizi<tam32>) -> seçimlik<tam32> {
     ver değer(fark olarak tam32);
 }
 
-// (İç yardımcı) Varyans, tam64. n > 0 olmalı. Kare farkların toplamı 2^64'ü aşabilir; bölüm ve kalan ayrı toplanır.
+// (İç yardımcı) Varyans, tam64. n > 0 olmalı. Kare farkların toplamı 2^64'ü aşabilir; üst ve alt 32 bit ayrı toplanır.
 işlev ist_varyans64(xs: Dizi<tam32>, n: tam32) -> tam64 {
     değişken ort: tam64 = ist_ortalama64(xs, n);
     değişken bolen: dtam64 = n olarak dtam64;
-    değişken bolum: tam64 = 0;
-    değişken kalan: dtam64 = 0;
+    // Her yarı en çok (2^32 - 1) * (2^31 - 1). Elde de eklense
+    // dtam64 taşmaz. Üst yarının kalanını alt yarıyla birlikte böl.
+    değişken ust: dtam64 = 0;
+    değişken alt: dtam64 = 0;
     için x: xs {
-        değişken d: tam64 = (x olarak tam64) - ort;
-        eğer d < 0 { d = 0 - d; }
-        değişken k: dtam64 = (d olarak dtam64) * (d olarak dtam64);   // |d| < 2^32
-        bolum = bolum + ((k / bolen) olarak tam64);
-        kalan = kalan + k % bolen;
-        eğer kalan >= bolen { kalan = kalan - bolen; bolum = bolum + 1; }
+        değişken d = (x olarak tam64) - ort;
+        değişken k = (d olarak dtam64) * (d olarak dtam64);
+        ust = ust + (k >> 32);
+        alt = alt + (k & 4294967295);
     }
+    ust = ust + (alt >> 32);
+    değişken kalan = ((ust % bolen) << 32) + (alt & 4294967295);
+    değişken bolum = (((ust / bolen) << 32) + kalan / bolen) olarak tam64;
     ver bolum;
 }
 

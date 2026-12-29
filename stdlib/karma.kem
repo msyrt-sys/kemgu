@@ -66,8 +66,10 @@ genel işlev karma_tam(x: tam32) -> tam32 {
 // dizi kimliği). Boş dizi -> 17.
 genel işlev karma_dizi_tam(xs: Dizi<tam32>) -> tam32 {
     değişken h: tam32 = 17;
+    // h < 1000000007. Çarpım ve normalleştirilmiş öğe tam64'e sığar.
     için x: xs {
-        h = (karma_modcarp(h, 131) + karma_normalize(x)) % 1000000007;
+        değişken p = (h olarak tam64) * 131 + (karma_normalize(x) olarak tam64);
+        h = (p % 1000000007) olarak tam32;
     }
     ver h;
 }
