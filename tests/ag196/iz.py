@@ -36,6 +36,14 @@ def hazirla(w):
     ekle('değişken n: tam32=tcp_cikar(&değişken b,v.ag.tx,34,simdi);',
          son='eğer n>0 {'+damga('hazır', 'b.sonraki', 'n olarak tam64')+'} değilse {'+
          damga('sınır', 'b.tx_ucus olarak tam64', 'b.pencere olarak tam64')+'}')
+    if 'işlev av_tcp_toplu(' in s:
+        ekle('işlev av_tcp_toplu(', son='alan196: tam64,say196: tam64,')
+        ekle('paket: tam32=av_tcp_toplu(', son='iz196,adet196,')
+        iz = damga('hazır', 'b.sonraki', '(h+n) olarak tam64')
+        ekle('değişken n: tam32=b.tx_ucus-once;', son=iz.replace('iz196', 'alan196').replace('adet196', 'say196'))
+        ekle('            eğer paket>0 {\n                    av_tx_kayit=k;', on='eğer iz196!=0 { adet196=adet196+(paket olarak tam64); }')
+        ekle('vblk_y32(v.ag.taban+VM_QUEUE_NOTIFY,1);', on=damga('toplu', 'paket olarak tam64'))
+        ekle('av_tx_kayit=0;', on=damga('iade'))
     ekle('vblk_y32(base + VM_QUEUE_NOTIFY, 1);', on=damga('bildir'))
     ekle('    vblk_dsb();\n    ver 0;\n}\n\n// Kuyruk boşsa', on=damga('iade'))
     ekle('vnet_rx_id = id;', son=damga('rx', 'id olarak tam64'))
@@ -68,15 +76,17 @@ def rapor(w, q, imaj):
         satir = list(struct.iter_unpack('<QQqq', oku(p, n*32)))
     finally:
         q.call('cont')
-    toplam = {'uyku': 0, 'virtio': 0, 'tık': 0}
+    toplam = {'uyku': 0, 'tık': 0}
+    assert satir[0][1:] == (1, 78, 4096), satir[0]
     bas = satir[0][0]
     for t, no, x, y in satir:
         ad = OLAY[no]
         print(t-bas, ad, x, y)
-        if ad == 'bildir':
+        if ad in ('bildir', 'toplu'):
             tx = t
+            tur = ad
         if ad == 'iade':
-            toplam['virtio'] += t-tx
+            toplam[tur] = toplam.get(tur, 0)+t-tx
         if ad == 'uyku':
             uyku = t
         if ad == 'uyan':

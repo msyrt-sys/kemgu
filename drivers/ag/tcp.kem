@@ -385,6 +385,17 @@ işlev tcp_sec_tam_yaz(b: Dizi<dtam8>,o: tam32,n: tam32,src: tam64,dst: tam64,sp
     eğer adet<n { ag_kopyala(hedef,o+adet,halka,0,n-adet); }
 }
 genel işlev tcp_cikar(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64) -> tam32 {
+    ver tcp_cikar_ic(s,b,o,ms,yanlış);
+}
+// Ayrık gönderimde yalnız yeni veri seçilir. Dönen başlık boş yük için
+// imzalıdır. Taşıyıcı tx_ucus farkını ve o aralığın toplamını ekler.
+// Sıra, pencere ve RTO kararları birleşik çerçeve ile ortaktır.
+genel işlev tcp_ayrik_cikar(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64) -> tam32 {
+    eğer (s.durum!=TCP_BAGLI ve s.durum!=TCP_KAPAT_BEKLE) veya s.kapat veya s.hizli veya
+        (s.alarm!=0 ve ms>=s.alarm) veya s.tx_boy<=s.tx_ucus veya s.syn!=0 { ver 0; }
+    ver tcp_cikar_ic(s,b,o,ms,doğru);
+}
+işlev tcp_cikar_ic(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64,ayrik: mantıksal) -> tam32 {
     tcp_sure(s,ms); eğer s.durum<2 veya o<0 veya o>dizi_boyut(b)-24 { ver 0; }
     değişken kapasite: tam32 = dizi_boyut(b)-o;
     değişken baslik: tam32 = 20;
@@ -449,10 +460,11 @@ genel işlev tcp_cikar(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64) 
         // Önceki kısa parçanın tamamı onaylanmadan ikincisini beklet.
         eğer s.nagle ve s.tx_ucus>0 ve s.kisa_son>=0 ve n<en_cok ve değil s.kapat { n=0; }
         eğer n>0 {
-            tcp_tx_kopyala(b,o+sec_boy,s.tx,s.tx_ilk+s.tx_ucus,n);
+            eğer değil ayrik { tcp_tx_kopyala(b,o+sec_boy,s.tx,s.tx_ilk+s.tx_ucus,n); }
             eğer n<en_cok { s.kisa_son=tcp_sira(seq+(n olarak tam64)); }
             fl=24; s.tx_ucus=s.tx_ucus+n; ilerle=n;
-        } değilse eğer s.tx_boy==0 ve s.kapat ve değil s.fin_yolda {
+        } değilse eğer ayrik { ver 0; }
+        değilse eğer s.tx_boy==0 ve s.kapat ve değil s.fin_yolda {
             // Onaylanmamış FIN, veri gibi RTO ve yeniden iletim sınırını kullanır.
             // FIN_WAIT_2'nin 15 sn bütçesi ancak FIN onaylanınca başlar.
             fl=17; ilerle=1; s.fin_yolda=doğru;
@@ -471,6 +483,7 @@ genel işlev tcp_cikar(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64) 
     eğer s.damgali { ts=tcp_sira(ms); }
     eğer (fl&2)==0 ve s.biz_olcek>=0 { win=win>>s.biz_olcek; }
     eğer win>65535 { win=65535; }
+    eğer ayrik { n=0; }
     değişken boy: tam32 = tcp_sec_tam_yaz(b,o,n,s.ip,s.es,s.port,s.es_port,seq,s.beklenen,fl,win,olcek,ts,s.ts_son,
         sack_izin,sack_bas,s.ara_son);
     eğer ilerle>0 {

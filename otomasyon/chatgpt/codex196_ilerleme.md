@@ -23,3 +23,15 @@ okuyunca ilk olay 78/4096 oldu. İkinci izde CNTVCT 11 255 632, bunun
 ikinci kısa yazı hâlâ bekliyor. Sıra deliği, ölçekle sıfıra inen
 pencere ve önceden hazır onay 25 ms geriye itilmiyor. Beş TCP testi ve
 176'nın TCP deneyi geçti. Geçici kopyalarda dört bozma çıkışı 2, 3, 7, 9.
+
+## 3. Gönderim maliyeti
+
+00.27–00.36. ARM64 ELF VirtIO yazısı kullanıcı alanından doğrudan
+TX halkasına kopyalanıyor. Ortak TCP seçicisi yeni verinin başlığını
+ayırıyor. Başlık ve bir veya iki halka aralığı tek zincir. Hazır
+zincirler bir bildirimle çıkıyor. Aygıt iadesini bekleyen çağrı mevcut
+olay yoluna dönüyor. İlk TCG örneği 602 925 toplam komut, 24 veri
+kesiti. Ağ alt toplamına yeni av_tx yardımcılarını da ekledim. Sonraki
+örnek 369 530 ağ komutu. Eski ve yeni ELF'leri ayrı dizinlerde sakladım.
+İlk denemede geçersiz döngü çıkışını koşula çevirdim. Derleyici
+değişikliği gerekmedi. calistir_kem_os_arm geçti.

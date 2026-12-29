@@ -88,6 +88,7 @@ def sunucu(uzun, say=None):
                     b.extend(parca)
                 if say:
                     self.server.fark = say.fark(self.server.ilk)
+                    self.server.ilk = say.oku()
                 assert b == ornek * (n//KISA)
                 s.sendall(b'\xff')
             bitti.append(1)
@@ -101,25 +102,35 @@ def sunucu(uzun, say=None):
         assert bitti == [1]
 
 
-def sayim(fark, pcap, port):
+def sayim(fark, pcap, port, uzun):
     with pcap.open('rb') as f:
         paket = [p for p in pcap_kayitlari(f) if p.protokol == 6 and p.hedef_port == port]
     boy = [len(p.yuk)-4*(p.yuk[12] >> 4) for p in paket]
     boy = [n for n in boy if n]
-    assert boy[:17] == [1]*17 and sum(boy[17:]) == KISA, boy
-    adet = len(boy)-17
+    assert boy[:17] == [1]*17
+    boy = boy[17:]
+    if uzun:
+        # İkinci akış ilk uygulama onayından sonra başlar.
+        i = toplam = 0
+        while toplam < KISA:
+            toplam += boy[i]
+            i += 1
+        assert toplam == KISA
+        boy = boy[i:]
+    assert sum(boy) == (UZUN if uzun else KISA), (len(boy), sum(boy))
+    adet = len(boy)
     simge = Counter()
     for k, n in fark.items():
         simge[k.split('/')[-1].split('.')[-1]] += n
-    print('PCAP', Counter(boy[17:]), 'veri', adet, 'TCG', sum(simge.values()))
+    print('PCAP', Counter(boy), 'veri', adet, 'TCG', sum(simge.values()))
     print(simge.most_common(30))
     ag = sum(n for k, n in simge.items() if k.startswith(
-        ('av_ag_', 'av_tcp_', 'av_elf_tcp', 'arm_ag_', 'vnet_', 'ag_', 'tcp_', 'ip4_', 'eth_')))
+        ('av_ag_', 'av_tcp_', 'av_tx_', 'kv_abi_ag', 'av_elf_tcp', 'arm_ag_', 'vnet_', 'ag_', 'tcp_', 'ip4_', 'eth_')))
     print('Ağ', ag, 'komut/paket', ag/adet)
     return ag, adet
 
 
-def konuk(w, imaj, dosyalar, cpu, tcg, izle=False):
+def konuk(w, imaj, dosyalar, cpu, tcg, izle=False, uzun=False):
     ek = ['-no-reboot']
     say = None
     if tcg:
@@ -130,7 +141,7 @@ def konuk(w, imaj, dosyalar, cpu, tcg, izle=False):
         assert q.call('query-kvm')['enabled'] == (not tcg)
         if not tcg:
             os.sched_setaffinity(vcpu['thread-id'], {cpu})
-        with sunucu(not (tcg or izle), say) as t:
+        with sunucu(uzun or not (tcg or izle), say) as t:
             port = t.server_address[1]
             b = c.komut(f'baslat akis {port}', sure=40)
             print(imaj, b)
@@ -139,7 +150,7 @@ def konuk(w, imaj, dosyalar, cpu, tcg, izle=False):
             from iz import rapor
             rapor(w, q, imaj)
     if tcg:
-        return sayim(t.fark, w/'ag.pcap', port)
+        return sayim(t.fark, w/'ag.pcap', port, uzun)
     satir = dict((k, int(v)) for k, v in (l.split() for l in b.decode().splitlines()))
     hz = satir.pop('hz')
     return {k: v*1e9/hz for k, v in satir.items()}
@@ -152,15 +163,16 @@ def main():
     p.add_argument('--cpu', type=int, default=min(os.sched_getaffinity(0)))
     p.add_argument('--tekrar', type=int, default=1)
     p.add_argument('--say', action='store_true')
+    p.add_argument('--uzun', action='store_true', help='--say ile 4 MiB say')
     p.add_argument('--iz', action='store_true')
     a = p.parse_args()
-    assert a.tekrar > 0 and not (a.iz and a.say)
+    assert a.tekrar > 0 and not (a.iz and a.say) and (not a.uzun or a.say)
     os.environ['KEMGU_ARM_HIZ'] = 'tcg' if a.say else 'kvm'
     with TemporaryDirectory(dir='build', prefix='ag196-') as d:
         w = Path(d).resolve()
-        dosyalar = program(w, not (a.say or a.iz))
+        dosyalar = program(w, a.uzun or not (a.say or a.iz))
         if a.say:
-            return konuk(w, a.imaj, dosyalar, a.cpu, True)
+            return konuk(w, a.imaj, dosyalar, a.cpu, True, uzun=a.uzun)
         if a.iz:
             from iz import hazirla
             return konuk(w, hazirla(w), dosyalar, a.cpu, False, True)
@@ -168,8 +180,8 @@ def main():
         sira = [a.imaj] if not a.taban else [a.taban, a.imaj]
         tablo = {k: [] for k in [*sira, 'Linux']}
         for i in range(a.tekrar):
-            for imaj in sira[::1 if i % 2 == 0 else -1]:
-                yer = w/f't{len(list(w.iterdir()))}'
+            for j, imaj in enumerate(sira[::1 if i % 2 == 0 else -1]):
+                yer = w/f't{i}-{j}'
                 yer.mkdir()
                 tablo[imaj].append(konuk(yer, imaj, dosyalar, a.cpu, False))
             with sunucu(True) as t:
