@@ -52,12 +52,22 @@ işlev lfn_ofset(i: tam32) -> tam32 {
 }
 işlev lfn_metin(b: Dizi<dtam8>, birim: tam32) -> metin {
     değişken n: tam32 = 0;
-    iken n < birim {
+    değişken ascii: mantıksal = doğru;
+    değişken bitti: mantıksal = yanlış;
+    iken n < birim ve değil bitti {
         değişken kod: tam32 = oku_le16(b, n * 2);
-        eğer kod == 0 veya kod == 65535 { ver utf8_kodla(utf16le_coz(b, 0, n)); }
-        n = n + 1;
+        eğer kod == 0 veya kod == 65535 { bitti=doğru; }
+        değilse {
+            eğer kod > 127 { ascii = yanlış; }
+            n = n + 1;
+        }
     }
-    ver utf8_kodla(utf16le_coz(b, 0, n));
+    eğer değil ascii { ver utf8_kodla(utf16le_coz(b, 0, n)); }
+    // ASCII birimlerinin düşük baytları doğrudan UTF-8'dir.
+    değişken ad: Dizi<tam8> = dizi_olustur(n);
+    değişken i: tam32 = 0;
+    iken i < n { dizi_ekle(ad,b[2*i] olarak tam8); i=i+1; }
+    ver metin_baytlardan(ad,0,n);
 }
 genel işlev dizin_coz(b: Dizi<dtam8>) -> sonuç<Dizi<DizinGirdisi>, metin> {
     ver dizin_hedefe_kadar(b,"");
@@ -98,12 +108,15 @@ genel işlev dizin_hedefe_kadar(b: Dizi<dtam8>,hedef: metin) -> sonuç<Dizi<Dizi
             }
         } değilse eğer (oz & 8) != 0 { gecerli = yanlış; }
         değilse {
-            değişken ad: metin = ad_parcasi(b, ofs, 8);
-            değişken uzanti: metin = ad_parcasi(b, ofs + 8, 3);
-            eğer metin_uzunluk(uzanti) != 0 { ad = metin_birlestir(metin_birlestir(ad, "."), uzanti); }
+            değişken ad: metin = "";
             eğer gecerli ve beklenen == 0 ve kisa_ad_saglama(b, ofs) == saglama {
-                değişken uzun: metin = lfn_metin(lfn, parca_sayisi * 13);
-                eğer metin_uzunluk(uzun) != 0 { ad = uzun; }
+                ad = lfn_metin(lfn, parca_sayisi * 13);
+            }
+            // Kısa adı yalnız uzun ad eksik, boş veya bozuksa biçimle.
+            eğer metin_uzunluk(ad) == 0 {
+                ad = ad_parcasi(b, ofs, 8);
+                değişken uzanti: metin = ad_parcasi(b, ofs + 8, 3);
+                eğer metin_uzunluk(uzanti) != 0 { ad = metin_birlestir(metin_birlestir(ad, "."), uzanti); }
             }
             değişken kume: tam64 = ((oku_le16(b, ofs + 20) olarak tam64) << 16) | (oku_le16(b, ofs + 26) olarak tam64);
             dizi_ekle(sonuc, DizinGirdisi { ad: ad, ozellik: oz, ilk_kume: kume,
