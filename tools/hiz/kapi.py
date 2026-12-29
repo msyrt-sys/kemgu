@@ -1,0 +1,107 @@
+"""Doğrudan çağrı için python3 -B tools/hiz/kapi.py --help."""
+import argparse
+import json
+import tempfile
+import time
+from pathlib import Path
+
+from olc import (IS, KIP, KOK, derle, dogrula, hazirla, isler, olc, oranlar,
+                 satir_yaz, sure, tablo)
+
+
+def tavan_metni(olcumler):
+    satirlar = ['iş\tçıktı\tK/C\tK/G']
+    for s in olcumler:
+        a, b = oranlar(s)
+        satirlar.append(f"{s['iş']}\t{s['çıktı']}\t{1.15*a:.6f}\t{1.15*b:.6f}")
+    return '\n'.join(satirlar) + '\n'
+
+
+def tavanlar():
+    satirlar = tablo(IS / 'tavan.tsv')
+    d = {r['iş']: (int(r['çıktı']), float(r['K/C']), float(r['K/G'])) for r in satirlar}
+    if len(d) != len(satirlar) or d.keys() != isler().keys():
+        raise ValueError('Tavan ve iş listesi uyuşmuyor')
+    return d
+
+
+def denetle(s, tavan):
+    beklenen, *sinir = tavan
+    if s['çıktı'] != beklenen:
+        raise ValueError(f"{s['iş']} yanlış çıktı: {s['çıktı']} != {beklenen}")
+    return any(x > y for x, y in zip(oranlar(s), sinir))
+
+
+def uzunluk(s):
+    if min(sure(s, k) for k in s['örnekler']) <= 50000:
+        raise ValueError(f"{s['iş']} ölçümü kısa, iş boyunu yeniden ayarla")
+
+
+def sinama(w, ad, n, tavan, kipler=KIP):
+    # İlk aşımda bağımsız doğrulama. Gürültüyü ve kalıcı aşımı ayrı kaydet.
+    kanit = []
+    for tekrar in (2, 3):
+        s = olc(w, ad, n, tekrar, kipler)
+        kanit.append(s)
+        satir_yaz(s)
+        uzunluk(s)
+        if not denetle(s, tavan):
+            if all(x < y / 1.15 * .90 for x, y in zip(oranlar(s), tavan[1:])):
+                print(f'{ad} iyileşti, tavanı düşürmeyi değerlendir')
+            return False, kanit
+        print(ad, 'tavan aşımı', tavan[1:], flush=True)
+    return True, kanit
+
+
+def calistir(w, tur, kalibre):
+    hazirla(w)
+    liste = isler()
+    for ad, (_, kucuk) in liste.items():
+        derle(w, ad)
+        dogrula(w, ad, kucuk)
+    print(f'{len(liste)} iş × 3 ikili, iki tohum ve geçersiz boyut geçti')
+    if kalibre:
+        sonuclar = []
+        for ad, (n, _) in liste.items():
+            s = olc(w, ad, n)
+            uzunluk(s)
+            satir_yaz(s)
+            sonuclar.append(s)
+        (w / 'olcum.json').write_text(json.dumps(sonuclar, ensure_ascii=False), encoding='utf-8')
+        (w / 'tavan.tsv').write_text(tavan_metni(sonuclar), encoding='utf-8', newline='')
+        return 0
+    tavan = tavanlar()
+    hata = 0
+    with (w / 'turlar.jsonl').open('w', encoding='utf-8') as f:
+        for i in range(tur):
+            bas = time.monotonic()
+            kirmizi = []
+            for ad, (n, _) in liste.items():
+                asti, kayit = sinama(w, ad, n, tavan[ad])
+                if asti:
+                    kirmizi.append(ad)
+                print(json.dumps([i+1, ad, asti, kayit], ensure_ascii=False), file=f, flush=True)
+            hata += bool(kirmizi)
+            print(f'Tur {i+1}/{tur} {time.monotonic()-bas:.2f} sn, kırmızı {kirmizi}', flush=True)
+    print(f'HIZ172 {len(liste)} iş, {hata}/{tur} kırmızı')
+    return int(hata != 0)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    g = p.add_mutually_exclusive_group()
+    g.add_argument('--kalibre', action='store_true', help='Ölçüm ve tavan önerisini build altında bırak')
+    g.add_argument('--tur', type=int, default=1, help='Aynı ikililerle kapıyı yinele')
+    a = p.parse_args()
+    if a.tur < 1:
+        p.error('En az bir tur gerekli')
+    if a.kalibre or a.tur > 1:
+        w = Path(tempfile.mkdtemp(prefix='hiz172-', dir=KOK/'build'))
+        print(w, flush=True)
+        return calistir(w, a.tur, a.kalibre)
+    with tempfile.TemporaryDirectory(prefix='hiz172-', dir=KOK/'build') as d:
+        return calistir(Path(d), 1, False)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
