@@ -102,6 +102,17 @@ def ortak():
     dene("ortak", kod + oku(DIZIN / "ortak.kem.in"))
 
 
+def dar():
+    s = oku("drivers/ag/bayt.kem")
+    # Karışık genişlikte veya geçersiz aralıkta yerleşik denetimler kalmalı.
+    bolum = govde(s, "ag_kopyala")
+    nokta = "dizi_yaz(hedef,h+i,dizi_al(kaynak,k+i))"
+    if bolum.count(nokta) != 1:
+        raise ValueError("Kopya sayacı bağlanamadı")
+    say = bolum.replace(nokta, "yavas181=yavas181+1; " + nokta)
+    dene("dar", s.replace(bolum, say) + oku(DIZIN / "dar.kem.in"))
+
+
 if __name__ == "__main__":
     x86()
     soket()
@@ -110,3 +121,4 @@ if __name__ == "__main__":
     orta()
     ortak()
     dene("tcp", oku("drivers/ag/tcp.kem") + oku(DIZIN / "tcp.kem.in"))
+    dar()

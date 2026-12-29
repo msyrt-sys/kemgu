@@ -47,3 +47,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - Eski ve geri alınmış motor 71 (tam halka FIN), 74 (ölçekli pencere) ve 76 (sarma üzerinde eski ön ek) verdi. FIN konumu, kesik son paket, ilk kopyanın korunması ve yeniden ilan denetlendi.
 - Dört TCP sürücü testi geçti. Seçici tam takım. `calistir_onarim181 calistir_tcp_sack calistir_tcp_kayip_pcap` 221 sn. SACK kapalı/açık 64 MiB aynı özet, birer tekrar 1448/300 bayt. İki yönde 4 MiB kayıp deneyinde konuk ve PCAP 140 tekrar, atlama yok.
+
+## 4g. Dar hücreler · 20.19
+
+- ARM IR'da bayt_sifir hücre genişliği 1. Yerleşik döngünün sayacı eski ve geri alınmış kodda 123. 2048 × 1460 bayt, ilk/son sınır ve aynı dizide ileri kopya doğru. AArch64 konakta -O2, dokuz çalıştırma medyanları 5,39 → 2,24 ms, son tekrar 2,25 ms. Süre kapı eşiği değil.
+- Seçici tam takım. `calistir_onarim181` ve hiz176 konak deneyleri geçti.
