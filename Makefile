@@ -170,7 +170,7 @@ $(BUILD)/test_simd_llvm$(EXE): $(TESTDIR)/test_simd_llvm.c | $(BUILD)
 KDL_RUNTIME_ICE := $(wildcard runtime/kdl_*.inc runtime/kdl_*.h) runtime/kdl_bolge.c
 # Kullanıcı programları bununla bağlanır; -O0 iken dizi ve metin işleri 3 kat yavaştı (D-1045).
 $(BUILD)/kdl_runtime.o: runtime/kdl_runtime.c $(KDL_RUNTIME_ICE) | $(BUILD)
-	$(CC) $(CFLAGS) -O2 -c -o $@ $<
+	$(CC) $(CFLAGS) -O3 -c -o $@ $<
 
 # MMIO Foundation runtime (host/mock modu — global tampon, segfault-siz).
 # Bare-metal volatile varyant icin: calistir_mmio_bare_metal (-DKEMGU_BARE_METAL).

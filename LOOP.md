@@ -7413,3 +7413,5 @@
 - **29.12 · D-1548 (onaylı kural; C150-007):** boş tip parametre listesi P024. İşlevle birlikte yapı, çeşit, özellik, `uygula` ve yöntem de sessizce kabul ediyordu, hepsi aynı kurala girdi. Depoda kırılan 0. `tc225_10/13`.
 - **29.12 · D-1549 (onaylı kural; C150-008):** varyantlar arasında eksik virgül P353. Depoda kırılan 0. `tc225_11/13`.
 - **29.12 · D-1550 (onaylı kural; C150-009):** desende `hiç`, `değer`, `tamam`, `hata` ardından `::` P212 (önce T001 ya da T002 idi, sözdizimi kabul ediyordu). Depoda kırılan 0. `tc225_12/13`.
+- **29.12 · D-1571 (çalışma zamanı `-O3`):** `kdl_runtime.o` ve sürüm paketi `-O3`. 22 işlik KEMGU/C takımında yalnız sayı ↔ metin değişti: 0,91 → 0,46 (110 → 58 ms), öbürleri aynı; metin bölümü +14,7 KB. `-O2`de aynı iş yerleşime göre 80–110 ms oynuyordu (D-1560 sonrası `hiz172` kırmızısının nedeni).
+- **29.12 · G570 (kapı seçici):** haritada ilk normal desen kazanır; genel desen (`belgeler/*`, `*.md`, `tests/drivers/mk/*.mk`) kendinden sonraki özel satırları ölü bırakıyor. `81-dil.tsv` `+` ile onarıldı; geneli açık. Tam takım etkilenmez.

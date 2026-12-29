@@ -19,7 +19,7 @@ NOTLAR = KOK / "belgeler/Surum_Notlari_1.0.md"
 
 
 def notlari_denetle(metin, tarifler):
-    maddeler = [s for s in metin.splitlines() if s.strip() and not s.startswith("#")]
+    maddeler = [s for s in metin.splitlines() if s.strip() and not s.startswith(("#", "|"))]
     if not maddeler:
         raise ValueError("Sürüm notları boş")
     for s in maddeler:

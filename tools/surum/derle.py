@@ -59,7 +59,7 @@ def girdiler():
 
     kos("make", "-j2", "-f", "Makefile", "-f", "tests/drivers/mk/143-surum.mk",
         "surum143_girdiler")
-    kos("clang", "-std=c11", "-O2", "-c", "runtime/kdl_runtime.c", "-o", "build/kdl_runtime.o")
+    kos("clang", "-std=c11", "-O3", "-c", "runtime/kdl_runtime.c", "-o", "build/kdl_runtime.o")
     # UEFI başlığındaki bağlama saatini sıfırla. Yazıcı EFI'yi iki kez gömer.
     kos("bash", "test/bm_x86_uefi_harness.sh",
         env=dict(os.environ, UEFI_YALNIZ_DERLE="1", UEFI_CALISMA_DIZINI="build/usb",
