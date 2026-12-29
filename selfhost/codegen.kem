@@ -12384,6 +12384,18 @@ işlev onl_literal(p: &değişken Ayr, n: tam32) -> mantıksal {
     değişken v: tam64 = lit_deger(dizi_al(p.a_deg, n));
     ver (v >= 0) ve (v <= 2147483647);
 }
+// `sabit` değeri her kullanımda yeniden hesaplanır: bölme, kaydırma ya da çağrı içeren değer kapıya alınırsa hiç dönmeyen
+// döngüde bile panik verir. Yalnız düz sayı ve onların + - * birleşimi öne alınır.
+işlev onl_sakin(p: &değişken Ayr, n: tam32) -> mantıksal {
+    değişken k: tam32 = dizi_al(p.a_tk, n);
+    değişken cb: tam32 = dizi_al(p.a_cb, n);
+    eğer k == TK_TAM { ver doğru; }
+    eğer k == TK_TEKLI { ver metin_esit(dizi_al(p.a_deg, n), "neg") ve onl_sakin(p, dizi_al(p.cocuk, cb)); }
+    eğer (k == TK_IKILI) == yanlış { ver yanlış; }
+    değişken op: metin = dizi_al(p.a_deg, n);
+    eğer (metin_esit(op, "+") veya metin_esit(op, "-") veya metin_esit(op, "*")) == yanlış { ver yanlış; }
+    ver onl_sakin(p, dizi_al(p.cocuk, cb)) ve onl_sakin(p, dizi_al(p.cocuk, cb + 1));
+}
 // Döngü boyunca değişmeyen, yan etkisiz ve paniksiz 32 bitlik değer mi (`dar`: dönüşümün işleneni, her genişlik olur).
 işlev onl_degismez(p: &değişken Ayr, q: &değişken Onl, n: tam32, dar: mantıksal) -> mantıksal {
     değişken k: tam32 = dizi_al(p.a_tk, n);
@@ -12404,7 +12416,7 @@ işlev onl_degismez(p: &değişken Ayr, q: &değişken Onl, n: tam32, dar: mant�
             değilse {   // küresel başka iş parçacığında değişebilir
                 değişken st: tam32 = 0 - 1;
                 eğer metin_uzunluk(kuresel_ad_coz(p, ad)) == 0 { st = ust_duzey_tn(p, ad); }
-                eğer st < 0 { ver yanlış; }
+                eğer (st < 0) veya (onl_sakin(p, dizi_al(p.g_sabit_deger, sabit_coz(p, ad))) == yanlış) { ver yanlış; }
                 t = ll_tip(p, st);
             }
         }
@@ -13956,7 +13968,13 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         }
         eğer metin_esit(fad, "dizi_yaz") {
             değişken dss: tam32 = onl_bul(p, idx);   // [D-1581]
-            eğer dss >= 0 { onl_yaz(p, dss, dizi_al(p.cocuk, cb + 3)); p.son_tip = "void"; p.son_elem = ""; p.son_ref = ""; ver "0"; }
+            eğer dss >= 0 { 
+                değişken oybll: metin = p.beklenen_ll;
+                p.beklenen_ll = dizi_eleman_bek_ll(dizi_al(p.onl_t, dss));   // yavaş yol gibi: `Dizi<tam64>`e `1 << 40` 64 bitle hesaplanır
+                yerlesik_arg_bagla(p, idx);
+                onl_yaz(p, dss, dizi_al(p.cocuk, cb + 3));
+                p.beklenen_ll = oybll;
+                p.son_tip = "void"; p.son_elem = ""; p.son_ref = ""; ver "0"; }
             değişken dy: metin = dizi_tabani(p, dizi_al(p.cocuk, cb + 1));
             // [D-753] C10-001: dizi_ekle (D-451) gibi DİZİNİN eleman tipi otoriter.
             // Önceden değerin tipi kullanılıyordu: `Dizi<tam64>`e türsüz `1` → `_tam`

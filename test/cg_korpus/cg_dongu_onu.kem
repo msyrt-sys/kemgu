@@ -6,6 +6,8 @@ yapı Ic { a: tam8; b: kesirli32; c: mantıksal; }
 yapı Oge { n: tam32; ic: Ic; g: tam64; }
 yapı Kap<T> { d: Dizi<T>; n: tam32; }
 sabit YEDI: tam32 = 7;
+sabit EKSI: tam32 = -1 + 3;
+sabit PATLAR: tam32 = 1 / 0;   // yalnız okunursa panik: hiç dönmeyen döngünün kapısı onu hesaplamamalı
 
 işlev genislik() -> tam64 {   // -3 … 3
     değişken a: Dizi<tam8> = []; değişken b: Dizi<dtam8> = []; değişken c: Dizi<tam16> = []; değişken d: Dizi<dtam16> = [];
@@ -63,6 +65,19 @@ işlev isaretsiz(d: Dizi<tam32>, a: dtam32) -> tam32 {
     iken i <= 7 { t = t * 10 + dizi_al(d, i - 1); dizi_yaz(d, i - 1, 0); i = i + a; }
     ver t;
 }
+işlev yaz_genis() -> tam64 {   // `dizi_yaz`ın değeri öğe genişliğinde hesaplanır
+    değişken d: Dizi<tam64> = [0, 0, 0, 0];
+    değişken i: tam32 = 0;
+    iken i < 4 { dizi_yaz(d, i, 100000 * 100000); i = i + EKSI; }
+    ver d[0] + d[1] + d[2];
+}
+işlev donmez(n: tam32) -> tam32 {
+    değişken d: Dizi<tam32> = [5, 6];
+    değişken i: tam32 = 0;
+    iken i < n { d[i + PATLAR] = 0; i = i + 1; }
+    iken i < n { d[i] = 0; i = i + PATLAR; }
+    ver d[0] + d[1];
+}
 işlev main() -> tam32 {
     eğer genislik() != 32 { ver 1; }
     değişken d: Dizi<Oge> = [];
@@ -73,5 +88,7 @@ işlev main() -> tam32 {
     değişken e: Dizi<tam32> = [1, 2, 3, 4, 5, 6, 7];
     eğer isaretsiz(e, 3) != 147 { ver 4; }
     eğer (e[0] + e[3] + e[6] != 0) veya (e[1] != 2) { ver 5; }
+    eğer yaz_genis() != 20000000000 { ver 6; }
+    eğer donmez(0) != 11 { ver 7; }
     ver 42;
 }
