@@ -1,0 +1,100 @@
+kullan ornekler::orta145::ortak::*;
+kullan ornekler::orta145::duzen::metinler::*;
+
+// durum[0] açık sürüm, durum[1] yinele sınırı. Pano geri alınmaz.
+genel yapı Oturum {
+    genel sürüm: Dizi<metin>;
+    genel durum: Dizi<tam32>;
+    genel pano: Dizi<metin>;
+    genel çıktı: Dizi<metin>;
+}
+
+genel işlev metni(o: Oturum) -> metin {
+    ver o.sürüm[o.durum[0]];
+}
+
+genel işlev değişiklik(o: Oturum, yeni: metin) -> metin {
+    eğer metin_uzunluk(yeni) > 16384 {
+        ver "boy";
+    }
+    eğer yeni == metni(o) {
+        ver "";
+    }
+    değişken n = o.durum[0] + 1;
+    eğer n > 512 {
+        ver "geçmiş";
+    }
+    eğer n == dizi_boyut(o.sürüm) {
+        dizi_ekle(o.sürüm, yeni);
+    } değilse {
+        dizi_yaz(o.sürüm, n, yeni);
+    }
+    dizi_yaz(o.durum, 0, n);
+    dizi_yaz(o.durum, 1, n);
+    ver "";
+}
+
+genel işlev kaydır(o: Oturum, fark: tam32) -> metin {
+    değişken n = o.durum[0] + fark;
+    eğer n < 0 veya n > o.durum[1] {
+        ver "geçmiş";
+    }
+    dizi_yaz(o.durum, 0, n);
+    ver "";
+}
+
+genel işlev kesit(o: Oturum, g: Dizi<metin>) -> metin {
+    değişken s = metni(o);
+    değişken k = doğal(g[1], 16384);
+    değişken n = doğal(g[2], 16384);
+    değişken ilk = konum(s, k);
+    değişken son = konum(s, k + n);
+    eğer n < 0 veya ilk < 0 veya son < 0 {
+        ver "aralık";
+    }
+    eğer g[0] != "sil" {
+        dizi_yaz(o.pano, 0, parça(s, ilk, son));
+    }
+    eğer g[0] == "kopyala" {
+        ver "";
+    }
+    ver değişiklik(o, metin_birlestir(metin_kes(s, 0, ilk), kalan(s, son)));
+}
+
+genel işlev ekle(o: Oturum, yer: metin, yeni: metin) -> metin {
+    değişken s = metni(o);
+    değişken i = konum(s, doğal(yer, 16384));
+    eğer i < 0 {
+        ver "konum";
+    }
+    ver değişiklik(o, üç(metin_kes(s, 0, i), yeni, kalan(s, i)));
+}
+
+genel işlev sorgu(o: Oturum, g: Dizi<metin>) -> metin {
+    değişken s = metni(o);
+    değişken hedef = g[1];
+    eğer hedef == "" {
+        ver "boş";
+    }
+    değişken d = eşlemeler(s, hedef);
+    eğer g[0] == "ara" {
+        dizi_ekle(o.çıktı, konumlar(s, d));
+        ver "";
+    }
+    değişken yeni = g[2];
+    değişken boy = metin_uzunluk(s) + dizi_boyut(d) * (metin_uzunluk(yeni) - metin_uzunluk(hedef));
+    eğer boy > 16384 {
+        ver "boy";
+    }
+    ver değişiklik(o, değiştir(s, d, metin_uzunluk(hedef), yeni));
+}
+
+genel işlev bilgi(o: Oturum) {
+    değişken s = metni(o);
+    değişken sat = böl(s, 10);
+    değişken d = birikim();
+    dizi_ekle(d, ondalık(dizi_boyut(sat)));
+    dizi_ekle(d, ondalık(karakter(s, metin_uzunluk(s))));
+    dizi_ekle(d, ondalık(metin_uzunluk(s)));
+    dizi_ekle(o.çıktı, birleştir(d, " "));
+}
