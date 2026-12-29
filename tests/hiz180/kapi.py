@@ -1,5 +1,6 @@
 """Ürün IR'sinde olayları say, çıktıyı bağımsız sonuçlarla karşılaştır."""
 import argparse
+import hashlib
 from pathlib import Path
 import re
 import subprocess as sp
@@ -50,10 +51,29 @@ def dizin():
             yield f"tablo180({n});", n, [4, 5, 6, 7, 8], bekle + [n] + anahtar + deger + isaret
 
 
-DENEY = {"dizin": (["eslem", "tablo"], dizin)}
+def kripto():
+    satir = (DIZIN / "vektor.tsv").read_text(encoding="utf-8").splitlines()
+    if len(satir) != 23 or not {4096, 40960} <= {int(x.split()[0]) for x in satir}:
+        raise ValueError("Vektör eksik")
+    for s in satir:
+        boy, b3, akis, poly = s.split()
+        n = int(boy)
+        m = bytes(i % 251 for i in range(n))
+        yield f"kripto180({n});", n, range(9, 15), [
+            hashlib.sha256(m).hexdigest(), b3, 0, akis, poly, hashlib.sha384(m).hexdigest(),
+            hashlib.sha512(m).hexdigest(), m.hex()]
+
+
+DENEY = {
+    "dizin": (["eslem", "tablo"], dizin),
+    "kripto": (["kripto/karma", "kripto/blake3", "kripto/cekirdek/sifre_cekirdek",
+                "kripto/sha384", "kripto/sha512"], kripto),
+}
 
 
 def denetle(no, n, s):
+    if 9 <= no <= 14 and n >= 128:
+        return 0 < s["dizi"] <= 10 and s["kalan"] < 4096
     if no <= 8 and n >= 128:
         return (s["kalan"] == s["dizi"] == 0 and
                 (n <= s["oku"] <= n+1 and 0 < s["dal"] <= 4*n if no <= 3 else
@@ -84,6 +104,8 @@ def kos(td, ad, args):
     satirlar = p.stderr.decode().splitlines()
     hata = set()
     for cagri, n, numaralar, bekle in ornek:
+        if ad == "kripto":
+            cikti[3] = hashlib.sha256(bytes.fromhex(cikti[3])).hexdigest()
         if cikti[:len(bekle)] != list(map(str, bekle)):
             raise ValueError((cagri, "davranış", cikti[:6], bekle[:6]))
         del cikti[:len(bekle)]
@@ -92,7 +114,7 @@ def kos(td, ad, args):
             if no != kimlik or len(veri) != len(OLCU):
                 raise ValueError((cagri, no, kimlik, veri))
             s = dict(zip(OLCU, veri))
-            if n in (128, 1280):
+            if n in (128, 1280, 4096, 40960):
                 print(ad, no, n, *(f"{k}={v}" for k, v in s.items() if v or k in ("kalan", "tepe")))
             if not denetle(no, n, s):
                 hata.add(no)
