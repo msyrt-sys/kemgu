@@ -48,7 +48,7 @@ genel işlev bos_mu(s: metin) -> mantıksal {
 
 // Dolu mu.
 genel işlev dolu_mu(s: metin) -> mantıksal {
-    ver metin_uzunluk(s) > 0;
+    ver değil bos_mu(s);
 }
 
 // Tek elemanlı opsiyonel sarmalama (helper).
