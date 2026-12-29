@@ -25690,19 +25690,14 @@ işlev tam_ifade_oz(p: &değişken Ayr, v: tam32) -> metin {
 }
 // `uygula<T> K<T>` hedefi metodun düğüm aralığı dışındadır (`tam_tip` T'yi joker sayar): `kendin` metot içinde K<%T>dir.
 işlev kendin_generic_tip(p: &değişken Ayr, ht: tam32) -> metin {
-    eğer (dizi_al(p.a_tk, ht) == TK_TIP_KULLANICI) == yanlış { ver tam_tip(p, ht); }
-    değişken cb: tam32 = dizi_al(p.a_cb, ht);
-    değişken s: metin = metin_birlestir(dizi_al(p.a_deg, dizi_al(p.cocuk, cb)), "<");
-    değişken i: tam32 = 1;
-    iken i < dizi_al(p.a_cs, ht) {
-        değişken a: tam32 = dizi_al(p.cocuk, cb + i);
-        eğer i > 1 { s = metin_birlestir(s, ", "); }
-        eğer (dizi_al(p.a_tk, a) == TK_TIP_BASIT) ve ay_metin_listede(p.ugp_akt, dizi_al(p.a_deg, a)) {
-            s = metin_birlestir(s, metin_birlestir("%", dizi_al(p.a_deg, a)));
-        } değilse { s = metin_birlestir(s, tam_tip(p, a)); }
-        i = i + 1;
-    }
-    ver metin_birlestir(s, ">");
+    değişken ea: Dizi<metin> = p.ik_ad;
+    değişken et: Dizi<metin> = p.ik_tip;
+    p.ik_ad = []; p.ik_tip = [];
+    için u: p.ugp_akt { dizi_ekle(p.ik_ad, u); dizi_ekle(p.ik_tip, metin_birlestir("%", u)); }
+    değişken t: metin = tam_tip(p, ht);   // [D-1412] `Dizi<T>`, `seçimlik<T>`, `K<Dizi<T>>` hedefi de
+    p.ik_ad = ea;
+    p.ik_tip = et;
+    ver t;
 }
 işlev tam_ifade_oz_ic(p: &değişken Ayr, v: tam32) -> metin {
     değişken k: tam32 = dizi_al(p.a_tk, v);
@@ -25732,7 +25727,7 @@ işlev tam_ifade_oz_ic(p: &değişken Ayr, v: tam32) -> metin {
                 eğer metin_uzunluk(dizi_al(p.a_deg, t)) > 0 { kon = "&değişken "; }
                 kit = dizi_al(p.cocuk, dizi_al(p.a_cb, t));
             }
-            eğer dizi_al(p.a_tk, kit) == TK_TIP_KULLANICI { ver metin_birlestir(kon, kendin_generic_tip(p, kit)); }
+            eğer (dizi_al(p.a_tk, kit) != TK_TIP_BASIT) ve (dizi_boyut(p.ugp_akt) > 0) { ver metin_birlestir(kon, kendin_generic_tip(p, kit)); }
         }
         eğer t >= 0 {
             değişken btt: metin = tam_tip(p, t);

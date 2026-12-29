@@ -1,0 +1,25 @@
+// [D-1412] `uygula<T> Dizi<T>`, `seçimlik<T>`, `sonuç<T, H>`, `K<Dizi<T>>` içinde `kendin`in tipi hedefin tamamıdır: başka tipte dönemez.
+uygula<T> Dizi<T> {
+    işlev y1(kendin) -> Dizi<metin> { ver kendin; }
+    işlev y2(&kendin) -> metin { ver kendin[0]; }
+    işlev y3(&kendin) -> Dizi<metin> { değişken a: Dizi<metin> = *kendin; ver a; }
+    işlev i1(kendin) -> Dizi<T> { ver kendin; }
+    işlev i2(&kendin) -> T { ver kendin[0]; }
+}
+uygula<T> seçimlik<T> {
+    işlev y4(kendin) -> seçimlik<metin> { ver kendin; }
+    işlev i4(kendin) -> seçimlik<T> { ver kendin; }
+}
+uygula<T, H> sonuç<T, H> {
+    işlev y5(kendin) -> sonuç<H, T> { ver kendin; }
+    işlev i5(kendin) -> sonuç<T, H> { ver kendin; }
+}
+yapı K<T> { v: T; }
+uygula<T> K<Dizi<T>> {
+    işlev y6(kendin) -> K<Dizi<metin>> { ver kendin; }
+    işlev y7(&kendin) -> metin { ver kendin.v[0]; }
+    işlev y8(&kendin) -> metin { ver (|| kendin.v[0])(); }
+    işlev i6(&kendin) -> T { ver kendin.v[0]; }
+}
+uygula<T> Dizi<Dizi<T>> { işlev ic(&kendin) -> Dizi<metin> { ver kendin[0]; } }
+işlev main() -> tam32 { ver 0; }
