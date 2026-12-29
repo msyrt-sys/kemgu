@@ -1,0 +1,4 @@
+tests/drivers/onarim181/*	calistir_surucu_konak
++tests/drivers/mk/181-onarim.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex181*	calistir_belge_baglari
+otomasyon/chatgpt/codex181*	calistir_surucu_konak

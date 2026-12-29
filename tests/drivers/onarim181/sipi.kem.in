@@ -1,0 +1,56 @@
+// Saat µs. python3 -c 'print(sum([600000,500000,200])+10000)'
+sabit kap_tsc_ms: tam64=1000;
+küresel değişken saat: tam64=0;
+küresel değişken ilk: tam64=0;
+küresel değişken hazir: tam64=0;
+küresel değişken smp_cevrimici: tam32=1;
+küresel değişken sayfa_no: tam32=0;
+küresel değişken kusur: tam32=0;
+küresel değişken gec: mantıksal=yanlış;
+küresel değişken iptal: mantıksal=yanlış;
+çıplak işlev bm_tsc_oku() -> tam64 { ver saat; }
+çıplak işlev smp_gecik_us(n: tam64) { saat=saat+n; }
+çıplak işlev smp_icr_yaz(id: tam32,c: tam64) -> mantıksal {
+    eğer c==50432 ve gec ve sayfa_no==id { iptal=doğru; }
+    eğer c==34048 { ilk=0; }
+    eğer c==1537 ve ilk==0 {
+        ilk=saat; hazir=ilk+200;
+        eğer id==1 { hazir=ilk+600000; }
+        eğer id==2 { hazir=ilk+500000; }
+        eğer gec { hazir=ilk+1001000; }
+    }
+    ver doğru;
+}
+çıplak işlev smp_apic_kimligi(no: tam32) -> tam32 { ver no; }
+çıplak işlev smp_bsp_yigin_ustu() -> tam64 { ver 8388608; }
+çıplak işlev kem_mmio_yaz64(p: tam64,v: tam64) {}
+çıplak işlev kem_mmio_oku64(p: tam64) -> tam64 {
+    eğer p%64==16 { ver 16384; }
+    eğer p%64==0 ve saat>=hazir ve değil iptal { ver 1; }
+    ver 0;
+}
+çıplak işlev smp_trampolin_yaz(a: tam64,b: tam64,c: tam64,d: tam32) {
+    eğer saat<hazir { kusur=10; }
+    sayfa_no=d;
+}
+çıplak işlev kap_dok(m: metin,a: tam64,b: tam64,c: tam64) {
+    eğer c!=hazir-ilk { kusur=11; }
+}
+işlev main() -> tam32 {
+    güvensiz {
+        eşleş baslat(4) { hata(e)=>{ver 12;} tamam(v)=>{} }
+        eğer kusur!=0 { ver kusur; }
+        eğer saat!=1110200 veya smp_cevrimici!=4 { ver 13; }
+        gec=doğru; sayfa_no=0; smp_cevrimici=1;
+        eşleş baslat(3) { hata(e)=>{eğer değil metin_esit(e,"AP cevrimici zaman asimi") {ver 14;}} tamam(v)=>{ver 15;} }
+        smp_gecik_us(2000);
+        eğer kem_mmio_oku64(64)!=0 veya sayfa_no!=1 veya smp_cevrimici!=1 { ver 16; }
+    }
+    ver 0;
+}
+işlev baslat(n: tam32) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        değişken kayit: tam64=0;
+        değişken sayfa: tam64=4096;
+        değişken cr3: tam64=8192;
+        değişken no: tam32=1;
