@@ -44,7 +44,7 @@ def sinama(d, n=2, say=False, boz=None):
     exe = derle(d, "kesir", say=say, boz=boz)
     ornek = list(ornekler(n))
     veri = "".join(tur + x.hex() + "\n" for tur, x in ornek)
-    p = sp.run([exe, "say"], input=veri, encoding="utf-8", stdout=sp.PIPE, stderr=sp.PIPE,
+    p = sp.run([exe, "say" if say else "tum"], input=veri, encoding="utf-8", stdout=sp.PIPE, stderr=sp.PIPE,
                errors="replace", timeout=30)
     if p.returncode:
         raise ValueError((p.returncode, p.stderr))
@@ -52,6 +52,9 @@ def sinama(d, n=2, say=False, boz=None):
         bekle = kisa32(x) if tur == "f" else Decimal(repr(abs(x)))
         if abs(Decimal(s)) != bekle:
             raise ValueError((tur, x, x.hex(), s, bekle))
+    if not say:
+        print("Kesir ve JSON", len(ornek), "sayı birebir")
+        return
     adet = list(map(int, p.stderr.split()))
     print("Kesir", len(ornek), "aralık, yerleşik, tam çarpım, üst basamaklar", adet[8:12])
     return adet

@@ -15,7 +15,7 @@ def aracla(ir):
              "call void @rx_ekle(", "call void @rx_sabit_tara(",
              "call ptr @ks_aralik(", "call ptr @kdl_kesirli_metin",
              "call ptr @ks_carpan(", "call %KsUst @ks_ust(",
-             "call i8 @llvm.vector.reduce.add.v16i8("]
+             "call i8 @llvm.vector.reduce.add.v16i8(", "call ptr @json_kesirli("]
     for s in ir.splitlines():
         for i, iz in enumerate(izler):
             if iz in s and (i != 0 or s.endswith(", align 1")):
@@ -37,10 +37,13 @@ def json(d, boz=None):
     a = olc(exe, s, b'+' + s)
     t = b'[' + b'123,2.75,' * 256 + b'0]'
     b = olc(exe, t, b'+' + t)
-    print("JSON yük", a[0], b[0], "metin", a[1], b[1], "tampona ekleme", a[3])
+    print("JSON yük", a[0], b[0], "metin", a[1], b[1], "tampona ekleme", a[3], "genel sayı", b[13])
     if not (a[0] == 512 and a[1] == 2 and 0 < a[3] <= len(s) + 300 and
-            b[0] >= 144 and 0 < b[1] < 85 and b[2] == 0 and b[9] == 0):
+            b[0] >= 144 and 0 < b[1] < 85 and b[2] == 0 and b[9] == 0 and b[13] == 0):
         raise ValueError("JSON blokları, ara kopya veya sayı dönüşümü")
+    us = olc(exe, b'[1.2345678901234567e+200]', b'+[1.2345678901234567e+200]')
+    if us[8] != 1 or us[11] != 3 or us[9] != 0 or us[13] != 1:
+        raise ValueError("JSON üst basamak yolu")
     for i in range(33):
         bas = b'"' + b'a' * i
         olc(exe, bas + b'\\n"', b'+' + bas + b'\\n"')
@@ -78,6 +81,9 @@ def regex(d, boz=None):
     s = b"a" * 4096 + b"z31"
     a = olc(exe, s + b"\tz[0-9]{2}", b"4096,3")
     b = olc(exe, s + b"\t[zZ][0-9]+", b"4096,3")
+    duz = olc(exe, s + b"\tz31", b"4096,3")
+    if duz[0] < 512 or duz[6]:
+        raise ValueError("regex düz alt dizgi")
     print("Regex sabit", a[7], "Pike", a[6], b[6])
     if a[6] or a[7] != 1 or not 0 < b[6] < 12:
         raise ValueError("geçiş tablosu veya başlangıç kümesi")

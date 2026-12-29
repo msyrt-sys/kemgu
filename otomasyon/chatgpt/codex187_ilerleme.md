@@ -36,3 +36,21 @@ Paralel koşum eki geçerli. Seçicinin ön izlemesi `test_tumu` verdiğinde
   tabandan hızlı. `boz.py` 13/13 kırmızı, tam çarpıma dönüşte
   14724 → 96108 çağrı, saymada 64 → 256 toplam. Eşlik tekrarı geçti.
   `calistir_hiz172` 22 iş × 3 ikili geçti. Seçici tam takım.
+
+## Son bağlantılar ve ek ölçümler
+
+- 22.09–22.15 · Belge üreticisi arama için yeni genel girişin zorunlu
+  test ve sözleşme kaydını bulamadı. Sözleşmelerin 429 genel bildirimi
+  aynı bırakıldı. İç yardımcılar tüketicilerine taşındı. `regex.ara` düz
+  ASCII aramasını, `tum_bul` ve `degistir` tek bayt sayımını kullanıyor.
+  `json.yaz` aralık yöntemini taban biçimiyle kullanıyor. `arama.kem`
+  ve `kesir.kem` tabanla aynı. Ayrıntılar ve C187-001/002 örnekleri
+  [bulgularda](../../docs/drivers/codex187_bulgular.md).
+- Son ölçümde çekirdek 19, yük 29,10 → 30,20. 200282 girdinin eşliği
+  yeniden doğrulandı. Her sonlu üs için 200 rastgele anlamlı ve beş
+  sınır seçimiyle iki işarette 943820 sayı geçti. En kısa gösterime ek
+  olarak JSON'un eski biçimi de çalışma zamanı çıktısıyla birebir.
+- Genel sayı yoluna bağlanınca kısa yazmayı kaldırma önce sessiz kaldı.
+  `json_kesirli` çağrı sayısıyla yakalandı. Düz regex ve geniş üs yollarını
+  kapatma da eklendi. Son `boz.py` 15/15 kırmızı, ardından
+  `calistir_hiz187` 3 sn, atlama yok.

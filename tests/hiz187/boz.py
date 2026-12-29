@@ -9,6 +9,8 @@ KURALLAR = [
     (json, "a.dizin[a.poz / 16] != 2", "a.dizin[a.poz / 16] != 4"),
     (json, "a.dizin[blok] == 1", "a.dizin[blok] == 5"),
     (json, "y < 1000000000.0", "y < 0.0"),
+    (json, "json_ekle(d, json_kesirli(x));", "json_ekle(d, kesirli_metin(x));"),
+    (regex, "eğer rx_duz(r) {", "eğer yanlış {"),
     (arama, "n >= 1024", "n < 0"),
     (arama, "kalan < m", "kalan < 0 - n"),
     (arama, "iken n - i >= 64", "iken n - i < 0"),

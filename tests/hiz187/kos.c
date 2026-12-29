@@ -14,6 +14,8 @@ void say187(int i) { is[i]++; }
 
 extern const char *kesirli64_kisa(KdlBolge *, double);
 extern const char *kesirli32_kisa(KdlBolge *, float);
+extern const char *json_kesirli(KdlBolge *, double);
+extern const char *kdl_kesirli_metin_r(KdlBolge *, double);
 extern double oku187(KdlBolge *, const char *);
 
 static void dene(KdlBolge *b, char *s) {
@@ -28,6 +30,14 @@ static void dene(KdlBolge *b, char *s) {
         || (dar ? (strtof(sonuc, NULL) != x || (float)z != x) : (y != x || z != x))) {
         fprintf(stderr, "gidiş dönüş %s %s -> %s -> %a / %a\n", s, tam, sonuc, y, z);
         exit(4);
+    }
+    if (tum) {
+        const char *yeni = json_kesirli(b, x);
+        const char *eski = kdl_kesirli_metin_r(b, x);
+        if (strcmp(eski, yeni)) {
+            fprintf(stderr, "JSON %a %s != %s\n", x, eski, yeni);
+            exit(5);
+        }
     }
     puts(sonuc);
 }

@@ -12,7 +12,7 @@ def oku(p):
 
 def derle(d, ad, eski=False, say=False, boz=None, kosucu="kos.c"):
     # Tabanda alt dizgi araması yalnız metin modülündeydi.
-    modul = "metin" if eski and ad == "arama" else ad
+    modul = {"kesir": "json", "arama": "metin" if eski else "regex"}.get(ad, ad)
     p = Path("stdlib") / (modul + ".kem")
     kaynak = (sp.check_output(["git", "show", TABAN + ":" + p.as_posix()]).decode()
               if eski else oku(p))
