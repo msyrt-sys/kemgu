@@ -1,0 +1,18 @@
+// [D-1404] `değer`, `tamam`, `hata` parantezsiz desen olamaz (M003). [D-1405] `hiç` ve `boş` desenleri de sınanan değerin tipini sorar.
+çeşit R { A, B }
+çeşit G<T> { V(T), B }
+işlev a(r: sonuç<tam32, tam32>) -> tam32 { eşleş r { tamam => { ver 1; } hata(e) => { ver e; } } }
+işlev b(r: sonuç<tam32, tam32>) -> tam32 { eşleş r { hata => { ver 1; } _ => { ver 2; } } }
+işlev c(o: seçimlik<tam32>) -> tam32 { eşleş o { değer => { ver 1; } } }
+işlev d(o: seçimlik<sonuç<tam32, tam32>>) -> tam32 { eşleş o { değer(tamam) => { ver 1; } _ => { ver 2; } } }
+işlev e(x: tam32) -> tam32 { eşleş x { tamam => { ver 1; } _ => { ver 2; } } }
+işlev f(r: sonuç<tam32, metin>) -> tam32 { eşleş r { hiç => { ver 1; } _ => { ver 2; } } }
+işlev g(r: R) -> tam32 { eşleş r { hiç => { ver 1; } _ => { ver 2; } } }
+işlev h(x: tam32) -> tam32 { eşleş x { hiç => { ver 1; } _ => { ver 2; } } }
+işlev i<T>(x: T) -> tam32 { eşleş x { hiç => { ver 1; } _ => { ver 2; } } }
+işlev j(x: tam32) -> tam32 { eşleş x { boş => { ver 1; } _ => { ver 2; } } }
+işlev k(x: metin) -> tam32 { eşleş x { boş => { ver 1; } _ => { ver 2; } } }
+işlev l(o: seçimlik<tam32>) -> tam32 { eşleş o { değer(boş) => { ver 1; } _ => { ver 2; } } }
+işlev m(o: G<tam32>) -> tam32 { eşleş o { G::V(boş) => { ver 1; } _ => { ver 2; } } }
+işlev n(o: seçimlik<boş>) -> tam32 { eşleş o { değer(boş) => { ver 1; } } }
+işlev main() -> tam32 { ver 0; }
