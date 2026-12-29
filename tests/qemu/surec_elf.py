@@ -212,7 +212,12 @@ def ir_parcalari(w, derleyici, kaynak, birlesik, ortak, arm):
 
 # Aynı bayrakları anahtar ve gerçek komut paylaşır. Diğer sabit komutları
 # (kemgu'nun C parçaları, objcopy ve IR düzeltmeleri) bu dosyanın özeti kapsar.
-IR_BAYRAKLARI = ("-ffreestanding", "-nostdlib", "-mgeneral-regs-only", "-O2",
+# Çekirdek tariflerinin BM_X86 ve BM_A64_EL0 kısıtları bağımsızdır.
+def kullanici_bayraklari(arm):
+    return ("-mgeneral-regs-only",)
+
+
+IR_BAYRAKLARI = ("-ffreestanding", "-nostdlib", "-O2",
                  "-Wno-override-module", "-ffunction-sections", "-fdata-sections")
 LD_BAYRAKLARI = ("--gc-sections", "-z", "max-page-size=4096")
 BAGLAYICI = Path("linker/user-x86_64.ld")
@@ -242,7 +247,7 @@ def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, kemgu_araci=F
     ozet.update(hashlib.sha256(baglayici.read_bytes()).digest())
     ozet.update(modul_ozeti(birlesik).encode("ascii"))
     for alan in (kaynak.stem, str(eski), str(arm), str(kaynak.stem in TAHLIYELI),
-                 *IR_BAYRAKLARI, *LD_BAYRAKLARI):
+                 *IR_BAYRAKLARI, *kullanici_bayraklari(arm), *LD_BAYRAKLARI):
         ozet.update(alan.encode("utf-8") + b"\0")
     if kaynak.stem == "ir_elf":
         for ad in ("rt.bin", "paket.o"):
@@ -405,7 +410,7 @@ def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, s
 def ir_nesne(ir, nesne, arm=False):
     subprocess.run([
         arac("clang"), "-target", "aarch64-unknown-none" if arm else "x86_64-unknown-none",
-        *IR_BAYRAKLARI, "-x", "ir", ir, "-c", "-o", nesne,
+        *IR_BAYRAKLARI, *kullanici_bayraklari(arm), "-x", "ir", ir, "-c", "-o", nesne,
     ], check=True)
 
 
@@ -433,7 +438,7 @@ def kemgu_arac_nesneleri(derleyici, w, arm=False):
     for kaynak in (KEMGU_KESIR_ABI, KEMGU_ONDALIK):
         nesne = w / kaynak.with_suffix(".o").name
         subprocess.run([arac("clang"), "-target", "aarch64-unknown-none" if arm else "x86_64-unknown-none", "-ffreestanding",
-                        "-mgeneral-regs-only", "-Wall", "-Wextra", "-Werror", "-O2",
+                        *kullanici_bayraklari(arm), "-Wall", "-Wextra", "-Werror", "-O2",
                         "-ffunction-sections", "-fdata-sections", "-c", kaynak, "-o", nesne],
                        check=True)
         yield nesne

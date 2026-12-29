@@ -4,6 +4,8 @@ import re
 import shutil
 import subprocess
 
+from surec_elf import ir_nesne
+
 # Yalnız bu girişler bağlayıcının kökü ve konuk çağrı hedefi olabilir.
 BOLGE = {'kdl_bolge_olustur': 1, 'kdl_global_bolge_al': 2,
          'kdl_bolge_serbest': 3, 'kdl_bolge_ayir': 4, 'malloc': 5,
@@ -53,9 +55,7 @@ def hazirla(w, d, ortak, arm=False, *, masa=False):
     ir = w / 'rt.ll'
     ir.write_bytes(calistir('awk', '-f', 'test/strip_defined_declares.awk', ham))
     nesne, elf, veri = (w / ('rt.' + u) for u in ('o', 'elf', 'bin'))
-    calistir('clang', '-target', hedef, '-ffreestanding', '-nostdlib', '-O2',
-             '-mgeneral-regs-only', '-Wno-override-module', '-ffunction-sections',
-             '-fdata-sections', '-c', ir, '-o', nesne)
+    ir_nesne(ir, nesne, arm)
     # Yalnız bu sayısal paket donanım FP kullanır. Çağrı sınırı tamsayıdır.
     ek = []
     for ad in ('ir_kesir', 'kemgu_ondalik'):
