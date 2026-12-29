@@ -1,0 +1,6 @@
+tools/derleme/*188.py	calistir_surucu_konak calistir_anotasyon calistir_esdeger
+tools/derleme/anotasyon.py	calistir_anotasyon calistir_esdeger calistir_surucu_konak
+tests/derleme188/*	calistir_surucu_konak
++tests/drivers/mk/188-derleme.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex188*	calistir_belge_baglari
+otomasyon/chatgpt/codex188*	calistir_belge_baglari
