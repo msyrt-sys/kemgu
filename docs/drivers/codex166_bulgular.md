@@ -31,3 +31,11 @@ Taban `0f17d52e8`. [52 yolun işlevleri ve durum alanları](codex166_yollar.tsv)
 | Sekme ve arama | Aynı kılavuzda Alt+Tab pencereleri, Ctrl+Tab Okuyucu sekmelerini dolaşır. Ctrl+T boş sekme kurar, Ctrl+W son sekmede boş sayfa bırakır. Super genel arama yapar, Dosyalar Ctrl+F dizine, Düzenle Ctrl+F tampona, Okuyucu Ctrl+F sayfaya bakar. |
 | Pano, silme, geri alma, ad | [Kılavuz](../../belgeler/kullanici/README.md) panoda aynı ad, F5 ile başka ad der. F6 yol değiştirir. [Kısayollar](../../belgeler/kullanici/kisayollar.md) seçimsiz terminal Ctrl+C ile durdurmayı tarif eder. Bu nedenle Kopyala, Ctrl+Shift+C üretir. Dosyalar Delete çöp onayına, F8 geri yüklemeye gider. Düzenle Delete ve Backspace seçim yoksa farklı yönlerde siler. Geri al ve Ctrl+Z aynı geçmişi tüketir. |
 | Ayarlar | [Kısayollar](../../belgeler/kullanici/kisayollar.md) F3 ile yüksek karşıtlık, F11 ile saatli tema ve Ctrl+Boşluk ile kayıtsız sürücü değişimi tanımlar. Tema satırı tüm temaları dolaşır. Ctrl+Alt+Boşluk kalıcı düzen seçer. |
+
+## C166-007 · Seçili koşumda LSP istemcisinin ileti sırası
+
+**Kapsam dışı test kusuru.** `calistir_x86_surucu_seri` içindeki `calistir_girdi98`, ilk `didSave` adımında durdu. [Oturum testi](../../tests/girdi98/oturum.py#L73) kaydetmenin arkasına `workspace/symbol` ekliyor. 89. satırda ilk okuduğu nesnenin sorgunun yanıtı olduğunu varsayıyor.
+
+Tek başına yeniden üretmek için depo kökünde `PYTHONPATH=tests/girdi98 python3 -B -c 'import oturum; oturum.oturum(80)'` çalıştırıldı. Altıncı adım geçti, yedincide aynı `KeyError: 'id'` oluştu. Aynı girdilerde ilk iki çerçeveyi ayrı okuyunca önce `ana.kem` için boş tanı listeli `textDocument/publishDiagnostics` bildirimi, sonra `{"jsonrpc":"2.0","id":7,"result":[]}` yanıtı geldi. [Sunucu](../../selfhost/codegen.kem#L43325) kaydedilen belgeyi yeniden inceliyor. [Dalga 159 istemcisi](../../tests/lsp159/komsu.py#L40) yanıt gelene dek yayınları ayrı doğruluyor. Bu istemcinin altı sınaması aynı ikiliyle geçti.
+
+İlgili test ve sunucu dosyaları tabanla aynı. Düzeltme alanı `tests/girdi98/oturum.py`. Sorgu yanıtına kadar bildirimlerin hedefini ve içeriğini denetlemek gerekiyor. Dalga 166 bu dosyayı veya derleyiciyi değiştirmiyor.
