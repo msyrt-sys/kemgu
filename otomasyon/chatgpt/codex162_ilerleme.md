@@ -42,3 +42,16 @@ zorunluluğu olan son kapı tüm grupları baştan derler.
 - 5–6 için aynı seçili komut 1 sn, rc=2. Tabanda bulunan Kabul_Kaydi.md
   belge envanterinde yoktu. İzinli codex162_belgeler.tsv dosyasına bir satır
   eklenince `make -j2 calistir_belge_baglari` geçti. 150 belge doğrulandı.
+- Envanter onarımı sonrası 5–6 seçimi 11 sn, rc=2, yalnız bekleyen yüzey haritası.
+
+## 7 · Kapı ve bozma
+
+- `python3 -B tests/gercek162/bozma.py` dört geçici kopyada 4/4 geçti.
+  Her kopyada gerçek kapı rc=1 verdi. Hatalı beklenti 3 -3 7 yerine 3 -3 2
+  üretti ve “çıktı uyuşmazlığı” çıktı. Oyun kaynağı silinince “eksik program
+  veya fazladan kayıt: 39/40”, tüm kaynaklar silinince “sıfır program” çıktı.
+  Defter döngüsünde ilerleme durdurulunca 10 saniyede “zaman aşımı” geldi.
+  Geçici ikililer ve dosyalar koşum sonunda silindi. Kâhin ayrıca dosya
+  örneğinin diskteki gerçek UTF-8 baytlarını ve hatada dosya oluşmadığını denetler.
+- `make -j2 calistir_gercek162` 27,48 sn, 434/434 geçti. Bölüm 7 seçimi
+  14 sn, rc=2, yalnız bekleyen yüzey haritası.

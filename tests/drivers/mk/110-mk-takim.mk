@@ -49,3 +49,4 @@ include tests/drivers/mk/147-onbellek.mk
 include tests/drivers/mk/152-surec.mk
 include tests/drivers/mk/159-ilkgun.mk
 include tests/drivers/mk/161-kanit.mk
+include tests/drivers/mk/162-gercek.mk
