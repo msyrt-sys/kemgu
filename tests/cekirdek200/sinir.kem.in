@@ -25,6 +25,13 @@ işlev dene200(p: tam64) -> tam32 {
             eğer yuzey_oku(t,i%32,i/32)!=yuzey_oku(u,i%32,i/32) { ver 51; }
             i=i+1;
         }
+        yuzey_doldur(c,x,0,n,2,-99);
+        masa_doldur(d,x,0,n,2,-99);
+        i=0;
+        iken i<128 {
+            eğer yuzey_oku(t,i%32,i/32)!=yuzey_oku(u,i%32,i/32) { ver 52; }
+            i=i+1;
+        }
         tur=tur+1;
     }
     ver 0;

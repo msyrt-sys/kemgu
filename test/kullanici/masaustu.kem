@@ -1476,9 +1476,32 @@ işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 
         yaz=yaz+a; oku=oku+b; h=h-1;
     }
 }
+// Çift pikseli dört kez yaz. Artan tek pikseli genel yol taşısın.
+çıplak işlev masa_doldur(c: Yuzey,x: tam32,y: tam32,g: tam32,h: tam32,renk: tam32) {
+    değişken p: tam64=yuzey_alan_adresi(c,x,y,g,h);
+    eğer p==0 veya (p&7)!=0 veya (c.adim&1)!=0 veya g<8 {
+        yuzey_doldur(c,x,y,g,h,renk);
+        ver;
+    }
+    değişken v: tam64=(renk olarak tam64)&4294967295;
+    v=v|(v<<32);
+    değişken n: tam64=(g olarak tam64)/2;
+    değişken j: tam32=0;
+    iken j<h {
+        değişken i: tam64=0;
+        iken i+4<=n {
+            term_sayi_koy(p,i,v); term_sayi_koy(p,i+1,v);
+            term_sayi_koy(p,i+2,v); term_sayi_koy(p,i+3,v);
+            i=i+4;
+        }
+        iken i<n { term_sayi_koy(p,i,v); i=i+1; }
+        eğer (g&1)!=0 { yuzey_yaz(c,x+g-1,y+j,renk); }
+        p=p+(c.adim olarak tam64)*4; j=j+1;
+    }
+}
 çıplak işlev masa_satir_doldur(taban: tam64, sol: tam32, sag: tam32, renk: tam32) -> tam32 {
     eğer sol<0 { sol=0; }
-    eğer sag>sol { yuzey_doldur(yuzey_satir_ac(taban),sol,0,sag-sol,1,renk); }
+    eğer sag>sol { masa_doldur(yuzey_satir_ac(taban),sol,0,sag-sol,1,renk); }
     ver 0;
 }
 çıplak işlev masa_olcek_sinir(x: tam32) -> tam32 {
@@ -5994,7 +6017,7 @@ işlev galeri_kucuk(g: &MasaGaleri,yer: tam32,r: seçimlik<Tarama>) {
     eğer yer<0 veya yer>=4 { ver; }
     değişken tuval: Yuzey=galeri_tuval(g);
     değişken ilk: tam32=yer*GALERI_KUCUK_YUK;
-    yuzey_doldur(tuval,0,ilk,GALERI_KUCUK_GEN,GALERI_KUCUK_YUK,GALERI_TUVAL);
+    masa_doldur(tuval,0,ilk,GALERI_KUCUK_GEN,GALERI_KUCUK_YUK,GALERI_TUVAL);
     eşleş r {
         hiç=>{}
         değer(v)=>{
@@ -10695,7 +10718,7 @@ işlev masa_ilk_hucre(p: tam64,g: &MasaIlkGorunum,satir: tam32,s: metin,on: tam3
             değişken gen: tam32=adet*16;
             değişken y: tam32=0;
             değişken c: Yuzey=yuzey_bagla(g.satir,(MASA_ILK_GEN*32) olarak tam64,gen,32,gen);
-            yuzey_doldur(c,0,0,gen,32,arka);
+            masa_doldur(c,0,0,gen,32,arka);
             değişken i: tam32=0;
             iken i<adet {
                 değişken glif: tam32=term_glif(f,dizi_al(kodlar,i));

@@ -26,3 +26,6 @@ Köprü kart ve 322 testi geçti (72,55 sn).
   komut/iş. ARM TCG toplam 5 023 181 → 2 053 510. Dört özet korundu.
   256 hizalama, yön ve kırpma durumunda her piksel eşit. Dördüncü
   sözcük yerine üçüncüyü taşıyan kopya 51 ile reddedildi.
+- 01.49 Bileştirme. Kopyanın ardından 4 290 → 1 932 ns, ilk taban 7 194 ns.
+  İki açılışta PC 25 273 komut/iş, ARM TCG 1 678 917 komut/pencere.
+  Rengi 32 yerine 31 bit kaydıran bozma 52 verdi. Bekçiler dahil 256 durum geçti.
