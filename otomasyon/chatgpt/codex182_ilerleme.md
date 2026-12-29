@@ -25,3 +25,22 @@ Konak ölçümünde 131, 173'ün is.kem programını mt_ayir ve mt_iade kitaplı
 6 son ölçüm. Dökümde bulunmayan ARM masa eşliği tarifi 2,301 sn. 170 ve 174 ek tariflerini de ölçtüm. Yalnız süreye göre sıralamada kabul bekleyen kabuğun da yuva tuttuğu senaryo 8 işte 37,33 dk. Kaynak payı ağırlığı ve hassas kapıların sona alınmasıyla 4/6/8 işte 56,11 / 39,69 / 34,72 dk. Uygun iş öne geçerse 56,11 / 38,04 / 33,41 dk. Sıra değişiminde 308 kök korundu. Önkoşul, CPU payı, bellek payı, sıra ve üst zaman aralığı bozmaları beş kez rc=1. Gerçek iki işlik küçük alt yapımda kilit devri ve çakışmama geçti. 22 test 1,69 sn. Süreç turu 152'nin 5 testi, ARM masa eşliği, ARM sabotaj104 ve SMP kilit de geçti.
 
 Bütçe sınamasını ikinci kez ölçüm kabuğunun içinden çalıştırdığımda bağımsız alt havuzlara taşınan ortam bayrağı dört hataya yol açtı. Kipi havuz dizinine bağladım. Ayrı çağrıda, ağırlıklı tek işte ve profil açık iki işte 22 + 58 test geçti (58 içinde shellcheck kurulu olmadığı için bir atlama). Profilde yalnız hızlı kapı ve bütçe vardı. Kapsam için yasak takımları çağırmadım.
+
+## Kapanış · 29 Aralık 2026 21.36 TRT
+
+- [x] 1 · 20.09'da okuyucunun iki testi geçti. 21.32'de 40 farklı kapının süre, CPU ve RSS tablosu tamamlandı. Ters aralık kırmızı.
+- [x] 2 · 20.13'te ilk dört test geçti. Sessiz çıkış ve ARM paylaşımı bozmaları kırmızı. Panik yerine başarılı çıkış iki kâhinde de kırmızı. 20.45'te dosyasız QMP uyanması eklendi.
+- [x] 3 · 20.15'te beş test geçti. Masa parçasını kaldırma kırmızı. 21.25'te gerçek iki işte tek ARM üretimi, iki doğrulama, 259 başarılı zaman satırı. Seri 604,06 → 319,11 sn. Kabuk 78,79 sn tamamen örtüştü. İkili duvar 357,85 sn.
+- [x] 4 · 20.20'de dokuz test geçti. CPU payı, toplam bellek, matris ve havuz tavanı bozmaları kırmızı. MBR, GPT, NIC ve PC21 geçti. APIC ve akıcılık yaklaşık %40 ve %36 CPU, E1000e %93. Son ağırlıklar bu ölçümleri içeriyor.
+- [x] 5 · 20.33'te 13 test geçti. Dört konuk bozması kırmızı. 21.30'da HTTP 152 bağlantı ve 2.214 kesit, oturum FAT/UTF-8, SMP 12 yapılandırma ve beş x86 açılışında işlevsel sonuçlar başarılı. Son medyanlar 424,6/369,8 ms. Çekişme 3 nedeniyle OLCULEMEDI. 21.35'te de dış çekişme bitmedi. Sessiz süre kararı yok.
+- [x] 6 · 20.42'de 18 test geçti. Beş benzetim bozması kırmızı. Son 22 testlik kapı 1,49 sn. Nihai J=4/6/8 hesabı uygun iş öne geçerse 56,11 / 38,05 / 33,69 dk. Bekleyen kabuk yuva tutarsa 56,23 / 39,73 / 34,81 dk. Önceki sayılar ara ağırlıklara aittir.
+
+VARSAYIM · Sıralama ölçütü tek tarifin süresi. Eski üç ARM üretimi için ortalama, tekrarlanan alt tarifler için şemsiye sınırı kullanıldı. Benzetim 16 GiB kullanılabilir bellekle başlıyor. Kurulumdaki temiz klon ve komut sırası korundu. Farklı CPU, dış yük ve önbellek nedeniyle G6 sonucu bu ölçümden çıkarılamaz.
+
+İki yerel ölçüm sırası kullandım. İkinci sıraya devredilen bölümün tekrarına gelmeden ilk make'i durdurdum (sıra rc=143, UEFI kabuk ikinci sırada rc=0). Kabuk14'ün iki konuklu bölümünde ikinci sırayı beklettim. Bu kapıyı ayrıca bir işçiyle ve beş turun hepsiyle kesintisiz ölçtüm, 155,24 sn. İkinci sırada belge15'in önkoşulu bayat haritaları yakaladı. Kapanışta yalnız araçlarla yeniledim. Belge15 tekrarında sekiz kaynak, 178 komut, rc=0. İki başarısız ilk kapının onarımı ve yeniden sonuçları yukarıda.
+
+Paralel koşum eki gereği bölüm aralarında seçiciyi yürütmesiz okudum. Son `--taban fde3b687e` seçiminin 29 hedefini kendi ölçüm, teyit ve kapanış komutlarıyla kapsadım. Toplu test_secili ve yasaklanan tam, geniş ve dayanıklılık takımları çalışmadı. Dış koşucuya bağlanmadım. Kapsam tabana göre 36 dosya, izin dışı 0. Görev metninde ayrı bir ek havuz bulunmuyor.
+
+Kapanışta 12/12 başarılı. `calistir_takim182`, `calistir_sabotaj158`, `calistir_kapi_kayit`, `calistir_kapi178`, `calistir_kapi_kapsam`, `calistir_kapi_butcesi`, `calistir_uretilenler`, `calistir_belge_baglari`, `calistir_belge154`, `calistir_tarif_tasinabilir`, `lint`, `calistir_chatgpt_kopru`. 178 ve 154 için ek olarak `-f Makefile -f tests/drivers/Makefile.drivers` kullanıldı. Köprü kart ve 322 testi geçti. Envanter 841 kayıt, 117 çözülemeyen kayıt, 0 hata. Geniş koşum kaydı olmadığından yaş ve yerleşim doğrulanmadı. Üretilen 65 dosya güncel. Son günlükler `build/182/kapanis182` altında.
+
+Toplam yaklaşık 92 dakika, altı bölüm, 22 yeni test, 19 farklı yerel bozma kontrolü (tekrarlar hariç). Derleyici kusuru bulunmadı. Kapsam dışı kaynak değişikliği, dal değişimi, ağdan indirme, push, PR ve birleştirme yapılmadı.
