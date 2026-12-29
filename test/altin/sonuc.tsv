@@ -211,6 +211,9 @@ test/cg_korpus/cg_annotsuz_deger.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_arg_param_genisletme.kem	ab9a602650376146d4d93540b53ba1a177ee2ee1e0167b9d728c883e86dbd352	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_arg_param_genisletme.kem	=	yapı	-	-	-	{"imza":["alti:i64","genis_yol:i64","literal_yol:i64","main:i32","tum_bir:i64"],"volatile":0}
 test/cg_korpus/cg_arg_param_genisletme.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_asm_bayrak.kem	79f9834948a28173690b8b643ae6395f8bdefb3da1012a0eeb4285604b77cfd3	bölge	-	-	-	{"dizi":"","ortam":""}
+test/cg_korpus/cg_asm_bayrak.kem	=	yapı	-	-	-	{"imza":["main:i32","sec:i32"],"volatile":0}
+test/cg_korpus/cg_asm_bayrak.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_asm_bozulan_x30_arm64.kem	8682b0ed8165f1b44cfa97032dbcf53b38ffb14224d2bf995af5e379c64fbbb7	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_asm_bozulan_x30_arm64.kem	=	yapı	-	-	-	{"imza":["cagir_1610:i64","hedef_1610:i64","main:i32"],"volatile":0}
 test/cg_korpus/cg_asm_bozulan_x30_arm64.kem	=	çalışma	42	boş	[]	-
