@@ -10,7 +10,7 @@ from arm_smp_kahin import makine
 from bekle import bekle, vcpu_saati
 from calisma_dizini import calisma_dizini
 from dalga52_arm_token import BAS, SON, ORTAK, disk_yaz, nesne
-from dalga53_arm_llvm import elf_derle, GIRIS
+from dalga53_arm_llvm import elf_derle, GIRIS, LLVM_HEAP
 from dalga55_ir import hedef_retleri, olumsuzlar
 from dalga55_korpus import KORPUS, konak
 from dalga56_korpus import RED, kaynaklar
@@ -29,7 +29,11 @@ HAVUZ = int(re.search(r'kem_heap_kur\((0x[0-9a-f]+),', (PARCA / 'ir_arm_giris.ke
 CIKTI = SAYFA + 0x541a0000 - TABAN
 
 
-def bolumler(veri):
+# Üretilen küçük programın havuzu: test/kullanici/parcalar/ir_arm_giris.kem.
+IR_HEAP = HAVUZ
+
+
+def bolumler(veri, havuz=IR_HEAP):
     tip, mimari, surum, giris, ph = struct.unpack_from('<HHIQQ', veri, 16)
     assert veri.startswith(b'\x7fELF\x02\x01\x01')
     assert (tip, mimari, surum, giris) == (2, 183, 1, TABAN)
@@ -38,7 +42,7 @@ def bolumler(veri):
     for i in range(n):
         tur, izin, ofset, va, _, dosya, bellek_boy, _ = struct.unpack_from('<II6Q', veri, ph+i*boy)
         if tur == 1:
-            assert izin in (4, 5, 6) and TABAN <= va <= va + bellek_boy <= HAVUZ
+            assert izin in (4, 5, 6) and TABAN <= va <= va + bellek_boy <= havuz
             assert dosya <= bellek_boy and ofset + dosya <= len(veri)
             yield izin, ofset, va, dosya
 
@@ -64,11 +68,11 @@ def derle(w, d, kapasite=65536):
     return girdi_bul(elf, kapasite)
 
 
-def girdi_bul(elf, kapasite=65536):
+def girdi_bul(elf, kapasite=65536, havuz=IR_HEAP):
     adres, = re.findall(rb'^(\w+) R ir_girdi$', calistir('llvm-nm', elf), re.M)
     a = int(adres, 16)
     veri = elf.read_bytes()
-    yer, = (ofset + a - va for izin, ofset, va, boy in bolumler(veri)
+    yer, = (ofset + a - va for izin, ofset, va, boy in bolumler(veri, havuz)
             if izin == 4 and va <= a and a + 8 + kapasite <= va + boy)
     return veri, yer
 
@@ -130,7 +134,7 @@ def kos(w, d, sec, cekirdek=None):
     kapasite = max(len(src) for _, src in girdiler) + 1
     assert kapasite <= 65536
     kaynak = girdi_nesnesi(w, 'kaynak', kapasite)
-    on, taban = girdi_bul(elf_derle(w, d, GIRIS, girdi=kaynak), kapasite)
+    on, taban = girdi_bul(elf_derle(w, d, GIRIS, girdi=kaynak), kapasite, LLVM_HEAP)
     print('ARM56 kaynak kapasitesi', kapasite, 'IR kapasitesi', 65536, flush=True)
     ornek = subprocess.check_output(['build/codegen', '--llvm', '--mimari', 'arm64', KORPUS[1]])
     for ad, (girdi, tani) in hedef_retleri(ornek, b'aarch64', b'x86_64').items():

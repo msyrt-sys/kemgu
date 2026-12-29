@@ -692,6 +692,7 @@ calistir_kripto_check: $(BUILD)/kemgu$(EXE) | $(BUILD)
 #   eklenmesi o adimin SON isidir (kapi o onarimin dogrulamasidir).
 calistir_kripto_kosum: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
 	@bash test/kripto_kosum_harness.sh
+	@python3 -B tests/kripto_hiz/kapi.py
 	@python3 -B tests/drivers/d70/kapi.py --takim
 
 # ARM64 (aarch64) cross-compile dogrulama — DGX Spark / Android NDK altyapisi

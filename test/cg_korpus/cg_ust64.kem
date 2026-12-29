@@ -1,0 +1,145 @@
+// [D-1631] 64x64 çarpımın üst yarısı: 32 bitlik yarımlarla yazılan kalıp tek geniş çarpıma iner. Kalıptan bir düğümle ayrılan gövde
+// (`yakin*`) kendi anlamını korumalı: her biri, aynı hesabın fazladan deyimli (hiç tanınmayan) eşiyle karşılaştırılır ve en az bir
+// girdide doğru üst yarıdan farklıdır. Exit: 42
+
+işlev ust(a: dtam64, b: dtam64) -> dtam64 {
+    değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32;
+    değişken x: dtam64 = ah * bl + ((al * bl) >> 32);
+    değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32);
+}
+işlev ust_gizli(p: sabitsüre<dtam64>, q: sabitsüre<dtam64>) -> sabitsüre<dtam64> {
+    değişken pa: sabitsüre<dtam64> = p & 4294967295; değişken pu: sabitsüre<dtam64> = p >> 32;
+    değişken qa: sabitsüre<dtam64> = q & 4294967295; değişken qu: sabitsüre<dtam64> = q >> 32;
+    değişken s: sabitsüre<dtam64> = pu * qa + ((pa * qa) >> 32);
+    değişken t: sabitsüre<dtam64> = pa * qu + (s & 4294967295);
+    ver pu * qu + (s >> 32) + (t >> 32);
+}
+// Kaydır-topla: kalıptan bağımsız başvuru.
+işlev ust_yavas(a: dtam64, b: dtam64) -> dtam64 {
+    değişken u: dtam64 = 0; değişken l: dtam64 = 0; değişken i: tam32 = 63;
+    iken i >= 0 {
+        u = (u << 1) | (l >> 63); l = l << 1;
+        eğer ((b >> i) & 1) == 1 { değişken t: dtam64 = l + a; eğer t < l { u = u + 1; } l = t; }
+        i = i - 1;
+    }
+    ver u;
+}
+işlev yakin0(a: dtam64, b: dtam64) -> dtam64 {
+    değişken al: dtam64 = a & 0x7fffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32);
+}
+işlev esi0(a: dtam64, b: dtam64) -> dtam64 {
+    değişken n: dtam64 = 0; değişken al: dtam64 = a & 0x7fffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32) + n;
+}
+işlev yakin1(a: dtam64, b: dtam64) -> dtam64 {
+    değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 33; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32);
+}
+işlev esi1(a: dtam64, b: dtam64) -> dtam64 {
+    değişken n: dtam64 = 0; değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 33; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32) + n;
+}
+işlev yakin2(a: dtam64, b: dtam64) -> dtam64 {
+    değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = a & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32);
+}
+işlev esi2(a: dtam64, b: dtam64) -> dtam64 {
+    değişken n: dtam64 = 0; değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = a & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32) + n;
+}
+işlev yakin3(a: dtam64, b: dtam64) -> dtam64 {
+    değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 31; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32);
+}
+işlev esi3(a: dtam64, b: dtam64) -> dtam64 {
+    değişken n: dtam64 = 0; değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 31; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32) + n;
+}
+işlev yakin4(a: dtam64, b: dtam64) -> dtam64 {
+    değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bh) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32);
+}
+işlev esi4(a: dtam64, b: dtam64) -> dtam64 {
+    değişken n: dtam64 = 0; değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bh) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32) + n;
+}
+işlev yakin5(a: dtam64, b: dtam64) -> dtam64 {
+    değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl - ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32);
+}
+işlev esi5(a: dtam64, b: dtam64) -> dtam64 {
+    değişken n: dtam64 = 0; değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl - ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32) + n;
+}
+işlev yakin6(a: dtam64, b: dtam64) -> dtam64 {
+    değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xfffffffe);
+    ver ah * bh + (x >> 32) + (y >> 32);
+}
+işlev esi6(a: dtam64, b: dtam64) -> dtam64 {
+    değişken n: dtam64 = 0; değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xfffffffe);
+    ver ah * bh + (x >> 32) + (y >> 32) + n;
+}
+işlev yakin7(a: dtam64, b: dtam64) -> dtam64 {
+    değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (al & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32);
+}
+işlev esi7(a: dtam64, b: dtam64) -> dtam64 {
+    değişken n: dtam64 = 0; değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (al & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32) + n;
+}
+işlev yakin8(a: dtam64, b: dtam64) -> dtam64 {
+    değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (x >> 32);
+}
+işlev esi8(a: dtam64, b: dtam64) -> dtam64 {
+    değişken n: dtam64 = 0; değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (x >> 32) + n;
+}
+işlev yakin9(a: dtam64, b: dtam64) -> dtam64 {
+    değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 31);
+}
+işlev esi9(a: dtam64, b: dtam64) -> dtam64 {
+    değişken n: dtam64 = 0; değişken al: dtam64 = a & 0xffffffff; değişken ah: dtam64 = a >> 32; değişken bl: dtam64 = b & 0xffffffff; değişken bh: dtam64 = b >> 32; değişken x: dtam64 = ah * bl + ((al * bl) >> 32); değişken y: dtam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 31) + n;
+}
+işlev isaretli(a: tam64, b: tam64) -> tam64 {   // işaretli kaydırma: tanınmaz
+    değişken al: tam64 = a & 0xffffffff; değişken ah: tam64 = a >> 32; değişken bl: tam64 = b & 0xffffffff; değişken bh: tam64 = b >> 32; değişken x: tam64 = ah * bl + ((al * bl) >> 32); değişken y: tam64 = al * bh + (x & 0xffffffff);
+    ver ah * bh + (x >> 32) + (y >> 32);
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<dtam64> = [0, 1, 2, 0xffffffff, 0x100000000, 0xffffffffffffffff, 0x8000000000000000, 0x123456789abcdef1, 0xfedcba9876543217, 0x7ffffffffffff];
+    değişken fark: Dizi<tam32> = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    için a: d {
+        için b: d {
+            değişken w: dtam64 = ust_yavas(a, b);
+            eğer ust(a, b) != w { ver 1; }
+            eğer ifşa(ust_gizli(sabitsüre_olustur(a), sabitsüre_olustur(b))) != w { ver 2; }
+            eğer yakin0(a, b) != esi0(a, b) { ver 10; }
+            eğer yakin0(a, b) != w { fark[0] = 1; }
+            eğer yakin1(a, b) != esi1(a, b) { ver 11; }
+            eğer yakin1(a, b) != w { fark[1] = 1; }
+            eğer yakin2(a, b) != esi2(a, b) { ver 12; }
+            eğer yakin2(a, b) != w { fark[2] = 1; }
+            eğer yakin3(a, b) != esi3(a, b) { ver 13; }
+            eğer yakin3(a, b) != w { fark[3] = 1; }
+            eğer yakin4(a, b) != esi4(a, b) { ver 14; }
+            eğer yakin4(a, b) != w { fark[4] = 1; }
+            eğer yakin5(a, b) != esi5(a, b) { ver 15; }
+            eğer yakin5(a, b) != w { fark[5] = 1; }
+            eğer yakin6(a, b) != esi6(a, b) { ver 16; }
+            eğer yakin6(a, b) != w { fark[6] = 1; }
+            eğer yakin7(a, b) != esi7(a, b) { ver 17; }
+            eğer yakin7(a, b) != w { fark[7] = 1; }
+            eğer yakin8(a, b) != esi8(a, b) { ver 18; }
+            eğer yakin8(a, b) != w { fark[8] = 1; }
+            eğer yakin9(a, b) != esi9(a, b) { ver 19; }
+            eğer yakin9(a, b) != w { fark[9] = 1; }
+        }
+    }
+    eğer isaretli(0 - 1, 2) != 0 - 1 { ver 4; }
+    için f: fark { eğer f == 0 { ver 3; } }
+    ver 42;
+}
