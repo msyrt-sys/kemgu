@@ -13,6 +13,8 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, "tools/derleme")
+import anotasyon
+import esdeger
 from olcum188 import hazirla, kaynak_ir, tek
 from onbellek188 import Onbellek, anahtar
 from parca188 import derle
@@ -95,6 +97,18 @@ class Kapi(unittest.TestCase):
             a, b = havuz.map(lambda _: self.kur(), range(2))
         self.assertEqual(a[0] + b[0], 4)
         self.assertEqual(a[1], b[1])
+
+    def test_ortak(self):
+        # Aynı IR için iki ayrı kapı, iki bağlama ve iki çalıştırma.
+        beklenen = (0, f"{sum(range(32))}\n".encode())
+        with patch.object(anotasyon, "Onbellek", return_value=self.depo), \
+                patch.object(subprocess, "run", wraps=subprocess.run) as kos:
+            for kapi in (anotasyon, esdeger):
+                self.assertEqual(kapi.kos("build/kemgu", self.src, self.d / kapi.__name__), beklenen)
+            komutlar = [c.args[0] for c in kos.call_args_list]
+            self.assertEqual(sum("-c" in k for k in komutlar), 1)
+            self.assertEqual(sum("build/kdl_runtime.o" in k for k in komutlar), 2)
+            self.assertEqual(sum("--llvm" in k for k in komutlar), 2)
 
     def test_gelistir(self):
         # Paket sarmalayıcısını özel bir kurulum ağacında da çalıştır.

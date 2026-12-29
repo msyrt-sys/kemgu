@@ -36,10 +36,13 @@ def anahtar(veri, bayrak, arac):
 
 
 class Onbellek:
-    def __init__(self, kok=None, sinir=256 << 20, adet=1024):
+    def __init__(self, kok=None, sinir=256 << 20, adet=8192):
         self.kok = kok or KOK / "build/ir188"
-        self.sinir = sinir
-        self.adet = adet
+        # Ortak depoyu 16 bağımsız bölmeye ayır. Her yayın en çok
+        # 512 kaydı tarar, bütün bölmelerin toplamı üst sınırı aşamaz.
+        self.oneki = 1 if kok is None else 0
+        self.sinir = sinir // 16**self.oneki
+        self.adet = adet // 16**self.oneki
         clang = Path(shutil.which("clang") or "clang").absolute()
         st = clang.stat()
         self.arac = kimlik(clang, (st.st_dev, st.st_ino, st.st_size, st.st_ctime_ns))
@@ -50,14 +53,14 @@ class Onbellek:
         veri = sha256(yol.stem.encode() + veri).digest() + veri
         if len(veri) > self.sinir:
             return
-        with kilit_al(self.kok / "yayin"):
-            for eski in self.kok.glob(".yaz-*"):
+        with kilit_al(yol.parent / "yayin"):
+            for eski in yol.parent.glob(".yaz-*"):
                 eski.unlink()
-            with NamedTemporaryFile(dir=self.kok, prefix=".yaz-", delete=False) as f:
+            with NamedTemporaryFile(dir=yol.parent, prefix=".yaz-", delete=False) as f:
                 f.write(veri)
             os.replace(f.name, yol)
             dosyalar = []
-            for kayit in self.kok.glob("*.nesne"):
+            for kayit in yol.parent.glob("*.nesne"):
                 st = kayit.stat()
                 dosyalar.append((st.st_mtime_ns, kayit, st.st_size))
             boy = 0
@@ -70,11 +73,11 @@ class Onbellek:
     def al(self, ir, bayrak, hedef, uret):
         """İsabeti döndür. Üretim hata verirse hiçbir şey yayımlama."""
         k = anahtar(ir, bayrak, self.arac)
-        yol = self.kok / (k + ".nesne")
+        yol = self.kok / k[:self.oneki] / (k + ".nesne")
         # Budama hiçbir zaman parça kilidi istemez. Derleme sırasında öteki
         # önekler serbesttir. Okunan baytlar budamadan sonra da geçerlidir.
         with kilit_al(self.kok / k[:2]):
-            with kilit_al(self.kok / "yayin"):
+            with kilit_al(yol.parent / "yayin"):
                 if yol.exists():
                     kayit = yol.read_bytes() if yol.stat().st_size <= self.sinir else b""
                     veri = kayit[32:]

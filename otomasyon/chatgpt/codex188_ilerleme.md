@@ -24,3 +24,8 @@ Paralel koşum eki uyarınca tam, geniş ve dayanıklılık takımları entegras
 
 - Depo aracı ve Linux paketi -O0 ile çalışıyor. Yüz satırda üç temiz çağrı dış saatle 0,13 / 0,15 / 0,11 sn, sonuç 496. Her iki yolda beş hatalı programın her biri SIGABRT ve beklenen panik tanısıyla durdu. calistir_derleme188 dokuz sınama 22,62 sn, atlama yok.
 - calistir_surum143 (143 ve 153 mk dosyaları) 182,15 sn, iki dil arşivi ve iki OS arşivi eş, yalıtılmış kurulum ve iki konuk geçti. Seçici tam takım istedi. Kurulum kılavuzuna seçim ve temiz koşum eklendi.
+
+## 5. Kapılar arasında paylaşım
+
+- calistir_anotasyon 722 kaynak, 2296 varyant, 0 hata, 87,97 sn. calistir_esdeger 722 kaynak, 3886 varyant, 18002 yer, 0 hata, 155,13 sn. İki kapının ortak kos işlevi aynı nesneyi kullanıyor. test_ortak gerçek çağrıları saydı, iki IR üretimi, bir nesne derlemesi ve iki bağlama. Her iki çıktı da 496.
+- Ortak depo 16 bölme, toplam 256 MiB ve en fazla 8192 nesne. Özel test deposu ayrı. Üç kapatma anahtarı da eski kayıtları devre dışı bırakıyor. Harita eklendiğinde seçici 12 hedefe indi. Paralel koşum eki gereği iki büyük şemsiyeyi açmadan doğrudan ilgili kapıları çalıştırıyorum.
