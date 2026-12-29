@@ -1,0 +1,10 @@
+// Her bilet yalnız bir kez okutulur.
+çeşit Bilet { Var(tekkez<tam32>), Yok }
+işlev main() -> tam32 {
+    değişken k = Bilet::Var(tekkez_olustur(42));
+    eşleş k {
+        Bilet::Var(b) => { yazdir_tam(kullan(b)); }
+        Bilet::Yok => {}
+    }
+    ver 0;
+}

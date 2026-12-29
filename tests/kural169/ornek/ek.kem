@@ -1,0 +1,10 @@
+özellik P {}
+uygula P için tam32 {}
+özellik Seç { işlev seç<T>(&kendin, x: T) -> T; }
+yapı S { n: tam32; }
+uygula Seç için S { işlev seç<U>(&kendin, x: U) -> U { ver x; } }
+işlev main() -> tam32 {
+    değişken s = S { n: 42 };
+    yazdir_tam(s.seç(s.n));
+    ver 0;
+}

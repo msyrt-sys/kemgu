@@ -151,6 +151,36 @@ işlev main() -> tam32 {
 genişletmek bu kaybı geri almaz. İkinci satırda iki sayı da önce
 `tam32` olduğu için sonuç `128` olur.
 
+### Parantez içindeki toplam hangi genişlikte?
+
+Hedef tipi yalnız son işlemde kullanacağını varsayma. Aşağıda ilk
+toplam sekiz bitte sararak −56 oluyor. Bölme bu değeri ikiye bölüyor.
+İkinci toplam için geniş bir hedef seçtik.
+
+<!-- örnek genişlik -->
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken dar: tam8 = (100 + 100) / 2;
+    değişken geniş: tam32 = (100 + 100) / 2;
+    yazdir_tam(dar olarak tam32);
+    yazdir_tam(geniş);
+    yazdir_metin(tam_metin(1 << 40));
+    ver 0;
+}
+```
+```cikti
+-28
+100
+1099511627776
+```
+
+Son satırda metne çevrilecek sayı 64 bitte hesaplanır. Bir işlevin
+dar tamsayı parametresi ise işlemin genişliğini daraltabilir. İki
+sayının da tipi yazılmamışsa ortak genişlik yazım sırasına bağlı
+değildir. Özellikle genel bir işlevde bölenin seçilen genişlikte
+sıfıra dönüşmediğini denetle. Sıfıra bölme programı durdurur.
+
 ## Ad seçimi
 
 Dil bazı sözcükleri kendi kullanımı için ayırır. Örneğin `uygula`

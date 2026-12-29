@@ -1,0 +1,8 @@
+// Bellek yetkisi varyantla taşınır ve aynı kolda geri alınır.
+çeşit K { Var(yetki<Bellek>), Yok }
+işlev main() -> tam32 {
+    değişken k = K::Var(yetki_olustur(3, 3));
+    eşleş k { K::Var(y) => { geri_al(y); } K::Yok => {} }
+    yazdir("bitti");
+    ver 0;
+}

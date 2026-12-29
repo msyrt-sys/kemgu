@@ -1,0 +1,7 @@
+yapı K<T> { d: Dizi<T>; }
+yapı A<T> { alt: K<A<T>>; }
+işlev main() -> tam32 {
+    değişken a: A<tam32> = A { alt: K { d: [] } };
+    yazdir_tam(dizi_boyut(a.alt.d));
+    ver 0;
+}

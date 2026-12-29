@@ -1,0 +1,8 @@
+yapı S { n: tam32; }
+uygula S { işlev al(&kendin) -> &S { ver kendin; } }
+işlev main() -> tam32 {
+    değişken s = S { n: 42 };
+    değişken p = s.al();
+    yazdir_tam((*p).n);
+    ver 0;
+}

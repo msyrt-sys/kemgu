@@ -1,0 +1,12 @@
+// dosya: ana.kem
+kullan a;
+kullan b::{f};
+işlev main() -> tam32 {
+    değişken g: işlev(tam32) -> tam32 = f;
+    yazdir_tam(f(42));
+    ver 0;
+}
+// dosya: a.kem
+işlev f(x: metin) -> metin { ver x; }
+// dosya: b.kem
+genel işlev f(x: tam32) -> tam32 { ver x; }

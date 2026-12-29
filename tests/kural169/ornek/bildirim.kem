@@ -1,0 +1,9 @@
+özellik P {}
+uygula P için tam64 {}
+yapı Kap<T: P> { n: T; }
+yapı Dış<U: P> { k: Kap<U>; }
+işlev main() -> tam32 {
+    değişken d: Dış<tam64> = Dış { k: Kap { n: 42 } };
+    yazdir_tam(d.k.n olarak tam32);
+    ver 0;
+}

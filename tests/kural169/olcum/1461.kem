@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    değişken n: tam8 = (100 + 100) / 2;
+    yazdir_tam(n olarak tam32);
+    ver 0;
+}

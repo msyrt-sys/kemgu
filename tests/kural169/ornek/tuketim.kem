@@ -1,0 +1,7 @@
+yapı tekkez Bilet { no: tam32; }
+yapı tekkez Zarf { b: Bilet; }
+işlev main() -> tam32 {
+    değişken z = Zarf { b: Bilet { no: 42 } };
+    eşleş z { Zarf { b } => { yazdir_tam(b.no); imha(b); } }
+    ver 0;
+}

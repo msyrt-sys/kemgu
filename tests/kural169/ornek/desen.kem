@@ -1,0 +1,7 @@
+yapı S { n: tam32; }
+işlev main() -> tam32 {
+    değişken s = S { n: 1 };
+    eşleş &değişken s { x => { x.n = 42; } }
+    yazdir_tam(s.n);
+    ver 0;
+}

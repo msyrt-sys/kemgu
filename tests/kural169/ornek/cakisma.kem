@@ -1,0 +1,13 @@
+// dosya: ana.kem
+kullan ara;
+modül q { modül a { sabit K: tam32 = 2; } genel işlev al() -> tam32 { ver a::K; } }
+modül b { sabit K: tam32 = 40; }
+işlev main() -> tam32 {
+    yazdir_tam(ara::al() + q::al());
+    ver 0;
+}
+// dosya: ara.kem
+kullan a;
+genel işlev al() -> tam32 { ver a::K; }
+// dosya: a.kem
+genel sabit K: tam32 = 40;

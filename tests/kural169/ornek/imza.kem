@@ -1,0 +1,8 @@
+özellik Al<T> { işlev al(&kendin, x: T) -> T; }
+yapı S { n: tam32; }
+uygula Al<tam64> için S { işlev al(&kendin, x: tam64) -> tam64 { ver x olarak tam64; } }
+işlev main() -> tam32 {
+    değişken s = S { n: 1 };
+    yazdir_tam(s.al(42) olarak tam32);
+    ver 0;
+}

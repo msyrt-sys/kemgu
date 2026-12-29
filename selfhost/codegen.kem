@@ -20265,6 +20265,11 @@ işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
             eğer metin_esit(kod, "L013") { ver metin_birlestir("Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin: ", dizi_al(p.ek_ad, k)); }
             eğer metin_esit(kod, "RT004") veya metin_baslar(kod, "L") veya metin_baslar(kod, "CP") veya metin_baslar(kod, "CT")
               veya metin_baslar(kod, "BL") veya metin_baslar(kod, "DRF") { ver dizi_al(p.ek_ad, k); }
+            // Ayrıntı kendi başına tam cümleyse genel cümleyi önüne yapıştırma.
+            eğer metin_esit(kod, "G006") ve (bayt(ayrinti, metin_uzunluk(ayrinti) - 1) == 46) {
+                eğer metin_uzunluk(ayrinti) > 175 { ver tani_metni(kod); }
+                ver ayrinti;
+            }
             ver metin_birlestir(tani_metni(kod), metin_birlestir(": ", dizi_al(p.ek_ad, k)));
         }
     }

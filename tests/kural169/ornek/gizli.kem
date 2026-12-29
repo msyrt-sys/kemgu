@@ -1,0 +1,6 @@
+işlev main() -> tam32 {
+    değişken n = sabitsüre_olustur(42);
+    değişken o: seçimlik<&sabitsüre<tam32>> = değer(&n);
+    eşleş o { değer(p) => { yazdir_tam(ifşa(*p)); } _ => {} }
+    ver 0;
+}

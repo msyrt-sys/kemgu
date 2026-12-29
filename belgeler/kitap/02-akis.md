@@ -142,6 +142,71 @@ yaz. `+=` bir atama biçimi değildir.
 `6 % 3 == 0` doğrudur. Bir sayının tam bölündüğünü böyle anlarsın.
 Bölen sıfır olamaz.
 
+## İşlev mi, çağrı sonucu mu?
+
+Bir alanın tipi işlevse parantez, alandaki işlevi çağırır. İkinci
+parantez ancak dönen değer de işlevse anlamlıdır. Son sütundaki
+bağlantılar her değişikliği tam bir program içinde gösterir.
+
+| Tanı | Reddedilen yazım | Neden | Çalışan örnek |
+|---|---|---|---|
+| T001 | `yazdir_tam(k.f)` | Sayı beklenen yere işlevin kendisi gidiyor. Döndürdüğü sayıyı yazdır. | [`yazdir_tam(k.f())`](../../tests/kural169/ornek/adres.kem) |
+| T006 | `yazdir_tam(oku()())` | İlk çağrı bir sayı veriyor. Sayıyı yeniden çağıramazsın. | [`yazdir_tam(oku())`](../../tests/kural169/ornek/cagri.kem) |
+| T001 | `f("42")` | Tek kullanımlık işlev de kendi imzasını korur. Sayı bekliyorsa metin veremezsin. | [`f(42)`](../../tests/kural169/ornek/tekcagri.kem) |
+| G004 | `f = art; ver f(41);` | İşlev parametresine yeniden atama yapılamaz. Yeni işlevi ayrı bir ada bağla. | [`değişken g = art; ver g(41);`](../../tests/kural169/ornek/islev.kem) |
+
+### Tanıyı kendin gör
+
+<details>
+<summary>G004 tanısını dene</summary>
+
+<!-- örnek G004 -->
+<!-- ret G004 -->
+```kemgu
+işlev kim(n: tam32) -> tam32 { ver n; }
+işlev art(n: tam32) -> tam32 { ver n + 1; }
+işlev dene(f: işlev(tam32) -> tam32) -> tam32 {
+    f = art; ver f(41);
+}
+işlev main() -> tam32 {
+    yazdir_tam(dene(kim));
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T001 tanısını dene</summary>
+
+<!-- örnek T001 -->
+<!-- ret T001 -->
+```kemgu
+yapı Kap { f: işlev() -> tam32; }
+işlev main() -> tam32 {
+    değişken k = Kap { f: || 42 };
+    yazdir_tam(k.f);
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T006 tanısını dene</summary>
+
+<!-- örnek T006 -->
+<!-- ret T006 -->
+```kemgu
+işlev oku() -> tam32 { ver 42; }
+işlev main() -> tam32 {
+    yazdir_tam(oku()());
+    ver 0;
+}
+```
+
+</details>
+
 ## Alıştırma 1
 
 Bir dizideki çift sayıların adedini döndüren bir işlev yaz.

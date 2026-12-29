@@ -1,0 +1,4 @@
+yapı S { n: tam32; }
+uygula S { işlev al(&kendin) -> &tam32 { ver &kendin.n; } }
+işlev oku(p: &S) -> &tam32 { ver p.al(); }
+işlev main() -> tam32 { değişken s = S { n: 42 }; ver *oku(&s); }

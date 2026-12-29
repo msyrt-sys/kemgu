@@ -1,0 +1,11 @@
+// dosya: ana.kem
+kullan m;
+yapı S { n: tam32; }
+uygula m::P için S { işlev oku(&kendin) -> tam32 { ver kendin.n; } }
+işlev main() -> tam32 {
+    değişken s = S { n: 42 };
+    yazdir_tam(s.oku());
+    ver 0;
+}
+// dosya: m.kem
+özellik P { işlev oku(&kendin) -> tam32; }

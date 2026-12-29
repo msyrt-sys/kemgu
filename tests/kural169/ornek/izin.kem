@@ -1,0 +1,7 @@
+işlev main() -> tam32 {
+    // Bu yetki yalnız bu işlemin bellek bölgesi için alınır.
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    geri_al(y);
+    yazdir("bırakıldı");
+    ver 0;
+}

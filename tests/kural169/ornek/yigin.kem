@@ -1,0 +1,6 @@
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [42];
+    değişken ilk = |a: Dizi<tam32>| a[0];
+    yazdir_tam(ilk(d));
+    ver 0;
+}

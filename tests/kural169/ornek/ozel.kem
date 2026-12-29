@@ -1,0 +1,11 @@
+// dosya: ana.kem
+kullan m;
+işlev main() -> tam32 {
+    değişken k = m::kur();
+    yazdir_tam(k.oku());
+    ver 0;
+}
+// dosya: m.kem
+genel yapı Kap { f: işlev() -> tam32; }
+uygula Kap { işlev oku(&kendin) -> tam32 { ver kendin.f(); } }
+genel işlev kur() -> Kap { ver Kap { f: || 42 }; }

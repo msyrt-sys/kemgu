@@ -117,6 +117,140 @@ Küresel değişkeni `genel` yapmak P051 verir. Ayrıntılar
 genel küresel değişken sıra: tam32 = 40;
 ```
 
+## Yazma ve saklama izni
+
+Bir başvuruyu açmak veya ona yeni bir ad vermek yazma izni kazandırmaz.
+Yazacaksan çağıran da değiştirilebilir başvuru vermeli. Saklayacaksan
+başvurunun gösterdiği yerin ne zaman ortadan kalkacağını düşün.
+
+| Tanı | Reddedilen yazım | Neden | Çalışan örnek |
+|---|---|---|---|
+| T022 | `yaz(r: &S)` | İşlev, salt okunur başvuruyu açıp alana yazıyor. Yazma gereğini imzada bildir. | [`yaz(r: &değişken S)`](../../tests/kural169/ornek/yol.kem) |
+| T022 | `dizi_ekle(&d, 42)` | Ekleme dizinin boyunu değiştirir. Burada değiştirilebilen diziyi doğrudan ver. | [`dizi_ekle(d, 42)`](../../tests/kural169/ornek/ekle.kem) |
+| T022 | `eşleş &s` | Tek adla bağlanan değer de başvurudur. Alanı değiştireceksen yazılabilir başvuruyu sına. | [`eşleş &değişken s`](../../tests/kural169/ornek/desen.kem) |
+| T007 | `rr.oku()` | Yöntem somut çift başvuruda aranmaz. Önce dış başvuruyu aç. | [`(*rr).oku()`](../../tests/kural169/ornek/cift.kem) |
+| G006 | `-> &&S { ver &kendin; }` | Alıcının başvurusunu tutan yerel yuva dönüşte yok olur. Alıcının kendisine başvur. | [`-> &S { ver kendin; }`](../../tests/kural169/ornek/yuva.kem) |
+| G006 | `dizi_ekle(d, w);` | Yapıdaki adres kapanıştan sonra geçersiz kalabilir. Sayıyı okuyup sayı dizisine ekle. | [`dizi_ekle(v, *w.p);`](../../tests/kural169/ornek/kapanis.kem) |
+| G003 | `d = [42]` | Tipi yazılmayan yığın dizisini işlev değerine dinamik dizi gibi geçiremezsin. Tipi baştan belirt. | [`d: Dizi<tam32> = [42]`](../../tests/kural169/ornek/yigin.kem) |
+| G001 | `p: *tam32` | Ham işaretçiye yeni ad vermek okumayı güvenli kılmaz. Yalnız ödünç okuma gerekiyorsa başvuru al. | [`p: &tam32`](../../tests/kural169/ornek/ham.kem) |
+
+### Aynı nesneyi değiştir
+
+Değiştirilebilir başvuruyu açıp yöntem çağırdığında alıcının kendisi
+değişir. Bu kural küresel değişken için de geçerlidir. Çift başvuruda
+alanı değiştirmek içteki başvuruyu değiştirmez. Salt okunur bir
+başvuru bekleyen dizi öğesine veya varyant yüküne değiştirilebilir
+başvuru verebilirsin. Tersi geçerli olmaz.
+
+<!-- örnek sayaç -->
+<!-- kos cikis=0 -->
+```kemgu
+yapı Sayaç { n: tam32; }
+uygula Sayaç {
+    işlev artır(&değişken kendin) { kendin.n = kendin.n + 1; }
+    işlev oku(&kendin) -> &tam32 { ver &kendin.n; }
+}
+işlev ekle(r: &değişken Sayaç) { (*r).artır(); }
+işlev sayı(r: &Sayaç) -> &tam32 { ver r.oku(); }
+işlev main() -> tam32 {
+    değişken s = Sayaç { n: 41 };
+    ekle(&değişken s);
+    yazdir_tam(*sayı(&s));
+    ver 0;
+}
+```
+```cikti
+42
+```
+
+Burada dönen adres, çağıranın sayacındaki alana aittir. Bir yapı
+kopyasının başvuru alanına yerel adresi koyabilmen, bu adresi
+döndürebileceğin anlamına gelmez. Kopyadaki sayı dizisi tek başına
+adres saklamaz. Başvuruyla verilen sayı veya kurucu ifadesi de
+beklenen hedef tipini alır.
+
+İşaretsiz sekiz bitlik 200, öğe sayısı veya ham indis olarak da
+200 kalır. Ham işaretçiyle ulaştığın yapı alanında yazma sınırını
+kendin doğrula. Olağan dizilerde 2⁶³ ve üstündeki indisler de sınır
+denetimine girer. İlk öğeye erişmek için daima sıfırı kullan.
+
+### Tanıyı kendin gör
+
+<details>
+<summary>G003 tanısını dene</summary>
+
+<!-- örnek G003 -->
+<!-- ret G003 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d = [42];
+    değişken ilk = |a: Dizi<tam32>| a[0];
+    yazdir_tam(ilk(d));
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>G006 tanısını dene</summary>
+
+<!-- örnek G006 -->
+<!-- ret G006 -->
+```kemgu
+yapı R { p: &tam32; }
+işlev oku(f: işlev(R) -> tam32) {
+    değişken n = 42;
+    f(R { p: &n });
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<R> = [];
+    değişken v: Dizi<tam32> = [];
+    oku(|w: R| { dizi_ekle(d, w); ver 0; });
+    yazdir_tam(v[0]);
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T022 tanısını dene</summary>
+
+<!-- örnek T022 -->
+<!-- ret T022 -->
+```kemgu
+yapı S { n: tam32; }
+işlev yaz(r: &S) { (*r).n = 42; }
+işlev main() -> tam32 {
+    değişken s = S { n: 1 };
+    yaz(&değişken s);
+    yazdir_tam(s.n);
+    ver 0;
+}
+```
+
+</details>
+
+<details>
+<summary>T007 tanısını dene</summary>
+
+<!-- örnek T007 -->
+<!-- ret T007 -->
+```kemgu
+yapı S { n: tam32; }
+uygula S { işlev oku(&kendin) -> tam32 { ver kendin.n; } }
+işlev al(rr: &&S) -> tam32 { ver rr.oku(); }
+işlev main() -> tam32 {
+    değişken s = S { n: 42 };
+    değişken r = &s;
+    yazdir_tam(al(&r));
+    ver 0;
+}
+```
+
+</details>
+
 ## Alıştırma 1
 
 Boş dizinin son öğesini güvenle sorgula. Yokluğu `hiç` ile bildir.

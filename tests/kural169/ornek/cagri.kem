@@ -1,0 +1,5 @@
+işlev oku() -> tam32 { ver 42; }
+işlev main() -> tam32 {
+    yazdir_tam(oku());
+    ver 0;
+}

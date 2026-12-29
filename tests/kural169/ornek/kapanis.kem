@@ -1,0 +1,12 @@
+yapı R { p: &tam32; }
+işlev oku(f: işlev(R) -> tam32) {
+    değişken n = 42;
+    f(R { p: &n });
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<R> = [];
+    değişken v: Dizi<tam32> = [];
+    oku(|w: R| { dizi_ekle(v, *w.p); ver 0; });
+    yazdir_tam(v[0]);
+    ver 0;
+}

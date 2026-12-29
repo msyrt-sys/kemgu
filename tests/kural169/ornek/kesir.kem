@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    değişken x: kesirli32 = 1e38;
+    eşleş x { 1e38 => { yazdir_tam(42); } _ => {} }
+    ver 0;
+}
