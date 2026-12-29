@@ -194,7 +194,7 @@ işlev paralel_oge(x: tam32, c: tam32, tur: tam32) -> tam32 {
 // İşçi başına en az 2^20 adım. Kopya maliyeti baskın olan hafif
 // eşlemeyi ve çok kısa dizileri başlatma yoluna hiç sokma.
 işlev paralel_kucuk(n: tam32, tur: tam32, pay: tam32) -> mantıksal {
-    ver pay <= 1 veya n < 4096 veya tur < 128 veya (n olarak tam64) * (tur olarak tam64) < 2097152;
+    ver pay <= 1 veya n < 4096 veya tur < 256 veya (n olarak tam64) * (tur olarak tam64) < 2097152;
 }
 
 işlev paralel_esle_dal(a: Dizi<tam32>, c: tam32, tur: tam32, pay: tam32) -> Dizi<tam32> {

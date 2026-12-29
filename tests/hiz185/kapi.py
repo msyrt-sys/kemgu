@@ -245,7 +245,8 @@ def paralel(td, derleyici):
     kod = oku("stdlib/paralel.kem.in") + oku(KOK / "paralel.kem.in")
     exe = derle(td, "paralel", kod, derleyici)
     bekle = [2, 3, 5, 0]
-    for n, tur in [(0, 0), (3, -1), (65536, 32), (4095, 512), (4096, 512), (8193, 512)]:
+    for n, tur in [(0, 0), (3, -1), (65536, 32), (16384, 128), (4095, 513),
+                   (8191, 256), (8192, 256), (4096, 512), (8193, 512)]:
         a = [i % 37-12 for i in range(n)]
         d = []
         for x in range(-12, 25):
@@ -254,12 +255,12 @@ def paralel(td, derleyici):
             d.append(x)
         b = [d[x+12] for x in a]
         bekle.extend([*b, sum(b), sum(a)])
-        if n == 4095:
+        if n == 8191:
             s = dene(exe, bekle, "kucuk")
             if s["gorev"] or s["katil"]:
                 raise ValueError("Eşik altı görev")
     s = dene(exe, bekle)
-    if s["gorev"] != 8 or s["katil"] != 8:
+    if s["gorev"] != 10 or s["katil"] != 10:
         raise ValueError(("Eşleme ve indirgeme görevleri", s))
 
 

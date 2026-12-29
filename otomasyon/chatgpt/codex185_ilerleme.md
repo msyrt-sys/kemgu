@@ -70,3 +70,19 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği başlatıl
    ASan ile 1, 32768, 4096, 4096 verdi (sızıntı denetimi kapalı). Hız 185
    eski tohumda C185-005 ile durdu, parametre adı değişince geçti.
    Seçici tam takım dedi.
+
+9. Eşik doğrulaması · 128 turda ikinci ölçümde de eşleme yavaşladı.
+   256 tura çıkardım. Her alt sınır ayrı ayrı gevşetilince 94225 sonuçta
+   0 yerine 2 görev, 256 tur dışlanınca 114712 sonuçta 10 yerine 8 görev.
+   Dört bozma kırmızı. Hız 185 iki derleyicide, stdlib_check ve stdlib_ithal
+   geçti. Seçici tam takım dedi.
+
+## Seçili koşumun tanısı
+
+İlk bölümdeki Hedef131 hatası ayrıca aynı ELF hazırlayıcısıyla, yalnız
+geçici kopyada doğrulandı. `tools/kapi/hedef131.py` içindeki `konuklar`
+doğrudan `tests/hizos173/is.kem` veriyor. `build/kemgu --llvm --mimari
+x86_64-none` bu birleşimde iki mt_ayir ve iki mt_iade için T002 verdi.
+`tools/hizos/hazirla.py` içindeki `program` gibi başına
+`runtime/kullanici/ortak/kem_metin_arac.kem` eklenince aynı komut 0
+döndü. Kapsam dışı hazırlayıcı ve konukta değişiklik yok.

@@ -141,11 +141,17 @@ işçiler arasında paylaşmadım. Genel sürüm için kapanışın yakaladığ�
 değerlerin güvenle paylaşılabildiği ve indirgeme işleminin birleşmeli
 olduğu bilinmeli. Kesirli toplamada özgün sıra korunmadan bu yapı kullanılamaz.
 
-İşçi sayısı ana işçi dahil en çok sekizdir. 4096 öğe, 128 tur veya
-2097152 öğe × tur eşiğinden birinin altında görev kurulmaz. 4095 × 512
-ve 65536 × 32 koşumları sıfır işçi açtı. 4096 × 512 için iki işçide
-eşleme 1,67 ms'den 0,97 ms'ye indi. 16384 × 128 için 1,45 ms'den
-2,02 ms'ye çıktı. Eşik her yükte hızlanma garantisi vermiyor.
+İşçi sayısı ana işçi dahil en çok sekizdir. 4096 öğe, 256 tur veya
+2097152 öğe × tur eşiğinden birinin altında görev kurulmaz. 4095 × 513,
+16384 × 128 ve 8191 × 256 koşumları bu üç koşulu ayrı ayrı sınar.
+İlk ölçümde 4096 × 512 için iki işçide eşleme 1,67 ms'den 0,97 ms'ye
+indi. 16384 × 128 için 1,45 ms'den 2,02 ms'ye çıktı. İkinci ölçümde de
+128 tur daha yavaştı (1,46 → 1,61 ms, yük 23,02 / 22,30 / 22,89).
+Bu yüzden alt sınır 256 tura çıktı. Son ölçümde 8192 × 256 için eşleme
+1,56 → 1,01 ms, eşle ve indirge 1,55 → 1,58 ms oldu. Yük başlangıçta
+22,80 / 22,28 / 22,88, bitişte 23,30 / 22,40 / 22,91. Tümü yedi sürecin
+en iyisi. Eşik her yükte hızlanma garantisi vermiyor.
+
 Görev açma ve katılma birlikte 11,77 µs ölçüldü (128 çiftin ortalaması,
 yedi bağımsız sürecin en iyisi). Matris için 512 satıra iki, 1024 satıra
 dört, 2048 ve üstüne sekiz koşucu sınırı var. 8388608 çarpımdan veya
