@@ -37,3 +37,20 @@ Seçicinin tam takıma döndüğü yerde yalnız bölüm kapıları çalıştır
    TABAN=codex/dalga186 ARM SMP, yığın, sürücü ve SSH sonrasında bayat
    KAPI_YUZEY_HARITASI nedeniyle durdu. SMP paralel hız satırı
    OLCULEMEDI CPU=1.00 1.273, işlevsel sonuçlar geçti.
+
+5. Bellek, 23.58–00.08. test_secili TABAN=codex/dalga186 koşusunda
+   SMP işlevleri geçti, paralel hız OLCULEMEDI CPU=0.99 1.363.
+   omur140 sunucu etkin alanında 556. örnekte 248 → 264 → 248 sapması
+   görüldü. Önbellek açık ve kapalıyken iki büyük dosya ve TCP'den sonra
+   masaüstü ELF yüklemesi öbeği tüketti. Çözüm olarak havuz EL1'in
+   öbek dışındaki sabit alanına taşındı. Büyük ELF ikinci dilim tamponu
+   olmadan, FAT imleciyle yükleniyor. Aynı sırada masaüstü ve terminal
+   geçti, 3 584 çerçevenin tümü döndü. 64 MiB ana imajda taban da ilk
+   isteme gelemedi. Ayrı 64 MiB çekirdekte 32 sayfa, 224 tahliye ve
+   sonraki 8 MiB tahsis geçti. calistir_onbellek193 9,58 sn, iki kipte
+   803 sayfa isabeti, 460 yer değiştirme, ayırmada nesil yenilendi.
+   HIZ173 35 ölçüm, 16 olumsuz denetim geçti. OVMF v1-kesinti 10 tur,
+   kesinti93 11–13 noktaları ve yeniden açma geçti.
+   Yeni çekirdekte omur140 bütün sütunlarda sıfır sapmayla geçti.
+   ARM FAT kabuğu, FAT32, hız174 ve kapalı 186 da geçti. Yedi ayrı
+   ARM64 bozması beklenen 14, 15, 17, 20, 21, 34, 32 kodlarını verdi.

@@ -716,7 +716,7 @@ işlev ael_ortam(r: tam64) -> Dizi<metin> {
     ver xs;
 }
 işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi<metin>,pid: tam64) -> sonuç<tam64,metin> {
-    eşleş kv_tum_izinle(d,y,4194304,1) { hata(e)=>{ver hata(e);} tamam(b)=>{
+    eşleş afd_elf(d,y) { hata(e)=>{ver hata(e);} tamam(b)=>{
         eşleş elf64_coz(b) { hata(h)=>{ver hata(h);} tamam(e)=>{
             eğer değil elf64_surec(e,183,KG_ELF_ALT,KG_ELF_HEAP) veya (e.giris&3)!=0 { ver hata("ELF surec penceresi veya izinleri"); }
             değişken r: tam64=ael_yeni(pid);

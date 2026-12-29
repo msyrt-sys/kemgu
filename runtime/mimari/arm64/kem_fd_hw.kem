@@ -10,9 +10,12 @@ küresel değişken afd_onbellek_acik: tam64=1;
     eğer *ayar!=1 veya afd_onbellek!=0 { ver; }
     değişken n: tam64=do_adet(kdtb_ram_boyutu(kdtb_adres()));
     değişken boy: tam64=do_boy(n)+4096+288;
-    eğer n==0 veya kem_son-kem_bump<boy+8388608 { ver; }
-    değişken h: tam64=malloc(boy) olarak tam64;
-    eğer do_kur(h,n) { afd_onbellek=h; }
+    // bare-metal-aarch64.ld: __heap_end ile .user arasındaki son 2 MiB
+    // EL1'e aittir. 16 MiB çekirdek öbeğinden yer eksiltme. Yerleşim
+    // değişir veya bu aralık boş kalmazsa olağan okuma yoluna dön.
+    değişken h: tam64=0x41e00000;
+    eğer n==0 veya kem_son<0x41000000 veya kem_son>h veya h+boy>KG_USER_MIN { ver; }
+    eğer do_kur(h,n) { kg_yaz64(((&afd_onbellek) olarak *tam64) olarak tam64,h); }
 }
 çıplak işlev afd_havuz() -> tam64 { ver afd_onbellek; }
 çıplak işlev afd_adres(ad: metin) -> tam64 {
@@ -1055,4 +1058,52 @@ işlev afd_akis(d: &değişken KabukDisk,r: tam64,fd: tam64,kip: tam64,sinir: ta
     kg_yaz64(s+16,kg_oku64(a+8)); kg_yaz64(s+24,yol);
     kg_yaz64(s+56,0); kg_yaz64(s+32,kip); kg_yaz64(s+40,0); kg_yaz64(s+8,1);
     kg_yaz64(sp,fd); ver doğru;
+}
+
+// ELF başlatma da dosya hizmetinin sıralı okumasıdır. Büyük FAT32
+// dosyasında tek sonuç dizisi ayır. Her 64 KiB dilimde ikinci bir
+// ara dizi açmak yerine sayfa isabetlerini doğrudan bu diziye al.
+işlev afd_elf(d: &değişken KabukDisk,y: KabukYol) -> sonuç<Dizi<dtam8>,metin> {
+    değişken h: tam64=afd_havuz();
+    eğer h==0 veya y.indeks<0 veya y.indeks>=dizi_boyut(d.baglar) { ver kv_tum_izinle(d,y,4194304,1); }
+    değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+    eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(fat)=>{
+        değişken f: FatSektor=fat;
+        eşleş kv_bilgi(d,y,&değişken f) { hata(e)=>{ver hata(e);} tamam(g)=>{
+            eğer g.dizin_mi { ver hata("dosya degil"); }
+            eğer g.boyut>4194304 { ver hata("dosya siniri"); }
+            eğer g.boyut<=65536 { ver kv_aralik_izinle(d,y,&değişken f,g,0,g.boyut olarak tam32,1); }
+            // afd_ad yalnız korunmayan, kesintisiz FAT32 bağlarında kayıt verir.
+            // İzin maskeli ext2 ve diğer türler her zaman özgün okuyucuya gider.
+            değişken a: tam64=afd_ad(d,y,doğru);
+            eğer a==0 veya k.indeks!=0 { ver kv_tum_izinle(d,y,4194304,1); }
+            değişken cikti: Dizi<dtam8> =bayt_sifir(g.boyut olarak tam32);
+            değişken hedef: tam64=afd_veri(cikti);
+            değişken ofs: tam64=0;
+            f.imlec_etkin=doğru;
+            iken ofs<g.boyut {
+                değişken n: tam64=g.boyut-ofs;
+                eğer n>65536 { n=65536; }
+                eğer kg_oku64(a+16)!=1 veya kg_oku64(a+24)!=g.boyut veya do_oku(h,a,ofs,hedef+ofs,n)!=n {
+                    eşleş kv_parcalar(d,k,&değişken f,g,ofs,n olarak tam32) { hata(e)=>{ver hata(e);} tamam(ps)=>{
+                        değişken i: tam64=0;
+                        için p: ps {
+                            eğer p.lba<0 veya p.lba>=k.bpb.toplam_sektor veya (p.sektor olarak tam64)>k.bpb.toplam_sektor-p.lba { ver hata("bolum disi okuma"); }
+                            eşleş kd_oku(d,k.indeks,k.bolum.bas+p.lba,p.sektor) { hata(e)=>{ver hata(e);} tamam(b)=>{
+                                değişken boy: tam64=p.bayt olarak tam64;
+                                eğer p.bas<0 veya boy<=0 veya boy>n-i veya p.bas>dizi_boyut(b)-p.bayt { ver hata("dosya kisa okuma"); }
+                                do_kopyala(hedef+ofs+i,afd_veri(b)+(p.bas olarak tam64),boy);
+                                i=i+boy;
+                            } }
+                        }
+                        eğer i!=n { ver hata("dosya kisa okuma"); }
+                    } }
+                    kg_yaz64(a+16,1); kg_yaz64(a+24,g.boyut);
+                    eğer g.boyut<=kg_oku64(h)*4096 { do_doldur(h,a,ofs,hedef+ofs,n); }
+                }
+                ofs=ofs+n;
+            }
+            ver tamam(cikti);
+        } }
+    } }
 }

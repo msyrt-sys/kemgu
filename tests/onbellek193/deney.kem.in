@@ -35,6 +35,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     iken r== -11 { r=sis_oku(0,p,1); }
     eğer r!=1 veya sis_bayt_al(p)!=120 { ver 24; }
     eğer kag_esit(ad,"buyuk") { ver dene_oku(p,"/ev/veri/b",1048576); }
+    eğer kag_esit(ad,"fazla") { ver dene_oku(p,"/ev/veri/c",1048576); }
     eğer kag_esit(ad,"kucuk") { ver dene_oku(p,"/ev/veri/k",4096); }
     eğer kag_esit(ad,"bos") { ver 0; }
     eğer kag_esit(ad,"dizin") {
@@ -68,6 +69,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         ver 0;
     }
     eğer kag_esit(ad,"kes") {
+        eğer değil tek193(p,x,66) { ver 29; }
         değişken f: tam64=sis_ac(x,9);
         eğer f<3 veya sis_kapat(f)!=0 { ver 16; }
         f=sis_ac(x,0);
@@ -80,7 +82,25 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         eğer sis_ac(x,0)!= -2 veya değil tek193(p,y,67) { ver 20; }
         ver 0;
     }
+    eğer kag_esit(ad,"oku") {
+        eğer değil tek193(p,x,65) { ver 30; }
+        ver 0;
+    }
+    eğer kag_esit(ad,"degis") {
+        eğer değil yaz193(p,x,66) { ver 31; }
+        ver 0;
+    }
+    eğer kag_esit(ad,"sonra") {
+        eğer değil tek193(p,x,66) { ver 32; }
+        ver 0;
+    }
+    eğer kag_esit(ad,"yeniden") {
+        eğer değil tek193(p,y,67) veya sis_sil(y)!=0 veya değil yaz193(p,y,68) { ver 33; }
+        eğer değil tek193(p,y,68) { ver 34; }
+        ver 0;
+    }
     eğer kag_esit(ad,"sil") {
+        eğer değil tek193(p,y,67) { ver 35; }
         eğer sis_sil(y)!=0 veya sis_ac(y,0)!= -2 { ver 21; }
         eğer değil yaz193(p,y,68) veya değil tek193(p,y,68) { ver 22; }
         ver 0;
