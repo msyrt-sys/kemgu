@@ -29,3 +29,9 @@ Paylaşımlı koşum eki gereği en çok iki yapım işi kullanıldı. Seçicini
    513 × 513 işlemde 62,92 → 47,91 ms. Seçici tam takım dedi.
    `calistir_hiz180`, `calistir_stdlib_check`, `calistir_hiz175` geçti, atlama yok.
    `tests/stdlib/kahin.py matris` her iki kipte 2004 girdide geçti.
+
+4. **19.48 · Bellek.** 128/1280 ve kriptoda ayrıca 4096/40960 çifti.
+   SHA-256'ya yalnız büyük girdide bir ek çalışma dizisi konunca tepe değişmedi,
+   kalan 448 → 736 bayt oldu, yeni denetim 9'u reddetti. Geri alındı.
+   Tüm tabanda 12 sayaç reddi, 0 çıktı farkı. Seçici tam takım dedi.
+   `calistir_hiz180` ve `calistir_hiz175` geçti, atlama yok.

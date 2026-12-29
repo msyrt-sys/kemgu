@@ -20,9 +20,9 @@ def aracla(ir):
     ek = []
     olay = [r"^\s*br |call i32 @kdl\.boy\(", r"call .*@kdl\.alh?\.",
             r"call .*@kdl\.yazh?\.", r"call .*@kdl\.ekle\.", r"call .*@kdl_dizi_ekle_",
-            r" = [su](div|rem) ", r"call ptr @kdl_dizi_olustur\(",
+            r" = [su](?:div|rem) ", r"call ptr @kdl_dizi_olustur\(",
             r"call ptr @kdl_bolge_olustur\(", r" = select ", r"call .*@kdl_dizi_kapasite_ayarla"]
-    desen = re.compile("|".join(f"({x})" for x in olay).replace("(div|rem)", "(?:div|rem)"))
+    desen = re.compile("|".join(f"({x})" for x in olay))
     for satir in ir.splitlines():
         if "call void @sinir180(" in satir:
             satir = satir.replace("@sinir180(", "@olcum175(")
@@ -103,6 +103,7 @@ def denetle(no, n, s):
 
 def kos(td, ad, args):
     moduller, deney = DENEY[ad]
+
     def kaynak(isim):
         yol = Path("stdlib", isim + ".kem")
         if args.taban:
@@ -132,11 +133,15 @@ def kos(td, ad, args):
     cikti = p.stdout.decode().splitlines()
     satirlar = p.stderr.decode().splitlines()
     hata = set()
+    bellek = {}
     for cagri, n, numaralar, bekle in ornek:
         if ad == "kripto":
             cikti[3] = hashlib.sha256(bytes.fromhex(cikti[3])).hexdigest()
         if cikti[:len(bekle)] != list(map(str, bekle)):
-            raise ValueError((cagri, "davranış", cikti[:6], bekle[:6]))
+            for i, (gelen, hedef) in enumerate(zip(cikti, map(str, bekle))):
+                if gelen != hedef:
+                    raise ValueError((cagri, "davranış", i, gelen[:80], hedef[:80]))
+            raise ValueError((cagri, "eksik çıktı"))
         del cikti[:len(bekle)]
         for no in numaralar:
             kimlik, *veri = map(int, satirlar.pop(0).split())
@@ -145,8 +150,28 @@ def kos(td, ad, args):
             s = dict(zip(OLCU, veri))
             if n in (128, 1280, 4096, 40960):
                 print(ad, no, n, *(f"{k}={v}" for k, v in s.items() if v or k in ("kalan", "tepe")))
+                bellek[no, n] = s
             if not denetle(no, n, s):
                 hata.add(no)
+    # Canlı blok sayacı 64 KiB adımlarla ilerleyebilir. Ayrıca aynı
+    # boy sınıfında bırakılan baytı ve dinamik tahsisleri ayrı denetle.
+    for (no, n), ilk in bellek.items():
+        if n not in (128, 4096):
+            continue
+        son = bellek[no, 10*n]
+        if son["tepe"] > ilk["tepe"] + 65536:
+            hata.add(no)
+        if no == 15:
+            # Sonuç dizisinin boyu 10 kat. Sığa ikinin kuvvetine yuvarlanır.
+            if son["kalan"] > 16 * ilk["kalan"] or son["buyu"]:
+                hata.add(no)
+        elif no <= 8:
+            if son["kalan"] or son["bolge_ac"]:
+                hata.add(no)
+        elif n == 4096:
+            for alan in ("kalan", "dizi", "bolge_ac", "buyu", "ayrac"):
+                if son[alan] != ilk[alan]:
+                    hata.add(no)
     if cikti or satirlar:
         raise ValueError("Fazla çıktı veya sayaç")
     print(ad, len(ornek), "örnek")
