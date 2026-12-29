@@ -1,0 +1,25 @@
+// [D-1415] Bildirimdeki tip parametresi opaktır: sınırlı yapı alanda, yükte, imzada ve hedefte sınırı yazılı parametre ister (T030).
+özellik P { işlev p(&kendin) -> tam32; }
+özellik Cv<T> { işlev c(&kendin) -> T; }
+yapı Kap<T: P> { ic: T; }
+yapı Kc<A, T: Cv<A>> { a: A; ic: T; }
+yapı Dis<U> { k: Kap<U>; }
+yapı Dis2<U> { k: Dizi<seçimlik<Kap<U>>>; }
+yapı Dis3<U: P> { k: Kap<U>; }
+yapı Dis4<U: P> { k: Kap<Dizi<U>>; }
+çeşit Ce<U> { A(Kap<U>), B }
+yapı Dis5<U, V: Cv<U>> { k: Kc<U, V>; }
+yapı Dis6<U, V: Cv<U>> { k: Kc<V, U>; }
+yapı K<U> { v: U; }
+uygula<U> K<U> {
+    işlev al(&kendin, k: Kap<U>) -> tam32 { ver 0; }
+    işlev don(&kendin) -> seçimlik<Kap<U>> { ver hiç; }
+}
+uygula<U> Kap<U> { işlev x(&kendin) -> tam32 { ver 1; } işlev y(&kendin, k: Kap<U>) -> tam32 { değişken z: Kap<U> = Kap { ic: k.ic }; ver kendin.ic.p(); } }
+uygula<U: P> Kap<U> { işlev z(&kendin, k: Kap<U>) -> tam32 { ver k.ic.p(); } }
+özellik Oz<U> { işlev o(&kendin, k: Kap<U>); }
+özellik Oy<U: P> { işlev o(&kendin, k: Kap<U>); }
+işlev f<U>(k: Kap<U>) {}
+işlev g<U: P>(k: Kap<U>) { değişken q: işlev(Kap<U>) -> tam32 = |t: Kap<U>| t.ic.p(); }
+modül m { yapı Di<U> { k: Kap<U>; } işlev f<U>(k: Kap<U>) {} }
+uygula<U> P için K<Kap<U>> { işlev p(&kendin) -> tam32 { ver 1; } }
