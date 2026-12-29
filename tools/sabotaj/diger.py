@@ -175,10 +175,9 @@ def tablolar():
         yield s.kalip(x, hedef, a, b, bolum="KX_SIS_KAPAT" if ad.id == "dal" else "")
     s = Sinama("tests/drivers/kripto/dalga36_kripto_kahin.py")
     for x in s.cagrilar("replace"):
-        dosya = {"sifre": "sifre", "sha512": "sha512", "dosya": "egri25519"}.get(ast.unparse(x.func.value))
+        dosya = {"sifre": "sifre", "cekirdek": "cekirdek/sifre_cekirdek", "sha512": "sha512", "dosya": "egri25519"}.get(ast.unparse(x.func.value))
         if dosya:
-            neden = "C158-001 · eski sarmalayıcıda işlem gövdesi yok" if dosya == "sifre" else ""
-            yield s.kalip(x, f"stdlib/kripto/{dosya}.kem", *x.args, neden=neden)
+            yield s.kalip(x, f"stdlib/kripto/{dosya}.kem", *x.args)
     yield from cagrilar("test/kullanici_onbellek_test.py", "calistir_kullanici_onbellek147",
                         ["test/kullanici/merhaba.kem"]*2)
     yield from cagrilar("tests/belge/kullanici_test.py", "belge92", [MASA])

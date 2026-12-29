@@ -355,13 +355,20 @@ def yap(w, derleyici, siki, sabotaj, grup, yeni, egri, uzun, mimari, rastgele=Fa
         beklenen = {ad: d for ad, d in beklenen.items() if ad.startswith(grup + '/')}
         bulgular = {ad: d for ad, d in bulgular.items() if ad in beklenen}
     sifre = (STDLIB / 'sifre.kem').read_text(encoding='utf-8')
-    if sabotaj and not yeni and not egri:
-        assert sifre.count('0x61707865') == 1
-        sifre = sifre.replace('0x61707865', '0x61707864')
-    if poly_sabotaj:
-        once = '=(h[0] olarak sabitsüre<dtam64>)+(a[4]>>26)*sabitsüre_olustur(5 olarak dtam64)'
-        assert sifre.count(once)==1
-        sifre = sifre.replace(once, once.replace('(5 olarak', '(4 olarak'))
+    if (sabotaj and not yeni and not egri) or poly_sabotaj:
+        # Yalnız konuk dizinindeki kopya değişir. Genel API yine aynı sarmalayıcıdır.
+        cekirdek = (STDLIB / 'cekirdek/sifre_cekirdek.kem').read_text(encoding='utf-8')
+        if sabotaj and not yeni and not egri:
+            assert cekirdek.count('0x61707865') == 1
+            cekirdek = cekirdek.replace('0x61707865', '0x61707864')
+        if poly_sabotaj:
+            once = '=(h[0] olarak sabitsüre<dtam64>)+(a[4]>>26)*sabitsüre_olustur(5 olarak dtam64)'
+            assert cekirdek.count(once)==1
+            cekirdek = cekirdek.replace(once, once.replace('(5 olarak', '(4 olarak'))
+        (w / 'sifre_cekirdek.kem').write_text(cekirdek, encoding='utf-8')
+        bag = 'kullan stdlib::kripto::cekirdek::sifre_cekirdek;'
+        assert sifre.count(bag) == 1
+        sifre = sifre.replace(bag, 'kullan sifre_cekirdek;')
     ortak = (STDLIB / 'karma.kem').read_text(encoding='utf-8') + '\n' + sifre + '\n' + KONUK.read_text(encoding='utf-8')
     if rastgele:
         ortak += '\n' + KONUK.with_name('dalga37_aead_konuk.kem.in').read_text(encoding='utf-8')
