@@ -3,6 +3,11 @@ from datetime import date
 from pathlib import Path
 import sys
 import unittest
+import os
+import shlex
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
 import hashlib
 import json
 from unittest.mock import patch
@@ -197,6 +202,86 @@ class Rapor(unittest.TestCase):
         self.assertEqual(self.deger("H5.11", self.iz, esik="G6 · son 1 birleşme")["durum"], "karşılandı")
         self.assertIn("kapı eksik", self.deger("H1.6", self.iz)["neden"])
         self.assertEqual(self.deger("H1.14", self.iz)["durum"], "karşılandı")
+
+
+class Kilavuz(unittest.TestCase):
+    def test_uc_komut(self):
+        # Yalnız geçici kopyada iki sabit tarihsel kimliği küçük Git grafına bağla.
+        (KOK / "build").mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=KOK / "build") as td:
+            kok = Path(td)
+            dizin = kok / "tools/kabul"
+            girdi = kok / "build/kabul"
+            girdi.mkdir(parents=True)
+            for yol in ("tools/kabul/ekle.py", "tools/kabul/kayit.py", "tools/kabul/kanit.py",
+                        "tools/g6/kanit157.py", "tools/yuk/kabul_egilim.py", "tools/kosucu/masa120.py",
+                        "tests/qemu/psf_kahin.py", "test/olcum/c_son.py"):
+                (kok / yol).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(KOK / yol, kok / yol)
+            for ad in ("dis.tsv", "fiziksel.tsv"):
+                baslik = (durum.DIZIN / ad).read_bytes().splitlines()[0]
+                (dizin / ad).write_bytes(baslik+b"\n")
+
+            ortam = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            ortam.update(GIT_ALLOW_PROTOCOL="", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                         GIT_AUTHOR_NAME="Kabul", GIT_COMMITTER_NAME="Kabul",
+                         GIT_AUTHOR_EMAIL="test@example.invalid", GIT_COMMITTER_EMAIL="test@example.invalid")
+
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=kok, env=ortam, input=b"").decode().strip()
+
+            git("init", "-q", "--object-format=sha1")
+            agac = git("mktree")
+            a, b = [git("commit-tree", agac, "-m", baslik) for baslik in ("a", "b")]
+            onay = git("commit-tree", agac, "-p", a, "-p", b, "-m", "onay")
+            tam = git("commit-tree", agac, "-p", onay, "-p", b, "-m", "birleşme")
+            git("update-ref", "refs/remotes/origin/main", tam)
+            git("tag", "-a", "c-kahin-son", a, "-m", "arşiv")
+            (kok / "test/olcum/c_son.json").write_bytes(json.dumps({"derleyici": a}).encode())
+            kaynak = (durum.DIZIN / "dis_kayit.py").read_bytes()
+            self.assertEqual(kaynak.count(dis.ONAY.encode()), 1)
+            (dizin / "dis_kayit.py").write_bytes(kaynak.replace(dis.ONAY.encode(), onay.encode()))
+
+            (girdi / "ci.json").write_bytes(json.dumps(ci_ornek(tam)).encode())
+            (girdi / "etiket.txt").write_bytes(git("show-ref", "--tags").encode()+b"\n")
+            (girdi / "main.log").write_bytes(acilis_ornek(tam))
+            (girdi / "takim.log").write_bytes(ozet(tam))
+            (girdi / "pxe.log").write_bytes(acilis_ornek(tam))
+            (girdi / "usb.log").write_bytes(acilis_ornek(tam, False))
+
+            def calistir(komut, rc=0):
+                p = subprocess.run([sys.executable, *komut[1:]], cwd=kok, env=ortam, capture_output=True,
+                                   encoding="utf-8", timeout=5)
+                self.assertEqual(p.returncode, rc, p.stderr)
+                return p.stdout if rc == 0 else p.stderr
+
+            def defterler():
+                return [(dizin / ad).read_bytes() for ad in ("dis.tsv", "fiziksel.tsv")]
+
+            metin = (KOK / "belgeler/Kabul_Kaydi.md").read_text(encoding="utf-8")
+            komutlar = metin.split("```sh\n")[1].split("```")[0].splitlines()
+            self.assertEqual(len(komutlar), 3)
+            for satir in komutlar:
+                komut = shlex.split(satir)
+                self.assertEqual(komut[:5], ["python3", "-B", "-X", "utf8", "tools/kabul/ekle.py"])
+                self.assertEqual(komut[-1], "--yaz")
+                once = defterler()
+                oneri = calistir(komut[:-1])
+                self.assertEqual(defterler(), once)
+                self.assertEqual(calistir(komut), oneri)
+                sonra = defterler()
+                self.assertNotEqual(once, sonra)
+                self.assertIn("Kanıt reddedildi", calistir(komut, 2))
+                self.assertEqual(defterler(), sonra)
+            diger = list(kayit.tablo(dizin / "dis.tsv", kayit.DIS))
+            fizik = list(kayit.tablo(dizin / "fiziksel.tsv", kayit.FIZIKSEL))
+            self.assertEqual([s["id"] for s in diger], ["H1.14", "H1.14", "H1.11", "H5.11", "H1.6"])
+            self.assertEqual([s["id"] for s in fizik], ["H8.3"])
+            with patch.object(dis, "KOK", kok), patch.object(dis, "TABAN", {"derleyici": a}):
+                kayit.denetle(diger, fizik)
+                izler = dis.kayitlar(diger, [tam])
+                self.assertTrue(all(k.kod == 0 for k in izler.values()))
+                self.assertEqual(durum.fiziksel_izler(fizik, durum.olcutler(durum.DIZIN/"olcut.tsv"))["H8.3"].kod, 0)
 
 
 if __name__ == "__main__":

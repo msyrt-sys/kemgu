@@ -26,3 +26,6 @@ entegrasyona bırakıldı.
   3 bayat, 0 ölçülmüyor, 4 kullanıcı kararı. Beş boş kanıt açık.
   Yerel origin/main güncellendiği için canlı listede 33 eksik birleşme
   vardı. Seçili koşum 10 sn, rc=2, aynı harita.
+- [x] 6 · 09.25 · 16/16, 3,94 sn. Kılavuzdan alınan üç komutun
+  önizleme, yazma ve yineleneni reddetme yolları ayrı geçici depoda
+  sınandı. Seçili koşum 12 sn, rc=2, yüzey ve sürücü haritaları bekliyor.

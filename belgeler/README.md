@@ -103,6 +103,7 @@ bir sanal makine açabilirsin. Bir dil kuralında farklı anlatımlarla karşıl
 - [Testleri seçme ve süreleri ölçme](KEMGU_Test_Altyapisi.md)
 - [Kaynakları sınayan kapılar](KAPI_YUZEY_HARITASI.md)
 - [1.0 kabul ölçütleri ve durumları](KEMGU_1.0_Hedefi.md)
+- [1.0 kabul kanıtlarını kaydetme](Kabul_Kaydi.md)
 - [KEMGU-OS karışık yük deneyi](KEMGU_Dalga26_Karisik_Yuk.md)
 - [CI ve yerel kurulum paketleri](KURULUM.md)
 - [KEMGU kararlılık sınamaları](Kararlilik.md)
