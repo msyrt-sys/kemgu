@@ -1,5 +1,18 @@
 # Dalga 196 · TCP gönderim yolu
 
+**Sonuç** — Paket başına tüm komutlar 32 KiB'de 3,86 kat,
+4 MiB'de 5,13 kat azaldı. Aktarım medyanı aynı sırayla 1,935 ms ve
+229,049 ms oldu. Bunlar Linux süresinin 10,34 ve 57,02 katı.
+H0 / H1.6 için iki kat süre koşulu açık.
+
+Taban izindeki en büyük bekleme her paket sonrası eşzamanlı VirtIO
+iadesiydi. Üçlü gönderim ve asenkron iade bu beklemeyi veri yolundan
+kaldırdı. Kalan farkı tek başına sağlama veya TCP zamanlayıcısıyla
+açıklamak mümkün değil. Uzun aktarımda hâlâ 3 072 veri kesiti
+kullanıcı ağına gidiyor. Konak geri döngüsü bu yolu kullanmıyor.
+KVM çıkışları, QEMU ve konak zamanlayıcısının ayrı payları bu
+deneyde ölçülmedi.
+
 ## Deney
 
 Dalın görev commit'i `b6747d83c`. ARM64 tek vCPU, QEMU virt, virtio-net

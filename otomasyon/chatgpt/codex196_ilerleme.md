@@ -1,6 +1,6 @@
 # Dalga 196 · yerel ilerleme
 
-30 Aralık 2026 TSİ. Taban b6747d83c, üstü 4f71b93e6. Paralel koşum ekine
+30 Aralık 2026 TSİ. Taban b6747d83c, ebeveyni 4f71b93e6. Paralel koşum ekine
 göre tam, geniş ve dayanıklılık takımları entegrasyona ait. Seçiciyi
 önce çalıştırmadan inceledim. İlk eşlenmemiş dosya test_tumu, eşlemeyle
 ilk üç kapıdan biri ARM şemsiyesi. Ortak tcp.kem tek başına 209 hedef
@@ -106,3 +106,36 @@ girmedi. Yeni çizelge 48 kesit. Özgün 186 aracıyla beş ayrı çiftte
 32 KiB 5,920 / 5,213 / 0,082 ms. calistir_ag196 imajı baştan
 derleyerek 41 sn, son araç değişikliğinden sonra hazır imajla 6 sn.
 16 bozma da hedeflenen kodla kırmızı. Derleyici kusuru saptanmadı.
+
+## Kapanış
+
+00.56–00.58. Yerel çalışma yaklaşık 39 dakika. Görevdeki 17 kapı
+(lint dahil), altı ayrı x86 TCP hedefi ve köprü yeşil. Dalga 196
+dosyasında ek havuz yok.
+
+| Son koşum | Sonuç |
+|---|---|
+| calistir_ag196 | 41 sn derlemeyle, 6 sn hazır imajla, 32 soket iki tur, 16 bozma |
+| calistir_hiz176, calistir_onarim181, calistir_hizos186 | 21, 3, 4 sn |
+| calistir_kem_os_arm, calistir_kem_os_arm_ag, calistir_arm_http111 | geçti, iki bağlama yolunun imajı aynı |
+| calistir_bm_x86_tcp_temel, calistir_bm_x86_tcp_kayip, calistir_bm_x86_tcp_secenek | geçti |
+| calistir_bm_x86_tcp_verim_olcekli, calistir_bm_x86_tcp_verim_olceksiz, calistir_bm_x86_tcp_verim | geçti |
+| calistir_chatgpt_kopru | dil kartı ve 323 test |
+| calistir_kapi_kayit, calistir_kapi178, calistir_kapi_kapsam | 1001 kapı, 631 çağrı kalıbı |
+| calistir_kapi_butcesi | 58 birim testi içinde bir atlama, shellcheck kurulu değil |
+| calistir_sabotaj158 | 860 kayıt, 135 statik olarak çözülemedi, 0 hata |
+| calistir_tarif_tasinabilir, calistir_uretilenler | 164 tarif dosyası, 65 güncel ürün |
+| calistir_belge_baglari, calistir_belge154 | 150 belge ve olumsuz denemeler |
+| make -j1 -f tests/drivers/Makefile.drivers lint | 10 sn, geçti |
+
+Belge kapısı ilk denemede kapsam dışı envanter satırlarını reddetti.
+Denetleyici yalnız kök ve belgeler/ içindeki Markdown dosyalarını
+kapsıyor. 186 gibi yalnız başlık kaldı. İki belge kapısı tekrar geçti.
+Sabotaj aracı geniş takım kaydı olmadığı için yerleşim ve yaş
+doğrulaması yapamadı. Paralel koşum ekine göre geniş takım çalıştırılmadı.
+Yüzey haritası ve sabotaj envanteri yalnız kendi üreticileriyle
+yenilendi. Araçlar tabanda bekleyen diğer dalga satırlarını da güncelledi.
+ARM64 değişiklikleri kem_vfs_hw.kem içindeki soket alanıyla sınırlı.
+İki kat süre hedefi ve paket başına ayrı fiziksel kesme kenarının
+gözlenememesi bulgularda açık. Diğer ağaçlara, derleyiciye veya
+görev metnine yazılmadı. Birleştirme, push ve PR yok.
