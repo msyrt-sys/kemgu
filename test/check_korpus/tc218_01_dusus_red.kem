@@ -1,0 +1,38 @@
+// [D-1399] Hiçbir kolu tutmayan skaler `eşleş` ardına geçer: o yolda lineer değer tüketilmedi, gönderilen dizi hâlâ yazılabilir.
+yapı tekkez Ic { n: tam32; }
+uygula Ic { işlev al(kendin, x: tam32) -> tam32 { eşleş x { 1 => { imha(kendin); ver 1; } } ver 0; } }
+işlev a(x: tam32, b: tekkez<tam32>) { eşleş x { 1 => { imha(b); } } }
+işlev b(x: tam32, b: tekkez<tam32>) -> tam32 { eşleş x { 1 => { imha(b); ver 1; } } ver 0; }
+işlev c(x: metin, b: tekkez<tam32>) -> tam32 { eşleş x { "a" => { ver kullan(b); } "b" => { ver kullan(b); } } ver 0; }
+işlev d(x: tam32, b: tekkez<tam32>) { eşleş x { 1 => { eşleş x { 2 => { imha(b); } } } _ => { imha(b); } } }
+işlev e(x: tam32) -> tam32 {
+    değişken l = |y: tam32| { değişken b: tekkez<tam32> = tekkez_olustur(4); eşleş y { 1 => { imha(b); ver 1; } } ver 2; };
+    ver l(x);
+}
+işlev f(x: tam32, k: kanal<Dizi<tam32>>) -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    eşleş x { 1 => { ver 1; } }
+    kanal_gönder(k, d);
+    d[0] = 9;
+    ver 0;
+}
+işlev g(x: tam32, k: kanal<Dizi<tam32>>) -> tam32 {
+    iken x > 0 {
+        değişken d: Dizi<tam32> = [1, 2];
+        eşleş x { 1 => { ver 1; } 5 => { ver 2; } }
+        kanal_gönder(k, d);
+        d[0] = 9;
+        x = x - 1;
+    }
+    ver 0;
+}
+işlev h(m: mantıksal, b: tekkez<tam32>) { eşleş m { doğru => { imha(b); } } }
+işlev i(x: kesirli64, y: yetki<Bellek>) { eşleş x { 1.5 => { geri_al(y); } } }
+// devralınan gövde lineer `kendin`i düşüş yolunda da tüketmeli
+yapı tekkez D1 { n: tam32; }
+yapı tekkez D2 { n: tam32; }
+özellik O1 { işlev b1(kendin) -> tam32; işlev al(kendin, x: tam32) -> tam32 { eşleş x { 1 => { ver kendin.b1(); } } ver 0; } }
+uygula O1 için D1 { işlev b1(kendin) -> tam32 { imha(kendin); ver 1; } }
+özellik O2 { işlev b2(kendin) -> tam32; işlev ta(kendin, x: tam32) -> tam32 { değişken r = 0; eşleş x { 1 => { r = kendin.b2(); } } ver r; } }
+uygula O2 için D2 { işlev b2(kendin) -> tam32 { imha(kendin); ver 1; } }
+işlev main() -> tam32 { ver 0; }

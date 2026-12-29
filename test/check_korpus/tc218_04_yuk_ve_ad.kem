@@ -1,0 +1,9 @@
+// [D-1400], [D-1401] Yükü lineer olmayan varyant çıplak yazılabilir; `_` yinelenebilir; iç `eşleş` dış adı gölgeler.
+çeşit K { A(tekkez<tam32>), B }
+çeşit P { V(tam32, tam32), Z }
+yapı N { x: tam32; y: tam32; }
+işlev a(k: K) -> tam32 { eşleş k { K::B => { ver 1; } K::A(t) => { ver kullan(t); } } }
+işlev b(p: P) -> tam32 { eşleş p { P::V => { ver 1; } P::Z => { ver 2; } } }
+işlev c(p: P) -> tam32 { eşleş p { P::V(_, _) => { ver 1; } P::Z => { ver 2; } } }
+işlev d(n: N) -> tam32 { eşleş n { N { x, y } => { eşleş n { N { x, y } => { ver x + y; } } } } }
+işlev main() -> tam32 { ver 0; }
