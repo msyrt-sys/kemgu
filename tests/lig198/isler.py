@@ -250,9 +250,9 @@ def dosya():
 dosya()
 ekle('json.json_alan','değişken a: Dizi<metin> = [s]; değişken v: Dizi<JsonDeger> = [JsonDeger::Metin(s)]; eşleş @(JsonDeger::Nesne(a,v),t) { değer(z) => { eşleş json_metin_al(z) { değer(p) => { ver p; } hiç => { ver "-"; } } } hiç => { ver "-"; } } ver "-";',
      'DON(!strcmp(s,t)?s:"-");','s')
-ekle('regex.derle','eşleş @(s) { tamam(r) => { değişken d: Dizi<tam32> = []; değişken i=0; iken i<dizi_boyut(r.op) { dizi_ekle(d,r.op[i]); dizi_ekle(d,r.a[i]); dizi_ekle(d,r.b[i]); i=i+1; } ver d; } hata(h) => { ver []; } } ver [];',
-     'int m=strlen(s);D *d=dizi(b,m>65536?0:3*(m+1));for(int i=0;i<m;i++){if(s[i]<97||s[i]>122)abort();'
-     'if(m<=65536){d->v[i*3]=0;d->v[3*i+1]=s[i];d->v[3*i+2]=0;}}if(m<=65536){d->v[3*m]=4;d->v[3*m+1]=d->v[3*m+2]=0;}DON(d);','d','desen')
+ekle('regex.derle','eşleş @(s) { tamam(r) => { değişken d: Dizi<tam32> = []; değişken i=0; iken i<dizi_boyut(r.op) { dizi_ekle(d,r.op[i]); dizi_ekle(d,r.a[i]); dizi_ekle(d,r.b[i]); i=i+1; } ver d; } hata(h) => { eğer metin_esit(h,"desen cok buyuk") { ver [-1]; } ver []; } } ver [];',
+     'int m=strlen(s);D *d=dizi(b,m>65536?1:3*(m+1));for(int i=0;i<m;i++){if(s[i]<97||s[i]>122)abort();'
+     'if(m<=65536){d->v[i*3]=0;d->v[3*i+1]=s[i];d->v[3*i+2]=0;}}if(m>65536)d->v[0]=-1;else{d->v[3*m]=4;d->v[3*m+1]=d->v[3*m+2]=0;}DON(d);','d','desen')
 
 ekle('ag.gonder','eşleş @(Baglanti { h:h198 }, s) { tamam(q) => { eşleş kapat(q) { tamam(v) => { ver v olarak tam64; } hata(e) => { ver -1; } } } hata(e) => { ver -2; } } ver -3;',
      'if(kdl_soket_gonder(h198,s)<0)abort();DON(kdl_soket_kapat(h198));','i','gonder')

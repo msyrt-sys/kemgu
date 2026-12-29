@@ -20,6 +20,7 @@ static D *yer(KdlBolge *b,int n,int en) {
     if(n<0) abort();
     D *d=kdl_dizi_olustur(b,en);
     kdl_dizi_kapasite_ayarla(b,d,n);
+    if(!d||d->kap<n)abort();
     d->n=n;
     return d;
 }
@@ -145,6 +146,20 @@ static double olc(Satir a, Is f, int boy,int tur,R *r,KdlBolge *b) {
     uint64_t bas=saat();
     for(int i=0;i<tur;i++)z=f(ARG);
     uint64_t bit=saat();
+    // Dönüşe ek olarak yerinde yazılan alanların tamamını doğrula.
+    if(!strcmp(a.ad,"eslem.eslem_koy")){
+        if(x->n!=n||y->n!=n)abort();
+        for(int i=0;i<n;i++)
+            if(v[i]!=(i==n-1?99:i+100)||w[i]!=(i==n-1?77:1+i*29%7))abort();
+    }
+    if(!strcmp(tip,"tablo")){
+        int k=(n-1)/3;
+        if(dx.n!=1+3*k||v[0]!=k)abort();
+        for(int i=0;i<k;i++){
+            int ekle=i==0&&!strcmp(a.ad,"tablo.tablo_koy");
+            if(v[1+i]!=i||v[1+k+i]!=(ekle?7:1+(1+k+i)*37%11)||v[1+2*k+i]!=(ekle?1:2))abort();
+        }
+    }
 #ifdef DOSYA
     if(!strcmp(tip,"dizin"))dosyalar(boy,0);
     if(cikti){

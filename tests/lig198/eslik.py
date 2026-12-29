@@ -28,6 +28,17 @@ def dene(d, adet):
     sp.run(['clang','-Wno-override-module','-O2','-Iruntime',*ek,KOK/'eslik.c',
             'build/kdl_runtime.o','-lm','-o',exe],check=True,timeout=45)
     sp.run([exe,str(adet)],check=True,timeout=180)
+    import resource
+    resource.setrlimit(resource.RLIMIT_CORE,(0,resource.getrlimit(resource.RLIMIT_CORE)[1]))
+    panik=[]
+    for kip in ('0','1'):
+        p=sp.run([exe,'panik',kip],capture_output=True,timeout=5)
+        if not p.returncode or b'sonuc donus tipine sigmiyor (varyans)' not in p.stderr+p.stdout:
+            raise ValueError((p.returncode,p.stderr))
+        panik.append((p.returncode,p.stdout,p.stderr))
+    if panik[0]!=panik[1]:
+        raise ValueError(panik)
+    print('Varyans taşması aynı çıkış ve ileti',panik[0][0])
 
 
 if __name__=='__main__':

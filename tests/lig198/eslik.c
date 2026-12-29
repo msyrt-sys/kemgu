@@ -17,6 +17,7 @@ CIFT(S,desen198,S,S,S,D*);
 CIFT(D *,dizi198,D*,D*,int);
 CIFT(D *,aralik_adim,int,int,int);
 CIFT(D *,sayi198,D*);
+CIFT(int,varyans,D*);
 CIFT(D *,sifre_baytlara,D*,int);
 
 static void hata(S ad,int i) {
@@ -45,6 +46,13 @@ static void desen(KdlBolge *a,KdlBolge *b,S s,S p,S y,int i) {
 }
 
 int main(int argc,char **argv) {
+    if(argc==3){
+        int z[]={INT32_MIN,INT32_MAX};
+        D d={z,2,2,4,NULL};
+        KdlBolge *b=kdl_bolge_olustur();
+        (argv[2][0]=='0'?eski_varyans:varyans)(b,&d);
+        return 0;
+    }
     int adet=argc>1?atoi(argv[1]):100000;
     S p[]={"Z[0-9]{2}","(Z[0-9]{2})","[","(a|b)+","a*","(a)b?","Z","", "a{63}",
            "[a-z]+","^(a*)$","(Z|a)b","é","a","[Zz]","(x?)*"};
@@ -89,6 +97,8 @@ int main(int argc,char **argv) {
         // Hem bozuk desenleri hem de her turda başarılı bir derlemeyi karşılaştır.
         desen(a,b,s,p[i%16],uc[tur%16],i);
         desen(a,b,s,q,aranan,i);
+        // Geri yazma yolunda bitişik eşleşmeler ve metin sonu.
+        desen(a,b,q,"a","X",i);
         if(i%7==0)desen(a,b,q,s,"",i);
         D dx={x,n,n,4,NULL},dy={y,n,n,4,NULL};
         int hedef=n?x[sec()%n]:0;
