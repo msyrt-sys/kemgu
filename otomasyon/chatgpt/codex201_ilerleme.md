@@ -19,3 +19,13 @@ denendi. İkisinin de .text dahil size ilk sütunu 131034 → 133594 bayt.
 8 KiB indirgeme 1420 → 1173 / 1165 ns (aç / özel). Tek başına yeterli
 değil. Yalnız doğrudan, yakalamasız kapanışın kanıtını taşıyabilen iç
 kopyayla devam edildi.
+
+## 3. Kapılı döngü
+
+02.10 · Eski tohumun ürettiği IR'ı -O0 ile bağlayıp 14 işlevi çalıştırdım.
+İlk denemede başka işlevdeki yerel `say` değişkeni ikinci çağrı sanıldı.
+Yalnız çağrıların başı sayılınca 14/14 özel kopya çıktı. 8 KiB'de
+`indirgeme` 49174 → 3099, `harita` 67603 → 3638 dinamik IR komutu.
+Koşullu eklemede tüm girdi kadar yer istemek boş çıktı için işe yaramadı.
+Yalnız büyürken ve döngü sonunda başlığa boyu yazmak kapasiteyi korudu.
+`test_secili` önizlemesi tam takımı seçiyor.
