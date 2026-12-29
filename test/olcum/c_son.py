@@ -89,6 +89,25 @@ def hazirla(dizin):
                    cwd=dizin, check=True)
     if hashlib.sha256(yol.read_bytes()).hexdigest() != TABAN["sha256"]:
         raise ValueError("C-son kabuk girdisi değişti")
+    uyarla(dizin)
+
+
+# C'nin son sürümü gizli 64 bitten 8 bite tek adımda daraltmayı kabul ediyordu, bugün E004. Girdinin karması doğrulandıktan
+# SONRA yalnız bu dosyalara ara adım eklenir. Tabanın ölçümü değişmez; eklenen dönüşümler bizim süremize yazılır.
+DARALTAN = ("stdlib/kripto/egri25519.kem", "stdlib/kripto/sha512.kem", "stdlib/kripto/sha384.kem",
+            "drivers/kripto/p256.kem")
+
+
+def uyarla(dizin):
+    eski, ara = " olarak sabitsüre<dtam8>", " olarak sabitsüre<dtam32>"
+    for ad in DARALTAN:
+        yol = dizin / ad
+        if not yol.is_file():
+            continue
+        metin = yol.read_text(encoding="utf-8")
+        if eski not in metin:
+            raise ValueError(f"C-son uyarlaması bayat: {ad}")
+        yol.write_text(metin.replace(eski, ara + eski), encoding="utf-8", newline="")
 
 
 def olc(derleyici, dizin, cpu, kip):
