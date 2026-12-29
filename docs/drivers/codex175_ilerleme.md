@@ -45,3 +45,37 @@ Geri alma deneyi aynı derleme ve sayaçla `--taban 5bcf08890` üzerinden eski m
   5152 bayt kalıyordu. Kaynak ve hedefi ayrı geçiş işlevine verince 0 oldu.
   `--taban cbbe22b52 sirali` aynı çıktı izi ve aynı yazma sayısıyla yalnız bellekten kırmızı.
   Tüm 17 programda eski kurucu ve tahliyeli derleme karşılaştırması tekrar 34/34.
+- 18.49 · Belge kapsamı · İlk bağlantı denetiminde iki çalışma notu envanter fazlası çıktı.
+  `tools/kapi/belge_baglari.py` yalnız kök ve `belgeler/` Markdown dosyalarını sayıyor.
+  Bu kümede yeni belge yok, dolayısıyla codex175_belgeler.tsv yalnız zorunlu başlığı içerir.
+  Dalga belgeleri [bulgular](codex175_bulgular.md) ve bu ilerleme notudur.
+
+## Kapanış
+
+29 Aralık 2026, 18.50 TSİ, yaklaşık 23 dakika. Tüm komutlar yerelde, make en çok -j2.
+Ölçüm sonuçları [işlev tablosunda](codex175_bulgular.md). Aşağıdaki son koşumların çıkış kodu 0.
+
+| Kapı | Son gözlem |
+|---|---|
+| `calistir_hiz175` | 2–3 saniye, 17 program × 31 girdi grubu, 63 ayrı ölçüm. Taban 52 performans reddi, 0 çıktı farkı. |
+| `calistir_stdlib_check`, `calistir_stdlib_ithal` | Birleşik kaynak, çalıştırılabilir testler ve 30/30 modül, 0 muaf. |
+| `calistir_modul_cifti` | 1226 program, 5812 ölçüm, 6 bilinen fark, 0 hata. Kendi sınıflandırmasında 209 ayrıştırılamayan ya da başka dosya isteyen girdi atlandı, 53 bölünmez. |
+| `calistir_codegen_bootstrap` | Sabit nokta 364174 IR satırı, 737 dosyada aynı tanılar. |
+| `calistir_chatgpt_kopru` | Dil kartı ve 322 test geçti. |
+| `calistir_sabotaj158` | 23 birim testi, 820 kayıt, 96 çözülemedi, 0 hata. Geniş koşum kaydı bulunmadığı için yaş ve yerleşim doğrulanmadı. |
+| `calistir_kapi_kayit`, `calistir_kapi_kapsam` | 981 farklı kapı, 94 gerekçeli istisna, 631/631 çağrı kalıbı. |
+| `calistir_kapi_butcesi` | 58 koşucu testinde 1 atlama. Sistemde shellcheck yok. |
+| `calistir_uretilenler` | 65 dosya güncel. |
+| `calistir_belge_baglari`, `calistir_belge154` | 150 belge, 58 tarihsel/dış ad, 40 açıklanmış kısa ad. İkinci kapı için ek yapım dosyası tests/drivers/mk/154-belge.mk. |
+| `calistir_tarif_tasinabilir`, `lint` | 144 dosya, lint uyarısız. Lint için Makefile ve tests/drivers/Makefile.drivers birlikte yüklendi. |
+| `dosya119` | 62 örnek × iki sürüm. |
+
+Üretilenleri ilk denetimde kök kaynak grafiği alt yapımdaki küme örneğini tanımıyordu.
+Sürücü eklenen deney şablonunun bağımlılığı açık yazıldı. Kapı sayısı 403 → 404 olduğu için
+yüzey haritası `python3 -B tools/kapi/yuzey_haritasi.py --yaz` ile yenilendi.
+Sabotaj envanterine şablon doldurma ve konak satır sonunu dönüştürme iki dolaylı aday
+olarak girdi. Bunlar deney hazırlığıdır. Envanter yalnız `python3 -B tools/sabotaj/denetle.py --yaz`
+ile yenilendi. İki türev ayrı bir son commit'te.
+
+Tam, geniş ve dayanıklılık takımları çalıştırılmadı. QEMU, uzak koşucu, ağdan indirme, push,
+PR ve birleştirme yok. Taban farkında kapsam dışı yol yok. Derleyici kaynağı değişmedi.
