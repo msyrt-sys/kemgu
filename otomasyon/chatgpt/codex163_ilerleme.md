@@ -28,3 +28,12 @@ Bu ve sonraki seçimlerde build/m163/konak yalnız QEMU gerektiren
 calistir_bm_x86_belge15 yerine ortak calistir_uretilenler önkoşulunu
 çalıştırıyor. Alt make -k ile kalan kapılar da ölçülüyor. Belge 9/9,
 kayıt, seçici ve 65 türev geçti.
+
+## 4 · Denetim, LLVM ve konak
+
+10.37 · İlk tam ölçüm 55,88 sn. İki kipte 6164 doğru, 12 yanlış çift,
+1960 ayrı ret. Başka sınıfa düşen yok. Altı satırlık grupta yalnız
+yerel/tam32/ata için T001 bozuk kaynağı verdim. Bölme iki kipte yalnız
+o satırı ayırdı, öteki on ölçüm doğru. Grup bölününce yok olan derleme
+hatası da kapıyı düşürür. Bölüm 4 seçimi 26,3 sn, rc=2, yalnız aynı
+belge envanteri. İkili ve IR geçici dizinleri koşumla silindi.
