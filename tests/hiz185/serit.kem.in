@@ -1,0 +1,24 @@
+// Sabit katlamayı önlemek için gövdeye parametre olarak aktar.
+işlev serit185(a: Dizi<tam32>, b: Dizi<tam32>, x: tam32) -> tam32 {
+    değişken u: vektör<tam32, 4> = vektor_yukle(a, 0);
+    değişken v: vektör<tam32, 4> = vektor_yukle(b, 0);
+    değişken k: vektör<tam32, 4> = vektor_doldur(x);
+    değişken w = vektor_sec(vektor_kucuk(u, v), u * k + v, v);
+    vektor_sakla(a, 0, w);
+    ver vektor_topla(w) + vektor_min(w) - vektor_max(w);
+}
+işlev al185(k: kanal<tam32>) -> tam32 { ver kanal_al(k); }
+işlev main() -> tam32 {
+    değişken a: Dizi<tam32> = [1, 7, -4, 3];
+    değişken b: Dizi<tam32> = [4, 2, 1, 3];
+    değişken k: kanal<tam32> = kanal_oluştur(1);
+    eşleş görev_başlat(|| al185(k)) {
+        tamam(g) => {
+            kanal_gönder(k, serit185(a, b, 3));
+            yazdir_tam(görev_birleştir(g));
+            için x: a { yazdir_tam(x); }
+        }
+        hata(_) => { ver 1; }
+    }
+    ver 0;
+}
