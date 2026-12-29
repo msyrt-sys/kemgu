@@ -1,0 +1,18 @@
+kullan test::kullanici::tarayici::css::{ Sayfa, Bildirim, satir_css, kucuk, numara };
+kullan test::kullanici::tarayici::kaynak::{ kes, kodlar, baytlar };
+işlev deney(yol: metin,p: tam64) -> tam64 {
+    olc(p);
+    değişken i: tam32=0;
+    iken i<12 {
+        değişken s: metin="COLOR: GREEN !important; margin: 3px  2px; width: 12px; FONT-WEIGHT: bold; bilinmeyen: 1";
+        değişken k: Dizi<tam32> = kodlar(baytlar(s));
+        eğer değil metin_esit(kes(k,0,dizi_boyut(k),yanlış),s) { ver 71; }
+        değişken a: Sayfa=satir_css(s);
+        değişken alan: Dizi<Bildirim> = a.kurallar[0].alan;
+        eğer a.bilinmeyen!=1 veya a.tani!=0 veya dizi_boyut(alan)!=4 veya değil alan[0].onemli
+            veya değil metin_esit(alan[0].icerik,"green") veya değil metin_esit(alan[1].icerik,"3px 2px")
+            veya numara(alan[3].ad)!=4 veya değil metin_esit(kucuk("ABCğ"),"ABCğ") { ver 72; }
+        i=i+1;
+    }
+    ver 0;
+}

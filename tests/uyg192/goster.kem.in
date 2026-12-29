@@ -1,0 +1,25 @@
+işlev deney(yol: metin,p: tam64) -> tam64 {
+    eşleş psf_coz(font_tr16()) { hata(e)=>{ver 81;} tamam(f)=>{
+        değişken k: Dizi<tam32> = [];
+        değişken j: tam32=0;
+        iken j<1024 {
+            dizi_ekle(k,97+j%3); j=j+1;
+        }
+        olc(p);
+        değişken xs: Dizi<Dizi<tam32>> = go_metin_satir(f,k);
+        eğer dizi_boyut(xs)!=18 veya dizi_boyut(xs[17])!=4 { ver 82; }
+        j=0;
+        için sat: xs {
+            için g: sat {
+                eğer j<3 ve g!=go_harf(f,97+j%3) { ver 84; }
+                j=j+1;
+            }
+        }
+        için s: xs {
+            değişken y: tam32=0;
+            iken y<16 { go_metin_ciz_sira(f,p,0,480,y,s); y=y+1; }
+        }
+        eğer sis_alan(p,0)==0 ve sis_alan(p,1)==0 ve sis_alan(p,2)==0 ve sis_alan(p,3)==0 { ver 83; }
+    } }
+    ver 0;
+}

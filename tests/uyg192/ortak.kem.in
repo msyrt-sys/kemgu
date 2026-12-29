@@ -1,0 +1,24 @@
+// Saat ve frekans mevcut ARM profil işlevlerinden gelir.
+// İkinci argüman ELF'in kendi kem_bump simgesinin adresidir.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=3 { ver 91; }
+    değişken yol: metin=sis_argv(argv,1);
+    değişken yer: tam64=kag_sayi(sis_argv(argv,2),2147483647);
+    değişken p: tam64=kag_ayir(16384);
+    eğer p==0 veya yer<0 { ver 92; }
+    değişken saat: tam64=kz_cntfrq();
+    değişken kod: tam64=deney(yol,p);
+    değişken son: tam64=masa_profil_saat();
+    değişken tepe: tam64=sis_alan(yer,0)-kul_heap_alt();
+    değişken bas: tam64=sis_alan(p+16376,0);
+    kag_satir("!");
+    kag_satir(tam_metin(son-bas));
+    kag_satir(tam_metin(saat));
+    kag_satir(tam_metin(tepe));
+    ver kod;
+}
+
+işlev olc(p: tam64) {
+    kag_satir("~");
+    kag_koy(p+16376,0,masa_profil_saat());
+}

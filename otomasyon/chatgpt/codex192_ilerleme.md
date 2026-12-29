@@ -7,3 +7,9 @@ Taban entegre/paket117 (20d7ae3a3), görev 3a4848a9c. Yerel ARM64, tek QEMU, mak
 306 girdi ve 306 kaynak işlevi eşlendi. 203 doğru, 66 önemsiz, 37 yanlış. Satır numarası tarayıcıya ait. İşlev adıyla kaymış satırlar da denetlendi. Başlangıçta calistir_kem_os_arm geçti. 186 ve 189 farklarında ortak envanter ve üretilen haritalar da var.
 
 23.39 · test_secili TABAN=entegre/paket117 beş kapı seçti. İlk üçü geçti (BELGE15 8 kaynak, 178 komut). Kayıt denetimi izlenmeyen iki yeni dosyayı görmedi. Git dizinine ekledikten sonra calistir_kapi_kayit ve calistir_kapi_secici geçti. Atlama yok.
+
+## 2. Konuk ölçümü
+
+23.42 · Altı uygulama, 18 yol, üç temiz ARM64 TCG açılışı. 11,7 sn (çekirdek hazır). Seri işaretler arasında istek sayımı ve konuk sayacı, bağımsız FAT içeriği ile FSInfo doğrulaması geçti. Başlangıçta dosya sistemi kâhininde kısa dizin adı VERI yerine veri aranmıştı, gerçek kısa adla düzeltildi. Örnek taban değerleri 4.093 baytlık satırda 69.543.552 komut ve 47 istek, dizinde 68.684.928 ve 389. Ayrıntılar bulgu belgesinde.
+
+Kapı kaydı 995 kapıyla geçti. Paylaşılan entegre/paket117 başı ec2330091'e ilerledi. Yeni başın kuru seçimi test_tumu olduğundan sonraki seçili koşumların tabanı dalın ilk ebeveyni 20d7ae3a3 olarak sabitlendi.
