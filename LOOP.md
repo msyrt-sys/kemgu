@@ -7463,3 +7463,4 @@
 - [ ] G622 [M] (birikme): dışarıdaki diziyi ya da yapıyı kullanıcı işlevine veren sayılı döngü kapalı sayılmaz (çağrılan saklayabilir); parametresini saklamayan işlev kanıtı gerekir.
 - [ ] G623 (birikme): D-1622, D-1624, D-1625 çekirdekte kapalı.
 - **30.12 · ARM64 KEMGU-OS içindeki derleyici** D-1620…D-1625 ile havuz sınırını 239 bayt aştı; `KAT_LLVM_HEAP` 0x54120000 (havuz 768 KiB). Her büyümede 64 KiB alınıyor; kalıcı çözüm G541.
+- **30.12 · D-1617 (hız):** `metin_kes` bütün metni ölçmüyor, yalnız istenen kesitin sonuna dek NUL arıyor (C198-002). 8 KiB: `metin.kes` 129 → 63 ns. Çıktı aynı; negatif uzunluk ve taşan toplam eski yolda. C198-003 alınmadı (ölçülebilir kazanç yok), C198-001 dalga 201'e verildi.

@@ -370,9 +370,9 @@ Dışa açık bildirim yok.
 ---|---|---|---|---
 `genel işlev esit_mi(a: metin, b: metin) -> mantıksal` | İçerik eşitliği | UTF-8 gerekir, bayt kesiti karakteri bölebilir | O(n) | [test_metin](../../test/stdlib/test_metin.kem) (çağrı)
 `genel işlev farkli_mi(a: metin, b: metin) -> mantıksal` | İçerik farklılığı | UTF-8 gerekir, bayt kesiti karakteri bölebilir | O(n) | [test_metin](../../test/stdlib/test_metin.kem) (çağrı)
-`genel işlev bos_mu(s: metin) -> mantıksal` | Boş mu | UTF-8 gerekir, bayt kesiti karakteri bölebilir | O(n) | [test_metin](../../test/stdlib/test_metin.kem) (çağrı)
-`genel işlev dolu_mu(s: metin) -> mantıksal` | Dolu mu | UTF-8 gerekir, bayt kesiti karakteri bölebilir | O(n) | [test_metin](../../test/stdlib/test_metin.kem) (çağrı)
-`genel işlev sarmala(s: metin) -> seçimlik<metin>` | Seçimlik metne sarar | Yoksa hiç | O(n) | [test_metin](../../test/stdlib/test_metin.kem) (çağrı)
+`genel işlev bos_mu(s: metin) -> mantıksal` | Boş mu | UTF-8 gerekir, bayt kesiti karakteri bölebilir | O(1) | [test_metin](../../test/stdlib/test_metin.kem) (çağrı)
+`genel işlev dolu_mu(s: metin) -> mantıksal` | Dolu mu | UTF-8 gerekir, bayt kesiti karakteri bölebilir | O(1) | [test_metin](../../test/stdlib/test_metin.kem) (çağrı)
+`genel işlev sarmala(s: metin) -> seçimlik<metin>` | Seçimlik metne sarar | Yoksa hiç | O(1) | [test_metin](../../test/stdlib/test_metin.kem) (çağrı)
 `genel işlev uzunluk(s: metin) -> tam32` | Bayt uzunluğu | UTF-8 gerekir, bayt kesiti karakteri bölebilir | O(n) | [test_metin](../../test/stdlib/test_metin.kem) (çağrı)
 `genel işlev birlestir(a: metin, b: metin) -> metin` | Uç uca ekler | UTF-8 gerekir, bayt kesiti karakteri bölebilir | O(n) | [test_metin](../../test/stdlib/test_metin.kem) (çağrı)
 `genel işlev birlestir_uc(a: metin, b: metin, c: metin) -> metin` | Üç parçayı ekler | UTF-8 gerekir, bayt kesiti karakteri bölebilir | O(n) | [test_metin](../../test/stdlib/test_metin.kem) (çağrı)

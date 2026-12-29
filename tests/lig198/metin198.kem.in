@@ -1,0 +1,57 @@
+// Her derlenmiş dizinin boyu da karşılaştırılır. Hata metni ayrı alandır.
+işlev ek198(d: Dizi<tam32>, v: Dizi<tam32>) {
+    dizi_ekle(d, dizi_boyut(v));
+    için x: v { dizi_ekle(d, x); }
+}
+
+işlev desen198(s: metin, p: metin, y: metin, d: Dizi<tam32>) -> metin {
+    eşleş derle(p) {
+        hata(h) => { dizi_ekle(d, -1); ver h; }
+        tamam(q) => {
+            değişken r=q;
+            dizi_ekle(d, r.grup_say);
+            ek198(d,r.op);
+            ek198(d,r.a);
+            ek198(d,r.b);
+            ek198(d,r.cr_alt);
+            ek198(d,r.cr_ust);
+            ek198(d,r.cls_bas);
+            ek198(d,r.cls_adet);
+            ek198(d,r.cls_ters);
+            eşleş ara_gruplar(&değişken r,s) {
+                değer(v) => { ek198(d,v); }
+                hiç => { dizi_ekle(d,-1); }
+            }
+            eşleş ara(&değişken r,s) {
+                değer(v) => { dizi_ekle(d,v.baslangic); dizi_ekle(d,v.uzunluk); }
+                hiç => { dizi_ekle(d,-1); }
+            }
+            eğer tam_eslesir(&değişken r,s) { dizi_ekle(d,1); }
+            değilse { dizi_ekle(d,0); }
+            için e: tum_bul(&değişken r,s) {
+                dizi_ekle(d,e.baslangic);
+                dizi_ekle(d,e.uzunluk);
+            }
+            ver degistir(&değişken r,s,y);
+        }
+    }
+    ver "";
+}
+
+işlev sinif198(s: metin, p: metin) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = [];
+    eğer bos_mu(s) { dizi_ekle(d,1); }
+    eğer dolu_mu(s) { dizi_ekle(d,2); }
+    eğer sadece_rakam_mi(s) { dizi_ekle(d,3); }
+    eğer sadece_harf_mi(s) { dizi_ekle(d,4); }
+    eşleş sarmala(s) {
+        değer(v) => { eğer metin_esit(v,s) { dizi_ekle(d,5); } }
+        hiç => { dizi_ekle(d,6); }
+    }
+    eşleş son_indeks(s,p) {
+        değer(i) => { dizi_ekle(d,i); }
+        hiç => { dizi_ekle(d,-1); }
+    }
+    ek198(d,bul_tum(s,p));
+    ver d;
+}

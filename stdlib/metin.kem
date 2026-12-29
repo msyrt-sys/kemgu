@@ -39,15 +39,16 @@ genel işlev farkli_mi(a: metin, b: metin) -> mantıksal {
 }
 
 // Boş mu (uzunluk 0). D-440: `s == ""` İŞARETÇİ karşılaştırmasıdır —
-// hesaplanmış boş dizgide yanlış cevap verirdi. Uzunluk sorgusu hem doğru
-// hem de niyeti doğrudan söylüyor.
+// hesaplanmış boş dizgide yanlış cevap verirdi. İlk bayt denetimi hesaplanmış
+// metinlerde de geçerlidir.
 genel işlev bos_mu(s: metin) -> mantıksal {
-    ver metin_uzunluk(s) == 0;
+    // NUL sonlandırıcı boş metinde ilk bayttır. Tümünü tarama.
+    ver metin_bayt(s, 0) == 0;
 }
 
 // Dolu mu.
 genel işlev dolu_mu(s: metin) -> mantıksal {
-    ver metin_uzunluk(s) > 0;
+    ver değil bos_mu(s);
 }
 
 // Tek elemanlı opsiyonel sarmalama (helper).
@@ -285,6 +286,11 @@ genel işlev birlestir_liste(parcalar: Dizi<metin>, ayrac: metin) -> metin {
     // Toplamı geniş hesapla. Sığmayan boyda eski büyüme denetimi geçerli.
     değişken boy = ((adet - 1) olarak tam64) * (metin_uzunluk(ayrac) olarak tam64);
     için p: parcalar { boy = boy + (metin_uzunluk(p) olarak tam64); }
+    // İki parçada ara diziden daha ucuz. Sınırdaki eski tahsis ve
+    // taşma davranışını korumak için yalnız sığan sonucu kısalt.
+    eğer adet == 2 ve boy < 2147483647 {
+        ver metin_birlestir(metin_birlestir(parcalar[0], ayrac), parcalar[1]);
+    }
     eğer boy > 2147483647 { boy = 0; }
     değişken d: Dizi<tam8> = dizi_olustur(boy olarak tam32);
     değişken ilk_mi = doğru;
@@ -424,9 +430,16 @@ genel işlev bul_tum(s: metin, alt: metin) -> Dizi<tam32> {
         değişken aranan = metin_bayt(alt, 0);
         değişken konumlar: Dizi<tam32> = [];
         değişken i = 0;
-        için b: metin_baytlari(s) {
-            eğer b == aranan { dizi_ekle(konumlar, i); }
-            i = i + 1;
+        değişken d = metin_baytlari(s);
+        değişken n = dizi_boyut(d);
+        iken i < n {
+            i = metin_atla(d, i, aranan);
+            değişken son = n;
+            eğer i <= n - 16 { son = i + 16; }
+            iken i < son {
+                eğer d[i] == aranan { dizi_ekle(konumlar, i); }
+                i = i + 1;
+            }
         }
         ver konumlar;
     }
@@ -510,6 +523,14 @@ genel işlev sadece_rakam_mi(s: metin) -> mantıksal {
     değişken L: tam32 = metin_uzunluk(s);
     eğer L == 0 { ver yanlış; }
     değişken i: tam32 = 0;
+    eğer L >= 128 {
+        değişken d = metin_baytlari(s);
+        iken i <= L - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            eğer vektor_min(v) < 48 veya vektor_max(v) > 57 { ver yanlış; }
+            i = i + 16;
+        }
+    }
     iken i < L {
         değişken u: tam32 = metin_bayt(s, i) olarak tam32;
         eğer u < 0 { u = u + 256; }
@@ -527,6 +548,19 @@ genel işlev sadece_harf_mi(s: metin) -> mantıksal {
     değişken L: tam32 = metin_uzunluk(s);
     eğer L == 0 { ver yanlış; }
     değişken i: tam32 = 0;
+    eğer L >= 128 {
+        değişken d = metin_baytlari(s);
+        // Tümü büyük veya tümü küçük harfli blokları hızla geç. Karışık blok ve Türkçe
+        // harflerde baytları eski kurallarla baştan denetle.
+        değişken ascii = doğru;
+        iken ascii ve i <= L - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            değişken alt = vektor_min(v);
+            değişken ust = vektor_max(v);
+            eğer (alt >= 97 ve ust <= 122) veya (alt >= 65 ve ust <= 90) { i = i + 16; }
+            değilse { ascii = yanlış; }
+        }
+    }
     iken i < L {
         değişken u: tam32 = metin_bayt(s, i) olarak tam32;
         eğer u < 0 { u = u + 256; }
@@ -553,6 +587,13 @@ genel işlev son_indeks(s: metin, alt: metin) -> seçimlik<tam32> {
         değişken aranan = metin_bayt(alt, 0);
         değişken d = metin_baytlari(s);
         değişken i = dizi_boyut(d);
+        değişken h: vektör<tam8, 16> = vektor_doldur(aranan);
+        değişken ara = doğru;
+        iken i >= 16 ve ara {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i - 16);
+            eğer vektor_veya_azalt(vektor_esit(v, h)) { ara = yanlış; }
+            değilse { i = i - 16; }
+        }
         iken i > 0 {
             i = i - 1;
             eğer d[i] == aranan { ver değer(i); }
@@ -575,6 +616,17 @@ işlev bosluk_bayt_mi(u: tam32) -> mantıksal {
 genel işlev kirp_sol(s: metin) -> metin {
     değişken L: tam32 = metin_uzunluk(s);
     değişken i: tam32 = 0;
+    // Yalnız düz boşluk bloklarını geç. Karışık blokta dört eski kuralı uygula.
+    eğer L >= 128 {
+        değişken d = metin_baytlari(s);
+        değişken bos: vektör<tam8, 16> = vektor_doldur(32);
+        değişken tara = doğru;
+        iken tara ve i <= L - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            eğer vektor_ve_azalt(vektor_esit(v, bos)) { i = i + 16; }
+            değilse { tara = yanlış; }
+        }
+    }
     iken i < L {
         değişken u: tam32 = metin_bayt(s, i) olarak tam32;
         eğer u < 0 { u = u + 256; }
@@ -588,6 +640,17 @@ genel işlev kirp_sol(s: metin) -> metin {
 genel işlev kirp_sag(s: metin) -> metin {
     değişken L: tam32 = metin_uzunluk(s);
     değişken son: tam32 = L;
+    // Yalnız düz boşluk bloklarını geç. Karışık blokta dört eski kuralı uygula.
+    eğer L >= 128 {
+        değişken d = metin_baytlari(s);
+        değişken bos: vektör<tam8, 16> = vektor_doldur(32);
+        değişken tara = doğru;
+        iken tara ve son >= 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, son - 16);
+            eğer vektor_ve_azalt(vektor_esit(v, bos)) { son = son - 16; }
+            değilse { tara = yanlış; }
+        }
+    }
     iken son > 0 {
         değişken u: tam32 = metin_bayt(s, son - 1) olarak tam32;
         eğer u < 0 { u = u + 256; }

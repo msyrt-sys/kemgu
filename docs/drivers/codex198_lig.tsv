@@ -1,0 +1,822 @@
+işlev	tür	girdi	bayt	C_ns	taban_ns	yeni_ns	C_yüzde	hızlanma	not
+regex.derle	genel	desen	64	54.91	2995.76	486.33	11.29	6.160	Kitaplık komut ve iki bağımsız argüman dizisi kuruyor, C düz deseni tek arabelleğe açıyor
+regex.derle	genel	desen	8192	3832.96	355232.00	55152.00	6.95	6.441	Kitaplık komut ve iki bağımsız argüman dizisi kuruyor, C düz deseni tek arabelleğe açıyor
+regex.derle	genel	desen	1048576	392240.00	70228432.00	619824.00	63.28	113.304	Komut sınırı, kitaplık bayt dizisine kopyalayıp doğruluyor, C doğrudan doğruluyor
+metin.birlestir_liste	genel	liste	64	11.39	254.83	28.71	39.67	8.876	Kitaplık parçaları art arda işliyor, C bir() ile tek sonuç ayırıyor
+metin.birlestir_liste	genel	liste	8192	397.07	30474.67	800.00	49.63	38.093	Kitaplık parçaları art arda işliyor, C bir() ile tek sonuç ayırıyor
+metin.birlestir_liste	genel	liste	1048576	115872.00	4074736.00	196656.00	58.92	20.720	Kitaplık parçaları art arda işliyor, C bir() ile tek sonuç ayırıyor
+metin.dolu_mu	genel	harf	64	2.13	4.07	2.94	72.45	1.384	Çalışma zamanında ayrı yerleşik çağrısı var, C doğrudan ilk baytı veya strlen kullanıyor
+metin.dolu_mu	genel	harf	8192	1.33	93.69	2.43	54.73	38.556	Çalışma zamanında ayrı yerleşik çağrısı var, C doğrudan ilk baytı veya strlen kullanıyor
+metin.dolu_mu	genel	harf	1048576	34.13	10632.00	44.80	76.18	237.321	Çalışma zamanında ayrı yerleşik çağrısı var, C doğrudan ilk baytı veya strlen kullanıyor
+metin.bos_mu	genel	harf	64	1.54	8.19	2.90	53.10	2.824	Çalışma zamanında ayrı yerleşik çağrısı var, C doğrudan ilk baytı veya strlen kullanıyor
+metin.bos_mu	genel	harf	8192	1.48	90.87	2.40	61.67	37.863	Çalışma zamanında ayrı yerleşik çağrısı var, C doğrudan ilk baytı veya strlen kullanıyor
+metin.bos_mu	genel	harf	1048576	41.60	10652.00	45.87	90.69	232.221	≥80
+metin.sarmala	genel	harf	64	1.58	4.46	2.73	57.88	1.634	Çalışma zamanında ayrı yerleşik çağrısı var, C doğrudan ilk baytı veya strlen kullanıyor
+metin.sarmala	genel	harf	8192	1.61	93.99	2.44	65.98	38.520	Çalışma zamanında ayrı yerleşik çağrısı var, C doğrudan ilk baytı veya strlen kullanıyor
+metin.sarmala	genel	harf	1048576	34.13	10628.00	44.80	76.18	237.232	Çalışma zamanında ayrı yerleşik çağrısı var, C doğrudan ilk baytı veya strlen kullanıyor
+kripto/egri25519.ed25519_dogrula	genel	uyum	64	36848.00	2564560.00	2567120.00	1.44	0.999	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/egri25519.ed25519_dogrula	genel	uyum	8192	47360.00	2609296.00	2609728.00	1.81	1.000	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/egri25519.ed25519_dogrula	genel	uyum	1048576	1505264.00	7789856.00	7726416.00	19.48	1.008	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+regex.degistir	genel	ara	64	10.77	934.22	602.67	1.79	1.550	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+regex.degistir	genel	ara	8192	332.38	17264.00	1376.55	24.15	12.541	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+regex.degistir	genel	ara	1048576	55160.00	2153984.00	148416.00	37.17	14.513	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+kripto/cekirdek/sifre_cekirdek.sifre_baytlara	genel	uyum	64	224.00	336.00	272.00	82.35	1.235	≥80
+kripto/cekirdek/sifre_cekirdek.sifre_baytlara	genel	uyum	8192	304.00	15056.00	6768.00	4.49	2.225	Kitaplık kaydırarak ayırıyor, küçük sonlu C doğrudan memcpy kullanıyor
+kripto/cekirdek/sifre_cekirdek.sifre_baytlara	genel	uyum	1048576	239776.00	2100064.00	877728.00	27.32	2.393	Kitaplık kaydırarak ayırıyor, küçük sonlu C doğrudan memcpy kullanıyor
+metin.bul_tum	genel	ara	64	13.08	83.53	37.84	34.57	2.207	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+metin.bul_tum	genel	ara	8192	148.09	7188.92	411.34	36.00	17.477	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+metin.bul_tum	genel	ara	1048576	23264.00	936384.00	82304.00	28.27	11.377	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+dizi.harita	genel	karma	64	12.38	45.69	47.57	26.02	0.960	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.harita	genel	karma	8192	102.89	4882.46	4002.78	2.57	1.220	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.harita	genel	karma	1048576	266432.00	722384.00	770320.00	34.59	0.938	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+kripto/egri25519.ed25519_imzala	genel	uyum	64	26464.00	1674096.00	1692304.00	1.56	0.989	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/egri25519.ed25519_imzala	genel	uyum	8192	49200.00	1751440.00	1758256.00	2.80	0.996	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/egri25519.ed25519_imzala	genel	uyum	1048576	2913616.00	12060160.00	11964496.00	24.35	1.008	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+regex.ara_gruplar	genel	ara	64	11.51	1017.33	978.67	1.18	1.040	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+regex.ara_gruplar	genel	ara	8192	152.15	5036.44	3676.80	4.14	1.370	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+regex.ara_gruplar	genel	ara	1048576	23013.33	575280.00	411104.00	5.60	1.399	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+metin.son_indeks	genel	harf	64	7.65	54.03	20.19	37.89	2.676	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+metin.son_indeks	genel	harf	8192	153.59	4800.80	641.69	23.94	7.481	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+metin.son_indeks	genel	harf	1048576	25018.67	631840.00	101888.00	24.56	6.201	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+dizi.aralik_adim	genel	karma	64	11.64	41.55	13.46	86.48	3.087	≥80
+dizi.aralik_adim	genel	karma	8192	168.83	4937.26	298.17	56.62	16.559	Kitaplık başlık ve kapasiteyi ayrı çağrılarla kurup öğe ekliyor (C198-003)
+dizi.aralik_adim	genel	karma	1048576	262992.00	724000.00	276400.00	95.15	2.619	≥80
+kripto/cekirdek/sifre_cekirdek.sifre_sifir32	genel	uyum	64	224.00	256.00	240.00	93.33	1.067	≥80
+kripto/cekirdek/sifre_cekirdek.sifre_sifir32	genel	uyum	8192	272.00	3952.00	1840.00	14.78	2.148	Kitaplık dört sözcük ekliyor, C aynı tamponu memset ile dolduruyor
+kripto/cekirdek/sifre_cekirdek.sifre_sifir32	genel	uyum	1048576	233776.00	684224.00	439104.00	53.24	1.558	Kitaplık dört sözcük ekliyor, C aynı tamponu memset ile dolduruyor
+dizi.indirgeme	genel	karma	64	2.73	16.00	16.70	16.35	0.958	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.indirgeme	genel	karma	8192	116.09	1366.60	1367.87	8.49	0.999	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.indirgeme	genel	karma	1048576	19240.00	173488.00	173584.00	11.08	0.999	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.indirgeme_tam	genel	karma	64	3.23	16.14	16.30	19.82	0.990	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.indirgeme_tam	genel	karma	8192	116.04	1361.78	1358.98	8.54	1.002	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.indirgeme_tam	genel	karma	1048576	19292.00	173904.00	172896.00	11.16	1.006	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.katla_sag	genel	karma	64	2.89	16.59	18.64	15.50	0.890	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.katla_sag	genel	karma	8192	116.01	1355.75	1621.53	7.15	0.836	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.katla_sag	genel	karma	1048576	19032.00	177552.00	209872.00	9.07	0.846	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.say_tam	genel	karma	64	2.79	16.32	16.76	16.65	0.974	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.say_tam	genel	karma	8192	123.15	1371.94	1371.43	8.98	1.000	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.say_tam	genel	karma	1048576	19540.00	176768.00	175936.00	11.11	1.005	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.say	genel	karma	64	2.76	16.75	16.77	16.46	0.999	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.say	genel	karma	8192	122.34	1361.02	1133.33	10.79	1.201	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.say	genel	karma	1048576	18892.00	176096.00	146208.00	12.92	1.204	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+kripto/sifre.aead_chacha20_poly1305_dogrula	genel	coz	64	496.00	2016.00	1664.00	29.81	1.212	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sifre.aead_chacha20_poly1305_dogrula	genel	coz	8192	13216.00	135600.00	90992.00	14.52	1.490	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sifre.aead_chacha20_poly1305_dogrula	genel	coz	1048576	1866672.00	16350176.00	12461008.00	14.98	1.312	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.aead_chacha20_poly1305_sifrele	genel	uyum	64	464.00	2032.00	1648.00	28.16	1.233	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.aead_chacha20_poly1305_sifrele	genel	uyum	8192	12880.00	125792.00	89152.00	14.45	1.411	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.aead_chacha20_poly1305_sifrele	genel	uyum	1048576	1874800.00	16792816.00	12366880.00	15.16	1.358	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+regex.eslesir	genel	ara	64	3.69	768.64	558.48	0.66	1.376	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+regex.eslesir	genel	ara	8192	156.60	1497.85	1242.16	12.61	1.206	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+regex.eslesir	genel	ara	1048576	22976.00	129200.00	127760.00	17.98	1.011	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+regex.tum_bul	genel	ara	64	13.38	800.94	701.18	1.91	1.142	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+regex.tum_bul	genel	ara	8192	160.28	1528.73	1306.16	12.27	1.170	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+regex.tum_bul	genel	ara	1048576	22981.33	125568.00	115712.00	19.86	1.085	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+kripto/sifre.aead_chacha20_poly1305_sifrele	genel	uyum	64	464.00	2032.00	1632.00	28.43	1.245	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sifre.aead_chacha20_poly1305_sifrele	genel	uyum	8192	13184.00	125664.00	95216.00	13.85	1.320	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sifre.aead_chacha20_poly1305_sifrele	genel	uyum	1048576	1858320.00	16523392.00	12362112.00	15.03	1.337	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+regex.ara	genel	ara	64	4.31	791.47	615.47	0.70	1.286	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+regex.ara	genel	ara	8192	157.30	1486.79	1228.27	12.81	1.210	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+regex.ara	genel	ara	1048576	25664.00	125808.00	120544.00	21.29	1.044	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+dosya.satir_oku	genel	oku	64	2224.00	2672.00	2640.00	84.24	1.012	≥80
+dosya.satir_oku	genel	oku	8192	2544.00	20304.00	20192.00	12.60	1.006	Çalışma zamanı tutamaçları ve aktarım tamponları var, bu süreye sistem çağrısı da dahil
+dosya.satir_oku	genel	oku	1048576	283152.00	2989904.00	2953408.00	9.59	1.012	Çalışma zamanı tutamaçları ve aktarım tamponları var, bu süreye sistem çağrısı da dahil
+matris.mat_topla	genel	karma	64	36.06	46.72	46.92	76.85	0.996	Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+matris.mat_topla	genel	karma	8192	642.24	4814.15	5027.37	12.77	0.958	Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+matris.mat_topla	genel	karma	1048576	277792.00	722240.00	816288.00	34.03	0.885	Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+temel/karsilastir.dizi_esit_mi	genel	esit	64	8.00	7.04	6.93	115.44	1.016	≥80
+temel/karsilastir.dizi_esit_mi	genel	esit	8192	88.96	619.15	619.14	14.37	1.000	Derleyici denetimli dizi döngüsü üretiyor, C blok işlemi kullanıyor
+temel/karsilastir.dizi_esit_mi	genel	esit	1048576	25402.67	86112.00	88784.00	28.61	0.970	Derleyici denetimli dizi döngüsü üretiyor, C blok işlemi kullanıyor
+dizi.esit_mi	genel	esit	64	3.87	6.74	7.14	54.20	0.944	Derleyici denetimli dizi döngüsü üretiyor, C blok işlemi kullanıyor
+dizi.esit_mi	genel	esit	8192	83.23	546.61	546.55	15.23	1.000	Derleyici denetimli dizi döngüsü üretiyor, C blok işlemi kullanıyor
+dizi.esit_mi	genel	esit	1048576	26581.33	86480.00	89808.00	29.60	0.963	Derleyici denetimli dizi döngüsü üretiyor, C blok işlemi kullanıyor
+regex.tam_eslesir	genel	ara	64	4.67	696.38	513.68	0.91	1.356	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+regex.tam_eslesir	genel	ara	8192	152.63	910.29	662.32	23.04	1.374	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+regex.tam_eslesir	genel	ara	1048576	23210.67	61136.00	56704.00	40.93	1.078	Kitaplık her çağrıda desen derleyip geçiş kuruyor, C metin.h içinde sabit deseni arıyor
+kripto/sifre.poly1305_etiket	genel	uyum	64	272.00	624.00	608.00	44.74	1.026	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sifre.poly1305_etiket	genel	uyum	8192	4448.00	26480.00	26256.00	16.94	1.009	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sifre.poly1305_etiket	genel	uyum	1048576	522032.00	3207216.00	3312464.00	15.76	0.968	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.poly1305_etiket	genel	uyum	64	272.00	592.00	576.00	47.22	1.028	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.poly1305_etiket	genel	uyum	8192	4368.00	25312.00	26432.00	16.53	0.958	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.poly1305_etiket	genel	uyum	1048576	535344.00	3140080.00	3360192.00	15.93	0.934	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.aead_chacha20_poly1305_bayt_sifrele	genel	uyum	64	480.00	1488.00	1424.00	33.71	1.045	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.aead_chacha20_poly1305_bayt_sifrele	genel	uyum	8192	12608.00	68368.00	68960.00	18.28	0.991	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.aead_chacha20_poly1305_bayt_sifrele	genel	uyum	1048576	1875488.00	8946720.00	9055184.00	20.71	0.988	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.aead_chacha20_poly1305_bayt_ac	genel	coz	64	480.00	1456.00	1424.00	33.71	1.022	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.aead_chacha20_poly1305_bayt_ac	genel	coz	8192	12912.00	68272.00	70352.00	18.35	0.970	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.aead_chacha20_poly1305_bayt_ac	genel	coz	1048576	1870832.00	8902112.00	9066464.00	20.63	0.982	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sifre.aead_chacha20_poly1305_bayt_dogrula	genel	coz	64	512.00	1536.00	1504.00	34.04	1.021	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sifre.aead_chacha20_poly1305_bayt_dogrula	genel	coz	8192	12928.00	67824.00	68544.00	18.86	0.989	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sifre.aead_chacha20_poly1305_bayt_dogrula	genel	coz	1048576	1869040.00	8931232.00	9074288.00	20.60	0.984	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sifre.aead_chacha20_poly1305_bayt_sifrele	genel	uyum	64	496.00	1552.00	1520.00	32.63	1.021	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sifre.aead_chacha20_poly1305_bayt_sifrele	genel	uyum	8192	13008.00	68096.00	68736.00	18.92	0.991	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sifre.aead_chacha20_poly1305_bayt_sifrele	genel	uyum	1048576	1848848.00	8892544.00	9052144.00	20.42	0.982	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+dosya.uzanti	genel	karma	64	224.00	256.00	240.00	93.33	1.067	≥80
+dosya.uzanti	genel	karma	8192	528.00	2640.00	2640.00	20.00	1.000	Kitaplık yol parçalarını metin yerleşikleriyle işliyor, C doğrudan bayt arıyor veya kopyalıyor
+dosya.uzanti	genel	karma	1048576	38848.00	361024.00	362496.00	10.72	0.996	Kitaplık yol parçalarını metin yerleşikleriyle işliyor, C doğrudan bayt arıyor veya kopyalıyor
+matris.mat_transpoze	genel	karma	64	11.72	14.46	15.08	77.72	0.959	Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+matris.mat_transpoze	genel	karma	8192	114.46	571.27	575.18	19.90	0.993	Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+matris.mat_transpoze	genel	karma	1048576	247401.60	278240.00	279648.00	88.47	0.995	≥80
+kripto/sifre.chacha20_akis	genel	uyum	64	320.00	720.00	672.00	47.62	1.071	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sifre.chacha20_akis	genel	uyum	8192	9040.00	44016.00	43712.00	20.68	1.007	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sifre.chacha20_akis	genel	uyum	1048576	1342016.00	5654160.00	5696000.00	23.56	0.993	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.chacha20_akis	genel	uyum	64	304.00	672.00	656.00	46.34	1.024	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.chacha20_akis	genel	uyum	8192	8736.00	42256.00	42224.00	20.69	1.001	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/cekirdek/sifre_cekirdek.chacha20_akis	genel	uyum	1048576	1323120.00	5728640.00	5725584.00	23.11	1.001	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+dizi.harita_yerinde_tam	genel	yerinde	64	208.00	208.00	192.00	108.33	1.083	≥80
+dizi.harita_yerinde_tam	genel	yerinde	8192	272.00	1280.00	1280.00	21.25	1.000	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.harita_yerinde_tam	genel	yerinde	1048576	18208.00	141536.00	140512.00	12.96	1.007	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+matris.mat_skaler_carp	genel	karma	64	33.39	43.07	45.54	73.32	0.946	Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+matris.mat_skaler_carp	genel	karma	8192	772.53	3509.33	4990.32	15.48	0.703	Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+matris.mat_skaler_carp	genel	karma	1048576	288720.00	637760.00	629584.00	45.86	1.013	Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+metin.kes_arasi	genel	ara	64	10.05	68.27	69.33	14.50	0.985	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+metin.kes_arasi	genel	ara	8192	284.32	1166.10	1164.41	24.42	1.001	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+metin.kes_arasi	genel	ara	1048576	43408.00	238576.00	202688.00	21.42	1.177	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+eslem.eslem_sil_deger	genel	son	64	240.00	256.00	224.00	107.14	1.143	≥80
+eslem.eslem_sil_deger	genel	son	8192	1056.00	4112.00	1040.00	101.54	3.954	≥80
+eslem.eslem_sil_deger	genel	son	1048576	335760.00	915408.00	340912.00	98.49	2.685	≥80
+karma.karma_dizi_tam	genel	karma	64	28.86	170.75	30.28	95.31	5.639	≥80
+karma.karma_dizi_tam	genel	karma	8192	6004.00	22964.00	5463.53	109.89	4.203	≥80
+karma.karma_dizi_tam	genel	karma	1048576	768736.00	2917184.00	698832.00	110.00	4.174	≥80
+metin.degistir_ilk	genel	ara	64	7.77	69.98	72.70	10.69	0.963	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+metin.degistir_ilk	genel	ara	8192	333.57	1240.36	1180.44	28.26	1.051	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+metin.degistir_ilk	genel	ara	1048576	66864.00	251008.00	235824.00	28.35	1.064	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+eslem.eslem_sil_anahtar	genel	son	64	224.00	240.00	224.00	100.00	1.071	≥80
+eslem.eslem_sil_anahtar	genel	son	8192	1040.00	3824.00	784.00	132.65	4.878	≥80
+eslem.eslem_sil_anahtar	genel	son	1048576	327632.00	898784.00	284384.00	115.21	3.160	≥80
+metin.basharf_buyut	genel	harf	64	23.77	41.70	42.34	56.14	0.985	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+metin.basharf_buyut	genel	harf	8192	201.54	707.59	619.13	32.55	1.143	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+metin.basharf_buyut	genel	harf	1048576	35685.33	130608.00	111568.00	31.99	1.171	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+kripto/sha384.sha384_ozet	genel	uyum	64	752.00	1008.00	1008.00	74.60	1.000	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sha384.sha384_ozet	genel	uyum	8192	6448.00	22240.00	22112.00	29.16	1.006	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sha384.sha384_ozet	genel	uyum	1048576	737040.00	2656976.00	2699152.00	27.31	0.984	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+metin.kod_noktalari	genel	harf	64	15.02	32.74	34.47	43.57	0.950	Kitaplık metin yerleşiklerini çağırıyor, isler.py içindeki C doğrudan baytlar üzerinde çalışıyor
+metin.kod_noktalari	genel	harf	8192	510.92	1753.02	1992.00	25.65	0.880	Kitaplık metin yerleşiklerini çağırıyor, isler.py içindeki C doğrudan baytlar üzerinde çalışıyor
+metin.kod_noktalari	genel	harf	1048576	96416.00	243664.00	225152.00	42.82	1.082	Kitaplık metin yerleşiklerini çağırıyor, isler.py içindeki C doğrudan baytlar üzerinde çalışıyor
+kripto/drbg_chacha20.rastgele_aygit_oku	genel	uyum	64	736.00	1984.00	1984.00	37.10	1.000	4096 üstü sözleşmede hata / Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/drbg_chacha20.rastgele_aygit_oku	genel	uyum	4096	19104.00	62464.00	61488.00	31.07	1.016	4096 üstü sözleşmede hata / Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+dosya.oku_satirlar	genel	oku	64	2176.00	4176.00	4144.00	52.51	1.008	Çalışma zamanı tutamaçları ve aktarım tamponları var, bu süreye sistem çağrısı da dahil
+dosya.oku_satirlar	genel	oku	8192	2752.00	8896.00	8928.00	30.82	0.996	Çalışma zamanı tutamaçları ve aktarım tamponları var, bu süreye sistem çağrısı da dahil
+dosya.oku_satirlar	genel	oku	1048576	325184.00	1365280.00	1337056.00	24.32	1.021	Çalışma zamanı tutamaçları ve aktarım tamponları var, bu süreye sistem çağrısı da dahil
+kripto/hkdf_sha256.hkdf_sha256_genislet	genel	uyum	64	1136.00	3088.00	3072.00	36.98	1.005	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/hkdf_sha256.hkdf_sha256_genislet	genel	uyum	8192	18576.00	59712.00	58656.00	31.67	1.018	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/hkdf_sha256.hkdf_sha256_genislet	genel	uyum	1048576	2614224.00	9000688.00	8891760.00	29.40	1.012	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sha512.hmac_sha512	genel	uyum	64	1168.00	2720.00	2800.00	41.71	0.971	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sha512.hmac_sha512	genel	uyum	8192	12048.00	36480.00	37712.00	31.95	0.967	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sha512.hmac_sha512	genel	uyum	1048576	1460496.00	5379792.00	5344304.00	27.33	1.007	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+istatistik.ist_varyans	genel	karma	64	16.71	31.56	15.45	108.16	2.043	≥80
+istatistik.ist_varyans	genel	karma	8192	1066.95	3198.93	831.83	128.27	3.846	≥80
+istatistik.ist_varyans	genel	karma	1048576	140032.00	407232.00	107616.00	130.12	3.784	≥80
+temel/sayisal.std_sapma	genel	karma	64	16.92	35.64	18.02	93.90	1.978	≥80
+temel/sayisal.std_sapma	genel	karma	8192	1072.84	3210.48	832.50	128.87	3.856	≥80
+temel/sayisal.std_sapma	genel	karma	1048576	140592.00	410224.00	109152.00	128.80	3.758	≥80
+temel/sayisal.varyans	genel	karma	64	16.99	30.38	14.36	118.31	2.116	≥80
+temel/sayisal.varyans	genel	karma	8192	1075.58	3196.69	825.12	130.35	3.874	≥80
+temel/sayisal.varyans	genel	karma	1048576	140560.00	414048.00	105408.00	133.35	3.928	≥80
+istatistik.ist_std_sapma	genel	karma	64	17.35	35.50	18.01	96.34	1.971	≥80
+istatistik.ist_std_sapma	genel	karma	8192	1074.95	3181.24	829.62	129.57	3.835	≥80
+istatistik.ist_std_sapma	genel	karma	1048576	140496.00	410240.00	108320.00	129.70	3.787	≥80
+dizi.pozisyonlar	genel	karma	64	15.27	25.88	28.56	53.47	0.906	Kitaplık başlık ve kapasiteyi ayrı çağrılarla kurup öğe ekliyor (C198-003)
+dizi.pozisyonlar	genel	karma	8192	664.94	1872.70	1896.36	35.06	0.988	Kitaplık başlık ve kapasiteyi ayrı çağrılarla kurup öğe ekliyor (C198-003)
+dizi.pozisyonlar	genel	karma	1048576	105024.00	232880.00	228800.00	45.90	1.018	Kitaplık başlık ve kapasiteyi ayrı çağrılarla kurup öğe ekliyor (C198-003)
+metin.indeks	genel	ara	64	4.11	25.74	26.80	15.34	0.960	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+metin.indeks	genel	ara	8192	151.87	411.43	417.91	36.34	0.984	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+metin.indeks	genel	ara	1048576	22256.00	82704.00	76384.00	29.14	1.083	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+metin.tekrarla	genel	harf	64	9.43	28.70	32.25	29.24	0.890	Kitaplık parçaları art arda işliyor, C bir() ile tek sonuç ayırıyor
+metin.tekrarla	genel	harf	8192	469.90	1221.33	1169.20	40.19	1.045	Kitaplık parçaları art arda işliyor, C bir() ile tek sonuç ayırıyor
+metin.tekrarla	genel	harf	1048576	713168.00	1483376.00	861568.00	82.78	1.722	≥80
+json.yaz	genel	harf	64	8.94	141.54	149.33	5.99	0.948	Kitaplık metin_baytlari ve metin_baytlardan ile kopyalıyor, C denetlerken çıktıyı yazıyor
+json.yaz	genel	harf	8192	377.07	974.92	1023.37	36.85	0.953	Kitaplık metin_baytlari ve metin_baytlardan ile kopyalıyor, C denetlerken çıktıyı yazıyor
+json.yaz	genel	harf	1048576	72576.00	225104.00	214096.00	33.90	1.051	Kitaplık metin_baytlari ve metin_baytlardan ile kopyalıyor, C denetlerken çıktıyı yazıyor
+metin.kes	genel	harf	64	4.62	6.99	7.88	58.63	0.887	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+metin.kes	genel	harf	8192	46.83	117.08	118.67	39.46	0.987	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+metin.kes	genel	harf	1048576	7792.00	24352.00	25632.00	30.40	0.950	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+dizi.bir_mu	genel	karma	64	6.59	17.07	18.64	35.35	0.916	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.bir_mu	genel	karma	8192	547.15	1365.08	1636.74	33.43	0.834	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.bir_mu	genel	karma	1048576	97216.00	176480.00	211632.00	45.94	0.834	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+arama.ilk_uygun	genel	karma	64	6.24	16.71	15.86	39.34	1.054	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+arama.ilk_uygun	genel	karma	8192	556.24	1381.59	1165.56	47.72	1.185	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+arama.ilk_uygun	genel	karma	1048576	71568.00	176560.00	149008.00	48.03	1.185	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+kripto/karma.hmac_sha256	genel	uyum	64	1104.00	2688.00	2800.00	39.43	0.960	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/karma.hmac_sha256	genel	uyum	8192	19088.00	46320.00	45872.00	41.61	1.010	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/karma.hmac_sha256	genel	uyum	1048576	2312720.00	6461520.00	6383776.00	36.23	1.012	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+temel/sayisal.en_sik	genel	karma	64	138.92	268.21	261.19	53.19	1.027	Kitaplık sıralı dizi yardımcılarını çağırıyor, C qsort kullanıyor
+temel/sayisal.en_sik	genel	karma	8192	27280.00	65296.00	65520.00	41.64	0.997	Kitaplık sıralı dizi yardımcılarını çağırıyor, C qsort kullanıyor
+temel/sayisal.en_sik	genel	karma	1048576	5563920.00	19446688.00	19395408.00	28.69	1.003	Kitaplık sıralı dizi yardımcılarını çağırıyor, C qsort kullanıyor
+kripto/hkdf_sha256.hkdf_sha256_cikar	genel	uyum	64	1104.00	2800.00	2832.00	38.98	0.989	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/hkdf_sha256.hkdf_sha256_cikar	genel	uyum	8192	19616.00	46944.00	47200.00	41.56	0.995	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/hkdf_sha256.hkdf_sha256_cikar	genel	uyum	1048576	2366944.00	6384416.00	6291600.00	37.62	1.015	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+istatistik.ist_en_sik	genel	karma	64	134.38	265.60	266.80	50.37	0.996	Kitaplık sıralı dizi yardımcılarını çağırıyor, C qsort kullanıyor
+istatistik.ist_en_sik	genel	karma	8192	28122.67	67040.00	67792.00	41.48	0.989	Kitaplık sıralı dizi yardımcılarını çağırıyor, C qsort kullanıyor
+istatistik.ist_en_sik	genel	karma	1048576	5572256.00	19422112.00	19384944.00	28.75	1.002	Kitaplık sıralı dizi yardımcılarını çağırıyor, C qsort kullanıyor
+dizi.filtre	genel	karma	64	22.70	27.46	27.18	83.52	1.010	≥80
+dizi.filtre	genel	karma	8192	866.26	2027.20	1887.32	45.90	1.074	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.filtre	genel	karma	1048576	242448.00	607296.00	546736.00	44.34	1.111	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+obek.obek_kur	genel	yerinde	64	224.00	256.00	256.00	87.50	1.000	≥80
+obek.obek_kur	genel	yerinde	8192	1920.00	4448.00	4608.00	41.67	0.965	Kitaplık yığın düzenini denetimli dizi erişimleriyle kuruyor, C ele() doğrudan indisliyor
+obek.obek_kur	genel	yerinde	1048576	216672.00	611728.00	610624.00	35.48	1.002	Kitaplık yığın düzenini denetimli dizi erişimleriyle kuruyor, C ele() doğrudan indisliyor
+sirali.birlestir_sirali	genel	artan	64	240.00	272.00	272.00	88.24	1.000	≥80
+sirali.birlestir_sirali	genel	artan	8192	3184.00	7344.00	8336.00	38.20	0.881	Kitaplık başlık ve kapasiteyi ayrı çağrılarla kurup öğe ekliyor (C198-003)
+sirali.birlestir_sirali	genel	artan	1048576	859776.00	1432528.00	1532496.00	56.10	0.935	Kitaplık başlık ve kapasiteyi ayrı çağrılarla kurup öğe ekliyor (C198-003)
+dizi.tum_mu_tam	genel	karma	64	8.32	18.03	18.18	45.76	0.992	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.tum_mu_tam	genel	karma	8192	731.45	1650.37	1656.15	44.17	0.997	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.tum_mu_tam	genel	karma	1048576	94496.00	211776.00	210624.00	44.86	1.005	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+matris.mat_birim	genel	kare	64	11.67	20.15	22.07	52.88	0.913	Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+matris.mat_birim	genel	kare	8192	146.79	314.59	290.70	50.50	1.082	45×45, 8100 bayt / Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+matris.mat_birim	genel	kare	1048576	213288.00	237248.00	239888.00	88.91	0.989	≥80
+metin.birlestir_uc	genel	harf	64	12.20	21.37	24.36	50.08	0.877	Kitaplık parçaları art arda işliyor, C bir() ile tek sonuç ayırıyor
+metin.birlestir_uc	genel	harf	8192	519.35	1068.74	1014.47	51.19	1.053	Kitaplık parçaları art arda işliyor, C bir() ile tek sonuç ayırıyor
+metin.birlestir_uc	genel	harf	1048576	746928.00	1231664.00	922976.00	80.93	1.334	≥80
+temel/karsilastir.dizi_karsilastir	genel	esit	64	6.67	12.14	12.12	55.03	1.002	Derleyici indis sınırı denetimli okuma üretiyor, C deney boyunu kullanarak doğrudan okuyor
+temel/karsilastir.dizi_karsilastir	genel	esit	8192	582.02	1168.00	1166.89	49.88	1.001	Derleyici indis sınırı denetimli okuma üretiyor, C deney boyunu kullanarak doğrudan okuyor
+temel/karsilastir.dizi_karsilastir	genel	esit	1048576	85040.00	154272.00	155392.00	54.73	0.993	Derleyici indis sınırı denetimli okuma üretiyor, C deney boyunu kullanarak doğrudan okuyor
+metin.on_ek_kaldir	genel	harf	64	6.35	15.81	17.25	36.81	0.917	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+metin.on_ek_kaldir	genel	harf	8192	192.81	376.71	391.66	49.23	0.962	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+metin.on_ek_kaldir	genel	harf	1048576	35834.67	63888.00	66768.00	53.67	0.957	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+metin.son_ek_kaldir	genel	ara	64	6.49	15.45	17.05	38.06	0.906	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+metin.son_ek_kaldir	genel	ara	8192	193.57	367.71	389.63	49.68	0.944	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+metin.son_ek_kaldir	genel	ara	1048576	32490.67	65568.00	63904.00	50.84	1.026	Çalışma zamanı kısa kesitte bile tüm uzunluğu ölçüyor (C198-002)
+metin.say	genel	harf	64	4.73	33.10	34.51	13.71	0.959	Kitaplık metin yerleşiklerini çağırıyor, isler.py içindeki C doğrudan baytlar üzerinde çalışıyor
+metin.say	genel	harf	8192	160.22	297.80	297.05	53.94	1.003	Kitaplık metin yerleşiklerini çağırıyor, isler.py içindeki C doğrudan baytlar üzerinde çalışıyor
+metin.say	genel	harf	1048576	31024.00	66064.00	68336.00	45.40	0.967	Kitaplık metin yerleşiklerini çağırıyor, isler.py içindeki C doğrudan baytlar üzerinde çalışıyor
+kripto/sha512.sha512_ozet	genel	uyum	64	448.00	944.00	944.00	47.46	1.000	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sha512.sha512_ozet	genel	uyum	8192	11504.00	20992.00	20992.00	54.80	1.000	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/sha512.sha512_ozet	genel	uyum	1048576	1460624.00	2645920.00	2655280.00	55.01	0.996	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+dizi.bir_mu_tam	genel	karma	64	6.65	16.11	16.17	41.13	0.996	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.bir_mu_tam	genel	karma	8192	770.88	1381.50	1163.89	66.23	1.187	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.bir_mu_tam	genel	karma	1048576	97872.00	176032.00	153216.00	63.88	1.149	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+regex.grup_metin	genel	grup	64	4.81	9.71	9.72	49.49	0.999	Kitaplık grup aralığını ve metin kesimini denetliyor (C198-002)
+regex.grup_metin	genel	grup	8192	109.95	196.55	186.18	59.06	1.056	Kitaplık grup aralığını ve metin kesimini denetliyor (C198-002)
+regex.grup_metin	genel	grup	1048576	25046.86	42968.00	42384.00	59.10	1.014	Kitaplık grup aralığını ve metin kesimini denetliyor (C198-002)
+arama.son_uygun	genel	karma	64	6.66	16.79	17.13	38.88	0.980	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+arama.son_uygun	genel	karma	8192	762.51	1356.70	1358.98	56.11	0.998	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+arama.son_uygun	genel	karma	1048576	99360.00	174512.00	176256.00	56.37	0.990	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+metin.kirp_sag	genel	bosluk	64	32.99	57.40	55.88	59.04	1.027	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+metin.kirp_sag	genel	bosluk	8192	3508.31	6149.33	802.70	437.06	7.661	≥80
+metin.kirp_sag	genel	bosluk	1048576	467184.00	806976.00	131056.00	356.48	6.157	≥80
+arama.dogrusal_ara	genel	son	64	208.00	208.00	224.00	92.86	0.929	≥80
+arama.dogrusal_ara	genel	son	8192	752.00	1296.00	1312.00	57.32	0.988	Derleyici indis sınırı denetimli okuma üretiyor, C deney boyunu kullanarak doğrudan okuyor
+arama.dogrusal_ara	genel	son	1048576	74240.00	146688.00	146688.00	50.61	1.000	Derleyici indis sınırı denetimli okuma üretiyor, C deney boyunu kullanarak doğrudan okuyor
+temel/matematik.ekok_dizi	genel	karma	64	101.20	174.48	173.74	58.25	1.004	Kitaplık denetimli sayı yardımcılarını çağırıyor, C obeb döngüsünü doğrudan kuruyor
+temel/matematik.ekok_dizi	genel	karma	8192	10679.11	18249.60	18288.00	58.39	0.998	Kitaplık denetimli sayı yardımcılarını çağırıyor, C obeb döngüsünü doğrudan kuruyor
+temel/matematik.ekok_dizi	genel	karma	1048576	1363872.00	2322160.00	2317184.00	58.86	1.002	Kitaplık denetimli sayı yardımcılarını çağırıyor, C obeb döngüsünü doğrudan kuruyor
+dizi.indeks_bul	genel	son	64	208.00	208.00	208.00	100.00	1.000	≥80
+dizi.indeks_bul	genel	son	8192	800.00	1360.00	1360.00	58.82	1.000	Derleyici indis sınırı denetimli okuma üretiyor, C deney boyunu kullanarak doğrudan okuyor
+dizi.indeks_bul	genel	son	1048576	74464.00	142832.00	147792.00	50.38	0.966	Derleyici indis sınırı denetimli okuma üretiyor, C deney boyunu kullanarak doğrudan okuyor
+matris.mat_iz	genel	kare	64	3.61	4.15	4.22	85.55	0.983	≥80
+matris.mat_iz	genel	kare	8192	9.36	15.86	15.88	58.94	0.999	45×45, 8100 bayt / Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+matris.mat_iz	genel	kare	1048576	184.53	264.53	263.47	70.04	1.004	Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+dosya.yol_birlestir	genel	karma	64	224.00	240.00	240.00	93.33	1.000	≥80
+dosya.yol_birlestir	genel	karma	8192	576.00	960.00	944.00	61.02	1.017	Kitaplık yol parçalarını metin yerleşikleriyle işliyor, C doğrudan bayt arıyor veya kopyalıyor
+dosya.yol_birlestir	genel	karma	1048576	523760.00	800112.00	788768.00	66.40	1.014	Kitaplık yol parçalarını metin yerleşikleriyle işliyor, C doğrudan bayt arıyor veya kopyalıyor
+dizi.tum_mu	genel	karma	64	6.29	16.14	16.53	38.05	0.976	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.tum_mu	genel	karma	8192	736.15	1222.35	1368.63	53.79	0.893	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+dizi.tum_mu	genel	karma	1048576	96112.00	159120.00	176096.00	54.58	0.904	Derleyici döngüde dolaylı geri çağrı bırakabiliyor, C koşulu gövdeye alıyor (C198-001)
+kripto/drbg_chacha20.rastgele_aygit_ac	genel	uyum	64	576.00	1184.00	1168.00	49.32	1.014	4096 üstü sözleşmede hata / Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/drbg_chacha20.rastgele_aygit_ac	genel	uyum	4096	9744.00	16160.00	15872.00	61.39	1.018	4096 üstü sözleşmede hata / Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/karma.sha256_bayt	genel	uyum	64	608.00	1280.00	1216.00	50.00	1.053	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/karma.sha256_bayt	genel	uyum	8192	18576.00	30464.00	29632.00	62.69	1.028	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+kripto/karma.sha256_bayt	genel	uyum	1048576	2367968.00	3858832.00	3766016.00	62.88	1.025	Kitaplık sabitsüre dizileri işliyor, uyum.h aynı vektörde yerel sağlayıcıyı çağırıyor
+regex.bayt_say	iç	bayt	64	2.68	4.10	4.50	59.56	0.911	Derleyici, dört denetimli vektör yükü ve yatay toplam, C metin.h içinde doğrudan yüklüyor
+regex.bayt_say	iç	bayt	8192	78.10	125.20	124.82	62.57	1.003	Derleyici, dört denetimli vektör yükü ve yatay toplam, C metin.h içinde doğrudan yüklüyor
+regex.bayt_say	iç	bayt	1048576	14448.00	19664.00	19781.33	73.04	0.994	Derleyici, dört denetimli vektör yükü ve yatay toplam, C metin.h içinde doğrudan yüklüyor
+metin.kirp_sol	genel	bosluk	64	31.49	51.47	55.19	57.06	0.933	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+metin.kirp_sol	genel	bosluk	8192	3456.64	5541.00	769.28	449.33	7.203	≥80
+metin.kirp_sol	genel	bosluk	1048576	465104.00	743088.00	131424.00	353.90	5.654	≥80
+dosya.oku_metin	genel	oku	64	2192.00	4032.00	4112.00	53.31	0.981	Çalışma zamanı tutamaçları ve aktarım tamponları var, bu süreye sistem çağrısı da dahil
+dosya.oku_metin	genel	oku	8192	2528.00	4048.00	4096.00	61.72	0.988	Çalışma zamanı tutamaçları ve aktarım tamponları var, bu süreye sistem çağrısı da dahil
+dosya.oku_metin	genel	oku	1048576	292112.00	281664.00	281632.00	103.72	1.000	≥80
+dizi.bul	genel	son	64	208.00	208.00	208.00	100.00	1.000	≥80
+dizi.bul	genel	son	8192	832.00	1312.00	1296.00	64.20	1.012	Derleyici indis sınırı denetimli okuma üretiyor, C deney boyunu kullanarak doğrudan okuyor
+dizi.bul	genel	son	1048576	75120.00	145792.00	145392.00	51.67	1.003	Derleyici indis sınırı denetimli okuma üretiyor, C deney boyunu kullanarak doğrudan okuyor
+rastgele.rastgele_dizi	genel	karma	64	37.33	70.80	72.48	51.50	0.977	Kitaplıkta ardışık üreteç adımları ve dizi erişimleri var, C aynı adımı döngü içinde hesaplıyor
+rastgele.rastgele_dizi	genel	karma	8192	6468.57	9745.60	9734.40	66.45	1.001	Kitaplıkta ardışık üreteç adımları ve dizi erişimleri var, C aynı adımı döngü içinde hesaplıyor
+rastgele.rastgele_dizi	genel	karma	1048576	1008016.00	1422672.00	1405296.00	71.73	1.012	Kitaplıkta ardışık üreteç adımları ve dizi erişimleri var, C aynı adımı döngü içinde hesaplıyor
+metin.sadece_harf_mi	genel	harf	64	25.07	41.13	46.46	53.96	0.885	Kitaplık metin yerleşiklerini çağırıyor, isler.py içindeki C doğrudan baytlar üzerinde çalışıyor
+metin.sadece_harf_mi	genel	harf	8192	3166.90	4753.60	592.45	534.54	8.024	≥80
+metin.sadece_harf_mi	genel	harf	1048576	408208.00	610992.00	99856.00	408.80	6.119	≥80
+metin.sozluk_karsilastir	genel	harf	64	5.24	14.69	14.70	35.65	0.999	Kitaplık metin yerleşiklerini çağırıyor, isler.py içindeki C doğrudan baytlar üzerinde çalışıyor
+metin.sozluk_karsilastir	genel	harf	8192	411.81	595.87	596.27	69.06	0.999	Kitaplık metin yerleşiklerini çağırıyor, isler.py içindeki C doğrudan baytlar üzerinde çalışıyor
+metin.sozluk_karsilastir	genel	harf	1048576	64288.00	116048.00	111600.00	57.61	1.040	Kitaplık metin yerleşiklerini çağırıyor, isler.py içindeki C doğrudan baytlar üzerinde çalışıyor
+matris.mat_carp	genel	karma	64	15.62	19.38	19.96	78.26	0.971	Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+matris.mat_carp	genel	karma	8192	794.06	1117.71	1115.37	71.19	1.002	Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+matris.mat_carp	genel	karma	1048576	106512.00	145168.00	148096.00	71.92	0.980	Kitaplık matris biçimi ve indisleri denetliyor, C sabit deney biçiminin düz dizisini işliyor
+rastgele.rastgele_karistir	genel	karistir	64	256.00	288.00	288.00	88.89	1.000	≥80
+rastgele.rastgele_karistir	genel	karistir	8192	7392.00	10368.00	10320.00	71.63	1.005	Kitaplıkta ardışık üreteç adımları ve dizi erişimleri var, C aynı adımı döngü içinde hesaplıyor
+rastgele.rastgele_karistir	genel	karistir	1048576	916128.00	1343024.00	1345536.00	68.09	0.998	Kitaplıkta ardışık üreteç adımları ve dizi erişimleri var, C aynı adımı döngü içinde hesaplıyor
+json.json_ayristir	genel	json	64	224.00	256.00	256.00	87.50	1.000	≥80
+json.json_ayristir	genel	json	8192	560.00	784.00	784.00	71.43	1.000	Kitaplık metin_baytlari ve metin_baytlardan ile kopyalıyor, C denetlerken çıktıyı yazıyor
+json.json_ayristir	genel	json	1048576	62656.00	104544.00	106768.00	58.68	0.979	Kitaplık metin_baytlari ve metin_baytlardan ile kopyalıyor, C denetlerken çıktıyı yazıyor
+metin.sadece_rakam_mi	genel	rakam	64	20.63	28.28	42.30	48.77	0.669	Kitaplık metin yerleşiklerini çağırıyor, isler.py içindeki C doğrudan baytlar üzerinde çalışıyor
+metin.sadece_rakam_mi	genel	rakam	8192	2428.11	3163.59	578.87	419.46	5.465	≥80
+metin.sadece_rakam_mi	genel	rakam	1048576	306448.00	417424.00	98144.00	312.24	4.253	≥80
+dosya.ikili_oku	genel	oku	64	2352.00	3088.00	3072.00	76.56	1.005	Çalışma zamanı tutamaçları ve aktarım tamponları var, bu süreye sistem çağrısı da dahil
+dosya.ikili_oku	genel	oku	8192	2992.00	3856.00	3920.00	76.33	0.984	Çalışma zamanı tutamaçları ve aktarım tamponları var, bu süreye sistem çağrısı da dahil
+dosya.ikili_oku	genel	oku	1048576	516336.00	509136.00	442480.00	116.69	1.151	≥80
+tablo.tablo_koy	genel	tablo	64	208.00	208.00	224.00	92.86	0.929	≥80
+tablo.tablo_koy	genel	tablo	8192	464.00	592.00	608.00	76.32	0.974	Kitaplık sondalama boyunca dizi sınırlarını denetliyor, C işaretçi üzerinden geziyor
+tablo.tablo_koy	genel	tablo	1048576	33824.00	48976.00	47776.00	70.80	1.025	Kitaplık sondalama boyunca dizi sınırlarını denetliyor, C işaretçi üzerinden geziyor
+metin.yansit	genel	harf	64	111.40	216.00	113.80	97.89	1.898	≥80
+metin.yansit	genel	harf	8192	12758.86	15512.00	15301.33	83.38	1.014	≥80
+metin.yansit	genel	harf	1048576	1716976.00	2045632.00	1927504.00	89.08	1.061	≥80
+geometri.geo_alan_iki_kat	genel	karma	64	16.72	17.31	17.31	96.59	1.000	≥80
+geometri.geo_alan_iki_kat	genel	karma	8192	1841.67	2200.59	2210.67	83.31	0.995	≥80
+geometri.geo_alan_iki_kat	genel	karma	1048576	241856.00	285488.00	285056.00	84.85	1.002	≥80
+geometri.geo_alan_iki_kat_isaretli	genel	karma	64	16.26	17.27	17.40	93.45	0.993	≥80
+geometri.geo_alan_iki_kat_isaretli	genel	karma	8192	1855.00	2207.22	2212.68	83.83	0.998	≥80
+geometri.geo_alan_iki_kat_isaretli	genel	karma	1048576	241552.00	283328.00	285200.00	84.70	0.993	≥80
+obek.obek_ekle	genel	artan	64	192.00	192.00	208.00	92.31	0.923	≥80
+obek.obek_ekle	genel	artan	8192	192.00	224.00	208.00	92.31	1.077	≥80
+obek.obek_ekle	genel	artan	1048576	544.00	912.00	768.00	70.83	1.188	Kitaplık yığın düzenini denetimli dizi erişimleriyle kuruyor, C ele() doğrudan indisliyor
+dosya.kopyala	genel	yaz	64	8320.00	10096.00	9760.00	85.25	1.034	≥80
+dosya.kopyala	genel	yaz	8192	10160.00	11728.00	11744.00	86.51	0.999	≥80
+dosya.kopyala	genel	yaz	1048576	399600.00	613232.00	614448.00	65.03	0.998	Çalışma zamanı tutamaçları ve aktarım tamponları var, bu süreye sistem çağrısı da dahil
+ag.al	genel	al	64	3568.00	3552.00	3392.00	105.19	1.047	≥80
+ag.al	genel	al	8192	3568.00	4000.00	3920.00	91.02	1.020	≥80
+ag.al	genel	al	1048576	639744.00	1092800.00	999392.00	64.01	1.093	Çalışma zamanı tutamaçları ve aktarım tamponları var, bu süreye sistem çağrısı da dahil
+tablo.tablo_bul	genel	tablo	64	192.00	224.00	208.00	92.31	1.077	≥80
+tablo.tablo_bul	genel	tablo	8192	416.00	464.00	448.00	92.86	1.036	≥80
+tablo.tablo_bul	genel	tablo	1048576	24864.00	31760.00	31424.00	79.12	1.011	Kitaplık sondalama boyunca dizi sınırlarını denetliyor, C işaretçi üzerinden geziyor
+tablo.tablo_sil	genel	tablo	64	192.00	208.00	208.00	92.31	1.000	≥80
+tablo.tablo_sil	genel	tablo	8192	416.00	464.00	448.00	92.86	1.036	≥80
+tablo.tablo_sil	genel	tablo	1048576	27248.00	32112.00	31408.00	86.75	1.022	≥80
+tablo.tablo_bos_mu	genel	tablo	64	192.00	192.00	208.00	92.31	0.923	≥80
+tablo.tablo_bos_mu	genel	tablo	8192	448.00	496.00	496.00	90.32	1.000	≥80
+tablo.tablo_bos_mu	genel	tablo	1048576	32304.00	37024.00	37376.00	86.43	0.991	≥80
+eslem.eslem_koy	genel	son	64	208.00	208.00	208.00	100.00	1.000	≥80
+eslem.eslem_koy	genel	son	8192	752.00	832.00	816.00	92.16	1.020	≥80
+eslem.eslem_koy	genel	son	1048576	74192.00	82176.00	80544.00	92.11	1.020	≥80
+obek.obek_cek	genel	artan	64	208.00	224.00	224.00	92.86	1.000	≥80
+obek.obek_cek	genel	artan	8192	304.00	336.00	320.00	95.00	1.050	≥80
+obek.obek_cek	genel	artan	1048576	179520.00	208688.00	199536.00	89.97	1.046	≥80
+sirali.sirali_ekle	genel	artan	64	224.00	224.00	224.00	100.00	1.000	≥80
+sirali.sirali_ekle	genel	artan	8192	304.00	336.00	336.00	90.48	1.000	≥80
+sirali.sirali_ekle	genel	artan	1048576	267472.00	277008.00	273936.00	97.64	1.011	≥80
+eslem.eslem_bul	genel	son	64	208.00	208.00	208.00	100.00	1.000	≥80
+eslem.eslem_bul	genel	son	8192	768.00	848.00	848.00	90.57	1.000	≥80
+eslem.eslem_bul	genel	son	1048576	74640.00	79824.00	82752.00	90.20	0.965	≥80
+eslem.eslem_indeks	genel	son	64	208.00	208.00	208.00	100.00	1.000	≥80
+eslem.eslem_indeks	genel	son	8192	800.00	864.00	864.00	92.59	1.000	≥80
+eslem.eslem_indeks	genel	son	1048576	73824.00	82112.00	82416.00	89.57	0.996	≥80
+dosya.dizin_listele	genel	dizin	64	2928.00	2960.00	3056.00	95.81	0.969	≥80
+dosya.dizin_listele	genel	dizin	8192	28976.00	31232.00	29952.00	96.74	1.043	≥80
+dosya.dizin_listele	genel	dizin	1048576	5316688.00	5655104.00	5504064.00	96.60	1.027	≥80
+tablo.tablo_var_mi	genel	tablo	64	192.00	208.00	208.00	92.31	1.000	≥80
+tablo.tablo_var_mi	genel	tablo	8192	416.00	448.00	448.00	92.86	1.000	≥80
+tablo.tablo_var_mi	genel	tablo	1048576	27008.00	31568.00	31536.00	85.64	1.001	≥80
+dizi.kopyala	genel	karma	64	12.72	12.04	12.03	105.74	1.001	≥80
+dizi.kopyala	genel	karma	8192	120.31	129.02	114.65	104.94	1.125	≥80
+dizi.kopyala	genel	karma	1048576	248656.00	267360.00	259344.00	95.88	1.031	≥80
+arama.ikili_ara	genel	artan	64	208.00	208.00	208.00	100.00	1.000	≥80
+arama.ikili_ara	genel	artan	8192	224.00	240.00	224.00	100.00	1.071	≥80
+arama.ikili_ara	genel	artan	1048576	1280.00	1552.00	1392.00	91.95	1.115	≥80
+sirali.sirali_konum	genel	artan	64	192.00	208.00	208.00	92.31	1.000	≥80
+sirali.sirali_konum	genel	artan	8192	224.00	240.00	240.00	93.33	1.000	≥80
+sirali.sirali_konum	genel	artan	1048576	1712.00	1760.00	1632.00	104.90	1.078	≥80
+dosya.satir_yaz	genel	satir	64	8896.00	8016.00	7200.00	123.56	1.113	≥80
+dosya.satir_yaz	genel	satir	8192	10688.00	11440.00	10512.00	101.67	1.088	≥80
+dosya.satir_yaz	genel	satir	1048576	138400.00	141776.00	146528.00	94.45	0.968	≥80
+dizi.benzersiz	genel	kume	64	44.71	63.06	60.00	74.52	1.051	Kitaplık başlık ve kapasiteyi ayrı çağrılarla kurup öğe ekliyor (C198-003)
+dizi.benzersiz	genel	kume	8192	4326.55	4624.00	5088.00	85.03	0.909	≥80
+dizi.benzersiz	genel	kume	1048576	559776.00	620064.00	620704.00	90.18	0.999	≥80
+temel/matematik.obeb_dizi	genel	karma	64	49.13	46.97	46.73	105.14	1.005	≥80
+temel/matematik.obeb_dizi	genel	karma	8192	5756.00	6141.87	6162.13	93.41	0.997	≥80
+temel/matematik.obeb_dizi	genel	karma	1048576	739584.00	795200.00	795120.00	93.02	1.000	≥80
+json.json_alan	genel	karma	64	6.19	31.87	49.42	12.53	0.645	Kitaplık çeşit ve alan dizilerini açıyor, C tek anahtar üzerinde strcmp çağırıyor
+json.json_alan	genel	karma	8192	428.96	457.38	459.14	93.43	0.996	≥80
+json.json_alan	genel	karma	1048576	63808.00	64176.00	65312.00	97.70	0.983	≥80
+metin.icerir	genel	harf	64	8.00	4.58	5.30	150.94	0.864	≥80
+metin.icerir	genel	harf	8192	144.96	153.86	147.32	98.40	1.044	≥80
+metin.icerir	genel	harf	1048576	18796.80	18592.00	18131.20	103.67	1.025	≥80
+dizi.tekrarla	genel	karma	64	12.80	14.31	15.86	80.71	0.902	≥80
+dizi.tekrarla	genel	karma	8192	231.70	245.79	221.41	104.65	1.110	≥80
+dizi.tekrarla	genel	karma	1048576	487680.00	517216.00	510752.00	95.48	1.013	≥80
+eslem.eslem_bul_ya_da	genel	son	64	208.00	208.00	208.00	100.00	1.000	≥80
+eslem.eslem_bul_ya_da	genel	son	8192	816.00	864.00	864.00	94.44	1.000	≥80
+eslem.eslem_bul_ya_da	genel	son	1048576	73696.00	82864.00	82272.00	89.58	1.007	≥80
+dizi.birlestir_iki	genel	karma	64	12.16	14.56	14.02	86.73	1.039	≥80
+dizi.birlestir_iki	genel	karma	8192	249.21	260.52	252.65	98.64	1.031	≥80
+dizi.birlestir_iki	genel	karma	1048576	482160.00	525168.00	538000.00	89.62	0.976	≥80
+tablo.tablo_olustur	genel	karma	64	17.19	10.54	11.08	155.14	0.951	≥80
+tablo.tablo_olustur	genel	karma	8192	119.90	125.30	112.24	106.82	1.116	≥80
+tablo.tablo_olustur	genel	karma	1048576	221580.44	226640.00	198240.00	111.77	1.143	≥80
+dosya.ekle	genel	yaz	64	6848.00	6624.00	7616.00	89.92	0.870	≥80
+dosya.ekle	genel	yaz	8192	7360.00	7632.00	7584.00	97.05	1.006	≥80
+dosya.ekle	genel	yaz	1048576	134032.00	139328.00	133680.00	100.26	1.042	≥80
+dosya.yaz_metin	genel	yaz	64	6272.00	6736.00	6656.00	94.23	1.012	≥80
+dosya.yaz_metin	genel	yaz	8192	6784.00	6992.00	7456.00	90.99	0.938	≥80
+dosya.yaz_metin	genel	yaz	1048576	135680.00	142416.00	141792.00	95.69	1.004	≥80
+dosya.ekle_satir	genel	satir	64	6288.00	6496.00	7040.00	89.32	0.923	≥80
+dosya.ekle_satir	genel	satir	8192	7920.00	8144.00	8288.00	95.56	0.983	≥80
+dosya.ekle_satir	genel	satir	1048576	134496.00	141344.00	135792.00	99.05	1.041	≥80
+istatistik.ist_aralik	genel	karma	64	5.80	4.48	4.65	124.73	0.963	≥80
+istatistik.ist_aralik	genel	karma	8192	132.17	135.06	133.92	98.69	1.009	≥80
+istatistik.ist_aralik	genel	karma	1048576	19952.00	19636.00	19668.00	101.44	0.998	≥80
+dosya.yaz	genel	yaz	64	6128.00	5728.00	5888.00	104.08	0.973	≥80
+dosya.yaz	genel	yaz	8192	6640.00	6784.00	6864.00	96.74	0.988	≥80
+dosya.yaz	genel	yaz	1048576	137104.00	145232.00	147344.00	93.05	0.986	≥80
+metin.kucukharf	genel	harf	64	78.80	76.87	77.46	101.73	0.992	≥80
+metin.kucukharf	genel	harf	8192	8900.80	9064.00	9286.40	95.85	0.976	≥80
+metin.kucukharf	genel	harf	1048576	1199376.00	1206384.00	1199216.00	100.01	1.006	≥80
+metin.birlestir	genel	harf	64	8.92	22.44	10.79	82.67	2.080	≥80
+metin.birlestir	genel	harf	8192	403.81	410.75	419.30	96.31	0.980	≥80
+metin.birlestir	genel	harf	1048576	485792.00	524240.00	488416.00	99.46	1.073	≥80
+temel/sayisal.dizi_aralik	genel	karma	64	5.17	4.11	3.92	131.89	1.048	≥80
+temel/sayisal.dizi_aralik	genel	karma	8192	131.89	133.44	132.62	99.45	1.006	≥80
+temel/sayisal.dizi_aralik	genel	karma	1048576	19912.00	19880.00	19816.00	100.48	1.003	≥80
+temel/sayisal.dizi_maks	genel	karma	64	4.76	4.19	4.02	118.41	1.042	≥80
+temel/sayisal.dizi_maks	genel	karma	8192	125.60	126.87	125.40	100.16	1.012	≥80
+temel/sayisal.dizi_maks	genel	karma	1048576	19468.00	19372.00	19164.00	101.59	1.011	≥80
+temel/sayisal.dizi_min	genel	karma	64	4.85	3.82	3.86	125.65	0.990	≥80
+temel/sayisal.dizi_min	genel	karma	8192	123.84	125.07	125.24	98.88	0.999	≥80
+temel/sayisal.dizi_min	genel	karma	1048576	20068.00	19120.00	19984.00	100.42	0.957	≥80
+metin.doldur_sol	genel	harf	64	10.78	36.46	37.59	28.68	0.970	Kitaplık parçaları art arda işliyor, C bir() ile tek sonuç ayırıyor
+metin.doldur_sol	genel	harf	8192	697.33	704.00	701.04	99.47	1.004	≥80
+metin.doldur_sol	genel	harf	1048576	111488.00	113776.00	108576.00	102.68	1.048	≥80
+istatistik.ist_toplam	genel	karma	64	3.08	3.07	3.07	100.33	1.000	≥80
+istatistik.ist_toplam	genel	karma	8192	138.89	140.17	138.86	100.02	1.009	≥80
+istatistik.ist_toplam	genel	karma	1048576	19696.00	19548.00	20076.00	98.11	0.974	≥80
+temel/sayisal.dizi_ortalama	genel	karma	64	3.10	3.19	3.13	99.04	1.019	≥80
+temel/sayisal.dizi_ortalama	genel	karma	8192	138.33	139.38	139.04	99.49	1.002	≥80
+temel/sayisal.dizi_ortalama	genel	karma	1048576	19416.00	19720.00	19652.00	98.80	1.003	≥80
+metin.farkli_mi	genel	harf	64	5.17	5.75	5.73	90.23	1.003	≥80
+metin.farkli_mi	genel	harf	8192	408.37	411.37	411.38	99.27	1.000	≥80
+metin.farkli_mi	genel	harf	1048576	56288.00	56304.00	55600.00	101.24	1.013	≥80
+dizi.say_esit	genel	karma	64	3.15	3.13	2.88	109.38	1.087	≥80
+dizi.say_esit	genel	karma	8192	122.24	123.10	122.77	99.57	1.003	≥80
+dizi.say_esit	genel	karma	1048576	18944.00	19168.00	19525.33	97.02	0.982	≥80
+istatistik.ist_ortalama	genel	karma	64	3.15	3.42	3.31	95.17	1.033	≥80
+istatistik.ist_ortalama	genel	karma	8192	138.34	138.99	138.75	99.70	1.002	≥80
+istatistik.ist_ortalama	genel	karma	1048576	19732.00	19772.00	19488.00	101.25	1.015	≥80
+temel/karsilastir.en_kucuk_dizi	genel	karma	64	4.15	4.04	3.98	104.27	1.015	≥80
+temel/karsilastir.en_kucuk_dizi	genel	karma	8192	126.25	126.82	126.23	100.02	1.005	≥80
+temel/karsilastir.en_kucuk_dizi	genel	karma	1048576	19368.00	19528.00	19264.00	100.54	1.014	≥80
+metin.uzunluk	genel	harf	64	3.45	3.57	3.82	90.31	0.935	≥80
+metin.uzunluk	genel	harf	8192	92.11	92.51	93.32	98.70	0.991	≥80
+metin.uzunluk	genel	harf	1048576	10462.22	10686.00	10930.00	95.72	0.978	≥80
+temel/sayisal.dizi_toplam	genel	karma	64	3.18	3.31	3.31	96.07	1.000	≥80
+temel/sayisal.dizi_toplam	genel	karma	8192	139.75	140.34	140.56	99.42	0.998	≥80
+temel/sayisal.dizi_toplam	genel	karma	1048576	19680.00	19868.00	19852.00	99.13	1.001	≥80
+metin.esit_mi	genel	harf	64	5.80	6.14	6.66	87.09	0.922	≥80
+metin.esit_mi	genel	harf	8192	427.61	429.30	424.74	100.68	1.011	≥80
+metin.esit_mi	genel	harf	1048576	56192.00	56208.00	55776.00	100.75	1.008	≥80
+temel/karsilastir.en_buyuk_dizi	genel	karma	64	4.02	4.00	3.94	102.03	1.015	≥80
+temel/karsilastir.en_buyuk_dizi	genel	karma	8192	125.28	125.75	125.58	99.76	1.001	≥80
+temel/karsilastir.en_buyuk_dizi	genel	karma	1048576	19820.00	19828.00	19416.00	102.08	1.021	≥80
+metin.yer_degistir	genel	harf	64	58.23	57.04	57.95	100.48	0.984	≥80
+metin.yer_degistir	genel	harf	8192	7091.69	7110.15	7081.85	100.14	1.004	≥80
+metin.yer_degistir	genel	harf	1048576	924752.00	929856.00	929152.00	99.53	1.001	≥80
+metin.doldur_sag	genel	harf	64	10.43	36.72	35.96	29.00	1.021	Kitaplık parçaları art arda işliyor, C bir() ile tek sonuç ayırıyor
+metin.doldur_sag	genel	harf	8192	715.88	716.16	704.17	101.66	1.017	≥80
+metin.doldur_sag	genel	harf	1048576	108416.00	110448.00	101360.00	106.96	1.090	≥80
+arama.alt_sinir	genel	artan	64	208.00	208.00	208.00	100.00	1.000	≥80
+arama.alt_sinir	genel	artan	8192	224.00	224.00	224.00	100.00	1.000	≥80
+arama.alt_sinir	genel	artan	1048576	1408.00	1600.00	1520.00	92.63	1.053	≥80
+arama.ust_sinir	genel	artan	64	208.00	192.00	208.00	100.00	0.923	≥80
+arama.ust_sinir	genel	artan	8192	224.00	224.00	224.00	100.00	1.000	≥80
+arama.ust_sinir	genel	artan	1048576	1424.00	1568.00	1536.00	92.71	1.021	≥80
+dizi.tekrar_eden_mi	genel	sontekrar	64	208.00	208.00	208.00	100.00	1.000	≥80
+dizi.tekrar_eden_mi	genel	sontekrar	8192	752.00	752.00	784.00	95.92	0.959	≥80
+dizi.tekrar_eden_mi	genel	sontekrar	1048576	71600.00	71424.00	75424.00	94.93	0.947	≥80
+dizi.ters_cevir	genel	yerinde	64	192.00	208.00	192.00	100.00	1.083	≥80
+dizi.ters_cevir	genel	yerinde	8192	736.00	736.00	736.00	100.00	1.000	≥80
+dizi.ters_cevir	genel	yerinde	1048576	71072.00	72144.00	72224.00	98.40	0.999	≥80
+tablo.tablo_boyut	genel	tablo	64	192.00	192.00	208.00	92.31	0.923	≥80
+tablo.tablo_boyut	genel	tablo	8192	240.00	240.00	256.00	93.75	0.938	≥80
+tablo.tablo_boyut	genel	tablo	1048576	6608.00	5760.00	5536.00	119.36	1.040	≥80
+metin.baslar_ile	genel	harf	64	12.00	7.25	7.56	158.73	0.959	≥80
+metin.baslar_ile	genel	harf	8192	272.90	272.80	272.40	100.18	1.001	≥80
+metin.baslar_ile	genel	harf	1048576	41672.00	40928.00	41456.00	100.52	0.987	≥80
+metin.kirp	genel	harf	64	8.60	8.97	8.53	100.82	1.052	≥80
+metin.kirp	genel	harf	8192	199.59	199.46	194.38	102.68	1.026	≥80
+metin.kirp	genel	harf	1048576	40794.67	51024.00	42288.00	96.47	1.207	≥80
+metin.biter_ile	genel	harf	64	9.03	8.44	8.25	109.45	1.023	≥80
+metin.biter_ile	genel	harf	8192	265.40	264.46	264.12	100.48	1.001	≥80
+metin.biter_ile	genel	harf	1048576	41920.00	41864.00	41792.00	100.31	1.002	≥80
+dizi.al_ilk_n	genel	karma	64	11.61	13.49	13.36	86.90	1.010	≥80
+dizi.al_ilk_n	genel	karma	8192	126.89	126.38	120.23	105.54	1.051	≥80
+dizi.al_ilk_n	genel	karma	1048576	247712.00	266272.00	259744.00	95.37	1.025	≥80
+dizi.carpim_tam	genel	bir	64	11.65	12.91	13.10	88.93	0.985	≥80
+dizi.carpim_tam	genel	bir	8192	1936.35	1917.87	1948.60	99.37	0.984	≥80
+dizi.carpim_tam	genel	bir	1048576	251504.00	250144.00	254224.00	98.93	0.984	≥80
+metin.buyukharf	genel	harf	64	65.60	64.64	64.15	102.26	1.008	≥80
+metin.buyukharf	genel	harf	8192	7764.00	7657.33	7718.67	100.59	0.992	≥80
+metin.buyukharf	genel	harf	1048576	1030784.00	1021072.00	1022544.00	100.81	0.999	≥80
+yigin.yigin_cek	genel	karma	64	11.03	12.00	12.20	90.41	0.984	≥80
+yigin.yigin_cek	genel	karma	8192	124.76	122.27	167.12	74.65	0.732	Derleyici denetimli dizi döngüsü üretiyor, C blok işlemi kullanıyor
+yigin.yigin_cek	genel	karma	1048576	244240.00	250848.00	259568.00	94.09	0.966	≥80
+dizi.birlesim	genel	kume	64	71.50	79.04	80.00	89.38	0.988	≥80
+dizi.birlesim	genel	kume	8192	5104.00	4944.84	4640.80	109.98	1.066	≥80
+dizi.birlesim	genel	kume	1048576	615744.00	637504.00	606448.00	101.53	1.051	≥80
+matris.mat_olustur	genel	karma	64	12.05	11.26	11.08	108.75	1.016	≥80
+matris.mat_olustur	genel	karma	8192	111.69	108.10	107.49	103.91	1.006	≥80
+matris.mat_olustur	genel	karma	1048576	219908.92	235632.00	218288.00	100.74	1.079	≥80
+ag.gonder	genel	gonder	64	4736.00	4704.00	4752.00	99.66	0.990	≥80
+ag.gonder	genel	gonder	8192	5264.00	5088.00	5008.00	105.11	1.016	≥80
+ag.gonder	genel	gonder	1048576	77312.00	77936.00	79696.00	97.01	0.978	≥80
+dosya.ikili_yaz	genel	yaz	64	6016.00	6192.00	6336.00	94.95	0.977	≥80
+dosya.ikili_yaz	genel	yaz	8192	7056.00	6816.00	6752.00	104.50	1.009	≥80
+dosya.ikili_yaz	genel	yaz	1048576	133408.00	128720.00	128208.00	104.06	1.004	≥80
+dizi.atla_n	genel	karma	64	11.72	14.87	13.92	84.20	1.068	≥80
+dizi.atla_n	genel	karma	8192	136.00	127.84	115.38	117.87	1.108	≥80
+dizi.atla_n	genel	karma	1048576	258073.60	254896.00	265936.00	97.04	0.958	≥80
+obek.obek_gecerli_mi	genel	artan	64	208.00	208.00	208.00	100.00	1.000	≥80
+obek.obek_gecerli_mi	genel	artan	8192	1264.00	1184.00	1184.00	106.76	1.000	≥80
+obek.obek_gecerli_mi	genel	artan	1048576	137104.00	127136.00	126912.00	108.03	1.002	≥80
+dizi.aralik	genel	karma	64	11.95	12.30	12.00	99.58	1.025	≥80
+dizi.aralik	genel	karma	8192	163.10	152.68	146.62	111.24	1.041	≥80
+dizi.aralik	genel	karma	1048576	257444.00	261872.00	261456.00	98.47	1.002	≥80
+temel/karsilastir.sirali_mi	genel	artan	64	208.00	208.00	224.00	92.86	0.929	≥80
+temel/karsilastir.sirali_mi	genel	artan	8192	1312.00	1216.00	1184.00	110.81	1.027	≥80
+temel/karsilastir.sirali_mi	genel	artan	1048576	141744.00	124592.00	126336.00	112.20	0.986	≥80
+sirali.sirali_dogrula	genel	artan	64	192.00	208.00	192.00	100.00	1.083	≥80
+sirali.sirali_dogrula	genel	artan	8192	1264.00	1168.00	1104.00	114.49	1.058	≥80
+sirali.sirali_dogrula	genel	artan	1048576	137440.00	125328.00	117520.00	116.95	1.066	≥80
+dizi.dilimle	genel	karma	64	11.62	12.68	12.92	89.94	0.981	≥80
+dizi.dilimle	genel	karma	8192	137.46	126.85	113.34	121.28	1.119	≥80
+dizi.dilimle	genel	karma	1048576	268928.00	264368.00	257536.00	104.42	1.027	≥80
+kuyruk.kuyruk_cikar	genel	karma	64	11.38	13.11	12.55	90.68	1.045	≥80
+kuyruk.kuyruk_cikar	genel	karma	8192	133.25	122.82	123.98	107.48	0.991	≥80
+kuyruk.kuyruk_cikar	genel	karma	1048576	262560.00	259648.00	264032.00	99.44	0.983	≥80
+dizi.son_n	genel	karma	64	11.74	13.80	13.76	85.32	1.003	≥80
+dizi.son_n	genel	karma	8192	144.17	128.09	121.62	118.54	1.053	≥80
+dizi.son_n	genel	karma	1048576	260256.00	256528.00	257328.00	101.14	0.997	≥80
+metin.karakter_sayisi	genel	harf	64	8.40	7.32	7.40	113.51	0.989	≥80
+metin.karakter_sayisi	genel	harf	8192	589.26	513.62	499.83	117.89	1.028	≥80
+metin.karakter_sayisi	genel	harf	1048576	93760.00	76384.00	76640.00	122.34	0.997	≥80
+temel/karsilastir.ters_sirali_mi	genel	azalan	64	6.58	8.25	8.67	75.89	0.952	Derleyici indis sınırı denetimli okuma üretiyor, C deney boyunu kullanarak doğrudan okuyor
+temel/karsilastir.ters_sirali_mi	genel	azalan	8192	1140.82	985.14	976.77	116.80	1.009	≥80
+temel/karsilastir.ters_sirali_mi	genel	azalan	1048576	146080.00	125584.00	126336.00	115.63	0.994	≥80
+dizi.kesisim	genel	kume	64	65.64	58.67	63.30	103.70	0.927	≥80
+dizi.kesisim	genel	kume	8192	6702.77	5690.00	6116.27	109.59	0.930	≥80
+dizi.kesisim	genel	kume	1048576	858400.00	721536.00	780016.00	110.05	0.925	≥80
+dizi.sirala	genel	yerinde	64	320.00	320.00	336.00	95.24	0.952	≥80
+dizi.sirala	genel	yerinde	8192	22208.00	18800.00	17872.00	124.26	1.052	≥80
+dizi.sirala	genel	yerinde	1048576	4320224.00	3851232.00	3783376.00	114.19	1.018	≥80
+dizi.icerir	genel	son	64	208.00	208.00	208.00	100.00	1.000	≥80
+dizi.icerir	genel	son	8192	1008.00	848.00	864.00	116.67	0.981	≥80
+dizi.icerir	genel	son	1048576	101696.00	75056.00	76976.00	132.11	0.975	≥80
+eslem.eslem_var_mi	genel	son	64	208.00	208.00	208.00	100.00	1.000	≥80
+eslem.eslem_var_mi	genel	son	8192	1008.00	848.00	848.00	118.87	1.000	≥80
+eslem.eslem_var_mi	genel	son	1048576	99536.00	81952.00	82448.00	120.73	0.994	≥80
+sirali.hizli_sirala	genel	yerinde	64	288.00	304.00	320.00	90.00	0.950	≥80
+sirali.hizli_sirala	genel	yerinde	8192	22080.00	18544.00	17520.00	126.03	1.058	≥80
+sirali.hizli_sirala	genel	yerinde	1048576	4359488.00	3832288.00	3791312.00	114.99	1.011	≥80
+istatistik.ist_medyan	genel	karma	64	122.07	113.60	111.61	109.37	1.018	≥80
+istatistik.ist_medyan	genel	karma	8192	24805.33	20816.00	21472.00	115.52	0.969	≥80
+istatistik.ist_medyan	genel	karma	1048576	5097952.00	4613216.00	4587520.00	111.13	1.006	≥80
+temel/sayisal.medyan	genel	karma	64	119.47	109.11	108.57	110.04	1.005	≥80
+temel/sayisal.medyan	genel	karma	8192	24773.33	20640.00	20628.00	120.10	1.001	≥80
+temel/sayisal.medyan	genel	karma	1048576	5116640.00	4616944.00	4605376.00	111.10	1.003	≥80
+dizi.fark	genel	kume	64	53.80	44.80	48.76	110.34	0.919	≥80
+dizi.fark	genel	kume	8192	5630.00	4645.89	5456.00	103.19	0.852	≥80
+dizi.fark	genel	kume	1048576	695872.00	608880.00	695120.00	100.11	0.876	≥80
+dizi.toplam_tam	genel	karma	64	3.22	4.11	4.39	73.35	0.936	Derleyici indis sınırı denetimli okuma üretiyor, C deney boyunu kullanarak doğrudan okuyor
+dizi.toplam_tam	genel	karma	8192	131.48	76.54	77.23	170.24	0.991	≥80
+dizi.toplam_tam	genel	karma	1048576	19728.00	13688.00	12316.00	160.18	1.111	≥80
+dizi.maks_tam	genel	karma	64	5.54	3.67	4.12	134.47	0.891	≥80
+dizi.maks_tam	genel	karma	8192	116.92	61.42	61.74	189.37	0.995	≥80
+dizi.maks_tam	genel	karma	1048576	19220.00	12624.00	12268.80	156.66	1.029	≥80
+dizi.min_tam	genel	karma	64	4.88	3.68	3.80	128.42	0.968	≥80
+dizi.min_tam	genel	karma	8192	119.83	62.62	62.57	191.51	1.001	≥80
+dizi.min_tam	genel	karma	1048576	19316.00	11012.00	11638.40	165.97	0.946	≥80
+metin.bol_metin	genel	ayrac	64	39.94	42.40	50.05	79.80	0.847	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+metin.bol_metin	genel	ayrac	8192	3984.00	2071.81	2099.89	189.72	0.987	≥80
+metin.bol_metin	genel	ayrac	1048576	498336.00	274304.00	284080.00	175.42	0.966	≥80
+metin.bol	genel	ayrac	64	41.89	50.00	53.97	77.62	0.926	Kitaplık baytları tarıyor, C karşılığı doğrudan libc araması kullanıyor
+metin.bol	genel	ayrac	8192	3996.36	2002.80	2173.14	183.90	0.922	≥80
+metin.bol	genel	ayrac	1048576	515136.00	269536.00	289712.00	177.81	0.930	≥80
+ag.baglan	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+ag.kapat	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+ag.zaman_asimi_ayarla	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+bariyer.bekle	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+bariyer.olustur	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+bariyer.yok_et	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+bit.bit_al	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+bit.bit_cevir	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+bit.bit_ikinin_ussu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+bit.bit_kur	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+bit.bit_say	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+bit.bit_temizle	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+bit.guc_iki_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+bit.onde_sifir	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+bit.saga_dondur	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+bit.sola_dondur	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+dizi.al	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+dizi.bos_mu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+dizi.dolu_mu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+dizi.ilk	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+dizi.son	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+dizi.uzunluk	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+dosya.ac	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+dosya.bosalt	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+dosya.boyut	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+dosya.dizin_olustur	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+dosya.dizin_sil	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+dosya.dizin_var_mi	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+dosya.gecersiz_handle	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+dosya.handle_gecerli_mi	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+dosya.kapat	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+dosya.mod_ekleme	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+dosya.mod_okuma	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+dosya.mod_yazma	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+dosya.sil	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+dosya.var_mi	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+dosya.yeniden_adlandir	genel	-	-	-	-	-	-	-	Sabit işlem veya işletim sistemi yolu, veri yükü yok
+eslem.eslem_boyut	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+eslem.eslem_gecerli_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+geometri.geo_capraz	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+geometri.geo_dikdortgen_icinde_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+geometri.geo_manhattan	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+geometri.geo_nokta_carpim	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+geometri.geo_parca_uzerinde_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+geometri.geo_parcalar_kesisir_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+geometri.geo_uzaklik_kare	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+geometri.geo_yon	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+gruplu.grup_benzersiz	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+gruplu.grup_bul	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+gruplu.grup_koy	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+gruplu.grup_olustur	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+gruplu.grup_sil	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+gruplu.grup_var	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+istatistik.ist_kok_tam	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+json.json_indeks	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+json.json_metin_al	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+json.json_ondalik_al	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+json.json_sayi_al	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+json.json_uzunluk	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+json.satir_sonu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+json.ters_bolu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+json.tirnak	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+karma.karma_birlestir	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+karma.karma_kova	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+karma.karma_modcarp	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+karma.karma_normalize	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+karma.karma_tam	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kesir.kesir_bol	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kesir.kesir_carp	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kesir.kesir_cikar	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kesir.kesir_esit_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kesir.kesir_gecerli_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kesir.kesir_gecersiz	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kesir.kesir_kucuk_mu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kesir.kesir_neg	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kesir.kesir_olustur	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kesir.kesir_pay	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kesir.kesir_payda	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kesir.kesir_tam_kisim	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kesir.kesir_ters	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kesir.kesir_topla	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kilit.kilitle	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kilit.olustur	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kilit.yok_et	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kripto/cekirdek/sifre_cekirdek._sifre_rotl_u32	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/cekirdek/sifre_cekirdek.chacha20_blok	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/cekirdek/sifre_cekirdek.chacha20_cekirdek	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/cekirdek/sifre_cekirdek.chacha20_qr	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/cekirdek/sifre_cekirdek.chacha20_xor_blok	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/cekirdek/sifre_cekirdek.poly1305_blok_birikim	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/cekirdek/sifre_cekirdek.poly1305_esitlik	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/cekirdek/sifre_cekirdek.poly1305_r_clamp	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/cekirdek/sifre_cekirdek.sifre_le32	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/cekirdek/sifre_cekirdek.sifre_sozcuk_sinir	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/egri25519.ed25519_acik_anahtar	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/egri25519.x25519	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/sifre.chacha20_blok	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/sifre.poly1305_blok_birikim	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/sifre.poly1305_esit	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/sifre.poly1305_r_clamp	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kripto/sifre.sifre_le32	genel	-	-	-	-	-	-	-	Sabit blok, anahtar, indis veya uzunluk sınaması
+kuyruk.kuyruk_bos_mu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kuyruk.kuyruk_boyut	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kuyruk.kuyruk_ekle	genel	-	-	-	-	-	-	-	Tek ekleme, amorti sabit, kapasite aşımı ayırıcıya bağlı
+kuyruk.kuyruk_olustur_metin	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kuyruk.kuyruk_olustur_tam	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+kuyruk.kuyruk_on	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+matris.mat_al	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+matris.mat_eleman_sayisi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+matris.mat_gecerli_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+matris.mat_yaz	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+metin.cp_bayt_sayisi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+obek.obek_bos_mu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+obek.obek_boyut	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+obek.obek_tepe	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+opsiyonel.bagla	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.bagla_tam	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.bos_mu	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.bos_olustur	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.esit_mi	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.filtre	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.filtre_metin	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.filtre_tam	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.harita	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.harita_metin	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.harita_tam	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.harita_ya_da	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.her_iki_var	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.ilk_var	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.sarmala	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.say	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.var_mi	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.ya_da_cagir	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.ya_da_cagir_tam	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.ya_da_varsayilan	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+opsiyonel.yok_mu	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+paralel.mat_carp_paralel	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+paralel.paralel_bol	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+paralel.paralel_esle	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+paralel.paralel_indirge	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+paralel.sirala_paralel	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+paralel.sirala_tam	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+paralel.suz_buyuk	şablon	-	-	-	-	-	-	-	Kurulu modül değil, ayrı .kem.in şablonu
+rastgele.rastgele_aralikta	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+rastgele.rastgele_sonraki	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+rastgele.rastgele_tohumla	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+regex.grup_sayisi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+semafor.olustur	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+semafor.semaforda	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+semafor.yok_et	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+sirali.sirali_boyut	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+sonuc.bagla	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.basarili_mi	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.basarisiz_mi	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.harita	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.harita_hata	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.hata_yap	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.k_alternatif	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.k_bagla_tam	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.k_basarili_mi	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.k_basarisiz_mi	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.k_dene_tam	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.k_esit_mi	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.k_harita_hata_tam	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.k_harita_tam	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.k_hata	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.k_hata_secimlik	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.k_hata_ya_da	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.k_secimlik	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.k_tamam	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.k_ya_da	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.opsiyonel_to_sonuc	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.sonuc_hata_opsiyonel	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.sonuc_to_opsiyonel	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.tamam_yap	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+sonuc.ya_da	genel	-	-	-	-	-	-	-	Tek taşıyıcı, dış işlem sayısı sabit
+tablo.tablo_kapasite	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/denetli.denetli_carp	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/denetli.denetli_topla	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/denetli.genis_deger	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/denetli.panikle	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/denetli.tam32_sigdir	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/karsilastir.en_buyuk_uc	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/karsilastir.en_kucuk_uc	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/karsilastir.esit_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/karsilastir.farkli_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/karsilastir.karsilastir	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/karsilastir.karsilastir_ters	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.asal_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.cift_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.en_buyuk	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.en_kucuk	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.faktoriyel	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.fibonacci	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.iki_kat	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.ikili_ekok	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.ikili_obeb	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.isaret	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.kare	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.kok_tam	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.kombinasyon	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.kup	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.kuvvet	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.mod	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.mutlak	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.negatif_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.palindrom_mu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.permutasyon	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.pozitif_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.sifir_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.sinirla	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.tek_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.us_mod	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/matematik.yarisi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/sayisal.dizi_say	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/sayisal.ekok	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/sayisal.karekok	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/sayisal.obe	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/sayisal.ortalama	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+temel/sayisal.us	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+yigin.yigin_bos_mu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+yigin.yigin_boyut	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+yigin.yigin_it	genel	-	-	-	-	-	-	-	Tek ekleme, amorti sabit, kapasite aşımı ayırıcıya bağlı
+yigin.yigin_olustur_metin	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+yigin.yigin_olustur_tam	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+yigin.yigin_temizle	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+yigin.yigin_tepe	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+zaman.artik_yil_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+zaman.ay_gun_sayisi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+zaman.gun_farki	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+zaman.gun_numarasi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+zaman.haftanin_gunu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+zaman.tarih_gecerli_mi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+zaman.yil_gun_sayisi	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe
+zaman.yilin_gunu	genel	-	-	-	-	-	-	-	Skaler veya sabit sayıda öğe

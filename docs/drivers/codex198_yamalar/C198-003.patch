@@ -1,0 +1,43 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -9052,4 +9052,5 @@
+     yaz_str("declare void @kdl_dizi_yaz_yapi(ptr, i32, ptr)"); yb(10);
+     yaz_str("declare i32 @kdl_dizi_boyut(ptr)"); yb(10);
++    eğer p.ici_konak { ysat("declare nonnull align 16 dereferenceable(32) ptr @kdl_dizi_ayir(ptr, i32, i32)"); }
+     yaz_str("declare void @kdl_dizi_kapasite_ayarla(ptr, ptr, i32)"); yb(10);   // V2-F4.2a: ρ
+     yaz_str("declare ptr @kdl_dosya_oku(ptr)"); yb(10);
+@@ -14468,9 +14469,15 @@
+             eğer metin_esit(doelem2, "") { doelem2 = "ptr"; }
+             değişken dorho: metin = bolge_yerel_yonlendir(p, idx, doelem2);
+-            yaz_str("  "); yaz_str(dors); yaz_str(" = call ptr @kdl_dizi_olustur(ptr ");
+-            yaz_str(dorho); yaz_str(", i32 "); yaz_str(doeb); yaz_str(")"); yb(10);
+-            yaz_str("  call void @kdl_dizi_kapasite_ayarla(ptr ");
+-            yaz_str(dorho); yaz_str(", ptr "); yaz_str(dors);
+-            yaz_str(", i32 "); yaz_str(dokap); yaz_str(")"); yb(10);
++            eğer p.ici_konak {
++                yaz_str("  "); yaz_str(dors); yaz_str(" = call ptr @kdl_dizi_ayir(ptr ");
++                yaz_str(dorho); yaz_str(", i32 "); yaz_str(doeb);
++                yaz_str(", i32 "); yaz_str(dokap); yaz_str(")"); yb(10);
++            } değilse {
++                yaz_str("  "); yaz_str(dors); yaz_str(" = call ptr @kdl_dizi_olustur(ptr ");
++                yaz_str(dorho); yaz_str(", i32 "); yaz_str(doeb); yaz_str(")"); yb(10);
++                yaz_str("  call void @kdl_dizi_kapasite_ayarla(ptr ");
++                yaz_str(dorho); yaz_str(", ptr "); yaz_str(dors);
++                yaz_str(", i32 "); yaz_str(dokap); yaz_str(")"); yb(10);
++            }
+             p.son_tip = "ptr"; p.son_elem = doelem; p.son_ref = "";
+             ver dors;
+--- a/runtime/kdl_runtime.c
++++ b/runtime/kdl_runtime.c
+@@ -1555,4 +1555,11 @@
+ #define KDL_TAHLIYE_ETKIN_VAR 1
+ #include "kdl_dizi.inc"
++
++/* Konakta tek çağrı, aynı bölge, aynı tahsis sırası ve hata davranışı. */
++KdlDizi *kdl_dizi_ayir(KdlBolge *rho, int32_t en, int32_t kapasite) {
++    KdlDizi *d = kdl_dizi_olustur(rho, en);
++    kdl_dizi_kapasite_ayarla(rho, d, kapasite);
++    return d;
++}
+
+ /* === B2: Concurrency minimal API ===

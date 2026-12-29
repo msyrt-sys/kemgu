@@ -1229,8 +1229,16 @@ const char *kdl_kesirli_metin_r(KdlBolge *rho, double d) { return kdl_kesirli_me
  * Byte-indeksli (UTF-8 multi-byte sequence kirilabilir; v1 ASCII guvenli). */
 static const char *kdl_metin_kes_b(KdlBolge *kdl_b, const char *s, int32_t baslangic, int32_t uzunluk) {
     if (!s) return NULL;
-    int32_t n = (int32_t)strlen(s);
     if (baslangic < 0) baslangic = 0;
+    int32_t n;
+    if (uzunluk >= 0 && uzunluk <= INT32_MAX - baslangic) {
+        /* Kesitin bitiminden sonraki uzunluk kırpmayı etkilemez. */
+        size_t son = (size_t)baslangic + (size_t)uzunluk;
+        const char *sifir = memchr(s, 0, son);
+        n = sifir ? (int32_t)(sifir - s) : (int32_t)son;
+    } else {
+        n = (int32_t)strlen(s);
+    }
     if (baslangic > n) baslangic = n;
     int32_t kalan = n - baslangic;
     if (uzunluk < 0 || uzunluk > kalan) uzunluk = kalan;
