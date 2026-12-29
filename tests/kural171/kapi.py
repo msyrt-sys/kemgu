@@ -1,5 +1,6 @@
 """Dil kararlarının örneklerini bu ağacın derleyicisiyle sına."""
 from dataclasses import dataclass, replace
+from html import unescape
 import os
 from pathlib import Path
 import re
@@ -11,11 +12,8 @@ import tempfile
 import time
 
 DIZIN = Path(__file__).resolve().parent
-sys.path.insert(0, str(DIZIN))
-from bekleyen import ornekleri_sina, satirlar
-
 sys.path.insert(0, str(DIZIN.parent / "kural169"))
-from ornekler import KITAP, gecisler
+from ornekler import KITAP, NOT, gecisler
 from ornek_denetle import oku
 from dil_uret import anahtarlar
 from ornek129 import ana
@@ -32,10 +30,77 @@ class Ornek:
     kaynak: str
     tani: str = ""
     cikti: str = ""
+    baslik: str = ""
     iz: bytes | None = None  # Panikten sonra kalması beklenen dosya.
 
 
+# Sürüm notundaki kod da bozulabilir. Beklentiyi bağımsız tut.
+TANILAR = {"4": "T022", "5": "M001", "6": "T024", "7": "T054", "7-alan": "T054",
+           "9": "L001", "11": "P024", "12": "P353", "13": "P212", "15": "T044"}
+
+
+def tasimalar():
+    # Eski ölçüm raporu bu yola bağlanır. Tablo artık yalnız kaynak taşır.
+    tablo = DIZIN / "bekleyen.tsv"
+    baslik, *satirlar = tablo.read_text(encoding="utf-8").splitlines()
+    kaynaklar = {}
+    for satir in satirlar:
+        ad, kaynak = satir.split("\t")
+        if not kaynak.strip() or ad in kaynaklar:
+            raise ValueError(f"{ad} yinelenen veya boş kaynak.")
+        kaynaklar[ad] = kaynak.replace("\\n", "\n")
+    if baslik != "karar\tprogram" or kaynaklar.keys() != TANILAR.keys() | {"7-indis", "15-yalın"}:
+        raise ValueError("Taşıma programları veya sınır örnekleri eksik ya da fazla.")
+
+    gramer = Tanima(gramer_oku(BELGE.read_text(encoding="utf-8")))
+    notlar = NOT.read_text(encoding="utf-8")
+    bolum = notlar.partition("### Uygulanan denetimler\n")[2].partition("\n##")[0]
+    satirlar = re.findall(r"<tr><td><code>(.*?)</code></td><td><code>(.*?)</code></td>"
+                          r"<td>(\w+)</td>", bolum)
+    ciftler = [(unescape(a), unescape(b), kod) for a, b, kod in satirlar]
+    for ad, tani in TANILAR.items():
+        kaynak = kaynaklar[ad]
+        uygun = [c for c in ciftler if c[0] in kaynak]
+        if len(uygun) != 1:
+            raise ValueError(f"{ad} için sürüm notunda tek taşıma olmalı.")
+        once, sonra, kod = uygun[0]
+        ciftler.remove(uygun[0])
+        if kod != tani or once == sonra or kaynak.count(once) != 1:
+            raise ValueError(f"{ad} taşıma yazımı veya tanısı yanlış.")
+        oneri = kaynak.replace(once, sonra)
+        if ad in {"11", "12", "13"} and (gramer.tani(kaynak) or not gramer.tani(oneri)):
+            raise ValueError(f"{ad} dilbilgisi eski yazımı reddedip öneriyi kabul etmeli.")
+        yield Ornek(ad + "-önce", kaynak, tani, baslik=r"\bpaket\b.*alanını tüketmek" if ad == "9" else "")
+        yield Ornek(ad + "-sonra", oneri, cikti="2\n" if ad == "4" else "")
+    if ciftler:
+        raise ValueError(f"Örneksiz geçişler {ciftler}")
+    yield Ornek("7-indis", kaynaklar["7-indis"])
+    yield Ornek("15-yalın", kaynaklar["15-yalın"], "T007")
+
+
 def ornekler():
+    yield from tasimalar()
+    for ad, ilk, atama, ust in (
+        ("metin", 'm = "a"', 'm = "b"', ""),
+        ("alan", "k = K { a: 1 }", "k.a = 5", "yapı K { a: tam32; }\n"),
+        ("dizi", "d = [1]", "d = [5]", ""),
+    ):
+        yield Ornek("4-" + ad, ana(f"değişken {ilk}; değişken f = || {{ {atama}; }}; f();", ust), "T022")
+    yield Ornek("4-öğe", ana("değişken d = [1]; değişken f = || { d[0] = 5; }; "
+                             "f(); yazdir_tam(d[0]);"), cikti="5\n")
+    yield Ornek("5-ad", ana("eşleş 2 { 1 => {} n => { yazdir_tam(n); } }"), cikti="2\n")
+    yield Ornek("5-işaretsiz", ana("değişken n: dtam8 = 0; eşleş n { 0 => {} 255 => {} }"), "M001")
+    sabit = "sabit A: tam32 = 1;\n"
+    yield Ornek("6-yük", ana("eşleş değer(2) { değer(A) => {} _ => {} }", sabit), "T024")
+    yield Ornek("6-örtülü", ana("değişken A = 4; eşleş 2 { A => { yazdir_tam(A); } }", sabit), cikti="2\n")
+    yield Ornek("7-önek", ana("değişken k = K { a: 1 }; f(&değişken k, &değişken k.a);",
+                "yapı K { a: tam32; }\nişlev f(a: &değişken K, b: &değişken tam32) {}\n"), "T054")
+    yield Ornek("11-yapı", ana("", "yapı K<> { a: tam32; }\n"), "P024")
+    yield Ornek("12-satır", ana("", "çeşit C { A(tam32)\n B }\n"), "P353")
+    for ad in ("değer", "tamam", "hata"):
+        yield Ornek("13-" + ad, ana(f"eşleş C::V {{ {ad}::V => {{}} _ => {{}} }}",
+                                    "çeşit C { V }\n"), "P212")
+
     atama, = (o for o in oku(KITAP / "02-akis.md") if "a[0].n = 8;" in o.kaynak)
     if (atama.tur, atama.beklenen, atama.cikti) != ("kos", "0", "2\n1\n4\n3\n6\n5\n8\n8\n"):
         raise ValueError("Atama örneğinde yerel ve kaynak çıktıları değişti.")
@@ -108,10 +173,13 @@ class BeklentiHatasi(ValueError):
 def sina(o):
     with tempfile.TemporaryDirectory(dir="build") as td:
         d = Path(td).resolve()
-        rc, kod, _ = kontrol(o.kaynak, d)
+        rc, kod, ileti = kontrol(o.kaynak, d)
         if (rc, kod) != (int(bool(o.tani)), o.tani):
             raise BeklentiHatasi(f"{o.ad} beklenen {o.tani or 'kabul'}, gelen {kod or 'kabul'}")
         if rc:
+            # Kaynak çizimi de adı içerdiğinden yalnız tanı başlığını oku.
+            if o.baslik and not re.search(rf"^hata\[{kod}\]: .*{o.baslik}", ileti, re.M):
+                raise BeklentiHatasi(f"{o.ad} başlığı eksik. {ileti}")
             return
         ir, ikili = d / "ana.ll", d / "ana.exe"
         with ir.open("wb") as f:
@@ -131,24 +199,23 @@ def sina(o):
                              f"Gelen {r.returncode}, {r.stdout!r}, {r.stderr!r}, dosya {iz!r}")
 
 
-KARARLAR = {1, 2, 3, 8, 10, 14, 16, 17, 18, 19, 20}
+KARARLAR = set(range(1, 21))
 
 
 def metni_sina():
     metin = TANIM.read_text(encoding="utf-8")
-    bekleyen = {int(ad.split("-")[0]) for ad, *_ in satirlar()}
     envanter = Path("docs/drivers/codex171_kararlar.tsv")
     kayitlar = envanter.read_text(encoding="utf-8").splitlines()[1:]
-    if len(kayitlar) != 20 or KARARLAR & bekleyen or KARARLAR | bekleyen != set(range(1, 21)):
+    if len(kayitlar) != len(KARARLAR):
         raise ValueError("Yirmi karar ve örnekleri bire bir eşleşmeli.")
     for no, satir in enumerate(kayitlar, 1):
         sira, durum, capa, ifade, yol = satir.split("\t")
-        if int(sira) != no or durum != ("güncel" if no in KARARLAR else "bekleyen"):
+        if int(sira) != no or durum != "güncel":
             raise ValueError(f"{no} kararının sırası veya durumu yanlış.")
         bolum = metin.partition(f'<a id="{capa}"></a>')[2].partition("<a id=")[0]
         if not ifade or ifade not in " ".join(bolum.split()) or not Path(yol).is_file():
             raise ValueError(f"{no} kararının metni veya başvurusu eksik. {capa}")
-    print("171 C geçti. 20 kararda metin, durum ve başvuru doğrulandı.")
+    print("171 B geçti. 20 kararda metin, durum ve başvuru doğrulandı.")
 
 
 def guncel():
@@ -178,8 +245,6 @@ if __name__ == "__main__":
     basla = time.monotonic()
     try:
         guncel()
-        gramer = Tanima(gramer_oku(BELGE.read_text(encoding="utf-8")))
-        ornekleri_sina(kontrol, gramer)
         metni_sina()
     except (OSError, ValueError, subprocess.SubprocessError) as hata:
         sys.exit(str(hata))

@@ -19,3 +19,17 @@ korpus çiftiyle geçti. Gramer 150'de 68 üretim, 406 dal ve 0 fark.
 Dilkural 129'da 204 örnek ve 121 ek soru geçti. Önceden kayıtlı
 C129-002 sürüyor. Seçici QEMU istediği için konak hedefleri ayrı
 çağrıldı. Belge kapısında 9/9 kaçış kolu ölçüldü.
+
+5. 18.54 · 171 kapısında 20 kararın tümü güncel. 75 programın 39'u
+ret, 36'sı kabul. 75 ters beklenti kırmızı, toplam 5,89 sn. Ek bozmalarda
+T054 yerine T022, T044 yerine T007 ve yalın çağrıda bunun tersi
+yakalandı. L001 başlığında yanlış ad ve yanlış alan açıklaması ayrı
+ayrı kırmızı. Eski durum kodları ve taşıma betiği kalktı. VARSAYIM
+olarak 171 bulgu raporunun bağlantısını korumak için program tablosunun
+yolu aynı kaldı. Tabloda yalnız kimlik ve kaynak var.
+Kural 169 (58 geçiş, 41 kitap örneği, 45 ek ölçüm), belge 154,
+bağlar ve kabul 155 geçti. Başlangıçta kabul 155 sürüm tablosunun
+kanıt yorumunu ve eski commit denetimini geçemiyordu. Her satıra
+kanıt eklendi. Dil tanımıyla birlikte değişen DT 129 sınaması
+seçicide dil kapısına bağlı. Çalışma sırasında paket dalı ilerledi.
+Kapsam ve seçim için sabit görev commit'i 79d2356ee esas alındı.
