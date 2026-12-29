@@ -48,9 +48,9 @@ işlev ir_koy(p: tam64,v: tam64,n: tam32) {
     iken i<n { sis_bayt_koy(p+(i olarak tam64),((v>>(i*8))&255) olarak tam32); i=i+1; }
 }
 işlev ir_baslik(p: tam64,n: tam64,arm64_hedef: mantıksal) {
-    değişken va: tam64=0x54200000;
+    değişken va: tam64=IR_TABAN;
     değişken makine: tam64=62;
-    eğer arm64_hedef { va=0x54000000; makine=183; }
+    eğer arm64_hedef { makine=183; }
     ir_koy(p,0x464c457f,4); ir_koy(p+4,0x010102,3);
     ir_koy(p+16,2,2); ir_koy(p+18,makine,2); ir_koy(p+20,1,4);
     ir_koy(p+24,va,8); ir_koy(p+32,64,8);
@@ -980,7 +980,7 @@ işlev ir_ifade(r: &değişken IrOkur) -> tam64 {
         eğer n<1 veya değil ir_al(r," x i8], ptr @.str.") { ver 0; }
         değişken no: tam64=ir_sayi(r);
         eğer no<0 veya no>=256 veya sis_alan(r.metinler,no*2+1)!=n veya değil ir_al(r,", i32 0, i32 0") { ver 0; }
-        eğer r.arm64_hedef { arm_sabit(r,0,0x54000020+sis_alan(r.metinler,no*2)-r.calisma); }
+        eğer r.arm64_hedef { arm_sabit(r,0,IR_TABAN+32+sis_alan(r.metinler,no*2)-r.calisma); }
         değilse { ir_ekle(r,0x058d48,3); ir_ekle(r,sis_alan(r.metinler,no*2)-r.kod-4,4); }
         ver 65;
     }
@@ -1205,13 +1205,13 @@ işlev ir_simgeler(r: &değişken IrOkur,elf: tam64) -> mantıksal {
             eğer değil ir_ad_ekle(r,sis_alan(r.simge,j)) { ver yanlış; }
             hedef=sis_alan(r.simge,j+2);
         }
-        ir_koy(kayit+8,0x54200000+hedef-elf-4096,8);
+        ir_koy(kayit+8,IR_TABAN+hedef-elf-4096,8);
         i=i+1;
     }
     // Bölüm adları da aynı dizgi tablosundan çözülür.
     değişken b: tam64=bas+64;
     ir_koy(b,1,4); ir_koy(b+4,1,4); ir_koy(b+8,6,8);
-    ir_koy(b+16,0x54200000,8); ir_koy(b+24,4096,8);
+    ir_koy(b+16,IR_TABAN,8); ir_koy(b+24,4096,8);
     ir_koy(b+32,kod_boy,8); ir_koy(b+48,16,8);
     b=b+64;
     ir_koy(b,7,4); ir_koy(b+4,3,4); ir_koy(b+24,diz-elf,8);

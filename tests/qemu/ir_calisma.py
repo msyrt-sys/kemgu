@@ -25,7 +25,7 @@ def calistir(program, *args):
     return subprocess.check_output([shutil.which(program) or program, *args])
 
 
-def hazirla(w, d, ortak, arm=False):
+def hazirla(w, d, ortak, arm=False, *, masa=False):
     # Başlangıç kodundan sonra sabit konum. BSS için yükleyici sıfırlı heap verir.
     taban, heap = 0x54200000 + 32, 0x54600000
     hedef = 'x86_64-unknown-none'
@@ -34,8 +34,12 @@ def hazirla(w, d, ortak, arm=False):
     dis = GIRISLER
     ozel = ('ir_cikis', 'ir_sifir', 'ir_kaydir')
     if arm:
-        taban, heap = 0x54000000 + 32, 0x54110000
         hedef, mimari = 'aarch64-unknown-none', 'arm64'
+    if arm and masa:
+        # Dosya tabanlı EL0 ile Model B'nin yükleme adresleri ve çıkış ABI'leri ayrı.
+        parcalar.append('test/kullanici/parcalar/ir_masa_arm.kem')
+    elif arm:
+        taban, heap = 0x54000000 + 32, 0x54110000
         parcalar = [*ortak[:4], 'runtime/mimari/arm64/kullanici/ir_calisma.kem']
         dis += ('kdl_yazdir_tam', 'kdl_yazdir_tam64', 'kdl_yaz_tam', 'kdl_yaz_tam64', 'kdl_yazdir_satir')
     kesir = {'kdl_yazdir_kesirli': ('ir_kesir_yaz', 163),
@@ -93,7 +97,7 @@ SECTIONS {{
     paket = 'leaq ir_paket(%rip), $0'
     if arm:
         paket = 'adrp $0, ir_paket\nadd $0, $0, :lo12:ir_paket'
-    kod = [f'sabit IR_KUR: tam64={adres["ir_kur"]};', f'sabit IR_BOY: tam64={boy};',
+    kod = [f'sabit IR_TABAN: tam64={taban-32};', f'sabit IR_KUR: tam64={adres["ir_kur"]};', f'sabit IR_BOY: tam64={boy};',
            'çıplak işlev ir_paket_adresi() -> tam64 {',
            '    değişken p: tam64=0;',
            '    güvensiz { satıriçi_asm { mimari: ' + ('arm64' if arm else 'x86_64')

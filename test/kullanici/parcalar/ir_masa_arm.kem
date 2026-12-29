@@ -1,0 +1,5 @@
+// Kurulu ARM masaüstü, dosya ve çıkış için x86 ile aynı kullanıcı ABI'sini kullanır.
+// Model B deneyinin ayrı SVC sayfası bu süreçte yoktur.
+işlev ir_cikis(kod: tam64) { sis_cik(kod); }
+işlev ir_sifir() { kdl_panik("PANIK: sifira bolme"); }
+işlev ir_kaydir() { kdl_panik("PANIK: kaydirma miktari gecersiz"); }
