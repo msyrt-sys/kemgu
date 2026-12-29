@@ -44,6 +44,9 @@ def kaydet(c):
     m.hucre(c, 336, 326, 'Bilgisayar kapatılsın mı? E/H', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
     m.hucre(c, 336, 362, 'Kayıtsız belgeler silinecek.', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
     c.tikla(530, 410)
+    # İptal tıklaması işlensin. Kapanış sorusu varken Ctrl+S yok sayılır.
+    m.hucre(c, 336, 326, ' '*28)
+    c.hazir()
     c.vurus('s', 'ctrl')
     dugme(c, 824, 'Klasör')
     c.vurus('f4')
