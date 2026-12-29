@@ -1,0 +1,43 @@
+// Python: 7*(10000+200), 10000+7*200. Bir AP hazır olmazsa hata beklenir.
+küresel değişken saat: tam64=0;
+küresel değişken smp_cevrimici: tam32=1;
+küresel değişken son_init: tam64= -10000;
+küresel değişken baslatilan: tam32=0;
+küresel değişken hata174: mantıksal=yanlış;
+küresel değişken don: mantıksal=yanlış;
+sabit kap_tsc_ms: tam64=1000;
+çıplak işlev bm_tsc_oku() -> tam64 { ver saat; }
+çıplak işlev smp_gecik_us(t: tam64) { saat=saat+t; }
+çıplak işlev smp_icr_yaz(id: tam32,komut: tam64) -> mantıksal {
+    eğer komut==50432 { son_init=saat; baslatilan=baslatilan+1; }
+    eğer komut==34048 ve saat-son_init<10000 { hata174=doğru; }
+    ver doğru;
+}
+çıplak işlev smp_apic_kimligi(no: tam32) -> tam32 { ver no; }
+çıplak işlev smp_bsp_yigin_ustu() -> tam64 { ver 8388608; }
+çıplak işlev kem_mmio_yaz64(p: tam64,v: tam64) {
+    eğer p%64!=24 veya v!=saat { hata174=doğru; }
+}
+çıplak işlev kem_mmio_oku64(p: tam64) -> tam64 {
+    eğer p%64==24 { ver son_init; }
+    eğer p%64==16 { ver 16384; }
+    eğer p%64==8 veya don { ver 0; }
+    ver 1;
+}
+çıplak işlev smp_trampolin_yaz(a: tam64,b: tam64,c: tam64,d: tam32) {}
+çıplak işlev kap_dok(m: metin,a: tam64,b: tam64,c: tam64) {}
+işlev main() -> tam32 {
+    güvensiz {
+        eşleş baslat(8) { hata(e)=>{ver 1;} tamam(v)=>{} }
+        yazdir_tam(saat olarak tam32);
+        eğer saat!=11400 veya hata174 veya baslatilan!=7 veya smp_cevrimici!=8 { ver 2; }
+        don=doğru;
+        eşleş baslat(2) { hata(e)=>{eğer metin_esit(e,"AP cevrimici zaman asimi") {ver 0;} ver 3;} tamam(v)=>{ver 4;} }
+    }
+}
+işlev baslat(n: tam32) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        değişken kayit: tam64=0;
+        değişken sayfa: tam64=4096;
+        değişken cr3: tam64=8192;
+        değişken no: tam32=1;

@@ -1,0 +1,19 @@
+// Python modeli 29 işlemde bir bütün temiz kayıtları geçersiz kılar.
+// Geçersiz yuvalar bir sonraki atmaya kadar LRU'da kalır.
+kullan drivers::ortak::bayt::{ bayt_sifir };
+işlev sira174(n: tam32,iz: Dizi<tam32>) -> tam32 {
+    eşleş onbellek_yeni(512,n) { hata(e)=>{ver 1;} tamam(v)=>{
+        değişken c: Onbellek=v;
+        değişken b: Dizi<dtam8> =bayt_sifir(512);
+        değişken i: tam32=0;
+        iken i<dizi_boyut(iz) {
+            eğer i%58==0 { onbellek_gecersiz_kil(&değişken c); }
+            eşleş onbellek_koy(&değişken c,dizi_al(iz,i) olarak tam64,b,yanlış) {
+                hata(e)=>{ver 2;} tamam(ok)=>{}
+            }
+            eğer dizi_al(c.kayitlar,0).lba!=(dizi_al(iz,i+1) olarak tam64) { ver 3; }
+            i=i+2;
+        }
+    } }
+    ver 0;
+}

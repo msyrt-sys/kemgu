@@ -1,0 +1,37 @@
+// Her 10 us'de bir sayaç okuması, 10 MHz HPET, 2 GHz TSC.
+// Python: 20_000//10 = 2000, 2_000_000_000//1000 = 2000000.
+küresel değişken kap_hpet: tam64=4096;
+küresel değişken kap_tsc_ms: tam64=1900000;
+küresel değişken kap_hpet_fs: tam64=0;
+küresel değişken bm_cevrim_us: tam64=1900;
+küresel değişken an: tam64=0;
+küresel değişken bozuk: mantıksal=yanlış;
+çıplak işlev kem_mmio_oku64(a: tam64) -> tam64 {
+    eğer a==4096 { ver 8192; }
+    eğer a==4096+240 ve değil bozuk { ver an*10; }
+    ver 0;
+}
+çıplak işlev kem_mmio_yaz64(a: tam64,v: tam64) {}
+çıplak işlev bm_tsc_oku() -> tam64 { an=an+10; ver an*2000; }
+çıplak işlev hpet_donem(a: tam64) -> tam64 { ver 100000000; }
+çıplak işlev kap_dok(m: metin,a: tam64,b: tam64,c: tam64) {}
+işlev main() -> tam32 {
+    güvensiz {
+        // BASLA
+        an=an+48000;
+        uefi_hpet_kalibre();
+        yazdir_tam(an olarak tam32);
+        yazdir_tam(kap_tsc_ms olarak tam32);
+        eğer an>48100 veya kap_tsc_ms<1999000 veya kap_tsc_ms>2001000 { ver 1; }
+        bozuk=doğru; kap_tsc_ms=1900000; kap_hpet_fs=0;
+        // BASLA
+        an=an+48000;
+        uefi_hpet_kalibre();
+        eğer kap_tsc_ms!=1900000 veya kap_hpet_fs!=0 { ver 2; }
+        kap_hpet=0;
+        // BASLA
+        uefi_hpet_kalibre();
+        eğer kap_tsc_ms!=1900000 { ver 3; }
+    }
+    ver 0;
+}

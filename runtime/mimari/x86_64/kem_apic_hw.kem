@@ -625,6 +625,17 @@ işlev smp_baslat(b: UefiBilgi, m: Madt) -> sonuç<mantıksal,metin> {
             no = no + 1;
         }
         no = 1;
+        // INIT sırasında AP trambolini okumaz. Son teslimden sonra tam
+        // 10 ms bekle, tek trambolini kullanan SIPI çiftlerini seri bırak.
+        iken no < n {
+            // AP, SIPI'den sonra +24'e kendi RSP'sini yazacak. O zamana
+            // kadar bu sözcük gerçek INIT zamanını taşır.
+            kem_mmio_yaz64(kayit+(no olarak tam64)*64+24,bm_tsc_oku());
+            eğer değil smp_icr_yaz(smp_apic_kimligi(no),50432) { ver hata("AP INIT teslim"); }
+            no=no+1;
+        }
+        eğer n>1 { smp_gecik_us(10000); }
+        no=1;
         iken no < n {
             değişken k: tam64 = kayit + (no olarak tam64)*64;
             değişken ust: tam64 = kem_mmio_oku64(k+16);
@@ -633,9 +644,7 @@ işlev smp_baslat(b: UefiBilgi, m: Madt) -> sonuç<mantıksal,metin> {
                 (ust-16384 < bsp_ust ve ust > bsp_ust-524288) { ver hata("AP yigin siniri"); }
             smp_trampolin_yaz(sayfa,cr3,ust,no);
             değişken id: tam32 = smp_apic_kimligi(no);
-            değişken bas: tam64 = bm_tsc_oku();
-            eğer değil smp_icr_yaz(id,50432) { ver hata("AP INIT teslim"); }
-            smp_gecik_us(10000);
+            değişken bas: tam64 = kem_mmio_oku64(k+24);
             eğer değil smp_icr_yaz(id,34048) { ver hata("AP INIT birak"); }
             değişken sipi: tam64 = 1536 | (sayfa>>12);
             eğer değil smp_icr_yaz(id,sipi) { ver hata("AP ilk SIPI teslim"); }
