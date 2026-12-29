@@ -5,3 +5,5 @@ test/check_korpus/tc188_05_iki_gorunum_metot_red.kem	A secili	kaynak	-	L002:8	G3
 test/check_korpus/tc188_05_iki_gorunum_metot_red.kem	A secili	arayuz	-	L002:8	G343: ithal edilen skaler `uygula` metodunun döndürdüğü argüman bilinmiyor; muhafazakâr ret.
 test/check_korpus/tc192_01_ozellik_istegi_red.kem	A secili	kaynak	T003:36	T009:23	`uygula Zn<U> için Y<U>` ithal eden dosyada kalır, `dolayli`nin modülü onu görmez: T009 doğrudur; gövdesi bozuk işlevin isteği sorulmaz.
 test/check_korpus/tc192_01_ozellik_istegi_red.kem	A secili	arayuz	T003:36	T009:23	`uygula Zn<U> için Y<U>` ithal eden dosyada kalır, `dolayli`nin modülü onu görmez: T009 doğrudur; gövdesi bozuk işlevin isteği sorulmaz.
+test/kural_korpus/P318b_parse_tip_ic_1_ok.kem	A nitelikli	kaynak	-	T048:3	Yalın `Dizi<tam32>` yerleşik dizidir; aynı adlı iki parametreli yapı yalnız `A::Dizi` ile anılır ve parametre sayısı tutmaz
+test/kural_korpus/P318b_parse_tip_ic_1_ok.kem	A nitelikli	arayuz	-	T048:3	Yalın `Dizi<tam32>` yerleşik dizidir; aynı adlı iki parametreli yapı yalnız `A::Dizi` ile anılır ve parametre sayısı tutmaz
