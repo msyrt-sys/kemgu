@@ -62,6 +62,9 @@ işlev main() -> tam32 {
         }
         t.kuyruk_boy=7; tavan=0;
         eğer term_girdi_yaz(&değişken t,0) veya t.girdi!=3 veya t.kuyruk_boy!=7 { ver 13; }
+        // Boşluk güvencesi tükendikten sonra dolu boruya toplu yazma.
+        t.boru_bos=0; tavan=128; yazma=0;
+        eğer değil term_girdi_yaz(&değişken t,0) veya yazma!=7 veya kusur!=0 { ver 19; }
         term_olay_bekle(0,0,2,500);
         eğer bekleme!=10 { ver 14; }
         yoklama=0;

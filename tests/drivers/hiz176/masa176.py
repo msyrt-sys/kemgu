@@ -121,6 +121,17 @@ def olc(w, yol):
         git(c, x+41, y+48)
         assert kare()['h176fare'] == 0
 
+        # İmleç ikinci çocuğun 'Hazır' satırının kenarını örtmesin.
+        git(c, x+400, y+240)
+        bos_masa_bellek(c, sim)
+        # Girdiyi bekleyen ikinci çocuk. Kesme satırı istemden önce görünmeli.
+        c.input('calistir /diskler/usb0p2/bin/h.elf')
+        y2, _ = uygulama_hucre(c, x, yy+32, 'Hazır', satirlar=3)
+        tus_vur(c, 'c', 'ctrl')
+        uygulama_hucre(c, x, y2+16, '^C')
+        uygulama_hucre(c, x, y2+32, '> ', istem=True)
+        print('Ctrl+C ve yeniden istem OK')
+
 
 if __name__ == '__main__':
     if not __debug__:

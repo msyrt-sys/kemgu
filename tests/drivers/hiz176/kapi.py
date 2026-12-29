@@ -41,11 +41,57 @@ def yuzey(w, s):
     print('Yüzey 1000 kırpma ve örtüşme, satır başına en çok iki adres')
 
 
+def ag(w, tcp, arm, vfs, vnet):
+    # Aynı paketi 1460 bayt için sararak yaz, tel başlığından al ve oku.
+    # Modül işleminin bölenini say. Kopyalama ve tüketim de ölçüme dahil.
+    tcp = tcp.replace('genel ', '').replace('%kap', '%say(kap)')
+    dene(w, 'tcp', tcp+govde(arm, 'arm_ag_tcp_secenek')+oku(DIZIN/'tcp.kem.in'))
+    print('TCP 256 sarma ve boy, 1460 baytta 4 modül işlemi, ilk ACK 0 ms')
+
+    http = arm[arm.index('yapı ArmAgAkis'):arm.index('işlev arm_ag_veri_al')]
+    yer = 'değişken satir: metin=metin_baytlardan'
+    http = http.replace(yer, 'güvensiz { tasinan=tasinan+u.satir_boy; } '+yer)
+    dene(w, 'http', http+oku(DIZIN/'http.kem.in'))
+    print('HTTP 64 yanıt, 1024 bayt satırdan metne 1024 bayt')
+
+    # Gerçek pompa döngüsünün yalnız MMIO ve IP uçlarını değiştir.
+    pompa = govde(vfs, 'av_ag_pompa')
+    i = pompa.index('değişken b: TcpBag=*t;')+len('değişken b: TcpBag=*t;')
+    j = pompa.index('*t=b;', i)
+    halka = next(l for l in vfs.splitlines() if l.startswith('sabit AV_TCP_HALKA:'))
+    soket = oku(DIZIN/'soket.kem.in')+halka+'\n'+govde(vfs, 'av_tcp_oku')+'''
+işlev pompa(v: &değişken AvElfAg,b: &değişken TcpBag) -> tam64 {
+    değişken simdi: tam64=100;
+    değişken k: tam64=0;
+    değişken bit: tam64=0;
+'''+pompa[i:j].replace('&değişken b,', 'b,')+'ver bit;\n}\n'
+    assert 'rx:bayt_sifir(AV_TCP_HALKA),tx:bayt_sifir(AV_TCP_HALKA)' in vfs
+    assert 'n=av_tcp_oku(&değişken b,buf,c,n);' in govde(vfs, 'av_elf_tcp')
+    dene(w, 'soket', soket)
+    print('ARM soket 16 KiB tek okuma, 8 kesit, iletim hatasında durma')
+
+    dene(w, 'vnet', 'çıplak '+govde(vnet, 'vnet_al')+oku(DIZIN/'vnet.kem.in'))
+    print('Boş RX zaman sayacını okumadı, sınır ve indeks sarma geçti')
+
+
+def tablet(w, s):
+    kod = '\n'.join(l for l in s.splitlines() if l.startswith('sabit AVT_'))+'\n'
+    kod += s[s.index('yapı AvtEksen'):s.index('işlev avt_eksen(')]
+    kod += 'çıplak '+govde(s, 'avt_gelen')+govde(s, 'avt_olcekle')
+    kod += govde(s, 'avt_yayinla')+govde(s, 'av_elf_fare')
+    dene(w, 'tablet', kod+oku(DIZIN/'tablet.kem.in'))
+    print('Tablet 4 olay tek bildirim, bölünmüş SYN, bozuk kimlik, 16 bit sarma')
+
+
 def main():
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     with TemporaryDirectory(dir='build', prefix='hiz176-') as tmp:
         w = Path(tmp)
+        vfs = oku(Path('runtime/mimari/arm64/kem_vfs_hw.kem'))
+        ag(w, oku(Path('drivers/ag/tcp.kem')), oku(Path('runtime/kem_ag_arm.kem')),
+           vfs, oku(Path('runtime/kem_virtio_net.kem')))
+        tablet(w, vfs)
         terminal(w, oku(MASA))
         yuzey(w, oku(Path('drivers/ekran/yuzey.kem')))
 
