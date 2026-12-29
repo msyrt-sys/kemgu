@@ -7450,3 +7450,4 @@
 - [ ] G621 (birikme; p64): `&&T` kökü olan `iken doğru` tahliye almaz.
 - [ ] G622 [M] (birikme): dışarıdaki diziyi ya da yapıyı kullanıcı işlevine veren sayılı döngü kapalı sayılmaz (çağrılan saklayabilir); parametresini saklamayan işlev kanıtı gerekir.
 - [ ] G623 (birikme): D-1622, D-1624, D-1625 çekirdekte kapalı.
+- **30.12 · ARM64 KEMGU-OS içindeki derleyici** D-1620…D-1625 ile havuz sınırını 239 bayt aştı; `KAT_LLVM_HEAP` 0x54120000 (havuz 768 KiB). Her büyümede 64 KiB alınıyor; kalıcı çözüm G541.
