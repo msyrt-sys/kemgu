@@ -97,11 +97,15 @@ def olc(k):
             raise ValueError(f"{yol} için {beklenen} bekleniyor. Gelen {r.returncode}, {r.stdout!r}, {r.stderr!r}.")
 
 
+def tani_dizini():
+    return {s.split()[1]: s for s in uret().splitlines() if s.startswith("| ")}
+
+
 def denetle():
     basla = time.monotonic()
     notlar = NOT.read_text(encoding="utf-8")
     # İzlenen dizinin bayatlığını calistir_uretilenler ayrıca denetler.
-    dizin = {s.split()[1]: s for s in uret().splitlines() if s.startswith("| ")}
+    dizin = tani_dizini()
     gecis = gecisler()
     for g in gecis:
         belge(g, g.ders.read_text(encoding="utf-8"), notlar, dizin)

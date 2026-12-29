@@ -29,3 +29,11 @@ Koşumlar en çok iki make işiyle, QEMU kullanmadan yapıldı.
    İlk kayıt, kapsam ve bütçe geçti. Üretilenler sonda yenilenmek üzere bayat.
    Seçim artık dokuz kapı, aralarında QEMU başlatan
    `calistir_bm_x86_belge15` olduğu için topluca çalıştırılmadı.
+6. 15.39 · `calistir_kural169` temiz ölçüm 5,45 sn. Bozmalar gerçek
+   denetimden geçiyor, kaynaklar geçici dizinde. Beşi de kırmızı oldu.
+   * Yanlış tanı → “E002 bekleniyor. Gelen E004, çıkış 1.”
+   * Derste yanlış kod → “E004 satırı yanlış.”
+   * Notta silinen ret → “E004 geçişi eksik veya yinelenmiş.”
+   * Çıktı 43 → “beklenen (0, '43\n'), gelen (0, '42\n')”
+   * Ara genişlik 16 → “önerisi başarısız. kontrol rc=1 hata[E004]”
+   * Seçim yine dokuz hedef, QEMU içeriyor.
