@@ -8,11 +8,13 @@ import unittest
 
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK/'tools/g6'))
-from kanit157 import masa120, GECTI, KALDI, YOK, sonuc
+from kanit157 import masa120, SANAL, GECTI, KALDI, YOK, sonuc
 from tek_kosu import Gunluk, insan, rapor
 
 KAYIT = Path(__file__).with_name('uefi.txt')
-V = KAYIT.read_text(encoding='utf-8').splitlines()
+HAM = KAYIT.read_text(encoding='utf-8').splitlines()
+# Fiziksel karar dalları için yalnız geçici dizinde kullanılan yapay girdi.
+V = [s for s in HAM if s != SANAL]
 AYAR = dict(beklenen=V[3].split()[-1], dakika=5, fiziksel=False, tarih='2026-12-29')
 
 
@@ -35,7 +37,8 @@ class Kosu(unittest.TestCase):
         with TemporaryDirectory(dir='build') as td:
             ayar = dict(AYAR, fiziksel=True)
             g = Gunluk(Path(td)/'ham.jsonl', ayar)
-            g.topla(str(KAYIT))
+            for satir in V:
+                g.ekle("seri", satir)
             yanit = iter((GECTI, YOK))
             insan(g, 1, lambda *_: next(yanit))
             insan(Gunluk(g.yol), 1, lambda *_: self.fail('tekrar sordu'))
@@ -91,7 +94,11 @@ class Kosu(unittest.TestCase):
             with TemporaryDirectory(dir='build') as td:
                 ham = Path(td)/'ham.jsonl'
                 g = Gunluk(ham, dict(AYAR, fiziksel=fiziksel))
-                g.topla(str(KAYIT))
+                if fiziksel:
+                    for satir in V:
+                        g.ekle('seri', satir)
+                else:
+                    g.topla(str(KAYIT))
                 self.assertEqual(rapor(g, yazdir=False), 2)
                 once = {p.name: p.read_bytes() for p in Path(td).iterdir()}
                 self.assertEqual(len(once), 3)
@@ -165,7 +172,7 @@ class Kosu(unittest.TestCase):
                 gorev.result()
             self.assertNotIn(b'GECTI', g.yol.read_bytes())
             self.assertEqual(sonuc(g.v, AYAR, {})['H5.1'][0], YOK)
-            self.assertEqual(g.v[1:], V)
+            self.assertEqual(g.v[1:], HAM)
 
     def test_sahte(self):
         with TemporaryDirectory(dir='build') as td:
@@ -187,7 +194,7 @@ class Kosu(unittest.TestCase):
         with TemporaryDirectory(dir='build') as td:
             ham = Path(td)/'ham.jsonl'
             g = Gunluk(ham, AYAR)
-            for s in V[:15]:
+            for s in HAM[:15]:
                 g.ekle('seri', s)
             tam = ham.read_bytes()
             with ham.open('ab') as f:
@@ -197,7 +204,7 @@ class Kosu(unittest.TestCase):
             g = Gunluk(ham, surdur=True)
             self.assertEqual(ham.read_bytes(), tam)
             g.topla(str(KAYIT))
-            self.assertEqual(Gunluk(ham).v, V)
+            self.assertEqual(Gunluk(ham).v, HAM)
 
     def test_sol(self):
         import base64
@@ -215,7 +222,7 @@ class Kosu(unittest.TestCase):
             sol.write_text(icerik, encoding='utf-8', newline='')
             g = Gunluk(ham, AYAR)
             g.topla(str(sol))
-            self.assertEqual(g.v, V)
+            self.assertEqual(g.v, HAM)
             self.assertNotIn(b'alakasiz', ham.read_bytes())
 
     def test_sanal(self):
@@ -225,6 +232,8 @@ class Kosu(unittest.TestCase):
             seri.write_bytes(b'CPU AuthenticAMD QEMU Virtual CPU version 2.5+\n'+KAYIT.read_bytes())
             g = Gunluk(ham, dict(AYAR, fiziksel=True))
             g.topla(str(seri))
+            self.assertGreater(HAM.count(SANAL), 0)
+            self.assertEqual(g.v.count(SANAL), HAM.count(SANAL)+1)
             insan(g, 1, lambda *_: self.fail('sanal gözlem'))
             rapor(Gunluk(ham), yazdir=False)
             self.assertEqual(len((Path(td)/'kayit_onerisi.tsv').read_bytes().splitlines()), 1)
@@ -234,13 +243,13 @@ class Kosu(unittest.TestCase):
         with TemporaryDirectory(dir='build') as td:
             yol, ham = Path(td)/'seri', Path(td)/'ham.jsonl'
             g = Gunluk(ham, AYAR)
-            yol.write_bytes(b'\n'.join([s.encode() for s in V[:20]])+b'\nM12')
+            yol.write_bytes(b'\n'.join([s.encode() for s in HAM[:20]])+b'\nM12')
             with self.assertRaises(EOFError):
                 g.topla(str(yol))
             g = Gunluk(ham)
-            self.assertEqual(g.v, V[:20])
+            self.assertEqual(g.v, HAM[:20])
             g.topla(str(KAYIT))
-            self.assertEqual(Gunluk(ham).v, V)
+            self.assertEqual(Gunluk(ham).v, HAM)
             yol.write_bytes(b'KABUK_HAZIR\n')
             with self.assertRaises(ValueError):
                 g.topla(str(yol))
