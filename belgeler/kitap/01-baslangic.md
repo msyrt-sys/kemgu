@@ -216,6 +216,11 @@ işlev main() -> tam32 {
 Bu kez yalnız tip denetimini çalıştır. Tırnak içindeki `"127"` bir
 metindir. Tırnakları kaldırıp tekrar denetle.
 
+## Sayı tabanı
+
+`0x` ile başlayan sayı on altılıktır. Örneğin `0x1A`, bir on altılık
+ve on birlikten oluşur. Değeri 26’dır. Öteki tabanlar [13. derste](13-araclar.md).
+
 ## Alıştırma 1
 
 Bir kutuda 12 kalem var. Üç kutudan beş kalem çıkarınca kaç kalem kalır?

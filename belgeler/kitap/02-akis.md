@@ -126,6 +126,12 @@ işlev main() -> tam32 {
 değeri yazılabilir bir yere koyar. Artırma için `kalan = kalan + 1;`
 yaz. `+=` bir atama biçimi değildir.
 
+## Kalanı sına
+
+`n % 3`, sayıyı üçe böldüğünde kalan değerdir. Örneğin
+`6 % 3 == 0` doğrudur. Bir sayının tam bölündüğünü böyle anlarsın.
+Bölen sıfır olamaz.
+
 ## Alıştırma 1
 
 Bir dizideki çift sayıların adedini döndüren bir işlev yaz.

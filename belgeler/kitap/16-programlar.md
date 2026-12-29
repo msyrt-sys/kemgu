@@ -193,6 +193,31 @@ veya 0 gösterir. Rastgele seçim işlevi zamanlayıcıdan gelir.
 kısa kâhini çalıştırır. Aynı komutta son hedefi `programlar94-genis`
 yaparak her aracı dört kipte dene.
 
+## Programın bir işlevini çağır
+
+`ana.kem` komut satırını okur. [Takvim işlevini](12-stdlib.md#bir-ayın-günlerini-say)
+kullandığın gibi diğer programların yardımcılarını da doğrudan alabilirsin.
+`hesap` önce işlemi, sonra iki `tam64` sayıyı alır. Bölmeyi `"/"` ile seç.
+`bicim` bir satırın içindeki işaretleri HTML etiketlerine dönüştürür.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan test::ornekler::programlar::betik::aritmetik::{hesap};
+kullan test::ornekler::programlar::markdown::satirici::{bicim};
+işlev main() -> tam32 {
+    eşleş hesap("/", 9, 3) {
+        tamam(n) => { yazdir_tam64(n); }
+        hata(m) => { yazdir_metin(m); }
+    }
+    yazdir_metin(bicim("**üç**"));
+    ver 0;
+}
+```
+```cikti
+3
+<strong>üç</strong>
+```
+
 ## Alıştırma 1
 
 Takvim modülünden yararlan. 1900 ve 2000 yıllarının şubat ayları

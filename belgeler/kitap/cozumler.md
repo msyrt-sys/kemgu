@@ -536,6 +536,10 @@ boş ad
 
 ## [10 · Hata işleme](10-hata.md) · 2
 
+Üçüncü dersteki `eşleş` ile `değer` dalında gelen sayıyı,
+`hiç` dalında 17’yi döndürebilirsin. `ya_da_varsayilan` bunu
+tek çağrıda yapar.
+
 <!-- kos cikis=0 -->
 ```kemgu
 kullan stdlib::opsiyonel::{ya_da_varsayilan};
@@ -958,7 +962,8 @@ işlev main() -> tam32 {
 ## [17 · Hızlı program yazmak](17-hizli-program.md) · 3
 
 Beş değeri küçükten büyüğe sıralayınca üçüncü değer ortancadır.
-Son değerin büyümesi üçüncü değeri değiştirmez.
+En büyük değerin artması üçüncü değeri değiştirmez. Kodda her
+adayın iki yanında kaç değer kaldığını sayıyoruz.
 
 <!-- kos cikis=0 -->
 ```kemgu

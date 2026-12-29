@@ -45,6 +45,25 @@ Bu dört şeridin sonuncusu 3 numaralıdır. Şeritlerin tipi aynıdır.
 [İmza ve maliyet dizininde](../stdlib/README.md) her modülün önkoşuluna
 ve onu kullanan testlere bakabilirsin.
 
+## Bir ayın günlerini say
+
+Standart kütüphanedeki `stdlib::zaman` modülü `ay_gun_sayisi` sunar.
+Aşağıdaki örnek takvimin `uzunluk` işlevi de aynı sırayı kullanır.
+Önce yılı, sonra 1 ile 12 arasında ayı ver. Şubat artık yıllarda 29 gün sürer. Dörde bölünen yıllar
+artıktır. Yüze bölünenlerde ise dört yüze de bölünme şartı aranır.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan test::ornekler::programlar::takvim::tarih::{uzunluk};
+işlev main() -> tam32 {
+    yazdir_tam(uzunluk(2023, 2));
+    ver 0;
+}
+```
+```cikti
+28
+```
+
 ## Alıştırma 1
 
 `[1,2,2,2,4]` içinde 2 kaç kez geçiyor? İki sınırı kullan.

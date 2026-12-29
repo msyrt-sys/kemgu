@@ -85,6 +85,26 @@ ile çıkış kodunu görebilirsin. Bu örnek sıfırdan farklı kodla sonlanır
 [Aritmetik ve sonlanma](../dil/KEMGU_Dil_Tanimi_1.0.md#dt-cal-001)
 bölümünde diğer aritmetik işlemleri de bulabilirsin.
 
+## Dizinin uzunluğunu oku
+
+JSON, metinle veri taşıma biçimidir. Köşeli ayraçlar dizi kurar.
+Ayrıştırma başarılıysa `json_uzunluk` ile bu dizinin öğelerini say.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::json::{json_ayristir, json_uzunluk};
+işlev main() -> tam32 {
+    eşleş json_ayristir("[5, 10, 15]") {
+        tamam(d) => { yazdir_tam(json_uzunluk(d)); }
+        hata(m) => { yazdir_metin(m); }
+    }
+    ver 0;
+}
+```
+```cikti
+3
+```
+
 ## Alıştırma 1
 
 Boş ad için neden içeren bir hata döndür. Hatayı yazdır.

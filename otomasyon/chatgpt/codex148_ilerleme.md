@@ -15,3 +15,9 @@ Başlangıç 04.17. Konak derleyicileri hazırdı. `make -j2 -o selfhost/konak.k
 - 30 kaynak, bir README ve 67 içe aktarma yolu taşındı. Kapı ve B.3’teki örnek listesinin seçici deseni güncellendi. Sekiz girişin tip denetimi, `make -j1 -o selfhost/konak.kem -f Makefile -f tests/drivers/mk/145-orta.mk calistir_orta145` ile 123 vaka geçti (20,814 sn).
 - 18. ders rota programının girişini dört adımda kuruyor. Dört koşum geçti. Bedeli bir artırınca 4 yerine 5 geldi ve denetim reddetti. Son kutu uygulama kaynağıyla da karşılaştırıldı. Dizin 55 iş oldu.
 - Bağlantı kapısında yeni dersin envanteri eksikti. Dalganın kendi TSV kaydını ekleyince 138 belge geçti. Seçici önizlemesi artık `test_tumu` seçti. Paralel koşum ekine göre başlatılmadı.
+
+## C · Bağımsız çözümler · 04.26
+
+17 derste 3’er soru saydım. Anahtarı okumadan önce her birine ayrı bir program yazdım. `python3 -B tools/belge/ornek_denetle.py build/okur148.md` 51 koşum, 0 ret, 0 parça verdi. Çalışma dosyası yerel derleme dizininde (SHA-256 86d6e9186e582b333791b3a1c65ece52c719983e5f85b73072f112b4688676c5). Ardından anahtarı açıp kodları ve çıktıları karşılaştırdım. Eksik işlev adlarını derslere eklemek için modül imzalarını kontrol ettim. Yeni programlar için yalnız düzeltilmiş kitaptaki işlemleri kullanıyorum.
+
+Anahtar da 51/51 geçti. Bit girdisi, JSON öğe sayısı, şubat yılı ve bölüm değişince dört geçici örnek de çıktıdan reddedildi. C148-001…010 [bulgulara](../../docs/drivers/codex148_bulgular.md) yazıldı.

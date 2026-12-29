@@ -131,9 +131,28 @@ Modül yüklenemezse ana dosyada birçok ad aynı anda tanımsız görünebilir.
 Önce tanıda yolu verilen modülü düzelt. [Çizim örneğinde](../../test/ornekler/gunluk122/ciz/model.kem)
 üç şekil aynı çizim işlevini paylaşır.
 
+## Bitleri say
+
+`stdlib::bit` içindeki `bit_say` bir `tam32` alır. Sonuç, sayının
+ikilik yazımında kaç tane 1 olduğudur. Örneğin 10 sayısı ikilikte
+1010 diye yazılır.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::bit::{bit_say};
+işlev main() -> tam32 {
+    yazdir_tam(bit_say(10));
+    ver 0;
+}
+```
+```cikti
+2
+```
+
 ## Alıştırma 1
 
-Aynı genel işlevle bir metin ve bir tamsayı çiftinden ikinci öğeyi seç.
+İki metinden ikincisini seç. Aynı genel işlevle iki tamsayıdan da
+ikincisini seç. Her çağrıda iki değer aynı tipte olsun.
 
 [Çözümü aç](cozumler.md#ders-06-1)
 
