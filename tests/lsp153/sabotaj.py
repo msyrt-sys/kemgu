@@ -16,7 +16,7 @@ BOZ = [
     ("ad", "aralik(e.range), e.newText", "aralik(e.range), 'yanlış'", "gerçek sunucuda"),
     ("komut", "komut('calistir')", "komut('--check')", "komutlar"),
     ("güven", "if (!alan.isTrusted)", "if (false)", "güven,"),
-    ("kayıt", "if (diger !== d && uygun(diger))", "if (false)", "sürümsüz"),
+    ("kayıt", "if (kayit) gonder", "if (false) gonder", "kayıt yeteneğine"),
     ("kapanış", "gonder('exit');", "gonder('çık');", "sürümsüz"),
     ("parçalı çerçeve", "kalan = kalan.subarray(bitis);", "kalan = Buffer.alloc(0);", "parçalı UTF"),
 ]

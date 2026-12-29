@@ -119,14 +119,10 @@ test('sürümsüz eski tanı, sürüm uyuşmazlığı, kapanma ve aynı URI', as
     p.tani(d, []);
     p.tani(yeni, []);
     assert.deepEqual(o.tarihce.filter(s => s[0] === 'tani'), [['tani', []], ['tani', []]]);
-    o.alan.textDocuments = [yeni, belge('yan.kem')];
+    o.alan.textDocuments = [yeni];
     const onceki = p.gelen.length;
-    o.olaylar.emit('kaydet', o.alan.textDocuments[1]);
-    const yenileme = p.gelen.slice(onceki);
-    assert.deepEqual(yenileme.map(m => m.method), ['textDocument/didClose', 'textDocument/didOpen']);
-    for (const m of yenileme) assert.equal(m.params.textDocument.uri, yeni.uri.toString());
-    p.tani(yeni, []);
-    assert.equal(o.tarihce.at(-1)[0], 'sil');
+    o.olaylar.emit('kaydet', yeni);
+    assert.deepEqual(p.gelen.slice(onceki), []);
     p.tani(yeni, tani);
     assert.equal(o.tarihce.at(-1)[1][0].code, 'T002');
     await dur();
@@ -222,4 +218,21 @@ test('kendiliğinden yayın, geç sürüm, bilinmeyen, kapalı ve silinen belge'
     p.tani(yeni, []);
     p.tani(yeni, tani);
     assert.deepEqual(o.tarihce.at(-1), ['sil', yeni.uri]);
+});
+
+test('kayıt yeteneğine göre yalnız kaydedilen metni gönder', async () => {
+    for (const save of [false, true, {}, {includeText: false}, {includeText: true}]) {
+        const d = belge(), o = ortam(d), p = sahte({openClose: true, change: 2, save});
+        o.alan.textDocuments.push(belge('yan.kem'));
+        const dur = o.basla(() => p);
+        await olay();
+        assert.equal(p.gelen[0].params.capabilities.textDocument.synchronization.didSave, true);
+        const onceki = p.gelen.length;
+        o.olaylar.emit('kaydet', d);
+        const params = {textDocument: {uri: String(d.uri)}};
+        if (save.includeText) params.text = d.getText();
+        assert.deepEqual(p.gelen.slice(onceki), save ?
+            [{jsonrpc: '2.0', method: 'textDocument/didSave', params}] : []);
+        await dur();
+    }
 });

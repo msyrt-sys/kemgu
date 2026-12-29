@@ -105,6 +105,13 @@ function etkinlestir(v, baglam, spawn) {
             else if (acik.get(uri) !== d) return;
             if (tur === 'didClose') acik.delete(uri);
             const textDocument = {uri};
+            if (tur === 'didSave') {
+                const kayit = yetenek.textDocumentSync?.save;
+                if (kayit) gonder('textDocument/didSave', {
+                    textDocument, text: kayit.includeText ? d.getText() : undefined
+                });
+                return;
+            }
             if (tur !== 'didClose') textDocument.version = d.version;
             if (tur === 'didOpen') Object.assign(textDocument, {languageId: 'kemgu', text: d.getText()});
             if (!kuyruk.has(uri)) kuyruk.set(uri, []);
@@ -174,7 +181,8 @@ function etkinlestir(v, baglam, spawn) {
         }
 
         oturum = {bildir, sor, durdur};
-        iste('initialize', {processId: process.pid, rootUri: null, capabilities: {}})
+        iste('initialize', {processId: process.pid, rootUri: null,
+            capabilities: {textDocument: {synchronization: {didSave: true}}}})
             .then(sonuc => {
                 if (kapali || bitti) return;
                 yetenek = sonuc.capabilities;
@@ -206,13 +214,8 @@ function etkinlestir(v, baglam, spawn) {
             oturum.bildir(d, 'didChange', [degisim]);
         }),
         alan.onDidSaveTextDocument(d => {
-            if (!uygun(d)) return;
-            for (const diger of alan.textDocuments) {
-                if (diger !== d && uygun(diger)) {
-                    oturum.bildir(diger, 'didClose');
-                    oturum.bildir(diger, 'didOpen');
-                }
-            }
+            if (silinen.delete(d)) oturum.bildir(d, 'didOpen');
+            oturum.bildir(d, 'didSave');
         }),
         v.languages.registerDefinitionProvider(dil, {
             async provideDefinition(d, p, iptal) {

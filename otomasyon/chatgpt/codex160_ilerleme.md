@@ -9,3 +9,7 @@ Tam takıma düşen seçimlerde yalnız bölüm kapılarını koştum.
    “beklemeyen belgeye yayın kayboldu” ve “ana.kem tanıları” ile kırmızı.
    Açık belge kimliği, kapatma, silme, bilinmeyen URI ve sürüm denetimi
    sonrası `node --test tests/lsp153/istemci.test.js` 8/8. Seçim tam takım.
+2. 09.18 · Kaydetme öncesi ikinci kırmızıda trafikte didClose/didOpen
+   görüldü. İstemci didSave desteğini bildiriyor ve save/includeText
+   yanıtını izliyor. Sayısal 2 ile ek bildirim yok. Node 9 birim + 1
+   gerçek oturum geçti. Seçim tam takım.
