@@ -727,7 +727,7 @@ uygula S { işlev oku<T>(&kendin, x: T) -> tam32 { ver kendin.n; } }
 işlev al(rr: &&S) -> tam32 { ver rr.oku(1); }
 ```
 
-<!-- ret T044 satir=3 -->
+<!-- ret T007 satir=3 -->
 ```kemgu
 yapı S { n: tam32; }
 uygula S { işlev oku<T>(&kendin, x: T) -> tam32 { ver kendin.n; } }

@@ -177,7 +177,7 @@ def degerlendir(m, tarifler, kayit, izler, yuzey, dil=None, gerekli=None):
         satir = sonuc("açık" if neden else "karşılandı", neden or "bağlı kapılar ve kaynaklar geçerli")
         return dict(satir, dil=dil, kapilar=dil_kaniti.KAPILAR)
     if ad == "H2.2":
-        return sonuc(tur, dil_kaniti.sozcuk_farki())
+        dil_kaniti.sozcuk_farki()   # dizin ile derleyici ayrılırsa hata
     if tur == "kullanıcı kararı":
         return sonuc(tur, "sahibinin kararı bekleniyor")
     if kapi == "-":
@@ -226,7 +226,7 @@ def rapor(dosya=None, kayitli=False):
     if dosya is None:
         yerel = KOK / "build/zaman.tsv"
         dosya = yerel if not kayitli and yerel.is_file() else DIZIN / "takim.txt"
-    hedefler = {m["kapi"] for m in liste.values() if m["tur"] == "otomatik" or m["id"] == "H2.2"}
+    hedefler = {m["kapi"] for m in liste.values() if m["tur"] == "otomatik"}
     kayit = otomatik(dosya, hedefler.union(dil_kaniti.KAPILAR, gerekli))
     dil = dil_kaniti.kaynak()
     yuzey = Yuzey(KOK)

@@ -249,7 +249,7 @@ class Takim(unittest.TestCase):
             calistir_tohum_prova="Sabit nokta GEÇTİ: src yok, örnek\nDepo tohumları GEÇTİ: örnek",
             calistir_codegen_bootstrap="=== kendini derleme sabit noktası: 9999 IR satırı birebir, örnek ===",
             calistir_kabul155="KABUL156 OK\nSABOTAJ156 OK 12\nKABUL155 OK\nDERLEYICI build/kemgu=build/codegen sha256="+"a"*64,
-            calistir_anahtar_kelime_kapisi="=== anahtar kelime kapısı: 41 sözcüğün tamamı gramerde geçiyor ===")
+            calistir_anahtar_kelime_kapisi="=== anahtar kelime kapısı: 46 sözcüğün tamamı gramerde geçiyor ===")
         return gunluk
 
     def test_sabotaj_kaniti(self):
@@ -277,8 +277,7 @@ class Takim(unittest.TestCase):
             self.assertEqual(len(rapor), 58)
             kapanan = {m["id"] for m in rapor if m["durum"] == "karşılandı" and m["tur"] == "otomatik"}
             self.assertEqual(kapanan, {"H0.1", "H0.2", "H0.3", "H0.4", "H0.5", "H0.6",
-                                       "H1.1", "H1.2", "H1.12", "H1.13", "H8.8"})
-            self.assertEqual(next(m["durum"] for m in rapor if m["id"] == "H2.2"), "kullanıcı kararı")
+                                       "H1.1", "H1.2", "H1.12", "H1.13", "H2.2", "H8.8"})
             kayit = kanit.takim(yol)
         self.assertEqual(set(kayit), self.gerekli)
         self.assertEqual(kanit.tum_takim(self.gerekli, kayit, self.g6), "")
