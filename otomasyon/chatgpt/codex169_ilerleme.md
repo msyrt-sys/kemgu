@@ -43,3 +43,33 @@ Koşumlar en çok iki make işiyle, QEMU kullanmadan yapıldı.
    `calistir_belge154 calistir_kural169` rc=0, 7 sn. İki uçtaki 58 çift
    ayrıca geçti. Tanım dayanakları ve C169-001…007 bulgularda. Dokuz hedeflik
    seçim QEMU içeriyor.
+8. 15.45 · Son durumda 81 karar, 103 ölçüm, 29 farklı ret kodu. İki
+   derleyiciyle 58/58 geçiş yeniden doğrulandı. Yeni kapı 5,89 sn,
+   beş bozma ve make dahil **6,22 sn**. Dizin okunurken yenilemeden önce
+   “Tanı dizininde CP005 için 05-tekkez.md eksik” yakalandı. Tek
+   `uretilenler_yenile` koşusu iki dosyayı değiştirdi. Sonraki denetimde
+   65/65 güncel. Dizin ve yüzey haritası son ayrı commit'te.
+   `test_secili` seçiminde yine QEMU var. Görev dosyasında ek havuz yok.
+
+### Teslim denetimi
+
+Aşağıdaki komutların tümü rc=0. Koşum sırasında tam, geniş ve dayanıklılık
+takımları çalıştırılmadı. Kapı kayıt denetimindeki takım sayıları yalnız
+Make tariflerinin sayımıdır.
+
+```sh
+make -j2 -f Makefile -f tests/drivers/mk/129-dilkural.mk -f tests/drivers/mk/134-dilkural.mk calistir_dilkural129
+make -j2 calistir_chatgpt_kopru lint calistir_kapi_kayit calistir_kapi_kapsam calistir_kapi_butcesi calistir_belge_baglari
+make -j2 calistir_kural169 calistir_kitap calistir_belge_kapisi calistir_uretilenler calistir_kapi_secici
+make -j2 -f Makefile -f tests/drivers/mk/154-belge.mk calistir_belge154
+```
+
+* Dil 129 ve 134 toplam 61 sn. 202 örnek ve 121 soru geçti.
+  Mevcut C129-002 bekleme kaydı korunuyor.
+* Köprü, lint, kayıt, kapsam, bütçe ve bağlar 80 sn. Kart ve 322 test,
+  978 farklı kapı. Bütçenin 58 koşucu testinden biri `shellcheck`
+  kurulu olmadığı için atlandı.
+* Kitap, yeni kapı, belge, üretilenler ve seçici 31 sn. 137 koşum,
+  69 ret, 0 parça. Belge 154 son koşusu 5 sn, 109 belge, 26 bozma.
+* Yaklaşık 28 dakika. `git diff --check d2b48446e` temiz. Kapsam
+  denetiminde 89 yolun tamamı izinli. Dal değişmedi. Push ve PR yok.
