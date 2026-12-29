@@ -1,7 +1,7 @@
 dosya	kaynak_sha256	kip	çıkış	stdout_sha256	ilk_satırlar_veya_tanılar	yapı
 stdlib/kripto.kem	4ebcaf2f6cd99acf2a7247f9ec6360f2fb9f6787b51efbbf086ab855d5504bee	bariyer	-	-	-	{"arm_lfence":0,"csdb":9,"lfence":9}
 stdlib/kripto/anahtar.kem	c40f0669293a9a2996a88f09971809e44f1b79dcbfb0a7cf0b5f04383026349a	bariyer	-	-	-	{"arm_lfence":0,"csdb":73,"lfence":73}
-stdlib/kripto/cekirdek/sifre_cekirdek.kem	c2f62750a75ee6c286fb371443ed030bed267c1b924e50320198246d51dd630b	bariyer	-	-	-	{"arm_lfence":0,"csdb":33,"lfence":33}
+stdlib/kripto/cekirdek/sifre_cekirdek.kem	4cd10ee842669ed19c23d54b1083eb14dd755c75a4da65c683df9bf8ea2c26da	bariyer	-	-	-	{"arm_lfence":0,"csdb":33,"lfence":33}
 stdlib/kripto/drbg_chacha20.kem	c49b69c194a44ccc8b5c2585c7dbad502e610d5589c6dd6922a52d7ecb71125a	bariyer	-	-	-	{"arm_lfence":0,"csdb":8,"lfence":8}
 stdlib/kripto/egri25519.kem	82b7148183a67af6e0a963304e5ec95e18fdfcf45ff19f1cc9a0cf8e5a4381d3	bariyer	-	-	-	{"arm_lfence":0,"csdb":24,"lfence":24}
 stdlib/kripto/hkdf_sha256.kem	c067fcdbe5185d17523b8860111cae3383b5fcb63bae40df2d50739f60096428	bariyer	-	-	-	{"arm_lfence":0,"csdb":1,"lfence":1}
@@ -1875,7 +1875,7 @@ test/check_korpus/tc166_01_ic_ice_generic_literal.kem	1138a5ae8f72be01f326381d0d
 test/check_korpus/tc166_02_bilesik_esitlik_kabul.kem	b6ac5078959c7089764664713384207e7e0f560adde3a49c45ce99c766b0d0e8	tanı	-	-	["OK"]	-
 test/check_korpus/tc166_03_generic_literal_red.kem	0ad8f9c1d02fb7fc71dabb8502f93294a6ee344f59d6ce5903c6e305b4c868a1	bariyer	-	-	-	"ret"
 test/check_korpus/tc166_03_generic_literal_red.kem	=	tanı	-	-	["LR002:36:25","T003:16:26","T003:17:26","T003:18:24","T003:19:29","T003:20:24","T003:21:26","T001:22:29","T003:23:26","T003:24:27","T003:26:25","T003:27:25","T003:28:25","T003:29:25","T003:30:25","T003:31:25","T003:32:24","T003:33:29","T003:34:37","T003:36:25"]	-
-test/check_korpus/tc166_04_vektor_donusum_red.kem	dfbb96c83f3024fb18ab24b234d2c997eb23be4be69270fad1ce5d2ce93aa6f5	tanı	-	-	["E002:2:55","E002:3:47","E002:4:68","E002:5:70"]	-
+test/check_korpus/tc166_04_vektor_donusum_red.kem	3f7f164940b1a6c52a388717cac75720de95db79db5f05992454a177deb5fe68	tanı	-	-	["E002:2:55","E002:3:47","E002:4:68","E002:5:70"]	-
 test/check_korpus/tc167_01_generic_serit_sayisi_red.kem	4d96b3ce5c6d82ae7493cc0834d267070adce439889c18c99ba4e9f84c8ae0e3	tanı	-	-	["V002:7:17","V002:7:40","V002:8:18","V002:2:16","V002:4:22","V002:5:16","V002:5:41","V002:6:23","V002:9:13","V002:3:40"]	-
 test/check_korpus/tc168_01_odunc_alanli_literal_red.kem	63f6b0a257af7533594dd7c44aed9fad24ec04236dd91b9e6b47c41843381080	tanı	-	-	["T001:7:31","T001:8:31","T001:12:8","T001:14:5"]	-
 test/check_korpus/tc16_01_e013.kem	51eee3c9daf3194b052b55ff089a9a0f7a37e23872a650c33edb5daaa63afb2b	tanı	-	-	["E013:12:15"]	-
