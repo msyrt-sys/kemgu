@@ -77,3 +77,55 @@ baytlık halka ayırıyor. Bu bulgu tek başına bütün tüketimi açıklamıyo
 Yalnız ARM64 e akışı ayrı imajda, -Oz ve makine kodu ortaklaştırmasıyla
 derlenmiş, simge tablosu çıkarılmış masaüstünde koşar. Diğer beş ARM64
 işi normal derleme ayarlarını kullanır. Çekirdek değiştirilmedi.
+
+## C184-003 · Boyut için derlenen ARM64 masaüstünde Düzenle
+
+Ağ aygıtı olmadan, e akışındaki aynı küçük ELF ile oturum açıp Alt+F1,
+Aşağı, Aşağı ve Enter tuşlarına basınca masaüstü seri kabuğa dönüyor.
+`sonuc` çıktısı 139. Aynı tuşlarla olağan -O2 derlemesinde Düzenle
+açılıyor. Bu, ağdan bağımsız bir sorun. Kaynağını tek bir derleme
+bayrağına ya da çekirdeğe indirgemek için yeterli kanıt yok. e akışında
+bu nedenle ARM64, indirilen dosyayı terminalde kedi.elf ile açıyor.
+
+C184-002 ve C184-003 için en küçük tekrar, yukarıdaki Python çağrısında
+betik yerine aşağıdaki içeriği build altında çalıştırmaktır. İki denemede
+de yalnız ilk oturum ve doğrudan ilgili adım var. Kusur giderildiğinde
+eski hatayı bekleyen bu tanı örneği zaman aşımına uğramalıdır.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import akis184 as a
+
+img = Path('build/kem_os.img').resolve()
+for kucuk in (False, True):
+    with TemporaryDirectory(dir='build') as td, a.yerel(True) as (ag, _):
+        w = Path(td).resolve()
+        disk, _ = a.hazirla(w, True, 'e' if kucuk else 'a')
+        with a.m.kabuk_ac(w/'vm', img, True, disk=disk,
+                          ag=('-nic', 'none') if kucuk else ag,
+                          ek=(*a.m.EK, '-no-reboot')) as (s, q, _):
+            c = a.m.Tablet(w, s, q, img)
+            a.m.yonetici_giris(s)
+            if kucuk:
+                a.m.odak(c, 1)
+                a.m.menu(c, 2, 0, False)
+                s.bekle(a.m.ISTEM, sure=5)
+                print(s.komut('sonuc'))
+            else:
+                print(s.bekle(b'PANIK: bellek bitti\n', sure=5))
+```
+
+## Olumsuz kontroller
+
+Ayrı geçici ARM64 koşumlarında birer girdiyi bozduk. Her koşum 1 ile
+sonlandı. Beklenen sonuçlar ve uygulama kaynakları değişmeden kaldı.
+
+| İş | Kasıtlı değişiklik | İlk yakalayan denetim |
+|---|---|---|
+| a | F8 gönderilmedi | Geri alındı hücresi |
+| b | Ctrl+H gönderilmedi | Aranan istemi |
+| c | Düzeltilen kaynakta dönüş değeri 0 yerine 8 yazıldı | 56 baytlık p.kem özeti |
+| d | Büyütme tuşu gönderilmedi | İkinci PNG renk alanı |
+| e | Son satır sonu yerine X gönderildi | 17 baytlık ag.txt özeti |
+| f | F3 gönderilmedi | Karşıt F3 hücresi |

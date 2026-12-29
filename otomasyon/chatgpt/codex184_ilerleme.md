@@ -49,3 +49,51 @@ yalnız dinamik 127.0.0.1 portu. Geçici imajlar bu ağacın build dizininde.
 | calistir_kapi_kapsam ve calistir_tarif_tasinabilir | İkisi de 0 |
 | calistir_belge154 ve lint | İkisi de 0 |
 | calistir_sabotaj158 ve calistir_uretilenler | İlk koşumlar bayat envanter ve yüzey haritasında durdu. Yenileme en sonda. |
+
+## Ek sınamalar
+
+- İlk x86_64 b koşumunda belge ve kaynak denetimi geçti, fakat kapanışta
+  günlük uyarısı çıktı. Disk tamamen doluyken açılış kaydı yaratılamıyor.
+  Önce açılış uyarısı, sonra kapanış çıktısının tamamı denetlendi. Altı iş
+  birlikte ARM64'te 60,65 sn, x86_64'te 79,22 sn sürdü. Bu süreler doğrudan
+  Python koşumunun süreleri, make kapısının süreleri ayrıca ölçüldü.
+- Normal ve küçük ARM64 imajlarıyla C184-002 ve C184-003 tekrarlandı.
+  İlki ağ aygıtıyla girişte bellek paniği, ikincisi ağsız Düzenle açılışında 139.
+- ARM64 üzerinde F8, Ctrl+H, büyütme ve F3 girdilerini ayrı ayrı düşürme,
+  aynı uzunluktaki kaynak ve HTTP baytlarını değiştirme deneylerinin altısı
+  beklenen noktada 1 döndürdü. Geçici deneme dosyaları yalnız build içinde.
+- ARM64'te ek 117 kapısı ilk turda PID onayını göremedi. İki aşağı oka
+  ayrı seçim işareti denetimleri eklendi. Bekleme sınırları korunuyor.
+- Hız 179 önceden derlenmiş ARM imajıyla 83 sn sürdü ve 0 döndürdü.
+  Kapı bütçesi birim sınamalarından shellcheck isteyen tek örnek araç
+  kurulu olmadığı için atlandı. Çekirdek açılış çıktısındaki 1 GiB üstü
+  bellek deneyi küçük QEMU yapılandırmasında atlanıyor. 184 işlerinin hiçbiri
+  atlanmadı.
+
+## Teslim ölçümü
+
+29 Aralık 2026, yerel saatle yaklaşık 20.56–21.38. Görev commit'i korunuyor.
+`make -j2 calistir_akis184` iki mimari birlikte **80 sn**, çıkış 0.
+ELF önbelleği sıcaktı. Boş önbellekle üç dakika sınırı ölçülmedi.
+ARM64 Python koşumu 38,47 sn, x86_64 79,46 sn. Her iş sonunda tek
+pencere kaldı. Masaüstü kapandığında süreç, ek tutamaç ve soket sıfırdı.
+Boş çerçeve başlangıç ve bitişte ARM64 için 3584, x86_64 için 40700.
+
+- 117 tekrarı iki mimaride geçti (111 sn). 117 ve 179 tekrarlarında
+  `make -j1 D84_ARM_HAZIR=1` ile bu ağaçta daha önce üretilen ARM
+  imajı kullanıldı. ARM ağ kapısı 352 sn, Model B için 123 örnek geçti.
+- Yenileme sonunda calistir_sabotaj158, calistir_uretilenler,
+  calistir_belge_baglari, calistir_belge154, calistir_kapi_kayit,
+  calistir_kapi178, calistir_kapi_kapsam, calistir_kapi_butcesi,
+  calistir_tarif_tasinabilir ve lint ayrı ayrı 0 döndürdü. 154 ve 178
+  için kök Makefile ile tests/drivers/Makefile.drivers birlikte okundu.
+- 65 türev güncel. Sabotaj envanterinde 845 kayıt, 121 statik çözümsüz
+  aday ve 0 hata var. 184'ün üç adayı, tekil olduğu koşumda doğrulanan
+  pencere sayacı eklemesi ve iki iş sıralama işlemidir. Geniş koşum kaydı
+  uyarısı paralel koşum eki nedeniyle korunuyor.
+- Kılavuzun kısayolları mevcut metinle eşleşti. Ortak belge envanterinde
+  her yol bir kez yer alır. Yeni kök veya belgeler Markdown dosyası
+  olmadığından 184 TSV'si yalnız başlık içerir.
+- Değişen tüm yollar görev kapsamı içinde. Son commit yalnız araçların
+  ürettiği yüzey haritası ile sabotaj envanterine ayrıldı. Yerel dalda
+  birleştirme, rebase, push veya PR yapılmadı.
