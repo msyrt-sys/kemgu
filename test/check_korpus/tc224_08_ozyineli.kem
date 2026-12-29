@@ -1,0 +1,6 @@
+// [D-1531] Argümanı büyümeyen dolaylı özyineleme geçerlidir.
+yapı K2<T> { ic: Dizi<T>; }
+yapı B<T> { x: K2<B<T>>; }
+yapı A1<T> { b: K2<A2<T>>; }
+yapı A2<T> { a: K2<A1<T>>; }
+işlev f(b: B<tam32>, c: B<metin>, a: A1<tam64>) { }

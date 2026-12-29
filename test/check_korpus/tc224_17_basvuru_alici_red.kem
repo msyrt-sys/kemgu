@@ -1,0 +1,14 @@
+// [D-1535] `&T`, öğe, ham işaretçi üzerinden değişebilir alıcı ve başvuru yok (T022); yerelin adresi çıkamaz (G006).
+yapı S { a: tam64; }
+yapı T { r: &S; }
+uygula S { işlev koy(&değişken kendin) { kendin.a = 1; } }
+sabit K: S = S { a: 1 };
+işlev a(r: &S) { (*r).koy(); }
+işlev b(r: &S) { değişken q = &değişken (*r).a; }
+işlev c(r: &&değişken S) { (**r).koy(); }
+işlev d(r: &değişken &S) { (**r).koy(); }
+işlev e(d: Dizi<S>) { d[0].koy(); }
+işlev g(t: &değişken T) { (*(*t).r).koy(); }
+işlev h(r: &değişken S) -> &değişken tam64 { değişken s = S { a: 1 }; değişken q = &değişken s; ver &değişken (*q).a; }
+işlev i(p: *S) { (*p).koy(); }
+işlev main() -> tam32 { ver 0; }

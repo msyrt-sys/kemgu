@@ -1,0 +1,4 @@
+// [D-1522] Döngülü sabit gizli koşulda da yalnız E012 alır.
+sabit A: tam32 = B + 1;
+sabit B: tam32 = A + 1;
+işlev f(t: sabitsüre<mantıksal>, s: sabitsüre<tam32>) -> mantıksal { ver ifşa(t ve (s == A)); }

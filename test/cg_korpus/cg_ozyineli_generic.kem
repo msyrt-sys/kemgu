@@ -1,0 +1,21 @@
+// [D-1531] Dolaylı özyineli generic yapı ve çeşit bir kez kaydedilir.
+yapı Kutu<T> { ic: Dizi<T>; v: T; }
+yapı K2<T> { ic: Dizi<T>; }
+yapı B<T> { x: K2<B<T>>; n: T; }
+yapı A1<T> { b: K2<A2<T>>; t: T; }
+yapı A2<T> { a: K2<A1<T>>; u: T; }
+çeşit Ag<T> { Yap(T), Dal(K2<Ag<T>>) }
+yapı R<T> { r: seçimlik<&R<T>>; v: T; }
+işlev main() -> tam32 {
+    değişken b: B<tam64> = B { x: K2 { ic: [] }, n: 8589934592 };
+    dizi_ekle(b.x.ic, B { x: K2 { ic: [] }, n: 8589934593 });
+    eğer (b.n != 8589934592) veya (b.x.ic[0].n != 8589934593) { ver 1; }
+    değişken m: B<metin> = B { x: K2 { ic: [] }, n: "a" }; eğer m.n != "a" { ver 2; }
+    değişken a: A1<tam64> = A1 { b: K2 { ic: [A2 { a: K2 { ic: [] }, u: 8589934594 }] }, t: 3 };
+    eğer (a.b.ic[0].u != 8589934594) veya (a.t != 3) { ver 3; }
+    değişken g: Ag<tam64> = Ag::Dal(K2 { ic: [Ag::Yap(8589934595)] });
+    eşleş g { Ag::Yap(_) => { ver 4; } Ag::Dal(k) => { eşleş k.ic[0] { Ag::Yap(n) => { eğer n != 8589934595 { ver 5; } } Ag::Dal(_) => { ver 6; } } } }
+    değişken r: R<tam64> = R { r: hiç, v: 8589934596 }; değişken q: R<tam64> = R { r: değer(&r), v: 1 };
+    eşleş q.r { değer(z) => { eğer z.v != 8589934596 { ver 7; } } hiç => { ver 8; } }
+    ver 42;
+}

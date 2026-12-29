@@ -1,0 +1,28 @@
+// [D-1523] Küreselin yöntemi kopyayı değil küreselin kendisini değiştirir.
+küresel değişken s8: tam8 = 1;
+küresel değişken s64: tam64 = 8589934592;
+küresel değişken k: kesirli64 = 1.5;
+küresel değişken b: mantıksal = yanlış;
+özellik Art { işlev art(&değişken kendin); }
+uygula Art için tam8 { işlev art(&değişken kendin) { güvensiz { *kendin = *kendin + 1; } } }
+uygula Art için tam64 { işlev art(&değişken kendin) { güvensiz { *kendin = *kendin + 1; } } }
+uygula Art için kesirli64 { işlev art(&değişken kendin) { güvensiz { *kendin = *kendin + 1.0; } } }
+uygula Art için mantıksal { işlev art(&değişken kendin) { güvensiz { *kendin = değil *kendin; } } }
+uygula tam64 { işlev oku(&kendin) -> tam64 { ver *kendin; } işlev deg(kendin) -> tam64 { ver kendin; } }
+işlev g<T: Art>(x: &değişken T) { x.art(); }
+modül m { küresel değişken s64: tam64 = 5; uygula tam64 { işlev iki(&değişken kendin) { güvensiz { *kendin = *kendin * 2; } } } genel işlev f() -> tam64 { güvensiz { s64.iki(); ver s64; } } }
+işlev main() -> tam32 {
+    güvensiz {
+        s8.art(); eğer s8 != 2 { ver 1; }
+        s64.art(); eğer s64 != 8589934593 { ver 2; }
+        k.art(); eğer k != 2.5 { ver 3; }
+        b.art(); eğer b == yanlış { ver 4; }
+        eğer s64.oku() != 8589934593 { ver 5; }
+        eğer s64.deg() != 8589934593 { ver 6; }
+        g(&değişken s64); eğer s64 != 8589934594 { ver 7; }
+        değişken f = || { güvensiz { s8.art(); } }; f(); eğer s8 != 3 { ver 8; }
+        { değişken s8: tam8 = 10; s8.art(); eğer s8 != 11 { ver 9; } } eğer s8 != 3 { ver 10; }
+        eğer m::f() != 10 { ver 11; }
+    }
+    ver 42;
+}

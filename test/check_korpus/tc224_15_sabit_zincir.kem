@@ -1,0 +1,33 @@
+// [D-1522] Her sabitin değerine bir kez bakılır: zincir üstel sürmez.
+sabit A0: tam32 = 1;
+sabit A1: tam32 = A0 + A0;
+sabit A2: tam32 = A1 + A1;
+sabit A3: tam32 = A2 + A2;
+sabit A4: tam32 = A3 + A3;
+sabit A5: tam32 = A4 + A4;
+sabit A6: tam32 = A5 + A5;
+sabit A7: tam32 = A6 + A6;
+sabit A8: tam32 = A7 + A7;
+sabit A9: tam32 = A8 + A8;
+sabit A10: tam32 = A9 + A9;
+sabit A11: tam32 = A10 + A10;
+sabit A12: tam32 = A11 + A11;
+sabit A13: tam32 = A12 + A12;
+sabit A14: tam32 = A13 + A13;
+sabit A15: tam32 = A14 + A14;
+sabit A16: tam32 = A15 + A15;
+sabit A17: tam32 = A16 + A16;
+sabit A18: tam32 = A17 + A17;
+sabit A19: tam32 = A18 + A18;
+sabit A20: tam32 = A19 + A19;
+sabit A21: tam32 = A20 + A20;
+sabit A22: tam32 = A21 + A21;
+sabit A23: tam32 = A22 + A22;
+sabit A24: tam32 = A23 + A23;
+sabit A25: tam32 = A24 + A24;
+sabit A26: tam32 = A25 + A25;
+sabit A27: tam32 = A26 + A26;
+sabit A28: tam32 = A27 + A27;
+sabit A29: tam32 = A28 + A28;
+sabit A30: tam32 = A29 + A29;
+işlev f(t: sabitsüre<mantıksal>, s: sabitsüre<tam32>) -> mantıksal { ver ifşa(t ve (s == A30)); }

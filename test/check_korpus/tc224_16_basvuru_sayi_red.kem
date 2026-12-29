@@ -1,0 +1,19 @@
+// [D-1534] Başvuru altında da sığmayan sayı T043, yanlış tür ve başka tipte değişken T001.
+işlev i8(r: &tam8) { }
+işlev i64(r: &tam64) { }
+işlev f64(r: &kesirli64) { }
+işlev m(r: &metin) { }
+işlev main() -> tam32 {
+    değişken r: &tam8 = &300;
+    i8(&300);
+    i64(&1.5);
+    f64(&1);
+    m(&5);
+    değişken x = 5;
+    i64(&x);
+    değişken u: &dtam8 = &-1;
+    değişken rr: &tam64 = &&5;
+    değişken t: &mantıksal = &1;
+    i64(&(x + 1));
+    ver 0;
+}

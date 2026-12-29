@@ -1,0 +1,14 @@
+// [D-1533] Vektörde kolsuz `eşleş` yalnız ifadeyi hesaplar; joker sonrası kol ne değer ne tekkez akışına girer.
+işlev yan(r: &değişken tam32) -> vektör<tam32, 4> { güvensiz { *r = *r + 1; } ver vektor_doldur(1); }
+işlev f(n: tam32) -> tam32 { eşleş n { _ => { ver 42; } 2 => {} } }
+işlev g(n: tam32) -> tam32 { eşleş n { 1 => { ver 7; } x => { ver x; } 2 => {} } }
+işlev main() -> tam32 {
+    değişken s = 0;
+    eşleş yan(&değişken s) {}
+    eğer s != 1 { ver 1; }
+    eğer (f(2) != 42) veya (g(1) != 7) veya (g(2) != 2) { ver 2; }
+    değişken b: tekkez<tam32> = tekkez_olustur(42);
+    değişken r = 0;
+    eşleş s + 1 { _ => { r = kullan(b); } 2 => {} }
+    ver r;
+}

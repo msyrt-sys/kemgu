@@ -1,0 +1,4 @@
+// [D-1533] Joker kolu dönüyor ya da tüketiyorsa sonraki kol denenmez.
+işlev f(n: tam32) -> tam32 { eşleş n { _ => { ver 42; } 2 => {} } }
+işlev g(n: tam32) { değişken b: tekkez<tam32> = tekkez_olustur(42); eşleş n { _ => { imha(b); } 2 => {} } }
+işlev h(n: tam32) -> tam32 { eşleş n { 1 => { ver 1; } x => { ver x; } 2 => {} } }
