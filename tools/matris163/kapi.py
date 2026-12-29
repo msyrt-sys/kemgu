@@ -19,7 +19,7 @@ def aciklar():
         if next(tablo, None) != "bulgu birleşim kip sınıf beklenen gelen".split():
             raise ValueError("açık tablosu başlığı bozuk")
         for no, ad, kip, sinif, bek, gelen in tablo:
-            if not re.fullmatch(r"C163-\d{3}", no) or (ad, kip) in kayit:
+            if not re.fullmatch(r"C16[35]-\d{3}", no) or (ad, kip) in kayit:
                 raise ValueError(f"bozuk veya yinelenen açık satırı: {ad} {kip}")
             kayit[ad, kip] = (sinif, bek, gelen)
     return kayit
@@ -50,7 +50,7 @@ def main():
     if a.kaynak:
         for d in [*durumlar, *ek_havuz(durumlar)]:
             if d.ad == a.kaynak:
-                if d.sinif == "belirsiz":
+                if d.sinif == "belirsiz" and not d.aile:
                     raise ValueError(d.neden)
                 print(program([d]), end="")
                 return

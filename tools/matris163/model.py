@@ -28,6 +28,7 @@ class Durum:
     neden: str
     ek: bool = False
     alan_kopyasi: bool = False
+    aile: str = ""
 
     @property
     def ad(self):
@@ -97,7 +98,20 @@ def matris(dosya=VERI / "eksenler.json"):
         if not tanim.issuperset(kurallar):
             raise ValueError(f"bilinmeyen DT: {kurallar.keys() - tanim}")
         durumlar.append(Durum(y, t, i, tur, ilk, yeni, ",".join(kurallar), tani, neden))
+    for ad, uretici in aileler().items():
+        for d in uretici.durumlar(veri["tip"]):
+            if d.aile != ad or not tanim.issuperset(d.kurallar.split(",")):
+                raise ValueError(f"bilinmeyen aile veya DT: {d}")
+            durumlar.append(d)
+    if len({d.ad for d in durumlar}) != len(durumlar):
+        raise ValueError("yinelenen birleşim")
     return durumlar
+
+
+def aileler():
+    import gecici
+    import yollar
+    return {"yazma": yollar, "geçici": gecici}
 
 
 if __name__ == "__main__":

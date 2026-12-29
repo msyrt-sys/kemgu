@@ -128,7 +128,7 @@ def olumsuz(d):
 
 def secili(d, sira):
     # Sıra dosyadaki Kartezyen sıradır. Yedi adımın 18 ve 16 ile ortak böleni yok.
-    return sira % 7 == 0 or (d.tip == "metin" and d.islem in {"eşit", "farklı"})
+    return bool(d.aile) or sira % 7 == 0 or (d.tip == "metin" and d.islem in {"eşit", "farklı"})
 
 
 def olc(durumlar, tam):
@@ -140,7 +140,7 @@ def olc(durumlar, tam):
         if d.tani:
             retler.append(d)
         else:
-            gruplar[d.ek, d.tip].append(d)
+            gruplar[d.ek, d.aile, d.tip].append(d)
     if not gruplar or not retler:
         raise ValueError("sıfır birleşim")
     for grup in gruplar.values():

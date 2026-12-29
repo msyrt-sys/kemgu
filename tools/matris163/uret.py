@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 
+from model import aileler
+
 
 def olcu(t, x):
     if t == "üçlü":
@@ -18,6 +20,8 @@ def olcu(t, x):
 
 
 def beklenen(d):
+    if d.aile:
+        return aileler()[d.aile].beklenen(d)
     t, i, a, b = d.tip, d.islem, d.ilk, d.yeni
     if i == "ata":
         return olcu(t, b)
@@ -219,6 +223,9 @@ def ornek(d, ad):
 def program(grup):
     d = grup[0]
     tur, t = d.tur, d.tip
+    if d.aile:
+        aile = aileler()[d.aile]
+        return birlestir(grup, aile.onsoz(grup), aile.ornek)
     satirlar = [s for s in (
         {"üçlü": "yapı Üçlü { sol: tam32; orta: tam64; sağ: tam32; }",
          "kutu": "yapı Kutu<T> { orta: T; }",
@@ -240,13 +247,18 @@ def program(grup):
         satirlar.append(f"modül kaynak {{ genel {getir} genel {ilet} }}")
     if any(k.islem == "yöntem" for k in grup):
         satirlar.append(f"uygula {tur} {{ işlev yansıt(kendin) -> {tur} {{ ver kendin; }} }}")
+    return birlestir(grup, satirlar, ornek)
+
+
+def birlestir(grup, satirlar, yaz):
+    d = grup[0]
     ana = ["işlev main() -> tam32 {"]
     for n, k in enumerate(grup):
-        if k.tur != tur or k.sinif == "belirsiz":
+        if (k.aile, k.tur) != (d.aile, d.tur) or (k.sinif == "belirsiz" and not k.aile):
             raise ValueError(k.ad)
-        satirlar.extend([f"// {k.ad}", ornek(k, f"dene{n}")])
-        if not k.tani:
-            satirlar.append(ornek(replace(k, yer="yerel"), f"ikiz{n}"))
+        satirlar.extend([f"// {k.ad}", yaz(k, f"dene{n}")])
+        if k.sinif == "geçerli":
+            satirlar.append(yaz(replace(k, yer="yerel"), f"ikiz{n}"))
             ana.append(f"yaz_tam64(dene{n}()); yaz_karakter(' '); yazdir_tam64(ikiz{n}());")
         else:
             ana.append(f"yazdir_tam64(dene{n}());")

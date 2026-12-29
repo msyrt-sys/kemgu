@@ -7,6 +7,8 @@ def ek_havuz(durumlar):
     for d in durumlar:
         if d.sinif != "geçerli":
             continue
+        if d.aile:
+            continue
         a, b = d.ilk, d.yeni
         if d.tip == "tam64":
             a, b = -(2**40 + b), 2**33 + 1
