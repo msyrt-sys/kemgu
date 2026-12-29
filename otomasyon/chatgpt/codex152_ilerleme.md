@@ -55,3 +55,51 @@ USB imajından GPT'nin 133120–264191 sektörleri okununca da aynı dosya
 * `calistir_cekirdek_onbellek` tabanda 189 sn, çıkış 0.
   A ölçümleri 07.06'da tamamlandı. Ölçüm günlükleri `build/d152/a.*`,
   `sicak.*`, `secimA.log` ve `klavye.tekrar` altında.
+
+## B · Kısaltma
+
+* [x] Çekirdek önbelleği. Soğukta aynı anahtara gelen iki süreçten
+  ikincisi kilit altında tekrar bakıyor. `flock` varsa ilk iki onaltılık
+  haneye göre en çok 256 kilit var. Önek çakışması iki ayrı derlemeyi
+  sıraya sokabilir. Sıcak isabette kilit yok. `flock` yoksa önceki
+  atomik yayın ve tek istekli sınama sürüyor. Tam araç sürümleri,
+  clang, ld.lld ve derleme betiği baytları, argüman sınırları da
+  anahtara girdi. Eski kayıtlar ilk kez yeniden üretilecek.
+* [x] 07.10 · `calistir_cekirdek_onbellek` 189 → 181 sn, çıkış 0.
+  UEFI çift istekte bir üretim, bir isabet. ham.ll, k.ll, k.o ve k.elf
+  bayt bayt aynı. Panik, ekran, kapalı önbellek ve geçersiz kılma
+  sınamaları da geçti. Ayrı süreçlerde yalnız bu iki kilit çağrısını
+  etkisizleştirince iki gerçek üretim oldu ve kapı çıkış 2 verdi.
+  8 sn farkı tahmine katmadım. Asıl kazanım aynı anda soğuk başlayan
+  iki işin ikinci derlemesini önlemek.
+* [x] Kaynak-çocukta 201 bekleme aynı UART bildirimini kullanıyor.
+  Her uyanışta önceki koşul yeniden sınanıyor. 15/5/15 sn sınırları,
+  etkin saat, ilerleme ve bildirim yoksa 10 ms yoklama korunuyor.
+  Boşta gözlem, tuş basma ve süreç çıkışı süreleri değiştirilmedi.
+* [x] VARSAYIM · İmajı paylaşmak için güvenilir kapsam tek kâhin çağrısı.
+  EFI, çekirdek ve sıralı program adlarıyla baytları bu çağrıda sabit.
+  Farklı çağrı aynı yola yazsa da yeni kalıp kurulur. Her tura özel
+  USB/NVMe/SATA dosyaları, OVMF değişkenleri, seri, soketler ve ölçüm
+  dizini var. İlk ESP kurulumda, diğerleri kopyadan okunup fsck ile
+  denetleniyor. Hiçbir oturum birleştirilmedi. İki işçi sınırı yalnız
+  11 bağımsız tarifte etkin. `SUREC_TUR_ISCISI=1` ile tek işçi,
+  make komut satırında `SUREC_ORTAK_IMAJ=0` ile eski imaj yolu seçilir.
+* [x] Tek işçili imaj deneyi, üç kez beş tur. İlk uygulamada gerçek
+  EFI ve ELF ile beş kurulum 6,12 / 3,71 / 4,15 sn, kalıptan beş tur
+  2,79 / 2,12 / 2,29 sn. 45 dosyanın boyu ve SHA-256 özeti, her dizide
+  baştan üretilmiş karşılığıyla aynı. Özet süresi bu ölçümün dışında.
+* [x] `calistir_surec_turlari152` 5/5, 6,405 sn. Aynı yolda girdiler
+  tek tek değiştirildi. İki işçi buluşmasında özel disklerin yazıları
+  ayrık kaldı. Ayrı geçici modül kopyalarında sabit bağ, işçi hatasını
+  yutma, son turu düşürme, açık bildirimi yok sayma ve sonraki ESP
+  denetimlerini atlama ayrı ayrı unittest çıkış 1 verdi.
+* [x] Bellek tablosunda 11 kapıya iki adet 256 MiB konuk yazıldı.
+  `calistir_kapi_butcesi` ilk denetimde tabandaki iki fazla kaydı
+  buldu. 59e608c0 ile üst hedeflere taşınan iki tampon144 kaydı
+  çıkarıldı, x86 sürücü kabuğunda dördüncü iş de hesaba katıldı.
+  Yeniden denetim 334 sınıflandırılmış hedef, 250 bellek kaydı,
+  58 testten biri ShellCheck bulunmadığı için atlandı. Lint geçti.
+* [x] 07.17 · `calistir_chatgpt_kopru` kart ve 322 test geçti.
+  B için `python3 -B tools/kapi/kapi_secici.py --taban 50799fad`
+  çıktısı `Seçim: test_tumu`. Paralel koşum kuralı gereği bu seçimi
+  çalıştırmadım. İlgili kapıları doğrudan çağırdım.
