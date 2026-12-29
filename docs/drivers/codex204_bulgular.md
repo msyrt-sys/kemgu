@@ -33,3 +33,12 @@ Geçici IR deneyinde ilk genişlik sorusundan önce boş başlığı yavaş
 kola ayırmak ve yalnız kanıtlı ikinci adımı işaretlemek 64 öğede 41,
 8192'de 49, 1048576'da 50 geçiş verdi. 1/8/16 öğede taban süresinin
 deney süresine oranının ortancası 1,17 / 1,06 / 1,05 oldu.
+
+## Sonuç
+
+Yapılan iki değişiklik: ilk dizi başlığı boşsa doğrudan yavaş kopyaya dallanma (yalnız konak hedefi, eklemesiz sayılı döngü) ve
+birden büyük sabit adımlı sayacın son artışında `nsw` (kapı `son + adım <= 2147483647` koşulunu zaten soruyor). Denetim kaldırılmadı.
+`calistir_dongu204`: 51 biçim, 100000 rastgele eşlik, 12 sınır aşımı, bozmaların hepsi yakalandı.
+
+* **C204-001 (açık):** `ic_ice` iç yükü skaler: satır erişiminden sonraki panik kenarı ve `kdl.al_genel` yolu kalıyor.
+* **C204-002 (açık):** 64 öğede kapının sabit gideri (genişlik, aralık, `diff.check`) kimi biçimde C'nin gerisinde bırakıyor.
