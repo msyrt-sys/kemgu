@@ -28029,8 +28029,29 @@ işlev ozellik_imzasi_farkli(p: &değişken Ayr, u: tam32, m: tam32, key: metin)
         i = i + 1;
     }
     değişken efn: tam32 = p.aktif_fn;
-    p.aktif_fn = 0 - 1;   // [D-1269] son denetlenen gövdenin `<T>`si buradaki `T` değildir (yanlış T049)
     değişken fark: mantıksal = yanlış;
+    p.aktif_fn = 0 - 1;   // [D-1269] son denetlenen gövdenin `<T>`si buradaki `T` değildir (yanlış T049)
+    eğer (od >= 0) ve (dizi_al(p.a_cs, u) > 1) {   // [D-1422] `Cevir<T>`nin `T`si `uygula Cevir<tam64>`te tam64'tür; öncesinde joker kalıyordu
+        değişken on: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, u) + 1);
+        p.ik_ad = ma; p.ik_tip = mt;
+        değişken arg: Dizi<metin> = tam_argler(ozellik_tam(p, on));
+        ozellik_arg_bagla(p, ozellik_dugumu(p, nokta_onek(key)), arg, oa);
+        için a: p.ik_ad { dizi_ekle(oa, a); }
+        için t: p.ik_tip { dizi_ekle(ot, t); }
+    }
+    eğer (of >= 0) ve (mf >= 0) {   // [D-1422] uygulama, özelliğin istemediği bir sınır ekleyemez: çağıran özelliğin imzasını görür
+        değişken g: tam32 = 0;
+        iken g < dizi_al(p.fg_gs, mf) {
+            için b: ay_bol(dizi_al(p.gp_bl, dizi_al(p.fg_gb, mf) + g), 44) {
+                değişken var: mantıksal = metin_uzunluk(b) == 0;
+                için c: ay_bol(dizi_al(p.gp_bl, dizi_al(p.fg_gb, of) + g), 44) {
+                    eğer metin_uzunluk(c) > 0 { var = var veya sinir_karsilar(sinir_coz(p, c, oa, ot), sinir_coz(p, b, ma, mt), yanlış); }
+                }
+                eğer var == yanlış { fark = doğru; }
+            }
+            g = g + 1;
+        }
+    }
     i = 0;
     değişken j: tam32 = 0;
     iken i <= dizi_al(p.a_cs, m) {
