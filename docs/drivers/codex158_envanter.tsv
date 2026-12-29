@@ -816,9 +816,9 @@ tools/derleme/sayi113.py	18	runtime/kdl_runtime.c	-	    if (d != 0.0 && d >= -99
 tools/derleme/sayi113.py	45	runtime/kdl_runtime.c	-	return *s == '-' && !kisa ? -0.0 : (double)kisa;	return (double)kisa;	1	elle	dışarıda	evet	-
 tools/donusum/uret.py	145	?	aday	return '', bag if op == 'ara' else bag.replace('değişken q = x + 1; y = q', 'y = (x + 1)')	?	?	?	?	?	Üretecin seçtiği dönüşüm kuralı
 tools/donusum/uret.py	147	?	aday	return '', bag if op == 'tip' else bag.replace(': '+t, '')	?	?	?	?	?	Üretecin seçtiği dönüşüm kuralı
-tools/kapi/hedef131.py	360	?	aday	ek.append(kod.replace(\"işlev main()\", f\"işlev deney_{p.stem}()\"))	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
-tools/kapi/hedef131.py	361	?	aday	b.kaynak = b.kaynak.replace(\"işlev main()\", \"işlev kas_os_giris()\")	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
-tools/kapi/hedef131.py	414	?	aday	ana.kaynak = ana.kaynak.replace(\"işlev main()\", f\"işlev {ad_yeni}()\")	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
+tools/kapi/hedef131.py	367	?	aday	ek.append(kod.replace(\"işlev main()\", f\"işlev deney_{p.stem}()\"))	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
+tools/kapi/hedef131.py	368	?	aday	b.kaynak = b.kaynak.replace(\"işlev main()\", \"işlev kas_os_giris()\")	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
+tools/kapi/hedef131.py	421	?	aday	ana.kaynak = ana.kaynak.replace(\"işlev main()\", f\"işlev {ad_yeni}()\")	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
 tools/kapi/kurulum.py	141	README.md	örnek	= 6;	= 3;	1	calistir_kurulum	tam	hayır	-
 tools/kural/denemeler.py	31	?	aday	yield (n,), ['yapı S { a: tam32; } ' + s.replace('X', t)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tools/kural/isaretle.py	121	selfhost/codegen.kem	yapı Ayr	hata_say: tam32;	k95say: tam32; hata_say: tam32;	1	calistir_kural_sabotaj	geniş	evet	-
