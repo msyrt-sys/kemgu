@@ -1,0 +1,110 @@
+"""Depo kökünden çalıştırılır. Yalnız kaynak okur, konuğu başlatmaz."""
+import argparse
+import ast
+import json
+import re
+from pathlib import Path
+import sys
+
+from envanter import ARM, RAMFB, arm, listele
+from kalip import Sinama, oku
+
+TABLO = Path("docs/drivers/codex158_envanter.tsv")
+
+
+def kaynak(p):
+    s = arm() if p.hedef == ARM else "" if p.hedef.startswith("build/") else oku(p.hedef)
+    if p.hedef == "build/kem_os_x86_comb.kem":
+        satir, = re.findall(r"cat (runtime/kem_heap\.kem .*) > \$\(BUILD\)/kem_os_x86_comb.kem", oku("Makefile"))
+        s = "".join(oku(a) for a in satir.split())
+    if p.bolum == "desen":
+        return s
+    if p.bolum == "tahliye":
+        if "küresel değişken kem_tahliye_sayisi" not in s:
+            s += oku("runtime/kem_tahliye.kem")
+    elif p.bolum == "KX_SIS_KAPAT":
+        s, = re.findall(r"eğer num == KX_SIS_KAPAT \{ ([^{}]+) \}", s)
+    elif p.bolum == "DURAK":
+        s = Sinama(p.hedef).sabitler(p.satir)["DURAK"]
+    elif p.bolum == "ramfb":
+        # Üretim çekirdeğine sınamanın eklediği eski masaüstü.
+        dal, govde = oku(RAMFB).split("// --- gövdeler ---\n")
+        betik = Sinama("tests/qemu/ramfb_eski.py")
+        from kalip import deger
+        for _, (a, b) in betik.dongu("eski", "yeni"):
+            eski, yeni = (deger(x, {"dal": dal, "govde": govde}) for x in (a, b))
+            if s.count(eski) != 1 or eski == yeni:
+                raise ValueError(f"ramfb_eski geçişi: {eski!r}")
+            s = s.replace(eski, yeni)
+    elif p.bolum == "liste":
+        tablo, = (x.value for x in Sinama(p.hedef).agac.body if isinstance(x, ast.Assign)
+                  and ast.unparse(x.targets[0]) == "SAYFA")
+        s, = (v.value for k, v in zip(tablo.keys, tablo.values) if k.value == "/liste")
+    elif p.bolum == "nc":
+        bas, *ek = s.split("// --- ")
+        s = dict(x.split("\n", 1) for x in ek)["nc"] + bas
+    elif p.bolum == "LRU":
+        s = s[s.index(" // LRU"):]
+    elif p.bolum == "tanı":
+        s = s[s.index("işlev modul_govde_tanilari_tasi("):]
+    elif p.bolum:
+        i = s.index("işlev " + p.bolum + "(")
+        s = s[i:s.index("\n}", i)]
+    return s
+
+
+def denetle(kaliplar):
+    if not kaliplar:
+        raise ValueError("boş liste")
+    hata = []
+    for p in kaliplar:
+        if p.neden or p.bolum == "hazırlanmış":
+            continue
+        try:
+            if not p.eski or p.adet < 1:
+                raise ValueError("boş kalıp veya geçersiz adet")
+            if p.eski == p.yeni:
+                raise ValueError("aynı metin")
+            adet = len(re.findall(p.eski, kaynak(p), re.M)) if p.bolum == "desen" else kaynak(p).count(p.eski)
+            if adet != p.adet:
+                raise ValueError(f"beklenen {p.adet}, bulunan {adet}")
+        except (OSError, ValueError) as e:
+            hata.append(f"{p.dosya}:{p.satir} → {p.hedef} {p.eski[:80]!r}: {e}")
+    return hata
+
+
+def tablo(kaliplar):
+    from takim import takim
+    def alan(s):
+        return json.dumps(s, ensure_ascii=False)[1:-1]
+
+    satirlar = ["sınama\tsatır\thedef\tbölüm\tkalıp\tyeni\tadet\tkapı\ttakım\tsayıyor\tçözülemedi"]
+    for p in sorted(kaliplar, key=lambda x: (x.dosya, x.satir, x.hedef, x.eski)):
+        satirlar.append("\t".join([p.dosya, str(p.satir), p.hedef, p.bolum or "-",
+                                  alan(p.eski), alan(p.yeni), str(p.adet), p.kapi, takim(p.kapi),
+                                  "evet" if p.sayiyor else "hayır", p.neden or "-"]))
+    return "\n".join(satirlar)+"\n"
+
+
+def ana():
+    komut = argparse.ArgumentParser(description=__doc__)
+    komut.add_argument("--yaz", action="store_true", help="Envanteri güncelle")
+    a = komut.parse_args()
+    kayit = list(listele())
+    hatalar = denetle(kayit)
+    icerik = tablo(kayit)
+    if a.yaz:
+        TABLO.write_text(icerik, encoding="utf-8", newline="")
+    elif oku(TABLO) != icerik:
+        hatalar.append(f"{TABLO} güncel değil. python3 -B tools/sabotaj/denetle.py --yaz")
+    for hata in hatalar:
+        print(hata, file=sys.stderr)
+    nedenler = [p for p in kayit if p.neden]
+    for p in nedenler:
+        print(f"Çözülemedi {p.dosya}:{p.satir} {p.neden}")
+    print(f"Sabotaj158: {len(kayit)} kayıt, {len(nedenler)} çözülemedi, {len(hatalar)} hata")
+    return int(bool(hatalar))
+
+
+if __name__ == "__main__":
+    sys.exit(ana())
