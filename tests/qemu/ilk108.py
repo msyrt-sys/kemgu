@@ -29,14 +29,15 @@ def sonda(w):
             'eğer (denetimler ve h.taban==0)', 'eğer h.taban!=0 {\n        masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));\n        eğer değil masa_arka_ciz',
             'değişken cpu: MasaCpuOlcum=MasaCpuOlcum', 'değişken olcum_alani: tam64=masa_olcum_alani(&m);'), 1):
         kaynak = degis(kaynak, yer, f'an108({i}); '+yer)
-    yer = 'eğer masa_piksel_dikdortgeni(h.istek,bas,adim)!=0 { ver yanlış; }'
+    yer = 'ver masa_piksel_dikdortgeni(istek,bas,en olarak tam64)==0;'
     kaynak = degis(kaynak, yer, '''değişken bas108: tam64=masa_profil_saat();
-            '''+yer+'''
+            değişken sonuc108: tam64=masa_piksel_dikdortgeni(istek,bas,en olarak tam64);
             güvensiz {
                 eğer sis_alan(ilk108,7)==0 {
                     term_sayi_koy(ilk108,8,sis_alan(ilk108,8)+masa_profil_saat()-bas108);
                 }
-            }''')
+            }
+            ver sonuc108==0;''')
     yol = w/'masaustu.kem'
     yol.write_text(kaynak, encoding='utf-8')
     return yol
