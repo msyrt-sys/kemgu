@@ -14,3 +14,17 @@ iki kipte de geçiyor. Mevcut iki indirgeme de geçti. Eski kurucu ile
 kapanışlar (yedişer ad), Dalga 191 örneği ve özdeş vektör dönüşümünü
 karşılaştırdım. 16 programda kabul, tanı ve LLVM çıktısı birebir aynı.
 Yeni korpus örneğinin çıkışı hem tip kapılı hem `--tip-atla` ile 42.
+
+## 2. Skaler karşılaştırma
+
+23.47. `matris.py` doğrudan yeni yerleşikleri üretiyor. C kâhini değişmedi.
+ARM64 -O0 ve -O2 geçti. Kip başına 559 × 100.000 rastgele vektör ve
+uç değerler. x86_64 için iki kipte nesne üretildi. qemu-user yok,
+SSSE3 için `-cpu max` ile ağsız, disksiz sistem konuğunda -O0 geçti
+(169,13 sn, çıkış 85). -O2 koşuyor.
+
+Birer IR kullanımını değiştirerek derlediğim altı kopyayı aynı C kâhini
+çıkış 1 ile reddetti. Yanlış tablo dizini (tablo, tur -256), maskeyi
+sıfırlama (bit2, -4), yanlış sabit şerit (sira_0_2, -16), sıfırla genişletme
+(cevir_0_2_2, -12), daraltmada sıfır girdi (cevir_2_2_0, -16), işaretsiz
+doyurma (cevir_8_2_0, -16). Bozuk ürünler yalnız build altında üretildi.
