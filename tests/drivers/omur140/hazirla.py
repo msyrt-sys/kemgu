@@ -82,7 +82,7 @@ işlev {ad140}140(t: &değişken MasaTerminal,p: tam64) -> tam64 {{
     return yol, ek
 
 
-def zamanla(ir, nesne, arm):
+def zamanla(ir, nesne, arm, *, isinma=0):
     # Yalnız döngü devri. Yeni bölge kurulmadan önce başla, eski bırakılıp
     # sonraki eşik hesaplandığında bitir. İç içe yükseltmeleri ayrıca sayma.
     s = ir.read_text(encoding='utf-8')
@@ -102,6 +102,7 @@ def zamanla(ir, nesne, arm):
     s += f"""
 @adet140 = global i64 0
 @uzun140 = global i64 0
+@ilk140 = global i64 0
 @hz140 = global i64 0
 define internal i64 @an140() alwaysinline {{
   %v = {saat}
@@ -110,11 +111,13 @@ define internal i64 @an140() alwaysinline {{
 define internal void @son140(i64 %bas) alwaysinline {{
   %son = call i64 @an140()
   %sure = sub i64 %son, %bas
-  %eski = load volatile i64, ptr @uzun140
+  %a = load volatile i64, ptr @adet140
+  %ilk = icmp ult i64 %a, {isinma}
+  %yer = select i1 %ilk, ptr @ilk140, ptr @uzun140
+  %eski = load volatile i64, ptr %yer
   %buyuk = icmp ugt i64 %sure, %eski
   %yeni = select i1 %buyuk, i64 %sure, i64 %eski
-  store volatile i64 %yeni, ptr @uzun140
-  %a = load volatile i64, ptr @adet140
+  store volatile i64 %yeni, ptr %yer
   %b = add i64 %a, 1
   store volatile i64 %b, ptr @adet140
   {frekans}
@@ -131,6 +134,16 @@ ASIL = surec_elf.ir_nesne
 def derle(w, arm, ad, adet, adim, tahliye):
     assert int(Path('/proc/meminfo').read_text().split('MemAvailable:')[1].split()[0]) >= 10*1024**2
     kaynak_yol, ek = kaynak(w, ad, adet, adim)
+    if ad == 'dosyalar':
+        # Geçici giriş de üretimin eşiğini kullansın. Yalın karşılaştırmada
+        # çalışma zamanı bağlı olmadığından eşiği ayarlayacak çağrı yoktur.
+        s = kaynak_yol.read_text(encoding='utf-8')
+        once, giris = s.rsplit('işlev kullanici_main(', 1)
+        esik = 'kem_tahliye_esik_ayarla(0);'
+        once = degis(once, esik, '')
+        if tahliye and esik not in giris:
+            giris = giris.replace('{', '{\n    '+esik, 1)
+        kaynak_yol.write_text(once+'işlev kullanici_main('+giris, encoding='utf-8', newline='')
     elf = w/(('t' if tahliye else 'b')+str(ADLAR.index(ad))+'.elf')
     surum = sha256(Path(__file__).read_bytes()).hexdigest()[:16]
     with patch.object(surec_elf, 'TAHLIYELI', {ad} if tahliye else set()), \

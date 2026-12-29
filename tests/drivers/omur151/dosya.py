@@ -24,8 +24,8 @@ def ir_denetle(s):
         print('IR151', ad, 'tahliye OK')
 
 
-def sinir(seri, adet, adim):
-    sonuc = ozet('dosyalar', 'pencere', seri, adet, adim)
+def sinir(seri, adet, adim, panel):
+    sonuc = ozet('dosyalar', 'panel' if panel else 'pencere', seri, adet, adim)
     for ad, deger in sonuc.items():
         if deger != (0, 0, 0):
             raise ValueError(f'Dosyalar {ad} büyüdü {deger}')
@@ -65,7 +65,7 @@ def kos(arm, adet, panel=False):
 
     def izle(ir, nesne, arm):
         irler.append(ir.read_text(encoding='utf-8'))
-        zamanla(ir, nesne, arm)
+        zamanla(ir, nesne, arm, isinma=ISINMA)
 
     def derle(w, arm, ad, adet, adim, tahliye):
         yol = w/'dosyalar.kem'
@@ -87,7 +87,7 @@ def kos(arm, adet, panel=False):
         veriler = olc.kos(Path(tmp).resolve(), arm, ['dosyalar'], adet, adim, 'bugun',
                           argumanlar={'dosyalar': arg}, gozlem=ekran)
     seri, = veriler.values()
-    sinir(seri, adet, adim)
+    sinir(seri, adet, adim, panel)
     ir, = irler
     ir_denetle(ir)
     print('OMUR151 OK', 'panel' if panel else 'pencere', adet)

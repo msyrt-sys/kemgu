@@ -60,6 +60,8 @@ def anlik(w, q, sim, elf, c, pid=None):
                 hz = say(oku, elf['hz140']) if c is None else 1000*c.sayi('kap_tsc_ms')
                 assert hz > 0
                 us = round(say(oku, elf['uzun140'])*1e6/hz, 3)
+                if adet == ISINMA and 'ilk140' in elf:
+                    print('ISINMA_US', round(say(oku, elf['ilk140'])*1e6/hz, 3))
         return canli, -4096*bos, cekirdek, genel, etkin, tepe, adet, us
     finally:
         q.call('cont')
@@ -126,7 +128,7 @@ def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None, *, ar
     return sonuclar
 
 
-def kos(w, arm, adlar, adet, adim, kip, **olcum):
+def kos(w, arm, adlar, adet, adim, kip, *, ek_veri=None, **olcum):
     programlar = []
     for ad in adlar:
         bugun = ad in surec_elf.TAHLIYELI
@@ -136,7 +138,7 @@ def kos(w, arm, adlar, adet, adim, kip, **olcum):
             programlar.append((ad, 'tahliye' if tah else 'yalin', elf))
     dosya = {d.name: d.read_bytes() for _, _, d in programlar}
     dosya['A.BIN'] = VERI
-    veri = {'a.txt': b'ab'}
+    veri = {'a.txt': b'ab', **(ek_veri or {})}
     ag = ('-netdev', 'user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:0-:8080',
           '-device', ('virtio-net-device' if arm else 'e1000')+',netdev=n0') if 'sunucu' in adlar else ('-nic', 'none')
     if arm:

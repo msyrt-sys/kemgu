@@ -7,19 +7,10 @@ kullan drivers::ortak::utf8::{ utf8_coz };
 // Seçilen satır aynı dizin kaydını klavyeden ve fareyle açar.
 yapı GeGirdi { ad: metin; etiket: metin; dizin: mantıksal; kip: tam32; }
 yapı GeDurum { yol: metin; girdiler: Dizi<GeGirdi>; sec: tam32; ust: tam32; ileti: metin; }
-işlev ge_kes(s: metin,bas: tam32,n: tam32) -> metin {
-    güvensiz {
-        değişken p: tam64 = malloc((n olarak tam64)+1) olarak tam64;
-        eğer p == 0 { sis_cik(12); }
-        değişken i: tam32 = 0;
-        iken i < n { sis_bayt_koy(p+(i olarak tam64),metin_bayt(s,bas+i) olarak tam32); i=i+1; }
-        sis_bayt_koy(p+(n olarak tam64),0); ver sis_dize(p);
-    }
-}
 işlev ge_ust(s: metin) -> metin {
     değişken i: tam32 = metin_uzunluk(s)-1;
     iken i > 0 ve metin_bayt(s,i) != 47 { i=i-1; }
-    eğer i < 1 { ver "/"; } ver ge_kes(s,0,i);
+    eğer i < 1 { ver "/"; } ver metin_kes(s,0,i);
 }
 işlev ge_yol(y: metin,ad: metin) -> metin {
     eğer metin_uzunluk(y) == 1 ve metin_bayt(y,0) == 47 { ver metin_birlestir(y,ad); }
@@ -39,7 +30,9 @@ işlev ge_liste(g: &değişken GeDurum,y: metin,p: tam64) -> tam64 {
                 eğer dizi_boyut(xs) >= 512 { sis_kapat(fd); ver -34; }
                 değişken diz: mantıksal = i > bas ve sis_bayt_al(p+i-1) == 47;
                 değişken boy: tam64 = i-bas; eğer diz { boy=boy-1; }
-                değişken ad: metin = ge_kes(sis_dize(p+bas),0,boy olarak tam32);
+                // Dizin kaydı satır sonuyla biter. metin_kes uzunluk okurken kaydı aşmasın.
+                sis_bayt_koy(p+bas+boy,0);
+                değişken ad: metin = metin_kes(sis_dize(p+bas),0,boy olarak tam32);
                 değişken etiket: metin = ad;
                 eğer diz { etiket=metin_birlestir(ad,"/"); }
                 değilse {
@@ -99,7 +92,7 @@ işlev ge_panel_tasiyor(s: metin,gen: tam32) -> mantıksal {
 işlev ge_ad(yol: metin) -> metin {
     değişken i: tam32=metin_uzunluk(yol)-1;
     iken i>=0 ve metin_bayt(yol,i)!=47 { i=i-1; }
-    ver ge_kes(yol,i+1,metin_uzunluk(yol)-i-1);
+    ver metin_kes(yol,i+1,metin_uzunluk(yol)-i-1);
 }
 işlev ge_iki_ciz(g: &değişken GeDurum,diger: &değişken GeDurum,sat: tam32,yari: tam64,sag: mantıksal) {
     sis_ekran_temizle(1056832);
@@ -141,7 +134,10 @@ işlev ge_ac(g: &değişken GeDurum,editor: metin,p: tam64,goruntu: metin) -> ta
             *a=sis_metin_adres("--pencere"); *b=sis_metin_adres(yol); *c=0;
         }
     }
-    değişken pid: tam64 = sis_onplan_baslat(program,p); eğer pid < 0 { ver pid; }
+    değişken pid: tam64 = sis_onplan_baslat(program,p);
+    // Çekirdek argümanları çağrıda kopyaladı. Hata yolunda da metin adresi bırakma.
+    kag_koy(p,0,0); kag_koy(p,1,0);
+    eğer pid < 0 { ver pid; }
     değişken r: tam64 = sis_bekle(pid,p);
     eğer r < 0 { ver r; } eğer sis_alan(p,0) != 0 veya sis_alan(p,1) != 0 { ver -5; }
     değişken sec: tam32 = g.sec; r=ge_liste(g,g.yol,p);
@@ -312,7 +308,8 @@ işlev ge_pencere_kos(g: &değişken GeDurum,p: tam64,editor: metin,goruntu: met
     değişken tik: tam64= -100;
     değişken onay: mantıksal=yanlış;
     değişken onceki_ileti: metin="";
-    iken m.odak>=0 {
+    iken doğru {
+        eğer m.odak<0 { ver 0; }
         eğer sis_olay_bekle(p,3,-1)<0 { ver 4; }
         değişken tur: tam64=sis_alan(p,0);
         değişken ac: mantıksal=yanlış;
@@ -386,12 +383,14 @@ işlev ge_pencere_kos(g: &değişken GeDurum,p: tam64,editor: metin,goruntu: met
     ver 0;
 }
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
+    // Beklemeye dönmeden yenilemenin geçici adlarını ve gliflerini bırak.
+    kem_tahliye_esik_ayarla(0);
     değişken p: tam64 = malloc(16384) olarak tam64;
     eğer p == 0 veya sis_ekran_bilgi(p) < 0 { ver 2; }
     değişken sat: tam32 = sis_alan(p,1) olarak tam32;
     değişken yari: tam64 = sis_alan(p,0)/2;
     eğer sis_calisma_dizini_al(p,4096) < 0 { ver 2; }
-    değişken yol: metin = ge_kes(sis_dize(p),0,metin_uzunluk(sis_dize(p)));
+    değişken yol: metin = metin_kes(sis_dize(p),0,metin_uzunluk(sis_dize(p)));
     değişken pencereli: mantıksal=argc>1 ve kag_esit(sis_argv(argv,1),"--pencere");
     eğer pencereli {
         eğer argc>3 { ver 2; }

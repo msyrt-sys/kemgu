@@ -49,7 +49,8 @@ MASA_YARDIM = Path("boot/masa_yardim.dat")
 KEMGU_ARAC_GIRDI = (KEMGU_LEXER, KEMGU_SURUCU, KEMGU_DENETIM, KEMGU_KESIR_ABI,
                    KEMGU_ONDALIK, Path("selfhost/konak.kem"))
 # Durana dek çalışan hizmetler. Döngülerinin geçici metinleri --tahliye ile bırakılır, yoksa süreç yığını dolar (D-1203).
-TAHLIYELI = {"sunucu"}
+# Dosyalar'ın pencere ve panel döngüleri her dizin değişiminde adları ve glifleri yeniler.
+TAHLIYELI = {"sunucu", "dosyalar"}
 TAHLIYE = Path("runtime/kem_tahliye.kem")
 METIN_ARACLARI = {"wc", "head", "tail", "sort", "uniq", "grep", "diff", "say", "kes", "cevir", "fark", "degistir", "alanla"}
 # Aynı adlar ELF içinde kendi kullanıcı çalışma zamanından çözülebilir.
