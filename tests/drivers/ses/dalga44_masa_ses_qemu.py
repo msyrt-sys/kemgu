@@ -1,6 +1,5 @@
 """Dosyalar WAV seçimini, ses göstergesini ve kalıcı ayarı ölç."""
 
-import gorunum139
 import argparse
 from io import BytesIO
 import math
@@ -10,6 +9,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "qemu"))
+import gorunum139
 from dalga43_masaustu import ACILIS, KOMUT, acilis_konsolu, ayar_dosyasi, baslat
 from dalga43_masaustu import boot, imaj, kapat, piksel_kontrol, tikla, veri_yukle
 from dalga33_pencere_kahin import fare_olayi, git
@@ -32,11 +32,11 @@ def dugme(c, ad):
 def gosterge(c, duzey, sessiz=False, bildirim=True):
     beklenen = []
     for i in range(5):
-        renk = 0x61748C
+        renk = gorunum139.GOSTERGE
         if duzey is None:
             renk = ARKA
         elif sessiz:
-            renk = 0xC58483
+            renk = gorunum139.SES_KAPALI
         elif duzey > i * 20:
             renk = gorunum139.BASARI
         beklenen.append((1190 + i * 2, 791, renk))

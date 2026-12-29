@@ -62,7 +62,7 @@ def deney(w, elf, negatif):
         konum = baslat(c)
         # İkinci güç menüsü satırına başka bir aygıt eklenmesi Sistem Bilgisi'nin ilk sıradaki yerini değiştirmez.
         tikla(c, 1180, 788)
-        y = uygulama_hucre(c, 1120, 720, " Sistem Bilgisi   ", arka=gorunum139.PNC_ODAK, satirlar=2)[0]
+        y = uygulama_hucre(c, *gorunum139.menu_satiri(0, 4 if c.sayi("guc_s3_vektor") else 3, guc=True), "Sistem Bilgisi", on=gorunum139.BEYAZ, arka=gorunum139.SECIM)[0]
         tikla(c, 1160, y + 8)
         uygulama_hucre(c, *gorunum139.yalin(2, baslik=True), "Sistem Bilgisi", arka=gorunum139.PNC_ODAK)
         uygulama_hucre(c, *gorunum139.yalin(2), "CPU KEMGUQEMUCPU")

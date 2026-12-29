@@ -36,7 +36,7 @@ def deney(w, elf, negatif):
             assert b"ACPI_S3 " not in ser.read_bytes()
             assert not c.sayi("guc_s3_vektor")
             tikla(c, 1180, 788)
-            uygulama_hucre(c, 1120, 752, " Yeniden başlat   ", arka=gorunum139.PASIF)
+            uygulama_hucre(c, *gorunum139.menu_satiri(1, 3, guc=True), "Yeniden başlat", on=gorunum139.BEYAZ, arka=gorunum139.BOLME)
             print("DALGA44 S3 yok: güç menüsü yeniden başlatmayı gösteriyor")
             return
         assert b"ACPI_S3 " in ser.read_bytes()
@@ -56,7 +56,7 @@ def deney(w, elf, negatif):
         dy = min(dy, 776-gorunum139.pencere(1280, 800, 2)[4]-(y-8))
         uygulama_hucre(c, x+dx, y+dy, "Dosyalar", arka=gorunum139.ODAK)
         tikla(c, 1180, 788)
-        _, goruntu = uygulama_hucre(c, 1120, 752, " Uyut             ", arka=gorunum139.PASIF)
+        _, goruntu = uygulama_hucre(c, *gorunum139.menu_satiri(2, 4, guc=True), "Uyut", on=gorunum139.BEYAZ, arka=gorunum139.BOLME)
         (w / "ornek.ppm").write_bytes(goruntu.read_bytes())
         ilk = len(q.olaylar)
         seri_ilk = ser.stat().st_size
