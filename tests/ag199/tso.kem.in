@@ -1,0 +1,35 @@
+// Python: 65535-20-20=65495, 6+20+4096+1+2=4125, 65568+2049+130=67747.
+kullan drivers::ag::bayt::{ ag_b8,ag_be16,ag_y16 };
+kullan drivers::ag::ipv4::{ ip4_baslik,ip4_yaz };
+kullan drivers::ag::tcp::{ tcp_yeni,tcp_baslik,tcp_cikar,TCP_BAGLI,TcpBag,TcpBaslik };
+işlev main() -> tam32 {
+    eğer av_tx_sec(65568+2048+128)!=65568 veya av_tx_sec(65568+3)!=65568 veya av_tx_sec(67747)!=67747 { ver 20; }
+    değişken buf: Dizi<dtam8> = bayt_sifir(66000);
+    değişken hdr: Dizi<dtam8> = bayt_sifir(12);
+    değişken p: tam64=ag_dizi_adres(hdr,1);
+    değişken b: TcpBag=tcp_yeni(1,2,10,20,123,bayt_sifir(32),bayt_sifir(65536));
+    b.durum=TCP_BAGLI; b.mss=1460; b.cwnd=65536; b.pencere=65536; b.tx_boy=65536;
+    değişken y: TcpBag=b;
+    eğer tcp_ayrik_tso(&değişken y,buf,34,10,yanlış)!=20 veya y.tx_ucus!=1460 { ver 21; }
+    y=b;
+    eğer tcp_ayrik_tso(&değişken y,buf,34,10,doğru)!=20 veya y.tx_ucus!=65495 { ver 22; }
+    b.pencere=4096;
+    eğer tcp_ayrik_tso(&değişken b,buf,34,10,doğru)!=20 veya b.tx_ucus!=4096 veya b.sonraki!=4219 { ver 23; }
+    ag_y16(buf,12,2048); ip4_yaz(buf,1,2,6,4116,1);
+    av_tx_tso(buf,p,20,4096,1460);
+    eğer ag_be16(buf,50)!=4125 veya (vblk_o16(p) olarak tam32)!=257 veya (vblk_o16(p+2) olarak tam32)!=54 veya
+        (vblk_o16(p+4) olarak tam32)!=1460 veya (vblk_o16(p+6) olarak tam32)!=34 veya (vblk_o16(p+8) olarak tam32)!=16 { ver 24; }
+    eğer av_rx_baslik(buf,p,4150,0) veya av_rx_baslik(buf,p,4150,2) { ver 25; }
+    vblk_y16(p+8,15 olarak dtam16);
+    eğer av_rx_baslik(buf,p,4150,130) { ver 26; }
+    vblk_y16(p+8,16 olarak dtam16);
+    eğer değil av_rx_baslik(buf,p,4150,130) { ver 27; }
+    değişken h: TcpBaslik=tcp_baslik(buf,34,4116,1,2);
+    eğer h.h!=20 veya h.seq!=123 { ver 28; }
+    // Büyük grubun ilk kesiti kayıp. Tek MSS geri çıkar, sıra değişmez.
+    eğer tcp_ayrik_tso(&değişken b,buf,34,b.alarm,doğru)!=0 { ver 29; }
+    eğer tcp_cikar(&değişken b,buf,34,b.alarm)!=1480 veya b.sonraki!=4219 veya b.yeniden!=1 { ver 30; }
+    h=tcp_baslik(buf,34,1480,1,2);
+    eğer h.h!=20 veya h.seq!=123 { ver 31; }
+    ver 0;
+}

@@ -35,3 +35,15 @@ indeks sarması, erken ACK, sıfırlama ve hatalı iade modelden geçti.
 Altı bozma doğru çıkışlarla reddedildi (10, 12, 13, 14, 15, 17).
 ARM imajı, onarım181 ve 196 geçti. Seçili takım C199-001.
 NO_NOTIFY uygulandıktan sonra tek 4 MiB örneği 46,949 ms.
+
+## 4 · Segment boşaltma
+
+01.23. TSO4, sağlama bağımlılıkları, kısmi sağlama, 65495 bayt sınırı,
+tek MSS yeniden iletim ve RX büyük çerçeve. Beş bozma 20, 24, 24, 25, 28.
+QEMU kullanıcı ağı özellikleri sağlamıyor. Gerçek QEMU fallback ve model
+yardımlı yol ayrıldı. 196, 181 ve 186 geçti. İlk 176 çalıştırmasında
+pompa gövdesi çıkarılırken fazladan kapanış ayracı kaldı. Gönderim
+durumunu iki dalın içinde kaydederek modelin kaynak sınırını korudum.
+TCP ortak modülü değiştiğinden seçici 214 hedef ve G6 provası seçiyor.
+Paralel koşum ekine göre seçimi kaydedip yalnız kendi kapılarımı ve
+istenen ortak kontrolleri çalıştırıyorum.

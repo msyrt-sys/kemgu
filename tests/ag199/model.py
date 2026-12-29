@@ -30,6 +30,16 @@ def kos():
         w = Path(d)
         kod = temel(v)+'kullan drivers::ortak::bayt::{ bayt_sifir };\nçıplak işlev vblk_dsb() {}\n'
         kod += Path('tests/ag199/kuyruk.kem.in').read_text(encoding='utf-8')
+        tso = kod[:kod.index('// Python: 256//4')] + kes(kod, 'küresel değişken sifir:', 'işlev iade(')
+        tso += kes(v, 'kullan drivers::ag::bayt::{ ag_saglama };', '// Alma tamponu yalnız TCP')
+        tso += Path('tests/ag199/tso.kem.in').read_text(encoding='utf-8')
+        boz(w, 'tso', tso, [
+            ('ozellik', '(sunulan&2049)==2049', '(sunulan&2048)==2048', 20),
+            ('onek', 't: tam32=6+h+n', 't: tam32=6+h', 24),
+            ('mss', 'vblk_y16(p+4,mss olarak', 'vblk_y16(p+4,(mss-1) olarak', 24),
+            ('izin', 'g!=1 veya (oz&128)==0', 'g!=1', 25),
+            ('kismi', 'ag_y16(b,bas+yer,ag_saglama(b,bas,n-bas,0) olarak tam64)', 'ag_y16(b,bas+yer,0)', 28),
+        ])
         boz(w, 'kuyruk', kod, [
             ('dolu', '>=av_tx_n/4', '>=av_tx_n/4-1', 10),
             ('erken_ack', 'tut>boy', 'tut<boy', 12),
