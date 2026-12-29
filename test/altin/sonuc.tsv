@@ -2120,6 +2120,8 @@ test/check_korpus/tc225_12_yerlesik_kurucu_yolu_red.kem	c383dd14ea338c6b2a181484
 test/check_korpus/tc225_13_sozdizimi.kem	edbc7623509fc68946915081183aad588006d8df1da952670ebb0dcfa6295653	tanı	-	-	["OK"]	-
 test/check_korpus/tc225_14_cift_alici_red.kem	6963672cfb69434f049c77377ccc497b1f12759354d66b0e639eb1ab2ea974c2	tanı	-	-	["T007:7:190","T007:11:34","T007:11:42","T007:11:55","T007:12:32","T007:13:52","T007:13:63","T007:14:34","T007:15:49","T007:15:65","T007:16:72","T007:17:40","T007:18:53","T007:18:61"]	-
 test/check_korpus/tc225_15_cift_alici.kem	c275cc314c021387258858ca07e2bb812b1ec9b06975eab8fa7fec9e48067b78	tanı	-	-	["OK"]	-
+test/check_korpus/tc227_01_basvuru_yuvasi.kem	6cf3db5f7463150a5af3386c41e305fcda1a11f0404b3da8a8a118b799ae2cb0	tanı	-	-	["OK"]	-
+test/check_korpus/tc227_02_basvuru_ayni_yer_red.kem	a7e69fcd015df61462bbdf7bb22d348fab2a93688afad7de227f55ac645f383d	tanı	-	-	["T054:6:24","T054:7:27","T007:9:34","T007:10:36","T007:11:36"]	-
 test/check_korpus/tc22_01_dosya_lineer.kem	5da239d0ae7dfe1fff2f9a42b8b42386a52c1f6af948147f530e1dd73b1a710a	tanı	-	-	["L001:15:15"]	-
 test/check_korpus/tc22_01_g005_lambda_arg.kem	985dc412e6562494c07bc53b3468a1715c4f483ab0cf24af12fde66462004477	tanı	-	-	["G005:20:9"]	-
 test/check_korpus/tc22_02_dosya_cift_kapat.kem	5ad3a0a5af924e45a818e9e0fe12b5bd4172847f03038911a14a88cddba1e968	tanı	-	-	["L002:14:39"]	-
