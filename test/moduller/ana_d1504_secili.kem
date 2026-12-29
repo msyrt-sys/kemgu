@@ -1,0 +1,4 @@
+// [D-1504] Modülden alınan sabit ve işlev, adını taşıdığı yerleşiği örter; iç modülde alınan ad dışarıyı etkilemez.
+kullan d1504_a::{metin_esit, metin_bayt};
+modül q { kullan d1504_a::{metin_uzunluk}; genel işlev f() -> tam32 { ver metin_uzunluk; } }
+işlev main() -> tam32 { değişken f = metin_esit; ver metin_esit(27) + f(3) + metin_bayt(3) + q::f() + metin_uzunluk("abcd"); }

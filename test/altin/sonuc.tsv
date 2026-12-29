@@ -3468,6 +3468,8 @@ test/moduller/ana_d1502_alan.kem	3f5b473f5904786dc9261eed0f47763b22b705c4751963c
 test/moduller/ana_d1502_alan_hata.kem	e8da80a6726a5b3977f0c9135538afdf6a1d5169c713454eef894f1ba81dcf6d	ret	1	-	["T045:3:45","T045:4:62"]	-
 test/moduller/ana_d1503_tip.kem	49200552d657bfca3b35c48593a20cef23aa5850b190ef5478aa1eb25fb21bc8	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1503_a"]}
 test/moduller/ana_d1503_tip_hata.kem	01ad21b8aa03d19100a4dd05d49917074a20f2a7d8cb770585a3f9ef7b71251d	ret	1	-	["T041:6:30","T041:7:31","T041:7:64","T041:8:34","T041:9:19","T041:9:25","T041:10:19"]	-
+test/moduller/ana_d1504_secili.kem	ad3ded14c96de878c4c64863fcfebc7f4e902c7d0f36048c95ac333265a580a5	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1504_a","q"]}
+test/moduller/ana_d1504_secili_hata.kem	d1aec36bd452eb0bbe0911d7e75bdef757e7ef00f70e39045075422f6c1ad93c	ret	1	-	["T006:3:43","T001:3:64"]	-
 test/moduller/ana_d1506_cakisma_hata.kem	71404c02a90bb543c8ff528df0d68f000adffeb0ea7028708e5b64dd842306ac	ret	1	-	["T024:2:1","T024:3:1"]	-
 test/moduller/ana_d1506_disa.kem	d258608821d43098879ea45f0769c1eced5dc16f0a85a5e0b243b0b193b46409	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1506_a"]}
 test/moduller/ana_d1506_disa_hata.kem	4a23832f84ac28ae97fb3d3934f0bb1b21d6593238e4bdb6fb1a33565296562a	ret	1	-	["T002:3:30"]	-
@@ -3683,6 +3685,7 @@ test/moduller/d1501_b.kem	b123fccd1fae330b9a973910fc475e8c7555c91aa32960aae4f2f3
 test/moduller/d1502_a.kem	ce009b95b8ce94cdea5df94c7de995b9bc8c39f496adbbc07f2d098dfdd680b4	modül	-	-	["OK"]	-
 test/moduller/d1503_a.kem	d106151ec18575cbc279c65d7df32b5583b4a63487176fb7b3adcfca2be3892e	modül	-	-	["OK"]	-
 test/moduller/d1503_b.kem	cdfbd9e628bf01fc04d29543832500e7bc7412374a4e6280bdbce9090eed0f09	modül	-	-	["OK"]	-
+test/moduller/d1504_a.kem	5a4a198607c63025d3338c8617393aeab72bec82c9388e8fa02d9e2fd42e6977	modül	-	-	["OK"]	-
 test/moduller/d1506_a.kem	dd8e085c379633f7ea3dd65d3d3c42538b964198853e11aefe5516b27e943331	modül	-	-	["OK"]	-
 test/moduller/d1506_b.kem	5af1ce9d4a1faf4542f9435d02aadd28acd32d4f19c5c4d572ba590a3f06660f	modül	-	-	["OK"]	-
 test/moduller/d1506_c.kem	6893efee142f68d9da39595efba7faf55c669d4f6d3d750b1e2bf2e77bc91dc4	modül	-	-	["OK"]	-

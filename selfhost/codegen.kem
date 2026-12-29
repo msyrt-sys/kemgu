@@ -20894,7 +20894,11 @@ işlev secili_imza_anahtari(p: &değişken Ayr, ad: metin) -> metin {
     iken i >= 0 {
         değişken m: metin = dizi_al(p.si_nok, i);
         değişken k: metin = mangle(m, ad);
-        eğer metin_esit(dizi_al(p.si_kim, i), y) ve (ozel_uye_mi(p, m, ad) == yanlış) ve fn_kayitli_mi(p, k) { ver k; }
+        eğer metin_esit(dizi_al(p.si_kim, i), y) ve (ozel_uye_mi(p, m, ad) == yanlış) {
+            eğer fn_kayitli_mi(p, k) { ver k; }
+            değişken u: tam32 = nu_idx(p, k);   // seçili sabit de yerleşiği örter: `k` adlı işlev yoktur
+            eğer u >= 0 { eğer dizi_al(p.nu_tk, u) == TK_SABIT { ver k; } }
+        }
         i = dizi_al(p.sih_snr, i);
     }
     ver ad;
