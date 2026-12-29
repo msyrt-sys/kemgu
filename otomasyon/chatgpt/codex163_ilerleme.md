@@ -86,3 +86,29 @@ taşınıyor. 15 kopya çifti iki kipte geçti. `make -j1 matris163_tam`
 12 yanlış çift, 1960 beklenen ret. 6176 ek çiftte yeni sapma yok.
 `make -j1 matris163_bozma` 40,44 sn, rc=0, 4/4. Son seçili koşum
 bölüm 9 ile ortak.
+
+## 9 · Kapanış
+
+- `make -j1 uretilenler_yenile` 11,52 sn. 65 türevden yalnız
+  belgeler/KAPI_YUZEY_HARITASI.md güncellendi. Son commit yalnız bu harita.
+- `make -j1 calistir_kapi_kayit calistir_kapi_kapsam calistir_kapi_butcesi calistir_uretilenler calistir_kapi_yuzey calistir_matris163`
+  64,59 sn, rc=0. 970 kayıt, 631/631 çağrı, 65 güncel türev. Kısa kapı
+  19,34 sn. Bütçe alt takımında 58 testin 57'si geçti. ShellCheck
+  kurulu olmadığından test_shellcheck atlandı. Ağdan araç indirilmedi.
+- `make -j1 -f tests/drivers/Makefile.drivers lint` 31,50 sn, rc=0,
+  uyarı yok. Süre sınırı denemesi 10,03 sn'de, 2 GiB ek eşleme
+  denemesi bellek sınırında kesildi. Geçici LLVM çıktısında tek
+  birleşimin IR'si bozulunca bölme iki kipte de yalnız onu buldu.
+- `make -j1 calistir_belge_baglari` rc=2. Tabanın 161 ve 162 belge
+  listelerinde aynı kayıt var. İzin dışındaki bu iki liste değiştirilmedi.
+  Yerel bağlantı denetleyicisiyle belgeler/README.md içindeki 110 bağ ve
+  bulgu belgesindeki 6 bağ ayrıca geçti.
+- Son `make -j1 test_secili TABAN=304d2e1be` 198,91 sn, rc=2. Yalnız
+  calistir_belge_baglari başarısız. QEMU hedefi yerine 3. bölümdeki
+  ortak önkoşul çalıştı. Belge 9/9, kart ve 322 sürücü testi, seçici,
+  kayıt ve matris (14,10 sn) geçti. Tam matrisin üç TSV dosyası bu
+  ağaçta `build/sonuc163-wgvfj3gz/` altında.
+- 10.50 TSİ · Yaklaşık 21 dakika. `git diff --check 304d2e1be`
+  temiz. 16 izinli yol, iki ortak dosyada birer satır. Yalnız yerel
+  commit. Görev dosyası ve derleyici değişmedi. QEMU, tam takım,
+  geniş takım, dayanıklılık, push, PR ve birleştirme yok.
