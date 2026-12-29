@@ -1,0 +1,6 @@
+yapı Kap { f: işlev() -> tam32; }
+işlev main() -> tam32 {
+    değişken k = Kap { f: || 42 };
+    yazdir_tam(k.f());
+    ver 0;
+}

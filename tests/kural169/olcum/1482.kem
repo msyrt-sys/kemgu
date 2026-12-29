@@ -1,0 +1,6 @@
+uygula Dizi<tam32> {
+    işlev oku(&kendin) -> tam32 { ver kendin[0]; }
+    işlev al(&kendin) -> tam32 { değişken f = || kendin.oku(); ver f(); }
+    işlev son(&kendin) -> tam32 { ver 1; }
+}
+işlev main() -> tam32 { değişken d: Dizi<tam32> = [42]; ver d.al(); }

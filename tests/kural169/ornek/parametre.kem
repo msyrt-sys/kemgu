@@ -1,0 +1,15 @@
+işlev koy<T>(verici: işlev(işlev(T) -> tam32) -> tam32, d: Dizi<T>) -> tam32 {
+    ver verici(|x: T| { dizi_ekle(d, x); ver 0; });
+}
+işlev kısa(f: işlev(&tam32) -> tam32) -> tam32 {
+    değişken n = 42;
+    ver f(&n);
+}
+işlev sayı(f: işlev(tam32) -> tam32) -> tam32 { ver f(42); }
+işlev main() -> tam32 {
+    değişken adresler: Dizi<&tam32> = [];
+    değişken sayılar: Dizi<tam32> = [];
+    koy(sayı, sayılar);
+    yazdir_tam(sayılar[0]);
+    ver 0;
+}

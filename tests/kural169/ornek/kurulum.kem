@@ -1,0 +1,10 @@
+özellik P {}
+uygula P için tam64 {}
+yapı Kap<T: P> { x: T; }
+işlev kim<U>(k: U) -> U { ver k; }
+işlev main() -> tam32 {
+    değişken n: tam64 = 42;
+    değişken k = kim(Kap { x: n });
+    yazdir_tam(k.x olarak tam32);
+    ver 0;
+}

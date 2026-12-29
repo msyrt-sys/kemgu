@@ -1,0 +1,10 @@
+özellik P {}
+uygula P için tam64 {}
+özellik Üst<X: P> {}
+yapı S { n: tam32; }
+işlev dene<T: Üst<tam64>>(x: T) -> tam32 { ver 42; }
+işlev main() -> tam32 {
+    değişken d = S { n: 42 };
+    yazdir_tam(d.n);
+    ver 0;
+}

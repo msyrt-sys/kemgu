@@ -1,0 +1,10 @@
+özellik Art { işlev art(&değişken kendin); }
+yapı S { n: tam32; }
+uygula Art için S { işlev art(&değişken kendin) { kendin.n = kendin.n + 1; } }
+işlev yap<T: Art>(x: T) { x.art(); }
+işlev main() -> tam32 {
+    değişken s = S { n: 41 };
+    yap(&değişken s);
+    yazdir_tam(s.n);
+    ver 0;
+}

@@ -1,0 +1,9 @@
+özellik P {}
+uygula P için tam64 {}
+işlev kur<T: P>() -> Dizi<T> { ver []; }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam64> = kur();
+    dizi_ekle(d, 42);
+    yazdir_tam(d[0] olarak tam32);
+    ver 0;
+}

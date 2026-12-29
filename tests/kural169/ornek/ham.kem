@@ -1,0 +1,6 @@
+işlev oku(p: &tam32) -> tam32 { değişken q = p; ver *q; }
+işlev main() -> tam32 {
+    değişken n = 42;
+    yazdir_tam(n);
+    ver 0;
+}

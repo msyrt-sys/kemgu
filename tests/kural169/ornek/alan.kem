@@ -1,0 +1,6 @@
+yapı N { x: tam32; y: tam32; }
+işlev main() -> tam32 {
+    değişken n = N { x: 42, y: 2 };
+    eşleş n { N { x, y } => { yazdir_tam(x); } }
+    ver 0;
+}

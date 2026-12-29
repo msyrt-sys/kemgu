@@ -1,0 +1,13 @@
+# Dalga 169 · H2 ve H8
+
+Taban `d2b48446e`, ölçüm aralığı `6e5d5c0c2..d2b48446e`. Saatler 29.12.2026, İstanbul.
+Her bölümde `python3 -B tools/kapi/kapi_secici.py --taban d2b48446e` ile
+`test_secili` seçimini önce çalıştırmadan sorguladım. Tam takım seçildiğinde
+paralel koşum eki uyarınca yalnız ilgili kapıları doğrudan çağırdım.
+Koşumlar en çok iki make işiyle, QEMU kullanmadan yapıldı.
+
+1. 15.25 · Farkta 81 ayrı karar, TSV'de 101 gözlem. İki codegen ile 159 depo
+   dosyasından başlayıp birleşik retleri ayırdım. 56 küçük örneğin eski yazımı
+   kc125 ile kabul, bu ağaçta ret. İlk L001 denetimi rc=1. D-1427'de iki uç da
+   42 döndü. Seçim `test_tumu`. Taban kapıları `calistir_kitap calistir_chatgpt_kopru lint`
+   rc=0, 78 sn, 129 koşum + 36 ret, kart + 322 test.

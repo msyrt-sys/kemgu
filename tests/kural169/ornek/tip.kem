@@ -1,0 +1,11 @@
+// dosya: ana.kem
+kullan m;
+işlev Giz() -> tam32 { ver 1; }
+işlev main() -> tam32 {
+    değişken k = m::kur();
+    yazdir_tam(k.x);
+    ver 0;
+}
+// dosya: m.kem
+yapı Giz { genel x: tam32; }
+genel işlev kur() -> Giz { ver Giz { x: 42 }; }

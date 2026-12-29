@@ -1,0 +1,5 @@
+modül m { modül n { genel işlev f() -> tam32 { ver 42; } } }
+işlev main() -> tam32 {
+    yazdir_tam(m::n::f());
+    ver 0;
+}

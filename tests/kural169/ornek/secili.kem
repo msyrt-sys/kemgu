@@ -1,0 +1,9 @@
+// dosya: ana.kem
+kullan m;
+dışa işlev f() -> tam32 { ver 42; }
+işlev main() -> tam32 {
+    yazdir_tam(f());
+    ver 0;
+}
+// dosya: m.kem
+genel işlev f() -> tam32 { ver 1; }

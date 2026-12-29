@@ -1,0 +1,6 @@
+uygula<T> Dizi<T> { işlev al(kendin) -> Dizi<T> { ver kendin; } }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [42];
+    yazdir_tam(dizi_boyut(d.al()));
+    ver 0;
+}

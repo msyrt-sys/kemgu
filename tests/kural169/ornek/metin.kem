@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+    değişken n = 42 olarak sabitsüre<tam32>;
+    yazdir_tam(ifşa(n));
+    ver 0;
+}
