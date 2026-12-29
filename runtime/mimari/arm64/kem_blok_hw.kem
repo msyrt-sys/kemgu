@@ -170,13 +170,16 @@ işlev arm_gc_dma_oku(a: tam64,n: tam32) -> Dizi<dtam8> {
     değişken d: Dizi<dtam8> = dizi_olustur(n);
     değişken i: tam32=0;
     iken i<n { dizi_ekle(d,0 olarak dtam8); i=i+1; }
-    // Olayın faz bitini taşıyan üst sözcük önce görülür. Bariyer alt sözcüğün
-    // yüklenmesini üst sözcüğün önüne geçirmez.
+    // CQ girdisinde fazı taşıyan üst sözcüğü alt sözcükten önce gözle.
+    // Veri tamponunda CQ fazı zaten iki kez doğrulandı. Tutarlı DMA'da
+    // ilk yükten önceki tek bariyer bütün veri yüklerini fazdan sonra tutar.
+    değişken cq: mantıksal=n==16 ve a%8==0;
+    eğer değil cq { kem_dma_bariyeri(); }
     eğer a%8==0 ve n%8==0 {
         iken i>0 {
             i=i-8;
             değişken v: tam64=kg_oku64(a+(i olarak tam64));
-            kem_dma_bariyeri();
+            eğer cq ve i==8 { kem_dma_bariyeri(); }
             değişken j: tam32=0;
             iken j<8 { dizi_yaz(d,i+j,(((v>>(j*8))&255) olarak tam32) olarak dtam8); j=j+1; }
         }

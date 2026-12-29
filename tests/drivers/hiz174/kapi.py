@@ -54,3 +54,5 @@ if __name__ == "__main__":
     dene("yoklama", oku(DIZIN / "yoklama.kem"))
     blok()
     fat()
+    dene("dma", kes(oku(ARM / "kem_blok_hw.kem"), "işlev arm_gc_dma_oku", "işlev arm_gc_yurut")
+         + oku(DIZIN / "dma.kem.in"))

@@ -1,0 +1,33 @@
+// Python: 65536//8. İlk yük ve bariyerin sırasını da ölç.
+küresel değişken bariyer: tam32=0;
+küresel değişken yuk: tam32=0;
+küresel değişken ilk: tam32=0;
+çıplak işlev kem_dma_bariyeri() {
+    eğer bariyer==0 { ilk=yuk; }
+    bariyer=bariyer+1;
+}
+çıplak işlev kg_oku64(a: tam64) -> tam64 {
+    yuk=yuk+1;
+    ver (a/8)&255;
+}
+çıplak işlev vblk_o8(a: tam64) -> dtam8 { ver ((a&255) olarak tam32) olarak dtam8; }
+işlev main() -> tam32 {
+    güvensiz {
+        değişken b: Dizi<dtam8> =arm_gc_dma_oku(0,65536);
+        yazdir_tam(bariyer);
+        eğer bariyer!=1 veya ilk!=0 veya yuk!=8192 veya dizi_boyut(b)!=65536 { ver 1; }
+        değişken i: tam32=0;
+        iken i<65536 {
+            değişken v: tam32=0;
+            eğer i%8==0 { v=(i/8)&255; }
+            eğer dizi_al(b,i)!=(v olarak dtam8) { ver 2; }
+            i=i+1;
+        }
+        bariyer=0; yuk=0;
+        b=arm_gc_dma_oku(0,16);
+        eğer bariyer!=1 veya ilk!=1 veya yuk!=2 veya dizi_al(b,8)!=(1 olarak dtam8) { ver 3; }
+        b=arm_gc_dma_oku(1,9);
+        eğer dizi_boyut(b)!=9 veya dizi_al(b,8)!=(9 olarak dtam8) { ver 4; }
+    }
+    ver 0;
+}
