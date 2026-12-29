@@ -9845,6 +9845,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         }
                     } değilse eğer t.tur==MENU_DOSYALAR {
                         eğer tiklandi {
+                            // Tüm pencereyi çizmek büyük ekranda ikinci tıklamayı 40 tik sınırının dışına taşıyor.
+                            değişken secim_farki: mantıksal=h.taban!=0 ve t.geri==0 ve t.kutu.tur==0 ve
+                                p.kimlik==m.odak ve sx>=disk_sutun(&t) ve t.dosya.islem==0 ve değil masa_istem(&t);
+                            eğer secim_farki { belge_hucreleri_al(&değişken h,&t.konsol); }
                             değişken yol: metin=dosya_fare(&değişken t,sx,sy,is);
                             eğer değil t.dosya.cop ve sx>=disk_sutun(&t) ve sy>0 ve sy<t.konsol.satirlar-1 ve t.dosya.islem==0 ve
                                 t.dosya.tik==t.dosya.sec ve t.dosya.sec>=0 ve metin_uzunluk(yol)==0 {
@@ -9854,7 +9858,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                                 }
                             }
                             dosya_ciz(&değişken t);
-                            masa_hasar_pencere(&değişken h,&m,p);
+                            eğer secim_farki ve t.dosya.tik>=0 ve t.kutu.tur==0 {
+                                belge_hucre_farki(&değişken h,&m,&t);
+                            } değilse { masa_hasar_pencere(&değişken h,&m,p); }
                             degisti=doğru;
                             eğer metin_uzunluk(yol)>0 { masa_uygulama_ac(&değişken m,oturumlar,masa_belge_tur(yol),t.cwd,yol,is,erisim); }
                         } değilse eğer teker!=0 {
