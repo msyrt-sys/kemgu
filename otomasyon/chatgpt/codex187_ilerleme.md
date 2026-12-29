@@ -54,3 +54,44 @@ Paralel koşum eki geçerli. Seçicinin ön izlemesi `test_tumu` verdiğinde
   `json_kesirli` çağrı sayısıyla yakalandı. Düz regex ve geniş üs yollarını
   kapatma da eklendi. Son `boz.py` 15/15 kırmızı, ardından
   `calistir_hiz187` 3 sn, atlama yok.
+
+## Kapanış kapıları
+
+Kök hedeflerde `make -j2`, alt kapılarda ayrıca `-f Makefile -f tests/drivers/mk/NN-ad.mk`
+kullanıldı. 187-hiz, 176-hiz, 172-hiz, 178-kapi ve 154-belge parçaları,
+std113 için 113-basarim ve 128-regex birlikte, lint için
+`-f Makefile -f tests/drivers/Makefile.drivers` kullanıldı.
+
+| Kapı | Sonuç |
+|---|---|
+| calistir_hiz187 | 3 sn, 32228 sayı, gerçek vektör ve dönüşüm sayaçları geçti |
+| calistir_hiz175 | 17 modül geçti |
+| calistir_hiz172 | 22 iş, 3 ikili, kırmızı yok |
+| calistir_stdlib_check ve calistir_stdlib_ithal | davranış ve 30/30 içe alma geçti |
+| calistir_std113 ve regex-kahin | 10018 girdi, 10100 sayı ve 6000 desen geçti |
+| calistir_belge_kapisi | 9/9 kaçış ölçüldü |
+| calistir_kapi_kayit ve calistir_kapi178 | 993 kapı, 892 canlı satır, 10 test ve 4 bozma geçti |
+| calistir_kapi_kapsam | 631/631 giriş geçti |
+| calistir_kapi_butcesi | geçti, 58 koşucu testinden yalnız shellcheck kurulum sınaması araç yokluğundan atlandı |
+| calistir_tarif_tasinabilir | 156 dosya geçti |
+| calistir_belge_baglari ve calistir_belge154 | 150 belge, iddia ve bozma sınamaları geçti |
+| calistir_sabotaj158 | 23 birim testi, 846 kayıt, 122 otomatik çözülemeyen, 0 hata |
+| calistir_uretilenler | 65 güncel, denetimde yazma yok |
+| lint | geçti, uyarı veya atlama yok |
+| calistir_chatgpt_kopru | dil kartı ve 322 test geçti |
+
+İlk kayıt ve 178 denetimleri rapor Git'e eklenmeden önce ölü desen
+bildirdi. Rapor eklenince ikisi geçti. İlk türev denetiminde genel
+işlev kayıtları, bunlar içeride tutulduktan sonra da yüzey haritası
+güncel değildi. Son aşamada `python3 -B tools/sabotaj/denetle.py --yaz`
+ve `make -j2 uretilenler_yenile` ile yalnız sabotaj envanteri ve yüzey
+haritası yenilendi. Yeni çözülemeyen aday, geçici kopyadaki dinamik
+metin değişimidir. Uygulamadan önce kalıp adedi doğrulanıyor.
+Sabotaj158 geniş koşum kaydı bulunmadığı uyarısını verdi.
+Tam takım, geniş takım ve dayanıklılık takımı çalıştırılmadı.
+Görev 187'de ayrı bir ek havuz listesi yoktu. Ek sınamada 943820
+sayı karşılaştırması ve son bağlantıların bozmaları koşuldu.
+Kapsam denetimi `git diff --name-only 29288a01d` ile 23 yol, ihlal yok.
+Dört izinli modülün genel bildirim listeleri tabanla aynı.
+
+Bitiş 22.18 TSİ. Toplam yaklaşık 32 dakika. Son köprü tekrarı 75 sn.
