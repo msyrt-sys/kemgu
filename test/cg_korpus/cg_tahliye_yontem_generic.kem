@@ -1,0 +1,45 @@
+// [D-1615] Döngüde `&değişken kendin` yöntemi köke metin yazar; tahliye kökü değişmez sanıp metni bırakıyordu (beklenen 42).
+yapı Kutu<T> { v: T; n: tam32; }
+
+uygula<T> Kutu<T> {
+    işlev koy(&değişken kendin, s: T) -> tam32 {
+        kendin.v = s;
+        kendin.n = kendin.n + 1;
+        ver kendin.n;
+    }
+}
+
+işlev kirlet() -> tam32 {
+    değişken j: tam32 = 0;
+    değişken t: tam32 = 0;
+    iken j < 20000 {
+        değişken z: metin = metin_birlestir("XXXXXXXXXXXXXXXXXXXXXXXXXXXX_", tam_metin((j % 1000) olarak tam64));
+        t = (t + metin_uzunluk(z)) % 1000;
+        j = j + 1;
+    }
+    ver t;
+}
+
+işlev calis() -> metin {
+    değişken u: Kutu<metin> = Kutu { v: "baslangic", n: 0 };
+    değişken i: tam32 = 0;
+    değişken top: tam32 = 0;
+    iken doğru {
+        eğer i >= 20000 { ver u.v; }
+        değişken cop: metin = metin_birlestir("COP_DOLGU_SATIRI_ABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789_", tam_metin((i % 100) olarak tam64));
+        top = (top + metin_uzunluk(cop)) % 1000;
+        eğer i == 6000 {
+            top = (top + u.koy(metin_birlestir("KUTU_GIZLI_METIN_0123456789_", tam_metin(i olarak tam64)))) % 1000;
+        }
+        i = i + 1;
+    }
+    ver u.v;
+}
+
+işlev main() -> tam32 {
+    değişken s: metin = calis();
+    değişken k: tam32 = kirlet();
+    eğer k < 0 { ver 3; }
+    eğer metin_esit(s, "KUTU_GIZLI_METIN_0123456789_6000") == yanlış { ver 3; }
+    ver 42;
+}

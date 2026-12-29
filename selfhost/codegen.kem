@@ -9844,6 +9844,11 @@ işlev bag_deger_tn(p: &değişken Ayr, v: tam32) -> tam32 {
     eğer birim_deger_mi(p, v) { ver tn_basit(p, "tam32"); }
     eğer dizi_al(p.a_cs, v) == 0 { ver t; }
     değişken cb: tam32 = dizi_al(p.a_cb, v);
+    eğer (k == TK_TEKLI) ve metin_baslar(dizi_al(p.a_deg, v), "&") {   // [D-1615] `&(&[2^33])`: tip düğümü yoktu, öğe tam32 okunuyordu
+        t = bag_deger_tn(p, dizi_al(p.cocuk, cb));
+        eğer t >= 0 { ver tn_uret(p, v, "TIP_REFERANS", "", [t]); }
+        ver t;
+    }
     eğer (k == TK_IKILI) ve aritmetik_mi(dizi_al(p.a_deg, v)) {
         t = bag_deger_tn(p, dizi_al(p.cocuk, cb));
         eğer t >= 0 { ver t; }
@@ -12954,6 +12959,12 @@ işlev dizi_yapi_al_emit(p: &değişken Ayr, arr: metin, i: metin, et: metin) ->
 }
 // [D-1034] Dizi işleminin tabanı: `KdlDizi*` başlığı. `&Dizi<T>` her yerde (parametre, yerel, alan, eleman, yük) dizinin YUVA
 // adresidir; başlık yalnız burada yüklenir. Öncesinde yalnız parametre çözülüyordu: `r = &x; r[0]` ve `f(d)` ile iletme bozuktu.
+// [D-1615] Öğe tipi bilinmeden okunmaz: `i32` varsayımı geniş öğede sessiz yanlış değer veriyordu.
+işlev eleman_bilinmiyor(p: &değişken Ayr) -> metin {
+    yazdir_hata("codegen hatasi (desteklenmeyen sekil): dizinin oge tipi bilinmiyor");
+    p.cg_olumcul = 1;
+    ver "i32";
+}
 işlev dizi_tabani(p: &değişken Ayr, n: tam32) -> metin {
     değişken t: tam32 = deger_tn(p, n);
     eğer dizi_al(p.a_tk, n) == TK_DIZI_OLUSTUR { lit_bagla(p, n, t); }   // [D-1150] `için q: [P { v: g }, P { v: 5 }]`: 4 baytlık öğe 8 baytlık gözeye kopyalanıyordu
@@ -14143,7 +14154,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             değişken elem2: metin = p.son_elem2;   // D-438: elemanin elemani
             değişken i3: metin = ifade_uret(p, dizi_al(p.cocuk, cb + 2));
             i3 = indeks_uydur(p, i3, dizi_al(p.cocuk, cb + 2));
-            eğer metin_esit(elem, "") { elem = "i32"; }
+            eğer metin_esit(elem, "") { elem = eleman_bilinmiyor(p); }
             eğer dizi_eleman_yapi_mi(elem) {   // D-342: by-value eleman
                 değişken fr3: metin = dizi_yapi_al_emit(p, d3, i3, elem);
                 p.son_tip = elem; p.son_elem = ""; p.son_ref = "";
@@ -15343,6 +15354,10 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         }
         // bağlamsız: ilk elemanın tip düğümünden (`[f()]`, `[s.alan]`; öncesinde i32 gözeli diziye geniş değer yazılıyordu)
         eğer metin_esit(elem, "") ve (lit_cs > 0) { elem = ll_eleman_tip(p, alici_tn(p, idx)); }
+        eğer metin_esit(elem, "") ve (lit_cs > 0) {   // [D-1615] `&(&[2^33])`: dizinin düğümü yok, ilk öğeninki var
+            değişken e0t: tam32 = bag_deger_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)));
+            eğer e0t >= 0 { elem = ll_tip(p, e0t); }
+        }
         eğer metin_esit(elem, "") { elem = "i32"; }
         // V2-F4.2b (b3): YÖNLENDİRME — confined+skaler dizi → ρ_yerel (ret'te serbest);
         // aksi → rho_ref (ρ_caller). Hem olustur hem ekle AYNI ρ'yu kullanır (tutarlılık).
@@ -15438,7 +15453,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         }
         p.son_tip = ityp;
         i2 = indeks_uydur(p, i2, dizi_al(p.cocuk, cb + 1));
-        eğer metin_esit(elem, "") { elem = "i32"; }
+        eğer metin_esit(elem, "") { elem = eleman_bilinmiyor(p); }
         eğer dizi_eleman_yapi_mi(elem) {
             // D-341/D-342: BY-VALUE okunur (kdl_dizi_al_yapi + load). Skaler
             // `kdl_dizi_al_tam` elemanın yalnız ilk 4 baytını okurdu.
@@ -20201,7 +20216,10 @@ işlev tah_kok_tn(p: &değişken Ayr, d: TahDurum, i: tam32) -> tam32 {
     eğer tn < 0 { ver 0 - 1; }
     değişken k: tam32 = tn;
     eğer dizi_al(p.a_tk, k) == TK_TIP_REFERANS { k = th_cocuk(p, k, 0); }
-    eğer (th_sinif(p, k) < 0) veya (th_destekli(p, d, k, 0) == yanlış) veya th_ikame_var(p, k) { ver 0 - 1; }
+    eğer (th_sinif(p, k) < 0) veya (th_destekli(p, d, k, 0) == yanlış) veya th_ikame_var(p, k) {
+        eğer k != tn { ver tn; }   // [D-1615] başvurunun IR'ı da `ptr`dir: yedek yol yuvanın adresini dizi başlığı sanıyordu
+        ver 0 - 1;
+    }
     ver tn;
 }
 // [D-1590] DEĞİŞMEZ KÖK. Yürüyücüsü olmayan tip (işlev değeri, onu taşıyan yapı, generic yapı) döngü boyunca değişmiyorsa taşınacak bir
@@ -20209,6 +20227,15 @@ işlev tah_kok_tn(p: &değişken Ayr, d: TahDurum, i: tam32) -> tam32 {
 // alınmaz, değiştiren yöntemi çağrılmaz; üyeleri skaler, `metin` (değişmez) ya da işlev değeridir. İşlev değerinin ORTAMI değişebilen
 // bir nesne tutuyor olabilir (yakalanan dizi R'de büyür): yakalamasız işlevde ortam yoktur, bu çalışırken sorulur; ortamı varsa R hiç
 // açılmaz ve döngü bugünkü gibi sürer. Yalnız skaler ve metin yakaladığı burada görülen kapanış sorulmaz.
+// [D-1615] `kref_dfn` yalnız denetleyicide dolar: kod üretiminde hep boştu, yöntemin yazdığı R metni taşınmadan bırakılıyordu.
+// Alıcı düğümden okunur; bulunamayan yöntem değiştiriyor sayılır. (Değer alan `kendin` kopyaya yazar.)
+işlev metot_degistirebilir(p: &değişken Ayr, m: metin) -> mantıksal {
+    eğer metin_uzunluk(m) == 0 { ver doğru; }
+    değişken f: tam32 = fn_dugum_bul(p, m);
+    eğer f < 0 { ver doğru; }
+    eğer dizi_al(p.a_cs, f) < 1 { ver doğru; }
+    ver kref_dg_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, f)));
+}
 işlev kok_degisir(p: &değişken Ayr, n: tam32, ad: metin) -> mantıksal {
     değişken k: tam32 = dizi_al(p.a_tk, n);
     eğer (k == TK_ATAMA) ve (dizi_al(p.a_cs, n) >= 1) {
@@ -20223,7 +20250,7 @@ işlev kok_degisir(p: &değişken Ayr, n: tam32, ad: metin) -> mantıksal {
             eğer r >= 0 {
                 eğer ky_ad_esit(p, r, ad) ve metin_esit(erisim_kapanis_ic(p, c), "") {
                     değişken m: metin = cagri_hedef_coz(p, c);
-                    eğer (metin_uzunluk(m) == 0) veya metot_dref_alici_mi(p, m) { ver doğru; }
+                    eğer metot_degistirebilir(p, m) { ver doğru; }
                 }
             }
         }
@@ -20274,7 +20301,7 @@ işlev kapanis_duz_mi(p: &değişken Ayr, lam: tam32) -> mantıksal {   // yaln�
 }
 işlev tah_degismez_tip(p: &değişken Ayr, tn0: tam32, reg: metin, tir: metin, yol: metin, der: tam32) -> mantıksal {
     değişken tn: tam32 = tn_somut(p, tn0);
-    eğer (tn < 0) veya (der > 8) { ver yanlış; }
+    eğer (tn < 0) veya (der > 8) veya th_ikame_var(p, tn) { ver yanlış; }
     eğer dizi_al(p.a_tk, tn) == TK_TIP_ISLEV {
         dizi_ekle(p.tah_kap, reg); dizi_ekle(p.tah_kap, tir); dizi_ekle(p.tah_kap, yol); dizi_ekle(p.tah_kap, "");
         ver doğru;
@@ -20310,7 +20337,8 @@ işlev tah_degismez_kok(p: &değişken Ayr, i: tam32, dongu: tam32) -> mantıksa
     eğer kok_degisir(p, dongu, ad) { ver yanlış; }
     değişken n0: tam32 = dizi_boyut(p.tah_kap);
     eğer tah_degismez_tip(p, tn, dizi_al(p.cg_areg, i), at, "i32 0", 0) == yanlış { ver yanlış; }
-    eğer (dizi_boyut(p.tah_kap) == n0 + 4) ve metin_esit(at, "{ ptr, ptr }") {
+    // [D-1615] Bildirimdeki kapanış ancak ad işlevin hiçbir yerinde yazılmıyorsa değişkenin değeridir (`f = g;`, `&değişken f`).
+    eğer (dizi_boyut(p.tah_kap) == n0 + 4) ve metin_esit(at, "{ ptr, ptr }") ve (kok_degisir(p, p.kanit_kok, ad) == yanlış) {
         değişken l: tam32 = kok_kapanisi(p, p.kanit_kok, ad);
         eğer l >= 0 { eğer kapanis_duz_mi(p, l) { dizi_yaz(p.tah_kap, n0, ""); } }
     }
