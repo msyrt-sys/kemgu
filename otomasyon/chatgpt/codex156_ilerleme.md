@@ -50,3 +50,28 @@ ile önce hedefler okunur. Yasak hedefi çağıracak test_secili yürütülmez.
   21 ham çiftin tümü saklandı. Yeni kimlikle derleme_olcum rc 0,
   C-SON-SERT 4/4, tohum 0,873 ve 0,873, ölçek 3,83 ve 3,88.
   Önceki başarısız iki deneme üstte tutuldu. Seçim test_tumu.
+- [x] 8 · 08.04–08.06. Hedefin kayıtlı tablosu --kayitli --md
+  çıktısından üretildi. 58 maddede 4 karşılandı, 45 açık, 0 bayat,
+  5 ölçülmüyor, 4 kullanıcı kararı. Dış koşu beyanı yok. Kabul
+  günlüklerinde 12 sabotajın başarı satırı da zorunlu. Son kabul155
+  4,59 sn duvar, 1,25 + 0,41 sn CPU, 18 + 21 test, 12/12 kod bozumu.
+  Tek başına kapı çıktısının kanıt okuyucusundan geçtiği de doğrulandı.
+
+## Kapanış
+
+29 Aralık 2026, yaklaşık 29 dk. Yerel komutlar ve sonuçlar aşağıda.
+Var olan selfhost/konak.kem dosyasına yazmamak için kök make çağrılarında
+`-o selfhost/konak.kem` kullanıldı.
+
+- `make -j2 -f tests/drivers/Makefile.drivers calistir_kabul155` rc 0.
+- `make -j2 calistir_derleme_olcum` son koşu rc 0. İlk iki kırmızı
+  ve sabit kontrolün devre dışı kalması yukarıda açıklandı.
+- `make -j2 calistir_chatgpt_kopru` rc 0, 322 test ve kart.
+- `make -j2 calistir_belge_baglari calistir_kapi_kayit calistir_kapi_kapsam calistir_uretilenler lint`
+  rc 0. 140 belge, 961 kapı ve 94 gerekçeli istisna, 631/631 çağrı,
+  65/65 güncel türev, 0 yenileme. Atlama yok. Lint içindeki yapay
+  sızıntı ve imleç deneylerinde kırmızı beklenen sonuçtur.
+- Dalga tabanı 40901f73. Yalnız izinli 17 yol, son commit yalnız
+  hedef belgesinin tablosu. Seçim test_tumu olduğu için çalıştırılmadı.
+  Tam takım, QEMU, dış ağ, fiziksel makine, push, PR ve birleşme yok.
+  C156 derleyici bulgusu yok.
