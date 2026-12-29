@@ -24,3 +24,11 @@ Her adımda seçiciyi önce çalıştırmadan sorguladım. Tam takımı seçtiğ
    4055 satır eşit, 16 çekirdek birimi ve beş x86 nesnesi derlendi.
    Ortak dal ilerlediği için sonraki seçimlerde görev commit'i
    `0d067e6e4` sabit tutuldu.
+5. `calistir_dongu204` 16,27 sn. 51 komut tavanı, 100000 rastgele
+   eşlik ve 12 rastgele sınır aşımı (tam ileti, SIGABRT, panik öncesi
+   tampon) geçti. ASan+UBSan ile aynı sonuç. Beş ayrı IR bozması
+   yakalandı. Geçici derleyicilerde boşluk dalı ve sayaç işareti
+   ayrı ayrı kaldırıldı, ikisi de kırmızı. İzlenen 5710 kaynakta
+   `--check` ve iki çıplak IR eşit. Konakta 295 dosyada 649 işlev,
+   yalnız 832 boş başlık dalı ve 6 artış işareti. Değişenlerin tümü
+   opt doğrulamasını geçti. Seçici `test_tumu`.
