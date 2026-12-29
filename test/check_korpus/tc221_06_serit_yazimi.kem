@@ -1,0 +1,5 @@
+// [D-1466] `0x4`, `0b100`, `0o4` ve `4` aynı tiptir.
+işlev a(v: vektör<tam32, 0x4>) -> vektör<tam32, 4> { ver v; }
+işlev b(v: vektör<tam32, 0b100>) -> vektör<tam32, 0o4> { ver v; }
+işlev c<T>(v: vektör<T, 1_6>) -> T { ver vektor_topla(v); }
+işlev main() -> tam32 { değişken v: vektör<tam32, 0x10> = vektor_doldur(2); ver c(v) + vektor_topla(b(a(vektor_doldur(1)))); }

@@ -1,0 +1,9 @@
+// [D-1460] `tc221_07`nin geçerli ikizi: tam64 ile dtam64 literali dtam64'tür.
+işlev al(x: dtam64) -> dtam64 { ver x; }
+işlev main() -> tam32 {
+    değişken a = 9223372036854775808 + 2147483648;
+    değişken b = 2147483648 + 9223372036854775808;
+    değişken c = 1 + 9223372036854775808;
+    eğer al(a) == al(b) { ver al(c) olarak tam32; }
+    ver 0;
+}

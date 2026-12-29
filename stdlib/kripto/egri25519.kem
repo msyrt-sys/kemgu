@@ -91,8 +91,8 @@ işlev e25_paket(a: Dizi<sabitsüre<tam64>>) -> Dizi<sabitsüre<dtam8>> {
     }
     değişken b: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
     için x: t {
-        dizi_ekle(b,x olarak sabitsüre<dtam8>);
-        dizi_ekle(b,(x>>8) olarak sabitsüre<dtam8>);
+        dizi_ekle(b,x olarak sabitsüre<dtam32> olarak sabitsüre<dtam8>);
+        dizi_ekle(b,(x>>8) olarak sabitsüre<dtam32> olarak sabitsüre<dtam8>);
     }
     ver b;
 }
@@ -319,7 +319,7 @@ işlev ed_mod_l(x: Dizi<sabitsüre<tam64>>) -> Dizi<sabitsüre<dtam8>> {
     iken i<32 { x[i]=x[i]-c*e25_deger((l[i] olarak tam64)&255); i=i+1; }
     değişken b: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
     i=0;
-    iken i<32 { x[i+1]=x[i+1]+(x[i]>>8); dizi_ekle(b,x[i] olarak sabitsüre<dtam8>); i=i+1; }
+    iken i<32 { x[i+1]=x[i+1]+(x[i]>>8); dizi_ekle(b,x[i] olarak sabitsüre<dtam32> olarak sabitsüre<dtam8>); i=i+1; }
     ver b;
 }
 işlev ed_indir(b: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {

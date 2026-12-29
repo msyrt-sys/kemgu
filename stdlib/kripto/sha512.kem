@@ -92,7 +92,7 @@ genel işlev sha512_ozet(veri: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8
     değişken ozet: Dizi<sabitsüre<dtam8>> =dizi_olustur(64);
     için v: h {
         değişken s: tam32=56;
-        iken s>=0 { dizi_ekle(ozet,(v>>s) olarak sabitsüre<dtam8>); s=s-8; }
+        iken s>=0 { dizi_ekle(ozet,(v>>s) olarak sabitsüre<dtam32> olarak sabitsüre<dtam8>); s=s-8; }
     }
     ver ozet;
 }

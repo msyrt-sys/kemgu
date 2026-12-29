@@ -1,0 +1,17 @@
+// [D-1467] `olarak sabitsüre<T>` iç tipin dönüşüm kuralından geçer: E002 (metin, mantıksal, yapı, dizi, seçimlik, işlev), E004 (64 bitten 8/16).
+yapı K { v: tam32; }
+yapı S { s: sabitsüre<tam32>; }
+işlev f() -> tam32 { ver 1; }
+işlev g(x: tam64, m: sabitsüre<mantıksal>, b: sabitsüre<tam64>, o: seçimlik<tam32>) -> tam32 {
+    değişken a = "abc" olarak sabitsüre<tam32>;
+    değişken c = doğru olarak sabitsüre<tam32>;
+    değişken d = x olarak sabitsüre<tam8>;
+    değişken e = b olarak sabitsüre<dtam16>;
+    değişken h = m olarak sabitsüre<tam32>;
+    değişken i = [1] olarak sabitsüre<tam32>;
+    değişken j = K { v: 1 } olarak sabitsüre<tam32>;
+    değişken k = o olarak sabitsüre<tam32>;
+    değişken l = f olarak sabitsüre<tam32>;
+    değişken n = S { s: "a" olarak sabitsüre<tam32> };
+    ver 0;
+}

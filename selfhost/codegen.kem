@@ -13715,6 +13715,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         // yapılmıyordu: `x: tam64` metoduna `k.koy(0 - 5)` i32 geçiyordu (ölçüldü: generic olmayan metotta da
         // exit 2, C aynı kusurlu; iki tarafta onarıldı).
         değişken g42pt: Dizi<metin> = [];
+        değişken g42pn: Dizi<tam32> = [];   // aynı parametrelerin yazılı tip düğümü
         değişken mkendin: mantıksal = yanlış;
         eğer (metin_uzunluk(mad2) > 0) ve (g42m >= 0) {
             değişken pk0: tam32 = 0;
@@ -13734,7 +13735,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             iken pk < dizi_al(p.a_cs, g42m) {
                 değişken pc: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, g42m) + pk);
                 eğer (dizi_al(p.a_tk, pc) == TK_PARAMETRE) {
-                    eğer pilk { pilk = yanlış; } değilse { dizi_ekle(g42pt, param_tip(p, pc)); }
+                    eğer pilk { pilk = yanlış; } değilse { dizi_ekle(g42pt, param_tip(p, pc)); dizi_ekle(g42pn, son_cocuk(p, pc)); }
                 }
                 pk = pk + 1;
             }
@@ -13810,7 +13811,15 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                     at = "i64";
                 }
                 // [D-1465] dar parametre de bildirilen genişlikte geçer (`f8(-10)` `call @f8(i32 ..)` yayıyordu; `define` i8 bekler).
-                eğer int_ll_mi(pt) ve int_ll_mi(at) ve (metin_esit(pt, at) == yanlış) {
+                // Yalnız yazılı tamsayı tipi: çıkarılamayan T burada i32 görünür (`d.gec(b)`, b: tam64), T'yi aşağıda özelleştirme uyarlar.
+                değişken pt_kesin: mantıksal = (metin_uzunluk(g42) > 0);
+                eğer pt_kesin == yanlış {
+                    değişken pdn: tam32 = 0 - 1;
+                    eğer i - 1 < dizi_boyut(g42pn) { pdn = dizi_al(g42pn, i - 1); }
+                    değilse { değişken pfn: tam32 = fn_dugum_bul(p, fname); eğer pfn >= 0 { pdn = fn_param_tip_dugum(p, pfn, i - 1); } }
+                    eğer pdn >= 0 { pt_kesin = (dizi_al(p.a_tk, pdn) == TK_TIP_BASIT) ve sayisal_mi(dizi_al(p.a_deg, pdn)); }
+                }
+                eğer pt_kesin ve int_ll_mi(pt) ve int_ll_mi(at) ve (metin_esit(pt, at) == yanlış) {
                     p.son_tip = at;
                     av = int_uydur(p, av, pt, ifade_isz(p, dizi_al(p.cocuk, cb + i)));
                     at = pt;

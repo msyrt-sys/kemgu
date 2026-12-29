@@ -90,6 +90,7 @@ DT-TIP-003.09	Vektör dönüşümü yalnız aynı tipe izin verir.	ret	DT-TIP-00
 DT-TIP-003.10	Ham adres yalnız güvensiz blokta NUL sonlu metne dönüşür.	ret	-	0e5f087302b80a3117d2ea3eae8c1381752de0e8e85fb02a0928aec92bab5058
 DT-TIP-003.11	Kesirli sayılarda tekli `-` işareti çevirir; `-0.0` eksi sıfırdır.	çalışma sonucu	-	22444dc5bb14487e6abe6c29d3e1dae9886c866735fe010918df3d925775f184
 DT-TIP-003.12	NaN karşılaştırmalarında yalnız eşitsizlik doğrudur.	çalışma sonucu	-	74b5b36f0489dc4e43d1d7954ec5d790a3eaabc2e60204318485f6abafc5e8de
+DT-TIP-003.13	Gizli tipe dönüşüm iç tiplerin dönüşüm kuralına uyar.	ret	DT-TIP-003#5	96b2a43f710beff1819a75a95173ddad873fb1bc30eba7d6b856dd7ae6ffb4e6
 DT-TIP-004.01	Yapı adı tipi belirler.	kabul	DT-TIP-004#1	e25698e99abb9de2697e21c61d9d4baf286019c2c959fac9b3190b4248a72334
 DT-TIP-004.02	Alan seçimi noktayla yapılır.	kabul	DT-TIP-004#1	5280f8d7d505df0fae9278e915cb3d5b2bfe86ed784ab2bb350afcd1aee1af3c
 DT-TIP-004.03	Yapı deseninde tüm alanlar sayılır.	ret	-	271a9ec8a41526c8ad7bcdc3c02a2afd9ba3f2a5b272d1c50a17182216e52112

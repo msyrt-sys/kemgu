@@ -1,0 +1,21 @@
+// [D-1463] `*T` indisi ve öğe sayısı dar işaretsiz tipte sıfırla genişler: `i: dtam8 = 200` -56 sayılıyordu.
+yapı K { v: tam32; u: tam32; }
+işlev bak(n: tam32, iyi: mantıksal) { eğer iyi == yanlış { yazdir_tam(n); } }
+işlev main() -> tam32 {
+    değişken say: dtam8 = 200;
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken az: *tam32 = bölge_al(y, say);
+    değişken p: *tam32 = bölge_al(y, 512);
+    değişken kp: *K = bölge_al(y, 512);
+    değişken i: dtam8 = 200; değişken j: dtam16 = 200; değişken k: tam8 = -56; değişken m: dtam32 = 200;
+    güvensiz {
+        az[199] = 5; bak(1, az[199] == 5);
+        değişken q: *tam32 = (&p[100]) olarak *tam32;
+        p[44] = 9; q[i] = 41; bak(2, p[300] == 41); bak(3, p[44] == 9); bak(4, q[i] == 41); bak(5, q[j] == 41); bak(6, q[m] == 41); bak(7, q[k] == 9);
+        değişken r: *tam32 = (&q[i]) olarak *tam32; *r = 42; bak(8, p[300] == 42);
+        değişken kq: *K = (&kp[100]) olarak *K;
+        kp[44].u = 3; kq[i].u = 40; bak(9, kp[300].u == 40); bak(10, kp[44].u == 3); bak(11, kq[j].u == 40); bak(12, kq[k].u == 3);
+    }
+    geri_al(y);
+    ver 0;
+}

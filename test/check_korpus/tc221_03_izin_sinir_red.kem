@@ -1,0 +1,9 @@
+// [D-1468] 16 bite sığmayan izin ve kaynak CP004'tür: eksi, 2^63 ve üstü, `sabit` üzerinden.
+sabit EKSI: tam64 = -1;
+sabit UST: dtam64 = 0xFFFF_FFFF_FFFF_FFFF;
+işlev a() { değişken y: yetki<Bellek> = yetki_olustur(3, 0xFFFF_FFFF_FFFF_FFFF); geri_al(y); }
+işlev b() { değişken y: yetki<Bellek> = yetki_olustur(3, -1); geri_al(y); }
+işlev c() { değişken y: yetki<Bellek> = yetki_olustur(3, EKSI); geri_al(y); }
+işlev d() { değişken y: yetki<Bellek> = yetki_olustur(3, UST); geri_al(y); }
+işlev e() { değişken y: yetki<Bellek> = yetki_olustur(3, 3); değişken z = delege(y, 0x8000_0000_0000_0001); geri_al(z); geri_al(y); }
+işlev f() { değişken y: yetki<Bellek> = yetki_olustur(3, 3); değişken z = delege(y, -1); geri_al(z); geri_al(y); }
