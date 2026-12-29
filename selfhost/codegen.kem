@@ -11627,21 +11627,34 @@ işlev br_to(p: &değişken Ayr, L: metin) -> tam32 {
 işlev saf_ad_mi(p: &değişken Ayr, ad: metin, ic: mantıksal) -> mantıksal {
     değişken d: tam32 = 0 - 1;
     değişken ek: metin = p.kps_yol;
-    değişken em: metin = p.mod_onek;
     eğer dizi_boyut(p.g_sabit_ad) > 0 {   // üretim
         eğer ic == yanlış { eğer metin_uzunluk(cg_var_bul(p, ad)) > 0 { ver doğru; } }
         değişken si: tam32 = sabit_coz(p, ad);
         eğer si < 0 { ver doğru; }
-        d = dizi_al(p.g_sabit_deger, si);
-        p.mod_onek = dizi_al(p.g_sabit_mo, si);
+        ver saf_deger_mi(p, dizi_al(p.g_sabit_deger, si), dizi_al(p.g_sabit_mo, si));
     } değilse {
         d = sabit_dugumu_ust(p, ad);
         eğer (d >= 0) ve (ic == yanlış) { eğer yerel_var_mi(p, ad) { ver doğru; } }
         eğer d < 0 { ver (ic ve yerel_var_mi(p, ad)) == yanlış; }   // `alinan_sabit` yerele bakar: aranamayan ad saf sayılmaz
         değişken i: tam32 = nu_gorunen(p, ad);
-        eğer i >= 0 { p.kps_yol = saran_modul(dizi_al(p.nu_ad, i)); }
-        d = son_cocuk(p, d);
+        eğer i >= 0 { ek = saran_modul(dizi_al(p.nu_ad, i)); }
     }
+    ver saf_deger_mi(p, son_cocuk(p, d), ek);
+}
+işlev saf_yol_mi(p: &değişken Ayr, n: tam32) -> mantıksal {   // `m::K`; sabitten başkası (varyant, işlev) saf sayılmaz
+    değişken i: tam32 = 0;
+    eğer dizi_boyut(p.g_sabit_ad) > 0 {
+        i = sabit_yol_ara(p, n);
+        ver (i >= 0) ve saf_deger_mi(p, dizi_al(p.g_sabit_deger, i), dizi_al(p.g_sabit_mo, i));
+    }
+    i = nu_idx(p, yol_imza_anahtari(p, n));
+    eğer i < 0 { ver yanlış; }
+    ver (dizi_al(p.nu_tk, i) == TK_SABIT) ve saf_deger_mi(p, son_cocuk(p, dizi_al(p.nu_dn, i)), saran_modul(dizi_al(p.nu_ad, i)));
+}
+işlev saf_deger_mi(p: &değişken Ayr, d: tam32, modul: metin) -> mantıksal {   // `modul`: sabitin bildirildiği modül
+    değişken ek: metin = p.kps_yol;
+    değişken em: metin = p.mod_onek;
+    eğer dizi_boyut(p.g_sabit_ad) > 0 { p.mod_onek = modul; } değilse { p.kps_yol = modul; }
     değişken o: tam32 = bel_al(&değişken p.saf_bel, d, 0);
     eğer o < 0 {
         bel_koy(&değişken p.saf_bel, d, 0, 1);   // döngüde (E012) kendine dönen ad
@@ -11658,6 +11671,7 @@ işlev saf_ad_mi(p: &değişken Ayr, ad: metin, ic: mantıksal) -> mantıksal {
 işlev saf_ifade_mi(p: &değişken Ayr, n: tam32) -> mantıksal {
     değişken k: tam32 = dizi_al(p.a_tk, n);
     eğer k == TK_TANIMLAYICI { ver saf_ad_mi(p, dizi_al(p.a_deg, n), p.saf_ic); }
+    eğer k == TK_YOL { ver saf_yol_mi(p, n); }
     eğer k == TK_BOS { ver metin_esit(dizi_al(p.a_deg, n), "saf"); }   // başka dosyanın sabiti: `capraz_sabit_kopyala` sordu
     eğer (k == TK_TAM) veya (k == TK_MANTIKSAL) veya (k == TK_KARAKTER) veya (k == TK_KESIRLI) { ver doğru; }
     değişken cb: tam32 = dizi_al(p.a_cb, n);

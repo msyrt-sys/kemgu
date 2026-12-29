@@ -3486,9 +3486,10 @@ test/moduller/ana_d1423_modul_ad_hata.kem	6ee5875dc8ef5a9ea5b5dd728977a8d63bfa9e
 test/moduller/ana_d1423_modul_hata.kem	611a2fd56041365fb0a4c4abc5706652ad22d68a5e9d12bcd67a07cd777e2ce2	ret	1	-	["T024:3:1"]	-
 test/moduller/ana_d1423_modul_iki_hata.kem	24e6f1825d86612e4003bbfd5a39ca52f461dbe2eee3fbe0f561ffb0cc887516	ret	1	-	["T024:3:1"]	-
 test/moduller/ana_d1423_modul_ters_hata.kem	5ad2108eff16d86e21e97076619e553da4744a9cf33cd58e0b7f7bb54a340ffe	ret	1	-	["T024:3:1"]	-
-test/moduller/ana_d1522_gizli_hata.kem	93c0a004ecafffef795a5a7703455f80aac152c4970d637a03ad15942aa5dda8	bariyer	-	-	-	"ret"
-test/moduller/ana_d1522_gizli_hata.kem	=	ret	1	-	["CT001:3:87"]	-
-test/moduller/ana_d1522_sabit.kem	7ce87a089a372f803eb15beb569b987b08cd1fb23b086bdaf9c6be38552e1393	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1522_m","tam64"]}
+test/moduller/ana_d1522_gizli_hata.kem	d3e59b598c5ac3487693e39df76b91d282b8614a2b633bbc2d7ecdf20e3227eb	bariyer	-	-	-	"ret"
+test/moduller/ana_d1522_gizli_hata.kem	=	ret	1	-	["CT001:4:87","CT001:6:87"]	-
+test/moduller/ana_d1522_sabit.kem	e84d69482c33fd7f378579ab949b4c8806d82dd11c02301bc3fe530437c8ed4b	bariyer	-	-	-	{"arm_lfence":0,"csdb":3,"lfence":3}
+test/moduller/ana_d1522_sabit.kem	=	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1522_m","tam64"]}
 test/moduller/ana_d3_c001_alias.kem	6bab1504da0f8683a517cad6d6b5b7194fa957e6f65fd78a823859511a290b7c	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_alias_ayri.kem	5785bfb0c5dd78d7614400807552c453ca93c989254708651e76eeb1f94b0e8f	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_nitelikli.kem	498fee0fe87edc108dd01564221191734b135183bfb80c4fbce1b3fa8cfe9691	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
