@@ -226,11 +226,7 @@ genel işlev maks_tam(xs: Dizi<tam32>) -> seçimlik<tam32> {
 // Say — predicate'i karşılayan eleman sayısı.
 genel işlev say_tam(xs: Dizi<tam32>, pred: işlev(tam32) -> mantıksal) -> tam32 {
     değişken n: tam32 = 0;
-    değişken boy = dizi_boyut(xs);
-    değişken i = 0;
-    iken i < boy {
-        değişken x = xs[i];
-        i = i + 1;
+    için x: xs {
         eğer pred(x) { n = n + 1; }
     }
     ver n;
