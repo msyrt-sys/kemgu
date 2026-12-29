@@ -2105,8 +2105,8 @@ test/check_korpus/tc224_16_basvuru_sayi_red.kem	faf2bd0655647490669c2cb410fefce6
 test/check_korpus/tc224_17_basvuru_alici_red.kem	f84cc25f95974f9f3b033323a4f40599da79a4c467a95df7b4fc93503194e766	tanı	-	-	["T022:6:20","T022:7:34","T022:8:32","T022:9:32","T022:10:25","T022:11:31","G006:12:112","G001:13:20","T022:13:20"]	-
 test/check_korpus/tc224_18_basvuru_eksik_tip_red.kem	bd31166c0c96884dda6555bf467232138f3d55c521aa6936c313e4788aeaac02	tanı	-	-	["T014:5:20","T014:6:20","T014:7:20","T014:8:20","T014:9:20","T014:10:13"]	-
 test/check_korpus/tc224_19_basvuru_belli_tip.kem	954ef194e875a56e0165052dafacf4a35dec501f08024adf5c305d4f63874e36	tanı	-	-	["OK"]	-
-test/check_korpus/tc225_01_kapanis_kopya_red.kem	524dcdd2fff671ba70ab5d35090b3295a1e457deba305284af31b770776c2b5d	tanı	-	-	["T022:4:54","T022:5:64","T022:6:65","T022:7:57","T022:8:57","T022:9:59","T022:10:57","T022:11:77","T022:12:78","T022:13:65","T022:14:44","T022:15:72","T022:16:55"]	-
-test/check_korpus/tc225_02_kapanis_kopya.kem	33e14b5b7fa7e8ba9931063ba33c49483a802087df26ee9ee10068589327fcfe	tanı	-	-	["OK"]	-
+test/check_korpus/tc225_01_kapanis_kopya_red.kem	cfe98436b828d42e754a6aacccb04dea4ac30fe9438dacb74fd5687ed26b188e	tanı	-	-	["T022:4:54","T022:5:64","T022:6:65","T022:7:57","T022:8:57","T022:9:59","T022:10:57","T022:11:77","T022:12:78","T022:13:65","T022:14:44","T022:15:72","T022:16:55"]	-
+test/check_korpus/tc225_02_kapanis_kopya.kem	faddf64267e94641184bfcce675ef3f34135494e7b7ae039d1354ae7f13091d9	tanı	-	-	["OK"]	-
 test/check_korpus/tc225_03_sayi_esles_red.kem	fec40ed965ff57237ab56954a35984d90a6426a18d687745f12a01efe9816029	tanı	-	-	["M001:2:31","M001:3:22","M001:4:23","M001:5:22","M001:6:22","M001:7:41","M001:8:14","M001:9:31","M001:10:33","M001:11:44"]	-
 test/check_korpus/tc225_04_sayi_esles.kem	e188a4a30a55570b2f13a25dd313e99386417ec41a211308e62deb4c13f24095	tanı	-	-	["OK"]	-
 test/check_korpus/tc225_05_desen_sabit_red.kem	d893f36cfeb745f92f533ce247a03539183441f7f15c2d31adfe7ece15e130c4	tanı	-	-	["T024:4:43","T024:5:61","T024:6:61","T024:9:53","T024:10:53"]	-
