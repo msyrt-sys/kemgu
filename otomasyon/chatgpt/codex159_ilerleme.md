@@ -56,3 +56,15 @@ yalnız bölüm kapıları koşuldu.
    | --- | ---: | --- |
    | ARM64 | 10090282 | b07dbc44f8f670b4e1ac4b71623d30c849bad272dec497a834a17f2d3aff131f |
    | x86_64 | 2181455 | 702c53e40eebc75cb62463363beecfdd5709aa4b0232c81a8930cf3e273d5d6a |
+
+7. `python3 -B -X utf8 tests/ilkgun159/boz.py` (25 sn) · Her bozma
+   geçici bir kopyada tohumla derlenip clang ile bağlandı. Her sınama
+   beklenen yerden 1 döndü. Kopyalar ve ikililer silindi. Seçici tam
+   takımı seçti.
+
+   | Bozma | Yakalandığı yer |
+   | --- | --- |
+   | `fn` satırını sil | 33, “Burada bir tanım bekleniyor” |
+   | `değil a` yerine `ve a` öner | 1, “Örneğin 've a' yazın” |
+   | Tüketici yayınını kapat | `FAIL: test_iz_kayit` |
+   | Her açık belgeyi incele | `FAIL: test_iz_yuk` |
