@@ -961,6 +961,29 @@ işlev ks_yaz(pay: tam64, us: tam32, uyum: mantıksal) -> metin {
 // eklemek elde üretebiliyorsa veya kalıntı sıfır görünüyorsa tam yola dön.
 yapı KsUst { ust: tam64; orta: tam64; kayma: tam32; }
 
+// python3 -B tests/hiz195/kuvvet.py · 2 veya 5'in 128'in katı
+// kuvvetlerinin ilk 36 rakamı. Kırpma aşağı, bağıl hata < 10^-35.
+yapı KsKuvvet { a: tam64; b: tam64; c: tam64; d: tam64; kayma: tam32; }
+
+işlev ks_kuvvet(grup: tam32) -> KsKuvvet {
+    eğer grup == 1 { ver KsKuvvet { a: 431768211, b: 463374607, c: 920938463, d: 340282366, kayma: 3 }; }
+    eğer grup == 2 { ver KsKuvvet { a: 8687907, b: 423570985, c: 237316195, d: 115792089, kayma: 42 }; }
+    eğer grup == 3 { ver KsKuvvet { a: 1436138, b: 122790401, c: 963944792, d: 394020061, kayma: 80 }; }
+    eğer grup == 4 { ver KsKuvvet { a: 982058461, b: 995740249, c: 299425970, d: 134078079, kayma: 119 }; }
+    eğer grup == 5 { ver KsKuvvet { a: 570029132, b: 864117160, c: 762219521, d: 456244061, kayma: 157 }; }
+    eğer grup == 6 { ver KsKuvvet { a: 846250255, b: 514897948, c: 230070893, d: 155251809, kayma: 196 }; }
+    eğer grup == 7 { ver KsKuvvet { a: 916516606, b: 352339784, c: 135665246, d: 528294531, kayma: 234 }; }
+    eğer grup == -1 { ver KsKuvvet { a: 305561419, b: 992184134, c: 705571876, d: 293873587, kayma: 54 }; }
+    eğer grup == -2 { ver KsKuvvet { a: 280039957, b: 538635186, c: 509444462, d: 863616855, kayma: 143 }; }
+    eğer grup == -3 { ver KsKuvvet { a: 583054354, b: 327402455, c: 731564922, d: 253794183, kayma: 233 }; }
+    eğer grup == -4 { ver KsKuvvet { a: 546293383, b: 329096531, c: 120020674, d: 745834073, kayma: 322 }; }
+    eğer grup == -5 { ver KsKuvvet { a: 714112083, b: 975269310, c: 900840303, d: 219180934, kayma: 412 }; }
+    eğer grup == -6 { ver KsKuvvet { a: 336885250, b: 822703650, c: 959713330, d: 644114876, kayma: 501 }; }
+    eğer grup == -7 { ver KsKuvvet { a: 602884245, b: 755640255, c: 786683953, d: 189288349, kayma: 591 }; }
+    eğer grup == -8 { ver KsKuvvet { a: 333101016, b: 772558179, c: 626800345, d: 556268464, kayma: 680 }; }
+    ver KsKuvvet { a: 1, b: 0, c: 0, d: 0, kayma: 0 };
+}
+
 işlev ks_ust(m: tam64, e: tam32) -> KsUst {
     değişken a = m % 1000000000;
     değişken b = m / 1000000000;
@@ -977,6 +1000,31 @@ işlev ks_ust(m: tam64, e: tam32) -> KsUst {
         taban = 5;
         adim = 12;
         k = 244140625;
+    }
+    eğer kalan >= 128 {
+        // İki gözeli m ile dört gözeli önekin çarpımı. Ara toplam
+        // 2 × 10^18'i aşmaz. Altıncı göze varsa en alttakini at.
+        değişken t = ks_kuvvet(e / 128);
+        değişken p = a * t.a;
+        değişken q = a * t.b + b * t.a + p / 1000000000;
+        değişken r = a * t.c + b * t.b + q / 1000000000;
+        değişken s = a * t.d + b * t.c + r / 1000000000;
+        f = b * t.d + s / 1000000000;
+        kayma = t.kayma;
+        eğer f >= 1000000000 {
+            a = q % 1000000000;
+            b = r % 1000000000;
+            c = s % 1000000000;
+            d = f % 1000000000;
+            f = f / 1000000000;
+            kayma = kayma + 9;
+        } değilse {
+            a = p % 1000000000;
+            b = q % 1000000000;
+            c = r % 1000000000;
+            d = s % 1000000000;
+        }
+        kalan = kalan % 128;
     }
     iken kalan > 0 {
         eğer kalan < adim {
