@@ -17,3 +17,19 @@ calistir_takim182:
 	+$(MAKE) -f Makefile $@
 endif
 endif
+
+# Yalnız sürücü alt yapımı. Donanım kâhini bağımsızdır, tüm masaüstü
+# deneylerinin bitmesini beklemez. Alt yapımın iş sunucusunu koru.
+ifneq ($(filter tests/drivers/Makefile.drivers,$(MAKEFILE_LIST)),)
+ifndef D182_SERI_DAHIL
+D182_SERI_DAHIL := 1
+.PHONY: seri182_aygit
+calistir_seri_qmp: calistir_surum143 calistir_masa141 calistir_masa139 seri182_aygit
+seri182_aygit:
+	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+		$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_seri_qmp; \
+	else \
+		echo 'ATLANDI (QEMU veya OVMF yok): calistir_seri_qmp'; \
+	fi
+endif
+endif
