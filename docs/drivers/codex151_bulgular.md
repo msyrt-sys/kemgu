@@ -67,3 +67,34 @@ Başlangıçtan sonra süresiz girdi, süre veya bağlantı bekleyebilen son kul
 Saat'in p alanı, Yılan'ın olay ve çizim alanı, Kelime Avı'nın olay tamponu ve daha'nın dosya ile arama tamponları sabit tahsislerdir. Yılan'da rekor metninin adresi yalnız sis_yaz çağrısında kullanılır. Dizi ve metinler türleriyle döngüye girer. HTTP yanıt başlığı için Dalga 140'ın adres denetimi korunur. Yeni tahliye ayarı yalnız ilgili kullanıcı sürecine aittir.
 
 `olay.py` ile karma deneyde süre sayacı eklenmez. Bu günlüklerde görünen sıfır devir ve süre alanları ölçülmemiştir. HTTP deneyinde ise aynı yerel bağlantıdan 256+1.000 GET sonunda ARM64'te 2.010 ve x86_64'te 2.288 devir ölçüldü. İki mimaride de altı bellek sütunu ısınmadan sonra değişmedi. Isınmayı içeren en uzun HTTP devri ARM64'te 37,392 µs ve x86_64'te 11.687,533 µs idi. 8 ms kabul sınırı Dosyalar için tanımlandı.
+
+## C · Tekrarlama ve karşı deneyler
+
+Kökten, aynı anda tek QEMU ile çalıştırılır. Kısa hedef Dalga 140 üzerinden ARM takımına, uzun hedef `dalga41-uzun` üzerinden dayanıklılık takımına bağlıdır. Geri alma deneyi bağımsızdır.
+
+```sh
+make -j1 -f tests/drivers/Makefile.drivers calistir_omur151
+make -j1 -f tests/drivers/Makefile.drivers calistir_omur151_uzun
+make -j1 -f tests/drivers/Makefile.drivers omur151_boz
+```
+
+Kısa hedef 256 ısınma ve 256 ölçüm turu, uzun hedef Dosyalar'da 256 ısınma ve 6.000 ölçüm turu kullanır. Örnek aralıkları sırasıyla 64 ve 300 turdur. Dosyalar'da her ölçüm turu bir tahliye gerektirir. IR denetimi, zamanlayıcı eklenmeden önce pencere ve panel gövdelerinde birer tahliye başlangıcı ve eşik hesabı arar. Zamanlayıcının ilk 256 devri ayrı sayılır. Her yürütmede iki döngünün de IR'si ve o çalıştırmada seçilen döngünün gerçek devir sayısı kontrol edilir.
+
+`omur151_boz` çalışma ağacına dokunmadan her girişimi temiz kullanıcı kaynağından kurar. Derleme hatası, konukta zaman aşımı veya beklenmeyen bir çıkış başarı sayılmaz. Bayrak deneyinde eşik yordamının tanımı geçici kaynakta kalır ki bağlama tamamlanabilsin. Panelin koşullu döngüye çevrilmesi, tabanda zaten güvenli olan ikinci döngüyü de kâhinin izlediğini sınar. Değişen dört uygulamanın tahliye bayrağını ve eşik ayarını birlikte geri alan ilk ayrı denemede Saat ve Yılan yığını 65.584'er B, Kelime Avı ve daha çerçeve kullanımı 8.192 ve 16.384 B arttı.
+
+| ARM64 geçici kopyasında değişen tek koşul | Gözlenen hata |
+|---|---|
+| Kayıt başına ayrı tahsis | Canlı +15.040 B |
+| Tampondan ödünç ad | İkinci dizin ilk adı bozdu, KOPYA151 |
+| Sonlandırıcı yok | Altıncı bayt sıfır değildi, SON151 |
+| Argüman yuvaları silinmiyor | Başlatma hatasından sonra ADRES151 |
+| Dosyalar eski eşikte | Canlı +196.752 B |
+| Pencere dış koşullu | Canlı +131.168 B |
+| Panel dış koşullu | Canlı +65.584 B |
+| Dosyalar tahliyesiz | Canlı +131.168 B |
+| Saat eski eşikte | Canlı +65.584 B |
+| Kelime Avı eski eşikte | Çerçeveler +8.192 B |
+| Yılan eski eşikte | Canlı +65.584 B |
+| daha eski eşikte | Çerçeveler +16.384 B |
+| sunucu eski eşikte | Canlı eğim +77,5084 B/iş |
+| web_ciz kendi geçici bölgesini kullanmıyor | Canlı +1.246.096 B |
