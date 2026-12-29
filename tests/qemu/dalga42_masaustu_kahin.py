@@ -558,7 +558,10 @@ def tus_vur(c, ad, *degistiriciler):
         tus_bekle(c, k, False)
 
 
-def uygulama_hucre(c, x, y, metin, *, on=0xe6eef5, arka=0x17283b, satirlar=1, olcek=1, sure=15):
+from gorunum139 import ON, IC as IC_RENK
+
+
+def uygulama_hucre(c, x, y, metin, *, on=ON, arka=IC_RENK, satirlar=1, olcek=1, sure=15):
     gen = len(metin) * 8
     font = font_yukle()
     pikseller = [arka] * (gen * 16)

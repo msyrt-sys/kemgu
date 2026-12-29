@@ -18,7 +18,7 @@ from dalga43_masaustu import (ACILIS, CEKIRDEK, acilis_konsolu, ayar_kos, baslat
                               uygulama_hucre as hucre, veri_yukle)
 from surec_kahin import SurecConsole
 
-ODAK, ALT = 0x2a6099, 0x223249
+from gorunum139 import ODAK, ALT
 TR = 'ğüşıöçİ'
 KAYNAK = bytes(range(256))*7
 PNG, _, BOZUK = duvar_ornekleri()

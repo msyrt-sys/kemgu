@@ -19,3 +19,12 @@ def eslesme(c, x, y, gen, boy, rgb, ad, satir=1):
                 return j, hedef.hex()
         return None
     return bekle(f'{ad} ({x},{y})', oku, sure=12, surec=c.p)
+
+
+def istem(c, metin, x=104, y=128):
+    """Komut satırının ilk iki hücresinden sonra üst ayraç glifleri de örter."""
+    from gorunum139 import IC, CIZGI
+    from kosucu.masa120 import ciz
+    rgb = bytearray(ciz('> '+metin, IC))
+    rgb[48:48+24*len(metin)] = CIZGI.to_bytes(3, 'big')*(8*len(metin))
+    return eslesme(c, x, y, 16+8*len(metin), 16, rgb, '> '+metin)
