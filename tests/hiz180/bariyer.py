@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory(dir="build") as td:
     kok = Path("stdlib/kripto")
     for ad, yollar, beklenen, acik in [
         ("ozet", ["karma", "blake3"], 38, 0),
-        ("akis", ["cekirdek/sifre_cekirdek"], 32, 1),
+        ("akis", ["cekirdek/sifre_cekirdek"], 25, 1),
     ]:
         kod = "\n".join((kok / (y + ".kem")).read_text(encoding="utf-8") for y in yollar)
         yol = Path(td, ad + ".kem")

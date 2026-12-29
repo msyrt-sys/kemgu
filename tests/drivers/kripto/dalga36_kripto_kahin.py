@@ -362,9 +362,9 @@ def yap(w, derleyici, siki, sabotaj, grup, yeni, egri, uzun, mimari, rastgele=Fa
             assert cekirdek.count('0x61707865') == 1
             cekirdek = cekirdek.replace('0x61707865', '0x61707864')
         if poly_sabotaj:
-            once = '=(h[0] olarak sabitsüre<dtam64>)+(a[4]>>26)*sabitsüre_olustur(5 olarak dtam64)'
+            once = 'h0 = (h0 & POLY_44) + (h2 >> 42) * 5;'
             assert cekirdek.count(once)==1
-            cekirdek = cekirdek.replace(once, once.replace('(5 olarak', '(4 olarak'))
+            cekirdek = cekirdek.replace(once, once.replace('* 5;', '* 4;'))
         (w / 'sifre_cekirdek.kem').write_text(cekirdek, encoding='utf-8')
         bag = 'kullan stdlib::kripto::cekirdek::sifre_cekirdek;'
         assert sifre.count(bag) == 1
