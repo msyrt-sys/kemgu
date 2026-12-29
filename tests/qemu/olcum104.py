@@ -1,4 +1,5 @@
 """Seri Enter → canlı PID → ilk başlık. İki süre de konak saatinden okunur."""
+import gorunum139 as gor
 from pathlib import Path
 import shutil
 import sys
@@ -31,7 +32,7 @@ def olc(c, gonder, canli, bos, kapat):
         gonder(b'\r')
         bekle('Yayımlanmış süreç', canli, aralik=.001, surec=c.p)
         pid = monotonic_ns()
-        hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+        hucre(c, *gor.baslik(), 'Terminal 1', arka=ODAK)
         pencere = monotonic_ns()
         adet = once-bos()
         assert adet > 0, adet
