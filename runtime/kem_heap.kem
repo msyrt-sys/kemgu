@@ -281,11 +281,29 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
 // inttoptr byte-loop → clang -O2 loop-idiom'a YAKALANMAZ (self-recurse yok,
 // disasm-doğrulandı). clang struct-kopya/zero + K2 dizi bunları çağırır.
 // ============================================================================
+// Sekiz baytlık gövde: iki adres 8'e göre aynı kalanı veriyorsa baş baytlarla hizalanır, sonra sözcük sözcük gider. Kalanlar
+// farklıysa bayt bayt kalır: MMU kapalı ARM64'te hizasız erişim istisnadır, bu yüzden hizasız sözcük HİÇ okunmaz ve yazılmaz.
 çıplak işlev memcpy(d: *tam8, s: *tam8, n: tam64) -> *tam8 {
+    değişken da: tam64 = d olarak tam64;
+    değişken sa: tam64 = s olarak tam64;
     değişken i: tam64 = 0;
+    eğer (n >= 16) ve (((da ^ sa) & 7) == 0) {
+        iken ((da + i) & 7) != 0 {
+            değişken bs: *tam8 = (sa + i) olarak *tam8;
+            değişken bd: *tam8 = (da + i) olarak *tam8;
+            *bd = *bs;
+            i = i + 1;
+        }
+        iken i + 8 <= n {
+            değişken ws: *tam64 = (sa + i) olarak *tam64;
+            değişken wd: *tam64 = (da + i) olarak *tam64;
+            *wd = *ws;
+            i = i + 8;
+        }
+    }
     iken i < n {
-        değişken sp: *tam8 = ((s olarak tam64) + i) olarak *tam8;
-        değişken dp: *tam8 = ((d olarak tam64) + i) olarak *tam8;
+        değişken sp: *tam8 = (sa + i) olarak *tam8;
+        değişken dp: *tam8 = (da + i) olarak *tam8;
         *dp = *sp;
         i = i + 1;
     }
@@ -296,7 +314,22 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
     değişken da: tam64 = d olarak tam64;
     değişken sa: tam64 = s olarak tam64;
     değişken i: tam64 = 0;
+    değişken es: mantıksal = (n >= 16) ve (((da ^ sa) & 7) == 0);   // eş hizalı çakışmada uzaklık 8'in katıdır: sözcük okuması ezilmez
     eğer (da olarak dtam64) <= (sa olarak dtam64) {   // `memcpy` çağrılmaz: LLVM o ada çakışmazlık varsayımı ekler
+        eğer es {
+            iken ((da + i) & 7) != 0 {
+                değişken bs: *tam8 = (sa + i) olarak *tam8;
+                değişken bd: *tam8 = (da + i) olarak *tam8;
+                *bd = *bs;
+                i = i + 1;
+            }
+            iken i + 8 <= n {
+                değişken ws: *tam64 = (sa + i) olarak *tam64;
+                değişken wd: *tam64 = (da + i) olarak *tam64;
+                *wd = *ws;
+                i = i + 8;
+            }
+        }
         iken i < n {
             değişken ks: *tam8 = (sa + i) olarak *tam8;
             değişken kd: *tam8 = (da + i) olarak *tam8;
@@ -305,20 +338,49 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
         }
         ver d;
     }
-    i = n - 1;
-    iken i >= 0 {
+    i = n;   // sondan başa: [i, n) kopyalandı
+    eğer es {
+        iken ((da + i) & 7) != 0 {
+            i = i - 1;
+            değişken gs: *tam8 = (sa + i) olarak *tam8;
+            değişken gd: *tam8 = (da + i) olarak *tam8;
+            *gd = *gs;
+        }
+        iken i >= 8 {
+            i = i - 8;
+            değişken ys: *tam64 = (sa + i) olarak *tam64;
+            değişken yd: *tam64 = (da + i) olarak *tam64;
+            *yd = *ys;
+        }
+    }
+    iken i > 0 {
+        i = i - 1;
         değişken sp: *tam8 = (sa + i) olarak *tam8;
         değişken dp: *tam8 = (da + i) olarak *tam8;
         *dp = *sp;
-        i = i - 1;
     }
     ver d;
 }
 çıplak işlev memset(d: *tam8, c: tam32, n: tam64) -> *tam8 {
     değişken cb: tam8 = c olarak tam8;             // düşük bayt
+    değişken da: tam64 = d olarak tam64;
     değişken i: tam64 = 0;
+    eğer n >= 16 {
+        değişken w: tam64 = (c olarak tam64) & 255;
+        w = w | (w << 8); w = w | (w << 16); w = w | (w << 32);
+        iken ((da + i) & 7) != 0 {
+            değişken bd: *tam8 = (da + i) olarak *tam8;
+            *bd = cb;
+            i = i + 1;
+        }
+        iken i + 8 <= n {
+            değişken wd: *tam64 = (da + i) olarak *tam64;
+            *wd = w;
+            i = i + 8;
+        }
+    }
     iken i < n {
-        değişken dp: *tam8 = ((d olarak tam64) + i) olarak *tam8;
+        değişken dp: *tam8 = (da + i) olarak *tam8;
         *dp = cb;
         i = i + 1;
     }
