@@ -107,14 +107,33 @@ genel işlev mat_birim(n: tam32) -> Dizi<tam32> {
 
 // --- Eleman-bazlı işlemler (biçimden bağımsız — aynı uzunluk yeter) ---
 
+// Boyu doğrulanmış çıktı. Vektör yazımı yalnız geçerli öğelere yapılır.
+işlev mat_tampon(n: tam32) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n { dizi_ekle(d, 0); i = i + 1; }
+    ver d;
+}
+
 // Toplam — a + b, eleman bazlı. Boyları farklıysa panik (eskiden b'nin fazlası atlanıyordu).
 genel işlev mat_topla(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
     değişken n: tam32 = mat_eleman_sayisi(a);
     eğer mat_eleman_sayisi(b) != n { panikle("PANIK: matris boylari farkli (mat_topla)"); }
-    değişken sonuc: Dizi<tam32> = dizi_olustur(n);
-    değişken i: tam32 = 0;
+    değişken sonuc = mat_tampon(n);
+    değişken i = 0;
+    // Aynı işaretli iki girdinin toplamı işaret değiştirdiyse taşmıştır.
+    iken i <= n - 16 {
+        değişken x: vektör<tam32, 16> = vektor_yukle(a, i);
+        değişken y: vektör<tam32, 16> = vektor_yukle(b, i);
+        değişken z = x + y;
+        eğer vektor_min((x ^ z) & (y ^ z)) < 0 {
+            panikle("PANIK: sonuc donus tipine sigmiyor (mat_topla)");
+        }
+        vektor_sakla(sonuc, i, z);
+        i = i + 16;
+    }
     iken i < n {
-        dizi_ekle(sonuc, tam32_sigdir((a[i] olarak tam64) + (b[i] olarak tam64), "PANIK: sonuc donus tipine sigmiyor (mat_topla)"));
+        sonuc[i] = tam32_sigdir((a[i] olarak tam64) + (b[i] olarak tam64), "PANIK: sonuc donus tipine sigmiyor (mat_topla)");
         i = i + 1;
     }
     ver sonuc;
@@ -122,9 +141,26 @@ genel işlev mat_topla(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
 
 // Skaler çarpım — k * m, eleman bazlı.
 genel işlev mat_skaler_carp(m: Dizi<tam32>, k: tam32) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(dizi_boyut(m));
-    için x: m {
-        dizi_ekle(sonuc, tam32_sigdir((k olarak tam64) * (x olarak tam64), "PANIK: sonuc donus tipine sigmiyor (mat_skaler_carp)"));
+    değişken n = dizi_boyut(m);
+    değişken sonuc = mat_tampon(n);
+    değişken i = 0;
+    değişken çarpan: vektör<tam32, 16> = vektor_doldur(k);
+    değişken alt: vektör<tam32, 16> = vektor_doldur(0);
+    değişken üst = alt;
+    iken i <= n - 16 {
+        değişken x: vektör<tam32, 16> = vektor_yukle(m, i);
+        alt = vektor_sec(vektor_kucuk(x, alt), x, alt);
+        üst = vektor_sec(vektor_buyuk(x, üst), x, üst);
+        vektor_sakla(sonuc, i, x * çarpan);
+        i = i + 16;
+    }
+    // Sabit çarpanla uç değerlerin ikisi de sığıyorsa ara değerler sığar.
+    değişken ileti = "PANIK: sonuc donus tipine sigmiyor (mat_skaler_carp)";
+    tam32_sigdir((k olarak tam64) * (vektor_min(alt) olarak tam64), ileti);
+    tam32_sigdir((k olarak tam64) * (vektor_max(üst) olarak tam64), ileti);
+    iken i < n {
+        sonuc[i] = tam32_sigdir((k olarak tam64) * (m[i] olarak tam64), ileti);
+        i = i + 1;
     }
     ver sonuc;
 }
@@ -359,12 +395,48 @@ genel işlev mat_carp(a: Dizi<tam32>, b: Dizi<tam32>,
 // Devrik (transpoze) — satir x sutun -> sutun x satir yeni matris. Boyutlar diziye uymuyorsa panik.
 genel işlev mat_transpoze(m: Dizi<tam32>, satir: tam32, sutun: tam32) -> Dizi<tam32> {
     mat_bicim(m, satir, sutun, "PANIK: matris boyutu diziye uymuyor (mat_transpoze)");
-    değişken sonuc: Dizi<tam32> = dizi_olustur(dizi_boyut(m));
-    değişken j: tam32 = 0;
-    iken j < sutun {
-        değişken i: tam32 = 0;
+    // Tek satır veya sütunda düz sıra değişmez.
+    eğer satir == 1 veya sutun == 1 {
+        değişken düz: Dizi<tam32> = dizi_olustur(dizi_boyut(m));
+        için x: m { dizi_ekle(düz, x); }
+        ver düz;
+    }
+    değişken sonuc = mat_tampon(dizi_boyut(m));
+    eğer satir == 0 { ver sonuc; }
+    değişken j = 0;
+    // Dört satırı tek blokta sütunlara çevir. Tam olmayan kenarlar
+    // yalnızca gerçek öğeler üzerinden kopyalanır.
+    iken j <= sutun - 4 {
+        değişken i = 0;
+        iken i <= satir - 4 {
+            değişken k = i * sutun + j;
+            değişken a: vektör<tam32, 4> = vektor_yukle(m, k);
+            değişken b: vektör<tam32, 4> = vektor_yukle(m, k + sutun);
+            değişken c: vektör<tam32, 4> = vektor_yukle(m, k + 2 * sutun);
+            değişken d: vektör<tam32, 4> = vektor_yukle(m, k + 3 * sutun);
+            değişken blok = vektor_birlestir(vektor_birlestir(a, b), vektor_birlestir(c, d));
+            değişken t = vektor_karistir(blok, 0,4,8,12, 1,5,9,13, 2,6,10,14, 3,7,11,15);
+            değişken p = j * satir + i;
+            vektor_sakla(sonuc, p, vektor_alt(vektor_alt(t)));
+            vektor_sakla(sonuc, p + satir, vektor_ust(vektor_alt(t)));
+            vektor_sakla(sonuc, p + 2 * satir, vektor_alt(vektor_ust(t)));
+            vektor_sakla(sonuc, p + 3 * satir, vektor_ust(vektor_ust(t)));
+            i = i + 4;
+        }
         iken i < satir {
-            dizi_ekle(sonuc, m[i * sutun + j]);
+            değişken k = j;
+            iken k < j + 4 {
+                sonuc[k * satir + i] = m[i * sutun + k];
+                k = k + 1;
+            }
+            i = i + 1;
+        }
+        j = j + 4;
+    }
+    iken j < sutun {
+        değişken i = 0;
+        iken i < satir {
+            sonuc[j * satir + i] = m[i * sutun + j];
             i = i + 1;
         }
         j = j + 1;

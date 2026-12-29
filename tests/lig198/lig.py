@@ -102,7 +102,7 @@ def baslik(isler, eski):
     return '\n'.join(kod) + '\nstatic Satir isler[]={\n' + ',\n'.join(satir) + '\n};\n'
 
 
-def kur(d, grup, isler, eski=False, say=False, boz=None):
+def kur(d, grup, isler, eski=False, say=False, boz=None, baslik_ek=""):
     ek = [KOK/'olcu.c', '-I'+str(d), '-I'+str(KOK)]
     if grup == 'ag':
         ek.extend(['-DAG', '-pthread'])
@@ -110,7 +110,7 @@ def kur(d, grup, isler, eski=False, say=False, boz=None):
         ek.append('-DDOSYA')
     if grup in ('uyum','cekirdek','sifre'):
         ek.extend(['-DUYUM', '-l:libsodium.so.23', '-l:libcrypto.so.3'])
-    yaz(d/'isler.h', baslik(isler, eski))
+    yaz(d/'isler.h', baslik_ek + baslik(isler, eski))
     if eski:
         if grup == 'sifre':
             yaz(d/'sifre_cekirdek.kem', kaynak(uyum.CEK, True))

@@ -126,12 +126,18 @@ genel işlev yer_degistir(s: metin, hedef: metin, yeni: metin) -> metin {
 // Tekrarla — metni n kez yan yana ver.
 genel işlev tekrarla(s: metin, n: tam32) -> metin {
     eğer n <= 0 { ver ""; }
+    eğer n == 1 { ver birlestir("", s); }
     // Blokları ikiye katla. Kopyalanan toplam bayt çıktı boyuyla orantılıdır.
+    // İlk dolu bloğu kopyalamadan kullan.
     değişken r: metin = "";
+    değişken ilk = doğru;
     değişken blok: metin = s;
     değişken kalan: tam32 = n;
     iken kalan > 0 {
-        eğer kalan % 2 == 1 { r = birlestir(r, blok); }
+        eğer kalan % 2 == 1 {
+            eğer ilk { r = blok; ilk = yanlış; }
+            değilse { r = birlestir(r, blok); }
+        }
         kalan = kalan / 2;
         eğer kalan > 0 { blok = birlestir(blok, blok); }
     }
@@ -195,6 +201,25 @@ genel işlev yansit(s: metin) -> metin {
 // Bayt konumlarıyla bölme, birleştirme ve arama
 // =============================================================================
 
+işlev metin_ilk_aday(d: Dizi<tam8>, p: Dizi<tam8>) -> tam32 {
+    // Her şerit bir başlangıçtır. İki ucu tutmayan aday kesin elenir.
+    // İlk aday bloktan itibaren KMP, yoğun ve örtüşen girdide de doğrusal.
+    değişken baş = 0;
+    değişken m = dizi_boyut(p);
+    değişken sınır = dizi_boyut(d) - m;
+    eğer sınır >= 15 {
+        değişken a: vektör<tam8, 16> = vektor_doldur(p[0]);
+        değişken b: vektör<tam8, 16> = vektor_doldur(p[m - 1]);
+        iken baş <= sınır - 15 {
+            değişken x: vektör<tam8, 16> = vektor_yukle(d, baş);
+            değişken y: vektör<tam8, 16> = vektor_yukle(d, baş + m - 1);
+            eğer vektor_veya_azalt(vektor_esit(x, a) & vektor_esit(y, b)) { ver baş; }
+            baş = baş + 16;
+        }
+    }
+    ver baş;
+}
+
 // Knuth–Morris–Pratt. Eşleşme bozulunca yeniden denenebilecek en uzun
 // öz öneke dön. Her iki taramada da kaynak işaretçisi geri gitmez.
 işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: mantıksal) -> Dizi<tam32> {
@@ -202,6 +227,8 @@ işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: m
     değişken m = metin_uzunluk(alt);
     eğer m == 0 veya m > dizi_boyut(d) { ver yerler; }
     değişken p = metin_baytlari(alt);
+    değişken baş = metin_ilk_aday(d, p);
+    eğer baş > dizi_boyut(d) - m { ver yerler; }
     değişken önek: Dizi<tam32> = dizi_olustur(m);
     dizi_ekle(önek, 0);
     değişken j = 0;
@@ -213,7 +240,7 @@ işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: m
         i = i + 1;
     }
     j = 0;
-    i = 0;
+    i = baş;
     iken i < dizi_boyut(d) {
         iken j > 0 ve d[i] != p[j] { j = önek[j - 1]; }
         eğer d[i] == p[j] { j = j + 1; }
@@ -227,11 +254,29 @@ işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: m
     ver yerler;
 }
 
+// Önce baytları böl. Geniş mantıksal maskeyi bölmek ARM64'te
+// şeritlerin tek tek genişletilmesine neden oluyor.
+işlev metin_aday(blok: vektör<tam8, 64>, hedef: vektör<tam8, 16>) -> mantıksal {
+    değişken sol = vektor_alt(blok);
+    değişken sağ = vektor_ust(blok);
+    değişken x = vektor_esit(vektor_alt(sol), hedef) | vektor_esit(vektor_ust(sol), hedef);
+    değişken y = vektor_esit(vektor_alt(sağ), hedef) | vektor_esit(vektor_ust(sağ), hedef);
+    ver vektor_veya_azalt(x | y);
+}
+
 // İlk aday grubun veya kuyruğun başı. Eşleşmeyen grupta
 // şerit ayıklama yok. Çok sık ayraçta aynı alanı yeniden tarama.
 işlev metin_atla(d: Dizi<tam8>, bas: tam32, b: tam8) -> tam32 {
     değişken i = bas;
     değişken n = dizi_boyut(d);
+    // Kısa önekte geniş yük kurmak ve adayı yeniden taramak pahalı.
+    değişken hedef: vektör<tam8, 16> = vektor_doldur(b);
+    değişken tara = n - bas >= 512;
+    iken tara ve i <= n - 64 {
+        değişken blok: vektör<tam8, 64> = vektor_yukle(d, i);
+        eğer metin_aday(blok, hedef) { tara = yanlış; }
+        değilse { i = i + 64; }
+    }
     değişken aranan: vektör<tam8, 16> = vektor_doldur(b);
     iken i <= n - 16 {
         değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
@@ -451,6 +496,20 @@ genel işlev bul_tum(s: metin, alt: metin) -> Dizi<tam32> {
 genel işlev degistir_ilk(s: metin, hedef: metin, yeni: metin) -> metin {
     değişken M: tam32 = metin_uzunluk(hedef);
     eğer M == 0 { ver s; }
+    // Aynı genişlikte bir baytı özel kopyada değiştir.
+    eğer M == 1 ve metin_uzunluk(yeni) == 1 {
+        değişken d = metin_baytlari(s);
+        değişken h = metin_bayt(hedef, 0);
+        değişken i = metin_atla(d, 0, h);
+        iken i < dizi_boyut(d) {
+            eğer d[i] == h {
+                d[i] = metin_bayt(yeni, 0);
+                ver metin_baytlardan(d, 0, dizi_boyut(d));
+            }
+            i = i + 1;
+        }
+        ver s;
+    }
     eşleş indeks(s, hedef) {
         değer(i) => {
             değişken L: tam32 = metin_uzunluk(s);
@@ -587,6 +646,13 @@ genel işlev son_indeks(s: metin, alt: metin) -> seçimlik<tam32> {
         değişken aranan = metin_bayt(alt, 0);
         değişken d = metin_baytlari(s);
         değişken i = dizi_boyut(d);
+        değişken hedef: vektör<tam8, 16> = vektor_doldur(aranan);
+        değişken tara = i >= 512;
+        iken tara ve i >= 64 {
+            değişken blok: vektör<tam8, 64> = vektor_yukle(d, i - 64);
+            eğer metin_aday(blok, hedef) { tara = yanlış; }
+            değilse { i = i - 64; }
+        }
         değişken h: vektör<tam8, 16> = vektor_doldur(aranan);
         değişken ara = doğru;
         iken i >= 16 ve ara {
@@ -703,7 +769,19 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
     değişken d: Dizi<tam32> = dizi_olustur(L);
     değişken bayt = metin_baytlari(s);
     değişken i: tam32 = 0;
-    değişken dene = 0;
+    // ASCII önekini tek sayılı döngüde genişlet.
+    değişken sınır = 0;
+    değişken tara = L >= 512;
+    iken tara ve sınır <= L - 64 {
+        değişken blok: vektör<tam8, 64> = vektor_yukle(bayt, sınır);
+        eğer vektor_min(blok) >= 0 { sınır = sınır + 64; }
+        değilse { tara = yanlış; }
+    }
+    iken i < sınır {
+        dizi_ekle(d, bayt[i] olarak tam32);
+        i = i + 1;
+    }
+    değişken dene = i;
     iken i < L {
         // İşaretli baytların tümü pozitifse bu 16 bayt tek başına
         // geçerli ASCII'dir. Karma grupta eski kod noktası kuralları geçerli.

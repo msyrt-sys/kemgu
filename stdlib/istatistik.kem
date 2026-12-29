@@ -97,6 +97,29 @@ genel işlev ist_medyan(xs: Dizi<tam32>) -> seçimlik<tam32> {
 genel işlev ist_en_sik(xs: Dizi<tam32>) -> seçimlik<tam32> {
     değişken n = dizi_boyut(xs);
     eğer n == 0 { ver hiç; }
+    // Dar değer aralığında sıralamadan say. Eşit sıklıkta ilk
+    // görüleni seçmek için ikinci geçiş özgün sıradadır.
+    değişken alt = xs[0];
+    değişken üst = alt;
+    için x: xs {
+        eğer x < alt { alt = x; }
+        eğer x > üst { üst = x; }
+    }
+    değişken fark = (üst olarak tam64) - (alt olarak tam64);
+    eğer fark < (n olarak tam64) ve fark < 65536 {
+        değişken boy = (fark olarak tam32) + 1;
+        değişken sayılar: Dizi<tam32> = dizi_olustur(boy);
+        değişken i = 0;
+        iken i < boy { dizi_ekle(sayılar, 0); i = i + 1; }
+        değişken en = 0;
+        için x: xs {
+            değişken k = x - alt;
+            değişken yeni = sayılar[k] + 1;
+            sayılar[k] = yeni;
+            eğer yeni > en { en = yeni; }
+        }
+        için x: xs { eğer sayılar[x - alt] == en { ver değer(x); } }
+    }
     değişken s = ist_sirala_kopya(xs);
     değişken adet: Dizi<tam32> = dizi_olustur(n);
     değişken baş = 0;
