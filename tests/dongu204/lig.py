@@ -23,7 +23,9 @@ def govde(ir, ad):
 
 
 def vektor(g):
-    return bool(re.search(r"(?:load|store) <\d+ x ", g))
+    # Yavaş kopyadaki tek yapı kopyası da vektör yükü üretebilir.
+    bloklar = re.findall(r"^vector\.body[^:\n]*:.*?(?=^\S|\Z)", g, re.M | re.S)
+    return any(re.search(r"(?:load|store) <\d+ x ", b) for b in bloklar)
 
 
 def kur(d, derleyici):

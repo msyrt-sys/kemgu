@@ -18,3 +18,9 @@ Her adımda seçiciyi önce çalıştırmadan sorguladım. Tam takımı seçtiğ
    343281 satır, 754 tanı eşit. İlk koşuda 42/49/50, adım 2 vektörleşti.
    Ligde değişen 40 işlevde 40 boşluk dalı ve iki sayaç işareti dışında
    fark yok. Seçim `selfhost/*` nedeniyle `test_tumu`.
+4. İki hedefe Clang -O3. Vektör yükü veya yazması yalnız döngü
+   gövdesinde sayıldı. ARM64 46 → 47, x86-64 36 → 37. Yabancı
+   ikili çalıştırılmadı. Seçici `test_tumu`. Konak altın denetimi
+   4055 satır eşit, 16 çekirdek birimi ve beş x86 nesnesi derlendi.
+   Ortak dal ilerlediği için sonraki seçimlerde görev commit'i
+   `0d067e6e4` sabit tutuldu.
