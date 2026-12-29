@@ -86,8 +86,11 @@ def havuz_ortami(yol, kaynaklar, *, agirlikli=False):
         return {}
     if agirlikli:
         havuz_kur(yol, agirlikli_kapasite(mib))
-        return {"KEMGU_BELLEK_HAVUZU": str(yol.resolve()), "KEMGU_AGIRLIK182": "1"}
-    havuz_kur(yol, kapasite(mib, kaynaklar["is"]))
+        # Kip yalnız bu havuzundur. Yeni bir havuz açan alt koşucu
+        # dışarıdan aldığı ortamla yanlışlıkla aynı kipe girmesin.
+        (yol / "agirlik182").touch()
+    else:
+        havuz_kur(yol, kapasite(mib, kaynaklar["is"]))
     return {"KEMGU_BELLEK_HAVUZU": str(yol.resolve())}
 
 
@@ -155,7 +158,7 @@ def main():
     env = {**os.environ, "KEMGU_BELLEK_AYRILAN_HEDEF": a.hedef}
     try:
         bellek = tablo_oku() if qemu_var() else {}
-        if os.getenv("KEMGU_AGIRLIK182"):
+        if (a.havuz / "agirlik182").is_file():
             agirlik, mib = istek(a.hedef, agirliklar(), bellek)
         else:
             agirlik, mib = 0, bellek.get(a.hedef, 0)

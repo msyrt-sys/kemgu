@@ -13,7 +13,7 @@ case " ${KEMGU_WSL_TCG_KAPILARI:-} " in
 esac
 if [[ -n ${KEMGU_BELLEK_HAVUZU:-} ]]; then
     araclar="${0%/*}/../tools/kosucu"
-    if [[ -n ${KEMGU_AGIRLIK182:-} ]]; then
+    if [[ -f "$KEMGU_BELLEK_HAVUZU/agirlik182" ]]; then
         # Üst tarifin payını alt make yeniden istemez. Seri şemsiyede ise
         # pay sahibi doğrudan birbirinden bağımsız çocuklardır.
         if [[ -z ${KEMGU_BELLEK_AYRILAN_HEDEF:-} && $hedef != calistir_x86_surucu_seri \

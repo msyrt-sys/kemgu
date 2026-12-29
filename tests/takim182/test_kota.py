@@ -41,7 +41,11 @@ class Kaynak(unittest.TestCase):
                 yol = Path(td) / str(mib)
                 bilgi = {"is": 8, "kullanilabilir_mib": mib}
                 env = havuz_ortami(yol, bilgi, agirlikli=True)
-                self.assertEqual(env["KEMGU_AGIRLIK182"], "1")
+                self.assertEqual(env, {"KEMGU_BELLEK_HAVUZU": str(yol.resolve())})
+                self.assertTrue((yol / "agirlik182").is_file())
+                alt = yol / "alt"
+                havuz_ortami(alt, bilgi)
+                self.assertFalse((alt / "agirlik182").exists())
                 self.assertEqual(int((yol / 'kapasite').read_text()), min(16384, mib) - 2048)
 
     def test_matris_tek_konuk(self):
@@ -79,9 +83,10 @@ class Kaynak(unittest.TestCase):
     @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux ölçüm kabuğu')
     def test_kabuk(self):
         with TemporaryDirectory(dir='build') as td:
-            havuz = havuz_kur(Path(td).resolve() / 'havuz', 6144)
+            havuz = Path(td).resolve() / 'havuz'
+            havuz_ortami(havuz, {"kullanilabilir_mib": 8192}, agirlikli=True)
             log = havuz / 'zaman'
-            env = dict(os.environ, KEMGU_BELLEK_HAVUZU=str(havuz), KEMGU_AGIRLIK182='1',
+            env = dict(os.environ, KEMGU_BELLEK_HAVUZU=str(havuz),
                        KEMGU_BELLEK_AYRILAN_HEDEF='', KEMGU_ZAMAN_DOSYASI=str(log))
             for ad in ('calistir_arm_smp', 'kurulum_komutlari', 'masa141_ekran'):
                 sonuc = subprocess.run(['bash', 'test/zaman_kabuk.sh', ad, '-c',
@@ -113,12 +118,13 @@ class Kaynak(unittest.TestCase):
         from make_tarifleri import make_programi
         with TemporaryDirectory(dir='build') as td:
             kok = Path(td).resolve()
-            havuz = havuz_kur(kok / 'havuz', 14336)
+            havuz = kok / 'havuz'
+            havuz_ortami(havuz, {"kullanilabilir_mib": 16384}, agirlikli=True)
             log = kok / 'zaman'
             env = {k: v for k, v in os.environ.items()
                    if k not in ('MAKEFLAGS', 'MFLAGS', 'MAKEOVERRIDES', 'MAKELEVEL',
                                 'KEMGU_BELLEK_AYRILAN_HEDEF')}
-            env.update(KEMGU_BELLEK_HAVUZU=str(havuz), KEMGU_AGIRLIK182='1',
+            env.update(KEMGU_BELLEK_HAVUZU=str(havuz),
                        KEMGU_ZAMAN_DOSYASI=str(log))
             (kok / 'Makefile').write_text('''SHELL := $(KABUK)
 .SHELLFLAGS = $@ -c
