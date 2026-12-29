@@ -138,7 +138,7 @@ genel işlev eslem_koy<K, V>(ks: Dizi<K>, vs: Dizi<V>, k: K, v: V) -> mantıksal
 // Sil (anahtar tarafı) — k anahtarı ATILMIŞ yeni anahtar dizisi.
 // Girdi değişmez. eslem_sil_deger ile birlikte kullanılır.
 genel işlev eslem_sil_anahtar<K>(ks: Dizi<K>, k: K) -> Dizi<K> {
-    değişken sonuc: Dizi<K> = dizi_olustur(0);
+    değişken sonuc: Dizi<K> = dizi_olustur(dizi_boyut(ks));
     için x: ks {
         eğer x != k { dizi_ekle(sonuc, x); }
     }
