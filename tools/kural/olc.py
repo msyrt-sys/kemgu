@@ -6,6 +6,7 @@ import re
 from tempfile import TemporaryDirectory
 from time import monotonic
 
+from fark import BASLIK, fark
 from isaretle import kur
 from yuzey import IR_KIP, Deney, donmus, esitlik, yuzey
 
@@ -81,7 +82,7 @@ def tara(der, noktalar, deneyler, isci):
 
 
 def rapor(noktalar, durum):
-    satirlar = ["nokta\tkod\tişlev\tsıra\ttür\tdosya\tilk_test\tsınıf"]
+    satirlar = [BASLIK]
     for n, p in noktalar.items():
         sonuclar = durum[n]
         ilk = next((d.ad for d, h in sonuclar.items() if h == "yakalandı"), "-")
@@ -95,8 +96,10 @@ def rapor(noktalar, durum):
 
 def dogrula(beklenen, gelen):
     if beklenen != gelen:
-        fark = set(beklenen.splitlines()) ^ set(gelen.splitlines())
-        raise ValueError(f"Tablo farkı ({len(fark)} farklı satır)\n" + "\n".join(sorted(fark)[:20]))
+        satirlar = set(beklenen.splitlines()) ^ set(gelen.splitlines())
+        ayrinti = list(fark(beklenen, gelen)) if beklenen.startswith(BASLIK + "\n") else []
+        raise ValueError(f"Tablo farkı ({len(satirlar)} farklı satır)\n"
+                         + "\n".join(ayrinti + sorted(satirlar)[:20]))
 
 
 def kanit(temel, durum, denemeler, ciftler):
