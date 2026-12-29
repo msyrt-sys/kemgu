@@ -2533,9 +2533,13 @@ işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir:
         }
         d.uid=eski_uid; d.gid=eski_gid;
         y.cevrim=y.cevrim+kgic_sayac()-bas;
-        y.sonraki=bas+kz_cntfrq()/1000;
-        // İlerleyen işin 1 ms'lik aralığı tıka yuvarlanmasın. Bekleyen iş uyandırılmaz.
-        güvensiz { eğer kbk_is!=once { kbk_vade_ver(y.sonraki); } }
+        // Bekleyen görev sonraki gerçek kesmede hemen sınanabilir.
+        // Yalnız ilerleme gösteren işi 1 ms ile sınırla.
+        y.sonraki=bas;
+        güvensiz { eğer kbk_is!=once {
+            y.sonraki=bas+kz_cntfrq()/1000;
+            kbk_vade_ver(y.sonraki);
+        } }
         dizi_yaz(p.isler,i,y); ver;
     }
     // Adlı arka plan betikleri komut satırını aç bırakmadan adım atar.
@@ -5153,8 +5157,9 @@ işlev av_ag_bekle(t: tam64,s: tam64) -> tam64 {
     eğer av_bloksuz(kg_oku64(s)) { ver -11; }
     değişken simdi: tam64=kd_giris_ms();
     değişken son: tam64=kg_oku64(t+8);
-    eğer son==0 { kg_yaz64(t+8,simdi+kg_oku64(s+32)); }
+    eğer son==0 { son=simdi+kg_oku64(s+32); kg_yaz64(t+8,son); }
     değilse eğer simdi>=son { ver -110; }
+    kbk_vade_ver(son*(kz_cntfrq()/1000));
     ver AFD_BEKLIYOR;
 }
 // afd_aralik tüm hedefi doğruladı. Boş halkada hata ve EOF kararını

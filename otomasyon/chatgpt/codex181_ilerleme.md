@@ -52,3 +52,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - ARM IR'da bayt_sifir hücre genişliği 1. Yerleşik döngünün sayacı eski ve geri alınmış kodda 123. 2048 × 1460 bayt, ilk/son sınır ve aynı dizide ileri kopya doğru. AArch64 konakta -O2, dokuz çalıştırma medyanları 5,39 → 2,24 ms, son tekrar 2,25 ms. Süre kapı eşiği değil.
 - Seçici tam takım. `calistir_onarim181` ve hiz176 konak deneyleri geçti.
+
+## 4h. Ağ E3 · 20.19
+
+- 100 µs sonra gelen kesmeyi bekleyen işte eski kod ve geri alma 101. Aralık yalnız ilerleyen işe uygulandığında zaman sınırı bildirimi 103. 3 ms için aynı mutlak vade bekleme kaydına ve sayaç biriminde kbk_vade_ver'e gidince geçti. Dilim geçişi ve uyku işlevleri değişmedi.
+- Seçici tam takım. `calistir_onarim181` geçti.

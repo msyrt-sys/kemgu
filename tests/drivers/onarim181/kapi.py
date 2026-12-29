@@ -113,6 +113,12 @@ def dar():
     dene("dar", s.replace(bolum, say) + oku(DIZIN / "dar.kem.in"))
 
 
+def uyari():
+    v = oku(ARM / "kem_vfs_hw.kem")
+    parca = kes(govde(v, "av_is_kos"), "        y.cevrim=y.cevrim+kgic_sayac()-bas;", "        dizi_yaz(p.isler,i,y); ver;")
+    dene("uyari", govde(v, "av_ag_bekle") + oku(DIZIN / "uyari.kem.in") + parca + "    ver y.sonraki;\n}\n")
+
+
 if __name__ == "__main__":
     x86()
     soket()
@@ -122,3 +128,4 @@ if __name__ == "__main__":
     ortak()
     dene("tcp", oku("drivers/ag/tcp.kem") + oku(DIZIN / "tcp.kem.in"))
     dar()
+    uyari()
