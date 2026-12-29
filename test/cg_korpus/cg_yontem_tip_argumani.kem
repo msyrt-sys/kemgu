@@ -1,0 +1,31 @@
+// [D-1425] Yöntem çağrısında açık tip argümanı: kendi yöntemi, özellik yöntemi, varsayılan, sınırlı `T`, `kendin`, `Dizi`, kapanış.
+özellik P { işlev kat<U>(&kendin, x: U) -> U; işlev vs<U>(&kendin, x: U) -> U { ver kendin.kat::<U>(x); } }
+yapı S { n: tam32; }
+yapı M { s: S; }
+uygula S {
+    işlev kim<T>(&kendin, x: T) -> T { ver x; }
+    işlev iki<A, B>(&kendin, a: A, b: B) -> B { ver kendin.kim::<B>(b); }
+    işlev bos<T>(&kendin) -> Dizi<T> { değişken d: Dizi<T> = []; ver d; }
+    işlev kap<T, U>(&kendin, f: işlev(T) -> U, x: T) -> U { ver f(x); }
+}
+uygula P için S { işlev kat<V>(&kendin, x: V) -> V { ver x; } }
+işlev g<T: P>(t: &T) -> tam64 { ver t.kat::<tam64>(5000000000); }
+işlev bol(x: tam64) -> tam32 { ver (x / 1000000000) olarak tam32; }
+işlev main() -> tam32 {
+    değişken s = S { n: 0 };
+    değişken m = M { s: s };
+    yazdir_tam(bol(s.kim::<tam64>(5000000000)));
+    yazdir_tam(bol(s.iki::<metin, tam64>("a", 6000000000)));
+    yazdir_tam(bol(m.s.kat::<tam64>(7000000000)));
+    yazdir_tam(bol(m.s.vs::<tam64>(8000000000)));
+    yazdir_tam(bol(g(&s)));
+    değişken e = s.kim::<Dizi<tam64>>([9000000000]);
+    yazdir_tam(bol(e[0]));
+    değişken d = s.bos::<tam64>();
+    dizi_ekle(d, 3000000000);
+    yazdir_tam(bol(d[0]));
+    değişken f = || s.kap::<tam64, tam64>(|q: tam64| q * 2, 2000000000);
+    yazdir_tam(bol(f()));
+    yazdir_tam(bol(s.kim::<tam64>(4000000000) + 1));
+    ver 0;
+}

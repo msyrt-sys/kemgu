@@ -20900,8 +20900,7 @@ işlev arite_arg_kontrol(p: &değişken Ayr, idx: tam32, fad: metin, cad: metin)
         değişken tj: tam32 = 0;
         iken tj < dizi_al(p.tf_say, tfk2) {
             değişken tfn: tam32 = dizi_al(p.tf_tip, dizi_al(p.tf_bas, tfk2) + tj);
-            kontrol_dugum(p, tfn);
-            eğer tip_node_lin_ic(p, tfn) { tani_ek(p, "Tip argümanı lineer değer içeriyor. Değeri ayrı tutup doğrudan tüketin."); sekil_hata(p, tfn, "LR002"); }   // [D-1027]
+            tf_tip_kontrol(p, tfn);
             eğer (p.gz_iz > 0) ve (tj < dizi_al(p.fg_gs, tfg)) {   // [D-1029]
                 goz_bagla(p, idx, goz_ad(p, fad, yanlış, dizi_al(p.gp_ad, dizi_al(p.fg_gb, tfg) + tj)), tam_tip(p, tfn));
             }
@@ -21917,6 +21916,9 @@ işlev metot_arg_kontrol(p: &değişken Ayr, idx: tam32, key: metin) -> tam32 {
             } değilse eğer dizi_al(p.a_tk, lal) == TK_ERISIM { kontrol_dugum(p, lal); }
         }
     }
+    değişken tfm: tam32 = tf_bul(p, idx);
+    değişken tfi: tam32 = 0;
+    iken tfm >= 0 ve (tfi < dizi_al(p.tf_say, tfm)) { tf_tip_kontrol(p, dizi_al(p.tf_tip, dizi_al(p.tf_bas, tfm) + tfi)); tfi = tfi + 1; }
     değişken ozf: tam32 = metot_fi(p, key);
     değişken ozp: Dizi<metin> = metot_oz_adlari(p, key);
     değişken a: tam32 = 1;
@@ -21969,7 +21971,7 @@ işlev metot_arg_kontrol(p: &değişken Ayr, idx: tam32, key: metin) -> tam32 {
         // [D-1394] Metodun kendi parametresini anan her tip (`U`, `Dizi<U>`, `&U`, `işlev(U) -> V`): serbest işlevdeki kural.
         değişken moz: tam32 = fn_ptn_bul(p, key, a - 1 + ofs);
         eğer (dizi_boyut(ozp) > 0) ve (moz >= 0) ve (dizi_boyut(p.th_kod) == th_arg) {
-            eğer tn_param_icerir(p, moz, ozp) ve ((dizi_al(p.a_tk, moz) != TK_TIP_BASIT) veya generic_param_ortak_mi(p, key, a - 1 + ofs)) {
+            eğer tn_param_icerir(p, moz, ozp) ve ((dizi_al(p.a_tk, moz) != TK_TIP_BASIT) veya (tfm >= 0) veya generic_param_ortak_mi(p, key, a - 1 + ofs)) {
                 generic_arg_sor(p, metot_param_tam(p, idx, key, moz), arg, "T001");
             }
         }
@@ -22258,6 +22260,12 @@ işlev tf_tip_coz(p: &değişken Ayr, cagri: tam32, g: tam32, node: tam32) -> me
 // [D-711 turbofish] T044 ön-denetimi — C turbofish_on_kontrol aynası. CAGRI
 // işlemenin EN BAŞINDA; doğru → T044 raporlandı, çağıran erken döner.
 // [D-716] YOL hedefi nitelikli imzayla çözülür (D-715 anahtarı).
+// Açık tip argümanının düğümü: serbest işlev ve [D-1425] yöntem çağrısı aynı soruyu sorar.
+işlev tf_tip_kontrol(p: &değişken Ayr, tfn: tam32) -> tam32 {
+    kontrol_dugum(p, tfn);
+    eğer tip_node_lin_ic(p, tfn) { tani_ek(p, "Tip argümanı lineer değer içeriyor. Değeri ayrı tutup doğrudan tüketin."); sekil_hata(p, tfn, "LR002"); }   // [D-1027]
+    ver 0;
+}
 işlev tf_on_kontrol(p: &değişken Ayr, idx: tam32, hedef: tam32) -> mantıksal {
     değişken k: tam32 = tf_bul(p, idx);
     eğer k < 0 { ver yanlış; }
@@ -22268,6 +22276,10 @@ işlev tf_on_kontrol(p: &değişken Ayr, idx: tam32, hedef: tam32) -> mantıksal
         eğer (metin_uzunluk(yk3) == 0) veya (fn_psay_bul(p, yk3) < 0) { ver yanlış; }
     }
     eğer tf_fg(p, idx) >= 0 { ver yanlış; }
+    eğer (dizi_al(p.a_tk, hedef) == TK_ERISIM) ve (dizi_al(p.a_cs, hedef) > 0) {   // [D-1425] yöntem çağrısı: `s.kim::<tam64>(42)`
+        değişken mk: metin = metot_anahtari(p, dizi_al(p.cocuk, dizi_al(p.a_cb, hedef)), dizi_al(p.a_deg, hedef));
+        eğer metin_uzunluk(mk) > 0 { eğer dizi_boyut(metot_oz_adlari(p, mk)) == dizi_al(p.tf_say, k) { ver yanlış; } }
+    }
     sekil_hata(p, idx, "T044");
     ver doğru;
 }

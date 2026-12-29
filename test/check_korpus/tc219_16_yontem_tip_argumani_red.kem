@@ -1,0 +1,27 @@
+// [D-1425] `s.kim::<T>(..)`: açık tip argümanı yöntemde de sorulur (T001 değer, T011 ad, T030 sınır, T044 sayı, LR002 lineer).
+özellik P { işlev p(&kendin) -> tam32; }
+uygula P için tam64 { işlev p(&kendin) -> tam32 { ver 64; } }
+yapı S { n: tam32; f: işlev(tam32) -> tam32; }
+uygula S {
+    işlev kim<T>(&kendin, x: T) -> T { ver x; }
+    işlev bos<T>(&kendin) -> Dizi<T> { ver []; }
+    işlev sn<T: P>(&kendin, x: T) -> tam32 { ver x.p(); }
+    işlev lin<T>(&kendin) -> tam32 { ver 1; }
+    işlev kap<T, U>(&kendin, f: işlev(T) -> U, x: T) -> U { ver f(x); }
+    işlev duz(&kendin) -> tam32 { ver 1; }
+}
+işlev main() -> tam32 {
+    değişken s = S { n: 1, f: |a: tam32| a };
+    s.kim::<tam64>("a");
+    s.kim::<metin>(5);
+    s.kim::<Yok>(5);
+    s.kim::<tam32, tam32>(5);
+    s.lin::<tekkez<tam32>>();
+    s.sn::<tam32>(5);
+    s.duz::<tam32>();
+    s.f::<tam32>(1);
+    değişken a: tam32 = s.kim::<tam64>(5);
+    değişken b: Dizi<metin> = s.bos::<tam32>();
+    s.kap::<tam32, metin>(|q: tam32| q, 1);
+    ver 0;
+}
