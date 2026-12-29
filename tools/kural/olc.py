@@ -8,7 +8,7 @@ from time import monotonic
 
 from fark import BASLIK, fark
 from isaretle import kur
-from yuzey import IR_KIP, Deney, donmus, esitlik, yuzey
+from yuzey import IR_KIP, Deney, donmus, esitlik, sirali, yuzey
 
 TABLO = Path("tests/kural/noktalar.tsv")
 ICI = re.compile(rb'^define internal [^@\n]*@kdl\.(al|yaz|ekle)\.\w+\([^\n]*\n(?:(?!\}).*\n)*?  br i1 %u, label %ic,', re.M)
@@ -65,19 +65,19 @@ def tara(der, noktalar, deneyler, isci):
     def dene(cift):
         d, n = cift
         sonra = karar(d, d.kos(der, f",{n},"))
-        return etki(d, temel[d], sonra, noktalar[n])
+        return n, d, etki(d, temel[d], sonra, noktalar[n])
 
     temel, ates, durum = {}, defaultdict(list), defaultdict(dict)
     with ThreadPoolExecutor(isci) as havuz:
-        for d, (kar, iz) in zip(deneyler, havuz.map(izle, deneyler)):
+        for d, (kar, iz) in zip(deneyler, sirali(havuz, izle, deneyler)):
             temel[d] = kar
             for n in iz:
                 ates[n].append(d)
         print(f"İz {len(ates)}/{len(noktalar)}", flush=True)
-        isler = [(d, n) for n in noktalar for d in ates[n]]
-        for (d, n), sonuc in zip(isler, havuz.map(dene, isler)):
+        isler = ((d, n) for n in noktalar for d in ates[n])
+        for n, d, sonuc in sirali(havuz, dene, isler):
             durum[n][d] = sonuc
-    print(f"Tekil deney {len(isler)}", flush=True)
+    print(f"Tekil deney {sum(map(len, durum.values()))}", flush=True)
     return temel, durum
 
 
@@ -175,7 +175,7 @@ def main():
         deneyler.extend(cagrilar)
         if len(set(deneyler)) != len(deneyler):
             raise ValueError("Aynı deney iki kez sayılmış")
-        deneyler = esitlik(asli, der, deneyler, a.isci)
+        deneyler, dokumler = esitlik(asli, der, deneyler, a.isci)
         temel, durum = tara(der, noktalar, deneyler, a.isci)
         tablo = rapor(noktalar, durum)
         if a.rapor:
@@ -190,7 +190,7 @@ def main():
         kural_yapi.ir_denetle(der, noktalar, durum)
         boz.sına(td, der, noktalar, durum, tablo, dogrula)
         tablolar["ciftler.tsv"] = ek.ciftler(der, temel, durum, a.isci)
-        tablolar["konumlar.tsv"] = ek.konumlar(asli, der, temel, ciftler, a.isci)
+        tablolar["konumlar.tsv"] = ek.konumlar(asli, der, temel, ciftler, a.isci, dokumler)
         for ad, icerik in tablolar.items():
             yol = TABLO.with_name(ad)
             if a.yenile:

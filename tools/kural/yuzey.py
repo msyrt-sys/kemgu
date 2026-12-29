@@ -1,4 +1,5 @@
 """Altın, garanti, dil tanımı ve bağımsız korpusların ortak ölçüm yüzeyi."""
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -88,17 +89,37 @@ def donmus(td):
             yield Deney(f"bozma/{i}", yol)
 
 
+def sirali(havuz, islev, girdiler):
+    # Python 3.12 map bütün işleri baştan kuyruğa ekler. Sırayı koru,
+    # bir seferde en çok 128 bekleyen iş ve sonuç tut.
+    bekleyen = deque()
+    for girdi in girdiler:
+        if len(bekleyen) == 128:
+            yield bekleyen.popleft().result()
+        bekleyen.append(havuz.submit(islev, girdi))
+    while bekleyen:
+        yield bekleyen.popleft().result()
+
+
 def esitlik(asli, kopya, deneyler, isci):
     def karsilastir(d):
         once = d.kos(asli)
         if once != d.kos(kopya):
             raise ValueError(f"Sıfır sabotaj farkı {d.ad} {d.kip}")
-        return once[1].strip() == b"OK" and d.kip == "--checkdump"
+        if d.kip == "--checkdump":
+            return once
+    dokumler, ir = {}, []
     with ThreadPoolExecutor(isci) as havuz:
-        ir = [Deney(d.ad, d.yol, "--llvm") for d, kabul in
-              zip(deneyler, havuz.map(karsilastir, deneyler)) if kabul and not d.ad.startswith("bozma/")]
+        for d, sonuc in zip(deneyler, sirali(havuz, karsilastir, deneyler), strict=True):
+            if sonuc is None:
+                continue
+            if sonuc[1].strip() != b"OK":
+                # Konum tabanında tekrar çalıştırmak yerine birebir doğrulanmış baytları tut.
+                dokumler[d] = sonuc
+            elif not d.ad.startswith("bozma/"):
+                ir.append(Deney(d.ad, d.yol, "--llvm"))
         ir += [Deney(d.ad, d.yol, "--llvm-konak") for d in ir if d.yol.is_relative_to("test/cg_korpus")
                and "satıriçi_asm" not in d.yol.read_text(encoding="utf-8")]
-        list(havuz.map(karsilastir, ir))
+        list(sirali(havuz, karsilastir, ir))
     print(f"Bayt eşitliği {len(deneyler)} tanı/bağımlılık + {len(ir)} IR", flush=True)
-    return deneyler + ir
+    return deneyler + ir, dokumler
