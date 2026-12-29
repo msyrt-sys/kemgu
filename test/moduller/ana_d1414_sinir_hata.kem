@@ -11,5 +11,6 @@ işlev main() -> tam32 {
     değişken h: seçimlik<tam32> = d1414_m::kur().bosm();
     d1414_m::yap(&s);
     kim(Kap { ic: n });
+    d = d1414_m::kim(d1414_m::bos());
     ver 0;
 }

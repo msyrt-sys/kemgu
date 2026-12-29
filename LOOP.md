@@ -7298,3 +7298,5 @@
 - 2026-12-29 G429 kararı: yöntem çağrısında `::<T>`, eklenemeyen sınır (T049; istenen sınır yazılmayabilir) ve `kendin`in yeri (T002) dil tanımında, örnekleriyle.
 - 2026-12-29 D-1426 (ÇÖKME; D-1425 ile doğmuştu): yönteme fazla tip argümanı (`s.seç::<tam32, tam8>(3)`) denetleyiciyi dizi sınırı paniğiyle durduruyordu; `tam_baglar` bağları
   parametre sayısıyla sınırlar, tanı T044. `tc219_17`; eski `tc219_16` bunu göstermiyordu, çünkü listenin sonundaki yöntemlere taşan okuma başka parametre adlarına düşüyordu.
+- 2026-12-29 D-1427 (YANLIŞ RET, D-1414 ile doğmuştu): içe alınan generic işlevin tip parametreleri düğümden okunuyordu (modülde düğüm yok); `d = m::kim(m::bos())` sınır sağlansa da T014 alıyordu. D-1423 de daraltıldı: yöntemsiz özelliği iki dosyanın aynı tipe uygulaması yine geçerli
+  (`modul_farki.tsv`deki karar). `ana_d1414_sinir(_hata)`, `ana_d1423_modul`. Ölçüm aracı: `modul_cifti` B yönünde, modülün çağırdığı yöntemi tanımlayan `uygula`yı da modüle taşır; altı muafiyet satırı (tc188_05, tc200_01) kalktı.
