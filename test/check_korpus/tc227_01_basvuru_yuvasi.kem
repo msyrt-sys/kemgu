@@ -1,0 +1,13 @@
+// [D-1572] Başvurunun kendi yuvası ile gösterdiği yer ayrıdır: T054 verilmez.
+yapı K { a: tam32; b: tam32; }
+işlev yuva_alan(r: &değişken &değişken K, a: &değişken tam32) {}
+işlev yuva_ic(r: &değişken &değişken tam32, a: &değişken tam32) {}
+işlev main() -> tam32 {
+    değişken k = K { a: 1, b: 2 };
+    değişken n = 3;
+    değişken r = &değişken k;
+    değişken t = &değişken n;
+    yuva_alan(&değişken r, &değişken r.a);
+    yuva_ic(&değişken t, &değişken *t);
+    ver 0;
+}

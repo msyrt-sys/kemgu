@@ -21866,7 +21866,9 @@ işlev eski_kok_belirsiz_mi(p: &değişken Ayr, yol: tam32) -> mantıksal {   //
     ver (bi >= 0) ve eski_belirsiz_mi(p, bi);
 }
 işlev metot_alici_tipi(p: &değişken Ayr, nes: tam32) -> metin {
-    eğer metin_baslar(tam_soy(tam_ifade(p, nes)), "&") { ver "?"; }   // [D-1445] başvuru tek kat açılır: `&&S`, `&değişken &S` alıcı değildir (T007); yuva `S` sanılıyordu
+    değişken acik: metin = tam_ifade(p, nes);
+    değişken ici: metin = tam_soy(acik);
+    eğer metin_baslar(ici, "&") veya (metin_baslar(acik, "&") ve metin_baslar(ici, "*")) { ver "?"; }   // [D-1445] başvuru tek kat açılır: `&&S`, `&değişken &S` alıcı değildir (T007); yuva `S` sanılıyordu. [D-1572] `&*S` de
     eğer eski_kok_belirsiz_mi(p, nes) { ver tam_yapi_adi(p, nes); }   // [D-1278] `q = kendin.al(); q.son(d, e)`: temkinli görünümde çağrılan bilinmez
     // [D-730] önce TİP DÜĞÜMÜNDEN (dizgi temsili yapı adlarını "?"e düşürür:
     // `r: &K` ve iç içe `x.ic` çözülemiyordu).
@@ -22837,6 +22839,7 @@ işlev tf_on_kontrol(p: &değişken Ayr, idx: tam32, hedef: tam32) -> mantıksal
     }
     eğer tf_fg(p, idx) >= 0 { ver yanlış; }
     eğer (dizi_al(p.a_tk, hedef) == TK_ERISIM) ve (dizi_al(p.a_cs, hedef) > 0) {   // [D-1425] yöntem çağrısı: `s.kim::<tam64>(42)`
+        eğer metin_baslar(tam_soy(tam_ifade(p, dizi_al(p.cocuk, dizi_al(p.a_cb, hedef)))), "&") { ver yanlış; }   // [D-1572] `&&S`: hata alıcıdadır (T007), tip sayısında değil
         değişken mk: metin = metot_anahtari(p, dizi_al(p.cocuk, dizi_al(p.a_cb, hedef)), dizi_al(p.a_deg, hedef));
         eğer metin_uzunluk(mk) > 0 { eğer dizi_boyut(metot_oz_adlari(p, mk)) == dizi_al(p.tf_say, k) { ver yanlış; } }
     }
@@ -30819,6 +30822,7 @@ işlev t007_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer islev_adi_degeri_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))) { ver sekil_hata(p, idx, "T007"); }   // [D-1005]
     değişken ntt: metin = tam_soy(tam_ifade(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))));
     eğer (idx == p.cagri_hedef) ve metin_baslar(ntt, "%") { ver 0; }   // [D-1030] `T: Alan` metodu: metot yolu sorar (yanlış adda T007)
+    eğer metin_baslar(ntt, "*") { ver sekil_hata(p, idx, "T007"); }   // [D-1572] `(&p).m()`, p: *S: işaretçinin yuvası `S` sanılıyordu
     eğer bilinen_skaler_mi(ntt) { ver sekil_hata(p, idx, "T007"); }   // [D-1283] `(&x).u()`, `r.u()` (r: &tam32): 4 baytlık yuvadan 8 bayt okunuyordu
     eğer bilesik_deger_mi(ntt) veya metin_baslar(ntt, "işlev<") veya cesit_var_mi(p, tam_ad(ntt)) { ver sekil_hata(p, idx, "T007"); }   // [D-1019] `xs.alan`
     ver 0;
@@ -30845,13 +30849,26 @@ işlev ayni_yer(p: &değişken Ayr, a0: tam32, b0: tam32) -> mantıksal {
     eğer k == TK_TANIMLAYICI { ver doğru; }
     ver (k == TK_ERISIM) ve ayni_yer(p, dizi_al(p.cocuk, dizi_al(p.a_cb, a)), dizi_al(p.cocuk, dizi_al(p.a_cb, b)));
 }
-işlev yol_onek_mi(p: &değişken Ayr, a: tam32, b0: tam32) -> mantıksal {   // `a`, `b0`ın kendisi ya da öneki mi?
+işlev yol_kat(p: &değişken Ayr, n: tam32) -> tam32 {   // yazılan `*` sayısı
+    değişken k: tam32 = 0;
+    iken (dizi_al(p.a_tk, n) == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, n), "deref*") { n = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); k = k + 1; }
+    ver k;
+}
+// `a`, `b0`ın kendisi ya da öneki mi? [D-1572] Başvurunun kendi yuvası (`r`) ile gösterdiği yer (`*r`, `r.a`) ayrıdır: kat sayısı
+// eşleşmeli ve başvuru sınırının üstü sorulmaz.
+işlev yol_onek_mi(p: &değişken Ayr, a: tam32, b0: tam32) -> mantıksal {
+    değişken ak: tam32 = yol_kat(p, a);
+    değişken bk: tam32 = yol_kat(p, b0);
     değişken b: tam32 = yol_soy(p, b0);
-    iken dizi_al(p.a_tk, b) == TK_ERISIM {
-        eğer ayni_yer(p, a, b) { ver doğru; }
-        b = yol_soy(p, dizi_al(p.cocuk, dizi_al(p.a_cb, b)));
+    iken doğru {
+        eğer ayni_yer(p, a, b) { ver ak == bk; }
+        eğer (bk > 0) veya (dizi_al(p.a_tk, b) != TK_ERISIM) { ver yanlış; }
+        değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, b));
+        bk = yol_kat(p, c);
+        b = yol_soy(p, c);
+        eğer (bk == 0) ve metin_baslar(tam_ifade(p, b), "&") { bk = 1; }   // örtük açma: `r.a`
     }
-    ver ayni_yer(p, a, b);
+    ver yanlış;
 }
 işlev degisken_basvuru_mu(p: &değişken Ayr, n: tam32) -> mantıksal {
     eğer dizi_al(p.a_tk, n) != TK_TEKLI { ver yanlış; }

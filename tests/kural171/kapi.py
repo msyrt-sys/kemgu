@@ -36,7 +36,7 @@ class Ornek:
 
 # Sürüm notundaki kod da bozulabilir. Beklentiyi bağımsız tut.
 TANILAR = {"4": "T022", "5": "M001", "6": "T024", "7": "T054", "7-alan": "T054",
-           "9": "L001", "11": "P024", "12": "P353", "13": "P212", "15": "T044"}
+           "9": "L001", "11": "P024", "12": "P353", "13": "P212", "15": "T007"}
 
 
 def tasimalar():

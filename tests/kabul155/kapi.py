@@ -132,10 +132,10 @@ class Kabul(unittest.TestCase):
             s = f"=== anahtar kelime kapısı: {n} sözcüğün tamamı gramerde geçiyor ==="
             return self.sonuc("H2.2", replace(self.ornek, gunluk=s))
         n = kanit.oku(KOK / "belgeler/dil/anahtar.md").count("\n| ") - 1
-        self.assertEqual(self.liste["H2.2"]["esik"], "= 41")
-        self.assertEqual(kontrol(41), "kullanıcı kararı")
-        self.assertEqual(kontrol(46), "kullanıcı kararı")
-        for sayi in (41, 46):
+        self.assertEqual(self.liste["H2.2"]["esik"], "= 46")
+        self.assertEqual(kontrol(41), "açık")
+        self.assertEqual(kontrol(46), "karşılandı")
+        for sayi in (41, 45, 47):
             s = f"=== anahtar kelime kapısı: {sayi} sözcüğün tamamı gramerde geçiyor ==="
             self.assertFalse(kanit.dogrula(self.liste["H2.2"], s))
         m = dict(self.liste["H2.2"], esik=f"= {n}")

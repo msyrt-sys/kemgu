@@ -40,8 +40,8 @@ def olcutler(yol):
         if (not re.fullmatch(r"H[0-8]\.[1-9]\d*", ad) or ad in liste
                 or tur not in {"dış", "belge", "otomatik", "fiziksel", "kullanıcı kararı"}
                 or (tur == "kullanıcı kararı" and m["kapi"] !=
-                    ("calistir_anahtar_kelime_kapisi" if ad == "H2.2" else "-"))
-                or (ad == "H2.2" and (tur != "kullanıcı kararı" or m["esik"] != "= 41"))
+                    "-")
+                or (ad == "H2.2" and (tur != "otomatik" or m["esik"] != "= 46"))
                 or (tur == "otomatik" and not re.fullmatch(r"-|calistir_\w+", m["kapi"]))):
             raise ValueError(f"Ölçüt tanımı geçersiz {ad}")
         liste[ad] = m

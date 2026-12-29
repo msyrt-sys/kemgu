@@ -699,12 +699,10 @@ uygula S { işlev topla(x: tam32, kendin) -> tam32 { ver x; } }
 
 #### Çift başvuruda tanı
 
-Yukarıdaki T007 kuralı çift başvuruda yalın çağrı için geçerlidir.
 Yöntem çağrısı yalnız bir kat başvuruyu kendiliğinden açar.
-`rr: &&S` için `rr.oku(1)` T007, `rr.oku::<tam32>(1)` T044 verir.
-[Açık tipli çağrıda](../../docs/drivers/codex177_bulgular.md)
-tip sayısı doğru olsa da bu tanı gelir. Her iki durumda önce `*` ile
-bir kat açın.
+`rr: &&S` için `rr.oku(1)` ve `rr.oku::<tam32>(1)` T007 verir. Ham
+işaretçiye başvuruda (`&*S`) da aynı tanı gelir. Önce `*` ile bir kat
+açın.
 
 <!-- kos cikis=0 -->
 ```kemgu

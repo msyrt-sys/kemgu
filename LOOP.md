@@ -7415,3 +7415,5 @@
 - **29.12 · D-1550 (onaylı kural; C150-009):** desende `hiç`, `değer`, `tamam`, `hata` ardından `::` P212 (önce T001 ya da T002 idi, sözdizimi kabul ediyordu). Depoda kırılan 0. `tc225_12/13`.
 - **29.12 · D-1571 (çalışma zamanı `-O3`):** `kdl_runtime.o` ve sürüm paketi `-O3`. 22 işlik KEMGU/C takımında yalnız sayı ↔ metin değişti: 0,91 → 0,46 (110 → 58 ms), öbürleri aynı; metin bölümü +14,7 KB. `-O2`de aynı iş yerleşime göre 80–110 ms oynuyordu (D-1560 sonrası `hiz172` kırmızısının nedeni).
 - **29.12 · G570 (kapı seçici):** haritada ilk normal desen kazanır; genel desen (`belgeler/*`, `*.md`, `tests/drivers/mk/*.mk`) kendinden sonraki özel satırları ölü bırakıyor. `81-dil.tsv` `+` ile onarıldı; geneli açık. Tam takım etkilenmez.
+- **29.12 · D-1572 (T054 ve alıcı):** Gemini'nin 72 programı: `f(&değişken r, &değişken r.a)`, `(&değişken t, &değişken *t)` yanlışlıkla T054 alıyordu (başvurunun yuvası ile gösterdiği yer karışıyordu). `&*S` alıcısında yöntem ve alan T007 (yuva `S` sanılıyordu). `&&S` üzerinde `m::<T>()` T044 yerine T007 (C177-001 kapandı).
+- **29.12 · G571:** `eşleş bir() { 2 => {} }` ve `r: &&tam32` üzerinde boş `eşleş` M001 almıyor.

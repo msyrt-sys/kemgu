@@ -15,7 +15,6 @@ otomasyon/chatgpt/codex174*	calistir_hiz174
 +drivers/bellek/cerceve.kem	calistir_hiz174
 +drivers/blok/kurtarma.kem	calistir_hiz174
 +drivers/blok/onbellek.kem	calistir_hiz174
-+drivers/fs/fat32_sektor.kem	calistir_hiz174
 +drivers/nvme/cekirdek.kem	calistir_hiz174
 +drivers/usb/depo.kem	calistir_hiz174
 +tests/drivers/hiz174/sifir.*	calistir_bm_x86_surec

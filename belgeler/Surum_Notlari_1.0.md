@@ -53,7 +53,7 @@ Soldaki yazım belirtilen tanıyı verir. Sağdaki yazım aynı programda derlen
 <tr><td><code>çeşit C { A B }</code></td><td><code>çeşit C { A, B }</code></td><td>P353</td><td>Varyantları virgülle ayır.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
 <tr><td><code>kullan(paket.r);</code></td><td><code>kullan(paket.r); imha(paket);</code></td><td>L001</td><td>İleti, alanı kullandıktan sonra tüketmen gereken yapının adını da verir.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
 <tr><td><code>hiç::V</code></td><td><code>C::V</code></td><td>P212</td><td>Ayrıştırıcı yerleşik kurucudan sonra :: kabul etmez. Çeşidin adını yaz.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
-<tr><td><code>rr.oku::&lt;tam32&gt;(1)</code></td><td><code>(*rr).oku::&lt;tam32&gt;(1)</code></td><td>T044</td><td>Çift başvuruda önce bir kat aç. Yalın çağrıda aynı hata T007 verir.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
+<tr><td><code>rr.oku::&lt;tam32&gt;(1)</code></td><td><code>(*rr).oku::&lt;tam32&gt;(1)</code></td><td>T007</td><td>Çift başvuruda önce bir kat aç.</td></tr> <!-- Kanıt: `make calistir_surucu_konak` -->
 </table> <!-- Kanıt: `make calistir_surucu_konak` -->
 
 ### Düzelen sonuçlar

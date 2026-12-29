@@ -13,7 +13,7 @@ karar	durum	tanım çapası	denetlenen ifade	başvuru
 12	güncel	varyant-virgulu	İki varyant arasında virgül zorunludur (P353).	belgeler/dil/gramer.md
 13	güncel	kurucu-yolu	Desende `hiç`, `değer`, `tamam` veya `hata` ardından `::` gelemez (P212).	belgeler/dil/gramer.md
 14	güncel	ayrilmis-adlar	[46 anahtar sözcük](anahtar.md) vardır.	belgeler/kitap/01-baslangic.md
-15	güncel	cift-alici	`rr: &&S` için `rr.oku(1)` T007, `rr.oku::<tam32>(1)` T044 verir.	belgeler/kitap/11-generic.md
+15	güncel	cift-alici	`rr: &&S` için `rr.oku(1)` ve `rr.oku::<tam32>(1)` T007 verir.	belgeler/kitap/11-generic.md
 16	güncel	saklama-olasiligi	yöntem yalnız `*x` okusa bile G006 gelebilir.	belgeler/kitap/11-generic.md
 17	güncel	buyuyen-tip	Sonsuz sayıda farklı tip gerektiren bu tanım T050 ile reddedilir.	belgeler/kitap/03-veri.md
 18	güncel	yuk-tipi	hata tipi de bilinmelidir.	belgeler/kitap/03-veri.md
