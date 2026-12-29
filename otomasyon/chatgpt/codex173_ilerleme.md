@@ -63,3 +63,14 @@ ile seçimi önce sorguladım. Tam takım seçilirse bölüm kapılarını doğr
   Haritalar yenilenene kadar seçici tam takım istedi.
 - Hazır konak tanımını korumak için doğrudan make çağrılarında
   `-o selfhost/konak.kem` kullandım. Kök yapım dosyası değişmedi.
+
+## Belge envanteri
+
+`tools/kapi/belge_baglari.py` yalnız depo kökünü ve `belgeler/` dizinini
+sayar. Bu dalgada orada yeni sayfa yok. Üç çalışma belgesini TSV'ye
+yazınca denetim üçünü de fazla buldu. Bu nedenle
+`docs/drivers/codex173_belgeler.tsv` yalnız başlığı içerir.
+
+- [H6 hız özeti](../../docs/drivers/codex173_hiz.md) masaüstü ve çekirdek geliştiricilerine.
+- [Bulgu kayıtları](../../docs/drivers/codex173_bulgular.md) sürücü ve çalışma zamanı geliştiricilerine.
+- Bu ilerleme notu entegrasyon sorumlusuna.
