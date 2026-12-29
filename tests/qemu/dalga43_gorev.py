@@ -4,6 +4,7 @@ import gorunum139
 import argparse
 from pathlib import Path
 import struct
+from time import monotonic
 
 from bekle import bekle
 from dalga12_kahin import boot, screendump
@@ -116,7 +117,7 @@ def kos(w, derleyici, kaynak, ornek):
         cpu_beklenen = set()
         for pay in range(1, 101):
             pikseller = [gorunum139.IC] * (24 * 16)
-            for i, harf in enumerate(str(pay)):
+            for i, harf in enumerate(f"{pay:3}"):
                 glif_ciz(pikseller, 24, 16, font, i * 8, 0, ord(harf), gorunum139.ON, gorunum139.IC)
             cpu_beklenen.add(b''.join(p.to_bytes(3, 'big') for p in pikseller))
 
@@ -130,9 +131,12 @@ def kos(w, derleyici, kaynak, ornek):
         grafik(1, son, yuzde, 'Yük sonrası bellek örneği')
         piksel_alani(c, x0+grafik_en-1, grafik_y+boy//3, 1, 1, lambda x, y: bytes.fromhex('62d3f2'),
                      'Yük altında CPU grafiği')
-        bas = c.tik()
-        bekle('Altmış gerçek konuk saniyesi', c.tik, lambda tik: tik >= bas + 6100,
-              sure=90, aralik=.4, surec=p)
+        bas, duvar = c.tik(), monotonic()
+        # TCG'de 61 konuk saniyesi 90 konak saniyesini aşabilir. Yalnız
+        # artan konuk tiki ilerlemedir. Durma bütçesi 90 sn, tavan 360 sn.
+        tik = bekle('Altmış gerçek konuk saniyesi', c.tik, lambda tik: tik >= bas + 6100,
+                    sure=90, aralik=.4, surec=p, ilerleme=lambda n: n)
+        print(f'Görev geçmişi {tik-bas} tik, konak {monotonic()-duvar:.2f} sn', flush=True)
         gecmis(yuzde)
 
         tikla(c, x0+32, y0+3*16+6)

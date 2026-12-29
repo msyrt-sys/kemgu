@@ -37,7 +37,7 @@ def cubuk_denetle(c):
 
     def goruntu():
         gen, yuk, rgb = screendump(c.q.f, yol, c.q.response)
-        x = gen - 640 + 346
+        x = gen - 400
         return b"".join(rgb[3 * (y * gen + x):3 * (y * gen + x + 22)]
                         for y in range(yuk - 24 + 7, yuk - 24 + 17))
 
@@ -116,14 +116,15 @@ def dene(cekirdek, adet, grafik=False):
             gen, _, piksel = screendump(q.f, yol, q.response)
             sonuc = []
             for no, esleme in enumerate(tablo):
-                x = 88 + 12 * 8 + no * 9 * 8
+                x, ust = gorunum139.hucre(2, 12+no*9)
                 ham = b"".join(piksel[3 * (y * gen + x):3 * (y * gen + x + 72)]
-                               for y in range(100, 116))
+                               for y in range(ust, ust+16))
                 sonuc.append(esleme.get(ham, -1))
             return sonuc
 
+        # Aralıksız GOP kopyası boşta ölçümünü yük altında bırakmasın.
         bos = bekle("Her çekirdeğin boşta ölçümü", goruntu,
-                    lambda a: a[0] >= 0 and all(0 <= n <= 4 for n in a[1:]), sure=12, surec=p)
+                    lambda a: a[0] >= 0 and all(0 <= n <= 4 for n in a[1:]), sure=12, aralik=.4, surec=p)
         print(f"Görev yöneticisi {adet} CPU boşta {bos}", flush=True)
         if adet == 1:
             uygulama_hucre(c, *gorunum139.hucre(2, 21), " " * 9)
