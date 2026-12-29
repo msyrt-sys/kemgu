@@ -158,6 +158,8 @@ sabotajda KIRMIZI, bariyerle YEŞİL.
 **Kabul kapısı:** kurulum kılavuzu (tohumdan derleme, G6'ya PXE/USB), dil kitabı (H2'nin
 öğretici eşi), KEMGU-OS kullanıcı kılavuzu güncel; belge kapıları yeşil; sürüm notları 1.0.
 
+**Bugün (29.12)** [Belge denetimi](KEMGU_Test_Altyapisi.md#belge-değişikliğini-sınama) okur dizinini, kaynak başvurularını ve örnekleri tarar. `make calistir_kurulum` temiz kopyayı, `make calistir_kurulum_qemu` üç açılış yolunu, `make calistir_kitap` örnekleri, `make calistir_kilavuz` kabuk oturumlarını denetler. [Komut dökümü](../docs/drivers/codex120_komutlar.md) sınanmayan örnekleri ayırır. [Sürüm notları](Surum_Notlari_1.0.md) taslaktır.
+
 ## 1.0 sonrası (kapsam dışı)
 
 Android hedefi; Linguist kabulü (kullanım eşiğine bağlı); Lean DRF V2 (F1a–F1f) —

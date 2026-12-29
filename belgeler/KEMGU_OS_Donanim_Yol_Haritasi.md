@@ -1,3 +1,5 @@
+> Tarihî belge; geçerlisi: [güncel başvuru](KEMGU_OS_Gercek_Donanim_Kilavuzu.md).
+
 # KEMGU-OS — Gerçek Donanım Yol Haritası
 
 **Hedef (bitiş tanımı):** Gerçek bir x86_64 PC'de USB bellekten açılan, ekranda

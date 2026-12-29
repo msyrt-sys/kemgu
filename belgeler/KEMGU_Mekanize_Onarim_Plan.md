@@ -1,3 +1,5 @@
+> Tarihî belge; geçerlisi: [güncel başvuru](../proofs/drf-v2-lean/Kemgu/Soundness/Main.lean).
+
 # KEMGU Mekanizasyon Çekirdek Onarım Planı (v2)
 
 **Tarih:** 2026-05-18 (revize)

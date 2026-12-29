@@ -1,4 +1,4 @@
-> Arşiv. Eski C kurulumunu ve kaldırılan testleri tarif ediyor. [Güncel karşılığı](../BASLAMAK.md).
+> Tarihî belge; geçerlisi: [Güncel karşılığı](../BASLAMAK.md).
 
 # KEMGU Geliştirici Onboarding'i
 
@@ -13,7 +13,7 @@ için.
 KEMGU **kapalı bir proje** olarak başladı; geliştirme kuralları direktif
 belgelerinde tutulur:
 
-- [`KEMGU_Direktif_Ek_v1.1.md`](../KEMGU_Direktif_Ek_v1.1.md) — Operasyonel kurallar
+- [`KEMGU_Direktif_Ek_v1.1.md`](KEMGU_Direktif_Ek_v1.1.md) — Operasyonel kurallar
 - (Ana direktif henüz repoda değil; Mehmet ile çalışırken referans alınır.)
 
 **Direktif eki ne diyor — özetle:**
@@ -26,7 +26,7 @@ belgelerinde tutulur:
 
 Eğer ortak olarak geliştirmek istiyorsan ana direktife erişim Mehmet'e
 sorulur. Tek başına forking yapacaksan en azından **ASLA listesini**
-([`KEMGU_Direktif_Ek_v1.1.md`](../KEMGU_Direktif_Ek_v1.1.md) Bölüm G) tanı:
+([`KEMGU_Direktif_Ek_v1.1.md`](KEMGU_Direktif_Ek_v1.1.md) Bölüm G) tanı:
 
 - Null pointer (yerine `seçimlik<T>`)
 - Exception (yerine `sonuç<T,H>`)
@@ -56,7 +56,7 @@ Bu maddelere uyumsuz bir PR doğrudan reddedilir — ne kadar küçük olursa ol
    tarihçesi, mevcut durum, yapılacak listesi burada. Mehmet'in dahili
    referans dosyası — okuması ağır ama bağlam buradan gelir.
 
-4. [`KILAVUZ.md`](../KILAVUZ.md) — dil rehberi (KEMGU'yu *kullanmak* için).
+4. [`KILAVUZ.md`](KILAVUZ.md) — dil rehberi (KEMGU'yu *kullanmak* için).
 
 5. [`MIMARI.md`](../MIMARI.md) — derleyici iç yapısı (KEMGU'yu *geliştirmek* için).
 
@@ -286,13 +286,13 @@ seni otomatik koruyor.
 
 | Konu                                    | Kaynak                                        |
 |-----------------------------------------|-----------------------------------------------|
-| Dil kullanımı                           | [`KILAVUZ.md`](../KILAVUZ.md)                    |
+| Dil kullanımı                           | [`KILAVUZ.md`](KILAVUZ.md)                    |
 | Derleyici iç yapısı                     | [`MIMARI.md`](../MIMARI.md)                      |
 | Grammar (tam EBNF)                      | [`KEMGU_Grammar_EBNF.md`](../KEMGU_Grammar_EBNF.md) |
 | Lexer detayı                            | [`KEMGU_Lexer_Spesifikasyonu.md`](../KEMGU_Lexer_Spesifikasyonu.md) |
 | Bellek modeli formal                    | [`KEMGU_Bellek_Modeli.md`](../KEMGU_Bellek_Modeli.md) |
 | Linear types semantik                   | [`KEMGU_Linear_Types_Spec_V1.md`](../KEMGU_Linear_Types_Spec_V1.md) |
-| Operasyonel kurallar / ASLA listesi     | [`KEMGU_Direktif_Ek_v1.1.md`](../KEMGU_Direktif_Ek_v1.1.md) |
+| Operasyonel kurallar / ASLA listesi     | [`KEMGU_Direktif_Ek_v1.1.md`](KEMGU_Direktif_Ek_v1.1.md) |
 | Mevcut durum + yapılacak listesi        | [`../CLAUDE.md`](../../CLAUDE.md)                |
 | Bekleyen büyük kararlar                 | [`../KIRMIZI_QUEUE.md`](../../KIRMIZI_QUEUE.md)  |
 | Katkı süreci                            | [`../CONTRIBUTING.md`](../../CONTRIBUTING.md)    |

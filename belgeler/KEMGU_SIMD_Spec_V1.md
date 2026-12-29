@@ -1,3 +1,5 @@
+> Tarihî belge; geçerlisi: [güncel başvuru](dil/KEMGU_Dil_Tanimi_1.0.md#dt-tip-008).
+
 # KEMGU SIMD Intrinsics Spec V1
 
 **Durum:** TASLAK (Direktif Hedef 2 — Maksimum Performans altında).

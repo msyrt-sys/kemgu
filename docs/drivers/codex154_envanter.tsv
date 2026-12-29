@@ -1,0 +1,148 @@
+yol	konu	okur	tarih	commit	sınıf
+README.md	KEMGU ile ilk program	ilk kez deneyen	2026-12-29	36c30c56	düzeltilmeli
+belgeler/ARM64_Fiziksel_Donanim_Kontrol_Listesi.md	ARM64 Fiziksel Donanım Kontrol Listesi	katkıcı	2026-12-24	28fab431	geçerli
+belgeler/BASLAMAK.md	KEMGU ile geliştirmeye başla	ilk kez deneyen	2026-12-25	0a3676fd	geçerli
+belgeler/D3_Selfhost_Parite_Denetimi.md	Self-Host Codegen Parite Denetimi (D3)	katkıcı	2026-06-21	149a1380	tarihî
+belgeler/Dosya_Sistemi_Yazma_Sirasi.md	Dosya sistemi yazma sırası	katkıcı	2026-12-16	79ae56e6	düzeltilmeli
+belgeler/F4.2b_Direktif.md	F4.2b DIREKTİF — Bölge/Escape Analizini Self-Host'a Taşıma + İLK GERÇEK serbest	katkıcı	2026-06-21	6a77228c	tarihî
+belgeler/G6_Ag_Acilis.md	G6 ağdan açılış	işletim sistemi kullanan	2026-12-19	315dc04e	düzeltilmeli
+belgeler/G6_Mini_Donanim.md	HP EliteDesk 800 G6 Desktop Mini ve ThinkCentre M900 Tiny	işletim sistemi kullanan	2026-12-24	1aec9cf3	geçerli
+belgeler/G6_Mini_Ilk_Acilis.md	HP EliteDesk 800 G6 Desktop Mini ilk açılış	işletim sistemi kullanan	2026-12-20	569896ac	geçerli
+belgeler/Gercek_Donanim_Seri_Dongu.md	Gerçek donanımda seri konsol ve ağdan açılış	işletim sistemi kullanan	2026-12-11	4c0a6002	düzeltilmeli
+belgeler/Gizli_Hat.md	Gizli Hat	işletim sistemi kullanan	2026-12-20	86a2094a	düzeltilmeli
+belgeler/HDA_cAVS.md	G6 cAVS ve klasik Intel HDA	katkıcı	2026-12-19	338d8658	düzeltilmeli
+belgeler/KAPI_YUZEY_HARITASI.md	Kapı-Yüzey Haritası (ÜRETİLİR — elle düzenleme)	katkıcı	2026-12-29	ed51255b	geçerli
+belgeler/KEMGU-novelty-pozisyon.md	KEMGU Novelty-Pozisyon Analizi — Yayın-Öncesi DÜRÜST Literatür Değerlendirmesi	araştırmacı	2026-06-30	0fae61ed	tarihî
+belgeler/KEMGU_1.0_Hedefi.md	1.0 kabul ölçütleri ve durumları	katkıcı	2026-12-29	44e60108	düzeltilmeli
+belgeler/KEMGU_Ayrik_Derleme_Tasarimi.md	KEMGU — Ayrık Derleme Tasarımı (D7)	araştırmacı	2026-12-27	6be9408b	düzeltilmeli
+belgeler/KEMGU_Bellek_Modeli.md	KEMGU Bellek Modeli Formalizasyonu	araştırmacı	2026-07-20	e06544a8	düzeltilmeli
+belgeler/KEMGU_Capability_Spec_V1.md	KEMGU Capability (Object-Capability) Spec V1	araştırmacı	2026-12-28	8c1d31c3	tarihî
+belgeler/KEMGU_DRF_Genisletme_Plan.md	KEMGU DRF (Data Race Freedom) Teoremi Genişletme Planı	araştırmacı	2026-05-14	5ccc4ba9	tarihî
+belgeler/KEMGU_DRF_Lemmalar.md	KEMGU DRF Lemmaları (DRF-L1..L7) V1	araştırmacı	2026-05-15	8079cdc7	düzeltilmeli
+belgeler/KEMGU_DRF_Mekanize_Spec.md	KEMGU DRF Mekanize Spec V1 (Lean 4)	araştırmacı	2026-05-18	360746fc	tarihî
+belgeler/KEMGU_DRF_Teoremi.md	KEMGU Genişletilmiş DRF Teoremi V1 (Statik)	araştırmacı	2026-05-15	8079cdc7	düzeltilmeli
+belgeler/KEMGU_Dalga26_Karisik_Yuk.md	KEMGU-OS karışık yük deneyi	katkıcı	2026-12-09	bb260023	düzeltilmeli
+belgeler/KEMGU_Direktif_Ek_v1.1.md	KEMGU Geliştirme Direktifi — Ek v1.1 (Operasyonel Kalibrasyon)	katkıcı	2026-05-18	360746fc	tarihî
+belgeler/KEMGU_Drone_Baglantisi.md	KEMGU drone bağlantısı	işletim sistemi kullanan	2026-12-20	d9423d62	geçerli
+belgeler/KEMGU_E4k_Uzun_Omur_Tasarimi.md	E4k — Uzun Ömürlü Döngüde Geçici Belleğin Geri Alınması (Tasarım)	araştırmacı	2026-12-27	f2d82df6	düzeltilmeli
+belgeler/KEMGU_Grammar_EBNF.md	KEMGU EBNF Grammar Tanımı	katkıcı	2026-12-29	ba2ae723	tarihî
+belgeler/KEMGU_Kurulum.md	Seri konsol, imajlar ve kurulum deneyleri	işletim sistemi kullanan	2026-12-27	0f718dc8	geçerli
+belgeler/KEMGU_Lexer_Spesifikasyonu.md	KEMGU Lexer Spesifikasyonu	katkıcı	2026-12-26	3ed61b06	tarihî
+belgeler/KEMGU_Linear_Types_Spec_V1.md	KEMGU Linear Types Spec V1	araştırmacı	2026-12-29	be0298fd	tarihî
+belgeler/KEMGU_Mekanize_Onarim_Plan.md	KEMGU Mekanizasyon Çekirdek Onarım Planı (v2)	araştırmacı	2026-05-18	aac4ac4c	tarihî
+belgeler/KEMGU_Metateorem_V3.md	KEMGU V3 Bütünleşik Güvenlik Metateoremi	araştırmacı	2026-05-18	360746fc	düzeltilmeli
+belgeler/KEMGU_OS_ARM_SMP.md	KEMGU-OS ARM64 çok çekirdek desteği	katkıcı	2026-11-30	8047d3cd	geçerli
+belgeler/KEMGU_OS_Ag.md	KEMGU-OS ağ yığını	katkıcı	2026-12-17	67d8d7db	düzeltilmeli
+belgeler/KEMGU_OS_Donanim_Baslatma_Bekcisi.md	Sürücü başlatma bekçisi	katkıcı	2026-12-16	0856de1a	geçerli
+belgeler/KEMGU_OS_Donanim_Yol_Haritasi.md	KEMGU-OS — Gerçek Donanım Yol Haritası	katkıcı	2026-12-03	aa2a9ad4	tarihî
+belgeler/KEMGU_OS_Gercek_Donanim_Kilavuzu.md	KEMGU-OS gerçek donanım denemesi	işletim sistemi kullanan	2026-12-18	0a4db86e	düzeltilmeli
+belgeler/KEMGU_OS_Klavye_Duzeni.md	Türkçe klavye düzenleri	işletim sistemi kullanan	2026-12-28	be76bbcc	geçerli
+belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	KEMGU-OS teknik başvurusu ve kabuk komutları	işletim sistemi kullanan	2026-12-28	c0088f2d	geçerli
+belgeler/KEMGU_OS_Mimari.md	x86_64 çekirdeği ve sürücü katmanları	katkıcı	2026-12-09	6898535e	düzeltilmeli
+belgeler/KEMGU_OS_Program_Yazma.md	KEMGU-OS için program yazma	programcı	2026-12-24	6ba62229	geçerli
+belgeler/KEMGU_OS_SMP.md	KEMGU-OS x86 çok işlemci desteği	katkıcı	2026-11-27	4456ab01	düzeltilmeli
+belgeler/KEMGU_OS_Sabotaj_Envanteri.md	KEMGU OS sabotaj envanteri	katkıcı	2026-12-11	95922647	tarihî
+belgeler/KEMGU_OS_Syscall_ABI.md	KEMGU-OS kullanıcı ABI'si v2	programcı	2026-12-22	f760b5c9	geçerli
+belgeler/KEMGU_OS_USB_Olaylari.md	xHCI olayları	katkıcı	2026-12-25	a986a0a5	geçerli
+belgeler/KEMGU_Operasyonel_Semantik.md	KEMGU Operasyonel Semantik V1 (DRF Önkoşulu)	araştırmacı	2026-05-15	8079cdc7	düzeltilmeli
+belgeler/KEMGU_Raspberry_Pi.md	KEMGU Raspberry Pi seri konsolu	işletim sistemi kullanan	2026-12-27	b260aeb9	geçerli
+belgeler/KEMGU_Realtime_Spec_V1.md	KEMGU Gerçek-Zamanlı (Hard Real-Time) Spec V1	araştırmacı	2026-05-14	65f7f80c	tarihî
+belgeler/KEMGU_SIMD_Spec_V1.md	KEMGU SIMD Intrinsics Spec V1	araştırmacı	2026-12-25	54392d3f	tarihî
+belgeler/KEMGU_Sabitsure_Spec_V1.md	KEMGU Sabitsüre (Constant-Time) Spec V1	araştırmacı	2026-12-24	3832e345	tarihî
+belgeler/KEMGU_Test_Altyapisi.md	KEMGU test altyapısı	katkıcı	2026-12-20	c951c48f	düzeltilmeli
+belgeler/KEMGU_Yetki_Odunc_Tasarim.md	yetki<R> ödünç alma — tasarım notu (LOOP D2, yol haritası H1d)	araştırmacı	2026-11-06	e347a9a1	tarihî
+belgeler/KILAVUZ.md	KEMGU Dil Rehberi	programcı	2026-05-14	0327c1a9	tekrar
+belgeler/KURULUM.md	Kurulum paketlerinin kaynakları	katkıcı	2026-12-28	62caafdf	geçerli
+belgeler/Kanal_Omru_Arastirma_Notu.md	Kanal Ömrü — Araştırma Notu	araştırmacı	2026-09-02	6eecc590	tarihî
+belgeler/Kararlilik.md	KEMGU kararlılık sınamaları	katkıcı	2026-12-20	065ec67c	düzeltilmeli
+belgeler/Kurulum_Paket.md	Linux paketinden ilk program	ilk kez deneyen	2026-12-29	44e597e9	geçerli
+belgeler/Linguist_Basvurusu.md	KEMGU için Linguist başvuru hazırlığı	katkıcı	2026-12-20	5607ed6b	geçerli
+belgeler/M900_Tiny_Ilk_Acilis.md	Lenovo ThinkCentre M900 Tiny ilk açılış	işletim sistemi kullanan	2026-12-17	3d957898	geçerli
+belgeler/MAVLink_Seri.md	MAVLink seri maliyeti	katkıcı	2026-12-20	c4101ba0	geçerli
+belgeler/MIMARI.md	KEMGU derleyicisinin yapısı	katkıcı	2026-05-13	0b4a8c49	geçerli
+belgeler/README.md	Okura göre belge dizini	tüm okurlar	2026-12-29	4a895bcb	geçerli
+belgeler/Surum_Notlari_1.0.md	KEMGU 1.0 sürüm notları · Taslak	katkıcı	2026-12-29	592ed755	geçerli
+belgeler/TaggedUnion_Codegen_Direktif.md	Tagged-Union (sonuç/seçimlik/çeşit) Self-Host Codegen Direktifi	katkıcı	2026-06-21	380fefbb	tarihî
+belgeler/Tarayici_T1.md	Okuyucu T1 · ayrıştırma ve stil	katkıcı	2026-12-19	4562ac20	düzeltilmeli
+belgeler/Tarayici_T2.md	Okuyucu T2 · kutu ağacı ve çizim	katkıcı	2026-12-19	76c3b600	düzeltilmeli
+belgeler/Tarayici_T3.md	Okuyucu T3 · gezinme ve formlar	katkıcı	2026-12-19	220c229a	düzeltilmeli
+belgeler/Tarayici_T4.md	Okuyucu T4 · masaüstü ve oturum	katkıcı	2026-12-19	7aa5ca02	düzeltilmeli
+belgeler/Tarayici_T5.md	Okuyucu T5 · düzen ve medya	katkıcı	2026-12-19	66651c2b	düzeltilmeli
+belgeler/Tarayici_T6.md	Okuyucu T6 · sütunlar ve GET formları	katkıcı	2026-12-19	a99c0e7e	düzeltilmeli
+belgeler/Test_Kosucu.md	x86 QEMU test koşucusu	katkıcı	2026-12-19	b5d8eebe	düzeltilmeli
+belgeler/X86_Fiziksel_Donanim_Kontrol_Listesi.md	x86_64 UEFI fiziksel donanım kontrol listesi	katkıcı	2026-11-27	a9e5a047	geçerli
+belgeler/Yuk_Altinda_Kararlilik.md	Yük altında kararlılık	katkıcı	2026-12-21	9b1ee29c	geçerli
+belgeler/arsiv/BASLAMAK.md	Arşiv · KEMGU Geliştirici Onboarding'i	ilk kez deneyen	2026-12-24	902d283d	tarihî
+belgeler/arsiv/D-086_Driver_Entegrasyon_Gunlugu.md	Arşiv · Sürücü entegrasyon günlüğü	katkıcı	2026-12-24	902d283d	tarihî
+belgeler/arsiv/D3_Selfhost_Parite_Denetimi.md	Arşiv · Self-Host Codegen Parite Denetimi (D3)	katkıcı	2026-12-29	4a895bcb	tarihî
+belgeler/arsiv/F4.2b_Direktif.md	Arşiv · F4.2b DIREKTİF — Bölge/Escape Analizini Self-Host'a Taşıma + İLK GERÇEK serbest	katkıcı	2026-12-29	4a895bcb	tarihî
+belgeler/arsiv/KEMGU-OS-readiness.md	Arşiv · KEMGU-OS Readiness Envanteri — SALT-OKUNUR Zemin Tespiti	katkıcı	2026-12-24	902d283d	tarihî
+belgeler/arsiv/KEMGU-novelty-pozisyon.md	Arşiv · KEMGU Novelty-Pozisyon Analizi — Yayın-Öncesi DÜRÜST Literatür Değerlendirmesi	araştırmacı	2026-12-29	4a895bcb	tarihî
+belgeler/arsiv/KEMGU_DRF_Genisletme_Plan.md	Arşiv · KEMGU DRF (Data Race Freedom) Teoremi Genişletme Planı	araştırmacı	2026-12-29	4a895bcb	tarihî
+belgeler/arsiv/KEMGU_Direktif_Ek_v1.1.md	Arşiv · KEMGU Geliştirme Direktifi — Ek v1.1 (Operasyonel Kalibrasyon)	katkıcı	2026-12-29	4a895bcb	tarihî
+belgeler/arsiv/KILAVUZ.md	Arşiv · KEMGU Dil Rehberi	programcı	2026-12-29	4a895bcb	tarihî
+belgeler/arsiv/MIMARI.md	Arşiv · KEMGU Derleyici Mimarisi	katkıcı	2026-12-24	902d283d	tarihî
+belgeler/arsiv/TaggedUnion_Codegen_Direktif.md	Arşiv · Tagged-Union (sonuç/seçimlik/çeşit) Self-Host Codegen Direktifi	katkıcı	2026-12-29	4a895bcb	tarihî
+belgeler/arsiv/kripto.md	Arşiv · Kripto Modülü (stdlib/kripto)	programcı	2026-12-29	4a895bcb	tarihî
+belgeler/dil/KEMGU_Dil_Tanimi_1.0.md	KEMGU Dil Tanımı 1.0	programcı	2026-12-29	d2812979	düzeltilmeli
+belgeler/dil/anahtar.md	Anahtar sözcükler	programcı	2026-12-23	9c7afe03	geçerli
+belgeler/dil/dizin.md	Terimler ve kural dizini	programcı	2026-12-27	f2d82df6	geçerli
+belgeler/dil/editor.md	Editör gramerinin kapsamı	programcı	2026-12-29	d62e3d0b	geçerli
+belgeler/dil/gramer.md	Sözdizimi ve öncelik	programcı	2026-12-29	22e68cd0	geçerli
+belgeler/dil/panik.md	Panik ve çıkış	programcı	2026-12-28	0296d07d	geçerli
+belgeler/dil/tani.md	Tanı dizini	programcı	2026-12-29	7837d8d0	geçerli
+belgeler/dil/yerlesik.md	Yerleşik işlevler	programcı	2026-12-28	31780cf8	geçerli
+belgeler/donanim/hp_x360_11/acilis_tani9.txt	HP x360 ilk açılış tanı kaydı	katkıcı	2026-12-02	e9b60cd9	tarihî
+belgeler/kitap/01-baslangic.md	İlk program	programcı	2026-12-29	d93a8b20	geçerli
+belgeler/kitap/02-akis.md	Denetim akışı ve işlevler	programcı	2026-12-29	d93a8b20	geçerli
+belgeler/kitap/03-veri.md	Veriyi modelleme	programcı	2026-12-29	07756cce	geçerli
+belgeler/kitap/04-bellek.md	Bellek ve yaşam süresi	programcı	2026-12-28	5d4205be	geçerli
+belgeler/kitap/05-tekkez.md	Tek kullanımlık değerler	programcı	2026-12-28	cb43eefb	geçerli
+belgeler/kitap/06-moduller.md	Genel işlevler ve modüller	programcı	2026-12-29	d93a8b20	geçerli
+belgeler/kitap/07-gorev.md	Görev ve kanal	programcı	2026-12-29	07756cce	geçerli
+belgeler/kitap/08-yetki.md	Sabit süre ve yetki	programcı	2026-12-25	1d510fd9	geçerli
+belgeler/kitap/09-metin.md	Metin ve Türkçe harfler	programcı	2026-12-29	d93a8b20	geçerli
+belgeler/kitap/10-hata.md	Hata işleme	programcı	2026-12-29	07756cce	geçerli
+belgeler/kitap/11-generic.md	Generic işlevler ve özellikler	programcı	2026-12-28	5d4205be	geçerli
+belgeler/kitap/12-stdlib.md	Standart kütüphane turu	programcı	2026-12-29	07756cce	geçerli
+belgeler/kitap/13-araclar.md	Derleme, tanılar ve dil sunucusu	programcı	2026-12-25	556c428f	geçerli
+belgeler/kitap/14-proje.md	İki dosyalı bir proje	programcı	2026-12-25	5245a5df	geçerli
+belgeler/kitap/15-hatalar.md	Sık yapılan hatalar	programcı	2026-12-28	cb43eefb	geçerli
+belgeler/kitap/16-programlar.md	Okunacak programlar	programcı	2026-12-29	07756cce	geçerli
+belgeler/kitap/17-hizli-program.md	Hızlı program yazmak	programcı	2026-12-29	b0012950	geçerli
+belgeler/kitap/18-rota.md	Bir rota bul	programcı	2026-12-29	94ddd9e7	geçerli
+belgeler/kitap/cozumler.md	Alıştırma çözümleri	programcı	2026-12-29	94ddd9e7	geçerli
+belgeler/kitap/dizin/kurallar.md	Dil tanımından derse	programcı	2026-12-27	f2d82df6	geçerli
+belgeler/kitap/tani-dizini.md	Tanı kodları dizini	programcı	2026-12-29	f82b46f3	geçerli
+belgeler/kullanici/README.md	Teknik başvuru eki · USB imajında seri oturum	işletim sistemi kullanan	2026-12-29	f36f2f33	geçerli
+belgeler/kullanici/arm.md	ARM64 seri kabuğu	işletim sistemi kullanan	2026-12-25	aa1a5473	geçerli
+belgeler/kullanici/ekran/ayarlar.png	Masaüstü ekranı · ayarlar	işletim sistemi kullanan	2026-12-25	4d06e48c	geçerli
+belgeler/kullanici/ekran/dosyalar.png	Masaüstü ekranı · dosyalar	işletim sistemi kullanan	2026-12-25	4d06e48c	geçerli
+belgeler/kullanici/ekran/duzenle.png	Masaüstü ekranı · duzenle	işletim sistemi kullanan	2026-12-25	4d06e48c	geçerli
+belgeler/kullanici/ekran/gorev.png	Masaüstü ekranı · gorev	işletim sistemi kullanan	2026-12-25	4d06e48c	geçerli
+belgeler/kullanici/ekran/goruntuleyici.png	Masaüstü ekranı · goruntuleyici	işletim sistemi kullanan	2026-12-25	4d06e48c	geçerli
+belgeler/kullanici/ekran/terminal.png	Masaüstü ekranı · terminal	işletim sistemi kullanan	2026-12-25	4d06e48c	geçerli
+belgeler/kullanici/en/README.md	A first look at KEMGU	ilk kez deneyen	2026-12-25	8ab05c8f	geçerli
+belgeler/kullanici/en/install.md	Build and run	ilk kez deneyen	2026-12-25	5245a5df	geçerli
+belgeler/kullanici/en/tour.md	A five-line tour	ilk kez deneyen	2026-12-25	8ab05c8f	geçerli
+belgeler/kullanici/ilk_gun.md	KEMGU-OS ile ilk gün	işletim sistemi kullanan	2026-12-28	52325b57	geçerli
+belgeler/kullanici/kisayollar.md	Masaüstü kısayolları	işletim sistemi kullanan	2026-12-29	535b62b0	geçerli
+belgeler/kullanici/komutlar.md	Kabuk komut dizini	işletim sistemi kullanan	2026-12-25	d1172d7d	geçerli
+belgeler/kurulum/README.md	KEMGU'yu derle	ilk kez deneyen	2026-12-27	0f718dc8	geçerli
+belgeler/kurulum/donanim.md	Gerçek bilgisayarda deneme	ilk kez deneyen	2026-12-27	0f718dc8	geçerli
+belgeler/kurulum/qemu.md	KEMGU-OS'u sanal makinede aç	ilk kez deneyen	2026-12-27	0f718dc8	geçerli
+belgeler/kurulum/telefon.md	KEMGU-OS'u Android telefonda dene (taslak)	ilk kez deneyen	2026-12-27	e3258630	geçerli
+belgeler/stdlib/README.md	Standart kütüphane sözleşmeleri	programcı	2026-12-29	663a1994	geçerli
+belgeler/stdlib/dizi.md	stdlib::dizi — Dizi<T> Yardımcıları	programcı	2026-12-26	96bff726	düzeltilmeli
+belgeler/stdlib/dosya.md	stdlib/dosya — Dosya G/Ç (I/O)	programcı	2026-12-27	f2d82df6	düzeltilmeli
+belgeler/stdlib/karsilastir.md	Stdlib — karsilastir	programcı	2026-06-20	a1f4e694	düzeltilmeli
+belgeler/stdlib/kripto.md	Kripto Modülü (stdlib/kripto)	programcı	2026-06-20	a1f4e694	düzeltilmeli
+belgeler/stdlib/matematik.md	Stdlib — Temel Matematik (matematik.kem)	programcı	2026-12-26	96bff726	düzeltilmeli
+belgeler/stdlib/metin.md	Stdlib: metin — Metin (String) Manipülasyon	programcı	2026-12-25	c7a4068a	düzeltilmeli
+belgeler/stdlib/opsiyonel.md	stdlib — opsiyonel.kem	programcı	2026-06-20	a1f4e694	düzeltilmeli
+belgeler/stdlib/sayisal.md	Stdlib — sayisal (Sayısal Yardımcılar)	programcı	2026-12-26	96bff726	düzeltilmeli
+belgeler/stdlib/sonuc.md	Stdlib — sonuc.kem	programcı	2026-12-25	20056ece	düzeltilmeli
+belgeler/surum/1.0.md	1.0 uyumluluk sözü ve kapsamı	katkıcı	2026-12-25	43704ea8	geçerli
+belgeler/surum/tarihce.md	Tarihî metinler ve güncel karşılıkları	katkıcı	2026-12-25	43704ea8	geçerli
+belgeler/yuk_beklemeleri.tsv	Yük deneyindeki bekleme noktaları	katkıcı	2026-12-21	85fc241a	geçerli
+belgeler/yuk_duyarliligi.tsv	Yük deneyinin duyarlılık ölçümleri	katkıcı	2026-12-20	deec91f4	geçerli

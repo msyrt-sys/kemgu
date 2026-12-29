@@ -132,5 +132,5 @@ HID klavye raporunu ve USB depodan sektör okumasını ölçer. Deney
 bağlantıları C26-009 kaydında izlenir.
 
 `make -f tests/drivers/Makefile.drivers calistir_dalga26_arm_acilis`
-C ve self-host çekirdeklerinde ilk seri kabuk istemine kadar geçen
-süreyi üçer bağımsız QEMU açılışında ölçer.
+ARM çekirdeğinde ilk seri kabuk istemine kadar geçen
+süreyi üç bağımsız QEMU açılışında ölçer.

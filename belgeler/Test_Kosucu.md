@@ -235,7 +235,7 @@ yalnız G6 kapılarını ölçer. Yüksüz yerel doğrulama için
 Linux'ta depo kökünden çalıştırın.
 
 ```sh
-python3 -B tools/kosucu/profil.py calistir_bm_x86_dosyalar_bolum_c_gezgin --dizin build/profil --aralik 0.05
+python3 -B tools/kosucu/profil.py calistir_bm_x86_dosyalar_bolum_gezgin --dizin build/profil --aralik 0.05
 make -f tests/drivers/Makefile.drivers test-dalga64
 ```
 

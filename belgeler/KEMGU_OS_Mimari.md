@@ -14,7 +14,7 @@ ACPI tablolarından MADT kesme yolları ve FADT güç bilgisi okunur. PCI tarama
 
 Aygıtın kayıtlarını ve durum geçişlerini `drivers/` altında tanımlayın. Durum makinesine son G/Ç yanıtını verin. Bir sonraki isteği, tamamlanmayı veya açıklamalı hatayı döndürsün. Gerçek port, MMIO ya da DMA erişimini x86 yürütücüsüne bağlayın. Örneğin AHCI durum makinesini hem sahte aygıt hem de gerçek QEMU modeli aynı girişten çalıştırır. Her beklemeye aygıt durumu için üst sınır koyun. [AHCI durum makinesi](../drivers/ahci/cekirdek.kem) · [G/Ç yürütücüsü](../runtime/mimari/x86_64/kem_gc_yurut.kem)
 
-Saf testleri `tests/drivers/` altına ekleyin. Yeni test dizinini Makefile'daki `CHATGPT_TESTLER` listesine dahil edin. `make calistir_chatgpt_kopru` ile iki derleyici sonucunu karşılaştırın. QEMU aygıtı için gerçek G/Ç senaryosu ekleyin. Disk yazan bir sürücüde konuk kapandıktan sonra host üzerinden yazılan ve korunması gereken baytları denetleyin. [AHCI host testleri](../tests/drivers/ahci) · [QEMU koşumu](../test/bm_x86_ahci_harness.sh)
+Saf testleri `tests/drivers/` altına ekleyin. Yeni test dizinini Makefile'daki `CHATGPT_TESTLER` listesine dahil edin. `make calistir_chatgpt_kopru` ile testleri çalıştırıp çıkış kodlarını denetleyin. QEMU aygıtı için gerçek G/Ç senaryosu ekleyin. Disk yazan bir sürücüde konuk kapandıktan sonra host üzerinden yazılan ve korunması gereken baytları denetleyin. [AHCI host testleri](../tests/drivers/ahci) · [QEMU koşumu](../test/bm_x86_ahci_harness.sh)
 
 ## Kesme ve süreçler
 

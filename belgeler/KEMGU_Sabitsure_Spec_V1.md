@@ -1,3 +1,5 @@
+> Tarihî belge; geçerlisi: [güncel başvuru](dil/KEMGU_Dil_Tanimi_1.0.md#dt-es-002).
+
 # KEMGU Sabitsüre (Constant-Time) Spec V1
 
 **Durum:** TASLAK (Direktif Hedef 1 — Kırılamaz Güvenlik altında).

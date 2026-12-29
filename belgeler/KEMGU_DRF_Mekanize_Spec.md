@@ -1,3 +1,5 @@
+> Tarihî belge; geçerlisi: [güncel başvuru](../proofs/drf-v2-lean/Kemgu.lean).
+
 # KEMGU DRF Mekanize Spec V1 (Lean 4)
 
 **Tarih:** 2026-05-17
@@ -543,13 +545,13 @@ Side-Channel en yeni ve karmaşık → kolay'dan zora.
 - [`KEMGU_Operasyonel_Semantik.md`](KEMGU_Operasyonel_Semantik.md) — Op.Sem §1-8
 - [`KEMGU_DRF_Lemmalar.md`](KEMGU_DRF_Lemmalar.md) — DRF-L0..L7
 - [`KEMGU_DRF_Teoremi.md`](KEMGU_DRF_Teoremi.md) — Teorem 4'
-- [`KEMGU_DRF_Genisletme_Plan.md`](KEMGU_DRF_Genisletme_Plan.md) — Plan kararları
+- [`KEMGU_DRF_Genisletme_Plan.md`](arsiv/KEMGU_DRF_Genisletme_Plan.md) — Plan kararları
 - [`KEMGU_Bellek_Modeli.md`](KEMGU_Bellek_Modeli.md) — T1, T2, T3, T5, T6
 - [`KEMGU_Sabitsure_Spec_V1.md`](KEMGU_Sabitsure_Spec_V1.md) — Side-channel NI
 - [`KEMGU_Realtime_Spec_V1.md`](KEMGU_Realtime_Spec_V1.md) — BET §RT.8
 - [`KEMGU_Linear_Types_Spec_V1.md`](KEMGU_Linear_Types_Spec_V1.md) — Linear DRF-L2, L3
 - [`KEMGU_Capability_Spec_V1.md`](KEMGU_Capability_Spec_V1.md) — Capability DRF-L6
-- [`KEMGU_Direktif_Ek_v1.1.md`](KEMGU_Direktif_Ek_v1.1.md) — Plan Karar B
+- [`KEMGU_Direktif_Ek_v1.1.md`](arsiv/KEMGU_Direktif_Ek_v1.1.md) — Plan Karar B
 
 ### 9.2 Lean / Mekanize Belgeler (Sonra Yazılacak)
 
