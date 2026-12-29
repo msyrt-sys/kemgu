@@ -34,3 +34,18 @@ class Cikis(unittest.TestCase):
                 self.assertEqual(hata.exception.kod, 17)
                 yol.write_bytes(b'OK')
                 self.assertEqual(bekle('son', yol.read_bytes, surec=p, bildirim=yol), b'OK')
+
+    def test_qmp_yoklama(self):
+        with subprocess.Popen([sys.executable, '-c', 'input()'], stdin=subprocess.PIPE) as p:
+            try:
+                with patch('select.poll') as poll:
+                    poll.return_value.poll.return_value = []
+                    with dosya_bildirimi(None, p, .002) as uyan:
+                        uyan(10)
+                    poll.return_value.poll.assert_called_once_with(2)
+                with patch('os.pidfd_open', side_effect=OSError):
+                    with dosya_bildirimi(None, p) as uyan:
+                        self.assertIsNone(uyan)
+            finally:
+                p.stdin.write(b'\n')
+                p.stdin.flush()
