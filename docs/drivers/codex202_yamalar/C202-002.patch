@@ -1,0 +1,25 @@
+--- a/runtime/kdl_runtime.c
++++ b/runtime/kdl_runtime.c
+@@ -553,6 +553,22 @@
+  * bolgeyle (--tahliye: cagiranin %rho'su). */
+ const char *kdl_metin_birlestir(const char *a, const char *b) { return kdl_metin_birlestir_b(kdl_global_bolge_al(), a, b); }
+ const char *kdl_metin_birlestir_r(KdlBolge *rho, const char *a, const char *b) { return kdl_metin_birlestir_b(rho ? rho : kdl_global_bolge_al(), a, b); }
++
++/* Yalnız değerlendirme sırası değişmeyen, yan etkisiz üç metin için. */
++const char *kdl_metin_uc_r(KdlBolge *rho, const char *a, const char *b, const char *c) {
++    if (!a) a = "";
++    if (!b) b = "";
++    if (!c) c = "";
++    size_t na = strlen(a), nb = strlen(b);
++    size_t ilk = kdl_metin_boyu(na + nb);
++    size_t nc = strlen(c), n = kdl_metin_boyu(ilk + nc);
++    char *r = kdl_bolge_ayir(rho ? rho : kdl_global_bolge_al(), n + 1);
++    if (!r) return NULL;
++    memcpy(r, a, na);
++    memcpy(r + na, b, nb);
++    memcpy(r + ilk, c, nc + 1);
++    return r;
++}
+
+ /* [D-1135] `s = metin_birlestir(s, x)`: derleyici `d->kap`i yalniz `s` bu islevin eklemesinden cikan tamponu gosteriyor
+  * ve baska yerden gorulemiyorsa sifirdan farkli birakir (codegen.kem `br_topla`). O zaman x sona yazilir; tampon dolunca

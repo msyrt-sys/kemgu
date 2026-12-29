@@ -75,3 +75,10 @@ değer kondu. Öbekte yerinde sonuç yerel dizi başlığının adresiydi,
 çağrı bitince geçersizdi. Başlık süre dışında kendi bölgesine
 kopyalandı. Üçü de artık yalnız beklenen işte fark kodu 3 veriyor.
 C tarafında da dar aralık sayımı ve noktasız yol denetimi etkin.
+
+## 7. Üretici ve çalışma zamanı
+
+02.19 · tests/lig202/incele.py ile iki yerel girişte aynı LLVM
+doğrulandı. C202-001 geniş maske, C202-002 birleştirme, C202-003
+satır okuma, C202-004 bayt kopyası. İki çalışma zamanı taslağı
+git apply --check ile denetlendi, uygulanmadı. Seçim test_tumu.
