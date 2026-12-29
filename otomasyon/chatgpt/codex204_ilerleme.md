@@ -13,3 +13,8 @@ Her adımda seçiciyi önce çalıştırmadan sorguladım. Tam takımı seçtiğ
 2. Taban IR ve geçici kapı deneyi. `opt -passes=verify` geçti.
    Deneyde 140/153 eşik, adım 2 toplamı iki hedefte vektörleşti.
    Seçim yine `test_tumu`.
+3. Boş başlığı denetimli kola ayıran kapı ve yalnız hızlı kopyada
+   kanıtlanmış sayaç artışı. Eski tohumla kurulum geçti. Sabit nokta
+   343281 satır, 754 tanı eşit. İlk koşuda 42/49/50, adım 2 vektörleşti.
+   Ligde değişen 40 işlevde 40 boşluk dalı ve iki sayaç işareti dışında
+   fark yok. Seçim `selfhost/*` nedeniyle `test_tumu`.
