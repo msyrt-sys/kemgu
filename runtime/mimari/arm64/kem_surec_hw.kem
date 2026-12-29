@@ -9,6 +9,15 @@ sabit KAP_SAYFA: tam64 = 16;
 
 çıplak işlev kap_sifir(p: tam64, n: tam64) {
     değişken i: tam64 = 0;
+    // Sayfa boyunca her 64 baytta bir döngü dalı. Kısa çerçevelerde
+    // sonda kalan sözcükleri de önceki sırada temizle.
+    iken i+64<=n {
+        kg_yaz64(p+i,0); kg_yaz64(p+i+8,0);
+        kg_yaz64(p+i+16,0); kg_yaz64(p+i+24,0);
+        kg_yaz64(p+i+32,0); kg_yaz64(p+i+40,0);
+        kg_yaz64(p+i+48,0); kg_yaz64(p+i+56,0);
+        i=i+64;
+    }
     iken i < n { kg_yaz64(p+i,0); i=i+8; }
 }
 çıplak işlev kap_ttbr() -> tam64 {

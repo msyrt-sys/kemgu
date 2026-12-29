@@ -318,13 +318,27 @@ işlev afd_boru_bayt(t: tam64,s: tam64,p: tam64,n: tam64,yaz: mantıksal) -> tam
     değişken buf: tam64=t+8+AFD_META+(fd+1)*AFD_BORU_BOY;
     değişken konum: tam64=kg_oku64(r+32);
     değişken veri: tam64=kg_oku64(r+40);
-    değişken i: tam32=0;
-    eğer yaz { konum=konum+veri; }
-    iken (i olarak tam64)<bos {
-        değişken j: tam32=((konum+(i olarak tam64))%AFD_BORU_BOY) olarak tam32;
-        eğer yaz { kis_buf_yaz8(buf,j,kis_buf_oku8(p,i)); }
-        değilse { kis_buf_yaz8(p,i,kis_buf_oku8(buf,j)); }
-        i=i+1;
+    eğer yaz { konum=(konum+veri)%AFD_BORU_BOY; }
+    // İzin bütün aralık için yukarıda doğrulandı. Halka sonunda dur,
+    // yalnız iki adres de hizalıysa tam sözcük taşı.
+    değişken bas: tam64=konum;
+    değişken i: tam64=0;
+    iken i<bos {
+        değişken adet: tam64=AFD_BORU_BOY-bas;
+        eğer adet>bos-i { adet=bos-i; }
+        değişken hedef: tam64=p+i;
+        değişken kaynak: tam64=buf+bas;
+        eğer yaz { hedef=buf+bas; kaynak=p+i; }
+        değişken j: tam64=0;
+        eğer (hedef&7)==0 ve (kaynak&7)==0 {
+            iken j+8<=adet { kg_yaz64(hedef+j,kg_oku64(kaynak+j)); j=j+8; }
+        }
+        iken j<adet {
+            kis_buf_yaz8(hedef,j olarak tam32,kis_buf_oku8(kaynak,j olarak tam32));
+            j=j+1;
+        }
+        i=i+adet;
+        bas=0;
     }
     eğer yaz { kg_yaz64(r+40,veri+bos); }
     değilse { kg_yaz64(r+32,(konum+bos)%AFD_BORU_BOY); kg_yaz64(r+40,veri-bos); }
