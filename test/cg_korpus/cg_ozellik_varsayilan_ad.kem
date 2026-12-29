@@ -1,0 +1,26 @@
+// [D-1423] Aynı adlı varsayılan yöntem ayrı tiplerde, ayrı `K<..>` örneklerinde ve ayrı modüllerin aynı adlı yapılarında çakışmaz.
+özellik A { işlev m(&kendin) -> tam32 { ver 1; } }
+özellik B { işlev m(&kendin) -> tam32 { ver 2; } işlev z(&kendin) -> tam32 { ver kendin.m() * 10; } }
+yapı S { n: tam32; }
+yapı R { n: tam32; }
+yapı K<T> { v: T; }
+uygula A için S {}
+uygula B için R {}
+uygula A için K<tam64> {}
+uygula B için K<metin> {}
+uygula A için Dizi<tam32> {}
+uygula B için metin { işlev m(&kendin) -> tam32 { ver 7; } }
+modül ic {
+    yapı S { n: tam32; }
+    uygula B için S {}
+    genel işlev f() -> tam32 { değişken s = S { n: 0 }; ver s.z(); }
+}
+işlev main() -> tam32 {
+    değişken s = S { n: 0 };
+    değişken r = R { n: 0 };
+    değişken a: K<tam64> = K { v: 1 };
+    değişken b = K { v: "x" };
+    değişken d: Dizi<tam32> = [1];
+    yazdir_tam(s.m()); yazdir_tam(r.m()); yazdir_tam(a.m()); yazdir_tam(b.z()); yazdir_tam(d.m()); yazdir_tam("q".z()); yazdir_tam(ic::f());
+    ver 0;
+}

@@ -12,3 +12,6 @@ genel işlev yap<T: Deg>(x: T) { x.artir(); }
 genel yapı M { genel n: tam32; }
 uygula M { işlev bosm<T: P>(&kendin) -> seçimlik<T> { ver hiç; } }
 genel işlev kur() -> M { ver M { n: 1 }; }
+özellik Vr { işlev v(&kendin) -> tam32 { ver 1; } }
+uygula Vr için S {}
+uygula Vr için tam64 {}
