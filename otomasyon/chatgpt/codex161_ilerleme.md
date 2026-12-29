@@ -22,3 +22,7 @@ entegrasyona bırakıldı.
 - [x] 4 · 09.23 · 12/12 ve önceki 12 bozma geçti. D-984 sonrası
   ilk ebeveyn geçmişinde baş, ara ve uç eksikleri tam kimlikle ayrılıyor.
   Sabit eşik seçilmedi. Seçili koşum 11 sn, rc=2, bekleyen harita.
+- [x] 5 · 09.24 · 15/15. Kayıtlı raporda 1 karşılandı, 50 açık,
+  3 bayat, 0 ölçülmüyor, 4 kullanıcı kararı. Beş boş kanıt açık.
+  Yerel origin/main güncellendiği için canlı listede 33 eksik birleşme
+  vardı. Seçili koşum 10 sn, rc=2, aynı harita.

@@ -134,20 +134,32 @@ def degerlendir(m, tarifler, kayit, izler, yuzey, dil=None, gerekli=None):
                     kaynak=k.kaynak if k else "", olcum=k.gunluk.strip() if k else "")
 
     if ad in dis.BEKLENEN and not k:
-        return sonuc("ölçülmüyor", dis.BEKLENEN[ad])
+        # Ölçer verilmemişse eski çağıranlara bunu bildir. Okunan boş
+        # defter ise her desteklediği kimliği açıkça None ile gösterir.
+        if ad not in izler:
+            return sonuc("ölçülmüyor", dis.BEKLENEN[ad])
+        neden = "kayıt bekleniyor · commit, tarih, koşu kimliği, sonuç, SHA-256 · " + dis.BEKLENEN[ad]
+        if ad == "H5.11" and not dis.esik(m["esik"]):
+            neden += " Ardışık birleşme eşiği kullanıcı kararı."
+        return sonuc("açık", neden)
     if tur == "dış":
         if k.kod:
-            return sonuc("açık", k.gunluk)
+            neden = k.gunluk
+            if ad == "H5.11" and not dis.esik(m["esik"]):
+                neden += " · ardışık birleşme eşiği kullanıcı kararı"
+            return sonuc("açık", neden)
         # Arşiv hedefi sabittir. Sonraki derleyici değişiklikleri etiketi eskitmez.
         if ad != "H1.11" and (neden := yuzey.bayat(m, k.commit)):
             return sonuc("bayat", neden)
+        if ad == "H5.11" and not dis.esik(m["esik"]):
+            return sonuc("kullanıcı kararı", "ardışık birleşme eşiği kayıtlı değil")
         if ad == "H1.6":
             if neden := tum_takim(gerekli, kayit, k):
                 return sonuc("açık", neden)
             return sonuc("karşılandı", f"{len(gerekli)} kapı ve fiziksel kabul")
         return sonuc("karşılandı", k.gunluk)
     if ad == "H8.3" and (not re.fullmatch(r"\S+:[1-9]\d*", k.kaynak)
-                         or k.gunluk != "PXE=KABUK_HAZIR USB=KABUK_HAZIR"):
+                         or k.gunluk != defter.KILAVUZ):
         return sonuc("açık", "fiziksel günlük satırı veya iki açılış eksik")
     if ad == "H4.4":
         uygun = dil_kaniti.hiz((KOK / "CLAUDE.md").read_text(encoding="utf-8"))
@@ -206,8 +218,11 @@ def rapor(dosya=None, kayitli=False):
     fizik = list(tablo(DIZIN / "fiziksel.tsv", defter.FIZIKSEL))
     diger = list(tablo(DIZIN / "dis.tsv", defter.DIS))
     defter.denetle(diger, fizik)
-    izler = fiziksel_izler(fizik, liste)
-    izler.update(dis.kayitlar(diger))
+    gecmis = dis.main_gecmisi()
+    sinir = dis.esik(liste["H5.11"]["esik"])
+    izler = dict.fromkeys(dis.BEKLENEN)
+    izler.update(fiziksel_izler(fizik, liste))
+    izler.update(dis.kayitlar(diger, gecmis, sinir))
     if dosya is None:
         yerel = KOK / "build/zaman.tsv"
         dosya = yerel if not kayitli and yerel.is_file() else DIZIN / "takim.txt"
@@ -215,7 +230,17 @@ def rapor(dosya=None, kayitli=False):
     kayit = otomatik(dosya, hedefler.union(dil_kaniti.KAPILAR, gerekli))
     dil = dil_kaniti.kaynak()
     yuzey = Yuzey(KOK)
-    return [degerlendir(m, tarifler, kayit, izler, yuzey, dil, gerekli) for m in liste.values()]
+    sonuc = []
+    for ad, m in liste.items():
+        satir = degerlendir(m, tarifler, kayit, izler, yuzey, dil, gerekli)
+        if ad in dis.BEKLENEN:
+            satir["kayitlar"] = [s for s in (fizik if ad == "H8.3" else diger) if s["id"] == ad]
+        if ad == "H5.11":
+            satir["eksik_birlesmeler"] = dis.eksikler(satir["kayitlar"], gecmis)
+            satir["main_gecmisi"] = len(gecmis)
+            satir["ardisik_esik"] = sinir
+        sonuc.append(satir)
+    return sonuc
 
 
 def markdown(sonuclar):
@@ -247,6 +272,11 @@ def terminal(sonuclar):
         iz = f' {m["tarih"]} {m["commit"][:10]}' if m["tarih"] else ""
         print(f'{m["id"]:6} {m["durum"]:16} {m["iddia"]} · {m["kapi"].removeprefix("calistir_")}{iz}'
               + (f' · {m["neden"]}' if m["durum"] != "karşılandı" else ""))
+        if m["id"] == "H5.11":
+            if not m["main_gecmisi"]:
+                print("       D-984 sonrası yerel main birleşmesi bulunamadı")
+            for sha in m["eksik_birlesmeler"]:
+                print("       Eksik main birleşmesi", sha)
     sayi = Counter(m["durum"] for m in sonuclar)
     print(" · ".join(f"{sayi[d]} {d}" for d in DURUMLAR))
 

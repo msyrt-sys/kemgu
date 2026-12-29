@@ -167,6 +167,38 @@ class Main(unittest.TestCase):
         self.assertEqual([karar(n) for n in (None, 1, 2, 3, 4)], [1, 0, 0, 1, 1])
 
 
+class Rapor(unittest.TestCase):
+    def setUp(self):
+        self.liste = durum.olcutler(durum.DIZIN / "olcut.tsv")
+        self.tam = dis.git("rev-parse", "HEAD")
+        self.yuzey = durum.Yuzey(KOK)
+        self.iz = durum.Kanit(str(date.today()), self.tam, "g6.log:1", "geçti", 0)
+
+    def deger(self, ad, iz, **ek):
+        return durum.degerlendir(dict(self.liste[ad], **ek), {}, {}, {ad: iz}, self.yuzey,
+                                  gerekli={"calistir_kabul155"})
+
+    def test_bekleyen(self):
+        for ad in ("H1.6", "H1.11", "H1.14", "H5.11", "H8.3"):
+            satir = self.deger(ad, None)
+            self.assertEqual(satir["durum"], "açık")
+            for alan in ("kayıt bekleniyor", "commit", "tarih", "koşu kimliği", "sonuç", "SHA-256"):
+                self.assertIn(alan, satir["neden"])
+        self.assertIn("kullanıcı kararı", self.deger("H5.11", None)["neden"])
+
+    def test_bayat(self):
+        self.yuzey.yerel = [".github/workflows/ci.yml"]
+        self.assertEqual(self.deger("H1.14", self.iz)["durum"], "bayat", "bayat CI kabul edildi")
+        self.assertEqual(self.deger("H1.11", self.iz)["durum"], "karşılandı")
+
+    def test_karar(self):
+        self.yuzey.yerel = []
+        self.assertEqual(self.deger("H5.11", self.iz)["durum"], "kullanıcı kararı")
+        self.assertEqual(self.deger("H5.11", self.iz, esik="G6 · son 1 birleşme")["durum"], "karşılandı")
+        self.assertIn("kapı eksik", self.deger("H1.6", self.iz)["neden"])
+        self.assertEqual(self.deger("H1.14", self.iz)["durum"], "karşılandı")
+
+
 if __name__ == "__main__":
     if not unittest.main(verbosity=2, exit=False).result.wasSuccessful():
         raise SystemExit(1)
