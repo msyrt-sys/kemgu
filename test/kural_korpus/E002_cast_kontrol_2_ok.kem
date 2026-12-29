@@ -1,2 +1,2 @@
-// OK 632399871
+// OK 1387698025
 işlev f(a: Dizi<tam32>, b: metin) { a; }

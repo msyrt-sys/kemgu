@@ -1,0 +1,2 @@
+// OK 1665245825
+işlev f() { dizi_al(dizi_olustur(1),0); }

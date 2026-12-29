@@ -1,4 +1,4 @@
-// OK 1766178213
+// OK 963231489
 sabit S0: tam32 = S1;
 sabit S1: tam32 = S2;
 sabit S2: tam32 = S3;

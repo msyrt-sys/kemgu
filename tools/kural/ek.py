@@ -41,7 +41,7 @@ def ciftler(der, temel, durum, isci):
     return "ilk\tikinci\tgirdi\ttek_1\ttek_2\tbirlikte\n" + "\n".join(satir) + "\n"
 
 
-def konumlar(asli, der, temel, korpus, isci):
+def konumlar(asli, der, temel, korpus, isci, dokumler):
     # Dökümü donduran, insan iletisini donduran ve yalnız satıra bakan
     # testlerin kendi karşılaştırmalarını uygula. Önce özgün sonucu doğrula.
     bek = defaultdict(dict)
@@ -64,7 +64,7 @@ def konumlar(asli, der, temel, korpus, isci):
 
     def dene(d):
         def fark(eksen):
-            rc, c, _ = d.kos(der, eksen)
+            rc, c, _ = d.kos(der, eksen) if eksen else dokumler[d]
             satirlar = c.decode("utf-8").splitlines()
             if eksen:
                 konum = 1 if eksen == "satir" else 2

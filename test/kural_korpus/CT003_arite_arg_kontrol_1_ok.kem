@@ -1,0 +1,3 @@
+// OK 1872943474
+işlev g(x: tam32) {}
+işlev f(x: tam32) { g(x + 1); }

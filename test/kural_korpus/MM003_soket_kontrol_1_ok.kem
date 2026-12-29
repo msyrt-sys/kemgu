@@ -1,0 +1,8 @@
+// OK 2039447364
+işlev f() {
+    // Adres tipini tek başına sınamak için soket yetkisi geri alınır.
+    değişken y = yetki_olustur(2, 3);
+    değişken h = soket_baglan(y, "127.0.0.1", 9);
+    geri_al(y);
+    soket_kapat(h);
+}
