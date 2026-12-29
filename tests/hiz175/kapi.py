@@ -96,6 +96,8 @@ işlev main() -> tam32 {
 
 def kos(td, ad, taban):
     yol = Path("stdlib", ad + ".kem")
+    if ad == "kume":
+        yol = Path("stdlib/dizi.kem") if taban else KOK / "kume.kem"
     kaynak = (sp.check_output(["git", "show", taban + ":" + yol.as_posix()]).decode()
               if taban else yol.read_text(encoding="utf-8"))
     govde, adlar = DENEY[ad]

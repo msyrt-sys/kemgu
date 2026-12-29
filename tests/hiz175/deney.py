@@ -226,3 +226,19 @@ BOYLAR = {"istatistik": "ist_boyut", "geometri": "geo_boyut",
           "kesir": "kesir_gecerli_mi"}
 for modul, ad in BOYLAR.items():
     ekle(modul, "", [cagir(ad, ad + "(x)", "mantik175" if modul == "kesir" else "bildir175")])
+
+# Genel sürümün == sözleşmesini daraltmadan deney dizinindeki tam32 önerisini ölç.
+ekle("kume", "", [
+    cagir("benzersiz", "benzersiz(x)"),
+    cagir("kesisim", "kesisim(x, y)"),
+    cagir("birlesim", "birlesim(x, y)"),
+    cagir("fark", "fark(x, y)"),
+    cagir("tekrar_eden_mi", "tekrar_eden_mi(x)", "mantik175"),
+], """
+    değişken uc: Dizi<tam32> = [2147483647, -2147483647 - 1, 0, 2147483647];
+    liste175(benzersiz(uc));
+    liste175(kesisim(uc, x));
+    liste175(birlesim(x, uc));
+    liste175(fark(uc, x));
+    mantik175(tekrar_eden_mi(uc));
+""")

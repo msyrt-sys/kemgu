@@ -1,0 +1,54 @@
+// Dalga 175 önerisi. Eşitlik yeterli olan genel API yerine geçirilmez.
+// İlk görülme sırasını girişten, üyeliği sıralı kopyadan al.
+// Her anahtarın işareti ilk eşit öğenin konumundadır.
+kullan stdlib::dizi::{ kopyala, birlestir_iki };
+kullan stdlib::sirali::{ hizli_sirala, sirali_konum };
+
+işlev benzersiz(xs: Dizi<tam32>) -> Dizi<tam32> {
+    değişken anahtar = hizli_sirala(kopyala(xs));
+    değişken n = dizi_boyut(xs);
+    değişken alindi: Dizi<tam8> = dizi_olustur(n);
+    için x: xs { dizi_ekle(alindi, 0); }
+    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
+    için x: xs {
+        değişken i = sirali_konum(anahtar, x);
+        eğer alindi[i] == 0 {
+            alindi[i] = 1;
+            dizi_ekle(sonuc, x);
+        }
+    }
+    ver sonuc;
+}
+
+işlev birlesim(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
+    ver benzersiz(birlestir_iki(a, b));
+}
+
+işlev sec175(a: Dizi<tam32>, b: Dizi<tam32>, ortak: mantıksal) -> Dizi<tam32> {
+    değişken anahtar = hizli_sirala(kopyala(b));
+    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
+    için x: benzersiz(a) {
+        değişken i = sirali_konum(anahtar, x);
+        değişken var_mi = i < dizi_boyut(anahtar) ve anahtar[i] == x;
+        eğer var_mi == ortak { dizi_ekle(sonuc, x); }
+    }
+    ver sonuc;
+}
+
+işlev kesisim(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
+    ver sec175(a, b, doğru);
+}
+
+işlev fark(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
+    ver sec175(a, b, yanlış);
+}
+
+işlev tekrar_eden_mi(xs: Dizi<tam32>) -> mantıksal {
+    değişken anahtar = hizli_sirala(kopyala(xs));
+    değişken i = 1;
+    iken i < dizi_boyut(anahtar) {
+        eğer anahtar[i - 1] == anahtar[i] { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
