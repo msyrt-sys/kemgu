@@ -1,0 +1,15 @@
+// [D-1522, D-1523, D-1529, D-1531] Kısa devre, küresel yöntemi, tekkez yükü ve özyineli yapı modül sınırında.
+kullan d1522_m;
+işlev main() -> tam32 {
+    değişken a = yanlış;
+    eğer a ve (d1522_m::PATLA == 0) { ver 1; }
+    eğer a ve (d1522_m::DOLAY == 0) { ver 2; }
+    eğer (d1522_m::IYI == 7) == yanlış { ver 3; }
+    eğer d1522_m::artir() + d1522_m::artir() != 17179869187 { ver 4; }
+    değişken b: d1522_m::B<tam64> = d1522_m::B { x: d1522_m::K2 { ic: [] }, n: 8589934594 };
+    dizi_ekle(b.x.ic, b);
+    eğer b.x.ic[0].n != 8589934594 { ver 5; }
+    değişken s: d1522_m::S<tam64> = d1522_m::S::V(tekkez_olustur(8589934595));
+    eşleş s { d1522_m::S::V(t) => { eğer kullan(t) != 8589934595 { ver 6; } } d1522_m::S::Y => { ver 7; } }
+    ver 42;
+}

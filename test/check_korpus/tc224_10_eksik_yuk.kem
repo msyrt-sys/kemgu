@@ -1,0 +1,9 @@
+// [D-1532] Tipi bilinmeyen yükü bağlamayan aynı kollar geçerlidir.
+çeşit K<T> { D(T), B }
+çeşit K3<A, C> { D(A, C), B }
+işlev f0() -> tam32 { eşleş &tamam(42) { tamam(v) => { ver v; } hata(_) => {} } ver 0; }
+işlev f1() -> tam32 { eşleş K::D(tamam(42)) { K::D(tamam(v)) => { ver v; } K::D(hata(_)) => {} K::B => {} } ver 0; }
+işlev f2() -> tam32 { eşleş K3::D(1, tamam(1)) { K3::D(a, hata(_)) => {} _ => {} } ver 0; }
+işlev f3() -> tam32 { eşleş K::D(değer(tamam(1))) { K::D(değer(hata(_))) => {} _ => {} } ver 0; }
+işlev f4() -> tam32 { eşleş değer(K::D(tamam(3))) { değer(K::D(hata(_))) => {} _ => {} } ver 0; }
+işlev f5() -> tam32 { eşleş K::D(tamam(42)) { K::D(x) => { eşleş x { tamam(v) => { ver v; } hata(_) => {} } } K::B => {} } ver 0; }

@@ -1,0 +1,10 @@
+// [D-1522] Dışa açılan sabitlerin ilk değeri: biri panikler, biri paniklemez.
+genel sabit PATLA: tam32 = 1 / 0;
+genel sabit DOLAY: tam32 = PATLA + 1;
+genel sabit IYI: tam32 = 3 + 4;
+genel yapı K2<T> { genel ic: Dizi<T>; }
+genel yapı B<T> { genel x: K2<B<T>>; genel n: T; }
+genel çeşit S<T> { V(tekkez<T>), Y }
+küresel değişken say: tam64 = 8589934592;
+uygula tam64 { işlev art(&değişken kendin) { güvensiz { *kendin = *kendin + 1; } } }
+genel işlev artir() -> tam64 { güvensiz { say.art(); ver say; } }

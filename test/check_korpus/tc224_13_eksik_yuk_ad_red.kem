@@ -1,0 +1,4 @@
+// [D-1532] Eksik tip desenin bağladığı adla içteki `eşleş`e taşınır (T014).
+çeşit K<T> { D(T), B }
+çeşit K3<A, C> { D(A, C), B }
+işlev f0() -> tam32 { eşleş K::D(tamam(42)) { K::D(x) => { eşleş x { tamam(v) => { ver v; } hata(e) => { ver e; } } } K::B => {} } ver 0; }

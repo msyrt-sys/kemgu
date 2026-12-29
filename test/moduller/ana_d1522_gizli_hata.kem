@@ -1,0 +1,5 @@
+// [D-1522] İçe alınan sabitin ilk değeri panikleyebilir: gizli `ve`nin sağında CT001.
+kullan d1522_m::{DOLAY, IYI};
+işlev f(t: sabitsüre<mantıksal>, s: sabitsüre<tam32>) -> mantıksal { ver ifşa(t ve (s == DOLAY)); }
+işlev g(t: sabitsüre<mantıksal>, s: sabitsüre<tam32>) -> mantıksal { ver ifşa(t ve (s == IYI)); }
+işlev main() -> tam32 { ver 0; }

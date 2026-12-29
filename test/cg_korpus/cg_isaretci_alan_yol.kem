@@ -1,0 +1,28 @@
+// [D-1525] `k.p[0].x`: alan, öğe, çağrı, desen ve kapanıştan gelen `*T`.
+yapı Ic { v: tam64; }
+yapı N { x: tam8; y: tam64; m: metin; ic: Ic; }
+yapı K { p: *N; q: Dizi<*N>; }
+çeşit C { P(*N), Y }
+işlev don(p: *N) -> *N { ver p; }
+işlev main() -> tam32 {
+    güvensiz {
+        değişken n = N { x: 1, y: 2, m: "a", ic: Ic { v: 1 } };
+        değişken p0: *N = (&n) olarak *N;
+        değişken k = K { p: p0, q: [p0] };
+        k.p[0].y = 8589934592; eğer n.y != 8589934592 { ver 1; }
+        k.p[0].m = "b"; eğer n.m != "b" { ver 2; }
+        k.p[0].ic.v = 8589934593; eğer n.ic.v != 8589934593 { ver 3; }
+        k.q[0][0].x = 4; eğer n.x != 4 { ver 4; }
+        don(p0)[0].x = 5; eğer n.x != 5 { ver 5; }
+        eşleş C::P(p0) { C::P(p) => { p[0].x = 6; } C::Y => {} } eğer n.x != 6 { ver 6; }
+        eşleş k { K { p, q } => { p[0].x = 7; eğer n.x != 7 { ver 7; } q[0][0].x = 8; } } eğer n.x != 8 { ver 8; }
+        için p: k.q { p[0].ic.v = 9; } eğer n.ic.v != 9 { ver 9; }
+        eşleş p0 { p => { p[0].x = 10; } } eğer n.x != 10 { ver 10; }
+        değişken f = |p: *N| { güvensiz { p[0].x = 11; } }; f(p0); eğer n.x != 11 { ver 11; }
+        değişken g = || { güvensiz { p0[0].y = 12; k.p[0].x = 13; } }; g(); eğer (n.y != 12) veya (n.x != 13) { ver 12; }
+        değişken pp = p0; pp[0].x = 14; eğer n.x != 14 { ver 13; }
+        değişken ax = &k.p[0].ic.v; n.ic.v = 15; eğer *ax != 15 { ver 14; }
+        değişken ds = [n, n]; ds[1].x = 30; değişken pd: *N = p0; (*pd).x = 31; eğer n.x != 31 { ver 15; }
+    }
+    ver 42;
+}
