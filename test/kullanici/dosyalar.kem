@@ -1,12 +1,17 @@
 kullan drivers::ekran::yuzey::{ yuzey_bagla, yuzey_satir_kodu, yuzey_satir_ac, yuzey_yaz, yuzey_doldur, yuzey_glif };
 kullan drivers::uygulama::gezgin::{ gezgin_hedef, gezgin_kip_metin };
-kullan drivers::ekran::pencere::{ Pencere, PencereMasa, PNC_ARKA, pnc_masa, pnc_ac, pnc_fare, pnc_satir };
+kullan drivers::ekran::pencere::{ Pencere, PencereMasa, BASLIK_YUK, PNC_IC, PNC_ARKA, pnc_masa, pnc_ac, pnc_fare, pnc_satir };
 kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::ekran::psf::{ PsfFont, psf_coz, glif_indeksi };
 kullan drivers::ortak::utf8::{ utf8_coz };
 // Seçilen satır aynı dizin kaydını klavyeden ve fareyle açar.
 yapı GeGirdi { ad: metin; etiket: metin; dizin: mantıksal; kip: tam32; }
 yapı GeDurum { yol: metin; girdiler: Dizi<GeGirdi>; sec: tam32; ust: tam32; ileti: metin; }
+// Dizin kaydı satır sonuyla biter. metin_kes uzunluk okurken kaydı aşmasın.
+işlev ge_kes(kayit: tam64,boy: tam64) -> metin {
+    sis_bayt_koy(kayit+boy,0);
+    ver metin_kes(sis_dize(kayit),0,boy olarak tam32);
+}
 işlev ge_ust(s: metin) -> metin {
     değişken i: tam32 = metin_uzunluk(s)-1;
     iken i > 0 ve metin_bayt(s,i) != 47 { i=i-1; }
@@ -30,9 +35,7 @@ işlev ge_liste(g: &değişken GeDurum,y: metin,p: tam64) -> tam64 {
                 eğer dizi_boyut(xs) >= 512 { sis_kapat(fd); ver -34; }
                 değişken diz: mantıksal = i > bas ve sis_bayt_al(p+i-1) == 47;
                 değişken boy: tam64 = i-bas; eğer diz { boy=boy-1; }
-                // Dizin kaydı satır sonuyla biter. metin_kes uzunluk okurken kaydı aşmasın.
-                sis_bayt_koy(p+bas+boy,0);
-                değişken ad: metin = metin_kes(sis_dize(p+bas),0,boy olarak tam32);
+                değişken ad: metin = ge_kes(p+bas,boy);
                 değişken etiket: metin = ad;
                 eğer diz { etiket=metin_birlestir(ad,"/"); }
                 değilse {
@@ -227,6 +230,8 @@ işlev ge_pencere_satiri(baglam: tam64,taban: tam64,p: Pencere,y: tam32) -> tam3
         değişken ayir: tam32=sag;
         eğer izin { ayir=sag-40; }
         eğer y>=26 ve y<42 ve p.yuk>=68 {
+            // Yol satırı başlıkla kesiştiğinde metnin altında tek zemin kullan.
+            eğer y<BASLIK_YUK { yuzey_doldur(yuzey_satir_ac(taban),x,0,sag-x,1,PNC_IC); }
             ge_metin_satiri(v.font,taban,x,ayir,y-26,v.yol);
             eğer izin { ge_metin_satiri(v.font,taban,ayir,sag,y-26,v.izin_basligi); }
         }

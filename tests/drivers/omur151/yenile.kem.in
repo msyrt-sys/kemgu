@@ -1,11 +1,22 @@
 // /ev/veri/a.txt iki bayt. Bir sonraki dizin aynı tamponu gerçekten ezmeli.
+        // İlk listelemeden sonra ekran sorgusu da p'yi kullanır. Doğrudan
+        // iki ardışık okuma ile özellikle ikinci dizinin etkisini ayır.
+        eğer tur151==0 {
+            eğer ge_liste(g,"/ev/veri",p)!=0 veya sis_bayt_al(p)!=97 { ver 30; }
+            eğer sis_bayt_al(p+5)!=0 { kag_satir("SON151"); ver 40; }
+        }
         eğer dizi_boyut(g.girdiler)!=2 { ver 31; }
         eğer değil kag_esit(dizi_al(g.girdiler,1).ad,"a.txt") { ver 32; }
         eğer değil kag_esit(dizi_al(g.girdiler,1).etiket,"a.txt  2") { ver 33; }
         eğer tur151==0 {
             değişken baska: GeDurum=GeDurum{yol:"",girdiler:[],sec:0,ust:0,ileti:""};
             eğer ge_liste(&değişken baska,"/ev/bin",p)!=0 veya sis_bayt_al(p)==97 { ver 34; }
-            eğer değil kag_esit(dizi_al(g.girdiler,1).ad,"a.txt") { ver 35; }
+            eğer değil kag_esit(dizi_al(g.girdiler,1).ad,"a.txt") { kag_satir("KOPYA151"); ver 35; }
+            // Olmayan programda da argüman tablosunun iki yuvası temizlenmeli.
+            g.sec=1;
+            eğer ge_ac(g,"/ev/bin/yok.elf",p,"")>=0 { ver 38; }
+            eğer sis_alan(p,0)!=0 veya sis_alan(p,1)!=0 { kag_satir("ADRES151"); ver 39; }
+            g.sec=0;
         }
         olcu_dur(tur151,p);
         eğer tur151==SON151 { ver 0; }

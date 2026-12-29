@@ -43,7 +43,9 @@ def kaynak(s, adet, adim, panel):
              'eğer sis_olay_bekle(p,3,-1)<0 { ver 4; }')
     ek = (KOK/'yenile.kem.in').read_text(encoding='utf-8')
     if panel:
+        ek = degis(ek, 'ge_ac(g,', 'ge_ac(&değişken g,')
         ek = degis(ek, 'ge_pencere_dizin(&değişken v,g);', '')
+        ek = degis(ek, 'ge_liste(g,"/ev/veri",p)', 'ge_liste(&değişken g,"/ev/veri",p)')
         ek = degis(ek, 'ge_liste(g,g.yol,p)', 'ge_liste(&değişken g,g.yol,p)')
         ek = degis(ek, 'eğer değil ge_pencere_yenile(&m,g,&değişken v,taban) { ver 36; }',
                    'ge_iki_ciz(&değişken g,&değişken diger,sat,yari,sag);')
@@ -83,8 +85,8 @@ def kos(arm, adet, panel=False):
             # şeridi, her örnekte karşıt renge dönmek zorunda.
             satir(c, 400, 108, '', ODAK if sec else IC, w=32)
 
-    with TemporaryDirectory(dir='build', prefix='d151-') as tmp, patch.object(olc, 'derle', derle):
-        veriler = olc.kos(Path(tmp).resolve(), arm, ['dosyalar'], adet, adim, 'bugun',
+    with TemporaryDirectory(dir='build', prefix='d151-') as tmp:
+        veriler = olc.kos(Path(tmp).resolve(), arm, ['dosyalar'], adet, adim, 'bugun', hazirlayici=derle,
                           argumanlar={'dosyalar': arg}, gozlem=ekran)
     seri, = veriler.values()
     sinir(seri, adet, adim, panel)
