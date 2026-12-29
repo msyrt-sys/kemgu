@@ -68,12 +68,14 @@ geçebilir veya Linux'ta [işletim sistemini açabilirsin](qemu.md).
 `python3 -B tools/derleme/derle188.py ilk.kem --kip gelistir -o build/ilk`
 çalıştır. Sonra `./build/ilk` ile sonucu dene. Geliştirme kipi Clang'a
 `-O0` verir. Tip denetimi, sıfıra bölme, kaydırma, dizi ve vektör
-sınır denetimleri korunur. Kurulu Linux paketinde aynı kip için
-`kemgu --gelistir derle ilk.kem -o ilk` veya
-`kemgu --gelistir calistir ilk.kem` kullan.
+sınır denetimleri korunur. [Linux paketini](../Kurulum_Paket.md) kurduysan
+`"$HOME/.local/kemgu/kemgu" --gelistir derle ilk.kem -o ilk` veya
+`"$HOME/.local/kemgu/kemgu" --gelistir calistir ilk.kem` kullan.
+Bu seçenek paket başlatıcısına aittir. İki yolun denetimlerini
+[aynı sınama](../../tests/derleme188/kapi.py) karşılaştırır.
 
 Çalışma hızını ölçerken veya dağıtım için paketlerken olağan
-`-O2` yolunu kullan. Depo aracında bu kip `--kip tek` ve varsayılandır.
+`-O2` yolunu kullan. Depo aracı varsayılan olarak `--kip tek` kullanır.
 Büyük dosyalarda `--kip parca -j4` dört bağımsız nesne üretir.
 `--kip thin -j4` bağlarken parçalar arasında satır içi almayı da dener.
 Bu iki deneysel kip aynı sürümden clang, llvm-split ve ThinLTO için
