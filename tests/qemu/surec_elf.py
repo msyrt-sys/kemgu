@@ -255,9 +255,10 @@ def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, kemgu_araci=F
     return ozet.hexdigest()
 
 
-# Çekirdek gibi son kullanılan 64 kayıt, ayrıca ELF'ler için toplam bayt sınırı.
-KAYIT_SINIRI = 64
-BAYT_SINIRI = 64 * 1024 * 1024
+# Son kullanılanlar kalır. `--toplu` 75 program ister: sınır bundan küçükse sırayla isteyen kapı hiçbir kaydı
+# bulamaz. 512 kayıt iki mimariyi ve birkaç kaynak sürümünü birlikte taşır.
+KAYIT_SINIRI = 512
+BAYT_SINIRI = 512 * 1024 * 1024
 
 
 def buda(kok):
