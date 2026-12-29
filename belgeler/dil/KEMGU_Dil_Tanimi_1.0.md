@@ -77,6 +77,14 @@ işlev main() -> tam32 {
 }
 ```
 
+<a id="ayrilmis-adlar"></a>
+
+#### Ayrılmış adlar
+
+[46 anahtar sözcük](anahtar.md) vardır. Örneğin `genel` bir bildirimde
+görünürlüğü belirtir. Değişken adı olarak `genel` reddedilir (P046),
+`geneli` kabul edilir.
+
 <a id="dt-soz-002"></a>
 
 ### DT-SOZ-002 Sayı yazımı
@@ -238,6 +246,19 @@ işlev main() -> tam32 {
     ver 0;
 }
 ```
+
+<a id="atama-etkisi"></a>
+
+#### Atama hangi değeri değiştirir?
+
+Sayı parametresine atama çağırandaki sayıyı değiştirmez. Bir sayı
+`eşleş` kolunda yüke veya `için` döngüsünde öğeye verilen ada bağlanırsa
+o ada atama da yalnız yerel kopyayı değiştirir. Buna karşılık
+`d[i].n = 8` yazılabilir dizideki öğenin alanını değiştirir.
+Aynı dinamik diziyi paylaşan adlar yeni değeri görür.
+Salt okunur başvuruyla bu alana yazılamaz (T022).
+
+[Çalışan örnek](../kitap/02-akis.md) bu dört atamadan sonra kaynağı yeniden okur.
 
 <a id="dt-sozdizim-002"></a>
 
@@ -646,6 +667,16 @@ işlev al(x: sonuç<tam32, metin>) -> tam32 {
 }
 ```
 
+<a id="yuk-tipi"></a>
+
+#### Yükün tipi bilinmiyorsa
+
+`tamam(42)` başarı tipini verir. Hata kolunda `e + 1` hesaplanacaksa
+hata tipi de bilinmelidir. Bağlam bunu vermiyorsa `eşleş` öncesinde
+`değişken r: sonuç<tam32, tam32> = tamam(42);` yazın (T014).
+`&hiç` için de başvurunun tipini belirtin. Örneğin
+`değişken p: &seçimlik<tam32> = &hiç;` yeterlidir.
+
 <a id="dt-tip-008"></a>
 
 ### DT-TIP-008 Vektörler
@@ -977,6 +1008,15 @@ yapı Dugum { n: tam32; sonraki: seçimlik<Dugum>; }
 işlev main() -> tam32 { ver 0; }
 ```
 
+<a id="buyuyen-tip"></a>
+
+#### Her adımda büyüyen tip
+
+Boyun sonlu olması tek başına yetmez. `K<T>` yalnız `Dizi<T>` taşısın.
+`A<T>` içinde `K<A<T>>` alanı aynı tipe geri döner.
+`K<A<seçimlik<T>>>` alanı ise her adımda bir `seçimlik` daha ekler.
+Sonsuz sayıda farklı tip gerektiren bu tanım T050 ile reddedilir.
+
 <a id="dt-tip-013"></a>
 
 ### DT-TIP-013 Eşitlik ve generic işlem
@@ -1046,6 +1086,19 @@ işlev main() -> tam32 { yazdir_metin(yarisi("a")); ver 0; }
 ```
 
 ## Adlar ve modüller
+
+<a id="alan-ve-islem"></a>
+
+#### Alan erişimi ve sayı işlemi
+
+Sınırı olmayan `T` için `x.n = 3` ve `x.n + 1` geçersizdir (T007).
+Çağrıda verilen yapının `n` alanı olması bunu değiştirmez.
+Alan için somut yapı tipini yazın. Doğrudan `x + x` işleminin
+geçerliliği ise çağrıda belirlenir. `tam32` kabul edilir,
+yapı tipi T003 alır.
+
+`karakter` değerlerinde `==` ve `!=` kullanılabilir.
+`'a' < 'b'` bir sayı karşılaştırması istediğinden T003 alır.
 
 <a id="dt-mod-001"></a>
 
@@ -1303,6 +1356,16 @@ işlev ilk(d: Dizi<tam32>) -> &tam32 {
 }
 ```
 
+<a id="saklama-olasiligi"></a>
+
+#### Alıcı yerel adresi saklayabiliyorsa
+
+Özellik sınırı üzerinden çağrılan yönteme yerel bir adres verilirse
+denetim alıcının tipini de hesaba katar. Örneğin alıcıda
+`Dizi<&tam32>` alanı varsa yöntem yalnız `*x` okusa bile G006 gelebilir.
+[Aynı çağrı](../../tests/kural169/ornek/temkin.kem) alan
+`Dizi<tam32>` olduğunda geçer.
+
 <a id="dt-bel-002"></a>
 
 ### DT-BEL-002 Tek kullanımlık değerler
@@ -1395,6 +1458,14 @@ işlev main() -> tam32 {
 }
 ```
 
+<a id="izin-araligi"></a>
+
+#### İzin değeri
+
+Sabit izin değeri 0…65535 aralığındadır. İki uç da geçerlidir.
+`yetki_olustur(3, -1)` ve `yetki_olustur(3, 65536)` CP004 verir.
+Bu aralık, alt yetkinin üstte bulunmayan bitleri almasına izin vermez.
+
 <a id="dt-bel-004"></a>
 
 ### DT-BEL-004 Güvensiz işlemler ve küresel durum
@@ -1435,6 +1506,15 @@ küresel değişken ad: metin = "a";
 küresel değişken sayac: tam32 = 2;
 işlev main() -> tam32 { ver sayac; }
 ```
+
+<a id="tahliye-adresi"></a>
+
+#### Tahliyede ham adres
+
+Tahliye canlı veriyi başka bir bölgeye taşıyabilir. Eski ham adres
+bu sırada geçersiz kalabilir. Programcı taşıma sonrasında eski adresi
+kullanmamalı, adresi yaşayan değerden yeniden almalıdır.
+`güvensiz` bloğunun kabul edilmesi adresin geçerli kaldığını göstermez.
 
 <a id="dt-bel-005"></a>
 
@@ -1616,6 +1696,16 @@ işlev main() -> tam32 {
     ver 0;
 }
 ```
+
+<a id="gizli-secim"></a>
+
+#### Gizli değere bağlı seçim
+
+`ve` ya da `veya` işleminin sol yanı gizliyken sağ yanda okunması
+paniğe yol açabilecek bir sabit kullanılamaz (CT001). Örneğin
+`sabit K: tam32 = 1 / 0;` böyle bir sabittir.
+Gizli yükü `değer(42)` gibi sabit bir desenle sınamak da CT001 verir.
+Yükü bir ada bağlamak değere göre kol seçmez.
 
 <a id="dt-es-003"></a>
 
@@ -1819,6 +1909,15 @@ işlev main() -> tam32 {
 ```
 
 ## Yerleşikler ve tanılar
+
+<a id="panik-dosya"></a>
+
+#### Panik sırasında dosya
+
+Konakta [panik](panik.md) standart çıktıyı boşaltır. Açık bir dosyada
+yalnız önceden başarıyla boşaltılmış veriye güvenilebilir.
+`dosya_yaz(f, "")` dosya tamponunu boşaltır. Bu işlem verinin
+fiziksel diskte kalıcılığını garanti etmez.
 
 <a id="dt-yer-001"></a>
 

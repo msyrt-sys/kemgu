@@ -183,7 +183,7 @@ sıfıra dönüşmediğini denetle. Sıfıra bölme programı durdurur.
 
 ## Ad seçimi
 
-Dil bazı sözcükleri kendi kullanımı için ayırır. Örneğin `uygula`
+Dilde 46 anahtar sözcük vardır. Örneğin `uygula`
 bir özelliği bir tipe bağlar. `boş` da ayrılmıştır. İkisini değişken
 adı yaparsan P046 alırsın. [Sözcük listesine](../dil/anahtar.md) bak.
 Adı seçerken yapılan işi veya sayılan şeyi belirt.

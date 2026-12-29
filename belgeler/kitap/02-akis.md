@@ -136,6 +136,54 @@ işlev main() -> tam32 {
 değeri yazılabilir bir yere koyar. Artırma için `kalan = kalan + 1;`
 yaz. `+=` bir atama biçimi değildir.
 
+## Atamadan sonra kaynağı oku
+
+Her sayı çiftinde önce değişen adı, sonra kaynağı oku. İşlevin sayı
+parametresi, `eşleş` kolunun açtığı sayı ve `için` döngüsünün öğesi
+birer kopyadır. Son çiftte `a` ile `b` aynı diziyi gösterir.
+`a[0].n` alanına yazınca iki adla da 8 okursun.
+
+<!-- kos cikis=0 -->
+```kemgu
+yapı K { n: tam32; }
+
+işlev değiştir(x: tam32) {
+    x = 2;
+    yazdir_tam(x);
+}
+
+işlev main() -> tam32 {
+    değişken x = 1;
+    değiştir(x);
+    yazdir_tam(x);
+
+    değişken o = değer(3);
+    eşleş o { değer(n) => { n = 4; yazdir_tam(n); } hiç => { ver 1; } }
+    eşleş o { değer(n) => { yazdir_tam(n); } hiç => { ver 1; } }
+
+    değişken d: Dizi<tam32> = [5];
+    için i: d { i = 6; yazdir_tam(i); }
+    yazdir_tam(d[0]);
+
+    değişken a: Dizi<K> = [K { n: 7 }];
+    değişken b = a;
+    a[0].n = 8;
+    yazdir_tam(a[0].n);
+    yazdir_tam(b[0].n);
+    ver 0;
+}
+```
+```cikti
+2
+1
+4
+3
+6
+5
+8
+8
+```
+
 ## Kalanı sına
 
 `n % 3`, sayıyı üçe böldüğünde kalan değerdir. Örneğin

@@ -1,0 +1,24 @@
+# Dalga 171 · H3
+
+29.12.2026, İstanbul, aarch64. Dal `codex/dalga171`, taban `f96319489`.
+Başlangıç 17.30. En çok iki make işi. Hazır konak tanımıyla
+`-o selfhost/konak.kem` kullanıldı. Her bölümde
+`python3 -B tools/kapi/kapi_secici.py --taban f96319489` ile
+`test_secili` seçimi çalıştırılmadan okundu. QEMU veya tam takım
+seçildiğinde yalnız bölüm kapıları doğrudan çağrıldı.
+
+## A · 17.37
+
+- [Ölçümler](../../docs/drivers/codex171_bulgular.md) önce derleyiciyle
+  yapıldı. Dört atamanın sırasıyla yerel ve kaynak çıktıları 2/1, 4/3,
+  6/5, 8/8. Üreticinin 46 farklı sözcüğü var. İzin sınırları −1, 0,
+  65535 ve 65536 sınandı. 169'dan sekiz çift doğrudan kullanıldı.
+- `make -j2 -f Makefile -f tests/drivers/mk/171-kural.mk calistir_kural171`
+  4,12 sn. 19 kabul, 17 ret ve ayrı dizinlerde 36/36 ters beklenti
+  yakalandı. Konak şemsiyesine 129 ve 150 ile aynı yoldan bağlı.
+- Seçimde `calistir_bm_x86_belge15` var. Doğrudan
+  `calistir_kural171 calistir_dilkural129 calistir_dil_tanimi calistir_kapi_kayit`
+  71 sn, dört kapı geçti. 129 ve 134 alt tarifleriyle 202 örnek
+  (mevcut C129-002 bekliyor) ve 121 soru. 40 DT, 123 doğrulama,
+  137 çift, 278 hüküm. Kayıt 981 kapı saydı. `calistir_chatgpt_kopru`
+  79 sn, kart ve 322 test geçti. Atlama yok.
