@@ -1,0 +1,117 @@
+kullan ornekler::orta145::ortak::*;
+kullan ornekler::orta145::yorum::cozum::*;
+kullan ornekler::orta145::yorum::yigin::*;
+kullan ornekler::orta145::girdi::*;
+
+// Bir aralık çağrısı son konumu içermez. Tekrar sayısı girişte çekilir.
+işlev çalış(b: Betik, m: Makine, ilk: tam32, son: tam32, derin: tam32) -> metin {
+    eğer derin > 48 {
+        ver "derinlik";
+    }
+    değişken i = ilk;
+    iken i < son {
+        eğer m.sayaç[1] == 0 {
+            ver "bütçe";
+        }
+        dizi_yaz(m.sayaç, 1, m.sayaç[1] - 1);
+        değişken t = b.söz[i];
+        değişken hedef = b.hedef[i];
+        değişken sorun = "";
+        eğer t == ":" veya t == "yoksa" {
+            i = hedef;
+        } değilse {
+            eğer t == "tekrar" veya t == "ise" {
+                eğer m.sayaç[0] == 0 {
+                    ver "yığın";
+                }
+                değişken x = çek(m);
+                eğer t == "ise" {
+                    eğer x == 0 {
+                        i = hedef;
+                    }
+                } değilse {
+                    eğer x < 0 {
+                        ver "tekrar";
+                    }
+                    iken x > 0 {
+                        eğer m.sayaç[1] == 0 {
+                            ver "bütçe";
+                        }
+                        dizi_yaz(m.sayaç, 1, m.sayaç[1] - 1);
+                        sorun = çalış(b, m, i + 1, hedef, derin + 1);
+                        eğer sorun != "" {
+                            ver sorun;
+                        }
+                        x = x - 1;
+                    }
+                    i = hedef;
+                }
+            } değilse {
+                değişken önek = bayt(t, 0);
+                eğer önek == 64 {
+                    değişken k = sıra(b.ad, kalan(t, 1));
+                    eğer k < 0 {
+                        ver "işlev";
+                    }
+                    değişken giriş = b.giriş[k];
+                    sorun = çalış(b, m, giriş, b.hedef[giriş - 2], derin + 1);
+                } değilse {
+                    eğer t != "son" {
+                        eğer (önek == 33 veya önek == 36) ve tanıtıcı(kalan(t, 1)) == yanlış {
+                            ver "ad";
+                        }
+                        sorun = yürüt(m, t);
+                    }
+                }
+            }
+        }
+        eğer sorun != "" {
+            ver sorun;
+        }
+        i = i + 1;
+    }
+    ver "";
+}
+
+işlev işle(s: metin) -> metin {
+    değişken söz = tara(s);
+    değişken b = Betik {
+        söz: söz,
+        hedef: doldur(dizi_boyut(söz), -1),
+        ad: birikim(),
+        giriş: doldur(0, 0)
+    };
+    değişken sorun = çöz(b);
+    eğer sorun != "" {
+        ver hata_yaz(sorun);
+    }
+    değişken m = Makine {
+        veri: doldur(1024, 0),
+        sayaç: [0, 20000],
+        adlar: birikim(),
+        içerik: doldur(0, 0),
+        çıktı: birikim()
+    };
+    sorun = çalış(b, m, 0, dizi_boyut(söz), 0);
+    eğer sorun != "" {
+        ver hata_yaz(sorun);
+    }
+    değişken i = 0;
+    iken i < m.sayaç[0] {
+        dizi_ekle(m.çıktı, ondalık(m.veri[i]));
+        i = i + 1;
+    }
+    ver birleştir(m.çıktı, " ");
+}
+
+işlev main() -> tam32 {
+    eşleş girdiyi_oku() {
+        tamam(s) => {
+            yazdir_metin(işle(s));
+        }
+        hata(neden) => {
+            yazdir_metin(hata_yaz(neden));
+        }
+    }
+    ver 0;
+}

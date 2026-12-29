@@ -8,3 +8,4 @@ Kitap 06, 09, 16, 17 ve kılavuzla başladım. Kaynak aramasından önceki notla
 - [x] A · markdown · 12 vaka · & kaçışını kaldırınca #0 kırmızı, geri alındı · 0 tanı · 03:27:33
 - [x] A · satranc · 13 vaka · terfiden atı çıkarınca #10 kırmızı, geri alındı · 0 tanı · 03:29:16
 - [x] A · defter · 16 vaka · bakiyede çıkarma → toplama, #4 kırmızı, geri alındı · 1 tanı C145-008 · 03:31:06
+- [x] A · yorum · 18 vaka · döngü son turu kaldırılınca #0 kırmızı, geri alındı · 0 tanı · 03:33:11
