@@ -18,3 +18,9 @@ takımlar entegrasyona bırakıldı. Seçici yalnız listeleme kipinde denetlend
    eklendi, yeniden sınanacak. İki hız normal QEMU ve 20 ms'de 14 ms
    çalışabilen QEMU. İlk 1 milyonluk SMP yoklaması 4 vCPU'da 0,883
    Jain verdi. 0,95 eşiği korunarak yeniden ölçülecek.
+4. 17.12. SMP 1/4 vCPU iki hızda geçti. Dört işlemcide 0,9993
+   ve 0,9959 Jain, en yüklü vCPU işi 3,805 ve 3,902 kat azaldı.
+   32 doğal dönüşlü klavye, x86 izleme (34 ve 100), ARM 103 ve
+   104 iki hızda geçti. Görev 43 yavaş kapanışta seri satırı
+   bölündü, yeniden sınanıyor. Ağaçta yetim PID kabuk beklemesinden
+   önce toplanıyor. D-1128 ile karşılaştırma sürüyor.
