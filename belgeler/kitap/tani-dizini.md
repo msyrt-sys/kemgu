@@ -54,7 +54,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | L010 | <code>Tek tırnak içinde birden çok karakter var. Metin için çift tırnak kullanın.</code> | — |
 | L011 | <code>Ham metnin başlangıcı geçersiz. r ve varsa # işaretlerinden sonra çift tırnak koyun.</code> | — |
 | L012 | <code>Blok yorumu kapanmadı. Yorumun sonuna '*/' koyun.</code> | — |
-| L013 | <code>Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin.</code><br><code>Kaynakta geçersiz bayt var. NUL karakterini kaldırın ve dosyayı UTF-8 olarak kaydedin.</code> | — |
+| L013 | <code>Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin.</code><br><code>Kaynakta geçersiz bayt var. NUL karakterini kaldırın ve dosyayı UTF-8 olarak kaydedin.</code> | [02-akis](02-akis.md) |
 | L014 | <code>Metin kapanmadı. Satır bitmeden çift tırnak koyun.</code> | — |
 | L015 | <code>Ham metin kapanmadı. Çift tırnaktan sonra baştaki kadar # koyun.</code> | — |
 | LC001 | <code>Kapanış lineer bir değer tüketiyor. Kapanışı yalnız bir kez çağrılacağı yerde kullanın.</code> | — |
@@ -100,7 +100,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | P043 | <code>İçe aktarılacak ad eksik. Listeye modülden bir ad yazın.</code> | — |
 | P044 | <code>İçe aktarma listesi kapanmadı. Son addan sonra '}' koyun.</code> | — |
 | P045 | <code>Modülün yeni adı eksik. 'olarak' sözcüğünden sonra bir ad yazın.</code> | — |
-| P046 | <code>Bu sözcük ayrılmıştır. Başka bir ad seçin.</code> | — |
+| P046 | <code>Bu sözcük ayrılmıştır. Başka bir ad seçin.</code> | [01-baslangic](01-baslangic.md) |
 | P050 | <code>'dışa' sonrasında tanım eksik. Bir işlev, yapı veya sabit bildirin.</code> | — |
 | P051 | <code>'genel' sonrası geçersiz. İşlev, yapı, çeşit, sabit veya seçili ya da yıldızlı 'kullan' yazın.</code><br><code>Özellik bildiriminin önüne 'genel' yazılamaz. 'genel' sözcüğünü kaldırın.</code> | [04-bellek](04-bellek.md) |
 | P060 | <code>Modülün adı eksik. 'modül' sözcüğünden sonra bir ad yazın.</code> | — |
@@ -221,7 +221,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T042 | <code>Aynı ad birden çok modülden geliyor. Modülü modül::ad biçiminde belirtin.</code> | — |
 | T043 | <code>Sayı hedef tipe sığmıyor. Daha geniş bir tip veya daha küçük bir sayı kullanın.</code> | [15-hatalar](15-hatalar.md) |
 | T044 | <code>Çağrıdaki tip sayısı yanlış. '::&lt;T&gt;' içindeki tipleri işlevin tip parametreleriyle eşleştirin.</code> | — |
-| T045 | <code>Alan dışarıya kapalı. Yapının sunduğu bir yöntem veya genel alan kullanın.</code> | — |
+| T045 | <code>Alan dışarıya kapalı. Yapının sunduğu bir yöntem veya genel alan kullanın.</code> | [06-moduller](06-moduller.md) |
 | T046 | <code>Aynı modül yolu iki dosyayı gösteriyor. Dosyalardan birinin adını değiştirin.</code> | — |
 | T047 | <code>İşlev değer döndürmeden bitebiliyor. Her çıkış yoluna 'ver' ekleyin.</code> | — |
 | T048 | <code>Tip argümanı sayısı yanlış. Bildirimdeki her tip parametresi için bir tip yazın.</code> | — |
