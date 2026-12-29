@@ -17,7 +17,7 @@ işlev main() -> tam32 {
     değişken a5 = ald(&[1]);
     değişken a6 = al8(&[-1, 2]);
     değişken a7 = al8(&[1, 256]);
-    değişken a8 = alt(&6);
+    değişken a8 = alt(&n);
     değişken s = S { r: &[1, 2] }; değişken g: &Dizi<tam64> = &[3]; değişken m: tam64 = 1; değişken a9 = al(&[1, m]) + al8(&[255]);
     ver 0;
 }

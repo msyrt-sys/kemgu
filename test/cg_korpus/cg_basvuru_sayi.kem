@@ -1,0 +1,34 @@
+// [D-1534] `&` altındaki sayı literali gösterilen tipi alır: bildirim, atama, argüman, alan, öğe, yük, kapanış.
+yapı K { r: &tam64; f: &kesirli32; }
+yapı G<T> { r: &T; }
+çeşit C { V(&tam64), Y }
+işlev i64(r: &tam64) -> tam64 { ver *r; }
+işlev i8(r: &tam8) -> tam8 { ver *r; }
+işlev f32(r: &kesirli32) -> kesirli32 { ver *r; }
+işlev dt(r: &dtam64) -> dtam64 { ver *r; }
+işlev iki<T>(r: &T, b: T) -> T { ver b; }
+uygula tam32 { işlev m(&kendin, r: &tam64) -> tam64 { ver *r; } }
+küresel değişken say: tam64 = 1;
+işlev main() -> tam32 {
+    değişken b: tam64 = 8589934592;
+    değişken r: &tam64 = &37; eğer *r != 37 { ver 1; }
+    r = &(3 + 4); eğer *r != 7 { ver 2; }
+    değişken n: &tam8 = &-128; eğer *n != -128 { ver 3; }
+    değişken u: &dtam64 = &18446744073709551615; eğer *u != 18446744073709551615 { ver 4; }
+    değişken f: &kesirli32 = &37.25; eğer *f != 37.25 { ver 5; }
+    eğer (i64(&5) != 5) veya (i8(&5) != 5) veya (f32(&0.5) != 0.5) veya (dt(&5) != 5) { ver 6; }
+    eğer i64(&8589934592) != b { ver 7; }
+    değişken rr: &&tam64 = &&5; eğer **rr != 5 { ver 8; }
+    değişken k = K { r: &6, f: &1.5 }; eğer (*k.r != 6) veya (*k.f != 1.5) { ver 9; }
+    değişken d: Dizi<&tam64> = [&7, &8589934592]; eğer *d[0] + *d[1] != b + 7 { ver 10; }
+    değişken o: seçimlik<&tam64> = değer(&8); eşleş o { değer(q) => { eğer *q != 8 { ver 11; } } hiç => { ver 12; } }
+    eşleş C::V(&9) { C::V(q) => { eğer *q != 9 { ver 13; } } C::Y => { ver 14; } }
+    değişken g = |q: &tam64| *q; eğer g(&10) != 10 { ver 15; }
+    değişken h: işlev(&tam64) -> tam64 = i64; eğer h(&11) != 11 { ver 16; }
+    değişken x: tam32 = 3; eğer x.m(&12) != 12 { ver 17; }
+    değişken gg: G<tam64> = G { r: &13 }; eğer *gg.r != 13 { ver 18; }
+    değişken ry = &5; değişken y32: tam32 = *ry; eğer y32 != 5 { ver 19; }
+    eğer iki(&5, 6) != 6 { ver 20; }
+    eğer i64(&~0) != -1 { ver 21; }
+    ver 42;
+}

@@ -3422,7 +3422,7 @@ işlev alan_koku_yer_mi(p: &değişken Ayr, n: tam32) -> mantıksal {   // `x.a.
 // `a.al().v`, `d[f()].v`: adres için kök yeniden üretilir, çağrı ikinci kez koşardı. Yazan metot yalnız adlı kökte
 // geçerlidir (T022), ötekilere değerin kopyası yeter.
 işlev adli_koklu_mu(p: &değişken Ayr, n: tam32) -> mantıksal {
-    iken dizi_al(p.a_tk, n) == TK_ERISIM { n = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
+    iken (dizi_al(p.a_tk, n) == TK_ERISIM) veya ((dizi_al(p.a_tk, n) == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, n), "deref*")) { n = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
     ver dizi_al(p.a_tk, n) == TK_TANIMLAYICI;
 }
 işlev alan_adres_uret(p: &değişken Ayr, lhs: tam32) -> metin {
@@ -10810,6 +10810,8 @@ işlev lit_bagla(p: &değişken Ayr, v: tam32, tip: tam32) -> tam32 {
     eğer (k == TK_KULLAN_IFADE) ve (cs > 0) { ver lit_bagla(p, dizi_al(p.cocuk, cb), tn); }
     // [D-1288] `r: &Dizi<tam64> = &[1]`, `f(&değer(5))`: `&` altındaki kurucu da bağlamı alır (dizi i32 kuruluyordu, SESSİZ yanlış)
     eğer (k == TK_TEKLI) ve metin_baslar(dizi_al(p.a_deg, v), "&") ve (cs > 0) {
+        i = dizi_al(p.a_tk, dizi_al(p.cocuk, cb));
+        eğer (i == TK_TAM) veya (i == TK_KESIRLI) { ver lb_yaz(p, dizi_al(p.cocuk, cb), sarma_soy(p, tn)); }   // [D-1534] `&5`: yuvayı açan `&` sorar
         ver lit_bagla(p, dizi_al(p.cocuk, cb), tn);   // [D-1524] kurucu olmayan da: `&bir()`, `&[]`, `&hiç`, `&Ç::V`
     }
     eğer (k == TK_TANIMLAYICI) ve metin_esit(dizi_al(p.a_deg, v), "hiç") { lb_yaz(p, v, tn); ver 0; }
@@ -13731,6 +13733,8 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                             eğer metin_uzunluk(mka) > 0 { adr = metin_birlestir("@", ir_kur_ad(mka)); }
                         }
                     }
+                    // [D-1535] `(*r).art()`: `r`nin gösterdiği yer (kopyası değişiyordu)
+                    eğer (dizi_al(p.a_tk, rn2) == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, rn2), "deref*") ve adli_koklu_mu(p, rn2) { adr = ifade_uret(p, son_cocuk(p, rn2)); }
                     eğer (metin_uzunluk(adr) == 0) ve (dizi_al(p.a_tk, rn2) == TK_ERISIM) ve adli_koklu_mu(p, rn2) {
                         değişken aa: metin = alan_adres_uret(p, rn2);
                         eğer (metin_uzunluk(aa) > 0) ve metin_esit(p.son_tip, mrt) { adr = aa; }
@@ -14347,6 +14351,8 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             // SONRA hesaplanıyor — onları kullanmak sırayı bozardı.
             değişken av: metin = ifade_uret(p, opnode);
             değişken at: metin = p.son_tip;
+            değişken lh: metin = lit_islem_tipi(p, opnode, at);
+            eğer metin_esit(lh, at) == yanlış { av = int_uydur(p, av, lh, ifade_isz(p, opnode)); at = lh; }   // [D-1534] `r: &tam64 = &5`
             değişken ats: tam32 = yeni_reg(p);
             değişken atss: metin = reg_str(ats);
             yuva_ac(p, atss, at);
@@ -22150,6 +22156,17 @@ işlev lin_gecici(p: &değişken Ayr, n: tam32) -> tam32 {
     eğer (p.tuk_kapali == 0) ve tam_lin(p, t) { sekil_hata(p, n, lin_kod_t(p, t, "L001")); }
     ver 0;
 }
+// Alan ve `*r` (r: &değişken T) soyulunca kalan kök [D-1535]: `(*r).art()`, `&değişken (*r).a`. Öğe ve ham işaretçi soyulmaz.
+işlev yazma_yolu_koku(p: &değişken Ayr, n: tam32) -> tam32 {
+    iken doğru {
+        değişken c: tam32 = 0 - 1;
+        eğer dizi_al(p.a_cs, n) > 0 { c = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
+        değişken adim: mantıksal = dizi_al(p.a_tk, n) == TK_ERISIM;
+        eğer (dizi_al(p.a_tk, n) == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, n), "deref*") { adim = metin_baslar(tam_ifade(p, c), "&değişken "); }
+        eğer (c < 0) veya (adim == yanlış) { ver n; }
+        n = c;
+    }
+}
 işlev metot_arg_kontrol(p: &değişken Ayr, idx: tam32, key: metin) -> tam32 {
     değişken hb: tam32 = dizi_al(p.a_cb, idx);
     değişken hc: tam32 = dizi_al(p.a_cs, idx);
@@ -22167,8 +22184,7 @@ işlev metot_arg_kontrol(p: &değişken Ayr, idx: tam32, key: metin) -> tam32 {
     // ile aynı yol sınırı (alanlar soyulunca kök TANIMLAYICI); tanı alıcı düğümünde (C aynası).
     eğer metot_dref_alici_mi(p, key) {
         değişken alc: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, dizi_al(p.cocuk, hb)));
-        değişken kk: tam32 = alc;
-        iken (dizi_al(p.a_tk, kk) == TK_ERISIM) { kk = dizi_al(p.cocuk, dizi_al(p.a_cb, kk)); }
+        değişken kk: tam32 = yazma_yolu_koku(p, alc);
         değişken salt: mantıksal = dizi_al(p.a_tk, kk) != TK_TANIMLAYICI;
         eğer salt == yanlış { salt = sabit_adi_mi(p, kk) veya salt_taban_mi(p, alc) veya yazma_yolu_salt(p, alc); }   // [D-1026] `s: &S` üstünde `&değişken kendin` metodu
         eğer salt {
@@ -23965,6 +23981,7 @@ işlev ifade_tip_ic(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
             değişken obk: metin = "?";
             // [D-1307] G357: `f(&[7])`, f(x: &Dizi<tam64>): literal öğeler `&`nin altında da beklenene uyar (üretici D-1288'den beri öyle kuruyor)
             eğer (dizi_al(p.a_tk, operand) == TK_DIZI_OLUSTUR) ve metin_baslar(beklenen, "&Dizi<") { eğer (dizi_al(p.a_cs, operand) == 0) veya kurucu_uyar_s(p, beklenen, operand) { obk = tam_soy(beklenen); } }
+            eğer metin_baslar(beklenen, "&") ve lit_agaci_mi(p, operand) { obk = tam_soy(beklenen); }   // [D-1534] `r: &tam64 = &5`, `&&5`
             değişken bt: metin = ifade_tip(p, operand, obk);
             eğer (bilinen_tip_mi(bt) veya yapi_var_mi(p, bt)) == yanlış { ver "?"; }   // [D-998] `&k` (k: K) → &K
             eğer metin_baslar(bt, "tekkez<") veya lineer_yapi_mi(p, bt) { ver "?"; }   // L004: ifade hatalı (C TIP_HATA)
@@ -27126,10 +27143,7 @@ işlev tekli_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     // C6-001: C OP_REF_DEGISKEN ile aynı alan-yolu sınırı. İndeksin
     // arada bulunması da reddedilir; salt okunur & bu denetime girmez.
     eğer metin_esit(op, "&degisken") {
-        değişken kok: tam32 = operand;
-        iken (dizi_al(p.a_tk, kok) == TK_ERISIM) {
-            kok = dizi_al(p.cocuk, dizi_al(p.a_cb, kok));
-        }
+        değişken kok: tam32 = yazma_yolu_koku(p, operand);
         eğer (dizi_al(p.a_tk, kok) == TK_TANIMLAYICI) == yanlış {
             tani_ek(p, "Bu yoldan değiştirilebilir başvuru alınamaz. Öğeyi yerel değişkende değiştirip dizi_yaz ile geri yazın."); sekil_hata(p, idx, "T022");
             yazdir_hata("T022: Değiştirilebilir başvuru yolu geçersiz. Öğeyi yerel değişkende değiştirip dizi_yaz ile geri yazın.");
