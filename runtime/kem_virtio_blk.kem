@@ -47,6 +47,8 @@ sabit VBLK_F_FLUSH: tam32 = 1 << 9;
 küresel değişken vblk_reset_asimi: tam32 = 0;
 // Ayraç zaman aşımında aygıtta kalabilir. Sıfırlamaya kadar tamponu koru.
 küresel değişken vblk_kilitli: mantıksal = yanlış;
+// Her kuyruk kurulumu ve yazma girişimi eski okuma kopyalarını düşürür.
+küresel değişken vblk_yazim: tam64 = 0;
 küresel değişken vblk_ozellikler: tam32 = 0;
 // H5 girişinde kilit kurulumdan önce kapanır. Ham MiniFS tanı çekirdeği ayrı kalır.
 küresel değişken vblk_h5: tam32 = 0;
@@ -117,6 +119,7 @@ sabit DO_STATUS: tam64 = 240;
 
 // Sıfırlanan aygıtta özellikleri uzlaştır ve kuyruğu çalıştır.
 çıplak işlev vblk_kuyruk_kur(base: tam64) -> tam32 {
+    vblk_yazim=vblk_yazim+1;
     vblk_y32(base + VM_STATUS, 1);          // ACK
     vblk_y32(base + VM_STATUS, 3);          // ACK|DRIVER
     // VERSION_1 ve aygıtın sunduğu salt okunur / flush özellikleri.
@@ -215,6 +218,7 @@ sabit DO_STATUS: tam64 = 240;
         vblk_h5_ret=vblk_h5_ret+1;
         ver -7;
     }
+    vblk_yazim=vblk_yazim+1;
     vblk_zincir(sektor, 1, 0, 512);              // type=OUT, veri cihaz-OKUR
     ver vblk_gonder(base);
 }
