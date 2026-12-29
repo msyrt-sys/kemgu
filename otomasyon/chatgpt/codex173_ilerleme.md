@@ -100,3 +100,22 @@ yazınca denetim üçünü de fazla buldu. Bu nedenle
   137,09 sn. İkisinde 35 ölçüm ve 8 bozma geçti. Önbellekli, önbelleksiz
   ve iki geri alma dahil beş koşunun dört ayrı RGB özeti eşleşti.
   TCG süresi donanım hızı değildir.
+
+## Teslim · 19.02
+
+- 18.35–19.01, `KEMGU_ELF_ONBELLEK=1 make -j1 -o selfhost/konak.kem test_secili TABAN=272a7394f`
+  1.598 sn, rc 0. `build/h173/secili.log` içindeki 14 seçim aşağıda.
+  Hız kapısı seri QMP altında 31,42 sn, 35 ölçüm ve 8 bozma geçti.
+- `calistir_arm_masa103` beş senaryo, `calistir_belge_kapisi`,
+  `calistir_bm_x86_belge15` 178 komut, `calistir_bm_x86_surec` 10 açılış,
+  `calistir_chatgpt_kopru` kart ve 322 test, `calistir_kapi_kayit`,
+  `calistir_kapi_secici`, `calistir_kullanici_metin`, `calistir_sabotaj158`,
+  `calistir_senaryo167`, `calistir_x86_akicilik89`, `calistir_x86_bolum_kesinti`,
+  `calistir_x86_surucu_seri`, `calistir_yol166` geçti.
+- GOP 144 kare. ARM, PS/2 ve USB'de ayrı ayrı 2.000 basma, bırakma
+  ve yazma, sıfır hata. Dört çözünürlükte iki ölçek, her birleşimde
+  22 piksel bozması. ARM açılışındaki üst bellek öz sınaması 1 GiB veya
+  daha az RAM nedeniyle atlandı. Yeni H6 ölçümlerinde atlama yok.
+- Tabanla karşılaştırma 23 dosya, yalnız görev kapsamı.
+  `git diff --check 272a7394f` temiz. Tam, geniş ve dayanıklılık takımları
+  çalıştırılmadı. Birleştirme, dal değişikliği, push veya PR yapılmadı.
