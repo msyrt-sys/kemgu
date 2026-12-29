@@ -5,7 +5,10 @@ işlev liste(p: tam64) -> tam64 {
     değişken fd: tam64=sis_ac("/liste",16);
     eğer fd<0 { ver 11; }
     değişken say: tam32=0;
+    değişken bas: tam64=masa_profil_saat();
     değişken n: tam64=sis_dizin_oku(fd,p,4096);
+    değişken tik: tam64=masa_profil_saat()-bas;
+    değişken ilk: tam64=tik;
     iken n>0 {
         değişken j: tam64=0;
         iken j<n {
@@ -14,8 +17,13 @@ işlev liste(p: tam64) -> tam64 {
                 veya sis_bayt_al(p+j+3)!=48+say%10 { ver 12; }
             j=j+5; say=say+1;
         }
+        bas=masa_profil_saat();
         n=sis_dizin_oku(fd,p,4096);
+        tik=tik+masa_profil_saat()-bas;
     }
+    // Çıktı doğrulamasının maliyetini sistem çağrılarından ayır.
+    kag_koy(p+16360,0,tik);
+    kag_koy(p+16368,0,ilk);
     eğer sis_kapat(fd)!=0 veya say!=1000 veya n!=0 { ver 13; }
     ver 0;
 }
@@ -75,6 +83,10 @@ işlev deney(yol: metin,p: tam64) -> tam64 {
         ver 0;
     }
     eğer kag_esit(yol,"liste") { ver liste(p); }
+    eğer kag_esit(yol,"cift") {
+        eğer liste(p)!=0 { ver 47; }
+        ver liste(p);
+    }
     eğer kag_esit(yol,"arsiv") { ver arsiv(p); }
     eğer kag_esit(yol,"kopya") { ver sis_kopyala("/veri/t.txt","/veri/kopya.txt"); }
     eğer kag_esit(yol,"ac") {

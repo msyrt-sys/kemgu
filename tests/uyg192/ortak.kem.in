@@ -15,6 +15,10 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     kag_satir(tam_metin(son-bas));
     kag_satir(tam_metin(saat));
     kag_satir(tam_metin(tepe));
+    eğer kag_esit(yol,"liste") {
+        kag_satir(tam_metin(sis_alan(p+16360,0)));
+        kag_satir(tam_metin(sis_alan(p+16368,0)));
+    }
     ver kod;
 }
 

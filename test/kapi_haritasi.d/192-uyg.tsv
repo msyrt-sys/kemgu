@@ -2,10 +2,10 @@ docs/drivers/codex192*	calistir_belge_baglari
 otomasyon/chatgpt/codex192*	calistir_belge_baglari
 tests/uyg192/*	calistir_arm_surucu_ssh
 +tests/drivers/mk/192-uyg.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
-test/kullanici/bul.kem	calistir_arm_surucu_ssh calistir_bm_x86_belge15
+test/kullanici/bul.kem	calistir_arm_surucu_ssh calistir_bm_x86_belge15 calistir_bm_x86_program15
 test/kullanici/daha.kem	calistir_arm_surucu_ssh calistir_bm_x86_belge15
 test/kullanici/grep.kem	calistir_arm_surucu_ssh calistir_bm_x86_belge15
 test/kullanici/duzenle.kem	calistir_arm_surucu_ssh calistir_bm_x86_duzenle calistir_bm_x86_arac16 calistir_bm_x86_belge15
-test/kullanici/goster.kem	calistir_arm_surucu_ssh calistir_bm_x86_belge15
+test/kullanici/goster.kem	calistir_arm_surucu_ssh calistir_bm_x86_belge15 calistir_bm_x86_program15
 +test/kullanici/tarayici/css.kem	calistir_arm_surucu_ssh
 +test/kullanici/tarayici/kaynak.kem	calistir_arm_surucu_ssh
