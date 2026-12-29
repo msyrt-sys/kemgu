@@ -1,6 +1,8 @@
 # hedef	ağırlık	ek MiB	ilk süre sn
 # 12 pay. Tek ölçüm için tüm havuz. QEMU belleği bellek.tsv'den gelir.
 # İsimli alt tariflerdeki ek bellek üst tarifin yerine ayrılır.
+# APIC ve akıcılıkta CPU oranı %40 ve %36, E1000e kopmada %93.
+# Karışık yükte tekrar derleme ve eşzamanlı konuk sayısı da hesaba katıldı.
 kurulum_komutlari	2	1024	624.280
 calistir_x86_surucu_seri	2	0	455.812
 calistir_kem_os_arm_ag	1	0	342.167
@@ -26,12 +28,12 @@ calistir_bm_arm_es101	2	0	119.555
 calistir_asan_denetim	2	0	115.066
 calistir_bm_x86_kabuk	2	0	112.118
 calistir_bellek_bitti	2	1100	111.618
-calistir_bm_x86_apic	2	0	111.355
+calistir_bm_x86_apic	1	0	111.355
 calistir_bm_x86_cok_surec_arka	2	0	110.675
 calistir_bm_x86_belge15	2	0	110.374
-calistir_x86_e1000e_kopma	1	0	107.162
+calistir_x86_e1000e_kopma	2	0	107.162
 calistir_bm_x86_ag_iki	2	0	106.126
-calistir_x86_akicilik89	2	0	104.237
+calistir_x86_akicilik89	1	0	104.237
 calistir_esdeger	3	0	103.726
 calistir_bm_x86_klavye16	2	0	99.304
 calistir_bm_x86_ag_saglamlik_aktarim	2	0	97.498
@@ -50,6 +52,7 @@ masa141_ekran	2	512	49.493
 masa141_tus_arm	2	512	45.593
 masa141_masa	2	512	6.955
 seri182_aygit	1	512	6.347
+calistir_tampon144	2	512	105.505
 calistir_masa139	2	512	154.240
 calistir_masa135	2	512	39.090
 calistir_hizos173	2	512	23.811
