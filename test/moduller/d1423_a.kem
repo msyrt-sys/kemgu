@@ -1,0 +1,7 @@
+// [D-1423] `Vr`yi d1414_m'nin `M` tipine ve kendi `S`sine uygular (d1414_m'nin `S`si ayrı tiptir).
+kullan d1414_m;
+kullan d1414_m::{Vr, M};
+uygula Vr için M {}
+yapı S { n: tam32; }
+uygula Vr için S {}
+genel işlev bir_a() -> tam32 { değişken s = S { n: 1 }; değişken m = M { n: 1 }; ver s.v() + m.v(); }

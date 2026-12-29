@@ -24,4 +24,7 @@ modül ic {
     uygula A için S1 {}
 }
 uygula B için S4 { işlev m(&kendin) -> tam32 { ver 5; } }
+yapı S5 { n: tam32; }
+uygula A için S5 {}
+uygula A için &S5 {}
 işlev main() -> tam32 { ver 0; }

@@ -1,0 +1,5 @@
+// [D-1423] `M`ye aynı adlı yöntemi elle yazar: d1423_b'nin devraldığı `v` ile çakışır.
+kullan d1414_m;
+kullan d1414_m::{M};
+uygula M { işlev v(&kendin) -> tam32 { ver 9; } }
+genel işlev bir_c() -> tam32 { ver 1; }
