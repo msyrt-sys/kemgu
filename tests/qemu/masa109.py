@@ -174,8 +174,8 @@ def calistir(w):
             tur(s, BOY, gop)
     assert len(gop) == 39
     veri = {'bin': {'renk.png': desen()}, 'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'}}
-    for kaynak, ad in [('masaustu', 'masaustu.elf'), ('dalga43_gorev_yuku', 'yuk.elf')]:
-        derle('build/codegen', Path('test/kullanici')/(kaynak+'.kem'), w/ad, arm=True)
+    for kaynak, ad in [('test/kullanici/masaustu.kem', 'masaustu.elf'), ('tests/qemu/uygulama/masa170.kem', 'yuk.elf')]:
+        derle('build/codegen', Path(kaynak), w/ad, arm=True)
         veri['bin'][ad] = (w/ad).read_bytes()
     for cpu in (1, 4):
         d = w/f'arm{cpu}'

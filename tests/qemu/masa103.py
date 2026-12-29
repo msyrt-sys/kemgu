@@ -139,5 +139,5 @@ if __name__ == '__main__':
             w = kok/ad
             w.mkdir()
             if ad == 'izle':
-                derle(sys.argv[1], Path('test/kullanici/dalga43_gorev_yuku.kem'), w/'yuk.elf', arm=True)
+                derle(sys.argv[1], Path('tests/qemu/uygulama/masa170.kem'), w/'yuk.elf', arm=True)
             kos(w, Path('build/kem_os.img').resolve(), elf, ad)

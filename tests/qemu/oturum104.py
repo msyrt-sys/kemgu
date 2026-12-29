@@ -144,7 +144,7 @@ def kos(w, derleyici, ad, img, *, sure=0):
     if ad == 'terminal':
         shutil.copyfile('tests/drivers/ekran/dalga36_terminal_konuk.kem.in', w/'tarih.kem')
         veri[''] = {}
-        for kaynak, hedef in [(w/'tarih.kem', 'tarih.elf'), (Path('test/kullanici/dalga43_gorev_yuku.kem'), 'yuk.elf')]:
+        for kaynak, hedef in [(w/'tarih.kem', 'tarih.elf'), (Path('tests/qemu/uygulama/masa170.kem'), 'yuk.elf')]:
             derle(derleyici, kaynak, w/hedef, arm=True)
             veri[''][hedef] = (w/hedef).read_bytes()
     disk = disk_kur(w, veri, yonetici=True)

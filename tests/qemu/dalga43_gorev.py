@@ -21,7 +21,7 @@ def kos(w, derleyici, kaynak, ornek):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masa, yuk = w / 'masaustu.elf', w / 'yuk.elf'
     derle(derleyici, kaynak, masa)
-    derle(derleyici, 'test/kullanici/dalga43_gorev_yuku.kem', yuk)
+    derle(derleyici, 'tests/qemu/uygulama/masa170.kem', yuk)
     usb, nvme, sata = imajlar(w, {yuk.name: yuk.read_bytes()}, masaustu=masa.read_bytes())
     with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=(1280, 800),
               ag_aygitlari=('-nic', 'none')) as (q, p, ser):
