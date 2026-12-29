@@ -8659,13 +8659,18 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         }
         erisim.kip=kip;
         eğer değil masa_boyut_degistir(&değişken m,&değişken erisim,is) { ver 3; }
-        değişken ana: MasaTerminal=dizi_al(oturumlar,0);
-        ana.iskelet=doğru;
-        dizi_yaz(oturumlar,0,ana);
         değişken ilk: PencereAlan=masa_ilk_alan_hesapla(&m,1);
         değişken pencere: Pencere=dizi_al(m.pencereler,0);
         pencere.x=ilk.x; pencere.y=ilk.y; pencere.gen=ilk.gen; pencere.yuk=ilk.yuk;
         dizi_yaz(m.pencereler,0,pencere);
+        // HAZIR anında istem ipucu eski 32 sütunluk konsolun ortasında kalmasın.
+        değişken ana: MasaTerminal=dizi_al(oturumlar,0);
+        ana.iskelet=doğru; ana.olcek=erisim.olcek;
+        değişken sut: tam32=masa_alt(TERM_GEN_AZAMI,(ilk.gen-2*KENAR)/(HUCRE*ana.olcek));
+        değişken sat: tam32=term_gorunur_satir(pencere,TERM_YUK_AZAMI,&ana);
+        eğer değil vt_boyutla(&değişken ana.vt,&değişken ana.konsol,sut,sat) { ver 3; }
+        ana.gorunur_sutun=sut; ana.gorunur_satir=sat;
+        dizi_yaz(oturumlar,0,ana);
         eğer erisim.kurulu {
             değişken kipler: tam64=sis_masa_gop(0);
             eğer kipler>0 { erisim.kipler=kipler; }
