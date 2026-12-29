@@ -75,6 +75,10 @@ def kaynak(hizli, oturum=False):
         degis(yer, f'term_sayi_koy(masa_kare_profili,0,sis_alan(masa_kare_profili,0)+{adet}); '+yer)
     yer = 'eğer kod==32 veya bas>=son { ver; }'
     degis(yer, yer+' eğer satir==0 { term_sayi_koy(ic.say135,1,sis_alan(ic.say135,1)+1); }')
+    # Toplu çubukta masa_hucre çağrılmaz. 100 ölçekte her çözülen glifi
+    # bir kez say. Sunulan pikseller zaten dikdörtgen sayacına giriyor.
+    yer = 'eğer i>=0 { glif=ic.glifler+((i*16) olarak tam64);'
+    degis(yer, yer+' term_sayi_koy(ic.say135,1,sis_alan(ic.say135,1)+1);')
     yer = 'eğer masa_oran==100 veya masa_font_baglam==0'
     degis(yer, '''
         değişken k135: tam32=0;
@@ -82,7 +86,7 @@ def kaynak(hizli, oturum=False):
             değişken b135: tam32=(metin_bayt(s,k135) olarak tam32)&255;
             eğer (b135&192)!=128 {
                 term_sayi_koy(masa_kare_profili,0,sis_alan(masa_kare_profili,0)+128);
-                eğer b135!=32 { term_sayi_koy(masa_kare_profili,1,sis_alan(masa_kare_profili,1)+1); }
+                eğer b135!=32 ve (masa_oran==100 veya masa_font_baglam==0) { term_sayi_koy(masa_kare_profili,1,sis_alan(masa_kare_profili,1)+1); }
             }
             k135=k135+1;
         }

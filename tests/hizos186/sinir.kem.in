@@ -1,0 +1,38 @@
+// İki ayrı PID aynı sanal sayfaları önce sıfır görür, sonra doldurur.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken i: tam64=0;
+    iken i<16*4096 {
+        değişken a: tam64=0x54c00000+i;
+        eğer sis_bayt_al(a)!=0 { ver 41; }
+        sis_bayt_koy(a,186);
+        i=i+1;
+    }
+    değişken p: tam64=kag_ayir(16384);
+    eğer p==0 veya sis_boru(p)!=0 { ver 42; }
+    değişken oku: tam64=sis_alan(p,0);
+    değişken yaz: tam64=sis_alan(p,1);
+    // İlk sekiz bayt geçerli olsa bile koruma sayfasına taşan aralık reddedilir.
+    eğer sis_yaz(yaz,0x54dffff8,16)!= -14 veya sis_oku(oku,0x54e00000,16)!= -14 { ver 43; }
+    değişken j: tam64=0;
+    iken j<8 {
+        değişken src: tam64=p+32+j;
+        değişken hedef: tam64=p+8192+j;
+        i=0;
+        iken i<4097 {
+            sis_bayt_koy(src+i,((i*37+j)&255) olarak tam32);
+            sis_bayt_koy(hedef+i,0);
+            i=i+1;
+        }
+        // Doluyken kısmi yazma, iki kenardan sarma ve hizasız son parça.
+        eğer sis_yaz(yaz,src,4097)!=4096 veya sis_oku(oku,hedef,13)!=13 { ver 44; }
+        eğer sis_yaz(yaz,src+4096,1)!=1 veya sis_oku(oku,hedef+13,4096)!=4084 { ver 45; }
+        i=0;
+        iken i<4097 {
+            eğer sis_bayt_al(hedef+i)!=(((i*37+j)&255) olarak tam32) { ver 46; }
+            i=i+1;
+        }
+        j=j+1;
+    }
+    eğer sis_kapat(yaz)!=0 veya sis_oku(oku,p,1)!=0 veya sis_kapat(oku)!=0 { ver 47; }
+    ver 0;
+}

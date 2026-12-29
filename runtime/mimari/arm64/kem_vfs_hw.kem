@@ -67,6 +67,7 @@ kullan drivers::fs::dosya_kilit::{ DosyaKilidi, DosyaKilitAnahtari, dosya_kilit_
 
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kesik: mantıksal; }
 yapı KabukDisk {
+    okuma: AbOkuma;
     elf_ag: Dizi<AvElfAg>;
     // KEMRAM73 için sektör -> yuva tablosu ve açılış ömürlü değişiklikler.
     ram_ilk: tam64; ram_yuva: Dizi<tam32>; ram_veri: Dizi<dtam8>;
@@ -116,7 +117,7 @@ işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> son
         } }
     }
     eğer indeks != 0 { ver hata("blok aygiti"); }
-    ver ab_oku(d.taban,lba,n);
+    ver ab_sonuc(ab_pencereli_oku(d.taban,lba,n,değer(d.okuma)));
 }
 çıplak işlev kd_ext2_onbellek_taban(d: &KabukDisk,indeks: tam32) -> tam64 { ver 0; }
 işlev kd_iso_oku(d: &değişken KabukDisk,indeks: tam32,bas: tam64,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
@@ -156,7 +157,10 @@ işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) 
     }
 }
 işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
-    değişken d: KabukDisk = KabukDisk {elf_ag:[],ram_ilk:0,ram_yuva:[],ram_veri:[],taban:base,baglar:[],kok:-1,ram:ramfs_yeni(0,0),ram_bag:-1,gizli_ram:yanlış,cwd:"/",
+    değişken etiket: Dizi<tam64> = dizi_olustur(AB_YUVA*3);
+    iken dizi_boyut(etiket)<AB_YUVA*3 { dizi_ekle(etiket,-1); }
+    değişken o: AbOkuma=AbOkuma {etiket:etiket,veri:av_bayt::bayt_sifir(AB_YUVA*512)};
+    değişken d: KabukDisk = KabukDisk {okuma:o,elf_ag:[],ram_ilk:0,ram_yuva:[],ram_veri:[],taban:base,baglar:[],kok:-1,ram:ramfs_yeni(0,0),ram_bag:-1,gizli_ram:yanlış,cwd:"/",
         oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],kilitler:dosya_kilit_yeni(8*13)};
     eşleş ab_bolumler(base) { hata(e) => { ver hata(e); } tamam(ps) => {
         için p: ps {
@@ -317,7 +321,7 @@ işlev av_fat_sektor_yaz(base: tam64,lba: tam64,b: Dizi<dtam8>) -> sonuç<mantı
     ver tamam(doğru);
 }
 
-işlev av_fat_islem(d: &değişken KabukDisk,k: KabukBag,p: Dizi<FatDegisiklik>) -> sonuç<mantıksal,metin> {
+işlev av_fat_islem(d: &değişken KabukDisk,k: KabukBag,p: Dizi<FatDegisiklik>,eski: Dizi<FatSektorKaydi>) -> sonuç<mantıksal,metin> {
     eğer k.indeks==1 {
         // Yuva sınırını ilk değişiklikten önce denetle. Tekrarlanan yeni
         // sektörler için üst sınır kullanmak erken retle sonuçlanabilir.
@@ -344,7 +348,7 @@ işlev av_fat_islem(d: &değişken KabukDisk,k: KabukBag,p: Dizi<FatDegisiklik>)
         hata(e)=>{ver hata(e);}
         tamam(bs)=>{
             eşleş av_fat_durum(d.taban,k,bs,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-            eşleş av_esitle(d.taban,k,p) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eşleş av_esitle(d.taban,k,p,eski) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
             ver av_fat_durum(d.taban,k,bs,yanlış);
         }
     }
@@ -361,7 +365,7 @@ işlev av_fat_acilis(d: &değişken KabukDisk,k: KabukBag) -> sonuç<tam64,metin
                 eşleş fat_kontrol_yeni(k.bpb,tablo) { hata(e)=>{ver hata(e);} tamam(fs)=>{
                     eşleş kd_fsck_dolas(d,k,fs) { hata(e)=>{ver hata(e);} tamam(r)=>{
                         eşleş kd_fsck_plan(d,k,tablo,r) { hata(e)=>{ver hata(e);} tamam(p)=>{
-                            eşleş av_esitle(d.taban,k,p) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                            eşleş av_esitle(d.taban,k,p,[]) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
                             eşleş av_fat_durum(d.taban,k,bs,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
                             ver tamam(dizi_boyut(r.sahipsiz) olarak tam64);
                         } }
@@ -372,8 +376,29 @@ işlev av_fat_acilis(d: &değişken KabukDisk,k: KabukBag) -> sonuç<tam64,metin
     }
 }
 
+// Üçüncü aşamanın ayrılmış alandaki FSInfo kopyalarını ayrı karşılaştır.
+// Başka bir aşama aynı LBA'ya dokunuyorsa eski görüntüye güvenme.
+// Kurtarma planında önceki sektörler verilmez, tüm kayıtlar yazılır.
+işlev av_fat_ayni(k: KabukBag,p: Dizi<FatDegisiklik>,s: FatDegisiklik,eski: Dizi<FatSektorKaydi>) -> mantıksal {
+    eğer s.asama!=3 veya s.lba>=(k.bpb.ayrilmis olarak tam64) veya dizi_boyut(eski)==0 { ver yanlış; }
+    değişken adet: tam32=0;
+    için a: p { eğer a.lba==s.lba { adet=adet+1; } }
+    eğer adet!=1 { ver yanlış; }
+    için b: eski {
+        eğer b.lba==s.lba ve dizi_boyut(b.veri)==512 {
+            değişken i: tam32=0;
+            iken i<512 {
+                eğer dizi_al(b.veri,i)!=dizi_al(s.veri,i) { ver yanlış; }
+                i=i+1;
+            }
+            ver doğru;
+        }
+    }
+    ver yanlış;
+}
+
 // Yazma planı sıra ile diske gider. Her vblk_yaz kullanılan halka onayını bekler.
-işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>) -> sonuç<mantıksal,metin> {
+işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>,eski: Dizi<FatSektorKaydi>) -> sonuç<mantıksal,metin> {
     için s: p {
         eğer s.lba < 1 veya s.lba >= k.bpb.toplam_sektor veya dizi_boyut(s.veri)!=512 veya s.asama<0 veya s.asama>3 { ver hata("bolum disi yazma"); }
     }
@@ -381,7 +406,7 @@ işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>) -> sonuç<mant�
     iken asama<4 {
         değişken yazildi: mantıksal = yanlış;
         için s: p {
-            eğer s.asama==asama {
+            eğer s.asama==asama ve değil av_fat_ayni(k,p,s,eski) {
                 eşleş av_fat_sektor_yaz(base,k.bolum.bas+s.lba,s.veri) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
                 yazildi=doğru;
             }
@@ -464,7 +489,7 @@ işlev av_fat_planla(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,islem: Fat
             eşleş fat_akis_plan(&değişken f,y.yol,islem,akis) {
                 hata(e) => { eğer f.gerekli<0 { ver hata(e); } }
                 tamam(p) => {
-                    eşleş av_fat_islem(d,k,p) {
+                    eşleş av_fat_islem(d,k,p,f.kayitlar) {
                         hata(e) => { k.kesik=doğru; dizi_yaz(d.baglar,y.indeks,k); ver hata(e); }
                         tamam(v) => { kd_bag_degisti(); ver tamam(v); }
                     }

@@ -1,0 +1,1 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { ver 0; }
