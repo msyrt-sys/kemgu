@@ -33,3 +33,25 @@ işlev main() -> tam32 { ver kat(14)-1; }
 Bu, C147-001'in tekrarı. Dört vCPU'lu boru 157 sn, 5 açılış ve
 6 senaryoyla geçti. Bu tarifte Dalga 54 çağrısı yok. Tek işlemcili
 yolun sonraki aşamaları ölçülemedi. Derleyici ve kâhin beklentisi korundu.
+
+USB imajından GPT'nin 133120–264191 sektörleri okununca da aynı dosya
+çıktı. Konakta `build/codegen --llvm --mimari x86_64-none build/d152/kat.kem`
+çıkış 0 ve main içeren 7.736 bayt IR üretti. Kök neden açık.
+
+### Tabandaki diğer sonuçlar
+
+* 25 kapıdan 22 geçti. 24 süreç kapısında 162 açılış, 6.027 sn toplam
+  iş ölçüldü. Yuvarlanmış satırlarda açılış 1.539,1 sn, konuk 2.561,2 sn,
+  gözlem 515,4 sn, imaj 82,8 sn. Hesap sıcak tekrarında 186 sn, 10/10.
+* `kurulum_komutlari` temiz klonda derleme, 42, 21, LSP ve imajları
+  geçti. Grafik ARM konuğunda Terminal 1 (72, 68) için 60 sn doldu.
+  Çıkış 2. İki paket ve bir fiziksel USB adımını tarif bilerek atlıyor.
+* `klavye16` PS/2 taşmasında (1600, 1600, 0, 0) verdi. Beklenti
+  sıfırdan çok kayıp. Ölçüm kancasız tekrar da aynı savda çıkış 2.
+* `make -j1 -o selfhost/konak.kem test_secili TABAN=50799fad`
+  belge 9/9, türevler 65/65. `belge15_kahin.py:33` pencere
+  görünürlüğü konak 35,918 sn, etkin 15,020 sn sonunda zaman aşımı,
+  make 2. Bu taban davranışı Dalga 147 kaydında da var.
+* `calistir_cekirdek_onbellek` tabanda 189 sn, çıkış 0.
+  A ölçümleri 07.06'da tamamlandı. Ölçüm günlükleri `build/d152/a.*`,
+  `sicak.*`, `secimA.log` ve `klavye.tekrar` altında.
