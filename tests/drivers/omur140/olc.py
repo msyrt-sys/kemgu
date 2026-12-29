@@ -65,7 +65,7 @@ def anlik(w, q, sim, elf, c, pid=None):
         q.call('cont')
 
 
-def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None):
+def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None, *, argumanlar=None, gozlem=None):
     sonuclar = {}
     for ad, kip, dosya in programlar:
         sunucu = ad == 'sunucu'
@@ -73,9 +73,11 @@ def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None):
         bos = c.bos_cerceve() if c else say(lambda a, n: bellek(q, w, a, n), sim['ael_bos']) or 3584
         konum = seri.stat().st_size
         arg = {'duzenle': ' /ev/veri/a.txt', 'sunucu': ' http /ev/bin'}.get(ad, '')
-        baslat(dosya.stem+arg)
+        baslat(dosya.stem+(argumanlar or {}).get(ad, arg))
 
         def kaydet(n):
+            if gozlem:
+                gozlem(w, q, p, n)
             v = anlik(w, q, sim, elf, c)
             print('ORNEK140', islem, kip, n, *v, flush=True)
             if n >= ISINMA:
@@ -124,7 +126,7 @@ def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None):
     return sonuclar
 
 
-def kos(w, arm, adlar, adet, adim, kip):
+def kos(w, arm, adlar, adet, adim, kip, **olcum):
     programlar = []
     for ad in adlar:
         bugun = ad in surec_elf.TAHLIYELI
@@ -146,7 +148,7 @@ def kos(w, arm, adlar, adet, adim, kip):
                 s.bekle(ISTEM)
                 s.komut('sonuc', b'0\n')
             return olc(w, q, s.surec, s.seri, sim, programlar,
-                       lambda ad: s.yaz(f'baslat {ad}\n'.encode()), bitir, adet, adim)
+                       lambda ad: s.yaz(f'baslat {ad}\n'.encode()), bitir, adet, adim, **olcum)
     cekirdek_derle(w, 'build/codegen', CEKIRDEK)
     usb, nvme, sata = imajlar(w, dosya, dosyalar=veri)
     with boot(w, usb[0], nvme, sata, klavye='ps2', seri_stdio=True, ag_aygitlari=ag) as (q, p, ser):
@@ -161,7 +163,7 @@ def kos(w, arm, adlar, adet, adim, kip):
                 b = s.bekle(b'KABUK_HAZIR\n', 15)
                 assert b' cikis=0]' in b, b[-400:]
             return olc(w, q, p, ser, c.symbols, programlar, lambda ad: c.input('baslat '+ad),
-                       bitir, adet, adim, c)
+                       bitir, adet, adim, c, **olcum)
 
 
 if __name__ == '__main__':

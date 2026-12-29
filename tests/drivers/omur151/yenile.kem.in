@@ -1,0 +1,19 @@
+// /ev/veri/a.txt iki bayt. Bir sonraki dizin aynı tamponu gerçekten ezmeli.
+        eğer dizi_boyut(g.girdiler)!=2 { ver 31; }
+        eğer değil kag_esit(dizi_al(g.girdiler,1).ad,"a.txt") { ver 32; }
+        eğer değil kag_esit(dizi_al(g.girdiler,1).etiket,"a.txt  2") { ver 33; }
+        eğer tur151==0 {
+            değişken baska: GeDurum=GeDurum{yol:"",girdiler:[],sec:0,ust:0,ileti:""};
+            eğer ge_liste(&değişken baska,"/ev/bin",p)!=0 veya sis_bayt_al(p)==97 { ver 34; }
+            eğer değil kag_esit(dizi_al(g.girdiler,1).ad,"a.txt") { ver 35; }
+        }
+        olcu_dur(tur151,p);
+        eğer tur151==SON151 { ver 0; }
+        eğer ge_liste(g,g.yol,p)!=0 { ver 37; }
+        ge_pencere_dizin(&değişken v,g);
+        tur151=tur151+1;
+        eğer tur151>=ISINMA111 ve (tur151-ISINMA111)%ADIM151==0 {
+            g.sec=(((tur151-ISINMA111)/ADIM151+1)%2) olarak tam32;
+            eğer değil ge_pencere_yenile(&m,g,&değişken v,taban) { ver 36; }
+        }
+        kag_koy(p,0,0);
