@@ -6286,62 +6286,79 @@ işlev bg_yuva(p: &değişken Ayr, cagri: tam32) -> metin {
     ver dizi_al(p.cg_abg, i);
 }
 // Eksi sıra işaretsiz çok büyüktür: tarama metnin sonunda durur, 0 döner.
+// [D-1600] `kdl.bayt_ilerle` sayacı değerle alır, yenisini değerle verir: yuvanın adresi çağrıya geçince LLVM onu yazmaca alamıyor,
+// her bayt okuması sınırı bellekten yeniden yüklüyordu.
 işlev bg_yardimcilar() -> tam32 {
-    yaz_str("define internal i8 @kdl.bayt_g(ptr %s, i32 %i, ptr %y) {"); yb(10);
-    yaz_str("giris:"); yb(10);
-    yaz_str("  %v = load i32, ptr %y"); yb(10);
-    yaz_str("  %k = icmp ult i32 %i, %v"); yb(10);
-    yaz_str("  br i1 %k, label %oku, label %yavas"); yb(10);
-    yaz_str("oku:"); yb(10);
-    yaz_str("  %x = zext i32 %i to i64"); yb(10);
-    yaz_str("  %a = getelementptr i8, ptr %s, i64 %x"); yb(10);
-    yaz_str("  %b = load i8, ptr %a"); yb(10);
-    yaz_str("  ret i8 %b"); yb(10);
-    yaz_str("yavas:"); yb(10);
-    yaz_str("  %c = call i8 @kdl.bayt_ilerle(ptr %s, i32 %i, ptr %y)"); yb(10);
-    yaz_str("  ret i8 %c"); yb(10);
-    yaz_str("}"); yb(10);
-    yaz_str("define internal i8 @kdl.bayt_ilerle(ptr %s, i32 %i, ptr %y) noinline {"); yb(10);
-    yaz_str("giris:"); yb(10);
-    yaz_str("  %n = icmp eq ptr %s, null"); yb(10);
-    yaz_str("  %v = load i32, ptr %y"); yb(10);
-    yaz_str("  br i1 %n, label %sifir, label %dongu"); yb(10);
-    yaz_str("dongu:"); yb(10);
-    yaz_str("  %j = phi i32 [ %v, %giris ], [ %j2, %ileri ]"); yb(10);
-    yaz_str("  %x = zext i32 %j to i64"); yb(10);
-    yaz_str("  %a = getelementptr i8, ptr %s, i64 %x"); yb(10);
-    yaz_str("  %b = load i8, ptr %a"); yb(10);
-    yaz_str("  %z = icmp eq i8 %b, 0"); yb(10);
-    yaz_str("  br i1 %z, label %son, label %dolu"); yb(10);
-    yaz_str("dolu:"); yb(10);
-    yaz_str("  %j2 = add i32 %j, 1"); yb(10);
-    yaz_str("  %t = icmp eq i32 %j, %i"); yb(10);
-    yaz_str("  br i1 %t, label %bulundu, label %ileri"); yb(10);
-    yaz_str("ileri:"); yb(10);
-    yaz_str("  br label %dongu"); yb(10);
-    yaz_str("bulundu:"); yb(10);
-    yaz_str("  store i32 %j2, ptr %y"); yb(10);
-    yaz_str("  ret i8 %b"); yb(10);
-    yaz_str("son:"); yb(10);
-    yaz_str("  store i32 %j, ptr %y"); yb(10);
-    yaz_str("  ret i8 0"); yb(10);
-    yaz_str("sifir:"); yb(10);
-    yaz_str("  ret i8 0"); yb(10);
-    yaz_str("}"); yb(10);
-    yaz_str("define internal i32 @kdl.uzunluk_g(ptr %s, ptr %y) {"); yb(10);
-    yaz_str("giris:"); yb(10);
-    yaz_str("  %q = getelementptr { i32, i32 }, ptr %y, i32 0, i32 1"); yb(10);
-    yaz_str("  %b = load i32, ptr %q"); yb(10);
-    yaz_str("  %k = icmp sge i32 %b, 0"); yb(10);
-    yaz_str("  br i1 %k, label %var, label %olc"); yb(10);
-    yaz_str("var:"); yb(10);
-    yaz_str("  ret i32 %b"); yb(10);
-    yaz_str("olc:"); yb(10);
-    yaz_str("  %u = call i32 @kdl_metin_uzunluk(ptr %s), !tbaa !908"); yb(10);
-    yaz_str("  store i32 %u, ptr %q"); yb(10);
-    yaz_str("  store i32 %u, ptr %y"); yb(10);
-    yaz_str("  ret i32 %u"); yb(10);
-    yaz_str("}"); yb(10);
+    ysat("declare void @llvm.trap()");
+    ysat("define internal i8 @kdl.bayt_g(ptr %s, i32 %i, ptr %y) {");
+    ysat("giris:");
+    ysat("  %v = load i32, ptr %y");
+    ysat("  %k = icmp ult i32 %i, %v");
+    ysat("  br i1 %k, label %oku, label %yavas");
+    ysat("oku:");
+    ysat("  %x = zext i32 %i to i64");
+    ysat("  %a = getelementptr i8, ptr %s, i64 %x");
+    ysat("  %b = load i8, ptr %a");
+    ysat("  ret i8 %b");
+    ysat("yavas:");   // boyu ölçülmüş metinde `[0, V)` dışı metnin dışıdır
+    ysat("  %q = getelementptr { i32, i32 }, ptr %y, i32 0, i32 1");
+    ysat("  %u = load i32, ptr %q");
+    ysat("  %uk = icmp sge i32 %u, 0");
+    ysat("  br i1 %uk, label %sifir, label %ara");
+    ysat("sifir:");
+    ysat("  ret i8 0");
+    ysat("ara:");
+    ysat("  %c = call { i32, i8 } @kdl.bayt_ilerle(ptr %s, i32 %i, i32 %v)");
+    ysat("  %yv = extractvalue { i32, i8 } %c, 0");
+    ysat("  store i32 %yv, ptr %y");
+    ysat("  %cb = extractvalue { i32, i8 } %c, 1");
+    ysat("  ret i8 %cb");
+    ysat("}");
+    ysat("define internal { i32, i8 } @kdl.bayt_ilerle(ptr %s, i32 %i, i32 %v) noinline {");
+    ysat("giris:");
+    ysat("  %n = icmp eq ptr %s, null");
+    ysat("  br i1 %n, label %son, label %dongu");
+    ysat("dongu:");
+    ysat("  %j = phi i32 [ %v, %giris ], [ %j2, %ileri ]");
+    ysat("  %x = zext i32 %j to i64");
+    ysat("  %a = getelementptr i8, ptr %s, i64 %x");
+    ysat("  %b = load i8, ptr %a");
+    ysat("  %z = icmp eq i8 %b, 0");
+    ysat("  br i1 %z, label %son, label %ileri");
+    ysat("ileri:");
+    ysat("  %j2 = add i32 %j, 1");
+    ysat("  %t = icmp eq i32 %j, %i");
+    ysat("  br i1 %t, label %bulundu, label %dongu");
+    ysat("bulundu:");
+    ysat("  %r1 = insertvalue { i32, i8 } undef, i32 %j2, 0");
+    ysat("  %r2 = insertvalue { i32, i8 } %r1, i8 %b, 1");
+    ysat("  ret { i32, i8 } %r2");
+    ysat("son:");
+    ysat("  %k = phi i32 [ %v, %giris ], [ %j, %dongu ]");
+    ysat("  %r3 = insertvalue { i32, i8 } undef, i32 %k, 0");
+    ysat("  %r4 = insertvalue { i32, i8 } %r3, i8 0, 1");
+    ysat("  ret { i32, i8 } %r4");
+    ysat("}");
+    ysat("define internal i32 @kdl.uzunluk_g(ptr %s, ptr %y) {");
+    ysat("giris:");
+    ysat("  %q = getelementptr { i32, i32 }, ptr %y, i32 0, i32 1");
+    ysat("  %b = load i32, ptr %q");
+    ysat("  %k = icmp sge i32 %b, 0");
+    ysat("  br i1 %k, label %var, label %olc");
+    ysat("var:");
+    ysat("  ret i32 %b");
+    ysat("olc:");
+    ysat("  %u = call i32 @kdl_metin_uzunluk(ptr %s), !tbaa !908");
+    ysat("  %e = icmp slt i32 %u, 0");   // çalışma zamanı eksi boy vermez (D-1080); LLVM bunu bilmez, söz yerine denetim
+    ysat("  br i1 %e, label %dur, label %yaz");
+    ysat("dur:");
+    ysat("  call void @llvm.trap()");
+    ysat("  unreachable");
+    ysat("yaz:");
+    ysat("  store i32 %u, ptr %q");
+    ysat("  store i32 %u, ptr %y");
+    ysat("  ret i32 %u");
+    ysat("}");
     ver 0;
 }
 // [D-1064] Adın aktif işlevdeki son canlı bağlaması (`cg_ad` sırası; -1: yok). Boş ad kapanmış yuvaları bulur (eski tarama).
@@ -9002,10 +9019,10 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     yaz_str("declare void @kdl_yaz_onaltilik(i64)"); yb(10);
     yaz_str("declare void @kdl_yazdir_karakter(i32)"); yb(10);
     yaz_str("declare void @kdl_yaz_karakter(i32)"); yb(10);
-    // V2-F4.2a: ρ. [D-1580] Konakta sonuç boş olmaz ve 32 baytlık başlıktır (`KdlDizi`): bellek biterse çalışma zamanı panik eder.
+    // V2-F4.2a: ρ. [D-1580] Konakta sonuç boş olmaz ve 16 bayta hizalı 32 baytlık başlıktır (`KdlDizi`): bellek biterse çalışma zamanı panik eder.
     // Çıplak hedefte söz verilmez: orada tahsis 0 dönebilir, çalışma zamanı birimin içindedir. `noalias` bilerek yok: başlığı bölge
     // kapanışı serbest bırakır, çağrı başlığı adıyla almaz; LLVM kapanıştan önceki okumayı sonrasına taşıyabilirdi.
-    yaz_str("declare "); eğer p.ici_konak { yaz_str("nonnull dereferenceable(32) "); } yaz_str("ptr @kdl_dizi_olustur(ptr, i32)"); yb(10);
+    yaz_str("declare "); eğer p.ici_konak { yaz_str("nonnull align 16 dereferenceable(32) "); } yaz_str("ptr @kdl_dizi_olustur(ptr, i32)"); yb(10);
     yaz_str("declare void @kdl_dizi_ekle_tam(ptr, ptr, i32)"); yb(10);
     yaz_str("declare void @kdl_dizi_ekle_tam64(ptr, ptr, i64)"); yb(10);
     yaz_str("declare void @kdl_dizi_ekle_ptr(ptr, ptr, ptr)"); yb(10);
@@ -12123,7 +12140,7 @@ işlev ici_yardimcilar(p: &değişken Ayr) -> tam32 {
     eğer n > 0 {
         ici_genel_yaz(p);
         ysat("@kdl.bos = internal constant { ptr, i32, i32, i32, ptr } zeroinitializer");
-        ysat("declare void @llvm.trap()");
+        eğer p.bg_var == 0 { ysat("declare void @llvm.trap()"); }
         ysat("declare void @llvm.memcpy.p0.p0.i64(ptr, ptr, i64, i1)");
     }
     // Takma ad kümesi: dizi başlığı ile öğeler ayrı bellektedir; öğe yazmak başlığın yeniden okunmasını gerektirmez.

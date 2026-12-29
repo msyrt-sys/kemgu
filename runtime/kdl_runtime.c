@@ -491,7 +491,7 @@ void kdl_yaz_karakter(int32_t cp) {
 /* === D.3 Metin === */
 
 int32_t kdl_metin_uzunluk(const char *s) {
-    return s ? (int32_t)strlen(s) : 0;
+    return s ? (int32_t)kdl_metin_boyu(strlen(s)) : 0;   /* [D-1600] derleyici eksi boyda durur */
 }
 
 /* metin_bayt: s'in i. HAM BAYT'ı (UTF-8 byte; ASCII'de = karakter).
