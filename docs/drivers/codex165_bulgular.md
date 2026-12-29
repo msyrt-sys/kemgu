@@ -227,3 +227,18 @@ olanları kısa kapıda da var.
   Okunmaması gereken sabitte sıfıra bölme, okunması gerekende
   sonucu değiştiren mantıksal değer kullanılır. İşlev ve yöntem
   çağrıları ise doğrudan günlüğe yazar.
+
+## Ek havuz ve son ölçüm
+
+Eski 3088 ikinci girdiye 111 yeni girdi eklendi. 48 seçimlik yükünde
+işaret veya büyüklük, 36 kopya ve ikinci başvuru durumunda eski ve
+yeni değerlerin yeri, altı dizi yazmasında geniş değerlerin işareti,
+beş geçici sonuçta veri değişti. 16 kısa devre durumunda iki taraf
+aynı değeri verdi. Burada gereksiz sağ yan çağrısını yalnız iz ayırır.
+
+ARM64'te `make matris163_tam` 112,32 saniyede 15.443 ölçüm yaptı.
+13.428 doğru kip sonucu, 1963 beklenen ret ve 52 açık kip kaydı var.
+Açık kayıtların 25'i yanlış değer, 12'si LLVM, sekizi haksız ret,
+yedisi süreç hatası. Ek havuzdaki 3199 çift iki kipte de doğru.
+Taban kapısının 1225 ölçümü ve genişletilmiş kısa kapının 2134 ölçümü
+tam matrisin ilgili satırlarıyla bütün sütunlarda eşleşti.

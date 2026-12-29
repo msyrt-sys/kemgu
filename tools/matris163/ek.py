@@ -7,7 +7,25 @@ def ek_havuz(durumlar):
     for d in durumlar:
         if d.sinif != "geçerli":
             continue
-        if d.aile:
+        if d.aile == "bağlam":
+            # Dış seçimlik etiketini koru, iç yükün genişliğini ve işaretini değiştir.
+            if d.islem == "değer":
+                sayi = {"tam8": -117, "tam64": -(2**40 + 3), "dtam64": 2**39 + 5,
+                        "kesirli32": 16385, "üçlü": 2**35 + 7, "iç_seçim": -(2**38 + 9)}
+                yield replace(d, ilk=sayi[d.tip], ek=True)
+            continue
+        if d.aile == "sıra":
+            # Sağ yanın değeri bu kez sol ile aynı. Adımı yalnız günlük ayırabilir.
+            if d.yer == "kısa_devre" and not d.islem.endswith("_sabit"):
+                yield replace(d, yeni=d.ilk, ek=True)
+            continue
+        if d.aile == "yazma":
+            if d.islem == "öğe":
+                yield replace(d, ilk=2**35 + 1, yeni=-(2**39 + 3), ek=True)
+            if d.islem in {"kopyala", "ikinci"} and d.tip in {"tam8", "tam64", "dtam64"}:
+                yield replace(d, ilk=d.yeni, yeni=d.ilk, ek=True)
+            continue
+        if d.aile == "geçici" and d.islem != "f":
             continue
         a, b = d.ilk, d.yeni
         if d.tip == "tam64":

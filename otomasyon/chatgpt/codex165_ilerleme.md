@@ -77,3 +77,18 @@ eksik aile denetimi reddetti. İstenen kapıların her biri rc=0.
 | `calistir_belge_baglari` | 150 belge |
 | `calistir_chatgpt_kopru` | Kart ve 322 test geçti. Bölüm 99 dahil 324 doğrulama satırı, 193,41 sn. |
 | `lint` | 7,08 sn, uyarı yok |
+
+## Ek havuz
+
+11.31 · Yeni 111 girdi önce tek başına iki kipte geçti. Ardından
+`make -j1 matris163_tam` 112,32 sn, rc=0, 15.443 ölçüm. Ek girdilerin
+6398 kip sonucu doğru. 1963 beklenen ret, 52 açık kip kaydı, yeni veya
+bayat yok. Taban ve genişletilmiş kısa kapı satırları tam matrisle
+bütün sütunlarda eşleşti. C165-005 küçük örneğinden sabitsüre satırı
+çıkarılınca her iki kip de çıkış 0 verdi.
+
+11.32 · Ek havuz sonrası son konak seçimi rc=0, kısa matris 25,59 sn.
+Üç TSV bölüm 8 ile birebir aynı. Belge bağları ve lint yeniden geçti.
+Toplam yaklaşık 23 dakika. Taban farkı 15 dosya, hepsi görev kapsamında.
+Derleyici, kök Makefile ve üretilen tablolar değişmedi. Yalnız yerel
+commitler, birleştirme veya uzak depo işlemi yok.
