@@ -1,0 +1,3 @@
+işlev kesirli64_kisa(x: kesirli64) -> metin { ver kesirli_metin(x); }
+işlev kesirli32_kisa(x: kesirli32) -> metin { ver kesirli_metin(x olarak kesirli64); }
+işlev oku187(s: metin) -> kesirli64 { ver metin_kesirli(s); }

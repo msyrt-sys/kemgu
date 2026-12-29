@@ -148,6 +148,33 @@ genel işlev yaz(d: JsonDeger) -> metin {
     ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
 }
 
+// En çok dokuz tam ve altı kesir basamağı. Tam payın aynı
+// ikili64'e döndüğünü sına. Bu aralıkta 15 anlamlı rakamlı %g de
+// aynı sabit gösterimi seçer. Diğerlerinde biçim kararı yerleşikte.
+işlev json_ondalik_ekle(d: Dizi<tam8>, x: kesirli64) {
+    değişken y = x;
+    eğer y < 0.0 { y = -y; }
+    eğer y >= 0.0001 ve y < 1000000000.0 {
+        değişken m = (y * 1000000.0 + 0.5) olarak tam64;
+        eğer (m olarak kesirli64) / 1000000.0 == y {
+            eğer x < 0.0 { dizi_ekle(d, 45); }
+            json_ekle(d, tam_metin(m / 1000000));
+            değişken kalan = m % 1000000;
+            eğer kalan != 0 {
+                dizi_ekle(d, 46);
+                değişken bolen: tam64 = 100000;
+                iken kalan != 0 {
+                    dizi_ekle(d, metin_bayt("0123456789", (kalan / bolen) olarak tam32));
+                    kalan = kalan % bolen;
+                    bolen = bolen / 10;
+                }
+            }
+            ver;
+        }
+    }
+    json_ekle(d, kesirli_metin(x));
+}
+
 // Her alt ağacı doğrudan aynı tampona yaz. Sonlu olmayan sayı bütün
 // ağacı geçersiz kılar, kısmi çıktı çağırana dönmez.
 işlev json_tampona(sonuc: Dizi<tam8>, d: JsonDeger) -> mantıksal {
@@ -160,7 +187,7 @@ işlev json_tampona(sonuc: Dizi<tam8>, d: JsonDeger) -> mantıksal {
         JsonDeger::Sayi(n) => { json_ekle(sonuc, tam_metin(n)); }
         JsonDeger::Ondalik(x) => {
             eğer değil (x - x == 0.0) { ver yanlış; }
-            json_ekle(sonuc, kesirli_metin(x));
+            json_ondalik_ekle(sonuc, x);
         }
         JsonDeger::Metin(s) => { json_dizgi_ekle(sonuc, s); }
         JsonDeger::Dizi(ogeler) => {
@@ -380,7 +407,7 @@ işlev ja_metin(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
                 a.poz = a.poz + 1;
                 ver tamam(JsonDeger::Metin(s));
             }
-            eğer b == 92 { ver ja_kacisli(a, bas); }
+            eğer b == 92 { ver ja_metin_kacisli(a, bas); }
             eğer b < 32 {
                 değişken en = ja_genislik(a.baytlar, a.poz);
                 eğer en == 0 { ver hata("geçersiz UTF-8 veya denetim baytı"); }
@@ -391,7 +418,7 @@ işlev ja_metin(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     ver hata("dizgi kapanmadan girdi bitti");
 }
 
-işlev ja_kacisli(a: &değişken JsonAyristirici, bas: tam32) -> sonuç<JsonDeger, metin> {
+işlev ja_metin_kacisli(a: &değişken JsonAyristirici, bas: tam32) -> sonuç<JsonDeger, metin> {
     değişken sonuc: Dizi<tam8> = dizi_olustur(a.poz - bas);
     json_aralik(sonuc, a.baytlar, bas, a.poz);
     iken doğru {

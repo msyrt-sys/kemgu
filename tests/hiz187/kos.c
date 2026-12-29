@@ -8,6 +8,30 @@
 static uint64_t is[16];
 void say187(int i) { is[i]++; }
 
+#ifdef KESIR
+#include <math.h>
+
+extern const char *kesirli64_kisa(KdlBolge *, double);
+extern const char *kesirli32_kisa(KdlBolge *, float);
+extern double oku187(KdlBolge *, const char *);
+
+static void dene(KdlBolge *b, char *s) {
+    int dar = *s == 'f';
+    double x = strtod(s + 1, NULL);
+    const char *sonuc = dar ? kesirli32_kisa(b, (float)x) : kesirli64_kisa(b, x);
+    char tam[48], *son;
+    snprintf(tam, sizeof tam, "%.17g", x);
+    double y = strtod(sonuc, &son);
+    double z = oku187(b, sonuc);
+    if (*son || son == sonuc || strtod(tam, NULL) != x || signbit(y) != signbit(x)
+        || (dar ? (strtof(sonuc, NULL) != x || (float)z != x) : (y != x || z != x))) {
+        fprintf(stderr, "gidiş dönüş %s %s -> %s -> %a / %a\n", s, tam, sonuc, y, z);
+        exit(4);
+    }
+    puts(sonuc);
+}
+#endif
+
 #ifdef JSON
 extern const char *cevir187(KdlBolge *, const char *);
 extern double sayi187(KdlBolge *, const char *);

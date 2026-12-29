@@ -19,3 +19,10 @@ Paralel koşum eki geçerli. Seçicinin ön izlemesi `test_tumu` verdiğinde
   kaldırınca 7 Pike çağrısı, atlamayı kaldırınca 6 → 4102. KMP'yi geç
   başlatma önce sessizdi. Yük sayısını da sınayınca 4 → 6 kırmızı.
   Seçici tam takım.
+- 21.58–22.02 · 3 · İkili32/64 için açık ve kapalı orta nokta
+  sınırlarıyla en kısa yazım. JSON içinde kısa ondalığı doğrudan tampona
+  yazma. `sayi.py` 115100, kapı 32228, hiz175 JSON yeşil.
+  Yuvarlamayı bozunca 2.3509886e-38 yerine 2.3509885e-38, dar sınırı
+  kaldırınca 2^-103, çiftlik kuralını tersleyince 18014398509481988
+  kırmızı oldu. Belge kapısı ilk ayrılan yardımcının adından dolayı
+  kaçışları göremedi. ja_metin_kacisli adıyla 9/9 geçti. Seçici tam takım.

@@ -171,3 +171,166 @@ genel işlev kesir_tam_kisim(a: Dizi<tam32>) -> tam32 {
 // AÇIK SORU: yapı-dönüş codegen'i her yolda doğrulanınca temsil
 // `yapı Kesir { pay, payda }`ya taşınmalı (dizi-uzunluk hatası sınıfı
 // tümden kalkar).
+
+// İkili kayan noktadan en kısa ondalığa. Ryu'daki gibi komşu iki
+// orta noktayı da dönüştürüp aralık boşalana kadar basamak atıyoruz.
+// Büyük sabit tablolar yerine 10^9 tabanında tam çarpım. En uç ikili64
+// için bile 4*m*5^1076 < 10^770. Ara çarpım tam64'e sığar.
+işlev ks_carpan(m: tam64, e: tam32) -> Dizi<tam64> {
+    değişken d: Dizi<tam64> = dizi_olustur(4);
+    dizi_ekle(d, m % 1000000000);
+    dizi_ekle(d, m / 1000000000);
+    değişken kalan = e;
+    değişken taban: tam64 = 2;
+    değişken adim = 29;
+    değişken kuvvet: tam64 = 536870912;
+    eğer e < 0 {
+        kalan = 0 - e;
+        taban = 5;
+        adim = 12;
+        kuvvet = 244140625;
+    }
+    iken kalan > 0 {
+        eğer kalan < adim {
+            kuvvet = 1;
+            iken kalan > 0 { kuvvet = kuvvet * taban; kalan = kalan - 1; }
+        } değilse { kalan = kalan - adim; }
+        değişken elde: tam64 = 0;
+        değişken i = 0;
+        iken i < dizi_boyut(d) {
+            değişken t = d[i] * kuvvet + elde;
+            d[i] = t % 1000000000;
+            elde = t / 1000000000;
+            i = i + 1;
+        }
+        eğer elde > 0 { dizi_ekle(d, elde); }
+    }
+    ver d;
+}
+
+yapı KsBolum { pay: tam64; son: tam64; artik: mantıksal; }
+
+// Üç sınırı aynı ızgaraya getir. Üst sınırın ilk 18 basamağı
+// yeterlidir. Son atılan basamak ve altındaki sıfır dışı bitler saklanır.
+işlev ks_bol(d: Dizi<tam64>, k: tam32, bolen: tam64) -> KsBolum {
+    değişken n = dizi_boyut(d);
+    eğer k < 0 { ver KsBolum { pay: d[1] * 1000000000 + d[0], son: 0, artik: yanlış }; }
+    değişken ust = d[k + 1];
+    eğer k + 2 < n { ust = ust + d[k + 2] * 1000000000; }
+    değişken pay = ust * (1000000000 / bolen) + d[k] / bolen;
+    değişken ara = bolen / 10;
+    değişken artik = d[k] % ara != 0;
+    değişken i = 0;
+    iken i < k ve değil artik { artik = d[i] != 0; i = i + 1; }
+    ver KsBolum { pay: pay, son: (d[k] / ara) % 10, artik: artik };
+}
+
+// Gereksiz sıfırları sil, kısa olan sabit veya üstel gösterimi seç.
+işlev ks_yaz(pay: tam64, us: tam32) -> metin {
+    değişken m = pay;
+    değişken e = us;
+    iken m % 10 == 0 { m = m / 10; e = e + 1; }
+    değişken s = tam_metin(m);
+    eğer e == 0 { ver s; }
+    değişken n = metin_uzunluk(s);
+    değişken yer = n + e;
+    değişken sifir = "000000000000000000";
+    eğer yer > 0 ve yer < n {
+        ver metin_birlestir(metin_birlestir(metin_kes(s, 0, yer), "."), metin_kes(s, yer, n - yer));
+    }
+    değişken ussu = tam_metin((yer - 1) olarak tam64);
+    değişken ek = 1 + metin_uzunluk(ussu);
+    eğer n > 1 { ek = ek + 1; }
+    eğer e > 0 ve e <= ek { ver metin_birlestir(s, metin_kes(sifir, 0, e)); }
+    eğer yer <= 0 ve 2 - yer <= ek {
+        ver metin_birlestir(metin_birlestir("0.", metin_kes(sifir, 0, 0 - yer)), s);
+    }
+    eğer n > 1 { s = metin_birlestir(metin_birlestir(metin_kes(s, 0, 1), "."), metin_kes(s, 1, n - 1)); }
+    ver metin_birlestir(metin_birlestir(s, "e"), ussu);
+}
+
+işlev ks_aralik(m: tam64, e: tam32, dar: mantıksal) -> metin {
+    değişken alt: tam64 = 4 * m - 2;
+    eğer dar { alt = alt + 1; }
+    değişken ust = ks_carpan(4 * m + 2, e);
+    değişken k = dizi_boyut(ust) - 3;
+    değişken bolen: tam64 = 1;
+    değişken us = 0;
+    eğer e < 0 { us = e; }
+    eğer k >= 0 {
+        us = us + 9 * k;
+        iken bolen <= ust[k + 2] { us = us + 1; bolen = bolen * 10; }
+    }
+    değişken a = ks_bol(ks_carpan(alt, e), k, bolen);
+    değişken b = ks_bol(ks_carpan(4 * m, e), k, bolen);
+    değişken c = ks_bol(ust, k, bolen);
+    // Tam orta nokta yalnız çift anlamlıya aittir.
+    değişken sol = a.pay;
+    değişken sag = c.pay;
+    eğer m % 2 != 0 veya a.son != 0 veya a.artik { sol = sol + 1; }
+    eğer m % 2 != 0 ve c.son == 0 ve değil c.artik { sag = sag - 1; }
+    değişken x = b.pay;
+    değişken son = b.son;
+    değişken artik = b.artik;
+    iken (sol + 9) / 10 <= sag / 10 {
+        sol = (sol + 9) / 10;
+        sag = sag / 10;
+        artik = artik veya son != 0;
+        son = x % 10;
+        x = x / 10;
+        us = us + 1;
+    }
+    eğer son > 5 veya (son == 5 ve (artik veya x % 2 != 0)) { x = x + 1; }
+    eğer x < sol { x = sol; }
+    eğer x > sag { x = sag; }
+    ver ks_yaz(x, us);
+}
+
+işlev ks_pozitif(x: kesirli64, esik: kesirli64, en_alt: tam32) -> metin {
+    // İkinin kuvvetleriyle ölçekleme tamdır. Alt normal sayılarda
+    // anlamlıyı sola dayamadan ortak en küçük üsse gelince dur.
+    değişken f = x;
+    değişken e = 0;
+    iken f >= esik * 4294967296.0 { f = f / 4294967296.0; e = e + 32; }
+    iken f >= esik * 2.0 { f = f / 2.0; e = e + 1; }
+    iken f < esik / 2147483648.0 ve e - 32 >= en_alt {
+        f = f * 4294967296.0;
+        e = e - 32;
+    }
+    iken f < esik ve e > en_alt { f = f * 2.0; e = e - 1; }
+    ver ks_aralik(f olarak tam64, e - 2, f == esik ve e > en_alt);
+}
+
+işlev ks_kisa(x: kesirli64, esik: kesirli64, en_alt: tam32) -> metin {
+    eğer x == 0.0 veya değil (x - x == 0.0) { ver kesirli_metin(x); }
+    değişken y = x;
+    eğer y < 0.0 { y = -y; }
+    // 10^k * y < 2^(p-1) / 2 ise son basamakta yarım birimden
+    // az hata vardır. Geri dönüş tutuyorsa başka aday gerekmez.
+    eğer y >= 0.0001 ve y < esik / 2.0 {
+        değişken on = 1.0;
+        değişken k = 0;
+        iken k <= 6 ve y * on < esik / 2.0 {
+            değişken m = (y * on + 0.5) olarak tam64;
+            değişken z = (m olarak kesirli64) / on;
+            eğer z == y {
+                değişken s = ks_yaz(m, 0 - k);
+                eğer x < 0.0 { ver metin_birlestir("-", s); }
+                ver s;
+            }
+            k = k + 1;
+            on = on * 10.0;
+        }
+    }
+    değişken s = ks_pozitif(y, esik, en_alt);
+    eğer x < 0.0 { ver metin_birlestir("-", s); }
+    ver s;
+}
+
+genel işlev kesirli32_kisa(x: kesirli32) -> metin {
+    ver ks_kisa(x olarak kesirli64, 8388608.0, -149);
+}
+
+genel işlev kesirli64_kisa(x: kesirli64) -> metin {
+    ver ks_kisa(x, 4503599627370496.0, -1074);
+}

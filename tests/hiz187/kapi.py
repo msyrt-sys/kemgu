@@ -4,14 +4,16 @@ import tempfile
 from pathlib import Path
 
 from ortak import derle
+from sayi import sinama
 
 
 def aracla(ir):
     satirlar = []
     izler = ["load <16 x i8>", "call ptr @kdl_metin_baytlardan",
-             "call i32 @kdl_metin_kesirli_gecerli", "call void @kdl.ekle.i8",
+             "call i1 @kdl_metin_kesirli_gecerli", "call void @kdl.ekle.i8",
              "call i32 @ja_genislik", "call {i8, i32} @arama_kmp(",
-             "call void @rx_ekle(", "call void @rx_sabit_tara("]
+             "call void @rx_ekle(", "call void @rx_sabit_tara(",
+             "call ptr @ks_aralik(", "call ptr @kdl_kesirli_metin"]
     for s in ir.splitlines():
         for i, iz in enumerate(izler):
             if iz in s and (i != 0 or s.endswith(", align 1")):
@@ -35,7 +37,7 @@ def json(d, boz=None):
     b = olc(exe, t, b'+' + t)
     print("JSON", a, b)
     if not (a[0] == 512 and a[1] == 2 and 0 < a[3] <= len(s) + 300 and
-            b[0] >= 144 and 0 < b[1] < 85 and b[2] == 0):
+            b[0] >= 144 and 0 < b[1] < 85 and b[2] == 0 and b[9] == 0):
         raise ValueError("JSON blokları, ara kopya veya sayı dönüşümü")
     for i in range(33):
         bas = b'"' + b'a' * i
@@ -81,4 +83,7 @@ if __name__ == "__main__":
         json(Path(yol))
         arama(Path(yol))
         regex(Path(yol))
+        adet = sinama(Path(yol), say=aracla)
+        if adet[8] < 30000 or adet[9] != 4:
+            raise ValueError("en kısa aralık veya yerleşiğe dönüş")
     print("HIZ187 OK")
