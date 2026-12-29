@@ -26,3 +26,10 @@ Tam, geniş ve dayanıklılık takımları kapsam dışı.
    toplam kullanıldı. Döngülü tablo bozması ARM64'te b.ne, x86_64'te
    jmp nedeniyle reddedildi. İşlev kapısı 21,40 saniyede geçti. Tablo ve
    maske için birkaç komut hedefi açık. Seçim dokuz kapı.
+
+4. **23.11 · Tip ve sınır.** 11 tek değişiklikli ret ve 11 karşı örnek
+   hem --check hem --llvm ile geçti. V001, V002, V009, T001, E004,
+   CT002 ve CT003 kodları birebir okundu. Şerit -1/4 ve kaydırma -1/32
+   iki kipte beklenen sekiz paniği verdi. Geçersiz dört sabit seçim
+   üreteçte reddedildi. Yeni yerleşikler için derleyici içi tanı
+   sabotajı uygulanamadı. Seçim dokuz kapı.

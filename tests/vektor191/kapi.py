@@ -1,10 +1,12 @@
 """Dalga 191. Depo kökünden, izlenen dosyalara yazmadan çalışır."""
+import os
 from pathlib import Path
 import subprocess as sp
 import tempfile
 
 import islemler
 import makine
+import tip
 
 KOK = Path(__file__).resolve().parent
 DERLEYICI = "build/kemgu"
@@ -78,8 +80,37 @@ def matris_sina(td):
         clang(kip, "-target", "x86_64-linux-gnu", "-c", x86, "-o", td / ("x86" + kip + ".o"))
 
 
+def panik_sina(td):
+    # Sonlandırılan alt süreçlerin çekirdek dökümlerini çalışma ağacına yazma.
+    if os.name == "posix":
+        import resource
+        resource.setrlimit(resource.RLIMIT_CORE, (0, resource.getrlimit(resource.RLIMIT_CORE)[1]))
+    for ifade, ust, ileti in (("vektor_eleman(a, i)", 4, b"vektor lane indeksi"),
+                              ("1 << i", 32, b"kaydirma miktari")):
+        ir = derle(td, "panik", f"""
+işlev dene(i: tam32) -> tam32 {{
+    değişken a: vektör<tam32, 4> = vektor_doldur(0);
+    ver {ifade};
+}}
+işlev main() -> tam32 {{
+    eğer arg_sayi() > 1 {{ ver dene(-1); }}
+    ver dene({ust});
+}}
+""")
+        for kip in ("-O0", "-O2"):
+            exe = td / "panik.exe"
+            clang(kip, ir, "build/kdl_runtime.o", "-o", exe)
+            for arg in ([], ["eksi"]):
+                p = sp.run([exe, *arg], capture_output=True, timeout=8)
+                if not p.returncode or b"PANIK: " + ileti + b" gecersiz" not in p.stderr:
+                    raise ValueError((ifade, kip, arg, p.returncode, p.stderr))
+    print("Şerit ve kaydırma sınırlarında 8 panik doğrulandı.")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir="build", prefix="vektor191-") as dizin:
+        tip.sina(Path(dizin), DERLEYICI)
+        panik_sina(Path(dizin))
         ornek(Path(dizin))
         makine_sina(Path(dizin))
         matris_sina(Path(dizin))
