@@ -53,7 +53,7 @@ calisma_izle "$TMP"
 pass=0; fail=0
 
 # [D-1135] `cg_metin_birikim`: yerinde büyüyen metin; ASan'da bırakılan tampon zehirlidir. Eşik 0 = her turda tahliye.
-for f in "$DIR"/m*.kem test/cg_korpus/cg_metin_birikim.kem test/cg_korpus/cg_dongu_onu.kem; do
+for f in "$DIR"/m*.kem test/cg_korpus/cg_metin_birikim.kem test/cg_korpus/cg_dongu_onu.kem test/cg_korpus/cg_dongu_baslik.kem; do
     b=$(basename "$f" .kem)
     if ! "$KEMGU" --check "$f" >/dev/null 2>&1; then
         echo "  ✗ $b: --check HATA"; fail=$((fail+1)); continue

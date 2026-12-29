@@ -617,6 +617,9 @@ test/cg_korpus/cg_dongu_alan_metin.kem	36fc0efbd50bebfc99a6d2bcb5a27da0ba93d5392
 test/cg_korpus/cg_dongu_alan_metin.kem	=	bölge	-	-	-	{"dizi":"CGG","ortam":""}
 test/cg_korpus/cg_dongu_alan_metin.kem	=	yapı	-	-	-	{"imza":["main:i32","sec:{i8,%D}","sizli:i32"],"volatile":0}
 test/cg_korpus/cg_dongu_alan_metin.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_dongu_baslik.kem	c0dc51de5f3357a4843ced195cf1f57261c7c905180f5b5aaaa294f2a24339d9	bölge	-	-	-	{"dizi":"GGYY","ortam":""}
+test/cg_korpus/cg_dongu_baslik.kem	=	yapı	-	-	-	{"imza":["\"büyük\":i1","\"seç\":i32","\"sırala\":i32","alan_topla:i64","ara:i32","ekle:i32","main:i32","mutlak:i32","toplam64:i64","uzak:i32"],"volatile":0}
+test/cg_korpus/cg_dongu_baslik.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_dongu_onu.kem	b740021266cc9851dd8adb063226c1400f5bfa4d8d017f14fe38e867201c5d8b	bölge	-	-	-	{"dizi":"YYYYYYYYYYYYYGGGY","ortam":""}
 test/cg_korpus/cg_dongu_onu.kem	=	yapı	-	-	-	{"imza":["alan:i64","donmez:i32","genislik:i64","isaretsiz:i32","main:i32","matris:i32","yaz_genis:i64"],"volatile":0}
 test/cg_korpus/cg_dongu_onu.kem	=	çalışma	42	boş	[]	-

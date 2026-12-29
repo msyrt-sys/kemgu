@@ -1,0 +1,61 @@
+// [D-1601] [D-1604] [D-1605] Başlığı döngü önünde bir kez okunan ve toplu ekleyen döngüler: iç içe döngü, koşulda dizi okuması, gövdede
+// `ver`, saf işlev çağrısı, 64 bitlik sayaç, alan sınırı; yer yeten, yetmeyen ve aynı diziyi iki adla gören ekleme. Exit: 42
+// Panikli şekiller `test/dizi_sinir_harness.sh`de (`onu_*`).
+
+yapı Nokta { x: tam16; y: tam64; }
+yapı Kap { d: Dizi<tam32>; n: tam32; u: tam64; }
+
+işlev mutlak(x: tam32) -> tam32 { eğer x < 0 { ver 0 - x; } ver x; }
+işlev uzak(a: tam32, b: tam32) -> tam32 { değişken i = 0; değişken z = b - a; iken i < 1 { z = mutlak(z); i = i + 1; } ver z; }
+
+işlev sırala(d: Dizi<tam32>) -> tam32 {   // araya sokma: iç döngünün koşulu dizi okur
+    değişken i = 1;
+    iken i < dizi_boyut(d) {
+        değişken v = d[i];
+        değişken j = i - 1;
+        iken j >= 0 ve d[j] > v { d[j + 1] = d[j]; j = j - 1; }
+        d[j + 1] = v;
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev ara(d: Dizi<tam32>, x: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < dizi_boyut(d) { eğer d[i] == x { ver i; } i = i + 1; }
+    ver 0 - 1;
+}
+işlev toplam64(k: &Kap) -> tam64 {   // 64 bitlik sayaç, alan sınırı, saf çağrı
+    değişken i: tam64 = 0; değişken t: tam64 = 0;
+    iken i < k.u { t = t + (uzak(k.d[i olarak tam32], 3) olarak tam64); i = i + 1; }
+    ver t;
+}
+işlev alan_topla(p: Dizi<Nokta>, k: &değişken Kap) -> tam64 {
+    değişken i = 0; değişken t: tam64 = 0;
+    iken i < k.n { p[i].x = (p[i].x + 1) olarak tam16; t = t + p[i].y + (p[i].x olarak tam64); i = i + 1; }
+    ver t;
+}
+işlev ekle(h: Dizi<tam64>, k: Dizi<tam64>, n: tam32) -> tam32 {   // h ile k aynı dizi olabilir
+    değişken i = 0;
+    iken i < n { dizi_ekle(h, 1 << 40); dizi_ekle(k, (i olarak tam64) - 1); i = i + 1; }
+    ver dizi_boyut(h);
+}
+// [D-1602] Doğrudan dallanan koşul: önceki işlevin son `zext` yazmacı sonrakinde başka bir değerin adıdır.
+işlev büyük(x: tam32) -> mantıksal { ver x > 1; }
+işlev seç(x: tam32, y: tam32, b: mantıksal) -> tam32 { eğer b { ver x; } ver y; }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [9, 4, 7, 1, 8];
+    sırala(d);
+    değişken r = 0;
+    eğer d[0] == 1 ve d[1] == 4 ve d[2] == 7 ve d[3] == 8 ve d[4] == 9 { r = r + 5; }
+    eğer seç(1, 2, büyük(5)) != 1 veya seç(1, 2, büyük(0)) != 2 { ver 1; }
+    eğer ara(d, 8) == 3 ve ara(d, 5) == 0 - 1 { r = r + 5; }
+    değişken k: Kap = Kap { d: d, n: 2, u: 5 };
+    eğer toplam64(&k) == 18 { r = r + 5; }   // 2 + 1 + 4 + 5 + 6
+    k.u = 0;
+    eğer toplam64(&k) == 0 { r = r + 2; }
+    eğer alan_topla([Nokta { x: 1, y: 8589934592 }, Nokta { x: 2, y: 1 }], &değişken k) == 8589934598 { r = r + 5; }
+    değişken a: Dizi<tam64> = dizi_olustur(3); değişken b: Dizi<tam64> = dizi_olustur(8);
+    eğer ekle(a, b, 3) == 3 ve ekle(a, b, 3) == 6 ve a[5] == 1099511627776 ve b[3] == 0 - 1 ve dizi_boyut(b) == 6 { r = r + 10; }
+    eğer ekle(a, a, 2) == 10 ve a[6] == a[8] ve a[7] == 0 - 1 ve a[9] == 0 ve ekle(a, b, 0) == 10 { r = r + 10; }
+    ver r;
+}
