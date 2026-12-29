@@ -7,15 +7,20 @@ import sys
 KOK = Path(__file__).resolve().parents[3]
 BASLAT = re.compile(r'(?:(?:baslat|calistir|oncelik \d+) )?(?:/[^ ]*/)?hesap(?:\.elf)?'
                     r'(?: uzun(?: yerel)?)?( ?&)?')
-CANLI = re.compile(r'(?:sonlandir|oldur -(?:DURDUR|SONLANDIR)|onplan|arka) %?(\d+|@)')
-BITIS = re.compile(r'bekle %?(\d+|@)')
+PID = r'(\d+|@\w*)'
+CANLI = re.compile(r'(?:sonlandir|oldur -(?:DURDUR|SONLANDIR)|onplan|on|arka) %?'+PID)
+BITIS = re.compile(r'bekle %?'+PID)
+SATIR = re.compile(r'(?:^|\n)'+PID+r' (?:hazir|kosuyor) (?:/[^ ]*/)?hesap(?:\.elf)?(?: |$)')
 
 
 def metin(x):
     if isinstance(x, ast.Call) and isinstance(x.func, ast.Attribute) and x.func.attr == 'encode':
         return metin(x.func.value)
     if isinstance(x, ast.JoinedStr):
-        return ''.join(metin(n) if isinstance(n, ast.Constant) else '@' for n in x.values)
+        return ''.join(metin(n) for n in x.values)
+    if isinstance(x, ast.FormattedValue):
+        # Ayrı sayaçları tek PID sayma. Örneğin {arka} ile {on} farklıdır.
+        return '@'+x.value.id if isinstance(x.value, ast.Name) else '@'
     if isinstance(x, ast.Constant):
         if isinstance(x.value, bytes):
             return x.value.decode('utf-8', errors='replace')
@@ -50,7 +55,7 @@ def olcum_ciftleri(kapsam):
         if not isinstance(tanim, ast.FunctionDef) or len(tanim.args.args) != 1:
             continue
         for no, ad, args in komutlar(tanim):
-            if ad == 'run' and args and args[0] == 'sonlandir @':
+            if ad == 'run' and args and args[0].startswith('sonlandir @'):
                 olcumler[tanim.name] = no
     if olcumler:
         for x in ast.walk(kapsam):
@@ -77,14 +82,14 @@ def bul(kod):
                     yield bekleyen.pop('ön'), no
             if args and args[0] in ('ps', 'isler', 'top'):
                 for yanit in args[1:]:
-                    m = re.search(r'(?:^|\n)(\d+|@) (?:hazir|kosuyor) (?:/[^ ]*/)?hesap(?:\.elf)?(?: |$)', yanit)
-                    if m and m[1] in bekleyen:
-                        yield bekleyen.pop(m[1]), no
+                    for m in SATIR.finditer(yanit):
+                        if m[1] in bekleyen:
+                            yield bekleyen.pop(m[1]), no
             for i, ham in enumerate(args):
                 s = ' '.join(ham.split())
                 m = BASLAT.fullmatch(s)
                 if m:
-                    pid = re.search(r'pid=(\d+|@)', ' '.join(args[i+1:]))
+                    pid = re.search('pid='+PID, ' '.join(args[i+1:]))
                     kim = (pid[1] if pid else '?') if m[1] else 'ön'
                     if 'cikis=' not in ''.join(args[i+1:]):
                         bekleyen[kim] = no

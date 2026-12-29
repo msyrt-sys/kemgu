@@ -33,6 +33,13 @@ class Kural(unittest.TestCase):
         self.assertEqual(list(bul(kod)), [(6, 5), (6, 5)])
         self.assertFalse(list(bul(kod.replace('hesap uzun yerel', 'pay170'))))
 
+    def test_pidler(self):
+        bas = "c.run('hesap uzun &', f'pid={arka}'); "
+        self.assertFalse(list(bul(bas+"c.run(f'sonlandir {on}')")))
+        self.assertEqual(list(bul(bas+"c.run(f'on {arka}')")), [(1, 1)])
+        self.assertEqual(list(bul(bas+"c.run('ps', f'{on} hazir hesap.elf 1\\n{arka} kosuyor hesap.elf 2')")),
+                         [(1, 1)])
+
     def test_yesil(self):
         for kod in (
             "c.run('hesap uzun surekli &'); c.run('sonlandir 1')",
