@@ -127,7 +127,7 @@ def tur(w, yalniz_panik=False):
             bos = c.bos_cerceve()
             for pid in range(1, 5):
                 c.run(
-                    "baslat /diskler/usb0p2/bin/hesap.elf uzun &",
+                    "baslat /diskler/usb0p2/bin/hesap.elf uzun surekli &",
                     f"pid={pid}\n".encode(),
                 )
 
