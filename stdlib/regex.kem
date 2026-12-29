@@ -574,7 +574,33 @@ genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
         cr_alt: [], cr_ust: [], cls_bas: [], cls_adet: [], cls_ters: [],
         grup_say: 0
     };
+    // ASCII harf ve rakam dizisi yalnız Kar komutları üretir. Başka bir
+    // baytta tam ayrıştırıcı bütün deseni (UTF-8 ve hata sırası dahil) okur.
+    değişken n = dizi_boyut(a.desen);
     değişken i: tam32 = 0;
+    değişken yalın = doğru;
+    iken i < n ve yalın {
+        değişken c = a.desen[i] olarak tam32;
+        eğer değil ((c >= 48 ve c <= 57) veya (c >= 65 ve c <= 90) veya (c >= 97 ve c <= 122)) { yalın = yanlış; }
+        i = i + 1;
+    }
+    eğer yalın ve n > 0 {
+        eğer n > RX_KOMUT_AZAMI { ver hata("desen cok buyuk"); }
+        değişken op: Dizi<tam32> = dizi_olustur(n + 1);
+        değişken x: Dizi<tam32> = dizi_olustur(n + 1);
+        değişken y: Dizi<tam32> = dizi_olustur(n + 1);
+        için b: a.desen {
+            dizi_ekle(op, 0);
+            dizi_ekle(x, b olarak tam32);
+            dizi_ekle(y, 0);
+        }
+        dizi_ekle(op, 4);
+        dizi_ekle(x, 0);
+        dizi_ekle(y, 0);
+        ver tamam(Regex { op: op, a: x, b: y, cr_alt: [], cr_ust: [],
+            cls_bas: [], cls_adet: [], cls_ters: [], grup_say: 0 });
+    }
+    i = 0;
     iken i < dizi_boyut(a.desen) {
         değişken u: tam32 = rx_cp_uzunluk(a.desen, i);
         eğer u == 1 ve rx_bayt(a.desen, i) > 127 { ver hata("desen gecerli UTF-8 degil"); }
