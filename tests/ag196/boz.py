@@ -49,21 +49,35 @@ def omur(w):
     # 181'in ayırıcı modeli, bağlı soketin kapanması sırasında aygıt
     # son tanımlayıcıyı henüz döndürmemişken de iki halkayı izler.
     from runpy import run_path
+    from unittest.mock import patch
     model = run_path('tests/drivers/onarim181/kapi.py')
-    v = model['oku'](model['ARM']/'kem_vfs_hw.kem')
-    m = model['oku']('runtime/kem_ag_arm.kem')
-    kod = model['kes'](v, 'sabit AV_TCP_HALKA:', 'işlev av_ag_yuva(')
-    kod = model['yigin'](kod.replace('malloc(boy)', 'ayir181(boy)'))
-    kod += model['govde'](v, 'av_ag_baglan') + model['govde'](m, 'arm_ag_oku')
-    kod += model['oku'](model['DIZIN']/'ortak.kem.in')
-    nokta = '        av_tcp_birak(k);\n        eğer yigin_iade!=2 veya'
-    assert kod.count(nokta) == 1
-    kod = kod.replace(nokta, """        av_tx_kayit=k;
-        av_tcp_birak(k);
-        eğer yigin_iade!=0 veya kg_oku64(k)==0 { ver 46; }
-        av_tx_kayit=0;
-"""+nokta)
-    boz(w, 'omur', kod, [('erken', 'eğer k==av_tx_kayit { ver; }', '', 46)])
+    ornek = {}
+    soket = model['soket']
+    with patch.dict(soket.__globals__, dene=lambda ad, kod: ornek.update({ad: kod})):
+        soket()
+    kod = ornek['soket']
+    # 181'in kuyruk doluluğu ve kapanış vakalarında iade öncesi ve
+    # sonrasında yazılabilirlik ile halka sahipliğini denetle.
+    def ekle(nokta, ek):
+        nonlocal kod
+        assert kod.count(nokta) == 1, nokta
+        kod = kod.replace(nokta, ek)
+
+    ekle('v.ag.ar.model=7; vnet_tx_kilitli=doğru;',
+         'v.ag.ar.model=7; vnet_tx_kilitli=doğru; av_tx_kayit=k;')
+    ekle('        bitti=doğru; av_ag_pompa(&değişken v);', """        eğer av_tx_kayit!=k veya (kg_oku64(k+872)&2)!=0 { ver 52; }
+        bitti=doğru; av_ag_pompa(&değişken v);
+        eğer av_tx_kayit!=0 veya (kg_oku64(k+872)&2)==0 { ver 53; }""")
+    ekle('        saat=saat+480001;', """        av_tx_kayit=k;
+        saat=saat+480001;
+        tur181(&değişken d);
+        eğer kg_oku64(k)==0 veya yigin_iade!=2 { ver 46; }
+        bitti=doğru;""")
+    boz(w, 'omur', kod, [
+        ('erken', 'eğer k==av_tx_kayit { ver; }', '', 46),
+        ('yazilabilir', 've k!=av_tx_kayit { bit=bit|2;', '{ bit=bit|2;', 52),
+        ('kilit', 'v.ag) { av_tx_kayit=0;', 'v.ag) { av_tx_kayit=av_tx_kayit;', 53),
+    ])
 
 
 def kos():

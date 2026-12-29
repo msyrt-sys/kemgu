@@ -70,3 +70,12 @@ Modül denetimi T045 verdi. Test şimdi SYN ve SYN+ACK ile anlaşır.
 24 ile yakalandı. Beş TCP testi ve calistir_chatgpt_kopru (323 test,
 82 sn) geçti. calistir_kapi_kayit 941 canlı satırla geçti. Ön
 denetimde yüzey haritası ve sabotaj envanteri yenileme bekliyor.
+
+### Son iade ve ARM ağ kapıları
+
+00.49–00.52. 181'in soket modelini geçici dizinde genişlettim.
+Kullanım sürerken yazılabilir biti kapalı, iade görülünce açık.
+Zaman aşımı süresini geçiren kapalı soketin iki halkası da iade
+sonrası bırakıldı. Üç ömür bozması 46, 52, 53 ile yakalandı.
+calistir_kem_os_arm_ag (389 sn, ARM56 123 girdi) ve
+calistir_arm_http111 (6 sn, iki kez 152 bağlantı, sıfır yineleme) geçti.
