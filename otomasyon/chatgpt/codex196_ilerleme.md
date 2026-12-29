@@ -51,3 +51,11 @@ beklenen çıkışları verdi. Sıra deliği, tekrar, bozuk sağlama, kayıp
 ve yeniden iletim, sıfır pencere ve yarım kapanış sınandı. x86_64
 calistir_bm_x86_tcp_ ön ekli temel (59 sn), kayip (108), secenek (52),
 verim_olcekli (33), verim_olceksiz (32) ve verim (61) ayrı ayrı geçti.
+
+### Kısa yazı denetimi
+
+00.44–00.45. Sarmalı üç baytlık veri için eski dolgu yolunun ikinci
+kopyasını kaldırdım. Dolgu ayrı ve sıfırlanmış bir aralık. Bozması
+49 ile yakalandı. Kısmi yazı sınırı önceki tampon boyunda. Yeni imajla
+calistir_kem_os_arm (30,5 sn), calistir_ag196 (5 sn), calistir_onarim181
+(3 sn) ve calistir_hizos186 (4 sn) geçti.

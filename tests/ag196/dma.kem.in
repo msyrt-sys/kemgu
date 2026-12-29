@@ -88,5 +88,23 @@ işlev main() -> tam32 {
         i=i+1;
     }
     eğer toplam!=4096 { ver 45; }
+    // Python: 65535+3-65536=2, 60-(14+20+20+3)=3 dolgu baytı.
+    b=tcp_yeni(1,2,10,20,0,bayt_sifir(64),ring);
+    b.durum=TCP_BAGLI; b.pencere=3; b.tx_ilk=65535;
+    eğer av_tcp_yaz(&değişken b,tx,src,3)!=3 { ver 47; }
+    değişken d: tam64=dma+NO_TXDESC;
+    değişken dolgu: tam64=dma+NO_TXBUF+120;
+    vblk_y64(dolgu,123);
+    eğer av_tcp_toplu(&değişken v,&değişken b,dma,tx,dma)!=1 { ver 48; }
+    eğer kg_oku64(d+16)!=tx+65535 veya vblk_o32(d+24)!=1 veya
+        kg_oku64(d+32)!=tx veya vblk_o32(d+40)!=2 veya
+        kg_oku64(d+48)!=dolgu veya vblk_o32(d+56)!=3 veya kg_oku64(dolgu)!=0 { ver 49; }
+    i=0;
+    iken i<3 {
+        değişken a1: tam64=d+(i olarak tam64)*16;
+        eğer (vblk_o16(a1+12) olarak tam32)!=1 veya (vblk_o16(a1+14) olarak tam32)!=i+1 { ver 50; }
+        i=i+1;
+    }
+    eğer (vblk_o16(d+60) olarak tam32)!=0 { ver 51; }
     ver 0;
 }

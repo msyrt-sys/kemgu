@@ -5261,7 +5261,7 @@ kullan drivers::ag::tcp::{ tcp_ayrik_cikar };
 // aralık dışında kalan sayfadan tek bayt bile okuma.
 işlev av_tx_kopya(dst: tam64,src: tam64,n: tam64) {
     değişken i: tam64=0;
-    iken i<n ve (((dst+i)&7)!=0 veya i<7) {
+    iken i<n ve (((dst+i)&7)!=0 veya i<((src+i)&7)) {
         kis_buf_yaz8(dst,i olarak tam32,kis_buf_oku8(src,i olarak tam32)); i=i+1;
     }
     değişken kay: tam64=(src+i)&7;
@@ -5318,7 +5318,8 @@ işlev av_tx_tanim(d: tam64,p: tam64,n: tam32,sonraki: tam32) {
 }
 // Mevcut 8 tanımlayıcı, 2048 baytlık TX alanında en çok dört başlık.
 // Her zincirde başlık ve bir ya da iki halka aralığı var. En büyük
-// başlık 12+14+20+44 bayt. Kalan üç yuva ayrılmadan TCP'yi ilerletme.
+// başlık 12+14+20+44 bayt. Sarma ile dolgu birlikte gerekebiliyorsa
+// dört, diğer durumlarda üç boş yuva olmadan TCP'yi ilerletme.
 işlev av_tcp_toplu(v: &değişken AvElfAg,b: &değişken TcpBag,k: tam64,tx: tam64,dma: tam64) -> tam32 {
     değişken simdi: tam64=arm_ag_ms(&değişken v.ag);
     değişken a: tam64=dma+NO_TXAVAIL;
@@ -5328,7 +5329,8 @@ işlev av_tcp_toplu(v: &değişken AvElfAg,b: &değişken TcpBag,k: tam64,tx: ta
     iken id<=5 ve adet<4 {
         değişken once: tam32=b.tx_ucus;
         değişken bas: tam32=(b.tx_ilk+once)%AV_TCP_HALKA;
-        değişken h: tam32=tcp_ayrik_cikar(b,buf,34,simdi);
+        değişken h: tam32=0;
+        eğer id<5 veya bas<=AV_TCP_HALKA-6 { h=tcp_ayrik_cikar(b,buf,34,simdi); }
         eğer h==0 { id=8; } değilse {
             değişken n: tam32=b.tx_ucus-once;
             değişken ilk: tam32=AV_TCP_HALKA-bas;
@@ -5347,21 +5349,20 @@ işlev av_tcp_toplu(v: &değişken AvElfAg,b: &değişken TcpBag,k: tam64,tx: ta
             değişken d: tam64=dma+NO_TXDESC+(id olarak tam64)*16;
             vblk_y16(a+4+(((idx+adet)&7) olarak tam64)*2,id olarak dtam16);
             değişken boy: tam32=34+h+n;
-            eğer boy<60 {
-                // Kısa Ethernet çerçevesi için en çok beş bayt ve sıfır dolgu.
-                i=0;
-                iken i<60-34-h {
-                    değişken x: tam32=0;
-                    eğer i<n { x=kis_buf_oku8(tx,(bas+i)%AV_TCP_HALKA); }
-                    vblk_y8(p+46+(h olarak tam64)+(i olarak tam64),x olarak dtam8); i=i+1;
-                }
-                boy=60; av_tx_tanim(d,p,72,0); id=id+1;
-            } değilse {
-                av_tx_tanim(d,p,46+h,id+1);
-                eğer n>ilk {
-                    av_tx_tanim(d+16,veri,ilk,id+2); av_tx_tanim(d+32,tx,n-ilk,0); id=id+3;
-                } değilse { av_tx_tanim(d+16,veri,n,0); id=id+2; }
+            av_tx_tanim(d,p,46+h,id+1);
+            değişken son: tam32=id+2;
+            eğer n>ilk {
+                av_tx_tanim(d+16,veri,ilk,son);
+                veri=tx; ilk=n-ilk; d=d+16; son=son+1;
             }
+            eğer boy<60 {
+                // Kısa yazıda da veri tek kopya. Dolgu başlığın ayrı ucunda.
+                vblk_y64(p+120,0);
+                av_tx_tanim(d+16,veri,ilk,son);
+                av_tx_tanim(d+32,p+120,60-boy,0);
+                boy=60; son=son+1;
+            } değilse { av_tx_tanim(d+16,veri,ilk,0); }
+            id=son;
             v.ag.ar.tx_bayt=v.ag.ar.tx_bayt+(boy olarak tam64);
             adet=adet+1;
         }
@@ -5424,7 +5425,10 @@ işlev av_elf_tcp(v: &değişken AvElfAg,t: tam64,s: tam64,num: tam64,c: tam64,d
             eğer b.kapat veya (b.durum!=TCP_BAGLI ve b.durum!=TCP_KAPAT_BEKLE) { ver -32; }
             eğer av_tx_kayit==k veya b.tx_boy==AV_TCP_HALKA { ver av_ag_bekle(t,s); }
             değişken tx: tam64=kg_oku64(k+AV_HALKA_TX)+32;
-            değişken adet: tam32=av_tcp_yaz(&değişken b,tx,c,d olarak tam32);
+            // Önceki ABI ile aynı kısmi yazı sınırını koru.
+            değişken istek: tam32=d olarak tam32;
+            eğer istek>dizi_boyut(v.ag.tcp_bayt) { istek=dizi_boyut(v.ag.tcp_bayt); }
+            değişken adet: tam32=av_tcp_yaz(&değişken b,tx,c,istek);
             eğer av_tx_kayit==0 ve arm_ag_tx_hazir(&değişken v.ag) ve arm_ag_bagli(v.ag.taban) {
                 değişken paket: tam32=av_tcp_toplu(v,&değişken b,k,tx,vnet_dma);
                 eğer paket>0 {

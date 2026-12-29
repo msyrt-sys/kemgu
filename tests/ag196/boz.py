@@ -39,7 +39,8 @@ def dma(w):
         ('kaydir', 'kg_oku64(a+8)<<(64-sag)', 'kg_oku64(a+8)<<(63-sag)', 32),
         ('toplam', 'cift=cift+(x&', 'cift=cift+1+(x&', 33),
         ('tek', 'av_tx_toplam(tx,n-ilk,ilk)', 'av_tx_toplam(tx,n-ilk,0)', 43),
-        ('zincir', 'av_tx_tanim(d+32,tx,n-ilk,0)', 'av_tx_tanim(d+32,tx+1,n-ilk,0)', 43),
+        ('zincir', 'veri=tx; ilk=n-ilk', 'veri=tx+1; ilk=n-ilk', 43),
+        ('dolgu', 'vblk_y64(p+120,0)', 'vblk_y64(p+120,1)', 49),
         ('grup', 'iken id<=5 ve adet<4', 'iken id<=5 ve adet<1', 37),
     ])
 
