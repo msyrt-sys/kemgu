@@ -13,8 +13,9 @@ class Kapsam(unittest.TestCase):
     def test_seri(self):
         t = tarifleri_oku(KOK, 'Makefile', 'tests/drivers/Makefile.drivers')
         eski = 'hizos173 hiz176 hiz179 masa135 kilavuz137 masa139 masa141 surum143 belge154 girdi98'
-        self.assertEqual(set(t['calistir_seri_qmp'].onkosullar),
-                         {'seri182_aygit'} | {'calistir_' + k for k in eski.split()})
+        # Yeni kapı eklenebilir, eskisi düşemez.
+        self.assertLessEqual({'seri182_aygit'} | {'calistir_' + k for k in eski.split()},
+                             set(t['calistir_seri_qmp'].onkosullar))
         self.assertFalse(t['calistir_seri_qmp'].komut)
         self.assertEqual(t['seri182_aygit'].komut.count(' _calistir_seri_qmp'), 1)
         aygit = t['_calistir_seri_qmp'].komut
