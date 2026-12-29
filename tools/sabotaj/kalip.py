@@ -30,6 +30,9 @@ def deger(x, adlar):
     # eval/exec yok. Sadece veri ifadelerine izin ver.
     if isinstance(x, ast.Constant):
         return x.value.decode() if isinstance(x.value, bytes) else x.value
+    if isinstance(x, ast.JoinedStr):
+        return "".join(str(deger(a.value if isinstance(a, ast.FormattedValue) else a, adlar))
+                       for a in x.values)
     if isinstance(x, ast.Name) and x.id in adlar:
         return adlar[x.id]
     if isinstance(x, ast.BinOp) and isinstance(x.op, ast.Add):

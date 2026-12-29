@@ -1,5 +1,6 @@
 """Tek arabirim: listele() sınamaların kendi tablolarından Kalip üretir."""
 import ast
+import os
 import re
 import subprocess
 from functools import lru_cache
@@ -21,17 +22,34 @@ def arm():
 
 
 def qemu():
+    s = Sinama("tests/qemu/gunluk127.py", "calistir_gunluk_masa127")
+    for x in s.cagrilar("ekle"):
+        yield s.kalip(x, MASA, *x.args)
+    s = Sinama("tests/drivers/fs/dalga49_acilis_olcum.py")
+    for x in s.cagrilar("yama"):
+        yield s.kalip(x, KABUK, *x.args[1:])
+
     s = Sinama("tests/qemu/sabotaj100.py", "calistir_x86_sabotaj100")
+    masa, = (x.args[0] for x in s.cagrilar("degistir") if ast.unparse(x.args[0]).startswith("Path("))
     for _, (liste,) in s.dongu("degisiklik"):
         for c in liste.elts:
-            yield s.kalip(c, "drivers/ekran/vt.kem", *c.elts, kapi="lint100")
+            yield s.kalip(c, s.sabitler(c.lineno)["vt"], *c.elts, kapi="lint100")
     for c in s.cagrilar("kirmizi", "derle", "degistir"):
         ad = ast.unparse(c.func)
         if ad == "kirmizi" or (ad == "derle" and isinstance(c.args[0], ast.Constant)):
-            yield s.kalip(c, MASA, *c.args[-2:])
+            yield s.kalip(c, masa, *c.args[-2:])
         if ad == "degistir" and ast.unparse(c.args[0]) == "kabuk100.CEKIRDEK":
             for x in c.args[2].elts:
                 yield s.kalip(x, KABUK, *x.elts)
+
+    s = Sinama("tests/qemu/dalga101_fp.py")
+    kaynak, = (x.value for x in s.dugumler if isinstance(x, ast.Assign)
+               and ast.unparse(x.targets[0]) == "kaynak")
+    atamalar = [x for x in s.dugumler if isinstance(x, ast.Assign) and ast.unparse(x.targets[0]) == "hata"]
+    ek, = (x for x in s.dugumler if isinstance(x, ast.Assign) and "len(hata)" in ast.unparse(x.value))
+    for x, yol in zip(atamalar, (kaynak.body, kaynak.orelse), strict=True):
+        yield s.kalip(x, "boot/"+s.hesapla(yol), x.value, ek.value.left.right,
+                      bolum="FP_GERI", sayiyor=False)
 
     for n in (102, 103):
         s = Sinama(f"tests/qemu/sabotaj{n}.py", f"calistir_arm_sabotaj{n}")
@@ -64,8 +82,9 @@ def qemu():
                 yield s.kalip(c, hedef, eski, yeni)
 
     s = Sinama("tests/qemu/sabotaj107.py", "calistir_sabotaj107")
+    masa, = (x.args[0].func.value for x in s.cagrilar("degis") if ast.unparse(x.args[0]).startswith("Path("))
     for x, (dene, arg) in s.dongu("dene", "arg"):
-        yield s.kalip(x, {"pxe": KABUK, "masa": MASA}[dene.id], *arg.elts[:2])
+        yield s.kalip(x, {"pxe": KABUK, "masa": masa}[dene.id], *arg.elts[:2])
 
     for betik, kapi in [("uyku115", "calistir_arm_uyku115"), ("yanki109", "calistir_sabotaj109")]:
         s = Sinama(f"tests/qemu/{betik}.py", kapi)
@@ -152,7 +171,8 @@ def araclar():
             eski, yeni = x.value.elts[2:4]
             if isinstance(eski, ast.Call):
                 nesne, = re.findall(r'"git", "show", "([^"]+)"', s.kod)
-                git = subprocess.run(["git", "show", nesne], capture_output=True)
+                git = subprocess.run(["git", "show", nesne], capture_output=True,
+                                     env=dict(os.environ, GIT_NO_LAZY_FETCH="1"))
                 if git.returncode:
                     yield s.kalip(x, DER, "işlev fh_ozet(", ast.unparse(yeni),
                                   neden=f"Yerel Git nesnesi bulunamadı ({nesne})")
@@ -172,11 +192,12 @@ def araclar():
 
 
 def listele():
-    from diger import diger, tablolar
+    from diger import diger, tablolar, olcumler
     from kurulan import kurulanlar
 
     yield from tablolar()
     yield from diger()
+    yield from olcumler()
     yield from kurulanlar()
     yield from qemu()
     yield from surucu()

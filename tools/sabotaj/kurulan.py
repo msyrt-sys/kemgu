@@ -2,7 +2,7 @@
 from contextlib import contextmanager
 from pathlib import Path
 import sys
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from kalip import Kalip, oku
 
@@ -12,7 +12,7 @@ def yollar():
     once = sys.path[:]
     try:
         sys.path.extend(["tests/qemu", "tests/drivers/uart", "tests/drivers/disk",
-                         "tests/drivers/ag", "tools", "tools/codex", "tests/drivers/gunluk127"])
+                         "tests/drivers/ag", "tests/drivers/fs", "tools", "tools/codex", "tests/drivers/gunluk127"])
         yield
     finally:
         sys.path[:] = once
@@ -85,4 +85,48 @@ def kurulanlar():
         govde = onarim.bozma_govdesi()[0]
         for x in s.tablo("BOZ"):
             kaydet(s.yol, x.lineno, str(onarim.KAYNAK), govde, *s.hesapla(x), s.kapi)
+        sondalar(kaydet)
         yield from kayitlar
+
+
+def sondalar(kaydet):
+    from envanter import ARM, MASA, arm
+    import dalga49_kesinti as fat
+    import dalga49_arm_fs as virtio
+    import gecikme107 as g
+    import ilk108 as ilk
+    import dalga101_fp as fp
+
+    def izle(modul, kapi, hedef):
+        yol = Path(modul.__file__).resolve().relative_to(Path.cwd()).as_posix()
+
+        def al(s, eski, yeni):
+            return kaydet(yol, sys._getframe(1).f_lineno, str(hedef), s, eski, yeni, kapi)
+        return al
+
+    # Deneyin yazma ve derleme sınırlarını kapat. Konuk kodu yalnız bellekte oluşur.
+    w = Path("build")
+    with patch.object(Path, "write_text"), patch("subprocess.Popen", side_effect=RuntimeError("Alt süreç")):
+        with patch.object(fat, "yama", izle(fat, "elle", fat.KAYNAK.relative_to(Path.cwd()))):
+            fat.konuk_uret(w/"konuk.kem")
+        with patch.object(virtio, "yama", izle(virtio, "dalga49-arm-fs", ARM)), patch.object(virtio, "derle"):
+            virtio.konuk(w, "", Mock(read_text=Mock(return_value=arm())))
+        for ad, kaynak in (("arm", "start_aarch64.S"), ("x86", "start_x86_64.S")):
+            al = izle(fp, "calistir_bm_"+ad+"_es101", "boot/"+kaynak)
+            with patch.object(fp, "tek", al), patch.object(fp.gb, "kos"):
+                fp.baslangic(w, ad, True)
+
+        def gecikme(s, eski, yeni):
+            cer = sys._getframe(1)
+            hedef = {id(cer.f_locals[k]): p for k, p in
+                     (("k", g.CEKIRDEK), ("v", g.VFS)) if k in cer.f_locals}
+            return kaydet("tests/qemu/gecikme107.py", cer.f_lineno,
+                          str(hedef.get(id(s), cer.f_locals.get("betik", ""))),
+                          s, eski, yeni, "calistir_gecikme107")
+
+        with patch.object(g, "degis", gecikme), patch.object(g.subprocess, "run"):
+            g.cekirdek(w, "")
+        with patch.object(ilk, "degis", izle(ilk, "calistir_ilk108", MASA)):
+            ilk.sonda(w)
+        with patch.object(ilk, "degis", izle(ilk, "calistir_ilk108", ilk.CEKIRDEK)), patch.object(ilk, "cekirdek_derle"):
+            ilk.cekirdek(w, "", oku(ilk.CEKIRDEK))

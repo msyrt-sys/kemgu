@@ -8,6 +8,7 @@ import sys
 
 from envanter import ARM, RAMFB, arm, listele
 from kalip import Sinama, oku
+from tarama import tara
 
 TABLO = Path("docs/drivers/codex158_envanter.tsv")
 
@@ -44,6 +45,9 @@ def kaynak(p):
     elif p.bolum == "nc":
         bas, *ek = s.split("// --- ")
         s = dict(x.split("\n", 1) for x in ek)["nc"] + bas
+    elif p.bolum == "FP_GERI":
+        i = s.index(".macro FP_GERI")
+        s = s[i:s.index(".endm", i)]
     elif p.bolum == "LRU":
         s = s[s.index(" // LRU"):]
     elif p.bolum == "tanı":
@@ -62,7 +66,7 @@ def denetle(kaliplar):
         raise ValueError("boş liste")
     hata = []
     for p in kaliplar:
-        if p.bolum == "hazırlanmış":
+        if p.bolum in ("hazırlanmış", "aday"):
             continue
         try:
             if not p.eski or p.adet < 1:
@@ -86,6 +90,10 @@ def tablo(kaliplar):
 
     satirlar = ["sınama\tsatır\thedef\tbölüm\tkalıp\tyeni\tadet\tkapı\ttakım\tsayıyor\tçözülemedi"]
     for p in sorted(kaliplar, key=lambda x: (x.dosya, x.satir, x.hedef, x.eski)):
+        if p.bolum == "aday":
+            satirlar.append("\t".join([p.dosya, str(p.satir), "?", p.bolum, alan(p.eski),
+                                      "?", "?", "?", "?", "?", p.neden]))
+            continue
         satirlar.append("\t".join([p.dosya, str(p.satir), p.hedef, p.bolum or "-",
                                   alan(p.eski), alan(p.yeni), str(p.adet), p.kapi, takim(p.kapi),
                                   "evet" if p.sayiyor else "hayır", p.neden or "-"]))
@@ -98,6 +106,7 @@ def ana():
     a = komut.parse_args()
     kayit = list(listele())
     hatalar = denetle(kayit)
+    kayit.extend(tara(kayit))
     icerik = tablo(kayit)
     if a.yaz:
         TABLO.write_text(icerik, encoding="utf-8", newline="")
@@ -106,8 +115,9 @@ def ana():
     for hata in hatalar:
         print(hata, file=sys.stderr)
     nedenler = [p for p in kayit if p.neden]
-    for p in nedenler:
-        print(f"Çözülemedi {p.dosya}:{p.satir} {p.neden}")
+    from collections import Counter
+    for neden, adet in Counter(p.neden for p in nedenler).items():
+        print(f"Çözülemedi ({adet}) {neden}")
     print(f"Sabotaj158: {len(kayit)} kayıt, {len(nedenler)} çözülemedi, {len(hatalar)} hata")
     return int(bool(hatalar))
 

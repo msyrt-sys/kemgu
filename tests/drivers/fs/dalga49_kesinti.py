@@ -42,12 +42,8 @@ def yama(metin, once, sonra):
 
 def konuk_uret(hedef):
     metin = KAYNAK.read_text(encoding='utf-8')
-    metin = yama(metin, '    eğer tani { ver bd_ham_yaz(a,lba,b); }', '''
-    eğer tani {
-        değişken r: sonuç<mantıksal,metin> = bd_ham_yaz(a,lba,b);
-        eşleş r { tamam(v)=>{d49_kes_adim("fat",lba);} hata(e)=>{} }
-        ver r;
-    }'''.strip('\n'))
+    once = 'onbellek_ham_yazildi(&değişken a.onbellek,lba,b); ver tamam(v);'
+    metin = yama(metin, once, 'd49_kes_adim("fat",lba); '+once)
     for eski, tur in (
         ('bd_ham_yaz(&değişken ay,a.bas+ofs/512,b)', 'ext'),
         ('ksa_disk(&değişken ay,a.bas+ofs/512,n,adres,doğru)', 'ham'),

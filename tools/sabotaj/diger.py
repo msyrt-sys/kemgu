@@ -6,7 +6,7 @@ hedef sayısıyla uyuşmazsa hata olur.
 import ast
 import re
 
-from kalip import Sinama, gomulu, oku
+from kalip import Sinama, deger, gomulu, oku
 from envanter import ARM, KABUK, MASA, RAMFB
 
 VFS = "test/ornekler/kem_os_x86_vfs_ortak.kem"
@@ -211,3 +211,95 @@ def tablolar():
         if "sub(/main/" in satir:
             desen, yeni = re.search(r"@awk '/(.*?)/ .*?sub\(/main/, \"(\w+)\"", satir).groups()
             yield Kalip("Makefile", no, ARM, desen, yeni, "calistir_arm_zaman_orani", bolum="desen")
+
+def olcumler():
+    s = Sinama("tests/drivers/uart/sira89.py", "calistir_arm_girdi89")
+    yield from s.ciftler(ARM, bolum="ramfb")
+    s = Sinama("tests/drivers/fs/dalga49_acilis_olcum.py")
+    for x in s.cagrilar("replace"):
+        yield s.kalip(x, KABUK, *x.args, sayiyor=False)
+    s = Sinama("tests/drivers/ag/dalga39_https_olcum.py", "dalga39-https-olcum")
+    for x in s.cagrilar("degistir"):
+        a, b, c = x.args
+        ad = ast.unparse(a)
+        if ad.startswith("Path(") or ad == "birlesik":
+            hedef = ARM
+        elif ad == "indir":
+            hedef = "test/kullanici/indir.kem"
+        elif ad == "kod":
+            hedef = TLS
+        else:
+            hedef = "runtime/kullanici/x86_64/kem_tls.kem"
+        if ast.unparse(c) == "modul":
+            yield s.kalip(x, hedef, b, "build::<geçici>::tls_olcum", neden="Modül yolu geçici dizine bağlı")
+        else:
+            yield s.kalip(x, hedef, b, c)
+
+    s = Sinama("tests/qemu/parca117.py", "calistir_dosya_parca117")
+    dongu, = (x for x in s.dugumler if isinstance(x, ast.For) and ast.unparse(x.target) == "no")
+    for x in s.cagrilar("replace"):
+        hedef = s.sabitler(x.lineno)["sis"]
+        if ast.unparse(x.args[0]) == "yer":
+            for no in s.hesapla(dongu.iter):
+                yer = deger(dongu.body[0].value, {"no": no})
+                yield s.kalip(x, hedef, yer, deger(x.args[1], {"yer": yer}))
+        else:
+            yield s.kalip(x, hedef, *x.args)
+    s = Sinama("tests/qemu/kabul120.py", "calistir_masa_kabul120")
+    for x in s.cagrilar("replace"):
+        ad = ast.unparse(x.func.value)
+        if ad == "kod":
+            yield s.kalip(x, KABUK, *x.args)
+        elif ad == "ek" and not s.hesapla(x.args[0]).startswith("@"):
+            yield s.kalip(x, "tests/qemu/masa120.kem.in", *x.args, sayiyor=False)
+        elif ad == "metin":
+            dongu, = (d for d in s.dugumler if isinstance(d, ast.For)
+                      and isinstance(d.iter, ast.Tuple) and x in ast.walk(d))
+            for v in s.hesapla(dongu.iter):
+                if dongu.target.id == "ad":
+                    say = deger(dongu.body[0].value, {"ad": v})
+                    yield s.kalip(x, "test/ornekler/kem_os_x86_blok_ortak.kem",
+                                  say, deger(x.args[1], {"say": say}))
+                else:
+                    yield s.kalip(x, VFS, deger(x.args[0], {"s": v}), x.args[1], sayiyor=False)
+
+    s = Sinama("tests/qemu/tus141.py", "calistir_masa141")
+    for x in s.cagrilar("ekle"):
+        a, b = x.args
+        ek = oku("tests/qemu/"+s.hesapla(b.func.value.args[0])) if isinstance(b, ast.Call) else s.hesapla(b)
+        yield s.kalip(x, MASA, a, ek+s.hesapla(a))
+    s = Sinama("tests/qemu/kesinti93.py", "kesinti93")
+    for x in s.cagrilar("replace"):
+        yield s.kalip(x, KABUK, x.args[0], ast.unparse(x.args[1]), neden="Kesinti adımı koşumda seçiliyor")
+    s = Sinama("tests/qemu/rpi_kuyruk_derle.py")
+    for x, (a, b) in s.dongu("yer", "ek"):
+        yield s.kalip(x, "test/bare_metal/smp_queue_arm.c", a, s.hesapla(a)+" "+s.hesapla(b))
+    s = Sinama("tests/qemu/bellek111.py", "calistir_bellek111")
+    duz, diger, nc = s.cagrilar("degistir")
+    for ad in s.sabitler(duz.lineno)["ADLAR"]:
+        x = duz if ad == "duzenle" else diger
+        yield s.kalip(x, "test/kullanici/"+ad+".kem", *x.args[1:],
+                      kapi="calistir_bellek111_uzun" if ad == "masaustu" else s.kapi)
+    yield s.kalip(nc, "tests/qemu/bellek111.kem.in", *nc.args[1:], bolum="nc")
+
+    for s in gomulu("tests/drivers/fs/dalga46_acilis_olcum.sh", "dalga46-acilis-olcum"):
+        bas, son, govde, once, imza, yol = s.cagrilar("degistir")
+        for x in s.cagrilar("aralik"):
+            adlar = dict(zip(("bas", "son", "ad"), map(s.hesapla, x.args)))
+            aralik, = (n for n in s.dugumler if isinstance(n, ast.FunctionDef) and n.name == "aralik")
+            ek = deger(aralik.body[1].value, adlar)
+            if x.keywords:
+                ek = deger(aralik.body[2].body[0].value, {"ek": ek})
+            for c in (bas, son):
+                yield s.kalip(x, KABUK, *(deger(a, dict(adlar, ek=ek)) for a in c.args))
+        for x, (ad, cagri) in s.dongu("ad", "cagri"):
+            adlar = {"ad": s.hesapla(ad), "cagri": s.hesapla(cagri)}
+            dongu, = (d for d in s.dugumler if isinstance(d, ast.For) and x in ast.walk(d))
+            yer = deger(dongu.body[0].value, adlar)
+            yield s.kalip(x, KABUK, yer, deger(govde.args[1].args[1], adlar),
+                          bolum="kd_tani_"+("koy" if adlar["ad"] == "yaz" else "flush"))
+        yield s.kalip(once, KABUK, *once.args)
+        gc = s.sabitler(imza.lineno)["gc"]
+        yield s.kalip(imza, gc, *imza.args)
+        yield s.kalip(yol, "test/bm_x86_uefi_harness.sh", gc, ast.unparse(yol.args[1]),
+                      neden="Sınama kopyasının geçici yolu koşumda seçiliyor")
