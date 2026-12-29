@@ -2472,8 +2472,9 @@ küresel değişken masa_iz_gecersiz: mantıksal=yanlış;
             eğer sis_alan(r,0)!=c veya sis_alan(r,1)!=c veya sis_alan(r,2)!=c veya sis_alan(r,3)!=c { i=9; } değilse { i=i+1; }
         }
         eğer i==8 {
+            eğer once==renk+1 { ver yanlış; }
             term_sayi_koy(iz,no,renk+1);
-            ver once!=renk+1;
+            ver doğru;
         }
     }
     // Renkli karelerde en eski yuvayı değiştir. Tek satırlık
@@ -2486,16 +2487,19 @@ küresel değişken masa_iz_gecersiz: mantıksal=yanlış;
         term_sayi_koy(iz,no,0-yuva);
     }
     değişken q: tam64=iz-8-264*yuva;
-    term_sayi_koy(q,0,no);
+    eğer fark { term_sayi_koy(q,0,no); }
     q=q+8;
     i=0;
     iken i<8 {
-        değişken j: tam64=0;
-        iken j<4 {
-            değişken v: tam64=sis_alan(p,j);
-            eğer değil fark ve v!=sis_alan(q,j) { fark=doğru; }
-            term_sayi_koy(q,j,v);
-            j=j+1;
+        değişken a: tam64=sis_alan(p,0);
+        değişken b: tam64=sis_alan(p,1);
+        değişken c0: tam64=sis_alan(p,2);
+        değişken d: tam64=sis_alan(p,3);
+        // Etiket geçerliyken eşit satırın izini tekrar yazma.
+        eğer fark veya a!=sis_alan(q,0) veya b!=sis_alan(q,1) veya c0!=sis_alan(q,2) veya d!=sis_alan(q,3) {
+            fark=doğru;
+            term_sayi_koy(q,0,a); term_sayi_koy(q,1,b);
+            term_sayi_koy(q,2,c0); term_sayi_koy(q,3,d);
         }
         q=q+32; p=p+adim; i=i+1;
     }
@@ -2511,6 +2515,7 @@ işlev masa_serit_sun(istek: tam64,arka: Yuzey,en: tam32,x: tam32,y: tam32,gen: 
 işlev masa_fark_sun(istek: tam64,iz: tam64,arka: Yuzey,en: tam32,x: tam32,sag: tam32,ilk: tam32,son: tam32,tam: mantıksal) -> mantıksal {
     eğer iz==0 { ver masa_serit_sun(istek,arka,en,x,ilk,sag-x,son-ilk,ilk); }
     değişken y: tam32=ilk;
+    değişken degisti: mantıksal=yanlış;
     iken y<son {
         değişken alt: tam32=masa_alt(son,(y/8+1)*8);
         değişken sol: tam32= -1;
@@ -2524,7 +2529,7 @@ işlev masa_fark_sun(istek: tam64,iz: tam64,arka: Yuzey,en: tam32,x: tam32,sag: 
             eğer bit-i==8 ve alt-y==8 {
                 fark=masa_iz_kare(iz,no,sat+(i olarak tam64)*4,(en olarak tam64)*4);
             } değilse { term_sayi_koy(iz,no,0); }
-            eğer fark ve sol<0 { sol=i; }
+            eğer fark ve sol<0 { sol=i; degisti=doğru; }
             eğer değil fark ve sol>=0 {
                 eğer değil tam ve değil masa_serit_sun(istek,arka,en,sol,y,i-sol,alt-y,ilk) { ver yanlış; }
                 sol= -1;
@@ -2534,7 +2539,8 @@ işlev masa_fark_sun(istek: tam64,iz: tam64,arka: Yuzey,en: tam32,x: tam32,sag: 
         eğer değil tam ve sol>=0 ve değil masa_serit_sun(istek,arka,en,sol,y,sag-sol,alt-y,ilk) { ver yanlış; }
         y=alt;
     }
-    ver değil tam veya masa_serit_sun(istek,arka,en,x,ilk,sag-x,son-ilk,ilk);
+    // Tam şeritte de her kare eşitse sunum çağrısı gerekmiyor.
+    ver değil tam veya değil degisti veya masa_serit_sun(istek,arka,en,x,ilk,sag-x,son-ilk,ilk);
 }
 çıplak işlev masa_iz_al(h: &MasaHasar,en: tam32,boy: tam32) -> tam64 {
     eğer h.iz==0 { ver 0; }

@@ -44,3 +44,11 @@ Köprü kart ve 322 testi geçti (72,55 sn).
   İki turda 1 299 → 492 ns, PC 27 994 → 7 611 komut/iş, ARM TCG
   2 372 869 → 779 658 komut/pencere. Anahtarı yok sayan bozma 53 verdi.
   Dört renk geçişinde 64'er piksel tek tek doğrulandı.
+
+## 3. Çizim
+
+01.56. Renkli karede eşit satırın RAM kopyası, tam şeritte fark yoksa
+sunum atlanıyor. KVM 2 276 → 1 784 ns, PC 33 241 → 24 406 komut.
+Dalga 179'un 2 048 olayında bütün pikseller eşit. Bozmalar 55 ve 56
+ile reddedildi. İlk son-piksel örneği tek renk etiketine denk gelip
+sonraki olayda 12 verdi. Önce renkli yuva kurulunca tam o adımda 56 verdi.
