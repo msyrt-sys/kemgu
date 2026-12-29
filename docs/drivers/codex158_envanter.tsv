@@ -131,6 +131,7 @@ tests/cekirdek200/olc200.py	52	?	aday	yuk = yuk.replace('MASA_GLIF_EK', '272').r
 tests/cekirdek200/olc200.py	53	?	aday	yuk = yuk.replace('masa_doldur(', 'yuzey_doldur(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/cekirdek200/olc200.py	64	?	aday	return saat+s.replace('    değişken kim:', '    kag_satir(metin_birlestir(\"hz \",tam_metin(kz_cntfrq())));\\n    değişken kim:')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/cekirdek200/olc200.py	66	?	aday	return saat.replace('bm_tsc_oku', 'masa_profil_saat')+s.replace('/ev/', '/diskler/usb0p2/')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/dongu204/boz.py	18	?	aday	yaz(kod, kaynak.replace(a,b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/ag/dalga36_ssh_qemu.py	64	runtime/kullanici/x86_64/kem_ssh_ulasim.kem	-	ssh_dize_ekle(h,acik); ssh_dize_ekle(h,q);	ssh_dize_ekle(h,q); ssh_dize_ekle(h,acik);	1	calistir_dalga36_ssh	geniş	evet	-
 tests/drivers/ag/dalga37_arm_olcum_qemu.py	39	tests/drivers/ag/dalga37_arm_olcum_konuk.kem.in	-	@KULLANICI@	KULLANICI	1	calistir_dalga37_sftp_olcum	geniş	hayır	Konuk şablonu çalışma anında dolduruluyor
 tests/drivers/ag/dalga37_arm_olcum_qemu.py	39	tests/drivers/ag/dalga37_arm_olcum_konuk.kem.in	-	@PAROLA@	PAROLA	1	calistir_dalga37_sftp_olcum	geniş	hayır	Konuk şablonu çalışma anında dolduruluyor
