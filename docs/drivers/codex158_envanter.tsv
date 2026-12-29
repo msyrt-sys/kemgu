@@ -382,10 +382,16 @@ tests/lsp153/sabotaj.py	21	editor/vscode-kemgu/istemci.js	-	kalan = kalan.subarr
 tests/matris163/bozma.py	29	?	aday	metin = metin.replace(satir, '    return olcu(t, a) + int(d.ad == \"yerel/tam8/oku\")\\n')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/llvm_bozma.py	38	?	aday	DAR.replace(\"i32\", \"i8\")),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/llvm_bozma.py	52	?	aday	return kaynak.replace(govde[0], yeni, 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/onbellek193/boz.py	52	?	aday	(w/'deney.ld').write_text(oku(X/'sifir.ld').replace('*(.text*)', '*(.text*) *(.rodata*)'), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/onbellek193/boz.py	61	?	aday	kos(w, s.replace(once, sonra), kod)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/onbellek193/boz.py	47	?	aday	(w/'deney.ld').write_text(oku(X/'sifir.ld').replace('*(.text*)', '*(.text*) *(.rodata*)'), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/onbellek193/boz.py	66	?	aday	kos(w, ilk.replace(once, sonra)+ayir+son, kod)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/onbellek193/olc193.py	36	?	aday	return s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/onbellek193/tutarlilik.py	22	?	aday	kaynak.write_text(ana[:i]+s.replace(satir, '')+ana[j:], encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/onbellek193/tutarlilik.py	19	?	aday	bozuk = s.replace(satir, 'eğer do_al(h+8)==0 { do_koy(a,0); }')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/onbellek197/imaj197.py	31	?	aday	s = s.replace(once, sonra)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/onbellek197/olc197.py	27	?	aday	saat = saat.replace('bm_tsc_oku','masa_profil_saat')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/onbellek197/olc197.py	32	?	aday	s = s.replace('        bildir(\"olustur_sil \",bas);','''        bildir(\"olustur_sil \",bas);	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/onbellek197/olc197.py	58	?	aday	s = s.replace('/ev/','/diskler/usb0p2/').replace('kz_cntfrq()', '1')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/onbellek197/ortak.py	20	?	aday	s = kaynak[:i].replace('argc!=2','argc!=3')+'    değişken kok: metin=sis_argv(argv,2);\\n'	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/onbellek197/ortak.py	25	?	aday	s = s.replace('    ver 23;', '    ver yuk197(ad,kok,p);')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/qemu/ag_arp_sessiz.py	9	test/ornekler/kem_os_x86_kabuk.kem	-	değişken sonuc: tam32 = l3_al(&değişken s,rx,n,tx,ms,lo);	değişken sonuc: tam32 = l3_al(&değişken s,rx,n,tx,ms,lo);\n        eğer sonuc==42 ve ag_be16(tx,12)==2054 ve ag_be16(tx,20)==2 { sonuc=0; }	1	calistir_bm_x86_ag_l3	tam	evet	-
 tests/qemu/ag_tablo_imaj.py	16	test/ornekler/kem_os_x86_kabuk.kem	-	işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {	// Yalnız sınama imajına bağlanır. Tüm çağrılar yerel tablolarda çalışır.\nişlev ag_tablo_sina() -> tam32 { güvensiz {\n  … [1819 karakter, sha256=59e781e044071faa47c856de727addc4dbe7c0d4359286dd2aea1f5a57042b52]	1	calistir_bm_x86_nic	dışarıda	evet	-
 tests/qemu/bellek111.py	30	test/kullanici/duzenle.kem	-	iken doğru {\n        eğer sis_olay_bekle(p,3,-1) < 0 { ver 6; }	\n    değişken n111: tam64=0;\n    iken doğru {\n        olcu_dur(n111,p);\n        eğer n111==ISINMA111+ADET111 { ver 0; }\n        kag_koy(p,0,1); kag_koy(p,3,1); kag_koy(p,4,0);\n        eğer n111%2==0 { kag_koy(p,1,30); kag_koy(p,2,97); }\n        değilse { kag_koy(p,1,14); kag_koy(p,2,0); }\n        n111=n111+1;	1	calistir_bellek111	tam	evet	-
