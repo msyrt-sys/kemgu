@@ -1,0 +1,3 @@
+tests/drivers/tampon144/*	calistir_tampon144
++tests/drivers/mk/144-tampon.mk	calistir_tampon144 calistir_kapi_kayit calistir_kapi_kapsam
+docs/drivers/codex144*	calistir_belge_baglari

@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 from struct import unpack
 from tempfile import TemporaryDirectory
+from threading import Event
 from time import monotonic
 from unittest.mock import patch
 
@@ -14,6 +15,7 @@ from hazirla import degis
 import iz
 import omur105
 from omur112 import goruntu
+from sinir144 import denetle, noktalar
 
 KOK = Path(__file__).parent
 ADLAR = ('indirme', 'kayıt', 'terminal', 'bekleme', 'birlikte')
@@ -42,7 +44,25 @@ def hazirla(w, d, kaynak, hedef, *, arm):
     bellek111.derle(d, kaynak, hedef, arm=arm)
 
 
-def kos(w, arm, adet, izli):
+def kos(w, arm, adet, izli, taban):
+    geldi, gonder = Event(), Event()
+    kurulu = omur105.kurulu_imaj
+    bolum = None
+
+    def imaj(*args, **kw):
+        nonlocal bolum
+        esp, bolum = kurulu(*args, **kw)
+        return esp, bolum
+
+    class Istekler(list):
+        # ag104.Yerel başlık tamamlanınca, yanıtı göndermeden önce kaydeder.
+        def append(self, istek):
+            super().append(istek)
+            if len(self) == adet+2:
+                geldi.set()
+                if not gonder.wait(60):
+                    raise TimeoutError('Disk işlemi beklenirken HTTP süresi doldu')
+
     cekirdek = omur105.cekirdek_derle
     yer = []
 
@@ -60,6 +80,8 @@ def kos(w, arm, adet, izli):
 
     def oturum(c, elf, http, *_):
         assert len(c.q.call('query-cpus-fast')) == 4
+        assert not http.istek
+        http.istek = Istekler()
         seri = w/'vm/seri' if arm else c.ser
         konum = 0 if arm else seri.read_bytes().rindex(b'KABUK_HAZIR\n')
 
@@ -89,7 +111,16 @@ def kos(w, arm, adet, izli):
 
         for tur, ad in enumerate(ADLAR):
             sure = 0
-            for n in [0, 25, 50, 75, *range(100, adet+1, 100)]:
+            if ad == 'birlikte':
+                try:
+                    bekle('Çocuk GET isteği', geldi.is_set, sure=30, surec=c.p)
+                    c.vurus('d')
+                    satir(b'KAYIT144\n')
+                    print('ESZAMAN144 HTTP açıkken disk eşitlendi ve okundu')
+                finally:
+                    gonder.set()
+            satirlar = []
+            for n in noktalar(adet):
                 if n:
                     bas = monotonic()
                     c.vurus('a' if n<=100 else 'b')
@@ -97,6 +128,7 @@ def kos(w, arm, adet, izli):
                 if n:
                     sure += monotonic()-bas
                 son = ornek()
+                satirlar.append((n, *son))
                 if not n:
                     ilk = son
                     once = sayac()
@@ -106,6 +138,7 @@ def kos(w, arm, adet, izli):
             for yol, x, y in zip(yer, once, sayac()):
                 if y!=x:
                     print('YOL144', ad, y-x, yol)
+            denetle(ad, satirlar, adet, taban)
             c.vurus('c')
         satir(b'BITTI144\n')
         assert len(http.istek) == 2*(adet+1), len(http.istek)
@@ -114,8 +147,15 @@ def kos(w, arm, adet, izli):
 
     with patch.object(omur105, 'derle', lambda *args, **kw: hazirla(w, *args, **kw)), \
          patch.object(omur105, 'cekirdek_derle', derle), \
+         patch.object(omur105, 'kurulu_imaj', imaj), \
          patch.object(omur105, 'kapat', kapat):
         omur105.kos(w, 'build/codegen', arm, 0, 0, islem=oturum, smp=4)
+    fat = omur105.veri_fat(w/'disk.img') if arm else omur105.Fat(bolum.read())
+    for yol, beklenen in [('/indi.txt', omur105.VERI),
+                          ('/den144.bin', bytes((31*i+adet)%256 for i in range(4096)))]:
+        ozet = sha256(fat.get(yol)).hexdigest()
+        assert ozet == sha256(beklenen).hexdigest(), (yol, ozet)
+        print('FAT144', yol, ozet)
 
 
 if __name__ == '__main__':
@@ -123,6 +163,7 @@ if __name__ == '__main__':
     ap.add_argument('mimari', choices=['aarch64','x86_64'])
     ap.add_argument('--adet', type=int, choices=[100,500], default=100)
     ap.add_argument('--iz', action='store_true')
+    ap.add_argument('--taban', action='store_true', help='Yalnız onarım öncesi ölçüm, eğim sınırı uygulanmaz')
     a = ap.parse_args()
     if a.iz:
         assert a.mimari=='x86_64'
@@ -130,5 +171,5 @@ if __name__ == '__main__':
         kimlik = sha256(Path('build/codegen').read_bytes()+Path(iz.__file__).read_bytes()).hexdigest()[:16]
         os.environ['KEMGU_CEKIRDEK_ONBELLEK_KOK'] = 'build/k140-'+kimlik
     with TemporaryDirectory(dir='build', prefix='t144-') as tmp:
-        kos(Path(tmp).resolve(), a.mimari=='aarch64', a.adet, a.iz)
+        kos(Path(tmp).resolve(), a.mimari=='aarch64', a.adet, a.iz, a.taban)
     print('TAMPON144 OK', a.mimari, a.adet)

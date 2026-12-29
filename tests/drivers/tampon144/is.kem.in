@@ -90,7 +90,10 @@ işlev is144(m: &değişken PencereMasa,ts: Dizi<MasaTerminal>,is: tam64,erisim:
                     kag_koy(p,1,sis_metin_adres("/ev/indi.txt")); kag_koy(p,2,0);
                     değişken pid: tam64=sis_baslat("/ev/bin/indir.elf",p);
                     eğer pid<0 { ver 16; }
+                    // İlk HTTP yanıtı kayıt geri okunana kadar konakta tutulur.
+                    eğer n==0 ve sec144(p)!=32 { ver 19; }
                     eğer değil kaydet144(p,n) { ver 17; }
+                    eğer n==0 { kag_satir("KAYIT144"); }
                     eğer sis_bekle(pid,p)<0 veya sis_alan(p,0)!=0 veya sis_alan(p,1)!=0 { ver 18; }
                 }
                 n=n+1;
