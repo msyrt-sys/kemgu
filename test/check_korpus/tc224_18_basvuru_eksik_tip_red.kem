@@ -1,0 +1,12 @@
+// [D-1540] Başvurunun gösterdiği değerin tipi belirsiz.
+işlev kim<T>(x: T) -> T { ver x; }
+işlev yal<T>() -> seçimlik<T> { ver hiç; }
+işlev main() -> tam32 {
+    değişken a = &yal();
+    değişken b = &kim(hiç);
+    değişken c = &hiç;
+    değişken d = &tamam(5);
+    değişken e = [&hiç];
+    eşleş &yal() { değer(_) => { ver 1; } hiç => {} }
+    ver 0;
+}

@@ -1,2 +1,3 @@
 // [D-1461] Bölen dtam8'de sarıp sıfır olur: değişkenle olduğu gibi panik.
-işlev main() -> tam32 { değişken x: dtam8 = 5 / (128 + 128); ver x olarak tam32; }
+işlev b() -> dtam8 { ver 5 / (128 + 128); }
+işlev main() -> tam32 { ver b() olarak tam32; }

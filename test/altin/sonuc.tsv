@@ -1418,8 +1418,8 @@ test/cg_korpus/cg_satirici_asm_arm64.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_sayi_agaci_tipi.kem	74e61da28754354a9ee21e327138525d54991479bd310505ed5ea18f7e2fee90	bölge	-	-	-	{"dizi":"YYYYYYY","ortam":""}
 test/cg_korpus/cg_sayi_agaci_tipi.kem	=	yapı	-	-	-	{"imza":["kimlik$i64:i64","lambda_0:i64","main:i32","s1:i32","s4:i32","s5:i32","s6:i32","s7:i32","s8:i32","s9:i32","sa:i32","sb:i32","sc:i32","sd:i32","se:i32","sf:i32","sg:i32","sj:i32"],"volatile":0}
 test/cg_korpus/cg_sayi_agaci_tipi.kem	=	çalışma	42	boş	[]	-
-test/cg_korpus/cg_sayi_bolen_panik.kem	b53c4519848f94848eccf2a982377293d7485d42ea7d1d075c947b6e16397e31	bölge	-	-	-	{"dizi":"","ortam":""}
-test/cg_korpus/cg_sayi_bolen_panik.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
+test/cg_korpus/cg_sayi_bolen_panik.kem	9b9726e0d4e4c481c5154ea39d02a481568cbea6f48c1a2e91a663a6413b6c20	bölge	-	-	-	{"dizi":"","ortam":""}
+test/cg_korpus/cg_sayi_bolen_panik.kem	=	yapı	-	-	-	{"imza":["b:i8","main:i32"],"volatile":0}
 test/cg_korpus/cg_sayi_bolen_panik.kem	=	çalışma	abort	boş	[]	-
 test/cg_korpus/cg_sayi_dar_indis.kem	d54e500252ef24e08bcf5455a9bf4b5cef38b639bf06a50ee1825ee855c0f16d	bölge	-	-	-	{"dizi":"","ortam":"BBB"}
 test/cg_korpus/cg_sayi_dar_indis.kem	=	yapı	-	-	-	{"imza":["bak:void","main:i32"],"volatile":1}
@@ -1442,10 +1442,10 @@ test/cg_korpus/cg_sayi_indis_yaz_panik.kem	=	çalışma	abort	boş	[]	-
 test/cg_korpus/cg_sayi_kaydirma_panik.kem	a3c33b9ebcfdc847f7a959abbfe982db823bf5c0959482e112bb81384192ea85	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_sayi_kaydirma_panik.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
 test/cg_korpus/cg_sayi_kaydirma_panik.kem	=	çalışma	abort	boş	[]	-
-test/cg_korpus/cg_sayi_ozgen_bolen_panik.kem	0b6e51f8b0714fd969682f46eaef45db0f55fa8abd04ab193958e83481e2b0b3	bölge	-	-	-	{"dizi":"","ortam":""}
+test/cg_korpus/cg_sayi_ozgen_bolen_panik.kem	f653b8f470cfa90e55f37518bf78d5947b14fe28aacab094d74c8b2a5499f778	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_sayi_ozgen_bolen_panik.kem	=	yapı	-	-	-	{"imza":["h$i32:i32","h$u8:i8","main:i32"],"volatile":0}
 test/cg_korpus/cg_sayi_ozgen_bolen_panik.kem	=	çalışma	abort	boş	[]	-
-test/cg_korpus/cg_sayi_sarma.kem	667e7fcc4015f00e6b094493791e20ad01d460261d7c5307b4037ed3099789a9	bölge	-	-	-	{"dizi":"Y","ortam":""}
+test/cg_korpus/cg_sayi_sarma.kem	b69f492c06abf9b6b196adb76aee84ba0e7d5e40170d8be013e17c3b7a652729	bölge	-	-	-	{"dizi":"Y","ortam":""}
 test/cg_korpus/cg_sayi_sarma.kem	=	yapı	-	-	-	{"imza":["Duz.gec$i64:i64","Duz.sab$i64:i8","K.m:i32","bak:void","f:i8","g:i64","lambda_0:i8","main:i32","r:i8","s:{i8,i8}","u$i32:i8"],"volatile":0}
 test/cg_korpus/cg_sayi_sarma.kem	=	çalışma	0	boş	[]	-
 test/cg_korpus/cg_sayi_ucu.kem	326c524abde58435fd1f9f194022f2841185e10b4ae08101d7f533cf69d1af7d	bölge	-	-	-	{"dizi":"","ortam":""}
@@ -2100,6 +2100,8 @@ test/check_korpus/tc224_15_sabit_zincir.kem	3c4de44c22d9c68dc1257842caaaee6ad5ea
 test/check_korpus/tc224_15_sabit_zincir.kem	=	tanı	-	-	["OK"]	-
 test/check_korpus/tc224_16_basvuru_sayi_red.kem	faf2bd0655647490669c2cb410fefce69896d26d45c0340ecb20601e9b6a8575	tanı	-	-	["T043:7:28","T043:8:9","T001:9:9","T001:10:9","T001:11:7","T001:13:9","T043:14:30","T001:15:5","T001:16:5","T001:17:9"]	-
 test/check_korpus/tc224_17_basvuru_alici_red.kem	f84cc25f95974f9f3b033323a4f40599da79a4c467a95df7b4fc93503194e766	tanı	-	-	["T022:6:20","T022:7:34","T022:8:32","T022:9:32","T022:10:25","T022:11:31","G006:12:112","G001:13:20","T022:13:20"]	-
+test/check_korpus/tc224_18_basvuru_eksik_tip_red.kem	bd31166c0c96884dda6555bf467232138f3d55c521aa6936c313e4788aeaac02	tanı	-	-	["T014:5:20","T014:6:20","T014:7:20","T014:8:20","T014:9:20","T014:10:13"]	-
+test/check_korpus/tc224_19_basvuru_belli_tip.kem	954ef194e875a56e0165052dafacf4a35dec501f08024adf5c305d4f63874e36	tanı	-	-	["OK"]	-
 test/check_korpus/tc22_01_dosya_lineer.kem	5da239d0ae7dfe1fff2f9a42b8b42386a52c1f6af948147f530e1dd73b1a710a	tanı	-	-	["L001:15:15"]	-
 test/check_korpus/tc22_01_g005_lambda_arg.kem	985dc412e6562494c07bc53b3468a1715c4f483ab0cf24af12fde66462004477	tanı	-	-	["G005:20:9"]	-
 test/check_korpus/tc22_02_dosya_cift_kapat.kem	5ad3a0a5af924e45a818e9e0fe12b5bd4172847f03038911a14a88cddba1e968	tanı	-	-	["L002:14:39"]	-

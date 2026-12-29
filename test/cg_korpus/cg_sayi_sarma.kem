@@ -34,7 +34,7 @@ işlev main() -> tam32 {
     // bağlamsız: denetleyicinin verdiği tip
     değişken e = -2147483648; değişken n = -2147483648 - 1; bak(24, e + e == 0); bak(25, n == 2147483647);
     bak(26, -2147483648 - 1 > 0); bak(27, 2147483647 + 1 < 0); bak(28, 2147483648 + 2147483648 == 4294967296);
-    değişken w: dtam16 = 50000; bak(29, (w / ~9) == 0); bak(30, (w % ~9) == 50000);
+    değişken w: dtam16 = 50000 olarak dtam16; bak(29, (w / ~9) == 0); bak(30, (w % ~9) == 50000);
     // argüman bildirilen genişlikte geçer
     bak(31, g(65535, -5, 4000000000) == 65534995);
     değişken du = Duz { v: 1 }; değişken b: tam64 = 8589934599; bak(32, du.gec(b) == 8589934599); bak(33, du.gec(8589934592 + 7) == b); bak(34, du.sab(b, 100 + 100) == -56);

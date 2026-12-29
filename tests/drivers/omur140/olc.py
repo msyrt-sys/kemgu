@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 from struct import unpack_from
 from tempfile import TemporaryDirectory
-from time import sleep
+from time import monotonic, sleep
 
 from ag104 import (CEKIRDEK, SeriAkis, SurecConsole, boot, cekirdek_derle, imajlar,
                    kabuk_ac, seri_komut)
@@ -81,6 +81,13 @@ def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None, *, ar
             if gozlem:
                 gozlem(w, q, p, n)
             v = anlik(w, q, sim, elf, c)
+            if sunucu:
+                # Son isteğin çekirdek tamponu yük altında 20 ms'de kapanmayabilir. İlk örnekle aynı
+                # düzeye dönmesini bekle; kalıcı artış dönmez, süre dolunca olduğu gibi kaydedilir.
+                taban, son = (veriler[0][3] if veriler else 0), monotonic()+(2 if veriler else .3)
+                while v[2] > taban and monotonic() < son:
+                    sleep(.05)
+                    v = anlik(w, q, sim, elf, c)
             print('ORNEK140', islem, kip, n, *v, flush=True)
             if n >= isinma:
                 veriler.append((n-isinma, *v))

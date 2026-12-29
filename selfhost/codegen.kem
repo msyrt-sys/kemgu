@@ -25465,6 +25465,10 @@ işlev tip_eksik_ic(p: &değişken Ayr, v: tam32) -> mantıksal {
     değişken cs: tam32 = dizi_al(p.a_cs, v);
     eğer hic_mi(p, v) { ver doğru; }
     eğer k == TK_YOL { ver yol_generic_cesit_mi(p, v); }
+    // [D-1540] `&yal()`, `&hiç`: başvuru, gösterdiği değerin eksik tipini gizlemez (geçersiz IR). `&S::Y` yalın yazımı gibi geçerli.
+    eğer (k == TK_TEKLI) ve (cs > 0) ve metin_baslar(dizi_al(p.a_deg, v), "&") {
+        ver (dizi_al(p.a_tk, dizi_al(p.cocuk, cb)) != TK_YOL) ve tip_eksik_mi(p, dizi_al(p.cocuk, cb));
+    }
     eğer k == TK_YAPI_OLUSTUR { ver (tip_param_say(p, dizi_al(p.a_deg, v)) > 0) ve yapi_arg_eksik_mi(p, v); }
     eğer k == TK_CAGRI {
         eğer cagri_eksik_mi(p, v, doğru) { ver doğru; }
@@ -25501,6 +25505,12 @@ işlev hic_baglamsiz_mi(p: &değişken Ayr, v: tam32) -> mantıksal {
         i = i + 1;
     }
     ver yanlış;
+}
+// [D-1540] `eşleş &hiç`, `eşleş &yal()`: gösterilen değerin yerleşimi bilinmez. `&tamam(42)`nin bilinen yükü yeter.
+işlev basvuru_baglamsiz_mi(p: &değişken Ayr, v: tam32) -> mantıksal {
+    eğer (dizi_al(p.a_tk, v) != TK_TEKLI) veya (dizi_al(p.a_cs, v) < 1) veya (metin_baslar(dizi_al(p.a_deg, v), "&") == yanlış) { ver yanlış; }
+    değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, v));
+    ver hic_baglamsiz_mi(p, c) veya basvuru_baglamsiz_mi(p, c) veya ((dizi_al(p.a_tk, c) == TK_CAGRI) ve cagri_eksik_mi(p, c, doğru));
 }
 işlev hic_mi(p: &değişken Ayr, v: tam32) -> mantıksal {
     eğer dizi_al(p.a_tk, v) != TK_TANIMLAYICI { ver yanlış; }
@@ -35403,7 +35413,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
             değişken en1: tam32 = dizi_boyut(p.th_kod);
             değişken es: tam32 = dizi_al(p.cocuk, eb);
             kontrol_dugum(p, es);
-            eğer (dizi_boyut(p.th_kod) == en1) ve hic_baglamsiz_mi(p, es) { sekil_hata(p, es, "T014"); }   // yükün tipi yok
+            eğer (dizi_boyut(p.th_kod) == en1) ve (hic_baglamsiz_mi(p, es) veya basvuru_baglamsiz_mi(p, es)) { sekil_hata(p, es, "T014"); }   // yükün tipi yok
         }
         // [D-470] LİNEER SKRUTİNİYİ BİR KEZ TÜKET (checker.kem ile aynı;
         // D-467'nin C tarafındaki genellemesinin karşılığı). Öncesinde yalnız
