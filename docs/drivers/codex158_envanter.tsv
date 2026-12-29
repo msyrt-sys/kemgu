@@ -1,5 +1,5 @@
 sınama	satır	hedef	bölüm	kalıp	yeni	adet	kapı	takım	sayıyor	çözülemedi
-Makefile	2413	build/kem_os_comb.kem	desen	^i[^ ]*lev main\\(\\)	kz_os_giris	1	calistir_arm_zaman_orani	tam	evet	-
+Makefile	2414	build/kem_os_comb.kem	desen	^i[^ ]*lev main\\(\\)	kz_os_giris	1	calistir_arm_zaman_orani	tam	evet	-
 test/ag_kosum_harness.sh	68	test/ag/istemci.kem	-	\"127.0.0.1\", 58421	f'\"127.0.0.1\", {int(sys.argv[1])}'	1	calistir_ag_kosum	tam	evet	Bağlantı noktası çalışma anında seçiliyor
 test/ag_kosum_harness.sh	68	test/ag/istemci_modul.kem	-	\"127.0.0.1\", 58421	f'\"127.0.0.1\", {int(sys.argv[1])}'	1	calistir_ag_kosum	tam	evet	Bağlantı noktası çalışma anında seçiliyor
 test/artimli_harness.sh	52	test/artimli/alt.kem	-	ver 40;	ver 41;	1	calistir_artimli	tam	hayır	-
@@ -275,7 +275,7 @@ tests/drivers/kilavuz137/belge.py	193	belgeler/kullanici/ilk_gun.md	-	/ram/not.t
 tests/drivers/kilavuz137/belge.py	195	test/kullanici/masaustu.kem	-	kod==65 ve t.dosya.kurulu	kod==69 ve t.dosya.kurulu	1	kilavuz137_belge	tam	hayır	-
 tests/drivers/kilavuz137/belge.py	196	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	Dosyalar'da Delete, F7, F8	Dosyalar'da Delete, F8, F7	1	kilavuz137_belge	tam	hayır	-
 tests/drivers/kripto/dalga36_kripto_kahin.py	363	stdlib/kripto/cekirdek/sifre_cekirdek.kem	-	0x61707865	0x61707864	1	elle	dışarıda	evet	-
-tests/drivers/kripto/dalga36_kripto_kahin.py	367	stdlib/kripto/cekirdek/sifre_cekirdek.kem	-	=(h[0] olarak sabitsüre<dtam64>)+(a[4]>>26)*sabitsüre_olustur(5 olarak dtam64)	=(h[0] olarak sabitsüre<dtam64>)+(a[4]>>26)*sabitsüre_olustur(4 olarak dtam64)	1	elle	dışarıda	evet	-
+tests/drivers/kripto/dalga36_kripto_kahin.py	367	stdlib/kripto/cekirdek/sifre_cekirdek.kem	-	h0 = (h0 & POLY_44) + (h2 >> 42) * 5;	h0 = (h0 & POLY_44) + (h2 >> 42) * 4;	1	elle	dışarıda	evet	-
 tests/drivers/kripto/dalga36_kripto_kahin.py	371	stdlib/kripto/sifre.kem	-	kullan stdlib::kripto::cekirdek::sifre_cekirdek;	kullan sifre_cekirdek;	1	elle	dışarıda	evet	-
 tests/drivers/kripto/dalga36_kripto_kahin.py	379	stdlib/kripto/sha512.kem	-	0x6a09e667f3bcc908	0x6a09e667f3bcc909	1	elle	dışarıda	evet	-
 tests/drivers/kripto/dalga36_kripto_kahin.py	386	stdlib/kripto/egri25519.kem	-	121665	121666	1	elle	dışarıda	evet	-

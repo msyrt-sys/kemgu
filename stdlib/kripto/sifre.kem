@@ -96,7 +96,11 @@ genel işlev aead_chacha20_poly1305_dogrula(key: Dizi<sabitsüre<dtam32>>, nonce
         sifre_cekirdek::sifre_baytlara(ciphertext,ciphertext_uzunluk),beklenen_tag,cikti);
     eğer ifşa(gecerli) {
         değişken i: tam32=0;
-        iken i<ciphertext_uzunluk { plaintext[i]=sifre_le32(cikti,i*4); i=i+1; }
+        iken i<ciphertext_uzunluk {
+            plaintext[i]=(cikti[4*i] olarak sabitsüre<dtam32>)|((cikti[4*i+1] olarak sabitsüre<dtam32>)<<8)
+                |((cikti[4*i+2] olarak sabitsüre<dtam32>)<<16)|((cikti[4*i+3] olarak sabitsüre<dtam32>)<<24);
+            i=i+1;
+        }
     }
     ver gecerli;
 }

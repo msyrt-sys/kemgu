@@ -27,7 +27,9 @@ def denetle():
     assert "fark=fark|(a[i]^b[i])" in es
     degis = govde("stdlib/kripto/egri25519.kem", "e25_degistir")
     tarama(degis, "cswap")
-    assert "&maske" in degis and "iken i<16" in degis
+    # Beş basamağın beşi de maskeyle, iki tarafa birden yazılır; döngü ve indis yoktur.
+    assert degis.count("& maske") == 5 and len(re.findall(r"([ab]\.[a-e]) = \1 \^ x\.[a-e];", degis)) == 10
+    assert "iken" not in degis and "[" not in degis
     ac = govde("drivers/kripto/ml_kem.kem", "ml_kem_ac")
     sec = ac[ac.index("değişken fark:"):]
     tarama(sec, "örtük ret")
