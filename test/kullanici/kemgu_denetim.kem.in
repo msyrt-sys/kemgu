@@ -8,11 +8,11 @@ işlev kemgu_denetim_main() -> tam32 {
 işlev kemgu_denetim_calistir(yol: metin,kip: metin) -> tam32 {
     eğer kip == "--llvm" {
         // llvm_ana kaynağı yolundan kendisi okur (D-1384).
-        ver llvm_ana(yol,yol,"x86_64","x86_64-unknown-none-elf","",0,0,"",0,0);
+        ver llvm_ana(yol,yol,"@MIM@","@HEDEF@","",0,0,"",0,0);
     }
     değişken p: Ayr = ayr_olustur(kaynak_oku(yol));
-    p.hedef_mim="x86_64";
-    p.hedef_triple="x86_64-unknown-none-elf";
+    p.hedef_mim="@MIM@";
+    p.hedef_triple="@HEDEF@";
     lex_et(&değişken p);
     değişken kok: tam32 = parse_program(&değişken p);
     eğer kip == "--parse" {

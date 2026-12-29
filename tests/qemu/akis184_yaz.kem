@@ -1,0 +1,20 @@
+// Terminalde girilen sözcükleri tek boşlukla ayırıp bir satır yaz.
+// Yalnız bu sınamanın geçici çalışma belgesini aç.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc<2 { ver 2; }
+    değişken fd: tam64=sis_ac("/ev/is/p.kem",11);
+    eğer fd<0 { ver 3; }
+    değişken i: tam64=1;
+    değişken ok: mantıksal=doğru;
+    iken i<argc ve ok {
+        değişken s: metin=sis_argv(argv,i);
+        değişken n: tam64=metin_uzunluk(s) olarak tam64;
+        eğer i>1 { ok=sis_bayt_yaz(fd,32)==1; }
+        ok=ok ve kag_hepsini_yaz(fd,sis_metin_adres(s),n)==n;
+        i=i+1;
+    }
+    eğer değil ok veya sis_bayt_yaz(fd,10)!=1 { sis_kapat(fd); ver 4; }
+    eğer sis_kapat(fd)!=0 veya sis_esitle()!=0 { ver 5; }
+    kag_satir("Kaynak yazıldı");
+    ver 0;
+}
