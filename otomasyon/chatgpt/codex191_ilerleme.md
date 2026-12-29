@@ -20,3 +20,9 @@ Tam, geniş ve dayanıklılık takımları kapsam dışı.
    `cevir_0_2_1 tur=-16 şerit=1` ile çıkış 1. x86_64 için iki nesne
    derlendi. qemu-user yok. Kâhin işlevlerini ayrı derleterek kapı süresi
    46,67 saniyeden 20,75 saniyeye indi. Seçim dokuz kapı.
+
+3. **23.09 · Makine kodu.** İki hedefte onar gövde, clang 18.1.3 -O2.
+   Değişken şerit okuma yerine 16 sabit seçim ve maske için ağırlıklı
+   toplam kullanıldı. Döngülü tablo bozması ARM64'te b.ne, x86_64'te
+   jmp nedeniyle reddedildi. İşlev kapısı 21,40 saniyede geçti. Tablo ve
+   maske için birkaç komut hedefi açık. Seçim dokuz kapı.

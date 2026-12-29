@@ -48,28 +48,25 @@ def donustur(ad, t, u, n):
 
 
 def tablo():
-    # Karar verilmeden önce bile yalnız geçerli şerit okunabilir.
+    # Dizin, şerit erişimine gitmez. Hiçbir değerle eşleşmeyen sonuç sıfır kalır.
     v = vek("dtam8", 16)
-    s = kur("bak191", f"a: {v}, d: {v}", "dtam8",
-            [f"vektor_eleman(a, (vektor_eleman(d, {i}) olarak tam32) & 15)" for i in range(16)])
-    return s + f"""
-işlev vektor_tablo(a: {v}, d: {v}) -> {v} {{
-    değişken sinir: {v} = vektor_doldur(16);
-    değişken sifir: {v} = vektor_doldur(0);
-    ver vektor_sec(vektor_kucuk(d, sinir), bak191(a, d), sifir);
-}}
-"""
+    satir = [f"işlev vektor_tablo(a: {v}, d: {v}) -> {v} {{",
+             f"    değişken r: {v} = vektor_doldur(0);"]
+    for i in range(16):
+        satir += [f"    değişken k{i}: {v} = vektor_doldur({i});",
+                  f"    değişken z{i}: {v} = vektor_doldur(vektor_eleman(a, {i}));",
+                  f"    r = vektor_sec(vektor_esit(d, k{i}), z{i}, r);"]
+    return "\n".join([*satir, "    ver r;", "}\n"])
 
 
 def maske(n, ek=""):
     m, v = vek("mantıksal", n), vek("dtam8", n)
-    bit = " | ".join(f"((vektor_eleman(b, {i}) olarak dtam64) << {i})" for i in range(n))
-    return f"""
+    t = f"dtam{max(n, 8)}"
+    agirlik = kur("agirlik"+ek, "", t, [f"(1 olarak {t}) << {i}" for i in range(n)])
+    return agirlik + f"""
 işlev vektor_maske{ek}(a: {m}) -> dtam64 {{
-    değişken bir: {v} = vektor_doldur(1);
-    değişken sifir: {v} = vektor_doldur(0);
-    değişken b = vektor_sec(a, bir, sifir);
-    ver {bit};
+    değişken sifir: {vek(t, n)} = vektor_doldur(0);
+    ver vektor_topla(vektor_sec(a, agirlik{ek}(), sifir)) olarak dtam64;
 }}
 işlev vektor_bit_say{ek}(a: {m}) -> tam32 {{
     değişken bir: {v} = vektor_doldur(1);
