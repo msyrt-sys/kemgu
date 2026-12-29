@@ -166,7 +166,7 @@ sabotajda KIRMIZI, bariyerle YEŞİL.
 **Kabul kapısı:** kurulum kılavuzu (tohumdan derleme, G6'ya PXE/USB), dil kitabı (H2'nin
 öğretici eşi), KEMGU-OS kullanıcı kılavuzu güncel; belge kapıları yeşil; sürüm notları 1.0.
 
-**Bugün (28.12)** `make calistir_kurulum` temiz kopyayı, `make calistir_kurulum_qemu` üç açılış yolunu, `make calistir_kitap` örnekleri, `make calistir_kilavuz` kabuk oturumlarını denetler. [Komut dökümü](../docs/drivers/codex120_komutlar.md) sınanmayan örnekleri ayırır. [Sürüm notları](Surum_Notlari_1.0.md) taslaktır.
+**Bugün (29.12)** [Belge denetimi](KEMGU_Test_Altyapisi.md#belge-değişikliğini-sınama) okur dizinini, kaynak başvurularını ve örnekleri tarar. `make calistir_kurulum` temiz kopyayı, `make calistir_kurulum_qemu` üç açılış yolunu, `make calistir_kitap` örnekleri, `make calistir_kilavuz` kabuk oturumlarını denetler. [Komut dökümü](../docs/drivers/codex120_komutlar.md) sınanmayan örnekleri ayırır. [Sürüm notları](Surum_Notlari_1.0.md) taslaktır.
 
 ## 1.0 sonrası (kapsam dışı)
 
@@ -187,7 +187,7 @@ D8e dinamik çağrı.
 | H5 G6 günlük kullanım | Codex | Sanal PXE hizmeti ve yazma denetimi var. G6 günlük kabulü açık | calistir_pxe107 | — |
 | H6 Masaüstü (G6) | Codex | QEMU’da altı uygulama ve 21 çizim. G6 ölçümü açık | calistir_masa_eslik117, calistir_masa_kabul120 | — |
 | H7 ARM64 gerçek kart | Codex + fiziksel | Pi deneyi sanal. Fiziksel kart sonucu yok | calistir_pi_kuyruk | — |
-| H8 Belgeler | ikisi | Kurulum, kitap ve örnek oturumlar kapıda. Sürüm notları taslak | calistir_kurulum, calistir_kurulum_qemu, calistir_kitap, calistir_kilavuz | — |
+| H8 Belgeler | ikisi | Kurulum, kitap ve örnek oturumlar kapıda. Sürüm notları taslak | calistir_kurulum, calistir_kurulum_qemu, calistir_kitap, calistir_kilavuz, calistir_belge154 | — |
 
 ## Kaba boyut (TAHMİN, ölçüm değil)
 

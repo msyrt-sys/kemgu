@@ -60,6 +60,7 @@ belgeler/Linguist_Basvurusu.md	KEMGU için Linguist başvuru hazırlığı	katk�
 belgeler/M900_Tiny_Ilk_Acilis.md	Lenovo ThinkCentre M900 Tiny ilk açılış	işletim sistemi kullanan	2026-12-17	3d957898	geçerli
 belgeler/MAVLink_Seri.md	MAVLink seri maliyeti	katkıcı	2026-12-20	c4101ba0	geçerli
 belgeler/MIMARI.md	KEMGU derleyicisinin yapısı	katkıcı	2026-05-13	0b4a8c49	geçerli
+belgeler/README.md	Okura göre belge dizini	tüm okurlar	2026-12-29	4a895bcb	geçerli
 belgeler/Surum_Notlari_1.0.md	KEMGU 1.0 sürüm notları · Taslak	katkıcı	2026-12-29	592ed755	geçerli
 belgeler/TaggedUnion_Codegen_Direktif.md	Tagged-Union (sonuç/seçimlik/çeşit) Self-Host Codegen Direktifi	katkıcı	2026-06-21	380fefbb	tarihî
 belgeler/Tarayici_T1.md	Okuyucu T1 · ayrıştırma ve stil	katkıcı	2026-12-19	4562ac20	düzeltilmeli
@@ -73,8 +74,16 @@ belgeler/X86_Fiziksel_Donanim_Kontrol_Listesi.md	x86_64 UEFI fiziksel donanım k
 belgeler/Yuk_Altinda_Kararlilik.md	Yük altında kararlılık	katkıcı	2026-12-21	9b1ee29c	geçerli
 belgeler/arsiv/BASLAMAK.md	Arşiv · KEMGU Geliştirici Onboarding'i	ilk kez deneyen	2026-12-24	902d283d	tarihî
 belgeler/arsiv/D-086_Driver_Entegrasyon_Gunlugu.md	Arşiv · Sürücü entegrasyon günlüğü	katkıcı	2026-12-24	902d283d	tarihî
+belgeler/arsiv/D3_Selfhost_Parite_Denetimi.md	Arşiv · Self-Host Codegen Parite Denetimi (D3)	katkıcı	2026-12-29	4a895bcb	tarihî
+belgeler/arsiv/F4.2b_Direktif.md	Arşiv · F4.2b DIREKTİF — Bölge/Escape Analizini Self-Host'a Taşıma + İLK GERÇEK serbest	katkıcı	2026-12-29	4a895bcb	tarihî
 belgeler/arsiv/KEMGU-OS-readiness.md	Arşiv · KEMGU-OS Readiness Envanteri — SALT-OKUNUR Zemin Tespiti	katkıcı	2026-12-24	902d283d	tarihî
+belgeler/arsiv/KEMGU-novelty-pozisyon.md	Arşiv · KEMGU Novelty-Pozisyon Analizi — Yayın-Öncesi DÜRÜST Literatür Değerlendirmesi	araştırmacı	2026-12-29	4a895bcb	tarihî
+belgeler/arsiv/KEMGU_DRF_Genisletme_Plan.md	Arşiv · KEMGU DRF (Data Race Freedom) Teoremi Genişletme Planı	araştırmacı	2026-12-29	4a895bcb	tarihî
+belgeler/arsiv/KEMGU_Direktif_Ek_v1.1.md	Arşiv · KEMGU Geliştirme Direktifi — Ek v1.1 (Operasyonel Kalibrasyon)	katkıcı	2026-12-29	4a895bcb	tarihî
+belgeler/arsiv/KILAVUZ.md	Arşiv · KEMGU Dil Rehberi	programcı	2026-12-29	4a895bcb	tarihî
 belgeler/arsiv/MIMARI.md	Arşiv · KEMGU Derleyici Mimarisi	katkıcı	2026-12-24	902d283d	tarihî
+belgeler/arsiv/TaggedUnion_Codegen_Direktif.md	Arşiv · Tagged-Union (sonuç/seçimlik/çeşit) Self-Host Codegen Direktifi	katkıcı	2026-12-29	4a895bcb	tarihî
+belgeler/arsiv/kripto.md	Arşiv · Kripto Modülü (stdlib/kripto)	programcı	2026-12-29	4a895bcb	tarihî
 belgeler/dil/KEMGU_Dil_Tanimi_1.0.md	KEMGU Dil Tanımı 1.0	programcı	2026-12-29	d2812979	düzeltilmeli
 belgeler/dil/anahtar.md	Anahtar sözcükler	programcı	2026-12-23	9c7afe03	geçerli
 belgeler/dil/dizin.md	Terimler ve kural dizini	programcı	2026-12-27	f2d82df6	geçerli

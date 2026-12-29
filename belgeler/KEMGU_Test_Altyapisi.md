@@ -38,6 +38,25 @@ python3 tools/kapi/secici_gecmisi.py --adet 30
 
 Son komut belirtilen commit'lerin kendi kaynaklarını ve Make hedeflerini kullanır. Birleştirme commit'lerinde fark ilk ebeveyne göredir. Ortak harness içindeki koşullu kaynaklar fazladan kapı seçebilir.
 
+## Belge değişikliğini sınama
+
+```sh
+make -f Makefile -f tests/drivers/mk/154-belge.mk calistir_belge154
+python3 -B tools/belge/iddia154.py
+```
+
+İlk komut yerel bağ denetimini de çağırır. [Okur dizininde](README.md)
+her güncel belge bir kez yer alır. Tarihî belgelerin ilk satırı güncel
+başvuruya bağlanır. Denetçi yol, hedef ve seçenekleri tarar, örnekleri
+`--check` ile sınar. Beklenen ret için kod bloğunun hemen üstüne
+`<!-- ret T020 satir=1 -->` gibi bir kayıt koy. Satır numarası isteğe bağlıdır.
+Kütüphane sayfalarında `kemgu-govde` bir işlev içinde sınanır, `imza`
+doğrudan modül kaynağıyla karşılaştırılır.
+
+İkinci komut arşivi de tarar ve oluşturduğu TSV dosyasının yolunu basar.
+Bu dosyada her adayın belge ve satır bilgisi bulunur. Kabuk komutları
+çalıştırılmaz. Bağlama bağlı sayılar için ilgili deneyin kaydına bak.
+
 ## Üretilen dosyaları yenileme
 
 `tools/kapi/uretilenler.tsv` her çıktının üreticisini ve girdilerini listeler. Kaynak değişikliğinden sonra depo kökünde çalıştırın.
