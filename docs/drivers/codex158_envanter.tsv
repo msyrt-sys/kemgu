@@ -104,6 +104,20 @@ tests/birim96/sabotaj.py	65	tools/kemgu_artimli.py	-	guncel = f.read().split() =
 tests/birim96/uret.py	33	?	aday	kod = kod.replace(self.once, self.sonra)	?	?	?	?	?	Üretilen birim örneği ve seçilen işlem
 tests/birim96/uret.py	179	?	aday	kod = kod.replace(\"genel işlev\", f\"genel {kip} işlev\")	?	?	?	?	?	Üretilen birim örneği ve seçilen işlem
 tests/birim96/uret.py	198	?	aday	ekle(\"diger\", kod.replace(\"a: n\", \"a: n + 1\"))	?	?	?	?	?	Üretilen birim örneği ve seçilen işlem
+tests/cekirdek200/boru.py	25	?	aday	src.write_text(degistir(s, once, sonra), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/cekirdek200/boz.py	23	?	aday	return s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/cekirdek200/boz.py	29	?	aday	s = oku(YUZ).replace('genel ', '')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/cekirdek200/boz.py	37	?	aday	kontrol(w, 'renk', degistir(s, 've sis_alan(p,1)==anahtar', ''), 53)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/cekirdek200/boz.py	38	?	aday	kontrol(w, 'dolgu', degistir(s, 'v=v|(v<<32)', 'v=v|(v<<31)'), 52)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/cekirdek200/boz.py	39	?	aday	kontrol(w, 'kopya', degistir(s, 'sis_alan(oku,i+3)', 'sis_alan(oku,i+2)'), 51)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/cekirdek200/boz.py	46	?	aday	s = oku(YUZ).replace('genel ', '')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/cekirdek200/boz.py	53	?	aday	s += degistir(deney, '        y=0;\\n        iken y<64 {', '''        eğer tur==0 {	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/cekirdek200/boz.py	72	?	aday	kontrol(w, 'tekrar', degistir(s, 'veya değil degisti veya', 'veya'), 55)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/cekirdek200/boz.py	73	?	aday	kontrol(w, 'sonpiksel', degistir(s, 'veya d!=sis_alan(q,3)', ''), 56)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/cekirdek200/olc200.py	52	?	aday	yuk = yuk.replace('MASA_GLIF_EK', '272').replace('masa_kopyala(', 'yuzey_kopyala(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/cekirdek200/olc200.py	53	?	aday	yuk = yuk.replace('masa_doldur(', 'yuzey_doldur(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/cekirdek200/olc200.py	64	?	aday	return saat+s.replace('    değişken kim:', '    kag_satir(metin_birlestir(\"hz \",tam_metin(kz_cntfrq())));\\n    değişken kim:')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/cekirdek200/olc200.py	66	?	aday	return saat.replace('bm_tsc_oku', 'masa_profil_saat')+s.replace('/ev/', '/diskler/usb0p2/')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/ag/dalga36_ssh_qemu.py	64	runtime/kullanici/x86_64/kem_ssh_ulasim.kem	-	ssh_dize_ekle(h,acik); ssh_dize_ekle(h,q);	ssh_dize_ekle(h,q); ssh_dize_ekle(h,acik);	1	calistir_dalga36_ssh	geniş	evet	-
 tests/drivers/ag/dalga37_arm_olcum_qemu.py	39	tests/drivers/ag/dalga37_arm_olcum_konuk.kem.in	-	@KULLANICI@	KULLANICI	1	calistir_dalga37_sftp_olcum	geniş	hayır	Konuk şablonu çalışma anında dolduruluyor
 tests/drivers/ag/dalga37_arm_olcum_qemu.py	39	tests/drivers/ag/dalga37_arm_olcum_konuk.kem.in	-	@PAROLA@	PAROLA	1	calistir_dalga37_sftp_olcum	geniş	hayır	Konuk şablonu çalışma anında dolduruluyor
