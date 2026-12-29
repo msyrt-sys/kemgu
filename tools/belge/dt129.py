@@ -58,7 +58,7 @@ eşleş k { K { a, b } => { yazdir_tam(a); } }""", "yapı K { a: tam32; b: tam32
         "|| x", "|| metin_uzunluk(m)", "G005", "4\n")
     yield from cift("yerlesik", "TIP.5.7", ana('değişken f = metin_uzunluk;\nyazdir_tam(f("ağ"));'),
                     "metin_uzunluk", "dizi_al", "T002", "3\n")
-    yield from cift("iki-sinir", "TIP.6.4.7 TIP.10.1.6", ana("""değişken k = K { x: 9 };
+    yield from cift("iki-sinir", "TIP.6.6.9 TIP.10.1.7", ana("""değişken k = K { x: 9 };
 yazdir_tam(al(k));""", """özellik A { işlev n(&kendin) -> tam32 { ver 5; } }
 özellik B { işlev m(&kendin) -> tam32; }
 yapı K { x: tam32; }
@@ -88,7 +88,7 @@ eğer vektor_eleman(m,0) { yazdir_tam(vektor_eleman(v,0) olarak tam32); }"""),
 değişken b: K<tam32> = a;""", "yapı K<T> { x: T; }\n"), "b: K<tam32>", "b: K<tam64>", "T001")
     yield from cift("sarici", "TIP.9.4", ana("""değişken a: seçimlik<tam32> = değer(2);
 değişken b: seçimlik<tam32> = a;"""), "b: seçimlik<tam32>", "b: seçimlik<tam64>", "T001")
-    yield from cift("ozel-yontem", "TIP.10.9", ana("""değişken k = K { x: 1 };
+    yield from cift("ozel-yontem", "TIP.10.10", ana("""değişken k = K { x: 1 };
 yazdir_tam(k.al());""", """yapı K<T> { x: T; }
 uygula K<tam32> { işlev al(kendin) -> tam32 { ver kendin.x; } }
 """), "x: 1", 'x: "a"', "T009:5", "1\n")

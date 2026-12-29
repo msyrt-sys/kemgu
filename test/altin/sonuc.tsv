@@ -1943,6 +1943,7 @@ test/check_korpus/tc219_13_ozellik_argumani_red.kem	315abc88ede0023a7d707eb04943
 test/check_korpus/tc219_14_yinelenen_yontem_red.kem	c37d5657ca8cc9b1dc470bdbc0bab43e5846df51c9eb53e974b391bdb2adb907	tanı	-	-	["T024:4:42","T024:12:8","T024:14:13","T024:16:8","T024:19:11","T024:23:12","T024:24:12","T024:26:21","T024:29:8"]	-
 test/check_korpus/tc219_15_kendin_yeri_red.kem	8b302b7083ef4729390c1bbc2b8fa7250ec7d263c0a832295ecee8b0ca3fc41d	tanı	-	-	["T002:3:10","T002:4:11","T002:5:22","T002:6:20","T002:8:18","T002:9:31","T002:7:21","T024:9:76","T002:10:34"]	-
 test/check_korpus/tc219_16_yontem_tip_argumani_red.kem	634c2a7a397d7f6c1fc511c17472b76f0b7b1e87293cbff6bb07bdeb437feea0	tanı	-	-	["T001:15:20","T001:16:20","T011:17:13","T044:18:26","LR002:19:13","LR002:19:27","T030:20:18","T044:21:19","T044:22:17","T001:23:5","T001:24:5","T001:25:27"]	-
+test/check_korpus/tc219_17_yontem_fazla_tip_red.kem	4c6cfc6e619afba4ab060a17a6d54d8d280786fa29ea1c0a3f56b1b2cfb97f26	tanı	-	-	["T044:4:53","T044:6:48","T044:7:37","T044:8:26"]	-
 test/check_korpus/tc21_01_deref_bolge.kem	7448e014a462617397a66d1258ec3cfe47d5c4110d0b7646d43cab7e1d7cd714	tanı	-	-	["T022:27:5","G001:27:5","T022:33:5","BL001:45:36","BL002:51:37"]	-
 test/check_korpus/tc21_01_t011.kem	3a3790ab8b4a8dcfaab4d016cc575e5360b1da48346d14ad75cd1f3963448974	tanı	-	-	["T011:17:21","T011:11:21","T011:14:19","T011:18:25","T011:21:29","T011:8:19"]	-
 test/check_korpus/tc21_02_t011_temiz.kem	c01004cae6f7d1c5f877a737b95c4259be4231e3c314d923068629f182f5737b	tanı	-	-	["OK"]	-

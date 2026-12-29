@@ -25275,7 +25275,8 @@ işlev tam_baglar(p: &değişken Ayr, c: tam32, key: metin, fi: tam32, ofs: tam3
     değişken i: tam32 = 0;
     değişken tk: tam32 = tf_bul(p, c);
     eğer tk >= 0 {
-        iken i < dizi_al(p.tf_say, tk) { dizi_ekle(yt, tam_tip(p, dizi_al(p.tf_tip, dizi_al(p.tf_bas, tk) + i))); i = i + 1; }
+        // [D-1426] fazla argümanı T044 bildirir; burada parametre sayısını aşarsa çağıran `gp_ad`ın sonunu geçer
+        iken i < dizi_al(p.tf_say, tk) ve i < dizi_al(p.fg_gs, fi) { dizi_ekle(yt, tam_tip(p, dizi_al(p.tf_tip, dizi_al(p.tf_bas, tk) + i))); i = i + 1; }
         ver yt;
     }
     değişken ag: Dizi<metin> = [];
