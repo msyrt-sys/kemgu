@@ -37458,6 +37458,20 @@ işlev ust_sabit_kontrol(p: &değişken Ayr, c: tam32) -> tam32 {
     kontrol_dugum(p, c);
     ver 0;
 }
+// [D-1424] `kendin` alıcıdır: yalnız `özellik`/`uygula` yönteminin ilk parametresi olabilir. Serbest işlevde alıcı yoktur (T002).
+işlev kendin_yeri(p: &değişken Ayr, fn: tam32, yontem: mantıksal) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, fn) {
+        değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, fn) + i);
+        eğer (dizi_al(p.a_tk, c) == TK_PARAMETRE) ve metin_esit(dizi_al(p.a_deg, c), "kendin") {
+            eğer yontem ve (i == 0) { ver 0; }
+            tani_ek(p, "'kendin' burada kullanılamaz. Yalnız özellik ve uygula yönteminin ilk parametresi olarak yazın.");
+            sekil_hata(p, c, "T002");
+        }
+        i = i + 1;
+    }
+    ver 0;
+}
 işlev kontrol_ust(p: &değişken Ayr, kok: tam32) -> tam32 {
     değişken cb: tam32 = dizi_al(p.a_cb, kok);
     değişken cs: tam32 = dizi_al(p.a_cs, kok);
@@ -37483,12 +37497,12 @@ işlev kontrol_ust(p: &değişken Ayr, kok: tam32) -> tam32 {
             fa = dizi_al(p.a_ad, fc);
         }
         p.yerel_basla = dizi_boyut(p.yerel);
-        eğer metin_esit(fa, "ISLEV") { kontrol_imza(p, fc); }
+        eğer metin_esit(fa, "ISLEV") { kendin_yeri(p, fc, yanlış); kontrol_imza(p, fc); }
         eğer dizi_al(p.a_tk, fc) == TK_UYGULA {   // [D-1156] metot imzasının tipleri de (T011/T048/V00x/CT006/DRF00x)
             değişken mi: tam32 = 1;
             iken mi < dizi_al(p.a_cs, fc) {
                 değişken mt: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, fc) + mi);
-                eğer dizi_al(p.a_tk, mt) == TK_ISLEV { kontrol_imza(p, mt); }
+                eğer dizi_al(p.a_tk, mt) == TK_ISLEV { kendin_yeri(p, mt, doğru); kontrol_imza(p, mt); }
                 mi = mi + 1;
             }
         }
@@ -37647,6 +37661,7 @@ işlev kontrol_ozellik(p: &değişken Ayr, c: tam32) -> tam32 {
         değişken m: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, c) + i);
         eğer dizi_al(p.a_tk, m) == TK_ISLEV {
             tpg_islev(p, m);
+            kendin_yeri(p, m, doğru);
             kontrol_imza_ic(p, m);
             p.tpg_acik = 0;
             eğer uye_metot(p, c, nokta_son(dizi_al(p.a_deg, m))) != m { sekil_hata(p, m, "T024"); }   // [D-1423]
