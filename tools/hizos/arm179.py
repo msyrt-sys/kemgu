@@ -4,7 +4,9 @@ import subprocess
 from tempfile import TemporaryDirectory
 from ag_arm_derle import derle
 from arm_smp_kahin import makine
+from arm_ramfb_kahin import kabuk_ac
 from bekle import bekle
+from surec_elf import derle as kullanici_derle
 from qemu_arm import hizlandirici
 from smp_kahin import sayac, semboller
 
@@ -72,8 +74,27 @@ def dene(w, img, sim, hiz):
         assert sayilar[0] > 0 and sayilar[1:] == [0, 0]
 
 
+def islemci(w):
+    kaynak = w/'cpu.kem'
+    kaynak.write_bytes(Path('tests/drivers/hiz179/cpu.kem.in').read_bytes())
+    elf = w/'cpu.elf'
+    kullanici_derle('build/codegen', kaynak, elf, arm=True)
+    img = Path('build/kem_os.img').resolve()
+    sim = semboller(img.with_suffix('.elf'))
+    for n in (4, 1):
+        with kabuk_ac(w/str(n), img, dosyalar={'bin': {'cpu.elf': elf.read_bytes()}},
+                      ek=('-smp', str(n), '-no-reboot')) as (s, q, _):
+            assert len(q.call('query-cpus-fast')) == n
+            sonuc = s.komut('baslat cpu')
+            print('vCPU', n, 'kas_adet', sayac(q, w, sim['kas_adet']), 'SVC 91/94', sonuc, flush=True)
+            assert sonuc == str(n).encode()+b'\n'+n*b'0\n0\n'
+            s.komut('sonuc', b'0\n')
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     with TemporaryDirectory(dir='build', prefix='w179-') as yer:
         kos(Path(yer).resolve())
+    with TemporaryDirectory(dir='build', prefix='cpu179-') as yer:
+        islemci(Path(yer).resolve())

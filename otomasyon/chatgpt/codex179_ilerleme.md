@@ -30,3 +30,8 @@ Taban c33f5e2a8, yerel codex/dalga179 dalı. Paralel koşum eki gereği yalnız 
 - calistir_arm_smp_surec, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik sıfırla döndü. Paralel hesap doğru, KVM hızlanma ölçümü yük nedeniyle OLCULEMEDI (CPU 0,96). Zaman eşiği değiştirilmedi.
 - Tablet Dalga 176'da düzelmiş. Dört olay tek bildirim. Geçici kopyada olay başına ek zil, çıkış 65. Üründe ek değişiklik yok.
 - İlk açılış sondası taşınan sunum çağrısına bağlandı. Sabotaj envanteri sona bırakıldı.
+
+## 5. ARM tek işlemci
+
+- Tabanın 1 vCPU deneyi sayı 1, kayıt -22 ile kırmızı. Aynı deneme artık 1 ve 4 vCPU'da her iki kayıt boyu için 0 döndürüyor. Geçersiz sıra, kısa tampon, geçersiz adres ve sonda bekçileri doğrulandı.
+- calistir_masa109 geçti (201 sn). Her iki topolojide 39 kare ve 156 bölge eşit. Uzun masa karşılaştırması kısa kapıya eklenmedi.
