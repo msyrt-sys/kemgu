@@ -70,6 +70,23 @@ süreçlerde bu yolun bellek maliyeti birikir. Her alt görev ilk matrisin
 kendi satırlarına ve ikinci matrisin ayrı kopyasına sahip. Başlatılamazsa
 aynı iş yerelde tamamlanır.
 
+**C185-005** · Yalnız eski tohumda ithal edilen dizi modülünün `son`
+adıyla aynı adı taşıyan parametre bu örnekte işlev gibi yorumlanıyor.
+
+```kem
+kullan stdlib::dizi::{ toplam_tam };
+işlev bol(son: tam32) -> tam32 {
+    değişken n = son;
+    eğer n > 3 { n = 3; }
+    ver n;
+}
+işlev main() -> tam32 { ver bol(5); }
+```
+
+`build/kurucu --check build/h185-mini/g.kem` 4. satırda G004 ile 1,
+`build/kemgu --check build/h185-mini/g.kem` 0 döndürdü. Parametreyi
+`bitis` yapınca her iki derleyici de HIZ185 kapısını geçti.
+
 ## 3. Sıralama
 
 Genel birleştirmede iki dizinin başları karşılaştırılır. Yalnız tüketilen

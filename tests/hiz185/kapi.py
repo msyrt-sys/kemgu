@@ -27,7 +27,7 @@ def oku(yol):
     return Path(yol).read_text(encoding="utf-8")
 
 
-def derle(td, ad, kod, derleyici, say=True):
+def derle(td, ad, kod, derleyici, say=True, reddet=False):
     kem, ll, exe = (td / (ad + "." + uz) for uz in ("kem", "ll", "exe"))
     kem.write_text(kod, encoding="utf-8", newline="")
     ir = sp.check_output([derleyici, "--llvm", kem], timeout=30).decode()
@@ -39,6 +39,14 @@ def derle(td, ad, kod, derleyici, say=True):
             ir = re.sub(r"^.*" + desen + r".*$", lambda m:
                         f"  %say185_{isim}_{m.start()} = atomicrmw add ptr @say185_{isim}, i64 1 monotonic\n" + m[0], ir, flags=re.M)
         ir += "\n" + "\n".join(ek) + "\n"
+    if reddet:
+        # Çalışma zamanı başlatamadığında boş tutamak döndürür.
+        # Yalnız bu deneyin IR kopyasında aynı dönüşü zorla.
+        eski = "call ptr @kdl_gorev_basla_kapanis("
+        if ir.count(eski) != 4:
+            raise ValueError("Dört görev çağrısı bulunamadı")
+        ir = ir.replace(eski, "call ptr @reddet185(")
+        ir += "define ptr @reddet185(ptr, ptr, ptr, i32) { ret ptr null }\n"
     ll.write_text(ir, encoding="utf-8", newline="")
     sp.run(["clang", "-O3", "-Wno-override-module", ll, "build/kdl_runtime.o",
             *([KOK / "sayac.c"] if say else []), "-o", exe], check=True, timeout=30)
@@ -255,7 +263,18 @@ def paralel(td, derleyici):
         raise ValueError(("Eşleme ve indirgeme görevleri", s))
 
 
-DENEY = [serit, matris, sirala, grup, dizi, metin, sayi, paralel]
+def ithal(td, derleyici):
+    for ad in ("paralel", "gruplu"):
+        (td / (ad+".kem")).write_bytes(Path("stdlib", ad+".kem.in").read_bytes())
+    kod = oku(KOK / "ithal.kem.in")
+    for reddet in (False, True):
+        exe = derle(td, "yedek" if reddet else "ithal", kod, derleyici, reddet=reddet)
+        s = dene(exe, [1, 256*128, 4096, 4096])
+        if s["gorev"] != 4 or s["katil"] != (0 if reddet else 4):
+            raise ValueError(("Görev yedeği", s))
+
+
+DENEY = [serit, matris, sirala, grup, dizi, metin, sayi, paralel, ithal]
 
 
 def main():

@@ -52,7 +52,7 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği başlatıl
    Seçici tam takım dedi. Hız 185, gorev_rho, kanal_omru ve eszamanli_kosum
    geçti. Süre aracı yedi ayrı süreçte 128 başlatma ve katılma ölçüyor.
 
-7. 21.32 · Yedişer süreçte 24 iş satırı, düz ve elle C, taban, tek ve
+7. 21.32 · Yedişer süreçte 23 iş satırı, düz ve elle C, taban, tek ve
    uygulanabilen görevli yol. [Ölçümler ve sınırlar](../../docs/drivers/codex185_bulgular.md).
    İlk ölçümde görülen masraflar için toplam 4 → 16 şeride çıktı, tam
    önek kopyası kalktı, 16–18 basamakta metin dönüşümü kalktı, süzmede
@@ -62,3 +62,11 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği başlatıl
    kaldırma kırmızı. Son dizi ve JSON kâhinleri 2142 ve 400 sonuç.
    Seçici tam takım dedi. Hız 185, 180, 175, std113, stdlib_check, stdlib_ithal,
    429 bildirimli sözleşme ve dört modülün 2004 × iki kip kâhinleri geçti.
+
+8. Ek doğrulama · Hız 172 (22 iş × 3 ikili), iki kaynak modülünün
+   ithalatı, dört başarılı ve dört reddedilen görev başlatması geçti.
+   Matrisin yerel dönüşünü boş diziyle değiştirince yalnız ret deneyinde
+   32768 yerine 0 geldi ve kapı kırmızı oldu. İthalat örneği tahliye ve
+   ASan ile 1, 32768, 4096, 4096 verdi (sızıntı denetimi kapalı). Hız 185
+   eski tohumda C185-005 ile durdu, parametre adı değişince geçti.
+   Seçici tam takım dedi.

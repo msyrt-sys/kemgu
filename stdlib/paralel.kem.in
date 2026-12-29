@@ -168,10 +168,11 @@ genel işlev suz_buyuk(a: Dizi<tam32>, esik: tam32) -> Dizi<tam32> {
     ver b;
 }
 
-// [bas, son) aralığını ayrı depoya al. Çağıranın dizisi değişmez.
-genel işlev paralel_bol(a: Dizi<tam32>, bas: tam32, son: tam32) -> Dizi<tam32> {
+// [bas, bitis) aralığını ayrı depoya al. Çağıranın dizisi değişmez.
+// C185-005: eski tohumda son adı dizi modülündeki işlevle çakışıyor.
+genel işlev paralel_bol(a: Dizi<tam32>, bas: tam32, bitis: tam32) -> Dizi<tam32> {
     değişken i = bas;
-    değişken n = son;
+    değişken n = bitis;
     eğer i < 0 { i = 0; }
     eğer n > dizi_boyut(a) { n = dizi_boyut(a); }
     eğer n <= i { ver []; }
