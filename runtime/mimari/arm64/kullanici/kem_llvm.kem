@@ -21,6 +21,7 @@ sabit KAT_LLVM_SON: tam64=0x541e0000;
 }
 // [D-1063] Kaynak okuyucunun boy ve bayt yolu; x86 karşılığı kem_kullanici_arac.kem.
 çıplak işlev kdl_dosya_boyut(yol: metin) -> tam64 {
+    eğer kat_ana!=0 ve metin_esit(yol,kat_metin(kat_yol)) { ver metin_uzunluk(kat_metin(kat_ana)) olarak tam64; }
     eğer metin_uzunluk(yol)!=4 { ver 0-1; }
     değişken ad: tam64=kat_svc_bellek+2050;
     memcpy(ad olarak *tam8,sis_metin_adres(yol) olarak *tam8,5);
@@ -75,6 +76,7 @@ sxtw x0, w0"#
     değişken bellek: *tam8=malloc(n+1);
     eğer (bellek olarak tam64)==0 { kdl_panik("kemgu: bellek yetersiz"); ver; }
     memcpy(bellek,sis_metin_adres(okunan) olarak *tam8,n+1);
+    kat_ana=bellek olarak tam64;
     değişken durum: tam64=kat_llvm(kdl_global_bolge_al(),bellek olarak tam64,yol);
     kat_bosalt();
     kat_cik(durum,sonuc);

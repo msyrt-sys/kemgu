@@ -5,6 +5,7 @@ küresel değişken kat_svc_bellek: tam64=0;
 küresel değişken kat_yazilan: tam32=0;
 küresel değişken kat_okuma_hatasi: mantıksal=yanlış;
 küresel değişken kat_cikis_adresi: tam64=0;   // çıkış kodunun yazıldığı yer; `_start` kurar
+küresel değişken kat_ana: tam64=0;   // Ana kaynağın kopyası. Derleyici ana dosyayı yolundan ister, ortak SVC tamponu ise yoklamalarla ezilir.
 
 çıplak işlev kat_metin(p: tam64) -> metin {
     değişken a: *metin=(&p) olarak *metin;
@@ -53,6 +54,7 @@ küresel değişken kat_cikis_adresi: tam64=0;   // çıkış kodunun yazıldı�
     ver "kemgu";
 }
 çıplak işlev kdl_dosya_oku(yol: metin) -> metin {
+    eğer kat_ana!=0 ve metin_esit(yol,kat_metin(kat_yol)) { ver kat_metin(kat_ana); }
     // Eski ARM SVC'si belgelenmiş kullanıcı penceresindeki tamponları alır.
     değişken a: *tam64=(&yol) olarak *tam64;
     değişken ad: tam64=kat_svc_bellek+2050;
