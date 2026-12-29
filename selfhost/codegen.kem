@@ -21386,7 +21386,7 @@ işlev tip_adi_belli_mi(p: &değişken Ayr, t: metin) -> mantıksal {
     ver yapi_var_mi(p, t) veya cesit_var_mi(p, t) veya bilinen_skaler_mi(t) veya soy_adi_mi(t);
 }
 işlev tp_adi_mi(p: &değişken Ayr, ad: metin) -> mantıksal {   // çevreleyen işlevin ya da `uygula`nın tip parametresi
-    ver aktif_gp_mi(p, ad) veya ay_metin_listede(p.ugp_akt, ad);
+    ver aktif_gp_mi(p, ad) veya ay_metin_listede(p.ugp_akt, ad) veya ((p.oz_akt >= 0) ve metin_esit(ad, "kendin"));   // [D-1413]
 }
 // İfadenin tam tipindeki yapının, skalerin ya da yerleşik bileşik soyun adı (referans soyulur); başka tipte "?".
 işlev tam_yapi_adi(p: &değişken Ayr, n: tam32) -> metin {
@@ -21466,6 +21466,7 @@ işlev metot_anahtari(p: &değişken Ayr, nes: tam32, m: metin) -> metin {
 }
 // Çevreleyen işlevin ya da `uygula`nın `ad` tip parametresinin sınırları; öyle parametre yoksa [].
 işlev tp_sinirlari(p: &değişken Ayr, ad: metin) -> Dizi<metin> {
+    eğer (p.oz_akt >= 0) ve metin_esit(ad, "kendin") { ver [dizi_al(p.a_deg, p.oz_akt)]; }   // [D-1413]
     değişken i: tam32 = 0;
     değişken fi: tam32 = fg_ilk(p, p.aktif_fn);
     eğer fi >= 0 {
@@ -21494,6 +21495,15 @@ işlev tp_sinir_tam(p: &değişken Ayr, ad: metin) -> Dizi<metin> {
     için g: p.agp_ad { dizi_ekle(a, g); dizi_ekle(t, metin_birlestir("%", g)); }
     için u: p.ugp_akt { dizi_ekle(a, u); dizi_ekle(t, metin_birlestir("%", u)); }
     değişken r: Dizi<metin> = [];
+    eğer (p.oz_akt >= 0) ve metin_esit(ad, "kendin") {   // [D-1413] `özellik P<T>`nin gövdesinde `kendin` P<T>'yi sağlar, başkasını değil
+        değişken s: metin = "";
+        için u: ozellik_parametreleri(p, p.oz_akt) {
+            eğer metin_uzunluk(s) == 0 { s = "<%"; } değilse { s = metin_birlestir(s, ", %"); }
+            s = metin_birlestir(s, u);
+        }
+        eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ">"); }
+        ver [metin_birlestir(dizi_al(p.a_deg, p.oz_akt), s)];
+    }
     için b: tp_sinirlari(p, ad) { dizi_ekle(r, sinir_coz(p, b, a, t)); }
     ver r;
 }
@@ -25699,6 +25709,13 @@ işlev kendin_generic_tip(p: &değişken Ayr, ht: tam32) -> metin {
     p.ik_tip = et;
     ver t;
 }
+// [D-1413] Varsayılan gövdede `kendin`in tipi, özelliği uygulayan bilinmeyen tiptir: yalnız kendisiyle aynıdır (`%kendin`).
+işlev ozellik_kendin_tipi(p: &değişken Ayr) -> metin {
+    değişken kp: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, p.aktif_fn));
+    eğer kref_dg_mi(p, kp) { ver "&değişken %kendin"; }
+    eğer kref_mi(p, kp) { ver "&%kendin"; }
+    ver "%kendin";
+}
 işlev tam_ifade_oz_ic(p: &değişken Ayr, v: tam32) -> metin {
     değişken k: tam32 = dizi_al(p.a_tk, v);
     değişken cb: tam32 = dizi_al(p.a_cb, v);
@@ -25733,6 +25750,7 @@ işlev tam_ifade_oz_ic(p: &değişken Ayr, v: tam32) -> metin {
             değişken btt: metin = tam_tip(p, t);
             eğer (metin_baslar(btt, "?") veya metin_icerir(btt, "&?")) ve metin_esit(dizi_al(p.a_deg, v), "kendin") { t = 0 - 1; } değilse { ver btt; }
         }
+        eğer ozellik_kendini_mi(p, v) ve kendinli_islevde_mi(p) { ver ozellik_kendin_tipi(p); }   // [D-1413]
         değişken bt: metin = tam_bag_oku(p, dizi_al(p.a_deg, v));   // [D-1002]
         eğer metin_baslar(bt, "?") == yanlış { ver bt; }
         eğer metin_esit(dizi_al(p.a_deg, v), "kendin") {
@@ -36068,6 +36086,7 @@ işlev om_tn_bayrak(p: &değişken Ayr, tn: tam32, gez: Dizi<metin>) -> tam32 {
 işlev om_bayrak(p: &değişken Ayr, t: metin) -> tam32 {
     eğer metin_uzunluk(t) == 0 { ver 57; }
     eğer metin_baslar(t, "?") veya metin_baslar(t, "#") { ver 57; }
+    eğer metin_biter(t, "%kendin") { ver 57; }   // [D-1413] varsayılan gövdenin alıcısı: içinde ne olduğu bilinmez
     eğer metin_baslar(t, "%") { ver 33; }
     eğer bilinen_skaler_mi(t) veya metin_esit(t, "metin") veya metin_esit(t, "boş") veya metin_baslar(t, "*") { ver 0; }
     // Uzun tam tipte ömür bayrakları: görünüm, çağ ve tam dizgi birlikte eşleşmeli.
@@ -36501,6 +36520,7 @@ işlev oz_param_alici_mi(p: &değişken Ayr, al: tam32) -> mantıksal {
     eğer (p.oz_akt < 0) veya (p.om_eski == 1) { ver yanlış; }
     değişken t: metin = tam_soy(tam_ifade(p, al));
     eğer metin_baslar(t, "%") == yanlış { ver yanlış; }
+    eğer metin_esit(t, "%kendin") ve (kendin_mi(p, al) == yanlış) { ver doğru; }   // [D-1413] `k = kendin; ver k.ad(x);`
     ver ay_metin_listede(ozellik_parametreleri(p, p.oz_akt), metin_kes(t, 1, metin_uzunluk(t) - 1));
 }
 // Çağrılan bilinen bir işlev ya da metot, tip parametrelerinin sınırı yok, alıcısı çevirici işlev değeri taşımıyor.
