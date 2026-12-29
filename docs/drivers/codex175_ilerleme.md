@@ -8,3 +8,5 @@ Geri alma deneyi aynı derleme ve sayaçla `--taban 5bcf08890` üzerinden eski m
 
 - 18.32 · 5 ve 8 · 2 modül geçti. Eski sürümde birlestir_liste, kucukharf ve buyukharf kırmızı.
   On bir taramada bayt dizisi denemesi daha fazla iş yaptı, geri alındı. Kayıt denetimi 981 kapı ile geçti.
+- 18.33 · 6 · 3 modül geçti. Eski json_yaz, ja_metin, ja_sayi kırmızı. İç içe yazmada N/4N işi
+  115976/1583930 → 19562/77315. Kırpık UTF-8, taşma, sonsuz ve NaN dahil çıktı izi aynı.
