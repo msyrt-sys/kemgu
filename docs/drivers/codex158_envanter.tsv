@@ -224,6 +224,14 @@ tests/drivers/gunluk127/onarim.py	95	test/kullanici/masaustu.kem	hazırlanmış	
 tests/drivers/gunluk127/onarim.py	96	test/kullanici/masaustu.kem	hazırlanmış	sutun-x	sutun-x+1	1	calistir_gunluk_konak127	tam	evet	-
 tests/drivers/gunluk127/onarim.py	97	test/kullanici/masaustu.kem	hazırlanmış	pid== -2	pid== -1	1	calistir_gunluk_konak127	tam	evet	-
 tests/drivers/gunluk127/onarim.py	98	test/kullanici/masaustu.kem	hazırlanmış	eylem==MENU_KAPAT	eylem!=MENU_KAPAT	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/hiz176/kapi.py	40	?	aday	dene(w, 'yuzey', s.replace('genel ', '')+oku(DIZIN/'yuzey.kem.in')+test[test.index('yapı Bellek'):])	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz176/kapi.py	47	?	aday	tcp = tcp.replace('genel ', '').replace('%kap', '%say(kap)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz176/kapi.py	53	?	aday	http = http.replace(yer, 'güvensiz { tasinan=tasinan+u.satir_boy; } '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz176/kapi.py	67	?	aday	'''+pompa[i:j].replace('&değişken b,', 'b,')+'ver bit;\\n}\\n'	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz176/masa176.py	27	?	aday	s = s.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz176/masa176.py	32	?	aday	degis(yer, 'güvensiz { '+ad+'='+ad+'+1; }\\n    '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz176/masa176.py	35	?	aday	degis('değişken saat: tam64=masa_saat(is,erisim.saat_farki,olcum.saat_dakika);',	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz176/masa176.py	37	?	aday	degis('eğer sis_tik()>=sonraki {', 'eğer yanlış {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/kilavuz137/belge.py	186	belgeler/kullanici/ilk_gun.md	-	Alt+F1	Alt+F13	2	kilavuz137_belge	tam	hayır	-
 tests/drivers/kilavuz137/belge.py	187	belgeler/kullanici/ilk_gun.md	-	**Düzenle**	**Yazı masası**	3	kilavuz137_belge	tam	hayır	-
 tests/drivers/kilavuz137/belge.py	188	belgeler/kullanici/ilk_gun.md	-	“Kaydedildi”	“Kayıt tamam”	2	kilavuz137_belge	tam	hayır	-
