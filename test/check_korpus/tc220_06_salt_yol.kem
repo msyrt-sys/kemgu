@@ -1,0 +1,9 @@
+// [D-1443] Her adımı `&değişken` olan yol, kopya ve ham işaretçi yazılabilir.
+yapı S { a: tam32; b: Dizi<tam32>; }
+yapı H { p: *S; }
+işlev a(r: &değişken S) { (*r).a = 9; (*r).b[0] = 3; dizi_ekle((*r).b, 30); }
+işlev b(r: &değişken Dizi<tam32>) { (*r)[0] = 2; dizi_ekle(*r, 40); }
+işlev c(r: &değişken &değişken S) { (**r).a = 42; }
+işlev d(r: &S) -> tam32 { değişken k = *r; k.a = 40; ver k.a + (*r).a; }
+işlev e(h: &H) { güvensiz { (*h.p).a = 42; } }
+işlev main() -> tam32 { ver 0; }

@@ -1,0 +1,13 @@
+// [D-1444] Yazan yerleşikler `*r` ve `&d` üzerinden de sorulur (T022).
+yapı S { a: tam32; b: Dizi<tam32>; }
+işlev a(r: &Dizi<tam32>) { dizi_ekle(*r, 9); }
+işlev b(r: &Dizi<tam32>) { dizi_yaz(*r, 0, 9); }
+işlev c(r: &Dizi<tam32>) { dizi_kapasite_ayarla(*r, 9); }
+işlev d(d: Dizi<tam32>) { dizi_ekle(&d, 9); }
+işlev e(d: Dizi<tam32>) { dizi_yaz(&d, 0, 9); }
+işlev f(d: Dizi<tam32>) { dizi_kapasite_ayarla(&d, 9); }
+işlev g(s: S) { dizi_ekle(&s.b, 9); }
+işlev h(r: &S) { dizi_ekle((*r).b, 9); }
+işlev i<T>(r: &Dizi<T>, x: T) { dizi_ekle(&*r, x); }
+işlev j(d: Dizi<tam32>, v: vektör<tam32, 4>) { vektor_sakla(&d, 0, v); }
+işlev main() -> tam32 { ver 0; }

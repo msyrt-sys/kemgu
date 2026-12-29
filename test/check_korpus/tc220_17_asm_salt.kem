@@ -1,0 +1,5 @@
+// [D-1443] `satıriçi_asm` çıktısı da yazmadır: `&S` üzerinden T022, `&değişken S` üzerinden geçerli. Konak arm64 değilse AS001 eklenir.
+yapı S { a: tam64; }
+işlev f(r: &S) { güvensiz { satıriçi_asm { mimari: arm64 şablon: "mov $0, #1" çıktı("=r", &r.a) } } }
+işlev g(r: &değişken S) { güvensiz { satıriçi_asm { mimari: arm64 şablon: "mov $0, #1" çıktı("=r", &r.a) } } }
+işlev main() -> tam32 { ver 0; }

@@ -1,0 +1,9 @@
+// [D-1446] `eşleş r { x => .. }`de `x` de başvurudur; `r: &S` ise `x` üzerinden yazılmaz (T022).
+yapı S { a: tam32; }
+yapı T { s: &S; }
+uygula S { işlev yaz(&değişken kendin, x: tam32) { kendin.a = x; } }
+işlev a(r: &S) { eşleş r { x => { x.a = 3; } } }
+işlev b(r: &Dizi<tam32>) { eşleş r { x => { x[0] = 3; dizi_ekle(x, 1); } } }
+işlev c(r: &S) { eşleş r { x => { x.yaz(3); } } }
+işlev d(t: T) { eşleş t.s { x => { x.a = 3; } } }
+işlev main() -> tam32 { ver 0; }
