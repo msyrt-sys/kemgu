@@ -15,10 +15,10 @@ H1.7	Altın metin çıktıları	Tanı ve dökümlerde fark yok	calistir_altin_ci
 H1.8	Altın program sonuçları	IR yapısı ve çalışma sonuçları korunur	calistir_altin_sonuc	otomatik	test/altin/sonuc*	D-1018
 H1.9	C mirası	Donmuş hükümler korunur	calistir_c_mirasi	otomatik	tools/altin/*	D-1018
 H1.10	Bozuk programlar	Donmuş kümenin tamamında açıklanmamış sapma yok	calistir_bozma_taramasi	otomatik	test/altin/bozma* tools/derleme/bozma_taramasi.py	D-1018
-H1.11	C arşivi	c-kahin-son etiketi korunur	-	otomatik	-	D-1018
+H1.11	C arşivi	c-kahin-son etiketi korunur	c-kahin-son	dış	-	D-1018
 H1.12	Kabuk süresi	≤ 2 × C-son	calistir_derleme_olcum	otomatik	test/olcum/* selfhost/* runtime/*	-
 H1.13	Kabuk tepe belleği	≤ 160 MB	calistir_derleme_olcum	otomatik	test/olcum/*	-
-H1.14	Tohumdan CI	Windows ve Linux yeşil	-	otomatik	-	-
+H1.14	Tohumdan CI	Windows ve Linux yeşil	CI	dış	.github/workflows/* tohum/* selfhost/* runtime/* Makefile	-
 H2.1	Dil tanımı	Her kuralın olumlu ve olumsuz örneği geçer	calistir_dil_tanimi	otomatik	tests/drivers/mk/81-dil.mk	D-1032…1044
 H2.2	Anahtar sözcük dizini	= 41	calistir_anahtar_kelime_kapisi	otomatik	test/anahtar_kelime_kapisi.sh tools/belge/dil_uret.py	-
 H2.3	Kaynak uyumu ve açık dil kararları	1.x sözü kesinleşir, kapsam dışı kararlar ayrılır	calistir_dil_tanimi	otomatik	belgeler/dil/* belgeler/surum/1.0.md test/garanti/* test/inceleme/* test/dilkural129/* tools/derleme/garanti.py tools/derleme/inceleme.py tools/belge/* tools/kabul/dil_kaniti.py tests/kabul156/* LOOP.md	-
@@ -40,7 +40,7 @@ H5.7	G6 I219	DHCP adresi alınır	g6_kapi	fiziksel	tools/g6/* drivers/ag/*	-
 H5.8	G6 ağ hizmetleri	TCP, SSH sunucusu ve Spark ile Gizli Hat çalışır	g6_kapi	fiziksel	tools/g6/* drivers/ag/* test/kullanici/*	-
 H5.9	G6 fiziksel giriş	Türkçe USB klavye ve fare çalışır	g6_kapi	fiziksel	tools/g6/* drivers/usb/*	-
 H5.10	G6 dayanıklılığı	24 saat ağ ve periyodik yük, çökme yok, bellek sınırlı	dayanim	fiziksel	tools/g6/* test/ornekler/kem_*	-
-H5.11	Açılışın otomatik denetimi	Her main birleşmesinde G6 kapısı	-	otomatik	-	-
+H5.11	Açılışın otomatik denetimi	Her main birleşmesinde G6 kapısı	main-otomatik-G6	dış	tools/g6/*	-
 H6.1	G6 GOP ekranı	Hazır satırı ve bölge karmaları kâhinle eşleşir	masaustu_denetle	fiziksel	tools/g6/* test/kullanici/*	-
 H6.2	G6 pencere yönetimi	Fare ve kısayollarla aç, kapat, taşı, döşe, odakla	g6_kapi	fiziksel	tools/g6/* test/kullanici/* drivers/usb/*	-
 H6.3	Uygulama listesi	1.0 kümesi onaylanır	-	kullanıcı kararı	-	-
@@ -51,7 +51,7 @@ H7.2	Fiziksel ARM64 açılışı	En az bir kartta kabuk hazır	smp_queue_arm	fiz
 H7.3	Aynı kartta kuyruk	Bariyerli ürün yeşil, bariyersiz sabotaj kırmızı	smp_queue_arm	fiziksel	test/*smp_queue* tests/qemu/*kuyruk*	-
 H8.1	Tohumdan kurulum	Temiz kopyada ilk program ve dil sunucusu	calistir_kurulum	otomatik	tools/kapi/kurulum.py	-
 H8.2	Önyükleme kılavuzu	QEMU üzerinde ARM64, USB ve PXE adımları	calistir_kurulum_qemu	otomatik	tests/qemu/kurulum77.py	-
-H8.3	G6 kurulum kılavuzu	Fiziksel PXE ve USB adımları güncel	-	fiziksel	belgeler/G6*	-
+H8.3	G6 kurulum kılavuzu	Fiziksel PXE ve USB adımları güncel	PXE+USB	fiziksel	belgeler/G6* belgeler/kurulum/* tools/g6/*	-
 H8.4	Dil kitabı	Örnek çıktıları ve retler doğrulanır	calistir_kitap	otomatik	tools/belge/ornek*	-
 H8.5	Kullanıcı kılavuzu	Komut ve çıktılar eşleşir	calistir_kilavuz	otomatik	tests/qemu/kilavuz_oturum.py	-
 H8.6	Belge bağlantıları	Yerel yollar, çapalar ve komutlar geçerli	calistir_belge_baglari	otomatik	belgeler/*	-

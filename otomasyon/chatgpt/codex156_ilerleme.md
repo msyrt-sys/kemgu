@@ -21,3 +21,8 @@ ile önce hedefler okunur. Yasak hedefi çağıracak test_secili yürütülmez.
   yakalandı. İlk çıktı çiti bozumu önce cümle karmasında yakalandı,
   ardından olumlu blok tek başına çıkarılıp örnek denetimi doğrulandı.
   Açık görevler Sırada dışında da bulunuyor. Seçim test_tumu.
+- [x] 4 · 07.53–07.55. 11/11 test. Eksik CI işi, farklı commit,
+  çift kimlik, taşınmış etiket, atlanan birleşme ve tek açılış
+  reddedildi. Dış kayıt eklenmedi. Seçim test_tumu. İkinci derleme
+  koşusunda da C sınırları 4/4, önceki iş birimi 4,167 ve 2,222 ile
+  kırmızı. Tohum karması sabit kontrol kaydıyla farklı.

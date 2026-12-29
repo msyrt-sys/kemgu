@@ -64,3 +64,24 @@ olmadan eski kanıtın güncelliği doğrulanamaz.
 Rapor çıkış kodu okumanın başarılı olduğunu bildirir. Kabul için bütün
 satırlar karşılanmalıdır. Tabloyu ve sabotajları denetlemek için
 `make -j2 -f tests/drivers/Makefile.drivers calistir_kabul155` çalıştır.
+
+## Dış kanıtlar
+
+[dis.tsv](dis.tsv) makine kayıtlarının aktarım yeridir. Başlığı koru.
+Sütunlar ölçüt, ISO tarihi, 40 haneli commit, kanal, kaynak ve sonuç
+(`geçti` veya `kaldı`). Ölçüt içinde tarih sırasını koru. Kaynaklar
+ağdan sorgulanmaz. Aynı commit ve kanal çifti tekil olmalıdır.
+
+| Madde | Kanal | Kaynak ve kontrol |
+|---|---|---|
+| H1.11 | etiket | Yayın kaydındaki c-kahin-son adı ve hedef commit, yerel etiket ve arşiv tabanıyla eşleşir. |
+| H1.14 | windows-tohum, linux-tohum | En son commit için iki ayrı sayısal koşu/iş kimliği gerekir. |
+| H1.6 | G6-tam | Takımın commit’iyle eşleşen tam fiziksel kabul günlüğünün dosya:satır konumu. |
+| H5.11 | main-otomatik-G6 | D-984 onay birleşmesi c7003b90 sonrasından yerel origin/main ucuna kadar ilk ebeveyn üzerindeki her birleşmenin otomatik G6 sonucuna ait ayrı dosya:satır konumu, eskiden yeniye. |
+
+H8.3 için [fiziksel.tsv](fiziksel.tsv) içinde kaynak alanı dosya:satır,
+ölçüm alanı `PXE=KABUK_HAZIR USB=KABUK_HAZIR` olmalıdır. İki yöntemi
+aynı imajla, aynı kılavuzu izleyerek doğrulayan operatör aktarır.
+Dış belgelerin içeriği operatörün sorumluluğundadır. Eksik kayıt
+ölçülmüyor, geçersiz biçim okuma hatası, eksik çift veya başarısız
+sonuç açık kalır. Yerel geçmiş yayın sunucusunun güncelliğini doğrulamaz.

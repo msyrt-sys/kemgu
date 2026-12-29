@@ -22,6 +22,7 @@ from make_tarifleri import tarifleri_oku
 sys.path.insert(0, str(KOK / "test/olcum"))
 import c_son
 import dil_kaniti
+import dis_kayit as dis
 
 DIZIN = KOK / "tools/kabul"
 BELGE = KOK / "belgeler/KEMGU_1.0_Hedefi.md"
@@ -46,7 +47,7 @@ def olcutler(yol):
     for m in tablo(yol, "id iddia esik kapi tur yuzey karar"):
         ad, tur = m["id"], m["tur"]
         if (not re.fullmatch(r"H[0-8]\.[1-9]\d*", ad) or ad in liste
-                or tur not in {"belge", "otomatik", "fiziksel", "kullanıcı kararı"}
+                or tur not in {"dış", "belge", "otomatik", "fiziksel", "kullanıcı kararı"}
                 or (tur == "kullanıcı kararı" and m["kapi"] != "-")
                 or (tur == "otomatik" and not re.fullmatch(r"-|calistir_\w+", m["kapi"]))):
             raise ValueError(f"Ölçüt tanımı geçersiz {ad}")
@@ -124,13 +125,25 @@ class Yuzey:
 def degerlendir(m, tarifler, kayit, izler, yuzey, dil=None):
     ad, tur, kapi = m["id"], m["tur"], m["kapi"]
     fizik = tur == "fiziksel"
-    k = izler.get(ad) if fizik else kayit.get(kapi)
+    k = izler.get(ad) if fizik or tur == "dış" else kayit.get(kapi)
 
     def sonuc(durum, neden):
         return dict(m, durum=durum, neden=neden, takimda=tarifler.get(kapi),
                     tarih=k.tarih if k else "", commit=k.commit if k else "",
                     kaynak=k.kaynak if k else "", olcum=k.gunluk.strip() if k else "")
 
+    if ad in dis.BEKLENEN and not k:
+        return sonuc("ölçülmüyor", dis.BEKLENEN[ad])
+    if tur == "dış":
+        if k.kod:
+            return sonuc("açık", k.gunluk)
+        # Arşiv hedefi sabittir. Sonraki derleyici değişiklikleri etiketi eskitmez.
+        if ad != "H1.11" and (neden := yuzey.bayat(m, k.commit)):
+            return sonuc("bayat", neden)
+        return sonuc("karşılandı", k.gunluk)
+    if ad == "H8.3" and (not re.fullmatch(r"\S+:[1-9]\d*", k.kaynak)
+                         or k.gunluk != "PXE=KABUK_HAZIR USB=KABUK_HAZIR"):
+        return sonuc("açık", "fiziksel günlük satırı veya iki açılış eksik")
     if ad == "H4.4":
         uygun = dil_kaniti.hiz((KOK / "CLAUDE.md").read_text(encoding="utf-8"))
         satir = sonuc("karşılandı" if uygun else "açık", "Hız maddesi D-780 ile " + ("uyumlu" if uygun else "uyuşmuyor"))
@@ -183,6 +196,7 @@ def rapor(dosya=None, kayitli=False):
     liste = olcutler(DIZIN / "olcut.tsv")
     tarifler = kapilar()
     izler = fiziksel(DIZIN / "fiziksel.tsv", liste)
+    izler.update(dis.kayitlar(tablo(DIZIN / "dis.tsv", "id tarih commit kanal kaynak sonuc")))
     if dosya is None:
         yerel = KOK / "build/zaman.tsv"
         dosya = yerel if not kayitli and yerel.is_file() else DIZIN / "takim.txt"

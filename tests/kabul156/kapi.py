@@ -1,5 +1,8 @@
 """Kabul raporunun kaynak ve günlük bozma sınamaları."""
 from copy import deepcopy
+from dataclasses import replace
+from datetime import date
+from unittest.mock import Mock, patch
 import json
 from pathlib import Path
 import sys
@@ -8,7 +11,7 @@ import unittest
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "tools/kabul"))
 import durum
-from durum import c_son, dil_kaniti as dil
+from durum import c_son, dis, dil_kaniti as dil
 
 
 def ornek_c(t=c_son.TABAN):
@@ -100,6 +103,61 @@ class Dil(unittest.TestCase):
         self.assertTrue(dil.hiz(kaynak))
         for once in ("D-780", "varsayılan açık", "arka plan GC'si", "--tahliye-yok"):
             self.assertFalse(dil.hiz(kaynak.replace(once, "XXX")))
+
+
+class Dis(unittest.TestCase):
+    def setUp(self):
+        self.w = dict(id="H1.14", tarih=str(date.today()), commit="a"*40,
+                      kanal="windows-tohum", kaynak="123/1", sonuc="geçti")
+        self.l = dict(self.w, kanal="linux-tohum", kaynak="123/2")
+
+    def test_iki_ci(self):
+        def kod(*satirlar):
+            return dis.kayitlar(satirlar)["H1.14"].kod
+        self.assertEqual(kod(self.w, self.l), 0)
+        self.assertEqual(kod(self.l), 1)
+        self.assertEqual(kod(self.w, dict(self.l, commit="b"*40)), 1)
+        self.assertEqual(kod(self.w, dict(self.l, sonuc="kaldı")), 1)
+        for bozuk in (self.w, dict(self.l, kaynak="123/1"), dict(self.l, kaynak="sözlü"),
+                      dict(self.l, kanal="linux"), dict(self.l, tarih="2999-01-01")):
+            with self.assertRaises(ValueError):
+                kod(self.w, bozuk)
+
+    def test_etiket(self):
+        etiket = dict(self.w, id="H1.11", kanal="etiket", kaynak="c-kahin-son",
+                      commit=c_son.TABAN["derleyici"])
+        with patch.object(dis, "git", return_value=etiket["commit"]):
+            self.assertEqual(dis.kayitlar([etiket])["H1.11"].kod, 0)
+            with self.assertRaises(ValueError):
+                dis.kayitlar([dict(etiket, kaynak="main")])
+        with patch.object(dis, "git", return_value="a"*40):
+            self.assertEqual(dis.kayitlar([etiket])["H1.11"].kod, 1)
+
+    def test_birlesme_araligi(self):
+        dizi = [dict(self.w, id="H5.11", kanal="main-otomatik-G6", commit=str(n)*40,
+                     kaynak=f"otomatik.log:{n}") for n in range(1, 4)]
+        gecmis = [s["commit"] for s in dizi[::-1]]
+        self.assertFalse(dis.birlesmeler(dizi, gecmis))
+        self.assertTrue(dis.birlesmeler(dizi[::2], gecmis))
+        self.assertTrue(dis.birlesmeler(dizi[:-1], gecmis))
+        self.assertTrue(dis.birlesmeler(dizi[1:], gecmis))
+        dizi[1]["sonuc"] = "kaldı"
+        self.assertTrue(dis.birlesmeler(dizi, gecmis))
+
+    def test_fiziksel(self):
+        liste = durum.olcutler(durum.DIZIN/"olcut.tsv")
+        yuzey = Mock()
+        yuzey.bayat.return_value = ""
+        def dene(k):
+            return durum.degerlendir(liste["H8.3"], {}, {}, {"H8.3": k}, yuzey)["durum"]
+        iz = durum.Kanit(self.w["tarih"], self.w["commit"], "donanim.log:5",
+                         "PXE=KABUK_HAZIR USB=KABUK_HAZIR", 0)
+        self.assertEqual(dene(iz), "karşılandı")
+        self.assertEqual(dene(replace(iz, kaynak="donanim.log")), "açık")
+        self.assertEqual(dene(replace(iz, gunluk="PXE=KABUK_HAZIR")), "açık")
+        for ad in dis.BEKLENEN:
+            s = durum.degerlendir(liste[ad], {}, {}, {}, yuzey)
+            self.assertEqual((s["durum"], s["neden"]), ("ölçülmüyor", dis.BEKLENEN[ad]))
 
 
 if __name__ == "__main__":
