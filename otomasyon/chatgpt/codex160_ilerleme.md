@@ -19,3 +19,8 @@ Tam takıma düşen seçimlerde yalnız bölüm kapılarını koştum.
    sırası korunduğunda 11/11 geçti. Doğrudan ve dolaylı tüketici,
    disktekinden farklı metin, tek kayıt, 0 kapatma ve 0 yeniden açma,
    zorla durdurma sonrası yeni süreçte 30 açma doğrulandı. Seçim tam takım.
+4. 09.21 · `python3 -B tools/surum/vsix.py editor/kemgu.vsix` ile iki
+   üretim aynı (22.314 bayt). `make -j1 -f Makefile -f tests/drivers/mk/153-editor.mk calistir_editor153`
+   geçti. Depodaki VSIX geçici kurulumda açıldı. Gerçek sunucu ile 10
+   değişiklikte kayıt öncesi ve sonrası iki URI ayrı ayrı doğrulandı.
+   Kılavuzdaki iki komut ve üç LSP oturumu geçti. Seçim tam takım.

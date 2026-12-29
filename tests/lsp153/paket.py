@@ -17,10 +17,14 @@ from duzenleyici import dene, uzanti
 from vsix import UZANTI, vsix
 
 
+VSIX = KOK / "editor/kemgu.vsix"
+
+
 class Paket(unittest.TestCase):
     def test_ayni(self):
         ilk = vsix()
         self.assertEqual(ilk, vsix())
+        self.assertEqual(ilk, VSIX.read_bytes(), "python3 tools/surum/vsix.py editor/kemgu.vsix")
         uzanti(io.BytesIO(ilk))
         with ZipFile(io.BytesIO(ilk)) as z:
             for ad in z.namelist():
@@ -45,7 +49,7 @@ class Paket(unittest.TestCase):
             shutil.copy(KOK / "build/kemgu", kok / "bin/kemgu")
             shutil.copy(KOK / "build/kdl_runtime.o", kok / "runtime")
             shutil.copy(KOK / "belgeler/Duzenleyici.md", kok / "belgeler")
-            (kok / "editor/kemgu.vsix").write_bytes(vsix())
+            shutil.copyfile(VSIX, kok / "editor/kemgu.vsix")
             ilk = re.search(rb"^```kemgu\n(.*?)^```$", (KOK / "README.md").read_bytes(), re.M | re.S)
             (ev / "ilk.kem").write_bytes(ilk[1])
             ortam = dict(os.environ, HOME=td, TMPDIR=td)

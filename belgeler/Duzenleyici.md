@@ -29,13 +29,21 @@ ikinci komut 42 yazmalı.
 
 Güvenilmeyen çalışma alanında istemci başlamaz. Sunucu beklenmedik biçimde
 kapanırsa uzantı oturum başına iki kez yeniden dener. Başlatılamazsa yolu
-ve çalıştırma iznini denetle. Komşu modülü düzenlediğinde dil sunucusu,
-onu doğrudan veya dolaylı olarak kullanan açık belgelerin tanılarını
-yeniler. Kaydetmeden önce açık metni, dosyayı kapatınca diskteki sürümü
-kullanır. Mevcut VS Code uzantısında bu tanıları Sorunlar panelinde
-görmek için komşuyu kaydet. Kapalı bir dosyanın değiştiğini veya
-silindiğini sunucunun öğrenmesi için düzenleyicinin bildirim göndermesi
-gerekir.
+ve çalıştırma iznini denetle.
+
+Komşu modülde bir işlevin adını değiştir. Modülü doğrudan veya dolaylı
+kullanan açık dosyaların tanıları **kaydetmeden** Sorunlar panelinde
+güncellenir. Adı geri alınca bu hatalar temizlenir. Sunucu açık metni
+kullanır. Modülü kapatınca diskteki sürüme döner. Kaydederken uzantı diğer
+dosyaları açık tutar. Sunucu kaydetme bildirimini destekliyorsa yalnız
+kaydedilen dosyayı bildirir ve sunucu isterse metni de gönderir.
+
+Uzantı eski sürüme, kapalı dosyaya veya tanımadığı bir adrese gelen
+tanıyı göstermez. VS Code silme olayı bildirirse açık dosyanın tanılarını
+kaldırır. Dosyayı yeniden kaydeder veya açarsan izlemeye devam eder.
+Dışarıdan değiştirilen kapalı dosyaları izlemez. Yalnız artımlı değişiklik
+desteği bildiren eski sunucularda düzenlemeye devam edebilirsin. Sunucu
+komşu tanılarını yayımlamıyorsa tüketici dosyayı yeniden açarak denetle.
 
 ## Başka düzenleyiciler
 
