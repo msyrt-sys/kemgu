@@ -31,6 +31,7 @@ PY
   [ $? -eq 0 ] || exit 1
   # Kartın yanında kitapta kullanılan günlük programların modüllerini de çöz.
   # ASan ve çıktı karşılaştırması ayrı calistir_gunluk122 hedefinde kalır.
+  python3 -B -X utf8 tests/orta145/kapi.py --denetle || exit 1
   gunluk=(test/ornekler/gunluk122/*/ana.kem)
   [ "${#gunluk[@]}" -eq 30 ] || { echo "HATA: 30 günlük örnek bekleniyor"; exit 1; }
   for kaynak in "${gunluk[@]}"; do

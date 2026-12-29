@@ -12,3 +12,11 @@ Kitap 06, 09, 16, 17 ve kılavuzla başladım. Kaynak aramasından önceki notla
 - [x] A · rota · 14 vaka · eşit yolların toplamını bozunca #1 kırmızı, geri alındı · 0 tanı · 03:34:45
 - [x] A · duzen · 14 vaka · geri → ileri, #0 kırmızı, geri alındı · 2 tanı C145-009 · 03:36:18
 - [x] A · ders · 13 vaka · kapasite eşitliğini reddedince #0 kırmızı, geri alındı · 4 tanı C145-010 · 03:37:53
+
+## A · Toplu doğrulama
+
+Sekiz ayrı program commit'i, 116 vaka, sekiz derlenen bozma ve her geri yükleme sonrası yeni dizinde yeşil sonuç. İlk ortak kapı 12,287 sn. Derleme öncesi MemAvailable en az 10 GiB, uygulamalar ve kapılar systemd kullanıcı kapsamı içinde MemoryMax=2G. Dalga 1'in çift derleyici tarifi yerine depodaki güncel dogrula.sh ile aynı --check ve --llvm zinciri ve bağımsız Python kullanıldı. Köprü kartı ve 322 testi geçti, 324 CHATGPT_DOGRULA OK satırı (kart ve ek biçim testi dahil), atlama yok.
+
+Seçicinin 6774e379 tabanlı önizlemesi ilerleme notunun *.md kuralı nedeniyle calistir_bm_x86_belge15 seçti. Hedef x86 QEMU süreç betiğine gidiyor. Görevin QEMU yasağı ve son paralel ek uyarınca A, B ve C için test_secili yerine doğrudan ilgili kapılar kullanıldı. Takım, ağ, fetch, push ve PR yok.
+
+Kayıt denetimi 949 kapı, 94 gerekçeli istisna. İlk üretim kontrolü iç içe glob nedeniyle 30 kaynağı kapsamsız saydı. Gerçekte denetlenen dizinler tek tek belirtildi. İkinci denetimde yalnız yüzey haritası bayattı. Yenileme son commit'e bırakıldı.

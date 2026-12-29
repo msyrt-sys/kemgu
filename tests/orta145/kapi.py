@@ -11,7 +11,18 @@ import time
 
 KOK = Path.cwd()
 ORNEK = KOK / "ornekler/orta145"
-ADLAR = "tablo markdown satranc defter yorum rota duzen ders".split()
+# Harita üreticisi yalnız sabit dizinli Path.glob çağrılarını izler.
+MODULLER = {
+    "tablo": list(Path("ornekler/orta145/tablo").glob("*.kem")),
+    "markdown": list(Path("ornekler/orta145/markdown").glob("*.kem")),
+    "satranc": list(Path("ornekler/orta145/satranc").glob("*.kem")),
+    "defter": list(Path("ornekler/orta145/defter").glob("*.kem")),
+    "yorum": list(Path("ornekler/orta145/yorum").glob("*.kem")),
+    "rota": list(Path("ornekler/orta145/rota").glob("*.kem")),
+    "duzen": list(Path("ornekler/orta145/duzen").glob("*.kem")),
+    "ders": list(Path("ornekler/orta145/ders").glob("*.kem")),
+}
+ORTAK = list(Path("ornekler/orta145").glob("*.kem"))
 DERLEYICI = KOK / ("build/kemgu.exe" if os.name == "nt" else "build/kemgu")
 BAS = time.monotonic()
 
@@ -60,8 +71,8 @@ def derle(ad, tmp, olc):
 
 def dene(ad, tmp, olc):
     modul = importlib.import_module(ad)
-    ozel = list((ORNEK / ad).glob("*.kem"))
-    satir = sum(len(f.read_bytes().splitlines()) for f in [*ozel, *ORNEK.glob("*.kem")])
+    ozel = MODULLER[ad]
+    satir = sum(len(f.read_bytes().splitlines()) for f in [*ozel, *ORTAK])
     if len(ozel) < 3 or not 600 <= satir <= 1500:
         raise SystemExit(f"{ad} {satir} satır, {len(ozel)} özel modül")
     ikili, derleme = derle(ad, tmp, olc)
@@ -103,10 +114,22 @@ def dene(ad, tmp, olc):
 if __name__ == "__main__":
     sec = argparse.ArgumentParser(description=__doc__)
     sec.add_argument("--olc", action="store_true")
-    sec.add_argument("ad", nargs="*", choices=None)
+    sec.add_argument("--denetle", action="store_true")
+    sec.add_argument("ad", nargs="*")
     args = sec.parse_args()
-    for ad in args.ad or ADLAR:
-        if ad not in ADLAR:
+    # Dil kartı kapısında yalnız yükleme ve tip denetimi. Kökün yüzey
+    # haritası da bu gerçek giriş kümesinden modül ithalatlarını izler.
+    girisler = sorted(Path("ornekler/orta145").glob("*/ana.kem"))
+    if sorted(p.parent.name for p in girisler) != sorted(MODULLER):
+        raise SystemExit("ORTA145 sekiz giriş dosyası bekleniyor")
+    if args.denetle:
+        for kaynak in girisler:
+            bellek()
+            kos([DERLEYICI, "--check", kaynak], KOK)
+        print("ORTA145 8 programın tip denetimi geçti")
+        sys.exit(0)
+    for ad in args.ad or MODULLER:
+        if ad not in MODULLER:
             sec.error(ad)
         with tempfile.TemporaryDirectory(prefix="orta145-", dir=KOK / "build") as dizin:
             dene(ad, Path(dizin), args.olc)

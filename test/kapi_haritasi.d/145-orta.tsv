@@ -1,0 +1,5 @@
+ornekler/orta145/*	calistir_surucu_konak
+tests/orta145/*	calistir_surucu_konak
++tests/drivers/mk/145-orta.mk	calistir_surucu_konak
+docs/drivers/codex145*	calistir_belge_baglari
+otomasyon/chatgpt/codex145*	calistir_belge_baglari
