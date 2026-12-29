@@ -32,3 +32,20 @@ indeks 1,23×, son_indeks 1,85×, bul_tum 1,27×, degistir_ilk 2,88×,
 kod_noktalari 1,82×, tekrarla 1,54×. Üçlü biriktirme (0,86×)
 ve JSON işaret biti çevirme (13 süreçte 0,57×) geri alındı. Tek
 tahsis mevcut metin yerleşikleriyle bütün boylarda garanti edilemiyor.
+
+## 4. Matris ve karşılaştırma
+
+02.11 · Genel vektör yükü metin ve karakter için V001 verdiğinden
+16 öğelik genel karşılaştırma döngüleri kullanıldı. 8 KiB'de eşitlik
+yaklaşık 5×, sıralama 18,7×. 45×45 transpoz 1,39×. Dizi ve sayı
+grupları ayrı ayrı 100000 tur ve 1 MiB geçti, dört panikte SIGABRT
+ve iki çıktı aynı. İlk eşlik makrosu rastgele çarpanı iki kez
+üretti. Çarpanı çağrı önüne alınca iki kola aynı girdi gitti.
+hiz175, hiz180, stdlib_check ve stdlib_ithal geçti. Seçici test_tumu.
+hiz172 birlestir ve tarama sürelerinde kırmızı. Bu iki şablon
+değişen kitaplıkları kullanmıyor. Kapanışta yeniden ölçülecek.
+
+Ek deneylerde öbekte kökü elde tutma 1,60×, dar aralıkta en sık
+öğeyi sayma qsort kullanan eski C karşısında değil, eski kitaplığa
+göre 47× kazandırdı. Sıralı birleştirmede iki adayı birlikte alma
+0,83×, tek ekleme noktasına indirme 0,75× verdi. İkisi geri alındı.

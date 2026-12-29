@@ -94,6 +94,18 @@ genel işlev dizi_karsilastir<T>(a: Dizi<T>, b: Dizi<T>) -> tam32 {
     değişken na: tam32 = dizi_uzunluk(a);
     değişken nb: tam32 = dizi_uzunluk(b);
     değişken i: tam32 = 0;
+    değişken ortak = na;
+    eğer nb < ortak { ortak = nb; }
+    değişken tara = doğru;
+    iken tara ve i <= ortak - 16 {
+        değişken j = i;
+        değişken son = i + 16;
+        iken j < son {
+            eğer değil (a[j] == b[j]) { tara = yanlış; }
+            j = j + 1;
+        }
+        eğer tara { i = son; }
+    }
     iken i < na {
         eğer i >= nb { ver 1; }   // a daha uzun, ortak prefix eşit -> a büyük
         değişken c: tam32 = karsilastir(a[i], b[i]);
@@ -109,6 +121,26 @@ genel işlev dizi_esit_mi<T>(a: Dizi<T>, b: Dizi<T>) -> mantıksal {
     değişken n: tam32 = dizi_uzunluk(a);
     eğer n != dizi_uzunluk(b) { ver yanlış; }
     değişken i: tam32 = 0;
+    // On altı 16'lık bloğun indirgemesini birleştir.
+    iken i <= n - 256 {
+        değişken son = i + 256;
+        değişken eşit = doğru;
+        iken i < son {
+            eğer değil (a[i] == b[i]) { eşit = yanlış; }
+            i = i + 1;
+        }
+        eğer değil eşit { ver yanlış; }
+    }
+    // T metin veya karakter de olabilir. Blokta aynı genel eşitliği kullan.
+    iken i <= n - 16 {
+        değişken son = i + 16;
+        değişken eşit = doğru;
+        iken i < son {
+            eğer değil (a[i] == b[i]) { eşit = yanlış; }
+            i = i + 1;
+        }
+        eğer değil eşit { ver yanlış; }
+    }
     iken i < n {
         eğer değil (a[i] == b[i]) { ver yanlış; }
         i = i + 1;

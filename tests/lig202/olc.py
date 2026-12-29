@@ -21,6 +21,14 @@ dosya.satir_oku dosya.oku_satirlar dosya.uzanti sirali.birlestir_sirali
 istatistik.ist_en_sik obek.obek_kur json.yaz""".split()
 
 
+lig.IS['matris.kare_transpoze'] = (
+    'ver mat_transpoze(x,n,n);',
+    'if(n<0||(long)n*n!=x->n)abort();D *d=dizi(b,x->n);'
+    'for(int j=0;j<n;j++)for(int i=0;i<n;i++)d->v[j*n+i]=x->v[i*n+j];DON(d);',
+    'd','kare')
+ISLER.append('matris.kare_transpoze')
+
+
 def karsilik(ad, c):
     k, _, tur, g = lig.IS[ad]
     lig.IS[ad] = k, c, tur, g
