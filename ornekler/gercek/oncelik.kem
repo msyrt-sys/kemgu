@@ -1,0 +1,62 @@
+// İkili min yığınında öncelikleri ekler ve sıfır komutunda en küçüğü çıkarır.
+// Girdi → pozitif öncelikler ve sıfır komutları
+// Örnek → 7,2,5,0,1,0,0 → 2 1 5
+kullan girdi::*;
+kullan oncelik_model::{hesapla};
+
+// Daraltmadan önce her öğenin sınırını denetle.
+işlev oku(s: metin) -> sonuç<metin, metin> {
+    değişken parçalar = böl(s, 44);
+    değişken adet = dizi_boyut(parçalar);
+    eğer adet < 1 veya adet > 150 {
+        ver hata("adet");
+    }
+    // Hata yerleri kullanıcı için birden başlar.
+    değişken sıra = 0;
+    değişken veriler: Dizi<tam32> = dizi_olustur(adet);
+    için parça: parçalar {
+        sıra = sıra + 1;
+        eşleş sayı(parça, 0, 9999) {
+            değer(n) => {
+                dizi_ekle(veriler, n);
+            }
+            hiç => {
+                ver hata(kat("sayı", yazı(sıra)));
+            }
+        }
+    }
+    ver hesapla(veriler);
+}
+
+işlev yardım() {
+    yazdir_metin("İkili min yığınında öncelikleri ekler ve sıfır komutunda en küçüğü çıkarır.");
+    yazdir_metin("Girdi → pozitif öncelikler ve sıfır komutları");
+    yazdir_metin("Örnek → oncelik '7,2,5,0,1,0,0'");
+    yazdir_metin("Çıktı → 2 1 5");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

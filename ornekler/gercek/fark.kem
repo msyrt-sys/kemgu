@@ -1,0 +1,103 @@
+// İki dizgi arasındaki ekleme, silme ve değiştirme uzaklığını tek satır bellekte hesaplar.
+// Girdi → virgülle ayrılan iki ASCII kelime
+// Örnek → kitten,sitting → 3
+kullan girdi::*;
+
+işlev ascii_mi(s: metin) -> mantıksal {
+    için b: metin_baytlari(s) {
+        eğer (b olarak tam32) < 0 {
+            ver yanlış;
+        }
+    }
+    ver doğru;
+}
+
+işlev küçük(a: tam32, b: tam32) -> tam32 {
+    eğer a < b {
+        ver a;
+    }
+    ver b;
+}
+
+işlev uzaklık(a: metin, b: metin) -> tam32 {
+    değişken n = metin_uzunluk(b);
+    değişken satır: Dizi<tam32> = dizi_olustur(n + 1);
+    iken dizi_boyut(satır) <= n {
+        dizi_ekle(satır, dizi_boyut(satır));
+    }
+    değişken i = 1;
+    iken i <= metin_uzunluk(a) {
+        // Üst hücreyi ezmeden önce çapraz için sakla.
+        değişken çapraz = satır[0];
+        dizi_yaz(satır, 0, i);
+        değişken j = 1;
+        iken j <= n {
+            değişken üst = satır[j];
+            değişken bedel = 0;
+            eğer metin_bayt(a, i - 1) != metin_bayt(b, j - 1) {
+                bedel = 1;
+            }
+            değişken kaydır = 1 + küçük(üst, satır[j - 1]);
+            dizi_yaz(satır, j, küçük(kaydır, çapraz + bedel));
+            çapraz = üst;
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    ver satır[n];
+}
+
+işlev hesapla(s: metin) -> sonuç<metin, metin> {
+    eğer değil ascii_mi(s) {
+        ver hata("ascii");
+    }
+    değişken d = böl(s, 44);
+    eğer dizi_boyut(d) != 2 {
+        ver hata("çift");
+    }
+    ver tamam(yazı(uzaklık(d[0], d[1])));
+}
+
+// Satır tabanlı çıktı için gömülü satır sonlarını reddet.
+işlev satır_oku(s: metin) -> sonuç<metin, metin> {
+    eğer metin_icerir(s, kod_metin(10)) {
+        ver hata("satır sonu");
+    }
+    eğer metin_icerir(s, kod_metin(13)) {
+        ver hata("satır başı");
+    }
+    ver hesapla(s);
+}
+
+işlev yardım() {
+    yazdir_metin("İki dizgi arasındaki ekleme, silme ve değiştirme uzaklığını tek satır bellekte hesaplar.");
+    yazdir_metin("Girdi → virgülle ayrılan iki ASCII kelime");
+    yazdir_metin("Örnek → fark 'kitten,sitting'");
+    yazdir_metin("Çıktı → tek satır");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş satır_oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

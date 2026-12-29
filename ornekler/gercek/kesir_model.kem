@@ -1,0 +1,47 @@
+kullan girdi::*;
+
+yapı Kesir {
+    pay: tam64;
+    payda: tam64;
+}
+
+işlev ebob(x: tam64, y: tam64) -> tam64 {
+    değişken a = x;
+    değişken b = y;
+    eğer a < 0 {
+        a = -a;
+    }
+    iken b != 0 {
+        değişken kalan = a % b;
+        a = b;
+        b = kalan;
+    }
+    ver a;
+}
+
+işlev sadeleştir(k: Kesir) -> Kesir {
+    değişken p = k.pay;
+    değişken q = k.payda;
+    eğer q < 0 {
+        p = -p;
+        q = -q;
+    }
+    değişken bölen = ebob(p, q);
+    ver Kesir { pay: p / bölen, payda: q / bölen };
+}
+
+işlev topla(a: Kesir, b: Kesir) -> Kesir {
+    değişken üst = a.pay * b.payda + b.pay * a.payda;
+    değişken alt = a.payda * b.payda;
+    ver sadeleştir(Kesir { pay: üst, payda: alt });
+}
+
+genel işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    eğer d[1] == 0 veya d[3] == 0 {
+        ver hata("payda");
+    }
+    değişken a = Kesir { pay: d[0] olarak tam64, payda: d[1] olarak tam64 };
+    değişken b = Kesir { pay: d[2] olarak tam64, payda: d[3] olarak tam64 };
+    değişken c = topla(a, b);
+    ver tamam(ekle(ekle(tam_metin(c.pay), "/"), tam_metin(c.payda)));
+}

@@ -1,0 +1,43 @@
+program	satır	sütun	ilk kaynak	ileti	neden	düzeltme	sınıf
+defter	-	-	-	--check ve --llvm geçti	-	-	kabul
+takvim	-	-	-	--check ve --llvm geçti	-	-	kabul
+matris	-	-	-	--check ve --llvm geçti	-	-	kabul
+cizge	-	-	-	--check ve --llvm geçti	-	-	kabul
+oncelik	-	-	-	--check ve --llvm geçti	-	-	kabul
+ifade	-	-	-	--check ve --llvm geçti	-	-	kabul
+sanal	-	-	-	--check ve --llvm geçti	-	-	kabul
+sirala	-	-	-	--check ve --llvm geçti	-	-	kabul
+kesir	-	-	-	--check ve --llvm geçti	-	-	kabul
+benzetim	-	-	-	--check ve --llvm geçti	-	-	kabul
+kutu	-	-	-	--check ve --llvm geçti	-	-	kabul
+tarife	-	-	-	--check ve --llvm geçti	-	-	kabul
+boru	-	-	-	--check ve --llvm geçti	-	-	kabul
+isbol	-	-	-	--check ve --llvm geçti	-	-	kabul
+rezervasyon	-	-	-	--check ve --llvm geçti	-	-	kabul
+sayac	-	-	-	--check ve --llvm geçti	-	-	kabul
+sarma	-	-	-	--check ve --llvm geçti	-	-	kabul
+buyuk	-	-	-	--check ve --llvm geçti	-	-	kabul
+sikistir	-	-	-	--check ve --llvm geçti	-	-	kabul
+donustur	-	-	-	--check ve --llvm geçti	-	-	kabul
+dosya	-	-	-	--check ve --llvm geçti	-	-	kabul
+depo	-	-	-	--check ve --llvm geçti	-	-	kabul
+oyun	-	-	-	--check ve --llvm geçti	-	-	kabul
+parantez	-	-	-	--check ve --llvm geçti	-	-	kabul
+paylas	-	-	-	--check ve --llvm geçti	-	-	kabul
+turnike	7	19	Yükle(tam32),;	hata[P352]: Varyantın adı eksik. Çeşidin gövdesine bir ad yazın.	Varyantın sonunda fazladan noktalı virgül	Noktalı virgülü kaldır → Yükle(tam32),	benim hatam
+turnike	8	10	Geç,;	hata[P352]: Varyantın adı eksik. Çeşidin gövdesine bir ad yazın.	Varyantın sonunda fazladan noktalı virgül	Noktalı virgülü kaldır → Geç,	benim hatam
+turnike	9	14	Sıfırla;	hata[P352]: Varyantın adı eksik. Çeşidin gövdesine bir ad yazın.	Varyantın sonunda fazladan noktalı virgül	Noktalı virgülü kaldır → Sıfırla	benim hatam
+fark	-	-	-	--check ve --llvm geçti	-	-	kabul
+esleme	-	-	-	--check ve --llvm geçti	-	-	kabul
+poligon	-	-	-	--check ve --llvm geçti	-	-	kabul
+aralik	-	-	-	--check ve --llvm geçti	-	-	kabul
+bozukluk	-	-	-	--check ve --llvm geçti	-	-	kabul
+ses	-	-	-	--check ve --llvm geçti	-	-	kabul
+oda	-	-	-	--check ve --llvm geçti	-	-	kabul
+denge	-	-	-	--check ve --llvm geçti	-	-	kabul
+yagmur	-	-	-	--check ve --llvm geçti	-	-	kabul
+rota	-	-	-	--check ve --llvm geçti	-	-	kabul
+agac	-	-	-	--check ve --llvm geçti	-	-	kabul
+halka	-	-	-	--check ve --llvm geçti	-	-	kabul
+asansor	-	-	-	--check ve --llvm geçti	-	-	kabul
+labirent	-	-	-	--check ve --llvm geçti	-	-	kabul

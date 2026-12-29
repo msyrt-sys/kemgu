@@ -1,0 +1,109 @@
+// Ardışık harfleri tekrar sayısıyla kodlar ve geri açarak doğrular.
+// Girdi → küçük ASCII harfleri
+// Örnek → aaabbcaaaa → 3a2b1c4a
+kullan girdi::*;
+
+işlev harf(b: tam32) -> mantıksal {
+    ver b >= 97 ve b <= 122;
+}
+
+işlev aç(s: metin) -> metin {
+    değişken i = 0;
+    değişken adet = 0;
+    değişken çıktı = "";
+    iken i < metin_uzunluk(s) {
+        değişken b = metin_bayt(s, i) olarak tam32;
+        eğer harf(b) {
+            değişken simge = metin_kes(s, i, 1);
+            iken adet > 0 {
+                çıktı = ekle(çıktı, simge);
+                adet = adet - 1;
+            }
+        } değilse {
+            adet = adet * 10 + b - 48;
+        }
+        i = i + 1;
+    }
+    ver çıktı;
+}
+
+işlev sıkıştır(s: metin) -> sonuç<metin, metin> {
+    değişken i = 0;
+    değişken çıktı = "";
+    değişken n = metin_uzunluk(s);
+    iken i < n {
+        değişken baş = i;
+        değişken b = metin_bayt(s, i);
+        eğer değil harf(b olarak tam32) {
+            ver hata("harf");
+        }
+        iken i < n ve metin_bayt(s, i) == b {
+            i = i + 1;
+        }
+        değişken uzunluk = yazı(i - baş);
+        değişken simge = metin_kes(s, baş, 1);
+        çıktı = ekle(çıktı, ekle(uzunluk, simge));
+    }
+    ver tamam(çıktı);
+}
+
+işlev hesapla(s: metin) -> sonuç<metin, metin> {
+    eğer s == "" {
+        ver hata("metin");
+    }
+    eşleş sıkıştır(s) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(kod) => {
+            eğer aç(kod) != s {
+                ver hata("geri açma");
+            }
+            ver tamam(kod);
+        }
+    }
+}
+
+// Satır tabanlı çıktı için gömülü satır sonlarını reddet.
+işlev satır_oku(s: metin) -> sonuç<metin, metin> {
+    eğer metin_icerir(s, kod_metin(10)) {
+        ver hata("satır sonu");
+    }
+    eğer metin_icerir(s, kod_metin(13)) {
+        ver hata("satır başı");
+    }
+    ver hesapla(s);
+}
+
+işlev yardım() {
+    yazdir_metin("Ardışık harfleri tekrar sayısıyla kodlar ve geri açarak doğrular.");
+    yazdir_metin("Girdi → küçük ASCII harfleri");
+    yazdir_metin("Örnek → sikistir 'aaabbcaaaa'");
+    yazdir_metin("Çıktı → tek satır");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş satır_oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

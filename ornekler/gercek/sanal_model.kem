@@ -1,0 +1,46 @@
+kullan girdi::*;
+
+işlev ikili(kod: tam32, a: tam32, b: tam32) -> tam64 {
+    değişken x = a olarak tam64;
+    değişken y = b olarak tam64;
+    eğer kod == -1 {
+        ver x + y;
+    }
+    eğer kod == -2 {
+        ver x - y;
+    }
+    ver x * y;
+}
+
+genel işlev hesapla(program: Dizi<tam32>) -> sonuç<metin, metin> {
+    // Her komut en fazla bir hücre büyütür.
+    değişken bellek: Dizi<tam32> = dizi_olustur(dizi_boyut(program));
+    değişken tepe = 0;
+    için kod: program {
+        dizi_ekle(bellek, 0);
+        eğer kod >= 0 {
+            dizi_yaz(bellek, tepe, kod);
+            tepe = tepe + 1;
+        } değilse eğer kod == -4 {
+            eğer tepe == 0 {
+                ver hata("yığın");
+            }
+            dizi_yaz(bellek, tepe, bellek[tepe - 1]);
+            tepe = tepe + 1;
+        } değilse {
+            eğer tepe < 2 {
+                ver hata("yığın");
+            }
+            değişken x = ikili(kod, bellek[tepe - 2], bellek[tepe - 1]);
+            eğer x < -1000000 veya x > 1000000 {
+                ver hata("aralık");
+            }
+            tepe = tepe - 1;
+            dizi_yaz(bellek, tepe - 1, x olarak tam32);
+        }
+    }
+    eğer tepe != 1 {
+        ver hata("artık");
+    }
+    ver tamam(yazı(bellek[0]));
+}

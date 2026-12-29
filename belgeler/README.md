@@ -23,6 +23,7 @@ bir sanal makine açabilirsin. Bir dil kuralında farklı anlatımlarla karşıl
 ## Programcı
 
 - [KEMGU dil tanımı 1.0](dil/KEMGU_Dil_Tanimi_1.0.md)
+- [KEMGU ile 40 komut satırı programı](../ornekler/gercek/README.md)
 - [Terimler ve kural dizini](dil/dizin.md)
 - [KEMGU-OS için program yazma](KEMGU_OS_Program_Yazma.md)
 - [Sistem çağrıları ve kullanıcı ABI’si](KEMGU_OS_Syscall_ABI.md)

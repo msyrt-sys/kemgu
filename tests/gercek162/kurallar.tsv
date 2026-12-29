@@ -1,0 +1,41 @@
+program	özgün	bozma
+defter	yeni < 0 ve	yeni > 0 ve
+takvim	yıl % 400 == 0	yıl % 400 == 1
+matris	hücre(b, k, j)	hücre(b, j, k)
+cizge	uzak[u] + 1	uzak[u] + 2
+oncelik	y[üst]);	x);
+ifade	çarpım * t	çarpım + t
+sanal	ver x - y;	ver y - x;
+sirala	sıra[i - 1] > x	sıra[i - 1] < x
+kesir	a.pay * b.payda +	a.pay * b.payda -
+benzetim	g.bekleme + baş	g.bekleme - baş
+kutu	1000000000	100000000
+tarife	4 * kendin.km	5 * kendin.km
+boru	x >= alt	x > alt
+isbol	toplam + i * i	toplam + i
+rezervasyon	iptal - istek	iptal + istek
+sayac	metin_kucuk_tr(ham)	metin_kucuk_ascii(ham)
+sarma	(b & 192) != 128	(b & 192) != 129
+buyuk	elde = toplam / 10	elde = toplam / 11
+sikistir	i - baş	i - baş + 1
+donustur	b == 34 veya	b == 35 veya
+dosya	sıra = sıra + 1	sıra = sıra + 2
+depo	dizi_yaz(adlar, i, "");	dizi_yaz(adlar, i, ad);
+oyun	üç(t, 0, 4, kim)	üç(t, 0, 3, kim)
+parantez	çift = çift + 1	çift = çift + 2
+paylas	i < kalan	i <= kalan
+turnike	kredi = kredi - 1	kredi = kredi + 1
+fark	bedel = 1	bedel = 0
+esleme	öğe == aranan	öğe != aranan
+poligon	a.x * b.y -	a.x * b.y +
+aralik	baş <= etkin.son	baş < etkin.son
+bozukluk	az = adet[tutar - para] + 1;	az = adet[tutar - para] + 2;
+ses	(sol + sağ)	(sol - sağ)
+oda	yerler ^ maske	yerler | maske
+denge	fark(aday) < fark(iyi)	fark(aday) <= fark(iyi)
+yagmur	düzey - zemin	düzey + zemin
+rota	metre + hız - 1	metre + hız
+agac	değerlendir(d[0]) *	değerlendir(d[0]) +
+halka	ver dizi_al(d, indis);	ver dizi_al(d, 0);
+asansor	mesafe + yol	mesafe - yol
+labirent	sol + üst	sol * üst

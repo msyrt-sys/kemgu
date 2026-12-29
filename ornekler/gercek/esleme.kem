@@ -1,0 +1,100 @@
+// Genel eşitlikle aynı görünen sayıların ilk sayısal ve metinsel eşleşmesini bulur.
+// Girdi → aranan sayı ve aday yazımlar
+// Örnek → 7,007,2,7 → 1 3
+kullan girdi::*;
+
+işlev ilk<Tip>(d: Dizi<Tip>, aranan: Tip) -> tam32 {
+    değişken i = 1;
+    iken i < dizi_boyut(d) {
+        değişken öğe = dizi_al(d, i);
+        eğer öğe == aranan {
+            ver i;
+        }
+        i = i + 1;
+    }
+    ver -1;
+}
+
+işlev dönüştür(adlar: Dizi<metin>) -> sonuç<Dizi<tam64>, metin> {
+    değişken n = dizi_boyut(adlar);
+    değişken değerler: Dizi<tam64> = dizi_olustur(n);
+    için ad: adlar {
+        // Bir alanın çevresindeki boşluk da yazımı değiştirir.
+        eğer metin_kirp(ad) != ad {
+            ver hata("boşluk");
+        }
+        eğer değil metin_tam_gecerli(ad) {
+            ver hata("sayı");
+        }
+        değişken x = metin_tam(ad);
+        dizi_ekle(değerler, x);
+    }
+    ver tamam(değerler);
+}
+
+işlev karşılaştır(adlar: Dizi<metin>, sayılar: Dizi<tam64>) -> metin {
+    // Sıfırıncı öğe sorgudur. Sonuç aday sırasıdır.
+    değişken a = ilk(sayılar, sayılar[0]);
+    değişken b = ilk(adlar, adlar[0]);
+    ver kat(yazı(a), yazı(b));
+}
+
+işlev hesapla(s: metin) -> sonuç<metin, metin> {
+    değişken adlar = böl(s, 44);
+    eğer dizi_boyut(adlar) < 2 {
+        ver hata("aday");
+    }
+    eşleş dönüştür(adlar) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(sayılar) => {
+            değişken çift = karşılaştır(adlar, sayılar);
+            ver tamam(çift);
+        }
+    }
+}
+
+// Satır tabanlı çıktı için gömülü satır sonlarını reddet.
+işlev satır_oku(s: metin) -> sonuç<metin, metin> {
+    eğer metin_icerir(s, kod_metin(10)) {
+        ver hata("satır sonu");
+    }
+    eğer metin_icerir(s, kod_metin(13)) {
+        ver hata("satır başı");
+    }
+    ver hesapla(s);
+}
+
+işlev yardım() {
+    yazdir_metin("Genel eşitlikle aynı görünen sayıların ilk sayısal ve metinsel eşleşmesini bulur.");
+    yazdir_metin("Girdi → aranan sayı ve aday yazımlar");
+    yazdir_metin("Örnek → esleme '7,007,2,7'");
+    yazdir_metin("Çıktı → tek satır");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş satır_oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

@@ -1,0 +1,108 @@
+// İç içe üç ayraç türünü yığınla ayrıştırır, en derin düzeyi ve çift sayısını verir.
+// Girdi → ayraçlar ve boşluklar
+// Örnek → ([]) () → 2 3
+kullan girdi::*;
+
+işlev kapanış(b: tam32) -> seçimlik<tam32> {
+    eğer b == 40 {
+        ver değer(41);
+    }
+    eğer b == 91 {
+        ver değer(93);
+    }
+    eğer b == 123 {
+        ver değer(125);
+    }
+    ver hiç;
+}
+
+işlev kapatıcı(b: tam32) -> mantıksal {
+    ver b == 41 veya b == 93 veya b == 125;
+}
+
+işlev hesapla(s: metin) -> sonuç<metin, metin> {
+    değişken beklenen: Dizi<tam32> = dizi_olustur(0);
+    değişken derin = 0;
+    değişken çift = 0;
+    değişken tepe = 0;
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        değişken b = metin_bayt(s, i) olarak tam32;
+        eşleş kapanış(b) {
+            değer(son) => {
+                eğer dizi_boyut(beklenen) == tepe {
+                    dizi_ekle(beklenen, son);
+                } değilse {
+                    dizi_yaz(beklenen, tepe, son);
+                }
+                tepe = tepe + 1;
+                eğer tepe > derin {
+                    derin = tepe;
+                }
+            }
+            hiç => {
+                eğer kapatıcı(b) {
+                    eğer tepe == 0 {
+                        ver hata("fazla");
+                    }
+                    tepe = tepe - 1;
+                    eğer beklenen[tepe] != b {
+                        ver hata("uyumsuz");
+                    }
+                    çift = çift + 1;
+                } değilse eğer b != 32 {
+                    ver hata("simge");
+                }
+            }
+        }
+        i = i + 1;
+    }
+    eğer tepe != 0 {
+        ver hata("açık");
+    }
+    ver tamam(liste([derin, çift]));
+}
+
+// Satır tabanlı çıktı için gömülü satır sonlarını reddet.
+işlev satır_oku(s: metin) -> sonuç<metin, metin> {
+    eğer metin_icerir(s, kod_metin(10)) {
+        ver hata("satır sonu");
+    }
+    eğer metin_icerir(s, kod_metin(13)) {
+        ver hata("satır başı");
+    }
+    ver hesapla(s);
+}
+
+işlev yardım() {
+    yazdir_metin("İç içe üç ayraç türünü yığınla ayrıştırır, en derin düzeyi ve çift sayısını verir.");
+    yazdir_metin("Girdi → ayraçlar ve boşluklar");
+    yazdir_metin("Örnek → parantez '([]) ()'");
+    yazdir_metin("Çıktı → tek satır");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş satır_oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

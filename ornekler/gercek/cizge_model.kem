@@ -1,0 +1,41 @@
+kullan girdi::*;
+
+işlev uzaklıklar(n: tam32, d: Dizi<tam32>) -> Dizi<tam32> {
+    değişken uzak: Dizi<tam32> = dizi_olustur(n);
+    dizi_ekle(uzak, 0);
+    iken dizi_boyut(uzak) < n {
+        dizi_ekle(uzak, -1);
+    }
+    değişken kuyruk: Dizi<tam32> = [0];
+    değişken baş = 0;
+    iken baş < dizi_boyut(kuyruk) {
+        değişken u = kuyruk[baş];
+        baş = baş + 1;
+        değişken i = 1;
+        iken i < dizi_boyut(d) {
+            değişken v = d[i + 1];
+            // Kuyruğa eklerken işaretle, döngüde ikinci kez eklenmesin.
+            eğer d[i] == u ve uzak[v] == -1 {
+                dizi_yaz(uzak, v, uzak[u] + 1);
+                dizi_ekle(kuyruk, v);
+            }
+            i = i + 2;
+        }
+    }
+    ver uzak;
+}
+
+genel işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    değişken n = d[0];
+    eğer n == 0 veya dizi_boyut(d) % 2 == 0 {
+        ver hata("kenar");
+    }
+    değişken i = 1;
+    iken i < dizi_boyut(d) {
+        eğer d[i] >= n {
+            ver hata("düğüm");
+        }
+        i = i + 1;
+    }
+    ver tamam(liste(uzaklıklar(n, d)));
+}

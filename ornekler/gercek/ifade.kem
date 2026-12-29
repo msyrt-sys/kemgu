@@ -1,0 +1,38 @@
+// Çarpma önceliğini koruyarak işaretsiz terimleri toplar, seçimlikle sözdizimini sınar.
+// Girdi → 0–99 terimlerle + ve * (en çok dört çarpan)
+// Örnek → 2+3*4+5 → 19
+kullan girdi::*;
+kullan ifade_model::{hesapla};
+
+işlev yardım() {
+    yazdir_metin("Çarpma önceliğini koruyarak işaretsiz terimleri toplar, seçimlikle sözdizimini sınar.");
+    yazdir_metin("Girdi → 0–99 terimlerle + ve * (en çok dört çarpan)");
+    yazdir_metin("Örnek → ifade '2+3*4+5'");
+    yazdir_metin("Çıktı → 19");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş hesapla(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

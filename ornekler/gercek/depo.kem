@@ -1,0 +1,107 @@
+// Metin anahtarlı veritabanında güncelleme, silme ve seçimlik sorgu yapar.
+// Girdi → ad:değer,?ad,-ad komutları
+// Örnek → a:3,b:4,?a,a:7,?a,-b,?b → 3 7 yok
+kullan girdi::*;
+
+işlev ara(adlar: Dizi<metin>, ad: metin) -> seçimlik<tam32> {
+    değişken i = 0;
+    iken i < dizi_boyut(adlar) {
+        eğer adlar[i] == ad {
+            ver değer(i);
+        }
+        i = i + 1;
+    }
+    ver hiç;
+}
+
+işlev hesapla(s: metin) -> sonuç<metin, metin> {
+    değişken adlar: Dizi<metin> = dizi_olustur(0);
+    değişken veriler: Dizi<metin> = dizi_olustur(0);
+    değişken yanıt = "";
+    değişken komutlar = böl(s, 44);
+    için komut: komutlar {
+        değişken boy = metin_uzunluk(komut);
+        eğer boy < 2 {
+            ver hata("komut");
+        }
+        değişken sil = metin_baslar(komut, "-");
+        eğer sil veya metin_baslar(komut, "?") {
+            değişken ad = metin_kes(komut, 1, boy - 1);
+            eşleş ara(adlar, ad) {
+                hiç => {
+                    eğer sil {
+                        ver hata("kayıt");
+                    }
+                    yanıt = kat(yanıt, "yok");
+                }
+                değer(i) => {
+                    eğer sil {
+                        // Boş ad yeni kayıtlara kapalıdır.
+                        dizi_yaz(adlar, i, "");
+                    } değilse {
+                        yanıt = kat(yanıt, veriler[i]);
+                    }
+                }
+            }
+        } değilse {
+            değişken çift = böl(komut, 58);
+            eğer dizi_boyut(çift) != 2 veya çift[0] == "" veya çift[1] == "" {
+                ver hata("çift");
+            }
+            eşleş ara(adlar, çift[0]) {
+                hiç => {
+                    dizi_ekle(adlar, çift[0]);
+                    dizi_ekle(veriler, çift[1]);
+                }
+                değer(i) => {
+                    dizi_yaz(veriler, i, çift[1]);
+                }
+            }
+        }
+    }
+    ver tamam(yanıt);
+}
+
+// Satır tabanlı çıktı için gömülü satır sonlarını reddet.
+işlev satır_oku(s: metin) -> sonuç<metin, metin> {
+    eğer metin_icerir(s, kod_metin(10)) {
+        ver hata("satır sonu");
+    }
+    eğer metin_icerir(s, kod_metin(13)) {
+        ver hata("satır başı");
+    }
+    ver hesapla(s);
+}
+
+işlev yardım() {
+    yazdir_metin("Metin anahtarlı veritabanında güncelleme, silme ve seçimlik sorgu yapar.");
+    yazdir_metin("Girdi → ad:değer,?ad,-ad komutları");
+    yazdir_metin("Örnek → depo 'a:3,b:4,?a,a:7,?a,-b,?b'");
+    yazdir_metin("Çıktı → tek satır");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş satır_oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

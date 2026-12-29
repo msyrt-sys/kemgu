@@ -1,0 +1,50 @@
+// Küçük komut satırı araçlarının ortak metin işlemleri.
+// Ayırıcı tek baytlıdır. Baş ve sondaki boş alanlar da korunur.
+genel işlev böl(s: metin, ayraç: tam32) -> Dizi<metin> {
+    değişken parçalar: Dizi<metin> = dizi_olustur(0);
+    değişken baş = 0;
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        eğer (metin_bayt(s, i) olarak tam32) == ayraç {
+            dizi_ekle(parçalar, metin_kes(s, baş, i - baş));
+            baş = i + 1;
+        }
+        i = i + 1;
+    }
+    dizi_ekle(parçalar, metin_kes(s, baş, i - baş));
+    ver parçalar;
+}
+
+genel işlev sayı(s: metin, alt: tam32, üst: tam32) -> seçimlik<tam32> {
+    eğer değil metin_tam_gecerli(s) {
+        ver hiç;
+    }
+    değişken n = metin_tam(s);
+    eğer n < (alt olarak tam64) veya n > (üst olarak tam64) {
+        ver hiç;
+    }
+    ver değer(n olarak tam32);
+}
+
+genel işlev yazı(n: tam32) -> metin {
+    ver tam_metin(n olarak tam64);
+}
+
+genel işlev ekle(a: metin, b: metin) -> metin {
+    ver metin_birlestir(a, b);
+}
+
+genel işlev kat(a: metin, b: metin) -> metin {
+    eğer a == "" {
+        ver b;
+    }
+    ver ekle(ekle(a, " "), b);
+}
+
+genel işlev liste(d: Dizi<tam32>) -> metin {
+    değişken satır = "";
+    için n: d {
+        satır = kat(satır, yazı(n));
+    }
+    ver satır;
+}
