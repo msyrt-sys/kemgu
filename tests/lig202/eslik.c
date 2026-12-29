@@ -73,6 +73,10 @@ int main(int argc,char **argv){
 #endif
     for(int i=0;i<=adet;i++){
         int n=i==adet?M:i%321;
+#ifdef METIN
+        // Hem 16'lık taramayı hem geniş taramaya geçişin iki yanını dolaş.
+        if(i<adet)n=i%1025;
+#endif
 #if DOSYA || METIN
         if(i>=321&&i<=323)n=65536+i-322;
 #endif

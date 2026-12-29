@@ -269,8 +269,9 @@ işlev metin_aday(blok: vektör<tam8, 64>, hedef: vektör<tam8, 16>) -> mantıks
 işlev metin_atla(d: Dizi<tam8>, bas: tam32, b: tam8) -> tam32 {
     değişken i = bas;
     değişken n = dizi_boyut(d);
+    // Kısa önekte geniş yük kurmak ve adayı yeniden taramak pahalı.
     değişken hedef: vektör<tam8, 16> = vektor_doldur(b);
-    değişken tara = doğru;
+    değişken tara = n - bas >= 512;
     iken tara ve i <= n - 64 {
         değişken blok: vektör<tam8, 64> = vektor_yukle(d, i);
         eğer metin_aday(blok, hedef) { tara = yanlış; }
@@ -646,8 +647,8 @@ genel işlev son_indeks(s: metin, alt: metin) -> seçimlik<tam32> {
         değişken d = metin_baytlari(s);
         değişken i = dizi_boyut(d);
         değişken hedef: vektör<tam8, 16> = vektor_doldur(aranan);
-        değişken tara = doğru;
-        iken tara ve i > 64 {
+        değişken tara = i >= 512;
+        iken tara ve i >= 64 {
             değişken blok: vektör<tam8, 64> = vektor_yukle(d, i - 64);
             eğer metin_aday(blok, hedef) { tara = yanlış; }
             değilse { i = i - 64; }
@@ -770,7 +771,7 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
     değişken i: tam32 = 0;
     // ASCII önekini tek sayılı döngüde genişlet.
     değişken sınır = 0;
-    değişken tara = doğru;
+    değişken tara = L >= 512;
     iken tara ve sınır <= L - 64 {
         değişken blok: vektör<tam8, 64> = vektor_yukle(bayt, sınır);
         eğer vektor_min(blok) >= 0 { sınır = sınır + 64; }
