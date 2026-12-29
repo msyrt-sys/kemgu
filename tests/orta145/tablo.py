@@ -19,7 +19,33 @@ def bol(x, y):
     return (-1 if x*y < 0 else 1) * (abs(x)//abs(y))
 
 
+def say(t):
+    t = t.lstrip("0") or "0"
+    return int(t) if len(t) <= 9 else 10**9
+
+
+def adres(a):
+    if re.fullmatch("[A-Z][0-9]+", a):
+        return a[0] + str(say(a[1:]))
+    return ""
+
+
 def isle(s):
+    # csv.reader çıplak tırnağa ve tek CR'ye de izin verir. Önce örneğin
+    # daha dar alan ve satır sonu kurallarını denetle.
+    desen = re.compile(r'"(?:[^"]|"")*"|[^",\r\n]*')
+    i = 0
+    while i < len(s):
+        alan = desen.match(s, i)
+        i = alan.end()
+        if i == len(s):
+            break
+        if s.startswith("\r\n", i):
+            i += 2
+        elif s[i] in ",\n":
+            i += 1
+        else:
+            raise ValueError("satır" if s[i] == "\r" else "tırnak")
     try:
         tablo = list(csv.reader(io.StringIO(s, newline=""), strict=True))
     except csv.Error:
@@ -44,11 +70,15 @@ def isle(s):
         if ad not in ham:
             raise ValueError("adres")
         etkin.add(ad)
-        t = ham[ad].strip()
+        t = ham[ad].strip(" \t\r\n")
         if not t.startswith("="):
-            if t and (not re.fullmatch(r"[+-]?[0-9]+", t) or abs(int(t)) > 999999999):
+            if t and not re.fullmatch(r"[+-]?[0-9]+", t):
                 raise ValueError("metin " + ad)
-            n = int(t or 0)
+            n = say(t.lstrip("+-"))
+            if n > 999999999:
+                raise ValueError("metin " + ad)
+            if t.startswith("-"):
+                n = -n
         else:
             simge = re.findall(r"[A-Z][0-9]+|[a-zA-Z]+|[0-9]+|\S", t[1:])[::-1]
 
@@ -66,15 +96,16 @@ def isle(s):
                     if al() != ")":
                         raise ValueError("parantez")
                 elif re.fullmatch("[0-9]+", a):
-                    x = int(a)
+                    x = say(a)
                     if x > 999999999:
                         raise ValueError("sayı")
-                elif re.fullmatch("[A-Z][0-9]+", a):
-                    x = hesap(a[0]+str(int(a[1:])))
-                elif a.isalpha() and len(a) > 1:
+                elif re.fullmatch("[A-Z][0-9]*", a):
+                    x = hesap(adres(a))
+                elif re.fullmatch("[A-Z][a-zA-Z]+", a):
                     if al() != "(":
                         raise ValueError("işlev")
                     ilk, ayir, son, kapa = al(), al(), al(), al()
+                    ilk, son = adres(ilk), adres(son)
                     if (ilk not in ham or son not in ham or ayir != ":" or kapa != ")"
                             or ilk[0] > son[0] or int(ilk[1:]) > int(son[1:])):
                         raise ValueError("aralık")
@@ -102,7 +133,7 @@ def isle(s):
 
     def yaz(ad):
         t = ham[ad]
-        if t.strip().startswith("="):
+        if t.strip(" \t\r\n").startswith("="):
             try:
                 return str(hesap(ad))
             except ValueError as e:
@@ -126,6 +157,11 @@ vakalar = [
     ("1,2\n3", "HATA sütun"), ("x,=A1", "HATA B1 metin A1"),
     ("=90000*90000", "HATA A1 taşma"), ("=SUM(B1:A1),2", "HATA A1 aralık"),
     ("", ""), (yuk, None)
+]
+vakalar += [
+    ('a"b', "HATA tırnak"), ("a\rb", "HATA satır"),
+    ("=A", "HATA A1 adres"), ("=aA(1)", "HATA A1 ifade"),
+    ("1,=SUM(A01:A01)", "1,1"), ("="+"9"*4400, "HATA A1 sayı"),
 ]
 
 # Altın örnekleri denetle: python3 -B tests/orta145/kapi.py tablo

@@ -45,7 +45,7 @@ def denetle(s):
 def rapor(d, komut):
     if komut == "liste":
         return "\n".join(d)
-    if komut == "mizan" or komut.startswith("ay "):
+    if komut == "mizan" or (komut.startswith("ay ") and komut.count(" ") == 1):
         if komut != "mizan":
             tarih(komut[3:]+"-01", "ay")
             d = [s for s in d if s.startswith(komut[3:])]
@@ -132,7 +132,7 @@ vakalar = [
     ("ekle 2024-01-01 B B 1 x", "HATA aynı"), ("ekle 2024-01-01 A B 0.1 x", "HATA tutar"),
     ("ara çay", b), ("eşik 12.30", a), ("ters 0", "HATA sıra"), ("ters 1", "Kayıt 3"),
     ("hesap Banka", None), ("ekle "+("\nekle ".join(["2000-01-01 A B 9999999.99 büyük"]*5)), "Kayıt 8"),
-    (yuk, None)
+    (yuk, None), ("ay a b", "HATA komut")
 ]
 
 # Altın örnekleri denetle: python3 -B tests/orta145/kapi.py defter
