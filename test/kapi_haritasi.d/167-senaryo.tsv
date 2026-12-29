@@ -5,8 +5,8 @@ tests/drivers/senaryo167/*	calistir_senaryo167
 +tests/drivers/*/*.py	calistir_senaryo167
 +tests/qemu/konak167.py	calistir_senaryo167
 tools/kosucu/yerlesim167.py	calistir_senaryo167 calistir_sabotaj158
-+tests/qemu/gorunum139.py	calistir_sabotaj158
-+test/kullanici/masaustu*.kem	calistir_sabotaj158
++tests/qemu/gorunum139.py	calistir_yol166 calistir_sabotaj158
++test/kullanici/masaustu*.kem	calistir_yol166 calistir_sabotaj158
 +drivers/ekran/pencere.kem	calistir_sabotaj158
 docs/drivers/codex167*	calistir_senaryo167
 otomasyon/chatgpt/codex167*	calistir_senaryo167
