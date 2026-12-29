@@ -18,11 +18,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def sirali_hedefler(tarifler, gecmis_yolu):
+    from kabul import agirliklar
     from sureler import gecmisi_oku, medyanlar
     from takim import hedefleri_sirala
 
     hedefler = tuple(dict.fromkeys(tarifler["test_tumu"].onkosullar))
-    sureler = medyanlar(gecmisi_oku(gecmis_yolu), ["yerel"])[0]
+    gecmis = gecmisi_oku(gecmis_yolu)
+    sureler = medyanlar(gecmis, ["yerel"])[0]
+    # Yeni döküm, eski tohumdan önce gelir. Ölçülmüş yerel medyanı koru.
+    for ad, (_, _, sn) in agirliklar().items():
+        if sn and not gecmis.get("yerel", {}).get(ad):
+            sureler[ad] = sn
     return hedefler, hedefleri_sirala(tarifler, hedefler, sureler)
 
 

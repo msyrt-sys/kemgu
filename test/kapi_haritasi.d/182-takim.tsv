@@ -2,3 +2,6 @@ tools/kapi/takim182.py	calistir_takim182
 tests/takim182/*	calistir_takim182
 +tests/drivers/mk/182-takim.mk	calistir_takim182 calistir_kapi_butcesi
 docs/drivers/codex182*	calistir_takim182 calistir_belge_baglari
+test/olcum/agirlik182.tsv	calistir_takim182 calistir_kapi_butcesi
+tools/kosucu/kabul.py	calistir_takim182 calistir_kapi_butcesi
+test/zaman_kabuk.sh	calistir_takim182 calistir_kapi_butcesi
