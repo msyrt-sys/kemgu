@@ -1,9 +1,14 @@
 // Gerçek soket ve fd yerleşimi. python3 -c 'print(4*8, 8*536, 32*1024//8)'
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8 };
 kullan drivers::ag::tcp::{ TcpBag,tcp_yeni,tcp_kapat_iste,tcp_al,tcp_baslik,tcp_bas_yaz,TcpBaslik,TCP_FIN_1,tcp_oku,tcp_yaz,tcp_rx_tuket,tcp_cikar,tcp_sure,TCP_BAGLI,TCP_KAPALI,TCP_KAPAT_BEKLE,TCP_KAPANIYOR,TCP_SON_ACK,TCP_SURE_BEKLE };
+kullan drivers::ag::bayt::{ ag_b8,ag_be16,ag_be32,ag_y8 };
+kullan drivers::ag::eth::{ eth_yaz,eth_tur,eth_mac };
+kullan drivers::ag::ipv4::{ ip4_yaz,ip4_baslik };
+yapı L3 { ip: tam64; }
+yapı AvHalka { s: tam32; }
 yapı Kart { model: tam32; mac: tam64; }
-yapı ArmAg { ar: Kart; tx: Dizi<dtam8>; taban: tam64; tcp_bayt: Dizi<dtam8>; }
-yapı AvElfAg { ag: ArmAg; }
+yapı ArmAg { ar: Kart; l3: L3; rx: Dizi<dtam8>; elf_halkalar: Dizi<AvHalka>; tx: Dizi<dtam8>; taban: tam64; tcp_bayt: Dizi<dtam8>; }
+yapı AvElfAg { ag: ArmAg; halkalar: Dizi<AvHalka>; }
 yapı KabukDisk { elf_ag: Dizi<AvElfAg>; }
 sabit AFD_TCP: tam64= -6;
 işlev yanit181(b: &değişken TcpBag,p: Dizi<dtam8>,f: tam32,ms: tam64) {
@@ -25,11 +30,30 @@ küresel değişken saat: tam64=100;
 çıplak işlev kg_yaz64(a: tam64,x: tam64) { değişken p: *tam64=a olarak *tam64; *p=x; }
 işlev sk_siradaki(a: tam64) -> tam64 { ver 0; }
 işlev arm_ag_ms(a: &değişken ArmAg) -> tam64 { güvensiz { saat=saat+1; ver saat; } }
-işlev arm_ag_ham_oku(a: &değişken ArmAg) -> tam32 { ver 0; }
+küresel değişken boy181: tam32=0;
+işlev arm_ag_ham_oku(a: &değişken ArmAg) -> tam32 { güvensiz { ver boy181; } }
 işlev arm_ag_l3(a: &değişken ArmAg,n: tam32) {}
-işlev av_tcp_girdi(v: &değişken AvElfAg,n: tam32) -> mantıksal { ver yanlış; }
-işlev eth_yaz(d: Dizi<dtam8>,hedef: tam64,kaynak: tam64,tur: tam32) {}
-işlev ip4_yaz(d: Dizi<dtam8>,ip: tam64,es: tam64,tur: tam32,n: tam32,ttl: tam32) {}
+işlev sk_gelen_ayir(ip: tam64,es: tam64,port: tam32,ep: tam32,lo: mantıksal) -> tam64 { ver 0; }
+işlev av_tcp_kur(v: &değişken AvElfAg,k: tam64,mac: tam64,ip: tam64,port: tam32,es: tam32,aktif: mantıksal) {}
+// Kabuk henüz DHCP yanıtı beklerken ELF soketinin yerel IP'si belli.
+işlev teslim181(a: &değişken ArmAg,k: tam64) -> tam32 {
+    güvensiz {
+        değişken p: *SkKayit=k olarak *SkKayit;
+        değişken r: SkKayit=*p; r.port=10; r.uzak=2; r.uzak_port=20; *p=r;
+        değişken t: *TcpBag=(k+AV_BAG) olarak *TcpBag;
+        dizi_ekle(a.elf_halkalar,AvHalka {s:1});
+        boy181=55; eth_yaz(a.rx,0,4,2048); ag_y8(a.rx,54,90);
+        için hedef: [3,1] {
+            ip4_yaz(a.rx,2,hedef olarak tam64,6,21,1);
+            tcp_bas_yaz(a.rx,34,1,2,hedef olarak tam64,20,10,0,1,16,4096);
+            değişken n: tam32=arm_ag_oku(a);
+            eğer hedef==3 ve (n!=55 veya (*t).rx_boy!=0) { ver 115; }
+            eğer hedef==1 ve (n!=0 veya (*t).rx_boy!=1 veya oku_u8((*t).rx,0)!=90) { ver 116; }
+        }
+        boy181=0;
+    }
+    ver 0;
+}
 çıplak işlev vblk_o8(p: tam64) -> dtam8 {
     eğer p!=4096+ae_tx*16+12 veya giden>=32 { ver 0 olarak dtam8; }
     ver 1 olarak dtam8;
@@ -74,10 +98,13 @@ işlev av_ag_bekle(t: tam64,s: tam64) -> tam64 { ver -11; }
 işlev main() -> tam32 {
     değişken alan: Dizi<tam64> = [];
     iken dizi_boyut(alan)<4096 { dizi_ekle(alan,0); }
-    değişken v: AvElfAg=AvElfAg {ag:ArmAg {ar:Kart {model:2,mac:0},taban:1,tx:bayt_sifir(1518),tcp_bayt:bayt_sifir(4096)}};
+    değişken v: AvElfAg=AvElfAg {halkalar:[],ag:ArmAg {l3:L3 {ip:0},rx:bayt_sifir(1518),elf_halkalar:[],ar:Kart {model:2,mac:0},taban:1,tx:bayt_sifir(1518),tcp_bayt:bayt_sifir(4096)}};
     güvensiz {
         değişken tut: *tam64=(&alan) olarak *tam64;
         sk_alan=kg_oku64(*tut);
+        değişken sonuc: tam32=teslim181(&değişken v.ag,bagla());
+        eğer sonuc!=0 { ver sonuc; }
+        kg_yaz64(sk_alan,0);
         değişken i: tam32=0;
         iken i<4 { bagla(); i=i+1; }
         değişken k: tam64=bagla();

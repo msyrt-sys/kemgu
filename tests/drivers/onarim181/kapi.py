@@ -51,7 +51,7 @@ def soket():
     kod += "işlev tur181(d: &değişken KabukDisk) " + tur + "ver doğru; }\n"
     if "işlev arm_ag_tx_hazir(" in m:
         kod += govde(m, "arm_ag_tx_hazir")
-    kod += govde(v, "av_tcp_oku")
+    kod += govde(v, "av_tcp_oku") + govde(v, "av_tcp_girdi") + govde(m, "arm_ag_oku")
     abi = govde(v, "av_elf_tcp")
     kod += """işlev oku181(v: &değişken AvElfAg,k: tam64,d: tam64) -> tam64 {
     güvensiz {

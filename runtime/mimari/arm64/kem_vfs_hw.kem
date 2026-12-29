@@ -4953,19 +4953,25 @@ işlev av_tcp_girdi(v: &değişken AvElfAg,n: tam32) -> mantıksal {
     değişken rx: Dizi<dtam8> = v.ag.rx;
     eğer n<54 veya eth_tur(rx,n,v.ag.ar.mac)!=2048 veya ag_b8(rx,23)!=6 { ver yanlış; }
     değişken h: tam32=ip4_baslik(rx,n);
-    eğer h<0 veya (ag_be16(rx,20)&16383)!=0 veya ag_be32(rx,30)!=v.ag.l3.ip { ver yanlış; }
+    eğer h<0 veya (ag_be16(rx,20)&16383)!=0 { ver yanlış; }
     değişken ip: tam64=ag_be32(rx,26);
-    değişken bas: TcpBaslik=tcp_baslik(rx,h,ag_be16(rx,16)+14-h,ip,v.ag.l3.ip);
-    eğer bas.h<20 veya bas.sp==0 { ver doğru; }
+    değişken hedef: tam64=ag_be32(rx,30);
+    değişken bas: TcpBaslik=tcp_baslik(rx,h,ag_be16(rx,16)+14-h,ip,hedef);
+    eğer bas.h<20 veya bas.sp==0 { ver hedef==v.ag.l3.ip; }
     güvensiz {
         değişken i: tam64=0;
         değişken k: tam64=0;
         iken i<(SK_ADET olarak tam64) ve k==0 {
             değişken a: tam64=sk_alan+i*SK_ADIM; i=i+1;
             değişken p: *SkKayit=a olarak *SkKayit;
-            eğer (*p).ref>0 ve (*p).tcp!=0 ve (*p).port==bas.dp ve (*p).uzak==ip ve (*p).uzak_port==bas.sp { k=a; }
+            eğer (*p).ref>0 ve (*p).tcp!=0 ve (*p).port==bas.dp ve (*p).uzak==ip ve (*p).uzak_port==bas.sp {
+                // DHCP bekleyen kabuğun IP'si boş olabilir. Kurulu akışta
+                // yerel adresi de bağlantının kendi kaydından doğrula.
+                değişken bag: *TcpBag=(*p).tcp olarak *TcpBag;
+                eğer (*bag).ip==hedef { k=a; }
+            }
         }
-        eğer k==0 ve (bas.bayrak&23)==2 {
+        eğer k==0 ve hedef!=0 ve hedef==v.ag.l3.ip ve (bas.bayrak&23)==2 {
             k=sk_gelen_ayir(v.ag.l3.ip,ip,bas.dp,bas.sp,yanlış);
             eğer k!=0 { av_tcp_kur(v,k,eth_mac(rx,6),ip,bas.dp,bas.sp,yanlış); }
         }

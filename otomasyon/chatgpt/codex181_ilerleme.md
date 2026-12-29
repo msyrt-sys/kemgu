@@ -77,3 +77,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - Durdurma INIT'i reddedilirse geç AP gerçek yayım kolunda IRQ açamadı. İptal yazımını veya atomik sahiplenmeyi model girdisinden ayrı ayrı çıkarınca 19. VirtIO doluluk denetimi kaldırılınca 23. Seçici tam takım, onarım kapısının 12 konak modeli 2,01 sn.
 - Altı AHCI testi ve ayrı ATAPI komut deneyi geçti. 31/32 blokta DMA, komut uzunluğu ve PRDT doğru, 33 reddedildi. 32 blokta iki baytlık sınır sıfır. Fiziksel köprü davranışına dair kanıt yok.
+
+## Ek E5 · 20.26
+
+- Gerçek Ethernet, IPv4, TCP ve soket tablosuyla kabuk DHCP beklerken kurulu bağlantıya bir bayt yolladım. Önce ve gövde geri alındığında 116. Alım artık yerel adresi de etkin bağdan okuyor. Başka IP'ye aynı portlarla gelen kesit sokete teslim edilmedi. Dinleyicide yeni SYN için arayüz IP'si şartı korundu.
+- Seçici tam takım. Onarım kapısının 12 konak modeli geçti. QEMU'da yenilenmiş ARM çekirdeği ayrıca doğrulanacak.
