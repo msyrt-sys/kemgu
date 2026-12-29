@@ -10221,7 +10221,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                                     }
                                     t.sec_bas=sy*gen+bas; t.sec_son=sy*gen+son;
                                 }
-                                masa_hasar_pencere(&değişken h,&m,p);
+                                // Sabit terminalde arka yüzey yok. Seçimi aşağıdaki tam çizim gösterir.
+                                eğer h.taban!=0 { masa_hasar_pencere(&değişken h,&m,p); }
                                 degisti=doğru;
                             }
                         } değilse eğer sol ve sec_no==no ve hucre_no!=t.sec_son { t.sec_son=hucre_no; degisti=doğru; }
