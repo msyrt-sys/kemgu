@@ -36,3 +36,7 @@ Köprü kart ve 322 testi geçti (72,55 sn).
   128 ve 192 seri yoklama toplam sürenin %71 ve %66'sını aldı.
   Yoklama davranışı korunursa iki kat bu çağrılarda erişilemez.
   Soket uygulamasına dokunulmadı.
+- 01.54 Ek boru aktarımı. 256 KiB dokuz çiftte 559 440 → 454 224 ns,
+  ARM TCG 3 372 468 → 1 738 192 komut. Birleşik ARM kaynağının iki
+  geçici kopyasında dördüncü sözcük ve sekizinci bayt ayrı bozuldu.
+  Dalga 186 sınır ELF'i gerçek imajda 0, ikisinde de 46 döndürdü.
