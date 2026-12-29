@@ -189,7 +189,10 @@ def isaretle(s):
         if f == "hatali_ekle":
             a = s.index("dizi_ekle(p.lh_tok,", im.end(), son)
             ek(a, "eğer k95acik(k95n) { ")
-            ek(s.index("ver tok_ekle", a, son), "} ")
+            # Normal tekil deney HATALI belirtecini korur. Ek çağrı deneyi
+            # yalnız seçili hatali_ekle çağrısının bütün etkisini kaldırır.
+            ek(s.index("ver tok_ekle", a, son),
+               '} değilse eğer metin_baslar(arg_al(2), "cagri,") { ver 0; } ')
         if f == "bag_tani":
             ek(s.index("yazdir_hata(", im.end(), son), "eğer k95acik(k95n) == yanlış { ver 0; } ")
         if f == "rt_isaretle":

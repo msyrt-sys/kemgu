@@ -51,6 +51,12 @@ def bicimler():
         for n in (2, 3, 4)]
     # 35926 ve 30924, türü bilinen sabit çağrılarını 35927 öncesinde reddeder.
     yield (420073060,), [f'işlev f() {{ {v}(); }}' for v in ('1', 'doğru', '"a"', '1.0', 'boş', '[1]', "'a'")]
+    # tc227: aynı dosyadaki T054 ve diğer T007 kayıtlarından yalnız alan erişimini ayır.
+    kaynak, = Path("test/check_korpus").glob("tc227_02_*.kem")
+    satirlar = kaynak.read_text(encoding="utf-8").splitlines()
+    yapi, = (s for s in satirlar if s.startswith("yapı K "))
+    alan, = (s for s in satirlar if s.startswith("işlev o("))
+    yield (704202687,), [yapi + "\n" + alan, yapi + "\n" + alan.partition("{")[0] + "{ ver 1; }"]
     yield (122412169,), [
         '\n'.join(f'gerçekzamanlı işlev f{j}() {{ f{j+1}(); }}' for j in range(n))
         + f'\ngerçekzamanlı işlev f{n}() {{}}' for n in (32, 33, 34)]

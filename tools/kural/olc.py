@@ -20,7 +20,7 @@ def karar(d, sonuc):
     rc, cikti, hata = sonuc
     if d.kip == "--checkdump":
         return tuple(tuple(x.split(b"\t")) for x in cikti.splitlines() if x != b"OK")
-    if d.kip == "--bagimliliklar":
+    if d.kip in ("--bagimliliklar", "--arayuz"):
         return rc
     if rc:
         raise ValueError(f"{d.ad} IR üretilemedi {hata[:150]!r}")
@@ -161,12 +161,14 @@ def main():
         ciftler = list(korpus.beklentiler())
         bag = tanik.baglar(td, ciftler)
         yedek = list(tanik.yedek_dene(td))
+        cagrilar = list(tanik.cagri_dene(td))
         uc = list(denemeler(td))
         deneyler = list(yuzey(td)) + list(donmus(td))
         deneyler.extend(Deney(y.as_posix(), y) for y, _, _ in ciftler)
         deneyler.extend(d for _, d in uc)
         deneyler.extend(bag.values())
         deneyler.extend(yedek)
+        deneyler.extend(cagrilar)
         if len(set(deneyler)) != len(deneyler):
             raise ValueError("Aynı deney iki kez sayılmış")
         deneyler = esitlik(asli, der, deneyler, a.isci)
@@ -176,7 +178,7 @@ def main():
             a.rapor.write_text(tablo, encoding="utf-8")
         dogrula(TABLO.read_text(encoding="utf-8"), tablo)
         tanik.denetle(der, temel, durum, ciftler, bag)
-        tanik.yedek_dogrula(der, temel, durum, yedek)
+        tanik.yedek_dogrula(der, temel, durum, yedek, cagrilar)
         kanit(temel, durum, uc)
         dogrula(TABLO.with_name("tekil.tsv").read_text(encoding="utf-8"),
                 aciklar(der, temel, durum))

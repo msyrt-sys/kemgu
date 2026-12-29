@@ -25,8 +25,11 @@ class Deney:
     ad: str
     yol: Path
     kip: str = "--checkdump"
+    cagri: int = 0
 
     def kos(self, der, kural=""):
+        if self.cagri and kural == f",{self.cagri},":
+            kural = "cagri" + kural
         secim = ["--kural", kural] if kural else []
         hedef = [] if self.kip == "--bagimliliklar" else ["--mimari", IR_KIP.get(self.kip, "arm64")]
         p = subprocess.run([der, *secim, self.kip.removesuffix("-konak"), *hedef, self.yol], capture_output=True,
@@ -36,6 +39,8 @@ class Deney:
         if self.kip == "--checkdump" and not re.fullmatch(
                 rb'OK\r?\n|(?:[A-Z]+\d+[a-z]?\t\d+\t\d+\r?\n)+', p.stdout):
             raise ValueError(f"{self.ad} döküm {p.stdout[:240]!r}")
+        if self.kip == "--arayuz" and not (p.stdout.startswith(b"KEMGU-ARAYUZ\t") if p.returncode == 0 else not p.stdout):
+            raise ValueError(f"{self.ad} arayüz hükmü ile çıktı uyuşmuyor")
         return p.returncode, p.stdout, p.stderr
 
 

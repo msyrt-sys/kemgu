@@ -1,0 +1,3 @@
+// RET CT003 3 34 479237667
+uygula tam32 { işlev a(kendin) {} }
+işlev f(x: sabitsüre<tam32>) { x.a(); }
