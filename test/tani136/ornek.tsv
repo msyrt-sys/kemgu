@@ -1,0 +1,33 @@
+P090	Dönüş	işlev f() { ver 1 }
+P033	Sabit	sabit x: tam32 = 0
+P038	Küresel	küresel değişken x: tam32 = 0
+P042	İçe aktarma	kullan defter
+P082	Yerel değişken	işlev f(){ değişken x = 1 }
+P100	Atama	işlev f(){ x = 1 }
+P101	İfade deyimi	işlev f(){ f() }
+P018	alanının	yapı A { 1: tam32; }
+P018	Niteleyiciden	çıplak x
+P130	'kullan'	işlev f(){ kullan x; }
+P150	Dizi	işlev f(){ değişken x = [1,2; }
+P200	Döngü	işlev f(){ için : xs {} }
+P260	kapanmadı	işlev f(){ satıriçi_asm { mimari: arm64 şablon: "nop"
+P354	şerit	işlev f(x: vektör<tam32, doğru>){}
+P354	Varyant	çeşit A { B(tam32 }
+T001	beklenen tam32, bulunan metin	işlev f(){ değişken x: tam32 = "a"; }
+T020	beklenen tam32, bulunan metin	işlev f() -> tam32 { ver "a"; }
+T028	tamsayı	işlev f(){ değişken x = 1 & doğru; }
+T028	kapasitesi	işlev f(){ değişken x = dizi_olustur("a"); }
+T028	indisi	işlev f(){ değişken x: Dizi<tam32> = [1]; dizi_al(x, doğru); }
+T050	kendi içinde	yapı X { x: X; }
+CP005	kapsam sonunda	işlev f(){ değişken y: yetki<Dosya> = yetki_olustur(1,1); }
+CP005	tüketildi	işlev f(){ değişken y: yetki<Dosya> = yetki_olustur(1,1); imha(y); imha(y); }
+L001	Lineer	işlev f(){ değişken x = tekkez_olustur(1); }
+L002	Taşınmış	işlev f(){ değişken x = tekkez_olustur(1); imha(x); imha(x); }
+DRF006	öğe tipi belirsiz	işlev f(){ değişken k = kanal_oluştur(1); }
+DRF006	kapasitesi	işlev f(){ değişken k: kanal<tam32> = kanal_oluştur("a"); }
+V020	argüman sayısı	işlev f(){ değişken t = vektor_doldur(); }
+DRF006	taşınamaz	işlev f(){ değişken k: kanal<kesirli32> = kanal_oluştur(1); }
+T002	mi demek istediniz	işlev f(){ değişken sepet = 1; sepeti; }
+T002	tanımlı değil	işlev f(){ scope; }
+T002	`ölçüm` mi demek istediniz?	işlev f(){ değişken ölçüm = 1; olcumx; }
+T002	`şerit` mi demek istediniz?	işlev f(){ değişken şerit = 1; şrit; }

@@ -158,7 +158,7 @@
 3/t15_d1238_race_esles_desen.kem	ret	L002:26	
 3/t16_d1242_turkce_her_yer.kem	kabul	42	
 3/t16_özel.kem	parca	-	
-3/t17_d1238_ic_safe.kem	acik	kabul 42	G285/G296 yanlış L002
+3/t17_d1238_ic_safe.kem	kabul	42	D-1359
 3/t18_d1239_ic_modul_oz.kem	ret	T003:9	
 3/t19_d1239_ops.kem	ret	T003:16	
 3/t20_d1236_swap_wrap.kem	kabul	42	
@@ -370,7 +370,7 @@
 6/m18_oz.kem	parca	-	
 6/m24_bos.kem	parca	-	
 6/t01_iki_uygula_kacis.kem	ret	T024:7	
-6/t02_somut_generic_uygula.kem	acik	kabul 42	G324
+6/t02_somut_generic_uygula.kem	kabul	42	D-1394
 6/t03_tamam_alici.kem	ret	T014:20	
 6/t04_mod_cesit_kacis.kem	ret	G006:12	
 6/t05_mod_cesit_yerel_n.kem	ret	G006:13	
@@ -501,7 +501,7 @@ c1/t02_islev_degeri_yaris.kem	ret	L002:13
 9/p29.kem	kabul	0	
 9/p30.kem	ret	G006:24,L002:8	
 9/p31.kem	kabul	0	
-9/p32.kem	acik	kabul 0	G372
+9/p32.kem	kabul	0	
 9/p33.kem	kabul	0	
 9/p34.kem	kabul	0	
 9/p35.kem	kabul	0	
@@ -537,10 +537,10 @@ c1/t02_islev_degeri_yaris.kem	ret	L002:13
 12/p22.kem	kabul	42	D-1308
 12/p23.kem	ret	L002:7	
 12/p24.kem	ret	T001:2	
-12/p25.kem	kabul	1	`&` alıcıdan `&değişken` parametreye: inceleme emin olamadı
+12/p25.kem	ret	T001:10	D-1360: `d` bağlamsız `değer(Y { .. })` deseninde tipsizdi; `değişken d = Y { v: 1 }` ile aynı ret
 12/p26.kem	ret	G006:7	
-12/p27.kem	ret	T013:4	
-12/p28.kem	acik	kabul 42	G368
+12/p27.kem	ret	T043:4	
+12/p28.kem	kabul	42	
 12/p29.kem	ret	T007:9	
 12/p30.kem	kabul	42	
 12/p31.kem	ret	T007:9	
@@ -568,3 +568,25 @@ c1/t02_islev_degeri_yaris.kem	ret	L002:13
 12/p53.kem	kabul	42	
 12/p54.kem	ret	T001:6	
 12/p55.kem	ret	T001:5	
+h3/d1359_b.kem	parca	-	
+h3/d1359_ic_baslatir.kem	ret	L002:10,L002:15,L002:22	D-1359
+h3/d1359_ic_guvenli.kem	kabul	42	D-1359
+h3/d1359_m.kem	parca	-	
+h3/d1359_tanik.kem	ret	L002:9	D-1359 (G356)
+h3/d1370_donus.kem	kabul	42	D-1370
+h3/d1371_kacan.kem	kabul	panik	D-1371
+h3/d1371_eksi.kem	kabul	panik	D-1371
+h3/d1372_red.kem	ret	LC001:9,LC001:10,LC001:11,LC001:12,LC001:13,LC001:14,LC001:15,LC001:16,LC001:17,LC001:18,L002:19,LC001:20,LC001:21,LC001:22,L002:23	D-1372
+h3/d1372_iyi.kem	kabul	42	D-1372
+h3/d1373_red.kem	ret	LR002:7,LR002:8,LR002:9,LR002:10,LR002:11,LR002:12	D-1373
+h3/d1373_iyi.kem	kabul	42	D-1373
+h3/d1376_red.kem	ret	LR002:6,LR002:7,LR002:8,LR002:9,LR002:10,LR002:11,LR002:12,LR002:13,LR002:14	D-1376
+h3/d1376_iyi.kem	kabul	42	D-1376
+h3/d1374_red.kem	ret	L001:4,L001:5,L001:6,L001:7	D-1374
+h3/d1374_iyi.kem	kabul	42	D-1374
+h3/d1375_red.kem	ret	L001:3,L001:4,L001:5,L001:6,L001:7,L001:8	D-1375
+h3/d1375_iyi.kem	kabul	42	D-1375
+h3/d1377_red.kem	ret	G006:12,G006:13,G006:14,G006:15,G006:16,G006:17,G006:18,G006:19,G006:20,G006:21,G006:22,G006:23,G006:24,G006:25,G006:26,G006:27,G006:28,G006:29,G006:30,G006:31,G006:32	D-1377
+h3/d1377_iyi.kem	kabul	42	D-1377
+h3/d1378_red.kem	ret	RT004:13,RT004:14,RT004:15,RT004:16,RT004:17,RT005:18,RT003:19	D-1378
+h3/d1378_iyi.kem	kabul	42	D-1378

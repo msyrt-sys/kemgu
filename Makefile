@@ -588,7 +588,7 @@ kemgu_self: $(BUILD)/kemgu$(EXE) selfhost/konak.kem $(BUILD)/kdl_runtime.o
 	@echo "$(BUILD)/kemgu_self$(EXE) uretildi + duman denetimi gecti."
 
 
-calistir_stdlib_check: $(BUILD)/kemgu$(EXE) calistir_kripto_check | $(BUILD)
+calistir_stdlib_check: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o calistir_kripto_check | $(BUILD)
 	@# Gecici adlar kabuk PID'i tasir: takimda bu tarif ic make'lerle ayni anda birden cok kez kosar.
 	@echo "stdlib tip kontrolu (kutuphane + test birlestirilerek)..."
 	@for f in stdlib/temel/*.kem stdlib/*.kem; do \

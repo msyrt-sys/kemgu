@@ -1,0 +1,10 @@
+# Sürücü alt yapımındaki konak ve ARM şemsiyeleri.
+test/kesirli132/*	calistir_surucu_konak calistir_arm_surucu_ssh
+tests/qemu/*132.py	calistir_arm_surucu_ssh
+runtime/kem_kesirli.kem	calistir_surucu_konak calistir_arm_surucu_ssh
++tests/drivers/mk/132-kesirli.mk	calistir_surucu_konak calistir_arm_surucu_ssh calistir_kapi_kayit
++runtime/kem_dizi_genis*.kem	calistir_arm_surucu_ssh
++runtime/mimari/arm64/kem_vfs_hw*.kem	calistir_arm_surucu_ssh
++runtime/mimari/x86_64/kem_gc_yurut*.kem	calistir_arm_surucu_ssh
++docs/drivers/codex132*	calistir_belge_baglari
++otomasyon/chatgpt/codex132*	calistir_belge_baglari

@@ -31,56 +31,57 @@ def olaylar():
         yield tus(28)
 
     kapat = tus(62, 4)
-    yield 'ilk', 72, 68, 10
+    yield 'ilk', 104, 72, 10
     yield from menu(0)
-    yield 'ac', 88, 76, 10
+    yield 'ac', 120, 104, 10
     yield from yaz('echo ışık')
     yield tus(28)
-    yield 'terminal', 88, 116, 4
+    yield 'terminal', 120, 176, 4
     yield tus(15, 4)
-    yield 'odak', 72, 68, 10
+    yield 'odak', 104, 72, 10
     yield tus(15, 4)
-    for x, y, bas in [(120, 82, 0), (120, 82, 1), (224, 130, 1), (224, 130, 0), (0, 0, 0)]:
+    for x, y, bas in [(148, 106, 0), (148, 106, 1), (252, 154, 1), (252, 154, 0), (0, 0, 0)]:
         yield f'fare {x} {y} {bas}'
-    yield 'tasi', 192, 124, 10
+    yield 'tasi', '136+(e.gen/1024)*88', '112+(e.gen/1024)*40', 10
     yield tus(347, bas=1)
     yield tus(333)
     yield tus(347, bas=0)
-    yield 'dose', 'e.gen/2+8', 4, 10
+    yield 'dose', 'e.gen/2+8', 8, 10
     yield kapat
-    yield 'kapat', 72, 68, 10
+    yield 'kapat', 104, 72, 10
     yield from menu(1)
-    yield 'dosyalar', 88, 76, 8
+    yield 'dosyalar', 120, 104, 8
     yield tus(336)
-    yield 'sec', 168, 116, 4
+    yield 'sec', 280, 176, 4
     yield tus(28)
     yield tus(336)
-    yield 'resim', 168, 116, 8
+    yield 'resim', 280, 176, 8
     yield tus(28)
-    yield 'goruntule', 104, 84, 13
-    yield 'png', 104, 108, 32
+    yield 'goruntule', 136, '72+(e.gen/1024)*64', 13
+    yield 'png', 136, '128+(e.gen/1024)*64', 82
     yield kapat
-    yield 'geri', 88, 76, 8
+    yield 'geri', 120, 104, 8
     yield kapat
     yield from menu(1)
-    yield 'duzenle', 88, 76, 7
+    yield 'duzenle', 120, 104, 7
     yield from yaz('çığ')
-    yield 'turkce', 88, 100, 3
+    yield 'turkce', 176, 160, 3
     yield kapat
-    yield from yaz('e')
+    # Onayda fiziksel E tarama kodunu da ilet. 30, A tuşudur.
+    yield tus(18, u=ord('e'))
     yield from menu(2)
-    yield 'ayarlar', 88, 76, 7
+    yield 'ayarlar', 120, 104, 7
     yield tus(59)
-    yield 'ag', 88, 100, 12
+    yield 'ag', 120, 160, 12
     yield tus(59)
     yield kapat
     yield from menu(2)
-    yield 'gorev', 88, 76, 16
-    yield 'liste', 88, 132, 24
+    yield 'gorev', 120, 104, 16
+    yield 'liste', 120, 192, 24
     yield tus(60)
-    yield 'bellek', 360, 292, 15
+    yield 'bellek', 448, 352, 15
     yield kapat
-    yield 'don', 72, 68, 10
+    yield 'don', 104, 72, 10
     # Menü seçimini bir sonraki tur için ilk satıra döndür.
     yield tus(59, 4)
     for _ in range(6):

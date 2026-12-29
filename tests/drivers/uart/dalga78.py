@@ -18,6 +18,7 @@ if __name__ == '__main__' and not (shutil.which('qemu-system-x86_64') and Path('
 from dalga76 import hazirla, paketle, pxe, gop_kipi, gpt, DATA, oku
 from dalga73_pxe import karma
 from masa_soket import oturum
+from masa_tur import qemu_tablo
 from dalga35_dns_kahin import DnsSunucu, CACHE
 from kabul import kos, parametre, GECTI, YOK, SATIR
 
@@ -79,7 +80,8 @@ def deney(w, c):
             once = json.loads(a.durum.read_text(encoding='utf-8'))['sonuc']
             assert once['RAM diski'][0] == GECTI and 'DHCP' not in once, once
             a.surdur = True
-            rc = kos(s, a)
+            with qemu_tablo():
+                rc = kos(s, a)
             durum = json.loads(a.durum.read_text(encoding='utf-8'))['sonuc']
             assert once.items() <= durum.items()
             assert rc == 2 and set(durum) == set(SATIR), durum

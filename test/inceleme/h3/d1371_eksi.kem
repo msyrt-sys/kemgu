@@ -1,0 +1,8 @@
+// Eksi öğe sayısı, bağlanmadan dönen `bölge_al`da da panik verir.
+işlev kac(y: &yetki<Bellek>, n: tam32) -> *tam8 { ver bölge_al(y, n); }
+işlev main() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken p: *tam8 = kac(&y, 0 - 3);
+    geri_al(y);
+    güvensiz { ver p[0] olarak tam32; }
+}

@@ -1,0 +1,15 @@
+// [D-1376] Tip belirtimi olmayan generic kurucu lineer yükü saklayıp düşürüyordu. Belirtimli biçim öteden beri LR002.
+çeşit C<T> { V(T), S(seçimlik<T>), I(tam32, T), Y }
+yapı Ku<T> { v: T; }
+yapı Ks<T> { v: seçimlik<T>; }
+işlev al<T>(c: C<T>) -> tam32 { ver 0; }
+işlev r1() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken c = C::V(b); ver 0; }
+işlev r2() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken c: C<tekkez<tam32>> = C::V(b); ver 0; }
+işlev r3() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); C::V(b); ver 0; }
+işlev r4() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken c = C::S(değer(b)); ver 0; }
+işlev r5() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken c = C::I(1, b); ver 0; }
+işlev r6() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); ver al(C::V(b)); }
+işlev r7() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken c = Ku { v: b }; ver 0; }
+işlev r8() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken c = Ks { v: değer(b) }; ver 0; }
+işlev r9() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken c = [C::V(b)]; ver 0; }
+işlev main() -> tam32 { ver 0; }

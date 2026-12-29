@@ -20,6 +20,8 @@ for p in metin dizi sayi; do
             if [ $rc -ne 134 ] || ! command grep -q "^PANIK: " "$W/hata"; then
                 echo "  🔴 $p $kip sınır=$sinir: çıkış $rc (134 beklenir) · $(head -c 160 "$W/hata")"; hata=1
             fi
+            # [D-1365] panikten önce yazılan satır dosyada durur
+            [ "$(cat "$W/cikti")" = 41 ] || { echo "  🔴 $p $kip sınır=$sinir: panikten önceki çıktı kayıp"; hata=1; }
         done
     done
 done

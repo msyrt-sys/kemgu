@@ -14,7 +14,7 @@ from arm_kabuk_parite import ISTEM
 from arm_ramfb_kahin import kabuk_ac
 from bekle import bekle
 from dalga43_arm import EK, git
-from masa100 import ODAK
+from gorunum139 import ODAK, baslik
 from oturum104 import Tablet, hucre
 from qemu_arm import hizlandirici
 from smp_kahin import bellek, sayac, semboller
@@ -160,11 +160,12 @@ def kos(w, img, derleyici, cekirdek, hiz, gic):
         s.yaz(b'baslat masaustu oturum\n')
         kuyruk_ilk_kareden_once(s, q, vm, sim, p)
         c = Tablet(vm, s, q, img)
-        hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+        hucre(c, *baslik(), 'Terminal 1', arka=ODAK)
         c.hazir()
         o.bosta('masaüstü')
         o.uyandirir('klavye', GIRIS, lambda i: c.vurus('a'))
-        hucre(c, 72, 92, '> '+'a'*20)
+        from piksel139 import istem
+        istem(c, 'a'*20)
         o.uyandirir('tablet', GIRIS, lambda i: git(q, 700+10*i, 500, 1280, 800))
         c.vurus('esc')
         s.bekle(ISTEM)

@@ -1,0 +1,9 @@
+// [D-1394] Kendi tip parametresi bileşik tipin içinde olan yöntemler: ana_d1394_yontem ve _hata içe alır.
+genel yapı N { genel a: tam32; }
+uygula N {
+    işlev sar<U>(&kendin, x: U) -> Dizi<U> { ver [x]; }
+    işlev ek<U>(&kendin, a: Dizi<U>, b: U) { dizi_ekle(a, b); }
+}
+özellik Oz { işlev t(&kendin) -> tam32; işlev vek<U>(&kendin, a: Dizi<U>, b: U) { dizi_ekle(a, b); } }
+uygula Oz için N { işlev t(&kendin) -> tam32 { ver kendin.a; } }
+genel işlev yap() -> N { ver N { a: 1 }; }

@@ -113,7 +113,7 @@
                 "severity": 1,
                 "code": "P090",
                 "source": "kemgu",
-                "message": "';' bekleniyor"
+                "message": "Dönüş deyimi bitmedi. Sonuna ';' koyun."
               }
             ]
           }

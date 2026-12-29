@@ -2,23 +2,26 @@
 from bekle import bekle
 from dalga75 import Bellek
 from dalga33_pencere_kahin import git, dugme
-from masa_piksel import ILK, model, karsilastir, ozetler
-from masaustu_oyna import oyna, TABLO
+from masa_piksel import ILK, IKI, TASINDI, model, karsilastir, ozetler
+from contextlib import contextmanager
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import masaustu_oyna
 from tus import Vurucu
 
 TUS = {'alt': 56, 'f1': 59, 'ret': 28, 'tab': 15, 'meta_l': 347, 'right': 333, 'up': 328, 'f4': 62}
-IKI = (2, 80, 72)
 YARIM = (2, 512, 0, 512, 744)
 CEYREK = (2, 512, 0, 512, 372)
 TUR = (
     ('aç', ('alt f1', 'ret'), (ILK, IKI)),
     ('odak', ('alt tab',), (IKI, ILK)),
     ('geri', ('alt tab',), (ILK, IKI)),
-    ('taşı', ((120, 82, 0), (120, 82, 1), (224, 130, 1), (224, 130, 0)), (ILK, (2, 184, 120))),
+    ('taşı', ((152, 106, 0), (152, 106, 1), (256, 154, 1), (256, 154, 0)), (ILK, TASINDI)),
     ('yarım', ('meta_l right',), (ILK, YARIM)),
     ('çeyrek', ('meta_l up',), (ILK, CEYREK)),
-    ('küçült', ((992, 10, 0), (992, 10, 1), (992, 10, 0)), (ILK,)),
-    ('geri aç', ((225, 756, 0), (225, 756, 1), (225, 756, 0), (0, 0, 0)), (ILK, CEYREK)),
+    ('küçült', ((983, 10, 0), (983, 10, 1), (983, 10, 0)), (ILK,)),
+    ('geri aç', ((304, 756, 0), (304, 756, 1), (304, 756, 0), (0, 0, 0)), (ILK, CEYREK)),
     ('kapat', ('alt f4',), (ILK,)),
 )
 
@@ -83,6 +86,16 @@ def tablo():
         yield '\t'.join((ad, komut, *alanlar))+'\n'
 
 
+@contextmanager
+def qemu_tablo():
+    # Fiziksel koşucunun arşiv tablosuna yazmadan aynı ayrıştırıcıyı kullan.
+    with TemporaryDirectory(dir='build') as td:
+        yol = Path(td)/'tur.tsv'
+        yol.write_text(''.join(tablo()), encoding='utf-8', newline='')
+        with patch.object(masaustu_oyna, 'TABLO', yol):
+            yield
+
+
 def tur(s, oku, usb=None):
     sonuc = []
     adimlar = model_tur()
@@ -104,8 +117,8 @@ def tur(s, oku, usb=None):
             bekle(ad, oku, lambda v: v.startswith(govde), sure=15, aralik=.1)
             gozle(ad, s.komut('ekran ozet'))
     else:
-        assert TABLO.read_text(encoding='utf-8') == ''.join(tablo())
-        oyna(s, gozle)
+        with qemu_tablo():
+            masaustu_oyna.oyna(s, gozle)
     assert len(sonuc) == len(TUR)+1
     return sonuc
 

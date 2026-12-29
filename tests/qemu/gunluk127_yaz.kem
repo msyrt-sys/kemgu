@@ -1,0 +1,21 @@
+// Yalnız deneme imajında. Sıfırlama bağımsız karışık turlar içindir.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc==2 ve kag_esit(sis_argv(argv,1),"sifirla") {
+        için ad: ["/ev/yeni/ilk.txt","/ev/yeni/çiçekli-günün-öyküsü.txt","/ev/yeni/selam.txt",
+                    "/ev/yeni/kopya.txt","/ev/yeni/yedek.txt"] {
+            eğer sis_sil(ad)!=0 { ver 1; }
+        }
+        eğer sis_tasi("/ev/yeni/git.txt","/ev/is/git.txt")!=0 veya
+            sis_tasi("/ev/is/son.txt","/ev/is/ad.txt")!=0 veya sis_esitle()!=0 { ver 2; }
+        kag_satir("Tur temiz");
+        ver 0;
+    }
+    değişken fd: tam64=sis_ac("/ev/yeni/selam.txt",35);
+    eğer fd<0 { ver 3; }
+    değişken s: metin=metin_birlestir("merhaba",kod_metin(10));
+    değişken n: tam64=metin_uzunluk(s) olarak tam64;
+    değişken r: tam64=kag_hepsini_yaz(fd,sis_metin_adres(s),n);
+    eğer sis_kapat(fd)!=0 veya r!=n veya sis_esitle()!=0 { ver 4; }
+    kag_satir("Dosya hazır");
+    ver 0;
+}

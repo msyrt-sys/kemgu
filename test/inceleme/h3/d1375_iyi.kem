@@ -1,0 +1,17 @@
+// [D-1375] Devralınan gövde `kendin`i her yolda bir kez tüketirse ya da ödünç alırsa lineer yapıda da geçerlidir.
+yapı tekkez K { x: tekkez<tam32>; }
+özellik O {
+    işlev bit(kendin) -> tam32;
+    işlev bak(&kendin) -> tam32 { ver 1; }
+    işlev tuk(kendin, o: seçimlik<tam32>) -> tam32 {
+        eğer kendin.bak() > 5 { imha(kendin); ver 0; }
+        eşleş o { değer(n) => { ver kendin.bit() + n; } hiç => { ver kendin.bit(); } }
+    }
+}
+uygula O için K { işlev bit(kendin) -> tam32 { değişken r: tam32 = kullan(kendin.x); imha(kendin); ver r; } }
+işlev main() -> tam32 {
+    değişken k: K = K { x: tekkez_olustur(20) };
+    değişken z: K = K { x: tekkez_olustur(16) };
+    değişken b: tam32 = k.bak();
+    ver k.tuk(değer(5)) + z.tuk(hiç) + b;
+}

@@ -1,0 +1,387 @@
+// Binary64 için tam oran yöntemi. Her doğal sayının ilk sözcüğü uzunluk,
+// kalanları küçük uçtan 2^30 tabanında. Sabit alan çağıranın yığınındadır.
+// Sınırlar ve yuvarlama gerekçesi docs/drivers/codex132/SOZLESME.md içinde.
+yapı KsBlok { a: tam64; b: tam64; c: tam64; d: tam64; }
+yapı KsAlan { a: KsBlok; b: KsBlok; c: KsBlok; d: KsBlok; }
+yapı KsSayi { a: KsAlan; b: KsAlan; c: KsAlan; d: KsAlan; }
+sabit KS_TABAN: tam64 = 1073741824;
+sabit KS_BIR: tam64 = 4503599627370496;
+sabit KS_SON: tam64 = 9218868437227405312;
+
+çıplak işlev ks_oku(p: tam64, i: tam32) -> tam64 {
+    değişken q: *tam32 = (p + (i olarak tam64) * 4) olarak *tam32;
+    ver (*q) olarak tam64;
+}
+çıplak işlev ks_yaz(p: tam64, i: tam32, x: tam64) {
+    değişken q: *tam32 = (p + (i olarak tam64) * 4) olarak *tam32;
+    *q = x olarak tam32;
+}
+çıplak işlev ks_n(p: tam64) -> tam32 { ver ks_oku(p, 0) olarak tam32; }
+
+çıplak işlev ks_kur(p: tam64, x: tam64) {
+    ks_yaz(p, 1, x & (KS_TABAN - 1));
+    ks_yaz(p, 2, x >> 30);
+    eğer x >= KS_TABAN { ks_yaz(p, 0, 2); }
+    değilse { ks_yaz(p, 0, 1); }
+}
+
+// Çarpan en çok 2^30, elde bir uzva sığar.
+çıplak işlev ks_carp(p: tam64, c: tam64, ek: tam64) {
+    değişken elde = ek;
+    değişken n = ks_n(p);
+    değişken i = 1;
+    iken i <= n {
+        elde = elde + ks_oku(p, i) * c;
+        ks_yaz(p, i, elde & (KS_TABAN - 1));
+        elde = elde >> 30;
+        i = i + 1;
+    }
+    eğer elde != 0 {
+        ks_yaz(p, i, elde);
+        ks_yaz(p, 0, i olarak tam64);
+    }
+}
+
+çıplak işlev ks_bes(p: tam64, us: tam32) {
+    değişken n = us;
+    // 5**12 <= 2**30 < 5**13
+    iken n >= 12 { ks_carp(p, 244140625, 0); n = n - 12; }
+    değişken c: tam64 = 1;
+    iken n > 0 { c = c * 5; n = n - 1; }
+    eğer c > 1 { ks_carp(p, c, 0); }
+}
+
+çıplak işlev ks_kaydir(p: tam64, bit: tam32) {
+    değişken n = bit / 30;
+    değişken r = bit % 30;
+    eğer r > 0 { ks_carp(p, (1 olarak tam64) << r, 0); }
+    eğer n == 0 { ver; }
+    değişken i = ks_n(p);
+    ks_yaz(p, 0, (i+n) olarak tam64);
+    iken i > 0 { ks_yaz(p, i+n, ks_oku(p, i)); i = i - 1; }
+    iken n > 0 { ks_yaz(p, n, 0); n = n - 1; }
+}
+
+çıplak işlev ks_bit(x: tam64) -> tam32 {
+    değişken v = x;
+    değişken n = 0;
+    iken v > 0 { v = v >> 1; n = n + 1; }
+    ver n;
+}
+
+çıplak işlev ks_uzunluk(p: tam64) -> tam32 {
+    değişken n = ks_n(p);
+    ver (n-1)*30 + ks_bit(ks_oku(p,n));
+}
+
+// Uzun bölme. Bölenin tepe biti 29'da. İki uzuvdan tahmin edilen
+// bölüm büyük gelirse böleni geri ekle. Kalan pay alanında kalır.
+çıplak işlev ks_bol(a: tam64, b: tam64, kayma: tam32) -> tam64 {
+    değişken duzelt = 30 - ks_bit(ks_oku(b, ks_n(b)));
+    değişken sol = kayma;
+    // Negatif kaymada önce bölen büyür, sonra iki tarafı birlikte hizala.
+    eğer kayma < 0 {
+        sol = 0;
+        ks_kaydir(b, 0 - kayma);
+        duzelt = 30 - ks_bit(ks_oku(b, ks_n(b)));
+    }
+    ks_kaydir(b, duzelt);
+    ks_kaydir(a, sol + duzelt);
+    değişken n = ks_n(b);
+    değişken m = ks_n(a);
+    değişken ust = ks_oku(b, n);
+    ks_yaz(a, m+1, 0);
+    değişken j = m - n;
+    değişken sonuc: tam64 = 0;
+    iken j >= 0 {
+        değişken t = j+n+1;
+        değişken q = (ks_oku(a,t)*KS_TABAN + ks_oku(a,t-1)) / ust;
+        eğer q >= KS_TABAN { q = KS_TABAN-1; }
+        değişken borc: tam64 = 0;
+        değişken i = 1;
+        iken i <= n {
+            değişken v = ks_oku(a,i+j) - q*ks_oku(b,i) - borc;
+            ks_yaz(a,i+j,v & (KS_TABAN-1));
+            borc = 0 - (v >> 30);
+            i = i+1;
+        }
+        değişken ust_kalan = ks_oku(a,t) - borc;
+        iken ust_kalan < 0 {
+            q = q-1;
+            değişken elde: tam64 = 0;
+            i = 1;
+            iken i <= n {
+                elde = elde + ks_oku(a,i+j) + ks_oku(b,i);
+                ks_yaz(a,i+j,elde & (KS_TABAN-1));
+                elde = elde >> 30;
+                i = i+1;
+            }
+            ust_kalan = ust_kalan + elde;
+        }
+        sonuc = sonuc*KS_TABAN + q;
+        j = j-1;
+    }
+    iken m > n { ks_yaz(a,m,0); m = m-1; }
+    iken m > 1 ve ks_oku(a,m)==0 { m = m-1; }
+    ks_yaz(a,0,m olarak tam64);
+    ver sonuc;
+}
+
+// a * 5^bes * 2^iki. İki koruma biti ve bölme kalanı çifte
+// yuvarlamayı önler. Atılan sıfır dışı rakam tam yarımı yukarı taşır.
+çıplak işlev ks_ikili(a: tam64, b: tam64, bes: tam32, iki: tam32, atik: mantıksal) -> tam64 {
+    ks_kur(b,1);
+    eğer bes > 0 { ks_bes(a,bes); }
+    eğer bes < 0 { ks_bes(b,0-bes); }
+    değişken us = ks_uzunluk(a) - ks_uzunluk(b) + iki;
+    eğer us > 1024 { ver KS_SON; }
+    eğer us < -1075 { ver 0; }
+    eğer us < -1022 { us = -1022; }
+    değişken q = ks_bol(a,b,iki + 54 - us);
+    değişken bolen: tam64 = 4;
+    eğer q < KS_BIR*4 ve us > -1022 { us = us-1; bolen = 2; }
+    eğer us > 1023 { ver KS_SON; }
+    değişken m = q / bolen;
+    değişken r = (q % bolen)*2;
+    eğer r > bolen veya (r == bolen ve (atik veya (m&1)!=0 veya ks_n(a)>1 veya ks_oku(a,1)!=0)) {
+        m = m+1;
+    }
+    ver ((us+1022) olarak tam64)*KS_BIR + m;
+}
+
+çıplak işlev ks_bayt(p: tam64) -> tam32 {
+    değişken q: *tam8 = p olarak *tam8;
+    ver (*q) olarak tam32;
+}
+
+çıplak işlev ks_atla(p: tam64, gevsek: mantıksal) -> tam64 {
+    değişken q = p;
+    eğer gevsek { iken ks_bayt(q)==95 { q = q+1; } }
+    ver q;
+}
+
+çıplak işlev ks_rakam(c: tam32, hex: mantıksal) -> tam32 {
+    eğer c>=48 ve c<=57 { ver c-48; }
+    değişken k = c|32;
+    eğer hex ve k>=97 ve k<=102 { ver k-87; }
+    ver -1;
+}
+
+// Sıkı kipte geçersizliğin tek belirteci +sonsuz. Gevşek kip yalnız
+// ondalik_bicimle içindir. Alt çizgileri kopyalamadan akışta atlar.
+çıplak işlev ks_coz(s: *tam8, gevsek: mantıksal) -> tam64 {
+    değişken p = s olarak tam64;
+    eğer p==0 { eğer gevsek { ver 0; } ver KS_SON; }
+    p = ks_atla(p,gevsek);
+    değişken c = ks_bayt(p);
+    iken gevsek ve (c==32 veya (c>=9 ve c<=13)) {
+        p = ks_atla(p+1,gevsek);
+        c = ks_bayt(p);
+    }
+    değişken isaret: tam64 = 0;
+    eğer c==45 { isaret = (1 olarak tam64)<<63; }
+    eğer c==45 veya (gevsek ve c==43) {
+        p = ks_atla(p+1,gevsek);
+        c = ks_bayt(p);
+    }
+    değişken hex = yanlış;
+    eğer gevsek ve c!=0 {
+        değişken sonraki = ks_atla(p+1,doğru);
+        değişken d = ks_bayt(sonraki)|32;
+        eğer c==48 ve d==120 {
+            hex = doğru;
+            p = ks_atla(sonraki+1,doğru);
+        }
+        eğer d==110 ve (c|32)==105 ve (ks_bayt(ks_atla(sonraki+1,doğru))|32)==102 {
+            ver isaret|KS_SON;
+        }
+        eğer d==97 ve (c|32)==110 ve (ks_bayt(ks_atla(sonraki+1,doğru))|32)==110 {
+            ver isaret|KS_SON|(KS_BIR>>1);
+        }
+    }
+    değişken z = KsBlok {a:0,b:0,c:0,d:0};
+    değişken y = KsAlan {a:z,b:z,c:z,d:z};
+    değişken pay = KsSayi {a:y,b:y,c:y,d:y};
+    değişken payda = pay;
+    değişken a = (&değişken pay) olarak *tam32 olarak tam64;
+    değişken b = (&değişken payda) olarak *tam32 olarak tam64;
+    ks_kur(a,0);
+    değişken nokta = yanlış;
+    değişken okundu = yanlış;
+    değişken kesir = yanlış;
+    değişken atik = yanlış;
+    değişken hane = 0;
+    değişken us: tam64 = 0;
+    değişken adim: tam64 = 1;
+    değişken taban: tam64 = 10;
+    değişken sinir = 800;
+    eğer hex { adim = 4; taban = 16; sinir = 32; }
+    c = ks_bayt(p);
+    iken (c==46 ve değil nokta) veya ks_rakam(c,hex)>=0 {
+        eğer c==46 ve değil nokta {
+            eğer değil gevsek ve değil okundu { ver KS_SON; }
+            nokta = doğru;
+        } değilse {
+            değişken v = ks_rakam(c,hex);
+            okundu = doğru;
+            eğer nokta { us = us-adim; kesir = doğru; }
+            eğer hane==sinir {
+                us = us+adim;
+                eğer v!=0 { atik = doğru; }
+            } değilse eğer hane!=0 veya v!=0 {
+                ks_carp(a,taban,v olarak tam64);
+                hane = hane+1;
+            }
+        }
+        p = ks_atla(p+1,gevsek);
+        c = ks_bayt(p);
+    }
+    eğer değil okundu {
+        eğer hex { ver isaret; }
+        eğer gevsek { ver 0; }
+        ver KS_SON;
+    }
+    eğer değil gevsek ve nokta ve değil kesir { ver KS_SON; }
+    eğer (hex ve (c|32)==112) veya (değil hex ve (c|32)==101) {
+        p = ks_atla(p+1,gevsek);
+        c = ks_bayt(p);
+        değişken eksi = c==45;
+        eğer eksi veya c==43 { p = ks_atla(p+1,gevsek); c = ks_bayt(p); }
+        eğer değil gevsek ve (c<48 veya c>57) { ver KS_SON; }
+        değişken ek: tam64 = 0;
+        iken c>=48 ve c<=57 {
+            eğer ek<10000000000 { ek = ek*10 + ((c-48) olarak tam64); }
+            p = ks_atla(p+1,gevsek);
+            c = ks_bayt(p);
+        }
+        eğer eksi { us = us-ek; } değilse { us = us+ek; }
+    }
+    eğer değil gevsek ve c!=0 { ver KS_SON; }
+    eğer hane==0 { ver isaret; }
+    değişken derece = us + (hane olarak tam64)*adim - adim;
+    eğer hex {
+        eğer derece > 1023 { ver isaret|KS_SON; }
+        eğer derece < -1078 { ver isaret; }
+        ver isaret|ks_ikili(a,b,0,us olarak tam32,atik);
+    }
+    eğer derece>308 { ver isaret|KS_SON; }
+    eğer derece< -324 { ver isaret; }
+    ver isaret|ks_ikili(a,b,us olarak tam32,us olarak tam32,atik);
+}
+
+çıplak işlev ks_mutlak(x: tam64) -> tam64 { ver x & 9223372036854775807; }
+
+genel çıplak işlev ks_metin_kesirli_gecerli(s: *tam8) -> mantıksal {
+    ver ks_mutlak(ks_coz(s,yanlış)) < KS_SON;
+}
+
+genel çıplak işlev ks_metin_kesirli(s: *tam8) -> kesirli64 {
+    değişken bit = ks_coz(s,yanlış);
+    eğer ks_mutlak(bit)>=KS_SON { bit = 0; }
+    değişken q = (&değişken bit) olarak *kesirli64;
+    ver *q;
+}
+
+çıplak işlev ks_koy(p: tam64, c: tam32) -> tam64 {
+    değişken q = p olarak *tam8;
+    *q = c olarak tam8;
+    ver p+1;
+}
+
+// %g seçimini yuvarlanmış üs ve istenen hassasiyet belirler.
+// İlk basamağın ağırlığı on, sondaki sıfırları yazmak gerekmez.
+çıplak işlev ks_bas(p: tam64, sayi: tam64, on: tam64, us: tam32, adet: tam32) {
+    değişken q = p;
+    değişken e = us;
+    değişken bilim = e < -4 veya e >= adet;
+    eğer bilim { e = 0; }
+    eğer e<0 {
+        q = ks_koy(q,48);
+        q = ks_koy(q,46);
+        iken e< -1 { q = ks_koy(q,48); e = e+1; }
+    }
+    değişken m = sayi;
+    değişken k = on;
+    iken k>0 ve (m!=0 veya e>=0) {
+        q = ks_koy(q,48 + ((m/k) olarak tam32));
+        m = m%k;
+        k = k/10;
+        eğer e==0 ve m!=0 { q = ks_koy(q,46); }
+        e = e-1;
+    }
+    eğer bilim {
+        q = ks_koy(q,101);
+        e = us;
+        eğer e<0 { q = ks_koy(q,45); e = 0-e; }
+        değilse { q = ks_koy(q,43); }
+        eğer e>=100 { q = ks_koy(q,48+e/100); }
+        q = ks_koy(q,48+(e/10)%10);
+        q = ks_koy(q,48+e%10);
+    }
+    ks_koy(q,0);
+}
+
+genel çıplak işlev ks_bicim(out: tam64, bit: tam64, ilk: tam32, nan_eksi: mantıksal) {
+    değişken x = ks_mutlak(bit);
+    değişken p = out;
+    eğer bit<0 ve (nan_eksi veya x<=KS_SON) { p = ks_koy(p,45); }
+    eğer x==0 { ks_koy(ks_koy(p,48),0); ver; }
+    eğer x>=KS_SON {
+        eğer x==KS_SON { p = ks_koy(ks_koy(ks_koy(p,105),110),102); }
+        değilse { p = ks_koy(ks_koy(ks_koy(p,110),97),110); }
+        ks_koy(p,0);
+        ver;
+    }
+    değişken z = KsBlok {a:0,b:0,c:0,d:0};
+    değişken y = KsAlan {a:z,b:z,c:z,d:z};
+    değişken pay = KsSayi {a:y,b:y,c:y,d:y};
+    değişken payda = pay;
+    değişken a = (&değişken pay) olarak *tam32 olarak tam64;
+    değişken b = (&değişken payda) olarak *tam32 olarak tam64;
+    değişken us = (x>>52) olarak tam32;
+    değişken m = x & (KS_BIR-1);
+    eğer us==0 { us = 1; } değilse { m = m+KS_BIR; }
+    us = us-1075;
+    // floor(log10(2^n)), n = -1074..1023. Bir fazla rakam ve kalanı
+    // sakla. Her hassasiyet doğrudan bu kesilmemiş değerden yuvarlanır.
+    değişken derece = ((us+ks_bit(m)-1)*78913)>>18;
+    değişken carpan = 17-derece;
+    ks_kur(a,m);
+    ks_kur(b,1);
+    eğer carpan>0 { ks_bes(a,carpan); }
+    eğer carpan<0 { ks_bes(b,0-carpan); }
+    değişken tam = ks_bol(a,b,us+carpan);
+    değişken kalan = ks_n(a)>1 veya ks_oku(a,1)!=0;
+    değişken bolen: tam64 = 1000;
+    değişken on: tam64 = 100000000000000;
+    eğer ilk==6 { bolen = 1000000000000; on = 100000; }
+    eğer tam>=1000000000000000000 { derece = derece+1; bolen = bolen*10; }
+    değişken adet = ilk;
+    iken adet<=17 {
+        değişken aday = tam/bolen;
+        değişken fark = (tam%bolen)*2;
+        eğer fark>bolen veya (fark==bolen ve (kalan veya (aday&1)!=0)) { aday = aday+1; }
+        değişken e = derece;
+        eğer aday==on*10 { aday = on; e = e+1; }
+        değişken k = e-adet+1;
+        ks_kur(a,aday);
+        eğer adet==6 veya adet==17 veya ks_ikili(a,b,k,k,yanlış)==x {
+            ks_bas(p,aday,on,e,adet);
+            ver;
+        }
+        adet = adet+1;
+        bolen = bolen/10;
+        on = on*10;
+    }
+}
+
+genel çıplak işlev ks_bitleri(x: kesirli64) -> tam64 {
+    değişken v: kesirli64 = x;
+    değişken q = (&değişken v) olarak *tam64;
+    ver *q;
+}
+
+
+genel çıplak işlev ks_ondalik(p: tam64, s: *tam8) {
+    ks_bicim(p,ks_coz(s,doğru),15,doğru);
+}

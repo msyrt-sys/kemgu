@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 import sys
 
 from dalga12_fat import Fat
+from gorunum139 import ODAK, ALT, baslik
 from dalga12_kahin import boot
 from dalga41_kur_qemu import acilis_konsolu, imaj, veri_yukle
 from dalga42_masaustu_kahin import uygulama_hucre
@@ -44,17 +45,21 @@ def dene(w, kip):
                 c.vurus('f1', 'alt')
                 c.vurus('down')
                 c.vurus('ret')
-                uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
-                y, _ = uygulama_hucre(c, 168, 116, 'kaynak.bin', satirlar=7)
-                tikla(c, 180, y+6)
+                uygulama_hucre(c, *baslik(2), 'Dosyalar', arka=ODAK)
+                y, _ = uygulama_hucre(c, 280, 176, 'kaynak.bin', satirlar=7)
+                tikla(c, 292, y+6)
 
                 def kopyala(hedef, ileti, iptal=False):
                     c.vurus('f5')
-                    uygulama_hucre(c, 88, 212, 'Kopyala hedefi: ', arka=0x223249)
+                    uygulama_hucre(c, 120, 136, 'Kopyala hedefi: ', arka=ALT)
                     c.input(hedef)
                     if iptal:
                         c.vurus('esc')
-                    uygulama_hucre(c, 88, 212, ileti, arka=0x223249)
+                    if ileti in ('Disk dolu', 'Bölüm salt okunur'):
+                        uygulama_hucre(c, 336, 326, ileti, arka=0x2b1a20, on=0xffe4e6)
+                        c.vurus('esc')
+                    else:
+                        uygulama_hucre(c, 120, 608, ileti, arka=ALT)
                     print(hedef, ileti, flush=True)
 
                 if kip == 'dolu':

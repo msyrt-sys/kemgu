@@ -18,6 +18,7 @@ genel işlev farkli_mi<T>(a: T, b: T) -> mantıksal {
 }
 
 // -1: a < b, 0: a == b, +1: a > b
+// NaN hiçbir değerden küçük ya da büyük değildir: NaN ile sonuç 0 olur, eşitlik için `esit_mi` kullanılır.
 genel işlev karsilastir<T>(a: T, b: T) -> tam32 {
     eğer a < b { ver 0 - 1; }
     eğer a > b { ver 1; }
@@ -70,7 +71,7 @@ işlev dizi_uzunluk<T>(xs: Dizi<T>) -> tam32 {
 // Sıralı mı — azalmayan (non-decreasing) sırada mı. Boş/tek -> doğru. NaN hiçbir sıraya girmez -> yanlış.
 genel işlev sirali_mi<T>(xs: Dizi<T>) -> mantıksal {
     değişken n: tam32 = dizi_uzunluk(xs);
-    eğer n < 2 { ver doğru; }
+    eğer n == 1 { ver xs[0] <= xs[0]; }   // tek NaN de sırasızdır
     değişken i: tam32 = 1;
     iken i < n {
         eğer değil (xs[i - 1] <= xs[i]) { ver yanlış; }
@@ -82,7 +83,7 @@ genel işlev sirali_mi<T>(xs: Dizi<T>) -> mantıksal {
 // Ters sıralı mı — artmayan (non-increasing) sırada mı. Boş/tek -> doğru.
 genel işlev ters_sirali_mi<T>(xs: Dizi<T>) -> mantıksal {
     değişken n: tam32 = dizi_uzunluk(xs);
-    eğer n < 2 { ver doğru; }
+    eğer n == 1 { ver xs[0] >= xs[0]; }   // tek NaN de sırasızdır
     değişken i: tam32 = 1;
     iken i < n {
         eğer değil (xs[i - 1] >= xs[i]) { ver yanlış; }

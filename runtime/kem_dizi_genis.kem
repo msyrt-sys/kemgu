@@ -245,13 +245,15 @@
     eğer (b olarak tam64)==0 { b=kdl_global_bolge_al(); }
     değişken d: *tam8 = kdl_dizi_olustur(b, 1);
     eğer (d olarak tam64)==0 veya (s olarak tam64)==0 { ver d; }
-    değişken n: tam32 = kem_strlen(s) olarak tam32;
-    eğer n==0 { ver d; }
+    değişken uzun: tam64 = kem_strlen(s);
+    eğer uzun==0 { ver d; }
+    eğer uzun>=2147483647 { kem_panik("PANIK: metin cok uzun (2^31 bayt siniri)"); }   // [D-1368]
+    değişken n: tam32 = uzun olarak tam32;
     kdl_dizi_kapasite_ayarla(b,d,n);
     değişken da: tam64 = d olarak tam64;
     değişken kp: *tam32 = (da+12) olarak *tam32;
     değişken kap: tam32 = *kp;
-    eğer kap<n { ver d; }   // tahsis başarısız: boş dizi
+    eğer kap<n { kem_panik("PANIK: bellek bitti"); }   // [D-1368] konak (D-1071) gibi; eskiden sessizce boş dizi
     değişken vp: *tam64 = da olarak *tam64;
     değişken veri: tam64 = *vp;
     memcpy(veri olarak *tam8,s,n olarak tam64);
@@ -287,4 +289,289 @@
 }
 çıplak işlev kdl_metin_baytlardan(d: *tam8,bas: tam32,uz: tam32) -> *tam8 {
     ver kdl_metin_baytlardan_r(kdl_global_bolge_al(),d,bas,uz);
+}
+
+// Hedef 132. Ortak modül ayırma yapmaz. Yalnız sonuç metni bölgeye aittir.
+kullan runtime::kem_kesirli::{ ks_bicim, ks_bitleri, ks_metin_kesirli, ks_metin_kesirli_gecerli, ks_ondalik };
+
+çıplak işlev kdl_kesirli_metin_r(rho: *tam8, x: kesirli64) -> *tam8 {
+    ver kem_kesirli_metin_b(rho,x);
+}
+
+çıplak işlev kem_kesirli_metin_b(rho: *tam8, x: kesirli64) -> *tam8 {
+    değişken r = rho;
+    eğer (r olarak tam64)==0 { r = kdl_global_bolge_al(); }
+    değişken p = kdl_bolge_ayir(r,40);
+    ks_bicim(p olarak tam64,ks_bitleri(x),15,yanlış);
+    ver p;
+}
+
+yapı KsSeri { a: tam64; b: tam64; c: tam64; d: tam64; }
+çıplak işlev kdl_yazdir_kesirli(x: kesirli64) {
+    değişken z = KsSeri {a:0,b:0,c:0,d:0};
+    değişken p = (&değişken z) olarak *tam8 olarak tam64;
+    ks_bicim(p,ks_bitleri(x),6,doğru);
+    değişken q = p olarak *tam8;
+    iken *q!=0 {
+        kem_uart_bayt((*q) olarak tam32);
+        p = p+1;
+        q = p olarak *tam8;
+    }
+    kem_uart_bayt(10);
+}
+
+// Hedef 131. KdlDizi.kapasite, boyutun hemen ardından gelir (kdl_dizi.inc).
+çıplak işlev kdl_dizi_kapasite(d: *tam8) -> tam32 {
+    eğer (d olarak tam64) == 0 { ver 0; }
+    ver kem_dizi_alan32(d, 12);
+}
+
+çıplak işlev kdl_metin_gecerli(s: *tam8) -> mantıksal {
+    ver (s olarak tam64) != 0;
+}
+
+çıplak işlev kem_metin_oku(a: tam64) -> tam32 {
+    değişken p: *dtam8 = a olarak *dtam8;
+    değişken b: dtam8 = *p;
+    ver b olarak tam32;
+}
+
+çıplak işlev kem_metin_esles(a: tam64, b: tam64, n: tam64) -> mantıksal {
+    değişken i: tam64 = 0;
+    iken i < n {
+        eğer kem_metin_oku(a+i) != kem_metin_oku(b+i) { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+// Kullanıcı derleyicisi kendi dört girişini ekler. Çekirdeğin aynı adlı
+// sarmalları yalnız mimari dosyalarında, ortak gövdeler burada.
+çıplak işlev kem_metin_ara(s: *tam8, desen: *tam8, kip: tam32) -> mantıksal {
+    eğer (s olarak tam64) == 0 veya (desen olarak tam64) == 0 { ver yanlış; }
+    değişken n: tam64 = kem_strlen(desen);
+    değişken son: tam64 = kem_strlen(s) - n;
+    değişken i: tam64 = 0;
+    eğer son < 0 { ver yanlış; }
+    eğer kip == 1 { son = 0; }
+    eğer kip == 2 { i = son; }
+    iken i <= son {
+        eğer kem_metin_esles((s olarak tam64)+i, desen olarak tam64, n) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
+
+çıplak işlev kdl_metin_biter(s: *tam8, son: *tam8) -> mantıksal {
+    ver kem_metin_ara(s, son, 2);
+}
+
+// Sayıyı eksi yönde biriktir. En küçük tam64 bu yönde temsil edilebilir.
+çıplak işlev kem_metin_sayi(s: *tam8, denetle: mantıksal) -> tam64 {
+    değişken p: tam64 = s olarak tam64;
+    eğer p == 0 { ver 0; }
+    değişken eksi: mantıksal = kem_metin_oku(p) == 45;
+    eğer eksi veya kem_metin_oku(p) == 43 { p = p + 1; }
+    değişken deger: tam64 = 0;
+    değişken c: tam32 = kem_metin_oku(p);
+    eğer c == 0 { ver 0; }
+    iken c != 0 {
+        eğer c < 48 veya c > 57 { ver 0; }
+        eğer deger < 0 - 922337203685477580 { ver 0; }
+        eğer deger == 0 - 922337203685477580 {
+            eğer c > 56 veya (c == 56 ve eksi == yanlış) { ver 0; }
+        }
+        deger = deger * 10 - ((c - 48) olarak tam64);
+        p = p + 1;
+        c = kem_metin_oku(p);
+    }
+    eğer denetle { ver 1; }
+    eğer eksi { ver deger; }
+    ver 0 - deger;
+}
+
+çıplak işlev kdl_metin_tam_gecerli(s: *tam8) -> mantıksal {
+    ver kem_metin_sayi(s, doğru) == 1;
+}
+
+çıplak işlev kem_metin_ayir(rho: *tam8, n: tam64) -> *tam8 {
+    eğer (rho olarak tam64) == 0 { rho = kdl_global_bolge_al(); }
+    ver kdl_bolge_ayir(rho, n + 1);
+}
+
+çıplak işlev kdl_metin_kopya_r(rho: *tam8, s: *tam8) -> *tam8 {
+    eğer (s olarak tam64) == 0 { ver s; }
+    değişken n: tam64 = kem_strlen(s);
+    değişken r: *tam8 = kem_metin_ayir(rho, n);
+    memcpy(r, s, n + 1);
+    ver r;
+}
+
+çıplak işlev kdl_metin_yer_degistir_r(rho: *tam8, s: *tam8, eski: *tam8, yeni: *tam8) -> *tam8 {
+    eğer (s olarak tam64) == 0 { ver s; }
+    değişken n: tam64 = kem_strlen(s);
+    değişken e: tam64 = kem_strlen(eski);
+    değişken y: tam64 = kem_strlen(yeni);
+    eğer e == 0 { ver kdl_metin_kopya_r(rho, s); }
+    değişken i: tam64 = 0;
+    değişken boy: tam64 = n;
+    iken i <= n - e {
+        eğer kem_metin_esles((s olarak tam64)+i, eski olarak tam64, e) {
+            boy = boy + y - e;
+            i = i + e;
+        } değilse { i = i + 1; }
+    }
+    eğer boy >= 2147483647 { kem_panik("PANIK: metin cok uzun (2^31 bayt siniri)"); }
+    değişken r: *tam8 = kem_metin_ayir(rho, boy);
+    değişken p: tam64 = r olarak tam64;
+    i = 0;
+    iken i < n {
+        değişken a: tam64 = (s olarak tam64)+i;
+        eğer i <= n-e ve kem_metin_esles(a, eski olarak tam64, e) {
+            eğer y > 0 { memcpy(p olarak *tam8, yeni, y); }
+            p = p + y;
+            i = i + e;
+        } değilse {
+            kem_bayt_yaz(p, kem_metin_oku(a));
+            p = p + 1;
+            i = i + 1;
+        }
+    }
+    kem_bayt_yaz(p, 0);
+    ver r;
+}
+
+// kdl_harf_esi ile aynı ikili UTF-8 eşleri. Eksik veya tanınmayan
+// çiftlerin baytlarını değiştirme. ASCII kipinde çıktı hiç büyümez.
+çıplak işlev kem_metin_harf(rho: *tam8, s: *tam8, buyuk: mantıksal, tr: mantıksal) -> *tam8 {
+    eğer (s olarak tam64) == 0 { ver s; }
+    değişken n: tam64 = kem_strlen(s);
+    değişken boy: tam64 = n;
+    eğer tr { boy = n * 2; }
+    değişken r: *tam8 = kem_metin_ayir(rho, boy);
+    değişken p: tam64 = r olarak tam64;
+    değişken i: tam64 = s olarak tam64;
+    değişken son: tam64 = i + n;
+    iken i < son {
+        değişken c: tam32 = kem_metin_oku(i);
+        i = i + 1;
+        değişken b: tam32 = kem_metin_oku(i);
+        eğer tr ve ((buyuk ve c == 105) veya (buyuk == yanlış ve c == 73)) {
+            kem_bayt_yaz(p, 196);
+            p = p + 1;
+            c = 177;
+            eğer buyuk { c = 176; }
+        } değilse eğer tr ve c == 196 ve ((buyuk ve b == 177) veya (buyuk == yanlış ve b == 176)) {
+            c = 105;
+            eğer buyuk { c = 73; }
+            i = i + 1;
+        } değilse eğer buyuk ve c >= 97 ve c <= 122 { c = c - 32; }
+        değilse eğer buyuk == yanlış ve c >= 65 ve c <= 90 { c = c + 32; }
+        değilse eğer tr {
+            değişken es: tam32 = 0;
+            eğer c == 195 {
+                eğer buyuk ve b >= 160 ve b <= 190 ve b != 183 { es = b - 32; }
+                eğer buyuk == yanlış ve b >= 128 ve b <= 158 ve b != 151 { es = b + 32; }
+            }
+            eğer c == 196 veya c == 197 {
+                eğer buyuk ve b == 159 { es = 158; }
+                eğer buyuk == yanlış ve b == 158 { es = 159; }
+            }
+            eğer es != 0 {
+                kem_bayt_yaz(p, c);
+                p = p + 1;
+                c = es;
+                i = i + 1;
+            }
+        }
+        kem_bayt_yaz(p, c);
+        p = p + 1;
+    }
+    eğer p - (r olarak tam64) >= 2147483647 { kem_panik("PANIK: metin cok uzun (2^31 bayt siniri)"); }
+    kem_bayt_yaz(p, 0);
+    ver r;
+}
+
+çıplak işlev kdl_metin_kucuk_r(rho: *tam8, s: *tam8) -> *tam8 {
+    ver kem_metin_harf(rho, s, yanlış, doğru);
+}
+çıplak işlev kdl_metin_kucuk(s: *tam8) -> *tam8 {
+    ver kdl_metin_kucuk_r(kdl_global_bolge_al(), s);
+}
+
+çıplak işlev kdl_metin_buyuk_r(rho: *tam8, s: *tam8) -> *tam8 {
+    ver kem_metin_harf(rho, s, doğru, doğru);
+}
+çıplak işlev kdl_metin_buyuk(s: *tam8) -> *tam8 {
+    ver kdl_metin_buyuk_r(kdl_global_bolge_al(), s);
+}
+
+çıplak işlev kdl_metin_kucuk_tr_r(rho: *tam8, s: *tam8) -> *tam8 {
+    ver kem_metin_harf(rho, s, yanlış, doğru);
+}
+çıplak işlev kdl_metin_kucuk_tr(s: *tam8) -> *tam8 {
+    ver kdl_metin_kucuk_tr_r(kdl_global_bolge_al(), s);
+}
+
+çıplak işlev kdl_metin_buyuk_tr_r(rho: *tam8, s: *tam8) -> *tam8 {
+    ver kem_metin_harf(rho, s, doğru, doğru);
+}
+çıplak işlev kdl_metin_buyuk_tr(s: *tam8) -> *tam8 {
+    ver kdl_metin_buyuk_tr_r(kdl_global_bolge_al(), s);
+}
+
+çıplak işlev kdl_metin_kucuk_ascii_r(rho: *tam8, s: *tam8) -> *tam8 {
+    ver kem_metin_harf(rho, s, yanlış, yanlış);
+}
+çıplak işlev kdl_metin_kucuk_ascii(s: *tam8) -> *tam8 {
+    ver kdl_metin_kucuk_ascii_r(kdl_global_bolge_al(), s);
+}
+
+çıplak işlev kdl_metin_buyuk_ascii_r(rho: *tam8, s: *tam8) -> *tam8 {
+    ver kem_metin_harf(rho, s, doğru, yanlış);
+}
+çıplak işlev kdl_metin_buyuk_ascii(s: *tam8) -> *tam8 {
+    ver kdl_metin_buyuk_ascii_r(kdl_global_bolge_al(), s);
+}
+
+// Yetki ABI'si kem_heap.kem ile ortak. [D-1366] Konak eşiyle aynı kural (DT-BEL-003): üst izni aşan bitler atılır,
+// iptal bayrağı üstten gelir. Sonuç ile üst aynı yuva olabilir, bu yüzden üst önce okunur. Yedek üç bayt sıfırlanır.
+çıplak işlev kdl_yetki_delege(sonuc: *tam8, ust: *tam8, izin: dtam16) {
+    değişken tur: *dtam16 = ((ust olarak tam64) + 8) olarak *dtam16;
+    değişken maske: *dtam16 = ((ust olarak tam64) + 10) olarak *dtam16;
+    değişken bayrak: *dtam8 = ((ust olarak tam64) + 12) olarak *dtam8;
+    değişken kt: dtam16 = *tur;
+    değişken hak: dtam16 = *maske;
+    değişken iptal: dtam8 = *bayrak;
+    değişken son: *tam32 = ((sonuc olarak tam64) + 12) olarak *tam32;
+    *son = 0;
+    kdl_yetki_olustur(sonuc, kt, hak & izin);
+    değişken pip: *dtam8 = ((sonuc olarak tam64) + 12) olarak *dtam8;
+    *pip = iptal;
+}
+
+// Sayıları yığın dışında yer ayırmadan en yüksek basamaktan başlayarak yaz.
+çıplak işlev kem_uart_sayi(n: dtam64, taban: dtam64) {
+    değişken kuvvet: dtam64 = 1;
+    iken kuvvet <= n / taban { kuvvet = kuvvet * taban; }
+    iken kuvvet != 0 {
+        değişken basamak: tam32 = (n / kuvvet) olarak tam32;
+        eğer basamak < 10 { kem_uart_bayt(48 + basamak); }
+        değilse { kem_uart_bayt(87 + basamak); }
+        n = n % kuvvet;
+        kuvvet = kuvvet / taban;
+    }
+}
+
+çıplak işlev kem_uart_satir(s: *tam8) {
+    eğer (s olarak tam64) == 0 {
+        kem_uart_bayt(40); kem_uart_bayt(98); kem_uart_bayt(111); kem_uart_bayt(115); kem_uart_bayt(41);
+    } değilse {
+        değişken p: tam64 = s olarak tam64;
+        iken kem_metin_oku(p) != 0 {
+            kem_uart_bayt(kem_metin_oku(p));
+            p = p + 1;
+        }
+    }
+    kem_uart_bayt(10);
 }

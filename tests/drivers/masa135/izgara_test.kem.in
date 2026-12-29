@@ -1,0 +1,21 @@
+// Sütun, satır ve son indis, ekranın mantıksal boyundan Python ile hesaplanır.
+kullan drivers::ekran::konsol::{ Konsol, konsol_yeni, konsol_boyutla, konsol_genislet, konsol_gecmis_hucre };
+
+işlev main() -> tam32 {
+    eşleş konsol_yeni(@GEN@,@YUK@,7,0) {
+        hata(_)=>{ ver 1; }
+        tamam(k)=>{
+            değişken a: Konsol=k;
+            eğer dizi_boyut(a.kodlar)!=@ADET@ veya dizi_boyut(a.arkalar)!=@ADET@ veya dizi_boyut(a.renkler)!=@ADET@ { ver 2; }
+            eğer dizi_al(a.kodlar,@SON@)!=32 veya dizi_al(a.arkalar,@SON@)!=0 veya dizi_al(a.renkler,@SON@)!=7 { ver 9; }
+            eğer konsol_boyutla(&değişken a,@GEN@,@ARTI@) { ver 3; }
+            eğer değil konsol_boyutla(&değişken a,32,8) { ver 4; }
+            dizi_yaz(a.kodlar,255,65);
+            eğer değil konsol_genislet(&değişken a,@GEN@,@YUK@) { ver 5; }
+            eğer konsol_gecmis_hucre(&a,0,7,31).kod!=65 veya dizi_al(a.kodlar,@SON@)!=32 { ver 6; }
+            eğer değil konsol_genislet(&değişken a,@GEN@,@ARTI@) { ver 7; }
+            eğer konsol_gecmis_hucre(&a,0,@YUK@,@SAG@).on!=7 { ver 8; }
+        }
+    }
+    ver 0;
+}

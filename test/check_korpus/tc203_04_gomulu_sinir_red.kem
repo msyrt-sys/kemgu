@@ -1,0 +1,23 @@
+// [D-1352] Argümansız `X: Cv` (özellik Cv<T>), T parametreye ya da dönüşe gömülü: çağrıda `uygula Cv<..>`dan sorulur: T001 16, 17, 18, 19, 20, 21.
+özellik Cv<T> { işlev w(&kendin, b: Dizi<T>) -> tam32; işlev s(&kendin, b: seçimlik<T>) -> tam32; işlev d(&kendin) -> Dizi<T>; }
+yapı P { n: tam64; } yapı R { n: tam32; }
+uygula Cv<tam64> için P { işlev w(&kendin, b: Dizi<tam64>) -> tam32 { ver 1; } işlev s(&kendin, b: seçimlik<tam64>) -> tam32 { ver 1; } işlev d(&kendin) -> Dizi<tam64> { ver [kendin.n]; } }
+uygula Cv<tam32> için R { işlev w(&kendin, b: Dizi<tam32>) -> tam32 { ver b[0]; } işlev s(&kendin, b: seçimlik<tam32>) -> tam32 { ver 1; } işlev d(&kendin) -> Dizi<tam32> { ver [kendin.n]; } }
+işlev fw<X: Cv>(x: X, b: Dizi<tam32>) -> tam32 { ver x.w(b); }
+işlev fs<X: Cv>(x: X, b: seçimlik<tam32>) -> tam32 { ver x.s(b); }
+işlev fd<X: Cv>(x: X) -> Dizi<tam32> { ver x.d(); }
+işlev fb<X: Cv>(x: X) -> tam32 { değişken q: Dizi<tam32> = x.d(); ver q[0]; }
+işlev fu<X: Cv, U>(x: X, b: Dizi<U>) -> tam32 { ver x.w(b); }
+işlev ilet<Z: Cv>(z: Z, b: Dizi<tam32>) -> tam32 { ver fw(z, b); }
+işlev main() -> tam32 {
+    değişken p = P { n: 1 }; değişken r = R { n: 1 };
+    değişken a: Dizi<tam32> = [1];
+    değişken iyi = fw(r, a) + fs(r, değer(1)) + fd(r)[0] + fb(r) + fu(r, a) + ilet(r, a);
+    fw(p, a);
+    fs(p, değer(1));
+    fd(p);
+    fb(p);
+    fu(p, a);
+    ilet(p, a);
+    ver 0;
+}

@@ -2280,8 +2280,8 @@ işlev av_kesme(p: &değişken AvKabuk,r: tam64,ham: tam64) -> mantıksal {
     eğer p.arka { ver yanlış; }
     değişken y: tam64=ael_onplan(r);
     değişken s: tam32=arm_seri_topla(kmmu_uart_taban(),ham!=0 ve ham==kg_oku64(y+64),kgic_sayac(),2*kz_cntfrq());
-    eğer s==2 { ekran_cift_yaz("HATA seri girdi dolu"); }
-    eğer s!=1 { ver yanlış; }
+    eğer (s&2)!=0 { ekran_cift_yaz("HATA seri girdi dolu"); }
+    eğer (s&1)==0 { ver yanlış; }
     ekran_cift_yaz("^C");
     ael_kes(y);
     p.kesildi=y==r;
@@ -2483,7 +2483,7 @@ işlev av_is_al(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,onceki:
 // PL011 tek tüketicidir. Betik her satırdan sonra UART'a tekrar sıra verir.
 // Beklenen iş arka planda kalır. Ön plan ELF'inin 143 kuralı av_kesme'de.
 işlev av_bekle_iptal() -> mantıksal {
-    ver arm_seri_topla(kmmu_uart_taban(),yanlış,kgic_sayac(),2*kz_cntfrq())==1;
+    ver (arm_seri_topla(kmmu_uart_taban(),yanlış,kgic_sayac(),2*kz_cntfrq())&1)!=0;
 }
 işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir: mantıksal,on: mantıksal) {
     değişken y: AvIs=dizi_al(p.isler,i);
@@ -3155,6 +3155,13 @@ işlev av_medya_tusu(d: &değişken AvMedyaTusu,taban: tam64,simdi: tam64,gecikm
 // Python: 64*16, 6+64*2, 6+64*8, 64*8. Durum kuyruğu da aynı sayfada.
 // Veri ve SYN birlikte iki yer tutar. 64 tanıtıcı 32 raporu karşılar.
 sabit AVT_ADET: tam32=64;
+// Klavye için DMA sayfasının ardında yalnız çekirdeğin eriştiği ham olay halkası.
+// python3 -c 'print(2*2000,4096+4096*4)' → 4000 geçiş, toplam 20480 bayt.
+sabit AVK_ADET: tam64=4096;
+sabit AVK_GELEN: tam64=3072;
+sabit AVK_GIDEN: tam64=3080;
+sabit AVK_KAYIP: tam64=3088;
+sabit AVK_DORUK: tam64=3096;
 sabit AVT_AVAIL: tam64=1024;
 sabit AVT_USED: tam64=1280;
 sabit AVT_OLAY: tam64=2048;
@@ -3185,7 +3192,9 @@ işlev avt_eksen(a: tam64,eksen: dtam8) -> AvtEksen {
 }
 işlev avt_kuyruk(a: tam64,x: AvtEksen,y: AvtEksen,klavye: mantıksal) -> sonuç<AvTablet,metin> {
     eğer değil avm_ozellik(a,0) { ver hata("virtio tablet ozellikleri"); }
-    değişken sahip: tam64=avm_dma_al(4096);
+    değişken boy: tam64=4096;
+    eğer klavye { boy=boy+AVK_ADET*4; }
+    değişken sahip: tam64=avm_dma_al(boy);
     eğer sahip==0 { avm_sifirla(a); ver hata("virtio tablet DMA yok"); }
     değişken b: tam64=(sahip+4095)&(-4096);
     kap_sifir(b,4096);
@@ -3246,38 +3255,62 @@ işlev avk_kur() -> seçimlik<AvTablet> {
     vblk_dsb();
     ver gelen;
 }
-işlev avk_tus(t: &değişken AvTablet,k: &değişken KlavyeDurumu) -> seçimlik<TusHamOlay> {
+// Tek tüketici ön plan döngüsü. Çizim SVC'leri arasında da tanıtıcıları geri ver.
+// Düzen ve değiştiriciler yalnız teslim anında, olay sırasıyla uygulanır.
+işlev avk_topla(t: &değişken AvTablet) {
     değişken b: tam64=t.dma;
     değişken gelen: tam32=avt_gelen(b);
-    iken t.kullanilan!=gelen ve ((gelen-t.kullanilan)&65535)<=AVT_ADET {
+    eğer gelen==t.kullanilan veya ((gelen-t.kullanilan)&65535)>AVT_ADET { ver; }
+    değişken yaz: tam64=kg_oku64(b+AVK_GELEN);
+    değişken oku: tam64=kg_oku64(b+AVK_GIDEN);
+    değişken ilk: tam32=t.kullanilan;
+    // Doluysa kullanılan tanıtıcı aygıta geri verilmez. Bir sonraki turda devam et.
+    iken t.kullanilan!=gelen ve yaz-oku<AVK_ADET {
         değişken h: tam64=b+AVT_USED+4+(((t.kullanilan%AVT_ADET) olarak tam64)*8);
         değişken i: tam32=vblk_o32(h);
-        eğer i<0 veya i>=AVT_ADET veya vblk_o32(h+4)!=8 { ver hiç; }
+        eğer i<0 veya i>=AVT_ADET { ver; }
         değişken olay: tam64=b+AVT_OLAY+(i olarak tam64)*8;
         değişken tur: tam32=vblk_o16(olay) olarak tam32;
         değişken kod: tam32=vblk_o16(olay+2) olarak tam32;
         değişken bas: tam32=vblk_o32(olay+4);
+        eğer vblk_o32(h+4)!=8 veya (tur==0 ve kod==3) {
+            kg_yaz64(b+AVK_KAYIP,kg_oku64(b+AVK_KAYIP)+1);
+        } değilse eğer tur==1 ve (bas==0 veya bas==1) {
+            vblk_y32(b+4096+(yaz%AVK_ADET)*4,kod|(bas<<16));
+            yaz=yaz+1;
+        }
         vblk_y16(b+AVT_AVAIL+4+(((t.hazir%AVT_ADET) olarak tam64)*2),i olarak dtam16);
         t.kullanilan=(t.kullanilan+1)&65535; t.hazir=(t.hazir+1)&65535;
-        vblk_dsb(); vblk_y16(b+AVT_AVAIL+2,t.hazir olarak dtam16);
-        vblk_dsb(); vblk_y32(t.aygit+VM_QUEUE_NOTIFY,0);
-        vblk_y32(t.aygit+100,vblk_o32(t.aygit+96)&1);
-        // Onay, bu olaydan sonra gelenin kesmesini de silmiş olabilir.
-        gelen=avt_gelen(b);
-        eğer tur==1 ve (bas==0 veya bas==1) {
-            eğer kod>=102 ve kod<=111 {
-                değişken e0: Dizi<tam32> = [71,72,73,75,77,79,80,81,82,83];
-                kod=dizi_al(e0,kod-102); klavye_ham_bayt(k,224);
-            } değilse eğer kod==100 { kod=56; klavye_ham_bayt(k,224); }
-            değilse eğer kod==125 veya kod==126 {
-                // Linux KEY_LEFTMETA ve KEY_RIGHTMETA, Set 1 E0 5B ve E0 5C.
-                kod=kod-34; klavye_ham_bayt(k,224);
-            }
-            eğer kod>0 ve kod<=92 {
-                eğer bas==0 { kod=kod|128; }
-                eşleş klavye_ham_bayt(k,kod) { hiç=>{} değer(tus)=>{ver değer(tus);} }
-            }
+    }
+    eğer ilk==t.kullanilan { ver; }
+    kg_yaz64(b+AVK_GELEN,yaz);
+    eğer yaz-oku>kg_oku64(b+AVK_DORUK) { kg_yaz64(b+AVK_DORUK,yaz-oku); }
+    // Önce mevcut kesmeyi onayla. Sonraki rapor uyandırmayı kaybetmesin.
+    vblk_y32(t.aygit+100,vblk_o32(t.aygit+96)&1);
+    vblk_dsb(); vblk_y16(b+AVT_AVAIL+2,t.hazir olarak dtam16);
+    vblk_dsb(); vblk_y32(t.aygit+VM_QUEUE_NOTIFY,0);
+}
+işlev avk_tus(t: &değişken AvTablet,k: &değişken KlavyeDurumu) -> seçimlik<TusHamOlay> {
+    değişken b: tam64=t.dma;
+    avk_topla(t);
+    değişken oku: tam64=kg_oku64(b+AVK_GIDEN);
+    iken oku!=kg_oku64(b+AVK_GELEN) {
+        değişken ham: tam32=vblk_o32(b+4096+(oku%AVK_ADET)*4);
+        oku=oku+1; kg_yaz64(b+AVK_GIDEN,oku);
+        değişken kod: tam32=ham&65535;
+        değişken bas: tam32=ham>>16;
+        eğer kod>=102 ve kod<=111 {
+            değişken e0: Dizi<tam32> = [71,72,73,75,77,79,80,81,82,83];
+            kod=dizi_al(e0,kod-102); klavye_ham_bayt(k,224);
+        } değilse eğer kod==100 { kod=56; klavye_ham_bayt(k,224); }
+        değilse eğer kod==125 veya kod==126 {
+            // Linux KEY_LEFTMETA ve KEY_RIGHTMETA, Set 1 E0 5B ve E0 5C.
+            kod=kod-34; klavye_ham_bayt(k,224);
         }
+        eğer kod>0 ve kod<=92 {
+            eğer bas==0 { kod=kod|128; }
+            eşleş klavye_ham_bayt(k,kod) { hiç=>{} değer(tus)=>{ver değer(tus);} }
+        } değilse { kg_yaz64(b+AVK_KAYIP,kg_oku64(b+AVK_KAYIP)+1); }
     }
     ver hiç;
 }
@@ -4554,10 +4587,18 @@ işlev av_elf_onplan(d: &değişken KabukDisk,p: &değişken AvKabuk,r: tam64,ma
         eşleş av_yol_oku(d,"/ayarlar/sistem.cfg") { hata(h)=>{} tamam(x)=>{
             eşleş ayar_coz(x) { hata(h)=>{} tamam(v)=>{klavye_duzen_ayarla(&değişken e.tus,v.us,v.f);} }
         } }
-        // Aygıt DRIVER_OK görmeden gelen tuşu atar. Kuyruk masaüstünün ilk karesinden önce hazır olmalı.
-        av_elf_giris_kur(&değişken e);
     }
-    iken değil av_kesme(p,r,e.ham) ve değil ael_adim(r) { av_is_adim(d,p); kbk_bekle(); }
+    // Aygıt DRIVER_OK görmeden gelen tuşu atar. İlk istekte kurulunca, istekten hemen önce basılan tuş kayboluyor,
+    // program yalnız bırakılışını görüyordu. Kuyruk programın ilk komutundan önce hazır olmalı.
+    eğer e.fb!=0 { av_elf_giris_kur(&değişken e); }
+    iken değil av_kesme(p,r,e.ham) ve değil ael_adim(r) {
+        eşleş e.k { hiç=>{} değer(k)=>{
+            değişken kl: AvTablet=k;
+            avk_topla(&değişken kl);
+            e.k=değer(kl);
+        } }
+        av_is_adim(d,p); kbk_bekle();
+    }
     av_elf_imlec(e.imlec,e.gen);
     kg_yaz64(r+112,0);
     eşleş e.k { hiç=>{} değer(k)=>{avt_birak(k.aygit);} }
@@ -4718,7 +4759,8 @@ işlev av_elf_olay(e: &değişken AvElfEkran,num: tam64,p: tam64,b: tam64,c: tam
             eşleş tus { hiç=>{} değer(o)=>{
                 kg_yaz64(hedef,o.kod olarak tam64); kg_yaz64(hedef+8,o.unicode olarak tam64);
                 kg_yaz64(hedef+16,o.bas olarak tam64); kg_yaz64(hedef+24,o.degistirici olarak tam64);
-                eğer num==66 { kg_yaz64(p,1); } ver 0;
+                // 66 zaten 56 baytı doğrular. Son alan farede teker, klavyede kayıp sayısı.
+                eğer num==66 { kg_yaz64(p,1); kg_yaz64(p+48,kg_oku64(kl.dma+AVK_KAYIP)); } ver 0;
             } }
         } }
     }
@@ -5240,4 +5282,123 @@ işlev av_elf_imlec(p: tam64,gen: tam64) {
         değişken a: tam64=p+((i/8)*gen+i%8)*4;
         vblk_y32(a,vblk_o32(a)^16777215); i=i+1;
     }
+}
+
+// FEAT_RNG yokken RNDR komutuna girme. Zamanlayıcıya geri dönüş yok.
+çıplak işlev kdl_os_rastgele() -> dtam64 {
+    değişken v: dtam64 = 0;
+    eğer gizli_rndr_var() {
+        değişken n = 0;
+        iken n<64 {
+            eğer gizli_rndr(&değişken v) { ver v; }
+            n = n+1;
+        }
+    }
+    kem_panik("donanım rastgelelik kaynağı yok");
+    ver v;
+}
+
+// Hedef 132. Konuk derleyicisinde bu dört adı özel C köprüsü sağlar.
+çıplak işlev kdl_metin_kesirli_gecerli(s: *tam8) -> mantıksal { ver ks_metin_kesirli_gecerli(s); }
+çıplak işlev kdl_metin_kesirli(s: *tam8) -> kesirli64 { ver ks_metin_kesirli(s); }
+
+çıplak işlev kdl_kesirli_metin(x: kesirli64) -> *tam8 {
+    ver kem_kesirli_metin_b(kdl_global_bolge_al(),x);
+}
+
+çıplak işlev kdl_ondalik_bicimle(s: *tam8) -> *tam8 {
+    değişken p = kdl_bolge_ayir(kdl_global_bolge_al(),64);
+    ks_ondalik(p olarak tam64,s);
+    ver p;
+}
+
+// Hedef 131. Konuk derleyicinin kendi metin girişleriyle çakışmaması
+// için bu dört ABI adı yalnız çekirdeğin birleştirme biriminde tanımlı.
+çıplak işlev kdl_metin_baslar(s: *tam8, onek: *tam8) -> mantıksal {
+    ver kem_metin_ara(s, onek, 1);
+}
+çıplak işlev kdl_metin_icerir(s: *tam8, aranan: *tam8) -> mantıksal {
+    ver kem_metin_ara(s, aranan, 0);
+}
+çıplak işlev kdl_metin_tam(s: *tam8) -> tam64 {
+    ver kem_metin_sayi(s, yanlış);
+}
+çıplak işlev kdl_metin_yer_degistir(s: *tam8, eski: *tam8, yeni: *tam8) -> *tam8 {
+    ver kdl_metin_yer_degistir_r(kdl_global_bolge_al(), s, eski, yeni);
+}
+
+// Aygıt erişimi yalnız çekirdeğe bağlanır. kem_heap.kem'deki 32 bit
+// girişler gibi tek uçucu yük veya saklama, doğal hizalı adres gerektirir.
+çıplak işlev kdl_mmio_oku16(adres: tam64) -> tam16 {
+    değişken p: *tam16 = adres olarak *tam16;
+    ver *p;
+}
+çıplak işlev kdl_mmio_oku64(adres: tam64) -> tam64 {
+    değişken p: *tam64 = adres olarak *tam64;
+    ver *p;
+}
+çıplak işlev kdl_mmio_yaz16(adres: tam64, deger: tam16) {
+    değişken p: *tam16 = adres olarak *tam16;
+    *p = deger;
+}
+çıplak işlev kdl_mmio_yaz64(adres: tam64, deger: tam64) {
+    değişken p: *tam64 = adres olarak *tam64;
+    *p = deger;
+}
+
+çıplak işlev kdl_yaz_bayt(b: tam32) { kem_uart_bayt(b & 255); }
+çıplak işlev kdl_yaz_tam64(n: tam64) {
+    eğer n < 0 {
+        kem_uart_bayt(45);
+        kem_uart_sayi((0 - n) olarak dtam64, 10);
+    } değilse { kem_uart_sayi(n olarak dtam64, 10); }
+}
+// Çekirdeğin tanı akışı ve standart çıktısı aynı seri hatta gider.
+çıplak işlev kdl_yazdir_hata(s: *tam8) { kem_uart_satir(s); }
+
+// x86_64'te bu girişleri kdl_runtime_yazdir_bare.c sağlar.
+çıplak işlev kdl_yazdir_metin(s: *tam8) { kem_uart_satir(s); }
+çıplak işlev kdl_yazdir_satir() { kem_uart_bayt(10); }
+çıplak işlev kdl_yaz_tam(n: tam32) { kdl_yaz_tam64(n olarak tam64); }
+çıplak işlev kdl_yazdir_tam(n: tam32) { kdl_yaz_tam(n); kem_uart_bayt(10); }
+çıplak işlev kdl_yazdir_tam64(n: tam64) { kdl_yaz_tam64(n); kem_uart_bayt(10); }
+çıplak işlev kdl_yazdir_isaretsiz_tam(n: dtam32) {
+    kem_uart_sayi(n olarak dtam64, 10);
+    kem_uart_bayt(10);
+}
+çıplak işlev kdl_yazdir_isaretsiz_tam64(n: dtam64) {
+    kem_uart_sayi(n, 10);
+    kem_uart_bayt(10);
+}
+çıplak işlev kdl_yaz_onaltilik(n: dtam64) {
+    kem_uart_bayt(48); kem_uart_bayt(120);
+    kem_uart_sayi(n, 16);
+}
+çıplak işlev kdl_yazdir_onaltilik(n: dtam64) { kdl_yaz_onaltilik(n); kem_uart_bayt(10); }
+
+// Geçersiz kod noktası U+FFFD olur. NUL geçerli bir çıkış baytıdır.
+çıplak işlev kdl_yaz_karakter(kod: tam32) {
+    eğer kod < 0 veya kod > 1114111 veya (kod >= 55296 ve kod <= 57343) { kod = 65533; }
+    eğer kod < 128 { kem_uart_bayt(kod); ver; }
+    eğer kod < 2048 { kem_uart_bayt(192 | (kod >> 6)); }
+    değilse {
+        eğer kod < 65536 { kem_uart_bayt(224 | (kod >> 12)); }
+        değilse {
+            kem_uart_bayt(240 | (kod >> 18));
+            kem_uart_bayt(128 | ((kod >> 12) & 63));
+        }
+        kem_uart_bayt(128 | ((kod >> 6) & 63));
+    }
+    kem_uart_bayt(128 | (kod & 63));
+}
+çıplak işlev kdl_yazdir_karakter(kod: tam32) { kdl_yaz_karakter(kod); kem_uart_bayt(10); }
+
+// PL011 ve ikincil seri hattın mevcut halkasını kullan. Çekirdekte
+// dosya sonu yoktur, konaktaki fgetc gibi bir bayt gelene kadar bekle.
+çıplak işlev kdl_oku_karakter() -> tam32 {
+    değişken taban: tam64 = kmmu_uart_taban();
+    // Hazır denetimiyle okuma arasında Ctrl+C bekleyen baytları atabilir. O zaman okuma -1 verir, yeni bayt beklenir.
+    değişken b: tam32 = -1;
+    iken b < 0 { b = arm_seri_oku(taban); }
+    ver b & 255;
 }

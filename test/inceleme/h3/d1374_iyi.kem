@@ -1,0 +1,12 @@
+// [D-1374] Lineer alan tüketilir ya da taşınır, lineer olmayan alan okunup atılabilir.
+yapı tekkez K { x: tekkez<tam32>; n: tam32; }
+işlev main() -> tam32 {
+    değişken k: K = K { x: tekkez_olustur(30), n: 7 };
+    k.n;
+    değişken t: tam32 = kullan(k.x);
+    imha(k);
+    değişken z: K = K { x: tekkez_olustur(12), n: 7 };
+    değişken y = z.x;
+    imha(z);
+    ver t + kullan(y);
+}

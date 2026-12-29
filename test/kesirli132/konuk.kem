@@ -1,0 +1,5 @@
+çıplak işlev kdl_metin_tam(s: *tam8) -> tam64 { ver kem_metin_sayi(s,yanlış); }
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
+    eğer argc!=3 { ver 1; }
+    ver donustur(sis_argv(argv,1),sis_argv(argv,2)) olarak tam64;
+}

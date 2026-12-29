@@ -1,0 +1,45 @@
+// Üretim derlemesi -mgeneral-regs-only. İki görevin XMM0 ve XMM15
+// değerlerini yüzlerce dönüşüm boyunca canlı tut.
+işlev ks_nobet(kim: tam64) -> tam64 {
+    değişken hata_say: tam64 = 0;
+    değişken tik: tam64 = 0;
+    değişken i = 0;
+    değişken a: tam64 = 0;
+    değişken b: tam64 = 0;
+    güvensiz {
+        tik = kem_tik_oku();
+        satıriçi_asm { mimari: x86_64 şablon: r#"movq $0, %xmm0
+movq $0, %xmm15
+addsd %xmm0, %xmm0"# girdi("r",kim) bozulan("~{memory}") }
+    }
+    iken i<2000 {
+        değişken v = metin_kesirli("1.2345678901234567e-200");
+        eğer değil metin_esit(kesirli_metin(v),"1.2345678901234567e-200") { hata_say = hata_say+1; }
+        güvensiz {
+            satıriçi_asm { mimari: x86_64 şablon: r#"movq %xmm0, $0
+movq %xmm15, $1"# çıktı("=&r",&a) çıktı("=r",&b) bozulan("~{memory}") }
+        }
+        eğer a!=kim+4503599627370496 veya b!=kim { hata_say = hata_say+1; }
+        i = i+1;
+    }
+    güvensiz { eğer kem_tik_oku()-tik<3 { ver 10000; } }
+    ver hata_say;
+}
+
+işlev main() -> tam32 {
+    güvensiz { kdl_kesme_kur(); kdl_timer_baslat(); gb_aralik(); }
+    // python3 -c 'import struct; print([int.from_bytes(struct.pack("<d",x),"little") for x in (1.,1.5)])'
+    eşleş görev_başlat(|| ks_nobet(4607182418800017408)) {
+        tamam(g) => {
+            değişken h = ks_nobet(4609434218613702656);
+            değişken k = görev_birleştir(g);
+            gb_alan("SSE ana=",h);
+            gb_alan(" gorev=",k);
+            güvensiz { gb_alan(" tik=",kem_tik_oku()); }
+            gb_bayt(10);
+        }
+        hata(m) => { gb_yaz(m); }
+    }
+    gb_yaz("GB SON"); gb_bayt(10);
+    ver 0;
+}

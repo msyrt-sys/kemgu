@@ -1,0 +1,19 @@
+// G235 (D-1206 kapattı): tutamaç üreten yerleşiğin sonucu yalnız kendi tipine uyar. T001: 7-15; bağlanamayan soket tüketilmemiş sayılır (L001: 4).
+yapı A { genel v: tam64; }
+işlev g(v: Dizi<A>) { } işlev t(v: tam32) { } işlev k(v: KilitTutamacı) { }
+işlev ver_s() -> metin {
+    değişken y: yetki<Soket> = yetki_olustur(2, 0);
+
+    g(soket_baglan(y, "a", 1));
+    değişken a1: metin = soket_baglan(y, "a", 1);
+    değişken a2: Dizi<A> = soket_kapat(soket_baglan(y, "a", 1));
+    k(soket_baglan(y, "a", 1));
+    t(kilit_olustur());
+    değişken a3: KilitTutamacı = semafor_olustur(1);
+    değişken a4: SemaforTutamacı = bariyer_olustur(1);
+    değişken a5: BariyerTutamacı = dosya_ac("a", "r");
+    değişken a6: metin = dosya_gecersiz();
+    geri_al(y);
+    ver "";
+}
+işlev main() -> tam32 { ver 0; }

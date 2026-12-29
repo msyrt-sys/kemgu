@@ -1,0 +1,25 @@
+// [D-1359] `dis`in içindeki `d1359_m`, içe alınan adaşını örter ve görev başlatır: L002 10, 15, 22.
+kullan d1359_m;
+modül dis {
+    modül d1359_m {
+        genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+            eşleş görev_başlat(|| { a[0] = 1; ver 1; }) { tamam(h) => { b[0] = 2; ver görev_birleştir(h); } hata(_) => { ver 0; } }
+        }
+    }
+
+    genel işlev g(y: Dizi<tam32>) -> tam32 { ver d1359_m::f(y, y); }
+}
+modül once {   // iç modül sonradan yazılmış, çağrı bir işlev ötede
+    işlev ara(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver d1359_m::f(a, b); }
+
+    genel işlev g(y: Dizi<tam32>) -> tam32 { ver ara(y, y); }
+    modül d1359_m { genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+            eşleş görev_başlat(|| { a[0] = 1; ver 1; }) { tamam(h) => { b[0] = 2; ver görev_birleştir(h); } hata(_) => { ver 0; } }
+        } }
+}
+modül duz {   // adaş iç modülün üst düzeydeki `f`si güvenli
+    modül ic { genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| { a[0] = 1; ver 1; }) { tamam(h) => { b[0] = 2; ver görev_birleştir(h); } hata(_) => { ver 0; } } } }
+    genel işlev g(y: Dizi<tam32>) -> tam32 { ver ic::f(y, y); }
+}
+işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }
+işlev main() -> tam32 { değişken y: Dizi<tam32> = [1]; ver dis::g(y) + once::g(y) + duz::g(y) + f(y, y) + d1359_m::f(y, y); }

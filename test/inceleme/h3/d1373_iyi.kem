@@ -1,0 +1,9 @@
+// [D-1373] Lineer olmayan değer generic yönteme, lineer değer `tekkez` parametreli yönteme verilir.
+yapı S { n: tam32; }
+uygula S { işlev tut<T>(&kendin, x: T) -> T { ver x; } işlev al(&kendin, x: tekkez<tam32>) -> tam32 { ver kullan(x); } işlev ac<T>(&kendin, x: tekkez<T>) -> T { ver kullan(x); } }
+işlev main() -> tam32 {
+    değişken s: S = S { n: 1 };
+    değişken a: tekkez<tam32> = tekkez_olustur(20);
+    değişken b: tekkez<tam32> = tekkez_olustur(12);
+    ver s.tut(10) + s.al(a) + s.ac(b);
+}

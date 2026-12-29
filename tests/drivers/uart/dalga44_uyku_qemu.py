@@ -1,5 +1,6 @@
 """QMP SUSPEND/WAKEUP, yeniden kurulan PCI aygıtları ve masaüstü pikselleri."""
 
+import gorunum139
 import argparse
 from pathlib import Path
 
@@ -35,7 +36,7 @@ def deney(w, elf, negatif):
             assert b"ACPI_S3 " not in ser.read_bytes()
             assert not c.sayi("guc_s3_vektor")
             tikla(c, 1180, 788)
-            uygulama_hucre(c, 1120, 752, " Yeniden başlat   ", arka=0x384c65)
+            uygulama_hucre(c, 1120, 752, " Yeniden başlat   ", arka=gorunum139.PASIF)
             print("DALGA44 S3 yok: güç menüsü yeniden başlatmayı gösteriyor")
             return
         assert b"ACPI_S3 " in ser.read_bytes()
@@ -47,11 +48,11 @@ def deney(w, elf, negatif):
         tus_vur(c, "f1", "alt")
         tus_vur(c, "down")
         tus_vur(c, "ret")
-        uygulama_hucre(c, 88, 76, "Dosyalar", arka=0x326fb2)
+        uygulama_hucre(c, 88, 76, "Dosyalar", arka=gorunum139.PNC_ODAK)
         surukle(c, 112, 82, 370, 260)
-        uygulama_hucre(c, 346, 254, "Dosyalar", arka=0x326fb2)
+        uygulama_hucre(c, 346, 254, "Dosyalar", arka=gorunum139.PNC_ODAK)
         tikla(c, 1180, 788)
-        _, goruntu = uygulama_hucre(c, 1120, 752, " Uyut             ", arka=0x384c65)
+        _, goruntu = uygulama_hucre(c, 1120, 752, " Uyut             ", arka=gorunum139.PASIF)
         (w / "ornek.ppm").write_bytes(goruntu.read_bytes())
         ilk = len(q.olaylar)
         seri_ilk = ser.stat().st_size
@@ -71,7 +72,7 @@ def deney(w, elf, negatif):
         olaylar = [o["event"] for o in q.olaylar[ilk:] if o["event"] in ("SUSPEND", "WAKEUP")]
         assert olaylar == ["SUSPEND", "WAKEUP"], q.olaylar[ilk:]
         sihirbazi_gec(c)
-        uygulama_hucre(c, 346, 254, "Dosyalar", arka=0x326fb2)
+        uygulama_hucre(c, 346, 254, "Dosyalar", arka=gorunum139.PNC_ODAK)
         bekle("Uyanıştan sonra DHCP", lambda: c.mem(c.sayi("ag_l5"), 4),
               lambda v: int.from_bytes(v, "little") == 3, sure=20, surec=p)
         assert c.sayi("kh_bdf") != 0

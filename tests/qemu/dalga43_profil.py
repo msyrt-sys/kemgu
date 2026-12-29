@@ -53,7 +53,7 @@ def kare_profili(elf, acik, *, olcek=False):
     adres = int(tablo[0], 16)
     once = 0
 
-    def kare(c, numara):
+    def kare(c, numara, *, basma=False):
         nonlocal once
         pid = c.sayi('ksv_ekran_sahibi')
         cr3, = [kok for kimlik, _, kok in surec_sayfalari(c) if kimlik == pid]
@@ -64,11 +64,15 @@ def kare_profili(elf, acik, *, olcek=False):
             return struct.unpack(bicim, kullanici_bellek(c, cr3, taban, struct.calcsize(bicim)))
 
         sira, *sayaclar = bekle(
-            'QMP kare profili', oku, lambda t: t[0] > once, sure=3, surec=c.p
+            'QMP kare profili', oku, lambda t: t[0] > once and (not basma or t[3:5] == (0, 0)),
+            sure=3, surec=c.p
         )
         if once:
             assert sira == once + 1, (numara, once, sira)
         once = sira
+        if basma:
+            assert min(sayaclar[:2]) > 0 and sayaclar[2:] == [0, 0], sayaclar
+            return
         assert min(sayaclar) > 0, (numara, sayaclar)
         if olcek:
             assert sayaclar[4] <= sayaclar[3], (numara, sayaclar)

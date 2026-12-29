@@ -42,7 +42,8 @@ Bu kez `21` görmelisin.
 ## Sırada ne var?
 
 - [Dil kitabı](belgeler/kitap/01-baslangic.md) ile örnekleri değiştir veya [dil tanımında](belgeler/dil/KEMGU_Dil_Tanimi_1.0.md) bir kuralı ara.
-- [Sanal makineyi aç](belgeler/kurulum/qemu.md) ve [kullanıcı kılavuzuyla](belgeler/kullanici/README.md) ilk dosyanı oluştur.
+- [KEMGU-OS ile ilk gün](belgeler/kullanici/ilk_gun.md) kılavuzuyla USB belleği hazırla, masaüstünü aç ve ilk notunu kaydet.
+- [Teknik başvuruda](belgeler/KEMGU_OS_Kullanici_Kilavuzu.md) komutları ve [sanal makine tarifini](belgeler/kurulum/qemu.md) bul.
 - [KEMGU-OS için program yaz](belgeler/KEMGU_OS_Program_Yazma.md).
 - [1.0 taslağında](belgeler/surum/1.0.md) uyumluluk sözünü ve [sürüm notlarında](belgeler/Surum_Notlari_1.0.md) sınanan özellikleri incele.
 - [Katkı rehberini](CONTRIBUTING.md) oku.

@@ -19,7 +19,11 @@ genel işlev konsol_degistir(k: &değişken Konsol,y: Konsol) {
 genel işlev konsol_yeni(sutunlar: tam32, satirlar: tam32, on: tam32, arka: tam32) -> sonuç<Konsol, metin> {
     eğer sutunlar < 1 veya satirlar < 1 veya sutunlar > 4096 veya satirlar > 4096 { ver hata("boyut"); }
     eğer sutunlar * satirlar > 1048576 { ver hata("boyut"); }
-    değişken kodlar: Dizi<tam32> = []; değişken renkler: Dizi<tam32> = []; değişken arkalar: Dizi<tam32> = []; değişken kirli: Dizi<tam32> = [];
+    // Izgara boyu belli. Bölge kapanıncaya kadar ara büyüme tamponları kalmasın.
+    değişken kodlar: Dizi<tam32> = dizi_olustur(sutunlar*satirlar);
+    değişken renkler: Dizi<tam32> = dizi_olustur(sutunlar*satirlar);
+    değişken arkalar: Dizi<tam32> = dizi_olustur(sutunlar*satirlar);
+    değişken kirli: Dizi<tam32> = dizi_olustur(satirlar);
     değişken i: tam32 = 0;
     iken i < sutunlar * satirlar { dizi_ekle(kodlar, 32); dizi_ekle(renkler, on); dizi_ekle(arkalar, arka); i = i + 1; }
     değişken devam: Dizi<tam32> = dizi_olustur(satirlar);

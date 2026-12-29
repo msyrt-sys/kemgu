@@ -1,4 +1,5 @@
 """İki kurulu diskte aynı olayları PSF hücreleri ve FAT baytlarıyla doğrula."""
+import gorunum139
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
@@ -20,13 +21,13 @@ from yas115 import bellek_bekle
 
 UYG = {0: 'Terminal 2', 1: 'Dosyalar', 2: 'Düzenle', 3: 'Görüntüleyici',
        4: 'Ayarlar', 6: 'Görev yöneticisi'}
-GEN = {4: 560, 6: 560}
+GEN = {i: 800 for i in UYG}
 
 
 def menu(c, sira, once, fare):
     if fare:
         dokun(c, 40, 787)
-        dokun(c, 45, 582+16*sira)
+        dokun(c, 45, 463+26*sira)
     else:
         c.vurus('f1', 'alt')
         for _ in range(abs(sira-once)):
@@ -42,9 +43,9 @@ def dokun(c, *xy):
 
 
 def odak(c, n, x=None, y=None):
-    x = 64+16*(n-1) if x is None else x
-    y = 64+8*(n-1) if y is None else y
-    hucre(c, x+8, y+4, f'Terminal {n}', arka=ODAK)
+    x = 96+16*(n-1) if x is None else x
+    y = 64+32*((n-1)%6) if y is None else y
+    hucre(c, x+8, y+8, f'Terminal {n}', arka=ODAK)
 
 
 def ac_kapat(c, boz):
@@ -54,17 +55,17 @@ def ac_kapat(c, boz):
             menu(c, i, once, fare)
             once = i
             # Odaksız başlık, yeni yuva gerçekten açılmadan hatayı kabul etmemeyi sağlar.
-            hucre(c, 72, 68, 'T', arka=0x384c65)
+            hucre(c, 104, 72, 'T', arka=gorunum139.PASIF)
             try:
-                hucre(c, 88, 76, UYG[i], arka=ODAK, sure=1 if boz else 15)
+                hucre(c, 120, 104, UYG[i], arka=ODAK, sure=1 if boz else 15)
             except BeklemeAsimi:
                 if not boz:
                     raise
-                hucre(c, 88, 76, ' '*len(UYG[i]), arka=ODAK)
+                hucre(c, 120, 104, ' '*len(UYG[i]), arka=ODAK)
             else:
                 assert not boz, ('Çizim sabotajı sessiz', i)
             if fare:
-                dokun(c, 80+GEN.get(i, 272)-12, 84)
+                dokun(c, 112+GEN[i]-12, 108)
             else:
                 c.vurus('f4', 'alt')
             odak(c, 1)
@@ -72,11 +73,11 @@ def ac_kapat(c, boz):
 
 
 def sec(c, ad, dizin=False):
-    renk = 0x55ffff if dizin else 0xe6eef5
-    y, _ = hucre(c, 168, 116, ad, satirlar=6, on=renk)
-    for _ in range(1+(y-116)//16):
+    renk = gorunum139.DIZIN if dizin else gorunum139.ON
+    y, _ = hucre(c, 280, 176, ad, satirlar=6, on=renk)
+    for _ in range(1+(y-176)//16):
         c.vurus('down')
-    hucre(c, 168, y, ad, arka=ODAK, on=renk)
+    hucre(c, 280, y, ad, arka=gorunum139.SECIM, on=gorunum139.BEYAZ)
 
 
 def ac(c, ad, dizin=False):
@@ -91,31 +92,31 @@ def dosya(c):
     for tus, ad in [('f5', 'ara.bin'), ('f6', 'son.bin')]:
         c.vurus(tus)
         c.input(ad)
-        hucre(c, 88, 212, 'İşlem tamamlandı', arka=ALT)
+        hucre(c, 120, 608, 'İşlem tamamlandı', arka=ALT)
         sec(c, ad)
     c.vurus('delete')
-    hucre(c, 88, 212, 'Çöpe taşınsın mı? E/H', arka=ALT)
+    hucre(c, 336, 326, 'Çöpe taşınsın mı? E/H', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
     c.vurus('e')
-    hucre(c, 88, 212, 'Çöpe taşındı', arka=ALT)
+    hucre(c, 120, 608, 'Çöpe taşındı', arka=ALT)
     c.vurus('f7')
     sec(c, 'son.bin')
     c.vurus('f8')
-    hucre(c, 88, 212, 'Geri alındı', arka=ALT)
+    hucre(c, 120, 608, 'Geri alındı', arka=ALT)
     c.vurus('f7')
-    hucre(c, 168, 116, 'son.bin', satirlar=6)
+    hucre(c, 280, 176, 'son.bin', satirlar=6)
     print('Kopyala, taşı, çöp ve geri al OK')
     ac(c, 'not.txt')
-    hucre(c, 104, 84, 'Düzenle', arka=ODAK)
+    hucre(c, 136, 136, 'Düzenle', arka=ODAK)
     c.input(TR)
-    hucre(c, 104, 108, TR)
+    hucre(c, 192, 192, TR)
     c.vurus('s', 'ctrl')
-    hucre(c, 104, 220, 'Kaydedildi', arka=ALT)
+    hucre(c, 136, 640, 'Kaydedildi', arka=ALT)
     c.vurus('f4', 'alt')
-    hucre(c, 88, 76, 'Dosyalar', arka=ODAK)
+    hucre(c, 120, 104, 'Dosyalar', arka=ODAK)
     c.vurus('ret')
-    hucre(c, 112, 108, TR[1:])
+    hucre(c, 200, 192, TR[1:])
     c.vurus('f4', 'alt')
-    hucre(c, 88, 76, 'Dosyalar', arka=ODAK)
+    hucre(c, 120, 104, 'Dosyalar', arka=ODAK)
     print('UTF-8 yeniden aç OK')
     resim(c, ac)
 
@@ -126,7 +127,7 @@ def pencereler(c, fare):
         odak(c, i)
     for i in range(18, 1, -1):
         if fare:
-            dokun(c, 64+16*(i-1)+260, 64+8*(i-1)+12)
+            dokun(c, 96+16*(i-1)+788, 64+32*((i-1)%6)+12)
         else:
             c.vurus('f4', 'alt')
         odak(c, i-1)
@@ -135,13 +136,13 @@ def pencereler(c, fare):
     odak(c, 2)
     if fare:
         git = c.surukle if isinstance(c, Tablet) else lambda *a: surukle(c, *a)
-        git(116, 82, 24, 182)
+        git(148, 106, 24, 182)
         odak(c, 2, 0, 172)
         git(36, 182, 1279, 330)
     else:
-        for _ in range(11):
+        for _ in range(15):
             c.vurus('left', 'alt')
-        odak(c, 2, 0, 72)
+        odak(c, 2, 0, 96)
         c.vurus('right', 'meta_l')
     odak(c, 2, 640, 0)
     if fare:
@@ -151,7 +152,7 @@ def pencereler(c, fare):
         c.vurus('ret')
     odak(c, 1)
     if fare:
-        dokun(c, 136, 788)
+        dokun(c, 320, 788)
     else:
         c.vurus('tab', 'alt')
     odak(c, 2, 640, 0)
@@ -161,7 +162,7 @@ def pencereler(c, fare):
         c.vurus('f4', 'alt')
     odak(c, 1)
     if fare:
-        dokun(c, 324, 76)
+        dokun(c, 884, 76)
     else:
         c.vurus('f4', 'alt')
     def duvar(x, y):
@@ -198,7 +199,7 @@ def arm_kaynak(c):
 
 def isler(c, boz, ikinci):
     if ikinci:
-        hucre(c, 88, 116, 'Karşıt tema F3', on=0xffffff, arka=0)
+        hucre(c, 360, 188, 'Karşıt  F3', on=gorunum139.BEYAZ, arka=0)
         return
     odak(c, 1)
     if isinstance(c, Tablet):
@@ -208,23 +209,25 @@ def isler(c, boz, ikinci):
     if boz:
         return
     c.input('echo '+TR)
-    hucre(c, 72, 108, TR)
+    hucre(c, 104, 144, TR)
     dosya(c)
     menu(c, 6, 1, False)
-    hucre(c, 88, 132, 'PID   Durum Dilim  Surec')
+    from piksel139 import eslesme
+    from kosucu.masa120 import liste
+    eslesme(c, 120, 192, 192, 16, liste(), 'Süreç sütunları')
     c.vurus('tab', 'alt')
     c.input('calistir /ev/yuk.elf')
-    hucre(c, 72, 108, 'Gorev yuku hazir', satirlar=6)
+    hucre(c, 104, 144, 'Gorev yuku hazir', satirlar=6)
     c.vurus('tab', 'alt')
-    hucre(c, 240, 164, '/ev/yuk.elf' if isinstance(c, Tablet) else 'yuk.elf')
+    hucre(c, 272, 224, '/ev/yuk.elf' if isinstance(c, Tablet) else 'yuk.elf')
     for _ in range(2):
         c.vurus('down')
     c.vurus('delete')
-    hucre(c, 88, 276, 'PID ')
+    hucre(c, 336, 326, 'PID ', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
     c.vurus('ret')
-    hucre(c, 88, 276, 'Sonlandırma istendi')
-    hucre(c, 240, 164, '       ')
-    hucre(c, 176, 116, 'Süreç 1 ')
+    hucre(c, 120, 608, 'Sonlandırma istendi', arka=ALT)
+    hucre(c, 272, 224, '       ')
+    hucre(c, 208, 176, 'Süreç 1 ')
     c.vurus('f4', 'alt')
     odak(c, 1)
     menu(c, 0, 6, False)
@@ -238,7 +241,7 @@ def isler(c, boz, ikinci):
         assert once == sonra, (once, sonra)
     menu(c, 4, 0, False)
     c.vurus('f3')
-    hucre(c, 88, 116, 'Karşıt tema F3', on=0xffffff, arka=0)
+    hucre(c, 360, 188, 'Karşıt  F3', on=gorunum139.BEYAZ, arka=0)
 
 
 def kos(w, arm, boz):
@@ -246,10 +249,10 @@ def kos(w, arm, boz):
     kaynak = Path('test/kullanici/masaustu.kem')
     if boz:
         metin = kaynak.read_text(encoding='utf-8')
-        yer = 'değişken tr: MasaTerminal=dizi_al(ic.oturumlar,p.kimlik-1);'
+        yer = 'eğer y>=bas ve y<bas+16 {'
         assert metin.count(yer) == 1
         kaynak = w/'masaustu.kem'
-        kaynak.write_text(metin.replace(yer, yer+'\n        eğer p.kimlik==2 ve y<20 { ver 0; }'), encoding='utf-8')
+        kaynak.write_text(metin.replace(yer, yer+'\n        eğer p.kimlik==2 { ver 0; }'), encoding='utf-8')
     for ad, yol in [('masaustu', kaynak), ('yuk', Path('test/kullanici/dalga43_gorev_yuku.kem'))]:
         derle(der, yol, w/(ad+'.elf'), arm=arm)
     veri = {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},

@@ -1,0 +1,30 @@
+// [D-1394] Yöntemin kendi tip parametresi bileşik tipin içindeyse (`Dizi<U>`, `sonuç<A, B>`, `&değişken Dizi<U>`) argüman ve dönüş, serbest işlevdeki gibi, U'ya bağlanan tiple sorulur.
+yapı N { a: tam32; }
+yapı S { q: tam32; }
+yapı Ku<T> { v: T; }
+uygula N {
+    işlev sar<U>(&kendin, x: U) -> Dizi<U> { ver [x]; }
+    işlev ek<U>(&kendin, a: Dizi<U>, b: U) { dizi_ekle(a, b); }
+    işlev ilk<U>(&kendin, a: Dizi<U>) -> U { ver a[0]; }
+    işlev c2<A, B>(&kendin, a: Dizi<sonuç<A, B>>, b: B) { }
+    işlev kr<U>(&kendin, a: &değişken Dizi<U>, x: U) { dizi_ekle(*a, x); }
+    işlev fn<U>(&kendin, f: işlev(U) -> U, x: U) -> U { ver f(x); }
+}
+uygula Ku<tam32> { işlev z<U>(&kendin, a: Dizi<U>, b: U) -> Dizi<U> { ver a; } }
+özellik Oz { işlev t(&kendin) -> tam32; işlev vek<U>(&kendin, a: Dizi<U>, b: U) { dizi_ekle(a, b); } işlev so<U>(&kendin, a: Dizi<U>, b: U) -> U; }
+uygula Oz için N { işlev t(&kendin) -> tam32 { ver 1; } işlev so<U>(&kendin, a: Dizi<U>, b: U) -> U { ver b; } }
+işlev f(n: N, k: Ku<tam32>, dm: Dizi<metin>, dy: Dizi<tam32>, m: metin, x: tam64, y: tam32) {
+    n.ek(dm, x);
+    n.ek(dy, 8589934592);
+    n.vek(dm, x);
+    n.so(dm, y);
+    k.z(dm, y);
+    n.c2([tamam(1), hata(300)], m);
+    n.kr(&değişken dy, m);
+    n.fn(|z: metin| z, y);
+    değişken d1: Dizi<metin> = n.sar(x);
+    değişken d2: Dizi<tam32> = k.z(dm, m);
+    değişken d3: Dizi<metin> = n.ilk([n.sar(y)]);
+    değişken t1: metin = n.ilk(dy);
+}
+işlev main() -> tam32 { ver 0; }

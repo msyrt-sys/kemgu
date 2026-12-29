@@ -47,8 +47,9 @@ işlev main() -> tam32 {
 yarım bir UTF-8 dizisi elde edersin. Bir karakter sabiti için `'a'` gibi
 tek bayt seç. Çok baytlı harfi çift tırnakla metin olarak taşı.
 
-İçeriği `metin_esit` ile karşılaştır. Özellikle birleştirmeden sonra
-aynı yazının bellekteki adresi farklı olabilir.
+Metinlerde `==`, `!=` ve `metin_esit` içeriği karşılaştırır.
+Örneğin `metin_birlestir("ç", "ay") == "çay"` doğrudur.
+Ayrıntılar [DT-TIP-013](../dil/KEMGU_Dil_Tanimi_1.0.md#dt-tip-013) kuralında.
 
 ## Metnin içinde tırnak
 

@@ -1,5 +1,6 @@
 """M900 Q35 masaüstünde uzun yük ve bağımsız QMP bellek ölçümü."""
 
+import gorunum139
 import argparse
 import csv
 import re
@@ -63,15 +64,15 @@ def wav_muzik_denetle(kayit, tur):
 
 def muzik(c):
     tus_vur(c, "m", "ctrl", "alt")
-    uygulama_hucre(c, 88, 76, "Müzik", arka=0x326fb2)
+    uygulama_hucre(c, 88, 76, "Müzik", arka=gorunum139.PNC_ODAK)
     tus_vur(c, "l", "ctrl")
     c.input("/diskler/nvme0p1/album")
-    uygulama_hucre(c, 88, 132, "yuk.wav", arka=0x326fb2)
+    uygulama_hucre(c, 88, 132, "yuk.wav", arka=gorunum139.PNC_ODAK)
     tus_vur(c, "ret")
     uygulama_hucre(c, 88, 116, "Oynatılıyor")
     uygulama_hucre(c, 88, 308, "Liste bitti", satirlar=4)
     tikla(c, 471, 82)
-    uygulama_hucre(c, 72, 68, "Terminal 1", arka=0x326fb2)
+    uygulama_hucre(c, 72, 68, "Terminal 1", arka=gorunum139.PNC_ODAK)
 
 
 def yurut(c, elf, sure, durak, en_az_tur, dosya, sunucu, *, kabuk_sabit=False):

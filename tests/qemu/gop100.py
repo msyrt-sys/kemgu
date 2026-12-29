@@ -8,10 +8,9 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 from bekle import bekle
 from dalga12_kahin import boot
-from kapi.ekran100 import KIPLER, denetle
+from kapi.ekran100 import KIPLER, denetle, ilk, model
 from masa100 import hazirla, katman
 from masa_ozet import ozetler
-from masa_piksel import ILK
 from psf_kahin import screendump
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
@@ -50,7 +49,7 @@ def kos(w, boy, dolgu=False):
             gw, gh, gorunen = screendump(q.f, w/'gop.ppm', q.response)
         finally:
             q.call('cont')
-        hesap = ozetler(ekran.tobytes(), g, y, ILK)
+        hesap = ozetler(ekran.tobytes(), g, y, ilk(g))
         gelen = [s for s in v.splitlines() if s.startswith(b'EKRAN OZET')]
         assert hesap == gelen, (hesap, gelen)
         if boy == (1366, 768) and not dolgu and (gw, gh) == (1360, 768):
@@ -61,7 +60,12 @@ def kos(w, boy, dolgu=False):
         else:
             assert (gw, gh) == kip
             kesit = Image.frombytes('RGB', kip, gorunen).crop((0, 0, g, y))
-            assert ozetler(kesit.tobytes(), g, y, ILK) == hesap
+            assert ozetler(kesit.tobytes(), g, y, ilk(g)) == hesap
+        if boy == (1920, 1080):
+            # %200'de seri koordinat mantıksal. Fiziksel başlık ve araçları da karşılaştır.
+            bolge = (192, 0, 512, 112)
+            hedef = Image.frombytes('RGB', boy, model(g, y)).crop(bolge)
+            assert ekran.crop(bolge) == kesit.crop(bolge) == hedef
         print('GOP OK', boy, adim, len(hesap), flush=True)
 
 

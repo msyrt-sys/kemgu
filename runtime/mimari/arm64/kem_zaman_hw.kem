@@ -46,8 +46,17 @@ ldr $0, [x9]"#
     kgic_surum = kgic_kur();
 }
 
+// [D-1367] CNTKCTL_EL1.EL0VCTEN: kullanıcı programı sanal sayacı okuyabilir (x86'da `rdtsc` zaten serbest). İzin yokken
+// `mrs cntvct_el0` kullanıcıyı 139 ile bitiriyordu. Fiziksel sayaç ve zamanlayıcı yazmaçları kapalı kalır.
+çıplak işlev kz_sayac_ac() {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x9, #2
+msr cntkctl_el1, x9
+isb"# bozulan("~{x9}") bozulan("~{memory}") } }
+}
+
 // Timer start (kdl_timer_baslat birebir): interval ~10ms, enable, daifclr.
 çıplak işlev kdl_timer_baslat() {
+    kz_sayac_ac();
     eğer kgic_surum == 0 { ver; }
     değişken f: tam64 = kz_cntfrq();
     kem_timer_aralik = f / 100;               // ~10ms

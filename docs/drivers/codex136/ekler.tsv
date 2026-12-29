@@ -1,0 +1,182 @@
+satır	işlev	ifade
+1001	hatali_ekle	işlev hatali_ekle(p: &değişken Ayr, kod: metin, satir: tam32, sutun: tam32, pos: tam32, uz: tam32) -> tam32 {
+1013	hatali_bildir	dizi_ekle(p.ek_i, n); dizi_ekle(p.ek_ad, "NUL veya geçersiz UTF-8");
+1025	hatali_bildir	dizi_ekle(p.ek_i, n); dizi_ekle(p.ek_ad, ad);
+1063	op_emit	hatali_ekle(p, "L013", satir, sutun, pos, 1); ver 1;
+1098	op_emit	hatali_ekle(p, "L013", satir, sutun, pos, 1); ver 1;
+1107	sayi_ekle	hatali_ekle(p, "L013", satir, sutun, pos, son - pos); ver son - pos;
+1168	dize_emit	hatali_ekle(p, "L014", satir, sutun, pos, pp - pos); ver pp - pos;
+1174	karakter_emit	hatali_ekle(p, "L009", satir, sutun, pos, pp - pos); ver pp - pos;
+1184	karakter_emit	hatali_ekle(p, "L010", satir, sutun, pos, pp - pos); ver pp - pos;
+1189	karakter_emit	hatali_ekle(p, "L010", satir, sutun, pos, pp - pos); ver pp - pos;
+1199	ham_emit	hatali_ekle(p, "L011", satir, sutun, pos, pp - pos); ver pp - pos;
+1216	ham_emit	hatali_ekle(p, "L015", satir, sutun, pos, pp - pos); ver pp - pos;
+1302	lex_et	hatali_ekle(p, "L013", satir, sutun, pos, 2);
+1335	lex_et	eğer derinlik > 0 { hatali_ekle(p, "L012", ys, yk, yp, pos - yp); }   // C81-009: gerisi sessizce yutuluyordu
+1923	parse_hata_konum	değişken ek: metin = "";
+1924	parse_hata_konum	eğer metin_esit(kod, "P319") ve sim_mi(p, "BUYUK_ESIT") { ek = "'>=' tek işleçtir. Tipi kapatan '>' ile '=' arasına boşluk koyun."; }
+1925	parse_hata_konum	eğer metin_esit(kod, "P051") ve sim_mi(p, "OZELLIK") { ek = "Özellik bildiriminin önüne 'genel' yazılamaz. 'genel' sözcüğünü kaldırın."; }
+1926	parse_hata_konum	eğer metin_esit(kod, "P220") ve sim_mi(p, "EGER") { ek = "Desenden sonra '=>' bekleniyor. Koşulu kolun içinde 'eğer' ile sınayın."; }
+1928	parse_hata_konum	eğer metin_esit(kod, "P010") ve (i >= 4) ve sim_mi(p, "SOL_SUSLU")
+1929	parse_hata_konum	ve metin_esit(tip_i(p, i - 1), "BUYUK") ve metin_esit(tip_i(p, i - 2), "TANIMLAYICI")
+1930	parse_hata_konum	ve metin_esit(tip_i(p, i - 3), "KUCUK") ve metin_esit(tip_i(p, i - 4), "TANIMLAYICI") {
+1932	parse_hata_konum	ek = metin_agac_birlestir([ad, "<", lex_i(p, i - 2), "> bir tip yazımıdır. Değeri ", ad, " { … } ile kurun."]);
+1934	parse_hata_konum	eğer metin_uzunluk(ek) > 0 { dizi_ekle(p.ek_i, dizi_boyut(p.ph_kod)); dizi_ekle(p.ek_ad, ek); }
+1935	parse_hata_konum	eğer metin_esit(kod, "P046") { dizi_ekle(p.ek_i, dizi_boyut(p.ph_kod)); dizi_ekle(p.ek_ad, sim_lex(p)); }
+3003	alan_cozulemedi	yazdir_hata(metin_birlestir("codegen hatasi (desteklenmeyen sekil): alan cozulemedi: ", ne));
+3931	cesit_struct_ir	eğer p.cg_olumcul == 0 { yazdir_hata(metin_birlestir("codegen hatasi: cesit sonsuz sayida ornek istiyor: ", ad)); }
+6194	desen_literal_sina	yazdir_hata("codegen hatasi (desteklenmeyen sekil): esles: bu tipte literal desen");
+8123	runtime_header_yaz	yaz_str("gorev baslatilamadi"); yb(92); yaz_str("00"); yb(34); yb(10);
+8305	runtime_header_yaz	yaz_str("sifira bolme"); yb(92); yaz_str("00"); yb(34); yb(10);
+8311	runtime_header_yaz	yaz_str("vektor lane indeksi gecersiz"); yb(92); yaz_str("00"); yb(34); yb(10);
+8315	runtime_header_yaz	yaz_str("kaydirma miktari gecersiz"); yb(92); yaz_str("00"); yb(34); yb(10);
+9415	gosterilen_ir	yazdir_hata("codegen hatasi (desteklenmeyen sekil): `*` isleneninin gosterdigi tip bilinmiyor");
+12781	ifade_uret_ic	yaz_str("  ; HATA: dizi elemani cagrilabilir degil (kapanis bekleniyor)"); yb(10);
+12785	ifade_uret_ic	yazdir_hata("codegen hatasi (desteklenmeyen sekil): dizi elemani cagrilabilir degil (kapanis bekleniyor)");
+12816	ifade_uret_ic	yazdir_hata("codegen hatasi: `tamam(..)`/`hata(..)` alicisinin obur tarafi cozulemedi; alici tipini yazin (`degisken r: sonuc<..> = ..`)");
+12829	ifade_uret_ic	yazdir_hata("codegen hatasi: metot alicinin tipi icin yazilmamis (`uygula .. icin` hedefi baska); alici tipini yazin");
+12850	ifade_uret_ic	yazdir_hata("codegen hatasi: generic uygula metodu: alici tip argumanlari cozulemedi (G42)");
+14141	ifade_uret_ic	yazdir_hata(metin_birlestir("codegen hatasi: yol cozulemedi: ", yol_noktali(p, idx)));
+14482	deyim_uret	yaz_str("  ; HATA: icin koleksiyonu heap Dizi<T> degil"); yb(10);
+14484	deyim_uret	yazdir_hata("codegen hatasi (desteklenmeyen sekil): icin: koleksiyon heap Dizi<T> degil (once Dizi<T> annotasyonlu degiskene baglayin)");
+14606	deyim_uret	yazdir_hata("codegen hatasi (desteklenmeyen sekil): esles: bu tipte deger");
+15258	i64_genislet	yazdir_hata("codegen hatasi (desteklenmeyen sekil): gorev sonucu/kanal yuku 64 bitlik tasiyiciya sigmaz (yapi, secimlik, sonuc, kesirli)");
+18882	program_uret	yaz_str("vektor dizi siniri asildi"); yb(92); yaz_str("00"); yb(34); yb(10);
+19217	tani_iletisi	eğer metin_esit(kod, "T001") {
+19221	tani_iletisi	değişken ek: metin = dizi_al(p.ek_ad, j);
+19222	tani_iletisi	eğer metin_icerir(ek, "?") == yanlış { ver metin_birlestir("Tipler uyuşmuyor: ", ek); }
+19226	tani_iletisi	ver "Tipler uyuşmuyor. Değerin tipini denetleyin.";
+19231	tani_iletisi	eğer metin_uzunluk(dizi_al(p.ek_ad, k)) == 0 { ver tani_metni(kod); }   // L013'ün devam baytı
+19232	tani_iletisi	eğer metin_esit(kod, "T031") { ver metin_birlestir("Özellik bulunamadı. Sınırdaki adı ve kapsamını denetleyin: ", dizi_al(p.ek_ad, k)); }
+19233	tani_iletisi	eğer metin_esit(kod, "P010") veya metin_esit(kod, "P051") veya metin_esit(kod, "P220")
+19234	tani_iletisi	veya metin_esit(kod, "P319") veya metin_esit(kod, "T007") { ver dizi_al(p.ek_ad, k); }
+19235	tani_iletisi	ver metin_birlestir(tani_metni(kod), metin_birlestir(": ", dizi_al(p.ek_ad, k)));
+19258	tani_ek_alan	işlev tani_ek_alan(p: &değişken Ayr, yad: metin, fad: metin) -> tam32 {
+19259	tani_ek_alan	ver tani_ek(p, metin_birlestir(yazilan_ad(yad), metin_birlestir(".", fad)));
+19261	tani_ek	işlev tani_ek(p: &değişken Ayr, s: metin) -> tam32 {
+19264	tani_ek	dizi_ekle(p.ek_ad, s);
+19271	tani_ek_tasi	eğer dizi_al(mp.ek_i, k) == i { dizi_ekle(p.ek_i, dizi_boyut(p.th_kod)); dizi_ekle(p.ek_ad, dizi_al(mp.ek_ad, k)); }
+19296	tani_insan	yazdir_hata(metin_birlestir(metin_birlestir("hata[", kod), metin_birlestir("]: ", ileti)));
+19297	tani_insan	yazdir_hata(metin_birlestir(metin_birlestir(gir, "--> "), metin_birlestir(metin_birlestir(yol, ":"),
+19298	tani_insan	metin_birlestir(metin_birlestir(no, ":"), tam64_str(sut olarak tam64)))));
+19299	tani_insan	yazdir_hata(metin_birlestir(gir, "|"));
+19300	tani_insan	yazdir_hata(metin_birlestir(metin_birlestir(no, " | "), kaynak_satiri(b, sat)));
+19301	tani_insan	yazdir_hata(metin_birlestir(metin_birlestir(gir, "|"), metin_birlestir(bosluk_metni(sut), "^")));
+19302	tani_insan	yazdir_hata("");
+19326	tani_insan_listesi	eğer (dizi_al(p.ek_i, e) == i) ve (metin_uzunluk(dizi_al(p.ek_ad, e)) == 0) { tekrar = doğru; }
+19365	tani_insan_listesi	eğer dizi_boyut(kisa) > 0 { yazdir_hata(metin_birlestir("Modülü düzelttikten sonra bu adları denetleyin (modülden gelebilirler, yazım yanlışı da olabilir):", metin_agac_birlestir(kisa))); }
+19861	tani_yakin_ad	değişken aday: metin = "";
+19887	tani_yakin_ad	dizi_ekle(p.ek_ad, metin_agac_birlestir([nm, kod_metin(10), "  `", aday, "` mi demek istediniz?"]));
+25012	tani_tip_cifti	eğer metin_icerir(bek, "?") veya metin_icerir(bul, "?") veya metin_icerir(bek, "#") veya metin_icerir(bul, "#")
+25013	tani_tip_cifti	veya metin_baslar(bek, "<") veya metin_baslar(bul, "<") { ver 0; }
+25014	tani_tip_cifti	değişken a: metin = esitlik_eki(bek, "");
+25015	tani_tip_cifti	değişken b: metin = esitlik_eki(bul, "");
+25017	tani_tip_cifti	ver tani_ek(p, metin_agac_birlestir(["beklenen ", a, ", bulunan ", b]));
+25385	esitlik_onerisi	eğer metin_uzunluk(t) == 0 { ver ""; }
+25387	esitlik_onerisi	eğer (b == 63) veya (b == 35) veya (b == 37) veya (b == 38) veya (b == 42) { ver ""; }   // ? # % & *
+25388	esitlik_onerisi	eğer metin_baslar(t, "Dizi<") { ver "ogeleri dongude karsilastirin"; }
+25389	esitlik_onerisi	eğer metin_baslar(t, "seçimlik<") veya metin_baslar(t, "sonuç<") { ver "'eşleş' ile ayirin"; }
+25390	esitlik_onerisi	eğer metin_baslar(t, "vektör<") { ver "'vektor_esit' kullanin"; }
+25391	esitlik_onerisi	eğer metin_baslar(t, "işlev<") { ver "islev degerlerinin esitligi yoktur"; }
+25393	esitlik_onerisi	eğer yapi_var_mi(p, a) { ver "alanlari tek tek karsilastirin"; }
+25394	esitlik_onerisi	eğer cesit_var_mi(p, a) { eğer cesit_enum_mi(p, a) { ver ""; } ver "'eşleş' ile ayirin"; }   // yüksüz çeşit tek sayıdır
+25395	esitlik_onerisi	eğer metin_esit(a, "tekkez") { ver "'kullan(..)' ile acip ic degeri karsilastirin"; }   // [D-1185] tüketmeden okurdu
+25396	esitlik_onerisi	eğer tutamac_mi(a) veya ay_metin_listede(["görev", "kanal", "gönderen", "alan", "yetki"], a) { ver "tutamaclarin esitligi yoktur"; }
+25397	esitlik_onerisi	ver "";
+25401	esitlik_eki	değişken s: metin = "";
+25417	esitlik_eki	ver metin_birlestir(s, metin_birlestir(": ", oneri));
+25431	t053_kontrol	eğer metin_uzunluk(o) > 0 { tani_ek(p, esitlik_eki(t, o)); ver sekil_hata(p, idx, "T053"); }
+25594	tekli_kontrol	yazdir_hata("T022: gecersiz &degisken yolu: elemani yerele al, degistir, dizi_yaz ile geri yaz");
+25983	sekil_hata	tani_ek(p, metin_agac_birlestir([al, " için '", dizi_al(p.a_deg, idx), "' bulunamadı. Alıcının özellik sınırını denetleyin."]));
+25997	t047_yeri	eğer metin_uzunluk(ad) > 0 { dizi_ekle(p.ek_i, son); dizi_ekle(p.ek_ad, yazilan_ad(ad)); }
+26390	sinir_sor	eğer ozellik_var_mi(p, tam_ad(bd)) == yanlış { eğer metin_baslar(t, "%") == yanlış { tani_ek(p, yazilan_ad(tam_ad(bd))); sekil_hata(p, yer, "T031"); } }
+26555	uygunluk_kontrol	eğer ozellik_var_mi(p, oz) == yanlış { tani_ek(p, yazilan_ad(oz)); sekil_hata(p, on, "T031"); ver 0; }
+26689	bildirim_sinirlari	eğer ozellik_var_mi(p, dizi_al(p.bs_ad, i)) == yanlış { tani_ek(p, yazilan_ad(dizi_al(p.bs_ad, i))); dizi_ekle(p.th_kod, "T031"); dizi_ekle(p.th_sat, dizi_al(p.bs_sat, i)); dizi_ekle(p.th_sut, dizi_al(p.bs_sut, i)); }
+27513	generic_uygula_kapisi	yazdir_hata("codegen hatasi: generic uygula<T> icinde kendi tip parametresi olan metot desteklenmiyor (V1; G42)");
+27644	as001_codegen_kapisi	yazdir_hata(sat);
+28536	t009_alan_kontrol	eğer alan_gizli_mi(p, t, dizi_al(p.a_deg, idx)) { tani_ek_alan(p, t, dizi_al(p.a_deg, idx)); ver sekil_hata(p, idx, "T045"); }   // [D-818]
+29886	goz_cagri_eki	eğer metin_icerir(a, "!") { a = metin_kes(a, 0, bayt_yeri(a, 33)); }
+29887	goz_cagri_eki	değişken ne: metin = "' iceride sayi islemi yapiyor, ";
+29888	goz_cagri_eki	eğer metin_baslar(k, "e:") veya metin_baslar(k, "r:") { ne = "' iceride karsilastiriyor, "; }
+29889	goz_cagri_eki	eğer metin_baslar(k, "k:") { ne = "' iceride kesirli sabitle islem yapiyor, "; }
+29890	goz_cagri_eki	eğer metin_baslar(k, "i:") veya metin_baslar(k, "b:") { ne = "' iceride bit islemi yapiyor, "; }
+29891	goz_cagri_eki	değişken s: metin = metin_birlestir("'", metin_birlestir(nokta_son(a), ne));
+29892	goz_cagri_eki	eğer bayt(k, n - 1) != 42 { s = metin_birlestir(s, metin_birlestir(metin_kes(k, i + 1, n - i - 1), " = ")); }
+30052	esit_tani	değişken ne: metin = "' iceride ayni tip bekliyor: ";
+30053	esit_tani	eğer metin_esit(kod, "T043") { ne = "' iceride bu tipe sigmayan sayi veriyor: "; b = ""; } değilse { b = metin_birlestir(" / ", esitlik_eki(b, "")); }
+30054	esit_tani	tani_ek(p, metin_agac_birlestir(["'", ad, ne, esitlik_eki(a, ""), b]));
+30142	goz_coz	eğer metin_uzunluk(dizi_al(p.gzb_ek, k)) > 0 { tani_ek(p, goz_cagri_eki(dizi_al(p.gzb_k, k), dizi_al(p.gzb_ek, k))); }
+30304	desen_yapi_dogrula	tani_ek_alan(p, yad, fad);
+33473	kontrol_dugum_ic	tani_ek_alan(p, tad, fad);
+35816	dosya_metni	eğer c < 0 - 1 { yazdir_hata(metin_birlestir("Kaynak sonuna kadar okunamadi: ", yol)); bayt_ekle_nul(o, 0); }
+37184	modul_yukle	p.yuk_neden = metin_birlestir(mdos, " boş ya da okunamadı. Dosya içeriğini denetleyin.");
+37185	modul_yukle	eğer metin_esit(mdos, "") { p.yuk_neden = metin_birlestir(rel, " bulunamadı. Modül yolunu denetleyin."); }
+37209	modul_yukle	p.yuk_neden = metin_birlestir(metin_birlestir(dos, " ayrıştırılamadı. Önce şu satırı düzeltin: "), tam64_str(dizi_al(mp.ph_sat, 0) olarak tam64));
+37322	modul_kullanlari	eğer gyr == 0 - 4 { gkod = "T051"; tani_ek(p, p.giris_dos); }
+37665	kullan_yukle_hepsi	tani_ek(p, p.giris_dos);
+37675	kullan_yukle_hepsi	tani_ek(p, p.yuk_neden); sekil_hata(p, c, "T040");
+37676	kullan_yukle_hepsi	tani_ek(p, p.yuk_neden); sekil_hata(p, c, "T040");
+37721	kullan_yukle_hepsi	iken ei < dizi_boyut(ertele) { tani_ek(p, dizi_al(neden, ei)); sekil_hata(p, dizi_al(ertele, ei), "T040"); ei = ei + 1; }
+38526	llvm_tip_kapisi	yazdir_hata(psat);
+38540	llvm_tip_kapisi	yazdir_hata(sat);
+38768	bag_tani	işlev bag_tani(kod: metin, yol: metin) -> tam32 {
+38769	bag_tani	yazdir_hata(metin_birlestir(metin_birlestir(kod, " "), yol));
+38812	bagimlilik_yaz	eğer ((za >= 0) veya (metin_esit(kaynak_oku(dizi_al(yuk_dosya, z)), kaynak_oku(dosya)) == yanlış)) ve (arayuz_var_mi(p, ad) == yanlış) { rc = bag_tani("T046", yol); yeni = yanlış; }
+38819	bagimlilik_yaz	yazdir_hata(metin_birlestir(metin_birlestir(metin_birlestir("Ayri derleme: '", dosya), "' iki ayri yolla aliniyor ('"),
+38820	bagimlilik_yaz	metin_birlestir(metin_birlestir(dizi_al(yuk, z), "' ve '"), metin_birlestir(ad, "'). Her yerde ayni yolu yazin."))));
+38837	bagimlilik_yaz	eğer metin_uzunluk(dosya) == 0 { rc = bag_tani("T040", yol); }
+38843	bagimlilik_yaz	eğer dizi_boyut(mp.ph_kod) > 0 { rc = bag_tani(dizi_al(mp.ph_kod, 0), dosya); }
+38942	lj_hata	işlev lj_hata(j: &değişken LsJ, m: metin) -> tam32 {
+38986	lj_dize	eğer lj_c(j) != 34 { lj_hata(j, metin_birlestir(metin_birlestir("string '", metin_kes("\"", 1, 1)), "' bekleniyor")); ver ""; }
+38993	lj_dize	eğer j.i >= uz { lj_hata(j, "kapanmamis string"); ver ""; }
+39054	lj_deger	eğer j.i >= dizi_boyut(j.b) { ver lj_hata(j, "beklenmedik eof"); }
+39073	lj_deger	eğer lj_c(j) != 58 { ver lj_hata(j, "':' bekleniyor (nesne)"); }
+39085	lj_deger	eğer nesne { ver lj_hata(j, "'}' bekleniyor"); }
+39086	lj_deger	ver lj_hata(j, "']' bekleniyor");
+39100	lj_deger	ver lj_hata(j, "tanimsiz deger");
+39688	ls_hata	işlev ls_hata(j: &değişken LsJ, kok: tam32, kod: tam64, m: metin) -> tam32 {
+39709	ls_isle	eğer kok < 0 { yazdir_hata(metin_birlestir("LSP: json parse hatasi: ", j.hm)); ver 0; }
+39719	ls_isle	eğer evre == 2 { ver ls_hata(&değişken j, kok, -32600, "sunucu kapatildi, yalniz 'exit' beklenir"); }
+39720	ls_isle	eğer (evre == 0) ve (metin_esit(yontem, "initialize") == yanlış) { ver ls_hata(&değişken j, kok, -32002, "sunucu baslatilmadi, once 'initialize' gonderin"); }
+39743	ls_isle	ver ls_hata(&değişken j, kok, -32601, metin_birlestir("bilinmeyen yontem: ", yontem));
+39750	ls_isle	ver ls_hata(&değişken j, kok, -32602, "params.textDocument.uri gerekli");
+39775	ls_isle	ver ls_hata(&değişken j, kok, -32602, metin_birlestir("belge acik degil: ", uri));
+39843	kaynak_yok	değişken m: metin = metin_birlestir(metin_birlestir("Kaynak okunamadi: '", yol), "'");
+39849	kaynak_yok	eğer dosya_dizin_var_mi(yol) { m = metin_birlestir(m, " bir dizin. Icindeki bir .kem dosyasinin yolunu verin."); }
+39853	kaynak_yok	m = metin_birlestir(metin_birlestir("Kaynak okunamadi: '", metin_kes(yol, 0, k)), "...' cok uzun (");
+39854	kaynak_yok	m = metin_birlestir(metin_birlestir(m, tam64_str(n olarak tam64)), " bayt). Dosya adi en cok 255, yol en cok 4095 bayt olabilir.");
+39857	kaynak_yok	eğer metin_uzunluk(diz) == 0 { diz = "."; }
+39860	kaynak_yok	m = metin_birlestir(m, metin_birlestir(metin_birlestir(" yok ('", diz), "' dizini bulunamadi). Yolu ve calisma dizinini denetleyin."));
+39862	kaynak_yok	değilse eğer metin_adresi(l) == 0 { m = metin_birlestir(m, " acilamadi. Dizinin ve dosyanin okuma iznini denetleyin."); }
+39863	kaynak_yok	değilse eğer metin_icerir(metin_birlestir(metin_birlestir("/", l), "/"), metin_birlestir(metin_birlestir("/", ad), "/")) {
+39864	kaynak_yok	m = metin_birlestir(m, " var ama acilamadi. Okuma iznini denetleyin.");
+39866	kaynak_yok	değilse eğer dosya_var_mi(metin_birlestir(yol, ".kem")) {
+39867	kaynak_yok	m = metin_birlestir(m, metin_birlestir(metin_birlestir(" yok. '", yol), ".kem' mi demek istediniz?"));
+39869	kaynak_yok	değilse { m = metin_birlestir(m, " yok. Adi ve calisma dizinini denetleyin."); }
+39871	kaynak_yok	yazdir_hata(m);
+39875	kullanim_yaz	yazdir_hata("Kullanim: kemgu [kip] [bayraklar] [dosya | -]   (dosya yoksa standart girdi)");
+39876	kullanim_yaz	yazdir_hata("  --check       tip denetimi (varsayilan kip), okunur tanilar, hata varsa cikis 1");
+39877	kullanim_yaz	yazdir_hata("  --llvm        LLVM IR");
+39878	kullanim_yaz	yazdir_hata("  --checkdump   duz tani dokumu: kod<TAB>satir<TAB>sutun, cikis 0");
+39879	kullanim_yaz	yazdir_hata("  --token --parse --ast   ara gosterimler");
+39880	kullanim_yaz	yazdir_hata("  --arayuz      modul arayuzu (genel ogelerin imzalari)");
+39881	kullanim_yaz	yazdir_hata("  --bagimliliklar   gecisli modul listesi (yol<TAB>dosya<TAB>kaynak|arayuz)");
+39882	kullanim_yaz	yazdir_hata("  --lsp         dil sunucusu (standart girdi/cikti, JSON-RPC)");
+39883	kullanim_yaz	yazdir_hata("  --birim  --birim-modul <ad>  --arayuz-dizini <dizin>   ayri derleme");
+39884	kullanim_yaz	yazdir_hata("  --tahliye  --tahliye-yok   omur boyu dongude bellek tahliyesi (konakta varsayilan acik, ciplak hedefte kapali)");
+39885	kullanim_yaz	yazdir_hata("  --mimari arm64|x86_64|x86_64-none");
+39886	kullanim_yaz	yazdir_hata("  --tip-atla    tip hatalarina ragmen IR uret");
+39887	kullanim_yaz	yazdir_hata("  --no-verify   kabul edilir, etkisizdir (IR'i clang/opt dogrular)");
+39888	kullanim_yaz	yazdir_hata("  --help, -h    bu yardim");
+39896	main	yazdir_hata("Cikti yazilamadi: standart ciktiya yazma basarisiz, uretilen cikti eksik.");
+39897	main	yazdir_hata("  Diskte bos yer oldugunu ve ciktinin acik bir dosyaya ya da boruya yonlendirildigini denetleyin (kemgu --llvm a.kem > a.ll).");
+39942	derleyici_ana	yazdir_hata("--mimari: mimari argumani gerekli (arm64|x86_64|x86_64-none)");
+39959	derleyici_ana	yazdir_hata(metin_birlestir(metin_birlestir("--mimari: bilinmeyen mimari '", mv), "' (arm64|x86_64|x86_64-none)"));
+39973	derleyici_ana	eğer ai + 1 >= arg_sayi() { yazdir_hata("--arayuz-dizini: dizin gerekli"); ver 2; }
+39977	derleyici_ana	eğer ai + 1 >= arg_sayi() { yazdir_hata("--birim-modul: modul adi gerekli"); ver 2; }
+39986	derleyici_ana	yazdir_hata(metin_birlestir("Bilinmeyen bayrak: ", a));
+39994	derleyici_ana	yazdir_hata(metin_birlestir(metin_birlestir(metin_birlestir("Birden cok kaynak verildi: '", yol),
+39995	derleyici_ana	metin_birlestir("' ve '", a)), "'. Her cagri tek dosya derler, oteki moduller 'kullan' ile alinir."));
+40048	derleyici_ana	değilse eğer p.hata_say > 0 { yazdir_hata("hata[P000]: sozdizimi hatasi"); hsay = 1; }
+40054	derleyici_ana	eğer hsay == 0 { yaz_str("OK: "); yaz_str(yol); yaz_str(" — tip kontrolu basarili."); yb(10); ver 0; }
+40055	derleyici_ana	yaz_str("HATA: "); yaz_str(yol); yaz_str(" — toplam "); yaz_tam(hsay); yaz_str(" hata."); yb(10);

@@ -1,0 +1,32 @@
+// [D-1370] `ver bölge_al(y, n)`: öğe boyu dönüş tipinden gelir. 4 öğelik tampona 4 bayt ayrılıyordu; `bellek_kopyala` ASan'da taşardı.
+yapı N { a: tam64; b: tam64; c: tam8; }
+işlev duz(y: &yetki<Bellek>) -> *tam64 { ver bölge_al(y, 4); }
+işlev genel_<T>(y: &yetki<Bellek>, t: T) -> *T { ver bölge_al(y, 4); }
+işlev yapi_(y: &yetki<Bellek>) -> *N { ver bölge_al(y, 3); }
+işlev kolda(y: &yetki<Bellek>, o: seçimlik<tam32>) -> *tam64 {
+    değişken q: *tam8 = bölge_al(y, 1);
+    eşleş o { değer(n) => { ver bölge_al(y, n); } hiç => { ver bölge_al(y, 4); } }
+}
+işlev bagli(y: &yetki<Bellek>) -> *tam64 { değişken p: *tam64 = bölge_al(y, 4); ver p; }
+işlev main() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken i: tam64 = 5;
+    değişken a: *tam64 = duz(&y);
+    değişken b: *tam64 = genel_(&y, i);
+    değişken c: *tam64 = kolda(&y, değer(4));
+    değişken d: *tam64 = bagli(&y);
+    değişken n: *N = yapi_(&y);
+    değişken m: *N = yapi_(&y);
+    geri_al(y);
+    değişken s: tam64 = 0;
+    güvensiz {
+        a[0] = 1; a[1] = 2; a[2] = 3; a[3] = 4;
+        bellek_kopyala(b olarak metin, a olarak metin, 32);
+        bellek_kopyala(c olarak metin, b olarak metin, 32);
+        bellek_kopyala(d olarak metin, c olarak metin, 32);
+        n[2] = N { a: 20, b: 8, c: 4 };
+        bellek_kopyala(m olarak metin, n olarak metin, 72);
+        s = d[0] + d[1] + d[2] + d[3] + m[2].a + m[2].b + (m[2].c olarak tam64);
+    }
+    ver s olarak tam32;
+}

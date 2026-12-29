@@ -1,0 +1,12 @@
+// [D-1394] Modülden gelen generic yöntemin bileşik parametresi ve dönüşü.
+kullan d1394_m;
+işlev main() -> tam32 {
+    değişken n = d1394_m::yap();
+    değişken x: tam64 = 8589934592;
+    değişken y: tam32 = 7;
+    değişken dm: Dizi<metin> = ["a"];
+    n.ek(dm, x);
+    n.vek(dm, y);
+    değişken d: Dizi<metin> = n.sar(x);
+    ver 0;
+}

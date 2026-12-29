@@ -69,8 +69,8 @@ if __name__ == '__main__':
                'k.yazilabilir=doğru;\n                            dizi_yaz', yazma)),
         (pxe, ('değil ks_etkin_mi() veya değil ks_adim(&değişken p,x,&değişken h,&değişken tr)',
                'doğru', usb)),
-        (masa, ('değil fare veya h.taban==0', 'doğru veya h.taban==0', 'çizim/olay')),
-        (masa, ('a.x<h.menu_sol+144', 'a.x<h.menu_sol', 'piksel'))):
+        (masa, ('tum: mantıksal=h.taban==0 veya h.menu_sol', 'tum: mantıksal=doğru veya h.menu_sol', 'piksel sayısı')),
+        (masa, ('a.x<h.menu_sol+MENU_GEN', 'a.x<h.menu_sol', 'piksel'))):
         with TemporaryDirectory(dir='build', prefix='s107-') as td:
             dene(Path(td).resolve(), *arg)
     print('Sabotaj 107 OK')

@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import sys
 
 from dalga12_kahin import boot
+from gorunum139 import ODAK, ALT, DIZIN, baslik
 from dalga33_pencere_kahin import git, fare_olayi
 from dalga41_kur_qemu import acilis_konsolu, imaj, veri_yukle
 from dalga42_masaustu_kahin import dugme_bekle, uygulama_hucre
@@ -42,13 +43,15 @@ def kos(w, n):
                 median(v), sorted(v)[ceil(.95*len(v))-1], max(v))), flush=True)
 
         profil = kare_profili(elf, True)
-        git(c, 96, 74)
+        git(c, 128, 74)
         dugme_bekle(c, True)
+        # Hareketsiz basış hasar yaratmaz. Sayacını ilk sürüklemeden ayır.
+        profil(c, 0, basma=True)
         sure = []
         for i in range(n):
             fark = 12 if i % 2 == 0 else -12
             fare_olayi(c, 'rel', axis='x', value=fark)
-            uygulama_hucre(c, 72+max(0, fark), 92, '> ')
+            uygulama_hucre(c, 104+max(0, fark), 128, '> ')
             sure.append(sum(profil(c, i+1)))
         dugme_bekle(c, False)
         git(c, 1180, 640)
@@ -57,12 +60,12 @@ def kos(w, n):
         tus = kare_oku(c, elf, sure=60, asamalar=asamalar)
         c.vurus('f1', 'alt')
         c.vurus('ret')
-        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        uygulama_hucre(c, *baslik(2), 'Dosyalar', arka=ODAK)
 
         def sec(ad, dizin=False):
-            renk = {'on': 0x55ffff} if dizin else {}
-            y, _ = uygulama_hucre(c, 168, 116, ad, satirlar=7, **renk)
-            git(c, 184, y+6)
+            renk = {'on': DIZIN} if dizin else {}
+            y, _ = uygulama_hucre(c, 280, 176, ad, satirlar=7, **renk)
+            git(c, 296, y+6)
             dugme_bekle(c, True)
             dugme_bekle(c, False)
             git(c, 1180, 640)
@@ -71,7 +74,7 @@ def kos(w, n):
         for i in range(n):
             sec('METIN/', True)
             sure.append(tus('ret'))
-            uygulama_hucre(c, 168, 116, 'buyuk.txt', satirlar=7)
+            uygulama_hucre(c, 280, 176, 'buyuk.txt', satirlar=7)
             if i+1 < n:
                 tus('backspace')
         rapor('klasör', sure)
@@ -83,17 +86,17 @@ def kos(w, n):
             print('Açılış', i, sure[-1], flush=True)
             # İlk sunumun boş çerçeve veya daha önceki belge olmadığını kanıtla.
             if i == 0:
-                uygulama_hucre(c, 104, 108, 'Yükleniyor...', satirlar=8, arka=0x223249)
-            uygulama_hucre(c, 112, 108, 'atir 00001', satirlar=8)
+                uygulama_hucre(c, 136, 640, 'Yükleniyor...', arka=ALT)
+            uygulama_hucre(c, 200, 192, 'atir 00001', satirlar=28)
             if i+1 < n:
                 c.vurus('f4', 'alt')
-                uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+                uygulama_hucre(c, *baslik(2), 'Dosyalar', arka=ODAK)
         rapor('belge', sure)
         acilis = sorted(sure)[ceil(.95*n)-1]/saat
         sure = []
         for i in range(n):
             sure.append(tus('pgdn' if i % 2 == 0 else 'pgup'))
-            uygulama_hucre(c, 112, 108, 'atir 00009' if i % 2 == 0 else 'atir 00001', satirlar=8)
+            uygulama_hucre(c, 200, 192, 'atir 00030' if i % 2 == 0 else 'atir 00001', satirlar=28)
         rapor('kaydır', sure)
         cizim, sunum = zip(*asamalar[-n:])
         rapor('kaydır-çizim', cizim)
@@ -102,12 +105,12 @@ def kos(w, n):
         c.vurus('f', 'ctrl')
         yaz(c, '65536')
         c.vurus('ret')
-        uygulama_hucre(c, 152, 108, '65536', satirlar=8, arka=0x326fb2, sure=60)
-        uygulama_hucre(c, 104, 108, 'Bulundu', satirlar=8, arka=0x223249)
+        uygulama_hucre(c, 240, 192, '65536', satirlar=28, arka=ODAK, sure=60)
+        uygulama_hucre(c, 136, 640, 'Bulundu', arka=ALT)
         satira_git(c, 1)
-        uygulama_hucre(c, 112, 108, 'atir 00001', satirlar=8)
+        uygulama_hucre(c, 200, 192, 'atir 00001', satirlar=28)
         satira_git(c, 65536)
-        uygulama_hucre(c, 112, 108, 'atir 65536', satirlar=8)
+        uygulama_hucre(c, 200, 192, 'atir 65536', satirlar=28)
         c.vurus('esc', 'ctrl', 'shift')
         kapat(c, konum, esc=False)
         c.shutdown()

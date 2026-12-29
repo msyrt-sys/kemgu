@@ -1,0 +1,5 @@
++tests/drivers/mk/136-tani.mk	calistir_surucu_konak calistir_kapi_kayit
+test/tani136/*	calistir_surucu_konak
+tools/belge/*136*	calistir_surucu_konak
+docs/drivers/codex136/*	calistir_surucu_konak calistir_belge_baglari
++otomasyon/chatgpt/codex136*	calistir_belge_baglari

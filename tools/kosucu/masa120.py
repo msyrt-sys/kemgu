@@ -10,19 +10,19 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'tests/qemu'))
 from psf_kahin import font_yukle, glif_ciz
 
-ODAK, IC = 0x326fb2, 0x17283b
+ODAK, IC = 0x2a6099, 0x17283b
 # Ekrana gönderilen olaylardan bağımsız beklentiler. Sıra da sözleşmedir.
 ADIMLAR = (
     ('ilk', 'Terminal 1', ODAK), ('ac', 'Terminal 2', ODAK),
     ('terminal', 'ışık', IC), ('odak', 'Terminal 1', ODAK),
     ('tasi', 'Terminal 2', ODAK), ('dose', 'Terminal 2', ODAK),
     ('kapat', 'Terminal 1', ODAK), ('dosyalar', 'Dosyalar', ODAK),
-    ('sec', 'BIN/', ODAK), ('resim', 'RENK.PNG', ODAK),
+    ('sec', 'BIN/', 0x2563eb), ('resim', 'RENK.PNG', 0x2563eb),
     ('goruntule', 'Görüntüleyici', ODAK), ('png', '', IC),
     ('geri', 'Dosyalar', ODAK), ('duzenle', 'Düzenle', ODAK),
     ('turkce', 'çığ', IC), ('ayarlar', 'Ayarlar', ODAK),
     ('ag', 'Genel  |  Ağ', ODAK), ('gorev', 'Görev yöneticisi', ODAK),
-    ('liste', 'PID   Durum Dilim  Surec', IC), ('bellek', 'Bellek %  10 dk', IC),
+    ('liste', 'PID   Durum  Dilim Surec', IC), ('bellek', 'Bellek %  10 dk', IC),
     ('don', 'Terminal 1', ODAK),
 )
 font = cache(font_yukle)
@@ -37,12 +37,27 @@ def ciz(yazi, arka, on=0xe6eef5):
     return b''.join(v.to_bytes(3, 'big') for v in p)
 
 
-def beklenen():
+def alt_cizgili(yazi):
+    # Son piksel sırası başlık ile veri arasındaki çizgidir.
+    gen = 8*len(yazi)
+    return ciz(yazi, IC)[:15*gen*3] + bytes.fromhex('829ab5')*gen
+
+
+def liste():
+    baslik = 'PID   Durum  Dilim Surec'
+    assert len(baslik) == 24
+    return alt_cizgili(baslik)
+
+
+def beklenen(resim_gen=656):
     for ad, yazi, arka in ADIMLAR:
-        rgb = ciz(yazi, arka, 0x55ffff if ad == 'sec' else 0xe6eef5)
+        rgb = ciz(yazi, arka, 0xffffff if ad in ('sec', 'resim') else 0xe6eef5)
+        if ad == 'liste':
+            rgb = liste()
         if ad == 'png':
-            # 4×1 örnek, 256×120 içerikte en yakın komşuyla büyütülür.
-            satir = b''.join(bytes.fromhex(c)*64 for c in ('2050c0', 'f0b820', 'a04050', '40c080'))
+            # 4×1 örnek, pencere iç genişliğine en yakın komşuyla büyütülür.
+            assert resim_gen % 4 == 0
+            satir = b''.join(bytes.fromhex(c)*(resim_gen//4) for c in ('2050c0', 'f0b820', 'a04050', '40c080'))
             rgb = satir*16
         yield ad, sha256(rgb).hexdigest()
 

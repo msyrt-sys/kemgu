@@ -1,4 +1,10 @@
-# KEMGU-OS ile ilk oturum
+# Teknik başvuru eki · USB imajında seri oturum
+
+**Masaüstünü kullanmak için [İlk gün kılavuzunu aç](ilk_gun.md).**
+[Klasör seçimi, dosya panosu, saat ve kapatma için güncel adımları izle](#masaüstünde-ilk-gün).
+
+Bu sayfa [teknik başvurunun](../KEMGU_OS_Kullanici_Kilavuzu.md)
+sıralı komut ve çıktı sınamasıdır.
 
 [English quick start](en/README.md)
 
@@ -34,7 +40,8 @@ temizler. Ctrl+C girişi iptal eder.
 ## Dosya oluştur ve taşı
 
 İlk deneme için `/ram` altında bir dizin oluştur. Bu alan kapanınca
-silinir. `yaz` aynı adlı dosyanın içeriğini değiştirir.
+silinir. Aynı adı ikinci kez denediğinde ilk içerik korunur.
+[Dosya sistemine göre hata iletisine](../KEMGU_OS_Kullanici_Kilavuzu.md#dosyalar) bak.
 
 ```oturum
 > mkdir /ram/deney
@@ -42,6 +49,8 @@ silinir. `yaz` aynı adlı dosyanın içeriğini değiştirir.
 > pwd
 /ram/deney
 > yaz a elma
+> yaz a armut
+HATA hedef zaten var
 > cat a
 elma
 > cp a b
@@ -201,28 +210,8 @@ Bu sanal makinede paylaşım, kurulu veri bölümü ve bağımsız tanı
 bölümü yoktur. Küçük imajda `wc` gibi ayrı programların yardımını
 sorguladığında `HATA bu imajda yok` yanıtı alırsın. Programı çalıştırmak için o programı içeren bir imaj gerekir.
 
-## Masaüstü, uygulamalar ve ayarlar
+## Seri giriş ayarları
 
-Masaüstünde Alt+F1 ile menüyü aç. Oklarla uygulamayı seçip Enter'a
-bas. Dosyalar'da bir metin seçip Enter ile aç. Düzenle'de Ctrl+S
-kaydeder. Alt+Tab ile pencereler arasında geç. Super+F1 yardımı
-açar. Sistem Bilgisi için görev çubuğunun sağındaki güç menüsünü açıp
-ilk satırı seç. Uygulama listesi imaja bağlıdır. [Uygulama rehberinde](../KEMGU_OS_Kullanici_Kilavuzu.md#uygulamalar)
-her pencerenin ilk adımını bulabilirsin.
-
-Kurulu x86_64 masaüstünde şu işlemleri deneyebilirsin.
-
-| Pencere | Deneme |
-|---|---|
-| [Terminal](../../docs/drivers/codex100_terminal.png) | PgUp ile geçmişe çık, fareyle metin seç ve Ctrl+C ile kopyala. Ctrl+V ile yapıştır. Seçim yokken Ctrl+C çalışan komutu durdurur. Super+Sol pencereyi ekranın sol yarısına yerleştirir. |
-| [Dosyalar](../../docs/drivers/codex100_dosyalar.png) | F4 ile klasör oluştur. Bir dosya seçip F5 ile kopyala veya F6 ile taşı. Aynı dizinde yeni bir ad verirsen dosyanın adı değişir. “Hedef zaten var” uyarısında başka bir ad seç. Delete ve ardından E dosyayı çöpe taşır. |
-| [Düzenle](../../docs/drivers/codex100_duzenle.png) | Ctrl+H ile aradığın metni ve yerine yazılacak metni gir. Tümünü değiştirmek için 2 yazıp Enter'a bas. Ctrl+Z geri alır, Ctrl+Y yineler. “Kaydetmeden kapat?” sorusunda H ile belgeye dönüp Ctrl+S ile kaydet. |
-| [Görüntüleyici](../../docs/drivers/codex100_resim.png) | Dosyalar'da PNG veya JPEG seçip Enter'a bas. + ile yaklaş, − ile uzaklaş, 0 ile pencereye sığdır. Sol ve Sağ oklarla aynı klasördeki resimler arasında geç. Bozuk dosyadan da ok tuşuyla dönebilirsin. |
-| [Ayarlar](../../docs/drivers/codex100_ayarlar.png) | F2 yazı boyutunu, F3 temayı, F4 gölge ve animasyonu, F5 parlaklığı, F6 ekranın kararmasına kadar geçen süreyi değiştirir. Kararan ekranı uyandırmak için bir tuşa bas. |
-| [Görev yöneticisi](../../docs/drivers/codex100_izleyici.png) | Bellek kullanımını, süreç sayısını ve ağ baytlarını oku. Kendi başlattığın deneme sürecini seçip Delete'e bas. Süreç numarasını kontrol et. Enter işlemi onaylar, Esc iptal eder. |
-
-Kurulu sistemde Ayarlar'ı aç. Ekran bölümünde oklarla bir kip seç.
-Önizlemeyi onaylamadan önce yazıları okuyabildiğini kontrol et.
 USB denemesinde seri terminalden şu ayarları dene.
 
 ```oturum
@@ -252,3 +241,36 @@ HATA dizin bos degil
 ```
 
 [Başlatma tarifinin son adımıyla](../kurulum/qemu.md#x86_64) kapat.
+
+## Masaüstünde ilk gün
+
+[İlk gün kılavuzunda](ilk_gun.md) **Kapat** diye geçen menü öğesinin yeni adı **Masaüstünden çık**. Bilgisayarı kapatmak için sağdaki güç menüsünü kullan.
+
+### Notu istediğin klasöre kaydet
+
+1. **Düzenle** içinde bir not yaz. **Kaydet** düğmesine tıkla veya **Ctrl+S** tuşlarına bas. Kayıtlı belgeyi başka adla saklayacaksan **Ctrl+Shift+S** kullan.
+2. Adı yazıp **Klasör** düğmesine tıkla veya **F4** tuşuna bas. **Dosyalar** görünümünde bir klasöre çift tıkla. Klavyeyle okları ve **Enter** tuşunu kullanabilirsin. Üst klasöre **Backspace** ile dön.
+3. İstediğin klasör açıkken **Seç** düğmesine tıkla veya **F4** tuşuna bas. **Esc** ile de adı değiştirmeden geri dönebilirsin.
+4. Adı ve yolu kontrol et. **Enter** tuşuna basıp “Kaydedildi” iletisini bekle.
+
+### Dosya kopyala
+
+**Dosyalar** içinde dosyayı seçip **Kopyala** düğmesine tıkla veya **Ctrl+C** tuşlarına bas. “Dosya panoda” göründüğünde hedef klasörü açıp **Yapıştır** düğmesine tıkla veya **Ctrl+V** tuşlarına bas. Kaynağı işlem bitene kadar taşıma. Aynı adda bir dosya varsa “Hedef zaten var” iletisi gelir ve eski içerik korunur. Başka ad vermek için kaynak dosyada **F5** kullan.
+
+### Saati ve bağlantıyı denetle
+
+Kurulu sistemde yönetici hesabıyla **Ayarlar** penceresini aç. **Tarih ve saat** satırını seç. Yıl, ay, gün, saat ve dakikayı boşluksuz yazıp **Enter** tuşuna bas. Örneğin 29 Şubat 2028 günü saat 14.30 için `202802291430` yaz. Bu ayar yalnız açık masaüstü oturumunda geçerlidir. Donanım saatini değiştirmez. Saat tam saatler kadar kayıyorsa **UTC farkı** ayarını da kontrol et.
+
+**Ağ** düğmesi veya **F1** ile kablolu bağlantının ayarlarını aç. Bu sayfada Wi-Fi desteği yoktur.
+
+### Kilidi aç ve takılan işi kontrol et
+
+Kilit ekranında parolayı yazmadan önce klavye düzenini ve büyük harf durumunu kontrol et. Parolanı unuttuysan yöneticine başvur.
+
+Terminalde çalışan program beş saniye boyunca bekleyen girdiyi alamazsa başlıkta “yanıt vermiyor” görünür. Girdi akışı düzelince başlık geri gelir. **Alt+Tab** ile başka pencereye geçip işlerini kaydet. Görev yöneticisinde yalnız tanıdığın bir programı sonlandır.
+
+### Oturumdan çık veya bilgisayarı kapat
+
+- Kabuğa dönmek için **Alt+F1** ile uygulama menüsünü açıp **Masaüstünden çık** öğesini seç.
+- Güç simgesine tıkla veya **Alt+Shift+F1** tuşlarına bas. **Bilgisayarı kapat** öğesini seç. Kaydedilmemiş bir belgen varsa **H** ile geri dönüp kaydet. **E** ile onayladığında açık işler sonlanabilir.
+- Güç düğmesi istenirse düğmeye kısaca basıp ekrandaki onayı izle. Kapatma desteklenmiyorsa masaüstünden çık. Yönetici kabuğunda `kapat` komutunu kullan.

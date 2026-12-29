@@ -6,8 +6,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from kapi.ekran100 import KIPLER, denetle
-from masa_piksel import ILK, model
+from kapi.ekran100 import KIPLER, denetle, ilk, model
 from masa_ozet import ozetler
 
 
@@ -16,12 +15,12 @@ def ekran():
         normal = model(g, y)
 
         def gunluk(v):
-            return b'\n'.join([f'MASAUSTU HAZIR {g}x{y}'.encode(), *ozetler(v, g, y, ILK)])+b'\n'
+            return b'\n'.join([f'MASAUSTU HAZIR {g}x{y}'.encode(), *ozetler(v, g, y, ilk(g))])+b'\n'
 
         temiz = gunluk(normal)
         assert denetle(temiz) == (g, y)
         renk = bytearray(normal)
-        renk[3*(64*g+64)] ^= 1
+        renk[3*(ilk(g)[2]*g+ilk(g)[1])] ^= 1
         # Bütün çizimi bir piksel sağa kaydır. Bölge adreslerini değiştirme.
         kayik = b''.join(normal[i:i+3]+normal[i:i+3*g-3] for i in range(0, len(normal), 3*g))
         for ad, bozuk in [('renk', gunluk(renk)), ('kayma', gunluk(kayik)),
@@ -108,15 +107,17 @@ def onarim(kok, derleyici, secim):
         else:
             raise AssertionError(ad)
 
-    kirmizi('sarma', 'terminal', "1234567890"+masa100.TR+"' (8, 44)",
+    # Boyut değişmeyince komut satırı sarılmaz ve çıktı bir satır yukarı kayar.
+    kirmizi('sarma', 'terminal', "' (104, 160)",
             'eğer denetimler ve vt_boyutla(', 'eğer yanlış ve vt_boyutla(')
     kirmizi('klasor', 'dosya', 'İşlem tamamlandı',
             '(*p).sonuc=sis_olustur_dizin(hedef);', '(*p).sonuc= -22;')
     kirmizi('zoom', 'dosya', '2x resim',
             'değişken z: tam32=tr.galeri.yakin;', 'değişken z: tam32=1;')
     kirmizi('izleyici', 'izle', 'Süreç 1 ',
-            'masa_izleme_sayi(n,is+928)', 'masa_izleme_sayi(n+1,is+928)')
-    kirmizi('ayar', 'ekran', "'Ayarlar' (88, 76)",
+            'metin_birlestir("Süreç ",masa_izleme_sayi(n,is+928))',
+            'metin_birlestir("Süreç ",masa_izleme_sayi(n+1,is+928))')
+    kirmizi('ayar', 'ekran', "'Ayarlar' (120, 104)",
             'fd=sis_ac("/ayarlar/ekran",0);', 'fd= -1;')
     if 'gop' in secim:
         derle('eğer oturum ve ekran_gen>=640', 'eğer oturum ve kip>0 ve ekran_gen>=640')

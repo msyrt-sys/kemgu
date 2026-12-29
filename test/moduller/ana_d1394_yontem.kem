@@ -1,0 +1,14 @@
+// [D-1394] Modülden gelen generic yöntem, geçerli kullanım.
+kullan d1394_m;
+işlev main() -> tam32 {
+    değişken n = d1394_m::yap();
+    değişken x: tam64 = 8589934592;
+    değişken y: tam32 = 7;
+    değişken dm: Dizi<metin> = ["a"];
+    değişken dx: Dizi<tam64> = n.sar(x);
+    n.ek(dx, 41);
+    n.vek(dx, x);
+    n.ek(dm, "b");
+    eğer (dx[2] != x) veya (dizi_boyut(dm) != 2) { ver 1; }
+    ver (dx[1] olarak tam32) + n.t();
+}

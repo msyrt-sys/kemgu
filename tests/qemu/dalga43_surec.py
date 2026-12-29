@@ -1,5 +1,6 @@
 """Masaüstü süreç kapılarının gerçek x86 QEMU kâhini."""
 
+import gorunum139
 import argparse
 import os
 from pathlib import Path
@@ -59,7 +60,7 @@ def baski_kos(c, ornek):
     uygulama_hucre(c, 72, 92, '> ')
 
     c.input('calistir yok.elf')
-    _, satir = satiri_bul(c, 'Program acilamadi', pencere=ANA)
+    _, satir = satiri_bul(c, 'Program bulunamadı', pencere=ANA)
     satiri_bul(c, '> ', sonra=satir, pencere=ANA)
     uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
     assert c.sayi('d43_baski_hedef') == 0
@@ -103,10 +104,10 @@ def cokme_kos(c, elf, ornek, tekrar):
         pid = c.sayi('kxs_pid_son')
         tikla(40, 787)
         tikla(40, 648)
-        uygulama_hucre(c, 88, 76, 'Terminal 2', arka=0x326fb2)
+        uygulama_hucre(c, 88, 76, 'Terminal 2', arka=gorunum139.PNC_ODAK)
         c.input('calistir /diskler/usb0p2/bin/ariza.elf')
-        uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
-        _, yol = uygulama_hucre(c, 344, 128, ' ', arka=0x101e30 + (128 // 24) * 257)
+        uygulama_hucre(c, 72, 68, 'Terminal 1', arka=gorunum139.PNC_ODAK)
+        _, yol = uygulama_hucre(c, 344, 128, ' ', arka=gorunum139.duvar_rengi(128))
         assert c.sayi('kxs_pid_son') == pid + 1
         assert len(list(surec_sayfalari(c))) == 1
         assert c.bos_cerceve() == bos, ('Çöken uygulama çerçeveleri', bos, c.bos_cerceve())

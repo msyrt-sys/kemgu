@@ -1,0 +1,18 @@
+// [D-1350] G385: `&` altındaki literal beklenen dönüşün tipini alamıyorsa T001: 9, 10, 11, 12, 13, 15; sığmayan literal T043: 16.
+yapı G<T> { v: T; s: tam32; }
+yapı A { m: &G<metin>; }
+işlev krg<T>(x: &G<T>) -> &G<T> { ver x; }
+işlev krt<T>(x: &T) -> &T { ver x; }
+işlev f2<T>(x: &G<T>, y: &G<T>) -> T { ver y.v; }
+işlev al(x: &G<metin>) {}
+işlev main() -> tam32 {
+    değişken a: &G<metin> = krg(&G { v: 42, s: 9 });
+    değişken b: &G<metin> = krt(&G { v: 1 + 2, s: 9 });
+    al(krg(&G { v: 42, s: 9 }));
+    değişken c = A { m: krg(&G { v: -42, s: 9 }) };
+    değişken d: &G<metin> = krg(krg(&G { v: 42, s: 9 }));
+    değişken s: metin = "a";
+    f2(&G { v: 40, s: 1 }, &G { v: s, s: 1 });
+    değişken e: &G<tam8> = krg(&G { v: 300, s: 9 });
+    ver 0;
+}

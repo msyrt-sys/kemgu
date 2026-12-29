@@ -1,5 +1,4 @@
 """H6 seri girdi deneyi ve pencere adımları."""
-from dalga33_pencere_kahin import kare
 from masa_piksel import ILK, model, karsilastir
 
 
@@ -33,7 +32,7 @@ def kayit(s, oku):
         sonuc = s.komut('masa '+arg)
         assert b'\nHATA masa ' in sonuc and b'MASA KUYRUK' not in sonuc, (arg, sonuc[-180:])
     tus(s, 30, harf=97)
-    beklenen = kare([ILK], 1, (0, 0), {1: ['> a']}, gen=1024, yuk=744, denetimler=True, duvar=True)
+    beklenen = model(1024, 768, girdi='a')[:744*3072]
     assert oku().startswith(beklenen)
     tus(s, 14)
     fare(s, 5000, 44)

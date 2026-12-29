@@ -23,7 +23,8 @@ tekrar sayısını verir. İkili arama sıralı girdi ister.
 
 `Dizi<tam32>` yazımı dinamik dizinin başlığını oluşturur. Yalnız
 `değişken d = [9, 4];` yazarsan yığın dizisi elde edersin. Başlık
-bekleyen bir işleve onu doğrudan veremezsin.
+bekleyen bir işleve bu değişkeni doğrudan veremezsin. Çağrıda
+doğrudan `[9, 4]` yazarsan parametre dizinin tipini belirler.
 
 ## Birden çok şeritte aynı değer
 

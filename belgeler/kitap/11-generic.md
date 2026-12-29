@@ -18,7 +18,8 @@ Her çağrıda `T` yeniden belirlenir. Tek bir çağrıdaki iki argüman ise
 aynı tipe uymalıdır. `tam32` ve `dtam32` aynı genişliktedir ama işaretleri
 farklıdır. Bir yapı için alanların aynı olması da tek başına tip eşitliği sağlamaz.
 
-İşlevin gövdesi `T` için neyi kullanıyorsa çağrıda onu ister. `a == b` yazan
+Eşitlik ve aritmetik işlemleri çağrıda somut tiple denetlenir.
+Yöntem çağırmak içinse `T` üzerinde uygun özellik sınırını bildir. `a == b` yazan
 gövde sayı, metin ve yük taşımayan çeşitle çağrılır. Yapıda, yüklü çeşitte
 ve dizide `==` olmadığı için aşağıdaki çağrı reddedilir. Yapının alanlarını
 kendin karşılaştır, yüklü çeşidi `eşleş` ile ayır.

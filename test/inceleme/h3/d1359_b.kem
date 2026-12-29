@@ -1,0 +1,4 @@
+// [D-1359] İçe alınan `d1359_b::f` görev başlatır.
+genel işlev f(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 {
+    eşleş görev_başlat(|| { a[0] = 1; ver 1; }) { tamam(h) => { b[0] = 2; ver görev_birleştir(h); } hata(_) => { ver 0; } }
+}

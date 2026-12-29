@@ -1,0 +1,5 @@
+tests/drivers/kilavuz137/*	calistir_x86_surucu_seri calistir_kilavuz
++tests/drivers/mk/137-kilavuz.mk	calistir_x86_surucu_seri calistir_kapi_kayit calistir_kapi_kapsam
++belgeler/kullanici/ilk_gun.md	calistir_x86_surucu_seri
++belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	calistir_x86_surucu_seri calistir_kilavuz
+docs/drivers/codex137_*	calistir_belge_baglari

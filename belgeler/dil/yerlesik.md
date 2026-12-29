@@ -18,9 +18,9 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `bariyer_bekle(BariyerTutamacı) -> boş` | normal | Katılımcıların buluşmasını bekler. |
 | `bariyer_olustur(tam32) -> BariyerTutamacı` | normal | Katılımcı sayısıyla bariyer kurar. |
 | `bariyer_yok(BariyerTutamacı) -> boş` | normal | Bariyer kaynağını kaldırır; bekleyen varsa panik. |
-| `bellek_al(tam64) -> metin` | normal | İstenen bayt sayısı kadar ham alan ayırır. |
-| `bellek_kopyala(metin, metin, tam64) -> metin` | normal | Kaynaktan hedefe belirtilen bayt sayısını kopyalar. |
-| `bellek_serbest(metin) -> boş` | normal | Ayrılmış ham alanı bırakır. |
+| `bellek_al(tam64) -> metin` | normal | `güvensiz` blokta istenen bayt sayısı kadar ham alan ayırır. |
+| `bellek_kopyala(metin, metin, tam64) -> metin` | normal | `güvensiz` blokta kaynaktan hedefe belirtilen bayt sayısını kopyalar. |
+| `bellek_serbest(metin) -> boş` | normal | `güvensiz` blokta ayrılmış ham alanı bırakır. |
 | `bir() -> T` | ayrılmış | Beklenen sayısal tipin bir değerini verir. |
 | `bölge_al(yetki<Bellek>, tam64) -> *T` | ayrılmış | Bölgede belirtilen sayıda öğe için yer ayırır. |
 | `bölge_bu() -> *tam8` | normal | Etkin bölgenin adresini verir. |
@@ -44,7 +44,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `dosya_dizin_var_mi(metin) -> mantıksal` | normal | Dizin varlığını sınar. |
 | `dosya_gecerli(DosyaTutamacı) -> mantıksal` | normal | Tutamacın açık bir dosyayı gösterdiğini sınar. |
 | `dosya_gecersiz() -> DosyaTutamacı` | normal | Geçersiz dosya tutamacı üretir. |
-| `dosya_kapat(DosyaTutamacı) -> boş` | normal | Dosya tutamacını kapatır; kapalı tutamaçta panik. |
+| `dosya_kapat(DosyaTutamacı) -> boş` | normal | Açık dosyayı kapatır. Hiç açılmamış tutamaçta etkisizdir. Kapatılmış tutamaçta panik olur. |
 | `dosya_oku(metin) -> metin` | normal | Yoldaki dosyanın tamamını metin olarak okur; okunamazsa sonuç `metin_gecerli` ile geçersizdir. |
 | `dosya_parca_oku(DosyaTutamacı, Dizi<dtam8>, tam32, mantıksal) -> tam32` | normal | Tutamaçtan en çok verilen sayıda baytı dizinin sonuna ekler; NUL sıradan bayttır. Son argüman doğruysa ilk satır sonunda (LF dahil) durur. Eklenen sayıyı verir; hiç bayt yoksa dosya sonunda -1, hatada -2. |
 | `dosya_parca_yaz(DosyaTutamacı, Dizi<dtam8>, tam32, tam32) -> tam32` | normal | Dizinin baş ve boy ile verilen aralığını yazar. Yazılan bayt sayısını verir; hatada ve dizinin dışına taşan aralıkta -1. |
@@ -90,7 +90,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `metin_kucuk_tr(metin) -> metin` | normal | Türkçe küçük harf dönüşümünü açıkça seçer. |
 | `metin_tam(metin) -> tam64` | normal | Metni tamsayı olarak ayrıştırır; geçersiz metinde 0 döner. |
 | `metin_tam_gecerli(metin) -> mantıksal` | normal | Metnin `tam64`e sığan bir tamsayı olduğunu sınar. |
-| `metin_uzunluk(metin) -> tam32` | normal | Son NUL öncesindeki bayt sayısını verir. |
+| `metin_uzunluk(metin) -> tam32` | normal | İlk NUL öncesindeki bayt sayısını verir. |
 | `metin_yer_degistir(metin, metin, metin) -> metin` | normal | Aranan alt metnin yerine verilen metni koyar. |
 | `mmio_oku16(yetki<MMIO>, tam64) -> tam16` | ayrılmış | Adresten 16 bit okur. |
 | `mmio_oku32(yetki<MMIO>, tam64) -> tam32` | ayrılmış | Adresten 32 bit okur. |
@@ -127,7 +127,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `vektor_kucuk(V, V) -> M` | ayrılmış | Şeritlerde küçüklüğü sınar. |
 | `vektor_max(V) -> T` | ayrılmış | En büyük şeridi verir. |
 | `vektor_min(V) -> T` | ayrılmış | En küçük şeridi verir. |
-| `vektor_sakla(&değişken Dizi<T>, tam32, V) -> boş` | ayrılmış | Şeritleri verilen indisten başlayarak diziye yazar. |
+| `vektor_sakla(&değişken Dizi<T>, tam32, V) -> boş` | ayrılmış | Şeritleri verilen indisten başlayarak diziye yazar. İlk argüman olarak yazılabilir `Dizi<T>` de geçer. |
 | `vektor_sec(M, V, V) -> V` | ayrılmış | Maskeye göre her şerit için iki seçenekten birini alır. |
 | `vektor_topla(V) -> T` | ayrılmış | Şeritleri toplar. |
 | `vektor_ve_azalt(M) -> mantıksal` | ayrılmış | Tüm şeritler doğruysa doğru verir. |

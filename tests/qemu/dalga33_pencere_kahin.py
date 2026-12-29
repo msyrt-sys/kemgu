@@ -14,14 +14,20 @@ from surec_imaj import imajlar
 
 
 GEN, YUK = 640, 360
-ARKA, KENAR, ODAK, BASLIK, IC, KAPAT = (bytes.fromhex(v) for v in (
-    '101e30', '72839a', '326fb2', '384c65', '17283b', 'ba4c58'))
-CUBUK_ARKA = bytes.fromhex('223249')
-YAZI_ON = bytes.fromhex('e6eef5')
+import gorunum139 as renkler
+
+
+def rgb(renk):
+    return renk.to_bytes(3, 'big')
+
+
+ARKA, KENAR, ODAK, BASLIK, IC, KAPAT, CUBUK_ARKA, YAZI_ON = map(rgb, (
+    renkler.DUVAR, renkler.KENAR, renkler.PNC_ODAK, renkler.PASIF, renkler.IC,
+    renkler.KAPAT, renkler.ALT, renkler.ON))
 terminal_font = cache(font_yukle)
 
 
-def yazi(satir, x, y, metin, son=None):
+def yazi(satir, x, y, metin, son=None, on=YAZI_ON):
     veri, (gen, yuk, boy, bas, _, glifler) = terminal_font()
     for i, harf in enumerate(metin):
         glif = glifler.get(ord(harf), glifler[ord('?')])
@@ -31,7 +37,7 @@ def yazi(satir, x, y, metin, son=None):
             bitler = veri[bas + boy * glif + r]
             for s in range(gen):
                 if bitler & (128 >> s):
-                    satir(x + i * gen + s, y + r, 1, YAZI_ON)
+                    satir(x + i * gen + s, y + r, 1, on)
 
 
 def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK, denetimler=False, duvar=False,
@@ -77,25 +83,38 @@ def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK, denetiml
         for r in range(h):
             satir(x, y + r, w, KENAR)
             if 0 < r < h - 1:
-                renk = IC if r >= 24 else ODAK if odak == kimlik else BASLIK
+                renk = IC if r >= 28 else ODAK if odak == kimlik else BASLIK
                 satir(x + 1, y + r, w - 2, renk)
-            if 4 <= r < 20:
-                satir(x + w - 20, y + r, 16, KAPAT)
+            if 3 <= r < 25:
+                satir(x + w - 26, y + r, 22, KAPAT)
+                if 9 <= r < 19:
+                    for i in (r-3, 24-r):
+                        satir(x+w-26+i, y+r, 1, rgb(renkler.BEYAZ))
                 if denetimler:
-                    satir(x + w - 40, y + r, 16, KENAR)
-                    if 14 <= r < 16:
-                        satir(x + w - 36, y + r, 8, IC)
+                    satir(x+w-52, y+r, 22, rgb(renkler.ARAC))
+                    if 17 <= r < 19:
+                        satir(x+w-46, y+r, 10, rgb(renkler.BEYAZ))
         if (x, y, w, h) != (0, 0, gen, yuk) or not denetimler:
             for k in (8, 13):
                 for dy in range(2, k - 1):
                     satir(x + w - (k - dy), y + h - dy, 1, KENAR)
         if terminaller is not None:
             baslik = (basliklar or {}).get(kimlik, f'Terminal {kimlik}')
-            yazi(satir, x+8, y+4, baslik, lambda _: x + w - (40 if denetimler else 20))
+            yazi(satir, x+8, y+4, baslik, lambda _: x + w - (52 if denetimler else 20))
             adet = min(8, (h - 32) // 16)
-            for r, metin in enumerate(terminaller[kimlik][-adet:]):
+            satirlar = terminaller[kimlik][-adet:]
+            for r, metin in enumerate(satirlar):
                 yazi(satir, x+8, y+28+16*r, metin,
                      lambda sy: x + w - (12 if sy >= y + h - 12 else 8))
+                if r == len(satirlar)-1 and metin.startswith('> '):
+                    sy = y+28+16*r
+                    sutun = (w-16)//8
+                    if sutun > len(metin)+18:
+                        yazi(satir, x+8+8*(sutun-14), sy, 'Enter: komut', on=rgb(renkler.IPUCU))
+                    for j in range(16):
+                        if len(metin) < sutun and (len(metin)+1)*8+8 <= w-(12 if sy+j >= y+h-12 else 8):
+                            satir(x+8+len(metin)*8, sy+j, 8, YAZI_ON)
+                    satir(x+24, sy, w-32, rgb(renkler.CIZGI))
     x, y = fare
     for r in range(max(0, y - 3), min(yuk, y + 4)):
         satir(x, r, 1, b'\xff' * 3)
@@ -148,20 +167,20 @@ def cubuk_kare(acik, odak, saat, durum, olcum=None):
         alan[bas:bas + 3 * gen] = renk * gen
 
     for kimlik in acik:
-        x = {1: 8, 2: 136}[kimlik]
-        renk = ODAK if kimlik == odak else BASLIK
+        x = 8+176*(kimlik-1)
+        renk = rgb(renkler.ODAK) if kimlik == odak else BASLIK
         for y in range(4, 24):
-            satir(x, y, 112, renk)
+            satir(x, y, 168, renk)
         yazi(satir, x, 8, f'Pencere {kimlik}')
     if durum & 1:
         for x, gen, bas, son in ((509, 3, 14, 18), (513, 3, 10, 18), (517, 3, 6, 18)):
             for y in range(bas, son):
-                satir(x, y, gen, bytes.fromhex('68ce96'))
+                satir(x, y, gen, rgb(renkler.BASARI))
     else:
         for i in range(9):
-            satir(511 + i, 8 + i, 1, bytes.fromhex('c58483'))
-            satir(519 - i, 8 + i, 1, bytes.fromhex('c58483'))
-    guc = bytes.fromhex('f2b45d' if durum & 4 else 'e6eef5' if durum & 2 else '61748c')
+            satir(511 + i, 8 + i, 1, bytes.fromhex('ed9998'))
+            satir(519 - i, 8 + i, 1, bytes.fromhex('ed9998'))
+    guc = bytes.fromhex('f2b45d' if durum & 4 else 'e6eef5' if durum & 2 else '8ba1bb')
     for x, gen, bas, son in ((538, 2, 7, 10), (544, 2, 7, 10), (536, 12, 10, 16), (541, 2, 16, 19)):
         for y in range(bas, son):
             satir(x, y, gen, guc)
@@ -254,9 +273,9 @@ def pencere_kos(c, *, ag_adi=None):
     ekran(c, (b, a), 1, (40, 359), 'görev çubuğu odağı')
     cubuk(c, rtc, (1, 2), 1)
     dugme(c, False)
-    git(c, 175, 376)
+    git(c, 215, 376)
     dugme(c, True)
-    ekran(c, (a, b), 2, (175, 359), 'görev çubuğu ikinci pencere')
+    ekran(c, (a, b), 2, (215, 359), 'görev çubuğu ikinci pencere')
     dugme(c, False)
     git(c, 80, 76)
     dugme(c, True)
@@ -288,9 +307,9 @@ def pencere_kos(c, *, ag_adi=None):
     git(c, 458, 282)
     ekran(c, (a, b), 2, (458, 282), 'ikinci boyutlandırma')
     dugme(c, False)
-    git(c, 112, 109)
+    git(c, 112, 119)
     dugme(c, True)
-    ekran(c, (b, a), 1, (112, 109), 'içeriğe tıklayarak öne getirme')
+    ekran(c, (b, a), 1, (112, 119), 'içeriğe tıklayarak öne getirme')
     dugme(c, False)
     git(c, 420, 165)
     dugme(c, True)
@@ -301,9 +320,9 @@ def pencere_kos(c, *, ag_adi=None):
     ekran(c, (a,), 1, (452, 140), 'kapatma')
     cubuk(c, rtc, (1,), 1)
     dugme(c, False)
-    git(c, 175, 376)
+    git(c, 215, 376)
     dugme(c, True)
-    ekran(c, (a,), 1, (175, 359), 'kapalı görev düğmesi')
+    ekran(c, (a,), 1, (215, 359), 'kapalı görev düğmesi')
     dugme(c, False)
     git(c, 550, 300)
     dugme(c, True)

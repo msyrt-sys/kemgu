@@ -1,4 +1,5 @@
 """İki mimaride aynı PSF, gerçek giriş, çocuk süreç ve FAT denetimleri."""
+import gorunum139
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import shutil
@@ -23,8 +24,8 @@ def dosyalar(elf):
 
 
 def senaryo(c, dokun):
-    def satir(s, x=72, y=92):
-        hucre(c, x, y, s, satirlar=8, sure=30)
+    def satir(s, x=104, y=128):
+        hucre(c, x, y, s, satirlar=28, sure=30)
 
     c.input('calistir /ev/bin/a.ks iki')
     satir('dogru iki')
@@ -40,9 +41,9 @@ def senaryo(c, dokun):
     satir('^C')
     menu(c, 'Terminal 2', 0)
     c.input('calistir /ev/bin/yuk.ks')
-    satir('hazir2', 88, 100)
+    satir('hazir2', 120, 160)
     c.vurus('tab', 'alt')
-    hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+    hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
     c.input('cd /ev/bin')
     c.input('calistir iki.ks &')
     satir('hazir3')
@@ -52,26 +53,26 @@ def senaryo(c, dokun):
     for _ in range(6):
         c.vurus('down')
     c.vurus('ret')
-    hucre(c, 104, 84, 'Görev yöneticisi', arka=ODAK)
-    hucre(c, 192, 124, 'Süreç 3 ')
-    dokun(c, 136, 193)
-    hucre(c, 144, 188, '>')
+    hucre(c, 136, 136, 'Görev yöneticisi', arka=ODAK)
+    hucre(c, 224, 208, 'Süreç 3 ')
+    dokun(c, 168, 277)
+    hucre(c, 176, 272, '>')
     c.vurus('delete')
-    hucre(c, 104, 284, 'PID 6 sonlandırılsın mı? Enter/Esc')
+    hucre(c, 352, 358, 'PID 6 sonlandırılsın mı?', on=gorunum139.BEYAZ, arka=gorunum139.BOLME)
     c.vurus('esc')
-    hucre(c, 144, 188, '>')
+    hucre(c, 176, 272, '>')
     c.vurus('delete')
-    hucre(c, 104, 284, 'PID 6 sonlandırılsın mı? Enter/Esc')
+    hucre(c, 352, 358, 'PID 6 sonlandırılsın mı?', on=gorunum139.BEYAZ, arka=gorunum139.BOLME)
     c.vurus('ret')
-    hucre(c, 104, 284, 'Sonlandırma istendi')
-    hucre(c, 192, 124, 'Süreç 2 ')
+    hucre(c, 136, 640, 'Sonlandırma istendi', arka=gorunum139.ALT)
+    hucre(c, 224, 208, 'Süreç 2 ')
     c.vurus('f4', 'alt')
-    hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+    hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
     satir('^C')
     c.vurus('tab', 'alt')
-    hucre(c, 88, 76, 'Terminal 2', arka=ODAK)
+    hucre(c, 120, 104, 'Terminal 2', arka=ODAK)
     c.vurus('c', 'ctrl')
-    satir('^C', 88, 100)
+    satir('^C', 120, 160)
     print('İki iş, iptal, izleyiciden durdurma ve Ctrl+C OK')
 
 
@@ -91,7 +92,7 @@ def arm(w, veri):
     with kabuk_ac(w/'vm', img, True, dosyalar=veri, ek=(*EK, '-no-reboot')) as (s, q, _):
         c = Tablet(w, s, q, img)
         s.yaz(b'baslat masaustu oturum\n')
-        hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+        hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
         c.hazir()
         senaryo(c, Tablet.tikla)
         c.vurus('esc')

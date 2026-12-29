@@ -470,7 +470,7 @@ Dışa açık bildirim yok.
 `genel işlev grup_metin(s: metin, yuvalar: Dizi<tam32>, k: tam32) -> seçimlik<metin>` | Yakalanan metin | Yoksa hiç | O(n·m) | [test_regex](../../test/stdlib/test_regex.kem) (çağrı)
 `genel işlev tam_eslesir(r: &değişken Regex, s: metin) -> mantıksal` | Tüm metin uyuyor mu | Geçerli desen ve UTF-8 | O(n·m) | [test_regex](../../test/stdlib/test_regex.kem) (çağrı)
 `genel işlev eslesir(r: &değişken Regex, s: metin) -> mantıksal` | Eşleşme var mı | Geçerli desen ve UTF-8 | O(n·m) | [test_regex](../../test/stdlib/test_regex.kem) (çağrı)
-`genel işlev tum_bul(r: &değişken Regex, s: metin) -> Dizi<Eslesme>` | Çakışmayan eşleşmeler | Geçerli desen ve UTF-8 | O(n²·m) | [test_regex](../../test/stdlib/test_regex.kem) (çağrı)
+`genel işlev tum_bul(r: &değişken Regex, s: metin) -> Dizi<Eslesme>` | Çakışmayan eşleşmeler | Geçerli desen ve UTF-8 | O(n²·m) | [regex](../../tests/stdlib/ek/regex.kem) (çağrı)
 `genel işlev degistir(r: &değişken Regex, s: metin, yeni: metin) -> metin` | Eşleşmeleri değiştirir | Geçerli desen ve UTF-8 | O(n²·m) | [test_regex](../../test/stdlib/test_regex.kem) (çağrı)
 
 ## [stdlib/semafor.kem](../../stdlib/semafor.kem)
@@ -551,14 +551,14 @@ Dışa açık bildirim yok.
 
 İmza | Anlam | Hata veya önkoşul | Süre | Test
 ---|---|---|---|---
-`genel işlev esit_mi<T>(a: T, b: T) -> mantıksal` | Eşitlik | Öğe işleçleri tanımlı olmalı | O(1) | [test_karsilastir](../../test/stdlib/test_karsilastir.kem) (çağrı)
+`genel işlev esit_mi<T>(a: T, b: T) -> mantıksal` | Eşitlik | Öğe işleçleri tanımlı olmalı | O(1) | [karsilastir](../../tests/stdlib/ek/karsilastir.kem) (çağrı)
 `genel işlev farkli_mi<T>(a: T, b: T) -> mantıksal` | Farklılık | Öğe işleçleri tanımlı olmalı | O(1) | [karsilastir](../../tests/stdlib/ek/karsilastir.kem) (çağrı)
-`genel işlev karsilastir<T>(a: T, b: T) -> tam32` | Üç yönlü sıralama | Öğe işleçleri tanımlı olmalı | O(1) | [test_karsilastir](../../test/stdlib/test_karsilastir.kem) (çağrı)
+`genel işlev karsilastir<T>(a: T, b: T) -> tam32` | Üç yönlü sıralama | Öğe işleçleri tanımlı olmalı | O(1) | [karsilastir](../../tests/stdlib/ek/karsilastir.kem) (çağrı)
 `genel işlev en_kucuk_uc<T>(a: T, b: T, c: T) -> T` | Üçünün en küçüğü | Öğe işleçleri tanımlı olmalı | O(1) | [test_karsilastir](../../test/stdlib/test_karsilastir.kem) (çağrı)
 `genel işlev en_buyuk_uc<T>(a: T, b: T, c: T) -> T` | Üçünün en büyüğü | Öğe işleçleri tanımlı olmalı | O(1) | [karsilastir](../../tests/stdlib/ek/karsilastir.kem) (çağrı)
 `genel işlev karsilastir_ters<T>(a: T, b: T) -> tam32` | Ters sıralama | Öğe işleçleri tanımlı olmalı | O(1) | [test_karsilastir](../../test/stdlib/test_karsilastir.kem) (çağrı)
-`genel işlev sirali_mi<T>(xs: Dizi<T>) -> mantıksal` | Artan sırada mı | Öğe işleçleri tanımlı olmalı | O(n) | [test_karsilastir](../../test/stdlib/test_karsilastir.kem) (çağrı)
-`genel işlev ters_sirali_mi<T>(xs: Dizi<T>) -> mantıksal` | Azalan sırada mı | Öğe işleçleri tanımlı olmalı | O(n) | [test_karsilastir](../../test/stdlib/test_karsilastir.kem) (çağrı)
+`genel işlev sirali_mi<T>(xs: Dizi<T>) -> mantıksal` | Artan sırada mı | Öğe işleçleri tanımlı olmalı | O(n) | [karsilastir](../../tests/stdlib/ek/karsilastir.kem) (çağrı)
+`genel işlev ters_sirali_mi<T>(xs: Dizi<T>) -> mantıksal` | Azalan sırada mı | Öğe işleçleri tanımlı olmalı | O(n) | [karsilastir](../../tests/stdlib/ek/karsilastir.kem) (çağrı)
 `genel işlev dizi_karsilastir<T>(a: Dizi<T>, b: Dizi<T>) -> tam32` | Sözlük sırası | Öğe işleçleri tanımlı olmalı | O(n) | [test_karsilastir](../../test/stdlib/test_karsilastir.kem) (çağrı)
 `genel işlev dizi_esit_mi<T>(a: Dizi<T>, b: Dizi<T>) -> mantıksal` | Öğe eşitliği | Öğe işleçleri tanımlı olmalı | O(n) | [test_karsilastir](../../test/stdlib/test_karsilastir.kem) (çağrı)
 `genel işlev en_kucuk_dizi<T>(xs: Dizi<T>) -> seçimlik<T>` | En küçük öğe | Yoksa hiç | O(n) | [test_karsilastir](../../test/stdlib/test_karsilastir.kem) (çağrı)

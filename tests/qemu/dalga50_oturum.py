@@ -1,4 +1,5 @@
 """QMP ile ayrı masaüstleri, aynı PID'ye dönüş ve bekleyen işin UID'si."""
+import gorunum139
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -33,21 +34,21 @@ def kos(w, derleyici, kaynak, ornek):
         c = acilis_konsolu(w, q, p, ser)
 
         def gir(ad, parola, dogru=True):
-            uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=0xffffff, arka=0x326fb2)
+            uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=gorunum139.BEYAZ, arka=gorunum139.PNC_ODAK)
             bas = len(c.output())
             c.input(ad)
-            uygulama_hucre(c, 64, 68, 'Parola (gizli)', on=0xffffff, arka=0x17283b)
+            uygulama_hucre(c, 64, 68, 'Parola (gizli)', on=gorunum139.BEYAZ, arka=gorunum139.IC)
             c.input(parola)
             hedef = f'GIRIS {ad}\n'.encode() if dogru else b'giris basarisiz'
             bekle('Yerel giriş sonucu', c.output, lambda s: hedef in s[bas:], surec=p)
 
         def degistir():
             tus_vur(c, 'l', 'meta_l')
-            uygulama_hucre(c, 32, 32, 'Masaüstü kilitli', arka=0x384c65)
-            _, ekran = uygulama_hucre(c, 32, 96, 'F2 Kullanıcı değiştir', arka=0x384c65)
+            uygulama_hucre(c, 32, 32, 'Masaüstü kilitli', arka=gorunum139.PASIF)
+            _, ekran = uygulama_hucre(c, 32, 96, 'F2 Kullanıcı değiştir', arka=gorunum139.PASIF)
             ornek.write_bytes(ekran.read_bytes())
             tus_vur(c, 'f2')
-            uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=0xffffff, arka=0x326fb2)
+            uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=gorunum139.BEYAZ, arka=gorunum139.PNC_ODAK)
             assert c.sayi('ks_masa_pid') == 0
 
         gir('ada', 'ada50giris')
@@ -84,10 +85,10 @@ def tercih_kos(w, derleyici, kaynak, ornek):
     opts = dict(klavye='ps2', gop_coz=(1280, 800), ag_aygitlari=('-nic', 'none'))
 
     def gir(c, ad, parola, *, bekle_masa=True):
-        uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=0xffffff, arka=0x326fb2)
+        uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=gorunum139.BEYAZ, arka=gorunum139.PNC_ODAK)
         bas = len(c.output())
         c.input(ad)
-        uygulama_hucre(c, 64, 68, 'Parola (gizli)', on=0xffffff, arka=0x17283b)
+        uygulama_hucre(c, 64, 68, 'Parola (gizli)', on=gorunum139.BEYAZ, arka=gorunum139.IC)
         c.input(parola)
         bekle(ad + ' oturumu', c.output, lambda s: f'GIRIS {ad}\n'.encode() in s[bas:], surec=c.p)
         if bekle_masa:
@@ -99,7 +100,7 @@ def tercih_kos(w, derleyici, kaynak, ornek):
         ayarlar_ac(c)
         uygulama_hucre(c, 88, 148, 'Klavye: Türkçe Q')
         tikla(c, 100, 151)
-        uygulama_hucre(c, 88, 148, 'Klavye: US', arka=0x326fb2)
+        uygulama_hucre(c, 88, 148, 'Klavye: US', arka=gorunum139.PNC_ODAK)
         tikla(c, 100, 119)
         _, ekran = uygulama_hucre(c, 88, 116, 'Açık tema F3', on=0x101820, arka=0x9dc3e9)
         ornek.write_bytes(ekran.read_bytes())
@@ -109,7 +110,7 @@ def tercih_kos(w, derleyici, kaynak, ornek):
         ayarlar_ac(c)
         uygulama_hucre(c, 88, 148, 'Klavye: Türkçe Q')
         tus_vur(c, 'f3')
-        uygulama_hucre(c, 88, 116, 'Karşıt tema F3', on=0xffffff, arka=0x000000)
+        uygulama_hucre(c, 88, 116, 'Karşıt tema F3', on=gorunum139.BEYAZ, arka=0x000000)
         q.call('quit')
         assert p.wait(timeout=5) == 0
     fat = Fat(usb[1].read())

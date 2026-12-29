@@ -1,0 +1,24 @@
+// [D-1372] Lineer değeri tüketen kapanış ada bağlanıp düz `işlev` olarak verilince iki kez çağrılabiliyordu. Bağlamasız biçim öteden beri LC001.
+işlev iki(g: işlev() -> tam32) -> tam32 { ver g() + g(); }
+işlev gen<T>(x: T) -> T { ver x; }
+işlev ac<T>(t: tekkez<T>) -> T { ver kullan(t); }
+yapı A { f: işlev() -> tam32; }
+yapı S { n: tam32; }
+uygula S { işlev m(&kendin, g: işlev() -> tam32) -> tam32 { ver g() + g(); } işlev ac<T>(&kendin, t: tekkez<T>) -> T { ver kullan(t); } }
+çeşit C { V(işlev() -> tam32), Y }
+işlev r1() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); ver iki(f); }
+işlev r2() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); ver iki(|| kullan(b)); }
+işlev r3() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); değişken a: A = A { f: f }; ver a.f() + a.f(); }
+işlev r4() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); değişken a: Dizi<işlev() -> tam32> = [f]; ver a[0]() + a[0](); }
+işlev r5() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); değişken c: C = C::V(f); ver 0; }
+işlev r6() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); değişken o: seçimlik<işlev() -> tam32> = değer(f); ver 0; }
+işlev r7() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); değişken g = gen(f); ver g() + g(); }
+işlev r8() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); değişken s: S = S { n: 1 }; ver s.m(f); }
+işlev r9() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); değişken h: işlev(işlev() -> tam32) -> tam32 = iki; ver h(f); }
+işlev r10() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); ver iki(kullan(f)); }
+işlev r11() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); değişken g = kullan(f); ver g() + g(); }
+işlev r12() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); değişken g = ac(f); ver g() + g(); }
+işlev r13() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); değişken s: S = S { n: 1 }; değişken g = s.ac(f); ver g() + g(); }
+işlev r14() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f: tekkez<işlev() -> tam32> = || kullan(b); ver iki(kullan(f)); }
+işlev r15() -> tam32 { değişken b: tekkez<tam32> = tekkez_olustur(1); değişken f = || kullan(b); değişken t = tekkez_olustur(f); değişken u = kullan(t); ver u() + u(); }
+işlev main() -> tam32 { ver 0; }

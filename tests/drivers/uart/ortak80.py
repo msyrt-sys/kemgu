@@ -214,6 +214,7 @@ def olumsuz(w, p, l, r):
 def masa(w, c):
     from ag_arac_kahin import komut
     from dalga12_kahin import boot
+    from gorunum139 import ODAK, ALT, baslik
     from dalga42_masaustu_kahin import tus_vur, uygulama_hucre, git, dugme_bekle
     from surec_elf import derle as elf_derle
     from surec_imaj import imajlar
@@ -232,18 +233,18 @@ def masa(w, c):
                    for k in range(2, fat.count+2))
         ad = 'KEMGU %'+str(dolu*100//fat.count)
         konsol.input('baslat masaustu oturum')
-        uygulama_hucre(konsol, 72, 92, '> ')
+        uygulama_hucre(konsol, 104, 128, '> ')
         tus_vur(konsol, 'f1', 'alt')
         tus_vur(konsol, 'down')
         tus_vur(konsol, 'ret')
-        uygulama_hucre(konsol, 88, 76, 'Dosyalar', arka=0x326fb2)
+        uygulama_hucre(konsol, *baslik(2), 'Dosyalar', arka=ODAK)
         for metin in ('sata0p1', 'usb0p2', ad):
-            y, _ = uygulama_hucre(konsol, 88, 132, metin, arka=0x223249, satirlar=5)
-        git(konsol, 100, y+8)
+            y, _ = uygulama_hucre(konsol, 120, 192, metin, arka=ALT, satirlar=5)
+        git(konsol, 132, y+8)
         dugme_bekle(konsol, True)
         dugme_bekle(konsol, False)
         git(konsol, 600, 400)
-        uygulama_hucre(konsol, 168, 100, '/diskler/nvme0p1', arka=0x223249)
+        uygulama_hucre(konsol, 280, 160, '/diskler/nvme0p1', arka=ALT)
         q.call('quit')
         p.wait(5)
     print('MASA OK', c, ad, flush=True)

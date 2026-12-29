@@ -1,0 +1,18 @@
+// [D-1396] Bağlamsız dizide ve kapanışın `ver`lerinde ilk değerin eksik terimini (`hiç`, `hata("e")`, `Ck::Y`) sonraki tamamlar, ondan sonrakiler ona uyar.
+yapı Uc<T> { a: seçimlik<T>; b: seçimlik<T>; }
+çeşit Ck<T> { V(T), Y }
+işlev kos<U>(f: işlev() -> U) -> U { ver f(); }
+işlev f(y: tam32, x: tam64) {
+    değişken a = [hiç, değer(1), değer("a")];
+    değişken b = [değer(1), hiç, değer("a")];
+    değişken c = [[hiç], [değer(1)], [değer("a")]];
+    değişken d = [Ck::Y, Ck::V(1), Ck::V("a")];
+    değişken e = [Uc { a: hiç, b: hiç }, Uc { a: değer(1), b: hiç }, Uc { a: hiç, b: değer("a") }];
+    değişken g = [hiç, değer(y), değer(x)];
+    için q: [hiç, değer(1), değer("a")] { }
+    değişken k = || { eğer y == 1 { ver hiç; } eğer y == 2 { ver değer(1); } ver değer("a"); };
+    değişken l = || { eğer y == 1 { ver hiç; } ver değer(1); };
+    değişken m: seçimlik<metin> = l();
+    değişken n: seçimlik<metin> = kos(|| { eğer y == 1 { ver hiç; } ver değer(x); });
+}
+işlev main() -> tam32 { ver 0; }

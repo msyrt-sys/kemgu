@@ -1,5 +1,6 @@
 // Kısa metinler birikir: sayıdan üretilen metin ayrılamazsa boş dönüp sürmemeli (3).
 işlev main() -> tam32 {
+    yazdir_tam(41);
     değişken t: Dizi<metin> = [];
     değişken i: tam64 = 0;
     iken i < 40000000 {

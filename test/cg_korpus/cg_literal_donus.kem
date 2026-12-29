@@ -1,0 +1,56 @@
+// [D-1349, D-1350] `&` altındaki literalin tipi generic çağrının beklenen dönüşünden bağlanır (G385); öteki argüman literalden önce gelir (G372).
+// Değerler 2^31'den büyük ya da eksi: 4 baytlık yerden 8 bayt okunursa sonuç değişir.
+özellik Cv<T> { işlev c(&kendin) -> T; }
+yapı G<T> { v: T; s: tam32; }
+yapı H<T> { v: T; }
+yapı G3<T> { v: T; w: Dizi<T>; }
+yapı K2<T> { a: T; b: T; }
+yapı A1 { m: &G<tam64>; s: tam32; }
+yapı N { a: tam32; }
+çeşit C2<T> { V(T, T), Y }
+çeşit C4 { V(&G<tam64>), Y }
+uygula<U> Cv<U> için H<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+uygula<T> K2<T> { işlev al_b(&kendin) -> T { ver kendin.b; } }
+uygula N { işlev yer<U>(&kendin, u: &G<U>) -> &G<U> { ver u; } }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev krt<T>(x: &T) -> &T { ver x; }
+işlev krg<T>(x: &G<T>) -> &G<T> { ver x; }
+işlev krs<X: Cv<tam64>>(x: &X) -> &X { ver x; }
+işlev f2<T>(x: &G<T>, y: &G<T>) -> T { ver y.v + x.v; }
+işlev dt<T>(d: Dizi<T>, y: T) -> T { ver d[0]; }
+işlev i2<T>(x: T, y: T) -> T { ver y; }
+işlev td<T>(a: T, d: Dizi<T>) -> T { ver d[0]; }
+işlev gs(d: Dizi<&K2<tam64>>) -> tam64 { ver d[0].b; }
+işlev al(x: &G<tam64>) -> tam64 { ver x.v; }
+işlev es(a: tam64, b: tam64) -> mantıksal { ver a == b; }   // yazılı tip: iki yan da 32 bite kırpılıp eşit çıkmasın
+işlev bak(n: tam32, k: mantıksal) -> tam32 { eğer k { ver 0; } yazdir_tam(n); ver 1; }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934599;
+    değişken h: tam32 = 0;
+    değişken m: &G<tam64> = krg(&G { v: -42, s: 9 });
+    h = h + bak(1, es(m.v, -42));
+    değişken m2: &G<tam64> = krg(krt(&G { v: -42, s: 9 }));
+    h = h + bak(2, es(m2.v, -42)) + bak(3, es(al(krg(&G { v: -42, s: 9 })), -42));
+    değişken q: &H<tam64> = krs(&H { v: -42 });
+    h = h + bak(5, es(q.c(), -42));
+    değişken a = A1 { m: krg(&G { v: -42, s: 9 }), s: 9 };
+    h = h + bak(6, es(a.m.v, -42));
+    değişken c = C4::V(krg(&G { v: -42, s: 9 }));
+    eşleş c { C4::V(y) => { h = h + bak(7, es(y.v, -42)); } C4::Y => { h = h + 1; } }
+    m = krg(&G { v: 1 + 2, s: 9 });
+    h = h + bak(8, es(m.v, 3));
+    değişken n = N { a: 1 };
+    değişken ny: &G<tam64> = n.yer(&G { v: -42, s: 9 });
+    h = h + bak(9, es(ny.v, -42)) + bak(10, es(f2(&G { v: 40, s: 1 }, &G { v: x, s: 1 }), 8589934639));
+    h = h + bak(11, es(K2 { a: 1 + 2, b: x }.al_b(), 8589934599));
+    değişken e = C2::V(1 + 2, x);
+    eşleş e { C2::V(p, r) => { h = h + bak(12, es(p, 3) ve es(r, 8589934599)); } C2::Y => { h = h + 1; } }
+    h = h + bak(13, es(gs([&K2 { a: x, b: x }]), 8589934599)) + bak(14, es(gs([&K2 { a: 1, b: -42 }]), -42));
+    değişken g = G3 { v: 1, w: [8589934592] };
+    h = h + bak(15, es(g.w[0], 8589934592)) + bak(16, es(td(1, [8589934592]), 8589934592));
+    değişken k = K2 { a: krg(&G { v: 5, s: 9 }), b: &G { v: x, s: 1 } };
+    h = h + bak(17, es(k.a.v, 5) ve es(k.b.v, 8589934599));
+    değişken r = dt([5], x);
+    h = h + bak(18, es(dt([-5], x), -5)) + bak(19, es(r + x, 8589934604)) + bak(20, es(i2(1 + 2, x), 8589934599));
+    ver 42 + h;
+}
