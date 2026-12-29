@@ -1,8 +1,9 @@
 // 16 yuva, x86 KsvFd alan sırası: akış, açık, bağlama, yol, kip, konum.
 // Yollar ve cwd süreç tahsisinin içindedir. Bölge ömründen adres saklanmaz.
-sabit AFD_YUVA: tam64 = 48;
-sabit AFD_META: tam64 = 768;
-sabit AFD_SINYAL: tam64 = 70408;
+// İlk 48 bayt değişmez. Son beş sözcük FAT32 imleci, adres içermez.
+sabit AFD_YUVA: tam64 = 88;
+sabit AFD_META: tam64 = 16*AFD_YUVA;
+sabit AFD_SINYAL: tam64 = 8+AFD_META+17*4096;
 // Sinyal alanı: bekleyen, etkin, işleyiciler (48), 800 bayt çerçeve, kesilen beklemenin iki zaman sınırı.
 sabit AFD_TABLO: tam64 = AFD_SINYAL+864;
 küresel değişken av_bagli_disk: tam64 = 0;
@@ -144,7 +145,7 @@ işlev afd_ac(d: &değişken KabukDisk,t: tam64,y: KabukYol,kip: tam64) -> tam64
     değişken s: tam64=t+8+fd*AFD_YUVA;
     değişken yol: tam64=t+8+AFD_META+(fd+1)*4096;
     afd_kopyala(yol,y.yol); kg_yaz64(s+16,y.indeks olarak tam64); kg_yaz64(s+24,yol);
-    kg_yaz64(s+32,kip); kg_yaz64(s+40,boy); kg_yaz64(s+8,1);
+    kg_yaz64(s+56,0); kg_yaz64(s+32,kip); kg_yaz64(s+40,boy); kg_yaz64(s+8,1);
     ver fd;
 }
 işlev afd_oku(d: &değişken KabukDisk,s: tam64,y: KabukYol,p: tam64,n: tam64) -> tam64 {
@@ -156,9 +157,16 @@ işlev afd_oku(d: &değişken KabukDisk,s: tam64,y: KabukYol,p: tam64,n: tam64) 
     eşleş kd_fat(d,y) { hata(e) => { ver ksv_hata(e); } tamam(fat) => {
         değişken f: FatSektor=fat;
         eşleş kv_bilgi(d,y,&değişken f) { hata(e) => { ver ksv_hata(e); } tamam(g) => {
+            // kv_bilgi ve kv_aralik aynı nesli doğrular. Bağ değişince eski
+            // küme aynı numarayı taşısa bile plan ilk kümeden yeniden başlar.
+            f.imlec_etkin=doğru;
+            f.imlec_surumu=kg_oku64(s+48); f.imlec_ilk=kg_oku64(s+56);
+            f.imlec_adim=kg_oku64(s+64); f.imlec_kume=kg_oku64(s+72); f.imlec_yavas=kg_oku64(s+80);
             eşleş kv_aralik(d,y,&değişken f,g,ofs,n olarak tam32) { hata(e) => { ver ksv_hata(e); } tamam(v) => {
                 değişken i: tam32=0;
                 iken i<dizi_boyut(v) { kis_buf_yaz8(p,i,oku_u8(v,i)); i=i+1; }
+                kg_yaz64(s+48,f.imlec_surumu); kg_yaz64(s+56,f.imlec_ilk);
+                kg_yaz64(s+64,f.imlec_adim); kg_yaz64(s+72,f.imlec_kume); kg_yaz64(s+80,f.imlec_yavas);
                 kg_yaz64(s+40,ofs+(i olarak tam64)); ver i olarak tam64;
             } }
         } }

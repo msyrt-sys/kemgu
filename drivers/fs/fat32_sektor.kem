@@ -14,10 +14,15 @@ genel yapı FatTarama {
 genel işlev fat_tarama_yeni() -> FatTarama {
     ver FatTarama {adet:0,ipucu:-1,kume:0,bakilan:0,kumeler:[],sonraki:-1};
 }
-genel yapı FatSektor { genel tarama: FatTarama; genel bpb: Fat32Bpb; genel kayitlar: Dizi<FatSektorKaydi>; genel gerekli: tam64; genel dizinler: Dizi<FatDizinKaydi>; genel cozum_sayisi: tam32; genel bag_surumu: tam64; }
+// Yalnız açık dosya yolunda etkin. Başarısız plan, son sağlam konumu bozmaz.
+genel yapı FatSektor {
+    genel imlec_etkin: mantıksal; genel imlec_surumu: tam64; genel imlec_ilk: tam64;
+    genel imlec_adim: tam64; genel imlec_kume: tam64; genel imlec_yavas: tam64;
+    genel tarama: FatTarama; genel bpb: Fat32Bpb; genel kayitlar: Dizi<FatSektorKaydi>; genel gerekli: tam64; genel dizinler: Dizi<FatDizinKaydi>; genel cozum_sayisi: tam32; genel bag_surumu: tam64; }
 genel işlev fat_sektor_yeni(b: Fat32Bpb) -> sonuç<FatSektor,metin> {
     eğer b.sektor_bayt != 512 { ver hata("sektor boyu desteklenmiyor"); }
-    ver tamam(FatSektor { tarama:fat_tarama_yeni(), bpb: b, kayitlar: [], gerekli: 0, dizinler: [], cozum_sayisi: 0, bag_surumu: -1 });
+    ver tamam(FatSektor { imlec_etkin:yanlış, imlec_surumu:-1, imlec_ilk:0, imlec_adim:0,
+        imlec_kume:0, imlec_yavas:0, tarama:fat_tarama_yeni(), bpb: b, kayitlar: [], gerekli: 0, dizinler: [], cozum_sayisi: 0, bag_surumu: -1 });
 }
 // FAT kopyalarına ek olarak dizin, veri ve FSInfo sektörlerine yer ayır.
 genel işlev fat_sektor_butcesi(b: Fat32Bpb) -> tam32 {
@@ -209,6 +214,12 @@ işlev fat_sektor_aralik_plani(s: &değişken FatSektor, kayit: DizinGirdisi, ko
     // Floyd yürüyüşünde yavaş işaretçi her ikinci adımda ilerler.
     değişken yavas: tam64 = c;
     değişken adim: tam64 = 0;
+    // Mutlak adım sayısı hem Floyd paritesini hem de zincir sınırını korur.
+    eğer s.imlec_etkin ve s.imlec_surumu==s.bag_surumu ve s.imlec_ilk==c ve c>=2 ve
+        s.imlec_adim>0 ve s.imlec_adim<=atla {
+        adim=s.imlec_adim; atla=atla-adim;
+        c=s.imlec_kume; yavas=s.imlec_yavas;
+    }
     iken adim < s.bpb.kume_sayisi {
         eğer c < 2 veya c-2 >= s.bpb.kume_sayisi { ver hata("fat kume araligi"); }
         eğer atla != 0 { atla=atla-1; }
@@ -229,7 +240,13 @@ işlev fat_sektor_aralik_plani(s: &değişken FatSektor, kayit: DizinGirdisi, ko
             }
             eğer değil kat { dizi_ekle(plan,FatOkumaParcasi { lba:lba,sektor:adet,bas:bas,bayt:boy }); }
             kalan=kalan-boy;
-            eğer kalan == 0 { ver tamam(plan); }
+            eğer kalan == 0 {
+                eğer s.imlec_etkin {
+                    s.imlec_surumu=s.bag_surumu; s.imlec_ilk=kayit.ilk_kume;
+                    s.imlec_adim=adim; s.imlec_kume=c; s.imlec_yavas=yavas;
+                }
+                ver tamam(plan);
+            }
             ic=0;
         }
         eşleş sonraki(s,c) { hata(e) => { ver hata(e); } tamam(n) => {

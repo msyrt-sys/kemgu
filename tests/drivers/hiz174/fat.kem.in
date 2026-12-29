@@ -1,0 +1,45 @@
+// Python: sum((32*i-1)+(32*i-1)//2 for i in range(1,33)), 1023+1023//2.
+// 3..1026 zinciri, birinci küme LBA 2051. Her çağrı 32 sektör.
+kullan tests::drivers::fs::sektor_fikstur::{ sektor };
+kullan drivers::fs::fat32_bpb::{ bpb_coz };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le32 };
+işlev main() -> tam32 {
+    eşleş bpb_coz(sektor(0)) { hata(e)=>{ver 1;} tamam(b)=>{
+    eşleş fat_sektor_yeni(b) { hata(e)=>{ver 2;} tamam(v)=>{
+        değişken s: FatSektor=v;
+        değişken g: DizinGirdisi=DizinGirdisi {ad:"a",ozellik:0,ilk_kume:3,boyut:524288,dizin_mi:yanlış,tarih:0,saat:0};
+        değişken i: tam32=0;
+        iken i<9 {
+            değişken f: Dizi<dtam8> = bayt_sifir(512);
+            değişken j: tam32=0;
+            iken j<128 { yaz_le32(f,4*j,(i*128+j+1) olarak tam64); j=j+1; }
+            eşleş fat_sektor_koy(&değişken s,32+(i olarak tam64),f) { hata(e)=>{ver 3;} tamam(v)=>{} }
+            i=i+1;
+        }
+        s.bag_surumu=7; s.imlec_etkin=doğru;
+        i=0;
+        iken i<32 {
+            eşleş fat_sektor_okuma_plani(&değişken s,g,(i*16384) olarak tam64,16384) {
+                hata(e)=>{ver 4;}
+                tamam(p)=>{ eğer dizi_boyut(p)!=1 veya dizi_al(p,0).lba!=2051+(i*32) olarak tam64 veya dizi_al(p,0).sektor!=32 { ver 5; } }
+            }
+            i=i+1;
+        }
+        yazdir_tam(s.cozum_sayisi);
+        eğer s.cozum_sayisi>1534 { ver 6; }
+        // Geri konumlanma ardından sınırın iki yanına yayılan döngü.
+        eşleş fat_sektor_okuma_plani(&değişken s,g,0,16384) { hata(e)=>{ver 7;} tamam(v)=>{} }
+        yaz_le32(dizi_al(s.kayitlar,0).veri,35*4,34);
+        eşleş fat_sektor_okuma_plani(&değişken s,g,16384,32768) {
+            hata(e)=>{ eğer değil metin_esit(e,"fat dongu") { ver 8; } }
+            tamam(v)=>{ ver 9; }
+        }
+        // Aynı ilk kümede yeni nesil. Önceki son küme artık ulaşılmaz.
+        s.bag_surumu=8;
+        yaz_le32(dizi_al(s.kayitlar,0).veri,3*4,268435455);
+        eşleş fat_sektor_okuma_plani(&değişken s,g,16384,1) {
+            hata(e)=>{ eğer metin_esit(e,"kisa zincir") { ver 0; } ver 10; }
+            tamam(v)=>{ ver 11; }
+        }
+    } } } }
+}
