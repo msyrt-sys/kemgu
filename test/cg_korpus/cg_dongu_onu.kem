@@ -1,0 +1,94 @@
+// [D-1581] Sınır denetimi döngü önüne alınan şekiller: her öğe genişliği, yapı alanı, iki boyutlu ve azalan indis, işaretsiz sayaç,
+// alan sınırı, iç içe döngüde değişen taban, adım ≠ 1. Yanlış göze, yanlış taban ya da yanlış işaret toplamı bozar. Exit: 42
+// Panikli şekiller `test/dizi_sinir_harness.sh`de (`onu_*`).
+
+yapı Ic { a: tam8; b: kesirli32; c: mantıksal; }
+yapı Oge { n: tam32; ic: Ic; g: tam64; }
+yapı Kap<T> { d: Dizi<T>; n: tam32; }
+sabit YEDI: tam32 = 7;
+sabit EKSI: tam32 = -1 + 3;
+sabit PATLAR: tam32 = 1 / 0;   // yalnız okunursa panik: hiç dönmeyen döngünün kapısı onu hesaplamamalı
+
+işlev genislik() -> tam64 {   // -3 … 3
+    değişken a: Dizi<tam8> = []; değişken b: Dizi<dtam8> = []; değişken c: Dizi<tam16> = []; değişken d: Dizi<dtam16> = [];
+    değişken e: Dizi<tam64> = []; değişken f: Dizi<kesirli32> = []; değişken g: Dizi<kesirli64> = []; değişken h: Dizi<mantıksal> = [];
+    için x: [0, 1, 2, 3, 4, 5, 6] {
+        dizi_ekle(a, 0); dizi_ekle(b, 0); dizi_ekle(c, 0); dizi_ekle(d, 0); dizi_ekle(e, 0); dizi_ekle(f, 0.0); dizi_ekle(g, 0.0); dizi_ekle(h, yanlış);
+    }
+    değişken p: Dizi<tam8> = [-3, -2, -1, 0, 1, 2, 3];
+    değişken i: tam32 = 0;
+    iken i < YEDI {
+        a[i] = p[i]; b[i] = 253; c[i] = p[i] olarak tam16; d[i] = 65533; e[i] = (p[i] olarak tam64) * 8589934592;
+        f[i] = p[i] olarak kesirli32; g[i] = 0.5; h[i] = p[i] > 0;
+        i = i + 1;
+    }
+    değişken t: tam64 = 0; i = 6;
+    iken i >= 0 {
+        eğer h[i] { t = t + (a[i] olarak tam64) + (c[i] olarak tam64) + e[i] / 8589934592; }   // 3·(1+2+3) = 18
+        eğer f[i] == (p[i] olarak kesirli32) { t = t + 1; }   // 7
+        t = t + ((b[i] olarak tam64) - 253) + ((d[i] olarak tam64) - 65533) + ((g[i] * 2.0) olarak tam64);                 // 7
+        i = i - 1;
+    }
+    ver t;   // 32
+}
+işlev alan(d: &değişken Dizi<Oge>, s: &Kap<tam32>) -> tam64 {
+    değişken i: tam32 = 0;
+    iken i < s.n { d[i].ic.a = -5; d[i].ic.b = 1.5; d[i].ic.c = s.d[i] > 1; d[i].n = d[i].n + s.d[i]; i = i + 1; }
+    değişken t: tam64 = 0; i = 0;
+    iken i < dizi_boyut(d) {
+        t = t + (d[i].ic.a olarak tam64) + (d[i].n olarak tam64) + d[i].g;
+        eğer d[i].ic.b == 1.5 { t = t + 3; }
+        eğer d[i].ic.c { t = t + 1; }
+        i = i + 1;
+    }
+    ver t;   // 3·(-5+3) + (10+20+30 + 1+2+3) + 300 + 2 = 362
+}
+işlev matris(n: tam32) -> tam32 {   // a[i][j] = i·n + j; ters çaprazla topla
+    değişken a: Dizi<tam32> = []; değişken k: tam32 = 0;
+    iken k < n * n { dizi_ekle(a, 0); k = k + 1; }
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken j: tam32 = 0;
+        iken j < n { a[i*n+j] = i*n + j; j = j + 1; }
+        i = i + 1;
+    }
+    değişken t: tam32 = 0; i = 0;
+    iken i < n {
+        değişken j: tam32 = 0;
+        iken j < n { t = t + a[i*n+j] * a[(n-1-i)*n + (n-1) - j]; j = j + 1; }
+        i = i + 1;
+    }
+    ver t;
+}
+işlev isaretsiz(d: Dizi<tam32>, a: dtam32) -> tam32 {
+    değişken i: dtam32 = 1; değişken t: tam32 = 0;
+    iken i <= 7 { t = t * 10 + dizi_al(d, i - 1); dizi_yaz(d, i - 1, 0); i = i + a; }
+    ver t;
+}
+işlev yaz_genis() -> tam64 {   // `dizi_yaz`ın değeri öğe genişliğinde hesaplanır
+    değişken d: Dizi<tam64> = [0, 0, 0, 0];
+    değişken i: tam32 = 0;
+    iken i < 4 { dizi_yaz(d, i, 100000 * 100000); i = i + EKSI; }
+    ver d[0] + d[1] + d[2];
+}
+işlev donmez(n: tam32) -> tam32 {
+    değişken d: Dizi<tam32> = [5, 6];
+    değişken i: tam32 = 0;
+    iken i < n { d[i + PATLAR] = 0; i = i + 1; }
+    iken i < n { d[i] = 0; i = i + PATLAR; }
+    ver d[0] + d[1];
+}
+işlev main() -> tam32 {
+    eğer genislik() != 32 { ver 1; }
+    değişken d: Dizi<Oge> = [];
+    için x: [10, 20, 30] { dizi_ekle(d, Oge { n: x, ic: Ic { a: 1, b: 0.0, c: yanlış }, g: 100 }); }
+    değişken s: Kap<tam32> = Kap { d: [1, 2, 3], n: 3 };
+    eğer alan(&değişken d, &s) != 362 { ver 2; }
+    eğer matris(3) != 84 { ver 3; }
+    değişken e: Dizi<tam32> = [1, 2, 3, 4, 5, 6, 7];
+    eğer isaretsiz(e, 3) != 147 { ver 4; }
+    eğer (e[0] + e[3] + e[6] != 0) veya (e[1] != 2) { ver 5; }
+    eğer yaz_genis() != 20000000000 { ver 6; }
+    eğer donmez(0) != 11 { ver 7; }
+    ver 42;
+}
