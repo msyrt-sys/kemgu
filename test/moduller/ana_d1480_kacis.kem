@@ -1,0 +1,13 @@
+// [D-1480] Aynı modül, başvuru taşımayan T ile; `K<tam32, &tam32>`de başvuru taşıyan öteki parametredir.
+kullan d1480_ara;
+kullan d1480_m::{koy, K, kur};
+işlev ks(f: işlev(tam32) -> tam32) -> tam32 { ver f(14); }
+işlev main() -> tam32 {
+    değişken n: tam32 = 1;
+    değişken d: Dizi<tam32> = [];
+    değişken k: K<tam32, &tam32> = kur(&n);
+    koy(ks, d);
+    d1480_ara::dis(ks, d);
+    k.top(ks);
+    ver d[0] + d[1] + k.ilk();
+}

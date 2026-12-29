@@ -1,0 +1,9 @@
+// [D-1480] Kapanış parametresini kaba koyan generic işlev ve yöntem: istek dışa açık adın arkasındaki işlevden gelir.
+genel işlev koy<T>(mk: işlev(işlev(T) -> tam32) -> tam32, d: Dizi<T>) -> tam32 { ver ozel(mk, d); }
+işlev ozel<V>(mk: işlev(işlev(V) -> tam32) -> tam32, d: Dizi<V>) -> tam32 { ver mk(|x: V| { dizi_ekle(d, x); ver 0; }); }
+genel yapı K<T, U> { d: Dizi<T>; u: U; }
+uygula<T, U> K<T, U> {
+    işlev top(&kendin, mk: işlev(işlev(T) -> tam32) -> tam32) -> tam32 { değişken e: Dizi<T> = kendin.d; ver mk(|x: T| { dizi_ekle(e, x); ver 0; }); }
+    işlev ilk(&kendin) -> T { ver kendin.d[0]; }
+}
+genel işlev kur<T, U>(u: U) -> K<T, U> { ver K { d: [], u: u }; }

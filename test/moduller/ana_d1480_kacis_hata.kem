@@ -1,0 +1,12 @@
+// [D-1480] Modüldeki generic işlev ve yöntem; T'ye başvuru bağlanan her çağrı G006 alır.
+kullan d1480_ara;
+kullan d1480_m::{koy, K, kur};
+işlev kb(f: işlev(&tam32) -> tam32) -> tam32 { değişken n: tam32 = 42; ver f(&n); }
+işlev main() -> tam32 {
+    değişken d: Dizi<&tam32> = [];
+    değişken k: K<&tam32, tam32> = kur(1);
+    koy(kb, d);
+    d1480_ara::dis(kb, d);
+    k.top(kb);
+    ver *d[0] + *k.ilk();
+}
