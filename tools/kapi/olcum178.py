@@ -95,6 +95,48 @@ def karsilastir(dizin, once, sonra):
         raise ValueError("Kapı kaybı var, fark.tsv dosyasını inceleyin")
 
 
+def birlesimler(taban, ana_hat):
+    # İlk ebeveynde görülen değişim entegrasyona giren dosyaları verir.
+    # Ad değişikliğinin iki ucunu da seçici gibi ayrı yollar say.
+    secenekler = ["--first-parent"] if ana_hat else []
+    kayit = git(KOK, "log", *secenekler, "--merges", "-30", "--format=%H", taban, "--")
+    for ref in kayit.decode("ascii").splitlines():
+        veri = git(KOK, "log", "-1", "--format=", "--diff-merges=first-parent",
+                   "--no-renames", "--name-only", "-z", ref, "--")
+        yield ref, yollar(veri)
+
+
+def gecmis(dizin, taban, kurallar, yeni, ana_hat=False):
+    onek = "anahat_" if ana_hat else ""
+    ozet, ayrinti = [], []
+    for ref, dosyalar in birlesimler(taban, ana_hat):
+        once, eklenen = set(), set()
+        for yol in dosyalar:
+            _, a = eski(kurallar, list(tutan_desenler(kurallar, yol)))
+            b = sec(yeni, [yol])[0]
+            if b != TAM and a - b:
+                raise ValueError(f"{ref} {yol} seçiminde kayıp: {sorted(a - b)}")
+            once.update(a)
+            # Bir başka dosyanın tam takımı maskelemesi tekil kazanımı silmesin.
+            fark = b - a if a != TAM and b != TAM else set()
+            eklenen.update(fark)
+            ayrinti.append((ref, yol, liste(a), liste(b), liste(fark)))
+        if "test_tumu" in once:
+            once = TAM
+        sonra = sec(yeni, dosyalar)[0]
+        if sonra != TAM and once - sonra:
+            raise ValueError(f"{ref} birleşiminde seçim daraldı: {sorted(once - sonra)}")
+        net = sonra - once if sonra != TAM else set()
+        ozet.append((ref, len(dosyalar), liste(once), liste(sonra), liste(net), liste(eklenen)))
+    if len(ozet) != 30:
+        raise ValueError(f"30 birleştirme gerekli, yalnız {len(ozet)} bulundu")
+    yaz(dizin / f"{onek}birlesim.tsv", "commit adet eski yeni net tekil", ozet)
+    yaz(dizin / f"{onek}birlesim_yol.tsv", "commit yol eski yeni tekil", ayrinti)
+    print(f"{onek}{len(ozet)} birleştirme, {len(ayrinti)} yol kaydı, "
+          f"{sum(s[2] != s[3] for s in ozet)} değişen seçim, "
+          f"{sum(bool(s[5]) for s in ozet)} tekil kazanımlı birleştirme.")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--taban", required=True, help="Eski haritanın çift kaydı giderilmiş sürümü")
@@ -106,6 +148,8 @@ def main():
     yeni = kurallari_oku(harita_oku())
     sonra = {y: sec(yeni, [y])[0] for y in dosyalar}
     karsilastir(a.dizin, once, sonra)
+    gecmis(a.dizin, a.taban, kurallar, yeni)
+    gecmis(a.dizin, a.taban, kurallar, yeni, ana_hat=True)
 
 
 if __name__ == "__main__":
