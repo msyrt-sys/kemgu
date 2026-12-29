@@ -15,3 +15,11 @@ sağlamaları, sunucu her baytı denetledi. İlk iz okuyucusunda bir kayıt
 kayması ilk çağrıyı gizledi. Başlığın arkasına yazıp aynı adresten
 okuyunca ilk olay 78/4096 oldu. İkinci izde CNTVCT 11 255 632, bunun
 10 302 672'si bildirimden iade görülene kadar. Tık ve WFI sıfır.
+
+## 2. Bekleme ve onay
+
+00.25–00.27. Minshall ile bir tam kesit grubunun son kısa parçası
+öncekilerin ACK'sini beklemiyor. Önceki kısa kesit kısmen onaylanırsa
+ikinci kısa yazı hâlâ bekliyor. Sıra deliği, ölçekle sıfıra inen
+pencere ve önceden hazır onay 25 ms geriye itilmiyor. Beş TCP testi ve
+176'nın TCP deneyi geçti. Geçici kopyalarda dört bozma çıkışı 2, 3, 7, 9.

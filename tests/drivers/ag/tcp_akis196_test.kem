@@ -1,0 +1,41 @@
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_BAGLI, TCP_KAPAT_BEKLE, tcp_yeni, tcp_yaz, tcp_baslik, tcp_bas_yaz, tcp_cikar, tcp_al, tcp_oku };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+// Python: [(2**32-5+n)%2**32 for n in (4,6,7)] -> [4294967295,1,2].
+işlev kesit(s: &değişken TcpBag,b: Dizi<dtam8>,seq: tam64,ack: tam64,n: tam32,win: tam32,fl: tam32) {
+    değişken boy: tam32=tcp_bas_yaz(b,0,n,2,1,20,10,seq,ack,fl,win);
+    değişken v: TcpBaslik=tcp_baslik(b,0,boy,2,1);
+    tcp_al(s,&v,b,0,100);
+}
+işlev kisa196(b: Dizi<dtam8>) -> tam32 {
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,4294967291,bayt_sifir(16),bayt_sifir(16));
+    s.durum=TCP_BAGLI; s.nagle=doğru; s.mss=4; s.pencere=16;
+    eğer tcp_yaz(&değişken s,b,0,6)!=6 veya tcp_cikar(&değişken s,b,0,10)!=24 { ver 1; }
+    eğer tcp_cikar(&değişken s,b,0,11)!=22 veya s.sonraki!=1 { ver 2; }
+    eğer tcp_yaz(&değişken s,b,0,1)!=1 veya tcp_cikar(&değişken s,b,0,12)!=0 { ver 3; }
+    kesit(&değişken s,b,0,0,0,16,16);
+    eğer tcp_cikar(&değişken s,b,0,101)!=0 { ver 4; }
+    kesit(&değişken s,b,0,1,0,16,16);
+    eğer tcp_cikar(&değişken s,b,0,102)!=21 veya s.sonraki!=2 { ver 5; }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(128);
+    değişken r: tam32=kisa196(b);
+    eğer r!=0 { ver r; }
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,0,bayt_sifir(16),bayt_sifir(16));
+    s.durum=TCP_BAGLI; s.gecikmeli=doğru;
+    kesit(&değişken s,b,0,0,1,16,16);
+    eğer tcp_cikar(&değişken s,b,0,124)!=0 { ver 6; }
+    kesit(&değişken s,b,1,0,1,16,16);
+    kesit(&değişken s,b,2,0,1,16,16);
+    eğer tcp_cikar(&değişken s,b,0,124)!=20 veya s.beklenen!=3 { ver 7; }
+    // SACK kapalıyken de delik kapanır kapanmaz birikimli ACK gerekir.
+    kesit(&değişken s,b,4,0,2,16,16);
+    eğer tcp_cikar(&değişken s,b,0,124)!=20 veya s.beklenen!=3 { ver 8; }
+    kesit(&değişken s,b,3,0,1,16,16);
+    eğer tcp_cikar(&değişken s,b,0,124)!=20 veya s.beklenen!=6 { ver 9; }
+    kesit(&değişken s,b,6,0,1,16,16);
+    eğer tcp_cikar(&değişken s,b,0,125)!=20 { ver 10; }
+    ver 0;
+}
