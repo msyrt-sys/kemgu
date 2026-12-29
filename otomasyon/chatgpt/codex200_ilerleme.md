@@ -59,3 +59,11 @@ tam masaüstü ve ölçüm ELF'leri derlendi. Ölçüm programı da artık üret
 modülünü içe aktarıyor. 256 sınır durumu, 2 048 olay ve beş bozma yeniden
 geçti. Eski masaüstünü aynı koşullarda ölçmek için --taban seçeneği,
 sıfır, tavan ve her bozuk özet için ayrı ret sınamaları eklendi.
+
+## 5. Küçültmeler
+
+02.04. C200-001 ve C200-002 için build/kemgu ve build/codegen ile
+ARM64 IR ve clang -O2 dökümleri eşleşti. Dar indisin kaldırılabildiği
+örnekte 6 → 4 döngü komutu, tek okumalı örnekte 4 → 3 komut var.
+Genel volatile ve taşma davranışına dokunulmadı. Ön denetimde envanter
+ve kapı yüzey haritası bayat. İki tablo kapanışta araçlarıyla yenilenecek.
