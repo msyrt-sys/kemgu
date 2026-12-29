@@ -1,0 +1,7 @@
+tests/drivers/senaryo167/*	calistir_senaryo167
++tests/drivers/mk/167-senaryo.mk	calistir_senaryo167
++tests/qemu/dalga*.py	calistir_senaryo167
++tests/drivers/*/*.py	calistir_senaryo167
++tests/qemu/konak167.py	calistir_senaryo167
+docs/drivers/codex167*	calistir_senaryo167
+otomasyon/chatgpt/codex167*	calistir_senaryo167

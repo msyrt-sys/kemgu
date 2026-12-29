@@ -1,6 +1,5 @@
 """Yerel HTTPS üzerinden imzalı B imajı kurulumu ve disk kâhini."""
 
-import gorunum139
 import argparse
 from contextlib import ExitStack
 import socket
@@ -16,7 +15,9 @@ import tempfile
 import threading
 import zlib
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "qemu"))
 sys.path.insert(0,'tests/drivers/ag')
+import gorunum139
 from dalga41_kur_qemu import SISTEM, YEDEK, acilis_konsolu, bolumler, imaj, komut, ozet
 from dalga12_imaj import DATA, ESP, gpt
 from dalga12_kahin import boot, wait_for
