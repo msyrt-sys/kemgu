@@ -101,6 +101,19 @@ oluşturulduğu yerdeki bir değeri kullanabilen işlevdir.
 T022 verir. Bu kural metin ve yapı alanı için de geçerli. Diziyi yeniden
 bağlayamazsın ama `d[0] = 5` ile öğesini değiştirirsen dışarıdan da 5 okursun.
 
+Aşağıdaki kapanışta `ek` değerine yazmayı dene. Hatayı gidermek için
+gövdeye yalnız `ver ek + 1;` yaz. Bu değişiklikle çağrı 4 döndürür.
+
+<!-- ret T022 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken ek = 3;
+    değişken artır = || { ek = ek + 1; ver ek; };
+    yazdir_tam(artır());
+    ver 0;
+}
+```
+
 ## Bütün durumları ele al
 
 `eşleş` değere uyan dalı seçer. Kapalı bir `çeşit` için tüm seçenekler

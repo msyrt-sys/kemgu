@@ -268,7 +268,7 @@ yeniden tahmin edilir.
 6. H5: "KEMGU'ya ayrılmış bölüm" hangi diskte? Bugünkü kural KEMGU kodunun G6 iç diskine ve
    kullanıcının USB belleğine yazmasını yasaklar; bu madde ancak sahibi bir disk/bölüm
    ayırdığında açılır. O güne kadar H5'in yazılabilir alanı yalnız RAM diskidir.
-7. ~~H2.2 anahtar sözcük sayısı~~ Karar 29.12.2026'da kapandı.
+7. ~~Anahtar sözcük sayısı (H2.2)~~ Karar 29.12.2026'da kapandı.
    Kullanıcı 46 sözcüğü onayladı. Tarihî sayım açıklamalı beş satırı
    kaçırmıştı. Eski ve güncel listelerin ikisi de 46 sözcük içeriyor.
    [Sayımın yeniden üretimi](../docs/drivers/codex156_bulgular.md).

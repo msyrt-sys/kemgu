@@ -146,9 +146,20 @@ başvuru verebilirsin. Tersi geçerli olmaz.
 
 Bir çağrıda iki değiştirilebilir başvuru gerekiyorsa farklı yerler
 seç. Örneğin aynı yapının `k.a` ve `k.b` alanlarını verebilirsin.
-[Aynı yere iki kez](../dil/KEMGU_Dil_Tanimi_1.0.md#cift-basvuru)
-`&değişken k.a` yazarsan T054 alırsın. `&değişken k` ile
-`&değişken k.a` da çakışır.
+[Aynı alanı iki kez](../dil/KEMGU_Dil_Tanimi_1.0.md#cift-basvuru)
+verirsen T054 alırsın. `&değişken k` ile `&değişken k.a` da çakışır.
+Örnekte ikinci argümanı `&değişken k.b` yaparak hatayı gider.
+
+<!-- ret T054 -->
+```kemgu
+yapı K { a: tam32; b: tam32; }
+işlev yaz(x: &değişken tam32, y: &değişken tam32) {}
+işlev main() -> tam32 {
+    değişken k = K { a: 1, b: 2 };
+    yaz(&değişken k.a, &değişken k.a);
+    ver 0;
+}
+```
 
 <!-- örnek sayaç -->
 <!-- kos cikis=0 -->
