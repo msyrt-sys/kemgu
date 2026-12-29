@@ -51,3 +51,4 @@ include tests/drivers/mk/159-ilkgun.mk
 include tests/drivers/mk/161-kanit.mk
 include tests/drivers/mk/162-gercek.mk
 include tests/drivers/mk/160-duzenleyici.mk
+include tests/drivers/mk/158-sabotaj.mk

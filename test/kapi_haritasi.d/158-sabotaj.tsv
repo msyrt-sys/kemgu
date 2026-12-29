@@ -1,0 +1,12 @@
+tools/sabotaj/*	calistir_sabotaj158
+tests/sabotaj158/*	calistir_sabotaj158
+docs/drivers/codex158*	calistir_sabotaj158
+otomasyon/chatgpt/codex158*	calistir_sabotaj158
+tools/codex/*sabotaj*.py	calistir_sabotaj158
+tests/drivers/dalga2?_sabotaj.py	calistir_sabotaj158
++tests/qemu/*sabotaj*.py	calistir_sabotaj158
++tests/drivers/*sabotaj*.py	calistir_sabotaj158
+tests/drivers/fs/dalga49_kesinti.py	calistir_sabotaj158
++tests/drivers/gunluk127/onarim.py	calistir_sabotaj158
++tests/drivers/mk/158-sabotaj.mk	calistir_sabotaj158
+tools/codex/dalga4_kapi.py	calistir_sabotaj158

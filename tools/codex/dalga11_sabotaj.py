@@ -17,7 +17,18 @@ for name,path,old,new,mode,n in cases:
    env=os.environ|{'ISTISNA_DERLEYICILER':'build/kemgu','ISTISNA_KIPLER':mode,'ISTISNA_TEKRAR':'1'}
    r=subprocess.run(['bash','test/bm_x86_istisna_harness.sh'],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=40)
    (w/f'{name}-{i+1}.log').write_bytes(r.stdout)
-   assert r.returncode==1 and b'AssertionError' in r.stdout,(name,r.returncode,r.stdout)
+   satirlar=r.stdout.splitlines()
+   if satirlar and satirlar[-1].startswith('Tanı dizini: '.encode()):
+    satirlar.pop()
+   son=satirlar[-1] if satirlar else b''
+   if name=='ekran':
+    kanit=b'assert not diff,(diff,first)' in r.stdout and son.startswith(b"AssertionError: (786432, (0, 0, ")
+   else:
+    # IST yokken çift hata konuğu kapatır. OOB döngüsünde konuk canlı kalır.
+    beklenen=b'0' if name=='ist' else b'None'
+    kanit=(son.startswith(b'bekle.BeklemeAsimi: istisna seri iletisi: ') and
+           son.endswith(b"rc="+beklenen+b", son durum=b'K11_BOOT\\n'"))
+   assert r.returncode==1 and kanit,(name,r.returncode,r.stdout)
    assert b'--llvm' not in r.stdout and '🔴'.encode() not in r.stdout,'derleme hatası sabotaj sayılmaz'
    red+=1
   results.append({'sabotaj':name,'acilis':n,'kirmizi':red});print(results[-1],flush=True)

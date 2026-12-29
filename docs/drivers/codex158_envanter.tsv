@@ -1,0 +1,791 @@
+sınama	satır	hedef	bölüm	kalıp	yeni	adet	kapı	takım	sayıyor	çözülemedi
+Makefile	2413	build/kem_os_comb.kem	desen	^i[^ ]*lev main\\(\\)	kz_os_giris	1	calistir_arm_zaman_orani	tam	evet	-
+test/ag_kosum_harness.sh	68	test/ag/istemci.kem	-	\"127.0.0.1\", 58421	f'\"127.0.0.1\", {int(sys.argv[1])}'	1	calistir_ag_kosum	tam	evet	Bağlantı noktası çalışma anında seçiliyor
+test/ag_kosum_harness.sh	68	test/ag/istemci_modul.kem	-	\"127.0.0.1\", 58421	f'\"127.0.0.1\", {int(sys.argv[1])}'	1	calistir_ag_kosum	tam	evet	Bağlantı noktası çalışma anında seçiliyor
+test/artimli_harness.sh	52	test/artimli/alt.kem	-	ver 40;	ver 41;	1	calistir_artimli	tam	hayır	-
+test/artimli_harness.sh	54	test/artimli/alt.kem	-	ALT_EK: tam32 = 1;	ALT_EK: tam32 = 2;	1	calistir_artimli	tam	hayır	-
+test/artimli_harness.sh	56	test/artimli/jen.kem	-	ver x + x;	ver x + x + 1;	1	calistir_artimli	tam	hayır	-
+test/artimli_harness.sh	58	test/artimli/orta.kem	-	jen_ikile(0); }	jen_ikile(0) + 1; }	1	calistir_artimli	tam	hayır	-
+test/bm_x86_guc_harness.sh	25	test/ornekler/kem_os_x86_guc.kem	-	guc_yeniden_asama(1);	guc_yeniden_asama(2);	1	calistir_bm_x86_guc	tam	hayır	-
+test/bm_x86_uefi_harness.sh	59	test/ornekler/kem_os_x86_blok_ortak.kem	-	değişken k: tam32 = bd_pci_yetenek(bdf,5);	değişken k: tam32 = 0;	1	calistir_bm_x86_uefi	tam	evet	-
+test/bm_x86_uefi_harness.sh	71	runtime/kem_tahliye.kem	-	küresel değişken kem_tah_esik_taban: tam64 = 524288;	ayar.replace('524288', str(int(sys.argv[2])))	1	calistir_bm_x86_uefi	tam	evet	Tahliye eşiği çağıranın seçtiği sayıya bağlı
+test/bm_x86_uefi_harness.sh	83	runtime/mimari/x86_64/kem_kilit_hw.kem	-	sabit KEMGU_KILIT_DENETIM: mantıksal = yanlış;	sabit KEMGU_KILIT_DENETIM: mantıksal = doğru;	1	calistir_bm_x86_uefi	tam	evet	-
+test/buyume124/aile.py	82	?	aday	ic = kaliplar[i % len(kaliplar)].replace(\"#\", str(i)).replace(\"@\", ic)	?	?	?	?	?	Boyuta göre büyüyen iç içe program üretimi
+test/buyume124/aile.py	104	?	aday	govde = \"\".join(kalip.replace(\"#\", str(i)).replace(\"@\", \"x = 2;\") + \"\\n\" for i in range(n))	?	?	?	?	?	Boyuta göre büyüyen iç içe program üretimi
+test/buyume124/aile.py	117	?	aday	satir = TANIM[ad].replace(\"#\", str(i))	?	?	?	?	?	Boyuta göre büyüyen iç içe program üretimi
+test/buyume124/aile.py	124	?	aday	satir = satir.replace(\"ver 1;\", f\"ver f{once}();\")	?	?	?	?	?	Boyuta göre büyüyen iç içe program üretimi
+test/buyume124/aile.py	126	?	aday	satir = satir.replace(\"tam32\", (\"R\" if ad == \"çeşit\" else \"S\") + once)	?	?	?	?	?	Boyuta göre büyüyen iç içe program üretimi
+test/buyume124/aile.py	128	?	aday	satir = satir.replace(\"= 1\", \"= A\" + once)	?	?	?	?	?	Boyuta göre büyüyen iç içe program üretimi
+test/buyume124/aile.py	134	?	aday	\"\".join(kalip.replace(\"#\", str(i)) + \"\\n\" for i in range(n)))	?	?	?	?	?	Boyuta göre büyüyen iç içe program üretimi
+test/buyume124/aile.py	181	?	aday	govde += \"\".join(satir.replace(\"#\", str(i)) + \"\\n\" for i in range(n))	?	?	?	?	?	Boyuta göre büyüyen iç içe program üretimi
+test/cekirdek_onbellek_harness.sh	48	test/ornekler/kem_os_x86_ekran.kem	desen	f.yukseklik \\+ 4;	f.yukseklik + 5;	1	calistir_cekirdek_onbellek	tam	hayır	-
+test/e4k_harness.sh	17	test/e4k/yerel_buyume.kem	üretilen	define i32 @main(	define i32 @kem_main(	1	calistir_e4k_bellek	tam	hayır	Geçici LLVM çıktısındaki giriş işlevi
+test/e4k_harness.sh	49	test/e4k/cagri_sonucu.kem	üretilen	define i32 @main(	define i32 @kem_main(	1	calistir_e4k_bellek	tam	hayır	Geçici LLVM çıktısındaki giriş işlevi
+test/hedef131/bozma.py	51	ARM IR	üretilen	define ptr @kdl_metin_baytlari_r(	define weak ptr @kdl_metin_baytlari_r(	1	hedef131-kanit	tam	hayır	LLVM imzası geçici IR içinde aranıyor
+test/hedef131/bozma.py	51	ARM IR	üretilen	define ptr @kdl_metin_baytlari_r(	define internal ptr @kdl_metin_baytlari_r(	1	hedef131-kanit	tam	hayır	LLVM imzası geçici IR içinde aranıyor
+test/hedef131/bozma.py	51	ARM IR	üretilen	define ptr @kdl_metin_baytlari_r(	define i32 @kdl_metin_baytlari_r(	1	hedef131-kanit	tam	hayır	LLVM imzası geçici IR içinde aranıyor
+test/hedef131/bozma.py	53	ARM IR	üretilen	call ptr @kdl_metin_baytlari_r(ptr 	call ptr @kdl_metin_baytlari_r(i64 	1	hedef131-kanit	tam	hayır	LLVM imzası geçici IR içinde aranıyor
+test/hedef131/bozma.py	55	ARM IR	üretilen	declare ptr @kdl_metin_baytlari_r(ptr, ptr)	declare ptr @kdl_metin_baytlari_r(ptr)	1	hedef131-kanit	tam	hayır	LLVM imzası geçici IR içinde aranıyor
+test/hedef131/bozma.py	62	Makefile	_kem_os_x86_derle	build/bm_x86_yazdir.o		1	hedef131-kanit	tam	hayır	-
+test/hedef131/bozma.py	67	Makefile	_kem_os_x86_derle	 > build/kem_os_x86_comb.kem	f' {ek} > build/kem_os_x86_comb.kem'	1	hedef131-kanit	tam	hayır	Ek kaynak geçici dizinde oluşturuluyor
+test/hedef131/bozma.py	74	ELF IR	üretilen	define i32 @kdl_dizi_boyut(	define i32 @yok(	1	hedef131-kanit	tam	hayır	LLVM imzası geçici IR içinde aranıyor
+test/kesirli132/bozma.py	9	runtime/kem_kesirli.kem	-	hane==0 { ver isaret;	hane==0 { ver 0;	1	elle	dışarıda	evet	-
+test/kesirli132/bozma.py	10	runtime/kem_kesirli.kem	-	ks_mutlak(bit)>=KS_SON	ks_mutlak(bit)>KS_SON	1	elle	dışarıda	evet	-
+test/kesirli132/bozma.py	11	runtime/kem_kesirli.kem	-	(m&1)!=0	(m&1)==0	1	elle	dışarıda	evet	-
+test/kesirli132/bozma.py	12	runtime/kem_kesirli.kem	-	atik = doğru;	atik = yanlış;	1	elle	dışarıda	evet	-
+test/kesirli132/bozma.py	13	runtime/kem_kesirli.kem	-	eksi = c==45;	eksi = c==43;	1	elle	dışarıda	evet	-
+test/kesirli132/bozma.py	14	runtime/kem_kesirli.kem	-	ks_bayt(q)==95	ks_bayt(q)==94	1	elle	dışarıda	evet	-
+test/kesirli132/bozma.py	15	runtime/kem_kesirli.kem	-	e < -4 veya	e < -3 veya	1	elle	dışarıda	evet	-
+test/kesirli132/bozma.py	16	runtime/kem_kesirli.kem	-	adet==17 veya	adet>=15 veya	1	elle	dışarıda	evet	-
+test/kesirli132/bozma.py	17	runtime/kem_kesirli.kem	-	eğer ilk==6 {	eğer ilk==5 {	1	elle	dışarıda	evet	-
+test/kucuk142/olcum.py	49	?	aday	return g.replace(\"entry:\\n\", f\"entry:\\n  call void @say142(i32 {i}, i32 {v})\\n\", 1)	?	?	?	?	?	Sayaçlar geçici LLVM işlevlerine ekleniyor
+test/kucuk142/olcum.py	110	?	aday	p = yaz(d / \"sayac.kem\", kaynak.replace(yer, ek + yer))	?	?	?	?	?	Sayaçlar geçici LLVM işlevlerine ekleniyor
+test/kucuk142/sinama.py	107	test/kucuk142/olcum.py	hazırlanmış	b: 1	b: \"a\"	3	calistir_kucuk142	tam	hayır	-
+test/kucuk142/sinama.py	108	test/kucuk142/olcum.py	hazırlanmış	f::<A0>(A0	f::<A0>(A1	1	calistir_kucuk142	tam	hayır	-
+test/kucuk142/sinama.py	111	test/kucuk142/olcum.py	hazırlanmış	değişken s =	değişken x: metin = \"dış\"; değişken s: tam32 =	1	calistir_kucuk142	tam	hayır	-
+test/kucuk142/sinama.py	112	test/kucuk142/olcum.py	hazırlanmış	ver 0;	ver s;	1	calistir_kucuk142	tam	hayır	-
+test/kullanici_onbellek_test.py	63	test/kullanici/merhaba.kem	-	ver 124;	ver ara_deger();	1	calistir_kullanici_onbellek147	tam	evet	-
+test/kullanici_onbellek_test.py	72	test/kullanici/merhaba.kem	-	ver 124;	ver 122;	1	calistir_kullanici_onbellek147	tam	evet	-
+test/modulhiz130/kapi.py	47	?	aday	p[f\"m{i}\"] = p[f\"m{i}\"].replace(f\"ver {i};\", f\"ver m{i-1}::f{i-1}();\")	?	?	?	?	?	Ölçüm anında üretilen modül grafiği
+test/modulhiz130/kapi.py	95	?	aday	p[\"m0\"] = p[\"m0\"].replace(\"ver 0\", \"ver doğru\")	?	?	?	?	?	Ölçüm anında üretilen modül grafiği
+test/tani136/sabotaj.py	18	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	Donus bitmedi. Sonuna nokta koyun.	1	elle	dışarıda	evet	-
+test/tani136/sabotaj.py	19	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	Dönüş çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok çok uzun. Kısaltın.	1	elle	dışarıda	evet	-
+test/tani136/sabotaj.py	20	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	Dönüş deyimi bitmedi.	1	elle	dışarıda	evet	-
+test/tani136/sabotaj.py	21	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	Dönüş deyimi bitmedi. Sonuna ';' koyun. Düzeltin.	1	elle	dışarıda	evet	-
+test/tani136/sabotaj.py	22	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	Dönüş için frame yok. Kapsamı denetleyin.	1	elle	dışarıda	evet	-
+test/tani136/sabotaj.py	23	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	KARMA gösterim geçersiz. Tipi denetleyin.	1	elle	dışarıda	evet	-
+test/tani136/sabotaj.py	24	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	Referans geçersiz. Başvuruyu düzeltin.	1	elle	dışarıda	evet	-
+test/tani136/sabotaj.py	25	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	Lambda eksik. Kapanış ekleyin.	1	elle	dışarıda	evet	-
+test/tani136/sabotaj.py	26	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	İşlem tuketilmedi. Değeri kullanın.	1	elle	dışarıda	evet	-
+test/tani136/sabotaj.py	27	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	Dönüşte \\n var. İşareti silin.	1	elle	dışarıda	evet	-
+test/tani136/sabotaj.py	28	selfhost/codegen.kem	-	Dönüş deyimi bitmedi. Sonuna ';' koyun.	Yerel değişken bildirimi bitmedi. Sonuna ';' koyun.	1	elle	dışarıda	evet	-
+test/yigin_geri_harness.sh	65	test/cg_korpus/cg_kosul_yigin.kem	-	= 1_000_000;	= 5_000_000;	1	calistir_yigin_geri	tam	evet	-
+test/yukleyici138/sinama.py	29	selfhost/codegen.kem	-	    bag_cakismalari(p);	    eğer p.alt_modul == 0 {\n        yazdir_hata(metin_birlestir(\"K138 \", tam64_str(dizi_kapasite(p.arsiv.imza) olarak tam64)));\n    }\n    bag_cakismalari(p);	1	calistir_yukleyici138	tam	evet	-
+test/yukleyici138/sinama.py	92	m0.kem	üretilen	ver 0	ver doğru	1	calistir_yukleyici138	tam	hayır	Çalışma anında üretilen yükleyici grafiği
+tests/belge/bozma150.py	14	belgeler/dil/gramer.md	-	\"==\" | \"!=\"	\"!=\"	1	elle→calistir_gramer150	dışarıda	evet	-
+tests/belge/bozma150.py	15	belgeler/dil/gramer.md	-	\"değil\"	\"olumsuz\"	1	elle→calistir_gramer150	dışarıda	evet	-
+tests/belge/bozma150.py	16	belgeler/dil/gramer.md	-	\"olarak\" tip	\"olarak\" ad	1	elle→calistir_gramer150	dışarıda	evet	-
+tests/belge/bozma150.py	17	belgeler/dil/gramer.md	-	\"<<\" | \">>\"	\"<<\"	1	elle→calistir_gramer150	dışarıda	evet	-
+tests/belge/bozma150.py	18	belgeler/dil/gramer.md	-	\"+\" | \"-\" ) çarpım	\"+\" ) çarpım	1	elle→calistir_gramer150	dışarıda	evet	-
+tests/belge/bozma150.py	19	belgeler/dil/gramer.md	-	[ \",\" ] \">\"	\">\"	1	elle→calistir_gramer150	dışarıda	evet	-
+tests/belge/bozma150.py	20	belgeler/dil/gramer.md	-	\"eğer\" koşul blok	\"eğer\" koşul blok \";\"	1	elle→calistir_gramer150	dışarıda	evet	-
+tests/belge/bozma150.py	21	belgeler/dil/gramer.md	-	parametre { \",\" parametre }	parametre { \",\" parametre } [ \",\" ]	1	elle→calistir_gramer150	dışarıda	evet	-
+tests/belge/bozma150.py	22	tools/belge/tani150.py	-	if t[1] == \">>\":	if t[1] == \"<<\":	1	elle→calistir_gramer150	dışarıda	evet	-
+tests/belge/bozma150.py	23	tools/belge/tani150.py	-	d.ad == \"opak\"	d.ad == \"opak_değil\"	1	elle→calistir_gramer150	dışarıda	evet	-
+tests/belge/bozma150.py	24	tools/belge/tani150.py	-	self.kural[\"ifade\"](i, False)	self.kural[\"ifade\"](i, True)	1	elle→calistir_gramer150	dışarıda	evet	-
+tests/belge/bozma150.py	25	tools/belge/tani150.py	-	bitis + int(self.dizi[bitis][1] == \",\")	bitis	1	elle→calistir_gramer150	dışarıda	evet	-
+tests/belge/bozma150.py	26	tools/belge/tani150.py	-	if ad == \"asm\":	if ad == \"yok\":	1	elle→calistir_gramer150	dışarıda	evet	-
+tests/belge/bozma150.py	27	tools/belge/tani150.py	-	return bitti == son	return bitti <= son	1	elle→calistir_gramer150	dışarıda	evet	-
+tests/belge/dil_test.py	54	belgeler/dil/gramer.md	-	\"işlev\"	\"işlevsiz\"	2	calistir_dil_tanimi	tam	hayır	-
+tests/belge/dil_test.py	54	belgeler/dil/gramer.md	-	dosya =	yitik =	1	calistir_dil_tanimi	tam	hayır	-
+tests/belge/dil_test.py	60	belgeler/dil/gramer.md	-	\"*\" | \"/\" | \"%\"	\"*\" | \"/\" | \"+\"	1	calistir_dil_tanimi	tam	hayır	-
+tests/belge/dil_test.py	67	selfhost/codegen.kem	-	yerlesik_ekle(p, \"yazdir\", 	yerlesik_ekle(p, \"yazdir_yeni\", 	1	calistir_dil_tanimi	tam	hayır	-
+tests/belge/kullanici_test.py	31	test/kullanici/masaustu.kem	-	[1044,	[1045,	1	belge92	dışarıda	hayır	-
+tests/belge97/sabotaj.py	49	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	`yaz not.txt ilk`		1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	51	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	| `echo` | echo &lt;metin&gt; satırı yazar. |		1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	53	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	ls --renk [yol]	ls --yok [yol]	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	62	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 41 | ac |	| 42 | ac |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	63	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 41 | ac |	| 41 | yaz |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	64	belgeler/KEMGU_OS_Syscall_ABI.md	-	| Yol, kip | Dosya tanımlayıcısı |	| kip, Yol | Dosya tanımlayıcısı |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	65	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 40 | abi_surumu | 0 | | 2 |	| 40 | abi_surumu | 0 | | 3 |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	66	belgeler/KEMGU_OS_Syscall_ABI.md	-	| -3 | ESRCH |	| -4 | ESRCH |	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	75	test/ornekler/kem_os_vfs_ortak.kem	KX_SIS_KAPAT	ver kv_abi_dosya(b,num,a,0,0);	ver 5;	1	belge97	dışarıda	evet	-
+tests/belge97/sabotaj.py	78	belgeler/Surum_Notlari_1.0.md	-	`make calistir_kilavuz`		1	belge97	dışarıda	evet	-
+tests/birim96/duzenle.py	93	?	aday	islem = durum.degistir(adim, rng)	?	?	?	?	?	Rastgele modül düzenleme işlemi
+tests/birim96/eslik.py	27	tests/birim96/eslik.py	temel	alan: 1	alan: 2	1	calistir_birim96	tam	evet	-
+tests/birim96/eslik.py	27	tests/birim96/eslik.py	temel	kur(n: tam32	kur(n: tam64	1	calistir_birim96	tam	evet	-
+tests/birim96/eslik.py	28	tests/birim96/eslik.py	temel	= 5	= 6	1	calistir_birim96	tam	evet	-
+tests/birim96/eslik.py	28	tests/birim96/eslik.py	temel	alan: tam32	alan: tam64	1	calistir_birim96	tam	evet	-
+tests/birim96/sabotaj.py	49	m.kemi	üretilen	ALAN\tVeri\ta\t1\ttam32\n		1	calistir_birim96	tam	evet	Derleme anında üretilen modül arayüzü
+tests/birim96/sabotaj.py	50	m.kemi	üretilen	ALAN\tVeri\ta\t1\ttam32\n	ALAN\tVeri\ta\t1\ttam64\n	1	calistir_birim96	tam	evet	Derleme anında üretilen modül arayüzü
+tests/birim96/sabotaj.py	65	tools/kemgu_artimli.py	-	guncel = f.read().split() == [girdi, dosya_karmasi(o)]	guncel = True	1	calistir_birim96	tam	evet	-
+tests/birim96/uret.py	33	?	aday	kod = kod.replace(self.once, self.sonra)	?	?	?	?	?	Üretilen birim örneği ve seçilen işlem
+tests/birim96/uret.py	179	?	aday	kod = kod.replace(\"genel işlev\", f\"genel {kip} işlev\")	?	?	?	?	?	Üretilen birim örneği ve seçilen işlem
+tests/birim96/uret.py	198	?	aday	ekle(\"diger\", kod.replace(\"a: n\", \"a: n + 1\"))	?	?	?	?	?	Üretilen birim örneği ve seçilen işlem
+tests/drivers/ag/dalga36_ssh_qemu.py	64	runtime/kullanici/x86_64/kem_ssh_ulasim.kem	-	ssh_dize_ekle(h,acik); ssh_dize_ekle(h,q);	ssh_dize_ekle(h,q); ssh_dize_ekle(h,acik);	1	calistir_dalga36_ssh	geniş	evet	-
+tests/drivers/ag/dalga37_arm_olcum_qemu.py	39	tests/drivers/ag/dalga37_arm_olcum_konuk.kem.in	-	@KULLANICI@	KULLANICI	1	calistir_dalga37_sftp_olcum	geniş	hayır	Konuk şablonu çalışma anında dolduruluyor
+tests/drivers/ag/dalga37_arm_olcum_qemu.py	39	tests/drivers/ag/dalga37_arm_olcum_konuk.kem.in	-	@PAROLA@	PAROLA	1	calistir_dalga37_sftp_olcum	geniş	hayır	Konuk şablonu çalışma anında dolduruluyor
+tests/drivers/ag/dalga37_arm_olcum_qemu.py	39	tests/drivers/ag/dalga37_arm_olcum_konuk.kem.in	-	@PIN@	parmak	1	calistir_dalga37_sftp_olcum	geniş	hayır	Konuk şablonu çalışma anında dolduruluyor
+tests/drivers/ag/dalga37_arm_olcum_qemu.py	39	tests/drivers/ag/dalga37_arm_olcum_konuk.kem.in	-	@PORT@	s.getsockname()[1]	1	calistir_dalga37_sftp_olcum	geniş	hayır	Konuk şablonu çalışma anında dolduruluyor
+tests/drivers/ag/dalga37_arm_pty_qemu.py	23	runtime/kullanici/x86_64/kem_ssh_kanal.kem	-	ssh_dort(v,sut olarak tam32);	ssh_dort(v,(sut+1) olarak tam32);	1	calistir_dalga37_ssh_arm	tam	evet	-
+tests/drivers/ag/dalga37_arm_qemu.py	72	runtime/kullanici/x86_64/kem_ssh_ulasim.kem	-	eğer y.konum==dizi_boyut(gercek_imza) { gecerli=p256_dogrula(	o[0]=o[0]^sabitsüre_olustur(1 olarak dtam8);\n        eğer y.konum==dizi_boyut(gercek_imza) { gecerli=p256_dogrula(	1	calistir_dalga37_ssh_arm	tam	evet	-
+tests/drivers/ag/dalga37_arm_qemu.py	75	runtime/kullanici/x86_64/kem_ssh_ulasim.kem	-	ssh_metin(\"ssh-userauth\")	ssh_metin(\"ssh-uyumsuz\")	1	calistir_dalga37_ssh_arm	tam	evet	-
+tests/drivers/ag/dalga37_kanal_qemu.py	122	runtime/kullanici/x86_64/kem_ssh_kanal.kem	-	SSH_CANLI_TIK: tam64=1000;	SSH_CANLI_TIK: tam64=50;	1	calistir_dalga37_kanal	geniş	evet	-
+tests/drivers/ag/dalga37_openssh_qemu.py	144	test/kullanici/ssh_terminal.kem.in	-	(x olarak tam32)&255	((x olarak tam32)&255)^1	1	calistir_dalga37_terminal	tam	evet	-
+tests/drivers/ag/dalga37_openssh_qemu.py	159	test/kullanici/masaustu.kem	-	eğer t.pid>0 { sis_terminal_boyutu_bildir(t.pid,sutun olarak tam64,satir olarak tam64); }	eğer yanlış { sis_terminal_boyutu_bildir(t.pid,sutun olarak tam64,satir olarak tam64); }	1	calistir_dalga37_terminal	tam	evet	-
+tests/drivers/ag/dalga37_p256_qemu.py	27	runtime/kullanici/x86_64/kem_ssh_ulasim.kem	-	eğer y.konum==dizi_boyut(gercek_imza) { gecerli=p256_dogrula(	o[0]=o[0]^sabitsüre_olustur(1 olarak dtam8);\n        eğer y.konum==dizi_boyut(gercek_imza) { gecerli=p256_dogrula(	1	calistir_dalga37_p256	geniş	evet	-
+tests/drivers/ag/dalga37_p256_vektor.py	64	drivers/kripto/p256.kem	-	p256_nokta_sec(r,d,toplam,bit);	p256_nokta_sec(r,d,toplam,bit^p256_ct(1));	1	calistir_dalga37_p256_vektor	tam	evet	-
+tests/drivers/ag/dalga37_sftp_qemu.py	116	runtime/kullanici/x86_64/kem_ssh_sftp.kem	-	ssh_dize_ekle(b,ssh_kopya(s.tampon,a olarak tam32));	değişken veri: Dizi<dtam8> =ssh_kopya(s.tampon,a olarak tam32);\n        veri[0]=veri[0]^(1 olarak dtam8);\n        ssh_dize_ekle(b,veri);	1	calistir_dalga37_sftp	geniş	evet	-
+tests/drivers/ag/dalga37_sftp_qemu.py	140	test/kullanici/ssh.kem	-	r=ssh_sftp_aktar(&değişken s,al,sis_argv(argv,i+2),sis_argv(argv,i+3));	ssh_olcum_baslat(); r=ssh_sftp_aktar(&değişken s,al,sis_argv(argv,i+2),sis_argv(argv,i+3)); ssh_olcum_goster();	1	calistir_dalga37_sftp	geniş	evet	-
+tests/drivers/ag/dalga37_sil_qemu.py	95	runtime/kullanici/x86_64/kem_ssh_ulasim.kem	-	işlev ssh_kapat(s: &değişken SshOturum) {\n    ssh_sifre_sil(&değişken s.giden);	işlev ssh_kapat(s: &değişken SshOturum) {	1	calistir_dalga37_sil	geniş	evet	-
+tests/drivers/ag/dalga37_spark_qemu.py	28	test/kullanici/ssh-anahtar.kem	-	    eğer değil ssh_dosya_yeni(p,pub,	    acik[0]=acik[0]^(1 olarak dtam8);\n    eğer değil ssh_dosya_yeni(p,pub,	1	calistir_dalga37_spark	geniş	evet	-
+tests/drivers/ag/dalga37_ssh_qemu.py	76	runtime/kullanici/x86_64/kem_ssh_ulasim.kem	-	SSH_YENILE_PAKET: tam64=1048576;	SSH_YENILE_PAKET: tam64=0;	1	calistir_dalga37_sifre	geniş	evet	-
+tests/drivers/ag/dalga37_tani_qemu.py	61	test/kullanici/ssh.kem	-	eğer kag_esit(e,SSH_HATA_SURUM) { ver 5; }	eğer kag_esit(e,SSH_HATA_SURUM) { ver 1; }	1	calistir_dalga37_tani	geniş	evet	-
+tests/drivers/ag/dalga37_yeniden_qemu.py	57	runtime/kullanici/x86_64/kem_ssh_kimlik.kem	-	işlev ssh_tohum_oku(yol: metin,p: tam64) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {	işlev ssh_tohum_oku(yol: metin,p: tam64) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {\n    ssh_tani(\"KÂHİN ANAHTAR OKUNDU\"); sis_bayt_yaz(2,10);	1	calistir_dalga37_yeniden	geniş	evet	-
+tests/drivers/ag/dalga37_yeniden_qemu.py	61	runtime/kullanici/x86_64/kem_ssh_kimlik.kem	-	eğer dizi_boyut(bellek.tohum)==0 {	eğer doğru { ssh_gizli_sifirla(bellek.tohum);	1	calistir_dalga37_yeniden	geniş	evet	-
+tests/drivers/ag/dalga37_yeniden_qemu.py	69	test/kullanici/ssh.kem	-	eğer ssh_kopma(e) {	eğer yanlış {	1	calistir_dalga37_yeniden	geniş	evet	-
+tests/drivers/ag/dalga37_yon_qemu.py	83	runtime/kullanici/x86_64/kem_ssh_yon.kem	-	ssh_kanal_dogrudan(y.ad,y.port olarak tam32,kaynak olarak tam32)	ssh_kanal_dogrudan(y.ad,(y.port+1) olarak tam32,kaynak olarak tam32)	1	calistir_dalga37_yon	geniş	evet	-
+tests/drivers/ag/dalga39_arm_https_qemu.py	49	build/kem_os_comb.kem	-	iken yon<=5 {	iken yon<=4 {	1	dalga39-arm-https-qemu	geniş	evet	-
+tests/drivers/ag/dalga39_arm_https_qemu.py	55	build/kem_os_comb.kem	-	ktls_depolu_kapat(&değişken s,bilet);	ktls_kapat(&değişken s);	1	dalga39-arm-https-qemu	geniş	evet	-
+tests/drivers/ag/dalga39_https_olcum.py	78	drivers/ag/tls_istemci.kem	-	genel yapı KtlsTasiyici {	genel yapı KtlsTasiyici {\n    genel sayac: işlev() -> tam64;	1	dalga39-https-olcum	geniş	evet	-
+tests/drivers/ag/dalga39_https_olcum.py	81	drivers/ag/tls_istemci.kem	-	ktls_ham_koy(s.temiz_adres+(i olarak tam64),r.bayt[i] olarak tam32);	değişken v: tam32=r.bayt[i] olarak tam32;\n                eğer i==8192 { v=v^1; }\n                ktls_ham_koy(s.temiz_adres+(i olarak tam64),v);	1	dalga39-https-olcum	geniş	evet	-
+tests/drivers/ag/dalga39_https_olcum.py	85	drivers/ag/tls_istemci.kem	-	değişken boy: tam64=oku(s.fd,s.adres+i,k);	değişken ilk: tam64=tls_olcum_sayac(s);\n        değişken boy: tam64=oku(s.fd,s.adres+i,k);\n        tls_olcum_ekle(0,ilk,tls_olcum_sayac(s));	1	dalga39-https-olcum	geniş	evet	-
+tests/drivers/ag/dalga39_https_olcum.py	89	drivers/ag/tls_istemci.kem	-	eşleş tls_kayit_ac(&değişken s.gelen,h,b) {	değişken ilk: tam64=tls_olcum_sayac(s);\n            değişken cozum: sonuç<TlsKayit,metin> = tls_kayit_ac(&değişken s.gelen,h,b);\n            tls_olcum_ekle(1,ilk,tls_olcum_sayac(s));\n            eşleş cozum {	1	dalga39-https-olcum	geniş	evet	-
+tests/drivers/ag/dalga39_https_olcum.py	94	drivers/ag/tls_istemci.kem	-	ver tamam(ktls_kopya(s.adres,n));	değişken ilk: tam64=tls_olcum_sayac(s);\n    değişken kopya: Dizi<dtam8> = ktls_kopya(s.adres,n);\n    tls_olcum_ekle(2,ilk,tls_olcum_sayac(s));\n    ver tamam(kopya);	1	dalga39-https-olcum	geniş	evet	-
+tests/drivers/ag/dalga39_https_olcum.py	98	drivers/ag/tls_istemci.kem	-	s.uygulama_boy=n;	tls_olcum_ekle(2,ilk,tls_olcum_sayac(s));\n            s.uygulama_boy=n;	1	dalga39-https-olcum	geniş	evet	-
+tests/drivers/ag/dalga39_https_olcum.py	99	drivers/ag/tls_istemci.kem	-	değişken n: tam32=dizi_boyut(r.bayt);	değişken ilk: tam64=tls_olcum_sayac(s);\n            değişken n: tam32=dizi_boyut(r.bayt);	1	dalga39-https-olcum	geniş	evet	-
+tests/drivers/ag/dalga39_https_olcum.py	153	runtime/kullanici/x86_64/kem_tls.kem	-	drivers::ag::tls_istemci	build::<geçici>::tls_olcum	1	dalga39-https-olcum	geniş	evet	Modül yolu geçici dizine bağlı
+tests/drivers/ag/dalga39_https_olcum.py	154	runtime/kullanici/x86_64/kem_tls.kem	-	KtlsTasiyici {	KtlsTasiyici {sayac:tls_olcum_x86_sayac,	1	dalga39-https-olcum	geniş	evet	-
+tests/drivers/ag/dalga39_https_olcum.py	160	test/kullanici/indir.kem	-	drivers::ag::tls_istemci	build::<geçici>::tls_olcum	1	dalga39-https-olcum	geniş	evet	Modül yolu geçici dizine bağlı
+tests/drivers/ag/dalga39_https_olcum.py	161	test/kullanici/indir.kem	-	değişken n: tam64=kh_indir_kip	tls_olcum_baslat(tls_olcum_x86_sayac());\n        değişken n: tam64=kh_indir_kip	1	dalga39-https-olcum	geniş	evet	-
+tests/drivers/ag/dalga39_https_olcum.py	163	test/kullanici/indir.kem	-	kag_satir(metin_birlestir(\"indir tamam \"	kag_satir(tls_olcum_rapor(tls_olcum_x86_sayac()));\n        kag_satir(metin_birlestir(\"indir tamam \"	1	dalga39-https-olcum	geniş	evet	-
+tests/drivers/ag/dalga39_https_olcum.py	209	build/kem_os_comb.kem	-	drivers::ag::tls_istemci	build::<geçici>::tls_olcum	1	dalga39-https-olcum	geniş	evet	Modül yolu geçici dizine bağlı
+tests/drivers/ag/dalga39_https_olcum.py	210	build/kem_os_comb.kem	-	KtlsTasiyici {	KtlsTasiyici {sayac:arm_ag_sayac,	1	dalga39-https-olcum	geniş	evet	-
+tests/drivers/ag/dalga39_https_qemu.py	146	drivers/ag/tls_istemci.kem	-	değişken b: TlsBilet=s.bilet;	tls_bilet_sil(s.bilet); değişken b: TlsBilet=tls_bilet_bos();	1	dalga39-https-qemu	geniş	evet	-
+tests/drivers/ag/dalga39_tls_qemu.py	85	drivers/ag/tls_istemci.kem	-	eğer v.grup==TLS_P256 {	eğer v.grup==TLS_X25519 {	1	elle	dışarıda	evet	-
+tests/drivers/ag/dalga39_tls_qemu.py	87	drivers/ag/tls_istemci.kem	-	s.ocsp=z.ocsp;	s.ocsp=[];	1	elle	dışarıda	evet	-
+tests/drivers/d70/olcum.py	17	build/kem_os_comb.kem	-	eğer bm_esit(cmd,\"gizli\") ve bm_esit(arg,\"rastgele rapor\")	eğer bm_esit(cmd,\"olc70\") { ver d70_olc(); }\n    eğer bm_esit(cmd,\"gizli\") ve bm_esit(arg,\"rastgele rapor\")	1	olcum-dalga70	dışarıda	evet	-
+tests/drivers/d70/olcum.py	17	test/ornekler/kem_os_x86_kabuk.kem	-	eğer bm_esit(cmd,\"gizli\") ve bm_esit(arg,\"rastgele rapor\")	eğer bm_esit(cmd,\"olc70\") { ver d70_olc(); }\n    eğer bm_esit(cmd,\"gizli\") ve bm_esit(arg,\"rastgele rapor\")	1	olcum-dalga70	dışarıda	evet	-
+tests/drivers/dalga24_kabuk_harness.sh	28	tests/drivers/ag/tcp_coklu_konuk.kem.in	desen	@ES_ADRESI@	10.0.2.2	1	calistir_tcp_coklu	tam	hayır	-
+tests/drivers/dalga24_sabotaj.py	25	drivers/usb/seri.kem	-	k.pid==24577	k.pid==24578	1	elle→calistir_seri_qmp	dışarıda	evet	-
+tests/drivers/dalga24_sabotaj.py	27	drivers/fs/fat32_kontrol.kem	-	adet!=(boy+kb-1)/kb	adet<(boy+kb-1)/kb-1	1	elle→calistir_fsck_qmp	dışarıda	evet	-
+tests/drivers/dalga24_sabotaj.py	29	drivers/fs/fat32_sektor.kem	-	dizi_boyut(s.kayitlar) >= fat_sektor_butcesi(s.bpb)	dizi_boyut(s.kayitlar) >= 256	1	elle→calistir_disk_dolu	dışarıda	evet	-
+tests/drivers/dalga24_sabotaj.py	32	test/ornekler/kem_os_betik.kem	-	eğer kod!=0 { ver tamam(a.hedef); }	eğer kod==0 { ver tamam(a.hedef); }	1	elle→calistir_bm_x86_boru	dışarıda	evet	-
+tests/drivers/dalga24_sabotaj.py	35	drivers/duzenle/islem.kem	-	ver du_kopyala(s,bas,son);	ver du_kopyala(s,bas,bas);	1	elle→calistir_bm_x86_duzenle	dışarıda	evet	-
+tests/drivers/dalga24_sabotaj.py	38	runtime/mimari/x86_64/kem_surec_hw.kem	-	ver (kxs_cerceve_sayisi(yer) olarak tam64)*4096;	ver ((kxs_cerceve_sayisi(yer) olarak tam64)+1)*4096;	1	elle→calistir_ps_qmp	dışarıda	evet	-
+tests/drivers/dalga24_sabotaj.py	42	test/ornekler/kem_os_betik.kem	-	eğer kod!=0 { ver tamam(a.hedef); }	eğer kod==0 { ver tamam(a.hedef); }	1	elle→calistir_kem_os_arm_ag	dışarıda	evet	-
+tests/drivers/dalga24_sabotaj.py	45	runtime/mimari/x86_64/kem_apic_hw.kem	-	kap_pit_bekle(bas+10)	kap_pit_bekle(bas+60)	1	elle→calistir_bm_x86_acilis_suresi	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	17	test/ornekler/kem_os_x86_vfs_ortak.kem	-	eğer c<268435448 { ver hata(\"FAT zincir sonu\"); }	eğer c<2 { ver hata(\"FAT zincir sonu\"); }	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	21	test/ornekler/kem_os_vfs_ortak.kem	-	(oku_u8(b,p.bas+i)&255) olarak dtam8	(oku_u8(b,p.bas)&255) olarak dtam8	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	24	test/ornekler/kem_os_x86_kabuk.kem	-	satir.kod_siniri=1024;	satir.kod_siniri=256;	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	26	test/ornekler/kem_os_vfs_ortak.kem	-	ver kd_tasi_hedef(d,ky,dst);	ver kd_kopyala(d,ky,dst,doğru);	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	28	drivers/fs/fat32_dizin.kem	-	değişken ay: tam32=(tarih>>5)&15;	değişken ay: tam32=(tarih>>5)&3;	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	30	test/ornekler/kem_os_x86_kabuk.kem	-	ver kd_hub_diskleri(d,x,xb);	ver tamam(doğru); // Hub disklerini atla.	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	34	test/ornekler/kem_os_x86_kabuk.kem	-	ke_kaydir(ke,satir,o.dz*3);	ke_kaydir(ke,satir,o.dz*0);	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	36	drivers/ekran/konsol.kem	-	eğer i==n { ver geri; }	eğer i==n { ver 0; }	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	38	test/ornekler/kem_os_x86_kabuk.kem	-	klavye_duzen_ayarla(tr,bm_esit(arg,\"us\"),	klavye_duzen_ayarla(tr,yanlış,	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	40	test/ornekler/kem_os_x86_kabuk.kem	-	gen=1024; yuk=768;	gen=1024; yuk=600;	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	42	test/ornekler/kem_os_x86_kabuk.kem	-	değişken kalan: tam64=ag_dns_on_son-ag_us()/1000;	değişken kalan: tam64=0;	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	44	test/kullanici/sunucu.kem	-	hs_liste_sirala(s.liste,n)	hs_liste_sirala(s.liste,0)	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	46	test/ornekler/kem_os_x86_kabuk.kem	-	ks_komut(d,p,metin_birlestir(\"indir \",kalan),x,xb,indeks,h,tr,yanlış,doğru,1)	ks_komut(d,p,metin_birlestir(\"indir-yok \",kalan),x,xb,indeks,h,tr,yanlış,doğru,1)	1	elle→calistir_bm_x86_ag_iki	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	50	test/ornekler/kem_os_x86_kabuk.kem	-	değişken karsilik: metin=kb_ortam_oku(p.takmalar,ad);	değişken karsilik: metin=\"\";	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	52	test/kullanici/duzenle.kem	-	sis_dize(p),alan.renk,1056832);	sis_dize(p),16711935,1056832);	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	54	test/kullanici/bul.kem	-	sinir>0 ve toplam>=sinir	sinir>0 ve toplam>sinir	1	elle→calistir_bm_x86_program15	dışarıda	evet	-
+tests/drivers/dalga27_x86.sh	43	test/ornekler/kem_os_x86_kabuk.kem	-	eşleş uefi_acpi_dok(b)	eşleş dalga27_acpi_hatasi(b)	1	calistir_dalga27_acilis	geniş	evet	-
+tests/drivers/dalga99/sabotaj.py	41	drivers/uygulama/bicim.kem	-	n-dizi_boyut(utf8_coz(s))	n-metin_uzunluk(s)	1	calistir_chatgpt_kopru_bolum_99	tam	evet	-
+tests/drivers/dalga99/sabotaj.py	78	test/kullanici/dosyalar.kem	-	metin_uzunluk(s)>gen ve dizi_boyut(utf8_coz(s))>gen	metin_uzunluk(s)>gen	1	calistir_chatgpt_kopru_bolum_99	tam	evet	-
+tests/drivers/dosya119.py	24	stdlib/dosya.kem	-	değişken r: tam32 = dosya_yaz(h, \"\");	değişken r: tam32 = dosya_parca_yaz(h, [0 olarak dtam8], 0, 0);	1	qemu-dosya119	dışarıda	evet	-
+tests/drivers/dosya119.py	28	stdlib/dosya.kem	-	genel işlev dizin_listele(yol: metin) -> sonuç<Dizi<metin>, metin> {\n    eğer metin_uzunluk(yol) == 0 { ver hata(\"bos yol\"); }\n    değişken r: metin = dosya_dizin_listele(yol);\n    eğer değil metin_gecerli(r) { ver hata(\"dizin okunamadi\"); }\n    değişken adlar: Dizi<metin> = [];\n    değişken d = metin_baytlari(r);\n    değişken n = dizi_boyut(d);\n    değişken bas: tam32 = 0;\n    değişken i: tam32 = 0;\n    iken i < n {\n        eğer d[i] == 47 {\n            dizi_ekle(adlar, metin_baytlardan(d, bas, i - bas));\n            bas = i + 1;\n        }\n        i = i + 1;\n    }\n    eğer n > 0 { dizi_ekle(adlar, metin_baytlardan(d, bas, n - bas)); }\n    ver tamam(adlar);\n}	genel işlev dizin_listele(yol: metin) -> sonuç<Dizi<metin>, metin> { ver hata(\"dizin okunamadi\"); }	1	qemu-dosya119	dışarıda	evet	-
+tests/drivers/dosya119.py	30	test/stdlib/dalga119/konuk.kem.in	-	/ram/	/ev/	2	qemu-dosya119	dışarıda	hayır	-
+tests/drivers/dosya119.py	30	test/stdlib/dalga119/konuk.kem.in	-	/ram/	/diskler/usb0p2/	2	qemu-dosya119	dışarıda	hayır	-
+tests/drivers/ekran/dalga36_vt_arm_kahin.py	33	drivers/ekran/vt.kem	-	konsol_kaydir_bolge(k,d.ust,alt);	konsol_kaydir_bolge(k,0,k.satirlar-1);	1	calistir_dalga36_arm	geniş	evet	-
+tests/drivers/fs/dalga46_acilis_olcum.sh	32	test/ornekler/kem_os_x86_kabuk.kem	-	değişken gunluk: Dizi<dtam8> = kd_log_goruntu(KD_ESP_ASAMA_SINIRI+1,	güvensiz { d88_ac=d88_ac+(bm_tsc_oku()-d88_ac_bas); }\n    değişken gunluk: Dizi<dtam8> = kd_log_goruntu(KD_ESP_ASAMA_SINIRI+1,	1	dalga46-acilis-olcum	dayanıklılık	evet	-
+tests/drivers/fs/dalga46_acilis_olcum.sh	32	test/ornekler/kem_os_x86_kabuk.kem	-	eşleş kd_esp_yazma_hazirla(d,no) { hata(e)=>{ver hata(e);}	değişken d88_ac_bas: tam64=bm_tsc_oku();\n    eşleş kd_esp_yazma_hazirla(d,no) { hata(e)=>{ver hata(e);}	1	dalga46-acilis-olcum	dayanıklılık	evet	-
+tests/drivers/fs/dalga46_acilis_olcum.sh	34	test/ornekler/kem_os_x86_kabuk.kem	-	değişken gunluk: Dizi<dtam8> = kd_log_goruntu(KD_ESP_ASAMA_SINIRI+1,	değişken d88_tampon_bas: tam64=bm_tsc_oku();\n    değişken gunluk: Dizi<dtam8> = kd_log_goruntu(KD_ESP_ASAMA_SINIRI+1,	1	dalga46-acilis-olcum	dayanıklılık	evet	-
+tests/drivers/fs/dalga46_acilis_olcum.sh	34	test/ornekler/kem_os_x86_kabuk.kem	-	eşleş yeni {\n        hata(e)=>{ver hata(e);}\n        tamam(veri)=>{	güvensiz { d88_tampon=d88_tampon+(bm_tsc_oku()-d88_tampon_bas); }\n    eşleş yeni {\n        hata(e)=>{ver hata(e);}\n        tamam(veri)=>{	1	dalga46-acilis-olcum	dayanıklılık	evet	-
+tests/drivers/fs/dalga46_acilis_olcum.sh	36	test/ornekler/kem_os_x86_kabuk.kem	-	// Aynı planın I/O tekrarları tarama imlecini paylaşır.	değişken d88_fat_bas: tam64=bm_tsc_oku();\n    // Aynı planın I/O tekrarları tarama imlecini paylaşır.	1	dalga46-acilis-olcum	dayanıklılık	evet	-
+tests/drivers/fs/dalga46_acilis_olcum.sh	36	test/ornekler/kem_os_x86_kabuk.kem	-	değişken r: sonuç<mantıksal,metin> = kd_yaz_uygula(&değişken a,&değişken k,p,tani);	eğer tani { güvensiz { d88_fat=d88_fat+(bm_tsc_oku()-d88_fat_bas); } }\n    değişken r: sonuç<mantıksal,metin> = kd_yaz_uygula(&değişken a,&değişken k,p,tani);	1	dalga46-acilis-olcum	dayanıklılık	evet	-
+tests/drivers/fs/dalga46_acilis_olcum.sh	40	test/ornekler/kem_os_x86_kabuk.kem	kd_tani_flush	eşleş bd_flush(a) {	\n        değişken bekleme: tam64=0;\n        güvensiz { bekleme=d88_bekle; }\n        değişken ilk: tam64=bm_tsc_oku();\n        değişken sonuc: sonuç<mantıksal,metin> = bd_flush(a);\n        güvensiz {\n            d88_flush=d88_flush+(bm_tsc_oku()-ilk);\n            d88_flush_bekle=d88_flush_bekle+(d88_bekle-bekleme);\n            d88_flush_adet=d88_flush_adet+1;\n        }\n        eşleş sonuc {	1	dalga46-acilis-olcum	dayanıklılık	evet	-
+tests/drivers/fs/dalga46_acilis_olcum.sh	40	test/ornekler/kem_os_x86_kabuk.kem	kd_tani_koy	eşleş bd_ham_yaz(a,lba,b) {	\n        değişken bekleme: tam64=0;\n        güvensiz { bekleme=d88_bekle; }\n        değişken ilk: tam64=bm_tsc_oku();\n        değişken sonuc: sonuç<mantıksal,metin> = bd_ham_yaz(a,lba,b);\n        güvensiz {\n            d88_yaz=d88_yaz+(bm_tsc_oku()-ilk);\n            d88_yaz_bekle=d88_yaz_bekle+(d88_bekle-bekleme);\n            d88_yaz_adet=d88_yaz_adet+1;\n        }\n        eşleş sonuc {	1	dalga46-acilis-olcum	dayanıklılık	evet	-
+tests/drivers/fs/dalga46_acilis_olcum.sh	58	test/ornekler/kem_os_x86_kabuk.kem	-	    kd_acilis_asama_esp(d,14);	    kap_damga(\"d46_once\");\n    kd_acilis_asama_esp(d,14);\n    kap_damga(\"d46_son\");\n    güvensiz {\n        kap_dok(\"D88_PLAN\",d88_ac,d88_tampon,d88_fat);\n        kap_dok(\"D88_YAZ\",d88_yaz,d88_flush,d88_yaz_adet);\n        kap_dok(\"D88_FLUSH\",d88_flush_adet,d88_yaz_bekle,d88_flush_bekle);\n    }	1	dalga46-acilis-olcum	dayanıklılık	evet	-
+tests/drivers/fs/dalga46_acilis_olcum.sh	71	runtime/mimari/x86_64/kem_gc_yurut.kem	-	işlev bm_gc_olay_bekle(us: tam32,olay: tam64,dongu: tam64) -> mantıksal {	işlev bm_gc_olay_bekle(us: tam32,olay: tam64,dongu: tam64) -> mantıksal {\n    değişken t93: tam64=bm_tsc_oku();\n    değişken ok: mantıksal=d93_bekle(us,olay,dongu);\n    güvensiz { d88_bekle=d88_bekle+(bm_tsc_oku()-t93); }\n    ver ok;\n}\nişlev d93_bekle(us: tam32,olay: tam64,dongu: tam64) -> mantıksal {	1	dalga46-acilis-olcum	dayanıklılık	evet	-
+tests/drivers/fs/dalga46_acilis_olcum.sh	81	test/bm_x86_uefi_harness.sh	-	runtime/mimari/x86_64/kem_gc_yurut.kem	str(kopya)	1	dalga46-acilis-olcum	dayanıklılık	evet	Sınama kopyasının geçici yolu koşumda seçiliyor
+tests/drivers/fs/dalga47_acilis_olcum.sh	32	test/ornekler/kem_os_x86_kabuk.kem	-	   acilis_asama(8);	   acilis_asama(8);\n   bm_gc_bekle(400000);	1	dalga47-rapor	geniş	evet	-
+tests/drivers/fs/dalga47_x86.sh	29	test/ornekler/kem_os_x86_kabuk.kem	-	    ks_ses_kesfet(ses_raporu,sol_rapor veya hda_biti!=0);	    iken doğru { kem_bekle_us(1000); }\n    ks_ses_kesfet(ses_raporu,sol_rapor veya hda_biti!=0);	1	dalga47-rapor	geniş	evet	-
+tests/drivers/fs/dalga47_x86.sh	32	test/ornekler/kem_os_x86_kabuk.kem	-	iken (kem_mmio_oku32(bar+8)&1)!=durum {	iken doğru {	1	dalga47-rapor	geniş	evet	-
+tests/drivers/fs/dalga48_acilis.sh	25	test/ornekler/kem_os_x86_kabuk.kem	-	kd_log_goruntu(KD_ESP_ASAMA_SINIRI+1,kd_erken_gunluk_adresi())	kd_log_goruntu(KD_ESP_ASAMA_SINIRI+1,0)	1	dalga48-erken	geniş	evet	-
+tests/drivers/fs/dalga49_acilis_olcum.py	40	test/ornekler/kem_os_x86_kabuk.kem	-	        kd_esp_onceki_durum(&değişken d);\n		1	elle	dışarıda	evet	-
+tests/drivers/fs/dalga49_acilis_olcum.py	40	test/ornekler/kem_os_x86_kabuk.kem	-	kd_ev_bagla(&değişken d,doğru)	kd_ev_bagla(&değişken d,yanlış)	1	elle	dışarıda	hayır	-
+tests/drivers/fs/dalga49_arm_fs.py	61	build/kem_os_comb.kem	hazırlanmış	eğer vblk_flush((*a).disk.taban)!=0 { ver hata(\"ext2 VirtIO flush\"); }	eğer vblk_flush((*a).disk.taban)!=0 { ver hata(\"ext2 VirtIO flush\"); }\n        av49_adim(\"flush\",0);	1	dalga49-arm-fs	geniş	evet	-
+tests/drivers/fs/dalga49_arm_fs.py	61	build/kem_os_comb.kem	hazırlanmış	eğer vblk_yaz((*a).disk.taban,(*a).bas+ofs/512+((i/512) olarak tam64))!=0 { ver hata(\"ext2 VirtIO yazma\"); }	eğer vblk_yaz((*a).disk.taban,(*a).bas+ofs/512+((i/512) olarak tam64))!=0 { ver hata(\"ext2 VirtIO yazma\"); }\n        av49_adim(\"ext\",ofs+ (i olarak tam64));	1	dalga49-arm-fs	geniş	evet	-
+tests/drivers/fs/dalga49_arm_fs.py	61	build/kem_os_comb.kem	hazırlanmış	eğer vblk_yaz(base,lba)!=0 { ver hata(\"FAT32 yazma\"); }	eğer vblk_yaz(base,lba)!=0 { ver hata(\"FAT32 yazma\"); }\n        av49_adim(\"fat\",lba);	1	dalga49-arm-fs	geniş	evet	-
+tests/drivers/fs/dalga49_arm_fs.py	61	build/kem_os_comb.kem	hazırlanmış	eğer yazildi ve vblk_flush(base)!=0 { ver hata(\"FAT32 flush\"); }	eğer yazildi ve vblk_flush(base)!=0 { ver hata(\"FAT32 flush\"); }\n        eğer yazildi { av49_adim(\"evre\",asama olarak tam64); }	1	dalga49-arm-fs	geniş	evet	-
+tests/drivers/fs/dalga49_arm_fs.py	68	build/kem_os_comb.kem	hazırlanmış	    değişken cmd: metin=kd_bas(s,ayir);	    değişken cmd: metin=kd_bas(s,ayir);\n    eğer bm_esit(cmd,\"d49yaz\") {\n        değişken arg: metin=kd_kalan(s,ayir);\n … [807 karakter, sha256=f0927fdf9e346fc05af2784e7b718a197f551a9328f44e84d7a5e43819d8549d]	1	dalga49-arm-fs	geniş	evet	-
+tests/drivers/fs/dalga49_kesinti.py	46	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	onbellek_ham_yazildi(&değişken a.onbellek,lba,b); ver tamam(v);	d49_kes_adim(\"fat\",lba); onbellek_ham_yazildi(&değişken a.onbellek,lba,b); ver tamam(v);	1	elle	dışarıda	evet	-
+tests/drivers/fs/dalga49_kesinti.py	57	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	bd_flush(&değişken ay);\n        dizi_yaz(a.disk.aygitlar,a.indeks,ay);	bd_flush(&değişken ay);\n        dizi_yaz(a.disk.aygitlar,a.indeks,ay);\n        eşleş r { tamam(v)=>{d49_kes_adim(\"flush\",0);} hata(e)=>{} }	1	elle	dışarıda	evet	-
+tests/drivers/fs/dalga49_kesinti.py	57	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	bd_ham_yaz(&değişken ay,a.bas+ofs/512,b);	bd_ham_yaz(&değişken ay,a.bas+ofs/512,b);\n        eşleş r { tamam(v)=>{d49_kes_adim(\"ext\",ofs);} hata(e)=>{} }	1	elle	dışarıda	evet	-
+tests/drivers/fs/dalga49_kesinti.py	57	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	ksa_disk(&değişken ay,a.bas+ofs/512,n,adres,doğru);	ksa_disk(&değişken ay,a.bas+ofs/512,n,adres,doğru);\n        eşleş r { tamam(v)=>{d49_kes_adim(\"ham\",ofs);} hata(e)=>{} }	1	elle	dışarıda	evet	-
+tests/drivers/fs/dalga49_kesinti.py	59	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	eğer bm_esit(oturum_cmd,\"giris\") veya bm_esit(oturum_cmd,\"cikis\") veya d.uid<0 {	eğer bm_esit(oturum_cmd,\"d49esp\") veya bm_esit(oturum_cmd,\"d49kes\") {\n                değişken n: tam64=kd_sayi_arg(kd_k… [507 karakter, sha256=710a0852273de1fff9f2ac494e2db9bbe2e7dc1998d015c674f0f909feda9120]	1	elle	dışarıda	evet	-
+tests/drivers/gunluk127/konak.py	112	tests/drivers/gunluk127/konak.py	hazırlanmış	tarama_gorunum(r,0,0,8,6,1)	tarama_gorunum(r,0,0,8,6,2)	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	83	test/kullanici/masaustu.kem	hazırlanmış	eğer ayri { kip=35;	eğer ayri { kip=11;	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	84	test/kullanici/masaustu.kem	hazırlanmış	sonuc== -17	sonuc== -16	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	85	test/kullanici/masaustu.kem	hazırlanmış	b.yol=once;	b.yol=hedef;	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	86	test/kullanici/masaustu.kem	hazırlanmış	sonuc== -30	sonuc== -31	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	87	test/kullanici/masaustu.kem	hazırlanmış	Dosya adı boş. Ctrl+Shift+S	Boş	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	88	test/kullanici/masaustu.kem	hazırlanmış	b.ileti=\"Arama metni boş\"; ver;	b.ileti=\"Bulunamadı\"; ver;	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	89	test/kullanici/masaustu.kem	hazırlanmış	b.ileti=\"1 veya 2 girin\"	b.ileti=\"\"	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	90	test/kullanici/masaustu.kem	hazırlanmış	p.acik ve masa_belge_kirli	yanlış ve masa_belge_kirli	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	91	test/kullanici/masaustu.kem	hazırlanmış	mod==3 ve kod==31	mod==2 ve kod==31	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	92	test/kullanici/masaustu.kem	hazırlanmış	sonuc== -28	sonuc== -29	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	93	test/kullanici/masaustu.kem	hazırlanmış	 · Ctrl+S Kaydet		1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	94	test/kullanici/masaustu.kem	hazırlanmış	t.dosya.sec<0	t.dosya.sec>0	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	95	test/kullanici/masaustu.kem	hazırlanmış	F5 Kopya F6 Taşı	F5/F6	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	96	test/kullanici/masaustu.kem	hazırlanmış	sutun-x	sutun-x+1	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	97	test/kullanici/masaustu.kem	hazırlanmış	pid== -2	pid== -1	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/gunluk127/onarim.py	98	test/kullanici/masaustu.kem	hazırlanmış	eylem==MENU_KAPAT	eylem!=MENU_KAPAT	1	calistir_gunluk_konak127	tam	evet	-
+tests/drivers/kilavuz137/belge.py	186	belgeler/kullanici/ilk_gun.md	-	Alt+F1	Alt+F13	2	kilavuz137_belge	tam	hayır	-
+tests/drivers/kilavuz137/belge.py	187	belgeler/kullanici/ilk_gun.md	-	**Düzenle**	**Yazı masası**	3	kilavuz137_belge	tam	hayır	-
+tests/drivers/kilavuz137/belge.py	188	belgeler/kullanici/ilk_gun.md	-	“Kaydedildi”	“Kayıt tamam”	2	kilavuz137_belge	tam	hayır	-
+tests/drivers/kilavuz137/belge.py	189	belgeler/kullanici/ilk_gun.md	-	İlk notunu	QEMU ile ilk notunu	1	kilavuz137_belge	tam	hayır	-
+tests/drivers/kilavuz137/belge.py	190	belgeler/kullanici/ilk_gun.md	-	## Kapatma	## Uyku	1	kilavuz137_belge	tam	hayır	-
+tests/drivers/kilavuz137/belge.py	191	belgeler/kullanici/ilk_gun.md	-	F7** ile çöpü	F4** ile çöpü	1	kilavuz137_belge	tam	hayır	-
+tests/drivers/kilavuz137/belge.py	192	belgeler/kullanici/ilk_gun.md	-	okuna iki kez	okuna üç kez	1	kilavuz137_belge	tam	hayır	-
+tests/drivers/kilavuz137/belge.py	193	belgeler/kullanici/ilk_gun.md	-	/ram/not.txt	/ev/not.txt	1	kilavuz137_belge	tam	hayır	-
+tests/drivers/kilavuz137/belge.py	195	test/kullanici/masaustu.kem	-	kod==65 ve t.dosya.kurulu	kod==69 ve t.dosya.kurulu	1	kilavuz137_belge	tam	hayır	-
+tests/drivers/kilavuz137/belge.py	196	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	Dosyalar'da Delete, F7, F8	Dosyalar'da Delete, F8, F7	1	kilavuz137_belge	tam	hayır	-
+tests/drivers/kripto/dalga36_kripto_kahin.py	360	stdlib/kripto/sifre.kem	-	0x61707865	0x61707864	1	elle	dışarıda	evet	C158-001 · eski sarmalayıcıda işlem gövdesi yok
+tests/drivers/kripto/dalga36_kripto_kahin.py	364	stdlib/kripto/sifre.kem	-	=(h[0] olarak sabitsüre<dtam64>)+(a[4]>>26)*sabitsüre_olustur(5 olarak dtam64)	=(h[0] olarak sabitsüre<dtam64>)+(a[4]>>26)*sabitsüre_olustur(4 olarak dtam64)	1	elle	dışarıda	evet	C158-001 · eski sarmalayıcıda işlem gövdesi yok
+tests/drivers/kripto/dalga36_kripto_kahin.py	372	stdlib/kripto/sha512.kem	-	0x6a09e667f3bcc908	0x6a09e667f3bcc909	1	elle	dışarıda	evet	-
+tests/drivers/kripto/dalga36_kripto_kahin.py	379	stdlib/kripto/egri25519.kem	-	121665	121666	1	elle	dışarıda	evet	-
+tests/drivers/kripto/dalga36_rastgele_kahin.py	17	stdlib/kripto/drbg_chacha20.kem	-	akim(d.anahtar,d.sayac,d.nonce,blok)	akim(drbg_kelime_sifir(8),0,d.nonce,blok)	1	calistir_dalga36_rastgele	tam	evet	-
+tests/drivers/kripto/dalga39_ocsp_kahin.py	48	drivers/kripto/ocsp.kem	-	    ver 1;\n}\nişlev ocsp_tek(	    ver 2;\n}\nişlev ocsp_tek(	1	dalga39-ocsp	geniş	evet	-
+tests/drivers/kripto/dalga39_pem_kahin.py	38	tests/drivers/kripto/dalga39_pem_test.kem.in	-	@GECERSIZ@	str(dosya.relative_to(ROOT))	1	dalga39-pem	geniş	hayır	Vektör veya dosya yolu konak sınamasında oluşuyor
+tests/drivers/kripto/dalga39_pem_kahin.py	38	tests/drivers/kripto/dalga39_pem_test.kem.in	-	@KOK@	str(dosya.relative_to(ROOT))	1	dalga39-pem	geniş	hayır	Vektör veya dosya yolu konak sınamasında oluşuyor
+tests/drivers/kripto/dalga39_pem_kahin.py	38	tests/drivers/kripto/dalga39_pem_test.kem.in	-	@PAKET@	str(dosya.relative_to(ROOT))	1	dalga39-pem	geniş	hayır	Vektör veya dosya yolu konak sınamasında oluşuyor
+tests/drivers/kripto/dalga39_pem_kahin.py	39	tests/drivers/kripto/dalga39_pem_test.kem.in	-	@ADET@	str(n)	1	dalga39-pem	geniş	hayır	Vektör veya dosya yolu konak sınamasında oluşuyor
+tests/drivers/kripto/dalga39_rsa_kahin.py	53	tests/drivers/kripto/dalga39_rsa_test.kem.in	-	    // VEKTORLER	'\\n'.join(durumlar)	1	dalga39-rsa	geniş	hayır	Vektör veya dosya yolu konak sınamasında oluşuyor
+tests/drivers/kripto/dalga39_x509_kahin.py	44	tests/drivers/kripto/dalga39_x509_test.kem.in	-	    // SERTIFIKALAR	'\\n'.join(satir)	1	dalga39-der-x509	geniş	hayır	Vektör veya dosya yolu konak sınamasında oluşuyor
+tests/drivers/kripto/dalga39_zincir_kahin.py	77	tests/drivers/kripto/dalga39_zincir_test.kem.in	-	    // SERTIFIKALAR	'\\n'.join(tanimlar + satir)	1	dalga39-zincir	geniş	hayır	Vektör veya dosya yolu konak sınamasında oluşuyor
+tests/drivers/masa139/palet.py	62	drivers/ekran/pencere.kem	-	0x2563eb	0xeefeff	1	calistir_masa139	tam	evet	-
+tests/drivers/masa139/palet.py	63	drivers/ekran/pencere.kem	-	0xef6868	0x342023	1	calistir_masa139	tam	evet	-
+tests/drivers/masa139/palet.py	64	drivers/ekran/pencere.kem	-	0x829ab5	0x223042	1	calistir_masa139	tam	evet	-
+tests/drivers/masa139/palet.py	65	drivers/ekran/pencere.kem	-	0x9eb6d0	0x27303b	1	calistir_masa139	tam	evet	-
+tests/drivers/masa139/palet.py	66	drivers/ekran/pencere.kem	-	0xffe4e6	0x301920	1	calistir_masa139	tam	evet	-
+tests/drivers/masa139/palet.py	67	drivers/ekran/pencere.kem	-	0xb1cce8	0x293849	1	calistir_masa139	tam	evet	-
+tests/drivers/omur140/boz.py	28	test/kullanici/sunucu.kem	-	s.ust=h; s.veri=0;	s.ust=h; s.veri=sis_metin_adres(h);	1	omur140_boz	dışarıda	evet	-
+tests/drivers/omur140/boz.py	29	test/kullanici/sunucu.kem	-	sis_yaz(2,sis_metin_adres(log),	s.veri=sis_metin_adres(log); sis_yaz(2,s.veri,	1	omur140_boz	dışarıda	evet	-
+tests/drivers/omur140/boz.py	30	test/kullanici/sunucu.kem	-	veri=sis_metin_adres(s.ust);	s.veri=sis_metin_adres(s.ust); veri=s.veri;	1	omur140_boz	dışarıda	evet	-
+tests/drivers/omur140/boz.py	69	tests/qemu/bellek111.kem.in	nc	i=i+1;	eğer kag_ayir(64)==0 { ver 9; } i=i+1;	1	omur140_boz	dışarıda	evet	-
+tests/drivers/omur140/boz.py	70	tests/qemu/bellek111.kem.in	nc	olcu_rakam(n);	olcu_rakam(0);	1	omur140_boz	dışarıda	evet	-
+tests/drivers/omur140/hazirla.py	32	test/kullanici/dosyalar.kem	hazırlanmış	işlev kullanici_main(	işlev olcu_asli(	1	calistir_omur140	tam	evet	-
+tests/drivers/omur140/hazirla.py	32	test/kullanici/ssh.kem	hazırlanmış	işlev kullanici_main(	işlev olcu_asli(	1	calistir_omur140	tam	evet	-
+tests/drivers/omur140/hazirla.py	42	runtime/kullanici/ortak/kem_ssh_kanal.kem	hazırlanmış	ssh_yaz(s,b)	ilet140(s,b)	1	calistir_omur140	tam	evet	-
+tests/drivers/omur140/hazirla.py	42	runtime/kullanici/ortak/kem_ssh_yon.kem	hazırlanmış	sis_al(fd,s.tampon,n)	1	1	calistir_omur140	tam	evet	-
+tests/drivers/omur140/hazirla.py	42	runtime/kullanici/ortak/kem_ssh_yon.kem	hazırlanmış	ssh_yon_bekle(s,fd,p,maske)	hazir140(s,p)	1	calistir_omur140	tam	evet	-
+tests/drivers/omur140/hazirla.py	48	test/kullanici/masaustu.kem	hazırlanmış	term_yeni(\"/ev\",doğru)	term_yeni(\"/ev\",doğru,TERM_SUTUN,TERM_SATIR)	1	calistir_omur140	tam	evet	-
+tests/drivers/omur140/hazirla.py	49	test/kullanici/masaustu.kem	hazırlanmış	term_bolgeleri_birak(&değişken t);\n            ver 0;	değişken sonuc140: tam64=izle140(&değişken t,p);\n            term_bolgeleri_birak(&değişken t);\n            eğer sonuc140!=0 { ver sonuc140; }\n            ver hasar140(p);	1	calistir_omur140	tam	evet	-
+tests/drivers/omur140/hazirla.py	74	test/kullanici/nc.kem	hazırlanmış	olcu_dur(i,p);\n    iken i<ISINMA111+ADET111 {	iken doğru { olcu_dur(i,p); eğer i==SON140 { ver 0; }	1	calistir_omur140	tam	evet	-
+tests/drivers/omur140/hazirla.py	76	test/kullanici/nc.kem	hazırlanmış	i=i+1; olcu_dur(i,p);	i=i+1;	1	calistir_omur140	tam	evet	-
+tests/drivers/omur140/hazirla.py	78	tests/qemu/bellek111.kem.in	hazırlanmış	n!=ISINMA111 ve n!=ISINMA111+ADET111	(n<ISINMA111 veya (n-ISINMA111)%10!=0)	1	calistir_omur140	tam	evet	-
+tests/drivers/omur140/yon.py	90	runtime/kullanici/ortak/kem_ssh_yon.kem	-	ssh_yon_kabul(s,l,p)	istemci140()	1	calistir_omur140	tam	evet	-
+tests/drivers/omur151/boz.py	45	test/kullanici/dosyalar.kem	-	ver metin_kes(sis_dize(kayit),0,boy olarak tam32);	güvensiz {\n        değişken p: tam64=malloc(boy+1) olarak tam64;\n        eğer p==0 { sis_cik(12); }\n        değişken i: tam64=0;\n        iken i<boy { sis_bayt_koy(p+i,sis_bayt_al(kayit+i)); i=i+1; }\n        sis_bayt_koy(p+boy,0); ver sis_dize(p);\n    }	1	omur151_boz	dışarıda	evet	-
+tests/drivers/omur151/boz.py	46	test/kullanici/dosyalar.kem	-	ver metin_kes(sis_dize(kayit),0,boy olarak tam32);	ver sis_dize(kayit);	1	omur151_boz	dışarıda	evet	-
+tests/drivers/omur151/boz.py	47	test/kullanici/dosyalar.kem	-	sis_bayt_koy(kayit+boy,0);		1	omur151_boz	dışarıda	evet	-
+tests/drivers/omur151/boz.py	48	test/kullanici/dosyalar.kem	-	kag_koy(p,0,0); kag_koy(p,1,0);		1	omur151_boz	dışarıda	evet	-
+tests/drivers/omur151/boz.py	49	test/kullanici/dosyalar.kem	-	kem_tahliye_esik_ayarla(0);		1	omur151_boz	dışarıda	evet	-
+tests/drivers/omur151/boz.py	50	test/kullanici/dosyalar.kem	-	iken doğru {\n        eğer m.odak<0 { ver 0; }	iken m.odak>=0 {	1	omur151_boz	dışarıda	evet	-
+tests/drivers/omur151/boz.py	51	test/kullanici/dosyalar.kem	-	iken doğru {\n        eğer sis_olay_bekle(p,3,-1) <	iken p!=0 {\n        eğer sis_olay_bekle(p,3,-1) <	1	omur151_boz	dışarıda	evet	-
+tests/drivers/omur151/boz.py	67	test/kullanici/daha.kem	-	kem_tahliye_esik_ayarla(0);		1	omur151_boz	dışarıda	evet	-
+tests/drivers/omur151/boz.py	67	test/kullanici/kelime_avi.kem	-	kem_tahliye_esik_ayarla(0);		1	omur151_boz	dışarıda	evet	-
+tests/drivers/omur151/boz.py	67	test/kullanici/saat.kem	-	kem_tahliye_esik_ayarla(0);		1	omur151_boz	dışarıda	evet	-
+tests/drivers/omur151/boz.py	67	test/kullanici/yilan.kem	-	kem_tahliye_esik_ayarla(0);		1	omur151_boz	dışarıda	evet	-
+tests/drivers/omur151/boz.py	70	test/kullanici/sunucu.kem	-	kem_tahliye_esik_ayarla(0);		1	omur151_boz	dışarıda	evet	-
+tests/drivers/omur151/boz.py	75	test/kullanici/masaustu.kem	-	masa_gecici_ciz(t,0,MASA_BOLGE_WEB_CIZ,hiç);	web_ciz_icerik(t);	1	omur151_boz	dışarıda	evet	-
+tests/drivers/omur151/dosya.py	41	test/kullanici/dosyalar.kem	hazırlanmış	değişken iki: mantıksal	değişken tur151: tam64=0;\n    değişken iki: mantıksal	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/dosya.py	41	test/kullanici/dosyalar.kem	hazırlanmış	değişken onceki_ileti: metin	değişken tur151: tam64=0;\n    değişken onceki_ileti: metin	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/dosya.py	46	tests/drivers/omur151/yenile.kem.in	hazırlanmış	ge_ac(g,	ge_ac(&değişken g,	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/dosya.py	47	tests/drivers/omur151/yenile.kem.in	hazırlanmış	ge_pencere_dizin(&değişken v,g);		1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/dosya.py	48	tests/drivers/omur151/yenile.kem.in	hazırlanmış	ge_liste(g,\"/ev/veri\",p)	ge_liste(&değişken g,\"/ev/veri\",p)	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/dosya.py	49	tests/drivers/omur151/yenile.kem.in	hazırlanmış	ge_liste(g,g.yol,p)	ge_liste(&değişken g,g.yol,p)	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/dosya.py	50	tests/drivers/omur151/yenile.kem.in	hazırlanmış	eğer değil ge_pencere_yenile(&m,g,&değişken v,taban) { ver 36; }	ge_iki_ciz(&değişken g,&değişken diger,sat,yari,sag);	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/dosya.py	52	tests/qemu/bellek111.kem.in	hazırlanmış	n!=ISINMA111 ve n!=ISINMA111+ADET111	(n<ISINMA111 veya (n-ISINMA111)%ADIM151!=0)	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/dosya.py	54	test/kullanici/dosyalar.kem	hazırlanmış	eğer sis_olay_bekle(p,3,-1) < 0 { ver 4; }	// /ev/veri/a.txt iki bayt. Bir sonraki dizin aynı tamponu gerçekten ezmeli.\n        // İlk listelemeden sonra ekran sor… [1622 karakter, sha256=4e237b29095615488947718ffd0b38f6b237e1fac6da1fa25a3c7488cc69618a]	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/dosya.py	54	test/kullanici/dosyalar.kem	hazırlanmış	eğer sis_olay_bekle(p,3,-1)<0 { ver 4; }	// /ev/veri/a.txt iki bayt. Bir sonraki dizin aynı tamponu gerçekten ezmeli.\n        // İlk listelemeden sonra ekran sor… [1635 karakter, sha256=271010a603ce7d6d9cd879c3408e6467c3c530d2fd92b03fdd479b3b61bd5982]	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/karma.py	16	test/kullanici/masaustu.kem	hazırlanmış	değişken olcum_alani: tam64=masa_olcum_alani(&m);	değişken olcum_alani: tam64=masa_olcum_alani(&m);\n    eğer olcum_alani!=0 {\n        ver karma151(&değişken m,oturumlar,is,erisim,&değişken h,baglam);\n    }	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/karma.py	21	tests/qemu/bellek111.kem.in	hazırlanmış	n!=0 ve n!=ISINMA111 ve n!=ISINMA111+ADET111	n%300!=0	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/olay.py	47	test/kullanici/ciz.kem	hazırlanmış	eğer sis_olay_bekle(p,3,-1)<0 { ver 3; }	kag_koy(p,0,2); kag_koy(p,3,32+(n151-1)%2); kag_koy(p,4,40);	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/olay.py	47	test/kullanici/daha.kem	hazırlanmış	değişken c: tam64 = daha_tus(p);\n        eğer c==113	\n        eğer toplam!=2 veya sayfa!=((n151-1)%2) olarak tam32 { ver 12; }\n        değişken c: tam64=32+66*((n151-1)%2);\n        eğer c==113	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/olay.py	47	test/kullanici/goster.kem	hazırlanmış	eğer sis_olay_bekle(p,3,-1)<0 { ver 3; }	\n        eğer v.ust!=((n151-1)%2) olarak tam32 { ver 12; }\n        kag_koy(p,0,1); kag_koy(p,3,1); kag_koy(p,1,336-8*((n151-1)%2));	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/olay.py	47	test/kullanici/kelime_avi.kem	hazırlanmış	eğer sis_olay_bekle(p,1,-1)<0 { ver 3; }	\n        eğer e.x!=((n151-1)%2) olarak tam32 { ver 12; }\n        kag_koy(p,3,1); kag_koy(p,1,333-2*((n151-1)%2));	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/olay.py	47	test/kullanici/saat.kem	hazırlanmış	eğer sis_olay_bekle(p,1,1000) < 0 { ver 3; }	kag_koy(p,0,0);	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/olay.py	47	test/kullanici/tablo.kem	hazırlanmış	eğer sis_olay_bekle(p,1,-1)<0 { ver hata(\"tablo grafik klavye\"); }	kag_koy(p,3,1); kag_koy(p,1,30);	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/olay.py	47	test/kullanici/yilan.kem	hazırlanmış	eğer sis_olay_bekle(olay,1,ms)<0 { ver 3; }	\n        kag_koy(olay,0,1); kag_koy(olay,3,1); kag_koy(olay,1,28);\n        sonraki=0;	1	calistir_omur151	tam	evet	-
+tests/drivers/omur151/olay.py	48	tests/qemu/bellek111.kem.in	hazırlanmış	n!=ISINMA111 ve n!=ISINMA111+ADET111	(n<256 veya (n-256)%10!=0)	1	calistir_omur151	tam	evet	-
+tests/drivers/tampon144/olc.py	28	test/kullanici/masaustu.kem	-	değişken olcum_alani: tam64=masa_olcum_alani(&m);	değişken olcum_alani: tam64=masa_olcum_alani(&m);\n    değişken sonuc144: tam64=is144(&değişken m,oturumlar,is,erisim);\n    eğer sonuc144!=0 {\n        sis_metin(\"HATA144 \"); olcu_rakam(sonuc144); sis_bayt_yaz(1,10);\n        ver sonuc144;\n    }	1	calistir_tampon144	tam	evet	-
+tests/drivers/uart/dalga36_donanim_paket.py	22	belgeler/Gercek_Donanim_Seri_Dongu.md	-	--komut 'ag durum'	--komut 'ag durumm'	1	calistir_dalga36_donanim_paket	geniş	evet	-
+tests/drivers/uart/dalga36_guc_harness.sh	17	test/ornekler/kem_os_x86_kabuk.kem	-	eğer yeniden { guc_yeniden_asama(0); }	eğer yeniden { güvensiz { guc_reset_adr=0; } guc_yeniden_asama(0); }	1	calistir_dalga36_guc	geniş	evet	-
+tests/drivers/uart/dalga36_seri_dosya_qemu.py	35	test/ornekler/kem_os_x86_kabuk.kem	-	kd_hex_n(crc,8)	kd_hex_n(crc^1,8)	1	calistir_dalga36_seri_dosya	geniş	evet	-
+tests/drivers/uart/dalga44_donanim.sh	18	test/ornekler/kem_os_x86_kabuk.kem	-	küresel değişken ks_masa_usb_kayip: tam64 = 0;	küresel değişken ks_masa_usb_kayip: tam64 = 7;	1	dalga44-donanim	geniş	evet	-
+tests/drivers/uart/dalga44_psci.sh	16	build/kem_os_comb.kem	-	kas_psci_yontem(kdtb_adres())	kas_psci_yontem(0)	1	dalga44-psci	geniş	evet	-
+tests/drivers/uart/dalga44_yeniden.sh	15	test/ornekler/kem_os_x86_kabuk.kem	-	eğer yeniden { guc_yeniden_asama(0); }	eğer yeniden { güvensiz { guc_reset_adr=0; } guc_yeniden_asama(0); }	1	dalga44-yeniden	geniş	evet	-
+tests/drivers/uart/dalga75_sabotaj.py	13	test/ornekler/kem_os_x86_kabuk.kem	-	    değişken iki: mantıksal = bm_esit(cmd,\"yaz\")	    eğer bm_esit(cmd,\"yaz\") { güvensiz { değişken sizan: tam64=malloc(64) olarak tam64; } }\n    değişken iki: mantıksal = bm_esit(cmd,\"yaz\")	1	elle	dışarıda	evet	-
+tests/drivers/uart/dalga75_sabotaj.py	15	test/ornekler/kem_os_x86_kabuk.kem	-	değilse { ag_tcp_yankila(s,n); }	değilse eğer ag_tcp_bitti%5==4 {\n                tcp_oku(s,buf,0,n); tcp_kapat_iste(s);\n            } değilse { ag_tcp_yankila(s,n); }	1	elle	dışarıda	evet	-
+tests/drivers/uart/dalga75_sabotaj.py	18	test/ornekler/kem_os_x86_kabuk.kem	-	    değişken iki: mantıksal = bm_esit(cmd,\"yaz\")	    eğer bm_esit(cmd,\"sil\") { ver tamam(doğru); }\n    değişken iki: mantıksal = bm_esit(cmd,\"yaz\")	1	elle	dışarıda	evet	-
+tests/drivers/uart/kur87.py	43	test/ornekler/kem_os_x86_kabuk.kem	-	eğer bm_esit(cmd,\"bolum\") ve bm_esit(arg,\"durum\")	eğer bm_esit(cmd,\"sinir87\") { ver sinir87(d,arg); }\n    eğer bm_esit(cmd,\"bolum\") ve bm_esit(arg,\"durum\")	1	calistir_ortak_kur	tam	evet	-
+tests/drivers/uart/kur87.py	137	test/kullanici/masaustu.kem	-	işlev kullanici_main(	işlev masa_main(	1	calistir_ortak_kur	tam	evet	-
+tests/drivers/uart/sira89.py	22	build/kem_os_comb.kem	ramfb	ARF_MASA_PROFIL: mantıksal=yanlış	ARF_MASA_PROFIL: mantıksal=doğru	1	calistir_arm_girdi89	tam	evet	-
+tests/drivers/uart/sira89.py	23	build/kem_os_comb.kem	ramfb	arf_masa_profili=malloc(48)	arf_masa_profili=malloc(336)	1	calistir_arm_girdi89	tam	evet	-
+tests/drivers/uart/sira89.py	24	build/kem_os_comb.kem	ramfb	kg_yaz64(p+24,sunum-bas);	kg_yaz64(p+48,taban);\n                kg_yaz64(p+56,m.odak olarak tam64);\n                kg_yaz64(p+64,kem_bump);\n     … [523 karakter, sha256=a3da12ef2873eb26e6b81b490260723f74aadc34a64619d37796d0b251198953]	1	calistir_arm_girdi89	tam	evet	-
+tests/drivers/usb/dalga36_rndis_qemu.py	24	test/ornekler/kem_os_x86_kabuk.kem	-	değişken x: XhciDurum = v;	değişken x: XhciDurum = v; x.rndis_oncelik=doğru;	1	calistir_dalga36_rndis	geniş	evet	-
+tests/drivers/usb/dalga36_rndis_qemu.py	28	test/ornekler/kem_os_x86_kabuk.kem	-	kem_mmio_yaz32(hedef+8,(RNDIS_PAKET_BASLIK-8) olarak tam64)	kem_mmio_yaz32(hedef+8,(RNDIS_PAKET_BASLIK-9) olarak tam64)	1	calistir_dalga36_rndis	geniş	evet	-
+tests/drivers/uygulama/duzenle_pano_harness.sh	15	tests/drivers/uygulama/duzenle_pano_test.kem.in	-	@IKINCI@	159	1	calistir_duzenle_pano	tam	hayır	-
+tests/drivers/uygulama/duzenle_pano_harness.sh	15	tests/drivers/uygulama/duzenle_pano_test.kem.in	-	@ILK@	196	1	calistir_duzenle_pano	tam	hayır	-
+tests/kural/boz.py	34	tools/kural/olc.py	-	if iz - noktalar.keys():	f'iz.discard({n})\\n        {hedef}'	1	calistir_kural_sabotaj	geniş	evet	Yakalanan iz numarası korpus koşumunda belirleniyor
+tests/lsp153/sabotaj.py	8	editor/vscode-kemgu/istemci.js	-	character: p.character	character: p.character - 1	1	elle	dışarıda	evet	-
+tests/lsp153/sabotaj.py	9	editor/vscode-kemgu/istemci.js	-	tanilar.set(d.uri, diagnostics.map	tanilar.set(d.uri, [].map	1	elle	dışarıda	evet	-
+tests/lsp153/sabotaj.py	10	editor/vscode-kemgu/istemci.js	-	version != null && version !== surum	false	1	elle	dışarıda	evet	-
+tests/lsp153/sabotaj.py	11	editor/vscode-kemgu/istemci.js	-	d.version === surum	true	1	elle	dışarıda	evet	-
+tests/lsp153/sabotaj.py	12	editor/vscode-kemgu/istemci.js	-	750);\n                await son	5000);\n                await son	1	elle	dışarıda	evet	-
+tests/lsp153/sabotaj.py	13	editor/vscode-kemgu/istemci.js	-	tekrar++ < 2	tekrar++ < 3	1	elle	dışarıda	evet	-
+tests/lsp153/sabotaj.py	14	editor/vscode-kemgu/istemci.js	-	v.Location(v.Uri.parse(yer.uri), aralik(yer.range))	v.Location(v.Uri.parse(yer.uri), aralik({start:p,end:p}))	1	elle	dışarıda	evet	-
+tests/lsp153/sabotaj.py	16	editor/vscode-kemgu/istemci.js	-	aralik(e.range), e.newText	aralik(e.range), 'yanlış'	1	elle	dışarıda	evet	-
+tests/lsp153/sabotaj.py	17	editor/vscode-kemgu/istemci.js	-	komut('calistir')	komut('--check')	1	elle	dışarıda	evet	-
+tests/lsp153/sabotaj.py	18	editor/vscode-kemgu/istemci.js	-	if (!alan.isTrusted)	if (false)	1	elle	dışarıda	evet	-
+tests/lsp153/sabotaj.py	19	editor/vscode-kemgu/istemci.js	-	if (diger !== d && uygun(diger))	if (false)	1	elle	dışarıda	evet	-
+tests/lsp153/sabotaj.py	20	editor/vscode-kemgu/istemci.js	-	gonder('exit');	gonder('çık');	1	elle	dışarıda	evet	-
+tests/lsp153/sabotaj.py	21	editor/vscode-kemgu/istemci.js	-	kalan = kalan.subarray(bitis);	kalan = Buffer.alloc(0);	1	elle	dışarıda	evet	-
+tests/qemu/ag_arp_sessiz.py	9	test/ornekler/kem_os_x86_kabuk.kem	-	değişken sonuc: tam32 = l3_al(&değişken s,rx,n,tx,ms,lo);	değişken sonuc: tam32 = l3_al(&değişken s,rx,n,tx,ms,lo);\n        eğer sonuc==42 ve ag_be16(tx,12)==2054 ve ag_be16(tx,20)==2 { sonuc=0; }	1	calistir_bm_x86_ag_l3	tam	evet	-
+tests/qemu/ag_tablo_imaj.py	16	test/ornekler/kem_os_x86_kabuk.kem	-	işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {	// Yalnız sınama imajına bağlanır. Tüm çağrılar yerel tablolarda çalışır.\nişlev ag_tablo_sina() -> tam32 { güvensiz {\n  … [1819 karakter, sha256=59e781e044071faa47c856de727addc4dbe7c0d4359286dd2aea1f5a57042b52]	1	calistir_bm_x86_nic	dışarıda	evet	-
+tests/qemu/bellek111.py	30	test/kullanici/duzenle.kem	-	iken doğru {\n        eğer sis_olay_bekle(p,3,-1) < 0 { ver 6; }	\n    değişken n111: tam64=0;\n    iken doğru {\n        olcu_dur(n111,p);\n        eğer n111==ISINMA111+ADET111 { ver 0; }\n        kag_koy(p,0,1); kag_koy(p,3,1); kag_koy(p,4,0);\n        eğer n111%2==0 { kag_koy(p,1,30); kag_koy(p,2,97); }\n        değilse { kag_koy(p,1,14); kag_koy(p,2,0); }\n        n111=n111+1;	1	calistir_bellek111	tam	evet	-
+tests/qemu/bellek111.py	40	test/kullanici/masaustu.kem	-	işlev kullanici_main(	işlev olcu_asli(	1	calistir_bellek111_uzun	dayanıklılık	evet	-
+tests/qemu/bellek111.py	40	test/kullanici/nc.kem	-	işlev kullanici_main(	işlev olcu_asli(	1	calistir_bellek111	tam	evet	-
+tests/qemu/bellek111.py	40	test/kullanici/ssh.kem	-	işlev kullanici_main(	işlev olcu_asli(	1	calistir_bellek111	tam	evet	-
+tests/qemu/bellek111.py	42	tests/qemu/bellek111.kem.in	nc	sis_tus_bekle(p)	0	1	calistir_bellek111	tam	evet	-
+tests/qemu/cizim135.py	55	test/kullanici/masaustu.kem	hazırlanmış	değil tam_kare ve h.taban!=0 ve t.iskelet	yanlış	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	56	test/kullanici/masaustu.kem	hazırlanmış	değişken fark: mantıksal=h.taban!=0 ve t.geri==0;	değişken fark: mantıksal=yanlış;	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	57	test/kullanici/masaustu.kem	hazırlanmış	değişken sayfa: mantıksal=t.tur==MENU_DUZENLE ve t.geri==0	değişken sayfa: mantıksal=t.tur==MENU_DUZENLE ve (kod==329 veya kod==337) ve mod==0 ve t.belge.girdi==0 ve t.geri==0	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	59	test/kullanici/masaustu.kem	hazırlanmış	değişken tum: mantıksal=h.taban==0	değişken tum: mantıksal=değil fare veya h.taban==0	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	60	test/kullanici/masaustu.kem	hazırlanmış	eski<0 veya yeni<0 veya eski/100	doğru veya eski<0 veya yeni<0 veya eski/100	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	61	test/kullanici/masaustu.kem	hazırlanmış	 ve zarf<=b.gen*b.yuk+(sag-x)*(alt-y)		1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	63	test/kullanici/masaustu.kem	hazırlanmış	yapı MasaIcerik {	yapı MasaIcerik {say135: tam64;	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	64	test/kullanici/masaustu.kem	hazırlanmış	MasaIcerik {font:f,	MasaIcerik {say135:0,font:f,	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	65	test/kullanici/masaustu.kem	hazırlanmış	(*ptr).klip_sol=sol;	(*ptr).say135=masa_kare_profili; (*ptr).klip_sol=sol;	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	67	test/kullanici/masaustu.kem	hazırlanmış	güvensiz { masa_font_baglam=baglam; }	\n    değişken say135: tam64=kag_ayir(16);\n    eğer say135==0 { ver 78; }\n    term_sayi_koy(say135,0,0); term_sayi_koy(say135,1,0);\n    güvensiz { masa_font_baglam=baglam; masa_kare_profili=say135; }	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	75	test/kullanici/masaustu.kem	hazırlanmış	eğer masa_oran==100 { ver sis_piksel_dikdortgeni	term_sayi_koy(masa_kare_profili,0,sis_alan(masa_kare_profili,0)+sis_alan(alan,2)*sis_alan(alan,3)); eğer masa_oran==100 { ver sis_piksel_dikdortgeni	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	75	test/kullanici/masaustu.kem	hazırlanmış	eğer masa_oran==100 { ver sis_piksel_satiri	term_sayi_koy(masa_kare_profili,0,sis_alan(masa_kare_profili,0)+gen); eğer masa_oran==100 { ver sis_piksel_satiri	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	77	test/kullanici/masaustu.kem	hazırlanmış	eğer kod==32 veya bas>=son { ver; }	eğer kod==32 veya bas>=son { ver; } eğer satir==0 { term_sayi_koy(ic.say135,1,sis_alan(ic.say135,1)+1); }	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	79	test/kullanici/masaustu.kem	hazırlanmış	eğer masa_oran==100 veya masa_font_baglam==0	\n        değişken k135: tam32=0;\n        iken k135<metin_uzunluk(s) {\n            değişken b135: tam32=(metin_bayt(s,k13… [466 karakter, sha256=3687d6fb9b375caac9484f91ac6a02814566fdbf3e25c43d4727f471d994fa88]	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	90	test/kullanici/masaustu.kem	hazırlanmış	değişken saat: tam64=masa_saat(is,erisim.saat_farki,olcum.saat_dakika);	değişken saat: tam64=123456; olcum.cpu_grafik=0; olcum.bellek=42; olcum.disk=7;	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	92	test/kullanici/masaustu.kem	hazırlanmış	eğer sis_tik()>=sonraki {	eğer yanlış {	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	93	test/kullanici/masaustu.kem	hazırlanmış	eğer m.giris>0 {	m.giris=0; eğer m.giris>0 {	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	95	test/kullanici/masaustu.kem	hazırlanmış	değişken son_girdi: tam64=sis_tik();	değişken son_girdi: tam64=sis_tik();\n    bildirimler=0;\n    değişken sira135: tam64=0;\n    değişken yazi135: tam64=kag_ayir(24);\n    değişken sinir135: tam64=22;\n    değişken tur135: tam64=0;	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	95	test/kullanici/masaustu.kem	hazırlanmış	değişken son_girdi: tam64=sis_tik();	değişken son_girdi: tam64=sis_tik();\n    bildirimler=0;\n    değişken sira135: tam64=0;\n    değişken yazi135: tam64=kag_ayir(24);\n    değişken sinir135: tam64=22;\n    değişken tur135: tam64=100;	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	104	test/kullanici/masaustu.kem	hazırlanmış	say135: tam64=kag_ayir(16)	say135: tam64=kag_ayir(24)	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	106	test/kullanici/masaustu.kem	hazırlanmış	eğer masa_oran==100 { ver sis_piksel_satiri	term_sayi_koy(masa_kare_profili,2,kem_bump-kul_heap_alt()); eğer masa_oran==100 { ver sis_piksel_satiri	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	114	test/kullanici/masaustu.kem	hazırlanmış	değilse { r=sis_terminal_olay(olay,ms); }	        değilse {\n            // Son olayın boyut ve içerik güncellemesi de tamamlandı.\n            eğer sira135>0 ve (s… [4843 karakter, sha256=31605a7c0bee8ada92c1695a077df5595f378d0d59fb570f7a936fa26637d76e]	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	114	test/kullanici/masaustu.kem	hazırlanmış	değilse { r=sis_terminal_olay(olay,ms); }	        değilse {\n            // Son olayın boyut ve içerik güncellemesi de tamamlandı.\n            eğer sira135>0 ve (s… [4966 karakter, sha256=a63c058d648177b205a233f5f9998b9c0917f6493e06a5fa1794f1bce9fec3e3]	1	olc_masa135	dışarıda	evet	-
+tests/qemu/dalga101.py	26	build/kem_os_comb.kem	hazırlanmış	kg_oku64(alt) != alt	kg_oku64(alt) == 1	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	26	build/kem_os_x86_comb.kem	hazırlanmış	kg_oku64(alt) != alt	kg_oku64(alt) == 1	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	27	build/kem_os_comb.kem	hazırlanmış	    kg_yaz64(kayit, fn_kapanis	\n    değişken j: tam64=8;\n    iken j<KG_DIL_YIGIN { kg_yaz64(yb+j,yb); j=j+8; }\n    kg_yaz64(kayit, fn_kapanis	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	27	build/kem_os_x86_comb.kem	hazırlanmış	    kg_yaz64(kayit, fn_kapanis	\n    değişken j: tam64=8;\n    iken j<KG_DIL_YIGIN { kg_yaz64(yb+j,yb); j=j+8; }\n    kg_yaz64(kayit, fn_kapanis	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	31	build/kem_os_comb.kem	hazırlanmış	    free(kg_oku64(kayit + 48)	\n    değişken yb: tam64=kg_oku64(kayit+48);\n    değişken j: tam64=8;\n    iken j<KG_DIL_YIGIN ve kg_oku64(yb+j)==yb { j=j+8; }\n    d101_dip=KG_DIL_YIGIN-j;\n    free(kg_oku64(kayit + 48)	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	31	build/kem_os_x86_comb.kem	hazırlanmış	    free(kg_oku64(kayit + 48)	\n    değişken yb: tam64=kg_oku64(kayit+48);\n    değişken j: tam64=8;\n    iken j<KG_DIL_YIGIN ve kg_oku64(yb+j)==yb { j=j+8; }\n    d101_dip=KG_DIL_YIGIN-j;\n    free(kg_oku64(kayit + 48)	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	53	build/kem_os_comb.kem	hazırlanmış	değişken k: tam64=0;\n    güvensiz { k=kg_kanal_ac(257); eğer k==0 { ver 0; } }	değişken k: kanal<tam64> = kanal_oluştur(257);	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	53	build/kem_os_x86_comb.kem	hazırlanmış	değişken k: tam64=0;\n    güvensiz { k=kg_kanal_ac(257); eğer k==0 { ver 0; } }	değişken k: kanal<tam64> = kanal_oluştur(257);	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	56	build/kem_os_comb.kem	hazırlanmış	güvensiz { kg_kanal_kapat(k); free(k olarak *tam8); }		1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	56	build/kem_os_x86_comb.kem	hazırlanmış	güvensiz { kg_kanal_kapat(k); free(k olarak *tam8); }		1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	59	build/kem_os_comb.kem	hazırlanmış	iken kem_kanal_oku(k olarak	iken kem_kanal_dene_oku(k olarak	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	59	build/kem_os_comb.kem	hazırlanmış	iken kem_kanal_yaz(k olarak	iken kem_kanal_dene_yaz(k olarak	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	59	build/kem_os_x86_comb.kem	hazırlanmış	iken kem_kanal_oku(k olarak	iken kem_kanal_dene_oku(k olarak	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	59	build/kem_os_x86_comb.kem	hazırlanmış	iken kem_kanal_yaz(k olarak	iken kem_kanal_dene_yaz(k olarak	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	64	build/kem_os_comb.kem	hazırlanmış	kg_yaz64(hedef, kdl_kanal_al((k + 8) olarak *tam8));	kg_yaz64(hedef, kdl_kanal_al((k + 8) olarak *tam8));\n        eğer kg_oku64(k + 24) > 2 {\n            değişken v: tam64=k… [472 karakter, sha256=80ddd0767e8559b5565233c8418b48433d1bfd94ddf7ee330b3d4071a3e8af24]	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	64	build/kem_os_x86_comb.kem	hazırlanmış	kg_yaz64(hedef, kdl_kanal_al((k + 8) olarak *tam8));	kg_yaz64(hedef, kdl_kanal_al((k + 8) olarak *tam8));\n        eğer kg_oku64(k + 24) > 2 {\n            değişken v: tam64=k… [472 karakter, sha256=80ddd0767e8559b5565233c8418b48433d1bfd94ddf7ee330b3d4071a3e8af24]	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	78	build/kem_os_comb.kem	hazırlanmış	kdl_kanal_gonder((k + 8) olarak *tam8, v);	eğer kg_oku64(k + 24) > 2 { v = v + 1 - 2*(v%2); }\n        kdl_kanal_gonder((k + 8) olarak *tam8, v);	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	78	build/kem_os_x86_comb.kem	hazırlanmış	kdl_kanal_gonder((k + 8) olarak *tam8, v);	eğer kg_oku64(k + 24) > 2 { v = v + 1 - 2*(v%2); }\n        kdl_kanal_gonder((k + 8) olarak *tam8, v);	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	85	build/kem_os_comb.kem	hazırlanmış	kg_kesme_sakla()	0	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	85	build/kem_os_x86_comb.kem	hazırlanmış	kg_kesme_sakla()	0	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	86	build/kem_os_comb.kem	hazırlanmış	kg_kesme_geri(f);		1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	86	build/kem_os_x86_comb.kem	hazırlanmış	kg_kesme_geri(f);		1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	89	build/kem_os_comb.kem	hazırlanmış	kdl_kanal_gonder((k + 8) olarak *tam8, v);	eğer kg_oku64(k + 24) > 2 { v = v - v % 2; }\n        kdl_kanal_gonder((k + 8) olarak *tam8, v);	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	89	build/kem_os_x86_comb.kem	hazırlanmış	kdl_kanal_gonder((k + 8) olarak *tam8, v);	eğer kg_oku64(k + 24) > 2 { v = v - v % 2; }\n        kdl_kanal_gonder((k + 8) olarak *tam8, v);	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	99	build/kem_os_comb.kem	hazırlanmış	*hucre = deger;	eğer *pn>2 {\n            değişken bayrak: tam64=kg_kesme_sakla();\n            kg_kesme_geri(bayrak);\n            eğer (bayrak&128)==0 { kem_panik(\"PANIK: kanal yazarken kesme acik\"); }\n        }\n        *hucre = deger;	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	99	build/kem_os_comb.kem	hazırlanmış	kdl_kanal_gonder((k + 8) olarak *tam8, v);	eğer kg_oku64(k + 24)>2 {\n            değişken bayrak: tam64=kg_kesme_sakla();\n            kg_kesme_geri(bayrak);\n            eğer (bayrak&128)==0 { kem_panik(\"PANIK: kanal yazarken kesme acik\"); }\n        }\n        kdl_kanal_gonder((k + 8) olarak *tam8, v);	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	99	build/kem_os_x86_comb.kem	hazırlanmış	*hucre = deger;	eğer *pn>2 {\n            değişken bayrak: tam64=kg_kesme_sakla();\n            kg_kesme_geri(bayrak);\n            eğer (bayrak&512)!=0 { kem_panik(\"PANIK: kanal yazarken kesme acik\"); }\n        }\n        *hucre = deger;	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	99	build/kem_os_x86_comb.kem	hazırlanmış	kdl_kanal_gonder((k + 8) olarak *tam8, v);	eğer kg_oku64(k + 24)>2 {\n            değişken bayrak: tam64=kg_kesme_sakla();\n            kg_kesme_geri(bayrak);\n            eğer (bayrak&512)!=0 { kem_panik(\"PANIK: kanal yazarken kesme acik\"); }\n        }\n        kdl_kanal_gonder((k + 8) olarak *tam8, v);	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	148	build/kem_os_comb.kem	hazırlanmış	    değişken once: tam64=0;\n    değişken sonra: tam64=0;	\n        eşleş görev_başlat(|| d101_bos()) {\n            tamam(g1) => {\n                \n        eşleş görev_başlat(|| d… [3847 karakter, sha256=0d5fc9fc1bc682978cdd01dec027fd8d94ba730096f3ae9d17255d437112d4c5]	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	148	build/kem_os_x86_comb.kem	hazırlanmış	    değişken once: tam64=0;\n    değişken sonra: tam64=0;	\n        eşleş görev_başlat(|| d101_bos()) {\n            tamam(g1) => {\n                \n        eşleş görev_başlat(|| d… [3847 karakter, sha256=0d5fc9fc1bc682978cdd01dec027fd8d94ba730096f3ae9d17255d437112d4c5]	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	152	build/kem_os_comb.kem	hazırlanmış	    değişken r: tam64 = kg_oku64(kayit + 32);	\n    değişken r: tam64 = kg_oku64(kayit + 32);\n    değişken bol: tam64=kg_oku64(kayit+16);\n    değişken ilk: tam64=kg_oku64(bol);\n    değişken yb: tam64=kg_oku64(kayit+48);	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	152	build/kem_os_x86_comb.kem	hazırlanmış	    değişken r: tam64 = kg_oku64(kayit + 32);	\n    değişken r: tam64 = kg_oku64(kayit + 32);\n    değişken bol: tam64=kg_oku64(kayit+16);\n    değişken ilk: tam64=kg_oku64(bol);\n    değişken yb: tam64=kg_oku64(kayit+48);	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	157	build/kem_os_comb.kem	hazırlanmış	    free(g);\n    ver r;	\n    free(g);\n    eğer gb_serbest_mi(bol-16)+gb_serbest_mi(ilk-16)+gb_serbest_mi(yb-16)+gb_serbest_mi(kayit-16)!=4 {\n        kem_panik(\"PANIK: gorev kaynaklari\");\n    }\n    ver r;	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	157	build/kem_os_x86_comb.kem	hazırlanmış	    free(g);\n    ver r;	\n    free(g);\n    eğer gb_serbest_mi(bol-16)+gb_serbest_mi(ilk-16)+gb_serbest_mi(yb-16)+gb_serbest_mi(kayit-16)!=4 {\n        kem_panik(\"PANIK: gorev kaynaklari\");\n    }\n    ver r;	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	164	build/kem_os_comb.kem	hazırlanmış	iken id < kem_psayi ve kg_psp_oku(id) != 0	iken id < kem_psayi	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
+tests/qemu/dalga101.py	164	build/kem_os_x86_comb.kem	hazırlanmış	iken id < kem_psayi ve kg_psp_oku(id) != 0	iken id < kem_psayi	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
+tests/qemu/dalga101_fp.py	60	boot/start_aarch64.S	hazırlanmış	    mov     sp, x0\n\n    /* 1b.	    mov     sp, x0\n    sub x1, x0, #16384\n    mov x2, x1\n0:  str x1, [x2], #8\n    cmp x2, x0\n    b.lo 0b\n\n    /* 1b.	1	calistir_bm_arm_es101	tam	evet	-
+tests/qemu/dalga101_fp.py	68	boot/start_aarch64.S	FP_GERI	ldp q0, q1, [sp, #0]	nop	1	elle	dışarıda	hayır	-
+tests/qemu/dalga101_fp.py	102	boot/start_x86_64.S	hazırlanmış	    call    kdl_idt_kur	    leaq -16384(%rsp), %rax\n    movq %rax, %rdi\n    movl $2048, %ecx\n    cld\n    rep stosq\n    call    kdl_idt_kur	1	calistir_bm_x86_es101	tam	evet	-
+tests/qemu/dalga101_fp.py	108	boot/start_x86_64.S	FP_GERI	fxrstor64 (%rsp)	nop	1	elle	dışarıda	hayır	-
+tests/qemu/dalga101_fp.py	115	boot/start_aarch64.S	hazırlanmış	bl      kdl_irq_isle	stp x0, x8, [sp, #-16]!\nmov x8, #0\nsvc #0\nldp x0, x8, [sp], #16\nmovi v0.16b, #0\nmovi v1.16b, #0\nmovi v2.16b, #0\nmovi v3.… [646 karakter, sha256=140b99651c028a72735aa85adada46aef4ca164c1599b0b83aec3544aa4a57d3]	1	calistir_bm_arm_es101	tam	evet	-
+tests/qemu/dalga101_fp.py	115	boot/start_x86_64.S	hazırlanmış	call    kdl_irq_isle	xor %eax, %eax\nint $0x80\npxor %xmm0, %xmm0\npxor %xmm1, %xmm1\npxor %xmm2, %xmm2\npxor %xmm3, %xmm3\npxor %xmm4, %xmm4\npxor %xmm5, %xmm5\npxor %xmm6, %xmm6\npxor %xmm7, %xmm7\npxor %xmm8, %xmm8\npxor %xmm9, %xmm9\npxor %xmm10, %xmm10\npxor %xmm11, %xmm11\npxor %xmm12, %xmm12\npxor %xmm13, %xmm13\npxor %xmm14, %xmm14\npxor %xmm15, %xmm15\nldmxcsr d101_bos(%rip)\ncall    kdl_irq_isle	1	calistir_bm_x86_es101	tam	evet	-
+tests/qemu/dalga101_fp.py	116	boot/start_aarch64.S	hazırlanmış	bl      kdl_syscall_isle	mov x9, sp\nadrp x10, d101_dip\nstr x9, [x10, :lo12:d101_dip]\nmovi v0.16b, #0\nmovi v1.16b, #0\nmovi v2.16b, #0\nmovi v3.16b,… [646 karakter, sha256=3a024400fab676149afe6de57854577323bac6268ff5a6ea58ccfa1f7c9df211]	1	calistir_bm_arm_es101	tam	evet	-
+tests/qemu/dalga101_fp.py	116	boot/start_x86_64.S	hazırlanmış	call    kdl_syscall_isle	movq %rsp, d101_dip(%rip)\npxor %xmm0, %xmm0\npxor %xmm1, %xmm1\npxor %xmm2, %xmm2\npxor %xmm3, %xmm3\npxor %xmm4, %xmm4\npxor %xmm5, %xmm5\npxor %xmm6, %xmm6\npxor %xmm7, %xmm7\npxor %xmm8, %xmm8\npxor %xmm9, %xmm9\npxor %xmm10, %xmm10\npxor %xmm11, %xmm11\npxor %xmm12, %xmm12\npxor %xmm13, %xmm13\npxor %xmm14, %xmm14\npxor %xmm15, %xmm15\nldmxcsr d101_bos(%rip)\ncall    kdl_syscall_isle	1	calistir_bm_x86_es101	tam	evet	-
+tests/qemu/dalga28_arm_acilis_kahin.py	25	build/kem_os_comb.kem	hazırlanmış	işlev main() -> tam32 {\n	işlev dalga28_arm_iz(ad: metin) {\n    değişken zaman: tam64 = kgic_sayac();\n    uart_metin(\"ARM PROFIL \"); uart_metin(ad); uart_metin(\" \");\n    uart_onaltilik(zaman olarak dtam64); uart_metin(\" \");\n    uart_onaltilik(kz_cntfrq() olarak dtam64); uart_satir(\"\");\n}\nişlev main() -> tam32 {\n    dalga28_arm_iz(\"giris\");\n	1	calistir_dalga28_arm_acilis	geniş	evet	-
+tests/qemu/dalga28_arm_acilis_kahin.py	26	build/kem_os_comb.kem	hazırlanmış	    eşleş av_bagla(base) {\n	    dalga28_arm_iz(\"disk\");\n    eşleş av_bagla(base) {\n	1	calistir_dalga28_arm_acilis	geniş	evet	-
+tests/qemu/dalga28_arm_acilis_kahin.py	27	build/kem_os_comb.kem	hazırlanmış	    uart_metin(\"kemgu> \");\n    iken doğru {	    dalga28_arm_iz(\"istem\");\n    uart_metin(\"kemgu> \");\n    iken doğru {	1	calistir_dalga28_arm_acilis	geniş	evet	-
+tests/qemu/dalga43_arm.py	353	tests/qemu/ramfb_eski.kem.in	-	sabit ARF_MASA_PROFIL: mantıksal=yanlış;	sabit ARF_MASA_PROFIL: mantıksal=doğru;	1	dalga43-arm	geniş	evet	-
+tests/qemu/dalga43_etki_olcum.py	22	test/kullanici/masaustu.kem	-	m.denetimler=denetimler; m.duvar=oturum;	m.denetimler=denetimler; m.duvar=oturum; m.golge=tam_ekran ve değil oturum;	1	dalga43-etki-olcum	geniş	evet	-
+tests/qemu/dalga43_profil.py	18	test/kullanici/masaustu.kem	-	değişken yeni_olcum: MasaOlcum=masa_olcum(is,cpu.grafik);	cpu.grafik=0; değişken yeni_olcum: MasaOlcum=masa_olcum(is,cpu.grafik);	1	dalga43-profil	geniş	evet	-
+tests/qemu/dalga43_profil.py	22	test/kullanici/masaustu.kem	-	sabit MASA_PROFIL: mantıksal = yanlış;	sabit MASA_PROFIL: mantıksal = doğru;	1	dalga43-profil	geniş	evet	-
+tests/qemu/dalga43_surec.py	46	test/ornekler/kem_os_x86_kabuk.kem	-	eşleş kxs_hazirla(uefi_surec_ayirici,p.son_program.plan,argv,ortam,ebeveyn) {	değişken tutulan: Dizi<tam64> = d43_baski_al(ebeveyn,p.son_program.ad,\n            kxs_cerceve_sayisi(kxs_yer(p.son_program.plan.giris)));\n        değişken aday: sonuç<tam64,metin> = kxs_hazirla(uefi_surec_ayirici,p.son_program.plan,argv,ortam,ebeveyn);\n        d43_baski_iade(tutulan);\n        eşleş aday {	1	dalga43-cokme	geniş	evet	-
+tests/qemu/dalga43_tarayici.py	130	test/kullanici/indir.kem	-	eğer yon==YON_SINIR	eğer yon==YON_SINIR+1	1	dalga43-tarayici	geniş	evet	-
+tests/qemu/dalga43_tarayici.py	130	test/kullanici/indir.kem	-	iken yon<=YON_SINIR	iken yon<=YON_SINIR+1	1	dalga43-tarayici	geniş	evet	-
+tests/qemu/dalga46_arm_tani.py	65	boot/start_aarch64.S	-	    bl      main	91: wfe\n    b 91b	1	dalga46-arm-tani	geniş	evet	-
+tests/qemu/dalga46_arm_tani.py	159	build/kem_os_comb.kem	-	    iken kgic_oku32(base + VM_STATUS)!=0 {	    vblk_kuyruk_kur(base);\n    iken kgic_oku32(base + VM_VERSION)!=0 {	1	dalga46-arm-tani	geniş	evet	-
+tests/qemu/dalga46_arm_tani.py	170	build/kem_os_comb.kem	-	ko_virtio_durdur(base); ver -7;	ver -7;	2	dalga46-arm-tani	geniş	evet	-
+tests/qemu/dalga46_arm_tani.py	184	build/kem_os_comb.kem	-	    eğer bm_esit(cmd,\"echo\") { ekran_cift_yaz(	    eğer bm_esit(cmd,\"echo\") ve bm_esit(arg,\"dalga46-panik\") { kah_panik(); }\n    eğer bm_esit(cmd,\"echo\") { ekran_cift_yaz(	1	dalga46-arm-tani	geniş	evet	-
+tests/qemu/dalga48_guvenli.py	36	test/ornekler/kem_os_x86_kabuk.kem	-	}\nişlev kd_ag_acilis_biti()	\n    değişken deney: mantıksal=(bit==2 ve uefi_surucu_kapali(8192)) veya\n        (bit==8 ve uefi_surucu_kapali(2048)) veya (bit==256 ve uefi_surucu_kapali(128));\n    eğer deney ve değil surucu_init_engel(bit) {\n        bm_yaz(\"DALGA48 TAKILMA\");\n        iken doğru { kdl_idle(); }\n    }\n}\nişlev kd_ag_acilis_biti()	1	dalga48-guvenli	geniş	evet	-
+tests/qemu/dalga48_guvenli.py	40	test/ornekler/kem_os_x86_kabuk.kem	-	kara=acilis_gunluk_otomatik(eski);	kara=0;	1	dalga48-guvenli	geniş	evet	-
+tests/qemu/dalga48_http_ps2.py	25	test/ornekler/kem_os_x86_kabuk.kem	-	değişken fare_kimlik: tam32 = ps2_kesme_kur();	değişken fare_kimlik: tam32 = ps2_kur();	1	dalga48-http-ps2	geniş	evet	-
+tests/qemu/dalga52_kemgu_kahin.py	59	runtime/mimari/x86_64/kullanici/kem_kullanici_arac.kem	-	sabit KEM_ARAC_OLC: mantıksal = yanlış;	sabit KEM_ARAC_OLC: mantıksal = doğru;	1	dalga52-token	geniş	evet	-
+tests/qemu/dalga53_ilk_acilis_olcum.py	45	test/kullanici/masaustu.kem	-	            masa_ilk_acilis(olay,ilk==1);\n        }	            masa_ilk_acilis(olay,ilk==1);\n        }\n        değişken d53_sure: tam64=masa_profil_saat()-d53_bas;\n       … [538 karakter, sha256=b19c19404fbdc080d3f66f52a7fc96bb097d15ec925190e4d1ac9cf527def639]	1	dalga53-acilis-olcum	dayanıklılık	evet	-
+tests/qemu/dalga53_ilk_acilis_olcum.py	45	test/kullanici/masaustu.kem	-	        değişken ilk: tam64=sis_masa_ayar_yaz(10,0,0);	        değişken d53_bas: tam64=masa_profil_saat();\n        değişken ilk: tam64=sis_masa_ayar_yaz(10,0,0);	1	dalga53-acilis-olcum	dayanıklılık	evet	-
+tests/qemu/dalga53_ilk_acilis_olcum.py	45	test/kullanici/masaustu.kem	-	        değişken ilk: tam64=sis_masa_ayar_yaz(10,0,0);	        değişken d53_bas: tam64=masa_profil_saat();\n        değişken ilk: tam64= -1;	1	dalga53-acilis-olcum	dayanıklılık	evet	-
+tests/qemu/dalga53_ilk_acilis_olcum.py	45	test/kullanici/masaustu.kem	-	        değişken ilk: tam64=sis_masa_ayar_yaz(10,0,0);	        değişken d53_bas: tam64=masa_profil_saat();\n        sis_uyu(25);\n        değişken ilk: tam64=sis_masa_ayar_yaz(10,0,0);	1	dalga53-acilis-olcum	dayanıklılık	evet	-
+tests/qemu/dalga53_ilk_acilis_olcum.py	45	test/kullanici/masaustu.kem	-	        değişken ilk: tam64=sis_masa_ayar_yaz(10,0,0);	        değişken d53_bas: tam64=masa_profil_saat();\n        sis_uyu(25);\n        değişken ilk: tam64= -1;	1	dalga53-acilis-olcum	dayanıklılık	evet	-
+tests/qemu/dalga53_llvm.py	69	runtime/mimari/x86_64/kullanici/kem_kullanici_arac.kem	-	sabit KEM_ARAC_OLC: mantıksal = yanlış;	sabit KEM_ARAC_OLC: mantıksal = doğru;	1	dalga53-llvm	geniş	evet	-
+tests/qemu/dalga54_olcum.py	21	test/ornekler/kem_os_x86_kabuk.kem	-	bulunan=bulunan|pci_bulunan(kim,sinif);		1	dalga54-olcum	geniş	evet	-
+tests/qemu/dalga54_olcum.py	21	test/ornekler/kem_os_x86_kabuk.kem	-	pci_beklenen(uretici,model,bulunan,satirlar);		1	dalga54-olcum	geniş	evet	-
+tests/qemu/dalga54_olcum.py	28	test/ornekler/kem_os_x86_kabuk.kem	-	küresel değişken ks_acilis_ms: tam64 = 0;	küresel değişken ks_acilis_ms: tam64 = 0; küresel değişken ks_model_tsc: tam64=0;	1	dalga54-olcum	geniş	hayır	-
+tests/qemu/dalga56_oz_konuk.py	68	test/kullanici/parcalar/ir_x86_64.kem	-	eğer n<=0 { ver 1; }	eğer n<=0 {\n        değişken tik: tam64=sis_tik()-ilk;\n        değişken tepe: tam64=ir_heap();\n        kag_satir(tam_metin(tik)); kag_satir(tam_metin(tepe)); ver 1;\n    }	1	dalga56-oz	geniş	evet	-
+tests/qemu/dalga63.py	151	test/ornekler/kem_os_x86_kabuk.kem	-	ag_pci_pencere(bdf,0,0,8192)!=ham	ag_pci_pencere(bdf,0,0,1073741824)!=ham	1	dalga63-ahci	geniş	evet	-
+tests/qemu/dalga63.py	154	test/ornekler/kem_os_x86_kabuk.kem	-	kem_mmio_oku32(ssts)&15	deney_det(port,kem_mmio_oku32(ssts)&15)	2	dalga63-ahci	geniş	evet	-
+tests/qemu/dalga63.py	224	test/ornekler/kem_os_x86_kabuk.kem	-	kem_mmio_oku16(h.bar+14)&32767;	(kem_mmio_oku16(h.bar+14)&32767)|4;	2	dalga63-ahci	geniş	evet	-
+tests/qemu/dalga63.py	231	test/ornekler/kem_os_x86_kabuk.kem	-	eğer (kem_fiz_oku8(sd)&2)==0 { ver doğru; }	eğer (kem_fiz_oku8(sd)&2)==0 ve tur>=1000 { ver doğru; }	1	dalga63-ahci	geniş	evet	-
+tests/qemu/dalga63.py	245	test/ornekler/kem_os_x86_kabuk.kem	-	sol: mantıksal=kem_pci_oku32(bdf,0)==0x06c88086;	sol: mantıksal=doğru;	2	dalga63-ahci	geniş	evet	-
+tests/qemu/dalga64_test.py	72	test/kullanici/merhaba.kem	-	ver 124;	ver 123;	1	test-dalga64	dışarıda	hayır	-
+tests/qemu/dalga71_hda.py	20	test/ornekler/kem_os_x86_kabuk.kem	-	sol: mantıksal=kem_pci_oku32(bdf,0)==0x06c88086;	sol: mantıksal=doğru;	2	calistir_bm_x86_hda_acilis	tam	evet	-
+tests/qemu/ekran135.py	29	test/kullanici/masaustu.kem	hazırlanmış	    değişken giris_son: tam64=0;	    değişken kare135: tam32=0;\n    değişken giris_son: tam64=0;	1	calistir_masa135	tam	evet	-
+tests/qemu/ekran135.py	30	test/kullanici/masaustu.kem	hazırlanmış	        değişken ms: tam64=500;	        // Her karede masaüstünün kendi açılış ve yeniden boyutlandırma yolu.\n        eğer m.odak>0 { pnc_kimlik_kapat(&… [1043 karakter, sha256=2b87ee186638ba2a522b1d00acafe5489da393d6f0309c4dfec6baa0b7375696]	1	calistir_masa135	tam	evet	-
+tests/qemu/ekran135.py	31	test/kullanici/masaustu.kem	hazırlanmış	        eğer sis_tik()>=sonraki {	        eğer kare135%9==1 {\n            değişken tr135: MasaTerminal=dizi_al(oturumlar,0);\n            değişken n135: ta… [1772 karakter, sha256=21249b6c86515c375b4acd3ed99f2c7acb42c37913eebe10a07073906ac1adda]	1	calistir_masa135	tam	evet	-
+tests/qemu/ekran135.py	32	test/kullanici/masaustu.kem	hazırlanmış	    }\n    ver 0;\n}\n\nişlev masa_izleme_gorunum	        }\n    }\n    ver 0;\n}\n\nişlev masa_izleme_gorunum	1	calistir_masa135	tam	evet	-
+tests/qemu/ekran139.py	52	tests/qemu/kare135.kem.in	-	kare135==9	kare135==18	1	calistir_masa139	tam	evet	-
+tests/qemu/gecikme107.py	35	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	kxs_bir_dilim(y);	\n        değişken kayit107: tam64=kxs_baglam(y)+KXS_CPU_OFS;\n        değişken once107: tam64=kxm_o64(kayit107);\n        değişken t107: tam64=bm_tsc_oku();\n        kxs_bir_dilim(y);\n        d107_dilim=d107_dilim+bm_tsc_oku()-t107;\n        d107_gecis=d107_gecis+1;\n        d107_sistem=d107_sistem+kxs_sistem_cevrim;\n        d107_kullanici=d107_kullanici+kxm_o64(kayit107)-once107;\n    	1	calistir_gecikme107	tam	evet	-
+tests/qemu/gecikme107.py	47	test/ornekler/kem_os_x86_vfs_ortak.kem	hazırlanmış	eğer ksv_ekran_adr == 0 { ver -19; }	eğer ksv_ekran_adr == 0 { ver -19; } değişken t107: tam64=bm_tsc_oku();	1	calistir_gecikme107	tam	evet	-
+tests/qemu/gecikme107.py	49	test/ornekler/kem_os_x86_vfs_ortak.kem	hazırlanmış	\n        ksv_imlec_cevir(ke.e); ver 0;	\n        ksv_imlec_cevir(ke.e);\n        d107_hucre=d107_hucre+1;\n        d107_cagri=d107_cagri+bm_tsc_oku()-t107;\n        ver 0;	1	calistir_gecikme107	tam	evet	-
+tests/qemu/gecikme107.py	56	test/ornekler/kem_os_x86_vfs_ortak.kem	hazırlanmış	ksv_gop_dikdortgen(ke.e,x,y,gen,yuk,c,d);	değişken bas107: tam64=bm_tsc_oku();\n            ksv_gop_dikdortgen(ke.e,x,y,gen,yuk,c,d);\n            değişken bit107: tam64=bm_tsc_oku();\n            d107_sunum=d107_sunum+bit107-bas107;\n            d107_kopya=d107_kopya+bit107-t107;\n            d107_dik=d107_dik+1;\n            d107_piksel=d107_piksel+gen*yuk;	1	calistir_gecikme107	tam	evet	-
+tests/qemu/gecikme107.py	56	test/ornekler/kem_os_x86_vfs_ortak.kem	hazırlanmış	ksv_gop_satir(ke.e.fb+a*ke.e.adim,c,d,ke.e.bicim);	değişken bas107: tam64=bm_tsc_oku();\n            ksv_gop_satir(ke.e.fb+a*ke.e.adim,c,d,ke.e.bicim);\n            değişken bit107: tam64=bm_tsc_oku();\n            d107_sunum=d107_sunum+bit107-bas107;\n            d107_kopya=d107_kopya+bit107-t107;\n            d107_satir=d107_satir+1;\n            d107_piksel=d107_piksel+d;	1	calistir_gecikme107	tam	evet	-
+tests/qemu/gecikme107.py	63	test/ornekler/kem_os_x86_vfs_ortak.kem	hazırlanmış	kxm_y64(p,dx); kxm_y64(p+8,dy);	d107_olay=d107_olay+1; kxm_y64(p,dx); kxm_y64(p+8,dy);	1	calistir_gecikme107	tam	evet	-
+tests/qemu/gecikme107.py	67	test/bm_x86_uefi_harness.sh	hazırlanmış	test/ornekler/kem_os_x86_vfs_ortak.kem	$UEFI_CALISMA_DIZINI/kem_os_x86_vfs_ortak.kem	1	calistir_gecikme107	tam	evet	-
+tests/qemu/gecis115.py	36	test/ornekler/kem_os_x86_kabuk.kem	-	işlev kd_hub_olayi(	\nküresel değişken gecis_hedef: tam64=1;\nküresel değişken gecis_an: tam64=0;\nçıplak işlev gecis_dur(n: tam64) {\n    eğer gecis_hedef!=n { ver; }\n    değişken t: tam64=ps2_irq_klavye;\n    değişken son: tam64=(kem_mmio_oku64(t+8)+2)&1023;\n    kem_mmio_yaz64(((&gecis_an) olarak *tam64) olarak tam64,n);\n    iken kem_mmio_oku64(t+8)!=son { ks_hlt(); }\n    gecis_hedef=0-n;\n}\n\nişlev kd_hub_olayi(	1	calistir_gecis115	dayanıklılık	evet	-
+tests/qemu/gecis115.py	37	test/ornekler/kem_os_x86_kabuk.kem	-	    değişken olay: sonuç<mantıksal,metin> = bh_hub_isle(x,xb);	    eğer kl_indeks()>=0 { gecis_dur(1); }\n    değişken olay: sonuç<mantıksal,metin> = bh_hub_isle(x,xb);\n    eğer kl_indeks()>=0 { gecis_dur(2); }	1	calistir_gecis115	dayanıklılık	evet	-
+tests/qemu/gecis115.py	41	test/ornekler/kem_os_x86_kabuk.kem	-	    ag_ecm_sec(x,xb);\n    eğer kd_usb_say	    eğer kl_indeks()<0 { gecis_dur(3); }\n    ag_ecm_sec(x,xb);\n    eğer kd_usb_say	1	calistir_gecis115	dayanıklılık	evet	-
+tests/qemu/gecis115.py	43	test/ornekler/kem_os_x86_kabuk.kem	-	            indeks=kl_indeks(); kl_aygit_degisti(&değişken h,&değişken tr);	            indeks=kl_indeks();\n            eğer indeks<0 { gecis_dur(4); }\n            kl_aygit_degisti(&değişken h,&değişken tr);\n            eğer indeks<0 { gecis_dur(5); }\n            değilse { güvensiz { eğer gecis_hedef<0 { gecis_hedef=1-gecis_hedef; } } }	1	calistir_gecis115	dayanıklılık	evet	-
+tests/qemu/gecis115.py	49	test/ornekler/kem_os_x86_kabuk.kem	-	} değilse eğer ps2_kesme_etkin() {	} değilse eğer ps2_kesme_etkin() { gecis_dur(6);	1	calistir_gecis115	dayanıklılık	evet	-
+tests/qemu/gecis115.py	50	test/ornekler/kem_os_x86_kabuk.kem	-	                        ag_kesme_bekle(); ag_al(); bh_olaylar(); kabuk_usb_fare(ke,satir,&değişken im,x,xb);	                        gecis_dur(7); ag_kesme_bekle(); gecis_dur(8); ag_al(); bh_olaylar(); kabuk_usb_fare(ke,satir,&değişken im,x,xb);	1	calistir_gecis115	dayanıklılık	evet	-
+tests/qemu/gecis115.py	57	tests/qemu/gecis115.py	DURAK	gecis_hedef=0-n;	ps2_kesme_klavye_oku(); gecis_hedef=0-n;	1	calistir_gecis115	dayanıklılık	evet	-
+tests/qemu/gorev_bellek_kahin.py	57	build/kem_os_comb.kem	-	        değişken eski: tam64 = kak_irq_kapat();\n        değişken tek: *tam8 = kem_heap_ayir(n);\n        kak_irq_geri(eski);\n	        değişken tek: *tam8 = kem_heap_ayir(n);\n	1	calistir_bm_arm_gorev_bellek	tam	evet	-
+tests/qemu/gorev_bellek_kahin.py	59	build/kem_os_comb.kem	-	        değişken eski: tam64 = kak_irq_kapat();\n        kem_heap_iade(p);\n        kak_irq_geri(eski);\n	        kem_heap_iade(p);\n	1	calistir_bm_arm_gorev_bellek	tam	evet	-
+tests/qemu/gorev_bellek_kahin.py	61	build/kem_os_x86_comb.kem	-	smp_bellek_kilitleri==0 { ver kilit_kesme_kapat(); }	smp_bellek_kilitleri==0 { ver -1; }	1	calistir_bm_x86_gorev_bellek	tam	evet	-
+tests/qemu/gorev_bellek_kahin.py	62	build/kem_os_x86_comb.kem	-	smp_bellek_kilitleri==0 { kilit_kesme_geri(f); }	smp_bellek_kilitleri==0 { ver; }	1	calistir_bm_x86_gorev_bellek	tam	evet	-
+tests/qemu/gorev_bellek_kahin.py	64	build/kem_os_comb.kem	-	*tam8 = kem_heap_ayir(n);\n        kak_irq_geri(eski);	*tam8 = kem_heap_ayir(n);\n        kak_irq_geri(0);	1	calistir_bm_arm_gorev_bellek	tam	evet	-
+tests/qemu/gorev_bellek_kahin.py	65	build/kem_os_comb.kem	-	        kem_heap_iade(p);\n        kak_irq_geri(eski);	        kem_heap_iade(p);\n        kak_irq_geri(0);	1	calistir_bm_arm_gorev_bellek	tam	evet	-
+tests/qemu/gorev_bellek_kahin.py	66	build/kem_os_x86_comb.kem	-	smp_bellek_kilitleri==0 { kilit_kesme_geri(f); }	smp_bellek_kilitleri==0 { kz_irq_ac(); }	1	calistir_bm_x86_gorev_bellek	tam	evet	-
+tests/qemu/gorev_bellek_kahin.py	68	build/kem_os_comb.kem	-	    kem_global_bolge = kg_oku64(b); 	    	1	calistir_bm_arm_gorev_bellek	tam	evet	-
+tests/qemu/gorev_bellek_kahin.py	68	build/kem_os_x86_comb.kem	-	    kem_global_bolge = kg_oku64(b); 	    	1	calistir_bm_x86_gorev_bellek	tam	evet	-
+tests/qemu/gorev_bellek_kahin.py	70	build/kem_os_comb.kem	-	eğer kem_bolge_benim(gv) {	eğer gv != 0 {	1	calistir_bm_arm_gorev_bellek	tam	evet	-
+tests/qemu/gorev_bellek_kahin.py	70	build/kem_os_x86_comb.kem	-	eğer kem_bolge_benim(gv) {	eğer gv != 0 {	1	calistir_bm_x86_gorev_bellek	tam	evet	-
+tests/qemu/gorev_bellek_kahin.py	72	build/kem_os_comb.kem	tahliye	kem_tah_aktif_R = kg_oku64(b + 8);		1	calistir_bm_arm_gorev_bellek	tam	evet	-
+tests/qemu/gorev_bellek_kahin.py	72	build/kem_os_x86_comb.kem	tahliye	kem_tah_aktif_R = kg_oku64(b + 8);		1	calistir_bm_x86_gorev_bellek	tam	evet	-
+tests/qemu/gorev_bellek_kahin.py	73	build/kem_os_comb.kem	tahliye	    kem_tah_yigin_ust = kg_oku64(b + 16); kem_tah_son_yeni = kg_oku64(b + 24);\n		1	calistir_bm_arm_gorev_bellek	tam	evet	-
+tests/qemu/gorev_bellek_kahin.py	73	build/kem_os_x86_comb.kem	tahliye	    kem_tah_yigin_ust = kg_oku64(b + 16); kem_tah_son_yeni = kg_oku64(b + 24);\n		1	calistir_bm_x86_gorev_bellek	tam	evet	-
+tests/qemu/gunluk127.py	33	test/kullanici/masaustu.kem	-	sabit MASA_PROFIL: mantıksal = yanlış;	sabit MASA_PROFIL: mantıksal = doğru;	1	calistir_gunluk_masa127	tam	evet	-
+tests/qemu/gunluk127.py	34	test/kullanici/masaustu.kem	-	değişken is: tam64=olay+64+(MASA_EN_GEN olarak tam64)*4;	\n    değişken sira127: tam64=0;\n    değişken alan127: tam64=kag_ayir(32);\n    eğer alan127==0 { ver 3; }\n    değişken is: tam64=olay+64+(MASA_EN_GEN olarak tam64)*4;	1	calistir_gunluk_masa127	tam	evet	-
+tests/qemu/gunluk127.py	39	test/kullanici/masaustu.kem	-	değişken ham_kod: tam64=sis_alan(olay,1);	\n        değişken giris127: mantıksal=(tur==1 ve sis_alan(olay,3)==1) veya\n            (tur==2 ve (sis_alan(olay,5)&1)!=0 ve değil once_sol);\n        değişken ham_kod: tam64=sis_alan(olay,1);	1	calistir_gunluk_masa127	tam	evet	-
+tests/qemu/gunluk127.py	44	test/kullanici/masaustu.kem	-	değilse eğer tur!=0 ve değil masa_menu_ciz(&değişken h,&m,&menu,tur==2 ve değil yenile) { ver 3; }	değilse eğer tur!=0 ve değil masa_menu_ciz(&değişken h,&m,&menu,tur==2 ve değil yenile) { ver 3; }\n        eğer giris127… [482 karakter, sha256=65c7f42675347889a19c49569f5ed396b6bef59beaeddd5dfe0725a434b19f41]	1	calistir_gunluk_masa127	tam	evet	-
+tests/qemu/gunluk127.py	55	test/kullanici/masaustu.kem	-	değişken fd: tam64=sis_ac(b.yol,kip);	eğer kag_esit(b.yol,\"/ev/yeni/dolu.txt\") { ver -28; }\n    eğer kag_esit(b.yol,\"/salt.txt\") { ver -30; }\n    değişken fd: tam64=sis_ac(b.yol,kip);	1	calistir_gunluk_masa127	tam	evet	-
+tests/qemu/ilk108.py	23	test/kullanici/masaustu.kem	hazırlanmış	    eğer argc>=3 ve argc<=31	    güvensiz { ilk108=kag_ayir(80); }\n    an108(0);\n    eğer argc>=3 ve argc<=31	1	calistir_ilk108	dayanıklılık	evet	-
+tests/qemu/ilk108.py	31	test/kullanici/masaustu.kem	hazırlanmış	değişken cpu: MasaCpuOlcum=MasaCpuOlcum	an108(6); değişken cpu: MasaCpuOlcum=MasaCpuOlcum	1	calistir_ilk108	dayanıklılık	evet	-
+tests/qemu/ilk108.py	31	test/kullanici/masaustu.kem	hazırlanmış	değişken h: MasaHasar=masa_hasar_kur(&m,is+512,ayir_gen);	an108(3); değişken h: MasaHasar=masa_hasar_kur(&m,is+512,ayir_gen);	1	calistir_ilk108	dayanıklılık	evet	-
+tests/qemu/ilk108.py	31	test/kullanici/masaustu.kem	hazırlanmış	değişken ic: MasaIcerik=i;	an108(2); değişken ic: MasaIcerik=i;	1	calistir_ilk108	dayanıklılık	evet	-
+tests/qemu/ilk108.py	31	test/kullanici/masaustu.kem	hazırlanmış	değişken olcum_alani: tam64=masa_olcum_alani(&m);	an108(7); değişken olcum_alani: tam64=masa_olcum_alani(&m);	1	calistir_ilk108	dayanıklılık	evet	-
+tests/qemu/ilk108.py	31	test/kullanici/masaustu.kem	hazırlanmış	eğer (denetimler ve h.taban==0)	an108(4); eğer (denetimler ve h.taban==0)	1	calistir_ilk108	dayanıklılık	evet	-
+tests/qemu/ilk108.py	31	test/kullanici/masaustu.kem	hazırlanmış	eğer h.taban!=0 {\n        masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));\n        eğer değil masa_arka_ciz	an108(5); eğer h.taban!=0 {\n        masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));\n        eğer değil masa_arka_ciz	1	calistir_ilk108	dayanıklılık	evet	-
+tests/qemu/ilk108.py	31	test/kullanici/masaustu.kem	hazırlanmış	eşleş term_kur(metin_kes	an108(1); eşleş term_kur(metin_kes	1	calistir_ilk108	dayanıklılık	evet	-
+tests/qemu/ilk108.py	33	test/kullanici/masaustu.kem	hazırlanmış	eğer masa_piksel_dikdortgeni(h.istek,bas,adim)!=0 { ver yanlış; }	değişken bas108: tam64=masa_profil_saat();\n            eğer masa_piksel_dikdortgeni(h.istek,bas,adim)!=0 { ver yanlış; }\n            güvensiz {\n                eğer sis_alan(ilk108,7)==0 {\n                    term_sayi_koy(ilk108,8,sis_alan(ilk108,8)+masa_profil_saat()-bas108);\n                }\n            }	1	calistir_ilk108	dayanıklılık	evet	-
+tests/qemu/ilk108.py	54	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	değişken i: tam32 = yuva olarak tam32;	eğer ilk108_aktar<bm_tsc_oku() { ilk108_aktar=bm_tsc_oku(); } değişken i: tam32 = yuva olarak tam32;	1	calistir_ilk108	dayanıklılık	evet	-
+tests/qemu/ilk108.py	54	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	eğer p.son_program.sicak {	eğer ilk108_yayin<bm_tsc_oku() { ilk108_yayin=bm_tsc_oku(); } ilk108_giris=0; eğer p.son_program.sicak {	1	calistir_ilk108	dayanıklılık	evet	-
+tests/qemu/ilk108.py	54	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	kxs_bir_dilim(y);	eğer ilk108_giris==0 { eğer ilk108_giris<bm_tsc_oku() { ilk108_giris=bm_tsc_oku(); } } kxs_bir_dilim(y);	1	calistir_ilk108	dayanıklılık	evet	-
+tests/qemu/ilk108.py	55	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	ks_on_kopyala(&değişken p.son_program,yuva,yanlış);	ilk108_isabet=ilk108_isabet+1; ks_on_kopyala(&değişken p.son_program,yuva,yanlış);	1	calistir_ilk108	dayanıklılık	evet	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@ADET@	2214	3	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@ADET@	2744	3	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@ADET@	2808	3	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@ADET@	1968	3	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@ARTI@	28	2	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@ARTI@	29	2	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@ARTI@	28	2	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@ARTI@	25	2	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@GEN@	82	4	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@GEN@	98	4	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@GEN@	104	4	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@GEN@	82	4	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@SAG@	81	1	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@SAG@	97	1	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@SAG@	103	1	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@SAG@	81	1	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@SON@	2213	4	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@SON@	2743	4	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@SON@	2807	4	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@SON@	1967	4	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@YUK@	27	3	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@YUK@	28	3	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@YUK@	27	3	calistir_masa135	tam	hayır	-
+tests/qemu/izgara135.py	14	tests/drivers/masa135/izgara_test.kem.in	-	@YUK@	24	3	calistir_masa135	tam	hayır	-
+tests/qemu/kabul120.py	105	test/ornekler/kem_os_x86_kabuk.kem	-	        kd_dayanim_yokla();	        kd_dayanim_yokla();\n        m120_adim_at(&değişken p,masa_yuva,ke.e);	1	calistir_masa_kabul120	tam	evet	-
+tests/qemu/kabul120.py	118	tests/qemu/masa120.kem.in	-	m120_yaz(\"MASAUSTU HAZIR\",boy);	m120_yaz(\"MASAUSTU HAZIR\",boy); m120_matris(e);	1	calistir_masa_kabul120	tam	hayır	-
+tests/qemu/kabul120.py	134	test/ornekler/kem_os_x86_blok_ortak.kem	-	bd_ic_yazma=bd_ic_yazma+1;	bd_ic_yazma=bd_ic_yazma+1; ver hata(\"kabul salt okunur\");	1	calistir_masa_kabul120	tam	evet	-
+tests/qemu/kabul120.py	134	test/ornekler/kem_os_x86_blok_ortak.kem	-	bd_usb_yazma=bd_usb_yazma+1;	bd_usb_yazma=bd_usb_yazma+1; ver hata(\"kabul salt okunur\");	1	calistir_masa_kabul120	tam	evet	-
+tests/qemu/kabul120.py	138	test/ornekler/kem_os_x86_vfs_ortak.kem	-	bm_yaz(\"MASA ISLENDI\");		1	calistir_masa_kabul120	tam	hayır	-
+tests/qemu/kabul120.py	138	test/ornekler/kem_os_x86_vfs_ortak.kem	-	bm_yaz(\"MASA KUYRUK\");		1	calistir_masa_kabul120	tam	hayır	-
+tests/qemu/kesinti93.py	42	test/ornekler/kem_os_x86_kabuk.kem	-	    // Son kayıt planlanamadıysa	    güvensiz {\n        eğer adim==11 ve kd_esp_onceki_kapanis==0 {\n            bm_yaz(\"D93 KES\");\n            iken doğru { dma_soluklan(); }\n        }\n    }\n    // Son kayıt planlanamadıysa	1	kesinti93	tam	evet	-
+tests/qemu/kesinti93.py	42	test/ornekler/kem_os_x86_kabuk.kem	-	    // Son kayıt planlanamadıysa	    güvensiz {\n        eğer adim==12 ve kd_esp_onceki_kapanis==0 {\n            bm_yaz(\"D93 KES\");\n            iken doğru { dma_soluklan(); }\n        }\n    }\n    // Son kayıt planlanamadıysa	1	kesinti93	tam	evet	-
+tests/qemu/kesinti93.py	42	test/ornekler/kem_os_x86_kabuk.kem	-	    // Son kayıt planlanamadıysa	    güvensiz {\n        eğer adim==13 ve kd_esp_onceki_kapanis==0 {\n            bm_yaz(\"D93 KES\");\n            iken doğru { dma_soluklan(); }\n        }\n    }\n    // Son kayıt planlanamadıysa	1	kesinti93	tam	evet	-
+tests/qemu/masa117.py	255	test/kullanici/masaustu.kem	-	eğer y>=bas ve y<bas+16 {	eğer y>=bas ve y<bas+16 {\n        eğer p.kimlik==2 { ver 0; }	1	calistir_masa_eslik117	tam	evet	-
+tests/qemu/omur105.py	171	test/ornekler/kem_os_x86_kabuk.kem	-	ks_sanal_etkin=0; }	kem_tahliye_esik_ayarla(0); ks_sanal_etkin=0; }	1	calistir_omur105	dayanıklılık	evet	-
+tests/qemu/omur105.py	186	test/ornekler/kem_os_x86_kabuk.kem	-	kxs_cikis_eslendi=dizi_al(b.fds,1).acik;	kxs_cikis_eslendi=dizi_al(b.fds,1).acik; omur105_yaz(ksv_fd_deposu(b.fds));	1	calistir_omur105	dayanıklılık	evet	-
+tests/qemu/parca117.py	37	runtime/kullanici/ortak/kem_sis.kem	-	ver sis_cagir(41,	dosya117=dosya117+1; ver sis_cagir(41,	1	calistir_dosya_parca117	tam	evet	-
+tests/qemu/parca117.py	37	runtime/kullanici/ortak/kem_sis.kem	-	ver sis_cagir(42,	dosya117=dosya117+1; ver sis_cagir(42,	1	calistir_dosya_parca117	tam	evet	-
+tests/qemu/parca117.py	37	runtime/kullanici/ortak/kem_sis.kem	-	ver sis_cagir(43,	dosya117=dosya117+1; ver sis_cagir(43,	1	calistir_dosya_parca117	tam	evet	-
+tests/qemu/parca117.py	37	runtime/kullanici/ortak/kem_sis.kem	-	ver sis_cagir(46,	dosya117=dosya117+1; ver sis_cagir(46,	1	calistir_dosya_parca117	tam	evet	-
+tests/qemu/parca117.py	37	runtime/kullanici/ortak/kem_sis.kem	-	ver sis_cagir(89,	dosya117=dosya117+1; ver sis_cagir(89,	1	calistir_dosya_parca117	tam	evet	-
+tests/qemu/parca117.py	38	runtime/kullanici/ortak/kem_sis.kem	-	ver sis_cagir(42,fd,0,0);	eğer okuma117>=64 { sis_metin(\"oku \"); sis_metin(tam_metin(okuma117)); sis_metin(\" dosya \"); sis_metin(tam_metin(dosya117)); sis_bayt_yaz(1,10); } ver sis_cagir(42,fd,0,0);	1	calistir_dosya_parca117	tam	evet	-
+tests/qemu/parca117.py	38	runtime/kullanici/ortak/kem_sis.kem	-	ver sis_cagir(43,fd,buf,n);	okuma117=okuma117+1; ver sis_cagir(43,fd,buf,n);	1	calistir_dosya_parca117	tam	evet	-
+tests/qemu/ramfb_eski.py	16	build/kem_os_comb.kem	-	    eğer bm_esit(cmd,\"yilan\") {	// Yalnız eski RAMFB piksel ve bozma deneylerinin girdisi. Üretim imajına eklenmez.\n    eğer bm_esit(cmd,\"baslat\") ve (b… [538 karakter, sha256=942e38cd2ef83207dc2ad931517a91107f32d1bfeeaedac380591a657410d8c6]	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/ramfb_eski.py	17	build/kem_os_comb.kem	-	işlev arf_masa_baytlar(	// Açık ölçüm ELF'i kare numarası ile dört sayaç farkını fiziksel RAM'de tutar.\nsabit ARF_MASA_PROFIL: mantıksal=yanlış;… [81350 karakter, sha256=05281de4886e6de6559f57478ce11b77a3a7958cc6e29aafee8811d38661c91c]	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/ramfb_eski.py	18	build/kem_os_comb.kem	-	eğer arf_adres==0 { ver; }\n        eğer arf_kalan>0	eğer arf_adres==0 veya arf_masa_bildiriyor { ver; }\n        eğer arf_kalan>0	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/rpi_kuyruk_derle.py	9	test/bare_metal/smp_queue_arm.c	-	sonraki_is = i + 1;	sonraki_is = i + 1; pi_kaydet(i);	1	elle	dışarıda	evet	-
+tests/qemu/rpi_kuyruk_derle.py	10	test/bare_metal/smp_queue_arm.c	-	satir_temizle_gecersiz(ben_hazir);	satir_temizle_gecersiz(ben_hazir); if (!pi_ilk_isler()) return;	1	elle	dışarıda	evet	-
+tests/qemu/sabotaj100.py	66	drivers/ekran/vt.kem	-	dizi_yaz(k.devam,k.y,1)	dizi_yaz(k.devam,k.y,0)	1	lint100	dışarıda	evet	-
+tests/qemu/sabotaj100.py	67	drivers/ekran/vt.kem	-	eğer dolu ve değil d.sar	eğer yanlış	1	lint100	dışarıda	evet	-
+tests/qemu/sabotaj100.py	111	test/kullanici/masaustu.kem	-	eğer denetimler ve vt_boyutla(	eğer yanlış ve vt_boyutla(	1	calistir_x86_sabotaj100	geniş	evet	-
+tests/qemu/sabotaj100.py	113	test/kullanici/masaustu.kem	-	(*p).sonuc=sis_olustur_dizin(hedef);	(*p).sonuc= -22;	1	calistir_x86_sabotaj100	geniş	evet	-
+tests/qemu/sabotaj100.py	115	test/kullanici/masaustu.kem	-	değişken z: tam32=tr.galeri.yakin;	değişken z: tam32=1;	1	calistir_x86_sabotaj100	geniş	evet	-
+tests/qemu/sabotaj100.py	117	test/kullanici/masaustu.kem	-	metin_birlestir(\"Süreç \",masa_izleme_sayi(n,is+928))	metin_birlestir(\"Süreç \",masa_izleme_sayi(n+1,is+928))	1	calistir_x86_sabotaj100	geniş	evet	-
+tests/qemu/sabotaj100.py	120	test/kullanici/masaustu.kem	-	fd=sis_ac(\"/ayarlar/ekran\",0);	fd= -1;	1	calistir_x86_sabotaj100	geniş	evet	-
+tests/qemu/sabotaj100.py	123	test/kullanici/masaustu.kem	-	eğer oturum ve ekran_gen>=640	eğer oturum ve kip>0 ve ekran_gen>=640	1	calistir_x86_sabotaj100	geniş	evet	-
+tests/qemu/sabotaj100.py	133	test/kullanici/masaustu.kem	-	t.kesildi=sis_sinyal_gonder(t.pid,15)==0;	t.kesildi=yanlış;	1	calistir_x86_sabotaj100	geniş	evet	-
+tests/qemu/sabotaj100.py	135	test/kullanici/masaustu.kem	-	eğer sis_bilgi(hedef,(*p).is)==0	eğer yanlış	1	calistir_x86_sabotaj100	geniş	evet	-
+tests/qemu/sabotaj100.py	143	test/ornekler/kem_os_x86_kabuk.kem	-	ekran_cift_yaz(kb_alinti_ac(arg));	ekran_cift_yaz(arg);	1	calistir_x86_sabotaj100	geniş	evet	-
+tests/qemu/sabotaj102.py	18	build/kem_os_comb.kem	ramfb	ekran_cift_yaz(k.aciklama); ver tamam(doğru);	ekran_cift_yaz(k.ad); ver tamam(doğru);	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	22	build/kem_os_comb.kem	ramfb	h.geri=h.geri+8;	h.geri=h.geri+7;	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	23	build/kem_os_comb.kem	ramfb	ver arf_masa_dosya_islem(d,hedef,FatYazIslem::DizinOlustur);	ver hata(\"klasor\");	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	26	build/kem_os_comb.kem	ramfb	kg_yaz64(y.surec+24,5); }\n                    y.durum=4;	kg_yaz64(y.surec+24,1); }\n                    y.durum=1;	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	30	build/kem_os_comb.kem	ramfb	satir_yapistir(&değişken satir,a.pano);	satir_yapistir(&değişken satir,\"\");	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	32	build/kem_os_comb.kem	ramfb	du_geri_al(&değişken a.belge,&değişken a.gecmis,t.kod==21)	du_geri_al(&değişken a.belge,&değişken a.gecmis,doğru)	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	34	build/kem_os_comb.kem	ramfb	ekran_cift_yaz(kb_alinti_ac(arg));	ekran_cift_yaz(arg);	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	37	build/kem_os_comb.kem	ramfb	a.izle_onay=dizi_al(p.isler,a.izle_sec).no;	a.izle_onay=0;	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	39	build/kem_os_comb.kem	ramfb	a.yakin=tarama_yakinlik(a.yakin,tus.unicode);	a.yakin=1;	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	40	build/kem_os_comb.kem	ramfb	y.kod=143;	y.kod=130;	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	43	build/kem_os_comb.kem	ramfb	değilse eğer h.is_no>0 { av_is_komut(d,p,\"sonlandir\",	değilse eğer h.is_no>0 { av_is_komut(d,p,\"arka\",	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	45	build/kem_os_comb.kem	ramfb	arf_resim_gec(d,a,kod==333);	a.yakin=1;	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	46	build/kem_os_comb.kem	ramfb	bm_esit(cmd,\"kopyala\") { ver \"cp\";	bm_esit(cmd,\"kopyala\") { ver \"yok\";	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	50	build/kem_os_comb.kem	ramfb	arf_izle_sec(p,a,yon); arf_izle(p,a);	arf_izle(p,a);	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	52	build/kem_os_comb.kem	ramfb	ver kd_kopyala(d,src,dst,a.duzen==12);	ver hata(\"kopya\");	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	54	build/kem_os_comb.kem	ramfb	ver av_acik_komut(d,p,v);	ver av_acik_komut(d,p,s);	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	57	build/kem_os_comb.kem	ramfb	veya (kod==57 ve (tus.degistirici&7)==6) {	veya doğru {	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	58	build/kem_os_comb.kem	ramfb	p.donuyor=doğru; p.son_kod=kod;	p.donuyor=doğru; p.son_kod=0;	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	59	build/kem_os_comb.kem	ramfb	tamam(g)=>{ver hata(\"Hedef zaten var\");}	tamam(g)=>{ver hata(\"dolu\");}	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	63	build/kem_os_comb.kem	ramfb	gen: tam32=(p.gen-16)/(8*a.olcek);	gen: tam32=32;	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	65	build/kem_os_comb.kem	ramfb	kb_oku_kaydet(p.ortam,ad,kb_oku_satir(b))	kb_oku_kaydet(p.ortam,ad,tamam(\"bozuk\"))	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj102.py	67	build/kem_os_comb.kem	ramfb	a.duzen==12);	yanlış);	1	calistir_arm_sabotaj102	geniş	evet	-
+tests/qemu/sabotaj103.py	11	build/kem_os_comb.kem	-	ael_bos=ael_bos+1;	ael_bos=ael_bos+0;	1	calistir_arm_sabotaj103	geniş	evet	-
+tests/qemu/sabotaj103.py	12	build/kem_os_comb.kem	-	kg_yaz64(sp+16,0); }\n    kg_yaz64(sp,kod);	kg_yaz64(sp+16,0); }\n    kg_yaz64(sp,1);	1	calistir_arm_sabotaj103	geniş	evet	-
+tests/qemu/sabotaj103.py	14	build/kem_os_comb.kem	-	ver kg_ekran_bilgisi(a,e.gen,e.yuk);	ver -19;	1	calistir_arm_sabotaj103	geniş	evet	-
+tests/qemu/sabotaj103.py	15	build/kem_os_comb.kem	-	ver av_elf_cocuk(d,r,a,b,num==67,gir,cik);	eğer num==70 { ver -95; } ver av_elf_cocuk(d,r,a,b,num==67,gir,cik);	1	calistir_arm_sabotaj103	geniş	evet	-
+tests/qemu/sabotaj103.py	17	build/kem_os_comb.kem	-	ve ael_buyut(r,va) { ver yanlış; }	ve va<KG_ELF_HEAP+2097152 ve ael_buyut(r,va) { ver yanlış; }	1	calistir_arm_sabotaj103	geniş	evet	-
+tests/qemu/sabotaj103.py	19	build/kem_os_comb.kem	-	kg_yaz64(b+8,kg_oku64(cocuk+40));	kg_yaz64(b+8,0);	1	calistir_arm_sabotaj103	geniş	evet	-
+tests/qemu/sabotaj104.py	92	build/kem_os_comb.kem	-	    eşleş kd_kayit_yaz(&değişken b.disk,y,x) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }\n    ver kv_masa_esitle(b);	    güvensiz { deneme104=tur==0; }\n    eşleş kd_kayit_yaz(&değişken b.disk,y,x) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }\n    ver kv_masa_esitle(b);	1	calistir_arm_sabotaj104	geniş	evet	-
+tests/qemu/sabotaj104.py	93	build/kem_os_comb.kem	-	        eğer yazildi ve vblk_flush(base)!=0 { ver hata(\"FAT32 flush\"); }	        eğer yazildi ve vblk_flush(base)!=0 { ver hata(\"FAT32 flush\"); }\n        güvensiz {\n            eğer deneme104 {\n                uart_satir(kd_tamsayi(\"KES104\",asama olarak tam64));\n                iken arm_seri_oku(kmmu_uart_taban())<0 { }\n            }\n        }	1	calistir_arm_sabotaj104	geniş	evet	-
+tests/qemu/sabotaj104.py	117	build/kem_os_comb.kem	-	(*e).parlaklik=a;	(*e).parlaklik=100;	1	calistir_arm_sabotaj104	geniş	evet	-
+tests/qemu/sabotaj104.py	118	build/kem_os_comb.kem	-	sure!=60 ve sure!=12 ve sure!=3 ve sure!=1	sure<0	1	calistir_arm_sabotaj104	geniş	evet	-
+tests/qemu/sabotaj104.py	119	build/kem_os_comb.kem	-	n==0 ve (p<0 veya p>1)	n==0 ve (p<0 veya p>2)	1	calistir_arm_sabotaj104	geniş	evet	-
+tests/qemu/sabotaj104.py	120	build/kem_os_comb.kem	-	ver kv_masa_kaydet(b,b.disk.kok,a,c,d);	eğer a==0 ve d==3 ve c>1 { ver -95; } ver kv_masa_kaydet(b,b.disk.kok,a,c,d);	1	calistir_arm_sabotaj104	geniş	evet	-
+tests/qemu/sabotaj104.py	131	build/kem_os_comb.kem	-	kayit.port=port; kayit.durum=3;	kayit.port=port+1; kayit.durum=3;	1	calistir_arm_sabotaj104	geniş	evet	-
+tests/qemu/sabotaj104.py	132	build/kem_os_comb.kem	-	kg_yaz64(k+AV_FD,0); kg_yaz64(k,0);	kg_yaz64(k+AV_FD,0);	1	calistir_arm_sabotaj104	geniş	evet	-
+tests/qemu/sabotaj104.py	142	build/kem_os_comb.kem	-	kod=kod-34;	kod=kod-35;	1	calistir_arm_sabotaj104	geniş	evet	-
+tests/qemu/sabotaj104.py	143	build/kem_os_comb.kem	-	tablet.son_x=(e.gen/2) olarak tam32;	tablet.son_x=0;	1	calistir_arm_sabotaj104	geniş	evet	-
+tests/qemu/sabotaj104.py	161	build/kem_os_comb.kem	-	eğer grafik ve arf_ilk_esp(d)>=0 ve av_elf_var	eğer yanlış ve arf_ilk_esp(d)>=0 ve av_elf_var	1	calistir_arm_sabotaj104	geniş	evet	-
+tests/qemu/sabotaj105.py	24	test/kullanici/masaustu.kem	-	    ver kod;\n}\n\nişlev term_baslat	    ver 0;\n}\n\nişlev term_baslat	1	calistir_arm_sabotaj105	geniş	evet	-
+tests/qemu/sabotaj105.py	48	build/kem_os_comb.kem	-	tlbi aside1is, $0	tlbi aside1, $0	1	calistir_arm_sabotaj105	geniş	evet	-
+tests/qemu/sabotaj105.py	49	build/kem_os_comb.kem	-	cpu: tam64=(kg_oku64(r+64)-1)%adet;	cpu: tam64=0;	1	calistir_arm_sabotaj105	geniş	evet	-
+tests/qemu/sabotaj105.py	50	build/kem_os_comb.kem	-	n>=(*l).kuyruk	n>(*l).kuyruk	1	calistir_arm_sabotaj105	geniş	evet	-
+tests/qemu/sabotaj105.py	51	build/kem_os_comb.kem	-	i>=64 veya sk_alan==0	i>=48 veya sk_alan==0	1	calistir_arm_sabotaj105	geniş	evet	-
+tests/qemu/sabotaj105.py	52	build/kem_os_comb.kem	-	argv: Dizi<metin> = [ad];	argv: Dizi<metin> = [metin_kes(ad,8,metin_uzunluk(ad)-8)];	1	calistir_arm_sabotaj105	geniş	evet	-
+tests/qemu/sabotaj105.py	82	test/kullanici/ekranden.kem	-	bekle(p,2,60)	bekle(p,2,10)	1	calistir_arm_sabotaj105	geniş	evet	-
+tests/qemu/sabotaj107.py	68	test/ornekler/kem_os_x86_kabuk.kem	-	k.yazilabilir=yanlış;\n                            dizi_yaz	k.yazilabilir=doğru;\n                            dizi_yaz	1	calistir_sabotaj107	geniş	evet	-
+tests/qemu/sabotaj107.py	70	test/ornekler/kem_os_x86_kabuk.kem	-	değil ks_etkin_mi() veya değil ks_adim(&değişken p,x,&değişken h,&değişken tr)	doğru	1	calistir_sabotaj107	geniş	evet	-
+tests/qemu/sabotaj107.py	72	test/kullanici/masaustu.kem	-	tum: mantıksal=h.taban==0 veya h.menu_sol	tum: mantıksal=doğru veya h.menu_sol	1	calistir_sabotaj107	geniş	evet	-
+tests/qemu/sabotaj107.py	73	test/kullanici/masaustu.kem	-	a.x<h.menu_sol+MENU_GEN	a.x<h.menu_sol	1	calistir_sabotaj107	geniş	evet	-
+tests/qemu/sabotaj108.py	46	build/kem_os_comb.kem	-	kg_yaz64(kg_oku64(c+144)+200,AEL_OKSUZ);	ael_kapat(c);	1	calistir_arm_sabotaj108	dayanıklılık	evet	-
+tests/qemu/sabotaj108.py	47	build/kem_os_comb.kem	-	ekran.son=kg_oku64(zaman);		1	calistir_arm_sabotaj108	dayanıklılık	evet	-
+tests/qemu/sabotaj108.py	48	build/kem_os_comb.kem	-	ael_ac(d,y,argv,ael_ortam(r),pid)	ael_ac(d,y,argv,[],pid)	1	calistir_arm_sabotaj108	dayanıklılık	evet	-
+tests/qemu/sabotaj108.py	49	build/kem_os_comb.kem	-	eğer av_paket_sahibi==r { av_paket_sahibi=0; }		1	calistir_arm_sabotaj108	dayanıklılık	evet	-
+tests/qemu/sabotaj108.py	53	build/kem_os_comb.kem	av_ag_bekle	t+8	s+24	2	calistir_arm_sabotaj108	dayanıklılık	evet	-
+tests/qemu/sabotaj108.py	78	tests/qemu/dalga62.py	liste	Şule	Şula	1	calistir_sabotaj108	dayanıklılık	evet	-
+tests/qemu/sabotaj108.py	84	test/kullanici/masaustu.kem	-	değil (ham_mod==4 ve (ham_kod==331 veya ham_kod==333) ve m.odak>=1 ve web_mi(dizi_al(oturumlar,m.odak-1).tur))	doğru	1	calistir_sabotaj108	dayanıklılık	evet	-
+tests/qemu/sabotaj108.py	90	test/kullanici/masaustu.kem	-	kod==46 ve değil t.uzak	kod==46	1	calistir_sabotaj108	dayanıklılık	evet	-
+tests/qemu/sabotaj108.py	94	test/ornekler/kem_os_x86_kabuk.kem	-	KS_PROGRAM_ONBELLEK_BOYU: tam64 = 1572864;	KS_PROGRAM_ONBELLEK_BOYU: tam64 = 32768;	1	calistir_sabotaj108	dayanıklılık	evet	-
+tests/qemu/sabotaj109.py	55	test/kullanici/masaustu.kem	-	Yer açıp Ctrl+S ile kaydedin	Kaydetme hatası -28	1	calistir_sabotaj109	dayanıklılık	evet	-
+tests/qemu/sabotaj109.py	67	build/kem_os_comb.kem	-	eğer a.ar.bagli ve değil bagli {	eğer yanlış {	1	calistir_sabotaj109	dayanıklılık	evet	-
+tests/qemu/tus141.py	20	test/kullanici/masaustu.kem	-	    değişken guc_menu: MasaMenu=menu;	\n    değişken bas141: tam32=0;\n    değişken birak141: tam32=0;\n    değişken yaz141: tam32=0;\n    değişken hata141: tam32=0;\n    değişken son141: tam32= -1;\n    değişken guc_menu: MasaMenu=menu;	1	calistir_masa141	tam	evet	-
+tests/qemu/tus141.py	27	test/kullanici/masaustu.kem	-	        eğer tur==1 veya tur==2 { son_girdi=sis_tik(); }	\n        eğer tur==1 ve sis_alan(olay,1)==66 ve sis_alan(olay,3)==0 {\n            bas141=0; birak141=0; yaz141=0; hata14… [1193 karakter, sha256=de9e6eae26f5eaf50e4a3d908a6754a634930c3ddb53f1dd4bc2a76c89a7c04a]	1	calistir_masa141	tam	evet	-
+tests/qemu/tus141.py	53	test/kullanici/masaustu.kem	-	                eğer değil tam_kare ve h.taban!=0 ve t.iskelet {	\n                eğer kod==30 veya kod==14 {\n                    yaz141=yaz141+1;\n                    eğer t.duzen.imlec!=yaz141%2 { hata141=hata141+1; }\n                }\n                eğer değil tam_kare ve h.taban!=0 ve t.iskelet {	1	calistir_masa141	tam	evet	-
+tests/qemu/tus141.py	59	test/kullanici/masaustu.kem	-	        eğer tur==1 veya tur==2 { son_girdi=sis_tik(); }	        // Olağan masaüstünde yalnız sınama tuşu için zamanı belirlenebilir kıl.\n        // Gerçek pencereyle aynı başlı… [1615 karakter, sha256=4e9cd086e75ab5d67a00c0ab5d03ddb1dc21a0f7030e70ed49d61a7ba21ef412]	1	calistir_masa141	tam	evet	-
+tests/qemu/uyku115.py	62	build/kem_os_comb.kem	-	kas_ap_cagir(p, kg_oku64(p + 272), is_adr);	kas_sgi_yolla(kas_kayitlar, 0); kas_ap_cagir(p, kg_oku64(p + 272), is_adr);	1	calistir_arm_uyku115	dayanıklılık	evet	-
+tests/qemu/uyku115.py	63	build/kem_os_comb.kem	-	KAS_BSP_BEKLIYOR) != 0 { kas_sgi_yolla(kas_kayitlar, 0); }	KAS_BSP_BEKLIYOR) != 0 { kas_tik_artir(((&kayip115) olarak *tam64) olarak tam64); }	1	calistir_arm_uyku115	dayanıklılık	evet	-
+tests/qemu/uyku115.py	66	build/kem_os_comb.kem	-	    eğer irq == 1 {	\n    eğer irq == 0 ve p == kas_kayitlar ve kas_edin(p+KAS_KAYIT+264)!=0 {\n        kas_tik_artir(((&erken115) olarak *tam64) olarak tam64);\n    }\n    eğer irq == 1 {	1	calistir_arm_uyku115	dayanıklılık	evet	-
+tests/qemu/uyku115.py	72	build/kem_os_comb.kem	-	            kg_yaz64(d+88,0);	\n            eğer kas_edin(kutu+264)!=0 { kas_tik_artir(((&acele115) olarak *tam64) olarak tam64); }\n            kg_yaz64(d+88,0);	1	calistir_arm_uyku115	dayanıklılık	evet	-
+tests/qemu/yanki109.py	61	build/kem_os_comb.kem	-	                av_ap_girdi();		1	calistir_sabotaj109	dayanıklılık	evet	-
+tests/qemu/yigin102.py	16	build/kem_os_comb.kem	-	kul_kap_svc(13,kim,0);	eğer kim!=pid { kul_kap_svc(13,-3,0); }\n    kul_kap_svc(13,kul_masa102(pid*8),0);	1	calistir_arm_yigin102	tam	evet	-
+tests/qemu/yigin102.py	18	build/kem_os_comb.kem	-	kap_sifir(pa,4096);	memset(pa olarak *tam8,165,4096);	1	calistir_arm_yigin102	tam	evet	-
+tests/qemu/yigin102.py	19	build/kem_os_comb.kem	-	değişken sp: tam64 = y+16384-816;	memset(y olarak *tam8,165,16384);\n    değişken sp: tam64 = y+16384-816;	1	calistir_arm_yigin102	tam	evet	-
+tests/stdlib/ornek.py	150	test/ornekler/arama90.kem	-	yaz_tam(sutun + 1);	yaz_tam(sutun);	1	ornek90	dışarıda	evet	-
+tests/stdlib/ornek.py	151	test/ornekler/json90.kem	-	tut = değil sil;	tut = doğru;	1	ornek90	dışarıda	evet	-
+tests/stdlib/ornek.py	152	test/ornekler/csv90.kem	-	toplam + (x olarak tam64)	toplam - (x olarak tam64)	1	ornek90	dışarıda	evet	-
+tests/stdlib/ornek.py	153	test/ornekler/lru90.kem	-	o.isabet + 1	o.isabet + 2	1	ornek90	dışarıda	evet	-
+tests/stdlib/ornek.py	154	test/ornekler/ifade90.kem	-	daralt(x * y)	daralt(x + y)	1	ornek90	dışarıda	evet	-
+tests/stdlib/ornek.py	155	test/ornekler/kelime90.kem	-	ver n >= alt;	ver n > alt;	1	ornek90	dışarıda	evet	-
+tests/yuk/uart_tikanma.py	69	runtime/mimari/x86_64/kem_uart.kem	-	bos_bekle(port,100000)	bos_bekle(port,2000)	1	calistir_yuk_arac	tam	evet	-
+tests/yuk/uart_tikanma.py	70	runtime/mimari/x86_64/kem_uart.kem	-	eğer kem_uart_pci_tikali veya	eğer	1	calistir_yuk_arac	tam	evet	-
+tests/yuk/uart_tikanma.py	71	runtime/mimari/x86_64/kem_uart.kem	-	{ kem_uart_pci_tikali=yanlış; }	{ }	1	calistir_yuk_arac	tam	evet	-
+tools/belge/ornek_test.py	45	tools/belge/ornek_test.py	KOS	\nelma\n	\narmut\n	1	calistir_kitap	tam	hayır	-
+tools/belge/ornek_test.py	49	tools/belge/ornek_test.py	RET	T001	T002	1	calistir_kitap	tam	hayır	-
+tools/belge/ornek_test.py	57	tools/belge/ornek_test.py	PARCA	 işlev gövdesi		1	calistir_kitap	tam	hayır	-
+tools/belge/ornek_test.py	69	tools/belge/ornek_test.py	KOS	işlev main	// dosya: ana.kem\nkullan meyve;\nişlev main	1	calistir_kitap	tam	hayır	-
+tools/belge/ornek_test.py	69	tools/belge/ornek_test.py	KOS	ver 0; }	ver 0; }\n// dosya: meyve.kem\ngenel işlev yaz() { yazdir_metin(\"elma\"); }	1	calistir_kitap	tam	hayır	-
+tools/belge/ornek_test.py	69	tools/belge/ornek_test.py	KOS	yazdir_metin(\"elma\");	meyve::yaz();	1	calistir_kitap	tam	hayır	-
+tools/belge/ornek_test.py	77	tools/belge/ornek_test.py	KOS	işlev main	// dosya: ../dis.kem\nişlev main	1	calistir_kitap	tam	hayır	-
+tools/belge/ornek_test.py	77	tools/belge/ornek_test.py	KOS	işlev main	// dosya: /tmp/ad.kem\nişlev main	1	calistir_kitap	tam	hayır	-
+tools/belge/ornek_test.py	77	tools/belge/ornek_test.py	KOS	işlev main	// dosya: a.txt\nişlev main	1	calistir_kitap	tam	hayır	-
+tools/belge/ornek_test.py	77	tools/belge/ornek_test.py	KOS	işlev main	// dosya: a.kem\nişlev x() {}\n// dosya: a.kem\nişlev main	1	calistir_kitap	tam	hayır	-
+tools/belge/ornek_test.py	113	belgeler/kitap/15-hatalar.md	-	## T001 · 	## Silindi 	1	calistir_kitap	tam	hayır	-
+tools/belge/ornek_test.py	115	belgeler/kitap/15-hatalar.md	-	T001	SEY001	2	calistir_kitap	tam	hayır	-
+tools/belge/ornek_test.py	128	tools/belge/ornek_test.py	KOS	cikis=0	cikis=1	1	calistir_kitap	tam	hayır	-
+tools/codex/dalga11_apic_sabotaj.py	9	drivers/acpi/yonlendirme.kem	-	y.gsi=g.gsi;	y.gsi=irq olarak tam64;	1	elle	dışarıda	evet	-
+tools/codex/dalga11_guc_sabotaj.py	7	drivers/acpi/fadt.kem	-	ps2_var:surum>=3 ve (boot&2)!=0	ps2_var:surum>=3 ve (boot&2)==0	1	elle	dışarıda	evet	-
+tools/codex/dalga11_guc_sabotaj.py	15	runtime/mimari/x86_64/kem_guc_hw.kem	-	guc_fadt_yaz();	kem_bekle_us(1);	1	elle	dışarıda	evet	-
+tools/codex/dalga11_irq_sabotaj.py	6	runtime/mimari/x86_64/kem_apic_hw.kem	-	kap_io_oku(kap_io12,kap_reg12)&4294901759	kap_io_oku(kap_io12,kap_reg12)|65536	1	elle	dışarıda	evet	-
+tools/codex/dalga11_irq_sabotaj.py	7	drivers/ps2/fare.kem	-	eğer (b & 8) == 0 { ver hiç; }	// Sabotaj: ilk bayt senkron biti yok sayildi.	1	elle	dışarıda	evet	-
+tools/codex/dalga11_karma_sabotaj.py	9	test/ornekler/kem_os_x86_kabuk.kem	-	iken bh_durum(0) == 1 ve p.seri_adet==0 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_kesme_fare_var()	iken bh_durum(0) == 1 ve p.seri_adet==0 ve kis_rx_hazir()==0 ve değil kt_hazir()	1	elle	dışarıda	evet	-
+tools/codex/dalga11_sabotaj.py	6	runtime/kdl_kesme.c	-	i == 8 ? 1 :	i == 8 ? 0 :	1	elle	dışarıda	evet	-
+tools/codex/dalga11_sabotaj.py	7	runtime/mimari/x86_64/kem_mmu_hw.kem	-	eğer *flag == 1346457161	eğer *flag == 1346457162	1	elle	dışarıda	evet	-
+tools/codex/dalga11_sabotaj.py	8	runtime/kem_heap.kem	-	kdl_mimari_dizi_oob(i, boyut);	iken doğru { }	1	elle	dışarıda	evet	-
+tools/codex/dalga12_blok_sabotaj.py	13	test/ornekler/kem_os_x86_blok_ortak.kem	LRU	 eşleş bd_ham_yaz(d,k.lba,k.veri) { hata(e) => { ver hata(e); } tamam(v) => { } }\n		1	elle	dışarıda	evet	-
+tools/codex/dalga12_disk_sabotaj.py	9	drivers/fs/bagla.kem	-	    eğer k.bolum.esp { ver hata(\"ESP salt okunur\"); }\n		1	elle	dışarıda	evet	-
+tools/codex/dalga12_disk_sabotaj.py	11	drivers/fs/fat32_sektor_yaz.kem	-	iken i < s.bpb.fat_sayisi {	iken i < 1 {	1	elle	dışarıda	evet	-
+tools/codex/dalga12_disk_sabotaj.py	13	drivers/fs/fat32_kayit.kem	-	+ 13, saglama olarak tam64	+ 13, ((saglama+1)%256) olarak tam64	1	elle	dışarıda	evet	-
+tools/codex/dalga12_disk_sabotaj.py	15	boot/efi/stub.c	-	kopya(uzanti+8,hd,42);	kopya(uzanti+8,hd,42);uzanti[32]^=1;	1	elle	dışarıda	evet	-
+tools/codex/dalga12_disk_sabotaj.py	17	test/ornekler/kem_os_x86_kabuk.kem	-	saat.tarih=((rtc_an.yil-1980)<<9)|(rtc_an.ay<<5)|rtc_an.gun;	saat.tarih=33;	1	elle	dışarıda	evet	-
+tools/codex/dalga12_disk_sabotaj.py	19	test/ornekler/kem_os_x86_blok_ortak.kem	-	xhci_depo_ekle(x,i,bd_usb_bas_al(),bd_usb_dongu_al())	xhci_depo_ekle(x,i,0,doğru)	1	elle	dışarıda	evet	-
+tools/codex/dalga12_disk_sabotaj.py	22	test/ornekler/kem_os_x86_blok_ortak.kem	-	işlev bd_bosalt(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {\n	işlev bd_bosalt(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {\n ver tamam(doğru);\n	1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	12	test/ornekler/kem_os_x86_vfs_ortak.kem	-	işlev ksv_esitle(b: &değişken KsvBaglam) -> tam64 {	işlev ksv_esitle(b: &değişken KsvBaglam) -> tam64 { güvensiz { eğer kxs_pid == 4 { ver 0; } }	1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	13	drivers/girdi/satir.kem	-	d.konum = d.konum - 1;	eğer d.konum > 1 { d.konum = d.konum - 2; } değilse { d.konum=0; }	1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	14	test/ornekler/kem_os_x86_kabuk.kem	-	ortak=i; }	ortak=i; eğer i < dizi_boyut(ilk) { ortak=i+1; } }	1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	15	test/kullanici/dosyalar.kem	-	((sis_alan(p,4)/16) olarak tam32)-1	((sis_alan(p,4)/16) olarak tam32)-2	1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	16	test/kullanici/dosyalar.kem	-	yol=ge_ust(g.yol);	yol=g.yol;	1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	17	drivers/duzenle/tampon.kem	-	eğer geri { bas=du_geri(t,bas); }	eğer geri { eğer bas > 0 { bas=bas-1; } }	1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	18	drivers/duzenle/tampon.kem	-	eğer bas == son { ver; }	eğer bas == son { ver; } eğer du_bayt(t,bas) == 10 ve son < t.boy { son=du_ileri(t,son); }	1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	19	test/kullanici/duzenle.kem	-	ver sis_esitle();	ver 0;	1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	20	test/ornekler/kem_os_x86_vfs_ortak.kem	-	((c olarak tam32)+i)*8,(a olarak tam32)*16	((a olarak tam32)+i)*8,(c olarak tam32)*16	1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	21	test/ornekler/kem_os_x86_vfs_ortak.kem	-	eğer ksv_fare_x < 0 { ksv_fare_x=0; }		1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	22	test/ornekler/kem_os_x86_kabuk.kem	-	                ksv_kabugu_ciz();		1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	23	boot/start_x86_64.S	-	    rep movsq\n    movq $0, kdl_dilim_etkin	    rep movsq\n    movq $0, -48(%rdi)\n    movq $0, kdl_dilim_etkin	1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	27	runtime/mimari/x86_64/kem_surec_hw.kem	-	kxs_fp_gir(yuva);\n    smp_alan_degistir(kxs_cr3,kxs_pid);	kxs_fp_gir(yuva);\n    eğer kxs_pid < 3 { smp_alan_degistir(kxs_cr3,kxs_pid); }	1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	29	test/ornekler/kem_os_x86_kabuk.kem	-	    eşleş uefi_cerceve_iade(&değişken ayirici,fizik,kxs_cerceve_sayisi(yer)) {\n        hata(e) => { bm_yaz(e); kem_qemu_cik(1); }\n        tamam(v) => { }\n    }		1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	31	test/ornekler/kem_os_x86_kabuk.kem	-	ks_parca_kopyala(b,q.bas,q.boy,hedef)	ks_parca_kopyala(b,q.bas,q.boy,hedef+1)	1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	32	runtime/mimari/x86_64/kem_surec_hw.kem	-	kxs_esle(taban,yer,s.sanal_adres,s.sanal_adres+s.bellek_boyu,izin);	değişken son: tam64 = s.bellek_boyu; eğer son > 1048576 { son=1048576; } kxs_esle(taban,yer,s.sanal_adres,s.sanal_adres+son,izin);	1	elle	dışarıda	evet	-
+tools/codex/dalga14_sabotaj.py	34	test/ornekler/kem_os_x86_kabuk.kem	-	hazir=kem_tik_oku() >= olay;	hazir=yanlış;	1	elle	dışarıda	evet	-
+tools/codex/dalga4_kapi.py	42	?	aday	path.write_text(text.replace(before, after), encoding=\"utf-8\")	?	?	?	?	?	Hedef ve iki metin komut satırından geliyor
+tools/codex/surec_sabotaj.py	15	runtime/kem_gorev_cekirdek.kem	-	kg_yaz64(bas,adet);	kg_yaz64(bas,0);	1	elle	dışarıda	evet	-
+tools/codex/surec_sabotaj.py	16	runtime/mimari/x86_64/kem_surec_hw.kem	-	kxs_bellek_sifirla(taban,adet);	kxs_bellek_sifirla(taban,yer.tablo);\n        memset((taban+(yer.tablo olarak tam64)*4096+yer.heap-yer.alt) olarak *tam8,0,yer.ust-yer.heap);	1	elle	dışarıda	evet	-
+tools/codex/surec_sabotaj.py	20	test/ornekler/kem_os_x86_vfs_ortak.kem	-	fd >= (KSV_FD_AZAMI olarak tam64)	fd > (KSV_FD_AZAMI olarak tam64)	1	elle	dışarıda	evet	-
+tools/codex/surec_sabotaj.py	22	test/ornekler/kem_os_vfs_ortak.kem	-	ver yazma_izni(k.kayit,k.yazilabilir);	ver tamam(doğru);	1	elle	dışarıda	evet	-
+tools/codex/surec_sabotaj.py	24	test/ornekler/kem_os_x86_kabuk.kem	-	kxs_yuva_serbest(y);		1	elle	dışarıda	evet	-
+tools/codex/surec_sabotaj.py	26	runtime/mimari/x86_64/kem_surec_hw.kem	-	eğer s.bayraklar == 6 { izin = izin | 2; }	eğer s.bayraklar == 6 veya s.bayraklar == 5 { izin = izin | 2; }	1	elle	dışarıda	evet	-
+tools/codex/surec_sabotaj.py	28	test/ornekler/kem_os_x86_vfs_ortak.kem	-	a.konum=bas+ofset;	a.konum=bas+ofset+1;	1	elle	dışarıda	evet	-
+tools/codex/surec_sabotaj.py	29	test/ornekler/kem_os_x86_kabuk.kem	-	eğer b.degisti { ver ksv_esitle_gecici(b); }		1	elle	dışarıda	evet	-
+tools/codex/surec_sabotaj.py	77	belgeler/KEMGU_OS_Syscall_ABI.md	-	| 55 | tus_bekle |	| 58 | tus_bekle |	1	elle	dışarıda	hayır	-
+tools/derleme/bozma130.py	12	selfhost/codegen.kem	-	ai >= 0 { ic = dizi_al(p.arsiv.ic	yanlış { ic = dizi_al(p.arsiv.ic	1	elle	dışarıda	evet	-
+tools/derleme/bozma130.py	13	selfhost/codegen.kem	-	ai >= 0 { mk = arsiv_ac	yanlış { mk = arsiv_ac	2	elle	dışarıda	evet	-
+tools/derleme/bozma130.py	14	selfhost/codegen.kem	-	p.dogrudan = alici_kapsami(p)	p.dogrudan = 0	1	elle	dışarıda	evet	-
+tools/derleme/bozma130.py	15	selfhost/codegen.kem	-	(p.dogrudan == 1) veya (p.dogrudan == 3)	(p.dogrudan == 3)	1	elle	dışarıda	evet	-
+tools/derleme/bozma130.py	16	selfhost/codegen.kem	-	eğer mp.hazir == yanlış {\n        mp.itd_tn	eğer doğru {\n        mp.itd_tn	1	elle	dışarıda	evet	-
+tools/derleme/bozma130.py	18	selfhost/codegen.kem	-	(no >= 0) ve (ith_degisen(&değişken mp.ith) == yanlış)	yanlış	1	elle	dışarıda	evet	-
+tools/derleme/bozma130.py	20	selfhost/codegen.kem	-	no = arsiv_bul(&değişken p.arsiv, ir_ad, dosya);	no = 0 - 1;	1	elle	dışarıda	evet	-
+tools/derleme/bozma130.py	21	selfhost/codegen.kem	-	kok = arsiv_ac(&değişken y, ai)	lex_et(&değişken y); kok = parse_program(&değişken y)	1	elle	dışarıda	evet	-
+tools/derleme/bozma130.py	22	selfhost/codegen.kem	tanı	ai >= 0 { mk = arsiv_ac	yanlış { mk = arsiv_ac	1	elle	dışarıda	evet	-
+tools/derleme/bozma138.py	13	selfhost/codegen.kem	llvm_ana	iken doğru {	iken tur < 3 {	1	elle	dışarıda	evet	-
+tools/derleme/bozma138.py	14	selfhost/codegen.kem	govde_kumeleri	son < alt + 12	son < alt + 1	1	elle	dışarıda	evet	-
+tools/derleme/bozma138.py	15	selfhost/codegen.kem	modul_yukle	ai >= 0 { ic = dizi_al	yanlış { ic = dizi_al	1	elle	dışarıda	evet	-
+tools/derleme/bozma138.py	16	selfhost/codegen.kem	modul_govde_maske	ai >= 0 { mk = arsiv_ac	yanlış { mk = arsiv_ac	1	elle	dışarıda	evet	-
+tools/derleme/bozma138.py	17	selfhost/codegen.kem	modul_src_parca	no = arsiv_bul(&değişken p.arsiv, ir_ad, dosya);	no = 0 - 1;	1	elle	dışarıda	evet	-
+tools/derleme/bozma138.py	19	selfhost/codegen.kem	modul_src_parca	si = dizi_al(p.arsiv.sira, no);	si = 0 - 1;	1	elle	dışarıda	evet	-
+tools/derleme/bozma138.py	20	selfhost/codegen.kem	modul_yukle	eğer si >= 0 {	eğer yanlış {	1	elle	dışarıda	evet	-
+tools/derleme/bozma138.py	21	selfhost/codegen.kem	capraz_imza_tasi	eğer mp.hazir == yanlış {	eğer doğru {	1	elle	dışarıda	evet	-
+tools/derleme/bozma138.py	22	selfhost/codegen.kem	modul_govde_tanilari_tasi	ai >= 0 { mk = arsiv_ac	yanlış { mk = arsiv_ac	1	elle	dışarıda	evet	-
+tools/derleme/bozma138.py	23	selfhost/codegen.kem	kontrol_program	eğer yol_sayisi > 256 {	eğer yanlış {	1	elle	dışarıda	evet	-
+tools/derleme/bozma138.py	24	selfhost/codegen.kem	kontrol_program	yol_sayisi: tam32 = dizi_boyut(p.ith.yaz)	yol_sayisi: tam32 = dizi_boyut(p.ku_yol)	1	elle	dışarıda	evet	-
+tools/derleme/deney112.py	16	?	aday	return s.replace(once, sonra)	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	39	?	aday	return (ll[:bas] + degistir(ll[bas:son], cagri[0], yeni) + ll[son:]	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	49	?	aday	s = degistir(s, bas, ek + bas + f\"\\n    int64_t v; if (kisa112(s, &v)) return {don};\")	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	60	?	aday	ll = degistir(ll, \"define ptr @stdlib.metin.bol_metin\", \"declare ptr @bol112(ptr, ptr, ptr)\\ndefine ptr @stdlib.metin.bol_metin\")	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	61	?	aday	ll = ll.replace(\"call ptr @stdlib.metin.bol_metin(\", \"call ptr @bol112(\")	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	78	?	aday	govde = degistir(govde, \"entry:\", \"\"\"entry:	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	89	?	aday	%puanlar = load ptr, ptr %z\"\"\".replace(\"{SJF}\", no[\"SJF\"]).replace(\"{PRI}\", no[\"PRI\"]).replace(\"{EDF}\", no[\"EDF\"]))	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	90	?	aday	ll = ll[:a] + degistir(govde, \"call i32 @puan(ptr %rho, ptr %34, ptr %35, ptr %36, i32 %37)\",	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	100	?	aday	kaynak = degistir(kaynak, \"if (fread(d, 1, n, f) != n)\", \"\"\"for (size_t i = 0; i < n; i++) {	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	106	?	aday	kaynak = degistir(kaynak, \"if (fwrite(y, 1, m, f) != m || fclose(f))\", \"\"\"for (size_t i = 0; i < m; i++)	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	110	?	aday	kaynak = degistir(kaynak, '#include \"ortak.h\"', '#include \"satir112.h\"')	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney112.py	112	?	aday	kaynak = degistir(kaynak, \"!= 4)\", \"\"\"!= 4 ||	?	?	?	?	?	Seçilen C programı veya üretilmiş LLVM işlevi
+tools/derleme/deney121.py	79	docs/drivers/codex121/ses.kem	-	a[tur * 61]	b[tur * 61]	1	elle	dışarıda	hayır	-
+tools/derleme/dilsinama110.py	363	tools/derleme/dilsinama110.py	hazırlanmış	 y = 15;		1	calistir_dilsinama110	tam	evet	-
+tools/derleme/dilsinama110.py	364	tools/derleme/dilsinama110.py	hazırlanmış	17179869196	12	1	calistir_dilsinama110	tam	evet	-
+tools/derleme/dilsinama110.py	365	tools/derleme/dilsinama110.py	hazırlanmış	\"yağ\"	\"yag\"	1	calistir_dilsinama110	tam	evet	-
+tools/derleme/dizin126.py	66	selfhost/codegen.kem	dz_ilk	iken z.boy < n	iken (z.boy < n) ve (z.boy < 34)	1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	66	selfhost/codegen.kem	dz_ilk	iken z.boy < n	iken (z.boy < n) ve (z.boy < 130)	1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	67	selfhost/codegen.kem	dzt_ilk	iken z.boy < n	iken (z.boy < n) ve (z.boy < 34)	1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	67	selfhost/codegen.kem	dzt_ilk	iken z.boy < n	iken (z.boy < n) ve (z.boy < 130)	1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	68	selfhost/codegen.kem	cv_esle	iken p.cvh_boy < n	iken (p.cvh_boy < n) ve (p.cvh_boy < 34)	1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	68	selfhost/codegen.kem	cv_esle	iken p.cvh_boy < n	iken (p.cvh_boy < n) ve (p.cvh_boy < 130)	1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	69	selfhost/codegen.kem	cc_idx	iken p.cch_boy < n	iken (p.cch_boy < n) ve (p.cch_boy < 34)	1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	69	selfhost/codegen.kem	cc_idx	iken p.cch_boy < n	iken (p.cch_boy < n) ve (p.cch_boy < 130)	1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	70	selfhost/codegen.kem	pa_sira_bul	iken p.pah_boy < n	iken (p.pah_boy < n) ve (p.pah_boy < 34)	1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	70	selfhost/codegen.kem	pa_sira_bul	iken p.pah_boy < n	iken (p.pah_boy < n) ve (p.pah_boy < 130)	1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	71	selfhost/codegen.kem	bag_dizini	iken p.kuk_boy < n	iken (p.kuk_boy < n) ve (p.kuk_boy < 34)	1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	71	selfhost/codegen.kem	bag_dizini	iken p.kuk_boy < n	iken (p.kuk_boy < n) ve (p.kuk_boy < 130)	1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	72	selfhost/codegen.kem	fg_ilk	dizi_boyut(p.fg_nd);	dizi_boyut(p.fg_nd); eğer n == 35 { n = n - 1; }	1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	72	selfhost/codegen.kem	fg_ilk	dizi_boyut(p.fg_nd);	dizi_boyut(p.fg_nd); eğer n == 131 { n = n - 1; }	1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	73	selfhost/codegen.kem	ky_govde_sifirla	p.kyg_hazir = yanlış;		1	elle	dışarıda	evet	-
+tools/derleme/dizin126.py	87	selfhost/codegen.kem	-	işlev main() -> tam32 {	işlev eski_ana() -> tam32 {	1	elle	dışarıda	hayır	-
+tools/derleme/dosya119.py	19	stdlib/dosya.kem	-	genel işlev ikili_oku(yol: metin) -> sonuç<Dizi<dtam8>, metin> {\n    eğer metin_uzunluk(yol) == 0 { ver hata(\"bos yol\"); }\n    eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }\n    değişken h: DosyaTutamacı = dosya_ac(yol, \"okuma\");\n    eğer değil handle_gecerli_mi(h) { ver hata(\"dosya acilamadi\"); }\n    değişken veri: Dizi<dtam8> = [];\n    // Küçük dosya için ilk büyümede 64 KiB ayırma.\n    değişken b: tam32 = dosya_parca_oku(h, veri, 4096, yanlış);\n    iken b > 0 { b = dosya_parca_oku(h, veri, 65536, yanlış); }\n    dosya_kapat(h);\n    eğer b != -1 { ver hata(\"okuma hatasi\"); }\n    ver tamam(veri);\n}	genel işlev ikili_oku(yol: metin) -> sonuç<Dizi<dtam8>, metin> {\n    eğer metin_uzunluk(yol) == 0 { ver hata(\"bos yol\");… [583 karakter, sha256=b1d90070737b90f31ef947dc78343f8fb7c00c5f78fb063b7ad1e29136f49e1b]	1	dosya119	tam	evet	-
+tools/derleme/dosya119.py	19	stdlib/dosya.kem	-	genel işlev satir_oku(d: Dosya) -> sonuç<SatirSonuc, metin> {\n    değişken veri: Dizi<dtam8> = [];\n    değişken b: tam32 = dosya_parca_oku(d.h, veri, 65536, doğru);\n    iken b > 0 ve veri[dizi_boyut(veri) - 1] != 10 {\n        b = dosya_parca_oku(d.h, veri, 65536, doğru);\n    }\n    değişken ileti: metin = \"\";\n    değişken satir: seçimlik<metin> = hiç;\n    eğer b < -1 { ileti = \"okuma hatasi\"; }\n    değilse eğer dizi_boyut(veri) > 0 {\n        değişken n = dizi_boyut(veri);\n        eğer veri[n - 1] == 10 { n = n - 1; }\n        eğer n > 0 ve veri[n - 1] == 13 { n = n - 1; }\n        // Metin yerleşiği işaretli bayt ister. Dönüştürürken NUL'u denetle.\n        değişken t: Dizi<tam8> = dizi_olustur(n);\n        değişken i = 0;\n        iken i < n ve veri[i] != 0 {\n            dizi_ekle(t, veri[i] olarak tam8);\n            i = i + 1;\n        }\n        eğer i == n { satir = değer(metin_baytlardan(t, 0, n)); }\n        değilse { ileti = \"satirda NUL bayti var\"; }\n    }\n    eşleş surdur(d, metin_uzunluk(ileti) == 0, ileti) {\n        tamam(g) => { ver tamam(SatirSonuc { d: g, satir: satir }); }\n        hata(e) => { ver hata(e); }\n    }\n}	genel işlev satir_oku(d: Dosya) -> sonuç<SatirSonuc, metin> {\n    değişken t: Dizi<tam8> = [];\n    değişken ileti: metin… [824 karakter, sha256=5a8e9eaef0b3564c4d6c648d7d6328d27bd2b507b675d22931df8f6215ac4a78]	1	dosya119	tam	evet	-
+tools/derleme/dosya119.py	19	stdlib/dosya.kem	-	işlev bayt_yaz_hepsi(h: DosyaTutamacı, veri: Dizi<dtam8>) -> mantıksal {\n    değişken n: tam32 = dizi_boyut(veri);\n    ver dosya_parca_yaz(h, veri, 0, n) == n;\n}	işlev bayt_yaz_hepsi(h: DosyaTutamacı, veri: Dizi<dtam8>) -> mantıksal {\n    değişken n: tam32 = dizi_boyut(veri);\n    d… [931 karakter, sha256=508a2f8416850d6b17fb59d26aa7efa805c3fa343a5cb13c26a74c9c60cea1cf]	1	dosya119	tam	evet	-
+tools/derleme/ir121.py	27	docs/drivers/codex121/sinir.kem	-	    temizle(a, 0);	    değişken x: Dizi<dtam8> = [1];\n    eğer oku_u8(x, 0) != 1 { ver 1; }\n    temizle(a, 0);	1	elle	dışarıda	hayır	-
+tools/derleme/metin121.py	16	docs/drivers/codex121/metin.kem	-	m = alan(n, satir)	m = goz(n, satir)	1	elle	dışarıda	hayır	-
+tools/derleme/metin121.py	16	docs/drivers/codex121/metin.kem	-	m = alan(n, satir)	m = yakalanan(n, satir)	1	elle	dışarıda	hayır	-
+tools/derleme/program112.py	30	test/programlar110/zamanlayici.kem	-	    için kalan: d.kalan {	    değişken puanlar = d.sıra;\n    eğer metin_esit(kip, \"SJF\") { puanlar = j.süre; }\n    eğer metin_esit(kip, \"PRI\") { puanlar = j.önem; }\n    eğer metin_esit(kip, \"EDF\") { puanlar = j.sınır; }\n    için kalan: d.kalan {	1	elle	dışarıda	evet	-
+tools/derleme/program112.py	35	test/programlar110/zamanlayici.kem	-	puan(j, d, kip, i)	puanlar[i]	1	elle	dışarıda	evet	-
+tools/derleme/sabotaj142.py	17	selfhost/codegen.kem	-	 ve (dizi_al(p.do_t, y) == t)		1	elle	dışarıda	evet	-
+tools/derleme/sabotaj142.py	18	selfhost/codegen.kem	-	idx >= p.ao_kok	idx >= 0	1	elle	dışarıda	evet	-
+tools/derleme/sabotaj142.py	19	selfhost/codegen.kem	-	değişken yalin: mantıksal = ((p.tuk_kapali	değişken yalin: mantıksal = yanlış ve ((p.tuk_kapali	1	elle	dışarıda	evet	-
+tools/derleme/sabotaj142.py	20	selfhost/codegen.kem	-	{ sorgu = 0; }	{ sorgu = p.do_c; }	1	elle	dışarıda	evet	-
+tools/derleme/sabotaj142.py	21	selfhost/codegen.kem	-	metin_esit(p.ac_h[i], h)	yanlış	1	elle	dışarıda	evet	-
+tools/derleme/sabotaj142.py	22	selfhost/codegen.kem	-	(p.ob_c[i] == p.tcag)	yanlış	1	elle	dışarıda	evet	-
+tools/derleme/sabotaj142.py	23	selfhost/codegen.kem	-	metin_esit(p.bir_a[i], a)	yanlış	1	elle	dışarıda	evet	-
+tools/derleme/sabotaj142.py	24	selfhost/codegen.kem	-	işlev fh_ozet(s: metin) -> tam64 {\n    // Yalnız başlangıç kovası. Tam ad eşitliği ve yoklama sırası korunur.\n    değişken n: tam32 = metin_uzunluk(s);\n    // [G154] Tür adının ortasını örneklemek A1000, A2000, ... ve bunların\n    // özelleştirmelerini aynı kovaya düşürüyordu. Her bayt sırayla katılır.\n    değişken h: tam64 = 0;\n    değişken i: tam32 = 0;\n    iken i < n {\n        h = h * 131 + (metin_bayt(s, i) olarak tam64);\n        i = i + 1;\n    }\n    ver (h ^ (h >> 16)) & 9223372036854775807;\n}	işlev fh_ozet(s: metin) -> tam64 {\n    // Yalnız başlangıç kovası. Tam ad eşitliği ve yoklama sırası korunur.\n    değişk… [511 karakter, sha256=c2b10bce26db9c58a642334b7d881b776bf6710e130602f0dcb97ead232fbd87]	1	elle	dışarıda	evet	-
+tools/derleme/sabotaj142.py	25	selfhost/codegen.kem	-	ver_eksik_say(p, g, yanlış)	ver_eksik_say(p, g, doğru)	1	elle	dışarıda	evet	-
+tools/derleme/sabotaj142.py	26	selfhost/codegen.kem	-	ic_birim_bagla(p, v, tn);		1	elle	dışarıda	evet	-
+tools/derleme/sabotaj142.py	28	selfhost/codegen.kem	-	lit_sigar(lit_deger(dizi_al(p.a_deg, operand)), \"tam64\", 1) == 0	yanlış	1	elle	dışarıda	evet	-
+tools/derleme/sabotaj142.py	29	selfhost/codegen.kem	-	lit_sigar(lit_deger(dizi_al(p.a_deg, operand)), \"tam64\", 1) == 0	lit_sigar(lit_deger(dizi_al(p.a_deg, operand)), \"tam64\", 0) == 0	1	elle	dışarıda	evet	-
+tools/derleme/sayac112.py	27	runtime/kdl_bolge.c	-	void *kdl_bolge_ayir_dene(KdlBolge *b, uint64_t n) {	void *kdl_bolge_ayir_dene(KdlBolge *b, uint64_t n) {\n    ayir++; bayt += n;	1	elle	dışarıda	evet	-
+tools/derleme/sayac112.py	28	runtime/kdl_bolge.c	-	void kdl_bolge_serbest(KdlBolge *b) {	void kdl_bolge_serbest(KdlBolge *b) {\n    birak++;	1	elle	dışarıda	evet	-
+tools/derleme/sayac112.py	29	runtime/kdl_dizi.inc	-	static void kdl_dizi_buyut(KdlBolge *rho, KdlDizi *d, int32_t yeni_kap, size_t eb) {	static void kdl_dizi_buyut(KdlBolge *rho, KdlDizi *d, int32_t yeni_kap, size_t eb) {\n    buyu++;	1	elle	dışarıda	evet	-
+tools/derleme/sayac112.py	30	runtime/kdl_dizi.inc	-	char *r = (char *)kdl_bolge_ayir(b, (size_t)uz + 1);	char *r = (char *)kdl_bolge_ayir(b, (size_t)uz + 1);\n    metin += uz;	1	elle	dışarıda	evet	-
+tools/derleme/sayac112.py	31	runtime/kdl_dizi.inc	-	memcpy(d->veri, s, (size_t)n);	memcpy(d->veri, s, (size_t)n);\n    metin += n;	1	elle	dışarıda	evet	-
+tools/derleme/sayac112.py	32	runtime/kdl_runtime.c	-	int32_t kdl_dosya_bayt_oku(uint64_t h) {	int32_t kdl_dosya_bayt_oku(uint64_t h) {\n    okuma++;	1	elle	dışarıda	evet	-
+tools/derleme/sayac112.py	33	runtime/kdl_runtime.c	-	int32_t kdl_dosya_parca_oku(KdlBolge *rho, uint64_t h, KdlDizi *d, int32_t en, int32_t satir) {	int32_t kdl_dosya_parca_oku(KdlBolge *rho, uint64_t h, KdlDizi *d, int32_t en, int32_t satir) {\n    okuma++;	1	elle	dışarıda	evet	-
+tools/derleme/sayac112.py	35	runtime/kdl_runtime.c	-	int8_t kdl_metin_bayt(const char *s, int32_t i) {	int8_t kdl_metin_bayt(const char *s, int32_t i) {\n    onek++;	1	elle	dışarıda	evet	-
+tools/derleme/sayac112.py	36	runtime/kdl_runtime.c	-	static const char *kdl_metin_kes_b(KdlBolge *kdl_b, const char *s, int32_t baslangic, int32_t uzunluk) {	static const char *kdl_metin_kes_b(KdlBolge *kdl_b, const char *s, int32_t baslangic, int32_t uzunluk) {\n    kes++;	1	elle	dışarıda	evet	-
+tools/derleme/sayi113.py	17	runtime/kdl_runtime.c	-	    if (kdl_kisa_sayi(	    if (0 && kdl_kisa_sayi(	4	elle	dışarıda	evet	-
+tools/derleme/sayi113.py	17	runtime/kdl_runtime.c	-	    if (n >= -999999999 &&	    if (0 && n >= -999999999 &&	1	elle	dışarıda	evet	-
+tools/derleme/sayi113.py	18	runtime/kdl_runtime.c	-	    if (d != 0.0 && d >= -999999999.0 &&	    if (0 && d != 0.0 && d >= -999999999.0 &&	1	elle	dışarıda	evet	-
+tools/derleme/sayi113.py	45	runtime/kdl_runtime.c	-	return *s == '-' && !kisa ? -0.0 : (double)kisa;	return (double)kisa;	1	elle	dışarıda	evet	-
+tools/donusum/uret.py	145	?	aday	return '', bag if op == 'ara' else bag.replace('değişken q = x + 1; y = q', 'y = (x + 1)')	?	?	?	?	?	Üretecin seçtiği dönüşüm kuralı
+tools/donusum/uret.py	147	?	aday	return '', bag if op == 'tip' else bag.replace(': '+t, '')	?	?	?	?	?	Üretecin seçtiği dönüşüm kuralı
+tools/kapi/hedef131.py	356	?	aday	ek.append(kod.replace(\"işlev main()\", f\"işlev deney_{p.stem}()\"))	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
+tools/kapi/hedef131.py	357	?	aday	b.kaynak = b.kaynak.replace(\"işlev main()\", \"işlev kas_os_giris()\")	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
+tools/kapi/hedef131.py	410	?	aday	ana.kaynak = ana.kaynak.replace(\"işlev main()\", f\"işlev {ad_yeni}()\")	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
+tools/kapi/kurulum.py	141	README.md	örnek	= 6;	= 3;	1	calistir_kurulum	tam	hayır	-
+tools/kural/denemeler.py	31	?	aday	yield (n,), ['yapı S { a: tam32; } ' + s.replace('X', t)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tools/kural/isaretle.py	102	selfhost/codegen.kem	-	hata_say: tam32;	k95say: tam32; hata_say: tam32;	2	calistir_kural_sabotaj	geniş	hayır	C158-002 · ilk eşleşme HamAgac, sayaç Ayr içinde bekleniyor
+tools/kural/isaretle.py	103	selfhost/codegen.kem	-	hata_say: 0,	k95say: 0, hata_say: 0,	1	calistir_kural_sabotaj	geniş	hayır	-
+tools/kural/isaretle.py	104	selfhost/codegen.kem	parse_hata_konum	 >= 100	 + p.k95say >= 100	1	calistir_kural_sabotaj	geniş	hayır	-
+tools/tohum/tohum.py	36	?	aday	metin = metin.replace(\"@ARCH@\", mimari).replace(\"@TRIPLE@\", hedef)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı

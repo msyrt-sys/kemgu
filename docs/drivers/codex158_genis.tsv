@@ -1,0 +1,440 @@
+grup	hedef	ürün	tam_hedef	köprü_girdisi	saniye	tepe_KiB	rc	atlama	D120_saniye	D120_KiB	D120_rc	öneri	gerekçe
+BIRIM	calistir_dalga36_seri_birim	Donanım ve iletişim · seri birim	hayır	1/1	0.563	78808	0	0	0.321	78912	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	calistir_dalga37_tasima	SSH · tasima	hayır	2/2	0.897	78660	0	0	0.367	78824	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga46-hda	Önyükleme ve günlük · hda	hayır	1/1	0.673	77956	0	0	0.349	78000	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga59-css	HTML ve CSS · css	hayır	5/5	2.785	342320	0	0	2.942	342152	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga59-ek	HTML ve CSS · ek	hayır	3/3	1.796	84060	0	0	1.488	84168	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga59-html	HTML ve CSS · html	hayır	4/4	1.66	80316	0	0	1.731	80304	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga60-kutu	Tarayıcı yerleşimi · kutu	hayır	2/2	1.047	81476	0	0	1.078	81300	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga60-yerlesim	Tarayıcı yerleşimi · yerlesim	hayır	7/7	5.095	628252	0	0	5.953	628392	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga61-alan	Tarayıcı ve formlar · alan	hayır	1/1	1.051	93652	0	0	0.872	93620	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga61-bulanik	Tarayıcı ve formlar · bulanik	hayır	1/1	1.304	449328	0	0	1.930	449192	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga61-butce	Tarayıcı ve formlar · butce	hayır	1/1	1.012	87764	0	0	0.800	88072	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga61-cerez	Tarayıcı ve formlar · cerez	hayır	1/1	0.703	84048	0	0	0.680	84092	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga61-dis	Tarayıcı ve formlar · dis	hayır	1/1	0.843	87288	0	0	1.025	87456	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga61-form	Tarayıcı ve formlar · form	hayır	1/1	0.825	80900	0	0	0.566	80944	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga61-genis	Tarayıcı ve formlar · genis	hayır	1/1	1.741	93296	0	0	1.316	93452	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga61-gezin	Tarayıcı ve formlar · gezin	hayır	1/1	1.26	94096	0	0	0.937	94268	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga61-gonder	Tarayıcı ve formlar · gonder	hayır	1/1	0.692	84996	0	0	0.811	84972	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga61-resim	Tarayıcı ve formlar · resim	hayır	1/1	0.934	87640	0	0	0.947	87444	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga61-resim-bulanik	Tarayıcı ve formlar · resim bulanik	hayır	1/1	0.687	81224	0	0	0.617	80940	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga61-stil	Tarayıcı ve formlar · stil	hayır	1/1	0.806	81136	0	0	0.565	81116	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga65-konak	Seri hat ve ses · konak	hayır	3/3	2.281	93776	0	0	2.278	93808	0	geniş	Köprü aynı girdileri doğruluyor
+BIRIM	dalga69-birim	MAVLink · birim	hayır	8/8	2.986	81832	0	0	2.739	82008	0	geniş	Köprü aynı girdileri doğruluyor
+EK	calistir_arm_masa100	ARM masaüstü çizimi ve etkileşim	hayır	-	ölçülmedi	-	-	-	244.212	583128	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+EK	calistir_arm_sabotaj102	ARM RAMFB çizim kâhini	hayır	-	ölçülmedi	-	-	-	550.299	583672	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+EK	calistir_arm_sabotaj103	ARM masaüstü	hayır	-	ölçülmedi	-	-	-	364.730	566264	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+EK	calistir_arm_sabotaj104	ARM masaüstü açılışı	hayır	-	ölçülmedi	-	-	-	383.485	566392	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+EK	calistir_arm_sabotaj105	ARM masaüstü ömrü	hayır	-	ölçülmedi	-	-	-	214.412	566588	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+EK	calistir_sabotaj107	PXE, masaüstü ve uzun koşu kâhinleri	hayır	-	ölçülmedi	-	-	-	190.396	394892	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+EK	calistir_sftp105	ARM ve x86 SFTP dosya aktarımı	hayır	-	ölçülmedi	-	-	-	119.463	565880	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+EK	calistir_x86_ayar100	x86 masaüstü ekran ayarları	hayır	-	ölçülmedi	-	-	-	27.697	307144	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+EK	calistir_x86_gop100	x86 UEFI GOP ekran kipleri	hayır	-	ölçülmedi	-	-	-	29.634	314028	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+EK	calistir_x86_klavye100	x86 masaüstü klavye girdisi	hayır	-	25.684	306660	0	0	13.027	308164	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+EK	calistir_x86_pencere100	x86 masaüstü pencere yönetimi	hayır	-	ölçülmedi	-	-	-	25.087	308160	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+EK	calistir_x86_sabotaj100	Masaüstü menü, pencere ve kabuk kâhinleri	hayır	-	ölçülmedi	-	-	-	742.393	335424	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+EK	olcum104_iki_mimari	Masaüstü açılış ölçümü, ARM ve x86	hayır	-	140.73	575040	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	calistir_dalga28_kilavuz	Dosya sistemi ve kabuk · kilavuz	hayır	-	16.718	83844	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	calistir_dalga29_kilavuz	Kabuk araçları · kilavuz	hayır	-	10.593	82660	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga41-ab	Kurulum ve kurtarma · ab	hayır	-	ölçülmedi	-	-	-	54.359	320464	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga41-ag-kur	Kurulum ve kurtarma · ag kur	hayır	-	ölçülmedi	-	-	-	66.854	292300	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga41-ayar-duzenle	Kurulum ve kurtarma · ayar duzenle	hayır	1/1	19.281	291304	0	0	14.088	291388	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga41-ayarlar	Kurulum ve kurtarma · ayarlar	hayır	1/1	24.296	291300	0	0	13.289	291516	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga41-durum	Kurulum ve kurtarma · durum	hayır	-	ölçülmedi	-	-	-	114.932	333552	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga41-guc-kes	Kurulum ve kurtarma · guc kes	hayır	-	ölçülmedi	-	-	-	687.186	301928	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga41-guncelle	Kurulum ve kurtarma · guncelle	hayır	-	ölçülmedi	-	-	-	54.091	319884	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga41-kalici	Kurulum ve kurtarma · kalici	hayır	-	ölçülmedi	-	-	-	40.780	291516	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga41-kanal	Kurulum ve kurtarma · kanal	hayır	-	ölçülmedi	-	-	-	16.735	320508	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga41-kapanis	Kurulum ve kurtarma · kapanis	hayır	-	ölçülmedi	-	-	-	22.772	291388	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga41-kur	Kurulum ve kurtarma · kur	hayır	-	ölçülmedi	-	-	-	18.406	291188	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga41-kur-saglamlik	Kurulum ve kurtarma · kur saglamlik	hayır	-	ölçülmedi	-	-	-	80.442	291368	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga41-oturum	Kurulum ve kurtarma · oturum	hayır	1/1	ölçülmedi	-	-	-	56.034	291372	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga41-sifreli-kur	Kurulum ve kurtarma · sifreli kur	hayır	-	ölçülmedi	-	-	-	71.756	364264	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga41-yayinci-esp	Kurulum ve kurtarma · yayinci esp	hayır	-	ölçülmedi	-	-	-	23.852	291368	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga41-yedek	Kurulum ve kurtarma · yedek	hayır	-	ölçülmedi	-	-	-	34.561	292592	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga42-acilis	Masaüstü · acilis	hayır	-	10.91	296896	0	0	14.138	296152	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga42-arm	Masaüstü · arm	hayır	-	ölçülmedi	-	-	-	79.703	582572	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga42-belgeler	Masaüstü · belgeler	hayır	-	ölçülmedi	-	-	-	20.097	296336	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga42-bildirim	Masaüstü · bildirim	hayır	-	ölçülmedi	-	-	-	20.196	314684	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga42-cizim	Masaüstü · cizim	hayır	-	18.947	296964	0	0	9.617	296344	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga42-cubuk	Masaüstü · cubuk	hayır	-	17.863	297000	0	0	13.154	296244	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga42-dose	Masaüstü · dose	hayır	-	13.504	297012	0	0	7.905	296376	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga42-dosyalar	Masaüstü · dosyalar	hayır	-	21.078	296728	0	0	10.490	296340	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga42-duvar	Masaüstü · duvar	hayır	-	ölçülmedi	-	-	-	24.429	302480	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga42-ekran-goruntusu	Masaüstü · ekran goruntusu	hayır	-	ölçülmedi	-	-	-	18.936	298436	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga42-erisim	Masaüstü · erisim	hayır	-	63.873	296848	2	0	9.950	296312	0	geniş	Hata veya atlama açıklanmalı
+MASA	dalga42-guncel-bildirim	Masaüstü · guncel bildirim	hayır	-	ölçülmedi	-	-	-	45.660	320396	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga42-imaj	Masaüstü · imaj	hayır	-	3.933	288212	0	0	5.501	287904	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga42-islemler	Masaüstü · islemler	hayır	-	15.536	296664	0	0	11.318	296220	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga42-kapilari	Masaüstü · kapilari	hayır	-	ölçülmedi	-	-	-	272.481	314772	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga42-kilavuz	Masaüstü · kilavuz	hayır	-	ölçülmedi	-	-	-	17.106	288380	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga42-menu	Masaüstü · menu	hayır	-	15.171	296812	0	0	10.115	296180	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga42-odak	Masaüstü · odak	hayır	-	13.463	296840	0	0	13.373	296376	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga42-pano	Masaüstü · pano	hayır	-	66.691	296840	2	0	13.563	296356	0	geniş	Hata veya atlama açıklanmalı
+MASA	dalga42-ssh	Masaüstü · ssh	hayır	-	ölçülmedi	-	-	-	41.563	312176	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga42-surukle	Masaüstü · surukle	hayır	-	ölçülmedi	-	-	-	14.686	296088	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga42-takvim	Masaüstü · takvim	hayır	-	ölçülmedi	-	-	-	14.179	296136	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga42-uygulamalar	Masaüstü · uygulamalar	hayır	-	11.087	296860	2	0	11.802	296272	0	geniş	Hata veya atlama açıklanmalı
+MASA	dalga43-arama	Masaüstü uygulamaları · arama	hayır	-	ölçülmedi	-	-	-	18.844	303916	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-arm	Masaüstü uygulamaları · arm	hayır	-	ölçülmedi	-	-	-	112.283	582260	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-ayarlar	Masaüstü uygulamaları · ayarlar	hayır	-	ölçülmedi	-	-	-	38.441	303864	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-baski	Masaüstü uygulamaları · baski	hayır	-	ölçülmedi	-	-	-	73.293	335348	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-bildirim	Masaüstü uygulamaları · bildirim	hayır	-	ölçülmedi	-	-	-	23.868	314448	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-cokme	Masaüstü uygulamaları · cokme	hayır	-	ölçülmedi	-	-	-	162.909	292964	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-cop	Masaüstü uygulamaları · cop	hayır	-	ölçülmedi	-	-	-	37.188	304080	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-envanter	Masaüstü uygulamaları · envanter	hayır	-	0.524	13584	0	0	0.282	13556	0	geniş	Ölçüm, stres veya belge denetimi
+MASA	dalga43-etki-olcum	Masaüstü uygulamaları · etki olcum	hayır	-	ölçülmedi	-	-	-	101.655	333316	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-etkiler	Masaüstü uygulamaları · etkiler	hayır	-	ölçülmedi	-	-	-	35.616	303696	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-galeri	Masaüstü uygulamaları · galeri	hayır	-	13.061	304624	0	0	12.014	303804	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga43-gop	Masaüstü uygulamaları · gop	hayır	-	ölçülmedi	-	-	-	53.054	304064	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-gorev	Masaüstü uygulamaları · gorev	hayır	-	ölçülmedi	-	-	-	98.940	302080	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-kapilari	Masaüstü uygulamaları · kapilari	hayır	-	ölçülmedi	-	-	-	796.236	583832	2	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-kilavuz	Masaüstü uygulamaları · kilavuz	hayır	-	ölçülmedi	-	-	-	646.741	583840	2	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-kilit	Masaüstü uygulamaları · kilit	hayır	-	ölçülmedi	-	-	-	53.396	304228	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-kisayol	Masaüstü uygulamaları · kisayol	hayır	-	ölçülmedi	-	-	-	24.152	303896	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-oturum	Masaüstü uygulamaları · oturum	hayır	-	ölçülmedi	-	-	-	35.355	303756	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-profil	Masaüstü uygulamaları · profil	hayır	-	ölçülmedi	-	-	-	33.128	296248	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga43-tarayici	Masaüstü uygulamaları · tarayici	hayır	-	ölçülmedi	-	-	-	65.523	319512	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-ag-bag	Aygıtlar · ag bag	hayır	-	ölçülmedi	-	-	-	56.419	293824	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-cift-disk	Aygıtlar · cift disk	hayır	-	ölçülmedi	-	-	-	43.212	290372	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-donanim	Aygıtlar · donanim	hayır	-	ölçülmedi	-	-	-	31.786	300332	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-e1000e	Aygıtlar · e1000e	hayır	-	ölçülmedi	-	-	-	21.864	307948	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-ekran	Aygıtlar · ekran	hayır	-	ölçülmedi	-	-	-	31.884	297260	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-envanter	Aygıtlar · envanter	hayır	-	0.493	13584	0	0	0.348	13716	0	geniş	Ölçüm, stres veya belge denetimi
+MASA	dalga44-guc	Aygıtlar · guc	hayır	-	ölçülmedi	-	-	-	24.137	297280	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-hda	Aygıtlar · hda	hayır	-	ölçülmedi	-	-	-	34.516	287976	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-igb	Aygıtlar · igb	hayır	-	ölçülmedi	-	-	-	21.711	308240	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-intel-onkosul	Aygıtlar · intel onkosul	hayır	-	0.262	4436	0	0	0.102	4332	0	geniş	Hazırlık kontrolü, ürün davranışı üst hedefte sınanıyor
+MASA	dalga44-kayit	Aygıtlar · kayit	hayır	-	ölçülmedi	-	-	-	18.075	292736	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-kilavuz	Aygıtlar · kilavuz	hayır	-	12.84	84432	0	0	9.069	78320	2	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga44-masa-ses	Aygıtlar · masa ses	hayır	-	ölçülmedi	-	-	-	39.503	293564	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-pci	Aygıtlar · pci	hayır	-	ölçülmedi	-	-	-	40.029	300244	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-pcm	Aygıtlar · pcm	hayır	-	ölçülmedi	-	-	-	18.429	292252	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-pil	Aygıtlar · pil	hayır	-	ölçülmedi	-	-	-	23.655	290572	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-psci	Aygıtlar · psci	hayır	-	ölçülmedi	-	-	-	104.592	566516	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-rtl8139	Aygıtlar · rtl8139	hayır	-	ölçülmedi	-	-	-	25.775	308232	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-usb	Aygıtlar · usb	hayır	-	ölçülmedi	-	-	-	98.124	334236	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-uyku	Aygıtlar · uyku	hayır	-	ölçülmedi	-	-	-	37.326	300952	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-yeniden	Aygıtlar · yeniden	hayır	-	ölçülmedi	-	-	-	75.331	334824	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga44-zaman	Aygıtlar · zaman	hayır	-	ölçülmedi	-	-	-	20.903	287712	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-arayuz	Masaüstü · arayuz	hayır	-	69.453	304164	2	0	11.054	303872	0	geniş	Hata veya atlama açıklanmalı
+MASA	dalga45-arm	Masaüstü · arm	hayır	-	ölçülmedi	-	-	-	92.154	582920	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-bellek-kisa	Masaüstü · bellek kisa	hayır	-	ölçülmedi	-	-	-	173.975	312124	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-bilimsel-hesap	Masaüstü · bilimsel hesap	hayır	1/1	17.315	304648	0	0	12.642	303420	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+MASA	dalga45-doseme	Masaüstü · doseme	hayır	-	69.902	304228	2	0	13.650	303860	0	geniş	Hata veya atlama açıklanmalı
+MASA	dalga45-goruntu-alma	Masaüstü · goruntu alma	hayır	-	ölçülmedi	-	-	-	20.282	303912	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-gri-yazi	Masaüstü · gri yazi	hayır	-	ölçülmedi	-	-	-	18.232	303868	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-klavye	Masaüstü · klavye	hayır	-	ölçülmedi	-	-	-	14.948	303864	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-masa-yardim	Masaüstü · masa yardim	hayır	-	81.646	304648	2	0	6.572	78336	2	geniş	Hata veya atlama açıklanmalı
+MASA	dalga45-muzik	Masaüstü · muzik	hayır	-	ölçülmedi	-	-	-	29.040	304088	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-notlar-markdown	Masaüstü · notlar markdown	hayır	-	71.152	304576	2	0	13.609	303732	0	geniş	Hata veya atlama açıklanmalı
+MASA	dalga45-otomatik-tema	Masaüstü · otomatik tema	hayır	1/1	ölçülmedi	-	-	-	53.874	303364	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-pano-gecmis	Masaüstü · pano gecmis	hayır	-	ölçülmedi	-	-	-	21.413	303780	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-pencere-gecisi	Masaüstü · pencere gecisi	hayır	-	ölçülmedi	-	-	-	16.137	303664	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-profil	Masaüstü · profil	hayır	-	ölçülmedi	-	-	-	61.478	333504	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-saat-alarm	Masaüstü · saat alarm	hayır	1/1	ölçülmedi	-	-	-	60.551	303892	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-sanal-masa	Masaüstü · sanal masa	hayır	-	ölçülmedi	-	-	-	25.419	303796	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-secim	Masaüstü · secim	hayır	-	ölçülmedi	-	-	-	19.671	304076	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-simge-dose	Masaüstü · simge dose	hayır	-	ölçülmedi	-	-	-	29.674	303892	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-takvim-not	Masaüstü · takvim not	hayır	-	ölçülmedi	-	-	-	25.614	303924	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga45-tekrar	Masaüstü · tekrar	hayır	-	ölçülmedi	-	-	-	17.206	303744	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga46-acilis-menu	Önyükleme ve günlük · acilis menu	hayır	-	ölçülmedi	-	-	-	49.187	313268	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga46-amt	Önyükleme ve günlük · amt	hayır	-	ölçülmedi	-	-	-	1.523	29508	0	geniş	Bu koşumun erişim kapsamı dışında
+MASA	dalga46-arm-tani	Önyükleme ve günlük · arm tani	hayır	-	ölçülmedi	-	-	-	97.797	566768	2	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga46-esp-gunluk	Önyükleme ve günlük · esp gunluk	hayır	1/1	ölçülmedi	-	-	-	74.900	293248	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga46-gunluk-uygulama	Önyükleme ve günlük · gunluk uygulama	hayır	-	ölçülmedi	-	-	-	39.814	297228	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga46-i219	Önyükleme ve günlük · i219	hayır	1/1	0.943	79220	0	0	0.779	79600	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+MASA	dalga46-kabuk-bolge	Önyükleme ve günlük · kabuk bolge	hayır	-	ölçülmedi	-	-	-	176.002	312304	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga46-kabuk-yuk	Önyükleme ve günlük · kabuk yuk	hayır	-	ölçülmedi	-	-	-	497.276	550704	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga46-kara-liste	Önyükleme ve günlük · kara liste	hayır	-	ölçülmedi	-	-	-	27.213	295884	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga46-kur-onay	Önyükleme ve günlük · kur onay	hayır	-	ölçülmedi	-	-	-	43.522	290544	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga46-log-duzey	Önyükleme ve günlük · log duzey	hayır	-	ölçülmedi	-	-	-	31.911	295992	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga46-m900	Önyükleme ve günlük · m900	hayır	1/1	ölçülmedi	-	-	-	265.026	502512	0	geniş	Bu koşumun erişim kapsamı dışında
+MASA	dalga46-m900-kurulu	Önyükleme ve günlük · m900 kurulu	hayır	-	ölçülmedi	-	-	-	52.710	312452	0	geniş	Bu koşumun erişim kapsamı dışında
+MASA	dalga46-panik	Önyükleme ve günlük · panik	hayır	-	ölçülmedi	-	-	-	92.074	440776	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga46-sol	Önyükleme ve günlük · sol	hayır	-	ölçülmedi	-	-	-	21.432	310060	0	geniş	Bu koşumun erişim kapsamı dışında
+MASA	dalga46-udp-gunluk	Önyükleme ve günlük · udp gunluk	hayır	-	ölçülmedi	-	-	-	27.304	293320	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga47-dayanik-kisa	Depolama ve güç · dayanik kisa	hayır	-	ölçülmedi	-	-	-	116.751	314820	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga47-esp-kopya	Depolama ve güç · esp kopya	hayır	-	68.993	304216	2	0	12.633	303744	0	geniş	Hata veya atlama açıklanmalı
+MASA	dalga47-guc	Depolama ve güç · guc	hayır	-	ölçülmedi	-	-	-	38.056	297996	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga47-karart	Depolama ve güç · karart	hayır	-	ölçülmedi	-	-	-	20.963	306700	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga47-nvme	Depolama ve güç · nvme	hayır	-	ölçülmedi	-	-	-	40.793	293344	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga47-rapor	Depolama ve güç · rapor	hayır	-	ölçülmedi	-	-	-	35.767	292892	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga47-saat	Depolama ve güç · saat	hayır	1/1	ölçülmedi	-	-	-	21.542	296600	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga47-saglik	Depolama ve güç · saglik	hayır	-	ölçülmedi	-	-	-	17.529	295736	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga48-bekci	Masaüstü ve düzenleyici · bekci	hayır	-	ölçülmedi	-	-	-	67.419	334620	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga48-bildirim-paneli	Masaüstü ve düzenleyici · bildirim paneli	hayır	-	ölçülmedi	-	-	-	34.162	303700	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga48-dayanik-kisa	Masaüstü ve düzenleyici · dayanik kisa	hayır	-	ölçülmedi	-	-	-	112.695	314856	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga48-duzenle	Masaüstü ve düzenleyici · duzenle	hayır	1/1	70.635	304872	2	0	13.792	303920	0	geniş	Hata veya atlama açıklanmalı
+MASA	dalga48-duzenle-buyuk	Masaüstü ve düzenleyici · duzenle buyuk	hayır	1/1	ölçülmedi	-	-	-	51.153	333580	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga48-duzenle-kapanis	Masaüstü ve düzenleyici · duzenle kapanis	hayır	-	ölçülmedi	-	-	-	16.111	303924	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga48-duzenle-renk	Masaüstü ve düzenleyici · duzenle renk	hayır	-	ölçülmedi	-	-	-	14.254	303740	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga48-erken	Masaüstü ve düzenleyici · erken	hayır	-	ölçülmedi	-	-	-	15.687	295300	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga48-guvenli	Masaüstü ve düzenleyici · guvenli	hayır	-	ölçülmedi	-	-	-	145.539	334916	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga48-http-ps2	Masaüstü ve düzenleyici · http ps2	hayır	-	ölçülmedi	-	-	-	160.012	335260	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga49-arama	Dosya yöneticisi ve depolama · arama	hayır	-	ölçülmedi	-	-	-	16.343	303896	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga49-arm-fs	Dosya yöneticisi ve depolama · arm fs	hayır	-	ölçülmedi	-	-	-	148.366	567132	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga49-arsiv	Dosya yöneticisi ve depolama · arsiv	hayır	-	ölçülmedi	-	-	-	16.729	303728	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga49-ayarlar	Dosya yöneticisi ve depolama · ayarlar	hayır	-	ölçülmedi	-	-	-	21.716	303876	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga49-cop-yas	Dosya yöneticisi ve depolama · cop yas	hayır	-	ölçülmedi	-	-	-	32.095	303920	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga49-giris	Dosya yöneticisi ve depolama · giris	hayır	-	ölçülmedi	-	-	-	14.623	303856	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga49-zip-yaz	Dosya yöneticisi ve depolama · zip yaz	hayır	-	ölçülmedi	-	-	-	15.304	303852	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga50-ag-ayar	Oturum ve ağ ayarları · ag ayar	hayır	-	ölçülmedi	-	-	-	32.033	303936	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga50-ag-durum	Oturum ve ağ ayarları · ag durum	hayır	-	ölçülmedi	-	-	-	17.322	303892	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga50-izin	Oturum ve ağ ayarları · izin	hayır	-	ölçülmedi	-	-	-	59.304	293232	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga50-oturum	Oturum ve ağ ayarları · oturum	hayır	-	ölçülmedi	-	-	-	17.340	303268	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga50-oturum-tercih	Oturum ve ağ ayarları · oturum tercih	hayır	-	ölçülmedi	-	-	-	21.467	303364	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga51-acpi	Sistem izleme · acpi	hayır	-	ölçülmedi	-	-	-	25.557	295720	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga51-arm	Sistem izleme · arm	hayır	-	ölçülmedi	-	-	-	143.520	583608	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga51-bos	Sistem izleme · bos	hayır	-	ölçülmedi	-	-	-	70.701	292648	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga51-cpu	Sistem izleme · cpu	hayır	-	ölçülmedi	-	-	-	26.949	301932	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga51-cubuk	Sistem izleme · cubuk	hayır	-	ölçülmedi	-	-	-	25.010	297904	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga51-grafik	Sistem izleme · grafik	hayır	-	ölçülmedi	-	-	-	18.383	304200	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga51-guc-ayari	Sistem izleme · guc ayari	hayır	-	ölçülmedi	-	-	-	46.007	308584	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga51-guncel	Sistem izleme · guncel	hayır	-	ölçülmedi	-	-	-	66.195	314988	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga51-kare	Sistem izleme · kare	hayır	-	ölçülmedi	-	-	-	18.711	292820	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga51-paket	Sistem izleme · paket	hayır	-	2.457	84852	0	0	1.751	85048	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+MASA	dalga51-sure	Sistem izleme · sure	hayır	-	ölçülmedi	-	-	-	45.499	294312	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga51-tik	Sistem izleme · tik	hayır	-	ölçülmedi	-	-	-	28.200	293000	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga51-yuva	Sistem izleme · yuva	hayır	-	ölçülmedi	-	-	-	57.184	297120	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga52-arama	Kabuk ve masaüstü · arama	hayır	-	62.654	295104	2	0	14.149	295160	0	geniş	Hata veya atlama açıklanmalı
+MASA	dalga52-baslangic	Kabuk ve masaüstü · baslangic	hayır	-	72.943	300988	2	0	13.449	303944	0	geniş	Hata veya atlama açıklanmalı
+MASA	dalga52-betik-iz	Kabuk ve masaüstü · betik iz	hayır	-	ölçülmedi	-	-	-	17.856	289048	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga52-betik-tab	Kabuk ve masaüstü · betik tab	hayır	-	ölçülmedi	-	-	-	17.463	289084	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga52-denetle	Kabuk ve masaüstü · denetle	hayır	-	69.112	302940	2	0	13.995	303036	0	geniş	Hata veya atlama açıklanmalı
+MASA	dalga52-png-pano	Kabuk ve masaüstü · png pano	hayır	-	ölçülmedi	-	-	-	17.267	304280	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga52-son-dosyalar	Kabuk ve masaüstü · son dosyalar	hayır	-	63.426	294548	2	0	11.758	295032	0	geniş	Hata veya atlama açıklanmalı
+MASA	dalga52-token	Kabuk ve masaüstü · token	hayır	-	ölçülmedi	-	-	-	54.875	292008	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga52-yedek	Kabuk ve masaüstü · yedek	hayır	-	ölçülmedi	-	-	-	111.063	335396	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga52-zamanli-yedek	Kabuk ve masaüstü · zamanli yedek	hayır	-	ölçülmedi	-	-	-	58.759	294372	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga53-arm	Derleme ve açılış · arm	hayır	-	ölçülmedi	-	-	-	246.393	566100	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga53-duzenle-ir	Derleme ve açılış · duzenle ir	hayır	-	72.006	303204	2	0	11.007	303428	0	geniş	Hata veya atlama açıklanmalı
+MASA	dalga53-ilk-acilis	Derleme ve açılış · ilk acilis	hayır	-	ölçülmedi	-	-	-	29.494	297708	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga53-llvm	Derleme ve açılış · llvm	hayır	-	ölçülmedi	-	-	-	32.116	293436	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga53-m900	Derleme ve açılış · m900	hayır	-	ölçülmedi	-	-	-	27.891	297476	0	geniş	Bu koşumun erişim kapsamı dışında
+MASA	dalga53-ondalik	Derleme ve açılış · ondalik	hayır	-	1.721	97644	0	0	1.740	97656	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+MASA	dalga54-arm	Donanım ve yürütülebilirler · arm	hayır	-	ölçülmedi	-	-	-	109.648	566096	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga54-elf	Donanım ve yürütülebilirler · elf	hayır	-	ölçülmedi	-	-	-	35.842	293128	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga54-g6	Donanım ve yürütülebilirler · g6	hayır	-	ölçülmedi	-	-	-	15.331	312856	0	geniş	Bu koşumun erişim kapsamı dışında
+MASA	dalga54-m2	Donanım ve yürütülebilirler · m2	hayır	-	ölçülmedi	-	-	-	25.313	306516	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga54-menu	Donanım ve yürütülebilirler · menu	hayır	-	ölçülmedi	-	-	-	33.865	306616	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga54-model	Donanım ve yürütülebilirler · model	hayır	1/1	ölçülmedi	-	-	-	21.734	311636	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga54-olcum	Donanım ve yürütülebilirler · olcum	hayır	-	ölçülmedi	-	-	-	141.491	335304	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+MASA	dalga54-sol	Donanım ve yürütülebilirler · sol	hayır	1/1	ölçülmedi	-	-	-	17.472	309816	0	geniş	Bu koşumun erişim kapsamı dışında
+MASA	dalga54-solmenu	Donanım ve yürütülebilirler · solmenu	hayır	-	ölçülmedi	-	-	-	39.691	309708	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+TEMEL	calistir_arm_kuyruk_hazir	ARM SMP iş kuyruğu hazır durumu	hayır	-	ölçülmedi	-	-	-	32.200	126236	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+TEMEL	calistir_bm_x86_rtc_1	x86 gerçek zaman saati · 1	hayır	-	12.941	288508	0	0	7.931	289172	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_bm_x86_rtc_10	x86 gerçek zaman saati · 10	hayır	-	13.057	288660	0	0	13.956	289172	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_bm_x86_rtc_2	x86 gerçek zaman saati · 2	hayır	-	12.615	288564	0	0	10.709	289168	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_bm_x86_rtc_3	x86 gerçek zaman saati · 3	hayır	-	12.226	288516	0	0	11.310	289172	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_bm_x86_rtc_4	x86 gerçek zaman saati · 4	hayır	-	15.329	288456	0	0	11.180	289172	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_bm_x86_rtc_5	x86 gerçek zaman saati · 5	hayır	-	13.796	288620	0	0	10.916	289060	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_bm_x86_rtc_6	x86 gerçek zaman saati · 6	hayır	-	15.159	288488	0	0	11.002	289000	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_bm_x86_rtc_7	x86 gerçek zaman saati · 7	hayır	-	14.376	288396	0	0	10.830	289164	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_bm_x86_rtc_8	x86 gerçek zaman saati · 8	hayır	-	15.274	288620	0	0	13.078	289180	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_bm_x86_rtc_9	x86 gerçek zaman saati · 9	hayır	-	11.515	288620	0	0	8.323	289176	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_bm_x86_rtc_stres	x86 gerçek zaman saati · stres	hayır	-	ölçülmedi	-	-	-	78.479	289192	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+TEMEL	calistir_dalga25	Kabuk, klavye ve aygıtlar	hayır	-	43.081	337284	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga26_arm_acilis	Önyükleme ve aygıtlar · arm acilis	hayır	-	82.777	575284	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga26_arm_omur	Önyükleme ve aygıtlar · arm omur	hayır	-	108.811	576384	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga26_arm_ramfb	Önyükleme ve aygıtlar · arm ramfb	hayır	-	83.809	574616	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga26_arm_usb	Önyükleme ve aygıtlar · arm usb	hayır	-	93.166	591732	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga26_karisik	Önyükleme ve aygıtlar · karisik	hayır	-	43.076	288120	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga26_pc	Önyükleme ve aygıtlar · pc	hayır	-	58.725	293656	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga26_profil	Önyükleme ve aygıtlar · profil	hayır	-	85.684	575196	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga26_uygulama	Önyükleme ve aygıtlar · uygulama	hayır	-	14.748	307308	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga27_acilis	Kabuk ve disk · acilis	hayır	-	54.413	297180	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga27_acilis_ekran	Kabuk ve disk · acilis ekran	hayır	-	50.776	337860	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga27_arm_ag	Kabuk ve disk · arm ag	hayır	-	66.947	576088	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga27_arm_fat32	Kabuk ve disk · arm fat32	hayır	-	60.272	574032	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga27_arm_nvme	Kabuk ve disk · arm nvme	hayır	-	94.75	575672	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga27_istatistik	Kabuk ve disk · istatistik	hayır	-	10.614	308196	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga27_kabuk	Kabuk ve disk · kabuk	hayır	-	19.267	291744	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga27_sohbet	Kabuk ve disk · sohbet	hayır	-	24.819	311512	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga27_tcp32	Kabuk ve disk · tcp32	hayır	-	9.312	307184	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga28_arm_acilis	Dosya sistemi ve kabuk · arm acilis	hayır	-	94.547	574708	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga28_arm_ext2	Dosya sistemi ve kabuk · arm ext2	hayır	-	82.041	575260	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga28_arm_izleme	Dosya sistemi ve kabuk · arm izleme	hayır	-	92.637	575288	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga28_arsiv	Dosya sistemi ve kabuk · arsiv	hayır	-	15.567	291892	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga28_daha	Dosya sistemi ve kabuk · daha	hayır	-	10.965	291440	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga28_ext2	Dosya sistemi ve kabuk · ext2	hayır	-	13.849	291656	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga28_ext2_dizin	Dosya sistemi ve kabuk · ext2 dizin	hayır	-	20.465	321040	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga28_ext2_dolu	Dosya sistemi ve kabuk · ext2 dolu	hayır	-	13.849	291760	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga28_ext2_fsck	Dosya sistemi ve kabuk · ext2 fsck	hayır	-	9.096	291672	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga28_gzip	Dosya sistemi ve kabuk · gzip	hayır	-	14.492	297284	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga28_gzip_yaz	Dosya sistemi ve kabuk · gzip yaz	hayır	-	10.851	293204	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga28_ortam	Dosya sistemi ve kabuk · ortam	hayır	-	13.259	291488	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga28_tablo	Dosya sistemi ve kabuk · tablo	hayır	-	12.258	291572	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga28_targz	Dosya sistemi ve kabuk · targz	hayır	-	12.726	291736	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_alan	Kabuk araçları · alan	hayır	-	9.771	294584	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_arac	Kabuk araçları · arac	hayır	-	19.35	297420	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_arm_ag	Kabuk araçları · arm ag	hayır	-	110.183	575392	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_arm_dosya	Kabuk araçları · arm dosya	hayır	-	95.58	574184	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_bmp	Kabuk araçları · bmp	hayır	1/1	18.689	294856	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_ciz	Kabuk araçları · ciz	hayır	1/1	10.215	294360	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_dns6	Kabuk araçları · dns6	hayır	1/1	15.85	294648	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_durum	Kabuk araçları · durum	hayır	1/1	19.188	294420	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_ext4	Kabuk araçları · ext4	hayır	2/2	21.74	296908	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_fare	Kabuk araçları · fare	hayır	-	8.299	294248	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_fark_ara	Kabuk araçları · fark ara	hayır	-	18.327	296988	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_fark_r	Kabuk araçları · fark r	hayır	-	27.786	294068	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_grup	Kabuk araçları · grup	hayır	1/1	31.928	293992	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_htree	Kabuk araçları · htree	hayır	-	16.707	294724	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_ipv6	Kabuk araçları · ipv6	hayır	5/5	37.785	298112	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_kes_cevir	Kabuk araçları · kes cevir	hayır	-	21.16	296812	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga29_wav_cal	Kabuk araçları · wav cal	hayır	1/1	20.107	299132	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga30_arm6	Ağ ve medya · arm6	hayır	-	91.176	575340	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga30_armmedya	Ağ ve medya · armmedya	hayır	-	91.147	574960	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga30_x86	x86 DHCP, iki konuk	hayır	-	32.598	312012	2	0	-	-	-	geniş	DHCP için eşzamanlı iki konuk gerekli
+TEMEL	calistir_dalga31_arm	Kullanıcı oturumu · arm	hayır	-	79.603	574940	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga31_x86	Kullanıcı oturumu · x86	hayır	-	24.092	294528	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga32_arm	ARM medya	hayır	-	85.725	575088	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga32_x86	x86 ext3	hayır	-	20.303	294112	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga33_arm	Giriş çıkış · arm	hayır	-	138.085	575560	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga33_x86	x86 9P	hayır	-	38.696	291016	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga34_arm	ARM HTTP	hayır	-	96.494	574480	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga34_x86	x86 gzip	hayır	-	22.427	309472	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_ag_boru	Kabuk uygulamaları · ag boru	hayır	-	63.995	291444	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_arm_omur	Kabuk uygulamaları · arm omur	hayır	-	87.818	575428	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_bag	Kabuk uygulamaları · bag	hayır	-	31.568	291876	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_bul	Kabuk uygulamaları · bul	hayır	-	29.583	291616	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_dns	Kabuk uygulamaları · dns	hayır	-	29.364	291496	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_duzenle	Kabuk uygulamaları · duzenle	hayır	-	20.596	291748	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_gezgin	Kabuk uygulamaları · gezgin	hayır	-	25.246	291792	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_http	Kabuk uygulamaları · http	hayır	-	26.086	307888	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_is	Kabuk uygulamaları · is	hayır	-	29.461	291776	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_izle	Kabuk uygulamaları · izle	hayır	-	35.389	291396	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_lfn	Kabuk uygulamaları · lfn	hayır	1/1	21.003	291628	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_omur	Kabuk uygulamaları · omur	hayır	-	59.468	288128	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_resim	Kabuk uygulamaları · resim	hayır	-	16.64	296320	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_tab	Kabuk uygulamaları · tab	hayır	-	20.055	291540	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga35_zip	Kabuk uygulamaları · zip	hayır	-	18.157	291812	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_ag_acilis	Donanım ve iletişim · ag acilis	hayır	-	74.976	179732	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_arm	Donanım ve iletişim · arm	hayır	-	316.303	668112	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_dhcp	Donanım ve iletişim · dhcp	hayır	-	44.017	292032	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_donanim	Donanım ve iletişim · donanim	hayır	-	20.277	288188	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_donanim_paket	Donanım ve iletişim · donanim paket	hayır	-	44.748	207328	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_egri	Donanım ve iletişim · egri	hayır	-	50.057	101800	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_egri_arm	Donanım ve iletişim · egri arm	hayır	-	85.321	635424	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_fare	Donanım ve iletişim · fare	hayır	1/1	54.655	423780	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_guc	Donanım ve iletişim · guc	hayır	-	71.985	337316	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_intel	Donanım ve iletişim · intel	hayır	-	33.797	291512	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_masaustu_donanim	Donanım ve iletişim · masaustu donanim	hayır	-	51.314	255568	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_pty	Donanım ve iletişim · pty	hayır	-	16.647	288392	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_rndis	Donanım ve iletişim · rndis	hayır	2/2	69.668	337000	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_seri	Donanım ve iletişim · seri	hayır	-	31.396	284580	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_seri_dosya	Donanım ve iletişim · seri dosya	hayır	-	16.665	287432	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_ssh	Donanım ve iletişim · ssh	hayır	1/1	20.454	294168	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_terminal	Donanım ve iletişim · terminal	hayır	1/1	22.808	293016	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga36_tus	Donanım ve iletişim · tus	hayır	-	35.079	295740	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_canli	SSH · canli	hayır	1/1	33.608	303980	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_kanal	SSH · kanal	hayır	1/1	32.061	303828	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_kex	SSH · kex	hayır	1/1	16.005	303608	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_kimlik	SSH · kimlik	hayır	1/1	33.968	305156	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_kripto	SSH · kripto	hayır	-	20.437	107168	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_masaustu	SSH · masaustu	hayır	-	26.058	306800	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_p256	SSH · p256	hayır	-	114.283	595748	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_sftp	SSH · sftp	hayır	1/1	34.833	304300	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_sftp_olcum	SSH · sftp olcum	hayır	-	173.242	601824	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_sifre	SSH · sifre	hayır	1/1	47.987	303472	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_sil	SSH · sil	hayır	1/1	20.342	305096	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_spark	SSH · spark	hayır	-	14.966	304168	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_tani	SSH · tani	hayır	-	20.848	304580	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_yeniden	SSH · yeniden	hayır	-	25.316	304720	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_dalga37_yon	SSH · yon	hayır	-	33.842	304552	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_kem_os_dtb_arm	ARM DTB ile bellek keşfi	hayır	-	ölçülmedi	-	-	-	39.983	566748	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+TEMEL	calistir_panik_bare_metal	İşletim sistemi olmadan panik yordamı	hayır	-	0.531	93896	0	0	0.145	94072	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+TEMEL	calistir_tcp_kayip_pcap	TCP paket kaybı sonrası yeniden iletim sayısı	hayır	-	136.541	289144	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_tcp_sack	TCP seçici alındı bildirimi	hayır	1/1	82.272	290064	0	0	-	-	-	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	calistir_uart_16550_bare_metal	16550 UART çapraz derlemesi	hayır	-	0.462	94184	0	0	0.288	94164	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+TEMEL	calistir_uart_pl011_bare_metal	PL011 UART çapraz derlemesi	hayır	-	0.417	94420	0	0	0.391	94420	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+TEMEL	calistir_yazdir_bare_bare_metal	PL011 ile çıplak donanımda yazdırma	hayır	-	0.555	96232	0	0	0.495	96344	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+TEMEL	dalga39-arm-https-qemu	TLS ve sertifikalar · arm https qemu	hayır	-	ölçülmedi	-	-	-	100.851	566168	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+TEMEL	dalga39-der-x509	TLS ve sertifikalar · der x509	hayır	-	1.26	79964	0	0	3.006	79584	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+TEMEL	dalga39-derleyiciler	TLS ve sertifikalar · derleyiciler	hayır	-	0.34	4452	0	0	0.192	4620	0	geniş	Hazırlık kontrolü, ürün davranışı üst hedefte sınanıyor
+TEMEL	dalga39-gcm	TLS ve sertifikalar · gcm	hayır	-	1.243	80088	0	0	0.677	80408	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+TEMEL	dalga39-guven-qemu	TLS ve sertifikalar · guven qemu	hayır	-	ölçülmedi	-	-	-	45.376	335048	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+TEMEL	dalga39-https-olcum	TLS ve sertifikalar · https olcum	hayır	-	ölçülmedi	-	-	-	106.913	571164	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+TEMEL	dalga39-https-qemu	TLS ve sertifikalar · https qemu	hayır	-	ölçülmedi	-	-	-	39.816	308008	2	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+TEMEL	dalga39-keyupdate-qemu	TLS ve sertifikalar · keyupdate qemu	hayır	-	15.226	302192	0	0	12.764	301776	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	dalga39-kripto-qemu	TLS ve sertifikalar · kripto qemu	hayır	-	ölçülmedi	-	-	-	91.732	569036	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+TEMEL	dalga39-ocsp	TLS ve sertifikalar · ocsp	hayır	-	1.7	82456	0	0	0.641	82600	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+TEMEL	dalga39-ocsp-qemu	TLS ve sertifikalar · ocsp qemu	hayır	-	ölçülmedi	-	-	-	16.758	302476	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+TEMEL	dalga39-pem	TLS ve sertifikalar · pem	hayır	-	0.958	80288	0	0	0.413	80332	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+TEMEL	dalga39-psk-qemu	TLS ve sertifikalar · psk qemu	hayır	-	ölçülmedi	-	-	-	85.001	566156	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+TEMEL	dalga39-rsa	TLS ve sertifikalar · rsa	hayır	-	2.745	79860	0	0	1.485	80052	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+TEMEL	dalga39-sha384-p256	TLS ve sertifikalar · sha384 p256	hayır	-	2.561	92480	0	0	1.833	92544	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+TEMEL	dalga39-tls-negatif-qemu	TLS ve sertifikalar · tls negatif qemu	hayır	-	ölçülmedi	-	-	-	14.561	303252	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+TEMEL	dalga39-tls-p256-qemu	TLS ve sertifikalar · tls p256 qemu	hayır	-	ölçülmedi	-	-	-	71.656	566828	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+TEMEL	dalga39-tls-qemu	TLS ve sertifikalar · tls qemu	hayır	-	20.535	302352	0	0	9.188	302828	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+TEMEL	dalga39-zincir	TLS ve sertifikalar · zincir	hayır	-	3.301	84248	0	0	2.058	84444	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+TEMEL	dalga41-paket	Kurulum ve kurtarma · paket	hayır	1/1	1.958	81656	0	0	1.232	81864	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+UYGULAMA	dalga55-cavs	Geliştirme ve aygıtlar · cavs	hayır	1/1	ölçülmedi	-	-	-	40.052	335744	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga55-f5	Geliştirme ve aygıtlar · f5	hayır	-	ölçülmedi	-	-	-	33.508	303300	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga55-ir	Geliştirme ve aygıtlar · ir	hayır	-	ölçülmedi	-	-	-	149.673	292168	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga55-korpus	Geliştirme ve aygıtlar · korpus	hayır	-	ölçülmedi	-	-	-	47.983	300156	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga55-ornek	Geliştirme ve aygıtlar · ornek	hayır	-	ölçülmedi	-	-	-	77.646	338848	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga55-usb	Geliştirme ve aygıtlar · usb	hayır	2/2	ölçülmedi	-	-	-	21.116	311836	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga56-arm	Kod üretimi · arm	hayır	-	ölçülmedi	-	-	-	664.631	565540	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga56-bolge	Kod üretimi · bolge	hayır	-	ölçülmedi	-	-	-	21.176	296236	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga56-korpus	Kod üretimi · korpus	hayır	-	ölçülmedi	-	-	-	161.226	529896	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga56-oz	Kod üretimi · oz	hayır	-	ölçülmedi	-	-	-	118.091	298204	2	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga56-sinir	Kod üretimi · sinir	hayır	-	ölçülmedi	-	-	-	121.958	291360	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga56-yazmac	Kod üretimi · yazmac	hayır	-	ölçülmedi	-	-	-	72.028	317724	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga57-arm-oz	Derleme ve hata ayıklama · arm oz	hayır	-	ölçülmedi	-	-	-	64.937	565328	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga57-ayikla	Derleme ve hata ayıklama · ayikla	hayır	-	ölçülmedi	-	-	-	30.374	293196	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga57-derle	Derleme ve hata ayıklama · derle	hayır	-	ölçülmedi	-	-	-	348.333	347104	2	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga57-korpus	Derleme ve hata ayıklama · korpus	hayır	-	ölçülmedi	-	-	-	83.655	408808	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga58-g6	Ağdan açılış · g6	hayır	-	ölçülmedi	-	-	-	6.815	107120	0	geniş	Bu koşumun erişim kapsamı dışında
+UYGULAMA	dalga58-pxe	Ağdan açılış · pxe	hayır	-	ölçülmedi	-	-	-	86.680	328276	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga58-yuzey	Ağdan açılış · yuzey	hayır	1/1	8.862	85256	0	0	10.872	78336	2	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+UYGULAMA	dalga59-envanter	HTML ve CSS · envanter	hayır	-	11.85	83504	0	0	8.047	78336	2	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+UYGULAMA	dalga59-g6	HTML ve CSS · g6	hayır	-	ölçülmedi	-	-	-	14.042	106152	0	geniş	Bu koşumun erişim kapsamı dışında
+UYGULAMA	dalga59-olcum	HTML ve CSS · olcum	hayır	-	2.565	83956	0	0	2.528	84220	0	geniş	Ölçüm, stres veya belge denetimi
+UYGULAMA	dalga60-ag	Tarayıcı yerleşimi · ag	hayır	2/2	0.986	84056	0	0	1.070	84216	0	geniş	Köprü aynı girdileri doğruluyor
+UYGULAMA	dalga60-ekran	Tarayıcı yerleşimi · ekran	hayır	-	15.086	296728	0	0	13.893	296720	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+UYGULAMA	dalga60-envanter	Tarayıcı yerleşimi · envanter	hayır	-	11.732	88556	0	0	7.651	78336	2	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+UYGULAMA	dalga60-getir	Tarayıcı yerleşimi · getir	hayır	-	ölçülmedi	-	-	-	41.473	314576	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga60-masa	Tarayıcı yerleşimi · masa	hayır	1/1	ölçülmedi	-	-	-	43.671	313036	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga60-olcum	Tarayıcı yerleşimi · olcum	hayır	-	2.395	89828	0	0	1.969	89948	0	geniş	Ölçüm, stres veya belge denetimi
+UYGULAMA	dalga61-ek	Tarayıcı ve formlar · ek	hayır	-	ölçülmedi	-	-	-	63.555	319056	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga61-envanter	Tarayıcı ve formlar · envanter	hayır	-	9.227	86036	0	0	8.561	78060	2	geniş	Ölçüm, stres veya belge denetimi
+UYGULAMA	dalga61-qemu	Tarayıcı ve formlar · qemu	hayır	-	ölçülmedi	-	-	-	143.563	318688	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga62-belge	Tarayıcı etkileşimi · belge	hayır	-	ölçülmedi	-	-	-	150.671	320184	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga62-duzen	Tarayıcı etkileşimi · duzen	hayır	-	ölçülmedi	-	-	-	79.874	320164	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga62-etkilesim	Tarayıcı etkileşimi · etkilesim	hayır	-	ölçülmedi	-	-	-	95.356	320164	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga62-konak	Tarayıcı etkileşimi · konak	hayır	18/18	31.222	757504	0	0	10.483	78336	2	geniş	Köprü aynı girdileri doğruluyor
+UYGULAMA	dalga62-olcum	Tarayıcı etkileşimi · olcum	hayır	-	4.679	135876	0	0	4.130	136036	0	geniş	Ölçüm, stres veya belge denetimi
+UYGULAMA	dalga62-qemu	Tarayıcı etkileşimi · qemu	hayır	-	ölçülmedi	-	-	-	329.855	320228	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga63-ahci	PCI ve ses · ahci	hayır	-	12.898	307496	0	0	7.483	307116	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+UYGULAMA	dalga63-akis	PCI ve ses · akis	hayır	-	ölçülmedi	-	-	-	38.587	335420	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga63-bar	PCI ve ses · bar	hayır	-	0.445	78192	0	0	0.391	78196	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+UYGULAMA	dalga63-buyuk	PCI ve ses · buyuk	hayır	-	17.522	307480	0	0	12.312	307132	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+UYGULAMA	dalga63-durum	PCI ve ses · durum	hayır	-	ölçülmedi	-	-	-	16.028	311124	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga63-kodek	PCI ve ses · kodek	hayır	-	ölçülmedi	-	-	-	43.620	335404	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga63-konak	PCI ve ses · konak	hayır	4/4	16.718	93640	0	0	5.210	78336	2	geniş	Köprü aynı girdileri doğruluyor
+UYGULAMA	dalga63-okuyucu	PCI ve ses · okuyucu	hayır	-	ölçülmedi	-	-	-	179.504	320112	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga63-pci	PCI ve ses · pci	hayır	-	11.379	307276	0	0	9.085	307280	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+UYGULAMA	dalga63-red	PCI ve ses · red	hayır	-	ölçülmedi	-	-	-	56.288	335292	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga63-wav	PCI ve ses · wav	hayır	-	ölçülmedi	-	-	-	84.702	334828	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga65-okuyucu	Seri hat ve ses · okuyucu	hayır	-	ölçülmedi	-	-	-	57.181	315276	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga65-seri	Seri hat ve ses · seri	hayır	-	9.189	288788	0	0	8.657	288792	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+UYGULAMA	dalga65-ses	Seri hat ve ses · ses	hayır	-	ölçülmedi	-	-	-	79.865	335484	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga65-sol	Seri hat ve ses · sol	hayır	-	ölçülmedi	-	-	-	0.340	15492	0	geniş	Bu koşumun erişim kapsamı dışında
+UYGULAMA	dalga66-belge	Hibrit uygulama · belge	hayır	-	0.222	10848	0	0	0.127	10700	0	geniş	Ölçüm, stres veya belge denetimi
+UYGULAMA	dalga66-defter	Hibrit uygulama · defter	hayır	-	0.225	16500	0	0	0.115	16468	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+UYGULAMA	dalga66-hibrit	Hibrit uygulama · hibrit	hayır	-	22.605	161388	0	0	12.639	184644	0	geniş	Tekil süre 10 s veya tepe 256 MiB üstünde
+UYGULAMA	dalga66-ilkel	Hibrit uygulama · ilkel	hayır	7/7	3.27	89800	0	0	2.103	89788	0	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+UYGULAMA	dalga66-qemu	Hibrit uygulama · qemu	hayır	-	ölçülmedi	-	-	-	165.172	573096	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga69-belge	MAVLink · belge	hayır	-	0.682	31540	0	0	0.580	31580	0	geniş	Ölçüm, stres veya belge denetimi
+UYGULAMA	dalga69-qemu	MAVLink · qemu	hayır	-	ölçülmedi	-	-	-	220.637	566004	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga73-hat	PXE ve hat · hat	hayır	-	ölçülmedi	-	-	-	199.524	566612	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+UYGULAMA	dalga73-pxe	PXE ve hat · pxe	hayır	-	ölçülmedi	-	-	-	54.296	753748	0	geniş	Yeni ölçüm yok, eski maliyet tek başına yeterli değil
+ÖNKOŞUL	calistir_kem_os_arm	ARM çekirdeği ve konuk açılışı	evet	-	50.523	575652	0	0	-	-	-	ortak	Tam takımın da önkoşulu
+ÖNKOŞUL	calistir_kripto_check	Kriptografi modüllerinin tip denetimi	evet	-	0.77	9756	0	0	-	-	-	ortak	Tam takımın da önkoşulu
+ÖNKOŞUL	calistir_kural_korpus	Derleyici kuralları ve tanı korpusu	hayır	-	1.211	13956	0	0	-	-	-	aday	Geçti, en çok 10 s ve 256 MiB. Yineleme ve kapsam kontrolü gerekli
+ÖNKOŞUL	calistir_kural_sabotaj	Derleyici kural ölçümünün olumsuz kontrolleri	hayır	-	1.69	61308	2	0	-	-	-	geniş	Hata veya atlama açıklanmalı
+ÖNKOŞUL	calistir_programlar	Örnek programların derlenmesi ve çalışması	hayır	-	9.968	91112	0	0	-	-	-	geniş	Kitap kapısı aynı kısa örnekleri çalıştırıyor
+ÖNKOŞUL	calistir_smp_queue_test_arm	ARM SMP dinamik iş kuyruğu	evet	-	2.458	122668	0	0	-	-	-	ortak	Tam takımın da önkoşulu
+ÖNKOŞUL	calistir_stdlib_check	Standart kitaplık tip denetimi	evet	-	9.866	79976	0	0	-	-	-	ortak	Tam takımın da önkoşulu
+ÖNKOŞUL	calistir_uretilenler	Üretilmiş dosyaların güncelliği	evet	-	17.218	86864	0	0	-	-	-	ortak	Tam takımın da önkoşulu
