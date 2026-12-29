@@ -406,6 +406,7 @@ yapı Ayr {
     // [D-543/D-544] KANAL OMRU: ky_confined'in kanal kipi + kanitlanmis kanallar.
     k_modu: tam32;
     kanal_dn: Dizi<tam32>;  // çıkışta serbest bırakılacak kanalların bildirim düğümleri
+    kanal_bl: Dizi<tam32>;  // [D-1625] aynı sırada: -1 işlev çıkışında, değilse bu bloğun sonunda da bırakılır
     kanal_yv: Dizi<metin>;  // aynı sırada yuvaları ("" = bildirimi henüz üretilmedi)
     kanit_kok: tam32;       // hapsedilme kanıtı sürülen işlevin ISLEV düğümü (ad çözümü)
     k_derin: tam32;         // kanal ucu takma adlarının iç içe derinliği
@@ -15803,6 +15804,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken kapsam_bas: tam32 = dizi_boyut(p.cg_ad);
         değişken i: tam32 = 0;
         iken i < cs { deyim_uret(p, dizi_al(p.cocuk, cb + i)); i = i + 1; }
+        eğer dizi_boyut(p.kanal_bl) > 0 { kanal_blok_bitti(p, idx); }   // [D-1625]
         cg_kapsam_kapat(p, kapsam_bas);
         ver 0;
     }
@@ -18544,8 +18546,32 @@ işlev kanal_cagri_mi(p: &değişken Ayr, node: tam32, ad: metin) -> mantıksal 
     ver metin_esit(dizi_al(p.a_deg, c0), ad);
 }
 işlev kanal_kanit_kur(p: &değişken Ayr, govde: tam32) -> tam32 {
-    p.kanal_dn = []; p.kanal_yv = [];
+    p.kanal_dn = []; p.kanal_yv = []; p.kanal_bl = [];
     eğer govde < 0 { ver 0; }
+    kanal_blok_kur(p, govde, 0 - 1);
+    eğer p.ici_konak { kanal_ic_blok(p, govde, govde); }
+    ver 0;
+}
+// [D-1625] İç bloktaki (döngü gövdesi) kanal: kanıt aynı, kapsam bloğun kendisi. Bloktan düşerek ya da `ver` ile çıkılır.
+işlev kanal_ic_blok(p: &değişken Ayr, n: tam32, govde: tam32) -> tam32 {
+    eğer dizi_al(p.a_tk, n) == TK_LAMBDA { ver 0; }
+    eğer (n != govde) ve (dizi_al(p.a_tk, n) == TK_BLOK) { kanal_blok_kur(p, n, n); }
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, n) { kanal_ic_blok(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + i), govde); i = i + 1; }
+    ver 0;
+}
+işlev kanal_blok_bitti(p: &değişken Ayr, blok: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(p.kanal_bl) {
+        eğer dizi_al(p.kanal_bl, i) == blok {
+            eğer p.bb_term == 0 { kanal_yuva_serbest(p, dizi_al(p.kanal_yv, i)); }
+            dizi_yaz(p.kanal_yv, i, "");
+        }
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev kanal_blok_kur(p: &değişken Ayr, govde: tam32, blok: tam32) -> tam32 {
     değişken cb: tam32 = dizi_al(p.a_cb, govde);
     değişken i: tam32 = 0;
     iken i < dizi_al(p.a_cs, govde) {
@@ -18556,7 +18582,7 @@ işlev kanal_kanit_kur(p: &değişken Ayr, govde: tam32) -> tam32 {
                 değişken r: mantıksal = ky_confined(p, govde, dizi_al(p.a_deg, st));
                 p.k_modu = 0;
                 eğer r { r = gorevler_birlesir(p, govde); }
-                eğer r { dizi_ekle(p.kanal_dn, st); dizi_ekle(p.kanal_yv, ""); }
+                eğer r { dizi_ekle(p.kanal_dn, st); dizi_ekle(p.kanal_yv, ""); dizi_ekle(p.kanal_bl, blok); }
             }
         }
         i = i + 1;
@@ -18572,13 +18598,16 @@ işlev kanal_yuva_yaz(p: &değişken Ayr, st: tam32, yuva: metin) -> tam32 {
 işlev kanal_serbest_emit(p: &değişken Ayr) -> tam32 {
     değişken i: tam32 = 0;
     iken i < dizi_boyut(p.kanal_yv) {
-        değişken slot: metin = dizi_al(p.kanal_yv, i);
-        eğer metin_esit(slot, "") == yanlış {
-            değişken r: tam32 = yeni_reg(p);
-            yaz_str("  "); yaz_str(reg_str(r)); yaz_str(" = load ptr, ptr "); yaz_str(slot); yb(10);
-            yaz_str("  call void @kdl_kanal_serbest(ptr "); yaz_str(reg_str(r)); yaz_str(")"); yb(10);
-        }
+        kanal_yuva_serbest(p, dizi_al(p.kanal_yv, i));
         i = i + 1;
+    }
+    ver 0;
+}
+işlev kanal_yuva_serbest(p: &değişken Ayr, slot: metin) -> tam32 {
+    eğer metin_esit(slot, "") == yanlış {
+        değişken r: tam32 = yeni_reg(p);
+        yaz_str("  "); yaz_str(reg_str(r)); yaz_str(" = load ptr, ptr "); yaz_str(slot); yb(10);
+        yaz_str("  call void @kdl_kanal_serbest(ptr "); yaz_str(reg_str(r)); yaz_str(")"); yb(10);
     }
     ver 0;
 }
@@ -18680,7 +18709,7 @@ işlev lam_emit(p: &değişken Ayr, qi: tam32) -> tam32 {
     // noktasından geçer. Liste sıfırlanmazsa dış işlevin kanal adları lambda
     // kapsamında aranır ve `cg_var_bul` BAŞKA bir yuvayı bulup ÇÖP işaretçi
     // serbest bırakır (C tarafında ölçüldü: SEGV in __asan free).
-    p.kanal_dn = []; p.kanal_yv = [];
+    p.kanal_dn = []; p.kanal_yv = []; p.kanal_bl = [];
     p.ky_base = dizi_boyut(p.ky_node); p.ky_iter_base = dizi_boyut(p.ky_iter_node);
     p.lam_agacta = p.ici_konak ve (p.cg_fn >= 0);
     eğer p.lam_agacta { p.lam_agacta = agac_icinde(p, p.cg_fn, lam); }
@@ -19596,7 +19625,7 @@ işlev islev_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     yuva_ac(p, reg_str(sc), "i32");
     p.sc_slot = reg_str(sc);
     // [D-543/D-544] Kanal ömrü kanıtı — gövde BLOK'u üzerinde kurulur.
-    p.kanal_dn = []; p.kanal_yv = [];
+    p.kanal_dn = []; p.kanal_yv = []; p.kanal_bl = [];
     i = 0;
     iken i < cs {
         değişken kk: tam32 = dizi_al(p.cocuk, cb + i);
@@ -43859,7 +43888,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         lbl: 0, bb_term: 0,
         ea_devam: [], ea_derinlik: 0, ds_ad: [], ds_dz: [], ds_n: 0, ds_yig: [], ds_yn: 0, ds_alici: 0 - 1, ds_onb_ad: [], ds_onb_r: [], fn_mo: [], fn_ad: [], fh_k: [], fh_kap: 0, fh_boy: 0, gh_k: [], gh_kap: 0, gh_boy: 0, yh_k: [], yh_kap: 0, yh_boy: 0, kuh_k: [], kuh_kap: 0, kuh_boy: 0, fgh_k: [], fgh_kap: 0, fgh_boy: 0, sih_k: [], sih_kap: 0, sih_boy: 0, sih_snr: [], sih_son: [], oh_k: [], oh_kap: 0, oh_boy: 0, oh_snr: [], oh_son: [], gch_k: [], gch_kap: 0, gch_boy: 0, gch_ad: [], gch_snr: [], gch_son: [], dob_k: [], dob_kap: 0, dob_boy: 0, ut_kok: 0 - 1, ut_ad: [], ut_k: [], ut_kap: 0, pih_k: [], pih_kap: 0, pih_boy: 0, sh_k: [], sh_kap: 0, sh_boy: 0, fn_yerlesik_n: 0, fn_ret: [], fn_risz: [], fn_relem: [], fn_reisz: [], fn_remet: [], fn_node: [], son_tip: "i32", cur_ret: "i32", cur_ret_elem: "", rho_ref: "%rho",
         uyg_somut: 0,
-        bk_node: [], bk_durum: [], rho_ist: 0, rho_ist_c: 0, tah_kap: [], bsz_s: [], lam_govde: 0, td_dugum: 0 - 1, ky_node: [], ky_base: 0, ky_iter_node: [], ky_iter_base: 0, k_modu: 0, kanal_dn: [], kanal_yv: [], kanit_kok: 0 - 1, k_derin: 0, ko_n: [], ko_c: [], gorev_lam: 0 - 1, rho_tp: [], gyd: 0 - 1, gya: "", bsz: [], bsz_yig: [], bsz_yn: 0, bsz_en: 0, rho_yerel: "", metod_ad: [], uygula_hedef: "", mod_onek: "", gz_iz: 0, goz_k: [], goz_a: [], goz_b: [], gzb_k: [], gzb_ek: [], gzb_sat: [], gzb_sut: [], gzb_mod: [], es_k: [], es_r: [], gb_h: [], gb_t: [], gb_b: [], gb_m: [], gb_c: [], gb_s: [], gb_u: [], bag_dug: 0 - 1, gb_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, myk_ad: [], myk_n: 0, saf_ic: yanlış, gizli_var: 0, sc_slot: "", rho_iter: "", dongu_d: 0, yuva_say: 0, ciplak_aktif: 0,
+        bk_node: [], bk_durum: [], rho_ist: 0, rho_ist_c: 0, tah_kap: [], bsz_s: [], lam_govde: 0, td_dugum: 0 - 1, ky_node: [], ky_base: 0, ky_iter_node: [], ky_iter_base: 0, k_modu: 0, kanal_dn: [], kanal_bl: [], kanal_yv: [], kanit_kok: 0 - 1, k_derin: 0, ko_n: [], ko_c: [], gorev_lam: 0 - 1, rho_tp: [], gyd: 0 - 1, gya: "", bsz: [], bsz_yig: [], bsz_yn: 0, bsz_en: 0, rho_yerel: "", metod_ad: [], uygula_hedef: "", mod_onek: "", gz_iz: 0, goz_k: [], goz_a: [], goz_b: [], gzb_k: [], gzb_ek: [], gzb_sat: [], gzb_sut: [], gzb_mod: [], es_k: [], es_r: [], gb_h: [], gb_t: [], gb_b: [], gb_m: [], gb_c: [], gb_s: [], gb_u: [], bag_dug: 0 - 1, gb_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, myk_ad: [], myk_n: 0, saf_ic: yanlış, gizli_var: 0, sc_slot: "", rho_iter: "", dongu_d: 0, yuva_say: 0, ciplak_aktif: 0,
         pa_node: [], pa_reg: [], pa_base: 0, pa_tip: [],
         lam_node: [], lam_ad: [], lam_capbase: [], lam_capcount: [], lam_capisim: [], lam_captn: [], lam_capimza: [], lam_capir: [], lam_capelem: [], lam_capelem2: [], lam_capic: [], lam_capref: [], lam_capbit: [], lam_sayac: 0, lam_i64: 0, lam_ret: [], son_lam_ret: "",
         str_deg: [],
