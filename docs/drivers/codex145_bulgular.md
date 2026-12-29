@@ -17,7 +17,7 @@ Puanlar bu sekiz programı yazarken karşılaştığım engellere göre tahmin. 
 
 ## Tekrar eden işler
 
-[Ortak araçlar](../../ornekler/orta145/ortak.kem) ve [girdi okuyucusu](../../ornekler/orta145/girdi.kem) dışındaki çağrı yerlerini saydım. Sekiz program da UTF-8 girdi doğrulama, sınır kontrollü bayt alma, metin parçalarını biriktirme ve birleştirme, tam32 yazma ve hata biçimlendirme kullanıyor. Beşer program satır ayırma, boş alanı koruyarak tek bayttan bölme, tavana göre doğal sayı okuma ve kalan metni alma kullanıyor. Bunlar ortak kütüphanede önce mevcut işlevlerle karşılaştırılabilecek adaylar. Dizi doldurma dört programda kaldı. Burada hiçbir kütüphane veya derleyici dosyası değişmedi.
+[Ortak araçlar](../../examples/orta/ortak.kem) ve [girdi okuyucusu](../../examples/orta/girdi.kem) dışındaki çağrı yerlerini saydım. Sekiz program da UTF-8 girdi doğrulama, sınır kontrollü bayt alma, metin parçalarını biriktirme ve birleştirme, tam32 yazma ve hata biçimlendirme kullanıyor. Beşer program satır ayırma, boş alanı koruyarak tek bayttan bölme, tavana göre doğal sayı okuma ve kalan metni alma kullanıyor. Bunlar ortak kütüphanede önce mevcut işlevlerle karşılaştırılabilecek adaylar. Dizi doldurma dört programda kaldı. Burada hiçbir kütüphane veya derleyici dosyası değişmedi.
 
 ## Ölçüm
 
@@ -40,7 +40,7 @@ Tekrar ölçmek için depo kökünde `systemd-run --user --scope -p MemoryMax=2G
 
 ## Takılma günlüğü
 
-Aşağıdaki kısa gövdeleri `işlev main() -> tam32 { … ver 0; }` içinde dene. Denetim komutu `build/kemgu --check` ve ardından dosya yoludur. Çalıştırma için [örneklerdeki derleme tarifi](../../ornekler/orta145/README.md) geçerlidir. Kılavuz ve kitapta bulamadığım ilk üç noktayı kaynak incelemesinden önce [ilerleme notuna](../../otomasyon/chatgpt/codex145_ilerleme.md) yazdım.
+Aşağıdaki kısa gövdeleri `işlev main() -> tam32 { … ver 0; }` içinde dene. Denetim komutu `build/kemgu --check` ve ardından dosya yoludur. Çalıştırma için [örneklerdeki derleme tarifi](../../examples/orta/README.md) geçerlidir. Kılavuz ve kitapta bulamadığım ilk üç noktayı kaynak incelemesinden önce [ilerleme notuna](../../otomasyon/chatgpt/codex145_ilerleme.md) yazdım.
 
 | No ve sınıf | En küçük örnek | İlk ileti veya gözlenen sonuç | Beklenti ve izlenen yol |
 |---|---|---|---|
@@ -54,7 +54,7 @@ Aşağıdaki kısa gövdeleri `işlev main() -> tam32 { … ver 0; }` içinde de
 | C145-008 · belge boşluğu | `değişken h = dosya_gecersiz(); eğer handle_gecerli_mi(h) { ver 1; }` | T002 “handle_gecerli_mi bu kapsamda tanımlı değil. Yazımı ve içe aktarmaları denetleyin.” | Açma gibi yerleşik olmasını bekledim. stdlib::dosya modülünden içe aktardım. |
 | C145-009 · belge boşluğu | `değişken uygula = 1;` | P046 “'uygula' sözcüğü ayrılmıştır. Başka bir ad seçin.” | Düzenleme komutunun işlev adında kullandım. Kılavuzdaki ayrılmış adı gözden kaçırmışım. Tanım ve çağrıyı komut_işle yaptım. |
 | C145-010 · belge boşluğu | `değişken boş = 0;` | P046 “'boş' sözcüğü ayrılmıştır. Başka bir ad seçin.” | Koltuk sayacı için kalan_koltuk kullandım. Kılavuzda listeleniyor. Bir P046, bir T040 ve iki ikincil T002. |
-| C145-011 · eksik özellik, ölçüm aracı | `Path("ornekler/orta145").glob("*/ana.kem")` | Derleyici tanısı yok. Üretim denetimi “HİÇBİR KAPI OKUMUYOR” dedi. | Girişlerin alt modüllerini bulmasını bekledim. Python globu sekiz giriş buldu, statik desen alt dizin ayıracını tanımadı. Kapıda her dizin için doğrudan glob kullandım. |
+| C145-011 · eksik özellik, ölçüm aracı | `Path("examples/orta").glob("*/ana.kem")` | Derleyici tanısı yok. Üretim denetimi “HİÇBİR KAPI OKUMUYOR” dedi. | Girişlerin alt modüllerini bulmasını bekledim. Python globu sekiz giriş buldu, statik desen alt dizin ayıracını tanımadı. Kapıda her dizin için doğrudan glob kullandım. |
 
 C145-007 için aynı ikilide karşılaştırma yaptım.
 
