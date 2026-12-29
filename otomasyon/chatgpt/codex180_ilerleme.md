@@ -43,3 +43,12 @@ Paylaşımlı koşum eki gereği en çok iki yapım işi kullanıldı. Seçicini
    1243 program, 5884 ölçüm, 6 bilinen fark, 0 hata. Kapı 212 programı atladı,
    55'i bölünmedi. `calistir_std113` geçti. Seçici tam takım dedi. Yeni C180
    derleyici kusuru gözlenmedi.
+
+6. **19.52 · Ek ölçüm.** Tek kovadaki güncelleme maliyeti için geçerli kova
+   numarasında kalanı eledim. Ekten önce sayaç 16 kırmızı, sonra yeşil.
+   Beş kapasitede 5120 karışık işlem ve Türkçe metin anahtarları eklendi.
+   76 girdi ve iki panik örneği eski tohumla da geçti. Sayaç dökümleri eşit.
+   Tabanla 13 performans reddi, 0 davranış farkı. Seçici tam takım dedi.
+   `calistir_hiz180`, `calistir_hiz175`, `calistir_stdlib_check`,
+   `calistir_stdlib_ithal` ve `calistir_modul_cifti` aynı sonuçlarla geçti.
+   Eşlem ve tablo kâhinleri iki kipte yeniden yeşil.

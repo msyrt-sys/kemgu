@@ -33,6 +33,22 @@ def aracla(ir):
 
 
 def dizin():
+    yield "metin180();", 0, [], [0, 15, 16, -1]
+    for n in (1, 7, 16, 61, 128):
+        t, x, iz = {}, 180, []
+        for i in range(1024):
+            x = (x * 73 + 29) % 10007
+            k = x % (3*n) - n
+            if i % 4 < 2:
+                rc = 0 if k in t else (1 if len(t) < n else -1)
+                if rc >= 0:
+                    t[k] = i
+                iz.append(rc)
+            elif i % 4 == 2:
+                iz.append(int(t.pop(k, None) is not None))
+            else:
+                iz.append(t.get(k, -1))
+        yield f"karisik180({n});", n, [], iz + [len(t)]
     for n in [0, 1, 2, 15, 16, 17, 31, 32, 33, 127, 128, 1280]:
         bekle = [777, 1-n if n else 777, int(not n)]
         for i in range(max(n, 1)):
@@ -48,7 +64,7 @@ def dizin():
             if n > 1:
                 anahtar[-1], deger[-1], isaret[-1] = -1-n, 12, 1
             bekle = [1]*n + [0, -1, 0] + [1]*(n-1) + [n-1, 0, 1 if n > 1 else -1]
-            yield f"tablo180({n});", n, [4, 5, 6, 7, 8], bekle + [n] + anahtar + deger + isaret
+            yield f"tablo180({n});", n, [16, 4, 5, 6, 7, 8], [1, 83] + bekle + [n] + anahtar + deger + isaret
 
 
 def kripto():
@@ -90,6 +106,8 @@ DENEY = {
 
 
 def denetle(no, n, s):
+    if no == 16:
+        return s["bol"] == 0 and s["yaz"] == 3 and not s["dizi"]
     if no == 15 and n >= 128:
         return 16*n < s["oku"] <= 19*n and s["ekle"] == n and s["dizi"] == 1
     if 9 <= no <= 14 and n >= 128:
@@ -165,7 +183,7 @@ def kos(td, ad, args):
             # Sonuç dizisinin boyu 10 kat. Sığa ikinin kuvvetine yuvarlanır.
             if son["kalan"] > 16 * ilk["kalan"] or son["buyu"]:
                 hata.add(no)
-        elif no <= 8:
+        elif no <= 8 or no == 16:
             if son["kalan"] or son["bolge_ac"]:
                 hata.add(no)
         elif n == 4096:

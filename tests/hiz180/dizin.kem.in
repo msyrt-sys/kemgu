@@ -28,6 +28,12 @@ işlev esle180(n: tam32) {
 }
 
 işlev tablo180(n: tam32) {
+    değişken kisa = tablo_olustur(n);
+    sinir180(16);
+    değişken rc = tablo_koy(kisa, n - 1, 83);
+    sinir180(0);
+    yaz180(rc);
+    yaz180(kisa[2*n]);
     değişken t = tablo_olustur(n);
     değişken i = 0;
     iken i < n {
@@ -64,4 +70,37 @@ işlev tablo180(n: tam32) {
     yaz180(guncel);
     yaz180(tablo_koy(t, -1-n, 12));
     için x: t { yaz180(x); }
+}
+
+// Birbirine karışan kümelerde ve tekrar kullanılan yuvalarda üyeliği sına.
+işlev karisik180(n: tam32) {
+    değişken t = tablo_olustur(n);
+    değişken x = 180;
+    değişken i = 0;
+    iken i < 1024 {
+        x = (x * 73 + 29) % 10007;
+        değişken k = x % (3*n) - n;
+        eğer i % 4 < 2 { yaz180(tablo_koy(t, k, i)); }
+        değilse eğer i % 4 == 2 { yazmantik180(tablo_sil(t, k)); }
+        değilse {
+            eşleş tablo_bul(t, k) {
+                değer(v) => { yaz180(v); }
+                hiç => { yaz180(-1); }
+            }
+        }
+        i = i + 1;
+    }
+    yaz180(tablo_boyut(t));
+}
+
+işlev metin180() {
+    değişken ks: Dizi<metin> = ["ilk", "a", "b", "c", "d", "e", "f", "g",
+                                "h", "i", "j", "k", "l", "m", "n", "çığ", "son", "ilk"];
+    // Tekrarlı girdi yalnız ilk eşleşmenin indisini sınar.
+    için k: ["ilk", metin_birlestir("ç", "ığ"), "son", "yok"] {
+        eşleş eslem_indeks(ks, k) {
+            değer(v) => { yaz180(v); }
+            hiç => { yaz180(-1); }
+        }
+    }
 }

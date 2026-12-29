@@ -60,6 +60,8 @@ genel işlev tablo_kapasite(t: Dizi<tam32>) -> tam32 {
 
 // (İç yardımcı) Anahtarı [0, K) kovasına indirge (negatif dahil).
 işlev tablo_kova(anahtar: tam32, kapasite: tam32) -> tam32 {
+    // Anahtar zaten geçerli bir kova numarasıysa kalana gerek yok.
+    eğer anahtar >= 0 ve anahtar < kapasite { ver anahtar; }
     değişken h: tam32 = anahtar % kapasite;
     eğer h < 0 { h = h + kapasite; }
     ver h;
