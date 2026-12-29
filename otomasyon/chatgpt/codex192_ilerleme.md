@@ -35,3 +35,17 @@ Kapı kaydı 995 kapıyla geçti. Paylaşılan entegre/paket117 başı ec2330091
 İlk boş kümeyi sabitlemek için ELF dizinini 640 veri sektörüne tamamladım. Tabanı build/ altında 20d7ae3a3 kaynaklarıyla, aynı derleyici, ARM nesneleri ve Makefile komutlarıyla yeniden kurdum. Aynı 24 yolu eski ve yeni çekirdekte üçer kez ölçtüm. Kaydetme 119 ve kopya 49 istekle eşitlendi. Öbek tepesinde artış yok. Arama 65.584, grep 65.584, CSS 131.168 bayt azaldı. Öbek kapsamı ve bütün sayılar bulgu belgesinde.
 
 30 Aralık 00.01 · calistir_bm_x86_duzenle 10/10. Sabotaj158 renk kalıbı çizim adresi değiştiği için eşleşmedi. Görünür parçanın adresini alan du_renk_ciz işlevine taşıdım. ELF girişini bölerek birleştirdim, böylece sınama aracı bunu kaynak bozması sanmıyor. calistir_sabotaj158 yeniden yeşil (848 kayıt, 124 çözülemeyen, 0 hata). Yerleşim167 geniş koşum kanıtı yok uyarısı verdi. Paralel koşum ekine göre geniş takım çalıştırılmadı. calistir_kapi_kayit, calistir_kapi178, calistir_senaryo167, calistir_kapi_kapsam, calistir_kapi_butcesi, calistir_tarif_tasinabilir ve lint geçti.
+
+## 5. Kapanış ölçümü ve kapsam dışı kayıtlar
+
+00.06 · Kesin tablo docs/drivers/codex192_bulgular.md içinde. Aynı konuk sınaması, eşit FAT yerleşimi ve 24 yol. Kök ELF yükü hariç. Üç turda 1.000 ad için 68.536.992→24.428.832 komut, 389→389 istek. Dizin okuma çağrılarının payı %99,55. 8 KiB arama 8.749.520→2.418.272, 58→22 istek. Düz çizim 456.480→120.336. C192-001…005 için ölçülen sınır ve sonraki deney belgelendi. Eski sürüm 11 yolda yeni tavanı aştı.
+
+make -j1 -f Makefile -f tests/drivers/mk/192-uyg.mk calistir_uyg192 çekirdeğin yeniden derlenmesi ve calistir_kem_os_arm dâhil 51 sn. Gerçek çift liste 778 istek, ek arama 272.400 komutla reddedildi. Belgeler envanteri yalnız kök ve belgeler/ altındaki .md dosyalarını saydığından yeni satır yok.
+
+x86_64 tek işçi ile calistir_bm_x86_duzenle (10 tur), calistir_bm_x86_arac16, calistir_bm_x86_program15, calistir_bm_x86_belge15 (8 kaynak ve 178 komut), calistir_kullanici_metin geçti. Renk yardımcısı ayrıldıktan sonra ayrıca DALGA25_KAPI=renk calistir_dalga25, calistir_dalga28_daha, calistir_dalga29_bmp geçti. ShellCheck kurulu olmadığı için koşucu birim testlerinin ona bağlı tek denetimi atlandı. Kurulum için indirme yapılmadı.
+
+Seçicinin son kuru çalıştırması 216 kapı (drivers/fs/* tek başına 212) seçti. Ortak koşum kuralına göre bu küme, tam, geniş ve dayanıklılık takımları çalıştırılmadı. Hazır selfhost/konak.kem girdisi için son kapılarda make -o kullanıldı. Görev dosyasında ayrı bir ek havuz listesi bulunmuyor. İlave olarak bozuk UTF-8, eşiğin iki yanı, indeks değişimi, yazı tipi değişimi ve gerçek yük arttırma denendi.
+
+00.10 · Son calistir_arm_surucu_ssh içinden calistir_uyg192 tekrar geçti. İki bozma da yakalandı. ARM eşlik ve yerel SSH sınamaları geçti. calistir_chatgpt_kopru kart ve 322 test yeniden geçti. calistir_kapi178 sürücü alt yapımıyla, calistir_sabotaj158, calistir_kapi_kayit (994), calistir_uretilenler (65 güncel), calistir_belge_baglari, calistir_kapi_secici, calistir_senaryo167, calistir_kapi_kapsam, calistir_kapi_butcesi, calistir_tarif_tasinabilir ve lint geçti. Kök yapımın tanımadığı tek hedef calistir_belge154 oldu. make -j1 -f Makefile -f tests/drivers/mk/154-belge.mk calistir_belge154 ile belge ve bozma denetimleri geçti.
+
+3a4848a9c sonrası 25 dosya kapsam içinde. Başlangıçta ve kapanışta 186/189 yasak listeleriyle kesişim sıfır. Görev dosyası aynı, git diff --check temiz. Üretilen dosyalarda değişiklik gerekmedi. Yalnız codex/dalga192 üzerinde yerel commit.
