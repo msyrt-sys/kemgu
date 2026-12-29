@@ -105,3 +105,49 @@ class Kaynak(unittest.TestCase):
                             self.fail('kota aşıldı')
             with pay_al(havuz, 0, TOPLAM):
                 self.assertEqual(kullanilan(havuz), (0, TOPLAM))
+
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux ölçüm kabuğu')
+    def test_alt_yapim(self):
+        # Gerçek iş sunucusunda iki kök. Seri çocuk payını kendisi alır.
+        # Hassas kapının çocuğu ise üstteki tek payı miras almalı.
+        from make_tarifleri import make_programi
+        with TemporaryDirectory(dir='build') as td:
+            kok = Path(td).resolve()
+            havuz = havuz_kur(kok / 'havuz', 14336)
+            log = kok / 'zaman'
+            env = {k: v for k, v in os.environ.items()
+                   if k not in ('MAKEFLAGS', 'MFLAGS', 'MAKEOVERRIDES', 'MAKELEVEL',
+                                'KEMGU_BELLEK_AYRILAN_HEDEF')}
+            env.update(KEMGU_BELLEK_HAVUZU=str(havuz), KEMGU_AGIRLIK182='1',
+                       KEMGU_ZAMAN_DOSYASI=str(log))
+            (kok / 'Makefile').write_text('''SHELL := $(KABUK)
+.SHELLFLAGS = $@ -c
+calistir_x86_surucu_seri:
+	+@$(MAKE) masa141_masa
+masa141_masa:
+	@test "$$KEMGU_BELLEK_AYRILAN_HEDEF" = "$@"
+calistir_arm_smp:
+	+@$(MAKE) alt
+alt:
+	@test "$$KEMGU_BELLEK_AYRILAN_HEDEF" = calistir_arm_smp
+''', encoding='utf-8', newline='')
+            env['KABUK'] = str(KOK / 'test/zaman_kabuk.sh')
+            komut = [make_programi(), '-j2', 'calistir_x86_surucu_seri', 'calistir_arm_smp']
+            with subprocess.Popen(komut, cwd=kok, env=env, start_new_session=True,
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as p:
+                try:
+                    cikti, _ = p.communicate(timeout=10)
+                except subprocess.TimeoutExpired:
+                    import signal
+                    os.killpg(p.pid, signal.SIGKILL)
+                    raise
+                self.assertEqual(p.returncode, 0, cikti)
+            satir = [s.split('\t') for s in log.read_text().splitlines()]
+            self.assertEqual(len(satir), 4)
+            tur = {ad: (float(bas), float(son)) for ad, bas, son, kod in satir if kod == '0'}
+            ilk, son = tur['calistir_arm_smp']
+            self.assertLessEqual(ilk, tur['alt'][0])
+            self.assertGreaterEqual(son, tur['alt'][1])
+            a, b = tur['masa141_masa']
+            self.assertTrue(son <= a or b <= ilk)
+            self.assertEqual(kullanilan(havuz), (0, 0))
