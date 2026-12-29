@@ -309,6 +309,10 @@ def cop_kos(w, nvme, sata, veri, elf, ornek):
         if metin.endswith('E/H'):
             return uygulama_hucre(c, *gorunum139.kutu(1280, 800), metin,
                                   on=gorunum139.BEYAZ, arka=gorunum139.BOLME)
+        if metin == 'Disk dolu':
+            uygulama_hucre(c, *gorunum139.kutu(1280, 800), metin, on=gorunum139.HATA_ON, arka=gorunum139.HATA)
+            tus_vur(c, 'esc')
+            return
         return uygulama_hucre(c, *gorunum139.durum(), metin, arka=gorunum139.ALT)
 
     def cop_at(c, metin, *, dizin=False, beklenen='Çöpe taşındı'):
@@ -398,58 +402,81 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         if geri_bas is not None:
             print('GOP dönüş tik', tik, flush=True)
             assert 1490 <= tik <= 1700, tik
-        uygulama_hucre(c, 8, ((yuk - 16) // 16) * 16, ' KEMGU', arka=gorunum139.PASIF)
+        uygulama_hucre(c, 8, gorunum139.cubuk(yuk), ' KEMGU', on=gorunum139.BEYAZ, arka=gorunum139.SECIM)
         return yol
+
+    r = gorunum139
+    # Ayarlar açılırken aldığı boyutu korur. Terminalin başlığı ikinci
+    # pencerenin üstünde kalacak biçimde yalnız yatayda sürükle.
+    ilk = r.pencere(1280, 800)
+    _, _, ty, en, boy = ilk
+
+    def terminal(c, gen):
+        _, x, y, _, _ = r.sigdir((1, 1280-en, ty, en, boy), gen, 768-24)
+        uygulama_hucre(c, x+8, y+8, 'Terminal 1', arka=r.PASIF)
 
     def simgeler(c, gen):
         # İki kayıt 1024 pikselde aynı hücreye sıkışıyor. Merhaba soldaki hücreye geçer.
-        xler = (952, 880) if gen == 1024 else (1096, 1168)
-        for x, ad in zip(xler, ('Terminal', 'Merhaba')):
-            _, yol = uygulama_hucre(c, x, 56, ad, arka=0x102032)
+        son = (gen-64-r.simge()[0])//72
+        sutunlar = (son, son-1) if son <= 15 else (15, 16)
+        for sutun, ad in zip(sutunlar, ('Terminal', 'Merhaba')):
+            x, y = r.simge(sutun)
+            _, yol = uygulama_hucre(c, x, y+32, ad, arka=r.duvar_rengi(y+32))
         return yol
+
+    def durum(c, metin):
+        uygulama_hucre(c, *r.durum(), metin, arka=r.ALT)
+
+    def aday(c, g, h):
+        uygulama_hucre(c, *r.ayar(2, 7, deger=True), f'{g}x{h}', on=r.BEYAZ, arka=r.SECIM)
+        return uygulama_hucre(c, *r.kutu(1280, 800), 'Yeni ekran kipi kalsın mı?',
+                              on=r.BEYAZ, arka=r.BOLME)[1]
 
     def kip(c, g, h):
         tus_vur(c, 'ret')
         boyut(c, g, h)
         simgeler(c, g)
-        uygulama_hucre(c, 88, 212, f'Ekran: {g}x{h}', arka=gorunum139.PNC_ODAK)
-        uygulama_hucre(c, 88, 228, 'Enter Onayla / Esc Geri al')
+        aday(c, g, h)
         tus_vur(c, 'ret')
-        uygulama_hucre(c, 88, 228, 'Ekran kipi kaydedildi')
+        durum(c, 'Ekran kipi kaydedildi')
 
     with boot(w, nvme, nvme, sata, qemu_ek=('-vga', 'none', '-device', 'VGA'), **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         konum = baslat(c)
         boyut(c, 1280, 800)
         simgeler(c, 1280)
-        surukle(c, 104, 74, 978, 580)
+        bx, by = r.baslik()
+        surukle(c, bx, by+2, 978, by+2)
         ayarlar_ac(c)
-        uygulama_hucre(c, 88, 212, 'Ekran: 1280x800')
-        uygulama_hucre(c, 88, 244, '1024x768 1280x800 1920x1080 640x480 800x600 2560x1440')
+        uygulama_hucre(c, *r.ayar(2, 7, deger=True), '1280x800')
         tus_vur(c, 'up')
         tus_vur(c, 'up')
-        uygulama_hucre(c, 88, 212, 'Ekran: 1280x800', arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, *r.ayar(2, 7, deger=True), '1280x800', on=r.BEYAZ, arka=r.SECIM)
+        # Yeni liste aynı anda tek aday gösteriyor. Altı kipin sırasını ve dönüşü doğrula.
+        for ad in ('1920x1080', '640x480', '800x600', '2560x1440', '1024x768', '1280x800', '1920x1080'):
+            tus_vur(c, 'right')
+            durum(c, 'Seçim: '+ad)
         bas = c.tik()
         tus_vur(c, 'ret')
         boyut(c, 1920, 1080)
-        _, onizleme = uygulama_hucre(c, 88, 228, 'Enter Onayla / Esc Geri al')
+        onizleme = aday(c, 1920, 1080)
         ornek.with_suffix('.onizleme.ppm').write_bytes(onizleme.read_bytes())
         assert ayar_dosyasi(Fat(veri.read()), 'sistem.cfg') == cfg['sistem.cfg']
         boyut(c, 1280, 800, geri_bas=bas)
         gecen = c.tik() - bas
         assert 1490 <= gecen <= 1700, gecen
-        uygulama_hucre(c, 88, 228, 'Önceki ekran kipi geri geldi')
+        durum(c, 'Önceki ekran kipi geri geldi')
         assert ayar_dosyasi(Fat(veri.read()), 'sistem.cfg') == cfg['sistem.cfg']
         tus_vur(c, 'ret')
         boyut(c, 1920, 1080)
         tus_vur(c, 'esc')
         boyut(c, 1280, 800)
-        uygulama_hucre(c, 88, 228, 'Önceki ekran kipi geri geldi')
+        durum(c, 'Önceki ekran kipi geri geldi')
         kip(c, 1920, 1080)
-        uygulama_hucre(c, 946, 574, 'Terminal 1', arka=gorunum139.PASIF)
+        terminal(c, 1920)
         for _ in range(4):
             tus_vur(c, 'right')
-        uygulama_hucre(c, 88, 228, 'Seçim: 1024x768')
+        durum(c, 'Seçim: 1024x768')
         tus_vur(c, 'ret')
         boyut(c, 1024, 768)
         simgeler(c, 1024)
@@ -458,10 +485,10 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         simgeler(c, 1920)
         for _ in range(4):
             tus_vur(c, 'right')
-        uygulama_hucre(c, 88, 228, 'Seçim: 1024x768')
+        durum(c, 'Seçim: 1024x768')
         kip(c, 1024, 768)
         ornek.with_suffix('.simgeler.ppm').write_bytes(simgeler(c, 1024).read_bytes())
-        uygulama_hucre(c, 760, 574, 'Terminal 1', arka=gorunum139.PASIF)
+        terminal(c, 1024)
         kip(c, 1280, 800)
         kip(c, 1920, 1080)
         for _ in range(3):
@@ -469,7 +496,7 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         tus_vur(c, 'ret')
         c.vurus('4', 'shift')
         c.input('02:00')
-        uygulama_hucre(c, 88, 164, 'UTC farkı (dk): 120', arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, *r.ayar(2, 4, deger=True), '120 dk', on=r.BEYAZ, arka=r.SECIM)
         yol = boyut(c, 1920, 1080)
         ornek.write_bytes(yol.read_bytes())
         kapat(c, konum)
@@ -488,7 +515,7 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         c.input(KOMUT)
         boyut(c, 1920, 1080)
         simgeler(c, 1920)
-        uygulama_hucre(c, 760, 574, 'Terminal 1', arka=gorunum139.PASIF)
+        terminal(c, 1024)
         kapat(c, konum)
         c.shutdown()
 
@@ -505,10 +532,10 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         for _ in range(2):
             tus_vur(c, 'up')
         tus_vur(c, 'ret')
-        uygulama_hucre(c, 88, 212, 'Ekran: 1920x1080 (açılışta)', arka=gorunum139.PNC_ODAK)
+        aday(c, 1920, 1080)
         boyut(c, 1280, 800)
         tus_vur(c, 'ret')
-        uygulama_hucre(c, 88, 228, 'Yeniden açınca uygulanır')
+        durum(c, 'Yeniden açınca uygulanır')
         boyut(c, 1280, 800)
         kapat(c, konum)
         c.shutdown()
@@ -632,7 +659,7 @@ def arama_kos(w, nvme, sata, veri, elf, ornek):
         _, yol = uygulama_hucre(c, *gorunum139.yalin(2, satir=3), '/ev/ARSIV/b-icerik.txt', arka=gorunum139.PANEL)
         ornek.write_bytes(yol.read_bytes())
         tikla(c, 122, 155)
-        uygulama_hucre(c, *gorunum139.belge(3, 1), 'osya icerik karsiligi')
+        uygulama_hucre(c, *gorunum139.belge(4, 1), 'osya icerik karsiligi')
         tikla(c, 357, 91)
         tus_vur(c, 'f', 'ctrl')
         uygulama_hucre(c, *gorunum139.yalin(2, satir=2), '   ', arka=gorunum139.PANEL)
@@ -651,6 +678,8 @@ def etkiler_kos(w, nvme, sata, veri, elf, ornek):
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
                         '': {'masaustu.elf': elf.read_bytes()}})
     acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    _, sol, ust, en, _ = gorunum139.pencere(1280, 800, 2)
+    sag = sol+en
     zemin = gorunum139.duvar_rengi(160)
     golge = (zemin & 0xfefefe) >> 1
     with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
@@ -658,10 +687,10 @@ def etkiler_kos(w, nvme, sata, veri, elf, ornek):
         konum = baslat(c)
         ayarlar_ac(c)
         uygulama_hucre(c, *gorunum139.ayar(2, 8, deger=True), 'Kapalı  F4')
-        piksel_kontrol(c, [(642, 160, zemin)])
+        piksel_kontrol(c, [(sag+2, 160, zemin)])
         tus_vur(c, 'f4')
         uygulama_hucre(c, *gorunum139.ayar(2, 8, deger=True), 'Açık  F4')
-        piksel_kontrol(c, [(642, 160, golge), (646, 160, zemin)])
+        piksel_kontrol(c, [(sag+2, 160, golge), (sag+6, 160, zemin)])
 
         tus_vur(c, 'f1', 'alt')
         for _ in range(4):
@@ -677,7 +706,7 @@ def etkiler_kos(w, nvme, sata, veri, elf, ornek):
         bekle('Yeni pencerenin açılış animasyonu', baslik,
               lambda s: s in (bytes.fromhex('62d3f2'), bytes.fromhex('4b8fae')), surec=p)
         bekle('Açılışın normal kenara dönmesi', baslik, lambda s: s == bytes.fromhex('72839a'), surec=p)
-        piksel_kontrol(c, [(642, 160, golge)])
+        piksel_kontrol(c, [(sag+2, 160, golge)])
         ornek.write_bytes(yol.read_bytes())
         kapat(c, konum)
         c.shutdown()
@@ -687,11 +716,11 @@ def etkiler_kos(w, nvme, sata, veri, elf, ornek):
         c = acilis_konsolu(w, q, p, ser)
         konum = len(c.output())
         c.input(KOMUT)
-        piksel_kontrol(c, [(642, 160, golge)])
-        tikla(c, 90, 84)
-        piksel_kontrol(c, [(642, 160, golge)])
+        piksel_kontrol(c, [(sag+2, 160, golge)])
+        tikla(c, sol+8, ust+8)
+        piksel_kontrol(c, [(sag+2, 160, golge)])
         tus_vur(c, 'f4')
-        piksel_kontrol(c, [(642, 160, zemin)])
+        piksel_kontrol(c, [(sag+2, 160, zemin)])
         kapat(c, konum)
         c.shutdown()
     assert ayar_dosyasi(Fat(veri.read()), 'erisim') == b'10\n'
@@ -724,7 +753,7 @@ def kisayol_kos(w, nvme, sata, veri, elf, ornek):
         tus_vur(c, 'esc')
         uygulama_hucre(c, *gorunum139.baslik(1), 'Terminal 1', arka=gorunum139.ODAK)
         tus_vur(c, 't', 'alt')
-        piksel_kontrol(c, [(170, 72, gorunum139.PNC_ODAK)])
+        uygulama_hucre(c, *gorunum139.baslik(), 'Terminal 1', arka=gorunum139.ODAK)
         tus_vur(c, 'y', 'ctrl', 'alt')
         uygulama_hucre(c, *gorunum139.baslik(2), 'Terminal 2', arka=gorunum139.ODAK)
         kapat(c, konum)
@@ -778,9 +807,11 @@ def kilit_kos(w, nvme, sata, veri, elf, ornek):
         uygulama_hucre(c, *gorunum139.hucre(satir=1), 'masa-kaydi')
         kilit_kontrol(lambda *a: tus_vur(c, *a), lambda *a, **k: uygulama_hucre(c, *a, **k), ornek)
         tikla(c, 64, 785)
-        # Terminalin ilk satırı artık kullanıcı değiştirme satırıyla örtüşür.
+        # İlk iki panel satırından sonra terminal çıktısı duvarla örtülmeli.
         uygulama_hucre(c, 32, 96, 'F2 Kullanıcı değiştir', arka=gorunum139.PASIF)
-        uygulama_hucre(c, 72, 112, ' '*10, arka=gorunum139.DUVAR)
+        uygulama_hucre(c, *gorunum139.panel(7), 'TR-Q  Büyük harf kapalı', arka=gorunum139.PASIF)
+        uygulama_hucre(c, *gorunum139.panel(8), 'Parolanı unuttuysan yöneticine başvur', arka=gorunum139.PASIF)
+        uygulama_hucre(c, *gorunum139.hucre(satir=1), ' '*10, arka=gorunum139.DUVAR)
         for _ in range(5):
             c.input('yanlis43')
             uygulama_hucre(c, 32, 80, 'Parola yanlış', arka=gorunum139.PASIF)
@@ -803,7 +834,7 @@ def klavye_kos(w, nvme, sata, veri, elf, ornek):
                         '': {'masaustu.elf': elf.read_bytes()}})
 
     def cubuk(c, metin):
-        uygulama_hucre(c, 1112, 784, metin, arka=gorunum139.ALT)
+        uygulama_hucre(c, 1280-168, gorunum139.cubuk(), metin, on=gorunum139.IPUCU, arka=gorunum139.ALT)
 
     with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
@@ -811,7 +842,7 @@ def klavye_kos(w, nvme, sata, veri, elf, ornek):
         cubuk(c, 'TR-Q')
         ayarlar_ac(c)
         uygulama_hucre(c, *gorunum139.ayar(2, 3, deger=True), 'Türkçe Q', arka=gorunum139.IC)
-        tikla(c, 106, 151)
+        tikla(c, *gorunum139.ayar(2, 3))
         cubuk(c, 'US')
         c.vurus('spc', 'ctrl', 'alt')
         cubuk(c, 'TR-F')
@@ -877,24 +908,24 @@ def secim_kos(w, nvme, sata, veri, elf, ornek):
             dugme_bekle(c, False)
         git(c, 1180, 640)
 
-    def metin_sec(c, x, y, on, arka):
+    def metin_sec(c, x, y, on, arka, *, girdi=False):
         yaz(c, 'bir iki son')
-        uygulama_hucre(c, x, y, 'bir iki son', arka=arka)
+        uygulama_hucre(c, x, y, 'bir iki son', arka=arka, girdi=girdi)
         c.vurus('left', 'shift')
-        uygulama_hucre(c, x + 80, y, 'n', on=arka if on == gorunum139.ON else gorunum139.ON, arka=on)
+        uygulama_hucre(c, x + 80, y, 'n', on=arka if on == gorunum139.ON else gorunum139.ON, arka=on, girdi=girdi)
         c.vurus('left', 'ctrl', 'shift')
-        uygulama_hucre(c, x + 64, y, 'son', on=arka if on == gorunum139.ON else gorunum139.ON, arka=on)
+        uygulama_hucre(c, x + 64, y, 'son', on=arka if on == gorunum139.ON else gorunum139.ON, arka=on, girdi=girdi)
         tiklar(c, x + 33, y + 3, 2)
-        uygulama_hucre(c, x + 32, y, 'iki', on=arka if on == gorunum139.ON else gorunum139.ON, arka=on)
+        uygulama_hucre(c, x + 32, y, 'iki', on=arka if on == gorunum139.ON else gorunum139.ON, arka=on, girdi=girdi)
         tiklar(c, x + 49, y + 3, 3)
-        uygulama_hucre(c, x, y, 'bir iki son', on=arka if on == gorunum139.ON else gorunum139.ON, arka=on)
+        uygulama_hucre(c, x, y, 'bir iki son', on=arka if on == gorunum139.ON else gorunum139.ON, arka=on, girdi=girdi)
 
     with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         konum = baslat(c)
-        metin_sec(c, *gorunum139.hucre(sutun=2), gorunum139.ON, gorunum139.IC)
+        metin_sec(c, *gorunum139.hucre(sutun=2), gorunum139.ON, gorunum139.IC, girdi=True)
         c.vurus('backspace')
-        uygulama_hucre(c, *gorunum139.hucre(sutun=3), '   ')
+        uygulama_hucre(c, *gorunum139.hucre(sutun=3), '   ', girdi=True)
         c.vurus('f1', 'alt')
         c.vurus('ret')
         uygulama_hucre(c, *gorunum139.baslik(2), 'Düzenle', arka=gorunum139.ODAK)
@@ -919,7 +950,9 @@ def yazi_kos(w, nvme, sata, veri, elf, ornek):
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n', 'erisim': b'20\n'},
                         '': {'masaustu.elf': elf.read_bytes()}})
     metin = 'çğıiöşüÇĞIİÖŞÜ'
-    hedef = gri_metin(metin)
+    # Girdi çizgisi 2× yazıda da yalnız bir fiziksel satır kaplar.
+    gen = len(metin)*16
+    hedef = gorunum139.CIZGI.to_bytes(3, 'big')*gen + gri_metin(metin)[3*gen:]
     assert len(set(zip(hedef[::3], hedef[1::3], hedef[2::3]))) > 2
 
     def gri_olc(c, x, y, metin, rgb, ad):
@@ -937,7 +970,7 @@ def yazi_kos(w, nvme, sata, veri, elf, ornek):
         if gri:
             gri_olc(c, *gorunum139.hucre(sutun=4), metin, hedef, 'Türkçe gri glifler')
         else:
-            uygulama_hucre(c, *gorunum139.hucre(sutun=4), metin, olcek=2)
+            uygulama_hucre(c, *gorunum139.hucre(sutun=4), metin, olcek=2, girdi=True)
 
     with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
@@ -1165,7 +1198,7 @@ def sanal_masa_kos(w, nvme, sata, veri, elf, ornek):
         def renk(x, _y):
             if x % 10 >= 7:
                 return bytes.fromhex('223249')
-            return bytes.fromhex('68ce96' if x // 10 == etkin else '61748c')
+            return (gorunum139.BASARI if x // 10 == etkin else gorunum139.GOSTERGE).to_bytes(3, 'big')
 
         return piksel_alani(c, 1218, 777, 37, 3, renk, f'Masaüstü göstergesi {etkin + 1}')
 
@@ -1188,7 +1221,7 @@ def sanal_masa_kos(w, nvme, sata, veri, elf, ornek):
         uygulama_hucre(c, *gorunum139.baslik(1), 'Terminal 1', arka=gorunum139.ODAK)
         tus_vur(c, 'left', 'ctrl', 'alt')
         gosterge(c, 3)
-        bos(c, 64, 192)
+        bos(c, *gorunum139.baslik())
         tus_vur(c, 'up', 'ctrl', 'alt')
         gosterge(c, 2)
         tus_vur(c, 'down', 'ctrl', 'alt')
@@ -1203,12 +1236,12 @@ def sanal_masa_kos(w, nvme, sata, veri, elf, ornek):
         gosterge(c, 0)
         uygulama_hucre(c, *gorunum139.baslik(1), 'Terminal 1', arka=gorunum139.ODAK)
         # Gizli pencerenin üst kenarı tıklamayı yakalayamaz.
-        tikla(c, 345, 80)
+        tikla(c, *gorunum139.baslik(2))
         uygulama_hucre(c, *gorunum139.baslik(1), 'Terminal 1', arka=gorunum139.ODAK)
         tus_vur(c, 'right', 'ctrl', 'alt')
         gosterge(c, 1)
         _, ekran = uygulama_hucre(c, *gorunum139.baslik(2), 'Dosyalar', arka=gorunum139.ODAK)
-        bos(c, 64, 192)
+        bos(c, *gorunum139.baslik())
         ornek.write_bytes(ekran.read_bytes())
         c.vurus('esc', 'ctrl', 'shift')
         kapat(c, konum, esc=False)
@@ -1226,7 +1259,7 @@ def sanal_masa_kos(w, nvme, sata, veri, elf, ornek):
         c.input(KOMUT)
         gosterge(c, 1)
         uygulama_hucre(c, *gorunum139.baslik(2), 'Dosyalar', arka=gorunum139.ODAK)
-        bos(c, 64, 192)
+        bos(c, *gorunum139.baslik())
         tus_vur(c, 'left', 'ctrl', 'alt')
         gosterge(c, 0)
         uygulama_hucre(c, *gorunum139.baslik(1), 'Terminal 1', arka=gorunum139.ODAK)
@@ -1298,20 +1331,24 @@ def pencere_gecisi_kos(w, nvme, sata, veri, elf, ornek):
     font = font_yukle()
 
     def onizleme(c, x, satir, metin):
-        kaynak = [arka] * (256 * 16)
+        gen = gorunum139.tuval(1280, 800, 1)[2]
+        boy = gorunum139.durum(1)[1] - gorunum139.hucre()[1]
+        kaynak = [arka] * (gen * 16)
         for i, harf in enumerate(metin):
-            glif_ciz(kaynak, 256, 16, font, 8 * i, 0, ord(harf), baslik_on, arka)
-        ust = satir * 7
+            glif_ciz(kaynak, gen, 16, font, 8 * i, 0, ord(harf), baslik_on, arka)
+        # Ters örnekleme ile yalnız bu satıra düşen küçük resim pikselleri.
+        ust = (satir * 16 * 56 + boy - 1) // boy
+        son = ((satir+1) * 16 * 56 + boy - 1) // boy
 
         def piksel(i, j):
-            sx = i * 256 // 116
-            sy = (ust + j) * 128 // 56 - satir * 16
-            return kaynak[sy * 256 + sx].to_bytes(3, 'big')
+            sx = i * gen // 116
+            sy = (ust + j) * boy // 56 - satir * 16
+            return kaynak[sy * gen + sx].to_bytes(3, 'big')
 
-        return piksel_alani(c, x, 368 + ust, 116, 7, piksel, f'{metin} küçük önizlemesi')
+        return piksel_alani(c, x, 368 + ust, 116, son-ust, piksel, f'{metin} küçük önizlemesi')
 
     def panel_yok(c):
-        return piksel_alani(c, 508, 344, 8, 3, lambda i, j: bytes.fromhex('102c3e'), 'Geçiş paneli kapalı')
+        return piksel_alani(c, 508, 344, 8, 3, lambda i, j: gorunum139.IC.to_bytes(3, 'big'), 'Geçiş paneli kapalı')
 
     def ikinci(c):
         tus_vur(c, 'f1', 'alt')
@@ -1400,7 +1437,7 @@ def takvim_not_kos(w, nvme, sata, veri, elf, ornek):
     def sec(c):
         sx, sy = gun_alani(secilen)
         tikla(c, sx + 8, sy + 8)
-        uygulama_hucre(c, sx, sy, f' {secilen:02} ', arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, sx, sy, f' {secilen:02} ', arka=gorunum139.ODAK)
         bx, by = gun_alani(RTC.day)
         uygulama_hucre(c, bx, by, f'[{RTC.day:02}]')
         satir(c, 9, f'Seçim: {RTC.year:04}-{RTC.month:02}-{secilen:02}')
@@ -1411,7 +1448,7 @@ def takvim_not_kos(w, nvme, sata, veri, elf, ornek):
         ac(c)
         satir(c, 8, f'{ay_adlari[RTC.month - 1]}  {gun_adlari[RTC.weekday()]}')
         bx, by = gun_alani(RTC.day)
-        uygulama_hucre(c, bx, by, f'[{RTC.day:02}]', arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, bx, by, f'[{RTC.day:02}]', arka=gorunum139.ODAK)
         tus_vur(c, 'pgdn')
         satir(c, 0, f'{RTC.year:04}-{RTC.month + 1:02}')
         tus_vur(c, 'pgup')
@@ -1610,7 +1647,7 @@ def muzik_kos(w, nvme, sata, veri, elf, ornek):
             for kod in ('slash', 'e', 'v', 'slash', 'a', 'l', 'b', 'u', 'm'):
                 tus_vur(c, kod)
             tus_vur(c, 'ret')
-            satir(c, 2, 'a.wav', arka=gorunum139.PNC_ODAK)
+            satir(c, 2, 'a.wav', arka=gorunum139.ODAK)
             satir(c, 3, 'b.wav')
             satir(c, 4, 'c.wav')
             tus_vur(c, 'ret')
@@ -1627,9 +1664,9 @@ def muzik_kos(w, nvme, sata, veri, elf, ornek):
             tus_vur(c, 'tab', 'alt')
             satir(c, 1, 'Oynatılıyor  Ses %90')
             tus_vur(c, 'n')
-            _, ekran = satir(c, 3, '> b.wav', arka=gorunum139.PNC_ODAK)
+            _, ekran = satir(c, 3, '> b.wav', arka=gorunum139.ODAK)
             ornek.write_bytes(ekran.read_bytes())
-            satir(c, 4, '> c.wav', arka=gorunum139.PNC_ODAK)
+            satir(c, 4, '> c.wav', arka=gorunum139.ODAK)
             satir(c, 13, 'Liste bitti')
             tus_vur(c, 'right', 'ctrl', 'alt')
             tus_vur(c, 'm', 'ctrl', 'alt')
@@ -1834,7 +1871,7 @@ def pano_gecmis_kos(w, nvme, sata, veri, elf, ornek):
 
         tikla(c, *gorunum139.baslik())
         tus_vur(c, 'v', 'ctrl')
-        uygulama_hucre(c, *gorunum139.hucre(satir=2), '> pano 20')
+        uygulama_hucre(c, *gorunum139.hucre(satir=2), '> pano 20', istem=True)
         tus_vur(c, 'c', 'ctrl')
         pano_ac(c)
         for _ in range(20):
@@ -1843,9 +1880,13 @@ def pano_gecmis_kos(w, nvme, sata, veri, elf, ornek):
         ornek.write_bytes(yol.read_bytes())
         tus_vur(c, 'ret')
         tus_vur(c, 'v', 'ctrl')
-        uygulama_hucre(c, *gorunum139.hucre(satir=3), '> çev 01', satirlar=2)
+        uygulama_hucre(c, *gorunum139.hucre(satir=3), '> çev 01', satirlar=2, istem=True)
         c.vurus('esc', 'ctrl', 'shift')
-        kapat(c, konum, esc=False)
+        kx, ky = gorunum139.kutu(1280, 800)
+        uygulama_hucre(c, kx+dx, ky, 'Kaydetmeden kapat? E/H',
+                       arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
+        c.vurus('e')
+        kapat(c, konum)
         c.shutdown()
     print('DALGA45 PANO OK boş, iptal, son 20 metin, Türkçe ve iki yönlü aktarım', flush=True)
 
@@ -1922,7 +1963,8 @@ def olcekli_profil_kos(w, nvme, sata, veri, elf, ornek):
                         '': {'masaustu.elf': elf.read_bytes()}})
     profil = kare_profili(elf, True, olcek=True)
     glif = gri_metin('>')
-    birlesim = (272 + 12) * 160 * 9 // 4
+    _, sol8, ust8, en, boy = gorunum139.pencere(1280, 720, 8)
+    birlesim = (en+12)*boy*9//4
     saat_x, saat_y, saat_gen, saat_yuk = 1812, 1056, 96, 24
 
     def saat_pikselleri(veri):
@@ -1931,8 +1973,8 @@ def olcekli_profil_kos(w, nvme, sata, veri, elf, ornek):
                         for y in range(saat_y, saat_y + saat_yuk))
 
     def terminal(c, kimlik, dx=0):
-        sol = 72 + 16 * (kimlik - 1) + dx
-        ust = 92 + 8 * (kimlik - 1)
+        sol, ust = gorunum139.hucre(kimlik, yuk=720)
+        sol += dx
         x, y = (sol * 3 + 1) // 2, (ust * 3 + 1) // 2
 
         def piksel(i, j):
@@ -1951,8 +1993,9 @@ def olcekli_profil_kos(w, nvme, sata, veri, elf, ornek):
             tus_vur(c, 't', 'alt')
             terminal(c, kimlik)
 
-        git(c, 330, 203)
+        git(c, (sol8+40)*3//2, (ust8+12)*3//2)
         dugme_bekle(c, True)
+        profil(c, 0, basma=True)
         onceki_alan, tekrar = None, 0
 
         def hazir():
@@ -2101,7 +2144,11 @@ def simge_dose_kos(w, nvme, sata, veri, elf, ornek):
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
                         '': {'masaustu.elf': elf.read_bytes()}})
 
-    def ikon(c, x, y):
+    # Yeniden açılan iki pencerenin de dışında bir hücre seç.
+    hedef = gorunum139.simge(14, 3)
+    merkez = (hedef[0]+28, hedef[1]+12)
+
+    def ikon(c, x, y, *, secili=False):
         def renk(i, j):
             if i in (0, 27) or j in (0, 27):
                 return bytes.fromhex('326fb2')
@@ -2109,13 +2156,13 @@ def simge_dose_kos(w, nvme, sata, veri, elf, ornek):
                 return bytes.fromhex('e6eef5')
             return bytes.fromhex('17283b')
         piksel_alani(c, x+16, y, 28, 28, renk, 'Terminal simgesinin hizalanmış gövdesi')
-        # İlk etiketin sağ kenarı, x=64'te başlayan Terminal 1'in altında kalır.
-        etiket = 'Termin' if (x, y) == (16, 24) else 'Terminal'
-        return uygulama_hucre(c, x, y+32, etiket, arka=gorunum139.duvar_rengi(y+32))
+        return uygulama_hucre(c, x, y+32, 'Terminal',
+                              on=gorunum139.BEYAZ if secili else gorunum139.ON,
+                              arka=gorunum139.SECIM if secili else gorunum139.duvar_rengi(y+32))
 
     def eski_yer(c):
-        piksel_alani(c, 32, 24, 28, 28,
-                     lambda i, j: gorunum139.duvar_rengi(24+j).to_bytes(3, 'big'), 'Eski simge alanı')
+        piksel_alani(c, 32, 16, 28, 28,
+                     lambda i, j: gorunum139.duvar_rengi(16+j).to_bytes(3, 'big'), 'Eski simge alanı')
 
     def surukle(c, ilk, son, *, iptal=False):
         git(c, *ilk)
@@ -2129,16 +2176,18 @@ def simge_dose_kos(w, nvme, sata, veri, elf, ornek):
     with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         konum = baslat(c)
-        ikon(c, 16, 24)
-        surukle(c, (44, 36), (483, 257))
-        ikon(c, 448, 240)
+        ikon(c, *gorunum139.simge())
+        # Taşınan simgeyi incelemek için terminali küçült.
+        tikla(c, 104, 788)
+        surukle(c, (44, 28), (merkez[0]+7, merkez[1]+5))
+        ikon(c, *hedef, secili=True)
         eski_yer(c)
-        surukle(c, (476, 252), (45, 109))
-        ikon(c, 448, 240)
-        surukle(c, (476, 252), (630, 340), iptal=True)
-        ikon(c, 448, 240)
-        piksel_kontrol(c, ((32, 96, 0x69859e), (34, 98, gorunum139.ON)))
-        git(c, 476, 252)
+        surukle(c, merkez, (45, 109))
+        ikon(c, *hedef, secili=True)
+        surukle(c, merkez, (630, 340), iptal=True)
+        ikon(c, *hedef, secili=True)
+        piksel_kontrol(c, ((32, 88, 0x69859e), (34, 90, gorunum139.ON)))
+        git(c, *merkez)
         for _ in range(2):
             dugme_bekle(c, True)
             dugme_bekle(c, False)
@@ -2150,12 +2199,12 @@ def simge_dose_kos(w, nvme, sata, veri, elf, ornek):
 
     fat = Fat(veri.read())
     ad = next(a for a in fat.directory(fat.root) if a.casefold() == '.masa_simgeleri')
-    assert fat.get('/'+ad) == struct.pack('<4Q', 448, 240, 16, 96)
+    assert fat.get('/'+ad) == struct.pack('<4Q', *hedef, *gorunum139.simge(satir=1))
     with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         konum = len(c.output())
         c.input(KOMUT)
-        _, yol = ikon(c, 448, 240)
+        _, yol = ikon(c, *hedef)
         ornek.write_bytes(yol.read_bytes())
         eski_yer(c)
         c.vurus('esc', 'ctrl', 'shift')
@@ -2386,25 +2435,32 @@ def ayar_efi_kos(w, nvme, sata, veri, elf, ornek):
         assert int.from_bytes(c.mem(c.symbols['ag_ntp_oto'], 4), 'little') == 1
         konum = baslat(c)
         ayarlar_ac(c)
-        uygulama_hucre(c, 88, 228, 'Açılış ayarları F12')
+        uygulama_hucre(c, *gorunum139.durum(), 'Sistem ayarları', arka=gorunum139.ALT)
 
         def yaz_ayar(ad, deger, sonuc):
             tus_vur(c, 'f12')
-            uygulama_hucre(c, 88, 212, 'AYAR.TXT anahtar=değer')
+            x, y = gorunum139.durum()
+            uygulama_hucre(c, x, y-16, 'AYAR.TXT anahtar=değer')
+            uygulama_hucre(c, *gorunum139.istem(), '> ', arka=gorunum139.ALT)
             from uefi_kabuk_kahin import keys
             for harf in ad:
                 tus, shift = ('equal', True) if harf == '_' else keys(harf)
                 c.vurus(tus, 'shift' if shift else None)
             c.vurus('0', 'shift')
             c.input(deger)
-            uygulama_hucre(c, 88, 228, sonuc)
+            if sonuc.startswith('Geçersiz'):
+                uygulama_hucre(c, *gorunum139.kutu(1280, 800), sonuc,
+                               on=gorunum139.HATA_ON, arka=gorunum139.HATA)
+                tus_vur(c, 'esc')
+            else:
+                uygulama_hucre(c, *gorunum139.durum(), sonuc, arka=gorunum139.ALT)
 
         yaz_ayar('ntp', 'gecersiz', 'Geçersiz açılış ayarı')
         assert Fat(esp.read()).get('/EFI/KEMGU/AYAR.TXT') == once
         yaz_ayar('ntp', 'kapali', 'Açılış ayarı kaydedildi')
         yaz_ayar('surucu_kapali', 'hda', 'Açılış ayarı kaydedildi')
         screendump(q.f, ornek, q.response)
-        tikla(c, 900, 108)
+        tikla(c, *gorunum139.kapat(2))
         kapat(c, konum)
         c.shutdown()
     beklenen = b'# QMP ayar kopru\nag_log=kapali\nntp=kapali\nsurucu_kapali=hda\n'
@@ -2440,7 +2496,7 @@ def ag_ayar_kos(w, nvme, sata, veri, elf, ornek):
         return {**USB_ACILIS, 'ag_aygitlari': (*cihaz, '-object', pcap)}
 
     def satir(c, i, metin):
-        uygulama_hucre(c, 88, 100 + i * 16, metin)
+        uygulama_hucre(c, *gorunum139.hucre(2, satir=i), metin)
 
     def paketler(ad):
         with (w / f'{ad}.pcap').open('rb') as f:
@@ -2458,32 +2514,34 @@ def ag_ayar_kos(w, nvme, sata, veri, elf, ornek):
         satir(c, 2, 'lo  127.0.0.1/8')
         satir(c, 5, 'IPv4  10.61.0.15/24')
         satir(c, 8, 'Kip: DHCP')
-        tikla(c, 108, 103 + 4 * 16)
+        tikla(c, *gorunum139.hucre(2, 2, 4))
         c.input('10.61.0.42/255.0.255.0 10.61.0.2 10.61.0.3')
-        satir(c, 8, 'Geçersiz ağ ayarı')
+        uygulama_hucre(c, *gorunum139.kutu(1280, 800), 'Geçersiz ağ ayarı',
+                       on=gorunum139.HATA_ON, arka=gorunum139.HATA)
+        tus_vur(c, 'esc')
         assert Fat(esp.read()).get('/EFI/KEMGU/AYAR.TXT') == once
-        tikla(c, 108, 103 + 4 * 16)
+        tikla(c, *gorunum139.hucre(2, 2, 4))
         c.input('10.61.0.42/255.255.255.0 10.61.0.2 10.61.0.3 10.61.0.4')
         satir(c, 8, 'Ağ ayarı kaydedildi')
         satir(c, 5, 'IPv4  10.61.0.42/24')
         satir(c, 7, 'DNS  10.61.0.3')
         satir(c, 9, 'DNS2  10.61.0.4')
         satir(c, 10, 'Bağlantıyı test et')
-        tikla(c, 108, 103 + 10 * 16)
+        tikla(c, *gorunum139.hucre(2, 2, 10))
         satir(c, 8, 'Ağ geçidi yanıt verdi')
         q.call('set_link', {'name': 'agkart', 'up': False})
         bekle('Ethernet bağlantısı kesildi', lambda: c.mem(c.symbols['ag_son_link'], 4),
               lambda b: int.from_bytes(b, 'little') == 1, surec=p)
-        tikla(c, 108, 103 + 10 * 16)
+        tikla(c, *gorunum139.hucre(2, 2, 10))
         satir(c, 8, 'Bağlantı yok')
         q.call('set_link', {'name': 'agkart', 'up': True})
         bekle('Ethernet yeniden bağlandı', lambda: c.mem(c.symbols['ag_son_link'], 4),
               lambda b: int.from_bytes(b, 'little') == 2, surec=p)
-        tikla(c, 108, 103 + 10 * 16)
+        tikla(c, *gorunum139.hucre(2, 2, 10))
         satir(c, 8, 'Ağ geçidi yanıt verdi')
         screendump(q.f, ornek, q.response)
         tus_vur(c, 'f1')
-        tikla(c, 900, 108)
+        tikla(c, *gorunum139.kapat(2))
         kapat(c, konum)
         c.shutdown()
     assert Fat(esp.read()).get('/EFI/KEMGU/AYAR.TXT') == once + f'ag_ipv4={profil}\n'.encode()
@@ -2513,7 +2571,7 @@ def ag_durum_kos(w, nvme, sata, veri, elf, ornek):
 
     def simge(c, durum):
         arka = bytes.fromhex('223249')
-        renk = bytes.fromhex({'bagli': '68ce96', 'baglantisiz': 'c58483', 'ip-yok': 'f2b45d'}[durum])
+        renk = bytes.fromhex({'bagli': '68ce96', 'baglantisiz': 'ed9998', 'ip-yok': 'f2b45d'}[durum])
 
         def gozle():
             gen, yuk, rgb = screendump(c.q.f, w / 'ag-cubuk.ppm', c.q.response)
@@ -2673,6 +2731,7 @@ def zip_yaz_kos(w, nvme, sata, veri, elf, ornek):
         sec('kaynak.bin')
         tus_vur(c, 'f11')
         uygulama_hucre(c, *gorunum139.kutu(1280, 800), 'Hedef zaten var', arka=gorunum139.HATA, on=gorunum139.HATA_ON)
+        tus_vur(c, 'esc')
         sec('kisa.bin')
         tus_vur(c, 'f11')
         uygulama_hucre(c, *gorunum139.yalin(3, baslik=True), 'Arşiv yöneticisi', arka=gorunum139.PNC_ODAK)
@@ -2681,6 +2740,7 @@ def zip_yaz_kos(w, nvme, sata, veri, elf, ornek):
         sec('buyuk.bin')
         tus_vur(c, 'f11')
         uygulama_hucre(c, *gorunum139.kutu(1280, 800), 'Dosya okunamadı', arka=gorunum139.HATA, on=gorunum139.HATA_ON)
+        tus_vur(c, 'esc')
         sec('kaynak.bin.zip')
         tus_vur(c, 'ret')
         uygulama_hucre(c, *gorunum139.yalin(3, baslik=True), 'Arşiv yöneticisi', arka=gorunum139.PNC_ODAK)

@@ -10,6 +10,17 @@ KAPAT, BOLME = 0xb91c1c, 0x101720
 PNC_ODAK, PANEL = 0x326fb2, 0x285482
 
 
+GOSTERGE, SES_KAPALI, BEKLEYEN = 0x8ba1bb, 0xed9998, 0xf2b45d
+
+
+def panel(satir):
+    return 4*8, satir*16
+
+
+def simge(sutun=0, satir=0):
+    return 16+72*sutun, 16+72*satir
+
+
 DUVAR = 0x101e30
 SERIT = 24
 
@@ -75,6 +86,16 @@ def yalin(no, baslik=False, *, sutun=0, satir=0):
     return 64+16*(no-1)+8+8*sutun, 64+8*(no-1)+(4 if baslik else 28)+16*satir
 
 
+def ayar_ilk(no, secim, olcek):
+    """Seçili ayar ve grup araları metin alanına sığana kadar kaydır."""
+    _, y = hucre(no)
+    boy = ((durum(no)[1]-y)//(16*olcek)-1)*16
+    ilk = 0
+    while ilk < secim and ayar(no, secim, ilk=ilk)[1]-y-4+24 > boy:
+        ilk += 1
+    return ilk
+
+
 def ayar(no, sira, olcek=1, deger=False, *, ilk=0):
     x, y, w, _ = tuval(1280, 800, no)
     ara = sum(ilk < i <= sira for i in (3, 8, 13))*10
@@ -91,6 +112,17 @@ def sigdir(p, gen, yuk):
     no, x, y, w, h = p
     w, h = min(w, gen), min(h, yuk)
     return no, min(x, gen-w), min(y, yuk-h), w, h
+
+
+def menu_satiri(sira, adet, *, guc=False, gen=1280, yuk=800):
+    """Kenar, çıkış ayracı ve satır ortası. Güç menüsünde oturum çıkışı yok."""
+    boy = min(26, (yuk-24-8-6)//adet)
+    x = gen-200-8 if guc else 8
+    return x+12, yuk-24-8-6-(adet-sira)*boy+(boy-16)//2
+
+
+def cubuk(yuk=800):
+    return (yuk-16)//16*16
 
 
 def kapat(no):
