@@ -20,3 +20,37 @@ Paralel koşum ekine göre tam, geniş ve dayanıklılık takımları çalışt�
 6. Ölçümde tek yönlü TCG bellek kancası ilk başta tabanı da sıfır gösterdi.
    İki yönü kaydedip yazmaları eleyince boruda 192 ve çiftte 128 okuma tekrar
    görüldü. Yeni imajda 12 pencere sıfır, pencere dışı okuma pozitif.
+7. 02.44 – 02.46. Hazır ARM ve PC çekirdekleriyle `calistir_kesme203`
+   22,7 sn. TCG GICv2 ve GICv3, 8 × 64 boru, kesmesiz DTB, EOI,
+   indis, uyandırma ve yoklama bozmalarının dördü yakalandı. Üçüncü
+   ve dördüncü seçili koşum yine tabandaki 105 denetiminde durdu.
+
+## Ek doğrulama
+
+Görev metninde ayrıca numaralanmış ek havuz yok. Kapsam içindeki
+gecikme ölçümü, tekrarlar ve taban karşılaştırmalarıyla devam edildi.
+
+* 02.45 – 02.49. `calistir_cekirdek200` ARM ve PC, `calistir_ag199`
+  ve önkoşulu `calistir_ag196`, `calistir_hizos186`, `calistir_onbellek197`,
+  `calistir_arm_http111` ve `calistir_arm_kesme111` geçti. `calistir_kem_os_arm`
+  son imajı derledi ve doğruladı. Sonraki hazır imaj aynı SHA-256'da.
+* `calistir_arm_smp105` ve `calistir_ag105` kırmızı. QMP taban ve
+  son imajda 48 adımıyla 0, 88 ile 8 FD gösterdi. Ağ denetiminde
+  7 ve 10 kapanan TCP kaydında FD sıfır ve kapanış süresi dolu.
+  İlk hata sırasıyla 50 ve 81. satır. İki test de değiştirilmedi.
+* `calistir_kem_os_arm_ag` ağ, kabuk ve masaüstünden sonra
+  `dalga56_arm.py:41` konak ELF denetiminde kaldı. Taban kaynakları
+  doğrulanarak aynı girdi nesnesiyle yeniden derlendi. Üretilen ELF
+  bayt bayt aynı. LLVM aracının sonu 0x54117058, denetim IR aracının
+  0x54114000 sınırını kullanıyor. Bu sınamayı onarmak kapsam dışı.
+* 02.49 – 02.51. `pay.py` yedi turda yoklama sayısı ve süresi sıfır.
+  `gecikme.py` 11 çiftte dört Ctrl+C ortancası da kısaldı.
+  `kiyas.py --tur 21` boru 2.156,50 ns, UDP 893 ns. Linux oranları
+  0,488 ve 0,388. Bileşik çizimde +2,50 ns. Ayrıntılar bulgular belgesinde.
+* `calistir_chatgpt_kopru` dil kartı ve 323 test, `calistir_bm_x86_apic`
+  10 açılış geçti. `calistir_kapi_kapsam`, `calistir_tarif_tasinabilir`,
+  `calistir_kapi178`, `calistir_belge154`, `calistir_belge_baglari` geçti.
+  Belge envanteri eklenince `calistir_kapi_kayit` da geçti.
+* Ön denetimde `calistir_altin_cikti` tabanda bulunan 13 yeni korpus
+  dosyasının 26 eksik AST ve token kaydını bildirdi. Mevcut çıktılarda
+  sapma bildirmedi. Korpus ve derleyici kaynaklarına dokunulmadı.
