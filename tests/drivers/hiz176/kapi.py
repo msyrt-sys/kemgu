@@ -33,12 +33,21 @@ def terminal(w, s):
     print('Terminal 1 MiB + EOF 257 okuma, 128 bayt 1 yazma, 500 kuyruk örneği')
 
 
+def yuzey(w, s):
+    test = oku(Path('tests/drivers/ekran/yuzey_test.kem'))
+    i = s.index('{', s.index('işlev yuzey_satir('))+1
+    s = s[:i]+' güvensiz { baglama=baglama+1; }'+s[i:]
+    dene(w, 'yuzey', s.replace('genel ', '')+oku(DIZIN/'yuzey.kem.in')+test[test.index('yapı Bellek'):])
+    print('Yüzey 1000 kırpma ve örtüşme, satır başına en çok iki adres')
+
+
 def main():
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     with TemporaryDirectory(dir='build', prefix='hiz176-') as tmp:
         w = Path(tmp)
         terminal(w, oku(MASA))
+        yuzey(w, oku(Path('drivers/ekran/yuzey.kem')))
 
 
 if __name__ == '__main__':

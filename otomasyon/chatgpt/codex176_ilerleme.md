@@ -8,3 +8,10 @@ Taban `be86745f8`. Başlangıç 29 Aralık 18.26 TSİ. Paralel koşum eki gereğ
 - QEMU x86 TCG ilk deneyde 1 MiB için toplam okuma 2051 → 260. ARM KVM ve TCG'de düzenleme bölgesini tekrar kullanan deneme klasör istemini bozdu. Taban ve yalnız bu değişikliği geri alan ELF geçti. Bölge denemesi çıkarıldı.
 - `calistir_hiz176` geçti. 512 bayt okuma, tek bayt yazma, sekiz okuma ve sıfır bekleme sabotajları sırayla 16, 11, 15 ve 14 ile kırmızı.
 - `make -j1 test_secili TABAN=be86745f8` son koşumu 159 sn. ARM64 masaüstü beş kol, köprü 322 test ve kayıt yeşil. Üretilen iki harita bayat olduğu için seçici durdu. `calistir_sabotaj158` ayrıca geçti.
+
+## 2. Çizim · 18.55
+
+- Satır önbelleği, başvuru ile gövde, toplu şerit ve glif tablosu. Görev çubuğu hasar tamponunu yalnız çizim çağrısı boyunca ödünç alıyor. Düğmesiz harekette VT izlemesi yoksa ikinci pencere araması kalktı.
+- Seçici 223 ekran bağımlılığı ve bekleyen harita güncellemesi nedeniyle tam takım döndürdü. Paralel koşum eki uyarınca çalıştırılmadı. ARM masa103, masa135 ve masa139 geçti. Masa141'in son x86 komutu dışarıdan sonlandırıldı (143). Aynı ekran141 komutu yeniden çalıştırıldığında dört çözünürlükte iki ölçek de geçti.
+- Yüzeyin eski gövdesi sayaçta 21 ile kırmızı. Eski masaüstü 104 kopya, 208 glif araması, 24 satır ve 6 hücre çağrısıyla yeni sınırları aşıyor. Düğmesiz harekette eski kod 5 arama yaptı ve denetim düştü.
+- Son görüntüdeki tek satır farkı EOF zamanlamasıydı. İstemi bekleyen deneyde 1 MiB sonunda da tam eşleşme var. Taban okuma sayısı EOF dahil 2052. Kayıt geçti. Sabotaj envanterinin yenilenmesi son üretilen dosya commit'ine bırakıldı.
