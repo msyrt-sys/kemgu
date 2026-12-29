@@ -54,3 +54,39 @@ gecikme ölçümü, tekrarlar ve taban karşılaştırmalarıyla devam edildi.
 * Ön denetimde `calistir_altin_cikti` tabanda bulunan 13 yeni korpus
   dosyasının 26 eksik AST ve token kaydını bildirdi. Mevcut çıktılarda
   sapma bildirmedi. Korpus ve derleyici kaynaklarına dokunulmadı.
+
+## Kapanış
+
+* 02.54. Beşinci `make -j1 D84_ARM_HAZIR=1 test_secili TABAN=57b20decd`
+  ilk dört koşum gibi `smp105.py:50` satırında kaldı.
+  `calistir_bm_x86_uefi_pc` USB ve AHCI için beşer açılışta geçti.
+  Kök `calistir_arm_smp_surec` TCG GICv2/v3 ve KVM GICv3 geçti.
+  Son `calistir_kesme203` ARM ve PC birlikte 23,817 sn.
+* `tools/altin/cikti.py --yenile` 26 yeni kayıt ekledi.
+  `tools/sabotaj/denetle.py --yaz` ve `make -j1 uretilenler_yenile`
+  envanteri ve yüzey haritasını yeniledi. Tabanın diğer dalgalardan
+  kalmış eksik kayıtları da bu araçların çıktısına dahil.
+* `calistir_altin_cikti` 4.571 satır sıfır fark. `calistir_sabotaj158`
+  899 kayıt, 174 çözülemeyen aday, sıfır hata. `calistir_kapi_kayit`,
+  `calistir_kapi178`, `calistir_kapi_kapsam`, `calistir_kapi_butcesi`,
+  `calistir_uretilenler` (65 dosya), `calistir_belge_baglari`,
+  `calistir_belge154`, `calistir_tarif_tasinabilir` ve `lint` geçti.
+  Koşucunun 58 birim testinde shellcheck bulunmadığından bir atlama var.
+* Altın tablo eklendikten sonra altıncı seçili koşum
+  `calistir_altin_sonuc` ön denetiminde iki eksik korpus örneği buldu.
+  `tools/altin/sonuc.py --isci 2 --yenile` önizlemesinde yalnız
+  `cg_dongu_baslik` ve `cg_vek194_temel` için üçer yeni satır çıktı.
+  İki program da beklenen 42 ile döndü. Eski satırlarda değişiklik yok.
+* 02.56 – 02.58. Sonuç aracı `--yenile --onay` ile yalnız önizlemedeki
+  altı satırı ekledi. Yedinci seçili koşumda 4.057 sonuç satırı,
+  5 üyelik/kaynak ve 7 sonuç bozması geçti. Bu koşumda x86 QEMU
+  çağrıları yerel kilitle sıraya alındı.
+* Ek olarak kök `calistir_arm_smp_paralel` TCG ve KVM'de 1, 2, 4, 8
+  vCPU ve aynı süreç sayılarının bütün bileşimlerinde 2.063.689 asal
+  sonucunu doğruladı. Koşucu konak yükü 0,96 olduğu için hızlanmayı
+  ölçüm dışı saydı.
+* 02.59. Son seçili koşum altın kapılardan ve ARM sınamalarından
+  sonra tekrar `smp105.py:50` satırında kaldı. Kayıt, üretilenler,
+  belge bağlantıları ve lint tekrar geçti. Tabanla fark 28 izinli
+  dosya. `git diff --check 57b20decd` temiz. Üretilen dört dosya
+  kapanışta tek ayrı commit'e ayrıldı. Birleştirme, push ve PR yok.
