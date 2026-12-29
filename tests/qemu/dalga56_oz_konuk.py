@@ -113,7 +113,8 @@ def kos(w, d):
                 if ad == 'alt':
                     assert re.fullmatch(rb'\d+\n\d+\n42\n\[olc.elf pid=\d+ cikis=0\]\n', ham), ham[-120:]
                 else:
-                    tani = tek.stderr if ad == 'tek' else b'PANIK: dizi buyutulemedi (tahsis basarisiz)\n'
+                    # Tam birim kesirli modülüyle genel tahsis sınırına ulaşıyor.
+                    tani = tek.stderr if ad == 'tek' else b'PANIK: bellek bitti\n'
                     assert re.fullmatch(re.escape(tani) + rb'\[olc.elf pid=\d+ cikis=3\]\n', ham), (
                         ad, len(ham), len(tani), ham[:80], ham[-80:])
             c.kaynak = {'tek': PARCA, 'tam': sade}.get(ad)
@@ -168,6 +169,7 @@ def kos(w, d):
     assert icerik(fat, 'veri/konak.ll') == tam
     assert icerik(fat, 'alt.ll') == llvm(alt)
     assert icerik(fat, 'uzun.elf') == icerik(fat, 'sinir.elf') == icerik(fat, 'alt.elf')
+    assert icerik(fat, 'veri/runtime/kem_kesirli.kem') == dosyalar['kesirli.kem']
     assert icerik(fat, 'veri/drivers/ag/bayt.kem') == dosyalar['bayt.kem']
     print('D56 OZ', d, len(PARCA.read_bytes()), len(birim.read_bytes()), len(tam),
           'tek', tek.stderr.splitlines()[0], 'yorumsuz', sade.stat().st_size, 'tahsis reddi, alt 42, 64 KiB ve 131073 bayt OK')

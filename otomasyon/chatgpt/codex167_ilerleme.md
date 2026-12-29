@@ -15,3 +15,7 @@
 - 13.41 · Dalga 56 ilk denemede T040 807 ve T002 817/825 tekrarlandı (3.167,81 sn). Eksik runtime modülüyle birlikte ikinci koşum başladı. Süre bütçesi aynı.
 - 13.47 · ARM konsolu ve Dalga 53 ilk açılışı KVM, Dalga 51 EFI yuva denetimleri TCG ile geçti. İki bildirim hedefi de geçti. Kapı kodları yerleşim, senaryo, sabotaj, kayıt, kapsam, bütçe, Belge154 ve köprü için 0.
 - 13.54 · QMP güç, bellek baskısı ve 100 yeniden açılış geçti. Çökme sınamasında ısınma sonrası yedi sayaç sonda da aynı.
+- 14.07 · Görev geçmişi 6.100 tik, 61,06 konak saniyesi. Boş çerçeve sayısı 43.788 → 40.194 → 43.788. Saat farkını basamaklardan hesaplayınca profil 12 karede 891.576 piksel verdi.
+- 14.10 · Kısa dayanıklılık dört turda 103,278 sn, 2 blok ve 70.816 bayt. Yerleşim164, Sabotaj158, Senaryo167, kapı kaydı, kapsam, bütçe, Belge154 ve belge bağları geçti. ChatGPT köprüsü tekrar 322/322.
+- 14.11 · ARM açılışında doğrudan TCG ölçümü 49,33 ms ile 40 ms sınırını aştı. Dış TCG 49,53 ms, yerel KVM 39,36 ms. Eski yavaş yolu ayrıca ölçmek için yalnız build altında bir kopya hazırladım.
+- 14.16 · Donanım, uyku (S3 açık ve kapalı), USB, yeniden başlatma, EFI ayarı, ZIP yazma, ağ ayarı ve Ext2 izinleri geçti. Toplam 58/60. Dalga 56 artık T040 yerine tahsis reddi veriyor. Genel tahsis ile dizi büyütme ayrı iletiler üretiyor. Dönüş kodu 3 ve tam ileti karşılaştırması korunarak yeni koşum başladı.
