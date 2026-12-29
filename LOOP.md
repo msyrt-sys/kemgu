@@ -7463,3 +7463,27 @@
 - [ ] G622 [M] (birikme): dışarıdaki diziyi ya da yapıyı kullanıcı işlevine veren sayılı döngü kapalı sayılmaz (çağrılan saklayabilir); parametresini saklamayan işlev kanıtı gerekir.
 - [ ] G623 (birikme): D-1622, D-1624, D-1625 çekirdekte kapalı.
 - **30.12 · ARM64 KEMGU-OS içindeki derleyici** D-1620…D-1625 ile havuz sınırını 239 bayt aştı; `KAT_LLVM_HEAP` 0x54120000 (havuz 768 KiB). Her büyümede 64 KiB alınıyor; kalıcı çözüm G541.
+- **30.12 · D-1630 (derleyici, hız; `h0/kripto-hiz`):** döngü önü kapısı (D-1272, D-1581, D-1601, D-1604) programda `sabitsüre` görünce bütünüyle kapanıyordu. Kapı yalnız açık şeyleri sorar: başlık, boy, sayaç, sınır, indis (gizli indis CT002, gizli koşul CT001). Artık açık. `sabitsüre_olustur`/`ifşa` içeren döngü yine kopyalanmaz, bariyer sayısı kaynaktaki sayıdır. `kosul_dallan` (D-1602) gizli değerli programda kapalı kaldı: `ve`/`veya` dalsız olmalı. Örnek `cg_gizli_dongu`, `onu_gizli*`.
+- **30.12 · D-1631 (derleyici, hız):** dilde 128 bitlik çarpım yok. 32 bitlik yarımlarla yazılan üst yarı işlevi, gövdesi kalıbın düğüm düğüm aynısıysa konakta tek `mul i128` olur; bir düğüm farkında olağan yol. Çekirdekte kapalı (konuk çevirici i128 bilmez). `cg_ust64`: on yakın kalıp; "her gövdeyi tanı" bozması çıkış 13.
+- **30.12 · D-1632, D-1633 (derleyici, hız):** aralık kapısı sayacın literal katını da tanır (`d[8*i + j]`, en çok 4096). `dizi_ekle` kapısı tur sayısını literal adıma böler; `i = i - 4` dört kat yer sorup hep yavaş yola düşüyordu. `onu_kat*`, `onu_ekle_adim`; kat unutulunca iki örnek kırmızı.
+- **30.12 · D-1634 (kitaplık, hız):** `egri25519.kem`: 16x16 bit dizi yerine değer olarak taşınan 5x51 bit; toplama zincirleri; imzada 8 öbekli işaretli tarak (tablo tümüyle taranır), iki nokta tek ters alma; doğrulamada tek ikileme zinciri ve maskeyle seçilen kovalar, [L]A denetimi duruyor; L kipinde Barrett. D-1635: `sifre_cekirdek.kem`: ChaCha turları yerellerde, 1 KiB ve üstünde 16 blok yan yana (LLVM vektörleştirir), Poly1305 44/44/42 bit; SHA-512'de tur başına sarma kalktı. Genel ad, imza, sonuç ve hata aynı.
+  ARM64, cpu 19, 15 turun ortancası, ns (eski = eski kitaplık, yeni derleyici; düz C = `tests/kripto_hiz/duz.c`; sağlayıcı libsodium). Makine yüklüydü (yük 15), oranlar aynı koşumdan.
+
+  | iş | eski | yeni | düz C | sağlayıcı | düz C / yeni |
+  |---|---|---|---|---|---|
+  | Ed25519 imza 64 B | 1.410.096 | 19.583 | 16.641 | 26.336 | %85 |
+  | Ed25519 doğrulama 64 B | 2.242.716 | 49.289 | 41.409 | 37.210 | %84 |
+  | X25519 | 426.774 | 22.754 | 23.717 | 31.644 | %104 |
+  | ChaCha20 64 B | 390 | 141 | 78 | 82 | %56 |
+  | ChaCha20 1 KiB | 5.463 | 881 | 1.187 | 1.137 | %135 |
+  | ChaCha20 8 KiB | 43.387 | 6.270 | 9.410 | 9.043 | %150 |
+  | Poly1305 1 KiB | 2.955 | 500 | 446 | 541 | %89 |
+  | Poly1305 8 KiB | 22.884 | 3.620 | 3.533 | 4.272 | %98 |
+  | ChaCha20-Poly1305 1 KiB | 8.871 | 1.632 | 1.715 | 1.819 | %105 |
+  | ChaCha20-Poly1305 8 KiB | 65.079 | 9.938 | 12.799 | 13.177 | %129 |
+- **30.12 · D-1636 (kapı):** `tests/kripto_hiz/kapi.py`, `calistir_kripto_kosum` içinde: RFC 7748, 8032, 8439 vektörleri; S+L, düşük ve karışık mertebeli anahtar, sayaç taşması; düz C ile rastgele eşlik; sabit süre izi. İz: işlem, gizlisi farklı süreçlerde komut komut yürütülür; komut adresleri, bellek adres yazmaçları, `csel` bayrakları ve bölme işlenenleri aynı olmalı (dört kaçak örneği yakalanır). `kapi.py iz` aynı ölçümü x86_64 için eniyilenmiş IR'ın AArch64 çevirisinde de yapar. 110.000 rastgele örnekte eski, yeni ve düz C aynı.
+- [ ] G630 [S] (hız): 1 KiB altı ChaCha20 düz C'nin gerisinde (64 B: %56): iki 16 sözcüklük dizi ayrılıyor; kısa kalan için geniş yol yok.
+- [ ] G631 [S]: x86_64'te süre ölçülmedi ve arka ucun ürettiği makine kodu yürütülerek izlenmedi (konakta x86 kullanıcı öykünücüsü yok).
+- [ ] G632 [M]: sabit tamsayı dizisi literali öğe öğe `dizi_ekle` ile kurulur (768 sözcüklük taban tablosu her işlemde yeniden); durağan veri ve tek kopya yeterdi.
+- [ ] G633 [S]: `docs/drivers/codex198_lig.tsv` kripto satırları bu değişiklikten önceki ölçümdür; yeniden ölçülmedi.
+- [ ] G634 [S]: gizli yereller ve bölge belleği iş bitince silinmez (eskiden de öyleydi).
