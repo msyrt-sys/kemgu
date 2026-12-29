@@ -39,3 +39,10 @@ iki sol değer ve üç sağ yan. C165-005 iki kısa devrede de yalnız
 etiketli dosyada sıfıra bölme paniği. Seçim geçti, kısa matris
 44,54 sn, 2134 ölçüm, 52 açık kip kaydı. Beş kökün küçük örnekleri
 ayrıca tek tek denendi.
+
+## 5 · Belirsizlikler
+
+11.21 · `--gozlem` iki çalıştırmada bayt bayt aynı tabloyu verdi.
+424 eski ve 51 yeni sorulu satırda 340 kabul, 135 ret ve 680 çalışma
+gözlemi. Eski satırların 306'sı kabul, 118'i ret. Toplam 15 soru.
+Seçim geçti, kısa matris 42,69 sn, 2134 ölçüm.

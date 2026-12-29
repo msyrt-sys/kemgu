@@ -154,13 +154,26 @@ def genel(d, ad, a, b):
         govde = "değişken z: Dizi<T> = []; dizi_ekle(z, x); ver z[0];"
     elif i == "eşleş":
         govde = "eşleş x { n => { ver n; } }"
+    elif d.sinif == "belirsiz" and i not in {"aritmetik", "sırala"}:
+        # Bunlar tanım için sorudur. Kabulü ya da sonucu başarı sayma.
+        sonuc, govde = {
+            "ata": ("T", "x = y; ver x;"),
+            "kopya": ("T", "değişken eski = x; x = y; ver eski;"),
+            "alan_yaz": ("T", "x.orta = 73; ver x;"),
+            "büyüt": ("T", "dizi_ekle(x, 73); ver x;"),
+            "olarak": ("tam32", "ver x olarak tam32;"),
+            "ve": ("mantıksal", "ver x ve doğru;"),
+            "veya": ("mantıksal", "ver x veya yanlış;"),
+        }[i]
     else:
         ifade = {"oku": "x", "işlev": "özdeş(x)", "değerle": "geç(x)",
                  "başvuruyla": "aç(&x)", "yöntem": "x.yansıt()", "aritmetik": "x / y",
                  "eşit": "x == y", "farklı": "x != y", "sırala": "x < y"}[i]
         govde = f"ver {ifade};"
     yardim = f"işlev genel{ad}<T>(x: T, y: T) -> {sonuc} {{ {govde} }}"
-    islev = "bitçe" if kosul else "ölç"
+    if i == "olarak":
+        return yardim, f"değişken x: {tur} = {a}; değişken y: {tur} = {b}; ver genel{ad}(x, y) olarak tam64;"
+    islev = "bitçe" if sonuc == "mantıksal" else "ölç"
     return yardim, f"değişken x: {tur} = {a}; değişken y: {tur} = {b}; ver {islev}(genel{ad}(x, y));"
 
 
@@ -254,7 +267,7 @@ def birlestir(grup, satirlar, yaz):
     d = grup[0]
     ana = ["işlev main() -> tam32 {"]
     for n, k in enumerate(grup):
-        if (k.aile, k.tur) != (d.aile, d.tur) or (k.sinif == "belirsiz" and not k.aile):
+        if (k.aile, k.tur) != (d.aile, d.tur):
             raise ValueError(k.ad)
         satirlar.extend([f"// {k.ad}", yaz(k, f"dene{n}")])
         if k.sinif == "geçerli":

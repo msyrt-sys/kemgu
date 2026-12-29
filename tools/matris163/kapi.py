@@ -8,7 +8,7 @@ import time
 
 from ek import ek_havuz
 from model import VERI, matris
-from rapor import beklenti, rapor
+from rapor import beklenti, gozlem, rapor
 from uret import program
 
 
@@ -44,14 +44,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     secim = p.add_mutually_exclusive_group()
     secim.add_argument("--tam", action="store_true", help="tüm belirli birleşimleri ölç")
+    secim.add_argument("--gozlem", action="store_true", help="belirsizleri hüküm vermeden gözle")
     secim.add_argument("--kaynak", help="tek bir yer/tip/işlem için kaynak yazdır")
     a = p.parse_args()
     durumlar = matris()
+    if a.gozlem:
+        gozlem(durumlar)
+        return
     if a.kaynak:
         for d in [*durumlar, *ek_havuz(durumlar)]:
             if d.ad == a.kaynak:
-                if d.sinif == "belirsiz" and not d.aile:
-                    raise ValueError(d.neden)
                 print(program([d]), end="")
                 return
         raise ValueError("bilinmeyen birleşim")

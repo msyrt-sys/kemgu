@@ -110,6 +110,9 @@ def olumlu(grup, kipler=KIPLER):
                 yield from bol(sorun, (kip,))
                 continue
             for d, gelen in zip(grup, satirlar, strict=True):
+                if d.sinif == "belirsiz":
+                    yield d, kip, "gözlem", gelen
+                    continue
                 n = beklenen(d)
                 sinif = "doğru" if gelen == f"{n} {n}" else "yanlış değer"
                 yield d, kip, sinif, gelen
@@ -124,6 +127,8 @@ def olumsuz(d):
             kodlar = tani_kodlari(*cagir(dizin, "denetim", [DERLEYICI, "--check", "ana.kem"]))
         except Sorun as sorun:
             return d, "--check", sorun.sinif, sorun.bilgi
+        if d.sinif == "belirsiz":
+            return d, "--check", "ret" if kodlar else "kabul", ",".join(kodlar)
         if not kodlar:
             return d, "--check", "haksız kabul", "kabul"
         return d, "--check", "ret" if d.tani in kodlar else "farklı tanı", ",".join(kodlar)

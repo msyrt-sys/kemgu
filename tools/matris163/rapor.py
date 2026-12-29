@@ -2,10 +2,10 @@
 
 import csv
 import tempfile
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
-from kos import KIPLER, olc, secili
+from kos import KIPLER, olc, olumsuz, olumlu, secili
 from uret import beklenen
 
 
@@ -48,3 +48,30 @@ def rapor(durumlar, tam):
     print("Ek havuz", sum(d.ek for d in durumlar))
     print("Ölçüm", dict(Counter((k, s) for _, k, s, _ in sonuclar)))
     return sonuclar
+
+
+def gozlem(durumlar):
+    # Her kaynak tek başına denetlenir. Tanı çıkmadıysa iki kipte de sonucu kaydet.
+    klasor = Path(tempfile.mkdtemp(prefix="gozlem163-", dir="build"))
+    print("Gözlem", klasor, flush=True)
+    satirlar = []
+    gruplar = defaultdict(list)
+    for d in durumlar:
+        if d.sinif != "belirsiz":
+            continue
+        _, kip, sinif, veri = olumsuz(d)
+        satirlar.append((d.ad, d.neden, kip, sinif, veri))
+        if sinif == "kabul":
+            gruplar[d.aile, d.tip].append(d)
+    for grup in gruplar.values():
+        satirlar.extend((d.ad, d.neden, k, s, v) for d, k, s, v in olumlu(grup))
+    say = Counter(s for _, _, _, s, _ in satirlar)
+    yaz(klasor / "gozlem.tsv", "birleşim soru kip sınıf gelen", satirlar)
+    print("Hükümsüz gözlemler", dict(say))
+    denetimler = {(d.ad, "--check") for d in durumlar if d.sinif == "belirsiz"}
+    kabul = {(ad, kip) for ad, _, _, s, _ in satirlar if s == "kabul" for kip in KIPLER}
+    gelen = {(ad, kip) for ad, _, kip, _, _ in satirlar}
+    if gelen != denetimler | kabul or len(gelen) != len(satirlar):
+        raise ValueError("eksik veya yinelenen gözlem")
+    if not satirlar or set(say) - {"kabul", "ret", "gözlem", "IR", "çalışma hatası"}:
+        raise ValueError("eksik gözlem veya araç hatası")
