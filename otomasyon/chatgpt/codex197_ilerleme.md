@@ -66,3 +66,17 @@ f7aafd57a. Paylaşımlı koşumda tam, geniş ve dayanıklılık takımı yok.
    Ek sayaç tekrarında kabuk14 kendi içinde iki konuk başlatınca
    kısa süre 3 QEMU görüldü. Ek konuk durduruldu, kalanlar sıralandı.
    Seçici FAT değişikliğiyle 216 hedef seçti. Tam takım koşulmadı.
+
+6. 01.12–01.22. olc197.py ile ARM64 KVM ve Linux 9, x86_64 TCG
+   3 çift. PC PIT frekansı QMP ile okundu. Ayrı 9 çift 193 öncesine
+   göre süreç başına 480028 → 132874 ns, %72,3 azalma. 193 tabanına
+   göre ARM 348682 → 142104 ns. Yazma sonrası 4 KiB okuma ARM
+   229736 → 2124, x86 1867849 → 33150 ns. İlk küçük okuma iki
+   mimaride uzadı. 17 satırın bütün sayısal hücreleri ölçüm çıktıları
+   ile karşılaştırıldı. Dosya ve saat ayrıntıları bulgular belgesinde.
+   Kök veya belgeler altında yeni okur belgesi yok, belge envanteri
+   193 gibi yalnız başlık içeriyor. Görev metninde ek havuz listesi yok.
+
+   01.18 tarif, kapsam, bütçe (58 sınama, 1 atlama), kayıt ve 178
+   geçti. İlk lint beklenen yüzey haritası farkında durdu. Envanter
+   ön denetimi de yalnız tablo farkı bildirdi. kabuk14 10 tur geçti.

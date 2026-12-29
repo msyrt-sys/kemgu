@@ -28,6 +28,8 @@ def isaretle(s):
     ekle('ael_ac', 'eşleş', 'iz197_sifirla();')
     ad = 'afd_elf' if 'işlev afd_elf(' in s else 'kv_tum_izinle'
     ekle(ad, 'eğer g.dizin_mi', 'güvensiz { iz197_1=kgic_sayac(); }')
+    if 'cikti=bayt_sifir(boy olarak tam32)' in s[s.index('işlev '+ad+'('):].split('\n}',1)[0]:
+        ekle(ad, 'cikti=bayt_sifir(boy olarak tam32)', 'güvensiz { iz197_1=kgic_sayac(); }')
     ekle('ael_ac', 'eşleş elf64_coz', 'güvensiz { iz197_2=kgic_sayac(); }')
     ekle('ael_yukle', 'eğer pa==0', 'değişken zaman197: tam64=kgic_sayac();')
     ekle('ael_yukle', 'eğer s.bayraklar==5', 'güvensiz { iz197_3=iz197_3+kgic_sayac()-zaman197; }')
