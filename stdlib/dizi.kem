@@ -458,13 +458,15 @@ genel işlev aralik_adim(bas: tam32, son: tam32, adim: tam32) -> Dizi<tam32> {
     }
     değişken sonuc: Dizi<tam32> = dizi_olustur(boy);
     eğer adim <= 0 { ver sonuc; }
-    // Sayı önceden biliniyorsa son eklemeden sonraki olası sarma gözlenmez.
+    // Son öğeden sonra adımı ekleme. Böylece bütün ara değerler
+    // bas..son aralığında kalır ve tam32 toplamı taşmaz.
     eğer boy > 0 {
-        değişken kalan = boy;
+        değişken kalan = boy - 1;
         değişken x = bas;
+        dizi_ekle(sonuc, x);
         iken kalan > 0 {
-            dizi_ekle(sonuc, x);
             x = x + adim;
+            dizi_ekle(sonuc, x);
             kalan = kalan - 1;
         }
         ver sonuc;
