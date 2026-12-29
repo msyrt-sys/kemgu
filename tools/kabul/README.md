@@ -67,24 +67,27 @@ satırlar karşılanmalıdır. Tabloyu ve sabotajları denetlemek için
 
 ## Dış kanıtlar
 
-[dis.tsv](dis.tsv) makine kayıtlarının aktarım yeridir. Başlığı koru.
-Sütunlar ölçüt, ISO tarihi, 40 haneli commit, kanal, kaynak ve sonuç
-(`geçti` veya `kaldı`). Ölçüt içinde tarih sırasını koru. Kaynaklar
-ağdan sorgulanmaz. Aynı commit ve kanal çifti tekil olmalıdır.
+[Üç kayıt komutu](../../belgeler/Kabul_Kaydi.md) çevrimdışı çalışır.
+Sorumlu kişi ham dosyaları saklar. Araç dosyanın özgün baytlarından
+SHA-256 üretir. Karma arşivdeki dosyayı bulmaya ve karşılaştırmaya yarar.
+Kaynağın gerçekliğini ve ağdaki son durumu operatör doğrular.
 
-| Madde | Kanal | Kaynak ve kontrol |
+| Madde | Üreten ve zorunlu kanıt | Hangi durumda yeniden ölçülür |
 |---|---|---|
-| H1.11 | etiket | Yayın kaydındaki c-kahin-son adı ve hedef commit, yerel etiket ve arşiv tabanıyla eşleşir. |
-| H1.14 | windows-tohum, linux-tohum | En son commit için iki ayrı sayısal koşu/iş kimliği gerekir. |
-| H1.6 | G6-tam | Takımın commit’iyle eşleşen tam fiziksel kabul günlüğünün dosya:satır konumu. |
-| H5.11 | main-otomatik-G6 | D-984 onay birleşmesi c7003b90 sonrasından yerel origin/main ucuna kadar ilk ebeveyn üzerindeki her birleşmenin otomatik G6 sonucuna ait ayrı dosya:satır konumu, eskiden yeniye. |
+| H1.6 | Entegrasyon sorumlusu G6-tam özetini ve aynı commit için bütün kapıları içeren `--takim` günlüğünü saklar. | Derleyici, çalışma zamanı, sürücü, testler, G6 araçları veya yapım tarifi değişince. |
+| H1.11 | Yayın sorumlusu yayımlanan kopyadan `git show-ref --tags` alır. c-kahin-son nesnesi yereldekiyle aynı olmalı ve son C commit’ine açılmalı. | Etiket silinince, taşınınca veya C arşiv tabanı değişince. |
+| H1.14 | CI sorumlusu KEMGU CI koşusunu ve aynı koşunun Windows ile Linux işlerini kaydeder. | İş akışı, tohum, derleyici, çalışma zamanı veya Makefile değişince. |
+| H5.11 | Otomatik G6 koşucusu her main birleşmesinin imajı ve KABUK_HAZIR satırı için ayrı günlük sağlar. | Yeni birleşme veya G6 aracı değişikliği. |
+| H8.3 | Donanım sorumlusu kılavuzu izleyerek aynı imajı PXE ve USB ile açar, iki seri günlüğü saklar. | G6 veya kurulum kılavuzu ya da G6 araçları değişince. |
 
-H8.3 için [fiziksel.tsv](fiziksel.tsv) içinde kaynak alanı dosya:satır,
-ölçüm alanı `PXE=KABUK_HAZIR USB=KABUK_HAZIR` olmalıdır. İki yöntemi
-aynı imajla, aynı kılavuzu izleyerek doğrulayan operatör aktarır.
-Dış belgelerin içeriği operatörün sorumluluğundadır. Eksik kayıt
-ölçülmüyor, geçersiz biçim okuma hatası, eksik çift veya başarısız
-sonuç açık kalır. Yerel geçmiş yayın sunucusunun güncelliğini doğrulamaz.
+[dis.tsv](dis.tsv) sütunları sırasıyla ölçüt, ISO gün, tam commit,
+kanal, kaynak, sonuç (`geçti` veya `kaldı`), tekil koşu kimliği ve
+günlük karmasıdır. CI kaynağı koşu/iş, kimliği koşu-iş, karma iki işi
+içeren JSON dosyasınındır. G6 kaynağı dosya ve satır numarasıdır.
+Kılavuz [fiziksel.tsv](fiziksel.tsv) düzenini korur. Kaynağı
+`koşu@karma:satır`, ölçümü `PXE=KABUK_HAZIR USB=KABUK_HAZIR` olur.
+Karma PXE ve USB dosyalarının SHA-256 özetlerinin bu sırayla
+birleştirilmiş 64 baytının SHA-256 değeridir. Satır PXE kabuğunu gösterir.
 
 ## Birden fazla kaynağa dayanan ölçütler
 

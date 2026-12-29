@@ -23,6 +23,7 @@ sys.path.insert(0, str(KOK / "test/olcum"))
 import c_son
 import dil_kaniti
 import dis_kayit as dis
+import kayit as defter
 
 DIZIN = KOK / "tools/kabul"
 BELGE = KOK / "belgeler/KEMGU_1.0_Hedefi.md"
@@ -60,8 +61,12 @@ def olcutler(yol):
 
 
 def fiziksel(yol, liste):
+    return fiziksel_izler(tablo(yol, defter.FIZIKSEL), liste)
+
+
+def fiziksel_izler(satirlar, liste):
     kayit = {}
-    for s in tablo(yol, "id tarih commit sonuc kaynak olcum"):
+    for s in satirlar:
         ad = s["id"]
         if (ad not in liste or liste[ad]["tur"] != "fiziksel"
                 or s["sonuc"] not in ("iz", "geçti", "kaldı")
@@ -208,8 +213,11 @@ def rapor(dosya=None, kayitli=False):
     liste = olcutler(DIZIN / "olcut.tsv")
     gerekli = set()
     tarifler = kapilar(tumu=gerekli)
-    izler = fiziksel(DIZIN / "fiziksel.tsv", liste)
-    izler.update(dis.kayitlar(tablo(DIZIN / "dis.tsv", "id tarih commit kanal kaynak sonuc")))
+    fizik = list(tablo(DIZIN / "fiziksel.tsv", defter.FIZIKSEL))
+    diger = list(tablo(DIZIN / "dis.tsv", defter.DIS))
+    defter.denetle(diger, fizik)
+    izler = fiziksel_izler(fizik, liste)
+    izler.update(dis.kayitlar(diger))
     if dosya is None:
         yerel = KOK / "build/zaman.tsv"
         dosya = yerel if not kayitli and yerel.is_file() else DIZIN / "takim.txt"
