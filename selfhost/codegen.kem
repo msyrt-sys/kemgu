@@ -43521,8 +43521,7 @@ işlev ls_degistir(j: &değişken LsJ, prm: tam32, eski: metin) -> metin {
 
 // ---- Döngü ----
 // Bir ileti gövdesi (başında "+"); akış bittiyse "-".
-işlev ls_oku() -> metin {
-    değişken h = dosya_ac("-", "okuma");
+işlev ls_oku(h: DosyaTutamacı) -> metin {
     değişken uz: tam32 = 0 - 1;
     değişken baslik: mantıksal = doğru;
     iken baslik {
@@ -43746,7 +43745,9 @@ işlev lsp_calistir() -> tam32 {
     değişken ic: Dizi<metin> = [];
     değişken iz: LsIz = LsIz { yol: [], bag: [] };
     iken doğru {   // tahliye döngüsü: turlar arasında yalnız ev/du/ur/ic/iz yaşar
-        değişken g: metin = ls_oku();
+        değişken h = dosya_ac("-", "okuma");
+        değişken g: metin = ls_oku(h);
+        dosya_kapat(h);   // EOF dahil her turda yuvayı bırak, standart akış açık kalır.
         eğer metin_baslar(g, "+") == yanlış { ver 0; }
         değişken r: tam32 = ls_isle(g, ev, du, ur, ic, iz);
         eğer r == 1 { ver 0; }

@@ -12,3 +12,6 @@ ve dayanıklılık takımları ile QEMU çalıştırılmadı. Seçici `python3 t
   deneyi 22.000. okumada 22.000 açış, 0 kapatış ve 22 yuva bloğu gösterdi.
 - [x] 2 · 15.23 · Yedi veri grubunun ömrü ve eski bırakılma noktaları bulgularda.
   1.000 ile 22.000. okumada bölge bakiyesi aynı (3). Yuva artışı ise 21 blok.
+- [x] 3 · 15.24 · Girdiyi açma ve kapatma artık aynı turda. Tohum IR üretti.
+  Sayaçlı ikili 2.000 ısınma + 100.000 değişiklikte 0,00 B/adım, ilk ve son
+  RSS 5.517.312 bayt. 102.000. açılışta önceki 101.999 okuma kapalı, tek blok.
