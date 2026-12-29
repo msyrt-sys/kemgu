@@ -1,5 +1,7 @@
 """Dalga 191. Depo kökünden, izlenen dosyalara yazmadan çalışır."""
+import argparse
 import os
+import platform
 from pathlib import Path
 import subprocess as sp
 import tempfile
@@ -107,10 +109,27 @@ işlev main() -> tam32 {{
     print("Şerit ve kaydırma sınırlarında 8 panik doğrulandı.")
 
 
+def tarama(td, olc):
+    kod = "".join(islemler.kaydir(i) for i in (1, 2, 4, 8))
+    ir = derle(td, "hiz", kod + islemler.maske(16) + oku("tarama.kem.in"))
+    simd = ["-mssse3"] if platform.machine().lower() in ("x86_64", "amd64") else []
+    for kip in (("-O2",) if olc else ("-O0", "-O2")):
+        exe = td / ("hiz" + kip + ".exe")
+        clang(kip, *simd, "-Wall", "-Wextra", "-Wpedantic", "-Werror", ir,
+              KOK / "hiz.c", "build/kdl_runtime.o", "-o", exe)
+        sp.run([exe, *(["olc"] if olc else [])], check=True, timeout=20)
+
+
 if __name__ == "__main__":
+    secenek = argparse.ArgumentParser(description=__doc__)
+    secenek.add_argument("--olc", action="store_true", help="Yalnız dört taramayı süreleriyle çalıştır")
+    args = secenek.parse_args()
     with tempfile.TemporaryDirectory(dir="build", prefix="vektor191-") as dizin:
-        tip.sina(Path(dizin), DERLEYICI)
-        panik_sina(Path(dizin))
-        ornek(Path(dizin))
-        makine_sina(Path(dizin))
-        matris_sina(Path(dizin))
+        td = Path(dizin)
+        if not args.olc:
+            tip.sina(td, DERLEYICI)
+            panik_sina(td)
+            ornek(td)
+            makine_sina(td)
+            matris_sina(td)
+        tarama(td, args.olc)

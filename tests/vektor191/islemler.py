@@ -82,3 +82,12 @@ def temel():
             donustur("kesir191", "kesirli32", "tam32", 4) +
             yarilar("dtam8", 16) + karistir("vektor_karistir", "dtam8", 16, range(15, -1, -1))
             + tablo() + maske(16))
+
+
+def kaydir(adim):
+    """Süzmede sağdan boşalan şeritler okunmaz. Kaynakların tümü sabittir."""
+    v = vek("dtam8", 16)
+    satir = [f"işlev kaydir{adim}(a: {v}) -> {v} {{", "    değişken r = a;"]
+    for j in range(16-adim):
+        satir.append(f"    r = vektor_eleman_yerlestir(r, {j}, vektor_eleman(a, {j+adim}));")
+    return "\n".join([*satir, "    ver r;", "}\n"])

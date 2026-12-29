@@ -33,3 +33,10 @@ Tam, geniş ve dayanıklılık takımları kapsam dışı.
    iki kipte beklenen sekiz paniği verdi. Geçersiz dört sabit seçim
    üreteçte reddedildi. Yeni yerleşikler için derleyici içi tanı
    sabotajı uygulanamadı. Seçim dokuz kapı.
+
+5. **23.15 · Tarama.** Beş desen × 513 uzunluk × dört iş, 65.536 süzme
+   maskesi ve UTF-8 örneği iki kipte geçti. A, devam baytı, ters eğik çizgi
+   ve dört şeritlik kaydırma bozmalarının dördü çıkış 1 verdi. Sonuncuda
+   uzunluk aynı kaldı, bayt karşılaştırması yakaladı. CPU 0 medyanında
+   SIMD C'ye göre bayt %86,3, UTF-8 %107,2, JSON %96,8, süzme %34,5.
+   Süzme hedefin altında. Seçim dokuz kapı.
