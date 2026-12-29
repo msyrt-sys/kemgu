@@ -10,3 +10,6 @@ Her adımda seçiciyi önce çalıştırmadan sorguladım. Tam takımı seçtiğ
    açılmasını engelledim. Her tur dönüş ve üç tampon karşılaştırması geçti.
    Taban 64 / 8192 / 1048576 öğede sırasıyla 33 / 48 / 49 eşik geçişi.
    Seçici yeni dizin nedeniyle `test_tumu` seçti.
+2. Taban IR ve geçici kapı deneyi. `opt -passes=verify` geçti.
+   Deneyde 140/153 eşik, adım 2 toplamı iki hedefte vektörleşti.
+   Seçim yine `test_tumu`.
