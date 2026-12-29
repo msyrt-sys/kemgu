@@ -24,7 +24,7 @@ Kullanılabilir uygulamalar imaja bağlıdır.
 | Super+D | Etkin masaüstündeki pencereleri küçültür. Görev çubuğundan veya Alt+Tab ile geri açabilirsiniz. | Tuş |
 | Super+L | Masaüstünü kilitler. Aynı hesabın parolasıyla açık pencerelere dönülür. | Tuş |
 | Ctrl+Alt+L | Super+L gibi masaüstünü kilitler. İki tuş birleşimi de oturum parolası gerektirir. | Tuş |
-| Ctrl+Alt+Boşluk | Masaüstünde Türkçe Q, US ve Türkçe F arasında geçer. | Tuş |
+| Ctrl+Alt+Boşluk | Masaüstünde Türkçe Q, US ve Türkçe F arasında geçer. Ayarlar’da Ağ sekmesi açıkken de yalnız klavye düzeni değişir. | Tuş |
 | Ctrl+Boşluk | x86 klavye sürücüsünde US ve Türkçe Q arasında geçer. Masaüstü ayarını kaydetmez. | Tuş |
 | Alt+F2 | Uygulama kısayollarını düzenler. | Tuş |
 | Alt+F3 | Bildirim geçmişini açar. | Tuş |
@@ -40,13 +40,13 @@ Kullanılabilir uygulamalar imaja bağlıdır.
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | İşlem |
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | İşlem |
 | Dosyalar'da F4 | Klasör adı ister. F5 ve F6 için hedef adı veya tam yolu girin. | Tuş |
-| Dosyalar'da Ctrl+V | Son ekran görüntüsünü yapıştırır. Normal dosya kopyalamak için F5 kullanın. | Tuş |
+| Dosyalar'da Ctrl+V | Panodaki dosyayı ya da ekran görüntüsünü yapıştırır. Dosyayı başka bir adla kopyalamak için F5 kullanın. | Tuş |
 | Dosyalar'da ve Düzenle'de Ctrl+Shift+O | Son dosyaları gösterir. | Tuş |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | İşlem |
 | Düzenleyici'de F5 | Kayıtlı .kem dosyasını kemgu.elf ve ir.elf ile derleyip çalıştırır. Altta ilk altı çıktı satırını, çıkış kodunu, ayrılan belleği ve süreyi gösterir. Shift+F5 masaüstüne F5 ELF kısayolu ekler. Kaynakta hata varsa imleç ilk tanıya gider. --ornekler ile kurulan kesir.kem, lambda.kem, ulke.kem, yazi.kem ve zaman.kem dosyalarını açabilirsiniz. | İşlem |
 | Düzenleyici'de F7 | Kayıtlı `.kem` dosyasını `kemgu.elf --check` ile denetler. İlk altı tanıdan birine tıklayarak satır ve sütuna gidin. | İşlem |
 | Düzenleyici'de Shift+F7 | Kayıtlı `.kem` için LLVM IR metnini satır sayısı ve işlev adlarıyla açar. | Tuş |
-| Düzenleyici'de Ctrl+Shift+N | Yeni KEMGU dosyası şablonunu açar. | Tuş |
+| Düzenleyici'de Ctrl+Shift+N | Yeni KEMGU dosyası şablonunu açar. Şablon açarken veya dosya bırakırken satır numarası ve harf duyarlılığı tercihleri korunur. | Tuş |
 | Dosyalar'da ZIP veya TAR üzerinde Enter | Arşiv yöneticisini açar. Oklarla bir üye seçip Enter ile arşivin yanına çıkarın. | İşlem |
 | Dosyalar'da F11 | Seçili dosyayı ZIP'e yazar ve arşiv yöneticisinde açar. | İşlem |
 | Dosyalar'da Ctrl+F | Açık dizinde dosya aramasını başlatır. F2 ile ad ve içerik arasında geçiş yapılır. | Tuş |
@@ -54,7 +54,7 @@ Kullanılabilir uygulamalar imaja bağlıdır.
 | Düzenle'de Ctrl+Shift+S | Yeni bir adla kaydeder. Var olan bir dosyayı seçerseniz özgün belgeye dönersiniz. | Tuş |
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | Tuş |
 | Super+V | Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. Esc panoyu değiştirmeden kapatır. | Tuş |
-| Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | İşlem |
+| Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar. Kaydedilmemiş değişiklik varsa önce kaydetmeni ister. Dosya açılamazsa önceki belge korunur. | İşlem |
 | İlk açılış | F2 önceki adıma döner. Enter ilerler. Esc kurulumu kapatır. F3 yüksek karşıtlığı, F4 büyük yazıyı açıp kapatır. | İşlem |
 | Ayarlar'da Ekran | Sol ve Sağ aday kipi seçer. Enter önizler. 15 saniyede Enter onaylar, Esc geri alır. | İşlem |
 | Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | İşlem |
@@ -93,4 +93,4 @@ Kullanılabilir uygulamalar imaja bağlıdır.
 | Okuyucu'da Ctrl+T, Ctrl+Tab, Ctrl+W | Sekme açar, değiştirir veya kapatır. | Tuş |
 | Okuyucu'da Ctrl+K, Ctrl+Enter, Ctrl+C | Bağlantı adresini kopyalar, bağlantıyı geçmişe ekleyerek açar veya seçimi kopyalar. | Tuş |
 | Okuyucu'da Ctrl+=, Ctrl+-, Ctrl+0, Ctrl+R | Büyütür, küçültür, ölçeği sıfırlar veya okuma kipini değiştirir. | Tuş |
-| Esc | Giriş alanı veya panel açık değilken oturumdan kabuğa döner. Kapat da oturumdan çıkar. Bilgisayar çalışmayı sürdürür. | İşlem |
+| Esc | Giriş alanı veya panel açık değilken oturumdan kabuğa döner. Menüde Masaüstünden çık veya Terminal’de `masaustu kapat` da aynı işlemi yapar. Kaydedilmemiş belge varsa H ile düzenlemeye dönün. E yalnız o belgeyi kapatır. Çıkmak için işlemi tekrarlayın. Bilgisayar çalışmayı sürdürür. | İşlem |

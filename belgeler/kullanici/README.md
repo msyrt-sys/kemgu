@@ -274,3 +274,5 @@ Terminalde çalışan program beş saniye boyunca bekleyen girdiyi alamazsa baş
 - Kabuğa dönmek için **Alt+F1** ile uygulama menüsünü açıp **Masaüstünden çık** öğesini seç.
 - Güç simgesine tıkla veya **Alt+Shift+F1** tuşlarına bas. **Bilgisayarı kapat** öğesini seç. Kaydedilmemiş bir belgen varsa **H** ile geri dönüp kaydet. **E** ile onayladığında açık işler sonlanabilir.
 - Güç düğmesi istenirse düğmeye kısaca basıp ekrandaki onayı izle. Kapatma desteklenmiyorsa masaüstünden çık. Yönetici kabuğunda `kapat` komutunu kullan.
+
+Yeniden başlatma ve uyku öncesinde de kaydedilmemiş belge için onay istenir. **H** ile geri dönüp kaydet veya **E** ile o belgeyi kaydetmeden kapat. Ardından güç işlemini yeniden seç. Oturum kaydı pencere düzenini ve terminalin çalışma klasörünü saklar. Belge metnini saklamak için **Kaydet** düğmesini kullan.
