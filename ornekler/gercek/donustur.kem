@@ -1,0 +1,107 @@
+// İki sütunlu yalın CSV satırını JSON nesnesine çevirir, metin alanını kaçışlar.
+// Girdi → ad,tamsayı (CSV alıntı kipi yok)
+// Örnek → Ali,27 → {"ad":"Ali","puan":27}
+kullan girdi::*;
+
+işlev alıntı(s: metin) -> sonuç<metin, metin> {
+    değişken tırnak = kod_metin(34);
+    değişken ters = kod_metin(92);
+    değişken çıktı = tırnak;
+    değişken i = 0;
+    değişken baş = 0;
+    // Bayt kesitlerini yalnız ASCII özel karakterlerinde ayır.
+    iken i < metin_uzunluk(s) {
+        değişken b = (metin_bayt(s, i) olarak tam32) & 255;
+        eğer b < 32 {
+            ver hata("denetim");
+        }
+        eğer b == 34 veya b == 92 {
+            değişken kesit = metin_kes(s, baş, i - baş);
+            çıktı = ekle(çıktı, kesit);
+            çıktı = ekle(çıktı, ters);
+            baş = i;
+        }
+        i = i + 1;
+    }
+    çıktı = ekle(çıktı, metin_kes(s, baş, i - baş));
+    ver tamam(ekle(çıktı, tırnak));
+}
+
+işlev nesne(ad: metin, puan: tam32) -> metin {
+    değişken t = kod_metin(34);
+    değişken sol = ekle(ekle(t, "ad"), t);
+    değişken sağ = ekle(ekle(t, "puan"), t);
+    değişken ilk = ekle(sol, ekle(":", ad));
+    değişken son = ekle(sağ, ekle(":", yazı(puan)));
+    değişken gövde = ekle(ilk, ekle(",", son));
+    ver ekle("{", ekle(gövde, "}"));
+}
+
+işlev hesapla(s: metin) -> sonuç<metin, metin> {
+    değişken alanlar = böl(s, 44);
+    eğer dizi_boyut(alanlar) != 2 {
+        ver hata("sütun");
+    }
+    eğer alanlar[0] == "" {
+        ver hata("ad");
+    }
+    eşleş alıntı(alanlar[0]) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(ad) => {
+            eşleş sayı(alanlar[1], -100, 100) {
+                hiç => {
+                    ver hata("puan");
+                }
+                değer(x) => {
+                    ver tamam(nesne(ad, x));
+                }
+            }
+        }
+    }
+}
+
+// Satır tabanlı çıktı için gömülü satır sonlarını reddet.
+işlev satır_oku(s: metin) -> sonuç<metin, metin> {
+    eğer metin_icerir(s, kod_metin(10)) {
+        ver hata("satır sonu");
+    }
+    eğer metin_icerir(s, kod_metin(13)) {
+        ver hata("satır başı");
+    }
+    ver hesapla(s);
+}
+
+işlev yardım() {
+    yazdir_metin("İki sütunlu yalın CSV satırını JSON nesnesine çevirir, metin alanını kaçışlar.");
+    yazdir_metin("Girdi → ad,tamsayı (CSV alıntı kipi yok)");
+    yazdir_metin("Örnek → donustur 'Ali,27'");
+    yazdir_metin("Çıktı → tek satır");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş satır_oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

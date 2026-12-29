@@ -1,0 +1,103 @@
+// Onluk büyük sayıları sağdan sola elde taşıyarak toplar.
+// Girdi → virgülle ayrılmış iki doğal sayı
+// Örnek → 99999999999999999999,2 → 100000000000000000001
+kullan girdi::*;
+
+işlev basamak(s: metin, i: tam32) -> tam32 {
+    // Küçük sayının başındaki eksik haneleri sıfır say.
+    eğer i < 0 {
+        ver 0;
+    }
+    değişken b = metin_bayt(s, i) olarak tam32;
+    eğer b < 48 veya b > 57 {
+        ver -1;
+    }
+    ver b - 48;
+}
+
+işlev kısalt(s: metin) -> metin {
+    değişken i = 0;
+    değişken n = metin_uzunluk(s);
+    iken i + 1 < n ve basamak(s, i) == 0 {
+        i = i + 1;
+    }
+    ver metin_kes(s, i, n - i);
+}
+
+işlev topla(a: metin, b: metin) -> sonuç<metin, metin> {
+    değişken i = metin_uzunluk(a) - 1;
+    değişken j = metin_uzunluk(b) - 1;
+    değişken elde = 0;
+    değişken çıktı = "";
+    iken i >= 0 veya j >= 0 {
+        değişken x = basamak(a, i);
+        değişken y = basamak(b, j);
+        eğer x < 0 veya y < 0 {
+            ver hata("rakam");
+        }
+        değişken toplam = x + y + elde;
+        çıktı = ekle(yazı(toplam % 10), çıktı);
+        elde = toplam / 10;
+        i = i - 1;
+        j = j - 1;
+    }
+    eğer elde != 0 {
+        çıktı = ekle("1", çıktı);
+    }
+    ver tamam(kısalt(çıktı));
+}
+
+işlev hesapla(s: metin) -> sonuç<metin, metin> {
+    değişken d = böl(s, 44);
+    eğer dizi_boyut(d) != 2 {
+        ver hata("adet");
+    }
+    eğer d[0] == "" veya d[1] == "" {
+        ver hata("eksik");
+    }
+    ver topla(d[0], d[1]);
+}
+
+// Satır tabanlı çıktı için gömülü satır sonlarını reddet.
+işlev satır_oku(s: metin) -> sonuç<metin, metin> {
+    eğer metin_icerir(s, kod_metin(10)) {
+        ver hata("satır sonu");
+    }
+    eğer metin_icerir(s, kod_metin(13)) {
+        ver hata("satır başı");
+    }
+    ver hesapla(s);
+}
+
+işlev yardım() {
+    yazdir_metin("Onluk büyük sayıları sağdan sola elde taşıyarak toplar.");
+    yazdir_metin("Girdi → virgülle ayrılmış iki doğal sayı");
+    yazdir_metin("Örnek → buyuk '99999999999999999999,2'");
+    yazdir_metin("Çıktı → tek satır");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş satır_oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

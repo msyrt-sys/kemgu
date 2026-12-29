@@ -1,0 +1,108 @@
+// UTF-8 kod noktalarını sayar ve sözcükleri bölmeden satıra dizer.
+// Girdi → genişlik ve sözcükler (satır ayracı /)
+// Örnek → 7 bir iki üç dört → bir iki/üç dört
+kullan girdi::*;
+
+işlev harfler(s: metin) -> tam32 {
+    // UTF-8 devam baytları 10 ile başlar.
+    değişken i = 0;
+    değişken n = 0;
+    iken i < metin_uzunluk(s) {
+        değişken b = (metin_bayt(s, i) olarak tam32) & 255;
+        eğer (b & 192) != 128 {
+            n = n + 1;
+        }
+        i = i + 1;
+    }
+    ver n;
+}
+
+işlev sar(d: Dizi<metin>, genişlik: tam32) -> sonuç<metin, metin> {
+    değişken çıktı = "";
+    değişken satır = "";
+    değişken boy = 0;
+    değişken i = 1;
+    iken i < dizi_boyut(d) {
+        değişken söz = d[i];
+        değişken n = harfler(söz);
+        eğer n > genişlik {
+            ver hata("sözcük");
+        }
+        eğer n > 0 {
+            eğer boy > 0 ve boy + 1 + n > genişlik {
+                çıktı = ekle(çıktı, ekle(satır, "/"));
+                satır = "";
+                boy = 0;
+            }
+            eğer boy > 0 {
+                boy = boy + 1;
+            }
+            satır = kat(satır, söz);
+            boy = boy + n;
+        }
+        i = i + 1;
+    }
+    eğer boy == 0 {
+        ver hata("metin");
+    }
+    ver tamam(ekle(çıktı, satır));
+}
+
+işlev hesapla(s: metin) -> sonuç<metin, metin> {
+    değişken d = böl(s, 32);
+    eğer dizi_boyut(d) < 2 {
+        ver hata("alan");
+    }
+    eşleş sayı(d[0], 1, 200) {
+        hiç => {
+            ver hata("genişlik");
+        }
+        değer(n) => {
+            ver sar(d, n);
+        }
+    }
+}
+
+// Satır tabanlı çıktı için gömülü satır sonlarını reddet.
+işlev satır_oku(s: metin) -> sonuç<metin, metin> {
+    eğer metin_icerir(s, kod_metin(10)) {
+        ver hata("satır sonu");
+    }
+    eğer metin_icerir(s, kod_metin(13)) {
+        ver hata("satır başı");
+    }
+    ver hesapla(s);
+}
+
+işlev yardım() {
+    yazdir_metin("UTF-8 kod noktalarını sayar ve sözcükleri bölmeden satıra dizer.");
+    yazdir_metin("Girdi → genişlik ve sözcükler (satır ayracı /)");
+    yazdir_metin("Örnek → sarma '7 bir iki üç dört'");
+    yazdir_metin("Çıktı → tek satır");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş satır_oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}
