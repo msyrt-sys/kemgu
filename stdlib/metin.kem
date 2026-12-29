@@ -548,6 +548,17 @@ genel işlev sadece_harf_mi(s: metin) -> mantıksal {
     değişken L: tam32 = metin_uzunluk(s);
     eğer L == 0 { ver yanlış; }
     değişken i: tam32 = 0;
+    eğer L >= 64 {
+        değişken d = metin_baytlari(s);
+        değişken bit: vektör<tam8, 16> = vektor_doldur(32);
+        değişken ascii = doğru;
+        iken ascii ve i <= L - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            değişken katla = v | bit;
+            eğer vektor_min(katla) < 97 veya vektor_max(katla) > 122 { ascii = yanlış; }
+            değilse { i = i + 16; }
+        }
+    }
     iken i < L {
         değişken u: tam32 = metin_bayt(s, i) olarak tam32;
         eğer u < 0 { u = u + 256; }
