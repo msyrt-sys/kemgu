@@ -29,3 +29,10 @@ Köprü kart ve 322 testi geçti (72,55 sn).
 - 01.49 Bileştirme. Kopyanın ardından 4 290 → 1 932 ns, ilk taban 7 194 ns.
   İki açılışta PC 25 273 komut/iş, ARM TCG 1 678 917 komut/pencere.
   Rengi 32 yerine 31 bit kaydıran bozma 52 verdi. Bekçiler dahil 256 durum geçti.
+- 01.52 Çift ve boru. Tek BSP'de iki seçim taramasını atlama deneyi
+  TCG'de 494 159 → 483 919 ve 642 654 → 610 398 komut verdi.
+  Dokuz dönüşümlü KVM çiftinde süreler 8 842 → 8 851 ve 14 160 → 14 176 ns.
+  Kazanmayan zamanlayıcı değişikliği kaldırıldı. Yedi ayrı ölçümde
+  128 ve 192 seri yoklama toplam sürenin %71 ve %66'sını aldı.
+  Yoklama davranışı korunursa iki kat bu çağrılarda erişilemez.
+  Soket uygulamasına dokunulmadı.

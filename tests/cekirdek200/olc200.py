@@ -77,7 +77,7 @@ def cozum(ham):
     return veri
 
 
-def arm_olc(w, elf, cpu, imaj, tcg=False):
+def arm_olc(w, elf, cpu, imaj, tcg=False, gozlem=None):
     ek = eklenti(w.parent) if tcg else []
     with kabuk_ac(w, imaj, dosyalar={'bin': elf}, ek=('-no-reboot', *ek)) as (c, q, ms):
         tek, = q.call('query-cpus-fast')
@@ -88,6 +88,8 @@ def arm_olc(w, elf, cpu, imaj, tcg=False):
         assert c.komut('sonuc') == b'0\n', (ham, c.seri.read_bytes()[-400:])
         v = cozum(ham)
         hz = v.pop('hz')
+        if gozlem:
+            gozlem(q, hz)
         if tcg:
             return v, sayim(w.parent, v), None
         return v, {k: v[k]*1e9/hz for k in IS}, ms*1e6
