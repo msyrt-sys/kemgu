@@ -1,9 +1,31 @@
 // KEMGU çağrılarına runtime/kdl_dizi.inc yerleşiminde, sabit boylu diziler verilir.
-#include <math.h>
 #include <stdint.h>
+#ifdef QEMU191
+#include <stddef.h>
+#define NAN __builtin_nan("")
+#define INFINITY __builtin_inf()
+#define isnan __builtin_isnan
+static int hatali;
+// Konukta libc yok. Olası paniğin başarı çıkışı vermesine izin verme.
+void kdl_panik(const char *s) { (void)s; __builtin_trap(); }
+// -O0 ile kalan kdl.kopya yardımcısının bağlantı gereği.
+void *memcpy(void *p, const void *q, size_t n) {
+    unsigned char *a = p;
+    const unsigned char *b = q;
+    for (size_t i = 0; i < n; i++) a[i] = b[i];
+    return p;
+}
+static int memcmp(const void *p, const void *q, size_t n) {
+    const unsigned char *a = p, *b = q;
+    for (size_t i = 0; i < n; i++) if (a[i] != b[i]) return a[i] - b[i];
+    return 0;
+}
+#else
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#endif
 
 typedef struct {
     void *veri;
@@ -12,9 +34,13 @@ typedef struct {
 } Dizi;
 
 #define DIZI(a) (&(Dizi){a, sizeof(a)/sizeof(*a), sizeof(a)/sizeof(*a), sizeof(*a), NULL})
+#ifdef QEMU191
+#define SINAMA(kosul) do { (void)ad; (void)i; if (!(kosul)) hatali = 1; } while (0)
+#else
 #define SINAMA(kosul) do { if (!(kosul)) { \
     fprintf(stderr, "%s tur=%d şerit=%d: %s\n", ad, tur, i, #kosul); exit(1); \
 } } while (0)
+#endif
 
 static uint64_t durum = 191;
 static uint64_t rastgele(void) {
@@ -128,6 +154,10 @@ static void tablo(void) {
 int main(void) {
     tablo();
 #include "deney.inc"
+#ifdef QEMU191
+    return hatali ? 1 : 42;
+#else
     printf("Tablo ve 6 maske boyu 100000'er, sıra ve dönüşüm şekilleri %d'er girdiyle geçti.\n", TEKRAR);
     return 0;
+#endif
 }
