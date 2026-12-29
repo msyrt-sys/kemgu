@@ -1875,7 +1875,7 @@ test/check_korpus/tc166_01_ic_ice_generic_literal.kem	1138a5ae8f72be01f326381d0d
 test/check_korpus/tc166_02_bilesik_esitlik_kabul.kem	b6ac5078959c7089764664713384207e7e0f560adde3a49c45ce99c766b0d0e8	tanı	-	-	["OK"]	-
 test/check_korpus/tc166_03_generic_literal_red.kem	0ad8f9c1d02fb7fc71dabb8502f93294a6ee344f59d6ce5903c6e305b4c868a1	bariyer	-	-	-	"ret"
 test/check_korpus/tc166_03_generic_literal_red.kem	=	tanı	-	-	["LR002:36:25","T003:16:26","T003:17:26","T003:18:24","T003:19:29","T003:20:24","T003:21:26","T001:22:29","T003:23:26","T003:24:27","T003:26:25","T003:27:25","T003:28:25","T003:29:25","T003:30:25","T003:31:25","T003:32:24","T003:33:29","T003:34:37","T003:36:25"]	-
-test/check_korpus/tc166_04_vektor_donusum_red.kem	dfbb96c83f3024fb18ab24b234d2c997eb23be4be69270fad1ce5d2ce93aa6f5	tanı	-	-	["E002:2:55","E002:3:47","E002:4:68","E002:5:70"]	-
+test/check_korpus/tc166_04_vektor_donusum_red.kem	3f7f164940b1a6c52a388717cac75720de95db79db5f05992454a177deb5fe68	tanı	-	-	["E002:2:55","E002:3:47","E002:4:68","E002:5:70"]	-
 test/check_korpus/tc167_01_generic_serit_sayisi_red.kem	4d96b3ce5c6d82ae7493cc0834d267070adce439889c18c99ba4e9f84c8ae0e3	tanı	-	-	["V002:7:17","V002:7:40","V002:8:18","V002:2:16","V002:4:22","V002:5:16","V002:5:41","V002:6:23","V002:9:13","V002:3:40"]	-
 test/check_korpus/tc168_01_odunc_alanli_literal_red.kem	63f6b0a257af7533594dd7c44aed9fad24ec04236dd91b9e6b47c41843381080	tanı	-	-	["T001:7:31","T001:8:31","T001:12:8","T001:14:5"]	-
 test/check_korpus/tc16_01_e013.kem	51eee3c9daf3194b052b55ff089a9a0f7a37e23872a650c33edb5daaa63afb2b	tanı	-	-	["E013:12:15"]	-
