@@ -1,0 +1,33 @@
+// [D-1391, D-1392] tc216_03'ün geçerli ikizi: `&` altındaki ve yapıcı yükündeki dizi literalinin öğeleri bağlamın tipiyle kurulur; `&[]` geçerli.
+yapı Ku<T> { v: T; }
+yapı Li<T> { d: Dizi<T>; o: seçimlik<T>; }
+çeşit Ck<T> { V(T), Y }
+işlev iki<T>(x: T, y: T) -> T { ver x; }
+işlev ilk<T>(x: &Dizi<T>, y: &Dizi<T>) -> T { ver (*x)[0]; }
+işlev f1(x: &Dizi<Dizi<tam64>>) -> tam64 { eğer dizi_boyut(*x) == 0 { ver 5; } ver (*x)[1][0]; }
+işlev f2(x: &Dizi<seçimlik<Ku<tam64>>>) -> tam64 { ver kv((*x)[1]); }
+işlev f3() -> sonuç<Dizi<Ku<dtam64>>, metin> { ver tamam([Ku { v: 0 }, Ku { v: 12297829382473034410 }]); }
+işlev kv(x: seçimlik<Ku<tam64>>) -> tam64 { eşleş x { değer(k) => { ver k.v; } hiç => {} } ver 0; }
+işlev uz(x: seçimlik<Dizi<Ku<dtam64>>>) -> dtam64 { eşleş x { değer(d) => { ver d[1].v; } hiç => {} } ver 0; }
+işlev kc(f: işlev() -> Li<Dizi<Ku<dtam64>>>) -> Li<Dizi<Ku<dtam64>>> { ver f(); }
+işlev ck(x: Ck<tam64>) -> tam64 { eşleş x { Ck::V(v) => { ver v; } Ck::Y => {} } ver 0; }
+işlev es(a: tam64, b: tam64) -> mantıksal { ver a == b; }
+işlev bak(n: tam32, k: mantıksal) -> tam32 { eğer k { ver 0; } yazdir_tam(n); ver 1; }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934599;
+    değişken b: dtam64 = 12297829382473034410;
+    değişken h: tam32 = bak(1, es(f1(&[[], [-42]]), -42)) + bak(2, es(f1(&[]), 5)) + bak(3, es(f2(&[hiç, değer(Ku { v: -42 })]), -42));
+    değişken z: Dizi<Dizi<tam64>> = [[x]];
+    h = h + bak(4, es(ilk(&[[-42], []], &z)[0], -42));
+    değişken r: &Dizi<Dizi<tam64>> = &[[], [-42]];
+    h = h + bak(5, es((*r)[1][0], -42));
+    değişken c: seçimlik<Dizi<Ku<dtam64>>> = değer([Ku { v: 0 }, Ku { v: 12297829382473034410 }]);
+    değişken l: Li<Dizi<Ku<dtam64>>> = kc(|| Li { d: [[]], o: değer([Ku { v: 0 }, Ku { v: 12297829382473034410 }]) });
+    h = h + bak(6, uz(c) == b) + bak(7, uz(l.o) == b) + bak(8, uz(değer([Ku { v: 0 }, Ku { v: 12297829382473034410 }])) == b);
+    eşleş f3() { tamam(d) => { h = h + bak(9, d[1].v == b); } hata(_) => { h = h + 1; } }
+    değişken dc: Dizi<Ck<tam64>> = [Ck::V(x)];
+    h = h + bak(10, es(ck(iki([Ck::Y, Ck::V(-42)], dc)[1]), -42));
+    değişken o: seçimlik<Ku<tam64>> = değer(Ku { v: x });
+    h = h + bak(11, es(kv(iki([hiç, değer(Ku { v: -42 })], [o])[1]), -42));
+    ver 42 + h;
+}
