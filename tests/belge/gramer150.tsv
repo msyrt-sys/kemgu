@@ -1,0 +1,406 @@
+dosya:1		kabul
+dosya:2	yapı x { }	kabul
+öğe:1	yapı x { }	kabul
+açık:2	yapı x { }	kabul
+yapı:1	yapı x { }	kabul
+yapı.2:1	yapı x { }	kabul
+yapı.3:1	yapı x { }	kabul
+yapı.5:1	yapı x { }	kabul
+yapı.7:1	yapı x { }	kabul
+öğe:2	genel yapı x { }	kabul
+öğe.2.2:1	genel yapı x { }	kabul
+öğe:3	dışa yapı x { }	kabul
+öğe:4	kullan x ;	kabul
+alım:1	kullan x ;	kabul
+alım.3:1	kullan x ;	kabul
+alım.4:1	kullan x ;	kabul
+yol:1	kullan x ;	kabul
+yol.2:1	kullan x ;	kabul
+öğe:5	özellik x { }	kabul
+özellik:1	özellik x { }	kabul
+özellik.3:1	özellik x { }	kabul
+özellik.5:1	özellik x { }	kabul
+öğe:6	uygula x { }	kabul
+uygulama:1	uygula x { }	kabul
+uygulama.2:1	uygula x { }	kabul
+uygulama.4:1	uygula x { }	kabul
+uygulama.6:1	uygula x { }	kabul
+öğe:7	modül x { }	kabul
+öğe.7.4:1	modül x { }	kabul
+ad:1	modül x { }	kabul
+öğe:8	küresel değişken x : x = x ;	kabul
+tip:1	küresel değişken x : x = x ;	kabul
+tip.1.2:1	küresel değişken x : x = x ;	kabul
+ifade:1	küresel değişken x : x = x ;	kabul
+veya:1	küresel değişken x : x = x ;	kabul
+veya.2:1	küresel değişken x : x = x ;	kabul
+ve:1	küresel değişken x : x = x ;	kabul
+ve.2:1	küresel değişken x : x = x ;	kabul
+bitveya:1	küresel değişken x : x = x ;	kabul
+bitveya.2:1	küresel değişken x : x = x ;	kabul
+özelveya:1	küresel değişken x : x = x ;	kabul
+özelveya.2:1	küresel değişken x : x = x ;	kabul
+bitve:1	küresel değişken x : x = x ;	kabul
+bitve.2:1	küresel değişken x : x = x ;	kabul
+eşitlik:1	küresel değişken x : x = x ;	kabul
+eşitlik.2:1	küresel değişken x : x = x ;	kabul
+sıra:1	küresel değişken x : x = x ;	kabul
+sıra.2:1	küresel değişken x : x = x ;	kabul
+kaydır:1	küresel değişken x : x = x ;	kabul
+kaydır.2:1	küresel değişken x : x = x ;	kabul
+toplam:1	küresel değişken x : x = x ;	kabul
+toplam.2:1	küresel değişken x : x = x ;	kabul
+çarpım:1	küresel değişken x : x = x ;	kabul
+çarpım.2:1	küresel değişken x : x = x ;	kabul
+önek:2	küresel değişken x : x = x ;	kabul
+önek.2.2:1	küresel değişken x : x = x ;	kabul
+atom:5	küresel değişken x : x = x ;	kabul
+atom.5.1:1	küresel değişken x : x = x ;	kabul
+atom.5.2:1	küresel değişken x : x = x ;	kabul
+öğe.2.2:2	genel kullan x :: * ;	kabul
+yeniden:1	genel kullan x :: * ;	kabul
+yeniden.4:1	genel kullan x :: * ;	kabul
+öğe.7.4:2	modül x { yapı x { } }	kabul
+açık:1	işlev x ( ) { }	kabul
+işlev:1	işlev x ( ) { }	kabul
+imza:1	işlev x ( ) { }	kabul
+imza.1:1	işlev x ( ) { }	kabul
+imza.4:1	işlev x ( ) { }	kabul
+imza.6:1	işlev x ( ) { }	kabul
+imza.8:1	işlev x ( ) { }	kabul
+blok:1	işlev x ( ) { }	kabul
+blok.2:1	işlev x ( ) { }	kabul
+açık:3	çeşit x { }	kabul
+çeşit:1	çeşit x { }	kabul
+çeşit.3:1	çeşit x { }	kabul
+çeşit.5:1	çeşit x { }	kabul
+açık:4	sabit x : x = x ;	kabul
+alım.3:2	kullan x :: * ;	kabul
+seçim:1	kullan x :: * ;	kabul
+seçim.2:1	kullan x :: * ;	kabul
+alım.4:2	kullan x olarak x ;	kabul
+yeniden.4:2	genel kullan x :: * olarak x ;	kabul
+seçim.2:2	kullan x :: { x } ;	kabul
+seçim.2.2.3:1	kullan x :: { x } ;	kabul
+seçim.2.2.3:2	kullan x :: { x , x } ;	kabul
+yol.2:2	kullan x :: x ;	kabul
+imza.1:2	çıplak işlev x ( ) { }	kabul
+niteleme:1	çıplak işlev x ( ) { }	kabul
+niteleme.1.2:1	çıplak işlev x ( ) { }	kabul
+imza.4:2	işlev x < x > ( ) { }	kabul
+imza.6:2	işlev x ( x : x ) { }	kabul
+parametreler:1	işlev x ( x : x ) { }	kabul
+parametreler.2:1	işlev x ( x : x ) { }	kabul
+parametre:1	işlev x ( x : x ) { }	kabul
+imza.8:2	işlev x ( ) -> x { }	kabul
+niteleme:2	gerçekzamanlı işlev x ( ) { }	kabul
+niteleme.2.2:1	gerçekzamanlı işlev x ( ) { }	kabul
+niteleme.1.2:2	çıplak gerçekzamanlı işlev x ( ) { }	kabul
+niteleme.2.2:2	gerçekzamanlı çıplak işlev x ( ) { }	kabul
+parametreler.2:2	işlev x ( x : x , x : x ) { }	kabul
+parametre:2	işlev x ( kendin ) { }	kabul
+parametre.2.1:1	işlev x ( kendin ) { }	kabul
+parametre.2.1:2	işlev x ( & kendin ) { }	kabul
+parametre.2.1.1.2:1	işlev x ( & kendin ) { }	kabul
+parametre.2.1.1.2:2	işlev x ( & değişken kendin ) { }	kabul
+değiştirgenler:1	özellik x < x > { }	kabul
+değiştirgenler.3:1	özellik x < x > { }	kabul
+değiştirgenler.4:1	özellik x < x > { }	kabul
+değiştirgen:1	özellik x < x > { }	kabul
+değiştirgen.2:1	özellik x < x > { }	kabul
+özellik.3:2	özellik x < x > { }	kabul
+değiştirgenler.3:2	özellik x < x , x > { }	kabul
+değiştirgenler.4:2	özellik x < x , > { }	kabul
+değiştirgen.2:2	özellik x < x : x > { }	kabul
+değiştirgen.2.1.3:1	özellik x < x : x > { }	kabul
+değiştirgen.2.1.3:2	özellik x < x : x + x > { }	kabul
+yapı.2:2	yapı tekkez x { }	kabul
+yapı.3:2	yapı opak x { }	kabul
+yapı.5:2	yapı x < x > { }	kabul
+yapı.7:2	yapı x { x : x ; }	kabul
+alan:1	yapı x { x : x ; }	kabul
+alan.1:1	yapı x { x : x ; }	kabul
+alan.1:2	yapı x { genel x : x ; }	kabul
+çeşit.3:2	çeşit x < x > { }	kabul
+çeşit.5:2	çeşit x { x }	kabul
+çeşit.5.1.2:1	çeşit x { x }	kabul
+çeşit.5.1.3:1	çeşit x { x }	kabul
+varyant:1	çeşit x { x }	kabul
+varyant.2:1	çeşit x { x }	kabul
+çeşit.5.1.2:2	çeşit x { x , x }	kabul
+çeşit.5.1.3:2	çeşit x { x , }	kabul
+varyant.2:2	çeşit x { x ( ) }	kabul
+varyant.2.1.2:1	çeşit x { x ( ) }	kabul
+varyant.2.1.2:2	çeşit x { x ( x ) }	kabul
+özellik.5:2	özellik x { işlev x ( ) ; }	kabul
+özellik.5.1.2:1	özellik x { işlev x ( ) ; }	kabul
+özellik.5.1.2:2	özellik x { işlev x ( ) { } }	kabul
+uygulama.2:2	uygula < x > x { }	kabul
+uygulama.4:2	uygula x için x { }	kabul
+uygulama.6:2	uygula x { işlev x ( ) { } }	kabul
+tipler:1	küresel değişken x : işlev ( x ) -> x = x ;	kabul
+tipler.2:1	küresel değişken x : işlev ( x ) -> x = x ;	kabul
+tipler.3:1	küresel değişken x : işlev ( x ) -> x = x ;	kabul
+tip.8.3:2	küresel değişken x : işlev ( x ) -> x = x ;	kabul
+tipler.2:2	küresel değişken x : işlev ( x , x ) -> x = x ;	kabul
+tipler.3:2	küresel değişken x : işlev ( x , ) -> x = x ;	kabul
+uyarlama:1	küresel değişken x : x < x > = x ;	kabul
+tip.1.2:2	küresel değişken x : x < x > = x ;	kabul
+tip:2	küresel değişken x : boş = x ;	kabul
+tip:3	küresel değişken x : & x = x ;	kabul
+tip.3.2:1	küresel değişken x : & x = x ;	kabul
+tip:4	küresel değişken x : * x = x ;	kabul
+tip:5	küresel değişken x : görev < x > = x ;	kabul
+tip.5.1:3	küresel değişken x : görev < x > = x ;	kabul
+tip:6	küresel değişken x : vektör < x , 1 > = x ;	kabul
+tam:1	küresel değişken x : vektör < x , 1 > = x ;	kabul
+onluk:1	küresel değişken x : vektör < x , 1 > = x ;	kabul
+onluk.2:1	küresel değişken x : vektör < x , 1 > = x ;	kabul
+rakam:1	küresel değişken x : vektör < x , 1 > = x ;	kabul
+tip:7	küresel değişken x : sonuç < x , x > = x ;	kabul
+tip:8	küresel değişken x : işlev ( ) -> x = x ;	kabul
+tip.8.3:1	küresel değişken x : işlev ( ) -> x = x ;	kabul
+tip.3.2:2	küresel değişken x : & değişken x = x ;	kabul
+tip.5.1:1	küresel değişken x : tekkez < x > = x ;	kabul
+tip.5.1:2	küresel değişken x : sabitsüre < x > = x ;	kabul
+tip.5.1:4	küresel değişken x : kanal < x > = x ;	kabul
+tip.5.1:5	küresel değişken x : yetki < x > = x ;	kabul
+tip.5.1:6	küresel değişken x : seçimlik < x > = x ;	kabul
+blok.2:2	işlev x ( ) { { } }	kabul
+deyim:1	işlev x ( ) { { } }	kabul
+deyim:2	işlev x ( ) { değişken x = x ; }	kabul
+deyim.2.3:1	işlev x ( ) { değişken x = x ; }	kabul
+deyim:3	işlev x ( ) { ver ; }	kabul
+deyim.3.2:1	işlev x ( ) { ver ; }	kabul
+deyim:4	işlev x ( ) { x ; }	kabul
+deyim.4.2:1	işlev x ( ) { x ; }	kabul
+deyim:5	işlev x ( ) { eğer x { } }	kabul
+koşullu:1	işlev x ( ) { eğer x { } }	kabul
+koşullu.4:1	işlev x ( ) { eğer x { } }	kabul
+deyim:6	işlev x ( ) { iken x { } }	kabul
+koşul:1	işlev x ( ) { iken x { } }	kabul
+deyim:7	işlev x ( ) { için x : x { } }	kabul
+deyim:8	işlev x ( ) { eşleş x { } }	kabul
+deyim.8.4:1	işlev x ( ) { eşleş x { } }	kabul
+deyim:9	işlev x ( ) { güvensiz { } }	kabul
+deyim.9.2:1	işlev x ( ) { güvensiz { } }	kabul
+deyim:10	işlev x ( ) { satıriçi_asm { mimari : x şablon : "x" } }	kabul
+asm:1	işlev x ( ) { satıriçi_asm { mimari : x şablon : "x" } }	kabul
+asm.3:1	işlev x ( ) { satıriçi_asm { mimari : x şablon : "x" } }	kabul
+asm.4:1	işlev x ( ) { satıriçi_asm { mimari : x şablon : "x" } }	kabul
+asm.4.1.2:1	işlev x ( ) { satıriçi_asm { mimari : x şablon : "x" } }	kabul
+asm.5:1	işlev x ( ) { satıriçi_asm { mimari : x şablon : "x" } }	kabul
+mimari:1	işlev x ( ) { satıriçi_asm { mimari : x şablon : "x" } }	kabul
+şablon:1	işlev x ( ) { satıriçi_asm { mimari : x şablon : "x" } }	kabul
+deyim.2.3:2	işlev x ( ) { değişken x : x = x ; }	kabul
+deyim.3.2:2	işlev x ( ) { ver x ; }	kabul
+deyim.4.2:2	işlev x ( ) { x = x ; }	kabul
+deyim.8.4:2	işlev x ( ) { eşleş x { _ => { } } }	kabul
+kol:1	işlev x ( ) { eşleş x { _ => { } } }	kabul
+kol.3:1	işlev x ( ) { eşleş x { _ => { } } }	kabul
+desen:1	işlev x ( ) { eşleş x { _ => { } } }	kabul
+deyim.9.2:2	işlev x ( ) { güvensiz [ x : "x" ] { } }	kabul
+normal:1	işlev x ( ) { güvensiz [ x : "x" ] { } }	kabul
+koşullu.4:2	işlev x ( ) { eğer x { } değilse { } }	kabul
+koşullu.4.1.2:1	işlev x ( ) { eğer x { } değilse { } }	kabul
+koşullu.4.1.2:2	işlev x ( ) { eğer x { } değilse eğer x { } }	kabul
+kol.3:2	işlev x ( ) { eşleş x { _ => x ; } }	kabul
+desen:2	işlev x ( ) { eşleş x { x { } => { } } }	kabul
+desen.2.2:1	işlev x ( ) { eşleş x { x { } => { } } }	kabul
+desen.2.4:1	işlev x ( ) { eşleş x { x { } => { } } }	kabul
+desen:3	işlev x ( ) { eşleş x { x => { } } }	kabul
+desen.3.1:1	işlev x ( ) { eşleş x { x => { } } }	kabul
+desen.3.1.1.2:1	işlev x ( ) { eşleş x { x => { } } }	kabul
+desen.3.2:1	işlev x ( ) { eşleş x { x => { } } }	kabul
+desen:4	işlev x ( ) { eşleş x { 1 => { } } }	kabul
+desen.2.2:2	işlev x ( ) { eşleş x { x :: x { } => { } } }	kabul
+desen.2.4:2	işlev x ( ) { eşleş x { x { x } => { } } }	kabul
+desen.2.4.1.2:1	işlev x ( ) { eşleş x { x { x } => { } } }	kabul
+desen.2.4.1.3:1	işlev x ( ) { eşleş x { x { x } => { } } }	kabul
+desen.2.4.1.2:2	işlev x ( ) { eşleş x { x { x , x } => { } } }	kabul
+desen.2.4.1.3:2	işlev x ( ) { eşleş x { x { x , } => { } } }	kabul
+desen.3.1:2	işlev x ( ) { eşleş x { hiç => { } } }	kabul
+desen.3.1:3	işlev x ( ) { eşleş x { değer => { } } }	kabul
+desen.3.1:4	işlev x ( ) { eşleş x { tamam => { } } }	kabul
+desen.3.1:5	işlev x ( ) { eşleş x { hata => { } } }	kabul
+desen.3.1.1.2:2	işlev x ( ) { eşleş x { x :: x => { } } }	kabul
+desen.3.2:2	işlev x ( ) { eşleş x { x ( ) => { } } }	kabul
+desen.3.2.1.2:1	işlev x ( ) { eşleş x { x ( ) => { } } }	kabul
+desen.3.2.1.2:2	işlev x ( ) { eşleş x { x ( _ ) => { } } }	kabul
+desen.3.2.1.2.1.2:1	işlev x ( ) { eşleş x { x ( _ ) => { } } }	kabul
+desen.3.2.1.2.1.3:1	işlev x ( ) { eşleş x { x ( _ ) => { } } }	kabul
+desen.3.2.1.2.1.2:2	işlev x ( ) { eşleş x { x ( _ , _ ) => { } } }	kabul
+desen.3.2.1.2.1.3:2	işlev x ( ) { eşleş x { x ( _ , ) => { } } }	kabul
+asm.3:2	işlev x ( ) { satıriçi_asm { çevrim : 1 mimari : x şablon : "x" } }	kabul
+ek:1	işlev x ( ) { satıriçi_asm { çevrim : 1 mimari : x şablon : "x" } }	kabul
+sayaç:1	işlev x ( ) { satıriçi_asm { çevrim : 1 mimari : x şablon : "x" } }	kabul
+asm.4:2	işlev x ( ) { satıriçi_asm { şablon : "x" mimari : x } }	kabul
+asm.4.2.2:1	işlev x ( ) { satıriçi_asm { şablon : "x" mimari : x } }	kabul
+asm.4.1.2:2	işlev x ( ) { satıriçi_asm { mimari : x mimari : x şablon : "x" } }	kabul
+asm.4.1.2.1:1	işlev x ( ) { satıriçi_asm { mimari : x mimari : x şablon : "x" } }	kabul
+asm.4.1.2.1:2	işlev x ( ) { satıriçi_asm { mimari : x çevrim : 1 şablon : "x" } }	kabul
+asm.4.2.2:2	işlev x ( ) { satıriçi_asm { şablon : "x" çevrim : 1 mimari : x } }	kabul
+asm.4.2.2.1:2	işlev x ( ) { satıriçi_asm { şablon : "x" çevrim : 1 mimari : x } }	kabul
+asm.4.2.2.1:1	işlev x ( ) { satıriçi_asm { şablon : "x" şablon : "x" mimari : x } }	kabul
+asm.5:2	işlev x ( ) { satıriçi_asm { mimari : x şablon : "x" mimari : x } }	kabul
+asm.5.1:1	işlev x ( ) { satıriçi_asm { mimari : x şablon : "x" mimari : x } }	kabul
+asm.5.1:2	işlev x ( ) { satıriçi_asm { mimari : x şablon : "x" şablon : "x" } }	kabul
+asm.5.1:3	işlev x ( ) { satıriçi_asm { mimari : x şablon : "x" çevrim : 1 } }	kabul
+ek:2	işlev x ( ) { satıriçi_asm { girdi ( "x" , x ) mimari : x şablon : "x" } }	kabul
+yazı:1	işlev x ( ) { satıriçi_asm { girdi ( "x" , x ) mimari : x şablon : "x" } }	kabul
+ek:3	işlev x ( ) { satıriçi_asm { bozulan ( "x" ) mimari : x şablon : "x" } }	kabul
+ek:4	işlev x ( ) { satıriçi_asm { çıktı ( "x" , & x ) mimari : x şablon : "x" } }	kabul
+ek.4.6:1	işlev x ( ) { satıriçi_asm { çıktı ( "x" , & x ) mimari : x şablon : "x" } }	kabul
+ek.4.8:1	işlev x ( ) { satıriçi_asm { çıktı ( "x" , & x ) mimari : x şablon : "x" } }	kabul
+ek.4.6:2	işlev x ( ) { satıriçi_asm { çıktı ( "x" , & değişken x ) mimari : x şablon : "x" } }	kabul
+ek.4.8:2	işlev x ( ) { satıriçi_asm { çıktı ( "x" , & x . x ) mimari : x şablon : "x" } }	kabul
+sayaç:2	işlev x ( ) { satıriçi_asm { çevrim : ( 1 ) mimari : x şablon : "x" } }	kabul
+veya.2:2	küresel değişken x : x = x veya x ;	kabul
+ve.2:2	küresel değişken x : x = x ve x ;	kabul
+bitveya.2:2	küresel değişken x : x = x | x ;	kabul
+özelveya.2:2	küresel değişken x : x = x ^ x ;	kabul
+bitve.2:2	küresel değişken x : x = x & x ;	kabul
+eşitlik.2:2	küresel değişken x : x = x == x ;	kabul
+eşitlik.2.1.1:1	küresel değişken x : x = x == x ;	kabul
+eşitlik.2.1.1:2	küresel değişken x : x = x != x ;	kabul
+sıra.2:2	küresel değişken x : x = x < x ;	kabul
+sıra.2.1.1:1	küresel değişken x : x = x < x ;	kabul
+sıra.2.1.1:2	küresel değişken x : x = x > x ;	kabul
+sıra.2.1.1:3	küresel değişken x : x = x <= x ;	kabul
+sıra.2.1.1:4	küresel değişken x : x = x >= x ;	kabul
+kaydır.2:2	küresel değişken x : x = x << x ;	kabul
+kaydır.2.1.1:1	küresel değişken x : x = x << x ;	kabul
+kaydır.2.1.1:2	küresel değişken x : x = x >> x ;	kabul
+toplam.2:2	küresel değişken x : x = x + x ;	kabul
+toplam.2.1.1:1	küresel değişken x : x = x + x ;	kabul
+toplam.2.1.1:2	küresel değişken x : x = x - x ;	kabul
+çarpım.2:2	küresel değişken x : x = x * x ;	kabul
+çarpım.2.1.1:1	küresel değişken x : x = x * x ;	kabul
+çarpım.2.1.1:2	küresel değişken x : x = x / x ;	kabul
+çarpım.2.1.1:3	küresel değişken x : x = x % x ;	kabul
+önek:1	küresel değişken x : x = - x ;	kabul
+önek.1.1:1	küresel değişken x : x = - x ;	kabul
+önek.1.1:2	küresel değişken x : x = değil x ;	kabul
+önek.1.1:3	küresel değişken x : x = ~ x ;	kabul
+önek.1.1:4	küresel değişken x : x = * x ;	kabul
+önek.1.1:5	küresel değişken x : x = & x ;	kabul
+önek.1.1.5.2:1	küresel değişken x : x = & x ;	kabul
+önek.1.1.5.2:2	küresel değişken x : x = & değişken x ;	kabul
+önek.2.2:2	küresel değişken x : x = x . x ;	kabul
+sonek:1	küresel değişken x : x = x . x ;	kabul
+sonek:2	küresel değişken x : x = x [ x ] ;	kabul
+sonek:3	küresel değişken x : x = x ( ) ;	kabul
+çağrı:1	küresel değişken x : x = x ( ) ;	kabul
+çağrı.2:1	küresel değişken x : x = x ( ) ;	kabul
+sonek:4	küresel değişken x : x = x olarak x ;	kabul
+sonek:5	küresel değişken x : x = x :: < x > ( ) ;	kabul
+sonek:6	küresel değişken x : x = x :: x ;	kabul
+sonek.6.3:1	küresel değişken x : x = x :: x ;	kabul
+sonek.6.3:2	küresel değişken x : x = x :: x { } ;	kabul
+çağrı.2:2	küresel değişken x : x = x ( x ) ;	kabul
+ifadeler:1	küresel değişken x : x = [ x ] ;	kabul
+ifadeler.2:1	küresel değişken x : x = [ x ] ;	kabul
+ifadeler.3:1	küresel değişken x : x = [ x ] ;	kabul
+atom.3.2:2	küresel değişken x : x = [ x ] ;	kabul
+ifadeler.2:2	küresel değişken x : x = [ x , x ] ;	kabul
+ifadeler.3:2	küresel değişken x : x = [ x , ] ;	kabul
+atom:1	küresel değişken x : x = 1 ;	kabul
+literal:1	küresel değişken x : x = 1 ;	kabul
+atom:2	küresel değişken x : x = ( x ) ;	kabul
+atom:3	küresel değişken x : x = [ ] ;	kabul
+atom.3.2:1	küresel değişken x : x = [ ] ;	kabul
+atom:4	küresel değişken x : x = | | x ;	kabul
+lambda:1	küresel değişken x : x = | | x ;	kabul
+lambda.2:1	küresel değişken x : x = | | x ;	kabul
+lambda.4:2	küresel değişken x : x = | | x ;	kabul
+atom:6	küresel değişken x : x = imha ( x ) ;	kabul
+atom.6.1:2	küresel değişken x : x = imha ( x ) ;	kabul
+atom:7	küresel değişken x : x = delege ( ) ;	kabul
+atom.7.1:1	küresel değişken x : x = delege ( ) ;	kabul
+atom.7.3:1	küresel değişken x : x = delege ( ) ;	kabul
+atom.5.1:2	küresel değişken x : x = kendin ;	kabul
+atom.5.1:3	küresel değişken x : x = hiç ;	kabul
+atom.5.1:4	küresel değişken x : x = değer ;	kabul
+atom.5.1:5	küresel değişken x : x = tamam ;	kabul
+atom.5.1:6	küresel değişken x : x = hata ;	kabul
+atom.5.2:2	küresel değişken x : x = x { } ;	kabul
+kurulum:1	küresel değişken x : x = x { } ;	kabul
+kurulum.2:1	küresel değişken x : x = x { } ;	kabul
+atom.6.1:1	küresel değişken x : x = kullan ( x ) ;	kabul
+atom.7.1:2	küresel değişken x : x = geri_al ( ) ;	kabul
+atom.7.3:2	küresel değişken x : x = delege ( x ) ;	kabul
+atom.7.3.1.2:1	küresel değişken x : x = delege ( x ) ;	kabul
+atom.7.3.1.2:2	küresel değişken x : x = delege ( x , x ) ;	kabul
+kurulum.2:2	küresel değişken x : x = x { x : x } ;	kabul
+kurulum.2.1.2:1	küresel değişken x : x = x { x : x } ;	kabul
+kurulum.2.1.3:1	küresel değişken x : x = x { x : x } ;	kabul
+atama:1	küresel değişken x : x = x { x : x } ;	kabul
+kurulum.2.1.2:2	küresel değişken x : x = x { x : x , x : x } ;	kabul
+kurulum.2.1.3:2	küresel değişken x : x = x { x : x , } ;	kabul
+lambda.2:2	küresel değişken x : x = | x : x | x ;	kabul
+lambda.4:1	küresel değişken x : x = | | { } ;	kabul
+literal:2	küresel değişken x : x = 1. ;	kabul
+kesir:1	küresel değişken x : x = 1. ;	kabul
+kesir.2:1	küresel değişken x : x = 1. ;	kabul
+kesir.2.1.2:1	küresel değişken x : x = 1. ;	kabul
+kesir.2.1.3:1	küresel değişken x : x = 1. ;	kabul
+literal:3	küresel değişken x : x = "x" ;	kabul
+literal:4	küresel değişken x : x = 'a' ;	kabul
+karakter:1	küresel değişken x : x = 'a' ;	kabul
+literal:5	küresel değişken x : x = doğru ;	kabul
+literal:6	küresel değişken x : x = yanlış ;	kabul
+literal:7	küresel değişken x : x = boş ;	kabul
+yazı:2	işlev x ( ) { satıriçi_asm { girdi ( r##"x"## , x ) mimari : x şablon : "x" } }	kabul
+ham:1	işlev x ( ) { satıriçi_asm { girdi ( r##"x"## , x ) mimari : x şablon : "x" } }	kabul
+tam:2	küresel değişken x : vektör < x , 0x1 > = x ;	kabul
+tam.2.1:1	küresel değişken x : vektör < x , 0x1 > = x ;	kabul
+hex:1	küresel değişken x : vektör < x , 0x1 > = x ;	kabul
+hex.1:1	küresel değişken x : vektör < x , 0x1 > = x ;	kabul
+hex.3:1	küresel değişken x : vektör < x , 0x1 > = x ;	kabul
+hextane:1	küresel değişken x : vektör < x , 0x1 > = x ;	kabul
+tam:3	küresel değişken x : vektör < x , 0o2 > = x ;	kabul
+tam.3.1:1	küresel değişken x : vektör < x , 0o2 > = x ;	kabul
+sekiz:1	küresel değişken x : vektör < x , 0o2 > = x ;	kabul
+sekiz.1:1	küresel değişken x : vektör < x , 0o2 > = x ;	kabul
+sekiz.3:1	küresel değişken x : vektör < x , 0o2 > = x ;	kabul
+tam:4	küresel değişken x : vektör < x , 0b0 > = x ;	kabul
+tam.4.1:1	küresel değişken x : vektör < x , 0b0 > = x ;	kabul
+iki:1	küresel değişken x : vektör < x , 0b0 > = x ;	kabul
+iki.1:1	küresel değişken x : vektör < x , 0b0 > = x ;	kabul
+iki.2:1	küresel değişken x : vektör < x , 0b0 > = x ;	kabul
+iki.3:1	küresel değişken x : vektör < x , 0b0 > = x ;	kabul
+tam.2.1:2	küresel değişken x : vektör < x , 0X1 > = x ;	kabul
+tam.3.1:2	küresel değişken x : vektör < x , 0O2 > = x ;	kabul
+tam.4.1:2	küresel değişken x : vektör < x , 0B0 > = x ;	kabul
+kesir.2:2	küresel değişken x : x = 1e1 ;	kabul
+üs:1	küresel değişken x : x = 1e1 ;	kabul
+üs.1:1	küresel değişken x : x = 1e1 ;	kabul
+üs.2:1	küresel değişken x : x = 1e1 ;	kabul
+üs.3:1	küresel değişken x : x = 1e1 ;	kabul
+kesir.2.1.2:2	küresel değişken x : x = 1.1 ;	kabul
+kesir.2.1.2.1:1	küresel değişken x : x = 1.1 ;	kabul
+kesir.2.1.2.1:2	küresel değişken x : x = 1._ ;	kabul
+kesir.2.1.3:2	küresel değişken x : x = 1.e1 ;	kabul
+üs.1:2	küresel değişken x : x = 1E1 ;	kabul
+üs.2:2	küresel değişken x : x = 1e+1 ;	kabul
+üs.2.1:1	küresel değişken x : x = 1e+1 ;	kabul
+üs.2.1:2	küresel değişken x : x = 1e-1 ;	kabul
+üs.3:2	küresel değişken x : x = 1e_1 ;	kabul
+onluk.2:2	küresel değişken x : vektör < x , 11 > = x ;	kabul
+onluk.2.1:1	küresel değişken x : vektör < x , 11 > = x ;	kabul
+onluk.2.1:2	küresel değişken x : vektör < x , 1_ > = x ;	kabul
+hex.1:2	küresel değişken x : vektör < x , 0x_1 > = x ;	kabul
+hex.3:2	küresel değişken x : vektör < x , 0x1_ > = x ;	kabul
+hex.3.1:2	küresel değişken x : vektör < x , 0x1_ > = x ;	kabul
+hex.3.1:1	küresel değişken x : vektör < x , 0x11 > = x ;	kabul
+hextane:2	küresel değişken x : vektör < x , 0xa > = x ;	kabul
+sekiz.1:2	küresel değişken x : vektör < x , 0o_2 > = x ;	kabul
+sekiz.3:2	küresel değişken x : vektör < x , 0o22 > = x ;	kabul
+sekiz.3.1:1	küresel değişken x : vektör < x , 0o22 > = x ;	kabul
+sekiz.3.1:2	küresel değişken x : vektör < x , 0o2_ > = x ;	kabul
+iki.1:2	küresel değişken x : vektör < x , 0b_0 > = x ;	kabul
+iki.2:2	küresel değişken x : vektör < x , 0b1 > = x ;	kabul
+iki.3:2	küresel değişken x : vektör < x , 0b00 > = x ;	kabul
+iki.3.1:1	küresel değişken x : vektör < x , 0b00 > = x ;	kabul
+iki.3.1:2	küresel değişken x : vektör < x , 0b01 > = x ;	kabul
+iki.3.1:3	küresel değişken x : vektör < x , 0b0_ > = x ;	kabul

@@ -15,6 +15,10 @@ Editörün kendi kapısı `make calistir_editor_gramer` ile çalışır.
 | `yapı` | `yapi` | Opak yapı niteleyicisi eksik. |
 | `parametre` | `parametre` | Alıcı parametresi eksik. |
 | `değiştirgen` | `tip_listesi` | Özellik sınırı eksik. |
+| `değiştirgenler` | `tip_listesi` | Tip parametrelerinden sonra son virgül eksik. |
+| `tipler` | `tip_listesi` | Tip argümanlarından sonra son virgül eksik. |
+| `çeşit` | `cesit` | Boş çeşit gövdesi eksik. |
+| `varyant` | `varyant` | Boş varyant yükü eksik. |
 | `alım` | `kullan` | Yıldızla alım eksik. |
 | `seçim` | `kullan` | Seçili adlarla alım eksik. |
 | `tip` | `tip` | İşlev tipi imzası eksik. |
@@ -27,7 +31,18 @@ Editörün kendi kapısı `make calistir_editor_gramer` ile çalışır.
 | `atom` | `_ifade` | Lambda eksik. |
 | `atom` | `_ifade` | Yapı literali eksik. |
 | `atom` | `_ifade` | Dizi literali eksik. |
+| `ifadeler` | `cagri` | Sıradan çağrıda son virgül eksik. |
 | `önek` | `onek` | Değişebilir başvuru öneki eksik. |
-| `ham` | `ham_metin` | Ham metin sıfır veya bir # ile sınırlı. |
 | `deyim` | `atama` | Birleşik atamaları da kabul ediyor. |
 | `niteleme` | `_ust` | Niteleyici sayısını ve sırasını sınırlamıyor. |
+
+## EBNF tanıklarında simge ölçümü
+
+Dal tanıklarındaki sayılar ve ham metinler ile iki kısa ham metin, taslaktaki
+düzenli ifadelerin Python ile ortak alt kümesinde tam eşleştirildi.
+Bu tablo tek simgeyi ölçer. TextMate için depo taraması ayrı koşar.
+
+| Editör | Ayrı simge | Eşleşmeyen | Örnekler |
+|---|---:|---:|---|
+| `sayi` | 30 | 2 | `1.`, `1.e1` |
+| `ham_metin` | 3 | 1 | `r##"x"##` |
