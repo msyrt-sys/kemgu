@@ -42,3 +42,17 @@ yalnız bölüm kapıları koşuldu.
    ilk altın karşılaştırma `1 ! 2` için gereksiz öneriyi buldu. Öneriyi
    önekle sınırladım. `tc120_04_sozcuk_hatalari.kem` insan çıktısı
    tekrar birebir aynı. Yedi ek bağlam sınaması geçti.
+
+6. Kanıt · Taban ikilisi değişikliklerden önce `build/d159/once` olarak
+   korundu. İlk karşılaştırmada 5.279/5.279 döküm aynı, 3.126 OK,
+   2.153 ret, 28.387 tanı. Son kaynağın hızlı ikilisi de iki çekirdekte
+   aynı IR'ı üretti. Tekrarlama komutu aşağıda. Seçici tam takımı seçti.
+
+   ```sh
+   python3 -B tests/ilkgun159/kanit.py build/d159/once build/kemgu
+   ```
+
+   | Çekirdek | IR bayt | SHA-256 |
+   | --- | ---: | --- |
+   | ARM64 | 10090282 | b07dbc44f8f670b4e1ac4b71623d30c849bad272dec497a834a17f2d3aff131f |
+   | x86_64 | 2181455 | 702c53e40eebc75cb62463363beecfdd5709aa4b0232c81a8930cf3e273d5d6a |
