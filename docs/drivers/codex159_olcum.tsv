@@ -1,0 +1,81 @@
+no	örnek	kaynak	döküm	ilk ileti	artık	doğru yazım	yönlendiriyor	kapsam
+1	!a	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver !a; }	L013:1:60	Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin: !	0	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver değil a; }	kısmen	öneri
+2	a && b	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver a && b; }	T028:1:62	& işleci tamsayı bekliyor. İki tarafta da tamsayı kullanın.	0	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver a ve b; }	kısmen	tip
+3	a || b	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver a || b; }	P013:1:66	Parametrenin tipi ayrılmamış. Ad ile tip arasına ':' koyun.	0	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver a veya b; }	hayır	öneri
+4	not a	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver not a; }	P090:1:64	Dönüş deyimi bitmedi. Sonuna ';' koyun.	0	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver değil a; }	hayır	öneri
+5	a and b	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver a and b; }	P090:1:62	Dönüş deyimi bitmedi. Sonuna ';' koyun.	0	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver a ve b; }	hayır	öneri
+6	a or b	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver a or b; }	P090:1:62	Dönüş deyimi bitmedi. Sonuna ';' koyun.	0	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver a veya b; }	hayır	öneri
+7	true	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver true; }	T002:1:60	true bu kapsamda tanımlı değil. Yazımı ve içe aktarmaları denetleyin.	0	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver doğru; }	kısmen	tip
+8	false	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver false; }	T002:1:60	false bu kapsamda tanımlı değil. Yazımı ve içe aktarmaları denetleyin.	0	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver yanlış; }	kısmen	tip
+9	True	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver True; }	T002:1:60	True bu kapsamda tanımlı değil. Yazımı ve içe aktarmaları denetleyin.	0	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver doğru; }	kısmen	tip
+10	False	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver False; }	T002:1:60	False bu kapsamda tanımlı değil. Yazımı ve içe aktarmaları denetleyin.	0	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver yanlış; }	kısmen	tip
+11	a === b	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver a === b; }	P010:1:64	Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin.	0	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver a == b; }	hayır	öneri
+12	a !== b	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver a !== b; }	P010:1:64	Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin.	0	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver a != b; }	hayır	öneri
+13	+=	işlev main() -> tam32 { değişken x: tam32 = 4; x += 1; ver x; }	P101:1:53	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { değişken x: tam32 = 4; x = x + 1; ver x; }	hayır	öneri
+14	-=	işlev main() -> tam32 { değişken x: tam32 = 4; x -= 1; ver x; }	P101:1:53	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { değişken x: tam32 = 4; x = x - 1; ver x; }	hayır	öneri
+15	*=	işlev main() -> tam32 { değişken x: tam32 = 4; x *= 1; ver x; }	P101:1:53	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { değişken x: tam32 = 4; x = x * 1; ver x; }	hayır	öneri
+16	/=	işlev main() -> tam32 { değişken x: tam32 = 4; x /= 1; ver x; }	P101:1:53	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { değişken x: tam32 = 4; x = x / 1; ver x; }	hayır	öneri
+17	%=	işlev main() -> tam32 { değişken x: tam32 = 4; x %= 1; ver x; }	P101:1:53	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { değişken x: tam32 = 4; x = x % 1; ver x; }	hayır	öneri
+18	&=	işlev main() -> tam32 { değişken x: tam32 = 4; x &= 1; ver x; }	P010:1:54	Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin.	0	işlev main() -> tam32 { değişken x: tam32 = 4; x = x & 1; ver x; }	hayır	öneri
+19	|=	işlev main() -> tam32 { değişken x: tam32 = 4; x |= 1; ver x; }	P010:1:54	Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin.	0	işlev main() -> tam32 { değişken x: tam32 = 4; x = x | 1; ver x; }	hayır	öneri
+20	^=	işlev main() -> tam32 { değişken x: tam32 = 4; x ^= 1; ver x; }	P010:1:54	Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin.	0	işlev main() -> tam32 { değişken x: tam32 = 4; x = x ^ 1; ver x; }	hayır	öneri
+21	<<=	işlev main() -> tam32 { değişken x: tam32 = 4; x <<= 1; ver x; }	P010:1:55	Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin.	0	işlev main() -> tam32 { değişken x: tam32 = 4; x = x << 1; ver x; }	hayır	öneri
+22	>>=	işlev main() -> tam32 { değişken x: tam32 = 4; x >>= 1; ver x; }	P010:1:55	Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin.	0	işlev main() -> tam32 { değişken x: tam32 = 4; x = x >> 1; ver x; }	hayır	öneri
+23	++	işlev main() -> tam32 { değişken x: tam32 = 4; x++; ver x; }	P010:1:53,P010:1:54	Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin.	1	işlev main() -> tam32 { değişken x: tam32 = 4; x = x + 1; ver x; }	hayır	öneri
+24	--	işlev main() -> tam32 { değişken x: tam32 = 4; x--; ver x; }	P010:1:54	Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin.	0	işlev main() -> tam32 { değişken x: tam32 = 4; x = x - 1; ver x; }	hayır	öneri
+25	ön ++	işlev main() -> tam32 { değişken x: tam32 = 4; ++x; ver x; }	P010:1:51,P010:1:52	Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin.	1	işlev main() -> tam32 { değişken x: tam32 = 4; x = x + 1; ver x; }	hayır	öneri
+26	a <> b	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver a <> b; }	P010:1:63	Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin.	0	işlev f(a: mantıksal, b: mantıksal) -> mantıksal { ver a != b; }	hayır	öneri
+27	koşul =	işlev main() -> tam32 { değişken x = 1; eğer x = 1 { ver 1; } ver 0; }	P070:1:52	Blok başlamadı. Başına '{' koyun.	0	işlev main() -> tam32 { değişken x = 1; eğer x == 1 { ver 1; } ver 0; }	hayır	öneri
+28	:=	işlev main() -> tam32 { değişken x := 1; ver x; }	P011:1:40	Tip eksik. Buraya tam32 gibi bir tip yazın.	0	işlev main() -> tam32 { değişken x = 1; ver x; }	kısmen	öneri
+29	let	işlev main() -> tam32 { let x = 1; ver x; }	P101:1:30	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { değişken x = 1; ver x; }	hayır	öneri
+30	var	işlev main() -> tam32 { var x = 1; ver x; }	P101:1:30	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { değişken x = 1; ver x; }	hayır	öneri
+31	auto	işlev main() -> tam32 { auto x = 1; ver x; }	P101:1:31	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { değişken x = 1; ver x; }	hayır	öneri
+32	mut	işlev main() -> tam32 { mut x = 1; ver x; }	P101:1:30	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { değişken x = 1; ver x; }	hayır	öneri
+33	fn	fn main() -> tam32 { ver 0; }	P001:1:1	Burada bir tanım bekleniyor. Deyimleri bir işlevin içine taşıyın.	0	işlev main() -> tam32 { ver 0; }	hayır	öneri
+34	func	func main() -> tam32 { ver 0; }	P001:1:1	Burada bir tanım bekleniyor. Deyimleri bir işlevin içine taşıyın.	0	işlev main() -> tam32 { ver 0; }	hayır	öneri
+35	function	function main() -> tam32 { ver 0; }	P001:1:1	Burada bir tanım bekleniyor. Deyimleri bir işlevin içine taşıyın.	0	işlev main() -> tam32 { ver 0; }	hayır	öneri
+36	def	def main() -> tam32 { ver 0; }	P001:1:1	Burada bir tanım bekleniyor. Deyimleri bir işlevin içine taşıyın.	0	işlev main() -> tam32 { ver 0; }	hayır	öneri
+37	pub	pub işlev f() {}	P001:1:1	Burada bir tanım bekleniyor. Deyimleri bir işlevin içine taşıyın.	0	genel işlev f() {}	hayır	öneri
+38	public	public işlev f() {}	P001:1:1	Burada bir tanım bekleniyor. Deyimleri bir işlevin içine taşıyın.	0	genel işlev f() {}	hayır	öneri
+39	struct	struct Nokta { x: tam32; }	P001:1:1	Burada bir tanım bekleniyor. Deyimleri bir işlevin içine taşıyın.	0	yapı Nokta { x: tam32; }	hayır	öneri
+40	enum	enum Renk { Al, Ak }	P001:1:1	Burada bir tanım bekleniyor. Deyimleri bir işlevin içine taşıyın.	0	çeşit Renk { Al, Ak }	hayır	öneri
+41	const	const X: tam32 = 1;	P001:1:1	Burada bir tanım bekleniyor. Deyimleri bir işlevin içine taşıyın.	0	sabit X: tam32 = 1;	hayır	öneri
+42	return	işlev main() -> tam32 { değişken x = 4; return x; }	P101:1:51	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { değişken x = 4; ver x; }	hayır	öneri
+43	dön	işlev main() -> tam32 { değişken x = 4; dön x; }	P101:1:49	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { değişken x = 4; ver x; }	hayır	öneri
+44	if	işlev main() -> tam32 { if doğru { ver 1; } ver 0; }	P101:1:29	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { eğer doğru { ver 1; } ver 0; }	hayır	öneri
+45	else	işlev main() -> tam32 { eğer doğru { ver 1; } else { ver 0; } }	P130:1:57,P001:1:66	Yapı değerinde alan adı eksik. Değeri alan: değer biçiminde yazın.	1	işlev main() -> tam32 { eğer doğru { ver 1; } değilse { ver 0; } }	hayır	öneri
+46	while	işlev main() -> tam32 { while yanlış { ver 1; } ver 0; }	P101:1:32	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { iken yanlış { ver 1; } ver 0; }	hayır	öneri
+47	for	işlev main() -> tam32 { for i in 0..10 { yazdir_tam(i); } ver 0; }	P101:1:30	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { değişken i = 0; iken i < 10 { yazdir_tam(i); i = i + 1; } ver 0; }	hayır	öneri
+48	in	işlev main() -> tam32 { değişken d: Dizi<tam32> = [1]; için i in d { yazdir_tam(i); } ver 0; }	P201:1:67,P070:1:70	Döngü değişkeni ayrılmamış. Ad ile dizi arasına ':' koyun.	1	işlev main() -> tam32 { değişken d: Dizi<tam32> = [1]; için i : d { yazdir_tam(i); } ver 0; }	kısmen	öneri
+49	None	işlev f() -> seçimlik<tam32> { ver None; }	T002:1:38	None bu kapsamda tanımlı değil. Yazımı ve içe aktarmaları denetleyin.	0	işlev f() -> seçimlik<tam32> { ver hiç; }	kısmen	tip
+50	Some	işlev f() -> seçimlik<tam32> { ver Some(1); }	T002:1:38	Some bu kapsamda tanımlı değil. Yazımı ve içe aktarmaları denetleyin.	0	işlev f() -> seçimlik<tam32> { ver değer(1); }	kısmen	tip
+51	int	işlev f(x: int) -> tam32 { ver x; }	T011:1:13	Tip bulunamadı. Tipin adını ve içe aktarma yolunu denetleyin.	0	işlev f(x: tam32) -> tam32 { ver x; }	kısmen	tip
+52	bool	işlev f(x: bool) -> mantıksal { ver x; }	T011:1:13	Tip bulunamadı. Tipin adını ve içe aktarma yolunu denetleyin.	0	işlev f(x: mantıksal) -> mantıksal { ver x; }	kısmen	tip
+53	string	işlev f(x: string) -> metin { ver x; }	T011:1:13	Tip bulunamadı. Tipin adını ve içe aktarma yolunu denetleyin.	0	işlev f(x: metin) -> metin { ver x; }	kısmen	tip
+54	tek tırnak	işlev main() -> tam32 { yazdir_metin('metin'); ver 0; }	L010:1:39	Tek tırnak içinde birden çok karakter var. Metin için çift tırnak kullanın.	0	işlev main() -> tam32 { yazdir_metin("metin"); ver 0; }	evet	koru
+55	metin + sayı	işlev main() -> tam32 { yazdir_metin("a" + 1); ver 0; }	T003:1:43	İşlem sayı gerektiriyor. Tamsayı veya kesirli bir değer kullanın.	0	işlev main() -> tam32 { yazdir_metin(metin_birlestir("a", "1")); ver 0; }	kısmen	tip
+56	as	işlev main() -> tam32 { değişken x: tam64 = 7; ver x as tam32; }	P090:1:57	Dönüş deyimi bitmedi. Sonuna ';' koyun.	0	işlev main() -> tam32 { değişken x: tam64 = 7; ver x olarak tam32; }	hayır	öneri
+57	ok eksik	işlev f() tam32 { ver 1; }	P017:1:12	İşlevin gövdesi başlamadı. İmzadan sonra '{' koyun.	0	işlev f() -> tam32 { ver 1; }	hayır	öneri
+58	ok yerine :	işlev f(): tam32 { ver 1; }	P017:1:11	İşlevin gövdesi başlamadı. İmzadan sonra '{' koyun.	0	işlev f() -> tam32 { ver 1; }	hayır	öneri
+59	ok yerine =>	işlev f() => tam32 { ver 1; }	P017:1:12	İşlevin gövdesi başlamadı. İmzadan sonra '{' koyun.	0	işlev f() -> tam32 { ver 1; }	hayır	öneri
+60	blok :	işlev f():\n    ver;	P017:1:11	İşlevin gövdesi başlamadı. İmzadan sonra '{' koyun.	0	işlev f() { ver; }	kısmen	öneri
+61	koşul :	işlev f() { eğer doğru: { ver; } }	P070:1:26	Blok başlamadı. Başına '{' koyun.	0	işlev f() { eğer doğru { ver; } }	kısmen	öneri
+62	parametre :	işlev f(x tam32) {}	P013:1:12	Parametrenin tipi ayrılmamış. Ad ile tip arasına ':' koyun.	0	işlev f(x: tam32) {}	evet	koru
+63	parametre ,	işlev f(x: tam32 y: tam32) {}	P016:1:19	İşlevin parametre listesi kapanmadı. Son parametreden sonra ')' koyun.	0	işlev f(x: tam32, y: tam32) {}	kısmen	öneri
+64	çağrı ,	işlev g(a: tam32, b: tam32) {} işlev f() { g(1 2); }	P122:1:50	Çağrı kapanmadı. Argüman listesinden sonra ')' koyun.	0	işlev g(a: tam32, b: tam32) {} işlev f() { g(1, 2); }	kısmen	öneri
+65	dizi ,	işlev f() { değişken d: Dizi<tam32> = [1 2]; }	P150:1:45	Dizi kapanmadı. Son öğeden sonra ']' koyun.	0	işlev f() { değişken d: Dizi<tam32> = [1, 2]; }	kısmen	öneri
+66	işlev (	işlev f) {}	P015:1:9	İşlevin parametre listesi başlamadı. İşlev adından sonra '(' koyun.	0	işlev f() {}	evet	koru
+67	işlev )	işlev f( {}	P012:1:11	Parametrenin adı eksik. Tipten önce bir ad yazın.	0	işlev f() {}	hayır	öneri
+68	çağrı )	işlev f() { yazdir_tam(1; }	P122:1:26	Çağrı kapanmadı. Argüman listesinden sonra ')' koyun.	0	işlev f() { yazdir_tam(1); }	evet	koru
+69	grup )	işlev f() -> tam32 { ver (1 + 2; }	P110:1:33	Parantez içindeki ifade bitmedi. İfadeden sonra ')' koyun.	0	işlev f() -> tam32 { ver (1 + 2); }	evet	koru
+70	dizi ]	işlev f() { değişken d: Dizi<tam32> = [1, 2; }	P150:1:47	Dizi kapanmadı. Son öğeden sonra ']' koyun.	0	işlev f() { değişken d: Dizi<tam32> = [1, 2]; }	evet	koru
+71	tip >	işlev f(d: Dizi<tam32) {}	P319:1:23	Tip argümanları kapanmadı. Listeyi '>' ile bitirin.	0	işlev f(d: Dizi<tam32>) {}	evet	koru
+72	blok {	işlev f() ver; }	P017:1:12	İşlevin gövdesi başlamadı. İmzadan sonra '{' koyun.	0	işlev f() { ver; }	evet	koru
+73	blok }	işlev f() { ver;	P071:1:18	Blok kapanmadı. Sonuna '}' koyun.	0	işlev f() { ver; }	evet	koru
+74	sabit ;	sabit X: tam32 = 7	P033:1:19	Sabit bildirimi bitmedi. Sonuna ';' koyun.	0	sabit X: tam32 = 7;	evet	koru
+75	küresel ;	küresel değişken x: tam32 = 7	P038:1:33	Küresel değişken bildirimi bitmedi. Sonuna ';' koyun.	0	küresel değişken x: tam32 = 7;	evet	koru
+76	yerel ;	işlev f() { değişken x = 1\n ver; }	P082:2:2	Yerel değişken bildirimi bitmedi. Sonuna ';' koyun.	0	işlev f() { değişken x = 1;\n ver; }	evet	koru
+77	dönüş ;	işlev f() -> tam32 { ver 1 }	P090:1:29	Dönüş deyimi bitmedi. Sonuna ';' koyun.	0	işlev f() -> tam32 { ver 1; }	evet	koru
+78	atama ;	işlev f() { değişken x = 1; x = 2\n }	P100:2:2	Atama bitmedi. Sonuna ';' koyun.	0	işlev f() { değişken x = 1; x = 2;\n }	evet	koru
+79	ifade ;	işlev f() { yazdir_tam(1)\n }	P101:2:2	İfade deyimi bitmedi. Sonuna ';' koyun.	0	işlev f() { yazdir_tam(1);\n }	evet	koru
+80	alan ;	yapı A { x: tam32 }	P020:1:20	Alan bildirimi bitmedi. Alan tipinden sonra ';' koyun.	0	yapı A { x: tam32; }	evet	koru
