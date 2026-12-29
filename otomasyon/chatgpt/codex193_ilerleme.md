@@ -64,3 +64,37 @@ Seçicinin tam takıma döndüğü yerde yalnız bölüm kapıları çalıştır
    165 → 92 istek, 103 653 503 → 50 174 088 komut. Dizin ve yazma
    40 yazım, 24 flush korundu. ARM dosya sisteminde 50 kesinti,
    3 yetim küme onarımı, çapraz zincirde yazma reddi geçti.
+
+## Kapanış
+
+30 Aralık 00.10–00.37 TRT. calistir_kesinti adlı tek bir hedef yok.
+calistir_bm_x86_v1_kesinti, kesinti93, calistir_x86_bolum_kesinti
+(80 ve 81 tohumlarında 10'ar kesim, 22 flush), dalga49-arm-fs geçti.
+calistir_ext2_meta, calistir_ext2_buyuk, calistir_ext2_vfs ve
+calistir_dalga28_arm_ext2 geçti. Normal ARM çekirdeği ve SMP geçti.
+
+Kapanışta python3 -B tools/sabotaj/denetle.py --yaz ile dört aday
+ve make -j1 uretilenler_yenile ile bir yüzey haritası yenilendi.
+Sabotaj158 toplam 850 kayıt, 125 otomatik çözülemeyen, 0 hata.
+Dalga 193'ün dört dinamik dönüşümü de otomatik çözülemeyenler arasında.
+Bozma sonuçları ayrıca QEMU'da doğrulandı. İlk belge bağları koşusu
+iki sürücü raporunu fazla buldu. Envanter yalnız kök ve belgeler
+altındaki Markdown dosyalarını kabul ediyor. Dalga 186 gibi başlıkla
+bırakıldı. calistir_belge_baglari ve calistir_belge154 tekrar geçti.
+
+00.14–00.36 make -j1 -k test_secili TABAN=codex/dalga186 geçti.
+18 hedef. Son önbellek kapısı 7,98 sn. HIZOS186 kapalı, HIZ173,
+omur140 ve calistir_chatgpt_kopru geçti. ARM SMP 1/2/4/8 vCPU geçti.
+Ayrı paralel hız deneyi OLCULEMEDI CPU=1.00 hızlanma 1,412
+(eşik 1,50). Üst bellek, RAM koşulu nedeniyle atlandı. Çekirdek
+tahsisleri için 64 MiB sonucu ayrı deneydir. KVM ve TCG sınırları,
+açık tanıtıcı ve x86_64 üretim yolu istisnaları bulgulardadır.
+
+Kök ve tests/drivers/Makefile.drivers birlikte, -j1 ile
+calistir_sabotaj158, calistir_kapi_kayit, calistir_kapi178,
+calistir_kapi_kapsam, calistir_kapi_butcesi, calistir_uretilenler,
+calistir_tarif_tasinabilir ve lint geçti. Koşucu birim sınamalarında
+bir atlama raporlandı. Yalnız belirtilen kapılar ve seçici çalıştırıldı.
+Görev metninde ayrı bir ek havuz listesi yok. Derleyici kusuru
+saptanmadı. 52d851d77'den itibaren değişen 22 dosya izinli.
+Tabana karşı tek ek yol başlangıçtaki görev metni, içeriği korunuyor.
