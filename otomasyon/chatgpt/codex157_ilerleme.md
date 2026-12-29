@@ -6,3 +6,4 @@ Seçici tam takıma düşerse yalnız izinli kapılar çalıştırılır.
 1. 07.41 — 11 kimlik, H5.3 için iki yol. İlk `make -j1 test_secili TABAN=84f463e8` belge kapısını geçti, üretilen yüzey haritası bayat (rc 2). Yenileme kapanışta.
 2. 07.51 — İmaj damgası, dosya/SOL/Unix soketi, ağ yankısı ve devam günlüğü. NVMe'siz OVMF kaydının izinli 542 satırı fikstür oldu. İki test geçti. Kopyada commit denetimini kaldırınca eski imaj testi kırmızı. Seçili rc 2, aynı üretilen tablo.
 3. 07.52 — USB kaynağı, klavye ve fare gözlemleri isteğe bağlı ve süreli. Üç test geçti. Cevapsız fareyi geçti sayan değişiklik kırmızı. Seçili rc 2, aynı tablo.
+4. 07.53 — Başlangıç ve bitiş örnekleri ile ara sayaçlar denetlendi. Dört test geçti. Yalnız son örneği okuyan sabotaj kırmızı. Seçili rc 2, aynı tablo.

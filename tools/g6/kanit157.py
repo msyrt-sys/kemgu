@@ -1,6 +1,11 @@
 """Yalnız gözlemleri yorumla. Duvar saati, ağ ve git bu karara girmez."""
 from ipaddress import IPv4Address
 import re
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from kosucu import masa120
 
 GECTI, KALDI, YOK = 'geçti', 'kaldı', 'ölçülemedi'
 MADDELER = ('H5.1', 'H5.2', 'H5.3', 'H5.4', 'H5.6', 'H5.7', 'H5.8', 'H5.9',
@@ -64,6 +69,30 @@ def acilis(v, beklenen):
     return GECTI, 'KABUK_HAZIR'
 
 
+ONCE = re.compile(r'G157 ONCE ([0-9]{1,19}) ([0-9]{1,19})')
+SONRA = re.compile(r'G157 SONRA ([0-9]{1,19}) ([0-9]{1,19})')
+
+
+def yazma(v, turlar):
+    once, sonra = tek(v, ONCE), tek(v, SONRA)
+    for ornek in (once, sonra):
+        if ornek and any(map(int, ornek.groups())):
+            return KALDI, ornek[0]
+    if not once or not sonra or not turlar:
+        return YOK, 'C157-001, ilk veya son sayaç eksik'
+    if not sirali(v, tek(v, IMAJ)[0], once[0], KABUK, turlar[-1], sonra[0]):
+        return YOK, 'sayaç sırası yanlış'
+    for s in turlar:
+        ham, _, toplam = s.encode().rpartition(b' ')
+        if masa120.saglama(ham) != toplam:
+            return YOK, 'sayaç sağlaması yanlış'
+        if any(map(int, s.split()[4:6])):
+            return KALDI, 'turda disk yazma isteği'
+    if turlar[-1].split()[2] != 'SON':
+        return YOK, 'son tur yok'
+    return GECTI, f'çekirdek girişinde iç/USB 0/0, {len(turlar)} tur ve sonda 0/0'
+
+
 def sonuc(v, ayar, olay):
     durum, bilgi = acilis(v, ayar['beklenen'])
     if durum != GECTI:
@@ -85,6 +114,8 @@ def sonuc(v, ayar, olay):
     r['H5.3'] = YOK, f'{yol} {ekran}, iki yol birlikte gerekli'
     ram = next((s for s in v if s.startswith('RAMDISK ')), 'RAM diski görülmedi')
     r['H5.4'] = YOK, ram+', ayrılmış bölüme yazılmadı'
+    turlar = [s for s in v if s.startswith('M120 ') and s.split()[2:3] in (['TUR'], ['SON'])]
+    r['H5.6'] = yazma(v, turlar)
     kira = tek(v, KIRA)
     try:
         bagli = kira and int(IPv4Address(kira[1])) and sirali(v, KABUK, 'DHCP OK', kira[0], 'AG DURUM bagli')

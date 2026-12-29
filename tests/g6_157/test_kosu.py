@@ -40,6 +40,19 @@ class Kosu(unittest.TestCase):
             self.assertEqual(sonuc(yerel, ayar, ikisi)['H5.2'][0], GECTI)
             self.assertEqual(sonuc(yerel, ayar, {})['H5.2'][0], YOK)
 
+    def test_yazma(self):
+        def karar(v):
+            return sonuc(v, AYAR, {})['H5.6'][0]
+        self.assertEqual(karar(V), GECTI)
+        for i in (4, -1):
+            self.assertEqual(karar([s for s in V if s != V[i]]), YOK)
+            for sayilar in ('0 1', '1 0'):
+                v = V.copy()
+                v[i] = v[i].replace('0 0', sayilar)
+                self.assertNotEqual(v, V)
+                self.assertEqual(karar(v), KALDI)
+        self.assertEqual(karar([*V[:-1], V[-1], V[-1]]), YOK)
+
     def test_devam(self):
         with TemporaryDirectory(dir='build') as td:
             yol, ham = Path(td)/'seri', Path(td)/'ham.jsonl'
