@@ -24,23 +24,13 @@ import c_son
 import dil_kaniti
 import dis_kayit as dis
 import kayit as defter
+from kayit import tablo
 
 DIZIN = KOK / "tools/kabul"
 BELGE = KOK / "belgeler/KEMGU_1.0_Hedefi.md"
 BAS = "<!-- kabul155 başlangıç -->"
 SON = "<!-- kabul155 bitiş -->"
 DURUMLAR = ("karşılandı", "açık", "bayat", "ölçülmüyor", "kullanıcı kararı")
-
-
-def tablo(yol, baslik):
-    with yol.open(encoding="utf-8", newline="") as f:
-        veri = csv.DictReader(f, delimiter="\t", strict=True)
-        if veri.fieldnames != baslik.split():
-            raise ValueError(f"{yol} sütunları yanlış")
-        for s in veri:
-            if None in s or not all(x and x.strip() == x for x in s.values()):
-                raise ValueError(f"{yol}:{veri.line_num} eksik veya bozuk alan")
-            yield s
 
 
 def olcutler(yol):

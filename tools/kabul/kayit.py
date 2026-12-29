@@ -1,4 +1,5 @@
 """Dış kayıtlar için ekleme ve okuma sırasında ortak denetimler."""
+import csv
 from datetime import date
 import re
 import subprocess
@@ -10,6 +11,17 @@ FIZIKSEL = "id tarih commit sonuc kaynak olcum"
 KOSU = r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}"
 KARMA = r"[0-9a-f]{64}"
 KILAVUZ = "PXE=KABUK_HAZIR USB=KABUK_HAZIR"
+
+
+def tablo(yol, baslik):
+    with yol.open(encoding="utf-8", newline="") as f:
+        veri = csv.DictReader(f, delimiter="\t", strict=True)
+        if veri.fieldnames != baslik.split():
+            raise ValueError(f"{yol} sütunları yanlış")
+        for s in veri:
+            if None in s or not all(x and x.strip() == x for x in s.values()):
+                raise ValueError(f"{yol}:{veri.line_num} eksik veya bozuk alan")
+            yield s
 
 
 def commit(kisa):

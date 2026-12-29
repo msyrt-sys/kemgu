@@ -11,3 +11,7 @@ entegrasyona bırakıldı.
   Köprü kart + 322 test, kayıt 967 kapı, kanıt 3/3, sıfır atlama.
   Seçicinin önkoşulu üretilen yüzey haritasının bayatlığını yakaladı.
   Üretilen tablolar kapanışta tek commit ile yenilenecek.
+- [x] 2 · 09.20 · JSON, açıklamalı etiket, G157 açılışı, PXE+USB ve G6
+  takım özeti. Varsayılan çıktı öneri. 6/6 test geçti. Sonraki bölüm
+  koşumlarında `make -j1 test_secili TABAN=0dc571f57` kullanıldı.
+  Bu bölümde 13 sn, rc=2, aynı harita önkoşulu.

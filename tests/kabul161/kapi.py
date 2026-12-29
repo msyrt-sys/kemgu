@@ -3,12 +3,16 @@ from datetime import date
 from pathlib import Path
 import sys
 import unittest
+import hashlib
+import json
+from unittest.mock import patch
 
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "tools/kabul"))
 import durum
 import dis_kayit as dis
 import kayit
+import ekle
 
 
 class Defter(unittest.TestCase):
@@ -38,6 +42,57 @@ class Defter(unittest.TestCase):
                      dict(kaynak=s["kaynak"].replace("kitap", self.s["kosu"]))):
             with self.assertRaises(ValueError):
                 kayit.denetle([self.s], [dict(s, **alan)])
+
+
+def ci_ornek(tam):
+    iyi = dict(status="completed", conclusion="success")
+    kosu = dict(iyi, id=101, repository={"full_name": "msyrt-sys/kemgu"},
+                head_sha=tam, path=".github/workflows/ci.yml", updated_at="2026-01-01T00:00:00Z")
+    isler = [dict(iyi, name=ad, id=n, run_id=101, head_sha=tam,
+                  steps=[dict(iyi, name="Tum testler (make test_tumu)")])
+             for n, ad in enumerate(("Windows (MSYS2 UCRT64 + Clang64)", "Linux (Ubuntu / clang + libasan)"), 1)]
+    return dict(runs=dict(workflow_runs=[kosu]), jobs=dict(total_count=2, jobs=isler))
+
+
+def acilis_ornek(tam, pxe=True):
+    yol = "KEMGU EFI AG IMZA OK\n" if pxe else ""
+    return f"KEMGU EFI GIRIS\n{yol}KEMGU EFI SONRASI\nG157 IMAJ {tam}\nKABUK_HAZIR\n".encode()
+
+
+def ozet(tam):
+    return f"14:17 kc161 {tam[:12]} rc=0 süre=44dk (G6)\n".encode()
+
+
+class Aktar(unittest.TestCase):
+    def setUp(self):
+        self.tam = dis.git("rev-parse", "HEAD")
+
+    def test_ci(self):
+        ham = json.dumps(ci_ornek(self.tam)).encode()
+        a, b = ekle.ci(ham)
+        self.assertEqual((a["kanal"], b["kanal"]), ("windows-tohum", "linux-tohum"))
+        self.assertEqual((a["kaynak"], b["kaynak"]), ("101/1", "101/2"))
+        self.assertEqual(a["sha256"], hashlib.sha256(ham).hexdigest())
+        kayit.denetle([a, b], [])
+
+    def test_etiket(self):
+        # Açıklamalı etiketin kimliği, işaret ettiği commit'ten farklı.
+        nesne = "a"*40
+        ham = f"{nesne} refs/tags/c-kahin-son\n".encode()
+        with patch.object(dis, "git", side_effect=[nesne, dis.TABAN["derleyici"]]):
+            self.assertEqual(ekle.etiket(ham), dis.TABAN["derleyici"])
+        with patch.object(dis, "git", return_value=nesne):
+            with self.assertRaisesRegex(ValueError, "arşiv"):
+                ekle.etiket(ham)
+        for bozuk in (ham*2, ham.replace(b"son", b"sonra"), b""):
+            with self.assertRaises(ValueError):
+                ekle.etiket(bozuk)
+
+    def test_g6(self):
+        self.assertEqual(ekle.acilis(acilis_ornek(self.tam)), (self.tam, 5))
+        usb = acilis_ornek(self.tam, False).replace(b"\n", b"\r\n")
+        self.assertEqual(ekle.acilis(usb, False), (self.tam, 4))
+        self.assertEqual(ekle.takim(ozet(self.tam)), (self.tam, 1))
 
 
 if __name__ == "__main__":
