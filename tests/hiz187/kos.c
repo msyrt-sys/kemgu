@@ -6,6 +6,7 @@
 #include <string.h>
 
 static uint64_t is[16];
+static int tum;
 void say187(int i) { is[i]++; }
 
 #ifdef KESIR
@@ -45,6 +46,7 @@ static void dene(KdlBolge *b, char *s) {
 #if defined(ARAMA) || defined(REGEX)
 extern int bul187(KdlBolge *, const char *, const char *);
 extern int say187bayt(KdlBolge *, const char *, const char *);
+extern const char *tum187(KdlBolge *, const char *, const char *);
 extern const char *esle187(KdlBolge *, const char *, const char *);
 static void dene(KdlBolge *b, char *s) {
     char *p = strchr(s, '\t');
@@ -54,12 +56,13 @@ static void dene(KdlBolge *b, char *s) {
     int i = bul187(b, s, p);
     printf("%d,%d\n", i, say187bayt(b, s, p));
 #else
-    puts(esle187(b, s, p));
+    puts(tum ? tum187(b, s, p) : esle187(b, s, p));
 #endif
 }
 #endif
 
 int main(int argc, char **argv) {
+    tum = argc > 1 && !strcmp(argv[1], "tum");
     char s[65536];
     while (fgets(s, sizeof s, stdin)) {
         char *son = strchr(s, '\n');

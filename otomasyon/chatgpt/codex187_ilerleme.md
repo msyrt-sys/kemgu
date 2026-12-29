@@ -26,3 +26,7 @@ Paralel koşum eki geçerli. Seçicinin ön izlemesi `test_tumu` verdiğinde
   kaldırınca 2^-103, çiftlik kuralını tersleyince 18014398509481988
   kırmızı oldu. Belge kapısı ilk ayrılan yardımcının adından dolayı
   kaçışları göremedi. ja_metin_kacisli adıyla 9/9 geçti. Seçici tam takım.
+- 22.02–22.03 · 4 · `python3 -B tests/hiz187/eslik.py` ile 150280 JSON,
+  30002 arama ve 20000 regex girdisinde tabanla bayt eşliği. Aramayı
+  ayrıca Python ile doğruladım. Yalnız yeni sürümün tam64 hata iletisini
+  değiştirince satır 17'de kırmızı. `calistir_hiz187` geçti. Seçici tam takım.
