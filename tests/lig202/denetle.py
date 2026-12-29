@@ -4,6 +4,7 @@ import subprocess as sp
 import tempfile
 
 from eslik import dene
+from tablo202 import TABLO, denetle
 from olc import ISLER, kur, lig, olc
 
 # PYTHONPATH=tests/lig202 ile olc(d, say=True) ölçümüne yaklaşık %10 pay.
@@ -69,6 +70,7 @@ def kapi(d):
 
 if __name__ == '__main__':
     lig.sinirla()
+    denetle(lig.oku(TABLO))
     with tempfile.TemporaryDirectory(dir='build',prefix='lig202-') as yol:
         dene(Path(yol),1024)
         kapi(Path(yol))
