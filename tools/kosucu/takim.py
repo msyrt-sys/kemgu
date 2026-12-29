@@ -262,7 +262,7 @@ def birlestir(cikti, parcalar, siniflar, hatalar, yedekler):
         with (dizin / "make.log").open(encoding="utf-8", errors="replace") as log:
             atlas = list(atlama_satirlari(log))
         if atlas:
-            print(f"{parca.ad} · önkoşul yüzünden {len(atlas)} atlama", *atlas, sep="\n", flush=True)
+            print(f"{parca.ad} · önkoşul yüzünden atlama ({len(atlas)})", *atlas, sep="\n", flush=True)
             basarisiz = True
         sureler = {}
         kodlar = {}

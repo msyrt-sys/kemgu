@@ -93,6 +93,8 @@ def denetle():
     if ('29_x86', 'ciz') not in esler or len(esler) < 100:
         raise ValueError('Eksik senaryo taraması')
     for tur, ad in sorted(esler):
+        if tur == '29_x86':
+            subprocess.run(['bash', str(D/'dalga29_x86.sh'), ad, '--denetle'], check=True)
         if tur in izin:
             if ad not in izin[tur]:
                 raise ValueError(f'Bilinmeyen QEMU senaryosu: {tur} {ad}')

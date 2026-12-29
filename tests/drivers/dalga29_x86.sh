@@ -6,9 +6,22 @@ export PYTHONPATH=tests/qemu:tools${PYTHONPATH:+:$PYTHONPATH}
 export PYTHONDONTWRITEBYTECODE=1
 
 senaryo=${1:?Dalga 29 QEMU senaryosu gerekli}
-if [[ ! $senaryo =~ ^[a-z][a-z0-9_]*$ || ! -f tests/qemu/dalga29_${senaryo}_kahin.py ]]; then
+ad_gecerli() {
+    local LC_ALL=C
+    [[ $1 =~ ^[a-z][a-z0-9_]*$ ]]
+}
+if ! ad_gecerli "$senaryo"; then
     printf 'Bilinmeyen QEMU senaryosu: %s\n' "$senaryo" >&2
     exit 2
+fi
+
+kahin="tests/qemu/dalga29_${senaryo}_kahin.py"
+if [[ ! -f $kahin ]]; then
+    printf 'Bilinmeyen QEMU senaryosu: %s (betik yok: %s)\n' "$senaryo" "$kahin" >&2
+    exit 2
+fi
+if [[ ${2:-} == --denetle ]]; then
+    exit 0
 fi
 
 tur() (
@@ -17,7 +30,7 @@ tur() (
     calisma_izle "$w"
     UEFI_CALISMA_DIZINI="$w" UEFI_DERLEYICI="$derleyici" UEFI_YALNIZ_DERLE=1 \
         UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
-    python3 "tests/qemu/dalga29_${senaryo}_kahin.py" "$w"
+    python3 "$kahin" "$w"
 )
 
 tur build/codegen
