@@ -1,0 +1,9 @@
+// [D-1426] Yönteme fazla tip argümanı T044; denetleyici eskiden parametre listesinin sonunu aşıp duruyordu.
+yapı S { n: tam32; }
+uygula S { işlev seç<T>(&kendin, x: T) -> T { ver x; } }
+işlev al(s: S) -> tam32 { ver s.seç::<tam32, tam8>(3); }
+işlev al2(s: S) {
+    değişken a = s.seç::<tam32, tam8, metin>(3);
+    yazdir_tam(s.seç::<tam32, tam8>(3));
+    s.seç::<tam32, tam8>(3);
+}

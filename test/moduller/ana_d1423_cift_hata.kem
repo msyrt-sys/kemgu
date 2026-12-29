@@ -1,0 +1,8 @@
+// [D-1423] Modülün `uygula Vr için S`i burada yinelenemez (T024); `Vr` başka tipe uygulanabilir.
+kullan d1414_m;
+kullan d1414_m::{Vr, S};
+yapı R { n: tam32; }
+uygula Vr için R {}
+uygula Vr için S {}
+uygula Vr için tam64 {}
+işlev main() -> tam32 { değişken s = S { n: 1 }; değişken r = R { n: 1 }; ver s.v() + r.v(); }

@@ -343,7 +343,7 @@
 5/t18b_g006_kanal_closure.kem	ret	DRF008:12	
 5/t19_d1260_xmod_bad.kem	ret	T030:9,T030:10	
 5/t19_d1260_xmod_ok.kem	kabul	42	
-5/t20_d1260_edge_bad.kem	ret	T001:10	
+5/t20_d1260_edge_bad.kem	ret	T001:10,T030:12	
 5/t21_d1261_alici_ok.kem	kabul	42	
 5/t22_d1258_all_g006.kem	ret	G006:22,G006:23,G006:24,G006:25,G006:26	
 5/t23_d1261_more_clean.kem	kabul	42	

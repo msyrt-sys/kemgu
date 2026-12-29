@@ -1,0 +1,32 @@
+// [D-1414] Aynı soru yükte, iç içe çağrıda, kapanışta, başvuruda, indiste, işleçte ve yerleşik argümanda.
+özellik P { işlev p(&kendin) -> tam32; }
+yapı M { n: tam32; }
+çeşit Ce { A(Dizi<tam32>), B }
+çeşit Cg<T> { A(Dizi<T>), B }
+işlev bos<T: P>() -> Dizi<T> { ver []; }
+işlev yal<T: P>() -> T { iken doğru { } }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev cag<T>(f: işlev() -> T, y: T) -> T { ver f(); }
+işlev alr(d: &Dizi<tam32>) {}
+işlev main() -> tam32 {
+    değişken c = Ce::A(bos());
+    değişken g: Cg<tam32> = Cg::A(bos());
+    değişken k: Dizi<tam32> = kim(bos());
+    değişken e: Dizi<tam32> = [1];
+    değişken z = cag(|| bos(), e);
+    değişken t: tam32 = yal();
+    değişken u = yal() + 1;
+    alr(&bos());
+    değişken l = |a: Dizi<tam32>| dizi_boyut(a);
+    l(bos());
+    eşleş 1 { 1 => { e = bos(); } _ => { } }
+    değişken x: tam32 = bos()[0];
+    değişken q: tam32 = kim(yal());
+    dizi_yaz(e, 0, yal());
+    e[0] = yal();
+    e[0] = e[0] + yal();
+    eğer yal() { ver 1; }
+    eğer e[0] == yal() { ver 1; }
+    yazdir_tam(yal());
+    ver yal();
+}

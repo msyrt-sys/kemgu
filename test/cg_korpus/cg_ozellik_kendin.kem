@@ -1,0 +1,34 @@
+// [D-1413] Varsayılan gövdede `kendin`: kendi özelliğini isteyen işleve geçer, kopyalanır, adlanır, yakalanır.
+özellik Q { işlev q(&kendin) -> tam32; }
+özellik P {
+    işlev ad(&kendin) -> tam32;
+    işlev iki(&kendin) -> tam32 { ver kendin.ad() + p_al(kendin) + p_al(&*kendin) + kim(kendin); }
+    işlev uc(kendin) -> tam32 { ver p_dgr(kendin); }
+    işlev dort(&kendin) -> tam32 { değişken k = kendin; değişken f = || kendin.ad(); ver k.ad() + f(); }
+    işlev bes(&kendin) -> tam32 { değişken d = [*kendin, *kendin]; ver d[1].ad(); }
+    işlev alti(&değişken kendin) -> tam32 { ver kendin.ad() + p_al(kendin); }
+}
+işlev p_al<T: P>(x: &T) -> tam32 { ver x.ad(); }
+işlev p_dgr<T: P>(x: T) -> tam32 { ver x.ad(); }
+işlev kim<T>(x: T) -> tam32 { ver 1; }
+özellik Say {
+    işlev esit(kendin) -> tam32 { eğer kendin == kendin { ver 1; } ver 0; }
+    işlev buyuk(&kendin) -> tam32 { değişken a = *kendin; değişken b = a + a; eğer b > a { ver 3; } ver 0; }
+}
+uygula Say için tam64 {}
+özellik Pr<T> { işlev ekle(&kendin, x: T) -> T; işlev ik(&kendin, x: T) -> T { değişken k = kendin; ver k.ekle(x); } işlev uz(&kendin, x: T) -> tam32 { ver pr_al(kendin, x); } }
+işlev pr_al<A, K: Pr<A>>(k: &K, x: A) -> tam32 { k.ekle(x); ver 9; }
+uygula Pr<tam64> için S { işlev ekle(&kendin, x: tam64) -> tam64 { ver x + (kendin.n olarak tam64); } }
+yapı S { n: tam32; }
+uygula P için S { işlev ad(&kendin) -> tam32 { ver kendin.n; } }
+uygula P için tam32 { işlev ad(&kendin) -> tam32 { ver 5; } }
+işlev main() -> tam32 {
+    değişken s = S { n: 3 };
+    yazdir_tam(s.iki()); yazdir_tam(s.uc()); yazdir_tam(s.dort()); yazdir_tam(s.bes()); yazdir_tam(s.alti());
+    değişken x = 7;
+    yazdir_tam(x.iki()); yazdir_tam(x.uc());
+    değişken y: tam64 = 8589934592;
+    yazdir_tam(y.esit()); yazdir_tam(y.buyuk());
+    eğer s.ik(8589934592) == 8589934595 { yazdir_tam(s.uz(1)); }
+    ver 0;
+}

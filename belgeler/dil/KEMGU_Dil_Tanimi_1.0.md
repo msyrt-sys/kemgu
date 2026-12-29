@@ -531,10 +531,13 @@ işlev main() -> tam32 {
 
 İşlev ve yapı tip parametreleri alabilir. İşlev çağrısında tip
 argümanı çıkarılır veya `::<T>` ile verilir. Açık sayı bildirimle
-eşleşmelidir. `T: A + B` her iki özelliği ister. `uygula` özellik
+eşleşmelidir. Yöntem çağrısı da tip argümanı alır: `s.seç::<T>(x)`.
+Sayı orada da yöntemin kendi tip parametreleriyle eşleşir (T044).
+`T: A + B` her iki özelliği ister. `uygula` özellik
 ile alıcıyı bağlar. `kendin` alıcıdır: `kendin` değeri, `&kendin` ve
 `&değişken kendin` alıcının başvurusunu alır. Başvuru biçiminde
-`kendin`in tipi `&S`’dir; kopyası `*kendin` ile alınır. Sınırdaki
+`kendin`in tipi `&S`’dir; kopyası `*kendin` ile alınır. `kendin` yalnız
+özellik ve `uygula` yönteminin ilk parametresidir (T002). Sınırdaki
 yöntem çağrısı somut tipe göre çözülür.
 Çağrının beklenen dönüş tipi tek başına tip argümanını belirleyebilir.
 Sınırı olmayan `T` ve çift başvuru üzerinde yöntem çağrısı T007 verir.
@@ -559,6 +562,33 @@ işlev main() -> tam32 {
 ```kemgu
 işlev al<T>(x: T) -> T { ver x; }
 işlev main() -> tam32 { ver al::<tam32, tam8>(3); }
+```
+
+<!-- kos cikis=0 -->
+```kemgu
+yapı S { n: tam32; }
+uygula S { işlev seç<T>(&kendin, x: T) -> T { ver x; } }
+işlev main() -> tam32 {
+    değişken s = S { n: 8 };
+    yazdir_tam(s.seç::<tam32>(s.n));
+    ver 0;
+}
+```
+```cikti
+8
+```
+
+<!-- ret T044 satir=3 -->
+```kemgu
+yapı S { n: tam32; }
+uygula S { işlev seç<T>(&kendin, x: T) -> T { ver x; } }
+işlev al(s: S) -> tam32 { ver s.seç::<tam32, tam8>(3); }
+```
+
+<!-- ret T002 satir=2 -->
+```kemgu
+yapı S { n: tam32; }
+uygula S { işlev topla(x: tam32, kendin) -> tam32 { ver x; } }
 ```
 
 <a id="dt-tip-007"></a>
@@ -748,7 +778,9 @@ ve metot çağrısı, yapı tipi, yapı literali ve generic gövde içindeki ça
 
 `uygula P için S`, `P`nin her yöntemini aynı alıcı, parametre ve dönüş
 tipiyle tanımlar; eksik, fazla ya da farklı yöntem T049’dur (özellikte
-olmayan yöntem `uygula S` içinde tanımlanır). Özellikte gövdesi
+olmayan yöntem `uygula S` içinde tanımlanır). Yöntem, özelliğin
+istemediği bir tip sınırı ekleyemez (T049); istenen sınırı
+yazmayabilir. Özellikte gövdesi
 yazılmış yöntem varsayılandır, `uygula` içinde yazılmayınca o koşar. Bir
 tipte aynı adlı iki yöntem T024’tür. `K<tam64>` ile `K<metin>` ayrı
 tiplerdir: ikisinin `uygula` bloğu aynı adlı yöntem tanımlayabilir, çağrı
@@ -806,6 +838,31 @@ işlev main() -> tam32 {
 yapı K { n: tam32; }
 yapı Kap<T: Boy> { iç: T; }
 işlev oku(k: Kap<K>) {}
+```
+
+<!-- ret T049 satir=4 -->
+```kemgu
+özellik Q { işlev q(&kendin) -> tam32; }
+özellik P { işlev al<U>(&kendin, x: U) -> tam32; }
+yapı S { n: tam32; }
+uygula P için S { işlev al<U: Q>(&kendin, x: U) -> tam32 { ver x.q(); } }
+```
+
+<!-- kos cikis=0 -->
+```kemgu
+özellik Q { işlev q(&kendin) -> tam32; }
+özellik P { işlev al<U: Q>(&kendin, x: U) -> tam32; }
+yapı S { n: tam32; }
+uygula Q için S { işlev q(&kendin) -> tam32 { ver kendin.n; } }
+uygula P için S { işlev al<U>(&kendin, x: U) -> tam32 { ver 4; } }
+işlev main() -> tam32 {
+    değişken s = S { n: 1 };
+    yazdir_tam(s.al(S { n: 2 }));
+    ver 0;
+}
+```
+```cikti
+4
 ```
 
 <a id="dt-tip-011"></a>

@@ -1,0 +1,21 @@
+// [D-1420] İşlev olmayan her değer çağrılınca T006; `tekkez<işlev(..)>` çağrısının argümanları sorulur (T001/T010).
+yapı A { n: tam32; }
+yapı B { a: A; f: işlev() -> tam32; }
+yapı M { n: tam32; }
+uygula M { işlev al(&kendin, x: tam32) -> tam32 { ver x; } }
+işlev ver_tam() -> tam32 { ver 5; }
+işlev ver_is() -> işlev() -> tam32 { ver || 3; }
+işlev tk2(f: tekkez<işlev(tam32) -> tam32>) -> tam32 { ver f("a"); }
+işlev tk3(f: tekkez<işlev(tam32) -> tam32>) -> tam32 { ver f(); }
+işlev tk4(f: tekkez<işlev(tekkez<tam32>) -> tam32>, b: tekkez<tam32>) -> tam32 { ver f(b); }
+işlev main() -> tam32 {
+    değişken b = B { a: A { n: 1 }, f: || 1 };
+    değişken m = M { n: 1 };
+    değişken fs = [|| 2];
+    b.a();
+    ver_tam()();
+    b.f()();
+    fs[0]()();
+    m.al(1)();
+    ver ver_is()() + (b.f)() + fs[0]() + b.f();
+}

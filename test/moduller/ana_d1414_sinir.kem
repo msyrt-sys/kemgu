@@ -1,0 +1,15 @@
+// [D-1414..D-1418] Modülden gelen sınırlı bildirimlerin geçerli kullanımı.
+kullan d1414_m;
+kullan d1414_m::{P, Kap, S, Ust};
+yapı Dis<U: P> { k: Kap<U>; }
+işlev f<T: Ust<S>>(x: T, s: S) -> tam32 { ver x.u(s); }
+işlev main() -> tam32 {
+    değişken s = S { n: 20 };
+    değişken d: Dizi<S> = d1414_m::bos();
+    d = d1414_m::kim(d1414_m::bos());
+    dizi_ekle(d, s);
+    değişken h: seçimlik<S> = d1414_m::kur().bosm();
+    d1414_m::yap(&değişken s);
+    değişken k = Dis { k: Kap { ic: s } };
+    eşleş h { değer(_) => { ver 1; } hiç => { ver f(k.k.ic, d[0]) + dizi_boyut(d) - 0; } }
+}

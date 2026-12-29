@@ -1,0 +1,4 @@
+// [D-1423] Ayrı özelliklerin aynı adlı varsayılanları iki modülden aynı tipe gelir: T024.
+kullan d1423_d;
+kullan d1423_b;
+işlev main() -> tam32 { ver d1423_d::bir_d() + d1423_b::bir_b(); }

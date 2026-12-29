@@ -1,0 +1,30 @@
+// [D-1417] Tipli değerden kurulan ya da bağlamı hiç olmayan literalin tipi de sınırı sağlamalı (T030). Her yapı bir kez bildirilir.
+özellik P { işlev p(&kendin) -> tam32; }
+uygula P için tam64 { işlev p(&kendin) -> tam32 { ver 64; } }
+yapı H1<T: P> { h: T; }
+yapı H2<T: P> { h: T; }
+yapı H3<T: P> { h: T; }
+yapı H4<T: P> { h: T; }
+yapı H5<T: P> { h: T; }
+yapı H6<T: P> { h: T; }
+yapı G<T> { v: T; }
+çeşit C1<T: P> { V(T), Y }
+çeşit C2<T: P> { V(T), Y }
+yapı M { n: tam32; }
+uygula M { işlev al<T>(&kendin, h: T) {} }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev yok<T>(x: &T) {}
+işlev main() -> tam32 {
+    değişken n: tam32 = 5;
+    değişken m = M { n: 1 };
+    kim(H1 { h: n });
+    kim(H2 { h: 5 });
+    kim([H3 { h: n + 1 }]);
+    yok(&H4 { h: 5 });
+    m.al(H5 { h: 5 });
+    kim(G { v: H6 { h: 5 } });
+    kim(C1::V(n));
+    kim(C2::V(5));
+    H1 { h: 1.5 };
+    ver 0;
+}

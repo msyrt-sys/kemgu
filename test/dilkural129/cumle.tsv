@@ -111,13 +111,16 @@ DT-TIP-005.10	Yalnız sayı yakalayan kapanış işlevden döndürülebilir.	ça
 DT-TIP-006.01	İşlev ve yapı tip parametreleri alabilir.	kabul	DT-TIP-006#1	a445ebd6498e6c594ee674cfaa0e70c2d067660486e6868f88248db0bff04628
 DT-TIP-006.02	İşlev çağrısında tip argümanı çıkarılır veya `::<T>` ile verilir.	kabul	DT-TIP-006#1	05c3ffb6b583027f4f718cc37af83558b8312b4ba0610b56c5b96ed25cb3f08e
 DT-TIP-006.03	Açık sayı bildirimle eşleşmelidir.	ret	DT-TIP-006#2	46ff11609efbfb5cbb953b73670bb7c25a68839171ced4caa26d35db93589f34
-DT-TIP-006.04	`T: A + B` her iki özelliği ister.	ret	-	58abf83e3b153cb7d898d481245a06f4a5bf1ac6b0320543f3ae11112c217608
-DT-TIP-006.05	`uygula` özellik ile alıcıyı bağlar.	kabul	DT-TIP-006#1	137ee24d1bea465ec834e703a3cc1342092c2598a546ccd35536fbcb89c52bbc
-DT-TIP-006.06	`kendin` alıcıdır: `kendin` değeri, `&kendin` ve `&değişken kendin` alıcının başvurusunu alır.	kabul	DT-TIP-006#1	3b5a20b7580b69f31aea49390338493458fe7076105520518d2df020ca2aabc2
-DT-TIP-006.07	Başvuru biçiminde `kendin`in tipi `&S`’dir; kopyası `*kendin` ile alınır.	kabul	-	c617fa94f4460186e2a5f9f0de4d40deaed41afe22d746aaa99dfd420a8d6790
-DT-TIP-006.08	Sınırdaki yöntem çağrısı somut tipe göre çözülür.	çalışma sonucu	DT-TIP-006#1	f8af74be3db2fd36fbcf112ef6d0a23fedcf99f0bcf1a40b2baabc53b09ed1d3
-DT-TIP-006.09	Çağrının beklenen dönüş tipi tek başına tip argümanını belirleyebilir.	çalışma sonucu	check,dump	9433d166cc4afdaca5cc5b6de2402d8d722149069475abfbba26c14f374bf447
-DT-TIP-006.10	Sınırsız `T` ve çift başvuru üzerinde yöntem çağrısı T007 verir.	ret	check,dump	3792a6ec11fa9218c7daf46b801446bebbee3cd9d7c482d86d3a2b6bda46cdd8
+DT-TIP-006.04	Yöntem çağrısı da açık tip argümanı alır.	çalışma sonucu	DT-TIP-006#3	9caf45e2b02d7900d4fcba8cb48b7ee073ee5ea579b9589e7ce10c91203eae7d
+DT-TIP-006.05	Yöntem çağrısında tip sayısı yöntemin kendi parametreleriyle eşleşir.	ret	DT-TIP-006#4	cefb869cf0b1af7090d6af49f6f3988501d3c3b3fb911643fa6457daedb4a099
+DT-TIP-006.06	`T: A + B` her iki özelliği ister.	ret	-	58abf83e3b153cb7d898d481245a06f4a5bf1ac6b0320543f3ae11112c217608
+DT-TIP-006.07	`uygula` özellik ile alıcıyı bağlar.	kabul	DT-TIP-006#1	137ee24d1bea465ec834e703a3cc1342092c2598a546ccd35536fbcb89c52bbc
+DT-TIP-006.08	`kendin` alıcıdır: `kendin` değeri, `&kendin` ve `&değişken kendin` alıcının başvurusunu alır.	kabul	DT-TIP-006#1	3b5a20b7580b69f31aea49390338493458fe7076105520518d2df020ca2aabc2
+DT-TIP-006.09	Başvuru biçiminde `kendin`in tipi `&S`’dir; kopyası `*kendin` ile alınır.	kabul	-	c617fa94f4460186e2a5f9f0de4d40deaed41afe22d746aaa99dfd420a8d6790
+DT-TIP-006.10	`kendin` yalnız yöntemin ilk parametresidir.	ret	DT-TIP-006#5	0ce8f4bc636258de0f2c285f62b43164b455c8d2f3b43c969b4e2ad06d979786
+DT-TIP-006.11	Sınırdaki yöntem çağrısı somut tipe göre çözülür.	çalışma sonucu	DT-TIP-006#1	f8af74be3db2fd36fbcf112ef6d0a23fedcf99f0bcf1a40b2baabc53b09ed1d3
+DT-TIP-006.12	Çağrının beklenen dönüş tipi tek başına tip argümanını belirleyebilir.	çalışma sonucu	check,dump	9433d166cc4afdaca5cc5b6de2402d8d722149069475abfbba26c14f374bf447
+DT-TIP-006.13	Sınırsız `T` ve çift başvuru üzerinde yöntem çağrısı T007 verir.	ret	check,dump	3792a6ec11fa9218c7daf46b801446bebbee3cd9d7c482d86d3a2b6bda46cdd8
 DT-TIP-007.01	Bir `çeşit` değeri bir varyantı ve varsa yükünü taşır.	kabul	DT-TIP-007#1	7c0a142c40ef6dc1f3a191ee27e5af3c1402f4b9bab6de23d20da3a994980de1
 DT-TIP-007.02	Bir çeşit en çok 256 varyant bildirir; fazlası T052 ile reddedilir.	ret	-	34a42efce656b4f0c1ee44afb3f24e8ae7904c09e487be845b4c27746dc6e3de
 DT-TIP-007.03	`seçimlik<T>` için `değer(x)` veya `hiç`, `sonuç<T,H>` için `tamam(x)` veya `hata(e)` kullanılır.	kabul	DT-TIP-007#1	567e283330d783c36b84485750ca166849c2c976d2f36d8015e1b6585a40030f
@@ -165,14 +168,15 @@ DT-TIP-010.02	Somut tip için ilgili `uygula` kaydı gerekir.	ret	DT-TIP-010#3,D
 DT-TIP-010.03	Eksik kayıt T030, bilinmeyen özellik T031 verir.	ret	DT-TIP-010#4	abd4098ced63e56eacd863b0e4e61abdfaef90a77f88641e8e5e59d32e051e16
 DT-TIP-010.04	Özellik sınırı her somut kullanımda denetlenir.	ret	DT-TIP-010#4	9e9a0549381f9aa3ed514b428a91fdd623cb26a42be04313eed7f94cc6481551
 DT-TIP-010.05	Özellik yöntemlerinin kümesi ve imzaları eşleşmelidir.	ret	k1651312622	06e19ab2e5b9a03a444011cdfde4762edf82cf49a4675d53b789a3506907657f
-DT-TIP-010.06	Özellikte gövdesi yazılmış yöntem varsayılandır, `uygula` içinde yazılmayınca o koşar.	çalışma sonucu	-	f47672dd10c9bd606d55e368b31397f7e77b9ca0fb4b81ee912742e5ddc9bede
-DT-TIP-010.07	Bir tipte aynı adlı iki yöntem T024’tür.	ret	k1340001121	4d35bdfb73853795ce215e778ac0adba0ecf191242dbd617ea1a315ade188f5e
-DT-TIP-010.08	Farklı somut tipler aynı adlı yöntemleri ayrı seçer.	çalışma sonucu	DT-TIP-010#1	a5de002bc10e7cc325bdb9033455286019bfa17734e37625041b1ec441b6f7b3
-DT-TIP-010.09	`K<tam64>` için tanımlanan yöntem başka `K<..>` değerinde çağrılamaz (T009).	ret	-	d115f6b9609e9438a77bd5a19b49ad2aa114c746c84a23c99e2836813740d050
-DT-TIP-010.10	Generic yöntemin adı özel uygulamada yinelenemez.	ret	DT-TIP-010#2	f8823dd2e328274b7c8b63330118a2b975bb75f9d86eb9e9cfda34ae0c8f3ef9
-DT-TIP-010.11	Varsayılan gövde aynı özelliğin diğer yöntemlerini `kendin` üzerinden çağırabilir.	çalışma sonucu	check,dump	7c901134955a66982f5b118f58803ea86c46e4e955f773b70a85270f94a54302
-DT-TIP-010.12	Başvuru üzerinden değer yöntemi alıcıyı kopyalar.	çalışma sonucu	check,dump	a201600ab58bc9952052f8ab3e4982104d895cdd0d20cdc4cf8c31e588113d7c
-DT-TIP-010.13	Lineer yapı kendini tüketmeyen varsayılan gövdeyi devralamaz.	ret	check	d5de93c5bc073d259f71f483fcf0994649504282cce86a2effc5fdb80333eb0a
+DT-TIP-010.06	Yöntem, özelliğin istemediği sınırı ekleyemez; istenen sınırı yazmayabilir.	ret	DT-TIP-010#5,DT-TIP-010#6	05d7eaa60a661e088d74381b42278562a6dc8d6c63a8aa10b50f22afabcaf4ea
+DT-TIP-010.07	Özellikte gövdesi yazılmış yöntem varsayılandır, `uygula` içinde yazılmayınca o koşar.	çalışma sonucu	-	f47672dd10c9bd606d55e368b31397f7e77b9ca0fb4b81ee912742e5ddc9bede
+DT-TIP-010.08	Bir tipte aynı adlı iki yöntem T024’tür.	ret	k1340001121	4d35bdfb73853795ce215e778ac0adba0ecf191242dbd617ea1a315ade188f5e
+DT-TIP-010.09	Farklı somut tipler aynı adlı yöntemleri ayrı seçer.	çalışma sonucu	DT-TIP-010#1	a5de002bc10e7cc325bdb9033455286019bfa17734e37625041b1ec441b6f7b3
+DT-TIP-010.10	`K<tam64>` için tanımlanan yöntem başka `K<..>` değerinde çağrılamaz (T009).	ret	-	d115f6b9609e9438a77bd5a19b49ad2aa114c746c84a23c99e2836813740d050
+DT-TIP-010.11	Generic yöntemin adı özel uygulamada yinelenemez.	ret	DT-TIP-010#2	f8823dd2e328274b7c8b63330118a2b975bb75f9d86eb9e9cfda34ae0c8f3ef9
+DT-TIP-010.12	Varsayılan gövde aynı özelliğin diğer yöntemlerini `kendin` üzerinden çağırabilir.	çalışma sonucu	check,dump	7c901134955a66982f5b118f58803ea86c46e4e955f773b70a85270f94a54302
+DT-TIP-010.13	Başvuru üzerinden değer yöntemi alıcıyı kopyalar.	çalışma sonucu	check,dump	a201600ab58bc9952052f8ab3e4982104d895cdd0d20cdc4cf8c31e588113d7c
+DT-TIP-010.14	Lineer yapı kendini tüketmeyen varsayılan gövdeyi devralamaz.	ret	check	d5de93c5bc073d259f71f483fcf0994649504282cce86a2effc5fdb80333eb0a
 DT-TIP-011.01	Varyant adından sonra yükler bildirim sırasıyla gelir.	kabul	-	bacb4b7cf1bc4f782156e89b6d735d678c968ef9216c9b69fd769f283481524b
 DT-TIP-011.02	Çağrıdaki öğe sayısı ve tipleri bildirimi karşılar.	ret	DT-TIP-011#2,DT-TIP-011#3	58db6dfd3dc04da51d86671fab21a59b9b2114348fd9fbb698270e68c291957f
 DT-TIP-011.03	Yük taşımayan varyant tek başına kullanılabilir.	kabul	-	50467dccfbfdd425632c1b835a03bf356cea4dff822ba1c60e8eff3ea6098a5f

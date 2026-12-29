@@ -1,0 +1,4 @@
+// [D-1423] İki modül aynı tipe aynı özelliği uygulamış: kullan satırında T024.
+kullan d1423_a;
+kullan d1423_b;
+işlev main() -> tam32 { ver d1423_a::bir_a() + d1423_b::bir_b(); }

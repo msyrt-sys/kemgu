@@ -1,0 +1,39 @@
+// [D-1422] Parametreli özelliğin geçerli uygulamaları: argüman somut, alıcıdan gelen, yer değiştiren ve iç içe.
+özellik Cevir<T> { işlev cevir(&kendin, x: T) -> T; }
+özellik Iki<A, B> { işlev ilk(&kendin) -> A; işlev ikinci(&kendin) -> seçimlik<B>; }
+özellik Say { işlev say(&kendin) -> tam32; }
+özellik Kat<T> { işlev kis<U: Say + Cevir<T>>(&kendin, u: U) -> tam32; işlev kat<U>(&kendin, x: T, y: U) -> sonuç<T, U>; işlev on(&kendin, x: T) -> T { ver x; } }
+yapı T { n: tam32; }
+yapı S { n: tam64; }
+yapı C<A, B> { a: A; b: B; }
+uygula Cevir<tam64> için S { işlev cevir(&kendin, x: tam64) -> tam64 { ver x + kendin.n; } }
+uygula Cevir<Dizi<T>> için T { işlev cevir(&kendin, x: Dizi<T>) -> Dizi<T> { dizi_ekle(x, T { n: kendin.n }); ver x; } }
+uygula<X, Y> Iki<Y, X> için C<X, Y> {
+    işlev ilk(&kendin) -> Y { ver kendin.b; }
+    işlev ikinci(&kendin) -> seçimlik<X> { ver değer(kendin.a); }
+}
+uygula<T> Cevir<C<T, T>> için Dizi<T> { işlev cevir(&kendin, x: C<T, T>) -> C<T, T> { ver C { a: x.b, b: x.a }; } }
+uygula Kat<metin> için S { işlev kis<B: Cevir<metin>>(&kendin, u: B) -> tam32 { ver metin_uzunluk(u.cevir("abcd")); } işlev kat<A>(&kendin, x: metin, y: A) -> sonuç<metin, A> { ver hata(y); } }
+uygula Say için T { işlev say(&kendin) -> tam32 { ver 0; } }
+yapı R { n: tam32; }
+uygula Say için R { işlev say(&kendin) -> tam32 { ver 0; } }
+uygula Cevir<metin> için R { işlev cevir(&kendin, x: metin) -> metin { ver x; } }
+işlev uygulat<K, V: Cevir<K>>(v: &V, k: K) -> tam32 { v.cevir(k); ver 6; }
+işlev eski(v: &S, k: tam64) -> tam64 { ver v.cevir(k); }
+işlev main() -> tam32 {
+    değişken s = S { n: 5000000000 };
+    değişken yedi: tam64 = 7;
+    yazdir_tam(uygulat(&s, yedi)); yazdir_tam((eski(&s, 7) / 1000000000) olarak tam32);
+    değişken t = T { n: 3 };
+    değişken bos: Dizi<T> = [];
+    yazdir_tam(uygulat(&t, bos) + t.cevir(bos)[0].n);
+    değişken c: C<tam32, metin> = C { a: 4, b: "abc" };
+    yazdir_tam(metin_uzunluk(c.ilk()));
+    eşleş c.ikinci() { değer(x) => { yazdir_tam(x); } hiç => { } }
+    değişken d: Dizi<tam32> = [1];
+    yazdir_tam(d.cevir(C { a: 1, b: 2 }).a);
+    eşleş s.kat("k", 9) { tamam(_) => { } hata(h) => { yazdir_tam(h); } }
+    yazdir_tam(metin_uzunluk(s.on("kk")));
+    yazdir_tam(s.kis(R { n: 1 }));
+    ver 0;
+}

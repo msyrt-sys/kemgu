@@ -151,6 +151,9 @@ def bol(s, kotu_satir):
         for o in list(lib): lib |= kullanir(o)
         tipler = {o.ad for o in lib if o.ad}
         lib |= {o for o in uyg if any(c in tipler for _, c, _ in o.t[:12])}
+        # Modülün `x.ad(..)` ile çağırdığı yöntemi tanımlayan `uygula` da gelir: hedefi yerleşik tip olabilir (`uygula<T> Dizi<T>`).
+        cagri = {o.t[k + 1][1] for o in lib for k in range(len(o.t) - 1) if o.t[k][1] == '.'}
+        lib |= {o for o in uyg if any(o.t[k][1] == 'işlev' and o.t[k + 1][1] in cagri for k in range(len(o.t) - 1))}
         if len(lib) == n: break
     ana = [o for o in og if o not in lib]
     if any(o.tur == 'küresel' for o in lib) and ana: return   # değişken küresel dışa açılmaz

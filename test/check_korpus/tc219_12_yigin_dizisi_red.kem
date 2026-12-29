@@ -1,0 +1,19 @@
+// [D-1421] DT-BEL-005: tip belirtimsiz dizinin başlığı işleve, yönteme ve işlev değerine geçirilemez (G003).
+yapı S { n: tam32; f: işlev(Dizi<tam32>) -> tam32; }
+uygula S {
+    işlev al(&kendin, d: Dizi<tam32>) -> tam32 { ver d[0]; }
+    işlev say(&kendin, d: &Dizi<tam32>) -> tam32 { ver dizi_boyut(*d); }
+}
+işlev ilk(d: Dizi<tam32>) -> tam32 { ver d[0]; }
+işlev main() -> tam32 {
+    değişken s = S { n: 0, f: |x: Dizi<tam32>| x[0] };
+    değişken d = [7, 2];
+    değişken e: Dizi<tam32> = [7, 2];
+    değişken l = |x: Dizi<tam32>| x[1];
+    ilk(d);
+    s.al(d);
+    (|xs: Dizi<tam32>| xs[0])(d);
+    s.f(d);
+    l(d);
+    ver ilk(e) + s.al(e) + s.f(e) + l(e) + s.al([1, 2]) + s.say(&d) + d[0];
+}

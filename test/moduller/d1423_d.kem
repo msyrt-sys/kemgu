@@ -1,0 +1,6 @@
+// [D-1423] Başka bir özellikten aynı adlı `v` varsayılanı: d1423_b ile birlikte T024.
+kullan d1414_m;
+kullan d1414_m::{M};
+özellik Vd { işlev v(&kendin) -> tam32 { ver 3; } }
+uygula Vd için M {}
+genel işlev bir_d() -> tam32 { ver 1; }
