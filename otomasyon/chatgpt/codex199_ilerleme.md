@@ -55,3 +55,11 @@ Sıralı alımda tek kopya. 17 + 32768 + 4194304 = 4227089 bayt doğrudan
 kullanıcıya geçti, QMP okumasında tutulan tampon sayısı sıfır. Beş çiftte
 32 KiB ve 4 MiB alış medyanları taban 1,664 ve 104,241 ms, yeni 0,595
 ve 36,418 ms. Seçim aynı G6 provası şemsiyesini içeriyor.
+
+## 6 · Intel TX
+
+01.27. E1000 ve I219 TCP yolu tabanda ag_tx_toplu ve ag_tx_yayim
+kullanıyor. Donanım yazmaçlarını değiştirmedim. İki modelde 31, 1,
+3 paket, DD bekleme ve sarma sınandı. Beş bozma 71, 72, 72, 72, 74.
+dalga46-i219 ve calistir_bm_x86_e1000 geçti. x86 TCP hedefleri tek
+tek sırada. Seçici yine G6 provasını içerdiğinden dar kapılar kullanıldı.
