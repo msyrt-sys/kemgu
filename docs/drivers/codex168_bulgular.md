@@ -161,3 +161,19 @@ yazma tutamacı açıyor. İkisinin de kapatma çağrısı yok. Boş girdide iki
 açma ve sıfır kapatma, başlatma ve düzgün kapanışla dört açma ve iki
 kapatma görüldü. Girdi okuma ve yanıt başına boşaltma dengeli. Bu sabit
 iki yuva istek sayısıyla büyümüyor. Görev sınırı gereği değiştirilmedi.
+
+## Bozma ve ek ölçümler
+
+Düzeltmenin tek bırakma noktasını `build/` altındaki kaynak kopyasından
+çıkardım. Eşleşme sayısı 1 → 0, tohumun ürettiği IR'de
+`call void @kdl_dosya_kapat` sayısı 3 → 2 oldu. Kopya derlendi. Kısa kapı
+20.000 adımda 161,17 B/adım ölçüp büyüme nedeniyle 1 döndürdü. Eski
+üretim ikilisi aynı nedenle kaldı. Düzeltilmiş üretim ikilisi 0,00 B/adım
+ile geçti.
+
+İlk zamanlama tablosundaki değişkenliği sınamak için her iki ikiliyi
+aynı çekirdekte dört kez, her turda sıralarını değiştirerek ölçtüm.
+Her oturumda 2.000 ısınma ve 3.000 ölçüm adımı vardı. Dört koşumun
+ortanca p50/p95 değerleri (µs) bağımlısız `didChange` için
+89,00/103,45 → 88,20/103,40, üç bağımlıyla 548,55/627,75 → 538,05/559,10.
+İlk tablodaki p95 artışı bu iki deneyde tekrarlanmadı.

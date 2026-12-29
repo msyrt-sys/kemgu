@@ -30,3 +30,7 @@ ve dayanıklılık takımları ile QEMU çalıştırılmadı. Seçici `python3 t
   calistir_duzenleyici160 calistir_lsp_test` geçti (11,29 sn, 79 girdi denetimi,
   58/58 LSP, Node atlama 0). `calistir_lsp_test` aynı kâhine bağlı.
   C168-001 sabit iki çıktı yuvası kayda alındı, değiştirilmedi.
+- [x] 6 · 15.38 · Tek bırakma satırı geçici kopyadan çıkarıldı, IR'de
+  kapatma çağrıları 3 → 2. Derlenen bozma 161,17 B/adım ile kırmızı (rc=1).
+  Üretim ikilisi yeşil. Ek olarak EOF ve sıfır uzunlukta giriş yuvasının
+  bırakıldığını gözledim. Dört eşleştirilmiş gecikme ölçümü bulgularda.
