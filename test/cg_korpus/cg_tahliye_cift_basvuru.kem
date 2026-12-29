@@ -1,0 +1,36 @@
+// [D-1615] `r = &(&[..])`: tahliye 8 baytlık yuvayı dizi başlığı sanıyordu (beklenen 42).
+işlev kirlet(n: tam32) -> tam64 {
+    değişken i: tam32 = 0;
+    değişken t: tam64 = 0;
+    iken i < n {
+        değişken a: metin = metin_birlestir("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB");
+        değişken b: metin = metin_birlestir(a, tam_metin(i olarak tam64));
+        t = t + (metin_uzunluk(b) olarak tam64);
+        i = i + 1;
+    }
+    ver t;
+}
+
+işlev dene(adet: tam32) -> tam32 {
+    değişken r = &(&[8589934599, 8589934600, 8589934601]);
+    değişken i: tam32 = 0;
+    değişken top: tam64 = 0;
+    iken doğru {
+        eğer i >= adet {
+            değişken k: tam64 = kirlet(12000);
+            eğer (top <= 0) veya (k <= 0) { ver 3; }
+            değişken rr = *r;
+            eğer ((*rr)[0] != 8589934599) veya ((*rr)[2] != 8589934601) { ver 3; }
+            ver 42;
+        }
+        değişken cop: metin = metin_birlestir("0123456789abcdef0123456789abcdef", "fedcba9876543210fedcba9876543210");
+        değişken cop2: metin = metin_birlestir(cop, tam_metin(i olarak tam64));
+        top = top + (metin_uzunluk(cop2) olarak tam64);
+        i = i + 1;
+    }
+    ver 3;
+}
+
+işlev main() -> tam32 {
+    ver dene(20000);
+}
