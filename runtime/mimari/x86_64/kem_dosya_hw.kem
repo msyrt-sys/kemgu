@@ -1,5 +1,5 @@
 // UEFI kabuğunda tek sahip BSP'dir. AP de kzs_hizmet üzerinden gelir.
-kullan runtime::kem_dosya_onbellek::{ do_boy, do_kur, do_dogrula, do_ad, do_oku, do_doldur, do_kopyala };
+kullan runtime::kem_dosya_onbellek::{ do_boy, do_kur, do_dogrula, do_ad, do_oku, do_doldur, do_kopyala, do_yazildi, do_iptal };
 küresel değişken xfd_havuz: tam64=0;
 
 // UEFI haritasında aygıt, DMA ve çekirdekten sonra kalan çerçeveler.
@@ -28,6 +28,9 @@ işlev xfd_kur() { güvensiz {
 // bd_sur_sinirli'de aynı sayacı artırır. USB'de ayrıca PORTSC ve yuva
 // nesli doğrulanır. Şifreli, sanal ve tanınmayan ortamlarda isabet yok.
 işlev xfd_ad(d: &değişken KabukDisk,y: KabukYol) -> tam64 {
+    ver xfd_durum(d,y,-1);
+}
+işlev xfd_durum(d: &değişken KabukDisk,y: KabukYol,once: tam64) -> tam64 {
     değişken h: tam64=0;
     güvensiz { h=xfd_havuz; }
     eğer h==0 veya y.indeks<0 veya y.indeks>=dizi_boyut(d.baglar) veya y.indeks==d.ram_bag { ver 0; }
@@ -50,6 +53,11 @@ işlev xfd_ad(d: &değişken KabukDisk,y: KabukYol) -> tam64 {
                 kim=kim+3; sayi=bd_usb_yazma;
             }
             _=>{ver 0;}
+        }
+        eğer once>=0 {
+            do_yazildi(h,y.indeks olarak tam64,xfd_adres(y.yol),metin_uzunluk(y.yol) olarak tam64,
+                       kd_icerik_surumu,once,sayi,kim,a.nesil);
+            ver 1;
         }
         do_dogrula(h,kd_icerik_surumu,sayi,kim,a.nesil,d.uid olarak tam64,d.gid olarak tam64);
     }
@@ -144,4 +152,29 @@ işlev xfd_dizin(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 
             ver al;
         } }
     } }
+}
+
+// Disk planı ve flush sırası özgün yazıcıda. Bildirimden önce doğru
+// aygıtın sayacını örnekle. Başarısız plan tek bayt yazmasa da iptal et.
+işlev xfd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
+    değişken h: tam64=0;
+    değişken once: tam64= -1;
+    güvensiz {
+        h=xfd_havuz;
+        eğer h!=0 {
+            eğer kxm_o64(h+32)%4==3 { once=bd_usb_yazma; } değilse { once=bd_ic_yazma; }
+        }
+    }
+    eşleş kd_mutasyon_ham(d,y,islem) {
+        hata(e)=>{ do_iptal(h); ver hata(e); }
+        tamam(v)=>{
+            eşleş islem {
+                FatYazIslem::Degistir(b)=>{
+                    eğer once>=0 ve xfd_durum(d,y,once)==0 { do_iptal(h); }
+                }
+                _=>{do_iptal(h);}
+            }
+            ver tamam(v);
+        }
+    }
 }

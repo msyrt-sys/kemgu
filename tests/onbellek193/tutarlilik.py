@@ -19,7 +19,7 @@ def boz(w):
     i = ana.index('kullan runtime::kem_dosya_onbellek::')
     j = ana.index(';', i)+1
     kaynak = w/'boz.kem'
-    kaynak.write_text(ana[:i]+s.replace(satir, '')+ana[j:], encoding='utf-8', newline='')
+    kaynak.write_text(ana[:i]+s.replace(satir, '').replace('{ do_koy(a,0); }','{ }')+ana[j:], encoding='utf-8', newline='')
     return derle(w/'boz', Path('build/kemgu'), kaynak)
 
 

@@ -136,3 +136,48 @@ genel çıplak işlev do_oku(h: tam64,a: tam64,ofs: tam64,hedef: tam64,n: tam64)
     }
     ver boy;
 }
+
+// FAT kısa adlarında ASCII büyük/küçük ayrımı yok. Uzun adlarda Türkçe
+// ve Unicode eşlemeleri uzunluğu da değiştirebilir. Ortak önekten sonra
+// böyle bir bayt varsa eşleşmeyi dışlama. İsabet yine tam bayt eşitliğidir.
+çıplak işlev do_olasi(a: tam64,yol: tam64,n: tam64) -> mantıksal {
+    değişken i: tam64=0;
+    değişken m: tam64=do_al(a+40);
+    iken i<n ve i<m {
+        değişken x: tam64=(do_bayt(a+64+i) olarak tam64)&255;
+        değişken y: tam64=(do_bayt(yol+i) olarak tam64)&255;
+        eğer x>=128 veya y>=128 { ver doğru; }
+        eğer x>=97 ve x<=122 { x=x-32; }
+        eğer y>=97 ve y<=122 { y=y-32; }
+        eğer x!=y { ver yanlış; }
+        i=i+1;
+    }
+    ver m==n;
+}
+
+genel çıplak işlev do_iptal(h: tam64) {
+    eğer h!=0 { do_unut(h); }
+}
+
+// Tek sahip, aynı aygıt ve yalnız bir tamamlanmış değiştirme. Başka
+// işlem araya girerse eski nesli ilerletme. Sonraki doğrulama tümünü atar.
+// Sayfa etiketi adın kimliğidir. Kimliği silmek bütün dilimleri düşürür.
+genel çıplak işlev do_yazildi(h: tam64,bag: tam64,yol: tam64,n: tam64,surum: tam64,
+                              once: tam64,sonra: tam64,aygit: tam64,nesil: tam64) {
+    eğer h==0 { ver; }
+    eğer yol==0 veya n<2 veya n>255 veya do_bayt(yol)!=(47 olarak tam8) veya
+         do_al(h+16)+1!=surum veya do_al(h+24)!=once veya sonra<=once veya
+         do_al(h+32)!=aygit veya do_al(h+40)!=nesil {
+        do_iptal(h); ver;
+    }
+    değişken ust: tam64=n-1;
+    iken ust>1 ve do_bayt(yol+ust)!=(47 olarak tam8) { ust=ust-1; }
+    değişken a: tam64=h+128;
+    iken a<h+DO_ILK {
+        eğer do_al(a)!=0 ve bag==do_al(a+8) {
+            eğer do_olasi(a,yol,n) veya do_olasi(a,yol,ust) { do_koy(a,0); }
+        }
+        a=a+320;
+    }
+    do_koy(h+16,surum); do_koy(h+24,sonra);
+}

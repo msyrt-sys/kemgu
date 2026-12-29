@@ -26,3 +26,16 @@ f7aafd57a. Paylaşımlı koşumda tam, geniş ve dayanıklılık takımı yok.
    0x13c000 başlangıcı, 0x239a000–0x3f9a000 öbeğinin altında.
    Üç diskte 1 MiB ilk 79, tekrar 64 → 0 istek. 4 KiB tekrar 1 → 0.
    Dizinde 3 → 0 ve ikinci ELF açılışında 0 zaten tabanda da geçerli.
+
+   calistir_bm_x86_kabuk 15 açılış geçti. İlk seçici denetimi x86
+   dosyasını tanımayıp tam takım seçti, çalıştırılmadı. Harita eklendi,
+   boş belge envanteri izlemeye alınınca calistir_kapi_kayit geçti.
+
+3. 00.57–01.04. Aynı bağda tek başarılı değiştirme için yazım sayacı
+   ve sürüm önkoşullu. Başarısız plan da havuzu boşaltıyor. Üç ayrı
+   süreçte iki yazım biçimi ve dizin kimliği düştü, k kimliği korundu.
+   ARM 2 vCPU 12 yazım / 6 flush, SATA ve USB 20/9, NVMe 20/0.
+   İlk NVMe deneyinde tüm aygıtlara aynı flush koşulu yanlış çıktı.
+   USB oluştur, yaz, kes, taşı ve sil de geçti. Seçici 23 hedefe
+   genişledi. Paylaşımlı koşum eki uyarınca bundan sonra kendi kapıları
+   ve tek tek kapanış hedefleriyle ilerliyorum.

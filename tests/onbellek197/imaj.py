@@ -21,6 +21,7 @@ def bagla(w):
         ('eşleş kd_gecici_kur(&değişken d)', 'xfd_kur(); eşleş kd_gecici_kur(&değişken d)'),
         ('eşleş ksv_yoldan_bilgi(b,y) {\n        hata(e) => {\n            eğer (kip&KSV_OLUSTUR)',
          'eşleş xfd_bilgi(b,y,kip) {\n        hata(e) => {\n            eğer (kip&KSV_OLUSTUR)'),
+        ('eşleş kd_mutasyon_ham(d,y,islem) {', 'eşleş xfd_mutasyon(d,y,islem) {'),
         ('ver ksv_oku(b,a,c,d);', 'ver xfd_oku(b,a,c,d);'),
         ('ver ksv_dizin_oku(b,a,c,d);', 'ver xfd_dizin(b,a,c,d);'),
     ]:

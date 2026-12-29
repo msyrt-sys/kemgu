@@ -41,7 +41,7 @@ def derle(w, surum, izle=True):
     tarif = subprocess.check_output(['make', '-j1', '-n', 'calistir_kem_os_arm'], text=True)
     satir, = [l for l in tarif.splitlines() if l.startswith('cat ') and l.endswith('/kem_os_comb.kem')]
     def getir(p):
-        if surum and p.endswith(('kem_surec_hw.kem', 'kem_fd_hw.kem')):
+        if surum and p.endswith(('kem_surec_hw.kem', 'kem_fd_hw.kem', 'kem_vfs_hw.kem')):
             return subprocess.check_output(['git', 'show', surum+':'+p])
         return Path(p).read_bytes()
     p = w/'kem_os_comb.kem'

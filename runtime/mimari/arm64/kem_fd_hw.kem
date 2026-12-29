@@ -1,4 +1,4 @@
-kullan runtime::kem_dosya_onbellek::{ do_adet, do_boy, do_kur, do_ad, do_dogrula, do_doldur, do_oku, do_kopyala };
+kullan runtime::kem_dosya_onbellek::{ do_adet, do_boy, do_kur, do_ad, do_dogrula, do_doldur, do_oku, do_kopyala, do_yazildi, do_iptal };
 
 // Adres açılıştan sonra değişmez. Ek alan dizin için 4096, son yol için 288 bayt.
 // BSP, AP isteklerini de afd_vekil içinde kesmeler kapalıyken yürütür.
