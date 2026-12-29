@@ -97,6 +97,9 @@ def kuyruk_ilk_kareden_once(s, q, w, sim, p):
             q.call('cont')
     # Önceki açılıştan kalan bellek yok: ilk masaüstünde alan sıfırdır.
     def hazir():
+        # İlk kareden önce ölen konuğu bir çizim gecikmesi gibi raporlama.
+        seri = s.seri.read_bytes()[s.konum:]
+        assert b'PANIK:' not in seri, ('İlk kare öncesi panik', seri[-256:])
         kuyruk, kare = an()
         assert kuyruk or not kare, ('kuyruk ilk kareden sonra', kuyruk, kare)
         return kare

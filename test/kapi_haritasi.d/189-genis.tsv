@@ -5,6 +5,9 @@ tests/qemu/girdi15_kahin.py	calistir_genis189
 tests/qemu/muzik189.py	calistir_genis189
 tests/qemu/genis189*.py	calistir_genis189
 +tests/qemu/bekle*.py	calistir_genis189
++tests/qemu/bosta106.py	calistir_genis189
++tests/qemu/dalga33_pencere*.py	calistir_genis189
++tests/qemu/dalga42_masaustu*.py	calistir_genis189
 +tests/qemu/dalga43_*.py	calistir_genis189
 +tests/qemu/dalga5[67]_o*.py	calistir_genis189
 +tests/drivers/mk/189-*.mk	calistir_genis189

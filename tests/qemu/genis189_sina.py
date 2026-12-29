@@ -115,6 +115,24 @@ class Olcum(unittest.TestCase):
                             dene()
                             self.assertEqual(iz, [('x', 237, -1, 236)])
 
+    def test_ilk_kare(self):
+        from bosta106 import kuyruk_ilk_kareden_once
+        for hiz in (60, 300):
+            with sanal(hiz) as (p, tik, _):
+                eski = b'PANIK: eski\n'
+                s = SimpleNamespace(seri=SimpleNamespace(read_bytes=lambda: eski), konum=len(eski))
+                q = SimpleNamespace(call=lambda _: None)
+                def dene(kuyruk):
+                    with patch('bosta106.sayac', return_value=kuyruk), patch(
+                            'bosta106.bellek', lambda *_: bytes([int(tik() >= 3)])):
+                        kuyruk_ilk_kareden_once(s, q, None, {'avk_sahip': 1}, p)
+                dene(1)
+                with self.assertRaisesRegex(AssertionError, 'kuyruk ilk kareden sonra'):
+                    dene(0)
+                s.seri.read_bytes = lambda: eski + b'PANIK: dizi buyutulemedi\n'
+                with self.assertRaisesRegex(AssertionError, 'dizi buyutulemedi'):
+                    dene(1)
+
     def test_ps2(self):
         for hiz in (60, 300):
             for kayip in (False, True):
