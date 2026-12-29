@@ -62,8 +62,8 @@ eşleş &m { "a" => { yazdir_tam(7); } _ => { } }
 eşleş &n { 4 => { yazdir_tam(8); } _ => { } }'''), "7\n8\n")
     yield from cift("desen-cift-basvuru", "TIP.7.16", ana("değişken n = 4; değişken r = &n; değişken rr = &r; "
                     "eşleş *rr { 4 => { yazdir_tam(7); } _ => { } }"), "eşleş *rr", "eşleş rr", "T001", "7\n")
-    yield from cift("desen-dusus", "TIP.7.15", ana("değişken x = 2; değişken b: tekkez<tam32> = tekkez_olustur(7); "
-                    "eşleş x { 1 => { imha(b); ver 1; } } yazdir_tam(kullan(b));"), "yazdir_tam(kullan(b));", "yazdir_tam(0);", "L001", "7\n")
+    yield from cift("desen-dusus", "TIP.7.15", ana("değişken x = 'b'; değişken b: tekkez<tam32> = tekkez_olustur(7); "
+                    "eşleş x { 'a' => { imha(b); ver 1; } } yazdir_tam(kullan(b));"), "yazdir_tam(kullan(b));", "yazdir_tam(0);", "L001", "7\n")
     yield from cift("desen-lineer-yuk", "TIP.11.6", ana("""değişken k = K::A(tekkez_olustur(7));
 eşleş k { K::A(t) => { yazdir_tam(kullan(t)); } K::B => { } }""", "çeşit K { A(tekkez<tam32>), B }\n"),
                     "K::A(t) => { yazdir_tam(kullan(t)); }", "K::A => { }", "L001", "7\n")
@@ -197,9 +197,9 @@ değişken d: Dizi<metin> = [metin_birlestir(x,"ma")]; ver d;
     yield from cift("oge", "BEL.1.15", ana("""değişken d: Dizi<tam32> = [2];
 değişken p = &d[0]; yazdir_tam(*p);"""), "&d", "&değişken d", "T022", "2\n")
     yield from cift("kacis", "BEL.1.16", ana("""değişken a = 2;
-değişken r = &a;
-değişken f = |x: tam32| { r = r; };
-f(1); yazdir_tam(*r);"""), "{ r = r;", "{ r = &x;", "G006", "2\n")
+değişken k = Kap { b: &a }; değişken r = &değişken k;
+değişken f = |x: tam32| { r.b = r.b; };
+f(1); yazdir_tam(*k.b);""", "yapı Kap { b: &tam32; }\n"), "{ r.b = r.b;", "{ r.b = &x;", "G006", "2\n")
     yield from cift("parca", "BEL.2.5", ana("imha(kur());",
         "yapı tekkez K { x: tam32; }\nişlev kur() -> K { ver K { x: 1 }; }\n"),
         "imha(kur())", "kur().x", "L001")

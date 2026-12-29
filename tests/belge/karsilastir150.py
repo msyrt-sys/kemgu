@@ -85,17 +85,7 @@ def degistir(der, tani, programlar, uzun):
         kabul = tani.tani(x)
         say[tur, not red] += 1
         if kabul == bool(red):
-            # Yalnız varyantlar arasına bir virgül koymak tanıyıcının
-            # kararını düzeltiyorsa C150-008. Diğer farkları gizleme.
-            d = x.split()
-            if not red and d[0] == "çeşit" and d[2:3] == ["{"] and any(
-                    tani.tani(" ".join(d[:i] + [","] + d[i:]))
-                    for i in range(4, len(d)-1) if d[i].isidentifier() and d[i-1] != ","
-                    and d[:i].count("(") == d[:i].count(")")):
-                gruplar["C150-008", tur] += 1
-                print("C150-008", tur, x, file=sys.stderr)
-            else:
-                farklar.append((tur, x, sorted(red)))
+            farklar.append((tur, x, sorted(red)))
     print("Değişikler (işlem, derleyici kabulü):", dict(say), "bilinen farklar:", dict(gruplar), file=sys.stderr)
     if farklar:
         raise ValueError(farklar)

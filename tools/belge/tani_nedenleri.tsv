@@ -88,6 +88,7 @@ L001	Kapsam sonunda kaynak açık kaldı. Çıkmadan önce kaynağı kapatın.
 L001	Kapsam sonunda kilit tutuluyor. Çıkmadan önce kilidi bırakın.
 L001	Lineer değer kapsam sonunda tüketilmedi. Kapsamdan çıkmadan değeri bir kez tüketin.
 L001	Üretilen değer tüketilmeden atılıyor. Sonucu bir ada bağlayın veya eşleşme ile tüketin.
+L001	Lineer yapının alanı tüketildi, yapı tüketilmedi. Yapıyı desenle açın ya da 'imha' edin.
 L002	Alan veya ait olduğu yapı zaten tüketildi. Alanı taşımadan önce kullanın.
 L002	Kaynak zaten kapalı. İkinci kapatma çağrısını kaldırın.
 L002	Kilit tutulmuyor. Yalnız aldığınız kilidi bırakın.
@@ -118,6 +119,7 @@ LR002	Geçici yapının lineer alanına erişilemiyor. Önce yapıyı bir ada ba
 LR002	Lineer değer burada saklanamaz. Değeri ayrı bir ada bağlayıp bir kez tüketin.
 LR002	Tip argümanı lineer değer içeriyor. Değeri ayrı tutup doğrudan tüketin.
 M001	Eşleşmede eksik varyant var. Kalan varyantlar için kol ekleyin.
+M001	Eşleşme her sayıyı karşılamıyor. Sona '_' kolu ekleyin.
 M002	Varyant bu çeşitte yok. Çeşit tanımındaki bir varyant adını kullanın.
 M003	Desendeki öğe sayısı varyant yüküne uymuyor. Her öğe için bir desen yazın.
 M003	Varyant yükündeki değer sayısı yanlış. Her yük tipi için bir değer yazın.
@@ -153,6 +155,7 @@ P021	Yapının adı eksik. 'yapı' sözcüğünden sonra bir ad yazın.
 P022	Yapı gövdesi başlamadı. Başına '{' koyun.
 P023	Yapı gövdesi kapanmadı. Sonuna '}' koyun.
 P024	Tip parametresinin adı eksik. Listeye T gibi bir ad yazın.
+P024	Tip parametre listesi boş. '<>' işaretini kaldırın ya da içine T gibi bir ad yazın.
 P025	Tip parametreleri kapanmadı. Listeyi '>' ile bitirin.
 P030	Sabitin adı eksik. 'sabit' sözcüğünden sonra bir ad yazın.
 P031	Sabitin tipi ayrılmamış. Ad ile tip arasına ':' koyun.
@@ -217,6 +220,7 @@ P211	Eşleşme deseni eksik. '=>' öncesine bir desen yazın.
 P211	Uygulama içinde yöntem bekleniyor. Tanıma 'işlev' ile başlayın.
 P212	Desende varyant adı eksik. '::' işaretinden sonra varyantı yazın.
 P212	Uygulama gövdesi kapanmadı. Sonuna '}' koyun.
+P212	Yerleşik kurucunun ardından '::' gelemez. '::' ile sonrasını kaldırın.
 P213	Varyant deseni kapanmadı. Yükten sonra ')' koyun.
 P214	Yapı deseninde alan adı eksik. Desene bir alan adı yazın.
 P215	Yapı deseni kapanmadı. Son alanın ardına '}' koyun.
@@ -278,6 +282,7 @@ P351	Çeşit gövdesi başlamadı. Adın ardından '{' koyun.
 P352	'vektör' tipinde açılı ayraç eksik. Tip adından sonra '<' koyun.
 P352	Varyantın adı eksik. Çeşidin gövdesine bir ad yazın.
 P353	Vektörün şerit sayısı ayrılmamış. Tip ile sayı arasına ',' koyun.
+P353	Varyantlar ayrılmamış. İki varyantın arasına ',' koyun.
 P354	Varyant yükü kapanmadı. Tiplerden sonra ')' koyun.
 P354	Vektörün şerit sayısı geçersiz. İkinci argümana doğrudan bir tamsayı yazın.
 P355	'vektör' tipi kapanmadı. Sonuna '>' koyun.
@@ -355,11 +360,13 @@ T022	Başvuru yolu salt okunur. Yazılabilir bir değişkene başvurun.
 T022	Bu yoldan değiştirilebilir başvuru alınamaz. Öğeyi yerel değişkende değiştirip dizi_yaz ile geri yazın.
 T022	Sabit bir değere yazılamaz. Değer değişecekse değişken tanımlayın.
 T022	Satır içi komut hedefe yazamıyor. Çıktı için değiştirilebilir bir değişken seçin.
+T022	Kapanışa kopyalanan ada yazılıyor, dışarıda değişmez. Yeni değeri 'ver' ile döndürün.
 T023	Dönüş deyimi işlev dışında. 'ver' deyimini işlevin içine taşıyın.
 T024	Ad bir yerleşik işlev için ayrılmış. Farklı bir ad seçin.
 T024	Bu ad zaten kullanılıyor. Bildirimlerden birinin adını değiştirin.
 T024	Parametre, değişken veya alan çakışıyor. Aynı kapsamdaki adları ayırın.
 T024	İçe aktarılan ad yerel tanımla çakışıyor. Üyeyi modül adıyla birlikte kullanın.
+T024	Desendeki ad bir sabitin adı, değeri sınanmaz. Değerini yazın ya da adı değiştirin.
 T026	Bu tip adı daha önce tanımlanmış. Tipe başka bir ad verin.
 T026	Yapı ya da çeşit daha önce tanımlanmış. Tek bir tanım bırakın.
 T027	Döngünün kaynağı dizi değil. 'için' döngüsüne Dizi<T> tipinde bir değer verin.
@@ -389,6 +396,7 @@ T050	Tip kendi içinde sınırsız büyüyor. Araya Dizi<T> veya başvuru koyun.
 T051	İçe aktarma giriş dosyasına dönüyor. Ortak tanımları ayrı bir modüle taşıyın.
 T052	Çeşitte 256'dan fazla varyant var. Varyantları birden çok çeşide ayırın.
 T053	Bu tipte eşitlik karşılaştırması yapılamıyor. Karşılaştırılabilir bir öğe seçin.
+T054	Aynı yere iki değiştirilebilir başvuru veriliyor. Birini kaldırın ya da ayrı bir değer verin.
 V001	Vektör şeridinin tipi geçersiz. Sayısal veya mantıksal bir tip seçin.
 V001	vektor_doldur için şerit tipi geçersiz. Sayısal veya mantıksal bir değer verin.
 V002	Vektörün şerit sayısı geçersiz. 2, 4, 8, 16, 32 veya 64 şerit seçin.

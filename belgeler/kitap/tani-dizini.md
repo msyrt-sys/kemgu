@@ -44,7 +44,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | G005 | <code>İşaretçi yakalayan kapanış kapsam dışına çıkamaz. İşaret edilen değeri parametre olarak verin.</code> | — |
 | G006 | <code>Başvuru dönüş değeri ya da saklanan veri içinde kalıyor. Yaşam süresi yeterli bir değer seçin.</code><br><code>Yerel değişkenin adresi kapsam dışına çıkamaz. Adres yerine değeri kopyalayın.</code> | [04-bellek](04-bellek.md), [11-generic](11-generic.md), [15-hatalar](15-hatalar.md) |
 | G42 | <code>Tip parametreli uygulamada yöntem kendi tip parametresini alamaz. Tip parametresini uygulamada tanımlayın.</code> | — |
-| L001 | <code>Devralınan yöntem lineer 'kendin' değerini bir kez tüketmiyor. Yöntemi bu uygulamada yazın.</code><br><code>Kapsam sonunda kaynak açık kaldı. Çıkmadan önce kaynağı kapatın.</code><br><code>Kapsam sonunda kilit tutuluyor. Çıkmadan önce kilidi bırakın.</code><br><code>Lineer değer kapsam sonunda tüketilmedi. Kapsamdan çıkmadan değeri bir kez tüketin.</code><br><code>Üretilen değer tüketilmeden atılıyor. Sonucu bir ada bağlayın veya eşleşme ile tüketin.</code> | [05-tekkez](05-tekkez.md), [15-hatalar](15-hatalar.md) |
+| L001 | <code>Devralınan yöntem lineer 'kendin' değerini bir kez tüketmiyor. Yöntemi bu uygulamada yazın.</code><br><code>Kapsam sonunda kaynak açık kaldı. Çıkmadan önce kaynağı kapatın.</code><br><code>Kapsam sonunda kilit tutuluyor. Çıkmadan önce kilidi bırakın.</code><br><code>Lineer değer kapsam sonunda tüketilmedi. Kapsamdan çıkmadan değeri bir kez tüketin.</code><br><code>Lineer yapının alanı tüketildi, yapı tüketilmedi. Yapıyı desenle açın ya da 'imha' edin.</code><br><code>Üretilen değer tüketilmeden atılıyor. Sonucu bir ada bağlayın veya eşleşme ile tüketin.</code> | [05-tekkez](05-tekkez.md), [15-hatalar](15-hatalar.md) |
 | L002 | <code>Alan veya ait olduğu yapı zaten tüketildi. Alanı taşımadan önce kullanın.</code><br><code>Kaynak zaten kapalı. İkinci kapatma çağrısını kaldırın.</code><br><code>Kilit tutulmuyor. Yalnız aldığınız kilidi bırakın.</code><br><code>Kilit zaten tutuluyor. Yeniden almadan önce bırakın.</code><br><code>Taşınmış değer yeniden kullanıldı. Son kullanımdan sonra taşıyın.</code><br><code>Yapının bir alanı taşınmış. Yapının tamamını yeniden kullanmayın.</code> | [05-tekkez](05-tekkez.md), [07-gorev](07-gorev.md), [15-hatalar](15-hatalar.md) |
 | L004 | <code>Lineer değerden değiştirilebilir başvuru alınamaz. Sahipliği doğrudan taşıyın.</code><br><code>Lineer değere başvuru alınamaz. Değeri doğrudan taşıyın.</code> | — |
 | L005 | <code>Döngü dışındaki değer birden çok kez tüketilebilir. Her tur için ayrı bir değer kullanın.</code><br><code>Eşleşmenin kolları farklı değerler tüketiyor. Bütün kollarda aynı lineer değerleri tüketin.</code><br><code>Lineer değer her dalda aynı biçimde tüketilmiyor. Her çıkış yolunda tam bir kez tüketin.</code> | [05-tekkez](05-tekkez.md) |
@@ -59,7 +59,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | L015 | <code>Ham metin kapanmadı. Çift tırnaktan sonra baştaki kadar # koyun.</code> | — |
 | LC001 | <code>Kapanış lineer bir değer tüketiyor. Kapanışı yalnız bir kez çağrılacağı yerde kullanın.</code> | — |
 | LR002 | <code>Bu alana lineer değer yerleştirilemez. Değeri ayrı bir değişkende tutun.</code><br><code>Dizi öğesi lineer olamaz. Her değeri ayrı bir adla yönetin.</code><br><code>Geçici yapının lineer alanına erişilemiyor. Önce yapıyı bir ada bağlayın.</code><br><code>Lineer değer burada saklanamaz. Değeri ayrı bir ada bağlayıp bir kez tüketin.</code><br><code>Tip argümanı lineer değer içeriyor. Değeri ayrı tutup doğrudan tüketin.</code> | [05-tekkez](05-tekkez.md) |
-| M001 | <code>Eşleşmede eksik varyant var. Kalan varyantlar için kol ekleyin.</code> | [02-akis](02-akis.md) |
+| M001 | <code>Eşleşme her sayıyı karşılamıyor. Sona '_' kolu ekleyin.</code><br><code>Eşleşmede eksik varyant var. Kalan varyantlar için kol ekleyin.</code> | [02-akis](02-akis.md) |
 | M002 | <code>Varyant bu çeşitte yok. Çeşit tanımındaki bir varyant adını kullanın.</code> | — |
 | M003 | <code>Desendeki öğe sayısı varyant yüküne uymuyor. Her öğe için bir desen yazın.</code><br><code>Varyant yükündeki değer sayısı yanlış. Her yük tipi için bir değer yazın.</code><br><code>Yapıcı deseni tek bir öğe bekliyor. Paranteze bir desen yazın.</code> | [03-veri](03-veri.md) |
 | M004 | <code>Varyant yükünün tipi yanlış. Çeşitte belirtilen tipte bir değer verin.</code> | — |
@@ -82,7 +82,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | P021 | <code>Yapının adı eksik. 'yapı' sözcüğünden sonra bir ad yazın.</code> | — |
 | P022 | <code>Yapı gövdesi başlamadı. Başına '{' koyun.</code> | — |
 | P023 | <code>Yapı gövdesi kapanmadı. Sonuna '}' koyun.</code> | — |
-| P024 | <code>Tip parametresinin adı eksik. Listeye T gibi bir ad yazın.</code> | — |
+| P024 | <code>Tip parametre listesi boş. '&lt;&gt;' işaretini kaldırın ya da içine T gibi bir ad yazın.</code><br><code>Tip parametresinin adı eksik. Listeye T gibi bir ad yazın.</code> | — |
 | P025 | <code>Tip parametreleri kapanmadı. Listeyi '&gt;' ile bitirin.</code> | — |
 | P030 | <code>Sabitin adı eksik. 'sabit' sözcüğünden sonra bir ad yazın.</code> | — |
 | P031 | <code>Sabitin tipi ayrılmamış. Ad ile tip arasına ':' koyun.</code> | — |
@@ -136,7 +136,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | P203 | <code>Özellik gövdesi kapanmadı. Sonuna '}' koyun.</code> | — |
 | P210 | <code>Uygulama gövdesi başlamadı. Başına '{' koyun.</code><br><code>Yapıcı deseni kapanmadı. Desenin sonuna ')' koyun.</code> | — |
 | P211 | <code>Eşleşme deseni eksik. '=&gt;' öncesine bir desen yazın.</code><br><code>Uygulama içinde yöntem bekleniyor. Tanıma 'işlev' ile başlayın.</code> | — |
-| P212 | <code>Desende varyant adı eksik. '::' işaretinden sonra varyantı yazın.</code><br><code>Uygulama gövdesi kapanmadı. Sonuna '}' koyun.</code> | — |
+| P212 | <code>Desende varyant adı eksik. '::' işaretinden sonra varyantı yazın.</code><br><code>Uygulama gövdesi kapanmadı. Sonuna '}' koyun.</code><br><code>Yerleşik kurucunun ardından '::' gelemez. '::' ile sonrasını kaldırın.</code> | — |
 | P213 | <code>Varyant deseni kapanmadı. Yükten sonra ')' koyun.</code> | — |
 | P214 | <code>Yapı deseninde alan adı eksik. Desene bir alan adı yazın.</code> | — |
 | P215 | <code>Yapı deseni kapanmadı. Son alanın ardına '}' koyun.</code> | — |
@@ -175,7 +175,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | P350 | <code>'yetki' tipinde açılı ayraç eksik. Tip adından sonra '&lt;' koyun.</code><br><code>Çeşidin adı eksik. 'çeşit' sözcüğünden sonra bir ad yazın.</code> | — |
 | P351 | <code>'yetki' tipi kapanmadı. Sonuna '&gt;' koyun.</code><br><code>Çeşit gövdesi başlamadı. Adın ardından '{' koyun.</code> | — |
 | P352 | <code>'vektör' tipinde açılı ayraç eksik. Tip adından sonra '&lt;' koyun.</code><br><code>Varyantın adı eksik. Çeşidin gövdesine bir ad yazın.</code> | — |
-| P353 | <code>Vektörün şerit sayısı ayrılmamış. Tip ile sayı arasına ',' koyun.</code> | — |
+| P353 | <code>Varyantlar ayrılmamış. İki varyantın arasına ',' koyun.</code><br><code>Vektörün şerit sayısı ayrılmamış. Tip ile sayı arasına ',' koyun.</code> | — |
 | P354 | <code>Varyant yükü kapanmadı. Tiplerden sonra ')' koyun.</code><br><code>Vektörün şerit sayısı geçersiz. İkinci argümana doğrudan bir tamsayı yazın.</code> | — |
 | P355 | <code>'vektör' tipi kapanmadı. Sonuna '&gt;' koyun.</code><br><code>Çeşit gövdesi kapanmadı. Sonuna '}' koyun.</code> | — |
 | P360 | <code>'görev' tipinde açılı ayraç eksik. Tip adından sonra '&lt;' koyun.</code> | — |
@@ -208,9 +208,9 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T017 | <code>Bu alan yapıda tanımlı değil. Yapı tanımındaki bir alan adını kullanın.</code> | — |
 | T020 | <code>Döndürülen değer işlevin dönüş tipine uymuyor. 'ver' ile bildirilen tipte bir değer döndürün.</code><br><code>Dönüş değeri eksik. 'ver' sonrasına bildirilen tipte bir değer yazın.</code><br><code>Kapanışın dönüş tipi uyuşmuyor. Kapanıştan beklenen tipte bir değer döndürün.</code> | [11-generic](11-generic.md), [15-hatalar](15-hatalar.md) |
 | T021 | <code>'eğer' veya 'iken' koşulu mantıksal değil. Bir karşılaştırma kullanın.</code><br><code>Koşul mantıksal değil. Doğru ya da yanlış üreten bir karşılaştırma yazın.</code> | — |
-| T022 | <code>Atama hedefi yazılabilir değil. Bir değişken, değiştirilebilir alan veya dizi öğesi seçin.</code><br><code>Başvuru yolu salt okunur. Yazılabilir bir değişkene başvurun.</code><br><code>Bu yoldan değiştirilebilir başvuru alınamaz. Öğeyi yerel değişkende değiştirip dizi_yaz ile geri yazın.</code><br><code>Sabit bir değere yazılamaz. Değer değişecekse değişken tanımlayın.</code><br><code>Satır içi komut hedefe yazamıyor. Çıktı için değiştirilebilir bir değişken seçin.</code> | [04-bellek](04-bellek.md), [15-hatalar](15-hatalar.md) |
+| T022 | <code>Atama hedefi yazılabilir değil. Bir değişken, değiştirilebilir alan veya dizi öğesi seçin.</code><br><code>Başvuru yolu salt okunur. Yazılabilir bir değişkene başvurun.</code><br><code>Bu yoldan değiştirilebilir başvuru alınamaz. Öğeyi yerel değişkende değiştirip dizi_yaz ile geri yazın.</code><br><code>Kapanışa kopyalanan ada yazılıyor, dışarıda değişmez. Yeni değeri 'ver' ile döndürün.</code><br><code>Sabit bir değere yazılamaz. Değer değişecekse değişken tanımlayın.</code><br><code>Satır içi komut hedefe yazamıyor. Çıktı için değiştirilebilir bir değişken seçin.</code> | [04-bellek](04-bellek.md), [15-hatalar](15-hatalar.md) |
 | T023 | <code>Dönüş deyimi işlev dışında. 'ver' deyimini işlevin içine taşıyın.</code> | — |
-| T024 | <code>Ad bir yerleşik işlev için ayrılmış. Farklı bir ad seçin.</code><br><code>Bu ad zaten kullanılıyor. Bildirimlerden birinin adını değiştirin.</code><br><code>Parametre, değişken veya alan çakışıyor. Aynı kapsamdaki adları ayırın.</code><br><code>İçe aktarılan ad yerel tanımla çakışıyor. Üyeyi modül adıyla birlikte kullanın.</code> | [03-veri](03-veri.md), [06-moduller](06-moduller.md), [11-generic](11-generic.md), [14-proje](14-proje.md), [15-hatalar](15-hatalar.md) |
+| T024 | <code>Ad bir yerleşik işlev için ayrılmış. Farklı bir ad seçin.</code><br><code>Bu ad zaten kullanılıyor. Bildirimlerden birinin adını değiştirin.</code><br><code>Desendeki ad bir sabitin adı, değeri sınanmaz. Değerini yazın ya da adı değiştirin.</code><br><code>Parametre, değişken veya alan çakışıyor. Aynı kapsamdaki adları ayırın.</code><br><code>İçe aktarılan ad yerel tanımla çakışıyor. Üyeyi modül adıyla birlikte kullanın.</code> | [03-veri](03-veri.md), [06-moduller](06-moduller.md), [11-generic](11-generic.md), [14-proje](14-proje.md), [15-hatalar](15-hatalar.md) |
 | T026 | <code>Bu tip adı daha önce tanımlanmış. Tipe başka bir ad verin.</code><br><code>Yapı ya da çeşit daha önce tanımlanmış. Tek bir tanım bırakın.</code> | — |
 | T027 | <code>Döngünün kaynağı dizi değil. 'için' döngüsüne Dizi&lt;T&gt; tipinde bir değer verin.</code> | — |
 | T028 | <code>Bit işlemi tamsayı gerektiriyor. İşlecin yanında tamsayı kullanın.</code><br><code>Dizi indisi tamsayı değil. Çağrının ikinci argümanına tam32 verin.</code><br><code>Dizi kapasitesi tamsayı değil. Kapasiteyi tam32 olarak verin.</code><br><code>Kaydırma miktarı veya bit işleminin girdisi geçersiz. Tamsayı kullanın.</code> | — |
@@ -230,6 +230,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T051 | <code>İçe aktarma giriş dosyasına dönüyor. Ortak tanımları ayrı bir modüle taşıyın.</code> | — |
 | T052 | <code>Çeşitte 256'dan fazla varyant var. Varyantları birden çok çeşide ayırın.</code> | — |
 | T053 | <code>Bu tipte eşitlik karşılaştırması yapılamıyor. Karşılaştırılabilir bir öğe seçin.</code> | [11-generic](11-generic.md) |
+| T054 | <code>Aynı yere iki değiştirilebilir başvuru veriliyor. Birini kaldırın ya da ayrı bir değer verin.</code> | — |
 | V001 | <code>Vektör şeridinin tipi geçersiz. Sayısal veya mantıksal bir tip seçin.</code><br><code>vektor_doldur için şerit tipi geçersiz. Sayısal veya mantıksal bir değer verin.</code> | — |
 | V002 | <code>Vektörün şerit sayısı geçersiz. 2, 4, 8, 16, 32 veya 64 şerit seçin.</code> | — |
 | V003 | <code>Vektör karşılaştırmasında tip veya şerit sayısı farklı. Aynı tipte iki vektör verin.</code><br><code>Vektörler uyuşmuyor. Şerit tiplerini ve sayılarını eşitleyin.</code> | — |
