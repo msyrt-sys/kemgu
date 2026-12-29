@@ -244,7 +244,9 @@ def tasma(c):
         once = c.sayi('ps2_irq1_sayi')
         c.q.call('input-send-event', {'events': olaylar})
         wait_for(c.p, lambda: c.sayi('ps2_irq1_sayi') >= once + len(olaylar))
-    bas, birak, kayip = wait_for(c.p, lambda: ps2_say(c.ser.read_bytes()), seconds=60)
+    # Konuk süre dolana kadar susup uyur. Çekirdek saatinin ilerlemesi donmadığını gösterir.
+    bas, birak, kayip = wait_for(c.p, lambda: ps2_say(c.ser.read_bytes()), seconds=60,
+                                 ilerleme=lambda _: c.sayi('kem_tik'))
     assert birak == 0 and kayip > 0 and adet - bas == kayip, (adet, bas, birak, kayip)
     c.key('a', False)
     satir(c, f'PS2_KAYIP {kayip} 0 0')
