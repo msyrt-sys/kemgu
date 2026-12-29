@@ -10,3 +10,5 @@ ve dayanıklılık takımları ile QEMU çalıştırılmadı. Seçici `python3 t
   birebir. `oturum.py` tabanda 14.400 adımda 2.796 KiB açıklıkla kırmızı.
   17 × 20.000 ölçüm adımı, her oturumda ayrıca 2.000 ısınma. Sayaçlı didChange
   deneyi 22.000. okumada 22.000 açış, 0 kapatış ve 22 yuva bloğu gösterdi.
+- [x] 2 · 15.23 · Yedi veri grubunun ömrü ve eski bırakılma noktaları bulgularda.
+  1.000 ile 22.000. okumada bölge bakiyesi aynı (3). Yuva artışı ise 21 blok.
