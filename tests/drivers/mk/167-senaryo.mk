@@ -4,6 +4,9 @@ DALGA167_DAHIL := 1
 ifneq ($(filter Makefile,$(MAKEFILE_LIST)),)
 # Çizim birim sınaması temiz ağaçta da konak çalışma nesnesini kullanır.
 _calistir_dalga29_ciz: $(BUILD)/kdl_runtime.o
+# guc_s3_kur yalnız TCG kimliğinde FACS vektörünü kurar. Açık ve
+# kapalı deneylerin tek farkı ICH9-LPC.disable_s3 olmalı.
+_dalga44-uyku _dalga51-guc-ayari: export KEMGU_HIZLANDIRICI := tcg
 test_tumu kapi_sinifi_diger: calistir_senaryo167
 endif
 # Yaş kaydıyla aynı veriyi kullan. Teslimde --zorunlu eşleşme ister.
