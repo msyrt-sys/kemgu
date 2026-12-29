@@ -23,3 +23,10 @@ Taban c33f5e2a8, yerel codex/dalga179 dalı. Paralel koşum eki gereği yalnız 
 
 - Derlenmiş BSP ve AP yollarında CR0/CR4 yazımı 4 → 0, FXSAVE ve FXRSTOR ikişerden birere indi. Eski çekirdek yeni makine kodu denetimini geçemedi. Aynı 17 dilimde 136378 → 136157 TCG komutu.
 - calistir_hiz179 geçti. XMM15 uyku dönüşünde korundu, sonraki PID sıfır gördü. Bölüm 2 için calistir_bm_x86_surec de geçti.
+
+## 4b. ARM boşta bekleme ve tablet
+
+- 4 vCPU, 1 iş. Boş iki AP'nin kilit girişi 2032 ve 8864 → 0 ve 0. Eski sürüm sayaç sınırını geçemedi. Boş kontrolünden sonra, WFE öncesinde yayımlanan iş TCG ve KVM ile AP1'de tamamlandı, iki vekil işlem ve bütün çıkışlar görüldü.
+- calistir_arm_smp_surec, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik sıfırla döndü. Paralel hesap doğru, KVM hızlanma ölçümü yük nedeniyle OLCULEMEDI (CPU 0,96). Zaman eşiği değiştirilmedi.
+- Tablet Dalga 176'da düzelmiş. Dört olay tek bildirim. Geçici kopyada olay başına ek zil, çıkış 65. Üründe ek değişiklik yok.
+- İlk açılış sondası taşınan sunum çağrısına bağlandı. Sabotaj envanteri sona bırakıldı.
