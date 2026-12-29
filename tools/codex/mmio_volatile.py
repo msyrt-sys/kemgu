@@ -5,6 +5,8 @@ import re
 import subprocess
 
 # Bekleme döngüsü, aygıt okumasına giden çağrı yolu, yükleme genişliği.
+# `vnet_al` beklemez, çağıranın döngüsünde yoklanır: okuma her çağrıda bellekten yapılmalıdır.
+DONGUSUZ = {'vnet_al'}
 BEKLEMELER = (
     ('vblk_gonder', ('vblk_o16',), 16),
     ('vnet_gonder', ('vblk_o16',), 16),
@@ -138,11 +140,11 @@ def denetle(w, liste):
     opt = ir_islevleri(w/'o2.ll',adlar)
     asm = asm_islevleri(w/'k.elf',adlar)
     for ad, yol, bit in liste:
-        for asama, deger in [('IR', ir_kanit(ham,(ad,*yol),bit)),
-                              ('O2 IR', ir_kanit(opt,(ad,*yol),bit)),
-                              ('objdump', asm_kanit(asm,(ad,*yol),bit))]:
+        for asama, deger in [('IR', ir_kanit(ham,(ad,*yol),bit,ad not in DONGUSUZ)),
+                              ('O2 IR', ir_kanit(opt,(ad,*yol),bit,ad not in DONGUSUZ)),
+                              ('objdump', asm_kanit(asm,(ad,*yol),bit,ad not in DONGUSUZ))]:
             if not deger:
-                raise SystemExit(f'MMIO RED {ad} {asama}: döngü içinde {bit} bit aygıt okuması bulunamadı')
+                raise SystemExit(f'MMIO RED {ad} {asama}: beklenen yerde {bit} bit aygıt okuması bulunamadı')
         print(f'MMIO OK {ad} i{bit} IR/O2/objdump',flush=True)
 
 
