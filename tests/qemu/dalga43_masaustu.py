@@ -1986,7 +1986,10 @@ def olcekli_profil_kos(w, nvme, sata, veri, elf, ornek):
     glif = gri_metin('>')
     _, sol8, ust8, en, boy = gorunum139.pencere(1280, 720, 8)
     birlesim = (en+12)*boy*9//4
-    saat_x, saat_y, saat_gen, saat_yuk = 1812, 1056, 96, 24
+    saat_x = (1280-72)*3//2
+    saat_y = gorunum139.cubuk(720)*3//2
+    basamak, saat_yuk = 8*3//2, 16*3//2
+    saat_gen = 8*basamak
 
     def saat_pikselleri(veri):
         gen, _ = fiziksel
@@ -2043,9 +2046,17 @@ def olcekli_profil_kos(w, nvme, sata, veri, elf, ornek):
                 # Saat yenilemesi sürükleme ile aynı aralığa denk gelebilir.
                 _, _, veri = screendump(c.q.f, w/'profil-saat.ppm', c.q.response)
                 saat = saat_pikselleri(veri)
-                assert donen == birlesim + saat_gen * saat_yuk and saat != onceki_saat, (i, donen)
-                donen -= saat_gen * saat_yuk
-                print(f'DALGA45 PROFIL kare {i}: saat yenilemesi {saat_gen * saat_yuk} piksel', flush=True)
+                # masa_saat_fark saniyenin bir veya iki basamağını,
+                # dakika değişince sekiz hücreyi sunar. Alanı sayaca
+                # bakmadan, iki görüntüde değişen ilk hücreden hesapla.
+                fark = {k//3 % saat_gen // basamak
+                        for k, (a, b) in enumerate(zip(onceki_saat, saat, strict=True)) if a != b}
+                assert fark, (i, donen)
+                adet = 8 if min(fark) < 6 else 8-min(fark)
+                ek = adet*basamak*saat_yuk
+                assert donen == birlesim + ek, (i, donen, fark, ek)
+                donen -= ek
+                print(f'DALGA45 PROFIL kare {i}: saat yenilemesi {ek} piksel', flush=True)
             alanlar.append(donen)
             onceki_saat = saat
         fare_olayi(c, 'rel', axis='x', value=2)
