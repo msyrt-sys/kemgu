@@ -26,3 +26,19 @@ zorunluluğu olan son kapı tüm grupları baştan derler.
   bit maskesi, denge, su hacmi, üç ulaşım tipi, özyineli ağaç, genel halka,
   asansör ve ızgara. İlk ret yok. Toplam 175 farklı program-girdi çifti,
   10 ayrı model dosyası. Ortak yardımcı hariç program başına 100–119 satır.
+
+- 10.05 · `make -j2 calistir_gercek162 calistir_kapi_kayit calistir_kapi_kapsam calistir_kapi_butcesi`
+  geçti. 434 koşum 32,60 sn, 969 kapı ve 631 çağrı. Bütçe alt takımında 58
+  sınamadan biri atlandı. Seçici QEMU gerektiren `calistir_bm_x86_belge15`
+  hedefini de seçiyor. Bu dalgada QEMU yasak. Yerel çağrıda yalnız o hedef
+  yerine ortak `calistir_uretilenler` önkoşulu çalıştırıldı. Depodaki seçici değişmedi.
+- 1–4 için ortak `make -j1 test_secili TABAN=c81b64986` 14 sn, rc=2.
+  Belge 9/9 geçti. Tek bayat çıktı KAPI_YUZEY_HARITASI.md, yenileme kapanışta.
+
+## 5–6 · Kusur ve belge ayrımı
+
+- İlk denemede reddedilen üç satırın tümü TSV'de. Geçerli ret ve yanlış
+  sonuç saptanmadı. C162 kaydı yok. Üç kitap sayfası için öneri yazıldı.
+- 5–6 için aynı seçili komut 1 sn, rc=2. Tabanda bulunan Kabul_Kaydi.md
+  belge envanterinde yoktu. İzinli codex162_belgeler.tsv dosyasına bir satır
+  eklenince `make -j2 calistir_belge_baglari` geçti. 150 belge doğrulandı.
