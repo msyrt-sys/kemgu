@@ -30,8 +30,12 @@ def dene(ad, kod):
 
 
 def x86():
-    s = govde(oku(X86 / "kem_apic_hw.kem"), "smp_baslat")
-    dene("sipi", oku(DIZIN / "sipi.kem.in") + s[s.index("        no = 1;"):])
+    kaynak = oku(X86 / "kem_apic_hw.kem")
+    s = govde(kaynak, "smp_baslat")
+    ap = govde(kaynak, "kem_ap_giris")
+    kod = "çıplak işlev yayin181(k: tam64,id: tam64) {\n"
+    kod += kes(ap, "        kem_mmio_yaz64(k+40,id);", "        smp_acilis_dene(no);") + "}\n"
+    dene("sipi", kod + oku(DIZIN / "sipi.kem.in") + s[s.index("        no = 1;"):])
 
 
 def soket():

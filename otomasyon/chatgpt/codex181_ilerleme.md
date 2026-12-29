@@ -72,3 +72,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - Belleğe yazmadan rep sayacını ölçen modelde -1 doğrudan çağrısı 131. Sıfır ve negatif sayı artık erken dönüyor. Geri alma 131. Üretim çağıranından negatif değer gösterilemedi.
 - Seçici tam takım. `calistir_onarim181 calistir_hiz174 hiz174_sifir_qemu` 5 sn. Kirli sayfalarda 1840128 yazım.
+
+## Ek sınamalar · 20.25
+
+- Durdurma INIT'i reddedilirse geç AP gerçek yayım kolunda IRQ açamadı. İptal yazımını veya atomik sahiplenmeyi model girdisinden ayrı ayrı çıkarınca 19. VirtIO doluluk denetimi kaldırılınca 23. Seçici tam takım, onarım kapısının 12 konak modeli 2,01 sn.
+- Altı AHCI testi ve ayrı ATAPI komut deneyi geçti. 31/32 blokta DMA, komut uzunluğu ve PRDT doğru, 33 reddedildi. 32 blokta iki baytlık sınır sıfır. Fiziksel köprü davranışına dair kanıt yok.
