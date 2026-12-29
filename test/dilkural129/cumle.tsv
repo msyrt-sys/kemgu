@@ -86,7 +86,7 @@ DT-TIP-003.05	64 bitten 8/16 bite veya kesirli64’ten kesirli32’ye daraltma E
 DT-TIP-003.06	`metin` için ayrıştırma gerekir.	ret	DT-TIP-003#3	1238af24eec29fbf2aec91a3d68c0bc9ba59bd888430302b26f19d8c79dbd7d1
 DT-TIP-003.07	Kesirli sayı tamsayıya dönüşürken kesir bölümü atılır.	çalışma sonucu	DT-TIP-003#1	9abad06a821f42e6e53c61e91705f10cde5b5721fd08772962d5baf638ef504f
 DT-TIP-003.08	Dönüşüm sınıra doyar, NaN sıfır verir.	çalışma sonucu	DT-TIP-003#1	c5b76b55054a781ca7913773131289c891f9586fa2ea0f9b57354bc272b41e8f
-DT-TIP-003.09	Vektör dönüşümü yalnız aynı tipe izin verir.	ret	DT-TIP-003#4	514c83a8ca166d1adf979a3a71d95d924f2e4079a8f6511c208896000fc58f35
+DT-TIP-003.09	Vektör dönüşümünde eşit sayıda sayısal şeride skaler kurallar uygulanır.	kabul	DT-TIP-003#4,DT-TIP-008#8	646dbe35bf1a9273ad42b795f0fc631ff9f846a5d6fd79ab0fa88a600570569c
 DT-TIP-003.10	Ham adres yalnız güvensiz blokta NUL sonlu metne dönüşür.	ret	-	0e5f087302b80a3117d2ea3eae8c1381752de0e8e85fb02a0928aec92bab5058
 DT-TIP-003.11	Kesirli sayılarda tekli `-` işareti çevirir; `-0.0` eksi sıfırdır.	çalışma sonucu	-	22444dc5bb14487e6abe6c29d3e1dae9886c866735fe010918df3d925775f184
 DT-TIP-003.12	NaN karşılaştırmalarında yalnız eşitsizlik doğrudur.	çalışma sonucu	-	74b5b36f0489dc4e43d1d7954ec5d790a3eaabc2e60204318485f6abafc5e8de
@@ -160,6 +160,24 @@ DT-TIP-008.19	Bağlam yoksa V011 verilir.	ret	DT-TIP-008#6	36ba11ccc24659a915810
 DT-TIP-008.20	İndis `sabitsüre<T>` olamaz (CT002).	ret	-	3c4ba8f2ceea9038437620b856d8f1c1422817de00273be0425a5ddbee84313e
 DT-TIP-008.21	Tamsayı vektörlerinde `+` karşılıklı şeritleri toplar.	çalışma sonucu	check,dump	898ef06dc8eecf4a5996437a40c411b37c80f937ea5b48dafa821581edfbfb75
 DT-TIP-008.22	`vektor_topla` sonucu şeridin genişliğinde sarar.	çalışma sonucu	check,dump	c28fcb63944f37b46d5dccbec41b5b933db2416c54c7af6b4bb815cb824e7690
+DT-TIP-008.23	Kullanıcı tanımları yeni vektör yerleşiklerini gölgeler.	kabul	DT-TIP-008#12	d85229d2f05e90750c6dd460689f63f0fa09a6ffc82511c035ea6e614d898dec
+DT-TIP-008.24	Gizli argüman CT003 alır.	ret	DT-TIP-008#11	fdeb881f177e54f4e3f37b6fb9f24fb240ea9822b2f5a5119c89922aa00c6d95
+DT-TIP-008.25	Alt ve üst yarılar sırayı korur.	çalışma sonucu	DT-TIP-008#8	b587ef808ce11051241f8270094360b8d04d1d499c2bb42f0d2802c406fced8d
+DT-TIP-008.26	İki şeridin yarısı vektör olamaz.	ret	DT-TIP-008#13	fbadcacd962ab5e5330ecaf1919c338c4332591b5327949b93a7fa36ad2c6012
+DT-TIP-008.27	Birleştirmede ilk argüman alttadır.	çalışma sonucu	DT-TIP-008#8	45e242c937202784ba4524feb32e82200b7bc829d85ea007acf5df61dd3a4b2f
+DT-TIP-008.28	Birleştirme 64 şeridi aşamaz.	ret	DT-TIP-008#14	aeba85ff761f854d16bcf232d5c473aa03adfb4015a96e3ba37011f2fe44396e
+DT-TIP-008.29	Karıştırma her şerit için bir tamsayı literali ister.	kabul	DT-TIP-008#8	1dd539d0ccc8080c79c3d08072894aae20c2e0491e67521b12f76ce9bb692d38
+DT-TIP-008.30	Dizinler aralıkta tekrarlanabilir.	çalışma sonucu	DT-TIP-008#8	98626992a120932c01588ebdb09d34a647a6ea4b269cf834b33220e2e08ad07f
+DT-TIP-008.31	Geçersiz karıştırma dizini V020 alır.	ret	DT-TIP-008#9	e05345a8db4ac650458c1ea5f923b5cbd7a515c701beb79f121151f075624b2c
+DT-TIP-008.32	Tablo iki 16 baytlık vektör alır.	kabul	DT-TIP-008#10	9623d9cc1c6197d2b10fee4095f70894d95b1c13c4f713da68fd279cb1bbc1c8
+DT-TIP-008.33	Her dizin kendi şeridinin sonucunu seçer.	çalışma sonucu	DT-TIP-008#10	c970d4dcedaf48a5cac5a4f7b0e4c192f9e2a9de58e03efe36c09252a8f2b86a
+DT-TIP-008.34	Aralık dışı tablo seçimi sıfır verir.	çalışma sonucu	DT-TIP-008#10	51d1974d4147195f658615a9505f2213ce7e478e6270a00d7cb14f5c24117277
+DT-TIP-008.35	x86_64 tablo komutu SSSE3 gerektirir.	üretim	DT-TIP-008#10	ca7fb4c110e638032d99a5bd323c452f2d1c22146e11aa2936f2143c772caf51
+DT-TIP-008.36	Maske dtam64 döndürür.	kabul	DT-TIP-008#8	130e47ff6190ff0d65d72c54f7ff9f2ed267b2d54a8f8dc32d927d47a7694741
+DT-TIP-008.37	Şerit numarası bit numarasıdır.	çalışma sonucu	DT-TIP-008#8	8a725c522623b409b0386ca61bc7cf9da95898f73876e74974de56db3388f44e
+DT-TIP-008.38	Kalan bitler sıfırdır.	çalışma sonucu	DT-TIP-008#8	08af456b6d61798d4996f7927783e90fc474dca2bc865fd1e2a4ba8e6f34d4ae
+DT-TIP-008.39	Doğru şerit sayısı tam32 döner.	çalışma sonucu	DT-TIP-008#8	b98cc399e4495e9c5d8fb61546a910a464790426f10418eebbe227bb5495c1fd
+DT-TIP-008.40	Mantıksal indirgemeler herhangi ve hepsi koşullarını sınar.	çalışma sonucu	DT-TIP-008#8	b73e1fd631ab9161b652fba1c6b2154dd81aeb66744e638c92bb3770f51264a1
 DT-TIP-009.01	Aynı genişlikteki işaretli ve işaretsiz tipler farklıdır.	ret	DT-TIP-009#2	c33ba59b6f692930a626d6f73967080c7fa59876b2633a713f2d043d34ad1665
 DT-TIP-009.02	İki somut yapı tipinde ad ve tip argümanları karşılaştırılır.	ret	-	ba8c5db377f95d6d842ede3d45acc74755684991b7c40c9e82da7107e33e86dc
 DT-TIP-009.03	Öğe, başvuru hedefi, değişebilirlik, parametre sırası ve sonuç eşleşir.	ret	DT-TIP-009#1	e66b8a917b53a781b50b8a3cc2c6e855c56237311c7365378d83c4833a5b0db8
