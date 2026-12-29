@@ -138,10 +138,10 @@ def tablo(veri):
             if 'rastgele_aygit_' in ad:
                 notlar.append('4096 üstü sözleşmede hata')
             if ad=='regex.derle' and n>65536:
-                notlar.append('Komut sınırı, hata kolu')
+                notlar.append('Komut sınırı, kitaplık bayt dizisine kopyalayıp doğruluyor, C doğrudan doğruluyor')
             if ad in ('matris.mat_birim','matris.mat_iz') and n==8192:
                 notlar.append('45×45, 8100 bayt')
-            if c/y<.8:
+            if c/y<.8 and not (ad=='regex.derle' and n>65536):
                 notlar.append(neden(ad))
             satir.append(f'{ad}\t{tur}\t{IS[ad][3]}\t{n}\t{c:.2f}\t{e:.2f}\t{y:.2f}\t{100*c/y:.2f}\t{e/y:.3f}\t'+(' / '.join(notlar) or '≥80'))
     return '\n'.join(satir)+'\n'
