@@ -8,8 +8,9 @@ satir = []
 for fm in re.finditer(r'define [^@]*@"?([\w.$]+)"?\((.*?)\n\}', t, re.S):
     ad, govde = fm.group(1), fm.group(0)
     olustur = re.findall(r'(%\d+) = call ptr @kdl_bolge_olustur\(\)', govde)
-    yerel = olustur[0] if olustur else None          # işlev girişi: ρ_yerel
-    tur = set(olustur[1:])                            # [D-775] döngü gövdesi girişi: tur bölgesi
+    giris = re.split(r'\n\w+:', govde.split('entry:', 1)[-1])[0]
+    yerel = next((r for r in olustur if f'{r} = call ptr @kdl_bolge_olustur()' in giris), None)   # işlev girişi: ρ_yerel
+    tur = set(olustur) - {yerel}                      # [D-775] döngü gövdesi girişi: tur bölgesi ([D-1560] ρ_yerel'siz de olur)
     for c in re.finditer(r'call [^@]*@"?((?:\w+\.)?(?:saf_|kirli_)\w+)"?\(ptr (%\w+)', govde):
         r = c.group(2)
         satir.append(f'{ad} {c.group(1)} {"yerel" if r == yerel else "tur" if r in tur else "caller"}')

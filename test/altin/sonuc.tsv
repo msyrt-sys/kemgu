@@ -1517,6 +1517,9 @@ test/cg_korpus/cg_tc223_ic_modul.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_tc223_yerlesik.kem	55839b7d2047273c2040a5fa35c664fd85029466f96968365471e2e710d4af73	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_tc223_yerlesik.kem	=	yapı	-	-	-	{"imza":["lambda_0:i32","lambda_1:i32","lambda_2:i32","m.al:i32","main:i32"],"volatile":0}
 test/cg_korpus/cg_tc223_yerlesik.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_tc225_bolge_gecisli.kem	d023a7eb3c705167677f5560d6fa46b6b70bb92867403e6ea6321976f675b327	bölge	-	-	-	{"dizi":"YG","ortam":""}
+test/cg_korpus/cg_tc225_bolge_gecisli.kem	=	yapı	-	-	-	{"imza":["Kutu.dizi:ptr","Kutu.uzun:i32","aynen:ptr","bir_ekle:i32","boylu:i32","kac:i32","kendi_adi:ptr","m.boy:i32","m.cift:i32","m.harfler:ptr","m.tek:i32","main:i32","sec$ptr:ptr","tut:void","uygula_n:i32"],"volatile":0}
+test/cg_korpus/cg_tc225_bolge_gecisli.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_tekkez_genis_literal.kem	e616799772436230b9f3179bec959795f4bf2f4736405f6e4cce18022fb7e1ab	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_tekkez_genis_literal.kem	=	yapı	-	-	-	{"imza":["al:i64","kucuk:i8","main:i32"],"volatile":0}
 test/cg_korpus/cg_tekkez_genis_literal.kem	=	çalışma	42	boş	[]	-
@@ -3968,6 +3971,7 @@ test/ornekler/virtio_selfhost.kem	c5fb2637bc70f030fb8f4230685adf5b9f1fe3dae81d98
 test/ornekler/virtio_selfhost_rw.kem	f3ce89b3e25f3c8edae72a4d1ca45085aedc578eb96818e203bbfcc31d2a69f6	çalışma	MMIO	boş	[]	-
 test/perf/bench1.kem	17b22264c0a926c3a9a67daf594d612fd7bb816d8f4a974d3ab581efa975f986	bölge	-	-	-	{"dizi":"Y","ortam":""}
 test/perf/bench2.kem	e917d8b4b673f7418a3e97d88f055bec9efc0481aa3b1d085828f77a397377ec	bölge	-	-	-	{"dizi":"Y","ortam":""}
+test/perf/bolge_gecisli.kem	6863aa5a1d70ee62791e3d71504e01befcfc4b75778e493b3ba6bddf18a372af	bölge	-	-	-	{"dizi":"CCYCCY","ortam":""}
 test/perf/bolge_tembel.kem	d1e3383a9c17e550f6b822078eb145e3708481e529089d5d607e9d0fb02414c5	bölge	-	-	-	{"dizi":"Y","ortam":""}
 test/stdlib/dalga110/uyum.kem	93c6897b2aad4e65f66f44d1a801ee79eeaf09b03690b2f2d240b71c3bc2ffc4	bariyer	-	-	-	{"arm_lfence":0,"csdb":216,"lfence":216}
 test/stdlib/test_kripto.kem	9ac48660f8d41ce1bde28c071f5585594aff7606133a5e5fae2a6531aeb30810	bariyer	-	-	-	"ret"

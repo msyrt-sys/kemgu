@@ -11,6 +11,8 @@
 #       önce 1'di) — tur bölgesi açılsaydı en az 1 olurdu
 #   (2) dört işlev de IR içinde bulunmalı (pozitif `tahsisli` dahil)
 #   (3) çıkış 42
+#   (4) [D-1560] test/perf/bolge_gecisli.kem: geçişli kanıt. Tahsise ulaşmayan çağrı (özyineleme, karşılıklı özyineleme, yöntem,
+#       aynen dönen dizi) 0, ulaşan tam 1 bölge açar; 10 milyon turda bellek artmaz. "Hepsi gerekmez" ve "hepsi gerekir" kırmızıdır.
 # ============================================================================
 set -u
 : "${EXE=$(test -x build/codegen.exe && echo .exe)}"
@@ -20,7 +22,7 @@ for x in "$CODEGEN"; do [ -x "$x" ] || { echo "🔴 HATA: $x YOK — kapı KOŞM
 F=test/perf/bolge_tembel.kem
 W=$(mktemp -d build/bolge_tembel.XXXXXX); trap 'rm -rf "$W"' EXIT
 "$CODEGEN" --llvm "$F" > "$W/s.ll" || { echo "🔴 öz --llvm başarısız"; exit 1; }
-say() { awk -v fn="$2" '$0 ~ "^define .*@"fn"\\(" {on=1; n=0; next} on && /kdl_bolge_olustur\(\)/ && /call/ {n++} on && /^}/ {print n; exit}' "$1"; }
+say() { awk -v fn="$2" '/^define / && index($0, "@"fn"(") {on=1; n=0; next} on && /kdl_bolge_olustur\(\)/ && /call/ {n++} on && /^}/ {print n; exit}' "$1"; }
 hata=0
 for fn in yaprak dongu tahsisli main; do
   s=$(say "$W/s.ll" "$fn")
@@ -33,6 +35,23 @@ s=$(say "$W/s.ll" tahsisli); [ "${s:-x}" = "1" ] || { echo "🔴 tahsisli öz de
 t=s
 clang -x ir "$W/$t.ll" -x none "$RT" -o "$W/$t.out" 2>"$W/$t.err" || { echo "🔴 $t link başarısız"; head -3 "$W/$t.err"; hata=1; exit 1; }
 "$W/$t.out"; rc=$?; [ $rc -eq 42 ] || { echo "🔴 $t çıkış $rc (bekl 42)"; hata=1; }
+
+# (4) geçişli kanıt
+G=test/perf/bolge_gecisli.kem
+"$CODEGEN" --llvm "$G" > "$W/g.ll" || { echo "🔴 $G: --llvm başarısız"; exit 1; }
+clang -O1 -w -x ir "$W/g.ll" -x none "$RT" -o "$W/g.out" 2>"$W/g.err" || { echo "🔴 $G link başarısız"; head -3 "$W/g.err"; exit 1; }
+"$W/g.out"; rc=$?; [ $rc -eq 42 ] || { echo "🔴 $G çıkış $rc (bekl 42)"; hata=1; }
+for b in fib:0 m.cift:0 m.tek:0 m.say:0 c_cift:0 c_say:0 c_yontem:0 c_aynen:0 aynen:0 c_metinler:0 \
+         c_dis:1 c_ic:1 c_dal:1 c_sabit:1 oku:1 c_yaz:1 c_yeni:1; do
+  s=$(say "$W/g.ll" "${b%:*}"); [ "${s:-x}" = "${b#*:}" ] || { echo "🔴 ${b%:*}: ${s:-yok} bölge (bekl ${b#*:})"; hata=1; }
+done
+if python3 -c 'import resource' 2>/dev/null; then
+  for k in 0 1 2 3 4 5 6 7 8 9 10 11; do
+    m=$(python3 -B -c 'import resource,subprocess,sys
+subprocess.run(sys.argv[1:],stdout=subprocess.DEVNULL); print(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)' "$W/g.out" 770000 $k)
+    [ "$m" -lt 40000 ] || { echo "🔴 şekil $k: 10 milyon turda $m KiB (tavan 40000): bölge açılmadığı için sızıyor"; hata=1; }
+  done
+else echo "⚠ bellek ölçümü bu platformda yok (resource); bölge sayıları ölçüldü"; fi
 
 [ $hata -eq 0 ] && echo "=== bölge tembelliği: 4/4 işlev bulundu, yaprak bölgesiz, döngü bölgesiz, tahsisli bir bölge, çıkış 42 ===" && exit 0
 exit 2

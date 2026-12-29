@@ -1,0 +1,101 @@
+// [D-1560] Geçişli bölge kanıtı: hiçbir yolda tahsise ulaşmayan çağrı için bölge açılmaz, ulaşan için açılır.
+// `calistir_bolge_tembel` işlev başına bölge sayısını (adın yanındaki sayı) ve tur sayısı arttıkça belleğin sabit kaldığını ölçer.
+// Argümansız koşum 42 ile biter; argüman tur sayısıdır.
+sabit TABLO: Dizi<tam32> = [40, 2, 0];
+
+modül m {
+    // Modül işlevi "bölge-kapalı" sayılmaz: yanıtı yalnız çevrim kanıtı verir.
+    genel işlev cift(n: tam32) -> tam32 { eğer n == 0 { ver 1; } ver tek(n - 1); }             // 0
+    genel işlev tek(n: tam32) -> tam32 { eğer n == 0 { ver 0; } ver cift(n - 1); }             // 0
+    genel işlev say(n: tam32) -> tam32 { eğer n < 1 { ver 0; } ver say(n - 1) + 1; }           // 0
+    // `ic` önce yalnız `dis`e bağlıdır; `dis` sonradan ayırır: ikisi de "gerekir" olmalı.
+    genel işlev dis(n: tam32) -> tam32 {
+        eğer n < 1 { ver 0; }
+        değişken r: tam32 = ic(n - 1);
+        ver r + metin_uzunluk(metin_birlestir("a", "b"));
+    }
+    genel işlev ic(n: tam32) -> tam32 { eğer n < 1 { ver 0; } ver dis(n - 1); }
+    genel işlev dal(n: tam32) -> tam32 {
+        eğer n == 3 { ver metin_uzunluk(metin_birlestir("xy", "z")); }
+        eğer n < 1 { ver 0; }
+        ver dal(n - 1);
+    }
+    genel işlev sabitten(i: tam32) -> tam32 { ver TABLO3[i]; }
+    sabit TABLO3: Dizi<tam32> = [1, 2, 3];
+}
+
+yapı Nokta { x: tam32; y: tam32; }
+uygula Nokta {
+    işlev topla(&kendin) -> tam32 { ver kendin.x + kendin.y; }                    // 0
+    işlev yaz(&kendin) -> tam32 { ver metin_uzunluk(tam_metin(kendin.x olarak tam64)); }
+}
+
+işlev fib(n: tam32) -> tam32 { eğer n < 2 { ver n; } ver fib(n - 1) + fib(n - 2); }            // 0
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev aynen(d: Dizi<tam32>) -> Dizi<tam32> { ver d; }                                          // 0
+işlev yeni(n: tam32) -> Dizi<tam32> { ver [n, n + 1]; }
+işlev ek(a: metin) -> metin { ver metin_birlestir(a, "!"); }
+
+// Bölge-kapalı çağıranlar: karar yalnız çağrılanın kanıtındadır.
+işlev c_cift(n: tam32) -> tam32 { ver m::cift(n) + m::tek(3); }                                // 0
+işlev c_say(n: tam32) -> tam32 { ver m::say(n); }                                              // 0
+işlev c_dis(n: tam32) -> tam32 { ver m::dis(n); }                                              // 1
+işlev c_ic(n: tam32) -> tam32 { ver m::ic(n); }                                                // 1
+işlev c_dal(n: tam32) -> tam32 { ver m::dal(n); }                                              // 1
+işlev c_sabit(i: tam32) -> tam32 { ver m::sabitten(i); }                                       // 1
+işlev oku(i: tam32) -> tam32 { ver TABLO[i]; }                                                 // 1
+işlev c_yontem(n: &Nokta, d: Dizi<tam32>) -> tam32 { ver n.topla() + dizi_al(d, 1); }          // 0
+işlev c_yaz(n: &Nokta, d: Dizi<tam32>) -> tam32 { ver n.yaz() + dizi_al(d, 1); }               // 1
+işlev c_metinler(d: Dizi<tam32>) -> tam32 { değişken l: Dizi<metin> = []; ver dizi_boyut(l) + dizi_boyut(d); }   // 0
+işlev c_aynen(d: Dizi<tam32>, n: tam32) -> tam32 {                                             // 0: tur bölgesi de yok
+    değişken t: tam32 = 0;
+    için i: d { değişken a: Dizi<tam32> = aynen(d); t = t + dizi_boyut(a) + kimlik(i) - i; }
+    ver t + n;
+}
+işlev c_yeni(d: Dizi<tam32>) -> tam32 {                                                        // 1: yalnız tur bölgesi
+    değişken t: tam32 = 0;
+    için i: d { değişken a: Dizi<tam32> = yeni(i); t = t + dizi_al(a, 1); }
+    ver t;
+}
+işlev c_ek(d: Dizi<tam32>) -> tam32 { ver metin_uzunluk(ek("a")) + dizi_boyut(d); }
+
+// `tek` >= 0 ise yalnız o şekil koşar: bellek ölçümü şekil şekil yapılır.
+işlev yuk(tur: tam32, tek: tam32) -> tam64 {
+    değişken d: Dizi<tam32> = [5, 1];
+    değişken n: Nokta = Nokta { x: 3, y: 4 };
+    değişken t: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i < tur * 13 {
+        değişken k: tam32 = tek;
+        eğer tek < 0 { k = i % 13; }
+        değişken v: tam32 = 0;
+        eşleş k {
+            0 => { v = c_cift(5); }
+            1 => { v = c_say(5); }
+            2 => { v = c_ic(5); }
+            3 => { v = c_dis(5); }
+            4 => { v = c_dal(5); }
+            5 => { v = c_sabit(1); }
+            6 => { v = oku(1); }
+            7 => { v = c_yontem(&n, d); }
+            8 => { v = c_yaz(&n, d); }
+            9 => { v = c_aynen(d, 1); }
+            10 => { v = c_yeni(d); }
+            11 => { v = fib(3); }
+            _ => { v = c_metinler(d) - 2; }
+        }
+        t = t + v olarak tam64;
+        i = i + 1;
+    }
+    ver t;
+}
+işlev main() -> tam32 {
+    değişken tur: tam32 = 1;
+    değişken tek: tam32 = 0 - 1;
+    eğer arg_sayi() > 1 { tur = metin_tam(arg_al(1)) olarak tam32; }
+    eğer arg_sayi() > 2 { tek = metin_tam(arg_al(2)) olarak tam32; }
+    değişken d: Dizi<tam32> = [5, 1];
+    değişken t: tam64 = yuk(tur, tek);
+    eğer (tek < 0) ve (t != (tur olarak tam64) * 48) { yazdir_tam64(t); ver 1; }
+    ver 39 + c_metinler(d) + c_ek(d) - 3;
+}
