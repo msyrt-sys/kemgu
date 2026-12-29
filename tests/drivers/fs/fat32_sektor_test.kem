@@ -1,5 +1,5 @@
 // Python kâhini: tools/codex/dalga8_fikstur.py, FAT32 dosyası 1300 bayt / üç küme.
-kullan drivers::fs::fat32_sektor::{ FatSektor, FatSektorKaydi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_oku, fat_sektor_dizin_boyu, fat_sektor_bilgi, fat_sektor_listele };
+kullan drivers::fs::fat32_sektor::{ FatSektor, FatSektorKaydi, FatOkumaParcasi, fat_sektor_okuma_plani, fat_sektor_yeni, fat_sektor_koy, fat_sektor_oku, fat_sektor_dizin_boyu, fat_sektor_bilgi, fat_sektor_listele };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, BpbHatasi, bpb_coz };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
 kullan drivers::ortak::bayt::{ oku_u8, yaz_u8, yaz_le32, bayt_sifir };
@@ -97,6 +97,36 @@ işlev dene(b: Fat32Bpb) -> mantıksal {
         eşleş oku(&değişken s,"/dalga8.txt",doğru) { tamam(v) => { ver yanlış; } hata(e) => { ver s.gerekli == 0; } }
     } }
 }
+// Python: [(c//128,c%128*4,c+2050-2) for c in (126,127,128,131)]
+// Hızlı ve yavaş yürüyücü farklı FAT sektörlerindeyken ikinci sektör
+// eksik. Yeniden denemede ilk üç küme bitişik, dördüncü ayrık olmalı.
+işlev sektor_gecisi(b: Fat32Bpb) -> mantıksal {
+    eşleş fat_sektor_yeni(b) { hata(e)=>{ver yanlış;} tamam(v)=>{
+        değişken s: FatSektor=v;
+        değişken g: DizinGirdisi=DizinGirdisi {ad:"a",ozellik:0,ilk_kume:126,boyut:2048,dizin_mi:yanlış,tarih:0,saat:0};
+        değişken ilk: Dizi<dtam8> = bayt_sifir(512);
+        değişken son: Dizi<dtam8> = bayt_sifir(512);
+        yaz_le32(ilk,504,127); yaz_le32(ilk,508,128); yaz_le32(son,0,131);
+        eşleş fat_sektor_koy(&değişken s,32,ilk) { hata(e)=>{ver yanlış;} tamam(v)=>{} }
+        eşleş fat_sektor_okuma_plani(&değişken s,g,0,2048) {
+            tamam(p)=>{ver yanlış;} hata(e)=>{eğer s.gerekli!=33 {ver yanlış;}}
+        }
+        eşleş fat_sektor_koy(&değişken s,33,son) { hata(e)=>{ver yanlış;} tamam(v)=>{} }
+        eşleş fat_sektor_okuma_plani(&değişken s,g,0,2048) {
+            hata(e)=>{ver yanlış;} tamam(p)=>{
+                eğer dizi_boyut(p)!=2 veya s.gerekli!=0 { ver yanlış; }
+                değişken a: FatOkumaParcasi=dizi_al(p,0);
+                değişken z: FatOkumaParcasi=dizi_al(p,1);
+                eğer a.lba!=2174 veya a.bayt!=1536 veya z.lba!=2179 veya z.bayt!=512 { ver yanlış; }
+            }
+        }
+        // Aynı zincirin ilk bağlantısı bozulunca önceki plan kullanılamaz.
+        yaz_le32(ilk,504,126);
+        eşleş fat_sektor_okuma_plani(&değişken s,g,0,2048) {
+            tamam(p)=>{ver yanlış;} hata(e)=>{ver s.gerekli==0;}
+        }
+    } }
+}
 işlev main() -> tam32 {
-    eşleş bpb_coz(sektor(0)) { hata(e) => { ver 1; } tamam(b) => { eğer dene(b) ve iki_sektor(b,yanlış) ve iki_sektor(b,doğru) ve uzun_dizin(b) { ver 0; } ver 2; } }
+    eşleş bpb_coz(sektor(0)) { hata(e) => { ver 1; } tamam(b) => { eğer dene(b) ve iki_sektor(b,yanlış) ve iki_sektor(b,doğru) ve uzun_dizin(b) ve sektor_gecisi(b) { ver 0; } ver 2; } }
 }

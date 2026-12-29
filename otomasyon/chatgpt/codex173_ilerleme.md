@@ -29,3 +29,12 @@ ile seçimi önce sorguladım. Tam takım seçilirse bölüm kapılarını doğr
   sunum 3,769–240,629×.
 - `oranlar` üç ayrı bozmada tek baytlık sunumu, tek dağınık isteği ve
   tek TCP çerçevesini reddetti. Sağlam girdi rc 0. Seçim `test_tumu`.
+
+## C · 18.23–18.26 · FAT
+
+- Son sektör izini yalnız tek zincir yürüyüşü boyunca tutuyorum. Arama,
+  sonraki ve yeni değer okuma toplamı 64.948.240 → 18.516.918 komut.
+  Aynı 35 iş rc 0, 72,52 sn. TCG süresi donanım hızı değildir.
+- `bash otomasyon/chatgpt/dogrula.sh tests/drivers/fs/fat32_sektor_test.kem`
+  geçti. LBA eşitliğini geçici olarak hep doğru yapınca derleme geçti ama
+  çalıştırma exit 2 ile yakaladı. Geri alınca tekrar geçti. Seçim tam takım.
