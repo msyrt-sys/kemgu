@@ -67,3 +67,10 @@ ARM64 IR ve clang -O2 dökümleri eşleşti. Dar indisin kaldırılabildiği
 örnekte 6 → 4 döngü komutu, tek okumalı örnekte 4 → 3 komut var.
 Genel volatile ve taşma davranışına dokunulmadı. Ön denetimde envanter
 ve kapı yüzey haritası bayat. İki tablo kapanışta araçlarıyla yenilenecek.
+
+02.09. ARM ağ kapısı 303 sn ve 123 ARM56 vakasıyla, süreç103 13 sn,
+masa103 65 sn ile geçti. Masaüstünde açılış, klavye, dosya, izleme ve
+100 pencere turu tamamlandı. Seçiciye masaüstü ve yüzey modülünün
+Dalga 200 bağlantısı eklendi. 186 parçası ARM FD dosyasını zaten seçiyor.
+Önizlemede önceki dalgalarda kullanılan iki desen çakıştı. Uzantıdan
+bağımsız tekil desenle seçimde 16 hedef var, tam takım geri dönüşü yok.
