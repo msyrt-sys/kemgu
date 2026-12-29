@@ -24,12 +24,16 @@ Eski üç argümanlı `ge_kes` kaldırıldı. Dalga 99 panel sınaması kaynakta
 
 QMP duruşlarında kullanıcı ve çekirdek yığınlarından serbest bloklar düşülür. Çerçeve sütunu eksi boş çerçeve sayısının 4096 ile çarpımıdır. Doğrusal eğim, en büyük mutlak artık ve uçlar farkı için izin verilen sapma **0 B**. Genel bölge, etkin bölge ve yığın tepesi de aynı sınırda. Isınmadan sonra 300 iş arayla iki uç dahil 21 örnek.
 
-| Mimari | Canlı kullanıcı B | Çekirdek B | Kullanıcı / çerçeve / çekirdek B/iş | Devir | Isınma tepe µs | Sonraki tepe µs |
-|---|---:|---:|---|---:|---:|---:|
-| ARM64 | 278.928 | 2.651.664 | 0 / 0 / 0 | 6.000 | 33,312 | 195,968 |
-| x86_64 | 278.928 | 3.364.384 | 0 / 0 / 0 | 6.000 | 4.435,572 | 4.859,720 |
+Aşağıdaki değerler son kodun aynı uzun koşusundandır. Her satırda 6.000 devir ve kullanıcı, çerçeve, çekirdek için 0 B/iş ölçüldü. Isınma sonrası bütün sütunlarda en büyük mutlak artık ve net fark da sıfırdı.
 
-İlk x86_64 koşusunda 256. turda görülen 10.940,063 µs tüm seri boyunca maksimum kaldı. Sonraki ölçümde ilk 256 devrin tepe süresini ayrı tuttum. 8 ms sınırı sonrasındaki **bütün** devirlere uygulanır. Ölçüm yeni bölgenin kuruluşundan sonraki eşiğin hesabına kadar sürer. ARM64 sanal sayaç frekansı ve x86_64 kalibre edilmiş TSC kullanılır. Bu süre tam kare çizim süresi değildir. Örnek ekranlarında takılan seçim görülmedi. Her karenin sunum zamanını veya fiziksel ekranı ölçmedim.
+| Yol | Mimari | Canlı kullanıcı B | Boş çerçeve | Çekirdek B | Isınma tepe µs | Sonraki tepe µs |
+|---|---|---:|---:|---:|---:|---:|
+| Pencere | ARM64 | 278.928 | 3.281 | 2.651.664 | 16,608 | 4.112,352 |
+| Pencere | x86_64 | 278.928 | 43.788 | 3.364.384 | 2.493,121 | 4.585,303 |
+| Çift panel | ARM64 | 213.296 | 3.290 | 2.651.664 | 31,120 | 43,648 |
+| Çift panel | x86_64 | 213.296 | 43.788 | 3.364.384 | 13.026,583 | 4.825,535 |
+
+İlk x86_64 koşusunda 256. turda görülen 10.940,063 µs tüm seri boyunca maksimum kaldı. Sonraki ölçümde ilk 256 devrin tepe süresini ayrı tuttum. 8 ms sınırı ısınma sonrasındaki **bütün** devirlere uygulanır. Önceki uzun kapı x86_64 pencerede ısınmadan sonra 13.794,338 µs ölçtü ve bu yüzden başarısız oldu. Son koşudaki panel ısınmasında da 8 ms aşıldı. Paylaşımlı konakta her çalıştırma için bu sınırı garanti edemiyorum. Ölçüm yeni bölgenin kuruluşundan sonraki eşiğin hesabına kadar sürer. ARM64 sanal sayaç frekansı ve x86_64 kalibre edilmiş TSC kullanılır. Bu süre tam kare çizim süresi değildir. Örnek ekranlarında takılan seçim görülmedi. Her karenin sunum zamanını veya fiziksel ekranı ölçmedim.
 
 ## B · Ortak oturum
 
@@ -37,7 +41,7 @@ QMP duruşlarında kullanıcı ve çekirdek yığınlarından serbest bloklar d�
 
 ARM64'te beşinci dakikadan 60. dakikaya kadar önce canlı ELF +1.246.096 B ve çerçeveler +1.273.856 B büyüdü. Genel bölge 384,8005 B/tur arttı. Ayrı tarayıcı ölçümünde yalnız sayfa açılıyordu. Karma yükteki web_ciz, araç çubuğu, adres ve başlığı dosya_satir ile çiziyor, orada utf8_coz geçici diziler oluşturuyordu. Artık masa_gecici_ciz bu çağrıya özel bölgeyi bırakıyor. Kalıcı konsola kod değerleri yazılıyor. web_planla ve web_paket_ac tarafından ayrı ayrı yönetilen yerleşim ve sayfa bölgeleri korunuyor. Masaüstünün tamamına tahliye eklenmedi.
 
-Aynı konukta onarımdan sonra 300–3.600 arası 12 örnekte kullanıcı 1.542.384 B, genel bölge 199.672 B, çekirdek 2.651.664 B, boş çerçeve 2.800. Bütün sütunların eğimi, sapması ve net farkı sıfır. Çerçeve baytları kullanıcı sayfalarını da içerdiğinden bu üç ölçüyü üst üste toplamadım.
+Onarımdan sonra 300–3.600 arası 12 örnekte iki mimaride de kullanıcı 1.542.384 B, genel bölge 199.672 B ve yığın tepesi 1.739.280 B kaldı. ARM64'te çekirdek 2.651.664 B ve boş çerçeve 2.800, x86_64'te çekirdek 3.429.968 B ve boş çerçeve 43.788 idi. Bütün sütunların eğimi, sapması ve net farkı sıfır. Çerçeve baytları kullanıcı sayfalarını da içerdiğinden bu üç ölçüyü üst üste toplamadım.
 
 ### Olay ve ömür envanteri
 
@@ -62,7 +66,7 @@ Başlangıçtan sonra süresiz girdi, süre veya bağlantı bekleyebilen son kul
 | goster | Metin penceresini aşağı ve yukarı kaydır, kapatana dek | 256 | 0 | Glifler açılışta hazırlanıyor |
 | tablo | Grafik açıkken çıkış dışı tuş, Esc veya q'ya dek | 256 | 0 | Tablo yalnız başlangıçta çiziliyor |
 
-İlk dört ek uygulamada genel bölge artışı ARM64'te sırasıyla 45.064, 8.192, 71.400 ve 16.384 B. Küçük artışlar 65.584 B'lık yeni bir yığın bloğu gerektirmediğinde de bölge sayacı bunları yakalıyor. Saatin geçici metin boyu saat, dakika ve saniyedeki baştaki sıfırlara bağlı. Sunucunun ilk eğimi yedi tahliye arasındaki değişimden kaynaklanıyordu. Uçlar farkı negatif olduğu halde aynı işte sabit bellek ölçütünü sağlamıyordu.
+Yedi ek uygulamanın her birinde son koşuda iki mimaride de altı sütunun eğimi, sapması ve uç farkı sıfırdı. İlk dört ek uygulamada düzeltme öncesi genel bölge artışı ARM64'te sırasıyla 45.064, 8.192, 71.400 ve 16.384 B. Küçük artışlar 65.584 B'lık yeni bir yığın bloğu gerektirmediğinde de bölge sayacı bunları yakalıyor. Saatin geçici metin boyu saat, dakika ve saniyedeki baştaki sıfırlara bağlı. Sunucunun ilk eğimi yedi tahliye arasındaki değişimden kaynaklanıyordu. Uçlar farkı negatif olduğu halde aynı işte sabit bellek ölçütünü sağlamıyordu.
 
 Saat'in p alanı, Yılan'ın olay ve çizim alanı, Kelime Avı'nın olay tamponu ve daha'nın dosya ile arama tamponları sabit tahsislerdir. Yılan'da rekor metninin adresi yalnız sis_yaz çağrısında kullanılır. Dizi ve metinler türleriyle döngüye girer. HTTP yanıt başlığı için Dalga 140'ın adres denetimi korunur. Yeni tahliye ayarı yalnız ilgili kullanıcı sürecine aittir.
 
