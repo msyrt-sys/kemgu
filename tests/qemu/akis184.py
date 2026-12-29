@@ -403,15 +403,16 @@ def oturum(c, oku, isler, s=None):
         # ARM çerçeve havuzunu ilk süreç kurar. Oturumu bir kez ısıt.
         m.yonetici_giris(s)
         m.odak(c, 1)
+        # C184-002: ağ aygıtı ve ilk pencere varken hiç dokunulmamış çekirdek yığını. ELF bütün okunursa 7 MB'a
+        # iner, halkalar peşin ayrılırsa pencere hiç açılmaz (ölçülen 13,7 MB). Kapanıştan önce bak: dolu diskte
+        # ayar yazımı geçici olarak 6 MB kullanır.
+        yigin = sayac(c.q, w, c.sim['kem_son'])-sayac(c.q, w, c.sim['kem_bump'])
+        print('Çekirdek yığınında dokunulmamış', yigin)
+        assert yigin > 12*1024*1024, yigin
         c.vurus('esc')
         s.bekle(m.ISTEM)
         s.komut('sonuc', b'0\n')
         assert m.arm_kaynak(c) == (0, 0, 0)
-        # C184-002: ağ aygıtı ve bir masaüstü yüklemesinden sonra hiç dokunulmamış çekirdek yığını. Peşin ayrılan
-        # halkalar ya da bütün okunan ELF bunu 7 MB'a indirir (ölçülen 13,7 MB).
-        yigin = sayac(c.q, w, c.sim['kem_son'])-sayac(c.q, w, c.sim['kem_bump'])
-        print('Çekirdek yığınında dokunulmamış', yigin)
-        assert yigin > 12*1024*1024, yigin
     else:
         parola_komut(c, 'giris yon', 'deneme43', b'GIRIS yon\n')
         assert b'KAYNAK surec fd soket 0 0 0\n' in m.komut(c, 'sistem durum')
