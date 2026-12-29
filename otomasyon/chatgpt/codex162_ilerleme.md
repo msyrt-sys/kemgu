@@ -14,7 +14,11 @@ zorunluluğu olan son kapı tüm grupları baştan derler.
 - 09.58 · İlk 10 program ve bunların tek dosyalı eşleri, 42 girdi, 168 koşum geçti.
   İlk denemede ret yok. Hesap defteri, takvim, matris, çizge, öncelik kuyruğu,
   ifade, sanal makine, iki sıralama, kesir ve gişe benzetimi.
-- 10.01 · İkinci 10 program, 40 girdi, 80 koşum geçti. İki farklı tipin aynı kapta
+- 10.00 · İkinci 10 program, 40 girdi, 80 koşum geçti. İki farklı tipin aynı kapta
   ayrı örneklenmesi, iki tarifeye aynı özellik sınırı, yakalamalı kapanışlar, görev,
   kanal, tek kullanım, Türkçe sözcükler, sarma, büyük sayı, sıkıştırma ve CSV dönüşümü.
   37 milyar değeriyle daralma, 12 tekrar ile çok haneli uzunluk denetlendi. İlk ret yok.
+- 10.02 · Üçüncü 10 program, 47 girdi, 94 koşum geçti. Dosya, anahtarlı depo,
+  üçtaş, ayraç çözümü, para paylaşımı, turnike, düzenleme uzaklığı, genel arama,
+  çokgen alanı ve zaman aralıkları. Turnikede üç fazladan noktalı virgül P352
+  verdi. İlk kopyayla fark yalnız bu üç karakter. Düzeltilen grupta ret yok.
