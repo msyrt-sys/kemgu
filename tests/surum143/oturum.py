@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 
+from duzenleyici import dene
 from konuk import konuk
 from kurtarma import Kurucu, olcum
 
@@ -75,13 +76,18 @@ def belge():
         raise ValueError("USB uyarısı boş")
     if konuklar != ["echo paket143", "kapat"]:
         raise ValueError("Konuk komutları farklı")
+    yalniz_konak = sys.argv[2:] == ["--yalniz-konak"]
     for s, mim in zip(baslat, ["aarch64", "x86_64"], strict=True):
         argv = shlex.split(s)
         if argv != [f"./{OS}/qemu.sh", mim]:
             raise ValueError(argv)
-        konuk(argv, ".", os.environ, [s.encode() for s in konuklar])
+        if not yalniz_konak:
+            konuk(argv, ".", os.environ, [s.encode() for s in konuklar])
     kos("sha256sum", "-c", "SHA256SUMS", dizin=OS)
-    print("Belge 14 konak ve 2 × 2 konuk komutu OK", flush=True)
+    if yalniz_konak:
+        print("Belge 14 konak komutu OK · QEMU ATLANDI (SURUM143_YALNIZ_KONAK=1)", flush=True)
+    else:
+        print("Belge 14 konak ve 2 × 2 konuk komutu OK", flush=True)
     return adimlar[-1]
 
 
@@ -207,5 +213,6 @@ if __name__ == "__main__":
     else:
         raise ValueError("Depo hâlâ okunabiliyor")
     kaldir = belge()
+    dene(KEMGU, Path.cwd(), os.environ)
     programlar()
     guncelle(kaldir)

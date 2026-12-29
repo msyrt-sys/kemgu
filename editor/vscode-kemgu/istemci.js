@@ -1,0 +1,239 @@
+'use strict';
+
+const path = require('path');
+const {homedir} = require('os');
+
+// Başlık ve gövde ayrı okumalara, hatta bir harf birkaç parçaya bölünebilir.
+function okuyucu(al) {
+    let kalan = Buffer.alloc(0);
+    return parca => {
+        kalan = Buffer.concat([kalan, parca]);
+        for (;;) {
+            const son = kalan.indexOf('\r\n\r\n');
+            if (son > 8192 || (son === -1 && kalan.length > 8192)) throw Error('LSP başlığı çok uzun');
+            if (son === -1) return;
+            const es = /^Content-Length: *(\d+)\r?$/im.exec(kalan.toString('ascii', 0, son));
+            if (!es || Number(es[1]) > 16777216) throw Error('Geçersiz LSP boyu');
+            const bitis = son + 4 + Number(es[1]);
+            if (kalan.length < bitis) return;
+            const ileti = JSON.parse(kalan.toString('utf8', son + 4, bitis));
+            kalan = kalan.subarray(bitis);
+            al(ileti);
+        }
+    };
+}
+
+function konum(p) {
+    return {line: p.line, character: p.character};
+}
+
+function etkinlestir(v, baglam, spawn) {
+    const alan = v.workspace;
+    if (!alan.isTrusted) return;
+    const yol = alan.getConfiguration('kemgu').get('serverPath') ||
+        path.join(homedir(), '.local', 'kemgu', 'kemgu');
+    const hata = ileti => v.window.showErrorMessage(ileti.replace(/[\r\n]+/g, ' '));
+    if (!path.isAbsolute(yol)) {
+        hata('KEMGU için kemgu.serverPath ayarına mutlak bir dosya yolu yazın.');
+        return;
+    }
+
+    const tanilar = v.languages.createDiagnosticCollection('kemgu');
+    const ekle = (...kayitlar) => baglam.subscriptions.push(...kayitlar);
+    const dil = {language: 'kemgu', scheme: 'file'};
+    const uygun = d => d?.languageId === dil.language && d.uri.scheme === dil.scheme;
+    const aralik = ({start: a, end: b}) => new v.Range(a.line, a.character, b.line, b.character);
+    let oturum, kapali = false, tekrar = 0;
+
+    function baslat() {
+        const p = spawn(yol, ['--lsp'], {stdio: ['pipe', 'pipe', 'ignore']});
+        const bekleyen = new Map();
+        const kuyruk = new Map();
+        let no = 0, bitti = false, yetenek;
+        let tamam;
+        const son = new Promise(coz => { tamam = coz; });
+
+        function gonder(method, params, id) {
+            if (bitti) return;
+            const govde = JSON.stringify({jsonrpc: '2.0', method, params, id});
+            p.stdin.write('Content-Length: ' + Buffer.byteLength(govde) + '\r\n\r\n' + govde);
+        }
+
+        function iste(method, params, sure = 5000) {
+            if (bitti) return Promise.reject(Error('KEMGU durdu'));
+            return new Promise((coz, reddet) => {
+                const id = ++no;
+                const saat = setTimeout(() => {
+                    bekleyen.delete(id);
+                    reddet(Error('KEMGU zaman aşımı: ' + method));
+                }, sure);
+                bekleyen.set(id, {coz, reddet, saat});
+                gonder(method, params, id);
+            });
+        }
+
+        function bitir(neden) {
+            if (bitti) return;
+            bitti = true;
+            yetenek = undefined;
+            if (!kapali) tanilar.clear();
+            for (const is of bekleyen.values()) {
+                clearTimeout(is.saat);
+                is.reddet(Error('KEMGU durdu'));
+            }
+            bekleyen.clear();
+            if (p.exitCode === null && !p.signalCode && p.pid) p.kill('SIGKILL');
+            tamam();
+            if (kapali) return;
+            if (['ENOENT', 'EACCES'].includes(neden.code)) {
+                hata('KEMGU başlatılamadı. kemgu.serverPath ayarını ve çalıştırma iznini denetleyin: ' + yol);
+            } else if (tekrar++ < 2) {
+                baslat();
+            } else {
+                hata('KEMGU dil sunucusu iki yeniden başlatmadan sonra durdu. ' + neden.message);
+            }
+        }
+
+        // Bu sunucu her açma, değişiklik ve kapatma için sırayla bir bildirim
+        // gönderir. Sürüm göndermediğinden aynı URI yeniden açıldığında bile
+        // eski bildirimin ait olduğu belge nesnesini ve sürümü koru.
+        function bildir(d, tur, degisimler) {
+            if (!uygun(d) || !yetenek || kapali) return;
+            const uri = d.uri.toString();
+            const textDocument = {uri};
+            if (tur !== 'didClose') textDocument.version = d.version;
+            if (tur === 'didOpen') Object.assign(textDocument, {languageId: 'kemgu', text: d.getText()});
+            if (!kuyruk.has(uri)) kuyruk.set(uri, []);
+            kuyruk.get(uri).push({d, surum: textDocument.version});
+            tanilar.delete(d.uri);
+            gonder('textDocument/' + tur, {textDocument, contentChanges: degisimler});
+        }
+
+        const oku = okuyucu(m => {
+            if (bitti) return;
+            if (m.method === 'textDocument/publishDiagnostics') {
+                const {uri, diagnostics, version} = m.params;
+                const sira = kuyruk.get(uri);
+                if (!sira?.length) return;
+                const {d, surum} = sira.shift();
+                if (sira.length) return;
+                kuyruk.delete(uri);
+                if (kapali || d.isClosed || d.version !== surum ||
+                    (version != null && version !== surum)) return;
+                tanilar.set(d.uri, diagnostics.map(t => {
+                    const tani = new v.Diagnostic(aralik(t.range), t.message, (t.severity || 1) - 1);
+                    tani.code = t.code;
+                    tani.source = t.source || 'kemgu';
+                    return tani;
+                }));
+                return;
+            }
+            const is = bekleyen.get(m.id);
+            if (!is) return;
+            clearTimeout(is.saat);
+            bekleyen.delete(m.id);
+            if (m.error) is.reddet(Error(m.error.message));
+            else is.coz(m.result);
+        });
+
+        p.on('error', bitir);
+        p.stdin.on('error', bitir);
+        p.stdout.on('error', bitir);
+        p.stdout.on('data', b => {
+            try { oku(b); } catch (e) { bitir(e); }
+        });
+        p.on('close', kod => bitir(Error('Çıkış kodu ' + kod)));
+
+        async function durdur() {
+            if (!bitti) {
+                try {
+                    await iste('shutdown', null, 750);
+                    gonder('exit');
+                    p.stdin.end();
+                } catch (e) { bitir(e); }
+                const saat = setTimeout(() => bitir(Error('Kapanış zaman aşımı')), 750);
+                await son;
+                clearTimeout(saat);
+            }
+        }
+
+        async function sor(d, position, tur, ek, iptal) {
+            if (!yetenek?.[tur + 'Provider'] || iptal?.isCancellationRequested) return;
+            const surum = d.version;
+            const sonuc = await iste('textDocument/' + tur, {
+                textDocument: {uri: d.uri.toString()}, position: konum(position), ...ek
+            });
+            if (!bitti && !kapali && !d.isClosed && d.version === surum &&
+                !iptal?.isCancellationRequested) return sonuc;
+        }
+
+        oturum = {bildir, sor, durdur};
+        iste('initialize', {processId: process.pid, rootUri: null, capabilities: {}})
+            .then(sonuc => {
+                if (kapali || bitti) return;
+                yetenek = sonuc.capabilities;
+                gonder('initialized', {});
+                for (const d of alan.textDocuments) bildir(d, 'didOpen');
+            }).catch(bitir);
+    }
+
+    async function komut(kip) {
+        const d = v.window.activeTextEditor?.document;
+        if (!uygun(d)) return hata('Önce bir .kem dosyası açın.');
+        if (d.isDirty && !await d.save()) return;
+        const is = new v.ProcessExecution(yol, [kip, d.uri.fsPath]);
+        const gorev = new v.Task({type: 'kemgu', kip}, v.TaskScope.Workspace, kip, 'KEMGU', is);
+        return v.tasks.executeTask(gorev);
+    }
+
+    ekle(tanilar,
+        alan.onDidOpenTextDocument(d => oturum.bildir(d, 'didOpen')),
+        alan.onDidCloseTextDocument(d => oturum.bildir(d, 'didClose')),
+        alan.onDidChangeTextDocument(({document: d, contentChanges: fark}) => {
+            if (!uygun(d) || !fark.length) return;
+            // Tek düzenlemenin aralığı eski belgeye göre UTF-16'dır. Çoklu
+            // imleçte çakışan eski aralıklar yerine son metni bir kez gönder.
+            const {range, text} = fark[0];
+            const degisim = fark.length === 1 && range
+                ? {range: {start: konum(range.start), end: konum(range.end)}, text}
+                : {text: d.getText()};
+            oturum.bildir(d, 'didChange', [degisim]);
+        }),
+        alan.onDidSaveTextDocument(d => {
+            if (!uygun(d)) return;
+            for (const diger of alan.textDocuments) {
+                if (diger !== d && uygun(diger)) {
+                    oturum.bildir(diger, 'didClose');
+                    oturum.bildir(diger, 'didOpen');
+                }
+            }
+        }),
+        v.languages.registerDefinitionProvider(dil, {
+            async provideDefinition(d, p, iptal) {
+                const yer = await oturum.sor(d, p, 'definition', {}, iptal);
+                if (yer) return new v.Location(v.Uri.parse(yer.uri), aralik(yer.range));
+            }
+        }),
+        v.languages.registerRenameProvider(dil, {
+            async provideRenameEdits(d, p, newName, iptal) {
+                const sonuc = await oturum.sor(d, p, 'rename', {newName}, iptal);
+                if (!sonuc) return;
+                const yama = new v.WorkspaceEdit();
+                for (const [uri, liste] of Object.entries(sonuc.changes))
+                    for (const e of liste) yama.replace(v.Uri.parse(uri), aralik(e.range), e.newText);
+                return yama;
+            }
+        }),
+        v.commands.registerCommand('kemgu.denetle', () => komut('--check')),
+        v.commands.registerCommand('kemgu.calistir', () => komut('calistir')));
+    baslat();
+    let kapanis;
+    function durdur() {
+        kapali = true;
+        return kapanis ??= oturum.durdur();
+    }
+    ekle({dispose: durdur});
+    return durdur;
+}
+
+module.exports = {etkinlestir, okuyucu};

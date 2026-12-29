@@ -12,6 +12,7 @@ import tempfile
 
 from derle import KOK, derle
 from tarama import tara
+from vsix import vsix
 
 LISTE = KOK / "tools/surum/icerik.tsv"
 
@@ -25,6 +26,8 @@ def icerik(liste, dizin, surum):
             raise ValueError(f"Geçersiz veya yinelenmiş yol: {ad}")
         if kaynak == "@surum":
             veri = (surum + "\n").encode()
+        elif kaynak == "@vsix":
+            veri = vsix()
         elif kaynak == "@ozet":
             veri = b""
         else:

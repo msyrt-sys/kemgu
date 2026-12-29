@@ -61,20 +61,24 @@ def denetle(dizin, diger):
 
 
 def oturum(dizin):
-    for ad in ("oturum.py", "konuk.py", "kurtarma.py"):
+    for ad in ("oturum.py", "konuk.py", "kurtarma.py", "duzenleyici.py"):
         shutil.copyfile(Path(__file__).with_name(ad), dizin / ad)
     shutil.copyfile(KOK / "belgeler/Kurulum_Paket.md", dizin / "Kurulum.md")
     arac = dizin / "arac"
     arac.mkdir()
+    konak = os.environ.get("SURUM143_YALNIZ_KONAK") == "1"
     for ad in ("python3", "tar", "gzip", "sha256sum", "realpath", "cp", "uname", "clang", "ld.lld",
                "qemu-system-x86_64", "qemu-system-aarch64"):
+        if konak and ad.startswith("qemu-system-"):
+            continue
         (arac / ad).symlink_to(shutil.which(ad, path=os.defpath))
     ev = dizin / "İlk ev"
     (ev / ".local").mkdir(parents=True)
     bellek()
     subprocess.run(["clang", "-Wall", "-Wextra", "-Werror", Path(__file__).with_name("yalit.c"),
                     "-o", dizin / "yalit"], check=True)
-    subprocess.run(["./yalit", "python3", "-B", "oturum.py", KOK / "Makefile"], cwd=dizin,
+    subprocess.run(["./yalit", "python3", "-B", "oturum.py", KOK / "Makefile",
+                    *(["--yalniz-konak"] if konak else [])], cwd=dizin,
                    env=dict(HOME=str(ev), TMPDIR=str(ev), PATH=str(arac), LC_ALL="C.UTF-8",
                             PYTHONDONTWRITEBYTECODE="1"), check=True)
 

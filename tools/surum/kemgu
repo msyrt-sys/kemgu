@@ -11,12 +11,18 @@ KOK = Path(__file__).resolve().parent
 
 
 def ana(args):
+    if args == ["--lsp"]:
+        # Aynı süreç ve stdio korunsun. Durdurma doğrudan sunucuya ulaşır.
+        os.chdir(KOK)
+        os.execv(KOK / "bin/kemgu", ["kemgu", "--lsp"])
+    if len(args) == 2 and args[0] == "--check":
+        args = ["denetle", args[1]]
     if args == ["surum"]:
         print((KOK / "SURUM").read_text(encoding="utf-8").strip())
         return 0
     if not ((len(args) == 2 and args[0] in ("denetle", "calistir")) or
             (len(args) == 4 and args[0] == "derle" and args[2] == "-o")):
-        sys.exit("Kullanım: kemgu surum | denetle DOSYA | calistir DOSYA | derle DOSYA -o PROGRAM")
+        sys.exit("Kullanım: kemgu surum | --lsp | denetle DOSYA | calistir DOSYA | derle DOSYA -o PROGRAM")
     kip, kaynak = args[0], Path(args[1]).absolute()
     if not kaynak.is_file():
         sys.exit(f"Kaynak bulunamadı: {kaynak}")
