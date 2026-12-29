@@ -74,3 +74,29 @@ yazınca denetim üçünü de fazla buldu. Bu nedenle
 - [H6 hız özeti](../../docs/drivers/codex173_hiz.md) masaüstü ve çekirdek geliştiricilerine.
 - [Bulgu kayıtları](../../docs/drivers/codex173_bulgular.md) sürücü ve çalışma zamanı geliştiricilerine.
 - Bu ilerleme notu entegrasyon sorumlusuna.
+
+## D · 18.33–18.40 · Doğrulama ve ek deneyler
+
+- Kök graf alt yapımda okunan `is.kem` dosyasını ilk üretimde görmedi.
+  Gerçek girdileri hem seri şemsiyede hem bağımsız hedefte bildirdim.
+  `python3 -B tools/sabotaj/denetle.py --yaz` ve
+  `make -j1 uretilenler_yenile` ile yenilenen iki dosya yalnız
+  `dd867c99b` commit'inde. 65 türev yeniden denetlendi, fark yok.
+- `calistir_kapi_kayit`, `calistir_kapi_kapsam`, `calistir_kapi_butcesi`,
+  `calistir_uretilenler`, `calistir_sabotaj158`, `calistir_tarif_tasinabilir`,
+  `calistir_belge_baglari`, `lint` ayrı ayrı rc 0. Belge envanteri
+  düzeltmesinden sonra `make -j1 -f Makefile -f tests/drivers/mk/154-belge.mk calistir_belge154`
+  ve doğrudan bağ kapısı geçti. Bütçede 58 koşucu sınamasından
+  shellcheck isteyen biri araç bulunmadığı için atlandı. Sabotajda 23
+  birim geçti, 820 kayıt ve 96 çözülemeyen aday var, hata yok. İkisi
+  deney çekirdeğine sayaç ekleyen iki metin değişimimiz. Önceki geniş
+  koşum kaydı olmadığından yerleşim ve yaş doğrulanamadı.
+- `calistir_bm_x86_surec` 10 açılış 209 sn, `calistir_x86_bolum_kesinti`
+  iki tohumda 20 kesinti 100 sn, `calistir_x86_akicilik89` 60 saniyelik
+  boşta ölçüm dahil 107 sn. Üçü de rc 0.
+- Ek deneyde son dilim girişinden bir sonraki sistem çağrısına kadarki
+  16 dönüş toplam 624 komut. Son hız kapısı 41,62 sn. Ayrıca
+  `make -j1 KEMGU_ELF_ONBELLEK=0 KEMGU_CEKIRDEK_ONBELLEK=0 calistir_hizos173`
+  137,09 sn. İkisinde 35 ölçüm ve 8 bozma geçti. Önbellekli, önbelleksiz
+  ve iki geri alma dahil beş koşunun dört ayrı RGB özeti eşleşti.
+  TCG süresi donanım hızı değildir.
