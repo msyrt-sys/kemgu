@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import ast
+from hashlib import sha256
 import json
 import re
 from pathlib import Path
@@ -103,6 +104,12 @@ def tablo(kaliplar):
     def alan(s):
         return json.dumps(s, ensure_ascii=False)[1:-1]
 
+    def degisiklik(s):
+        # Başka bir dosyanın bütününü tek TSV hücresine kopyalama.
+        if len(s) > 400:
+            return alan(s[:120]) + f"… [{len(s)} karakter, sha256={sha256(s.encode()).hexdigest()}]"
+        return alan(s)
+
     satirlar = ["sınama\tsatır\thedef\tbölüm\tkalıp\tyeni\tadet\tkapı\ttakım\tsayıyor\tçözülemedi"]
     for p in sorted(kaliplar, key=lambda x: (x.dosya, x.satir, x.hedef, x.eski)):
         if p.bolum == "aday":
@@ -110,7 +117,7 @@ def tablo(kaliplar):
                                       "?", "?", "?", "?", "?", p.neden]))
             continue
         satirlar.append("\t".join([p.dosya, str(p.satir), p.hedef, p.bolum or "-",
-                                  alan(p.eski), alan(p.yeni), str(p.adet), p.kapi, takim(p.kapi),
+                                  alan(p.eski), degisiklik(p.yeni), str(p.adet), p.kapi, takim(p.kapi),
                                   "evet" if p.sayiyor else "hayır", p.neden or "-"]))
     return "\n".join(satirlar)+"\n"
 
