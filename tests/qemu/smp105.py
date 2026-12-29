@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from arm_ramfb_kahin import kabuk_ac
 from arm_tlb_kahin import yayin_dogrula
 from bekle import bekle
-from smp_kahin import bellek, sayac, semboller
+from smp_kahin import arm_fdler, bellek, sayac, semboller
 from surec_elf import derle
 
 
@@ -29,7 +29,7 @@ def kos(w, img, derleyici, tur=25):
             return [r for r in struct.unpack('<8Q', bellek(q, w, p, 64)) if r]
 
         def fdler():
-            return sum(oku(r+160+16+3*48) == 1 for r in tablo())
+            return sum(len(arm_fdler(q, w, r)[1]) for r in tablo())
 
         def hazir():
             xs = tablo()

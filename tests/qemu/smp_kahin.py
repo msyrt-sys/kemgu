@@ -100,6 +100,38 @@ def sayac(q, dizin, adres, boy=8):
     return int.from_bytes(bellek(q, dizin, adres, boy), "little")
 
 
+def arm_sabit(ad):
+    """Çekirdek düzeni kaynaktan okunur: elle yazılan yuva boyu değişince sayaçlar sessizce 0 okuyordu."""
+    metin = "".join((Path("runtime/mimari/arm64") / f).read_text(encoding="utf-8")
+                    for f in ("kem_surec_hw.kem", "kem_fd_hw.kem", "kem_vfs_hw.kem"))
+    deger, = re.findall(rf"^sabit {ad}: tam64 ?= ?(-?\d+);", metin, re.M)
+    return int(deger)
+
+
+def arm_fdler(q, w, r):
+    """Süreç kaydının PID'i ve açık 3..15 tanıtıcılarının türleri."""
+    adim = arm_sabit("AFD_YUVA")
+    tablo = bellek(q, w, r + arm_sabit("KAP_BOY"), 8 + 16 * adim)
+    alan = [struct.unpack_from("<Qq", tablo, 16 + fd * adim) for fd in range(3, 16)]
+    assert all(acik in (0, 1) for acik, _ in alan), alan
+    return int.from_bytes(tablo[:8], "little"), [tur for acik, tur in alan if acik]
+
+
+def arm_soket_bos(q, w, sim, surec=None):
+    """Biten sürecin soketi hemen sahipsiz kalır, kaydı FIN ve TIME_WAIT (4 sn) bitince kalkar. Kalan kayıt sızıntıdır."""
+    adres, adim, sahip = sayac(q, w, sim["sk_alan"]), arm_sabit("SK_ADIM"), arm_sabit("AV_FD")
+    assert adres
+
+    def dolu():
+        t = bellek(q, w, adres, 32 * adim)
+        return [i for i in range(32) if any(t[i*adim:i*adim+8])], [i for i in range(32) if any(t[i*adim:i*adim+8]) and any(t[i*adim+sahip:i*adim+sahip+8])]
+
+    kalan, sahipli = dolu()
+    assert not sahipli, ("sahibi biten süreç olan soket", sahipli)
+    if kalan:
+        bekle("Soket kayıtlarının iadesi", dolu, lambda x: not x[0], sure=12, aralik=.1, surec=surec)
+
+
 def madt_kimlikleri(q, w, seri):
     es = re.search(rb"^ACPI_TABLO APIC (\d+) (\d+)$", seri, re.MULTILINE)
     assert es, seri[-800:]

@@ -19,7 +19,7 @@ from kabuk100 import seri_komut
 from seri_akis import SeriAkis
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
-from smp_kahin import bellek, sayac, semboller
+from smp_kahin import arm_fdler, arm_soket_bos, bellek, sayac, semboller
 from surec_elf import derle
 
 VERI = b'KEMGU104\n'
@@ -84,15 +84,11 @@ def omur(c, q, w, img, tekrar):
         return [r for r in struct.unpack('<8Q', bellek(q, w, tablo, 64)) if r]
 
     def soketler():
-        # AFD tablosunu doğrudan QMP üzerinden oku. KAP_BOY=160, AFD_YUVA=48.
-        adet = 0
-        for r in isler():
-            b = bellek(q, w, r+160+8, 16*48)
-            for fd in range(3, 16):
-                acik, tur = struct.unpack_from('<qq', b, fd*48+8)
-                adet += int(acik == 1 and tur in (-5, -6, -7))
-        return adet
+        # AFD tablosunu doğrudan QMP üzerinden oku.
+        return sum(tur in (-5, -6, -7) for r in isler() for tur in arm_fdler(q, w, r)[1])
 
+    # Önceki istemcilerin kayıtları da kalkmalı; ag104 dinleyicisini 0. yuvada arar.
+    arm_soket_bos(q, w, sim, c.surec)
     ilk = soketler()
     assert ilk == 0 and not isler()
     for i in range(tekrar):

@@ -11,7 +11,7 @@ from hizmet111 import baglan
 from http111 import VERI, iste, yanit
 from kabuk102 import KAYNAK, OTURUM
 from kapanis111 import x86_yaz
-from smp_kahin import bellek, sayac, semboller
+from smp_kahin import arm_soket_bos, bellek, sayac, semboller
 from surec108 import zincir_elf
 
 IMAJ = Path('build/kem_os.img').resolve()
@@ -41,6 +41,8 @@ def bos(q, w, sim, c, ilk):
     def oku(ad):
         return sayac(q, w, sim[ad])
 
+    if c is None:
+        arm_soket_bos(q, w, sim)
     q.call('stop')
     try:
         if c is None:
