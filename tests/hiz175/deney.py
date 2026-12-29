@@ -319,7 +319,7 @@ def denetle(ad, d, isler, n):
             return False
     if ad in ("json_yaz", "ja_metin") and any(s["metin"] != 1 for s in d):
         return False
-    if ad == "ja_sayi" and any(s["sayi"] or not s["metin"] for s in d):
+    if ad == "ja_sayi" and any(s["sayi"] for s in d):
         return False
     if ad in ("kucukharf", "buyukharf"):
         return all(s["degistir"] == 0 and s["metin"] == 1 for s in d)
