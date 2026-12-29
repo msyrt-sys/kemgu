@@ -38,3 +38,10 @@ ile seçimi önce sorguladım. Tam takım seçilirse bölüm kapılarını doğr
 - `bash otomasyon/chatgpt/dogrula.sh tests/drivers/fs/fat32_sektor_test.kem`
   geçti. LBA eşitliğini geçici olarak hep doğru yapınca derleme geçti ama
   çalıştırma exit 2 ile yakaladı. Geri alınca tekrar geçti. Seçim tam takım.
+
+## C · 18.26 · Masaüstü
+
+- Boşluğun seçim ve arka plan işlemlerini koruyup glif çağrısını atladım.
+  Kaydırmada gövde ve glif 5.926.857 → 4.081.929 komut. Dört karede
+  alan ve değişen piksel sayısı aynı. 35 iş, 68,47 sn, rc 0, seçim tam takım.
+  Karşılaştırma için görev çubuğu dışındaki RGB özetini de kaydettim.

@@ -1,5 +1,6 @@
 """Soğuk açılış ve dört gerçek PS/2 karesi. Süre yalnız QMP gözlemidir."""
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 from time import monotonic_ns
 
@@ -34,6 +35,8 @@ def acilis(c, say, kaydet):
         kaydet(ad, komut, pay=round(komut/toplam, 5))
     kaydet('acilis', toplam, sabit_us=c.sayi('hiz173_sabit_us'), olay_tavani_us=c.sayi('hiz173_olay_us'),
            bekleme=fark['k/bm_gc_olay_bekle'], fat=fark['k/drivers.fs.fat32_sektor.fat_sektor_al'],
+           zincir=sum(fark.get('k/drivers.fs.fat32_sektor.'+ad, 0)
+                      for ad in ('fat_sektor_al', 'sonraki', 'zincir_degeri')),
            sicak=Counter(fark).most_common(12))
 
 
@@ -81,6 +84,8 @@ def kos(w, kaydet):
             degisen = sum(ilk[i:i+3] != son[i:i+3] for i in range(0, n, 3))
             assert 0 < degisen <= alan, (ad, degisen, alan)
             kaydet(ad, sum(fark.values()), piksel=alan, bayt=4*alan, degisen=degisen,
+                   rgb=sha256(son[:n]).hexdigest(),
+                   govde=fark.get('masaustu/term_govde', 0),
                    glif=fark.get('masaustu/term_glif_ciz', 0), sicak=Counter(fark).most_common(6), **ek)
 
         bx, by = baslik()
