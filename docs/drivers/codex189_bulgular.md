@@ -32,6 +32,8 @@ baytlık IR ile koştum. Reddi 23.532 ofsetinde gördüm. İç damgalar
 524→777, 777→1.030 okundu. Sonuçlar 10, 0, 0 ms ve üç kez
 1.307.312 bayt. Eski pozitiflik şartı bu son iki gerçek çalışmayı
 reddediyordu. Bu kısa deney öz derleme kapısından ayrı tutuldu.
+Tam `dalga56-oz` TCG koşumu 24 dk 58,243 sn sürdü ve geçti.
+İç ölçümler 30, 20, 30 ms ve üç kez 1.307.312 bayttı.
 
 ### Kilit
 
@@ -187,5 +189,7 @@ Gelecek tarih ve bozuk kayıtlar reddedilir.
 
 Yerel provada dört kapıyı `ZAMAN_KAYDI` ile ölçüp yalnız bu dört adı
 `tools/kosucu/surucu_raporu.py` aracına verdim. 441 kapıdan dördü
-`spark-3be1` için güncel, diğer 437'si kayıtsız çıktı. Ayrıntılar
+`spark-3be1` için güncel, diğer 437'si kayıtsız çıktı. Ardından ayrı öz derleme koşumunun gerçek
+çıkış kodunu, süresini ve bitiş zamanını aynı biçime aktardım. Son durumda
+beş kapı güncel ve 436 kapı kayıtsız. Ayrıntılar
 [ilerleme notunda](../../otomasyon/chatgpt/codex189_ilerleme.md).
