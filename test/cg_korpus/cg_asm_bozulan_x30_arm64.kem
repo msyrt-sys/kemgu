@@ -1,0 +1,18 @@
+// [D-1610] Asm içindeki `bl` x30'u bozar. LLVM `~{x30}` adını uyarısız yok saydığından yaprak işlev dönüş adresini
+// saklamıyor, `ver` kendi `bl`inden sonrasına dönüyordu (KEMGU-OS masaüstünde Düzenle 139 ile kapanıyordu). Beklenen çıkış 42.
+// x86_64'te karşılığı yok: `call` dönüş adresini yığına koyar.
+çıplak işlev hedef_1610(a: tam64) -> tam64 { ver a + 2; }
+çıplak işlev cagir_1610(a: tam64) -> tam64 {
+    değişken s: tam64 = 0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"mov x0, $1
+bl hedef_1610
+mov $0, x0"# çıktı("=&r", &s) girdi("r", a)
+            bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}") bozulan("~{x5}")
+            bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}")
+            bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}") bozulan("~{x17}")
+            bozulan("~{x18}") bozulan("~{x30}") bozulan("~{cc}") bozulan("~{memory}") }
+    }
+    ver s;
+}
+işlev main() -> tam32 { ver cagir_1610(40) olarak tam32; }

@@ -3775,6 +3775,20 @@ işlev asm_kanal_idx(p: &değişken Ayr, idx: tam32) -> tam32 {
     }
     ver 0 - 1;
 }
+// [D-1610] LLVM IR'ı ARM64'ün x29 ve x30'unu bozulan listesinde yalnız `fp` ve `lr` adıyla tanır, `~{x30}`u uyarısız
+// yok sayar: asm içindeki `bl` dönüş adresini bozar, yaprak işlev onu saklamaz. clang da C'deki adı böyle çevirir.
+işlev asm_bozulan_llvm(bz: metin) -> metin {
+    değişken cikti: metin = "";
+    değişken i: tam32 = 0;
+    iken i < liste_say(bz) {
+        değişken o: metin = liste_oge(bz, i);
+        eğer metin_esit(o, "~{x30}") { o = "~{lr}"; }
+        değilse eğer metin_esit(o, "~{x29}") { o = "~{fp}"; }
+        cikti = vir_ekle(cikti, o);
+        i = i + 1;
+    }
+    ver cikti;
+}
 // D-416: asm şablonunu TIRNAKLI ve KAÇIŞLI yaz. C satır sonlarını `\0D\0A`
 // olarak kaçışlıyor (kaynak CRLF); ham CR/LF LLVM dizgisinde geçersizdir.
 // Ters-bölü de kaçışlanmalı (`\5C`), yoksa şablondaki `\` LLVM'e kaçış gibi gelir.
@@ -15786,7 +15800,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken ck: metin = dizi_al(p.asm_ck, ai);
         değişken cv: metin = dizi_al(p.asm_cv, ai);
         değişken gk: metin = dizi_al(p.asm_gk, ai);
-        değişken bz: metin = dizi_al(p.asm_bz, ai);
+        değişken bz: metin = asm_bozulan_llvm(dizi_al(p.asm_bz, ai));   // [D-1610]
         değişken nc: tam32 = liste_say(ck);
         // Girdi operandları: AST çocukları (parser yalnız onları çocuk yapıyor).
         değişken gcb: tam32 = dizi_al(p.a_cb, idx);

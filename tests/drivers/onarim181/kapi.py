@@ -29,6 +29,13 @@ def dene(ad, kod):
         subprocess.run(["bash", "otomasyon/chatgpt/dogrula.sh", dosya], check=True, timeout=60)
 
 
+def yigin(kod):
+    # Üretim gövdeleri model yığını kullanır.
+    for ad, yerel in (("malloc(", "yigin181("), ("free(", "iade181("), ("memset(", "sil181(")):
+        kod = kod.replace(ad, yerel)
+    return kod + oku(DIZIN / "yigin.kem.in")
+
+
 def x86():
     kaynak = oku(X86 / "kem_apic_hw.kem")
     s = govde(kaynak, "smp_baslat")
@@ -43,7 +50,8 @@ def soket():
     m = oku("runtime/kem_ag_arm.kem")
     ortak = oku("test/ornekler/kem_os_vfs_ortak.kem")
     kod = kes(ortak, "sabit SK_ADET:", "işlev sk_port_bul(")
-    kod += kes(v, "sabit SK_ADIM:", "yapı AvHalka")
+    kod += kes(v, "sabit SK_ADIM:", "yapı AvElfAg")
+    kod += yigin(kes(v, "sabit AV_HALKA_RX:", "işlev av_elf_ag_kur("))
     kod += govde(v, "av_ag_pompa") + govde(v, "av_ag_birak")
     if "işlev av_ag_ilerlet(" in v:
         kod += govde(v, "av_ag_ilerlet")
@@ -100,7 +108,7 @@ def ortak():
     v = oku(ARM / "kem_vfs_hw.kem")
     m = oku("runtime/kem_ag_arm.kem")
     kod = kes(v, "sabit AV_TCP_HALKA:", "işlev av_ag_yuva(")
-    kod = kod.replace("malloc(boy)", "ayir181(boy)")
+    kod = yigin(kod.replace("malloc(boy)", "ayir181(boy)"))
     kod += govde(v, "av_ag_baglan")
     if "işlev arm_ag_ham_oku(" in m:
         kod += govde(m, "arm_ag_oku")

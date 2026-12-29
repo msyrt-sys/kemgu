@@ -202,12 +202,12 @@ def toplu_derle(derleyici, kaynaklar, dizin):
             hedef.replace(dizin / hedef.name)
 
 
-def ir_parcalari(w, derleyici, kaynak, birlesik):
+def ir_parcalari(w, derleyici, kaynak, birlesik, ortak, arm):
     from ir_calisma import hazirla
     with birlesik.open("ab") as f:
         for ad in ("ir_arm64.kem", "ir_x86_64.kem"):
             f.write(Path(kaynak).with_name(ad).read_bytes())
-        f.write(hazirla(w, derleyici, ORTAK))
+        f.write(hazirla(w, derleyici, ortak, arm, masa=arm))
 
 
 # Aynı bayrakları anahtar ve gerçek komut paylaşır. Diğer sabit komutları
@@ -362,9 +362,9 @@ def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, s
             ek += (ek_asm,)
         birlesik.write_bytes(b"\n".join(Path(p).read_bytes() for p in (*ortak, *ek, kaynak)))
         if Path(kaynak).stem == "ir_elf":
-            ir_parcalari(w, derleyici, Path(kaynak), birlesik)
+            ir_parcalari(w, derleyici, Path(kaynak), birlesik, ortak, arm)
         linker = BAGLAYICI
-        if arm and (eski or Path(kaynak).stem == "ir_elf"):
+        if arm and eski:
             raise ValueError("Bu eski ELF yolu yalnız x86 içindir")
         if eski:
             # Dalga 13'ün sabit giriş, heap ve argc adresleriyle bir ET_EXEC üret.
@@ -409,7 +409,13 @@ def ir_nesne(ir, nesne, arm=False):
 def kemgu_arac_nesneleri(derleyici, w, arm=False):
     mim = "arm64" if arm else "x86_64-none"
     denetim = w / "kemgu-denetim.kem"
-    denetim.write_bytes(KEMGU_SURUCU.read_bytes() + KEMGU_DENETIM.read_bytes())
+    giris_kodu = KEMGU_DENETIM.read_bytes()
+    if giris_kodu.count(b"@MIM@") != 2 or giris_kodu.count(b"@HEDEF@") != 2:
+        raise ValueError("Konuk denetim şablonunda hedef yerleri değişti")
+    hedef = b"aarch64-unknown-none-elf" if arm else b"x86_64-unknown-none-elf"
+    giris_kodu = giris_kodu.replace(b"@MIM@", b"arm64" if arm else b"x86_64")
+    giris_kodu = giris_kodu.replace(b"@HEDEF@", hedef)
+    denetim.write_bytes(KEMGU_SURUCU.read_bytes() + giris_kodu)
     for ad, kaynak, giris in (("lexer", KEMGU_LEXER, "kemgu_lexer_main"),
                               ("denetim", denetim, "kemgu_denetim_main")):
         ir, nesne = w / f"{ad}.ll", w / f"{ad}.o"

@@ -221,8 +221,10 @@ def isler(c, boz, ikinci):
     hucre(c, *gorunum139.hucre(satir=1), 'Gorev yuku hazir', satirlar=6)
     c.vurus('tab', 'alt')
     hucre(c, *gorunum139.hucre(2, 19, 4), '/ev/yuk.elf' if isinstance(c, Tablet) else 'yuk.elf')
-    for _ in range(2):
+    # Silme öncesinde önce masaüstünün, sonra yükün seçildiğini doğrula.
+    for satir in (3, 4):
         c.vurus('down')
+        hucre(c, *gorunum139.hucre(2, 5, satir), '>')
     c.vurus('delete')
     hucre(c, *gorunum139.kutu(1280, 800), 'PID ', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
     c.vurus('ret')

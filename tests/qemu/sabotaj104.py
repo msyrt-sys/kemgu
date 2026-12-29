@@ -129,7 +129,7 @@ def kos(kok, derleyici):
     ag_dene(kok, ana, ag, 0)
     for eski, yeni, rc in [
             ('kayit.port=port; kayit.durum=3;', 'kayit.port=port+1; kayit.durum=3;', 8),
-            ('kg_yaz64(k+AV_FD,0); kg_yaz64(k,0);', 'kg_yaz64(k+AV_FD,0);', 13)]:
+            ('kg_yaz64(k+AV_FD,0); av_tcp_birak(k);', 'kg_yaz64(k+AV_FD,0);', 13)]:
         with TemporaryDirectory(dir=kok) as td:
             w = Path(td)
             ag_dene(w, imaj(w, degistir(kod, eski, yeni), derleyici), ag, rc)

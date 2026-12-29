@@ -66,3 +66,4 @@ include tests/drivers/mk/177-hiz.mk
 include tests/drivers/mk/179-hiz.mk
 
 include tests/drivers/mk/182-takim.mk
+include tests/drivers/mk/184-akis.mk

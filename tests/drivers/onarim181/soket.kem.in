@@ -5,10 +5,9 @@ kullan drivers::ag::bayt::{ ag_b8,ag_be16,ag_be32,ag_y8 };
 kullan drivers::ag::eth::{ eth_yaz,eth_tur,eth_mac };
 kullan drivers::ag::ipv4::{ ip4_yaz,ip4_baslik };
 yapı L3 { ip: tam64; }
-yapı AvHalka { s: tam32; }
 yapı Kart { model: tam32; mac: tam64; }
-yapı ArmAg { ar: Kart; l3: L3; rx: Dizi<dtam8>; elf_halkalar: Dizi<AvHalka>; tx: Dizi<dtam8>; taban: tam64; tcp_bayt: Dizi<dtam8>; }
-yapı AvElfAg { ag: ArmAg; halkalar: Dizi<AvHalka>; }
+yapı ArmAg { ar: Kart; l3: L3; rx: Dizi<dtam8>; tx: Dizi<dtam8>; taban: tam64; tcp_bayt: Dizi<dtam8>; }
+yapı AvElfAg { ag: ArmAg; }
 yapı KabukDisk { elf_ag: Dizi<AvElfAg>; }
 yapı AtlsTcp { ag: ArmAg; tcp: TcpBag; mac: tam64; kimlik: tam32; }
 işlev arm_ag_tcp_girdi(a: &değişken ArmAg,s: &değişken TcpBag,n: tam32) {}
@@ -43,7 +42,6 @@ işlev teslim181(a: &değişken ArmAg,k: tam64) -> tam32 {
         değişken p: *SkKayit=k olarak *SkKayit;
         değişken r: SkKayit=*p; r.port=10; r.uzak=2; r.uzak_port=20; *p=r;
         değişken t: *TcpBag=(k+AV_BAG) olarak *TcpBag;
-        dizi_ekle(a.elf_halkalar,AvHalka {s:1});
         boy181=55; eth_yaz(a.rx,0,4,2048); ag_y8(a.rx,54,90);
         için hedef: [3,1] {
             ip4_yaz(a.rx,2,hedef olarak tam64,6,21,1);
@@ -90,6 +88,7 @@ işlev bagla() -> tam64 {
         b.durum=TCP_BAGLI; b.tx_boy=16384; b.cwnd=16384; b.pencere=16384;
         *t=b;
         kg_yaz64(k+AV_FD,k+832); kg_yaz64(k+832,k);
+        kg_yaz64(k+AV_HALKA_RX,1); kg_yaz64(k+AV_HALKA_TX,2);
         ver k;
     }
 }
@@ -100,7 +99,7 @@ işlev av_ag_bekle(t: tam64,s: tam64) -> tam64 { ver -11; }
 işlev main() -> tam32 {
     değişken alan: Dizi<tam64> = [];
     iken dizi_boyut(alan)<4096 { dizi_ekle(alan,0); }
-    değişken v: AvElfAg=AvElfAg {halkalar:[],ag:ArmAg {l3:L3 {ip:0},rx:bayt_sifir(1518),elf_halkalar:[],ar:Kart {model:2,mac:0},taban:1,tx:bayt_sifir(1518),tcp_bayt:bayt_sifir(4096)}};
+    değişken v: AvElfAg=AvElfAg {ag:ArmAg {l3:L3 {ip:0},rx:bayt_sifir(1518),ar:Kart {model:2,mac:0},taban:1,tx:bayt_sifir(1518),tcp_bayt:bayt_sifir(4096)}};
     güvensiz {
         değişken tut: *tam64=(&alan) olarak *tam64;
         sk_alan=kg_oku64(*tut);
@@ -173,16 +172,16 @@ işlev main() -> tam32 {
         av_ag_pompa(&değişken v);
         eğer (*t).durum!=TCP_SURE_BEKLE veya kg_oku64(k)==0 { ver 64; }
         saat=saat+3990; av_ag_pompa(&değişken v);
-        eğer kg_oku64(k)==0 { ver 65; }
+        eğer kg_oku64(k)==0 veya yigin_iade!=0 { ver 65; }
         saat=saat+10; av_ag_pompa(&değişken v);
-        eğer kg_oku64(k)!=0 veya kg_oku64(k+872)!=99 { ver 66; }
+        eğer kg_oku64(k)!=0 veya kg_oku64(k+872)!=99 veya yigin_iade!=2 { ver 66; }
         // Kalıcı dolulukta sahipsiz kayıt da sonsuza kadar tutulmamalı.
         k=bagla(); tel= -1; vnet_tx_kilitli=doğru; bitti=yanlış;
         kg_yaz64(k+848,AFD_TCP);
         av_ag_birak(&değişken d,k+832);
         saat=saat+480001;
         tur181(&değişken d);
-        eğer kg_oku64(k)!=0 { ver 67; }
+        eğer kg_oku64(k)!=0 veya yigin_iade!=4 { ver 67; }
     }
     ver 0;
 }

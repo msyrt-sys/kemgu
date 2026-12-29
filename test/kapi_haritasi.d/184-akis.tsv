@@ -1,0 +1,10 @@
+tests/qemu/akis184*	calistir_x86_surucu_seri calistir_arm_masa103
++tests/drivers/mk/184-akis.mk	calistir_x86_surucu_seri calistir_arm_masa103
++test/kullanici/parcalar/ir_*	calistir_x86_surucu_seri calistir_arm_masa103
++tests/qemu/ir_masa_arm.kem	calistir_arm_masa103
++tests/qemu/ir_calisma.*	calistir_x86_surucu_seri calistir_arm_masa103
++tests/qemu/surec_elf.*	calistir_x86_surucu_seri calistir_arm_masa103
++test/kullanici/indir.*	calistir_x86_surucu_seri calistir_arm_masa103
++test/kullanici/kemgu*.kem*	calistir_x86_surucu_seri calistir_arm_masa103
+docs/drivers/codex184*	calistir_belge_baglari
+otomasyon/chatgpt/codex184*	calistir_belge_baglari
