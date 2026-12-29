@@ -10,7 +10,10 @@ JSON = """
 işlev main() -> tam32 {
     değişken s: metin = dosya_oku("girdi");
     eğer metin_esit(s, "sonsuz") {
-        değişken sonsuz: kesirli64 = metin_kesirli("1e999");
+        // D-1326: taşan metin sıfır verir. Yazıcıya gerçekten sonsuz değer gönder.
+        eğer metin_kesirli_gecerli("1e999") veya metin_kesirli("1e999") != 0.0 { ver 1; }
+        değişken sonsuz: kesirli64 = 1.0e308 * 2.0;
+        eğer sonsuz <= 1.7976931348623157e308 { ver 2; }
         değişken d: Dizi<JsonDeger> = [JsonDeger::Ondalik(sonsuz)];
         yazdir_metin(yaz(JsonDeger::Dizi(d)));
         ver 0;

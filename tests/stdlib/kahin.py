@@ -69,6 +69,12 @@ def tablo(a, b, _):
 
 # Her satırdaki son işlev yalnız Python girdisini görür.
 DENEY = {
+    "temel/denetli": (
+        """bildir(denetli_topla(a, 0 - b, "toplam"));
+        bildir(denetli_carp(a, 0 - b, "çarpım"));
+        yazdir_tam64(genis_deger((a - 5000) olarak tam64, (0 - b) olarak tam64));""",
+        lambda a, b, d: [a - b, -a * b, (a - 5000) * 2**32 - b],
+    ),
     "arama": (
         """değişken x: Dizi<tam32> = [0, a, a, a+1, 10001];
         bildir(alt_sinir(x,b)); bildir(ust_sinir(x,b));""",
