@@ -14,3 +14,6 @@ Geri alma deneyi aynı derleme ve sayaçla `--taban 5bcf08890` üzerinden eski m
   Tek çıkarmada büyütme 6 → 0. Eski dizinin korunması ve boş sonuçlar ayrıca sınandı.
 - 18.36 · 17 · 11 modül geçti. 17 ön ayırma ve birleştirme sıralaması geri alındığında
   18 denetim kırmızı. Sıralamada 128 öğe için indeksli yazma 1792 → 896, okuma 2816 → 1792.
+- 18.37 · 18 · 11 modül geçti. mat_carp ve mat_konum ile tablo_bos_mu, tablo_bul, tablo_koy,
+  tablo_sil eski sürümde kırmızı. İki sütunlu birikim, tek sütun artığı, ara toplam taşması ve
+  mezartaşı sınandı. Düz tablo düzeni korundu, tablo_boyut taraması kaldı.

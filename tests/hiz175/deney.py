@@ -61,6 +61,13 @@ KAPASITE.update("""kopyala birlestir_iki dilimle tekrarla aralik aralik_adim son
 
 
 def denetle(ad, d, isler, n):
+    if ad == "mat_carp" and not (0 < d[0]["oku"] <= 24*n):
+        return False
+    if ad == "tablo_bos_mu" and any(s["oku"] != 2 for s in d):
+        return False
+    if ad in ("mat_konum", "tablo_bul", "tablo_koy", "tablo_sil"):
+        if any(s["bol"] != 1 for s in d):
+            return False
     if ad == "hizli_sirala" and not (0 < d[0]["oku"] <= 16*n and d[0]["ekle"] == n):
         return False
     if ad in ("json_yaz", "ja_metin") and any(s["metin"] != 1 for s in d):
@@ -175,7 +182,15 @@ ekle("matris", """
     cagir("mat_transpoze", "mat_transpoze(x, sat, sut)"),
     cagir("mat_carp", "mat_carp(x, sag, sat, sut, en)"),
     ("mat_konum", "değişken yer = 0; eğer n > 0 { yer = mat_al(x, sut, sat - 1, sut - 1); }", "bildir175(yer);"),
-])
+], """
+    // Python: sum([h*h]*3 + [-h*h]*3) == 0, 3*h*h > 2**63.
+    değişken h: tam32 = 2147483647;
+    değişken u: Dizi<tam32> = [h,h,h,h,h,h];
+    değişken v: Dizi<tam32> = [h,-h,h, h,-h,h, h,-h,h, -h,h,-h, -h,h,-h, -h,h,-h];
+    liste175(mat_carp(u, v, 1, 6, 3));
+    değişken bos175: Dizi<tam32> = [];
+    liste175(mat_carp(bos175, bos175, 2, 0, 3));
+""")
 ekle("tablo", "", [
     ("tablo_olustur", "değişken t = tablo_olustur(n);", """
         liste175(t);

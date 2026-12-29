@@ -79,7 +79,13 @@ genel işlev tablo_boyut(t: Dizi<tam32>) -> tam32 {
 
 // Boş mu?
 genel işlev tablo_bos_mu(t: Dizi<tam32>) -> mantıksal {
-    ver tablo_boyut(t) == 0;
+    değişken k = t[0];
+    değişken i = 0;
+    iken i < k {
+        eğer t[1 + 2 * k + i] == 1 { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
 }
 
 // --- Erişim ---
@@ -88,10 +94,9 @@ genel işlev tablo_bos_mu(t: Dizi<tam32>) -> mantıksal {
 // mezartaşı (2) üzerinden geçer. En çok K yoklama.
 genel işlev tablo_bul(t: Dizi<tam32>, anahtar: tam32) -> seçimlik<tam32> {
     değişken k: tam32 = t[0];
-    değişken kova: tam32 = tablo_kova(anahtar, k);
+    değişken yuva: tam32 = tablo_kova(anahtar, k);
     değişken adim: tam32 = 0;
     iken adim < k {
-        değişken yuva: tam32 = (kova + adim) % k;
         değişken isaret: tam32 = t[1 + 2 * k + yuva];
         eğer isaret == 0 { ver hiç; }
         eğer isaret == 1 {
@@ -100,6 +105,8 @@ genel işlev tablo_bul(t: Dizi<tam32>, anahtar: tam32) -> seçimlik<tam32> {
             }
         }
         adim = adim + 1;
+        yuva = yuva + 1;
+        eğer yuva == k { yuva = 0; }
     }
     ver hiç;
 }
@@ -119,11 +126,10 @@ genel işlev tablo_var_mi(t: Dizi<tam32>, anahtar: tam32) -> mantıksal {
 // yuvaya ekler (1). Uygun yuva kalmadıysa -1 (tablo dolu). YERİNDE.
 genel işlev tablo_koy(t: Dizi<tam32>, anahtar: tam32, deger_yeni: tam32) -> tam32 {
     değişken k: tam32 = t[0];
-    değişken kova: tam32 = tablo_kova(anahtar, k);
+    değişken yuva: tam32 = tablo_kova(anahtar, k);
     değişken bos_yuva: tam32 = 0 - 1;
     değişken adim: tam32 = 0;
     iken adim < k {
-        değişken yuva: tam32 = (kova + adim) % k;
         değişken isaret: tam32 = t[1 + 2 * k + yuva];
         eğer isaret == 1 {
             eğer t[1 + yuva] == anahtar {
@@ -139,6 +145,8 @@ genel işlev tablo_koy(t: Dizi<tam32>, anahtar: tam32, deger_yeni: tam32) -> tam
             adim = k;
         } değilse {
             adim = adim + 1;
+            yuva = yuva + 1;
+            eğer yuva == k { yuva = 0; }
         }
     }
     eğer bos_yuva < 0 { ver 0 - 1; }
@@ -153,10 +161,9 @@ genel işlev tablo_koy(t: Dizi<tam32>, anahtar: tam32, deger_yeni: tam32) -> tam
 // ulaşılmaz yapardı — bkz. başlık.)
 genel işlev tablo_sil(t: Dizi<tam32>, anahtar: tam32) -> mantıksal {
     değişken k: tam32 = t[0];
-    değişken kova: tam32 = tablo_kova(anahtar, k);
+    değişken yuva: tam32 = tablo_kova(anahtar, k);
     değişken adim: tam32 = 0;
     iken adim < k {
-        değişken yuva: tam32 = (kova + adim) % k;
         değişken isaret: tam32 = t[1 + 2 * k + yuva];
         eğer isaret == 0 { ver yanlış; }
         eğer isaret == 1 {
@@ -166,6 +173,8 @@ genel işlev tablo_sil(t: Dizi<tam32>, anahtar: tam32) -> mantıksal {
             }
         }
         adim = adim + 1;
+        yuva = yuva + 1;
+        eğer yuva == k { yuva = 0; }
     }
     ver yanlış;
 }
