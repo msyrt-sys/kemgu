@@ -41,8 +41,8 @@ Paylaşımlı koşum eki gereği en çok iki yapım işi kullanıldı. Seçicini
    sayaç dökümleri birebir aynı. `calistir_codegen_bootstrap` 365686 IR satırında
    sabit nokta, 754 dosyada aynı tanılar (624 hatalı girdi). `calistir_modul_cifti`
    1243 program, 5884 ölçüm, 6 bilinen fark, 0 hata. Kapı 212 programı atladı,
-   55'i bölünmedi. `calistir_std113` geçti. Seçici tam takım dedi. Yeni C180
-   derleyici kusuru gözlenmedi.
+   55'i bölünmedi. `calistir_std113` geçti. Seçici tam takım dedi. Bu aşamada kütüphane için
+   derleyiciler arasında fark gözlenmedi.
 
 6. **19.52 · Ek ölçüm.** Tek kovadaki güncelleme maliyeti için geçerli kova
    numarasında kalanı eledim. Ekten önce sayaç 16 kırmızı, sonra yeşil.
@@ -52,3 +52,31 @@ Paylaşımlı koşum eki gereği en çok iki yapım işi kullanıldı. Seçicini
    `calistir_hiz180`, `calistir_hiz175`, `calistir_stdlib_check`,
    `calistir_stdlib_ithal` ve `calistir_modul_cifti` aynı sonuçlarla geçti.
    Eşlem ve tablo kâhinleri iki kipte yeniden yeşil.
+
+## Kapanış · 19.56 TSİ, yaklaşık 29 dakika
+
+Beş bölüm ve ek ölçüm tamamlandı. Son `calistir_hiz180` yaklaşık 4 saniyede
+76 örnek ve 2 beklenen paniği doğruladı. 16 iş numarasından 13'ü tabandaki
+maliyeti reddetti. Ayrıca iki geçici bozma (yanlış sözcük, fazladan dizi)
+yakalandı. Ölçümler ve sınırlar [bulgu raporunda](../../docs/drivers/codex180_bulgular.md).
+Kök veya `belgeler/` altında yeni okuyucu belgesi olmadığı için
+`codex180_belgeler.tsv` yalnız başlık içeriyor.
+
+- Geçti · `calistir_ct_bariyer`, `calistir_kapi_kayit` (989 kapı),
+  `calistir_kapi_kapsam` (631/631), `calistir_kapi_butcesi` (58 test,
+  shellcheck kurulu olmadığı için 1 atlama), `calistir_belge_baglari`
+  (150 belge), `calistir_tarif_tasinabilir` (152 dosya), `lint` ve
+  `calistir_chatgpt_kopru` (kart + 322 test).
+- Envanter ve yüzey haritası ilk denetimde güncel değildi. Yalnız kapanışta
+  `python3 -B tools/sabotaj/denetle.py --yaz` ve
+  `python3 -B tools/kapi/yuzey_haritasi.py --yaz` ile yenilendi.
+  `calistir_uretilenler` (65 güncel) ve `calistir_sabotaj158` (23 test,
+  841 kayıt, 117 çözülemeyen, 0 hata) geçti. Geniş koşum kaydı yok uyarısı
+  kaldı. Üretilen iki dosya önceki dalgalardan bekleyen satırları da içeriyor.
+- Kırmızı · `calistir_belge154` iki koşumda aynı tek tanı farkını verdi.
+  C180-001 için üç satırlık örnek ve her iki çıktı `codex_bulgular.md` içinde.
+  `python3 -B -X utf8 tests/belge154/sabotaj.py` bağımsız geçti.
+- Ek kapılardan `calistir_altin_cikti` 4533 satırda 77 farkla (64'ü tabanda),
+  `calistir_altin_sonuc` şifre çekirdeği kaynak özetiyle kırmızı.
+  Altı modülün genel arayüzleri tabanla aynı. Kapsam dışı donuk tablolar,
+  derleyici ve dil tanımı değiştirilmedi. Son seçim de tam takımdı.
