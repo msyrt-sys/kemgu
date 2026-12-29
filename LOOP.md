@@ -7402,3 +7402,4 @@
 - **29.12 · D-1546 (ileti):** tüketilmeyen lineer yapının L001 iletisi adını söyler; alanı tüketilmişse bunun yetmediğini de. Kural aynı. `tc225_09`.
 - **29.12 · D-1547:** `&&S` alıcısında yöntem çağrısı T007. Kural D-1034'ten beri böyleydi; 14 çağrı biçimi ölçüldü, `tc225_14/15` ile kilitlendi.
 - **29.12 · D-1548 (onaylı kural; C150-007):** boş tip parametre listesi P024. İşlevle birlikte yapı, çeşit, özellik, `uygula` ve yöntem de sessizce kabul ediyordu, hepsi aynı kurala girdi. Depoda kırılan 0. `tc225_10/13`.
+- **29.12 · D-1549 (onaylı kural; C150-008):** varyantlar arasında eksik virgül P353. Depoda kırılan 0. `tc225_11/13`.

@@ -4197,7 +4197,8 @@ işlev parse_cesit(p: &değişken Ayr) -> tam32 {
                 }
                 pl = pl + 1;
             }
-            eğer sim_mi(p, "VIRGUL") { ilerle(p); }   // virgül opsiyonel
+            eğer sim_mi(p, "VIRGUL") { ilerle(p); }   // sondaki virgül isteğe bağlı
+            değilse eğer sim_mi(p, "TANIMLAYICI") { kaydet_ileti(p, "P353", "Varyantlar ayrılmamış. İki varyantın arasına ',' koyun."); }   // [D-1549]
             }
         }
     }
