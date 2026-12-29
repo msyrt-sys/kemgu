@@ -1,0 +1,7 @@
+// [D-1485] Alıcı kap değil: geçerli.
+kullan d1485_m;
+yapı E { d: Dizi<&tam32>; }
+yapı Olc { k: tam32; }
+uygula d1485_m::Ref için E { işlev al(&kendin, x: &tam32) -> tam32 { değişken e = kendin.d; dizi_ekle(e, x); ver 1; } }
+uygula d1485_m::Ref için Olc { işlev al(&kendin, x: &tam32) -> tam32 { ver kendin.k + *x; } }
+işlev main() -> tam32 { ver d1485_m::yerel(&Olc { k: 1 }); }

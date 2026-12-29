@@ -1,0 +1,35 @@
+// [D-1485] Aynı işlevler; alıcı başvuru saklayan kap değilse (`Olc`: başvuru alanı var, kabı yok), `T` başvuru taşımıyorsa ya da başvuru çağıranınsa geçerlidir.
+özellik Kap<T> {
+    işlev koy(&kendin, x: T) -> tam32;
+}
+özellik Ref {
+    işlev al(&kendin, x: &tam32) -> tam32;
+    işlev dene(&kendin) -> tam32 { değişken n: tam32 = 41; ver kendin.al(&n); }
+}
+yapı D<U> { d: Dizi<U>; }
+yapı E { d: Dizi<&tam32>; }
+yapı Olc { k: tam32; r: &tam32; }
+uygula<U> Kap<U> için D<U> { işlev koy(&kendin, x: U) -> tam32 { değişken e = kendin.d; dizi_ekle(e, x); ver 1; } }
+uygula Ref için E { işlev al(&kendin, x: &tam32) -> tam32 { değişken e = kendin.d; dizi_ekle(e, x); ver 1; } }
+uygula Ref için Olc { işlev al(&kendin, x: &tam32) -> tam32 { ver kendin.k + *x; } }
+işlev kb(f: işlev(&tam32) -> tam32) -> tam32 { değişken n: tam32 = 42; ver f(&n); }
+işlev yerel<Q: Ref>(q: &Q) -> tam32 { değişken n: tam32 = 41; ver q.al(&n); }
+işlev deger<Q: Ref>(q: Q) -> tam32 { değişken n: tam32 = 41; ver q.al(&n); }
+işlev ver_al<W: Ref>(w: &W, x: &tam32) -> tam32 { ver w.al(x); }
+işlev dolayli<Q: Ref>(q: &Q) -> tam32 { değişken n: tam32 = 41; ver ver_al(q, &n); }
+işlev dis<Q: Ref>(q: &Q) -> tam32 { ver yerel(q); }
+işlev sinirdan<Q: Ref>(q: &Q) -> tam32 { ver q.dene(); }
+işlev kapanis<Q: Ref>(q: &Q) -> tam32 { ver kb(|x: &tam32| q.al(x)); }
+işlev opak<T, Q: Kap<T>>(mk: işlev(işlev(T) -> tam32) -> tam32, q: &Q) -> tam32 { ver mk(|x: T| q.koy(x)); }
+
+işlev main() -> tam32 {
+    değişken z: tam32 = 5;
+    değişken o = Olc { k: 1, r: &z };
+    eğer (yerel(&o) != 42) veya (deger(o) != 42) veya (dolayli(&o) != 42) veya (dis(&o) != 42) { ver 1; }
+    eğer (sinirdan(&o) != 42) veya (kapanis(&o) != 43) veya (o.dene() != 42) { ver 2; }
+    değişken d: D<tam32> = D { d: [] };
+    opak(|f: işlev(tam32) -> tam32| f(9), &d);
+    değişken e = E { d: [] };
+    ver_al(&e, &z);
+    ver d.d[0] + *e.d[0] + 28;
+}
