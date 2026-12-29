@@ -1,16 +1,53 @@
 """Tek bir q35 açılışında seri H6 turunu bağımsız QMP kareleriyle karşılaştır."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import subprocess
+from unittest.mock import patch
+
+import masa_tam
+import masaustu_denetle
+import gorunum139 as r
+from masa_model139 import sahne, fiziksel, PID
 
 from dalga76 import hazirla, paketle, pxe, gop_kipi, gpt, DATA, oku, ekran, duvar_ornekleri
-from dalga33_pencere_kahin import kare, yazi, IC
 from hizlandirici import sec
 from kabul import tam_hd
 from masa_soket import oturum
 from masa_ozet import ozetler
-from masa_piksel import model
-from masa_tam import ILK, RESIM, IZLE
+from masa_tam import ILK, RESIM, IZLE, adimlar as seri_adimlari
+
+BOY = (960, 528)
+GOP = (1920, 1080)
+
+
+def adimlar():
+    # Olaylar fiziksel, çekirdeğe bildirilen pencere koordinatları mantıksal.
+    for ad, tur, _, _, olaylar in seri_adimlari():
+        no = 1 if tur == ILK else 3 if tur == RESIM else 2
+        _, x, y, _, h = r.pencere(*BOY, no)
+        if ad.endswith(' taşı'):
+            u, v = x+104, min(y+48, BOY[1]-24-h)
+            olaylar = [f'fare {2*i} {2*j} {b}' for i, j, b in (
+                (x+32, y+10, 0), (x+32, y+10, 1), (u+32, v+10, 1), (u+32, v+10, 0), (0, 0, 0))]
+            x, y = u, v
+        elif ad == RESIM+' aç':
+            _, sol, ust, _, _ = r.pencere(*BOY, 2)
+            olaylar = [f'fare {2*(sol+180)} {2*(ust+104)} {b}' for b in (0, 1, 0)]
+            olaylar += ['fare 0 0 0', 'tus 28 0 2 0']
+        yield ad, tur, x, y, olaylar
+
+
+def hedef(adim):
+    _, tur, x, y, _ = adim
+    no = 1 if tur == ILK else 3 if tur == RESIM else 2
+    p = no, x, y, *r.pencere(*BOY, no)[3:]
+    return fiziksel(sahne(BOY, p, tur), *GOP).tobytes()
+
+
+def denetle(adim, gelen):
+    ad, _, x, y, _ = adim
+    beklenen = ozetler(hedef(adim), *GOP, (1, x, y))
+    if gelen != beklenen:
+        raise ValueError(f'{ad} seri bölge farkı {gelen} / {beklenen}')
 
 
 def kesit(veri, x, y, gen, yuk):
@@ -30,9 +67,9 @@ def kos(w):
     gpt(d/'nvme.img', [(d/'veri.fat', 0, DATA)])
     cmd += ['-drive', f'if=none,file={d}/nvme.img,format=raw,id=n',
             '-device', 'nvme,drive=n,serial=K85']
-    ilk = model(1920, 1080)
     _, _, rgb = duvar_ornekleri()[0]
-    resim = b''.join(rgb[y*3//120][x*4//256] for y in range(120) for x in range(256))
+    _, _, gen, yuk = r.tuval(*BOY)
+    resim = b''.join(rgb[(y//2)*3//yuk][(x//2)*4//gen] for y in range(2*yuk) for x in range(2*gen))
     print('q35', hiz, 'seri + GOP 1920x1080', flush=True)
     with oturum(d, cmd, False) as (q, s):
         def gozle(adim, satirlar):
@@ -41,33 +78,21 @@ def kos(w):
             alan = ozetler(veri, 1920, 1080, (1, x, y))
             if satirlar != alan:
                 raise ValueError(f'{ad} QMP ve seri farklı: {alan} / {satirlar}')
-            # İlk pencereyi, diğer başlıkları ve PNG içeriğini konuğun
-            # bildirdiği karmadan bağımsız olarak PSF ve RGB'den de kur.
-            if tur == ILK:
-                assert alan == ozetler(ilk, 1920, 1080, (1, x, y)), ad
-            else:
-                beklenen = kare([(2, 0, 0)], 2, (300, 180), {2: []}, gen=320,
-                                yuk=200, denetimler=True, basliklar={2: tur})
-                baslik = b''.join(beklenen[960*i:960*i+480] for i in range(24))
-                assert kesit(veri, x, y, 160, 24) == baslik, ad
+            # Seri kesit ölçeklenmediği için gerçek başlık ve araçları da karşılaştır.
+            beklenen = hedef(adim)
+            x, y = 2*x, 2*y
+            assert kesit(veri, x, y, 320, 112) == kesit(beklenen, x, y, 320, 112), ad
             if tur == RESIM:
-                assert kesit(veri, x+8, y+28, 256, 120) == resim, ad
+                assert kesit(veri, x+16, y+128, 2*gen, 2*yuk) == resim, ad
             if tur == IZLE:
-                # Sayaç satırlarının hemen altındaki sabit süreç sütunları.
-                etiket = 'PID   Durum Dilim  Surec'
-                gen = len(etiket)*8
-                piksel = bytearray(IC * gen * 16)
-
-                def satir(x, y, n, renk):
-                    i = 3*(gen*y+x)
-                    piksel[i:i+3*n] = renk*n
-                yazi(satir, 0, 0, etiket)
-                assert kesit(veri, x+8, y+60, gen, 16) == piksel, ad
+                bolge = (x+16, y+192, len(PID)*16, 32)
+                assert kesit(veri, *bolge) == kesit(beklenen, *bolge), ad
 
         q.call('cont')
-        tam_hd(s, gozle)
-    subprocess.run(['python3', '-B', 'tools/g6/masaustu_denetle.py', '--qemu',
-                    '--tam-hd', d/'seri.jsonl'], check=True)
+        with patch.multiple(masa_tam, adimlar=adimlar, denetle=denetle):
+            tam_hd(s, gozle)
+    with patch.multiple(masa_tam, adimlar=adimlar, denetle=denetle):
+        masaustu_denetle.incele(d/'seri.jsonl', qemu=True, tam_hd=True)
 
 
 if __name__ == '__main__':
