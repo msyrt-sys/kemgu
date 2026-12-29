@@ -226,8 +226,8 @@ def oturum_kos(w, nvme, sata, veri, elf, ornek):
     x, y, gen, yuk = 338, 250, 344, 208
     kenar = gorunum139.KENAR
     konumlar = ((x, y, kenar), (x + gen - 1, y + 42, kenar),
-                (x + 40, y + yuk - 1, kenar), (x - 1, y + 10, 0x101e30 + ((y + 10) // 24) * 257),
-                (x + gen, y + 42, 0x101e30 + ((y + 42) // 24) * 257),
+                (x + 40, y + yuk - 1, kenar), (x - 1, y + 10, gorunum139.duvar_rengi(y + 10)),
+                (x + gen, y + 42, gorunum139.duvar_rengi(y + 42)),
                 (x + 142, y + 10, gorunum139.PNC_ODAK))
 
     with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
@@ -279,7 +279,7 @@ def oturum_kos(w, nvme, sata, veri, elf, ornek):
         c = acilis_konsolu(w, q, p, ser)
         konum = baslat(c)
         uygulama_hucre(c, 72, 68, 'Terminal 1', arka=gorunum139.PNC_ODAK)
-        uygulama_hucre(c, x, 264, '   ', arka=0x101e30 + (264 // 24) * 257)
+        uygulama_hucre(c, x, 264, '   ', arka=gorunum139.duvar_rengi(264))
         c.input('pwd')
         uygulama_hucre(c, 72, 108, '/ev')
         kapat(c, konum)
@@ -648,7 +648,7 @@ def etkiler_kos(w, nvme, sata, veri, elf, ornek):
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
                         '': {'masaustu.elf': elf.read_bytes()}})
     acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
-    zemin = 0x101e30 + (160 // 24) * 257
+    zemin = gorunum139.duvar_rengi(160)
     golge = (zemin & 0xfefefe) >> 1
     with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
@@ -777,7 +777,7 @@ def kilit_kos(w, nvme, sata, veri, elf, ornek):
         tikla(c, 64, 785)
         # Terminalin ilk satırı artık kullanıcı değiştirme satırıyla örtüşür.
         uygulama_hucre(c, 32, 96, 'F2 Kullanıcı değiştir', arka=gorunum139.PASIF)
-        uygulama_hucre(c, 72, 112, ' '*10, arka=0x101e30)
+        uygulama_hucre(c, 72, 112, ' '*10, arka=gorunum139.DUVAR)
         for _ in range(5):
             c.input('yanlis43')
             uygulama_hucre(c, 32, 80, 'Parola yanlış', arka=gorunum139.PASIF)
@@ -1151,7 +1151,7 @@ def sanal_masa_kos(w, nvme, sata, veri, elf, ornek):
         return piksel_alani(c, 1218, 777, 37, 3, renk, f'Masaüstü göstergesi {etkin + 1}')
 
     def arka(x, y):
-        return (0x101e30 + (y // 24) * 257).to_bytes(3, 'big')
+        return gorunum139.duvar_rengi(y).to_bytes(3, 'big')
 
     def bos(c, x, y):
         return piksel_alani(c, x, y, 6, 6, lambda i, j: arka(x + i, y + j), 'Pencere yok')
@@ -1335,7 +1335,7 @@ def pencere_gecisi_kos(w, nvme, sata, veri, elf, ornek):
         ikinci(c)
         tus_vur(c, 'd', 'meta_l')
         for x, y in ((65, 192), (345, 208)):
-            renk = (0x101e30 + (y // 24) * 257).to_bytes(3, 'big')
+            renk = gorunum139.duvar_rengi(y).to_bytes(3, 'big')
             piksel_alani(c, x, y, 3, 3, lambda i, j: renk, 'Küçültülen pencere masaüstünde görünmez')
         tus_vur(c, 'tab', 'alt')
         uygulama_hucre(c, 88, 76, 'Terminal 2', arka=odak)
@@ -2079,11 +2079,11 @@ def simge_dose_kos(w, nvme, sata, veri, elf, ornek):
         piksel_alani(c, x+16, y, 28, 28, renk, 'Terminal simgesinin hizalanmış gövdesi')
         # İlk etiketin sağ kenarı, x=64'te başlayan Terminal 1'in altında kalır.
         etiket = 'Termin' if (x, y) == (16, 24) else 'Terminal'
-        return uygulama_hucre(c, x, y+32, etiket, arka=0x101e30 + ((y+32)//24)*257)
+        return uygulama_hucre(c, x, y+32, etiket, arka=gorunum139.duvar_rengi(y+32))
 
     def eski_yer(c):
         piksel_alani(c, 32, 24, 28, 28,
-                     lambda i, j: (0x101e30 + ((24+j)//24)*257).to_bytes(3, 'big'), 'Eski simge alanı')
+                     lambda i, j: gorunum139.duvar_rengi(24+j).to_bytes(3, 'big'), 'Eski simge alanı')
 
     def surukle(c, ilk, son, *, iptal=False):
         git(c, *ilk)

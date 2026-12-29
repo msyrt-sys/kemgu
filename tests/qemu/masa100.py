@@ -438,7 +438,7 @@ def ekran_denetle(c, tur, ac, dokun):
                      (448, '350 ms  F7'), (472, '25 Hz  F8')]:
         secim = dict(on=kis(gorunum139.BEYAZ), arka=kis(gorunum139.SECIM))
         hucre(c, 360, y, metin, **(secim if y == 376 and not tur else renk))
-    zemin = 0x101e30 + (160//24)*257
+    zemin = gorunum139.duvar_rengi(160)
     piksel_kontrol(c, [(914, 160, kis((zemin & 0xfefefe) >> 1)), (918, 160, kis(zemin))])
     if tur:
         # Önce kayıtlı 60 saniyeyi okuduk. Şimdi en kısa süreyi

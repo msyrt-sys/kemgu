@@ -22,7 +22,7 @@ def rgb(renk):
 
 
 ARKA, KENAR, ODAK, BASLIK, IC, KAPAT, CUBUK_ARKA, YAZI_ON = map(rgb, (
-    0x101e30, renkler.KENAR, renkler.PNC_ODAK, renkler.PASIF, renkler.IC,
+    renkler.DUVAR, renkler.KENAR, renkler.PNC_ODAK, renkler.PASIF, renkler.IC,
     renkler.KAPAT, renkler.ALT, renkler.ON))
 terminal_font = cache(font_yukle)
 

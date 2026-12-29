@@ -10,6 +10,14 @@ KAPAT, BOLME = 0xb91c1c, 0x101720
 PNC_ODAK, PANEL = 0x326fb2, 0x285482
 
 
+DUVAR = 0x101e30
+SERIT = 24
+
+
+def duvar_rengi(y):
+    return DUVAR + 257*(y//SERIT)
+
+
 def pencere(gen, yuk, no=1):
     """Ekran boyutundan ilk ve basamaklı pencereyi hesapla."""
     en = min(gen, max(672, 8*(5*gen//64)))

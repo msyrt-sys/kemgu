@@ -25,17 +25,20 @@ def kutu(im, x, y, en, boy, renk):
     im.paste(rgb(renk), (x, y, x+en, y+boy))
 
 
-def duvar(im, resim=None):
+def duvar(im, resim=None, secili=None):
     if resim:
         satirlar = [b''.join(s[len(s)*x//im.width] for x in range(im.width)) for s in resim]
         im.frombytes(b''.join(satirlar[len(resim)*y//im.height] for y in range(im.height)))
     else:
-        for y in range(0, im.height, 24):
-            kutu(im, 0, y, im.width, 24, 0x101e30+257*(y//24))
+        for y in range(0, im.height, r.SERIT):
+            kutu(im, 0, y, im.width, r.SERIT, r.duvar_rengi(y))
     for y, ad, ic, kenar in [(16, 'Terminal', r.IC, r.PNC_ODAK), (88, 'Merhaba', r.ON, 0x69859e)]:
+        if secili == ad:
+            kutu(im, 12, y-4, 72, 56, r.CIZGI)
+            kutu(im, 13, y-3, 70, 54, r.SECIM)
         kutu(im, 32, y, 28, 28, kenar)
         kutu(im, 33, y+1, 26, 26, ic)
-        yaz(im, 16, y+32, ad)
+        yaz(im, 16, y+32, ad, r.BEYAZ if secili == ad else r.ON)
     for i in range(5):
         for y in (23+i, 31-i):
             kutu(im, 38+i, y, 1, 1, r.ON)
@@ -141,7 +144,7 @@ def fiziksel(im, gen, yuk):
     if im.size == (gen, yuk):
         return im
     assert (gen, yuk) == (1920, 1080) and im.size == (960, 528)
-    sonuc = Image.new('RGB', (gen, yuk), rgb(0x101e30))
+    sonuc = Image.new('RGB', (gen, yuk), rgb(r.DUVAR))
     sonuc.paste(im.resize((gen, 2*im.height), Image.Resampling.NEAREST))
     return sonuc
 

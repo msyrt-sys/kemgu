@@ -107,7 +107,7 @@ def cokme_kos(c, elf, ornek, tekrar):
         uygulama_hucre(c, 88, 76, 'Terminal 2', arka=gorunum139.PNC_ODAK)
         c.input('calistir /diskler/usb0p2/bin/ariza.elf')
         uygulama_hucre(c, 72, 68, 'Terminal 1', arka=gorunum139.PNC_ODAK)
-        _, yol = uygulama_hucre(c, 344, 128, ' ', arka=0x101e30 + (128 // 24) * 257)
+        _, yol = uygulama_hucre(c, 344, 128, ' ', arka=gorunum139.duvar_rengi(128))
         assert c.sayi('kxs_pid_son') == pid + 1
         assert len(list(surec_sayfalari(c))) == 1
         assert c.bos_cerceve() == bos, ('Çöken uygulama çerçeveleri', bos, c.bos_cerceve())
