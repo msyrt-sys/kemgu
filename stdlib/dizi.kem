@@ -454,6 +454,17 @@ genel işlev aralik_adim(bas: tam32, son: tam32, adim: tam32) -> Dizi<tam32> {
     }
     değişken sonuc: Dizi<tam32> = dizi_olustur(boy);
     eğer adim <= 0 { ver sonuc; }
+    // Sayı önceden biliniyorsa son eklemeden sonraki olası sarma gözlenmez.
+    eğer boy > 0 {
+        değişken kalan = boy;
+        değişken x = bas;
+        iken kalan > 0 {
+            dizi_ekle(sonuc, x);
+            x = x + adim;
+            kalan = kalan - 1;
+        }
+        ver sonuc;
+    }
     değişken i: tam64 = bas olarak tam64;   // [D-1089] tam32 sayaç `son`u aşarken sarıp hiç bitmiyordu
     iken i < (son olarak tam64) {
         dizi_ekle(sonuc, i olarak tam32);
