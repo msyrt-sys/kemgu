@@ -1,373 +1,387 @@
 dosya	satır (216591b38)	sınıf	varsayım veya saat kaynağı	hızlı konak	yavaş konak
-tests/drivers/ag/dalga37_openssh_qemu.py	111	c	sshd · son=time.monotonic()+10	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/ag/dalga37_openssh_qemu.py	113	c	sshd · if p.poll() is not None or time.monotonic()>son:	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/ag/dalga37_openssh_qemu.py	115	b	örnekleme veya G/Ç yoklama aralığı · time.sleep(0.02)	aralık korunur	örnekler seyrekleşir
-tests/drivers/ag/dalga39_https_olcum.py	121	b	örnekleme veya G/Ç yoklama aralığı · sleep(0.02)	aralık korunur	örnekler seyrekleşir
-tests/drivers/ag/dalga39_https_olcum.py	185	c	x86 · ilk = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/ag/dalga39_https_olcum.py	189	c	x86 · olcumler.append((takim, port, cikti, monotonic()-ilk))	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/ag/dalga39_tls_qemu.py	132	b	örnekleme veya G/Ç yoklama aralığı · time.sleep(0.02)	aralık korunur	örnekler seyrekleşir
-tests/drivers/dalga23_yuk.py	69	c	olc · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/dalga23_yuk.py	102	c	olc · print(f"{kapi}\t{tur}\t{derleyici}\t{kod}\t{time.monotonic() - bas:.2f}\t"	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/disk/dalga41_bosta_qemu.py	61	c	izle · bas=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/disk/dalga41_bosta_qemu.py	71	c	izle · while time.monotonic()<hedef:	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/disk/dalga41_bosta_qemu.py	73	b	örnekleme veya G/Ç yoklama aralığı · time.sleep(min(5,max(0,hedef-time.monotonic())))	aralık korunur	örnekler seyrekleşir
-tests/drivers/disk/dalga41_bosta_qemu.py	73	c	izle · time.sleep(min(5,max(0,hedef-time.monotonic())))	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/disk/dalga41_bosta_qemu.py	90	c	izle · sure=time.monotonic()-bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/disk/dalga41_uzun_qemu.py	123	c	olc · veri=dict(asama=asama,sira=sira,sure_sn=round(time.monotonic()-bas,3),	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/disk/dalga41_uzun_qemu.py	155	c	kos · bas=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/buyuk_disk_kahin.py	55	c	komut · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/buyuk_disk_kahin.py	60	c	sonuc · simdi = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/buyuk_disk_kahin.py	81	c	komut · print(f'BÜYÜK AKIŞ {kip} {len(aygitlar)} aygıt {time.monotonic()-bas:.3f} sn', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/dalga49_acilis_olcum.py	22	c	dene · with boot(w, esp, nvme, sata, baslatma=lambda: bas.append(monotonic_ns()),	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/dalga49_acilis_olcum.py	24	c	dene · _, son = bekle('ilk kabuk istemi', lambda: (seri_oku(seri), monotonic_ns()),	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/dalga49_kesinti.py	157	c	dene · ilk = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/dalga49_kesinti.py	213	c	dene · return adimlar, (*sonuc, kurtarma), monotonic() - ilk	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/guckes_kahin.py	191	c	kurulu_kesintiler · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/guckes_kahin.py	212	c	kurulu_kesintiler · f'{time.monotonic()-bas:.3f} sn',flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/guckes_kahin.py	225	c	kos · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/guckes_kahin.py	235	c	kos · print(f'GÜÇ KES OK {len(noktalar)} SIGKILL, tohum={TOHUM}, {time.monotonic()-bas:.3f}s',flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/kabuk_gecikme.py	23	c	olc · ilk = time.monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/kabuk_gecikme.py	26	c	olc · sure = (time.monotonic_ns() - ilk) / 1e6	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/kabuk_gecikme.py	34	c	kos · bas = time.monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/kabuk_gecikme.py	37	c	kos · print(f'KABUK AÇILIŞ {(time.monotonic_ns() - bas) / 1e6:.1f} ms', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/yavas_flush.py	49	c	kos · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/yavas_flush.py	52	c	kos · sure = time.monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/yavas_flush.py	77	c	sok · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/fs/yavas_flush.py	81	c	sok · print(f'YAVAS_FLUSH sökme {time.monotonic()-bas:.2f} sn', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/gunluk127/konak.py	94	c	modül · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/gunluk127/konak.py	120	c	modül · print('KONAK127 OK', kod.count('eğer '), 'koşul', round(monotonic()-bas, 2), 'sn')	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/kilavuz137/oturum.py	77	c	kos · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/kilavuz137/oturum.py	94	c	kos · sure = monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/mavlink/kahin.py	36	c	paket · an = int((time.time()-1420070400)*100000)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/mavlink/ucus_benzetici.py	41	c	yanit · assert abs(time.time()-1420070400-an/100000) < 60	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/mavlink/ucus_benzetici.py	72	c	zincir · bitis = time.monotonic()+35	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/mavlink/ucus_benzetici.py	77	c	zincir · simdi = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/mavlink/ucus_benzetici.py	109	c	zincir · basla = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/mavlink/yer.py	52	c	komut · assert abs(time.time()-1420070400-an/100000) < 60	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/omur140/olc.py	87	c	kaydet · taban, son = (veriler[0][3] if veriler else 0), monotonic()+(2 if veriler else .3)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/omur140/olc.py	88	c	kaydet · while v[2] > taban and monotonic() < son:	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/omur140/olc.py	89	b	örnekleme veya G/Ç yoklama aralığı · sleep(.05)	aralık korunur	örnekler seyrekleşir
-tests/drivers/omur140/olc.py	116	b	örnekleme veya G/Ç yoklama aralığı · sleep(.02)	aralık korunur	örnekler seyrekleşir
-tests/drivers/omur140/olc.py	123	b	örnekleme veya G/Ç yoklama aralığı · sleep(.03)	aralık korunur	örnekler seyrekleşir
-tests/drivers/omur140/olc.py	129	b	örnekleme veya G/Ç yoklama aralığı · sleep(.01)	aralık korunur	örnekler seyrekleşir
-tests/drivers/omur140/yon.py	59	b	örnekleme veya G/Ç yoklama aralığı · sleep(.03)	aralık korunur	örnekler seyrekleşir
-tests/drivers/profil_kahin.py	63	c	arm · i, son = 0, monotonic() + 0.5	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/profil_kahin.py	64	c	arm · while i < 8 or monotonic() < son:	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/arm80.py	101	c	modül · t = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/arm80.py	105	c	modül · print('ARM H5 SURE', round(monotonic()-t, 2))	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/arm86.py	133	c	modül · t = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/arm86.py	136	c	modül · print('H6 RAMFB saniye', round(monotonic()-t, 2))	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/arm93.py	113	c	dongu · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/arm93.py	124	c	dongu · gecen = monotonic()-bas	daha az duvar süresi	geç örnek veya tavan riski
+tests/drivers/ag/dalga37_openssh_qemu.py	111	c	İşlem süresi veya askı gözcüsü · sshd · son=time.monotonic()+10	iş erken biter	geç örnek veya tavan riski
+tests/drivers/ag/dalga37_openssh_qemu.py	113	c	İşlem süresi veya askı gözcüsü · sshd · if p.poll() is not None or time.monotonic()>son:	iş erken biter	geç örnek veya tavan riski
+tests/drivers/ag/dalga37_openssh_qemu.py	115	b	Sunucu bağlantısı için yeniden deneme aralığı · time.sleep(0.02)	aralık korunur	örnekler seyrekleşir
+tests/drivers/ag/dalga39_https_olcum.py	121	b	Bağlantı yeniden deneme aralığı · sleep(0.02)	aralık korunur	örnekler seyrekleşir
+tests/drivers/ag/dalga39_https_olcum.py	185	c	Uçtan uca ölçüm · x86 · ilk = monotonic()	süre azalır	konak ve G/Ç maliyeti dahil
+tests/drivers/ag/dalga39_https_olcum.py	189	c	Uçtan uca ölçüm · x86 · olcumler.append((takim, port, cikti, monotonic()-ilk))	süre azalır	konak ve G/Ç maliyeti dahil
+tests/drivers/ag/dalga39_tls_qemu.py	132	b	Bağlantı yeniden deneme aralığı · time.sleep(0.02)	aralık korunur	örnekler seyrekleşir
+tests/drivers/dalga23_yuk.py	69	c	İşlem süresi veya askı gözcüsü · olc · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/dalga23_yuk.py	102	c	Süre kaydı · olc · print(f"{kapi}\t{tur}\t{derleyici}\t{kod}\t{time.monotonic() - bas:.2f}\t"	düşük değer	yüksek değer
+tests/drivers/disk/dalga41_bosta_qemu.py	61	c	Örnekleme ve dayanım · izle · bas=time.monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/drivers/disk/dalga41_bosta_qemu.py	71	c	Örnekleme ve dayanım · izle · while time.monotonic()<hedef:	daha çok iş sığar	daha az örnek sığar
+tests/drivers/disk/dalga41_bosta_qemu.py	73	b	Uzun boşta gözlem boyunca seri veya bellek değişimi OLMAMALI · time.sleep(min(5,max(0,hedef-time.monotonic())))	aralık korunur	örnekler seyrekleşir
+tests/drivers/disk/dalga41_bosta_qemu.py	73	c	Örnekleme ve dayanım · izle · time.sleep(min(5,max(0,hedef-time.monotonic())))	daha çok iş sığar	daha az örnek sığar
+tests/drivers/disk/dalga41_bosta_qemu.py	90	c	Örnekleme ve dayanım · izle · sure=time.monotonic()-bas	daha çok iş sığar	daha az örnek sığar
+tests/drivers/disk/dalga41_uzun_qemu.py	123	c	Örnekleme ve dayanım · olc · veri=dict(asama=asama,sira=sira,sure_sn=round(time.monotonic()-bas,3),	daha çok iş sığar	daha az örnek sığar
+tests/drivers/disk/dalga41_uzun_qemu.py	155	c	Örnekleme ve dayanım · kos · bas=time.monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/drivers/fs/buyuk_disk_kahin.py	55	c	İşlem süresi veya askı gözcüsü · komut · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/fs/buyuk_disk_kahin.py	60	c	İşlem süresi veya askı gözcüsü · sonuc · simdi = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/fs/buyuk_disk_kahin.py	81	c	Süre kaydı · komut · print(f'BÜYÜK AKIŞ {kip} {len(aygitlar)} aygıt {time.monotonic()-bas:.3f} sn', flush=True)	düşük değer	yüksek değer
+tests/drivers/fs/dalga49_acilis_olcum.py	22	c	Açılış ölçümü · dene · with boot(w, esp, nvme, sata, baslatma=lambda: bas.append(monotonic_ns()),	daha erken istem	konak çekişmesi süreyi artırır
+tests/drivers/fs/dalga49_acilis_olcum.py	24	c	Açılış ölçümü · dene · _, son = bekle('ilk kabuk istemi', lambda: (seri_oku(seri), monotonic_ns()),	daha erken istem	konak çekişmesi süreyi artırır
+tests/drivers/fs/dalga49_kesinti.py	157	c	İşlem süresi veya askı gözcüsü · dene · ilk = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/fs/dalga49_kesinti.py	213	c	Süre kaydı · dene · return adimlar, (*sonuc, kurtarma), monotonic() - ilk	düşük değer	yüksek değer
+tests/drivers/fs/guckes_kahin.py	191	c	İşlem süresi veya askı gözcüsü · kurulu_kesintiler · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/fs/guckes_kahin.py	212	c	İşlem süresi veya askı gözcüsü · kurulu_kesintiler · f'{time.monotonic()-bas:.3f} sn',flush=True)	iş erken biter	geç örnek veya tavan riski
+tests/drivers/fs/guckes_kahin.py	225	c	İşlem süresi veya askı gözcüsü · kos · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/fs/guckes_kahin.py	235	c	Süre kaydı · kos · print(f'GÜÇ KES OK {len(noktalar)} SIGKILL, tohum={TOHUM}, {time.monotonic()-bas:.3f}s',flush=True)	düşük değer	yüksek değer
+tests/drivers/fs/kabuk_gecikme.py	23	c	Uçtan uca ölçüm · olc · ilk = time.monotonic_ns()	süre azalır	konak ve G/Ç maliyeti dahil
+tests/drivers/fs/kabuk_gecikme.py	26	c	Uçtan uca ölçüm · olc · sure = (time.monotonic_ns() - ilk) / 1e6	süre azalır	konak ve G/Ç maliyeti dahil
+tests/drivers/fs/kabuk_gecikme.py	34	c	Uçtan uca ölçüm · kos · bas = time.monotonic_ns()	süre azalır	konak ve G/Ç maliyeti dahil
+tests/drivers/fs/kabuk_gecikme.py	37	c	Uçtan uca ölçüm · kos · print(f'KABUK AÇILIŞ {(time.monotonic_ns() - bas) / 1e6:.1f} ms', flush=True)	süre azalır	konak ve G/Ç maliyeti dahil
+tests/drivers/fs/yavas_flush.py	49	c	İşlem süresi veya askı gözcüsü · kos · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/fs/yavas_flush.py	52	c	İşlem süresi veya askı gözcüsü · kos · sure = time.monotonic() - bas	iş erken biter	geç örnek veya tavan riski
+tests/drivers/fs/yavas_flush.py	77	c	İşlem süresi veya askı gözcüsü · sok · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/fs/yavas_flush.py	81	c	Süre kaydı · sok · print(f'YAVAS_FLUSH sökme {time.monotonic()-bas:.2f} sn', flush=True)	düşük değer	yüksek değer
+tests/drivers/gunluk127/konak.py	94	c	İşlem süresi veya askı gözcüsü · modül · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/gunluk127/konak.py	120	c	Süre kaydı · modül · print('KONAK127 OK', kod.count('eğer '), 'koşul', round(monotonic()-bas, 2), 'sn')	düşük değer	yüksek değer
+tests/drivers/kilavuz137/oturum.py	77	c	İşlem süresi veya askı gözcüsü · kos · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/kilavuz137/oturum.py	94	c	İşlem süresi veya askı gözcüsü · kos · sure = monotonic() - bas	iş erken biter	geç örnek veya tavan riski
+tests/drivers/mavlink/kahin.py	36	c	Takvim veya zaman damgası · paket · an = int((time.time()-1420070400)*100000)	işlemci hızından bağımsız	saat sapması veya gecikme
+tests/drivers/mavlink/ucus_benzetici.py	41	c	Takvim veya zaman damgası · yanit · assert abs(time.time()-1420070400-an/100000) < 60	işlemci hızından bağımsız	saat sapması veya gecikme
+tests/drivers/mavlink/ucus_benzetici.py	72	c	Takvim veya zaman damgası · zincir · bitis = time.monotonic()+35	işlemci hızından bağımsız	saat sapması veya gecikme
+tests/drivers/mavlink/ucus_benzetici.py	77	c	Takvim veya zaman damgası · zincir · simdi = time.monotonic()	işlemci hızından bağımsız	saat sapması veya gecikme
+tests/drivers/mavlink/ucus_benzetici.py	109	c	Takvim veya zaman damgası · zincir · basla = time.monotonic()	işlemci hızından bağımsız	saat sapması veya gecikme
+tests/drivers/mavlink/yer.py	52	c	Takvim veya zaman damgası · komut · assert abs(time.time()-1420070400-an/100000) < 60	işlemci hızından bağımsız	saat sapması veya gecikme
+tests/drivers/omur140/olc.py	87	c	İşlem süresi veya askı gözcüsü · kaydet · taban, son = (veriler[0][3] if veriler else 0), monotonic()+(2 if veriler else .3)	iş erken biter	geç örnek veya tavan riski
+tests/drivers/omur140/olc.py	88	c	İşlem süresi veya askı gözcüsü · kaydet · while v[2] > taban and monotonic() < son:	iş erken biter	geç örnek veya tavan riski
+tests/drivers/omur140/olc.py	89	b	Sunucu tampon iadesini döngüde yokla, süre sonunda mevcut değeri kaydet · sleep(.05)	aralık korunur	örnekler seyrekleşir
+tests/drivers/omur140/olc.py	116	b	HTTP yanıtı sonrası tampon boş varsayımı · sleep(.02)	gereksiz bekleme	tahliye veya tuş bekleme öncesi örnek
+tests/drivers/omur140/olc.py	123	b	OLCU111 sonrası tuş bekleme çağrısına girilir · sleep(.03)	gereksiz bekleme	tahliye veya tuş bekleme öncesi örnek
+tests/drivers/omur140/olc.py	129	b	QMP basma ile bırakma arasındaki darbe genişliği · sleep(.01)	aralık korunur	örnekler seyrekleşir
+tests/drivers/omur140/yon.py	59	b	SSH yanıtı konakta tutulur, ölçüm boyunca yanıt OLMAMALI · sleep(.03)	aralık korunur	örnekler seyrekleşir
+tests/drivers/profil_kahin.py	63	c	İşlem süresi veya askı gözcüsü · arm · i, son = 0, monotonic() + 0.5	iş erken biter	geç örnek veya tavan riski
+tests/drivers/profil_kahin.py	64	c	İşlem süresi veya askı gözcüsü · arm · while i < 8 or monotonic() < son:	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/arm80.py	101	c	İşlem süresi veya askı gözcüsü · modül · t = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/arm80.py	105	c	Süre kaydı · modül · print('ARM H5 SURE', round(monotonic()-t, 2))	düşük değer	yüksek değer
+tests/drivers/uart/arm86.py	133	c	İşlem süresi veya askı gözcüsü · modül · t = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/arm86.py	136	c	Süre kaydı · modül · print('H6 RAMFB saniye', round(monotonic()-t, 2))	düşük değer	yüksek değer
+tests/drivers/uart/arm93.py	113	c	Örnekleme ve dayanım · dongu · bas = monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/drivers/uart/arm93.py	124	c	Örnekleme ve dayanım · dongu · gecen = monotonic()-bas	daha çok iş sığar	daha az örnek sığar
 tests/drivers/uart/arm93.py	135	b	seri yük ritmi · sleep(max(0, 4*n-gecen))	aralık korunur	örnekler seyrekleşir
-tests/drivers/uart/bag78.py	105	c	deney · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/bag78.py	129	c	deney · print(c, i, son, round(monotonic()-bas, 2), flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga36_ag_acilis_qemu.py	101	c	deney · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga36_ag_acilis_qemu.py	107	c	deney · acilis = time.monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga36_ag_acilis_qemu.py	112	c	deney · acilis = time.monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga36_seri_qemu.py	20	c	bekle · son = time.monotonic() + sure	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga36_seri_qemu.py	23	c	bekle · baglanti.settimeout(max(0.001, son - time.monotonic()))	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga36_seri_qemu.py	65	c	denetle · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga36_seri_qemu.py	125	c	denetle · print(f'OVMF seri {kip}: {time.monotonic()-bas:.2f} sn', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga44_ekran_qemu.py	60	c	deney · ilk = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga44_ekran_qemu.py	62	c	deney · assert 3.5 <= time.monotonic() - ilk <= 10	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga58_pxe.py	97	c	deney · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga58_pxe.py	106	c	deney · print(w.name, kip, round(time.monotonic()-bas, 2), 'sn OK', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga58_pxe.py	137	c	deney · print(w.name, kip, round(time.monotonic()-bas, 2), 'sn OK', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
+tests/drivers/uart/bag78.py	105	c	İşlem süresi veya askı gözcüsü · deney · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/bag78.py	129	c	Süre kaydı · deney · print(c, i, son, round(monotonic()-bas, 2), flush=True)	düşük değer	yüksek değer
+tests/drivers/uart/dalga36_ag_acilis_qemu.py	101	c	Açılış ölçümü · deney · bas = time.monotonic()	daha erken istem	konak çekişmesi süreyi artırır
+tests/drivers/uart/dalga36_ag_acilis_qemu.py	107	c	Açılış ölçümü · deney · acilis = time.monotonic() - bas	daha erken istem	konak çekişmesi süreyi artırır
+tests/drivers/uart/dalga36_ag_acilis_qemu.py	112	c	Açılış ölçümü · deney · acilis = time.monotonic() - bas	daha erken istem	konak çekişmesi süreyi artırır
+tests/drivers/uart/dalga36_seri_qemu.py	20	c	İşlem süresi veya askı gözcüsü · bekle · son = time.monotonic() + sure	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/dalga36_seri_qemu.py	23	c	İşlem süresi veya askı gözcüsü · bekle · baglanti.settimeout(max(0.001, son - time.monotonic()))	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/dalga36_seri_qemu.py	65	c	İşlem süresi veya askı gözcüsü · denetle · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/dalga36_seri_qemu.py	125	c	Süre kaydı · denetle · print(f'OVMF seri {kip}: {time.monotonic()-bas:.2f} sn', flush=True)	düşük değer	yüksek değer
+tests/drivers/uart/dalga44_ekran_qemu.py	60	c	Süre sözleşmesi · deney · ilk = time.monotonic()	erken dönüşü yakalar	geç yanıt veya tavan riski
+tests/drivers/uart/dalga44_ekran_qemu.py	62	c	Süre sözleşmesi · deney · assert 3.5 <= time.monotonic() - ilk <= 10	erken dönüşü yakalar	geç yanıt veya tavan riski
+tests/drivers/uart/dalga58_pxe.py	97	c	İşlem süresi veya askı gözcüsü · deney · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/dalga58_pxe.py	106	c	Süre kaydı · deney · print(w.name, kip, round(time.monotonic()-bas, 2), 'sn OK', flush=True)	düşük değer	yüksek değer
+tests/drivers/uart/dalga58_pxe.py	137	c	Süre kaydı · deney · print(w.name, kip, round(time.monotonic()-bas, 2), 'sn OK', flush=True)	düşük değer	yüksek değer
 tests/drivers/uart/dalga75.py	86	a	DAYANIM canlı heap	erken çıkış	yük sürer, olay gecikebilir
-tests/drivers/uart/dalga76.py	130	c	olc · t = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga76.py	140	c	olc · print(c, kip, 'kabuk saniye', round(monotonic()-t, 2), flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga78.py	41	c	deney · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/dalga78.py	95	c	deney · print('KABUL PROVA OK', c, round(monotonic()-bas, 2), 'sn', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/girdi89.py	46	c	yuk · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/girdi89.py	58	c	yuk · kalan = max(bas+i/250, once+.003)-monotonic()	daha az duvar süresi	geç örnek veya tavan riski
+tests/drivers/uart/dalga76.py	130	c	İşlem süresi veya askı gözcüsü · olc · t = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/dalga76.py	140	c	Süre kaydı · olc · print(c, kip, 'kabuk saniye', round(monotonic()-t, 2), flush=True)	düşük değer	yüksek değer
+tests/drivers/uart/dalga78.py	41	c	İşlem süresi veya askı gözcüsü · deney · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/dalga78.py	95	c	Süre kaydı · deney · print('KABUL PROVA OK', c, round(monotonic()-bas, 2), 'sn', flush=True)	düşük değer	yüksek değer
+tests/drivers/uart/girdi89.py	46	c	İşlem süresi veya askı gözcüsü · yuk · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/girdi89.py	58	c	İşlem süresi veya askı gözcüsü · yuk · kalan = max(bas+i/250, once+.003)-monotonic()	iş erken biter	geç örnek veya tavan riski
 tests/drivers/uart/girdi89.py	60	b	seri giriş hızı · sleep(kalan)	aralık korunur	örnekler seyrekleşir
-tests/drivers/uart/girdi89.py	61	c	yuk · once = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/girdi89.py	64	c	yuk · sure = monotonic()-bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/kesinti80.py	30	c	baslat · baslangic = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/kesinti80.py	42	c	baslat · sure = monotonic()-baslangic	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/kesinti80.py	58	c	geldi · bas = monotonic() if gonderim is None else gonderim	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/kesinti80.py	62	c	geldi · while (kalan := bas+sure-monotonic()) > 0:	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/kesinti80.py	67	c	geldi · print('G73 NBD kilit ve bildirim sn', an-bas, monotonic()-an, flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/kesinti80.py	125	c	sira · baslangic = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/kesinti80.py	129	c	sira · kilit = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/kesinti80.py	134	c	sira · serbest = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/kesinti80.py	142	c	sira · bitti = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/kesinti80.py	171	c	kes · gonderim = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/kesinti80.py	223	c	modül · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/kesinti80.py	226	c	modül · print('KESINTI SURE', round(monotonic()-bas, 2))	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/kur87.py	269	c	kos · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/kur87.py	276	c	kos · print('ORTAK KUR OK', round(monotonic()-bas, 2), flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/masa_dayanim.py	107	c	dongu · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/masa_dayanim.py	108	c	dongu · while len(ornekler) < KISA or monotonic()-bas < sure:	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/masa_dayanim.py	132	c	dongu · print(no, round(monotonic()-bas, 2), o, flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/masa_oturum.py	107	c	oturum_olc · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/masa_oturum.py	119	c	oturum_olc · while (tur < 1+4*egri.n or monotonic()-bas < dakika*60 or	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/masa_oturum.py	127	c	oturum_olc · print('H6 TUR', tur, round(monotonic()-bas, 3), *o, ozet, sha256(v).hexdigest(), flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/masa_oturum.py	140	c	oturum_olc · if yol and len(kayit) < dakika and monotonic()-bas >= 60*(len(kayit)+1):	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/masa_oturum.py	145	c	oturum_olc · satir.update(gecen_sn=round(monotonic()-bas, 3), zaman=time(),	daha az duvar süresi	geç örnek veya tavan riski
+tests/drivers/uart/girdi89.py	61	c	İşlem süresi veya askı gözcüsü · yuk · once = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/girdi89.py	64	c	İşlem süresi veya askı gözcüsü · yuk · sure = monotonic()-bas	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/kesinti80.py	30	c	İşlem süresi veya askı gözcüsü · baslat · baslangic = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/kesinti80.py	42	c	İşlem süresi veya askı gözcüsü · baslat · sure = monotonic()-baslangic	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/kesinti80.py	58	c	İşlem süresi veya askı gözcüsü · geldi · bas = monotonic() if gonderim is None else gonderim	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/kesinti80.py	62	c	İşlem süresi veya askı gözcüsü · geldi · while (kalan := bas+sure-monotonic()) > 0:	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/kesinti80.py	67	c	Süre kaydı · geldi · print('G73 NBD kilit ve bildirim sn', an-bas, monotonic()-an, flush=True)	düşük değer	yüksek değer
+tests/drivers/uart/kesinti80.py	125	c	İşlem süresi veya askı gözcüsü · sira · baslangic = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/kesinti80.py	129	c	İşlem süresi veya askı gözcüsü · sira · kilit = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/kesinti80.py	134	c	İşlem süresi veya askı gözcüsü · sira · serbest = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/kesinti80.py	142	c	İşlem süresi veya askı gözcüsü · sira · bitti = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/kesinti80.py	171	c	İşlem süresi veya askı gözcüsü · kes · gonderim = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/kesinti80.py	223	c	İşlem süresi veya askı gözcüsü · modül · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/kesinti80.py	226	c	Süre kaydı · modül · print('KESINTI SURE', round(monotonic()-bas, 2))	düşük değer	yüksek değer
+tests/drivers/uart/kur87.py	269	c	İşlem süresi veya askı gözcüsü · kos · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/kur87.py	276	c	Süre kaydı · kos · print('ORTAK KUR OK', round(monotonic()-bas, 2), flush=True)	düşük değer	yüksek değer
+tests/drivers/uart/masa_dayanim.py	107	c	Örnekleme ve dayanım · dongu · bas = monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/drivers/uart/masa_dayanim.py	108	c	Örnekleme ve dayanım · dongu · while len(ornekler) < KISA or monotonic()-bas < sure:	daha çok iş sığar	daha az örnek sığar
+tests/drivers/uart/masa_dayanim.py	132	c	Örnekleme ve dayanım · dongu · print(no, round(monotonic()-bas, 2), o, flush=True)	daha çok iş sığar	daha az örnek sığar
+tests/drivers/uart/masa_oturum.py	107	c	İşlem süresi veya askı gözcüsü · oturum_olc · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/masa_oturum.py	119	c	İşlem süresi veya askı gözcüsü · oturum_olc · while (tur < 1+4*egri.n or monotonic()-bas < dakika*60 or	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/masa_oturum.py	127	c	Süre kaydı · oturum_olc · print('H6 TUR', tur, round(monotonic()-bas, 3), *o, ozet, sha256(v).hexdigest(), flush=True)	düşük değer	yüksek değer
+tests/drivers/uart/masa_oturum.py	140	c	İşlem süresi veya askı gözcüsü · oturum_olc · if yol and len(kayit) < dakika and monotonic()-bas >= 60*(len(kayit)+1):	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/masa_oturum.py	145	c	Süre kaydı · oturum_olc · satir.update(gecen_sn=round(monotonic()-bas, 3), zaman=time(),	düşük değer	yüksek değer
 tests/drivers/uart/omur86_ek.py	80	a	yuk.elf 9500 tik canlı kalır	geç gözlemde doğal çıkış	çizim veya giriş gecikirse PID düşer
-tests/drivers/uart/usb80.py	140	c	modül · t = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/drivers/uart/usb80.py	144	c	modül · print('USB SURE', round(monotonic()-t, 2))	daha az duvar süresi	geç örnek veya tavan riski
+tests/drivers/uart/usb80.py	140	c	İşlem süresi veya askı gözcüsü · modül · t = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/drivers/uart/usb80.py	144	c	Süre kaydı · modül · print('USB SURE', round(monotonic()-t, 2))	düşük değer	yüksek değer
 tests/drivers/uygulama/ps_qmp.py	61	a	top ve yığın eşlemesi	erken çıkış	yük sürer, olay gecikebilir
 tests/drivers/uygulama/ps_qmp.py	63	a	uzun-uyku 60 s, top ve PTE	uyku sürer	geç ölçümde uyanır
-tests/qemu/acilis93.py	19	c	soguk · gop_coz=(1024, 768), baslatma=lambda: iz.update(bas=monotonic_ns())) as (_, p, seri):	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/acilis93.py	22	c	oku · simdi = monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/acilis_karar.py	88	c	karar · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/acilis_karar.py	90	c	karar · beklenen = time.monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/acilis_suresi.py	35	c	ornek · simdi=time.monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/acilis93.py	19	c	Açılış ölçümü · soguk · gop_coz=(1024, 768), baslatma=lambda: iz.update(bas=monotonic_ns())) as (_, p, seri):	daha erken istem	konak çekişmesi süreyi artırır
+tests/qemu/acilis93.py	22	c	Açılış ölçümü · oku · simdi = monotonic_ns()	daha erken istem	konak çekişmesi süreyi artırır
+tests/qemu/acilis_karar.py	88	c	Açılış ölçümü · karar · bas = time.monotonic()	daha erken istem	konak çekişmesi süreyi artırır
+tests/qemu/acilis_karar.py	90	c	Açılış ölçümü · karar · beklenen = time.monotonic() - bas	daha erken istem	konak çekişmesi süreyi artırır
+tests/qemu/acilis_suresi.py	35	c	Açılış ölçümü · ornek · simdi=time.monotonic_ns()	daha erken istem	konak çekişmesi süreyi artırır
 tests/qemu/acilis_suresi.py	107	c	Önyükleme eşiği	düşük süre	yük eşiğe yansır
 tests/qemu/ag109.py	84	b	hat kesintisi · sleep(.35)	gereksiz bekleme	olaydan önce okuma riski
-tests/qemu/ag109.py	102	b	kapalı hatta istemci açılışı ve kira yokluğu · sleep(.15)	gereksiz bekleme	olaydan önce okuma riski
-tests/qemu/ag_arm_derle.py	80	c	takim · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_arm_derle.py	87	c	takim · print(f'ARM ağ, kabuk ve masaüstü {ad} {monotonic()-bas:.2f} sn, {len(turlar)} farklı imaj')	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_arm_derle.py	89	c	takim · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_arm_derle.py	96	c	takim · print(f'ARM token ve LLVM codegen {monotonic()-bas:.2f} sn')	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_arm_kahin.py	87	c	kos · zaman=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_arm_kahin.py	123	c	kos · 'HTTP',len(HTTP),hashlib.sha256(HTTP).hexdigest(),'saniye',round(time.monotonic()-zaman,2),flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_dns_kahin.py	84	c	tel · sorgular.append((ad, c.ip_hedef, time.monotonic()))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_dns_kahin.py	130	c	kos · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_dns_kahin.py	132	c	kos · gecen = time.monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/ag109.py	102	b	OLMAMALI · istemci komutu yankılandığında kapalı hatta kira · sleep(.15)	gereksiz bekleme	olaydan önce okuma riski
+tests/qemu/ag_arac_es.py	74	a	nc dinleme zaman aşımı, soket açılışını dinleyici_bekle doğrular	istemci hemen bağlanır	protokol süresi aşılabilir
+tests/qemu/ag_arac_kahin.py	130	a	nc dinleme zaman aşımı, soket açılışını dinleyici_bekle doğrular	istemci hemen bağlanır	protokol süresi aşılabilir
+tests/qemu/ag_arm_derle.py	80	c	İşlem süresi veya askı gözcüsü · takim · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_arm_derle.py	87	c	Süre kaydı · takim · print(f'ARM ağ, kabuk ve masaüstü {ad} {monotonic()-bas:.2f} sn, {len(turlar)} farklı imaj')	düşük değer	yüksek değer
+tests/qemu/ag_arm_derle.py	89	c	İşlem süresi veya askı gözcüsü · takim · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_arm_derle.py	96	c	Süre kaydı · takim · print(f'ARM token ve LLVM codegen {monotonic()-bas:.2f} sn')	düşük değer	yüksek değer
+tests/qemu/ag_arm_kahin.py	87	c	İşlem süresi veya askı gözcüsü · kos · zaman=time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_arm_kahin.py	123	c	Süre kaydı · kos · 'HTTP',len(HTTP),hashlib.sha256(HTTP).hexdigest(),'saniye',round(time.monotonic()-zaman,2),flush=True)	düşük değer	yüksek değer
+tests/qemu/ag_dns_kahin.py	84	c	Süre sözleşmesi · tel · sorgular.append((ad, c.ip_hedef, time.monotonic()))	erken dönüşü yakalar	geç yanıt veya tavan riski
+tests/qemu/ag_dns_kahin.py	130	c	Süre sözleşmesi · kos · bas = time.monotonic()	erken dönüşü yakalar	geç yanıt veya tavan riski
+tests/qemu/ag_dns_kahin.py	132	c	Süre sözleşmesi · kos · gecen = time.monotonic() - bas	erken dönüşü yakalar	geç yanıt veya tavan riski
 tests/qemu/ag_dns_kahin.py	133	c	DNS cevapsızlık aralığı	erken hata yakalanır	geç cevap reddi
-tests/qemu/ag_es.py	247	c	al · son=time.monotonic()+sure	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_es.py	248	c	al · while time.monotonic()<son:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_es.py	249	c	al · p=cerceve_oku(self.hat.al(max(.001,son-time.monotonic())))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_es_test.py	94	c	firmware · son = time.monotonic()+20	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_es_test.py	97	c	firmware · while 3 not in tipler and time.monotonic() < son:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_gercek_sinir.py	74	c	kos · bitis = time.monotonic()+5	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_gercek_sinir.py	76	c	kos · kalan = bitis-time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_gercek_sinir.py	98	c	sinir_yankisi · son = time.monotonic()+4	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_gercek_sinir.py	100	c	sinir_yankisi · kalan = son-time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_http_ham_es.py	37	c	__init__ · self.zaman = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_http_ham_es.py	56	c	pencere · self.zaman=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_http_ham_es.py	90	c	tekrar · if self.yanit is not None and not self.bitti and self.son>self.onay and time.monotonic()-self.zaman>.20:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_l3_kahin.py	81	c	oku · son=time.monotonic()+sure	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_l3_kahin.py	82	c	oku · while time.monotonic()<son:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_l3_kahin.py	83	c	oku · paket=cerceve_oku(es.al(max(.001,son-time.monotonic())))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_ntp_kahin.py	45	b	NTP eşi gecikmesi · time.sleep(NTP_ES_GECIKMESI)	aralık korunur	örnekler seyrekleşir
-tests/qemu/ag_parca_kahin.py	42	c	kos · son=time.monotonic()+5	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_parca_kahin.py	44	c	kos · garp=cerceve_oku(es.al(max(.001,son-time.monotonic())))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_parca_kahin.py	46	c	kos · assert time.monotonic()<son, 'Konuk ARP duyurusu eksik'	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_parca_kahin.py	60	c	yankiyi_al · son=time.monotonic()+3	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_parca_kahin.py	62	c	yankiyi_al · kalan=son-time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_saglamlik_tel.py	32	c	yankila · bitis=time.monotonic()+3	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_saglamlik_tel.py	33	c	yankila · while time.monotonic()<bitis:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_saglamlik_tel.py	34	c	yankila · p=cerceve_oku(es.al(max(.001,bitis-time.monotonic())))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_saglamlik_tel.py	100	c	baglanti · bitis=time.monotonic()+12	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_saglamlik_tel.py	102	c	baglanti · if time.monotonic()>bitis:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_saglamlik_tel.py	124	b	TCP yeniden iletimi için ACK tutma · time.sleep(TCP_ACK_GECIKMESI)	aralık korunur	örnekler seyrekleşir
-tests/qemu/ag_saglamlik_tel.py	252	c	kos · bas=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_saglamlik_tel.py	256	c	kos · print('AG18 iki yön 100+100 MiB SHA256',sha,'saniye',round(time.monotonic()-bas,2),flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_soket_kahin.py	32	c	tcp_al · son = time.monotonic() + 10	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_soket_kahin.py	33	c	tcp_al · while time.monotonic() < son:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_soket_kahin.py	34	c	tcp_al · p, veri = es.al(son - time.monotonic())	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_kayip.py	40	c	aktar · yuk_bas=zaman=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_kayip.py	60	c	isle · onay=ack;ayni=0;son_ack=time.monotonic();son_ilerleme=son_ack	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_kayip.py	65	c	isle · yeniden+=1;son_ack=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_kayip.py	73	c	isle · if al>eski: son_ilerleme=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_kayip.py	80	c	aktar · simdi=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_kayip.py	100	c	aktar · bit=time.monotonic()+5	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_kayip.py	102	c	aktar · p,b=es.al(max(.01,bit-time.monotonic()))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_kayip.py	104	c	aktar · assert time.monotonic()<bit	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_kayip.py	107	c	aktar · return hashlib.sha256(alinan).hexdigest(),time.monotonic()-yuk_bas,yeniden,sayilar	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_secenek.py	72	c	secenek · ilk=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_secenek.py	74	c	secenek · cevap,b=es.al(1.5); gecikme=time.monotonic()-ilk	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_secenek.py	114	c	verim · bas_ms=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_secenek.py	115	c	verim · peer_ts=lambda: 500+int((time.monotonic()-bas_ms)*1000)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_secenek.py	128	c	verim · gecen=time.monotonic()-bas_ms	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_tcp_secenek.py	170	c	verim · sure=time.monotonic()-bas_ms	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/ag_es.py	247	c	İşlem süresi veya askı gözcüsü · al · son=time.monotonic()+sure	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_es.py	248	c	İşlem süresi veya askı gözcüsü · al · while time.monotonic()<son:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_es.py	249	c	İşlem süresi veya askı gözcüsü · al · p=cerceve_oku(self.hat.al(max(.001,son-time.monotonic())))	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_es_test.py	94	c	İşlem süresi veya askı gözcüsü · firmware · son = time.monotonic()+20	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_es_test.py	97	c	İşlem süresi veya askı gözcüsü · firmware · while 3 not in tipler and time.monotonic() < son:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_gercek_sinir.py	74	c	İşlem süresi veya askı gözcüsü · kos · bitis = time.monotonic()+5	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_gercek_sinir.py	76	c	İşlem süresi veya askı gözcüsü · kos · kalan = bitis-time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_gercek_sinir.py	98	c	İşlem süresi veya askı gözcüsü · sinir_yankisi · son = time.monotonic()+4	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_gercek_sinir.py	100	c	İşlem süresi veya askı gözcüsü · sinir_yankisi · kalan = son-time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_http_ham_es.py	37	c	İşlem süresi veya askı gözcüsü · __init__ · self.zaman = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_http_ham_es.py	56	c	İşlem süresi veya askı gözcüsü · pencere · self.zaman=time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_http_ham_es.py	90	c	İşlem süresi veya askı gözcüsü · tekrar · if self.yanit is not None and not self.bitti and self.son>self.onay and time.monotonic()-self.zaman>.20:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_l3_kahin.py	81	c	İşlem süresi veya askı gözcüsü · oku · son=time.monotonic()+sure	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_l3_kahin.py	82	c	İşlem süresi veya askı gözcüsü · oku · while time.monotonic()<son:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_l3_kahin.py	83	c	İşlem süresi veya askı gözcüsü · oku · paket=cerceve_oku(es.al(max(.001,son-time.monotonic())))	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_ntp_kahin.py	45	b	OLMAMALI · istenen eş gecikmesinden erken NTP yanıtı · time.sleep(NTP_ES_GECIKMESI)	aralık korunur	örnekler seyrekleşir
+tests/qemu/ag_parca_kahin.py	42	c	İşlem süresi veya askı gözcüsü · kos · son=time.monotonic()+5	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_parca_kahin.py	44	c	İşlem süresi veya askı gözcüsü · kos · garp=cerceve_oku(es.al(max(.001,son-time.monotonic())))	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_parca_kahin.py	46	c	İşlem süresi veya askı gözcüsü · kos · assert time.monotonic()<son, 'Konuk ARP duyurusu eksik'	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_parca_kahin.py	60	c	İşlem süresi veya askı gözcüsü · yankiyi_al · son=time.monotonic()+3	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_parca_kahin.py	62	c	İşlem süresi veya askı gözcüsü · yankiyi_al · kalan=son-time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_saglamlik_tel.py	32	c	İşlem süresi veya askı gözcüsü · yankila · bitis=time.monotonic()+3	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_saglamlik_tel.py	33	c	İşlem süresi veya askı gözcüsü · yankila · while time.monotonic()<bitis:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_saglamlik_tel.py	34	c	İşlem süresi veya askı gözcüsü · yankila · p=cerceve_oku(es.al(max(.001,bitis-time.monotonic())))	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_saglamlik_tel.py	100	c	İşlem süresi veya askı gözcüsü · baglanti · bitis=time.monotonic()+12	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_saglamlik_tel.py	102	c	İşlem süresi veya askı gözcüsü · baglanti · if time.monotonic()>bitis:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_saglamlik_tel.py	124	b	OLMAMALI · yeniden iletim penceresinde eşten erken ACK · time.sleep(TCP_ACK_GECIKMESI)	aralık korunur	örnekler seyrekleşir
+tests/qemu/ag_saglamlik_tel.py	252	c	İşlem süresi veya askı gözcüsü · kos · bas=time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_saglamlik_tel.py	256	c	Süre kaydı · kos · print('AG18 iki yön 100+100 MiB SHA256',sha,'saniye',round(time.monotonic()-bas,2),flush=True)	düşük değer	yüksek değer
+tests/qemu/ag_soket_kahin.py	32	c	İşlem süresi veya askı gözcüsü · tcp_al · son = time.monotonic() + 10	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_soket_kahin.py	33	c	İşlem süresi veya askı gözcüsü · tcp_al · while time.monotonic() < son:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_soket_kahin.py	34	c	İşlem süresi veya askı gözcüsü · tcp_al · p, veri = es.al(son - time.monotonic())	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_tcp_kayip.py	40	c	İşlem süresi veya askı gözcüsü · aktar · yuk_bas=zaman=time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_tcp_kayip.py	60	c	İşlem süresi veya askı gözcüsü · isle · onay=ack;ayni=0;son_ack=time.monotonic();son_ilerleme=son_ack	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_tcp_kayip.py	65	c	İşlem süresi veya askı gözcüsü · isle · yeniden+=1;son_ack=time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_tcp_kayip.py	73	c	İşlem süresi veya askı gözcüsü · isle · if al>eski: son_ilerleme=time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_tcp_kayip.py	80	c	İşlem süresi veya askı gözcüsü · aktar · simdi=time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_tcp_kayip.py	100	c	İşlem süresi veya askı gözcüsü · aktar · bit=time.monotonic()+5	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_tcp_kayip.py	102	c	İşlem süresi veya askı gözcüsü · aktar · p,b=es.al(max(.01,bit-time.monotonic()))	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_tcp_kayip.py	104	c	İşlem süresi veya askı gözcüsü · aktar · assert time.monotonic()<bit	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_tcp_kayip.py	107	c	Süre kaydı · aktar · return hashlib.sha256(alinan).hexdigest(),time.monotonic()-yuk_bas,yeniden,sayilar	düşük değer	yüksek değer
+tests/qemu/ag_tcp_secenek.py	72	c	Uçtan uca ölçüm · secenek · ilk=time.monotonic()	süre azalır	konak ve G/Ç maliyeti dahil
+tests/qemu/ag_tcp_secenek.py	74	c	Uçtan uca ölçüm · secenek · cevap,b=es.al(1.5); gecikme=time.monotonic()-ilk	süre azalır	konak ve G/Ç maliyeti dahil
+tests/qemu/ag_tcp_secenek.py	114	c	Uçtan uca ölçüm · verim · bas_ms=time.monotonic()	süre azalır	konak ve G/Ç maliyeti dahil
+tests/qemu/ag_tcp_secenek.py	115	c	Uçtan uca ölçüm · verim · peer_ts=lambda: 500+int((time.monotonic()-bas_ms)*1000)	süre azalır	konak ve G/Ç maliyeti dahil
+tests/qemu/ag_tcp_secenek.py	128	c	Uçtan uca ölçüm · verim · gecen=time.monotonic()-bas_ms	süre azalır	konak ve G/Ç maliyeti dahil
+tests/qemu/ag_tcp_secenek.py	129	c	64 MiB konak eşi dahil 256 s bütçe	düşük aktarım süresi	0,25 MiB/s altına inebilir
+tests/qemu/ag_tcp_secenek.py	170	c	Uçtan uca ölçüm · verim · sure=time.monotonic()-bas_ms	süre azalır	konak ve G/Ç maliyeti dahil
 tests/qemu/ag_tcp_secenek.py	345	c	64 MiB aktarım hızı	yüksek hız	eşik aşımı
-tests/qemu/ag_udp_kahin.py	57	c	tel · olay.append(('nak',time.monotonic()))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_udp_kahin.py	60	c	tel · olay.append(('ack',time.monotonic()))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_udp_kahin.py	63	c	tel · olay.append(('t1',time.monotonic()))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ag_udp_kahin.py	67	c	tel · olay.append(('t2',time.monotonic()))	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/ag_tcp_secenek.py	349	c	Makineye özgü isteğe bağlı TCP bütçesi	bütçe korunur	konak yükü eşiği etkiler
+tests/qemu/ag_udp_kahin.py	57	c	İşlem süresi veya askı gözcüsü · tel · olay.append(('nak',time.monotonic()))	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_udp_kahin.py	60	c	İşlem süresi veya askı gözcüsü · tel · olay.append(('ack',time.monotonic()))	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_udp_kahin.py	63	c	İşlem süresi veya askı gözcüsü · tel · olay.append(('t1',time.monotonic()))	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ag_udp_kahin.py	67	c	İşlem süresi veya askı gözcüsü · tel · olay.append(('t2',time.monotonic()))	iş erken biter	geç örnek veya tavan riski
+tests/qemu/apic_kahin.py	85	b	OLMAMALI · LAPIC sonrası PIT ilerlemesi	pencere boyunca sessiz kalmalı	geç olay gözlem dışına taşabilir
 tests/qemu/arm_acilis_suresi.py	32	c	ARM ilk istem, konak ortancası	düşük süre	yük eşiğe yansır
-tests/qemu/arm_ag_yalitim.py	64	c	baslat · bitis = time.monotonic() + 10	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_ag_yalitim.py	68	c	yanit · kalan = bitis - time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_ag_yalitim.py	90	c	baslat · sure=bitis - time.monotonic())	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_ipi_kahin.py	43	c	dene · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_ipi_kahin.py	47	c	duruyor · return monotonic()-bas >= .10	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_kilit_kahin.py	72	c	olc · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_kilit_kahin.py	79	c	gunluk · simdi = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_kilit_kahin.py	97	c	olc · sure_siniri = (('ARM bilet kilidi konak tavanı', 80) if monotonic()-bas >= 80	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_kilit_kahin.py	111	c	olc · f'kayıp={yazim-toplam} Atomic={sayac(q,w,k+40)} biten={biten} süre={monotonic()-bas:.3f} sn', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_mcs_kahin.py	50	c	dene · once = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_mcs_kahin.py	60	c	dene · sn = time.monotonic() - once	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/arm_ag_yalitim.py	64	c	İşlem süresi veya askı gözcüsü · baslat · bitis = time.monotonic() + 10	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_ag_yalitim.py	68	c	İşlem süresi veya askı gözcüsü · yanit · kalan = bitis - time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_ag_yalitim.py	90	c	İşlem süresi veya askı gözcüsü · baslat · sure=bitis - time.monotonic())	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_ipi_kahin.py	43	c	İşlem süresi veya askı gözcüsü · dene · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_ipi_kahin.py	47	c	Süre kaydı · duruyor · return monotonic()-bas >= .10	düşük değer	yüksek değer
+tests/qemu/arm_kilit_kahin.py	72	c	İşlem süresi veya askı gözcüsü · olc · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_kilit_kahin.py	79	c	İşlem süresi veya askı gözcüsü · gunluk · simdi = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_kilit_kahin.py	97	c	İşlem süresi veya askı gözcüsü · olc · sure_siniri = (('ARM bilet kilidi konak tavanı', 80) if monotonic()-bas >= 80	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_kilit_kahin.py	111	c	İşlem süresi veya askı gözcüsü · olc · f'kayıp={yazim-toplam} Atomic={sayac(q,w,k+40)} biten={biten} süre={monotonic()-bas:.3f} sn', flush=True)	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_mcs_kahin.py	50	c	İşlem süresi veya askı gözcüsü · dene · once = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_mcs_kahin.py	60	c	İşlem süresi veya askı gözcüsü · dene · sn = time.monotonic() - once	iş erken biter	geç örnek veya tavan riski
 tests/qemu/arm_mcs_kahin.py	77	b	sayaç yoklama aralığı · time.sleep(.012)	aralık korunur	örnekler seyrekleşir
-tests/qemu/arm_ramfb_kahin.py	41	c	kabuk_ac · bas = monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_ramfb_kahin.py	49	c	kabuk_ac · olcum = (monotonic_ns()-bas)/1e6	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_ramfb_kahin.py	56	c	kabuk_ac · olcum = (monotonic_ns()-bas)/1e6	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_saglamlik_kahin.py	38	c	dene · bas=monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_saglamlik_kahin.py	41	c	sabit · return monotonic()-bas>=.1	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_smp_kahin.py	131	c	ornek · return tik, damga, monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_surec_kahin.py	22	c	dene · son = monotonic()+12	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_surec_kahin.py	23	c	dene · while not gorulen and monotonic()<son and b'ARM SUREC SON' not in seri.read_bytes():	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_zaman_kahin.py	57	c	ornek · a = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/arm_zaman_kahin.py	59	c	ornek · return n, (a+monotonic())/2	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/bekle.py	128	c	_bekle · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/arm_ramfb_kahin.py	41	c	İşlem süresi veya askı gözcüsü · kabuk_ac · bas = monotonic_ns()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_ramfb_kahin.py	49	c	İşlem süresi veya askı gözcüsü · kabuk_ac · olcum = (monotonic_ns()-bas)/1e6	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_ramfb_kahin.py	56	c	İşlem süresi veya askı gözcüsü · kabuk_ac · olcum = (monotonic_ns()-bas)/1e6	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_saglamlik_kahin.py	38	c	İşlem süresi veya askı gözcüsü · dene · bas=monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_saglamlik_kahin.py	41	c	Süre kaydı · sabit · return monotonic()-bas>=.1	düşük değer	yüksek değer
+tests/qemu/arm_smp_kahin.py	131	c	Süre kaydı · ornek · return tik, damga, monotonic()	düşük değer	yüksek değer
+tests/qemu/arm_surec_kahin.py	22	c	İşlem süresi veya askı gözcüsü · dene · son = monotonic()+12	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_surec_kahin.py	23	c	İşlem süresi veya askı gözcüsü · dene · while not gorulen and monotonic()<son and b'ARM SUREC SON' not in seri.read_bytes():	iş erken biter	geç örnek veya tavan riski
+tests/qemu/arm_zaman_kahin.py	57	c	Rapor, konuk sayacıyla birlikte · ornek · a = monotonic()	duvar süresi azalır	sayaç ve konak ayrılır
+tests/qemu/arm_zaman_kahin.py	59	c	Rapor, konuk sayacıyla birlikte · ornek · return n, (a+monotonic())/2	duvar süresi azalır	sayaç ve konak ayrılır
+tests/qemu/bekle.py	128	c	İşlem süresi veya askı gözcüsü · _bekle · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
 tests/qemu/bekle.py	134	c	Ortak olay tavanı, ilerleme ve etkin vCPU	olayda döner	durma korunur
-tests/qemu/bekle.py	140	c	_bekle · duvar = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/bekle.py	140	c	İşlem süresi veya askı gözcüsü · _bekle · duvar = time.monotonic()	iş erken biter	geç örnek veya tavan riski
 tests/qemu/bekle.py	168	b	olay yoklama aralığı · time.sleep(min(aralik, kalan))	aralık korunur	örnekler seyrekleşir
-tests/qemu/bekle.py	173	c	gozle · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/bekle.py	176	c	ornek · return time.monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/bekle111.py	72	c	durdur · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/bekle111.py	77	c	durdur · sn = monotonic()-bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/bm_ekran.py	29	c	acilis · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/bm_ekran.py	34	c	acilis · print(f'  boot-ready {time.monotonic()-bas:.4f} s', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/bm_kabuk.py	28	c	boot · deadline=time.monotonic()+60	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/bm_kabuk.py	57	c	await_output · tam_seri('PVH kabuk',lambda:seri_oku(serial),target,p,deadline-time.monotonic())	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/bm_kabuk.py	82	c	ekran · img=kabuk_goruntu(akis,girdi,imlec);bas=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/bm_kabuk.py	88	c	ekran · return time.monotonic()-bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/bm_uefi.py	45	c	boot · p=subprocess.Popen(cmd,stdout=log,stderr=log);s=None;limit=time.monotonic()+60	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/bm_uefi.py	66	c	boot · data=bekle(repr(target),lambda:seri_oku(ser),seri_hazir,sure=limit-time.monotonic(),surec=p,bildirim=ser)	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/bekle.py	173	c	İşlem süresi veya askı gözcüsü · gozle · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/bekle.py	176	c	Süre kaydı · ornek · return time.monotonic() - bas	düşük değer	yüksek değer
+tests/qemu/bekle111.py	72	c	İşlem süresi veya askı gözcüsü · durdur · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/bekle111.py	77	c	İşlem süresi veya askı gözcüsü · durdur · sn = monotonic()-bas	iş erken biter	geç örnek veya tavan riski
+tests/qemu/bm_ekran.py	29	c	İşlem süresi veya askı gözcüsü · acilis · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/bm_ekran.py	34	c	Süre kaydı · acilis · print(f'  boot-ready {time.monotonic()-bas:.4f} s', flush=True)	düşük değer	yüksek değer
+tests/qemu/bm_kabuk.py	28	c	İşlem süresi veya askı gözcüsü · boot · deadline=time.monotonic()+60	iş erken biter	geç örnek veya tavan riski
+tests/qemu/bm_kabuk.py	57	c	İşlem süresi veya askı gözcüsü · await_output · tam_seri('PVH kabuk',lambda:seri_oku(serial),target,p,deadline-time.monotonic())	iş erken biter	geç örnek veya tavan riski
+tests/qemu/bm_kabuk.py	79	b	OLMAMALI · PVH istemi sonrası çıktı	pencere boyunca sessiz kalmalı	geç olay gözlem dışına taşabilir
+tests/qemu/bm_kabuk.py	82	c	İşlem süresi veya askı gözcüsü · ekran · img=kabuk_goruntu(akis,girdi,imlec);bas=time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/bm_kabuk.py	88	c	Süre kaydı · ekran · return time.monotonic()-bas	düşük değer	yüksek değer
+tests/qemu/bm_uefi.py	45	c	İşlem süresi veya askı gözcüsü · boot · p=subprocess.Popen(cmd,stdout=log,stderr=log);s=None;limit=time.monotonic()+60	iş erken biter	geç örnek veya tavan riski
+tests/qemu/bm_uefi.py	66	c	İşlem süresi veya askı gözcüsü · boot · data=bekle(repr(target),lambda:seri_oku(ser),seri_hazir,sure=limit-time.monotonic(),surec=p,bildirim=ser)	iş erken biter	geç örnek veya tavan riski
 tests/qemu/bosta106.py	60	b	boşta uykuya giriş veya dönüş · sleep(.3)	gereksiz bekleme	olaydan önce okuma riski
 tests/qemu/bosta106.py	72	b	boşta uykuya giriş veya dönüş · sleep(.05)	gereksiz bekleme	olaydan önce okuma riski
 tests/qemu/bosta106.py	74	b	boşta uykuya giriş veya dönüş · sleep(.05)	gereksiz bekleme	olaydan önce okuma riski
 tests/qemu/bosta106.py	141	a	200 tik iş sırasında 50 tik ölç	geç örnekte uyur	örnek taşabilir
-tests/qemu/dalga101_smp.py	19	c	kos · son, an = None, monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga101_smp.py	29	c	izle · son, an = yeni, monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga101_smp.py	30	c	izle · if monotonic()-an > 10:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga101_uzun.py	10	c	uzun · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga101_uzun.py	12	c	uzun · while monotonic()-bas < saniye:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga101_uzun.py	18	c	uzun · print(f'D101 tur={tur} süre={monotonic()-bas:.1f} sn', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga12_kahin.py	257	c	__init__ · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga12_kahin.py	278	c	__init__ · print(f'KABUK_HAZIR konak={time.monotonic()-bas:.3f} vCPU={self.acilis_saati()-ilk_cpu:.3f} sn', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga29_ipv6_kahin.py	36	c	paket_al · son = monotonic() + sure	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga29_ipv6_kahin.py	37	c	paket_al · while (kalan := son - monotonic()) > 0:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga30_arm6_kahin.py	27	c	paket · son = monotonic() + sure	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga30_arm6_kahin.py	28	c	paket · while (kalan := son - monotonic()) > 0:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_arm_kullanici_kahin.py	28	c	parola_yurut · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_arm_kullanici_kahin.py	33	c	parola_yurut · return monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_arm_parite_kahin.py	121	c	yanit · son = monotonic() + 4	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_arm_parite_kahin.py	122	c	yanit · while monotonic() < son:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_arm_parite_kahin.py	123	c	yanit · p = cerceve_oku(es.al(max(.01, son - monotonic())))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_arm_parite_kahin.py	132	c	istemci_esi · son = monotonic() + 11	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_arm_parite_kahin.py	133	c	istemci_esi · while monotonic() < son:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_arm_parite_kahin.py	134	c	istemci_esi · ham = es.al(max(.01, son - monotonic()))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_arm_parite_kahin.py	180	c	kos · son = monotonic() + 2	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_arm_parite_kahin.py	185	c	kos · assert durum == b'DHCP 4 ip 192.0.2.2 dns 192.0.2.1\n' and monotonic() < son, durum	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_kullanici_kahin.py	19	c	parola_komut · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_kullanici_kahin.py	22	c	parola_komut · return monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_parola_kahin.py	46	c	kos · kilit = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/dalga101_smp.py	19	c	İşlem süresi veya askı gözcüsü · kos · son, an = None, monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga101_smp.py	29	c	İşlem süresi veya askı gözcüsü · izle · son, an = yeni, monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga101_smp.py	30	c	İşlem süresi veya askı gözcüsü · izle · if monotonic()-an > 10:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga101_uzun.py	10	c	İşlem süresi veya askı gözcüsü · uzun · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga101_uzun.py	12	c	İşlem süresi veya askı gözcüsü · uzun · while monotonic()-bas < saniye:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga101_uzun.py	18	c	Süre kaydı · uzun · print(f'D101 tur={tur} süre={monotonic()-bas:.1f} sn', flush=True)	düşük değer	yüksek değer
+tests/qemu/dalga12_kahin.py	257	c	İşlem süresi veya askı gözcüsü · __init__ · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga12_kahin.py	278	c	Süre kaydı · __init__ · print(f'KABUK_HAZIR konak={time.monotonic()-bas:.3f} vCPU={self.acilis_saati()-ilk_cpu:.3f} sn', flush=True)	düşük değer	yüksek değer
+tests/qemu/dalga29_ipv6_kahin.py	36	c	İşlem süresi veya askı gözcüsü · paket_al · son = monotonic() + sure	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga29_ipv6_kahin.py	37	c	İşlem süresi veya askı gözcüsü · paket_al · while (kalan := son - monotonic()) > 0:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga30_arm6_kahin.py	27	c	İşlem süresi veya askı gözcüsü · paket · son = monotonic() + sure	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga30_arm6_kahin.py	28	c	İşlem süresi veya askı gözcüsü · paket · while (kalan := son - monotonic()) > 0:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga30_arm6_kahin.py	117	b	OLMAMALI · DAD çakışmasından sonra ikinci IPv6 adresi	pencere boyunca sessiz kalmalı	geç olay gözlem dışına taşabilir
+tests/qemu/dalga31_arm_kullanici_kahin.py	28	c	Süre sözleşmesi · parola_yurut · bas = monotonic()	erken dönüşü yakalar	geç yanıt veya tavan riski
+tests/qemu/dalga31_arm_kullanici_kahin.py	33	c	Süre sözleşmesi · parola_yurut · return monotonic() - bas	erken dönüşü yakalar	geç yanıt veya tavan riski
+tests/qemu/dalga31_arm_parite_kahin.py	121	c	İşlem süresi veya askı gözcüsü · yanit · son = monotonic() + 4	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga31_arm_parite_kahin.py	122	c	İşlem süresi veya askı gözcüsü · yanit · while monotonic() < son:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga31_arm_parite_kahin.py	123	c	İşlem süresi veya askı gözcüsü · yanit · p = cerceve_oku(es.al(max(.01, son - monotonic())))	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga31_arm_parite_kahin.py	132	c	İşlem süresi veya askı gözcüsü · istemci_esi · son = monotonic() + 11	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga31_arm_parite_kahin.py	133	c	İşlem süresi veya askı gözcüsü · istemci_esi · while monotonic() < son:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga31_arm_parite_kahin.py	134	c	İşlem süresi veya askı gözcüsü · istemci_esi · ham = es.al(max(.01, son - monotonic()))	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga31_arm_parite_kahin.py	180	c	İşlem süresi veya askı gözcüsü · kos · son = monotonic() + 2	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga31_arm_parite_kahin.py	185	c	İşlem süresi veya askı gözcüsü · kos · assert durum == b'DHCP 4 ip 192.0.2.2 dns 192.0.2.1\n' and monotonic() < son, durum	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga31_kullanici_kahin.py	19	c	Süre sözleşmesi · parola_komut · bas = monotonic()	erken dönüşü yakalar	geç yanıt veya tavan riski
+tests/qemu/dalga31_kullanici_kahin.py	22	c	Süre sözleşmesi · parola_komut · return monotonic() - bas	erken dönüşü yakalar	geç yanıt veya tavan riski
+tests/qemu/dalga31_parola_kahin.py	46	c	Süre sözleşmesi · kos · kilit = monotonic()	erken dönüşü yakalar	geç yanıt veya tavan riski
 tests/qemu/dalga31_parola_kahin.py	50	b	konuk kilidinin sona ermesi · sleep(max(0, 31 - (monotonic() - kilit)))	gereksiz bekleme	olaydan önce okuma riski
-tests/qemu/dalga31_parola_kahin.py	50	c	kos · sleep(max(0, 31 - (monotonic() - kilit)))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_zaman_kahin.py	14	c	bekle · sure = monotonic() - ilk	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/dalga31_parola_kahin.py	50	c	Süre sözleşmesi · kos · sleep(max(0, 31 - (monotonic() - kilit)))	erken dönüşü yakalar	geç yanıt veya tavan riski
+tests/qemu/dalga31_zaman_kahin.py	14	c	Süre sözleşmesi · bekle · sure = monotonic() - ilk	erken dönüşü yakalar	geç yanıt veya tavan riski
 tests/qemu/dalga31_zaman_kahin.py	15	c	Zamanlanmış komutun gözlem penceresi	alt eşik riski	üst eşik riski
-tests/qemu/dalga31_zaman_kahin.py	24	c	kos · bekle(c, p, b'ZAMANLA calisti 1\nvakit\n', monotonic(), .30)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga31_zaman_kahin.py	35	c	kos · ilk = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/dalga31_zaman_kahin.py	24	c	Süre sözleşmesi · kos · bekle(c, p, b'ZAMANLA calisti 1\nvakit\n', monotonic(), .30)	erken dönüşü yakalar	geç yanıt veya tavan riski
+tests/qemu/dalga31_zaman_kahin.py	35	c	Süre sözleşmesi · kos · ilk = monotonic()	erken dönüşü yakalar	geç yanıt veya tavan riski
 tests/qemu/dalga32_agac_kahin.py	37	d	Yetim kökten önce işini bitirir	ölçüme girer	eksik CPU payı
 tests/qemu/dalga32_agac_kahin.py	42	d	Canlı dal ilk yaprağı bitirip uyur	ikinci işe geçebilir	ilk yaprak yarım
 tests/qemu/dalga32_agac_kahin.py	50	a	İki parçalı eski iş yeni ölçüm boyunca yaşar	erken çıkış	sonlandırma geç kalır
-tests/qemu/dalga32_arm_tcp_kahin.py	184	c	buyuk · bas=monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga32_arm_tcp_kahin.py	188	c	buyuk · assert monotonic()-bas<180, (yollanan,toplam)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga32_arm_tcp_kahin.py	204	c	buyuk · sure=monotonic()-bas	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/dalga32_arm_tcp_kahin.py	184	c	İşlem süresi veya askı gözcüsü · buyuk · bas=monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga32_arm_tcp_kahin.py	188	c	İşlem süresi veya askı gözcüsü · buyuk · assert monotonic()-bas<180, (yollanan,toplam)	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga32_arm_tcp_kahin.py	204	c	İşlem süresi veya askı gözcüsü · buyuk · sure=monotonic()-bas	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga32_kilitle_kahin.py	18	d	Kilit ve istem iki sırada da kabul ediliyor	ilk satır kilit olabilir	ikinci satır beklenir
+tests/qemu/dalga32_kilitle_kahin.py	29	a	paylaşımlı kilit 60 s korunur	sonlandırma önce gelir	iş biterse çakışma kaçabilir
+tests/qemu/dalga32_kilitle_kahin.py	33	a	özel kilit 60 s korunur	sonlandırma önce gelir	iş biterse çakışma kaçabilir
 tests/qemu/dalga32_oncelik_kahin.py	58	a	aynı CPU üzerinde 200 dilim	erken çıkış	yük sürer, olay gecikebilir
 tests/qemu/dalga32_oncelik_kahin.py	60	a	aynı CPU üzerinde 200 dilim	erken çıkış	yük sürer, olay gecikebilir
 tests/qemu/dalga32_sinyal_kahin.py	17	d	Sinyal satırı ve istem	her iki sıra tanınır	eksik satır beklenir
 tests/qemu/dalga32_zaman_kahin.py	30	a	zaman hesap doğal çıkış ve CPU alt eşiği	az CPU süresi	çıkış gecikir
 tests/qemu/dalga32_zaman_kahin.py	37	a	uzun-uyku 60 s, kaynak ve sinyal	uyku sürer	komut gecikirse uyanır
-tests/qemu/dalga33_arm_io_kahin.py	82	c	poll · ilk = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga33_arm_io_kahin.py	84	c	poll · sure = monotonic() - ilk	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga33_sifreli_kahin.py	75	c	parola_komut · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga33_sifreli_kahin.py	78	c	parola_komut · print(f'PBKDF2 {monotonic()-bas:.2f} sn', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga33_takvim_kahin.py	39	c	kos · ilk = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/dalga32_zaman_kahin.py	42	d	Kayıt ve uykuya geçiş ayrı, durum 5 beklenir	geçiş bitmiş olabilir	erken ps hazır görebilir
+tests/qemu/dalga33_arm_io_kahin.py	82	c	İşlem süresi veya askı gözcüsü · poll · ilk = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga33_arm_io_kahin.py	84	c	İşlem süresi veya askı gözcüsü · poll · sure = monotonic() - ilk	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga33_sifreli_kahin.py	75	c	İşlem süresi veya askı gözcüsü · parola_komut · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga33_sifreli_kahin.py	78	c	Süre kaydı · parola_komut · print(f'PBKDF2 {monotonic()-bas:.2f} sn', flush=True)	düşük değer	yüksek değer
+tests/qemu/dalga33_takvim_kahin.py	39	c	Takvim veya zaman damgası · kos · ilk = monotonic()	işlemci hızından bağımsız	saat sapması veya gecikme
 tests/qemu/dalga34_izleme_kahin.py	67	a	400 tik yük boyunca grafik görünür	örnek sayısı artar	yük görüntüden önce biter
-tests/qemu/dalga35_arm_omur_kahin.py	47	c	kos · baslama = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga35_arm_omur_kahin.py	95	c	kos · print(f'ARM EL0 OMUR OK {derleyici.name} 1000 tur 256 MiB {(monotonic()-baslama):.2f} sn', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/dalga35_arm_omur_kahin.py	47	c	İşlem süresi veya askı gözcüsü · kos · baslama = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga35_arm_omur_kahin.py	95	c	Süre kaydı · kos · print(f'ARM EL0 OMUR OK {derleyici.name} 1000 tur 256 MiB {(monotonic()-baslama):.2f} sn', flush=True)	düşük değer	yüksek değer
 tests/qemu/dalga35_is_kahin.py	34	d	Bitiş ve istem bildirimi	önce istem sözleşmesi	iki satır beklenir
-tests/qemu/dalga42_masaustu_kahin.py	249	c	cizim_kos · bas = perf_counter()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga42_masaustu_kahin.py	252	c	cizim_kos · sureler.append((perf_counter() - bas) * 1000)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga42_saglam_kahin.py	79	c	masa_bellek · son = monotonic() + 10	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga42_saglam_kahin.py	81	c	masa_bellek · while monotonic() < son:	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/dalga42_masaustu_kahin.py	249	c	İşlem süresi veya askı gözcüsü · cizim_kos · bas = perf_counter()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga42_masaustu_kahin.py	252	c	İşlem süresi veya askı gözcüsü · cizim_kos · sureler.append((perf_counter() - bas) * 1000)	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga42_saglam_kahin.py	79	c	Örnekleme ve dayanım · masa_bellek · son = monotonic() + 10	daha çok iş sığar	daha az örnek sığar
+tests/qemu/dalga42_saglam_kahin.py	81	c	Örnekleme ve dayanım · masa_bellek · while monotonic() < son:	daha çok iş sığar	daha az örnek sığar
 tests/qemu/dalga42_saglam_kahin.py	85	b	arena boşta yoklaması · sleep(0.05)	aralık korunur	örnekler seyrekleşir
-tests/qemu/dalga42_saglam_kahin.py	144	c	dene · baslangic=monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga42_saglam_kahin.py	152	c	dene · simdi=monotonic()	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/dalga42_saglam_kahin.py	144	c	Örnekleme ve dayanım · dene · baslangic=monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/qemu/dalga42_saglam_kahin.py	152	c	Örnekleme ve dayanım · dene · simdi=monotonic()	daha çok iş sığar	daha az örnek sığar
 tests/qemu/dalga42_saglam_kahin.py	163	b	olay üretme sıklığı · sleep(0.25)	aralık korunur	örnekler seyrekleşir
 tests/qemu/dalga43_gorev.py	24	a	yuk.elf 9500 tik canlı kalır	geç gözlemde doğal çıkış	çizim veya giriş gecikirse PID düşer
-tests/qemu/dalga43_gorev.py	134	c	kos · bas, duvar = c.tik(), monotonic()	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/dalga43_gorev.py	134	c	Rapor, konuk sayacıyla birlikte · kos · bas, duvar = c.tik(), monotonic()	duvar süresi azalır	sayaç ve konak ayrılır
 tests/qemu/dalga43_gorev.py	137	c	6100 konuk tiki, durma 90 s, tavan 360 s	erken geçmez	ilerleme yeniler
-tests/qemu/dalga43_gorev.py	139	c	kos · print(f'Görev geçmişi {tik-bas} tik, konak {monotonic()-duvar:.2f} sn', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga43_masaustu.py	2038	c	olcekli_profil_kos · bas = perf_counter()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga43_masaustu.py	2041	c	olcekli_profil_kos · sureler.append((perf_counter() - bas) * 1000)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga43_masaustu.py	2442	c	arama_d49_kos · bas = perf_counter()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga43_masaustu.py	2445	c	arama_d49_kos · sure = perf_counter() - bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga43_masaustu.py	2673	c	yerel_giris_kos · t0 = perf_counter()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga43_masaustu.py	2680	c	yerel_giris_kos · assert perf_counter() - t0 >= 0.45	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga43_tarayici.py	231	c	kos · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga43_tarayici.py	236	c	kos · assert monotonic()-bas >= 8, 'zaman aşımı yanıt penceresinden önce'	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga43_yuk.py	178	c	yuk · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga43_yuk.py	206	c	yuk · simdi = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/dalga43_gorev.py	139	c	Rapor, konuk sayacıyla birlikte · kos · print(f'Görev geçmişi {tik-bas} tik, konak {monotonic()-duvar:.2f} sn', flush=True)	duvar süresi azalır	sayaç ve konak ayrılır
+tests/qemu/dalga43_gorev.py	168	d	Çıkış ve KABUK_HAZIR tek okumada	birlikte gelebilir	son satır kapanışla karışır
+tests/qemu/dalga43_masaustu.py	2038	c	İşlem süresi veya askı gözcüsü · olcekli_profil_kos · bas = perf_counter()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga43_masaustu.py	2041	c	İşlem süresi veya askı gözcüsü · olcekli_profil_kos · sureler.append((perf_counter() - bas) * 1000)	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga43_masaustu.py	2442	c	İşlem süresi veya askı gözcüsü · arama_d49_kos · bas = perf_counter()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga43_masaustu.py	2445	c	İşlem süresi veya askı gözcüsü · arama_d49_kos · sure = perf_counter() - bas	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga43_masaustu.py	2673	c	İşlem süresi veya askı gözcüsü · yerel_giris_kos · t0 = perf_counter()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga43_masaustu.py	2680	c	İşlem süresi veya askı gözcüsü · yerel_giris_kos · assert perf_counter() - t0 >= 0.45	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga43_tarayici.py	231	c	Süre sözleşmesi · kos · bas = monotonic()	erken dönüşü yakalar	geç yanıt veya tavan riski
+tests/qemu/dalga43_tarayici.py	236	c	Süre sözleşmesi · kos · assert monotonic()-bas >= 8, 'zaman aşımı yanıt penceresinden önce'	erken dönüşü yakalar	geç yanıt veya tavan riski
+tests/qemu/dalga43_yuk.py	178	c	Örnekleme ve dayanım · yuk · bas = monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/qemu/dalga43_yuk.py	206	c	Örnekleme ve dayanım · yuk · simdi = monotonic()	daha çok iş sığar	daha az örnek sığar
 tests/qemu/dalga43_yuk.py	218	b	yük dağılımı · sleep(max(0, sinir - monotonic()))	aralık korunur	örnekler seyrekleşir
-tests/qemu/dalga43_yuk.py	218	c	yuk · sleep(max(0, sinir - monotonic()))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga43_yuk.py	232	c	yuk · ornek_kaydet(monotonic())	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga43_yuk.py	233	c	yuk · sonraki_olay = monotonic() + durak	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga46_acilis_menu.py	27	c	modül · t=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga46_acilis_menu.py	43	c	modül · assert time.monotonic()-t>=2.3	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga46_acilis_olcum.py	19	c	ornek · with boot(w, usb, nvme, sata, ag_aygitlari=('-nic', 'none'), baslatma=lambda: bas.append(monotonic_ns())) as (q, p, seri):	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga46_acilis_olcum.py	23	c	durum · simdi = monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga46_arm_tani.py	82	c	bekci_durumu · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga46_arm_tani.py	86	c	bekci_durumu · sure = monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga47_acilis_olcum.py	28	c	olc · baslatma=lambda: bas.append(monotonic_ns())) as (q, p, seri):	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga47_acilis_olcum.py	29	c	olc · _, son = bekle("Kabuk hazır", lambda: (seri_oku(seri), monotonic_ns()),	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga47_dayanik.py	91	c	yurut · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga47_dayanik.py	96	c	yurut · while len(olcumler) < en_az_tur or monotonic() - bas < sure:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga47_dayanik.py	116	c	yurut · ornek = (round(monotonic() - bas, 3), *ornekle(c, adresler, True))	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/dalga43_yuk.py	218	c	Örnekleme ve dayanım · yuk · sleep(max(0, sinir - monotonic()))	daha çok iş sığar	daha az örnek sığar
+tests/qemu/dalga43_yuk.py	232	c	Örnekleme ve dayanım · yuk · ornek_kaydet(monotonic())	daha çok iş sığar	daha az örnek sığar
+tests/qemu/dalga43_yuk.py	233	c	Örnekleme ve dayanım · yuk · sonraki_olay = monotonic() + durak	daha çok iş sığar	daha az örnek sığar
+tests/qemu/dalga46_acilis_menu.py	27	c	Açılış ölçümü · modül · t=time.monotonic()	daha erken istem	konak çekişmesi süreyi artırır
+tests/qemu/dalga46_acilis_menu.py	43	c	Açılış ölçümü · modül · assert time.monotonic()-t>=2.3	daha erken istem	konak çekişmesi süreyi artırır
+tests/qemu/dalga46_acilis_olcum.py	19	c	Açılış ölçümü · ornek · with boot(w, usb, nvme, sata, ag_aygitlari=('-nic', 'none'), baslatma=lambda: bas.append(monotonic_ns())) as (q, p, seri):	daha erken istem	konak çekişmesi süreyi artırır
+tests/qemu/dalga46_acilis_olcum.py	23	c	Açılış ölçümü · durum · simdi = monotonic_ns()	daha erken istem	konak çekişmesi süreyi artırır
+tests/qemu/dalga46_arm_tani.py	82	c	İşlem süresi veya askı gözcüsü · bekci_durumu · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga46_arm_tani.py	86	c	İşlem süresi veya askı gözcüsü · bekci_durumu · sure = monotonic() - bas	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga47_acilis_olcum.py	28	c	Açılış ölçümü · olc · baslatma=lambda: bas.append(monotonic_ns())) as (q, p, seri):	daha erken istem	konak çekişmesi süreyi artırır
+tests/qemu/dalga47_acilis_olcum.py	29	c	Açılış ölçümü · olc · _, son = bekle("Kabuk hazır", lambda: (seri_oku(seri), monotonic_ns()),	daha erken istem	konak çekişmesi süreyi artırır
+tests/qemu/dalga47_dayanik.py	91	c	Örnekleme ve dayanım · yurut · bas = monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/qemu/dalga47_dayanik.py	96	c	Örnekleme ve dayanım · yurut · while len(olcumler) < en_az_tur or monotonic() - bas < sure:	daha çok iş sığar	daha az örnek sığar
+tests/qemu/dalga47_dayanik.py	116	c	Örnekleme ve dayanım · yurut · ornek = (round(monotonic() - bas, 3), *ornekle(c, adresler, True))	daha çok iş sığar	daha az örnek sığar
 tests/qemu/dalga47_dayanik.py	122	b	örnek sıklığı · sleep(min(durak, max(0, sure-(monotonic()-bas))))	aralık korunur	örnekler seyrekleşir
-tests/qemu/dalga47_dayanik.py	122	c	yurut · sleep(min(durak, max(0, sure-(monotonic()-bas))))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga47_dayanik.py	126	c	yurut · son = (round(monotonic() - bas, 3), *ornekle(c, adresler, True))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga48_duzenle.py	120	c	ac · bas = perf_counter()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga48_duzenle.py	134	c	ac · acilis = 1000 * (perf_counter() - bas)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga48_duzenle.py	136	c	ac · bas = perf_counter()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga48_duzenle.py	139	c	ac · kaydir = 1000 * (perf_counter() - bas)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga48_duzenle.py	143	c	ac · bas = perf_counter()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga48_duzenle.py	146	c	ac · son = 1000 * (perf_counter() - bas)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga48_duzenle.py	152	c	ac · bas = perf_counter()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga48_duzenle.py	155	c	ac · print(f'DALGA48 DÜZENLE {ad} kaydet {1000 * (perf_counter() - bas):.1f} ms', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga48_yuk.py	88	c	kapi_kos · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga48_yuk.py	91	c	kapi_kos · sure = monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga51_arm.py	59	c	dene · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga51_arm.py	63	c	dene · gecen = monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga51_bos.py	55	c	dene · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga51_bos.py	80	c	dene · gecen = monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga51_bos.py	86	c	dene · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga51_bos.py	90	c	dene · ms.append(round((monotonic()-bas)*1000, 3))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga51_kare.py	37	c	kareler · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga51_kare.py	40	c	kareler · gorunen.append(round((monotonic() - bas) * 1000, 3))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga51_yuva.py	83	c	sure_olc · baslatma=lambda: ilk.append(monotonic())) as (q, p, seri):	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga51_yuva.py	85	c	sure_olc · ms = (monotonic() - ilk[0]) * 1000	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga52_kemgu_kahin.py	85	c	konuk · bas = perf_counter_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga52_kemgu_kahin.py	89	c	konuk · konak_ms = (perf_counter_ns() - bas) / 1_000_000	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga53_ilk_acilis_olcum.py	74	c	olc · baslatma=lambda: bas.append(monotonic_ns())) as (q, p, seri):	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga53_ilk_acilis_olcum.py	77	c	olc · login_ms = (monotonic_ns() - bas[0]) / 1e6	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga53_llvm.py	29	c	konak_olc · bas = perf_counter_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga53_llvm.py	32	c	konak_olc · ms = (perf_counter_ns() - bas) / 1_000_000	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga57_olcum.py	14	c	clang_olc · bas = time.monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga57_olcum.py	18	c	clang_olc · sureler.append((time.monotonic_ns() - bas) / 1e6)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga62.py	266	c	yon · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga62.py	278	c	yon · print(f"T4 {yol} altı istek {monotonic()-bas:.2f} sn", flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga68.py	283	c	dayaniklilik · basla = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga68.py	306	c	dayaniklilik · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga68.py	308	c	dayaniklilik · while adet < 4 or monotonic()-bas < args.sure:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga68.py	312	c	dayaniklilik · print('DAYANIKLILIK', adet*500, 'komut', ilk, son, 'FD 0', monotonic()-basla, flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga68.py	393	c	hizmet · kesif.append(monotonic())	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga68.py	408	c	hizmet · dns.append(monotonic())	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/dalga68.py	478	c	kesinti · wait_for(p, lambda: monotonic() > dns[0]+3.1, seconds=6)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/duzenle_kahin.py	23	c	denetle · yakalandi=time.monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/e1000_kahin.py	77	c	kos · son = time.monotonic()+5	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/e1000_kahin.py	79	c	kos · kalan = son-time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/gecikme107.py	153	c	yanit · bas = monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/gecikme107.py	155	c	yanit · nanosaniye += monotonic_ns()-bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/gorev_bellek_kahin.py	183	c	calistir · bas, tani = monotonic(), ''	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/gorev_bellek_kahin.py	209	c	calistir · return seri.read_text(encoding='utf-8', errors='replace').replace('\r', ''), tani, monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/gunluk127.py	460	c	main · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/gunluk127.py	474	c	main · print('Süre', round(monotonic()-bas, 2), 'sn')	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/hizmet111.py	106	c	durdur · once, son = 0, monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/hizmet111.py	114	c	say · once, son = k, monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/hizmet111.py	117	c	durdur · simdi = bekle('HTTP gönderim kuyruğu', say, lambda k: k > 0 and monotonic()-son >= 1,	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ileti97.py	80	c	modül · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ileti97.py	91	c	modül · print(f"İletiler {monotonic()-bas:.1f} sn")	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ilk109.py	26	c	gozle · bas = monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ilk109.py	29	c	gozle · ornek.append((monotonic_ns()-bas)/1e6)	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/dalga47_dayanik.py	122	c	Örnekleme ve dayanım · yurut · sleep(min(durak, max(0, sure-(monotonic()-bas))))	daha çok iş sığar	daha az örnek sığar
+tests/qemu/dalga47_dayanik.py	126	c	Örnekleme ve dayanım · yurut · son = (round(monotonic() - bas, 3), *ornekle(c, adresler, True))	daha çok iş sığar	daha az örnek sığar
+tests/qemu/dalga48_duzenle.py	120	c	İşlem süresi veya askı gözcüsü · ac · bas = perf_counter()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga48_duzenle.py	134	c	İşlem süresi veya askı gözcüsü · ac · acilis = 1000 * (perf_counter() - bas)	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga48_duzenle.py	136	c	İşlem süresi veya askı gözcüsü · ac · bas = perf_counter()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga48_duzenle.py	139	c	İşlem süresi veya askı gözcüsü · ac · kaydir = 1000 * (perf_counter() - bas)	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga48_duzenle.py	143	c	İşlem süresi veya askı gözcüsü · ac · bas = perf_counter()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga48_duzenle.py	146	c	İşlem süresi veya askı gözcüsü · ac · son = 1000 * (perf_counter() - bas)	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga48_duzenle.py	152	c	İşlem süresi veya askı gözcüsü · ac · bas = perf_counter()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga48_duzenle.py	155	c	Süre kaydı · ac · print(f'DALGA48 DÜZENLE {ad} kaydet {1000 * (perf_counter() - bas):.1f} ms', flush=True)	düşük değer	yüksek değer
+tests/qemu/dalga48_yuk.py	88	c	İşlem süresi veya askı gözcüsü · kapi_kos · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga48_yuk.py	91	c	İşlem süresi veya askı gözcüsü · kapi_kos · sure = monotonic() - bas	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga51_arm.py	59	c	İşlem süresi veya askı gözcüsü · dene · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga51_arm.py	62	b	Boşta MHz yerine tik ve uyku örnekleri	daha sık tur	daha seyrek tur
+tests/qemu/dalga51_arm.py	63	c	Süre kaydı · dene · gecen = monotonic() - bas	düşük değer	yüksek değer
+tests/qemu/dalga51_bos.py	55	c	İşlem süresi veya askı gözcüsü · dene · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga51_bos.py	66	b	Boşta masaüstü örnekleme penceresi	daha sık tur	daha seyrek tur
+tests/qemu/dalga51_bos.py	80	c	Süre kaydı · dene · gecen = monotonic() - bas	düşük değer	yüksek değer
+tests/qemu/dalga51_bos.py	86	c	İşlem süresi veya askı gözcüsü · dene · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga51_bos.py	90	c	Süre kaydı · dene · ms.append(round((monotonic()-bas)*1000, 3))	düşük değer	yüksek değer
+tests/qemu/dalga51_kare.py	37	c	İşlem süresi veya askı gözcüsü · kareler · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga51_kare.py	40	c	Süre kaydı · kareler · gorunen.append(round((monotonic() - bas) * 1000, 3))	düşük değer	yüksek değer
+tests/qemu/dalga51_yuva.py	83	c	İşlem süresi veya askı gözcüsü · sure_olc · baslatma=lambda: ilk.append(monotonic())) as (q, p, seri):	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga51_yuva.py	85	c	Süre kaydı · sure_olc · ms = (monotonic() - ilk[0]) * 1000	düşük değer	yüksek değer
+tests/qemu/dalga52_kemgu_kahin.py	85	c	İşlem süresi veya askı gözcüsü · konuk · bas = perf_counter_ns()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga52_kemgu_kahin.py	89	c	Süre kaydı · konuk · konak_ms = (perf_counter_ns() - bas) / 1_000_000	düşük değer	yüksek değer
+tests/qemu/dalga53_ilk_acilis_olcum.py	74	c	Açılış ölçümü · olc · baslatma=lambda: bas.append(monotonic_ns())) as (q, p, seri):	daha erken istem	konak çekişmesi süreyi artırır
+tests/qemu/dalga53_ilk_acilis_olcum.py	77	c	Açılış ölçümü · olc · login_ms = (monotonic_ns() - bas[0]) / 1e6	daha erken istem	konak çekişmesi süreyi artırır
+tests/qemu/dalga53_llvm.py	29	c	İşlem süresi veya askı gözcüsü · konak_olc · bas = perf_counter_ns()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga53_llvm.py	32	c	Süre kaydı · konak_olc · ms = (perf_counter_ns() - bas) / 1_000_000	düşük değer	yüksek değer
+tests/qemu/dalga57_olcum.py	14	c	İşlem süresi veya askı gözcüsü · clang_olc · bas = time.monotonic_ns()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga57_olcum.py	18	c	İşlem süresi veya askı gözcüsü · clang_olc · sureler.append((time.monotonic_ns() - bas) / 1e6)	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga62.py	266	c	İşlem süresi veya askı gözcüsü · yon · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga62.py	278	c	Süre kaydı · yon · print(f"T4 {yol} altı istek {monotonic()-bas:.2f} sn", flush=True)	düşük değer	yüksek değer
+tests/qemu/dalga68.py	283	c	İşlem süresi veya askı gözcüsü · dayaniklilik · basla = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga68.py	306	c	İşlem süresi veya askı gözcüsü · dayaniklilik · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga68.py	308	c	İşlem süresi veya askı gözcüsü · dayaniklilik · while adet < 4 or monotonic()-bas < args.sure:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga68.py	312	c	Süre kaydı · dayaniklilik · print('DAYANIKLILIK', adet*500, 'komut', ilk, son, 'FD 0', monotonic()-basla, flush=True)	düşük değer	yüksek değer
+tests/qemu/dalga68.py	393	c	İşlem süresi veya askı gözcüsü · hizmet · kesif.append(monotonic())	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga68.py	408	c	İşlem süresi veya askı gözcüsü · hizmet · dns.append(monotonic())	iş erken biter	geç örnek veya tavan riski
+tests/qemu/dalga68.py	478	c	İşlem süresi veya askı gözcüsü · kesinti · wait_for(p, lambda: monotonic() > dns[0]+3.1, seconds=6)	iş erken biter	geç örnek veya tavan riski
+tests/qemu/duzenle_kahin.py	23	c	İşlem süresi veya askı gözcüsü · denetle · yakalandi=time.monotonic_ns()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/e1000_kahin.py	77	c	İşlem süresi veya askı gözcüsü · kos · son = time.monotonic()+5	iş erken biter	geç örnek veya tavan riski
+tests/qemu/e1000_kahin.py	79	c	İşlem süresi veya askı gözcüsü · kos · kalan = son-time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/gecikme107.py	153	c	Uçtan uca ölçüm · yanit · bas = monotonic_ns()	süre azalır	konak ve G/Ç maliyeti dahil
+tests/qemu/gecikme107.py	155	c	Uçtan uca ölçüm · yanit · nanosaniye += monotonic_ns()-bas	süre azalır	konak ve G/Ç maliyeti dahil
+tests/qemu/gorev_bellek_kahin.py	183	c	İşlem süresi veya askı gözcüsü · calistir · bas, tani = monotonic(), ''	iş erken biter	geç örnek veya tavan riski
+tests/qemu/gorev_bellek_kahin.py	209	c	Süre kaydı · calistir · return seri.read_text(encoding='utf-8', errors='replace').replace('\r', ''), tani, monotonic() - bas	düşük değer	yüksek değer
+tests/qemu/gunluk127.py	460	c	İşlem süresi veya askı gözcüsü · main · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/gunluk127.py	474	c	Süre kaydı · main · print('Süre', round(monotonic()-bas, 2), 'sn')	düşük değer	yüksek değer
+tests/qemu/hizmet111.py	106	c	İşlem süresi veya askı gözcüsü · durdur · once, son = 0, monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/hizmet111.py	114	c	İşlem süresi veya askı gözcüsü · say · once, son = k, monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/hizmet111.py	117	c	İşlem süresi veya askı gözcüsü · durdur · simdi = bekle('HTTP gönderim kuyruğu', say, lambda k: k > 0 and monotonic()-son >= 1,	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ileti97.py	80	c	İşlem süresi veya askı gözcüsü · modül · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/ileti97.py	91	c	Süre kaydı · modül · print(f"İletiler {monotonic()-bas:.1f} sn")	düşük değer	yüksek değer
+tests/qemu/ilk109.py	26	c	Açılış ölçümü · gozle · bas = monotonic_ns()	daha erken istem	konak çekişmesi süreyi artırır
+tests/qemu/ilk109.py	29	c	Açılış ölçümü · gozle · ornek.append((monotonic_ns()-bas)/1e6)	daha erken istem	konak çekişmesi süreyi artırır
 tests/qemu/is_kahin.py	49	d	IS HAZIR ve kabuk istemi	sıra değişebilir	hazırlık gecikir
 tests/qemu/is_kahin.py	82	a	isler ve %3	erken çıkış	yük sürer, olay gecikebilir
 tests/qemu/kabuk102.py	31	a	iş sinyali ve bekle	erken çıkış	yük sürer, olay gecikebilir
@@ -375,136 +389,143 @@ tests/qemu/kabuk102.py	39	a	iş sinyali ve bekle	erken çıkış	yük sürer, ol
 tests/qemu/kabuk102.py	42	a	iş sinyali ve bekle	erken çıkış	yük sürer, olay gecikebilir
 tests/qemu/kabuk102.py	139	d	Durma bildirimi ve istem	birlikte okunur	geç bildirim beklenir
 tests/qemu/kabul120.py	96	b	konak belleği yoklaması · sleep(10)	aralık korunur	örnekler seyrekleşir
-tests/qemu/kabul120.py	180	c	prova · son = monotonic()+150+dakika*75	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/kabul120.py	183	c	prova · v.extend(s.bekle(b'M120 ', sure=min(150, son-monotonic())))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/kabul120.py	207	c	modül · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/kabul120.py	219	c	modül · print('M120 OK', round(monotonic()-bas, 2), 'sn')	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/kaynak14_kahin.py	55	c	cocuk_olc · bas = time.monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/kaynak14_kahin.py	58	c	cocuk_olc · sure_ms = (time.monotonic_ns() - bas) / 1e6	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/kaynak14_kahin.py	72	c	cocuk_olc · sure_ms = (time.monotonic_ns() - bas) / 1e6	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/kaynak14_kahin.py	92	c	editor · bas = time.monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/kaynak14_kahin.py	109	c	editor · sure_ms = (time.monotonic_ns() - bas) / 1e6	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/kabul120.py	180	c	İşlem süresi veya askı gözcüsü · prova · son = monotonic()+150+dakika*75	iş erken biter	geç örnek veya tavan riski
+tests/qemu/kabul120.py	183	c	İşlem süresi veya askı gözcüsü · prova · v.extend(s.bekle(b'M120 ', sure=min(150, son-monotonic())))	iş erken biter	geç örnek veya tavan riski
+tests/qemu/kabul120.py	207	c	İşlem süresi veya askı gözcüsü · modül · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/kabul120.py	219	c	Süre kaydı · modül · print('M120 OK', round(monotonic()-bas, 2), 'sn')	düşük değer	yüksek değer
+tests/qemu/kaynak14_kahin.py	55	c	İşlem süresi veya askı gözcüsü · cocuk_olc · bas = time.monotonic_ns()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/kaynak14_kahin.py	58	c	Süre kaydı · cocuk_olc · sure_ms = (time.monotonic_ns() - bas) / 1e6	düşük değer	yüksek değer
+tests/qemu/kaynak14_kahin.py	72	c	Süre kaydı · cocuk_olc · sure_ms = (time.monotonic_ns() - bas) / 1e6	düşük değer	yüksek değer
+tests/qemu/kaynak14_kahin.py	92	c	İşlem süresi veya askı gözcüsü · editor · bas = time.monotonic_ns()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/kaynak14_kahin.py	109	c	Süre kaydı · editor · sure_ms = (time.monotonic_ns() - bas) / 1e6	düşük değer	yüksek değer
 tests/qemu/kaynak_omru_kahin.py	58	a	Altı yuva 60 s dolu	boru başlar	erken boşalma
-tests/qemu/kilavuz_oturum.py	146	c	modül · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/kilavuz_oturum.py	149	c	modül · sure = time.monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/kilavuz_oturum.py	146	c	İşlem süresi veya askı gözcüsü · modül · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/kilavuz_oturum.py	149	c	İşlem süresi veya askı gözcüsü · modül · sure = time.monotonic() - bas	iş erken biter	geç örnek veya tavan riski
 tests/qemu/klavye16_kahin.py	216	a	Ctrl+C ve arka PID	erken çıkış	yük sürer, olay gecikebilir
 tests/qemu/klavye16_kahin.py	218	a	Ctrl+C ve arka PID	erken çıkış	yük sürer, olay gecikebilir
 tests/qemu/klavye16_kahin.py	263	a	Ön plan hesabı doğal çıkış bekler	erken biter	çıkış gecikir
-tests/qemu/masa100.py	52	c	kaydirma_olc · baslangic = monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/masa100.py	55	c	kaydirma_olc · print(mimari, '1002 → 994 ms', (monotonic_ns()-baslangic)/1e6, flush=True)	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/klavye16_kahin.py	265	d	Enter bırakmadan önce ön PID gözlenir, ardından doğal çıkış	PID penceresi daralır	dönüş gecikir
+tests/qemu/masa100.py	52	c	İşlem süresi veya askı gözcüsü · kaydirma_olc · baslangic = monotonic_ns()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/masa100.py	55	c	Süre kaydı · kaydirma_olc · print(mimari, '1002 → 994 ms', (monotonic_ns()-baslangic)/1e6, flush=True)	düşük değer	yüksek değer
 tests/qemu/masa100.py	487	a	yuk.elf 9500 tik canlı kalır	geç gözlemde doğal çıkış	çizim veya giriş gecikirse PID düşer
-tests/qemu/masa100.py	519	c	kos · baslangic = monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/masa100.py	521	c	kos · print('x86 masaüstü açılış ms', (monotonic_ns()-baslangic)/1e6, flush=True)	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/masa100.py	519	c	İşlem süresi veya askı gözcüsü · kos · baslangic = monotonic_ns()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/masa100.py	521	c	Süre kaydı · kos · print('x86 masaüstü açılış ms', (monotonic_ns()-baslangic)/1e6, flush=True)	düşük değer	yüksek değer
 tests/qemu/masa103.py	142	a	yuk.elf 9500 tik canlı kalır	geç gözlemde doğal çıkış	çizim veya giriş gecikirse PID düşer
+tests/qemu/masa108.py	156	d	PSF üst bölge örneğinden sonra PNG alanı karşılaştırılır	aynı karede doğru	erken örnek yanlış kırmızı
+tests/qemu/masa109.py	80	d	RAMFB özetiyle PNG gövdesi aynı karede hazır	görüntü tamamlanır	yalnız araç çubuğu çizilmiş olabilir
 tests/qemu/masa109.py	177	a	yuk.elf 9500 tik canlı kalır	geç gözlemde doğal çıkış	çizim veya giriş gecikirse PID düşer
 tests/qemu/masa117.py	257	a	yuk.elf 9500 tik canlı kalır	geç gözlemde doğal çıkış	çizim veya giriş gecikirse PID düşer
-tests/qemu/masa117.py	317	c	modül · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/masa117.py	319	c	modül · print(mimari, 'OK', round(monotonic()-bas, 2), 'sn')	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/olcum104.py	31	c	olc · bas = monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/olcum104.py	34	c	olc · pid = monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/olcum104.py	36	c	olc · pencere = monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/omur105.py	96	c	tur · t = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/omur105.py	103	c	tur · return (monotonic()-t)*1000	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/omur105.py	118	c	oturum · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/omur105.py	124	c	oturum · if monotonic()-bas >= hedef:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/omur105.py	130	c	oturum · ornekler.append((monotonic()-bas, *son))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/omur105.py	131	c	oturum · satir = dict(sn=round(monotonic()-bas, 2), cekirdek=son[0], kullanici=son[1],	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/masa117.py	317	c	İşlem süresi veya askı gözcüsü · modül · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/masa117.py	319	c	Süre kaydı · modül · print(mimari, 'OK', round(monotonic()-bas, 2), 'sn')	düşük değer	yüksek değer
+tests/qemu/olcum104.py	31	c	Uçtan uca ölçüm · olc · bas = monotonic_ns()	süre azalır	konak ve G/Ç maliyeti dahil
+tests/qemu/olcum104.py	34	c	Uçtan uca ölçüm · olc · pid = monotonic_ns()	süre azalır	konak ve G/Ç maliyeti dahil
+tests/qemu/olcum104.py	36	c	Uçtan uca ölçüm · olc · pencere = monotonic_ns()	süre azalır	konak ve G/Ç maliyeti dahil
+tests/qemu/omur105.py	96	c	Örnekleme ve dayanım · tur · t = monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/qemu/omur105.py	103	c	Örnekleme ve dayanım · tur · return (monotonic()-t)*1000	daha çok iş sığar	daha az örnek sığar
+tests/qemu/omur105.py	118	c	Örnekleme ve dayanım · oturum · bas = monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/qemu/omur105.py	124	c	Örnekleme ve dayanım · oturum · if monotonic()-bas >= hedef:	daha çok iş sığar	daha az örnek sığar
+tests/qemu/omur105.py	130	c	Örnekleme ve dayanım · oturum · ornekler.append((monotonic()-bas, *son))	daha çok iş sığar	daha az örnek sığar
+tests/qemu/omur105.py	131	c	Örnekleme ve dayanım · oturum · satir = dict(sn=round(monotonic()-bas, 2), cekirdek=son[0], kullanici=son[1],	daha çok iş sığar	daha az örnek sığar
 tests/qemu/omur105.py	140	b	örnekleme veya G/Ç yoklama aralığı · sleep(min(aralik, max(0, hedef-(monotonic()-bas))))	aralık korunur	örnekler seyrekleşir
-tests/qemu/omur105.py	140	c	oturum · sleep(min(aralik, max(0, hedef-(monotonic()-bas))))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/omur_kahin.py	49	c	komut · ms = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/omur_kahin.py	68	c	komut · print(f'OMUR {kip} {adet} {time.monotonic()-ms:.2f} sn', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/omur_kahin.py	88	c	karisik · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/omur_kahin.py	90	c	karisik · while time.monotonic()-bas < saniye:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/omur_kahin.py	95	c	karisik · print(f'KARIŞIK {time.monotonic()-bas:.2f} sn {turlar} tur '	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/omur105.py	140	c	Örnekleme ve dayanım · oturum · sleep(min(aralik, max(0, hedef-(monotonic()-bas))))	daha çok iş sığar	daha az örnek sığar
+tests/qemu/omur_kahin.py	49	c	Örnekleme ve dayanım · komut · ms = time.monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/qemu/omur_kahin.py	68	c	Örnekleme ve dayanım · komut · print(f'OMUR {kip} {adet} {time.monotonic()-ms:.2f} sn', flush=True)	daha çok iş sığar	daha az örnek sığar
+tests/qemu/omur_kahin.py	88	c	Örnekleme ve dayanım · karisik · bas = time.monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/qemu/omur_kahin.py	90	c	Örnekleme ve dayanım · karisik · while time.monotonic()-bas < saniye:	daha çok iş sığar	daha az örnek sığar
+tests/qemu/omur_kahin.py	95	c	Örnekleme ve dayanım · karisik · print(f'KARIŞIK {time.monotonic()-bas:.2f} sn {turlar} tur '	daha çok iş sığar	daha az örnek sığar
 tests/qemu/oturum104.py	33	b	klavye giriş hızı · sleep(.02)	aralık korunur	örnekler seyrekleşir
 tests/qemu/oturum104.py	147	a	yuk.elf 9500 tik canlı kalır	geç gözlemde doğal çıkış	çizim veya giriş gecikirse PID düşer
-tests/qemu/oturum104.py	160	c	kos · son = monotonic()+sure	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/oturum104.py	163	c	kos · while monotonic() < son:	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/oturum104.py	160	c	İşlem süresi veya askı gözcüsü · kos · son = monotonic()+sure	iş erken biter	geç örnek veya tavan riski
+tests/qemu/oturum104.py	163	c	İşlem süresi veya askı gözcüsü · kos · while monotonic() < son:	iş erken biter	geç örnek veya tavan riski
 tests/qemu/oturum104.py	166	b	oturum süresi · sleep(min(10, max(0, son-monotonic())))	aralık korunur	örnekler seyrekleşir
-tests/qemu/oturum104.py	166	c	kos · sleep(min(10, max(0, son-monotonic())))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/oturum111.py	97	c	oturum · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/oturum111.py	98	c	oturum · while monotonic()-bas < sure:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/oturum111.py	100	c	oturum · print(round(monotonic()-bas, 1), len(http.istek), son, flush=True)	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/oturum104.py	166	c	İşlem süresi veya askı gözcüsü · kos · sleep(min(10, max(0, son-monotonic())))	iş erken biter	geç örnek veya tavan riski
+tests/qemu/oturum111.py	97	c	Örnekleme ve dayanım · oturum · bas = monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/qemu/oturum111.py	98	c	Örnekleme ve dayanım · oturum · while monotonic()-bas < sure:	daha çok iş sığar	daha az örnek sığar
+tests/qemu/oturum111.py	100	c	Örnekleme ve dayanım · oturum · print(round(monotonic()-bas, 1), len(http.istek), son, flush=True)	daha çok iş sığar	daha az örnek sığar
 tests/qemu/oturum111.py	102	b	örnekleme veya G/Ç yoklama aralığı · sleep(min(aralik, max(0, sure-(monotonic()-bas))))	aralık korunur	örnekler seyrekleşir
-tests/qemu/oturum111.py	102	c	oturum · sleep(min(aralik, max(0, sure-(monotonic()-bas))))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/oturum111.py	104	c	oturum · print('Bitiş', round(monotonic()-bas, 1), ilk, son, flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/oturum139.py	18	c	izle · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/oturum139.py	19	c	izle · gecen = monotonic()-bas	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/oturum111.py	102	c	Örnekleme ve dayanım · oturum · sleep(min(aralik, max(0, sure-(monotonic()-bas))))	daha çok iş sığar	daha az örnek sığar
+tests/qemu/oturum111.py	104	c	Örnekleme ve dayanım · oturum · print('Bitiş', round(monotonic()-bas, 1), ilk, son, flush=True)	daha çok iş sığar	daha az örnek sığar
+tests/qemu/oturum139.py	18	c	Örnekleme ve dayanım · izle · bas = monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/qemu/oturum139.py	19	c	Örnekleme ve dayanım · izle · gecen = monotonic()-bas	daha çok iş sığar	daha az örnek sığar
 tests/qemu/oturum139.py	23	b	örnekleme veya G/Ç yoklama aralığı · sleep(max(0, bas+sure*(i+1)/99-monotonic()))	aralık korunur	örnekler seyrekleşir
-tests/qemu/oturum139.py	23	c	izle · sleep(max(0, bas+sure*(i+1)/99-monotonic()))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/parca117.py	83	c	sure_olc · bas = monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/parca117.py	85	c	sure_olc · ms = (monotonic_ns()-bas)/1e6	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/pc21_matris.py	26	c	hucre · bas=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/pc21_matris.py	73	c	hucre · print(f'PC21 {i} {m} {ram} cpu={cpu} GOP={coz} COM1={int(seri)} i8042={int(ps2)} harita={len(harita)} ELF={alan[14]:x}-{alan[15]:x} {time.monotonic()-bas:.2f}s',flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/program15_kahin.py	89	c	oku · t = datetime.combine(RTC.date(),datetime.strptime(metin,'%H:%M:%S').time())	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/program15_kahin.py	103	c	saat · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/program15_kahin.py	107	c	saat · print('RTC ilerledi', ilk[1].time(), son[1].time(), 'QOM', ilk[2].time(), son[2].time(),	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/program15_kahin.py	108	c	saat · 'host_sn', round(time.monotonic()-bas, 3), flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/pxe107.py	56	c	konuk · t = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/pxe107.py	59	c	konuk · print('KEMGU.RD', rd.stat().st_size, 'bayt, kabuk', round(monotonic()-t, 3), 'sn')	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ramfb102.py	41	c	kos · baslangic = monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ramfb102.py	67	c	kos · print('ARM masaüstü açılış ms', (monotonic_ns()-baslangic)/1e6)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ramfb102.py	233	c	kos · baslangic = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/ramfb102.py	239	c	kos · while i < 100 or monotonic()-baslangic < sure:	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/oturum139.py	23	c	Örnekleme ve dayanım · izle · sleep(max(0, bas+sure*(i+1)/99-monotonic()))	daha çok iş sığar	daha az örnek sığar
+tests/qemu/parca117.py	83	c	İşlem süresi veya askı gözcüsü · sure_olc · bas = monotonic_ns()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/parca117.py	85	c	Süre kaydı · sure_olc · ms = (monotonic_ns()-bas)/1e6	düşük değer	yüksek değer
+tests/qemu/pc21_matris.py	26	c	İşlem süresi veya askı gözcüsü · hucre · bas=time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/pc21_matris.py	73	c	Süre kaydı · hucre · print(f'PC21 {i} {m} {ram} cpu={cpu} GOP={coz} COM1={int(seri)} i8042={int(ps2)} harita={len(harita)} ELF={alan[14]:x}-{alan[15]:x} {time.monotonic()-bas:.2f}s',flush=True)	düşük değer	yüksek değer
+tests/qemu/program15_kahin.py	89	c	İşlem süresi veya askı gözcüsü · oku · t = datetime.combine(RTC.date(),datetime.strptime(metin,'%H:%M:%S').time())	iş erken biter	geç örnek veya tavan riski
+tests/qemu/program15_kahin.py	103	c	İşlem süresi veya askı gözcüsü · saat · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/program15_kahin.py	107	c	Süre kaydı · saat · print('RTC ilerledi', ilk[1].time(), son[1].time(), 'QOM', ilk[2].time(), son[2].time(),	düşük değer	yüksek değer
+tests/qemu/program15_kahin.py	108	c	Süre kaydı · saat · 'host_sn', round(time.monotonic()-bas, 3), flush=True)	düşük değer	yüksek değer
+tests/qemu/ps2_irq_kahin.py	23	b	OLMAMALI · girdisiz IRQ kabuğunda değişim	pencere boyunca sessiz kalmalı	geç olay gözlem dışına taşabilir
+tests/qemu/pvh_kos.py	25	b	OLMAMALI · son satırdan sonra konuk kapanması	pencere boyunca canlı	geç kapanma kaçabilir
+tests/qemu/pxe107.py	56	c	İşlem süresi veya askı gözcüsü · konuk · t = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/pxe107.py	59	c	Süre kaydı · konuk · print('KEMGU.RD', rd.stat().st_size, 'bayt, kabuk', round(monotonic()-t, 3), 'sn')	düşük değer	yüksek değer
+tests/qemu/ramfb102.py	41	c	Örnekleme ve dayanım · kos · baslangic = monotonic_ns()	daha çok iş sığar	daha az örnek sığar
+tests/qemu/ramfb102.py	67	c	Örnekleme ve dayanım · kos · print('ARM masaüstü açılış ms', (monotonic_ns()-baslangic)/1e6)	daha çok iş sığar	daha az örnek sığar
+tests/qemu/ramfb102.py	233	c	Örnekleme ve dayanım · kos · baslangic = monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/qemu/ramfb102.py	239	c	Örnekleme ve dayanım · kos · while i < 100 or monotonic()-baslangic < sure:	daha çok iş sığar	daha az örnek sığar
 tests/qemu/ramfb102.py	257	b	örnekleme veya G/Ç yoklama aralığı · sleep(max(0, min(10, sure-(monotonic()-baslangic))))	aralık korunur	örnekler seyrekleşir
-tests/qemu/ramfb102.py	257	c	kos · sleep(max(0, min(10, sure-(monotonic()-baslangic))))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/saat115.py	34	c	ornek · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/saat115.py	40	c	ornek · r.update(gecikme_ms=round((monotonic()-bas)*1000, 2), komut=sum(s.say.oku())-once)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/saat115.py	49	c	oturum · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/ramfb102.py	257	c	Örnekleme ve dayanım · kos · sleep(max(0, min(10, sure-(monotonic()-baslangic))))	daha çok iş sığar	daha az örnek sığar
+tests/qemu/saat115.py	34	c	Örnekleme ve dayanım · ornek · bas = monotonic()	daha çok iş sığar	daha az örnek sığar
+tests/qemu/saat115.py	40	c	Örnekleme ve dayanım · ornek · r.update(gecikme_ms=round((monotonic()-bas)*1000, 2), komut=sum(s.say.oku())-once)	daha çok iş sığar	daha az örnek sığar
+tests/qemu/saat115.py	49	c	Örnekleme ve dayanım · oturum · bas = monotonic()	daha çok iş sığar	daha az örnek sığar
 tests/qemu/saat115.py	51	b	dakika örnekleri · sleep(max(0, bas+i*60-monotonic()))	aralık korunur	örnekler seyrekleşir
-tests/qemu/saat115.py	51	c	oturum · sleep(max(0, bas+i*60-monotonic()))	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/saat115.py	54	c	oturum · r.update(sn=monotonic()-bas, tur=i, kopma=s.kopma, yuk=yuk)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_kahin.py	296	c	kilit · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_kahin.py	310	c	durum · son_toplam, son_ilerleme = durum[0], time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_kahin.py	311	c	durum · elif time.monotonic() - son_ilerleme > 35:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_kahin.py	326	c	kilit · assert adr and time.monotonic() - son_ilerleme <= 35	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_kahin.py	347	c	kilit · f"host süre={time.monotonic()-bas:.3f} sn", flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_kahin.py	466	c	bellek_stresi · son_olay, son_ilerleme = 0, time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_kahin.py	479	c	durum · son_olay, son_ilerleme = olay, time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_kahin.py	480	c	durum · assert time.monotonic() - son_ilerleme <= 35, ("SMP bellek durdu", olay, durumlar)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_kahin.py	487	c	bellek_stresi · print(f"SMP bellek iz süresi={time.monotonic()-bas:.2f} sn olay={son_olay}", flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_paralel_kahin.py	41	c	olc · ilk = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_paralel_kahin.py	49	c	olc · sure = monotonic() - ilk	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_saglamlik_kahin.py	116	c	al · son = monotonic() + 6	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_saglamlik_kahin.py	117	c	al · while monotonic() < son:	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_saglamlik_kahin.py	118	c	al · a = cerceve_oku(es.al(max(0.001, son - monotonic())))	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/saat115.py	51	c	Örnekleme ve dayanım · oturum · sleep(max(0, bas+i*60-monotonic()))	daha çok iş sığar	daha az örnek sığar
+tests/qemu/saat115.py	54	c	Örnekleme ve dayanım · oturum · r.update(sn=monotonic()-bas, tur=i, kopma=s.kopma, yuk=yuk)	daha çok iş sığar	daha az örnek sığar
+tests/qemu/smp_kahin.py	296	c	İşlem süresi veya askı gözcüsü · kilit · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/smp_kahin.py	310	c	İşlem süresi veya askı gözcüsü · durum · son_toplam, son_ilerleme = durum[0], time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/smp_kahin.py	311	c	İşlem süresi veya askı gözcüsü · durum · elif time.monotonic() - son_ilerleme > 35:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/smp_kahin.py	326	c	İşlem süresi veya askı gözcüsü · kilit · assert adr and time.monotonic() - son_ilerleme <= 35	iş erken biter	geç örnek veya tavan riski
+tests/qemu/smp_kahin.py	347	c	İşlem süresi veya askı gözcüsü · kilit · f"host süre={time.monotonic()-bas:.3f} sn", flush=True)	iş erken biter	geç örnek veya tavan riski
+tests/qemu/smp_kahin.py	466	c	İşlem süresi veya askı gözcüsü · bellek_stresi · son_olay, son_ilerleme = 0, time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/smp_kahin.py	479	c	İşlem süresi veya askı gözcüsü · durum · son_olay, son_ilerleme = olay, time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/smp_kahin.py	480	c	İşlem süresi veya askı gözcüsü · durum · assert time.monotonic() - son_ilerleme <= 35, ("SMP bellek durdu", olay, durumlar)	iş erken biter	geç örnek veya tavan riski
+tests/qemu/smp_kahin.py	487	c	Süre kaydı · bellek_stresi · print(f"SMP bellek iz süresi={time.monotonic()-bas:.2f} sn olay={son_olay}", flush=True)	düşük değer	yüksek değer
+tests/qemu/smp_paralel_kahin.py	41	c	Rapor, konuk sayacıyla birlikte · olc · ilk = monotonic()	duvar süresi azalır	sayaç ve konak ayrılır
+tests/qemu/smp_paralel_kahin.py	49	c	Rapor, konuk sayacıyla birlikte · olc · sure = monotonic() - ilk	duvar süresi azalır	sayaç ve konak ayrılır
+tests/qemu/smp_saglamlik_kahin.py	116	c	İşlem süresi veya askı gözcüsü · al · son = monotonic() + 6	iş erken biter	geç örnek veya tavan riski
+tests/qemu/smp_saglamlik_kahin.py	117	c	İşlem süresi veya askı gözcüsü · al · while monotonic() < son:	iş erken biter	geç örnek veya tavan riski
+tests/qemu/smp_saglamlik_kahin.py	118	c	İşlem süresi veya askı gözcüsü · al · a = cerceve_oku(es.al(max(0.001, son - monotonic())))	iş erken biter	geç örnek veya tavan riski
 tests/qemu/smp_saglamlik_kahin.py	130	a	sürekli yük, tabanda düzeltildi	canlı kalır	yük sürer, olay gecikebilir
 tests/qemu/smp_surec_kahin.py	185	d	Boru açıldıktan sonra dört canlı CPL3 ve 64 dilim	çocuk önce biter	örnek gecikir
-tests/qemu/smp_surec_kahin.py	190	c	tur · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/smp_surec_kahin.py	219	c	tur · gecen = monotonic() - bas	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/smp_surec_kahin.py	190	c	Rapor, konuk sayacıyla birlikte · tur · bas = monotonic()	duvar süresi azalır	sayaç ve konak ayrılır
+tests/qemu/smp_surec_kahin.py	219	c	Rapor, konuk sayacıyla birlikte · tur · gecen = monotonic() - bas	duvar süresi azalır	sayaç ve konak ayrılır
 tests/qemu/surec103.py	76	a	iki durdurulmuş ASID	erken çıkış	yük sürer, olay gecikebilir
 tests/qemu/surec103.py	104	d	FP işi bitince tablo boş olmalı	hemen görülür	tablo boşalması beklenir
-tests/qemu/surec_kahin.py	299	c	cocuk_kos · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/surec_kahin.py	313	c	cocuk_kos · print(f"Çocuklar son PID={son_pid}, {time.monotonic()-bas:.2f} sn", flush=True)	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/surec_kahin.py	94	b	OLMAMALI · boşta heap veya seri değişimi	pencere boyunca sessiz kalmalı	geç olay gözlem dışına taşabilir
+tests/qemu/surec_kahin.py	299	c	İşlem süresi veya askı gözcüsü · cocuk_kos · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/surec_kahin.py	313	c	Süre kaydı · cocuk_kos · print(f"Çocuklar son PID={son_pid}, {time.monotonic()-bas:.2f} sn", flush=True)	düşük değer	yüksek değer
 tests/qemu/surec_kahin.py	463	a	PID 2 iki dilim	erken çıkış	yük sürer, olay gecikebilir
 tests/qemu/surec_kahin.py	480	a	Doğal çıkış ve toplam korunur	az dilim	çıkış gecikir
-tests/qemu/tur107.py	107	c	tur · t = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/tur107.py	110	c	tur · t1 = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/tur107.py	113	c	tur · t2 = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/tur107.py	117	c	tur · son = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/tus.py	23	c	__init__ · self.bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/tus.py	28	c	an · return round((time.monotonic()-self.bas)*1000)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/uefi_kabuk_kahin.py	16	c	denetle · deadline=time.monotonic()+60	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/uefi_kabuk_kahin.py	20	c	await_output · try:tam_seri('UEFI kabuk',actual,expected,p,deadline-time.monotonic(),seri=serial)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/uefi_kabuk_kahin.py	66	c	denetle · assert time.monotonic()<deadline,'kabuk 60 saniyeyi aştı'	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/usb_aygit_matris.py	37	c	hucre · bas=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/usb_aygit_matris.py	92	c	hucre · print(f'USB_MATRIS {i} {denetleyici} derinlik={derinlik} kok_depo={int(kok_depo)} {a} {b} {time.monotonic()-bas:.2f} sn',flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/usb_cikar_tak.py	47	c	klavye_gecisi · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/usb_cikar_tak.py	52	c	klavye_gecisi · komut_sonu = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/usb_cikar_tak.py	63	c	klavye_gecisi · port_sonu = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/usb_cikar_tak.py	79	c	klavye_gecisi · konuk_sonu = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/usb_cikar_tak.py	89	c	klavye_gecisi · print(f'G56 tak={int(tak)} donanim={monotonic()-konuk_sonu:.4f} sonra={durum()}', flush=True)	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/usb_harness.py	12	c	modül · START=time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/usb_harness.py	16	c	kalan · n=DEADLINE-time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/usb_harness.py	117	c	main · print(f'=== qtest {MODE}: codegen GEÇTİ ({time.monotonic()-START:.2f} sn) ===')	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/uygulama132.py	157	c	kos · bas = monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/uygulama132.py	163	c	kos · sure = monotonic()-bas	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/uyku115.py	32	c	ornek · return [monotonic_ns(), *(int(cpular[i].read_text(encoding='ascii').split()[0])	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/tur107.py	107	c	İşlem süresi veya askı gözcüsü · tur · t = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/tur107.py	110	c	İşlem süresi veya askı gözcüsü · tur · t1 = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/tur107.py	113	c	İşlem süresi veya askı gözcüsü · tur · t2 = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/tur107.py	117	c	İşlem süresi veya askı gözcüsü · tur · son = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/tus.py	23	c	İşlem süresi veya askı gözcüsü · __init__ · self.bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/tus.py	28	c	Süre kaydı · an · return round((time.monotonic()-self.bas)*1000)	düşük değer	yüksek değer
+tests/qemu/uefi_kabuk_kahin.py	16	c	İşlem süresi veya askı gözcüsü · denetle · deadline=time.monotonic()+60	iş erken biter	geç örnek veya tavan riski
+tests/qemu/uefi_kabuk_kahin.py	20	c	İşlem süresi veya askı gözcüsü · await_output · try:tam_seri('UEFI kabuk',actual,expected,p,deadline-time.monotonic(),seri=serial)	iş erken biter	geç örnek veya tavan riski
+tests/qemu/uefi_kabuk_kahin.py	30	b	OLMAMALI · UEFI istemi sonrası seri değişimi	pencere boyunca sessiz kalmalı	geç olay gözlem dışına taşabilir
+tests/qemu/uefi_kabuk_kahin.py	66	c	İşlem süresi veya askı gözcüsü · denetle · assert time.monotonic()<deadline,'kabuk 60 saniyeyi aştı'	iş erken biter	geç örnek veya tavan riski
+tests/qemu/usb_aygit_matris.py	37	c	İşlem süresi veya askı gözcüsü · hucre · bas=time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/usb_aygit_matris.py	92	c	Süre kaydı · hucre · print(f'USB_MATRIS {i} {denetleyici} derinlik={derinlik} kok_depo={int(kok_depo)} {a} {b} {time.monotonic()-bas:.2f} sn',flush=True)	düşük değer	yüksek değer
+tests/qemu/usb_cikar_tak.py	47	c	İşlem süresi veya askı gözcüsü · klavye_gecisi · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/usb_cikar_tak.py	52	c	İşlem süresi veya askı gözcüsü · klavye_gecisi · komut_sonu = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/usb_cikar_tak.py	63	c	İşlem süresi veya askı gözcüsü · klavye_gecisi · port_sonu = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/usb_cikar_tak.py	79	c	İşlem süresi veya askı gözcüsü · klavye_gecisi · konuk_sonu = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/usb_cikar_tak.py	89	c	Süre kaydı · klavye_gecisi · print(f'G56 tak={int(tak)} donanim={monotonic()-konuk_sonu:.4f} sonra={durum()}', flush=True)	düşük değer	yüksek değer
+tests/qemu/usb_harness.py	12	c	İşlem süresi veya askı gözcüsü · modül · START=time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/usb_harness.py	16	c	İşlem süresi veya askı gözcüsü · kalan · n=DEADLINE-time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/usb_harness.py	117	c	Süre kaydı · main · print(f'=== qtest {MODE}: codegen GEÇTİ ({time.monotonic()-START:.2f} sn) ===')	düşük değer	yüksek değer
+tests/qemu/uygulama132.py	157	c	İşlem süresi veya askı gözcüsü · kos · bas = monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/uygulama132.py	163	c	İşlem süresi veya askı gözcüsü · kos · sure = monotonic()-bas	iş erken biter	geç örnek veya tavan riski
+tests/qemu/uyku115.py	32	c	Süre kaydı · ornek · return [monotonic_ns(), *(int(cpular[i].read_text(encoding='ascii').split()[0])	düşük değer	yüksek değer
 tests/qemu/v1_kahin.py	50	a	PID 7 ps	erken çıkış	yük sürer, olay gecikebilir
-tests/qemu/yanki109.py	36	c	olc · t = monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/yanki109.py	39	c	olc · sureler.append((monotonic_ns()-t)/1e6)	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/yanki109.py	36	c	İşlem süresi veya askı gözcüsü · olc · t = monotonic_ns()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/yanki109.py	39	c	İşlem süresi veya askı gözcüsü · olc · sureler.append((monotonic_ns()-t)/1e6)	iş erken biter	geç örnek veya tavan riski
 tests/qemu/yas115.py	23	b	konak belleği yoklaması · time.sleep(5)	aralık korunur	örnekler seyrekleşir
-tests/qemu/yas115.py	87	c	olc · bas = time.monotonic_ns()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/yas115.py	90	c	olc · ms = (time.monotonic_ns()-bas)/1e6	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/yedi_gorev.py	108	c	main · bas = time.monotonic()	daha az duvar süresi	geç örnek veya tavan riski
-tests/qemu/yedi_gorev.py	111	c	main · print(f"İlk oturum 7/7, {time.monotonic()-bas:.1f} sn")	daha az duvar süresi	geç örnek veya tavan riski
+tests/qemu/yas115.py	87	c	Örnekleme ve dayanım · olc · bas = time.monotonic_ns()	daha çok iş sığar	daha az örnek sığar
+tests/qemu/yas115.py	90	c	Örnekleme ve dayanım · olc · ms = (time.monotonic_ns()-bas)/1e6	daha çok iş sığar	daha az örnek sığar
+tests/qemu/yedi_gorev.py	108	c	İşlem süresi veya askı gözcüsü · main · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
+tests/qemu/yedi_gorev.py	111	c	Süre kaydı · main · print(f"İlk oturum 7/7, {time.monotonic()-bas:.1f} sn")	düşük değer	yüksek değer
