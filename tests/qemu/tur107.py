@@ -6,7 +6,7 @@ from bekle import bekle
 from dalga33_pencere_kahin import dugme
 from gop_konsol_kahin import gop_bilgisi
 from psf_kahin import glif_ciz, font_yukle
-from masa100 import ODAK
+from gorunum139 import ODAK, ON, BEYAZ, SECIM
 
 
 def ikili(c, adres):
@@ -68,20 +68,21 @@ def tus_vur(c, ad, *degistiriciler):
 def tikla(c, x, y):
     git(c, x, y)
     kenarlar(c, 'ps2_irq_fare', [(dugme, (c, True)), (dugme, (c, False))])
-    git(c, 1180, 640)
+    # 90 piksel/rapor ile 2×(13+2+12+2) hareket ve dört düğme olayı.
+    git(c, 1125, 640)
 
 
 @lru_cache(maxsize=3)
-def baslik(metin):
+def baslik(metin, arka, on):
     font = font_yukle()
     gen = len(metin)*8
-    dizi = [ODAK]*(gen*16)
+    dizi = [arka]*(gen*16)
     for i, harf in enumerate(metin):
-        glif_ciz(dizi, gen, 16, font, i*8, 0, ord(harf), 0xe6eef5, ODAK)
+        glif_ciz(dizi, gen, 16, font, i*8, 0, ord(harf), on, arka)
     return b''.join(p.to_bytes(3, 'little') for p in dizi)
 
 
-def gop_hucre(c, x, y, metin):
+def gop_hucre(c, x, y, metin, arka=ODAK, on=ON):
     # Kip bu deneyde sabit. GOP'un yalnız ilgili 16 satırını QMP'den
     # oku. BGRX'in kullanılmayan dördüncü baytı görüntüye dahil değil.
     if not hasattr(c, 'gop107'):
@@ -89,7 +90,7 @@ def gop_hucre(c, x, y, metin):
         assert (gen, yuk, adim, bicim) == (1280, 800, 5120, 1) and boy >= adim*yuk
         c.gop107 = fb, adim
     fb, adim = c.gop107
-    hedef = baslik(metin)
+    hedef = baslik(metin, arka, on)
     satir = len(metin)*8*4
 
     def oku():
@@ -105,13 +106,13 @@ def gop_hucre(c, x, y, metin):
 def tur(c):
     t = monotonic()
     tikla(c, 40, 787)
-    gop_hucre(c, 8, 576, ' Terminal')
+    gop_hucre(c, 20, 455, 'Terminal', SECIM, BEYAZ)
     t1 = monotonic()
-    tikla(c, 45, 582)
-    gop_hucre(c, 88, 76, 'Terminal 2')
+    tikla(c, 45, 463)
+    gop_hucre(c, 120, 104, 'Terminal 2')
     t2 = monotonic()
     # Her basma ve bırakmanın tüketimini bekle.
     tus_vur(c, 'f4', 'alt')
-    gop_hucre(c, 72, 68, 'Terminal 1')
+    gop_hucre(c, 104, 72, 'Terminal 1')
     son = monotonic()
     return [1000*x for x in (son-t, t1-t, t2-t1, son-t2)]

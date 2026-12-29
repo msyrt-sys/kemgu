@@ -107,6 +107,7 @@ def komut(kod, ad, w):
 def arm(kod, w):
     from arm_kabuk_parite import ArmKabuk, ISTEM
     from arm_ramfb_kahin import Qmp, qmp_baglan
+    from gorunum139 import baslik
     from oturum104 import Tablet, ODAK, hucre
     from ilk_arm97 import kos as ilk_oturum
     from qemu_arm import qemu_ac
@@ -125,7 +126,7 @@ def arm(kod, w):
             raise ValueError("ARM64 masaüstünden çıkış tuşu farklı")
         with qmp_baglan(soket, p) as sock, sock.makefile("wb", buffering=0) as fw, sock.makefile("rb") as fr:
             masa = Tablet(w, c, Qmp(fw, fr), Path("build/kem_os.img"))
-            hucre(masa, 72, 68, "Terminal 1", arka=ODAK, sure=60)
+            hucre(masa, *baslik(), "Terminal 1", arka=ODAK, sure=60)
             masa.hazir()
             masa.vurus("esc")
             if c.bekle(ISTEM) != ac.encode()+b"\n"+ISTEM or masa.bos() != 3584:

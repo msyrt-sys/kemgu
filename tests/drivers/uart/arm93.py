@@ -1,4 +1,5 @@
 """H6. Tek RAMFB oturumunda altı uygulama ve araçlar kapandıktan sonra canlı bellek."""
+import gorunum139
 import argparse
 from functools import partial
 from hashlib import sha256
@@ -86,7 +87,7 @@ def tur(c, kare, hucre, bas, baslik, ara, kapat):
     kapat()
     bas('f1')
     baslik(104, 68, 'Ayarlar')
-    hucre(104, 92, 'Yazı 1', arka=0x285482)
+    hucre(104, 92, 'Yazı 1', arka=gorunum139.PANEL)
     kapat()
     bas('f4')
     baslik(104, 68, 'Görev yöneticisi')

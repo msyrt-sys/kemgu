@@ -1,5 +1,6 @@
 """Masaüstü güç menüsünden FADT veya CF9 ile yeniden başlatmayı ölç."""
 
+import gorunum139
 import argparse
 from pathlib import Path
 
@@ -23,7 +24,7 @@ def deney(w, elf, ornek, reset):
         baslat(c)
         tikla(c, 1180, 788)
         tus_vur(c, "down")
-        _, ekran = uygulama_hucre(c, 1120, 752, " Yeniden başlat   ", arka=0x326fb2)
+        _, ekran = uygulama_hucre(c, 1120, 752, " Yeniden başlat   ", arka=gorunum139.PNC_ODAK)
         ornek.write_bytes(ekran.read_bytes())
         once = ser.stat().st_size
         ilk = len(q.olaylar)

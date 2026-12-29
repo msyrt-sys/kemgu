@@ -1,6 +1,7 @@
 """Dört vCPU'da yeni terminal, betik, indirme, kapanış ve boşta sayaçları."""
 import argparse
 import os
+import gorunum139 as gor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
@@ -17,16 +18,16 @@ def islemler(c, elf, http, *, hazirla=True):
     arm = isinstance(c, Tablet)
     sim = semboller(elf)
     assert len(c.q.call('query-cpus-fast')) == 4
-    hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+    hucre(c, *gor.baslik(), 'Terminal 1', arka=ODAK)
     if hazirla:
         klavye(c)
         # Altı uygulamadan sonra menü görev yöneticisinde kalır.
         c.vurus('f1', 'alt')
         for _ in range(6):
             c.vurus('up')
-        hucre(c, 8, 576, ' Terminal', arka=ODAK)
+        hucre(c, 20, 455, 'Terminal', arka=gor.SECIM, on=gor.BEYAZ)
         c.vurus('esc')
-        hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+        hucre(c, *gor.baslik(), 'Terminal 1', arka=ODAK)
 
     def yaz(komut):
         if not arm:
@@ -59,21 +60,21 @@ def islemler(c, elf, http, *, hazirla=True):
     def tur():
         dokun = Tablet.tikla if arm else tikla
         dokun(c, 40, 787)
-        hucre(c, 8, 576, ' Terminal', arka=ODAK)
-        dokun(c, 45, 582)
-        hucre(c, 88, 76, 'Terminal 2', arka=ODAK)
+        hucre(c, 20, 455, 'Terminal', arka=gor.SECIM, on=gor.BEYAZ)
+        dokun(c, 45, 463)
+        hucre(c, *gor.baslik(2), 'Terminal 2', arka=ODAK)
         yaz('calistir /ev/bin/a.ks')
-        hucre(c, 88, 100, 'oturum105', satirlar=8)
-        hucre(c, 88, 100, 'Çıkış 0', satirlar=8)
+        hucre(c, 120, 160, 'oturum105', satirlar=8)
+        hucre(c, 120, 160, 'Çıkış 0', satirlar=8)
         once = len(http.istek)
         yaz(f'calistir /ev/bin/indir.elf http://{IP}/a.txt /ev/indi.txt')
-        hucre(c, 88, 100, f'indir tamam {len(VERI)}', satirlar=12, sure=30)
+        hucre(c, 120, 160, f'indir tamam {len(VERI)}', satirlar=12, sure=30)
         assert len(http.istek) == once+1 and http.istek[-1].startswith(b'GET /a.txt ')
         if arm:
             c.vurus('f4', 'alt')
         else:
             tus_vur(c, 'f4', 'alt')
-        hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+        hucre(c, *gor.baslik(), 'Terminal 1', arka=ODAK)
         return olc()
 
     return tur, olc

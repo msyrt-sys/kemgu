@@ -1,5 +1,6 @@
 """Kurulu ARM EFI konuğunda RAMFB ve FAT ilk açılış kâhini."""
 
+import gorunum139
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -31,7 +32,7 @@ def girdi(q, hucre, metin, *, gizli=False):
         ad, shift = {'+': ('4', True), '-': ('equal', False)}.get(harf, keys(harf))
         tus(q, ad, *(['shift'] if shift else []))
         gorunen = '*' * i if gizli else metin[:i]
-        hucre(32, 128, '> ' + gorunen, on=0xffffff, arka=0x102040)
+        hucre(32, 128, '> ' + gorunen, on=gorunum139.BEYAZ, arka=0x102040)
 
 
 def kos(w, derleyici, kaynak, ekran, erisim_ekran=None):
@@ -49,28 +50,28 @@ def kos(w, derleyici, kaynak, ekran, erisim_ekran=None):
     sec = dict(disk=disk, ek=KLAVYE, firmware=FIRMWARE)
     with kabuk_ac(w / 'iptal', elf, True, isaret=ACILIS, **sec) as (c, q, _):
         _, hucre = piksel_kahini(c.seri.parent, c, q)
-        hucre(32, 32, 'İlk açılış', on=0xffffff, arka=0x326fb2)
-        hucre(32, 64, 'Dil', on=0xffffff)
+        hucre(32, 32, 'İlk açılış', on=gorunum139.BEYAZ, arka=gorunum139.PNC_ODAK)
+        hucre(32, 64, 'Dil', on=gorunum139.BEYAZ)
         tus(q, 'ret')
-        hucre(32, 64, 'Klavye düzeni', on=0xffffff)
+        hucre(32, 64, 'Klavye düzeni', on=gorunum139.BEYAZ)
         girdi(q, hucre, 'us')
         tus(q, 'f3')
-        hucre(32, 64, 'Klavye düzeni', on=0xffffff, arka=0)
-        hucre(32, 128, '> us', on=0, arka=0xffffff)
+        hucre(32, 64, 'Klavye düzeni', on=gorunum139.BEYAZ, arka=0)
+        hucre(32, 128, '> us', on=0, arka=gorunum139.BEYAZ)
         tus(q, 'f4')
-        hucre(32, 32, 'İlk açılış', on=0, arka=0xffffff, olcek=2)
-        hucre(32, 128, '> us', on=0, arka=0xffffff, olcek=2)
-        ppm = hucre(32, 224, 'F3 Karşıtlık   F4 Büyük yazı', on=0xffffff, arka=0, olcek=2)
+        hucre(32, 32, 'İlk açılış', on=0, arka=gorunum139.BEYAZ, olcek=2)
+        hucre(32, 128, '> us', on=0, arka=gorunum139.BEYAZ, olcek=2)
+        ppm = hucre(32, 224, 'F3 Karşıtlık   F4 Büyük yazı', on=gorunum139.BEYAZ, arka=0, olcek=2)
         if erisim_ekran:
             from PIL import Image
             with Image.open(ppm) as resim:
                 resim.save(erisim_ekran)
         tus(q, 'f3')
-        hucre(32, 128, '> us', on=0xffffff, arka=0x102040, olcek=2)
+        hucre(32, 128, '> us', on=gorunum139.BEYAZ, arka=0x102040, olcek=2)
         tus(q, 'f4')
-        hucre(32, 128, '> us', on=0xffffff, arka=0x102040)
+        hucre(32, 128, '> us', on=gorunum139.BEYAZ, arka=0x102040)
         tus(q, 'f2')
-        hucre(32, 64, 'Dil', on=0xffffff)
+        hucre(32, 64, 'Dil', on=gorunum139.BEYAZ)
         tus(q, 'esc')
         c.bekle(ISTEM)
     assert Fat(e.read()).get(YOL) == ESKI_AYAR
@@ -78,28 +79,28 @@ def kos(w, derleyici, kaynak, ekran, erisim_ekran=None):
     assert iptal.directory(iptal.root) == once.directory(once.root)
     with kabuk_ac(w / 'kaydet', elf, True, isaret=ACILIS, **sec) as (c, q, _):
         _, hucre = piksel_kahini(c.seri.parent, c, q)
-        hucre(32, 64, 'Dil', on=0xffffff)
+        hucre(32, 64, 'Dil', on=gorunum139.BEYAZ)
         tus(q, 'ret')
-        hucre(32, 64, 'Klavye düzeni', on=0xffffff)
+        hucre(32, 64, 'Klavye düzeni', on=gorunum139.BEYAZ)
         girdi(q, hucre, 'us')
         tus(q, 'ret')
-        hucre(32, 64, 'Saat dilimi', on=0xffffff)
+        hucre(32, 64, 'Saat dilimi', on=gorunum139.BEYAZ)
         girdi(q, hucre, '+02:00')
         tus(q, 'ret')
-        hucre(32, 64, 'İlk kullanıcı', on=0xffffff)
+        hucre(32, 64, 'İlk kullanıcı', on=gorunum139.BEYAZ)
         girdi(q, hucre, 'ada')
         tus(q, 'ret')
-        hucre(32, 64, 'Parola', on=0xffffff)
+        hucre(32, 64, 'Parola', on=gorunum139.BEYAZ)
         girdi(q, hucre, 'kisa', gizli=True)
         tus(q, 'ret')
         hucre(32, 160, 'Parola en az 8 bayt olmalı', on=0xffce73)
         girdi(q, hucre, PAROLA, gizli=True)
         tus(q, 'ret')
-        hucre(32, 64, 'Ağ', on=0xffffff)
+        hucre(32, 64, 'Ağ', on=gorunum139.BEYAZ)
         tus(q, 'ret')
-        hucre(32, 64, 'Güncelleme kaynağı', on=0xffffff)
+        hucre(32, 64, 'Güncelleme kaynağı', on=gorunum139.BEYAZ)
         tus(q, 'ret')
-        ppm = hucre(32, 64, 'Ayarları onaylayın', on=0xffffff)
+        ppm = hucre(32, 64, 'Ayarları onaylayın', on=gorunum139.BEYAZ)
         if ekran:
             from PIL import Image
 

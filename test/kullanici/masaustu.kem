@@ -80,7 +80,8 @@ sabit MASA_SON: tam32 = 384;
 sabit MASA_TAM_GEN: tam32 = 1280;
 sabit MASA_TAM_YUK: tam32 = 800;
 sabit MASA_EN_GEN: tam32 = 2560;
-sabit MASA_SUNUM_SATIR: tam32 = 256;
+// 2560 piksel genişlikte 256 satır ayırmak, 4 MiB belge ve satır dizini için yığını tüketiyor.
+sabit MASA_SUNUM_SATIR: tam32 = 64;
 sabit MASA_OLCEK_SERIT: tam32 = 32;
 küresel değişken masa_oran: tam32=100;
 küresel değişken masa_fiz_gen: tam32=0;
@@ -1609,16 +1610,20 @@ işlev masa_hasar_fark(h: &değişken MasaHasar, m: &PencereMasa) {
     }
     değişken i: tam32=0;
     için p: m.pencereler {
-        eğer i<h.once_adet {
-            değişken o: Pencere=dizi_al(h.once,i);
-            eğer o.kimlik!=p.kimlik veya o.acik!=p.acik veya o.kucuk!=p.kucuk veya o.masa_no!=p.masa_no veya
-                o.x!=p.x veya o.y!=p.y veya o.gen!=p.gen veya o.yuk!=p.yuk veya
-                (m.odak!=h.odak ve (p.kimlik==m.odak veya p.kimlik==h.odak)) {
-                masa_hasar_pencere(h,m,o);
-                masa_hasar_pencere(h,m,p);
-            }
-        } değilse { masa_hasar_pencere(h,m,p); }
-        i=i+1;
+        // Kapalı yuva öne geçince görünür sıra değişmiyor. Gereksiz tam çizim çift tıklamayı geciktiriyor.
+        eğer p.acik {
+            iken i<h.once_adet ve değil dizi_al(h.once,i).acik { i=i+1; }
+            eğer i<h.once_adet {
+                değişken o: Pencere=dizi_al(h.once,i);
+                eğer o.kimlik!=p.kimlik veya o.kucuk!=p.kucuk veya o.masa_no!=p.masa_no veya
+                    o.x!=p.x veya o.y!=p.y veya o.gen!=p.gen veya o.yuk!=p.yuk veya
+                    (m.odak!=h.odak ve (p.kimlik==m.odak veya p.kimlik==h.odak)) {
+                    masa_hasar_pencere(h,m,o);
+                    masa_hasar_pencere(h,m,p);
+                }
+            } değilse { masa_hasar_pencere(h,m,p); }
+            i=i+1;
+        }
     }
     iken i<h.once_adet { masa_hasar_pencere(h,m,dizi_al(h.once,i)); i=i+1; }
 }
@@ -8659,13 +8664,18 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         }
         erisim.kip=kip;
         eğer değil masa_boyut_degistir(&değişken m,&değişken erisim,is) { ver 3; }
-        değişken ana: MasaTerminal=dizi_al(oturumlar,0);
-        ana.iskelet=doğru;
-        dizi_yaz(oturumlar,0,ana);
         değişken ilk: PencereAlan=masa_ilk_alan_hesapla(&m,1);
         değişken pencere: Pencere=dizi_al(m.pencereler,0);
         pencere.x=ilk.x; pencere.y=ilk.y; pencere.gen=ilk.gen; pencere.yuk=ilk.yuk;
         dizi_yaz(m.pencereler,0,pencere);
+        // HAZIR anında istem ipucu eski 32 sütunluk konsolun ortasında kalmasın.
+        değişken ana: MasaTerminal=dizi_al(oturumlar,0);
+        ana.iskelet=doğru; ana.olcek=erisim.olcek;
+        değişken sut: tam32=masa_alt(TERM_GEN_AZAMI,(ilk.gen-2*KENAR)/(HUCRE*ana.olcek));
+        değişken sat: tam32=term_gorunur_satir(pencere,TERM_YUK_AZAMI,&ana);
+        eğer değil vt_boyutla(&değişken ana.vt,&değişken ana.konsol,sut,sat) { ver 3; }
+        ana.gorunur_sutun=sut; ana.gorunur_satir=sat;
+        dizi_yaz(oturumlar,0,ana);
         eğer erisim.kurulu {
             değişken kipler: tam64=sis_masa_gop(0);
             eğer kipler>0 { erisim.kipler=kipler; }
@@ -9839,6 +9849,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         }
                     } değilse eğer t.tur==MENU_DOSYALAR {
                         eğer tiklandi {
+                            // Tüm pencereyi çizmek büyük ekranda ikinci tıklamayı 40 tik sınırının dışına taşıyor.
+                            değişken secim_farki: mantıksal=h.taban!=0 ve t.geri==0 ve t.kutu.tur==0 ve
+                                p.kimlik==m.odak ve sx>=disk_sutun(&t) ve t.dosya.islem==0 ve değil masa_istem(&t);
+                            eğer secim_farki { belge_hucreleri_al(&değişken h,&t.konsol); }
                             değişken yol: metin=dosya_fare(&değişken t,sx,sy,is);
                             eğer değil t.dosya.cop ve sx>=disk_sutun(&t) ve sy>0 ve sy<t.konsol.satirlar-1 ve t.dosya.islem==0 ve
                                 t.dosya.tik==t.dosya.sec ve t.dosya.sec>=0 ve metin_uzunluk(yol)==0 {
@@ -9848,7 +9862,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                                 }
                             }
                             dosya_ciz(&değişken t);
-                            masa_hasar_pencere(&değişken h,&m,p);
+                            eğer secim_farki ve t.dosya.tik>=0 ve t.kutu.tur==0 {
+                                belge_hucre_farki(&değişken h,&m,&t);
+                            } değilse { masa_hasar_pencere(&değişken h,&m,p); }
                             degisti=doğru;
                             eğer metin_uzunluk(yol)>0 { masa_uygulama_ac(&değişken m,oturumlar,masa_belge_tur(yol),t.cwd,yol,is,erisim); }
                         } değilse eğer teker!=0 {

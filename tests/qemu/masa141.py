@@ -1,4 +1,5 @@
 """Kurulu masaüstünde girişten dosya içeriklerine kadar kullanıcı yolları."""
+import gorunum139
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -9,7 +10,7 @@ VERI = b'\0ilk\xffson\n'
 
 
 def dugme(c, x, metin):
-    m.hucre(c, x, 136, metin, on=0xffffff, arka=0x223042)
+    m.hucre(c, x, 136, metin, on=gorunum139.BEYAZ, arka=gorunum139.ARAC)
 
 
 def dosyalar(c):
@@ -26,7 +27,7 @@ def dosyalar(c):
     c.tikla(252, 141)
     m.hucre(c, 120, 608, 'Dosya panoda', arka=m.ALT)
     c.tikla(332, 141)
-    m.hucre(c, 336, 326, 'Hedef zaten var', arka=0x2b1a20, on=0xffe4e6)
+    m.hucre(c, 336, 326, 'Hedef zaten var', arka=gorunum139.HATA, on=gorunum139.HATA_ON)
     c.vurus('esc')
     c.vurus('f4', 'alt')
     m.odak(c, 1)
@@ -40,9 +41,12 @@ def kaydet(c):
     c.vurus('f1', 'alt', 'shift')
     c.vurus('up')
     c.vurus('ret')
-    m.hucre(c, 336, 326, 'Bilgisayar kapatılsın mı? E/H', arka=0x101720, on=0xffffff)
-    m.hucre(c, 336, 362, 'Kayıtsız belgeler silinecek.', arka=0x101720, on=0xffffff)
+    m.hucre(c, 336, 326, 'Bilgisayar kapatılsın mı? E/H', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
+    m.hucre(c, 336, 362, 'Kayıtsız belgeler silinecek.', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
     c.tikla(530, 410)
+    # İptal tıklaması işlensin. Kapanış sorusu varken Ctrl+S yok sayılır.
+    m.hucre(c, 336, 326, ' '*28)
+    c.hazir()
     c.vurus('s', 'ctrl')
     dugme(c, 824, 'Klasör')
     c.vurus('f4')
@@ -69,7 +73,7 @@ def ayarlar(c):
     dugme(c, 128, 'Ağ')
     c.vurus('up')
     c.vurus('down')
-    m.hucre(c, 128, 578, 'Tarih ve saat', on=0xffffff, arka=0x2563eb)
+    m.hucre(c, 128, 578, 'Tarih ve saat', on=gorunum139.BEYAZ, arka=gorunum139.SECIM)
     c.vurus('ret')
     c.input('202502290915')
     m.hucre(c, 120, 608, 'Geçersiz tarih veya saat', arka=m.ALT)
@@ -81,10 +85,10 @@ def ayarlar(c):
     m.odak(c, 1)
     print('Kablolu ağ, geçersiz gün ve artık yıl OK', flush=True)
     c.vurus('l', 'ctrl', 'alt')
-    m.hucre(c, 32, 112, 'TR-Q  Büyük harf kapalı', arka=0x384c65)
-    m.hucre(c, 32, 128, 'Parolanı unuttuysan yöneticine başvur', arka=0x384c65)
+    m.hucre(c, 32, 112, 'TR-Q  Büyük harf kapalı', arka=gorunum139.PASIF)
+    m.hucre(c, 32, 128, 'Parolanı unuttuysan yöneticine başvur', arka=gorunum139.PASIF)
     c.vurus('caps_lock')
-    m.hucre(c, 32, 112, 'TR-Q  Büyük harf açık', arka=0x384c65)
+    m.hucre(c, 32, 112, 'TR-Q  Büyük harf açık', arka=gorunum139.PASIF)
     c.vurus('caps_lock')
     c.input('deneme43')
     m.odak(c, 1)
@@ -106,9 +110,9 @@ def yetkisiz(w, img, elf):
         m.odak(c, 1)
         m.menu(c, 4, 0, False)
         c.vurus('up')
-        m.hucre(c, 128, 554, 'Güç düğmesi', on=0xffffff, arka=0x2563eb)
+        m.hucre(c, 128, 554, 'Güç düğmesi', on=gorunum139.BEYAZ, arka=gorunum139.SECIM)
         c.vurus('down')
-        m.hucre(c, 128, 164, 'Yazı', on=0xffffff, arka=0x2563eb)
+        m.hucre(c, 128, 164, 'Yazı', on=gorunum139.BEYAZ, arka=gorunum139.SECIM)
         c.vurus('esc')
         s.bekle(m.ISTEM)
         s.komut('sonuc', b'0\n')

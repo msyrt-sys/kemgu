@@ -1,4 +1,5 @@
 """Virtio klavye ile RAMFB masaüstü, gerçek FAT ve ortak piksel kâhinleri."""
+import gorunum139
 from functools import partial
 from pathlib import Path
 import ramfb_eski
@@ -32,14 +33,14 @@ def kos(w, imaj=None, *, dongu=None):
         bas = partial(tus, q)
 
         def baslik(x, y, ad):
-            hucre(x, y, ad, arka=0x326fb2)
+            hucre(x, y, ad, arka=gorunum139.PNC_ODAK)
             yazi_denetle(kare()[2], x, y, ad, ODAK)
 
         def yaz(s, gizli=False):
             for i, harf in enumerate(s, 1):
                 bas(harf)
                 if gizli:
-                    hucre(32, 64, '*'*i+' ', arka=0x326fb2)
+                    hucre(32, 64, '*'*i+' ', arka=gorunum139.PNC_ODAK)
             bas('ret')
 
         def ara(s, ad):
@@ -79,7 +80,7 @@ def kos(w, imaj=None, *, dongu=None):
         hucre(120, 100, 'not')
         bas('b')
         bas('s', 'ctrl')
-        hucre(120, 116, 'Kaydedildi', arka=0x285482)
+        hucre(120, 116, 'Kaydedildi', arka=gorunum139.PANEL)
         kapat()
         baslik(104, 68, 'Dosyalar')
         ara('bozuk', 'bozuk.png')
@@ -99,11 +100,11 @@ def kos(w, imaj=None, *, dongu=None):
         kapat()
         bas('f1')
         baslik(104, 68, 'Ayarlar')
-        hucre(104, 92, 'Yazı 1', arka=0x285482)
+        hucre(104, 92, 'Yazı 1', arka=gorunum139.PANEL)
         bas('ret')
-        hucre(104, 92, 'Yazı 2', arka=0x285482, olcek=2)
+        hucre(104, 92, 'Yazı 2', arka=gorunum139.PANEL, olcek=2)
         bas('ret')
-        hucre(104, 92, 'Yazı 1', arka=0x285482)
+        hucre(104, 92, 'Yazı 1', arka=gorunum139.PANEL)
         kapat()
         bas('f4')
         baslik(104, 68, 'Görev yöneticisi')
@@ -116,7 +117,7 @@ def kos(w, imaj=None, *, dongu=None):
         kilit_kontrol(bas, hucre)
         c.yaz(b'q')
         yaz('yanlis', True)
-        hucre(32, 80, 'Parola yanlış', arka=0x384c65)
+        hucre(32, 80, 'Parola yanlış', arka=gorunum139.PASIF)
         yaz(parola, True)
         baslik(200, 132, 'Terminal')
         hucre(200, 188, 'a')

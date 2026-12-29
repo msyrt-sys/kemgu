@@ -1,5 +1,6 @@
 """ACPI SSDT pil paketi ve pil olmayan q35 görev çubuğu."""
 
+import gorunum139
 import argparse
 from pathlib import Path
 import socket
@@ -47,7 +48,7 @@ def deney(w, elf, var):
               ag_aygitlari=("-nic", "none"), seri_baglanti=True) as (q, p, ser):
         c = SurecConsole(w, q, p, ser)
         uygulama_hucre(c, 72, 92, "> ")
-        uygulama_hucre(c, 1112, 784, "TR-Q", arka=0x223249)
+        uygulama_hucre(c, 1112, 784, "TR-Q", arka=gorunum139.ALT)
 
         def pil_goruntusu():
             gen, yuk, b = screendump(q.f, w / "ornek.ppm", q.response)

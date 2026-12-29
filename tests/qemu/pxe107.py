@@ -9,7 +9,8 @@ from time import monotonic
 
 from bekle import bekle
 from dalga76 import hazirla, gpt, DATA, ESP, oku, ram_paketi, pxe, gop_kipi, oturum
-from yuk.masa107 import oturum as seri_oturum
+from yuk import masa107
+from gorunum139 import pencere
 from yuk.pxe107 import hazirla as sistem
 from yuk.uzun107 import baslat, durdur, komut, istek, kos, karar, yuk
 
@@ -122,5 +123,8 @@ if __name__ == '__main__':
             else:
                 hizmet(s, adres)
                 if a.girdi == 'seri':
-                    seri_oturum(s, 2)
+                    # Seri protokol aynı, bu GOP kipinin iki pencere alanını ver.
+                    from unittest.mock import patch
+                    with patch.multiple(masa107, ILK=pencere(1280, 800), IKI=pencere(1280, 800, 2)):
+                        masa107.oturum(s, 2)
     print('PXE107 OK')

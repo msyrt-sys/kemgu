@@ -1,5 +1,6 @@
 """ARM64 RAMFB ayar, oturum, çöp kutusu ve sayaç kâhini."""
 
+import gorunum139
 import argparse
 from pathlib import Path
 import ramfb_eski
@@ -65,7 +66,7 @@ def piksel_kahini(w, c, q):
     def goruntu():
         return screendump(q.f, ekran, q.response)
 
-    def hucre(x, y, metin, *, on=0xe6eef5, arka=0x17283b, olcek=1, gri=False):
+    def hucre(x, y, metin, *, on=gorunum139.ON, arka=gorunum139.IC, olcek=1, gri=False):
         g = len(metin) * 8
         buf = [arka] * (g * 16)
         for i, harf in enumerate(metin):
@@ -118,7 +119,7 @@ def kos(w, imaj, ornek, profil):
         goruntu, hucre = piksel_kahini(w, c, q)
         c.yaz(b'baslat masaustu ayarlar\n')
         arm_hazir(c)
-        hucre(104, 92, 'Yazı 1', arka=0x285482)
+        hucre(104, 92, 'Yazı 1', arka=gorunum139.PANEL)
         pencere_x, pencere_y = 96, 64
         for kod, gen, yuk in (('1280x800', 1280, 800), ('1920x1080', 1920, 1080),
                               ('640x400', 640, 400), ('1024x768', 1024, 768)):
@@ -127,12 +128,12 @@ def kos(w, imaj, ornek, profil):
             bekle(f'RAMFB {kod}', goruntu, lambda p: p[:2] == (gen, yuk), surec=c.surec)
             pencere_x = min(pencere_x, gen-560)
             pencere_y = min(pencere_y, yuk-24-344)
-            hucre(pencere_x+8, pencere_y+28+7*16, f'RAMFB {kod}', arka=0x285482)
+            hucre(pencere_x+8, pencere_y+28+7*16, f'RAMFB {kod}', arka=gorunum139.PANEL)
 
         gen, yuk, _ = goruntu()
         x, y = pencere_x+8, pencere_y+28
         tikla(q, x+12, y+21, gen, yuk)
-        hucre(x, y+16, 'Karşıt tema', on=0xffffff, arka=0x0648b0)
+        hucre(x, y+16, 'Karşıt tema', on=gorunum139.BEYAZ, arka=0x0648b0)
         tikla(q, x+12, y+21, gen, yuk)
         hucre(x, y+16, 'Açık tema', on=0x101820, arka=0x9dc3e9)
         tikla(q, x+12, y+5, gen, yuk)
@@ -270,7 +271,7 @@ def turkce_kos(w, imaj, ornek):
         _, hucre = piksel_kahini(w, c, q)
         c.yaz(b'baslat masaustu ayarlar\n')
         arm_hazir(c)
-        hucre(104, 92, 'Yazı 2', arka=0x285482, olcek=2)
+        hucre(104, 92, 'Yazı 2', arka=gorunum139.PANEL, olcek=2)
         hucre(104, 188, 'Klavye Türkçe Q', olcek=2)
         terminal(q)
         def harfleri_yaz(gri):
@@ -283,7 +284,7 @@ def turkce_kos(w, imaj, ornek):
         tus(q, 'esc')
         tus(q, 'f1')
         tus(q, 'f9')
-        hucre(104, 92, 'Yazı 2 gri F9', arka=0x285482, olcek=2, gri=True)
+        hucre(104, 92, 'Yazı 2 gri F9', arka=gorunum139.PANEL, olcek=2, gri=True)
         terminal(q)
         harfleri_yaz(True)
         yol = hucre(72, 92, harfler, olcek=2, gri=True)
@@ -292,9 +293,9 @@ def turkce_kos(w, imaj, ornek):
         tus(q, 'esc')
         tus(q, 'f1')
         tus(q, 'f9')
-        hucre(104, 92, 'Yazı 2 ', arka=0x285482, olcek=2)
+        hucre(104, 92, 'Yazı 2 ', arka=gorunum139.PANEL, olcek=2)
         tus(q, 'f9')
-        hucre(104, 92, 'Yazı 2 gri F9', arka=0x285482, olcek=2, gri=True)
+        hucre(104, 92, 'Yazı 2 gri F9', arka=gorunum139.PANEL, olcek=2, gri=True)
         tus(q, 'spc', 'ctrl', 'alt')
         hucre(104, 188, 'Klavye US', olcek=2, gri=True)
         tus(q, 'spc', 'ctrl', 'alt')

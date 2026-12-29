@@ -1,5 +1,6 @@
 """RTC takvimi, hedef USB'nin yeniden takılması ve masaüstü bildirimi."""
 
+import gorunum139
 import argparse
 from datetime import timedelta
 from pathlib import Path
@@ -78,7 +79,7 @@ def kos(w, derleyici, kaynak, kip, ornek):
                                 "file": {"driver": "file", "filename": str(hedef.disk)}})
         q.call("device_add", {"driver": "usb-storage", "id": "yedek-usb", "bus": "x.0", "port": "2", "drive": "yedek-disk"})
         wait_for(p, lambda: SONUC in ser.read_bytes(), seconds=20)
-        _, dump = uygulama_hucre(c, 1032, 744, CIKTI, arka=0x223249)
+        _, dump = uygulama_hucre(c, 1032, 744, CIKTI, arka=gorunum139.ALT)
         if ornek:
             from PIL import Image
 

@@ -1,5 +1,6 @@
 """Super aramasında uygulama, ayar ve belge sonuçlarının piksel kâhini."""
 
+import gorunum139
 import argparse
 from pathlib import Path
 
@@ -27,24 +28,24 @@ def kos(w, derleyici, kaynak, ornek):
         c = acilis_konsolu(w, q, p, ser)
         uygulama_hucre(c, 72, 92, "> ")
         tus_vur(c, "v", "meta_l")
-        uygulama_hucre(c, 32, 32, "Pano geçmişi", arka=0x384c65)
+        uygulama_hucre(c, 32, 32, "Pano geçmişi", arka=gorunum139.PASIF)
         tus_vur(c, "esc")
 
         def ara(sorgu):
             tus_vur(c, "meta_l")
-            uygulama_hucre(c, 88, 100, BASLIK, arka=0x285482)
+            uygulama_hucre(c, 88, 100, BASLIK, arka=gorunum139.PANEL)
             c.input(sorgu)
 
         ara("hicbirsonuc52")
         uygulama_hucre(c, 88, 132, "0 sonuç  hicbirsonuc52")
         ara("hesap")
-        uygulama_hucre(c, 88, 148, "Hesap makinesi", arka=0x285482)
+        uygulama_hucre(c, 88, 148, "Hesap makinesi", arka=gorunum139.PANEL)
         tus_vur(c, "ret")
-        uygulama_hucre(c, 104, 84, "Hesap makinesi", arka=0x326fb2)
+        uygulama_hucre(c, 104, 84, "Hesap makinesi", arka=gorunum139.PNC_ODAK)
         tus_vur(c, "f4", "alt")
 
         ara("klavye")
-        uygulama_hucre(c, 88, 148, "Ayarlar · Klavye", arka=0x285482)
+        uygulama_hucre(c, 88, 148, "Ayarlar · Klavye", arka=gorunum139.PANEL)
         _, ppm = uygulama_hucre(c, 88, 164, "/ev/NOTLAR/klavye-notu.txt")
         if ornek:
             from PIL import Image
@@ -52,12 +53,12 @@ def kos(w, derleyici, kaynak, ornek):
             with Image.open(ppm) as goruntu:
                 goruntu.save(ornek)
         tus_vur(c, "ret")
-        uygulama_hucre(c, 104, 84, "Ayarlar", arka=0x326fb2)
+        uygulama_hucre(c, 104, 84, "Ayarlar", arka=gorunum139.PNC_ODAK)
         tus_vur(c, "f4", "alt")
 
         ara("klavye")
         tus_vur(c, "down")
-        uygulama_hucre(c, 88, 164, "/ev/NOTLAR/klavye-notu.txt", arka=0x285482)
+        uygulama_hucre(c, 88, 164, "/ev/NOTLAR/klavye-notu.txt", arka=gorunum139.PANEL)
         tus_vur(c, "ret")
         uygulama_hucre(c, 112, 108, BELGE[1:])
         q.call("quit")

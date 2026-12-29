@@ -1,5 +1,6 @@
 """Parlaklık, zaman aşımı ve ekranın girişle dönmesini QMP piksellerinden ölç."""
 
+import gorunum139
 import argparse
 from pathlib import Path
 import time
@@ -35,7 +36,7 @@ def deney(w, elf):
 
         def satir(no, metin, yuzde=100, olcek=1):
             return uygulama_hucre(c, 88, 100 + no * 16 * olcek, metin, olcek=olcek,
-                                  on=renk(0xe6eef5, yuzde), arka=renk(0x17283b, yuzde))
+                                  on=renk(gorunum139.ON, yuzde), arka=renk(gorunum139.IC, yuzde))
 
         satir(11, "Parlaklık %100 F5")
         satir(12, "Boşta ekran (sn): 300 F6")

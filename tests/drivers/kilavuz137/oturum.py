@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from baglam import baglam
+from gorunum139 import ODAK, ALT, BEYAZ, SECIM, DIZIN, ON, IPUCU, PASIF, baslik
 from bekle import bekle
 from boru_kahin import BoruConsole
 from dalga12_kahin import boot
@@ -44,26 +45,25 @@ def ilk_gun(w, metin):
               nvme_takili=False, ag_aygitlari=('-nic', 'none')) as (q, p, s):
         c = BoruConsole(w, q, p, s)
         # PSF glifleri ve pencere renkleri, doğrudan ekran görüntüsündeki baytlarla.
-        odak, alt = 0x2a6099, 0x223249
-        uygulama_hucre(c, 104, 72, ac[0], arka=odak)
+        uygulama_hucre(c, *baslik(), ac[0], arka=ODAK)
         tus_vur(c, 'f1', 'alt')
         for _ in range(2):
             tus_vur(c, 'down')
-        uygulama_hucre(c, 20, 611, menu[2], on=0xffffff, arka=0x2563eb)
+        uygulama_hucre(c, 20, 611, menu[2], on=BEYAZ, arka=SECIM)
         tus_vur(c, 'ret')
-        uygulama_hucre(c, 120, 104, menu[2], arka=odak)
+        uygulama_hucre(c, *baslik(2), menu[2], arka=ODAK)
         c.input(yaz[0])
         uygulama_hucre(c, 176, 160, yaz[0])
         tus_vur(c, 's', 'ctrl')
-        uygulama_hucre(c, 120, 136, kayit[1], arka=alt)
+        uygulama_hucre(c, 120, 136, kayit[1], arka=ALT)
         c.input(kayit[2])
-        uygulama_hucre(c, 120, 608, kayit[4], arka=alt)
+        uygulama_hucre(c, 120, 608, kayit[4], arka=ALT)
         tus_vur(c, 'f4', 'alt')
-        uygulama_hucre(c, 104, 72, kapat[1], arka=odak)
+        uygulama_hucre(c, *baslik(), kapat[1], arka=ODAK)
         tus_vur(c, 'esc')
         c.expected = bekle('Masaüstü çıkışı', c.output, lambda b: re.search(
             rb'\[MASAUSTU\.ELF pid=\d+ cikis=0\]\nKABUK_HAZIR\n\Z', b), surec=p, sure=20)
-        uygulama_hucre(c, 8, 8, cik[1], on=0xffffff, arka=0x102040, satirlar=40)
+        uygulama_hucre(c, 8, 8, cik[1], on=BEYAZ, arka=0x102040, satirlar=40)
         if c.expected.count(b'MASAUSTU HAZIR ') != 1 or s.read_bytes().count(b'KEMGU EFI GIRIS') != 1:
             raise ValueError('Tek USB açılışı bekleniyordu')
         # Kayıt iletisine ek olarak disk içeriğini bağımsız oku. shutdown kapat ve Enter gönderir.

@@ -34,7 +34,7 @@ def dene(w, cekirdek, masaustu, sure, klavye, smp, tik_kipi, *, kesme=False):
     with boot(w, usb[0], nvme, sata, klavye=klavye, smp=smp, fare="usb" if klavye=="usb" else "ps2",
               gop_coz=(1280, 800), qemu_ek=ek, ag_aygitlari=("-nic", "none")) as (q, p, seri):
         c = acilis_konsolu(w, q, p, seri)
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, 104, 128, "> ")
         cpular = sorted(q.call("query-cpus-fast"), key=lambda cpu: cpu["cpu-index"])
         assert [cpu["cpu-index"] for cpu in cpular] == list(range(smp))
         tidler = [cpu["thread-id"] for cpu in cpular]
@@ -78,13 +78,14 @@ def dene(w, cekirdek, masaustu, sure, klavye, smp, tik_kipi, *, kesme=False):
         son = [cpu_saniye(p.pid), *(cpu_saniye(p.pid, tid) for tid in tidler)]
         gecen = monotonic() - bas
         yuzde = [round(100 * (b-a) / gecen, 3) for a, b in zip(ilk, son, strict=True)]
-        satir = "> "
+        from piksel139 import istem
+        satir = ""
         ms = []
         for harf in "kemgu":
             bas = monotonic()
             c.tus_gonder(harf, True)
             satir += harf
-            uygulama_hucre(c, 72, 92, satir)
+            istem(c, satir)
             ms.append(round((monotonic()-bas)*1000, 3))
             c.tus_gonder(harf, False)
         if klavye=="ps2":

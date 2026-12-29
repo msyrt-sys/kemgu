@@ -1,4 +1,5 @@
 """FAT'tan başlayan EL0 masaüstünü QMP, PSF ve gerçek virtio girişiyle sına."""
+import gorunum139
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import sys
@@ -100,9 +101,9 @@ def kos(w, imaj, elf, secim):
             c.tikla(152, 229)
             hucre(c, 160, 224, '>', sure=20)
             c.vurus('delete')
-            hucre(c, 336, 326, 'PID 2 sonlandırılsın mı?', on=0xffffff, arka=0x101720, sure=20)
+            hucre(c, 336, 326, 'PID 2 sonlandırılsın mı?', on=gorunum139.BEYAZ, arka=gorunum139.BOLME, sure=20)
             c.vurus('ret')
-            hucre(c, 120, 608, 'Sonlandırma istendi', arka=0x223249, sure=20)
+            hucre(c, 120, 608, 'Sonlandırma istendi', arka=gorunum139.ALT, sure=20)
             hucre(c, 272, 224, '       ', sure=20)
             c.vurus('f4', 'alt')
             hucre(c, 104, 72, 'Terminal 1', arka=ODAK)

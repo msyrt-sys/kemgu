@@ -1,5 +1,6 @@
 """Kurulu x86 konuğunda sihirbaz pikselleri, iptal ve kalıcı kayıtlar."""
 
+import gorunum139
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -20,12 +21,12 @@ KAYNAK = 'http://127.0.0.1/paket'
 PROFIL = '10.61.0.42/24 10.61.0.2 10.61.0.3'
 
 
-def metin(c, satir, yazi, *, on=0xffffff, arka=0x17283b, olcek=1):
+def metin(c, satir, yazi, *, on=gorunum139.BEYAZ, arka=gorunum139.IC, olcek=1):
     return uygulama_hucre(c, 32, satir * 16, yazi, on=on, arka=arka, olcek=olcek)[1]
 
 
 def sihirbazi_gec(c):
-    metin(c, 2, 'İlk açılış', arka=0x326fb2)
+    metin(c, 2, 'İlk açılış', arka=gorunum139.PNC_ODAK)
     c.vurus('esc')
 
 
@@ -71,7 +72,7 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=Fa
     with boot(w, esp, nvme, bos, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         assert f'ACILIS_BOLUMU /diskler/{aygit}0p1\n'.encode() in ser.read_bytes()
-        metin(c, 2, 'İlk açılış', arka=0x326fb2)
+        metin(c, 2, 'İlk açılış', arka=gorunum139.PNC_ODAK)
         metin(c, 4, 'Dil')
         c.vurus('ret')
         metin(c, 4, 'Klavye düzeni')
@@ -79,10 +80,10 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=Fa
         metin(c, 8, '> us', arka=0x102040)
         c.vurus('f3')
         metin(c, 4, 'Klavye düzeni', arka=0)
-        metin(c, 8, '> us', on=0, arka=0xffffff)
+        metin(c, 8, '> us', on=0, arka=gorunum139.BEYAZ)
         c.vurus('f4')
-        metin(c, 2, 'İlk açılış', on=0, arka=0xffffff, olcek=2)
-        metin(c, 8, '> us', on=0, arka=0xffffff, olcek=2)
+        metin(c, 2, 'İlk açılış', on=0, arka=gorunum139.BEYAZ, olcek=2)
+        metin(c, 8, '> us', on=0, arka=gorunum139.BEYAZ, olcek=2)
         ppm = metin(c, 14, 'F3 Karşıtlık   F4 Büyük yazı', arka=0, olcek=2)
         if erisim_ekran:
             from PIL import Image
@@ -97,7 +98,7 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=Fa
         c.vurus('f2')
         metin(c, 4, 'Klavye düzeni')
         c.vurus('esc')
-        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', arka=0x384c65)
+        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', arka=gorunum139.PASIF)
         q.call('quit')
         assert p.wait(timeout=10) == 0
     assert once == ayar(esp)
@@ -145,7 +146,7 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=Fa
             with Image.open(ppm) as goruntu:
                 goruntu.save(ekran)
         c.vurus('ret')
-        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', arka=0x384c65)
+        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', arka=gorunum139.PASIF)
         q.call('quit')
         assert p.wait(timeout=10) == 0
     esp_ayar = ayar(esp)
@@ -160,13 +161,13 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=Fa
     assert PAROLA.encode() not in esp_ayar + sistem + db
     with boot(w, esp, nvme, bos, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
-        uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=0xffffff, arka=0x326fb2)
+        uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=gorunum139.BEYAZ, arka=gorunum139.PNC_ODAK)
         for yazi in ('ada', PAROLA):
             for harf in yazi:
                 c.vurus(harf)
             c.vurus('ret')
         wait_for(p, lambda: b'GIRIS ada\n' in c.output())
-        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', arka=0x384c65)
+        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', arka=gorunum139.PASIF)
     assert ayar(esp) == esp_ayar
     print(f'DALGA53 İLK AÇILIŞ OK {derleyici} {aygit} {secenek["klavye"]} {gop}', flush=True)
 

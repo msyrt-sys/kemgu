@@ -1,5 +1,6 @@
 """Dosyalar WAV seçimini, ses göstergesini ve kalıcı ayarı ölç."""
 
+import gorunum139
 import argparse
 from io import BytesIO
 import math
@@ -18,7 +19,7 @@ from dalga44_pcm_qemu import beklenen_pcm, karsilastir, wav
 from bekle import bekle
 from surec_imaj import kurulu_imaj
 
-ARKA = 0x223249
+ARKA = gorunum139.ALT
 SARI = 0xF2B45D
 
 
@@ -37,7 +38,7 @@ def gosterge(c, duzey, sessiz=False, bildirim=True):
         elif sessiz:
             renk = 0xC58483
         elif duzey > i * 20:
-            renk = 0x68CE96
+            renk = gorunum139.BASARI
         beklenen.append((1190 + i * 2, 791, renk))
     beklenen.append((1194, 795, SARI if bildirim and duzey is not None else ARKA))
     piksel_kontrol(c, beklenen)
@@ -75,7 +76,7 @@ def deney(w, elf, ornek):
         tus_vur(c, "f1", "alt")
         tus_vur(c, "down")
         tus_vur(c, "ret")
-        uygulama_hucre(c, 88, 76, "Dosyalar", arka=0x326FB2)
+        uygulama_hucre(c, 88, 76, "Dosyalar", arka=gorunum139.PNC_ODAK)
         y, _ = uygulama_hucre(c, 168, 116, "dalga.wav", satirlar=7)
         tikla(c, 171, y + 7)
         tus_vur(c, "ret")
@@ -83,7 +84,7 @@ def deney(w, elf, ornek):
               lambda s: b"CAL PCM cerceve 24000\n" in s, surec=p)
         tus_vur(c, "print")
         bildirim_goster(c, "Ekran görüntüsü kaydedildi")
-        _, yol = uygulama_hucre(c, 88, 76, "Dosyalar", arka=0x326FB2)
+        _, yol = uygulama_hucre(c, 88, 76, "Dosyalar", arka=gorunum139.PNC_ODAK)
         ornek.write_bytes(yol.read_bytes())
         # Masaüstü programının seri günlüğüne eklenen çalma kaydı kabul edilir.
         tus_vur(c, "esc")

@@ -1,4 +1,5 @@
 """İki kurulu diskte aynı olayları PSF hücreleri ve FAT baytlarıyla doğrula."""
+import gorunum139
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
@@ -54,7 +55,7 @@ def ac_kapat(c, boz):
             menu(c, i, once, fare)
             once = i
             # Odaksız başlık, yeni yuva gerçekten açılmadan hatayı kabul etmemeyi sağlar.
-            hucre(c, 104, 72, 'T', arka=0x384c65)
+            hucre(c, 104, 72, 'T', arka=gorunum139.PASIF)
             try:
                 hucre(c, 120, 104, UYG[i], arka=ODAK, sure=1 if boz else 15)
             except BeklemeAsimi:
@@ -72,11 +73,11 @@ def ac_kapat(c, boz):
 
 
 def sec(c, ad, dizin=False):
-    renk = 0x55ffff if dizin else 0xe6eef5
+    renk = gorunum139.DIZIN if dizin else gorunum139.ON
     y, _ = hucre(c, 280, 176, ad, satirlar=6, on=renk)
     for _ in range(1+(y-176)//16):
         c.vurus('down')
-    hucre(c, 280, y, ad, arka=0x2563eb, on=0xffffff)
+    hucre(c, 280, y, ad, arka=gorunum139.SECIM, on=gorunum139.BEYAZ)
 
 
 def ac(c, ad, dizin=False):
@@ -94,7 +95,7 @@ def dosya(c):
         hucre(c, 120, 608, 'İşlem tamamlandı', arka=ALT)
         sec(c, ad)
     c.vurus('delete')
-    hucre(c, 336, 326, 'Çöpe taşınsın mı? E/H', arka=0x101720, on=0xffffff)
+    hucre(c, 336, 326, 'Çöpe taşınsın mı? E/H', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
     c.vurus('e')
     hucre(c, 120, 608, 'Çöpe taşındı', arka=ALT)
     c.vurus('f7')
@@ -198,7 +199,7 @@ def arm_kaynak(c):
 
 def isler(c, boz, ikinci):
     if ikinci:
-        hucre(c, 360, 188, 'Karşıt  F3', on=0xffffff, arka=0)
+        hucre(c, 360, 188, 'Karşıt  F3', on=gorunum139.BEYAZ, arka=0)
         return
     odak(c, 1)
     if isinstance(c, Tablet):
@@ -222,7 +223,7 @@ def isler(c, boz, ikinci):
     for _ in range(2):
         c.vurus('down')
     c.vurus('delete')
-    hucre(c, 336, 326, 'PID ', arka=0x101720, on=0xffffff)
+    hucre(c, 336, 326, 'PID ', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
     c.vurus('ret')
     hucre(c, 120, 608, 'Sonlandırma istendi', arka=ALT)
     hucre(c, 272, 224, '       ')
@@ -240,7 +241,7 @@ def isler(c, boz, ikinci):
         assert once == sonra, (once, sonra)
     menu(c, 4, 0, False)
     c.vurus('f3')
-    hucre(c, 360, 188, 'Karşıt  F3', on=0xffffff, arka=0)
+    hucre(c, 360, 188, 'Karşıt  F3', on=gorunum139.BEYAZ, arka=0)
 
 
 def kos(w, arm, boz):

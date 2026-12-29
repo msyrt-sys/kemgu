@@ -1,5 +1,6 @@
 """Kimliği doğrulanan hesabın başlangıç betiği ve masaüstü bildirimi."""
 
+import gorunum139
 import argparse
 from pathlib import Path
 
@@ -20,10 +21,10 @@ bildir {ILETI}
 
 
 def gir(c, ad, parola, sonuc):
-    uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=0xffffff, arka=0x326fb2)
+    uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=gorunum139.BEYAZ, arka=gorunum139.PNC_ODAK)
     bas = len(c.output())
     c.input(ad)
-    uygulama_hucre(c, 64, 68, 'Parola (gizli)', on=0xffffff)
+    uygulama_hucre(c, 64, 68, 'Parola (gizli)', on=gorunum139.BEYAZ)
     c.input(parola)
     wait_for(c.p, lambda: sonuc in c.output()[bas:])
 
@@ -47,14 +48,14 @@ def kos(w, derleyici, kaynak, ornek):
 
         gir(c, "ada", "ada52giris", b"GIRIS ada\n")
         assert ISARET + b"\nada 1000 100\n" in c.output(), c.output()[-400:]
-        _, ppm = uygulama_hucre(c, 1032, 744, ILETI, arka=0x223249)
+        _, ppm = uygulama_hucre(c, 1032, 744, ILETI, arka=gorunum139.ALT)
         if ornek:
             from PIL import Image
 
             with Image.open(ppm) as goruntu:
                 goruntu.save(ornek)
         tus_vur(c, "l", "meta_l")
-        uygulama_hucre(c, 32, 32, "Masaüstü kilitli", arka=0x384c65)
+        uygulama_hucre(c, 32, 32, "Masaüstü kilitli", arka=gorunum139.PASIF)
         tus_vur(c, "f2")
         konum = len(c.output())
         gir(c, "bora", "bora52giris", b"GIRIS bora\n")

@@ -2,7 +2,7 @@
 from PIL import Image
 from kosucu.masa120 import ciz, liste
 
-ON, IC, ALT = 0xe6eef5, 0x17283b, 0x223249
+from gorunum139 import ON, IC, ALT, ODAK, ARAC, KAPAT, BEYAZ, SECIM, IPUCU, CIZGI, KISAYOL
 BASLIK = dict(terminal='Terminal 1', dosyalar='Dosyalar', duzenle='Düzenle',
               resim='Görüntüleyici', hata='Görüntüleyici', ayarlar='Ayarlar',
               gorev='Görev yöneticisi')
@@ -46,7 +46,7 @@ def denetle(im, ad, alan, oran, dar=False, zorla=False):
         sablon = Image.frombytes('RGB', (w, 16), veri)
         return parca.tobytes() == sablon.resize(parca.size, Image.Resampling.NEAREST).tobytes()
 
-    beyaz, secim, ipucu, cizgi = 0xffffff, 0x2563eb, 0x9eb6d0, 0x829ab5
+    beyaz, secim, ipucu, cizgi = BEYAZ, SECIM, IPUCU, CIZGI
     kontrol(oran in (1, 2) and (zorla or oran == (2 if g >= 1920 else 1)), 'ölçek')
     if (not alan or alan[0] >= 80) and (ad != 'menu' or h//oran >= 496):
         kontrol(oku(16, 48, 'Terminal', 0x102032) and oku(16, 120, 'Merhaba', 0x102335),
@@ -72,8 +72,8 @@ def denetle(im, ad, alan, oran, dar=False, zorla=False):
         kontrol((w, b) == (256, 216) if dar else w*oran*100 >= g*55 and b*oran*100 >= h*60, 'boyut')
         kontrol(0 <= x*oran <= g-w*oran and 0 <= y*oran <= h-(b+24)*oran, 'sınır')
         kontrol(oku(x+8, y+8, BASLIK[ad]), 'başlık')
-        kontrol(renk(x+w-26, y+3, 22, 1, 0xb91c1c) and
-                renk(x+w-26, y+24, 22, 1, 0xb91c1c), 'kapat')
+        kontrol(renk(x+w-26, y+3, 22, 1, KAPAT) and
+                renk(x+w-26, y+24, 22, 1, KAPAT), 'kapat')
         sx, sy = x+8, y+64
         kontrol(min(w-8-sut*8*olcek, b-64-satir*16*olcek) >= 8, 'iç-boşluk')
         kontrol(sut*8*olcek+8 <= w and 64+satir*16*olcek <= b and olcek == 1, 'içerik-taşma')
@@ -94,18 +94,18 @@ def denetle(im, ad, alan, oran, dar=False, zorla=False):
                     kontrol(sol >= x+w-8 or renk(sol, y+36, x+w-8-sol, 1, IC), 'yarım-araç')
                     break
                 kontrol(renk(sol, y+36, gen, 1, cizgi) and renk(sol, y+59, gen, 1, cizgi) and
-                        oku(sol+8, y+40, isim, 0x223042, beyaz), 'araç')
+                        oku(sol+8, y+40, isim, ARAC, beyaz), 'araç')
                 if ipuclu:
-                    kontrol(oku(sol+16+8*len(isim), y+40, tus, 0x223042, 0xb1cce8), 'kısayol')
+                    kontrol(oku(sol+16+8*len(isim), y+40, tus, ARAC, KISAYOL), 'kısayol')
                 elif ad == 'dosyalar' and i == 0:
-                    kontrol(oku(sol+8, y+40, isim, 0x223042, beyaz), 'kısayol')
+                    kontrol(oku(sol+8, y+40, isim, ARAC, beyaz), 'kısayol')
                 sol += gen+6
         durum = dict(terminal='Kabuk', duzenle='/ev/is/not.txt', dosyalar='12 öğe',
                      resim='Görüntüleyici', ayarlar='Sistem ayarları', gorev='Süreçler')
         if ad in durum:
             alt = y+b-24 if ad in ('resim', 'terminal') else sy+(satir-1)*16
             kontrol(oku(sx, alt, durum[ad], ALT), 'durum')
-        kontrol(oku(80, sat, BASLIK[ad], 0x2a6099), 'görev-düğmesi')
+        kontrol(oku(80, sat, BASLIK[ad], ODAK), 'görev-düğmesi')
         if ad == 'terminal':
             if not dar:
                 kontrol(sut >= min(80, (en-16)//8) and
@@ -141,7 +141,7 @@ def denetle(im, ad, alan, oran, dar=False, zorla=False):
                     (hata(36, 'Resim açılamadı: bozuk') and hata(52, 'veya uyumsuz') if dar
                      else hata(36, 'Resim açılamadı: bozuk veya uyumsuz')) and
                     hata(72, 'Başka bir resim seçin.') and
-                    oku(dx+gen-92, dy+116, 'Kapat', 0x223042, beyaz), 'hata')
+                    oku(dx+gen-92, dy+116, 'Kapat', ARAC, beyaz), 'hata')
         if ad == 'gorev':
             kontrol(maske(sx, sy+32, 192, liste()), 'süreçler')
             if dar:

@@ -1,5 +1,6 @@
 """Dosyalar ile Düzenle'de ortak son kullanılan dosya listesini sınar."""
 
+import gorunum139
 import argparse
 from pathlib import Path
 
@@ -27,19 +28,19 @@ def kos(w, derleyici, kaynak, ornek):
 
         def ac(sorgu, sonuc):
             tus_vur(c, "meta_l")
-            uygulama_hucre(c, 88, 100, BASLIK, arka=0x285482)
+            uygulama_hucre(c, 88, 100, BASLIK, arka=gorunum139.PANEL)
             c.input(sorgu)
-            uygulama_hucre(c, 88, 148, sonuc, arka=0x285482)
+            uygulama_hucre(c, 88, 148, sonuc, arka=gorunum139.PANEL)
             tus_vur(c, "ret")
 
         def son():
             tus_vur(c, "o", "ctrl", "shift")
-            uygulama_hucre(c, 32, 32, "Son kullanılan dosyalar", arka=0x384c65)
+            uygulama_hucre(c, 32, 32, "Son kullanılan dosyalar", arka=gorunum139.PASIF)
 
         ac("dosyalar", "Dosyalar")
-        uygulama_hucre(c, 104, 84, "Dosyalar", arka=0x326fb2)
+        uygulama_hucre(c, 104, 84, "Dosyalar", arka=gorunum139.PNC_ODAK)
         son()
-        uygulama_hucre(c, 32, 48, "Henüz dosya açılmadı", arka=0x384c65)
+        uygulama_hucre(c, 32, 48, "Henüz dosya açılmadı", arka=gorunum139.PASIF)
         tus_vur(c, "esc")
         tus_vur(c, "f4", "alt")
 
@@ -48,26 +49,26 @@ def kos(w, derleyici, kaynak, ornek):
             uygulama_hucre(c, 112, 108, " belgesi")
             if harf == "b":
                 son()
-                uygulama_hucre(c, 32, 48, "/ev/NOTLAR/b-notu.txt", arka=0x326fb2)
-                uygulama_hucre(c, 32, 64, "/ev/NOTLAR/a-notu.txt", arka=0x384c65)
+                uygulama_hucre(c, 32, 48, "/ev/NOTLAR/b-notu.txt", arka=gorunum139.PNC_ODAK)
+                uygulama_hucre(c, 32, 64, "/ev/NOTLAR/a-notu.txt", arka=gorunum139.PASIF)
                 tus_vur(c, "esc")
             tus_vur(c, "f4", "alt")
 
         ac("dosyalar", "Dosyalar")
         son()
-        uygulama_hucre(c, 32, 48, "/ev/NOTLAR/b-notu.txt", arka=0x326fb2)
+        uygulama_hucre(c, 32, 48, "/ev/NOTLAR/b-notu.txt", arka=gorunum139.PNC_ODAK)
         tus_vur(c, "down")
         tus_vur(c, "ret")
         uygulama_hucre(c, 128, 116, " belgesi")
         son()
-        uygulama_hucre(c, 32, 48, "/ev/NOTLAR/a-notu.txt", arka=0x326fb2)
-        _, ppm = uygulama_hucre(c, 32, 64, "/ev/NOTLAR/b-notu.txt", arka=0x384c65)
+        uygulama_hucre(c, 32, 48, "/ev/NOTLAR/a-notu.txt", arka=gorunum139.PNC_ODAK)
+        _, ppm = uygulama_hucre(c, 32, 64, "/ev/NOTLAR/b-notu.txt", arka=gorunum139.PASIF)
         if ornek:
             from PIL import Image
 
             with Image.open(ppm) as goruntu:
                 goruntu.save(ornek)
-        uygulama_hucre(c, 32, 80, "     ", arka=0x384c65)
+        uygulama_hucre(c, 32, 80, "     ", arka=gorunum139.PASIF)
         q.call("quit")
         assert p.wait(timeout=5) == 0
     print(f"DALGA52 SON DOSYALAR OK {derleyici}", flush=True)

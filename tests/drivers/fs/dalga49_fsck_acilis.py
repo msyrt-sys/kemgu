@@ -1,4 +1,5 @@
 """Açılış günlüğünde açık ve temiz kapanışlar için FAT32 /ev denetimi."""
+import gorunum139
 import argparse
 from pathlib import Path
 import shutil
@@ -64,7 +65,7 @@ def bildirim_dene(kok, masa, kip):
     with boot(w, esp, nvme, sata, klavye='ps2', gop_coz=(1280, 800),
               ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = acilis_konsolu(w, q, p, seri)
-        _, ornek = uygulama_hucre(c, 1032, 744, bek, arka=0x223249)
+        _, ornek = uygulama_hucre(c, 1032, 744, bek, arka=gorunum139.ALT)
         (w / 'bildirim.ppm').write_bytes(ornek.read_bytes())
         q.call('quit')
         assert p.wait(timeout=5) == 0

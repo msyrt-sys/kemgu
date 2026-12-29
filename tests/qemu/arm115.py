@@ -1,4 +1,5 @@
 """ARM64 masaüstü. Gerçek EL0 terminalini virtio tuşlarıyla aç ve kapat."""
+import gorunum139 as gor
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import mkdtemp
@@ -25,10 +26,10 @@ class Arm(Tablet):
 
     def pencere(self, ac):
         # Başlıkların yalnız birinde etkin pencere rengi bulunur.
-        x, y = 68, 70
+        x, y = 100, 70
         def piksel():
             return int.from_bytes(self.oku(0x43100000+4*(1280*y+x), 4), 'little') & 0xffffff
-        bekle('Terminal odak', piksel, lambda renk: renk == (0x384c65 if ac else ODAK), surec=self.p, aralik=.002)
+        bekle('Terminal odak', piksel, lambda renk: renk == (gor.PASIF if ac else ODAK), surec=self.p, aralik=.002)
         self.hazir()
 
     def tur(self):
@@ -52,10 +53,10 @@ def ac(w, elf):
         c = Arm(w, s, q, img)
         c.say, c.m, c.adres, c.kopma, c.no = say, c, c.sim, 0, 0
         s.yaz(b'baslat masaustu oturum\n')
-        hucre(c, 72, 68, 'Terminal 1', arka=ODAK, sure=45)
+        hucre(c, *gor.baslik(), 'Terminal 1', arka=ODAK, sure=45)
         c.hazir()
         yield c
-        hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+        hucre(c, *gor.baslik(), 'Terminal 1', arka=ODAK)
         tus(q, 'esc')
         assert s.bekle(ISTEM, sure=30) == b'baslat masaustu oturum\n'+ISTEM
         s.komut('sonuc', b'0\n')
