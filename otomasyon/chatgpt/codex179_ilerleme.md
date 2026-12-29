@@ -35,3 +35,9 @@ Taban c33f5e2a8, yerel codex/dalga179 dalı. Paralel koşum eki gereği yalnız 
 
 - Tabanın 1 vCPU deneyi sayı 1, kayıt -22 ile kırmızı. Aynı deneme artık 1 ve 4 vCPU'da her iki kayıt boyu için 0 döndürüyor. Geçersiz sıra, kısa tampon, geçersiz adres ve sonda bekçileri doğrulandı.
 - calistir_masa109 geçti (201 sn). Her iki topolojide 39 kare ve 156 bölge eşit. Uzun masa karşılaştırması kısa kapıya eklenmedi.
+
+## Ek denetimler
+
+- 2048 olayın türünü üretecin üst bitlerinden aldım, iki yönde kaydırmayı sınadım. Karşılaştırma tam çizimle aynı. Konsol birleştirmesini devre dışı bırakınca çıkış 8, hücreler yine aynı. 173 içindeki 8 olumsuz denetime 8 yeni kayıt eklendi.
+- calistir_bm_x86_smp_surec ve calistir_hiz176 geçti. calistir_ilk108 ilk tekrarında önbellek isabeti 0 çıktı. İlk denemedeki değiştirilebilir başvuru T022 ile reddedildi. Salt okunur başvuru ve üç alanı geri koyma denemesi yükü 1.581.561 bayta çıkardı, kaldırdım. Sabit 8×16 etiket çiziminde glifi bir kez çözünce 1.572.457 bayt ve 20 örnekte 19 isabet. Normal yük 1.571.945 bayt. Tavan 1.572.864 bayt.
+- calistir_arm_masa103 ve calistir_arm_yigin geçti. Masa109 karşılaştırması iki ayrı koşumda tam eşitlik verdi.

@@ -42,23 +42,27 @@ işlev dene179(p: tam64) -> tam32 {
     değişken tur: tam32=0; değişken tasinan: tam32=0;
     iken tur<2048 {
         tohum=(tohum*25173+13849)%65536;
-        değişken turu: tam32=tohum%4;
+        // Tür için yüksek bitleri seç. Alttaki iki bit dört adımda yinelenir.
+        değişken turu: tam32=tohum/16384;
+        değişken adim: tam32=8;
+        eğer tohum%2==1 { adim= -8; }
         değişken x0: tam32=0; değişken y0: tam32=0;
         değişken x1: tam32=96; değişken y1: tam32=64;
         eğer turu==0 { sol=tohum%33; ust=(tohum/33)%25; }
         eğer turu==1 { harf=tohum%250; x0=sol; x1=sol+16; y0=ust+8; y1=ust+40; }
-        eğer turu==2 { kay=(kay+8)%32; }
+        eğer turu==2 { kay=(kay+32+adim)%32; }
         eğer turu==3 { fare=tohum%96; y0=8; y1=16; }
         eğer tur==0 { x0=0; y0=0; x1=96; y1=64; }
         eğer tur%101==0 { masa_iz_sil(p,96,64); }
         değişken y: tam32=y0;
         iken y<y1 {
             değişken x: tam32=x0;
-            değişken kop: mantıksal=turu==2 ve tur>0 ve y>=ust+8 ve y+8<ust+40 ve y>=16;
+            değişken kop: mantıksal=turu==2 ve tur>0 ve y>=ust+8 ve y<ust+40 ve
+                y+adim>=ust+8 ve y+adim<ust+40 ve y>=16 ve (y+adim<8 veya y+adim>=16);
             değişken a: tam32=(sol+23)/8*8;
             değişken b: tam32=(sol+64)/8*8;
             eğer kop {
-                kop=masa_iz_tasi(iz,96,a,b,y+8,yuzey_alan_adresi(arka,a,y-y0,b-a,1));
+                kop=masa_iz_tasi(iz,96,a,b,y+adim,yuzey_alan_adresi(arka,a,y-y0,b-a,1));
                 eğer kop { tasinan=tasinan+1; }
             }
             iken x<x1 {

@@ -1,3 +1,4 @@
+// python3 -c "print(hex(0x54e00000-4096), hex(0x55000000-256*4096))"
 // İkinci PID aynı fiziksel BSS, öbek ve yığın sayfalarını temiz görmeli.
 küresel değişken nobet179: tam64=0;
 // Çekirdek ve geçiş kodu XMM15'i kullanmaz. Uyku ayrı bir dilim gerektirir.

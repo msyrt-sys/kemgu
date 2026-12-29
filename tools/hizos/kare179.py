@@ -1,5 +1,6 @@
 """Üründeki RAM izi, taşıma ve sunum döngüsünü sahte GOP ile çalıştır."""
 from pathlib import Path
+from runpy import run_path
 import subprocess
 from tempfile import TemporaryDirectory
 
@@ -37,6 +38,9 @@ def dene():
         yol = Path(yer)/'konsol.kem'
         yol.write_text(kod+oku('tests/drivers/hiz179/konsol.kem.in'), encoding='utf-8', newline='')
         subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh', yol], check=True)
+        # Var olan zil kâhinini bağımsız 179 çağrısında da çalıştır.
+        run_path('tests/drivers/hiz176/kapi.py')['tablet'](
+            Path(yer), oku('runtime/mimari/arm64/kem_vfs_hw.kem'))
     print('2048 olayda tüm pikseller ve üç konsol çizimi eşit')
 
 

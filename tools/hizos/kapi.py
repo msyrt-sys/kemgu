@@ -23,7 +23,8 @@ def denetle(s):
         assert k['rgb'] == beklenen[ad], (ad, k['rgb'])
         tavan(ad+'.piksel', k['piksel'], kat*k['degisen'])
     tavan('kaydir.govde', s['kaydir']['govde'], 1_500_000)
-    tavan('baslat.sayfa', s['baslat']['sayfa'], 2317)
+    # is.elf yükleri ve yeni pencere. python3 -c "print(10+3+2048+256)"
+    assert s['baslat']['sayfa'] == 2317, s['baslat']
     tavan('tcp_tur.konsol', s['tcp_tur']['konsol'], 9_000_000)
     asamalar = ('ovmf_efi', 'cekirdek', 'tarama', 'masaustu')
     a = s['acilis']
@@ -77,9 +78,16 @@ def boz(s):
     for ad, alan, deger in [('acilis', 'fat', 51_065_686), ('kaydir', 'glif', 1_635_448),
                             ('tus', 'bayt', 1), ('nvme0_daginik_oku', 'istek', 1),
                             ('tcp_al', 'veri_cercevesi', 1), ('pid', 'komut', 0),
-                            ('usb0_sirali_yaz', 'dma_kopya_B', 65536), ('sec_32', 'secim', 1)]:
+                            ('usb0_sirali_yaz', 'dma_kopya_B', 65536), ('sec_32', 'secim', 1),
+                            ('fare', 'piksel', 98), ('surukle', 'piksel', 435232),
+                            ('tus', 'piksel', 12544), ('kaydir', 'piksel', 428800),
+                            ('kaydir', 'govde', 3_032_312), ('baslat', 'sayfa', 3594),
+                            ('tcp_tur', 'konsol', 36_393_401), ('tus', 'rgb', '0'*64)]:
         try:
-            denetle({**s, ad: {**s[ad], alan: deger}})
+            kayit = {**s[ad], alan: deger}
+            if alan == 'piksel':
+                kayit['bayt'] = 4*deger
+            denetle({**s, ad: kayit})
         except (AssertionError, ValueError):
             continue
         raise AssertionError((ad, alan, 'bozma kaçtı'))
@@ -89,4 +97,4 @@ if __name__ == '__main__':
     sonuc = kos()
     denetle(sonuc)
     boz(sonuc)
-    print('HIZ173 OK, 35 ölçüm ve 8 olumsuz denetim')
+    print('HIZ173 OK, 35 ölçüm ve 16 olumsuz denetim')

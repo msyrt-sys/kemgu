@@ -1,3 +1,4 @@
+// python3 -c "print(4+65*2, 4+32*2+1, 2*2, 48*6*4)" (glifler, dolgu sayısı, yüzey baytı)
 // 5 sütun, 2 satır, 44 görünür piksel ve adımda dört ek piksel.
 // İkinci satır temiz. Birinci satırdaki iki boşluk çifti farklı renkte.
 kullan drivers::ortak::bayt::{ bayt_sifir, yaz_u8 };

@@ -1532,8 +1532,11 @@ işlev masa_fontu() -> MasaIcerik {
 }
 işlev masa_hucre(y: tam64,x: tam64,s: metin,on: tam64,arka: tam64) -> tam64 {
     güvensiz {
-        // Panel katmanı bileştiricinin dışından yazılıyor.
-        masa_iz_gecersiz=doğru;
+        // Panel katmanı bileştiricinin dışından yazılıyor. Saat ise
+        // masa yüzeyinin altında, saniye geçişi izi geçersiz kılmaz.
+        eğer masa_oran!=100 veya y*16<((masa_fiz_yuk-MASA_CUBUK_YUK) olarak tam64) {
+            masa_iz_gecersiz=doğru;
+        }
         eğer masa_oran==100 veya masa_font_baglam==0 { ver sis_hucre(y,x,s,on,arka); }
         değişken gen: tam32=masa_mantiksal((masa_fiz_gen-1) olarak tam64)+1-(x*8) olarak tam32;
         gen=masa_alt(gen,metin_uzunluk(s)*8);
@@ -1543,12 +1546,23 @@ işlev masa_hucre(y: tam64,x: tam64,s: metin,on: tam64,arka: tam64) -> tam64 {
         ver masa_olcek_sun((x*8) olarak tam32,(y*16) olarak tam32,hucre,16,masa_yazi_renk,gen olarak tam64);
     }
 }
+// Çubuk etiketinde kırpılmamış 8×16 glif sabit. Oturumu kopyalamadan
+// glif adresini on altı satır için yalnız bir kez çöz.
+işlev masa_yazi_glif(kod: tam32) -> tam64 {
+    eğer kod==32 { ver 0; }
+    güvensiz {
+        değişken ptr: *MasaIcerik=masa_font_baglam olarak *MasaIcerik;
+        değişken i: tam32= -1;
+        eğer kod>=0 ve kod<384 { i=dizi_al((*ptr).ascii,kod); }
+        değilse { i=term_glif((*ptr).font,kod); }
+        eğer i<0 { ver 0; }
+        ver (*ptr).glifler+((i*16) olarak tam64);
+    }
+}
 işlev masa_yazi_ciz(yazi: Yuzey,gen: tam32,s: metin,on: tam64,arka: tam64) -> tam32 {
     değişken n: tam32=metin_uzunluk(s);
     değişken bayt: tam32=0;
     değişken hucre: tam32=0;
-    değişken ic: MasaIcerik=masa_fontu();
-    ic.tema=0; ic.klip_sol=0; ic.klip_sag=gen;
     iken bayt<n ve hucre+8<=gen {
         // İlk UTF-8 baytını işaretsiz karşılaştır. Devam baytları aşağıda maskelenir.
         değişken kod: tam32=(metin_bayt(s,bayt) olarak tam32)&255;
@@ -1561,11 +1575,18 @@ işlev masa_yazi_ciz(yazi: Yuzey,gen: tam32,s: metin,on: tam64,arka: tam64) -> t
             kod=(kod<<6)|((metin_bayt(s,bayt) olarak tam32)&63);
             bayt=bayt+1; kalan=kalan-1;
         }
+        değişken glif: tam64=masa_yazi_glif(kod);
         değişken j: tam32=0;
         iken j<16 {
-            değişken satir: tam64=yuzey_satir_kodu(yazi,j);
-            masa_satir_doldur(satir,hucre,hucre+8,arka olarak tam32);
-            term_glif_ciz(&ic,satir,hucre,j,kod,on olarak tam32,1);
+            değişken b: tam32=0;
+            eğer glif!=0 { b=sis_bayt_al(glif+(j olarak tam64)); }
+            değişken x: tam32=0;
+            iken x<8 {
+                değişken renk: tam32=arka olarak tam32;
+                eğer (b&(128>>x))!=0 { renk=on olarak tam32; }
+                yuzey_yaz(yazi,hucre+x,j,renk);
+                x=x+1;
+            }
             j=j+1;
         }
         hucre=hucre+8;
@@ -10215,7 +10236,11 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                             } değilse { term_girdi_ekle(&değişken t,vt_yapistir(&t.vt,birincil)); }
                         }
                         eğer teker!=0 ve değil sol {
+                            değişken eski: tam32=t.geri;
+                            değişken kayabilir: mantıksal=t.sec_bas==t.sec_son ve p.kimlik==odak ve
+                                değil degisti ve tuslar==0 ve once_tuslar==0 ve h.fare_x==m.fare_x ve h.fare_y==m.fare_y;
                             term_kaydir(&değişken t,0-teker*3); degisti=doğru;
+                            eğer kayabilir { masa_kayma_kur(&değişken h,&m,&t,eski); }
                         }
                     }
                     dizi_yaz(oturumlar,no,t);
