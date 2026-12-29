@@ -1,0 +1,30 @@
+kullan examples::orta::ortak::*;
+kullan examples::orta::girdi::*;
+
+// Her satırdaki kod noktalarını tersine çevir, satır sırasını koru.
+işlev ters_satır(s: metin) -> metin {
+    değişken yerler: Dizi<tam32> = dizi_olustur(0);
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        dizi_ekle(yerler, i);
+        i = i + adım(s, i);
+    }
+    değişken d = birikim();
+    değişken n = dizi_boyut(yerler);
+    iken n > 0 {
+        n = n - 1;
+        değişken j = yerler[n];
+        dizi_ekle(d, parça(s, j, i));
+        i = j;
+    }
+    ver birleştir(d, "");
+}
+
+genel işlev çevir(s: metin) -> metin {
+    değişken d = birikim();
+    değişken sat = böl(s, 10);
+    için t: sat {
+        dizi_ekle(d, ters_satır(t));
+    }
+    ver birleştir(d, kod_metin(10));
+}

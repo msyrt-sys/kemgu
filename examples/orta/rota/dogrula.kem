@@ -1,0 +1,48 @@
+kullan examples::orta::ortak::*;
+kullan examples::orta::rota::harita::*;
+
+// Çizime geçmeden önce yolu başlangıçtan tekrar yürü.
+// Komşu üretecinden bağımsız olarak satır taşmasını ve yönleri denetle.
+genel işlev doğrula(h: Harita, yol: Dizi<tam32>, beklenen: tam32) -> mantıksal {
+    değişken n = dizi_boyut(yol);
+    eğer n < 2 veya yol[0] != h.uç[1] veya yol[n - 1] != h.uç[0] {
+        ver yanlış;
+    }
+    değişken görüldü = doldur(dizi_boyut(h.simge), 0);
+    değişken i = n - 1;
+    değişken toplam = 0;
+    iken i > 0 {
+        değişken a = yol[i];
+        değişken b = yol[i - 1];
+        eğer görüldü[a] != 0 veya h.simge[b] == 35 {
+            ver yanlış;
+        }
+        dizi_yaz(görüldü, a, 1);
+        değişken x = b % h.en - a % h.en;
+        değişken y = b / h.en - a / h.en;
+        eğer x * x + y * y != 1 {
+            ver yanlış;
+        }
+        değişken z = h.simge[a];
+        eğer z == 60 ve x != -1 {
+            ver yanlış;
+        }
+        eğer z == 62 ve x != 1 {
+            ver yanlış;
+        }
+        eğer z == 94 ve y != -1 {
+            ver yanlış;
+        }
+        eğer z == 118 ve y != 1 {
+            ver yanlış;
+        }
+        değişken t = h.simge[b];
+        eğer t >= 49 ve t <= 57 {
+            toplam = toplam + (t - 48);
+        } değilse {
+            toplam = toplam + 1;
+        }
+        i = i - 1;
+    }
+    ver toplam == beklenen;
+}

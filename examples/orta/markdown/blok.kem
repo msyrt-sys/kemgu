@@ -1,0 +1,145 @@
+kullan examples::orta::ortak::*;
+kullan examples::orta::markdown::satir::*;
+
+genel işlev başlık(s: metin) -> tam32 {
+    değişken n = 0;
+    iken bayt(s, n) == 35 {
+        n = n + 1;
+    }
+    eğer n <= 6 ve bayt(s, n) == 32 {
+        ver n;
+    }
+    ver 0;
+}
+
+genel işlev liste(s: metin) -> metin {
+    eğer metin_kes(s, 0, 2) == "- " veya metin_kes(s, 0, 2) == "* " {
+        ver "ul";
+    }
+    değişken i = 0;
+    iken rakam(bayt(s, i)) {
+        i = i + 1;
+    }
+    eğer i > 0 ve metin_kes(s, i, 2) == ". " {
+        ver "ol";
+    }
+    ver "";
+}
+
+genel işlev madde(s: metin) -> metin {
+    değişken t = kalan(s, bul(s, " ", 0) + 1);
+    değişken işaret = metin_kes(t, 0, 4);
+    eğer işaret == "[ ] " {
+        ver metin_birlestir("☐ ", biçim(kalan(t, 4), 0));
+    }
+    eğer işaret == "[x] " {
+        ver metin_birlestir("☑ ", biçim(kalan(t, 4), 0));
+    }
+    ver biçim(t, 0);
+}
+
+genel işlev çit(s: metin) -> mantıksal {
+    ver metin_kes(s, 0, 3) == "```";
+}
+
+genel işlev kod_aç(s: metin) -> metin {
+    değişken dil = kırp(kalan(s, 3));
+    değişken i = 0;
+    iken i < metin_uzunluk(dil) {
+        değişken b = bayt(dil, i);
+        eğer harf(b) == yanlış ve rakam(b) == yanlış ve b != 45 {
+            ver "<pre><code>";
+        }
+        i = i + 1;
+    }
+    eğer dil == "" {
+        ver "<pre><code>";
+    }
+    değişken sınıf = metin_birlestir("language-", dil);
+    ver üç("<pre><code class=", üç(kod_metin(34), sınıf, kod_metin(34)), ">");
+}
+
+genel işlev tür(s: metin) -> metin {
+    eğer s == "" {
+        ver "";
+    }
+    eğer çit(s) {
+        ver "pre";
+    }
+    eğer başlık(s) > 0 {
+        ver "h";
+    }
+    eğer s == "---" veya s == "***" {
+        ver "hr";
+    }
+    eğer metin_kes(s, 0, 2) == "> " {
+        ver "blockquote";
+    }
+    değişken l = liste(s);
+    eğer l != "" {
+        ver l;
+    }
+    ver "p";
+}
+
+// Tablo sütunları iki dış çizgi arasında olmalı.
+işlev sütunlar(s: metin) -> Dizi<metin> {
+    eğer metin_uzunluk(s) < 3 veya bayt(s, 0) != 124 veya bayt(s, metin_uzunluk(s) - 1) != 124 {
+        ver birikim();
+    }
+    ver böl(parça(s, 1, metin_uzunluk(s) - 1), 124);
+}
+
+genel işlev tablo_mu(g: Dizi<metin>, i: tam32) -> mantıksal {
+    eğer i + 1 >= dizi_boyut(g) {
+        ver yanlış;
+    }
+    değişken n = dizi_boyut(sütunlar(kırp(g[i])));
+    eğer n == 0 {
+        ver yanlış;
+    }
+    değişken çizgi = sütunlar(kırp(g[i + 1]));
+    eğer dizi_boyut(çizgi) != n {
+        ver yanlış;
+    }
+    için t: çizgi {
+        değişken s = kırp(t);
+        eğer metin_uzunluk(s) < 3 {
+            ver yanlış;
+        }
+        değişken j = 0;
+        iken j < metin_uzunluk(s) {
+            eğer bayt(s, j) != 45 {
+                ver yanlış;
+            }
+            j = j + 1;
+        }
+    }
+    ver doğru;
+}
+
+işlev satır_yaz(d: Dizi<metin>, ad: metin) -> metin {
+    değişken hücreler = birikim();
+    için t: d {
+        dizi_ekle(hücreler, sar(ad, biçim(kırp(t), 0)));
+    }
+    ver sar("tr", birleştir(hücreler, ""));
+}
+
+genel işlev tablo_yaz(g: Dizi<metin>, i: tam32, d: Dizi<metin>) -> tam32 {
+    değişken baş = sütunlar(kırp(g[i]));
+    dizi_ekle(d, "<table>");
+    dizi_ekle(d, satır_yaz(baş, "th"));
+    değişken j = i + 2;
+    iken j < dizi_boyut(g) {
+        değişken alan = sütunlar(kırp(g[j]));
+        eğer dizi_boyut(alan) != dizi_boyut(baş) {
+            dizi_ekle(d, "</table>");
+            ver j;
+        }
+        dizi_ekle(d, satır_yaz(alan, "td"));
+        j = j + 1;
+    }
+    dizi_ekle(d, "</table>");
+    ver j;
+}

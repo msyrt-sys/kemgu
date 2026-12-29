@@ -10,19 +10,19 @@ import tempfile
 import time
 
 KOK = Path.cwd()
-ORNEK = KOK / "ornekler/orta145"
+ORNEK = KOK / "examples/orta"
 # Harita üreticisi yalnız sabit dizinli Path.glob çağrılarını izler.
 MODULLER = {
-    "tablo": list(Path("ornekler/orta145/tablo").glob("*.kem")),
-    "markdown": list(Path("ornekler/orta145/markdown").glob("*.kem")),
-    "satranc": list(Path("ornekler/orta145/satranc").glob("*.kem")),
-    "defter": list(Path("ornekler/orta145/defter").glob("*.kem")),
-    "yorum": list(Path("ornekler/orta145/yorum").glob("*.kem")),
-    "rota": list(Path("ornekler/orta145/rota").glob("*.kem")),
-    "duzen": list(Path("ornekler/orta145/duzen").glob("*.kem")),
-    "ders": list(Path("ornekler/orta145/ders").glob("*.kem")),
+    "tablo": list(Path("examples/orta/tablo").glob("*.kem")),
+    "markdown": list(Path("examples/orta/markdown").glob("*.kem")),
+    "satranc": list(Path("examples/orta/satranc").glob("*.kem")),
+    "defter": list(Path("examples/orta/defter").glob("*.kem")),
+    "yorum": list(Path("examples/orta/yorum").glob("*.kem")),
+    "rota": list(Path("examples/orta/rota").glob("*.kem")),
+    "duzen": list(Path("examples/orta/duzen").glob("*.kem")),
+    "ders": list(Path("examples/orta/ders").glob("*.kem")),
 }
-ORTAK = list(Path("ornekler/orta145").glob("*.kem"))
+ORTAK = list(Path("examples/orta").glob("*.kem"))
 DERLEYICI = KOK / ("build/kemgu.exe" if os.name == "nt" else "build/kemgu")
 BAS = time.monotonic()
 
@@ -122,7 +122,7 @@ if __name__ == "__main__":
     args = sec.parse_args()
     # Dil kartı kapısında yalnız yükleme ve tip denetimi. Kökün yüzey
     # haritası da bu gerçek giriş kümesinden modül ithalatlarını izler.
-    girisler = sorted(Path("ornekler/orta145").glob("*/ana.kem"))
+    girisler = sorted(Path("examples/orta").glob("*/ana.kem"))
     if sorted(p.parent.name for p in girisler) != sorted(MODULLER):
         raise SystemExit("ORTA145 sekiz giriş dosyası bekleniyor")
     if args.denetle:
