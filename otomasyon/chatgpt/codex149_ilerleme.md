@@ -1,0 +1,28 @@
+# Dalga 149 · H8 · Kurucuyu yeniden çalıştırma
+
+29.12.2026 TSİ 04.57 başlangıç. Linux aarch64, dal `codex/dalga149`, görev
+commit'i `3d380ad3` (üstü `27f67468`). Geçici evler ve ölçüm kopyaları bu
+ağacın `build/` dizininde. Paralel koşum eki nedeniyle bölüm aralarında
+seçicinin işaret ettiği tüm seri şemsiyesi yerine kendi kapılarımı koştum.
+`python3 -B tools/kapi/kapi_secici.py --taban 3d380ad3` A'da
+`calistir_x86_surucu_seri` seçti. Bu hedef 98, 135, 137 ve 139 gibi
+başka dalgaların masaüstü ve QEMU deneylerini de başlatıyor.
+
+## Ön ölçüm ve A · 05.04
+
+- Eski betiklerde `python3 -B tests/surum143/kurtarma.py` ile A1–C9
+  iki kabukta 22 yöntem, alt denemelerle 40 başarısızlık. İlk ölçümde
+  dar PATH kabuğu da gizledi. Mutlak kabuk yoluyla yeniden ölçtüm.
+- Eski D10 ölçümünde kur / güncelle / kaldır için 3 / 12 / 11 adım.
+  İki kabukta 101 başarısızlık bildirildi. Buna eski betiğin kararsız
+  boş dizin silme sırasından kaynaklanan iz farkları da dahil.
+  Kaldırmada klasör taşıma yoktu. Güncellemede ilk silinen üye özetti.
+- A1–4 işlem dizini eski ve yeni kimlikleri kaydediyor. Doğrulanmış
+  sürümü önce taşı, özeti en son sil, kullanıcı eklerini eski yola koy.
+  Salt okunur alt dizinin yazma izni geri verilince kaldırma tamamlandı.
+  Eski dizine dönüşte taşıma yönergesi ve yedekten sonra başarılı dönüş var.
+- `python3 -B tests/surum143/kurtarma.py -k test_a -k test_d` 12/12,
+  75,0 sn. Gerçek adımlar 3 / 13 / 13, iki sıra ve iki kabukla 116
+  kesinti. Her birinde kaldırma, kurma, sürüm ve artık denetimi.
+  Hedefi erken açma ve hazır sürüm doğrulamasını çıkarma sabotajları
+  ayrı geçici kopyalarda birer kırmızı verdi.
