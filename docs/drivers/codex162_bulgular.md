@@ -39,3 +39,16 @@ C162 numarası gerektiren bulgu ve kaynakta dolanma yolu yok. Bu sonuç yalnız
 | [03 · Veri](../../belgeler/kitap/03-veri.md) | Çok satırlı çeşit ve yapı ayraçlarının farkı | Yapı alanlarını noktalı virgülle bitir, çeşit varyantlarını satır değişse de virgülle ayır. |
 | [09 · Metin](../../belgeler/kitap/09-metin.md) | Sayı yazımının özgün halini korumak | 007 ile 7 aynı sayıyı verir. Baştaki sıfırlar önemliyse metni de sakla ve dönüşümden önce metin_tam_gecerli ile denetle. |
 | [16 · Programlar](../../belgeler/kitap/16-programlar.md) | Yazma hatasını kapatmadan önce görme | Son yazımdan sonra dosya_yaz(f, "") ile tamponu boşalt, sonucu denetle ve hata yolunda da geçerli tutamacı bir kez kapat. |
+
+## Ek ölçüm
+
+[Ek havuz](../../tests/gercek162/ek.py) her program için bir yeni girdi içerir.
+Örneğin özyineli ağaç 16 yaprağın çarpımını 1 853 020 188 851 841 olarak verdi.
+Tam açık 16 × 16 ızgaranın yol sayısı Python ile hesaplanan C(30,15) değerine,
+155 117 520'ye eşit. 511 basamaklı 9 dizisine bir ekleme, sayısal eşitliği
+32 bit dışında ayırt etme ve Türkçe I/İ ayrımı da geçti.
+
+[Kural listesi](../../tests/gercek162/kurallar.tsv) her programda hangi ifadenin
+neyle değiştirildiğini gösterir. Kırk değişiklik de derlendi, her biri beklenen
+çıkış kodu veya çıktı ile karşılaştırılırken reddedildi. Derleme, panik ya da
+zaman aşımı kaynaklı bir kural reddi gözlenmedi.

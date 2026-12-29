@@ -9,6 +9,8 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
+from ek import ornekler
+
 KOK = Path("ornekler/gercek")
 VERI = Path(__file__).with_name("ornekler.tsv")
 SINIR = 2 * 1024**3
@@ -52,6 +54,13 @@ def envanter(dosyalar, tablo):
         boy = sum(len(oku(yol).splitlines()) for yol in yollar)
         if not 100 <= boy <= 300:
             raise Aykirilik(f"{ad}: {boy} satır")
+    ekler = ornekler()
+    if ekler.keys() != ana:
+        raise Aykirilik("ek havuz ile program kümesi farklı")
+    for ad, (girdi, cikti) in ekler.items():
+        if any(s[1] == girdi for s in deneyler[ad]):
+            raise Aykirilik(f"{ad}: ek girdi zaten tabloda")
+        deneyler[ad].append(("ek", girdi, 0, cikti))
     return deneyler, modeller
 
 

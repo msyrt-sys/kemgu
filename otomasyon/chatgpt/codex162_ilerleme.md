@@ -62,3 +62,12 @@ zorunluluğu olan son kapı tüm grupları baştan derler.
   KEMGU dosyası birebir eşit. Belgeler dizinine tek bağlantı eklendi.
   Bölüm 8 seçimi 13 sn, rc=2, yalnız kapanışta üretilecek yüzey haritası.
   Belge envanteri 150, kaçış kolu 9/9.
+
+## Ek havuz
+
+Görevde ayrı ek liste yok. Her program için bir yeni girdi ve bir derlenen
+kural bozması ekledim. `make -j2 calistir_gercek162` 29,61 sn, 534/534.
+175 sabit girdi (78 olağan, 40 sınır, 57 bozuk) + 40 ek girdi = 215.
+10 modelin 52 girdisi tek dosyada da sınandı. 267 × 2 = 534.
+`python3 -B tests/gercek162/bozma.py` dört kapı bozmasını ve 40/40 kural
+bozmasını yakaladı. Hiçbir kural bozması derleme hatasına veya paniğe dayanmadı.

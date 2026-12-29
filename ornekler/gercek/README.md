@@ -76,3 +76,8 @@ Her ikili ayrı bir dizinde, 2 GiB adres alanı ve 10 saniye sınırıyla çalı
 
 `python3 -B tests/gercek162/bozma.py` yanlış beklenti, eksik kaynak, boş küme
 ve süre aşımında kapının doğru iletiyle durduğunu geçici kopyalarda sınar.
+
+[Ek örnekler](../../tests/gercek162/ek.py) her programa bir girdi daha verir.
+Örneğin takvim için Python tarih hesabı, tam açık ızgara için binom katsayısı
+kullanılır. Bozma betiği ayrıca [40 kuralı](../../tests/gercek162/kurallar.tsv)
+teker teker değiştirir ve her programın çıktı karşılaştırmasında yakalanmasını ister.
