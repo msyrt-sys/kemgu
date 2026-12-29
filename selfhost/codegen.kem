@@ -29241,6 +29241,22 @@ işlev desen_ad_yinele(p: &değişken Ayr, des: tam32, adlar: &değişken Dizi<m
     iken i < dizi_al(p.a_cs, des) { desen_ad_yinele(p, dizi_al(p.cocuk, dizi_al(p.a_cb, des) + i), adlar); i = i + 1; }
     ver 0;
 }
+// [D-1410] `eşleş tamam(42)`: öteki kolun yük tipi hiçbir yerden gelmez. Kol yükü kullanmıyorsa sorun yok; `ver e + 1` geçersiz IR veriyordu.
+işlev desen_eksik_yuk(p: &değişken Ayr, des: tam32, t: metin, govde: tam32) -> tam32 {
+    değişken k: tam32 = dizi_al(p.a_tk, des);
+    eğer k == TK_DESEN_JOKER { ver 0; }
+    eğer metin_esit(t, "?") {
+        eğer desen_ad_mi(p, des) { eğer ky_var_gecer(p, govde, dizi_al(p.a_deg, des)) == yanlış { ver 0; } }
+        tani_ek(p, "Desendeki yükün tipi belirlenemedi. Sınanan değeri tipi yazılı bir değişkene koyun.");
+        ver sekil_hata(p, des, "T014");
+    }
+    eğer (k != TK_DESEN_YAPICI) veya (dizi_al(p.a_cs, des) != 1) { ver 0; }
+    değişken a: Dizi<metin> = tam_argler(t);
+    değişken j: tam32 = 0;
+    eğer metin_esit(dizi_al(p.a_deg, des), "hata") { j = 1; }
+    eğer j < dizi_boyut(a) { desen_eksik_yuk(p, dizi_al(p.cocuk, dizi_al(p.a_cb, des)), dizi_al(a, j), govde); }
+    ver 0;
+}
 işlev m002_desen_kontrol(p: &değişken Ayr, des: tam32, cad: metin) -> tam32 {
     eğer metin_esit(cad, "") { ver 0; }
     eğer (dizi_al(p.a_tk, des) == TK_DESEN_YOL) == yanlış { ver 0; }
@@ -30196,7 +30212,7 @@ işlev desen_tur_denetle(p: &değişken Ayr, des: tam32, t0: metin) -> tam32 {
     eğer (k == TK_DESEN_LITERAL) ve (dizi_al(p.a_cs, des) > 0) {
         değişken l: tam32 = dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, des)));
         eğer l == TK_TAM { uygun = tamsayi_mi(t); ifade_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, des)), t); }   // sığmayan literal T043: `300` dtam8'de 44 ile eşleşiyordu
-        eğer l == TK_KESIRLI { uygun = kesirli_mi(t); }
+        eğer l == TK_KESIRLI { uygun = kesirli_mi(t); ifade_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, des)), t); }   // [D-1409] `1e39` kesirli32'de geçersiz IR veriyordu (T043)
         eğer l == TK_METIN { uygun = metin_esit(t, "metin"); }
         eğer l == TK_KARAKTER { uygun = metin_esit(t, "karakter"); }
         eğer l == TK_MANTIKSAL { uygun = metin_esit(t, "mantıksal"); }
@@ -34477,6 +34493,9 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                 // D-357 (C): desen varyantı + payload aritesi (gövdeden ÖNCE).
                 m002_desen_kontrol(p, des, esles_cesit_adi(p, dizi_al(p.cocuk, eb)));
                 desen_yuk_sayisi(p, des);
+                eğer (dizi_al(p.a_tk, dizi_al(p.cocuk, eb)) == TK_CAGRI) ve (dizi_al(p.a_cs, kol_d) > 1) {
+                    eğer tip_eksik_mi(p, dizi_al(p.cocuk, eb)) { desen_eksik_yuk(p, des, tam_dogal(p, dizi_al(p.cocuk, eb)), son_cocuk(p, kol_d)); }
+                }
                 cesit_desen_bagla(p, des, esles_cesit_adi(p, dizi_al(p.cocuk, eb)), dizi_al(p.cocuk, eb));   // [D-925]
                 eğer (dizi_al(p.a_tk, des) == TK_DESEN_YAPI) {
                     // [D-470] Skrutini tüketimi YUKARI TAŞINDI (bir kez,
