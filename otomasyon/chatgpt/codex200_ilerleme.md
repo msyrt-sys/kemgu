@@ -74,3 +74,13 @@ masa103 65 sn ile geçti. Masaüstünde açılış, klavye, dosya, izleme ve
 Dalga 200 bağlantısı eklendi. 186 parçası ARM FD dosyasını zaten seçiyor.
 Önizlemede önceki dalgalarda kullanılan iki desen çakıştı. Uzantıdan
 bağımsız tekil desenle seçimde 16 hedef var, tam takım geri dönüşü yok.
+
+## 4. Açılış
+
+02.12. KEMGU ile Linux 7.0.0-1028-nvidia'yı ARM64 KVM'de aynı 256 MiB
+ve tek vCPU ile üçer kez açtım. Linux için yerel çekirdeğin gzip kopyası
+yalnız build altında açıldı, deneme sonunda kaldırıldı. Statik BusyBox,
+C istemcisi ve seri konsol arşivi geçici. KEMGU'da FAT ve aynı on baytı
+yazan ELF var. Komut yankısı çıkarılmış toplamlar 103,587 ve 446,088 ms.
+PC'de 995 423 208 TCG komutu. Donanım beklemeleri korundu.
+x86 boru 364 sn, ekran 3 sn, kem_os_x86 12 sn ve kullanıcı metin 1 sn geçti.
