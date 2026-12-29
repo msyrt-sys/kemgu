@@ -180,3 +180,50 @@ Sessiz kalan yok.
 | İlk iki argümanın çağrı sırasını değiştir | `sıra/yalın/argüman` | Sonuç 123, iz 123 yerine 213 |
 | İlk iki alanın çağrı sırasını değiştir | `sıra/etiketli/yapı` | Sonuç 123, iz 312 yerine 132 |
 | Sağ komşuyu değiştir | `alıcı_alan/tam64/değiştir` | 47 yerine 46 komşu kontrolünde −501 verdi |
+
+## Kapsam ve çalıştırma
+
+Aynı [model](../../tools/matris163/model.py), [üretici](../../tools/matris163/uret.py),
+[konak koşucusu](../../tools/matris163/kos.py) ve
+[raporlama](../../tools/matris163/rapor.py) kullanılıyor. Dalga 163'ün
+Kartezyen sırası ve kısa seçimi korunuyor. Yeni satırların tüm belirli
+olanları kısa kapıda da var.
+
+| Satırlar | Geçerli | Geçersiz | Belirsiz | Kısa koşumdaki belirli |
+|---|---:|---:|---:|---:|
+| Dalga 163 | 3088 | 1960 | 424 | 753 |
+| Başvuru ve alıcı | 171 | 3 | 3 | 174 |
+| Geçici işlev sonucu ve varyant | 6 | 0 | 0 | 6 |
+| Bağlam | 240 | 0 | 48 | 240 |
+| Sıra ve kısa devre | 36 | 0 | 0 | 36 |
+| Toplam | 3541 | 1963 | 475 | 1209 |
+
+- `make calistir_matris163` iki kipte 925 geçerli birleşimi ve ayrı
+  kaynaklarda 284 reddi denetler. 2134 ölçümün 52'si açık kayıtlarla
+  eşleşiyor. Altı eski ve yirmi yeni birleşim. Yeni, değişmiş veya
+  kaybolmuş bir sapma kapıyı düşürür. 90 saniye sınırı korundu.
+- `make matris163_tam` 5504 belirli birleşimi ve ikinci girdileri
+  çalıştırır. Bu, yalnız matrisin elle çağrılan hedefidir.
+- `python3 -B tools/matris163/kapi.py --kaynak çift_değişir/Kayıt/alan`
+  tek bir örneği verir. `--gozlem` için üretilen belirsiz örneklerde
+  karşılaştırma ve yerel ikiz yoktur.
+- `build/sonuc163-*/` altındaki üç TSV'de geçerli, geçersiz ve belirsiz
+  satırlar ayrıdır. Geçerli satırda önce sınanan yolun gözlemleri,
+  ardından aynı sırayla yerel ikizin gözlemleri var. Yazma yolunda
+  varsa kopya ya da ilk yazma, yol, varsa ikinci başvuru ve en son
+  özgün değer okunur. Yanlış komşu için ek −503, alıcı alanında −501
+  görünür. Sıra satırında önce günlük sonra ifade sonucu gelir.
+- Altı başvuru yolunda aynı işlemler açık çift başvuru, yapı alanı,
+  tek ad deseni, seçimlik yükü, tur öğesi ve modül parametresi üzerinden
+  üretilir. Yapının tamamına yazmada yeni komşular, tek alana yazmada
+  eski komşular denetlenir. Sabit alıcılar DT-SOZDIZIM-003 uyarınca
+  T022 almalıdır.
+- Bağlamda aynı değer bildirim, argüman, dönüş, alan, öğe, atama,
+  eşleşme kolundaki dönüş ve açık başvuru hedefinde sınanır. `hiç`
+  ve `değer` için hedef seçimlik, `[]` için dinamik dizidir.
+  `üret<T>() -> seçimlik<T>` gövdesi `hiç` döndürür. DT-TIP-006'ya
+  göre T'nin yalnız dönüş tipinden çıkarılması böylece ayrıca ölçülür.
+- `sabit` işlev çağıramadığı için kendisi günlüğe yazamaz.
+  Okunmaması gereken sabitte sıfıra bölme, okunması gerekende
+  sonucu değiştiren mantıksal değer kullanılır. İşlev ve yöntem
+  çağrıları ise doğrudan günlüğe yazar.

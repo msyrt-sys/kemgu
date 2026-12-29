@@ -267,7 +267,7 @@ def birlestir(grup, satirlar, yaz):
     d = grup[0]
     ana = ["işlev main() -> tam32 {"]
     for n, k in enumerate(grup):
-        if (k.aile, k.tur) != (d.aile, d.tur):
+        if (k.aile, k.tip, k.tur) != (d.aile, d.tip, d.tur):
             raise ValueError(k.ad)
         satirlar.extend([f"// {k.ad}", yaz(k, f"dene{n}")])
         if k.sinif == "geçerli":

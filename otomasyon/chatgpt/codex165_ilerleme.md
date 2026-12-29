@@ -60,3 +60,20 @@ Seçim geçti, kısa matris 46,02 sn, 2134 ölçüm.
 denetimi ve dokuz LLVM bozması × iki kip yakalandı. Her bozma öncesi
 aynı IR iki kipte doğru. Değişiklikler yalnız geçici ana.ll içinde.
 Seçim geçti, kısa matris 42,87 sn, 2134 ölçüm.
+
+## 8 · Kapılar
+
+11.28 · Seçim geçti, kısa matris 51,03 sn. Sıra ekseninin altı
+üyesini bellek içindeki kopyadan kaldırınca 36 yerine 24 görüldü ve
+eksik aile denetimi reddetti. İstenen kapıların her biri rc=0.
+
+| Hedef | Gözlem |
+|---|---|
+| `calistir_matris163` | 2134 ölçüm, 52 beklenen açık, yeni veya bayat yok |
+| `calistir_kapi_kayit` | 973 farklı kapı, 94 gerekçeli istisna |
+| `calistir_kapi_kapsam` | 631 çağrı kalıbı, 631 giriş |
+| `calistir_kapi_butcesi` | 58 koşucu testinin 57'si geçti. ShellCheck kurulu olmadığından `kurulum_test.py` içindeki bir test atlandı. Ağdan indirme yapılmadı. |
+| `calistir_uretilenler` | 65 güncel, 0 yenilendi. Üretilen tablo commiti gerekmiyor. |
+| `calistir_belge_baglari` | 150 belge |
+| `calistir_chatgpt_kopru` | Kart ve 322 test geçti. Bölüm 99 dahil 324 doğrulama satırı, 193,41 sn. |
+| `lint` | 7,08 sn, uyarı yok |

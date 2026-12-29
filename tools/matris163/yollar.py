@@ -42,13 +42,11 @@ def durumlar(tipler):
 
 
     for yer, dt in YOL.items():
-        kurallar = dict.fromkeys(("DT-BEL-001", "DT-TIP-004", "DT-SOZDIZIM-001", dt))
+        temel = ("DT-BEL-001", "DT-TIP-004", "DT-SOZDIZIM-001", dt)
         for i in ("alan", "iç_alan", "bütün", "kopyala", "ikinci", "iki_yaz", "çağır", "öğe"):
             t = "Dizi<tam64>" if i == "öğe" else "Kayıt"
-            if i == "çağır":
-                kurallar["DT-TIP-006"] = None
+            kurallar = dict.fromkeys(temel + (("DT-TIP-006",) if i == "çağır" else ()))
             yield Durum(yer, t, i, t, 13, 2**34 + 37, ",".join(kurallar), "", "", aile="yazma")
-            kurallar.pop("DT-TIP-006", None)
 
 
 def beklenen(d):
@@ -127,6 +125,8 @@ def ornek(d, ad):
         islem = f"x = {b}; değişken yol = x;"
     if y == "alıcı_alan":
         islem += " eğer k.sol != 31 veya k.sağ != 47 { ver -501; }"
+    elif y == "alıcı_öğe":
+        islem += " eğer s[0] != 31 veya s[2] != 47 { ver -501; }"
     govde = f"{bas} {islem} yaz_tam64(yol olarak tam64); yaz_karakter(' '); ver {x} olarak tam64;"
     if y == "alıcı_küresel":
         govde = "güvensiz { " + govde + " }"

@@ -13,6 +13,8 @@ SAYI = {"tam8", "tam32", "tam64", "dtam8", "dtam64", "kesirli32", "kesirli64"}
 SKALER = SAYI | {"mantıksal", "karakter"}
 YAPI = {"üçlü", "kutu"}
 BOYUT = {"yer": 19, "tip": 16, "işlem": 18}
+# Bir üretici eksik kalsa da boş olmayan eski matris tek başına geçmesin.
+AILE_BOYUT = {"yazma": 177, "geçici": 6, "bağlam": 8 * 6 * 6, "sıra": 2 * (6 + 12)}
 
 
 @dataclass(frozen=True)
@@ -103,6 +105,9 @@ def matris(dosya=VERI / "eksenler.json"):
             if d.aile != ad or not tanim.issuperset(d.kurallar.split(",")):
                 raise ValueError(f"bilinmeyen aile veya DT: {d}")
             durumlar.append(d)
+    sayilar = Counter(d.aile for d in durumlar if d.aile)
+    if sayilar != AILE_BOYUT:
+        raise ValueError(f"eksik aile veya birleşim: {sayilar}")
     if len({d.ad for d in durumlar}) != len(durumlar):
         raise ValueError("yinelenen birleşim")
     return durumlar
