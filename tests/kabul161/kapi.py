@@ -114,6 +114,8 @@ class Aktar(unittest.TestCase):
             ("kosu", "updated_at", "2999-01-01T00:00:00Z"), ("kosu", "head_sha", ""),
             ("kosu", "head_sha", "0"*40), ("kosu", "path", "baska.yml"),
             ("is", "name", "Linux"), ("is", "run_id", 999), ("is", "head_sha", "a"*40),
+            ("is", "run_url", "https://api.github.com/repos/baska/kemgu/actions/runs/101"),
+            ("is", "labels", ["ubuntu-latest"]),
             ("is", "status", "in_progress"), ("is", "conclusion", "skipped"), ("is", "id", 2),
             ("is", "steps", []), ("adim", "conclusion", "skipped"),
         ):
@@ -207,6 +209,16 @@ class Rapor(unittest.TestCase):
         self.assertEqual(self.deger("H5.11", self.iz, esik="G6 · son 1 birleşme")["durum"], "karşılandı")
         self.assertIn("kapı eksik", self.deger("H1.6", self.iz)["neden"])
         self.assertEqual(self.deger("H1.14", self.iz)["durum"], "karşılandı")
+
+    def test_ayri_yuzeyler(self):
+        self.yuzey.yerel = ["belgeler/G6_Mini_Ilk_Acilis.md"]
+        iz = durum.Kanit(self.iz.tarih, self.tam, "kilavuz@"+"a"*64+":8", kayit.KILAVUZ, 0)
+        self.assertEqual(self.deger("H8.3", iz)["durum"], "bayat")
+        self.assertEqual(self.deger("H1.14", self.iz)["durum"], "karşılandı")
+        self.yuzey = durum.Yuzey(KOK)
+        self.yuzey.yerel = ["tools/g6/acilis.py"]
+        for ad in ("H1.6", "H5.11", "H8.3"):
+            self.assertEqual(self.deger(ad, iz)["durum"], "bayat")
 
 
 class Kilavuz(unittest.TestCase):

@@ -89,6 +89,13 @@ Kılavuz [fiziksel.tsv](fiziksel.tsv) düzenini korur. Kaynağı
 Karma PXE ve USB dosyalarının SHA-256 özetlerinin bu sırayla
 birleştirilmiş 64 baytının SHA-256 değeridir. Satır PXE kabuğunu gösterir.
 
+H5.11, D-984 onayından sonraki ilk ebeveyn birleşmelerini yerel
+`origin/main` üzerinden okur. Bu başvuru yoksa yerel `main` kullanılır.
+Güncel geçmişe göre eksikler terminalde ve JSON'da tek tek gösterilir.
+Kullanıcı son kaç birleşmenin yeterli olduğuna karar verirse
+`olcut.tsv` içindeki eşik metninin sonuna ` · son N birleşme` eklenir.
+Sayı yokken eksiksiz kayıt dahi kullanıcı kararı bekler.
+
 ## Birden fazla kaynağa dayanan ölçütler
 
 - H0 ve H1.12 için derleme_olcum günlüğündeki `C-SON` satırı

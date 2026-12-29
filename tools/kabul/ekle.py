@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from tempfile import NamedTemporaryFile
+from tempfile import TemporaryDirectory
 
 from kanit import KOK, Kanit, hata
 
@@ -61,9 +61,15 @@ def ci(ham):
         if (sayi(gorev["run_id"]) != no or gorev["head_sha"] != tam or kosu["head_sha"] != tam
                 or gorev.get("run_attempt", 1) != kosu.get("run_attempt", 1)):
             raise ValueError("CI koşusu veya commit uyuşmuyor")
+        if "run_url" in gorev and gorev["run_url"] != f"https://api.github.com/repos/{DEPO}/actions/runs/{no}":
+            raise ValueError("CI işinin deposu veya koşusu farklı")
         ad = gorev["name"].split(" ", 1)[0].lower()
         if ad not in ("windows", "linux"):
             raise ValueError("Bilinmeyen CI işletim sistemi")
+        if "labels" in gorev:
+            onek = "windows-" if ad == "windows" else "ubuntu-"
+            if not any(etiket.lower().startswith(onek) for etiket in gorev["labels"]):
+                raise ValueError("CI koşucusu ve işletim sistemi farklı")
         adimlar = gorev["steps"]
         for adim in adimlar:
             basari(adim)
@@ -176,12 +182,15 @@ def ekle(a):
     for s in yeni:
         print("\t".join(s[k] for k in baslik.split()))
     if a.yaz:
-        with NamedTemporaryFile("w", encoding="utf-8", newline="", dir=yol.parent, delete=False) as f:
-            yedek = Path(f.name)
-            yazici = csv.DictWriter(f, fieldnames=baslik.split(), delimiter="\t", lineterminator="\n")
-            yazici.writeheader()
-            yazici.writerows(eski)
-        yedek.replace(yol)
+        # Var olan satırların baytlarını ve dosya izinlerini koru.
+        with TemporaryDirectory(dir=yol.parent) as td:
+            gecici = Path(td) / yol.name
+            onceki = yol.read_bytes()
+            gecici.write_bytes(onceki if onceki.endswith(b"\n") else onceki+b"\n")
+            with gecici.open("a", encoding="utf-8", newline="") as f:
+                csv.DictWriter(f, fieldnames=baslik.split(), delimiter="\t", lineterminator="\n").writerows(yeni)
+            gecici.chmod(yol.stat().st_mode)
+            gecici.replace(yol)
 
 
 def main():
@@ -194,7 +203,15 @@ def main():
     p.add_argument("--yaz", action="store_true", help="Önerilen satırları kaydet")
     a = p.parse_args()
     try:
-        ekle(a)
+        if a.yaz:
+            kilit = DIZIN / ".kayit-kilidi"
+            kilit.mkdir()
+            try:
+                ekle(a)
+            finally:
+                kilit.rmdir()
+        else:
+            ekle(a)
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, csv.Error,
             subprocess.CalledProcessError) as exc:
         p.error(f"Kanıt reddedildi · {exc}")

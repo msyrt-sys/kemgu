@@ -51,7 +51,7 @@ H7.2	Fiziksel ARM64 açılışı	En az bir kartta kabuk hazır	smp_queue_arm	fiz
 H7.3	Aynı kartta kuyruk	Bariyerli ürün yeşil, bariyersiz sabotaj kırmızı	smp_queue_arm	fiziksel	test/*smp_queue* tests/qemu/*kuyruk*	-
 H8.1	Tohumdan kurulum	Temiz kopyada ilk program ve dil sunucusu	calistir_kurulum	otomatik	tools/kapi/kurulum.py	-
 H8.2	Önyükleme kılavuzu	QEMU üzerinde ARM64, USB ve PXE adımları	calistir_kurulum_qemu	otomatik	tests/qemu/kurulum77.py	-
-H8.3	G6 kurulum kılavuzu	Fiziksel PXE ve USB adımları güncel	PXE+USB	fiziksel	belgeler/G6* belgeler/kurulum/* tools/g6/*	-
+H8.3	G6 kurulum kılavuzu	Fiziksel PXE ve USB adımları güncel	PXE+USB	fiziksel	belgeler/G6* belgeler/kurulum/* belgeler/KURULUM.md belgeler/KEMGU_Kurulum.md tools/g6/*	-
 H8.4	Dil kitabı	Örnek çıktıları ve retler doğrulanır	calistir_kitap	otomatik	tools/belge/ornek*	-
 H8.5	Kullanıcı kılavuzu	Komut ve çıktılar eşleşir	calistir_kilavuz	otomatik	tests/qemu/kilavuz_oturum.py	-
 H8.6	Belge bağlantıları	Yerel yollar, çapalar ve komutlar geçerli	calistir_belge_baglari	otomatik	belgeler/*	-
