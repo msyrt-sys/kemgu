@@ -10,9 +10,9 @@ cekirdek_anahtari() (
     moduller=$(python3 test/cekirdek_modulleri.py "$2") || return 1
     {
         printf '%s\n' "$moduller"
-        printf '%s\n' "${cekirdek_ir[*]}" "${clang_surumu%%$'\n'*}" "${lld_surumu%%$'\n'*}"
-        printf 'bayrak=%s\n' "${KEMGU_CEKIRDEK_BAYRAK:-}"   # [D-846] derleyici bayrağı anahtarda
-        sha256sum -- "$@" | cut -d' ' -f1
+        # Aynı sürüm etiketli iki farklı araç veya farklı argüman sınırları eşleşmesin.
+        printf '%s\0' "${cekirdek_ir[@]}" "$clang_surumu" "$lld_surumu" "${KEMGU_CEKIRDEK_BAYRAK:-}"
+        sha256sum -- "$@" "$(command -v clang)" "$(command -v ld.lld)" "${BASH_SOURCE[0]}" | cut -d' ' -f1
     } | sha256sum | cut -c1-32
 )
 
@@ -23,7 +23,7 @@ cekirdek_kopyala() {
     cp -- "${yollar[@]}" "$hedef/"
 }
 
-cekirdek_onbellek() {
+cekirdek_onbellek() (
     local w=$1 derleyici=$2 baglayici=$3
     shift 3
     local suzgec=test/strip_defined_declares.awk kok anahtar kayit ara
@@ -31,6 +31,15 @@ cekirdek_onbellek() {
     if [[ ${KEMGU_CEKIRDEK_ONBELLEK:-1} == 1 ]]; then
         anahtar=$(cekirdek_anahtari "$derleyici" "$w/comb.kem" "$suzgec" "$baglayici" "$@") || return 1
         kayit="$kok/$anahtar"
+        # İki make aynı soğuk çekirdeği derlemesin. Kilit alındıktan sonra
+        # kaydı yeniden sınamak gerekir. Alt kabuk her dönüşte tanıtıcıyı kapatır.
+        # Kilit dosyaları budanmaz. Öneke göre en çok 256 tanedir.
+        if [[ ! -d $kayit ]] && command -v flock >/dev/null; then
+            local kilit
+            mkdir -p -- "$kok" || return 1
+            exec {kilit}>"$kok/.kilit-${anahtar:0:2}" || return 1
+            flock -x "$kilit" || return 1
+        fi
         if [[ -d $kayit ]] && cekirdek_kopyala "$kayit" "$w" 2>/dev/null; then
             touch -c -- "$kayit" || return 1
             echo "CEKIRDEK_ONBELLEK isabet ${anahtar:0:12} ($derleyici)"
@@ -58,7 +67,7 @@ cekirdek_onbellek() {
         done < <(ls -1dt -- "$kok"/* 2>/dev/null)
         echo "CEKIRDEK_ONBELLEK derlendi ${anahtar:0:12} ($derleyici)"
     fi
-}
+)
 
 bm_calisma_baslat() {
     if [[ -n ${BM_CALISMA_DIZINI:-} ]]; then
