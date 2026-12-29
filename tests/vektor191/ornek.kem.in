@@ -11,7 +11,7 @@ işlev main() -> tam32 {
     eğer vektor_maske(m) != 6 { ver 1; }
     eğer vektor_bit_say(m) != 2 { ver 2; }
     eğer vektor_ve_azalt(m) veya (vektor_veya_azalt(m) == yanlış) { ver 3; }
-    değişken ters = vektor_karistir(a);
+    değişken ters = vektor_karistir(a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);
     değişken yarim = vektor_birlestir(vektor_ust(a), vektor_alt(a));
     vektor_sakla(d, 0, c);
     değişken j: tam32 = 0;
@@ -27,8 +27,8 @@ işlev main() -> tam32 {
     değişken x: vektör<tam32, 4> = vektor_doldur(-3);
     değişken y: vektör<dtam32, 4> = vektor_doldur(255);
     değişken f: vektör<kesirli32, 4> = vektor_doldur(-2.5);
-    eğer vektor_eleman(genis191(x), 3) != -3 { ver 7; }
-    eğer vektor_eleman(dar191(y), 2) != -1 { ver 8; }
-    eğer vektor_eleman(kesir191(f), 1) != -2 { ver 9; }
+    eğer vektor_eleman(x olarak vektör<tam64, 4>, 3) != -3 { ver 7; }
+    eğer vektor_eleman(y olarak vektör<tam8, 4>, 2) != -1 { ver 8; }
+    eğer vektor_eleman(f olarak vektör<tam32, 4>, 1) != -2 { ver 9; }
     ver 0;
 }

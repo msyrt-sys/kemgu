@@ -7,14 +7,13 @@ işlev bayt191(d: Dizi<dtam8>) -> tam32 {
     değişken bir: vektör<dtam8, 16> = vektor_doldur(1);
     değişken yok: vektör<dtam8, 16> = vektor_doldur(0);
     iken i <= n - 64 {
-        değişken v0: vektör<dtam8, 16> = vektor_yukle(d, i);
-        değişken b0 = vektor_sec(vektor_esit(v0, hedef), bir, yok);
-        değişken v1: vektör<dtam8, 16> = vektor_yukle(d, i + 16);
-        değişken b1 = vektor_sec(vektor_esit(v1, hedef), bir, yok);
-        değişken v2: vektör<dtam8, 16> = vektor_yukle(d, i + 32);
-        değişken b2 = vektor_sec(vektor_esit(v2, hedef), bir, yok);
-        değişken v3: vektör<dtam8, 16> = vektor_yukle(d, i + 48);
-        değişken b3 = vektor_sec(vektor_esit(v3, hedef), bir, yok);
+        değişken blok: vektör<dtam8, 64> = vektor_yukle(d, i);
+        değişken alt = vektor_alt(blok);
+        değişken ust = vektor_ust(blok);
+        değişken b0 = vektor_sec(vektor_esit(vektor_alt(alt), hedef), bir, yok);
+        değişken b1 = vektor_sec(vektor_esit(vektor_ust(alt), hedef), bir, yok);
+        değişken b2 = vektor_sec(vektor_esit(vektor_alt(ust), hedef), bir, yok);
+        değişken b3 = vektor_sec(vektor_esit(vektor_ust(ust), hedef), bir, yok);
         s = s + (vektor_topla((b0 + b1) + (b2 + b3)) olarak tam32);
         i = i + 64;
     }
@@ -100,7 +99,7 @@ işlev json191(d: Dizi<dtam8>) -> tam32 {
 }
 
 // Boşlukları at, kalan baytların sırasını koru. Çıkış d kadar yer tutar.
-// Her satırın dört biti 1, 2, 4, 8 şeritlik kaydırma seçimlerini gösterir.
+// Satırdaki dizinler kalan baytları sırayla seçer. 255, boş şeritleri sıfırlar.
 // Yalnız dönen uzunluk kadar bayt geçerlidir.
 işlev suz191(d: Dizi<dtam8>, tablo: Dizi<dtam8>, sonuc: Dizi<dtam8>) -> tam32 {
     değişken n = dizi_boyut(d);
@@ -112,15 +111,7 @@ işlev suz191(d: Dizi<dtam8>, tablo: Dizi<dtam8>, sonuc: Dizi<dtam8>) -> tam32 {
         değişken m = vektor_esit(v, bosluk);
         değişken satir = (vektor_maske(m) olarak tam32) * 16;
         değişken dizin: vektör<dtam8, 16> = vektor_yukle(tablo, satir);
-        değişken bir: vektör<dtam8, 16> = vektor_doldur(1);
-        değişken iki: vektör<dtam8, 16> = vektor_doldur(2);
-        değişken dort: vektör<dtam8, 16> = vektor_doldur(4);
-        değişken sekiz: vektör<dtam8, 16> = vektor_doldur(8);
-        değişken a = vektor_sec(vektor_esit(dizin & bir, bir), kaydir1(v), v);
-        değişken b = vektor_sec(vektor_esit(dizin & iki, iki), kaydir2(a), a);
-        değişken c = vektor_sec(vektor_esit(dizin & dort, dort), kaydir4(b), b);
-        değişken e = vektor_sec(vektor_esit(dizin & sekiz, sekiz), kaydir8(c), c);
-        vektor_sakla(sonuc, s, e);
+        vektor_sakla(sonuc, s, vektor_tablo(v, dizin));
         s = s + (16 - vektor_bit_say(m));
         i = i + 16;
     }

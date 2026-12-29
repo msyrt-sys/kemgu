@@ -44,3 +44,13 @@ tek yer değişti. Çıkış 1, tek beklenen tanı ve boş IR birlikte denetlend
 Aralık, sabitlik, boy, tür, gizlilik, skaler E004 ve yanlış arite kapsandı.
 Yedi işlev ve yedi yerel kapanışın iki çalıştırmasında da sonuç 42.
 Kısa kapı 191'in matrisini önkoşul olarak bir kez çalıştırıyor.
+
+## 5. Tarama
+
+23.49. İki kipte örnek ve dört tarama geçti. 65.536 boşluk maskesi,
+beş desen ve 0…512 uzunluklar. C ve KEMGU süzmesi aynı 1 MiB dizin
+tablosunu okuyor. Dizin yerine metin vektörünü verince kâhin çıkış 1
+ile içerik farkını yakaladı (iş 3, kip 1, boy ve iki uzunluk da 16).
+Bayt saymada tek geniş indirgemenin oranı %32,6'da kaldı. 64 baytlık
+yükü yarılarla dört parçaya ayırınca %91,5 ölçüldü. Aynı turda UTF-8
+%107,8, JSON %96,5, süzme %114,5. İşlemci 0, -O2, yedi turun ortancası.

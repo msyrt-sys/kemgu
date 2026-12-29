@@ -55,7 +55,7 @@ def makine_sina(td):
 
 
 def ornek(td):
-    kod = islemler.temel() + oku("ornek.kem.in")
+    kod = oku("ornek.kem.in")
     ir = derle(td, "ornek", kod)
     for kip in ("-O0", "-O2"):
         exe = td / ("ornek" + kip + ".exe")
@@ -110,8 +110,7 @@ işlev main() -> tam32 {{
 
 
 def tarama(td, olc):
-    kod = "".join(islemler.kaydir(i) for i in (1, 2, 4, 8))
-    ir = derle(td, "hiz", kod + islemler.maske(16) + oku("tarama.kem.in"))
+    ir = derle(td, "hiz", oku("tarama.kem.in"))
     simd = ["-mssse3"] if platform.machine().lower() in ("x86_64", "amd64") else []
     for kip in (("-O2",) if olc else ("-O0", "-O2")):
         exe = td / ("hiz" + kip + ".exe")
