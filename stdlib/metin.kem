@@ -430,9 +430,16 @@ genel işlev bul_tum(s: metin, alt: metin) -> Dizi<tam32> {
         değişken aranan = metin_bayt(alt, 0);
         değişken konumlar: Dizi<tam32> = [];
         değişken i = 0;
-        için b: metin_baytlari(s) {
-            eğer b == aranan { dizi_ekle(konumlar, i); }
-            i = i + 1;
+        değişken d = metin_baytlari(s);
+        değişken n = dizi_boyut(d);
+        iken i < n {
+            i = metin_atla(d, i, aranan);
+            değişken son = n;
+            eğer i <= n - 16 { son = i + 16; }
+            iken i < son {
+                eğer d[i] == aranan { dizi_ekle(konumlar, i); }
+                i = i + 1;
+            }
         }
         ver konumlar;
     }
