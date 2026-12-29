@@ -33,3 +33,27 @@ Eski adresi kullanmama yükümlülüğü programcıya ait.
 0 bayt, boş metinle boşaltınca `abc` kaldı. İlk sonuç her tamponun veri
 kaybedeceği anlamına gelmez. Yanlış tipli `dosya_yaz(f, 0)` T001 verir.
 Boşaltmayı atlamak derleme hatası değildir. Fiziksel kalıcılık ölçülmedi.
+
+## C171-004 · Aynı çıkış koduyla değişen tanılar
+
+[Tablodaki](../../tests/kural171/bekleyen.tsv) programları ayrı ayrı
+`--check` ile ölçtüm. Üç değişim için eski ve yeni çıkış 1.
+
+| Karar | Bugün | Taşıma işareti |
+|---|---|---|
+| 9 | L001 başlığında `paket` yok. Kaynak çiziminde var. | L001 başlığında bağın adı |
+| 13 | `hiç::V` ayrıştırılıyor, `C::V` ile sınanınca T001 | Ayrıştırma tanısı |
+| 15 | `rr.oku()` T007, `rr.oku::<tam32>(1)` T044 | Açık tipli çağrıda T007 |
+
+9'da `kullan(paket.r); imha(paket);` geçiyor. 15'te bir kat açınca
+iki çağrı da geçiyor. Yalın çağrı 169'daki D-1445 ile zaten korunuyor.
+Yeni derleyici bu ağaçta yok. Geçiş bildirimi için yeni yanıtlar
+bellekte verildi, gerçek yeni tanılar ölçülmedi.
+
+## C171-005 · İndisin gösterdiği yer
+
+`d: Dizi<tam32>` için `yaz(&değişken d[i], &değişken d[j])` bugün
+iki T022 verir. DT-BEL-001 doğrudan öğeye değiştirilebilir başvuru
+almayı engelliyor. Karar 7 için geçerli örnek `Dizi<&değişken tam32>`
+üzerinde `yaz(d[i], d[j])`. İndislerin çalışma anında farklı olacağını
+derleyicinin kanıtladığı varsayılmadı.

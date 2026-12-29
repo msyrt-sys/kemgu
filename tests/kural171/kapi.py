@@ -11,6 +11,9 @@ import tempfile
 import time
 
 DIZIN = Path(__file__).resolve().parent
+sys.path.insert(0, str(DIZIN))
+from bekleyen import ornekleri_sina
+
 sys.path.insert(0, str(DIZIN.parent / "kural169"))
 from ornekler import KITAP, gecisler
 from ornek_denetle import oku
@@ -140,6 +143,7 @@ if __name__ == "__main__":
     basla = time.monotonic()
     try:
         guncel()
+        ornekleri_sina(kontrol)
     except (OSError, ValueError, subprocess.SubprocessError) as hata:
         sys.exit(str(hata))
     print(f"Kural 171 geçti. {time.monotonic() - basla:.2f} sn.")

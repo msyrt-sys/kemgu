@@ -22,3 +22,13 @@ seçildiğinde yalnız bölüm kapıları doğrudan çağrıldı.
   (mevcut C129-002 bekliyor) ve 121 soru. 40 DT, 123 doğrulama,
   137 çift, 278 hüküm. Kayıt 981 kapı saydı. `calistir_chatgpt_kopru`
   79 sn, kart ve 322 test geçti. Atlama yok.
+
+## B · 17.40
+
+- 9 karar, 12 tam program. 7 kabulden rete geçiş, çıkışı aynı kalacak
+  3 tanı değişimi ve 2 değişmemesi gereken örnek. Sürüm notundaki 10
+  öneri programın içinde ayrı ayrı denetlendi. Benzetilen yeni sonuçlarda
+  tam 10 “bekleyen artık geçerli, satırı taşı” bildirimi alındı.
+- Seçimde yine QEMU var. Doğrudan `calistir_kural171` 4,43 sn,
+  `calistir_kural169` 6,97 sn (58 geçiş, 41 kitap örneği, 45 ek ölçüm,
+  5 bozma), `calistir_belge_baglari` 150 belge. Üçü geçti, atlama yok.

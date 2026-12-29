@@ -14,7 +14,7 @@ Boş çıktı bloğu sessiz sonlanma demektir.
 [Sözcükler](#dt-soz-001) · [Sözdizimi](#dt-sozdizim-001) ·
 [Tipler](#dt-tip-001) · [Modüller](#dt-mod-001) · [Bellek](#dt-bel-001) ·
 [Eşzamanlılık](#dt-es-001) · [Çalışma zamanı](#dt-cal-001) ·
-[Yerleşikler](#dt-yer-001) · [Açık kararlar](#kararlar)
+[Yerleşikler](#dt-yer-001) · [Bekleyen kurallar](#bekleyen-kurallar) · [Açık kararlar](#kararlar)
 
 [Terimler, kural dizini ve kitap bağlantıları](dizin.md) · [Uyumluluk taslağı](#uyumluluk)
 
@@ -2042,6 +2042,23 @@ işlev main() -> tam32 {
 yapı DosyaTutamacı { a: tam32; }
 işlev main() -> tam32 { ver 0; }
 ```
+
+<a id="bekleyen-kurallar"></a>
+
+## Onaylanan ve uygulaması beklenen kurallar
+
+Bu bölüm sonraki denetimi tarif eder. Bugünkü derleyicinin kabul ettiği
+yazımlar ve [taşıma örnekleri](../Surum_Notlari_1.0.md) ayrı gösterilir.
+
+| İlgili kural | Beklenen değişiklik |
+|---|---|
+| [Kapanış](#dt-tip-005) | Değerle yakalanan sayıya kapanış içinde yeniden atama reddedilecek. Yeni sayıyı sonuç olarak döndürün. |
+| [Eşleşme](#dt-tip-007) | Tamsayıda kalan her değeri kapsayan bir kol gerekecek. Örneğin son kola `_ => {}` yazın. |
+| [Desen](#dt-tip-007) | Görünür bir sabitin adı desen bağı olarak reddedilecek. Sayıyı sınamak için değerini, bağlamak için başka bir ad yazın. |
+| [Başvuru](#dt-bel-001) | Aynı çağrıda aynı yere iki değiştirilebilir başvuru verildiği yazımdan açıksa çağrı reddedilecek. Ayrı alanlar serbest. Değişken indislerden eşitlik çıkarılmayacak. Bu karar `&değişken d[i]` yasağını kaldırmaz. |
+| [Lineer yapı](#dt-bel-002) | Alanı tüketmek bütünü tüketmez. Bu kural bugün de geçerli. L001 iletisi tüketilmeyen bağın adını da söyleyecek. |
+| [Bildirim ve desen](gramer.md) | Ayrıştırıcı boş tip parametresi listesini, aralarında virgül olmayan varyantları ve `hiç::V` desenini reddedecek. |
+| [Yöntem alıcısı](#dt-tip-006) | `&&S` üzerinde doğrudan çağrı açık tip argümanıyla da T007 verecek. Bugün yalın çağrı T007 verirken açık tipli örnek T044 veriyor. |
 
 <a id="kararlar"></a>
 
