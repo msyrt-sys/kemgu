@@ -1,0 +1,118 @@
+// Sabit kapasiteli tam32 eşlem ve küme. Bir grubun bütün anahtar
+// adayları, ilk boş yuva aramayı durdurmadan ÖNCE denetlenir.
+kullan stdlib::temel::denetli::{ panikle };
+
+genel yapı Gruplu {
+    iz: Dizi<tam8>;
+    anahtar: Dizi<tam32>;
+    veri: Dizi<tam32>;
+    sira: Dizi<tam8>;
+}
+
+// 0..127 parmak izi, -1 boş, -2 mezar, -3 son gruptaki dolgu.
+genel işlev grup_olustur(kapasite: tam32) -> Gruplu {
+    değişken n = kapasite;
+    eğer n < 1 { n = 1; }
+    eğer n > 715827882 { panikle("PANIK: tablo kapasitesi cok buyuk (grup_olustur)"); }
+    değişken boy = ((n + 15) / 16) * 16;
+    değişken iz: Dizi<tam8> = dizi_olustur(boy);
+    değişken a: Dizi<tam32> = dizi_olustur(n);
+    değişken b: Dizi<tam32> = dizi_olustur(n);
+    değişken s: Dizi<tam8> = dizi_olustur(16);
+    değişken i = 0;
+    iken i < 16 { dizi_ekle(s, i olarak tam8); i = i + 1; }
+    i = 0;
+    iken i < n {
+        dizi_ekle(iz, -1);
+        dizi_ekle(a, 0);
+        dizi_ekle(b, 0);
+        i = i + 1;
+    }
+    iken i < boy { dizi_ekle(iz, -3); i = i + 1; }
+    ver Gruplu { iz: iz, anahtar: a, veri: b, sira: s };
+}
+
+işlev grup_ilk(m: vektör<mantıksal, 16>, s: vektör<tam8, 16>) -> tam32 {
+    değişken yok: vektör<tam8, 16> = vektor_doldur(16);
+    ver vektor_min(vektor_sec(m, s, yok)) olarak tam32;
+}
+
+işlev grup_karma(x: tam32) -> tam32 {
+    ver (x ^ ((x >> 16) & 65535)) * 1664525;
+}
+
+// Bulunan indis >= 0, eklenecek yer -(indis+2), yok/dolu -1.
+işlev grup_ara(t: Gruplu, x: tam32, ekle: mantıksal) -> tam32 {
+    değişken iz = t.iz;
+    değişken a = t.anahtar;
+    değişken boy = dizi_boyut(iz);
+    değişken h = grup_karma(x);
+    değişken i = (((h >> 7) & 33554431) % (boy / 16)) * 16;
+    değişken kalan = boy;
+    değişken bos: vektör<tam8, 16> = vektor_doldur(-1);
+    değişken mezar: vektör<tam8, 16> = vektor_doldur(-2);
+    değişken aranan: vektör<tam8, 16> = vektor_doldur((h & 127) olarak tam8);
+    değişken s: vektör<tam8, 16> = vektor_yukle(t.sira, 0);
+    değişken yer = -1;
+    iken kalan > 0 {
+        değişken v: vektör<tam8, 16> = vektor_yukle(iz, i);
+        değişken aday = vektor_esit(v, aranan);
+        eğer vektor_veya_azalt(aday) {
+            değişken j = grup_ilk(aday, s);
+            iken j < 16 {
+                eğer vektor_eleman(aday, j) ve a[i + j] == x { ver i + j; }
+                j = j + 1;
+            }
+        }
+        eğer ekle ve yer == -1 {
+            değişken j = grup_ilk(vektor_esit(v, mezar), s);
+            eğer j < 16 { yer = -2 - (i + j); }
+        }
+        değişken acik = vektor_esit(v, bos);
+        eğer vektor_veya_azalt(acik) {
+            eğer ekle ve yer == -1 { ver -2 - (i + grup_ilk(acik, s)); }
+            ver yer;
+        }
+        kalan = kalan - 16;
+        i = i + 16;
+        eğer i == boy { i = 0; }
+    }
+    ver yer;
+}
+
+genel işlev grup_koy(t: Gruplu, x: tam32, y: tam32) -> tam32 {
+    değişken j = grup_ara(t, x, doğru);
+    eğer j == -1 { ver -1; }
+    eğer j >= 0 { dizi_yaz(t.veri, j, y); ver 0; }
+    j = -2 - j;
+    dizi_yaz(t.anahtar, j, x);
+    dizi_yaz(t.veri, j, y);
+    dizi_yaz(t.iz, j, ((grup_karma(x)) & 127) olarak tam8);
+    ver 1;
+}
+
+genel işlev grup_bul(t: Gruplu, x: tam32) -> seçimlik<tam32> {
+    değişken j = grup_ara(t, x, yanlış);
+    eğer j < 0 { ver hiç; }
+    ver değer(dizi_al(t.veri, j));
+}
+
+genel işlev grup_sil(t: Gruplu, x: tam32) -> mantıksal {
+    değişken j = grup_ara(t, x, yanlış);
+    eğer j < 0 { ver yanlış; }
+    dizi_yaz(t.iz, j, -2);
+    ver doğru;
+}
+
+// Küme de aynı silme yolunu kullanır. İlk görülme sırasını giriş belirler.
+genel işlev grup_var(t: Gruplu, x: tam32) -> mantıksal {
+    ver grup_ara(t, x, yanlış) >= 0;
+}
+
+genel işlev grup_benzersiz(a: Dizi<tam32>) -> Dizi<tam32> {
+    değişken n = dizi_boyut(a);
+    değişken t = grup_olustur(n);
+    değişken b: Dizi<tam32> = dizi_olustur(n);
+    için x: a { eğer grup_koy(t, x, 1) == 1 { dizi_ekle(b, x); } }
+    ver b;
+}

@@ -519,3 +519,25 @@ tekrar_eden_mi([1, 2, 2]);  // doğru
 ```
 
 Kenar durum: Boş veya tek elemanlı dizide `yanlış`. İlk tekrar bulunduğunda kısa devre yaparak `doğru` döner.
+
+## Tam sayı dizileri için isteğe bağlı deneyler
+
+[Kitaplık dizininde](../../stdlib/) `paralel.kem.in` ve `gruplu.kem.in`
+adlarıyla iki ayrı KEMGU kaynağı bulunur.
+Deney programının yanına bu iki dosyayı kopyala. Dosya adlarının sonundaki
+`.in` uzantısını kaldır ve depo kökünden derle.
+[Deney dizinindeki](../../tests/hiz185/) `ithal.kem.in` örneği bu yöntemle sınanır.
+
+- `sirala_tam` tam32 dizisini yerinde sıralar. `suz_buyuk` verilen eşiğin
+  üzerindeki öğeleri ilk sıralarıyla yeni bir diziye alır.
+- `grup_benzersiz` her tam32 değerin ilk geçtiği konumu esas alır.
+  `grup_olustur` ile kurulan eşlemin sığası sabittir.
+- `paralel_bol` belirtilen aralığın bağımsız kopyasını verir.
+  `paralel_esle(a, c, tur)` her x değerine tur kez x²+c uygular.
+  `paralel_indirge(a, c, tur)` bu sonuçları tam64 içinde toplar.
+  Sıfır turda öğeler değişmez. İşçiler yalnızca yeterince büyük işlerde açılır.
+
+Dizi döndüren bir görevin bellek bölgesi birleşmeden sonra korunur.
+Uzun ömürlü süreçlerde tek çekirdekli yolları tercih et.
+[Ölçümler ve sınırlamalar](../../docs/drivers/codex185_bulgular.md)
+hangi boylarda görev başlatıldığını ve örnek süreleri gösterir.

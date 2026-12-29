@@ -1,0 +1,33 @@
+işlev carp185(m: tam32, n: tam32, p: tam32, buyuk: mantıksal) {
+    değişken a: Dizi<tam32> = dizi_olustur(m*n);
+    değişken b: Dizi<tam32> = dizi_olustur(n*p);
+    değişken i = 0;
+    iken i < m*n {
+        değişken x = (i*37 + 5) % 47 - 21;
+        eğer buyuk { x = -2147483647 - 1; }
+        dizi_ekle(a, x);
+        i = i + 1;
+    }
+    i = 0;
+    iken i < n*p {
+        değişken y = (i*13 + 7) % 31 - 16;
+        eğer buyuk {
+            y = 2147483647;
+            eğer i / p >= n / 2 { y = -2147483647; }
+            eğer arg_sayi() > 1 ve i == n*p-1 { y = 1; }
+        }
+        dizi_ekle(b, y);
+        i = i + 1;
+    }
+    değişken c = mat_carp_paralel(a, b, m, n, p);
+    için x: c { yazdir_tam(x); }
+    yazdir_tam(a[m*n-1]);
+    yazdir_tam(b[n*p-1]);
+}
+işlev main() -> tam32 {
+    carp185(8, 32, 17, doğru);
+    carp185(3, 5, 7, yanlış);
+    carp185(11, 129, 35, yanlış);
+    carp185(256, 256, 128, yanlış);
+    ver 0;
+}
