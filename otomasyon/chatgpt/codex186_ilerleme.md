@@ -78,3 +78,31 @@ bağımsız geri alma da kırmızı. Toplam disk komutunda +%4,31 maliyet var.
 - Kapsam, bütçe ve taşınabilirlik geçti. Geniş koşum kaydı bulunmadığı
   uyarısı alındı. Çizim sayacı değişince bayatlayan 158 envanteri yalnız
   araçla yenilendi. 846 kayıt, 121 çözülemedi, 0 hata.
+
+22.39–23.01. Test yardımcıları ve envanter ile seçim 32 hedefe çıktı.
+İlk geçişte yüzey haritası yeniden bayattı. Dalga 173 kaynağını her
+ELF kapısının okuduğunu varsayan 159 kapılı eşleşmeyi ayırdım. Gerçek
+kullanıcılar için konak ve seri x86 seçiliyor. Yüzey haritasında yalnız
+415 → 416 kaldı. 65 üretilen dosya güncel.
+
+23.01–23.25. Hazır ARM imajında calistir_hizos186 4 saniyede geçti.
+Son `make -j2 -k test_secili TABAN=7ce4aa100` 23.02.07–23.25.12,
+32 hedef, çıkış 0. Bu süre seçili hedeflerin toplamıdır. Yeni kapı
+süre eşiği kullanmıyor.
+
+- Doğrudan veya seçili şemsiyelerde calistir_hizos186, calistir_hiz174,
+  calistir_hiz176, calistir_hiz179, calistir_onarim181, calistir_arm_smp,
+  calistir_kem_os_arm ve calistir_kem_os_arm_ag geçti.
+- calistir_sabotaj158, calistir_kapi_kayit (993 kapı), calistir_kapi178,
+  calistir_uretilenler, calistir_belge_baglari, calistir_belge154,
+  calistir_kapi_secici ve calistir_chatgpt_kopru (kart + 322 test) geçti.
+- calistir_kapi_kapsam, calistir_kapi_butcesi, calistir_tarif_tasinabilir
+  ve `make -j1 -f tests/drivers/Makefile.drivers lint` geçti.
+  Koşucu birimlerinde 58 testin biri shellcheck bulunmadığından atlandı.
+- Son seçimde 10 düşük RAM açılışında üst bellek adımı ve normal kullanıcı
+  için tarih satırı atlandı. Dört süreçli paralellik ek ölçümü tek başına
+  CPU=0,99 altında 1,015, son seçimde CPU=1,00 altında 1,722 verdi.
+  İkisi de OLCULEMEDI. Eşik değişmedi, SMP hızlanması çıkarılmadı.
+- Kapsam denetimi 7ce4aa100 üzerinden yapıldı. 25 dosya izinli. Üretilen
+  yüzey haritası ve 158 envanteri son ayrı commit'te. Yalnız yerel
+  commitler var. Tam, geniş ve dayanıklılık koşumları entegrasyona kaldı.
