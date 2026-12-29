@@ -34,7 +34,8 @@ sayılmaz. Aynı kapı farklı eşikleri ayrı sonuçlarla ölçebilir.
   çıktısı bulunur. Tarih ilk zaman satırının UTC günüyle eşleşmelidir.
   Zaman dosyası tek başına ölçülen commit'i ve atlamaları göstermez.
 - `--takim` aynı başlığı taşıyan ham make günlüğünü de kabul eder.
-  Bu durumda yanındaki zaman.tsv kodları verir. Kapıya ait ayrı günlük
+  Bu durumda yanındaki zaman.tsv veya zaman.ham.tsv kodları verir.
+  Ters yönde de zaman kaydı yanındaki make.log okunur. Kapıya ait ayrı günlük
   yoksa ortak günlük kullanılır. Ortak hatalar ve atlamalar ilgili
   kapılara ayrılamıyorsa olumlu sonuç verilmez. En taşınabilir biçim
   [örnekteki](takim.txt) tek dosyadır. Başlıktan sonra her kapı için

@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 
-from kanit import KOK, Kanit, dogrula, hata, otomatik
+from kanit import KOK, Kanit, dogrula, hata, otomatik, sozcuk_sayisi
 
 sys.path.insert(0, str(KOK / "tools/kapi"))
 from kapi_haritasi import harita_oku
@@ -67,10 +67,11 @@ def fiziksel(yol, liste):
     return kayit
 
 
-def kapilar():
+def kapilar(*takimlar):
     ana = tarifleri_oku(KOK)
     alt = tarifleri_oku(KOK, "Makefile", SURUCU_MK)
-    takimda = alt_make_ulasimi(ana, alt)
+    takimda = set().union(*(alt_make_ulasimi(ana, alt, ad)
+                            for ad in takimlar or ("test_tumu",)))
     return {ad: ad in takimda for ad, t in (alt | ana).items()
             if ad.startswith("calistir_") and t.komut.strip()}
 
@@ -140,9 +141,16 @@ def degerlendir(m, tarifler, kayit, izler, yuzey):
         return sonuc("açık", "belge izi, imaj bilinmiyor")
     if k.commit and (neden := yuzey.bayat(m, k.commit)):
         return sonuc("bayat", neden)
-    if neden := hata(k):
+    if fizik:
+        # Operatörün hükmü ayrı alandadır. Örneğin bariyer sabotajında
+        # “kırmızı” sözcüğü başarılı fiziksel deneyin beklenen parçasıdır.
+        if k.kod or not k.commit or not k.gunluk.strip():
+            return sonuc("açık", "fiziksel kabul eksik veya başarısız")
+    elif neden := hata(k):
         return sonuc("açık", neden)
-    if not fizik and not dogrula(m, k.gunluk):
+    elif not dogrula(m, k.gunluk):
+        if kapi == "calistir_anahtar_kelime_kapisi" and (n := sozcuk_sayisi(k.gunluk)):
+            return sonuc("açık", f"ölçüm {n}, eşik {m['esik']}")
         return sonuc("açık", "eşik veya çıktı uyuşmuyor")
     return sonuc("karşılandı", "kanıt geçerli")
 

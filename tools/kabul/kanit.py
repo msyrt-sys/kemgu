@@ -10,7 +10,7 @@ import re
 KOK = Path(__file__).resolve().parents[2]
 UST = re.compile(r"commit=([0-9a-f]{7,40}) tarih=(\d{4}-\d\d-\d\d)")
 KAPI = re.compile(r"KAPI (calistir_\w+) rc=(\d+)")
-KIRMIZI = re.compile(r"🔴|\b(?:atla\w*|skip(?:ped)?|kaldı|kırmızı|başarısız|hata|failed?|error)\b|"
+KIRMIZI = re.compile(r"🔴|\b(?:atla\w*|skip(?:ped)?|kaldı|kırmızı|kirmizi|başarısız|hata|fail(?:ed)?|error)\b|"
                      r"\brc=[1-9]|\*\*\*|Traceback", re.I)
 
 
@@ -74,6 +74,7 @@ def zaman(yol, kapilar, ortak=None):
             once, hata = kayit.get(ad, (bas, 0))
             kayit[ad] = min(bas, once), hata or kod
     sonuc = {}
+    ortak_metin = oku(ortak) if ortak else ""
     for ad, (bas, kod) in kayit.items():
         tarih = str(datetime.fromtimestamp(bas, timezone.utc).date())
         dosyalar = [p for d in ("kapilar", "gunlukler", ".")
@@ -84,7 +85,7 @@ def zaman(yol, kapilar, ortak=None):
         if dosyalar or ortak:
             log = dosyalar[0] if dosyalar else ortak
             kaynak += " + " + log.name
-            ilk, _, metin = oku(log).partition("\n")
+            ilk, _, metin = (oku(log) if dosyalar else ortak_metin).partition("\n")
             if UST.fullmatch(ilk):
                 gun, commit = kimlik(ilk)
                 if gun != tarih:
@@ -97,7 +98,8 @@ def zaman(yol, kapilar, ortak=None):
 
 def otomatik(yol, kapilar):
     if yol.suffix == ".tsv":
-        return zaman(yol, kapilar)
+        ortak = yol.with_name("make.log")
+        return zaman(yol, kapilar, ortak if ortak.is_file() else None)
     # Ham make çıktısı kapı sınırlarını ve rc değerlerini taşımaz.
     # Aynı dizindeki zaman kaydını kullan. Ortak günlükteki hata herkesi etkiler.
     with yol.open(encoding="utf-8") as f:
@@ -107,7 +109,9 @@ def otomatik(yol, kapilar):
         return takim(yol)
     iz = yol.with_name("zaman.tsv")
     if not iz.is_file():
-        raise ValueError("Ham takım günlüğünün yanında zaman.tsv gerekli")
+        iz = yol.with_name("zaman.ham.tsv")
+    if not iz.is_file():
+        raise ValueError("Ham takım günlüğünün yanında zaman.tsv veya zaman.ham.tsv gerekli")
     return zaman(iz, kapilar, yol)
 
 
@@ -118,6 +122,7 @@ def hata(k):
         return "kapı günlüğü yok"
     # Başarılı özetlerdeki “0 hata” sayacını ve meşru “hatalı” sözcüğünü koru.
     temiz = re.sub(r"\b0 hata\b", "", k.gunluk)
+    temiz = re.sub(r"^Sabotaj hata reddedildi \(ABI hata satırı\)$", "", temiz, flags=re.M)
     if m := KIRMIZI.search(temiz):
         return f"günlükte {m[0]}"
     if not k.commit:
@@ -132,6 +137,10 @@ def satir(ad):
 def sayac(desen, metin):
     eslesme = re.findall(desen, metin, re.M)
     return eslesme[0] if len(eslesme) == 1 else None
+
+
+def sozcuk_sayisi(metin):
+    return sayac(r"^=== anahtar kelime kapısı: (\d+) sözcüğün tamamı gramerde geçiyor ===$", metin)
 
 
 def dogrula(m, metin):
@@ -150,8 +159,10 @@ def dogrula(m, metin):
                 return False
         return True
     if ad == "anahtar_kelime_kapisi":
-        n = sayac(r"^=== anahtar kelime kapısı: (\d+) sözcüğün tamamı gramerde geçiyor ===$", metin)
-        return n == m["esik"].removeprefix("= ")
+        n = sozcuk_sayisi(metin)
+        dizin = oku(KOK / "belgeler/dil/anahtar.md")
+        kayit = len(re.findall(r"^\| \S+ \| [A-Z_]+ \|$", dizin, re.M))
+        return n == m["esik"].removeprefix("= ") == str(kayit)
     if ad == "dil_tanimi":
         belge = oku(KOK / "belgeler/dil/KEMGU_Dil_Tanimi_1.0.md")
         kurallar = len(re.findall(r"^### DT-", belge, re.M))

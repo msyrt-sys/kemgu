@@ -18,3 +18,46 @@ veya QEMU içerirse paralel koşum kuralına göre yalnız izinli kapılar koşa
   G245 kapsamı doğrulandı. G186 yerel programı −3 ve 1 yazdı. Belge
   bağlantıları 140 belge, 12 ret sabotajı, rc 0. Seçici 766ed454
   tabanında test_tumu seçti, çalıştırılmadı.
+- [x] D · 07.09 TSİ. `make -j2 -f tests/drivers/Makefile.drivers calistir_kabul155`
+  21 test, 3,57 sn. İlk turdaki yanlış ret, uzun bellek deneyinin yalnız
+  kısa takımda aranmasından kaynaklandı. Sürüm notu denetimi artık iki
+  takımın tariflerini okuyor. Kayıt 961 farklı kapı, kapsam 631/631.
+  `make -j2 calistir_chatgpt_kopru` 174,24 sn, kart ve 322 test,
+  ek biçim testiyle 324 doğrulama satırı, 0 atlama. Seçici 766ed454
+  tabanında test_tumu seçti, çalıştırılmadı.
+- İlk `calistir_uretilenler` rc 2 verdi. Tek fark üretilen
+  KAPI_YUZEY_HARITASI.md. Tabanın kayıt tablosunda kısa takım 385,
+  dayanıklılık 44 görünüyordu. Gerçek sayılar 386 ve 45. Yeni kapıyla
+  kısa takım 387 oldu.
+
+## Sabotaj sonuçları
+
+| Bozma | Gözlenen sonuç |
+|---|---|
+| Kapıyı tarif kümesinden sil | ölçülmüyor |
+| Takım üyeliğini kaldır | açık |
+| Kanıtı sil | açık |
+| Commit'i sil | açık |
+| Commit'i sıfırlarla değiştir | bayat |
+| Dil tanımının son değişikliğinden önceki commit'i kullan | bayat |
+| Ek harita desenine dokun | bayat, komşu dosyada değişmedi |
+| CLI sayısını sıfırla | açık |
+| Kelime sayısı ile eşik veya dizin uyuşmasın | açık |
+| Ölçek 4,50 → 4,51 veya aynı kipi iki kez ölç | açık |
+| 156.250 KiB → 156.251 KiB | açık |
+| Günlüğe KIRMIZI, 🔴, ATLANDI, FAIL, rc=2, 1 hata veya çift özet ekle | her biri açık |
+| Üç kullanıcı kararı için yeşil günlük ver | üçü de kullanıcı kararı |
+| Kart ölçümü yerine otomatik kayıt ver | açık |
+| Fiziksel satırda eksik kaynak, eksik commit, çift tarih, yanlış tür veya hüküm | ret |
+| Zaman satırında kod 7 ardından kod 0 | açık |
+| Başlangıç zamanı NaN | ret |
+| Ortak günlükte atlama | açık |
+| Aynı kapıyı iki kez yaz | ret |
+| Kimliği çoğalt, türü boz, H9 ekle veya kararı geçti yap | ret |
+| Tabloda H0.1 → H0.0 | ret |
+| Sürüm notunda yorum sil veya uydurma kapı kullan | ret |
+
+Üç ek kod sabotajı bellekte derlenmiş ayrı kopyalarda uygulandı.
+Eksik kanıta, kullanıcı kararına ve bilinmeyen commit'e sırayla
+“karşılandı” döndürünce ilgili üç test beklenen açık, kullanıcı kararı
+ve bayat sonuçlarıyla çelişerek ayrı ayrı kırmızı verdi.
