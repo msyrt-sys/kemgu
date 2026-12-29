@@ -1,0 +1,90 @@
+kullan ornekler::orta145::ortak::*;
+kullan ornekler::orta145::satranc::tahta::*;
+kullan ornekler::orta145::satranc::hamle::*;
+kullan ornekler::orta145::girdi::*;
+
+işlev haklar(s: metin) -> mantıksal {
+    eğer s == "-" {
+        ver doğru;
+    }
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        değişken t = metin_kes(s, i, 1);
+        eğer bul("KQkq", t, 0) < 0 veya bul(s, t, 0) != i {
+            ver yanlış;
+        }
+        i = i + 1;
+    }
+    ver i > 0;
+}
+
+işlev işle(s: metin) -> metin {
+    değişken g = böl(kırp(s), 32);
+    eğer dizi_boyut(g) != 4 {
+        ver hata_yaz("FEN");
+    }
+    değişken d: Dizi<tam32> = dizi_olustur(64);
+    eğer konum_oku(g[0], d) == yanlış {
+        ver hata_yaz("tahta");
+    }
+    değişken r = 1;
+    eğer g[1] == "b" {
+        r = -1;
+    } değilse {
+        eğer g[1] != "w" {
+            ver hata_yaz("renk");
+        }
+    }
+    eğer haklar(g[2]) == yanlış {
+        ver hata_yaz("rok");
+    }
+    değişken ep = indis(g[3]);
+    eğer g[3] != "-" {
+        eğer ep < 0 veya d[ep] != 0 {
+            ver hata_yaz("geçiş");
+        }
+        eğer (r == 1 ve ep / 8 != 2) veya (r == -1 ve ep / 8 != 5) {
+            ver hata_yaz("geçiş");
+        }
+    }
+    eğer tehdit(d, şah(d, -r), -r) {
+        ver hata_yaz("sıra");
+    }
+    değişken hamle = birikim();
+    değişken puan: Dizi<tam32> = dizi_olustur(0);
+    yasal(d, r, g[2], ep, hamle, puan);
+    değişken n = dizi_boyut(hamle);
+    değişken risk = tehdit(d, şah(d, r), r);
+    eğer n == 0 {
+        eğer risk {
+            ver "mat";
+        }
+        ver "pat";
+    }
+    değişken en = 0;
+    değişken i = 1;
+    iken i < n {
+        eğer puan[i] > puan[en] {
+            en = i;
+        }
+        i = i + 1;
+    }
+    değişken ad = "oyun ";
+    eğer risk {
+        ad = "şah ";
+    }
+    değişken baş = üç(ad, ondalık(n), metin_birlestir(" ", hamle[en]));
+    ver üç(baş, kod_metin(10), birleştir(hamle, " "));
+}
+
+işlev main() -> tam32 {
+    eşleş girdiyi_oku() {
+        tamam(s) => {
+            yazdir_metin(işle(s));
+        }
+        hata(neden) => {
+            yazdir_metin(hata_yaz(neden));
+        }
+    }
+    ver 0;
+}
