@@ -91,3 +91,9 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 ## Ek ağ sınaması · 20.31
 
 - SACK açıkken sekiz halka başlangıcı, 16 sıra başlangıcı ve dört örtüşme boyu. 512 örnekte tam halkada FIN ve ilk kopya korundu. Taban gövdesi 79, sıra dışı veriyi ezme sabotajı 81. Seçici tam takım. Onarım kapısının 12 modeli 1,97 sn.
+
+## Birleşik ölçüm · 20.40
+
+- `make -j1 -k -f Makefile -f tests/drivers/Makefile.drivers` ile `calistir_onarim181 calistir_hiz174 calistir_arm_smp calistir_kem_os_arm calistir_arm_ag_yalitim calistir_arm_fd calistir_arm_http111 calistir_arm_kesme111 calistir_bm_x86_apic calistir_bm_x86_smp_ap calistir_hiz176 calistir_kem_os_arm_ag` 735 sn, çıkış 0. APIC 10/10, x86 AP 2/4/8 ve dört CPU kabuk, hız176 dört görüntü.
+- İlk grubun ARM imajı ek E5 ve Y1 öncesine aitti. Son kaynakla `calistir_onarim181 calistir_arm_ag_yalitim calistir_arm_http111 calistir_arm_fd calistir_arm_kesme111 calistir_kem_os_arm_ag` ve önkoşulu `calistir_kem_os_arm` tekrarlandı. 427 sn, çıkış 0. Birleşik kaynakta iki ek düzeltme de var. 12 model, 152 bağlantı, 1 MiB TCP, 1 048 459 bayt HTTP, 123 ARM örneği. Her grupta 1 GiB ve altı beş açılışta yalnız üst bellek alt deneyi atlandı. Konuktaki “7 atlandi” satırı uygulama sayacı.
+- İki incelemenin bütün maddeleri ve sınırlamaları bulgu belgesinde. 154 envanteri yalnız kök README ve belgeler altına baktığı için bu dalganın TSV dosyasında yalnız başlık var. Derleyici kusuru doğrulanmadı.
