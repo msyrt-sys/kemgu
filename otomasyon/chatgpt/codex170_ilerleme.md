@@ -24,3 +24,11 @@ takımlar entegrasyona bırakıldı. Seçici yalnız listeleme kipinde denetlend
    104 iki hızda geçti. Görev 43 yavaş kapanışta seri satırı
    bölündü, yeniden sınanıyor. Ağaçta yetim PID kabuk beklemesinden
    önce toplanıyor. D-1128 ile karşılaştırma sürüyor.
+5–6. Hız kuralı Dalga 167 ile çalışıyor. 761 Python dosyası temiz,
+   doğrudan komutlar ve öncelik çifti için olumlu/olumsuz örnekler geçti.
+   QEMU çalışmadan dönen komut deney başarısı sayılmıyor.
+8. 17.13. build/kemgu --check ile yetki, yuk, ic_yuk, sinir, temkin
+   retleri ve olumlu ikizleri doğrulandı. G006 kap adı Depo ve S ile
+   ölçüldü. Tanı TSV değişiminden önce üretim (65/65), lint, 167,
+   kayıt, kapsam, bütçe, bağlar, belge154 ve taşınabilir tarifler geçti.
+   Dizin türevi yalnız build/d170/tani-dizini.md altında oluşturuldu.
