@@ -1,0 +1,31 @@
+// Gerçek ithalattan tam tablo, mezar, güncelleme, görev bölmesi ve kalan.
+kullan gruplu::{ grup_olustur, grup_koy, grup_sil, grup_bul, grup_var, grup_benzersiz };
+kullan paralel::{ suz_buyuk, paralel_esle, paralel_indirge };
+
+işlev main() -> tam32 {
+    değişken a: Dizi<tam32> = dizi_olustur(8193);
+    değişken i = 0;
+    iken i < 8193 {
+        dizi_ekle(a, i % 43 - 19);
+        i = i + 1;
+    }
+    değişken t = grup_olustur(17);
+    için x: grup_benzersiz(a) {
+        yazdir_tam(x);
+        yazdir_tam(grup_koy(t, x, x*x));
+    }
+    eğer değil grup_sil(t, -19) veya grup_var(t, -19) { ver 1; }
+    yazdir_tam(grup_koy(t, -3, 88));
+    yazdir_tam(grup_koy(t, 42, 44));
+    için x: [-3, 42] {
+        eşleş grup_bul(t, x) {
+            değer(v) => { yazdir_tam(v); }
+            hiç => { ver 2; }
+        }
+    }
+    için x: suz_buyuk(a, 0) { yazdir_tam(x); }
+    için x: paralel_esle(a, 7, 256) { yazdir_tam(x); }
+    yazdir_tam64(paralel_indirge(a, 7, 256));
+    için x: a { yazdir_tam(x); }
+    ver 0;
+}

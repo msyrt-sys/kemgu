@@ -1,0 +1,9 @@
+// Karma sözcüğünü yedi bit sağa döndür. Düşük yedi bit parmak
+// izinde de kalır. İkinin kuvveti küçük grup sayılarında sıra değişmez.
+// python3 -c 'print(2**25 - 1, 2**7 - 1, (2**32 - 1) % 44739243)'
+işlev grup_baslangic(h: tam32, boy: tam32) -> tam32 {
+    değişken alt = ((h >> 7) & 33554431) olarak tam64;
+    değişken ust = (h & 127) olarak tam64;
+    değişken grup = (alt + (ust << 25)) % ((boy / 16) olarak tam64);
+    ver (grup olarak tam32) * 16;
+}

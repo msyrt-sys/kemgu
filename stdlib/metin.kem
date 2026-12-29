@@ -334,6 +334,17 @@ genel işlev say(s: metin, alt: metin) -> tam32 {
         değişken a: vektör<tam8, 16> = vektor_doldur(aranan);
         değişken birler: vektör<tam8, 16> = vektor_doldur(1);
         değişken sifir: vektör<tam8, 16> = vektor_doldur(0);
+        // Bir şeritte en çok dört, yatay toplamda en çok 64 eşleşme.
+        iken i <= dizi_boyut(d) - 64 {
+            değişken v0: vektör<tam8, 16> = vektor_yukle(d, i);
+            değişken v1: vektör<tam8, 16> = vektor_yukle(d, i + 16);
+            değişken v2: vektör<tam8, 16> = vektor_yukle(d, i + 32);
+            değişken v3: vektör<tam8, 16> = vektor_yukle(d, i + 48);
+            değişken x = vektor_sec(vektor_esit(v0, a), birler, sifir) + vektor_sec(vektor_esit(v1, a), birler, sifir);
+            değişken y = vektor_sec(vektor_esit(v2, a), birler, sifir) + vektor_sec(vektor_esit(v3, a), birler, sifir);
+            adet = adet + (vektor_topla(x + y) olarak tam32);
+            i = i + 64;
+        }
         iken i <= dizi_boyut(d) - 16 {
             değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
             değişken m = vektor_esit(v, a);

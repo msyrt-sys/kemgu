@@ -702,13 +702,26 @@ işlev rx_gecis(r: &değişken Regex, t: &değişken RxTampon) {
     }
 }
 
-işlev rx_sabit_tara(t: &değişken RxTampon, b: Dizi<tam8>, ilk: tam32, capali: mantıksal) {
+işlev rx_sabit_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8>, ilk: tam32, capali: mantıksal) {
     değişken son = dizi_boyut(b);
     eğer son - ilk < t.sabit_boy { ver; }
     eğer capali { son = ilk + t.sabit_boy; }
     değişken durum: tam64 = 0;
     değişken i = ilk;
+    // Sabit ASCII deseninde ilk komut tek baytsa aday içermeyen
+    // blokları atla. Sınırı aşan canlı bir eşleşme asla atlanmaz.
+    değişken tara = değil capali ve r.op[0] == 0;
+    değişken hedef: vektör<tam8, 64> = vektor_doldur(r.a[0] olarak tam8);
+    değişken dene = ilk;
     iken i < son {
+        iken tara ve durum == 0 ve i >= dene ve son - i >= 64 {
+            değişken v: vektör<tam8, 64> = vektor_yukle(b, i);
+            dene = i + 64;
+            // Adayın konumu gerekmiyor. İki yarıyı tek maskeye indir.
+            değişken m = vektor_esit(v, hedef);
+            eğer değil vektor_veya_azalt(vektor_alt(m) | vektor_ust(m)) { i = dene; }
+        }
+        eğer i == son { ver; }
         değişken c = b[i] olarak tam32;
         eğer c < 0 { durum = 0; }
         değilse { durum = (durum * 2 + 1) & t.gecis[c]; }
@@ -820,7 +833,7 @@ işlev rx_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8>, ilk
     t.so_say = 0;
     t.nesil = t.nesil + 1;
     eğer t.sabit_boy > 0 {
-        rx_sabit_tara(t, b, ilk, capali);
+        rx_sabit_tara(r, t, b, ilk, capali);
         ver;
     }
     iken devam {
