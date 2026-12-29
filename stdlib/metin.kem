@@ -550,13 +550,15 @@ genel işlev sadece_harf_mi(s: metin) -> mantıksal {
     değişken i: tam32 = 0;
     eğer L >= 64 {
         değişken d = metin_baytlari(s);
-        değişken bit: vektör<tam8, 16> = vektor_doldur(32);
+        // Aynı kasadaki blokları hızla geç. Karışık blok ve Türkçe
+        // harflerde baytları eski kurallarla baştan denetle.
         değişken ascii = doğru;
         iken ascii ve i <= L - 16 {
             değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
-            değişken katla = v | bit;
-            eğer vektor_min(katla) < 97 veya vektor_max(katla) > 122 { ascii = yanlış; }
-            değilse { i = i + 16; }
+            değişken alt = vektor_min(v);
+            değişken ust = vektor_max(v);
+            eğer (alt >= 97 ve ust <= 122) veya (alt >= 65 ve ust <= 90) { i = i + 16; }
+            değilse { ascii = yanlış; }
         }
     }
     iken i < L {
