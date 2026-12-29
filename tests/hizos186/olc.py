@@ -60,11 +60,16 @@ def parca(yol, ad):
     return s[i:s.index('\n}', i)+2]+'\n'
 
 
-def programlar(w):
+def girdi():
+    veri = b''.join(bytes((i+j)&255 for i in range(256))*16 for j in range(256))
+    return {'veri': {'k': veri[:4096], 'b': veri}, 'liste': {f'f{i:02}': b'' for i in range(16)}}
+
+
+def programlar(w, ek=()):
     saat = parca('runtime/kullanici/arm64/parcalar/masaustu.kem', 'masa_profil_saat')
     saat += parca('runtime/mimari/arm64/kem_gic_hw.kem', 'kz_cntfrq')
     d = {}
-    for ad in ('bos', 'es', 'is'):
+    for ad in ('bos', 'es', 'is', *ek):
         kaynak = w/(ad+'.kem')
         kaynak.write_text(saat+(KOK/(kaynak.name+'.in')).read_text(encoding='utf-8'), encoding='utf-8', newline='')
         hedef = w/(ad+'.elf')
@@ -152,6 +157,7 @@ def main():
     p.add_argument('--tekrar', type=int, default=1)
     p.add_argument('--profil', action='store_true')
     p.add_argument('--imaj', type=Path, default=Path('build/kem_os.img'))
+    p.add_argument('--taban', type=Path, help='Sırası değişen çiftler için önceki ARM imajı')
     a = p.parse_args()
     assert hizlandirici() == 'kvm' and a.tekrar > 0
     assert a.cpu in os.sched_getaffinity(0) and 0 <= a.cpu < 1024
@@ -159,16 +165,24 @@ def main():
     with TemporaryDirectory(dir='build', prefix='h186-') as td:
         w = Path(td).resolve()
         elf = programlar(w)
-        veri = b''.join(bytes((i+j)&255 for i in range(256))*16 for j in range(256))
-        dosyalar = {'veri': {'k': veri[:4096], 'b': veri}, 'liste': {f'f{i:02}': b'' for i in range(16)}}
+        dosyalar = girdi()
         subprocess.run(['cc', '-O2', '-std=c11', '-Wall', '-Wextra', '-Werror', '-Wpedantic',
                         KOK/'linux.c', '-o', w/'linux'], check=True)
-        k, l = [], []
+        k, l, once = [], [], []
         for i in range(a.tekrar):
             d = w/str(i)
-            k.append(konuk(d, elf, dosyalar, a.imaj, a.profil, a.cpu))
+            img = [(k, a.imaj, d)]
+            if a.taban:
+                img.append((once, a.taban, w/f'taban{i}'))
+            for sonuclar, imaj, yer in (img if i % 2 else reversed(img)):
+                print(imaj)
+                sonuclar.append(konuk(yer, elf, dosyalar, imaj, a.profil, a.cpu))
             l.append(linux(d, dosyalar, a.cpu))
             print('Linux', l[-1])
+        if once:
+            print('Önce ve Linux')
+            tablo(once, l)
+        print('Sonra ve Linux')
         tablo(k, l)
 
 
