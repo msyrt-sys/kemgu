@@ -1,0 +1,30 @@
+// [D-1407] Başvuru sınanırken gösterilen değer sınanır (sayı, metin, yüksüz çeşit). [D-1408] İlk kolu ad ya da `_` olan `eşleş` her tipi alır.
+çeşit R { A, B }
+yapı K { m: &metin; r: &R; }
+işlev metinden(r: &metin) -> tam32 { eşleş r { "merhaba" => { ver 1; } _ => { ver 0; } } }
+işlev sayidan(r: &tam32) -> tam32 { eşleş r { 7 => { ver 1; } _ => { ver 0; } } }
+işlev gecir(r: &metin) -> &metin { ver r; }
+işlev serit(a: tam32) -> vektör<tam32, 4> { ver vektor_doldur(a); }
+işlev main() -> tam32 {
+    değişken t = 0;
+    değişken s: metin = "merhaba";
+    değişken u: metin = "selam";
+    değişken c: R = R::B;
+    değişken k = K { m: &s, r: &c };
+    değişken n = 7;
+    değişken q: kesirli32 = 1.5;
+    değişken b: dtam8 = 200;
+    t = t + metinden(&s) + metinden(&u) + sayidan(&n);              // 2
+    eşleş &c { R::B => { t = t + 1; } R::A => { ver 91; } }         // 3
+    eşleş k.r { R::B => { t = t + 1; } R::A => { ver 92; } }        // 4
+    eşleş k.m { "merhaba" => { t = t + 1; } _ => { ver 93; } }      // 5
+    eşleş gecir(&u) { "merhaba" => { ver 94; } "selam" => { t = t + 1; } _ => { ver 95; } }   // 6
+    eşleş &q { 1.5 => { t = t + 1; } _ => { ver 96; } }             // 7
+    eşleş &b { 200 => { t = t + 1; } _ => { ver 97; } }             // 8
+    eşleş &s { x => { t = t + metinden(x); } }                      // 9
+    eşleş serit(3) { x => { t = t + vektor_eleman(x, 2); } }        // 12
+    değişken v = serit(5);
+    eşleş v { _ => { t = t + vektor_eleman(v, 1); } }               // 17
+    yazdir_tam(t);
+    ver t + 25;
+}

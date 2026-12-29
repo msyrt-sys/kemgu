@@ -1,0 +1,9 @@
+// [D-1409] Kesirli literal deseni sınanan tipe sığmalı (T043). [D-1410] Tipi hiçbir yerden gelmeyen yük kullanılamaz (T014).
+işlev a(x: kesirli32) -> tam32 { eşleş x { 1e39 => { ver 1; } _ => { ver 0; } } }
+işlev b(x: seçimlik<kesirli32>) -> tam32 { eşleş x { değer(1e39) => { ver 1; } _ => { ver 0; } } }
+işlev c() -> tam32 { eşleş tamam(42) { tamam(n) => { ver n; } hata(e) => { ver e + 1; } } }
+işlev d() -> tam32 { eşleş hata("x") { tamam(n) => { ver n; } hata(e) => { ver 1; } } }
+işlev e() -> tam32 { eşleş değer(tamam(42)) { değer(hata(e)) => { ver e; } _ => { ver 1; } } }
+işlev f() -> tam32 { eşleş tamam(42) { hata(5) => { ver 1; } _ => { ver 2; } } }
+işlev g() -> tam32 { eşleş tamam(42) { tamam(n) => { ver n; } hata(e) => { değişken l = || e + 1; ver l(); } } }
+işlev main() -> tam32 { ver 0; }

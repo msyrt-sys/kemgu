@@ -20,6 +20,7 @@
 2836,2888,5759,6641,9592	L001	tüketimden önce `ver` var: lineer değer o çıkışta sızar; C akışa bakmıyordu (D-1027)
 2912	T020	kapanışın iki `ver`i farklı tipte (`ver d;` ve `ver e;`); C sonrakileri ilkine karşı denetlemiyordu (D-1034)
 3860	M004,T001	iç içe generic yük beklenen tiple karşılaştırılır (`Sec<tam64>` içinde metin); C yanlış okuyordu
+5169	M001,M003	`hata(tamam)`: `tamam` ad değildir, parantezsiz yapıcı deseni (D-1404); C ad sayıp her değeri alıyordu
 4253,11536	T043	yerleşiğin `tam32` argümanında sığmayan literal (D-1042); C kabul edip geçersiz IR üretiyordu
 4576,8444	T014	çıkarılamayan tip parametresi (D-1040); C tam32 varsayıyordu
 5296	OK	görevin `hata` kolunda yakalanan değer geri gelir (D-1039); C taşınmış sayıyordu
@@ -28,6 +29,7 @@
 6106,6398,6407,6408,6618,6905,6927	OK	`tekkez_olustur(5)` beklenen `tekkez<T>`den bağlam alır (D-1040); C tam32 sayıyordu
 6371	OK	erişilemeyen kodda oluşan lineer değer sızmaz; C akışa bakmadan reddediyordu (D-1027)
 7055	T020,T047	dönüş tipi `T`, değer somut tam32; C çağrıdaki T ile karıştırıyordu
+7326	M001,T001	`hata(hata)`: `hata` ad değildir, yük `Yok` çeşididir (D-1404); C ad sayıp her değeri alıyordu
 7090,8103,8643,8883,9550,9555,9824,10015,16842,17464	OK	bit işleçlerinde literal beklenen tipi alır (D-1040); C tam32 sayıyordu
 7136,12064,12066,14593	T001	küresel değişkenin değeri bildirilen tiple karşılaştırılır (D-1040); C atlıyordu
 7454	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
@@ -41,7 +43,6 @@
 8616,16105,16753	T001,T020	annotasyonsuz `dizi_olustur` Dizi<tam32>dir; Dizi<U> yerine geçmez (somut tipte de ret; D-1021)
 8617	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 8901	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
-9309	OK	`eşleş hata(..)` skrutininin `tamam` yükünün tipi yok; kol hiç koşmaz, kod üretimi durur (LOOP G81)
 9379	CP004	yetki türü ve izni 16 bittir, sabiti aşan ret (D-1319); C sessizce kırpıyordu
 9407	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 9408	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu

@@ -1,0 +1,7 @@
+// [D-1406] Desende yalnız literal durur; literalden sonra işlem yazılamaz (P220).
+işlev a(x: tam32) -> tam32 { eşleş x { "a" == "b" => { ver 1; } _ => { ver 2; } } }
+işlev b(x: tam64) -> tam32 { eşleş x { 1 + 2 => { ver 1; } _ => { ver 2; } } }
+işlev c(x: seçimlik<tam64>) -> tam32 { eşleş x { değer(1 + 2) => { ver 1; } _ => { ver 2; } } }
+işlev d(x: tam64) -> tam32 { eşleş x { 3 olarak tam64 => { ver 1; } _ => { ver 2; } } }
+işlev e(x: mantıksal) -> tam32 { eşleş x { doğru veya yanlış => { ver 1; } _ => { ver 2; } } }
+işlev main() -> tam32 { ver 0; }

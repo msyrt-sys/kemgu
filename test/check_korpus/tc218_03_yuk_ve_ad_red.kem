@@ -1,0 +1,16 @@
+// [D-1400] Çıplak `Ç::V` lineer yükü atar. [D-1401] Bir desen aynı adı iki kez bağlayamaz.
+çeşit K { A(tekkez<tam32>), B }
+çeşit Y { A(yetki<Bellek>), B }
+çeşit P { V(tam32, tam32), Z }
+çeşit Q { V(N, tam32), Z }
+yapı N { x: tam32; y: tam32; }
+yapı tekkez S { x: tam32; y: tekkez<tam32>; }
+işlev a(k: K) -> tam32 { eşleş k { K::A => { ver 1; } K::B => { ver 2; } } }
+işlev b(k: Y) -> tam32 { eşleş k { Y::A => { ver 1; } _ => { ver 2; } } }
+işlev c(k: seçimlik<K>) -> tam32 { eşleş k { değer(K::A) => { ver 1; } değer(K::B) => { ver 2; } hiç => { ver 3; } } }
+işlev d(n: N) -> tam32 { eşleş n { N { x, x } => { ver x; } } }
+işlev e(n: S) -> tam32 { eşleş n { S { x, x } => { ver x; } } }
+işlev f(p: P) -> tam32 { eşleş p { P::V(a, a) => { ver a; } _ => { ver 1; } } }
+işlev g(p: seçimlik<Q>) -> tam32 { eşleş p { değer(Q::V(N { x, y }, x)) => { ver x; } _ => { ver 1; } } }
+işlev h(n: N) -> tam32 { eşleş n { N { x } => { ver x; } } }
+işlev main() -> tam32 { ver 0; }

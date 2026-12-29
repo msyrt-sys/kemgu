@@ -1,0 +1,16 @@
+// [D-1402] Yapı deseninin bağladığı lineer alan sınıfını taşır. [D-1403] Tipi işlev olan bağlama, nasıl doğarsa doğsun, yeniden atanamaz.
+yapı tekkez Ic { n: tam32; }
+yapı tekkez Dis { ic: Ic; k: tam32; }
+yapı tekkez Kap { y: yetki<Bellek>; }
+yapı F { g: işlev(tam32) -> tam32; }
+işlev f1(x: tam32) -> tam32 { ver x + 1; }
+işlev f2(x: tam32) -> tam32 { ver x + 2; }
+işlev a(d: Dis) -> tam32 { eşleş d { Dis { ic, k } => { ver kullan(ic); } } }
+işlev b(k: Kap) { eşleş k { Kap { y } => { geri_al(y); değişken p: *tam32 = bölge_al(y, 1); } } }
+işlev c(o: seçimlik<işlev(tam32) -> tam32>) -> tam32 { eşleş o { değer(f) => { f = f2; ver f(1); } hiç => { ver 0; } } }
+işlev d(k: F) -> tam32 { eşleş k { F { g } => { g = f2; ver g(1); } } }
+işlev e() -> tam32 { eşleş f1 { z => { z = f2; ver z(1); } } }
+işlev f(fs: Dizi<işlev(tam32) -> tam32>) { için h: fs { h = f2; } }
+işlev g(fs: Dizi<işlev(tam32) -> tam32>) { değişken h = fs[0]; h = f2; }
+işlev h(f: işlev(tam32) -> tam32) { f = f2; }
+işlev main() -> tam32 { ver 0; }

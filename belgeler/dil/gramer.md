@@ -63,7 +63,7 @@ kol = desen "=>" ( blok | ifade ";" ) ;
 desen = "_" | ad { "::" ad } "{" [ ad { "," ad } [ "," ] ] "}"
       | ( ad { "::" ad } | "hiç" | "değer" | "tamam" | "hata" )
         [ "(" [ desen { "," desen } [ "," ] ] ")" ]
-      | ? literal ile başlayan ifade ? ;
+      | literal ;
 asm = "satıriçi_asm" "{" { ek }
       ( mimari { mimari | ek } şablon | şablon { şablon | ek } mimari )
       { mimari | şablon | ek } "}" ;

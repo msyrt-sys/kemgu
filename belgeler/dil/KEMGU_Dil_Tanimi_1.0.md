@@ -575,6 +575,10 @@ varsa M001 verilir. Denetim iç desenleri de sayar: `değer(5)` yalnız
 5'i karşılar, kalanlar için `değer(n)` ya da `_` gerekir.
 `eşleş` sınadığı ifadeyi bir kez hesaplar ve ilk uyan kolu çalıştırır.
 Desenin bağladığı ad yalnız o kolda dış adı gölgeler.
+Desendeki literal tek başına yazılır; ardından işlem gelemez (P220).
+`hiç`, `boş` ve literal deseni sınanan değerin tipine uymalıdır (T001).
+Başvuru sınanırsa gösterdiği değer eşleşir. Öteki tiplerde hiçbir kol
+tutmayabilir; bu yol da lineerlik ve yarış denetimine katılır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -842,9 +846,10 @@ işlev main() -> tam32 {
 }
 ```
 
-Desen de yük sayısına uyar: `değer`, `tamam` ve `hata` tek ad alır (M003).
-Bir çeşitte aynı varyant, bir yapıda ya da yapı literalinde aynı alan iki
-kez yazılamaz (T024).
+Desen de yük sayısına uyar: `değer`, `tamam` ve `hata` parantez içinde
+tek ad alır (M003). Bir çeşitte aynı varyant, bir yapıda ya da yapı
+literalinde aynı alan, bir desende aynı ad iki kez yazılamaz (T024).
+Lineer yük taşıyan varyant deseni yükünü bir ada bağlar (L001).
 
 <!-- ret M003 satir=3 -->
 ```kemgu

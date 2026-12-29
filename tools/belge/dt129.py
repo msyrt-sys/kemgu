@@ -53,6 +53,18 @@ güvensiz { değişken p = (&n) olarak *tam8; oku(p); }""",
     yield from cift("alan", "TIP.4.3", ana("""değişken k = K { a: 1, b: 2 };
 eşleş k { K { a, b } => { yazdir_tam(a); } }""", "yapı K { a: tam32; b: tam32; }\n"),
         "a, b", "a", "T012", "1\n")
+    yield from cift("desen-islem", "TIP.7.12", ana("değişken x = 3; eşleş x { 3 => { yazdir_tam(7); } _ => { } }"),
+                    "3 =>", "1 + 2 =>", "P220", "7\n")
+    yield from cift("desen-turu", "TIP.7.13", ana("değişken x = 3; eşleş x { 3 => { yazdir_tam(7); } _ => { } }"),
+                    "3 =>", "hiç =>", "T001", "7\n")
+    yield Ornek("desen-basvuru", "TIP.7.14", ana('''değişken m = "a"; değişken n = 4;
+eşleş &m { "a" => { yazdir_tam(7); } _ => { } }
+eşleş &n { 4 => { yazdir_tam(8); } _ => { } }'''), "7\n8\n")
+    yield from cift("desen-dusus", "TIP.7.15", ana("değişken x = 2; değişken b: tekkez<tam32> = tekkez_olustur(7); "
+                    "eşleş x { 1 => { imha(b); ver 1; } } yazdir_tam(kullan(b));"), "yazdir_tam(kullan(b));", "yazdir_tam(0);", "L001", "7\n")
+    yield from cift("desen-lineer-yuk", "TIP.11.6", ana("""değişken k = K::A(tekkez_olustur(7));
+eşleş k { K::A(t) => { yazdir_tam(kullan(t)); } K::B => { } }""", "çeşit K { A(tekkez<tam32>), B }\n"),
+                    "K::A(t) => { yazdir_tam(kullan(t)); }", "K::A => { }", "L001", "7\n")
     yield from cift("yakala", "TIP.5.6", ana("değişken f = al(4); yazdir_tam(f());",
         'işlev al(x: tam32) -> işlev() -> tam32 { değişken m = "a"; ver || x; }\n'),
         "|| x", "|| metin_uzunluk(m)", "G005", "4\n")

@@ -1,0 +1,11 @@
+// [D-1402], [D-1403] Bağlanan yetki geri alınır, lineer yapı `imha` edilir; işlev tutan alan ve öğe yazılabilir.
+yapı tekkez Ic { n: tam32; }
+yapı tekkez Dis { ic: Ic; k: tam32; }
+yapı tekkez Kap { y: yetki<Bellek>; }
+yapı F { g: işlev(tam32) -> tam32; }
+işlev f2(x: tam32) -> tam32 { ver x + 2; }
+işlev a(d: Dis) -> tam32 { eşleş d { Dis { ic, k } => { değişken r = ic.n; imha(ic); ver r + k; } } }
+işlev b(k: Kap) { eşleş k { Kap { y } => { geri_al(y); } } }
+işlev c(o: seçimlik<işlev(tam32) -> tam32>) -> tam32 { eşleş o { değer(f) => { değişken h = f; ver h(1); } hiç => { ver 0; } } }
+işlev d(k: &değişken F, fs: Dizi<işlev(tam32) -> tam32>) { k.g = f2; fs[0] = f2; }
+işlev main() -> tam32 { ver 0; }
