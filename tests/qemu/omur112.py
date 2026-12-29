@@ -71,13 +71,21 @@ def goruntu(c):
     for ad, p in kok.items():
         if not p or p not in canli:
             continue
+        # Simgesiz başlık bir tahmindir: yeniden kullanılmış 32 baytlık alan eski içeriğiyle başlığa benzeyebilir.
+        # Zinciri simgeli bir bölgenin bloğuna çıkıyorsa başlık değildir. Simgeli bölgelerde çakışma hatadır.
+        tahmin = ad == hex(p)
+        zincir = {}
         b, = unpack_from('<Q', veri, p-bas)
         while b:
-            assert b in canli and b not in sahip, hex(b)
+            if tahmin and b in sahip:
+                zincir = {}
+                break
+            assert b in canli and b not in sahip and b not in zincir, (hex(b), ad, sahip.get(b))
             adres = b
             b, kap, dolu = unpack_from('<QQQ', veri, b-bas)
             assert dolu <= kap
-            sahip[adres] = (ad, dolu)
+            zincir[adres] = (ad, dolu)
+        sahip.update(zincir)
     return sum(canli.values()), bos, canli, sahip
 
 
