@@ -161,7 +161,7 @@ def surucu_kapilari(kok, tuketici):
 
 
 def harita_oku(dizin=DIZIN_HARITA, surucu=SURUCU_TABLOSU):
-    # İlk eşleşme kazanır. Dosya adı sırası, ardından dosya içi sıra korunur.
+    # Sabit sıra yalnız tekrarlanabilir çıktı içindir. Eşleşmede öncelik yok.
     parcalar = sorted(dizin.glob("*.tsv"), key=lambda p: p.name)
     if not parcalar:
         raise ValueError(f"Kapı haritası boş: {dizin}")
@@ -189,13 +189,7 @@ def tutan_desenler(kurallar, yol):
 
 def eslesme(kurallar, yol):
     """Tutan satırlar ve kapıları. Eşleşmeyen yolun politikası çağırana aittir."""
-    desenler = []
-    normal = False
-    for desen in tutan_desenler(kurallar, yol):
-        ek = desen.startswith("+")
-        if ek or not normal:
-            desenler.append(desen)
-            normal |= not ek
+    desenler = sorted(tutan_desenler(kurallar, yol))
     return desenler, frozenset().union(*(kurallar[d] for d in desenler))
 
 

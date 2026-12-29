@@ -54,16 +54,19 @@ def sec(kurallar, dosyalar, genis=None):
     nedenler = []
     for yol in sorted(set(dosyalar)):
         tutan, kapilar = eslesme(kurallar, yol)
-        desen = next((d for d in tutan if not d.startswith("+")), None)
-        # Yalnız geniş takımda tüketilen bir test dosyası için bütün kısa
-        # takımı başlatma. Açık test_tumu kuralları her zaman geçerlidir.
-        if desen is None and genis and genis.get(yol) and yol.startswith(("tests/", "test/")):
-            nedenler.append((yol, "geniş takım", genis[yol]))
-            continue
-        if desen is None:
-            kapilar |= TAM
+        # + satırı tek başına eşlenmeyen yolu daraltamaz. Geniş takımda
+        # zaten tüketilen testler için de ek kapıları koru.
+        neden = ", ".join(tutan)
+        if not any(not d.startswith("+") for d in tutan):
+            if genis and genis.get(yol) and yol.startswith(("tests/", "test/")):
+                nedenler.append((yol, "geniş takım", genis[yol]))
+                if not tutan:
+                    continue
+            else:
+                kapilar |= TAM
+                neden = ", ".join(["eşlenmeyen dosya", *tutan])
         sonuc.update(kapilar)
-        nedenler.append((yol, desen or "eşlenmeyen dosya", kapilar))
+        nedenler.append((yol, neden, kapilar))
     return (TAM if "test_tumu" in sonuc else sonuc), nedenler
 
 
@@ -135,7 +138,7 @@ def main():
     if (
         kapilar
         and kapilar != TAM
-        and any(d.startswith("drivers/") for _, d, _ in nedenler)
+        and any(yol.startswith("drivers/") for yol in dosyalar)
     ):
         guncel = harita_metni(surucu_kapilari(KOK, kaynak_grafi(KOK)), metin)
         if metin != guncel:

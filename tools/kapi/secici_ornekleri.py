@@ -87,8 +87,10 @@ def main():
         )
 
     dene([], set())
-    dene(["tools/yuk/kabul_turu.py"], {"calistir_kabul_10dk"})
-    dene(["tools/yuk/kabul_egilim.py"], {"calistir_kabul_10dk", "calistir_kabul_egilim"})
+    # tools/yuk/* iki özel kabul kuralıyla da kesişir.
+    dene(["tools/yuk/kabul_turu.py"], {"calistir_kabul_10dk", "calistir_yuk_arac"})
+    dene(["tools/yuk/kabul_egilim.py"],
+         {"calistir_kabul_10dk", "calistir_kabul_egilim", "calistir_yuk_arac"})
     dene(["LOOP.md", "belgeler/KEMGU_OS_Program_Yazma.md"], set(BELGE_KAPILARI))
     dene(
         ["belgeler/KEMGU_OS_Syscall_ABI.md"],
