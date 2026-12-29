@@ -15,7 +15,7 @@ from unittest.mock import patch
 sys.path.insert(0, "tools/derleme")
 import anotasyon
 import esdeger
-from olcum188 import hazirla, kaynak_ir, tek
+from olcum188 import X86, hazirla, kaynak_ir, tek
 from onbellek188 import Onbellek, anahtar
 from parca188 import derle
 
@@ -66,13 +66,35 @@ class Kapi(unittest.TestCase):
         self.assertEqual(hata.getvalue().count("bozuk kayıt"), n)
 
     def test_govde(self):
-        self.kur()
+        for thin in (False, True):
+            self.kur(thin=thin)
         veri = self.src.read_bytes()
         self.assertEqual(veri.count(b"x+11;"), 1)
         self.src.write_bytes(veri.replace(b"x+11;", b"x+99;"))
         self.ir = kaynak_ir(self.d, self.src, self.ek)
-        n, _ = self.kur(beklenen=sum(range(32)) - 11 + 99)
-        self.assertEqual(n, 1)
+        for thin in (False, True):
+            with self.subTest(thin=thin):
+                n, _ = self.kur(thin=thin, beklenen=sum(range(32)) - 11 + 99)
+                self.assertEqual(n, 1)
+
+    def test_ciplak(self):
+        # C188-003. Çekirdek yalnız malloc ve memset sunar. LLVM ikisini
+        # calloc ile değiştirirse gerçek x86 bağlayıcısı bunu reddetmeli.
+        self.ir.write_bytes(b"""target triple = "x86_64-unknown-none-elf"
+declare ptr @malloc(i64)
+declare void @llvm.memset.p0.i64(ptr, i8, i64, i1)
+define ptr @ayir(i64 %n) noredzone {
+  %p = call ptr @malloc(i64 %n)
+  call void @llvm.memset.p0.i64(ptr %p, i8 0, i64 %n, i1 false)
+  ret ptr %p
+}
+""")
+        bag = ["-e", "ayir", "--defsym=malloc=0x1000", "--defsym=memset=0x2000"]
+        for thin in (False, True):
+            with self.subTest(thin=thin), TemporaryDirectory(dir=self.d) as tmp:
+                d = Path(tmp)
+                derle(d, self.ir, X86, bag, 2, 2, thin=thin)
+                self.assertEqual(subprocess.check_output(["nm", "-u", d / "program"]), b"")
 
     def test_bozuk(self):
         _, ilk = self.kur()

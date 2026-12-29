@@ -63,7 +63,7 @@ def derle(d, ir, cc, bag, adet, isci, thin=False, iz=False, depo=None):
                       rb"\1 noinline optnone {", ir.read_bytes())
         ir = d / "ayr.ll"
         ir.write_bytes(veri)
-    if "-ffreestanding" in cc and adet > 1:
+    if "-ffreestanding" in cc and (adet > 1 or thin):
         # Parçalar birbirinin malloc gövdesini göremez. LLVM'nin sıfırlı
         # tahsisi çekirdekte bulunmayan libc calloc çağrısına çevirmesini önle.
         veri = re.sub(rb'(?m)^(define .*) \{$', rb'\1 "no-builtin-malloc" "no-builtin-calloc" {', ir.read_bytes())
