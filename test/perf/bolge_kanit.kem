@@ -1,0 +1,156 @@
+// [D-1590] "Bu gövde bölge istemez" kanıtının yanıldığı biçimler. Her biçimde ayıran iş, kanıtın bir başkası (bölgesiz bir işlev ya da
+// yerleşik) sandığı çağrının arkasındadır; kanıt yanılırsa bölge açılmaz ve ayrılan yer koşum boyunca birikir.
+// `calistir_bolge_tembel` her biçimi 2 milyon turda ayrı koşturup tepe belleği ölçer. Argümansız koşum 42 ile biter.
+modül m {
+    genel işlev yiyen(x: tam32) -> tam32 {
+        ver metin_uzunluk(metin_birlestir("uzunca_bir_ara_metin_", tam_metin((x % 10) olarak tam64))) - 21;
+    }
+    genel sabit A: Dizi<tam32> = [1, 2, 3, 4, 5, 6, 7, 8];
+    genel sabit B: Dizi<tam32> = A;
+    genel işlev boy() -> tam32 { ver dizi_boyut(B) - 7; }
+    genel işlev a(n: tam32) -> tam32 { eğer n <= 0 { ver 1; } ver b(n - 1); }
+    genel işlev b(n: tam32) -> tam32 { eğer n <= 0 { ver 1; } ver dizi_boyut(B) - 8 + a(n - 1); }
+}
+yapı Kap { saf: işlev(tam32) -> tam32; }
+yapı Kutu<T> { v: T; }
+uygula<T> Kutu<T> { işlev yap(kendin, x: T) -> Dizi<T> { ver [kendin.v, x]; } }
+
+işlev saf(n: tam32) -> tam32 { ver 1 + n * 0; }          // bölgesiz: aşağıdaki bağlar bu adı örter
+sabit A2: Dizi<tam32> = [1, 2, 3, 4, 5, 6, 7, 8];
+sabit B2: Dizi<tam32> = A2;
+sabit C2: Dizi<tam32> = B2;
+sabit yaz_cb: işlev(tam32) -> tam32 = m::yiyen;          // yerleşik önekleri
+sabit kod_cb: işlev(tam32) -> tam32 = m::yiyen;
+
+işlev uret() -> Dizi<tam32> { ver C2; }
+işlev mmio_ile(mmio_cb: işlev(tam32) -> tam32, x: tam32) -> tam32 { ver mmio_cb(x); }
+işlev sabit_ile(x: tam32) -> tam32 { ver yaz_cb(x) + kod_cb(x) - 1; }
+işlev desen_ile(x: tam32) -> tam32 {
+    değişken k: Kap = Kap { saf: m::yiyen };
+    eşleş k { Kap { saf } => { ver saf(x); } }
+    ver 0;
+}
+işlev desen_param(k: Kap, x: tam32) -> tam32 {
+    eşleş k { Kap { saf } => { ver saf(x); } }
+    ver 0;
+}
+işlev tekkez_ile(saf: tekkez<işlev(tam32) -> tam32>, x: tam32) -> tam32 { ver saf(x); }
+
+// Biçim başına bir `iken doğru`: çağrı döngüden çıkınca her şey birikmişse tepe bellekte görünür.
+işlev d_param(saf: işlev(tam32) -> tam32, n: tam32) -> tam32 {
+    değişken i: tam32 = 0; değişken t: tam32 = 0;
+    iken doğru { eğer i >= n { ver t; } t = t + saf(i); i = i + 1; }
+    ver t;
+}
+işlev d_yerel(n: tam32) -> tam32 {
+    değişken saf = m::yiyen;
+    değişken i: tam32 = 0; değişken t: tam32 = 0;
+    iken doğru { eğer i >= n { ver t; } t = t + saf(i); i = i + 1; }
+    ver t;
+}
+işlev ver_yiyen() -> seçimlik<işlev(tam32) -> tam32> { ver değer(m::yiyen); }
+işlev d_desen(n: tam32) -> tam32 {
+    değişken t: tam32 = 0;
+    eşleş ver_yiyen() {
+        değer(saf) => {
+            değişken i: tam32 = 0;
+            iken doğru { eğer i >= n { ver t; } t = t + saf(i); i = i + 1; }
+        }
+        hiç => { ver 0; }
+    }
+    ver t;
+}
+işlev d_yapi(n: tam32) -> tam32 {
+    değişken k: Kap = Kap { saf: m::yiyen };
+    değişken i: tam32 = 0; değişken t: tam32 = 0;
+    iken doğru { eğer i >= n { ver t; } t = t + desen_param(k, i); i = i + 1; }
+    ver t;
+}
+işlev d_kapanis(n: tam32) -> tam32 {
+    değişken ek: tam32 = 3;
+    değişken f: işlev(tam32) -> tam32 = |x: tam32| m::yiyen(x + ek);
+    değişken i: tam32 = 0; değişken t: tam32 = 0;
+    iken doğru { eğer i >= n { ver t; } t = t + f(i); i = i + 1; }
+    ver t;
+}
+işlev d_generic(n: tam32) -> tam32 {
+    değişken k: Kutu<metin> = Kutu { v: "ilk" };
+    değişken i: tam32 = 0; değişken t: tam32 = 0;
+    iken doğru { eğer i >= n { ver t; } t = t + dizi_boyut(k.yap(tam_metin(i olarak tam64))) - 1; i = i + 1; }
+    ver t;
+}
+işlev d_buyume(n: tam32) -> tam32 {
+    değişken i: tam32 = 0; değişken t: tam32 = 0;
+    iken i < n {
+        değişken d: Dizi<tam32> = [1, 2];
+        dizi_ekle(d, 3); dizi_ekle(d, 4); dizi_ekle(d, 5); dizi_ekle(d, 6); dizi_ekle(d, 7); dizi_ekle(d, 8); dizi_ekle(d, 9);
+        değişken e: Dizi<tam32> = dizi_olustur(4);
+        dizi_kapasite_ayarla(e, 12);
+        dizi_ekle(e, d[8] - 8);
+        t = t + e[0];
+        i = i + 1;
+    }
+    ver t;
+}
+işlev d_donus(n: tam32) -> tam32 {
+    değişken i: tam32 = 0; değişken t: tam32 = 0;
+    iken i < n { değişken d: Dizi<tam32> = uret(); t = t + d[0]; i = i + 1; }
+    ver t;
+}
+işlev d_cagri(k: tam32, n: tam32) -> tam32 {
+    değişken i: tam32 = 0; değişken t: tam32 = 0;
+    iken doğru {
+        eğer i >= n { ver t; }
+        eşleş k {
+            0 => { t = t + dizi_boyut(uret()) - 7; }
+            1 => { t = t + m::boy(); }
+            2 => { t = t + m::a(5); }
+            3 => { t = t + mmio_ile(m::yiyen, i); }
+            4 => { t = t + sabit_ile(i); }
+            _ => { t = t + desen_ile(i); }
+        }
+        i = i + 1;
+    }
+    ver t;
+}
+işlev d_tekkez(n: tam32) -> tam32 {
+    değişken i: tam32 = 0; değişken t: tam32 = 0;
+    iken doğru { eğer i >= n { ver t; } t = t + tekkez_ile(tekkez_olustur(m::yiyen), i); i = i + 1; }
+    ver t;
+}
+işlev d_secimlik(o: seçimlik<işlev(tam32) -> tam32>, n: tam32) -> tam32 {
+    değişken i: tam32 = 0; değişken t: tam32 = 0;
+    iken doğru {
+        eğer i >= n { ver t; }
+        eşleş o { değer(g) => { t = t + g(i); } hiç => { t = t + m::yiyen(i); } }
+        i = i + 1;
+    }
+    ver t;
+}
+işlev bicim(k: tam32, n: tam32) -> tam32 {
+    eğer k < 6 { ver d_cagri(k, n); }
+    eşleş k {
+        6 => { ver d_param(m::yiyen, n); }
+        7 => { ver d_yerel(n); }
+        8 => { ver d_desen(n); }
+        9 => { ver d_yapi(n); }
+        10 => { ver d_kapanis(n); }
+        11 => { ver d_generic(n); }
+        12 => { ver d_buyume(n); }
+        13 => { ver d_donus(n); }
+        14 => { ver d_tekkez(n); }
+        15 => { ver d_secimlik(değer(m::yiyen), n); }
+        _ => { ver d_secimlik(hiç, n); }
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    eğer arg_sayi() > 2 {
+        değişken n: tam32 = metin_tam(arg_al(1)) olarak tam32;
+        eğer bicim(metin_tam(arg_al(2)) olarak tam32, n) != n { ver 1; }
+        ver 42;
+    }
+    değişken k: tam32 = 0;
+    iken k < 17 { eğer bicim(k, 50) != 50 { ver 100 + k; } k = k + 1; }
+    ver 42;
+}

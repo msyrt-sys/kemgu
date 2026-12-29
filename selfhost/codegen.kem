@@ -393,6 +393,12 @@ yapı Ayr {
     // confined (var[i] oku/yaz + retain-etmeyen dizi-builtin ilk-arg) ise yönlenir.
     bk_node: Dizi<tam32>;  // [D-936] G52 bölge-kapalı önbelleği: işlev düğümü
     bk_durum: Dizi<tam32>; // `bk_islev_temiz` durumları
+    rho_ist: tam32;        // [D-1590] gövdenin şimdiye dek yaydığı bölge isteği sayısı (`rho_iste`)
+    rho_ist_c: tam32;      // bunlardan çağıranın bölgesine (`p.rho_ref`) gidenler
+    tah_kap: Dizi<metin>;  // `tah_degismez_kok`: dörtlüler (yuva, IR tipi, GEP yolu, seçimliğin GEP yolu ya da ""), tahliyeden önce ortamı sorulacak işlev değerleri
+    bsz_s: Dizi<tam32>;    // `bolgesiz_sabit` yanıtı, sabit sırasıyla: 0 sorulmadı, 1 evet, 2 hayır
+    lam_govde: tam32;      // kapanış gövdesi üretiliyor
+    td_dugum: tam32;       // bölgesiz kanıtlanmış `iken doğru` düğümü
     ky_node: Dizi<tam32>;  // kesin-yerel kanıtlanmış DIZI_OLUSTUR düğüm idx'leri (confined dizi-değişken literali)
     ky_base: tam32;        // aktif işlevin ky_node dilim başı (fn-bazlı izolasyon)
     ky_iter_node: Dizi<tam32>;  // F4.3: iterasyon-confined DIZI_OLUSTUR idx'leri (ky_confined ∧ bildirim-döngü-gövdesinde)
@@ -6260,7 +6266,7 @@ işlev br_ekle(p: &değişken Ayr, ad: metin, v: tam32) -> mantıksal {
     iken i < dizi_boyut(d) {
         değişken r: metin = reg_str(yeni_reg(p));
         yaz_str("  "); yaz_str(r); yaz_str(" = call ptr @kdl_metin_biriktir(ptr ");
-        eğer p.tahliye_bolge == 1 { yaz_str(p.rho_ref); } değilse { yaz_str("null"); }
+        eğer p.tahliye_bolge == 1 { yaz_str(rho_iste(p)); } değilse { yaz_str("null"); }
         yaz_str(", ptr "); yaz_str(dizi_al(p.br_reg, y)); yaz_str(", ptr "); yaz_str(s); yaz_str(", ptr "); yaz_str(dizi_al(d, i)); yaz_str(")"); yb(10);
         s = r;
         i = i + 1;
@@ -8604,6 +8610,104 @@ işlev tahliye_metin_r_bildir() -> tam32 {
         yaz_str(tahliye_metin_imza(dizi_al(adlar, i))); yaz_str(")"); yb(10);
         i = i + 1;
     }
+    ver 0;
+}
+// [D-1590] Sembol tablosu yerleşiklerinin KAPALI kümesi (`yerlesik_imzalari_kur` ile aynı adlar; `calistir_bolge_tembel` karşılaştırır).
+// Bellek kanıtları bunu sorar: aşağıdaki önek eşlemesi `yaz_cb` adlı işlev değerini de yerleşik sayıyordu.
+işlev yerlesik_adi_mi(ad: metin) -> mantıksal {
+    değişken u: tam32 = metin_uzunluk(ad);
+    değişken k: tam32 = 0;
+    iken (k < u) ve (bayt(ad, k) != 95) { k = k + 1; }
+    eğer k >= u { ver metin_esit(ad, "yazdir"); }
+    eğer metin_baslar(ad, "metin_") {
+        ver metin_esit(ad, "metin_uzunluk") veya metin_esit(ad, "metin_bayt") veya metin_esit(ad, "metin_esit") veya metin_esit(ad, "metin_birlestir")
+            veya metin_esit(ad, "metin_kes") veya metin_esit(ad, "metin_baytlari") veya metin_esit(ad, "metin_baytlardan") veya metin_esit(ad, "metin_kucuk")
+            veya metin_esit(ad, "metin_buyuk") veya metin_esit(ad, "metin_kucuk_tr") veya metin_esit(ad, "metin_buyuk_tr") veya metin_esit(ad, "metin_kucuk_ascii")
+            veya metin_esit(ad, "metin_buyuk_ascii") veya metin_esit(ad, "metin_icerir") veya metin_esit(ad, "metin_baslar") veya metin_esit(ad, "metin_biter")
+            veya metin_esit(ad, "metin_kirp") veya metin_esit(ad, "metin_gecerli") veya metin_esit(ad, "metin_yer_degistir") veya metin_esit(ad, "metin_tam")
+            veya metin_esit(ad, "metin_tam_gecerli") veya metin_esit(ad, "metin_kesirli") veya metin_esit(ad, "metin_kesirli_gecerli");
+    }
+    eğer metin_baslar(ad, "yaz") {
+        ver metin_esit(ad, "yaz_bayt") veya metin_esit(ad, "yaz_tam") veya metin_esit(ad, "yaz_tam64") veya metin_esit(ad, "yaz_onaltilik")
+            veya metin_esit(ad, "yaz_karakter") veya metin_esit(ad, "yazdir_tam") veya metin_esit(ad, "yazdir_tam64") veya metin_esit(ad, "yazdir_satir")
+            veya metin_esit(ad, "yazdir_hata") veya metin_esit(ad, "yazdir_metin") veya metin_esit(ad, "yazdir_isaretsiz_tam")
+            veya metin_esit(ad, "yazdir_isaretsiz_tam64") veya metin_esit(ad, "yazdir_onaltilik") veya metin_esit(ad, "yazdir_karakter");
+    }
+    eğer metin_baslar(ad, "dosya_") {
+        ver metin_esit(ad, "dosya_ac") veya metin_esit(ad, "dosya_oku") veya metin_esit(ad, "dosya_yaz") veya metin_esit(ad, "dosya_kapat")
+            veya metin_esit(ad, "dosya_gecerli") veya metin_esit(ad, "dosya_gecersiz") veya metin_esit(ad, "dosya_var_mi") veya metin_esit(ad, "dosya_sil")
+            veya metin_esit(ad, "dosya_yeniden_adlandir") veya metin_esit(ad, "dosya_boyut") veya metin_esit(ad, "dosya_bayt_oku") veya metin_esit(ad, "dosya_bayt_yaz")
+            veya metin_esit(ad, "dosya_parca_oku") veya metin_esit(ad, "dosya_parca_yaz") veya metin_esit(ad, "dosya_dizin_olustur") veya metin_esit(ad, "dosya_dizin_sil")
+            veya metin_esit(ad, "dosya_dizin_var_mi") veya metin_esit(ad, "dosya_dizin_listele");
+    }
+    ver metin_esit(ad, "bellek_al") veya metin_esit(ad, "bellek_serbest") veya metin_esit(ad, "bellek_kopyala") veya metin_esit(ad, "ondalik_bicimle")
+        veya metin_esit(ad, "oku_karakter") veya metin_esit(ad, "os_rastgele") veya metin_esit(ad, "bölge_bu") veya metin_esit(ad, "kilit_olustur")
+        veya metin_esit(ad, "kilit_al") veya metin_esit(ad, "kilit_birak") veya metin_esit(ad, "kilit_yok") veya metin_esit(ad, "semafor_olustur")
+        veya metin_esit(ad, "semafor_al") veya metin_esit(ad, "semafor_birak") veya metin_esit(ad, "semafor_yok") veya metin_esit(ad, "bariyer_olustur")
+        veya metin_esit(ad, "bariyer_bekle") veya metin_esit(ad, "bariyer_yok") veya metin_esit(ad, "soket_gonder") veya metin_esit(ad, "soket_al")
+        veya metin_esit(ad, "soket_kapat") veya metin_esit(ad, "soket_gecerli") veya metin_esit(ad, "soket_zaman_asimi") veya metin_esit(ad, "soket_zaman_asti")
+        veya metin_esit(ad, "kesirli_metin") veya metin_esit(ad, "kod_metin") veya metin_esit(ad, "kod_gecerli") veya metin_esit(ad, "tam_metin")
+        veya metin_esit(ad, "arg_sayi") veya metin_esit(ad, "arg_al") veya metin_esit(ad, "otp_anahtar_uret") veya metin_esit(ad, "otp_xor_uygula");
+}
+// [D-1590] Bellek kanıtlarının TEK ad çözümü. Çağrı başı `h` neyi çağırıyor? 0 bilinmiyor (hesaplanan değer, `sabit` ya da küresel işlev
+// değeri, çözülemeyen yol) · 1 kullanıcı işlevi (`cagri_hedef_coz`) · 2 yerleşik · 3 `değer`/`tamam`/`hata`. Yerel bağlar burada
+// görünmez: kanıt onları gövdeden toplar (`bag_cagrilabilir`, `bk_adlari_topla`).
+işlev cagri_turu(p: &değişken Ayr, h: tam32) -> tam32 {
+    eğer dizi_al(p.a_tk, h) == TK_YOL { eğer fn_var_mi(p, cagri_hedef_coz(p, h)) { ver 1; } ver 0; }
+    eğer dizi_al(p.a_tk, h) != TK_TANIMLAYICI { ver 0; }
+    ver ad_turu(p, dizi_al(p.a_deg, h));
+}
+işlev ad_turu(p: &değişken Ayr, ad: metin) -> tam32 {
+    değişken b: AdBag = ad_coz(p, ad);
+    eğer b.tur == 1 { ver 1; }
+    eğer (b.tur != 0) veya fn_kayitli_mi(p, ad) { ver 0; }
+    eğer tagunion_yapici_mi(ad) { ver 3; }
+    eğer yerlesik_adi_mi(ad) veya ayrilmis_yerlesik_mi(ad) { ver 2; }
+    ver 0;
+}
+// `n` bir ad bağlıyor ve o ad çağrılınca aynı adlı işlev ya da yerleşik yerine bağın tuttuğu işlev değeri çalışabilir mi? Tipi
+// yazılmamış bağ da öyle sayılır.
+işlev bag_cagrilabilir(p: &değişken Ayr, n: tam32, k: tam32) -> mantıksal {
+    eğer k == TK_DESEN_YAPI {   // `Kap { f }`: adlar yan kanalda
+        değişken q: tam32 = dzt_ilk(&değişken p.desen_alan_dizin, p.dyf_node, n);
+        iken q >= 0 {
+            eğer (dizi_al(p.dyf_node, q) == n) ve (ad_turu(p, dizi_al(p.dyf_alan, q)) > 0) { ver doğru; }
+            q = dz_sonraki(&değişken p.desen_alan_dizin, q);
+        }
+        ver yanlış;
+    }
+    eğer (k != TK_DEGISKEN) ve (k != TK_PARAMETRE) ve (k != TK_ICIN) ve (k != TK_DESEN_TANIMLAYICI) { ver yanlış; }
+    değişken t: tam32 = 0 - 1;
+    eğer (k == TK_DEGISKEN) ve (dizi_al(p.a_cs, n) >= 2) { t = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
+    eğer (k == TK_PARAMETRE) ve (dizi_al(p.a_cs, n) >= 1) { t = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
+    iken t >= 0 {
+        değişken tk: tam32 = dizi_al(p.a_tk, t);
+        eğer (tk == TK_TIP_BASIT) veya (tk == TK_TIP_DIZI) veya (tk == TK_TIP_KULLANICI) veya (tk == TK_TIP_SECIMLIK) veya (tk == TK_TIP_SONUC)
+             veya (tk == TK_TIP_KANAL) veya (tk == TK_TIP_GOREV) veya (tk == TK_TIP_YETKI) veya (tk == TK_TIP_VEKTOR) veya (tk == TK_TIP_SABITSURE) { ver yanlış; }
+        eğer ((tk == TK_TIP_REFERANS) veya (tk == TK_TIP_POINTER)) ve (dizi_al(p.a_cs, t) >= 1) { t = dizi_al(p.cocuk, dizi_al(p.a_cb, t)); }
+        değilse { t = 0 - 1; }   // işlev, `tekkez<işlev>`, tanınmayan
+    }
+    ver ad_turu(p, dizi_al(p.a_deg, n)) > 0;
+}
+// `kok` işlevinde (parametreler, desenler, iç kapanışlar dahil) böyle bir bağ var mı?
+işlev bag_ortulu(p: &değişken Ayr, kok: tam32) -> mantıksal {
+    eğer bag_cagrilabilir(p, kok, dizi_al(p.a_tk, kok)) { ver doğru; }
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, kok) {
+        eğer bag_ortulu(p, dizi_al(p.cocuk, dizi_al(p.a_cb, kok) + i)) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
+// [D-1590] İÇ DENETİM. Üretici çağıranın bölgesini YALNIZ bu işlevle okur; kullanım sayılır. `islev_uret` ve `iken doğru` üretimi,
+// "bölge istemez" denmiş gövde yine de istemişse derlemeyi durdurur (`rho_tutarsiz`): kanıt ile üretim sessizce ayrışamaz.
+işlev rho_iste(p: &değişken Ayr) -> metin {
+    p.rho_ist = p.rho_ist + 1; p.rho_ist_c = p.rho_ist_c + 1;
+    ver p.rho_ref;
+}
+işlev rho_tutarsiz(p: &değişken Ayr, yer: metin) -> tam32 {
+    yazdir_hata(metin_birlestir("derleyici ic hatasi (bolge kaniti): bolge istemez denen govde bolge istedi: ", yer));
+    p.cg_olumcul = 1;
     ver 0;
 }
 işlev builtin_kdl_ad(ad: metin) -> metin {
@@ -12578,7 +12682,7 @@ işlev fat_cagri_uret(p: &değişken Ayr, fv: metin, kret: metin,
     yaz_str("  br i1 "); yaz_str(reg_str(knul)); yaz_str(", label %"); yaz_str(lbare);
     yaz_str(", label %"); yaz_str(lenv); yb(10);
     yaz_str(lbare); yaz_str(":"); yb(10);
-    fat_cagri_kol(p, kret, kfn, p.rho_ref, "", kargs, kargt, kslot, lson);
+    fat_cagri_kol(p, kret, kfn, rho_iste(p), "", kargs, kargt, kslot, lson);
     yaz_str(lenv); yaz_str(":"); yb(10);
     değişken kcp: tam32 = yeni_reg(p);
     yaz_str("  "); yaz_str(reg_str(kcp)); yaz_str(" = icmp eq ptr "); yaz_str(reg_str(kenv));
@@ -12588,7 +12692,7 @@ işlev fat_cagri_uret(p: &değişken Ayr, fv: metin, kret: metin,
     yaz_str(lcip); yaz_str(":"); yb(10);
     fat_cagri_kol(p, kret, kfn, "", "", kargs, kargt, kslot, lson);
     yaz_str(lclo); yaz_str(":"); yb(10);
-    fat_cagri_kol(p, kret, kfn, p.rho_ref, reg_str(kenv), kargs, kargt, kslot, lson);
+    fat_cagri_kol(p, kret, kfn, rho_iste(p), reg_str(kenv), kargs, kargt, kslot, lson);
     yaz_str(lson); yaz_str(":"); yb(10);
     değişken kld: tam32 = yeni_reg(p);
     yaz_str("  "); yaz_str(reg_str(kld)); yaz_str(" = load "); yaz_str(kret);
@@ -13239,6 +13343,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             değişken br: metin = reg_str(yeni_reg(p));
             yaz_str("  "); yaz_str(br);
             eğer byerel {
+                p.rho_ist = p.rho_ist + 1;
                 yaz_str(" = call ptr @kdl_bolge_ayir(ptr "); yaz_str(p.rho_yerel);
                 yaz_str(", i64 "); yaz_str(tot);
             } değilse {
@@ -13389,7 +13494,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         // [D-938] bölge_bu(): bu işlevin ρ_ref'i (çıplakta null) — C llvm.c aynası; çağrı DEĞİL değer.
         eğer metin_esit(fad, "bölge_bu") {
             değişken bbr: metin = reg_str(yeni_reg(p));
-            yaz_str("  "); yaz_str(bbr); yaz_str(" = getelementptr i8, ptr "); yaz_str(p.rho_ref); yaz_str(", i64 0"); yb(10);
+            yaz_str("  "); yaz_str(bbr); yaz_str(" = getelementptr i8, ptr "); yaz_str(rho_iste(p)); yaz_str(", i64 0"); yb(10);
             p.son_tip = "ptr"; p.son_elem = ""; p.son_ref = "";
             ver bbr;
         }
@@ -13528,7 +13633,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             değişken da: metin = dizi_tabani(p, dizi_al(p.cocuk, cb + 1));
             değişken na: metin = ifade_uret(p, dizi_al(p.cocuk, cb + 2));
             yaz_str("  call void @kdl_dizi_kapasite_ayarla(ptr ");
-            yaz_str(p.rho_ref); yaz_str(", ptr "); yaz_str(da);
+            yaz_str(rho_iste(p)); yaz_str(", ptr "); yaz_str(da);
             yaz_str(", i32 "); yaz_str(na); yaz_str(")"); yb(10);
             p.son_tip = "void"; p.son_elem = ""; p.son_ref = "";
             ver "0";
@@ -13570,7 +13675,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             e = dizi_deger_uyarla(p, dizi_elem, e, dizi_al(p.cocuk, cb + 2));
             değişken et: metin = p.son_tip;
             eğer dizi_eleman_yapi_mi(et) {   // D-342: by-value eleman
-                dizi_yapi_ekle_emit(p, p.rho_ref, d2, et, e);
+                dizi_yapi_ekle_emit(p, rho_iste(p), d2, et, e);
             }
             değilse {
                 // [D-451] kesirli eleman -> tasiyici tamsayiya bitcast (bitler korunur).
@@ -13579,7 +13684,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                 }
                 e = dizi_dar_genislet(p, e, et, ifade_isz(p, dizi_al(p.cocuk, cb + 2)));   // [D-708]
                 yaz_str("  call void @"); yaz_str(dizi_islem_ad(p, "ekle", et)); yaz_str("(ptr ");
-                yaz_str(p.rho_ref); yaz_str(", ptr ");   // V2-F4.2a: ρ
+                yaz_str(rho_iste(p)); yaz_str(", ptr ");   // V2-F4.2a: ρ
                 yaz_str(d2); yaz_str(", "); yaz_str(dizi_arg_tip(et)); yaz_str(" "); yaz_str(e); yaz_str(")"); yb(10);
             }
             p.son_tip = "void"; p.son_elem = ""; p.son_ref = "";
@@ -14130,17 +14235,24 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         eğer kullanici == 1 { eğer fn_ciplak_ad_mi(p, fad) == 1 { callee_rho = 0; } }
         // [D-774] E4k-B: dönüş-saf çağrılana ρ_yerel (C cagri_rho_sec aynası).
         değişken crho: metin = p.rho_ref;
-        eğer callee_rho == 1 { crho = cagri_rho_sec(p, idx, rn); }
+        eğer callee_rho == 1 {
+            crho = cagri_rho_sec(p, idx, rn);
+            // Bölge okumayan işleve verilen ρ istek değildir.
+            eğer (metin_uzunluk(g42) > 0) veya (bolgesiz_mi(p, rn) == yanlış) {
+                p.rho_ist = p.rho_ist + 1;
+                eğer metin_esit(crho, p.rho_ref) { p.rho_ist_c = p.rho_ist_c + 1; }
+            }
+        }
         // [D-833] E4k-A2a: --tahliye → metin üreten yerleşik `<ad>_r(ptr %rho, ...)` (C aynası; yerleşikte
         // çağrılan-özel ρ_yerel seçimi YOK — çağıranın bölgesi rho_ref).
         eğer (kullanici == 0) ve (p.tahliye_bolge == 1) ve tahliye_metin_uretir(fname) {
-            fname = metin_birlestir(fname, "_r"); callee_rho = 1; crho = p.rho_ref;
+            fname = metin_birlestir(fname, "_r"); callee_rho = 1; crho = rho_iste(p);
         }
         // [D-1325] Geçersiz (NULL) metin `puts`u çökertir; `yazdir_metin` gibi yazılır. Çıplak hedefin `puts`u ayrıdır.
         eğer (kullanici == 0) ve metin_esit(fname, "puts") ve (metin_icerir(p.hedef_triple, "none") == yanlış) ve (cs >= 2) {
             eğer dizi_al(p.a_tk, dizi_al(p.cocuk, cb + 1)) != TK_METIN { fname = "kdl_yazdir_puts"; }
         }
-        eğer (kullanici == 0) ve metin_esit(fname, "kdl_dosya_parca_oku") { callee_rho = 1; crho = p.rho_ref; }   // [D-1271] `dizi_ekle` gibi
+        eğer (kullanici == 0) ve metin_esit(fname, "kdl_dosya_parca_oku") { callee_rho = 1; crho = rho_iste(p); }   // [D-1271] `dizi_ekle` gibi
         eğer kullanici == 1 {
             değişken bty: metin = "";
             eğer (callee_rho == 1) ve metin_esit(fname, rn) { bty = bt_sayac(p, idx, rn); }   // [D-1136]
@@ -15404,11 +15516,18 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken cb: tam32 = dizi_al(p.a_cb, idx);
         // [D-835] E4k-A2c: `--tahliye` + en dış `iken doğru` + bölgeli işlev → döngü bölgesi R
         değişken kn0: tam32 = dizi_al(p.cocuk, cb);
-        eğer (p.tahliye_bolge == 1) ve (p.dongu_d == 0) ve (p.ciplak_aktif == 0)
-             ve (metin_uzunluk(p.rho_yerel) > 0) ve (metin_uzunluk(p.tahliye_R) == 0)
-             ve (dizi_al(p.a_tk, kn0) == TK_MANTIKSAL) ve metin_esit(dizi_al(p.a_deg, kn0), "1")
-             ve (bolgesiz_dugum(p, idx) == yanlış) {
-            eğer tah_iken_uret(p, idx) == 1 { ver 0; }
+        // [D-1590] Kapanış gövdesinin ρ_yerel'i yoktur, tahliye almaz.
+        eğer (p.tahliye_bolge == 1) ve (p.dongu_d == 0) ve (p.ciplak_aktif == 0) ve (metin_uzunluk(p.tahliye_R) == 0) ve (p.lam_govde == 0) ve (p.td_dugum != idx)
+             ve (dizi_al(p.a_tk, kn0) == TK_MANTIKSAL) ve metin_esit(dizi_al(p.a_deg, kn0), "1") {
+            eğer bolgesiz_dongu(p, idx) {
+                değişken ist: tam32 = p.rho_ist;
+                p.td_dugum = idx;   // aynı düğüm sıradan döngü olarak üretilir
+                deyim_uret(p, idx);
+                eğer p.rho_ist > ist { rho_tutarsiz(p, "iken dogru"); }
+                ver 0;
+            }
+            eğer metin_uzunluk(p.rho_yerel) == 0 { rho_tutarsiz(p, "iken dogru, yerel bolge acilmamis"); }
+            değilse eğer tah_iken_uret(p, idx) == 1 { ver 0; }
         }
         değişken gd: Dizi<tam32> = gk_iken(p, idx);
         eğer dizi_boyut(gd) == 0 { ver iken_uret(p, idx); }
@@ -16732,8 +16851,11 @@ işlev rho_ihlal_tara(p: &değişken Ayr, idx: tam32, kok: tam32, derinlik: tam3
         // tanır ve hiçbiri ayrılmış değildir (ölçüldü); ayrılmış dil içi yerleşikler (`dizi_*`, `kanal_*`)
         // sembolsüzdür, yukarıdaki P2/P5/P6 kurallarıyla geçer. Öncesinde self bunları kanıtlı sayıyordu
         // (görevde `metin_uzunluk`: C bayrak 0, self 1 — parite farkı; güvenli taraf C'nin DENY'idir).
-        eğer (fi < 0) ve metin_esit(ha, "TANIMLAYICI") ve (metin_esit(builtin_kdl_ad(fad), "") == yanlış) {
-            ver doğru;
+        // [D-1590] `sabit G: işlev(..) = f;`: `G(k)` de gövdesi bilinmeyen çağrıdır. İşlev tablosunda bulunmadığı için kanıtlı sayılıyor,
+        // görevin kanala koyduğu dizi birleştirmede serbest bırakılıyordu (güvenli kodda kullanım sonrası serbest).
+        eğer (fi < 0) ve metin_esit(ha, "TANIMLAYICI") {
+            değişken tur: tam32 = ad_turu(p, fad);
+            eğer (tur < 2) veya ((tur == 2) ve yerlesik_adi_mi(fad)) { ver doğru; }
         }
         // Argümanları da tara (iç lambda/çağrı olabilir).
         değişken ai: tam32 = 1;
@@ -16867,6 +16989,7 @@ işlev lam_env_uret(p: &değişken Ayr, base: tam32, cnt: tam32, lam: tam32) -> 
     }
     yaz_str("  "); yaz_str(envreg);
     eğer metin_uzunluk(ebolge) > 0 {
+        p.rho_ist = p.rho_ist + 1;
         yaz_str(" = call ptr @kdl_bolge_ayir(ptr "); yaz_str(ebolge);
         yaz_str(", i64 ptrtoint (ptr getelementptr (");
     } değilse {
@@ -16992,7 +17115,7 @@ işlev ky_bellek_builtin_tutmaz(ad: metin) -> mantıksal {
 işlev ky_dizi_builtin_confined(ad: metin) -> mantıksal {
     ver metin_esit(ad, "dizi_al") veya metin_esit(ad, "dizi_boyut")
         veya metin_esit(ad, "dizi_yaz") veya metin_esit(ad, "dizi_ekle")
-        veya metin_esit(ad, "dizi_kapasite")
+        veya metin_esit(ad, "dizi_kapasite") veya metin_esit(ad, "dizi_kapasite_ayarla")
         veya metin_esit(ad, "vektor_yukle") veya metin_esit(ad, "vektor_sakla");   // [D-1076] şeritler skaler: dizi tutulmaz
 }
 
@@ -17722,7 +17845,7 @@ işlev ds_gez(p: &değişken Ayr, taban: tam32, n: tam32, der: tam32) -> mantık
 // programda tekse kabul ediliyordu: `ic::yeni(n)` ve adı iki modülde geçen her işlev çağıranın bölgesine düşüyordu.
 işlev ds_hedef(p: &değişken Ayr, h: tam32) -> tam32 {
     değişken ad: metin = cagri_hedef_coz(p, h);
-    eğer fn_var_mi(p, ad) == yanlış { eğer dizi_al(p.a_tk, h) == TK_TANIMLAYICI { ver 0 - 1; } ver 0 - 2; }
+    eğer fn_var_mi(p, ad) == yanlış { eğer cagri_turu(p, h) >= 2 { ver 0 - 1; } ver 0 - 2; }   // [D-1590] yerleşiği örten `sabit` işlev değeri yerleşik değildir
     değişken fi: tam32 = fn_dugum_bul(p, ad);
     eğer fi < 0 { ver 0 - 2; }
     ver fi;
@@ -17889,19 +18012,20 @@ işlev ky_iter_kesin(p: &değişken Ayr, node: tam32) -> mantıksal {
 işlev bolge_yerel_yonlendir(p: &değişken Ayr, idx: tam32, elem: metin) -> metin {
     // SKALER-eleman (ρ_iter + ρ_yerel ortak ön-koşul): ptr/struct eleman → iç-ptr
     // dizi_al ile kaçabilir → ρ_caller (serbest edilmez).
-    eğer metin_esit(elem, "ptr") { ver p.rho_ref; }
+    eğer metin_esit(elem, "ptr") { ver rho_iste(p); }
     // F002: satır içi seçimlik/sonuç da iç işaretçi taşıyabilir; C'nin
     // by-value sınıflandırmasıyla aynı çağıran bölgesinde tutulur.
-    eğer dizi_eleman_yapi_mi(elem) { ver p.rho_ref; }
+    eğer dizi_eleman_yapi_mi(elem) { ver rho_iste(p); }
     // F4.3 a3: iterasyon-confined (ky_confined ∧ döngü-gövde-bildirimi) + en-dış ρ_iter
     // mevcut → ρ_iter (HER İTERASYONDA serbest). no-escape ∧ no-loop-carry → SOUND.
     // OS kernel-loop'unu bunun için yaşatır (sonsuz döngüde per-iter free = sınırlı bellek).
     eğer metin_esit(p.rho_iter, "") == yanlış {
-        eğer ky_iter_kesin(p, idx) { ver p.rho_iter; }
+        eğer ky_iter_kesin(p, idx) { p.rho_ist = p.rho_ist + 1; ver p.rho_iter; }
     }
     // F4.2b: kesin-yerel + ρ_yerel mevcut → ρ_yerel (fn-dönüşünde serbest); aksi → ρ_caller.
-    eğer metin_esit(p.rho_yerel, "") { ver p.rho_ref; } // ρ_yerel yok
-    eğer ky_kesin_yerel(p, idx) == yanlış { ver p.rho_ref; }  // confined kanıtı yok
+    eğer metin_esit(p.rho_yerel, "") { ver rho_iste(p); } // ρ_yerel yok
+    eğer ky_kesin_yerel(p, idx) == yanlış { ver rho_iste(p); }  // confined kanıtı yok
+    p.rho_ist = p.rho_ist + 1;
     ver p.rho_yerel;
 }
 
@@ -18036,6 +18160,7 @@ işlev lam_emit(p: &değişken Ayr, qi: tam32) -> tam32 {
     p.bb_term = 0;
     p.rho_iter = "";
     p.dongu_d = 0;
+    p.lam_govde = 1;
     p.rho_yerel = "";           // lambda ρ_yerel ALMAZ (C paritesi)
     // [D-543] ⚠ ZORUNLU: lifted lambda gövdesindeki `ver` de AYNI çıkış
     // noktasından geçer. Liste sıfırlanmazsa dış işlevin kanal adları lambda
@@ -18205,6 +18330,13 @@ işlev bk_adlari_topla(p: &değişken Ayr, d: tam32, adlar: Dizi<metin>) -> tam3
     değişken a_tk: tam32 = dizi_al(p.a_tk, d);   // [H0] tür kodu
     eğer (a_tk == TK_DEGISKEN) veya (a_tk == TK_PARAMETRE) veya (a_tk == TK_ICIN)
       veya (a_tk == TK_DESEN_TANIMLAYICI) { dizi_ekle(adlar, dizi_al(p.a_deg, d)); }
+    eğer a_tk == TK_DESEN_YAPI {   // [D-1590] `Kap { f }` adları yan kanalda
+        değişken q: tam32 = dzt_ilk(&değişken p.desen_alan_dizin, p.dyf_node, d);
+        iken q >= 0 {
+            eğer dizi_al(p.dyf_node, q) == d { dizi_ekle(adlar, dizi_al(p.dyf_alan, q)); }
+            q = dz_sonraki(&değişken p.desen_alan_dizin, q);
+        }
+    }
     değişken cb: tam32 = dizi_al(p.a_cb, d);
     değişken i: tam32 = 0;
     iken i < dizi_al(p.a_cs, d) { bk_adlari_topla(p, dizi_al(p.cocuk, cb + i), adlar); i = i + 1; }
@@ -18215,11 +18347,9 @@ işlev bk_ad_icinde(adlar: Dizi<metin>, ad: metin) -> mantıksal {
     iken i < dizi_boyut(adlar) { eğer metin_esit(dizi_al(adlar, i), ad) { ver doğru; } i = i + 1; }
     ver yanlış;
 }
-işlev bk_yerlesik_kapi(ad: metin) -> mantıksal {
-    ver metin_baslar(ad, "kanal_") veya metin_baslar(ad, "görev_") veya metin_baslar(ad, "gorev_")
-        veya metin_baslar(ad, "dondur") veya metin_baslar(ad, "bellek_") veya metin_baslar(ad, "bölge_al")
-        veya metin_baslar(ad, "bolge_al") veya metin_baslar(ad, "bölge_bu") veya metin_baslar(ad, "bolge_bu")
-        veya metin_baslar(ad, "mmio_") veya metin_baslar(ad, "kdl_");
+işlev bk_yerlesik_kapi(ad: metin) -> mantıksal {   // `ad` yerleşiktir (`cagri_turu` 2)
+    ver metin_baslar(ad, "kanal_") veya metin_baslar(ad, "görev_") veya metin_baslar(ad, "bellek_") veya metin_baslar(ad, "bölge_")
+        veya metin_baslar(ad, "mmio_") veya metin_esit(ad, "dondur");
 }
 işlev bk_kapi(p: &değişken Ayr, d: tam32, adlar: Dizi<metin>, dr: tam32) -> mantıksal {
     değişken a: metin = dizi_al(p.a_ad, d);
@@ -18246,12 +18376,12 @@ işlev bk_kapi(p: &değişken Ayr, d: tam32, adlar: Dizi<metin>, dr: tam32) -> m
         eğer (yol == yanlış) ve bk_ad_icinde(adlar, ad) { ver doğru; }   // kapanış değişkeni
         değişken j: tam32 = 1;
         iken j < cs { eğer bk_kapi(p, dizi_al(p.cocuk, cb + j), adlar, dr) { ver doğru; } j = j + 1; }
-        değişken cz: metin = cagri_hedef_coz(p, h);
-        eğer fn_kayitli_mi(p, cz) {
-            değişken fnd: tam32 = fn_dugum_bul(p, cz);
-            ver bk_islev_temiz(p, fnd, cz, dr + 1) == yanlış;
+        değişken tur: tam32 = cagri_turu(p, h);
+        eğer tur == 1 {
+            değişken cz: metin = cagri_hedef_coz(p, h);
+            ver bk_islev_temiz(p, fn_dugum_bul(p, cz), cz, dr + 1) == yanlış;
         }
-        ver yol veya bk_yerlesik_kapi(ad);
+        ver (tur == 0) veya ((tur == 2) ve bk_yerlesik_kapi(ad));   // [D-1590] `sabit W: işlev(..)`: gövdesi bilinmez
     } değilse eğer ((a_tk == TK_BLOK) veya (a_tk == TK_IFADE_DEYIMI) veya (a_tk == TK_DEGISKEN)
       veya (a_tk == TK_VER) veya (a_tk == TK_EGER) veya (a_tk == TK_IKEN) veya (a_tk == TK_ICIN)
       veya (a_tk == TK_ESLES) veya (a_tk == TK_ESLES_KOLU) veya (a_tk == TK_IKILI) veya (a_tk == TK_TEKLI)
@@ -18349,11 +18479,10 @@ işlev rho_yerel_gerek(p: &değişken Ayr, idx: tam32, bk: mantıksal) -> mantı
         eğer ky_iter_kesin(p, dizi_al(p.ky_node, i)) == yanlış { ver doğru; }
         i = i + 1;
     }
-    ver rho_yerel_gerek_dugum(p, idx, bk);
+    eğer bk { ver bolgesiz_dugum(p, idx) == yanlış; }   // [D-1590] iki ayrı tarama vardı, biri ötekinin görmediğini görüyordu
+    ver rho_yerel_gerek_dugum(p, idx);
 }
-// bk (bölge-kapalı işlev, D-936): ρ_ref = ρ_yerel olur → ρ_ref'i okuyan HER şekil de
-// sayılır: kullanıcı/kapanış çağrısı, `dizi_*`/`bölge_bu` yerleşiği, `--tahliye`
-// metin yerleşiği (`_r`), dizi literali, kapanış (env).
+// bk (bölge-kapalı işlev, D-936): ρ_ref = ρ_yerel olur; soru "gövde bölge istiyor mu"dur (`bolgesiz_dugum`).
 // [D-1031] G93: `ad` işlevi (çağırdıklarıyla birlikte) `%rho`sunu hiç kullanmıyor mu? Öyleyse çağrısı için bölge açmak
 // boşunadır (`kb`, `bilinen_tip_mi`: çağrı başına bir malloc/free). Yanlış "evet" geçersiz başvuru doğurmaz, sızdırır: ayrılan yer
 // çağıranın bölgesinde kalır. Bu yüzden bilinmeyen her şey "hayır"dır: işlev değeri, yöntem, dış ya da ayrı derlenen işlev, generic.
@@ -18376,10 +18505,11 @@ işlev bolgesiz_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
     p.bsz_en = pos;
     değişken r: mantıksal = yanlış;
     eğer fi >= 0 {
-        eğer (fn_govde_bul(p, fi) >= 0) ve (dizi_boyut(islev_tip_paramlari(p, fi)) == 0) {
+        eğer (fn_govde_bul(p, fi) >= 0) ve (dizi_boyut(islev_tip_paramlari(p, fi)) == 0) ve (metot_uyg_bul(p, fi) < 0) {
             değişken eski: metin = p.mod_onek; değişken er: metin = p.cur_ret; değişken ez: metin = p.fn_ad_zorla;
             p.mod_onek = fn_modulu(p, ad); p.cur_ret = dizi_al(p.fn_ret, i); p.fn_ad_zorla = "";
-            r = bolge_kapali_islev(p, fi, ad);
+            // Değer alıcının tipi `uygula` bağlamındadır, burada bilinmez: yöntem yalnız gövdesiyle yanıtlanır.
+            eğer kendin_var_mi(p, fi) == yanlış { r = bolge_kapali_islev(p, fi, ad); }
             p.cur_ret = er; p.fn_ad_zorla = ez;
             eğer r == yanlış { r = bolgesiz_dugum(p, fi); }
             p.mod_onek = eski;
@@ -18399,15 +18529,14 @@ işlev bolgesiz_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
     p.bsz_yn = pos;
     ver r;
 }
-// Tipi yazılmamış (ya da işlev tipli) bağ, aynı adlı işlevi örten bir işlev değeri olabilir: `f()` artık bilinen işlevi çağırmaz.
-işlev bolgesiz_ortulen(p: &değişken Ayr, n: tam32, k: tam32) -> mantıksal {
-    eğer (k != TK_DEGISKEN) ve (k != TK_PARAMETRE) ve (k != TK_ICIN) ve (k != TK_DESEN_TANIMLAYICI) { ver yanlış; }
-    değişken tipli: tam32 = 0 - 1;
-    eğer (k == TK_DEGISKEN) ve (dizi_al(p.a_cs, n) >= 2) { tipli = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
-    eğer (k == TK_PARAMETRE) ve (dizi_al(p.a_cs, n) >= 1) { tipli = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
-    eğer tipli >= 0 { eğer dizi_al(p.a_tk, tipli) != TK_TIP_ISLEV { ver yanlış; } }
-    değişken b: AdBag = ad_coz(p, dizi_al(p.a_deg, n));
-    ver (b.tur == 1) veya (metin_esit(builtin_kdl_ad(dizi_al(p.a_deg, n)), "") == yanlış);
+işlev kendin_var_mi(p: &değişken Ayr, fi: tam32) -> mantıksal {
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, fi) {
+        değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, fi) + i);
+        eğer (dizi_al(p.a_tk, c) == TK_PARAMETRE) ve metin_esit(dizi_al(p.a_deg, c), "kendin") { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
 }
 // `K` / `m::K` değeri bölge isteyen bir sabit mi (`sabit D: Dizi<tam32> = [1, 2];` her kullanımda yeniden kurulur)?
 işlev bolgesiz_sabit(p: &değişken Ayr, n: tam32, k: tam32) -> mantıksal {
@@ -18422,31 +18551,58 @@ işlev bolgesiz_sabit(p: &değişken Ayr, n: tam32, k: tam32) -> mantıksal {
     }
     eğer s < 0 { ver doğru; }
     değişken deg: tam32 = dizi_al(p.g_sabit_deger, s);
-    eğer dizi_al(p.a_cs, deg) == 0 { ver dizi_al(p.a_tk, deg) != TK_DIZI_OLUSTUR; }
+    değişken dk: tam32 = dizi_al(p.a_tk, deg);
+    eğer (dizi_al(p.a_cs, deg) == 0) ve (dk != TK_TANIMLAYICI) ve (dk != TK_YOL) { ver dk != TK_DIZI_OLUSTUR; }   // [D-1590] `sabit B = A;`: A'ya inilir
+    iken dizi_boyut(p.bsz_s) <= s { dizi_ekle(p.bsz_s, 0); }
+    eğer dizi_al(p.bsz_s, s) > 0 { ver dizi_al(p.bsz_s, s) == 1; }   // her sabite bir kez inilir: `A2 = A1 + A1` zinciri üstel sürmez
+    dizi_yaz(p.bsz_s, s, 2);
     değişken eski: metin = p.mod_onek;
     p.mod_onek = dizi_al(p.g_sabit_mo, s);
     değişken r: mantıksal = bolgesiz_dugum(p, deg);
     p.mod_onek = eski;
+    eğer r { dizi_yaz(p.bsz_s, s, 1); }
     ver r;
+}
+// `iken doğru` döngüsü: bağı dışarıda (parametre, önceki yerel, saran desen) olan ad da çağrılabilir.
+işlev bolgesiz_dongu(p: &değişken Ayr, n: tam32) -> mantıksal {
+    eğer bolgesiz_dugum(p, n) == yanlış { ver yanlış; }
+    ver bag_ortulu(p, p.kanit_kok) == yanlış;
+}
+// Bölge istemeyen yerleşikler. `metin` üretenler yalnız `--tahliye`de bölgeden ayırır.
+işlev bolgesiz_yerlesik(p: &değişken Ayr, ad: metin) -> mantıksal {
+    eğer yerlesik_adi_mi(ad) {
+        eğer metin_esit(ad, "dosya_parca_oku") veya metin_esit(ad, "bölge_bu") { ver yanlış; }   // ilki okuduğunu verilen diziye bölgeden ekler
+        ver (p.tahliye_bolge == 0) veya (tahliye_metin_uretir(builtin_kdl_ad(ad)) == yanlış);
+    }
+    ver metin_esit(ad, "dizi_al") veya metin_esit(ad, "dizi_boyut") veya metin_esit(ad, "dizi_yaz") veya metin_esit(ad, "dizi_kapasite") veya metin_esit(ad, "ifşa")
+        veya metin_esit(ad, "mmio_oku16") veya metin_esit(ad, "mmio_oku32") veya metin_esit(ad, "mmio_oku64")
+        veya metin_esit(ad, "mmio_yaz16") veya metin_esit(ad, "mmio_yaz32") veya metin_esit(ad, "mmio_yaz64")
+        veya metin_esit(ad, "sabitsüre_olustur") veya metin_esit(ad, "yetki_olustur") veya metin_baslar(ad, "vektor_");
+}
+// Gövdesinde bölge isteği olmayan, yalnız çocukları sorulan düğümler. Buradaki listede olmayan her düğüm bölge ister sayılır.
+işlev bolgesiz_yapi(k: tam32) -> mantıksal {
+    ver (k == TK_TANIMLAYICI) veya (k == TK_TAM) veya (k == TK_IKILI) veya (k == TK_CAGRI) veya (k == TK_IFADE_DEYIMI) veya (k == TK_BLOK)
+        veya (k == TK_ERISIM) veya (k == TK_INDEKS) veya (k == TK_ATAMA) veya (k == TK_EGER) veya (k == TK_VER) veya (k == TK_DEGISKEN)
+        veya (k == TK_TIP_BASIT) veya (k == TK_TEKLI) veya (k == TK_METIN) veya (k == TK_IKEN) veya (k == TK_TIP_DONUSTUR) veya (k == TK_MANTIKSAL)
+        veya (k == TK_GUVENSIZ) veya (k == TK_PARAMETRE) veya (k == TK_YOL) veya (k == TK_KARAKTER) veya (k == TK_KESIRLI) veya (k == TK_BOS)
+        veya (k == TK_ICIN) veya (k == TK_ESLES) veya (k == TK_ESLES_KOLU) veya (k == TK_YAPI_OLUSTUR) veya (k == TK_ALAN_ATAMA)
+        veya (k == TK_DESEN_TANIMLAYICI) veya (k == TK_DESEN_LITERAL) veya (k == TK_DESEN_JOKER) veya (k == TK_DESEN_YAPICI) veya (k == TK_DESEN_YOL)
+        veya (k == TK_DESEN_YAPI) veya (k == TK_TIP_DIZI) veya (k == TK_TIP_KULLANICI) veya (k == TK_TIP_REFERANS) veya (k == TK_TIP_POINTER)
+        veya (k == TK_TIP_SECIMLIK) veya (k == TK_TIP_SONUC) veya (k == TK_TIP_ISLEV) veya (k == TK_TIP_YETKI) veya (k == TK_TIP_VEKTOR)
+        veya (k == TK_TIP_SABITSURE) veya (k == TK_TIP_KANAL) veya (k == TK_TIP_GOREV) veya (k == TK_TIP_TEKKEZ)
+        veya (k == TK_SATIRICI_ASM) veya (k == TK_KULLAN_IFADE) veya (k == TK_IMHA_IFADE) veya (k == TK_ISLEV) veya (k == TK_SABIT);
 }
 işlev bolgesiz_dugum(p: &değişken Ayr, n: tam32) -> mantıksal {
     değişken k: tam32 = dizi_al(p.a_tk, n);
-    eğer (k == TK_DIZI_OLUSTUR) veya (k == TK_LAMBDA) { ver yanlış; }
-    eğer (k == TK_TANIMLAYICI) veya (k == TK_YOL) { eğer bolgesiz_sabit(p, n, k) == yanlış { ver yanlış; } }
-    eğer bolgesiz_ortulen(p, n, k) { ver yanlış; }
+    eğer bolgesiz_yapi(k) == yanlış { ver yanlış; }   // dizi literali, kapanış, tanınmayan
+    eğer (k == TK_TANIMLAYICI) veya (k == TK_YOL) { ver bolgesiz_sabit(p, n, k); }
+    eğer bag_cagrilabilir(p, n, k) { ver yanlış; }
     eğer (k == TK_CAGRI) ve (dizi_al(p.a_cs, n) >= 1) {
         değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
-        eğer (dizi_al(p.a_tk, h) != TK_TANIMLAYICI) ve (dizi_al(p.a_tk, h) != TK_YOL) { ver yanlış; }
-        değişken fad: metin = dizi_al(p.a_deg, h);
-        değişken tam: metin = cagri_hedef_coz(p, h);
-        eğer fn_var_mi(p, tam) veya (dizi_al(p.a_tk, h) == TK_YOL) {
-            eğer bolgesiz_mi(p, tam) == yanlış { ver yanlış; }
-        } değilse {
-            eğer metin_esit(fad, "dosya_parca_oku") { ver yanlış; }   // okuduğunu verilen diziye bölgeden ekler
-            eğer metin_esit(builtin_kdl_ad(fad), "") ve ((metin_esit(fad, "dizi_al") veya metin_esit(fad, "dizi_boyut") veya metin_esit(fad, "dizi_yaz")
-                 veya metin_esit(fad, "dizi_kapasite") veya metin_esit(fad, "ifşa") veya metin_baslar(fad, "mmio_")) == yanlış) { ver yanlış; }
-            eğer (p.tahliye_bolge == 1) ve tahliye_metin_uretir(builtin_kdl_ad(fad)) { ver yanlış; }
-        }
+        değişken tur: tam32 = cagri_turu(p, h);
+        eğer tur == 0 { ver yanlış; }
+        eğer tur == 1 { eğer bolgesiz_mi(p, cagri_hedef_coz(p, h)) == yanlış { ver yanlış; } }
+        eğer tur == 2 { eğer bolgesiz_yerlesik(p, dizi_al(p.a_deg, h)) == yanlış { ver yanlış; } }
     }
     değişken i: tam32 = 0;
     iken i < dizi_al(p.a_cs, n) {
@@ -18455,42 +18611,21 @@ işlev bolgesiz_dugum(p: &değişken Ayr, n: tam32) -> mantıksal {
     }
     ver doğru;
 }
-işlev rho_yerel_gerek_dugum(p: &değişken Ayr, n: tam32, bk: mantıksal) -> mantıksal {
-    değişken ad: metin = dizi_al(p.a_ad, n);
+işlev rho_yerel_gerek_dugum(p: &değişken Ayr, n: tam32) -> mantıksal {
     değişken ad_tk: tam32 = dizi_al(p.a_tk, n);   // [H0] tür kodu
     eğer (ad_tk == TK_IKEN) ve (p.tahliye_bolge == 1) {   // [D-1031] tahliye yalnız `iken doğru` döngüsünde ρ_yerel ister (D-835)
         değişken kn: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
-        eğer (dizi_al(p.a_tk, kn) == TK_MANTIKSAL) ve metin_esit(dizi_al(p.a_deg, kn), "1") ve (bolgesiz_dugum(p, n) == yanlış) { ver doğru; }   // [D-1066] tahsissiz döngüde taşınacak şey yok
+        eğer (dizi_al(p.a_tk, kn) == TK_MANTIKSAL) ve metin_esit(dizi_al(p.a_deg, kn), "1") ve (bolgesiz_dongu(p, n) == yanlış) { ver doğru; }   // [D-1066] tahsissiz döngüde taşınacak şey yok
     }
-    eğer bk ve ((ad_tk == TK_DIZI_OLUSTUR) veya (ad_tk == TK_LAMBDA)) { ver doğru; }
-    eğer bk ve ((ad_tk == TK_TANIMLAYICI) veya (ad_tk == TK_YOL)) { eğer bolgesiz_sabit(p, n, ad_tk) == yanlış { ver doğru; } }   // [D-1560]
     eğer (ad_tk == TK_CAGRI) ve (dizi_al(p.a_cs, n) >= 1) {
-        değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
-        eğer (dizi_al(p.a_tk, h) == TK_TANIMLAYICI) {
-            değişken fad: metin = dizi_al(p.a_deg, h);
-            değişken rn: metin = fn_coz(p, fad);
-            değişken yerlesik: mantıksal = yanlış;
-            eğer fn_var_mi(p, rn) == yanlış {
-                eğer metin_esit(builtin_kdl_ad(fad), "") == yanlış { yerlesik = doğru; }
-            }
-            eğer yerlesik {
-                eğer bk {
-                    eğer metin_esit(fad, "dizi_olustur") veya metin_esit(fad, "dizi_ekle") veya metin_esit(fad, "dizi_kapasite_ayarla") veya metin_esit(fad, "bölge_bu") veya metin_esit(fad, "dosya_parca_oku") { ver doğru; }
-                    eğer (p.tahliye_bolge == 1) ve tahliye_metin_uretir(builtin_kdl_ad(fad)) { ver doğru; }
-                }
-            } değilse {
-                eğer (bk veya ds_cagri_skaler_saf(p, rn)) ve (bolgesiz_mi(p, rn) == yanlış) { ver doğru; }   // [D-1031]
-            }
-        } değilse {
-            değişken hs: metin = ds_cagri_adi(p, h);   // [D-1031] `ic::kardes()`, [D-1057] `x.say()`
-            eğer (bk veya ds_cagri_skaler_saf(p, hs)) ve (bolgesiz_mi(p, hs) == yanlış) { ver doğru; }
-        }
+        değişken hs: metin = ds_cagri_adi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n)));   // [D-1031] `ic::kardes()`, [D-1057] `x.say()`
+        eğer ds_cagri_skaler_saf(p, hs) ve (bolgesiz_mi(p, hs) == yanlış) { ver doğru; }
     }
     değişken cb: tam32 = dizi_al(p.a_cb, n);
     değişken cs: tam32 = dizi_al(p.a_cs, n);
     değişken i: tam32 = 0;
     iken i < cs {
-        eğer rho_yerel_gerek_dugum(p, dizi_al(p.cocuk, cb + i), bk) { ver doğru; }
+        eğer rho_yerel_gerek_dugum(p, dizi_al(p.cocuk, cb + i)) { ver doğru; }
         i = i + 1;
     }
     ver yanlış;
@@ -18521,6 +18656,7 @@ işlev bolge_kapali_islev(p: &değişken Ayr, idx: tam32, def_ad: metin) -> mant
 işlev islev_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     p.reg = 0;
     p.lbl = 0;
+    p.lam_govde = 0;
     p.rho_iter = "";   // F4.3: fn başında döngü-dışı
     p.dongu_d = 0;
     p.cg_base = dizi_boyut(p.cg_ad);   // CG3: bu işlevin değişken-slice'ı buradan başlar
@@ -18663,6 +18799,7 @@ işlev islev_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     p.ky_base = dizi_boyut(p.ky_node);
     p.ky_iter_base = dizi_boyut(p.ky_iter_node);   // F4.3 a1: iterasyon-confined dilim başı
     p.kanit_kok = idx;
+    değişken ist0: tam32 = p.rho_ist_c;
     i = 0;
     iken i < cs {
         değişken kc: tam32 = dizi_al(p.cocuk, cb + i);
@@ -18726,6 +18863,13 @@ işlev islev_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     }
     eğer p.bb_term == 0 { rho_yerel_serbest_emit(p); ret_bos_yaz(p); }   // V2-F4.2b (b2): örtük fn-sonu dönüşünden önce serbest
     yaz_str("}"); yb(10);
+    // [D-1590] Gövde çağıranın bölgesini istedi: çağıranlar bu işlevi bölgesiz saymış olmamalı.
+    eğer (p.rho_ist_c > ist0) ve metin_esit(p.rho_ref, "%rho") {
+        değişken fs: tam32 = fn_idx(p, def_ad);
+        eğer (fs >= 0) ve (fs < dizi_boyut(p.fn_node)) {
+            eğer dizi_al(p.fn_node, fs) == idx { eğer bolgesiz_mi(p, def_ad) { rho_tutarsiz(p, def_ad); } }
+        }
+    }
     ver 0;
 }
 
@@ -19608,8 +19752,166 @@ işlev tah_kok_tn(p: &değişken Ayr, d: TahDurum, i: tam32) -> tam32 {
     eğer (th_sinif(p, k) < 0) veya (th_destekli(p, d, k, 0) == yanlış) { ver 0 - 1; }
     ver tn;
 }
-işlev tah_kok_topla(p: &değişken Ayr, kreg: Dizi<metin>, ktur: Dizi<tam32>, ktn: Dizi<tam32>, kad: Dizi<metin>, kdol: Dizi<tam32>) -> metin {
+// [D-1590] DEĞİŞMEZ KÖK. Yürüyücüsü olmayan tip (işlev değeri, onu taşıyan yapı, generic yapı) döngü boyunca değişmiyorsa taşınacak bir
+// şeyi de yoktur: R döngü başladıktan sonra açılır, değişkenin tuttuğu her şey R'den eskidir. Koşul: döngüde ona yazılmaz, `&` ile
+// alınmaz, değiştiren yöntemi çağrılmaz; üyeleri skaler, `metin` (değişmez) ya da işlev değeridir. İşlev değerinin ORTAMI değişebilen
+// bir nesne tutuyor olabilir (yakalanan dizi R'de büyür): yakalamasız işlevde ortam yoktur, bu çalışırken sorulur; ortamı varsa R hiç
+// açılmaz ve döngü bugünkü gibi sürer. Yalnız skaler ve metin yakaladığı burada görülen kapanış sorulmaz.
+işlev kok_degisir(p: &değişken Ayr, n: tam32, ad: metin) -> mantıksal {
+    değişken k: tam32 = dizi_al(p.a_tk, n);
+    eğer (k == TK_ATAMA) ve (dizi_al(p.a_cs, n) >= 1) {
+        değişken h: tam32 = ds_atama_kok(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n)));
+        eğer h >= 0 { eğer ky_ad_esit(p, h, ad) { ver doğru; } }
+    }
+    eğer (k == TK_TEKLI) ve metin_baslar(dizi_al(p.a_deg, n), "&") { eğer ky_var_gecer(p, n, ad) { ver doğru; } }
+    eğer (k == TK_CAGRI) ve (dizi_al(p.a_cs, n) >= 1) {
+        değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
+        eğer dizi_al(p.a_tk, c) == TK_ERISIM {
+            değişken r: tam32 = ds_atama_kok(p, c);
+            eğer r >= 0 {
+                eğer ky_ad_esit(p, r, ad) ve metin_esit(erisim_kapanis_ic(p, c), "") {
+                    değişken m: metin = cagri_hedef_coz(p, c);
+                    eğer (metin_uzunluk(m) == 0) veya metot_dref_alici_mi(p, m) { ver doğru; }
+                }
+            }
+        }
+    }
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, n) {
+        eğer kok_degisir(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + i), ad) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
+}
+// `ad`ın `n` altındaki bildirimlerinin değeri: tek bildirim ve o bir kapanışsa düğümü; -1 bildirim yok, -2 başka türlü.
+işlev kok_kapanisi(p: &değişken Ayr, n: tam32, ad: metin) -> tam32 {
+    değişken k: tam32 = dizi_al(p.a_tk, n);
+    değişken r: tam32 = 0 - 1;
+    eğer (k == TK_DEGISKEN) veya (k == TK_PARAMETRE) veya (k == TK_ICIN) veya (k == TK_DESEN_TANIMLAYICI) {
+        eğer metin_esit(dizi_al(p.a_deg, n), ad) {
+            eğer (k != TK_DEGISKEN) veya (dizi_al(p.a_cs, n) < 1) { ver 0 - 2; }
+            r = son_cocuk(p, n);
+            eğer dizi_al(p.a_tk, r) != TK_LAMBDA { ver 0 - 2; }
+        }
+    }
+    eğer k == TK_DESEN_YAPI { eğer rho_desen_yapi_baglar(p, n, ad) { ver 0 - 2; } }
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, n) {
+        değişken a: tam32 = kok_kapanisi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + i), ad);
+        eğer (a == 0 - 2) veya ((a >= 0) ve (r >= 0)) { ver 0 - 2; }
+        eğer a >= 0 { r = a; }
+        i = i + 1;
+    }
+    ver r;
+}
+işlev kapanis_duz_mi(p: &değişken Ayr, lam: tam32) -> mantıksal {   // yalnız skaler ve metin yakalıyor
+    değişken i: tam32 = dizi_boyut(p.lam_node) - 1;
+    iken i >= 0 {
+        eğer dizi_al(p.lam_node, i) == lam {
+            değişken j: tam32 = 0;
+            iken j < dizi_al(p.lam_capcount, i) {
+                değişken c: tam32 = dizi_al(p.lam_capbase, i) + j;
+                eğer (tah_skaler_ir(dizi_al(p.lam_capir, c)) veya ((dizi_al(p.lam_capbit, c) / 2) % 2 == 1)) == yanlış { ver yanlış; }
+                j = j + 1;
+            }
+            ver doğru;
+        }
+        i = i - 1;
+    }
+    ver yanlış;
+}
+işlev tah_degismez_tip(p: &değişken Ayr, tn0: tam32, reg: metin, tir: metin, yol: metin, der: tam32) -> mantıksal {
+    değişken tn: tam32 = tn_somut(p, tn0);
+    eğer (tn < 0) veya (der > 8) { ver yanlış; }
+    eğer dizi_al(p.a_tk, tn) == TK_TIP_ISLEV {
+        dizi_ekle(p.tah_kap, reg); dizi_ekle(p.tah_kap, tir); dizi_ekle(p.tah_kap, yol); dizi_ekle(p.tah_kap, "");
+        ver doğru;
+    }
+    eğer dizi_al(p.a_tk, tn) == TK_TIP_SECIMLIK {   // `seçimlik<işlev>`: yük yalnız etiket 0 (`değer`) iken anlamlı
+        değişken ic: tam32 = tn_somut(p, th_cocuk(p, tn, 0));
+        eğer ic < 0 { ver yanlış; }
+        eğer dizi_al(p.a_tk, ic) != TK_TIP_ISLEV { ver yanlış; }
+        dizi_ekle(p.tah_kap, reg); dizi_ekle(p.tah_kap, tir); dizi_ekle(p.tah_kap, metin_birlestir(yol, ", i32 1")); dizi_ekle(p.tah_kap, yol);
+        ver doğru;
+    }
+    değişken s: tam32 = th_sinif(p, tn);
+    eğer (s == 0) veya (s == 1) { ver doğru; }
+    eğer (s != 0 - 1) ve (s != 3) { ver yanlış; }
+    eğer dizi_al(p.a_tk, tn) != TK_TIP_KULLANICI { eğer dizi_al(p.a_tk, tn) != TK_TIP_BASIT { ver yanlış; } }
+    değişken k: tam32 = yapi_idx(p, uyg_tip_adi(p, tn));
+    eğer k < 0 { ver yanlış; }
+    değişken j: tam32 = 0;
+    iken j < dizi_al(p.yapi_acount, k) {
+        değişken a: metin = metin_birlestir(yol, metin_birlestir(", i32 ", tam64_str(j olarak tam64)));
+        eğer tah_degismez_tip(p, alan_tn_sahip(p, tn, dizi_al(p.alan_ad, dizi_al(p.yapi_abase, k) + j)), reg, tir, a, der + 1) == yanlış { ver yanlış; }
+        j = j + 1;
+    }
+    ver doğru;
+}
+işlev tah_degismez_kok(p: &değişken Ayr, i: tam32, dongu: tam32) -> mantıksal {
+    değişken tn: tam32 = dizi_al(p.cg_atn, i);
+    eğer tn < 0 { tn = dizi_al(p.cg_itn, i); }
+    değişken at: metin = dizi_al(p.cg_atip, i);
+    eğer (tn < 0) veya (metin_baslar(at, "%") veya metin_baslar(at, "{")) == yanlış { ver yanlış; }
+    eğer metin_icerir(p.hedef_triple, "-none") { ver yanlış; }   // çekirdekte R döngüden önce açılır
+    değişken ad: metin = dizi_al(p.cg_ad, i);
+    eğer kok_degisir(p, dongu, ad) { ver yanlış; }
+    değişken n0: tam32 = dizi_boyut(p.tah_kap);
+    eğer tah_degismez_tip(p, tn, dizi_al(p.cg_areg, i), at, "i32 0", 0) == yanlış { ver yanlış; }
+    eğer (dizi_boyut(p.tah_kap) == n0 + 4) ve metin_esit(at, "{ ptr, ptr }") {
+        değişken l: tam32 = kok_kapanisi(p, p.kanit_kok, ad);
+        eğer l >= 0 { eğer kapanis_duz_mi(p, l) { dizi_yaz(p.tah_kap, n0, ""); } }
+    }
+    ver doğru;
+}
+// Eşik aşıldı, R açılacak: ortamı olan bir işlev değeri varsa açılmaz, eşik de bir daha sorulmaz.
+işlev tah_ortam_sor(p: &değişken Ayr, es: metin, Lhead: metin) -> tam32 {
+    değişken i: tam32 = 0;
+    değişken var: metin = "";
+    iken i < dizi_boyut(p.tah_kap) {
+        eğer metin_uzunluk(dizi_al(p.tah_kap, i)) > 0 {
+            değişken g: metin = reg_str(yeni_reg(p));
+            değişken e: metin = reg_str(yeni_reg(p));
+            değişken t: metin = reg_str(yeni_reg(p));
+            değişken c: metin = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(g); yaz_str(" = getelementptr "); yaz_str(dizi_al(p.tah_kap, i + 1)); yaz_str(", ptr "); yaz_str(dizi_al(p.tah_kap, i));
+            yaz_str(", "); yaz_str(dizi_al(p.tah_kap, i + 2)); yaz_str(", i32 1"); yb(10);
+            yaz_str("  "); yaz_str(e); yaz_str(" = load ptr, ptr "); yaz_str(g); yb(10);
+            yaz_str("  "); yaz_str(t); yaz_str(" = ptrtoint ptr "); yaz_str(e); yaz_str(" to i64"); yb(10);
+            yaz_str("  "); yaz_str(c); yaz_str(" = icmp ugt i64 "); yaz_str(t); yaz_str(", 1"); yb(10);   // 0 ve `fat_ciplak_env`: ortamsız
+            değişken sy: metin = dizi_al(p.tah_kap, i + 3);
+            eğer metin_uzunluk(sy) > 0 {   // `hiç` iken yük tanımsızdır: `select` onu okutmaz
+                değişken eg: metin = reg_str(yeni_reg(p));
+                değişken ev: metin = reg_str(yeni_reg(p));
+                değişken eb: metin = reg_str(yeni_reg(p));
+                değişken ec: metin = reg_str(yeni_reg(p));
+                yaz_str("  "); yaz_str(eg); yaz_str(" = getelementptr "); yaz_str(dizi_al(p.tah_kap, i + 1)); yaz_str(", ptr "); yaz_str(dizi_al(p.tah_kap, i));
+                yaz_str(", "); yaz_str(sy); yaz_str(", i32 0"); yb(10);
+                yaz_str("  "); yaz_str(ev); yaz_str(" = load i8, ptr "); yaz_str(eg); yb(10);
+                yaz_str("  "); yaz_str(eb); yaz_str(" = icmp eq i8 "); yaz_str(ev); yaz_str(", 0"); yb(10);
+                yaz_str("  "); yaz_str(ec); yaz_str(" = select i1 "); yaz_str(eb); yaz_str(", i1 "); yaz_str(c); yaz_str(", i1 false"); yb(10);
+                c = ec;
+            }
+            eğer metin_uzunluk(var) > 0 { c = iki_islem(p, "or", "i1", var, c); }
+            var = c;
+        }
+        i = i + 4;
+    }
+    eğer metin_uzunluk(var) == 0 { ver 0; }
+    değişken Lvar: metin = yeni_label(p);
+    değişken Lyok: metin = yeni_label(p);
+    yaz_str("  br i1 "); yaz_str(var); yaz_str(", label %"); yaz_str(Lvar); yaz_str(", label %"); yaz_str(Lyok); yb(10);
+    p.bb_term = 1;
+    etiket_yaz(p, Lvar);
+    yaz_str("  store i64 -1, ptr "); yaz_str(es); yb(10);
+    br_to(p, Lhead);
+    etiket_yaz(p, Lyok);
+    ver 0;
+}
+işlev tah_kok_topla(p: &değişken Ayr, dongu: tam32, kreg: Dizi<metin>, ktur: Dizi<tam32>, ktn: Dizi<tam32>, kad: Dizi<metin>, kdol: Dizi<tam32>) -> metin {
     değişken d: TahDurum = p.tah;
+    değişken bos: Dizi<metin> = [];
+    p.tah_kap = bos;
     değişken i: tam32 = p.cg_base;
     iken i < dizi_boyut(p.cg_ad) {
         değişken ad: metin = dizi_al(p.cg_ad, i);
@@ -19624,9 +19926,8 @@ işlev tah_kok_topla(p: &değişken Ayr, kreg: Dizi<metin>, ktur: Dizi<tam32>, k
                     dol = 1;
                 }
                 eğer (th_sinif(p, tn) < 0) veya (th_destekli(p, d, tn, 0) == yanlış) {
-                    ver metin_birlestir(ad, ": desteksiz tip");
-                }
-                eğer th_ic(p, d, tn) {
+                    eğer tah_degismez_kok(p, i, dongu) == yanlış { ver metin_birlestir(ad, ": desteksiz tip"); }
+                } değilse eğer th_ic(p, d, tn) {
                     dizi_ekle(kreg, areg); dizi_ekle(ktur, 0); dizi_ekle(ktn, tn); dizi_ekle(kad, ""); dizi_ekle(kdol, dol);
                 }
             } değilse {
@@ -19650,6 +19951,7 @@ işlev tah_kok_topla(p: &değişken Ayr, kreg: Dizi<metin>, ktur: Dizi<tam32>, k
                         eğer yd == 0 { atla = doğru; }
                     } değilse eğer tah_skaler_ir(at) { atla = doğru; }
                 }
+                eğer (atla == yanlış) ve (tur < 0) { atla = tah_degismez_kok(p, i, dongu); }
                 eğer atla == yanlış {
                     eğer tur < 0 {
                         ver metin_birlestir(metin_birlestir(metin_birlestir(ad, ": tipi bilinmeyen deger ("), at), ")");
@@ -19769,7 +20071,7 @@ işlev tah_iken_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken ktn: Dizi<tam32> = [];
     değişken kad: Dizi<metin> = [];
     değişken kdol: Dizi<tam32> = [];
-    değişken sebep: metin = tah_kok_topla(p, kreg, ktur, ktn, kad, kdol);
+    değişken sebep: metin = tah_kok_topla(p, idx, kreg, ktur, ktn, kad, kdol);
     eğer metin_uzunluk(sebep) > 0 {
         yaz_str("  ; [D-834] tahliye: dongu kapali ("); yaz_str(sebep); yaz_str(")"); yb(10);
         ver 0;
@@ -19870,6 +20172,7 @@ işlev tah_iken_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         yaz_str("  br i1 "); yaz_str(c0); yaz_str(", label %"); yaz_str(Lac); yaz_str(", label %"); yaz_str(Lhead); yb(10);
         p.bb_term = 1;
         etiket_yaz(p, Lac);
+        tah_ortam_sor(p, es, Lhead);
         // Şimdiye dek kurulan durum R dışında kalır ama her tahliyede gezilir: taban onun boyudur, yoksa büyük durumda küçük çöp için sık
         // tahliye olur. Eşik 0 (sınama) her turda tahliye demektir.
         değişken gb: metin = reg_str(yeni_reg(p));
@@ -42536,7 +42839,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         lbl: 0, bb_term: 0,
         ea_devam: [], ea_derinlik: 0, ds_ad: [], ds_dz: [], ds_n: 0, ds_yig: [], ds_yn: 0, ds_alici: 0 - 1, ds_onb_ad: [], ds_onb_r: [], fn_mo: [], fn_ad: [], fh_k: [], fh_kap: 0, fh_boy: 0, gh_k: [], gh_kap: 0, gh_boy: 0, yh_k: [], yh_kap: 0, yh_boy: 0, kuh_k: [], kuh_kap: 0, kuh_boy: 0, fgh_k: [], fgh_kap: 0, fgh_boy: 0, sih_k: [], sih_kap: 0, sih_boy: 0, sih_snr: [], sih_son: [], oh_k: [], oh_kap: 0, oh_boy: 0, oh_snr: [], oh_son: [], gch_k: [], gch_kap: 0, gch_boy: 0, gch_ad: [], gch_snr: [], gch_son: [], dob_k: [], dob_kap: 0, dob_boy: 0, ut_kok: 0 - 1, ut_ad: [], ut_k: [], ut_kap: 0, pih_k: [], pih_kap: 0, pih_boy: 0, sh_k: [], sh_kap: 0, sh_boy: 0, fn_yerlesik_n: 0, fn_ret: [], fn_risz: [], fn_relem: [], fn_reisz: [], fn_remet: [], fn_node: [], son_tip: "i32", cur_ret: "i32", cur_ret_elem: "", rho_ref: "%rho",
         uyg_somut: 0,
-        bk_node: [], bk_durum: [], ky_node: [], ky_base: 0, ky_iter_node: [], ky_iter_base: 0, k_modu: 0, kanal_dn: [], kanal_yv: [], kanit_kok: 0 - 1, k_derin: 0, ko_n: [], ko_c: [], gorev_lam: 0 - 1, rho_tp: [], gyd: 0 - 1, gya: "", bsz: [], bsz_yig: [], bsz_yn: 0, bsz_en: 0, rho_yerel: "", metod_ad: [], uygula_hedef: "", mod_onek: "", gz_iz: 0, goz_k: [], goz_a: [], goz_b: [], gzb_k: [], gzb_ek: [], gzb_sat: [], gzb_sut: [], gzb_mod: [], es_k: [], es_r: [], gb_h: [], gb_t: [], gb_b: [], gb_m: [], gb_c: [], gb_s: [], gb_u: [], bag_dug: 0 - 1, gb_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, myk_ad: [], myk_n: 0, saf_ic: yanlış, gizli_var: 0, sc_slot: "", rho_iter: "", dongu_d: 0, yuva_say: 0, ciplak_aktif: 0,
+        bk_node: [], bk_durum: [], rho_ist: 0, rho_ist_c: 0, tah_kap: [], bsz_s: [], lam_govde: 0, td_dugum: 0 - 1, ky_node: [], ky_base: 0, ky_iter_node: [], ky_iter_base: 0, k_modu: 0, kanal_dn: [], kanal_yv: [], kanit_kok: 0 - 1, k_derin: 0, ko_n: [], ko_c: [], gorev_lam: 0 - 1, rho_tp: [], gyd: 0 - 1, gya: "", bsz: [], bsz_yig: [], bsz_yn: 0, bsz_en: 0, rho_yerel: "", metod_ad: [], uygula_hedef: "", mod_onek: "", gz_iz: 0, goz_k: [], goz_a: [], goz_b: [], gzb_k: [], gzb_ek: [], gzb_sat: [], gzb_sut: [], gzb_mod: [], es_k: [], es_r: [], gb_h: [], gb_t: [], gb_b: [], gb_m: [], gb_c: [], gb_s: [], gb_u: [], bag_dug: 0 - 1, gb_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, myk_ad: [], myk_n: 0, saf_ic: yanlış, gizli_var: 0, sc_slot: "", rho_iter: "", dongu_d: 0, yuva_say: 0, ciplak_aktif: 0,
         pa_node: [], pa_reg: [], pa_base: 0, pa_tip: [],
         lam_node: [], lam_ad: [], lam_capbase: [], lam_capcount: [], lam_capisim: [], lam_captn: [], lam_capimza: [], lam_capir: [], lam_capelem: [], lam_capelem2: [], lam_capic: [], lam_capref: [], lam_capbit: [], lam_sayac: 0, lam_i64: 0, lam_ret: [], son_lam_ret: "",
         str_deg: [],

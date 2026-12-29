@@ -82,9 +82,11 @@ işlev calis_son(n: tam64) -> metin {
     ver "";
 }
 
-// Kapanış yereli → bu döngüde tahliye KAPALI (§10.3), IR'a not.
+// İşlev değerleri dizisi → bu döngüde tahliye KAPALI (§10.3), IR'a not. Döngüde değişmeyen yalın işlev değeri kapatmaz
+// (D-1590, `test/perf/bolge_kanit.kem`).
 işlev kapali(n: tam64) -> tam64 {
     değişken f: işlev() -> tam32 = || 7;
+    değişken s: Dizi<işlev() -> tam32> = [f];
     değişken i: tam64 = 0;
     iken doğru {
         eğer i == n { ver (f() olarak tam64); }
