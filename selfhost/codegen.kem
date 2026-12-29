@@ -34735,12 +34735,20 @@ işlev lin_param_topla(p: &değişken Ayr, fn: tam32) -> tam32 {
     }
     ver 0;
 }
+// [D-1546] Alanı tüketilen lineer yapı hâlâ tüketilmemiştir; ileti hangi bağın kaldığını söyler.
+işlev lin_yapi_iletisi(p: &değişken Ayr, i: tam32) -> tam32 {
+    değişken ad: metin = dizi_al(p.lin_anahtar, i);
+    eğer metin_uzunluk(ad) > 60 { ver 0; }
+    eğer dizi_al(p.lin_maske, i) != 0 { ver tani_ek(p, metin_agac_birlestir(["'", ad, "' yapısı tüketilmedi, alanını tüketmek yetmez. Yapıyı desenle açın ya da 'imha' edin."])); }
+    ver tani_ek(p, metin_agac_birlestir(["'", ad, "' lineer değeri kapsam sonunda tüketilmedi. Çıkmadan önce onu bir kez tüketin."]));
+}
 // İşlev scope kapanışı: aktif dilimde tüketilmemiş lineer bağlama → L001.
 işlev lin_kapanis(p: &değişken Ayr) -> tam32 {   // çıkışlarda (lin_cikis) sızdığı görülen bağlamalar, bildirim sırasıyla
     değişken n: tam32 = dizi_boyut(p.lin_ad);
     değişken i: tam32 = p.lin_basla;
     iken i < n {
         eğer (dizi_al(p.lin_siz, i) == 1) ve (dizi_al(p.lin_fnk, i) != 3) {
+            eğer dizi_al(p.lin_tek, i) == 1 { lin_yapi_iletisi(p, i); }   // [D-1546]
             dizi_ekle(p.th_kod, lin_kod(p, i, "L001"));   // D-365: yetki → CP005
             dizi_ekle(p.th_sat, dizi_al(p.lin_sat, i));
             dizi_ekle(p.th_sut, dizi_al(p.lin_sut, i));

@@ -1,0 +1,9 @@
+// [D-1546] Lineer alanı tüketmek yapıyı tüketmez (L001); ileti kalan bağın adını söyler.
+yapı tekkez K { r: tekkez<tam32>; }
+yapı tekkez C { a: tekkez<tam32>; b: tekkez<tam32>; }
+işlev a() -> tam32 { değişken k = K { r: tekkez_olustur(5) }; ver kullan(k.r); }
+işlev b(cift: C) -> tam32 { ver kullan(cift.a) + kullan(cift.b); }
+işlev c() { değişken bos = K { r: tekkez_olustur(5) }; }
+işlev d(k: K) -> tam32 { değişken v = kullan(k.r); imha(k); ver v; }
+işlev e(k: K) -> tam32 { eşleş k { K { r } => { ver kullan(r); } } }
+işlev main() -> tam32 { ver 0; }
