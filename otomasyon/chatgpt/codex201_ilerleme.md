@@ -48,3 +48,35 @@ Kısaltma ve veri adresini değiştirme örnekleri ABI'den, büyütme ve sırada
 Bağımsız C karşılaştırmasının kaynağı şablona taşındı. Kök grafiğin
 doğrudan okuduğu yeni cg örneği tabanda ve yeni derleyicide 42 verdi.
 `test_secili` yine tam takımı seçti.
+
+## 6. Özderleme ve kapsam
+
+02.22 · Tohumla kurulum ve sabit nokta geçti. 342910 satır aynı,
+754 tanı eşleşti. 20 çiftte ortanca derleyici CPU süresi 396,612 →
+397,664 ms (+%0,265). İkili 3203976 → 3204376 bayt (+%0,0125).
+5710 izlenen KEMGU dosyasının tümünde kabul, tanılar ve `--checkdump`
+aynı. Yalnız yeni korpus girdisinde konak IR farkı görüldü. ARM64
+ve x86_64 çıplak hedeflerinde hiç fark yok.
+
+8 KiB ölçümünde 13/14, 1 MiB'de 14/14 eşiği geçti. 64 baytta beş
+işlev ve 8 KiB'de harita açık. C201-001 tekrar seçimi ve C201-002
+yabancı yürütme satırı sayısı bulgular dosyasında. Lig aracı değişmedi.
+Görev dosyasında ek havuz belirtilmemiş.
+
+## Konak kapıları
+
+`calistir_` önekiyle lig198, hiz195, hiz187, hiz180, hiz175, vektor194
+(vektor191 dahil), codegen_bootstrap, asan_matris (17/17), tahliye_dongu,
+gorev_rho, dil_tanimi, chatgpt_kopru, kabul155, kapi_kayit, kapi178,
+kapi_kapsam, kapi_butcesi (58 testten biri atlandı), belge_baglari,
+belge154 ve tarif_tasinabilir geçti. gorev_rho ilk denemede 4 GiB sanal
+adres sınırına takıldı. ASan gölge belleğine yer bırakıp 2 GiB ASan RSS
+sınırıyla yeniden koşunca geçti. Yeni örnekler ayrıca ASan ve UBSan ile
+100000 girdide geçti.
+
+`calistir_altin_sonuc` ARM64'te QEMU çağırdığı için çalıştırılmadı.
+Araçtaki konak ve yapı üreticileriyle iki derleyicide 4055 ölçüm ve
+16 çekirdek birimi karşılaştırıldı. Beş yabancı yürütme satırının kaynak
+karması denetlendi, sonuçları yeniden koşulmadan korundu. Eski ve yeni
+sonuç tabloları birebir aynı. Tabanın eksik 6 sonuç ve 26 AST/token
+satırı ile yeni örneğin 3 sonuç ve 2 AST/token satırı ayrı sayıldı.
