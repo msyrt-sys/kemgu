@@ -62,6 +62,32 @@ işlev main() -> tam32 {
 28
 ```
 
+### İki yarının yerini değiştir
+
+`vektor_ust` son iki şeridi, `vektor_alt` ilk ikisini seçer.
+`vektor_birlestir` ilk argümanını başa koyar. Aşağıdaki örnekte 300
+değeri bu yüzden 3 numaralı şeritten 1 numaralı şeride geçer.
+Her şeridi ayrı ayrı sekiz bite daraltınca 300'ün alt sekiz biti 44 eder.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken a: vektör<tam32, 4> = vektor_doldur(0);
+    a = vektor_eleman_yerlestir(a, 3, 300);
+    değişken b = vektor_birlestir(vektor_ust(a), vektor_alt(a));
+    değişken k = b olarak vektör<dtam8, 4>;
+    yazdir_tam(vektor_eleman(k, 1) olarak tam32);
+    ver 0;
+}
+```
+```cikti
+44
+```
+
+Sıra baştan belliyse aynı sonucu `vektor_karistir(a, 2, 3, 0, 1)`
+ile elde edebilirsin. Dizinler çalışırken belirleniyorsa 16 baytlık
+[vektör tablosunu](../dil/KEMGU_Dil_Tanimi_1.0.md#dt-tip-008) kullan.
+
 ## Bir ayın günlerini say
 
 Standart kütüphanedeki `stdlib::zaman` modülü `ay_gun_sayisi` sunar.
