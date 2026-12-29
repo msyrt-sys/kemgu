@@ -27,3 +27,11 @@ Bu ağaçta yalnız yerel commit. QEMU ve tam takım yok. Her bölümde
    - Süzme 1932 → 1143 µs. Dört bitlik maske, tam blokta doğrudan ekleme.
      Şablonlar kitaplık izninin dışında. Değişiklik seçmeli modülün
      sınama dizininde üretilen kopyasına uygulanıyor.
+
+3. 00.23 · Seçim `test_tumu`. 502500 girdi, altı işte tabanla
+   birebir. JSON 297850 geçerli ve 204650 bozuk. 0..200 baytın her biri
+   2500 tur, 16 katlarının önünde, üzerinde, ardından 14 sınır dizisi.
+   195 kapısı 21,16 s. Denetim baytı, kaçış sonrası kopya, 18. rakam,
+   regex başlangıcı ve blokta canlı durum, sayım, UTF-8, süzme, üs
+   bozmalarının dokuzu da derlendi ve hedef sonuçta kırmızı verdi.
+   Kaçışlı örnekte 2277749 → 862849 yürütülen LLVM komutu.
