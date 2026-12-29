@@ -5396,6 +5396,8 @@ işlev av_elf_imlec(p: tam64,gen: tam64) {
 // dosya sonu yoktur, konaktaki fgetc gibi bir bayt gelene kadar bekle.
 çıplak işlev kdl_oku_karakter() -> tam32 {
     değişken taban: tam64 = kmmu_uart_taban();
-    iken arm_seri_hazir(taban) == yanlış { }
-    ver arm_seri_oku(taban) & 255;
+    // Hazır denetimiyle okuma arasında Ctrl+C bekleyen baytları atabilir. O zaman okuma -1 verir, yeni bayt beklenir.
+    değişken b: tam32 = -1;
+    iken b < 0 { b = arm_seri_oku(taban); }
+    ver b & 255;
 }
