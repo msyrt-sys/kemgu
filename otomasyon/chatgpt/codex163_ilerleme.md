@@ -13,3 +13,18 @@ Kural adları tanımın başlıklarından doğrulandı. T001 kontrol örneğinde
 Ortak `make -j1 test_secili TABAN=304d2e1be` 12,7 sn, rc=0.
 Kayıt ve seçici geçti. 65 türev güncel. Seçim bağlantısı bölüm 8'de
 çalıştırılabilir matris kapısına taşınacak.
+
+## 3 · Üretim ve yerel ikiz
+
+10.35 · 16 programda 3088 çiftin tip denetimi geçti. Altı tipte ilk
+-O0 denemesinde iki geçici dizi yanlış alarmı çıktı. İki ayrı çağrı iki
+farklı dizi kuruyordu. DT-BEL-001 uyarınca artık başlığı işleve verip
+dönen diziye ekliyor, boyu ve içeriği çağıranda gözlüyorum. Dizi 150/150.
+Altı metin farkı için küçük örnek incelemesi bölüm 5'te.
+Seçili takım rc=2 (23,6 sn). Tabanın codex161_belgeler.tsv ve
+codex162_belgeler.tsv dosyalarının 2. satırları aynı Kabul_Kaydi.md yolunu
+içeriyor. calistir_belge_baglari bu tekrarı reddetti. İkisi de kapsam dışı.
+Bu ve sonraki seçimlerde build/m163/konak yalnız QEMU gerektiren
+calistir_bm_x86_belge15 yerine ortak calistir_uretilenler önkoşulunu
+çalıştırıyor. Alt make -k ile kalan kapılar da ölçülüyor. Belge 9/9,
+kayıt, seçici ve 65 türev geçti.
