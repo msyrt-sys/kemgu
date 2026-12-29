@@ -248,9 +248,15 @@ class Takim(unittest.TestCase):
                 "\nkabuk --llvm rss_kib 156250 (tohum 111222)"),
             calistir_tohum_prova="Sabit nokta GEÇTİ: src yok, örnek\nDepo tohumları GEÇTİ: örnek",
             calistir_codegen_bootstrap="=== kendini derleme sabit noktası: 9999 IR satırı birebir, örnek ===",
-            calistir_kabul155="KABUL155 OK\nKABUL156 OK\nDERLEYICI build/kemgu=build/codegen sha256="+"a"*64,
+            calistir_kabul155="KABUL156 OK\nSABOTAJ156 OK 12\nKABUL155 OK\nDERLEYICI build/kemgu=build/codegen sha256="+"a"*64,
             calistir_anahtar_kelime_kapisi="=== anahtar kelime kapısı: 41 sözcüğün tamamı gramerde geçiyor ===")
         return gunluk
+
+    def test_sabotaj_kaniti(self):
+        s = self.ornek()["calistir_kabul155"]
+        m = {"kapi": "calistir_kabul155"}
+        self.assertTrue(kanit.dogrula(m, s))
+        self.assertFalse(kanit.dogrula(m, s.replace("SABOTAJ156 OK 12", "SABOTAJ156 OK 1")))
 
     def test_abi_sayaci(self):
         s = "ABI hata: 24 satır\nSabotaj hata reddedildi (ABI hata satırı)"
@@ -284,7 +290,7 @@ class Takim(unittest.TestCase):
             kayit[ad] = kotu
             self.assertIn(ad, kanit.tum_takim(self.gerekli, kayit, self.g6))
         kayit[ad] = once
-        kayit["calistir_kabul155"] = replace(once, gunluk="KABUL155 OK\nKABUL156 OK")
+        kayit["calistir_kabul155"] = replace(once, gunluk="KABUL156 OK\nSABOTAJ156 OK 12\nKABUL155 OK")
         self.assertIn("derleyici", kanit.tum_takim(self.gerekli, kayit, self.g6))
 
     def test_dil_ortak_kanit(self):
@@ -300,7 +306,7 @@ class Takim(unittest.TestCase):
             "calistir_garanti": f"GARANTI OK: {a+b+c} program ({a} ihlal, {b} modul, {c} gecerli), "
                                 "25531 sargili, 0 bilinen acik, 0 hata",
             "calistir_dilkural129": f"{veri['kural']} DT, {veri['cumle']} cümle, 1 taban boşluğu\n1 örnek, 1.00 sn",
-            "calistir_kabul155": "KABUL155 OK\nKABUL156 OK",
+            "calistir_kabul155": "KABUL156 OK\nSABOTAJ156 OK 12\nKABUL155 OK",
         }
         kayit = {k: replace(self.g6, gunluk=s) for k, s in metinler.items()}
         for ad in ("H2.3", "H3.2", "H3.3"):

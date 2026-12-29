@@ -182,8 +182,6 @@ def birlesik(ad, veri, kayit):
         elif kapi == "calistir_dilkural129":
             tamam = (sayac(rf"^{veri['kural']} DT, {veri['cumle']} cümle, \d+ taban boşluğu$", s)
                      and sayac(r"^[1-9]\d* örnek, [\d.]+ sn$", s))
-        elif kapi == "calistir_kabul155":
-            tamam = "KABUL156 OK" in s.splitlines() and "KABUL155 OK" in s.splitlines()
         else:
             tamam = dogrula({"kapi": kapi}, s)
         if not tamam:
