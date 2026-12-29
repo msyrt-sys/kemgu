@@ -84,3 +84,15 @@ C istemcisi ve seri konsol arşivi geçici. KEMGU'da FAT ve aynı on baytı
 yazan ELF var. Komut yankısı çıkarılmış toplamlar 103,587 ve 446,088 ms.
 PC'de 995 423 208 TCG komutu. Donanım beklemeleri korundu.
 x86 boru 364 sn, ekran 3 sn, kem_os_x86 12 sn ve kullanıcı metin 1 sn geçti.
+
+## Son ölçüm
+
+02.15. Aynı modülle çalışan taban ve yeni imajda üçer ölçüm tamamlandı.
+Kaydırma 3,993×, bileştirme 3,746×, yazı 2,714×, sabit kare 1,255×.
+Boru akışında Linux zamanı oynadığı için KVM önce/sonra kullanıldı
+(1,223×). Yedi yeni ölçümde boru ve çiftin yoklama payları her turda
+%65'in üzerinde. Dar kapı 40 sn (önceki 59 sn), 12'şer pencere,
+4'er görüntü, 5 kaynak bozması, 24'er sayaç ve 4'er özet reddi geçti.
+ARM önkoşulunun RAM ≤1 GiB koşullu üst bellek notu ve [34] durum
+satırı dörder kez çıktı. Ölçüm yükü atlanmadı. hiz176 düzeltmeden sonra
+33 sn, dört sabit SHA-256 ve Ctrl+C ile geçti.
