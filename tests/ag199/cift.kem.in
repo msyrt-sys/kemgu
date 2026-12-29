@@ -1,0 +1,26 @@
+// İki ayrı kaynak portu, bir hedef. Her halka son baytı aşar.
+// Python: 5*16384=81920. Karşı uç iki akış tamamlanınca ters sırayla yanıtlar.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=2 { ver 1; }
+    değişken port: tam64=kag_sayi(sis_argv(argv,1),65535);
+    değişken a: tam64=kag_ad_ile_bagla("10.0.2.2",port,1);
+    değişken b: tam64=kag_ad_ile_bagla("10.0.2.2",port,1);
+    eğer a<3 veya b<3 veya a==b { ver 2; }
+    değişken p: tam64=kag_ayir(32768);
+    eğer p==0 { ver 3; }
+    değişken i: tam64=0;
+    iken i<5 {
+        değişken j: tam64=0;
+        iken j<16384 {
+            sis_bayt_koy(p+j,((j+i)&255) olarak tam32);
+            sis_bayt_koy(p+j+16384,((j+i+127)&255) olarak tam32);
+            j=j+1;
+        }
+        eğer kag_hepsini_yaz(a,p,16384)!=16384 veya kag_hepsini_yaz(b,p+16384,16384)!=16384 { ver 4; }
+        i=i+1;
+    }
+    eğer sis_al(b,p,1)!=1 veya sis_bayt_al(p)!=21 veya sis_kapat(b)!=0 { ver 5; }
+    eğer sis_al(a,p,1)!=1 veya sis_bayt_al(p)!=20 veya sis_kapat(a)!=0 { ver 6; }
+    kag_satir("CIFT OK");
+    ver 0;
+}
