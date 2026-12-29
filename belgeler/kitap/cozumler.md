@@ -991,3 +991,87 @@ işlev main() -> tam32 {
 4242
 4242
 ```
+
+<a id="ders-18-1"></a>
+
+## [18 · Bir rota bul](18-rota.md) · 1
+
+İlk satır üç, ikinci satır iki kare. Başlangıç ve hedefin
+bulunması tek başına yetmez. Her satır aynı genişlikte olmalı.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan examples::orta::ortak::*;
+kullan examples::orta::rota::harita::*;
+işlev main() -> tam32 {
+    değişken g: Dizi<metin> = ["S..", ".H"];
+    değişken h = Harita {
+        en: metin_uzunluk(g[0]), boy: dizi_boyut(g),
+        simge: doldur(0, 0), uç: [-1, -1]
+    };
+    yazdir_metin(yükle(h, g));
+    ver 0;
+}
+```
+```cikti
+genişlik
+```
+
+<a id="ders-18-2"></a>
+
+## [18 · Bir rota bul](18-rota.md) · 2
+
+Harita geçerli. Duvardan geçemediğimiz için hedefe varamıyoruz.
+Yol bulunamadığında öncül zincirini izlememeliyiz.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan examples::orta::ortak::*;
+kullan examples::orta::rota::harita::*;
+kullan examples::orta::rota::arama::*;
+işlev main() -> tam32 {
+    değişken g = satırlar("S#H");
+    değişken h = Harita {
+        en: 3, boy: 1, simge: doldur(0, 0), uç: [-1, -1]
+    };
+    eğer yükle(h, g) != "" { ver 1; }
+    değişken n = dizi_boyut(h.simge);
+    yazdir_tam(ara(h, doldur(n, -1), doldur(n, 0)));
+    ver 0;
+}
+```
+```cikti
+-1
+```
+
+<a id="ders-18-3"></a>
+
+## [18 · Bir rota bul](18-rota.md) · 3
+
+Üst yol 3 + 1, alt yol 1 + 1 + 1 + 1 tutar. Üst yolun çizilmesi
+bedeli veya yol sayısını değiştirmez. Yalnız çizilen adım sayısı
+ikiye iner.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan examples::orta::ortak::*;
+kullan examples::orta::rota::harita::*;
+kullan examples::orta::rota::arama::*;
+işlev main() -> tam32 {
+    değişken g: Dizi<metin> = ["S3H", "..."];
+    değişken h = Harita {
+        en: 3, boy: 2, simge: doldur(0, 0), uç: [-1, -1]
+    };
+    eğer yükle(h, g) != "" { ver 1; }
+    değişken n = dizi_boyut(h.simge);
+    değişken adet = doldur(n, 0);
+    değişken bedel = ara(h, doldur(n, -1), adet);
+    yazdir_tam(bedel);
+    yazdir_tam(adet[h.uç[1]]);
+    ver 0;
+}
+```
+```cikti
+4
+2
+```

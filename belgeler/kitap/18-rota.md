@@ -215,4 +215,26 @@ Sandıkta son sırayı paylaşan adayların elenme sırasını izle.
 Sudoku’da her denemeden sonra hangi üç dizinin eski hâline
 döndüğünü bul.
 
+## Alıştırma 1
+
+Üst satırı `S..`, alt satırı `.H` olan bir harita kur. Aramayı
+başlatmadan `yükle` işlevinin verdiği hata adını yaz.
+
+[Çözümü aç](cozumler.md#ders-18-1)
+
+## Alıştırma 2
+
+`S#H` tek satır olsun. Harita yüklenebiliyor mu? Hedefe
+ulaşılamıyorsa `ara` işlevinin verdiği sayıyı yaz.
+
+[Çözümü aç](cozumler.md#ders-18-2)
+
+## Alıştırma 3
+
+Dersin ilk haritasında 9 yerine 3 yaz. En ucuz geçişin bedelini
+ve bu bedelle hedefe varan yolların sayısını ayrı satırlarda göster.
+İki adımlık yolu seçmek sonucu nasıl etkiler?
+
+[Çözümü aç](cozumler.md#ders-18-3)
+
 [İlk bölüme dön](01-baslangic.md)

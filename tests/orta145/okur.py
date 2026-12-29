@@ -2,6 +2,7 @@
 from pathlib import Path
 from random import Random
 import tempfile
+from itertools import permutations, product
 
 
 def mozaik(resim, *komutlar):
@@ -50,6 +51,10 @@ def mozaikler(ek):
                  ["#.#/..#"] + ["sağ"]*16]:
         yield args, mozaik(*args)
     if ek:
+        # 2 × 3 çerçevede her olası şekli dene.
+        for p in product(".#", repeat=6):
+            args = ["".join(p[:3]) + "/" + "".join(p[3:]), "sağ", "büyüt", "kenar"]
+            yield args, mozaik(*args)
         r = Random(148)
         for _ in range(64):
             en = r.randint(1, 12)
@@ -109,6 +114,10 @@ def sandiklar(ek):
                  ["ABCDEFGHIJKL", "A", "F", "B", "F", "BF"]]:
         yield args, sandik(*args)
     if ek:
+        # Dört seçmenin bu üç pusulayla kurabildiği tüm sıralar.
+        for pusulalar in product(("AC", "BA", "C"), repeat=4):
+            args = ["ABC", *pusulalar]
+            yield args, sandik(*args)
         r = Random(149)
         for _ in range(64):
             adlar = "ABCDEFG"[:r.randint(2, 7)]
@@ -118,8 +127,6 @@ def sandiklar(ek):
 
 
 def sudokular(ek):
-    from itertools import permutations, product
-
     # Satır permütasyonlarını çarp. KEMGU gibi kare seçip geri dönme.
     satirlar = list(map("".join, permutations("1234")))
     tumu = []
@@ -141,6 +148,8 @@ def sudokular(ek):
     girdiler = ["."*16, tumu[0], tumu[-1][:-1] + ".", "123....4........",
                 "1234............", "1..4.41..14.4..1", "1.3..4..2..3.3.1"]
     if ek:
+        # Her bitmiş tahta yalnız kendisini çözüm olarak vermeli.
+        girdiler.extend(tumu[1:])
         r = Random(150)
         for _ in range(64):
             girdiler.append("".join(r.choice((c, ".")) for c in r.choice(tumu)))

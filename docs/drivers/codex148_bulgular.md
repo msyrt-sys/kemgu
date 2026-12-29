@@ -26,3 +26,33 @@ farklı ileti kullandım (03.2, 04.1, 08.2, 10.1). İki takım da 51/51
 geçti. Eski ya da yanlış sonuç bulmadım. 10.2’de eşleşmeyle yedek
 değer seçtim. 12.2’de örnek takvimi, 17.3’te sıralı dizinin ortasını
 kullandım. Anahtardaki diğer yolları metinde açıkladım.
+
+18. dersin yeni üç sorusunda da bağımsız çözüm ile anahtar aynı
+sonucu verdi. Toplam 54 sorunun 38 çıktısı aynı.
+
+## Düzeltilen kitapla üç uygulama
+
+[Derleme ve örnek oturumlar](../../examples/okur/README.md) üç bağımsız
+dosya kullanır. Ortak modül yok. Satır sayısı boş satır ve yorumlar dahil
+fiziksel satırdır. Python karşılıkları sayıya girmez.
+
+| Program | Satır | Kısa + ek | Denetim |
+|---|---:|---:|---|
+| [Mozaik](../../examples/okur/mozaik.kem) | 205 | 20 + 64 | KEMGU açık kenarları sayar. Python satır ve sütundaki dolu parçaların uçlarını sayar. |
+| [Sandık](../../examples/okur/sandik.kem) | 204 | 15 + 64 | KEMGU etkin adayları bir dizide tutar. Python her turda kalan adlarla yeni sözlük kurar. |
+| [Sudoku](../../examples/okur/sudoku.kem) | 200 | 13 + 64 | KEMGU bir kareyi seçip dener. Python geçerli satırları birleştirerek 288 tam tahta üretir ve ipuçlarına göre süzer. |
+
+**C148-011 · ASCII değerleri.** Sandıkta A–Z, Sudoku’da nokta için
+sayısal karşılıklar gerekiyordu. Kitapta yalnız rakam aralığı açıktı.
+`python3 -c 'print([ord(x) for x in ".09AZ"])'` ile 46, 48, 57,
+65 ve 90 değerlerini denetledim. [09. derse](../../belgeler/kitap/09-metin.md#tek-baytlı-işaretleri-tanı)
+ekledim. Çok baytlı simgeleri kesmeden önce reddeden iki programı ve
+Sudoku’yu yeniden çalıştırdım. 672 vakada çıkış kodları ve tüm çıktılar
+geçti. Doğrulanmış derleyici kusuru bulmadım.
+
+[Dalga 145](codex145_bulgular.md) sekiz programda 11 takılma bildirdi.
+Dokuzu belge, biri ileti, biri harita aracıyla ilgiliydi. Bu denemede
+alıştırmalardaki on noktayı program sayısına katmadım. Üç yeni program
+için bir belge eksiği kaydettim. Önceki örnekler ortak kodla birlikte
+602–628 satırdı. Bu üçü daha kısa. Sonuç tek okurun farklı işlerdeki
+deneyimidir. Buradan genel bir iyileşme oranı çıkaramayız.
