@@ -1,3 +1,64 @@
+kullan runtime::kem_dosya_onbellek::{ do_adet, do_boy, do_kur, do_ad, do_dogrula, do_doldur, do_oku, do_kopyala };
+
+// Adres açılıştan sonra değişmez. Son 4096 bayt dizin serileştirme alanı.
+// BSP, AP isteklerini de afd_vekil içinde kesmeler kapalıyken yürütür.
+// Vekilden dışarı ad yuvası veya kullanıcı adresi çıkarılmaz.
+küresel değişken afd_onbellek: tam64=0;
+küresel değişken afd_onbellek_acik: tam64=1;
+çıplak işlev afd_onbellek_kur() {
+    eğer afd_onbellek_acik!=1 veya afd_onbellek!=0 { ver; }
+    değişken n: tam64=do_adet(kdtb_ram_boyutu(kdtb_adres()));
+    değişken boy: tam64=do_boy(n)+4096;
+    eğer n==0 veya kem_son-kem_bump<boy+8388608 { ver; }
+    değişken h: tam64=malloc(boy) olarak tam64;
+    eğer do_kur(h,n) { afd_onbellek=h; }
+}
+çıplak işlev afd_havuz() -> tam64 { ver afd_onbellek; }
+çıplak işlev afd_adres(ad: metin) -> tam64 {
+    değişken p: *tam64=(&ad) olarak *tam64; ver *p;
+}
+// Yazım sayacı başarısız OUT girişimini de kapsar. Yarım yazılmış bir
+// bağdan yeni kayıt yayımlama. Aygıtın kurulum ve yapılandırma nesli ayrıdır.
+işlev afd_ad(d: &değişken KabukDisk,y: KabukYol,kur: mantıksal) -> tam64 {
+    değişken h: tam64=afd_havuz();
+    eğer h==0 veya y.indeks<0 veya y.indeks>=dizi_boyut(d.baglar) veya y.indeks==d.ram_bag { ver 0; }
+    değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+    eğer k.kesik veya k.indeks==1 veya kv_sistem_korumali(d,y) { ver 0; }
+    eşleş k.ext2 { değer(v)=>{ver 0;} hiç=>{} }
+    eşleş k.iso { değer(v)=>{ver 0;} hiç=>{} }
+    eşleş k.fatk { değer(v)=>{ver 0;} hiç=>{} }
+    güvensiz {
+        eğer vblk_kilitli veya d.taban==0 { ver 0; }
+        do_dogrula(h,kd_icerik_surumu,vblk_yazim,d.taban,vblk_o32(d.taban+252) olarak tam64,
+                   d.uid olarak tam64,d.gid olarak tam64);
+    }
+    ver do_ad(h,y.indeks olarak tam64,afd_adres(y.yol),metin_uzunluk(y.yol) olarak tam64,kur);
+}
+// Yalnız açma için tür ve boy gerekir. Stat çağrısı zaman damgalarını da okur.
+işlev afd_ac_bilgi(d: &değişken KabukDisk,y: KabukYol,kip: tam64) -> sonuç<DizinGirdisi,metin> {
+    eğer kip!=0 ve kip!=16 { ver afd_bilgi(d,y); }
+    değişken a: tam64=afd_ad(d,y,doğru);
+    eğer a==0 { ver afd_bilgi(d,y); }
+    değişken tur: tam64=kg_oku64(a+16);
+    eğer tur== -1 { ver hata("bulunamadi"); }
+    eğer tur>0 {
+        değişken g: DizinGirdisi=afd_sanal(y.yol);
+        g.dizin_mi=tur==2; g.boyut=kg_oku64(a+24);
+        ver tamam(g);
+    }
+    eşleş afd_bilgi(d,y) {
+        hata(e)=>{
+            eğer bm_esit(e,"bulunamadi") { kg_yaz64(a+16,-1); }
+            ver hata(e);
+        }
+        tamam(g)=>{
+            kg_yaz64(a+24,g.boyut);
+            eğer g.dizin_mi { kg_yaz64(a+16,2); } değilse { kg_yaz64(a+16,1); }
+            ver tamam(g);
+        }
+    }
+}
+
 // 16 yuva, x86 KsvFd alan sırası: akış, açık, bağlama, yol, kip, konum.
 // Yollar ve cwd süreç tahsisinin içindedir. Bölge ömründen adres saklanmaz.
 // İlk 48 bayt değişmez. Son beş sözcük FAT32 imleci, adres içermez.
@@ -128,7 +189,7 @@ işlev afd_ac(d: &değişken KabukDisk,t: tam64,y: KabukYol,kip: tam64) -> tam64
     eğer fd==16 { ver -24; }
     değişken boy: tam64=0;
     değişken bos: Dizi<dtam8> =[];
-    eşleş afd_bilgi(d,y) {
+    eşleş afd_ac_bilgi(d,y,kip) {
         hata(e) => {
             eğer (kip&2)==0 veya değil bm_esit(e,"bulunamadi") { ver ksv_hata(e); }
             değişken rr: tam64=afd_mutasyon(d,y,FatYazIslem::Yaz(bos)); eğer rr<0 { ver rr; }
@@ -761,6 +822,7 @@ add $0, $0, :lo12:kul_afd_acilis"# çıktı("=r",&a) } }
     ver a;
 }
 işlev av_oturum_baslat(k: &değişken KabukDisk) -> mantıksal {
+    afd_onbellek_kur();
     eğer kas_baslat()<1 { ver yanlış; }
     güvensiz { değişken adres: *KabukDisk=k olarak *KabukDisk; av_bagli_disk=adres olarak tam64; }
     değişken d: tam64=kap_kos(afd_acilis_adr(),1,1);
