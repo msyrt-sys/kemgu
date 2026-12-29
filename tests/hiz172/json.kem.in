@@ -1,0 +1,29 @@
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken m = metin_birlestir("[[18,2],[73,32,7],[[14],23],12,", metin_birlestir(tam_metin(t olarak tam64), "]"));
+    değişken boy = metin_uzunluk(m);
+    değişken s: tam64 = 0;
+    değişken i = 0;
+    iken i < n {
+        değişken j = 0;
+        değişken derinlik = 0;
+        değişken çarpan = (i + t) % 5;
+        iken j < boy {
+            değişken b = metin_bayt(m,j) olarak tam32;
+            eğer b == 91 { derinlik = derinlik + 1; }
+            değilse eğer b == 93 { derinlik = derinlik - 1; }
+            değilse eğer b != 44 {
+                değişken x = 0;
+                iken j < boy ve b >= 48 ve b <= 57 {
+                    x = x * 10 + b - 48;
+                    j = j + 1;
+                    eğer j < boy { b = metin_bayt(m,j) olarak tam32; }
+                }
+                s = s + ((x * (çarpan + derinlik)) olarak tam64);
+                j = j - 1;
+            }
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    ver s;
+}

@@ -1,0 +1,14 @@
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken ön = tam_metin(t olarak tam64);
+    değişken s: tam64 = 0;
+    değişken i = 0;
+    iken i < n {
+        değişken b = "kirmizi";
+        eğer (i + t) % 3 == 0 { b = "mavi"; }
+        değişken m = metin_birlestir(ön, b);
+        değişken j = (i + t) % metin_uzunluk(m);
+        s = s + (metin_bayt(m, j) olarak tam64);
+        i = i + 1;
+    }
+    ver s;
+}

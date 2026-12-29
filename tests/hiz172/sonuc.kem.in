@@ -1,0 +1,26 @@
+işlev seç(x: tam32) -> seçimlik<tam32> {
+    eğer x % 3 == 0 { ver hiç; }
+    ver değer(x);
+}
+işlev böl(x: tam32) -> sonuç<tam32, tam32> {
+    eğer x % 5 == 0 { ver hata(x); }
+    ver tamam(4096 / (x % 5));
+}
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken s: tam64 = 0;
+    değişken i = 0;
+    iken i < n {
+        değişken x = (i + t) % 257;
+        eşleş seç(x) {
+            değer(v) => {
+                eşleş böl(v) {
+                    tamam(y) => { s = s + (y olarak tam64); }
+                    hata(e) => { s = s - (e olarak tam64); }
+                }
+            }
+            hiç => { s = s + 1; }
+        }
+        i = i + 1;
+    }
+    ver s;
+}

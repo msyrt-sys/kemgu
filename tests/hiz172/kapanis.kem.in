@@ -1,0 +1,15 @@
+işlev kur(t: tam32) -> işlev(tam32) -> tam32 {
+    ver |x: tam32| (x * 37 + t) % 65521;
+}
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken f = kur(t);
+    değişken x = t;
+    değişken s: tam64 = 0;
+    değişken i = 0;
+    iken i < n {
+        x = f(x);
+        s = s + (x olarak tam64);
+        i = i + 1;
+    }
+    ver s;
+}
