@@ -70,6 +70,17 @@ class Onbellek:
                 else:
                     boy += n
 
+    def oku(self, yol):
+        """Çağıran yayın kilidini tutar. Sağlama dosya adına da bağlıdır."""
+        if yol.exists():
+            kayit = yol.read_bytes() if yol.stat().st_size <= self.sinir else b""
+            veri = kayit[32:]
+            if veri and sha256(yol.stem.encode() + veri).digest() == kayit[:32]:
+                return veri
+            print(f"IR188 bozuk kayıt, yeniden derleniyor: {yol.stem[:12]}", file=sys.stderr)
+            yol.unlink()
+        return None
+
     def al(self, ir, bayrak, hedef, uret):
         """İsabeti döndür. Üretim hata verirse hiçbir şey yayımlama."""
         k = anahtar(ir, bayrak, self.arac)
@@ -78,15 +89,11 @@ class Onbellek:
         # önekler serbesttir. Okunan baytlar budamadan sonra da geçerlidir.
         with kilit_al(self.kok / k[:2]):
             with kilit_al(yol.parent / "yayin"):
-                if yol.exists():
-                    kayit = yol.read_bytes() if yol.stat().st_size <= self.sinir else b""
-                    veri = kayit[32:]
-                    if veri and sha256(k.encode() + veri).digest() == kayit[:32]:
-                        yol.touch()
-                        hedef.write_bytes(veri)
-                        return True
-                    print(f"IR188 bozuk kayıt, yeniden derleniyor: {k[:12]}", file=sys.stderr)
-                    yol.unlink()
+                veri = self.oku(yol)
+                if veri:
+                    yol.touch()
+                    hedef.write_bytes(veri)
+                    return True
             uret()
             if not hedef.stat().st_size:
                 raise ValueError("Derleyici boş nesne üretti")

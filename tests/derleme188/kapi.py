@@ -49,6 +49,22 @@ class Kapi(unittest.TestCase):
                 self.assertEqual(self.kur(thin=thin), (4, ilk))
                 self.assertEqual(self.kur(thin=thin), (0, ilk))
 
+    def test_ince(self):
+        def bagla():
+            with TemporaryDirectory(dir=self.d) as tmp:
+                d = Path(tmp)
+                r = derle(d, self.ir, self.cc, self.bag, 4, 2, thin=True, depo=self.depo)
+                return r["lld_yeni"], (d / "program").read_bytes()
+
+        n, ilk = bagla()
+        self.assertGreater(n, 0)
+        self.assertEqual(bagla(), (0, ilk))
+        for p in (self.kok / "lld").glob("*.nesne"):
+            p.write_bytes(p.read_bytes()[:-2])
+        with redirect_stderr(StringIO()) as hata:
+            self.assertEqual(bagla(), (n, ilk))
+        self.assertEqual(hata.getvalue().count("bozuk kayıt"), n)
+
     def test_govde(self):
         self.kur()
         veri = self.src.read_bytes()

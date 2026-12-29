@@ -5,7 +5,7 @@ import re
 import subprocess
 from time import perf_counter
 
-from onbellek188 import acik
+from onbellek188 import Onbellek, acik, anahtar, kilit_al
 
 
 def bol(ir, d, adet):
@@ -27,11 +27,36 @@ def nesne(veri, cc, yol, iz=False):
         raise RuntimeError(Path(str(yol) + ".log").read_text(encoding="utf-8", errors="replace"))
 
 
+def ince_bagla(d, ld, girdiler, cc, depo, konuk):
+    # LLD, içe aldığı işlevler ve bağımlılıklar dahil kendi anahtarını
+    # hesaplar. Yalnız doğrulanmış kayıtları özel bağlama dizinine koy.
+    arka = Onbellek(depo.kok / "lld", sinir=64 << 20, adet=128)
+    surum = subprocess.check_output(["ld.lld", "--version"])
+    onek = anahtar(surum, [cc, ld], depo.arac) + "-"
+    gecici = d / "lld"
+    gecici.mkdir()
+    with kilit_al(arka.kok / "yayin"):
+        for yol in arka.kok.glob(onek + "llvmcache-*.nesne"):
+            veri = arka.oku(yol)
+            if veri:
+                (gecici / yol.stem[len(onek):]).write_bytes(veri)
+    once = set(gecici.iterdir())
+    ek = ["--thinlto-cache-dir=" + str(gecici)]
+    if not konuk:
+        ek.insert(0, "-Xlinker")
+    subprocess.run([*ld, *ek, *girdiler], check=True)
+    yeni = set(gecici.glob("llvmcache-*")) - once
+    for yol in sorted(yeni):
+        arka.kaydet(arka.kok / (onek + yol.name + ".nesne"), yol.read_bytes())
+    return len(yeni)
+
+
 def derle(d, ir, cc, bag, adet, isci, thin=False, iz=False, depo=None):
     if iz or not acik():
         depo = None
     bas = perf_counter()
-    if thin and "-flto" in cc:
+    derleyici = "-flto" in cc
+    if thin and derleyici:
         # Yalnız derleyicinin çok büyük Ayr değerini alan veya döndüren
         # işlevleri. SCCP bunlarda binlerce alanı tekrar tekrar dolaşıyor.
         veri = re.sub(rb"(?m)^(define .*%Ayr .+?)(?: inlinehint)? \{$",
@@ -46,7 +71,7 @@ def derle(d, ir, cc, bag, adet, isci, thin=False, iz=False, depo=None):
         ir.write_bytes(veri)
     parcalar = bol(ir, d, adet)
     bolme = perf_counter() - bas
-    tam = "-flto" in cc and adet == 1 and not thin
+    tam = derleyici and adet == 1 and not thin
     if not tam:
         cc = [f for f in cc if f != "-flto"]
     konuk = "-target" in cc
@@ -82,8 +107,15 @@ def derle(d, ir, cc, bag, adet, isci, thin=False, iz=False, depo=None):
     else:
         ld = ["clang", "-O2", "-flto"] if tam else ["clang"]
         if thin:
-            ld += ["-O2", "-flto=thin", "-fuse-ld=lld", f"-Wl,--threads={isci},--thinlto-jobs={isci}",
-                   "-Wl,--lto-O3,--mllvm=-import-instr-limit=300"]
-    subprocess.run([*ld, *nesneler, *bag, "-o", d / "program"], check=True)
+            ld += ["-O2", "-flto=thin", "-fuse-ld=lld", f"-Wl,--threads={isci},--thinlto-jobs={isci}"]
+            if derleyici:
+                # Çalışma zamanı ve küçük yardımcıların içe alınmasını kolaylaştır.
+                ld.append("-Wl,--lto-O3,--mllvm=-import-instr-limit=600,--mllvm=-inline-threshold=400")
+    girdiler = [*nesneler, *bag, "-o", d / "program"]
+    yeni = None
+    if thin and depo is not None:
+        yeni = ince_bagla(d, ld, girdiler, cc, depo, konuk)
+    else:
+        subprocess.run([*ld, *girdiler], check=True)
     return dict(bol=bolme, clang=ara - bas - bolme, bagla=perf_counter() - ara,
-                isabet=sum(isabet), derlenen=len(parcalar) - sum(isabet))
+                isabet=sum(isabet), lld_yeni=yeni, derlenen=len(parcalar) - sum(isabet))
