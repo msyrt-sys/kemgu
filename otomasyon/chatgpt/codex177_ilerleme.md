@@ -39,3 +39,33 @@ H2.2 eşiği 46, 29.12.2026 kararı kapalı. Otomatik tablonun yalnız
 H2.2 hücresini bellekte 46 yapınca `belge_denetle` “üretilen tablo
 değişmiş veya bayat” hatası verdi. Kapsam dışı üreticiyle ilgili
 ayrıntı C177-002'de. Seçicide yine `calistir_bm_x86_belge15` var.
+
+## 7. Kapanış
+
+Konak Linux aarch64. Tarifi sürücü alt yapımında olan kapılar için
+`make -j2 -f Makefile -f tests/drivers/Makefile.drivers` kullanıldı.
+`test_secili` öncesi `python3 -B tools/kapi/kapi_secici.py --taban 79d2356ee`
+ile hedef listesi okundu. Son durumda yeni `codex177_belgeler.tsv`
+eşlenmediğinden seçim `test_tumu` oldu. Paralel koşum kuralı gereği
+bu seçim yürütülmedi. Tam, geniş ve dayanıklılık takımları çalışmadı.
+
+| Kapı | Sonuç |
+|---|---|
+| `calistir_kural171` | Geçti. Son koşum 7,47 sn. 20 karar, 75 örnek ve 75 ters beklenti. |
+| `calistir_kural169` | Geçti. 58 geçiş, 41 ders örneği, 45 ek ölçüm ve 5 kırmızı bozma. |
+| `calistir_dil_tanimi` | Geçti. 40 DT, 146 doğrulama. Eklenen 13 çalışan ve 10 reddedilen program bu sayıya dahil. |
+| `calistir_kitap` | Geçti. 138 koşum, 72 ret. İlk denetimde açıklamada geçen T022 için ders içinde örnek eksikti. 02 ve 04 için T022 ve T054 retleri ve iki düzeltme de sınandı. |
+| `calistir_dilkural129`, `calistir_gramer150` | Geçti. 204 örnek, 121 ek soru ve 406 gramer dalı. C129-002 mevcut istisna. |
+| `calistir_belge154` | Geçti. 109 belge, 26 bozma. H2.2 numarasını “2 anahtar sözcük” sayan ilk ölçümden sonra soru başlığındaki sözcük sırası değişti. |
+| `calistir_belge_baglari` | Geçti. 150 belge. Envanter depo kökünde ve `belgeler/` altında yeni Markdown dosyası sayıyor. Yeni sayfa eklenmediğinden 177 envanteri yalnız başlık içeriyor. |
+| `calistir_kabul155` | Geçti. 155 için 22 sınama, 156 için 18 sınama ve 12 bozma. |
+| `calistir_sabotaj158` | Geçti. İlk koşum bayat envanteri yakaladı. `python3 -B tools/sabotaj/denetle.py --yaz` ile yalnız 171 kaynak dönüşümlerinden üç aday eklendi. Toplam 825 kayıt, araç tarafından çözülemeyen 101 kayıt, 0 hata. |
+| `calistir_kapi_kayit` | Geçti. 983 farklı kapı, 94 gerekçeli istisna. Geniş koşum kaydı bulunmadığı için yerleşim doğrulanamadı uyarısı var. |
+| `calistir_uretilenler`, `lint` | Geçti. 65 türev güncel. Tanı dizinleri `tools/belge/dil_uret.py --yaz` ve `tools/belge/tani_dizini.py` ile yenilendi. |
+| `calistir_chatgpt_kopru` | Geçti. Kart ve 322 ayrı test, 0 atlama. |
+| `calistir_surum143` | `SURUM143_YALNIZ_KONAK=1` ile geçti. Son ders düzeltmelerinden sonra tekrarlandı. Dil arşivinde 89, OS arşivinde 8 üye iki kez üretildi, bayt farkı yok. 14 konak komutu geçti. Alt yapım `-j1` seçtiğini bildirdi. QEMU adımı görev gereği kapalı. |
+
+19.03 TSİ · Yaklaşık 23 dakika. `git diff --check 79d2356ee` temiz.
+22 yol kapsam içinde. Görev dosyası ve derleyici kaynakları değişmedi.
+Dalga 177 dosyasında ayrıca ek havuz yok. Üretilen üç tablo son ayrı
+commit'te. Birleştirme, push ve PR yapılmadı.
