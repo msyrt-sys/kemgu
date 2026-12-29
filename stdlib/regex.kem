@@ -568,6 +568,67 @@ işlev rx_derle_dugum(r: &değişken Regex, d: RxDugum) -> tam32 {
 // -----------------------------------------------------------------------------
 // DERLEME GİRİŞİ. Bozuk desen PANİK DEĞİL DEĞER döndürür.
 // -----------------------------------------------------------------------------
+// Kısa, dallanmayan ASCII deseninde ağaç kurmadan aynı komutları
+// üret. Yalnız harf, rakam, tek aralık ve kesin tekrar kabul edilir.
+// Diğer bütün biçimleri ve hata iletilerini genel ayrıştırıcı belirler.
+işlev rx_harf(c: tam32) -> mantıksal {
+    ver (c >= 48 ve c <= 57) veya (c >= 65 ve c <= 90) veya (c >= 97 ve c <= 122);
+}
+
+işlev rx_kisa(d: Dizi<tam8>) -> seçimlik<Regex> {
+    değişken son = dizi_boyut(d);
+    değişken i = 0;
+    değişken grup = 0;
+    eğer d[0] == 40 ve d[son - 1] == 41 {
+        i = 1;
+        son = son - 1;
+        grup = 1;
+    }
+    değişken r = Regex { op: [], a: [], b: [], cr_alt: [], cr_ust: [],
+        cls_bas: [], cls_adet: [], cls_ters: [], grup_say: grup };
+    eğer grup == 1 { rx_yay(&değişken r, 8, 0, 0); }
+    iken i < son {
+        değişken op = 0;
+        değişken x = d[i] olarak tam32;
+        eğer x == 91 ve son - i >= 5 ve d[i + 2] == 45 ve d[i + 4] == 93 {
+            değişken alt = d[i + 1] olarak tam32;
+            değişken ust = d[i + 3] olarak tam32;
+            eğer değil rx_harf(alt) veya değil rx_harf(ust) veya alt > ust { ver hiç; }
+            op = 5;
+            x = dizi_boyut(r.cls_bas);
+            dizi_ekle(r.cls_bas, x);
+            dizi_ekle(r.cls_adet, 1);
+            dizi_ekle(r.cls_ters, 0);
+            dizi_ekle(r.cr_alt, alt);
+            dizi_ekle(r.cr_ust, ust);
+            i = i + 5;
+        } değilse {
+            eğer değil rx_harf(x) { ver hiç; }
+            i = i + 1;
+        }
+        değişken adet = 1;
+        eğer i < son ve d[i] == 123 {
+            i = i + 1;
+            adet = 0;
+            iken i < son ve d[i] >= 48 ve d[i] <= 57 {
+                adet = adet * 10 + (d[i] olarak tam32) - 48;
+                eğer adet > 63 { ver hiç; }
+                i = i + 1;
+            }
+            eğer adet == 0 veya i == son veya d[i] != 125 { ver hiç; }
+            i = i + 1;
+        }
+        eğer dizi_boyut(r.op) + adet > 63 { ver hiç; }
+        iken adet > 0 {
+            rx_yay(&değişken r, op, x, 0);
+            adet = adet - 1;
+        }
+    }
+    eğer grup == 1 { rx_yay(&değişken r, 8, 1, 0); }
+    rx_yay(&değişken r, 4, 0, 0);
+    ver değer(r);
+}
+
 genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
     değişken a: RxAyr = RxAyr {
         desen: metin_baytlari(desen), poz: 0, derinlik: 0, hatali: yanlış, mesaj: "",
@@ -579,6 +640,16 @@ genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
     değişken n = dizi_boyut(a.desen);
     değişken i: tam32 = 0;
     değişken yalın = doğru;
+    // Düz ASCII harflerini blokla doğrula. Karışık blokta aynı
+    // noktadan tekil doğrulamaya dön, rakamlar da kabul edilsin.
+    değişken bit: vektör<tam8, 16> = vektor_doldur(32);
+    değişken tara = doğru;
+    iken tara ve i <= n - 16 {
+        değişken v: vektör<tam8, 16> = vektor_yukle(a.desen, i);
+        değişken harf = v | bit;
+        eğer vektor_min(harf) >= 97 ve vektor_max(harf) <= 122 { i = i + 16; }
+        değilse { tara = yanlış; }
+    }
     iken i < n ve yalın {
         değişken c = a.desen[i] olarak tam32;
         eğer değil ((c >= 48 ve c <= 57) veya (c >= 65 ve c <= 90) veya (c >= 97 ve c <= 122)) { yalın = yanlış; }
@@ -599,6 +670,12 @@ genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
         dizi_ekle(y, 0);
         ver tamam(Regex { op: op, a: x, b: y, cr_alt: [], cr_ust: [],
             cls_bas: [], cls_adet: [], cls_ters: [], grup_say: 0 });
+    }
+    eğer n >= 3 ve n <= 64 {
+        eşleş rx_kisa(a.desen) {
+            değer(k) => { ver tamam(k); }
+            hiç => { }
+        }
     }
     i = 0;
     iken i < dizi_boyut(a.desen) {
@@ -696,9 +773,14 @@ işlev rx_gecis(r: &değişken Regex, t: &değişken RxTampon) {
     iken r.op[pc] == 8 { pc = pc + 1; }
     eğer değil rx_ascii(r, pc) { ver; }
     değişken n = dizi_boyut(r.op) - 1;
+    // Tek dış grubun yuvaları tam eşleşmenin sınırlarıdır.
+    // İçeride dal, tekrar döngüsü veya başka kayıt varsa Pike kalır.
+    değişken dış = pc == 1 ve r.grup_say == 1 ve r.a[0] == 0
+        ve r.op[n - 1] == 8 ve r.a[n - 1] == 1;
+    eğer dış { n = n - 2; }
     değişken boy = 1;
-    eğer pc == 0 ve n <= 63 {
-        iken boy < n ve rx_ascii(r, boy) { boy = boy + 1; }
+    eğer (pc == 0 veya dış) ve n <= 63 {
+        iken boy < n ve rx_ascii(r, pc + boy) { boy = boy + 1; }
         eğer boy == n { t.sabit_boy = n; }
         değilse { boy = 1; }
     }
@@ -737,6 +819,18 @@ işlev rx_sabit_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8
     eğer capali { son = ilk + t.sabit_boy; }
     değişken durum: tam64 = 0;
     değişken i = ilk;
+    // Canlı eşleşme yokken tek ASCII aralığı dışındaki blokları atla.
+    eğer değil capali ve r.op[0] == 5 ve r.cls_adet[r.a[0]] == 1 {
+        değişken k = r.cls_bas[r.a[0]];
+        değişken alt: vektör<tam8, 16> = vektor_doldur(r.cr_alt[k] olarak tam8);
+        değişken ust: vektör<tam8, 16> = vektor_doldur(r.cr_ust[k] olarak tam8);
+        değişken atla = doğru;
+        iken atla ve i <= son - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(b, i);
+            eğer vektor_ve_azalt(vektor_kucuk(v, alt) | vektor_buyuk(v, ust)) { i = i + 16; }
+            değilse { atla = yanlış; }
+        }
+    }
     // Sabit ASCII deseninde ilk komut tek baytsa aday içermeyen
     // blokları atla. Sınırı aşan canlı bir eşleşme asla atlanmaz.
     değişken tara = değil capali ve r.op[0] == 0;
@@ -778,16 +872,19 @@ işlev rx_tampon(r: &değişken Regex, nyuva: tam32) -> RxTampon {
     eğer t.sabit_boy > 0 { ver t; }
     değişken i = 0;
     iken i < dizi_boyut(r.op) { dizi_ekle(bos, 0); i = i + 1; }
-    değişken yuva: Dizi<tam32> = dizi_olustur(nyuva);
-    i = 0;
-    iken i < nyuva { dizi_ekle(yuva, 0 - 1); i = i + 1; }
-    t.yuva = yuva;
+    // Sıfır yuvalı aramada bu üç alan hiç okunmaz veya yazılmaz.
+    eğer nyuva > 0 {
+        değişken yuva: Dizi<tam32> = dizi_olustur(nyuva);
+        i = 0;
+        iken i < nyuva { dizi_ekle(yuva, 0 - 1); i = i + 1; }
+        t.yuva = yuva;
+        t.et_y = [];
+        t.so_y = [];
+    }
     t.et_pc = [];
     t.et_bas = [];
-    t.et_y = [];
     t.so_pc = [];
     t.so_bas = [];
-    t.so_y = [];
     t.yigin = [];
     ver t;
 }
@@ -872,7 +969,7 @@ işlev rx_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8>, ilk
     t.es_son = 0 - 1;
     t.so_say = 0;
     t.nesil = t.nesil + 1;
-    eğer t.sabit_boy > 0 {
+    eğer t.sabit_boy > 0 ve r.op[0] != 8 {
         rx_sabit_tara(r, t, b, ilk, capali);
         ver;
     }
@@ -886,12 +983,12 @@ işlev rx_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8>, ilk
                 değişken pc = 0;
                 iken r.op[pc] == 8 { pc = pc + 1; }
                 eğer r.op[pc] == 0 {
-                    değişken h: vektör<tam8, 16> = vektor_doldur(r.a[pc] olarak tam8);
+                    değişken h: vektör<tam8, 64> = vektor_doldur(r.a[pc] olarak tam8);
                     değişken ara = doğru;
-                    iken ara ve L - poz >= 16 {
-                        değişken v: vektör<tam8, 16> = vektor_yukle(b, poz);
+                    iken ara ve L - poz >= 64 {
+                        değişken v: vektör<tam8, 64> = vektor_yukle(b, poz);
                         eğer vektor_veya_azalt(vektor_esit(v, h)) { ara = yanlış; }
-                        değilse { poz = poz + 16; }
+                        değilse { poz = poz + 64; }
                     }
                 }
             }
@@ -899,6 +996,14 @@ işlev rx_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8>, ilk
                 poz = poz + 1;
             }
             eğer poz == L { ver; }
+        }
+        eğer t.sabit_boy > 0 {
+            rx_sabit_tara(r, t, b, poz, capali);
+            eğer nyuva == 2 ve t.es_bas >= 0 {
+                son_yuva[0] = t.es_bas;
+                son_yuva[1] = t.es_son;
+            }
+            ver;
         }
         eğer t.es_bas < 0 ve (poz == ilk veya değil capali) {
             değişken y: tam32 = 0;

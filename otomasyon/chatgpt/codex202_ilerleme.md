@@ -13,3 +13,12 @@ C, görev tabanı ve çalışma ağacı çıktı eşliği geçti. İlk C denemes
 kod noktaları ve JSON'un yalnız skaler olması oranı şişirdi. ASCII hızlı
 yolları eklendi. 8 KiB taban oranları %27,30 ve %48,41 oldu. Desen
 komutlarını paketleyen ölçüm dizisine iki yanda da baştan yer ayrıldı.
+
+## 2. Düzenli ifade
+
+02.04 · 8 KiB ara/eslesir/tum_bul 1,24/1,18/1,20×, ara_gruplar
+5,50×. İlk komut dizilerini desen boyuna göre ayırmak yavaşlattı,
+geri alındı. Düz desen doğrulama için 1 MiB'de 1,29×. regex-kahin
+6000 desen, hiz187, hiz195 ve lig198 geçti. Üst yarı maskesi, blok
+sınırı ve grup adayı bozmaları kırmızı. Görev tabanıyla 100000 metin
+ve 1 MiB eşliği geçti. Seçici tam takımı önerdi.
