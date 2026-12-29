@@ -1,0 +1,2 @@
+// RET CT003 2 59 1923020559
+işlev f(x: sabitsüre<tam32>) { değişken y: tam32 = 1; y = x+1; }

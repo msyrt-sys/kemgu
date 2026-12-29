@@ -10,7 +10,7 @@ def kirmizi(ad, dogrula, beklenen, gelen):
         if "Tablo farkı" not in str(hata):
             raise
         print(f"Geçişli sabotaj {ad} reddedildi. {str(hata).splitlines()[0]}")
-        return
+        return str(hata)
     raise ValueError(f"Sessiz sabotaj {ad}")
 
 
@@ -40,4 +40,7 @@ def sına(td, der, noktalar, durum, tablo, dogrula):
         raise ValueError("Bozuk tarayıcı noktayı hâlâ görüyor")
     kopya = durum.copy()
     kopya[n] = yeni[n]
-    kirmizi("tarayıcı", dogrula, tablo, mod.rapor(noktalar, kopya))
+    mesaj = kirmizi("tarayıcı", dogrula, tablo, mod.rapor(noktalar, kopya))
+    p = noktalar[n]
+    if f"{p.kod} {p.islev} #{p.sira} ({p.tur}, {n}) yakalandı → izsiz" not in mesaj:
+        raise ValueError("Tarayıcı kaybı adıyla bildirilmedi")

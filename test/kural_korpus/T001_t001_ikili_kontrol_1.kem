@@ -1,0 +1,3 @@
+// RET T001 3 25 1570175391
+işlev kim<T>(x:T) -> T { ver x; }
+işlev f() { kim(bir()) == "a"; }

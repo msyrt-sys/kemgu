@@ -6,8 +6,9 @@ import re
 from tempfile import TemporaryDirectory
 from time import monotonic
 
+from fark import BASLIK, fark
 from isaretle import kur
-from yuzey import IR_KIP, Deney, donmus, esitlik, yuzey
+from yuzey import IR_KIP, Deney, donmus, esitlik, sirali, yuzey
 
 TABLO = Path("tests/kural/noktalar.tsv")
 ICI = re.compile(rb'^define internal [^@\n]*@kdl\.(al|yaz|ekle)\.\w+\([^\n]*\n(?:(?!\}).*\n)*?  br i1 %u, label %ic,', re.M)
@@ -19,7 +20,7 @@ def karar(d, sonuc):
     rc, cikti, hata = sonuc
     if d.kip == "--checkdump":
         return tuple(tuple(x.split(b"\t")) for x in cikti.splitlines() if x != b"OK")
-    if d.kip == "--bagimliliklar":
+    if d.kip in ("--bagimliliklar", "--arayuz"):
         return rc
     if rc:
         raise ValueError(f"{d.ad} IR üretilemedi {hata[:150]!r}")
@@ -64,24 +65,24 @@ def tara(der, noktalar, deneyler, isci):
     def dene(cift):
         d, n = cift
         sonra = karar(d, d.kos(der, f",{n},"))
-        return etki(d, temel[d], sonra, noktalar[n])
+        return n, d, etki(d, temel[d], sonra, noktalar[n])
 
     temel, ates, durum = {}, defaultdict(list), defaultdict(dict)
     with ThreadPoolExecutor(isci) as havuz:
-        for d, (kar, iz) in zip(deneyler, havuz.map(izle, deneyler)):
+        for d, (kar, iz) in zip(deneyler, sirali(havuz, izle, deneyler)):
             temel[d] = kar
             for n in iz:
                 ates[n].append(d)
         print(f"İz {len(ates)}/{len(noktalar)}", flush=True)
-        isler = [(d, n) for n in noktalar for d in ates[n]]
-        for (d, n), sonuc in zip(isler, havuz.map(dene, isler)):
+        isler = ((d, n) for n in noktalar for d in ates[n])
+        for n, d, sonuc in sirali(havuz, dene, isler):
             durum[n][d] = sonuc
-    print(f"Tekil deney {len(isler)}", flush=True)
+    print(f"Tekil deney {sum(map(len, durum.values()))}", flush=True)
     return temel, durum
 
 
 def rapor(noktalar, durum):
-    satirlar = ["nokta\tkod\tişlev\tsıra\ttür\tdosya\tilk_test\tsınıf"]
+    satirlar = [BASLIK]
     for n, p in noktalar.items():
         sonuclar = durum[n]
         ilk = next((d.ad for d, h in sonuclar.items() if h == "yakalandı"), "-")
@@ -95,29 +96,25 @@ def rapor(noktalar, durum):
 
 def dogrula(beklenen, gelen):
     if beklenen != gelen:
-        fark = set(beklenen.splitlines()) ^ set(gelen.splitlines())
-        raise ValueError(f"Tablo farkı ({len(fark)} farklı satır)\n" + "\n".join(sorted(fark)[:20]))
+        satirlar = set(beklenen.splitlines()) ^ set(gelen.splitlines())
+        ayrinti = list(fark(beklenen, gelen)) if beklenen.startswith(BASLIK + "\n") else []
+        raise ValueError(f"Tablo farkı ({len(satirlar)} farklı satır)\n"
+                         + "\n".join(ayrinti + sorted(satirlar)[:20]))
 
 
-def kanit(temel, durum, denemeler, ciftler):
-    # Eşit iki boş küme veya eksik bir kapı yeşil olmasın.
-    for yol, bek, n in ciftler:
-        d = Deney(yol.as_posix(), yol)
-        g = temel[d]
-        if bek != "OK" and (g != (tuple(bek.encode().split(b"\t")),)
-                            or durum[n].get(d) != "yakalandı"):
-            raise ValueError(f"Tekil ret tanığı geçersiz {yol} {n}")
-        if bek == "OK" and g:
-            raise ValueError(f"Kabul ikizi reddedildi {yol}")
-    gerekce = Path("tests/kural/izsiz.tsv").read_text(encoding="utf-8").splitlines()[1:]
+def kanit(temel, durum, denemeler):
+    from denemeler import GEREKCE
     izsiz = {n for n, sonuc in durum.items() if not sonuc}
-    if {int(s.split("\t")[0]) for s in gerekce if s.partition("\t")[2].strip()} != izsiz:
-        raise ValueError("İzsiz nokta gerekçeleri değişti")
+    eksik = izsiz - {n for n, g in GEREKCE.items() if g.strip()}
+    bayat = GEREKCE.keys() - izsiz
+    if eksik or bayat:
+        raise ValueError(f"İzsiz nokta gerekçeleri eksik {sorted(eksik)}, bayat {sorted(bayat)}")
     for n in izsiz:
         sekiller = {d.yol.read_bytes() for k, d in denemeler if k == n and d in temel}
         if len(sekiller) < 3:
             raise ValueError(f"{n} için üç ayrı deneme gerekli")
     print(f"İzsiz {len(izsiz)} noktanın her biri için en az üç biçim doğrulandı.")
+    return "nokta\tgerekçe\n" + "".join(f"{n}\t{g}\n" for n, g in GEREKCE.items())
 
 
 def aciklar(der, temel, durum):
@@ -149,10 +146,12 @@ def main():
     import ek
     import kural_yapi
     import korpus
+    import tanik
 
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--is", dest="isci", type=int, choices=range(1, 9), default=4)
     ap.add_argument("--rapor", type=Path, help="Ölçümü build altına da yaz")
+    ap.add_argument("--yenile", action="store_true", help="Bütün kanıtlar geçerse beş ölçüm tablosunu yaz")
     a = ap.parse_args()
     if a.rapor and not a.rapor.resolve().is_relative_to(Path("build").resolve()):
         ap.error("Rapor build altında olmalı")
@@ -164,28 +163,40 @@ def main():
         td = Path(tmp)
         der, noktalar = kur(td, asli)
         ciftler = list(korpus.beklentiler())
+        bag = tanik.baglar(td, ciftler)
+        yedek = list(tanik.yedek_dene(td))
+        cagrilar = list(tanik.cagri_dene(td))
         uc = list(denemeler(td))
         deneyler = list(yuzey(td)) + list(donmus(td))
         deneyler.extend(Deney(y.as_posix(), y) for y, _, _ in ciftler)
         deneyler.extend(d for _, d in uc)
+        deneyler.extend(bag.values())
+        deneyler.extend(yedek)
+        deneyler.extend(cagrilar)
         if len(set(deneyler)) != len(deneyler):
             raise ValueError("Aynı deney iki kez sayılmış")
-        deneyler = esitlik(asli, der, deneyler, a.isci)
+        deneyler, dokumler = esitlik(asli, der, deneyler, a.isci)
         temel, durum = tara(der, noktalar, deneyler, a.isci)
         tablo = rapor(noktalar, durum)
         if a.rapor:
             a.rapor.write_text(tablo, encoding="utf-8")
-        dogrula(TABLO.read_text(encoding="utf-8"), tablo)
-        kanit(temel, durum, uc, ciftler)
-        dogrula(TABLO.with_name("tekil.tsv").read_text(encoding="utf-8"),
-                aciklar(der, temel, durum))
+        if not a.yenile:
+            dogrula(TABLO.read_text(encoding="utf-8"), tablo)
+        tanik.denetle(der, temel, durum, ciftler, bag)
+        tanik.yedek_dogrula(der, temel, durum, yedek, cagrilar)
+        tablolar = {"noktalar.tsv": tablo, "izsiz.tsv": kanit(temel, durum, uc),
+                    "tekil.tsv": aciklar(der, temel, durum)}
         kural_yapi.kararlilik(noktalar)
         kural_yapi.ir_denetle(der, noktalar, durum)
         boz.sına(td, der, noktalar, durum, tablo, dogrula)
-        dogrula(TABLO.with_name("ciftler.tsv").read_text(encoding="utf-8"),
-                ek.ciftler(der, temel, durum, a.isci))
-        dogrula(TABLO.with_name("konumlar.tsv").read_text(encoding="utf-8"),
-                ek.konumlar(asli, der, temel, ciftler, a.isci))
+        tablolar["ciftler.tsv"] = ek.ciftler(der, temel, durum, a.isci)
+        tablolar["konumlar.tsv"] = ek.konumlar(asli, der, temel, ciftler, a.isci, dokumler)
+        for ad, icerik in tablolar.items():
+            yol = TABLO.with_name(ad)
+            if a.yenile:
+                yol.write_text(icerik, encoding="utf-8", newline="")
+            elif ad != TABLO.name:
+                dogrula(yol.read_text(encoding="utf-8"), icerik)
     print(f"Kural sabotajı geçti. {monotonic() - bas:.1f} saniye, {a.isci} iş.")
 
 

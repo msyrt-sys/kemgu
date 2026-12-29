@@ -1,0 +1,3 @@
+// OK 1131781081
+yapı Dizi<A,B> {}
+işlev f(x: Dizi<tam32>) {}

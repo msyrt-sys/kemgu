@@ -1421,6 +1421,11 @@ işlev term_is_bitir(t: &değişken MasaTerminal,is: tam64) -> mantıksal {
     // Çocuk sonlanır, terminal ARM64'teki gibi açık kalır.
     değilse eğer sis_alan(is,0)!=0 { t.coktu=değil (sis_alan(is,0)==1 ve sis_alan(is,1)==15); }
     değilse eğer t.indiriyor ve sis_alan(is,1)==0 { t.indirme_bitti=doğru; }
+    // Çocuğun hata akışı seri hatta gidebilir. Pencerede sonucu da göster.
+    değilse eğer t.indiriyor { term_satir(t,"İndirme tamamlanamadı. Ağı ve hedef dosyayı denetleyin."); }
+    değilse eğer sis_alan(is,1)!=0 {
+        term_satir(t,metin_birlestir("Program hata koduyla sonlandı. Kod ",tam_metin(sis_alan(is,1))));
+    }
     t.indiriyor=yanlış; t.kesildi=yanlış; t.arka_betik=yanlış;
     t.pid=0; t.cikti=-1; t.girdi=-1; t.kuyruk_boy=0; t.kuyruk_bas=0;
     ver doğru;
@@ -8284,6 +8289,7 @@ işlev muzik_cal(t: &değişken MasaTerminal,no: tam32) {
     değişken yol: metin=dizi_al(t.muzik.parcalar,no).parca_yolu;
     değişken r: tam64=sis_masa_ses(sis_metin_adres(yol),t.muzik.duzey olarak tam64,2);
     eğer r==0 { t.muzik.calinan=no; t.muzik.durum=3; t.muzik.ileti=""; }
+    değilse eğer r== -95 { t.muzik.ileti="Bu sistemde ses çalma desteklenmiyor"; }
     değilse { t.muzik.ileti="WAV başlatılamadı"; }
 }
 işlev muzik_ciz(t: &değişken MasaTerminal) {

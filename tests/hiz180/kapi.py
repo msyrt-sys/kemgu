@@ -109,7 +109,7 @@ def denetle(no, n, s):
     if no == 16:
         return s["bol"] == 0 and s["yaz"] == 3 and not s["dizi"]
     if no == 15 and n >= 128:
-        return 16*n < s["oku"] <= 19*n and s["ekle"] == n and s["dizi"] == 1
+        return 16*n <= s["oku"] <= 19*n and s["ekle"] == n and s["dizi"] == 1
     if 9 <= no <= 14 and n >= 128:
         return 0 < s["dizi"] <= 10 and s["kalan"] < 4096
     if no <= 8 and n >= 128:

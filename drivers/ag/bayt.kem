@@ -6,13 +6,13 @@ genel çıplak işlev ag_be32(b: Dizi<dtam8>,i: tam32) -> tam64 { ver ((ag_be16(
 genel çıplak işlev ag_y8(b: Dizi<dtam8>,i: tam32,v: tam64) { dizi_yaz(b,i,((v&255) olarak tam32) olarak dtam8); }
 genel çıplak işlev ag_y16(b: Dizi<dtam8>,i: tam32,v: tam64) { ag_y8(b,i,v>>8); ag_y8(b,i+1,v); }
 genel çıplak işlev ag_y32(b: Dizi<dtam8>,i: tam32,v: tam64) { ag_y16(b,i,v>>16); ag_y16(b,i+2,v); }
-// Dizi başlığındaki gerçek hücre boyunu doğrula. Sıkışık diziler yerleşik yolu izler.
-çıplak işlev ag_dizi32_adres(dizi: Dizi<dtam8>) -> tam64 {
+// Dizi başlığındaki gerçek hücre boyunu doğrula. İstenen genişlik tutmazsa doğrudan adres verme.
+çıplak işlev ag_dizi_adres(dizi: Dizi<dtam8>,boy: tam32) -> tam64 {
     değişken tutamac: *tam64 = (&dizi) olarak *tam64;
     değişken baslik: tam64 = *tutamac;
     eğer baslik==0 { ver 0; }
     değişken genislik: *tam32 = (baslik+16) olarak *tam32;
-    eğer *genislik!=4 { ver 0; }
+    eğer *genislik!=boy { ver 0; }
     değişken veri: *tam64 = baslik olarak *tam64;
     ver *veri;
 }
@@ -20,7 +20,7 @@ genel çıplak işlev ag_y32(b: Dizi<dtam8>,i: tam32,v: tam64) { ag_y16(b,i,v>>1
 genel çıplak işlev ag_saglama(b: Dizi<dtam8>,i: tam32,n: tam32,ilk: tam64) -> tam32 {
     eğer i<0 veya n<0 veya n>dizi_boyut(b)-i veya ilk<0 veya ilk>4294967295 { ver -1; }
     değişken t: tam64 = ilk;
-    değişken veri: tam64 = ag_dizi32_adres(b);
+    değişken veri: tam64 = ag_dizi_adres(b,4);
     eğer veri==0 {
         iken n>=2 { t=t+(ag_be16(b,i) olarak tam64); i=i+2; n=n-2; }
         eğer n==1 { t=t+((ag_b8(b,i) olarak tam64)<<8); }
@@ -42,10 +42,24 @@ genel çıplak işlev ag_saglama(b: Dizi<dtam8>,i: tam32,n: tam32,ilk: tam64) ->
 }
 genel çıplak işlev ag_kopyala(hedef: Dizi<dtam8>,h: tam32,kaynak: Dizi<dtam8>,k: tam32,n: tam32) {
     eğer n<=0 { ver; }
-    değişken h_veri: tam64 = ag_dizi32_adres(hedef);
-    değişken k_veri: tam64 = ag_dizi32_adres(kaynak);
-    eğer h_veri==0 veya k_veri==0 veya h<0 veya k<0 veya n>dizi_boyut(hedef)-h veya n>dizi_boyut(kaynak)-k {
-        // Dar hücreler ve geçersiz aralıklar yerleşiğin davranışını korur.
+    değişken gecerli: mantıksal=h>=0 ve k>=0 ve n<=dizi_boyut(hedef)-h ve n<=dizi_boyut(kaynak)-k;
+    eğer gecerli {
+        değişken a: tam64=ag_dizi_adres(hedef,1);
+        değişken b: tam64=ag_dizi_adres(kaynak,1);
+        eğer a!=0 ve b!=0 {
+            değişken i: tam64=0;
+            iken i<(n olarak tam64) {
+                değişken src: *dtam8=(b+(k olarak tam64)+i) olarak *dtam8;
+                değişken dst: *dtam8=(a+(h olarak tam64)+i) olarak *dtam8;
+                *dst=*src; i=i+1;
+            }
+            ver;
+        }
+    }
+    değişken h_veri: tam64 = ag_dizi_adres(hedef,4);
+    değişken k_veri: tam64 = ag_dizi_adres(kaynak,4);
+    eğer değil gecerli veya h_veri==0 veya k_veri==0 {
+        // Farklı genişlikler ve geçersiz aralıklar yerleşiğin davranışını korur.
         değişken i: tam32=0;
         iken i<n { dizi_yaz(hedef,h+i,dizi_al(kaynak,k+i)); i=i+1; }
         ver;

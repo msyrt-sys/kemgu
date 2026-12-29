@@ -1,0 +1,4 @@
+// OK 1588334277
+yapı S {}
+uygula S { işlev m<T>(&kendin, x: işlev() -> T) {} }
+işlev f(s: S) { s.m(|| 1); }

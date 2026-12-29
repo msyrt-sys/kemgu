@@ -1,0 +1,34 @@
+// Dizin 16 ve 255 sıfır verir. Geçerli şeritler iki yarı arasında taşınır.
+işlev main() -> tam32 {
+    değişken d: Dizi<dtam8> = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+    değişken i: Dizi<dtam8> = [15, 16, 255, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    değişken a: vektör<dtam8, 16> = vektor_yukle(d, 0);
+    değişken b: vektör<dtam8, 16> = vektor_yukle(i, 0);
+    değişken c = vektor_tablo(a, b);
+    değişken z: vektör<dtam8, 16> = vektor_doldur(0);
+    değişken m = vektor_esit(c, z);
+    // python3 -c 'print(sum(1 << i for i in [1,2]))'
+    eğer vektor_maske(m) != 6 { ver 1; }
+    eğer vektor_bit_say(m) != 2 { ver 2; }
+    eğer vektor_ve_azalt(m) veya (vektor_veya_azalt(m) == yanlış) { ver 3; }
+    değişken ters = vektor_karistir(a);
+    değişken yarim = vektor_birlestir(vektor_ust(a), vektor_alt(a));
+    vektor_sakla(d, 0, c);
+    değişken j: tam32 = 0;
+    iken j < 16 {
+        değişken k = i[j] olarak tam32;
+        değişken bek: tam32 = 0;
+        eğer k < 16 { bek = k + 1; }
+        eğer (d[j] olarak tam32) != bek { ver 4; }
+        eğer (vektor_eleman(ters, j) olarak tam32) != (16 - j) { ver 5; }
+        eğer (vektor_eleman(yarim, j) olarak tam32) != (1 + ((j + 8) % 16)) { ver 6; }
+        j = j + 1;
+    }
+    değişken x: vektör<tam32, 4> = vektor_doldur(-3);
+    değişken y: vektör<dtam32, 4> = vektor_doldur(255);
+    değişken f: vektör<kesirli32, 4> = vektor_doldur(-2.5);
+    eğer vektor_eleman(genis191(x), 3) != -3 { ver 7; }
+    eğer vektor_eleman(dar191(y), 2) != -1 { ver 8; }
+    eğer vektor_eleman(kesir191(f), 1) != -2 { ver 9; }
+    ver 0;
+}

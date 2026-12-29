@@ -1,0 +1,4 @@
+// RET LR002 4 34 1873155205
+çeşit C<T> { V(T) }
+// Tek tüketim koşulunu bu denetimden ayırır.
+işlev f(b: tekkez<tam32>) { C::V(b); }

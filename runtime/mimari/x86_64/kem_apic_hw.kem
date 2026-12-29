@@ -192,12 +192,20 @@ işlev uefi_apic_kur(b: UefiBilgi) -> sonuç<mantıksal,metin> {
   // Geciken IRQ tesliminde duvar zamanını kanal 2'den düzelt.
   eğer en_iyi>0 ve en_iyi<=100000 {
    tsc_ms=en_iyi*1000;
-   periyot=(fark*(tsc_ms*10))/tsc_farki;
-   kap_dok("APIC_REF",tsc_farki,tsc_ms,periyot);
   }
   güvensiz {
    kap_tsc_ms=tsc_ms;
    eğer kap_tsc_ms>=1000 { bm_cevrim_us=kap_tsc_ms/1000; }
+  }
+  // PIT yedek saatini hazırla, ardından son TSC ölçeğiyle
+  // BSP ve AP için tek bir LAPIC periyodu kur.
+  uefi_hpet_kalibre();
+  güvensiz {
+   eğer kap_hpet_fs!=0 veya (en_iyi>0 ve en_iyi<=100000) {
+    tsc_ms=kap_tsc_ms;
+    periyot=(fark*(tsc_ms*10))/tsc_farki;
+    kap_dok("APIC_REF",tsc_farki,tsc_ms,periyot);
+   }
   }
   eğer periyot < 100 veya periyot > 2147483647 { ver hata("LAPIC kalibrasyon araligi"); }
   eşleş kap_yol_kur(m,0,32,id,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
@@ -569,7 +577,8 @@ movq (%rsp),%rsp
         kem_mmio_yaz64(k+24,rsp);
         kem_mmio_yaz64(k+32,kxm_cr3_oku());
         kem_mmio_yaz64(k+40,id);
-        kem_mmio_yaz64(k,1);
+        // BSP kaydı iptal etmişse kesmeleri açmadan trambolinin duruşuna dön.
+        eğer değil ipi_bos_al(k) { ver; }
         kz_irq_ac();
         smp_acilis_dene(no);
     }
@@ -628,9 +637,6 @@ işlev smp_baslat(b: UefiBilgi, m: Madt) -> sonuç<mantıksal,metin> {
         // INIT sırasında AP trambolini okumaz. Son teslimden sonra tam
         // 10 ms bekle, tek trambolini kullanan SIPI çiftlerini seri bırak.
         iken no < n {
-            // AP, SIPI'den sonra +24'e kendi RSP'sini yazacak. O zamana
-            // kadar bu sözcük gerçek INIT zamanını taşır.
-            kem_mmio_yaz64(kayit+(no olarak tam64)*64+24,bm_tsc_oku());
             eğer değil smp_icr_yaz(smp_apic_kimligi(no),50432) { ver hata("AP INIT teslim"); }
             no=no+1;
         }
@@ -644,14 +650,20 @@ işlev smp_baslat(b: UefiBilgi, m: Madt) -> sonuç<mantıksal,metin> {
                 (ust-16384 < bsp_ust ve ust > bsp_ust-524288) { ver hata("AP yigin siniri"); }
             smp_trampolin_yaz(sayfa,cr3,ust,no);
             değişken id: tam32 = smp_apic_kimligi(no);
-            değişken bas: tam64 = kem_mmio_oku64(k+24);
             eğer değil smp_icr_yaz(id,34048) { ver hata("AP INIT birak"); }
             değişken sipi: tam64 = 1536 | (sayfa>>12);
+            değişken bas: tam64 = bm_tsc_oku();
             eğer değil smp_icr_yaz(id,sipi) { ver hata("AP ilk SIPI teslim"); }
             smp_gecik_us(200);
             eğer değil smp_icr_yaz(id,sipi) { ver hata("AP ikinci SIPI teslim"); }
             iken kem_mmio_oku64(k) == 0 {
-                eğer bm_tsc_oku()-bas > kap_tsc_ms*1000 { ver hata("AP cevrimici zaman asimi"); }
+                eğer bm_tsc_oku()-bas > kap_tsc_ms*1000 {
+                    // Ortak sayfayı bir sonraki AP için yeniden yazma. Geç AP'nin
+                    // yayımını kapat ve trambolindeyse yeniden INIT ile durdur.
+                    kem_mmio_yaz64(k,-1);
+                    eğer değil smp_icr_yaz(id,50432) { ver hata("AP durdurma teslim"); }
+                    ver hata("AP cevrimici zaman asimi");
+                }
                 smp_gecik_us(10);
             }
             smp_cevrimici = no+1;

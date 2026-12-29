@@ -1,0 +1,48 @@
+// python3 -c 'print(2**32-512, 2**32, 2147484418 & 0x7fffffff)'
+kullan drivers::ahci::cekirdek::{ AhciDurum,ahci_yeni,ahci_adim,ahci_oku };
+kullan drivers::ortak::gc::{ GcIstek,GcYanit,gc_bos };
+kullan tests::drivers::ahci::sahte_ahci::{ SahteAhci,sahte_ahci_yeni,sahte_ahci_yanit };
+işlev dene181(genis: mantıksal,adres: tam64,adet: tam32,yaz: mantıksal) -> tam32 {
+    değişken a: SahteAhci=sahte_ahci_yeni();
+    eşleş ahci_yeni(65536,-1) { hata(e)=>{ ver -1; } tamam(d)=>{
+        değişken s: AhciDurum=d;
+        değişken y: GcYanit=gc_bos();
+        değişken i: tam32=0;
+        değişken aktar: mantıksal=yanlış;
+        iken i<20000 {
+            değişken q: GcIstek=ahci_adim(&değişken s,y);
+            eşleş q {
+                GcIstek::Bitti=>{
+                    eğer aktar { ver -2; }
+                    eşleş ahci_oku(&değişken s,0,adet) { hata(e)=>{ ver -3; } tamam(ok)=>{} }
+                    s.cerceve_hedefi=adres;
+                    eğer yaz { s.islem=2; }
+                    aktar=doğru; y=gc_bos();
+                }
+                GcIstek::Hata(e)=>{
+                    eğer aktar ve metin_esit(e,"ahci 32 bit dma") { ver 1; }
+                    ver -4;
+                }
+                GcIstek::BellekYaz(p,b)=>{
+                    eğer aktar { ver 0; }
+                    y=sahte_ahci_yanit(&değişken a,q);
+                }
+                _=>{
+                    y=sahte_ahci_yanit(&değişken a,q);
+                    eğer s.adim==1 ve değil genis { y.deger=y.deger&2147483647; }
+                }
+            }
+            i=i+1;
+        }
+        ver -5;
+    } }
+}
+işlev main() -> tam32 {
+    için yaz: [doğru,yanlış] {
+        eğer dene181(yanlış,4294966784,1,yaz)!=0 { ver 51; }
+        eğer dene181(doğru,4294967296,1,yaz)!=0 { ver 52; }
+        eğer dene181(yanlış,4294967296,1,yaz)!=1 { ver 53; }
+        eğer dene181(yanlış,4294966784,2,yaz)!=1 { ver 54; }
+    }
+    ver 0;
+}

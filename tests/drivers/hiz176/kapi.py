@@ -56,7 +56,7 @@ def ag(w, tcp, arm, vfs, vnet):
 
     # Gerçek pompa döngüsünün yalnız MMIO ve IP uçlarını değiştir.
     pompa = govde(vfs, 'av_ag_pompa')
-    i = pompa.index('değişken b: TcpBag=*t;')+len('değişken b: TcpBag=*t;')
+    i = pompa.index('değişken kalan: tam32=', pompa.index('değişken b: TcpBag=*t;'))
     j = pompa.index('*t=b;', i)
     halka = next(l for l in vfs.splitlines() if l.startswith('sabit AV_TCP_HALKA:'))
     soket = oku(DIZIN/'soket.kem.in')+halka+'\n'+govde(vfs, 'av_tcp_oku')+'''
@@ -65,7 +65,7 @@ işlev pompa(v: &değişken AvElfAg,b: &değişken TcpBag) -> tam64 {
     değişken k: tam64=0;
     değişken bit: tam64=0;
 '''+pompa[i:j].replace('&değişken b,', 'b,')+'ver bit;\n}\n'
-    assert 'rx:bayt_sifir(AV_TCP_HALKA),tx:bayt_sifir(AV_TCP_HALKA)' in vfs
+    assert 'malloc(32+(AV_TCP_HALKA olarak tam64))' in govde(vfs, 'av_halka_ayir')
     assert 'n=av_tcp_oku(&değişken b,buf,c,n);' in govde(vfs, 'av_elf_tcp')
     dene(w, 'soket', soket)
     print('ARM soket 16 KiB tek okuma, 8 kesit, iletim hatasında durma')

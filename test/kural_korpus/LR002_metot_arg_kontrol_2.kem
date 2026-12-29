@@ -1,0 +1,4 @@
+// RET LR002 4 21 699088467
+yapı S {}
+uygula S { işlev m<T>(&kendin, x: T) {} }
+işlev f(s: S) { s.m(tekkez_olustur(1)); }

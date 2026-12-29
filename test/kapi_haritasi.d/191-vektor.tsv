@@ -1,0 +1,4 @@
+tests/vektor191/*	calistir_surucu_konak calistir_simd_llvm_test
++tests/drivers/mk/191-vektor.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex191*	calistir_belge_baglari
+otomasyon/chatgpt/codex191*	calistir_belge_baglari

@@ -1,0 +1,26 @@
+// Dört blokluk yığın modeli. İade edilen blok kirli kalır, son iade edilen önce verilir.
+küresel değişken kem_bump: tam64=0;
+küresel değişken kem_son: tam64=0;
+küresel değişken kem_bos: tam64=0;
+küresel değişken yigin_alan: tam64=0;
+küresel değişken yigin_iade: tam32=0;
+çıplak işlev yigin181(n: tam64) -> *tam8 {
+    değişken b: tam64=kem_bos;
+    eğer b!=0 { kem_bos=kg_oku64(b+8); ver (b+16) olarak *tam8; }
+    değişken boy: tam64=((n+31)/16)*16;
+    eğer boy>kem_son-kem_bump { ver 0 olarak *tam8; }
+    b=kem_bump; kem_bump=b+boy; kg_yaz64(b,boy);
+    ver (b+16) olarak *tam8;
+}
+çıplak işlev iade181(p: *tam8) {
+    değişken a: tam64=p olarak tam64;
+    eğer a==0 { ver; }
+    yigin_iade=yigin_iade+1;
+    // soket sınamasının 1 ve 2 adresleri yalnız sayılır.
+    eğer a>16 { kg_yaz64(a-8,kem_bos); kem_bos=a-16; }
+}
+çıplak işlev sil181(p: *tam8,v: tam32,n: tam64) {
+    değişken a: tam64=p olarak tam64;
+    değişken i: tam64=0;
+    iken i<n { kg_yaz64(a+i,v olarak tam64); i=i+8; }
+}

@@ -1,0 +1,2 @@
+// RET L002 2 79 1230578775
+işlev f() { değişken h = dosya_ac("a","okuma"); dosya_kapat(h); dosya_kapat(h); }

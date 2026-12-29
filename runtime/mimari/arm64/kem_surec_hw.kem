@@ -614,7 +614,8 @@ işlev ael_havuz() {
     ver doğru;
 }
 
-kullan drivers::elf::elf64::{ Elf64, elf64_coz, elf64_surec };
+kullan drivers::elf::elf64::{ Elf64, ElfSegment, elf64_plan, elf64_surec };
+kullan drivers::ortak::bayt::{ oku_le16, oku_le64 } olarak ael_bayt;
 
 // Sekiz kullanıcı yuvası. Her yuva kendi ASID'sini, olay çerçevesini ve FD'lerini
 // tutar. Kayıt ancak bütün sayfalar hazırlandıktan sonra yayımlanır.
@@ -660,28 +661,93 @@ isb"# bozulan("~{memory}") } }
     ael_son_pid=kg_oku64(r+64);
     kg_yaz64(ael_isler+(kg_oku64(d+120)-32)*8,r);
 }
-işlev ael_yukle(r: tam64,e: Elf64,b: Dizi<dtam8>,argv: Dizi<metin>,ortam: Dizi<metin>) -> mantıksal {
+// [D-1612] Dosya bütün olarak okunmaz: her 64 KiB kendi geçici bölgesinde diskten sürecin sayfalarına geçer. 1,4 MB'lık
+// masaüstü bütün okunurken çekirdek yığınından 7 MB alıyordu.
+sabit AEL_PARCA: tam64=65536;
+yapı AelParca { yol: KabukYol; dosya: DizinGirdisi; s: ElfSegment; r: tam64; bas: tam64; hata_yeri: tam64; }
+işlev ael_parca(d: &değişken KabukDisk,p: &değişken AelParca) -> tam64 {
+    değişken s: ElfSegment=p.s;
+    değişken i: tam64=p.bas;
+    değişken son: tam64=i+AEL_PARCA;
+    eğer son>s.bellek_boyu { son=s.bellek_boyu; }
+    değişken n: tam64=s.dosya_boyu-i;
+    eğer n>AEL_PARCA { n=AEL_PARCA; }
+    değişken b: Dizi<dtam8> = [];
+    eğer n>0 {
+        değişken e: metin="dosya kisa okuma";
+        eşleş kd_fat(d,p.yol) { hata(h)=>{e=h;} tamam(fat)=>{
+            değişken f: FatSektor=fat;
+            eşleş kv_aralik_izinle(d,p.yol,&değişken f,p.dosya,s.dosya_ofseti+i,n olarak tam32,1) { hata(h)=>{e=h;} tamam(v)=>{b=v;} }
+        } }
+        eğer (dizi_boyut(b) olarak tam64)!=n {
+            eğer metin_uzunluk(e)<256 { afd_kopyala(p.hata_yeri,e); }
+            ver 0;
+        }
+    }
+    iken i<son {
+        değişken pa: tam64=ael_sayfa(p.r,s.sanal_adres+i,s.bayraklar);
+        eğer pa==0 { ver 0; }
+        değişken j: tam64=0;
+        iken j<4096 ve i+j<s.dosya_boyu {
+            kg_yigin_bayt(pa+j,dizi_al(b,(i-p.bas+j) olarak tam32)); j=j+1;
+        }
+        eğer s.bayraklar==5 {
+            // CTR_EL0.DminLine birimi dört bayt.
+            değişken ctr: tam64=0;
+            güvensiz { satıriçi_asm { mimari: arm64 şablon: "mrs $0, ctr_el0" çıktı("=r",&ctr) } }
+            değişken satir: tam64=4<<((ctr>>16)&15);
+            değişken adres: tam64=pa;
+            iken adres<pa+4096 {
+                güvensiz { satıriçi_asm { mimari: arm64 şablon: "dc cvau, $0" girdi("r",adres) bozulan("~{memory}") } }
+                adres=adres+satir;
+            }
+        }
+        i=i+4096;
+    }
+    ver 1;
+}
+işlev ael_parca_gecici(d: &değişken KabukDisk,p: &değişken AelParca) -> mantıksal {
+    güvensiz {
+        değişken alan: *tam8=kdl_bolge_olustur();
+        eğer (alan olarak tam64)==0 { ver yanlış; }
+        değişken eski: tam64=kem_global_bolge;
+        kem_global_bolge=alan olarak tam64;
+        değişken v: tam64=0;
+        satıriçi_asm { mimari: arm64 şablon: r#"mov x0, $1
+mov x1, $2
+mov x2, $3
+bl ael_parca
+mov $0, x0"# çıktı("=&r",&v) girdi("r",alan) girdi("r",d olarak *KabukDisk) girdi("r",p olarak *AelParca)
+bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}") bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}") bozulan("~{x17}") bozulan("~{x18}") bozulan("~{x30}") bozulan("~{v0}") bozulan("~{v1}") bozulan("~{v2}") bozulan("~{v3}") bozulan("~{v4}") bozulan("~{v5}") bozulan("~{v6}") bozulan("~{v7}") bozulan("~{v16}") bozulan("~{v17}") bozulan("~{v18}") bozulan("~{v19}") bozulan("~{v20}") bozulan("~{v21}") bozulan("~{v22}") bozulan("~{v23}") bozulan("~{v24}") bozulan("~{v25}") bozulan("~{v26}") bozulan("~{v27}") bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan("~{cc}") bozulan("~{memory}") }
+        kem_global_bolge=eski;
+        kdl_bolge_serbest(alan);
+        ver v==1;
+    }
+}
+// Program tablosu en çok 256 girdidir. Alan denetimlerini elf64_plan yapar.
+işlev ael_plan(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,g: DizinGirdisi) -> sonuç<Elf64,metin> {
+    eğer g.dizin_mi { ver hata("dosya degil"); }
+    eğer g.boyut>4194304 { ver hata("dosya siniri"); }
+    değişken n: tam32=64;
+    eğer g.boyut<64 { n=g.boyut olarak tam32; }
+    eşleş kv_aralik_izinle(d,y,f,g,0,n,1) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eğer dizi_boyut(b)<64 { ver hata("kisa elf"); }
+        değişken bas: tam64=ael_bayt::oku_le64(b,32);
+        değişken adet: tam32=ael_bayt::oku_le16(b,56);
+        değişken tablo: Dizi<dtam8> = [];
+        eğer bas>=0 ve bas<=g.boyut ve adet>0 ve adet<=256 ve (adet olarak tam64)<=(g.boyut-bas)/56 {
+            eşleş kv_aralik_izinle(d,y,f,g,bas,adet*56,1) { hata(e)=>{ver hata(e);} tamam(t)=>{tablo=t;} }
+        }
+        ver elf64_plan(b,tablo,0,g.boyut);
+    } }
+}
+işlev ael_yukle(d: &değişken KabukDisk,p: &değişken AelParca,e: Elf64,argv: Dizi<metin>,ortam: Dizi<metin>) -> mantıksal {
+    değişken r: tam64=p.r;
     için s: e.yuklemeler {
-        değişken i: tam64=0;
-        iken i<s.bellek_boyu {
-            değişken pa: tam64=ael_sayfa(r,s.sanal_adres+i,s.bayraklar);
-            eğer pa==0 { ver yanlış; }
-            değişken j: tam64=0;
-            iken j<4096 ve i+j<s.dosya_boyu {
-                kg_yigin_bayt(pa+j,dizi_al(b,(s.dosya_ofseti+i+j) olarak tam32)); j=j+1;
-            }
-            eğer s.bayraklar==5 {
-                // CTR_EL0.DminLine birimi dört bayt.
-                değişken ctr: tam64=0;
-                güvensiz { satıriçi_asm { mimari: arm64 şablon: "mrs $0, ctr_el0" çıktı("=r",&ctr) } }
-                değişken satir: tam64=4<<((ctr>>16)&15);
-                değişken adres: tam64=pa;
-                iken adres<pa+4096 {
-                    güvensiz { satıriçi_asm { mimari: arm64 şablon: "dc cvau, $0" girdi("r",adres) bozulan("~{memory}") } }
-                    adres=adres+satir;
-                }
-            }
-            i=i+4096;
+        p.s=s; p.bas=0;
+        iken p.bas<s.bellek_boyu {
+            eğer değil ael_parca_gecici(d,p) { ver yanlış; }
+            p.bas=p.bas+AEL_PARCA;
         }
     }
     değişken va: tam64=KG_ELF_YIGIN;
@@ -707,12 +773,20 @@ işlev ael_ortam(r: tam64) -> Dizi<metin> {
     ver xs;
 }
 işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi<metin>,pid: tam64) -> sonuç<tam64,metin> {
-    eşleş kv_tum_izinle(d,y,4194304,1) { hata(e)=>{ver hata(e);} tamam(b)=>{
-        eşleş elf64_coz(b) { hata(h)=>{ver hata(h);} tamam(e)=>{
+    eşleş kd_fat(d,y) { hata(h)=>{ver hata(h);} tamam(fat)=>{
+        değişken f: FatSektor=fat;
+        eşleş kv_bilgi(d,y,&değişken f) { hata(h)=>{ver hata(h);} tamam(g)=>{
+        eşleş ael_plan(d,y,&değişken f,g) { hata(h)=>{ver hata(h);} tamam(e)=>{
             eğer değil elf64_surec(e,183,KG_ELF_ALT,KG_ELF_HEAP) veya (e.giris&3)!=0 { ver hata("ELF surec penceresi veya izinleri"); }
             değişken r: tam64=ael_yeni(pid);
             eğer r==0 { ver hata("surec icin RAM yetmedi"); }
-            eğer değil ael_yukle(r,e,b,argv,ortam) { ael_iade(r); ver hata("ELF sayfa veya argv siniri"); }
+            değişken h: Dizi<dtam8> = dizi_olustur(256);
+            değişken parca: AelParca=AelParca {yol:y,dosya:g,s:dizi_al(e.yuklemeler,0),r:r,bas:0,hata_yeri:0};
+            güvensiz { değişken hp: *tam64=(&h) olarak *tam64; parca.hata_yeri=kg_oku64(*hp); }
+            afd_kopyala(parca.hata_yeri,"ELF sayfa veya argv siniri");
+            eğer değil ael_yukle(d,&değişken parca,e,argv,ortam) {
+                ael_iade(r); ver hata(afd_metin(parca.hata_yeri));
+            }
             eğer metin_uzunluk(d.cwd)>=4096 veya metin_uzunluk(dizi_al(argv,0))>=72 {
                 ael_iade(r); ver hata("program adi veya yol uzun");
             }
@@ -723,6 +797,7 @@ işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi
             kg_yaz64(kg_oku64(r+144)+256,d.gid olarak tam64);
             ael_yayin(r,e.giris);
             ver tamam(r);
+        } }
         } }
     } }
 }

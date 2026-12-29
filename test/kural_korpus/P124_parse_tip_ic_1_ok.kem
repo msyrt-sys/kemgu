@@ -1,0 +1,3 @@
+// OK 684196139
+modül m { genel yapı A {} }
+işlev f(x: m::A) {}

@@ -97,14 +97,18 @@ def terminal(c, *, surukle=surukle, mimari='x86'):
     kaydirma_olc(mimari, c.vurus, lambda s: hucre(c, *gorunum139.hucre(2, satir=6), s))
     c.vurus('pgdn')
     hucre(c, *gorunum139.hucre(2, satir=6), 'gecmis 1002')
+    # Masaüstünün kendi yığını ilk çalıştırmada bir sayfa büyüyebilir. Sonraki turlar tam eşit olmalı: sızıntı her turda eksiltir.
     bos = c.bos_cerceve()
-    c.input('calistir /ev/yuk.elf')
-    hucre(c, *gorunum139.hucre(2, satir=6), 'Gorev yuku hazir')
-    assert c.bos_cerceve() < bos
-    c.vurus('c', 'ctrl')
-    hucre(c, *gorunum139.hucre(2, satir=6), '^C')
-    hucre(c, *gorunum139.hucre(2, satir=7), '> ')
-    assert c.bos_cerceve() == bos
+    for tur in range(4):
+        c.input('calistir /ev/yuk.elf')
+        hucre(c, *gorunum139.hucre(2, satir=6), 'Gorev yuku hazir')
+        assert c.bos_cerceve() < bos
+        c.vurus('c', 'ctrl')
+        hucre(c, *gorunum139.hucre(2, satir=6), '^C')
+        hucre(c, *gorunum139.hucre(2, satir=7), '> ')
+        son = c.bos_cerceve()
+        assert son == bos or (tur == 0 and son == bos-1), (tur, bos, son)
+        bos = son
     c.vurus('f4', 'alt')
     hucre(c, 8, 8, 'Terminal 1', arka=ODAK)
     print('Geçmiş, pano, Ctrl+C ve çerçeveler OK', flush=True)
