@@ -20,17 +20,35 @@ from masa100 import (hucre, ODAK, pencere, terminal, ekran_denetle, menu, dosyal
                      resim, dogrula, KAYNAK, TR, PNG, BOZUK, jpeg)
 from masa103 import Masa, pencere as isindir
 from smp_kahin import bellek, sayac
-from struct import unpack
+from struct import unpack, unpack_from
 from bekle import bekle
 from masa_eslik import kilit_kontrol
 from surec_elf import derle
 from surec_imaj import kurulu_esp, dosyali_fat
 
 
+def klavye_bos(veri):
+    # avt_kuyruk için avail+2, used+2 ve avk_topla için gelen/giden.
+    # Tek QMP okuması. 64 tanıtıcının hepsi geri sunulmuş olmalı.
+    hazir, = unpack_from('<H', veri, 2)
+    gelen, = unpack_from('<H', veri, 258)
+    yaz, oku, kayip = unpack_from('<QQQ', veri, 2048)
+    assert kayip == 0, ('klavye kaybı', kayip)
+    return (hazir - gelen) % 65536 == 64 and yaz == oku
+
+
 class Tablet(Masa):
     def vurus(self, ad, *ek):
-        # Virtio klavye halkası, ilk çizim ve dosya G/Ç sırasında taşmasın.
-        sleep(.02)
+        # Bir önceki vuruş tüketilmeden yeni bas/bırak dizisi gönderme.
+        # ESC kuyruğu kapatabilir, bu yüzden yeni girdiden önce bak.
+        def bos_mu():
+            sahip = sayac(self.q, self.w, self.sim['avk_sahip'])
+            if not sahip:
+                return False
+            dma = (sahip + 4095) & -4096
+            return klavye_bos(bellek(self.q, self.w, dma + 1024, 2072))
+
+        bekle('Virtio klavye tüketimi', bos_mu, aralik=.001, surec=self.p)
         super().vurus(ad, *ek)
 
     def hazir(self):

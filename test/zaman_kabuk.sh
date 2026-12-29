@@ -11,10 +11,17 @@ hedef=$1; shift
 case " ${KEMGU_WSL_TCG_KAPILARI:-} " in
     *" $hedef "*) export KEMGU_HIZLANDIRICI=tcg ;;
 esac
-if [[ -n ${KEMGU_BELLEK_HAVUZU:-} && "$hedef" == calistir_* \
-      && "$hedef" != "${KEMGU_BELLEK_AYRILAN_HEDEF:-}" ]]; then
+if [[ -n ${KEMGU_BELLEK_HAVUZU:-} ]]; then
     araclar="${0%/*}/../tools/kosucu"
-    if grep -q "^$hedef"$'\t' "$araclar/bellek.tsv"; then
+    if [[ -f "$KEMGU_BELLEK_HAVUZU/agirlik182" ]]; then
+        # Üst tarifin payını alt make yeniden istemez. Seri şemsiyede ise
+        # pay sahibi doğrudan birbirinden bağımsız çocuklardır.
+        if [[ -z ${KEMGU_BELLEK_AYRILAN_HEDEF:-} && $hedef != calistir_x86_surucu_seri \
+              && $2 != '#'* && $hedef != _kemgu_tarama_* ]]; then
+            exec python3 "$araclar/kabul.py" "$KEMGU_BELLEK_HAVUZU" "$hedef" "$0" "$hedef" "$@"
+        fi
+    elif [[ $hedef == calistir_* && $hedef != "${KEMGU_BELLEK_AYRILAN_HEDEF:-}" ]] \
+            && grep -q "^$hedef"$'\t' "$araclar/bellek.tsv"; then
         exec python3 "$araclar/kabul.py" "$KEMGU_BELLEK_HAVUZU" "$hedef" "$0" "$hedef" "$@"
     fi
 fi

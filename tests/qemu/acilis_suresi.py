@@ -36,7 +36,7 @@ def olc(w):
             if ilk is None and b'KEMGU EFI DEVIR' in ham: ilk=simdi
             return ham,simdi
         ham,simdi=bekle('EFI devir ve KABUK_HAZIR',ornek,lambda o:b'KABUK_HAZIR\n' in o[0],
-                         sure=20,aralik=.002,surec=p,ilerleme=lambda v: len(v[0]))
+                         sure=20,aralik=.002,surec=p,bildirim=s,ilerleme=lambda v: len(v[0]))
         assert ilk is not None and ham.count(b'KABUK_HAZIR\n') == 1
         host=(simdi-ilk)/1e6
         damgalar=[(ad.decode(),int(t)) for ad,t in re.findall(rb'^ACILIS_TSC (\w+) (\d+)$',ham,re.M)]

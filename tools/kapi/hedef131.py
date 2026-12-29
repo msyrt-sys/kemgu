@@ -160,7 +160,12 @@ def konuklar(dizin):
         kod = oku(yol)
         if not re.search(r"^\s*işlev\s+kullanici_main\s*\(", kod, re.M):
             continue
-        if yol.name == "surec108.kem":
+        if yol == Path("tests/hizos173/is.kem"):
+            # tools/hizos/hazirla.program aynı kitaplığı mt_ayir ve mt_iade için ekler.
+            kod = oku("runtime/kullanici/ortak/kem_metin_arac.kem") + "\n" + kod
+            yol = dizin / yol.name
+            yol.write_text(kod, encoding="utf-8", newline="")
+        elif yol.name == "surec108.kem":
             # surec108.zincir_elf, ortak yordamları main'den önce birleştirir.
             taban = yol.with_name("kaynak_omru.kem")
             kod = oku(taban).split("işlev kullanici_main(")[0] + kod
