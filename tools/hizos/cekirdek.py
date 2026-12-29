@@ -74,6 +74,7 @@ def surec(c, seri, say, kaydet):
         kaydet(f'sec_{n}', say.fark(once)['k/hiz173_sec'], secim=4096, yuva=n)
     for ad, adet in [('baslat', 1), ('pid', 256), ('boru', 64), ('heap', 1024), ('tur', 16), ('sayfa', 1)]:
         bos = c.bos_cerceve()
+        sayfa = c.sayi('hiz173_sayfa')
         bas = say.yol_iz.stat().st_size
         once = say.oku()
         cikti = seri_komut(seri, 'baslat is'+('' if ad == 'baslat' else ' '+ad))
@@ -90,6 +91,7 @@ def surec(c, seri, say, kaydet):
             assert b' cikis=0]' in cikti, cikti
             if ad == 'baslat':
                 komut = giris-tek(iz, 'kxs_hazirla')
+                ek['sayfa'] = c.sayi('hiz173_sayfa')-sayfa
                 ek['sifirla'] = fark['k/memset']
             elif ad == 'pid':
                 assert len(sis) == adet+2
@@ -127,6 +129,16 @@ def surec(c, seri, say, kaydet):
             kaydet('grup_8', n, surec=8)
         toplam += n
     kaydet('grup_32', toplam, surec=32, grup=4)
+
+    onceki = []
+    for komut in ('baslat iz kirlet', 'baslat iz'):
+        a, p = c.sayi('hiz173_fizik'), c.sayi('hiz173_kim')
+        cikti = seri_komut(seri, komut)
+        onceki.append((c.sayi('hiz173_fizik')-a, c.sayi('hiz173_kim')-p))
+        assert b' cikis=0]' in cikti and c.bos_cerceve() == bos, (onceki, cikti)
+    (a, p), (b, q) = onceki
+    assert a == b != 0 and q > p > 0, onceki
+    print('Yalıtım, fiziksel taban ve PID', onceki)
 
 
 class YankiEs(TcpEs):

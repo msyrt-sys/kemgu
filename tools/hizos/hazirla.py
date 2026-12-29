@@ -36,4 +36,7 @@ def program(w):
     kutuphane = Path('runtime/kullanici/ortak/kem_metin_arac.kem')
     kaynak.write_bytes(kutuphane.read_bytes()+b'\n'+(DENEY/'is.kem').read_bytes())
     derle(DERLEYICI, kaynak, w/'is.elf')
-    return {'is.elf': (w/'is.elf').read_bytes()}
+    iz = w/'iz.kem'
+    iz.write_bytes(Path('tests/drivers/hiz179/yalitim.kem.in').read_bytes())
+    derle(DERLEYICI, iz, w/'iz.elf')
+    return {ad: (w/ad).read_bytes() for ad in ('is.elf', 'iz.elf')}

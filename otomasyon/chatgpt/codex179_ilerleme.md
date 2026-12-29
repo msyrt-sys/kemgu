@@ -7,3 +7,9 @@ Taban c33f5e2a8, yerel codex/dalga179 dalı. Paralel koşum eki gereği yalnız 
 - Taban calistir_hizos173 geçti (35 ölçüm, 8 olumsuz kontrol). calistir_hiz179 geçti (47 sn). Fare, sürükleme, tuş ve kaydırmada sırasıyla 28, 32736, 512 ve 17472 piksel. Dört RGB özeti aynı.
 - 2048 olayda her piksel tam çizime eşit. Geçici kopyada karışık karenin karşılaştırmasını kaldırınca çıkış 12. Eski sunum piksel sınırını, taşımasız deneme gövde sınırını aştı.
 - test_secili TABAN=c33f5e2a8 içinde calistir_arm_masa103, calistir_chatgpt_kopru ve calistir_kapi_kayit geçti. calistir_uretilenler eski KAPI_YUZEY_HARITASI.md yüzünden durdu. Üretilenler kapanışta tek seferde yenilenecek.
+
+## 2. Süreç
+
+- calistir_hiz179 geçti (54 sn). Sayfa sayısı 3594 → 2317, 32 süreçte 89.552.399 → 68.607.199 komut. PID 39 ve 40 aynı 17874944 fiziksel tabanını kullandı. Geçici çekirdekte son öbek sayfasının temizliğini kaldırınca ikinci PID 32 ile çıktı. Görev çubuğunu ekran karşılaştırmasıyla tutarlı biçimde ayrıca sayıyoruz.
+- calistir_bm_x86_surec_abi ve hiz174_sifir_qemu geçti. calistir_hiz174 tabandaki FAT sayaç kancasının eski imzasında durdu. Kapsamdaki test düzeltmesi ayrı kayıtta.
+- Seçici dar kapılar döndürdü. Paralel koşum eki gereği ortak denetimler tek sefer kapanışta.

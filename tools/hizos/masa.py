@@ -63,6 +63,7 @@ def kos(w, kaydet):
         def kare(ad, olay):
             bos_masa_bellek(c, sim)
             ilk = goruntu()
+            cubuk = c.sayi('hiz173_cubuk')
             piksel = c.sayi('ksv_sunulan_piksel')
             bas = say.yol_iz.stat().st_size
             once = say.oku()
@@ -73,7 +74,11 @@ def kos(w, kaydet):
             fark = say.fark(once)
             iz = say.olay(bas)
             alan = c.sayi('ksv_sunulan_piksel')-piksel
-            ek = {}
+            # Görüntü farkı gibi pay da ilk 776 satırdan gelir. Bağımsız
+            # saat güncellemelerini ayrıca raporla, bütçeden gizleme.
+            saat = c.sayi('hiz173_cubuk')-cubuk
+            alan -= saat
+            ek = dict(cubuk=saat)
             if ad == 'tus':
                 irq = next(n for k, n in iz if k == 'kdl_ps2_irq')
                 gop = next(n for k, n in iz if k == 'ksv_gop_dikdortgen' and n > irq)

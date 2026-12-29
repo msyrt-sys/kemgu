@@ -466,20 +466,35 @@ işlev kxs_yigin(taban: tam64,duzen: KxsYer,argv: Dizi<metin>,ortam: Dizi<metin>
 işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<metin>, ebeveyn: tam64) -> sonuç<tam64,metin> {
     eğer ayirici == 0 { ver hata("surec icin UEFI belleği gerekli"); }
     değişken yer: KxsYer = kxs_yer(e.giris);
-    değişken adet: tam32 = kxs_cerceve_sayisi(yer);
+    değişken toplam: tam32 = kxs_cerceve_sayisi(yer);
     eğer değil kxs_segmentler(e,yer) { ver hata("ELF surec penceresi veya izinleri"); }
     güvensiz {
         eğer kxs_pid_son == 9223372036854775807 { ver hata("pid siniri"); }
         değişken yuva: tam64 = kxs_yuva_ayir();
         eğer yuva < 0 { ver hata("surec tablosu dolu"); }
-        değişken taban: tam64 = uefi_surec_ayir(adet);
+        değişken taban: tam64 = uefi_surec_ayir(toplam);
         eğer taban == 0 { kxs_yuva_serbest(yuva); ver hata("surec icin RAM yetmedi"); }
-        eğer taban > 1073741824-(adet olarak tam64)*4096 {
-            uefi_surec_iade(taban,adet); kxs_yuva_serbest(yuva); ver hata("surec fiziksel adres siniri");
+        eğer taban > 1073741824-(toplam olarak tam64)*4096 {
+            uefi_surec_iade(taban,toplam); kxs_yuva_serbest(yuva); ver hata("surec fiziksel adres siniri");
+        }
+        // ELF planı sayfa hizasını, sınırları ve ayrıklığı doğruladı.
+        // Yalnız kxs_segment_esle'nin açacağı sayfaları ve tabloları temizle.
+        // Seyrek dosyada okuma atlanabilir, dosya boyuna güvenip sıfırı atlama.
+        değişken adet: tam32=yer.tablo;
+        için s: e.yuklemeler {
+            eğer s.bellek_boyu>0 {
+                değişken ilk: tam32=yer.tablo+((s.sanal_adres-yer.alt)/4096) olarak tam32;
+                değişken n: tam32=((s.bellek_boyu+4095)/4096) olarak tam32;
+                eğer ilk==adet { adet=adet+n; }
+                değilse { kxs_bellek_sifirla(taban+(ilk olarak tam64)*4096,n); }
+            }
         }
         kxs_bellek_sifirla(taban,adet);
+        değişken temel: tam64=taban+(yer.tablo olarak tam64)*4096;
+        kxs_bellek_sifirla(temel+yer.heap-yer.alt,((yer.heap_son-yer.heap)/4096) olarak tam32);
+        kxs_bellek_sifirla(temel+yer.yigin-yer.alt,((yer.ust-yer.yigin)/4096) olarak tam32);
         eğer değil kxs_yigin(taban,yer,argv,ortam) {
-            uefi_surec_iade(taban,adet); kxs_yuva_serbest(yuva);
+            uefi_surec_iade(taban,toplam); kxs_yuva_serbest(yuva);
             ver hata("argv surec yigini siniri");
         }
         değişken ana: tam64 = kxm_cr3_oku();

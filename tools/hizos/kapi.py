@@ -19,9 +19,11 @@ def denetle(s):
     }
     for ad, kat in dict(fare=2, surukle=6, tus=4, kaydir=20).items():
         k = s[ad]
+        assert 0 <= k['cubuk'] <= 1280*24
         assert k['rgb'] == beklenen[ad], (ad, k['rgb'])
         tavan(ad+'.piksel', k['piksel'], kat*k['degisen'])
     tavan('kaydir.govde', s['kaydir']['govde'], 1_500_000)
+    tavan('baslat.sayfa', s['baslat']['sayfa'], 2317)
     asamalar = ('ovmf_efi', 'cekirdek', 'tarama', 'masaustu')
     a = s['acilis']
     assert sum(s[k]['komut'] for k in asamalar) == a['komut']

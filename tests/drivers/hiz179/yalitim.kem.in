@@ -1,0 +1,17 @@
+// İkinci PID aynı fiziksel BSS, öbek ve yığın sayfalarını temiz görmeli.
+küresel değişken nobet179: tam64=0;
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    güvensiz {
+        eğer argc==2 {
+            nobet179=179;
+            kag_koy(0x54dff000,0,179);
+            kag_koy(0x54f00000,0,179);
+            eğer nobet179!=179 veya sis_alan(0x54dff000,0)!=179 veya sis_alan(0x54f00000,0)!=179 { ver 30; }
+            ver 0;
+        }
+        eğer nobet179!=0 { ver 31; }
+        eğer sis_alan(0x54dff000,0)!=0 { ver 32; }
+        eğer sis_alan(0x54f00000,0)!=0 { ver 33; }
+    }
+    ver 0;
+}
