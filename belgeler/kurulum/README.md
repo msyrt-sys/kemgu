@@ -62,6 +62,30 @@ sırayla uygula. `ilk.kem` adında bir dosyan varsa önce yedekle.
 sonra `21` yazmalı. Ardından [dil kitabına](../kitap/01-baslangic.md)
 geçebilir veya Linux'ta [işletim sistemini açabilirsin](qemu.md).
 
+## Linux'ta derleme kipini seç
+
+İlk programı değiştirdikten sonra depo kökünde
+`python3 -B tools/derleme/derle188.py ilk.kem --kip gelistir -o build/ilk`
+çalıştır. Sonra `./build/ilk` ile sonucu dene. Geliştirme kipi Clang'a
+`-O0` verir. Tip denetimi, sıfıra bölme, kaydırma, dizi ve vektör
+sınır denetimleri korunur. Kurulu Linux paketinde aynı kip için
+`kemgu --gelistir derle ilk.kem -o ilk` veya
+`kemgu --gelistir calistir ilk.kem` kullan.
+
+Çalışma hızını ölçerken veya dağıtım için paketlerken olağan
+`-O2` yolunu kullan. Depo aracında bu kip `--kip tek` ve varsayılandır.
+Büyük dosyalarda `--kip parca -j4` dört bağımsız nesne üretir.
+`--kip thin -j4` bağlarken parçalar arasında satır içi almayı da dener.
+Bu iki deneysel kip aynı sürümden clang, llvm-split ve ThinLTO için
+ld.lld gerektirir. En fazla sekiz işçi seçebilirsin. Küçük dosyalarda
+bölme maliyeti kazancı aşabilir. Kök yapımın ayarları değişmez.
+
+Araç nesneleri `build/ir188` altında saklar. `--temiz` o çağrıda
+önbelleği okumaz ve yazmaz. Kapılarda da aynı davranış için
+`KEMGU_IR_ONBELLEK=0` kullan. Her çağrıda kaynak yeniden denetlenir,
+IR üretilir ve program yeniden bağlanır. ThinLTO'da tüm nesneler
+hazır olsa bile bağlama zaman alabilir.
+
 ## VS Code ve dil sunucusu
 
 1. [Uzantı klasörünü](../../tools/editor/vscode-kemgu) Linux'ta

@@ -3,6 +3,9 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stderr
 from io import StringIO
 from pathlib import Path
+import resource
+import shutil
+import signal
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -93,6 +96,38 @@ class Kapi(unittest.TestCase):
         self.assertEqual(a[0] + b[0], 4)
         self.assertEqual(a[1], b[1])
 
+    def test_gelistir(self):
+        # Paket sarmalayıcısını özel bir kurulum ağacında da çalıştır.
+        for ad, dosya in [("bin", "kemgu"), ("runtime", "kdl_runtime.o")]:
+            (self.d / ad).mkdir()
+            (self.d / ad / dosya).symlink_to(Path("build", dosya).resolve())
+        arac = self.d / "kemgu"
+        shutil.copy2("tools/surum/kemgu", arac)
+        x = self.d / "deneme"
+        subprocess.run([arac, "--gelistir", "derle", self.src, "-o", x], check=True)
+        self.assertEqual(subprocess.check_output([x]), f"{sum(range(32))}\n".encode())
+        self.assertEqual(subprocess.check_output([arac, "--gelistir", "calistir", self.src]),
+                         f"{sum(range(32))}\n".encode())
+        dizi = self.d / "dizi.kem"
+        dizi.write_text("işlev main() -> tam32 { değişken d: Dizi<tam32> = [1,2]; ver dizi_al(d,5); }",
+                        encoding="utf-8", newline="")
+        for kaynak, tani in [
+            ("test/bolme/sifir_bolen.kem", "sifira bolme"),
+            ("test/kaydirma/sag_degisken.kem", "kaydirma miktari gecersiz"),
+            ("test/vektor/degisken_disi.kem", "vektor lane indeksi gecersiz"),
+            ("test/vektor/yukle_bos.kem", "vektor dizi siniri asildi"),
+            (dizi, "PANIK"),
+        ]:
+            with self.subTest(kaynak=kaynak):
+                for komut in ([arac, "--gelistir", "derle"],
+                              [sys.executable, "-B", "tools/derleme/derle188.py",
+                               "--temiz", "--kip", "gelistir"]):
+                    x.unlink(missing_ok=True)
+                    subprocess.run([*komut, kaynak, "-o", x], stdout=subprocess.PIPE, check=True)
+                    r = subprocess.run([x], capture_output=True, timeout=5)
+                    self.assertEqual(r.returncode, -signal.SIGABRT)
+                    self.assertIn(tani.encode(), r.stderr)
+
     def test_gecersiz(self):
         self.ir.write_bytes(b"define i32 @bozuk() {")
         with self.assertRaisesRegex(RuntimeError, "error:"):
@@ -101,6 +136,7 @@ class Kapi(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     # Kapı, dışarıdaki eski kayıtları okumadan kendi özel deposunu sınar.
     with patch.dict("os.environ", KEMGU_IR_ONBELLEK="1", KEMGU_CEKIRDEK_ONBELLEK="1",
                     KEMGU_ELF_ONBELLEK="1"):

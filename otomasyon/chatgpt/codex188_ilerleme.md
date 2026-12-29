@@ -19,3 +19,8 @@ Paralel koşum eki uyarınca tam, geniş ve dayanıklılık takımları entegras
 - calistir_derleme188 sekiz sınama 2,50 sn, calistir_kapi_kayit 993 kapı, 94 gerekçeli istisna. Özel depoda eşzamanlı iki istemci toplam dört parça derledi. Boş, kesik ve başka anahtardan taşınmış üç nesne ayrı ayrı reddedildi. Dört parçadan biri değişince yalnız bir clang çağrısı.
 - Geçici kopyalarda sağlama denetimini kaldırmak bağlamayı düşürdü. Bayrakları anahtardan çıkarmak aynı anahtarı verdi, adet sınırını kaldırmak 2 yerine 4 kayıt bıraktı, temiz koşumu kaldırmak 4 yerine 0 parça derledi. Dördü de kırmızı. Seçici yine tam takım istedi.
 - calistir_codegen_bootstrap 374835 satır, 754 dosya, 624 hatalı örnek. calistir_derleme_olcum 67,21 sn ve calistir_hiz172 22 iş yeşil. Üçünde de atlama yok.
+
+## 4. Geliştirme
+
+- Depo aracı ve Linux paketi -O0 ile çalışıyor. Yüz satırda üç temiz çağrı dış saatle 0,13 / 0,15 / 0,11 sn, sonuç 496. Her iki yolda beş hatalı programın her biri SIGABRT ve beklenen panik tanısıyla durdu. calistir_derleme188 dokuz sınama 22,62 sn, atlama yok.
+- calistir_surum143 (143 ve 153 mk dosyaları) 182,15 sn, iki dil arşivi ve iki OS arşivi eş, yalıtılmış kurulum ve iki konuk geçti. Seçici tam takım istedi. Kurulum kılavuzuna seçim ve temiz koşum eklendi.
