@@ -165,8 +165,10 @@ def kos(w, derleyici, kaynak, ornek):
         uygulama_hucre(c, *gorunum139.hucre(2, en//16, 12), 'Bellek %  10 dk')
         screendump(q.f, ornek, q.response)
         c.vurus('esc')
-        bekle('Masaüstü kapandı', c.output, lambda s: b'cikis=0]\n' in s, surec=p)
-        c.expected = c.output()
+        # Çıkış bildirimi ile yeni kabuk istemi ayrı seri okumalara düşebilir.
+        son = f'[MASAUSTU.ELF pid={masa_pid} cikis=0]\nKABUK_HAZIR\n'.encode()
+        c.expected = bekle('Masaüstü kapandı ve kabuk hazır', c.output,
+                           lambda s: s.endswith(son), surec=p)
         c.shutdown()
     print(f'DALGA43 GÖREV OK süreç CPU payı, bloklar, CPU ve bellek geçmişi, onay, iptal ve çerçeveler {baslangic} → {dolu} → {iade}')
 

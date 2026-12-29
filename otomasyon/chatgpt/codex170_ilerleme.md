@@ -32,3 +32,13 @@ takımlar entegrasyona bırakıldı. Seçici yalnız listeleme kipinde denetlend
    ölçüldü. Tanı TSV değişiminden önce üretim (65/65), lint, 167,
    kayıt, kapsam, bütçe, bağlar, belge154 ve taşınabilir tarifler geçti.
    Dizin türevi yalnız build/d170/tani-dizini.md altında oluşturuldu.
+- 17.23. Her iki mimaride ağ 109 (e1000e ve VirtIO, birer tur) ve
+  ömür 140 kısa iki hızda geçti. PID yuvaları 1/4 vCPU iki hızda
+  doğrulandı. Ağaçta yaprak/yetim/canlı süreleri normal hızda
+  872200/930741/896056 µs, yavaşta 1281692/1299623/1285672 µs.
+  Görev 43 kapanışı iki hızda temiz, masa 117 iki hızda geçti.
+  20 ms dönemli TSC deneyi bir kez 1,398 çıktı. Dönem 17, pay 12 ms
+  iken bağımsız öncelik kapısı 0,997 ve 3,990 TSC oranıyla geçti.
+  İki kesilmiş oturumun tamamlanmayan çalışmaları yeniden başlatıldı.
+- C170-001. ARM 1 vCPU'da 91 → 1 ve 94(0,p,80) → -22. İki hızda
+  tekrarlandı. build/d170/duzelt kopyasında 94 iki hızda da 0 döndü.

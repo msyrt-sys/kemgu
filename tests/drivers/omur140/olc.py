@@ -92,6 +92,16 @@ def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None, *, ar
             if n >= isinma:
                 veriler.append((n-isinma, *v))
 
+        def tus_bekliyor():
+            # OLCU111 satırının son baytı henüz kesme içinde olabilir.
+            # ARM'de ael_is kaydındaki çağrı numarası (sis_tus_bekle),
+            # x86'da tek sürecin KXS_TUS_BEKLIYOR durumunu gözle.
+            if c is None:
+                r = tek_is(q, w, sim)
+                return say(lambda a, n: bellek(q, w, a, n), r+72) == 55
+            tablo = c.mem(sim['kdl_dilim_tablo'], 8*272)
+            return any(unpack_from('<Q', tablo, i*272+160)[0] == 7 for i in range(8))
+
         def satir(desen):
             nonlocal konum
 
@@ -113,14 +123,13 @@ def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None, *, ar
                     for n in range(isinma, isinma+adet+1, adim):
                         toplu(sock, p, b'GET /A.BIN HTTP/1.1\r\nHost: a\r\n\r\n',
                               isinma if n == isinma else adim, VERI)
-                        sleep(.02)
+                        # kaydet, çekirdek tamponunun bırakılmasını kendi yoklar.
                         kaydet(n)
             else:
                 for n in (0, *range(isinma, isinma+adet+1, adim)):
                     sayi = int(satir(rb'OLCU111 (\d+)\r?\n')[1])
                     assert sayi == n, ('iş sayacı', islem, n, sayi)
-                    # Son seri baytının kesmesinden dönüp tuş beklemesine girsin.
-                    sleep(.03)
+                    bekle('OLCU111 sonrası tuş beklemesi', tus_bekliyor, surec=p)
                     kaydet(sayi)
                     for bas in (True, False):
                         q.call('input-send-event', {'events': [{'type': 'key', 'data': {
