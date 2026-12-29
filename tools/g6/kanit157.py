@@ -19,15 +19,19 @@ KABUK = 'KABUK_HAZIR'
 IMAJ = re.compile(r'G157 IMAJ ([0-9a-f]{40})')
 HAZIR = re.compile(r'MASAUSTU HAZIR ([0-9]{3,4})x([0-9]{3,4})')
 KIRA = re.compile(r'DHCP 3 ip ([0-9.]{7,15}) dns [0-9.]{7,15}(?: ntp [0-9.]{7,15})?')
-SABIT = {EFI, PXE, DEVIR, KABUK, 'AG DURUM bagli', 'AG DURUM baglantisiz',
+SANAL = 'G157 SANAL'
+SABIT = {SANAL, EFI, PXE, DEVIR, KABUK, 'AG DURUM bagli', 'AG DURUM baglantisiz',
          'G157 I219', 'G157 DHCP YOK', 'G157 TCP YOK', 'G157 AG YOK', 'DHCP OK',
          'TCP dinle 9001', 'RAMDISK kok /ev salt okunur', 'RAMDISK bagli /mnt/agram yazilabilir'}
 
 
 def ayikla(ham):
     # Yalnız ölçüm protokolü saklanır. Hata metni ve kabuk çıktısı serbest metindir.
-    s = ham.removesuffix(b'\n').removesuffix(b'\r').decode('ascii', 'replace')
-    if any(k in s for k in ('PANIK:', 'KERNEL PANIC', 'ISTISNA', 'EFI HATA')):
+    s = ham.removesuffix(b'\n').removesuffix(b'\r').decode('utf-8', 'replace')
+    if (s.startswith('CPU ') and 'QEMU Virtual CPU' in s
+            or s.startswith('ACPI_TABLO ') and s.endswith(' OEM BOCHS')):
+        return SANAL
+    if any(k in s for k in ('PANIK:', 'KERNEL PANIC', 'ISTISNA', 'İSTİSNA', 'EFI HATA')):
         return 'ACILIS HATASI'
     if s in SABIT or IMAJ.fullmatch(s) or HAZIR.fullmatch(s) or KIRA.fullmatch(s):
         return s
@@ -83,14 +87,17 @@ def yazma(v, turlar):
         return YOK, 'C157-001, ilk veya son sayaç eksik'
     if not sirali(v, tek(v, IMAJ)[0], once[0], KABUK, turlar[-1], sonra[0]):
         return YOK, 'sayaç sırası yanlış'
-    for s in turlar:
+    iletiler = [s for s in v if s.startswith('M120 ')]
+    for i, s in enumerate(iletiler, 1):
         ham, _, toplam = s.encode().rpartition(b' ')
-        if masa120.saglama(ham) != toplam:
+        if s.split()[1] != str(i) or masa120.saglama(ham) != toplam:
             return YOK, 'sayaç sağlaması yanlış'
+    for s in turlar:
         if any(map(int, s.split()[4:6])):
             return KALDI, 'turda disk yazma isteği'
-    if turlar[-1].split()[2] != 'SON':
-        return YOK, 'son tur yok'
+    if ([s.split()[2] for s in turlar] != ['TUR']*(len(turlar)-1)+['SON']
+            or len(iletiler) != 1+len(turlar)*(len(masa120.ADIMLAR)+1)):
+        return YOK, 'eksik tur veya sayaç dizisi'
     return GECTI, f'çekirdek girişinde iç/USB 0/0, {len(turlar)} tur ve sonda 0/0'
 
 
@@ -125,15 +132,18 @@ def ekran_karari(v, dakika, turlar):
 def sonuc(v, ayar, olay):
     durum, bilgi = acilis(v, ayar['beklenen'])
     if durum != GECTI:
-        return dict.fromkeys(MADDELER, (durum, bilgi))
+        r = dict.fromkeys(MADDELER, (YOK, bilgi))
+        if durum == KALDI:
+            r['H5.1' if PXE in v else 'H5.2'] = KALDI, bilgi
+        return r
     r = dict.fromkeys(MADDELER, (YOK, 'kanıt eksik'))
     if PXE in v:
         r['H5.1'] = GECTI, 'imzalı PXE, kabuk hazır'
         r['H5.2'] = YOK, 'USB için ayrı açılış gerekli'
-    elif ayar['fiziksel']:
+    elif ayar['fiziksel'] and SANAL not in v:
         usb = olay.get('usb', YOK)
         r['H5.2'] = (GECTI if usb == GECTI else YOK), f'yerel kabuk, USB seçimi {usb}'
-    if ayar['fiziksel']:
+    if ayar['fiziksel'] and SANAL not in v:
         giris = [olay.get(ad, YOK) for ad in ('klavye', 'fare')]
         durum = KALDI if KALDI in giris else YOK if YOK in giris else GECTI
         r['H5.9'] = durum, f'insan gözlemi, klavye {giris[0]}, fare {giris[1]}'
@@ -143,7 +153,7 @@ def sonuc(v, ayar, olay):
     r['H5.3'] = YOK, f'{yol} {ekran}, iki yol birlikte gerekli'
     ram = next((s for s in v if s.startswith('RAMDISK ')), 'RAM diski görülmedi')
     r['H5.4'] = YOK, ram+', ayrılmış bölüme yazılmadı'
-    turlar = [s for s in v if s.startswith('M120 ') and s.split()[2:3] in (['TUR'], ['SON'])]
+    turlar = [s for s in v if re.match(r'M120 [0-9]+ (TUR|SON) ', s)]
     r['H5.6'] = yazma(v, turlar)
     piksel, oturum = ekran_karari(v, ayar['dakika'], turlar)
     r['H6.1'] = r['H6.2'] = piksel

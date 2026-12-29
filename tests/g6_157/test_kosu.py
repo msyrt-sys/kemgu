@@ -183,6 +183,53 @@ class Kosu(unittest.TestCase):
         v[-3] = v[-3].replace('10.0.2.15', '0.0.0.0')
         self.assertEqual(sonuc(v, AYAR, {})['H5.7'][0], YOK)
 
+    def test_yarim_olay(self):
+        with TemporaryDirectory(dir='build') as td:
+            ham = Path(td)/'ham.jsonl'
+            g = Gunluk(ham, AYAR)
+            for s in V[:15]:
+                g.ekle('seri', s)
+            tam = ham.read_bytes()
+            with ham.open('ab') as f:
+                f.write(b'["seri", "M1')
+            with self.assertRaises(ValueError):
+                Gunluk(ham)
+            g = Gunluk(ham, surdur=True)
+            self.assertEqual(ham.read_bytes(), tam)
+            g.topla(str(KAYIT))
+            self.assertEqual(Gunluk(ham).v, V)
+
+    def test_sol(self):
+        import base64
+        import json
+
+        def parca(yon, b):
+            return json.dumps(dict(yon=yon, baytlar=base64.b64encode(b).decode()))+'\n'
+
+        with TemporaryDirectory(dir='build') as td:
+            sol = Path(td)/'sol'
+            ham = Path(td)/'ham.jsonl'
+            veri = KAYIT.read_bytes().replace(b'\n', b'\r\n')
+            icerik = parca('yaz', b'KEMGU EFI GIRIS\n')+parca('al', b'alakasiz satir\n')
+            icerik += ''.join(parca('al', veri[i:i+37]) for i in range(0, len(veri), 37))
+            sol.write_text(icerik, encoding='utf-8', newline='')
+            g = Gunluk(ham, AYAR)
+            g.topla(str(sol))
+            self.assertEqual(g.v, V)
+            self.assertNotIn(b'alakasiz', ham.read_bytes())
+
+    def test_sanal(self):
+        with TemporaryDirectory(dir='build') as td:
+            ham = Path(td)/'ham.jsonl'
+            seri = Path(td)/'seri'
+            seri.write_bytes(b'CPU AuthenticAMD QEMU Virtual CPU version 2.5+\n'+KAYIT.read_bytes())
+            g = Gunluk(ham, dict(AYAR, fiziksel=True))
+            g.topla(str(seri))
+            insan(g, 1, lambda *_: self.fail('sanal gözlem'))
+            rapor(Gunluk(ham), yazdir=False)
+            self.assertEqual(len((Path(td)/'kayit_onerisi.tsv').read_bytes().splitlines()), 1)
+            self.assertEqual(sonuc(V[:32]+V[33:], AYAR, {})['H5.6'][0], YOK)
+
     def test_devam(self):
         with TemporaryDirectory(dir='build') as td:
             yol, ham = Path(td)/'seri', Path(td)/'ham.jsonl'

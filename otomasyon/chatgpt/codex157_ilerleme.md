@@ -11,3 +11,5 @@ Seçici tam takıma düşerse yalnız izinli kapılar çalıştırılır.
 6. 07.55 — Günlükten özet ve altı sütunlu öneri bayt eşitliği doğrulandı. Yedi test geçti. Sabotaj kopyasına önce başlık dosyası taşınmamıştı, düzeltilince prova korumasını kaldırma 5 != 1 ile kırmızı. Seçili rc 2, aynı tablo.
 7. 07.56 — İlk iki OVMF provası sıralı, USB 19/0, ikinci makinede NVMe 5/0 okuma/yazma. İmaj karmaları değişmedi. İki TCP yankısı doğru. M120 süreleri 306918 ve 314491 ms. 12 test geçti, kopan bağlantıyı başarılı sayma kırmızı. Seçili rc 2, aynı tablo.
 8. 07.57 — Sürücü alt yapımı ile calistir_g6_157 12/12 (0,850 sn). Kayıt 964 kapı, kapsam 631/631. Uzun hedef yalnız dayanıklılık sınıfında. Seçili rc 2, aynı tablo.
+
+Ek doğrulama 08.10 — `a71ac7bc4` temiz imajı ile `calistir_g6_157_uzun` 2/2 (07.57.38–08.10.05). 26+26 tur, 1092 karşılaştırma. Son kodla iki günlük de aynı sonuçları verdi. Yarım JSONL olayını kurtarma, parçalı SOL ve QEMU izinden fiziksel öneri çıkarmama eklendi. 15 test geçti. Tüm günlüğü kesme önce bozuk başlık hatası verdi, ek bayt eşitliği denetimiyle doğrudan kırmızı. Sanal kip korumasını kaldırma da kırmızı. Geçici öneri `durum.fiziksel` ile okundu.

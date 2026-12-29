@@ -13,7 +13,7 @@ from tempfile import NamedTemporaryFile
 from time import monotonic
 
 from dayanim_ag import baglan
-from kanit157 import GECTI, KALDI, YOK, IMAJ, PXE, acilis, ayikla, sonuc, tek
+from kanit157 import GECTI, KALDI, YOK, IMAJ, KIRA, PXE, SANAL, acilis, ayikla, sonuc, tek
 
 KOK = Path('build/g6_kosu')
 
@@ -32,7 +32,7 @@ def seri(kaynak, dakika):
                 s.settimeout(min(180, max(.01, son-monotonic())))
                 satir = f.readline(1 << 20)
                 if not satir:
-                    return
+                    raise EOFError
                 yield satir
                 if satir.startswith(b'G157 SONRA '):
                     return
@@ -42,7 +42,7 @@ def seri(kaynak, dakika):
 class Gunluk:
     """Tam satırları hemen kaydet. Süre ve tarih yeniden oynatmada değişmez."""
 
-    def __init__(self, yol, ayar=None):
+    def __init__(self, yol, ayar=None, *, surdur=False):
         self.yol = yol
         self.v = []
         self.olay = {}
@@ -51,15 +51,19 @@ class Gunluk:
             with yol.open('x', encoding='utf-8', newline='') as f:
                 f.write(json.dumps(ayar)+'\n')
         else:
-            with yol.open(encoding='utf-8', newline='') as f:
-                self.ayar = json.loads(next(f, ''))
+            # Yalnız devam kipinde son kesik eklemeyi at. Kaynaktan yeniden okunacak.
+            with yol.open('r+b' if surdur else 'rb') as f:
+                self.ayar = json.loads(f.readline())
                 a = self.ayar
                 if (not isinstance(a, dict) or type(a['fiziksel']) is not bool
                         or a['dakika'] not in (5, 480) or not re.fullmatch('[0-9a-f]{40}', a['beklenen'])
                         or date.fromisoformat(a['tarih']).isoformat() != a['tarih']):
                     raise ValueError('bozuk başlık')
                 for satir in f:
-                    if not satir.endswith('\n'):
+                    if not satir.endswith(b'\n'):
+                        if surdur:
+                            f.truncate(f.tell()-len(satir))
+                            break
                         raise ValueError('yarım olay kaydı')
                     ad, veri = json.loads(satir)
                     self.ekle(ad, veri, yaz=False)
@@ -100,6 +104,10 @@ class Gunluk:
     def ag(self, adres, port):
         if adres is None or 'tcp' in self.olay or 'TCP dinle 9001' not in self.v:
             return
+        if self.ayar['fiziksel']:
+            kira = tek(self.v, KIRA)
+            if SANAL in self.v or not kira or kira[1] != str(adres):
+                return
         if acilis(self.v, self.ayar['beklenen'])[0] != GECTI:
             return
         try:
@@ -118,7 +126,7 @@ def gozlem(metin, sure):
 
 
 def insan(g, sure, sor=gozlem):
-    if not g.ayar['fiziksel'] or acilis(g.v, g.ayar['beklenen'])[0] != GECTI:
+    if SANAL in g.v or not g.ayar['fiziksel'] or acilis(g.v, g.ayar['beklenen'])[0] != GECTI:
         return
     isler = {}
     if PXE not in g.v:
@@ -146,7 +154,7 @@ def rapor(g, *, yazdir=True):
     r = sonuc(g.v, g.ayar, g.olay)
     imaj = tek(g.v, IMAJ)
     commit = imaj[1] if imaj else 'imaj bilinmiyor'
-    fiziksel = g.ayar['fiziksel']
+    fiziksel = g.ayar['fiziksel'] and SANAL not in g.v
     ortam = 'Fiziksel gözlem' if fiziksel else 'Prova'
     tarih = g.ayar['tarih']
     ozet = [f'# G6 · {ortam} · {tarih}', '', f'Konuk `{commit}`',
@@ -196,7 +204,8 @@ def main(argv=None):
     dizin = KOK/a.beklenen
     dizin.mkdir(parents=True, exist_ok=True)
     ayar = dict(beklenen=a.beklenen, dakika=a.dakika, fiziksel=a.fiziksel)
-    g = Gunluk(dizin/'ham.jsonl', None if a.surdur else dict(ayar, tarih=date.today().isoformat()))
+    g = Gunluk(dizin/'ham.jsonl', None if a.surdur else dict(ayar, tarih=date.today().isoformat()),
+               surdur=a.surdur)
     if any(g.ayar[k] != v for k, v in ayar.items()):
         p.error('önceki koşumun parametreleri farklı')
     try:
