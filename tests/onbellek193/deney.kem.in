@@ -1,0 +1,102 @@
+// Python: bytes(range(256))*4096, 4*4096+1, 16*4
+işlev dene_oku(p: tam64,ad: metin,n: tam64) -> tam64 {
+    değişken f: tam64=sis_ac(ad,0);
+    eğer f<3 { ver 1; }
+    değişken i: tam64=0;
+    iken i<n {
+        değişken al: tam64=n-i;
+        eğer al>16384 { al=16384; }
+        eğer sis_oku(f,p,al)!=al { ver 2; }
+        değişken j: tam64=0;
+        iken j<al {
+            eğer sis_bayt_al(p+j)!=(((i+j+(i+j)/4096)&255) olarak tam32) { ver 3; }
+            j=j+1;
+        }
+        i=i+al;
+    }
+    eğer sis_oku(f,p,1)!=0 veya sis_kapat(f)!=0 { ver 4; }
+    ver 0;
+}
+işlev tek193(p: tam64,ad: metin,b: tam32) -> mantıksal {
+    değişken f: tam64=sis_ac(ad,0);
+    ver f>=3 ve sis_oku(f,p,128)==1 ve sis_bayt_al(p)==b ve sis_kapat(f)==0;
+}
+işlev yaz193(p: tam64,ad: metin,b: tam32) -> mantıksal {
+    değişken f: tam64=sis_ac(ad,3);
+    sis_bayt_koy(p,b);
+    ver f>=3 ve sis_yaz(f,p,1)==1 ve sis_kapat(f)==0;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(20480);
+    eğer p==0 veya argc!=2 { ver 5; }
+    değişken ad: metin=sis_argv(argv,1);
+    kag_satir("HAZIR193");
+    değişken r: tam64= -11;
+    iken r== -11 { r=sis_oku(0,p,1); }
+    eğer r!=1 veya sis_bayt_al(p)!=120 { ver 24; }
+    eğer kag_esit(ad,"buyuk") { ver dene_oku(p,"/ev/veri/b",1048576); }
+    eğer kag_esit(ad,"kucuk") { ver dene_oku(p,"/ev/veri/k",4096); }
+    eğer kag_esit(ad,"bos") { ver 0; }
+    eğer kag_esit(ad,"dizin") {
+        değişken f: tam64=sis_ac("/ev/liste",16);
+        eğer f<3 veya sis_dizin_oku(f,p,4096)!=64 veya sis_dizin_oku(f,p,4096)!=0 { ver 6; }
+        değişken i: tam64=0;
+        iken i<16 {
+            eğer sis_bayt_al(p+i*4)!=102 veya sis_bayt_al(p+i*4+3)!=10 { ver 7; }
+            i=i+1;
+        }
+        eğer sis_kapat(f)!=0 { ver 8; }
+        ver 0;
+    }
+    eğer kag_esit(ad,"sinir") {
+        değişken f: tam64=sis_ac("/ev/veri/b",0);
+        eğer f<3 veya sis_oku(f,p,1)!=1 veya sis_oku(f,p+1,4095)!=4095 { ver 9; }
+        eğer sis_konumla(f,4095,0)!=4095 veya sis_oku(f,p+3,16384)!=16384 { ver 10; }
+        eğer sis_bayt_al(p+3)!=255 veya sis_bayt_al(p+4)!=1 veya sis_bayt_al(p+16386)!=2 { ver 11; }
+        eğer sis_oku(f,0x54dffff8,16)!= -14 veya sis_oku(f,p,16385)!= -22 veya sis_kapat(f)!=0 { ver 12; }
+        ver 0;
+    }
+    değişken x: metin="/ev/bir";
+    değişken y: metin="/ev/iki";
+    eğer kag_esit(ad,"ilk") {
+        eğer sis_ac(x,0)!= -2 veya sis_ac(x,0)!= -2 { ver 13; }
+        eğer değil yaz193(p,x,65) veya değil tek193(p,x,65) { ver 14; }
+        ver 0;
+    }
+    eğer kag_esit(ad,"yaz") {
+        eğer değil tek193(p,x,65) veya değil yaz193(p,x,66) veya değil tek193(p,x,66) { ver 15; }
+        ver 0;
+    }
+    eğer kag_esit(ad,"kes") {
+        değişken f: tam64=sis_ac(x,9);
+        eğer f<3 veya sis_kapat(f)!=0 { ver 16; }
+        f=sis_ac(x,0);
+        eğer f<3 veya sis_oku(f,p,128)!=0 veya sis_kapat(f)!=0 { ver 17; }
+        eğer değil yaz193(p,x,67) veya değil tek193(p,x,67) { ver 18; }
+        ver 0;
+    }
+    eğer kag_esit(ad,"tasi") {
+        eğer sis_ac(y,0)!= -2 veya sis_yeniden_adlandir(x,y)!=0 { ver 19; }
+        eğer sis_ac(x,0)!= -2 veya değil tek193(p,y,67) { ver 20; }
+        ver 0;
+    }
+    eğer kag_esit(ad,"sil") {
+        eğer sis_sil(y)!=0 veya sis_ac(y,0)!= -2 { ver 21; }
+        eğer değil yaz193(p,y,68) veya değil tek193(p,y,68) { ver 22; }
+        ver 0;
+    }
+    eğer kag_esit(ad,"hata") {
+        eğer değil tek193(p,x,65) { ver 25; }
+        değişken f: tam64=sis_ac(x,1);
+        sis_bayt_koy(p,66);
+        eğer f<3 veya sis_yaz(f,p,1)>=0 veya sis_kapat(f)!=0 { ver 26; }
+        f=sis_ac(x,0);
+        eğer f>=3 {
+            değişken n: tam64=sis_oku(f,p,128);
+            eğer n>=0 ve (n!=1 veya sis_bayt_al(p)!=65) { ver 27; }
+            eğer sis_kapat(f)!=0 { ver 28; }
+        }
+        ver 0;
+    }
+    ver 23;
+}
