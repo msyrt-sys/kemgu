@@ -430,10 +430,10 @@ daraltması üst bitleri atar. İşaretli genişletme işareti korur.
 `kesirli32`ye kayıplı dönüşüm E004 verir. `metin` için ayrıştırma gerekir.
 Kesirli sayı tamsayıya dönüşürken kesir bölümü atılır. Sonuç hedefe
 sığmıyorsa hedefin en yakın sınırıdır; sayı olmayan değer (NaN) 0 verir.
-Aynı şerit sayısındaki sayısal vektörlerde `olarak` her şeride ayrı ayrı
-bu kuralları uygular. E004 kısıtları da geçerlidir. Özdeş vektör tipine
-dönüşüm etkisizdir. Şerit sayısı değişirse, mantıksal şerit başka tipe
-dönüşürse veya yalnız bir taraf vektörse E002 verilir. `*T olarak metin` yalnız `güvensiz` içinde yazılır (E002):
+Özdeş vektör tipine dönüşüm etkisizdir, eşit sayıda sayısal şeritte
+her şerit skaler kurallara (E004 dahil) göre dönüşür, diğer vektör
+dönüşümleri E002 verir.
+`*T olarak metin` yalnız `güvensiz` içinde yazılır (E002):
 metin, sonlandırıcı sıfır baytına kadar okunur.
 Kesirli sayılarda tekli `-` işareti çevirir; `-0.0` eksi sıfırdır.
 NaN hiçbir sayıya, kendine de eşit değildir: `!=` doğru, öteki
@@ -977,50 +977,6 @@ işlev main() -> tam32 {
 }
 ```
 
-Şerit seçimi, tablo ve maske işlemleri için aşağıdaki yedi ad, aynı
-kapsamda bir kullanıcı tanımı yoksa yerleşik çağrı olarak çözülür.
-Gizli bir argüman bu işlemlere doğrudan verilemez (CT003).
-
-- `vektor_alt(v)` ilk N/2 şeridi, `vektor_ust(v)` son N/2 şeridi verir.
-  N en az 4 olmalıdır. `vektor_birlestir(a, b)` aynı tipteki iki
-  vektörün şeritlerini önce a, sonra b sırasıyla bir araya getirir.
-  Sonucun şerit sayısı en çok 64 olabilir.
-- `vektor_karistir(v, i0, …)` için N tamsayı literali gerekir. Her biri
-  0 ile N−1 arasındadır ve tekrarlanabilir. Dizin değişkense, eksikse
-  veya aralık dışındaysa çağrı reddedilir (V020).
-- `vektor_tablo(t, d)` iki `vektör<dtam8, 16>` alır. Her çıktı şeridi,
-  d'nin o şeridindeki dizinle t'den seçilir. 16…255 arası dizinlerde
-  sonuç sıfırdır. x86_64 üzerinde bu işlem SSSE3 gerektirir.
-- `vektor_maske(m)` mantıksal vektörü `dtam64` olarak döndürür.
-  Şerit i doğruysa i numaralı bit 1 olur. Kalan bitler sıfırdır.
-  `vektor_bit_say(m)` doğru şerit sayısını `tam32` olarak verir.
-  Mevcut `vektor_veya_azalt(m)` en az bir doğru şerit olup olmadığını,
-  `vektor_ve_azalt(m)` bütün şeritlerin doğru olup olmadığını bildirir.
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken v: vektör<tam32, 4> = vektor_doldur(1);
-    değişken a = vektor_eleman_yerlestir(v, 2, 7);
-    değişken b = vektor_karistir(a, 2, 0, 2, 1);
-    değişken m = vektor_esit(v, b);
-    yazdir_tam(vektor_maske(m) olarak tam32);
-    yazdir_tam(vektor_bit_say(m));
-    ver 0;
-}
-```
-```cikti
-10
-2
-```
-
-<!-- ret V020 satir=2 -->
-```kemgu
-işlev sec(a: vektör<tam32, 2>, i: tam32) -> vektör<tam32, 2> {
-    ver vektor_karistir(a, i, 0);
-}
-```
-
 Vektör dizi değildir. `v[i]` okumak, yazmak ya da adresini almak T008,
 `v.alan` T007, `için x: v` T027 alır. Şerit `vektor_eleman(v, i)` ile okunur,
 `vektor_eleman_yerlestir(v, i, x)` ile değiştirilmiş kopya elde edilir.
@@ -1079,6 +1035,105 @@ işlev main() -> tam32 {
     değişken d: Dizi<tam32> = [1, 2, 3, 4];
     değişken v: vektör<tam64, 4> = vektor_yukle(d, 0);
     ver 0;
+}
+```
+
+Şerit seçimi, tablo ve maske işlemleri için aşağıdaki yedi ad, aynı
+kapsamda bir kullanıcı tanımı yoksa yerleşik çağrı olarak çözülür.
+Gizli bir argüman bu işlemlere doğrudan verilemez (CT003).
+
+- `vektor_alt(v)` ilk N/2 şeridi, `vektor_ust(v)` son N/2 şeridi verir.
+  N en az 4 olmalıdır. `vektor_birlestir(a, b)` aynı tipteki iki
+  vektörün şeritlerini önce a, sonra b sırasıyla bir araya getirir.
+  Sonucun şerit sayısı en çok 64 olabilir.
+- `vektor_karistir(v, i0, …)` için N tamsayı literali gerekir. Her biri
+  0 ile N−1 arasındadır ve tekrarlanabilir. Dizin değişkense, eksikse
+  veya aralık dışındaysa çağrı reddedilir (V020).
+- `vektor_tablo(t, d)` iki `vektör<dtam8, 16>` alır. Her çıktı şeridi,
+  d'nin o şeridindeki dizinle t'den seçilir. 16…255 arası dizinlerde
+  sonuç sıfırdır. x86_64 üzerinde bu işlem SSSE3 gerektirir.
+- `vektor_maske(m)` mantıksal vektörü `dtam64` olarak döndürür.
+  Şerit i doğruysa i numaralı bit 1 olur. Kalan bitler sıfırdır.
+  `vektor_bit_say(m)` doğru şerit sayısını `tam32` olarak verir.
+  Mevcut `vektor_veya_azalt(m)` en az bir doğru şerit olup olmadığını,
+  `vektor_ve_azalt(m)` bütün şeritlerin doğru olup olmadığını bildirir.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 4> = vektor_doldur(1);
+    değişken a = vektor_eleman_yerlestir(v, 2, 7);
+    değişken y = vektor_birlestir(vektor_ust(a), vektor_alt(a));
+    değişken k = y olarak vektör<dtam8, 4>;
+    yazdir_tam(vektor_eleman(k, 0) olarak tam32);
+    değişken b = vektor_karistir(a, 2, 0, 2, 1);
+    değişken m = vektor_esit(v, b);
+    yazdir_tam(vektor_maske(m) olarak tam32);
+    yazdir_tam(vektor_bit_say(m));
+    eğer vektor_ve_azalt(m) veya (vektor_veya_azalt(m) == yanlış) { ver 1; }
+    ver 0;
+}
+```
+```cikti
+7
+10
+2
+```
+
+<!-- ret V020 satir=2 -->
+```kemgu
+işlev sec(a: vektör<tam32, 2>, i: tam32) -> vektör<tam32, 2> {
+    ver vektor_karistir(a, i, 0);
+}
+```
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken t: vektör<dtam8, 16> = vektor_doldur(9);
+    değişken d: vektör<dtam8, 16> = vektor_doldur(16);
+    d = vektor_eleman_yerlestir(d, 1, 15);
+    değişken v = vektor_tablo(t, d);
+    yazdir_tam(vektor_eleman(v, 0) olarak tam32);
+    yazdir_tam(vektor_eleman(v, 1) olarak tam32);
+    ver 0;
+}
+```
+```cikti
+0
+9
+```
+
+<!-- ret CT003 satir=2 -->
+```kemgu
+işlev dene(a: sabitsüre<vektör<mantıksal, 4>>) -> dtam64 {
+    ver vektor_maske(a);
+}
+```
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev vektor_alt(x: tam32) -> tam32 { ver x + 1; }
+işlev main() -> tam32 {
+    yazdir_tam(vektor_alt(41));
+    ver 0;
+}
+```
+```cikti
+42
+```
+
+<!-- ret V002 satir=2 -->
+```kemgu
+işlev dene(a: vektör<tam32, 2>) {
+    değişken v = vektor_alt(a);
+}
+```
+
+<!-- ret V002 satir=2 -->
+```kemgu
+işlev dene(a: vektör<tam32, 64>) {
+    değişken v = vektor_birlestir(a, a);
 }
 ```
 
