@@ -38,10 +38,14 @@ def yazi_denetle(veri, x, y, ad, renk=IC, olcek=1, on=r.ON, alt_cizgi=False):
     dogrula((x, y, ad), alan(veri, x, y, gen*olcek, 16*olcek), beklenen)
 
 
-def resim_denetle(veri, mimari, adim=1024, yukseklik=768):
+def resim_beklenen(mimari, adim=1024, yukseklik=768):
     x, y, gen, yuk = {'x86_64': r.tuval(adim, yukseklik), 'aarch64': (120, 100, 544, 304)}[mimari]
     _, _, rgb = duvar_ornekleri()[0]
-    beklenen = b''.join(rgb[r*3//yuk][i*4//gen] for r in range(yuk) for i in range(gen))
+    return (x, y, gen, yuk), b''.join(rgb[r*3//yuk][i*4//gen] for r in range(yuk) for i in range(gen))
+
+
+def resim_denetle(veri, mimari, adim=1024, yukseklik=768):
+    (x, y, gen, yuk), beklenen = resim_beklenen(mimari, adim, yukseklik)
     dogrula('resim.png', alan(veri, x, y, gen, yuk, adim), beklenen)
 
 

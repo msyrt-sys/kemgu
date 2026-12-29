@@ -2280,8 +2280,8 @@ işlev av_kesme(p: &değişken AvKabuk,r: tam64,ham: tam64) -> mantıksal {
     eğer p.arka { ver yanlış; }
     değişken y: tam64=ael_onplan(r);
     değişken s: tam32=arm_seri_topla(kmmu_uart_taban(),ham!=0 ve ham==kg_oku64(y+64),kgic_sayac(),2*kz_cntfrq());
-    eğer s==2 { ekran_cift_yaz("HATA seri girdi dolu"); }
-    eğer s!=1 { ver yanlış; }
+    eğer (s&2)!=0 { ekran_cift_yaz("HATA seri girdi dolu"); }
+    eğer (s&1)==0 { ver yanlış; }
     ekran_cift_yaz("^C");
     ael_kes(y);
     p.kesildi=y==r;
@@ -2483,7 +2483,7 @@ işlev av_is_al(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,onceki:
 // PL011 tek tüketicidir. Betik her satırdan sonra UART'a tekrar sıra verir.
 // Beklenen iş arka planda kalır. Ön plan ELF'inin 143 kuralı av_kesme'de.
 işlev av_bekle_iptal() -> mantıksal {
-    ver arm_seri_topla(kmmu_uart_taban(),yanlış,kgic_sayac(),2*kz_cntfrq())==1;
+    ver (arm_seri_topla(kmmu_uart_taban(),yanlış,kgic_sayac(),2*kz_cntfrq())&1)!=0;
 }
 işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir: mantıksal,on: mantıksal) {
     değişken y: AvIs=dizi_al(p.isler,i);

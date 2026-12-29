@@ -233,9 +233,10 @@ def ps2_say(veri):
 
 
 def tasma(c):
-    c.input('girdisay 12')
+    c.input('girdisay 20')
     satir(c, 'PS2_SAY BASLA')
-    adet = 1600
+    # Halka 1023, ek kuyruk 4095 bayt tutar (kem_ps2_hw.kem). Tuşun basılışı bir bayttır.
+    adet = 5600
     for i in range(0, adet, 8):
         # Küçük paketler aygıt FIFO'sunun IRQ işleyicisi tarafından boşaltılmasına izin verir.
         olaylar = [dict(type='key', data=dict(down=True, key=dict(type='qcode', data='a')))
@@ -243,7 +244,7 @@ def tasma(c):
         once = c.sayi('ps2_irq1_sayi')
         c.q.call('input-send-event', {'events': olaylar})
         wait_for(c.p, lambda: c.sayi('ps2_irq1_sayi') >= once + len(olaylar))
-    bas, birak, kayip = wait_for(c.p, lambda: ps2_say(c.ser.read_bytes()), seconds=30)
+    bas, birak, kayip = wait_for(c.p, lambda: ps2_say(c.ser.read_bytes()), seconds=60)
     assert birak == 0 and kayip > 0 and adet - bas == kayip, (adet, bas, birak, kayip)
     c.key('a', False)
     satir(c, f'PS2_KAYIP {kayip} 0 0')

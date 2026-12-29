@@ -13,7 +13,7 @@ from arm_kabuk_parite import ISTEM
 from dalga43_arm import EK, git, sol, tus, tikla, piksel_kahini, veri_fat
 from bekle import bekle
 from masa_ozet import arm_hazir
-from masa_temel import alan, duvar_ornekleri, resim_denetle
+from masa_temel import alan, duvar_ornekleri, resim_beklenen, resim_denetle
 
 BOY = (1024, 768)
 
@@ -145,8 +145,8 @@ def dene(w, yol):
                     izle(120, 116, 'Kaydedildi', gorunum139.PANEL)
                 else:
                     izle(120, 76, 'Görüntüleyici')
-                    bekle('Son PNG pikseli', lambda: alan(kare()[2], 663, 403, 1, 1),
-                          lambda v: v == duvar_ornekleri()[0][2][-1][-1], surec=c.surec)
+                    yer, tam = resim_beklenen('aarch64')
+                    bekle('PNG bütünü', lambda: alan(kare()[2], *yer), lambda v: v == tam, surec=c.surec)
                     b = kare()[2]
                     resim_denetle(b, 'aarch64')
                     sonuc.extend(alan(b, 120, 100, 544, 304))

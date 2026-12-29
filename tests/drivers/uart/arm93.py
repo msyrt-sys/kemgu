@@ -19,7 +19,7 @@ from bekle import bekle
 from dalga42_saglam_kahin import bolge_kullanimi, bos_baytlar
 from dalga43_arm import bellek
 from kabul_egilim import egilim
-from masa_temel import duvar_ornekleri, resim_denetle
+from masa_temel import alan, resim_beklenen, resim_denetle
 
 
 def olc(w, q, adres):
@@ -78,9 +78,8 @@ def tur(c, kare, hucre, bas, baslik, ara, kapat):
     ara('resim', 'resim.png')
     bas('ret')
     baslik(120, 76, 'Görüntüleyici')
-    son = 3*(403*1024+663)
-    renk = duvar_ornekleri()[0][2][-1][-1]
-    bekle('Son PNG pikseli', lambda: kare()[2][son:son+3], lambda v: v == renk, surec=c.surec)
+    yer, tam = resim_beklenen('aarch64')
+    bekle('PNG bütünü', lambda: alan(kare()[2], *yer), lambda v: v == tam, surec=c.surec)
     resim_denetle(kare()[2], 'aarch64')
     kapat()
     baslik(104, 68, 'Dosyalar')

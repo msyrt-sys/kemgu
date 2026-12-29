@@ -7282,3 +7282,6 @@
   başlamadan kurar. Teşhis dersi: beklemenin boş çıktısı "açılmadı" değil, SONRAKİ adımın olayı eksik demekti; adım başına döküm bir turda gösterdi.
 - 2026-12-29 Takım onarımları: `hedef131` eşliğinin sahte seri okuyucusu sürücü gibi -1 döndürür; `arm86` başlık rengi `PNC_ODAK`; G6 koşularında
   çekirdek/ELF önbelleği tek tek kapılarda ve `TAKIM`da kapalı kalıyordu (`~/g6_is.sh`), artık açık.
+- 2026-12-29 tk115c kırmızıları: ARM64'te dolu seri halkasının taşması ile Ctrl+C aynı turda görülünce "HATA seri girdi dolu" yazılmıyordu
+  (`arm_seri_topla` artık iki biti birlikte döndürür). `klavye16` taşması dalga 141'in 5118 baytlık kuyruğuna göre 5600 tuş gönderir;
+  ARM resim sınamaları son pikseli değil resmin bütününü bekler.
