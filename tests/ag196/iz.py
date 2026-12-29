@@ -1,0 +1,88 @@
+"""Yalnız deney imajında CNTVCT damgaları. Üretim kaynağına yazmaz."""
+from pathlib import Path
+import struct
+import subprocess
+
+from ag_arm_derle import derle
+
+OLAY = ('', 'çağrı', 'hazır', 'bildir', 'iade', 'rx', 'ack', 'uyku',
+        'uyan', 'kesme', 'dön', 'sınır', 'işle', 'toplu')
+
+
+def damga(ad, x='0', y='0'):
+    return f'''
+    eğer iz196!=0 ve adet196<2000 {{
+        değişken yer196: tam64=iz196+32*adet196;
+        kg_yaz64(yer196,arm_ag_sayac());
+        kg_yaz64(yer196+8,{OLAY.index(ad)});
+        kg_yaz64(yer196+16,{x}); kg_yaz64(yer196+24,{y});
+        adet196=adet196+1;
+    }}
+'''
+
+
+def hazirla(w):
+    s = Path('build/kem_os_comb.kem').read_text(encoding='utf-8')
+
+    def ekle(yer, on='', son=''):
+        nonlocal s
+        assert s.count(yer) == 1, yer
+        s = s.replace(yer, on+yer+son)
+
+    ekle('işlev av_elf_tcp(', on='küresel değişken iz196: tam64=0;\nküresel değişken adet196: tam64=0;\n')
+    ekle('değişken kayit: SkKayit=*q;', son='''
+        eğer num==78 ve d>=4096 ve iz196==0 { iz196=av_halka_ayir(); eğer iz196!=0 { iz196=iz196+32; } }
+    '''+damga('çağrı', 'num', 'd'))
+    ekle('değişken n: tam32=tcp_cikar(&değişken b,v.ag.tx,34,simdi);',
+         son='eğer n>0 {'+damga('hazır', 'b.sonraki', 'n olarak tam64')+'} değilse {'+
+         damga('sınır', 'b.tx_ucus olarak tam64', 'b.pencere olarak tam64')+'}')
+    ekle('vblk_y32(base + VM_QUEUE_NOTIFY, 1);', on=damga('bildir'))
+    ekle('    vblk_dsb();\n    ver 0;\n}\n\n// Kuyruk boşsa', on=damga('iade'))
+    ekle('vnet_rx_id = id;', son=damga('rx', 'id olarak tam64'))
+    ekle('tcp_al(&değişken b,&bas,rx,h,arm_ag_ms(&değişken v.ag));',
+         on=damga('işle', 'bas.ack', 'bas.seq'), son=damga('ack', 'b.una', 'b.tx_ucus olarak tam64'))
+    ekle('        kbk_wfi();\n', on=damga('uyku', 'sinir'), son=damga('uyan', 'sinir'))
+    ekle('kgic_yaz32(a + 100, d);', on=damga('kesme', 'a', 'd olarak tam64'))
+    ekle('    eğer sonuc!=AFD_BEKLIYOR { kg_yaz64(t+8,0); }',
+         on='    güvensiz {'+damga('dön', 'num', 'sonuc')+'}\n')
+    kaynak = w/'iz.kem'
+    kaynak.write_text(s, encoding='utf-8', newline='')
+    return derle(w/'iz', Path('build/kemgu'), kaynak)
+
+
+def rapor(w, q, imaj):
+    simge = subprocess.check_output(['llvm-nm', imaj.with_suffix('.elf')], text=True)
+    adres = {l.split()[-1]: int(l.split()[0], 16) for l in simge.splitlines() if len(l.split()) == 3}
+
+    def oku(a, n):
+        yol = w/'iz.bin'
+        yol.unlink(missing_ok=True)
+        q.call('pmemsave', {'val': a, 'size': n, 'filename': str(yol)})
+        return yol.read_bytes()
+
+    q.call('stop')
+    try:
+        p, = struct.unpack('<Q', oku(adres['iz196'], 8))
+        n, = struct.unpack('<Q', oku(adres['adet196'], 8))
+        assert p and 0 < n < 2000, (p, n)
+        satir = list(struct.iter_unpack('<QQqq', oku(p, n*32)))
+    finally:
+        q.call('cont')
+    toplam = {'uyku': 0, 'virtio': 0, 'tık': 0}
+    bas = satir[0][0]
+    for t, no, x, y in satir:
+        ad = OLAY[no]
+        print(t-bas, ad, x, y)
+        if ad == 'bildir':
+            tx = t
+        if ad == 'iade':
+            toplam['virtio'] += t-tx
+        if ad == 'uyku':
+            uyku = t
+        if ad == 'uyan':
+            toplam['uyku'] += t-uyku
+            toplam['tık'] += int(t >= x)
+        if ad == 'dön' and x == 79 and y == 1:
+            print('CNTVCT', t-bas, toplam)
+            return
+    raise AssertionError('Son onay gözlenmedi')
