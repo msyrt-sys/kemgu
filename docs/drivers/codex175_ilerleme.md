@@ -23,3 +23,5 @@ Geri alma deneyi aynı derleme ve sayaçla `--taban 5bcf08890` üzerinden eski m
   konmadı. Ayrı tam32 önerisi aynı dizileri üretti. Genel sürüme dönüşte beş oran da kırmızı.
 - 18.39 · Ek havuz 24 · 17 deney geçti. ekle_satir, oku_metin, oku_satirlar ve boyut
   geri alındığında kırmızı. Boş, olmayan, NUL ve CRLF içeren dosyalar aynı sonuçları verdi.
+- 18.41 · İlk calistir_stdlib_check birleşik kaynakta test yardımcısıyla json_dizgi ad çakışmasını
+  yakaladı. Özel ad json_dizgi_ekle oldu. stdlib_check ve stdlib_ithal tekrar geçti (30/30).

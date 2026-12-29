@@ -54,7 +54,7 @@ işlev json_ekle(d: Dizi<tam8>, s: metin) {
 }
 
 // JSON dizgi kaçışı: `"` ve `\` ters-bölü ile, kontrol karakterleri \u00XX.
-işlev json_dizgi(sonuc: Dizi<tam8>, s: metin) {
+işlev json_dizgi_ekle(sonuc: Dizi<tam8>, s: metin) {
     dizi_ekle(sonuc, 34);
     değişken baytlar = metin_baytlari(s);
     için b: baytlar {
@@ -95,7 +95,7 @@ işlev json_tampona(sonuc: Dizi<tam8>, d: JsonDeger) -> mantıksal {
             eğer değil (x - x == 0.0) { ver yanlış; }
             json_ekle(sonuc, kesirli_metin(x));
         }
-        JsonDeger::Metin(s) => { json_dizgi(sonuc, s); }
+        JsonDeger::Metin(s) => { json_dizgi_ekle(sonuc, s); }
         JsonDeger::Dizi(ogeler) => {
             dizi_ekle(sonuc, 91);
             değişken i = 0;
@@ -114,7 +114,7 @@ işlev json_tampona(sonuc: Dizi<tam8>, d: JsonDeger) -> mantıksal {
             değişken i = 0;
             iken i < n {
                 eğer i > 0 { dizi_ekle(sonuc, 44); }
-                json_dizgi(sonuc, anahtarlar[i]);
+                json_dizgi_ekle(sonuc, anahtarlar[i]);
                 dizi_ekle(sonuc, 58);
                 eğer değil json_tampona(sonuc, degerler[i]) { ver yanlış; }
                 i = i + 1;
