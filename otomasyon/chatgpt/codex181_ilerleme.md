@@ -82,3 +82,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - Gerçek Ethernet, IPv4, TCP ve soket tablosuyla kabuk DHCP beklerken kurulu bağlantıya bir bayt yolladım. Önce ve gövde geri alındığında 116. Alım artık yerel adresi de etkin bağdan okuyor. Başka IP'ye aynı portlarla gelen kesit sokete teslim edilmedi. Dinleyicide yeni SYN için arayüz IP'si şartı korundu.
 - Seçici tam takım. Onarım kapısının 12 konak modeli geçti. QEMU'da yenilenmiş ARM çekirdeği ayrıca doğrulanacak.
+
+## Ek Y1 · 20.30
+
+- ELF'in doldurduğu e1000e kuyruğunda kabuk taşıyıcısı da ilerledi ve hata döndürdü (25). Dört ARM kabuk gönderim yolu aynı ön denetimi kullanıyor. Dolu turda sayaçlar sabit, yer açılınca bir kesit ve 536 bayt uçuş. Taşıyıcı gövdesini geri alınca 25.
+- Seçici tam takım. 12 onarım ve yedi hız176 konak modeli geçti. 47 ağ, altı NVMe konak testi ayrıca geçti.

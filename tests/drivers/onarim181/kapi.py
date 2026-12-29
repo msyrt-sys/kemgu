@@ -52,6 +52,9 @@ def soket():
     if "işlev arm_ag_tx_hazir(" in m:
         kod += govde(m, "arm_ag_tx_hazir")
     kod += govde(v, "av_tcp_oku") + govde(v, "av_tcp_girdi") + govde(m, "arm_ag_oku")
+    if "işlev arm_ag_tcp_cikar(" in m:
+        kod += govde(m, "arm_ag_tcp_cikar")
+    kod += govde(m, "atls_tcp_adim")
     abi = govde(v, "av_elf_tcp")
     kod += """işlev oku181(v: &değişken AvElfAg,k: tam64,d: tam64) -> tam64 {
     güvensiz {

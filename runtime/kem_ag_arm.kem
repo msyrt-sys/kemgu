@@ -215,6 +215,12 @@ işlev arm_ag_tx_hazir(a: &değişken ArmAg) -> mantıksal {
         ver doğru;
     }
 }
+// Kabuk da ELF ile aynı kuyruğa yazar. Dolulukta yalnız vadeleri işle.
+işlev arm_ag_tcp_cikar(a: &değişken ArmAg,s: &değişken TcpBag) -> tam32 {
+    değişken ms: tam64=arm_ag_ms(a);
+    eğer değil arm_ag_tx_hazir(a) { tcp_sure(s,ms); ver 0; }
+    ver tcp_cikar(s,a.tx,34,ms);
+}
 işlev arm_ag_gonder(a: &değişken ArmAg,n: tam32) -> mantıksal {
     eğer değil arm_ag_bagli(a.taban) veya n<14 veya n>1518 { ver yanlış; }
     eğer a.ar.model==2 { ver ae_yaz(a,n); }
@@ -766,7 +772,7 @@ işlev arm_ag_dns_tcp(a: &değişken ArmAg,isim: Dizi<dtam8>,boy: tam32,id: tam3
                 }
             }
         }
-        değişken g: tam32=tcp_cikar(&değişken s,a.tx,34,arm_ag_ms(a));
+        değişken g: tam32=arm_ag_tcp_cikar(a,&değişken s);
         eğer g>0 {
             eth_yaz(a.tx,mac,a.ar.mac,2048); ip4_yaz(a.tx,s.ip,s.es,6,g,paket);
             paket=(paket+1)&65535;
@@ -805,7 +811,7 @@ işlev arm_ag_akisi_sur(a: &değişken ArmAg,ip: tam64,port: tam32,u: &değişke
         değişken once: tam32=u.alinan;
         eğer değil arm_ag_uygulama(&değişken s,u,b) { ver yanlış; }
         eğer u.alinan!=once { son=arm_ag_ms(a)+zaman; }
-        değişken g: tam32=tcp_cikar(&değişken s,a.tx,34,arm_ag_ms(a));
+        değişken g: tam32=arm_ag_tcp_cikar(a,&değişken s);
         eğer g>0 { eth_yaz(a.tx,mac,a.ar.mac,2048); ip4_yaz(a.tx,s.ip,s.es,6,g,kim); kim=(kim+1)&65535; eğer değil arm_ag_gonder(a,34+g) { ver yanlış; } }
         eğer s.durum==TCP_SURE_BEKLE veya s.durum==TCP_KAPALI {
             eğer s.hata_kodu!=0 veya değil s.kapat { ver yanlış; }
@@ -941,7 +947,7 @@ işlev arm_ag_bosta(a: &değişken ArmAg) {
             // Başkası beklerken istek yollamayan ya da yanıttan sonra kapanmayan eş yuvayı tutamaz.
             değişken bekleyen: mantıksal=değil a.tcp_yanki ve a.bekleyen_adet>0;
             eğer bekleyen ve b.durum==TCP_BAGLI ve b.tx_boy==0 ve arm_ag_ms(a)-b.canli_son>=ARM_TCP_SESSIZ { tcp_kapat_iste(&değişken b); }
-            değişken n: tam32=tcp_cikar(&değişken b,a.tx,34,arm_ag_ms(a));
+            değişken n: tam32=arm_ag_tcp_cikar(a,&değişken b);
             eğer n>0 {
                 eth_yaz(a.tx,a.gelen_mac,a.ar.mac,2048);
                 ip4_yaz(a.tx,b.ip,b.es,6,n,1);
@@ -1029,7 +1035,7 @@ işlev atls_bekle(fd: tam64,ms: tam64) -> tam64 { güvensiz {
 işlev atls_tcp_adim(k: &değişken AtlsTcp) -> mantıksal {
     değişken n: tam32=arm_ag_oku(&değişken k.ag);
     eğer n>0 { arm_ag_tcp_girdi(&değişken k.ag,&değişken k.tcp,n); }
-    değişken g: tam32=tcp_cikar(&değişken k.tcp,k.ag.tx,34,arm_ag_ms(&değişken k.ag));
+    değişken g: tam32=arm_ag_tcp_cikar(&değişken k.ag,&değişken k.tcp);
     eğer g<=0 { ver doğru; }
     eth_yaz(k.ag.tx,k.mac,k.ag.ar.mac,2048);
     ip4_yaz(k.ag.tx,k.tcp.ip,k.tcp.es,6,g,k.kimlik);
