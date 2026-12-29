@@ -1,6 +1,6 @@
 # Dalga 166 · Masaüstü yolları
 
-Taban `0f17d52e8`. [51 yolun işlevleri ve durum alanları](codex166_yollar.tsv) ilk incelemeyi gösterir. Kaynak [masaustu.kem](../../test/kullanici/masaustu.kem), pencere hareketlerinde [pencere.kem](../../drivers/ekran/pencere.kem). Yolları karşılaştırırken aynı ilk belgeyi, tercihi, hedefi ve disk sonucunu esas aldım. Örneğin yeni bir pencerede boş belge açmak eski pencerenin kirli tamponunu değiştirmez. Aynı pencereye dosya bırakmak ise onu değiştirir.
+Taban `0f17d52e8`. [52 yolun işlevleri ve durum alanları](codex166_yollar.tsv) düzeltmeler sonrasını gösterir. Kaynak [masaustu.kem](../../test/kullanici/masaustu.kem), pencere hareketlerinde [pencere.kem](../../drivers/ekran/pencere.kem). Yolları karşılaştırırken aynı ilk belgeyi, tercihi, hedefi ve disk sonucunu esas aldım. Örneğin yeni bir pencerede boş belge açmak eski pencerenin kirli tamponunu değiştirmez. Aynı pencereye dosya bırakmak ise onu değiştirir.
 
 ## H6.4 · Belge ve ayar farkları
 

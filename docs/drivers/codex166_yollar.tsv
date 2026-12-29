@@ -1,22 +1,23 @@
 iş	yol	işlevler	durum alanları
-Belge aç	Alt+F1 Düzenle veya menü tıklaması	masa_menu_secim masa_uygulama_ac belge_ac belge_ac_icerik	tur iskelet belge.t numara katla gecmis yol
-Belge aç	Dosyalar Enter	dosya_tus dosya_secili masa_belge_tur masa_uygulama_ac belge_ac_icerik	dosya.sec yol t indeks ileti onizleme numara son dosyalar
+Belge aç	Alt+F1 Düzenle veya menü tıklaması	masa_menu_secim masa_uygulama_ac belge_ac belge_ac_icerik belge_duzenle_ac belge_yeni	tur iskelet belge.t numara katla gecmis yol
+Belge aç	Dosyalar Enter	dosya_tus dosya_secili masa_belge_tur masa_uygulama_ac belge_ac_icerik belge_duzenle_ac	dosya.sec yol t indeks ileti onizleme numara son dosyalar
 Belge aç	Dosyalar Aç	masa_arac_fare masa_tus_yolla dosya_tus dosya_secili	t.basili kod mod dosya.sec ardından Enter
 Belge aç	Dosyalar çift tıklama	dosya_fare dosya_secili masa_belge_tur masa_uygulama_ac	tik zaman sec yol ardından Enter ile aynı
 Belge aç	Son dosyalar Ctrl+Shift+O Enter	masa_yurut masa_son_dosya_yol masa_belge_tur masa_uygulama_ac	son_dosya_sec son_dosyalar_acik son_dosya_ileti belge eylem
 Belge aç	Arama Enter veya çift tıklama	arama_ac masa_belge_tur masa_uygulama_ac	arama.sec sonuc tur yol cwd
-Belge aç	Sürükleyip Düzenle’ye bırak	dosya_surukle_basla belge_birak belge_birak_icerik	dosya_surukle.yol t indeks numara katla yol ileti son dosyalar
-Belge aç	64 KiB üstü ikinci sunum	masa_yurut belge_ac belge_ac_icerik	onizleme t indeks yol son dosyalar
-Belge aç	Ctrl+Shift+N şablonu	belge_tus_icerik belge_yapistir	belge.t yer kirli gecmis numara katla yol ileti
-Kaydet	Ctrl+S	belge_tus_icerik belge_kisayol belge_kaydet_goster	girdi veya yol kayitli kirli ileti kayit_hata son dosyalar
+Belge aç	Sürükleyip Düzenle’ye bırak	dosya_surukle_basla belge_birak belge_birak_icerik belge_duzenle_ac	dosya_surukle.yol t indeks numara katla yol ileti girdi duzen son dosyalar
+Belge aç	64 KiB üstü ikinci sunum	masa_yurut belge_ac belge_ac_icerik belge_duzenle_ac	onizleme t indeks yol son dosyalar
+Belge aç	Ctrl+Shift+N şablonu	belge_tus_icerik belge_sablon belge_yenilenebilir belge_yeni belge_yapistir	belge.t yer kirli gecmis numara katla yol ileti
+Kaydet	Ctrl+S	belge_tus_icerik belge_kisayol belge_kaydet_goster belge_kaydet_izinli	girdi veya yol kayitli kirli ileti kayit_hata son dosyalar
 Kaydet	Kaydet düğmesi	masa_arac_fare masa_tus_yolla belge_kisayol	kod mod ardından Ctrl+S
-Farklı kaydet	Ctrl+Shift+S veya adsız Ctrl+S ve Enter	belge_tus_icerik belge_girdi_uygula belge_kaydet_goster	girdi duzen yol kayitli kirli ileti kayit_hata
+Farklı kaydet	Ctrl+Shift+S veya adsız Ctrl+S ve Enter	belge_tus_icerik belge_girdi_uygula belge_kaydet_goster belge_kaydet_izinli	girdi duzen yol kayitli kirli ileti kayit_hata
 Farklı kaydet	F4 klasör seçici veya Klasör ve Seç	masa_arac_fare belge_tus_icerik dosya_tus belge_girdi_uygula	dosya.yol duzen girdi ardından Enter
 Kapat	Alt+F4	masa_yurut masa_belge_kirli masa_belge_onay pnc_kimlik_kapat	odak kapat_belge kapat_onay kutu acik
 Kapat	Çarpı	pnc_kapatma_kimligi masa_belge_kirli masa_belge_onay pnc_fare_zaman	aday odak kapat_belge kapat_onay kutu acik
 Kapat	E veya Enter, H veya Esc, kutu düğmeleri	kutu_fare masa_yurut pnc_kimlik_kapat masa_belge_onay	kutu.basili kapat_belge kapat_onay acik
-Kapat	Esc, Ctrl+Shift+Esc veya menü Kapat	masa_yurut masa_kirli_bul masa_belge_onay masa_kapanis	menu_cik cik masa_no odak kapat_belge masa_kayit
-Kapat	Terminalde masaustu kapat	term_duzen masa_yurut	duzen komut oturum çıkış kodu
+Kapat	Esc, Ctrl+Shift+Esc veya menü Masaüstünden çık	masa_yurut masa_kirli_bul masa_belge_onay masa_kapanis	menu_cik cik cikis_istegi masa_no odak kapat_belge masa_kayit
+Kapat	Terminalde masaustu kapat	term_duzen masa_yurut masa_kirli_bul masa_belge_onay masa_kapanis	duzen komut oturum cikis_istegi kapat_belge masa_kayit
+Kapat	Seri kabukta masaustu kapat	masa_durum_oku masa_yurut masa_kirli_bul masa_belge_onay masa_kapanis	yeni_durum kabuk_istedi cikis_istegi kapat_belge masa_kayit
 Kapat	Güç menüsü, yeniden başlat, uyku	masa_yurut masa_kirli_bul kutu_ac masa_oturum_kaydet	kapatma kutu guc_onay_paneli durum masa_kayit
 Pencere aç	Alt+F1, menü tıklaması, Alt+T/D/A, simge çift tıklama	masa_kisayol_eylem masa_menu_secim masa_uygulama_ac pnc_ac	eylem belge no tur odak cwd iskelet x y gen yuk
 Pencere aç	Yeni pencere veya kapalı yuvayı kullan	masa_uygulama_ac term_yeni term_oturum_yenile masa_ilk_alan_hesapla	oturum_bolge konsol duzen vt araclar sec_bas sec_son geri
@@ -47,6 +48,6 @@ Ayar değiştir	Ayarlar tıklama veya oklar ve Enter	masa_ayar_tus masa_ayar_sec
 Ayar değiştir	İşlev tuşları veya araçlar	masa_arac_fare masa_ayar_tus masa_ayar_sec	sec sistem olcek kip_son ileti
 Ayar değiştir	Ctrl+Alt+Boşluk veya Klavye satırı	masa_ayar_sec masa_ayar_klavye	sistem klavye ileti
 Ayar değiştir	İlk açılış F3/F4 ve sonraki başlangıç	masa_ilk_acilis masa_ilk_kaydet masa_erisim_oku	buyuk karsit sistem
-Oturumu kaydet	Menü Kapat veya Esc	masa_kapanis masa_oturum_kaydet	tur geometri masa_no kucuk odak terminal.cwd CRC
+Oturumu kaydet	Menü Masaüstünden çık, Esc, Terminal veya seri kabuk	masa_kapanis masa_oturum_kaydet	tur geometri masa_no kucuk odak terminal.cwd CRC
 Oturumu kaydet	Eski iki terminal kipi	masa_kapanis masa_oturum_yaz	kayit kayit_yolu pencereler
-Oturumu kaydet	Güç olayı veya kabuktan çıkış isteği	masa_yurut masa_oturum_kaydet	durum masa_kayit odak pencereler CRC
+Oturumu kaydet	Güç olayı	masa_yurut masa_oturum_kaydet	durum masa_kayit odak pencereler CRC
