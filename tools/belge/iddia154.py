@@ -133,7 +133,7 @@ def yol_durumu(yol, ad, satir):
         return "tarihî veya dış ad"
     if "$" + ad in satir:
         return "betik değişkeni"
-    if p.parts[0] == "build" or yol.name == "Kurulum_Paket.md" and "linux/" in ad:
+    if p.parts[0] == "build" or yol.name == "Kurulum_Paket.md" and ("linux/" in ad or ad == "editor/kemgu.vsix"):
         return "ürün"
     if p.parts[0] not in KOKLER and not ad.startswith("../") and p.suffix in (".img", ".elf", ".png", ".txt", ".sh"):
         return "konuk veya paket"

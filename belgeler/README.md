@@ -28,6 +28,7 @@ bir sanal makine açabilirsin. Bir dil kuralında farklı anlatımlarla karşıl
 - [Sistem çağrıları ve kullanıcı ABI’si](KEMGU_OS_Syscall_ABI.md)
 - [Dil rehberi](KILAVUZ.md)
 - [Anahtar sözcükler](dil/anahtar.md)
+- [Düzenleyicide KEMGU yazma](Duzenleyici.md)
 - [Editör gramerinin kapsamı](dil/editor.md)
 - [Sözdizimi ve öncelik](dil/gramer.md)
 - [Panik ve çıkış](dil/panik.md)

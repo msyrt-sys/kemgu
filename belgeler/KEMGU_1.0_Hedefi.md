@@ -206,7 +206,7 @@ H8 için [sürüm notları](Surum_Notlari_1.0.md) geçerlidir.
 | H1.13 | Kabuk tepe belleği · ≤ 160 MB | derleme_olcum | açık | — | - |
 | H1.14 | Tohumdan CI · Windows ve Linux yeşil | - | ölçülmüyor | — | - |
 | H2.1 | Dil tanımı · Her kuralın olumlu ve olumsuz örneği geçer | dil_tanimi | karşılandı | 2026-12-29 · 766ed45494 | D-1032…1044 |
-| H2.2 | Anahtar sözcük dizini · = 41 | anahtar_kelime_kapisi | açık · ölçüm 46, eşik = 41 | 2026-12-29 · 766ed45494 | - |
+| H2.2 | Anahtar sözcük dizini · = 41 | anahtar_kelime_kapisi | bayat · belgeler/KEMGU_Grammar_EBNF.md | 2026-12-29 · 766ed45494 | - |
 | H2.3 | Kaynak uyumu ve açık dil kararları · 1.x sözü kesinleşir, kapsam dışı kararlar ayrılır | - | ölçülmüyor | — | - |
 | H3.1 | Garanti korpusu · İhlal, modül ve geçerli programlar beklenen sonucu verir | garanti | açık | — | D-1023…1044 |
 | H3.2 | Garanti envanteri · Her garantiye karşı örnek, sabotaj ve olumlu örnek | - | ölçülmüyor | — | - |
