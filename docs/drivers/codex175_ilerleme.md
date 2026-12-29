@@ -41,3 +41,7 @@ Geri alma deneyi aynı derleme ve sayaçla `--taban 5bcf08890` üzerinden eski m
   İlk ham karşılaştırmada dosya izindeki CRLF farkı aracın Linux'ta da CR silmesinden
   kaynaklandı. Yalnız konak satır sonunu dönüştürdüm, metin uzunluğunu da çıktıya ekledim.
   Tekrar 34/34 çıkış 0, tabanla aynı. Toplu geri alma hâlâ 52 kırmızı.
+- 18.49 · Bellek düzeltmesi · İlk sıralama denemesinde 10N sonunda çağıranın bölgesinde
+  5152 bayt kalıyordu. Kaynak ve hedefi ayrı geçiş işlevine verince 0 oldu.
+  `--taban cbbe22b52 sirali` aynı çıktı izi ve aynı yazma sayısıyla yalnız bellekten kırmızı.
+  Tüm 17 programda eski kurucu ve tahliyeli derleme karşılaştırması tekrar 34/34.

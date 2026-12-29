@@ -114,6 +114,29 @@ genel işlev birlestir_sirali<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
     ver sonuc;
 }
 
+// Her turda hedefin tamamı yazılır. Eşi olmayan son dilim de taşınır.
+işlev sirali_gecis<T>(kaynak: Dizi<T>, hedef: Dizi<T>, n: tam32, en: tam32) {
+    değişken baş = 0;
+    iken baş < n {
+        değişken orta = n;
+        eğer en < n - baş { orta = baş + en; }
+        değişken son = n;
+        eğer en < n - orta { son = orta + en; }
+        değişken sol = baş;
+        değişken sağ = orta;
+        iken baş < son {
+            eğer sağ == son veya (sol < orta ve değil (kaynak[sağ] < kaynak[sol])) {
+                hedef[baş] = kaynak[sol];
+                sol = sol + 1;
+            } değilse {
+                hedef[baş] = kaynak[sağ];
+                sağ = sağ + 1;
+            }
+            baş = baş + 1;
+        }
+    }
+}
+
 // Artan uzunluklu sıralı dilimleri birleştir. Geçici dizi bir kez kurulur.
 // Eşitlikte soldakini seçerek özgün sırayı ve dizinin kimliğini koru.
 genel işlev hizli_sirala<T>(xs: Dizi<T>) -> Dizi<T> {
@@ -130,33 +153,11 @@ genel işlev hizli_sirala<T>(xs: Dizi<T>) -> Dizi<T> {
         k = k + 2;
     }
     eğer k < n { dizi_ekle(ara, xs[k]); }
-    değişken kaynak = ara;
-    değişken hedef = xs;
     değişken gecicide = doğru;
     değişken en = 2;
     iken en < n {
-        değişken baş = 0;
-        iken baş < n {
-            değişken orta = n;
-            eğer en < n - baş { orta = baş + en; }
-            değişken son = n;
-            eğer en < n - orta { son = orta + en; }
-            değişken sol = baş;
-            değişken sağ = orta;
-            iken baş < son {
-                eğer sağ == son veya (sol < orta ve değil (kaynak[sağ] < kaynak[sol])) {
-                    hedef[baş] = kaynak[sol];
-                    sol = sol + 1;
-                } değilse {
-                    hedef[baş] = kaynak[sağ];
-                    sağ = sağ + 1;
-                }
-                baş = baş + 1;
-            }
-        }
-        değişken eski = kaynak;
-        kaynak = hedef;
-        hedef = eski;
+        eğer gecicide { sirali_gecis(ara, xs, n, en); }
+        değilse { sirali_gecis(xs, ara, n, en); }
         gecicide = değil gecicide;
         eğer en >= n - en { en = n; } değilse { en = en * 2; }
     }

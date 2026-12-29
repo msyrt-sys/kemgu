@@ -310,8 +310,12 @@ def denetle(ad, d, isler, n):
     if ad in ("mat_konum", "tablo_bul", "tablo_koy", "tablo_sil"):
         if any(s["bol"] != 1 for s in d):
             return False
-    if ad == "hizli_sirala" and not (0 < d[0]["oku"] <= 16*n and d[0]["ekle"] == n):
-        return False
+    if ad == "hizli_sirala":
+        # Geçici dizi çağıranın bölgesinde kalmamalı.
+        if any(s["bolge"] for s in d):
+            return False
+        if not (0 < d[0]["oku"] <= 16*n and d[0]["ekle"] == n and 0 < d[0]["yaz"] <= 7*n):
+            return False
     if ad in ("json_yaz", "ja_metin") and any(s["metin"] != 1 for s in d):
         return False
     if ad == "ja_sayi" and any(s["sayi"] or not s["metin"] for s in d):
