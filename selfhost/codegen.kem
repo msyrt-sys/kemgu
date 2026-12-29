@@ -20709,6 +20709,7 @@ işlev generic_arg_bagla(p: &değişken Ayr, idx: tam32, fad: metin, j: tam32) -
 işlev arg_beklenen_tam(p: &değişken Ayr, idx: tam32, key: metin, j: tam32, v: tam32, metot: mantıksal) -> metin {
     p.tb_haric = v;
     değişken t: metin = "?";
+    değişken g: metin = "?";   // tipi belli argümanların bağladığı kadarı
     eğer dizi_al(p.a_tk, v) != TK_LAMBDA {
         değişken zayif: mantıksal = metin_icerir(tam_tur(p, v, 0), "?");
         p.tb_guclu = doğru;
@@ -20718,6 +20719,7 @@ işlev arg_beklenen_tam(p: &değişken Ayr, idx: tam32, key: metin, j: tam32, v:
         eğer (zayif == yanlış) ve metin_icerir(t, "?") { p.tb_haric = 0 - 1; t = cagri_param_tam(p, idx, key, j, metot); }   // kendi kanıtı: `d1(değer(1), [değer(1), k])`
         p.tb_guclu = yanlış;
         eğer (zayif == yanlış) veya (metin_icerir(t, "?") == yanlış) { p.tb_haric = 0 - 1; ver t; }
+        g = t;
     }
     p.tb_once = doğru;
     t = cagri_param_tam(p, idx, key, j, metot);
@@ -20725,6 +20727,10 @@ işlev arg_beklenen_tam(p: &değişken Ayr, idx: tam32, key: metin, j: tam32, v:
     // öncekiler belirlemiyorsa `T`yi üretimde bu argüman bağlar; sonrakiler ancak o eksikse (`ilk([], a)`) söz sahibidir
     eğer metin_icerir(t, "?") { eğer (dizi_al(p.a_tk, v) != TK_LAMBDA) ve metin_icerir(tam_dogal(p, v), "?") { t = cagri_param_tam(p, idx, key, j, metot); } }
     p.tb_haric = 0 - 1;
+    // [D-1398] Ötekilerin bağlamadığı terimi argümanın kendisi verir: `c2([tamam(1), hata(300)], m)` → Dizi<sonuç<tam32, metin>>. Yarım
+    // bağlam tümden düşüyor, öğeler hiç sorulmuyordu.
+    t = tam_birlik(p, g, t);
+    eğer metin_icerir(t, "?") ve (metin_baslar(t, "?") == yanlış) ve (dizi_al(p.a_tk, v) != TK_LAMBDA) { t = tam_birlik(p, t, tam_dogal(p, v)); }
     ver t;
 }
 işlev cagri_param_tam(p: &değişken Ayr, idx: tam32, key: metin, j: tam32, metot: mantıksal) -> metin {
@@ -23807,6 +23813,20 @@ işlev lam_ver_uyumsuz(p: &değişken Ayr, lam: tam32, n: tam32, tam: metin) -> 
     eğer metin_uzunluk(h) == 0 { ver yanlış; }
     eğer metin_esit(h, "boş") veya metin_esit(tam, "boş") { ver metin_esit(h, tam) == yanlış; }
     ver yuk_uyumsuz(p, h, dizi_al(p.cocuk, dizi_al(p.a_cb, n)));
+}
+// [D-1396] İlk `ver`in eksik terimini (`ver hiç`) sonraki `ver` tamamlar, dizi öğelerindeki gibi (`oge_birikimi`).
+işlev lam_ver_birik(p: &değişken Ayr, lam: tam32, tam: metin) -> tam32 {
+    değişken i: tam32 = dzt_ilk(&değişken p.lmd_x, p.lamd_n, lam);
+    eğer i < 0 { ver 0; }
+    değişken h: metin = dizi_al(p.lamd_tam, i);
+    eğer (metin_icerir(h, "?") == yanlış) veya metin_baslar(h, "?") veya tam_farkli(h, tam) { ver 0; }
+    değişken y: metin = tam_birlik(p, diyez_ac(p, h), diyez_ac(p, tam));
+    eğer metin_esit(y, h) == yanlış {
+        eğer metin_uzunluk(dizi_al(p.lamd_e, i)) == 0 { dizi_yaz(p.lamd_e, i, h); }   // temkinli görünüş eskisi gibi kalır
+        dizi_yaz(p.lamd_tam, i, y);
+        p.tcag = p.tcag + 1;
+    }
+    ver 0;
 }
 // [D-1331] Tipi bilinmeyen dönüş: `bir()` / `sıfır()`, tamsayı literali, böyle dönen kapanışın çağrısı ve bunların aritmetiği. Tek başına
 // (bağlamsız) tam32 kurulur, tamsayı bekleyen her yere girer; metin ya da kesirli bekleyen yere giremez.
@@ -35177,6 +35197,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         eğer dizi_al(p.a_cs, idx) > 0 {
             lvt = ifade_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)), "?");
             lvm = tam_deger(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)));
+            eğer metin_esit(lvm, "?") ve hic_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))) { lvm = "seçimlik<?>"; }
             eğer (p.odunc_lam == p.gyl_dugum) ve (p.odunc_lam >= 0) ve kapanis_birim_mi(p, son_cocuk(p, p.odunc_lam)) { lvt = "tam32"; lvm = lvt; }   // [D-1287]
         }
         eğer p.aktif_donus_tn >= 0 { lvt = p.aktif_donus; lvm = tam_tip(p, p.aktif_donus_tn); }   // [D-1036]
@@ -35187,6 +35208,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer lam_birim_yaz(p, p.odunc_lam, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)), dizi_boyut(p.lamd_e) > len, lvt, lvm) { sekil_hata(p, idx, "T020"); }
         }
         eğer (p.aktif_donus_tn < 0) ve (dizi_al(p.a_cs, idx) > 0) { eski_lam_yaz(p, len, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))); }
+        eğer p.aktif_donus_tn < 0 { lam_ver_birik(p, p.odunc_lam, lvm); }
     }
     eğer (ad_tk == TK_VER) {
         // [D-499] G006 C ile AYNI SIRADA: `ver` dalinin EN BASINDA.
