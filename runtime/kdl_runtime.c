@@ -1803,7 +1803,7 @@ int64_t kdl_gorev_birlestir(KdlGorev *g) {
 }
 /* [D-1620] G615: sonuc isaretci tasiyabilir. Bit 2 = gorevin ayirdiklari YALNIZ donus degeriyle disari cikar (kanit codegen'de):
  * gorevin bolgesi `rho`ya katilir, sonuc `rho` kadar yasar. Kanit yoksa eskisi gibi sizar. */
-int64_t kdl_gorev_birlestir_r(KdlBolge *rho, KdlGorev *g) {
+int64_t kdl_gorev_birlestir_bolge(KdlBolge *rho, KdlGorev *g) {
     int64_t r = gorev_bekle(g);
     if ((g->rho_serbest & 1) && g->rho) kdl_bolge_serbest(g->rho);
     else if ((g->rho_serbest & 4) && g->rho) {
@@ -3159,6 +3159,53 @@ uint64_t kdl_tahliye_esik_sonra(const KdlBolge *yeni) {
     uint64_t iki = 2u * kdl_bolge_kullanim(yeni);
     return iki > taban ? iki : taban;
 }
+
+/* [D-1624] KAPALI DÖNGÜ: turun ayırdıklarına tur bitince ulaşan yok. Döngü girişinde bölgenin yeri işaretlenir (işaret bölgenin
+ * içindedir), tur başında artık yarım bloğu geçtiyse, döngü çıkışında her zaman işarete dönülür. İşaretten sonra açılan bloklar başta,
+ * `kdl_bolge_ekle` ile gelenler sondadır. Eşik 0 (sınama) her turda döner. ASan'da işaretin bloğu kapatılır: turun ayırdığı her şey
+ * kendi bloğunda durur, dönüşte `free` edilir, kaçan değer görünür. */
+typedef struct { KdlBolgeBlok *bas, *son; KdlBolge *kabuk; uint64_t on, kul, eski_kul; int32_t blok; } KdlBolgeIsaret;
+KdlBolge *kdl_bolge_dongu(void) {   /* çoğu döngü az ayırır: ilk blok 1 KB */
+    KdlBolge *b = kdl_bolge_olustur();
+    if (b) b->ilk_kap = 1024;
+    return b;
+}
+KdlBolgeIsaret *kdl_bolge_isaretle(KdlBolge *b) {
+    KdlBolgeBlok *ilk = b->bas;
+    uint64_t on = ilk ? ilk->kullanilan : 0;
+    KdlBolgeIsaret *m = (KdlBolgeIsaret *)kdl_bolge_ayir(b, sizeof *m);
+#ifdef KDL_ASAN
+    atomic_fetch_sub_explicit(&kdl_bolge_canli_bayt, b->bas->kapasite - b->bas->kullanilan, memory_order_relaxed);
+    b->bas->kapasite = b->bas->kullanilan;
+#endif
+    m->bas = b->bas; m->son = b->son; m->kabuk = b->kabuk;
+    m->on = b->bas == ilk ? on : 0;
+    m->kul = b->bas->kullanilan; m->eski_kul = b->eski_kul; m->blok = b->blok_sayisi;
+    return m;
+}
+static void bloklari_birak(KdlBolgeBlok *x, const KdlBolgeBlok *dur) {
+    while (x != dur) {
+        KdlBolgeBlok *s = x->sonraki;
+        atomic_fetch_sub_explicit(&kdl_bolge_canli_bayt, x->kapasite, memory_order_relaxed);
+        free(x);
+        x = s;
+    }
+}
+static void isarete_don(KdlBolge *b, const KdlBolgeIsaret *m, uint64_t kul) {
+    KdlBolgeIsaret i = *m;
+    bloklari_birak(b->bas, i.bas);
+    bloklari_birak(i.son->sonraki, NULL);
+    i.son->sonraki = NULL;
+    if (kdl_tahliye_esik_ilk() == 0 && i.bas->kullanilan > i.kul) memset(i.bas->veri + i.kul, 0xDD, (size_t)(i.bas->kullanilan - i.kul));
+    i.bas->kullanilan = kul;
+    for (KdlBolge *c = b->kabuk; c != i.kabuk; ) { KdlBolge *s = c->kabuk; kabuk_ver(c); c = s; }
+    b->bas = i.bas; b->son = i.son; b->kabuk = i.kabuk; b->eski_kul = i.eski_kul; b->blok_sayisi = i.blok;
+}
+void kdl_bolge_tur(KdlBolge *b, const KdlBolgeIsaret *m) {
+    uint64_t k = b->eski_kul + b->bas->kullanilan - m->eski_kul - m->kul;
+    if (k >= KDL_BOLGE_VARSAYILAN / 2 || (k && kdl_tahliye_esik_ilk() == 0)) isarete_don(b, m, m->kul);
+}
+void kdl_bolge_don(KdlBolge *b, const KdlBolgeIsaret *m) { isarete_don(b, m, m->on); }
 
 /* [D-840] E4k-A3c — HAM YAZIMDA YÜKSELTME (tasarım §9.4-2). `güvensiz` kodda ham işaretçi üzerinden
  * (`*p = v`) yazılan, bölge referansı taşıyan bir değer, hedef YIĞIN DIŞINDAYSA (fiziksel sayfa, küresel
