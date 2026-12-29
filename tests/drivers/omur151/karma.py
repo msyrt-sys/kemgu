@@ -2,7 +2,6 @@
 import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
 
 import bellek111
 from hazirla import UYG, degis, surec_elf
@@ -27,9 +26,8 @@ def derle(w, arm, ad, adet, adim, tahliye):
 
 
 def kos(arm):
-    with TemporaryDirectory(dir='build', prefix='k151-') as tmp, patch.object(olc, 'derle', derle), \
-         patch.object(olc, 'ISINMA', 300):
-        sonuc = olc.kos(Path(tmp).resolve(), arm, ['karma'], 3300, 300, 'bugun',
+    with TemporaryDirectory(dir='build', prefix='k151-') as tmp:
+        sonuc = olc.kos(Path(tmp).resolve(), arm, ['karma'], 3300, 300, 'bugun', hazirlayici=derle, isinma=300,
                         argumanlar={'karma': ' terminal 1'})
     seri, = sonuc.values()
     for alan, v in ozet('karma', '60dk', seri, 3300, 300).items():

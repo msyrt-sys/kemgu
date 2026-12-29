@@ -384,6 +384,8 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken xs: Dizi<HsIstemci> = []; değişken i: tam32=0;
     iken i<8 { dizi_ekle(xs,hs_yeni(p+256+(i olarak tam64)*HS_ISTEMCI_BOY)); i=i+1; }
     kag_satir(metin_birlestir("HTTP dinliyor ",tam_metin(port)));
+    // Önceki isteğin geçici metinlerini yeni olay beklemeden bırak.
+    kem_tahliye_esik_ayarla(0);
     iken doğru {
         değişken acik: tam32=0; i=0;
         iken i<8 { değişken kayit: HsIstemci=dizi_al(xs,i); eğer kayit.dosya>=0 { acik=acik+1; } i=i+1; }

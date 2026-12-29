@@ -15,7 +15,7 @@ def denetle(liste, s):
         raise ValueError('sunucu tahliye listesinden çıktı')
     if 'dosyalar' not in liste:
         raise ValueError('dosyalar tahliye listesinden çıktı')
-    if liste - {'sunucu', 'dosyalar'}:
+    if liste != {'sunucu', 'dosyalar', 'saat', 'yilan', 'kelime_avi', 'daha'}:
         raise ValueError('yeni adayın adres ömrünü ve eşiklerini kaydet')
     s = re.sub(r'\s+', '', kod(s))
     # İzinli iki metin adresi de aynı çağrıda tüketilir. Başlığı bir sonraki

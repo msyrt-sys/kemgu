@@ -131,9 +131,20 @@ define internal void @son140(i64 %bas) alwaysinline {{
 ASIL = surec_elf.ir_nesne
 
 
+def bellek_denetle():
+    bilgi = Path('/proc/meminfo')
+    if bilgi.exists() and int(bilgi.read_text().split('MemAvailable:')[1].split()[0]) < 10*1024**2:
+        raise RuntimeError('Derleme için 10 GiB kullanılabilir bellek gerekli')
+
+
 def derle(w, arm, ad, adet, adim, tahliye):
-    assert int(Path('/proc/meminfo').read_text().split('MemAvailable:')[1].split()[0]) >= 10*1024**2
+    bellek_denetle()
     kaynak_yol, ek = kaynak(w, ad, adet, adim)
+    if ad == 'sunucu' and not tahliye:
+        yalin = w/'sunucu.kem'
+        yalin.write_text(degis(kaynak_yol.read_text(encoding='utf-8'), 'kem_tahliye_esik_ayarla(0);', ''),
+                         encoding='utf-8', newline='')
+        kaynak_yol = yalin
     if ad == 'dosyalar':
         # Geçici giriş de üretimin eşiğini kullansın. Yalın karşılaştırmada
         # çalışma zamanı bağlı olmadığından eşiği ayarlayacak çağrı yoktur.

@@ -61,6 +61,8 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
     eğer p == 0 veya sis_ekran_bilgi(p) < 0 { ver 2; }
     değişken sut: tam64 = (sis_alan(p,0)-8)/2; değişken sat: tam64 = sis_alan(p,1)/2;
     eğer sis_ekran_temizle(1056832) < 0 { ver 2; }
+    // Bir sonraki saniyeyi beklerken önceki saat metnini tutma.
+    kem_tahliye_esik_ayarla(0);
     iken doğru {
         eğer sis_saat(p) != 0 { sis_metin("HATA RTC"); sis_bayt_yaz(1,10); ver 2; }
         değişken m: metin = metin_birlestir(sa_iki(sis_alan(p,3)),":");

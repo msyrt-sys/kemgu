@@ -8,6 +8,8 @@ Yeni kapı `kullanici_main` üzerinden pencereyi veya iki paneli açar. Geçici 
 
 Kısa ARM64 deneyi önce 662,85 B/iş büyüdü. Ad kopyasını bölgeye almak ve pencereyi tahliyeli derlemek tek başına yetmedi. 512 KiB başlangıç eşiğiyle 512. turda hâlâ sıfır devir ve ısınma sonrasında +196.752 B ölçüldü. Dosyalar bu yüzden kendi eşiğini sıfıra ayarlar. Çalışma zamanı ve diğer süreçlerin eşiği değişmez. Panel zaten `iken doğru` kullanıyordu. LLVM'de pencere bir GeDurum, panel iki GeDurum kökü taşıyor. Pencere ayrıca GePencere, PencereMasa ve fontu taşıyor.
 
+Eski üç argümanlı `ge_kes` kaldırıldı. Dalga 99 panel sınaması kaynakta yapıların sonunu bu işlev adıyla buluyor. Aynı adı taşıyan yeni iki argümanlı yordam yalnız dizin kaydının sınırını koyup `metin_kes` döndürüyor. Yol, üst dizin ve çalışma dizini kopyaları doğrudan `metin_kes` kullanıyor. İlk kaydın altıncı baytı da denetleniyor.
+
 ### Adres ömrü
 
 | Konum | Adres ve son kullanımı |
@@ -36,3 +38,32 @@ QMP duruşlarında kullanıcı ve çekirdek yığınlarından serbest bloklar d�
 ARM64'te beşinci dakikadan 60. dakikaya kadar önce canlı ELF +1.246.096 B ve çerçeveler +1.273.856 B büyüdü. Genel bölge 384,8005 B/tur arttı. Ayrı tarayıcı ölçümünde yalnız sayfa açılıyordu. Karma yükteki web_ciz, araç çubuğu, adres ve başlığı dosya_satir ile çiziyor, orada utf8_coz geçici diziler oluşturuyordu. Artık masa_gecici_ciz bu çağrıya özel bölgeyi bırakıyor. Kalıcı konsola kod değerleri yazılıyor. web_planla ve web_paket_ac tarafından ayrı ayrı yönetilen yerleşim ve sayfa bölgeleri korunuyor. Masaüstünün tamamına tahliye eklenmedi.
 
 Aynı konukta onarımdan sonra 300–3.600 arası 12 örnekte kullanıcı 1.542.384 B, genel bölge 199.672 B, çekirdek 2.651.664 B, boş çerçeve 2.800. Bütün sütunların eğimi, sapması ve net farkı sıfır. Çerçeve baytları kullanıcı sayfalarını da içerdiğinden bu üç ölçüyü üst üste toplamadım.
+
+### Olay ve ömür envanteri
+
+Başlangıçtan sonra süresiz girdi, süre veya bağlantı bekleyebilen son kullanıcı uygulamaları tarandı. Sınırlı iş tamamlanınca çıkan komutlar, bir defalık tanı programları ve yük üreteçleri dahil değil. Burada süre, programın açık kalabildiği dönem ve ölçülen iş sayısıdır. Girdi bekleme aralığı testte hızlandırılır. İlk 256 iş ısınmadır. Bir satırdaki sıfır yalnız sınanan olay için geçerlidir.
+
+| Program veya pencere | Olay ve bitiş | İş | Önceki eğim B/iş | Karar |
+|---|---|---:|---|---|
+| Dosyalar ELF | Dizin değişimi, pencere veya panel kapanana dek | 6.000 | İlk deneyde canlı +258,56 | Bölge kopyası ve her olayda tahliye |
+| Terminal | Harf ekle ve sil, pencere kapanana dek | 1.000 | 0 | Düzenleme bölgesi yeterli |
+| Tarayıcı | Aynı pencerede HTML aç, kapatana dek | 1.000 | 0 | Sayfa bırakılıyor. Çizim için yukarıdaki karma yük de gerekli |
+| Masaüstü | Fare hareketinde hasar hesabı, oturum kapanana dek | 1.000 | 0 | Kayıtlar yeniden kullanılıyor |
+| İzleyici | Görev satırları, pencere kapanana dek | 1.000 | 0 | Geçici çizim bölgesi var |
+| Düzenleyici | Yaz ve geri sil, çıkana dek | 1.000 | 0 | Aynı belge ve geçmişle sabit |
+| nc | Bağlantı bitene dek tuşu gönderim tamponuna çevir | 1.000 | 0 | Sabit tampon |
+| ssh | Kanal kapanana dek tek bayt ilet | 1.000 | 0 | Paket bölgesi geri sarılıyor. Bu test yerel kanal döngüsüdür |
+| sunucu | Durdurulana dek HTTP GET | 1.000 | Canlı +77,5084, net −65.584 B | Zaten tahliyeli. Testere dişini gidermek için her olayda tahliye |
+| Saat | Her saniye RTC metni, tuşa kadar | 256 | Bölge +176,04 ARM64, +192,04 x86_64 | Her saniye geçici metinleri bırak |
+| Kelime Avı | Sağa ve sola hareket, Esc'ye kadar | 256 | Bölge +32 | Her harekette iki hücre metnini bırak |
+| Yılan | Süre sonu, çarpınca yeniden başlat, çıkana kadar | 256 | Bölge +278,925 | Kare metinlerini ve eski oyun dizisini bırak |
+| daha | İleri ve geri gezinme, q'ya kadar | 256 | Bölge +64 | Sayfa numaralarını tur sonunda bırak |
+| ciz | Fare hareketinde artı işaretini çiz, çıkana dek | 256 | 0 | Yüzey ve tampon sabit |
+| goster | Metin penceresini aşağı ve yukarı kaydır, kapatana dek | 256 | 0 | Glifler açılışta hazırlanıyor |
+| tablo | Grafik açıkken çıkış dışı tuş, Esc veya q'ya dek | 256 | 0 | Tablo yalnız başlangıçta çiziliyor |
+
+İlk dört ek uygulamada genel bölge artışı ARM64'te sırasıyla 45.064, 8.192, 71.400 ve 16.384 B. Küçük artışlar 65.584 B'lık yeni bir yığın bloğu gerektirmediğinde de bölge sayacı bunları yakalıyor. Saatin geçici metin boyu saat, dakika ve saniyedeki baştaki sıfırlara bağlı. Sunucunun ilk eğimi yedi tahliye arasındaki değişimden kaynaklanıyordu. Uçlar farkı negatif olduğu halde aynı işte sabit bellek ölçütünü sağlamıyordu.
+
+Saat'in p alanı, Yılan'ın olay ve çizim alanı, Kelime Avı'nın olay tamponu ve daha'nın dosya ile arama tamponları sabit tahsislerdir. Yılan'da rekor metninin adresi yalnız sis_yaz çağrısında kullanılır. Dizi ve metinler türleriyle döngüye girer. HTTP yanıt başlığı için Dalga 140'ın adres denetimi korunur. Yeni tahliye ayarı yalnız ilgili kullanıcı sürecine aittir.
+
+`olay.py` ile karma deneyde süre sayacı eklenmez. Bu günlüklerde görünen sıfır devir ve süre alanları ölçülmemiştir. HTTP deneyinde ise aynı yerel bağlantıdan 256+1.000 GET sonunda ARM64'te 2.010 ve x86_64'te 2.288 devir ölçüldü. İki mimaride de altı bellek sütunu ısınmadan sonra değişmedi. Isınmayı içeren en uzun HTTP devri ARM64'te 37,392 µs ve x86_64'te 11.687,533 µs idi. 8 ms kabul sınırı Dosyalar için tanımlandı.

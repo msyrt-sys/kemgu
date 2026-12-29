@@ -83,6 +83,8 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken kayit: mantıksal=doğru;
     değişken basladi: mantıksal=yanlış; değişken sonraki: tam64=0;
     eğer değil oyun_ciz(y,olay+64,basladi,rekor,kayit) { ver 3; }
+    // Skor metinleri ve bitmiş oyunun dizisi sonraki karede gereksiz.
+    kem_tahliye_esik_ayarla(0);
     iken doğru {
         değişken ms: tam64=-1;
         eğer basladi ve değil y.bitti {
