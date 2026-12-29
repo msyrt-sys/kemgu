@@ -51,10 +51,19 @@ class Oturum:
         self.bellek = []
         self.surum = 0
 
-    def ilet(self, veri):
+    def ilet(self, veri, uri=None):
         self.p.stdin.write(veri)
         self.p.stdin.flush()
-        return oku(self.p.stdout)
+        return self.bekle(uri)
+
+    def bekle(self, uri):
+        # Sunucu etkilenen öteki açık belgeleri kendiliğinden, asıl belgeyi en son yayımlar.
+        # Onları kaydedip beklenen yanıta (uri verildiyse o belgenin tanısına) kadar oku.
+        while True:
+            c = oku(self.p.stdout)
+            if c.get("method") != "textDocument/publishDiagnostics" or c["params"]["uri"] == uri:
+                return c
+            self.tanilar[c["params"]["uri"]] = c["params"]["diagnostics"]
 
     def adim_at(self, dosya, metin, yontem, **params):
         self.adim += 1
@@ -74,7 +83,7 @@ class Oturum:
             # Kaydetme bildiriminin kendisi yanıtsız. Sıra için ardından sorgu.
             g += paket("workspace/symbol", dict(query="olmayan98"), self.adim)
         bas = perf_counter_ns()
-        cevap = self.ilet(g)
+        cevap = self.ilet(g, uri if bildirim and yontem != "didSave" else None)
         us = (perf_counter_ns()-bas)//1000
         durum = Path(f"/proc/{self.p.pid}/status").read_text(encoding="utf-8")
         rss = int(durum.split("VmRSS:")[1].split()[0])
