@@ -1,0 +1,22 @@
+// [D-1395, D-1398] tc217_05'in geçerli ikizi; `n.p2([Cift { a: "x", .. }])` ile son üç çağrı reddediliyordu.
+yapı Cift<A, B> { a: A; b: B; }
+yapı N { a: tam32; }
+uygula N { işlev p2<A, B>(&kendin, d: Dizi<Cift<A, B>>, b: B) -> B { ver b; } }
+işlev p2<A, B>(d: Dizi<Cift<A, B>>, b: B) -> B { ver b; }
+işlev p1<A, B>(d: Cift<A, B>, b: B) -> B { ver b; }
+işlev ok<T, E>(d: Dizi<sonuç<T, E>>, y: E) { }
+işlev okt<T, E>(d: Dizi<sonuç<T, E>>, y: T) { }
+işlev f(n: N, m: metin, t8: tam8, x: tam64, dx: Dizi<tam64>) {
+    p2([Cift { a: 1, b: "b" }], m);
+    p2([Cift { a: 1, b: 100 }], t8);
+    p2([Cift { a: 1, b: x }, Cift { a: 2, b: x }], x);
+    n.p2([Cift { a: 1, b: "b" }], m);
+    n.p2([Cift { a: "x", b: 30 }, Cift { a: "y", b: 8589934592 }], x);
+    p2([Cift { a: hiç, b: "e" }], m);
+    n.p2([Cift { a: hiç, b: 100 }], t8);
+    ok([tamam(1), hata("e")], m);
+    okt([hata("e"), tamam([])], dx);
+    okt([hata("e"), tamam([1, 8589934592])], dx);
+    p1(Cift { a: "hi", b: [1, 8589934592] }, dx);
+}
+işlev main() -> tam32 { ver 0; }
