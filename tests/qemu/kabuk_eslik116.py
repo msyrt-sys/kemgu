@@ -6,6 +6,7 @@ import sys
 
 from ag104 import CEKIRDEK, SeriAkis, SurecConsole, boot, cekirdek_derle, derle, imajlar, kabuk_ac, seri_komut
 from arm_kabuk_parite import ISTEM
+from bekle import bekle
 from dalga12_kahin import RTC
 from hizmet111 import baglan
 from http111 import VERI, iste, yanit
@@ -34,6 +35,26 @@ def paket(w, d, arm):
         derle(d, Path(f'test/kullanici/{ad}.kem'), elf, arm=arm)
         dosya[elf.name] = elf.read_bytes()
     return dosya
+
+
+def arm_tcp_iade(q, w, sim):
+    # HTTP istemcisi kapandı. Tek kabul edilmiş akış FIN ve TIME_WAIT
+    # boyunca kalabilir, süreç FD'si ile dinleyici hemen bırakılmış olmalı.
+    sk = sayac(q, w, sim['sk_alan'])
+    assert sk
+
+    def kalan():
+        tablo = bellek(q, w, sk, 32*1024)
+        kayitlar = [i for i in range(0, len(tablo), 1024) if any(tablo[i:i+8])]
+        assert len(kayitlar) <= 1, kayitlar
+        for i in kayitlar:
+            # SkKayit.tur, durum ve ARM AV_FD.
+            assert int.from_bytes(tablo[i+8:i+12], 'little') == 1
+            assert int.from_bytes(tablo[i+12:i+16], 'little') == 2
+            assert not any(tablo[i+768:i+776])
+        return kayitlar
+
+    bekle('ARM HTTP son ACK ve TCP iadesi', kalan, lambda v: not v, sure=15, aralik=.1)
 
 
 def bos(q, w, sim, c, ilk):
@@ -116,6 +137,8 @@ def dene(w, n, s, q, c=None):
             print('G242', mimari, n, b, kod, flush=True)
             assert b == b'^C\n'+istem and kod == b'143\n'
         assert komut('ps') == b''
+        if arm:
+            arm_tcp_iade(q, w, sim)
         bos(q, w, sim, c, ilk)
     return sonuc
 
