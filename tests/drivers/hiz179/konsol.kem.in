@@ -1,0 +1,55 @@
+// 5 sütun, 2 satır, 44 görünür piksel ve adımda dört ek piksel.
+// İkinci satır temiz. Birinci satırdaki iki boşluk çifti farklı renkte.
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_u8 };
+küresel değişken dolgu179: tam32=0;
+işlev lfb_doldur(p: tam64,n: tam64,renk: tam64) {
+    güvensiz { dolgu179=dolgu179+1; }
+    değişken i: tam64=0;
+    iken i<n { lfb_px(p,192,48,1,i olarak tam32,0,renk); i=i+1; }
+}
+işlev dene179(p: tam64,k: &değişken Konsol,f: PsfFont,x: tam32,b: tam32,adet: tam32) -> tam32 {
+    değişken i: tam32=0;
+    iken i<576 { lfb_px(p,2304,576,1,i,0,0); i=i+1; }
+    değişken e: Ekran=Ekran {fb:p,mmio:0,adim:192,gen:44,yuk:6,kimlik:0,bicim:b};
+    dizi_yaz(k.kirli,0,1);
+    güvensiz { dolgu179=0; }
+    ekran_konsol_ciz(e,f,k,x,1);
+    güvensiz { eğer dolgu179!=adet { ver 8; } }
+    e.fb=p+1152;
+    i=0;
+    iken i<5 {
+        ekran_kod(e,f,x+i*8,1,dizi_al(k.kodlar,i),dizi_al(k.renkler,i) olarak tam64,dizi_al(k.arkalar,i) olarak tam64);
+        i=i+1;
+    }
+    i=0;
+    iken i<144 {
+        eğer sis_alan(p,i olarak tam64)!=sis_alan(p+1152,i olarak tam64) { ver 9; }
+        i=i+1;
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken v: Dizi<dtam8> = bayt_sifir(516);
+    yaz_u8(v,0,54); yaz_u8(v,1,4); yaz_u8(v,3,2); yaz_u8(v,134,129);
+    eşleş konsol_yeni(5,2,255,0x123456) { hata(e)=>{ver 1;} tamam(k0)=>{
+        değişken k: Konsol=k0;
+        dizi_yaz(k.kirli,1,0); dizi_yaz(k.kodlar,2,65);
+        dizi_yaz(k.arkalar,3,0x1234); dizi_yaz(k.arkalar,4,0x1234);
+        değişken n: tam32=0;
+        iken n<3 {
+            eğer n==2 { yaz_u8(v,69,128); }
+            eşleş psf_coz(v) { hata(e)=>{ver 2;} tamam(f)=>{
+                değişken x: tam32=2; değişken adet: tam32=0;
+                eğer n==0 { adet=4; } eğer n==1 { x= -1; }
+                güvensiz {
+                    değişken alan: metin=bellek_al(2304);
+                    değişken sonuc: tam32=dene179(sis_metin_adres(alan),&değişken k,f,x,n%2,adet);
+                    bellek_serbest(alan);
+                    eğer sonuc!=0 { ver sonuc; }
+                }
+            } }
+            n=n+1;
+        }
+    } }
+    ver 0;
+}

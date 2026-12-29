@@ -28,7 +28,16 @@ def dene():
         yol = Path(yer)/'kare.kem'
         yol.write_text(kod, encoding='utf-8', newline='')
         subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh', yol], check=True)
-    print('2048 olay, her adımda 96 × 64 piksel eşit')
+        b = oku('runtime/mimari/x86_64/kem_ekran_bga.kem')
+        kod = parca(b, 'kullan drivers::ekran::psf', 'çıplak işlev dispi_yaz')
+        kod += parca(b, 'çıplak işlev lfb_px(', '// PCI')
+        kod += parca(b, 'işlev ekran_glif(', '// ---- AYNA')
+        kod += parca(sis, 'çıplak işlev sis_metin_adres(', 'çıplak işlev sis_metin(')
+        kod += next(s for s in sis.splitlines() if 'işlev sis_alan(' in s) + '\n'
+        yol = Path(yer)/'konsol.kem'
+        yol.write_text(kod+oku('tests/drivers/hiz179/konsol.kem.in'), encoding='utf-8', newline='')
+        subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh', yol], check=True)
+    print('2048 olayda tüm pikseller ve üç konsol çizimi eşit')
 
 
 if __name__ == '__main__':

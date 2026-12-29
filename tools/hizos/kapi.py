@@ -24,6 +24,7 @@ def denetle(s):
         tavan(ad+'.piksel', k['piksel'], kat*k['degisen'])
     tavan('kaydir.govde', s['kaydir']['govde'], 1_500_000)
     tavan('baslat.sayfa', s['baslat']['sayfa'], 2317)
+    tavan('tcp_tur.konsol', s['tcp_tur']['konsol'], 9_000_000)
     asamalar = ('ovmf_efi', 'cekirdek', 'tarama', 'masaustu')
     a = s['acilis']
     assert sum(s[k]['komut'] for k in asamalar) == a['komut']
@@ -44,7 +45,7 @@ def denetle(s):
                  masaustu=360_000_000, acilis=2_500_000_000, fare=2_000_000, surukle=16_000_000,
                  tus=3_000_000, kaydir=25_000_000, baslat=32_000_000, pid=80_000, boru=400_000,
                  heap=110_000, tur=2_000_000, sayfa=900_000, grup_8=250_000_000, grup_32=960_000_000,
-                 tcp_al=3_200_000, tcp_gonder=500_000, tcp_tur=200_000_000)
+                 tcp_al=3_200_000, tcp_gonder=500_000, tcp_tur=35_000_000)
     for n, limit in [(1, 200_000), (8, 750_000), (32, 2_500_000)]:
         ad = f'sec_{n}'
         assert s[ad]['secim'] == 4096 and s[ad]['yuva'] == n

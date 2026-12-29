@@ -13,3 +13,8 @@ Taban c33f5e2a8, yerel codex/dalga179 dalı. Paralel koşum eki gereği yalnız 
 - calistir_hiz179 geçti (54 sn). Sayfa sayısı 3594 → 2317, 32 süreçte 89.552.399 → 68.607.199 komut. PID 39 ve 40 aynı 17874944 fiziksel tabanını kullandı. Geçici çekirdekte son öbek sayfasının temizliğini kaldırınca ikinci PID 32 ile çıktı. Görev çubuğunu ekran karşılaştırmasıyla tutarlı biçimde ayrıca sayıyoruz.
 - calistir_bm_x86_surec_abi ve hiz174_sifir_qemu geçti. calistir_hiz174 tabandaki FAT sayaç kancasının eski imzasında durdu. Kapsamdaki test düzeltmesi ayrı kayıtta.
 - Seçici dar kapılar döndürdü. Paralel koşum eki gereği ortak denetimler tek sefer kapanışta.
+
+## 3. Konsol
+
+- calistir_hiz174 güncel imzayla geçti. calistir_hiz179 geçti (54 sn). Aynı yankı işinde ekran_kod 36.393.401 → 3.530.327 komut. Yeni sınırda önceki ölçüm kırmızı, yeni ölçüm yeşil.
+- calistir_bm_x86_ekran beş açılışta 307200 pikseli doğruladı. Üç RAM örneği renk, kirli satır, adım dolgusu, kırpma ve boyalı boşlukta hücre çizimine eşit.
