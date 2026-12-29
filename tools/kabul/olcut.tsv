@@ -10,7 +10,7 @@ H1.2	Sabit nokta	İki kuşağın IR çıktısı özdeş	calistir_codegen_bootstr
 H1.3	Komut satırı ve tanılar	Donmuş senaryolarda fark yok	calistir_cli_kahin	otomatik	tests/drivers/mk/79-h1.mk	D-995
 H1.4	Dil sunucusu	Bütün LSP vakaları geçer	calistir_lsp_kahin	otomatik	tools/lsp/*	D-995
 H1.5	Gerçek zaman ve WCET	Kayıtlı tanılar aynı	calistir_rt_kahin	otomatik	tests/drivers/mk/79-h1.mk	D-995
-H1.6	Tek derleyiciyle bütün takımlar	Çekirdek, sürücü, çıplak hedef, QEMU ve G6 birlikte yeşil	-	otomatik	-	-
+H1.6	Tek derleyiciyle bütün takımlar	Çekirdek, sürücü, çıplak hedef, QEMU ve G6 birlikte yeşil	takımlar+G6	dış	Makefile tests/* test/* runtime/* tohum/* selfhost/* drivers/* tools/g6/*	-
 H1.7	Altın metin çıktıları	Tanı ve dökümlerde fark yok	calistir_altin_cikti	otomatik	test/altin/cikti.tsv	D-1018
 H1.8	Altın program sonuçları	IR yapısı ve çalışma sonuçları korunur	calistir_altin_sonuc	otomatik	test/altin/sonuc*	D-1018
 H1.9	C mirası	Donmuş hükümler korunur	calistir_c_mirasi	otomatik	tools/altin/*	D-1018
@@ -56,4 +56,4 @@ H8.4	Dil kitabı	Örnek çıktıları ve retler doğrulanır	calistir_kitap	otom
 H8.5	Kullanıcı kılavuzu	Komut ve çıktılar eşleşir	calistir_kilavuz	otomatik	tests/qemu/kilavuz_oturum.py	-
 H8.6	Belge bağlantıları	Yerel yollar, çapalar ve komutlar geçerli	calistir_belge_baglari	otomatik	belgeler/*	-
 H8.7	Belge ve ölçüm eşliği	Kaçış kollarının tümü sınanır	calistir_belge_kapisi	otomatik	test/belge_kapisi_harness.sh	-
-H8.8	Sürüm notları	1.0 özellikleri ve sınırları kapılara bağlı	calistir_kabul155	otomatik	belgeler/Surum_Notlari_1.0.md tools/kabul/* tests/kabul155/*	-
+H8.8	Sürüm notları	1.0 özellikleri ve sınırları kapılara bağlı	calistir_kabul155	otomatik	belgeler/Surum_Notlari_1.0.md tools/kabul/* tests/kabul155/* tests/kabul156/* tests/drivers/mk/155-kabul.mk	-

@@ -30,3 +30,8 @@ ile önce hedefler okunur. Yasak hedefi çağıracak test_secili yürütülmez.
   çıkarımı 41, eski C ve bugünkü tablo 46, kümeler eşit. Değişik
   sözcük dizini yakalandı. H2.2 eşik 41 ve karar bekliyor.
   Seçim test_tumu.
+- [x] 6 · 07.56–07.58. 846 erişilebilir tariften sentetik --takim
+  günlüğü. İlk denemede kirli tools/kabul H8.8'i bayat gösterdi.
+  Örnek sayısına metin içi açıklama da girmişti, dil okuyucusuyla
+  117 gerçek blok sayıldı. Seçim test_tumu. Köprü rc 0, kart + 322
+  test, 324 doğrulama satırı, 0 atlama.

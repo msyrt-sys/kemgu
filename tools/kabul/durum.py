@@ -11,12 +11,12 @@ import re
 import subprocess
 import sys
 
-from kanit import KOK, Kanit, dogrula, hata, otomatik, sozcuk_sayisi
+from kanit import KOK, Kanit, dogrula, hata, otomatik, sozcuk_sayisi, tum_takim
 
 sys.path.insert(0, str(KOK / "tools/kapi"))
 from kapi_haritasi import harita_oku
 from kapi_secici import degisenler, kurallari_oku, yollar
-from kayit_denetimi import SURUCU_MK, alt_make_ulasimi
+from kayit_denetimi import SURUCU_MK, TAKIMLAR, alt_make_ulasimi, kapi as kapi_mi
 from make_tarifleri import tarifleri_oku
 
 sys.path.insert(0, str(KOK / "test/olcum"))
@@ -74,11 +74,15 @@ def fiziksel(yol, liste):
     return kayit
 
 
-def kapilar(*takimlar):
+def kapilar(*takimlar, tumu=None):
     ana = tarifleri_oku(KOK)
     alt = tarifleri_oku(KOK, "Makefile", SURUCU_MK)
     takimda = set().union(*(alt_make_ulasimi(ana, alt, ad)
                             for ad in takimlar or ("test_tumu",)))
+    if tumu is not None:
+        ulasim = set().union(*(alt_make_ulasimi(ana, alt, ad) for ad in TAKIMLAR))
+        tumu.update(ad for ad, t in (alt | ana).items()
+                    if ad in ulasim and kapi_mi(ad) and t.komut.strip())
     return {ad: ad in takimda for ad, t in (alt | ana).items()
             if ad.startswith("calistir_") and t.komut.strip()}
 
@@ -124,7 +128,7 @@ class Yuzey:
         return ""
 
 
-def degerlendir(m, tarifler, kayit, izler, yuzey, dil=None):
+def degerlendir(m, tarifler, kayit, izler, yuzey, dil=None, gerekli=None):
     ad, tur, kapi = m["id"], m["tur"], m["kapi"]
     fizik = tur == "fiziksel"
     k = izler.get(ad) if fizik or tur == "dış" else kayit.get(kapi)
@@ -142,6 +146,10 @@ def degerlendir(m, tarifler, kayit, izler, yuzey, dil=None):
         # Arşiv hedefi sabittir. Sonraki derleyici değişiklikleri etiketi eskitmez.
         if ad != "H1.11" and (neden := yuzey.bayat(m, k.commit)):
             return sonuc("bayat", neden)
+        if ad == "H1.6":
+            if neden := tum_takim(gerekli, kayit, k):
+                return sonuc("açık", neden)
+            return sonuc("karşılandı", f"{len(gerekli)} kapı ve fiziksel kabul")
         return sonuc("karşılandı", k.gunluk)
     if ad == "H8.3" and (not re.fullmatch(r"\S+:[1-9]\d*", k.kaynak)
                          or k.gunluk != "PXE=KABUK_HAZIR USB=KABUK_HAZIR"):
@@ -198,17 +206,18 @@ def degerlendir(m, tarifler, kayit, izler, yuzey, dil=None):
 
 def rapor(dosya=None, kayitli=False):
     liste = olcutler(DIZIN / "olcut.tsv")
-    tarifler = kapilar()
+    gerekli = set()
+    tarifler = kapilar(tumu=gerekli)
     izler = fiziksel(DIZIN / "fiziksel.tsv", liste)
     izler.update(dis.kayitlar(tablo(DIZIN / "dis.tsv", "id tarih commit kanal kaynak sonuc")))
     if dosya is None:
         yerel = KOK / "build/zaman.tsv"
         dosya = yerel if not kayitli and yerel.is_file() else DIZIN / "takim.txt"
     hedefler = {m["kapi"] for m in liste.values() if m["tur"] == "otomatik" or m["id"] == "H2.2"}
-    kayit = otomatik(dosya, hedefler.union(dil_kaniti.KAPILAR))
+    kayit = otomatik(dosya, hedefler.union(dil_kaniti.KAPILAR, gerekli))
     dil = dil_kaniti.kaynak()
     yuzey = Yuzey(KOK)
-    return [degerlendir(m, tarifler, kayit, izler, yuzey, dil) for m in liste.values()]
+    return [degerlendir(m, tarifler, kayit, izler, yuzey, dil, gerekli) for m in liste.values()]
 
 
 def markdown(sonuclar):

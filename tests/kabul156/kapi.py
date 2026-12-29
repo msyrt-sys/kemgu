@@ -1,5 +1,9 @@
 """Kabul raporunun kaynak ve günlük bozma sınamaları."""
+from collections import Counter
 from copy import deepcopy
+import hashlib
+import subprocess
+from tempfile import TemporaryDirectory
 from dataclasses import replace
 from datetime import date
 from unittest.mock import Mock, patch
@@ -11,6 +15,7 @@ import unittest
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "tools/kabul"))
 import durum
+import kanit
 from durum import c_son, dis, dil_kaniti as dil
 
 
@@ -168,5 +173,94 @@ class Dis(unittest.TestCase):
             self.assertEqual((s["durum"], s["neden"]), ("ölçülmüyor", dis.BEKLENEN[ad]))
 
 
+def tek_derleyici():
+    # Bağımsız belge denetimi ikili gerektirmez. H1.6 için iki özet de şart.
+    son = ".exe" if sys.platform == "win32" else ""
+    yollar = [KOK / "build" / (ad + son) for ad in ("kemgu", "codegen")]
+    if all(p.is_file() and p.stat().st_size for p in yollar):
+        a, b = [hashlib.sha256(p.read_bytes()).hexdigest() for p in yollar]
+        if a == b:
+            print(f"DERLEYICI build/kemgu=build/codegen sha256={a}")
+
+
+class Takim(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.gerekli = set()
+        cls.tarifler = durum.kapilar(tumu=cls.gerekli)
+        cls.head = dis.git("rev-parse", "HEAD")
+        cls.bugun = str(date.today())
+        cls.g6 = durum.Kanit(cls.bugun, cls.head, "deney.log:1", "G6-tam", 0)
+
+    def ornek(self):
+        gunluk = {ad: "OK" for ad in self.gerekli}
+        gunluk.update(
+            calistir_derleme_olcum=c_gunluk(ornek_c()) + (
+                "\nölçek --llvm 20000/5000: 4.50 (tavan 4.5; 4.5/1 sn CPU)"
+                "\nölçek --check 20000/5000: 4.49 (tavan 4.5; 4.49/1 sn CPU)"
+                "\nkabuk --llvm rss_kib 156250 (tohum 111222)"),
+            calistir_tohum_prova="Sabit nokta GEÇTİ: src yok, örnek\nDepo tohumları GEÇTİ: örnek",
+            calistir_codegen_bootstrap="=== kendini derleme sabit noktası: 9999 IR satırı birebir, örnek ===",
+            calistir_kabul155="KABUL155 OK\nKABUL156 OK\nDERLEYICI build/kemgu=build/codegen sha256="+"a"*64,
+            calistir_anahtar_kelime_kapisi="=== anahtar kelime kapısı: 41 sözcüğün tamamı gramerde geçiyor ===")
+        return gunluk
+
+    def test_cli(self):
+        gunluk = self.ornek()
+        self.assertTrue(any(k.startswith("dalga") for k in gunluk))
+        with TemporaryDirectory() as td:
+            yol = Path(td) / "takim.txt"
+            s = f"commit={self.head} tarih={self.bugun}\n"
+            s += "".join(f"KAPI {ad} rc=0\n{gunluk[ad]}\n" for ad in sorted(gunluk))
+            yol.write_text(s, encoding="utf-8", newline="")
+            cikti = subprocess.check_output([sys.executable, "-B", "-X", "utf8",
+                                            durum.__file__, "--takim", yol, "--json"], cwd=KOK)
+            rapor = json.loads(cikti)
+            self.assertEqual(len(rapor), 58)
+            kapanan = {m["id"] for m in rapor if m["durum"] == "karşılandı" and m["tur"] == "otomatik"}
+            self.assertEqual(kapanan, {"H0.1", "H0.2", "H0.3", "H0.4", "H0.5", "H0.6",
+                                       "H1.1", "H1.2", "H1.12", "H1.13", "H8.8"})
+            self.assertEqual(next(m["durum"] for m in rapor if m["id"] == "H2.2"), "kullanıcı kararı")
+            kayit = kanit.takim(yol)
+        self.assertEqual(set(kayit), self.gerekli)
+        self.assertEqual(kanit.tum_takim(self.gerekli, kayit, self.g6), "")
+        self.assertTrue(kanit.tum_takim(self.gerekli, kayit, replace(self.g6, commit="0"*40)))
+        ad = next(k for k in kayit if k.startswith("dalga"))
+        once = kayit.pop(ad)
+        self.assertIn("eksik", kanit.tum_takim(self.gerekli, kayit, self.g6))
+        for kotu in (replace(once, kod=1), replace(once, gunluk="ATLANDI"), replace(once, gunluk="")):
+            kayit[ad] = kotu
+            self.assertIn(ad, kanit.tum_takim(self.gerekli, kayit, self.g6))
+        kayit[ad] = once
+        kayit["calistir_kabul155"] = replace(once, gunluk="KABUL155 OK\nKABUL156 OK")
+        self.assertIn("derleyici", kanit.tum_takim(self.gerekli, kayit, self.g6))
+
+    def test_dil_ortak_kanit(self):
+        # Kaynaklardaki açıklar kapanmış varsayımı yalnız bu bellek içi sınamadadır.
+        veri = dict(dil.kaynak(), acik=[], uyum="")
+        say = Counter(s[0] for s in dil.satirlar("test/garanti/beklenen.tsv"))
+        a, b, c = [say[k] for k in ("ihlal", "modul", "gecerli")]
+        n = sum(len(xs) for xs in dil.dilkural129.oku(dil.oku(dil.TANIM)).values())
+        metinler = {
+            "calistir_dil_tanimi": f"Dil tanımı geçti. {veri['kural']} kural, {n} doğrulama.\n"
+                                   "Kural korpusu geçti. 137 çift, 278 tam hüküm.",
+            "calistir_inceleme": veri["inceleme"],
+            "calistir_garanti": f"GARANTI OK: {a+b+c} program ({a} ihlal, {b} modul, {c} gecerli), "
+                                "25531 sargili, 0 bilinen acik, 0 hata",
+            "calistir_dilkural129": f"{veri['kural']} DT, {veri['cumle']} cümle, 1 taban boşluğu\n1 örnek, 1.00 sn",
+            "calistir_kabul155": "KABUL155 OK\nKABUL156 OK",
+        }
+        kayit = {k: replace(self.g6, gunluk=s) for k, s in metinler.items()}
+        for ad in ("H2.3", "H3.2", "H3.3"):
+            self.assertEqual(dil.birlesik(ad, veri, kayit), "")
+            self.assertIn("G386", dil.birlesik(ad, dict(veri, acik=["G386"]), kayit))
+            for k in kayit:
+                self.assertTrue(dil.birlesik(ad, veri, dict(kayit, **{k: replace(kayit[k], kod=1)})))
+            self.assertTrue(dil.birlesik(ad, veri, dict(kayit, calistir_inceleme=self.g6)))
+
+
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    if not unittest.main(verbosity=2, exit=False).result.wasSuccessful():
+        raise SystemExit(1)
+    tek_derleyici()
+    print("KABUL156 OK")
