@@ -7,7 +7,7 @@ try:
  f.write_bytes(saved.replace(old,'ps2_var:surum>=3 ve (boot&2)==0'.encode()))
  r=subprocess.run(['bash','otomasyon/chatgpt/dogrula.sh','tests/drivers/acpi/fadt_guc_test.kem'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
  Path('build/dalga11_fadt_sabotaj.log').write_bytes(r.stdout)
- assert r.returncode!=0 and 'HATA[C çalıştır]'.encode() in r.stdout,(r.returncode,r.stdout)
+ assert r.returncode==1 and 'HATA[çalıştır] tests/drivers/acpi/fadt_guc_test.kem exit=2'.encode() in r.stdout.splitlines(),(r.returncode,r.stdout)
  print('FADT 8042 biti ters: saf test KIRMIZI',flush=True)
 finally:f.write_bytes(saved)
 p=Path('runtime/mimari/x86_64/kem_guc_hw.kem');original=p.read_bytes();old=b'guc_fadt_yaz();';assert original.count(old)==1

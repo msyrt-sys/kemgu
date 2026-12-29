@@ -12,7 +12,7 @@ for name,path,old,new in cases:
   path.write_bytes(original.replace(old,new))
   if name=='senkron':
    r=subprocess.run(['bash','otomasyon/chatgpt/dogrula.sh','tests/drivers/ps2/fare_test.kem'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-   (w/'saf.log').write_bytes(r.stdout);assert r.returncode!=0
+   (w/'saf.log').write_bytes(r.stdout);assert r.returncode==1 and 'HATA[çalıştır] tests/drivers/ps2/fare_test.kem exit=1'.encode() in r.stdout.splitlines() and b'BASARISIZ senkron' in r.stdout.splitlines()
   red=0
   for i in range(10):
    env=os.environ|{'UEFI_YALNIZ_DERLE':'1','UEFI_KAYNAK':'test/ornekler/kem_os_x86_kabuk.kem'}
