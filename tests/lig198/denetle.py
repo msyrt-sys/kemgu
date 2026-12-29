@@ -27,6 +27,15 @@ TAVAN = {
 # Kaynakta tam bir eşleşme, ardından başarılı derleme ve yalnız hedefte
 # çıktı farkı. Çökme veya yanlış hata kodu bozma kanıtı değildir.
 BOZ = {
+    'metin.dolu_mu': ('ver değil bos_mu(s);', 'ver bos_mu(s);'),
+    'metin.son_indeks': ('değilse { i = i - 16; }', 'değilse { ver değer(i - 1); }'),
+    'metin.kirp_sol': ('vektor_esit(v, bos)) { i = i + 16;', 'vektor_esit(v, bos)) { ver s;'),
+    'metin.kirp_sag': ('vektor_esit(v, bos)) { son = son - 16;', 'vektor_esit(v, bos)) { ver s;'),
+    'istatistik.ist_varyans': ('= ist_varyans64(xs, n);', '= ist_varyans64(xs, n) + 1;'),
+    'temel/sayisal.varyans': ('tam32_sigdir(varyans64(xs, n),', 'tam32_sigdir(varyans64(xs, n) + 1,'),
+    'kripto/cekirdek/sifre_cekirdek.sifre_sifir32': ('i = i - 4;', 'i = i - 5;'),
+    'kripto/cekirdek/sifre_cekirdek.sifre_baytlara': ('dizi_ekle(b,x olarak sabitsüre<dtam8>);',
+                                                     'dizi_ekle(b,(x>>8) olarak sabitsüre<dtam8>);'),
     'metin.bos_mu': ('ver metin_bayt(s, 0) == 0;', 'ver metin_bayt(s, 0) != 0;'),
     'metin.birlestir_liste': ('parcalar[0], ayrac), parcalar[1]', 'parcalar[0], ""), parcalar[1]'),
     'metin.bul_tum': ('dizi_ekle(konumlar, i);','dizi_ekle(konumlar, i + 1);'),
