@@ -140,7 +140,9 @@ def olc(durumlar, tam):
         if d.tani:
             retler.append(d)
         else:
-            gruplar[d.ek, d.aile, d.tip].append(d)
+            # Bu yolda program sonlanabiliyor. Sonraki ölçümleri aynı sürece koyma.
+            ayir = d.ad if d.yer == "çift_değişir" and d.tip == "Kayıt" else ""
+            gruplar[d.ek, d.aile, d.tip, ayir].append(d)
     if not gruplar or not retler:
         raise ValueError("sıfır birleşim")
     for grup in gruplar.values():

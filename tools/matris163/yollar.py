@@ -26,7 +26,11 @@ def durumlar(tipler):
     for t in ("tam8", "tam64", "dtam64"):
         _, kural, a, b = tipler[t]
         for yer, dt in YOL.items():
-            yield Durum(yer, t, "aç", t, b, a, f"DT-BEL-001,{kural},{dt}", "", "", aile="yazma")
+            for i in ("aç", "bütün", "iki_yaz", "kopyala", "ikinci", "çağır"):
+                kurallar = dict.fromkeys(("DT-BEL-001", "DT-SOZDIZIM-001", kural, dt))
+                if i == "çağır":
+                    kurallar["DT-TIP-006"] = None
+                yield Durum(yer, t, i, t, b, a, ",".join(kurallar), "", "", aile="yazma")
         for yer, dt in YONTEM.items():
             tani = neden = ""
             if yer == "alıcı_sabit":
@@ -37,17 +41,35 @@ def durumlar(tipler):
             yield Durum(yer, t, "değiştir", t, b, a, ",".join(kurallar), tani, neden, aile="yazma")
 
 
+    for yer, dt in YOL.items():
+        kurallar = dict.fromkeys(("DT-BEL-001", "DT-TIP-004", "DT-SOZDIZIM-001", dt))
+        for i in ("alan", "iç_alan", "bütün", "kopyala", "ikinci", "iki_yaz", "çağır", "öğe"):
+            t = "Dizi<tam64>" if i == "öğe" else "Kayıt"
+            if i == "çağır":
+                kurallar["DT-TIP-006"] = None
+            yield Durum(yer, t, i, t, 13, 2**34 + 37, ",".join(kurallar), "", "", aile="yazma")
+            kurallar.pop("DT-TIP-006", None)
+
+
 def beklenen(d):
     # Her gözlem ayrı bir sütun. Ağırlıklı toplam iki hatayı birbirine sildirebilir.
     n = d.ilk if d.islem == "aç" else d.yeni
-    return f"{n} {n}"
+    once = {"kopyala": f"{d.ilk} ", "iki_yaz": "29 "}.get(d.islem, "")
+    ikinci = f"{n} " if d.islem == "ikinci" else ""
+    return f"{once}{n} {ikinci}{n}"
 
 
 def onsoz(grup):
     t = grup[0].tur
     ata = "güvensiz { *kendin = n; } ver *kendin;"
-    satirlar = [f"yapı Kap {{ sol: tam32; v: {t}; sağ: tam32; }}",
-                f"uygula {t} {{ işlev koy(&değişken kendin, n: {t}) -> {t} {{ {ata} }} }}"]
+    satirlar = []
+    if t == "Kayıt":
+        satirlar.extend(["yapı İç { v: tam64; yan: tam32; }",
+                         "yapı Kayıt { sol: tam32; orta: tam64; iç: İç; sağ: tam32; }",
+                         "uygula Kayıt { işlev koy(&değişken kendin, n: tam64) { kendin.orta = n; } }"])
+    elif t != "Dizi<tam64>":
+        satirlar.extend([f"yapı Kap {{ sol: tam32; v: {t}; sağ: tam32; }}",
+                         f"uygula {t} {{ işlev koy(&değişken kendin, n: {t}) -> {t} {{ {ata} }} }}"])
     if any(d.yer == "alıcı_generic" for d in grup):
         satirlar.append(f"uygula {t} {{ işlev seç<T>(&değişken kendin, n: {t}, iz: T) -> {t} {{ {ata} }} }}")
     if any(d.yer == "alıcı_varsayılan" for d in grup):
@@ -87,14 +109,8 @@ def ornek(d, ad):
     y, t, a, b = d.yer, d.tur, d.ilk, d.yeni
     destek = ""
     bas = f"değişken x: {t} = {a};"
-    if d.islem == "aç":
-        def oku(r):
-            return f"yaz_tam64((*{r}) olarak tam64); yaz_karakter(' ');"
-        if y == "yerel":
-            islem = "yaz_tam64(x olarak tam64); yaz_karakter(' ');"
-        else:
-            destek, islem = bagla(d, ad, oku)
-        return f"{destek}\nişlev {ad}() -> tam64 {{ {bas} {islem} ver x olarak tam64; }}"
+    if d.islem != "değiştir":
+        return yazma(d, ad)
     x = "x"
     if y == "alıcı_alan":
         x, bas = "k.v", f"değişken k = Kap {{ sol: 31, v: {a}, sağ: 47 }};"
@@ -115,3 +131,61 @@ def ornek(d, ad):
     if y == "alıcı_küresel":
         govde = "güvensiz { " + govde + " }"
     return f"{destek}\nişlev {ad}() -> tam64 {{ {govde} }}"
+
+
+def yazma(d, ad):
+    i, t, n = d.islem, d.tur, d.yeni
+    alan, ilk, yeni = "", str(d.ilk), str(n)
+    komsu = ""
+    if t == "Kayıt":
+        ic = i == "iç_alan"
+        alan = ".iç.v" if ic else ".orta"
+        orta, v = (19, d.ilk) if ic else (d.ilk, 19)
+        ilk = f"Kayıt {{ sol: 31, orta: {orta}, iç: İç {{ v: {v}, yan: 23 }}, sağ: 47 }}"
+        yeni = f"Kayıt {{ sol: 53, orta: {n}, iç: İç {{ v: 59, yan: 61 }}, sağ: 67 }}"
+        # Bütünü değiştirirken yeni komşuların da taşındığını doğrula.
+        if i == "bütün":
+            komsu = "x.sol != 53 veya x.iç.v != 59 veya x.iç.yan != 61 veya x.sağ != 67"
+        else:
+            diger = "x.orta" if ic else "x.iç.v"
+            komsu = f"x.sol != 31 veya {diger} != 19 veya x.iç.yan != 23 veya x.sağ != 47"
+    elif i == "öğe":
+        alan, ilk = "[1]", f"[31, {d.ilk}, 47]"
+        komsu = "x[0] != 31 veya x[2] != 47 veya dizi_boyut(x) != 3"
+
+    def bas(x):
+        return f"yaz_tam64(({x}) olarak tam64); yaz_karakter(' '); "
+
+    def eylem(r):
+        kok = f"(*{r})" if r else "x"
+        hedef = r or "x"
+        oku = hedef + alan if alan else kok
+
+        def ata(s):
+            if alan and i != "bütün":
+                return f"{oku} = {s}; "
+            return f"güvensiz {{ *{r} = {s}; }} " if r else f"x = {s}; "
+
+        islem = ""
+        if i == "kopyala":
+            islem = f"değişken eski: {t} = {kok}; "
+        if i == "iki_yaz":
+            islem = ata(29) + bas(oku)
+        if i == "çağır" and r:
+            islem = f"{r}.koy({n}); "
+        elif i != "aç":
+            islem += ata(yeni if i == "bütün" else n)
+        if i == "kopyala":
+            islem += bas("eski" + alan)
+        return islem + bas(oku)
+
+    destek, islem = ("", eylem(None)) if d.yer == "yerel" else bagla(d, ad, eylem)
+    govde = f"değişken x: {t} = {ilk}; "
+    if i == "ikinci":
+        govde += "değişken başka = &x; "
+    govde += islem
+    if i == "ikinci":
+        govde += bas("başka" + alan if alan else "*başka")
+    if komsu:
+        govde += f"eğer {komsu} {{ yaz_tam64(-503); yaz_karakter(' '); }} "
+    return f"{destek}\nişlev {ad}() -> tam64 {{ {govde} ver x{alan} olarak tam64; }}"

@@ -15,3 +15,11 @@ yüksüz varyant. Bağlam gerektiren diğer geçiciler bölüm 3'te. Seçim ve
 kısa matris geçti (19,22 sn, 1306 ölçüm). Üç sabit alıcı T022. Üç
 küreselde C165-001, iki kipte de özgün değer değişmedi. Öğe alıcısının
 örtük başvurusu belirsiz. Bozmalar bölüm 7'de.
+
+## 2 · Yazma ve geri okuma
+
+11.16 · 138 ek birleşim. Yazılan yol, özgün ad, kopya, ikinci başvuru,
+ara değer ve komşu kontrolleri. C165-002 beş birleşimde tekil kaynakla
+doğrulandı. Üçü -O0'da SIGSEGV, iç alan komşu denetimi -503. Çift
+başvurulu kayıtlar süreç başına bir örnek. Seçim geçti, 65 türev
+güncel, kısa kapı 16,42 sn, 1582 ölçüm, 28 açık kip kaydı.
