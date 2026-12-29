@@ -52,6 +52,9 @@ ekle("dosya", """
     cagir("uzanti", "uzanti(yol175)", "yazdir_metin"),
 ])
 
+KAPASITE = {"birlestir_liste", "kuyruk_cikar", "yigin_cek", "obek_cek"}
+
+
 def denetle(ad, d, isler, n):
     if ad in ("json_yaz", "ja_metin") and any(s["metin"] != 1 for s in d):
         return False
@@ -59,7 +62,7 @@ def denetle(ad, d, isler, n):
         return False
     if ad in ("kucukharf", "buyukharf"):
         return all(s["degistir"] == 0 and s["metin"] == 1 for s in d)
-    if ad == "birlestir_liste" and any(s["buyu"] or not s["ekle"] for s in d):
+    if ad in KAPASITE and any(s["buyu"] or not s["ekle"] for s in d):
         return False
     return 0 < isler[0] and isler[1] <= 7 * isler[0]
 
@@ -111,3 +114,6 @@ ekle("json", """
         }
     }
 """)
+
+for modul, ad in [("kuyruk", "kuyruk_cikar"), ("yigin", "yigin_cek"), ("obek", "obek_cek")]:
+    ekle(modul, "obek_kur(x);" if modul == "obek" else "", [cagir(ad, ad + "(x)")])

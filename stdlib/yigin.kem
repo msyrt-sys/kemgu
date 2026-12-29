@@ -76,8 +76,10 @@ genel işlev yigin_it<T>(y: Dizi<T>, x: T) -> Dizi<T> {
 // Çek (pop) — tepedeki eleman ATILMIŞ yeni yığını döner. Çekilen
 // değer gerekiyorsa önce yigin_tepe ile oku. Boş yığında boş döner.
 genel işlev yigin_cek<T>(y: Dizi<T>) -> Dizi<T> {
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
     değişken n: tam32 = yigin_boyut(y);
+    değişken kalan = 0;
+    eğer n > 1 { kalan = n - 1; }
+    değişken sonuc: Dizi<T> = dizi_olustur(kalan);
     değişken i: tam32 = 0;
     iken i < n - 1 {
         dizi_ekle(sonuc, y[i]);

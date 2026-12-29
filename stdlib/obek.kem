@@ -121,7 +121,9 @@ genel işlev obek_kur<T>(xs: Dizi<T>) -> Dizi<T> {
 // Klasik yol: son eleman köke taşınır, aşağı elenir.
 genel işlev obek_cek<T>(o: Dizi<T>) -> Dizi<T> {
     değişken n: tam32 = obek_boyut(o);
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
+    değişken kalan = 0;
+    eğer n > 1 { kalan = n - 1; }
+    değişken sonuc: Dizi<T> = dizi_olustur(kalan);
     eğer n <= 1 { ver sonuc; }
     dizi_ekle(sonuc, o[n - 1]);
     değişken i: tam32 = 1;
