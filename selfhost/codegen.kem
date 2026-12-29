@@ -2708,7 +2708,10 @@ işlev atla_tip_paramlar_sahipli(p: &değişken Ayr, sahip: metin) -> tam32 {
     ilerle(p);   // '<' — yukarıda denetlendi (C `parser_tuket`, kodu yok)
     değişken devam: mantıksal = doğru;
     değişken pi: tam32 = 0;
-    eğer simdiki_buyuk_mu(p) { devam = yanlış; }
+    eğer simdiki_buyuk_mu(p) {   // [D-1548] `işlev f<>()`, `yapı K<>`, `uygula<>`: liste hiçbir şey tanımlamıyordu
+        kaydet_ileti(p, "P024", "Tip parametre listesi boş. '<>' işaretini kaldırın ya da içine T gibi bir ad yazın.");
+        devam = yanlış;
+    }
     iken devam {
       // [D-802] C parser.c:430 döngüsü her turda önce `>`e bakar → sondaki virgül geçerli (`K<T,>`).
       // Öncesinde self burada GEÇERLİ programı reddediyordu.
