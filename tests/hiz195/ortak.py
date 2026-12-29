@@ -27,6 +27,9 @@ def kaynak(ad, eski):
 
 def kod(eski=False):
     parca = [kaynak(ad, eski) for ad in MODUL]
+    if not eski:
+        p = parca[-1]
+        parca[-1] = p[:p.index("genel işlev suz_buyuk(")] + oku(KOK / "suz.kem.in") + p[p.index("// [bas, bitis)"):]
     for ad in ("json", "arama", "regex"):
         parca.append(oku(KOK.parent / "hiz187" / (ad + ".kem.in")))
     return "\n".join(parca)

@@ -12,3 +12,18 @@ Bu ağaçta yalnız yerel commit. QEMU ve tam takım yok. Her bölümde
    metin dönüşümü 3142 ns. Ayrı seriler, yükten ötürü süreler toplanmaz.
    Seçim `test_tumu`. Ağsız kâhin bağımlılığı yerel pip önbelleğinden
    `build/kahin195` altına açıldı, `python_paketleri.py kahin90` geçti.
+
+2. 00.19 · Uygulama. Her alt işte seçici `test_tumu` verdi.
+   - JSON 13079 → 7275 ns. 185 sayı kapısı tabanda da kırmızıydı
+     (64 yük, 64 metin). İlk tam bloktan tarama ve 18 rakama kadar doğrudan
+     tamsayı dönüşü ile 113 yük ve 61 metin, 400 sonuç geçti. 187 geçti.
+   - Regex 8882 → 3843 ns. Canlı Shift-And durumu varken atlama yok. 187 geçti.
+   - Metin sayma 3021 → 2595 ns. 185 metin 4142 sonuç geçti.
+     Regex'in hazır dizideki sayacı zaten dört bloğu tek toplamla indiriyor.
+   - UTF-8 için üç deneme geri alındı. 16 şeridi genişletip sabit indisle
+     ekleme 77 → 103 µs, dörtlü döngü 77 → 78 µs, değişken indis 76 → 207 µs.
+   - Geniş üs 990 → 342 ns, kısa biçim 949 → 316 ns. Büyük çarpan ve
+     işaretsiz bölme denemeleri geri alındı. 187 ile ayrıca 115100 sayı geçti.
+   - Süzme 1932 → 1143 µs. Dört bitlik maske, tam blokta doğrudan ekleme.
+     Şablonlar kitaplık izninin dışında. Değişiklik seçmeli modülün
+     sınama dizininde üretilen kopyasına uygulanıyor.
