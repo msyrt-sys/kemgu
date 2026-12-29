@@ -57,3 +57,20 @@ başka dalgaların masaüstü ve QEMU deneylerini de başlatıyor.
   PATH'te iki QEMU tanısı önce kırmızıydı. Bağ değişiminden önce eski ağacı
   da doğruladım, hazır -y ağacını tanıdım ve araç yokluğunu önce denetledim.
   A–C tekrarında 32/32, 10,7 sn.
+
+## D · 05.12
+
+- `make -j1 -f tests/drivers/Makefile.drivers calistir_surum143` geçti.
+  Toplam 265 sn. 34/34 yöntem 64,3 sn, ardından gerçek paket provası
+  200,8 sn. Her kabukta 3 + 13 + 13 kesinti noktası, noktada iki sıra.
+  Ek olarak kopya ortası, kullanıcı notunun geri taşınması ve bağ
+  değişiminden önce G/Ç hatası. Prova 23 beklenen ret, sıfır atlama.
+- İki üretimde dilde 87 ve sistemde 8 üye bayt bayt aynı. İlk üretimde
+  Python tarfile ile 86 + 7 özeti ayrıca hesapladım. Betik içerikleri,
+  0755 kipleri ve Kurulum.md eşleşti. Depo okuması kapalı, 14 konak
+  komutu ve iki konukta ikişer komut geçti. aarch64 ve x86_64 sırayla
+  tek açılış, paket143, kapanış. Güncelleme ve kaldırma sonrası 0 artık.
+- Kılavuzun davranış tablosunda 17 yöntem ve gerçek prova işlevlerini
+  Python AST ile karşılaştırdım. İlk yardımcı sayımda tablodan önceki
+  `test_` öneki de sayıldı. Tablo satırlarıyla birebir eşleşme doğrulandı.
+  dash ve bash ile iki betiğin sözdizimi geçerli.

@@ -78,3 +78,48 @@ program ve açtığın arşivler sende kalır.
 ```shell
 "./kemgu-1.0.0-aday1-$(uname -m)-linux/kur.sh" --hedef "$HOME/.local/kemgu" --kaldir
 ```
+
+## İşlem yarıda kalırsa
+
+Aynı hedefle komutu yeniden çalıştır. Yazma izni hatası aldıysan önce
+iletiye konu olan dizinin iznini düzelt. Kurucu yarım kopyayı temizler,
+hazır kopyayı tekrar doğrular ve bekleyen silmeyi tamamlar. Gizli
+`.kemgu-islem-*` dizinini elle silme. Bu yöntem süreç kesintilerini
+kapsar. Elektrik kesintisinde diske yazılmış verilerin sağlamlığını
+garanti etmez.
+
+Hedef adının başında `-` veya yolun içinde `..` kullanma. Hedefin kendisi
+simgesel bağ olamaz. Üst dizin bağsa kurucu gerçek hedefi gösterir.
+Aynı hedefte ikinci komut kilidi bekler. Kurucu bozuk paketi hedefi
+açmadan reddeder. Hiç kurulmamış bir hedefte kaldırma isteği
+“Kurulum bulunamadı” ile sonuçlanır.
+
+Eski bir sürüme döndüğünde kurucu uyarı verir. O sürümün dizininde
+kendi dosyaların kalmışsa iletide gösterilen dizini kurulum dışına taşı,
+sonra yeniden dene. Kaldırma, senin oluşturduğun hedef dizinini korur.
+Kurucunun oluşturduğu hedef boşalınca kaldırılır. Dosya sistemi kullanıcı
+özniteliklerini desteklemiyorsa son iki dizin silme adımı arasındaki
+kesintide boş hedef kalabilir.
+
+## Davranışlar nasıl sınanıyor?
+
+Depodaki `calistir_surum143` provası aşağıdaki denemeleri çalıştırır.
+Prova betikleri `tests/surum143/` altındaki `prova.py`, `oturum.py` ve
+`konuk.py`. Adı `test_` ile başlayan denemeler aynı dizindeki
+`kurtarma.py` içinde hem dash hem bash ile çalışır.
+
+| Davranış | Deneme |
+| --- | --- |
+| İki arşivde dosya listesi, özetler ve kurulum belgesi eşleşir | `prova.denetle`, `oturum.belge` |
+| Geçici evde sürüm, denetim ve iki kez 42, kurulu kitap ve kütüphane belgeleri | `oturum.belge` |
+| Yan yana modüller, standart kütüphane, derleme hatasında eski programın korunması ve eksik araç tanıları | `oturum.programlar` |
+| İki konukta istem, paket143 yanıtı ve kapanış, sonrasında değişmeyen imajlar ve USB uyarısı | `konuk.konuk`, `oturum.belge` |
+| Doğrulama öncesi etkin sürüm korunur. Değişmiş dosya, kullanıcı dosyası ve yabancı bağ ezilmez | `oturum.guncelle`, `test_a3_etkin_degisti` |
+| Kaldırma kaynak, program ve arşivleri bırakır. Önceden açılmış hedef korunur | `oturum.guncelle` |
+| Yazma izni ve yarım kopya düzeltilebilir. Bozuk paket dizin açmaz | `test_a1_salt_okunur`, `test_a1_kopya`, `test_a2_bozuk` |
+| Hazır sürüm yeniden doğrulanır ve kopyalanmaz | `test_a3_yeniden_dogrula`, `test_a3_yeniden_kopyalama`, `test_a3_kayitsiz_hazir` |
+| Sürüm içindeki kullanıcı dosyası korunur. Geri dönüş uyarı verir | `test_a4_kullanici`, `test_a4_notu_geri_tasi`, `test_c9_donus` |
+| Kilidi beklerken hedef silinir veya yeniden açılır | `test_b5_kilit`, `test_b5_yeni_dizin` |
+| Hedef yolu, Python ortamı, UTF-8 özet, bulunmayan kurulum ve çıktı dizini | `test_c6_ust`, `test_c7_ortam`, `test_c7_tani` |
+| QEMU başlatıcısının çalışma dizini, bağ, CDPATH, argüman ve eksik paket tanıları | `test_c8_qemu` |
+| Kurma, güncelleme ve kaldırmada her taşıma ve silme sonrası iki yeniden deneme sırası | `test_d10_kesintiler` |

@@ -63,6 +63,11 @@ def belge():
         raise ValueError("Kurulum yolları veya komutları farklı")
     for argv, sonuc in zip(adimlar[:-1], [None, "1.0.0-aday1\n", None, None, "42\n", None, "42\n"], strict=True):
         kos(*argv, cikti=sonuc)
+    for ad in ("belgeler/kitap/01-baslangic.md", "belgeler/stdlib/README.md"):
+        if (KEMGU.resolve().parent / ad).read_bytes() != (DIL / ad).read_bytes():
+            raise ValueError(f"Kurulu belge değişmiş: {ad}")
+    if not (OS / "USB.md").stat().st_size:
+        raise ValueError("USB uyarısı boş")
     if konuklar != ["echo paket143", "kapat"]:
         raise ValueError("Konuk komutları farklı")
     for s, mim in zip(baslat, ["aarch64", "x86_64"], strict=True):
@@ -150,6 +155,10 @@ Path.replace = kesinti
     if HEDEF.exists():
         raise ValueError(f"Kurulum artığı: {list(HEDEF.rglob('*'))}")
     kos("./prog", cikti="42\n")
+    if Path("ilk.kem").read_bytes() != (DIL / "ornekler/ilk.kem").read_bytes():
+        raise ValueError("Kaldırma sırasında kaynak değişmiş")
+    for ad in (DIL, OS):
+        kos("tar", "-tzf", str(ad) + ".tar.gz")
     print("Güncelleme, kaldırma, kalan 0 dosya OK", flush=True)
 
     # Kullanıcının mevcut klasöründe aynı adla dosya veya bağ varsa dokunma.
