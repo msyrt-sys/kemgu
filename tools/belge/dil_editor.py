@@ -10,6 +10,33 @@ EDITOR = Path("tools/editor")
 RAPOR = DIZIN / "editor.md"
 
 
+def simge_olc(ebnf, kurallar):
+    """Tree-sitter'ın sayı ve ham metin regexlerini dal tanıklarında tam eşleştir."""
+    from gramer150 import oku as ebnf_oku, taniklar
+    from tani150 import Tanima
+
+    agac = ebnf_oku(ebnf)
+    tani = Tanima(agac)
+    ornekler = {"sayi": set(), "ham_metin": set()}
+    for _, kaynak in taniklar(agac):
+        for tur, s in tani.tara(kaynak):
+            if tur in ("tam", "kesir"):
+                ornekler["sayi"].add(s)
+            if tur == "ham":
+                ornekler["ham_metin"].add(s)
+    # İki kısa ham biçimi de olumlu kontrol olarak ölç.
+    for s in ('r"x"', 'r#"x"#'):
+        if list(tani.tara(s)) != [("ham", s)]:
+            raise ValueError(f"Ham metin taranamadı: {s}")
+        ornekler["ham_metin"].add(s)
+    for ad, ornek in ornekler.items():
+        desenler = re.findall(r"/([^/]+)/", kurallar[ad])
+        if not desenler or not ornek:
+            raise ValueError(f"Editör simgesi ölçülemedi: {ad}")
+        eksik = sorted(s for s in ornek if not any(re.fullmatch(d, s) for d in desenler))
+        yield f"| `{ad}` | {len(ornek)} | {len(eksik)} | " + ", ".join(f"`{s}`" for s in eksik) + " |"
+
+
 def karsilastir(ebnf, katlar):
     js = oku(EDITOR / "tree-sitter-kemgu/grammar.js")
     soz = json.loads(oku(EDITOR / "kemgu_sozcukler.json"))
@@ -33,6 +60,10 @@ def karsilastir(ebnf, katlar):
         ("yapı", '"opak"', "yapi", "'opak'", "Opak yapı niteleyicisi eksik."),
         ("parametre", '"kendin"', "parametre", "'kendin'", "Alıcı parametresi eksik."),
         ("değiştirgen", '":" tip', "tip_listesi", "':'", "Özellik sınırı eksik."),
+        ("değiştirgenler", '[ "," ]', "tip_listesi", "optional(',')", "Tip parametrelerinden sonra son virgül eksik."),
+        ("tipler", '[ "," ]', "tip_listesi", "optional(',')", "Tip argümanlarından sonra son virgül eksik."),
+        ("çeşit", "[ varyant", "cesit", "optional(liste($.varyant))", "Boş çeşit gövdesi eksik."),
+        ("varyant", "[ tipler ]", "varyant", "optional(liste($.tip))", "Boş varyant yükü eksik."),
         ("alım", "seçim", "kullan", "'*'", "Yıldızla alım eksik."),
         ("seçim", '"{"', "kullan", "'{'", "Seçili adlarla alım eksik."),
         ("tip", '"işlev" "("', "tip", "'('", "İşlev tipi imzası eksik."),
@@ -45,8 +76,8 @@ def karsilastir(ebnf, katlar):
         ("atom", "lambda", "_ifade", "$.lambda", "Lambda eksik."),
         ("atom", "kurulum", "_ifade", "$.yapi_olusturma", "Yapı literali eksik."),
         ("atom", '"["', "_ifade", "'['", "Dizi literali eksik."),
+        ("ifadeler", '[ "," ]', "cagri", "optional(',')", "Sıradan çağrıda son virgül eksik."),
         ("önek", '"değişken"', "onek", "'değişken'", "Değişebilir başvuru öneki eksik."),
-        ("ham", "N adet", "ham_metin", "#{", "Ham metin sıfır veya bir # ile sınırlı."),
     ]
     satirlar = []
     for ad, gosterge, kural, beklenen, fark in farklar:
@@ -68,6 +99,12 @@ def karsilastir(ebnf, katlar):
         "Editörün kendi kapısı `make calistir_editor_gramer` ile çalışır.", "",
         "| EBNF | Editör | Taslaktaki fark |", "|---|---|---|",
         *(f"| `{a}` | `{b}` | {c} |" for a, b, c in satirlar),
+        "", "## EBNF tanıklarında simge ölçümü", "",
+        "Dal tanıklarındaki sayılar ve ham metinler ile iki kısa ham metin, taslaktaki",
+        "düzenli ifadelerin Python ile ortak alt kümesinde tam eşleştirildi.",
+        "Bu tablo tek simgeyi ölçer. TextMate için depo taraması ayrı koşar.", "",
+        "| Editör | Ayrı simge | Eşleşmeyen | Örnekler |", "|---|---:|---:|---|",
+        *simge_olc(ebnf, kurallar),
     ]) + "\n"
 
 
