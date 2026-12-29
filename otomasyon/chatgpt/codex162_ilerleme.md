@@ -71,3 +71,24 @@ kural bozması ekledim. `make -j2 calistir_gercek162` 29,61 sn, 534/534.
 10 modelin 52 girdisi tek dosyada da sınandı. 267 × 2 = 534.
 `python3 -B tests/gercek162/bozma.py` dört kapı bozmasını ve 40/40 kural
 bozmasını yakaladı. Hiçbir kural bozması derleme hatasına veya paniğe dayanmadı.
+
+## 9 · Son doğrulama
+
+- `make -j2 uretilenler_yenile` 65 türevden yalnız
+  `belgeler/KAPI_YUZEY_HARITASI.md` dosyasını yeniledi. Bu dosya ayrı son commit'te.
+- `make -j2 test_secili TABAN=c81b64986` konak seçimi 175 sn, rc=0.
+  Tam seçimin yedi hedefinden altısı çalıştı. Yerel MAKE sarmalayıcısı
+  (`build/g162/konak`) yalnız QEMU gerektiren `calistir_bm_x86_belge15`
+  yerine onun `calistir_uretilenler` önkoşulunu çalıştırdı. QEMU sonucu yok.
+  `calistir_gercek162` 43,37 sn, 534/534. `calistir_chatgpt_kopru` kart ve
+  322 test geçti. Seçici, kayıt, belge bağlantıları ve belge kapısı geçti.
+- `make -j2 calistir_kapi_kayit calistir_kapi_kapsam calistir_kapi_butcesi calistir_uretilenler calistir_kapi_yuzey calistir_belge_baglari`
+  21 sn, rc=0. 969 kapı, 631/631 çağrı, 150 belge, 65 güncel türev.
+  Bütçede 58 koşucu testinden 57 geçti. ShellCheck kurulu olmadığından
+  `test_shellcheck` atlandı. Ağdan araç indirilmedi.
+- `make -j2 -f tests/drivers/Makefile.drivers lint` 17 sn, rc=0. Uyarı yok.
+- Taban farkında 66 izinli dosya. İki ortak dosyada birer satır eklendi.
+  Kılavuzda ek havuzla birlikte 54 bağ, bulgularda 9 bağ denetlendi.
+  İlk derleme tablosu yerel günlüklerle karşılaştırıldı. `git diff --check c81b64986`
+  temiz. Görev metni değişmedi. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
+  10.16 TSİ, toplam yaklaşık 23 dakika. Yalnız yerel commit.
