@@ -48,7 +48,7 @@ Aşağıdaki kararlar belirtilen örnekler ve kaynak incelemesiyle sınırlı. D
 | 33 · 1 | Doğru | 176'da 256 halka sarma ve boy örneği, 1460 baytta dört modül işlemi, 16 KiB tek okuma. Açık boy sayacı boş ve dolu halkayı ayırıyor. |
 | 33 · 2 | Doğru | `tcp_al` girişte ofset, başlık ve veri sınırlarını denetliyor. `ortusme181` sıra sarmasından sonra ilk kopyayı doğruluyor. |
 | 33 · 3 | Doğru | `tcp_cikar` SYN veya ölçek yokken 65 535'e kırpıyor. Ölçekli açılış E2'de ayrıca sınandı. |
-| 33 · 4 | Doğru | Kısmi ACK yalnız onaylanan baytları siliyor. Kayıp deneyinde iki yönde 4 MiB aktarıldı, konuk ve PCAP 140 tekrar saydı. |
+| 33 · 4 | Doğru | Kısmi ACK yalnız onaylanan baytları siliyor. Kayıp deneyinde iki yönde 4 MiB aktarıldı, konuk ve PCAP ilk koşuda 140, son koşuda 135 tekrar saydı. İki koşuda da veri özeti eşleşti. |
 | 33 · 5 | Doğru | SACK kapalı ve açık 64 MiB özeti eşleşti. Tekrar uzunlukları 1448 ve 300 bayt. SACK birikimli ACK olmadan halkayı boşaltmıyor. |
 | 33 · 6 | Doğru | İlk ACK 0 ms, bir turda sekiz kesit. Gecikmeli onay kapalı. |
 | 33 · 7 | Doğru | `sk_yeni` ve `tcp_yeni` sayaçları sıfırlıyor. `soket` dolu alım kaydını bırakıp aynı yuvayı yeniden kullanıyor. |
