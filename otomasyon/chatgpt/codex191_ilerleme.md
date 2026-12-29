@@ -13,3 +13,10 @@ Tam, geniş ve dayanıklılık takımları kapsam dışı.
    etmek çıkış 6 verdi. SIMD LLVM kapısı 5/5. İlk kayıtta Git'e
    alınmamış yollar ölü satır sayıldı. Seçim sekiz kapı.
    Yolları ekledikten sonra kayıt denetimi geçti (995 kapı).
+
+2. **23.08 · Matris.** 486 dönüşüm, 66 karıştırma (55'inde yarılar),
+   6 maske boyu ve 1 bayt tablosu. Her şekil için 100.000 rastgele vektör
+   ve ek uçlar, ARM64'te -O0 ve -O2 geçti. İkinci şeridi ilkinden alınca
+   `cevir_0_2_1 tur=-16 şerit=1` ile çıkış 1. x86_64 için iki nesne
+   derlendi. qemu-user yok. Kâhin işlevlerini ayrı derleterek kapı süresi
+   46,67 saniyeden 20,75 saniyeye indi. Seçim dokuz kapı.
