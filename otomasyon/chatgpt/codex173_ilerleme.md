@@ -45,3 +45,21 @@ ile seçimi önce sorguladım. Tam takım seçilirse bölüm kapılarını doğr
   Kaydırmada gövde ve glif 5.926.857 → 4.081.929 komut. Dört karede
   alan ve değişen piksel sayısı aynı. 35 iş, 68,47 sn, rc 0, seçim tam takım.
   Karşılaştırma için görev çubuğu dışındaki RGB özetini de kaydettim.
+
+## D · 18.27–18.31 · Kapı
+
+- `make -j1 calistir_hizos173` ile iki ayrı kaynak geri alma deneyi.
+  Yalnız eski masaüstünde 1.635.448 > 800.000 glif komutu, yalnız eski
+  FAT'ta 51.065.686 > 2.000.000 arama komutu. İkisi de beklenen nedenle rc 2.
+  FAT anahtarları 5156b5ad9096 ve 5ccf151a1de1. Dört karenin görev çubuğu
+  dışındaki RGB özetleri üç koşuda birebir aynı. İki onarım birlikte
+  35 ölçüm ve sekiz bozma, 36,44 sn, rc 0. Ham kayıtlar `build/h173/`
+  içinde `geri-masa.log`, `geri-fat.log` ve `ci-calistir_hizos173.log`.
+- Bağımsız x86 sınıfı ekleyince kapsam dışındaki bellek tablosu haklı
+  olarak reddetti. Deney, diğer masaüstü ölçümleri gibi sürücü alt
+  yapımındaki seri QMP altında. Kökten ayrı çağrı da var. İlk denemede
+  kökte boş seri hedef oluştu, bağı yalnız alt yapımda kurunca kayıt ve
+  bütçe geçti. Sabotaj envanteri bayat, kapanışta aracıyla üretilecek.
+  Haritalar yenilenene kadar seçici tam takım istedi.
+- Hazır konak tanımını korumak için doğrudan make çağrılarında
+  `-o selfhost/konak.kem` kullandım. Kök yapım dosyası değişmedi.

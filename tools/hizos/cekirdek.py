@@ -2,6 +2,7 @@
 from collections import Counter
 from hashlib import sha256
 from struct import unpack_from
+from time import monotonic_ns
 
 from ag_es import EthernetEs, TcpEs
 from ag_tcp_kahin import MAC, pasif
@@ -101,7 +102,11 @@ def surec(c, seri, say, kaydet):
                 gir = [n for k, n in iz if k == 'kdl_dilim_gir']
                 assert len(gir) >= adet+1 and len(sis) == adet+1, iz
                 komut = sis[-1]-sis[0]
-                ek['dilim'] = len(gir)
+                # Her uykudan sonraki son dilim girişinden bir sonraki
+                # sistem çağrısına kadar dönüşü ve kullanıcı döngüsünü ayır.
+                donus = [son-max(n for n in gir if ilk < n < son)
+                         for ilk, son in zip(sis, sis[1:])]
+                ek.update(dilim=len(gir), donus=sum(donus))
             else:
                 assert len(sis) == 1
                 komut = sis[0]-giris
@@ -124,6 +129,26 @@ def surec(c, seri, say, kaydet):
     kaydet('grup_32', toplam, surec=32, grup=4)
 
 
+class YankiEs(TcpEs):
+    """Eşin yalnız veri gönderimi ile yankı arasındaki beklemelerini say."""
+    bas = None
+    adet = toplam = 0
+
+    def yolla(self, sp, dp, seq, ack, bayrak, yuk=b'', **ek):
+        if yuk:
+            assert self.bas is None
+            self.bas = monotonic_ns()
+        super().yolla(sp, dp, seq, ack, bayrak, yuk, **ek)
+
+    def al(self):
+        p, b = super().al()
+        if b:
+            self.toplam += monotonic_ns()-self.bas
+            self.adet += 1
+            self.bas = None
+        return p, b
+
+
 def ag(c, seri, say, hat, pcap, kaydet):
     for cmd, yanit in [('ag ayarla 192.0.2.2/24 192.0.2.1', b'AG AYAR OK'), ('ag tcp dinle', b'TCP dinle 9001')]:
         assert yanit in seri_komut(seri, cmd)
@@ -132,7 +157,9 @@ def ag(c, seri, say, hat, pcap, kaydet):
 
     ilk = durum()
     once = say.oku()
-    ozet = pasif(TcpEs(hat, MAC))
+    es = YankiEs(hat, MAC)
+    ozet = pasif(es)
+    assert es.bas is None and es.adet == 47
     fark = say.fark(once)
     al, gonder, yanki = [a-b for a, b in zip(durum(), ilk)]
     assert yanki == 65536 and min(al, gonder) >= yanki
@@ -161,8 +188,8 @@ def ag(c, seri, say, hat, pcap, kaydet):
         kaydet('tcp_'+yon, sum(v for k, v in fark.items() if k.endswith(
             ('.tcp_cikar', '/ag_donanim_gonder') if giden else ('.tcp_al', '/ag_tcp_girdi'))),
             veri_cercevesi=cerceve, bayt=len(veri), ucus_B=tepe, doluluk=round(doluluk, 5),
-            dma_kopya_B=kopya, yanki_bekleme=(len(veri)+1399)//1400)
-    kaydet('tcp_tur', sum(fark.values()), yanki_B=yanki, paket=len(paket),
+            dma_kopya_B=kopya, yanki_bekleme=es.adet)
+    kaydet('tcp_tur', sum(fark.values()), yanki_B=yanki, paket=len(paket), bekleme_ms=round(es.toplam/1e6, 3),
            sicak=Counter(fark).most_common(6))
 
 
