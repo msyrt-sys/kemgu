@@ -1,7 +1,10 @@
 kullan stdlib::regex::{ Regex, derle, eslesir };
 
 yapı GrepAyar { numara: mantıksal; duyarsiz: mantıksal; ters: mantıksal; }
-yapı GrepSinif { met: metin; son: tam32; }
+işlev grep_oku_bayt(s: Dizi<tam8>,i: tam32) -> tam32 {
+    eğer i>=dizi_boyut(s) { ver -1; }
+    ver (s[i] olarak tam32)&255;
+}
 
 işlev grep_bayt(s: metin,i: tam32) -> tam32 {
     eğer i>=metin_uzunluk(s) { ver -1; }
@@ -13,25 +16,27 @@ işlev grep_diger(k: tam32) -> tam32 {
     ver k;
 }
 
-işlev grep_sinif(s: metin,bas: tam32) -> GrepSinif {
-    değişken n: tam32=metin_uzunluk(s);
+işlev grep_sinif(s: Dizi<tam8>,bas: tam32,met: Dizi<tam8>) -> tam32 {
+    değişken n: tam32=dizi_boyut(s);
     değişken i: tam32=bas+1;
-    eğer grep_bayt(s,i)==94 { i=i+1; }
+    eğer grep_oku_bayt(s,i)==94 { i=i+1; }
     değişken ilk: mantıksal=doğru;
     değişken harfler: Dizi<tam32> = [];
     iken i<n {
-        değişken a: tam32=grep_bayt(s,i);
+        değişken a: tam32=grep_oku_bayt(s,i);
         eğer a==93 ve değil ilk {
-            değişken son: metin=metin_kes(s,bas,i-bas);
-            için h: harfler { son=metin_birlestir(son,kod_metin(h)); }
-            ver GrepSinif {met:metin_birlestir(son,"]"),son:i+1};
+            değişken j: tam32=bas;
+            iken j<i { dizi_ekle(met,s[j]); j=j+1; }
+            için h: harfler { dizi_ekle(met,h olarak tam8); }
+            dizi_ekle(met,93 olarak tam8);
+            ver i+1;
         }
         ilk=yanlış;
         i=i+1;
-        eğer a==92 ve i<n { a=grep_bayt(s,i); i=i+1; }
+        eğer a==92 ve i<n { a=grep_oku_bayt(s,i); i=i+1; }
         değişken b: tam32=a;
-        eğer grep_bayt(s,i)==45 ve i+1<n ve grep_bayt(s,i+1)!=93 {
-            b=grep_bayt(s,i+1);
+        eğer grep_oku_bayt(s,i)==45 ve i+1<n ve grep_oku_bayt(s,i+1)!=93 {
+            b=grep_oku_bayt(s,i+1);
             i=i+2;
         }
         değişken k: tam32=a;
@@ -43,31 +48,36 @@ işlev grep_sinif(s: metin,bas: tam32) -> GrepSinif {
         }
     }
     // Kapanmayan sınıfı mevcut Regex ayrıştırıcısı reddeder.
-    ver GrepSinif {met:metin_kes(s,bas,n-bas),son:n};
+    değişken j: tam32=bas;
+    iken j<n { dizi_ekle(met,s[j]); j=j+1; }
+    ver n;
 }
 
-işlev grep_duyarsiz(s: metin) -> metin {
-    değişken met: metin="";
+işlev grep_duyarsiz(desen: metin) -> metin {
+    değişken s: Dizi<tam8> = metin_baytlari(desen);
+    değişken met: Dizi<tam8> = dizi_olustur(dizi_boyut(s)*4);
     değişken i: tam32=0;
-    iken i<metin_uzunluk(s) {
-        değişken k: tam32=grep_bayt(s,i);
+    iken i<dizi_boyut(s) {
+        değişken k: tam32=grep_oku_bayt(s,i);
         eğer k==91 {
-            değişken sinif: GrepSinif=grep_sinif(s,i);
-            met=metin_birlestir(met,sinif.met);
-            i=sinif.son;
+            i=grep_sinif(s,i,met);
         } değilse {
             değişken bas: tam32=i;
             i=i+1;
-            eğer k==92 ve i<metin_uzunluk(s) { k=grep_bayt(s,i); i=i+1; }
+            eğer k==92 ve i<dizi_boyut(s) { k=grep_oku_bayt(s,i); i=i+1; }
             değişken ters: tam32=grep_diger(k);
             değişken ozel: mantıksal=i-bas==2 ve (k==68 veya k==87 veya k==83 veya
                 k==100 veya k==119 veya k==115 veya k==110 veya k==116 veya k==114);
             eğer k!=ters ve değil ozel {
-                met=metin_birlestir(metin_birlestir(metin_birlestir(metin_birlestir(met,"["),kod_metin(k)),kod_metin(ters)),"]");
-            } değilse { met=metin_birlestir(met,metin_kes(s,bas,i-bas)); }
+                dizi_ekle(met,91 olarak tam8); dizi_ekle(met,k olarak tam8);
+                dizi_ekle(met,ters olarak tam8); dizi_ekle(met,93 olarak tam8);
+            } değilse {
+                değişken j: tam32=bas;
+                iken j<i { dizi_ekle(met,s[j]); j=j+1; }
+            }
         }
     }
-    ver met;
+    ver metin_baytlardan(met,0,dizi_boyut(met));
 }
 
 işlev grep_oku(r: &değişken Regex,fd: tam64,ayar: GrepAyar) -> tam64 {

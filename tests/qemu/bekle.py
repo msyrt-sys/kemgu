@@ -69,44 +69,63 @@ def konuk_izle(surec, komut, seri):
     return saat
 
 
+def _dosya_izle(yol):
+    import ctypes
+    c = ctypes.CDLL(None)
+    if not hasattr(c, 'inotify_init1') or not hasattr(c, 'inotify_add_watch'):
+        return None
+    fd = c.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
+    if fd < 0:
+        return None
+    # Dizin için IN_CREATE, seri dosya için IN_MODIFY ve IN_CLOSE_WRITE.
+    maske = 0x100 if Path(yol).is_dir() else 0x02 | 0x08
+    if c.inotify_add_watch(fd, os.fsencode(yol), maske) < 0:
+        os.close(fd)
+        return None
+    return fd
+
+
 @contextmanager
-def dosya_bildirimi(yol):
-    """UART yazımında veya QMP soketi oluşturulunca uyan. Sonucu her zaman asıl kâhin belirler."""
+def dosya_bildirimi(yol, surec=None, aralik=.01):
+    """UART, QMP soketi veya süreç çıkışında uyan. Sonucu kâhin belirler."""
     if callable(yol):
         # Aynı UART üzerinde ardışık satırlar açık izleyiciyi paylaşabilir.
         yield yol
         return
-    if yol is None or sys.platform != 'linux':
+    if sys.platform != 'linux':
         yield None
         return
-    import ctypes
     import select
-    c = ctypes.CDLL(None)
-    if not hasattr(c, 'inotify_init1') or not hasattr(c, 'inotify_add_watch'):
-        yield None
-        return
-    fd = c.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
-    if fd < 0:
-        yield None
-        return
+    from math import ceil
+    # İlk okumadan önce izle. Dosya yoksa QMP durumunu eski aralıkla
+    # yokla, ama konuk çıkarsa bu aralığın dolmasını da bekleme.
+    fd = _dosya_izle(yol) if yol is not None else None
+    cikis = None
     try:
-        # İlk okumadan önce izle. Henüz oluşmayan dosyada eski yoklama
-        # aralığı korunur. Dizin için IN_CREATE, seri dosya için
-        # IN_MODIFY ve IN_CLOSE_WRITE.
-        maske = 0x100 if Path(yol).is_dir() else 0x02 | 0x08
-        if c.inotify_add_watch(fd, os.fsencode(yol), maske) < 0:
+        if hasattr(os, 'pidfd_open') and isinstance(surec, subprocess.Popen):
+            try:
+                cikis = os.pidfd_open(surec.pid)
+            except OSError:
+                pass
+        if fd is None and cikis is None:
             yield None
             return
         olaylar = select.poll()
-        olaylar.register(fd, select.POLLIN)
+        for izlenen in (fd, cikis):
+            if izlenen is not None:
+                olaylar.register(izlenen, select.POLLIN)
 
         def degisimi_bekle(kalan):
-            # UART susarken de süreç çıkışı ve ilerleme sınırını denetle.
-            if olaylar.poll(min(250, max(1, int(kalan*1000)))):
-                os.read(fd, 4096)
+            sinir = aralik if fd is None else .25
+            for kaynak, olay in olaylar.poll(ceil(min(sinir, kalan) * 1000)):
+                if kaynak == fd and olay & select.POLLIN:
+                    os.read(fd, 4096)
         yield degisimi_bekle
     finally:
-        os.close(fd)
+        if cikis is not None:
+            os.close(cikis)
+        if fd is not None:
+            os.close(fd)
 
 
 def bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None,
@@ -117,7 +136,7 @@ def bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None,
             saat = iz[0]
         if ilerleme is None:
             ilerleme = iz[1]
-    with dosya_bildirimi(bildirim) as degisim:
+    with dosya_bildirimi(bildirim, surec, aralik) as degisim:
         return _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim)
 
 

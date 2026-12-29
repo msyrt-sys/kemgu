@@ -20,9 +20,12 @@ def ana(args):
     if args == ["surum"]:
         print((KOK / "SURUM").read_text(encoding="utf-8").strip())
         return 0
+    gelistir = args[:1] == ["--gelistir"]
+    if gelistir:
+        args = args[1:]
     if not ((len(args) == 2 and args[0] in ("denetle", "calistir")) or
-            (len(args) == 4 and args[0] == "derle" and args[2] == "-o")):
-        sys.exit("Kullanım: kemgu surum | --lsp | denetle DOSYA | calistir DOSYA | derle DOSYA -o PROGRAM")
+            (len(args) == 4 and args[0] == "derle" and args[2] == "-o")) or (gelistir and args[0] == "denetle"):
+        sys.exit("Kullanım: kemgu surum | --lsp | denetle DOSYA | [--gelistir] calistir DOSYA | [--gelistir] derle DOSYA -o PROGRAM")
     kip, kaynak = args[0], Path(args[1]).absolute()
     if not kaynak.is_file():
         sys.exit(f"Kaynak bulunamadı: {kaynak}")
@@ -42,7 +45,7 @@ def ana(args):
         ir, prog = Path(td) / "program.ll", Path(td) / "program"
         with ir.open("wb") as f:
             subprocess.run([derleyici, "--llvm", kaynak], cwd=KOK, stdout=f, check=True)
-        subprocess.run(["clang", "-O2", "-fuse-ld=lld", ir, KOK / "runtime/kdl_runtime.o",
+        subprocess.run(["clang", "-O0" if gelistir else "-O2", "-fuse-ld=lld", ir, KOK / "runtime/kdl_runtime.o",
                         "-o", prog], check=True)
         if hedef:
             os.replace(prog, hedef)

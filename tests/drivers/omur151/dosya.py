@@ -18,7 +18,7 @@ KOK = Path(__file__).parent
 
 def ir_denetle(s):
     for ad in ('ge_pencere_kos', 'kullanici_main'):
-        govde, = re.findall(r'^define i64 @'+ad+r'\(.*?^}', s, re.M | re.S)
+        govde, = re.findall(r'^define (?:internal )?i64 @'+ad+r'\(.*?^}', s, re.M | re.S)
         for cagri in ('ptr @kdl_tahliye_basla', 'i64 @kdl_tahliye_esik_sonra'):
             assert govde.count('call '+cagri+'(') == 1, (ad, cagri)
         print('IR151', ad, 'tahliye OK')

@@ -21,7 +21,8 @@ W=$(calisma_ac "$KOK/build/birim") || exit 1
 calisma_izle "$W"
 hata=0; n=0; baglama=0; modullu=0; arayuzden=0; ayprog=0; negatif=0; karisik=0; kacan=0
 kirmizi() { echo "  🔴 $b: $*"; hata=1; }
-adlar() { command grep -hE '^define ' "$@" | command grep -v '^define internal ' | command grep -oE '^define [^@]*@[^ (]+' | sed -E 's/.*@//' | command grep -v '^lambda'; }
+# [D-1603] TEK yolunda `dışa` olmayan işlevler `internal`dır, birimlerde dış simge: ad kümesi bağlantı türünden bağımsız karşılaştırılır.
+adlar() { command grep -hE '^define ' "$@" | command grep -vE '^define internal [^@]*@"?(kdl\.|lambda)' | command grep -oE '^define [^@]*@[^ (]+' | sed -E 's/.*@//' | command grep -v '^lambda'; }
 arayuzleri_yaz() {   # $1 bağımlılık listesi  $2 hedef dizin
     local yol dosya _k yf
     mkdir -p "$2"

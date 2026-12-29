@@ -1,0 +1,28 @@
+işlev sec185(x: seçimlik<tam32>) {
+    eşleş x { değer(v) => { yazdir_tam(v); } hiç => { yazdir_tam(185); } }
+}
+işlev diz185(a: Dizi<tam32>) {
+    yazdir_tam(toplam_tam(a));
+    sec185(min_tam(a));
+    sec185(maks_tam(a));
+    değişken d = suz_buyuk(a, 2);
+    yazdir_tam(dizi_boyut(d));
+    için v: d { yazdir_tam(v); }
+}
+işlev main() -> tam32 {
+    eğer arg_sayi() > 1 {
+        değişken a: Dizi<tam32> = [2147483647, 0, 0, 0, 2147483647, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        yazdir_tam(toplam_tam(a));
+        ver 0;
+    }
+    değişken a: Dizi<tam32> = [2147483647, -2147483647 - 1, 0, 0];
+    iken dizi_boyut(a) < 32 { dizi_ekle(a, a[dizi_boyut(a) % 4]); }
+    diz185(a);
+    için n: [0, 1, 3, 4, 5, 15, 16, 17, 31, 32, 33, 4099] {
+        değişken b: Dizi<tam32> = dizi_olustur(n);
+        değişken i = 0;
+        iken i < n { dizi_ekle(b, (i*37+5)%47-21); i = i + 1; }
+        diz185(b);
+    }
+    ver 0;
+}

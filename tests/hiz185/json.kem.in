@@ -1,0 +1,18 @@
+işlev json185(d: Dizi<tam8>) {
+    eşleş json_ayristir(metin_baytlardan(d, 0, dizi_boyut(d))) {
+        tamam(x) => {
+            eşleş x {
+                JsonDeger::Sayi(v) => { yazdir_tam64(v); }
+                JsonDeger::Metin(s) => {
+                    yazdir_tam(metin_uzunluk(s));
+                    için b: metin_baytlari(s) { yazdir_tam((b olarak tam32) & 255); }
+                }
+                JsonDeger::Ondalik(f) => {
+                    eğer f == 1.25 { yazdir_tam(125); } değilse { yazdir_tam(0); }
+                }
+                _ => { yazdir_tam(0); }
+            }
+        }
+        hata(_) => { yazdir_tam(-185); }
+    }
+}

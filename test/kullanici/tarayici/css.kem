@@ -11,15 +11,17 @@ genel yapı Sayfa {
 }
 
 genel işlev kucuk(s: metin) -> metin {
-    değişken r: metin = "";
-    değişken i: tam32 = 0;
-    iken i < metin_uzunluk(s) {
-        değişken c: tam32 = (metin_bayt(s,i) olarak tam32)&255;
-        eğer c > 127 { ver s; }
-        r = metin_birlestir(r,kod_metin(kucult(c)));
-        i = i+1;
+    değişken b: Dizi<tam8> = metin_baytlari(s);
+    değişken degisti: mantıksal=yanlış;
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) {
+        değişken c: tam32=(b[i] olarak tam32)&255;
+        eğer c>127 { ver s; }
+        eğer c>=65 ve c<=90 { b[i]=kucult(c) olarak tam8; degisti=doğru; }
+        i=i+1;
     }
-    ver r;
+    eğer değil degisti { ver s; }
+    ver metin_baytlardan(b,0,i);
 }
 
 işlev isim(c: tam32) -> mantıksal {
@@ -66,7 +68,10 @@ genel işlev alan_adlari() -> Dizi<metin> {
 }
 
 genel işlev numara(ad: metin) -> tam32 {
-    değişken adlar: Dizi<metin> = alan_adlari();
+    ver alan_numarasi(ad,alan_adlari());
+}
+
+işlev alan_numarasi(ad: metin,adlar: Dizi<metin>) -> tam32 {
     değişken j: tam32 = 0;
     iken j < dizi_boyut(adlar) {
         eğer metin_esit(ad,adlar[j]) { ver j; }
@@ -75,18 +80,18 @@ genel işlev numara(ad: metin) -> tam32 {
     ver -1;
 }
 
-işlev bildirim(v: Dizi<metin>, i: tam32, son: tam32, p: &değişken Sayfa, a: Dizi<Bildirim>) {
+işlev bildirim(adlar: Dizi<metin>, v: Dizi<metin>, i: tam32, son: tam32, p: &değişken Sayfa, a: Dizi<Bildirim>) {
     iken i < son ve metin_esit(v[i]," ") { i = i+1; }
     eğer i == son { ver; }
     değişken ad: metin = kucuk(v[i]);
     i = i+1;
     iken i < son ve metin_esit(v[i]," ") { i = i+1; }
     eğer i == son veya değil metin_esit(v[i],":") { p.tani = p.tani+1; ver; }
-    eğer numara(ad) < 0 ve değil metin_esit(ad,"border") { p.bilinmeyen = p.bilinmeyen+1; ver; }
+    eğer alan_numarasi(ad,adlar) < 0 ve değil metin_esit(ad,"border") { p.bilinmeyen = p.bilinmeyen+1; ver; }
     i = i+1;
     değişken onemli: mantıksal = yanlış;
     iken son > i ve metin_esit(v[son-1]," ") { son = son-1; }
-    eğer son > i ve metin_esit(kucuk(v[son-1]),"important") {
+    eğer son > i+1 ve metin_uzunluk(v[son-1])==9 ve metin_esit(kucuk(v[son-1]),"important") {
         değişken j: tam32 = son-1;
         iken j > i ve metin_esit(v[j-1]," ") { j = j-1; }
         eğer j > i ve metin_esit(v[j-1],"!") { onemli = doğru; son = j-1; }
@@ -97,7 +102,8 @@ işlev bildirim(v: Dizi<metin>, i: tam32, son: tam32, p: &değişken Sayfa, a: D
         eğer metin_esit(v[i]," ") { bosluk = metin_uzunluk(s) > 0; }
         değilse {
             eğer bosluk { s = metin_birlestir(s," "); bosluk = yanlış; }
-            s = metin_birlestir(s,kucuk(v[i]));
+            eğer metin_uzunluk(s)==0 { s=kucuk(v[i]); }
+            değilse { s=metin_birlestir(s,kucuk(v[i])); }
             eğer metin_uzunluk(s) > ALAN { p.tani = p.tani+1; ver; }
         }
         i = i+1;
@@ -128,6 +134,7 @@ işlev kurallar(v: Dizi<metin>, bas: tam32, son: tam32, a: Dizi<Bildirim>, p: &d
 genel işlev css(b: Dizi<dtam8>) -> Sayfa {
     değişken r: Dizi<Kural> = [];
     değişken p: Sayfa = Sayfa { kurallar:r, tani:0, bilinmeyen:0, adim:0, atlanan:0 };
+    değişken adlar: Dizi<metin> = alan_adlari();
     değişken v: Dizi<metin> = ayir(b,&değişken p);
     değişken n: tam32 = dizi_boyut(v);
     // Desteklenmeyen at kurallarını, iç içe düzeylerde de say.
@@ -154,12 +161,12 @@ genel işlev css(b: Dizi<dtam8>) -> Sayfa {
                 eğer metin_esit(v[i],"{") { kat = kat+1; ic = doğru; }
                 eğer metin_esit(v[i],"}") { kat = kat-1; }
                 eğer kat == 0 veya (kat == 1 ve metin_esit(v[i],";")) {
-                    eğer değil ic { bildirim(v,ilk,i,&değişken p,a); }
+                    eğer değil ic { bildirim(adlar,v,ilk,i,&değişken p,a); }
                     ilk = i+1;
                 }
                 i = i+1;
             }
-            eğer kat > 0 { p.tani = p.tani+1; bildirim(v,ilk,i,&değişken p,a); }
+            eğer kat > 0 { p.tani = p.tani+1; bildirim(adlar,v,ilk,i,&değişken p,a); }
             eğer ic veya metin_esit(v[bas],"@") { p.tani = p.tani+1; }
             değilse { kurallar(v,bas,son,a,&değişken p); }
         }
@@ -187,13 +194,14 @@ genel işlev birlestir_css(parcalar: Dizi<metin>) -> Sayfa {
 // Öznitelik yalnız bildirim listesi olabilir, seçici başlatamaz.
 genel işlev satir_css(s: metin) -> Sayfa {
     değişken p: Sayfa = Sayfa { kurallar:[], tani:0, bilinmeyen:0, adim:0, atlanan:0 };
+    değişken adlar: Dizi<metin> = alan_adlari();
     değişken v: Dizi<metin> = ayir(baytlar(s),&değişken p);
     değişken a: Dizi<Bildirim> = [];
     değişken i: tam32 = 0;
     değişken ilk: tam32 = 0;
     iken i <= dizi_boyut(v) {
         eğer i == dizi_boyut(v) veya metin_esit(v[i],";") {
-            bildirim(v,ilk,i,&değişken p,a); ilk = i+1;
+            bildirim(adlar,v,ilk,i,&değişken p,a); ilk = i+1;
         }
         i = i+1;
     }

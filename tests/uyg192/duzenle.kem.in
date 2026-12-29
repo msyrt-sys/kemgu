@@ -1,0 +1,110 @@
+kullan drivers::duzenle::islem::{ du_gecmis };
+kullan drivers::fs::ustar::{ tar_listele, tar_verisi };
+
+işlev liste(p: tam64) -> tam64 {
+    değişken fd: tam64=sis_ac("/liste",16);
+    eğer fd<0 { ver 11; }
+    değişken say: tam32=0;
+    değişken bas: tam64=masa_profil_saat();
+    değişken n: tam64=sis_dizin_oku(fd,p,4096);
+    değişken tik: tam64=masa_profil_saat()-bas;
+    değişken ilk: tam64=tik;
+    iken n>0 {
+        değişken j: tam64=0;
+        iken j<n {
+            eğer j+5>n veya sis_bayt_al(p+j)!=102 veya sis_bayt_al(p+j+4)!=10
+                veya sis_bayt_al(p+j+1)!=48+say/100 veya sis_bayt_al(p+j+2)!=48+say/10%10
+                veya sis_bayt_al(p+j+3)!=48+say%10 { ver 12; }
+            j=j+5; say=say+1;
+        }
+        bas=masa_profil_saat();
+        n=sis_dizin_oku(fd,p,4096);
+        tik=tik+masa_profil_saat()-bas;
+    }
+    // Çıktı doğrulamasının maliyetini sistem çağrılarından ayır.
+    kag_koy(p+16360,0,tik);
+    kag_koy(p+16368,0,ilk);
+    eğer sis_kapat(fd)!=0 veya say!=1000 veya n!=0 { ver 13; }
+    ver 0;
+}
+
+işlev arsiv(p: tam64) -> tam64 {
+    değişken fd: tam64=sis_ac("/veri/a.tar",0);
+    eğer fd<0 { ver 21; }
+    değişken b: Dizi<dtam8> = dizi_olustur(10240);
+    değişken n: tam64=sis_oku(fd,p,4096);
+    iken n>0 {
+        değişken j: tam64=0;
+        iken j<n { dizi_ekle(b,sis_bayt_al(p+j) olarak dtam8); j=j+1; }
+        n=sis_oku(fd,p,4096);
+    }
+    eğer sis_kapat(fd)!=0 veya n!=0 veya dizi_boyut(b)!=10240 { ver 22; }
+    eşleş tar_listele(b) { hata(e)=>{ver 23;} tamam(xs)=>{
+        eğer dizi_boyut(xs)!=8 { ver 24; }
+        değişken i: tam32=0;
+        için g: xs {
+            eğer değil metin_esit(g.ad,metin_birlestir("dosya",tam_metin(i olarak tam64))) { ver 25; }
+            eşleş tar_verisi(b,g) { hata(e)=>{ver 26;} tamam(v)=>{
+                eğer dizi_boyut(v)!=512 { ver 27; }
+                için c: v { eğer (c olarak tam32)!=i+65 { ver 28; } }
+            } }
+            i=i+1;
+        }
+    } }
+    // Başlık bozulursa sağlama, son blok bozulursa bitiş denetimi reddetmeli.
+    b[1]=0 olarak dtam8;
+    eşleş tar_listele(b) { hata(e)=>{} tamam(xs)=>{ver 29;} }
+    b[1]=111 olarak dtam8; b[9215]=1 olarak dtam8;
+    eşleş tar_listele(b) { hata(e)=>{} tamam(xs)=>{ver 30;} }
+    ver 0;
+}
+
+işlev deney(yol: metin,p: tam64) -> tam64 {
+    değişken t: DuTampon=du_bos();
+    değişken g: DuGecmis=du_gecmis();
+    eğer kag_esit(yol,"kaydet") veya kag_esit(yol,"tus") veya kag_esit(yol,"renk") {
+        eğer du_yukle(&değişken t,"/veri/t.txt",p)!=0 veya t.boy!=8192 { ver 31; }
+        t.yer=t.boy;
+    }
+    eğer kag_esit(yol,"indeks") {
+        eğer du_yukle(&değişken t,"/veri/t.txt",p)!=0 { ver 40; }
+        olc(p);
+        eğer değil du_tus(&değişken t,&değişken g,31,32,0) veya du_satir(&değişken t,63)!=1 { ver 41; }
+        eğer değil du_geri_al(&değişken t,&değişken g,yanlış) veya du_satir(&değişken t,32)!=1 { ver 42; }
+        eğer değil du_tus(&değişken t,&değişken g,0,0,10) veya du_satir(&değişken t,33)!=2 { ver 43; }
+        ver 0;
+    }
+    olc(p);
+    eğer kag_esit(yol,"acilis") {
+        kag_koy(p,0,sis_metin_adres("hedef")); kag_koy(p,1,sis_metin_adres("/veri/k.txt")); kag_koy(p,2,0);
+        değişken pid: tam64=sis_baslat("/bin/ara.elf",p);
+        eğer pid<0 { ver 32; }
+        eğer sis_bekle(pid,p)!=0 veya sis_alan(p,0)!=0 veya sis_alan(p,1)!=0 { ver 33; }
+        ver 0;
+    }
+    eğer kag_esit(yol,"liste") { ver liste(p); }
+    eğer kag_esit(yol,"cift") {
+        eğer liste(p)!=0 { ver 47; }
+        ver liste(p);
+    }
+    eğer kag_esit(yol,"arsiv") { ver arsiv(p); }
+    eğer kag_esit(yol,"kopya") { ver sis_kopyala("/veri/t.txt","/veri/kopya.txt"); }
+    eğer kag_esit(yol,"ac") {
+        eğer du_yukle(&değişken t,"/veri/t.txt",p)!=0 veya t.boy!=8192 { ver 34; }
+        eğer du_bayt(&değişken t,0)!=97 veya du_bayt(&değişken t,8191)!=10 { ver 35; }
+        ver 0;
+    }
+    eğer kag_esit(yol,"kaydet") { ver du_kaydet(&değişken t,"/veri/son.txt",p); }
+    eğer kag_esit(yol,"bozuk") {
+        eğer du_yukle(&değişken t,"/veri/nul",p)!= -22 veya t.boy!=3 { ver 36; }
+        t.boy=65537;
+        eğer du_kaydet(&değişken t,"/veri/son.txt",p)!= -27 { ver 37; }
+        ver 0;
+    }
+    değişken ad: metin="yazi.txt";
+    eğer kag_esit(yol,"renk") { ad="yazi.ks"; }
+    eğer değil du_tus(&değişken t,&değişken g,t.yer,t.yer,351) { ver 38; }
+    du_ciz(&değişken t,ad,"",p,20,80,doğru);
+    eğer t.boy!=8194 veya t.yer!=8194 veya t.ust!=238 veya t.sol!=0 { ver 39; }
+    ver 0;
+}

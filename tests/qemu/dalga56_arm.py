@@ -24,6 +24,8 @@ PARCA = Path('test/kullanici/parcalar')
 TABAN = 0x54000000
 # runtime/kem_mmu.kem KMMU_OZEL_PA + runtime/kem_elf.kem KELF_AS * KELF_2MB.
 SAYFA = 0x47400000 + 4 * 2097152
+# Havuzun başı tek yerde yazılıdır: giriş parçası.
+HAVUZ = int(re.search(r'kem_heap_kur\((0x[0-9a-f]+),', (PARCA / 'ir_arm_giris.kem').read_text(encoding='utf-8'))[1], 16)
 CIKTI = SAYFA + 0x541a0000 - TABAN
 
 
@@ -36,7 +38,7 @@ def bolumler(veri):
     for i in range(n):
         tur, izin, ofset, va, _, dosya, bellek_boy, _ = struct.unpack_from('<II6Q', veri, ph+i*boy)
         if tur == 1:
-            assert izin in (4, 5, 6) and TABAN <= va <= va + bellek_boy <= TABAN + 0x110000   # havuz burada başlar
+            assert izin in (4, 5, 6) and TABAN <= va <= va + bellek_boy <= HAVUZ
             assert dosya <= bellek_boy and ofset + dosya <= len(veri)
             yield izin, ofset, va, dosya
 

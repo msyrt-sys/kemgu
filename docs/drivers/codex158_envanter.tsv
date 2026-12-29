@@ -347,6 +347,8 @@ tests/gercek162/kapi.py	72	?	aday	kaynak = kaynak.replace(\"kullan girdi::*;\", 
 tests/gercek162/kapi.py	73	?	aday	kaynak = kaynak.replace(f\"kullan {ad}_model::{{hesapla}};\", \"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz175/kapi.py	112	?	aday	kaynak = kaynak.replace(\"@DENEY175@\", kod)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz175/kapi.py	138	?	aday	return p.stdout.replace(os.linesep.encode(), b\"\\n\"), sonuc	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/hiz185/kapi.py	48	?	aday	ir = ir.replace(eski, \"call ptr @reddet185(\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/hiz187/ortak.py	23	?	aday	kaynak = kaynak.replace(once, sonra)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ilkgun159/boz.py	21	?	aday	kem.write_bytes(kaynak.replace(eski, yeni).encode())	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ilkgun159/dene.py	47	?	aday	kaynak = kaynak.replace(r\"\\n\", \"\\n\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ilkgun159/dene.py	48	?	aday	dogru = dogru.replace(r\"\\n\", \"\\n\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
@@ -383,6 +385,10 @@ tests/lsp153/sabotaj.py	21	editor/vscode-kemgu/istemci.js	-	kalan = kalan.subarr
 tests/matris163/bozma.py	29	?	aday	metin = metin.replace(satir, '    return olcu(t, a) + int(d.ad == \"yerel/tam8/oku\")\\n')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/llvm_bozma.py	38	?	aday	DAR.replace(\"i32\", \"i8\")),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/llvm_bozma.py	52	?	aday	return kaynak.replace(govde[0], yeni, 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/onbellek193/boz.py	52	?	aday	(w/'deney.ld').write_text(oku(X/'sifir.ld').replace('*(.text*)', '*(.text*) *(.rodata*)'), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/onbellek193/boz.py	61	?	aday	kos(w, s.replace(once, sonra), kod)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/onbellek193/olc193.py	36	?	aday	return s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/onbellek193/tutarlilik.py	22	?	aday	kaynak.write_text(ana[:i]+s.replace(satir, '')+ana[j:], encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/qemu/ag_arp_sessiz.py	9	test/ornekler/kem_os_x86_kabuk.kem	-	değişken sonuc: tam32 = l3_al(&değişken s,rx,n,tx,ms,lo);	değişken sonuc: tam32 = l3_al(&değişken s,rx,n,tx,ms,lo);\n        eğer sonuc==42 ve ag_be16(tx,12)==2054 ve ag_be16(tx,20)==2 { sonuc=0; }	1	calistir_bm_x86_ag_l3	tam	evet	-
 tests/qemu/ag_tablo_imaj.py	16	test/ornekler/kem_os_x86_kabuk.kem	-	işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {	// Yalnız sınama imajına bağlanır. Tüm çağrılar yerel tablolarda çalışır.\nişlev ag_tablo_sina() -> tam32 { güvensiz {\n  … [1819 karakter, sha256=59e781e044071faa47c856de727addc4dbe7c0d4359286dd2aea1f5a57042b52]	1	calistir_bm_x86_nic	dışarıda	evet	-
 tests/qemu/akis184.py	38	?	aday	s = s.replace(son, son+'''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
@@ -405,16 +411,17 @@ tests/qemu/cizim135.py	67	test/kullanici/masaustu.kem	hazırlanmış	güvensiz {
 tests/qemu/cizim135.py	75	test/kullanici/masaustu.kem	hazırlanmış	eğer masa_oran==100 { ver sis_piksel_dikdortgeni	term_sayi_koy(masa_kare_profili,0,sis_alan(masa_kare_profili,0)+sis_alan(alan,2)*sis_alan(alan,3)); eğer masa_oran==100 { ver sis_piksel_dikdortgeni	1	olc_masa135	dışarıda	evet	-
 tests/qemu/cizim135.py	75	test/kullanici/masaustu.kem	hazırlanmış	eğer masa_oran==100 { ver sis_piksel_satiri	term_sayi_koy(masa_kare_profili,0,sis_alan(masa_kare_profili,0)+gen); eğer masa_oran==100 { ver sis_piksel_satiri	1	olc_masa135	dışarıda	evet	-
 tests/qemu/cizim135.py	77	test/kullanici/masaustu.kem	hazırlanmış	eğer kod==32 veya bas>=son { ver; }	eğer kod==32 veya bas>=son { ver; } eğer satir==0 { term_sayi_koy(ic.say135,1,sis_alan(ic.say135,1)+1); }	1	olc_masa135	dışarıda	evet	-
-tests/qemu/cizim135.py	79	test/kullanici/masaustu.kem	hazırlanmış	eğer masa_oran==100 veya masa_font_baglam==0	\n        değişken k135: tam32=0;\n        iken k135<metin_uzunluk(s) {\n            değişken b135: tam32=(metin_bayt(s,k13… [466 karakter, sha256=3687d6fb9b375caac9484f91ac6a02814566fdbf3e25c43d4727f471d994fa88]	1	olc_masa135	dışarıda	evet	-
-tests/qemu/cizim135.py	90	test/kullanici/masaustu.kem	hazırlanmış	değişken saat: tam64=masa_saat(is,erisim.saat_farki,olcum.saat_dakika);	değişken saat: tam64=123456; olcum.cpu_grafik=0; olcum.bellek=42; olcum.disk=7;	1	olc_masa135	dışarıda	evet	-
-tests/qemu/cizim135.py	92	test/kullanici/masaustu.kem	hazırlanmış	eğer sis_tik()>=sonraki {	eğer yanlış {	1	olc_masa135	dışarıda	evet	-
-tests/qemu/cizim135.py	93	test/kullanici/masaustu.kem	hazırlanmış	eğer m.giris>0 {	m.giris=0; eğer m.giris>0 {	1	olc_masa135	dışarıda	evet	-
-tests/qemu/cizim135.py	95	test/kullanici/masaustu.kem	hazırlanmış	değişken son_girdi: tam64=sis_tik();	değişken son_girdi: tam64=sis_tik();\n    bildirimler=0;\n    değişken sira135: tam64=0;\n    değişken yazi135: tam64=kag_ayir(24);\n    değişken sinir135: tam64=22;\n    değişken tur135: tam64=0;	1	olc_masa135	dışarıda	evet	-
-tests/qemu/cizim135.py	95	test/kullanici/masaustu.kem	hazırlanmış	değişken son_girdi: tam64=sis_tik();	değişken son_girdi: tam64=sis_tik();\n    bildirimler=0;\n    değişken sira135: tam64=0;\n    değişken yazi135: tam64=kag_ayir(24);\n    değişken sinir135: tam64=22;\n    değişken tur135: tam64=100;	1	olc_masa135	dışarıda	evet	-
-tests/qemu/cizim135.py	104	test/kullanici/masaustu.kem	hazırlanmış	say135: tam64=kag_ayir(16)	say135: tam64=kag_ayir(24)	1	olc_masa135	dışarıda	evet	-
-tests/qemu/cizim135.py	106	test/kullanici/masaustu.kem	hazırlanmış	eğer masa_oran==100 { ver sis_piksel_satiri	term_sayi_koy(masa_kare_profili,2,kem_bump-kul_heap_alt()); eğer masa_oran==100 { ver sis_piksel_satiri	1	olc_masa135	dışarıda	evet	-
-tests/qemu/cizim135.py	114	test/kullanici/masaustu.kem	hazırlanmış	değilse { r=sis_terminal_olay(olay,ms); }	        değilse {\n            // Son olayın boyut ve içerik güncellemesi de tamamlandı.\n            eğer sira135>0 ve (s… [4843 karakter, sha256=31605a7c0bee8ada92c1695a077df5595f378d0d59fb570f7a936fa26637d76e]	1	olc_masa135	dışarıda	evet	-
-tests/qemu/cizim135.py	114	test/kullanici/masaustu.kem	hazırlanmış	değilse { r=sis_terminal_olay(olay,ms); }	        değilse {\n            // Son olayın boyut ve içerik güncellemesi de tamamlandı.\n            eğer sira135>0 ve (s… [4966 karakter, sha256=a63c058d648177b205a233f5f9998b9c0917f6493e06a5fa1794f1bce9fec3e3]	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	81	test/kullanici/masaustu.kem	hazırlanmış	eğer i>=0 { glif=ic.glifler+((i*16) olarak tam64);	eğer i>=0 { glif=ic.glifler+((i*16) olarak tam64); term_sayi_koy(ic.say135,1,sis_alan(ic.say135,1)+1);	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	83	test/kullanici/masaustu.kem	hazırlanmış	eğer masa_oran==100 veya masa_font_baglam==0	\n        değişken k135: tam32=0;\n        iken k135<metin_uzunluk(s) {\n            değişken b135: tam32=(metin_bayt(s,k13… [511 karakter, sha256=a94ec2c0938a712ddc4e34e62d332781db448a25e1960537f9959d206b4f065f]	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	94	test/kullanici/masaustu.kem	hazırlanmış	değişken saat: tam64=masa_saat(is,erisim.saat_farki,olcum.saat_dakika);	değişken saat: tam64=123456; olcum.cpu_grafik=0; olcum.bellek=42; olcum.disk=7;	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	96	test/kullanici/masaustu.kem	hazırlanmış	eğer sis_tik()>=sonraki {	eğer yanlış {	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	97	test/kullanici/masaustu.kem	hazırlanmış	eğer m.giris>0 {	m.giris=0; eğer m.giris>0 {	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	99	test/kullanici/masaustu.kem	hazırlanmış	değişken son_girdi: tam64=sis_tik();	değişken son_girdi: tam64=sis_tik();\n    bildirimler=0;\n    değişken sira135: tam64=0;\n    değişken yazi135: tam64=kag_ayir(24);\n    değişken sinir135: tam64=22;\n    değişken tur135: tam64=0;	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	99	test/kullanici/masaustu.kem	hazırlanmış	değişken son_girdi: tam64=sis_tik();	değişken son_girdi: tam64=sis_tik();\n    bildirimler=0;\n    değişken sira135: tam64=0;\n    değişken yazi135: tam64=kag_ayir(24);\n    değişken sinir135: tam64=22;\n    değişken tur135: tam64=100;	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	108	test/kullanici/masaustu.kem	hazırlanmış	say135: tam64=kag_ayir(16)	say135: tam64=kag_ayir(24)	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	110	test/kullanici/masaustu.kem	hazırlanmış	eğer masa_oran==100 { ver sis_piksel_satiri	term_sayi_koy(masa_kare_profili,2,kem_bump-kul_heap_alt()); eğer masa_oran==100 { ver sis_piksel_satiri	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	118	test/kullanici/masaustu.kem	hazırlanmış	değilse { r=sis_terminal_olay(olay,ms); }	        değilse {\n            // Son olayın boyut ve içerik güncellemesi de tamamlandı.\n            eğer sira135>0 ve (s… [4846 karakter, sha256=26d4ad7f8e18d0a76fe81a0d21ee2dbec2293de6d94981f2f4f7564e518f31f0]	1	olc_masa135	dışarıda	evet	-
+tests/qemu/cizim135.py	118	test/kullanici/masaustu.kem	hazırlanmış	değilse { r=sis_terminal_olay(olay,ms); }	        değilse {\n            // Son olayın boyut ve içerik güncellemesi de tamamlandı.\n            eğer sira135>0 ve (s… [4969 karakter, sha256=7e6508d392d23d4b245c1a94bdcd327d49726d2b72d185658b039af34b27559f]	1	olc_masa135	dışarıda	evet	-
 tests/qemu/dalga101.py	26	build/kem_os_comb.kem	hazırlanmış	kg_oku64(alt) != alt	kg_oku64(alt) == 1	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
 tests/qemu/dalga101.py	26	build/kem_os_x86_comb.kem	hazırlanmış	kg_oku64(alt) != alt	kg_oku64(alt) == 1	1	elle→calistir_bm_x86_es101	dışarıda	evet	-
 tests/qemu/dalga101.py	27	build/kem_os_comb.kem	hazırlanmış	    kg_yaz64(kayit, fn_kapanis	\n    değişken j: tam64=8;\n    iken j<KG_DIL_YIGIN { kg_yaz64(yb+j,yb); j=j+8; }\n    kg_yaz64(kayit, fn_kapanis	1	elle→calistir_bm_arm_es101	dışarıda	evet	-
@@ -496,7 +503,7 @@ tests/qemu/dalga64_test.py	72	test/kullanici/merhaba.kem	-	ver 124;	ver 123;	1	t
 tests/qemu/dalga71_hda.py	20	test/ornekler/kem_os_x86_kabuk.kem	-	sol: mantıksal=kem_pci_oku32(bdf,0)==0x06c88086;	sol: mantıksal=doğru;	2	calistir_bm_x86_hda_acilis	tam	evet	-
 tests/qemu/ekran135.py	29	test/kullanici/masaustu.kem	hazırlanmış	    değişken giris_son: tam64=0;	    değişken kare135: tam32=0;\n    değişken giris_son: tam64=0;	1	calistir_masa135	tam	evet	-
 tests/qemu/ekran135.py	30	test/kullanici/masaustu.kem	hazırlanmış	        değişken ms: tam64=500;	        // Her karede masaüstünün kendi açılış ve yeniden boyutlandırma yolu.\n        eğer m.odak>0 { pnc_kimlik_kapat(&… [1043 karakter, sha256=2b87ee186638ba2a522b1d00acafe5489da393d6f0309c4dfec6baa0b7375696]	1	calistir_masa135	tam	evet	-
-tests/qemu/ekran135.py	31	test/kullanici/masaustu.kem	hazırlanmış	        eğer sis_tik()>=sonraki {	        eğer kare135%9==1 {\n            değişken tr135: MasaTerminal=dizi_al(oturumlar,0);\n            değişken n135: ta… [1772 karakter, sha256=21249b6c86515c375b4acd3ed99f2c7acb42c37913eebe10a07073906ac1adda]	1	calistir_masa135	tam	evet	-
+tests/qemu/ekran135.py	31	test/kullanici/masaustu.kem	hazırlanmış	        eğer sis_tik()>=sonraki {	        eğer kare135%9==1 {\n            değişken tr135: MasaTerminal=dizi_al(oturumlar,0);\n            değişken n135: ta… [1775 karakter, sha256=58f5bdda5b51bfc03a9a031a019b8eacdb1b66d39bc4e88a676de79d60558db3]	1	calistir_masa135	tam	evet	-
 tests/qemu/ekran135.py	32	test/kullanici/masaustu.kem	hazırlanmış	    }\n    ver 0;\n}\n\nişlev masa_izleme_gorunum	        }\n    }\n    ver 0;\n}\n\nişlev masa_izleme_gorunum	1	calistir_masa135	tam	evet	-
 tests/qemu/ekran139.py	52	tests/qemu/kare135.kem.in	-	kare135==9	kare135==18	1	calistir_masa139	tam	evet	-
 tests/qemu/gecikme107.py	36	test/ornekler/kem_os_x86_kabuk.kem	hazırlanmış	kxs_bir_dilim(y);	\n        değişken kayit107: tam64=kxs_baglam(y)+KXS_CPU_OFS;\n        değişken once107: tam64=kxm_o64(kayit107);\n        değişken t107: tam64=bm_tsc_oku();\n        kxs_bir_dilim(y);\n        d107_dilim=d107_dilim+bm_tsc_oku()-t107;\n        d107_gecis=d107_gecis+1;\n        d107_sistem=d107_sistem+kxs_sistem_cevrim;\n        d107_kullanici=d107_kullanici+kxm_o64(kayit107)-once107;\n    	1	calistir_gecikme107	tam	evet	-
@@ -686,6 +693,7 @@ tests/stdlib/ornek.py	152	test/ornekler/csv90.kem	-	toplam + (x olarak tam64)	to
 tests/stdlib/ornek.py	153	test/ornekler/lru90.kem	-	o.isabet + 1	o.isabet + 2	1	ornek90	dışarıda	evet	-
 tests/stdlib/ornek.py	154	test/ornekler/ifade90.kem	-	daralt(x * y)	daralt(x + y)	1	ornek90	dışarıda	evet	-
 tests/stdlib/ornek.py	155	test/ornekler/kelime90.kem	-	ver n >= alt;	ver n > alt;	1	ornek90	dışarıda	evet	-
+tests/vektor194/sinama.py	98	?	aday	bozuk = metin.replace(\"tablo194:\", \"tablo194:\\n\\t\" + ek + \"\\n\", 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yol166/boz.py	28	?	aday	kopya = kurucu.replace('belge_bos()', 'yeni_yol()')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yol166/boz.py	34	?	aday	p.write_text(s.replace(once, sonra), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yuk/uart_tikanma.py	69	runtime/mimari/x86_64/kem_uart.kem	-	bos_bekle(port,100000)	bos_bekle(port,2000)	1	calistir_yuk_arac	tam	evet	-
@@ -838,9 +846,9 @@ tools/donusum/uret.py	147	?	aday	return '', bag if op == 'tip' else bag.replace(
 tools/hizos/arm179.py	20	?	aday	s = s.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tools/hizos/hazirla.py	29	?	aday	kod = kod.replace(kanca, '''    eğer bm_esit(cmd,\"blok173\") { ver hiz173_disk(d,arg); }	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tools/hizos/hazirla.py	40	?	aday	tarif = tarif.replace(adim, adim+'\\npython3 -IB tools/hizos/ekle.py \"$W/comb.kem\"')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tools/kapi/hedef131.py	367	?	aday	ek.append(kod.replace(\"işlev main()\", f\"işlev deney_{p.stem}()\"))	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
-tools/kapi/hedef131.py	368	?	aday	b.kaynak = b.kaynak.replace(\"işlev main()\", \"işlev kas_os_giris()\")	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
-tools/kapi/hedef131.py	421	?	aday	ana.kaynak = ana.kaynak.replace(\"işlev main()\", f\"işlev {ad_yeni}()\")	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
+tools/kapi/hedef131.py	372	?	aday	ek.append(kod.replace(\"işlev main()\", f\"işlev deney_{p.stem}()\"))	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
+tools/kapi/hedef131.py	373	?	aday	b.kaynak = b.kaynak.replace(\"işlev main()\", \"işlev kas_os_giris()\")	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
+tools/kapi/hedef131.py	426	?	aday	ana.kaynak = ana.kaynak.replace(\"işlev main()\", f\"işlev {ad_yeni}()\")	?	?	?	?	?	Make hedeflerinden oluşturulan birleşik girişler
 tools/kapi/kurulum.py	141	README.md	örnek	= 6;	= 3;	1	calistir_kurulum	tam	hayır	-
 tools/kural/denemeler.py	53	?	aday	yield (n,), ['yapı S { a: tam32; } ' + s.replace('X', t)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tools/kural/isaretle.py	121	selfhost/codegen.kem	yapı Ayr	hata_say: tam32;	k95say: tam32; hata_say: tam32;	1	calistir_kural_sabotaj	geniş	evet	-

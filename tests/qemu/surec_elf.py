@@ -345,7 +345,10 @@ def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, s
                    ssh_yon or "runtime/kullanici/ortak/kem_ssh_yon.kem")
         if Path(kaynak).stem in TAHLIYELI:
             ek += (TAHLIYE,)
-        if Path(kaynak).stem in METIN_ARACLARI:
+        # Dalga 173 koşucusu geçici kopyaya mt_ayir ve mt_iade ekler.
+        # Hedef taraması aynı programı doğrudan kaynak yolundan derler.
+        ham_deney = Path(kaynak).name == "is.kem" and Path(kaynak).resolve().parent == KOK / "tests" / "hizos173"
+        if Path(kaynak).stem in METIN_ARACLARI or ham_deney:
             ek += ("runtime/kullanici/ortak/kem_metin_arac.kem",)
         if Path(kaynak).stem in {"diff", "fark"}:
             ek += ("runtime/mimari/x86_64/kullanici/kem_fark.kem",)

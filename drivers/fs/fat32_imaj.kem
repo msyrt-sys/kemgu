@@ -98,7 +98,9 @@ genel işlev imaj_kayitlar(r: DizinResmi) -> sonuç<Dizi<FatKayit>, metin> {
     ver imaj_girdi_kayitlari(r.baytlar,dizi_boyut(r.konumlar),girdiler);
 }
 genel işlev imaj_girdi_kayitlari(baytlar: Dizi<dtam8>, adet: tam32, girdiler: Dizi<DizinGirdisi>) -> sonuç<Dizi<FatKayit>,metin> {
-    değişken sonuc: Dizi<FatKayit> = [];
+    değişken sonuc: Dizi<FatKayit> = dizi_olustur(dizi_boyut(girdiler));
+    değişken ham: Dizi<tam8> = dizi_olustur(11);
+    iken dizi_boyut(ham)<11 { dizi_ekle(ham,0 olarak tam8); }
     değişken i: tam32 = 0;
     değişken bas: tam32 = 0;
     değişken g: tam32 = 0;
@@ -112,7 +114,19 @@ genel işlev imaj_girdi_kayitlari(baytlar: Dizi<dtam8>, adet: tam32, girdiler: D
             değişken v: DizinGirdisi = dizi_al(girdiler, g);
             değişken kisa: metin = "";
             değişken j: tam32 = 0;
-            iken j < 11 { kisa = metin_birlestir(kisa, kod_metin(oku_u8(baytlar, i * 32 + j))); j = j + 1; }
+            // Baytlarla kod noktaları yalnız sıfırsız ASCII için aynıdır.
+            değişken ascii: mantıksal=doğru;
+            iken j < 11 ve ascii {
+                değişken kod: tam32=oku_u8(baytlar,i*32+j);
+                ascii=kod>0 ve kod<128;
+                ham[j]=kod olarak tam8;
+                j=j+1;
+            }
+            eğer ascii { kisa=metin_baytlardan(ham,0,11); }
+            değilse {
+                j=0;
+                iken j < 11 { kisa = metin_birlestir(kisa, kod_metin(oku_u8(baytlar, i * 32 + j))); j = j + 1; }
+            }
             dizi_ekle(sonuc, FatKayit { ad: v.ad, kisa: kisa, ozellik: v.ozellik, ilk: v.ilk_kume, boyut: v.boyut, bas: bas, son: i });
             g = g + 1; bas = i + 1;
         }
@@ -121,9 +135,10 @@ genel işlev imaj_girdi_kayitlari(baytlar: Dizi<dtam8>, adet: tam32, girdiler: D
     ver tamam(sonuc);
 }
 işlev ascii_esit(a: metin, b: metin) -> mantıksal {
-    eğer metin_uzunluk(a) != metin_uzunluk(b) { ver yanlış; }
+    değişken n: tam32 = metin_uzunluk(a);
+    eğer n != metin_uzunluk(b) { ver yanlış; }
     değişken i: tam32 = 0;
-    iken i < (metin_uzunluk(a) olarak tam32) {
+    iken i < n {
         değişken x: tam32 = (metin_bayt(a, i) olarak tam32) & 255;
         değişken y: tam32 = (metin_bayt(b, i) olarak tam32) & 255;
         eğer x >= 97 ve x <= 122 { x = x - 32; }

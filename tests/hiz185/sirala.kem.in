@@ -1,0 +1,35 @@
+işlev dizi185(n: tam32) -> Dizi<tam32> {
+    değişken a: Dizi<tam32> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n {
+        değişken x = i * 1664525 + 1013904223;
+        eğer i % 5 == 0 { x = 17; }
+        eğer i == 1 { x = -2147483647 - 1; }
+        eğer i == 2 { x = 2147483647; }
+        dizi_ekle(a, x);
+        i = i + 1;
+    }
+    ver a;
+}
+işlev main() -> tam32 {
+    eğer arg_sayi() > 1 {
+        değişken x = dizi185(4097);
+        hizli_sirala(x);
+        için v: x { yazdir_tam(v); }
+        ver 0;
+    }
+    // Dört şeridin üç değerli bütün atamaları.
+    değişken i = 0;
+    iken i < 81 {
+        değişken a: Dizi<tam32> = [i%3, i/3%3, i/9%3, i/27];
+        sirala_tam(a);
+        için v: a { yazdir_tam(v); }
+        i = i + 1;
+    }
+    için n: [0, 1, 3, 5, 255, 256, 257, 262145] {
+        değişken x = dizi185(n);
+        sirala_paralel(x);
+        için v: x { yazdir_tam(v); }
+    }
+    ver 0;
+}

@@ -7,7 +7,7 @@ import sys
 from arm_deney_derle import deney_derle
 from calisma_dizini import calisma_dizini
 from dalga55_ir import genis_yapi, simge_siniri
-from dalga56_arm import SAYFA, TABAN, derle, calistir_elf, hizlandirici
+from dalga56_arm import HAVUZ, SAYFA, TABAN, derle, calistir_elf, hizlandirici
 from dalga57_olcum import clang_olc, konuk_olc
 from smp_kahin import bellek, semboller
 
@@ -20,14 +20,14 @@ def kos(w, d):
     assert 65536 < len(tam) <= KAPASITE
     clang_olc(w, d, 'aarch64', tam)
     adres = semboller(w / 'ir.elf')['kem_bump']
-    assert TABAN <= adres < TABAN + 0x110000
+    assert TABAN <= adres < HAVUZ
     olcumler = []
 
     def say(q, tur):
         # KELF_USTK + 40, sonuç kodunun ardından gelen iki sözcük.
         tik, frekans = struct.unpack('<QQ', bellek(q, tur, SAYFA + 0x1ff000 + 40, 16))
         bump, = struct.unpack('<Q', bellek(q, tur, SAYFA + adres - TABAN, 8))
-        olcumler.append((tik * 1000 / frekans, bump - 0x54110000))
+        olcumler.append((tik * 1000 / frekans, bump - HAVUZ))
 
     cekirdek = deney_derle(w, 'dalga52_arm_token_konuk.kem', derleyici=Path(d))
     hiz = hizlandirici()

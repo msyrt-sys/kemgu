@@ -1,0 +1,49 @@
+// Python: 128+64*320+32*(4096+16), (65-1)%64, 3*4096+19
+// Yalnız QEMU BIOS deneyi. 1..3 MiB arası boş, pil 512 KiB altında.
+çıplak işlev bit193(i: tam64,k: tam64) -> tam64 { eğer i>=k { ver 1; } ver 0; }
+çıplak işlev dene193() -> tam64 {
+    değişken h: tam64=1048576;
+    değişken s: tam64=2621440;
+    değişken d: tam64=s+32768;
+    değişken ad: tam64=d+32768;
+    eğer do_adet(67108863)!=0 veya do_adet(67108864)!=32 veya do_adet(134217728)!=320 veya do_boy(32)!=152192 { ver 1; }
+    eğer do_kur(0,32) veya do_kur(h,0) veya do_kur(h,321) veya değil do_kur(h,32) { ver 2; }
+    do_koy(ad,65);
+    değişken a: tam64=do_ad(h,0,ad,1,doğru);
+    do_koy(a+16,1); do_koy(a+24,33*4096);
+    eğer do_ad(h,64,ad,1,yanlış)!=0 veya do_ad(h,0,ad,256,doğru)!=0 { ver 3; }
+    do_koy(ad,1);
+    eğer do_ad(h,0,ad,1,yanlış)!=0 { ver 4; }
+    do_koy(ad,65);
+    değişken i: tam64=0;
+    iken i<16384 { do_koy(s+i,i+256); i=i+8; }
+    do_doldur(h,a,0,s,12288);
+    do_koy(d,37);
+    eğer do_oku(h,a,1,d,12288)!= -1 veya do_al(d)!=37 { ver 5; }
+    eğer do_oku(h,a,1,d+1,12287)!=12287 { ver 6; }
+    i=1;
+    iken i<12288 { eğer do_bayt(s+i)!=do_bayt(d+i) { ver 7; } i=i+1; }
+    do_doldur(h,a,32*4096,s,4096);
+    eğer do_oku(h,a,0,d,2)!= -1 veya do_al(h+88)!=1 { ver 8; }
+    // Aynı ad yuvası yeniden kullanıldığında eski sayfa etiketi eşleşmemeli.
+    i=1;
+    iken i<=32 { a=do_ad(h,64*i,ad,1,doğru); i=i+1; }
+    do_koy(a+16,1); do_koy(a+24,12288);
+    eğer do_oku(h,a,4096,d,8)!= -1 { ver 9; }
+    do_koy(a+24,19);
+    do_doldur(h,a,0,s,18);
+    eğer do_oku(h,a,0,d,1)!= -1 { ver 10; }
+    do_doldur(h,a,0,s,19);
+    eğer do_oku(h,a,0,d,8192)!=19 veya do_oku(h,a,19,d,2)!=0 { ver 11; }
+    // Her adım yalnız tek bir geçerlilik alanını değiştirir.
+    i=0;
+    iken i<6 {
+        a=do_ad(h,0,ad,1,doğru); do_koy(a+16,-1);
+        eğer do_ad(h,0,ad,1,yanlış)!=a { ver 12; }
+        do_dogrula(h,bit193(i,0),bit193(i,1),bit193(i,2),
+                      bit193(i,3),bit193(i,4),bit193(i,5));
+        eğer do_ad(h,0,ad,1,yanlış)!=0 { ver 13+i; }
+        i=i+1;
+    }
+    ver 0;
+}

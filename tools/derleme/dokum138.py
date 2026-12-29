@@ -52,7 +52,7 @@ def kur(d, kaynak, ll):
     c = d / "gez.h"
     c.write_text("\n".join(turler(kaynak.read_text(encoding="utf-8"), ir)) + "\n",
                  encoding="utf-8", newline="")
-    ir, n = re.subn(r"(^define i32 @kontrol_program\(ptr %rho, ptr %a0, .*?^})",
+    ir, n = re.subn(r"(^define (?:internal )?i32 @kontrol_program\(ptr %rho, ptr %a0, .*?^})",
                     lambda m: m[0].replace("  ret i32 ", "  call void @dokum138(ptr %a0)\n  ret i32 "),
                     ir, flags=re.M | re.S)
     if n != 1 or ir.count("call void @dokum138") < 1:

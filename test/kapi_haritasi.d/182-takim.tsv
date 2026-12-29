@@ -1,0 +1,10 @@
+tools/kapi/takim182.py	calistir_takim182
+tests/takim182/*	calistir_takim182
++tests/drivers/mk/182-takim.mk	calistir_takim182 calistir_kapi_butcesi
+docs/drivers/codex182*	calistir_takim182 calistir_belge_baglari
+test/olcum/agirlik182.tsv	calistir_takim182 calistir_kapi_butcesi
+tools/kosucu/kabul.py	calistir_takim182 calistir_kapi_butcesi
+test/zaman_kabuk.sh	calistir_takim182 calistir_kapi_butcesi
+test/panik182.sh	calistir_dizi_sinir_test calistir_bellek_bitti
+test/dizi_sinir_harness.sh	calistir_dizi_sinir_test
+test/bellek_bitti_harness.sh	calistir_bellek_bitti

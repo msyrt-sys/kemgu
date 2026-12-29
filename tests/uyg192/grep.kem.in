@@ -1,0 +1,8 @@
+işlev deney(yol: metin,p: tam64) -> tam64 {
+    olc(p);
+    eğer değil metin_esit(grep_duyarsiz("a[b-c]Z.[^X]1"),"[aA][b-cBC][Zz].[^Xx]1") { ver 61; }
+    eğer değil metin_esit(grep_duyarsiz("\d\t\a[x"),"\d\t[aA][x") { ver 62; }
+    değişken s: metin=grep_duyarsiz("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
+    eğer metin_uzunluk(s)!=416 { ver 63; }
+    ver 0;
+}

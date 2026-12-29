@@ -128,9 +128,10 @@ işlev go_pencere_satiri(baglam: tam64,taban: tam64,p: Pencere,y: tam32) -> tam3
         değişken sy: tam32=(((y-bas) olarak tam64)*(v.yuk olarak tam64)/(h olarak tam64)) olarak tam32;
         değişken sol: tam32=p.x+(p.gen-w)/2;
         değişken x: tam32=0;
+        değişken yuzey: Yuzey=yuzey_bagla(taban,GO_MASA_GEN olarak tam64,GO_MASA_GEN,1,GO_MASA_GEN);
         iken x<w {
             değişken sx: tam32=((x olarak tam64)*(v.gen olarak tam64)/(w olarak tam64)) olarak tam32;
-            go_piksel_yaz(taban,sol+x,go_piksel(v.resim,sx,sy) olarak tam32);
+            yuzey_yaz(yuzey,sol+x,0,go_piksel(v.resim,sx,sy) olarak tam32);
             x=x+1;
         }
     }
@@ -277,12 +278,25 @@ işlev go_harf(f: PsfFont,kod: tam32) -> tam32 {
 işlev go_metin_satir(f: PsfFont,b: Dizi<tam32>) -> Dizi<Dizi<tam32>> {
     değişken sonuc: Dizi<Dizi<tam32>> = [];
     değişken satir: Dizi<tam32> = [];
+    // En çok 128 ASCII glifi, yalnız bu çağrıdaki değişmeyen yazı tipi için.
+    değişken glif: Dizi<tam32> = [];
+    eğer dizi_boyut(b)>=GO_METIN_SUTUN {
+        glif=dizi_olustur(128);
+        iken dizi_boyut(glif)<128 { dizi_ekle(glif,-1); }
+    }
     için c: b {
         eğer c==10 veya dizi_boyut(satir)==GO_METIN_SUTUN {
             dizi_ekle(sonuc,satir);
-            satir=dizi_olustur(0);
+            // Sarılan satırda yeniden büyüme zinciri kurma.
+            eğer c==10 { satir=dizi_olustur(0); }
+            değilse { satir=dizi_olustur(GO_METIN_SUTUN); }
         }
-        eğer c!=10 { dizi_ekle(satir,go_harf(f,c)); }
+        eğer c!=10 {
+            eğer c>=0 ve c<dizi_boyut(glif) {
+                eğer glif[c]<0 { glif[c]=go_harf(f,c); }
+                dizi_ekle(satir,glif[c]);
+            } değilse { dizi_ekle(satir,go_harf(f,c)); }
+        }
     }
     dizi_ekle(sonuc,satir);
     ver sonuc;
@@ -290,10 +304,11 @@ işlev go_metin_satir(f: PsfFont,b: Dizi<tam32>) -> Dizi<Dizi<tam32>> {
 
 işlev go_metin_ciz_sira(f: PsfFont,taban: tam64,x: tam32,son: tam32,y: tam32,s: Dizi<tam32>) {
     değişken i: tam32=0;
+    değişken yuzey: Yuzey=yuzey_bagla(taban,GO_MASA_GEN olarak tam64,GO_MASA_GEN,1,GO_MASA_GEN);
     iken i<dizi_boyut(s) ve x+8<=son {
         değişken g: tam32=s[i];
         değişken bayt: tam32=f.veri[f.veri_ofseti+g*f.glif_bayt+y] olarak tam32;
-        yuzey_glif(yuzey_bagla(taban,GO_MASA_GEN olarak tam64,GO_MASA_GEN,1,GO_MASA_GEN),x,0,bayt,0xffffff);
+        yuzey_glif(yuzey,x,0,bayt,0xffffff);
         x=x+8;
         i=i+1;
     }
