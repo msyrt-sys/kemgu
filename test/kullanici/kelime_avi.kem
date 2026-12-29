@@ -52,6 +52,8 @@ işlev kai_oyna(p: tam64,tohum: tam64) -> tam64 {
     eğer sis_ekran_temizle(KA_ZEMIN)<0 veya sis_hucre(1,6,"Kelime avi",KA_ON,KA_ZEMIN)<0
         veya sis_hucre(16,6,"Oklar: gezin   Bosluk: uclari sec   Esc: cik",KA_ON,KA_ZEMIN)<0
         veya değil kai_kare(&o,&e) { ver 3; }
+    // Hücre metinleri imleç her hareket ettiğinde yeniden üretiliyor.
+    kem_tahliye_esik_ayarla(0);
     iken doğru {
         eğer sis_olay_bekle(p,1,-1)<0 { ver 3; }
         eğer sis_alan(p,3)==1 {

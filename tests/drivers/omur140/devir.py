@@ -33,10 +33,11 @@ işlev pencere140(g: &değişken GeDurum,p: tam64) -> tam64 {
     değişken i: tam64=0;''')
         giris = degis(giris, 'ge_liste(&değişken g,', 'ge_liste(g,')
         if pencere:
-            # Üretimdeki koşullu pencere döngüsü ile sonsuz döngüyü ayır.
+            # Pencere odağını üretimde olduğu gibi döngünün içinde denetle.
             giris = degis(giris, 'iken doğru {\n        olcu_dur(i,p);', '''değişken m: PencereMasa=pnc_masa(GE_MASA_GEN,GE_MASA_YUK);
     eğer değil pnc_ac(&değişken m,1,64,48,480,264) { ver 24; }
-    iken m.odak>=0 {
+    iken doğru {
+        eğer m.odak<0 { ver 24; }
         olcu_dur(i,p);''')
         giris = degis(giris, 'olcu_dur(i,p);', '''olcu_dur(i,p);
         eğer i>0 {
@@ -65,5 +66,4 @@ if __name__ == '__main__':
         else:
             for (ad, kip), seri in kos(w, arm, [a.ad], 1000, 100, 'tahliye').items():
                 ozet(ad, kip, seri, 1000, 100)
-                if not a.pencere:
-                    assert seri[-1][-2]-seri[0][-2] >= 1000, ad
+                assert seri[-1][-2]-seri[0][-2] >= 1000, ad

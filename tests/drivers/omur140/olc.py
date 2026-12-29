@@ -15,7 +15,7 @@ from hizmet111 import baglan, toplu, VERI
 from smp_kahin import bellek, semboller
 from surec_kahin import kullanici_bellek
 from yigin105 import kullanici_okuyucu, tek_is
-from hazirla import ADLAR, ISINMA, MASA, derle, surec_elf
+from hazirla import ADLAR, ISINMA, MASA, bellek_denetle, derle, surec_elf
 from sinir import ozet, sinirla
 
 
@@ -60,12 +60,14 @@ def anlik(w, q, sim, elf, c, pid=None):
                 hz = say(oku, elf['hz140']) if c is None else 1000*c.sayi('kap_tsc_ms')
                 assert hz > 0
                 us = round(say(oku, elf['uzun140'])*1e6/hz, 3)
+                if adet == ISINMA and 'ilk140' in elf:
+                    print('ISINMA_US', round(say(oku, elf['ilk140'])*1e6/hz, 3))
         return canli, -4096*bos, cekirdek, genel, etkin, tepe, adet, us
     finally:
         q.call('cont')
 
 
-def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None):
+def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None, *, argumanlar=None, gozlem=None, isinma=ISINMA):
     sonuclar = {}
     for ad, kip, dosya in programlar:
         sunucu = ad == 'sunucu'
@@ -73,13 +75,15 @@ def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None):
         bos = c.bos_cerceve() if c else say(lambda a, n: bellek(q, w, a, n), sim['ael_bos']) or 3584
         konum = seri.stat().st_size
         arg = {'duzenle': ' /ev/veri/a.txt', 'sunucu': ' http /ev/bin'}.get(ad, '')
-        baslat(dosya.stem+arg)
+        baslat(dosya.stem+(argumanlar or {}).get(ad, arg))
 
         def kaydet(n):
+            if gozlem:
+                gozlem(w, q, p, n)
             v = anlik(w, q, sim, elf, c)
             print('ORNEK140', islem, kip, n, *v, flush=True)
-            if n >= ISINMA:
-                veriler.append((n-ISINMA, *v))
+            if n >= isinma:
+                veriler.append((n-isinma, *v))
 
         def satir(desen):
             nonlocal konum
@@ -99,13 +103,13 @@ def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None):
             if sunucu:
                 satir(rb'HTTP dinliyor 8080\r?\n')
                 with baglan(q, 8080) as sock:
-                    for n in range(ISINMA, ISINMA+adet+1, adim):
+                    for n in range(isinma, isinma+adet+1, adim):
                         toplu(sock, p, b'GET /A.BIN HTTP/1.1\r\nHost: a\r\n\r\n',
-                              ISINMA if n == ISINMA else adim, VERI)
+                              isinma if n == isinma else adim, VERI)
                         sleep(.02)
                         kaydet(n)
             else:
-                for n in (0, *range(ISINMA, ISINMA+adet+1, adim)):
+                for n in (0, *range(isinma, isinma+adet+1, adim)):
                     sayi = int(satir(rb'OLCU111 (\d+)\r?\n')[1])
                     assert sayi == n, ('iş sayacı', islem, n, sayi)
                     # Son seri baytının kesmesinden dönüp tuş beklemesine girsin.
@@ -124,17 +128,19 @@ def olc(w, q, p, seri, sim, programlar, baslat, bitir, adet, adim, c=None):
     return sonuclar
 
 
-def kos(w, arm, adlar, adet, adim, kip):
+def kos(w, arm, adlar, adet, adim, kip, *, ek_veri=None, hazirlayici=None, **olcum):
     programlar = []
     for ad in adlar:
         bugun = ad in surec_elf.TAHLIYELI
         for tah in ([False, True] if kip == 'ikisi' and not bugun else
                     [bugun if kip in ('bugun', 'ikisi') else kip == 'tahliye']):
-            elf = derle(w, arm, ad, adet, adim, tah)
+            if hazirlayici:
+                bellek_denetle()
+            elf = (hazirlayici or derle)(w, arm, ad, adet, adim, tah)
             programlar.append((ad, 'tahliye' if tah else 'yalin', elf))
     dosya = {d.name: d.read_bytes() for _, _, d in programlar}
     dosya['A.BIN'] = VERI
-    veri = {'a.txt': b'ab'}
+    veri = {'a.txt': b'ab', **(ek_veri or {})}
     ag = ('-netdev', 'user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:0-:8080',
           '-device', ('virtio-net-device' if arm else 'e1000')+',netdev=n0') if 'sunucu' in adlar else ('-nic', 'none')
     if arm:
@@ -146,7 +152,8 @@ def kos(w, arm, adlar, adet, adim, kip):
                 s.bekle(ISTEM)
                 s.komut('sonuc', b'0\n')
             return olc(w, q, s.surec, s.seri, sim, programlar,
-                       lambda ad: s.yaz(f'baslat {ad}\n'.encode()), bitir, adet, adim)
+                       lambda ad: s.yaz(f'baslat {ad}\n'.encode()), bitir, adet, adim, **olcum)
+    bellek_denetle()
     cekirdek_derle(w, 'build/codegen', CEKIRDEK)
     usb, nvme, sata = imajlar(w, dosya, dosyalar=veri)
     with boot(w, usb[0], nvme, sata, klavye='ps2', seri_stdio=True, ag_aygitlari=ag) as (q, p, ser):
@@ -161,7 +168,7 @@ def kos(w, arm, adlar, adet, adim, kip):
                 b = s.bekle(b'KABUK_HAZIR\n', 15)
                 assert b' cikis=0]' in b, b[-400:]
             return olc(w, q, p, ser, c.symbols, programlar, lambda ad: c.input('baslat '+ad),
-                       bitir, adet, adim, c)
+                       bitir, adet, adim, c, **olcum)
 
 
 if __name__ == '__main__':

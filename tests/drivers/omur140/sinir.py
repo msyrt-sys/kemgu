@@ -23,32 +23,22 @@ def ozet(ad, kip, veriler, adet, adim):
 def sinirla(ad, kip, seri, dizin=False, *, arm=False):
     sonuc = ozet(ad, kip, seri, 6000 if dizin else 1000, 300 if dizin else 100)
     # Eğim (bayt/iş), en büyük sapma ve net artış (bayt).
-    # Dosyalar ve deneysel SSH için mevcut büyümeyi aşmak da hata.
+    # Üretim Dosyalar ve sunucu için tüm sütunlar ısınma sonunda sabitlenir.
     blok = 65584
     butce = {}
-    if ad == 'sunucu' or (kip == 'tahliye' and (dizin or ad == 'ssh-L')):
+    if ad == 'sunucu' or (kip == 'tahliye' and ad in ('dosyalar', 'ssh-L')):
         if kip != 'tahliye' or seri[-1][-2]-seri[0][-2] < 2 or seri[-1][-1] <= 0:
             raise ValueError(ad+' tahliye devri ölçülemedi')
-    if ad == 'sunucu':
-        for alan in ('elf', 'etkin'):
-            butce[alan] = (128, 4*blok, blok)
-        for alan in ('tepe', 'cerceve'):
-            butce[alan] = (64, blok, blok)
-    elif dizin:
-        assert ad == 'dosyalar'
-        if kip == 'yalin':
-            for alan in ('elf', 'tepe', 'cerceve'):
-                butce[alan] = (264, blok, 1600000)
-            butce['genel'] = (225, 16, 1350000)
-        else:
-            for alan in ('elf', 'etkin'):
-                butce[alan] = (52, 5*blok, 8*blok)
-            for alan in ('tepe', 'cerceve'):
-                butce[alan] = (128, 4*blok, 13*blok)
-    elif ad == 'dosyalar':
+    if ad in ('dosyalar', 'sunucu') and kip == 'tahliye':
+        for alan, deger in sonuc.items():
+            if deger != (0, 0, 0):
+                raise ValueError(f'{ad} {alan} sabit kalmadı {deger}')
+        return
+    if ad == 'dosyalar':
+        # İsteğe bağlı tahliyesiz karşılaştırma. Üretim bu kola girmez.
         for alan in ('elf', 'tepe', 'cerceve'):
-            butce[alan] = (260, blok, 300000)
-        butce['genel' if kip == 'yalin' else 'etkin'] = (225, 16, 225000)
+            butce[alan] = (264, blok, 1600000) if dizin else (260, blok, 300000)
+        butce['genel'] = (225, 16, 1350000 if dizin else 225000)
     elif ad == 'ssh' and kip == 'tahliye':
         for alan in ('elf', 'tepe', 'cerceve', 'etkin'):
             butce[alan] = (100, blok, 100000)

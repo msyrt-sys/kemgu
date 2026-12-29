@@ -100,6 +100,8 @@ işlev daha_gezin(d: DahaDosya,p: tam64) -> tam64 {
     değişken desen_boy: tam32 = 0;
     değişken desen: tam64 = p+64;
     eğer değil daha_sayfa(d,sayfa,toplam) { ver 1; }
+    // Sayfa numaraları yalnız o sunumda kullanılır.
+    kem_tahliye_esik_ayarla(0);
     iken doğru {
         değişken c: tam64 = daha_tus(p);
         eğer c==113 veya c<0 { ver 0; }
