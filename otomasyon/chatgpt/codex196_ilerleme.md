@@ -59,3 +59,14 @@ kopyasını kaldırdım. Dolgu ayrı ve sıfırlanmış bir aralık. Bozması
 49 ile yakalandı. Kısmi yazı sınırı önceki tampon boyunda. Yeni imajla
 calistir_kem_os_arm (30,5 sn), calistir_ag196 (5 sn), calistir_onarim181
 (3 sn) ve calistir_hizos186 (4 sn) geçti.
+
+### Ölçek sınırı
+
+00.46–00.49. Üç boş bayt iki bitlik ölçekle sıfır ilan edilir.
+Bir bayt okuyunca ilk temsil edilebilir pencere yeniden ilan edildi.
+Birleştirilmiş sınama ilk taslağın özel alana erişimini yakalamadı.
+Modül denetimi T045 verdi. Test şimdi SYN ve SYN+ACK ile anlaşır.
+Özgün modül ve birleştirilmiş sınama ayrı ayrı kapıda. Ölçek bozması
+24 ile yakalandı. Beş TCP testi ve calistir_chatgpt_kopru (323 test,
+82 sn) geçti. calistir_kapi_kayit 941 canlı satırla geçti. Ön
+denetimde yüzey haritası ve sabotaj envanteri yenileme bekliyor.

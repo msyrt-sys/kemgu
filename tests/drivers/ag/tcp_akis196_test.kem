@@ -1,4 +1,4 @@
-kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_BAGLI, TCP_KAPAT_BEKLE, tcp_yeni, tcp_yaz, tcp_baslik, tcp_bas_yaz, tcp_cikar, tcp_ayrik_cikar, tcp_al, tcp_oku };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_BAGLI, TCP_KAPAT_BEKLE, tcp_yeni, tcp_aktif, tcp_sec_yaz, tcp_yaz, tcp_baslik, tcp_bas_yaz, tcp_cikar, tcp_ayrik_cikar, tcp_al, tcp_oku };
 kullan drivers::ortak::bayt::{ bayt_sifir };
 
 // Python: [(2**32-5+n)%2**32 for n in (4,6,7)] -> [4294967295,1,2].
@@ -81,6 +81,18 @@ işlev main() -> tam32 {
     eğer tcp_cikar(&değişken s,b,0,124)!=20 veya s.beklenen!=6 { ver 9; }
     kesit(&değişken s,b,6,0,1,16,16);
     eğer tcp_cikar(&değişken s,b,0,125)!=20 { ver 10; }
+    // Python: (16-13)>>2=0, (16-13+1)>>2=1.
+    s=tcp_yeni(1,2,10,20,0,bayt_sifir(16),bayt_sifir(16));
+    s.gecikmeli=doğru; s.olcek_iste=2;
+    tcp_aktif(&değişken s,80); tcp_cikar(&değişken s,b,0,80);
+    değişken n: tam32=tcp_sec_yaz(b,0,0,2,1,20,10,0,1,18,16,2,-1,-1);
+    değişken cevap: TcpBaslik=tcp_baslik(b,0,n,2,1);
+    tcp_al(&değişken s,&cevap,b,0,90);
+    eğer s.durum!=TCP_BAGLI veya s.es_olcek!=2 veya tcp_cikar(&değişken s,b,0,90)!=20 { ver 26; }
+    kesit(&değişken s,b,1,1,13,16,16);
+    eğer tcp_cikar(&değişken s,b,0,101)!=20 veya dizi_al(b,15)!=(0 olarak dtam8) { ver 24; }
+    eğer tcp_oku(&değişken s,b,0,1)!=1 veya tcp_cikar(&değişken s,b,0,102)!=20 veya
+        dizi_al(b,15)!=(1 olarak dtam8) { ver 25; }
     r=yavas196(b); eğer r!=0 { ver r; }
     ver al196(b);
 }

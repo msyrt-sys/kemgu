@@ -22,6 +22,12 @@ def yuva(w, imaj):
             assert b == b'32 OK\n' and kod == b'0\n'
 
 
+def sinir(ag, adet):
+    # Python: ceil(32768/1460)=23, 8*ceil(4096/1460)=24.
+    # Bir ek kısa kesite izin ver. Taban 90 binin üstünde.
+    return 23 <= adet <= 25 and 0 < ag <= 30000*adet
+
+
 def ana():
     imaj = Path('build/kem_os.img')
     os.environ['KEMGU_ARM_HIZ'] = 'tcg'
@@ -29,7 +35,9 @@ def ana():
         w = Path(d).resolve()
         yuva(w, imaj)
         ag, adet = konuk(w, imaj, program(w, False), None, True)
-        assert 23 <= adet <= 25 and 0 < ag <= 30000*adet, (ag, adet)
+        assert sinir(ag, adet), (ag, adet)
+        assert not sinir(30000*adet+1, adet)
+        assert not sinir(ag, 26) and not sinir(ag, 22) and not sinir(0, adet)
     kos()
     print('AG196 OK')
 

@@ -73,12 +73,14 @@ def kos():
         omur(w)
         tcp = Path('drivers/ag/tcp.kem').read_text(encoding='utf-8')
         test = Path('tests/drivers/ag/tcp_akis196_test.kem').read_text(encoding='utf-8')
+        dene(w, 'modul', test)
         boz(w, 'akis', tcp+'\n'+test.split('\n', 1)[1], [
             ('tam', 've s.kisa_son>=0 ve n<en_cok', 've n<en_cok', 2),
             ('kisa', 's.kisa_son=tcp_sira(seq+(n olarak tam64))', 's.kisa_son= -1', 3),
             ('onay', 's.onay veya s.sira_disi veya atla>0', 's.sira_disi veya atla>0', 7),
             ('yeniden', '(s.alarm!=0 ve ms>=s.alarm) veya s.tx_boy', 'yanlış veya s.tx_boy', 16),
             ('saglama', 'ag_saglama(b,o,n,toplam)!=0', 'yanlış', 20),
+            ('olcek', 'kap-s.rx_boy>=birim', 'kap-s.rx_boy>0', 24),
             ('delik', 's.onay veya s.sira_disi veya atla>0', 's.onay veya atla>0', 9),
         ])
 
