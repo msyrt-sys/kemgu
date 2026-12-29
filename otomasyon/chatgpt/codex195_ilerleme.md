@@ -35,3 +35,12 @@ Bu ağaçta yalnız yerel commit. QEMU ve tam takım yok. Her bölümde
    regex başlangıcı ve blokta canlı durum, sayım, UTF-8, süzme, üs
    bozmalarının dokuzu da derlendi ve hedef sonuçta kırmızı verdi.
    Kaçışlı örnekte 2277749 → 862849 yürütülen LLVM komutu.
+
+4. 00.32 · Seçim `test_tumu`. `python3 -B tests/hiz195/secmeli.py`
+   yerel modülleri üretip içe aldı. 20480 başlangıç indisi, 20850 çıktı
+   geçti. Üst aralık 1000/4096, eski 25 bit kırmızı. Şablonlar ve
+   `belgeler/stdlib/README.md` kapsam dışı. Kalıcı kurulum yapılmadı.
+   `stdlib90` için iki taban sorunu düzeltildi. D-1326 sonrasında
+   1e999 metni sıfır verdiği için gerçek sonsuzluk aritmetikle üretildi.
+   Eksik temel/denetli modülü 2004 çiftte kâhinle karşılaştırıldı.
+   İki kip ve ASan dahil stdlib90 yeniden koşumda yeşil.

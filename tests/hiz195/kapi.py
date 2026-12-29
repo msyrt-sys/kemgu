@@ -6,6 +6,7 @@ import tempfile
 
 from ortak import KOK, bagla, derle, kod, oku, sinirla
 from kuvvet import tablo
+import secmeli
 
 
 TAVAN = {"json": 95000, "denetim": 90000, "kacis": 920000, "tam": 2500,
@@ -99,3 +100,4 @@ if __name__ == "__main__":
     sinirla()
     with tempfile.TemporaryDirectory(dir="build", prefix="hiz195-") as td:
         dene(Path(td))
+        secmeli.dene(Path(td))

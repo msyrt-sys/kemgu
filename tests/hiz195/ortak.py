@@ -25,11 +25,16 @@ def kaynak(ad, eski):
     return sp.check_output(["git", "show", TABAN + ":" + p]).decode() if eski else oku(p)
 
 
+def paralel():
+    p = kaynak("paralel.kem.in", False)
+    bas = p.index("genel işlev suz_buyuk(")
+    bitis = p.index("// [bas, bitis)", bas)
+    return p[:bas] + oku(KOK / "suz.kem.in") + p[bitis:]
+
+
 def kod(eski=False):
-    parca = [kaynak(ad, eski) for ad in MODUL]
-    if not eski:
-        p = parca[-1]
-        parca[-1] = p[:p.index("genel işlev suz_buyuk(")] + oku(KOK / "suz.kem.in") + p[p.index("// [bas, bitis)"):]
+    parca = [kaynak(ad, eski) for ad in MODUL[:-1]]
+    parca.append(kaynak(MODUL[-1], True) if eski else paralel())
     for ad in ("json", "arama", "regex"):
         parca.append(oku(KOK.parent / "hiz187" / (ad + ".kem.in")))
     return "\n".join(parca)
