@@ -152,6 +152,8 @@ def tablo(k, l):
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Denetimler açık olmalı')
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--cpu', type=int, default=min(os.sched_getaffinity(0)))
     p.add_argument('--tekrar', type=int, default=1)
