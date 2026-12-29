@@ -1,0 +1,171 @@
+// Adres ve portlar yalnız bu konuk içindir. Python: int.from_bytes(bytes([127,0,0,1]),'big').
+işlev cift200(p: tam64) -> tam64 {
+    değişken a: tam64=sis_soket(2);
+    değişken b: tam64=sis_soket(2);
+    eğer a<3 veya b<3 veya a==b { ver 31; }
+    eğer sis_baglan_dinle(a,9101,1)!=0 veya sis_baglan_dinle(b,9102,1)!=0 { ver 32; }
+    kag_koy(p,0,p+64); kag_koy(p,1,1);
+    kag_koy(p,2,2130706433); kag_koy(p,3,9102);
+    kag_koy(p,4,p+65); kag_koy(p,5,1);
+    değişken i: tam32=0;
+    değişken bas: tam64=0;
+    iken i<=64 {
+        eğer i==1 { bas=masa_profil_saat(); }
+        sis_bayt_koy(p+64,i);
+        eğer sis_udp_gonder_hedef(a,p,p+16)!=1 { ver 33; }
+        eğer sis_udp_al_kaynak(b,p+32,p+48)!=1 veya sis_bayt_al(p+65)!=i veya
+            sis_alan(p,6)!=2130706433 veya sis_alan(p,7)!=9101 { ver 34; }
+        i=i+1;
+    }
+    bildir("cift ",bas);
+    eğer sis_kapat(a)!=0 veya sis_kapat(b)!=0 { ver 35; }
+    ver 0;
+}
+
+işlev bellek200(p: tam64) -> tam64 {
+    değişken i: tam64=0;
+    // İkinci turda sayfa hatası ve ilk öbek büyümesi yok.
+    iken i<2 {
+        değişken j: tam64=0;
+        değişken bas: tam64=0;
+        eğer i==1 { bas=masa_profil_saat(); }
+        iken j<128 {
+            değişken a: tam64=kag_ayir(256);
+            eğer a==0 { ver 36; }
+            kag_koy(p,j,a); sis_bayt_koy(a,j olarak tam32);
+            j=j+1;
+        }
+        eğer i==1 { bildir("ayir ",bas); }
+        j=0;
+        iken j<128 {
+            eğer sis_bayt_al(sis_alan(p,j))!=(j olarak tam32) { ver 37; }
+            j=j+1;
+        }
+        eğer i==1 { bas=masa_profil_saat(); }
+        iken j>0 {
+            j=j-1;
+            güvensiz { free(sis_alan(p,j) olarak *tam8); }
+        }
+        eğer i==1 { bildir("iade ",bas); }
+        i=i+1;
+    }
+    ver 0;
+}
+
+// Masaüstünün gerçek işlevlerini aynı PSF baytları ve sabit ASCII tablosuyla çalıştır.
+yapı MasaIcerik { ascii: Dizi<tam32>; glifler: tam64; font: tam32; }
+küresel değişken font200: tam64=0;
+işlev masa_fontu() -> MasaIcerik {
+    güvensiz { değişken a: *MasaIcerik=font200 olarak *MasaIcerik; ver *a; }
+}
+işlev term_glif(f: tam32,kod: tam32) -> tam32 { ver -1; }
+işlev ozet200(ad: metin,c: Yuzey) {
+    değişken v: tam64=1;
+    değişken j: tam32=0;
+    iken j<c.yuk {
+        değişken i: tam32=0;
+        iken i<c.gen {
+            v=(v*257+(yuzey_oku(c,i,j) olarak tam64))&2147483647; i=i+1;
+        }
+        j=j+1;
+    }
+    kag_satir(metin_birlestir(ad,tam_metin(v)));
+}
+işlev kare200(c: Yuzey,iz: tam64) -> tam32 {
+    değişken n: tam32=0;
+    değişken y: tam32=0;
+    iken y<64 {
+        değişken x: tam32=0;
+        iken x<128 {
+            eğer masa_iz_kare(iz,((y/8)*16+x/8) olarak tam64,yuzey_satir(c,y)+(x olarak tam64)*4,512) { n=n+1; }
+            x=x+8;
+        }
+        y=y+8;
+    }
+    ver n;
+}
+işlev ciz200(p: tam64) -> tam64 {
+    değişken c: Yuzey=yuzey_bagla(p,8192,128,64,128);
+    değişken k: Yuzey=yuzey_bagla(p+32768,8192,128,64,128);
+    değişken g: tam64=p+65536;
+    değişken ascii: Dizi<tam32> = [];
+    değişken i: tam32=0;
+    iken i<128 { dizi_ekle(ascii,i); i=i+1; }
+    değişken ic: MasaIcerik=MasaIcerik {ascii:ascii,glifler:g,font:0};
+    güvensiz { font200=(&ic) olarak *MasaIcerik olarak tam64; }
+    font_yukle200(g);
+    i=0;
+    iken i<8192 { yuzey_yaz(k,i%128,i/128,i*13); i=i+1; }
+    yuzey_doldur(c,0,0,128,64,0);
+    değişken bas: tam64=masa_profil_saat();
+    i=0;
+    iken i<64 {
+        yuzey_doldur(c,0,0,128,64,100+i);
+        yuzey_kopyala(c,8,4,k,0,0,112,56);
+        i=i+1;
+    }
+    bildir("bilesik ",bas);
+    ozet200("resim1 ",c);
+    i=0; bas=masa_profil_saat();
+    iken i<128 {
+        eğer masa_yazi_ciz(c,128,"KEMGUKEMGUKEMGUK",123456,654321)!=128 { ver 41; }
+        i=i+1;
+    }
+    bildir("yazi ",bas);
+    ozet200("resim2 ",c);
+    // Döngüde iki yön de çalışır. Kaydırma sırasında ilk ve son satır değişir.
+    i=0; bas=masa_profil_saat();
+    iken i<64 {
+        yuzey_kopyala(c,0,0,c,0,4,128,60);
+        yuzey_kopyala(c,0,4,c,0,0,128,60);
+        i=i+1;
+    }
+    bildir("kaydir ",bas);
+    ozet200("resim3 ",c);
+    değişken iz: tam64=g+4096;
+    masa_iz_sil(iz,128,64);
+    iz=iz+MASA_IZ_BAS;
+    eğer kare200(c,iz)!=128 { ver 42; }
+    i=0; bas=masa_profil_saat();
+    iken i<64 {
+        eğer kare200(c,iz)!=0 { ver 43; }
+        i=i+1;
+    }
+    bildir("sabit ",bas);
+    yuzey_yaz(c,127,63,321);
+    eğer kare200(c,iz)!=1 veya kare200(c,iz)!=0 { ver 44; }
+    ozet200("resim4 ",c);
+    güvensiz { font200=0; }
+    ver 0;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(524288);
+    eğer p==0 { ver 1; }
+    değişken kim: tam64=sis_pid();
+    eğer kim<1 { ver 2; }
+    değişken i: tam64=0;
+    değişken bas: tam64=masa_profil_saat();
+    iken i<8192 { eğer sis_pid()!=kim { ver 3; } i=i+1; }
+    bildir("pid ",bas);
+    i=0; bas=masa_profil_saat();
+    iken i<128 {
+        değişken a: tam64=0x54c00000+i*4096;
+        eğer sis_bayt_al(a)!=0 { ver 4; }
+        sis_bayt_koy(a,186); i=i+1;
+    }
+    bildir("sayfa ",bas);
+    eğer değil bekle186(sis_baslat("/ev/bin/bos.elf",0),p) { ver 5; }
+    i=0; bas=masa_profil_saat();
+    iken i<8 {
+        eğer değil bekle186(sis_baslat("/ev/bin/bos.elf",0),p) { ver 6; }
+        i=i+1;
+    }
+    bildir("surec ",bas);
+    değişken r: tam64=boru186(p);
+    eğer r!=0 { ver r; }
+    r=bellek200(p);
+    eğer r!=0 { ver r; }
+    r=ciz200(p);
+    eğer r!=0 { ver r; }
+    ver cift200(p);
+}
