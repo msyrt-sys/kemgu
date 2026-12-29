@@ -126,38 +126,35 @@ genel işlev chacha20_blok(
     keystream: Dizi<sabitsüre<dtam32>>
 ) -> tam32 {
     eğer dizi_boyut(key)<8 veya dizi_boyut(nonce)<3 veya dizi_boyut(keystream)<16 { ver -1; }
+    // Çıktı anahtarla ortak dizi olsa bile önce bütün girdiyi kopyala.
+    değişken ilk = chacha20_baslangic(key, counter, nonce);
+    chacha20_uret(ilk, keystream);
+    ver 0;
+}
+
+işlev chacha20_baslangic(key: Dizi<sabitsüre<dtam32>>, counter: dtam32,
+        nonce: Dizi<sabitsüre<dtam32>>) -> Dizi<sabitsüre<dtam32>> {
     // Constants: "expa", "nd 3", "2-by", "te k" little-endian
     değişken c0: dtam32 = 0x61707865;
     değişken c1: dtam32 = 0x3320646E;
     değişken c2: dtam32 = 0x79622D32;
     değişken c3: dtam32 = 0x6B206574;
 
-    // Initialize state
-    değişken state: Dizi<sabitsüre<dtam32>> = [
+    ver [
         sabitsüre_olustur(c0), sabitsüre_olustur(c1), sabitsüre_olustur(c2), sabitsüre_olustur(c3),
         key[0], key[1], key[2], key[3],
         key[4], key[5], key[6], key[7],
         sabitsüre_olustur(counter), nonce[0], nonce[1], nonce[2]
     ];
+}
 
-    // Save original for final add
-    değişken orig: Dizi<sabitsüre<dtam32>> = [
-        sabitsüre_olustur(c0), sabitsüre_olustur(c1), sabitsüre_olustur(c2), sabitsüre_olustur(c3),
-        key[0], key[1], key[2], key[3],
-        key[4], key[5], key[6], key[7],
-        sabitsüre_olustur(counter), nonce[0], nonce[1], nonce[2]
-    ];
-
-    // 20 round (10 double round)
-    chacha20_cekirdek(state);
-
-    // Element-wise add original to mixed
-    değişken i: tam32 = 0;
-    iken i < 16 {
-        keystream[i] = state[i] + orig[i];
-        i = i + 1;
-    }
-    ver 0;
+// İlk durum korunur, tur işlemleri çağıranın ayrı çıktı dizisinde yapılır.
+işlev chacha20_uret(ilk: Dizi<sabitsüre<dtam32>>, blok: Dizi<sabitsüre<dtam32>>) {
+    değişken i = 0;
+    iken i < 16 { blok[i] = ilk[i]; i = i + 1; }
+    chacha20_cekirdek(blok);
+    i = 0;
+    iken i < 16 { blok[i] = blok[i] + ilk[i]; i = i + 1; }
 }
 
 // =============================================================================
@@ -212,17 +209,41 @@ işlev sifre_bayt(d: Dizi<sabitsüre<dtam32>>, i: tam32) -> sabitsüre<dtam8> {
 
 işlev poly1305_uzuvlar(w0: sabitsüre<dtam32>, w1: sabitsüre<dtam32>,
         w2: sabitsüre<dtam32>, w3: sabitsüre<dtam32>, tam: tam32) -> Dizi<sabitsüre<dtam32>> {
-    değişken m: sabitsüre<dtam32> =sabitsüre_olustur(0x3ffffff olarak dtam32);
-    ver [w0&m, ((w0>>26)|(w1<<6))&m, ((w1>>20)|(w2<<12))&m,
-        ((w2>>14)|(w3<<18))&m, (w3>>8)|sabitsüre_olustur((tam<<24) olarak dtam32)];
+    değişken m = sifre_sifir32(5);
+    poly1305_ayir(w0, w1, w2, w3, tam, m);
+    ver m;
+}
+
+işlev poly1305_ayir(w0: sabitsüre<dtam32>, w1: sabitsüre<dtam32>,
+        w2: sabitsüre<dtam32>, w3: sabitsüre<dtam32>, tam: tam32, d: Dizi<sabitsüre<dtam32>>) {
+    değişken m: sabitsüre<dtam32> = sabitsüre_olustur(0x3ffffff olarak dtam32);
+    d[0] = w0&m;
+    d[1] = ((w0>>26)|(w1<<6))&m;
+    d[2] = ((w1>>20)|(w2<<12))&m;
+    d[3] = ((w2>>14)|(w3<<18))&m;
+    d[4] = (w3>>8)|sabitsüre_olustur((tam<<24) olarak dtam32);
+}
+
+işlev poly1305_calisma() -> Dizi<sabitsüre<dtam64>> {
+    değişken a: Dizi<sabitsüre<dtam64>> = dizi_olustur(5);
+    değişken i = 0;
+    iken i < 5 {
+        dizi_ekle(a, sabitsüre_olustur(0 olarak dtam64));
+        i = i + 1;
+    }
+    ver a;
 }
 
 işlev poly1305_carp(h: Dizi<sabitsüre<dtam32>>, r: Dizi<sabitsüre<dtam32>>,
         m: Dizi<sabitsüre<dtam32>>) {
-    değişken a: Dizi<sabitsüre<dtam64>> =dizi_olustur(5);
+    poly1305_biriktir(h, r, m, poly1305_calisma());
+}
+
+işlev poly1305_biriktir(h: Dizi<sabitsüre<dtam32>>, r: Dizi<sabitsüre<dtam32>>,
+        m: Dizi<sabitsüre<dtam32>>, a: Dizi<sabitsüre<dtam64>>) {
     değişken i: tam32=0;
     iken i<5 {
-        dizi_ekle(a,sabitsüre_olustur(0 olarak dtam64));
+        a[i] = sabitsüre_olustur(0 olarak dtam64);
         h[i]=h[i]+m[i];
         i=i+1;
     }
@@ -272,6 +293,8 @@ işlev poly1305_yedir(h: Dizi<sabitsüre<dtam32>>, r: Dizi<sabitsüre<dtam32>>,
     değişken bas: tam32=0;
     değişken sifir: sabitsüre<dtam32> =sabitsüre_olustur(0 olarak dtam32);
     değişken blok: Dizi<sabitsüre<dtam32>> =sifre_sifir32(4);
+    değişken uzuv = sifre_sifir32(5);
+    değişken ara = poly1305_calisma();
     iken bas<n {
         değişken adet: tam32=n-bas;
         eğer adet>16 { adet=16; }
@@ -287,7 +310,8 @@ işlev poly1305_yedir(h: Dizi<sabitsüre<dtam32>>, r: Dizi<sabitsüre<dtam32>>,
             blok[adet/4]=blok[adet/4]|sabitsüre_olustur((1<<(8*(adet%4))) olarak dtam32);
             tam=0;
         }
-        poly1305_carp(h,r,poly1305_uzuvlar(blok[0],blok[1],blok[2],blok[3],tam));
+        poly1305_ayir(blok[0], blok[1], blok[2], blok[3], tam, uzuv);
+        poly1305_biriktir(h, r, uzuv, ara);
         bas=bas+adet;
     }
 }
@@ -360,11 +384,16 @@ genel işlev chacha20_akis(anahtar: Dizi<sabitsüre<dtam32>>, nonce: Dizi<sabits
     // RFC 8439'da 32 bitlik blok sayacı aynı nonce ile sarılmaz.
     değişken blok_sayisi: dtam64 =((n olarak dtam64)+63)/64;
     eğer (sayac olarak dtam64)+blok_sayisi>0x100000000 { ver -1; }
-    değişken blok: Dizi<sabitsüre<dtam32>> =sifre_sifir32(16);
+    değişken ilk = chacha20_baslangic(anahtar, sayac, nonce);
+    değişken blok: Dizi<sabitsüre<dtam32>> = sifre_sifir32(16);
     değişken i: tam32=0;
     değişken j: tam32=0;
     iken i<n {
-        eğer j==0 { chacha20_blok(anahtar,sayac,nonce,blok); sayac=sayac+1; }
+        eğer j == 0 {
+            ilk[12] = sabitsüre_olustur(sayac);
+            chacha20_uret(ilk, blok);
+            sayac = sayac + 1;
+        }
         cikti[i]=girdi[i]^sifre_bayt(blok,j);
         j=(j+1)&63;
         i=i+1;

@@ -1,0 +1,41 @@
+// Büyük terimlerin ilk üçü tek başına tam64 sınırını aşar.
+// Python kâhini tam duyarlıkla hesaplar ve son sütunların işaretlerini de sınar.
+işlev matris180(m: tam32, n: tam32, p: tam32, buyuk: mantıksal) {
+    değişken a = mat_olustur(m, n, 0);
+    değişken b = mat_olustur(n, p, 0);
+    değişken i = 0;
+    iken i < m*n {
+        a[i] = (i * 37 + 5) % 47 - 21;
+        eğer buyuk {
+            a[i] = 2147483647;
+            eğer i % n == 6 { a[i] = -1; }
+        }
+        i = i + 1;
+    }
+    i = 0;
+    iken i < n*p {
+        b[i] = (i * 13 + 7) % 31 - 16;
+        eğer buyuk {
+            b[i] = 2147483647;
+            eğer i / p >= 3 { b[i] = -2147483647; }
+            eğer i / p == 6 { b[i] = i % p - 3; }
+        }
+        i = i + 1;
+    }
+    sinir180(15);
+    değişken c = mat_carp(a, b, m, n, p);
+    sinir180(0);
+    yaz180(dizi_boyut(c));
+    için v: c { yaz180(v); }
+    için v: a { yaz180(v); }
+    için v: b { yaz180(v); }
+}
+
+// Sekizli bloğun son sütununda 2 * 2^30 tam32'ye sığmaz.
+işlev panik180() {
+    değişken a = mat_olustur(1, 1, 2);
+    değişken b = mat_olustur(1, 8, 1);
+    b[7] = 1073741824;
+    eğer arg_sayi() == 2 { mat_carp(a, b, 1, 1, 8); }
+    değilse { mat_carp(a, b, 1, 1, 7); }
+}

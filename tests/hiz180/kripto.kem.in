@@ -1,0 +1,66 @@
+// Yalnız açık test vektörlerini onaltılı yaz.
+işlev bayt180(x: tam32) {
+    değişken h = "0123456789abcdef";
+    yaz_bayt(metin_bayt(h, x / 16) olarak tam32);
+    yaz_bayt(metin_bayt(h, x % 16) olarak tam32);
+}
+işlev dizi180(d: Dizi<sabitsüre<dtam8>>) {
+    için x: d { bayt180((ifşa(x) olarak tam32) & 255); }
+    yaz_bayt(10);
+}
+işlev soz180(d: Dizi<sabitsüre<dtam32>>, ters: mantıksal) {
+    için x: d {
+        değişken v: dtam32 = ifşa(x);
+        değişken i = 0;
+        iken i < 4 {
+            değişken s = 24 - 8*i;
+            eğer ters { s = 8*i; }
+            bayt180(((v >> s) & 255) olarak tam32);
+            i = i + 1;
+        }
+    }
+    yaz_bayt(10);
+}
+işlev kripto180(n: tam32) {
+    değişken m: Dizi<sabitsüre<dtam8>> = dizi_olustur(n);
+    değişken c: Dizi<sabitsüre<dtam8>> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n {
+        dizi_ekle(m, sabitsüre_olustur((i % 251) olarak dtam8));
+        dizi_ekle(c, sabitsüre_olustur(0 olarak dtam8));
+        i = i + 1;
+    }
+    değişken anahtar: Dizi<sabitsüre<dtam32>> = sifre_sifir32(8);
+    değişken nonce: Dizi<sabitsüre<dtam32>> = sifre_sifir32(3);
+    i = 0;
+    iken i < 8 {
+        anahtar[i] = sabitsüre_olustur((0x03020100 + 0x04040404*i) olarak dtam32);
+        i = i + 1;
+    }
+    sinir180(9);
+    değişken a = sha256_bayt(m, n);
+    sinir180(0);
+    soz180(a, yanlış);
+    sinir180(10);
+    değişken b = blake3_bayt(m, n);
+    sinir180(0);
+    soz180(b, doğru);
+    sinir180(11);
+    değişken rc = chacha20_akis(anahtar, nonce, 1, m, c);
+    sinir180(0);
+    yaz180(rc);
+    dizi180(c);
+    sinir180(12);
+    değişken p = poly1305_etiket(anahtar, m);
+    sinir180(0);
+    soz180(p, doğru);
+    sinir180(13);
+    değişken x = sha384_ozet(m);
+    sinir180(0);
+    dizi180(x);
+    sinir180(14);
+    değişken y = sha512_ozet(m);
+    sinir180(0);
+    dizi180(y);
+    dizi180(m);
+}

@@ -1,0 +1,106 @@
+işlev esle180(n: tam32) {
+    değişken a: Dizi<tam32> = dizi_olustur(n);
+    değişken b: Dizi<tam32> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n {
+        dizi_ekle(a, i * 3 - 17);
+        dizi_ekle(b, -i);
+        i = i + 1;
+    }
+    sinir180(1);
+    değişken yok = eslem_bul_ya_da(a, b, 2, 777);
+    sinir180(0);
+    yaz180(yok);
+    sinir180(2);
+    değişken son = eslem_bul_ya_da(a, b, n * 3 - 20, 777);
+    sinir180(0);
+    yaz180(son);
+    sinir180(3);
+    değişken ekle = eslem_koy(a, b, n * 3 - 20, 42);
+    sinir180(0);
+    yazmantik180(ekle);
+    i = 0;
+    iken i < dizi_boyut(a) {
+        yaz180(a[i]);
+        yaz180(eslem_bul_ya_da(a, b, a[i], 777));
+        i = i + 1;
+    }
+}
+
+işlev tablo180(n: tam32) {
+    değişken kisa = tablo_olustur(n);
+    sinir180(16);
+    değişken rc = tablo_koy(kisa, n - 1, 83);
+    sinir180(0);
+    yaz180(rc);
+    yaz180(kisa[2*n]);
+    değişken t = tablo_olustur(n);
+    değişken i = 0;
+    iken i < n {
+        yaz180(tablo_koy(t, i*n-1, i));
+        i = i + 1;
+    }
+    sinir180(4);
+    değişken yok = tablo_var_mi(t, -1-n);
+    sinir180(0);
+    yazmantik180(yok);
+    sinir180(5);
+    değişken dolu = tablo_koy(t, -1-n, 12);
+    sinir180(0);
+    yaz180(dolu);
+    sinir180(6);
+    değişken sil = tablo_sil(t, -1-n);
+    sinir180(0);
+    yazmantik180(sil);
+    i = 0;
+    iken i < n-1 {
+        yazmantik180(tablo_sil(t, i*n-1));
+        i = i + 1;
+    }
+    sinir180(7);
+    değişken var = tablo_bul(t, (n-1)*n-1);
+    sinir180(0);
+    eşleş var {
+        değer(v) => { yaz180(v); }
+        hiç => { yaz180(-1); }
+    }
+    sinir180(8);
+    değişken guncel = tablo_koy(t, (n-1)*n-1, 99);
+    sinir180(0);
+    yaz180(guncel);
+    yaz180(tablo_koy(t, -1-n, 12));
+    için x: t { yaz180(x); }
+}
+
+// Birbirine karışan kümelerde ve tekrar kullanılan yuvalarda üyeliği sına.
+işlev karisik180(n: tam32) {
+    değişken t = tablo_olustur(n);
+    değişken x = 180;
+    değişken i = 0;
+    iken i < 1024 {
+        x = (x * 73 + 29) % 10007;
+        değişken k = x % (3*n) - n;
+        eğer i % 4 < 2 { yaz180(tablo_koy(t, k, i)); }
+        değilse eğer i % 4 == 2 { yazmantik180(tablo_sil(t, k)); }
+        değilse {
+            eşleş tablo_bul(t, k) {
+                değer(v) => { yaz180(v); }
+                hiç => { yaz180(-1); }
+            }
+        }
+        i = i + 1;
+    }
+    yaz180(tablo_boyut(t));
+}
+
+işlev metin180() {
+    değişken ks: Dizi<metin> = ["ilk", "a", "b", "c", "d", "e", "f", "g",
+                                "h", "i", "j", "k", "l", "m", "n", "çığ", "son", "ilk"];
+    // Tekrarlı girdi yalnız ilk eşleşmenin indisini sınar.
+    için k: ["ilk", metin_birlestir("ç", "ığ"), "son", "yok"] {
+        eşleş eslem_indeks(ks, k) {
+            değer(v) => { yaz180(v); }
+            hiç => { yaz180(-1); }
+        }
+    }
+}
