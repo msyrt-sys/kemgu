@@ -26,3 +26,9 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - Sahte HBA'nın CAP bitini kapatınca 4 GiB hedefe komut tablosu oluşturuldu (53). Tüm aktarım sınırı eklendi. Son geçerli sektör, sınırı kesen iki sektör ve 64 bit HBA, iki yönde geçti. Geri alma 53.
 - Seçici tam takım. `calistir_onarim181 calistir_hiz174 calistir_bm_x86_ahci calistir_qtest` 34 sn, altı qtest kolu, atlama yok.
+
+## 4c. Disk E-3 · 20.12
+
+- İkinci CPU_ON reddinde ilk AP'nin geç IRQ açışı 45 ile kırmızı. RD ve yığınlar önceden hazırlanıyor. BSP tüm hazırlık bitince işlemci sayısını bırakma yazımıyla yayımlıyor, hatada 1 yayımlıyor. AP başarısızlıkta IRQ açmadan başlangıçtaki duruşa dönüyor. Geri alma 45.
+- İlk TCG dört CPU deneyi kırmızı. QMP'de AP2 ve AP3'ün yığını 0 idi. Objdump'ta dc cvac içindeki cmp dış karşılaştırmanın bayraklarını eziyordu. Asm'ye eksik cc bildirimi eklenince cmp yeniden dalın önüne geldi. Bu bir kaynak bildirimi eksikliği.
+- Seçici tam takım. `calistir_onarim181 calistir_hiz174 calistir_arm_smp calistir_arm_smp_ipi` 87 sn. TCG GICv2/v3 ve KVM GICv3 × 1/2/4/8 CPU, 12 DTB/QMP/seri eşleşmesi. Küçük RAM alt deneyi yukarıdaki gibi.

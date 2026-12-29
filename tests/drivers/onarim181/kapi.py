@@ -63,8 +63,31 @@ def arm():
     dene("arm", kod)
 
 
+def orta():
+    s = oku(ARM / "kem_smp_hw.kem")
+    # BSP'nin CPU_ON döngüsü ve AP'nin gerçek yayın/IRQ sırası.
+    model = oku(DIZIN / "arm.kem.in")
+    model = model[:model.index("işlev main()")] + model[model.index("çıplak işlev kos181"):]
+    kod = kes(s, "çıplak işlev kas_kosan_sure", "çıplak işlev kas_baslat") + model
+    kod += kes(s, "        değişken aff: tam64 = kg_oku64(p + 8);", "// Aynı duvar saati")
+    if "işlev kas_hazirla(" in s:
+        kod += "çıplak " + govde(s, "kas_baslat")
+        kod += "çıplak işlev kas_hazirla() -> tam64 { ver kos181(3); }\n"
+    else:
+        kod += "işlev kas_baslat() -> tam64 { ver kos181(3); }\n"
+    kod += oku(DIZIN / "orta.kem.in")
+    # dc cvac döngüsünün cmp komutu dış döngünün koşulunu ezmemeli.
+    temizle = kes(s, "1: dc cvac", " } }")
+    if "cmp " in temizle and '~{cc}' not in temizle and "kas_hazirla(" in s:
+        raise ValueError("AP kayıt temizliğinde koşul bayrakları eksik")
+    ap = govde(s, "kem_arm_ap")
+    kod += kes(ap, "    kg_yaz64(p + 184, aralik);", "    iken doğru {") + "}\n"
+    dene("orta", kod)
+
+
 if __name__ == "__main__":
     x86()
     soket()
     arm()
     dene("ahci", oku(DIZIN / "ahci.kem.in"))
+    orta()

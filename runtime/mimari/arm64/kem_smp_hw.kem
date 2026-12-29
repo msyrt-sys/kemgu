@@ -99,6 +99,9 @@ bozulan("~{v16}") bozulan("~{v17}") bozulan("~{v18}") bozulan("~{v19}") bozulan(
 bozulan("~{v22}") bozulan("~{v23}") bozulan("~{v24}") bozulan("~{v25}") bozulan("~{v26}") bozulan("~{v27}")
 bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan("~{cc}") bozulan("~{memory}") } }
 }
+çıplak işlev kas_acilis_olay_bekle() {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"wfe"# bozulan("~{memory}") } }
+}
 çıplak işlev kem_arm_ap(p: tam64) {
     kas_kendini_kaydet(p); kah_vektor_kur(p); kz_sayac_ac();
     eğer kgic_surum == 3 {
@@ -110,12 +113,17 @@ bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan(
     kas_ppi_kaydet(p);
     değişken aralik: tam64 = kz_cntfrq() / 100;
     kg_yaz64(p + 184, aralik);
-    kz_cntv_tval(aralik);
-    kz_cntv_ctl(1);
-    kz_irq_ac();
     // BSP önceki AP'yi bekleyebilir. Hazır anını yayımın önüne koy.
     kg_yaz64(p + 152, kgic_sayac());
     kas_yayin(p + 64, 1);
+    // Orta hatada geç gelen AP de kesmeleri açmadan başlangıçtaki
+    // duruş döngüsüne döner. BSP'nin bırakma yayını SEV gönderir.
+    değişken np: *tam64=(&kas_adet) olarak *tam64;
+    iken kas_edin(np olarak tam64)==0 { kas_acilis_olay_bekle(); }
+    eğer kas_edin(np olarak tam64)<2 { ver; }
+    kz_cntv_tval(aralik);
+    kz_cntv_ctl(1);
+    kz_irq_ac();
     iken doğru {
         // Kutuya kesme kapalıyken bak. Denetimle wfi arasında gelen SGI bekler ve wfi'yi hemen bitirir.
         değişken maske: tam64 = kak_irq_kapat();
@@ -184,6 +192,16 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{m
 }
 
 çıplak işlev kas_baslat() -> tam64 {
+    değişken n: tam64=kas_hazirla();
+    eğer kas_kayitlar!=0 {
+        değişken np: *tam64=(&kas_adet) olarak *tam64;
+        eğer n<2 { kas_yayin(np olarak tam64,1); }
+        değilse { kas_yayin(np olarak tam64,n); }
+    }
+    ver n;
+}
+
+çıplak işlev kas_hazirla() -> tam64 {
     değişken dt: tam64 = kdtb_adres();
     eğer dt == 0 { ver 1; }
     değişken bsp: tam64 = kgic_mpidr() & 1095233437695;
@@ -207,7 +225,6 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{m
     değişken kp: *tam64 = (&kas_kayitlar) olarak *tam64; *kp = alan;
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"msr tpidr_el1, $0"# girdi("r",alan) bozulan("~{memory}") } }
     kg_yaz64(alan + 176, kgic_bsp_rd); kg_yaz64(alan + 184, kem_timer_aralik);
-    değişken np: *tam64 = (&kas_adet) olarak *tam64; *np = n;
     eğer değil kas_ipi_kur(alan) { ver -1; }
     kas_ppi_kaydet(alan);
     eğer değil kaf_kur() { ver -1; }
@@ -238,7 +255,13 @@ add x11, x9, #64
 add x9, x9, x10
 cmp x9, x11
 b.lo 1b
-dsb sy"# girdi("r",p) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{memory}") } }
+dsb sy"# girdi("r",p) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{cc}") bozulan("~{memory}") } }
+        i=i+1;
+    }
+    // Tüm redistributor adresleri ve yığınlar hazır olmadan AP başlatma.
+    i=1;
+    iken i<n {
+        değişken p: tam64=alan+i*KAS_KAYIT;
         değişken aff: tam64 = kg_oku64(p + 8);
         değişken bas: tam64 = kgic_sayac();
         değişken ret: tam64 = kas_cpu_on(aff, p, smc);
