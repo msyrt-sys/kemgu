@@ -13,8 +13,8 @@ calistir_onbellek197: $(X86_KAHIN_ON) calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 	@$(D102_KONAK) yalniz:x86_64 $(D102_YOLLAR) tests/hizos186 -- tests/onbellek197/pc.py
 .PHONY: onbellek197_kenar
 onbellek197_kenar: $(X86_KAHIN_ON) calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@$(D102_KONAK) yalniz:aarch64 $(D102_YOLLAR) tests/hizos186 -- tests/onbellek197/kenar.py arm
-	@$(D102_KONAK) yalniz:x86_64 $(D102_YOLLAR) tests/hizos186 -- tests/onbellek197/kenar.py pc
+	@$(D102_KONAK) yalniz:aarch64 $(D102_YOLLAR) tests/onbellek193 tests/hizos186 -- tests/onbellek197/kenar.py arm
+	@$(D102_KONAK) yalniz:x86_64 $(D102_YOLLAR) tests/onbellek193 tests/hizos186 -- tests/onbellek197/kenar.py pc
 else
 calistir_onbellek197:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $@

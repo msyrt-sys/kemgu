@@ -11,7 +11,9 @@ from dalga12_imaj import DATA, KEMGU, gpt
 from dalga12_kahin import boot, Console
 from imaj197 import bagla
 from kabuk100 import seri_komut
-from ortak import hazirla, veriler
+from ortak import anlik, hazirla, veriler
+from kapali import simge
+from smp_kahin import bellek, sayac
 from seri_akis import SeriAkis
 from surec_imaj import dosyali_fat, imajlar
 from surec_elf import derle
@@ -25,7 +27,16 @@ def ikili(w, arm):
     s = (w/'d.kem').read_text(encoding='utf-8')
     i = s.index('    eğer kag_esit(ad,"degistir")')
     j = s.index('    eğer kag_esit(ad,"dogrula")',i)
-    ana = s[:i]+'''    eğer kag_esit(ad,"degistir") {
+    ana = s[:i]+'''    eğer kag_esit(ad,"cikarildi") {
+        değişken f: tam64=sis_ac(yaz,0);
+        eğer f>=3 { ver 55; }
+        ver 0;
+    }
+    eğer kag_esit(ad,"takildi") {
+        eğer değil tek193(p,yaz,67) { ver 56; }
+        ver 0;
+    }
+    eğer kag_esit(ad,"degistir") {
         değişken f: tam64=sis_ac(yaz,0);
         eğer f<3 veya sis_oku(f,p,1)!=1 veya sis_bayt_al(p)!=65 { ver 51; }
         değişken id: tam64=sis_baslat("DIZIN/bin/y.elf",0);
@@ -81,6 +92,9 @@ def arm(w):
     with kabuk_ac(w/'dolu', imaj, disk=disk) as (c,q,_):
         c.komut('baslat d dolu /ev',b'',sure=60)
         c.komut('sonuc',b'0\n')
+        h = sayac(q,w,simge(imaj,'afd_onbellek'))
+        adlar, _ = anlik(lambda a,n: bellek(q,w,a,n),h)
+        assert '/veri/k' not in adlar and '/veri/yaz' in adlar, adlar
         print('ARM dolu OK',flush=True)
     with kabuk_ac(w/'ilk', imaj, dosyalar=veri) as (c,q,_):
         for ad in ('hazir','degistir'):
@@ -119,6 +133,9 @@ def pc(w):
             if not tur:
                 assert not komut('bagla --yazilabilir sata0p1')
                 kos('dolu','sata0p1')
+                h = int.from_bytes(c.mem(c.symbols['xfd_havuz'],8),'little')
+                adlar, _ = anlik(c.mem,h)
+                assert '/veri/k' not in adlar and '/veri/yaz' in adlar, adlar
                 assert not komut('bagla --yazilabilir usb0p1')
                 kos('hazir')
                 kos('degistir')
@@ -127,6 +144,7 @@ def pc(w):
                 continue
             kos('dogrula')
             q.call('device_del',{'id':'bellek'})
+            kos('cikarildi')
             assert b'usb bellek cikarildi' in komut('cat /diskler/usb0p1/veri/yaz')
             q.call('blockdev-add',{'node-name':'yenidepo','driver':'raw',
                                   'file':{'driver':'file','filename':str(ortam)}})
@@ -134,6 +152,7 @@ def pc(w):
                                  'port':'1.2','drive':'yenidepo'})
             bekle('yeni USB',lambda:komut('cat /diskler/usb1p1/veri/yaz'),
                   lambda b:b==b'C\n',sure=15,surec=p)
+            kos('takildi','usb1p1')
             print('PC yeni ortam OK')
             q.call('quit')
 

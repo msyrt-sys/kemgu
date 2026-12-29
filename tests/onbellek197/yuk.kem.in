@@ -21,10 +21,10 @@ işlev yuk197(ad: metin,kok: metin,p: tam64) -> tam64 {
         ver 0;
     }
     eğer kag_esit(ad,"dolu") {
-        eğer değil tek193(p,yaz,65) { ver 45; }
+        eğer dene_oku(p,k,4096)!=0 veya değil tek193(p,yaz,65) { ver 45; }
         değişken f: tam64=sis_ac(yaz,1);
         sis_bayt_koy(p,66);
-        eğer f<3 veya sis_yaz(f,p,1)>=0 veya sis_kapat(f)!=0 { ver 46; }
+        eğer f<3 veya sis_yaz(f,p,1)!= -28 veya sis_kapat(f)!=0 { ver 46; }
         eğer değil tek193(p,yaz,65) { ver 47; }
         ver 0;
     }

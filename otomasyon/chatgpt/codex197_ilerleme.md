@@ -80,3 +80,9 @@ f7aafd57a. Paylaşımlı koşumda tam, geniş ve dayanıklılık takımı yok.
    01.18 tarif, kapsam, bütçe (58 sınama, 1 atlama), kayıt ve 178
    geçti. İlk lint beklenen yüzey haritası farkında durdu. Envanter
    ön denetimi de yalnız tablo farkı bildirdi. kabuk14 10 tur geçti.
+
+Ek sınamalar. 01.22 belge bağlantıları, belge154 ve x86 dosyalar
+(10 gezgin, 10 salt okunur) geçti. 01.23 dolu diskte tam -28 ve
+başarısız yazımdan sonra ilgisiz kaydın da düşmesi iki mimaride
+QMP ile doğrulandı. USB çıkarma ve takma sonrası hem kullanıcı
+çağrısı hem kabuk denetlendi. onbellek197_kenar 26 sn.
