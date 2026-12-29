@@ -138,7 +138,14 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
     disk[2*sb:34*sb]=entries;disk[(n-33)*sb:(n-1)*sb]=entries
     disk[sb:2*sb]=header(1,n-1,2);disk[(n-1)*sb:]=header(n-1,1,n-33)
     seyrek_yaz(path, disk)
-    esp = bolum(path)
+    fsck_var = esp_dogrula(path.parent, bolum(path), efi, elf, boot_yol, guven_pem, yayinci_anahtari,
+                           guncel_indir, masaustu, ssh, masa_menu, duvar)
+    print(f'UEFI_IMAJ OK: GPT ESP {len(disk)} bayt; EFI={len(efi)}, ELF={len(elf)}, FAT iki kopya, Python okuyucu + '+('fsck temiz' if fsck_var else 'fsck ATLANDI'),flush=True)
+
+
+def esp_dogrula(dizin, esp, efi, elf, boot_yol, guven_pem=None, yayinci_anahtari=None,
+                guncel_indir=None, masaustu=None, ssh=None, masa_menu=None, duvar=None):
+    """İmaj ve bağımsız tur kopyasında aynı FAT içeriğini ve zincirleri denetle."""
     assert bolumden_oku(esp, boot_yol) == efi
     assert bolumden_oku(esp, '/EFI/KEMGU/KEMGU.EFI') == efi
     assert bolumden_oku(esp, '/KEMGU/CEKIRDEK.ELF') == elf
@@ -164,11 +171,13 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
     # imaj içeriği yukarıdaki Python okuyucu ile her konakta doğrulanır.
     fsck_var=shutil.which('fsck.fat') is not None
     if fsck_var:
-        with calisma_dizini(dir=path.parent, soket=False) as tmp:
-            fat=Path(tmp)/'esp.fat';seyrek_yaz(fat,b);subprocess.run(['fsck.fat','-n',str(fat)],check=True)
+        with calisma_dizini(dir=dizin, soket=False) as tmp:
+            fat=Path(tmp)/'esp.fat';seyrek_yaz(fat,esp);subprocess.run(['fsck.fat','-n',str(fat)],check=True)
     else:
         print('ATLANDI: fsck.fat yok — ESP yalnız Python okuyucuyla doğrulandı',flush=True)
-    print(f'UEFI_IMAJ OK: GPT ESP {len(disk)} bayt; EFI={len(efi)}, ELF={len(elf)}, FAT iki kopya, Python okuyucu + '+('fsck temiz' if fsck_var else 'fsck ATLANDI'),flush=True)
+    return fsck_var
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('path')
