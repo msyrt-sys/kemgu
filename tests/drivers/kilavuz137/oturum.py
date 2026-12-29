@@ -40,26 +40,26 @@ def ilk_gun(w, metin):
     # kurulum77.x86 ile aynı deneme belleği. İkinci disk ve ağ kartı yok.
     esp, _ = usb_hazirla(w, {'masaustu.elf': masa}, masaustu=masa,
                          dosyalar={'yardim.txt': kisa_yardim()})
-    with boot(w, esp, esp, esp, klavye='ps2', ram='512M', sata_takili=False,
+    with boot(w, esp, esp, esp, klavye='ps2', gop_coz=(1280, 800), ram='512M', sata_takili=False,
               nvme_takili=False, ag_aygitlari=('-nic', 'none')) as (q, p, s):
         c = BoruConsole(w, q, p, s)
         # PSF glifleri ve pencere renkleri, doğrudan ekran görüntüsündeki baytlarla.
-        odak, alt = 0x326fb2, 0x223249
-        uygulama_hucre(c, 72, 68, ac[0], arka=odak)
+        odak, alt = 0x2a6099, 0x223249
+        uygulama_hucre(c, 104, 72, ac[0], arka=odak)
         tus_vur(c, 'f1', 'alt')
         for _ in range(2):
             tus_vur(c, 'down')
-        uygulama_hucre(c, 16, 32, menu[2], arka=odak, satirlar=45)
+        uygulama_hucre(c, 20, 611, menu[2], on=0xffffff, arka=0x2563eb)
         tus_vur(c, 'ret')
-        uygulama_hucre(c, 88, 76, menu[2], arka=odak)
+        uygulama_hucre(c, 120, 104, menu[2], arka=odak)
         c.input(yaz[0])
-        uygulama_hucre(c, 88, 100, yaz[0])
+        uygulama_hucre(c, 176, 160, yaz[0])
         tus_vur(c, 's', 'ctrl')
-        uygulama_hucre(c, 88, 212, kayit[1], arka=alt)
+        uygulama_hucre(c, 120, 136, kayit[1], arka=alt)
         c.input(kayit[2])
-        uygulama_hucre(c, 88, 212, kayit[4], arka=alt)
+        uygulama_hucre(c, 120, 608, kayit[4], arka=alt)
         tus_vur(c, 'f4', 'alt')
-        uygulama_hucre(c, 72, 68, kapat[1], arka=odak)
+        uygulama_hucre(c, 104, 72, kapat[1], arka=odak)
         tus_vur(c, 'esc')
         c.expected = bekle('Masaüstü çıkışı', c.output, lambda b: re.search(
             rb'\[MASAUSTU\.ELF pid=\d+ cikis=0\]\nKABUK_HAZIR\n\Z', b), surec=p, sure=20)
@@ -82,8 +82,14 @@ def kos():
             for ad in ('masaustu', 'dosyalar'):
                 elf('build/kemgu', Path('test/kullanici', ad + '.kem'), w / (ad + '.elf'))
             cekirdek.result()
-        ilk_gun(w, metin)
-        baglam(w)
+        try:
+            ilk_gun(w, metin)
+            baglam(w)
+        except Exception:
+            kare = w / 'uygulama-hucre.ppm'
+            if kare.exists():
+                Path('build/kusur137.ppm').write_bytes(kare.read_bytes())
+            raise
     sure = monotonic() - bas
     print(f'Kılavuz 137 · {sure:.1f} sn')
     if sure >= 300:

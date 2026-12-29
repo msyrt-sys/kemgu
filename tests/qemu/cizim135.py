@@ -87,7 +87,7 @@ def kaynak(hizli, oturum=False):
             k135=k135+1;
         }
         '''+yer)
-    degis('değişken saat: tam64=masa_saat(is,olcum.saat_dakika);',
+    degis('değişken saat: tam64=masa_saat(is,erisim.saat_farki,olcum.saat_dakika);',
           'değişken saat: tam64=123456; olcum.cpu_grafik=0; olcum.bellek=42; olcum.disk=7;')
     degis('eğer sis_tik()>=sonraki {', 'eğer yanlış {')
     degis('eğer m.giris>0 {', 'm.giris=0; eğer m.giris>0 {')

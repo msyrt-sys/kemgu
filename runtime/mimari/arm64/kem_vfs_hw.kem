@@ -3155,6 +3155,13 @@ işlev av_medya_tusu(d: &değişken AvMedyaTusu,taban: tam64,simdi: tam64,gecikm
 // Python: 64*16, 6+64*2, 6+64*8, 64*8. Durum kuyruğu da aynı sayfada.
 // Veri ve SYN birlikte iki yer tutar. 64 tanıtıcı 32 raporu karşılar.
 sabit AVT_ADET: tam32=64;
+// Klavye için DMA sayfasının ardında yalnız çekirdeğin eriştiği ham olay halkası.
+// python3 -c 'print(2*2000,4096+4096*4)' → 4000 geçiş, toplam 20480 bayt.
+sabit AVK_ADET: tam64=4096;
+sabit AVK_GELEN: tam64=3072;
+sabit AVK_GIDEN: tam64=3080;
+sabit AVK_KAYIP: tam64=3088;
+sabit AVK_DORUK: tam64=3096;
 sabit AVT_AVAIL: tam64=1024;
 sabit AVT_USED: tam64=1280;
 sabit AVT_OLAY: tam64=2048;
@@ -3185,7 +3192,9 @@ işlev avt_eksen(a: tam64,eksen: dtam8) -> AvtEksen {
 }
 işlev avt_kuyruk(a: tam64,x: AvtEksen,y: AvtEksen,klavye: mantıksal) -> sonuç<AvTablet,metin> {
     eğer değil avm_ozellik(a,0) { ver hata("virtio tablet ozellikleri"); }
-    değişken sahip: tam64=avm_dma_al(4096);
+    değişken boy: tam64=4096;
+    eğer klavye { boy=boy+AVK_ADET*4; }
+    değişken sahip: tam64=avm_dma_al(boy);
     eğer sahip==0 { avm_sifirla(a); ver hata("virtio tablet DMA yok"); }
     değişken b: tam64=(sahip+4095)&(-4096);
     kap_sifir(b,4096);
@@ -3246,38 +3255,62 @@ işlev avk_kur() -> seçimlik<AvTablet> {
     vblk_dsb();
     ver gelen;
 }
-işlev avk_tus(t: &değişken AvTablet,k: &değişken KlavyeDurumu) -> seçimlik<TusHamOlay> {
+// Tek tüketici ön plan döngüsü. Çizim SVC'leri arasında da tanıtıcıları geri ver.
+// Düzen ve değiştiriciler yalnız teslim anında, olay sırasıyla uygulanır.
+işlev avk_topla(t: &değişken AvTablet) {
     değişken b: tam64=t.dma;
     değişken gelen: tam32=avt_gelen(b);
-    iken t.kullanilan!=gelen ve ((gelen-t.kullanilan)&65535)<=AVT_ADET {
+    eğer gelen==t.kullanilan veya ((gelen-t.kullanilan)&65535)>AVT_ADET { ver; }
+    değişken yaz: tam64=kg_oku64(b+AVK_GELEN);
+    değişken oku: tam64=kg_oku64(b+AVK_GIDEN);
+    değişken ilk: tam32=t.kullanilan;
+    // Doluysa kullanılan tanıtıcı aygıta geri verilmez. Bir sonraki turda devam et.
+    iken t.kullanilan!=gelen ve yaz-oku<AVK_ADET {
         değişken h: tam64=b+AVT_USED+4+(((t.kullanilan%AVT_ADET) olarak tam64)*8);
         değişken i: tam32=vblk_o32(h);
-        eğer i<0 veya i>=AVT_ADET veya vblk_o32(h+4)!=8 { ver hiç; }
+        eğer i<0 veya i>=AVT_ADET { ver; }
         değişken olay: tam64=b+AVT_OLAY+(i olarak tam64)*8;
         değişken tur: tam32=vblk_o16(olay) olarak tam32;
         değişken kod: tam32=vblk_o16(olay+2) olarak tam32;
         değişken bas: tam32=vblk_o32(olay+4);
+        eğer vblk_o32(h+4)!=8 veya (tur==0 ve kod==3) {
+            kg_yaz64(b+AVK_KAYIP,kg_oku64(b+AVK_KAYIP)+1);
+        } değilse eğer tur==1 ve (bas==0 veya bas==1) {
+            vblk_y32(b+4096+(yaz%AVK_ADET)*4,kod|(bas<<16));
+            yaz=yaz+1;
+        }
         vblk_y16(b+AVT_AVAIL+4+(((t.hazir%AVT_ADET) olarak tam64)*2),i olarak dtam16);
         t.kullanilan=(t.kullanilan+1)&65535; t.hazir=(t.hazir+1)&65535;
-        vblk_dsb(); vblk_y16(b+AVT_AVAIL+2,t.hazir olarak dtam16);
-        vblk_dsb(); vblk_y32(t.aygit+VM_QUEUE_NOTIFY,0);
-        vblk_y32(t.aygit+100,vblk_o32(t.aygit+96)&1);
-        // Onay, bu olaydan sonra gelenin kesmesini de silmiş olabilir.
-        gelen=avt_gelen(b);
-        eğer tur==1 ve (bas==0 veya bas==1) {
-            eğer kod>=102 ve kod<=111 {
-                değişken e0: Dizi<tam32> = [71,72,73,75,77,79,80,81,82,83];
-                kod=dizi_al(e0,kod-102); klavye_ham_bayt(k,224);
-            } değilse eğer kod==100 { kod=56; klavye_ham_bayt(k,224); }
-            değilse eğer kod==125 veya kod==126 {
-                // Linux KEY_LEFTMETA ve KEY_RIGHTMETA, Set 1 E0 5B ve E0 5C.
-                kod=kod-34; klavye_ham_bayt(k,224);
-            }
-            eğer kod>0 ve kod<=92 {
-                eğer bas==0 { kod=kod|128; }
-                eşleş klavye_ham_bayt(k,kod) { hiç=>{} değer(tus)=>{ver değer(tus);} }
-            }
+    }
+    eğer ilk==t.kullanilan { ver; }
+    kg_yaz64(b+AVK_GELEN,yaz);
+    eğer yaz-oku>kg_oku64(b+AVK_DORUK) { kg_yaz64(b+AVK_DORUK,yaz-oku); }
+    // Önce mevcut kesmeyi onayla. Sonraki rapor uyandırmayı kaybetmesin.
+    vblk_y32(t.aygit+100,vblk_o32(t.aygit+96)&1);
+    vblk_dsb(); vblk_y16(b+AVT_AVAIL+2,t.hazir olarak dtam16);
+    vblk_dsb(); vblk_y32(t.aygit+VM_QUEUE_NOTIFY,0);
+}
+işlev avk_tus(t: &değişken AvTablet,k: &değişken KlavyeDurumu) -> seçimlik<TusHamOlay> {
+    değişken b: tam64=t.dma;
+    avk_topla(t);
+    değişken oku: tam64=kg_oku64(b+AVK_GIDEN);
+    iken oku!=kg_oku64(b+AVK_GELEN) {
+        değişken ham: tam32=vblk_o32(b+4096+(oku%AVK_ADET)*4);
+        oku=oku+1; kg_yaz64(b+AVK_GIDEN,oku);
+        değişken kod: tam32=ham&65535;
+        değişken bas: tam32=ham>>16;
+        eğer kod>=102 ve kod<=111 {
+            değişken e0: Dizi<tam32> = [71,72,73,75,77,79,80,81,82,83];
+            kod=dizi_al(e0,kod-102); klavye_ham_bayt(k,224);
+        } değilse eğer kod==100 { kod=56; klavye_ham_bayt(k,224); }
+        değilse eğer kod==125 veya kod==126 {
+            // Linux KEY_LEFTMETA ve KEY_RIGHTMETA, Set 1 E0 5B ve E0 5C.
+            kod=kod-34; klavye_ham_bayt(k,224);
         }
+        eğer kod>0 ve kod<=92 {
+            eğer bas==0 { kod=kod|128; }
+            eşleş klavye_ham_bayt(k,kod) { hiç=>{} değer(tus)=>{ver değer(tus);} }
+        } değilse { kg_yaz64(b+AVK_KAYIP,kg_oku64(b+AVK_KAYIP)+1); }
     }
     ver hiç;
 }
@@ -4557,7 +4590,14 @@ işlev av_elf_onplan(d: &değişken KabukDisk,p: &değişken AvKabuk,r: tam64,ma
         // Aygıt DRIVER_OK görmeden gelen tuşu atar. Kuyruk masaüstünün ilk karesinden önce hazır olmalı.
         av_elf_giris_kur(&değişken e);
     }
-    iken değil av_kesme(p,r,e.ham) ve değil ael_adim(r) { av_is_adim(d,p); kbk_bekle(); }
+    iken değil av_kesme(p,r,e.ham) ve değil ael_adim(r) {
+        eşleş e.k { hiç=>{} değer(k)=>{
+            değişken kl: AvTablet=k;
+            avk_topla(&değişken kl);
+            e.k=değer(kl);
+        } }
+        av_is_adim(d,p); kbk_bekle();
+    }
     av_elf_imlec(e.imlec,e.gen);
     kg_yaz64(r+112,0);
     eşleş e.k { hiç=>{} değer(k)=>{avt_birak(k.aygit);} }
@@ -4718,7 +4758,8 @@ işlev av_elf_olay(e: &değişken AvElfEkran,num: tam64,p: tam64,b: tam64,c: tam
             eşleş tus { hiç=>{} değer(o)=>{
                 kg_yaz64(hedef,o.kod olarak tam64); kg_yaz64(hedef+8,o.unicode olarak tam64);
                 kg_yaz64(hedef+16,o.bas olarak tam64); kg_yaz64(hedef+24,o.degistirici olarak tam64);
-                eğer num==66 { kg_yaz64(p,1); } ver 0;
+                // 66 zaten 56 baytı doğrular. Son alan farede teker, klavyede kayıp sayısı.
+                eğer num==66 { kg_yaz64(p,1); kg_yaz64(p+48,kg_oku64(kl.dma+AVK_KAYIP)); } ver 0;
             } }
         } }
     }
@@ -5355,6 +5396,8 @@ işlev av_elf_imlec(p: tam64,gen: tam64) {
 // dosya sonu yoktur, konaktaki fgetc gibi bir bayt gelene kadar bekle.
 çıplak işlev kdl_oku_karakter() -> tam32 {
     değişken taban: tam64 = kmmu_uart_taban();
-    iken arm_seri_hazir(taban) == yanlış { }
-    ver arm_seri_oku(taban) & 255;
+    // Hazır denetimiyle okuma arasında Ctrl+C bekleyen baytları atabilir. O zaman okuma -1 verir, yeni bayt beklenir.
+    değişken b: tam32 = -1;
+    iken b < 0 { b = arm_seri_oku(taban); }
+    ver b & 255;
 }

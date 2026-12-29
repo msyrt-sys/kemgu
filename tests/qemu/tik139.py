@@ -7,7 +7,7 @@ from ekran135 import KAYNAK, bellek_bekle, m
 
 ARACLAR = {
     0: 'Kopyala Ctrl+C|Yapıştır Ctrl+V|Geçmiş PgUp',
-    1: 'Yardım F1|Aç Enter|Görünüm F2|Ara Ctrl+F|Dizin F4|Kopya F5|Taşı F6|Çöp F7',
+    1: 'Yardım F1|Aç Enter|Kopyala Ctrl+C|Yapıştır Ctrl+V|Görünüm F2|Ara Ctrl+F|Dizin F4|Kopya F5|Taşı F6|Çöp F7',
     2: 'Kaydet Ctrl+S|Bul Ctrl+F|Geri al Ctrl+Z',
     3: 'Yaklaştır +|Sığdır 0|Önceki Sol|Sonraki Sağ',
     4: 'Ağ F1|Tema F3|Arayüz F10|Seç Enter',
@@ -33,7 +33,7 @@ def dene(c):
             ad = arac.rsplit(' ', 1)[0]
             dugme(x, ad)
             # Sağ alt iç piksel basılı rengi vermeli. Dışarıda bırakınca işlem yok.
-            sag = x+16+8*len(arac)
+            sag = x+16+8*len(ad if no == 1 else arac)
             git(c.q, sag-1, 155, 1280, 800)
             sol(c.q, True)
             git(c.q, 1180, 640, 1280, 800)
@@ -52,7 +52,7 @@ def dene(c):
             dugme(120, 'Geri')
             c.tikla(130, 141)
             dugme(120, 'Yardım')
-            c.tikla(232, 141)
+            c.tikla(207, 141)
             m.hucre(c, 336, 326, 'Önce oklarla bir dosya seçin', arka=0x2b1a20, on=0xffe4e6)
             c.vurus('esc')
             dugme(120, 'Yardım')
