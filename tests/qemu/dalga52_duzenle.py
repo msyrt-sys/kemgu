@@ -95,6 +95,7 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
         c.vurus("f1", "alt")
         c.vurus("ret")
         fx, fy = gorunum139.dosya()
+        sx, sy = gorunum139.simge(satir=2)
         dx, dy = gorunum139.durum(3)
         bx, by = gorunum139.belge()
         y, _ = uygulama_hucre(c, fx, fy, "METIN/", on=gorunum139.DIZIN, satirlar=7)
@@ -114,7 +115,7 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
                 # On örnek de yeni dosya penceresinin görünür satırlarında.
                 dosya_sec(ad + ".kem")
                 c.vurus("f5")
-                y, dump = uygulama_hucre(c, dx, dy-16, str(sonuc) + " ", arka=0x28374d)
+                y, dump = uygulama_hucre(c, dx, dy-16, str(sonuc) + " ", arka=0x28374d, numara_ayraci=True)
                 uygulama_hucre(c, dx, y + 16, "Çıkış 0", arka=gorunum139.ALT)
                 if f5_ekran and ad in ("fib", "ulke", "yazi", "zaman", "kesir", "lambda"):
                     from PIL import Image
@@ -162,8 +163,8 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
         uygulama_hucre(c, dx, dy, "Denetim tamam", arka=gorunum139.ALT)
         if f5:
             c.vurus("f5")
-            y, dump = uygulama_hucre(c, dx, dy-32, "Sonuç", arka=0x28374d)
-            uygulama_hucre(c, dx, y + 16, "49", arka=0x28374d)
+            y, dump = uygulama_hucre(c, dx, dy-32, "Sonuç", arka=0x28374d, numara_ayraci=True)
+            uygulama_hucre(c, dx, y + 16, "49", arka=0x28374d, numara_ayraci=True)
             olcum_denetle(c, y + 32)
             if f5_ekran:
                 from PIL import Image
@@ -171,10 +172,10 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
                     resim.save(f5_ekran)
             c.vurus("f5", "shift")
             uygulama_hucre(c, dx, dy, "Masaüstüne eklendi", arka=gorunum139.ALT)
-            uygulama_hucre(c, 16, 200, "F5 ELF", arka=gorunum139.duvar_rengi(200))
+            uygulama_hucre(c, sx, sy+32, "F5 ELF", arka=gorunum139.duvar_rengi(sy+32))
             c.vurus("f5", "shift")
             uygulama_hucre(c, dx, dy, "f5uyg.elf zaten var", arka=gorunum139.ALT)
-            git(c, 44, 180)
+            git(c, sx+28, sy+12)
             for _ in range(2):
                 dugme_bekle(c, True)
                 dugme_bekle(c, False)
@@ -194,7 +195,7 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
             c.vurus("e")
             dosya_sec("ret.kem")
             c.vurus("f5")
-            uygulama_hucre(c, dx, dy-16, "  %2 = call i32 @kdl_arg_sayi()", arka=0x28374d)
+            uygulama_hucre(c, dx, dy-16, "  %2 = call i32 @kdl_arg_sayi()", arka=0x28374d, numara_ayraci=True)
         if ir:
             iyi = w / "iyi.kem"
             iyi.write_bytes(belge["iyi.kem"])
@@ -248,7 +249,7 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
             c = acilis_konsolu(w, q, p, ser)
             konum = len(c.output())
             c.input(KOMUT)
-            uygulama_hucre(c, 16, 200, "F5 ELF", arka=gorunum139.duvar_rengi(200))
+            uygulama_hucre(c, sx, sy+32, "F5 ELF", arka=gorunum139.duvar_rengi(sy+32))
             c.vurus("esc", "ctrl", "shift")
             kapat(c, konum, esc=False)
             c.shutdown()

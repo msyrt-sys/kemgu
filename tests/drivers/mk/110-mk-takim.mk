@@ -55,3 +55,4 @@ include tests/drivers/mk/158-sabotaj.mk
 include tests/drivers/mk/163-matris.mk
 include tests/drivers/mk/164-yerlesim.mk
 include tests/drivers/mk/166-yol.mk
+include tests/drivers/mk/167-senaryo.mk

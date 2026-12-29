@@ -8,6 +8,7 @@ from time import monotonic
 from traceback import print_exc
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from konak167 import arac, atla
 from ag_arm_derle import derle
 from ag_es import ES_IP, ES_MAC, KONUK_IP, EthernetEs, dhcp_secenekleri, dhcp_yanit, ethernet, ipv4, udp
 from arm_ramfb_kahin import kabuk_ac
@@ -195,6 +196,8 @@ def kos(w, imaj):
 
 
 if __name__ == '__main__':
+    if not arac('xorriso'):
+        atla('calistir_dalga31_arm', 'xorriso')
     with calisma_dizini(prefix='arm31par-') as td:
         sonuc = []
         ad = 'codegen'

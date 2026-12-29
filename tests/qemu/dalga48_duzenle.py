@@ -110,7 +110,7 @@ def buyuk_kos(w, nvme, sata, veri, elf, ornek):
                         '': {'masaustu.elf': elf.read_bytes()}, 'metin': dosyalar})
 
     def metin(c, no):
-        return uygulama_hucre(c, *gorunum139.belge(3, 1), f'atir {no:05}', satirlar=8)
+        return uygulama_hucre(c, *gorunum139.belge(3, 1), f'atir {no:05}', satirlar=(gorunum139.durum(3)[1]-gorunum139.belge(3)[1])//16)
 
     def ac(c, ad, adet=None):
         y, _ = uygulama_hucre(c, *gorunum139.dosya(), ad, satirlar=7)
@@ -123,7 +123,12 @@ def buyuk_kos(w, nvme, sata, veri, elf, ornek):
         git(c, 1180, 640)
         if adet is None:
             ileti = 'Belge açılamadı' if temel else 'Belge çok büyük'
-            uygulama_hucre(c, *gorunum139.durum(3), ileti, arka=gorunum139.ALT)
+            if temel:
+                uygulama_hucre(c, *gorunum139.durum(3), ileti, arka=gorunum139.ALT)
+            else:
+                uygulama_hucre(c, *gorunum139.kutu(1280, 800, 3), ileti,
+                               on=gorunum139.HATA_ON, arka=gorunum139.HATA)
+                c.vurus('esc')
         else:
             metin(c, 1)
             acilis = 1000 * (perf_counter() - bas)

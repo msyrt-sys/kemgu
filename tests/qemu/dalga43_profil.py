@@ -71,7 +71,7 @@ def kare_profili(elf, acik, *, olcek=False):
             assert sira == once + 1, (numara, once, sira)
         once = sira
         if basma:
-            assert min(sayaclar[:2]) > 0 and sayaclar[2:] == [0, 0], sayaclar
+            assert min(sayaclar[:2]) > 0 and not any(sayaclar[2:]), sayaclar
             return
         assert min(sayaclar) > 0, (numara, sayaclar)
         if olcek:

@@ -54,7 +54,7 @@ def deney(w, elf, ornek):
     assert struct.unpack_from("<I", fat.fat, 4)[0] & (1 << 27), "FAT temiz kapanış bayrağı"
     kayit = ayar_dosyasi(fat, "masa.dat")
     assert b"/ev/ikinci\x00" in kayit
-    assert struct.unpack_from("<7Q", kayit, 24 + 1080)[:3] == (2, 338, 250)
+    assert struct.unpack_from("<7Q", kayit, 24 + 1080)[:3] == (2, x-8+dx, y-8+dy)
 
     with boot(w, nvme, nvme, sata, **aygit) as (q,p,ser):
         c = acilis_konsolu(w, q, p, ser)

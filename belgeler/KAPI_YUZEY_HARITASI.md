@@ -9,34 +9,34 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 
 | dizin | kapı | kapılar |
 |---|---|---|
-| `boot/efi` | 168 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_bosta106 (+162) |
+| `boot/efi` | 169 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_bosta106 (+163) |
 | `docs/drivers/codex121` | 2 | oneri121, u045_tavan |
 | `docs/drivers/codex123` | 165 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+159) |
-| `drivers/acilis` | 203 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+197) |
-| `drivers/acpi` | 192 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, arayuz (+186) |
+| `drivers/acilis` | 204 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+198) |
+| `drivers/acpi` | 193 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, arayuz (+187) |
 | `drivers/ag` | 205 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+199) |
-| `drivers/ahci` | 201 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+195) |
-| `drivers/bellek` | 189 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+183) |
-| `drivers/blok` | 204 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+198) |
+| `drivers/ahci` | 202 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+196) |
+| `drivers/bellek` | 190 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+184) |
+| `drivers/blok` | 205 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+199) |
 | `drivers/disk` | 200 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+194) |
 | `drivers/duzenle` | 174 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+168) |
 | `drivers/ekran` | 221 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+215) |
-| `drivers/elf` | 189 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+183) |
+| `drivers/elf` | 190 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+184) |
 | `drivers/fs` | 208 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+202) |
 | `drivers/girdi` | 195 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+189) |
-| `drivers/kripto` | 207 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+201) |
-| `drivers/mavlink` | 198 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+192) |
-| `drivers/nvme` | 201 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+195) |
+| `drivers/kripto` | 208 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+202) |
+| `drivers/mavlink` | 199 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+193) |
+| `drivers/nvme` | 202 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+196) |
 | `drivers/ortak` | 220 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+214) |
 | `drivers/pci` | 202 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+196) |
 | `drivers/ps2` | 204 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+198) |
 | `drivers/rpi` | 2 | rpi, u045_tavan |
 | `drivers/ses` | 194 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+188) |
 | `drivers/sim` | 2 | chatgpt_kopru, u045_tavan |
-| `drivers/smp` | 188 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+182) |
-| `drivers/usb` | 202 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+196) |
+| `drivers/smp` | 189 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+183) |
+| `drivers/usb` | 203 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+197) |
 | `drivers/uygulama` | 200 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+194) |
-| `drivers/virtio` | 195 | ag104, ag105, altin_cikti, altin_sonuc, anotasyon, arm_ag_yalitim (+189) |
+| `drivers/virtio` | 196 | ag104, ag105, altin_cikti, altin_sonuc, anotasyon, arm_ag_yalitim (+190) |
 | `drivers/zaman` | 200 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+194) |
 | `examples/okur` | 165 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+159) |
 | `examples/orta` | 165 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+159) |
@@ -50,21 +50,21 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `examples/orta/yorum` | 165 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+159) |
 | `kütüphane` | 9 | alan_uyari, altin_cikti, altin_sonuc, arayuz, birim, bozma_taramasi (+3) |
 | `ornekler/gercek` | 2 | gercek162, u045_tavan |
-| `runtime` | 201 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+195) |
-| `runtime/kullanici/arm64` | 74 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+68) |
-| `runtime/kullanici/arm64/parcalar` | 74 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+68) |
+| `runtime` | 202 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+196) |
+| `runtime/kullanici/arm64` | 75 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+69) |
+| `runtime/kullanici/arm64/parcalar` | 75 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+69) |
 | `runtime/kullanici/ortak` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
-| `runtime/kullanici/x86_64` | 158 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+152) |
-| `runtime/kullanici/x86_64/parcalar` | 74 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+68) |
-| `runtime/mimari/arm64` | 89 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+83) |
-| `runtime/mimari/arm64/kullanici` | 157 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+151) |
-| `runtime/mimari/arm64/rpi` | 50 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+44) |
-| `runtime/mimari/x86_64` | 198 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+192) |
-| `runtime/mimari/x86_64/kullanici` | 158 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+152) |
+| `runtime/kullanici/x86_64` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `runtime/kullanici/x86_64/parcalar` | 75 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+69) |
+| `runtime/mimari/arm64` | 90 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+84) |
+| `runtime/mimari/arm64/kullanici` | 158 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+152) |
+| `runtime/mimari/arm64/rpi` | 51 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+45) |
+| `runtime/mimari/x86_64` | 199 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+193) |
+| `runtime/mimari/x86_64/kullanici` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
 | `selfhost` | 284 | abi_imza, ag104, ag105, ag_kosum, alan_uyari, altin_cikti (+278) |
 | `stdlib` | 215 | ag104, ag105, ag_kosum, altin_sonuc, anotasyon, arm_ag_yalitim (+209) |
-| `stdlib/kripto` | 204 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+198) |
-| `stdlib/kripto/cekirdek` | 204 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+198) |
+| `stdlib/kripto` | 205 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+199) |
+| `stdlib/kripto/cekirdek` | 205 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+199) |
 | `stdlib/temel` | 184 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+178) |
 | `test` | 3 | drf_gorunurluk, sabotaj158, u045_tavan |
 | `test/ag` | 3 | ag_kosum, sabotaj158, u045_tavan |
@@ -76,7 +76,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/birim_korpus/c96_001` | 2 | birim96, u045_tavan |
 | `test/bolme` | 3 | sabotaj158, sifir_bolme, u045_tavan |
 | `test/c_mirasi` | 4 | c_mirasi, modul_cifti, sabotaj158, u045_tavan |
-| `test/cg_korpus` | 177 | abi_imza, ag104, ag105, altin_cikti, altin_sonuc, anotasyon (+171) |
+| `test/cg_korpus` | 178 | abi_imza, ag104, ag105, altin_cikti, altin_sonuc, anotasyon (+172) |
 | `test/check_korpus` | 7 | altin_cikti, altin_sonuc, bozma_taramasi, codegen_bootstrap, kitap, modul_cifti (+1) |
 | `test/cli_korpus` | 1 | cli_kahin |
 | `test/crossfile` | 6 | altin_cikti, altin_sonuc, bozma_taramasi, modul_cifti, sabotaj158, u045_tavan |
@@ -100,10 +100,10 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/inceleme/c1` | 165 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+159) |
 | `test/inceleme/h3` | 165 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+159) |
 | `test/kaydirma` | 3 | sabotaj158, sifir_bolme, u045_tavan |
-| `test/kesirli132` | 47 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+41) |
+| `test/kesirli132` | 48 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+42) |
 | `test/kullanici` | 175 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+169) |
 | `test/kullanici/kilavuz` | 2 | bm_x86_belge15, u045_tavan |
-| `test/kullanici/parcalar` | 157 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+151) |
+| `test/kullanici/parcalar` | 158 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+152) |
 | `test/kullanici/tarayici` | 172 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+166) |
 | `test/kural_korpus` | 3 | dil_tanimi, modul_cifti, sabotaj158 |
 | `test/kural_korpus/alt` | 3 | dil_tanimi, modul_cifti, sabotaj158 |
@@ -121,8 +121,8 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/moduller/d1073/alt` | 6 | alan_uyari, altin_cikti, altin_sonuc, arayuz, birim, sabotaj158 |
 | `test/moduller/d1210_dizin` | 6 | alan_uyari, altin_cikti, altin_sonuc, arayuz, birim, sabotaj158 |
 | `test/moduller/d988` | 6 | alan_uyari, altin_cikti, altin_sonuc, arayuz, birim, sabotaj158 |
-| `test/moduller/f005/sag` | 175 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+169) |
-| `test/moduller/f005/sol` | 175 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+169) |
+| `test/moduller/f005/sag` | 176 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+170) |
+| `test/moduller/f005/sol` | 176 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+170) |
 | `test/moduller/ic` | 6 | alan_uyari, altin_cikti, altin_sonuc, arayuz, birim, sabotaj158 |
 | `test/moduller/test/ornekler` | 6 | alan_uyari, altin_cikti, altin_sonuc, arayuz, birim, sabotaj158 |
 | `test/moduller/ye2` | 6 | alan_uyari, altin_cikti, altin_sonuc, arayuz, birim, sabotaj158 |
@@ -188,31 +188,31 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/tani_korpus123` | 165 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+159) |
 | `test/tani_korpus123/test/ornekler/gunluk122/ciz` | 165 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+159) |
 | `test/tani_korpus123/test/ornekler/gunluk122/kap` | 165 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+159) |
-| `test/tasma` | 48 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+42) |
+| `test/tasma` | 49 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+43) |
 | `test/tutamac` | 3 | sabotaj158, tutamac, u045_tavan |
 | `test/uretken_acik` | 2 | u045_tavan, uretken |
 | `test/vektor` | 3 | sabotaj158, sifir_bolme, u045_tavan |
 | `tests/drivers/acilis` | 2 | chatgpt_kopru, u045_tavan |
 | `tests/drivers/acpi` | 6 | bm_x86_kapat, bm_x86_pci16, chatgpt_kopru, sabotaj158, u045_tavan, x86_dsdt |
-| `tests/drivers/ag` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `tests/drivers/ag` | 160 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+154) |
 | `tests/drivers/ahci` | 3 | bm_x86_disk_hata, chatgpt_kopru, u045_tavan |
 | `tests/drivers/bellek` | 2 | chatgpt_kopru, u045_tavan |
 | `tests/drivers/blok` | 4 | bm_x86_disk, bm_x86_ramdisk, chatgpt_kopru, u045_tavan |
 | `tests/drivers/bulanik` | 2 | chatgpt_kopru, u045_tavan |
 | `tests/drivers/bulanik/veri` | 2 | chatgpt_kopru, u045_tavan |
-| `tests/drivers/d70` | 160 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+154) |
+| `tests/drivers/d70` | 161 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+155) |
 | `tests/drivers/dalga99` | 3 | chatgpt_kopru, sabotaj158, u045_tavan |
-| `tests/drivers/disk` | 62 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+56) |
-| `tests/drivers/ekran` | 50 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+44) |
+| `tests/drivers/disk` | 63 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+57) |
+| `tests/drivers/ekran` | 51 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+45) |
 | `tests/drivers/ekran/veri` | 3 | bm_x86_program15, chatgpt_kopru, u045_tavan |
 | `tests/drivers/elf` | 2 | chatgpt_kopru, u045_tavan |
 | `tests/drivers/elf/veri` | 2 | chatgpt_kopru, u045_tavan |
-| `tests/drivers/fs` | 51 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+45) |
-| `tests/drivers/fs/veri` | 3 | chatgpt_kopru, sabotaj158, u045_tavan |
+| `tests/drivers/fs` | 52 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+46) |
+| `tests/drivers/fs/veri` | 4 | chatgpt_kopru, sabotaj158, senaryo167, u045_tavan |
 | `tests/drivers/girdi` | 2 | chatgpt_kopru, u045_tavan |
-| `tests/drivers/gizli` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
+| `tests/drivers/gizli` | 160 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+154) |
 | `tests/drivers/nvme` | 2 | chatgpt_kopru, u045_tavan |
-| `tests/drivers/ortak` | 3 | chatgpt_kopru, sabotaj158, u045_tavan |
+| `tests/drivers/ortak` | 4 | chatgpt_kopru, sabotaj158, senaryo167, u045_tavan |
 | `tests/drivers/pci` | 3 | bm_x86_pci16, chatgpt_kopru, u045_tavan |
 | `tests/drivers/ps2` | 3 | chatgpt_kopru, sabotaj158, u045_tavan |
 | `tests/drivers/rpi` | 2 | rpi, u045_tavan |
@@ -220,12 +220,12 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `tests/drivers/sinir` | 2 | chatgpt_kopru, u045_tavan |
 | `tests/drivers/smp` | 3 | bm_x86_smp_kilit, chatgpt_kopru, u045_tavan |
 | `tests/drivers/uart` | 38 | ag104, ag105, arm_bosta106, arm_http111, arm_kaynak_omru, arm_kesme111 (+32) |
-| `tests/drivers/usb` | 51 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+45) |
-| `tests/drivers/uygulama` | 49 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+43) |
+| `tests/drivers/usb` | 52 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+46) |
+| `tests/drivers/uygulama` | 50 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+44) |
 | `tests/drivers/virtio` | 3 | sabotaj158, surucu_kosum, u045_tavan |
 | `tests/editor/ornekler` | 2 | editor_gramer, u045_tavan |
-| `tests/qemu` | 182 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_bosta106 (+176) |
-| `tests/qemu/uygulama` | 155 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+149) |
+| `tests/qemu` | 183 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_bosta106 (+177) |
+| `tests/qemu/uygulama` | 156 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+150) |
 | `tests/stdlib` | 5 | dil_tanimi, kitap, modul_cifti, sabotaj158, u045_tavan |
 | `tests/stdlib/ek` | 3 | kitap, sabotaj158, u045_tavan |
 | `tools/codex` | 3 | bm_x86_arac16, bm_x86_duzenle, u045_tavan |
@@ -241,5 +241,5 @@ Ortak önkoşullar her ilgili satırda sayılır.
 |---|---:|---:|
 | test_tumu | 400 | 0 |
 | test_surucu_genis | 441 | 287 |
-| test_dayaniklilik | 47 | 10 |
+| test_dayaniklilik | 46 | 10 |
 | Gerekçeli istisna | 94 | 2 |

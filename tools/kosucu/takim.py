@@ -55,16 +55,20 @@ WSL_YEREL_KAPILAR = {
 
 # Korpus içindeki koşullu senaryolar (ör. RAM hücresine özgü [24] satırı)
 # kapı atlaması değildir. Konak önkoşulu yüzünden yapılan atlamalar aranır.
-def atlama_satiri(satirlar):
-    araclar = ("qemu", "ovmf", "lake", "lean", "fsck.fat", "mtools", "mkfs", "dtc", "socat")
+def atlama_satirlari(satirlar):
+    araclar = ("qemu", "ovmf", "lake", "lean", "fsck.fat", "mtools", "mkfs", "dtc", "socat",
+               "keytool", "java", "xorriso", "arm efi")
     for satir in satirlar:
         kucuk = satir.casefold().strip()
         if kucuk.startswith("(") or not ("atlandı" in kucuk or "atlandi" in kucuk):
             continue
         if any(arac in kucuk for arac in araclar) and (
                 " yok" in kucuk or "bulunamad" in kucuk or kucuk.startswith("atlandi (")):
-            return satir.strip()
-    return None
+            yield satir.strip()
+
+
+def atlama_satiri(satirlar):
+    return next(atlama_satirlari(satirlar), None)
 
 
 @dataclass
@@ -256,9 +260,9 @@ def birlestir(cikti, parcalar, siniflar, hatalar, yedekler):
             continue
         sonuc = json.loads((dizin / "sonuc.json").read_text(encoding="utf-8"))
         with (dizin / "make.log").open(encoding="utf-8", errors="replace") as log:
-            atlas = atlama_satiri(log)
+            atlas = list(atlama_satirlari(log))
         if atlas:
-            print(f"{parca.ad}: önkoşul yüzünden atlama: {atlas}", flush=True)
+            print(f"{parca.ad} · önkoşul yüzünden atlama ({len(atlas)})", *atlas, sep="\n", flush=True)
             basarisiz = True
         sureler = {}
         kodlar = {}

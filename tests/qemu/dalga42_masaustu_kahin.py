@@ -594,26 +594,28 @@ def tus_vur(c, ad, *degistiriciler):
 from gorunum139 import ON, IC as IC_RENK, CIZGI
 
 
-def uygulama_hucre(c, x, y, metin, *, on=ON, arka=IC_RENK, satirlar=1, olcek=1, sure=15, alt_cizgi=False, istem=False, numara_ayraci=False):
+def uygulama_hucre(c, x, y, metin, *, on=ON, arka=IC_RENK, satirlar=1, olcek=1, sure=15, alt_cizgi=False, istem=False, girdi=False, numara_ayraci=False):
     gen = len(metin) * 8
     font = font_yukle()
     pikseller = [arka] * (gen * 16)
     for i, harf in enumerate(metin):
         glif_ciz(pikseller, gen, 16, font, i * 8, 0, ord(harf), on, arka)
     if istem:
-        assert metin.startswith('> ')
-        pikseller[16:gen] = [CIZGI]*(gen-16)
+        # Çizgi yalnız ilk fiziksel satırda, istemin iki hücresinden sonra.
+        assert not girdi and metin.startswith('> ')
     if alt_cizgi:
         pikseller[-gen:] = [CIZGI]*gen
-    if numara_ayraci:
-        # Düzenle numara çizgisini tanı kodundan sonraki ikinci boşluğa çizer.
-        assert metin[5] == ' '
+    if numara_ayraci and len(metin) > 5:
+        # Düzenle çıktı satırında da altıncı hücrenin ilk sütununu örter.
         pikseller[40::gen] = [CIZGI]*16
     gen_ilk = gen
     gen = gen * olcek
     yuk = 16 * olcek
     hedef = b''.join(pikseller[(j // olcek) * gen_ilk + i // olcek].to_bytes(3, 'big')
                      for j in range(yuk) for i in range(gen))
+    if istem or girdi:
+        bas = 16*olcek if istem else 0
+        hedef = hedef[:3*bas] + CIZGI.to_bytes(3, 'big')*(gen-bas) + hedef[3*gen:]
     yol = c.w / 'uygulama-hucre.ppm'
 
     def olc():
@@ -994,7 +996,7 @@ def bildirim_kos(w, derleyici, masaustu, ornek, *, gecmis=False):
                 seri_komut(c, seri, 'ag dns tcp 10.0.2.100', b'DNS TCP 10.0.2.100\n')
                 c.input('indir http://dalga39.test/duz /ram/yok.txt')
                 y, _ = uygulama_hucre(c, *r.hucre(satir=1), 'indir hata ', satirlar=6)
-                uygulama_hucre(c, 72, y + 16, '> ', satirlar=2)
+                uygulama_hucre(c, r.hucre()[0], y + 16, '> ', satirlar=2)
                 uygulama_hucre(c, 1032, 744, ' ' * 30, arka=0x103d4f)
                 c.input('indir https://dalga39.test/duz /ram/indir.txt')
                 bildirim_goster(c, 'İndirme tamamlandı', None if gecmis else ornek)

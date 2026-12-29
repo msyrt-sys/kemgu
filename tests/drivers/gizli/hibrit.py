@@ -2,20 +2,27 @@
 from pathlib import Path
 import secrets
 import subprocess
+import sys
 import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'qemu'))
+from konak167 import arac, atla
 
 
 def dene(w):
+    keytool, java_yolu = arac('keytool'), arac('java')
+    if not keytool or not java_yolu:
+        atla('dalga66-hibrit', 'keytool' if not keytool else 'java')
     parola = secrets.token_urlsafe(16)
     for ad in ('a', 'b'):
-        komut = ['keytool', '-alias', ad, '-keystore', w/(ad+'.p12'), '-storetype', 'PKCS12',
+        komut = [keytool, '-alias', ad, '-keystore', w/(ad+'.p12'), '-storetype', 'PKCS12',
                  '-storepass', parola]
         subprocess.run(komut+['-genkeypair', '-keyalg', 'EC', '-dname', 'CN=deney-'+ad,
                               '-validity', '1'], check=True)
         subprocess.run(komut+['-exportcert', '-file', w/(ad+'.cer')], check=True)
 
     def calistir(yanlis):
-        java = ['java', 'tools/gizli/Hibrit.java']
+        java = [java_yolu, 'tools/gizli/Hibrit.java']
         es = 'b' if yanlis else 'a'
         with subprocess.Popen(java+['dinle', '0', w/'b.p12', w/(es+'.cer'), w/'b.psk'],
                               text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE,

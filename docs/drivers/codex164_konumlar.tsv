@@ -10,13 +10,7 @@ tests/drivers/kilavuz137/baglam.py	32	128	1	Ekrana sabitlenen panel veya kilit a
 tests/drivers/kilavuz137/baglam.py	1112	784	1	Görev çubuğu
 tests/drivers/kilavuz137/oturum.py	8	8	1	Tam ekran metin konsolu
 tests/drivers/kilavuz137/oturum.py	20	611	1	Başlat menüsünün kurulu uygulama sırası
-tests/drivers/uart/dalga44_donanim_qemu.py	1120	720	1	Güç menüsünün tam ekran satırı
 tests/drivers/uart/dalga44_guc_qemu.py	1032	744	1	Sağ alttaki bildirim katmanı
-tests/drivers/uart/dalga44_pil_qemu.py	1112	784	1	Görev çubuğu
-tests/drivers/uart/dalga44_uyku_qemu.py	1120	752	2	Güç menüsünün tam ekran satırı
-tests/drivers/uart/dalga44_yeniden_qemu.py	1120	752	1	Güç menüsünün tam ekran satırı
-tests/qemu/dalga31_izin_kahin.py	304	100	1	İzin sütunu ve ayrı dosya yöneticisinin tablo düzeni
-tests/qemu/dalga31_izin_kahin.py	304	132	1	İzin sütunu ve ayrı dosya yöneticisinin tablo düzeni
 tests/qemu/dalga31_izin_kahin.py	492	74	1	İzin sütunu ve ayrı dosya yöneticisinin tablo düzeni
 tests/qemu/dalga31_izin_kahin.py	492	124	1	İzin sütunu ve ayrı dosya yöneticisinin tablo düzeni
 tests/qemu/dalga32_kilavuz_kahin.py	8	8	2	Tam ekran metin konsolu
@@ -51,22 +45,13 @@ tests/qemu/dalga43_masaustu.py	32	112	3	Ekrana sabitlenen panel veya kilit alan�
 tests/qemu/dalga43_masaustu.py	32	128	1	Ekrana sabitlenen panel veya kilit alanı
 tests/qemu/dalga43_masaustu.py	64	40	2	Oturum açma veya kilit katmanı
 tests/qemu/dalga43_masaustu.py	64	68	1	Oturum açma veya kilit katmanı
-tests/qemu/dalga43_masaustu.py	72	112	1	Oturum açma veya kilit katmanı
-tests/qemu/dalga43_masaustu.py	88	164	1	Önizleme, geri alma ve EFI kiplerinin özel ayar satırları
-tests/qemu/dalga43_masaustu.py	88	212	5	Önizleme, geri alma ve EFI kiplerinin özel ayar satırları
-tests/qemu/dalga43_masaustu.py	88	228	10	Önizleme, geri alma ve EFI kiplerinin özel ayar satırları
-tests/qemu/dalga43_masaustu.py	88	244	1	Önizleme, geri alma ve EFI kiplerinin özel ayar satırları
 tests/qemu/dalga43_masaustu.py	200	32	2	Ekrana sabitlenen panel veya kilit alanı
 tests/qemu/dalga43_masaustu.py	518	350	2	Alt+Tab önizlemesi
 tests/qemu/dalga43_masaustu.py	650	350	1	Alt+Tab önizlemesi
-tests/qemu/dalga43_masaustu.py	760	574	2	Kip değiştirmeden önce elle taşınan pencerenin ekrana sığdırılması
 tests/qemu/dalga43_masaustu.py	824	532	1	Kip değiştirmeden önce elle taşınan pencerenin ekrana sığdırılması
-tests/qemu/dalga43_masaustu.py	946	574	1	Kip değiştirmeden önce elle taşınan pencerenin ekrana sığdırılması
 tests/qemu/dalga43_masaustu.py	1000	480	1	Açıkta kalan duvar dokusu
 tests/qemu/dalga43_masaustu.py	1000	500	1	Açıkta kalan duvar dokusu
 tests/qemu/dalga43_masaustu.py	1032	744	3	Sağ alttaki bildirim katmanı
-tests/qemu/dalga43_masaustu.py	1112	784	1	Görev çubuğu
-tests/qemu/dalga43_surec.py	344	128	1	Süreç davranışı için ayrılan boş alan
 tests/qemu/dalga43_surec.py	1032	744	1	Sağ alttaki bildirim katmanı
 tests/qemu/dalga46_kur_onay.py	8	8	1	Tam ekran metin konsolu
 tests/qemu/dalga46_panik.py	1032	744	1	Sağ alttaki bildirim katmanı
@@ -83,7 +68,6 @@ tests/qemu/dalga52_baslangic.py	32	32	1	Ekrana sabitlenen panel veya kilit alan�
 tests/qemu/dalga52_baslangic.py	64	40	1	Oturum açma veya kilit katmanı
 tests/qemu/dalga52_baslangic.py	64	68	1	Oturum açma veya kilit katmanı
 tests/qemu/dalga52_baslangic.py	1032	744	1	Sağ alttaki bildirim katmanı
-tests/qemu/dalga52_duzenle.py	16	200	2	Duvar üzerindeki F5 simgesi
 tests/qemu/dalga52_son_dosyalar.py	32	32	1	Ekrana sabitlenen panel veya kilit alanı
 tests/qemu/dalga52_son_dosyalar.py	32	48	4	Ekrana sabitlenen panel veya kilit alanı
 tests/qemu/dalga52_son_dosyalar.py	32	64	2	Ekrana sabitlenen panel veya kilit alanı

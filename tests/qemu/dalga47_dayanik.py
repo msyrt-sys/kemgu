@@ -22,14 +22,14 @@ from dalga42_masaustu_kahin import tus_vur, uygulama_hucre
 from dalga42_saglam_kahin import semboller
 from dalga43_masaustu import ayarlar_ac, tikla
 from dalga43_profil import surec_sayfalari
-from dalga43_yuk import kopyalama_yuku, ornekle, pencere_yuku
+from dalga43_yuk import SATIR, kapat, kopyalama_yuku, ornekle, pencere_yuku
 from dalga36_terminal_kahin import satiri_bul
 from surec_elf import derle
 from surec_imaj import imajlar
 
 
 VERI = b"M900 yerel indirme\n" * 1024
-KONSOL = (64, 64)
+KONSOL = gorunum139.hucre()
 ALANLAR = ("saniye", "cekirdek_heap", "bos_cerceve", "masa_ayrilan", "masa_canli",
            "masa_bolge", "cekirdek_bolge", "cekirdek_canli", "kabuk_blok", "kabuk_bayt", "surec")
 
@@ -67,7 +67,7 @@ def muzik(c):
     uygulama_hucre(c, *gorunum139.yalin(2, baslik=True), "Müzik", arka=gorunum139.PNC_ODAK)
     tus_vur(c, "l", "ctrl")
     c.input("/diskler/nvme0p1/album")
-    uygulama_hucre(c, *gorunum139.yalin(2, satir=2), "yuk.wav", arka=gorunum139.PNC_ODAK)
+    uygulama_hucre(c, *gorunum139.yalin(2, satir=2), "yuk.wav", arka=gorunum139.ODAK)
     tus_vur(c, "ret")
     uygulama_hucre(c, *gorunum139.yalin(2, satir=1), "Oynatılıyor")
     uygulama_hucre(c, *gorunum139.yalin(2, satir=13), "Liste bitti", satirlar=4)
@@ -85,7 +85,7 @@ def yurut(c, elf, sure, durak, en_az_tur, dosya, sunucu, *, kabuk_sabit=False):
     ayarlar_ac(c)
     c.vurus("f6")
     c.vurus("f6")
-    tikla(c, 630, 83)
+    kapat(c)
     uygulama_hucre(c, *gorunum139.hucre(), "> ")
     adresler = semboller(elf)
     bas = monotonic()
@@ -104,15 +104,15 @@ def yurut(c, elf, sure, durak, en_az_tur, dosya, sunucu, *, kabuk_sabit=False):
             except AssertionError:
                 screendump(c.q.f, c.w / "indir-hata.ppm", c.q.response)
                 raise
-            satiri_bul(c, f"indir tamam {len(VERI) + onceki + 1}", pencere=KONSOL)
+            satiri_bul(c, f"indir tamam {len(VERI) + onceki + 1}", baslangic=KONSOL, satirlar=SATIR)
             bekle("İndirme süreci bitti", lambda: len(list(surec_sayfalari(c))),
                   lambda n: n == 1, surec=c.p)
             c.input("calistir /diskler/nvme0p1/bin/temizle.elf")
-            satiri_bul(c, "Indirme dogrulandi", pencere=KONSOL)
+            satiri_bul(c, "Indirme dogrulandi", baslangic=KONSOL, satirlar=SATIR)
             muzik(c)
             bekle("Masaüstü GOP karardı", lambda: siyah(c), sure=30, aralik=.25, surec=c.p)
             c.vurus("spc")
-            satiri_bul(c, "> ", pencere=KONSOL)
+            satiri_bul(c, "> ", baslangic=KONSOL, satirlar=SATIR)
             ornek = (round(monotonic() - bas, 3), *ornekle(c, adresler, True))
             assert len(ornek) == len(ALANLAR)
             yaz.writerow(ornek)
@@ -122,7 +122,7 @@ def yurut(c, elf, sure, durak, en_az_tur, dosya, sunucu, *, kabuk_sabit=False):
             sleep(min(durak, max(0, sure-(monotonic()-bas))))
             if siyah(c):
                 c.vurus("spc")
-                satiri_bul(c, "> ", pencere=KONSOL)
+                satiri_bul(c, "> ", baslangic=KONSOL, satirlar=SATIR)
         son = (round(monotonic() - bas, 3), *ornekle(c, adresler, True))
         olcumler.append(son)
         yaz.writerow(son)

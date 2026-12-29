@@ -23,8 +23,12 @@ def kareler(c, elf, kip):
     profil = kare_profili(elf, True)
     cevrim_ms = c.sayi("kap_tsc_ms")
     assert cevrim_ms > 0
-    git(c, 96, 74)
+    x, y = gorunum139.hucre()
+    bx, by = gorunum139.baslik()
+    git(c, bx+24, by+3)
     dugme_bekle(c, True)
+    # Hareketsiz basışın çizimsiz kaydını sürükleme süresine katma.
+    profil(c, 0, basma=True)
     konuk, gorunen = [], []
     ofset = 0
     for i in range(6):
@@ -32,7 +36,7 @@ def kareler(c, elf, kip):
         ofset += fark
         bas = monotonic()
         fare_olayi(c, "rel", axis="x", value=fark)
-        _, yol = uygulama_hucre(c, 72 + ofset, 92, "> ")
+        _, yol = uygulama_hucre(c, x + ofset, y, "> ")
         gorunen.append(round((monotonic() - bas) * 1000, 3))
         sureler = profil(c, i + 1)
         konuk.append(round(sum(sureler) / cevrim_ms, 3))

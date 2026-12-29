@@ -48,7 +48,7 @@ def deney(w, elf, var):
               ag_aygitlari=("-nic", "none"), seri_baglanti=True) as (q, p, ser):
         c = SurecConsole(w, q, p, ser)
         uygulama_hucre(c, *gorunum139.hucre(), "> ")
-        uygulama_hucre(c, 1112, 784, "TR-Q", arka=gorunum139.ALT)
+        uygulama_hucre(c, 1280-168, gorunum139.cubuk(), "TR-Q", on=gorunum139.IPUCU, arka=gorunum139.ALT)
 
         def pil_goruntusu():
             gen, yuk, b = screendump(q.f, w / "ornek.ppm", q.response)
@@ -59,7 +59,7 @@ def deney(w, elf, var):
                     renk = "223249"
                     if var and ((sut < 12 and (sat in (0, 10) or sut in (0, 11)))
                                 or (sut == 12 and 3 <= sat <= 7)):
-                        renk = "61748c"
+                        renk = "8ba1bb"
                     elif var and 1 <= sut <= 6 and 1 <= sat <= 9:
                         renk = "68ce96"
                     i = (y * gen + x) * 3

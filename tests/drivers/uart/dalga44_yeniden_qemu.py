@@ -24,7 +24,7 @@ def deney(w, elf, ornek, reset):
         baslat(c)
         tikla(c, 1180, 788)
         tus_vur(c, "down")
-        _, ekran = uygulama_hucre(c, 1120, 752, " Yeniden başlat   ", arka=gorunum139.PNC_ODAK)
+        _, ekran = uygulama_hucre(c, *gorunum139.menu_satiri(1, 3, guc=True), "Yeniden başlat", on=gorunum139.BEYAZ, arka=gorunum139.SECIM)
         ornek.write_bytes(ekran.read_bytes())
         once = ser.stat().st_size
         ilk = len(q.olaylar)

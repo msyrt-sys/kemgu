@@ -104,9 +104,13 @@ def kos(w):
         tus_vur(c, 'down')
         tus_vur(c, 'ret')
         uygulama_hucre(c, *gorunum139.baslik(2), 'Dosyalar', arka=gorunum139.ODAK)
-        uygulama_hucre(c, 304, 100, 'İzin', arka=0x223249)
-        uygulama_hucre(c, 304, 132, '700')
-        tikla(c, 342, 83)
+        _, _, en, _ = gorunum139.tuval(1280, 800, 2)
+        izin = en//8-5
+        uygulama_hucre(c, *gorunum139.hucre(2, izin), 'İzin', arka=gorunum139.ALT)
+        # Dizin izni de aynı satırdaki dosya adıyla aynı renktedir.
+        y, _ = uygulama_hucre(c, *gorunum139.dosya(satir=2), 'kilit/', on=gorunum139.DIZIN)
+        uygulama_hucre(c, gorunum139.hucre(2, izin)[0], y, '700', on=gorunum139.DIZIN)
+        tikla(c, *gorunum139.kapat(2))
         c.input('masaustu kapat')
         tamam(c, 'masaustu', 4)
         c.run('sync')

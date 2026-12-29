@@ -42,7 +42,9 @@ def arayuzden_guncelle(c, ip):
     tus_vur(c, "f1")
     uygulama_hucre(c, *gorunum139.hucre(2, satir=12), "Güncelleme geçmişi")
     tikla(c, *gorunum139.hucre(2, 2, 12))
-    uygulama_hucre(c, *gorunum139.yalin(3), "Henüz güncelleme kaydı yok")
+    # Güncelleme geçmişi 560×336 yalın belge, ileti son satırda.
+    son = (336-32)//16-1
+    uygulama_hucre(c, *gorunum139.yalin(3, satir=son), "Henüz güncelleme kaydı yok", arka=gorunum139.ALT)
     tus_vur(c, "f4", "alt")
     uygulama_hucre(c, *gorunum139.hucre(2, satir=11), "Güncelle")
     tikla(c, *gorunum139.hucre(2, 2, 11))
@@ -60,7 +62,7 @@ def arayuzden_guncelle(c, ip):
     with Image.open(ppm) as resim:
         resim.save(c.w / "guncel-gecmis.png")
     tus_vur(c, "f4", "alt")
-    tikla(c, 630, 83)
+    tikla(c, *gorunum139.kapat(2))
     ilk = len(c.output())
     c.vurus("esc")
     wait_for(c.p, lambda: c.output()[ilk:].endswith(b"KABUK_HAZIR\n"), seconds=15)
