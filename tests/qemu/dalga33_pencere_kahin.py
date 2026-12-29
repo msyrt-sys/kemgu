@@ -14,6 +14,7 @@ from surec_imaj import imajlar
 
 
 GEN, YUK = 640, 360
+BASLIK_YUK, DUGME, ARA = 28, 22, 4
 import gorunum139 as renkler
 
 
@@ -80,20 +81,26 @@ def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK, denetiml
             satir(38, y, 16, bytes.fromhex('69859e'))
     for kimlik, x, y, *boyut in pencereler:
         w, h = boyut or (272, 160)
+        # Başlığın sağına hizalı kareler. Çarpı ortadaki 10×10 alanın
+        # iki köşegeni, küçültme çizgisi aynı alanın son iki satırı.
+        ust = (BASLIK_YUK - DUGME) // 2
+        kapat = x + w - ARA - DUGME
+        kucult = kapat - ARA - DUGME
         for r in range(h):
             satir(x, y + r, w, KENAR)
             if 0 < r < h - 1:
-                renk = IC if r >= 28 else ODAK if odak == kimlik else BASLIK
+                renk = IC if r >= BASLIK_YUK else ODAK if odak == kimlik else BASLIK
                 satir(x + 1, y + r, w - 2, renk)
-            if 3 <= r < 25:
-                satir(x + w - 26, y + r, 22, KAPAT)
-                if 9 <= r < 19:
-                    for i in (r-3, 24-r):
-                        satir(x+w-26+i, y+r, 1, rgb(renkler.BEYAZ))
+            dy = r - ust
+            if 0 <= dy < DUGME:
+                satir(kapat, y + r, DUGME, KAPAT)
+                if 6 <= dy < 16:
+                    for dx in (dy, DUGME - 1 - dy):
+                        satir(kapat + dx, y + r, 1, rgb(renkler.BEYAZ))
                 if denetimler:
-                    satir(x+w-52, y+r, 22, rgb(renkler.ARAC))
-                    if 17 <= r < 19:
-                        satir(x+w-46, y+r, 10, rgb(renkler.BEYAZ))
+                    satir(kucult, y + r, DUGME, rgb(renkler.ARAC))
+                    if 14 <= dy < 16:
+                        satir(kucult + 6, y + r, 10, rgb(renkler.BEYAZ))
         if (x, y, w, h) != (0, 0, gen, yuk) or not denetimler:
             for k in (8, 13):
                 for dy in range(2, k - 1):
@@ -104,10 +111,10 @@ def kare(pencereler, odak, fare, terminaller=None, *, gen=GEN, yuk=YUK, denetiml
             adet = min(8, (h - 32) // 16)
             satirlar = terminaller[kimlik][-adet:]
             for r, metin in enumerate(satirlar):
-                yazi(satir, x+8, y+28+16*r, metin,
+                yazi(satir, x+8, y+BASLIK_YUK+16*r, metin,
                      lambda sy: x + w - (12 if sy >= y + h - 12 else 8))
                 if r == len(satirlar)-1 and metin.startswith('> '):
-                    sy = y+28+16*r
+                    sy = y+BASLIK_YUK+16*r
                     sutun = (w-16)//8
                     if sutun > len(metin)+18:
                         yazi(satir, x+8+8*(sutun-14), sy, 'Enter: komut', on=rgb(renkler.IPUCU))

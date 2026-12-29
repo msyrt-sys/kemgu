@@ -24,3 +24,10 @@ Tam takıma düşen seçimlerde yalnız bölüm kapılarını koştum.
    geçti. Depodaki VSIX geçici kurulumda açıldı. Gerçek sunucu ile 10
    değişiklikte kayıt öncesi ve sonrası iki URI ayrı ayrı doğrulandı.
    Kılavuzdaki iki komut ve üç LSP oturumu geçti. Seçim tam takım.
+5. 09.25 · Tabanda üretilmiş yüzey haritası bayat. Kök hedef bu
+   önkoşulda durdu. Aynı tarifin `SUREC_KAHIN=belge15_kahin bash test/bm_x86_surec_harness.sh`
+   adımı tabanda 507,936 sn, pencere, 8 kaynak ve 178 komut geçti.
+   Ortak kâhin zaten güncel (3af4ca46a). Ölçülerden türetilen çizim ve
+   ilk piksel farkı tanısı eklendi. İki örnek karenin önceki ve yeni
+   özeti aynı. Bağımsız piksel sınaması 2/2, sabotaj146 geçti. İlgili QEMU
+   kapılarının sıralı koşumu başladı. Seçim tam takım.

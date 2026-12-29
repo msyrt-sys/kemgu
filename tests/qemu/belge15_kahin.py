@@ -21,20 +21,41 @@ from dalga33_pencere_kahin import kare
 from psf_kahin import screendump
 
 
+def pencere_karesi():
+    # Kılavuz örneği pencerenin ortasına iki uçtan 16 piksel içeride çizgi çeker.
+    x, y, en, boy = 32, 24, 256, 144
+    alan = bytearray(kare([(1, x, y, en, boy)], 1, (0, 0), gen=320, yuk=200))
+    bas = 3 * ((y + boy // 2) * 320 + x + 16)
+    uzunluk = 3 * (en - 32)
+    alan[bas:bas + uzunluk] = b'\xff' * uzunluk
+    return bytes(alan)
+
+
 def pencere(c):
     c.input('baslat pencere')
-    gen, yuk = 320, 200
-    beklenen = bytearray(kare([(1, 32, 24, 256, 144)], 1, (0, 0), gen=gen, yuk=yuk))
-    # İç çizgi, (32 + 16, 24 + 144 // 2) konumunda başlar.
-    bas = ((24 + 144 // 2) * gen + 32 + 16) * 3
-    boy = (256 - 2 * 16) * 3
-    beklenen[bas:bas+boy] = b'\xff' * boy
+    beklenen = pencere_karesi()
+    fark = None
 
     def gorundu():
+        nonlocal fark
         w, h, px = screendump(c.q.f, c.w/'pencere.ppm', c.q.response)
-        return w >= gen and h >= yuk and all(
-            px[y*w*3:(y*w+gen)*3] == beklenen[y*gen*3:(y+1)*gen*3] for y in range(yuk))
-    wait_for(c.p, gorundu)
+        if w < 320 or h < 200:
+            fark = f'küçük ekran {w}×{h}'
+            return False
+        for y in range(200):
+            satir = px[y*w*3:(y*w+320)*3]
+            hedef = beklenen[y*960:(y+1)*960]
+            if satir != hedef:
+                i = next(i for i in range(0, 960, 3) if satir[i:i+3] != hedef[i:i+3])
+                fark = (f'pencere ({i//3},{y}) beklenen {hedef[i:i+3].hex()} '
+                        f'görülen {satir[i:i+3].hex()}')
+                return False
+        return True
+
+    try:
+        wait_for(c.p, gorundu)
+    except AssertionError as hata:
+        raise AssertionError(f'{hata} · {fark}') from hata
     tus(c, 'a')
     tamam(c, 'pencere', 3)
     print("Pencere 320x200 piksel ve klavye OK", flush=True)
