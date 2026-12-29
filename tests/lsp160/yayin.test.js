@@ -56,10 +56,10 @@ test('30 açık belge, kaydedilmemiş modül, iki hızlı değişiklik ve yenide
     });
     t.after(dur);
     // Sunucu sırayla işler. Tanım yanıtı gelince önceki bütün yayınlar okunmuştur.
-    async function sinir() {
+    async function sinir(adet = 30) {
         const yer = await o.v.tanim.provideDefinition(son, {line: 1, character: ana.split('\n')[1].indexOf('ölç')});
         assert.ok(yer);
-        assert.equal(tanilar.size, 30);
+        assert.equal(tanilar.size, adet);
         assert.deepEqual(o.hata, []);
     }
     function degis(d, metin) {
@@ -100,12 +100,20 @@ test('30 açık belge, kaydedilmemiş modül, iki hızlı değişiklik ve yenide
     o.olaylar.emit('kaydet', yan);
     await sinir();
     bekle(dogru, ['T002', 'T002']);
+    // Araya sorgu sokmadan iki belgenin yüz sürümünü sırala.
+    for (let i = 0; i < 50; i++) {
+        degis(yan, i % 2 ? iyi : bozuk);
+        degis(dogru, i % 2 ? ana : ana.replace('ver ölç()', 'ver eksik'));
+    }
+    await sinir();
+    for (const d of belgeler) bekle(d, []);
     const trafik = giden.slice(bas).filter(m => !m.id);
+    assert.equal(trafik.filter(m => m.method === 'textDocument/didChange').length, 105);
     assert.deepEqual(trafik.filter(m => /did(Open|Close)$/.test(m.method)), []);
     assert.deepEqual(trafik.filter(m => m.method === 'textDocument/didSave').map(m => m.params),
         [{textDocument: {uri: String(yan.uri)}, text: bozuk}]);
 
-    degis(yan, iyi);
+    degis(yan, iyi + ' ');
     const hazir = once(o.olaylar, 'hazir');
     surecler[0].kill('SIGKILL');
     await hazir;
@@ -116,4 +124,17 @@ test('30 açık belge, kaydedilmemiş modül, iki hızlı değişiklik ve yenide
     degis(yan, bozuk);
     await sinir();
     bekle(dolayli, ['T002']);
+
+    // Silme ve yeniden yaratma gerçek dosya olaylarıdır. Silme sırasında
+    // açık kalan tampon, tekrar kaydedilene kadar sunucuya dönmemeli.
+    fs.unlinkSync(yan.uri.fsPath);
+    o.olaylar.emit('sil', {files: [yan.uri]});
+    degis(yan, iyi);
+    await sinir(29);
+    assert.equal(tanilar.has(String(yan.uri)), false);
+    assert.equal(tanilar.get(String(dogru.uri))[0], 'T040');
+    fs.writeFileSync(yan.uri.fsPath, yan.metin);
+    o.olaylar.emit('kaydet', yan);
+    await sinir();
+    for (const d of belgeler) bekle(d, []);
 });

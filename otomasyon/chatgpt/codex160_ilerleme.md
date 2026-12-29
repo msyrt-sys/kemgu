@@ -43,3 +43,8 @@ Tam takıma düşen seçimlerde yalnız bölüm kapılarını koştum.
    Koşucu birimlerinde 58 testten yalnız shellcheck gerektiren sınama
    atlandı (araç yok). Yeni harita ile seçici artık 10 kapı seçiyor.
    Tek QEMU ve son harita yenilemesi nedeniyle seçili koşum kapanışta.
+- Ek deney 09.28 · Görevde ayrı bir ek havuz bulunmuyor. Gerçek sunucuda
+  araya sorgu koymadan iki belgeye 100 değişiklik daha gönderdim. İlk
+  aşamada 105 didChange, 1 didSave, 0 didOpen ve 0 didClose. Çökme
+  sonrasında diskte silinen komşu için 29 belge kaldı ve tüketici T040
+  aldı. Aynı tamponu kaydedince 30 belgenin tamamı temiz. Geçti.
