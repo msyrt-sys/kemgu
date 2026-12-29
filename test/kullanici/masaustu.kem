@@ -239,7 +239,7 @@ yapı MasaTerminal {
     girdi: tam64;
     aktarim_kayip: tam64; toplam_kayip: tam64;
     yanit_bas: tam64; donuk: mantıksal; donuk_ad: Dizi<tam32>;
-    kuyruk: tam64; kuyruk_bas: tam32; kuyruk_boy: tam32;
+    kuyruk: tam64; kuyruk_bas: tam32; kuyruk_boy: tam32; boru_bos: tam32;
     geri: tam32;
     sec_bas: tam32;
     sec_son: tam32;
@@ -256,6 +256,7 @@ yapı MasaIcerik {
     font: PsfFont; ascii: Dizi<tam32>; glifler: tam64; oturumlar: Dizi<MasaTerminal>;
     denetimler: mantıksal; tema: tam32; yumusak: mantıksal; klip_sol: tam32; klip_sag: tam32;
     bos_kimlik: tam32; bos_bas: tam32;
+    cizilen: tam32; gorunen: MasaTerminal;
     simge_sec: tam32; simgeler: Dizi<MasaSimge>; kutu_ad: Dizi<Dizi<tam32>>;
     bildirim: Dizi<tam32>; bildirim_kodlari: Dizi<Dizi<tam32>>;
     gecis: PencereGecis; gecis_acik: mantıksal;
@@ -289,7 +290,7 @@ işlev term_yeni(cwd: metin, esnek: mantıksal, sutun: tam32, satir: tam32) -> s
             cekirdekler:[],cpu_ilk:0},
             yeniden_boyutlanir:esnek,gecmis_hazir:değil esnek,duzen_bolge:0,oturum_bolge:0,belge:belge_bos(),arsiv:arsiv_bos(),web:web_bos(),galeri:galeri_bos(),arama:arama_bos(),dosya:dosya_bos(),takvim:masa_takvim_bos(yanlış),saat:masa_saat_bos(),muzik:muzik_bos(),cwd:cwd,cwd_taban:0,tur:MENU_TERMINAL,bilimsel:yanlış,ad:[],gorunur_sutun:TERM_SUTUN,gorunur_satir:TERM_SATIR,duzen:satir_yeni(),konsol:ekran,vt:vt_yeni(TERM_ON,PNC_IC),
             pid:0,betik:yanlış,arka_betik:yanlış,uzak:yanlış,kesildi:yanlış,indiriyor:yanlış,indirme_bitti:yanlış,coktu:yanlış,bellek_yetmedi:yanlış,
-            cikti:-1,girdi:-1,aktarim_kayip:0,toplam_kayip:0,yanit_bas:0,donuk:yanlış,donuk_ad:utf8_coz("yanıt vermiyor"),kuyruk:0,kuyruk_bas:0,kuyruk_boy:0,geri:0,sec_bas:-1,sec_son:-1,fare_basili:0,fare_x:1,fare_y:1});
+            cikti:-1,girdi:-1,aktarim_kayip:0,toplam_kayip:0,yanit_bas:0,donuk:yanlış,donuk_ad:utf8_coz("yanıt vermiyor"),kuyruk:0,kuyruk_bas:0,kuyruk_boy:0,boru_bos:0,geri:0,sec_bas:-1,sec_son:-1,fare_basili:0,fare_x:1,fare_y:1});
     } }
 }
 // Kaydırma sonradan komutun geçici bölgesinde de gerçekleşebilir.
@@ -300,10 +301,20 @@ işlev term_gecmis_hazirla(t: &değişken MasaTerminal) {
     }
 }
 işlev term_kur(cwd: metin, adet: tam32, denetimler: mantıksal) -> sonuç<MasaIcerik,metin> {
+    eğer adet<1 { ver hata("Oturum yok"); }
     eşleş psf_coz(font_tr16()) { hata(e) => { ver hata(e); } tamam(f) => {
         değişken ascii: Dizi<tam32> = [];
         değişken i: tam32=0;
+        // PSF eşlemeleri sıralı olmak zorunda değil. Ters yazınca ilk
+        // eşleşme kazanır. ASCII dışındaki Türkçe harfler de tabloya sığar.
         iken i<128 { dizi_ekle(ascii,term_glif(f,i)); i=i+1; }
+        iken i<384 { dizi_ekle(ascii,dizi_al(ascii,63)); i=i+1; }
+        i=dizi_boyut(f.kodlar);
+        iken i>0 {
+            i=i-1;
+            değişken k: tam32=dizi_al(f.kodlar,i);
+            eğer k>=128 ve k<384 { dizi_yaz(ascii,k,dizi_al(f.indeksler,i)); }
+        }
         değişken glifler: tam64=kag_ayir((f.glif_sayisi olarak tam64)*16);
         eğer glifler==0 { ver hata("Bellek az. Bir pencere kapatın."); }
         i=0;
@@ -329,7 +340,7 @@ işlev term_kur(cwd: metin, adet: tam32, denetimler: mantıksal) -> sonuç<MasaI
             }
             i=i+1;
         }
-        ver tamam(MasaIcerik {font:f,ascii:ascii,glifler:glifler,oturumlar:ts,denetimler:denetimler,tema:0,yumusak:yanlış,klip_sol:0,klip_sag:MASA_TAM_GEN,bos_kimlik:-1,bos_bas:0,simge_sec:0,simgeler:[],kutu_ad:[utf8_coz("Hata"),utf8_coz("Onay"),utf8_coz("Kapat"),utf8_coz("Onayla"),utf8_coz("Vazgeç")],bildirim:[],bildirim_kodlari:masa_bildirim_kodlari(),gecis:PencereGecis {sira:[],adet:0},gecis_acik:yanlış,kesit:masa_dikdortgen(0,0,0,0),kesit_ciz:yanlış});
+        ver tamam(MasaIcerik {font:f,ascii:ascii,glifler:glifler,oturumlar:ts,denetimler:denetimler,tema:0,yumusak:yanlış,klip_sol:0,klip_sag:MASA_TAM_GEN,bos_kimlik:-1,bos_bas:0,cizilen:0,gorunen:dizi_al(ts,0),simge_sec:0,simgeler:[],kutu_ad:[utf8_coz("Hata"),utf8_coz("Onay"),utf8_coz("Kapat"),utf8_coz("Onayla"),utf8_coz("Vazgeç")],bildirim:[],bildirim_kodlari:masa_bildirim_kodlari(),gecis:PencereGecis {sira:[],adet:0},gecis_acik:yanlış,kesit:masa_dikdortgen(0,0,0,0),kesit_ciz:yanlış});
     } }
 }
 işlev term_glif(f: PsfFont, kod: tam32) -> tam32 {
@@ -341,21 +352,22 @@ işlev term_glif_ciz(ic: &MasaIcerik, taban: tam64, x: tam32, satir: tam32, kod:
     değişken son: tam32=masa_alt(x+8*olcek,ic.klip_sag);
     eğer kod==32 veya bas>=son { ver; }
     değişken i: tam32=-1;
-    eğer kod>=0 ve kod<128 { i=dizi_al(ic.ascii,kod); } değilse { i=term_glif(ic.font,kod); }
+    eğer kod>=0 ve kod<384 { i=dizi_al(ic.ascii,kod); } değilse { i=term_glif(ic.font,kod); }
     eğer i<0 { ver; }
     değişken glif: tam64=ic.glifler+((i*16) olarak tam64);
     değişken sira: tam32=satir/olcek;
     değişken b: tam32=sis_bayt_al(glif+(sira olarak tam64));
     değişken renk: tam32=pnc_tema_renk(on,ic.tema);
+    eğer b==0 ve değil (ic.yumusak ve olcek==2) { ver; }
+    değişken c: Yuzey=yuzey_satir_ac(taban);
     eğer ic.yumusak ve olcek==2 {
         değişken yan: tam32=0;
         değişken ys: tam32=sira-1+2*(satir%2);
         eğer ys>=0 ve ys<16 { yan=sis_bayt_al(glif+(ys olarak tam64)); }
         iken bas<son {
             değişken k: tam32=yazi_gri_kapsam(b,yan,bas-x);
-            eğer k==16 { masa_piksel(taban,bas,renk); }
+            eğer k==16 { yuzey_yaz(c,bas,0,renk); }
             değilse eğer k>0 {
-                değişken c: Yuzey=yuzey_satir_ac(taban);
                 yuzey_yaz(c,bas,0,yazi_gri_renk(renk,yuzey_oku(c,bas,0),k));
             }
             bas=bas+1;
@@ -364,7 +376,7 @@ işlev term_glif_ciz(ic: &MasaIcerik, taban: tam64, x: tam32, satir: tam32, kod:
     }
     iken bas<son {
         eğer (b&(128>>((bas-x)/olcek)))!=0 {
-            masa_piksel(taban,bas,renk);
+            yuzey_yaz(c,bas,0,renk);
         }
         bas=bas+1;
     }
@@ -704,45 +716,49 @@ işlev term_gorunum(baglam: tam64, taban: tam64, p: Pencere, y: tam32) -> tam32 
     güvensiz {
         değişken ptr: *MasaIcerik=baglam olarak *MasaIcerik;
         eğer (*ptr).bos_kimlik==p.kimlik ve (*ptr).bos_bas>0 ve y>=(*ptr).bos_bas ve y<p.yuk-DURUM_YUK { ver 0; }
-        değişken ic: MasaIcerik=*ptr;
-        değişken tr: MasaTerminal=dizi_al(ic.oturumlar,p.kimlik-1);
-        eğer ic.bos_kimlik==p.kimlik ve ic.bos_bas==0 { (*ptr).bos_bas=masa_bos_bas(&tr); }
-        değişken sonuc: tam32=term_govde(ic,tr,taban,p,y);
-        eğer tr.kutu.tur!=0 { kutu_satiri(&ic,taban,p,&tr.kutu,y); }
+        // Yalnız aynı çizim boyunca oturum sabittir. Yeni karede,
+        // hatta aynı kimlik yeniden kullanıldığında bile ilk satır tazeler.
+        eğer (*ptr).cizilen!=p.kimlik {
+            (*ptr).gorunen=dizi_al((*ptr).oturumlar,p.kimlik-1);
+            (*ptr).cizilen=p.kimlik;
+        }
+        eğer (*ptr).bos_kimlik==p.kimlik ve (*ptr).bos_bas==0 { (*ptr).bos_bas=masa_bos_bas(&(*ptr).gorunen); }
+        değişken sonuc: tam32=term_govde(&(*ptr),&(*ptr).gorunen,taban,p,y);
+        eğer (*ptr).gorunen.kutu.tur!=0 { kutu_satiri(&(*ptr),taban,p,&(*ptr).gorunen.kutu,y); }
         ver sonuc;
     }
 }
-işlev term_govde(ic: MasaIcerik,tr: MasaTerminal,taban: tam64,p: Pencere,y: tam32) -> tam32 {
-    değişken ust: tam32=masa_ic_ust(p,&tr);
+işlev term_govde(ic: &MasaIcerik,tr: &MasaTerminal,taban: tam64,p: Pencere,y: tam32) -> tam32 {
+    değişken ust: tam32=masa_ic_ust(p,tr);
     değişken bas: tam32=4;
     eğer ust==IC_UST {
         bas=8;
         eğer y>0 ve y<BASLIK_YUK ve ic.bos_kimlik==p.kimlik ve ic.tema==0 {
             değişken sag: tam32=p.gen-1;
             eğer y>=DENETIM_UST ve y<DENETIM_UST+DENETIM { sag=pnc_dugme_sol(p.gen,1); }
-            masa_dolgu(&ic,taban,p.x+1,sag-1,VURGU);
+            masa_dolgu(ic,taban,p.x+1,sag-1,VURGU);
         }
         eğer y>=ARAC_UST ve y<IC_UST {
-            eğer masa_istem(&tr) {
+            eğer masa_istem(tr) {
                 değişken sat: tam32=y-ARAC_UST-KENAR;
                 eğer sat>=0 ve sat<SATIR {
-                    masa_dolgu(&ic,taban,p.x+KENAR,p.gen-2*KENAR,pnc_tema_renk(CUBUK_ARKA,ic.tema));
+                    masa_dolgu(ic,taban,p.x+KENAR,p.gen-2*KENAR,pnc_tema_renk(CUBUK_ARKA,ic.tema));
                     değişken j: tam32=0;
                     değişken son: tam32=p.gen-2*KENAR;
                     eğer tr.tur==MENU_DUZENLE ve tr.belge.girdi==BELGE_KAYDET {
-                        son=masa_arac_alani(p,&tr,0).x-KENAR-ARA;
+                        son=masa_arac_alani(p,tr,0).x-KENAR-ARA;
                     }
                     iken j<tr.konsol.sutunlar ve (j+1)*HUCRE<=son {
-                        değişken h: KonsolHucre=term_hucre(&tr,tr.konsol.satirlar,tr.konsol.satirlar-1,j);
-                        term_glif_ciz(&ic,taban,p.x+KENAR+j*HUCRE,sat,h.kod,TERM_ON,1); j=j+1;
+                        değişken h: KonsolHucre=term_hucre(tr,tr.konsol.satirlar,tr.konsol.satirlar-1,j);
+                        term_glif_ciz(ic,taban,p.x+KENAR+j*HUCRE,sat,h.kod,TERM_ON,1); j=j+1;
                     }
                 }
-                eğer tr.tur==MENU_DUZENLE ve tr.belge.girdi==BELGE_KAYDET { masa_arac_ciz(&ic,taban,p,&tr,y); }
-            } değilse { masa_arac_ciz(&ic,taban,p,&tr,y); }
+                eğer tr.tur==MENU_DUZENLE ve tr.belge.girdi==BELGE_KAYDET { masa_arac_ciz(ic,taban,p,tr,y); }
+            } değilse { masa_arac_ciz(ic,taban,p,tr,y); }
             ver 0;
         }
         eğer y>=p.yuk-DURUM_YUK ve y<p.yuk-8 ve (tr.tur==MENU_TERMINAL veya (tr.tur==MENU_GORUNTULEYICI ve metin_uzunluk(tr.belge.ileti)==0)) {
-            masa_serit(&ic,taban,p,y-p.yuk+DURUM_YUK,tr.durum); ver 0;
+            masa_serit(ic,taban,p,y-p.yuk+DURUM_YUK,tr.durum); ver 0;
         }
     }
     eğer y>=bas ve y<bas+16 {
@@ -756,25 +772,25 @@ işlev term_govde(ic: MasaIcerik,tr: MasaTerminal,taban: tam64,p: Pencere,y: tam
             iken i<dizi_boyut(ad) ve 16+i*8<=sag {
                 değişken kod: tam32=dizi_al(ad,i);
                 eğer 24+i*8>sag ve i+1<dizi_boyut(ad) { kod=8230; }
-                term_glif_ciz(&ic,taban,p.x+8+i*8,y-bas,kod,TERM_ON,1);
+                term_glif_ciz(ic,taban,p.x+8+i*8,y-bas,kod,TERM_ON,1);
                 i=i+1;
             }
         } değilse {
             iken i<9 ve 16+i*8<=sag {
-                term_glif_ciz(&ic,taban,p.x+8+i*8,y-bas,metin_bayt(baslik,i) olarak tam32,TERM_ON,1);
+                term_glif_ciz(ic,taban,p.x+8+i*8,y-bas,metin_bayt(baslik,i) olarak tam32,TERM_ON,1);
                 i=i+1;
             }
             eğer p.kimlik<10 ve 88<=sag {
-                term_glif_ciz(&ic,taban,p.x+80,y-bas,48+p.kimlik,TERM_ON,1);
+                term_glif_ciz(ic,taban,p.x+80,y-bas,48+p.kimlik,TERM_ON,1);
             } değilse eğer p.kimlik>=10 ve 96<=sag {
-                term_glif_ciz(&ic,taban,p.x+80,y-bas,48+p.kimlik/10,TERM_ON,1);
-                term_glif_ciz(&ic,taban,p.x+88,y-bas,48+p.kimlik%10,TERM_ON,1);
+                term_glif_ciz(ic,taban,p.x+80,y-bas,48+p.kimlik/10,TERM_ON,1);
+                term_glif_ciz(ic,taban,p.x+88,y-bas,48+p.kimlik%10,TERM_ON,1);
             }
         }
     }
-    eğer tr.tur==MENU_SAAT { masa_saat_kadran(&ic,&tr.saat,taban,p,y); }
-    eğer tr.tur==MENU_GALERI ve galeri_piksel_satiri(&tr.galeri,&ic,taban,p,y,tr.olcek) { ver 0; }
-    eğer tr.tur==MENU_IZLEYICI ve masa_gorev_grafik(&tr,&ic,taban,p,y) { ver 0; }
+    eğer tr.tur==MENU_SAAT { masa_saat_kadran(ic,&tr.saat,taban,p,y); }
+    eğer tr.tur==MENU_GALERI ve galeri_piksel_satiri(&tr.galeri,ic,taban,p,y,tr.olcek) { ver 0; }
+    eğer tr.tur==MENU_IZLEYICI ve masa_gorev_grafik(tr,ic,taban,p,y) { ver 0; }
     eşleş tr.belge.resim {
         hiç=>{}
         değer(r)=>{
@@ -792,20 +808,20 @@ işlev term_govde(ic: MasaIcerik,tr: MasaTerminal,taban: tam64,p: Pencere,y: tam
             ver 0;
         }
     }
-    değişken adet: tam32=term_gorunur_satir(p,tr.konsol.satirlar,&tr);
+    değişken adet: tam32=term_gorunur_satir(p,tr.konsol.satirlar,tr);
     değişken hucre_yuk: tam32=SATIR*tr.olcek;
     değişken hucre_gen: tam32=HUCRE*tr.olcek;
     eğer y<ust veya y>=ust+adet*hucre_yuk veya y>=p.yuk-2 { ver 0; }
     değişken satir: tam32=(y-ust)/hucre_yuk;
-    eğer satir==adet-1 ve masa_istem(&tr) { ver 0; }
+    eğer satir==adet-1 ve masa_istem(tr) { ver 0; }
     değişken glif_y: tam32=(y-ust)%hucre_yuk;
     değişken ayar: mantıksal=tr.tur==MENU_AYARLAR ve tr.ayar_ilk>=0 ve satir<adet-1;
     eğer ayar {
         değişken dy: tam32=(y-ust)/tr.olcek;
-        satir=ayar_satiri(&tr,dy);
+        satir=ayar_satiri(tr,dy);
         eğer satir<0 {
             eğer dy+AYAR_ARA/2==ayar_y(3)-ayar_y(tr.ayar_ilk) veya dy+AYAR_ARA/2==ayar_y(8)-ayar_y(tr.ayar_ilk) veya dy+AYAR_ARA/2==ayar_y(13)-ayar_y(tr.ayar_ilk) {
-                masa_dolgu(&ic,taban,p.x+KENAR,p.gen-2*KENAR,CIZGI);
+                masa_dolgu(ic,taban,p.x+KENAR,p.gen-2*KENAR,CIZGI);
             }
             ver 0;
         }
@@ -829,7 +845,7 @@ işlev term_govde(ic: MasaIcerik,tr: MasaTerminal,taban: tam64,p: Pencere,y: tam
     değişken sutunlar: tam32=tr.konsol.sutunlar;
     eğer tr.duzen.imlec>sutunlar-3 { bas=tr.duzen.imlec-(sutunlar-3); }
     iken sutun<sutunlar ve 8+(sutun+1)*hucre_gen<=sag ve ilk_x+sutun*hucre_gen<ic.klip_sag {
-        değişken h: KonsolHucre=term_hucre(&tr,adet,satir,sutun);
+        değişken h: KonsolHucre=term_hucre(tr,adet,satir,sutun);
         eğer tr.geri==0 ve satir+term_ilk_satir(adet,tr.konsol.y)==tr.konsol.y ve tr.pid==0 ve
             (tr.tur==MENU_TERMINAL veya tr.tur==MENU_HESAP) {
             eğer sutun==0 { h.kod=62; }
@@ -840,7 +856,7 @@ işlev term_govde(ic: MasaIcerik,tr: MasaTerminal,taban: tam64,p: Pencere,y: tam
                 eğer satir_secili(&tr.duzen,i) { h.arka=TERM_ON; h.on=PNC_IC; }
             }
         }
-        eğer tr.tur==MENU_DOSYALAR ve tr.dosya.islem!=59 ve satir<adet-1 ve sutun<disk_sutun(&tr) ve h.arka==PNC_IC { h.arka=CUBUK_ARKA; }
+        eğer tr.tur==MENU_DOSYALAR ve tr.dosya.islem!=59 ve satir<adet-1 ve sutun<disk_sutun(tr) ve h.arka==PNC_IC { h.arka=CUBUK_ARKA; }
         eğer h.arka==SECIM ve ic.bos_kimlik!=p.kimlik { h.arka=EDILGEN; }
         eğer tr.tur==MENU_TERMINAL ve tr.pid==0 ve tr.geri==0 ve satir+term_ilk_satir(adet,tr.konsol.y)==tr.konsol.y {
             eğer sutun==tr.duzen.imlec+2-bas { h.arka=TERM_ON; h.on=PNC_IC; }
@@ -848,28 +864,28 @@ işlev term_govde(ic: MasaIcerik,tr: MasaTerminal,taban: tam64,p: Pencere,y: tam
                 h.kod=metin_bayt("Enter: komut  ",sutun-sutunlar+14) olarak tam32; h.on=IPUCU;
             }
         }
-        eğer term_secili(&tr,satir*sutunlar+sutun) { değişken renk: tam32=h.on; h.on=h.arka; h.arka=renk; }
+        eğer term_secili(tr,satir*sutunlar+sutun) { değişken renk: tam32=h.on; h.on=h.arka; h.arka=renk; }
         değişken x: tam32=p.x+8+sutun*hucre_gen;
         eğer h.arka!=PNC_IC {
             masa_satir_doldur(taban,masa_ust(x,ic.klip_sol),masa_alt(x+hucre_gen,ic.klip_sag),
                 masa_vurgu(h.arka,ic.tema));
         }
-        eğer ayar ve sutun==0 ve h.arka==SECIM { masa_dolgu(&ic,taban,x,3,BEYAZ); }
+        eğer ayar ve sutun==0 ve h.arka==SECIM { masa_dolgu(ic,taban,x,3,BEYAZ); }
         // Boşluğun arka planı ve seçimi hazır, ön plan çizimi yok.
-        eğer h.kod!=32 ve glif_y>=0 ve glif_y<hucre_yuk { term_glif_ciz(&ic,taban,x,glif_y,h.kod,h.on,tr.olcek); }
+        eğer h.kod!=32 ve glif_y>=0 ve glif_y<hucre_yuk { term_glif_ciz(ic,taban,x,glif_y,h.kod,h.on,tr.olcek); }
         sutun=sutun+1;
     }
     eğer tr.tur==MENU_DOSYALAR ve tr.dosya.islem!=59 ve satir<adet-1 {
-        masa_dolgu(&ic,taban,ilk_x+disk_sutun(&tr)*hucre_gen-1,1,CIZGI);
+        masa_dolgu(ic,taban,ilk_x+disk_sutun(tr)*hucre_gen-1,1,CIZGI);
     }
     eğer tr.tur==MENU_DUZENLE ve tr.belge.numara ve satir<adet-1 ve sutunlar>10 {
-        masa_dolgu(&ic,taban,ilk_x+NUMARA_GEN*tr.olcek,1,CIZGI);
+        masa_dolgu(ic,taban,ilk_x+NUMARA_GEN*tr.olcek,1,CIZGI);
     }
     eğer tr.tur==MENU_TERMINAL ve tr.pid==0 ve tr.geri==0 ve satir+term_ilk_satir(adet,tr.konsol.y)==tr.konsol.y ve glif_y==0 {
-        masa_dolgu(&ic,taban,ilk_x+2*hucre_gen,p.gen-2*KENAR-2*hucre_gen,CIZGI);
+        masa_dolgu(ic,taban,ilk_x+2*hucre_gen,p.gen-2*KENAR-2*hucre_gen,CIZGI);
     }
     eğer tr.tur==MENU_IZLEYICI ve satir==2 ve glif_y==hucre_yuk-1 {
-        masa_dolgu(&ic,taban,ilk_x,p.gen-2*KENAR,CIZGI);
+        masa_dolgu(ic,taban,ilk_x,p.gen-2*KENAR,CIZGI);
     }
     ver 0;
 }
@@ -1082,7 +1098,7 @@ işlev term_baslat(t: &değişken MasaTerminal, komut: Dizi<metin>, is: tam64) {
     }
     t.betik=betik; t.arka_betik=arka; t.uzak=yanlış;
     eğer arka { term_satir(t,metin_birlestir("İş ",tam_metin(pid))); }
-    t.pid=pid; t.cikti=rd; t.girdi=gonder;
+    t.pid=pid; t.cikti=rd; t.girdi=gonder; t.boru_bos=TERM_GIRDI_SINIR;
     sis_terminal_boyutu_bildir(pid,t.gorunur_sutun olarak tam64,t.gorunur_satir olarak tam64);
 }
 
@@ -1117,13 +1133,22 @@ işlev term_girdi_yaz(t: &değişken MasaTerminal, is: tam64) -> mantıksal {
     eğer t.girdi<0 veya n==0 { ver yanlış; }
     term_sayi_koy(is,0,t.girdi); term_sayi_koy(is,1,2); term_sayi_koy(is,2,0);
     değişken i: tam32=0;
-    // Yazılabilirlik bir baytı garanti eder. Çocuk okumuyorsa olay döngüsünü bekletme.
+    // Yeni boruda tek yazar biziz. x86 tam yazıyı bekler, ARM kısmi
+    // yazabilir. Kanıtlı boşluk tükenince hazır biti yalnız bir bayt verir.
     iken i<n ve i<128 ve sis_bekle_coklu(is,1,0)>0 {
         değişken konum: tam32=(t.kuyruk_bas+i)%TERM_GIRDI_SINIR;
-        eğer sis_yaz(t.girdi,t.kuyruk+(konum olarak tam64),1)!=1 {
+        değişken adet: tam32=masa_alt(n-i,128-i);
+        adet=masa_alt(adet,TERM_GIRDI_SINIR-konum);
+        adet=masa_alt(adet,masa_ust(1,t.boru_bos));
+        değişken yaz: tam64=sis_yaz(t.girdi,t.kuyruk+(konum olarak tam64),adet olarak tam64);
+        eğer yaz== -11 veya yaz==0 {
+            t.kuyruk_bas=konum; t.kuyruk_boy=n-i; ver i>0;
+        }
+        eğer yaz<0 veya yaz>(adet olarak tam64) {
             sis_kapat(t.girdi); t.girdi=-1; t.kuyruk_boy=0; t.kuyruk_bas=0; ver doğru;
         }
-        i=i+1;
+        i=i+(yaz olarak tam32);
+        t.boru_bos=masa_ust(0,t.boru_bos-(yaz olarak tam32));
     }
     eğer i==0 { ver yanlış; }
     t.kuyruk_bas=(t.kuyruk_bas+i)%TERM_GIRDI_SINIR; t.kuyruk_boy=n-i;
@@ -1358,35 +1383,56 @@ işlev term_tus(kod: tam64, unicode: tam64) -> TusOlayi {
 
 işlev term_is_bak(t: &değişken MasaTerminal, is: tam64) -> mantıksal {
     eğer t.pid==0 { ver yanlış; }
-    term_sayi_koy(is,0,t.cikti); term_sayi_koy(is,1,1); term_sayi_koy(is,2,0);
-    eğer sis_bekle_coklu(is,1,0)<=0 { ver yanlış; }
-    değişken n: tam64=sis_oku(t.cikti,is+24,512);
-    eğer web_mi(t.tur) { ver web_bekle(t,is,n); }
-    eğer n<=0 {
-        vt_oturum_bitir(&değişken t.vt,&değişken t.konsol);
-        t.fare_basili=0;
-        eğer t.konsol.x!=0 { term_bayt(t,10); }
-        sis_kapat(t.cikti);
-        eğer t.girdi>=0 { sis_kapat(t.girdi); }
-        eğer sis_bekle(t.pid,is)<0 { term_satir(t,"Sonuç yok. Süreçleri kontrol edin."); }
-        // SONLANDIR, x86'da sinyal olarak, ARM'da 128 + sinyal olarak döner.
-        değilse eğer t.kesildi veya (t.betik ve ((sis_alan(is,0)==1 ve sis_alan(is,1)==15) veya
-            (sis_alan(is,0)==0 ve sis_alan(is,1)==143))) { term_satir(t,"^C"); }
-        değilse eğer t.betik ve sis_alan(is,0)==0 { term_satir(t,metin_birlestir("Çıkış ",tam_metin(sis_alan(is,1)))); }
-        // İzleyicinin SONLANDIR isteği x86'da sinyal olarak gelir.
-        // Çocuk sonlanır, terminal ARM64'teki gibi açık kalır.
-        değilse eğer sis_alan(is,0)!=0 { t.coktu=değil (sis_alan(is,0)==1 ve sis_alan(is,1)==15); }
-        değilse eğer t.indiriyor ve sis_alan(is,1)==0 { t.indirme_bitti=doğru; }
-        t.indiriyor=yanlış; t.kesildi=yanlış; t.arka_betik=yanlış;
-        t.pid=0; t.cikti=-1; t.girdi=-1; t.kuyruk_boy=0; t.kuyruk_bas=0;
-        ver doğru;
-    }
-    değişken i: tam64=0;
-    iken i<n {
-        term_bayt(t,sis_bayt_al(is+24+i));
-        i=i+1;
+    // Web ayrıştırıcısının parça ve ilerleme sözleşmesi 512 bayt.
+    değişken parca: tam64=4096;
+    eğer web_mi(t.tur) { parca=512; }
+    değişken tur: tam32=0;
+    iken tur<4 {
+        term_sayi_koy(is,0,t.cikti); term_sayi_koy(is,1,1); term_sayi_koy(is,2,0);
+        eğer sis_bekle_coklu(is,1,0)<=0 { ver tur>0; }
+        değişken n: tam64=sis_oku(t.cikti,is+24,parca);
+        eğer n== -11 { ver tur>0; }
+        eğer web_mi(t.tur) { ver web_bekle(t,is,n); }
+        eğer n<=0 { ver term_is_bitir(t,is); }
+        değişken i: tam64=0;
+        iken i<n {
+            term_bayt(t,sis_bayt_al(is+24+i));
+            i=i+1;
+        }
+        tur=tur+1;
     }
     ver doğru;
+}
+
+işlev term_is_bitir(t: &değişken MasaTerminal,is: tam64) -> mantıksal {
+    vt_oturum_bitir(&değişken t.vt,&değişken t.konsol);
+    t.fare_basili=0;
+    eğer t.konsol.x!=0 { term_bayt(t,10); }
+    sis_kapat(t.cikti);
+    eğer t.girdi>=0 { sis_kapat(t.girdi); }
+    eğer sis_bekle(t.pid,is)<0 { term_satir(t,"Sonuç yok. Süreçleri kontrol edin."); }
+    // SONLANDIR, x86'da sinyal olarak, ARM'da 128 + sinyal olarak döner.
+    değilse eğer t.kesildi veya (t.betik ve ((sis_alan(is,0)==1 ve sis_alan(is,1)==15) veya
+        (sis_alan(is,0)==0 ve sis_alan(is,1)==143))) { term_satir(t,"^C"); }
+    değilse eğer t.betik ve sis_alan(is,0)==0 { term_satir(t,metin_birlestir("Çıkış ",tam_metin(sis_alan(is,1)))); }
+    // İzleyicinin SONLANDIR isteği x86'da sinyal olarak gelir.
+    // Çocuk sonlanır, terminal ARM64'teki gibi açık kalır.
+    değilse eğer sis_alan(is,0)!=0 { t.coktu=değil (sis_alan(is,0)==1 ve sis_alan(is,1)==15); }
+    değilse eğer t.indiriyor ve sis_alan(is,1)==0 { t.indirme_bitti=doğru; }
+    t.indiriyor=yanlış; t.kesildi=yanlış; t.arka_betik=yanlış;
+    t.pid=0; t.cikti=-1; t.girdi=-1; t.kuyruk_boy=0; t.kuyruk_bas=0;
+    ver doğru;
+}
+
+// Fare fd değildir. Önce hazır pencere olayını al, sonra en çok bir
+// zamanlayıcı tıkı boyunca çıktı ve ön plan klavyesini birlikte bekle.
+işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 {
+    değişken r: tam64=sis_terminal_olay(olay,0);
+    eğer r<0 veya sis_alan(olay,0)!=0 veya ms==0 { ver r; }
+    eğer ms>10 { ms=10; }
+    term_sayi_koy(liste,adet*3,0); term_sayi_koy(liste,adet*3+1,1);
+    sis_bekle_coklu(liste,adet+1,ms);
+    ver sis_terminal_olay(olay,0);
 }
 
 // Pencere geri çağrıları satır kodu taşır. Sistem çağrıları gerçek adresi alır.
@@ -1486,39 +1532,55 @@ işlev masa_hucre(y: tam64,x: tam64,s: metin,on: tam64,arka: tam64) -> tam64 {
     güvensiz {
         eğer masa_oran==100 veya masa_font_baglam==0 { ver sis_hucre(y,x,s,on,arka); }
         değişken gen: tam32=masa_mantiksal((masa_fiz_gen-1) olarak tam64)+1-(x*8) olarak tam32;
-        değişken n: tam32=metin_uzunluk(s);
-        değişken bayt: tam32=0;
-        değişken hucre: tam32=0;
-        gen=masa_alt(gen,n*8);
+        gen=masa_alt(gen,metin_uzunluk(s)*8);
         eğer gen<8 { ver 0; }
-        değişken ic: MasaIcerik=masa_fontu();
-        ic.tema=0; ic.klip_sol=0; ic.klip_sag=gen;
         değişken yazi: Yuzey=yuzey_bagla(masa_yazi_renk,(MASA_EN_GEN*16) olarak tam64,gen,16,gen);
-        iken bayt<n ve hucre+8<=gen {
-            // İlk UTF-8 baytını işaretsiz karşılaştır. Devam baytları aşağıda maskelenir.
-            değişken kod: tam32=(metin_bayt(s,bayt) olarak tam32)&255;
-            değişken kalan: tam32=0;
-            eğer kod>=240 { kod=kod&7; kalan=3; }
-            değilse eğer kod>=224 { kod=kod&15; kalan=2; }
-            değilse eğer kod>=192 { kod=kod&31; kalan=1; }
-            bayt=bayt+1;
-            iken kalan>0 ve bayt<n {
-                kod=(kod<<6)|((metin_bayt(s,bayt) olarak tam32)&63);
-                bayt=bayt+1; kalan=kalan-1;
-            }
-            değişken j: tam32=0;
-            iken j<16 {
-                değişken satir: tam64=yuzey_satir_kodu(yazi,j);
-                masa_satir_doldur(satir,hucre,hucre+8,arka olarak tam32);
-                term_glif_ciz(&ic,satir,hucre,j,kod,on olarak tam32,1);
-                j=j+1;
-            }
-            hucre=hucre+8;
-        }
+        değişken hucre: tam32=masa_yazi_ciz(yazi,gen,s,on,arka);
         ver masa_olcek_sun((x*8) olarak tam32,(y*16) olarak tam32,hucre,16,masa_yazi_renk,gen olarak tam64);
     }
 }
+işlev masa_yazi_ciz(yazi: Yuzey,gen: tam32,s: metin,on: tam64,arka: tam64) -> tam32 {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken bayt: tam32=0;
+    değişken hucre: tam32=0;
+    değişken ic: MasaIcerik=masa_fontu();
+    ic.tema=0; ic.klip_sol=0; ic.klip_sag=gen;
+    iken bayt<n ve hucre+8<=gen {
+        // İlk UTF-8 baytını işaretsiz karşılaştır. Devam baytları aşağıda maskelenir.
+        değişken kod: tam32=(metin_bayt(s,bayt) olarak tam32)&255;
+        değişken kalan: tam32=0;
+        eğer kod>=240 { kod=kod&7; kalan=3; }
+        değilse eğer kod>=224 { kod=kod&15; kalan=2; }
+        değilse eğer kod>=192 { kod=kod&31; kalan=1; }
+        bayt=bayt+1;
+        iken kalan>0 ve bayt<n {
+            kod=(kod<<6)|((metin_bayt(s,bayt) olarak tam32)&63);
+            bayt=bayt+1; kalan=kalan-1;
+        }
+        değişken j: tam32=0;
+        iken j<16 {
+            değişken satir: tam64=yuzey_satir_kodu(yazi,j);
+            masa_satir_doldur(satir,hucre,hucre+8,arka olarak tam32);
+            term_glif_ciz(&ic,satir,hucre,j,kod,on olarak tam32,1);
+            j=j+1;
+        }
+        hucre=hucre+8;
+    }
+    ver hucre;
+}
+işlev masa_cubuk_etiket(serit: Yuzey,m: &PencereMasa,satir: tam64,x: tam64,s: metin,on: tam64,arka: tam64) -> tam64 {
+    eğer yuzey_satir(serit,0)==0 { ver masa_hucre(satir,x,s,on,arka); }
+    değişken sol: tam32=(x*8) olarak tam32;
+    değişken gen: tam32=m.gen-sol;
+    değişken p: tam64=yuzey_alan_adresi(serit,sol,((satir*16) olarak tam32)-m.yuk,gen,16);
+    eğer p==0 { ver -1; }
+    değişken yazi: Yuzey=yuzey_bagla(p,(m.gen*16-sol) olarak tam64,gen,16,m.gen);
+    masa_yazi_ciz(yazi,gen,s,on,arka);
+    ver 0;
+}
+
 işlev masa_ciz_aralik(m: &PencereMasa, taban: tam64, baglam: tam64, bas: tam32, son: tam32) -> mantıksal {
+    masa_klip_ayarla(baglam,0,m.gen,-1);
     değişken y: tam32=bas;
     iken y<son {
         pnc_satir(m,y,masa_satir_kodu(taban,m.gen),masa_piksel,baglam,term_gorunum);
@@ -1634,7 +1696,7 @@ işlev masa_hasar_fark(h: &değişken MasaHasar, m: &PencereMasa) {
         değişken ptr: *MasaIcerik=baglam olarak *MasaIcerik;
         (*ptr).klip_sol=sol; (*ptr).klip_sag=sag;
         // 0 yalnız kırpmayı değiştirir. Kare bitince önbelleği kapat.
-        eğer odak!=0 { (*ptr).bos_kimlik=odak; (*ptr).bos_bas=0; }
+        eğer odak!=0 { (*ptr).cizilen=0; (*ptr).bos_kimlik=odak; (*ptr).bos_bas=0; }
     }
 }
 // Gövde rengi zaten çiziliyor. Seçim ve geçmiş yoksa
@@ -1660,13 +1722,12 @@ işlev masa_simge_satiri(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam
     eğer baglam==0 { ver 0; }
     güvensiz {
         değişken ptr: *MasaIcerik=baglam olarak *MasaIcerik;
-        değişken ic: MasaIcerik=*ptr;
-        için simge: ic.simgeler {
+        için simge: (*ptr).simgeler {
             değişken sat: tam32=y-simge.y;
-            eğer simge.tur==ic.simge_sec ve sat>= -4 ve sat<MASA_SIMGE_YUK+4 {
-                masa_dolgu(&ic,taban,simge.x-4,MASA_SIMGE_ADIM,CIZGI);
+            eğer simge.tur==(*ptr).simge_sec ve sat>= -4 ve sat<MASA_SIMGE_YUK+4 {
+                masa_dolgu(&(*ptr),taban,simge.x-4,MASA_SIMGE_ADIM,CIZGI);
                 eğer sat> -4 ve sat<MASA_SIMGE_YUK+3 {
-                    masa_dolgu(&ic,taban,simge.x-3,MASA_SIMGE_ADIM-2,SECIM);
+                    masa_dolgu(&(*ptr),taban,simge.x-3,MASA_SIMGE_ADIM-2,SECIM);
                 }
             }
             eğer sol<simge.x+MASA_SIMGE_GEN ve sag>simge.x ve sat>=0 ve sat<28 {
@@ -1690,8 +1751,8 @@ işlev masa_simge_satiri(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam
                 değişken x: tam32=simge.x;
                 için kod: simge.ad {
                     değişken on: tam32=TERM_ON;
-                    eğer simge.tur==ic.simge_sec { on=BEYAZ; }
-                    term_glif_ciz(&ic,taban,x,sat-32,kod,on,1);
+                    eğer simge.tur==(*ptr).simge_sec { on=BEYAZ; }
+                    term_glif_ciz(&(*ptr),taban,x,sat-32,kod,on,1);
                     x=x+8;
                 }
             }
@@ -2237,10 +2298,9 @@ işlev masa_bildirim_satiri(m: &PencereMasa,baglam: tam64,taban: tam64,y: tam32)
     eğer y<a.y veya y>=a.y+a.yuk { ver; }
     güvensiz {
         değişken p: *MasaIcerik=baglam olarak *MasaIcerik;
-        değişken ic: MasaIcerik=*p;
-        eğer dizi_boyut(ic.bildirim)==0 { ver; }
-        değişken x: tam32=masa_ust(a.x,ic.klip_sol);
-        değişken son: tam32=masa_alt(a.x+a.gen,ic.klip_sag);
+        eğer dizi_boyut((*p).bildirim)==0 { ver; }
+        değişken x: tam32=masa_ust(a.x,(*p).klip_sol);
+        değişken son: tam32=masa_alt(a.x+a.gen,(*p).klip_sag);
         değişken dy: tam32=y-a.y;
         iken x<son {
             değişken renk: tam32=CUBUK_ARKA;
@@ -2251,8 +2311,8 @@ işlev masa_bildirim_satiri(m: &PencereMasa,baglam: tam64,taban: tam64,y: tam32)
         }
         eğer dy>=8 ve dy<24 {
             değişken i: tam32=0;
-            iken i<dizi_boyut(ic.bildirim) ve i<(MASA_BILDIRIM_GEN-16)/8 {
-                term_glif_ciz(&ic,taban,a.x+8+i*8,dy-8,dizi_al(ic.bildirim,i),TERM_ON,1);
+            iken i<dizi_boyut((*p).bildirim) ve i<(MASA_BILDIRIM_GEN-16)/8 {
+                term_glif_ciz(&(*p),taban,a.x+8+i*8,dy-8,dizi_al((*p).bildirim,i),TERM_ON,1);
                 i=i+1;
             }
         }
@@ -2395,7 +2455,7 @@ işlev masa_saat(is: tam64,saat_farki: tam64,fark: tam64) -> tam64 {
     değişken dk: tam64=(sis_alan(is,3)*60+sis_alan(is,4)+fark+1440)%1440;
     ver (dk/60)*10000+(dk%60)*100+sis_alan(is,5);
 }
-işlev masa_saat_ciz(m: &PencereMasa, is: tam64, an: tam64) -> mantıksal {
+işlev masa_saat_metni(is: tam64, an: tam64) -> metin {
     değişken saat: metin="--:--:--";
     eğer an>=0 {
         değişken adres: tam64=is+64;
@@ -2407,6 +2467,10 @@ işlev masa_saat_ciz(m: &PencereMasa, is: tam64, an: tam64) -> mantıksal {
         sis_bayt_koy(adres+8,0);
         saat=sis_dize(adres);
     }
+    ver saat;
+}
+işlev masa_saat_ciz(m: &PencereMasa, is: tam64, an: tam64) -> mantıksal {
+    değişken saat: metin=masa_saat_metni(is,an);
     ver masa_hucre(((m.yuk+8)/16) olarak tam64,((m.gen-72)/8) olarak tam64,saat,pnc_tema_renk(TERM_ON,m.tema) olarak tam64,pnc_tema_renk(CUBUK_ARKA,m.tema) olarak tam64)==0;
 }
 // Dakika değişmediğinde saatin yalnız değişen saniye basamaklarını sun.
@@ -2617,8 +2681,15 @@ işlev masa_sanal_satiri(m: &PencereMasa,taban: tam64,y: tam32) {
         no=no+1;
     }
 }
-işlev masa_cubuk(m: &PencereMasa, adres: tam64, is: tam64, saat: tam64, durum: tam64,
+işlev masa_cubuk(m: &PencereMasa, h: &MasaHasar, adres: tam64, is: tam64, saat: tam64, durum: tam64,
     olcum: MasaOlcum, oturumlar: Dizi<MasaTerminal>, ses: tam32) -> mantıksal {
+    // Hasar sunumu tamamlandı. Aynı tamponu yalnız bu çağrıda ödünç al.
+    değişken serit: Yuzey=yuzey_bagla(0,0,0,0,0);
+    // Hücre satırı şeridin üstüne taşıyorsa eski sunum yolunu koru.
+    eğer m.denetimler ve ((m.yuk+8)/16)*16>=m.yuk {
+        serit=yuzey_bagla(h.taban,h.kapasite,m.gen,MASA_CUBUK_YUK,m.gen);
+    }
+    değişken toplu: mantıksal=yuzey_satir(serit,0)!=0;
     değişken taban: tam64=masa_satir_kodu(adres,m.gen);
     değişken y: tam32=m.yuk;
     değişken satir: tam64=((m.yuk+8)/16) olarak tam64;
@@ -2631,21 +2702,19 @@ işlev masa_cubuk(m: &PencereMasa, adres: tam64, is: tam64, saat: tam64, durum: 
     değişken kenar: tam32=PNC_KENAR;
     eğer m.tema==1 { kenar=BEYAZ; }
     iken y<m.yuk+MASA_CUBUK_YUK {
+        eğer toplu { taban=yuzey_satir_kodu(serit,y-m.yuk); }
         değişken zemin: tam32=arka;
         eğer y==m.yuk { zemin=kenar; }
-        değişken x: tam32=0;
-        iken x<m.gen { masa_piksel(taban,x,zemin); x=x+1; }
+        masa_satir_doldur(taban,0,m.gen,zemin);
         eğer y>=m.yuk+4 {
             eğer m.duvar {
-                x=8;
-                iken x<68 { masa_piksel(taban,x,SECIM); x=x+1; }
+                masa_satir_doldur(taban,8,68,SECIM);
             }
             için p: m.pencereler {
                 eğer p.acik ve p.masa_no==m.masa_no {
                     değişken bas: tam32=masa_dugme_x(m,p.kimlik,adim);
                     değişken renk: tam32=masa_vurgu(masa_dugme_renk(p,m.odak),m.tema);
-                    x=bas;
-                    iken x<bas+dugme { masa_piksel(taban,x,renk); x=x+1; }
+                    masa_satir_doldur(taban,bas,bas+dugme,renk);
                 }
             }
         }
@@ -2670,31 +2739,38 @@ işlev masa_cubuk(m: &PencereMasa, adres: tam64, is: tam64, saat: tam64, durum: 
         }
         eğer (durum&1099511627776)!=0 { masa_ses_satiri(taban,y-m.yuk,ses,ofset); }
         masa_pil_satiri(taban,y-m.yuk,durum,ofset);
-        eğer masa_piksel_satiri(y olarak tam64,adres,m.gen olarak tam64)!=0 { ver yanlış; }
+        eğer değil toplu ve masa_piksel_satiri(y olarak tam64,adres,m.gen olarak tam64)!=0 { ver yanlış; }
         y=y+1;
     }
-    eğer m.duvar ve masa_hucre(satir,1," KEMGU",BEYAZ olarak tam64,SECIM olarak tam64)!=0 { ver yanlış; }
+    eğer m.duvar ve masa_cubuk_etiket(serit,m,satir,1," KEMGU",BEYAZ olarak tam64,SECIM olarak tam64)!=0 { ver yanlış; }
     için p: m.pencereler {
         eğer p.acik ve p.masa_no==m.masa_no {
             değişken bas: tam64=(masa_dugme_x(m,p.kimlik,adim)/8) olarak tam64;
             değişken met: metin=masa_dugme_ad(p,is,dugme,oturumlar);
             değişken renk: tam64=masa_vurgu(masa_dugme_renk(p,m.odak),m.tema) olarak tam64;
-            eğer masa_hucre(satir,bas,met,on olarak tam64,renk)!=0 { ver yanlış; }
+            eğer masa_cubuk_etiket(serit,m,satir,bas,met,on olarak tam64,renk)!=0 { ver yanlış; }
         }
     }
     on=pnc_tema_renk(IPUCU,m.tema);
     eğer m.gen>=480 ve (olcum.kurulu veya m.denetimler) ve
         sekme_son<=m.gen-368 {
-        eğer masa_hucre(satir,((m.gen-368)/8) olarak tam64,masa_olcum_yazi("Disk",olcum.disk,is+88),on olarak tam64,arka olarak tam64)!=0 veya
-            masa_hucre(satir,((m.gen-272)/8) olarak tam64,masa_olcum_yazi("Bellek",olcum.bellek,is+88),on olarak tam64,arka olarak tam64)!=0 { ver yanlış; }
+        eğer masa_cubuk_etiket(serit,m,satir,((m.gen-368)/8) olarak tam64,masa_olcum_yazi("Disk",olcum.disk,is+88),on olarak tam64,arka olarak tam64)!=0 veya
+            masa_cubuk_etiket(serit,m,satir,((m.gen-272)/8) olarak tam64,masa_olcum_yazi("Bellek",olcum.bellek,is+88),on olarak tam64,arka olarak tam64)!=0 { ver yanlış; }
     }
     eğer m.duvar {
         değişken klavye: metin="TR-Q";
         eğer (durum&16)!=0 { klavye="US"; }
         değilse eğer (durum&32)!=0 { klavye="TR-F"; }
-        eğer masa_hucre(satir,((m.gen-168)/8) olarak tam64,klavye,on olarak tam64,arka olarak tam64)!=0 { ver yanlış; }
+        eğer masa_cubuk_etiket(serit,m,satir,((m.gen-168)/8) olarak tam64,klavye,on olarak tam64,arka olarak tam64)!=0 { ver yanlış; }
     }
-    ver masa_saat_ciz(m,is,saat);
+    eğer masa_cubuk_etiket(serit,m,satir,((m.gen-72)/8) olarak tam64,masa_saat_metni(is,saat),
+        pnc_tema_renk(TERM_ON,m.tema) olarak tam64,arka olarak tam64)!=0 { ver yanlış; }
+    eğer toplu {
+        term_sayi_koy(is,0,0); term_sayi_koy(is,1,m.yuk olarak tam64);
+        term_sayi_koy(is,2,m.gen olarak tam64); term_sayi_koy(is,3,MASA_CUBUK_YUK olarak tam64);
+        eğer masa_piksel_dikdortgeni(is,yuzey_satir(serit,0),m.gen olarak tam64)!=0 { ver yanlış; }
+    }
+    ver doğru;
 }
 
 işlev masa_cubuk_tikla(m: &değişken PencereMasa, x: tam32, y: tam32) -> mantıksal {
@@ -8754,7 +8830,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken olcum: MasaOlcum=masa_olcum(is,cpu.grafik);
     değişken saat: tam64=masa_saat(is,erisim.saat_farki,olcum.saat_dakika);
     değişken durum: tam64=masa_durum_oku();
-    eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+    eğer değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
     // Gövde ve görev çubuğu GOP belleğine aktarıldı.
     değişken olcum_alani: tam64=masa_olcum_alani(&m);
     eğer oturum { sis_masa_ayar_yaz(12,olcum_alani,0); }
@@ -8845,9 +8921,12 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             son_girdi=sis_tik();
             masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
             eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
-                değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
         }
         değişken ms: tam64=500;
+        değişken borular: tam64=is+16400;
+        değişken beklenen: tam64=0;
+        değişken fare_izleyen: mantıksal=yanlış;
         değişken yenile: mantıksal=yanlış;
         değişken cubuk_yenile: mantıksal=yanlış;
         eğer erisim.guncel_gecmis {
@@ -8963,7 +9042,12 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 eğer oturum { bildirimler=bildirimler|32; }
                 t.bellek_yetmedi=yanlış; dizi_yaz(oturumlar,i,t);
             }
-            eğer t.pid!=0 ve ms>30 { ms=30; }
+            eğer t.pid!=0 ve t.vt.fare_izle { fare_izleyen=doğru; }
+            eğer t.pid!=0 ve t.cikti>=0 ve beklenen<15 {
+                term_sayi_koy(borular,beklenen*3,t.cikti);
+                term_sayi_koy(borular,beklenen*3+1,1);
+                beklenen=beklenen+1;
+            }
             i=i+1;
         }
         eğer yenile {
@@ -8971,7 +9055,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
             } değilse eğer değil masa_ciz(&m,olay+64,baglam) { ver 3; }
         }
-        eğer cubuk_yenile ve değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+        eğer cubuk_yenile ve değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
         eğer sis_tik()>=sonraki {
             sonraki=sis_tik()+50;
             değişken guncel_bitti: mantıksal=yanlış;
@@ -9074,7 +9158,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 olcum.bellek!=yeni_olcum.bellek veya olcum.ag_ip!=yeni_olcum.ag_ip veya olcum.cpu_grafik!=yeni_olcum.cpu_grafik {
                 durum=yeni_durum; saat=yeni;
                 olcum=yeni_olcum;
-                eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                eğer değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
             } değilse eğer saat!=yeni {
                 eğer değil masa_saat_fark(&m,is,saat,yeni) { ver 3; }
                 saat=yeni;
@@ -9106,6 +9190,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         // Eski çekirdek klavye olayında teker alanını doldurmaz.
         term_sayi_koy(olay,6,0);
         eğer baglam==0 { r=sis_olay_bekle(olay,3,ms); }
+        değilse eğer beklenen>0 { r=term_olay_bekle(olay,borular,beklenen,ms); }
         değilse { r=sis_terminal_olay(olay,ms); }
         eğer r<0 { ver 3; }
         değişken girdi_basi: tam64=0;
@@ -9163,7 +9248,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             eğer masa_arac_fare(&değişken h,&değişken m,oturumlar,olay,once_sol) {
                 tur=sis_alan(olay,0); once_sol=sol;
                 eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
-                eğer m.odak!=eski_odak ve değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                eğer m.odak!=eski_odak ve değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
             }
         }
         değişken ham_kod: tam64=sis_alan(olay,1);
@@ -9233,7 +9318,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 eğer boyut {
                     masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
                     eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
-                        değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                        değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                 } değilse eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
             }
             eğer tur==2 {
@@ -9253,7 +9338,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     masa_hasar_izle(&değişken h,&m);
                     pnc_kimlik_kapat(&değişken m,kapat_belge);
                     masa_hasar_fark(&değişken h,&m);
-                    eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                    eğer değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                     kapat_belge= -1;
                 } değilse eğer harf==72 veya harf==104 veya ham_kod==1 {
                     masa_belge_onay(oturumlar,kapat_belge,yanlış,is);
@@ -9378,7 +9463,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         masa_hasar_ekle(&değişken h,&m,masa_gecis_duzen(&m,gecis.adet).alan);
                         gecis_adim=0;
                     }
-                    eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                    eğer değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                 }
             } değilse eğer ham_kod==62 ve ham_mod==4 ve değil kisayol.acik ve değil gecmis_bildirim.acik ve değil menu.acik {
                 menu_tusu=doğru;
@@ -9394,7 +9479,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         gecis_adim=0;
                     }
                     masa_hasar_fark(&değişken h,&m);
-                    eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                    eğer değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                 }
             } değilse eğer ham_kod==59 ve ham_mod==0 ve super!=0 ve değil kisayol.acik ve değil gecmis_bildirim.acik ve değil menu.acik {
                 menu_tusu=doğru; eylem=MENU_YARDIM;
@@ -9404,14 +9489,14 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 masa_hasar_izle(&değişken h,&m);
                 pnc_kimlik_kapat(&değişken m,m.odak);
                 masa_hasar_fark(&değişken h,&m);
-                eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                eğer değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
             } değilse eğer ham_kod==50 ve ham_mod==6 ve değil kisayol.acik ve değil gecmis_bildirim.acik ve değil menu.acik {
                 menu_tusu=doğru; eylem=MENU_MUZIK;
             } değilse eğer ham_kod==57 ve ham_mod==6 ve değil kisayol.duzen {
                 menu_tusu=doğru;
                 masa_ayar_klavye(&değişken erisim,is);
                 durum=masa_durum_oku();
-                eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                eğer değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                 için p: m.pencereler {
                     eğer p.acik {
                         değişken t: MasaTerminal=dizi_al(oturumlar,p.kimlik-1);
@@ -9429,7 +9514,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     menu.acik=yanlış; kisayol.acik=yanlış; gecmis_bildirim.acik=yanlış;
                     gecis_adim=0; super=0; sec_no=-1; belge_surukle=-1; dosya_surukle_bitir(&değişken dosya_surukle);
                     masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
-                    eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                    eğer değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                 } değilse { bildirimler=bildirimler|64; }
             } değilse eğer gecmis_bildirim.acik veya gecmis_tusu {
                 menu_tusu=doğru;
@@ -9548,7 +9633,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 değilse { erisim.ses=(erisim.ses&384)|masa_alt(100,masa_ust(0,(erisim.ses&127)+teker*10)); }
                 masa_ses_yaz(erisim,is);
                 durum=masa_durum_oku();
-                eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                eğer değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                 menu_fare=doğru;
             }
         }
@@ -9650,7 +9735,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             eğer yapildi {
                 eğer eski_masa==m.masa_no { masa_hasar_fark(&değişken h,&m); }
                 değilse { masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk)); }
-                eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                eğer değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
             }
         }
         eğer h.adet>0 ve değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
@@ -9670,7 +9755,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         eğer masa_genel_arama_ac(&değişken m,oturumlar,masa_cwd,is,erisim) {
                             masa_hasar_fark(&değişken h,&m);
                             eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) veya
-                                değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                                değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                         }
                     }
                 }
@@ -9682,7 +9767,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     eğer pnc_tumunu_kucult(&değişken m) {
                         masa_hasar_fark(&değişken h,&m);
                         eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
-                            değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                            değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                     }
                 }
             // Okuyucu ve tarayıcıda Alt+Sol/Sağ sayfa geçmişine aittir.
@@ -9733,7 +9818,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     masa_hasar_fark(&değişken h,&m);
                     eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
                 } değilse eğer değil masa_ciz(&m,olay+64,baglam) { ver 3; }
-                eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) veya
+                eğer değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) veya
                     (değil oturum ve değil masa_gecis_ciz(gecis,m.odak)) { ver 3; }
             }
         }
@@ -9794,7 +9879,13 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             }
             eğer pnc_fare_zaman(&değişken m,x,y,sol ve değil cubuk_basili ve kapat_belge<0,sis_tik()) { degisti=doğru; }
             eğer baglam!=0 {
-                eşleş term_fare_pencere(&m,oturumlar,x,y) { hiç=>{} değer(p)=>{
+                // Düğmesiz hareket pencere yöneticisinde işlendi. Ham
+                // koordinat isteyen çocuk yoksa oturumları tekrar kopyalama.
+                değişken hedef: seçimlik<Pencere> = hiç;
+                eğer fare_izleyen veya tuslar!=0 veya once_tuslar!=0 veya sis_alan(olay,6)!=0 {
+                    hedef=term_fare_pencere(&m,oturumlar,x,y);
+                }
+                eşleş hedef { hiç=>{} değer(p)=>{
                     değişken no: tam32=p.kimlik-1;
                     değişken t: MasaTerminal=dizi_al(oturumlar,no);
                     değişken adet: tam32=term_gorunur_satir(p,t.konsol.satirlar,&t);
@@ -10021,7 +10112,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         }
                     }
                 } değilse eğer değil masa_ciz(&m,olay+64,baglam) { ver 3; }
-                eğer (odak!=m.odak veya tiklandi) ve değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                eğer (odak!=m.odak veya tiklandi) ve değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
             }
         } değilse eğer tur==1 ve değil menu_tusu ve değil gecis_tusu ve değil dose_tusu ve sis_alan(olay,3)==1 ve baglam!=0 ve m.odak>=1 {
             değişken no: tam32=m.odak-1;
@@ -10058,7 +10149,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 pnc_kimlik_kucult(&değişken m,m.odak);
                 masa_hasar_fark(&değişken h,&m);
                 eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) veya
-                    değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                    değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
             } değilse eğer t.tur==MENU_HESAP ve kod==60 ve mod==0 {
                 t.bilimsel=değil t.bilimsel;
                 term_canli(&değişken t);
@@ -10077,7 +10168,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     eğer once.olcek!=erisim.olcek veya once.sistem.arayuz_olcegi!=erisim.sistem.arayuz_olcegi veya once.yumusak!=erisim.yumusak veya once_tema!=m.tema veya once.etkiler!=erisim.etkiler veya once.duvar_bolge!=erisim.duvar_bolge veya once.kip!=erisim.kip veya once.parlaklik!=erisim.parlaklik {
                         masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
                         eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
-                            değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                            değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                     } değilse eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
                     eğer dilim_degisti ve değil masa_saat_ciz(&m,is,saat) { ver 3; }
                 }
@@ -10090,7 +10181,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     eğer arama_ac(&t,&değişken m,oturumlar,is,erisim) {
                         masa_hasar_fark(&değişken h,&m);
                         eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
-                            değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                            değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                     }
                 }
             } değilse eğer t.tur==MENU_GALERI {
@@ -10144,7 +10235,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 eğer acildi {
                     masa_hasar_fark(&değişken h,&m);
                     eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
-                        değil masa_cubuk(&değişken m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                        değil masa_cubuk(&değişken m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                 } değilse eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
             } değilse eğer t.tur==MENU_DUZENLE veya t.tur==MENU_GORUNTULEYICI veya t.tur==MENU_SISTEM veya t.tur==MENU_YARDIM veya t.tur==MENU_GUNLUK veya t.tur==MENU_GUNCEL_GECMIS veya t.tur==MENU_ARSIV veya t.tur==MENU_LLVM {
                 // Belge, giriş istemi ve durum satırı aynı hücre ızgarasındadır.
@@ -10172,7 +10263,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 eğer masa_uygulama_ac(&değişken m,oturumlar,MENU_ARAMA,t.cwd,t.dosya.yol,is,erisim) {
                     masa_hasar_fark(&değişken h,&m);
                     eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
-                        değil masa_cubuk(&değişken m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                        değil masa_cubuk(&değişken m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                 }
             } değilse eğer t.tur==MENU_DOSYALAR {
                 değişken eski_kutu: tam32=t.kutu.tur;
@@ -10214,7 +10305,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     eğer masa_uygulama_ac(&değişken m,oturumlar,masa_belge_tur(yol),t.cwd,yol,is,erisim) {
                         masa_hasar_fark(&değişken h,&m);
                         eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
-                            değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                            değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                     }
                 }
             } değilse eğer t.pid!=0 ve değil t.arka_betik {
@@ -10299,7 +10390,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             masa_belge_onay(oturumlar,kapat_belge,doğru,is);
             masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
             eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) veya
-                değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
         }
         eğer kisayol.acik ve (tur==1 veya yenile) ve değil masa_kisayol_ciz(&m,&kisayol) { ver 3; }
         eğer gecmis_bildirim.acik ve (tur==1 veya yenile) ve değil masa_bildirim_gecmis_ciz(&m,&gecmis_bildirim) { ver 3; }
@@ -10515,7 +10606,7 @@ işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
     eğer argc>=3 ve argc<=31 ve metin_esit(sis_argv(argv,1),"--betik") { ver term_betik(argc,argv); }
     eğer argc<1 veya argc>4 { ver 2; }
     // Olay ve çizgi alanından sonra is, 4 KiB dizin veya 16 KiB akış alır.
-    değişken olay: tam64=kag_ayir(64+(MASA_EN_GEN olarak tam64)*4+16400);
+    değişken olay: tam64=kag_ayir(64+(MASA_EN_GEN olarak tam64)*4+16400+16*24);
     eğer olay==0 { ver 3; }
     eğer argc==1 { değişken bos: Dizi<MasaTerminal> = []; ver masa_yurut(olay,0,bos,2,yanlış,yanlış,yanlış); }
     eğer argc==2 ve kag_esit(sis_argv(argv,1),"izleyici") {

@@ -1,0 +1,14 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(4096);
+    eğer p==0 { ver 1; }
+    sis_metin("Hazır");
+    eğer sis_oku(0,p,1)!=1 { ver 2; }
+    sis_yaz(1,p,1);
+    eğer sis_oku(0,p,1)!=1 { ver 3; }
+    değişken i: tam32=0;
+    iken i<4096 { sis_bayt_koy(p+(i olarak tam64),13); i=i+1; }
+    i=0;
+    iken i<256 { eğer sis_yaz(1,p,4096)!=4096 { ver 4; } i=i+1; }
+    sis_metin("Bitti");
+    ver 0;
+}

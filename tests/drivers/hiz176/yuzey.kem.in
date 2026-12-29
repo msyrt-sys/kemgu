@@ -1,0 +1,40 @@
+// Kaynak değeri ilk konumundan hesapla. Kenarlardaki iki sütun bekçi.
+küresel değişken baglama: tam32=0;
+işlev dene(p: tam64) -> tam32 {
+    değişken t: Yuzey=yuzey_bagla(p,12,6,2,6);
+    değişken c: Yuzey=yuzey_bagla(p+4,10,4,2,6);
+    değişken tohum: tam32=176;
+    değişken tur: tam32=0;
+    iken tur<1000 {
+        değişken i: tam32=0;
+        iken i<12 { yuzey_yaz(t,i%6,i/6,10+i); i=i+1; }
+        tohum=(tohum*25173+13849)%65536;
+        değişken x: tam32=tohum%7-2;
+        değişken y: tam32=(tohum/7)%4-1;
+        değişken sx: tam32=(tohum/28)%7-2;
+        değişken sy: tam32=(tohum/196)%4-1;
+        değişken g: tam32=(tohum/784)%9-1;
+        değişken h: tam32=tohum/7056-1;
+        eğer tur<2 { x=0; y=0; sx=0; sy=0; g=4; h=2; }
+        güvensiz { baglama=0; }
+        eğer tur%2==0 { yuzey_doldur(c,x,y,g,h,99); }
+        değilse { yuzey_kopyala(c,x,y,c,sx,sy,g,h); }
+        güvensiz { eğer baglama>2+2*(tur%2) { ver 21; } }
+        i=0;
+        iken i<12 {
+            değişken a: tam32=i%6-1;
+            değişken b: tam32=i/6;
+            değişken bekle: tam32=10+i;
+            eğer a>=0 ve a<4 ve a>=x ve a<x+g ve b>=y ve b<y+h {
+                değişken u: tam32=sx+a-x;
+                değişken v: tam32=sy+b-y;
+                eğer tur%2==0 { bekle=99; }
+                değilse eğer u>=0 ve u<4 ve v>=0 ve v<2 { bekle=11+u+6*v; }
+            }
+            eğer yuzey_oku(t,i%6,b)!=bekle { ver 22; }
+            i=i+1;
+        }
+        tur=tur+1;
+    }
+    ver 0;
+}

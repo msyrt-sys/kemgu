@@ -1,0 +1,10 @@
+tests/drivers/hiz176/*	calistir_x86_surucu_seri
++tests/drivers/mk/177-hiz.mk	calistir_x86_surucu_seri
++test/kullanici/masaustu.kem*	calistir_x86_surucu_seri
+runtime/kem_virtio_net.kem	calistir_x86_surucu_seri calistir_kem_os_arm_ag calistir_arm_ag_yalitim
++runtime/kem_ag_arm.kem	calistir_x86_surucu_seri
++runtime/mimari/arm64/kem_vfs_hw.kem*	calistir_x86_surucu_seri
++drivers/ag/tcp.kem	calistir_x86_surucu_seri
++drivers/ekran/yuzey.kem	calistir_x86_surucu_seri
+docs/drivers/codex176*	calistir_x86_surucu_seri calistir_belge_baglari
+otomasyon/chatgpt/codex176*	calistir_x86_surucu_seri

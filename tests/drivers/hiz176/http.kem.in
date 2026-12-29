@@ -1,0 +1,53 @@
+// Gövde toplamı python3 -c "print(sum(b'abc'))"
+kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_ilk, http_alan, http_parca_boyu };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+küresel değişken tasinan: tam32=0;
+küresel değişken toplam: tam32=0;
+işlev vblk_y8(p: tam64,b: dtam8) {
+    güvensiz { toplam=toplam+((b olarak tam32)&255); }
+}
+işlev aktar(u: &değişken ArmAgAkis,s: metin) -> mantıksal {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        // Deneyde | bir CRLF çiftini temsil eder.
+        değişken v: tam32=metin_bayt(s,i) olarak tam32;
+        eğer v==124 {
+            eğer değil arm_ag_http_bayt(u,13) { ver yanlış; }
+            v=10;
+        }
+        eğer değil arm_ag_http_bayt(u,v) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+işlev main() -> tam32 {
+    değişken tur: tam32=0;
+    değişken z: tam32=176;
+    iken tur<64 {
+        değişken u: ArmAgAkis=arm_ag_akis(doğru,"",0,3);
+        eğer değil aktar(&değişken u,"HTTP/1.1 200 OK|") { ver 41; }
+        güvensiz { tasinan=0; toplam=0; }
+        eğer değil aktar(&değişken u,"X:") { ver 42; }
+        değişken i: tam32=2;
+        değişken n: tam32=1024;
+        eğer tur>0 { n=z%1023+2; }
+        iken i<n {
+            z=(z*25173+13849)%65536;
+            eğer değil arm_ag_http_bayt(&değişken u,65+z%26) { ver 43; }
+            i=i+1;
+        }
+        eğer n==1024 ve arm_ag_http_bayt(&değişken u,65) { ver 44; }
+        eğer değil aktar(&değişken u,"|") { ver 45; }
+        güvensiz { eğer tasinan!=n { ver 46; } }
+        eğer tur%2==0 {
+            eğer değil aktar(&değişken u,"Content-Length: 3||ab") veya u.bitti veya değil arm_ag_http_bayt(&değişken u,99) { ver 47; }
+        } değilse eğer değil aktar(&değişken u,"Transfer-Encoding: chunked||3|abc|0|X: son||") { ver 48; }
+        eğer değil u.bitti veya u.alinan!=3 veya arm_ag_http_bayt(&değişken u,65) { ver 49; }
+        güvensiz { eğer toplam!=294 { ver 50; } }
+        tur=tur+1;
+    }
+    değişken u: ArmAgAkis=arm_ag_akis(doğru,"",0,3);
+    eğer arm_ag_http_bayt(&değişken u,127) veya arm_ag_http_bayt(&değişken u,10) { ver 51; }
+    eğer aktar(&değişken u,"HTTP/1.1 200 OK|Content-Length: 4||") { ver 52; }
+    ver 0;
+}

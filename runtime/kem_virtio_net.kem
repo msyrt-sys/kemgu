@@ -158,15 +158,10 @@ sabit NO_TXBUF: tam64   = 16896;    // 2048 (TX çerçeve tamponu — [9])
     ver 0;
 }
 
-// RX kuyruğu boşsa en çok bir mikrosaniye sonra olay döngüsüne dön.
+// Kuyruk boşsa zaman aşımını yöneten çağırana hemen dön.
 çıplak işlev vnet_al(base: tam64) -> tam32 {
     değişken ru: tam64 = vnet_dma + NO_RXUSED;
-    değişken bas: tam64=dma_sayac();
-    değişken sinir: tam64=dma_frekans()/1000000;
-    iken vblk_o16(ru+2)==(vnet_rx_gorulen olarak dtam16) {
-        eğer dma_sayac()-bas>=sinir { ver 0; }
-        dma_soluklan();
-    }
+    eğer vblk_o16(ru+2)==(vnet_rx_gorulen olarak dtam16) { ver 0; }
     vblk_dsb();
     değişken slot: tam32 = vnet_rx_gorulen % 8;
     değişken id: tam32 = vblk_o32(ru + 4 + (slot olarak tam64) * 8);         // used.ring[slot].id

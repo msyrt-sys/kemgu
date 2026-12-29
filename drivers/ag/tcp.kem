@@ -88,7 +88,7 @@ genel işlev tcp_yaz(s: &değişken TcpBag,b: Dizi<dtam8>,ofs: tam32,n: tam32) -
     eğer s.kapat veya (s.durum!=TCP_BAGLI ve s.durum!=TCP_KAPAT_BEKLE) { ver -32; }
     değişken kap: tam32 = dizi_boyut(s.tx); değişken adet: tam32 = n;
     eğer adet>kap-s.tx_boy { adet=kap-s.tx_boy; } eğer n>0 ve adet==0 { ver -11; }
-    değişken i: tam32 = 0; iken i<adet { dizi_yaz(s.tx,(s.tx_ilk+s.tx_boy+i)%kap,dizi_al(b,ofs+i)); i=i+1; }
+    tcp_halkaya(s.tx,s.tx_ilk+s.tx_boy,b,ofs,adet);
     s.tx_boy=s.tx_boy+adet; ver adet;
 }
 genel çıplak işlev tcp_rx_tuket(s: &değişken TcpBag,n: tam32) {
@@ -108,8 +108,8 @@ genel işlev tcp_oku(s: &değişken TcpBag,b: Dizi<dtam8>,ofs: tam32,n: tam32) -
         eğer s.hata_kodu!=0 { ver s.hata_kodu; }
         eğer s.durum==TCP_KAPAT_BEKLE veya s.durum>=TCP_KAPANIYOR veya n==0 veya s.durum==TCP_KAPALI { ver 0; } ver -11;
     }
-    değişken kap: tam32 = dizi_boyut(s.rx); eğer n>s.rx_boy { n=s.rx_boy; }
-    değişken i: tam32 = 0; iken i<n { dizi_yaz(b,ofs+i,dizi_al(s.rx,(s.rx_ilk+i)%kap)); i=i+1; }
+    eğer n>s.rx_boy { n=s.rx_boy; }
+    tcp_tx_kopyala(b,ofs,s.rx,s.rx_ilk,n);
     tcp_rx_tuket(s,n); ver n;
 }
 genel işlev tcp_kapat_iste(s: &değişken TcpBag) { s.kapat=doğru; }
@@ -212,7 +212,7 @@ işlev tcp_ara_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32) {
     eğer değil s.sira_disi veya tcp_once(s.ara_son,son) { s.ara_son=son; } s.sira_disi=doğru;
 }
 genel işlev tcp_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,ms: tam64) {
-    eğer v.h<20 veya v.n<0 veya o<0 veya o>dizi_boyut(b)-v.h-v.n { ver; }
+    eğer v.h<20 veya v.n<0 veya o<0 veya v.h>dizi_boyut(b)-o veya v.n>dizi_boyut(b)-o-v.h { ver; }
     değişken syn: mantıksal = (v.bayrak&2)!=0; değişken ack: mantıksal = (v.bayrak&16)!=0;
     değişken fin: mantıksal = (v.bayrak&1)!=0; değişken rst: mantıksal = (v.bayrak&4)!=0;
     eğer s.durum==TCP_DINLE {
@@ -291,10 +291,18 @@ genel işlev tcp_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,
     değişken delik_vardi: mantıksal = s.sackli ve s.sira_disi;
     değişken kap: tam32 = dizi_boyut(s.rx);
     değişken al: tam32 = v.n; eğer al>kap-s.rx_boy { al=kap-s.rx_boy; }
-    değişken i: tam32 = 0; iken i<al {
-        değişken j: tam64 = tcp_sira(v.seq+(i olarak tam64));
-        eğer değil s.sira_disi veya tcp_once(j,s.ara_bas) veya değil tcp_once(j,s.ara_son) { dizi_yaz(s.rx,(s.rx_ilk+s.rx_boy+i)%kap,dizi_al(b,o+v.h+i)); }
-        i=i+1;
+    eğer değil s.sira_disi {
+        tcp_halkaya(s.rx,s.rx_ilk+s.rx_boy,b,o+v.h,al);
+    } değilse {
+        // Delik kapanırken daha önce alınan baytların ilk kopyasını koru.
+        değişken i: tam32 = 0;
+        iken i<al {
+            değişken j: tam64 = tcp_sira(v.seq+(i olarak tam64));
+            eğer tcp_once(j,s.ara_bas) veya değil tcp_once(j,s.ara_son) {
+                dizi_yaz(s.rx,(s.rx_ilk+s.rx_boy+i)%kap,dizi_al(b,o+v.h+i));
+            }
+            i=i+1;
+        }
     }
     s.rx_boy=s.rx_boy+al; s.beklenen=tcp_sira(s.beklenen+(al olarak tam64));
     eğer s.sira_disi ve değil tcp_once(s.beklenen,s.ara_bas) {
@@ -340,6 +348,15 @@ işlev tcp_sec_tam_yaz(b: Dizi<dtam8>,o: tam32,n: tam32,src: tam64,dst: tam64,sp
     ag_y16(b,o+16,ag_saglama(b,o,h+n,tcp_onek(src,dst,h+n)) olarak tam64); ver h+n;
 }
 // Halka sarıyorsa iki doğrulanmış bitişik aralık taşınır.
+çıplak işlev tcp_halkaya(halka: Dizi<dtam8>, bas: tam32, kaynak: Dizi<dtam8>, o: tam32, n: tam32) {
+    eğer n<=0 { ver; }
+    değişken kap: tam32 = dizi_boyut(halka);
+    değişken ilk: tam32 = bas%kap;
+    değişken adet: tam32 = n;
+    eğer adet>kap-ilk { adet=kap-ilk; }
+    ag_kopyala(halka,ilk,kaynak,o,adet);
+    eğer adet<n { ag_kopyala(halka,0,kaynak,o+adet,n-adet); }
+}
 çıplak işlev tcp_tx_kopyala(hedef: Dizi<dtam8>, o: tam32, halka: Dizi<dtam8>, bas: tam32, n: tam32) {
     eğer n<=0 { ver; }
     değişken kap: tam32 = dizi_boyut(halka);
