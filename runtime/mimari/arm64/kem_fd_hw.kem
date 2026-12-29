@@ -473,7 +473,30 @@ işlev afd_boru_bayt(t: tam64,s: tam64,p: tam64,n: tam64,yaz: mantıksal) -> tam
         eğer yaz { hedef=buf+bas; kaynak=p+i; }
         değişken j: tam64=0;
         eğer (hedef&7)==0 ve (kaynak&7)==0 {
+            iken j+32<=adet {
+                kg_yaz64(hedef+j,kg_oku64(kaynak+j));
+                kg_yaz64(hedef+j+8,kg_oku64(kaynak+j+8));
+                kg_yaz64(hedef+j+16,kg_oku64(kaynak+j+16));
+                kg_yaz64(hedef+j+24,kg_oku64(kaynak+j+24));
+                j=j+32;
+            }
             iken j+8<=adet { kg_yaz64(hedef+j,kg_oku64(kaynak+j)); j=j+8; }
+        } değilse {
+            // Tek baytlık turdan sonra halka ve kullanıcı hizası farklı
+            // kalabilir. İki tarafta da parça sınırını aşmadan sekiz bayt taşı.
+            iken j+8<=adet {
+                değişken h: tam64=hedef+j;
+                değişken k: tam64=kaynak+j;
+                kis_buf_yaz8(h,0,kis_buf_oku8(k,0));
+                kis_buf_yaz8(h,1,kis_buf_oku8(k,1));
+                kis_buf_yaz8(h,2,kis_buf_oku8(k,2));
+                kis_buf_yaz8(h,3,kis_buf_oku8(k,3));
+                kis_buf_yaz8(h,4,kis_buf_oku8(k,4));
+                kis_buf_yaz8(h,5,kis_buf_oku8(k,5));
+                kis_buf_yaz8(h,6,kis_buf_oku8(k,6));
+                kis_buf_yaz8(h,7,kis_buf_oku8(k,7));
+                j=j+8;
+            }
         }
         iken j<adet {
             kis_buf_yaz8(hedef,j olarak tam32,kis_buf_oku8(kaynak,j olarak tam32));

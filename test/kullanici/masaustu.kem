@@ -317,8 +317,10 @@ işlev term_kur(cwd: metin, adet: tam32, denetimler: mantıksal) -> sonuç<MasaI
             değişken k: tam32=dizi_al(f.kodlar,i);
             eğer k>=128 ve k<384 { dizi_yaz(ascii,k,dizi_al(f.indeksler,i)); }
         }
-        değişken glifler: tam64=kag_ayir((f.glif_sayisi olarak tam64)*16);
+        değişken glifler: tam64=kag_ayir(MASA_GLIF_EK+(f.glif_sayisi olarak tam64)*16);
         eğer glifler==0 { ver hata("Bellek az. Bir pencere kapatın."); }
+        term_sayi_koy(glifler,0,0);
+        glifler=glifler+MASA_GLIF_EK;
         i=0;
         iken i<f.glif_sayisi {
             değişken satir: tam32=0;
@@ -835,7 +837,7 @@ işlev term_govde(ic: &MasaIcerik,tr: &MasaTerminal,taban: tam64,p: Pencere,y: t
         değişken sol: tam32=masa_ust(ilk_x,ic.klip_sol);
         değişken bit: tam32=masa_alt(ic.klip_sag,ilk_x+tr.web.plan_gen);
         eğer sy<tr.web.yuk ve sol<bit {
-            yuzey_kopyala(yuzey_satir_ac(taban),sol,0,web_tuval(&tr.web),sol-ilk_x,sy,bit-sol,1);
+            masa_kopyala(yuzey_satir_ac(taban),sol,0,web_tuval(&tr.web),sol-ilk_x,sy,bit-sol,1);
         }
         ver 0;
     }
@@ -1450,9 +1452,69 @@ işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 
     yuzey_yaz(yuzey_satir_ac(taban),x,0,renk);
     ver renk;
 }
+// Kırpma gerekirse veya aynı satırda sağa taşınıyorsa genel yol yönü seçer.
+// Tam satır çiftlerinde yalnız hizalı RAM adreslerini sözcük olarak taşı.
+çıplak işlev masa_kopyala(d: Yuzey,x: tam32,y: tam32,k: Yuzey,sx: tam32,sy: tam32,g: tam32,h: tam32) {
+    değişken yaz: tam64=yuzey_alan_adresi(d,x,y,g,h);
+    değişken oku: tam64=yuzey_alan_adresi(k,sx,sy,g,h);
+    değişken a: tam64=0;
+    değişken b: tam64=0;
+    eğer h>1 {
+        a=yuzey_satir(d,1)-yuzey_satir(d,0);
+        b=yuzey_satir(k,1)-yuzey_satir(k,0);
+    }
+    eğer yaz==0 veya oku==0 veya ((yaz|oku|a|b)&7)!=0 veya (g&1)!=0 veya
+        (y==sy ve yaz>oku ve yaz-oku<(g olarak tam64)*4) {
+        yuzey_kopyala(d,x,y,k,sx,sy,g,h);
+        ver;
+    }
+    eğer y>sy {
+        yaz=yaz+((h-1) olarak tam64)*a;
+        oku=oku+((h-1) olarak tam64)*b;
+        a=0-a; b=0-b;
+    }
+    değişken n: tam64=(g olarak tam64)/2;
+    iken h>0 {
+        değişken i: tam64=0;
+        iken i+4<=n {
+            term_sayi_koy(yaz,i,sis_alan(oku,i));
+            term_sayi_koy(yaz,i+1,sis_alan(oku,i+1));
+            term_sayi_koy(yaz,i+2,sis_alan(oku,i+2));
+            term_sayi_koy(yaz,i+3,sis_alan(oku,i+3));
+            i=i+4;
+        }
+        iken i<n { term_sayi_koy(yaz,i,sis_alan(oku,i)); i=i+1; }
+        yaz=yaz+a; oku=oku+b; h=h-1;
+    }
+}
+// Çift pikseli dört kez yaz. Artan tek pikseli genel yol taşısın.
+çıplak işlev masa_doldur(c: Yuzey,x: tam32,y: tam32,g: tam32,h: tam32,renk: tam32) {
+    değişken p: tam64=yuzey_alan_adresi(c,x,y,g,h);
+    değişken adim: tam64=0;
+    eğer h>1 { adim=yuzey_satir(c,1)-yuzey_satir(c,0); }
+    eğer p==0 veya ((p|adim)&7)!=0 veya g<8 {
+        yuzey_doldur(c,x,y,g,h,renk);
+        ver;
+    }
+    değişken v: tam64=(renk olarak tam64)&4294967295;
+    v=v|(v<<32);
+    değişken n: tam64=(g olarak tam64)/2;
+    değişken j: tam32=0;
+    iken j<h {
+        değişken i: tam64=0;
+        iken i+4<=n {
+            term_sayi_koy(p,i,v); term_sayi_koy(p,i+1,v);
+            term_sayi_koy(p,i+2,v); term_sayi_koy(p,i+3,v);
+            i=i+4;
+        }
+        iken i<n { term_sayi_koy(p,i,v); i=i+1; }
+        eğer (g&1)!=0 { yuzey_yaz(c,x+g-1,y+j,renk); }
+        p=p+adim; j=j+1;
+    }
+}
 çıplak işlev masa_satir_doldur(taban: tam64, sol: tam32, sag: tam32, renk: tam32) -> tam32 {
     eğer sol<0 { sol=0; }
-    eğer sag>sol { yuzey_doldur(yuzey_satir_ac(taban),sol,0,sag-sol,1,renk); }
+    eğer sag>sol { masa_doldur(yuzey_satir_ac(taban),sol,0,sag-sol,1,renk); }
     ver 0;
 }
 çıplak işlev masa_olcek_sinir(x: tam32) -> tam32 {
@@ -1486,7 +1548,7 @@ işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: 
             iken j<n {
                 değişken satir: tam32=masa_mantiksal((fy+j) olarak tam64)-y;
                 eğer j>0 ve satir==onceki_satir {
-                    yuzey_kopyala(hedef,0,j,hedef,0,j-1,boy,1);
+                    masa_kopyala(hedef,0,j,hedef,0,j-1,boy,1);
                 } değilse {
                     değişken i: tam32=0;
                     değişken sx: tam32=0;
@@ -1551,10 +1613,40 @@ işlev masa_hucre(y: tam64,x: tam64,s: metin,on: tam64,arka: tam64) -> tam64 {
         ver masa_olcek_sun((x*8) olarak tam32,(y*16) olarak tam32,hucre,16,masa_yazi_renk,gen olarak tam64);
     }
 }
+// Dört pikselin 16 olası biçimini tek renk çifti için aç.
+// Tablo glif belleğinin başında, gliflerle aynı ömürdedir.
+// Python: 2*8 + 16*4*4 = 272 bayt (geçerlilik, renkler, pikseller).
+sabit MASA_GLIF_EK: tam64=272;
+çıplak işlev masa_glif_tablosu(glifler: tam64,on: tam64,arka: tam64) -> tam64 {
+    değişken p: tam64=glifler-MASA_GLIF_EK;
+    değişken anahtar: tam64=(on<<32)|(arka&4294967295);
+    eğer sis_alan(p,0)==1 ve sis_alan(p,1)==anahtar { ver p+16; }
+    değişken i: tam64=0;
+    iken i<16 {
+        değişken j: tam64=0;
+        iken j<2 {
+            değişken a: tam64=arka;
+            değişken b: tam64=arka;
+            eğer (i&(8>>(2*j)))!=0 { a=on; }
+            eğer (i&(4>>(2*j)))!=0 { b=on; }
+            term_sayi_koy(p,2+2*i+j,(a&4294967295)|(b<<32));
+            j=j+1;
+        }
+        i=i+1;
+    }
+    term_sayi_koy(p,1,anahtar);
+    term_sayi_koy(p,0,1);
+    ver p+16;
+}
 // Çubuk etiketinde kırpılmamış 8×16 glif sabit. Tema ve kırpma
 // alanlarını değiştirmeden glif adresini on altı satır için bir kez çöz.
 işlev masa_yazi_ciz(yazi: Yuzey,gen: tam32,s: metin,on: tam64,arka: tam64) -> tam32 {
     değişken ic: MasaIcerik=masa_fontu();
+    değişken ilk: tam64=yuzey_alan_adresi(yazi,0,0,gen,16);
+    değişken adim: tam64=yuzey_satir(yazi,1)-yuzey_satir(yazi,0);
+    değişken hizli: mantıksal=ilk!=0 ve ((ilk|adim)&7)==0;
+    değişken tablo: tam64=0;
+    eğer hizli { tablo=masa_glif_tablosu(ic.glifler,on,arka); }
     değişken n: tam32=metin_uzunluk(s);
     değişken bayt: tam32=0;
     değişken hucre: tam32=0;
@@ -1578,6 +1670,21 @@ işlev masa_yazi_ciz(yazi: Yuzey,gen: tam32,s: metin,on: tam64,arka: tam64) -> t
             eğer i>=0 { glif=ic.glifler+((i*16) olarak tam64); }
         }
         değişken j: tam32=0;
+        eğer hizli {
+            değişken p: tam64=ilk+(hucre olarak tam64)*4;
+            iken j<16 {
+                değişken b: tam64=0;
+                eğer glif!=0 { b=sis_bayt_al(glif+(j olarak tam64)) olarak tam64; }
+                değişken sol: tam64=(b>>4)*2;
+                değişken sag: tam64=(b&15)*2;
+                term_sayi_koy(p,0,sis_alan(tablo,sol));
+                term_sayi_koy(p,1,sis_alan(tablo,sol+1));
+                term_sayi_koy(p,2,sis_alan(tablo,sag));
+                term_sayi_koy(p,3,sis_alan(tablo,sag+1));
+                p=p+adim;
+                j=j+1;
+            }
+        }
         iken j<16 {
             değişken b: tam32=0;
             eğer glif!=0 { b=sis_bayt_al(glif+(j olarak tam64)); }
@@ -2377,8 +2484,9 @@ küresel değişken masa_iz_gecersiz: mantıksal=yanlış;
             eğer sis_alan(r,0)!=c veya sis_alan(r,1)!=c veya sis_alan(r,2)!=c veya sis_alan(r,3)!=c { i=9; } değilse { i=i+1; }
         }
         eğer i==8 {
+            eğer once==renk+1 { ver yanlış; }
             term_sayi_koy(iz,no,renk+1);
-            ver once!=renk+1;
+            ver doğru;
         }
     }
     // Renkli karelerde en eski yuvayı değiştir. Tek satırlık
@@ -2391,16 +2499,19 @@ küresel değişken masa_iz_gecersiz: mantıksal=yanlış;
         term_sayi_koy(iz,no,0-yuva);
     }
     değişken q: tam64=iz-8-264*yuva;
-    term_sayi_koy(q,0,no);
+    eğer fark { term_sayi_koy(q,0,no); }
     q=q+8;
     i=0;
     iken i<8 {
-        değişken j: tam64=0;
-        iken j<4 {
-            değişken v: tam64=sis_alan(p,j);
-            eğer değil fark ve v!=sis_alan(q,j) { fark=doğru; }
-            term_sayi_koy(q,j,v);
-            j=j+1;
+        değişken a: tam64=sis_alan(p,0);
+        değişken b: tam64=sis_alan(p,1);
+        değişken c0: tam64=sis_alan(p,2);
+        değişken d: tam64=sis_alan(p,3);
+        // Etiket geçerliyken eşit satırın izini tekrar yazma.
+        eğer fark veya a!=sis_alan(q,0) veya b!=sis_alan(q,1) veya c0!=sis_alan(q,2) veya d!=sis_alan(q,3) {
+            fark=doğru;
+            term_sayi_koy(q,0,a); term_sayi_koy(q,1,b);
+            term_sayi_koy(q,2,c0); term_sayi_koy(q,3,d);
         }
         q=q+32; p=p+adim; i=i+1;
     }
@@ -2416,6 +2527,7 @@ işlev masa_serit_sun(istek: tam64,arka: Yuzey,en: tam32,x: tam32,y: tam32,gen: 
 işlev masa_fark_sun(istek: tam64,iz: tam64,arka: Yuzey,en: tam32,x: tam32,sag: tam32,ilk: tam32,son: tam32,tam: mantıksal) -> mantıksal {
     eğer iz==0 { ver masa_serit_sun(istek,arka,en,x,ilk,sag-x,son-ilk,ilk); }
     değişken y: tam32=ilk;
+    değişken degisti: mantıksal=yanlış;
     iken y<son {
         değişken alt: tam32=masa_alt(son,(y/8+1)*8);
         değişken sol: tam32= -1;
@@ -2429,7 +2541,7 @@ işlev masa_fark_sun(istek: tam64,iz: tam64,arka: Yuzey,en: tam32,x: tam32,sag: 
             eğer bit-i==8 ve alt-y==8 {
                 fark=masa_iz_kare(iz,no,sat+(i olarak tam64)*4,(en olarak tam64)*4);
             } değilse { term_sayi_koy(iz,no,0); }
-            eğer fark ve sol<0 { sol=i; }
+            eğer fark ve sol<0 { sol=i; degisti=doğru; }
             eğer değil fark ve sol>=0 {
                 eğer değil tam ve değil masa_serit_sun(istek,arka,en,sol,y,i-sol,alt-y,ilk) { ver yanlış; }
                 sol= -1;
@@ -2439,7 +2551,8 @@ işlev masa_fark_sun(istek: tam64,iz: tam64,arka: Yuzey,en: tam32,x: tam32,sag: 
         eğer değil tam ve sol>=0 ve değil masa_serit_sun(istek,arka,en,sol,y,sag-sol,alt-y,ilk) { ver yanlış; }
         y=alt;
     }
-    ver değil tam veya masa_serit_sun(istek,arka,en,x,ilk,sag-x,son-ilk,ilk);
+    // Tam şeritte de her kare eşitse sunum çağrısı gerekmiyor.
+    ver değil tam veya değil degisti veya masa_serit_sun(istek,arka,en,x,ilk,sag-x,son-ilk,ilk);
 }
 çıplak işlev masa_iz_al(h: &MasaHasar,en: tam32,boy: tam32) -> tam64 {
     eğer h.iz==0 { ver 0; }
@@ -5968,7 +6081,7 @@ işlev galeri_kucuk(g: &MasaGaleri,yer: tam32,r: seçimlik<Tarama>) {
     eğer yer<0 veya yer>=4 { ver; }
     değişken tuval: Yuzey=galeri_tuval(g);
     değişken ilk: tam32=yer*GALERI_KUCUK_YUK;
-    yuzey_doldur(tuval,0,ilk,GALERI_KUCUK_GEN,GALERI_KUCUK_YUK,GALERI_TUVAL);
+    masa_doldur(tuval,0,ilk,GALERI_KUCUK_GEN,GALERI_KUCUK_YUK,GALERI_TUVAL);
     eşleş r {
         hiç=>{}
         değer(v)=>{
@@ -10671,7 +10784,7 @@ işlev masa_ilk_hucre(p: tam64,g: &MasaIlkGorunum,satir: tam32,s: metin,on: tam3
             değişken gen: tam32=adet*16;
             değişken y: tam32=0;
             değişken c: Yuzey=yuzey_bagla(g.satir,(MASA_ILK_GEN*32) olarak tam64,gen,32,gen);
-            yuzey_doldur(c,0,0,gen,32,arka);
+            masa_doldur(c,0,0,gen,32,arka);
             değişken i: tam32=0;
             iken i<adet {
                 değişken glif: tam32=term_glif(f,dizi_al(kodlar,i));

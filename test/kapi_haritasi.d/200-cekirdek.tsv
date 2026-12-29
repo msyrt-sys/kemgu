@@ -1,0 +1,6 @@
+tests/cekirdek200/*	calistir_arm_surucu_ssh
++test/kullanici/masaustu.*	calistir_arm_surucu_ssh
++drivers/ekran/yuzey.*	calistir_arm_surucu_ssh
+docs/drivers/codex200*	calistir_belge_baglari
+otomasyon/chatgpt/codex200*	calistir_belge_baglari
++tests/drivers/mk/200-cekirdek.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
