@@ -8,7 +8,7 @@ import unittest
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "tools/kabul"))
 import durum
-from durum import c_son
+from durum import c_son, dil_kaniti as dil
 
 
 def ornek_c(t=c_son.TABAN):
@@ -52,6 +52,54 @@ class Oran(unittest.TestCase):
         self.assertEqual(c_son.karar("H0.1", (c_gunluk(v)+"\n")*2)[0], "ölçülmüyor")
         t = dict(c_son.TABAN, sinif="github-hosted")
         self.assertEqual(c_son.oranlar(ornek_c(t), t)["H0.3"][2], 125)
+
+
+class Dil(unittest.TestCase):
+    def test_dokuz_bag(self):
+        tanim = dil.oku(dil.TANIM)
+        g = dil.satirlar("test/garanti/beklenen.tsv")
+        i = dil.satirlar("test/inceleme/beklenen.tsv")
+        bag, _, _ = dil.envanter(tanim, g, i)
+        self.assertEqual(len(bag), 9)
+        for ad, satir in bag.items():
+            with self.subTest(ad=ad):
+                # Beklenen tanıyı, kabul sonucunu veya panik çıkışını tek tek boz.
+                kopya = deepcopy(i)
+                kayit, = [x for x in kopya if x[0] == satir["inceleme"]]
+                kayit[2] = "0"
+                self.assertNotEqual(kopya, i)
+                with self.assertRaisesRegex(ValueError, ad):
+                    dil.envanter(tanim, g, kopya)
+        with self.assertRaisesRegex(ValueError, "DRF"):
+            dil.envanter(tanim, [s for s in g if s[1] != "D ref"], i)
+        with self.assertRaisesRegex(ValueError, "cümlesi"):
+            dil.envanter(tanim.replace("bir kez tüketilir.", "iki kez tüketilir."), g, i)
+        # Tek olumlu örneği kaldır, cümlelerin karması aynı kalsın.
+        ornek = next(m for m in dil.dilkural129.ORNEK.finditer(tanim) if m[1] is not None)
+        with self.assertRaisesRegex(ValueError, "örnek"):
+            dil.envanter(tanim[:ornek.start()] + tanim[ornek.end():], g, i)
+
+    def test_g_durumu(self):
+        s = ["- [ ] G1 (SESSİZ YANLIŞ)", "- [ ] G2 (YANLIŞ RET)",
+             "- [~] G3 (VERİ YARIŞI)", "- [ ] G4 (yanlış kabul)",
+             "- [x] (✓ D-1, kalan G3) G1 (SESSİZ YANLIŞ)", "- 2026 G5 SESSİZ YANLIŞ"]
+        self.assertEqual([x.split()[0] for x in dil.sessiz(dil.aciklar(s))], ["G3", "G4"])
+        self.assertEqual(len(dil.sessiz(dil.aciklar(s[:4]))), 3)
+
+    def test_taslak(self):
+        tanim = ("## Açık dil kararları\n| D8e | 1.0 dışında |\n## 1.x uyumluluk sözü\n"
+                 "1.x derleyicisinde de derlenir. Tanımlı sonuçlar ve yan etkiler korunur.")
+        surum = "1.x'te de derlenecek"
+        self.assertFalse(dil.uyum(tanim, surum, {}))
+        self.assertTrue(dil.uyum(tanim, surum+" taslak", {}))
+        self.assertTrue(dil.uyum(tanim.replace("1.0 dışında", "belirsiz"), surum, {}))
+        self.assertIn("G62", dil.uyum(tanim, surum, {"G62": ""}))
+
+    def test_hiz(self):
+        kaynak = dil.oku(KOK/"CLAUDE.md")
+        self.assertTrue(dil.hiz(kaynak))
+        for once in ("D-780", "varsayılan açık", "arka plan GC'si", "--tahliye-yok"):
+            self.assertFalse(dil.hiz(kaynak.replace(once, "XXX")))
 
 
 if __name__ == "__main__":

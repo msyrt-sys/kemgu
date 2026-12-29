@@ -16,3 +16,8 @@ ile önce hedefler okunur. Yasak hedefi çağıracak test_secili yürütülmez.
   sabit False), dolayısıyla takım kanıtı olarak kullanılmadı.
   Üç birim testi geçti. Dört eşiği birer birim aşma, yabancı tür,
   eksik ve çift kayıt yakalandı. Seçim bu bölümden itibaren test_tumu.
+- [x] 3 · 07.50–07.53. 7/7 test, dokuz inceleme hükmü ayrı ayrı
+  bozuldu. DRF tanığı, cümle, olumlu örnek, kapanış ve Hız bozumu
+  yakalandı. İlk çıktı çiti bozumu önce cümle karmasında yakalandı,
+  ardından olumlu blok tek başına çıkarılıp örnek denetimi doğrulandı.
+  Açık görevler Sırada dışında da bulunuyor. Seçim test_tumu.

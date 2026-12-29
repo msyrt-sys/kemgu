@@ -21,6 +21,7 @@ from make_tarifleri import tarifleri_oku
 
 sys.path.insert(0, str(KOK / "test/olcum"))
 import c_son
+import dil_kaniti
 
 DIZIN = KOK / "tools/kabul"
 BELGE = KOK / "belgeler/KEMGU_1.0_Hedefi.md"
@@ -45,7 +46,7 @@ def olcutler(yol):
     for m in tablo(yol, "id iddia esik kapi tur yuzey karar"):
         ad, tur = m["id"], m["tur"]
         if (not re.fullmatch(r"H[0-8]\.[1-9]\d*", ad) or ad in liste
-                or tur not in {"otomatik", "fiziksel", "kullanıcı kararı"}
+                or tur not in {"belge", "otomatik", "fiziksel", "kullanıcı kararı"}
                 or (tur == "kullanıcı kararı" and m["kapi"] != "-")
                 or (tur == "otomatik" and not re.fullmatch(r"-|calistir_\w+", m["kapi"]))):
             raise ValueError(f"Ölçüt tanımı geçersiz {ad}")
@@ -120,7 +121,7 @@ class Yuzey:
         return ""
 
 
-def degerlendir(m, tarifler, kayit, izler, yuzey):
+def degerlendir(m, tarifler, kayit, izler, yuzey, dil=None):
     ad, tur, kapi = m["id"], m["tur"], m["kapi"]
     fizik = tur == "fiziksel"
     k = izler.get(ad) if fizik else kayit.get(kapi)
@@ -130,6 +131,21 @@ def degerlendir(m, tarifler, kayit, izler, yuzey):
                     tarih=k.tarih if k else "", commit=k.commit if k else "",
                     kaynak=k.kaynak if k else "", olcum=k.gunluk.strip() if k else "")
 
+    if ad == "H4.4":
+        uygun = dil_kaniti.hiz((KOK / "CLAUDE.md").read_text(encoding="utf-8"))
+        satir = sonuc("karşılandı" if uygun else "açık", "Hız maddesi D-780 ile " + ("uyumlu" if uygun else "uyuşmuyor"))
+        return dict(satir, kaynak="CLAUDE.md · Hız")
+    if ad in ("H2.3", "H3.2", "H3.3"):
+        dil = dil or dil_kaniti.kaynak()
+        neden = dil_kaniti.birlesik(ad, dil, kayit)
+        for alt in dil_kaniti.KAPILAR:
+            if not tarifler.get(alt):
+                neden = f"{alt} takımda yok"
+                break
+            if not neden and (yol := yuzey.bayat(dict(m, kapi=alt), kayit[alt].commit)):
+                return sonuc("bayat", yol)
+        satir = sonuc("açık" if neden else "karşılandı", neden or "bağlı kapılar ve kaynaklar geçerli")
+        return dict(satir, dil=dil, kapilar=dil_kaniti.KAPILAR)
     if tur == "kullanıcı kararı":
         return sonuc(tur, "sahibinin kararı bekleniyor")
     if kapi == "-":
@@ -170,9 +186,11 @@ def rapor(dosya=None, kayitli=False):
     if dosya is None:
         yerel = KOK / "build/zaman.tsv"
         dosya = yerel if not kayitli and yerel.is_file() else DIZIN / "takim.txt"
-    kayit = otomatik(dosya, {m["kapi"] for m in liste.values() if m["tur"] == "otomatik"})
+    hedefler = {m["kapi"] for m in liste.values() if m["tur"] == "otomatik"}
+    kayit = otomatik(dosya, hedefler.union(dil_kaniti.KAPILAR))
+    dil = dil_kaniti.kaynak()
     yuzey = Yuzey(KOK)
-    return [degerlendir(m, tarifler, kayit, izler, yuzey) for m in liste.values()]
+    return [degerlendir(m, tarifler, kayit, izler, yuzey, dil) for m in liste.values()]
 
 
 def markdown(sonuclar):

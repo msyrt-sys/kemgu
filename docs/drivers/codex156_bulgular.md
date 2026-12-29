@@ -56,3 +56,27 @@ Olağan derleme_olcum yalnız güncel KEMGU ikilisini aynı donmuş girdide
 veya yerel geçmişte girdi yoksa oran verilmez. Güncel kabuk için var
 olan tohum, ölçek ve mutlak tavan sınamaları sürer. Yük ve frekans
 değişikliği işlemci süresine de etki edebilir.
+
+## H2–H4 · Kaynak ile hüküm arasındaki bağ
+
+366 cümlenin kimliği ve karması dilkural129 envanterinden, olumlu ve
+olumsuz örneklerin varlığı dil tanımı okuyucusundan gelir.
+[Dokuz bağ](../../tools/kabul/dil_kaniti.py) inceleme programını
+ve hükmünü, sekizinde ayrıca garanti ihlalinin adını ve tanısını
+gösterir. Sınır ihlalinin kanıtı dizi indisinde çalışma zamanı
+paniğidir. Sabotajlar gözlenen hükmün bozulmasını taklit eder.
+Derleyici kaynağında mutasyon yapılmadı. Bunlar birer tanık, tüm
+programlar için ispat değildir.
+
+- Söz hâlâ taslak. Karakter, tanı ve panik tablosu öneri içeriyor.
+  G62 ve G375 dil kararı bekliyor.
+- Yalnız yapılandırılmış görev kayıtları okunur. Günlükte de açık
+  kayıt var. G367'nin ikinci satırı D-1288 ile kapalı. G358'in
+  kalan özellik sınırları, G386'nın kaynaksız modülde veri yarışı,
+  G396'nın ayrı dosyaları birleştirmesi ve G399'un aralık dışı
+  sayıyı kabulü açık. C129-002, G396'nın cümle tanığıdır.
+  591 inceleme programının 26 açık satırı kabul bekliyor.
+  Bunların hepsini sessiz yanlış saymak yanlış retleri de katardı.
+- H4.4 yalnız Hız paragrafını okur. Konakta varsayılan tahliye ve
+  yalın hedefte açıkça istenmesi de aranır. Bu, hizmet belleğinin
+  24 saatlik eğilimine ilişkin bir sonuç vermez.
