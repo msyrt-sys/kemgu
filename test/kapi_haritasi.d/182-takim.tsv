@@ -1,0 +1,3 @@
+tools/kapi/takim182.py	calistir_takim182
+tests/takim182/*	calistir_takim182
++tests/drivers/mk/182-takim.mk	calistir_takim182 calistir_kapi_butcesi
