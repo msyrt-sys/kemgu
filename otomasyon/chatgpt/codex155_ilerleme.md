@@ -10,3 +10,7 @@ veya QEMU içerirse paralel koşum kuralına göre yalnız izinli kapılar koşa
   anahtar_kelime_kapisi 46. Dört rc 0, atlama yok. Sonuçlar takım dosyasında.
   `python3 -B tools/kapi/kapi_secici.py --taban 766ed454` üç eşlenmemiş
   dosyadan test_tumu seçti, bu yüzden test_secili yürütülmedi.
+- [x] B · Tek komut, JSON ve Markdown üretimi denendi. Depo ölçümünde
+  yalnız H1.3, H1.5 ve H2.1 karşılandı. H2.2 yeşil kapıya karşın açık.
+  Seçici taban 766ed454 ile yeniden test_tumu seçti, çalıştırılmadı.
+  İzlenen tablo kapının kaydı tamamlanınca son ayrı üretim commit'inde.
