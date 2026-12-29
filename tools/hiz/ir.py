@@ -90,7 +90,7 @@ BOZMA = {
     'bölge': ('taban', [('  %15 = mul i64 %14, 48271', '''  %fazla = call ptr @kdl_bolge_olustur()
   call void @kdl_bolge_serbest(ptr %fazla)
   %15 = mul i64 %14, 48271''', 1)]),
-    'çift': ('karma', [(SINIR, '''br i1 %u, label %tekrar, label %dis, !prof !905
+    'çift': ('kap', [(SINIR, '''br i1 %u, label %tekrar, label %dis, !prof !905
 tekrar:
   %ikinci_boy = load volatile i32, ptr %np
   %ikinci = icmp ult i32 %i, %ikinci_boy
@@ -116,7 +116,9 @@ def kirmizi(w, kip):
     tavan = tavanlar()[ad]
     if sinama(w, ad, n, tavan)[0]:
         raise ValueError(f'{ad} temiz ikili zaten kırmızı')
-    if not sinama(w, ad, n, tavan, kipler)[0]:
+    # Normal kapı tam olarak aynı ikili adlarını ve oran yolunu kullansın.
+    (w / f'{ad}-{kip}').replace(w / f'{ad}-k')
+    if not sinama(w, ad, n, tavan)[0]:
         raise ValueError(f'{ad} {kip} değişikliği yakalanmadı')
     print(ad, kip, 'beklenen kırmızı', flush=True)
 
