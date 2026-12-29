@@ -8,3 +8,4 @@ Seçici tam takıma düşerse yalnız izinli kapılar çalıştırılır.
 3. 07.52 — USB kaynağı, klavye ve fare gözlemleri isteğe bağlı ve süreli. Üç test geçti. Cevapsız fareyi geçti sayan değişiklik kırmızı. Seçili rc 2, aynı tablo.
 4. 07.53 — Başlangıç ve bitiş örnekleri ile ara sayaçlar denetlendi. Dört test geçti. Yalnız son örneği okuyan sabotaj kırmızı. Seçili rc 2, aynı tablo.
 5. 07.54 — 21 GOP adımı masa120.karar ile denetleniyor. 5 dk prova ve yapay 480 dk seri dizisi dahil altı test geçti. Eğilim kuralı kaldırılınca her turda bir sayfa kaybı testi kırmızı. Seçili rc 2, aynı tablo.
+6. 07.55 — Günlükten özet ve altı sütunlu öneri bayt eşitliği doğrulandı. Yedi test geçti. Sabotaj kopyasına önce başlık dosyası taşınmamıştı, düzeltilince prova korumasını kaldırma 5 != 1 ile kırmızı. Seçili rc 2, aynı tablo.

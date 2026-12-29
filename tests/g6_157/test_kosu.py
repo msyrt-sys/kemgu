@@ -7,7 +7,7 @@ import unittest
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK/'tools/g6'))
 from kanit157 import masa120, GECTI, KALDI, YOK, sonuc
-from tek_kosu import Gunluk, insan
+from tek_kosu import Gunluk, insan, rapor
 
 KAYIT = Path(__file__).with_name('uefi.txt')
 V = KAYIT.read_text(encoding='utf-8').splitlines()
@@ -83,6 +83,25 @@ class Kosu(unittest.TestCase):
         iyi = oturum(0)
         self.assertEqual(iyi[0], GECTI, iyi)
         self.assertEqual(oturum(1)[0], KALDI)
+
+    def test_tekrar(self):
+        for fiziksel in (False, True):
+            with TemporaryDirectory(dir='build') as td:
+                ham = Path(td)/'ham.jsonl'
+                g = Gunluk(ham, dict(AYAR, fiziksel=fiziksel))
+                g.topla(str(KAYIT))
+                self.assertEqual(rapor(g, yazdir=False), 2)
+                once = {p.name: p.read_bytes() for p in Path(td).iterdir()}
+                self.assertEqual(len(once), 3)
+                rapor(Gunluk(ham), yazdir=False)
+                self.assertEqual(once, {p.name: p.read_bytes() for p in Path(td).iterdir()})
+                satirlar = once['kayit_onerisi.tsv'].decode().splitlines()
+                baslik = (KOK/'tools/kabul/fiziksel.tsv').read_text(encoding='utf-8').splitlines()[0]
+                self.assertEqual(satirlar[0], baslik)
+                self.assertEqual(len(satirlar), 5 if fiziksel else 1)
+                for s in satirlar[1:]:
+                    self.assertEqual(len(s.split('\t')), 6)
+                    self.assertEqual(s.split('\t')[2:4], [AYAR['beklenen'], GECTI])
 
     def test_devam(self):
         with TemporaryDirectory(dir='build') as td:

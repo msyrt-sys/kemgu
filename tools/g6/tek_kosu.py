@@ -9,10 +9,11 @@ import re
 import select
 import socket
 import sys
+from tempfile import NamedTemporaryFile
 from time import monotonic
 
 from dayanim_ag import baglan
-from kanit157 import GECTI, KALDI, YOK, acilis, ayikla, sonuc
+from kanit157 import GECTI, KALDI, YOK, IMAJ, PXE, acilis, ayikla, sonuc, tek
 
 KOK = Path('build/g6_kosu')
 
@@ -52,6 +53,11 @@ class Gunluk:
         else:
             with yol.open(encoding='utf-8', newline='') as f:
                 self.ayar = json.loads(next(f, ''))
+                a = self.ayar
+                if (not isinstance(a, dict) or type(a['fiziksel']) is not bool
+                        or a['dakika'] not in (5, 480) or not re.fullmatch('[0-9a-f]{40}', a['beklenen'])
+                        or date.fromisoformat(a['tarih']).isoformat() != a['tarih']):
+                    raise ValueError('bozuk başlık')
                 for satir in f:
                     if not satir.endswith('\n'):
                         raise ValueError('yarım olay kaydı')
@@ -60,8 +66,11 @@ class Gunluk:
 
     def ekle(self, ad, veri, yaz=True):
         if ad == 'seri':
+            if (not yaz and veri not in ('M120 HATA', 'M120 BOZUK', 'BOZUK ISARET', 'ACILIS HATASI')
+                    and (not isinstance(veri, str) or ayikla(veri.encode()) != veri)):
+                raise ValueError('tanınmayan seri satırı')
             self.v.append(veri)
-        elif ad in self.olay or veri not in (YOK, KALDI, GECTI):
+        elif ad not in ('usb', 'klavye', 'fare', 'tcp') or ad in self.olay or veri not in (YOK, KALDI, GECTI):
             raise ValueError('çift veya bozuk olay')
         else:
             self.olay[ad] = veri
@@ -109,7 +118,6 @@ def gozlem(metin, sure):
 
 
 def insan(g, sure, sor=gozlem):
-    from kanit157 import PXE
     if not g.ayar['fiziksel'] or acilis(g.v, g.ayar['beklenen'])[0] != GECTI:
         return
     isler = {}
@@ -124,11 +132,42 @@ def insan(g, sure, sor=gozlem):
         print(ad, g.olay[ad])
 
 
-def rapor(g):
+def atomik(yol, satirlar):
+    with NamedTemporaryFile(dir=yol.parent, delete=False) as f:
+        ara = Path(f.name)
+        f.write(('\n'.join(satirlar)+'\n').encode())
+    try:
+        ara.replace(yol)
+    finally:
+        ara.unlink(missing_ok=True)
+
+
+def rapor(g, *, yazdir=True):
     r = sonuc(g.v, g.ayar, g.olay)
+    imaj = tek(g.v, IMAJ)
+    commit = imaj[1] if imaj else 'imaj bilinmiyor'
+    fiziksel = g.ayar['fiziksel']
+    ortam = 'Fiziksel gözlem' if fiziksel else 'Prova'
+    tarih = g.ayar['tarih']
+    ozet = [f'# G6 · {ortam} · {tarih}', '', f'Konuk `{commit}`',
+            f" · beklenen `{g.ayar['beklenen']}` · hedef {g.ayar['dakika']} dk", '',
+            '| Madde | Sonuç | Ölçüm |', '|---|---|---|']
+    tsv = ['id\ttarih\tcommit\tsonuc\tkaynak\tolcum']
+    kaynak = f'build/g6_kosu/{commit}/ham.jsonl'
     for ad, (durum, bilgi) in r.items():
-        print(ad, durum, bilgi)
-    return 1 if any(d == KALDI for d, _ in r.values()) else 2 if any(d == YOK for d, _ in r.values()) else 0
+        if yazdir:
+            print(ad, durum, bilgi)
+        ozet.append(f'| {ad} | {durum} | {bilgi} |')
+        if fiziksel and commit == g.ayar['beklenen'] and durum != YOK:
+            tsv.append('\t'.join((ad, tarih, commit, durum, kaynak, bilgi)))
+    ozet.extend(['', '## İnsan gözlemleri', ''])
+    for ad in ('usb', 'klavye', 'fare'):
+        ozet.append(f'- {ad} · {g.olay.get(ad, YOK)}')
+    ozet.extend(['', '[Ham ölçümler](ham.jsonl) · [Kayıt önerisi](kayit_onerisi.tsv)'])
+    atomik(g.yol.parent/'ozet.md', ozet)
+    atomik(g.yol.parent/'kayit_onerisi.tsv', tsv)
+    durumlar = {d for d, _ in r.values()}
+    return 1 if KALDI in durumlar else 2 if YOK in durumlar else 0
 
 
 def main(argv=None):
@@ -145,6 +184,8 @@ def main(argv=None):
     p.add_argument('--surdur', action='store_true')
     a = p.parse_args(argv)
     if a.yeniden:
+        if not a.yeniden.resolve().is_relative_to(KOK.resolve()) or a.yeniden.name != 'ham.jsonl':
+            p.error('yeniden oynatma için build/g6_kosu altındaki ham.jsonl gerekli')
         return rapor(Gunluk(a.yeniden))
     if not re.fullmatch('[0-9a-f]{40}', a.beklenen or '') or not 1 <= a.port <= 65535:
         p.error('tam --beklenen commit ve geçerli port gerekli')
@@ -159,7 +200,7 @@ def main(argv=None):
     if any(g.ayar[k] != v for k, v in ayar.items()):
         p.error('önceki koşumun parametreleri farklı')
     try:
-        if not (a.surdur and any(s.startswith('G157 SONRA ') for s in g.v)):
+        if not (a.surdur and a.seri.startswith('unix:') and any(s.startswith('G157 SONRA ') for s in g.v)):
             g.topla(a.seri)
         g.ag(a.adres, a.port)
         if a.insan:
