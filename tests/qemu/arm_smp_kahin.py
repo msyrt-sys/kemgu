@@ -10,7 +10,7 @@ import sys
 from time import monotonic
 
 from arm_dtb import dugumler
-from bekle import bekle, qmp_baglan
+from bekle import bekle, qmp_baglan, vcpu_saati
 from calisma_dizini import calisma_dizini
 from dalga12_kahin import Qmp
 from smp_kahin import bellek, sayac, semboller
@@ -130,13 +130,16 @@ def tik_oranlari(q, p, w, sim, n, hiz):
         damga = list(struct.iter_unpack('<8Q', bellek(q, w, alan, n*64)))
         return tik, damga, monotonic()
 
+    # QMP yoklamasının bütçesi de çalışan vCPU süresinde. PPI hızının
+    # tek ölçüsü yine CNTV, konak hızı yalnız tanı satırına girer.
+    saat = vcpu_saati(q)
     once = kuyruklar(q, hiz, n)
     ilk, a, bas = bekle('ilk PPI damgası', ornek, lambda v: all(r[1] for r in v[1]),
-                        aralik=.01, sure=5, surec=p)
+                        aralik=.01, sure=5, surec=p, saat=saat)
     son, b, bit = bekle('her CPU üzerinde 50 PPI', ornek,
         lambda v: all(y-x >= 50 and t[0]-s[0] >= 50 and s[1] > 0
                       for x,y,s,t in zip(ilk,v[0],a,v[1],strict=True)),
-        aralik=.02, sure=5, surec=p, ilerleme=lambda v: min(v[0]))
+        aralik=.02, sure=5, surec=p, saat=saat, ilerleme=lambda v: min(v[0]))
     sonra = kuyruklar(q, hiz, n)
     oranlar = []
     for i,(x,y) in enumerate(zip(a,b,strict=True)):
@@ -189,7 +192,7 @@ def dene(elf, imaj, kullanici, n, hiz, gic, *, sanal_saat=False):
             ilk = kuyruklar(q, hiz, n)
             kayit = bekle('ARM SMP açılış sonucu', seri.read_bytes,
                           lambda b: b'KEMGU KEM-OS OK' in b.splitlines() or b'ARM SMP BASLATMA HATA' in b or b'ARM SMP TIK HATA' in b,
-                          sure=20, surec=p, ilerleme=len)
+                          sure=20, surec=p, ilerleme=len, bildirim=seri, saat=vcpu_saati(q))
             assert b'KEMGU KEM-OS OK' in kayit.splitlines(), kayit[-500:]
             kuyruk = [y-x for x,y in zip(ilk,kuyruklar(q,hiz,n),strict=True)]
             host, oranlar, son_kuyruk = tik_oranlari(q, p, w, sim, n, hiz)

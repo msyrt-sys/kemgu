@@ -11,6 +11,7 @@ import socket
 import struct
 from tempfile import TemporaryDirectory
 
+from bekle import bekle, vcpu_saati
 from arm_kabuk_parite import ISTEM
 from arm_ramfb_kahin import kabuk_ac
 
@@ -22,9 +23,14 @@ FIN, SYN = 1, 2
 def kesitler(yol):
     """(istemci portu, konuktan mı, bayraklar, sıra, onay, veri boyu)"""
     b = yol.read_bytes()
+    if len(b) < 24:
+        return None
     ofs, sonuc = 24, []
     while ofs+16 <= len(b):
         n = struct.unpack_from('<I', b, ofs+8)[0]
+        # QEMU kaydı yazarken başlık gövdeden önce görünebilir.
+        if ofs+16+n > len(b):
+            return None
         f = b[ofs+16:ofs+16+n]
         ofs += 16+n
         if f[12:14] != b'\x08\0' or f[23] != 6:
@@ -34,7 +40,7 @@ def kesitler(yol):
         if PORT in (kaynak, hedef):
             veri = struct.unpack_from('>H', f, 16)[0]-(h-14)-(boy >> 4)*4
             sonuc.append((hedef if kaynak == PORT else kaynak, kaynak == PORT, bayrak, sira, onay, veri))
-    return sonuc
+    return sonuc if ofs == len(b) else None
 
 
 def iste(s):
@@ -54,10 +60,17 @@ def yanit(s, kapanana_dek=True):
     assert bas.startswith(b'HTTP/1.1 200 ') and govde == VERI, (bas, len(govde))
 
 
-def denetle(tel, n):
+def denetle(tel, n, surec=None, saat=None):
     bag = defaultdict(list)
     son_syn = {}
-    for port, *kesit in kesitler(tel):
+    if surec is None:
+        kayit = kesitler(tel)
+        assert kayit is not None, 'son PCAP kaydı eksik'
+    else:
+        # Tam kayıtların sayısını veya içeriğini yeniden deneme.
+        kayit = bekle('PCAP yazımı', lambda: kesitler(tel), lambda v: v is not None,
+                      surec=surec, saat=saat, bildirim=tel)
+    for port, *kesit in kayit:
         konuk, bayrak, sira = kesit[:3]
         # Konak kapanan bağlantının portunu yeniden verebilir: yeni sıra numaralı SYN yeni bağlantıdır.
         if not konuk and bayrak & SYN:
@@ -88,6 +101,7 @@ def kos(w, img):
             n += 1
             return closing(socket.create_connection(adres, timeout=60))
 
+        saat = vcpu_saati(q)
         s.yaz(b'sunucu http /ev/VERI\n')
         s.bekle(b'HTTP dinliyor 8080\n')
         # İstemci ya konuğun FIN'ini bekler ya da gövde tamamlanınca kendi FIN'ini yollar.
@@ -97,7 +111,7 @@ def kos(w, img):
                 with baglan() as c:
                     iste(c)
                     yanit(c, kapanana_dek)
-            denetle(tel, n)
+            denetle(tel, n, s.surec, saat)
         # Altı istek birden. İstemciler yanıttan sonra da açık kalır, yuva FIN'lerini beklemeden sıradakine geçer.
         for _ in range(5):
             with ExitStack() as acik:
@@ -107,15 +121,18 @@ def kos(w, img):
                     iste(hepsi[-1])
                 for c in hepsi:
                     yanit(c)
-            denetle(tel, n)
+            denetle(tel, n, s.surec, saat)
         # İstek yollamadan duran bağlantı sıradakileri kilitleyemez.
         with baglan(), baglan() as c:
             iste(c)
             yanit(c)
-        denetle(tel, n)
+        denetle(tel, n, s.surec, saat)
         s.yaz(b'\x03')
         s.bekle(ISTEM)
         q.call('quit')
+        assert s.surec.wait(timeout=15) == 0
+    # Son FIN'den sonra gelen kesitler de aynı yineleme denetiminden geçer.
+    denetle(tel, n)
 
 
 if __name__ == '__main__':
