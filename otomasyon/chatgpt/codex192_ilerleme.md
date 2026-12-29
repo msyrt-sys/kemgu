@@ -25,3 +25,11 @@ Kapı kaydı 995 kapıyla geçti. Paylaşılan entegre/paket117 başı ec2330091
 ## 3b. Arama ve sayfalama
 
 23.58 · bul için ilk tam satırda tek desen ve önek tablosu, ASCII taraması, Unicode son ek çözümü, tek 5.121 baytlık tampon ve sınırsız dosya aramasında en çok 4 KiB okuma. daha son bayt elemesi ve grep bayt dizisiyle desen kurma. Üçer açılışta 8 KiB arama 8.787.424→2.419.216, istek 58→22. Tam 4.096, 4.097, yarım satır, bozuk UTF-8, Türkçe katlama, boş desen, NUL ve regex yolları geçti. İlk taslakta aranan sözcüğü dosya açmadan çözmek ve ayrı okuma alanı kullanmak öbeği büyüttü. Tek tampona ve ilk satırda hazırlamaya geçince artış kalmadı.
+
+## 3c. Düzenleyici, tarayıcı ve görüntüleyici
+
+23.58 · duzenle dosya yüklerken en çok 4.096 satır başlangıcı için mevcut indeksi kuruyor. Görünür pencere, satır numarası ve renk aralıkları aynı çizim alanını kullanıyor. CSS ve UTF-8 dönüşümleri bayt dizisine geçti. goster glifleri tek dönüşümde tutuyor. Üç temiz ARM açılışında tuş 456.448→120.304, CSS 2.704.544→560.880, glif 8.018.784→1.182.128 komut. İndeksin satır silme, geri alma ve ekleme sınaması doğru ancak %3 daha pahalı. Yazı tipi değişimi geçti.
+
+## 4. Bellek
+
+İlk boş kümeyi sabitlemek için ELF dizinini 640 veri sektörüne tamamladım. Tabanı build/ altında 20d7ae3a3 kaynaklarıyla, aynı derleyici, ARM nesneleri ve Makefile komutlarıyla yeniden kurdum. Aynı 24 yolu eski ve yeni çekirdekte üçer kez ölçtüm. Kaydetme 119 ve kopya 49 istekle eşitlendi. Öbek tepesinde artış yok. Arama 65.584, grep 65.584, CSS 131.168 bayt azaldı. Öbek kapsamı ve bütün sayılar bulgu belgesinde.
