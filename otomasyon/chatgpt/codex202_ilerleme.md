@@ -59,3 +59,19 @@ doğrulandı. 100000 dosya + 1 MiB, dosya119 (62 × 2), hiz175 yeşil.
 Noktasız yolda kopyayı kaldırınca 7,45×, satır listesinde 1,85×,
 tek satırda 1,13×. Seçim yine test_tumu. Dosya akışı ile satır
 metni arasında işaretli bayta dönüşüm için ek kopya kalıyor.
+
+## 6. Eşlik ve ölçücü denetimi
+
+02.17 · tests/lig202/eslik.py dört grupta ayrı ayrı 100000 tur ve
+1 MiB geçti. 65535–65537 baytlar, bozuk UTF-8, boş metin, kısa ve
+eksik dosya, NUL, işaretli uçlar ve dört ayrı panik dahil. Salt
+çıktı eşliği karşılaştırılıyor. Seçim test_tumu. calistir_lig202
+23 sn, 30 komut tavanı, 4 × 1024 tur ve 20 çıktı bozması geçti.
+
+Üç bozma ilk denemede sessizdi. Çift uçlu aramada eşleşme skaler
+kuyruktaydı, 33 bayt geriye taşındı. Transpozda 45 mod 11 = 1
+olduğu için yanlış şerit aynı değeri taşıyordu, her konuma ayrı
+değer kondu. Öbekte yerinde sonuç yerel dizi başlığının adresiydi,
+çağrı bitince geçersizdi. Başlık süre dışında kendi bölgesine
+kopyalandı. Üçü de artık yalnız beklenen işte fark kodu 3 veriyor.
+C tarafında da dar aralık sayımı ve noktasız yol denetimi etkin.

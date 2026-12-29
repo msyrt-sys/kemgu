@@ -95,6 +95,8 @@ static double olc(Satir a, Is f, int boy,int tur,R *r,KdlBolge *b) {
     char *s=kdl_bolge_ayir(b,boy+8),*t=kdl_bolge_ayir(b,boy+8);
     for(int i=0;i<n;i++) {
         v[i]=1+(i*37%11); w[i]=1+(i*29%7);
+        // 45 sütunda döngüsel girdi komşu satır ve sütunu eşit gösterir.
+        if(!strcmp(a.ad,"matris.kare_transpoze"))v[i]=i;
         if(!strcmp(tip,"artan")) v[i]=w[i]=i;
         if(!strcmp(tip,"azalan")) v[i]=n-i;
         if(!strcmp(tip,"bir")) v[i]=1;
@@ -114,6 +116,7 @@ static double olc(Satir a, Is f, int boy,int tur,R *r,KdlBolge *b) {
     if(!strcmp(tip,"rakam"))memset(s,'8',boy);
     if(!strcmp(tip,"bosluk"))memset(s,' ',boy);
     if(!strcmp(tip,"ara"))memcpy(s+boy-3,"Z31",3);
+    if(!strcmp(tip,"cift202"))memcpy(s+boy-33,"Z31",3);
     if(!strcmp(tip,"json"))s[0]=s[boy-1]='"';
     if(!strcmp(tip,"ayrac"))for(int i=31;i<boy;i+=64)s[i]=',';
     s[boy]=0;memcpy(t,s,boy+1);
@@ -132,7 +135,9 @@ static double olc(Satir a, Is f, int boy,int tur,R *r,KdlBolge *b) {
 #ifdef DOSYA
     if(!strcmp(tip,"dizin"))dosyalar(boy,1);
     int cikti=!strcmp(tip,"yaz")||!strcmp(tip,"satir");
-    if(cikti||!strcmp(tip,"oku")){
+    int satir202=!strcmp(tip,"satir202");
+    if(satir202)for(int i=31;i<boy;i+=64){s[i-1]=13;s[i]=10;}
+    if(cikti||!strcmp(tip,"oku")||satir202){
         yaz("kaynak",s,boy,0,0);
         t="hedef";
         dx=(D){(int*)s,boy,boy,1,b};
@@ -171,6 +176,13 @@ static double olc(Satir a, Is f, int boy,int tur,R *r,KdlBolge *b) {
 #ifdef AG
     bitir(z);
 #endif
+    // Yerinde değişen dizinin başlığı yerel dx veya dy olabilir.
+    // Çağrıdan sonra üç kolu kıyaslayana kadar kendi bölgesinde yaşat.
+    if(!strchr("ibos",*a.bicim) && (z==(R)x||z==(R)y)){
+        D *kalici=kdl_bolge_ayir(b,sizeof(D));
+        *kalici=*(D*)z;
+        z=(R)kalici;
+    }
     *r=z;
     return (double)(bit-bas)/tur;
 }

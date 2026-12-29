@@ -57,6 +57,38 @@ karsilik('sirali.birlestir_sirali',"""
         ?x->v[i++]:y->v[j++];DON(d);""")
 
 
+karsilik('dosya.uzanti', "if(!strchr(s,'.'))DON(\"\");" + lig.IS['dosya.uzanti'][1])
+karsilik('istatistik.ist_en_sik', """
+    if(!n)DON(YOK);
+    int alt=x->v[0],ust=alt;
+    for(int i=1;i<n;i++){
+        if(x->v[i]<alt)alt=x->v[i];
+        if(x->v[i]>ust)ust=x->v[i];
+    }
+    long fark=(long)ust-alt;
+    if(fark<n&&fark<65536){
+        int *v=kdl_bolge_ayir(b,(fark+1)*sizeof(int)),en=0;
+        memset(v,0,(fark+1)*sizeof(int));
+        for(int i=0;i<n;i++){int k=++v[x->v[i]-alt];if(k>en)en=k;}
+        for(int i=0;i<n;i++)if(v[x->v[i]-alt]==en)DON(x->v[i]);
+        abort();
+    }""" + lig.IS['istatistik.ist_en_sik'][1])
+
+# Çok baytlı aday, sabit sınıf ve çok satırlı dosya yollarını da ölç.
+for ad, temel, eski, yeni, c, girdi in [
+    ('metin.cift', 'metin.indeks', '"Z"', '"Z31"',
+     'S p=strstr(s,"Z31");DON(p?p-s:YOK);','cift202'),
+    ('regex.sinif','regex.ara','Z[0-9]{2}','[0-9]{2}',
+     'DON(rx202(b,s,"[0-9]{2}",ARA));','ara'),
+    ('dosya.cok_satir','dosya.oku_satirlar','"kaynak"','"kaynak"',
+     'DON(oku202(b,0));','satir202')]:
+    k, _, tur, _ = lig.IS[temel]
+    if k.count(eski)!=1:
+        raise ValueError(ad)
+    lig.IS[ad] = k.replace(eski,yeni), c, tur, girdi
+    ISLER.append(ad)
+
+
 def kur(d, grup, isler, **ayar):
     return lig.kur(d, grup, isler, baslik_ek='#include "../lig202/karsilik.h"\n', **ayar)
 
