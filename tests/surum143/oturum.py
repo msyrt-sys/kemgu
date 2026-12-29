@@ -35,7 +35,8 @@ def belge():
     if [ad for ad, _ in bloklar] != ["shell", "shell", "shell", "text", "shell"] or metin.count("```") != 10:
         raise ValueError("Kurulum komut blokları değişti")
     ac, dene, baslat, konuklar, kaldir = [
-        kod.replace("$(uname -m)", platform.machine()).replace("$HOME", str(EV)).splitlines()
+        re.sub(r"\$\((uname -m)\)", lambda m: kos(*shlex.split(m[1])).decode().strip(), kod)
+        .replace("$HOME", str(EV)).splitlines()
         for _, kod in bloklar]
     if list(map(len, [ac, dene, baslat, konuklar, kaldir])) != [4, 7, 2, 2, 1]:
         raise ValueError("Belgede eksik veya fazla adım")
@@ -154,6 +155,33 @@ Path.replace = kesinti
         raise ValueError(f"Kurulum artığı: {list(HEDEF.rglob('*'))}")
     kos("./prog", cikti="42\n")
     print("Güncelleme, kaldırma, kalan 0 dosya OK", flush=True)
+
+    # Kullanıcının mevcut klasöründe aynı adla dosya veya bağ varsa dokunma.
+    HEDEF.mkdir()
+    KEMGU.write_bytes(b"benim")
+    kos(*kur, hata="kullanıcı dosyası")
+    if KEMGU.read_bytes() != b"benim":
+        raise ValueError("Kullanıcı dosyası ezildi")
+    KEMGU.unlink()
+    KEMGU.symlink_to("../yabanci")
+    kos(*kur, hata="Yabancı kurulum")
+    if os.readlink(KEMGU) != "../yabanci":
+        raise ValueError("Var olan bağ değiştirildi")
+    KEMGU.unlink()
+    kos(*kur)
+    kos(*kur)
+    surum = KEMGU.resolve().parent / "SURUM"
+    once = surum.read_bytes()
+    surum.write_bytes(b"yerel")
+    kos(*kaldir, hata="Sağlama hatası: SURUM")
+    if surum.read_bytes() != b"yerel":
+        raise ValueError("Değiştirilmiş dosya kayboldu")
+    surum.write_bytes(once)
+    notum.write_bytes(b"koru")
+    kos(*kaldir)
+    if list(HEDEF.iterdir()) != [notum] or notum.read_bytes() != b"koru":
+        raise ValueError("Kaldırma sırasında kullanıcı dosyası değişti")
+    print("Çakışma, bağ, yinelenen kurulum ve kullanıcı dosyası OK", flush=True)
 
 
 if __name__ == "__main__":

@@ -50,8 +50,9 @@ def denetle(dizin, diger):
         ad = kok + ".tar.gz"
         if (dizin / ad).read_bytes() != (diger / ad).read_bytes():
             raise ValueError(f"Farklı arşivler: {ad}")
-        beklenen = sorted(f"{kok}/{s.split(chr(9))[2]}" for s in LISTE.read_text(
-            encoding="utf-8").splitlines() if s.startswith(tur + "\t"))
+        satirlar = LISTE.read_text(encoding="utf-8").splitlines()
+        beklenen = sorted(f"{kok}/{ad}" for tip, _, ad, _ in
+                          (s.split("\t") for s in satirlar) if tip == tur)
         with tarfile.open(dizin / ad) as tar:
             if tar.getnames() != beklenen or any(
                     not t.isfile() or t.uid or t.gid or t.uname or t.gname or t.mtime for t in tar):
@@ -65,7 +66,7 @@ def oturum(dizin):
     shutil.copyfile(KOK / "belgeler/Kurulum_Paket.md", dizin / "Kurulum.md")
     arac = dizin / "arac"
     arac.mkdir()
-    for ad in ("python3", "tar", "gzip", "sha256sum", "cp", "clang", "ld.lld",
+    for ad in ("python3", "tar", "gzip", "sha256sum", "cp", "uname", "clang", "ld.lld",
                "qemu-system-x86_64", "qemu-system-aarch64"):
         (arac / ad).symlink_to(shutil.which(ad, path=os.defpath))
     ev = dizin / "İlk ev"
