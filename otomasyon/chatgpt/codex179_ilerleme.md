@@ -1,6 +1,6 @@
 # Dalga 179 ilerleme notu
 
-Taban c33f5e2a8, yerel codex/dalga179 dalı. Paralel koşum eki gereği yalnız dar kapılar, tek işli make ve yerel QEMU. Tam takım entegrasyonda.
+Taban c33f5e2a8, yerel codex/dalga179 dalı. 29 Aralık 2026, 19.27 TSİ başlangıç. Paralel koşum eki gereği yalnız dar kapılar, tek işli make ve yerel QEMU. Tam takım entegrasyonda.
 
 ## 1. Masaüstü
 
@@ -39,5 +39,14 @@ Taban c33f5e2a8, yerel codex/dalga179 dalı. Paralel koşum eki gereği yalnız 
 ## Ek denetimler
 
 - 2048 olayın türünü üretecin üst bitlerinden aldım, iki yönde kaydırmayı sınadım. Karşılaştırma tam çizimle aynı. Konsol birleştirmesini devre dışı bırakınca çıkış 8, hücreler yine aynı. 173 içindeki 8 olumsuz denetime 8 yeni kayıt eklendi.
-- calistir_bm_x86_smp_surec ve calistir_hiz176 geçti. calistir_ilk108 ilk tekrarında önbellek isabeti 0 çıktı. İlk denemedeki değiştirilebilir başvuru T022 ile reddedildi. Salt okunur başvuru ve üç alanı geri koyma denemesi yükü 1.581.561 bayta çıkardı, kaldırdım. Sabit 8×16 etiket çiziminde glifi bir kez çözünce 1.572.457 bayt ve 20 örnekte 19 isabet. Normal yük 1.571.945 bayt. Tavan 1.572.864 bayt.
+- calistir_bm_x86_smp_surec ve calistir_hiz176 geçti. calistir_ilk108 ilk tekrarında önbellek isabeti 0 çıktı. İlk denemedeki değiştirilebilir başvuru T022 ile reddedildi. Salt okunur başvuru ve üç alanı geri koyma denemesi yükü 1.581.561 bayta çıkardı, kaldırdım. İlk sabit glif yolu sondalı 1.572.457 baytla geçti, fakat yeni güvensiz blok ekledi. Mevcut masa_fontu erişimiyle blok sayısı yeniden 84. Son yük 1.569.113, sondalı 1.569.625, tavan 1.572.864 bayt. calistir_ilk108 son koşumda da 20 örnekte 19 isabet gördü.
 - calistir_arm_masa103 ve calistir_arm_yigin geçti. Masa109 karşılaştırması iki ayrı koşumda tam eşitlik verdi.
+
+## Kapanış
+
+- calistir_hiz179 ve calistir_hiz176 geçti. Hazır ARM ürünüyle 179 tek başına 64,85 sn. Son doğrudan make -j1 calistir_hiz179 koşumu 66,82 sn. Son calistir_masa109 koşumu 146,00 sn, 1 ve 4 vCPU için ayrı ayrı 39 kare ve 156 bölge eşit. Dört RGB özeti, 35 ölçüm, 16 olumsuz kayıt, 2048 olay, üç konsol örneği, tablet, ikinci PID, WFE ve iki işlemci topolojisi doğrulandı.
+- calistir_kapi_kayit (988 kapı), calistir_kapi_kapsam, calistir_kapi_butcesi, calistir_kapi_secici, calistir_uretilenler (65 dosya), calistir_belge_baglari, calistir_tarif_tasinabilir, calistir_chatgpt_kopru (kart ve 322 test) ve lint geçti.
+- calistir_sabotaj158 geçti (842 kayıt, 118 statik olarak çözülemeyen, 0 hata). Geniş takım ölçümü bu ağaçta yok. Araç önceki dalgalardan eksik kayıtları da envantere ekledi. Üretilen iki dosya ayrı son commit'te. Belge envanteri yalnız kök ve belgeler altındaki Markdown dosyalarını saydığı için bu dalganın TSV dosyasında yalnız başlık var.
+- calistir_belge154 iki kez aynı örnekte kaldı. C179-001, dil tanımının 730. satırındaki T044 etiketi ile güncel T007 tanısı arasındaki fark. Üç satırlık örnek ve üç derleyici çıktısı bulgular belgesinde. Dil kaynağı ve belge kapsam dışı.
+- Seçicinin toplu listesi yeniden çalıştırılmadı. Paralel ek uyarınca tam, geniş ve dayanıklılık takımları çalıştırılmadı. Ağ üzerinden teslim, dal değişimi ve birleştirme yapılmadı. Görev dosyasında ayrıca sıralanmış bir ek havuz yoktu.
+- 29 Aralık 2026, 20.15 TSİ kapanış. Yaklaşık 48 dakika. Tabanla karşılaştırmada iki üretilen dosya dahil 26 yol görev kapsamında.
