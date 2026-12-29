@@ -24,6 +24,7 @@ static u8 al[N][2048], yaz[N][2048];
 static u16 okunan;
 static u32 sira=100, onay, pencere, karsi;
 static int yanit=-1;
+static u32 hedef, gelen;
 static void bariyer(void) { __asm__ volatile("dsb sy" ::: "memory"); }
 static u64 saat(void) {
     u64 x;
@@ -76,10 +77,21 @@ static void girdi(void) {
         if (boy>=66 && oku(p+12)==2048 && p[23]==6 && oku(p+34)==PORT && oku(p+36)==49153) {
             u8 *t=p+34;
             int h=(t[12]>>4)*4, n=oku(p+16)-20-h;
-            denetle(!(t[13]&4) && n>=0 && n<=1 && h>=20 && 46+h+n<=(int)boy);
+            denetle(!(t[13]&4) && n>=0 && h>=20 && 46+h+n<=(int)boy);
             onay=oku32(t+8); pencere=oku(t+14);
             if (t[13]&2) karsi=oku32(t+4)+1;
-            if (n) { denetle(oku32(t+4)==karsi); yanit=t[h]; karsi++; }
+            if (n) {
+                denetle(oku32(t+4)==karsi);
+                if (hedef) {
+                    denetle(gelen+n<=hedef);
+                    for (int j=0;j<n;j++,gelen++)
+                        denetle(t[h+j]==(u8)(gelen+gelen/239));
+                } else {
+                    denetle(n==1);
+                    yanit=t[h];
+                }
+                karsi+=n;
+            }
         }
         rx.sira[rx.son%N]=id;
         bariyer(); rx.son++;
@@ -128,6 +140,27 @@ static void aktar(int n,int bekle) {
     bariyer();
     denetle(yanit==bekle);
 }
+#if TERS
+static u64 indir(u32 boy) {
+    hedef=boy; gelen=0;
+    u64 baslangic=saat();
+    gonder(24,1,42); bildir();
+    while (gelen<hedef) {
+        u32 once=gelen;
+        girdi();
+        if (gelen!=once && gelen<hedef) {
+            denetle((u16)(tx.son-tx.iade)<N);
+            bariyer(); gonder(16,0,0); bildir();
+        }
+    }
+    u64 sure=saat()-baslangic;
+    denetle((u16)(tx.son-tx.iade)<N);
+    bariyer(); gonder(24,1,255); bildir();
+    while (tx.son!=tx.iade) girdi();
+    bariyer();
+    return sure;
+}
+#endif
 void basla(void) {
     // Python: 0x0a000000 + (32-2)*512, ikinci aygıt blok.
     kart=(volatile u32 *)0x0a003c00;
@@ -154,9 +187,15 @@ void basla(void) {
     u64 hz;
     __asm__ volatile("mrs %0,cntfrq_el0":"=r"(hz));
     satir(hz);
+#if TERS
+    u64 kisa=indir(32768);
+    u64 uzun=indir(4194304);
+    satir(kisa); satir(uzun);
+#else
     u64 b=saat(); aktar(32768,255); u64 orta=saat();
     aktar(4194304,255); u64 son=saat();
     satir(orta-b); satir(son-orta);
+#endif
     gonder(17,0,0); bildir();
     *(volatile u32 *)0x9000000='!';
     for (;;) {}
