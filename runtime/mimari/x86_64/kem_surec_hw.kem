@@ -404,28 +404,21 @@ cli"# bozulan("~{memory}") } }
     // İlk dilimde tüm veri yazmaçları sıfır, FCW ve MXCSR varsayılan.
     kxm_y64(p,895);
     kxm_y64(p+24,8064);
+    // Kullanıcının değiştiremediği çekirdek MXCSR varsayılanı.
+    kxm_y64(p+512,8064);
 }
+// CR0/CR4 önyüklemede kurulur, AP aynı değerlerle başlar. Çekirdek
+// yalnız genel yazmaçlarla derlenir. Kesme çerçevesi ayrı korunur.
 çıplak işlev kxs_fp_gir(yuva: tam64) {
     değişken p: tam64=kxs_fp_adres(yuva);
-    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"movq %cr0, %r11
-movq %r11, 1024($0)
-andq $$-13, %r11
-movq %r11, %cr0
-movq %cr4, %r11
-movq %r11, 1032($0)
-orq $$1536, %r11
-movq %r11, %cr4
-fxsave64 512($0)
-fxrstor64 ($0)"# girdi("r",p) bozulan("~{r11}") bozulan("~{cc}") bozulan("~{memory}") } }
+    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"fxrstor64 ($0)"#
+        girdi("r",p) bozulan("~{memory}") } }
 }
 çıplak işlev kxs_fp_cik(yuva: tam64) {
     değişken p: tam64=kxs_fp_adres(yuva);
     güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"fxsave64 ($0)
-fxrstor64 512($0)
-movq 1032($0), %r11
-movq %r11, %cr4
-movq 1024($0), %r11
-movq %r11, %cr0"# girdi("r",p) bozulan("~{r11}") bozulan("~{memory}") } }
+fninit
+ldmxcsr 512($0)"# girdi("r",p) bozulan("~{memory}") } }
 }
 çıplak işlev kxs_bellek_sifirla(taban: tam64,adet: tam32) {
     uefi_sayfa_sifirla(taban,adet);

@@ -1,12 +1,25 @@
 """Deney çekirdeği ve konuk programları. Yalnız geçici kopyada iki ek komut."""
 from pathlib import Path
 import os
+import re
 import subprocess
 from dalga43_surec import CEKIRDEK
 from surec_elf import derle
 
 DENEY = Path('tests/hizos173')
 DERLEYICI = 'build/codegen'
+
+
+def dilim(elf):
+    # BSP ve AP için derlenmiş gerçek çağıranları ayrı say.
+    for ad in ('kxs_bir_dilim', 'kxs_smp_isci'):
+        kod = subprocess.check_output(['llvm-objdump', '-d', '--no-show-raw-insn',
+                                       '--disassemble-symbols='+ad, elf], text=True)
+        cr = len(re.findall(r',\s*%cr[04]\b', kod))
+        cift = (kod.count('fxsave64'), kod.count('fxrstor64'))
+        print(ad, 'CR yazımı', cr, 'FP kayıt ve yükleme', cift)
+        assert cr == 0 and cift == (1, 1), ad
+        assert 'fninit' in kod and 'ldmxcsr' in kod, ad
 
 
 def cekirdek(w):
@@ -28,6 +41,7 @@ def cekirdek(w):
     subprocess.run(['bash', '-c', tarif, yol], check=True, env=dict(
         os.environ, UEFI_DERLEYICI=DERLEYICI, UEFI_CALISMA_DIZINI=str(w),
         UEFI_YALNIZ_DERLE='1', UEFI_KAYNAK=str(kaynak)))
+    dilim(w/'k.elf')
 
 
 def program(w):

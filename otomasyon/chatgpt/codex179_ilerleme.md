@@ -18,3 +18,8 @@ Taban c33f5e2a8, yerel codex/dalga179 dalı. Paralel koşum eki gereği yalnız 
 
 - calistir_hiz174 güncel imzayla geçti. calistir_hiz179 geçti (54 sn). Aynı yankı işinde ekran_kod 36.393.401 → 3.530.327 komut. Yeni sınırda önceki ölçüm kırmızı, yeni ölçüm yeşil.
 - calistir_bm_x86_ekran beş açılışta 307200 pikseli doğruladı. Üç RAM örneği renk, kirli satır, adım dolgusu, kırpma ve boyalı boşlukta hücre çizimine eşit.
+
+## 4a. x86 dilimi
+
+- Derlenmiş BSP ve AP yollarında CR0/CR4 yazımı 4 → 0, FXSAVE ve FXRSTOR ikişerden birere indi. Eski çekirdek yeni makine kodu denetimini geçemedi. Aynı 17 dilimde 136378 → 136157 TCG komutu.
+- calistir_hiz179 geçti. XMM15 uyku dönüşünde korundu, sonraki PID sıfır gördü. Bölüm 2 için calistir_bm_x86_surec de geçti.
