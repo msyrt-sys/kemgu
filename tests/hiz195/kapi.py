@@ -6,6 +6,7 @@ import tempfile
 
 from ortak import KOK, bagla, derle, kod, oku, sinirla
 from kuvvet import tablo
+import boy
 import secmeli
 
 
@@ -101,3 +102,5 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir="build", prefix="hiz195-") as td:
         dene(Path(td))
         secmeli.dene(Path(td))
+        boy.dene(Path(td))
+    print("HIZ195 OK")

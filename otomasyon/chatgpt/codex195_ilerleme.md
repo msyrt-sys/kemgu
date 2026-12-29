@@ -44,3 +44,8 @@ Bu ağaçta yalnız yerel commit. QEMU ve tam takım yok. Her bölümde
    1e999 metni sıfır verdiği için gerçek sonsuzluk aritmetikle üretildi.
    Eksik temel/denetli modülü 2004 çiftte kâhinle karşılaştırıldı.
    İki kip ve ASan dahil stdlib90 yeniden koşumda yeşil.
+
+5. 00.33 · `python3 -B tests/hiz195/boy.py`. Yalnız içe alma maliyeti
+   dört kurulu modül ve gruplu için 0 bayt. Paralel şablon düz bağlamada
+   +28713 bayt ile sınırı aşıyor (C195-001). İşlev bölümleri ve bağlayıcı
+   ayıklamasıyla altısı da 0 bayt. Seçim `test_tumu`.
