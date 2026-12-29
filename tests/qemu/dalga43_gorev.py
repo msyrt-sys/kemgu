@@ -6,7 +6,7 @@ from pathlib import Path
 import struct
 from time import monotonic
 
-from bekle import bekle
+from bekle import bekle, tik_bekle
 from dalga12_kahin import boot, screendump
 from dalga42_masaustu_kahin import uygulama_hucre, tus_vur
 from dalga43_masaustu import piksel_alani, tikla
@@ -15,6 +15,17 @@ from psf_kahin import font_yukle, glif_ciz
 from surec_elf import derle
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
+
+
+def yuk_sec(c):
+    # PS/2 halkasının boşalması, hata kutusunun kapandığını göstermez.
+    # Eski mesajın yerindeki boş satır ve seçili masaüstü birlikte gerekli.
+    tus_vur(c, 'esc')
+    uygulama_hucre(c, *gorunum139.kutu(1280, 800), ' ' * 16)
+    uygulama_hucre(c, *gorunum139.hucre(2, 5, 3), '>')
+    tus_vur(c, 'down')
+    uygulama_hucre(c, *gorunum139.hucre(2, 5, 4), '>')
+    uygulama_hucre(c, *gorunum139.hucre(2, 5, 3), ' ')
 
 
 def kos(w, derleyici, kaynak, ornek):
@@ -102,6 +113,7 @@ def kos(w, derleyici, kaynak, ornek):
         # En sağ sütun yeni örnektir. Bellek yüzdesini çekirdeğin fiziksel ayırıcısı verir.
         grafik(1, son, (toplam-baslangic)*100//toplam, 'Başlangıç bellek örneği')
         tus_vur(c, 'tab', 'alt')
+        uygulama_hucre(c, *gorunum139.baslik(), 'Terminal 1', arka=gorunum139.ODAK)
         c.input('calistir /diskler/usb0p2/bin/yuk.elf')
         uygulama_hucre(c, *gorunum139.hucre(satir=1), 'Gorev yuku hazir', satirlar=5)
         tus_vur(c, 'tab', 'alt')
@@ -134,8 +146,8 @@ def kos(w, derleyici, kaynak, ornek):
         bas, duvar = c.tik(), monotonic()
         # TCG'de 61 konuk saniyesi 90 konak saniyesini aşabilir. Yalnız
         # artan konuk tiki ilerlemedir. Durma bütçesi 90 sn, tavan 360 sn.
-        tik = bekle('Altmış gerçek konuk saniyesi', c.tik, lambda tik: tik >= bas + 6100,
-                    sure=90, aralik=.4, surec=p, ilerleme=lambda n: n)
+        tik = tik_bekle(c.tik, 6100, ilk=bas, ad='Altmış gerçek konuk saniyesi',
+                        sure=90, aralik=.4, surec=p)
         print(f'Görev geçmişi {tik-bas} tik, konak {monotonic()-duvar:.2f} sn', flush=True)
         gecmis(yuzde)
 
@@ -143,9 +155,7 @@ def kos(w, derleyici, kaynak, ornek):
         tus_vur(c, 'delete')
         uygulama_hucre(c, *gorunum139.kutu(1280, 800), 'Masaüstü bu listeden sonlandırılamaz',
                        on=gorunum139.HATA_ON, arka=gorunum139.HATA)
-        tus_vur(c, 'esc')
-        tus_vur(c, 'down')
-        uygulama_hucre(c, *gorunum139.hucre(2, 5, 4), '>')
+        yuk_sec(c)
         tus_vur(c, 'delete')
         uygulama_hucre(c, *gorunum139.kutu(1280, 800), f'PID {pid} sonlandırılsın mı?',
                        on=gorunum139.BEYAZ, arka=gorunum139.BOLME)
