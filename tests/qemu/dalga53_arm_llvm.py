@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+import re
 from struct import unpack_from
 import subprocess
 
@@ -24,6 +25,11 @@ KAYNAKLAR = {
 }
 
 
+# Havuzun başı tek yerde yazılıdır: aracın kendi kaynağı.
+LLVM_HEAP = int(re.search(r'^sabit KAT_LLVM_HEAP: tam64=(0x[0-9a-f]+);',
+                          Path('runtime/mimari/arm64/kullanici/kem_llvm.kem').read_text(encoding='utf-8'), re.M)[1], 16)
+
+
 def elf_derle(w, derleyici, giris, *, girdi=None, surucu=KEMGU_SURUCU):
     arac_kaynak = w / 'llvm-arac.kem'
     arac_kaynak.write_bytes(b'\n'.join(p.read_bytes() for p in (*ORTAK, KEMGU_TUTAMAC_RT, BELLEK_RT, RUNTIME, KEMGU_METIN_ABI)))
@@ -35,7 +41,8 @@ def elf_derle(w, derleyici, giris, *, girdi=None, surucu=KEMGU_SURUCU):
     derleyici_kaynak = w / 'llvm-surucu.kem'
     derleyici_kaynak.write_bytes(surucu.read_bytes() + giris.read_bytes())
     # Derleyici 2 MB'lık süreç penceresinde havuzun (KAT_LLVM_HEAP) altına sığmalı: hız değil boyut.
-    ek = ('-mgeneral-regs-only', '-Oz')
+    # Ortak dizileri ayrı işlevlere toplamak kodu 157 KB küçültür; -Oz bunu IR girdisinde kendiliğinden yapmaz.
+    ek = ('-mgeneral-regs-only', '-Oz', '-mllvm', '-enable-machine-outliner=always')
     arac_nesne = nesne(w, derleyici, arac_kaynak, 'arac', ek=ek)
     surucu_nesne = nesne(w, derleyici, derleyici_kaynak, 'surucu', ek=ek)
     subprocess.run([arac('llvm-objcopy'), '--keep-global-symbol', 'kemgu_arm_llvm_main', surucu_nesne], check=True)
@@ -58,7 +65,7 @@ def elf_derle(w, derleyici, giris, *, girdi=None, surucu=KEMGU_SURUCU):
     for i in range(adet):
         tur, bayrak, _, va, _, _, boy, _ = unpack_from('<II6Q', veri, phoff + i * phboy)
         if tur == 1:
-            assert bayrak & 3 != 3 and giris <= va <= va + boy <= 0x54110000, (hex(va), boy)
+            assert bayrak & 3 != 3 and giris <= va <= va + boy <= LLVM_HEAP, (hex(va), boy)
     print(f'ARM LLVM ELF {derleyici} {len(veri)} bayt', flush=True)
     return elf
 
