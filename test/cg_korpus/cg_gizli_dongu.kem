@@ -1,0 +1,38 @@
+// [D-1630] Gizli öğeli dizilerde döngü önü kapısı: başlık, boy ve indis açıktır, yalnız öğenin değeri gizlidir. Hızlı kopya ile eski
+// kopya aynı sonucu verir; bariyer sayısı kaynaktaki sarma ve açma sayısıdır (gövdesinde sarma olan döngü kopyalanmaz). [D-1632]
+// `d[4*i + j]`. Exit: 42
+
+işlev yukle(d: Dizi<sabitsüre<dtam32>>, b: Dizi<sabitsüre<dtam8>>, bas: tam32, n: tam32) {
+    değişken i: tam32 = 0;
+    iken i < n {
+        d[i] = (b[bas + 4 * i] olarak sabitsüre<dtam32>) | ((b[bas + 4 * i + 1] olarak sabitsüre<dtam32>) << 8)
+            | ((b[bas + i * 4 + 2] olarak sabitsüre<dtam32>) << 16) | ((b[bas + 4 * i + 3] olarak sabitsüre<dtam32>) << 24);
+        i = i + 1;
+    }
+}
+işlev karistir(d: Dizi<sabitsüre<dtam32>>, n: tam32) -> sabitsüre<dtam32> {
+    değişken t: sabitsüre<dtam32> = d[0] ^ d[0];
+    değişken i: tam32 = 0;
+    iken i < n { d[n - i - 1] = d[n - i - 1] ^ (d[i] << 1); t = t + d[i]; i = i + 1; }
+    ver t;
+}
+işlev topla(d: Dizi<sabitsüre<dtam32>>, k: Dizi<dtam32>) -> sabitsüre<dtam32> {   // açık tablo, gizli dizi
+    değişken t: sabitsüre<dtam32> = d[0] ^ d[0];
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(d) { t = t * 31 + (d[i] ^ k[i]); i = i + 1; }
+    ver t;
+}
+işlev main() -> tam32 {
+    değişken b: Dizi<sabitsüre<dtam8>> = dizi_olustur(33);
+    değişken i: tam32 = 0;
+    iken i < 33 { dizi_ekle(b, sabitsüre_olustur((i * 37 + 200) olarak dtam8)); i = i + 1; }   // sarma her turda bir bariyer
+    değişken d: Dizi<sabitsüre<dtam32>> = dizi_olustur(8);
+    değişken s: sabitsüre<dtam32> = sabitsüre_olustur(0 olarak dtam32);
+    i = 8;
+    iken i >= 4 { dizi_ekle(d, s); dizi_ekle(d, s); dizi_ekle(d, s); dizi_ekle(d, s); i = i - 4; }
+    yukle(d, b, 1, 8);
+    eğer ifşa(d[7]) != 0x68431ef9 { ver 1; }
+    eğer ifşa(karistir(d, 8)) != 3586279200 { ver 2; }
+    eğer ifşa(topla(d, [1, 2, 3, 4, 5, 6, 7, 8])) != 1186870676 { ver 3; }
+    ver 42;
+}
