@@ -1,4 +1,4 @@
-kullan runtime::kem_dosya_onbellek::{ do_adet, do_boy, do_kur, do_ad, do_dogrula, do_doldur, do_oku, do_kopyala };
+kullan runtime::kem_dosya_onbellek::{ do_adet, do_boy, do_kur, do_ad, do_dogrula, do_doldur, do_oku, do_kopyala, do_yazildi, do_iptal, do_fat_al, do_fat_koy };
 
 // Adres açılıştan sonra değişmez. Ek alan dizin için 4096, son yol için 288 bayt.
 // BSP, AP isteklerini de afd_vekil içinde kesmeler kapalıyken yürütür.
@@ -156,7 +156,7 @@ işlev afd_yol(t: tam64,p: tam64,hedef: &değişken metin) -> tam64 {
 işlev afd_sanal(ad: metin) -> DizinGirdisi {
     ver DizinGirdisi {ad:ad,ozellik:16,ilk_kume:0,boyut:0,dizin_mi:doğru,tarih:0,saat:0};
 }
-işlev afd_liste(d: &değişken KabukDisk,y: KabukYol) -> sonuç<Dizi<DizinGirdisi>,metin> {
+işlev afd_liste(d: &değişken KabukDisk,y: KabukYol,toplu: mantıksal) -> sonuç<Dizi<DizinGirdisi>,metin> {
     eğer y.indeks== -2 {
         değişken xs: Dizi<DizinGirdisi> = [];
         için k: d.baglar {
@@ -167,6 +167,7 @@ işlev afd_liste(d: &değişken KabukDisk,y: KabukYol) -> sonuç<Dizi<DizinGirdi
     }
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
         değişken f: FatSektor=fat;
+        f.toplu=toplu;
         eşleş kd_liste(d,y,&değişken f) { hata(e) => { ver hata(e); } tamam(xs) => {
             eğer y.indeks==d.kok ve bm_esit(y.yol,"/") { dizi_ekle(xs,afd_sanal("diskler")); }
             ver tamam(xs);
@@ -234,7 +235,7 @@ işlev afd_onbellek_oku(d: &değişken KabukDisk,s: tam64,y: KabukYol,p: tam64,n
     eğer (ofs&4095)==0 ve n<4096 ve kg_oku64(a+24)-ofs>n { istek=4096; }
     değişken boy: tam64=0;
     iken doğru {
-        eşleş afd_parca(d,s,y,ofs,istek,&değişken boy) {
+        eşleş afd_parca(d,s,y,ofs,istek,doğru,&değişken boy) {
             hata(e)=>{ eğer istek==n { ver e; } istek=n; }
             tamam(v)=>{
                 değişken al: tam64=dizi_boyut(v) olarak tam64;
@@ -263,7 +264,7 @@ işlev afd_oku(d: &değişken KabukDisk,s: tam64,y: KabukYol,p: tam64,n: tam64) 
     eğer kg_oku64(s+32)==16 { ver -21; }
     değişken ofs: tam64=kg_oku64(s+40);
     değişken boy: tam64=0;
-    eşleş afd_parca(d,s,y,ofs,n,&değişken boy) {
+    eşleş afd_parca(d,s,y,ofs,n,yanlış,&değişken boy) {
         hata(e)=>{ ver e; }
         tamam(v)=>{
             değişken i: tam32=0;
@@ -273,13 +274,14 @@ işlev afd_oku(d: &değişken KabukDisk,s: tam64,y: KabukYol,p: tam64,n: tam64) 
     }
 }
 // Tam okuma başarılı olmadan FAT imlecini ilerletme.
-işlev afd_parca(d: &değişken KabukDisk,s: tam64,y: KabukYol,ofs: tam64,n: tam64,boy: &değişken tam64) -> sonuç<Dizi<dtam8>,tam64> {
+işlev afd_parca(d: &değişken KabukDisk,s: tam64,y: KabukYol,ofs: tam64,n: tam64,toplu: mantıksal,boy: &değişken tam64) -> sonuç<Dizi<dtam8>,tam64> {
     eşleş kd_fat(d,y) { hata(e) => { ver hata(ksv_hata(e)); } tamam(fat) => {
         değişken f: FatSektor=fat;
         eşleş kv_bilgi(d,y,&değişken f) { hata(e) => { ver hata(ksv_hata(e)); } tamam(g) => {
             // kv_bilgi ve kv_aralik aynı nesli doğrular. Bağ değişince eski
             // küme aynı numarayı taşısa bile plan ilk kümeden yeniden başlar.
             f.imlec_etkin=doğru;
+            f.toplu=toplu ve g.boyut>=65536;
             f.imlec_surumu=kg_oku64(s+48); f.imlec_ilk=kg_oku64(s+56);
             f.imlec_adim=kg_oku64(s+64); f.imlec_kume=kg_oku64(s+72); f.imlec_yavas=kg_oku64(s+80);
             eşleş kv_aralik(d,y,&değişken f,g,ofs,n olarak tam32) { hata(e) => { ver hata(ksv_hata(e)); } tamam(v) => {
@@ -341,7 +343,7 @@ işlev afd_dizin(d: &değişken KabukDisk,s: tam64,y: KabukYol,p: tam64,n: tam64
         }
         eğer ilk==0 { hedef=h+do_boy(kg_oku64(h)); }
     }
-    eşleş afd_liste(d,y) { hata(e) => { ver ksv_hata(e); } tamam(xs) => {
+    eşleş afd_liste(d,y,a!=0) { hata(e) => { ver ksv_hata(e); } tamam(xs) => {
             değişken i: tam32=kg_oku64(s+40) olarak tam32;
             değişken j: tam32=0;
             iken i<dizi_boyut(xs) {
@@ -1061,39 +1063,65 @@ işlev afd_akis(d: &değişken KabukDisk,r: tam64,fd: tam64,kip: tam64,sinir: ta
 }
 
 // ELF başlatma da önbellekten geçer. Okuma [D-1612]'deki gibi parçalıdır, dosya
-// hiçbir zaman bütün olarak ayrılmaz. Eksikte sayfa sonuna dek okunur ki segmentin
-// son sayfası da saklansın. afd_ad yalnız korunmayan, kesintisiz FAT32 bağında kayıt
-// verir, ötekilerde izin denetimli olağan okuma sürer.
+// hiçbir zaman bütün olarak ayrılmaz. Çözümleme, pencere, çalıştırma izni ve W^X
+// denetimleri her başlatmada yeniden yapılır. afd_ad yalnız korunmayan, kesintisiz
+// FAT32 bağında kayıt verir, ötekilerde izin denetimli olağan okuma sürer.
+işlev afd_elf_ad(d: &değişken KabukDisk,y: KabukYol) -> tam64 {
+    değişken a: tam64=afd_ad(d,y,doğru);
+    eğer a!=0 { eğer dizi_al(d.baglar,y.indeks).indeks!=0 { ver 0; } }
+    ver a;
+}
+// Sıcak dosyada boy yeter, FAT okunmaz. Kümesi bilinmeyen girdi (-1) ilk eksikte tamamlanır.
+işlev afd_elf_bilgi(d: &değişken KabukDisk,y: KabukYol) -> sonuç<DizinGirdisi,metin> {
+    değişken a: tam64=afd_elf_ad(d,y);
+    eğer a!=0 { eğer kg_oku64(a+16)==1 {
+        değişken g: DizinGirdisi=afd_sanal(y.yol);
+        g.dizin_mi=yanlış; g.boyut=kg_oku64(a+24); g.ilk_kume= -1;
+        ver tamam(g);
+    } }
+    eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(fat)=>{
+        değişken f: FatSektor=fat;
+        ver kv_bilgi(d,y,&değişken f);
+    } }
+}
 işlev afd_elf_parca(d: &değişken KabukDisk,y: KabukYol,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
-    değişken h: tam64=afd_havuz();
     değişken boy: tam64=n olarak tam64;
+    eğer n<0 veya ofs<0 veya ofs>g.boyut-boy { ver hata("dosya kisa okuma"); }
+    değişken h: tam64=afd_havuz();
     değişken a: tam64=0;
-    eğer h!=0 ve n>0 ve ofs>=0 ve ofs<=g.boyut-boy {
-        a=afd_ad(d,y,doğru);
-        eğer a!=0 { eğer dizi_al(d.baglar,y.indeks).indeks!=0 { a=0; } }
-    }
+    eğer n>0 { a=afd_elf_ad(d,y); }
+    // Eksikte tam sayfalar okunur ki parçanın iki ucu da saklansın.
+    değişken bas: tam64=ofs;
     değişken istek: tam64=boy;
     eğer a!=0 {
         eğer kg_oku64(a+16)==1 ve kg_oku64(a+24)==g.boyut {
             değişken b: Dizi<dtam8> =bayt_sifir(n);
             eğer do_oku(h,a,ofs,afd_veri(b),boy)==boy { ver tamam(b); }
         }
-        eğer (ofs&4095)==0 {
-            istek=((boy+4095)>>12)<<12;
-            eğer istek>g.boyut-ofs { istek=g.boyut-ofs; }
-        }
+        bas=ofs-(ofs&4095);
+        istek=((ofs-bas+boy+4095)>>12)<<12;
+        eğer istek>g.boyut-bas { istek=g.boyut-bas; }
     }
     eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(fat)=>{
         değişken f: FatSektor=fat;
-        eşleş kv_aralik_izinle(d,y,&değişken f,g,ofs,istek olarak tam32,1) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        değişken q: DizinGirdisi=g;
+        eğer q.ilk_kume<0 {
+            eşleş kv_bilgi(d,y,&değişken f) { hata(e)=>{ver hata(e);} tamam(v)=>{q=v;} }
+            eğer q.dizin_mi veya q.boyut!=g.boyut { ver hata("dosya kisa okuma"); }
+        }
+        f.imlec_etkin=doğru;
+        f.toplu=a!=0 ve q.boyut>=65536;
+        eşleş kv_aralik_izinle(d,y,&değişken f,q,bas,istek olarak tam32,1) { hata(e)=>{ver hata(e);} tamam(v)=>{
             eğer (dizi_boyut(v) olarak tam64)!=istek { ver hata("dosya kisa okuma"); }
             eğer a!=0 {
-                kg_yaz64(a+16,1); kg_yaz64(a+24,g.boyut);
-                eğer g.boyut<=kg_oku64(h)*4096 { do_doldur(h,a,ofs,afd_veri(v),istek); }
+                // Küçük programın sayfaları ayrı bölmede: büyük bir akış onları düşürmez.
+                eğer q.boyut<=65536 { kg_yaz64(a+48,1); }
+                kg_yaz64(a+16,1); kg_yaz64(a+24,q.boyut);
+                eğer q.boyut<=kg_oku64(h)*4096 { do_doldur(h,a,bas,afd_veri(v),istek); }
             }
             eğer istek==boy { ver tamam(v); }
             değişken b: Dizi<dtam8> =bayt_sifir(n);
-            do_kopyala(afd_veri(b),afd_veri(v),boy);
+            do_kopyala(afd_veri(b),afd_veri(v)+(ofs-bas),boy);
             ver tamam(b);
         } }
     } }

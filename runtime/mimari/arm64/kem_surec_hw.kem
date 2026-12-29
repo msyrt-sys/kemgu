@@ -693,9 +693,13 @@ işlev ael_parca(d: &değişken KabukDisk,p: &değişken AelParca) -> tam64 {
     iken i<son {
         değişken pa: tam64=ael_sayfa(p.r,s.sanal_adres+i,s.bayraklar);
         eğer pa==0 { ver 0; }
-        değişken j: tam64=0;
-        iken j<4096 ve i+j<s.dosya_boyu {
-            kg_yigin_bayt(pa+j,dizi_al(b,(i-p.bas+j) olarak tam32)); j=j+1;
+        // Yalnız dosyada bulunan baytlar. BSS, ael_ayir'ın sıfırlarıdır.
+        değişken al: tam64=s.dosya_boyu-i;
+        eğer al>4096 { al=4096; }
+        eğer al>0 {
+            değişken kaynak: tam64=i-p.bas;
+            eğer kaynak<0 veya kaynak>(dizi_boyut(b) olarak tam64)-al { ver 0; }
+            do_kopyala(pa,afd_veri(b)+kaynak,al);
         }
         eğer s.bayraklar==5 {
             // CTR_EL0.DminLine birimi dört bayt.
@@ -779,9 +783,7 @@ işlev ael_ortam(r: tam64) -> Dizi<metin> {
     ver xs;
 }
 işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi<metin>,pid: tam64) -> sonuç<tam64,metin> {
-    eşleş kd_fat(d,y) { hata(h)=>{ver hata(h);} tamam(fat)=>{
-        değişken f: FatSektor=fat;
-        eşleş kv_bilgi(d,y,&değişken f) { hata(h)=>{ver hata(h);} tamam(g)=>{
+    eşleş afd_elf_bilgi(d,y) { hata(h)=>{ver hata(h);} tamam(g)=>{
         eşleş ael_plan(d,y,g) { hata(h)=>{ver hata(h);} tamam(e)=>{
             eğer değil elf64_surec(e,183,KG_ELF_ALT,KG_ELF_HEAP) veya (e.giris&3)!=0 { ver hata("ELF surec penceresi veya izinleri"); }
             değişken r: tam64=ael_yeni(pid);
@@ -803,7 +805,6 @@ işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi
             kg_yaz64(kg_oku64(r+144)+256,d.gid olarak tam64);
             ael_yayin(r,e.giris);
             ver tamam(r);
-        } }
         } }
     } }
 }

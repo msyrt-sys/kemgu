@@ -34,9 +34,28 @@ genel çıplak işlev do_adet(ram: tam64) -> tam64 {
 }
 genel çıplak işlev do_boy(n: tam64) -> tam64 {
     eğer n<1 veya n>320 { ver 0; }
+    // Büyük havuzun sonunda 32 FAT sektörü ve mutlak LBA + adet.
+    eğer n==320 { ver DO_ILK+n*DO_ADIM+16400; }
     ver DO_ILK+n*DO_ADIM;
 }
+çıplak işlev do_fat_unut(h: tam64) {
+    eğer do_al(h)==320 { do_koy(h+DO_ILK+320*DO_ADIM+8,0); }
+}
+genel çıplak işlev do_fat_al(h: tam64,lba: tam64) -> tam64 {
+    eğer h==0 veya do_al(h)!=320 { ver 0; }
+    değişken a: tam64=h+DO_ILK+320*DO_ADIM;
+    değişken i: tam64=lba-do_al(a);
+    eğer i<0 veya i>=do_al(a+8) { ver 0; }
+    ver a+16+i*512;
+}
+genel çıplak işlev do_fat_koy(h: tam64,lba: tam64,p: tam64,n: tam64) {
+    eğer h==0 veya do_al(h)!=320 veya n<1 veya n>32 { ver; }
+    değişken a: tam64=h+DO_ILK+320*DO_ADIM;
+    do_kopyala(a+16,p,n*512);
+    do_koy(a,lba); do_koy(a+8,n);
+}
 çıplak işlev do_unut(h: tam64) {
+    do_fat_unut(h);
     değişken a: tam64=h+128;
     iken a<h+DO_ILK { do_koy(a,0); a=a+320; }
 }
@@ -82,11 +101,19 @@ genel çıplak işlev do_ad(h: tam64,bag: tam64,yol: tam64,n: tam64,kur: mantık
     do_koy(h+8,kim);
     do_kopyala(a+64,yol,n);
     do_koy(a+8,bag); do_koy(a+16,0); do_koy(a+24,0); do_koy(a+32,-1);
-    do_koy(a+40,n); do_koy(a,kim);
+    do_koy(a+40,n); do_koy(a+48,0); do_koy(a,kim);
     ver a;
 }
-çıplak işlev do_yuva(h: tam64,kim: tam64,no: tam64) -> tam64 {
-    ver h+DO_ILK+((kim%do_al(h)*17+no)%do_al(h))*DO_ADIM;
+// Büyük bir akış ikinci başlatmayı, küçük çalıştırılabilir de aynı
+// akışın tekrarını dışlamasın. Küçük havuzun tamamı ortak kalır.
+çıplak işlev do_yuva(h: tam64,a: tam64,no: tam64) -> tam64 {
+    değişken n: tam64=do_al(h);
+    değişken ilk: tam64=0;
+    eğer n==320 {
+        n=304;
+        eğer do_al(a+48)==1 { ilk=304; n=16; }
+    }
+    ver h+DO_ILK+(ilk+(do_al(a)%n*17+no)%n)*DO_ADIM;
 }
 // Yalnız tam sayfalar ve dosyanın doğrulanmış son parçası saklanır.
 genel çıplak işlev do_doldur(h: tam64,a: tam64,ofs: tam64,kaynak: tam64,n: tam64) {
@@ -97,7 +124,7 @@ genel çıplak işlev do_doldur(h: tam64,a: tam64,ofs: tam64,kaynak: tam64,n: ta
         eğer boy>4096 { boy=4096; }
         eğer boy<4096 ve ofs+n!=do_al(a+24) { ver; }
         değişken no: tam64=(ofs+i)/4096;
-        değişken p: tam64=do_yuva(h,do_al(a),no);
+        değişken p: tam64=do_yuva(h,a,no);
         eğer do_al(p)!=0 { do_koy(h+88,do_al(h+88)+1); }
         do_kopyala(p+16,kaynak+i,boy);
         do_koy(p+8,no); do_koy(p,do_al(a));
@@ -113,7 +140,7 @@ genel çıplak işlev do_oku(h: tam64,a: tam64,ofs: tam64,hedef: tam64,n: tam64)
     değişken ilk: tam64=ofs/4096;
     değişken no: tam64=ilk;
     iken no*4096<ofs+boy {
-        değişken p: tam64=do_yuva(h,do_al(a),no);
+        değişken p: tam64=do_yuva(h,a,no);
         eğer do_al(p)!=do_al(a) veya do_al(p+8)!=no { ver -1; }
         no=no+1;
     }
@@ -123,8 +150,54 @@ genel çıplak işlev do_oku(h: tam64,a: tam64,ofs: tam64,hedef: tam64,n: tam64)
         değişken kay: tam64=(ofs+i)&4095;
         değişken k: tam64=4096-kay;
         eğer k>boy-i { k=boy-i; }
-        do_kopyala(hedef+i,do_yuva(h,do_al(a),(ofs+i)/4096)+16+kay,k);
+        do_kopyala(hedef+i,do_yuva(h,a,(ofs+i)/4096)+16+kay,k);
         i=i+k;
     }
     ver boy;
+}
+
+// FAT kısa adlarında ASCII büyük/küçük ayrımı yok. Uzun adlarda Türkçe
+// ve Unicode eşlemeleri uzunluğu da değiştirebilir. Ortak önekten sonra
+// böyle bir bayt varsa eşleşmeyi dışlama. İsabet yine tam bayt eşitliğidir.
+çıplak işlev do_olasi(a: tam64,yol: tam64,n: tam64) -> mantıksal {
+    değişken i: tam64=0;
+    değişken m: tam64=do_al(a+40);
+    iken i<n ve i<m {
+        değişken x: tam64=(do_bayt(a+64+i) olarak tam64)&255;
+        değişken y: tam64=(do_bayt(yol+i) olarak tam64)&255;
+        eğer x>=128 veya y>=128 { ver doğru; }
+        eğer x>=97 ve x<=122 { x=x-32; }
+        eğer y>=97 ve y<=122 { y=y-32; }
+        eğer x!=y { ver yanlış; }
+        i=i+1;
+    }
+    ver m==n;
+}
+
+genel çıplak işlev do_iptal(h: tam64) {
+    eğer h!=0 { do_unut(h); }
+}
+
+// Tek sahip, aynı aygıt ve yalnız bir tamamlanmış değiştirme. Başka
+// işlem araya girerse eski nesli ilerletme. Sonraki doğrulama tümünü atar.
+// Sayfa etiketi adın kimliğidir. Kimliği silmek bütün dilimleri düşürür.
+genel çıplak işlev do_yazildi(h: tam64,bag: tam64,yol: tam64,n: tam64,surum: tam64,
+                              once: tam64,sonra: tam64,aygit: tam64,nesil: tam64) {
+    eğer h==0 { ver; }
+    eğer yol==0 veya n<2 veya n>255 veya do_bayt(yol)!=(47 olarak tam8) veya
+         do_al(h+16)+1!=surum veya do_al(h+24)!=once veya sonra<=once veya
+         do_al(h+32)!=aygit veya do_al(h+40)!=nesil {
+        do_iptal(h); ver;
+    }
+    değişken ust: tam64=n-1;
+    iken ust>1 ve do_bayt(yol+ust)!=(47 olarak tam8) { ust=ust-1; }
+    değişken a: tam64=h+128;
+    iken a<h+DO_ILK {
+        eğer do_al(a)!=0 ve bag==do_al(a+8) {
+            eğer do_olasi(a,yol,n) veya do_olasi(a,yol,ust) { do_koy(a,0); }
+        }
+        a=a+320;
+    }
+    do_fat_unut(h);
+    do_koy(h+16,surum); do_koy(h+24,sonra);
 }

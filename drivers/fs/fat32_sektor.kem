@@ -16,6 +16,8 @@ genel işlev fat_tarama_yeni() -> FatTarama {
 }
 // Yalnız açık dosya yolunda etkin. Başarısız plan, son sağlam konumu bozmaz.
 genel yapı FatSektor {
+    // Yalnız doğrulanmış dosya ve dizin okumaları. Yazıcı tek sektör ister.
+    genel toplu: mantıksal; genel bitisik: tam32;
     // Önden gelen sektörler yalnız bu okuma planında, talep edilene dek ayrı kalır.
     genel on_surumu: tam64; genel on_bas: tam64; genel on_veri: Dizi<dtam8>; genel on_son: tam64;
     genel imlec_etkin: mantıksal; genel imlec_surumu: tam64; genel imlec_ilk: tam64;
@@ -23,7 +25,7 @@ genel yapı FatSektor {
     genel tarama: FatTarama; genel bpb: Fat32Bpb; genel kayitlar: Dizi<FatSektorKaydi>; genel gerekli: tam64; genel dizinler: Dizi<FatDizinKaydi>; genel cozum_sayisi: tam32; genel bag_surumu: tam64; }
 genel işlev fat_sektor_yeni(b: Fat32Bpb) -> sonuç<FatSektor,metin> {
     eğer b.sektor_bayt != 512 { ver hata("sektor boyu desteklenmiyor"); }
-    ver tamam(FatSektor { on_surumu:-1, on_bas:0, on_veri:[], on_son:-2, imlec_etkin:yanlış, imlec_surumu:-1, imlec_ilk:0, imlec_adim:0,
+    ver tamam(FatSektor { toplu:yanlış, bitisik:1, on_surumu:-1, on_bas:0, on_veri:[], on_son:-2, imlec_etkin:yanlış, imlec_surumu:-1, imlec_ilk:0, imlec_adim:0,
         imlec_kume:0, imlec_yavas:0, tarama:fat_tarama_yeni(), bpb: b, kayitlar: [], gerekli: 0, dizinler: [], cozum_sayisi: 0, bag_surumu: -1 });
 }
 // FAT kopyalarına ek olarak dizin, veri ve FSInfo sektörlerine yer ayır.
@@ -81,6 +83,25 @@ işlev sirali_sektor(s: &değişken FatSektor,lba: tam64,sira: &değişken FatSi
     }
     s.gerekli=lba; ver hata("gerekli");
 }
+// Eksik dizin sektöründen itibaren yalnız FAT zincirinin doğruladığı
+// bitişik kısmı iste. Eksik FAT sektörü önce olağan yoldan tamamlanır.
+işlev dizin_penceresi(s: &değişken FatSektor,c: tam64,i: tam32) {
+    değişken n: tam32=s.bpb.kume_sektor-i;
+    değişken k: tam64=c;
+    değişken iz: FatIz=FatIz {son:hiç};
+    s.bitisik=1;
+    iken n<32 {
+        eşleş sonraki(s,k,&değişken iz) {
+            hata(e)=>{ ver; }
+            tamam(son)=>{
+                eğer son!=k+1 { s.bitisik=n; ver; }
+                k=son; n=n+s.bpb.kume_sektor;
+            }
+        }
+    }
+    s.bitisik=32;
+}
+
 işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
     değişken out: Dizi<dtam8> = []; değişken gezilen: Dizi<tam64> = [];
     // Dizin okuması her eksik sektör için baştan çağrılır. Zincir
@@ -101,7 +122,10 @@ işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal)
         değişken i: tam32 = 0;
         iken i < s.bpb.kume_sektor {
             değişken lba: tam64 = kume_sektoru(s.bpb,c)+(i olarak tam64);
-            eşleş sirali_sektor(s,lba,&değişken sira) { hata(e) => { ver hata(e); } tamam(b) => {
+            eşleş sirali_sektor(s,lba,&değişken sira) { hata(e) => {
+                eğer dizin ve s.toplu { dizin_penceresi(s,c,i); }
+                ver hata(e);
+            } tamam(b) => {
                 eğer dizin {
                     eğer dizi_boyut(parcalar)>=128 { ver hata("dizin siniri"); }
                     dizi_ekle(parcalar,b);

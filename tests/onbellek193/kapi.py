@@ -56,9 +56,8 @@ def dene(w, imaj, dosyalar, cpu, acik):
 
         isler = simge(imaj, 'ael_isler')
         iz = []
-        bas = []
 
-        def kos(ad):
+        def kos(ad, beklenen=None):
             # ELF yüklemesi ve onun FAT sektörleri sayımın dışında.
             c.yaz(('baslat dene '+ad+'\n').encode())
             c.bekle(b'HAZIR193\n')
@@ -68,8 +67,8 @@ def dene(w, imaj, dosyalar, cpu, acik):
             pid = sayac(q, w, r+64)
             cekirdek = sayac(q, w, sayac(q, w, r+144)+96)-1
             iz.append((pid, cekirdek))
-            # Küçük ELF de önbellekten yüklenir. Onun isabetleri burada biter.
-            bas[:] = durum()
+            # ELF de havuzu kullanır. İsabeti diskle aynı pencerede say.
+            bas = durum()[1]
             once = say.oku()
             ilk = io(q)
             c.yaz(b'x')
@@ -79,6 +78,8 @@ def dene(w, imaj, dosyalar, cpu, acik):
             kod = c.komut('sonuc')
             print(ad, kod.strip(), komut, dict(fark), durum(), flush=True)
             assert kod == b'0\n' and b == b'kemgu> ', (ad, kod, b)
+            if beklenen is not None:
+                assert durum()[1]-bas == beklenen
             return fark
 
         # Boş işin ölçüm penceresinde hiç istek olmamalı.
@@ -87,10 +88,9 @@ def dene(w, imaj, dosyalar, cpu, acik):
         assert not taban
         for ad, adet in [('kucuk', 1), ('buyuk', 256), ('dizin', 1)]:
             ilk = kos(ad)
-            son = kos(ad)
+            son = kos(ad, adet if acik else None)
             assert ilk['rd_operations'] > taban['rd_operations']
             if acik:
-                assert durum()[1]-bas[1] == adet
                 assert son == taban, (ad, son, taban)
             elif ad != 'dizin':
                 assert son['rd_bytes'] >= adet*4096

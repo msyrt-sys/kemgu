@@ -126,9 +126,55 @@ işlev kd_iso_oku(d: &değişken KabukDisk,indeks: tam32,bas: tam64,lba: tam64,n
 }
 işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> {
     eğer f.gerekli < 0 veya f.gerekli >= k.bpb.toplam_sektor { ver hata("bolum disi okuma"); }
+    eğer f.toplu ve afd_havuz()!=0 ve kg_oku64(afd_havuz())==320 {
+        değişken lba: tam64=f.gerekli;
+        değişken mutlak: tam64=k.bolum.bas+lba;
+        değişken ilk: tam64=k.bpb.ayrilmis olarak tam64;
+        değişken n: tam64=f.bitisik olarak tam64;
+        f.bitisik=1;
+        // İlk FAT sektörü zaten tek sektör önbelleğinde. Sonraki
+        // pencereyi FAT kopyasının sınırında kes. afd_havuz()ata olursa tek oku.
+        eğer lba>ilk ve lba-ilk<k.bpb.fat_sektor {
+            değişken p: tam64=do_fat_al(afd_havuz(),mutlak);
+            eğer p==0 ve f.imlec_etkin {
+                n=k.bpb.fat_sektor-(lba-ilk);
+                eğer n>32 { n=32; }
+                eşleş kd_oku(d,k.indeks,mutlak,n olarak tam32) {
+                    hata(e)=>{}
+                    tamam(v)=>{
+                        eğer (dizi_boyut(v) olarak tam64)==n*512 {
+                            do_fat_koy(afd_havuz(),mutlak,afd_veri(v),n);
+                            p=do_fat_al(afd_havuz(),mutlak);
+                        }
+                    }
+                }
+            }
+            eğer p!=0 {
+                değişken b: Dizi<dtam8> = av_bayt::bayt_sifir(512);
+                do_kopyala(afd_veri(b),p,512);
+                ver fat_sektor_koy(f,lba,b);
+            }
+        } değilse eğer n>1 ve n<=32 ve n<=k.bpb.toplam_sektor-lba {
+            eşleş kd_oku(d,k.indeks,mutlak,n olarak tam32) {
+                hata(e)=>{}
+                tamam(v)=>{
+                    eğer (dizi_boyut(v) olarak tam64)==n*512 {
+                        değişken i: tam64=0;
+                        iken i<n {
+                            değişken b: Dizi<dtam8> = av_bayt::bayt_sifir(512);
+                            do_kopyala(afd_veri(b),afd_veri(v)+i*512,512);
+                            eşleş fat_sektor_koy(f,lba+i,b) { hata(e)=>{ver hata(e);} tamam(t)=>{} }
+                            i=i+1;
+                        }
+                        ver tamam(doğru);
+                    }
+                }
+            }
+        }
+    }
     // Yalnız ardışık açık dosya okumaları. Yazma planı, kirli kayıtlar ve
     // kalıcılaştırma sırası bu geçici pencereden bağımsızdır.
-    eğer f.imlec_etkin {
+    eğer f.imlec_etkin ve değil f.toplu {
         eğer f.on_surumu!=f.bag_surumu {
             f.on_surumu=f.bag_surumu; f.on_veri=[]; f.on_son= -2;
         }
@@ -466,7 +512,10 @@ işlev kv_ext2_ham_yaz(alan: tam64,ofs: tam64,adres: tam64,boy: tam32) -> sonuç
     ver kv_ext2_yazici(alan,ofs,b);
 }
 işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
-    ver av_mutasyon(d,y,islem,yanlış);
+    eşleş av_mutasyon(d,y,islem,yanlış) {
+        hata(e)=>{ do_iptal(afd_havuz()); ver hata(e); }
+        tamam(v)=>{ ver tamam(v); }
+    }
 }
 işlev av_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem,akis: mantıksal) -> sonuç<mantıksal,metin> {
     eğer kv_sistem_korumali(d,y) { ver hata("EACCES"); }
@@ -489,9 +538,26 @@ işlev av_fat_planla(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,islem: Fat
             eşleş fat_akis_plan(&değişken f,y.yol,islem,akis) {
                 hata(e) => { eğer f.gerekli<0 { ver hata(e); } }
                 tamam(p) => {
+                    değişken once: tam64=0;
+                    güvensiz { once=vblk_yazim; }
                     eşleş av_fat_islem(d,k,p,f.kayitlar) {
                         hata(e) => { k.kesik=doğru; dizi_yaz(d.baglar,y.indeks,k); ver hata(e); }
-                        tamam(v) => { kd_bag_degisti(); ver tamam(v); }
+                        tamam(v) => {
+                            kd_bag_degisti();
+                            // Yalnız mevcut dosya değişti. Oluşturma, taşıma,
+                            // silme ve akışların nesil farkını koru.
+                            eşleş islem {
+                                FatYazIslem::Degistir(b)=>{ güvensiz {
+                                    eğer değil akis ve k.indeks==0 ve d.taban!=0 ve değil vblk_kilitli {
+                                        do_yazildi(afd_havuz(),y.indeks olarak tam64,afd_adres(y.yol),
+                                            metin_uzunluk(y.yol) olarak tam64,kd_icerik_surumu,once,
+                                            vblk_yazim,d.taban,vblk_o32(d.taban+252) olarak tam64);
+                                    }
+                                } }
+                                _=>{}
+                            }
+                            ver tamam(v);
+                        }
                     }
                 }
             }
