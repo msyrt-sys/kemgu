@@ -1128,6 +1128,7 @@ işlev av_ag_tcp(p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> 
     ekran_cift_yaz("TCP baglanti yok"); ver tamam(doğru);
 }
 işlev av_ag_bosta(p: &değişken AvKabuk) {
+    güvensiz { eğer av_genis!=0 ve değil av_tx_don(vnet_bul()) { ver; } }
     eşleş p.ag {
         hiç => { }
         değer(a) => {
@@ -2654,9 +2655,13 @@ işlev av_ag_ilerlet(d: &değişken KabukDisk) {
 }
 işlev av_is_adim(d: &değişken KabukDisk,p: &değişken AvKabuk) -> mantıksal {
     av_ag_ilerlet(d);
-    // Aynı turda hazır ELF köklerini birlikte gönder. Betik ve disk
-    // hizmetleri aşağıdaki döngüde kendi kullanıcısıyla sırayla yürür.
+    // Aynı turda hazır ELF akışlarını birlikte gönder, fd durumunu yenile.
     güvensiz {
+        eğer av_genis!=0 ve dizi_boyut(d.elf_ag)>0 {
+            değişken v: AvElfAg=dizi_al(d.elf_ag,0);
+            av_ag_toplu(&değişken v);
+            dizi_yaz(d.elf_ag,0,v); av_ag_ilerlet(d);
+        }
         eğer kas_adet>1 {
             değişken hazir: tam64=0;
             değişken simdi: tam64=kgic_sayac();
@@ -4921,6 +4926,14 @@ sabit AV_HALKA_RX: tam64=800;
 // Tek üretici BSP. Aygıt halkadan okurken erken ACK veya RST gelse bile
 // son used görünmeden kayda yeni yazı ve halka iadesi yapılamaz.
 küresel değişken av_tx_kayit: tam64=0;
+küresel değişken av_genis: tam64=0;
+sabit AV_DMA_ADET: tam64=816;
+sabit AV_DMA_BOY: tam64=824;
+çıplak işlev av_tx_yer(k: tam64,boy: tam32) -> tam32 {
+    değişken tut: tam32=kg_oku64(k+AV_DMA_BOY) olarak tam32;
+    eğer tut>boy { boy=tut; }
+    ver AV_TCP_HALKA-boy;
+}
 sabit AV_HALKA_TX: tam64=808;
 sabit AV_HALKA_BLOK: tam64=65584;
 // Soketler kabuğun ve dosya hizmetinin son belleğini alamaz: bölge ayırma başarısızlığı çekirdeği durdurur.
@@ -4950,6 +4963,7 @@ sabit AV_HALKA_PAY: tam64=2097152;
     kg_yaz64(k+AV_HALKA_RX,0); kg_yaz64(k+AV_HALKA_TX,0);
 } }
 çıplak işlev av_tcp_birak(k: tam64) {
+    eğer kg_oku64(k+AV_DMA_ADET)!=0 { ver; }
     eğer k==av_tx_kayit { ver; }
     av_halka_birak(k); kg_yaz64(k,0);
 }
@@ -5061,6 +5075,7 @@ işlev av_tcp_girdi(v: &değişken AvElfAg,n: tam32) -> mantıksal {
 işlev av_ag_pompa(v: &değişken AvElfAg) {
     güvensiz { eğer sk_alan==0 { ver; } }
     değişken i: tam32=0;
+    güvensiz { eğer av_genis!=0 { i=8; } }
     iken i<8 {
         değişken n: tam32=arm_ag_ham_oku(&değişken v.ag);
         eğer n==0 { i=8; } değilse {
@@ -5098,25 +5113,27 @@ işlev av_ag_pompa(v: &değişken AvElfAg) {
                     }
                     // Her sokete sınırlı sıra ver. Pencere, RTO ve Nagle
                     // kararını her kesit için TCP motoru yeniden verir.
-                    değişken kalan: tam32=8;
-                    iken kalan>0 ve bit==0 ve arm_ag_tx_hazir(&değişken v.ag) {
-                        değişken n: tam32=tcp_cikar(&değişken b,v.ag.tx,34,simdi);
-                        eğer n<=0 { kalan=0; } değilse {
-                            eth_yaz(v.ag.tx,kg_oku64(k+AV_MAC),v.ag.ar.mac,2048);
-                            ip4_yaz(v.ag.tx,b.ip,b.es,6,n,1);
-                            eğer değil arm_ag_gonder(&değişken v.ag,34+n) { bit=4; }
-                            kalan=kalan-1;
+                    eğer av_genis==0 {
+                        değişken kalan: tam32=8;
+                        iken kalan>0 ve bit==0 ve arm_ag_tx_hazir(&değişken v.ag) {
+                            değişken n: tam32=tcp_cikar(&değişken b,v.ag.tx,34,simdi);
+                            eğer n<=0 { kalan=0; } değilse {
+                                eth_yaz(v.ag.tx,kg_oku64(k+AV_MAC),v.ag.ar.mac,2048);
+                                ip4_yaz(v.ag.tx,b.ip,b.es,6,n,1);
+                                eğer değil arm_ag_gonder(&değişken v.ag,34+n) { bit=4; }
+                                kalan=kalan-1;
+                            }
                         }
-                    }
-                    // Dolu kuyruk kapanış ve bağlantı vadelerini durdurmaz.
-                    eğer kalan>0 ve bit==0 { tcp_sure(&değişken b,simdi); }
+                        // Dolu kuyruk kapanış ve bağlantı vadelerini durdurmaz.
+                        eğer kalan>0 ve bit==0 { tcp_sure(&değişken b,simdi); }
+                    } değilse { tcp_sure(&değişken b,simdi); }
                     *t=b;
                     eğer b.rx_boy>0 veya b.durum==TCP_KAPAT_BEKLE veya b.durum==TCP_KAPALI veya b.durum>=TCP_KAPANIYOR { bit=bit|1; }
                     eğer b.durum==TCP_KAPALI {
                         bit=bit|4;
                         eğer (*p).dinleyen!=0 veya fd==0 { av_tcp_birak(k); }
                     }
-                    eğer (b.durum==TCP_BAGLI veya b.durum==TCP_KAPAT_BEKLE) ve b.tx_boy<dizi_boyut(b.tx) ve k!=av_tx_kayit { bit=bit|2; }
+                    eğer (b.durum==TCP_BAGLI veya b.durum==TCP_KAPAT_BEKLE) ve b.tx_boy<dizi_boyut(b.tx) ve av_tx_yer(k,b.tx_boy)>0 ve k!=av_tx_kayit { bit=bit|2; }
                 }
                 eğer fd!=0 { kg_yaz64(fd+40,bit); }
             }
@@ -5255,6 +5272,247 @@ işlev av_tcp_oku(b: &değişken TcpBag,buf: Dizi<dtam8>,c: tam64,n: tam32) -> t
     tcp_rx_tuket(b,n);
     ver n;
 }
+// Büyük kuyruk yalnız ELF TCP taşıyıcısına ait. Eski kabuk taşıyıcısına
+// geçerken önce TÜM used kayıtları, sonra sıfırlama onayı gerekir.
+// Python: desc=16*n, avail=6+2*n, used=6+8*n. Her biri 16 hizalı.
+// Dört ardışık tanımlayıcı tek zincire, 1600 bayt da o zincirin
+// sahibine, başlığına veya denetim çerçevesine ayrılır.
+sabit AV_RX_SAYI: tam32=256;
+sabit AV_RX_ADIM: tam64=2112;
+sabit AV_RX_A: tam64=4096;
+sabit AV_RX_U: tam64=4624;
+sabit AV_RX_BUF: tam64=6688;
+sabit AV_TX_D: tam64=AV_RX_BUF+256*AV_RX_ADIM;
+küresel değişken av_tx_n: tam32=0;
+küresel değişken av_tx_d: tam64=0;
+küresel değişken av_tx_a: tam64=0;
+küresel değişken av_tx_u: tam64=0;
+küresel değişken av_tx_buf: tam64=0;
+küresel değişken av_tx_son: tam32=0;
+küresel değişken av_tx_iade: tam32=0;
+küresel değişken av_tx_sira: tam32=0;
+küresel değişken av_rx_son: tam32=0;
+küresel değişken av_tx_bildirim: tam64=0;
+küresel değişken av_rx_bildirim: tam64=0;
+küresel değişken av_tx_paket: tam64=0;
+küresel değişken av_tx_sahip: tam64=0;
+küresel değişken av_tx_alan: tam64=0;
+küresel değişken av_tx_ariza: mantıksal=yanlış;
+
+çıplak işlev av_tx_duzen(d: tam64,n: tam32) {
+    av_tx_n=n; av_tx_d=d;
+    av_tx_a=d+(n olarak tam64)*16;
+    av_tx_u=av_tx_a+(n olarak tam64)*2+16;
+    av_tx_buf=av_tx_u+(n olarak tam64)*8+16;
+    av_tx_son=0; av_tx_iade=0; av_tx_sira=0; av_rx_son=0;
+}
+çıplak işlev av_tx_sahiplen(p: tam64,k: tam64,boy: tam32) {
+    // Kapanış ve RST'de de k yaşar. Sırasız iade için ilk zincirden
+    // son iadeye kadar en eski baytı sabit tut. ACK bu sayacı azaltmaz.
+    kg_yaz64(p,k);
+    eğer kg_oku64(k+AV_DMA_ADET)==0 { kg_yaz64(k+AV_DMA_BOY,boy olarak tam64); }
+    kg_yaz64(k+AV_DMA_ADET,kg_oku64(k+AV_DMA_ADET)+1);
+}
+çıplak işlev av_tx_topla() {
+    değişken son: tam32=(vblk_o16(av_tx_u+2) olarak tam32)&65535;
+    eğer av_tx_iade==son veya av_tx_ariza { ver; }
+    vblk_dsb();
+    eğer ((son-av_tx_iade)&65535)>((av_tx_son-av_tx_iade)&65535) { av_tx_ariza=doğru; ver; }
+    iken av_tx_iade!=son {
+        değişken a: tam64=av_tx_u+4+((av_tx_iade%av_tx_n) olarak tam64)*8;
+        değişken id: tam32=vblk_o32(a);
+        eğer id<0 veya id>=av_tx_n veya (id&3)!=0 { av_tx_ariza=doğru; ver; }
+        değişken p: tam64=av_tx_buf+(id olarak tam64)*400;
+        değişken k: tam64=kg_oku64(p);
+        eğer k==0 veya kg_oku64(k+AV_DMA_ADET)==0 { av_tx_ariza=doğru; ver; }
+        kg_yaz64(k+AV_DMA_ADET,kg_oku64(k+AV_DMA_ADET)-1);
+        eğer kg_oku64(k+AV_DMA_ADET)==0 { kg_yaz64(k+AV_DMA_BOY,0); }
+        kg_yaz64(p,0); av_tx_iade=(av_tx_iade+1)&65535;
+    }
+}
+çıplak işlev av_tx_bos() -> tam32 {
+    eğer av_tx_ariza veya ((av_tx_son-av_tx_iade)&65535)>=av_tx_n/4 { ver -1; }
+    değişken id: tam32=av_tx_sira;
+    iken kg_oku64(av_tx_buf+(id olarak tam64)*400)!=0 {
+        id=(id+4)%av_tx_n;
+        eğer id==av_tx_sira { ver -1; }
+    }
+    ver id;
+}
+çıplak işlev av_tx_ekle(id: tam32,k: tam64,boy: tam32) {
+    av_tx_sahiplen(av_tx_buf+(id olarak tam64)*400,k,boy);
+    vblk_y16(av_tx_a+4+((av_tx_son%av_tx_n) olarak tam64)*2,id olarak dtam16);
+    av_tx_sira=(id+4)%av_tx_n;
+    av_tx_son=(av_tx_son+1)&65535; av_tx_paket=av_tx_paket+1;
+}
+çıplak işlev av_tx_yay(taban: tam64) {
+    vblk_dsb(); vblk_y16(av_tx_a+2,av_tx_son olarak dtam16);
+    vblk_dsb();
+    eğer ((vblk_o16(av_tx_u) olarak tam32)&1)!=0 { ver; }
+    vblk_y32(taban+VM_QUEUE_NOTIFY,1);
+    av_tx_bildirim=av_tx_bildirim+1;
+}
+çıplak işlev av_tx_don(taban: tam64) -> mantıksal {
+    eğer av_genis==0 { ver doğru; }
+    av_tx_topla();
+    eğer av_tx_ariza veya av_tx_son!=av_tx_iade { ver yanlış; }
+    eğer değil avm_sifirla(taban) { av_tx_ariza=doğru; ver yanlış; }
+    eğer vnet_kur(taban)!=0 { av_tx_ariza=doğru; ver yanlış; }
+    av_genis=0; ver doğru;
+}
+çıplak işlev av_tx_ac(taban: tam64) {
+    eğer av_genis!=0 veya av_tx_kayit!=0 veya vnet_tx_kilitli veya av_tx_ariza { ver; }
+    vblk_y32(taban+VM_QUEUE_SEL,1);
+    değişken n: tam32=vblk_o32(taban+VM_QUEUE_NUM_MAX);
+    vblk_y32(taban+VM_QUEUE_SEL,0);
+    eğer n<256 veya n>32768 veya (n&(n-1))!=0 veya vblk_o32(taban+VM_QUEUE_NUM_MAX)<AV_RX_SAYI { ver; }
+    değişken boy: tam64=AV_TX_D+32+(n olarak tam64)*426;
+    eğer av_tx_sahip==0 {
+        eğer kem_son-kem_bump<boy+4096+AV_HALKA_PAY+2*AV_HALKA_BLOK { ver; }
+        değişken p: tam64=avm_dma_al(boy);
+        eğer p==0 { ver; }
+        // Aygıta verilen alanı yalnız bu taşıyıcı yönetir, kabukla paylaşılmaz.
+        değişken tek: tekkez<tam64> =tekkez_olustur(p);
+        av_tx_sahip=kullan(tek); av_tx_alan=boy;
+    }
+    eğer boy>av_tx_alan { ver; }
+    değişken r: tam64=(av_tx_sahip+4095)&(-4096);
+    değişken oz: tam32=vnet_ozellik;
+    eğer değil avm_ozellik(taban,oz) { av_tx_ariza=doğru; ver; }
+    av_genis=r; av_tx_duzen(r+AV_TX_D,n);
+    kap_sifir(r,AV_RX_BUF); kap_sifir(av_tx_d,boy-AV_TX_D);
+    değişken i: tam64=0;
+    iken i<256 {
+        değişken p: tam64=r+AV_RX_BUF+i*AV_RX_ADIM;
+        kg_yaz64(p,p+48); kg_yaz64(p+16,1); kg_yaz64(p+24,0);
+        vblk_y64(r+i*16,p+36); vblk_y32(r+i*16+8,2060);
+        vblk_y16(r+i*16+12,2 olarak dtam16);
+        vblk_y16(r+AV_RX_A+4+i*2,(i olarak tam32) olarak dtam16); i=i+1;
+    }
+    vblk_dsb(); vblk_y16(r+AV_RX_A+2,256 olarak dtam16);
+    eğer değil avm_kuyruk(taban,0,AV_RX_SAYI,r,r+AV_RX_A,r+AV_RX_U) veya
+         değil avm_kuyruk(taban,1,n,av_tx_d,av_tx_a,av_tx_u) {
+        av_tx_don(taban); ver;
+    }
+    // Eski tek tamponlu taşıyıcı, farklı kuyruk etkin iken yazamaz.
+    vnet_tx_kilitli=doğru;
+    vblk_y16(vnet_dma+NO_TXAVAIL+2,((vblk_o16(vnet_dma+NO_TXUSED+2) olarak tam32)+1) olarak dtam16);
+    vblk_y32(taban+VM_STATUS,15); vblk_y32(taban+VM_QUEUE_NOTIFY,0);
+}
+// Alma tamponu yalnız TCP işlemi bitene kadar ödünçtür. Başlık ve
+// veri doğrudan DMA alanından okunur. İade grup başına bir kez.
+işlev av_rx_topla(v: &değişken AvElfAg) {
+    güvensiz {
+        değişken r: tam64=av_genis;
+        değişken son: tam32=(vblk_o16(r+AV_RX_U+2) olarak tam32)&65535;
+        eğer son==av_rx_son { ver; }
+        vblk_dsb();
+        eğer ((son-av_rx_son)&65535)>256 { av_tx_ariza=doğru; ver; }
+        değişken eski: Dizi<dtam8> = v.ag.rx;
+        iken av_rx_son!=son {
+            değişken u: tam64=r+AV_RX_U+4+((av_rx_son&255) olarak tam64)*8;
+            değişken id: tam32=vblk_o32(u);
+            değişken boy: tam32=vblk_o32(u+4);
+            eğer id<0 veya id>=256 { av_tx_ariza=doğru; ver; }
+            değişken p: tam64=r+AV_RX_BUF+(id olarak tam64)*AV_RX_ADIM;
+            eğer boy>=26 ve boy<=1530 {
+                değişken n: tam32=boy-12;
+                kg_yaz64(p+8,(n olarak tam64)|((n olarak tam64)<<32));
+                v.ag.rx=av_halka_dizi(p);
+                v.ag.ar.rx=v.ag.ar.rx+1; v.ag.ar.rx_bayt=v.ag.ar.rx_bayt+(n olarak tam64);
+                eğer değil av_tcp_girdi(v,n) { arm_ag_l3(&değişken v.ag,n); }
+                v.ag.rx=eski;
+            } değilse { v.ag.ar.atilan=v.ag.ar.atilan+1; }
+            vblk_y16(r+AV_RX_A+4+((av_rx_son&255) olarak tam64)*2,id olarak dtam16);
+            av_rx_son=(av_rx_son+1)&65535;
+        }
+        vblk_dsb(); vblk_y16(r+AV_RX_A+2,((av_rx_son+256)&65535) olarak dtam16);
+        vblk_dsb();
+        eğer ((vblk_o16(r+AV_RX_U) olarak tam32)&1)!=0 { ver; }
+        vblk_y32(v.ag.taban+VM_QUEUE_NOTIFY,0);
+        av_rx_bildirim=av_rx_bildirim+1;
+    }
+}
+// Önce boş zincir bul, sonra TCP sıra uzayını ilerlet. Denetim,
+// yoklama ve yeniden iletim için tam çerçeve zincirin kendi alanında.
+işlev av_tx_grup(v: &değişken AvElfAg,b: &değişken TcpBag,k: tam64,simdi: tam64) -> tam32 {
+    güvensiz {
+        değişken buf: Dizi<dtam8> = v.ag.tx;
+        değişken tx: tam64=kg_oku64(k+AV_HALKA_TX)+32;
+        değişken adet: tam32=0;
+        iken adet<16 {
+            değişken id: tam32=av_tx_bos();
+            eğer id<0 { ver adet; }
+            değişken once: tam32=b.tx_ucus;
+            değişken bas: tam32=(b.tx_ilk+once)%AV_TCP_HALKA;
+            değişken h: tam32=tcp_ayrik_cikar(b,buf,34,simdi);
+            değişken n: tam32=b.tx_ucus-once;
+            eğer h==0 {
+                h=tcp_cikar(b,buf,34,simdi);
+                eğer h<=0 { ver adet; }
+            }
+            değişken p: tam64=av_tx_buf+(id olarak tam64)*400+16;
+            değişken d: tam64=av_tx_d+(id olarak tam64)*16;
+            değişken boy: tam32=34+h+n;
+            vblk_y64(p,0); vblk_y32(p+8,0);
+            eth_yaz(buf,kg_oku64(k+AV_MAC),v.ag.ar.mac,2048);
+            ip4_yaz(buf,b.ip,b.es,6,h+n,1);
+            eğer n>0 {
+                değişken ilk: tam32=AV_TCP_HALKA-bas;
+                eğer ilk>n { ilk=n; }
+                değişken veri: tam64=tx+(bas olarak tam64);
+                değişken t: tam64=((65535^ag_be16(buf,50)) olarak tam64)+(n olarak tam64)+av_tx_toplam(veri,ilk,0);
+                eğer n>ilk { t=t+av_tx_toplam(tx,n-ilk,ilk); }
+                iken t>65535 { t=(t&65535)+(t>>16); }
+                ag_y16(buf,50,65535^t);
+                av_tx_tanim(d,p,46+h,id+1);
+                değişken son: tam32=id+2;
+                eğer n>ilk {
+                    av_tx_tanim(d+16,veri,ilk,son);
+                    veri=tx; ilk=n-ilk; d=d+16; son=son+1;
+                }
+                eğer boy<60 {
+                    vblk_y64(p+120,0);
+                    av_tx_tanim(d+16,veri,ilk,son);
+                    av_tx_tanim(d+32,p+120,60-boy,0);
+                    boy=60;
+                } değilse { av_tx_tanim(d+16,veri,ilk,0); }
+            } değilse {
+                eğer boy<60 { vblk_y64(p+64,0); boy=60; }
+                av_tx_tanim(d,p,12+boy,0);
+            }
+            değişken i: tam32=0;
+            iken i<34+h { vblk_y8(p+12+(i olarak tam64),dizi_al(buf,i)); i=i+1; }
+            av_tx_ekle(id,k,b.tx_boy);
+            v.ag.ar.tx=v.ag.ar.tx+1; v.ag.ar.tx_bayt=v.ag.ar.tx_bayt+(boy olarak tam64);
+            adet=adet+1;
+        }
+        ver adet;
+    }
+}
+işlev av_ag_toplu(v: &değişken AvElfAg) {
+    güvensiz {
+        eğer av_genis==0 veya av_tx_ariza { ver; }
+        av_tx_topla(); av_rx_topla(v);
+        değişken simdi: tam64=arm_ag_ms(&değişken v.ag);
+        değişken i: tam64=0;
+        değişken once: tam32=av_tx_son;
+        iken i<(SK_ADET olarak tam64) {
+            değişken k: tam64=sk_alan+i*SK_ADIM; i=i+1;
+            eğer kg_oku64(k)!=0 {
+                değişken s: *SkKayit=k olarak *SkKayit;
+                eğer (*s).tcp!=0 {
+                    değişken t: *TcpBag=(*s).tcp olarak *TcpBag;
+                    değişken b: TcpBag=*t;
+                    eğer b.durum!=TCP_KAPALI {
+                        av_tx_grup(v,&değişken b,k,simdi); *t=b;
+                    }
+                }
+            }
+        }
+        eğer once!=av_tx_son { av_tx_yay(v.ag.taban); }
+    }
+}
 kullan drivers::ag::tcp::{ tcp_ayrik_cikar };
 // İzin denetiminden geçmiş kullanıcı aralığını bir kez kopyala.
 // Farklı hizalamada iki kaynak sözcüğünü birleştir. İki uçta da
@@ -5378,6 +5636,8 @@ işlev av_elf_tcp(v: &değişken AvElfAg,t: tam64,s: tam64,num: tam64,c: tam64,d
     güvensiz {
         değişken q: *SkKayit=k olarak *SkKayit;
         değişken kayit: SkKayit=*q;
+        eğer num==76 ve değil av_tx_don(v.ag.taban) { ver av_ag_bekle(t,s); }
+        av_ag_toplu(v);
         eğer num==76 {
             eğer c<=0 veya c>131071 veya (c&65535)==0 veya d<1 veya d>8 veya kayit.durum!=0 { ver -22; }
             değişken port: tam32=(c&65535) olarak tam32;
@@ -5392,10 +5652,16 @@ işlev av_elf_tcp(v: &değişken AvElfAg,t: tam64,s: tam64,num: tam64,c: tam64,d
             eğer kayit.durum!=0 veya c<=0 veya c>4294967295 veya d<1 veya d>65535 { ver -22; }
             eğer değil arm_ag_kira(&değişken v.ag) { ver -19; }
             değişken komsu: tam64=ip4_sonraki(v.ag.l3.ip,v.ag.l3.onek,v.ag.l3.gecit,c);
-            değişken mac: tam64=arm_ag_komsu(&değişken v.ag,komsu);
+            değişken mac: tam64=arp_bul(v.ag.l3.arp,komsu,arm_ag_ms(&değişken v.ag));
+            eğer mac<=0 {
+                eğer değil av_tx_don(v.ag.taban) { ver av_ag_bekle(t,s); }
+                mac=arm_ag_komsu(&değişken v.ag,komsu);
+            }
             eğer mac<=0 { ver -113; }
+            eğer v.ag.ar.model==7 { av_tx_ac(v.ag.taban); }
             v.ag.tcp_sira=(v.ag.tcp_sira+1)&16383;
             av_tcp_kur(v,k,mac,c,49152+v.ag.tcp_sira,d olarak tam32,doğru);
+            av_ag_toplu(v);
         }
         av_ag_pompa(v);
         eğer num==77 {
@@ -5423,13 +5689,19 @@ işlev av_elf_tcp(v: &değişken AvElfAg,t: tam64,s: tam64,num: tam64,c: tam64,d
             eğer d>16384 { ver -22; }
             eğer değil afd_aralik(c,d,yanlış) { ver -14; }
             eğer b.kapat veya (b.durum!=TCP_BAGLI ve b.durum!=TCP_KAPAT_BEKLE) { ver -32; }
-            eğer av_tx_kayit==k veya b.tx_boy==AV_TCP_HALKA { ver av_ag_bekle(t,s); }
+            eğer av_tx_kayit==k veya av_tx_yer(k,b.tx_boy)<=0 { ver av_ag_bekle(t,s); }
             değişken tx: tam64=kg_oku64(k+AV_HALKA_TX)+32;
             // Önceki ABI ile aynı kısmi yazı sınırını koru.
             değişken istek: tam32=d olarak tam32;
             eğer istek>dizi_boyut(v.ag.tcp_bayt) { istek=dizi_boyut(v.ag.tcp_bayt); }
+            değişken yer: tam32=av_tx_yer(k,b.tx_boy);
+            eğer istek>yer { istek=yer; }
             değişken adet: tam32=av_tcp_yaz(&değişken b,tx,c,istek);
-            eğer av_tx_kayit==0 ve arm_ag_tx_hazir(&değişken v.ag) ve arm_ag_bagli(v.ag.taban) {
+            eğer av_genis!=0 {
+                eğer kg_oku64(k+AV_DMA_ADET)!=0 { kg_yaz64(k+AV_DMA_BOY,kg_oku64(k+AV_DMA_BOY)+(adet olarak tam64)); }
+                eğer av_tx_grup(v,&değişken b,k,arm_ag_ms(&değişken v.ag))>0 { av_tx_yay(v.ag.taban); }
+                eğer av_tx_yer(k,b.tx_boy)==0 { kg_yaz64(s+40,kg_oku64(s+40)&(~2)); }
+            } değilse eğer av_tx_kayit==0 ve arm_ag_tx_hazir(&değişken v.ag) ve arm_ag_bagli(v.ag.taban) {
                 değişken paket: tam32=av_tcp_toplu(v,&değişken b,k,tx,vnet_dma);
                 eğer paket>0 {
                     av_tx_kayit=k; vnet_tx_kilitli=doğru;
@@ -5461,6 +5733,7 @@ işlev av_elf_tcp(v: &değişken AvElfAg,t: tam64,s: tam64,num: tam64,c: tam64,d
     }
 }
 işlev av_ag_istek(v: &değişken AvElfAg,b: &değişken KsvBaglam,num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
+    eğer (num==73 veya num==82 veya num==86) ve değil av_tx_don(v.ag.taban) { ver -11; }
     değişken t: tam64=afd_tablo(b.r);
     eğer num==82 { ver av_ag_adres(&değişken v.ag,a,c); }
     eğer num==83 { ver av_ag_bilgi(&değişken v.ag,a,c); }

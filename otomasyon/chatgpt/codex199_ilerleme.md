@@ -26,3 +26,12 @@ kaynağına veya kullanıcı çalışma zamanına müdahale edilmedi.
 Ortadaki süre 196,238 ms, ilk engellenen yazıdan iadeye 126,592 ms.
 QEMU ana iş parçacığı 81,554 ms, vCPU 75,389 ms, sunucu 28,823 ms CPU.
 Sayaç sınırları bulgularda. Hazır ARM imajıyla seçili tekrar C199-001.
+
+## 3 · Uçuş ve iade
+
+01.19. ELF istemcisi için 256 ve üzeri split kuyruk, her zincire
+dört tanımlayıcı. Aynı anda 64 zincir ve iki kayıt, ters sıra,
+indeks sarması, erken ACK, sıfırlama ve hatalı iade modelden geçti.
+Altı bozma doğru çıkışlarla reddedildi (10, 12, 13, 14, 15, 17).
+ARM imajı, onarım181 ve 196 geçti. Seçili takım C199-001.
+NO_NOTIFY uygulandıktan sonra tek 4 MiB örneği 46,949 ms.

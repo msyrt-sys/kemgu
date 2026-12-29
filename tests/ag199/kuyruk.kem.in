@@ -1,0 +1,45 @@
+// Python: 256//4=64 zincir. 65535+64 & 65535=63.
+// İlk yuva sonda döner, diğer bağ arada tümünün iadesini görür.
+küresel değişken sifir: tam32=0;
+çıplak işlev avm_sifirla(t: tam64) -> mantıksal { güvensiz { sifir=sifir+1; ver doğru; } }
+çıplak işlev vnet_kur(t: tam64) -> tam32 { ver 0; }
+işlev iade(id: tam32) {
+    güvensiz {
+        değişken son: tam32=(vblk_o16(av_tx_u+2) olarak tam32)&65535;
+        vblk_y32(av_tx_u+4+((son%256) olarak tam64)*8,id);
+        vblk_y16(av_tx_u+2,((son+1)&65535) olarak dtam16);
+    }
+}
+işlev main() -> tam32 {
+    değişken m: Dizi<dtam8> = bayt_sifir(120000);
+    değişken p: tam64=ag_dizi_adres(m,1);
+    değişken k: tam64=p+110000; değişken j: tam64=k+1024;
+    güvensiz {
+        av_genis=p; av_tx_duzen(p,256);
+        av_tx_son=65535; av_tx_iade=65535;
+        vblk_y16(av_tx_u+2,65535 olarak dtam16);
+        değişken i: tam32=0;
+        iken i<64 {
+            değişken id: tam32=av_tx_bos();
+            eğer id!=4*i { ver 10; }
+            eğer (i&1)==0 { av_tx_ekle(id,k,4096); }
+            değilse { av_tx_ekle(id,j,65536); }
+            i=i+1;
+        }
+        eğer av_tx_son!=63 veya av_tx_bos()!= -1 veya kg_oku64(k+AV_DMA_ADET)!=32 veya kg_oku64(j+AV_DMA_ADET)!=32 { ver 11; }
+        eğer av_tx_yer(k,0)!=61440 veya av_tx_yer(j,0)!=0 { ver 12; }
+        eğer av_tx_don(1) veya sifir!=0 { ver 13; }
+        i=63;
+        iken i>0 { iade(i*4); i=i-1; }
+        av_tx_topla();
+        eğer av_tx_ariza veya av_tx_iade!=62 veya kg_oku64(k+AV_DMA_ADET)!=1 veya kg_oku64(j+AV_DMA_ADET)!=0 { ver 14; }
+        eğer av_tx_yer(k,0)!=61440 veya av_tx_yer(j,0)!=65536 veya av_tx_bos()!=4 { ver 15; }
+        iade(0);
+        eğer değil av_tx_don(1) veya sifir!=1 veya av_genis!=0 veya av_tx_yer(k,0)!=65536 { ver 16; }
+        av_genis=p;
+        av_tx_ekle(4,k,1024);
+        iade(8); av_tx_topla();
+        eğer değil av_tx_ariza veya av_tx_don(1) veya kg_oku64(k+AV_DMA_ADET)!=1 { ver 17; }
+    }
+    ver 0;
+}
