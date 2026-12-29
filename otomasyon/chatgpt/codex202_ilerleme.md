@@ -22,3 +22,13 @@ geri alındı. Düz desen doğrulama için 1 MiB'de 1,29×. regex-kahin
 6000 desen, hiz187, hiz195 ve lig198 geçti. Üst yarı maskesi, blok
 sınırı ve grup adayı bozmaları kırmızı. Görev tabanıyla 100000 metin
 ve 1 MiB eşliği geçti. Seçici tam takımı önerdi.
+
+## 3. Metin
+
+02.07 · 100000 tur ve 1 MiB eşliği, hiz187, hiz195, lig198 ve mevcut
+aramayı, UTF-8'i, blok sınırını bozan denemeler geçti. Seçim test_tumu.
+Geniş maskeyi bölen deneme indekste 0,56× verdi. Baytı önce bölünce
+indeks 1,23×, son_indeks 1,85×, bul_tum 1,27×, degistir_ilk 2,88×,
+kod_noktalari 1,82×, tekrarla 1,54×. Üçlü biriktirme (0,86×)
+ve JSON işaret biti çevirme (13 süreçte 0,57×) geri alındı. Tek
+tahsis mevcut metin yerleşikleriyle bütün boylarda garanti edilemiyor.
