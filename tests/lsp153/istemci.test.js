@@ -22,7 +22,7 @@ function paket(m) {
     return Buffer.concat([Buffer.from('Content-Length: ' + b.length + '\r\n\r\n'), b]);
 }
 
-function sahte() {
+function sahte(textDocumentSync = 2) {
     const p = new EventEmitter();
     p.pid = 1;
     p.exitCode = null;
@@ -34,7 +34,7 @@ function sahte() {
     p.stdin.end = () => p.emit('close', 0);
     const oku = okuyucu(m => {
         p.gelen.push(m);
-        if (m.method === 'initialize') p.yaz({id: m.id, result: {capabilities: {definitionProvider: true}}});
+        if (m.method === 'initialize') p.yaz({id: m.id, result: {capabilities: {definitionProvider: true, textDocumentSync}}});
         if (m.method === 'shutdown' && !p.asili) p.yaz({id: m.id, result: null});
     });
     p.stdin.write = veri => oku(Buffer.from(veri));
@@ -189,4 +189,37 @@ test('komutlar kaydedilmiş dosyayı ayrı argümanla verir', async () => {
     assert.deepEqual(o.isler.map(k => [k.yol, ...k.args]),
         [[yol, '--check', d.uri.fsPath], [yol, 'calistir', d.uri.fsPath]]);
     await dur();
+});
+
+test('kendiliğinden yayın, geç sürüm, bilinmeyen, kapalı ve silinen belge', async t => {
+    const d = belge(), o = ortam(d), p = sahte();
+    t.after(o.basla(() => p));
+    await olay();
+    const tani = [{message: 'eksik', code: 'T002', range: aralik(1, 2)}];
+    p.tani(d, []);
+    p.tani(d, tani);
+    assert.equal(o.tarihce.at(-1)[1][0]?.code, 'T002', 'beklemeyen belgeye yayın kayboldu');
+    p.tani(d, [], d.version - 1);
+    assert.equal(o.tarihce.at(-1)[1][0]?.code, 'T002', 'eski sürüm güncel tanıyı sildi');
+    p.tani(d, [], d.version);
+    assert.deepEqual(o.tarihce.at(-1), ['tani', []]);
+    const n = o.tarihce.length;
+    p.tani(belge('yabancı.kem'), tani);
+    assert.equal(o.tarihce.length, n);
+    o.olaylar.emit('sil', {files: [d.uri]});
+    assert.deepEqual(o.tarihce.at(-1), ['sil', d.uri]);
+    p.tani(d, []);
+    p.tani(d, tani);
+    assert.equal(o.tarihce.at(-1)[0], 'sil');
+    d.isClosed = true;
+    o.olaylar.emit('kapat', d);
+    const yeni = belge();
+    o.olaylar.emit('ac', yeni);
+    p.tani(yeni, tani);
+    assert.equal(o.tarihce.at(-1)[1][0].code, 'T002');
+    yeni.isClosed = true;
+    o.olaylar.emit('kapat', yeni);
+    p.tani(yeni, []);
+    p.tani(yeni, tani);
+    assert.deepEqual(o.tarihce.at(-1), ['sil', yeni.uri]);
 });

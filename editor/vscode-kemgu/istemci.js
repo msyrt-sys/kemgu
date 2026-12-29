@@ -43,11 +43,13 @@ function etkinlestir(v, baglam, spawn) {
     const dil = {language: 'kemgu', scheme: 'file'};
     const uygun = d => d?.languageId === dil.language && d.uri.scheme === dil.scheme;
     const aralik = ({start: a, end: b}) => new v.Range(a.line, a.character, b.line, b.character);
+    const silinen = new WeakSet();
     let oturum, kapali = false, tekrar = 0;
 
     function baslat() {
         const p = spawn(yol, ['--lsp'], {stdio: ['pipe', 'pipe', 'ignore']});
         const bekleyen = new Map();
+        const acik = new Map();
         const kuyruk = new Map();
         let no = 0, bitti = false, yetenek;
         let tamam;
@@ -94,12 +96,14 @@ function etkinlestir(v, baglam, spawn) {
             }
         }
 
-        // Bu sunucu her açma, değişiklik ve kapatma için sırayla bir bildirim
-        // gönderir. Sürüm göndermediğinden aynı URI yeniden açıldığında bile
-        // eski bildirimin ait olduğu belge nesnesini ve sürümü koru.
+        // Açık belge kimliğini sakla. Sürümsüz yanıtlar aynı URI kapatılıp
+        // yeniden açılsa da gönderildikleri sıradaki belgeye aittir.
         function bildir(d, tur, degisimler) {
-            if (!uygun(d) || !yetenek || kapali) return;
+            if (!uygun(d) || !yetenek || kapali || silinen.has(d)) return;
             const uri = d.uri.toString();
+            if (tur === 'didOpen') acik.set(uri, d);
+            else if (acik.get(uri) !== d) return;
+            if (tur === 'didClose') acik.delete(uri);
             const textDocument = {uri};
             if (tur !== 'didClose') textDocument.version = d.version;
             if (tur === 'didOpen') Object.assign(textDocument, {languageId: 'kemgu', text: d.getText()});
@@ -114,12 +118,14 @@ function etkinlestir(v, baglam, spawn) {
             if (m.method === 'textDocument/publishDiagnostics') {
                 const {uri, diagnostics, version} = m.params;
                 const sira = kuyruk.get(uri);
-                if (!sira?.length) return;
-                const {d, surum} = sira.shift();
-                if (sira.length) return;
-                kuyruk.delete(uri);
-                if (kapali || d.isClosed || d.version !== surum ||
-                    (version != null && version !== surum)) return;
+                const d = acik.get(uri);
+                const surum = d?.version;
+                if (sira) {
+                    const onceki = sira.shift();
+                    if (!sira.length) kuyruk.delete(uri);
+                    if (sira.length || onceki.d !== d || onceki.surum !== surum) return;
+                }
+                if (!d || kapali || d.isClosed || (version != null && version !== surum)) return;
                 tanilar.set(d.uri, diagnostics.map(t => {
                     const tani = new v.Diagnostic(aralik(t.range), t.message, (t.severity || 1) - 1);
                     tani.code = t.code;
@@ -226,6 +232,15 @@ function etkinlestir(v, baglam, spawn) {
         }),
         v.commands.registerCommand('kemgu.denetle', () => komut('--check')),
         v.commands.registerCommand('kemgu.calistir', () => komut('calistir')));
+    if (alan.onDidDeleteFiles) ekle(alan.onDidDeleteFiles(({files}) => {
+        const yollar = new Set(files.map(u => u.toString()));
+        for (const d of alan.textDocuments) {
+            if (uygun(d) && yollar.has(d.uri.toString())) {
+                oturum.bildir(d, 'didClose');
+                silinen.add(d);
+            }
+        }
+    }));
     baslat();
     let kapanis;
     function durdur() {

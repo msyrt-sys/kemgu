@@ -21,7 +21,7 @@ function ortam(d, program = yol) {
     const bagla = ad => f => { olaylar.on(ad, f); return kayit(); };
     const alan = {
         isTrusted: true, getConfiguration: () => ({get: () => program}), textDocuments: [d],
-        onDidOpenTextDocument: bagla('ac'), onDidCloseTextDocument: bagla('kapat'),
+        onDidDeleteFiles: bagla('sil'), onDidOpenTextDocument: bagla('ac'), onDidCloseTextDocument: bagla('kapat'),
         onDidChangeTextDocument: bagla('degis'), onDidSaveTextDocument: bagla('kaydet')
     };
     const v = {
