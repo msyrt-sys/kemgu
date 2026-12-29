@@ -285,6 +285,11 @@ genel işlev birlestir_liste(parcalar: Dizi<metin>, ayrac: metin) -> metin {
     // Toplamı geniş hesapla. Sığmayan boyda eski büyüme denetimi geçerli.
     değişken boy = ((adet - 1) olarak tam64) * (metin_uzunluk(ayrac) olarak tam64);
     için p: parcalar { boy = boy + (metin_uzunluk(p) olarak tam64); }
+    // İki parçada ara diziden daha ucuz. Sınırdaki eski tahsis ve
+    // taşma davranışını korumak için yalnız sığan sonucu kısalt.
+    eğer adet == 2 ve boy < 2147483647 {
+        ver metin_birlestir(metin_birlestir(parcalar[0], ayrac), parcalar[1]);
+    }
     eğer boy > 2147483647 { boy = 0; }
     değişken d: Dizi<tam8> = dizi_olustur(boy olarak tam32);
     değişken ilk_mi = doğru;
