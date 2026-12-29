@@ -1,0 +1,42 @@
+// [D-1394, D-1396, D-1398] Yöntemin bileşik parametresinden bağlanan tip, yarım bağlamlı literal ve ilk `ver`i `hiç` olan kapanış
+// geniş değeri (2^33) kırpmadan taşır.
+yapı Cift<A, B> { a: A; b: B; }
+yapı N { a: tam32; }
+uygula N {
+    işlev sar<U>(&kendin, x: U) -> Dizi<U> { ver [x]; }
+    işlev ek<U>(&kendin, a: Dizi<U>, b: U) { dizi_ekle(a, b); }
+    işlev ilk<U>(&kendin, a: Dizi<U>) -> U { ver a[0]; }
+    işlev p2<A, B>(&kendin, d: Dizi<Cift<A, B>>, i: tam32, b: B) -> B { ver d[i].b + b; }
+    işlev kf<U>(&kendin, f: işlev() -> U) -> mantıksal { ver f() == f(); }
+}
+işlev okt<T, E>(d: Dizi<sonuç<T, E>>, y: T) -> T { eşleş d[1] { tamam(z) => { ver z; } hata(e) => { ver y; } } }
+işlev p1<A, B>(d: Cift<A, B>, b: B) -> B { ver d.b; }
+işlev kos<U>(f: işlev() -> U) -> U { ver f(); }
+işlev main() -> tam32 {
+    değişken n = N { a: 1 };
+    değişken x: tam64 = 8589934592;
+    değişken dx: Dizi<tam64> = n.sar(x);
+    n.ek(dx, x + 1);
+    n.ek(dx, 7);
+    eğer (dx[0] != x) veya (dx[1] != 8589934593) veya (dx[2] != 7) { ver 1; }
+    değişken m: metin = n.ilk(n.sar("kem"));
+    eğer metin_esit(m, "kem") == yanlış { ver 2; }
+    eğer n.p2([Cift { a: "x", b: 30 }, Cift { a: "y", b: 8589934592 }], 1, x) != 17179869184 { ver 3; }
+    değişken o = okt([hata("e"), tamam([1, 8589934594])], dx);
+    eğer o[1] != 8589934594 { ver 4; }
+    değişken bos = okt([hata("e"), tamam([])], dx);
+    dizi_ekle(bos, 8589934595);
+    eğer (dizi_boyut(bos) != 1) veya (bos[0] != 8589934595) { ver 5; }
+    değişken p = p1(Cift { a: "hi", b: [1, 8589934592] }, dx);
+    eğer (dizi_boyut(p) != 2) veya (p[1] != x) { ver 6; }
+    değişken k = || { eğer x == 1 { ver hiç; } eğer x == 2 { ver değer(5); } ver değer(9); };
+    eşleş k() { değer(z) => { eğer z != 9 { ver 7; } } hiç => { ver 8; } }
+    değişken g: seçimlik<tam64> = kos(|| { eğer x == 1 { ver hiç; } ver değer(x); });
+    eşleş g { değer(z) => { eğer z != x { ver 9; } } hiç => { ver 10; } }
+    değişken l = [hiç, değer(3), hiç, değer(4)];
+    değişken t: tam32 = 0;
+    için q: l { eşleş q { değer(z) => { t = t + z; } hiç => { t = t + 10; } } }
+    eğer t != 27 { ver 11; }
+    eğer n.kf(|| x) == yanlış { ver 12; }
+    ver 42;
+}

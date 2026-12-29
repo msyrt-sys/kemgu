@@ -1,0 +1,27 @@
+// [D-1394] Yöntem gövdesinin istediği işlem ve gizlilik, bileşik parametreden bağlanan U ile sorulur. [D-1397] Kapanışın dönüşünden bağlanan U ile de.
+yapı S { q: tam32; }
+yapı Ku<T> { v: T; }
+yapı N { a: tam32; }
+özellik Say { işlev say(&kendin) -> tam32; }
+uygula Say için S { işlev say(&kendin) -> tam32 { ver kendin.q; } }
+uygula N {
+    işlev es<U>(&kendin, a: Dizi<U>, b: Dizi<U>) -> mantıksal { ver a[0] == b[0]; }
+    işlev top<U>(&kendin, a: Dizi<U>) -> U { ver a[0] + a[0]; }
+    işlev ks<U>(&kendin, a: Ku<U>) -> mantıksal { ver a.v < a.v; }
+    işlev kf<U>(&kendin, f: işlev() -> U) -> mantıksal { ver f() == f(); }
+    işlev sk<U: Say>(&kendin, f: işlev() -> U) -> tam32 { ver f().say(); }
+    işlev kt<U>(&kendin, a: Dizi<U>) -> U { ver a[0]; }
+}
+işlev f(n: N, s: S, g: sabitsüre<tam32>, x: tam64) {
+    n.es([s], [s]);
+    n.top(["a"]);
+    n.ks(Ku { v: s });
+    n.es([g], [g]);
+    n.kf(|| s);
+    n.kf(|| { ver s; });
+    n.kf(|| g);
+    n.sk(|| 5);
+    değişken z: tam32 = n.kt([g]);
+    eğer n.kt([g]) == 3 { }
+}
+işlev main() -> tam32 { ver 0; }

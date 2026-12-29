@@ -20730,8 +20730,21 @@ işlev arg_beklenen_tam(p: &değişken Ayr, idx: tam32, key: metin, j: tam32, v:
     // [D-1398] Ötekilerin bağlamadığı terimi argümanın kendisi verir: `c2([tamam(1), hata(300)], m)` → Dizi<sonuç<tam32, metin>>. Yarım
     // bağlam tümden düşüyor, öğeler hiç sorulmuyordu.
     t = tam_birlik(p, g, t);
-    eğer metin_icerir(t, "?") ve (metin_baslar(t, "?") == yanlış) ve (dizi_al(p.a_tk, v) != TK_LAMBDA) { t = tam_birlik(p, t, tam_dogal(p, v)); }
+    eğer metin_icerir(t, "?") ve (metin_baslar(t, "?") == yanlış) ve (dizi_al(p.a_tk, v) != TK_LAMBDA) {
+        değişken oz: metin = tam_dogal(p, v);
+        // Alanı belirsiz yapı literalini (`Cift { a: 1, b: [] }`) üretici bu yoldan örnekleyemiyor: T014 kalır.
+        eğer (metin_icerir(oz, "?") == yanlış) veya (yapi_lit_var_mi(p, v) == yanlış) { t = tam_birlik(p, t, oz); }
+    }
     ver t;
+}
+işlev yapi_lit_var_mi(p: &değişken Ayr, n: tam32) -> mantıksal {
+    eğer dizi_al(p.a_tk, n) == TK_YAPI_OLUSTUR { ver doğru; }
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, n) {
+        eğer yapi_lit_var_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + i)) { ver doğru; }
+        i = i + 1;
+    }
+    ver yanlış;
 }
 işlev cagri_param_tam(p: &değişken Ayr, idx: tam32, key: metin, j: tam32, metot: mantıksal) -> metin {
     eğer metot { ver metot_param_tam(p, idx, key, fn_ptn_bul(p, key, j)); }
