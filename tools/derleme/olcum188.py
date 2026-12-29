@@ -1,12 +1,16 @@
 """Linux ve clang 18 ile kaynaktan ikiliye ölçüm. Depo kökünden çalıştırılır."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
+from threading import Event, Thread
 from time import perf_counter
+
+from parca188 import derle
 
 sys.path.insert(0, "tests/qemu")
 import surec_elf
@@ -87,25 +91,63 @@ def tek(d, ir, cc, bag):
     return dict(bagla=perf_counter() - bas, **iz_oku(iz))
 
 
+def rss(pid):
+    """Linux'ta aynı anda çalışan alt süreçler. Ortak sayfalar her süreçte sayılır."""
+    kok = Path("/proc", str(pid))
+    try:
+        sayfa = int((kok / "statm").read_bytes().split()[1])
+        cocuk = set()
+        for t in (kok / "task").iterdir():
+            cocuk.update((t / "children").read_text(encoding="ascii").split())
+        return sayfa + sum(rss(c) for c in cocuk)
+    except (FileNotFoundError, ProcessLookupError):
+        return 0
+
+
+def izle(bitti, tepe):
+    while not bitti.wait(0.025):
+        tepe[0] = max(tepe[0], rss(os.getpid()) * os.sysconf("SC_PAGE_SIZE") // 1024)
+
+
 def ana():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("ad", choices=ADLAR)
+    p.add_argument("-j", type=int, choices=range(1, 9), default=1)
+    p.add_argument("--thin", action="store_true")
+    p.add_argument("-o", type=Path, help="ölçülen ikiliyi sakla")
     a = p.parse_args()
     with tempfile.TemporaryDirectory(dir="build", prefix="olc188-") as tmp:
         d = Path(tmp)
         kaynak, ek, cc, bag = hazirla(d, a.ad)
+        bitti, tepe = Event(), [0]
+        izci = Thread(target=izle, args=(bitti, tepe), daemon=True)
+        izci.start()
         bas = perf_counter()
         ir = kaynak_ir(d, kaynak, ek)
         on = perf_counter() - bas
-        sonuc = tek(d, ir, cc, bag)
-        toplam = perf_counter() - bas
+        try:
+            if a.j == 1 and not a.thin:
+                sonuc = tek(d, ir, cc, bag)
+            else:
+                sonuc = derle(d, ir, cc, bag, a.j, a.j, a.thin, iz=True)
+            toplam = perf_counter() - bas
+        finally:
+            bitti.set()
+            izci.join()
+        if "bol" in sonuc:
+            izler = [iz_oku(y) for y in d.glob("n*.o.json")]
+            if len(izler) != a.j + int(a.ad == "derleyici"):
+                raise ValueError("Eksik clang izi")
+            for k in ("oku", "eniyile", "kod"):
+                sonuc[k] = sum(x[k] for x in izler)
         if a.ad == "masa":
             surec_elf.denetle(d / "program")
         if a.ad == "yuz" and subprocess.check_output([d / "program"]).strip() != str(sum(range(32))).encode():
             raise ValueError("100 satırlık program yanlış sonuç verdi")
-        import resource
-        print(json.dumps(dict(ad=a.ad, on=on, toplam=toplam, **sonuc,
-                              tepe_KiB=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)))
+        if a.o:
+            os.replace(d / "program", a.o)
+        print(json.dumps(dict(ad=a.ad, isci=a.j, thin=a.thin, on=on, toplam=toplam, **sonuc,
+                              tepe_KiB=tepe[0])))
 
 
 if __name__ == "__main__":
