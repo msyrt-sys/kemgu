@@ -37,11 +37,16 @@ def deger(x, adlar):
         return adlar[x.id]
     if isinstance(x, ast.BinOp) and isinstance(x.op, ast.Add):
         return deger(x.left, adlar) + deger(x.right, adlar)
+    if isinstance(x, ast.BinOp) and isinstance(x.op, ast.Pow) and isinstance(x.right, ast.Constant):
+        if 0 <= x.right.value <= 64:
+            return deger(x.left, adlar) ** x.right.value
     if isinstance(x, ast.BinOp) and isinstance(x.op, ast.Sub):
         return deger(x.left, adlar) - deger(x.right, adlar)
     if isinstance(x, ast.BinOp) and isinstance(x.op, ast.Mult):
         return deger(x.left, adlar) * deger(x.right, adlar)
     if isinstance(x, ast.Call):
+        if isinstance(x.func, ast.Name) and x.func.id == "str":
+            return str(deger(x.args[0], adlar))
         if isinstance(x.func, ast.Name) and x.func.id == "Path":
             return deger(x.args[0], adlar)
         if isinstance(x.func, ast.Attribute):

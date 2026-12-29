@@ -9,7 +9,8 @@ import unittest
 
 sys.path.insert(0, "tools/sabotaj")
 from denetle import denetle
-from kalip import Kalip
+from kalip import Kalip, Sinama
+from envanter import qemu
 from tarama import aday
 
 
@@ -58,6 +59,21 @@ class Denetim(unittest.TestCase):
 
     def test_belirsiz_yeni(self):
         self.reddet("bulunan 0", eski="olmayan", neden="Adım çalışma anında seçilir")
+
+    def test_masaustu_siniri(self):
+        # Ürün dosyasına yazmadan Dalga 107'nin gerçek menü kalıbını kaybet.
+        menu, = (p for p in qemu() if p.dosya.endswith("/sabotaj107.py") and "MENU_GEN" in p.eski)
+        metin = Path(menu.hedef).read_text(encoding="utf-8")
+        self.yol.write_text(metin.replace(menu.eski, menu.yeni), encoding="utf-8", newline="")
+        hata, = denetle([replace(menu, hedef=str(self.yol))])
+        self.assertIn("bulunan 0", hata)
+        self.assertIn("sabotaj107.py", hata)
+
+    def test_veri_ifadesi(self):
+        s = Sinama("örnek.py", kod="yama(s, 'söz', calistir())")
+        x, = s.cagrilar("yama")
+        with self.assertRaisesRegex(ValueError, "calistir"):
+            s.kalip(x, str(self.yol), *x.args[1:])
 
     def test_yeni_betik(self):
         p, = aday("tests/sabotaj999.py", "s = s.replace(a, b)")

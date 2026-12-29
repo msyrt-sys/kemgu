@@ -1,5 +1,6 @@
 """Depo kökünden çalıştırılır. Yalnız kaynak okur, konuğu başlatmaz."""
 import argparse
+from collections import Counter
 import ast
 import json
 import re
@@ -19,6 +20,9 @@ def kaynak(p):
         s = "".join(oku(a) for a in satir.split())
     else:
         s = arm() if p.hedef == ARM else oku(p.hedef)
+    if p.bolum == "_kem_os_x86_derle":
+        from takim import kok_verisi, tarifleri_ayir
+        return tarifleri_ayir(kok_verisi())[p.bolum].komut
     if p.bolum == "desen":
         return s
     if p.bolum == "tahliye":
@@ -26,8 +30,8 @@ def kaynak(p):
             s += oku("runtime/kem_tahliye.kem")
     elif p.bolum == "KX_SIS_KAPAT":
         s, = re.findall(r"eğer num == KX_SIS_KAPAT \{ ([^{}]+) \}", s)
-    elif p.bolum == "temel":
-        s = Sinama(p.hedef).sabitler(p.satir)["temel"]
+    elif p.bolum in ("temel", "KOS", "RET", "PARCA"):
+        s = Sinama(p.hedef).sabitler(p.satir)[p.bolum]
     elif p.bolum == "DURAK":
         s = Sinama(p.hedef).sabitler(p.satir)["DURAK"]
     elif p.bolum == "ramfb":
@@ -47,6 +51,8 @@ def kaynak(p):
     elif p.bolum == "nc":
         bas, *ek = s.split("// --- ")
         s = dict(x.split("\n", 1) for x in ek)["nc"] + bas
+    elif p.bolum == "örnek":
+        s, = re.findall(r"^```kemgu\n(.*?)^```$", s, re.M | re.S)
     elif p.bolum == "FP_GERI":
         i = s.index(".macro FP_GERI")
         s = s[i:s.index(".endm", i)]
@@ -112,9 +118,9 @@ def ana():
     hatalar = denetle(kayit)
     kayit.extend(tara(kayit))
     icerik = tablo(kayit)
-    if a.yaz:
+    if a.yaz and not hatalar:
         TABLO.write_text(icerik, encoding="utf-8", newline="")
-    elif oku(TABLO) != icerik:
+    elif not a.yaz and (not TABLO.is_file() or oku(TABLO) != icerik):
         hatalar.append(f"{TABLO} güncel değil. python3 -B tools/sabotaj/denetle.py --yaz")
     if not a.yaz:
         from genis import dogrula
@@ -122,7 +128,6 @@ def ana():
     for hata in hatalar:
         print(hata, file=sys.stderr)
     nedenler = [p for p in kayit if p.neden]
-    from collections import Counter
     for neden, adet in Counter(p.neden for p in nedenler).items():
         print(f"Çözülemedi ({adet}) {neden}")
     print(f"Sabotaj158: {len(kayit)} kayıt, {len(nedenler)} çözülemedi, {len(hatalar)} hata")

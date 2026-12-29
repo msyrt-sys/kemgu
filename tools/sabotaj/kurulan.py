@@ -30,12 +30,12 @@ def kurulanlar():
         import ekran135
 
         kayitlar = {}
-        def kaydet(dosya, satir, hedef, s, eski, yeni, kapi):
-            p = Kalip(dosya, satir, hedef, eski, yeni, kapi, bolum="hazırlanmış")
+        def kaydet(dosya, satir, hedef, s, eski, yeni, kapi, adet=1, sinir=-1, sayiyor=True):
+            p = Kalip(dosya, satir, hedef, eski, yeni, kapi, adet, sayiyor, bolum="hazırlanmış")
             if s.count(eski) != p.adet or eski == yeni:
                 raise ValueError(f"{dosya}:{satir} {hedef}: {eski!r} → {s.count(eski)}")
             kayitlar[p] = None
-            return str.replace(s, eski, yeni)
+            return str.replace(s, eski, yeni, sinir)
 
         for ad in ("arm", "x86"):
             hedef = "build/" + gb.HEDEF[ad][0]
@@ -88,11 +88,13 @@ def kurulanlar():
             kaydet(s.yol, x.lineno, str(onarim.KAYNAK), govde, *s.hesapla(x), s.kapi)
         sondalar(kaydet)
         uygulamalar(kaydet)
+        dil_ornekleri(kaydet)
         yield from kayitlar
 
 
 def sondalar(kaydet):
     from envanter import ARM, MASA, arm
+    import dalga28_arm_acilis_kahin as profil
     import dalga49_kesinti as fat
     import dalga49_arm_fs as virtio
     import gecikme107 as g
@@ -109,6 +111,30 @@ def sondalar(kaydet):
     # Deneyin yazma ve derleme sınırlarını kapat. Konuk kodu yalnız bellekte oluşur.
     w = Path("build")
     with patch.object(Path, "write_text"), patch("subprocess.Popen", side_effect=RuntimeError("Alt süreç")):
+        # Disk noktası önce bir işaret satırı ile çevreleniyor.
+        from kalip import Sinama, deger
+        import ast
+        import re
+        betik = Sinama("tests/qemu/dalga28_arm_acilis_kahin.py", "calistir_dalga28_arm_acilis")
+        konuk = Mock()
+        profil.izle(Mock(read_text=Mock(return_value=arm())), konuk)
+        son = konuk.write_text.call_args.args[0]
+        ara, = betik.cagrilar("search")
+        disk = re.search(betik.hesapla(ara.args[0]), arm(), re.M).group()
+        for x in betik.tablo("yerler"):
+            im, ad = betik.hesapla(x)
+            c, = (d.value for d in betik.dugumler if isinstance(d, ast.Assign)
+                  and ast.unparse(d.targets[0]) == "c" and isinstance(d.value, ast.JoinedStr))
+            ek = deger(c, {"ad": ad})
+            if ek not in son:
+                raise ValueError(f"Profil sondası eksik: {ad}")
+            yer = disk if ad == "disk" else im
+            yeni = ek+yer
+            if ad == "giris":
+                yeni = betik.sabitler(x.lineno)["tanim"]+im+ek
+            if yeni not in son:
+                raise ValueError(f"Profil sondasının yerleşimi değişti: {ad}")
+            kaydet(betik.yol, x.lineno, ARM, arm(), yer, yeni, betik.kapi)
         with patch.object(fat, "yama", izle(fat, "elle", fat.KAYNAK.relative_to(Path.cwd()))):
             fat.konuk_uret(w/"konuk.kem")
         with patch.object(virtio, "yama", izle(virtio, "dalga49-arm-fs", ARM)), patch.object(virtio, "derle"):
@@ -176,3 +202,27 @@ def uygulamalar(kaydet):
         ad = "masaustu"
         with patch.object(karma, "degis", degis), patch.object(karma.surec_elf, "derle"):
             karma.derle(w, False, ad, 100, 10, False)
+
+def dil_ornekleri(kaydet):
+    import runpy
+    from kalip import Sinama
+    import ast
+
+    sys.path.insert(0, "tools/derleme")
+    import dilsinama110
+    s = Sinama("tools/derleme/dilsinama110.py", "calistir_dilsinama110")
+    for x, (eksen, eski, yeni) in s.dongu("eksen", "eski", "yeni"):
+        ornek = dilsinama110.uret(*s.hesapla(eksen))
+        kaydet(s.yol, x.lineno, s.yol, ornek.kaynak, s.hesapla(eski), s.hesapla(yeni), s.kapi)
+    agac = runpy.run_path("test/kucuk142/olcum.py")["agac"]
+    s = Sinama("test/kucuk142/sinama.py", "calistir_kucuk142")
+    for x in s.cagrilar("replace"):
+        alici = x.func.value
+        if isinstance(alici, ast.Call):
+            metin = agac(*map(s.hesapla, alici.args))
+        elif ast.unparse(alici) != "golge":
+            raise ValueError(ast.unparse(alici))
+        metin = kaydet(s.yol, x.lineno, "test/kucuk142/olcum.py", metin,
+                       *map(s.hesapla, x.args[:2]), s.kapi,
+                       adet=3 if len(x.args) == 3 else 1,
+                       sinir=s.hesapla(x.args[2]) if len(x.args) == 3 else -1, sayiyor=False)

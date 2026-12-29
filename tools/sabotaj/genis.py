@@ -64,7 +64,9 @@ def oneri(h, grup, ortak, olcu):
     ortak_girdi = kopru().get(h, "0/0").split("/")
     if grup == "BIRIM" and ortak_girdi[0] != "0" and ortak_girdi[0] == ortak_girdi[1]:
         return "geniş", "Köprü aynı girdileri doğruluyor"
-    if re.search("g6|amt", h):
+    if "onkosul" in h:
+        return "geniş", "Hazırlık kontrolü, ürün davranışı üst hedefte sınanıyor"
+    if re.search("g6|amt|m900|sol$", h):
         return "geniş", "Bu koşumun erişim kapsamı dışında"
     if h == "calistir_dalga30_x86":
         return "geniş", "DHCP için eşzamanlı iki konuk gerekli"
@@ -115,6 +117,14 @@ def dogrula():
     k = kopru()
     for r in kayitlar:
         h = r["hedef"]
+        olcu = {} if r["saniye"] == "ölçülmedi" else r
+        if olcu:
+            if not (0 < float(r["saniye"]) < 7200 and int(r["tepe_KiB"]) > 0):
+                raise ValueError(f"Geçersiz ölçüm: {h}")
+        elif any(r[a] != "-" for a in ("tepe_KiB", "rc", "atlama")):
+            raise ValueError(f"Ölçülmeyen hedefte sonuç var: {h}")
+        if (r["öneri"], r["gerekçe"]) != oneri(h, g[h], h in tum, olcu):
+            raise ValueError(f"Öneri ölçümle uyuşmuyor: {h}")
         if (r["grup"] != g[h] or r["tam_hedef"] != ("evet" if h in tum else "hayır")
                 or r["köprü_girdisi"] != k.get(h, "-")):
             raise ValueError(f"Takım üyeliği değişti: {h}")
