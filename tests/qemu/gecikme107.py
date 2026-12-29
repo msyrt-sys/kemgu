@@ -2,6 +2,7 @@
 import gorunum139
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from hashlib import sha256
 from math import ceil
 import os
@@ -82,6 +83,19 @@ def oku(c):
     return bekle('Masaüstü beklemede', bosta, aralik=.002, surec=c.p)
 
 
+@lru_cache(maxsize=1)
+def degisen_piksel():
+    """Bağımsız modelde tek pencere → menü → iki pencere → tek pencere geçişlerinde rengi değişen pikseller."""
+    from masa_model139 import model
+    from gorunum139 import pencere
+
+    def kare(n, menu=False):
+        return model(1280, 800, [pencere(1280, 800, i+1) for i in range(n)], n, (1125, 640), menu_acik=menu)
+
+    sira = [kare(1), kare(1, True), kare(2), kare(1)]
+    return sum(a[i:i+3] != b[i:i+3] for a, b in zip(sira, sira[1:]) for i in range(0, 1280*776*3, 3))
+
+
 def piksel(c):
     # 1280×776 gövdeyi PSF gliflerinden kur. Açık menü imleci örter.
     from masa_model139 import model
@@ -129,17 +143,12 @@ def sayac(r):
     # Turda 58 hareket ve dört düğme olayı. Saat kesmeleri ek sunum yapabilir.
     assert r['olay'] == 62, ('PS/2', r)
     assert 0 < r['gecis'] <= 2*r['olay'], ('geçiş', r)
-    # Odak değişimi iki pencerenin ortak dış dikdörtgenini kirletir.
-    # Açma ve kapama için bu dikdörtgeni ve menüyü birer kere say.
-    # 107'nin fazladan çizim bütçesini piksel cinsinden sabit tut.
-    from gorunum139 import pencere
-    _, x, y, _, _ = pencere(1280, 800)
-    _, u, v, w, h = pencere(1280, 800, 2)
-    eski = 2*((272+16)*(160+8) + 144*192)
-    zorunlu = 2*((u+w-x)*(v+h-y) + 200*318)
-    assert 0 <= r['piksel']-zorunlu <= 360000-eski, ('piksel sayısı', r)
-    assert 0 < r['hucre'] and 0 < r['dik'] and 0 < r['satir'], r
-    assert r['hucre']+r['dik']+r['satir'] <= 5*r['olay'], ('çizim/olay', r)
+    # Masaüstü yalnız değişen kareleri dikdörtgen çağrısıyla sunar (dalga 179); hücre ve satır yolu kullanılmaz.
+    # Alt sınır: menü, ikinci pencere ve kapanışta gerçekten değişen her piksel sunulmalı. Üst sınır onun üç katı.
+    degisen = degisen_piksel()
+    assert degisen <= r['piksel'] <= 3*degisen, ('piksel sayısı', degisen, r)
+    assert r['hucre'] == r['satir'] == 0, r
+    assert 0 < r['dik'] <= 12*r['olay'], ('çizim/olay', r)
 
 
 def yanit_olc(c):
