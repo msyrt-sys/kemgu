@@ -98,10 +98,16 @@ class Birim:
     dis: dict
     yollar: tuple = ()
     smp: bool = False
+    konuk_dizini: str = ""
+
+    @property
+    def dosya_adi(self):
+        # Kullanıcı ve sınama konuğu adaş olabilir. ABI kuralları asıl adı kullanır.
+        return "-".join(filter(None, (self.hedef, self.konuk_dizini, self.ad))) + ".kem"
 
     def ir(self, dizin):
         bellek()
-        yol = dizin / (self.hedef + "-" + self.ad + ".kem")
+        yol = dizin / self.dosya_adi
         yol.write_bytes(self.kaynak.encode("utf-8"))
         if self.smp:
             bagla(yol, arm=self.hedef == ARM)
@@ -232,7 +238,8 @@ def kullanici(tarif, dizin, tum):
                 except Hazir as kaynak:
                     bayrak = ["--tahliye"] if p.stem in elf.TAHLIYELI else []
                     yield Birim(AELF if arm else XELF, p.stem, kaynak.args[0],
-                                bayrak + ["--mimari", "arm64" if arm else "x86_64-none"], {}, tuple(okunan))
+                                bayrak + ["--mimari", "arm64" if arm else "x86_64-none"], {}, tuple(okunan),
+                                konuk_dizini="-".join(p.parent.parts) if p.is_relative_to("tests") else "")
                 else:
                     raise ValueError("ELF derleme sınırı değişti")
 
@@ -570,7 +577,7 @@ def kapi(tarif, dizin):
     birimler = [*temel(tarif, dizin, True), *ekler(tarif)]
     from collections import Counter
     sayi = Counter(b.hedef for b in birimler)
-    if set(sayi) != set(HEDEFLER[1:]) or len({(b.hedef, b.ad) for b in birimler}) != len(birimler):
+    if set(sayi) != set(HEDEFLER[1:]) or len({b.dosya_adi for b in birimler}) != len(birimler):
         raise ValueError(f"Eksik hedef veya çift birim {sayi}")
     with ThreadPoolExecutor(2) as havuz:
         gorevler = [havuz.submit(olc, b, dizin, abi) for b in birimler]
