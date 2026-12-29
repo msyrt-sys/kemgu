@@ -1,0 +1,104 @@
+kullan ornekler::orta145::ortak::*;
+
+// Hesap adları boşluk içermez. Son alan serbest açıklamadır.
+// Tarih, borç, alacak, tutar ve açıklama bir satırda saklanır.
+genel işlev ay_mı(t: metin) -> mantıksal {
+    eğer metin_uzunluk(t) != 7 veya bayt(t, 4) != 45 {
+        ver yanlış;
+    }
+    değişken yıl = doğal(metin_kes(t, 0, 4), 9999);
+    değişken ay = doğal(kalan(t, 5), 12);
+    ver yıl > 0 ve ay > 0;
+}
+
+genel işlev tarih_mi(t: metin) -> mantıksal {
+    eğer metin_uzunluk(t) != 10 veya bayt(t, 7) != 45 {
+        ver yanlış;
+    }
+    eğer ay_mı(metin_kes(t, 0, 7)) == yanlış {
+        ver yanlış;
+    }
+    değişken yıl = doğal(metin_kes(t, 0, 4), 9999);
+    değişken ay = doğal(metin_kes(t, 5, 2), 12);
+    değişken gün = doğal(kalan(t, 8), 31);
+    değişken sınır: Dizi<tam32> = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    eğer yıl % 400 == 0 veya (yıl % 4 == 0 ve yıl % 100 != 0) {
+        dizi_yaz(sınır, 1, 29);
+    }
+    ver gün >= 1 ve gün <= sınır[ay - 1];
+}
+
+genel işlev ad_mı(s: metin) -> mantıksal {
+    eğer metin_uzunluk(s) == 0 veya metin_uzunluk(s) > 40 {
+        ver yanlış;
+    }
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        değişken b = bayt(s, i);
+        eğer b < 128 ve harf(b) == yanlış ve rakam(b) == yanlış ve b != 95 ve b != 45 {
+            ver yanlış;
+        }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+genel işlev kuruş(t: metin) -> tam32 {
+    değişken d = böl(t, 46);
+    eğer dizi_boyut(d) > 2 {
+        ver -1;
+    }
+    değişken lira = doğal(d[0], 9999999);
+    eğer lira < 0 {
+        ver -1;
+    }
+    değişken k = 0;
+    eğer dizi_boyut(d) == 2 {
+        eğer metin_uzunluk(d[1]) != 2 {
+            ver -1;
+        }
+        k = doğal(d[1], 99);
+        eğer k < 0 {
+            ver -1;
+        }
+    }
+    ver lira * 100 + k;
+}
+
+genel işlev para(x: tam64) -> metin {
+    eğer x < 0 {
+        ver metin_birlestir("-", para(-x));
+    }
+    değişken ayır = ".";
+    eğer x % 100 < 10 {
+        ayır = ".0";
+    }
+    ver üç(tam_metin(x / 100), ayır, tam_metin(x % 100));
+}
+
+genel işlev denetle(s: metin) -> metin {
+    eğer metin_uzunluk(s) > 512 veya bul(s, kod_metin(13), 0) >= 0 {
+        ver "satır";
+    }
+    değişken g = böl(s, 32);
+    eğer dizi_boyut(g) < 5 {
+        ver "alan";
+    }
+    eğer tarih_mi(g[0]) == yanlış {
+        ver "tarih";
+    }
+    eğer ad_mı(g[1]) == yanlış veya ad_mı(g[2]) == yanlış {
+        ver "hesap";
+    }
+    eğer g[1] == g[2] {
+        ver "aynı";
+    }
+    eğer kuruş(g[3]) <= 0 {
+        ver "tutar";
+    }
+    değişken i = metin_uzunluk(g[0]) + metin_uzunluk(g[1]) + metin_uzunluk(g[2]) + metin_uzunluk(g[3]) + 4;
+    eğer kırp(kalan(s, i)) == "" {
+        ver "açıklama";
+    }
+    ver "";
+}
