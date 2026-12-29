@@ -58,6 +58,14 @@ işlev deney(yol: metin,p: tam64) -> tam64 {
         eğer du_yukle(&değişken t,"/veri/t.txt",p)!=0 veya t.boy!=8192 { ver 31; }
         t.yer=t.boy;
     }
+    eğer kag_esit(yol,"indeks") {
+        eğer du_yukle(&değişken t,"/veri/t.txt",p)!=0 { ver 40; }
+        olc(p);
+        eğer değil du_tus(&değişken t,&değişken g,31,32,0) veya du_satir(&değişken t,63)!=1 { ver 41; }
+        eğer değil du_geri_al(&değişken t,&değişken g,yanlış) veya du_satir(&değişken t,32)!=1 { ver 42; }
+        eğer değil du_tus(&değişken t,&değişken g,0,0,10) veya du_satir(&değişken t,33)!=2 { ver 43; }
+        ver 0;
+    }
     olc(p);
     eğer kag_esit(yol,"acilis") {
         kag_koy(p,0,sis_metin_adres("hedef")); kag_koy(p,1,sis_metin_adres("/veri/k.txt")); kag_koy(p,2,0);

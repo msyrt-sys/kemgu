@@ -15,8 +15,8 @@ from surec_elf import derle, CODEGEN
 
 KOK = Path(__file__).parent
 UYG = Path('test/kullanici')
-YOLLAR = {'duzenle': 'acilis ac kaydet liste kopya tus renk arsiv bozuk',
-          'bul': 'ara katla gecersiz sinir regex', 'daha': 'sayfa', 'grep': 'desen',
+YOLLAR = {'duzenle': 'acilis ac kaydet liste kopya tus renk arsiv bozuk indeks',
+          'bul': 'ara katla gecersiz sinir regex kisa onar uzun bos tam', 'daha': 'sayfa', 'grep': 'desen',
           'tarayici': 'css', 'goster': 'glif'}
 VERI = (b'a'*29+b'#1\n')*256
 
@@ -47,6 +47,10 @@ def programlar(w):
     return elf,adres
 
 def girdi(elf):
+    # ELF büyüdüğünde ilk boş küme başka bir FAT sektörüne kaymasın.
+    kullanilan = sum((len(b)+511)//512 for b in elf.values())
+    assert kullanilan < 640
+    elf = {**elf, 'dolgu': bytes((640-kullanilan)*512)}
     b=BytesIO()
     with tarfile.open(fileobj=b,mode='w',format=tarfile.USTAR_FORMAT) as a:
         for i in range(8):
@@ -54,7 +58,8 @@ def girdi(elf):
             g.size=512
             a.addfile(g,BytesIO(bytes([65+i])*512))
     return {'liste':{f'f{i:03}':b'' for i in range(1000)},
-            'veri':{'t.txt':VERI,'k.txt':b'hedef\n','tr':'İş\nIŞIK'.encode(),'sinir':b'z'*4093+b'\nhedef\n','nul':b'abc\0d','a.tar':b.getvalue()}, 'bin':elf}
+            'veri':{'t.txt':VERI,'k.txt':b'hedef\n','tr':'İş\nIŞIK'.encode(),'sinir':b'z'*4093+b'\nhedef\n','nul':b'abc\0d', 'a.tar':b.getvalue(),
+                    'onar':b'abaaba\xffc', 'uzun':b'a'*4097, 'tam':b'a'*4096}, 'bin':elf}
 
 def istekler(iz):
     # Konuk işaretleri arasındaki gerçek virtio tamamlamaları. ELF yükü dışarıda.
@@ -90,7 +95,10 @@ def kos(w,elf,adres):
                 on,son=ham.split(b'!\n')
                 beklenen={'acilis':b'1:hedef\n','katla':'2:IŞIK\n'.encode(),
                           'gecersiz':b'HATA metin okuma veya 4096 bayt satir siniri\n',
-                          'sinir':b'2:hedef\n', 'regex':b'1:hedef\n'}
+                          'sinir':b'2:hedef\n', 'regex':b'1:hedef\n',
+                          'kisa':b'1:hedef\n', 'onar':b'1:abaaba\xffc\n',
+                          'uzun':b'HATA metin okuma veya 4096 bayt satir siniri\n',
+                          'bos':b'1:hedef\n', 'tam':b''}
                 assert on==b'~\n'+beklenen.get(yol,b''),(yol,on)
                 tik,hz,bellek=map(int,son.splitlines())
                 assert hz>0 and 1000000000%hz==0

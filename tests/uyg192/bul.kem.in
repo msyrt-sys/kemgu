@@ -4,6 +4,26 @@ işlev deney(yol: metin,p: tam64) -> tam64 {
     kag_koy(p,2,sis_metin_adres("aaaaaaaaaaaaab"));
     kag_koy(p,3,sis_metin_adres("/veri/t.txt"));
     olc(p);
+    eğer kag_esit(yol,"kisa") veya kag_esit(yol,"bos") {
+        kag_koy(p,1,sis_metin_adres("hedef"));
+        eğer kag_esit(yol,"bos") { kag_koy(p,1,sis_metin_adres("")); }
+        kag_koy(p,2,sis_metin_adres("/veri/k.txt"));
+        ver asil(3,p);
+    }
+    eğer kag_esit(yol,"onar") {
+        kag_koy(p,1,sis_metin_adres("aba�c"));
+        kag_koy(p,2,sis_metin_adres("/veri/onar"));
+        ver asil(3,p);
+    }
+    eğer kag_esit(yol,"tam") {
+        kag_koy(p,2,sis_metin_adres("z"));
+        kag_koy(p,3,sis_metin_adres("/veri/tam"));
+    }
+    eğer kag_esit(yol,"uzun") {
+        kag_koy(p,3,sis_metin_adres("/veri/uzun"));
+        eğer asil(4,p)==2 { ver 0; }
+        ver 46;
+    }
     eğer kag_esit(yol,"katla") {
         kag_koy(p,2,sis_metin_adres("ışık"));
         kag_koy(p,3,sis_metin_adres("/veri/tr"));

@@ -3,6 +3,9 @@ kullan test::kullanici::tarayici::kaynak::{ kes, kodlar, baytlar };
 işlev deney(yol: metin,p: tam64) -> tam64 {
     olc(p);
     değişken i: tam32=0;
+    değişken met: metin="AĞaç🌱";
+    değişken kod: Dizi<tam32> = kodlar(baytlar(met));
+    eğer değil metin_esit(kes(kod,0,dizi_boyut(kod),doğru),"aĞaç🌱") { ver 73; }
     iken i<12 {
         değişken s: metin="COLOR: GREEN !important; margin: 3px  2px; width: 12px; FONT-WEIGHT: bold; bilinmeyen: 1";
         değişken k: Dizi<tam32> = kodlar(baytlar(s));
