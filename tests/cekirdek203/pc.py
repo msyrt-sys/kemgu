@@ -52,4 +52,14 @@ def olc(w, pc, taban=False):
 
 if __name__ == '__main__':
     with TemporaryDirectory(dir='build', prefix='pc203-') as td:
-        olc(Path(td).resolve(), Path(sys.argv[1]), '--taban' in sys.argv)
+        if not __debug__:
+            raise RuntimeError('Denetimler açık olmalı')
+        w = Path(td).resolve()
+        if len(sys.argv) == 1:
+            from imaj197 import bagla
+            pc = w/'imaj'
+            bagla(pc)
+        else:
+            pc = Path(sys.argv[1])
+        olc(w, pc, '--taban' in sys.argv)
+        print('KESME203 PC OK')

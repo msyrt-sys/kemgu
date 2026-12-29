@@ -2,16 +2,15 @@
 from array import array
 from pathlib import Path
 import os
-from statistics import median
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from olc200 import IS, MASA, arm_olc, denetle, elfler, kaynak, linux, oku
+from olc200 import IS, MASA, arm_olc, denetle, elfler, kaynak, oku
 
 
-def harita(w, elf, imaj):
+def harita(w, elf, imaj, ek=()):
     os.environ['KEMGU_ARM_HIZ']='tcg'
-    v, sayi, _ = arm_olc(w/'tcg',elf,None,imaj,True,izle=True)
+    v, sayi, _ = arm_olc(w/'tcg',elf,None,imaj,True,izle=True,ekler=ek)
     denetle(v)
     nm = subprocess.check_output(['llvm-nm','-n',imaj.with_suffix('.elf')],text=True)
     islev = [(int(a,16),ad) for satir in nm.splitlines() if len(t:=satir.split())==3

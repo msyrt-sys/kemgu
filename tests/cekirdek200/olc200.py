@@ -85,9 +85,9 @@ def cozum(ham):
     return veri
 
 
-def arm_olc(w, elf, cpu, imaj, tcg=False, gozlem=None, izle=False):
+def arm_olc(w, elf, cpu, imaj, tcg=False, gozlem=None, izle=False, ekler=()):
     ek = eklenti(w.parent, izle) if tcg else []
-    with kabuk_ac(w, imaj, dosyalar={'bin': elf}, ek=('-no-reboot', *ek)) as (c, q, ms):
+    with kabuk_ac(w, imaj, dosyalar={'bin': elf}, ek=('-no-reboot', *ek, *ekler)) as (c, q, ms):
         tek, = q.call('query-cpus-fast')
         assert q.call('query-kvm')['enabled'] != tcg
         if not tcg:
