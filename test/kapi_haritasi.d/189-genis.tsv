@@ -1,0 +1,12 @@
+tests/qemu/dalga31_parola_kahin.py	calistir_genis189
+tests/qemu/dalga36_fare_kahin.py	calistir_genis189
+tests/qemu/dalga43_gorev.py	calistir_genis189
+tests/qemu/girdi15_kahin.py	calistir_genis189
+tests/qemu/muzik189.py	calistir_genis189
+tests/qemu/genis189*.py	calistir_genis189
++tests/qemu/bekle*.py	calistir_genis189
++tests/qemu/dalga43_*.py	calistir_genis189
++tests/qemu/dalga5[67]_o*.py	calistir_genis189
++tests/drivers/mk/189-*.mk	calistir_genis189
+docs/drivers/codex189*	calistir_genis189 calistir_belge_baglari
+otomasyon/chatgpt/codex189*	calistir_genis189
