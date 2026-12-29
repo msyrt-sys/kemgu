@@ -1,0 +1,225 @@
+"""KEMGU 1.0 kabul durumunu yerel kayıtlardan çıkar. Hiçbir kapıyı çalıştırmaz."""
+import argparse
+from collections import Counter
+import csv
+from datetime import date
+from fnmatch import fnmatchcase
+from functools import cache
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from kanit import KOK, Kanit, dogrula, hata, otomatik, sozcuk_sayisi
+
+sys.path.insert(0, str(KOK / "tools/kapi"))
+from kapi_haritasi import harita_oku
+from kapi_secici import degisenler, kurallari_oku, yollar
+from kayit_denetimi import SURUCU_MK, alt_make_ulasimi
+from make_tarifleri import tarifleri_oku
+
+DIZIN = KOK / "tools/kabul"
+BELGE = KOK / "belgeler/KEMGU_1.0_Hedefi.md"
+BAS = "<!-- kabul155 başlangıç -->"
+SON = "<!-- kabul155 bitiş -->"
+DURUMLAR = ("karşılandı", "açık", "bayat", "ölçülmüyor", "kullanıcı kararı")
+
+
+def tablo(yol, baslik):
+    with yol.open(encoding="utf-8", newline="") as f:
+        veri = csv.DictReader(f, delimiter="\t", strict=True)
+        if veri.fieldnames != baslik.split():
+            raise ValueError(f"{yol} sütunları yanlış")
+        for s in veri:
+            if None in s or not all(x and x.strip() == x for x in s.values()):
+                raise ValueError(f"{yol}:{veri.line_num} eksik veya bozuk alan")
+            yield s
+
+
+def olcutler(yol):
+    liste = {}
+    for m in tablo(yol, "id iddia esik kapi tur yuzey karar"):
+        ad, tur = m["id"], m["tur"]
+        if (not re.fullmatch(r"H[0-8]\.[1-9]\d*", ad) or ad in liste
+                or tur not in {"otomatik", "fiziksel", "kullanıcı kararı"}
+                or (tur == "kullanıcı kararı" and m["kapi"] != "-")
+                or (tur == "otomatik" and not re.fullmatch(r"-|calistir_\w+", m["kapi"]))):
+            raise ValueError(f"Ölçüt tanımı geçersiz {ad}")
+        liste[ad] = m
+    if {x[:2] for x in liste} != {f"H{i}" for i in range(9)}:
+        raise ValueError("H0–H8 eksik")
+    return liste
+
+
+def fiziksel(yol, liste):
+    kayit = {}
+    for s in tablo(yol, "id tarih commit sonuc kaynak olcum"):
+        ad = s["id"]
+        if (ad not in liste or liste[ad]["tur"] != "fiziksel"
+                or s["sonuc"] not in ("iz", "geçti", "kaldı")
+                or date.fromisoformat(s["tarih"]) > date.today()
+                or not re.fullmatch("[0-9a-f]{7,40}", s["commit"])
+                or (ad in kayit and kayit[ad].tarih >= s["tarih"])):
+            raise ValueError(f"Geçersiz fiziksel kayıt {ad}")
+        kayit[ad] = Kanit(s["tarih"], s["commit"], s["kaynak"], s["olcum"],
+                          {"iz": -1, "geçti": 0, "kaldı": 1}[s["sonuc"]])
+    return kayit
+
+
+def kapilar(*takimlar):
+    ana = tarifleri_oku(KOK)
+    alt = tarifleri_oku(KOK, "Makefile", SURUCU_MK)
+    takimda = set().union(*(alt_make_ulasimi(ana, alt, ad)
+                            for ad in takimlar or ("test_tumu",)))
+    return {ad: ad in takimda for ad, t in (alt | ana).items()
+            if ad.startswith("calistir_") and t.komut.strip()}
+
+
+class Yuzey:
+    def __init__(self, kok):
+        self.kok = kok
+        self.kurallar = kurallari_oku(harita_oku())
+        self.yerel = degisenler(kok, "HEAD")
+
+    @cache
+    def fark(self, commit):
+        def git(*args):
+            return subprocess.check_output(["git", *args], cwd=self.kok, stderr=subprocess.PIPE)
+
+        try:
+            git("merge-base", "--is-ancestor", commit, "HEAD")
+            # Uçların farkı arada değiştirilip geri alınan dosyayı kaçırır.
+            veri = git("log", "--no-renames", "--diff-merges=first-parent", "--format=",
+                       "--name-only", "-z", f"{commit}..HEAD", "--")
+        except subprocess.CalledProcessError:
+            return None
+        return sorted(set(yollar(veri)).union(self.yerel))
+
+    @cache
+    def eslesme(self, yol):
+        # Haritadaki ilk normal desen ve tüm + ekleri. Eşlenmemiş yol,
+        # seçicinin ihtiyaten çalıştırdığı tam takımla aynı şey değildir.
+        ilk = next((k for d, k in self.kurallar.items()
+                    if not d.startswith("+") and fnmatchcase(yol, d)), set())
+        return ilk.union(*(k for d, k in self.kurallar.items()
+                           if d.startswith("+") and fnmatchcase(yol, d[1:])))
+
+    def bayat(self, m, commit):
+        fark = self.fark(commit)
+        if fark is None:
+            return "commit yok veya HEAD’in atası değil"
+        for yol in fark:
+            hedefler = self.eslesme(yol)
+            if ("test_tumu" in hedefler or m["kapi"] in hedefler
+                    or any(fnmatchcase(yol, d) for d in m["yuzey"].split())):
+                return yol
+        return ""
+
+
+def degerlendir(m, tarifler, kayit, izler, yuzey):
+    ad, tur, kapi = m["id"], m["tur"], m["kapi"]
+    fizik = tur == "fiziksel"
+    k = izler.get(ad) if fizik else kayit.get(kapi)
+
+    def sonuc(durum, neden):
+        return dict(m, durum=durum, neden=neden, takimda=tarifler.get(kapi),
+                    tarih=k.tarih if k else "", commit=k.commit if k else "",
+                    kaynak=k.kaynak if k else "", olcum=k.gunluk.strip() if k else "")
+
+    if tur == "kullanıcı kararı":
+        return sonuc(tur, "sahibinin kararı bekleniyor")
+    if kapi == "-":
+        return sonuc("ölçülmüyor", "kabul kapısı yok")
+    if not fizik and kapi not in tarifler:
+        return sonuc("ölçülmüyor", "tarif bulunamadı")
+    if not fizik and not tarifler[kapi]:
+        return sonuc("açık", "kapı takım dışında")
+    if not k:
+        return sonuc("açık", "fiziksel kayıt bekleniyor" if fizik else "kanıt yok")
+    if fizik and k.kod == -1:
+        return sonuc("açık", "belge izi, imaj bilinmiyor")
+    if k.commit and (neden := yuzey.bayat(m, k.commit)):
+        return sonuc("bayat", neden)
+    if fizik:
+        # Operatörün hükmü ayrı alandadır. Örneğin bariyer sabotajında
+        # “kırmızı” sözcüğü başarılı fiziksel deneyin beklenen parçasıdır.
+        if k.kod or not k.commit or not k.gunluk.strip():
+            return sonuc("açık", "fiziksel kabul eksik veya başarısız")
+    elif neden := hata(k):
+        return sonuc("açık", neden)
+    elif not dogrula(m, k.gunluk):
+        if kapi == "calistir_anahtar_kelime_kapisi" and (n := sozcuk_sayisi(k.gunluk)):
+            return sonuc("açık", f"ölçüm {n}, eşik {m['esik']}")
+        return sonuc("açık", "eşik veya çıktı uyuşmuyor")
+    return sonuc("karşılandı", "kanıt geçerli")
+
+
+def rapor(dosya=None, kayitli=False):
+    liste = olcutler(DIZIN / "olcut.tsv")
+    tarifler = kapilar()
+    izler = fiziksel(DIZIN / "fiziksel.tsv", liste)
+    if dosya is None:
+        yerel = KOK / "build/zaman.tsv"
+        dosya = yerel if not kayitli and yerel.is_file() else DIZIN / "takim.txt"
+    kayit = otomatik(dosya, {m["kapi"] for m in liste.values() if m["tur"] == "otomatik"})
+    yuzey = Yuzey(KOK)
+    return [degerlendir(m, tarifler, kayit, izler, yuzey) for m in liste.values()]
+
+
+def markdown(sonuclar):
+    def hucre(s):
+        return s.replace("|", r"\|").replace("\n", " ")
+
+    satirlar = [BAS, "", "| Madde | İddia ve eşik | Kapı veya kayıt | Durum | Tarih · commit | D |",
+                "|---|---|---|---|---|---|"]
+    for m in sonuclar:
+        kapi = m["kapi"].removeprefix("calistir_")
+        if m["tur"] == "fiziksel":
+            kapi = "fiziksel · " + kapi
+        durum = m["durum"]
+        if durum in ("bayat", "açık") and m["neden"] != "kanıt yok":
+            durum += " · " + m["neden"]
+        zaman = f'{m["tarih"]} · {m["commit"][:10] or "?"}' if m["tarih"] else "—"
+        alanlar = [m["id"], m["iddia"] + " · " + m["esik"], kapi, durum, zaman, m["karar"]]
+        satirlar.append("| " + " | ".join(map(hucre, alanlar)) + " |")
+    return "\n".join([*satirlar, "", SON])
+
+
+def belge_denetle(metin, bolum):
+    if (metin.count(BAS) != 1 or metin.count(SON) != 1 or bolum not in metin):
+        raise ValueError("Hedef belgesindeki üretilen tablo değişmiş veya bayat")
+
+
+def terminal(sonuclar):
+    for m in sonuclar:
+        iz = f' {m["tarih"]} {m["commit"][:10]}' if m["tarih"] else ""
+        print(f'{m["id"]:6} {m["durum"]:16} {m["iddia"]} · {m["kapi"].removeprefix("calistir_")}{iz}'
+              + (f' · {m["neden"]}' if m["durum"] in ("bayat", "açık") else ""))
+    sayi = Counter(m["durum"] for m in sonuclar)
+    print(" · ".join(f"{sayi[d]} {d}" for d in DURUMLAR))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--takim", type=Path, help="zaman TSV veya kapı günlükleri içeren takım çıktısı")
+    g.add_argument("--kayitli", action="store_true", help="build yerine depodaki kanıtları kullan")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--md", action="store_true", help="Markdown tablo bölümü")
+    g.add_argument("--json", action="store_true", help="ayrıntılı kanıt ve kararlar")
+    a = p.parse_args()
+    try:
+        sonuc = rapor(a.takim, a.kayitli)
+        if a.json:
+            print(json.dumps(sonuc, ensure_ascii=False, indent=2))
+        elif a.md:
+            print(markdown(sonuc))
+        else:
+            terminal(sonuc)
+    except (OSError, ValueError, csv.Error, OverflowError, subprocess.CalledProcessError) as exc:
+        p.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

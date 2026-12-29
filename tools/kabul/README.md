@@ -1,0 +1,66 @@
+# 1.0'a ne kaldı?
+
+Depo kökünde Python 3.11+, Git ve GNU make ile çalışır. Araç make'in
+soru kipinden tarifleri okur. Kendisi test, ağ veya donanım işlemi başlatmaz.
+
+```sh
+python3 -B -X utf8 tools/kabul/durum.py
+python3 -B -X utf8 tools/kabul/durum.py --json
+python3 -B -X utf8 tools/kabul/durum.py --takim tools/kabul/takim.txt --md
+python3 -B -X utf8 tools/kabul/durum.py --kayitli --md
+```
+
+[Ölçütler](olcut.tsv) tek kaynaktır. Her satırın kimliği, iddiası, eşiği,
+kapısı, kanıt türü, haritaya ek dosya desenleri ve ilgili karar kaydı var.
+Kısa kapı adlarının önüne otomatik ölçümlerde `calistir_` gelir. Çizgi,
+kapının veya kararın bulunmadığını gösterir. Karar numarası kapanış kanıtı
+sayılmaz. Aynı kapı farklı eşikleri ayrı sonuçlarla ölçebilir.
+
+## Kanıt seçimi
+
+- Açıkça verilen takım dosyası önceliklidir. Aksi halde varsa
+  `build/zaman.tsv`, yoksa [depodaki ölçüm](takim.txt) kullanılır.
+  Bir koşumun eksikleri başka koşumun yeşilleriyle doldurulmaz.
+  `--kayitli` yerel build dizinini yok sayar. Hedef belgesinin iki
+  kabul155 işareti arasını işaretler dahil bu kipin Markdown çıktısıyla
+  yenile. Kapı izlenen dosyaya yazmaz.
+- Zaman dosyası gerçek kabuğun dört sütununu okur. Sırasıyla hedef,
+  başlangıç ve bitiş (Unix saniyesi), çıkış kodu gelir. Bölünmüş
+  koşucunun beşinci sınıf sütunu da desteklenir. Aynı hedefin herhangi
+  bir satırı hata verirse sonuç açık kalır. Günlüğü zaman dosyasına
+  komşu `kapilar/calistir_AD.log`, `gunlukler/calistir_AD.log` veya
+  `calistir_AD.log` olarak sakla. İlk satırda ölçülen temiz ağacın
+  `commit=<git karması> tarih=YYYY-AA-GG` bilgisi, altında gerçek kapı
+  çıktısı bulunur. Tarih ilk zaman satırının UTC günüyle eşleşmelidir.
+  Zaman dosyası tek başına ölçülen commit'i ve atlamaları göstermez.
+- `--takim` aynı başlığı taşıyan ham make günlüğünü de kabul eder.
+  Bu durumda yanındaki zaman.tsv veya zaman.ham.tsv kodları verir.
+  Ters yönde de zaman kaydı yanındaki make.log okunur. Kapıya ait ayrı günlük
+  yoksa ortak günlük kullanılır. Ortak hatalar ve atlamalar ilgili
+  kapılara ayrılamıyorsa olumlu sonuç verilmez. En taşınabilir biçim
+  [örnekteki](takim.txt) tek dosyadır. Başlıktan sonra her kapı için
+  `KAPI calistir_AD rc=0` satırı ve ardından o kapının birleştirilmiş
+  standart çıktı ve hata günlüğü gelir. Kod gerçek make çıkışıdır.
+  Aynı kapıyı iki kez yazma. Eksik, bozuk veya çelişen kaydı düzelt.
+- [Fiziksel kayıtlar](fiziksel.tsv) ayrıca okunur. Yeni ölçüm aynı
+  kimlik için daha ileri bir tarihle eklenir. `geçti` veya `kaldı`
+  yalnız imaj commit'i, kaynak ve ölçüm özetiyle yazılır. Bu bir
+  operatör beyanıdır. `iz` eski belgenin tarih ve commit'ini gösterir,
+  hiçbir zaman donanım kabulü vermez. G6 ve kart adları fiziksel
+  deneyin adıdır. QEMU kapıları fiziksel satırları kapatmaz.
+
+## Sonuç
+
+Her madde için `--json` tam günlük, kaynak, tarih, commit, takım üyeliği
+ve gerekçeyi verir. Kapısı olmayan iddia ölçülmüyor. Kanıtı eksik, kırmızı,
+atlanan veya eşiği aşan madde açık. Kullanıcı kararı hiçbir günlükle
+kapanmaz. Git geçmişinde bulunmayan veya HEAD'in atası olmayan commit
+bayat sayılır. Kapı haritasındaki ilk desen, ek + desenleri, açıkça bütün
+takımı seçen desenler ve ölçütün ek yolları taranır. Aradaki commit'ler,
+geri alınmış değişiklikler, çalışma ağacı ve yeni dosyalar dahildir.
+Haritada karşılığı olmayan dosya için ek desen gerekebilir. Tam geçmiş
+olmadan eski kanıtın güncelliği doğrulanamaz.
+
+Rapor çıkış kodu okumanın başarılı olduğunu bildirir. Kabul için bütün
+satırlar karşılanmalıdır. Tabloyu ve sabotajları denetlemek için
+`make -j2 -f tests/drivers/Makefile.drivers calistir_kabul155` çalıştır.
