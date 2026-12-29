@@ -34,3 +34,25 @@ ve dayanıklılık takımları ile QEMU çalıştırılmadı. Seçici `python3 t
   kapatma çağrıları 3 → 2. Derlenen bozma 161,17 B/adım ile kırmızı (rc=1).
   Üretim ikilisi yeşil. Ek olarak EOF ve sıfır uzunlukta giriş yuvasının
   bırakıldığını gözledim. Dört eşleştirilmiş gecikme ölçümü bulgularda.
+- [x] 7 · 15.39 · `calistir_codegen_bootstrap` 12,39 sn (363.473 IR satırı,
+  737 tanı karşılaştırması). `calistir_chatgpt_kopru` 75,62 sn (kart + 322 test).
+  `calistir_kapi_kayit calistir_kapi_kapsam calistir_kapi_butcesi
+  calistir_belge_baglari calistir_uretilenler calistir_kapi_secici` birlikte
+  14,08 sn, rc=0. Kayıt 979 farklı kapı, 94 gerekçeli istisna. Bütçe
+  içindeki 58 koşucu sınamasından yalnız `kurulum_test.test_shellcheck`
+  atlandı (ShellCheck kurulu değil, indirme yapılmadı). LSP atlaması yok.
+  `make -j2 -f tests/drivers/Makefile.drivers lint` 7,88 sn, rc=0, uyarı yok.
+  İlk üretim denetiminde yalnız kapı yüzey haritası bayat çıktı.
+  `make -j2 uretilenler_yenile` ile tek harita değişti, ardından 65/65 güncel.
+
+## Teslim
+
+Yaklaşık 22 dakika. 18 ölçüm senaryosu, iki yeni kapı, tek düzeltme ve bir
+bağımsız bozma. Ek deneyler karma 100.000 adım, üç CLI kipinde ve ham LSP
+akışında eşlik, eşleştirilmiş gecikme ve akış kapanış izleri. Bir açık bulgu
+(C168-001). Ayrıntılar [ölçüm raporunda](../../docs/drivers/codex168_bulgular.md).
+
+`git diff --check 15d8be3cd` temiz. Görev tabanına göre 11 yolun tamamı
+izinli, ortak mk dosyasına eklenen tek satır include. Yerel `origin/main`
+ile görev tabanı arasında işe başlamadan önce 801 yol farkı var. Bu farklar
+dalganın değişikliği değil. Görev dosyası aynı kaldı. Harita ayrı son commit.
