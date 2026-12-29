@@ -183,7 +183,7 @@ def olc(w, c, kip):
         karsilastir(ilk, veri, beklenen, gen, yuk)
         ikinci = s.komut('ekran ozet')
         karsilastir(ikinci, ekran(q, d, gen, yuk), beklenen, gen, yuk)
-        if kip == 'oto':
+        if kip in ('oto', 'temel'):
             # Günlüğün hazır, yasak ve sıra kuralları korunur. Dört bölgeyi
             # aynı bağımsız rasterden, seri veri okunmadan önce üret.
             satirlar = masaustu_denetle.TABLO.read_text(encoding='utf-8').splitlines()
@@ -193,6 +193,7 @@ def olc(w, c, kip):
                 satirlar[i] = '^'+satir.decode()+'$\t'+satirlar[i].split('\t', 1)[1]
             yol = d/'bolgeler.tsv'
             yol.write_text('\n'.join(satirlar)+'\n', encoding='utf-8', newline='')
+        if kip == 'oto':
             with patch.object(masaustu_denetle, 'TABLO', yol):
                 rapor = masaustu_denetle.incele(d/'seri.jsonl', qemu=True)
             assert not rapor.eksik and not rapor.yasak, rapor.ozet()
@@ -230,7 +231,8 @@ def olc(w, c, kip):
             assert son.kullanici_heap == taban.kullanici_heap == 0
             assert son_harita == ilk_harita and iade == bos, (bos, kalan, iade)
             omur86.kabuk(s, bellek)
-            gunluk(d/'seri.jsonl')
+            with patch.object(masaustu_denetle, 'TABLO', yol):
+                gunluk(d/'seri.jsonl')
             print('H6 boş çerçeve', bos, kalan, iade, 'kullanıcı bayt', 0, acik.kullanici_heap, 0)
         return ozet
 
