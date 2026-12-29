@@ -3,3 +3,5 @@
 Görev commit’i `77ed9cb49`, kod tabanı `ba6571a7a`. Başlangıç 30 Aralık 02.48 TSİ. Yerel dal sabit. Paylaşımlı koşum gereği seri make ve tek QEMU, tam takım yok.
 
 1. 02.51 · Beş betikte ortak kullanıcı bayrağı ve önbellek anahtarı. `python3 -B test/kullanici_onbellek_test.py` 11/11 (bayrak bozması dahil). ARM KVM açılışı ve PC UEFI üretimi geçti. Eski bayrakla ARM sunucu, bul ve grep LLVM 18 seçim aşamasında durdu. `make -j1 test_secili TABAN=77ed9cb49` başlatıldı.
+   İlk seçim 4 dk 44 sn sonra 132 JSON'da durdu. Ortak runtime/kem_dizi_genis.kem içinde tanımlı kdl_metin_tam_gecerli kullanıcı simge listesinde eksikti. Yalnız bu simge eklendi.
+2. 02.57 · `make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_vektor205` 38,0 sn. ARM KVM 1 ve 2, PC TCG 2 vCPU, her açılışta 10 çocuk geçti. EL1 istisna girişinde FPCR/FPSR temizlendi. Üç ARM bozması 31/32/33, kirli olumlu örnek 0. İlk denemede bekleme kaydının iki alanını ters yorumlayan ebeveyn 91 döndürdü, düzeltildi. Bu bölümden itibaren seçici `boot/*` nedeniyle test_tumu veriyor. Paralel koşum eki gereği yalnız kendi kapıları ve kapanış listesi çalıştırılıyor.
