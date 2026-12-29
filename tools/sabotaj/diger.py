@@ -269,8 +269,12 @@ def olcumler():
         ek = oku("tests/qemu/"+s.hesapla(b.func.value.args[0])) if isinstance(b, ast.Call) else s.hesapla(b)
         yield s.kalip(x, MASA, a, ek+s.hesapla(a))
     s = Sinama("tests/qemu/kesinti93.py", "kesinti93")
-    for x in s.cagrilar("replace"):
-        yield s.kalip(x, KABUK, x.args[0], ast.unparse(x.args[1]), neden="Kesinti adımı koşumda seçiliyor")
+    x, = s.cagrilar("replace")
+    adimlar, = (d.iter for d in s.dugumler if isinstance(d, ast.For) and ast.unparse(d.target) == "adim")
+    ek, = (d.value for d in s.dugumler if isinstance(d, ast.Assign) and ast.unparse(d.targets[0]) == "ek")
+    for adim in s.hesapla(adimlar):
+        alan = dict(s.sabitler(x.lineno), ek=deger(ek, {"adim": adim}))
+        yield s.kalip(x, alan["kaynak"], x.args[0], deger(x.args[1], alan))
     s = Sinama("tests/qemu/rpi_kuyruk_derle.py")
     for x, (a, b) in s.dongu("yer", "ek"):
         yield s.kalip(x, "test/bare_metal/smp_queue_arm.c", a, s.hesapla(a)+" "+s.hesapla(b))
@@ -350,8 +354,10 @@ def olcumler():
             adet = 2 if s.hesapla(x.args[0]) == "T001" else 1
             yield s.kalip(x, hedef, *x.args, sayiyor=False, adet=adet)
         elif isinstance(x.args[1], ast.JoinedStr):
-            yield s.kalip(x, s.yol, x.args[0], ast.unparse(x.args[1]), bolum=alici.id,
-                          sayiyor=False, neden="Örnek dosya yolu döngüden geliyor")
+            dongu, = (d for d in s.dugumler if isinstance(d, ast.For) and x in ast.walk(d))
+            for yol in s.hesapla(dongu.iter):
+                yield s.kalip(x, s.yol, x.args[0], deger(x.args[1], {"yol": yol}),
+                              bolum=alici.id, sayiyor=False)
         else:
             yield s.kalip(x, s.yol, *x.args, bolum=alici.id, sayiyor=False)
 
@@ -458,10 +464,15 @@ def olcumler():
     tablo, = s.cagrilar("dict")
     yama, = s.cagrilar("replace")
     adetler = dict(GEN=4, YUK=3, ARTI=2, SAG=1, ADET=3, SON=4)
-    for alan in tablo.keywords:
-        yield s.kalip(alan, "tests/drivers/masa135/izgara_test.kem.in",
-                      deger(yama.args[0], {"ad": alan.arg}), ast.unparse(alan.value),
-                      adet=adetler[alan.arg], sayiyor=False, neden="Izgara boyutu açılış kipine bağlı")
+    boyut, = (d.value for d in s.dugumler if isinstance(d, ast.Assign)
+              and ast.unparse(d.targets[0]) == "(g, y)")
+    for _, (w, h) in s.dongu("w", "h"):
+        g, y = deger(boyut, {"w": s.hesapla(w), "h": s.hesapla(h)})
+        for alan in tablo.keywords:
+            n = deger(alan.value, {"g": g, "y": y})
+            yield s.kalip(alan, "tests/drivers/masa135/izgara_test.kem.in",
+                          deger(yama.args[0], {"ad": alan.arg}), deger(yama.args[1], {"n": n}),
+                          adet=adetler[alan.arg], sayiyor=False)
     for ad in ("rsa", "x509", "zincir", "pem"):
         taban = "tests/drivers/kripto/dalga39_"+ad
         s = Sinama(taban+"_kahin.py", "dalga39-"+("der-x509" if ad == "x509" else ad))
