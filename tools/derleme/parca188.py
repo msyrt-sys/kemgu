@@ -5,6 +5,8 @@ import re
 import subprocess
 from time import perf_counter
 
+from onbellek188 import acik
+
 
 def bol(ir, d, adet):
     if adet == 1:
@@ -25,7 +27,9 @@ def nesne(veri, cc, yol, iz=False):
         raise RuntimeError(Path(str(yol) + ".log").read_text(encoding="utf-8", errors="replace"))
 
 
-def derle(d, ir, cc, bag, adet, isci, thin=False, iz=False):
+def derle(d, ir, cc, bag, adet, isci, thin=False, iz=False, depo=None):
+    if iz or not acik():
+        depo = None
     bas = perf_counter()
     if thin and "-flto" in cc:
         # Yalnız derleyicinin çok büyük Ayr değerini alan veya döndüren
@@ -42,11 +46,13 @@ def derle(d, ir, cc, bag, adet, isci, thin=False, iz=False):
         ir.write_bytes(veri)
     parcalar = bol(ir, d, adet)
     bolme = perf_counter() - bas
-    cc = [f for f in cc if f != "-flto"]
+    tam = "-flto" in cc and adet == 1 and not thin
+    if not tam:
+        cc = [f for f in cc if f != "-flto"]
     konuk = "-target" in cc
     if thin:
         cc.append("-flto=thin")
-    if "build/kdl_runtime_lto.o" in bag:
+    if not tam and "build/kdl_runtime_lto.o" in bag:
         # Tam LTO bit kodu tek arka uçta kalmasın. Hedef niteliği ayıklanmış
         # aynı çalışma zamanını da istenen kipte ayrı nesne olarak derle.
         parcalar.append(Path("build/kdl_runtime_lto.ll"))
@@ -54,11 +60,18 @@ def derle(d, ir, cc, bag, adet, isci, thin=False, iz=False):
 
     def gorev(i):
         yol = d / f"n{i}.o"
-        nesne(parcalar[i].read_bytes(), cc, yol, iz)
-        return yol
+        veri = parcalar[i].read_bytes()
+
+        def uret():
+            nesne(veri, cc, yol, iz)
+
+        if depo is None:
+            uret()
+            return yol, False
+        return yol, depo.al(veri, cc, yol, uret)
 
     with ThreadPoolExecutor(max_workers=isci) as havuz:
-        nesneler = list(havuz.map(gorev, range(len(parcalar))))
+        nesneler, isabet = zip(*havuz.map(gorev, range(len(parcalar))))
     ara = perf_counter()
     if konuk:
         ld = ["ld.lld", "-m", "elf_x86_64", f"--threads={isci}"]
@@ -67,9 +80,10 @@ def derle(d, ir, cc, bag, adet, isci, thin=False, iz=False):
             if "-ffunction-sections" not in cc:
                 ld.append("--export-dynamic")
     else:
-        ld = ["clang"]
+        ld = ["clang", "-O2", "-flto"] if tam else ["clang"]
         if thin:
             ld += ["-O2", "-flto=thin", "-fuse-ld=lld", f"-Wl,--threads={isci},--thinlto-jobs={isci}",
                    "-Wl,--lto-O3,--mllvm=-import-instr-limit=300"]
     subprocess.run([*ld, *nesneler, *bag, "-o", d / "program"], check=True)
-    return dict(bol=bolme, clang=ara-bas-bolme, bagla=perf_counter()-ara)
+    return dict(bol=bolme, clang=ara - bas - bolme, bagla=perf_counter() - ara,
+                isabet=sum(isabet), derlenen=len(parcalar) - sum(isabet))

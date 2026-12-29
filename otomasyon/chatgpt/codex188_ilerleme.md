@@ -13,3 +13,9 @@ Paralel koşum eki uyarınca tam, geniş ve dayanıklılık takımları entegras
 - LLVM 18 ile sekiz işlev kümesi ve sıralı bağlama. İlk parçalı çekirdekte tanımsız calloc, çağrıya nobuiltin eklemek yetmedi. İşlev düzeyinde no-builtin-malloc ve no-builtin-calloc ile bağlama ve gerçek QEMU açılışı geçti. Tek ve beş parçalı ilk ölçüm 36.753.765 ve 46.562.337 konuk komutu.
 - Derleyicide tam LTO 241,56 sn, doğrudan sekiz nesne 62,27 sn. İlk ThinLTO ile çıktı birebir ama iki iş yükünde yaklaşık %2,6 gerileme. Büyük Ayr için yalnız geçici IR'da beş işlevin eniyilemesini kapattım. LLVM 18 opt deneyinde bağımsız instcombine sabit nokta hatası verdi. Teslim yolu clang ve lld kullanıyor. Düzeltilmiş sekiz parçalı ThinLTO 24,09 sn.
 - Python seçicisi tam takım istedi, paralel koşum eki gereği çalıştırılmadı. 100 satırın tek, parçalı ve ThinLTO çıktısı 496. 11 → 99 gövde değişikliğinde sekiz bit kodundan yalnız biri değişti.
+
+## 3. Parça önbelleği
+
+- calistir_derleme188 sekiz sınama 2,50 sn, calistir_kapi_kayit 993 kapı, 94 gerekçeli istisna. Özel depoda eşzamanlı iki istemci toplam dört parça derledi. Boş, kesik ve başka anahtardan taşınmış üç nesne ayrı ayrı reddedildi. Dört parçadan biri değişince yalnız bir clang çağrısı.
+- Geçici kopyalarda sağlama denetimini kaldırmak bağlamayı düşürdü. Bayrakları anahtardan çıkarmak aynı anahtarı verdi, adet sınırını kaldırmak 2 yerine 4 kayıt bıraktı, temiz koşumu kaldırmak 4 yerine 0 parça derledi. Dördü de kırmızı. Seçici yine tam takım istedi.
+- calistir_codegen_bootstrap 374835 satır, 754 dosya, 624 hatalı örnek. calistir_derleme_olcum 67,21 sn ve calistir_hiz172 22 iş yeşil. Üçünde de atlama yok.
