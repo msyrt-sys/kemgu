@@ -71,43 +71,6 @@ ekle("dosya", """
     }
 """)
 
-KAPASITE = {"birlestir_liste", "kuyruk_cikar", "yigin_cek", "obek_cek"}
-
-
-KAPASITE.update("""kopyala birlestir_iki dilimle tekrarla aralik aralik_adim son_n
-    sirali_ekle birlestir_sirali rastgele_dizi mat_olustur mat_birim mat_topla
-    mat_skaler_carp mat_transpoze mat_carp tablo_olustur""".split())
-
-
-def denetle(ad, d, isler, n):
-    sinir = {"grup_benzersiz": 3, "grup_birlesim": 6, "gec_tekrar": 1}
-    if ad in sinir and not (0 < d[0]["oku"] <= sinir[ad] * n):
-        return False
-    if ad in ("ekle_satir", "boyut", "oku_metin", "oku_satirlar"):
-        adet = 2 if ad.startswith("oku_") else 1
-        if any(s["dosya"] != adet for s in d):
-            return False
-    if ad in BOYLAR.values() or ad == "rastgele_boyut":
-        return 0 < isler[0] <= 5 and len(set(isler)) == 1 and not d[0]["oku"]
-    if ad == "mat_carp" and not (0 < d[0]["oku"] <= 24*n):
-        return False
-    if ad == "tablo_bos_mu" and any(s["oku"] != 2 for s in d):
-        return False
-    if ad in ("mat_konum", "tablo_bul", "tablo_koy", "tablo_sil"):
-        if any(s["bol"] != 1 for s in d):
-            return False
-    if ad == "hizli_sirala" and not (0 < d[0]["oku"] <= 16*n and d[0]["ekle"] == n):
-        return False
-    if ad in ("json_yaz", "ja_metin") and any(s["metin"] != 1 for s in d):
-        return False
-    if ad == "ja_sayi" and any(s["sayi"] or not s["metin"] for s in d):
-        return False
-    if ad in ("kucukharf", "buyukharf"):
-        return all(s["degistir"] == 0 and s["metin"] == 1 for s in d)
-    if ad in KAPASITE and any(s["buyu"] or not s["ekle"] for s in d):
-        return False
-    return 0 < isler[0] and isler[1] <= 7 * isler[0]
-
 ekle("json", """
     değişken b175: Dizi<tam8> = [];
     değişken t175: Dizi<tam8> = [];
@@ -141,6 +104,12 @@ ekle("json", """
     ("ja_sayi", "değişken sonuc2 = json_ayristir(t);",
      "eşleş sonuc2 { tamam(a) => { yazdir_metin(yaz(a)); } hata(h) => { yazdir_metin(h); } }"),
 ], """
+    // NUL dışındaki bütün tek baytlı denetim işaretleri.
+    i = 1;
+    iken i < 32 {
+        yazdir_metin(yaz(JsonDeger::Metin(kod_metin(i))));
+        i = i + 1;
+    }
     değişken buyuk = metin_kesirli("1e308");
     değişken sonsuz = buyuk * buyuk;
     değişken bozuk: Dizi<JsonDeger> = [agac, JsonDeger::Ondalik(sonsuz)];
@@ -214,7 +183,14 @@ ekle("sirali", "hizli_sirala(y);", [
     cagir("hizli_sirala", "hizli_sirala(x)"),
     cagir("sirali_ekle", "sirali_ekle(x, 5)"),
     cagir("birlestir_sirali", "birlestir_sirali(x, y)"),
-])
+], """
+    // Eşit sıfırların işareti sıralamadan sonra da aynı sırada kalmalı.
+    değişken eksi = metin_kesirli("-0.0");
+    değişken sifirlar: Dizi<kesirli64> = [eksi, 1.0, 0.0, -1.0, eksi, 0.0, eksi];
+    için z: hizli_sirala(sifirlar) { yazdir_metin(kesirli_metin(z)); }
+    değişken genis: Dizi<tam64> = [8589934592, 3, -8589934591, 4, 3];
+    için z: hizli_sirala(genis) { yazdir_metin(tam_metin(z)); }
+""")
 ekle("rastgele", "", [
     cagir("rastgele_dizi", "rastgele_dizi(n, seed)"),
     cagir("rastgele_boyut", "rastgele_boyut(x)", "bildir175"),
@@ -233,7 +209,11 @@ ekle("matris", """
         sag = b;
     }
     değişken kenar = n % 9;
-    eğer olc { kenar = 8; eğer n > 128 { kenar = 16; } }
+    eğer olc {
+        kenar = 8;
+        eğer n > 128 { kenar = 16; }
+        eğer n > 512 { kenar = 25; }
+    }
 """, [
     cagir("mat_olustur", "mat_olustur(sat, sut, seed)"),
     cagir("mat_birim", "mat_birim(kenar)"),
@@ -300,3 +280,44 @@ ekle("kume", "", [
     liste175(fark(uc, x));
     mantik175(tekrar_eden_mi(uc));
 """)
+
+
+KAPASITE = set("""birlestir_liste kuyruk_cikar yigin_cek obek_cek
+    kopyala birlestir_iki dilimle tekrarla aralik aralik_adim son_n
+    sirali_ekle birlestir_sirali rastgele_dizi mat_olustur mat_birim mat_topla
+    mat_skaler_carp mat_transpoze mat_carp tablo_olustur""".split())
+
+
+def denetle(ad, d, isler, n):
+    # Bir blokluk sınır farkı ve kapasitenin ikiye katlanması için pay bırak.
+    if d[2]["tepe"] > 20 * (65536 + d[0]["tepe"]):
+        return False
+    if ad in KAPASITE and d[2]["bolge"] > 16 * (64 + d[0]["bolge"]):
+        return False
+    sinir = {"grup_benzersiz": 3, "grup_birlesim": 6, "gec_tekrar": 1}
+    if ad in sinir and not (0 < d[0]["oku"] <= sinir[ad] * n):
+        return False
+    if ad in ("ekle_satir", "boyut", "oku_metin", "oku_satirlar"):
+        adet = 2 if ad.startswith("oku_") else 1
+        if any(s["dosya"] != adet for s in d):
+            return False
+    if ad in BOYLAR.values() or ad == "rastgele_boyut":
+        return 0 < isler[0] <= 5 and len(set(isler)) == 1 and not d[0]["oku"]
+    if ad == "mat_carp" and not (0 < d[0]["oku"] <= 24*n):
+        return False
+    if ad == "tablo_bos_mu" and any(s["oku"] != 2 for s in d):
+        return False
+    if ad in ("mat_konum", "tablo_bul", "tablo_koy", "tablo_sil"):
+        if any(s["bol"] != 1 for s in d):
+            return False
+    if ad == "hizli_sirala" and not (0 < d[0]["oku"] <= 16*n and d[0]["ekle"] == n):
+        return False
+    if ad in ("json_yaz", "ja_metin") and any(s["metin"] != 1 for s in d):
+        return False
+    if ad == "ja_sayi" and any(s["sayi"] or not s["metin"] for s in d):
+        return False
+    if ad in ("kucukharf", "buyukharf"):
+        return all(s["degistir"] == 0 and s["metin"] == 1 for s in d)
+    if ad in KAPASITE and any(s["buyu"] or not s["ekle"] for s in d):
+        return False
+    return min(isler) > 0 and isler[1] <= 7 * isler[0]

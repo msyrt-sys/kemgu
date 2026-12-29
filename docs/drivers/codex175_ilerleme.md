@@ -30,3 +30,9 @@ Geri alma deneyi aynı derleme ve sayaçla `--taban 5bcf08890` üzerinden eski m
 - 18.43 · Dalga 113 eski ve yeni kaçışları kaynaktan keserek karşılaştırıyor. İlk denemede
   kesitte JsonDeger yoktu, kacisla eksikti. Paylaşılan kaçış gövdesi ve özel girişle
   python3 -B tools/derleme/stdlib113.py geçti (10018 girdi, 1141428 bayt). JSON izi değişmedi.
+- 18.45 · Sayaçlar ve sağlamlık · Aynı çağrı bölgesinde kalan baytı ve canlı blok tepesini ayrı
+  ölçtüm. Taban 63 ölçümden 52'sinde kırmızı, aynı 17 çıktı iziyle güncel kod yeşil. Dört ek bozma
+  derlendi. Eşit çiftleri ters sıralama ve mezartaşını atlama çıktı izini değiştirdi. Sağ sütunda
+  solun üst sözcüğüyle toplama taşma paniği verdi. JSON sekmesini CR yapma önce sessiz kaldı.
+  1–31 denetim baytlarının hepsini ekleyip taban izini yeniden aldım, aynı bozma kırmızı oldu.
+  Küme önerisi, sürücü eklenerek derlenen bir .kem.in şablonu oldu. Alt make girdileri açık yazıldı.

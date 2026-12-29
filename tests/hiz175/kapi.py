@@ -10,7 +10,7 @@ import tempfile
 from deney import DENEY, denetle
 
 KOK = Path(__file__).resolve().parent
-ALAN = "dal oku yaz ekle buyu bol degistir metin sayi dosya tepe".split()
+ALAN = "dal oku yaz ekle buyu bol degistir metin sayi dosya bolge tepe".split()
 N = 128
 
 
@@ -19,10 +19,10 @@ def aracla(ir):
     # kdl.bayt_ilerle içindeki gerçek döngü dalları diğerleri gibi sayılır.
     ek = []
     bildirim = ["declare void @say175(i32)", "declare void @onek175(ptr, i32)",
-          "declare void @olcum175(i32)"]
+                "declare void @olcum175(ptr, i32)"]
     for satir in ir.splitlines():
-        if m := re.search(r'call void @sinir175\(ptr [^,]+, i32 (\d+)\)', satir):
-            ek.append(f"  call void @olcum175(i32 {m[1]})")
+        if m := re.search(r'call void @sinir175\((ptr [^,]+, i32 \d+)\)', satir):
+            ek.append(f"  call void @olcum175({m[1]})")
             continue
         if m := re.search(r'call i8 @kdl_metin_bayt\(([^)]+)\)', satir):
             ek.append(f"  call void @onek175({m[1]})")
@@ -60,7 +60,7 @@ işlev liste175(x: Dizi<tam32>) {
 """
 
 
-def program(ad, govde):
+def program(govde):
     # Sınır ve rastgele diziler. Ölçülen son üç boyda çakışmasız anahtarlar.
     r = random.Random(175)
     boylar = [0, 1, 2, 3, 4, 5, 7, 8, 9, 16, 17, 31, 32, 33]
@@ -98,18 +98,25 @@ işlev main() -> tam32 {
 def kos(td, ad, taban):
     yol = Path("stdlib", ad + ".kem")
     if ad == "kume":
-        yol = Path("stdlib/dizi.kem") if taban else KOK / "kume.kem"
+        yol = Path("stdlib/dizi.kem") if taban else KOK / "kume.kem.in"
     kaynak = (sp.check_output(["git", "show", taban + ":" + yol.as_posix()]).decode()
               if taban else yol.read_text(encoding="utf-8"))
     govde, adlar = DENEY[ad]
-    kod, adet = program(ad, govde)
-    kem, ll, exe = [td / (yol.stem + "." + uz) for uz in ("kem", "ll", "exe")]
-    kem.write_text(kaynak + "\n" + kod, encoding="utf-8", newline="")
+    kod, adet = program(govde)
+    adim = Path(ad).name
+    kem, ll, exe = [td / (adim + "." + uz) for uz in ("kem", "ll", "exe")]
+    if yol.suffix == ".in":
+        if kaynak.count("@DENEY175@") != 1:
+            raise ValueError("Küme şablonunda tek deney bekleniyor")
+        kaynak = kaynak.replace("@DENEY175@", kod)
+    else:
+        kaynak += "\n" + kod
+    kem.write_text(kaynak, encoding="utf-8", newline="")
     ir = sp.check_output(["build/kemgu", "--llvm", kem], timeout=30).decode()
     ll.write_text(aracla(ir), encoding="utf-8", newline="")
     sp.run(["clang", "-Wno-override-module", ll, td / "sayac.o", "build/kdl_runtime.o",
             "-o", exe], check=True, timeout=30)
-    calisma = td / (yol.stem + "-veri")
+    calisma = td / (adim + "-veri")
     calisma.mkdir()
     if ad == "dosya":
         (calisma / "nul").write_bytes(b"a\x00b")
@@ -137,6 +144,8 @@ def main():
     ap.add_argument("modul", nargs="*")
     a = ap.parse_args()
     altin = dict(s.split() for s in (KOK / "cikti.tsv").read_text(encoding="utf-8").splitlines())
+    if not a.olc and set(altin) != set(DENEY):
+        raise ValueError("Deney ve taban listeleri uyuşmuyor")
     hata = []
     with tempfile.TemporaryDirectory(dir="build") as dizin:
         td = Path(dizin)
@@ -149,9 +158,9 @@ def main():
             if not a.olc and altin.get(ad) != iz:
                 hata.append(ad + " davranış")
             for isim, d in olculer.items():
-                isler = [sum(s[k] for k in ALAN[:-1]) for s in d]
+                isler = [sum(s[k] for k in ALAN[:-2]) for s in d]
                 print(isim, *isler, *(f"{k}={v}" for k, v in d[0].items() if v),
-                      "tepe10=" + str(d[2]["tepe"]))
+                      "bolge10=" + str(d[2]["bolge"]), "tepe10=" + str(d[2]["tepe"]))
                 if not a.olc and not denetle(isim, d, isler, N):
                     hata.append(isim)
     if hata:

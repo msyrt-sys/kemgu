@@ -4,19 +4,22 @@
 #include <stdio.h>
 #include <string.h>
 
-static uint64_t say[10], ilk;
+static uint64_t say[10], ilk, kullanilan;
 static int etkin;
 
-void olcum175(int no) {
+void olcum175(KdlBolge *bolge, int no) {
     if (no) {
         etkin = no;
         memset(say, 0, sizeof say);
+        kullanilan = kdl_bolge_kullanim(bolge);
         ilk = kdl_bolge_canli_bayt;
         kdl_bolge_tepe_bayt = ilk;
     } else {
+        uint64_t son = kdl_bolge_kullanim(bolge);
         fprintf(stderr, "%d", etkin);
         for (int i = 0; i < 10; i++) fprintf(stderr, " %" PRIu64, say[i]);
-        fprintf(stderr, " %" PRIu64 "\n", kdl_bolge_tepe_bayt - ilk);
+        fprintf(stderr, " %" PRIu64 " %" PRIu64 "\n",
+                son > kullanilan ? son - kullanilan : 0, kdl_bolge_tepe_bayt - ilk);
         etkin = 0;
     }
 }

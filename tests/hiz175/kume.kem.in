@@ -52,3 +52,6 @@ işlev tekrar_eden_mi(xs: Dizi<tam32>) -> mantıksal {
     }
     ver yanlış;
 }
+
+// Üreteç hem genel sürüme hem bu öneriye aynı sürücüyü ekler.
+@DENEY175@
