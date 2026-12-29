@@ -75,3 +75,31 @@ yalnız bölüm kapıları koşuldu.
    yıldızlı içe aktarmayı sınadı. `calistir_editor153` ve
    `calistir_tani136` geçti. 30 belgeli ölçümün ve ek 10.000 değişiklik
    deneyinin süre ve bellek verileri C159-004'te. Seçici tam takımı seçti.
+
+## Son doğrulama
+
+29 Aralık 08.17–09.00 (TSİ), `-j2`. Tohumla son kurulum 6 dk 30 sn.
+`make` hedefleri aşağıda. Kökten doğrudan görünmeyen hedefler için
+`make -f Makefile -f tests/drivers/Makefile.drivers` kullanıldı.
+Tüm grupların son çıkışı 0. Atlama görülmedi. Kayıtlı C129-002
+ayrışması (`ayri-modul-ret`, T001:4 beklenirken kabul) sürüyor.
+
+| Hedefler veya karşılaştırma | Süre (sn) | Sonuç |
+| --- | ---: | --- |
+| calistir_ilkgun159 | 3 | 80/80, 52 farklı öneri, 6 oturum |
+| calistir_editor153, calistir_tani136 | 12 | 4 stdio oturumu, 2 editör ve 3 paket testi, Node 1+7, 234 metin ve 119 ek |
+| kanit.py | 131 | 5.279/5.279 döküm ve iki çekirdek IR'ı bayt bayt eşit |
+| Hatalı dosyaların --check karşılaştırması | 29 | 2.153 dosya, 28.332 tanı, iki dosyada yalnız ileti metni değişti |
+| calistir_lsp_kahin, calistir_cli_kahin, calistir_parser_diff, calistir_lexer_diff, calistir_altin_cikti, calistir_codegen_bootstrap | 35 | LSP 58/58, CLI 51/51, ayrıştırıcı 20/20, sözcükleyici 24/24, 4.168 altın satırda sıfır fark, 350.726 IR satırı ve 669 dosyada sabit nokta |
+| uretilenler_yenile | 10 | 65 dosyadan yalnız kapı yüzey haritası değişti |
+| calistir_kapi_kayit, calistir_uretilenler, calistir_chatgpt_kopru | 140 | 965 kapı, 65 güncel dosya, kart ve 322 test |
+| calistir_dilkural129, calistir_dil_tanimi, lint | 135 | 198 örnek, 40 kural, 117 doğrulama, lint uyarısız |
+
+İnsan çıktısı değişenler `test/inceleme/10/p60_soz_artiesit_gkullan.kem`
+ve `test/lex_korpus/m3_04_ayrac_hata.kem`. Altın tablo değişmedi.
+Kapsam kontrolü 17 yol, `110-mk-takim.mk` bir satır, dil tanımı iki
+satır. Son üretim commit'i yalnız `belgeler/KAPI_YUZEY_HARITASI.md`
+ve `--yenile` komutunun ürettiği `test/dilkural129/cumle.tsv` haritasını
+içerir. Görev 159 ayrı bir ek havuz tanımlamıyor. Ek ölçümler 10.000
+değişiklik ve insan çıktısı karşılaştırmasıydı. Birleştirme, push ve
+PR yapılmadı.
