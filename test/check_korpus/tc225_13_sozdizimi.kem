@@ -1,0 +1,11 @@
+// [D-1548] [D-1549] [D-1550] Dolu tip listesi, tek satırda ya da satır satır virgüllü varyantlar, sondaki virgül ve yalın kurucu desenleri geçerlidir.
+işlev f<T,>(x: T) -> T { ver x; }
+çeşit C { A, B(tam32), }
+çeşit D {
+    Bir,
+    Iki
+}
+çeşit Bos { }
+işlev a(o: seçimlik<tam32>) -> tam32 { eşleş o { hiç => { ver 0; } değer(x) => { ver f(x); } } }
+işlev b(s: sonuç<C, metin>) -> tam32 { eşleş s { tamam(C::B(n)) => { ver n; } tamam(C::A) => { ver 1; } hata(_) => { ver 2; } } }
+işlev main() -> tam32 { ver 0; }

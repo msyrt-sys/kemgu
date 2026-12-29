@@ -1,0 +1,5 @@
+// [D-1550] `hiç`, `değer`, `tamam`, `hata` modül ya da çeşit değildir: desende ardından `::` gelemez (P212).
+işlev a(o: seçimlik<tam32>) { eşleş o { hiç::V => { } _ => { } } }
+işlev b(o: seçimlik<tam32>) { eşleş o { değer::V(x) => { } _ => { } } }
+işlev c(s: sonuç<tam32, metin>) { eşleş s { tamam::V => { } hata::V::W => { } _ => { } } }
+işlev main() -> tam32 { ver 0; }

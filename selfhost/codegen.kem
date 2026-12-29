@@ -3163,6 +3163,9 @@ işlev parse_desen_ic(p: &değişken Ayr) -> tam32 {
         değişken ad_tan: mantıksal = sim_mi(p, "TANIMLAYICI");
         ilerle(p);
         değişken yn: tam32 = 0 - 1;   // [D-1062] `modül::Çeşit` ya da `modül::Yapı` yolu; düğümün değeri yine `Çeşit::Varyant`
+        eğer (ad_tan == yanlış) ve sim_mi(p, "CIFT_IKI_NOKTA") {   // [D-1550] yerleşik kurucu modül ya da çeşit değildir
+            kaydet_ileti(p, "P212", metin_agac_birlestir(["'", ad, "' yerleşik bir kurucudur, ardından '::' gelemez. '::' ile sonrasını kaldırın."]));
+        }
         eğer sim_mi(p, "CIFT_IKI_NOKTA") {        // [modül::]Çeşit::Varyant [(payload)]
             değişken vad: metin = "";
             değişken ys: tam32 = s;  değişken yu: tam32 = u;
