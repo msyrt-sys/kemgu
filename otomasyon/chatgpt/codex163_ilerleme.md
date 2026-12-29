@@ -54,3 +54,10 @@ değerini yalın literal yaptım, böylece tür kuralını tek başına sınadı
 Kısa rapor 944 geçerli kip satırı, 281 ret ve 424 belirsiz satırı içerdi.
 T053 yerine T001 istenince “farklı tanı”, eşitlik yerine okuma üretilince
 “haksız kabul” ölçüldü. Seçim 13,2 sn, rc=2, aynı envanter tekrarı.
+
+## 7 · Açık kayıtları
+
+10.40 · Kısa koşum 13,42 sn, 1225 ölçüm. 12 kip kaydının birleşimi,
+kipi, sınıfı, beklentisi ve çıktısı eşleşti. Tek bir metin grubunda
+kaydı silmek ve geleni değiştirmek “yeni sapma”, yerel ikizi açık
+göstermek “bayat açık satırı” verdi. Seçim 17,2 sn, rc=2, aynı envanter.

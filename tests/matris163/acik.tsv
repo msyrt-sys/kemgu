@@ -1,0 +1,13 @@
+bulgu	birleşim	kip	sınıf	beklenen	gelen
+C163-001	başvuru/metin/eşit	-O0	yanlış değer	1 1	0 1
+C163-001	başvuru/metin/eşit	-O2	yanlış değer	1 1	0 1
+C163-001	başvuru/metin/farklı	-O0	yanlış değer	0 0	1 0
+C163-001	başvuru/metin/farklı	-O2	yanlış değer	0 0	1 0
+C163-001	değişir/metin/eşit	-O0	yanlış değer	1 1	0 1
+C163-001	değişir/metin/eşit	-O2	yanlış değer	1 1	0 1
+C163-001	değişir/metin/farklı	-O0	yanlış değer	0 0	1 0
+C163-001	değişir/metin/farklı	-O2	yanlış değer	0 0	1 0
+C163-001	çift/metin/eşit	-O0	yanlış değer	1 1	0 1
+C163-001	çift/metin/eşit	-O2	yanlış değer	1 1	0 1
+C163-001	çift/metin/farklı	-O0	yanlış değer	0 0	1 0
+C163-001	çift/metin/farklı	-O2	yanlış değer	0 0	1 0

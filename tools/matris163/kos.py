@@ -6,7 +6,7 @@ import resource
 import signal
 import subprocess
 import tempfile
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 from uret import beklenen, program
@@ -147,13 +147,3 @@ def olc(durumlar, tam):
         yield from olumlu(grup)
     for d in retler:
         yield olumsuz(d)
-
-
-if __name__ == "__main__":
-    from model import matris
-    say = Counter()
-    for durum, kip, sinif, gelen in olc(matris(), True):
-        say[sinif] += 1
-        if sinif not in {"doğru", "ret"}:
-            print(durum.ad, kip, sinif, gelen, flush=True)
-    print(say)
