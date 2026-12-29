@@ -1,6 +1,6 @@
 # Dalga 182 · takım ölçümü
 
-`python3 -B tools/kapi/takim182.py ~/kemgu_benim/takim/ham.txt` ile okunan tarihsel döküm 1.518 satır. İlk başlangıçtan son bitişe 3.681,60 saniye, satırların toplamı 14.597,17 saniye. HTTP111 ile oturum104 rc=1. Süreleri hesaba dahil ettim. Bir tarifin içinde çalışan alt make de satır yazabildiğinden bu toplam işlemci süresi değildir.
+`python3 -B tools/kapi/takim182.py ~/kemgu_benim/takim/ham.txt` ile okunan tarihsel döküm 1.518 satır. İlk başlangıçtan son bitişe 3.681,60 saniye, satırların toplamı 14.597,00 saniye. HTTP111 ile oturum104 rc=1. Süreleri hesaba dahil ettim. Bir tarifin içinde çalışan alt make de satır yazabildiğinden bu toplam işlemci süresi değildir.
 
 ## Ölçüm yöntemi
 

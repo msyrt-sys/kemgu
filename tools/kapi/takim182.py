@@ -1,8 +1,14 @@
 """Ölçümlü make dökümünü oku. Zaman birimi saniyedir."""
 import argparse
+import sys
 from dataclasses import dataclass
 from math import isfinite
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'kosucu'))
+from kabul import BELLEK_TAVANI, TOPLAM, agirliklar, agirlikli_kapasite, istek
+from bellek import tablo_oku
+from make_tarifleri import onkosul_agaci, tarifleri_oku
 
 
 @dataclass(frozen=True)
@@ -27,7 +33,7 @@ def oku(yol):
         try:
             ad, bas, son, kod, *ek = satir.split("\t")
             k = Kayit(ad, float(bas), float(son), int(kod))
-            if (not ad or not all(map(isfinite, (k.bas, k.son))) or k.bas > k.son
+            if (not ad.strip() or not all(map(isfinite, (k.bas, k.son, k.sure))) or k.bas > k.son
                     or not 0 <= k.kod <= 255 or len(ek) > 1):
                 raise ValueError
         except ValueError as hata:
@@ -48,13 +54,135 @@ def en_uzun(kayitlar, adet=40):
     return list(tek.values())[:adet]
 
 
+KOK = Path(__file__).resolve().parents[2]
+SERI = 'calistir_x86_surucu_seri'
+ARM = 'calistir_kem_os_arm'
+# Önceki tariflerin komut sırası. Zaman günlüğü bitişe göre yazılır.
+PARCALAR = {
+    'calistir_surum143': ('surum143_kurtarma', 'surum143_prova'),
+    'calistir_masa141': ('masa141_tus_arm', 'masa141_tus_x86', 'masa141_masa', 'masa141_ekran'),
+    'calistir_seri_qmp': ('seri182_aygit',),
+}
+
+
+def benzet(sureler, on, kaynak, j, tavan):
+    """Hazır uzun iş önce. Eşzamanlı bitenlerin bütün paylarını birlikte bırak."""
+    if j <= 0 or any(not isfinite(sn) or sn < 0 for sn in sureler.values()):
+        raise ValueError("Geçersiz iş sayısı veya süre")
+    for ad in sureler:
+        pay, mib = kaynak[ad]
+        if not 0 < pay <= TOPLAM or not 0 <= mib <= tavan:
+            raise ValueError(f"{ad} havuza sığmıyor")
+    kalan = sorted(sureler, key=lambda ad: (-sureler[ad], ad))
+    biten, etkin = set(), {}
+    an = 0
+    while kalan or etkin:
+        pay = TOPLAM - sum(kaynak[k][0] for k in etkin)
+        mib = tavan - sum(kaynak[k][1] for k in etkin)
+        for ad in kalan.copy():
+            if len(etkin) == j:
+                break
+            p, b = kaynak[ad]
+            if on[ad] <= biten and p <= pay and b <= mib:
+                etkin[ad] = an + sureler[ad]
+                kalan.remove(ad)
+                pay -= p
+                mib -= b
+        if not etkin:
+            raise ValueError(f"Döngü veya eksik önkoşul: {kalan}")
+        an = min(etkin.values())
+        for ad in list(etkin):
+            if etkin[ad] == an:
+                del etkin[ad]
+                biten.add(ad)
+    return an
+
+
+def seri_parcala(kayitlar, ust, plan, alt):
+    """Alt make'in aynı zamanda koşan başka şemsiyelerini dışarıda tut."""
+    parcalar = onkosul_agaci(alt, 'calistir_seri_qmp') - onkosul_agaci(alt, ARM)
+    adlar = {k for k in parcalar if alt[k].komut and
+             (k.startswith('calistir_') or k.startswith(('masa141_', 'surum143_', 'seri182_')))}
+    sureler = {}
+    ic = [k for k in kayitlar if ust.bas <= k.bas and k.son <= ust.son]
+    for eski, yeni in PARCALAR.items():
+        satirlar = sorted((k for k in ic if k.ad == eski), key=lambda k: k.bas)
+        if satirlar:
+            if len(satirlar) != len(yeni) or any(k.ad in yeni for k in ic):
+                raise ValueError(f"{eski} satır sayısı veya parça adları tutarsız")
+            sureler.update(zip(yeni, (k.sure for k in satirlar), strict=True))
+    for ad in adlar - sureler.keys():
+        ornek = [k.sure for k in ic if k.ad == ad]
+        if ornek:
+            sureler[ad] = sum(ornek)
+        elif ad in ('calistir_hizos173', 'calistir_hiz176'):
+            sureler[ad] = plan[ad][2]
+        else:
+            raise ValueError(f"Seri parça dökümde yok: {ad}")
+    return sureler
+
+
+def model(kayitlar):
+    g = tarifleri_oku(KOK)
+    alt = tarifleri_oku(KOK, 'Makefile', 'tests/drivers/Makefile.drivers')
+    plan, bellek = agirliklar(), tablo_oku()
+    kokler = onkosul_agaci(g, 'test_tumu')
+    sureler = {}
+    for k in kayitlar:
+        if k.ad in kokler:
+            sureler[k.ad] = sureler.get(k.ad, 0) + k.sure
+    semsiye = [k for k in kayitlar if k.ad == SERI]
+    if len(semsiye) != 1 or ARM not in sureler:
+        raise ValueError("Tek koşumluk seri şemsiye ile ARM kaydı gerekli")
+    ust = semsiye[0]
+    parcalar = seri_parcala(kayitlar, ust, plan, alt)
+    # Dalga 182 öncesi kaynak dökümde ARM tarifleri üç kez yazıldı. İşlem
+    # kimliği yok, çakışan zaman aralıklarından tekil üretici seçilemez.
+    if any(k.ad == 'calistir_masa141' for k in kayitlar):
+        if sum(k.ad == ARM for k in kayitlar) != 3 * 192:
+            raise ValueError("Eski dökümde 3 × 192 ARM satırı bekleniyor")
+        sureler[ARM] /= 3
+    # Şemsiyenin işi çocuklarına dağıtıldı. Bitiş düğümü sıfır süreli.
+    sureler[SERI] = 0
+    sureler.update(parcalar)
+    tohum = []
+    for ad in sorted(kokler - sureler.keys()):
+        if ad.startswith('calistir_') and g[ad].komut and ad in plan:
+            sureler[ad] = plan[ad][2]
+            tohum.append(ad)
+    eksik = sorted(ad for ad in kokler - sureler.keys() if ad.startswith('calistir_') and g[ad].komut)
+    on = {ad: (onkosul_agaci(g, ad) & sureler.keys()) - {ad} for ad in sureler}
+    for ad in parcalar:
+        on[ad] = on[SERI] | ((onkosul_agaci(alt, ad) & parcalar.keys()) - {ad})
+    on[SERI] = set(parcalar)
+    kaynak = {ad: istek(ad, plan, bellek) for ad in sureler}
+    print(f"{len(sureler)} iş, {len(parcalar)} seri parça, toplam {sum(sureler.values()):.2f} sn")
+    print("Tohumla eklenen kökler:", *tohum)
+    if eksik:
+        print("Süre verisi olmayan kapılar (hesap dışında):", *eksik)
+    print("Benzetim, hazır işlerin kotaya sığan en uzunu önce")
+    for j in (4, 6, 8):
+        sn = benzet(sureler, on, kaynak, j, agirlikli_kapasite(BELLEK_TAVANI))
+        print(f"J={j} {sn:.2f} sn ({sn/60:.2f} dk), 35 dk hedefi {'sağlandı' if sn <= 2100 else 'aşıldı'}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("dokum", type=Path)
+    p.add_argument("--benzet", action="store_true", help="12 pay, 16 GiB, 4/6/8 make işi")
     a = p.parse_args()
-    kayitlar = oku(a.dokum)
+    try:
+        kayitlar = oku(a.dokum)
+    except (ValueError, OSError) as hata:
+        p.error(str(hata))
     print(f"{len(kayitlar)} kayıt, {sum(k.kod != 0 for k in kayitlar)} başarısız, "
           f"duvar {max(k.son for k in kayitlar)-min(k.bas for k in kayitlar):.2f} sn")
+    if a.benzet:
+        try:
+            model(kayitlar)
+        except (ValueError, OSError) as hata:
+            p.error(str(hata))
+        return
     for k in en_uzun(kayitlar):
         print(f"{k.ad}\t{k.sure:.3f}\t{k.kod}")
 
