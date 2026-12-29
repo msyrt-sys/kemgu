@@ -1,0 +1,27 @@
+// [D-1419] Yerleşik işlevin argümanı alan, öğe ya da çağrı sonucuysa da tipi sorulur (T001); öncesinde işlev adresi sayı diye basılıyordu.
+yapı S { n: tam32; }
+yapı Kap { f: işlev() -> tam32; g: işlev(tam32) -> tam32; s: S; }
+yapı A { n: tam32; }
+yapı B { a: A; }
+çeşit C { X, Y }
+işlev ver_tam() -> tam32 { ver 5; }
+işlev ver_is() -> işlev() -> tam32 { ver || 3; }
+işlev al(x: tam32) -> tam32 { ver x; }
+işlev alm(x: metin) -> tam32 { ver 0; }
+yapı M { n: tam32; }
+uygula M { işlev al(&kendin, x: tam32) -> tam32 { ver x; } }
+işlev main() -> tam32 {
+    değişken n: tam32 = 1; değişken m = M { n: 1 }; değişken s = S { n: 1 }; değişken x = Kap { f: || 1, g: |a: tam32| a, s: S { n: 1 } }; değişken sf: Dizi<işlev() -> tam32> = [|| 2]; değişken sb = B { a: A { n: 1 } }; değişken sl = || 4; değişken so: seçimlik<işlev() -> tam32> = hiç;
+    yazdir_tam(x.f);
+    yazdir_tam(sf[0]);
+    yazdir_tam(ver_is());
+    yazdir_tam(x.s);
+    yazdir_tam(C::X);
+    yazdir_tam(sf);
+    yazdir_tam(so);
+    metin_uzunluk(x.f);
+    metin_uzunluk(sf[0]);
+    metin_birlestir("a", x.f);
+    yazdir_tam(x.s.n);
+    ver 0;
+}
