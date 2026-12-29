@@ -27,7 +27,7 @@ BOZ = {
     'regex.ara_gruplar': ('son_yuva[1] = t.es_son;', 'son_yuva[1] = t.es_bas;'),
     'regex.sinif': ('vektor_kucuk(v, alt) | vektor_buyuk(v, ust)',
                     'vektor_kucuk(v, alt) | vektor_buyuk(v, alt)'),
-    'metin.cift': ('vektor_esit(y, b)) { ara = yanlış;', 'vektor_esit(y, a)) { ara = yanlış;'),
+    'metin.cift': ('vektor_esit(y, b)) { ver baş;', 'vektor_esit(y, a)) { ver baş;'),
     'metin.indeks': ('ver vektor_veya_azalt(x | y);','ver vektor_veya_azalt(x);'),
     'metin.degistir_ilk': ('d[i] = metin_bayt(yeni, 0);', 'd[i] = h;'),
     'metin.tekrarla': ('r = blok; ilk = yanlış;', 'r = ""; ilk = yanlış;'),

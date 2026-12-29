@@ -524,10 +524,10 @@ genel işlev yol_birlestir(a: metin, b: metin) -> metin {
 // (`a.tar.gz` → `gz`). Yoksa "". Baştaki nokta uzantı DEĞİLDİR (`.gizli` →
 // ""), sondaki nokta boş uzantı verir (`a.` → "").
 genel işlev uzanti(yol: metin) -> metin {
+    değişken n = metin_uzunluk(yol);
     // Noktasız yolda bayt kopyasına ihtiyaç yok.
     eğer değil metin_icerir(yol, ".") { ver ""; }
     değişken d = metin_baytlari(yol);
-    değişken n = dizi_boyut(d);
     // 46 ve 47 yalnız en düşük bitte ayrılır.
     değişken bit: vektör<tam8, 16> = vektor_doldur(1);
     değişken bölü: vektör<tam8, 16> = vektor_doldur(47);

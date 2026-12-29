@@ -630,14 +630,9 @@ işlev rx_kisa(d: Dizi<tam8>) -> seçimlik<Regex> {
 }
 
 genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
-    değişken a: RxAyr = RxAyr {
-        desen: metin_baytlari(desen), poz: 0, derinlik: 0, hatali: yanlış, mesaj: "",
-        cr_alt: [], cr_ust: [], cls_bas: [], cls_adet: [], cls_ters: [],
-        grup_say: 0
-    };
-    // ASCII harf ve rakam dizisi yalnız Kar komutları üretir. Başka bir
-    // baytta tam ayrıştırıcı bütün deseni (UTF-8 ve hata sırası dahil) okur.
-    değişken n = dizi_boyut(a.desen);
+    // Düz ve kısa ASCII yollarında ayrıştırıcı dizileri kurulmaz.
+    değişken bayt = metin_baytlari(desen);
+    değişken n = dizi_boyut(bayt);
     değişken i: tam32 = 0;
     değişken yalın = doğru;
     // Düz ASCII harflerini blokla doğrula. Karışık blokta aynı
@@ -645,14 +640,14 @@ genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
     değişken bit: vektör<tam8, 16> = vektor_doldur(32);
     değişken tara = doğru;
     iken tara ve i <= n - 16 {
-        değişken v: vektör<tam8, 16> = vektor_yukle(a.desen, i);
+        değişken v: vektör<tam8, 16> = vektor_yukle(bayt, i);
         değişken harf = v | bit;
         eğer vektor_min(harf) >= 97 ve vektor_max(harf) <= 122 { i = i + 16; }
         değilse { tara = yanlış; }
     }
     iken i < n ve yalın {
-        değişken c = a.desen[i] olarak tam32;
-        eğer değil ((c >= 48 ve c <= 57) veya (c >= 65 ve c <= 90) veya (c >= 97 ve c <= 122)) { yalın = yanlış; }
+        değişken c = bayt[i] olarak tam32;
+        eğer değil rx_harf(c) { yalın = yanlış; }
         i = i + 1;
     }
     eğer yalın ve n > 0 {
@@ -660,7 +655,7 @@ genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
         değişken op: Dizi<tam32> = dizi_olustur(n + 1);
         değişken x: Dizi<tam32> = dizi_olustur(n + 1);
         değişken y: Dizi<tam32> = dizi_olustur(n + 1);
-        için b: a.desen {
+        için b: bayt {
             dizi_ekle(op, 0);
             dizi_ekle(x, b olarak tam32);
             dizi_ekle(y, 0);
@@ -672,11 +667,16 @@ genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
             cls_bas: [], cls_adet: [], cls_ters: [], grup_say: 0 });
     }
     eğer n >= 3 ve n <= 64 {
-        eşleş rx_kisa(a.desen) {
+        eşleş rx_kisa(bayt) {
             değer(k) => { ver tamam(k); }
             hiç => { }
         }
     }
+    değişken a: RxAyr = RxAyr {
+        desen: bayt, poz: 0, derinlik: 0, hatali: yanlış, mesaj: "",
+        cr_alt: [], cr_ust: [], cls_bas: [], cls_adet: [], cls_ters: [],
+        grup_say: 0
+    };
     i = 0;
     iken i < dizi_boyut(a.desen) {
         değişken u: tam32 = rx_cp_uzunluk(a.desen, i);
@@ -834,14 +834,14 @@ işlev rx_sabit_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8
     // Sabit ASCII deseninde ilk komut tek baytsa aday içermeyen
     // blokları atla. Sınırı aşan canlı bir eşleşme asla atlanmaz.
     değişken tara = değil capali ve r.op[0] == 0;
-    değişken hedef: vektör<tam8, 64> = vektor_doldur(r.a[0] olarak tam8);
+    değişken hedef: vektör<tam8, 32> = vektor_doldur(r.a[0] olarak tam8);
     değişken dene = ilk;
     iken i < son {
         iken tara ve durum == 0 ve i >= dene ve son - i >= 64 {
             değişken v: vektör<tam8, 64> = vektor_yukle(b, i);
             dene = i + 64;
             // Adayın konumu gerekmiyor. İki yarıyı tek maskeye indir.
-            değişken m = vektor_esit(v, hedef);
+            değişken m = vektor_esit(vektor_alt(v), hedef) | vektor_esit(vektor_ust(v), hedef);
             eğer değil vektor_veya_azalt(vektor_alt(m) | vektor_ust(m)) { i = dene; }
         }
         eğer i == son { ver; }

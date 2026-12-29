@@ -201,6 +201,25 @@ genel işlev yansit(s: metin) -> metin {
 // Bayt konumlarıyla bölme, birleştirme ve arama
 // =============================================================================
 
+işlev metin_ilk_aday(d: Dizi<tam8>, p: Dizi<tam8>) -> tam32 {
+    // Her şerit bir başlangıçtır. İki ucu tutmayan aday kesin elenir.
+    // İlk aday bloktan itibaren KMP, yoğun ve örtüşen girdide de doğrusal.
+    değişken baş = 0;
+    değişken m = dizi_boyut(p);
+    değişken sınır = dizi_boyut(d) - m;
+    eğer sınır >= 15 {
+        değişken a: vektör<tam8, 16> = vektor_doldur(p[0]);
+        değişken b: vektör<tam8, 16> = vektor_doldur(p[m - 1]);
+        iken baş <= sınır - 15 {
+            değişken x: vektör<tam8, 16> = vektor_yukle(d, baş);
+            değişken y: vektör<tam8, 16> = vektor_yukle(d, baş + m - 1);
+            eğer vektor_veya_azalt(vektor_esit(x, a) & vektor_esit(y, b)) { ver baş; }
+            baş = baş + 16;
+        }
+    }
+    ver baş;
+}
+
 // Knuth–Morris–Pratt. Eşleşme bozulunca yeniden denenebilecek en uzun
 // öz öneke dön. Her iki taramada da kaynak işaretçisi geri gitmez.
 işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: mantıksal) -> Dizi<tam32> {
@@ -208,22 +227,8 @@ işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: m
     değişken m = metin_uzunluk(alt);
     eğer m == 0 veya m > dizi_boyut(d) { ver yerler; }
     değişken p = metin_baytlari(alt);
-    // Her şerit bir başlangıçtır. İki ucu tutmayan aday kesin elenir.
-    // İlk aday bloktan itibaren KMP, yoğun ve örtüşen girdide de doğrusal.
-    değişken baş = 0;
-    değişken sınır = dizi_boyut(d) - m;
-    eğer sınır >= 15 {
-        değişken a: vektör<tam8, 16> = vektor_doldur(p[0]);
-        değişken b: vektör<tam8, 16> = vektor_doldur(p[m - 1]);
-        değişken ara = doğru;
-        iken ara ve baş <= sınır - 15 {
-            değişken x: vektör<tam8, 16> = vektor_yukle(d, baş);
-            değişken y: vektör<tam8, 16> = vektor_yukle(d, baş + m - 1);
-            eğer vektor_veya_azalt(vektor_esit(x, a) & vektor_esit(y, b)) { ara = yanlış; }
-            değilse { baş = baş + 16; }
-        }
-        eğer baş > sınır { ver yerler; }
-    }
+    değişken baş = metin_ilk_aday(d, p);
+    eğer baş > dizi_boyut(d) - m { ver yerler; }
     değişken önek: Dizi<tam32> = dizi_olustur(m);
     dizi_ekle(önek, 0);
     değişken j = 0;
