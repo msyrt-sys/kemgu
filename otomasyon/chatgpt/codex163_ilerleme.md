@@ -37,3 +37,10 @@ yerel/tam32/ata için T001 bozuk kaynağı verdim. Bölme iki kipte yalnız
 o satırı ayırdı, öteki on ölçüm doğru. Grup bölününce yok olan derleme
 hatası da kapıyı düşürür. Bölüm 4 seçimi 26,3 sn, rc=2, yalnız aynı
 belge envanteri. İkili ve IR geçici dizinleri koşumla silindi.
+
+## 5 · Kümeleme
+
+10.38 · C163-001, 6 birleşim. Sekiz satırlık örnek ve yerel kontrol
+iki kipte de 1 / 0 verdi. Beklenen 1 / 1. Sağ işleneni ve iki işleneni
+açınca da aynı fark oluştu. Aynı nesneyi okumak farkı göstermiyor.
+Seçim 15,4 sn, rc=2, yine yalnız yinelenen belge kaydı.
