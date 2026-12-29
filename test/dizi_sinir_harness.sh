@@ -585,7 +585,8 @@ işlev f(a: &değişken Dizi<tam32>, b: Dizi<K>, c: &değişken Dizi<tam32>, s: 
 işlev main() -> tam32 {
     değişken a: Dizi<tam32> = [1, 2, 3, 4];
     değişken s: S = S { n: 2, d: a };
-    değişken t: tam32 = f(&değişken a, [K { x: 5, y: 6 }, K { x: 7, y: 8 }, K { x: 9, y: 10 }], &değişken a, &değişken s, 4);
+    değişken e: Dizi<tam32> = a;   // aynı dizinin ikinci adı (iki `&değişken a` T054)
+    değişken t: tam32 = f(&değişken a, [K { x: 5, y: 6 }, K { x: 7, y: 8 }, K { x: 9, y: 10 }], &değişken e, &değişken s, 4);
     için x: a { yaz_tam(x); yaz_karakter(' '); }
     ver 0;
 }
@@ -595,7 +596,7 @@ KEM
     [ "$(grep -q 'call ptr @kdl.veri(' "$TMP/$ad.ll" && echo 1 || echo 0)" = "$kapi" ] || { echo "  🔴 $ad: kapı $kapi değil"; iyi=0; }
     for o in O0 O2; do
         clang -w "-$o" -Wl,--wrap=kdl_dizi_olustur "$TMP/onu.c" -x ir "$TMP/$ad.ll" -x none "$RT" -lm -pthread -o "$TMP/$ad.exe" || { echo "  🔴 $ad: bağlanamadı"; iyi=0; continue; }
-        "$TMP/$ad.exe" > "$TMP/$ad.out" 2> "$TMP/$ad.err"; rc=$?
+        "${panik_komutu[@]}" "$TMP/$ad.exe" > "$TMP/$ad.out" 2> "$TMP/$ad.err"; rc=$?
         if [ "$ind" = - ]; then [ "$rc" = 0 ] || iyi=0
         else [ "$rc" = 9 ] && grep -qF "(i=$ind, boyut=" "$TMP/$ad.err" || iyi=0; fi
         [ "$(tr -d '\r' < "$TMP/$ad.out")" = "$bek " ] || iyi=0

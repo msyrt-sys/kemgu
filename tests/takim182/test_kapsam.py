@@ -12,7 +12,7 @@ from make_tarifleri import tarifleri_oku
 class Kapsam(unittest.TestCase):
     def test_seri(self):
         t = tarifleri_oku(KOK, 'Makefile', 'tests/drivers/Makefile.drivers')
-        eski = 'hizos173 hiz176 masa135 kilavuz137 masa139 masa141 surum143 belge154 girdi98'
+        eski = 'hizos173 hiz176 hiz179 masa135 kilavuz137 masa139 masa141 surum143 belge154 girdi98'
         self.assertEqual(set(t['calistir_seri_qmp'].onkosullar),
                          {'seri182_aygit'} | {'calistir_' + k for k in eski.split()})
         self.assertFalse(t['calistir_seri_qmp'].komut)
