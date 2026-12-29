@@ -3419,9 +3419,15 @@ işlev alan_koku_yer_mi(p: &değişken Ayr, n: tam32) -> mantıksal {   // `x.a.
 }
 // `a.al().v`, `d[f()].v`: adres için kök yeniden üretilir, çağrı ikinci kez koşardı. Yazan metot yalnız adlı kökte
 // geçerlidir (T022), ötekilere değerin kopyası yeter.
-işlev adli_koklu_mu(p: &değişken Ayr, n: tam32) -> mantıksal {
-    iken dizi_al(p.a_tk, n) == TK_ERISIM { n = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
+işlev adli_koklu_mu(p: &değişken Ayr, n: tam32) -> mantıksal {   // `x.a`, `(*r).a`, `(*k.r).a`: yeniden değerlendirmek yan etkisizdir
+    iken (dizi_al(p.a_tk, n) == TK_ERISIM) veya deref_mi(p, n) { n = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
     ver dizi_al(p.a_tk, n) == TK_TANIMLAYICI;
+}
+işlev deref_mi(p: &değişken Ayr, n: tam32) -> mantıksal { ver (dizi_al(p.a_tk, n) == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, n), "deref*"); }
+işlev deref_alani_mi(p: &değişken Ayr, n: tam32) -> mantıksal {   // `(*f()).a`: adresi var, kökü bir kez değerlendirilmeli
+    eğer (dizi_al(p.a_tk, n) != TK_ERISIM) veya adli_koklu_mu(p, n) { ver yanlış; }
+    iken dizi_al(p.a_tk, n) == TK_ERISIM { n = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
+    ver deref_mi(p, n);
 }
 işlev alan_adres_uret(p: &değişken Ayr, lhs: tam32) -> metin {
     eğer (dizi_al(p.a_tk, lhs) == TK_ERISIM) == yanlış { ver ""; }
@@ -6421,6 +6427,16 @@ işlev basvuru_kati(p: &değişken Ayr, t: tam32) -> tam32 {   // `&&S` → 2; t
         r = tn_somut(p, dizi_al(p.cocuk, dizi_al(p.a_cb, r)));
     }
     ver k;
+}
+// [D-1483] `(*r).m()`, `r: &S`: alıcı `r`dir. `*r`nin değeri kopyadır; yöntemin yazdığı kayboluyor, döndürdüğü `&kendin.a` ölü yuvayı gösteriyordu.
+işlev metot_alicisi(p: &değişken Ayr, hed: tam32) -> tam32 {
+    değişken n: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, hed));
+    iken deref_mi(p, n) {
+        değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
+        eğer basvuru_kati(p, deger_tn(p, c)) == 0 { ver n; }
+        n = c;
+    }
+    ver n;
 }
 işlev alici_ref_mi(p: &değişken Ayr, n: tam32) -> mantıksal {
     eğer (dizi_al(p.a_tk, n) == TK_TANIMLAYICI) ve metin_esit(dizi_al(p.a_deg, n), "kendin") ve (p.cg_fn >= 0) {
@@ -13494,11 +13510,12 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         değişken mrv: metin = "";
         değişken mrt: metin = "";
         değişken mad2: metin = "";
+        değişken mya: metin = "";        // [D-1483] alıcı `(*f()).a`nın adresi
         değişken g42: metin = "";        // [D-900] generic uygula metodu özelleştirmesi ("" = yok)
         değişken g42m: tam32 = 0 - 1;    // [D-900] metodun ISLEV düğümü
         değişken g42ir: metin = "";      // [D-900] alıcı yapının ikame altındaki IR'ı (`%Kutu$i64`)
         eğer (dizi_al(p.a_tk, hed) == TK_ERISIM) {
-            değişken mnes: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, hed));
+            değişken mnes: tam32 = metot_alicisi(p, hed);
             değişken yar: tam32 = kurucu_alici(p, mnes);
             eğer (yar >= 0) ve metod_var_mi(p, dizi_al(p.a_deg, hed)) {
                 değişken yat: tam32 = alici_deger_tn(p, mnes, idx);
@@ -13508,8 +13525,15 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                     p.cg_olumcul = 1;
                 } değilse { lit_bagla(p, yar, yat); }
             }
-            mrv = ifade_uret(p, mnes);
-            mrt = p.son_tip;
+            eğer deref_alani_mi(p, mnes) { mya = alan_adres_uret(p, mnes); }
+            eğer metin_uzunluk(mya) > 0 {
+                mrt = p.son_tip;
+                mrv = reg_str(yeni_reg(p));
+                yaz_str("  "); yaz_str(mrv); yaz_str(" = load "); yaz_str(mrt); yaz_str(", ptr "); yaz_str(mya); yb(10);
+            } değilse {
+                mrv = ifade_uret(p, mnes);
+                mrt = p.son_tip;
+            }
             mad2 = metod_cagri_adi(p, mrt, mnes, fad_orj);
             // [D-1481] `x: &T`, `T: O` örneğinde T = &S olabilir (`yard(&r)`, varsayılan gövdede `yard(&kendin)`): alıcı `S`nin adresine inmeli.
             değişken kat: tam32 = 0;
@@ -13625,7 +13649,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                     eğer yapi_var_mi(p, mtad) { kir = ir_tip_ad(mtad); }
                 }
                 eğer (metin_uzunluk(g42ir) > 0) ve (metin_esit(g42ir, "ptr") == yanlış) { kir = g42ir; }   // [D-900] generic yapı: mono IR
-                değişken aln: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, hed));
+                değişken aln: tam32 = metot_alicisi(p, hed);
                 // yapı olmayan hedef (`uygula P için metin`): `ptr` değerin kendisi de olabilir
                 eğer metin_uzunluk(kir) == 0 { eğer alici_ref_mi(p, aln) { kir = ll_tip(p, alici_soy(p, alici_tn(p, aln))); } }
                 eğer metin_uzunluk(kir) > 0 {
@@ -13638,15 +13662,15 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             // yerel/parametre değişkeninde kendi yuvası, alanda alanın adresi (`k.s.artir()`),
             // aksi hâlde geçici yuva. Öncesinde değer geçiyordu → mutasyon kayboluyordu.
             eğer (metin_uzunluk(mad2) > 0) ve (metin_uzunluk(mrt) > 0) {
-                değişken alr: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, hed));
+                değişken alr: tam32 = metot_alicisi(p, hed);
                 değişken deg_mi: mantıksal = bayt(mrt, 0) == 37;
                 eğer deg_mi == yanlış {
                     değişken alt: tam32 = alici_soy(p, deger_tn(p, alr));
                     eğer alt >= 0 { deg_mi = metin_esit(ll_tip(p, alt), mrt) ve (alici_ref_mi(p, alr) == yanlış); }
                 }
                 eğer deg_mi ve metot_ref_alici_mi(p, mad2) {
-                    değişken rn2: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, hed));
-                    değişken adr: metin = "";
+                    değişken rn2: tam32 = alr;
+                    değişken adr: metin = mya;
                     eğer (dizi_al(p.a_tk, rn2) == TK_TANIMLAYICI) {
                         eğer metin_esit(cg_var_tip_bul(p, dizi_al(p.a_deg, rn2)), mrt) { adr = cg_var_bul(p, dizi_al(p.a_deg, rn2)); }
                     }
@@ -22063,7 +22087,7 @@ işlev metot_arg_kontrol(p: &değişken Ayr, idx: tam32, key: metin) -> tam32 {
     eğer metot_dref_alici_mi(p, key) {
         değişken alc: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, dizi_al(p.cocuk, hb)));
         değişken kk: tam32 = alc;
-        iken (dizi_al(p.a_tk, kk) == TK_ERISIM) { kk = dizi_al(p.cocuk, dizi_al(p.a_cb, kk)); }
+        iken alan_adimi_mi(p, kk) { kk = dizi_al(p.cocuk, dizi_al(p.a_cb, kk)); }
         değişken salt: mantıksal = dizi_al(p.a_tk, kk) != TK_TANIMLAYICI;
         eğer salt == yanlış { salt = sabit_adi_mi(p, kk) veya salt_taban_mi(p, alc) veya yazma_yolu_salt(p, alc); }   // [D-1026] `s: &S` üstünde `&değişken kendin` metodu
         eğer salt {
@@ -27009,9 +27033,7 @@ işlev tekli_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     // arada bulunması da reddedilir; salt okunur & bu denetime girmez.
     eğer metin_esit(op, "&degisken") {
         değişken kok: tam32 = operand;
-        iken (dizi_al(p.a_tk, kok) == TK_ERISIM) {
-            kok = dizi_al(p.cocuk, dizi_al(p.a_cb, kok));
-        }
+        iken alan_adimi_mi(p, kok) { kok = dizi_al(p.cocuk, dizi_al(p.a_cb, kok)); }
         eğer (dizi_al(p.a_tk, kok) == TK_TANIMLAYICI) == yanlış {
             tani_ek(p, "Bu yoldan değiştirilebilir başvuru alınamaz. Öğeyi yerel değişkende değiştirip dizi_yaz ile geri yazın."); sekil_hata(p, idx, "T022");
             yazdir_hata("T022: Değiştirilebilir başvuru yolu geçersiz. Öğeyi yerel değişkende değiştirip dizi_yaz ile geri yazın.");
@@ -34487,6 +34509,8 @@ işlev yol_adimi_mi(p: &değişken Ayr, n: tam32) -> mantıksal {
     değişken t: metin = tam_ifade(p, c);
     ver (metin_baslar(t, "?") veya metin_baslar(t, "*")) == yanlış;
 }
+// [D-1483] `&değişken (*r).a`, `(*r).artir()`: `r: &değişken S` üzerinden `r.a`, `r.artir()` ile aynı yerdir. İndeks hâlâ yolu keser.
+işlev alan_adimi_mi(p: &değişken Ayr, n: tam32) -> mantıksal { ver (dizi_al(p.a_tk, n) != TK_INDEKS) ve yol_adimi_mi(p, n); }
 işlev yazma_yolu_salt(p: &değişken Ayr, hedef: tam32) -> mantıksal {
     değişken n: tam32 = hedef;
     iken yol_adimi_mi(p, n) {
@@ -36909,9 +36933,8 @@ işlev om_alici_adresi(p: &değişken Ayr, e: tam32, ck: metin) -> mantıksal {
     değişken gez: Dizi<metin> = [];
     eğer dn >= 0 { eğer ((om_tn_bayrak(p, dn, gez) & 8) == 0) ve (om_adres_cevirir(p, e, ck) == yanlış) { ver yanlış; } }   // dönen kapanış da alıcının adresini taşıyamaz (`om_kapanis`)
     eğer (kref_sfn_mi(p, ck) veya metot_dref_alici_mi(p, ck)) == yanlış { ver yanlış; }
-    // Alıcının kendisi başvuruysa (`d[0].m()`, d: Dizi<&N>) metot onu alır, kopyanın adresini değil.
-    eğer (dizi_al(p.a_tk, al) == TK_INDEKS) veya om_kopya_koklu_mu(p, al) veya oz_param_alici_mi(p, al) { ver metin_baslar(tam_ifade(p, al), "&") == yanlış; }
-    ver doğru;
+    // Alıcının kendisi başvuruysa (`d[0].m()`, d: Dizi<&N>; [D-1484] `p.m()`, p: &S) metot onu alır, tuttuğu yerin adresini değil.
+    ver metin_baslar(tam_ifade(p, al), "&") == yanlış;
 }
 // `e` değerinin taşıdığı başvurular `h`ye akar.
 işlev om_topla(p: &değişken Ayr, e: tam32, h: tam32) -> tam32 {
