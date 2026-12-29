@@ -585,7 +585,7 @@ işlev f(a: &değişken Dizi<tam32>, b: Dizi<K>, c: &değişken Dizi<tam32>, s: 
 işlev main() -> tam32 {
     değişken a: Dizi<tam32> = [1, 2, 3, 4];
     değişken s: S = S { n: 2, d: a };
-    değişken e: Dizi<tam32> = a;   // aynı dizinin ikinci adı (iki `&değişken a` T054)
+    değişken e: Dizi<tam32> = a;   // aynı dizinin ikinci adı (iki kez değiştirilebilir vermek T054)
     değişken t: tam32 = f(&değişken a, [K { x: 5, y: 6 }, K { x: 7, y: 8 }, K { x: 9, y: 10 }], &değişken e, &değişken s, 4);
     için x: a { yaz_tam(x); yaz_karakter(' '); }
     ver 0;
