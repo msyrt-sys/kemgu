@@ -12,13 +12,15 @@ import time
 
 DIZIN = Path(__file__).resolve().parent
 sys.path.insert(0, str(DIZIN))
-from bekleyen import ornekleri_sina
+from bekleyen import ornekleri_sina, satirlar
 
 sys.path.insert(0, str(DIZIN.parent / "kural169"))
 from ornekler import KITAP, gecisler
 from ornek_denetle import oku
 from dil_uret import anahtarlar
 from ornek129 import ana
+from gramer150 import BELGE, oku as gramer_oku
+from tani150 import Tanima
 
 DER = shutil.which("build/codegen") or "build/codegen"
 TANIM = Path("belgeler/dil/KEMGU_Dil_Tanimi_1.0.md")
@@ -35,8 +37,17 @@ class Ornek:
 
 def ornekler():
     atama, = (o for o in oku(KITAP / "02-akis.md") if "a[0].n = 8;" in o.kaynak)
-    yield Ornek("1-atama", atama.kaynak, cikti="2\n1\n4\n3\n6\n5\n8\n8\n")
+    if (atama.tur, atama.beklenen, atama.cikti) != ("kos", "0", "2\n1\n4\n3\n6\n5\n8\n8\n"):
+        raise ValueError("Atama örneğinde yerel ve kaynak çıktıları değişti.")
+    yield Ornek("1-atama", atama.kaynak, cikti=atama.cikti)
     yapi = "yapı K { n: tam32; }\n"
+    yield Ornek("1-dizi", ana("değişken d: Dizi<tam32> = [1]; yaz(d); yazdir_tam(d[0]);",
+                "işlev yaz(d: Dizi<tam32>) { d[0] = 2; d = [3]; yazdir_tam(d[0]); }\n"),
+                cikti="3\n2\n")
+    yield Ornek("1-kopya", ana("değişken d: Dizi<K> = [K { n: 3 }]; değişken p = &d[0].n; "
+                "d[0].n = 4; yazdir_tam(*p); yazdir_tam(d[0].n);", yapi), cikti="3\n4\n")
+    yield Ornek("1-yığın", ana("değişken d = [K { n: 3 }]; d[0].n = 4; yazdir_tam(d[0].n);",
+                yapi), cikti="4\n")
     yield Ornek("1-okunur", ana("", yapi + "işlev yaz(d: &Dizi<K>) { d[0].n = 8; }\n"), "T022")
     for ad, islem in (("yaz", "x.n = 3;"), ("oku", "değişken a = x.n + 1;")):
         for tip, tani in (("<T>(x: T)", "T007"), ("(x: K)", "")):
@@ -45,7 +56,10 @@ def ornekler():
     ust = yapi + "işlev f<T>(x: T) -> T { ver x + x; }\n"
     yield Ornek("2-toplam", ana("yazdir_tam(f(3));", ust), cikti="6\n")
     yield Ornek("2-yapı", ana("f(K { n: 1 });", ust), "T003")
-    yield Ornek("3-sıra", ana("eğer 'a' < 'b' { ver 1; }"), "T003")
+    sira, = (o for o in oku(KITAP / "09-metin.md") if "'a' < 'b'" in o.kaynak)
+    if (sira.tur, sira.beklenen) != ("ret", "T003"):
+        raise ValueError("Karakter sıralaması örneğinde T003 bekleniyor.")
+    yield Ornek("3-sıra", sira.kaynak, sira.beklenen)
     yield Ornek("3-eşitlik", ana("eğer 'a' != 'b' { yazdir_tam(1); }"), cikti="1\n")
     for ad, govde in (("iç", "güvensiz { ver *p; }"), ("dış", "ver *p;")):
         kaynak = ana("değişken n = 7; güvensiz { yazdir_tam(oku((&n) olarak *tam32)); }",
@@ -112,7 +126,29 @@ def sina(o):
             uygun = (r.returncode in panik and not r.stdout and r.stderr == "PANIK: sifira bolme\n"
                      and (d / "iz").read_bytes() == o.iz)
         if not uygun:
-            raise ValueError(f"{o.ad} çalışma sonucu yanlış. {r.returncode}, {r.stdout!r}, {r.stderr!r}")
+            iz = (d / "iz").read_bytes() if (d / "iz").exists() else None
+            raise ValueError(f"{o.ad} beklenen çıktı {o.cikti!r}, dosya {o.iz!r}. "
+                             f"Gelen {r.returncode}, {r.stdout!r}, {r.stderr!r}, dosya {iz!r}")
+
+
+KARARLAR = {1, 2, 3, 8, 10, 14, 16, 17, 18, 19, 20}
+
+
+def metni_sina():
+    metin = TANIM.read_text(encoding="utf-8")
+    bekleyen = {int(ad.split("-")[0]) for ad, *_ in satirlar()}
+    envanter = Path("docs/drivers/codex171_kararlar.tsv")
+    kayitlar = envanter.read_text(encoding="utf-8").splitlines()[1:]
+    if len(kayitlar) != 20 or KARARLAR & bekleyen or KARARLAR | bekleyen != set(range(1, 21)):
+        raise ValueError("Yirmi karar ve örnekleri bire bir eşleşmeli.")
+    for no, satir in enumerate(kayitlar, 1):
+        sira, durum, capa, ifade, yol = satir.split("\t")
+        if int(sira) != no or durum != ("güncel" if no in KARARLAR else "bekleyen"):
+            raise ValueError(f"{no} kararının sırası veya durumu yanlış.")
+        bolum = metin.partition(f'<a id="{capa}"></a>')[2].partition("<a id=")[0]
+        if not ifade or ifade not in " ".join(bolum.split()) or not Path(yol).is_file():
+            raise ValueError(f"{no} kararının metni veya başvurusu eksik. {capa}")
+    print("171 C geçti. 20 kararda metin, durum ve başvuru doğrulandı.")
 
 
 def guncel():
@@ -123,9 +159,8 @@ def guncel():
         if "46 anahtar sözcük" not in yol.read_text(encoding="utf-8"):
             raise ValueError(f"{yol} anahtar sözcük sayısı yanlış.")
     liste = list(ornekler())
-    kararlar = {1, 2, 3, 8, 10, 14, 16, 17, 18, 19, 20}
     for ret in (True, False):
-        if {int(o.ad.split("-")[0]) for o in liste if bool(o.tani) == ret} != kararlar:
+        if {int(o.ad.split("-")[0]) for o in liste if bool(o.tani) == ret} != KARARLAR:
             raise ValueError("Her güncel karara hem ret hem kabul örneği gerekir.")
     for o in liste:
         sina(o)
@@ -143,7 +178,9 @@ if __name__ == "__main__":
     basla = time.monotonic()
     try:
         guncel()
-        ornekleri_sina(kontrol)
+        gramer = Tanima(gramer_oku(BELGE.read_text(encoding="utf-8")))
+        ornekleri_sina(kontrol, gramer)
+        metni_sina()
     except (OSError, ValueError, subprocess.SubprocessError) as hata:
         sys.exit(str(hata))
     print(f"Kural 171 geçti. {time.monotonic() - basla:.2f} sn.")

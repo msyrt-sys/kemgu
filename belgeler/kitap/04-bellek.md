@@ -58,6 +58,8 @@ Sınır dışı erişimi ayrıca `make calistir_dizi_sinir_test` ile sınayabili
 `geri_al` yetkiyi tüketir. [Ayrılan yerin ömrünü bölge belirler](../dil/KEMGU_Dil_Tanimi_1.0.md#dt-bel-003).
 `*tam32` adresini `güvensiz` içinde kullanırken doğru dizini ve
 yazmadan önce ayrılmış olmasını sağlamak sana düşer.
+[Tahliye](../dil/KEMGU_Dil_Tanimi_1.0.md#tahliye-adresi) veriyi
+taşırsa eski ham adresi kullanma. Yaşayan değerden yeniden adres al.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -141,6 +143,11 @@ değişir. Bu kural küresel değişken için de geçerlidir. Çift başvuruda
 alanı değiştirmek içteki başvuruyu değiştirmez. Salt okunur bir
 başvuru bekleyen dizi öğesine veya varyant yüküne değiştirilebilir
 başvuru verebilirsin. Tersi geçerli olmaz.
+
+Bir çağrıda iki değiştirilebilir başvuru gerekiyorsa farklı yerler
+seç. Örneğin aynı yapının `k.a` ve `k.b` alanlarını verebilirsin.
+[Aynı yere iki başvurunun denetimi](../dil/KEMGU_Dil_Tanimi_1.0.md#bekleyen-kurallar)
+yazımdan anlaşılabilen durumlar için gelecek.
 
 <!-- örnek sayaç -->
 <!-- kos cikis=0 -->

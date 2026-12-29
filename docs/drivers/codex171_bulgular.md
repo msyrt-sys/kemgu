@@ -57,3 +57,39 @@ iki T022 verir. DT-BEL-001 doğrudan öğeye değiştirilebilir başvuru
 almayı engelliyor. Karar 7 için geçerli örnek `Dizi<&değişken tam32>`
 üzerinde `yaz(d[i], d[j])`. İndislerin çalışma anında farklı olacağını
 derleyicinin kanıtladığı varsayılmadı.
+
+## Belge taraması ve düzeltmeler
+
+[Dizin](codex171_kararlar.tsv) 20 kararı tanımda bir çapaya ve ilgili
+sayfaya bağlar. Her satırdaki ifade kapıda aranır. 129'un 379 cümlesi
+korundu. Yeni alt başlıkları ve bekleyenler bölümünü 171 sınar.
+32 sayfada (dil, kitap, sürüm ve sürüm notları) 123 tanım ve 207 kitap
+bloğu tarandı. Bunlarda sırasıyla 8 ve 35 `eşleş` var.
+
+| Yer | Gözlem ve düzenleme |
+|---|---|
+| DT-SOZ-001, ders 01 | Sözcük sayısı yazılı değildi. Üretici 46 farklı anahtar sözcük buluyor. |
+| DT-SOZDIZIM-001, ders 02 | Atamanın kimi etkilediği ayrıldı. Parametreye yeni dizi atandığında işlev 3, çağıran 2 okudu. Yığın dizisinde alana yazınca 4, dinamik dizide alanın önceden alınmış adresinden 3 ve alandan 4 okundu. |
+| Ders 02 ve 03, terimler | Kapsayıcılık yalnız kapalı tipe göre tarif ediliyordu. Tamsayıya ilişkin bugünkü davranışla gelecek koşul ayrıldı. 03'te T001 örneğinin sonundaki bağlayıcı ad zaten kapsayıcıydı. `_` ile amaç belirginleştirildi. Çalışan sayısal örnekte eksik kol bulunmadı. |
+| Ders 02, 03 ve 04 | Kapanışın kopyası, sabit adıyla çakışma ve ayrı alanlar için geçiş açıklandı. |
+| Ders 04 ve 05 | Ham adresin tahliyede geçerliliği ile alan ve yapı tüketiminin farkı belirtildi. |
+| Ders 08, 09 ve 10 | İzin sınırı, karakter sıralaması için T003 örneği ve panikte dosya tamponu eklendi. |
+| DT-TIP-006, 013 ve ders 11 | Yalın çağrının T007 tanısına açık tipli çağrının bugünkü istisnası eklendi. Alan erişimiyle sayı işleminin farklı zamanı açıklandı. |
+| DT-TIP-007, 012, DT-BEL-001, DT-ES-002 | Ders 03, 08 ve 11'deki belirsiz yük, büyüyen tip, saklayabilen alıcı ve gizli seçim örneklerinin kuralları tanıma taşındı. |
+| Dilbilgisi | EBNF zaten ilk değiştirgeni ve varyantlar arasında virgülü istiyor. Desen yolunu yalnız ad başlatıyor. Üçü için bugünkü fark yazıldı. 171 her eski yazımın EBNF'de reddini ve önerinin kabulünü doğrudan sınar. |
+
+### Depodaki yerleşim
+
+- Tabanda `docs/drivers/codex169` adlı sayfa yok. 169'un 58 geçişini
+  [sürüm notlarındaki](../../belgeler/Surum_Notlari_1.0.md) “Artık
+  reddedilen yazımlar” bölümü ve dersler yayımlıyor. On yeni çift aynı
+  sayfada ayrı başlığa eklendi. [169'un ölçüm tablosu](codex169_kurallar.tsv)
+  geçmiş iki sürümü karşılaştırıyor ve değiştirilmedi.
+- Ortak belge envanteri her sayfayı yalnız bir kez kabul eder.
+  Değişen sayfalar zaten kayıtlı. Yeni sayfa açılmadığından
+  [171'in ek listesinde](codex171_belgeler.tsv) yeni yol yok.
+  Sayfa, durum ve ölçülen metinler [karar dizininde](codex171_kararlar.tsv).
+- İzinli alanlarda eski 41 sayısı kalmadı. Kapsam dışında
+  `belgeler/KEMGU_1.0_Hedefi.md` H2.2 ölçütünde hâlâ 41, karar
+  sütununda 46 yazıyor. Eski EBNF metnindeki 41 tarihsel bir sayım.
+  `tools/kabul/README.md` eski karşılaştırmayı anlatıyor ve dokunma listesinde.

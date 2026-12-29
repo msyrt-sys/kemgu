@@ -7,7 +7,7 @@ dilbilgisini, TIP türleri, MOD adları ve modülleri, BEL belleği,
 ES eşzamanlılık ve zaman kısıtlarını, CAL çalışma zamanını, YER
 yerleşikleri gösterir.
 
-Her kuralın altında önce çalışan program ve çıktısı, sonra reddedilen
+Her DT kuralının altında önce çalışan program ve çıktısı, sonra reddedilen
 program bulunur. Tanı satırı örneğin ilk satırından başlayarak sayılır.
 Boş çıktı bloğu sessiz sonlanma demektir.
 
@@ -251,12 +251,17 @@ işlev main() -> tam32 {
 
 #### Atama hangi değeri değiştirir?
 
-Sayı parametresine atama çağırandaki sayıyı değiştirmez. Bir sayı
-`eşleş` kolunda yüke veya `için` döngüsünde öğeye verilen ada bağlanırsa
-o ada atama da yalnız yerel kopyayı değiştirir. Buna karşılık
+Sayı parametresine atama çağırandaki sayıyı değiştirmez. `eşleş`
+kolunda sayısal yüke, `için` döngüsünde sayısal öğeye bir ad verilebilir.
+Bu ada atama yalnız yerel kopyayı değiştirir.
 `d[i].n = 8` yazılabilir dizideki öğenin alanını değiştirir.
 Aynı dinamik diziyi paylaşan adlar yeni değeri görür.
 Salt okunur başvuruyla bu alana yazılamaz (T022).
+`&d[i].n` ise o anda alınmış kopyayı gösterir.
+
+`Dizi<tam32>` parametresinde `d[0] = 2` çağıranın da gördüğü öğeye yazar.
+Ardından `d = [3]` yazılırsa yalnız işlevdeki ad yeni diziye bağlanır.
+Çağıran ilk dizide 2 okur.
 
 [Çalışan örnek](../kitap/02-akis.md) bu dört atamadan sonra kaynağı yeniden okur.
 
@@ -623,6 +628,15 @@ yapı S { n: tam32; }
 uygula S { işlev topla(x: tam32, kendin) -> tam32 { ver x; } }
 ```
 
+<a id="cift-alici"></a>
+
+#### Çift başvuruda tanı
+
+`rr: &&S` için `rr.oku()` T007 verir. Açık tip argümanı taşıyan
+`rr.oku::<tam32>(1)` örneğinde bugünkü tanı T044 olur.
+[İki biçimde de T007 bekleniyor](#bekleyen-kurallar).
+Önce bir kat açın ve yöntemi `(*rr).oku::<tam32>(1)` ile çağırın.
+
 <a id="dt-tip-007"></a>
 
 ### DT-TIP-007 Kapalı tipler ve eşleşme
@@ -672,8 +686,9 @@ işlev al(x: sonuç<tam32, metin>) -> tam32 {
 #### Yükün tipi bilinmiyorsa
 
 `tamam(42)` başarı tipini verir. Hata kolunda `e + 1` hesaplanacaksa
-hata tipi de bilinmelidir. Bağlam bunu vermiyorsa `eşleş` öncesinde
-`değişken r: sonuç<tam32, tam32> = tamam(42);` yazın (T014).
+hata tipi de bilinmelidir. Bağlam bunu vermiyorsa T014 gelir.
+`eşleş` öncesinde `değişken r: sonuç<tam32, tam32> = tamam(42);` yazın.
+`hata(_)` ile kullanılmadan bırakılan yük için bu bilgi gerekmez.
 `&hiç` için de başvurunun tipini belirtin. Örneğin
 `değişken p: &seçimlik<tam32> = &hiç;` yeterlidir.
 
@@ -1085,8 +1100,6 @@ işlev yarisi<T>(x: T) -> T { ver x / 2; }
 işlev main() -> tam32 { yazdir_metin(yarisi("a")); ver 0; }
 ```
 
-## Adlar ve modüller
-
 <a id="alan-ve-islem"></a>
 
 #### Alan erişimi ve sayı işlemi
@@ -1099,6 +1112,8 @@ yapı tipi T003 alır.
 
 `karakter` değerlerinde `==` ve `!=` kullanılabilir.
 `'a' < 'b'` bir sayı karşılaştırması istediğinden T003 alır.
+
+## Adlar ve modüller
 
 <a id="dt-mod-001"></a>
 
@@ -1407,6 +1422,14 @@ işlev main() -> tam32 {
 }
 ```
 
+<a id="yapi-tuketimi"></a>
+
+#### Alanı kullandıktan sonra
+
+`kullan(paket.r)` lineer alanı tüketir. Yapının kendisi hâlâ
+`paket` adına bağlıdır. Bütün yapıyı da tüketin. Örneğin
+`imha(paket);` çağrısını atlamak L001 verir.
+
 <a id="dt-bel-003"></a>
 
 ### DT-BEL-003 Yetki ve bölge tahsisi
@@ -1705,7 +1728,7 @@ işlev main() -> tam32 {
 paniğe yol açabilecek bir sabit kullanılamaz (CT001). Örneğin
 `sabit K: tam32 = 1 / 0;` böyle bir sabittir.
 Gizli yükü `değer(42)` gibi sabit bir desenle sınamak da CT001 verir.
-Yükü bir ada bağlamak değere göre kol seçmez.
+Yükü bir ada bağlamak, içindeki gizli sayıyı sınamaz.
 
 <a id="dt-es-003"></a>
 
@@ -1908,8 +1931,6 @@ işlev main() -> tam32 {
 }
 ```
 
-## Yerleşikler ve tanılar
-
 <a id="panik-dosya"></a>
 
 #### Panik sırasında dosya
@@ -1918,6 +1939,8 @@ Konakta [panik](panik.md) standart çıktıyı boşaltır. Açık bir dosyada
 yalnız önceden başarıyla boşaltılmış veriye güvenilebilir.
 `dosya_yaz(f, "")` dosya tamponunu boşaltır. Bu işlem verinin
 fiziksel diskte kalıcılığını garanti etmez.
+
+## Yerleşikler ve tanılar
 
 <a id="dt-yer-001"></a>
 
@@ -2093,7 +2116,11 @@ Bu taslak dil sahibinin onayını bekler.
 
 ## Örnekleri yeniden çalıştırma
 
-Depo kökünde `make calistir_dil_tanimi` çalıştırılır. Her örnek ayrı
+[Karar dizinindeki](../../docs/drivers/codex171_kararlar.tsv) örnekleri ve
+[sürüm notundaki](../Surum_Notlari_1.0.md) taşıma önerilerini denemek için
+`make -f Makefile -f tests/drivers/mk/171-kural.mk calistir_kural171` çalıştırın.
+
+DT örnekleri için depo kökünde `make calistir_dil_tanimi` çalıştırılır. Her örnek ayrı
 bir geçici dizinde denenir. Olumlu örnekler tip denetiminden geçer,
 LLVM çıktısı Clang ile bağlanır ve program çalıştırılır. Çıktı ile
 çıkış kodu birlikte karşılaştırılır. Olumsuz örneklerde insanın

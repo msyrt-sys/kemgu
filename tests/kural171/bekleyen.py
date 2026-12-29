@@ -22,7 +22,7 @@ def durum(ad, eski, yeni, sonuc):
         baslik, = (s for s in ileti.splitlines() if s.startswith("hata[L001]:"))
         if re.search(r"\bpaket\b", baslik):
             return "taşı"
-    if ad == "13" and kod.startswith("P") or ad == "15" and kod == "T007":
+    if (ad == "13" and kod.startswith("P")) or (ad == "15" and kod == "T007"):
         return "taşı"
     if (rc, kod) != (eski, RET.get(ad, "")):
         raise ValueError(f"{ad} beklenmeyen sonuç. Çıkış {rc}, {ileti}")
@@ -44,13 +44,14 @@ def satirlar():
         raise ValueError("Bekleyen kararlar veya sınır örnekleri eksik ya da fazla.")
 
 
-def ornekleri_sina(kontrol):
+def ornekleri_sina(kontrol, gramer):
     notlar = NOTLAR.read_text(encoding="utf-8")
     if notlar.count(BASLIK) != 1:
         raise ValueError("Bekleyen kuralların sürüm notu eksik.")
     bolum = notlar.split(BASLIK)[1].split("\n##", 1)[0]
     ciftler = re.findall(r"^\| `([^`]+)` \| `([^`]+)` \| ", bolum, re.M)
     tasi = []
+    adet = len(ciftler)
     for ad, kaynak, eski, yeni in satirlar():
         with tempfile.TemporaryDirectory(dir="build") as td:
             d = Path(td)
@@ -63,11 +64,15 @@ def ornekleri_sina(kontrol):
             if once == sonra or kaynak.count(once) != 1:
                 raise ValueError(f"{ad} sürüm notunda tek bir taşıma örneği gerektiriyor.")
             ciftler.remove((once, sonra))
-            rc, _, ileti = kontrol(kaynak.replace(once, sonra), d)
+            oneri = kaynak.replace(once, sonra)
+            if ad in {"11", "12", "13"} and (gramer.tani(kaynak) or not gramer.tani(oneri)):
+                raise ValueError(f"{ad} dilbilgisi önceki yazımı reddedip öneriyi kabul etmeli.")
+            rc, _, ileti = kontrol(oneri, d)
             if rc:
                 raise ValueError(f"{ad} önerisi reddedildi. {ileti}")
     if ciftler:
         raise ValueError(f"Örneksiz geçişler {ciftler}")
     if tasi:
         raise ValueError("\n".join(tasi))
-    print("171 B geçti. 9 karar, 10 bekleyen değişim, 10 kabul edilen öneri, 2 sınır örneği.")
+    print(f"171 B geçti. 9 karar, {adet} kabul edilen öneri, "
+          f"{len(SABIT)} sınır örneği.")

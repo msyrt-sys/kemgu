@@ -32,3 +32,19 @@ seçildiğinde yalnız bölüm kapıları doğrudan çağrıldı.
 - Seçimde yine QEMU var. Doğrudan `calistir_kural171` 4,43 sn,
   `calistir_kural169` 6,97 sn (58 geçiş, 41 kitap örneği, 45 ek ölçüm,
   5 bozma), `calistir_belge_baglari` 150 belge. Üçü geçti, atlama yok.
+
+## C · 17.45
+
+- [Karar dizini](../../docs/drivers/codex171_kararlar.tsv) ve
+  [düzeltme listesi](../../docs/drivers/codex171_bulgular.md) eklendi.
+  32 sayfa, 330 kod bloğu tarandı. 11, 12, 13 için EBNF tanıyıcısı
+  üç eski yazımı reddetti ve üç öneriyi kabul etti.
+- Diziye yeni değer bağlama, alanın önceki kopyası ve yığın dizisi
+  eklenince 22 kabul ve 17 ret oldu. 39 ters beklenti, ayrıca yanlış
+  çağıran çıktısı ve iki panik dosyasının yer değiştiren beklentileri
+  yakalandı. Geçiş bildirimi 10/10 yeniden sınandı.
+- Seçim `calistir_bm_x86_belge15` içeriyor. Bölüm kapıları 19 sn,
+  atlama yok. 171 6,58 sn, 169 9,49 sn. Gramer 68 üretim, 406 dal,
+  209 ayrı program. 154, belge bağları, dil tanımı, belge kapısı,
+  kapı kaydı ve taşınabilir tarifler geçti. İlk üretim denetiminde
+  yüzey haritası ile kitap tanı dizini bayat çıktı. Yenileme en sonda.

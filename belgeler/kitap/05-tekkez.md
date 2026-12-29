@@ -76,6 +76,8 @@ işlev main() -> tam32 {
 ```
 
 Alan tek tüketim istiyorsa taşıyıcıyı da tek kullanımlık bildir.
+`paket` böyle bir yapıysa `kullan(paket.r)` yalnız alanı tüketir.
+Çıkmadan önce `imha(paket);` ile yapıyı da bırak. Yoksa L001 alırsın.
 
 <!-- kos cikis=0 -->
 ```kemgu

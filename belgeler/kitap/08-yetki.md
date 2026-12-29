@@ -34,6 +34,8 @@ eşit
 ## Yetkinin ömrü
 
 Bir kaynak üzerinde işlem yapma iznini `yetki` temsil eder.
+`yetki_olustur` çağrısında ikinci değer sabitse 0 ile 65535 arasında
+olmalı. İki uç da geçerlidir.
 [Bellek bölümünde](04-bellek.md) ayırmadan sonra `geri_al` çağırdık.
 Burada izin kullanılmadan kapsam bitiyor. Derleyici CP005 verir.
 

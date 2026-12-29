@@ -96,6 +96,9 @@ işlev main() -> tam32 {
 
 Burada `duzelt(8)` dışarıdaki 3 değerini ekledi. Kapanış,
 oluşturulduğu yerdeki bir değeri kullanabilen işlevdir.
+`ek` sayısı kapanış kurulurken kopyalanır. Hesabın sonucunu döndür.
+Yakalanan sayıya yeniden atama [bekleyen kurallarda](../dil/KEMGU_Dil_Tanimi_1.0.md#bekleyen-kurallar)
+reddedilecek.
 
 ## Bütün durumları ele al
 
@@ -116,6 +119,12 @@ işlev main() -> tam32 { ver 0; }
 
 İkinci dal olarak `Durum::Durdu => { ver 0; }` ekleyip yeniden
 denetle. İki durum da karşılanınca eksik dal hatası kalkar.
+
+Tamsayıda son bir `_` kolu yaz. Bugün bir sayı hiçbir kola uymazsa
+program sonraki deyime geçer. Kalan değerleri karşılayan bir kol
+[zorunlu olacak](../Surum_Notlari_1.0.md#onaylanan-ama-henüz-uygulanmayan-denetimler).
+Örneğin iki dışında her sayıda 0 yazmak için
+`eşleş n { 2 => { yazdir_tam(2); } _ => { yazdir_tam(0); } }` kullan.
 
 ## Öncelik ve atama
 

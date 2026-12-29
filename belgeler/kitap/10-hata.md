@@ -25,6 +25,10 @@ kişi sayısı pozitif olmalı
 
 İkinci çağrıda böleni kullanmadan önce denetledik. Sıfıra tamsayı bölme panik üretir.
 `eşleş` paniği yakalayamaz. Burada çağıran, `hata` içindeki metni yazıp çalışmayı sürdürür.
+
+[Panikte](../dil/panik.md) standart çıktı boşaltılır. Açık dosyada ise
+yalnız daha önce başarıyla boşalttığın veriye güven. `dosya_yaz(f, "")`
+tamponu boşaltır. Fiziksel diskte kalıcılık için güvence vermez.
 Bölüm sıfıra doğru kırpılır. Örneğin −11 bölü 3 işleminin sonucu −3 olur.
 
 ## Başarıyı bir sonraki adıma taşı
