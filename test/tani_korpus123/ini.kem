@@ -1,0 +1,4 @@
+işlev dene() {
+    değişken sütunlar: Dizi<metin >= [hücre(k.bölüm), hücre(k.anahtar), hücre(k.içerik)];
+    değişken tablo: Dizi<metin >= dizi_olustur(16);
+}

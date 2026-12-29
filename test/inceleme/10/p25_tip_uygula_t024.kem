@@ -1,0 +1,12 @@
+// Satır 693-694: "Bir tipte aynı adlı iki yöntem T024'tür; uygula K<tam64> ile uygula K<metin> de aynı tipi paylaşır."
+// Beklenen: T024 ile reddedilmeli
+yapı K<T> { v: T; }
+uygula K<tam64> { işlev ortak(&kendin) -> tam32 { ver 1; } }
+uygula K<metin> { işlev ortak(&kendin) -> tam32 { ver 3; } }
+işlev main() -> tam32 {
+    değişken a: K<tam64> = K { v: 10 };
+    değişken b: K<metin> = K { v: "x" };
+    yazdir_tam(a.ortak());
+    yazdir_tam(b.ortak());
+    ver 0;
+}

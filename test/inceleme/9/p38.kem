@@ -1,0 +1,31 @@
+yapı G<T> { v: T; }
+uygula<T, E> G<sonuç<T, E>> {
+    işlev m2(&kendin, x: T) -> T {
+        eşleş kendin.v {
+            tamam(v) => { ver v; }
+            hata(_) => { ver x; }
+        }
+    }
+}
+uygula<T, E> seçimlik<sonuç<T, E>> {
+    işlev m3(&kendin, x: T) -> T {
+        eşleş kendin {
+            değer(s) => {
+                eşleş s {
+                    tamam(v) => { ver v; }
+                    hata(_) => { ver x; }
+                }
+            }
+            hiç => { ver x; }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 10000000000;
+    değişken r1: tam64 = G { v: hata(41) }.m2(x);
+    değişken r2: tam64 = değer(hata(41)).m3(x);
+    yazdir_tam64(r1);
+    yazdir_tam64(r2);
+    eğer (r1 == 10000000000) ve (r2 == 10000000000) { ver 0; }
+    ver 1;
+}

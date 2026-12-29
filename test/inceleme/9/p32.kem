@@ -1,0 +1,33 @@
+yapı G<T> { a: T; b: T; }
+uygula<T> G<T> {
+    işlev al_b(&kendin) -> T {
+        ver kendin.b;
+    }
+}
+çeşit C<T> { V(T, T) }
+uygula<T> C<T> {
+    işlev al_2(&kendin) -> T {
+        eşleş kendin {
+            C::V(_, y) => { ver y; }
+        }
+    }
+}
+uygula<T> seçimlik<T> {
+    işlev sec(&kendin, y: T) -> T {
+        eşleş kendin {
+            değer(_) => { ver y; }
+            hiç => { ver y; }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 10000000000;
+    değişken r1: tam64 = G { a: 1 + 2, b: x }.al_b();
+    değişken r2: tam64 = C::V(1 + 2, x).al_2();
+    değişken r3: tam64 = değer(1 + 2).sec(x);
+    yazdir_tam64(r1);
+    yazdir_tam64(r2);
+    yazdir_tam64(r3);
+    eğer (r1 == 10000000000) ve (r2 == 10000000000) ve (r3 == 10000000000) { ver 0; }
+    ver 1;
+}

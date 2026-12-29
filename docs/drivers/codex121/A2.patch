@@ -1,0 +1,10 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -11194,4 +11194,7 @@
+ işlev ar_bicim(p: &değişken Ayr, h: tam32, v: tam32, i: metin) -> mantıksal {
+     eğer ar_goz(p, h, i) == yanlış { ver yanlış; }
++    eğer ar_dugum(p, v, TK_IKILI, 2) ve metin_esit(dizi_al(p.a_deg, v), "+") {
++        ver ar_goz(p, th_cocuk(p, v, 0), i) ve ar_goz(p, th_cocuk(p, v, 1), i);
++    }
+     ver ar_sayi(p, v) veya ar_dugum(p, v, TK_TAM, 0);
+ }

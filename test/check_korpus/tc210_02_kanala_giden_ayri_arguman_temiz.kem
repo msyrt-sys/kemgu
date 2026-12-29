@@ -1,0 +1,39 @@
+// tc210_01'in geçerli ikizi: ayrı diziler, ortak dizi alan ama yalnız sayı gönderen işlev ve işlevin içinde kalan kanal.
+yapı Tut { d: Dizi<tam32>; }
+işlev yolla(k: kanal<Dizi<tam32>>, x: Dizi<tam32>, y: Dizi<tam32>) -> tam32 {
+    kanal_gönder(k, x);
+    ver y[0];
+}
+işlev topla(k: kanal<tam32>, x: Dizi<tam32>, y: Dizi<tam32>) -> tam32 {
+    kanal_gönder(k, x[0] + y[0]);
+    ver x[0] + y[0];
+}
+işlev yerel(x: Dizi<tam32>, y: Dizi<tam32>) -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(1);
+    kanal_gönder(k, x);
+    ver y[0];
+}
+işlev uc(k: gönderen<Dizi<tam32>>, x: Dizi<tam32>, t: Tut) { kanal_gönder(k, x); t.d[0] = 7; }
+yapı Kanalli { k: kanal<Dizi<tam32>>; gelen: Dizi<Dizi<tam32>>; }
+işlev yapidan(m: Kanalli, d: Dizi<tam32>) { kanal_gönder(m.k, d); }
+işlev gorevde(m: Kanalli, d: Dizi<tam32>) {   // `m` dizi saklayabilir ama `d` onda değil
+    eşleş görev_başlat(|| d[0]) { tamam(g) => { görev_birleştir(g); } hata(e) => {} }
+    m.gelen[0] = [1];
+}
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken a: Dizi<tam32> = [1];
+    değişken b: Dizi<tam32> = [2];
+    değişken c: Dizi<tam32> = [3];
+    yerel(b, b);
+    değişken s: kanal<tam32> = kanal_oluştur(1);
+    topla(s, c, c);
+    yolla(k, a, b);
+    uc(gönderen(k), [4], Tut { d: [5] });
+    yapidan(Kanalli { k: k, gelen: [] }, [6]);
+    değişken m = Kanalli { k: k, gelen: [] };
+    değişken e: Dizi<tam32> = [7];
+    gorevde(Kanalli { k: k, gelen: [[0]] }, [8]);
+    yapidan(m, e);
+    ver 0;
+}

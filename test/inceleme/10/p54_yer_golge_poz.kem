@@ -1,0 +1,9 @@
+// Satır 1566-1568: "Sembol tablosundaki işlevler dış kapsamda bulunur. Ayrılmış işlem adını işlev olarak yeniden tanımlamak veya aynı adlı yereli çağırarak gölgelemek yasaktır."
+// Beklenen: normal yerleşik (metin_uzunluk) yerel kapanışla gölgelenebilir; ayrılmış ad (bir) çağrılmayan yerel ad olabilir mi?
+işlev main() -> tam32 {
+    değişken metin_uzunluk = |s: metin| 42;
+    yazdir_tam(metin_uzunluk("a"));
+    değişken bir = 7;
+    yazdir_tam(bir);
+    ver 0;
+}

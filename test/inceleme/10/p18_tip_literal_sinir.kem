@@ -1,0 +1,20 @@
+// Satır 229-238: bağlamsız literal tipleri, salt literal aritmetiği, 0-1 sarma, kesirli32 1e-50, INT32_MIN/INT64_MIN
+// Beklenen: a: tam8 = 100+50 -> -106; b: dtam8 = 0-1 -> 255; u = 9223372036854775808 -> dtam64; m64 = -9223372036854775808 -> tam64; f32 = 1e-50 -> 0.0
+işlev al32(x: tam32) -> tam32 { ver x; }
+işlev al64(x: tam64) -> tam64 { ver x; }
+işlev alu64(x: dtam64) -> dtam64 { ver x; }
+işlev main() -> tam32 {
+    değişken a: tam8 = 100 + 50;
+    değişken b: dtam8 = 0 - 1;
+    değişken u = 9223372036854775808;
+    değişken m64: tam64 = -9223372036854775808;
+    değişken m32 = -2147483648;
+    değişken f32: kesirli32 = 1e-50;
+    yazdir_tam(a olarak tam32);
+    yazdir_tam(b olarak tam32);
+    yazdir_isaretsiz_tam64(alu64(u));
+    yazdir_tam64(al64(m64));
+    yazdir_tam64(al64(m32));
+    eğer f32 == 0.0 { yazdir_tam(1); } değilse { yazdir_tam(0); }
+    ver 0;
+}

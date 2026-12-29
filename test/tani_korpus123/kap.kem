@@ -1,0 +1,28 @@
+// Modelin yolunu ve desenin içindeki kullanımları koru.
+
+kullan test::ornekler::gunluk122::kap::model::*;
+
+işlev dene(n: tam32, x: tam64, j: tam32) -> sonuç<metin, metin> {
+    değişken d: Dizi<tam64> = dizi_olustur(n);
+    değişken m: Dizi<metin> = dizi_olustur(n);
+    değişken a = kur(d, n);
+    değişken b = kur(m, n);
+    ekle(a, x);
+    ekle(b, tam_metin(x));
+    değişken yanıt: Dizi<metin> = dizi_olustur(n);
+    eşleş al(a, j) {
+        hiç => { ver hata("sayı eksik"); }
+        değer(y) => {
+            eşleş al(b, j) {
+                hiç => { ver hata("metin eksik"); }
+                değer(t) => {
+                    eğer değil metin_esit(t, tam_metin(y)) {
+                        ver hata("sıra bozuk");
+                    }
+                    dizi_ekle(yanıt, t);
+                }
+            }
+        }
+    }
+    ver tamam("");
+}

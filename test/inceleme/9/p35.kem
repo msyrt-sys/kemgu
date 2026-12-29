@@ -1,0 +1,9 @@
+kullan m35;
+işlev main() -> tam32 {
+    değişken r1: tam64 = değer(41).vars();
+    değişken r2: tam64 = m35::G { v: 41 }.g();
+    yazdir_tam64(r1);
+    yazdir_tam64(r2);
+    eğer (r1 == 10000000041) ve (r2 == 10000000041) { ver 0; }
+    ver 1;
+}

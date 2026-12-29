@@ -1,0 +1,12 @@
+// Satır 1030-1034, 1138: "&değişken T değiştirme için aynı yere başvurur. * başvuruyu açar."
+// "Ham *T işaretçisini açmak ... güvensiz blok gerektirir."
+// Beklenen: güvenli &değişken tam32 üzerinden *r = 9 yazımı güvensiz olmadan geçerli olmalı, çıktı 9
+işlev koy(r: &değişken tam32) {
+    *r = 9;
+}
+işlev main() -> tam32 {
+    değişken x = 1;
+    koy(&değişken x);
+    yazdir_tam(x);
+    ver 0;
+}

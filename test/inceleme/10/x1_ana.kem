@@ -1,0 +1,3 @@
+// Dosyalar arasında dönen iki sabit: her dosya kendi sabitinde E012 alır; üretim yığın taşırıyordu.
+kullan x1_a;
+işlev main() -> tam32 { yazdir_tam(x1_a::A); ver 0; }

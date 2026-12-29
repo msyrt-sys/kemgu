@@ -1,0 +1,12 @@
+// Satır 270: "Vektörden ya da vektöre olarak yoktur (E002)."
+// Satır 1618: "Bu tiplerin literali, alanı ve dönüşümü yoktur (E002)"
+// Beklenen: v olarak vektör<tam32, 4> ve k olarak KilitTutamacı E002 ile reddedilmeli
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 4> = vektor_doldur(5);
+    değişken v2 = v olarak vektör<tam32, 4>;
+    yazdir_tam(vektor_eleman(v2, 0));
+    değişken k = kilit_olustur();
+    değişken k2 = k olarak KilitTutamacı;
+    kilit_yok(k2);
+    ver 0;
+}

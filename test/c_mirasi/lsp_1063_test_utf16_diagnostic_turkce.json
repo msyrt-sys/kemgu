@@ -88,7 +88,7 @@
                 "severity": 1,
                 "code": "T002",
                 "source": "kemgu",
-                "message": "tanimsiz sembol"
+                "message": "Ad bu kapsamda tanımlı değil"
               }
             ]
           }

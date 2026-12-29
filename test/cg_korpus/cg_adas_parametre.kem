@@ -1,0 +1,14 @@
+// [D-1295] `yapı K<T>`nin `T`si, adaş küresel `T` kanal taşısa da parametredir: `K<tam32>` paylaşım değildir (yanlış L002/G006)
+yapı T { ch: kanal<Dizi<tam32>>; d: Dizi<&N>; }
+yapı N { v: tam32; }
+yapı K<T> { x: T; }
+yapı M<T> { k: K<T>; }
+işlev f(k: K<tam32>, d: Dizi<tam32>, c: kanal<tam32>) -> tam32 { değişken _ = kanal_gönder(c, 1); ver k.x + d[0]; }
+işlev iyi(k: M<tam32>, r: &N) -> tam32 { ver k.k.x + r.v; }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1]; değişken c: kanal<tam32> = kanal_oluştur(4);
+    değişken k: K<tam32> = K { x: 10 };
+    değişken a = f(k, d, c); d[0] = 2;
+    değişken n = N { v: 9 };
+    ver a + d[0] + iyi(M { k: K { x: 20 } }, &n);
+}

@@ -1,0 +1,35 @@
+// Kaydırmanın tipi ve türü soldan gelir; miktar başka genişlikte ve işarette olabilir.
+sabit K: tam8 = (3 olarak tam8) << (2 olarak tam64);
+sabit M: tam64 = 9;
+yapı G { s: dtam64; d: Dizi<tam8>; }
+gerçekzamanlı işlev rt(a: tam16, n: dtam64) -> tam16 { ver a >> n; }
+işlev gz(x: sabitsüre<tam32>, n: tam64) -> sabitsüre<tam32> { ver x >> n; }
+işlev gd(x: sabitsüre<dtam8>, n: tam64) -> sabitsüre<dtam8> { ver x << n; }
+işlev gen<A, B>(a: A, b: B) -> A { ver (a << b) >> b; }
+işlev main() -> tam32 {
+    yazdir_tam(K olarak tam32);
+    yazdir_tam(((5 olarak tam8) << (M - 7)) olarak tam32);
+    değişken g = G { s: 2, d: [-8, 1] };
+    yazdir_tam((g.d[0] >> g.s) olarak tam32);
+    yazdir_tam(rt(-32768, 15) olarak tam32);
+    değişken x: sabitsüre<tam32> = sabitsüre_olustur(-100);
+    yazdir_tam(ifşa(gz(x, 2)));
+    değişken y: sabitsüre<dtam8> = sabitsüre_olustur(200);
+    yazdir_tam(ifşa(gd(y, 1)) olarak tam32);
+    değişken t: dtam64 = 1;
+    değişken w: tam32 = -9;
+    yazdir_tam((w >> t) / 2);
+    yazdir_tam((w >> t) % 4);
+    eğer (w >> t) < 0 { yazdir_tam(1); } değilse { yazdir_tam(0); }
+    yazdir_tam64((w >> t) olarak tam64);
+    değişken u: dtam8 = 0xF0;
+    değişken i: tam32 = 4;
+    yazdir_tam((u >> i) olarak tam32);
+    değişken b: tam8 = 3;
+    yazdir_tam(1000 olarak tam32 << b);
+    değişken l = |a: tam32, n: tam8| a << n;
+    yazdir_tam(l(1000, 3));
+    yazdir_tam(gen(-3 olarak tam16, 9 olarak dtam32) olarak tam32);
+    yazdir_isaretsiz_tam64(gen(18446744073709551615 olarak dtam64, 60 olarak tam8));
+    ver 42;
+}

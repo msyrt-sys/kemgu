@@ -1,0 +1,8 @@
+// Satır 1530-1533: "Dizide geçerli indisler sıfır ile uzunluğun bir eksiği arasındadır... Denetimli erişimde sınır aşılırsa yürütme durur."
+// Beklenen: yığın dizisinde d[-1] panikler (rc=134)
+işlev main() -> tam32 {
+    değişken d = [6, 8];
+    değişken i = -1;
+    yazdir_tam(d[i]);
+    ver 0;
+}

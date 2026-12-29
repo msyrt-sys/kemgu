@@ -1,0 +1,21 @@
+// [D-1346] 64 bit isteyen yerleşiğe yazılan literal işaretiyle genişler; `yazdir_tam64(-5)` 4294967291 yazıyordu.
+işlev main() -> tam32 {
+    yazdir_tam64(-5);
+    yazdir_tam64(2 - 9);
+    yaz_tam64(-6);
+    yazdir_satir();
+    yazdir_isaretsiz_tam64(7);
+    yazdir_onaltilik(255);
+    yaz_onaltilik(16);
+    yazdir_satir();
+    yazdir_metin(tam_metin(-7));
+    değişken u: tam32 = 0;
+    güvensiz {
+        değişken a: metin = bellek_al(8);
+        değişken b: metin = bellek_kopyala(a, "abc", 4);
+        yazdir_metin(b);
+        u = metin_uzunluk(b);
+        bellek_serbest(a);
+    }
+    ver u + 39;
+}

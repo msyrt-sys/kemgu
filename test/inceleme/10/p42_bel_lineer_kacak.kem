@@ -1,0 +1,12 @@
+// Satır 1077, 1185: "Bir lineer bağlama her çıkış yolunda bir kez tüketilir."
+// Beklenen: çağrılmayan lineer kapanış, eşleşte jokerle atılan lineer seçimlik ve tüketilmeyen desen yükü L001 almalı
+çeşit Sar { A(tekkez<tam32>), B }
+işlev main() -> tam32 {
+    değişken t: tekkez<tam32> = tekkez_olustur(5);
+    değişken f = || kullan(t);
+    değişken o: seçimlik<tekkez<tam32>> = değer(tekkez_olustur(1));
+    eşleş o { _ => {} }
+    değişken c: Sar = Sar::A(tekkez_olustur(2));
+    eşleş c { Sar::A(x) => {} Sar::B => {} }
+    ver 0;
+}

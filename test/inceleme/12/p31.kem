@@ -1,0 +1,10 @@
+özellik Ok {
+    işlev u(&kendin) -> tam32;
+}
+uygula<T> Ok için T {
+    işlev u(&kendin) -> tam32 { ver 42; }
+}
+işlev main() -> tam32 {
+    değişken x: tam32 = 1;
+    ver x.u();
+}

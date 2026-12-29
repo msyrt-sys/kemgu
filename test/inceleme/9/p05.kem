@@ -1,0 +1,21 @@
+özellik Al<A> {
+    işlev ic(&kendin, x: A) -> A;
+    işlev al(&kendin, x: A) -> A {
+        ver kendin.ic(x);
+    }
+}
+uygula<T> Al<T> için seçimlik<T> {
+    işlev ic(&kendin, x: T) -> T {
+        eşleş kendin {
+            değer(v) => { ver v; }
+            hiç => { ver x; }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken y: tam64 = 10000000000;
+    değişken r: tam64 = değer(41).al(y);
+    yazdir_tam64(r);
+    eğer r == 41 { ver 0; }
+    ver 1;
+}

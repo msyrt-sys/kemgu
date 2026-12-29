@@ -1,0 +1,23 @@
+// [D-1287] `x = bir()`, `|| bir()`, `[sıfır()]`, `K { v: bir() }` tam32; bağlamı ya da kardeşi olan `bir()` onun tipini alır (`[bir(), y]`, `f(bir(), y)`)
+yapı K<T> { v: T; w: tam64; }
+yapı D2<T> { a: T; b: T; }
+çeşit S<T> { V(T, T), Y }
+işlev topla<T>(a: T, b: T) -> T { ver a + b; }
+işlev kutu<T>(a: T) -> K<T> { ver K { v: a, w: 8589934592 }; }
+işlev uy<T>(f: işlev() -> T, y: T) -> K<T> { ver K { v: f(), w: 8589934592 }; }
+işlev g() -> tam64 { değişken x: tam64 = bir(); değişken f: işlev() -> tam64 = || bir(); ver x + f() + 8589934592; }
+işlev main() -> tam32 {
+    değişken y: tam64 = 8589934592;
+    değişken t = sıfır(); değişken i = sıfır(); değişken f = || bir(); değişken d = [sıfır(), bir()];
+    iken i < 38 { t = t + bir(); i = i + bir(); }
+    değişken k = kutu(t); eğer (k.v != 38) veya (k.w != y) { ver 1; }
+    değişken k2 = K { v: bir(), w: 1 }; eğer (k2.v != 1) veya (k2.w != 1) { ver 2; }
+    değişken u = uy(|| bir(), y); eğer (u.v != 1) veya (u.w != y) { ver 3; }
+    değişken m = [bir(), y]; eğer (m[0] != 1) veya (m[1] != y) { ver 4; }
+    değişken e = D2 { a: bir(), b: y }; eğer (e.a != 1) veya (e.b != y) { ver 5; }
+    değişken s = S::V(bir(), y); eşleş s { S::V(a, b) => { eğer (a != 1) veya (b != y) { ver 6; } } S::Y => { ver 7; } }
+    değişken o = değer(bir()); eşleş o { değer(x) => { eğer x != 1 { ver 8; } } hiç => { ver 9; } }
+    değişken c = [[bir(), sıfır()], [bir()]]; eğer c[0][0] + c[1][0] != 2 { ver 10; }
+    değişken h = |x: tam64| { eğer x == 0 { ver bir(); } ver x; }; eğer h(y) != y { ver 11; }
+    ver topla(t, f()) + d[1] + ((g() - 8589934592) olarak tam32);
+}

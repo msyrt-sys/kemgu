@@ -1,0 +1,7 @@
+işlev kac() -> &Dizi<tam32> {
+    ver &[1, 2, 3];
+}
+işlev main() -> tam32 {
+    değişken r = kac();
+    ver (*r)[0];
+}

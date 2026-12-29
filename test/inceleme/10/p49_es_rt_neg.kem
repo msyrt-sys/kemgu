@@ -1,0 +1,23 @@
+// Satır 1327-1336, 1417-1422: gerçekzamanlı tüm yasak biçimler (için, karşılıklı özyineleme, yerel işlev çağrısı, metin ==, tahsisli sabit, çevrimsiz asm, dizi tahsisi)
+// Beklenen: hepsi RT001..RT007 ile reddedilmeli
+sabit SAB_DIZI: Dizi<tam32> = [1, 2];
+gerçekzamanlı işlev r_icin(d: Dizi<tam32>) -> tam32 {
+    değişken t = 0;
+    için x: d { t = t + x; }
+    ver t;
+}
+gerçekzamanlı işlev r_a(n: tam32) -> tam32 { ver r_b(n); }
+gerçekzamanlı işlev r_b(n: tam32) -> tam32 { ver r_a(n); }
+gerçekzamanlı işlev r_yerel(f: işlev(tam32) -> tam32) -> tam32 { ver f(1); }
+gerçekzamanlı işlev r_metin(a: metin, b: metin) -> mantıksal { ver a == b; }
+gerçekzamanlı işlev r_sabit() -> tam32 { ver SAB_DIZI[0]; }
+gerçekzamanlı işlev r_dizi() -> tam32 { değişken d: Dizi<tam32> = [1, 2]; ver d[0]; }
+gerçekzamanlı işlev r_asm() {
+    güvensiz {
+        satıriçi_asm {
+            mimari: aarch64
+            şablon: "nop"
+        }
+    }
+}
+işlev main() -> tam32 { ver 0; }

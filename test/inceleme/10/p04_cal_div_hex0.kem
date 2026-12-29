@@ -1,0 +1,9 @@
+// Satır 1495: "Tamsayı bölme ve kalanda sıfır bölen paniğe yol açar."
+// Beklenen: PANIK: sifira bolme (SIGABRT, rc=134)
+işlev bol(x: tam32) -> tam32 {
+    ver x / 0x0;
+}
+işlev main() -> tam32 {
+    yazdir_tam(bol(10));
+    ver 0;
+}

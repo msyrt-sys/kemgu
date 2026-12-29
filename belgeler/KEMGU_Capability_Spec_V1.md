@@ -224,7 +224,7 @@ Kaynak tipi `kt` integer literal olmalı (V1) — `1`=Dosya, `2`=Soket,
 
 Delege **alt-yetki** üretir. Anlamsal kural: `y2.izin ⊆ y.izin` (bit-subset).
 Compile zamanında çoğu durumda izin literal olduğundan kontrol edilir;
-runtime'da da `kdl_yetki_delege` aynı kontrolü yapar.
+aşan bit CP004'tür; bilinmeyen izinde `kdl_yetki_delege` aşan biti atar.
 
 Önemli: `delege(y, ...)` çağrıldığında `y` linear **tüketilmez** — çünkü
 yeni bir token üretir, eskisi de geçerli kalır (alt-yetki kavramı). Yine de
@@ -381,8 +381,8 @@ mevcut struct-by-value (LLVM v3) ile aynı.
 ### CP.6.2 Producer / Delege / Revoke
 
 ```llvm
-declare %kdl_yetki @kdl_yetki_olustur(i16 noundef, i16 noundef)
-declare %kdl_yetki @kdl_yetki_delege(%kdl_yetki noundef, i16 noundef)
+declare void @kdl_yetki_olustur(ptr, i16, i16)        ; sonuç ilk argümanın yuvasına yazılır
+declare void @kdl_yetki_delege(ptr, ptr, i16)
 declare void @kdl_yetki_geri_al(ptr noundef)  ; mutable: iptal=1
 declare i32 @kdl_yetki_kontrol(%kdl_yetki noundef, i16 noundef)
 declare i64 @kdl_yetki_id(%kdl_yetki noundef)
@@ -399,8 +399,7 @@ declare i64 @kdl_yetki_id(%kdl_yetki noundef)
 - OK → return 0
 
 `kdl_yetki_delege`:
-- `(yeni_izin & ~y.izin) != 0` → CP003 (return invalid yetki, id=0)
-- OK → return new yetki, id = `kdl_yetki_id_uret()` (PRNG)
+- izin = `yeni_izin & y.izin`, id = `kdl_yetki_id_uret()` (PRNG); sonuç `out` yuvasına yazılır
 
 ### CP.6.4 PRNG Token Üretimi
 

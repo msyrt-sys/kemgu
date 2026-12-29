@@ -1,0 +1,67 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -64,6 +64,7 @@
+     // -> her parse hatasi SESSIZCE "OK" oluyordu (C: P090/P264/...). Tablo C'nin
+     // `--checkdump` bicimiyle (KOD\tsat\tsut) rapor edilebilmesi icin var.
+     ph_kod: Dizi<metin>;
++    ayr_der: tam32;   // Aynı anda açık blok ve tip çağrıları, kök dahil.
+     ph_kis: tam32;   // 100 tanı sınırı aşıldı: gerisi yazılmaz
+     bild_sut: tam32;   // [D-1063] C98-003: içinde bulunulan işlev/metot bildiriminin sütunu (0 = yok)
+     eger_dali: tam32;  // 1: sıradaki blok bir `eğer`in ilk dalı (`parse_blok` okur ve sıfırlar)
+@@ -2022,6 +2023,19 @@
+ 
+ // Tam tip sözdizimi (ifade.c parse_tip ile birebir) — P4.
+ işlev parse_tip(p: &değişken Ayr) -> tam32 {
++    eğer p.ayr_der >= 128 {
++        parse_hata_kaydet(p, "P072");
++        // Kalan alt ağacı kurma. Kapanış beklentileri ikincil tanı üretmesin.
++        p.ph_kis = 1;
++        iken sim_mi(p, "DOSYA_SONU") == yanlış { ilerle(p); }
++        ver dugum0(p, "TIP_BASIT", "", sim_sat(p), sim_sut(p));
++    }
++    p.ayr_der = p.ayr_der + 1;
++    değişken n: tam32 = parse_tip_ic(p);
++    p.ayr_der = p.ayr_der - 1;
++    ver n;
++}
++işlev parse_tip_ic(p: &değişken Ayr) -> tam32 {
+     değişken t: metin = simdiki(p);
+     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
+     // &T / &değişken T
+@@ -3447,6 +3461,19 @@
+     ver parse_ifade_veya_atama(p);
+ }
+ işlev parse_blok(p: &değişken Ayr) -> tam32 {
++    eğer p.ayr_der >= 128 {
++        parse_hata_kaydet(p, "P072");
++        // Kalan alt ağacı kurma. Kapanış beklentileri ikincil tanı üretmesin.
++        p.ph_kis = 1;
++        iken sim_mi(p, "DOSYA_SONU") == yanlış { ilerle(p); }
++        ver dugum0(p, "BLOK", "", sim_sat(p), sim_sut(p));
++    }
++    p.ayr_der = p.ayr_der + 1;
++    değişken n: tam32 = parse_blok_ic(p);
++    p.ayr_der = p.ayr_der - 1;
++    ver n;
++}
++işlev parse_blok_ic(p: &değişken Ayr) -> tam32 {
+     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
+     değişken kids: Dizi<tam32> = [];
+     değişken devam: mantıksal = doğru;
+@@ -18987,6 +19014,7 @@
+     eğer metin_esit(k, "P061") { ver "'{' bekleniyor"; }
+     eğer metin_esit(k, "P062") { ver "'}' bekleniyor"; }
+     eğer metin_esit(k, "P070") { ver "'{' bekleniyor"; }
++    eğer metin_esit(k, "P072") { ver "Blok ve tiplerin toplam iç içe geçme sınırı (128) aşıldı"; }
+     eğer metin_esit(k, "P071") { ver "'}' bekleniyor"; }
+     eğer metin_esit(k, "P080") { ver "degisken adi bekleniyor"; }
+     eğer metin_esit(k, "P081") { ver "'=' bekleniyor (degisken degeri)"; }
+@@ -37829,7 +37857,7 @@
+         t_ad: [], t_sat: [], t_sut: [], t_off: [], t_uz: [],
+         imlec: 0,
+         a_ad: [], a_tk: [], a_deg: [], a_sat: [], a_sut: [], a_cb: [], a_cs: [], cocuk: [],
+-        hata_say: 0, ph_kod: [], ph_sat: [], ph_sut: [], ph_kis: 0, bild_sut: 0, eger_dali: 0, mod_sut: 0,
++        hata_say: 0, ph_kod: [], ph_sat: [], ph_sut: [], ayr_der: 0, ph_kis: 0, bild_sut: 0, eger_dali: 0, mod_sut: 0,
+         yapi_izni: 1,
+         sk_pending: 0,
+         reg: 0,

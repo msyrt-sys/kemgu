@@ -1,0 +1,9 @@
+işlev al<T>(a: &Dizi<T>, b: Dizi<T>) -> T {
+    ver (*a)[0] + b[0];
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934599;
+    değişken r: tam64 = al(&[1], [x]);
+    eğer r == 8589934600 { ver 42; }
+    ver 1;
+}

@@ -1,0 +1,77 @@
+işlev main() -> tam32 {
+    değişken h: tam32 = 0;
+
+    // 1. metin_tam / metin_tam_gecerli
+    eğer metin_tam_gecerli("") { h = h + 1; }
+    eğer metin_tam_gecerli("-") { h = h + 2; }
+    eğer metin_tam_gecerli("+") { h = h + 4; }
+    eğer metin_tam_gecerli(" 5") { h = h + 8; }
+    eğer metin_tam_gecerli("5 ") { h = h + 16; }
+    eğer metin_tam_gecerli("12a") { h = h + 32; }
+    eğer metin_tam_gecerli("123456789a") { h = h + 64; }
+    eğer metin_tam_gecerli("--1") { h = h + 128; }
+    eğer metin_tam_gecerli("+-1") { h = h + 256; }
+    eğer metin_tam_gecerli("9223372036854775808") { h = h + 512; }
+    eğer metin_tam_gecerli("-9223372036854775809") { h = h + 1024; }
+
+    eğer (metin_tam_gecerli("0") == yanlış) veya (metin_tam("0") != 0) { h = h + 2048; }
+    eğer (metin_tam_gecerli("-0") == yanlış) veya (metin_tam("-0") != 0) { h = h + 4096; }
+    eğer (metin_tam_gecerli("+0") == yanlış) veya (metin_tam("+0") != 0) { h = h + 8192; }
+    eğer (metin_tam_gecerli("000000000") == yanlış) veya (metin_tam("000000000") != 0) { h = h + 16384; }
+    eğer (metin_tam_gecerli("-000000000") == yanlış) veya (metin_tam("-000000000") != 0) { h = h + 32768; }
+    eğer (metin_tam_gecerli("0000000000") == yanlış) veya (metin_tam("0000000000") != 0) { h = h + 65536; }
+    eğer (metin_tam_gecerli("007") == yanlış) veya (metin_tam("007") != 7) { h = h + 131072; }
+    eğer (metin_tam_gecerli("-007") == yanlış) veya (metin_tam("-007") != -7) { h = h + 262144; }
+    eğer (metin_tam_gecerli("+007") == yanlış) veya (metin_tam("+007") != 7) { h = h + 524288; }
+    eğer (metin_tam_gecerli("000000007") == yanlış) veya (metin_tam("000000007") != 7) { h = h + 1048576; }
+    eğer (metin_tam_gecerli("0000000007") == yanlış) veya (metin_tam("0000000007") != 7) { h = h + 2097152; }
+    eğer (metin_tam_gecerli("999999999") == yanlış) veya (metin_tam("999999999") != 999999999) { h = h + 4194304; }
+    eğer (metin_tam_gecerli("-999999999") == yanlış) veya (metin_tam("-999999999") != -999999999) { h = h + 8388608; }
+    eğer (metin_tam_gecerli("+999999999") == yanlış) veya (metin_tam("+999999999") != 999999999) { h = h + 16777216; }
+    eğer (metin_tam_gecerli("1000000000") == yanlış) veya (metin_tam("1000000000") != 1000000000) { h = h + 33554432; }
+    eğer (metin_tam_gecerli("-1000000000") == yanlış) veya (metin_tam("-1000000000") != -1000000000) { h = h + 67108864; }
+    eğer (metin_tam_gecerli("9223372036854775807") == yanlış) veya (metin_tam("9223372036854775807") != 9223372036854775807) { h = h + 134217728; }
+    eğer (metin_tam_gecerli("-9223372036854775808") == yanlış) veya (metin_tam("-9223372036854775808") != -9223372036854775808) { h = h + 268435456; }
+
+    değişken k: tam32 = 0;
+    // 2. metin_kesirli / metin_kesirli_gecerli
+    eğer metin_kesirli_gecerli("") { k = k + 1; }
+    eğer metin_kesirli_gecerli("-") { k = k + 2; }
+    eğer metin_kesirli_gecerli("+5") { k = k + 4; }
+    eğer metin_kesirli_gecerli("+0") { k = k + 8; }
+    eğer metin_kesirli_gecerli(" 5") { k = k + 16; }
+    eğer metin_kesirli_gecerli("1.") { k = k + 32; }
+    eğer metin_kesirli_gecerli("1e999") { k = k + 64; }
+    eğer metin_kesirli_gecerli("inf") { k = k + 128; }
+    eğer metin_kesirli_gecerli("nan") { k = k + 256; }
+    eğer metin_esit(kesirli_metin(metin_kesirli("-0")), "-0") == yanlış { k = k + 512; }
+    eğer metin_esit(kesirli_metin(metin_kesirli("-000000000")), "-0") == yanlış { k = k + 1024; }
+    eğer metin_esit(kesirli_metin(metin_kesirli("-0000000000")), "-0") == yanlış { k = k + 2048; }
+    eğer metin_esit(kesirli_metin(metin_kesirli("0")), "0") == yanlış { k = k + 4096; }
+    eğer metin_esit(kesirli_metin(metin_kesirli("007")), "7") == yanlış { k = k + 8192; }
+    eğer metin_esit(kesirli_metin(metin_kesirli("-007")), "-7") == yanlış { k = k + 16384; }
+    eğer metin_esit(kesirli_metin(metin_kesirli("999999999")), "999999999") == yanlış { k = k + 32768; }
+    eğer metin_esit(kesirli_metin(metin_kesirli("-999999999")), "-999999999") == yanlış { k = k + 65536; }
+    eğer metin_esit(kesirli_metin(metin_kesirli("1000000000")), "1000000000") == yanlış { k = k + 131072; }
+    eğer metin_esit(kesirli_metin(metin_kesirli("-1000000000")), "-1000000000") == yanlış { k = k + 262144; }
+    eğer metin_esit(kesirli_metin(-0.0), "-0") == yanlış { k = k + 524288; }
+    eğer metin_esit(kesirli_metin(0.0), "0") == yanlış { k = k + 1048576; }
+    eğer metin_esit(kesirli_metin(1.5), "1.5") == yanlış { k = k + 2097152; }
+
+    değişken m: tam32 = 0;
+    // 3. tam_metin
+    eğer metin_esit(tam_metin(0), "0") == yanlış { m = m + 1; }
+    eğer metin_esit(tam_metin(-1), "-1") == yanlış { m = m + 2; }
+    eğer metin_esit(tam_metin(999999999), "999999999") == yanlış { m = m + 4; }
+    eğer metin_esit(tam_metin(-999999999), "-999999999") == yanlış { m = m + 8; }
+    eğer metin_esit(tam_metin(1000000000), "1000000000") == yanlış { m = m + 16; }
+    eğer metin_esit(tam_metin(-1000000000), "-1000000000") == yanlış { m = m + 32; }
+    eğer metin_esit(tam_metin(9223372036854775807), "9223372036854775807") == yanlış { m = m + 64; }
+    eğer metin_esit(tam_metin(-9223372036854775808), "-9223372036854775808") == yanlış { m = m + 128; }
+
+    yazdir_tam(h);
+    yazdir_tam(k);
+    yazdir_tam(m);
+    eğer (h == 0) ve (k == 0) ve (m == 0) { ver 0; }
+    ver 1;
+}

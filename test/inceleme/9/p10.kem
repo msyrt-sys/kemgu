@@ -1,0 +1,54 @@
+yapı G<T> { v: T; }
+uygula seçimlik<seçimlik<tam64>> {
+    işlev m1(&kendin) -> tam64 {
+        eşleş kendin {
+            değer(ic) => {
+                eşleş ic {
+                    değer(v) => { ver v + 10000000000; }
+                    hiç => { ver 0; }
+                }
+            }
+            hiç => { ver 0; }
+        }
+    }
+}
+uygula seçimlik<Dizi<tam64>> {
+    işlev m2(&kendin) -> tam64 {
+        eşleş kendin {
+            değer(d) => { ver d[0] + 10000000000; }
+            hiç => { ver 0; }
+        }
+    }
+}
+uygula Dizi<seçimlik<tam64>> {
+    işlev m3(&kendin) -> tam64 {
+        eşleş kendin[0] {
+            değer(v) => { ver v + 10000000000; }
+            hiç => { ver 0; }
+        }
+    }
+}
+uygula G<G<tam64>> {
+    işlev m4(&kendin) -> tam64 {
+        ver kendin.v.v + 10000000000;
+    }
+}
+uygula G<Dizi<tam64>> {
+    işlev m5(&kendin) -> tam64 {
+        ver kendin.v[0] + 10000000000;
+    }
+}
+işlev main() -> tam32 {
+    değişken r1: tam64 = değer(değer(41)).m1();
+    değişken r2: tam64 = değer([41]).m2();
+    değişken r3: tam64 = [değer(41)].m3();
+    değişken r4: tam64 = G { v: G { v: 41 } }.m4();
+    değişken r5: tam64 = G { v: [41] }.m5();
+    yazdir_tam64(r1);
+    yazdir_tam64(r2);
+    yazdir_tam64(r3);
+    yazdir_tam64(r4);
+    yazdir_tam64(r5);
+    eğer (r1 == 10000000041) ve (r2 == 10000000041) ve (r3 == 10000000041) ve (r4 == 10000000041) ve (r5 == 10000000041) { ver 0; }
+    ver 1;
+}

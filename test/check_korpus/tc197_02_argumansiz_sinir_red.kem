@@ -1,0 +1,21 @@
+// [D-1294] Argümansız `X: Cv` (özellik Cv<T>): gövdenin T'den beklediği, X'i somutlayan çağrıda `uygula Cv<..>`dan sorulur: T001 14, 15, 16, 17, 18, 19
+özellik Cv<T> { işlev w(&kendin, a: T) -> tam32; işlev c(&kendin) -> T; }
+yapı P { v: tam32; } yapı R { v: tam32; }
+uygula Cv<tam64> için P { işlev w(&kendin, a: tam64) -> tam32 { ver kendin.v; } işlev c(&kendin) -> tam64 { ver 8589934592; } }
+uygula Cv<metin> için R { işlev w(&kendin, a: metin) -> tam32 { ver metin_uzunluk(a); } işlev c(&kendin) -> metin { ver "abc"; } }
+işlev met<X: Cv>(x: X) -> tam32 { ver x.w("a"); }
+işlev say<X: Cv>(x: X) -> tam32 { ver x.w(5); }
+işlev iki<X: Cv, Y>(x: X, y: Y) -> tam32 { ver x.w(y); }
+işlev al<X: Cv>(x: X) -> tam32 { değişken z: tam32 = x.c(); ver z; }
+işlev don<X: Cv>(x: X) -> tam32 { ver x.c(); }
+işlev ilet<Z: Cv>(z: Z) -> tam32 { ver met(z); }
+işlev main() -> tam32 { değişken p = P { v: 42 }; değişken r = R { v: 1 };
+    değişken k = met(r) + say(p) + iki(p, 5 olarak tam64) + iki(r, "a") + ilet(r);
+    değişken a = met(p);
+    değişken b = say(r);
+    değişken c = iki(p, "a");
+    değişken d = al(p);
+    değişken e = don(p);
+    değişken f = ilet(p);
+    ver 0;
+}

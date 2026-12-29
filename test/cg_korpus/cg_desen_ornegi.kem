@@ -1,0 +1,14 @@
+// [D-1287] Yalnız desenden ve turbofish'ten doğan generic yapı örneği IR'de bildirilir (işlev, seçimlik, yapı, dizi argümanı)
+yapı Y<U> { f: Dizi<U>; a: Dizi<Dizi<tam32>>; }
+yapı P { x: tam64; }
+çeşit C<A> { K(Dizi<Y<A>>), S }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev bes(m: metin) -> tam32 { ver metin_uzunluk(m); }
+işlev main() -> tam32 {
+    eşleş kimlik::<C<seçimlik<tam64>>>(C::S) { C::K(u) => { u[0].a[0] = [1]; } C::S => { } }
+    eşleş kimlik::<C<P>>(C::S) { C::K(u) => { u[0].a[0] = [1]; } C::S => { } }
+    eşleş kimlik::<C<Dizi<tam8>>>(C::S) { C::K(u) => { u[0].a[0] = [1]; } C::S => { } }
+    değişken c: C<işlev(metin) -> tam32> = C::K([Y { f: [bes], a: [[]] }]);
+    eşleş kimlik::<C<işlev(metin) -> tam32>>(c) { C::K(u) => { u[0].a[0] = [37]; ver (u[0].f[0])("abcde") + u[0].a[0][0]; } C::S => { } }
+    ver 1;
+}

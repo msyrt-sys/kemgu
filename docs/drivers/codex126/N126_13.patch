@@ -1,0 +1,34 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -25,4 +25,6 @@
+ yapı Ith { yaz: Dizi<metin>; ad: Dizi<metin>; dos: Dizi<metin>; diz: Dizi<metin>; yx: Dzn; ax: Dzn; }
+ yapı Ayr {
++    lin_dizin: Dzn;
++    lin_anahtar: Dizi<metin>;
+     pg_parca: Dizi<metin>;
+     rt_dizin: Dzn;
+@@ -31572,4 +31574,5 @@
+ işlev lin_ekle(p: &değişken Ayr, ad: metin, sat: tam32, sut: tam32) -> tam32 {
+     dizi_ekle(p.lin_ad, ad); dizi_ekle(p.lin_sat, sat);
++    dizi_ekle(p.lin_anahtar, ad);
+     dizi_ekle(p.lin_sut, sut); dizi_ekle(p.lin_tuk, 0);
+     dizi_ekle(p.lin_maske, 0); dizi_ekle(p.lin_fnk, 0);
+@@ -31580,4 +31583,11 @@
+ işlev lin_idx(p: &değişken Ayr, ad: metin) -> tam32 {
+     değişken i: tam32 = dizi_boyut(p.lin_ad) - 1;
++    // Kapsam çıkışı lin_ad girdisini boşaltır. Dizin yalnız ilk adları tutar.
++    // En yeni eşleşme kapanmışsa aynı adlı önceki etkin bağlamayı ara.
++    eğer (i - p.lin_basla >= 32) ve (metin_uzunluk(ad) > 0) {
++        değişken j: tam32 = dz_ilk(&değişken p.lin_dizin, p.lin_anahtar, ad);
++        eğer j < 0 { ver 0 - 1; }
++        i = dizi_al(p.lin_dizin.son, j);
++    }
+     iken i >= p.lin_basla {
+         eğer metin_esit(dizi_al(p.lin_ad, i), ad) { ver i; }
+@@ -37690,4 +37700,6 @@
+     değişken bost: Dizi<tam32> = [];   // `Dzn`lerin ortak boş dizisi: ilk sorgu kendi dizilerini kurar, buna yazılmaz
+     ver Ayr {
++        lin_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
++        lin_anahtar: [],
+         pg_parca: [],
+         rt_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },

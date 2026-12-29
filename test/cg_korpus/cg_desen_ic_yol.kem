@@ -1,0 +1,15 @@
+// İç modülün yapısı yollu desende: `ic::N { x }`.
+modül ic { genel yapı N { genel x: tam32; } genel işlev y() -> N { ver N { x: 4 }; } }
+modül ic2 {
+    genel yapı N { genel x: tam32; }
+    modül d { genel yapı P { genel x: tam32; genel y: metin; } }
+    genel işlev p() -> d::P { ver d::P { x: 30, y: "abcdefgh" }; }
+}
+işlev main() -> tam32 {
+    değişken t = 0;
+    eşleş ic::y() { ic::N { x } => { t = t + x; } }
+    eşleş ic2::p() { ic2::d::P { x, y } => { t = t + x + metin_uzunluk(y); } }
+    eşleş değer(ic::y()) { değer(ic::N { x }) => { yazdir_tam(x); } hiç => { } }
+    yazdir_tam(t);
+    ver t;
+}

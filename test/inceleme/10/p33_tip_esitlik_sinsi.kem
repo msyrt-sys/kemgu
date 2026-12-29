@@ -1,0 +1,18 @@
+// Satır 806-808, 1618: kanal uçları (gönderen/alan), yığın dizisi, açıklamasız işlev değeri ve DosyaTutamacı eşitliği
+// Beklenen: hepsi T053 almalı
+işlev bos_f() -> tam32 { ver 0; }
+işlev main() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(1);
+    değişken g: gönderen<tam32> = gönderen(k);
+    değişken a: alan<tam32> = alan(k);
+    eğer g == g { ver 1; }
+    eğer a == a { ver 1; }
+    değişken d1 = [1, 2];
+    değişken d2 = [1, 2];
+    eğer d1 == d2 { ver 1; }
+    değişken f = bos_f;
+    eğer f == f { ver 1; }
+    değişken ds = dosya_gecersiz();
+    eğer ds == ds { ver 1; }
+    ver 0;
+}

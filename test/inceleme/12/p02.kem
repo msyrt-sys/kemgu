@@ -1,0 +1,5 @@
+yapı H<T> { a: T; b: tam64; }
+işlev main() -> tam32 {
+    değişken x: tam32 = H { a: 1, b: 1 }.b;
+    ver x;
+}

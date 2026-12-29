@@ -301,6 +301,9 @@ static int32_t kdl_yuva_acik(uint64_t h, uint32_t tur) {   /* `dosya_gecerli`, `
 
 /* === D.1 IO === */
 
+/* [D-1325] `yazdir`: gecersiz metin (NULL) cokmez. Tek `puts`: gorevler arasi satir bolunmez. */
+int32_t kdl_yazdir_puts(const char *s) { return (int32_t)puts(s ? s : "(bos)"); }
+
 void kdl_yazdir_metin(const char *s) {
     if (s) {
         fputs(s, stdout);
@@ -739,8 +742,8 @@ double kdl_metin_kesirli(const char *s) {
     if (kdl_kisa_sayi(s, 0, &kisa)) {
         return *s == '-' && !kisa ? -0.0 : (double)kisa;
     }
-    if (!kdl_kesirli_yazimi(s)) return 0.0;
-    return strtod(s, NULL);
+    /* [D-1326] Tasan yazim 0'dir (`metin_kesirli_gecerli` yanlis, `metin_tam` gibi); sonsuz donmez. */
+    return kdl_metin_kesirli_gecerli(s) ? strtod(s, NULL) : 0.0;
 }
 
 /* ============================================================================
@@ -1585,7 +1588,9 @@ typedef struct {
     /* D-309: ρ_sahip join'de serbest birakilabilir mi? Codegen'in POZITIF
      * hapsedilme (confinement) kanitinin sonucu (gorev_rho_confined).
      * 0 = kanit YOK -> sizdir (eski guvenli davranis). Runtime BU BAYRAGA
-     * GUVENIR; kaniti codegen uretir (bkz. llvm.c D-309 blogu). */
+     * GUVENIR; kaniti codegen uretir (bkz. llvm.c D-309 blogu).
+     * [D-1333] Bit 0: rho; bit 1: env malloc'ludur ve YALNIZ bu gorevindir
+     * (literal kapanis) -> birlestirmede free. */
     int32_t rho_serbest;
 #ifdef KDL_THREAD_WIN
     HANDLE handle;
@@ -1626,7 +1631,7 @@ static void *kdl_gorev_thread_posix(void *param) {
  * D-296: `kdl_gorev_sirali_sayisi` artik DAIMA 0 olmali — sirali fallback
  * kaldirildi (asagiya bak). Sayac INVARYANT TANIGI olarak korunuyor: sifirdan
  * farkli okunmasi, fallback'in bir sekilde geri gelmis oldugunu gosterir. */
-uint64_t kdl_gorev_thread_sayisi = 0;   /* gercek thread spawn edildi */
+KDL_SAYAC_T kdl_gorev_thread_sayisi = 0;   /* gercek thread spawn edildi */
 uint64_t kdl_gorev_sirali_sayisi = 0;   /* D-296: DAIMA 0 (fallback kaldirildi) */
 
 /* === Ortak spawn ===
@@ -1664,13 +1669,13 @@ static int kdl_gorev_spawn(KdlGorev *g) {
 #ifdef KDL_THREAD_WIN
     g->handle = CreateThread(NULL, 0, kdl_gorev_thread_main, g, 0, NULL);
     if (!g->handle) return 0;
-    kdl_gorev_thread_sayisi++;
+    kdl_gorev_thread_sayisi++;   /* _Atomic (D-1326): `++` bolunmez */
     return 1;
 #elif defined(KDL_THREAD_POSIX)
     g->thr_valid = (pthread_create(&g->thr, NULL,
                                     kdl_gorev_thread_posix, g) == 0);
     if (!g->thr_valid) return 0;
-    kdl_gorev_thread_sayisi++;
+    kdl_gorev_thread_sayisi++;   /* _Atomic (D-1326): `++` bolunmez */
     return 1;
 #else
     /* Bu derlemede thread YOK (ne Win32 ne POSIX). `görev` bu platformda
@@ -1716,7 +1721,7 @@ KdlGorev *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
      * (MemorySanitizer ile olculdu: kdl_runtime.c:1301). Tek satir eklemek
      * yalniz bu ornegi kapatirdi; calloc SINIFI kapatir. */
     KdlGorev *g = (KdlGorev *)calloc(1, sizeof(KdlGorev));
-    if (!g) return NULL;
+    if (!g) { if (rho_serbest & 2) free(env); return NULL; }
     g->f = NULL;
     g->fn_bare = fn_bare;
     g->fn_kapanis = fn_kapanis;
@@ -1725,10 +1730,15 @@ KdlGorev *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
     g->result = 0;
     g->done = 0;
     g->rho = kdl_bolge_olustur();       /* R-GÖREV: ρ_sahip(t_yeni) */
-    if (!g->rho) { free(g); return NULL; }
+    if (!g->rho) { if (rho_serbest & 2) free(env); free(g); return NULL; }
     /* D-30x: spawn basarisizsa ρ_sahip'i de serbest birak (henuz gorev yok,
      * confinement sorunu yok — govde hic calismadi) ve NULL don. */
-    if (!kdl_gorev_spawn(g)) { kdl_bolge_serbest(g->rho); free(g); return NULL; }
+    if (!kdl_gorev_spawn(g)) {
+        kdl_bolge_serbest(g->rho);
+        if (rho_serbest & 2) free(env);
+        free(g);
+        return NULL;
+    }
     return g;
 }
 
@@ -1768,7 +1778,8 @@ int64_t kdl_gorev_birlestir(KdlGorev *g) {
     int64_t r = g->result;   /* D-294: T'ye daraltma codegen'de (trunc/inttoptr) */
     /* D-309: yalniz codegen POZITIF confinement kaniti verdiyse serbest birak.
      * Kanit yoksa (rho_serbest==0) eskisi gibi sizdir — guvenli taraf. */
-    if (g->rho_serbest && g->rho) kdl_bolge_serbest(g->rho);
+    if ((g->rho_serbest & 1) && g->rho) kdl_bolge_serbest(g->rho);
+    if (g->rho_serbest & 2) free(g->env);   /* [D-1333] */
     free(g);
     return r;
 }
@@ -2160,7 +2171,7 @@ int32_t kdl_dosya_yaz(uint64_t h, const char *s) {
     KdlYuva *y;
     FILE *f;
     int32_t r;
-    if (!h) return 0;
+    if (!h) return s && s[0] == '\0' ? -1 : 0;   /* [D-1326] bosaltma bildirimi basarisizdir */
     y = kdl_yuva_gir(h, KDL_TUT_DOSYA);
     f = (FILE *)y->nesne;
     if (!s) r = 0;
@@ -2574,6 +2585,18 @@ const char *kdl_dosya_dizin_listele(const char *yol) {
     return sonuc;
 }
 
+/* [D-1321] `--tahliye`: sonuc cagiranin bolgesine (oncesi: malloc, hic birakilmiyordu; `dosya::var_mi` de sizdiriyordu). */
+const char *kdl_dosya_dizin_listele_r(KdlBolge *rho, const char *yol) {
+    KdlBolge *b = rho ? rho : kdl_global_bolge_al();
+    char *t = (char *)kdl_dosya_dizin_listele(yol);
+    if (!t) return NULL;
+    size_t u = strlen(t) + 1;
+    char *k = (char *)kdl_bolge_ayir(b, u);
+    memcpy(k, t, u);
+    free(t);
+    return k;
+}
+
 /* V2-F4.1: kdl_bolge_metin_birlestir(KdlArena*) SİLİNDİ — ölü KdlArena
  * kümesinin parçasıydı (sıfır çağıran; codegen kullanmıyor). */
 
@@ -2756,7 +2779,7 @@ int32_t kdl_otp_anahtar_uret(const char *yol, int32_t boyut) {
  * Tasarim disiplin:
  *   - id unforgeable (xorshift PRNG; v2 CSPRNG)
  *   - iptal flag tek-yon (0->1), geri donmez
- *   - izin subset-check delege'de (yeni & ~y.izin == 0)
+ *   - delege izni ust izinlerle keser (yeni & y.izin); iki izin de sabitse derleyici reddeder (CP004)
  *   - kaynak_tipi sabit (V1: kt yalniz olusturmada)
  *
  * Hata kodlari (kdl_yetki_kontrol return):
@@ -2796,38 +2819,20 @@ static uint64_t kdl_yetki_id_uret(void) {
     return id;
 }
 
-/* Yetki olustur — kt=kaynak tipi (1-5), izin=bit field */
-KdlYetki kdl_yetki_olustur(uint16_t kt, uint16_t izin) {
-    KdlYetki y;
-    y.id = kdl_yetki_id_uret();
-    y.kaynak_tipi = kt;
-    y.izin = izin;
-    y.iptal = 0;
-    y.rezerv[0] = y.rezerv[1] = y.rezerv[2] = 0;
-    return y;
+/* Yetki olustur — kt=kaynak tipi, izin=bit field. IR `void(ptr, i16, i16)` cagirir (D-268, kdl_yetki_bare.c ile ayni):
+ * degerle donus ARM64/SysV'de yazmactan, Win64'te gizli isaretciyle gelir, cagiranin yuvasi bos kaliyordu. */
+void kdl_yetki_olustur(KdlYetki *out, uint16_t kt, uint16_t izin) {
+    memset(out, 0, sizeof *out);
+    out->id = kdl_yetki_id_uret();
+    out->kaynak_tipi = kt;
+    out->izin = izin;
 }
 
-/* Alt-yetki uret — y *kalir*; y2 yeni id, ayni tip, yeni_izin & y.izin
- * (subset). yeni_izin & ~y.izin != 0 ise tum 0 doner (CP003 placeholder;
- * compile-time delege'de iznin literal olmasi tercih edilir). */
-KdlYetki kdl_yetki_delege(KdlYetki y, uint16_t yeni_izin) {
-    KdlYetki y2;
-    /* Subset check: yeni & ~y.izin must be 0 */
-    if ((uint16_t)(yeni_izin & ~y.izin) != 0) {
-        /* CP003 — invalid yetki dondur (id=0) */
-        y2.id = 0;
-        y2.kaynak_tipi = y.kaynak_tipi;
-        y2.izin = 0;
-        y2.iptal = 1;  /* zaten gecersiz */
-        y2.rezerv[0] = y2.rezerv[1] = y2.rezerv[2] = 0;
-        return y2;
-    }
-    y2.id = kdl_yetki_id_uret();
-    y2.kaynak_tipi = y.kaynak_tipi;
-    y2.izin = yeni_izin & y.izin;
-    y2.iptal = 0;
-    y2.rezerv[0] = y2.rezerv[1] = y2.rezerv[2] = 0;
-    return y2;
+/* Alt yetki: y kalir; yeni id, ayni kaynak, izin = istenen & ust. */
+void kdl_yetki_delege(KdlYetki *out, const KdlYetki *y, uint16_t yeni_izin) {
+    KdlYetki u = *y;   /* out ile y ayni yuva olabilir */
+    kdl_yetki_olustur(out, u.kaynak_tipi, (uint16_t)(yeni_izin & u.izin));
+    out->iptal = u.iptal;
 }
 
 /* geri_al — mutate: iptal=1. Pointer alir cunku KEMGU 'geri_al(y)' linear

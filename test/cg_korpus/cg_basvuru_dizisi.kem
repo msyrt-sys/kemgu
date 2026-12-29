@@ -1,0 +1,22 @@
+// [D-1307] `tc200_03`ün geçerli ikizi: `&[..]` literali beklenen öğe tipiyle kurulur (argüman, metot, alan, bağlama, atama, kapanış).
+yapı S { r: &Dizi<tam64>; }
+yapı U { n: tam32; }
+uygula U { işlev m(&kendin, x: &Dizi<tam64>) -> tam64 { ver x[1]; } }
+işlev al(x: &Dizi<tam64>) -> tam64 { ver x[1]; }
+işlev al8(x: &Dizi<dtam8>) -> tam32 { ver x[1] olarak tam32; }
+işlev kes(x: &Dizi<kesirli32>) -> kesirli32 { ver x[1]; }
+işlev ic(x: &Dizi<Dizi<tam16>>) -> tam32 { ver x[1][0] olarak tam32; }
+işlev g<T>(x: &Dizi<T>, y: T) -> T { ver x[1]; }
+işlev main() -> tam32 {
+    değişken m: tam64 = 1;
+    değişken u = U { n: 1 };
+    değişken s = S { r: &[1, 2] };
+    değişken p: &Dizi<tam64> = &[1, 3];
+    değişken t: tam64 = al(p) + s.r[1] + u.m(&[1, 4]) + al(&[m, 2 + 3]);
+    p = &[8589934599, 6];
+    eğer p[0] != 8589934599 { ver 1; }
+    değişken f = |x: &Dizi<tam64>| x[1];
+    t = t + al(p) + f(&[0, 7]) + g(&[0, 8], m);
+    eğer kes(&[1.5, 2.5]) != 2.5 { ver 2; }
+    ver (t olarak tam32) + al8(&[0, 3]) + ic(&[[1], [4]]);
+}

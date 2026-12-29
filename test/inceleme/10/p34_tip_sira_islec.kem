@@ -1,0 +1,12 @@
+// Satır 803-808, gramer.md: == ve != tanımlı; <, >, <=, >= sıralama işleçleri metin/mantıksal/çeşit/&T için ne yapar?
+// Beklenen: sayısal (ve belki karakter) dışındaki < reddedilmeli (T003/T004)
+çeşit Renk { K, M }
+işlev main() -> tam32 {
+    değişken a = 1;
+    değişken b = 2;
+    eğer "a" < "b" { yazdir_tam(1); }
+    eğer doğru < yanlış { yazdir_tam(2); }
+    eğer Renk::K < Renk::M { yazdir_tam(3); }
+    eğer &a < &b { yazdir_tam(4); }
+    ver 0;
+}

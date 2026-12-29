@@ -1,0 +1,24 @@
+// Satır 684-696: T049 (eksik, fazla, farklı alıcı), T024 (uygula K<tam64> + K<metin> aynı ad), T009 (K<tam64> metodunu K<tam32>'de çağırma), T031 (bilinmeyen özellik)
+// Beklenen: T049 x3, T024, T009, T031
+özellik P { işlev m(&kendin) -> tam32; }
+yapı S1 { n: tam32; }
+uygula P için S1 {}
+yapı S2 { n: tam32; }
+uygula P için S2 {
+    işlev m(&kendin) -> tam32 { ver kendin.n; }
+    işlev fazla(&kendin) -> tam32 { ver 1; }
+}
+yapı S3 { n: tam32; }
+uygula P için S3 { işlev m(kendin) -> tam32 { ver kendin.n; } }
+yapı K<T> { v: T; }
+uygula K<tam64> {
+    işlev ortak(&kendin) -> tam32 { ver 1; }
+    işlev yalniz64(&kendin) -> tam32 { ver 2; }
+}
+uygula K<metin> { işlev ortak(&kendin) -> tam32 { ver 3; } }
+işlev bil<T: Olmayan>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    değişken k: K<tam32> = K { v: 1 };
+    yazdir_tam(k.yalniz64());
+    ver 0;
+}

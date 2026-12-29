@@ -36,7 +36,7 @@ def bolumler(veri):
     for i in range(n):
         tur, izin, ofset, va, _, dosya, bellek_boy, _ = struct.unpack_from('<II6Q', veri, ph+i*boy)
         if tur == 1:
-            assert izin in (4, 5, 6) and TABAN <= va <= va + bellek_boy <= TABAN + 0xf0000
+            assert izin in (4, 5, 6) and TABAN <= va <= va + bellek_boy <= TABAN + 0x110000   # havuz burada başlar
             assert dosya <= bellek_boy and ofset + dosya <= len(veri)
             yield izin, ofset, va, dosya
 

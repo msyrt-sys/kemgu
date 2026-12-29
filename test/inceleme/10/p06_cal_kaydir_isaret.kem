@@ -1,0 +1,13 @@
+// Satır 1495-1497, 262: kaydırma genişliği ve işareti
+// Beklenen: x: tam8 = 1; s: tam32 = 7 => x << s = -128 (tam8); y: tam32 = -8; u: dtam32 = 1 => y >> u = -4 (işaretli) veya tip hatası
+işlev main() -> tam32 {
+    değişken x: tam8 = 1;
+    değişken s: tam32 = 7;
+    değişken r = x << s;
+    yazdir_tam(r olarak tam32);
+    değişken y: tam32 = -8;
+    değişken u: dtam32 = 1;
+    değişken z = y >> u;
+    yazdir_tam(z);
+    ver 0;
+}

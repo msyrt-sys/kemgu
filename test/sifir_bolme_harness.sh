@@ -100,7 +100,8 @@ bin="$CODEGEN"
 for f in test/bolme/sifir_*.kem; do kos "$bin" "$et" "$f" "$ABORT_RC"; done
 kos "$bin" "$et" test/bolme/normal.kem 42
 for f in test/kaydirma/sol_sabit.kem test/kaydirma/sag_degisken.kem \
-         test/kaydirma/isaretsiz.kem test/kaydirma/negatif.kem; do
+         test/kaydirma/isaretsiz.kem test/kaydirma/negatif.kem \
+         test/kaydirma/genis_miktar.kem test/kaydirma/genis_eksi.kem; do
     kos "$bin" "$et" "$f" "$ABORT_RC" "PANIK: kaydirma miktari gecersiz"
 done
 kos "$bin" "$et" test/kaydirma/normal.kem 42

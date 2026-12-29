@@ -68,13 +68,17 @@ define void @bas(ptr %rho, ptr %a0) {
         a = ll.index('define i32 @"seç"')
         b = ll.index("\n}", a)
         govde = ll[a:b]
-        for i, kip in enumerate(("SJF", "PRI", "EDF"), 42):
-            if not re.search(rf'@\.str\.{i} = .*"{kip}\\00"', ll):
+        # Dizge sırası derleyiciyle değişir, bu yüzden adı içeriğinden bul.
+        no = {}
+        for kip in ("SJF", "PRI", "EDF"):
+            m = re.search(rf'^@\.str\.(\d+) = .*"{kip}\\00"', ll, re.M)
+            if not m:
                 raise ValueError(kip)
+            no[kip] = m[1]
         govde = degistir(govde, "entry:", """entry:
-  %sjf = call i1 @kdl.esit(ptr %a2, ptr @.str.42)
-  %pri = call i1 @kdl.esit(ptr %a2, ptr @.str.43)
-  %edf = call i1 @kdl.esit(ptr %a2, ptr @.str.44)
+  %sjf = call i1 @kdl.esit(ptr %a2, ptr @.str.{SJF})
+  %pri = call i1 @kdl.esit(ptr %a2, ptr @.str.{PRI})
+  %edf = call i1 @kdl.esit(ptr %a2, ptr @.str.{EDF})
   %su = getelementptr %Isler, ptr %a0, i32 0, i32 1
   %on = getelementptr %Isler, ptr %a0, i32 0, i32 2
   %si = getelementptr %Isler, ptr %a0, i32 0, i32 3
@@ -82,7 +86,7 @@ define void @bas(ptr %rho, ptr %a0) {
   %x = select i1 %edf, ptr %si, ptr %sr
   %y = select i1 %pri, ptr %on, ptr %x
   %z = select i1 %sjf, ptr %su, ptr %y
-  %puanlar = load ptr, ptr %z""")
+  %puanlar = load ptr, ptr %z""".replace("{SJF}", no["SJF"]).replace("{PRI}", no["PRI"]).replace("{EDF}", no["EDF"]))
         ll = ll[:a] + degistir(govde, "call i32 @puan(ptr %rho, ptr %34, ptr %35, ptr %36, i32 %37)",
                                 "call i32 @kdl.al.i32(ptr %puanlar, i32 %37)") + ll[b:]
     else:

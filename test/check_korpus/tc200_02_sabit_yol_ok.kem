@@ -1,0 +1,11 @@
+// Adaş sabitler başka modüldedir: döngü yok.
+modül m { genel sabit A: tam32 = 7; genel sabit B: tam32 = m::A + A; }
+modül n { genel sabit A: tam32 = m::A + 1; genel sabit C: tam32 = A; }
+modül k { sabit G: tam32 = 1; genel sabit A: tam32 = G; }
+modül l { genel sabit G: tam32 = k::A; genel sabit H: tam32 = x::y::V; }
+modül x { modül y { sabit W: tam32 = 2; genel sabit V: tam32 = W; } sabit W: tam32 = y::V; }
+modül p { genel sabit T: tam32 = r::C; }
+modül r { sabit T: tam32 = 1; genel sabit C: tam32 = T; }
+sabit A: tam32 = n::A;
+sabit B: tam32 = m::B + A;
+işlev main() -> tam32 { ver A + B + n::C; }

@@ -17,6 +17,8 @@ genel işlev ortalama<T>(a: T, b: T) -> T {
     değişken iki: T = bir();
     iki = iki + iki;
     değişken s: T = a + b;
+    // Kesirli toplam sonsuza taşarsa (`s - s` sıfır değildir) yarılar toplanır.
+    eğer s - s != sifir_t { ver a / iki + b / iki; }
     değişken ustten: mantıksal = (a >= sifir_t) ve (b >= sifir_t) ve (s < a);
     değişken alttan: mantıksal = (a < sifir_t) ve (b < sifir_t) ve (s > a);
     eğer ustten veya alttan { ver a / iki + b / iki + (a % iki + b % iki) / iki; }
@@ -161,10 +163,11 @@ genel işlev varyans(xs: Dizi<tam32>) -> tam32 {
     ver tam32_sigdir(varyans64(xs, n), "PANIK: sonuc donus tipine sigmiyor (varyans)");
 }
 
-// Tamsayı karekök (Newton-Raphson). n < 2 için n döner. Modül kendi kendine
+// Tamsayı karekök (Newton-Raphson). Eksi n için 0 döner. Modül kendi kendine
 // yeterli olsun diye yerel (import sistemi yok; matematik.kem'in kok_tam'ı
 // ayrı modülde).
 genel işlev karekok(n: tam32) -> tam32 {
+    eğer n < 0 { ver 0; }
     eğer n < 2 { ver n; }
     değişken x: tam32 = n;
     değişken y: tam32 = x / 2 + x % 2;

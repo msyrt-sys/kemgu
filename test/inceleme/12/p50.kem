@@ -1,0 +1,8 @@
+kullan m50;
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken f = m50::yap_cb();
+    f(d);
+    d[0] = 99;
+    ver d[0];
+}

@@ -1,0 +1,31 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -25,4 +25,5 @@
+ yapı Ith { yaz: Dizi<metin>; ad: Dizi<metin>; dos: Dizi<metin>; diz: Dizi<metin>; yx: Dzn; ax: Dzn; }
+ yapı Ayr {
++    pg_parca: Dizi<metin>;
+     rt_dizin: Dzn;
+     rt_sira_dizin: Dzn;
+@@ -4157,5 +4158,5 @@
+     değişken esk_ps: metin = p.ps_mod;   // [C70-002] içteki `kullan`lar bu modüle ait
+     // [D-1287] Yolun ilk parçasını yalnız dosyanın doğrudan iç modülleri gölgeler, içtekinin içindeki değil.
+-    eğer metin_uzunluk(esk_ps) == 0 { p.pg_ic = metin_birlestir(p.pg_ic, metin_birlestir(ad, "|")); }
++    eğer metin_uzunluk(esk_ps) == 0 { dizi_ekle(p.pg_parca, metin_birlestir(ad, "|")); }
+     p.ps_mod = mangle(esk_ps, ad);
+     değişken esk_kim: metin = p.kim;
+@@ -4224,4 +4225,9 @@
+         değilse { dizi_ekle(kids, parse_ust_oge(p)); }
+     }
++    // Her modül adında bütün önceki adları yeniden kopyalama.
++    eğer dizi_boyut(p.pg_parca) > 0 {
++        p.pg_ic = metin_birlestir(p.pg_ic, metin_agac_birlestir(p.pg_parca));
++        p.pg_parca = [];
++    }
+     ver dugum_n(p, "PROGRAM", "", s, u, kids);
+ }
+@@ -37679,4 +37685,5 @@
+     değişken bost: Dizi<tam32> = [];   // `Dzn`lerin ortak boş dizisi: ilk sorgu kendi dizilerini kurar, buna yazılmaz
+     ver Ayr {
++        pg_parca: [],
+         rt_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
+         rt_sira_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },

@@ -1,0 +1,45 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -485,7 +485,7 @@
+     um_ad: Dizi<metin>; um_tam: Dizi<metin>; um_an: Dizi<metin>;     // içe aktarılan `uygula` metotları: `Tip.metot` · hedefin tam tipi · metot anahtarı
+     um_cift: tam32;          // [D-1067] başka bir modülün metoduyla çakışan içe aktarım sayısı
+     cap_rt: Dizi<metin>; rt_dis_yok: tam32;                          // içe aktarılan gerçekzamanlı işlevler · 1: içe aktarma döngüsel, çağrılamazlar
+-    glob_d: tam32;                                                   // yeniden yayımlanan `::*` zincirinin derinliği
++    glob_iz: Dizi<metin>;   // Yalnız etkin yıldız yolunun normalleştirilmiş dosyaları
+     mod_ad: Dizi<metin>;     // D-362: bilinen modül adları (yüklenen + `modül m` + alias) — T016
+     kref: Dizi<tam32>;   // [D-883] G6b: `&kendin` / `&değişken kendin` PARAMETRE düğümleri (döküm değişmez)
+     kref_dg: Dizi<tam32>;   // [D-883] `&değişken kendin` PARAMETRE düğümleri (kref'in altkümesi)
+@@ -4716,11 +4716,11 @@
+             eğer metin_esit(dizi_al(mp.si_ad, k), "*") {
+                 değişken hic: metin = "";   // birleşik ağaçta sarmallar sırayla açılır: burada yıldız kalmışsa zincir döngüseldir
+                 değişken hdos: metin = "";
+-                eğer (dizi_boyut(mp.sr_ad) == 0) ve (mp.glob_d < 16) {
++                eğer dizi_boyut(mp.sr_ad) == 0 {
+                     değişken hk: tam32 = dz_ilk(&değişken mp.ith.ax, mp.ith.ad, yol);
+                     eğer hk >= 0 { hdos = dizi_al(mp.ith.dos, hk); }
+                     eğer metin_esit(hdos, "") { hdos = modul_dosya(mdiz, modul_path(yol)); }
+-                    eğer metin_esit(hdos, "") == yanlış { hic = kaynak_oku(hdos); }
++                    eğer (metin_esit(hdos, "") == yanlış) ve (ay_metin_listede(mp.glob_iz, yol_norm(hdos)) == yanlış) { hic = kaynak_oku(hdos); }
+                 }
+                 eğer metin_esit(hic, "") == yanlış {
+                     değişken hp: Ayr = ayr_olustur(hic);
+@@ -4730,7 +4730,9 @@
+                     eğer metin_uzunluk(mp.ck_metin) > 0 { hp.yol_onek = yol_ustu(yol); birim_yollari(&değişken hp); }
+                     değişken hk: tam32 = parse_program(&değişken hp);
+                     eğer dizi_boyut(hp.ck_ad) > 0 { tip_adlari_bagla(&değişken hp); }
+-                    hp.glob_d = mp.glob_d + 1;
++                    // Elmasın kardeş dalı aynı adı yeniden görebilir.
++                    ad_listesi_tasi(hp.glob_iz, mp.glob_iz);
++                    dizi_ekle(hp.glob_iz, yol_norm(hdos));
+                     değişken ga: Dizi<metin> = glob_adlar(&değişken hp, hk, hp.giris_dizin);
+                     değişken g: tam32 = 0;
+                     iken g < dizi_boyut(ga) { dizi_ekle(r, dizi_al(ga, g)); g = g + 1; }
+@@ -37828,7 +37830,7 @@
+         ck_metin: "", ck_is: "", ck_ad: [], ck_yer: [], ck_gen: [], ck_esy: [], ck_esk: [], ck_ym: [], ck_ya: [], ck_yh: [],
+         tn_ad: [], tn_yer: [], tn_gen: [], tn_acik: 0, kim: "", kim_dosya: "", kr_bas: [], kr_son: [], kr_kim: [], kr_dos: [], sr_ad: [], sr_i: 0,
+         mo_yol: [], mo_ic: [], ku_kim: [], ku_tak: [], ku_ad: [], ku_yol: [], ku_nok: [], kuk_k: [], kuk_kap: 0, kuk_boy: 0, kuk_snr: [], kuk_son: [], si_kim: [], mg_kim: [], mg_gz: [],
+-        ku_sec: [], ku_sat: [], ku_sut: [], cc_dis: [], um_ad: [], um_tam: [], um_an: [], um_cift: 0, ly_dis: [], cap_rt: [], rt_dis_yok: 0, glob_d: 0,
++        ku_sec: [], ku_sat: [], ku_sut: [], cc_dis: [], um_ad: [], um_tam: [], um_an: [], um_cift: 0, ly_dis: [], cap_rt: [], rt_dis_yok: 0, glob_iz: [],
+         cv_cesit: [], cv_ad: [], cv_pc: [], cv_pb: [], cv_pt: [], cv_ptn: [], cv_pyapi: [], cc_ad: [], cc_node: [], cfz: [],
+         lbl: 0, bb_term: 0,
+         ea_devam: [], ea_derinlik: 0, ds_ad: [], ds_dz: [], ds_n: 0, ds_yig: [], ds_yn: 0, ds_alici: 0 - 1, ds_onb_ad: [], ds_onb_r: [], fn_mo: [], fn_ad: [], fh_k: [], fh_kap: 0, fh_boy: 0, gh_k: [], gh_kap: 0, gh_boy: 0, yh_k: [], yh_kap: 0, yh_boy: 0, kuh_k: [], kuh_kap: 0, kuh_boy: 0, fgh_k: [], fgh_kap: 0, fgh_boy: 0, sih_k: [], sih_kap: 0, sih_boy: 0, sih_snr: [], sih_son: [], oh_k: [], oh_kap: 0, oh_boy: 0, oh_snr: [], oh_son: [], gch_k: [], gch_kap: 0, gch_boy: 0, gch_ad: [], gch_snr: [], gch_son: [], dob_k: [], dob_kap: 0, dob_boy: 0, ut_kok: 0 - 1, ut_ad: [], ut_k: [], ut_kap: 0, pih_k: [], pih_kap: 0, pih_boy: 0, sh_k: [], sh_kap: 0, sh_boy: 0, fn_yerlesik_n: 0, fn_ret: [], fn_risz: [], fn_relem: [], fn_reisz: [], fn_remet: [], fn_node: [], son_tip: "i32", cur_ret: "i32", cur_ret_elem: "", rho_ref: "%rho",

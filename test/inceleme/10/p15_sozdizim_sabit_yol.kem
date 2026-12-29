@@ -1,0 +1,9 @@
+// Satır 196: "Değer her okumada aynı olmalıdır: işlev çağrısı içeremez ve kendisine dayanamaz (E012)."
+// Beklenen: m::A kendine dayandığı için E012 ile reddedilmeli
+modül m {
+    genel sabit A: tam32 = m::A;
+}
+işlev main() -> tam32 {
+    yazdir_tam(m::A);
+    ver 0;
+}

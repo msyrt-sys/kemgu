@@ -1,0 +1,19 @@
+// Satır 1031-1046: &Dizi yazma T022, &değişken d[i] T022, &d[0] blok dışı G006, &f().alan dönüş G006, kapanış parametresi dış kaba G006
+// Beklenen: T022 x4, G006 x3
+yapı P { x: tam32; }
+işlev yap() -> P { ver P { x: 7 }; }
+işlev kacir() -> &tam32 { ver &yap().x; }
+işlev dene(rd: &Dizi<tam32>) {
+    dizi_ekle(rd, 1);
+    dizi_yaz(rd, 0, 1);
+    dizi_kapasite_ayarla(rd, 8);
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken m = &değişken d[0];
+    değişken a = 0;
+    değişken r = &a;
+    { r = &d[0]; }
+    değişken kap: Dizi<&tam32> = [];
+    değişken f = |q: &tam32| { dizi_ekle(kap, q); };
+    f(&a);
+}
+işlev main() -> tam32 { ver 0; }

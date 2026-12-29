@@ -1,0 +1,138 @@
+imza	tür	örnekler
+alan(kanal<T>) -> alan<T>	bağlamsal	esleme
+arg_al(tam32) -> metin	normal	girdi-cikti soket
+arg_sayi() -> tam32	normal	girdi-cikti
+bariyer_bekle(BariyerTutamacı) -> boş	normal	esleme
+bariyer_olustur(tam32) -> BariyerTutamacı	normal	esleme
+bariyer_yok(BariyerTutamacı) -> boş	normal	esleme
+bellek_al(tam64) -> metin	normal	ham-bellek kopya-sonucu
+bellek_kopyala(metin, metin, tam64) -> metin	normal	ham-bellek kopya-sonucu
+bellek_serbest(metin) -> boş	normal	ham-bellek kopya-sonucu
+bir() -> T	ayrılmış	kurucular
+bölge_al(yetki<Bellek>, tam64) -> *T	ayrılmış	kurucular
+bölge_bu() -> *tam8	normal	ham-bellek
+delege(yetki<R>, tam16) -> yetki<R>	anahtar	kurucular
+değer(T) -> seçimlik<T>	anahtar	kurucular
+dizi_al(Dizi<T>, tam32) -> T	ayrılmış	dizi
+dizi_boyut(Dizi<T>) -> tam32	ayrılmış	dizi
+dizi_ekle(Dizi<T>, T) -> boş	ayrılmış	dizi
+dizi_kapasite(Dizi<T>) -> tam32	ayrılmış	dizi
+dizi_kapasite_ayarla(Dizi<T>, tam32) -> boş	ayrılmış	dizi
+dizi_olustur(tam32) -> Dizi<T>	ayrılmış	dizi
+dizi_yaz(Dizi<T>, tam32, T) -> boş	ayrılmış	dizi
+dondur(&değişken T) -> &T	ayrılmış	kurucular
+dosya_ac(metin, metin) -> DosyaTutamacı	normal	dosya donusum
+dosya_bayt_oku(DosyaTutamacı) -> tam32	normal	dosya
+dosya_bayt_yaz(DosyaTutamacı, tam32) -> tam32	normal	dosya
+dosya_boyut(metin) -> tam64	normal	dosya
+dosya_dizin_listele(metin) -> metin	normal	dosya
+dosya_dizin_olustur(metin) -> tam32	normal	dosya
+dosya_dizin_sil(metin) -> tam32	normal	dosya
+dosya_dizin_var_mi(metin) -> mantıksal	normal	dosya
+dosya_gecerli(DosyaTutamacı) -> mantıksal	normal	dosya
+dosya_gecersiz() -> DosyaTutamacı	normal	dosya
+dosya_kapat(DosyaTutamacı) -> boş	normal	dosya donusum
+dosya_oku(metin) -> metin	normal	dosya donusum
+dosya_parca_oku(DosyaTutamacı, Dizi<dtam8>, tam32, mantıksal) -> tam32	normal	dosya
+dosya_parca_yaz(DosyaTutamacı, Dizi<dtam8>, tam32, tam32) -> tam32	normal	dosya
+dosya_sil(metin) -> tam32	normal	dosya
+dosya_var_mi(metin) -> mantıksal	normal	dosya
+dosya_yaz(DosyaTutamacı, metin) -> tam32	normal	dosya donusum
+dosya_yeniden_adlandir(metin, metin) -> tam32	normal	dosya
+geri_al(yetki<R>) -> boş	anahtar	kurucular soket
+gönderen(kanal<T>) -> gönderen<T>	bağlamsal	esleme
+görev_başlat(işlev() -> T) -> sonuç<görev<T>, metin>	ayrılmış	esleme
+görev_birleştir(görev<T>) -> T	ayrılmış	esleme
+hata(H) -> sonuç<T,H>	anahtar	kurucular esleme
+hiç : seçimlik<T>	anahtar	kurucular
+ifşa(sabitsüre<T>) -> T	ayrılmış	kurucular
+kanal_al(kanal<T>) -> T	ayrılmış	esleme
+kanal_gönder(kanal<T>, T) -> boş	ayrılmış	esleme
+kanal_oluştur(tam32) -> kanal<T>	ayrılmış	esleme
+kesirli_metin(kesirli64) -> metin	normal	metinler
+kilit_al(KilitTutamacı) -> boş	normal	esleme
+kilit_birak(KilitTutamacı) -> boş	normal	esleme
+kilit_olustur() -> KilitTutamacı	normal	esleme
+kilit_yok(KilitTutamacı) -> boş	normal	esleme
+kod_gecerli(tam32) -> mantıksal	normal	ayristir
+kod_metin(tam32) -> metin	normal	metinler
+metin_baslar(metin, metin) -> mantıksal	normal	ayristir
+metin_bayt(metin, tam32) -> tam8	normal	ayristir
+metin_baytlardan(Dizi<tam8>, tam32, tam32) -> metin	normal	metinler
+metin_baytlari(metin) -> Dizi<tam8>	normal	metinler
+metin_birlestir(metin, metin) -> metin	normal	metinler
+metin_biter(metin, metin) -> mantıksal	normal	ayristir
+metin_buyuk(metin) -> metin	normal	metinler
+metin_buyuk_ascii(metin) -> metin	normal	metinler
+metin_buyuk_tr(metin) -> metin	normal	metinler
+metin_esit(metin, metin) -> mantıksal	normal	ayristir
+metin_gecerli(metin) -> mantıksal	normal	ayristir dosya soket
+metin_icerir(metin, metin) -> mantıksal	normal	ayristir
+metin_kes(metin, tam32, tam32) -> metin	normal	metinler
+metin_kesirli(metin) -> kesirli64	normal	ayristir
+metin_kesirli_gecerli(metin) -> mantıksal	normal	ayristir
+metin_kirp(metin) -> metin	normal	metinler
+metin_kucuk(metin) -> metin	normal	metinler
+metin_kucuk_ascii(metin) -> metin	normal	metinler
+metin_kucuk_tr(metin) -> metin	normal	metinler
+metin_tam(metin) -> tam64	normal	ayristir soket
+metin_tam_gecerli(metin) -> mantıksal	normal	ayristir
+metin_uzunluk(metin) -> tam32	normal	ayristir
+metin_yer_degistir(metin, metin, metin) -> metin	normal	metinler
+mmio_oku16(yetki<MMIO>, tam64) -> tam16	ayrılmış	mmio16
+mmio_oku32(yetki<MMIO>, tam64) -> tam32	ayrılmış	mmio32
+mmio_oku64(yetki<MMIO>, tam64) -> tam64	ayrılmış	mmio64
+mmio_yaz16(yetki<MMIO>, tam64, tam16) -> boş	ayrılmış	mmio16
+mmio_yaz32(yetki<MMIO>, tam64, tam32) -> boş	ayrılmış	mmio32
+mmio_yaz64(yetki<MMIO>, tam64, tam64) -> boş	ayrılmış	mmio64
+oku_karakter() -> karakter	normal	girdi-cikti
+ondalik_bicimle(metin) -> metin	normal	metinler
+os_rastgele() -> dtam64	normal	donusum
+otp_anahtar_uret(metin, tam32) -> tam32	normal	donusum
+otp_xor_uygula(metin, metin, metin) -> tam32	normal	donusum
+sabitsüre_olustur(T) -> sabitsüre<T>	ayrılmış	kurucular
+semafor_al(SemaforTutamacı) -> boş	normal	esleme
+semafor_birak(SemaforTutamacı) -> boş	normal	esleme
+semafor_olustur(tam32) -> SemaforTutamacı	normal	esleme
+semafor_yok(SemaforTutamacı) -> boş	normal	esleme
+soket_al(SoketTutamacı, tam32) -> metin	normal	soket
+soket_baglan(yetki<Soket>, metin, tam32) -> SoketTutamacı	ayrılmış	soket
+soket_gecerli(SoketTutamacı) -> mantıksal	normal	soket
+soket_gonder(SoketTutamacı, metin) -> tam32	normal	soket
+soket_kapat(SoketTutamacı) -> tam32	normal	soket
+soket_zaman_asimi(SoketTutamacı, tam32) -> tam32	normal	soket
+soket_zaman_asti() -> mantıksal	normal	soket
+sıfır() -> T	ayrılmış	kurucular
+tam_metin(tam64) -> metin	normal	metinler
+tamam(T) -> sonuç<T,H>	anahtar	kurucular esleme
+tekkez_olustur(T) -> tekkez<T>	ayrılmış	kurucular
+vektor_buyuk(V, V) -> M	ayrılmış	dizi
+vektor_doldur(T) -> V	ayrılmış	dizi
+vektor_eleman(V, tam32) -> T	ayrılmış	dizi
+vektor_eleman_yerlestir(V, tam32, T) -> V	ayrılmış	dizi
+vektor_esit(V, V) -> M	ayrılmış	dizi
+vektor_kucuk(V, V) -> M	ayrılmış	dizi
+vektor_max(V) -> T	ayrılmış	dizi
+vektor_min(V) -> T	ayrılmış	dizi
+vektor_sakla(&değişken Dizi<T>, tam32, V) -> boş	ayrılmış	dizi
+vektor_sec(M, V, V) -> V	ayrılmış	dizi
+vektor_topla(V) -> T	ayrılmış	dizi
+vektor_ve_azalt(M) -> mantıksal	ayrılmış	dizi
+vektor_veya_azalt(M) -> mantıksal	ayrılmış	dizi
+vektor_yukle(Dizi<T>, tam32) -> V	ayrılmış	dizi
+yaz_bayt(tam32) -> boş	normal	girdi-cikti
+yaz_karakter(karakter) -> boş	normal	girdi-cikti
+yaz_onaltilik(dtam64) -> boş	normal	girdi-cikti
+yaz_tam(tam32) -> boş	normal	girdi-cikti
+yaz_tam64(tam64) -> boş	normal	girdi-cikti
+yazdir(metin) -> tam32	normal	girdi-cikti
+yazdir_hata(metin) -> boş	normal	girdi-cikti
+yazdir_isaretsiz_tam(dtam32) -> boş	normal	girdi-cikti
+yazdir_isaretsiz_tam64(dtam64) -> boş	normal	girdi-cikti
+yazdir_karakter(karakter) -> boş	normal	girdi-cikti
+yazdir_metin(metin) -> boş	normal	girdi-cikti metinler ham-bellek dosya donusum kurucular kopya-sonucu soket
+yazdir_onaltilik(dtam64) -> boş	normal	girdi-cikti
+yazdir_satir() -> boş	normal	girdi-cikti
+yazdir_tam(tam32) -> boş	normal	girdi-cikti ayristir dosya dizi kurucular esleme soket
+yazdir_tam64(tam64) -> boş	normal	girdi-cikti ayristir dosya
+yetki_olustur(tam16, tam16) -> yetki<R>	ayrılmış	kurucular soket

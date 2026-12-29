@@ -1,0 +1,16 @@
+// Satır 439-442: "Bu üç ailede hiçbir kola uymayan bir değer varsa M001 verilir. Denetim iç desenleri de sayar: değer(5) yalnız 5'i karşılar, kalanlar için değer(n) ya da _ gerekir."
+// Beklenen: f1 (değer(doğru)+değer(yanlış)+hiç) tüm değerleri kapsadığı için geçerli; f2 (değer(hiç) eksik) M001
+işlev f1(x: seçimlik<mantıksal>) -> tam32 {
+    eşleş x {
+        değer(doğru) => { ver 1; }
+        değer(yanlış) => { ver 2; }
+        hiç => { ver 0; }
+    }
+}
+işlev f2(x: seçimlik<seçimlik<tam32>>) -> tam32 {
+    eşleş x {
+        değer(değer(n)) => { ver n; }
+        hiç => { ver 0; }
+    }
+}
+işlev main() -> tam32 { ver f1(hiç) + f2(hiç); }

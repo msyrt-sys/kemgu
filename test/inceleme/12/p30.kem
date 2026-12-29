@@ -1,0 +1,15 @@
+özellik Cv<T> {
+    işlev w(&kendin, v: T) -> tam32;
+}
+yapı P { n: tam32; }
+uygula Cv<&tam32> için P {
+    işlev w(&kendin, v: &tam32) -> tam32 { ver *v + kendin.n; }
+}
+işlev f<X: Cv>(x: &X, r: &değişken tam32) -> tam32 {
+    ver x.w(r);
+}
+işlev main() -> tam32 {
+    değişken p = P { n: 2 };
+    değişken n: tam32 = 40;
+    ver f(&p, &değişken n);
+}

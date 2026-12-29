@@ -1,0 +1,5 @@
+işlev f<T>(a: &T, b: T) -> tam32 { ver 1; }
+işlev main() -> tam32 {
+    değişken y32: tam32 = 5;
+    ver f(&[8589934599], [y32]);
+}

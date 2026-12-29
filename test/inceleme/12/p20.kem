@@ -1,0 +1,10 @@
+yapı G<T> { a: T; }
+uygula<T> Dizi<T> {
+    işlev ikinci(&kendin) -> T { ver kendin[1]; }
+}
+işlev main() -> tam32 {
+    değişken x: tam64 = 10000000000;
+    değişken r: G<tam64> = [G { a: 1 }, G { a: x }].ikinci();
+    eğer r.a == 10000000000 { ver 42; }
+    ver 1;
+}

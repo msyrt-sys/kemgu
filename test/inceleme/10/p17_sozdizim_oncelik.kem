@@ -1,0 +1,15 @@
+// Satır 141-145 ve gramer.md öncelik tablosu (satır 118-133):
+// sonek (olarak) > önek (-) > * > + > << > < > == > & > ^ > | > ve > veya
+// Beklenen: 1+2<<1=6; doğru veya yanlış ve yanlış=doğru; kısa devre 1/0 paniklemez; -(5 olarak dtam32) ne yapar?
+işlev main() -> tam32 {
+    yazdir_tam(1 + 2 << 1);
+    eğer doğru veya yanlış ve yanlış { yazdir_tam(1); } değilse { yazdir_tam(0); }
+    eğer yanlış ve (1 / 0 == 0) { yazdir_tam(99); } değilse { yazdir_tam(2); }
+    eğer doğru veya (1 / 0 == 0) { yazdir_tam(3); } değilse { yazdir_tam(99); }
+    // gramer.md: olarak (12) > önek - (11), yani -5 olarak dtam32 == -(5 olarak dtam32)
+    değişken u: dtam32 = -5 olarak dtam32;
+    yazdir_isaretsiz_tam(u);
+    // gramer.md: == (6) > & (5) -> (3 & 1) == 1 için parantez gerekir
+    yazdir_tam((3 & 1) | (2 ^ 6));
+    ver 0;
+}

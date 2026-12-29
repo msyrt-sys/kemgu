@@ -1,0 +1,17 @@
+// [D-1290] Generic literalin alanı bağlamın tipini alır
+yapı G<T> { v: T; w: Dizi<T>; }
+yapı C<A, B> { a: A; b: B; }
+işlev main() -> tam32 {
+    değişken x: dtam64 = G { v: 8589934592, w: [] }.v;
+    değişken a: tam8 = G { v: G { v: 5, w: [] }, w: [] }.v.v;
+    değişken b: kesirli32 = G { v: 1.5, w: [] }.v;
+    değişken d: metin = G { v: "ab", w: ["abc"] }.w[0];
+    değişken e: tam64 = G { v: 5, w: [7, 8] }.w[1];
+    değişken f: mantıksal = G { v: doğru, w: [] }.v;
+    değişken g: tam64 = (&G { v: 5, w: [] }).v;
+    değişken h = C { a: 3, b: "ab" }.b;
+    değişken k: Dizi<tam64> = G { v: 1, w: [8589934592] }.w;
+    eğer (x != 8589934592) veya (a != 5) veya (b != 1.5) veya (d != "abc") veya (e != 8) veya (f == yanlış) { ver 1; }
+    eğer (g != 5) veya (h != "ab") veya (k[0] != 8589934592) { ver 2; }
+    ver 42;
+}

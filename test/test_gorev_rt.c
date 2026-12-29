@@ -26,6 +26,8 @@
 
 #include <stdio.h>
 #include <stdint.h>
+#include <stdlib.h>
+#include "../runtime/kdl_bolge.h"   /* KDL_SAYAC_T (D-1326) */
 
 #if defined(_WIN32)
   #include <windows.h>
@@ -82,7 +84,7 @@ extern KdlGorevOpak *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
                                              KdlGorevKapanis fn_kapanis,
                                              void *env, int32_t rho_serbest);
 extern int64_t kdl_gorev_birlestir(KdlGorevOpak *g);
-extern uint64_t kdl_gorev_thread_sayisi;
+extern KDL_SAYAC_T kdl_gorev_thread_sayisi;
 extern uint64_t kdl_gorev_sirali_sayisi;
 extern int kdl_bolge_bakiye(void);   /* D-309 olcum kapisi: acik bolge sayisi */
 
@@ -123,6 +125,23 @@ static void test_kapanis_yolu(void) {
     KdlGorevOpak *g = kdl_gorev_basla_kapanis(NULL, isci_kapanis, &yakalanan, 0);
     int64_t r = kdl_gorev_birlestir(g);
     test_sonuc("kapanis (env!=NULL): env okundu, sonuc 42", r == 42);
+}
+
+/* [D-1333] Bit 1: ortam gorevindir; birlestirme onu birakir, bit 0'dan bagimsiz.
+ * Sizintiyi test/gorev_rho/r25 (LeakSanitizer) olcer. */
+static void test_ortam_birakilir(void) {
+    int taban = kdl_bolge_bakiye();
+    int tamam = 1;
+    for (int32_t b = 2; b <= 3; b++) {
+        int32_t *o = (int32_t *)malloc(sizeof(int32_t));
+        if (!o) { tamam = 0; break; }
+        *o = 40;
+        KdlGorevOpak *g = kdl_gorev_basla_kapanis(NULL, isci_kapanis, o, b);
+        if (kdl_gorev_birlestir(g) != 42) tamam = 0;
+    }
+    test_sonuc("D-1333: sahipli ortam (bayrak 2 ve 3) okundu, sonuc 42", tamam);
+    test_sonuc("D-1333: bayrak 2 rho'yu birakmaz (+1), 3 birakir (+0)",
+               kdl_bolge_bakiye() - taban == 1);
 }
 
 /* === 3: GERCEK thread mi, sirali fallback mi? ===
@@ -280,6 +299,7 @@ int main(void) {
     printf("=== KEMGU gorev runtime (Katman 2 / DRF V1) testleri ===\n");
     test_bare_yol();
     test_kapanis_yolu();
+    test_ortam_birakilir();
     test_gercek_thread();
     test_bolge_ayrikligi();
     test_cok_gorev();

@@ -1,0 +1,25 @@
+// Satır 369, 400-405, 690: normal yerleşik değer, T: A + B, *kendin kopyası, özellik varsayılan metodu
+// Beklenen: 7, 10, 20, 30
+özellik A {
+    işlev a(&kendin) -> tam32;
+    işlev vars(&kendin) -> tam32 { ver kendin.a() + 10; }
+}
+özellik B { işlev b(&kendin) -> tam32; }
+yapı S { n: tam32; }
+uygula A için S {
+    işlev a(&kendin) -> tam32 {
+        değişken k: S = *kendin;
+        ver k.n;
+    }
+}
+uygula B için S { işlev b(&kendin) -> tam32 { ver kendin.n * 3; } }
+işlev ikisi<T: A + B>(x: &T) -> tam32 { ver x.a() + x.vars() + x.b(); }
+işlev main() -> tam32 {
+    değişken f = metin_uzunluk;
+    yazdir_tam(f("merhaba"));
+    değişken s = S { n: 10 };
+    yazdir_tam(s.a());
+    yazdir_tam(s.vars());
+    yazdir_tam(ikisi(&s));
+    ver 0;
+}

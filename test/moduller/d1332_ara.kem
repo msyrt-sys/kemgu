@@ -1,0 +1,3 @@
+// [D-1332] Değeri kendisi çağırmayan, geçiren modül.
+kullan d1332_alt::{iki};
+genel işlev gec(d: Dizi<tam32>, f: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32) -> tam32 { ver iki(d, f); }

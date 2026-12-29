@@ -1,0 +1,17 @@
+yapı Isleyici {
+    veri: Dizi<tam32>;
+    cb: işlev(Dizi<tam32>) -> tam32;
+}
+uygula Isleyici {
+    işlev cb_ayarla(&değişken kendin, f: işlev(Dizi<tam32>) -> tam32) {
+        kendin.cb = f;
+    }
+}
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken s: Isleyici = Isleyici { veri: d, cb: |x: Dizi<tam32>| x[0] };
+    s.cb_ayarla(|x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; });
+    s.veri[0] = 42;
+    ver s.veri[0];
+}

@@ -1,0 +1,27 @@
+// [D-1293] Gövdesi iki tip parametresini (ya da parametreyle somut tipi) aynı işleçte kullanan işlev, ayrı tiplerle çağrılınca T001 (sessiz kırpma): T001 16, 17, 18, 19, 20, 21, 22, 23, 24, 25
+işlev h1<T, U>(a: T, b: U) -> T { ver a + b; }
+işlev h2<T>(a: T, y: tam64) -> T { ver a + y; }
+işlev h3<T>(a: T) -> T { ver h1(a, 8589934592 olarak tam64); }
+işlev h4<A, B>(a: B, b: A) -> B { ver h1(a, b); }
+işlev h5<T, U>(a: T, b: U) -> mantıksal { ver a < b; }
+işlev h6<T, U>(a: T, b: U) -> T { değişken c = a + a; değişken d = b; ver c * 2 + d; }
+işlev h7<T, U>(a: T, b: U) -> T { ver a & b; }
+yapı S<V> { v: V; }
+uygula<V> S<V> { işlev q(&kendin, y: tam64) -> V { ver kendin.v + y; } }
+yapı R { q: tam32; }
+uygula R { işlev k<A, B>(&kendin, a: A, b: B) -> A { ver a - b; } }
+özellik Tp { işlev top<A, B>(&kendin, a: A, b: B) -> A { ver a + b; } }
+uygula Tp için R { }
+işlev main() -> tam32 { değişken s: S<tam32> = S { v: 1 }; değişken r = R { q: 1 };
+    değişken a = h1(1, 2 olarak tam64);
+    değişken b = h2(1 olarak tam32, 2);
+    değişken c = h3(1 olarak tam32);
+    değişken d = h4(1 olarak tam32, 2 olarak dtam32);
+    değişken e = h5(1 olarak tam32, 2 olarak tam64);
+    değişken f = h6(1, 2 olarak tam64);
+    değişken g = h7::<tam32, dtam32>(1, 2);
+    değişken h = s.q(5);
+    değişken i = r.k(1 olarak tam8, 2);
+    değişken j = r.top(1 olarak tam64, 2);
+    ver h1(20, 1) + h4(20, 1);
+}

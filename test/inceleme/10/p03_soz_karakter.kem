@@ -1,0 +1,16 @@
+// Satır 44, 110-114: bağlamsal `opak` adı, tek tırnak karakter, yazdir_karakter U+FFFD sınırları
+// Beklenen: opak değişkeni geçerli; -1, 0x110000, 0xD800, 0xDFFF -> U+FFFD (); 0xE7 -> ç; '\n' değeri ne?
+işlev main() -> tam32 {
+    değişken opak = 10;
+    değişken mimari = 20;
+    değişken girdi = 30;
+    yazdir_tam(opak + mimari + girdi);
+    değişken k1: karakter = '\n';
+    yazdir_tam(k1 olarak tam32);
+    yazdir_karakter((-1) olarak karakter);
+    yazdir_karakter(0x110000 olarak karakter);
+    yazdir_karakter(0xD800 olarak karakter);
+    yazdir_karakter(0xDFFF olarak karakter);
+    yazdir_karakter(0xE7 olarak karakter);
+    ver 0;
+}

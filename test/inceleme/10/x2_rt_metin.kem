@@ -1,0 +1,6 @@
+kullan x2_m;
+işlev main() -> tam32 {
+    eğer x2_m::es(2, 2) { ver 0; }
+    eğer x2_m::es("a", "b") { ver 1; }
+    ver 2;
+}

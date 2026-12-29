@@ -1,0 +1,17 @@
+uygula seçimlik<tam64> {
+    işlev m(&kendin) -> tam64 {
+        eşleş kendin {
+            değer(v) => { ver v + 10000000000; }
+            hiç => { ver 0; }
+        }
+    }
+}
+uygula seçimlik<metin> {
+    işlev m(&kendin) -> tam64 { ver 99; }
+}
+işlev main() -> tam32 {
+    değişken r: tam64 = değer(41).m();
+    yazdir_tam64(r);
+    eğer r == 10000000041 { ver 0; }
+    ver 1;
+}

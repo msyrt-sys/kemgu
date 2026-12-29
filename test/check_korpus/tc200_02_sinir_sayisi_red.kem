@@ -1,0 +1,29 @@
+// [D-1306] Argümansız `X: Cv` sınırında sayı literali, X'i somutlayan çağrıda `uygula Cv<..>`nın tipine sığmalı.
+// T043 19, 20, 21, 22, 23, 25 · T001 24 · 26, 27, 28 geçerli
+özellik Cv<T> { işlev w(&kendin, v: T) -> tam32; }
+yapı P { n: tam32; }
+yapı B { n: tam32; }
+yapı D { n: tam32; }
+yapı K { n: tam32; }
+uygula Cv<tam32> için P { işlev w(&kendin, v: tam32) -> tam32 { ver v; } }
+uygula Cv<tam8> için B { işlev w(&kendin, v: tam8) -> tam32 { ver 1; } }
+uygula Cv<dtam8> için D { işlev w(&kendin, v: dtam8) -> tam32 { ver 1; } }
+uygula Cv<kesirli32> için K { işlev w(&kendin, v: kesirli32) -> tam32 { ver 1; } }
+işlev buyuk<X: Cv>(x: &X) -> tam32 { ver x.w(8589934599); }
+işlev toplam<X: Cv>(x: &X) -> tam32 { ver x.w(1 + 8589934599); }
+işlev eksi<X: Cv>(x: &X) -> tam32 { ver x.w(-128); }
+işlev kes<X: Cv>(x: &X) -> tam32 { ver x.w(1e39); }
+işlev ust<X: Cv>(x: &X) -> tam32 { ver buyuk(x); }
+işlev main() -> tam32 {
+    değişken p = P { n: 1 }; değişken b = B { n: 1 }; değişken d = D { n: 1 }; değişken k = K { n: 1 };
+    değişken a1 = buyuk(&p);
+    değişken a2 = ust(&p);
+    değişken a3 = toplam(&p);
+    değişken a4 = buyuk(&b);
+    değişken a5 = eksi(&d);
+    değişken a6 = kes(&p);
+    değişken a7 = kes(&k);
+    değişken g1 = eksi(&b);
+    değişken g2 = eksi(&p);
+    ver 0;
+}

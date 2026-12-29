@@ -1,0 +1,77 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -4655,7 +4655,7 @@
+     ver yeniden_mangle(p, sol, dizi_al(p.a_deg, node));
+ }
+ // [D-819] D7d: `onek.ad` yeniden dışa verilmiş bir adsa ASIL modülün adı (`ara.f` →
+-// `kaynak.f`; aradaki modülde sembol YOK). Zincir en çok 8 adım (döngüye karşı).
++// `kaynak.f`; aradaki modülde sembol YOK). Ad sabit, aynı modüle ikinci geliş çevrim.
+ // C `kullan_isle` aynası: takma adın takma adı asıl öneki devralır.
+ işlev yeniden_mangle(p: &değişken Ayr, onek: metin, ad: metin) -> metin {
+     eğer dizi_boyut(p.ye_mod) == 0 { ver mangle(onek, ad); }
+@@ -4664,14 +4664,23 @@
+     iken metin_uzunluk(mo) > 0 {
+         eğer yeniden_bul(p, mangle(mo, onek), ad) >= 0 { o = mangle(mo, onek); mo = ""; } değilse { mo = saran_modul(mo); }
+     }
+-    değişken adim: tam32 = 0;
+-    iken adim < 8 {
++    değişken son: tam32 = yeniden_son(p, o, ad);
++    eğer son >= 0 { o = modul_anahtari(dizi_al(p.ye_yol, son)); }
++    ver mangle(o, ad);
++}
++// Son geçişi döndür. Çevrimde başlangıç kaydını koru, olmayan bir hedef uydurma.
++işlev yeniden_son(p: &değişken Ayr, ilk: metin, ad: metin) -> tam32 {
++    değişken o: metin = ilk;
++    değişken iz: Dizi<metin> = [];
++    değişken son: tam32 = 0 - 1;
++    iken ay_metin_listede(iz, o) == yanlış {
+         değişken k: tam32 = yeniden_bul(p, o, ad);
+-        eğer k < 0 { ver mangle(o, ad); }
++        eğer k < 0 { ver son; }
++        dizi_ekle(iz, o);
++        son = k;
+         o = modul_anahtari(dizi_al(p.ye_yol, k));
+-        adim = adim + 1;
+-    }
+-    ver mangle(o, ad);
++    }
++    ver 0 - 1;
+ }
+ işlev yeniden_bul(p: &değişken Ayr, m: metin, ad: metin) -> tam32 {
+     değişken i: tam32 = 0;
+@@ -4686,11 +4695,10 @@
+ işlev yeniden_si_coz(p: &değişken Ayr) -> tam32 {
+     değişken j: tam32 = 0;
+     iken j < dizi_boyut(p.si_ad) {
+-        değişken adim: tam32 = 0;
+-        iken adim < 8 {
+-            değişken k: tam32 = yeniden_bul(p, dizi_al(p.si_nok, j), dizi_al(p.si_ad, j));
+-            eğer k < 0 { adim = 8; }
+-            değilse { dizi_yaz(p.si_yol, j, dizi_al(p.ye_yol, k)); dizi_yaz(p.si_nok, j, modul_anahtari(dizi_al(p.ye_yol, k))); adim = adim + 1; }
++        değişken k: tam32 = yeniden_son(p, dizi_al(p.si_nok, j), dizi_al(p.si_ad, j));
++        eğer k >= 0 {
++            dizi_yaz(p.si_yol, j, dizi_al(p.ye_yol, k));
++            dizi_yaz(p.si_nok, j, modul_anahtari(dizi_al(p.ye_yol, k)));
+         }
+         j = j + 1;
+     }
+@@ -36100,8 +36108,9 @@
+ // `yer` modülünün (yeniden yayımlananlar dâhil) `ad` tipi hangi modülde tanımlı? Yoksa "?".
+ işlev tip_yeri(p: &değişken Ayr, yer0: metin, ad: metin, gen: mantıksal) -> metin {
+     değişken yer: metin = ck_es(p, yer0);
+-    değişken adim: tam32 = 0;
+-    iken adim < 8 {
++    değişken iz: Dizi<metin> = [];
++    iken ay_metin_listede(iz, yer) == yanlış {
++        dizi_ekle(iz, yer);
+         değişken i: tam32 = 0;
+         iken i < dizi_boyut(p.ck_ad) {
+             eğer metin_esit(dizi_al(p.ck_ad, i), ad) ve metin_esit(dizi_al(p.ck_yer, i), yer) {
+@@ -36118,7 +36127,6 @@
+         }
+         eğer metin_esit(s, "?") { ver s; }
+         yer = s;
+-        adim = adim + 1;
+     }
+     ver "?";
+ }

@@ -4026,33 +4026,3 @@ işlev sk_ayar(k: tam64,ad: tam64,v: tam64) -> tam64 {
         *p=s; eğer s.tcp!=0 { değişken t: *TcpBag = s.tcp olarak *TcpBag; değişken bag: TcpBag = *t; bag.nagle=s.nagle; bag.canli_ms=s.canli; *t=bag; } ver 0;
     }
 }
-
-// RAM düğüm adını çağıranın bölgesine kopyala. Kullanıcı ELF’iyle aynı dizi ABI’si.
-// Kırpma metin_kes ile aynı; eleman genişliği 1 değilse boş metin.
-çıplak işlev kdl_metin_baytlardan_r(rho: *tam8,d: *tam8,bas: tam32,uz: tam32) -> *tam8 {
-    eğer (rho olarak tam64)==0 { rho=kdl_global_bolge_al(); }
-    değişken n: tam32 = 0;
-    değişken veri: tam64 = 0;
-    eğer (d olarak tam64)!=0 {
-        değişken da: tam64 = d olarak tam64;
-        değişken ep: *tam32 = (da+16) olarak *tam32;
-        değişken eb: tam32 = *ep;
-        eğer eb==1 {
-            değişken bp: *tam32 = (da+8) olarak *tam32;
-            n = *bp;
-            değişken vp: *tam64 = da olarak *tam64;
-            veri = *vp;
-        }
-    }
-    eğer bas<0 { bas=0; }
-    eğer bas>n { bas=n; }
-    eğer uz<0 veya uz>n-bas { uz=n-bas; }
-    değişken cikis: *tam8=kdl_bolge_ayir(rho,(uz olarak tam64)+1);
-    eğer (cikis olarak tam64)==0 { ver cikis; }
-    eğer uz>0 { memcpy(cikis,(veri+(bas olarak tam64)) olarak *tam8,uz olarak tam64); }
-    kem_bayt_yaz((cikis olarak tam64)+(uz olarak tam64),0);
-    ver cikis;
-}
-çıplak işlev kdl_metin_baytlardan(d: *tam8,bas: tam32,uz: tam32) -> *tam8 {
-    ver kdl_metin_baytlardan_r(kdl_global_bolge_al(),d,bas,uz);
-}

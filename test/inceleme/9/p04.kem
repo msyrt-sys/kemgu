@@ -1,0 +1,20 @@
+özellik Al {
+    işlev ic(&kendin) -> tam64;
+    işlev al(&kendin) -> tam64 {
+        ver kendin.ic() + 1;
+    }
+}
+uygula Al için seçimlik<tam64> {
+    işlev ic(&kendin) -> tam64 {
+        eşleş kendin {
+            değer(v) => { ver v; }
+            hiç => { ver 0; }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken r: tam64 = değer(41).al();
+    yazdir_tam64(r);
+    eğer r == 42 { ver 0; }
+    ver 1;
+}

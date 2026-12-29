@@ -1,4 +1,71 @@
 # dosya	sınıf	beklenen	not — biçim: tools/derleme/inceleme.py
+10/mod_gizli.kem	parca	-	
+10/p01_soz_sayi_bos.kem	ret	L013:4,L013:5,L013:6,L013:7	
+10/p02_soz_metin_nl.kem	ret	L014:4	
+10/p03_soz_karakter.kem	ret	L010:8	
+10/p04_cal_div_hex0.kem	kabul	-6	panik
+10/p05_cal_kaydir_genislik.kem	kabul	-6	panik
+10/p06_cal_kaydir_isaret.kem	kabul	0	
+10/p07_cal_kaydir_trunc.kem	kabul	-6	panik
+10/p08_bel_yetki_abi.kem	ret	CP005:9,CP006:9,CP005:10,CP006:10	yetkiye başvuru alınamaz; temsil güvensiz blokta da okunmaz
+10/p09_bel_yetki_delege.kem	kabul	0	
+10/p10_bel_yetki_yukselt.kem	ret	CP004:7	
+10/p11_bel_ref_yaz.kem	ret	T022:5	`*r = v` 1.0'da `güvensiz` ister (DT-BEL-002)
+10/p12_tip_olarak_ptr_metin.kem	ret	E002:6	
+10/p13_tip_olarak_ayni.kem	ret	E002:9	6. satır geçerli: özdeş vektör dönüşümü etkisizdir (DT-TIP-004)
+10/p14_tip_kesirli_sinir.kem	kabul	0	
+10/p15_sozdizim_sabit_yol.kem	ret	E012:4	
+10/p16_sozdizim_sabit_t022.kem	ret	T022:8,T022:9,T022:10,T022:11,T022:12,T022:14	
+10/p17_sozdizim_oncelik.kem	kabul	0	
+10/p18_tip_literal_sinir.kem	kabul	0	
+10/p19_tip_t043_sinir.kem	ret	T043:4,T043:5,T043:6,T043:7,T043:8,T043:9	
+10/p20_yer_dosya_parca.kem	kabul	0	
+10/p21_tip_yapi_desen.kem	ret	T012:7,T009:10	
+10/p22_tip_kapanis_g005.kem	ret	G005:7,G005:11,G005:15,G005:19,G006:23,T002:26	
+10/p23_tip_ozellik_poz.kem	kabul	0	
+10/p24_tip_ozellik_neg.kem	ret	T049:5,T049:9,T049:12,T009:22,T031:19	K<tam64> ile K<metin> ayrı tiptir (D-1056): T024 yok
+10/p25_tip_uygula_t024.kem	kabul	0	K<tam64> ile K<metin> ayrı tiptir (D-1056)
+10/p26_tip_esles_icice.kem	ret	M001:11	
+10/p27_tip_vektor_mant_kes.kem	kabul	0	
+10/p28_tip_vektor_panik.kem	kabul	-6	panik
+10/p29_tip_vektor_neg.kem	ret	T007:5,T027:6,T008:7,T022:8,CT002:10	
+10/p30_tip_ozyineli_t050.kem	ret	T050:4,T050:5,T050:7	
+10/p31_tip_esitlik_t053.kem	ret	T053:6,T053:8,T053:10,T053:12,T053:14,T053:16,T053:18,T053:21,T053:24	
+10/p32_tip_esitlik_poz.kem	kabul	0	
+10/p33_tip_esitlik_sinsi.kem	ret	T053:8,T053:9,T053:12,T053:14,T053:16	
+10/p34_tip_sira_islec.kem	ret	T003:7,T003:8,T003:9,T003:10	
+10/p35_mod_golge_ic.kem	kabul	0	
+10/p36_mod_desen_yapi.kem	kabul	0	
+10/p37_mod_ozel_tip.kem	kabul	0	
+10/p38_mod_neg.kem	ret	T051:4,T045:7,T041:8,T045:9	
+10/p39_bel_gecici_g006.kem	ret	G006:5,T022:7,T022:8,T022:9,T022:11,G006:14,G006:16	
+10/p40_bel_lineer_neg.kem	ret	LR002:5,L002:11,L002:12,L001:13,L005:16,LR002:17	
+10/p41_bel_lineer_sinsi.kem	ret	L001:5,L001:11,L001:12,L002:16	
+10/p42_bel_lineer_kacak.kem	ret	L001:6,L001:8,L001:10	
+10/p43_bel_guvensiz_kuresel.kem	ret	E011:4,E012:4,T001:6,E013:8,E002:11,E002:12,G001:14,E002:15	
+10/p44_bel_kuresel_bos_imha.kem	kabul	0	
+10/p45_es_kanal_gorev.kem	kabul	0	
+10/p46_es_drf_neg.kem	ret	DRF001:6,DRF001:7,DRF001:8,DRF006:9,DRF006:10,DRF006:11,DRF008:15,L002:19	
+10/p47_es_kanal_ref_uaf.kem	ret	G006:6,DRF008:6	
+10/p48_es_sabitsure_neg.kem	ret	CT001:6,CT001:7,CT008:8,CT004:9,CT002:11,CT003:12,CT003:13,CT003:14,CT001:15,CT006:16	
+10/p49_es_rt_neg.kem	ret	RT002:6,RT003:9,RT003:10,RT005:11,RT004:12,RT001:13,RT001:14,RT007:17	
+10/p50_es_rt_kacak.kem	ret	RT001:7,RT004:9	
+10/p51_es_rt_gen_metin.kem	ret	RT004:5	
+10/p52_cal_aritmetik_sinir.kem	kabul	0	
+10/p53_cal_yigin_panik.kem	kabul	-6	panik
+10/p54_yer_golge_poz.kem	kabul	0	
+10/p55_yer_neg.kem	ret	T026:3,T026:4,T024:7,T007:9	
+10/p56_yer_tutamac_panik.kem	kabul	-6	panik
+10/p57_tip_t052_sinir.kem	ret	T052:37	
+10/p58_bel_dizi_kopya_alan.kem	kabul	0	
+10/p59_mod_param_t024.kem	ret	T024:4	parametreyi gövdede gölgelemek geçerlidir (DT-MOD-001)
+10/p60_soz_artiesit_gkullan.kem	ret	P051:4,P101:7	
+10/x1_a.kem	ret	E012:2	
+10/x1_ana.kem	ret	E012:2	
+10/x1_b.kem	ret	E012:2	
+10/x2_iyi.kem	kabul	42	
+10/x2_m.kem	parca	-	
+10/x2_rt_metin.kem	ret	RT004:4	
 2/m09_oz.kem	parca	-	
 2/m10_m1.kem	parca	-	
 2/m10_m2.kem	parca	-	
@@ -85,7 +152,8 @@
 3/t10_d1239_gen_impl_uncalled.kem	ret	T003:7	
 3/t11_d1240_dangling_rebind.kem	ret	G006:8	
 3/t12_d1240_mut_rebind.kem	ret	T001:7	
-3/t13_d1238_submod_false.kem	acik	kabul 42	G285/G296 yanlış L002
+3/t13_d1238_submod_false.kem	kabul	42	
+3/t13b_d1287_submod_red.kem	ret	L002:13	
 3/t14_d1238_race_mod_inline.kem	ret	L002:5	
 3/t15_d1238_race_esles_desen.kem	ret	L002:26	
 3/t16_d1242_turkce_her_yer.kem	kabul	42	
@@ -94,9 +162,9 @@
 3/t18_d1239_ic_modul_oz.kem	ret	T003:9	
 3/t19_d1239_ops.kem	ret	T003:16	
 3/t20_d1236_swap_wrap.kem	kabul	42	
-3/t21_d1235_exprs.kem	acik	kabul 42	G299
+3/t21_d1235_exprs.kem	kabul	42	
 3/t21b_d1235_exprs.kem	kabul	42	
-3/t21c_deref_call.kem	acik	kabul 42	G299
+3/t21c_deref_call.kem	kabul	42	
 3/t22_d1239_lit_recv_op.kem	ret	T003:13	
 3/t23_d1237_lit_recv_arg.kem	ret	T001:12	
 3/t24_d1236_lit_recv_ret.kem	ret	T001:11	
@@ -123,23 +191,23 @@
 3/t45_d1241_ext_alias.kem	acik	kabul 42	G286
 3/t46_d1241_al2_dangling.kem	ret	G006:8	
 3/t47_d1235_lit_struct_refref.kem	kabul	42	
-3/t48_d1235_lit_more.kem	acik	kabul 42	G297
+3/t48_d1235_lit_more.kem	kabul	42	
 3/t48a_d1235_lit_ok.kem	kabul	42	
-3/t48b_d1235_dizi_refref.kem	acik	kabul 42	G297
+3/t48b_d1235_dizi_refref.kem	kabul	42	
 3/t49_d1241_mut_param.kem	ret	G006:8	
-3/t50_d1236_enum_nested.kem	acik	kabul 42	G298
+3/t50_d1236_enum_nested.kem	kabul	42	
 3/t50a_d1236_enum.kem	kabul	42	
-3/t50b_d1236_nested_gg.kem	acik	kabul 42	G298
+3/t50b_d1236_nested_gg.kem	kabul	42	
 3/t51_d1237_bad_args.kem	ret	T001:11,T001:14,T001:15,T001:17	
 3/t52_d1238_glob_field.kem	ret	L002:6,L002:10	
 3/t53_d1235_mut_narrow.kem	kabul	42	
 3/t56_d1242_turkce_ref_mono.kem	kabul	42	
-3/t57_d1235_edge2.kem	acik	kabul 42	G297
+3/t57_d1235_edge2.kem	kabul	42	
 3/t57b_d1235_edge2.kem	kabul	42	
 3/t58_d1237_unannot_local.kem	ret	T001:11,T001:12	
 3/t59_d1239_unannot_local_valid.kem	kabul	42	
 3/t60_d1237_lit_empty_arr.kem	kabul	42	
-3/t61_dizi_ref_check.kem	acik	kabul 42	G297
+3/t61_dizi_ref_check.kem	kabul	42	
 3/t61b_dizi_ref_check.kem	kabul	42	
 3/t61c_dizi_str_refref.kem	kabul	42	
 3/t61d_dizi_ref_alone.kem	kabul	42	
@@ -257,7 +325,7 @@
 5/t9_l002_def_metot.kem	ret	L002:19	
 5/t10_l002_kendin_alias.kem	ret	L002:19	
 5/t11_l002_generic_trait.kem	ret	L002:24	
-5/t11_valid.kem	acik	kabul 42	G285/G296 yanlış L002
+5/t11_valid.kem	kabul	42	
 5/t12_d1258_def_metot_t030.kem	ret	T030:18,T030:20	
 5/t13_direct.kem	ret	L002:9	
 5/t13_l002_gen_kanal_escape.kem	ret	L002:22	
@@ -293,7 +361,7 @@
 5/t27_d1260_full_ok.kem	acik	kabul 42	G298
 5/t27b_d1260_full_ok.kem	kabul	42	
 5/t28_d1258_g_ref_bad.kem	ret	T030:17,T030:18	
-5/t28_d1258_g_ref_ok.kem	acik	kabul 42	G298
+5/t28_d1258_g_ref_ok.kem	kabul	42	
 6/m04_cesit.kem	parca	-	
 6/m06_alt.kem	parca	-	
 6/m06_ara.kem	parca	-	
@@ -384,7 +452,7 @@
 8/t23_yarim_sonuc_kismi_gen.kem	kabul	42	
 8/t24_yarim_sonuc_kapanis_arg.kem	kabul	42	
 8/t25_yapi_tp_golge_l002_deg.kem	ret	L002:20	
-8/t26_yarim_sonuc_golge_tp.kem	uret	G42	
+8/t26_yarim_sonuc_golge_tp.kem	ret	G42:2	
 8/t27_yarim_sonuc_arg_hata.kem	uret	obur tarafi cozulemedi	
 8/t28_l002_kontrol.kem	ret	L002:12	
 8/t29_eski_gecersiz_dene.kem	ret	G006:10,G006:17	
@@ -392,3 +460,111 @@
 8/t31_l002_tsan_yaris.kem	ret	L002:20	
 c1/t01_alan_islevi_yaris.kem	ret	L002:13	
 c1/t02_islev_degeri_yaris.kem	ret	L002:13	
+11/onarim_kitaplik.kem	kabul	42	
+11/onarim_regex.kem	kabul	42	
+14/onarim_calisma.kem	kabul	42	
+14/p03_gorev_race.kem	kabul	0	
+14/tasan_bolge.kem	kabul	panik	
+9/m08.kem	parca	-	
+9/m09.kem	parca	-	
+9/m15.kem	parca	-	
+9/m35.kem	parca	-	
+9/m36.kem	parca	-	
+9/p01.kem	ret	T001:2,T001:5	
+9/p02.kem	kabul	0	
+9/p03.kem	ret	T001:7	`boş` ham işaretçi değeri değildir
+9/p04.kem	kabul	0	
+9/p05.kem	kabul	0	
+9/p06.kem	kabul	0	
+9/p07.kem	kabul	0	
+9/p08.kem	kabul	0	
+9/p09.kem	kabul	0	
+9/p10.kem	kabul	0	
+9/p11.kem	kabul	0	
+9/p12.kem	kabul	0	
+9/p13.kem	kabul	0	
+9/p14.kem	kabul	0	
+9/p15.kem	kabul	0	
+9/p16.kem	kabul	-6	sınır dışı yazma paniği
+9/p17.kem	kabul	0	
+9/p18.kem	acik	kabul 0	kusur sayılmadı: boş ham işaretçiden `&S`, dil garantisi dışında (D-1286 kaydı)
+9/p19.kem	kabul	0	
+9/p20.kem	kabul	0	
+9/p21.kem	ret	T022:4,T022:8	
+9/p22.kem	kabul	-6	kapatılmış tutamaç paniği
+9/p23.kem	ret	L002:24	
+9/p24.kem	ret	L002:25,L002:27,L002:29	
+9/p25.kem	ret	G006:23,L002:29	
+9/p26.kem	kabul	0	
+9/p27.kem	kabul	0	
+9/p28.kem	ret	G006:25,G006:29,L002:35,L002:42	
+9/p29.kem	kabul	0	
+9/p30.kem	ret	G006:24,L002:8	
+9/p31.kem	kabul	0	
+9/p32.kem	acik	kabul 0	G372
+9/p33.kem	kabul	0	
+9/p34.kem	kabul	0	
+9/p35.kem	kabul	0	
+9/p36.kem	kabul	0	
+9/p37.kem	kabul	0	
+9/p38.kem	kabul	0	
+9/p39.kem	acik	kabul 0	kusur sayılmadı: boş ham işaretçiden `&S`, dil garantisi dışında (D-1286 kaydı)
+9/p40.kem	kabul	0	
+12/m19.kem	parca	-	
+12/m49.kem	parca	-	
+12/m50.kem	parca	-	
+12/p01.kem	ret	T013:4	
+12/p02.kem	ret	T001:3	
+12/p03.kem	ret	T001:4	
+12/p04.kem	ret	T013:7	bağlamsız dizide ilk öğe belirler (tasarım)
+12/p05.kem	ret	T043:5	
+12/p06.kem	kabul	42	D-1308
+12/p07.kem	kabul	42	D-1308
+12/p08.kem	kabul	42	D-1308
+12/p09.kem	kabul	42	
+12/p10.kem	ret	T043:10	
+12/p11.kem	ret	T043:4	
+12/p12.kem	ret	T001:6	
+12/p13.kem	ret	G006:2	
+12/p14.kem	ret	G006:7	
+12/p15.kem	ret	L002:9	
+12/p16.kem	ret	T043:10	
+12/p17.kem	ret	T043:8	
+12/p18.kem	ret	L002:10	
+12/p19.kem	kabul	42	
+12/p20.kem	ret	T013:7	bağlamsız dizide ilk öğe belirler (tasarım)
+12/p21.kem	kabul	42	
+12/p22.kem	kabul	42	D-1308
+12/p23.kem	ret	L002:7	
+12/p24.kem	ret	T001:2	
+12/p25.kem	kabul	1	`&` alıcıdan `&değişken` parametreye: inceleme emin olamadı
+12/p26.kem	ret	G006:7	
+12/p27.kem	ret	T013:4	
+12/p28.kem	acik	kabul 42	G368
+12/p29.kem	ret	T007:9	
+12/p30.kem	kabul	42	
+12/p31.kem	ret	T007:9	
+12/p32.kem	ret	DRF008:4,L002:13	
+12/p33.kem	ret	T001:5	
+12/p34.kem	ret	T001:5	
+12/p35.kem	ret	T001:5	
+12/p36.kem	kabul	42	
+12/p37.kem	kabul	42	
+12/p38.kem	ret	T001:9	D-1305
+12/p39.kem	ret	T013:6	bağlamsız dizide ilk öğe belirler (tasarım)
+12/p40.kem	kabul	42	
+12/p41.kem	ret	T001:8	D-1305
+12/p42.kem	ret	T020:6	D-1331
+12/p43.kem	kabul	42	
+12/p44.kem	kabul	42	
+12/p45.kem	kabul	-6	dıştaki dizi tek öğeli, `ikinci()` paniği
+12/p46.kem	ret	T043:13	D-1306
+12/p47.kem	kabul	42	
+12/p48.kem	kabul	42	
+12/p49.kem	kabul	42	
+12/p50.kem	ret	L002:6	
+12/p51.kem	ret	T030:6	D-1330
+12/p52.kem	ret	T030:21	D-1330
+12/p53.kem	kabul	42	
+12/p54.kem	ret	T001:6	
+12/p55.kem	ret	T001:5	

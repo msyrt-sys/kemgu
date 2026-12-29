@@ -1,0 +1,10 @@
+// [D-1287] Bildirimsiz `x = bir()` tam32dir (üretici öyle kurar); öncesinde tipsizdi: T001 8, T020 2, 3, 4, 5
+işlev g1() -> metin { değişken x = bir(); ver x; }
+işlev g2() -> metin { değişken x = [bir()]; ver x[0]; }
+işlev g3<T>(a: T) -> T { değişken f = || bir(); ver f(); }
+işlev g4() -> metin { değişken f = || { ver sıfır(); }; ver f(); }
+işlev al(x: tam64) -> tam64 { ver x; }
+işlev main() -> tam32 {
+    değişken x = sıfır(); değişken q: tam64 = bir(); değişken a = al(bir()); değişken b = al(x);
+    ver metin_uzunluk(g1()) + metin_uzunluk(g2()) + g3(1) + metin_uzunluk(g4());
+}

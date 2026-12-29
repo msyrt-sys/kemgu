@@ -47,7 +47,7 @@
   "check_hata": [
     1,
     "HATA: hata.kem — toplam 1 hata.\n",
-    "hata[T002]: tanimsiz sembol\n  --> hata.kem:1:30\n  |\n1 | işlev main() -> tam32 { ver olmayan; }\n  |                              ^\n\n"
+    "hata[T002]: Ad bu kapsamda tanımlı değil\n  --> hata.kem:1:30\n  |\n1 | işlev main() -> tam32 { ver olmayan; }\n  |                              ^\n\n"
   ],
   "checkdump_hata": [
     0,
@@ -197,7 +197,7 @@
   "stdin_hata": [
     1,
     "HATA: <stdin> — toplam 1 hata.\n",
-    "hata[T002]: tanimsiz sembol\n  --> <stdin>:1:30\n  |\n1 | işlev main() -> tam32 { ver olmayan; }\n  |                              ^\n\n"
+    "hata[T002]: Ad bu kapsamda tanımlı değil\n  --> <stdin>:1:30\n  |\n1 | işlev main() -> tam32 { ver olmayan; }\n  |                              ^\n\n"
   ],
   "argumansiz": [
     0,
@@ -242,7 +242,7 @@
   "ileti_ad": [
     1,
     "HATA: ileti_ad.kem — toplam 3 hata.\n",
-    "hata[P046]: ayrılmış sözcük ad olarak kullanılamaz: uygula\n  --> ileti_ad.kem:1:8\n  |\n1 | işlev uygula(görev: tam32) -> tam32 { ver 1; }\n  |        ^\n\nhata[P046]: ayrılmış sözcük ad olarak kullanılamaz: görev\n  --> ileti_ad.kem:1:15\n  |\n1 | işlev uygula(görev: tam32) -> tam32 { ver 1; }\n  |               ^\n\nhata[P046]: ayrılmış sözcük ad olarak kullanılamaz: uygula\n  --> ileti_ad.kem:2:30\n  |\n2 | işlev main() -> tam32 { ver uygula(5); }\n  |                              ^\n\n"
+    "hata[P046]: Bu sözcük ayrılmıştır. Başka bir ad seçin: uygula\n  --> ileti_ad.kem:1:8\n  |\n1 | işlev uygula(görev: tam32) -> tam32 { ver 1; }\n  |        ^\n\nhata[P046]: Bu sözcük ayrılmıştır. Başka bir ad seçin: görev\n  --> ileti_ad.kem:1:15\n  |\n1 | işlev uygula(görev: tam32) -> tam32 { ver 1; }\n  |               ^\n\nhata[P046]: Bu sözcük ayrılmıştır. Başka bir ad seçin: uygula\n  --> ileti_ad.kem:2:30\n  |\n2 | işlev main() -> tam32 { ver uygula(5); }\n  |                              ^\n\n"
   ],
   "ileti_alan": [
     1,
@@ -252,6 +252,6 @@
   "ileti_modul": [
     1,
     "HATA: ileti_modul.kem — toplam 5 hata.\n",
-    "hata[P046]: ayrılmış sözcük ad olarak kullanılamaz: uygula\n  --> ileti_ad.kem:1:8\n  |\n1 | işlev uygula(görev: tam32) -> tam32 { ver 1; }\n  |        ^\n\nhata[P046]: ayrılmış sözcük ad olarak kullanılamaz: görev\n  --> ileti_ad.kem:1:15\n  |\n1 | işlev uygula(görev: tam32) -> tam32 { ver 1; }\n  |               ^\n\nhata[P046]: ayrılmış sözcük ad olarak kullanılamaz: uygula\n  --> ileti_ad.kem:2:30\n  |\n2 | işlev main() -> tam32 { ver uygula(5); }\n  |                              ^\n\nhata[T045]: alan disariya kapali (genel degil): Ortam.adlar\n  --> ileti_ara.kem:2:53\n  |\n2 | genel işlev say() -> tam32 { ver dizi_boyut(ortam().adlar) olarak tam32; }\n  |                                                     ^\n\nhata[T040]: kullan: modul yuklenemedi\n  --> ileti_modul.kem:2:1\n  |\n2 | kullan ileti_ad;\n  | ^\n\n"
+    "hata[P046]: Bu sözcük ayrılmıştır. Başka bir ad seçin: uygula\n  --> ileti_ad.kem:1:8\n  |\n1 | işlev uygula(görev: tam32) -> tam32 { ver 1; }\n  |        ^\n\nhata[P046]: Bu sözcük ayrılmıştır. Başka bir ad seçin: görev\n  --> ileti_ad.kem:1:15\n  |\n1 | işlev uygula(görev: tam32) -> tam32 { ver 1; }\n  |               ^\n\nhata[P046]: Bu sözcük ayrılmıştır. Başka bir ad seçin: uygula\n  --> ileti_ad.kem:2:30\n  |\n2 | işlev main() -> tam32 { ver uygula(5); }\n  |                              ^\n\nhata[T045]: alan disariya kapali (genel degil): Ortam.adlar\n  --> ileti_ara.kem:2:53\n  |\n2 | genel işlev say() -> tam32 { ver dizi_boyut(ortam().adlar) olarak tam32; }\n  |                                                     ^\n\nhata[T040]: Modül yüklenemedi: ileti_ad.kem ayrıştırılamadı. Önce şu satırı düzeltin: 1\n  --> ileti_modul.kem:2:1\n  |\n2 | kullan ileti_ad;\n  | ^\n\n"
   ]
 }

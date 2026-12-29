@@ -1,0 +1,23 @@
+işlev yaz_ref(h: DosyaTutamacı, d: &Dizi<dtam8>) -> tam32 {
+    ver dosya_parca_yaz(h, d, 0, 5);
+}
+işlev oku_ref(h: DosyaTutamacı, d: &değişken Dizi<dtam8>) -> tam32 {
+    ver dosya_parca_oku(h, d, 10, yanlış);
+}
+işlev main() -> tam32 {
+    değişken veri: Dizi<dtam8> = [65, 66, 67, 68, 69];
+    değişken h1: DosyaTutamacı = dosya_ac("build/inceleme9_p01.dat", "wb");
+    değişken nw: tam32 = yaz_ref(h1, &veri);
+    dosya_kapat(h1);
+    değişken ok: Dizi<dtam8> = [];
+    değişken h2: DosyaTutamacı = dosya_ac("build/inceleme9_p01.dat", "rb");
+    değişken nr: tam32 = oku_ref(h2, &değişken ok);
+    dosya_kapat(h2);
+    yazdir_tam(nw);
+    yazdir_tam(nr);
+    eğer dizi_boyut(ok) >= 5 {
+        yazdir_tam(ok[0] olarak tam32);
+        yazdir_tam(ok[4] olarak tam32);
+    }
+    ver 0;
+}

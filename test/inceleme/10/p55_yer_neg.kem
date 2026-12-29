@@ -1,0 +1,12 @@
+// Satır 1567, 1618-1622: ayrılmış yerleşik adını yerel çağrıyla gölgeleme (T024), temel tip/tutamaç adıyla yapı/çeşit (T026), tutamaçta alan (T007)
+// Beklenen: T026, T026, T024, T007
+yapı tam32 { x: tam32; }
+çeşit KilitTutamacı { A }
+işlev main() -> tam32 {
+    değişken dizi_al = |x: tam32| x;
+    yazdir_tam(dizi_al(1));
+    değişken k = kilit_olustur();
+    yazdir_tam(k.x);
+    kilit_yok(k);
+    ver 0;
+}

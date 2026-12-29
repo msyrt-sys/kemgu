@@ -1,0 +1,9 @@
+// [D-1291] Kurucu alıcı literalin türüne uyan tek `uygula`yı seçer; iki aday ya da hiç aday T007: T007 6, 7
+uygula seçimlik<tam64> { işlev m(&kendin) -> tam64 { ver 7; } }
+uygula seçimlik<tam8> { işlev m(&kendin) -> tam64 { ver 1; } }
+uygula seçimlik<metin> { işlev m(&kendin) -> tam64 { ver 1; } işlev k(&kendin) -> tam64 { ver 1; } }
+uygula seçimlik<mantıksal> { işlev k(&kendin) -> tam64 { ver 1; } }
+işlev main() -> tam32 { değişken a = değer(41).m();
+    değişken b = değer(41).k();
+    ver 0;
+}

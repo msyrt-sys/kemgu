@@ -237,19 +237,25 @@ küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi
     iken doğru { }
 }
 
+// `rho_serbest` bitleri (konakla aynı): 1 ρ birleştirmede bırakılır; 2 [D-1333] ortam yalnız bu görevindir, o da bırakılır.
+çıplak işlev kg_ortam_birak(env: tam64, bayrak: tam64) {
+    eğer (bayrak & 2) != 0 { free(env olarak *tam8); }
+}
 çıplak işlev kdl_gorev_basla_kapanis(fn_bare: *tam8, fn_kapanis: *tam8, env: *tam8, rho_serbest: tam32) -> *tam8 {
+    değişken ort: tam64 = env olarak tam64;
+    değişken bayrak: tam64 = rho_serbest olarak tam64;
     değişken rec: *tam8 = malloc(64);
     değişken kayit: tam64 = rec olarak tam64;
-    eğer kayit == 0 { ver rec; }                          // OOM → null → sonuç::hata
+    eğer kayit == 0 { kg_ortam_birak(ort, bayrak); ver rec; }   // OOM → null → sonuç::hata
     değişken rho: *tam8 = kdl_bolge_olustur();
-    eğer (rho olarak tam64) == 0 { free(rec); ver 0 olarak *tam8; }
+    eğer (rho olarak tam64) == 0 { kg_ortam_birak(ort, bayrak); free(rec); ver 0 olarak *tam8; }
     değişken yigin: *tam8 = malloc(KG_DIL_YIGIN);
     değişken yb: tam64 = yigin olarak tam64;
-    eğer yb == 0 { kdl_bolge_serbest(rho); free(rec); ver 0 olarak *tam8; }
+    eğer yb == 0 { kg_ortam_birak(ort, bayrak); kdl_bolge_serbest(rho); free(rec); ver 0 olarak *tam8; }
     kg_yaz64(kayit, fn_kapanis olarak tam64);
-    kg_yaz64(kayit + 8, env olarak tam64);
+    kg_yaz64(kayit + 8, ort);
     kg_yaz64(kayit + 16, rho olarak tam64);
-    kg_yaz64(kayit + 24, rho_serbest olarak tam64);
+    kg_yaz64(kayit + 24, bayrak);
     kg_yaz64(kayit + 32, 0);
     kg_yaz64(kayit + 40, 0);
     kg_yaz64(kayit + 48, yb);
@@ -271,6 +277,7 @@ küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi
     }
     eğer id < 0 {
         kg_kesme_geri(f);
+        kg_ortam_birak(ort, bayrak);
         free(yigin); kdl_bolge_serbest(rho); free(rec);
         ver 0 olarak *tam8;
     }
@@ -290,7 +297,7 @@ küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi
     eğer kayit == 0 { kem_panik("PANIK: gorev_birlestir: gecersiz (NULL) gorev"); }
     iken kg_oku64(kayit + 40) == 0 { }                     // join: preemption karşıyı koşturur
     değişken r: tam64 = kg_oku64(kayit + 32);
-    eğer kg_oku64(kayit + 24) != 0 { kdl_bolge_serbest(kg_oku64(kayit + 16) olarak *tam8); }
+    eğer (kg_oku64(kayit + 24) & 1) != 0 { kdl_bolge_serbest(kg_oku64(kayit + 16) olarak *tam8); }
     değilse { kem_bolge_sahiplen(kg_oku64(kayit + 16), kem_gorev_no); }   // görev bitti: ρ birleştirene geçer
     değişken id: tam64 = kg_oku64(kayit + 56);
     değişken f: tam64 = kg_kesme_sakla();
@@ -303,6 +310,7 @@ küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi
     }
     kg_kesme_geri(f);
     free(kg_oku64(kayit + 48) olarak *tam8);
+    kg_ortam_birak(kg_oku64(kayit + 8), kg_oku64(kayit + 24));
     free(g);
     ver r;
 }

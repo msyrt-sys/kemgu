@@ -1,0 +1,3 @@
+tools/derleme/abi_imza.py	calistir_abi_imza
+runtime/kdl_yetki_bare.c	calistir_abi_imza
+runtime/kdl_runtime_mmio.c	calistir_abi_imza

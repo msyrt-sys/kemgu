@@ -1,0 +1,18 @@
+// Satır 1077-1086, 1185-1190: "Bir lineer bağlama her çıkış yolunda bir kez tüketilir."
+// Beklenen: tekkez'in seçimlik/çeşit içine konup düşürülmesi ve kapanışta iki kez tüketilmesi reddedilmeli
+çeşit Sar { A(tekkez<tam32>), B }
+işlev erken(k: mantıksal) -> tam32 {
+    değişken t: tekkez<tam32> = tekkez_olustur(1);
+    eğer k { ver 1; }
+    imha(t);
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken o: seçimlik<tekkez<tam32>> = değer(tekkez_olustur(1));
+    değişken c: Sar = Sar::A(tekkez_olustur(2));
+    değişken t: tekkez<tam32> = tekkez_olustur(5);
+    değişken f = || kullan(t);
+    yazdir_tam(f());
+    yazdir_tam(f());
+    ver erken(yanlış);
+}

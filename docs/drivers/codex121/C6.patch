@@ -1,0 +1,10 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -4176,5 +4176,6 @@
+ işlev parse_program(p: &değişken Ayr) -> tam32 {
+     // [H0] AST koşut dizilerine de yer baştan (gerekçe: lex_et). Ölçülen düğüm/sözcük oranı 0,61 (çocuk da aynı).
+-    değişken dk: tam32 = (dizi_boyut(p.t_ad) / 3) * 2 + 16;
++    // İçe aktarılan imzaların ardından eklenen tip düğümlerine de küçük bir pay bırak.
++    değişken dk: tam32 = (dizi_boyut(p.t_ad) / 3) * 2 + 16 + dizi_boyut(p.t_ad) / 1024;
+     dizi_kapasite_ayarla(p.a_ad, dk);
+     dizi_kapasite_ayarla(p.a_tk, dk);

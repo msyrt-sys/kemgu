@@ -1,0 +1,37 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -14879,16 +14879,21 @@
+ // İşlev → define i32 @ad() { ... }. CG1: parametresiz; gövde = BLOK çocuğu.
+ // CG9: hoist-edilen DEGISKEN düğümünün entry-alloca reg'i ("" = hoist edilmedi).
+-işlev pa_reg_bul(p: &değişken Ayr, node: tam32) -> metin {
++işlev pa_sira_bul(p: &değişken Ayr, node: tam32) -> tam32 {
+     değişken n: tam32 = dizi_boyut(p.pa_node);
+-    eğer n == p.pa_base { ver ""; }
++    eğer n == p.pa_base { ver 0 - 1; }
+     eğer n - p.pa_base <= 32 {   // olağan işlev: dizin kurulmaz
+         değişken k: tam32 = n - 1;
+-        iken k >= p.pa_base { eğer dizi_al(p.pa_node, k) == node { ver dizi_al(p.pa_reg, k); } k = k - 1; }
+-        ver "";
++        iken k >= p.pa_base { eğer dizi_al(p.pa_node, k) == node { ver k; } k = k - 1; }
++        ver 0 - 1;
+     }
+     eğer (p.pah_kap == 0) veya (n * 2 + 16 > p.pah_kap) { p.pah_k = kh_bos_tablo(n); p.pah_kap = dizi_boyut(p.pah_k); p.pah_boy = 0; }
+     iken p.pah_boy < n { ti_ekle(p.pa_node, p.pah_k, p.pah_kap, p.pah_boy); p.pah_boy = p.pah_boy + 1; }
+     değişken i: tam32 = ti_ara(p.pa_node, p.pah_k, p.pah_kap, node);
+-    eğer i < p.pa_base { ver ""; }
++    eğer i < p.pa_base { ver 0 - 1; }
++    ver i;
++}
++işlev pa_reg_bul(p: &değişken Ayr, node: tam32) -> metin {
++    değişken i: tam32 = pa_sira_bul(p, node);
++    eğer i < 0 { ver ""; }
+     ver dizi_al(p.pa_reg, i);
+ }
+@@ -14897,5 +14902,6 @@
+ işlev yuva_al(p: &değişken Ayr, dugum: tam32, tip: metin) -> metin {
+     eğer p.ici_acik ve (dugum >= 0) {
+-        değişken k: tam32 = dizi_boyut(p.pa_node) - 1;
++        // Son düğümden başla. Tipi farklıysa önceki yuvaları da dene.
++        değişken k: tam32 = pa_sira_bul(p, dugum);
+         iken k >= p.pa_base {
+             eğer (dizi_al(p.pa_node, k) == dugum) ve metin_esit(dizi_al(p.pa_tip, k), tip) { ver dizi_al(p.pa_reg, k); }

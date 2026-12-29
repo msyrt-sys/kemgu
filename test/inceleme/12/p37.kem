@@ -1,0 +1,16 @@
+özellik Oz {
+    işlev m(&kendin) -> tam64;
+}
+uygula Oz için seçimlik<tam64> {
+    işlev m(&kendin) -> tam64 {
+        eşleş *kendin { değer(v) => { ver v + 8589934592; } hiç => { ver 0; } }
+    }
+}
+uygula Oz için seçimlik<metin> {
+    işlev m(&kendin) -> tam64 { ver 1; }
+}
+işlev main() -> tam32 {
+    değişken r: tam64 = değer(41).m();
+    eğer r == 8589934633 { ver 42; }
+    ver 1;
+}

@@ -1,0 +1,2 @@
+// 64 bitlik miktarın alt baytları geçerli görünür (-4294967296 + 1).
+işlev main() -> tam32 { değişken a: tam32 = 5; değişken n: tam64 = -4294967295; ver a >> n; }

@@ -1,0 +1,72 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -13865,6 +13865,61 @@
+ }
+
++// Döngü dışında tampon paylaşılmaz. İçeride yalnız sabit bir metni ekle ve sayacı ilerlet.
++// İlk ekleme her zaman kopya alır. Alanın eski değerini tutan adlar bu yüzden korunur.
++işlev ba_dugum(p: &değişken Ayr, n: tam32, k: tam32, adet: tam32) -> mantıksal {
++    ver (dizi_al(p.a_tk, n) == k) ve (dizi_al(p.a_cs, n) == adet);
++}
++işlev ba_sayac(p: &değişken Ayr, n: tam32, ad: metin) -> mantıksal {
++    ver ba_dugum(p, n, TK_TANIMLAYICI, 0) ve metin_esit(dizi_al(p.a_deg, n), ad) ve metin_esit(cg_var_tip_bul(p, ad), "i32");
++}
++işlev ba_yuva(p: &değişken Ayr, idx: tam32) -> metin {
++    eğer (gk_acik(p) == yanlış) veya (p.dongu_d != 0) veya (dizi_al(p.a_cs, idx) != 2) { ver ""; }
++    değişken k = th_cocuk(p, idx, 0);
++    değişken b = th_cocuk(p, idx, 1);
++    eğer (ba_dugum(p, k, TK_IKILI, 2) ve metin_esit(dizi_al(p.a_deg, k), "<") ve ba_dugum(p, b, TK_BLOK, 2)) == yanlış { ver ""; }
++    değişken i = th_cocuk(p, k, 0);
++    değişken ad = dizi_al(p.a_deg, i);
++    değişken n = th_cocuk(p, k, 1);
++    eğer (ba_sayac(p, i, ad) ve (ba_sayac(p, n, dizi_al(p.a_deg, n)) veya ba_dugum(p, n, TK_TAM, 0))) == yanlış { ver ""; }
++    değişken a = th_cocuk(p, b, 0);
++    değişken y = th_cocuk(p, b, 1);
++    eğer (ba_dugum(p, a, TK_ATAMA, 2) ve ba_dugum(p, y, TK_ATAMA, 2) ve ba_sayac(p, th_cocuk(p, y, 0), ad)) == yanlış { ver ""; }
++    değişken art = th_cocuk(p, y, 1);
++    eğer (ba_dugum(p, art, TK_IKILI, 2) ve metin_esit(dizi_al(p.a_deg, art), "+") ve ba_sayac(p, th_cocuk(p, art, 0), ad) ve ba_dugum(p, th_cocuk(p, art, 1), TK_TAM, 0)) == yanlış { ver ""; }
++    değişken h = th_cocuk(p, a, 0);
++    değişken c = th_cocuk(p, a, 1);
++    eğer (ba_dugum(p, h, TK_ERISIM, 1) ve ba_dugum(p, c, TK_CAGRI, 3)) == yanlış { ver ""; }
++    değişken f = th_cocuk(p, c, 0);
++    eğer (ba_dugum(p, f, TK_TANIMLAYICI, 0) ve br_yerlesik(p, f, "metin_birlestir") ve (cg_ara(p, "metin_birlestir") < 0)) == yanlış { ver ""; }
++    değişken s = th_cocuk(p, c, 1);
++    değişken x = th_cocuk(p, c, 2);
++    eğer (ba_dugum(p, s, TK_ERISIM, 1) ve metin_esit(dizi_al(p.a_deg, h), dizi_al(p.a_deg, s))) == yanlış { ver ""; }
++    eğer ifade_metin(p, h) != 1 { ver ""; }
++    değişken kok = th_cocuk(p, h, 0);
++    değişken diger = th_cocuk(p, s, 0);
++    eğer (ba_dugum(p, kok, TK_TANIMLAYICI, 0) ve ba_dugum(p, diger, TK_TANIMLAYICI, 0) ve metin_esit(dizi_al(p.a_deg, kok), dizi_al(p.a_deg, diger))) == yanlış { ver ""; }
++    eğer metin_baslar(cg_var_tip_bul(p, dizi_al(p.a_deg, kok)), "%") == yanlış { ver ""; }
++    eğer (ba_dugum(p, x, TK_METIN, 0) veya (ba_dugum(p, x, TK_TANIMLAYICI, 0) ve (cg_var_met_bul(p, dizi_al(p.a_deg, x)) == 1))) == yanlış { ver ""; }
++    değişken r = reg_str(yeni_reg(p));
++    yuva_ac(p, r, "{ i64, i64, ptr, ptr }");
++    yaz_str("  store i64 0, ptr "); ysat(r);
++    ver r;
++}
++işlev ba_govde(p: &değişken Ayr, b: tam32, r: metin) -> tam32 {
++    değişken a = th_cocuk(p, b, 0);
++    değişken yer = alan_adres_uret(p, th_cocuk(p, a, 0));
++    değişken s = reg_str(yeni_reg(p));
++    yaz_str("  "); yaz_str(s); yaz_str(" = load ptr, ptr "); ysat(yer);
++    değişken x = ifade_uret(p, th_cocuk(p, th_cocuk(p, a, 1), 2));
++    değişken v = reg_str(yeni_reg(p));
++    yaz_str("  "); yaz_str(v); yaz_str(" = call ptr @kdl_metin_biriktir(ptr ");
++    eğer p.tahliye_bolge == 1 { yaz_str(p.rho_ref); } değilse { yaz_str("null"); }
++    yaz_str(", ptr "); yaz_str(r); yaz_str(", ptr "); yaz_str(s); yaz_str(", ptr "); yaz_str(x); ysat(")");
++    yaz_str("  store ptr "); yaz_str(v); yaz_str(", ptr "); ysat(yer);
++    ver deyim_uret(p, th_cocuk(p, b, 1));
++}
+ işlev iken_uret(p: &değişken Ayr, idx: tam32) -> tam32 {   // `iken` döngüsü (kapılı döngüde iki kez üretilir, D-1272)
+     değişken cb: tam32 = dizi_al(p.a_cb, idx);
++    değişken br_alan = ba_yuva(p, idx);
+     değişken Lhead: metin = yeni_label(p);
+     değişken Lbody: metin = yeni_label(p);
+@@ -13895,5 +13950,6 @@
+         p.rho_iter = reg_str(ri);
+     }
+-    deyim_uret(p, dizi_al(p.cocuk, cb + 1));
++    eğer metin_uzunluk(br_alan) > 0 { ba_govde(p, th_cocuk(p, idx, 1), br_alan); }
++    değilse { deyim_uret(p, dizi_al(p.cocuk, cb + 1)); }
+     // F4.3 a2: gövde fall-through (bb_term==0) → back-edge ÖNCESİ ρ_iter serbest.
+     // ver-yolu VER handler'da serbest etti (bb_term==1 → atla, çift-serbest yok).

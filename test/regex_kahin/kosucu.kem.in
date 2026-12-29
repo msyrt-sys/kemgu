@@ -1,0 +1,30 @@
+// `tools/derleme/regex_kahin.py` koşucusu: girdi dosyasında sırayla desen ve metin satırları.
+kullan stdlib::regex::{ derle, tum_bul, tam_eslesir, ara_gruplar, ara, degistir };
+kullan stdlib::dosya::{ oku_satirlar };
+işlev yazs(n: tam32) { yazdir_metin(tam_metin(n olarak tam64)); yazdir_metin(" "); }
+işlev main() -> tam32 {
+    eşleş oku_satirlar(arg_al(1)) {
+        hata(e) => { ver 1; }
+        tamam(st) => {
+            değişken i = 0;
+            iken i + 1 < dizi_boyut(st) {
+                eşleş derle(st[i]) {
+                    hata(e) => { yazdir_metin("H "); yazdir_metin(e); }
+                    tamam(rx) => {
+                        değişken r = rx;
+                        eğer tam_eslesir(&değişken r, st[i + 1]) { yazdir_metin("T "); } değilse { yazdir_metin("- "); }
+                        eşleş ara(&değişken r, st[i + 1]) { değer(e) => { yazs(e.baslangic); yazs(e.uzunluk); } hiç => { yazdir_metin("yok "); } }
+                        yazdir_metin("| ");
+                        için e: tum_bul(&değişken r, st[i + 1]) { yazs(e.baslangic); yazs(e.uzunluk); }
+                        yazdir_metin("| ");
+                        eşleş ara_gruplar(&değişken r, st[i + 1]) { değer(y) => { için v: y { yazs(v); } } hiç => { yazdir_metin("yok "); } }
+                        yazdir_metin("| "); yazdir_metin(degistir(&değişken r, st[i + 1], "<é>"));
+                    }
+                }
+                yazdir("~~");
+                i = i + 2;
+            }
+        }
+    }
+    ver 0;
+}

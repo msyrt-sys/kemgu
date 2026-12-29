@@ -1,0 +1,7 @@
+kullan m08;
+işlev main() -> tam32 {
+    değişken r: tam64 = değer(41).m();
+    yazdir_tam64(r);
+    eğer r == 10000000041 { ver 0; }
+    ver 1;
+}

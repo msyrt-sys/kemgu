@@ -1,0 +1,2 @@
+kullan x1_a;
+genel sabit B: tam32 = x1_a::A;

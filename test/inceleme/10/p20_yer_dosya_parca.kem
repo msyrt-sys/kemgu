@@ -1,0 +1,13 @@
+// Satır 1630: "Açılamayan dosyanın tutamacında okuma -2, yazma 0 döner, kapatma etkisizdir."
+// Beklenen (belge): dosya_bayt_oku=-2, dosya_parca_oku=-2, dosya_yaz=0, dosya_bayt_yaz=0, dosya_parca_yaz=0 (yerlesik.md ise -1 der), dosya_kapat etkisiz
+işlev main() -> tam32 {
+    değişken d = dosya_ac("olmayan_dosya_gemini10_xyz", "okuma");
+    değişken buf: Dizi<dtam8> = [65, 66];
+    yazdir_tam(dosya_bayt_oku(d));
+    yazdir_tam(dosya_parca_oku(d, buf, 2, yanlış));
+    yazdir_tam(dosya_yaz(d, "a"));
+    yazdir_tam(dosya_bayt_yaz(d, 65));
+    yazdir_tam(dosya_parca_yaz(d, buf, 0, 1));
+    dosya_kapat(d);
+    ver 0;
+}

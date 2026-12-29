@@ -35,7 +35,7 @@ genel işlev sirali_dogrula<T>(xs: Dizi<T>) -> mantıksal {
     değişken n: tam32 = sirali_boyut(xs);
     değişken i: tam32 = 0;
     iken i < n - 1 {
-        eğer xs[i] > xs[i + 1] { ver yanlış; }
+        eğer değil (xs[i] <= xs[i + 1]) { ver yanlış; }   // NaN sıralı sayılmaz
         i = i + 1;
     }
     ver doğru;

@@ -1,0 +1,9 @@
+// Satır 1624-1627: "Kapatılan ya da yok edilen tutamaç bir daha geçerli olmaz; aynı kaynağın kopyaları da geçersizleşir. Kapalı tutamacı kullanmak ... paniktir."
+// Beklenen: k2 kopyası üzerinden kilit_al(k2) panikler (rc=134)
+işlev main() -> tam32 {
+    değişken k = kilit_olustur();
+    değişken k2 = k;
+    kilit_yok(k);
+    kilit_al(k2);
+    ver 0;
+}

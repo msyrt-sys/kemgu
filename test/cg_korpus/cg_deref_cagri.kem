@@ -1,0 +1,14 @@
+// [D-1287] `(*q)(x)`: başvurunun gösterdiği işlev değeri çağrılır (üretim duruyordu)
+yapı P { a: tam64; b: tam32; }
+işlev art(x: P, y: metin) -> metin { eğer x.b == 7 { ver y; } ver ""; }
+işlev p2() -> P { ver P { a: 8589934592, b: 42 }; }
+işlev main() -> tam32 {
+    değişken f: işlev(P, metin) -> metin = art;
+    değişken q = &f; değişken qq = &q;
+    eğer (*q)(P { a: 1, b: 7 }, "abc") != "abc" { ver 1; }
+    eğer (**qq)(P { a: 1, b: 7 }, "abc") != "abc" { ver 2; }
+    değişken h = p2; değişken r = &h;
+    değişken z = 5; değişken k = |x: tam32| x + z; değişken s = &k;
+    eğer (*s)(1) != 6 { ver 3; }
+    ver (*r)().b;
+}

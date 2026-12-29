@@ -1,0 +1,33 @@
+yapı K<T> { ch: T; }
+
+işlev gonder(k: &K<kanal<Dizi<tam64>>>, x: Dizi<tam64>) -> tam32 {
+    kanal_gönder(k.ch, x);
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken ch: kanal<Dizi<tam64>> = kanal_oluştur(4);
+    değişken d: Dizi<tam64> = [1, 2];
+    eşleş görev_başlat(|| {
+        değişken a: Dizi<tam64> = kanal_al(ch);
+        değişken i: tam32 = 0;
+        iken i < 2000000 {
+            a[0] = i olarak tam64;
+            i = i + 1;
+        }
+        ver a[0];
+    }) {
+        tamam(g) => {
+            gonder(&K { ch: ch }, d);
+            değişken j: tam32 = 0;
+            iken j < 2000000 {
+                d[0] = j olarak tam64;
+                j = j + 1;
+            }
+            değişken r: tam64 = görev_birleştir(g);
+            yazdir_tam64(r + d[0]);
+            ver 0;
+        }
+        hata(_) => { ver 1; }
+    }
+}

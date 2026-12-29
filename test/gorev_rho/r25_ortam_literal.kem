@@ -1,0 +1,13 @@
+// [D-1333] G381: yakalayan LİTERAL kapanışın ortamı yalnız görevindir; birleştirmede bırakılır (sızıntı yok). Döngüde her görev kendi ortamını alır.
+// RHO_BEKLE: 1,1,1
+// ORTAM_BEKLE: 1,1,1
+// SIZINTI_BEKLE: yok
+işlev bekle(s: sonuç<görev<tam32>, metin>) -> tam32 { eşleş s { tamam(g) => { ver görev_birleştir(g); } hata(_) => { ver 0 - 100; } } }
+işlev main() -> tam32 {
+    değişken x: tam32 = 3;
+    değişken b: tam64 = 5;
+    değişken t: tam32 = bekle(görev_başlat(|| x + 1));
+    değişken i: tam32 = 0;
+    iken i < 5 { t = t + bekle(görev_başlat(|| { değişken y: tam32 = i; x = x + 1; ver y + x; })); i = i + 1; }
+    ver t + bekle(görev_başlat(|| x + (b olarak tam32))) + x - 3;
+}

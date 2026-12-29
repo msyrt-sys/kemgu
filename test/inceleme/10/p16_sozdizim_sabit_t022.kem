@@ -1,0 +1,16 @@
+// Satır 193-195: "Sabite, elemanına ya da alanına atama ve sabite &değişken alma T022 ile reddedilir; &değişken kendin metodu da çağrılamaz."
+// Beklenen: 6 satırın tamamı T022 ile reddedilmeli
+yapı Kutu { x: tam32; }
+uygula Kutu { işlev degistir(&değişken kendin) { kendin.x = 9; } }
+sabit D: Dizi<tam32> = [1, 2, 3, 4];
+sabit K: Kutu = Kutu { x: 5 };
+işlev main() -> tam32 {
+    D[0] = 9;
+    K.x = 9;
+    değişken r = &değişken D;
+    K.degistir();
+    dizi_ekle(D, 9);
+    değişken v: vektör<tam32, 4> = vektor_doldur(1);
+    vektor_sakla(D, 0, v);
+    ver 0;
+}

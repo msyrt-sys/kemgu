@@ -1,0 +1,42 @@
+yapı G<T> { v: T; }
+uygula Dizi<sonuç<tam64, tam32>> {
+    işlev m1(&kendin) -> tam64 {
+        eşleş kendin[0] {
+            tamam(v) => { ver v + 10000000000; }
+            hata(e) => { ver (e olarak tam64) + 10000000000; }
+        }
+    }
+}
+uygula seçimlik<sonuç<tam64, tam32>> {
+    işlev m2(&kendin) -> tam64 {
+        eşleş kendin {
+            değer(s) => {
+                eşleş s {
+                    tamam(v) => { ver v + 10000000000; }
+                    hata(e) => { ver (e olarak tam64) + 10000000000; }
+                }
+            }
+            hiç => { ver 0; }
+        }
+    }
+}
+uygula G<sonuç<tam64, tam32>> {
+    işlev m3(&kendin) -> tam64 {
+        eşleş kendin.v {
+            tamam(v) => { ver v + 10000000000; }
+            hata(e) => { ver (e olarak tam64) + 10000000000; }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken r1: tam64 = [hata(41)].m1();
+    değişken r2: tam64 = değer(hata(41)).m2();
+    değişken r3: tam64 = G { v: hata(41) }.m3();
+    değişken r4: tam64 = [tamam(41)].m1();
+    yazdir_tam64(r1);
+    yazdir_tam64(r2);
+    yazdir_tam64(r3);
+    yazdir_tam64(r4);
+    eğer (r1 == 10000000041) ve (r2 == 10000000041) ve (r3 == 10000000041) ve (r4 == 10000000041) { ver 0; }
+    ver 1;
+}

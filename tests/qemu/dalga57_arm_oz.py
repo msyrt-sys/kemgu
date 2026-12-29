@@ -20,12 +20,12 @@ def kos(w, d):
     assert 65536 < len(tam) <= KAPASITE
     clang_olc(w, d, 'aarch64', tam)
     adres = semboller(w / 'ir.elf')['kem_bump']
-    assert TABAN <= adres < TABAN + 0xf0000
+    assert TABAN <= adres < TABAN + 0x110000
     olcumler = []
 
     def say(q, tur):
         # KELF_USTK + 40, sonuç kodunun ardından gelen iki sözcük.
-        tik, frekans = struct.unpack('<QQ', bellek(q, tur, SAYFA + 0x100000 + 40, 16))
+        tik, frekans = struct.unpack('<QQ', bellek(q, tur, SAYFA + 0x1ff000 + 40, 16))
         bump, = struct.unpack('<Q', bellek(q, tur, SAYFA + adres - TABAN, 8))
         olcumler.append((tik * 1000 / frekans, bump - 0x54110000))
 

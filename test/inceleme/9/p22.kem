@@ -1,0 +1,10 @@
+işlev main() -> tam32 {
+    değişken h: DosyaTutamacı = dosya_ac("test/inceleme/9/p22.kem", "okuma");
+    dosya_kapat(h);
+    değişken b: Dizi<dtam8> = [];
+    değişken r1: tam32 = dosya_parca_oku(h, b, 4, yanlış);
+    değişken r2: tam32 = dosya_parca_yaz(h, b, 0, 0);
+    yazdir_tam(r1 + r2);
+    eğer (r1 == -2) ve (r2 == -1) { ver 0; }
+    ver 1;
+}

@@ -1,0 +1,6 @@
+test/dilkural129/*	calistir_surucu_konak calistir_dil_tanimi
+tools/belge/*129*	calistir_surucu_konak calistir_dil_tanimi
+otomasyon/chatgpt/codex129_*	calistir_dil_tanimi
+docs/drivers/codex129*	calistir_dil_tanimi
++belgeler/dil/*	calistir_surucu_konak
++tests/drivers/mk/129-dilkural.mk	calistir_surucu_konak

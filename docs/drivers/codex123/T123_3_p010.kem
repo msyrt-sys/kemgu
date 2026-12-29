@@ -1,0 +1,2 @@
+yapı Halka<T> { veri: T; }
+işlev kur<T>(x: T) -> Halka<T> { ver Halka<T> { veri: x }; }

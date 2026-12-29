@@ -1,0 +1,100 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -1873,4 +1873,16 @@
+     eğer dizi_boyut(p.ph_kod) >= 100 { p.ph_kis = 1; }
+     eğer p.ph_kis == 1 { ver 0; }
++    değişken ek: metin = "";
++    eğer metin_esit(kod, "P319") ve sim_mi(p, "BUYUK_ESIT") { ek = "'>=' tek işleçtir. Tipi kapatan '>' ile '=' arasına boşluk koyun."; }
++    eğer metin_esit(kod, "P051") ve sim_mi(p, "OZELLIK") { ek = "Özellik bildiriminin önüne 'genel' yazılamaz. 'genel' sözcüğünü kaldırın."; }
++    eğer metin_esit(kod, "P220") ve sim_mi(p, "EGER") { ek = "Desenden sonra '=>' bekleniyor. Koşulu kolun içinde 'eğer' ile sınayın."; }
++    değişken i: tam32 = p.imlec;
++    eğer metin_esit(kod, "P010") ve (i >= 4) ve sim_mi(p, "SOL_SUSLU")
++      ve metin_esit(tip_i(p, i - 1), "BUYUK") ve metin_esit(tip_i(p, i - 2), "TANIMLAYICI")
++      ve metin_esit(tip_i(p, i - 3), "KUCUK") ve metin_esit(tip_i(p, i - 4), "TANIMLAYICI") {
++        değişken ad: metin = lex_i(p, i - 4);
++        ek = metin_agac_birlestir([ad, "<", lex_i(p, i - 2), "> bir tip yazımıdır. Değeri ", ad, " { … } ile kurun."]);
++    }
++    eğer metin_uzunluk(ek) > 0 { dizi_ekle(p.ek_i, dizi_boyut(p.ph_kod)); dizi_ekle(p.ek_ad, ek); }
+     eğer metin_esit(kod, "P046") { dizi_ekle(p.ek_i, dizi_boyut(p.ph_kod)); dizi_ekle(p.ek_ad, sim_lex(p)); }
+     dizi_ekle(p.ph_kod, kod);
+@@ -18884,5 +18896,5 @@
+     eğer metin_esit(k, "P000") { ver "sozdizimi hatasi"; }
+     eğer metin_esit(k, "P001") { ver "ust duzey tanim bekleniyor (islev/yapi/cesit/ozellik/uygula/kullan/disa/modul/sabit)"; }
+-    eğer metin_esit(k, "P010") { ver "ifade bekleniyor"; }
++    eğer metin_esit(k, "P010") { ver "Burada bir ifade bekleniyor. Eksik değeri veya işleci denetleyin."; }
+     eğer metin_esit(k, "P011") { ver "tip bekleniyor"; }
+     eğer metin_esit(k, "P012") { ver "parametre adi bekleniyor"; }
+@@ -18917,6 +18929,6 @@
+     eğer metin_esit(k, "P045") { ver "alias adi bekleniyor"; }
+     eğer metin_esit(k, "P050") { ver "'disa' sonrasi tanim bekleniyor (islev/yapi/sabit)"; }
+-    eğer metin_esit(k, "P051") { ver "'genel' sonrasi tanim bekleniyor"; }
+-    eğer metin_esit(k, "P046") { ver "ayrılmış sözcük ad olarak kullanılamaz"; }
++    eğer metin_esit(k, "P051") { ver "'genel' sonrası geçersiz. İşlev, yapı, çeşit, sabit veya seçili ya da yıldızlı 'kullan' yazın."; }
++    eğer metin_esit(k, "P046") { ver "Bu sözcük ayrılmıştır. Başka bir ad seçin"; }
+     eğer metin_esit(k, "P060") { ver "modul adi bekleniyor"; }
+     eğer metin_esit(k, "P061") { ver "'{' bekleniyor"; }
+@@ -18954,5 +18966,5 @@
+     eğer metin_esit(k, "P214") { ver "yapi deseninde alan adi bekleniyor"; }
+     eğer metin_esit(k, "P215") { ver "yapi deseninde '}' bekleniyor"; }
+-    eğer metin_esit(k, "P220") { ver "esles kolunda '=>' bekleniyor"; }
++    eğer metin_esit(k, "P220") { ver "Eşleşme kolunda desenden sonra '=>' yazın."; }
+     eğer metin_esit(k, "P221") { ver "esles kolu sonunda ';' bekleniyor"; }
+     eğer metin_esit(k, "P230") { ver "esles govdesi icin '{' bekleniyor"; }
+@@ -18981,5 +18993,5 @@
+     eğer metin_esit(k, "P318") { ver "tip argumani listesi bos olamaz (en az bir tip yazin)"; }
+     eğer metin_esit(k, "P318b") { ver "Dizi<T> tam olarak bir tip argumani gerektirir"; }
+-    eğer metin_esit(k, "P319") { ver "generic tip argumanlari '>' ile kapanmali"; }
++    eğer metin_esit(k, "P319") { ver "Tip argümanlarını '>' ile kapatın."; }
+     eğer metin_esit(k, "P330") { ver "tekkez<...> icin '<' bekleniyor"; }
+     eğer metin_esit(k, "P331") { ver "tekkez<...> icin '>' bekleniyor"; }
+@@ -19009,5 +19021,5 @@
+     eğer metin_esit(k, "T005") { ver "indeks tamsayi olmali"; }
+     eğer metin_esit(k, "T006") { ver "cagri icin islev tipi gerek"; }
+-    eğer metin_esit(k, "T007") { ver "alan erisimi yapi tipi gerek"; }
++    eğer metin_esit(k, "T007") { ver "Bu alıcıda alana erişilemiyor. Alıcının tipini denetleyin."; }
+     eğer metin_esit(k, "T008") { ver "indeksleme dizi tipi gerek"; }
+     eğer metin_esit(k, "T009") { ver "alan bulunamadi"; }
+@@ -19061,5 +19073,10 @@
+     değişken k: tam32 = 0;
+     iken k < dizi_boyut(p.ek_i) {
+-        eğer dizi_al(p.ek_i, k) == i { ver metin_birlestir(tani_metni(kod), metin_birlestir(": ", dizi_al(p.ek_ad, k))); }
++        eğer dizi_al(p.ek_i, k) == i {
++            eğer metin_esit(kod, "T031") { ver metin_birlestir("Özellik bulunamadı. Sınırdaki adı ve kapsamını denetleyin: ", dizi_al(p.ek_ad, k)); }
++            eğer metin_esit(kod, "P010") veya metin_esit(kod, "P051") veya metin_esit(kod, "P220")
++              veya metin_esit(kod, "P319") veya metin_esit(kod, "T007") { ver dizi_al(p.ek_ad, k); }
++            ver metin_birlestir(tani_metni(kod), metin_birlestir(": ", dizi_al(p.ek_ad, k)));
++        }
+         k = k + 1;
+     }
+@@ -25576,4 +25593,10 @@
+ }
+ işlev sekil_hata(p: &değişken Ayr, idx: tam32, kod: metin) -> tam32 {
++    eğer metin_esit(kod, "T007") ve (dizi_al(p.a_tk, idx) == TK_ERISIM) ve (dizi_al(p.a_cs, idx) > 0) {
++        değişken al: metin = metot_alici_tipi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)));
++        eğer tp_adi_mi(p, al) {
++            tani_ek(p, metin_agac_birlestir([al, " için '", dizi_al(p.a_deg, idx), "' bulunamadı. Alıcının özellik sınırını denetleyin."]));
++        }
++    }
+     dizi_ekle(p.th_kod, kod);
+     dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
+@@ -25980,5 +26003,5 @@
+     iken i < liste_say_k(bl) {
+         değişken bd: metin = sinir_coz(p, liste_oge_k(bl, i), pa, pt);
+-        eğer ozellik_var_mi(p, tam_ad(bd)) == yanlış { eğer metin_baslar(t, "%") == yanlış { sekil_hata(p, yer, "T031"); } }
++        eğer ozellik_var_mi(p, tam_ad(bd)) == yanlış { eğer metin_baslar(t, "%") == yanlış { tani_ek(p, tam_ad(bd)); sekil_hata(p, yer, "T031"); } }
+         değilse eğer sinir_sagla(p, t, bd) == yanlış { sekil_hata(p, yer, "T030"); }
+         i = i + 1;
+@@ -26145,5 +26168,5 @@
+     eğer dizi_al(p.a_tk, on) == TK_ISLEV { ver 0; }
+     değişken oz: metin = nokta_son(uyg_oz_adi(p, on));
+-    eğer ozellik_var_mi(p, oz) == yanlış { sekil_hata(p, on, "T031"); ver 0; }
++    eğer ozellik_var_mi(p, oz) == yanlış { tani_ek(p, oz); sekil_hata(p, on, "T031"); ver 0; }
+     değişken sinir: tam32 = dzt_ilk(&değişken p.uyn_x, p.uyg_nd, u);   // kendisinden önceki satırlar
+     eğer sinir < 0 { sinir = dizi_boyut(p.uyg_nd); }
+@@ -26279,5 +26302,5 @@
+     i = 0;
+     iken i < dizi_boyut(p.bs_ad) {
+-        eğer ozellik_var_mi(p, dizi_al(p.bs_ad, i)) == yanlış { dizi_ekle(p.th_kod, "T031"); dizi_ekle(p.th_sat, dizi_al(p.bs_sat, i)); dizi_ekle(p.th_sut, dizi_al(p.bs_sut, i)); }
++        eğer ozellik_var_mi(p, dizi_al(p.bs_ad, i)) == yanlış { tani_ek(p, dizi_al(p.bs_ad, i)); dizi_ekle(p.th_kod, "T031"); dizi_ekle(p.th_sat, dizi_al(p.bs_sat, i)); dizi_ekle(p.th_sut, dizi_al(p.bs_sut, i)); }
+         i = i + 1;
+     }

@@ -87,7 +87,7 @@ def nul(k):
         d = Path(tmp)
         for ad, (veri, s, u) in ornek.items():
             rc, t = denetle(veri)
-            esit("nul " + ad, (rc, [x[:3] for x in t], "NUL bayti" in t[0][3]), (1, [("L013", s, u)], True))
+            esit("nul " + ad, (rc, [x[:3] for x in t], "NUL veya geçersiz UTF-8" in t[0][3]), (1, [("L013", s, u)], True))
             (d / "a.kem").write_bytes(veri)
             for kip in ("--llvm", "--arayuz", "--bagimliliklar"):
                 p = subprocess.run([KEM, kip, d / "a.kem"], capture_output=True, timeout=10)

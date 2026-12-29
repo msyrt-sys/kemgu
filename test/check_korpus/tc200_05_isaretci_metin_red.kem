@@ -1,0 +1,6 @@
+// `*T olarak metin` yalnız `güvensiz` içinde: E002 3, 4
+işlev f(p: *tam8) -> metin {
+    değişken s = p olarak metin;
+    ver p olarak metin;
+}
+işlev g(p: *tam8) -> metin { güvensiz { ver p olarak metin; } }

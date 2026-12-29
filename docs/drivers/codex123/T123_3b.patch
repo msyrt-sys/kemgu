@@ -1,0 +1,40 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -990,5 +990,17 @@
+         değişken o: tam32 = dizi_al(p.t_off, t);
+         eğer (dizi_boyut(p.ph_kod) > n) ve (kb(p.kbayt, o) == 192) ve (kb(p.kbayt, o + 1) == 128) {
+-            dizi_ekle(p.ek_i, n); dizi_ekle(p.ek_ad, "NUL bayti (dosya bozuk ya da UTF-8 metin degil)");
++            dizi_ekle(p.ek_i, n); dizi_ekle(p.ek_ad, "NUL veya geçersiz UTF-8");
++        }
++        değilse eğer (dizi_boyut(p.ph_kod) > n) ve metin_esit(dizi_al(p.ph_kod, n), "L013") {
++            değişken b: tam32 = kb(p.kbayt, o);
++            değişken uz: tam32 = utf8_uz(b);
++            değişken ad: metin = karakter_deger(b);
++            eğer (b >= 32) ve (b != 127) ve (uz > 0) ve (o + uz <= dizi_boyut(p.kbayt)) {
++                ad = metin_baytlardan(p.kbayt, o, uz);
++            }
++            // Boş ek, önceki L013'te gösterilmiş UTF-8 devam baytını işaretler.
++            eğer (b >= 128) ve (b < 192) ve (n > 0) ve metin_esit(dizi_al(p.ph_kod, n - 1), "L013")
++              ve (dizi_al(p.ph_sat, n) == dizi_al(p.ph_sat, n - 1)) ve (dizi_al(p.ph_sut, n) == dizi_al(p.ph_sut, n - 1) + 1) { ad = ""; }
++            dizi_ekle(p.ek_i, n); dizi_ekle(p.ek_ad, ad);
+         }
+         p.lh_i = p.lh_i + 1;
+@@ -18870,5 +18882,5 @@
+     eğer metin_esit(k, "L012") { ver "kapatilmamis blok yorum"; }
+     eğer metin_esit(k, "L011") { ver "gecersiz raw metin baslangici"; }
+-    eğer metin_esit(k, "L013") { ver "beklenmeyen karakter"; }
++    eğer metin_esit(k, "L013") { ver "Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin"; }
+     eğer metin_esit(k, "L014") { ver "kapatilmamis metin literali"; }
+     eğer metin_esit(k, "L015") { ver "kapatilmamis raw metin literali"; }
+@@ -19122,4 +19134,11 @@
+     iken i < dizi_boyut(kod) {
+         değişken tekrar: mantıksal = yanlış;
++        eğer metin_esit(dizi_al(kod, i), "L013") {
++            değişken e: tam32 = 0;
++            iken e < dizi_boyut(p.ek_i) {
++                eğer (dizi_al(p.ek_i, e) == i) ve (metin_uzunluk(dizi_al(p.ek_ad, e)) == 0) { tekrar = doğru; }
++                e = e + 1;
++            }
++        }
+         değişken j: tam32 = 0;
+         iken j < i {

@@ -1,0 +1,16 @@
+yapı T { ch: kanal<Dizi<tam64>>; }
+yapı K<T> { x: T; }
+
+işlev kullan_k(k: K<tam32>, d: Dizi<tam64>) -> tam64 {
+    ver (k.x olarak tam64) + d[0];
+}
+
+işlev main() -> tam32 {
+    değişken k: K<tam32> = K { x: 1 };
+    değişken d: Dizi<tam64> = [2];
+    değişken a: tam64 = kullan_k(k, d);
+    d[0] = 10;
+    yazdir_tam64(a + d[0]);
+    eğer (a + d[0]) == 13 { ver 0; }
+    ver 1;
+}

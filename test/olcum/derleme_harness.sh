@@ -15,6 +15,7 @@ n=$(grep -c 'extractvalue %Ayr ' build/codegen.ll || true)
 w=$(mktemp -d build/derleme-olcum.XXXXXX)
 source test/calisma_dizini.sh
 calisma_izle "$w"
+python3 test/olcum/ic_ice.py "$w/ic_ice"   # [D-1296]
 UEFI_CALISMA_DIZINI="$w/uefi" UEFI_YALNIZ_DERLE=1 UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
 python3 test/olcum/derleme.py "$w/uefi/comb.kem" "$w" "$@"
 # JSON kullanıcıya sunulan kalıcı ölçüm ürünüdür. IR ve geçici ikililer temizlenir.

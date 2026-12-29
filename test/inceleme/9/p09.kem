@@ -1,0 +1,7 @@
+kullan m09;
+işlev main() -> tam32 {
+    değişken r1: tam64 = m09::C::V(41).m();
+    yazdir_tam64(r1);
+    eğer r1 == 10000000041 { ver 0; }
+    ver 1;
+}

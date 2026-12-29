@@ -1,0 +1,10 @@
+uygula<T, E> Dizi<sonuç<T, E>> {
+    işlev m(&kendin, x: T, y: E) -> E {
+        eşleş (*kendin)[0] { tamam(_) => { ver y; } hata(e) => { ver e; } }
+    }
+}
+işlev main() -> tam32 {
+    değişken n: tam32 = 1;
+    değişken s: metin = [hata(n)].m("a", "abc");
+    ver metin_uzunluk(s);
+}

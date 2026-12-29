@@ -1,0 +1,12 @@
+// Satır 1330: "Yerel bir adla çağrılan işlev, metin karşılaştırması ve değeri tahsis isteyen sabit de reddedilir."
+// Beklenen: generic gerçekzamanlı işlevde metin == (RT004) ve modül sabiti m::D (RT001) reddedilmeli
+modül m {
+    genel sabit D: Dizi<tam32> = [1, 2];
+}
+gerçekzamanlı işlev es<T>(a: T, b: T) -> mantıksal { ver a == b; }
+gerçekzamanlı işlev oku() -> tam32 { ver m::D[0]; }
+işlev main() -> tam32 {
+    eğer es("ab", metin_birlestir("a", "b")) { yazdir_tam(1); }
+    yazdir_tam(oku());
+    ver 0;
+}

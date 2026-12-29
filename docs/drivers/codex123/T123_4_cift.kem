@@ -1,0 +1,1 @@
+işlev main() { değişken tartı = 2; değişken tortu = 2; değişken tartm = 2; yazdir_tam(tarta); }

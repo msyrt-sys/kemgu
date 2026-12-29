@@ -1,0 +1,22 @@
+// Generic `gerçekzamanlı` gövdedeki `==` ve `!=`, T = metin çağrısında sorulur: RT004 12, 13, 14, 16, 17, 18
+gerçekzamanlı işlev es<T>(a: T, b: T) -> mantıksal { ver a != b; }
+gerçekzamanlı işlev dis<U>(a: U, b: U) -> mantıksal { ver es(a, b); }
+işlev duz<U>(a: U, b: U) -> mantıksal { ver dis(b, a); }
+işlev baska<T>(a: T, b: T) -> mantıksal { ver a == b; }
+yapı K<T> { v: T; }
+uygula<T> K<T> {
+    gerçekzamanlı işlev ayni(&kendin, o: T) -> mantıksal { ver kendin.v == o; }
+    gerçekzamanlı işlev yerel(&kendin, o: T) -> mantıksal { değişken q = kendin.v; ver o == q; }
+}
+işlev main() -> tam32 {
+    değişken a = es("a", "b");
+    değişken b = dis("a", "b");
+    değişken c = duz("a", "b");
+    değişken k = K { v: "a" };
+    değişken d = k.ayni("a");
+    değişken e = k.yerel("a");
+    değişken f = es::<metin>("a", "b");
+    değişken k2 = K { v: 1 };
+    eğer es(1, 2) ve duz(1, 2) ve baska("a", "a") ve k2.ayni(1) ve k2.yerel(1) { ver 42; }
+    ver 0;
+}

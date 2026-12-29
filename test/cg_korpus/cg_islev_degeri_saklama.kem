@@ -1,0 +1,58 @@
+// [D-1308] Geçerli: kaçıran kapanış (`|x| yolla(k, x)`) programda var, ama yazılan dizi ona hiç verilmiyor. Hiçbiri L002 almaz.
+yapı C3 { genel f: işlev(Dizi<tam32>) -> tam32; }
+yapı S3 { genel veri: Dizi<tam32>; genel f: işlev(Dizi<tam32>) -> tam32; }
+yapı D3 { genel ic: C3; }
+yapı H3 { genel h: işlev(işlev(Dizi<tam32>) -> tam32, Dizi<tam32>) -> tam32; }
+yapı A3 { genel n: tam32; }
+yapı B3 { genel n: tam32; }
+özellik Oy { işlev oay(&değişken kendin, f: işlev(Dizi<tam32>) -> tam32); }
+uygula Oy için C3 { işlev oay(&değişken kendin, f: işlev(Dizi<tam32>) -> tam32) { kendin.f = f; } }
+uygula C3 {
+    işlev ayarla(&değişken kendin, f: işlev(Dizi<tam32>) -> tam32) { kendin.f = f; }
+    işlev ayarla2(&değişken kendin, f: işlev(Dizi<tam32>) -> tam32) { kendin.ayarla(f); }
+    işlev calistir(&kendin, d: Dizi<tam32>) -> tam32 { ver (kendin.f)(d); }
+    işlev al(&kendin) -> işlev(Dizi<tam32>) -> tam32 { ver kendin.f; }
+}
+uygula S3 {
+    işlev ayarla(&değişken kendin, f: işlev(Dizi<tam32>) -> tam32) { kendin.f = f; }
+    işlev calistir(&kendin) -> tam32 { ver (kendin.f)(kendin.veri); }
+}
+işlev yolla(k: kanal<Dizi<tam32>>, x: Dizi<tam32>) -> tam32 { değişken _ = kanal_gönder(k, x); ver 0; }
+işlev topla(d: Dizi<tam32>) -> tam32 { ver d[0]; }
+işlev koy(s: &değişken C3, f: işlev(Dizi<tam32>) -> tam32) { s.f = f; }
+işlev ilk(f: işlev(Dizi<tam32>) -> tam32, g: işlev(Dizi<tam32>) -> tam32) -> işlev(Dizi<tam32>) -> tam32 { ver f; }
+işlev dig(f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 { ver f(d); }
+uygula A3 { işlev cal(&kendin, f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 { değişken r = f(d); d[0] = 41; ver r; } }
+uygula B3 { işlev cal(&kendin, f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 { ver f(d); } }
+işlev guv(f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 { değişken r = f(d); d[0] = 41; ver r; }
+işlev guvenli() -> C3 { ver C3 { f: |x: Dizi<tam32>| x[0] }; }
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(16);
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken s = S3 { veri: d, f: |x: Dizi<tam32>| x[0] };
+    s.ayarla(|x: Dizi<tam32>| yolla(k, x)); s.veri[0] = 3;                          // saklandı, çağrılmadı
+    eğer d[0] != 3 { ver 1; }
+    değişken c = guvenli(); değişken y = |x: Dizi<tam32>| yolla(k, x); y([9]);
+    eğer (c.f)(d) != 3 { ver 2; }                          // dönen kapanış görülüyor
+    d[0] = 4;
+    değişken p = ilk(|x: Dizi<tam32>| x[0], |x: Dizi<tam32>| yolla(k, x));
+    eğer p(d) != 4 { ver 3; }
+    d[0] = 5;
+    değişken a = A3 { n: 1 }; değişken b = B3 { n: 1 };
+    b.cal(|x: Dizi<tam32>| yolla(k, x), [7]);                                       // `B3.cal` yazmaz
+    eğer (a.cal(|x: Dizi<tam32>| x[0], d) != 5) veya (d[0] != 41) { ver 4; }
+    değişken g = guv; değişken h = dig;
+    h(|x: Dizi<tam32>| yolla(k, x), [8]);                                           // `dig` yazmaz
+    d[0] = 6;
+    eğer (g(|x: Dizi<tam32>| x[0], d) != 6) veya (d[0] != 41) { ver 5; }
+    değişken u = H3 { h: dig }; (u.h)(|x: Dizi<tam32>| yolla(k, x), [8]); u.h = guv;
+    eğer (u.h)(|x: Dizi<tam32>| x[0], d) != 41 { ver 6; }
+    değişken e = |x: Dizi<tam32>| yolla(k, x);
+    değişken c2 = C3 { f: |x: Dizi<tam32>| x[0] }; değişken w = || { c2.ayarla(e); ver 0; }; w();   // kapanış `c2`nin kopyasını değiştirir
+    değişken c3 = C3 { f: topla }; değişken c4 = c3; c4.ayarla(e);                                  // `c4` da kopyadır
+    d[0] = 7;
+    eğer (c2.f)(d) + (c3.f)(d) != 14 { ver 7; }
+    d[0] = 8;
+    değişken n: tam32 = kanal_al(k)[0] + kanal_al(k)[0] + kanal_al(k)[0];   // 9, 7, 8
+    ver n + kanal_al(k)[0] + 10;
+}

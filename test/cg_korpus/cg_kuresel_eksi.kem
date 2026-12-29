@@ -1,0 +1,19 @@
+// Küresel başlangıçta eksi literal ve karakter (`'A'` 0 yazılıyordu).
+küresel değişken a: tam32 = -5;
+küresel değişken b: kesirli64 = -1.5;
+küresel değişken c: kesirli32 = -0.25;
+küresel değişken d: tam64 = -9223372036854775808;
+küresel değişken e: tam8 = -128;
+küresel değişken f: kesirli64 = -0.0;
+küresel değişken g: karakter = 'A';
+işlev main() -> tam32 { güvensiz {
+    yazdir_tam(a);
+    yazdir_metin(kesirli_metin(b));
+    yazdir_metin(kesirli_metin(c olarak kesirli64));
+    yazdir_tam64(d);
+    yazdir_tam(e olarak tam32);
+    eğer 1.0 / f < 0.0 { yazdir_tam(1); }
+    yazdir_tam(g olarak tam32);
+    a = a - 1;
+    ver a + 48;
+} }

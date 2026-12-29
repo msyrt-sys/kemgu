@@ -1,0 +1,5 @@
+genel işlev uyg(cb: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 {
+    değişken r: tam32 = cb(d);
+    d[0] = 41;
+    ver d[0] + r;
+}

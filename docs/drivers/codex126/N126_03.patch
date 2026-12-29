@@ -1,0 +1,32 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -25,4 +25,5 @@
+ yapı Ith { yaz: Dizi<metin>; ad: Dizi<metin>; dos: Dizi<metin>; diz: Dizi<metin>; yx: Dzn; ax: Dzn; }
+ yapı Ayr {
++    tn_yer_dizin: Dzn;
+     oz_sira: Dzn;
+     kaynak: metin;
+@@ -5908,11 +5909,10 @@
+     eğer metin_icerir(ad, "$") { ver ad; }
+     değişken y: metin = "";
+-    değişken i: tam32 = 0;
+-    iken i < dizi_boyut(p.tn_ad) {
+-        eğer metin_esit(dizi_al(p.tn_ad, i), ad) {
+-            y = dizi_al(p.tn_yer, i);
+-            eğer metin_uzunluk(y) == 0 { ver ad; }
+-        }
+-        i = i + 1;
++    // Boş yer öncelikli, aksi halde son eşleşme kazanır.
++    değişken i: tam32 = dz_ilk(&değişken p.tn_yer_dizin, p.tn_ad, ad);
++    iken i >= 0 {
++        y = dizi_al(p.tn_yer, i);
++        eğer metin_uzunluk(y) == 0 { ver ad; }
++        i = dz_sonraki(&değişken p.tn_yer_dizin, i);
+     }
+     ver ayri_ad(ad, ck_es(p, y));
+@@ -37677,4 +37677,5 @@
+     değişken bost: Dizi<tam32> = [];   // `Dzn`lerin ortak boş dizisi: ilk sorgu kendi dizilerini kurar, buna yazılmaz
+     ver Ayr {
++        tn_yer_dizin: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
+         oz_sira: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost },
+         kaynak: kaynak, lh_tok: [], lh_kod: [], lh_i: 0, kbayt: [],

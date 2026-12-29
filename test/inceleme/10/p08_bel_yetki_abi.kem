@@ -1,0 +1,20 @@
+// Satır 1110-1116: "Yetki kaynak türünü taşır ve lineerdir. Kaynak numarası sabittir... İkinci argüman izin bitlerini taşır... delege(y, izin) alt yetki verir."
+// Beklenen: y kaynak_tipi=3, izin=3, iptal=0; y2 = delege(y, 1) -> kaynak_tipi=3, izin=1, iptal=0
+işlev main() -> tam32 {
+    // Bellek yetkisi oluşturup alt yetki delegasyonunu doğrula
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    // Alt yetki izin bitlerini doğrulamak için delege et
+    değişken y2: yetki<Bellek> = delege(y, 1);
+    güvensiz {
+        değişken p1: *dtam16 = (&y) olarak *dtam16;
+        değişken p2: *dtam16 = (&y2) olarak *dtam16;
+        // KdlYetki: [0..3]=id(u64), [4]=kaynak_tipi(u16), [5]=izin(u16), [6]=iptal(u8)
+        yazdir_tam(p1[4] olarak tam32);
+        yazdir_tam(p1[5] olarak tam32);
+        yazdir_tam(p2[4] olarak tam32);
+        yazdir_tam(p2[5] olarak tam32);
+    }
+    geri_al(y2);
+    geri_al(y);
+    ver 0;
+}

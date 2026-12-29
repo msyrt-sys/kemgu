@@ -1,0 +1,12 @@
+kullan m19;
+özellik Cv<T> {
+    işlev w(&kendin, x: T) -> tam32;
+}
+yapı Q { n: tam32; }
+uygula m19::Cv için Q {
+    işlev al(&kendin) -> tam32 { ver kendin.n; }
+}
+işlev main() -> tam32 {
+    değişken q = Q { n: 42 };
+    ver q.al();
+}

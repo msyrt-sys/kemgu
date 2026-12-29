@@ -1,0 +1,15 @@
+// [D-1308] Geçerli: kaçıran kapanış programda var, yazılan dizi ona verilmiyor.
+kullan d1308_alt; kullan d1308_alt::*;
+yapı Z { n: tam32; }
+uygula Cal için Z { işlev cal(&kendin, f: işlev(Dizi<tam32>) -> tam32, d: Dizi<tam32>) -> tam32 { ver f(d); } }
+işlev main() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken d: Dizi<tam32> = [1];
+    değişken s = C { f: |x: Dizi<tam32>| x[0] };
+    koy(&değişken s, |x: Dizi<tam32>| x[0] + 1);
+    değişken r = (s.f)(d); d[0] = 5;
+    değişken a = A { n: 1 }; değişken z = Z { n: 1 };
+    z.cal(|x: Dizi<tam32>| { kanal_gönder(k, x); ver 0; }, [30]);   // `Z.cal` yazmaz
+    r = r + a.cal(|x: Dizi<tam32>| x[0], d);
+    ver r + kanal_al(k)[0] + d[0] - 36;
+}

@@ -1,0 +1,11 @@
+// Satır 77: "0x, 0o ve 0b sırasıyla on altı, sekiz ve iki tabanını seçer."
+// Beklenen: rakamsız 0x / 0b / 0o / 1e reddedilmeli (ya da belgede tanımlı değil)
+işlev main() -> tam32 {
+    değişken a = 0x;
+    değişken b = 0b;
+    değişken c = 0o;
+    değişken d = 1e;
+    yazdir_tam(a + b + c);
+    yazdir_tam(d olarak tam32);
+    ver 0;
+}

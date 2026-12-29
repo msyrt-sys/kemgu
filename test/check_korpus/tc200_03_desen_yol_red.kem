@@ -1,0 +1,11 @@
+// Yollu yapı deseni yolun gösterdiği yapıyı ister: T001 6, 7, 8 · T002 8
+modül ic { genel yapı N { genel x: tam32; } genel işlev y() -> N { ver N { x: 4 }; } }
+modül ic2 { genel yapı N { genel x: tam32; } }
+yapı N { x: tam32; }
+işlev main() -> tam32 {
+    eşleş ic::y() { ic2::N { x } => { ver x; } }
+    eşleş ic::y() { N { x } => { ver x; } }
+    eşleş ic::y() { ic::M { x } => { ver x; } }
+    eşleş ic::y() { ic::N { x } => { ver x; } }
+    ver 0;
+}

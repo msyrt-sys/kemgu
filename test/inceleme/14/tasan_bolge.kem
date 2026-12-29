@@ -1,0 +1,16 @@
+// [D-1324] (2^61 + 1) x 8 bayt 64 bitte 8'e sarıyordu: p[2] komşu q[0]'ı eziyordu. Şimdi ayırma panikler.
+işlev boz(y: &yetki<Bellek>) -> tam64 {
+    değişken n: tam64 = (1 olarak tam64 << 61) + 1;
+    değişken p: *tam64 = bölge_al(y, n);
+    değişken q: *tam64 = bölge_al(y, 1);
+    değişken r: tam64 = 0;
+    güvensiz { q[0] = 777; p[2] = 999; r = q[0]; }
+    ver r;
+}
+işlev main() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken v = boz(&y);
+    geri_al(y);
+    eğer v == 777 { ver 1; }
+    ver 2;
+}

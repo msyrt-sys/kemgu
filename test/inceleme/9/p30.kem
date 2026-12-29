@@ -1,0 +1,43 @@
+yapı Tut { v: tam32; }
+
+özellik Don<T> {
+    işlev don(&kendin, d: Dizi<tam64>) -> T;
+    işlev yolla(&kendin, ch: kanal<T>, d: Dizi<tam64>) -> tam32 {
+        değişken r = kendin.don(d);
+        kanal_gönder(ch, r);
+        dizi_ekle(d, 1);
+        ver 0;
+    }
+}
+uygula Don<Dizi<tam64>> için Tut {
+    işlev don(&kendin, d: Dizi<tam64>) -> Dizi<tam64> {
+        ver d;
+    }
+}
+
+özellik RefDon {
+    işlev don_r(&kendin, x: &tam32) -> &tam32;
+    işlev kacir(&kendin, out: Dizi<&tam32>) -> tam32 {
+        {
+            değişken n: tam32 = 5;
+            değişken r = kendin.don_r(&n);
+            dizi_ekle(out, r);
+        }
+        ver 0;
+    }
+}
+uygula RefDon için Tut {
+    işlev don_r(&kendin, x: &tam32) -> &tam32 {
+        ver x;
+    }
+}
+
+işlev main() -> tam32 {
+    değişken t: Tut = Tut { v: 1 };
+    değişken ch: kanal<Dizi<tam64>> = kanal_oluştur(4);
+    değişken d: Dizi<tam64> = [1];
+    t.yolla(ch, d);
+    değişken out: Dizi<&tam32> = [];
+    t.kacir(out);
+    ver 0;
+}
