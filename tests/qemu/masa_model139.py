@@ -25,9 +25,13 @@ def kutu(im, x, y, en, boy, renk):
     im.paste(rgb(renk), (x, y, x+en, y+boy))
 
 
-def duvar(im):
-    for y in range(0, im.height, 24):
-        kutu(im, 0, y, im.width, 24, 0x101e30+257*(y//24))
+def duvar(im, resim=None):
+    if resim:
+        satirlar = [b''.join(s[len(s)*x//im.width] for x in range(im.width)) for s in resim]
+        im.frombytes(b''.join(satirlar[len(resim)*y//im.height] for y in range(im.height)))
+    else:
+        for y in range(0, im.height, 24):
+            kutu(im, 0, y, im.width, 24, 0x101e30+257*(y//24))
     for y, ad, ic, kenar in [(16, 'Terminal', r.IC, r.PNC_ODAK), (88, 'Merhaba', r.ON, 0x69859e)]:
         kutu(im, 32, y, 28, 28, kenar)
         kutu(im, 33, y+1, 26, 26, ic)
@@ -98,6 +102,9 @@ def cubuk(im):
 
 
 def model(gen, yuk, pencereler=None, odak=1, fare=(0, 0), girdi='', menu_acik=False):
+    if (gen, yuk) == (1920, 1080):
+        govde = model(960, 528, pencereler, odak, fare, girdi, menu_acik)
+        return fiziksel(Image.frombytes('RGB', (960, 528), govde), gen, yuk).tobytes()
     im = Image.new('RGB', (gen, yuk))
     duvar(im)
     for p in (r.pencere(gen, yuk),) if pencereler is None else pencereler:
@@ -111,14 +118,70 @@ def model(gen, yuk, pencereler=None, odak=1, fare=(0, 0), girdi='', menu_acik=Fa
     return im.tobytes()
 
 
-def menu(im):
-    """Kurulu oturumdaki ilk on bir uygulama ve çıkış satırı."""
-    adlar = ('Terminal', 'Dosyalar', 'Düzenle', 'Görüntüleyici', 'Ayarlar', 'Hesap makinesi',
-             'Görev yöneticisi', 'Metin tarayıcı', 'Okuyucu', 'Resim galerisi', 'Dosya arama')
-    y = im.height-24-8-318
-    kutu(im, 8, y, 200, 318, r.BOLME)
-    kutu(im, 8, y, 200, 26, r.SECIM)
+KURULU = ('Terminal', 'Dosyalar', 'Düzenle', 'Görüntüleyici', 'Ayarlar', 'Hesap makinesi',
+          'Görev yöneticisi', 'Metin tarayıcı', 'Okuyucu', 'Resim galerisi', 'Dosya arama',
+          'Masaüstünden çık')
+
+
+def menu(im, adlar=KURULU, secim=0):
+    y = im.height-24-8-6-26*len(adlar)
     for i, ad in enumerate(adlar):
-        yaz(im, 20, y+5+i*26, ad, r.BEYAZ)
-    kutu(im, 8, y+286, 200, 1, r.CIZGI)
-    yaz(im, 20, y+297, 'Masaüstünden çık', 0xf98d8d)
+        son = i == len(adlar)-1
+        if son:
+            kutu(im, 8, y, 200, 6, r.BOLME)
+            kutu(im, 8, y, 200, 1, r.CIZGI)
+            y += 6
+        kutu(im, 8, y, 200, 26, r.SECIM if i == secim else r.BOLME)
+        yaz(im, 20, y+5, ad, 0xf98d8d if son and i != secim else r.BEYAZ)
+        y += 26
+
+
+def fiziksel(im, gen, yuk):
+    """İki kat ölçeklemede tam hücreye sığmayan alt şerit temiz kalır."""
+    if im.size == (gen, yuk):
+        return im
+    assert (gen, yuk) == (1920, 1080) and im.size == (960, 528)
+    sonuc = Image.new('RGB', (gen, yuk), rgb(0x101e30))
+    sonuc.paste(im.resize((gen, 2*im.height), Image.Resampling.NEAREST))
+    return sonuc
+
+
+ARACLAR = {
+    'Dosyalar': [('Yardım', ''), ('Aç', ''), ('Kopyala', ''), ('Yapıştır', '')],
+    'Düzenle': [('Kaydet', 'Ctrl+S'), ('Bul', 'Ctrl+F'), ('Geri al', 'Ctrl+Z')],
+    'Görüntüleyici': [('Yaklaştır', '+'), ('Sığdır', '0'), ('Önceki', 'Sol'), ('Sonraki', 'Sağ')],
+    'Ayarlar': [('Ağ', 'F1'), ('Tema', 'F3'), ('Arayüz', 'F10'), ('Seç', 'Enter')],
+    'Görev yöneticisi': [('Süre', 'F2'), ('Çekirdek', 'F3'), ('Sonlandır', 'Del')],
+}
+PID = 'PID   Durum  Dilim Surec'
+
+
+def uygulama(im, p, ad, etkin=True):
+    if ad.startswith('Terminal'):
+        terminal(im, p, p[0] if etkin else -1, '')
+        return
+    _, x, y, _, _ = p
+    cerceve(im, p, ad, etkin)
+    araclar(im, p, ARACLAR[ad])
+    if ad == 'Görev yöneticisi':
+        yaz(im, x+8, y+96, PID)
+        kutu(im, x+8, y+111, len(PID)*8, 1, r.CIZGI)
+
+
+def sahne(boy, p, ad, *, sagda=False, imlec=True):
+    """Seri özetlerin altındaki katmanları da gerçek çizim sırasıyla kur."""
+    gen, yuk = boy
+    im = Image.new('RGB', boy)
+    duvar(im)
+    if sagda:
+        terminal(im, (2, gen//2, 0, gen//2, yuk-24), 1, '')
+    if p[0] > 1:
+        terminal(im, r.pencere(gen, yuk), p[0], '')
+    if p[0] > 2:
+        uygulama(im, r.pencere(gen, yuk, 2), 'Dosyalar', False)
+    uygulama(im, p, ad)
+    cubuk(im)
+    if imlec:
+        kutu(im, 0, 0, 4, 1, r.BEYAZ)
+        kutu(im, 0, 0, 1, 4, r.BEYAZ)
+    return im
