@@ -27,3 +27,11 @@
 - 14.32 · Son tarifle TCG 37,23 ms, KVM 10,79 ms. Fare ilk ölçüm ve iki tekrarında geçti. 4 sn sınırı aynı.
 - 14.38 · Son kodla calistir_senaryo167, calistir_yerlesim164, calistir_sabotaj158, calistir_kapi_kayit, calistir_kapi_kapsam, calistir_kapi_butcesi, calistir_belge_baglari, calistir_belge154 ve calistir_chatgpt_kopru döndü. Dokuzunun da çıkışı 0. 374 betik, 228 eşleme, 5 birim sınaması ve dört zorunlu bozma. Köprüde kart ve 322 test geçti.
 - 14.44 · dalga56-oz tam koşum 1.663,45 sn, çıkış 0. Parça 342,64 ve tam birim 1.271,52 vCPU saniyesi. Bellek reddi, 42, simge sınırı, 64 KiB ve 131.073 bayt ile disk karşılaştırmaları geçti. [Hedef tablosu](../../docs/drivers/codex167_bulgular.md) 59 geçti, 1 kaldı, 0 konak atlaması. C167-001 kapsam dışı sabit tablo farkı.
+
+## Kapanış
+
+29 Aralık 2026, 14.46 TSİ · Yaklaşık 2 saat 3 dakika. Listedeki 60 hedefin hepsi tekil olarak çalıştırıldı. 59 geçti. Kural sabotajı C167-001 ile açık kaldı. Ek deneylerde iki hızlandırıcı, yavaş yol, üç fare koşumu ve eksik araçlar sınandı. Görev metninde ayrı ek havuz bulunmuyor.
+
+- `make -j1 uretilenler_yenile` bir kez çalıştı. 65 dosyadan 2 harita yenilendi. Sürücü tablosunda 24 satıra calistir_senaryo167 eklendi, kapı çıkarılmadı.
+- Son kontrolde calistir_uretilenler (65/65), lint, calistir_belge_baglari, calistir_belge154, calistir_kapi_kayit, calistir_kapi_kapsam ve calistir_kapi_butcesi çıkış 0. Belge envanterine giren yeni sayfa yok.
+- `git diff --check 5d9cdc6d0` ve görev kapsamı denetimi geçti. Dal aynı kaldı. Tam, geniş ve uzun dayanıklılık takımı çalıştırılmadı. Geniş koşum kaydı boş olduğu için yerleşim teslim denetimi hâlâ reddediyor.
