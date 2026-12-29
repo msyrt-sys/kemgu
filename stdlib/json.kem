@@ -451,6 +451,7 @@ işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     eğer ja_bitti(a) { ver hata("sayi yarim"); }
     değişken b0: tam32 = ja_bak(a);
     eğer (b0 < 48) veya (b0 > 57) { ver hata("sayi bekleniyordu"); }
+    değişken ilk = a.poz;
     a.poz = a.poz + 1;
     eğer b0 == 48 {
         eğer ja_bak(a) >= 48 ve ja_bak(a) <= 57 { ver hata("baştaki sıfır"); }
@@ -496,6 +497,18 @@ işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     }
     // Sözdizimi yukarıda denetlendi. Sınır aşımını sayıyı yeniden
     // biçimlendirmeden ayır. -0 geçerli bir JSON tamsayısıdır.
+    // Taranan 16..18 basamak işaretle birlikte bile tam64'e sığar.
+    // Uzun girdide metin kopyası ve ikinci sözdizimi geçişini önle.
+    eğer a.poz - ilk >= 16 ve a.poz - ilk <= 18 {
+        değişken t: tam64 = 0;
+        değişken i = ilk;
+        iken i < a.poz {
+            t = t * 10 + ((dizi_al(a.baytlar, i) olarak tam64) - 48);
+            i = i + 1;
+        }
+        eğer ilk != bas { t = 0 - t; }
+        ver tamam(JsonDeger::Sayi(t));
+    }
     değişken sayi: metin = metin_baytlardan(a.baytlar, bas, a.poz - bas);
     eğer değil metin_tam_gecerli(sayi) { ver hata("tam64 sınırı"); }
     değişken deger: tam64 = metin_tam(sayi);

@@ -1,4 +1,4 @@
-kullan stdlib::sirali::{ hizli_sirala, birlestir_sirali };
+kullan stdlib::sirali::{ hizli_sirala };
 kullan stdlib::matris::{ mat_carp, mat_gecerli_mi };
 
 // C185-003: işçiye yalnız kendi satırları ve sağ tarafın özel kopyası
@@ -30,7 +30,12 @@ genel işlev mat_carp_paralel(a: Dizi<tam32>, b: Dizi<tam32>, m: tam32, n: tam32
         veya (m olarak tam64) * (p olarak tam64) > 2147483647 {
         ver mat_carp(a, b, m, n, p);
     }
-    ver mat_satirlar(a, b, m, n, p, 8);
+    // Sağ kopyanın bedelini yeterli satıra yay. 512 satırda iki,
+    // 1024 satırda dört, 2048 ve üstünde sekiz koşucuya izin ver.
+    değişken pay = 2;
+    eğer m >= 1024 { pay = 4; }
+    eğer m >= 2048 { pay = 8; }
+    ver mat_satirlar(a, b, m, n, p, pay);
 }
 
 // C185-002: sabit indisli yerleştirmeler LLVM'de şerit permütasyonuna
@@ -116,31 +121,33 @@ işlev sirala_dallar(a: Dizi<tam32>, pay: tam32) -> Dizi<tam32> {
         tamam(g) => {
             değişken ilk = sirala_dallar(sol, pay/2);
             değişken son: Dizi<tam32> = görev_birleştir(g);
-            ver birlestir_sirali(ilk, son);
+            // İki yarı ayrı depoda. Birleştirme doğrudan bu dalın
+            // girdi dizisine yazılabilir, üçüncü dizi ve son kopya gerekmez.
+            değişken i = 0;
+            değişken j = 0;
+            iken i < n/2 ve j < n-n/2 {
+                değişken x = ilk[i];
+                değişken y = son[j];
+                eğer x <= y { a[i+j] = x; i = i + 1; }
+                değilse { a[i+j] = y; j = j + 1; }
+            }
+            iken i < n/2 { a[i+j] = ilk[i]; i = i + 1; }
+            iken j < n-n/2 { a[i+j] = son[j]; j = j + 1; }
+            ver a;
         }
         hata(_) => { ver sirala_tam(a); }
     }
 }
 
 genel işlev sirala_paralel(a: Dizi<tam32>) -> Dizi<tam32> {
-    değişken n = dizi_boyut(a);
-    eğer n < 131072 { ver sirala_tam(a); }
-    değişken b = sirala_dallar(a, 8);
-    değişken i = 0;
-    iken i <= n - 16 {
-        değişken v: vektör<tam32, 16> = vektor_yukle(b, i);
-        vektor_sakla(a, i, v);
-        i = i + 16;
-    }
-    iken i < n { a[i] = b[i]; i = i + 1; }
-    ver a;
+    ver sirala_dallar(a, 8);
 }
 
 // Genel geri çağrı yan etkili olabilir. Yalnız saf eşik karşılaştırması
 // için vektörle eleme yap. Geçenler özgün sırada kalır.
 genel işlev suz_buyuk(a: Dizi<tam32>, esik: tam32) -> Dizi<tam32> {
     değişken n = dizi_boyut(a);
-    değişken b: Dizi<tam32> = dizi_olustur(0);
+    değişken b: Dizi<tam32> = dizi_olustur(n);
     değişken i = 0;
     değişken t: vektör<tam32, 4> = vektor_doldur(esik);
     iken i <= n - 4 {

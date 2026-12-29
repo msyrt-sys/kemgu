@@ -51,3 +51,14 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği başlatıl
    Geri alma, uzunluğu bir artırma ve toplamı fark yapma kırmızı.
    Seçici tam takım dedi. Hız 185, gorev_rho, kanal_omru ve eszamanli_kosum
    geçti. Süre aracı yedi ayrı süreçte 128 başlatma ve katılma ölçüyor.
+
+7. 21.32 · Yedişer süreçte 24 iş satırı, düz ve elle C, taban, tek ve
+   uygulanabilen görevli yol. [Ölçümler ve sınırlar](../../docs/drivers/codex185_bulgular.md).
+   İlk ölçümde görülen masraflar için toplam 4 → 16 şeride çıktı, tam
+   önek kopyası kalktı, 16–18 basamakta metin dönüşümü kalktı, süzmede
+   sonuç kapasitesi ayrıldı. Görevli birleştirme doğrudan girdiye yazıyor.
+   Matris işçi sınırı satıra bağlandı. Sayı tabanını bozma, rakam taramasını,
+   karşılaştırmayı, eşitlik yolunu, doğrudan sayı yolunu ve süzme sığasını
+   kaldırma kırmızı. Son dizi ve JSON kâhinleri 2142 ve 400 sonuç.
+   Seçici tam takım dedi. Hız 185, 180, 175, std113, stdlib_check, stdlib_ithal,
+   429 bildirimli sözleşme ve dört modülün 2004 × iki kip kâhinleri geçti.

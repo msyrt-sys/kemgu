@@ -1,6 +1,7 @@
 """Ürünün LLVM çıktısında çalışan işlemleri say. Süre başarı ölçütü değildir."""
 import argparse
 from pathlib import Path
+import os
 import platform
 import re
 import subprocess as sp
@@ -17,6 +18,8 @@ OLAY = {
     "esit": r" = icmp eq <",
     "gorev": r"call ptr @kdl_gorev_basla_kapanis",
     "katil": r"call i64 @kdl_gorev_birlestir",
+    "metin": r"call ptr @kdl_metin_baytlardan",
+    "buyu": r"call .*@kdl_dizi_ekle_",
 }
 
 
@@ -112,8 +115,8 @@ def sirala(td, derleyici):
     for n in (0, 1, 3, 5, 255, 256, 257, 262145):
         bekle.extend(dizi(n))
     s = dene(exe, bekle)
-    if not (s["gorev"] == s["katil"] == 3 and s["sakla"] == 81+262145//16
-            and s["sec"] >= 3*81 and 12*262145 <= s["yaz"] < 13*262145):
+    if not (s["gorev"] == s["katil"] == 3 and s["sakla"] == 81
+            and s["sec"] >= 3*81 and 14*262145 <= s["yaz"] < 15*262145):
         raise ValueError(("Ağ, taban veya paralel birleştirme", s))
 
 
@@ -160,7 +163,7 @@ def dizi(td, derleyici):
     p = sp.run([exe, "tasma"], capture_output=True, timeout=5)
     if not p.returncode or b"sonuc donus tipine sigmiyor (toplam_tam)" not in p.stderr:
         raise ValueError("Dizi toplamı taşması")
-    diziler = [[2**31-1, -2**31, 0, 0]*2]
+    diziler = [[2**31-1, -2**31, 0, 0]*8]
     for n in [0, 1, 3, 4, 5, 15, 16, 17, 31, 32, 33, 4099]:
         diziler.append([(i*37+5) % 47-21 for i in range(n)])
     bekle = []
@@ -168,13 +171,14 @@ def dizi(td, derleyici):
         b = [x for x in a if x > 2]
         bekle.extend([sum(a), min(a, default=185), max(a, default=185), len(b), *b])
     s = dene(exe, bekle)
-    if s["yukle"] != sum(2*(len(a)//4+len(a)//16) for a in diziler):
+    if s["buyu"] > 7 or s["yukle"] != sum(len(a)//4+3*(len(a)//16) for a in diziler):
         raise ValueError(("Toplam, uçlar, süzme", s))
 
 
 def metin(td, derleyici):
     kod = "kullan stdlib::metin::*;\n" + oku(KOK / "metin.kem.in") + "işlev main() -> tam32 {\n"
     bekle = []
+    yukle = esit = say = 0
     for n in [0, 1, 15, 16, 17, 31, 32, 33, 257]:
         for son, diger in [("", ""), (",,ı🌊,", ",,z"), ("ğ", "ş"), (","*33, ","*32)]:
             a, b = "a"*n + son, "a"*n + diger
@@ -184,16 +188,28 @@ def metin(td, derleyici):
             for p in parcalar:
                 bekle.extend([len(p.encode()), *p.encode()])
             bekle.extend(map(ord, a))
+            # Girdi ailelerinde ilk virgül varsa önekin tam sonundadır.
+            x, y = a.encode(), b.encode()
+            grup = len(x)//16
+            say += grup
+            esit += 2*grup + (min(grup, n//16+1) if "," in a else grup)
+            # İlk ayrık 16'lı da karşılaştırılır. Önekler kopyasız geçer.
+            if min(len(x), len(y)) >= 32 and not (x.startswith(y) or y.startswith(x)):
+                ortak = len(os.path.commonprefix([x, y]))
+                fark = min(ortak//16+1, min(len(x), len(y))//16)
+                esit += fark
+                yukle += fark
+            yukle += grup
     s = dene(derle(td, "metin", kod+"ver 0; }\n", derleyici), bekle)
-    if s["yukle"] < 660 or s["sec"] < 110 or s["esit"] < 440:
-        raise ValueError(("Metin taraması", s))
+    if (s["yukle"], s["sec"], s["esit"]) != (yukle+esit, say, esit):
+        raise ValueError(("Metin taraması", s, yukle+esit, say, esit))
 
 
 def sayi(td, derleyici):
     import json
     kod = "kullan stdlib::json::*;\n" + oku(KOK / "json.kem.in") + "işlev main() -> tam32 {\n"
     bekle = []
-    veriler = [str(x).encode() for x in [-2**63-1, -2**63, 0, 2**63-1, 2**63]]
+    veriler = [str(x).encode() for x in [-2**63-1, -2**63, -10**18+1, 10**16, 0, 2**63-1, 2**63]]
     veriler += [b"00", b"-01", b"1.", b"1e+", b"1.250000000000000000000e000000000000000000"]
     for n in [15, 16, 17, 64]:
         for son in [b"", b"\\n", "🌊".encode(), b"\xc0\x80", b"\xed\xa0\x80",
@@ -211,7 +227,9 @@ def sayi(td, derleyici):
         bayt = ",".join(str((x+128) % 256-128) for x in veri)
         kod += f"json185([{bayt}]);\n"
     s = dene(derle(td, "sayi", kod+"ver 0; }\n", derleyici), bekle)
-    if s["yukle"] < 64 or s["esit"] < 99:
+    # Her girdi bir metin. 12 geçerli dizgi, beş tam sayı sınaması
+    # ve ondalık dönüşümü metin üretir. 16..18 basamak kopyalanmaz.
+    if s["yukle"] < 66 or s["esit"] < 99 or s["metin"] > len(veriler)+12+5+1:
         raise ValueError(("UTF-8 veya sayı", s))
 
 

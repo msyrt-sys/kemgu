@@ -69,3 +69,121 @@ bölüşümünü bu nedenle yalnız açık seçimle kullanın. Tekrarlı uzun ö
 süreçlerde bu yolun bellek maliyeti birikir. Her alt görev ilk matrisin
 kendi satırlarına ve ikinci matrisin ayrı kopyasına sahip. Başlatılamazsa
 aynı iş yerelde tamamlanır.
+
+## 3. Sıralama
+
+Genel birleştirmede iki dizinin başları karşılaştırılır. Yalnız tüketilen
+baş yenilenir. Sağ kesin küçükse sağ, eşitlikte ve sırasız çiftte sol
+alınır. 175'in imzalı sıfır ve 64 bit örnekleri değişmedi.
+
+Kaynak modülünde `sirala_tam` aynı diziye yazar. Dört tam32 için üç
+katmanlı ağ, diğer küçük boylarda genel yol, 256 öğeden itibaren dört
+kararlı bayt geçişi çalışır. En anlamlı baytta 128 ile XOR işareti
+düzeltir. `sirala_paralel` 131072 öğede bölmeye başlar. Alt ağaçlar
+bağımsız birleştirir ve kendi girdilerine yazar. Başlatma başarısızsa
+aynı girdiyi tek çekirdekte sıralar. Bu makinede ek kopyalar ve son
+birleştirme yüzünden 262145 öğede tek çekirdek daha hızlıydı.
+
+## 4. Eşlem ve küme
+
+`stdlib/gruplu.kem.in` içindeki `Gruplu` tablosu tam32 anahtar ve değerler
+için sabit kapasitelidir. Her 16 baytta parmak izi, boş, mezar ve son
+grup dolgusu ayrı işaretlenir. İlk mezar hatırlanır. Aynı gruptaki tüm
+adaylar tam anahtarla doğrulanır. Boş yuva ya da tam bir tur aramayı
+sonlandırır. `grup_koy` yeni öğede 1, güncellemede 0, dolu tabloda -1
+verir. `grup_bul` yoksa hiç, `grup_sil` yoksa yanlış verir. `grup_var`
+ve `grup_benzersiz` küme işlemleridir. Sonuncusu ilk görülme sırasını korur.
+Genel eşlemde metin dahil yalnız eşitlik isteyen imzalar, klasik tabloda
+1+3K yerleşimi korundu. Klasik `tablo_boyut` işaretleri 16'lı sayar.
+
+## 5. Bayt ve sayı yolları
+
+Tek baytlı indeks, bölme, sayma ve sözlük karşılaştırması tam gruplarda
+16 şerit kullanır. Eşitlik ve tam önekler karşılaştırmada kopyayı önler.
+Birden çok baytlı arama KMP yolunda kaldı. Kod noktalarında işaretli
+baytların en küçüğü negatifse skaler UTF-8 kuralları uygulanır.
+JSON dizgisinin ASCII önekinde tırnak, kaçış ve denetim baytları da
+ayrılır. JSON sayı taraması 16 basamaklık grupları sınar. 16–18 basamaklı
+tamsayılar doğrudan tam64 içinde kurulur. Daha uzun sayıda aynı sınır
+denetimi, ondalıkta aynı dönüşüm ve yuvarlama geçerli.
+
+Dizide toplamdan önce 16 şerit ayrı ayrı tam64'e genişler. Clang çıktısında
+`saddw` ve `saddw2` ölçüldü. Min ve maks boş dizide yine hiç verir.
+`suz_buyuk` sıralı sonuç verir. Genel yan etkili yüklemler özgün sırayla
+çağrılmalıdır, bu nedenle eşik süzmesi ayrı ad taşır. Sonuç için en başta
+n öğelik yer ayırır. Dönen öğe azsa fazladan bellek kullanır.
+
+## 6. İş paylaşımı
+
+`paralel_bol` kırpılmış yarı açık aralığın bağımsız kopyasını üretir.
+`paralel_esle(a, c, tur)` her öğeye tur kez x²+c uygular. Çarpma ve
+toplama dildeki tam32 sarma kuralına uyar. `paralel_indirge` aynı işlemin
+sonuçlarını ara dizi olmadan tam64'te toplar. Sıfır tur doğrudan toplamdır.
+Bir kapanış değişebilir veriyi yakalayabildiğinden genel geri çağrıyı
+işçiler arasında paylaşmadım. Genel sürüm için kapanışın yakaladığı
+değerlerin güvenle paylaşılabildiği ve indirgeme işleminin birleşmeli
+olduğu bilinmeli. Kesirli toplamada özgün sıra korunmadan bu yapı kullanılamaz.
+
+İşçi sayısı ana işçi dahil en çok sekizdir. 4096 öğe, 128 tur veya
+2097152 öğe × tur eşiğinden birinin altında görev kurulmaz. 4095 × 512
+ve 65536 × 32 koşumları sıfır işçi açtı. 4096 × 512 için iki işçide
+eşleme 1,67 ms'den 0,97 ms'ye indi. 16384 × 128 için 1,45 ms'den
+2,02 ms'ye çıktı. Eşik her yükte hızlanma garantisi vermiyor.
+Görev açma ve katılma birlikte 11,77 µs ölçüldü (128 çiftin ortalaması,
+yedi bağımsız sürecin en iyisi). Matris için 512 satıra iki, 1024 satıra
+dört, 2048 ve üstüne sekiz koşucu sınırı var. 8388608 çarpımdan veya
+64 satırdan az iş kalan dal yeni görev açmaz.
+
+## 7. Karşılaştırma
+
+`python3 -B tests/hiz185/sure.py` komutuyla ARM64 Linux, clang 18 -O3,
+aynı hız sınıfında CPU 5–9 ve 15–19. Başlangıç yükü 21,54 / 22,40 / 23,21,
+bitiş 21,87 / 22,40 / 23,19. Her hücre yedi ayrı sürecin en düşük
+duvar süresidir, birim **mikrosaniye**. Süre yalnız iki işaret arasındadır.
+Kurulum ve özet dışarıda, sonuç dizisi üretimi ve işçi kopyaları içeridedir.
+Özetler sürümler arasında karşılaştırıldı. Ayrı doğruluk kapısı doğrudan
+öğeleri karşılaştırır. Eski sürüm 372d8f525 altındaki kaynakları geçici
+bir ithalat kökünde aynı derleyiciyle derler. Çizgi, o işte ek görev yolu
+olmadığını gösterir.
+
+İş | Düz C | Eski KEMGU | Yeni tek | Yeni çok | Elle C
+---|---:|---:|---:|---:|---:
+Matris 16 | 1.168 | 2.016 | 1.984 | — | 0.592
+Matris 64 | 56.113 | 85.713 | 26.096 | — | 16.256
+Matris 512 | 79660.986 | 44521.522 | 5790.209 | 7070.703 | 7774.231
+Matris 1024 | 1257910.680 | 494245.225 | 41797.734 | 41219.967 | 59823.248
+Karşılaştırmalı sıralama | 3355.493 | 4174.575 | 3842.299 | — | 1713.044
+Tamsayı sıralama | 3457.783 | 4353.665 | 2663.918 | 3404.662 | 1779.220
+Ekleme | 8481.375 | 6248.598 | 23.696 | — | 95.281
+Arama | 8434.430 | 5946.067 | 23.360 | — | 93.409
+Silme | 8202.476 | 4383.538 | 20.129 | — | 92.321
+Tekilleştirme | 4726.053 | 4735.509 | 85.585 | — | 7.984
+İndeks | 18.112 | 65.969 | 31.921 | — | 1.392
+Sayma | 3.360 | 35.088 | 33.056 | — | 3.392
+Karşılaştırma | 18.273 | 55.856 | 4.401 | — | 3.456
+Bölme | 26.672 | 76.305 | 46.401 | — | 28.177
+Kod noktaları | 36.560 | 245.123 | 193.842 | — | 37.665
+JSON UTF-8 | 45.280 | 261.299 | 50.401 | — | 14.944
+JSON tamsayı | 67.521 | 541.526 | 240.435 | — | 23.985
+Toplam | 70.353 | 79.265 | 60.401 | — | 77.281
+En küçük | 68.529 | 73.072 | 46.352 | — | 74.721
+En büyük | 71.409 | 76.944 | 44.849 | — | 71.793
+Süzme | 903.962 | 2468.780 | 1671.443 | — | 862.362
+Eşleme | 13296.422 | 13340.550 | 13363.590 | 7570.021 | 14713.494
+Eşle ve indirge | 13263.317 | 13479.815 | 13259.557 | 6493.993 | 16646.171
+
+Matrisler kare tam32, girdiler (i×j) mod 7 ve (i+j) mod 5.
+Sıralamalar 262145 öğe, eşlem 8192 yuvada 4096 klasik tablo çakışması,
+küme 8192 öğede iki tekrar, metin 65536 ASCII harf ve sonda bir virgül,
+JSON dizgisi 65535 harf, sayı 4096 kez 18 basamak, dizi 1048576 öğe,
+eşleme ve indirgeme 32768 öğede 512 tur. Eşlemdeki hız farkı özellikle
+kötü kova dağılımını da içerir. Genel bir hız oranı olarak yorumlanmamalı.
+
+C karşılıkları yalnız ölçülen girdileri işler. Elle düzenlenen sütun
+bloklu matris, bayt sıralaması, karıştırılmış kova, dar aralıkta doğrudan
+küme dizini, libc araması, ASCII dizgi ve sabit uzunluklu sayıyı kullanır.
+Bazı döngülerde iki C sürümü aynı kaynaktan derlenir. Bu sütun makinenin
+mutlak üst sınırını kanıtlamaz. C dizgi yolu tam JSON ayrıştırıcısı
+değildir. Tek çekirdek sonuçları 16 karede birbirine yakındır. 1024
+karede 494,25 → 41,80 ms, dört koşucuyla 41,22 ms ölçüldü. 512 karede
+tek çekirdek daha hızlı. Her iki durumda da ölçüm yolu açık seçilir.

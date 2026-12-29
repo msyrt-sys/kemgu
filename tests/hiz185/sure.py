@@ -17,7 +17,10 @@ işlev bit185() {}
 def derle(td, ad, kod):
     kem, ll, exe = [td / (ad + "." + uz) for uz in ("kem", "ll", "exe")]
     kem.write_text(SAAT+kod, encoding="utf-8", newline="")
-    ir = sp.check_output(["build/kemgu", "--llvm", kem], timeout=30).decode()
+    ir = sp.check_output([Path("build/kemgu").resolve(), "--llvm", kem.name if ad == "eski" else kem],
+                         cwd=td if ad == "eski" else None, timeout=30).decode()
+    if ad in ("eski", "tek", "cok") and ("mat_panel" in ir) != (ad != "eski"):
+        raise ValueError("İthalat kökü uyuşmuyor")
     # Yalnız iki boş gövdeyi dış saat çağrısına bağla.
     for isim in ("bas185", "bit185"):
         ir, n = re.subn(r"define void @"+isim+r"\(ptr %rho\) \{[^}]*\}",
@@ -92,12 +95,90 @@ işlev main() -> tam32 {
         print("Eşik", n, tur, *t, *u)
 
 
+def kem(td, kip):
+    eski = kip == "eski"
+    cok = kip == "cok"
+    if eski:
+        td = td / "taban"
+        # Derleyici ithalatı geçici kökte yalnız taban kaynaklarını görür.
+        for ad in ("matris", "sirali", "dizi", "tablo", "metin", "json", "temel/denetli"):
+            yol = Path("stdlib", ad + ".kem")
+            (td / yol).parent.mkdir(exist_ok=True, parents=True)
+            (td / yol).write_bytes(sp.check_output(["git", "show", TABAN+":"+str(yol)]))
+        kod = "kullan stdlib::sirali::{ hizli_sirala };\nkullan stdlib::matris::{ mat_carp };\n"
+    else:
+        kod = oku("stdlib/paralel.kem.in") + oku("stdlib/gruplu.kem.in")
+    kod += oku(KOK / "olc.kem.in")
+    pay = 8 if cok else 1
+    adlar = dict(mat="mat_carp_paralel" if cok else "mat_carp",
+                 sirala="hizli_sirala" if eski else "sirala_paralel" if cok else "sirala_tam",
+                 kume="benzersiz" if eski else "grup_benzersiz",
+                 suz="filtre(a, |x: tam32| x > 2)" if eski else "suz_buyuk(a, 2)",
+                 esle="harita(a, |x: tam32| oge185(x))" if eski else f"paralel_esle_dal(a, 17, 512, {pay})",
+                 indirge="indirgeme(a, s, |v: tam64, x: tam32| v + (oge185(x) olarak tam64))" if eski
+                 else f"paralel_topla_dal(a, 17, 512, {pay})")
+    for ad in ("kur", "koy", "bul", "sil"):
+        adlar[ad] = ("tablo_" if eski else "grup_") + ("olustur" if ad == "kur" else ad)
+    for ad, deger in adlar.items():
+        kod = kod.replace("@"+ad+"@", deger)
+    return derle(td, kip, kod)
+
+
+ISLER = [
+    ("matris", 16, ["Matris 16"]),
+    ("matris", 64, ["Matris 64"]),
+    ("matris", 512, ["Matris 512"]),
+    ("matris", 1024, ["Matris 1024"]),
+    ("genel", 262145, ["Karşılaştırmalı sıralama"]),
+    ("sirala", 262145, ["Tamsayı sıralama"]),
+    ("tablo", 4096, ["Ekleme", "Arama", "Silme"]),
+    ("kume", 8192, ["Tekilleştirme"]),
+    ("metin", 65536, ["İndeks", "Sayma", "Karşılaştırma", "Bölme", "Kod noktaları", "JSON UTF-8"]),
+    ("sayi", 4096, ["JSON tamsayı"]),
+    ("dizi", 1048576, ["Toplam", "En küçük", "En büyük", "Süzme"]),
+    ("esle", 32768, ["Eşleme", "Eşle ve indirge"]),
+]
+
+
+def tablo(td):
+    yollar = {ad: kem(td, ad) for ad in ("eski", "tek", "cok")}
+    for hizli, ad in enumerate(("duz", "elle")):
+        yollar[ad] = td / (ad+".exe")
+        sp.run(["clang", "-Wall", "-Wextra", "-Werror", "-std=c11", "-O3", f"-DHIZLI={hizli}",
+                KOK / "karsilik.c", KOK / "saat.c", "-o", yollar[ad]], check=True, timeout=30)
+    for islem, n, isimler in ISLER:
+        sureler = {}
+        for ad in ("duz", "eski", "tek", "cok", "elle"):
+            if ad == "cok" and (islem not in ("matris", "sirala", "esle") or n < 512):
+                continue
+            sonuc, sure = olc(yollar[ad], islem, n, "123456789012345678")
+            if ad == "duz":
+                bekle = sonuc
+            if sonuc != bekle or len(sure) != len(isimler):
+                raise ValueError((islem, ad, sonuc, bekle, sure))
+            sureler[ad] = sure
+        for i, ad in enumerate(isimler):
+            satir = [f"{sureler[k][i]/1000:.3f}" if k in sureler else "—"
+                     for k in ("duz", "eski", "tek", "cok", "elle")]
+            print(" | ".join([ad, *satir]), flush=True)
+    print("Son yük", os.getloadavg())
+
+
 def main():
-    print("Yük", os.getloadavg())
+    # Aynı hız sınıfına izin ver. Çekirdekleri özel kullanıma ayırma.
+    izin = os.sched_getaffinity(0)
+    hiz = {}
+    for i in izin:
+        p = Path(f"/sys/devices/system/cpu/cpu{i}/cpufreq/cpuinfo_max_freq")
+        hiz[i] = int(oku(p)) if p.exists() else 0
+    cpular = sorted(i for i in izin if hiz[i] == max(hiz.values()))[:10]
+    os.sched_setaffinity(0, cpular)
+    print("Yük", os.getloadavg(), "CPU", cpular)
     with tempfile.TemporaryDirectory(dir="build", prefix="sure185-") as d:
         td = Path(d)
         gorev(td)
         esik(td)
+        tablo(td)
 
 
 if __name__ == "__main__":

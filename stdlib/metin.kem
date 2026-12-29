@@ -594,6 +594,10 @@ genel işlev sozluk_karsilastir(a: metin, b: metin) -> tam32 {
     eğer Lb < n { n = Lb; }
     değişken i: tam32 = 0;
     eğer n >= 32 {
+        // Bir metin ötekinin tam önekiyse ara kopya gerekmiyor.
+        eğer La == Lb ve metin_esit(a, b) { ver 0; }
+        eğer La < Lb ve metin_baslar(b, a) { ver -1; }
+        eğer Lb < La ve metin_baslar(a, b) { ver 1; }
         değişken x = metin_baytlari(a);
         değişken y = metin_baytlari(b);
         değişken ayni = doğru;
