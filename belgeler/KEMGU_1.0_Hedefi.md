@@ -179,17 +179,70 @@ gösterir. Bir satır ancak kendi kanıtı güncelse karşılanır. H2 için
 [dil tanımı](dil/KEMGU_Dil_Tanimi_1.0.md) ve [uyumluluk](surum/1.0.md),
 H8 için [sürüm notları](Surum_Notlari_1.0.md) geçerlidir.
 
-| Ölçüt | Hat | Durum | Kapı | D |
-|---|---|---|---|---|
-| H0 Başarım (≤ C) | Claude | ölçütler karşılandı ve kapıda sert: kabuk süresi `--llvm` 0,62×C, `--check` 0,79×C; bellek 1,06×C / 1,09×C (29.12; C’nin son ölçümüne göre, sınır 1,25); ölçek 3,8 | derleme_olcum | D-982, D-983, D-986, D-987, D-1009 |
-| H1 Tek derleyici | Claude | C derleyicisi kaldırıldı (`c-kahin-son`), kurulum depodaki tohumdan; C çıktıları altın tablolarda donuk; 42 sessiz kabul (G79) kapandı | altin_sonuc, altin_cikti, c_mirasi, bozma_taramasi, codegen_bootstrap, rt/cli/lsp kâhinleri | D-991, D-995, D-998…D-1018 |
-| H2 Dil 1.0 | Claude | 40 kural ve 106 doğrulama. Anahtar sözcük sayısı gözden geçirilecek | calistir_dil_tanimi | D-1032…D-1044 |
-| H3 Garantiler | Claude | 346 programın (185 ihlal, 147 modül sınırı, 14 geçerli) 345’i beklendiği gibi, 1’i açık ve dil tanımında yazılı (LOOP G109); görevler arası paylaşım değerle izleniyor; ihlaller 11 bağlamda ve ikişerli birleşimlerinde (23.837 program) reddini koruyor | garanti, uretken | D-1023…D-1044 |
-| H4 Bellek ilkesi | Claude | tahliye konakta varsayılan açık, x86_64 ve ARM64 çekirdeğinde açık; uzun kabuk oturumunda yığın büyümesi 0; bellek bitince panik. Kalan: G6’da 24 saatlik koşu | bm_x86_kabuk_tahliye, arm_kabuk_tahliye, bellek_bitti, derleme_olcum | D-780, D-1047, D-1070, D-1071 |
-| H5 G6 günlük kullanım | Codex | Sanal PXE hizmeti ve yazma denetimi var. G6 günlük kabulü açık | calistir_pxe107 | — |
-| H6 Masaüstü (G6) | Codex | QEMU’da altı uygulama ve 21 çizim. G6 ölçümü açık | calistir_masa_eslik117, calistir_masa_kabul120 | — |
-| H7 ARM64 gerçek kart | Codex + fiziksel | Pi deneyi sanal. Fiziksel kart sonucu yok | calistir_pi_kuyruk | — |
-| H8 Belgeler | ikisi | Kurulum, kitap ve örnek oturumlar kapıda. Sürüm notları taslak | calistir_kurulum, calistir_kurulum_qemu, calistir_kitap, calistir_kilavuz | — |
+<!-- kabul155 başlangıç -->
+
+| Madde | İddia ve eşik | Kapı veya kayıt | Durum | Tarih · commit | D |
+|---|---|---|---|---|---|
+| H0.1 | Kabuk --llvm süresi · ≤ 1 × C, aynı makine, girdi ve optimizasyon | - | ölçülmüyor | — | D-982 |
+| H0.2 | Kabuk --llvm tepe belleği · ≤ 1,25 × C | - | ölçülmüyor | — | D-983 |
+| H0.3 | Kabuk --check süresi · Spark ≤ 1 × C, paylaşılan koşucu ≤ 1,25 × C | - | ölçülmüyor | — | D-986 |
+| H0.4 | Kabuk --check tepe belleği · ≤ 1,25 × C | - | ölçülmüyor | — | D-987 |
+| H0.5 | 5/10/20 bin satırda süre ölçeği · 20k/5k ≤ 4,5 | derleme_olcum | açık | — | D-1009 |
+| H0.6 | C oranlarının zorunlu tutulması · Her aşım hata | - | ölçülmüyor | — | - |
+| H1.1 | Depo tohumu · Karma doğrulanır, src olmadan derlenir | tohum_prova | açık | — | D-991 |
+| H1.2 | Sabit nokta · İki kuşağın IR çıktısı özdeş | codegen_bootstrap | açık | — | D-1018 |
+| H1.3 | Komut satırı ve tanılar · Donmuş senaryolarda fark yok | cli_kahin | karşılandı | 2026-12-29 · 766ed45494 | D-995 |
+| H1.4 | Dil sunucusu · Bütün LSP vakaları geçer | lsp_kahin | açık | — | D-995 |
+| H1.5 | Gerçek zaman ve WCET · Kayıtlı tanılar aynı | rt_kahin | karşılandı | 2026-12-29 · 766ed45494 | D-995 |
+| H1.6 | Tek derleyiciyle bütün takımlar · Çekirdek, sürücü, çıplak hedef, QEMU ve G6 birlikte yeşil | - | ölçülmüyor | — | - |
+| H1.7 | Altın metin çıktıları · Tanı ve dökümlerde fark yok | altin_cikti | açık | — | D-1018 |
+| H1.8 | Altın program sonuçları · IR yapısı ve çalışma sonuçları korunur | altin_sonuc | açık | — | D-1018 |
+| H1.9 | C mirası · Donmuş hükümler korunur | c_mirasi | açık | — | D-1018 |
+| H1.10 | Bozuk programlar · Donmuş kümenin tamamında açıklanmamış sapma yok | bozma_taramasi | açık | — | D-1018 |
+| H1.11 | C arşivi · c-kahin-son etiketi korunur | - | ölçülmüyor | — | D-1018 |
+| H1.12 | Kabuk süresi · ≤ 2 × C-son | - | ölçülmüyor | — | - |
+| H1.13 | Kabuk tepe belleği · ≤ 160 MB | derleme_olcum | açık | — | - |
+| H1.14 | Tohumdan CI · Windows ve Linux yeşil | - | ölçülmüyor | — | - |
+| H2.1 | Dil tanımı · Her kuralın olumlu ve olumsuz örneği geçer | dil_tanimi | karşılandı | 2026-12-29 · 766ed45494 | D-1032…1044 |
+| H2.2 | Anahtar sözcük dizini · = 41 | anahtar_kelime_kapisi | açık · ölçüm 46, eşik = 41 | 2026-12-29 · 766ed45494 | - |
+| H2.3 | Kaynak uyumu ve açık dil kararları · 1.x sözü kesinleşir, kapsam dışı kararlar ayrılır | - | ölçülmüyor | — | - |
+| H3.1 | Garanti korpusu · İhlal, modül ve geçerli programlar beklenen sonucu verir | garanti | açık | — | D-1023…1044 |
+| H3.2 | Garanti envanteri · Her garantiye karşı örnek, sabotaj ve olumlu örnek | - | ölçülmüyor | — | - |
+| H3.3 | Tüm garantilerde açık sessiz yanlış · = 0 | - | ölçülmüyor | — | - |
+| H4.1 | Konakta E4k-A · Varsayılan tahliyede büyüme sınırlı | e4k_bellek | açık | — | D-1047 |
+| H4.2 | x86_64 çekirdeğinde tahliye · Kabuk tekrarlarında tahliye etkin | bm_x86_kabuk_tahliye | açık | — | D-1070 |
+| H4.3 | ARM64 çekirdeğinde tahliye · Kabuk tekrarlarında tahliye etkin | arm_kabuk_tahliye | açık | — | D-1071 |
+| H4.4 | Bellek ilkesi · CLAUDE.md Hız metni D-780 ile uyumlu | - | ölçülmüyor | — | D-780 |
+| H4.5 | G6 hizmet belleği · 24 saatte çekirdek ve kullanıcı yığını eğimi sıfır | fiziksel · dayanim | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.1 | G6 PXE açılışı · Kabuk hazır | fiziksel · g6_kapi | açık · belge izi, imaj bilinmiyor | 2026-12-28 · 4e2a0407 | - |
+| H5.2 | G6 USB açılışı · Kabuk hazır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.3 | G6 masaüstü hazır işareti · PXE ve USB üzerinden görülür | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.4 | G6 yazılabilir alan · Ağdan RAM diski ve ayrılmış bölüm çalışır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.5 | G6 disk seçimi · Ayrılmış bölüm belirlenir | - | kullanıcı kararı | — | - |
+| H5.6 | G6 yazma yasağı · Linux NVMe ve kullanıcı USB yazma sayıları sıfır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.7 | G6 I219 · DHCP adresi alınır | fiziksel · g6_kapi | açık · belge izi, imaj bilinmiyor | 2026-12-20 · 676478d1 | - |
+| H5.8 | G6 ağ hizmetleri · TCP, SSH sunucusu ve Spark ile Gizli Hat çalışır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.9 | G6 fiziksel giriş · Türkçe USB klavye ve fare çalışır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.10 | G6 dayanıklılığı · 24 saat ağ ve periyodik yük, çökme yok, bellek sınırlı | fiziksel · dayanim | açık · fiziksel kayıt bekleniyor | — | - |
+| H5.11 | Açılışın otomatik denetimi · Her main birleşmesinde G6 kapısı | - | ölçülmüyor | — | - |
+| H6.1 | G6 GOP ekranı · Hazır satırı ve bölge karmaları kâhinle eşleşir | fiziksel · masaustu_denetle | açık · belge izi, imaj bilinmiyor | 2026-12-22 · 48f045ed | - |
+| H6.2 | G6 pencere yönetimi · Fare ve kısayollarla aç, kapat, taşı, döşe, odakla | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
+| H6.3 | Uygulama listesi · 1.0 kümesi onaylanır | - | kullanıcı kararı | — | - |
+| H6.4 | QEMU piksel denetimi · Önerilen uygulamaların çizimleri kâhinle eşleşir | masa_kabul120 | açık | — | - |
+| H6.5 | G6 masaüstü oturumu · 8 saat betikli giriş, çökme yok, bellek sınırlı | fiziksel · masaustu_denetle | açık · fiziksel kayıt bekleniyor | — | - |
+| H7.1 | Kart ve kapsam · ARM64 kartın sürüme dahil edilmesi ve kart seçimi | - | kullanıcı kararı | — | - |
+| H7.2 | Fiziksel ARM64 açılışı · En az bir kartta kabuk hazır | fiziksel · smp_queue_arm | açık · fiziksel kayıt bekleniyor | — | - |
+| H7.3 | Aynı kartta kuyruk · Bariyerli ürün yeşil, bariyersiz sabotaj kırmızı | fiziksel · smp_queue_arm | açık · fiziksel kayıt bekleniyor | — | - |
+| H8.1 | Tohumdan kurulum · Temiz kopyada ilk program ve dil sunucusu | kurulum | açık | — | - |
+| H8.2 | Önyükleme kılavuzu · QEMU üzerinde ARM64, USB ve PXE adımları | kurulum_qemu | açık | — | - |
+| H8.3 | G6 kurulum kılavuzu · Fiziksel PXE ve USB adımları güncel | fiziksel · - | ölçülmüyor | — | - |
+| H8.4 | Dil kitabı · Örnek çıktıları ve retler doğrulanır | kitap | açık | — | - |
+| H8.5 | Kullanıcı kılavuzu · Komut ve çıktılar eşleşir | kilavuz | açık | — | - |
+| H8.6 | Belge bağlantıları · Yerel yollar, çapalar ve komutlar geçerli | belge_baglari | açık | — | - |
+| H8.7 | Belge ve ölçüm eşliği · Kaçış kollarının tümü sınanır | belge_kapisi | açık | — | - |
+| H8.8 | Sürüm notları · 1.0 özellikleri ve sınırları kapılara bağlı | kabul155 | açık | — | - |
+
+<!-- kabul155 bitiş -->
 
 ## Kaba boyut (TAHMİN, ölçüm değil)
 
