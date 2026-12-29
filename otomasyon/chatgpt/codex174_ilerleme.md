@@ -13,3 +13,20 @@ Paralel koşum eki gereği seçiciyi önce `python3 -B tools/kapi/kapi_secici.py
 - 7 · 18.29 · 131072 → 256 karşılaştırma, 17 → 3 sıralı istek. Eski modül çıkış 4, önden okuma kapalı çıkış 5. Ek model 1/2/3/7/16/65 yuvada toplam 9000 işlemde en eski kaydı doğruladı. x86 blok, ARM fd ve FAT32 yeşil. kesinti93 11, 12, 13 için kesme, tekrar açılış ve fsck geçti. Seçim 7 tam takım.
 - 8 · 18.35 · 8 vCPU modelinde 71400 → 11400 µs sabit x86 beklemesi, ARM sayaç modelinde 2107 → 313 adım, PIT ve HPET modelinde 68020 → 48020 µs. Eski üç işlevle sırasıyla çıkış 2, 2 ve 1. ARM SMP 12/12, x86 APIC son koşum 10/10, x86 AP 2/4/8 ve kabuk 4 geçti. Seçim 8 tam takım.
 - Ek sınamalar · ARM TCG ve KVM'de 67 sektörün her baytı ve konak imajı doğrulandı. Gerçek used.idx artışı 67 → 3. Ortak mutasyon yolunda nesil artırımı kaldırılınca açık dosya sınaması çıkış 16 verdi. Görevde ayrı bir ek iş listesi yok.
+
+## Kapanış
+
+- `make -j1 calistir_hiz174` 18.39.47–18.39.54 TSİ, 7 saniye. 32 bit HPET sarımı, 210 ms gecikme ve değişen VirtIO yapılandırma nesli dahil. Kayıt için yalnız `110-mk-takim.mk` içine bir include satırı eklendi. Ayrı QEMU sınıfı kapsam dışı bellek tablosuna kayıt gerektirdiğinden kirli sayfa deneyi x86 süreç kapısına önkoşul oldu.
+- `calistir_chatgpt_kopru` iki kez geçti, son koşumda kart ve 322 test. `calistir_sabotaj158`, `calistir_kapi_kayit`, `calistir_kapi_kapsam`, `calistir_kapi_butcesi`, `calistir_uretilenler`, `calistir_belge_baglari`, `calistir_tarif_tasinabilir` geçti. `make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_belge154 lint` geçti.
+- İlk kayıt denetiminde yinelenen VFS deseni düzeltildi. Belge denetimi yalnız kök ve `belgeler/` için tekil satır kabul ediyor. Bu kümeye belge eklenmediği için `codex174_belgeler.tsv` yalnız başlık içeriyor. İki yerel belge `docs/drivers/codex174_yerel.tsv` içinde kayıtlı.
+- Sabotaj aracının ilk koşumunda bayat envanter bulundu. Kapanışta `python3 -B tools/sabotaj/denetle.py --yaz` ve `make -j1 uretilenler_yenile` ile üç tablo yenilendi. Yeniden denetimde 65 türev güncel. Sabotaj taraması 822 kayıt, 98 çözülemeyen aday, sıfır hata bildirdi. Bunların dördü bu dalganın ölçüm sırasında kaynak metne sayaç veya çağrı ekleyen satırları. Geniş koşum kaydı olmadığı için yerleşim doğrulanmadı.
+- Koşucu birimlerinde shellcheck kurulu olmadığından 58 testin biri atlandı. Küçük RAM'li ARM konuklarındaki üst bellek yoklaması da koşul gereği atlandı. Ağdan araç indirilmedi.
+- Her bölümde ve kapanışta seçici `test_tumu` döndürdü. Paralel koşum eki uyarınca `make test_secili`, tam, geniş veya dayanıklılık takımları çalıştırılmadı. Teslim takımı entegrasyona bırakıldı. Derleyici kusuru saptanmadı.
+
+## Ek kapılar
+
+- `make -j1 hiz174_sifir_qemu` son kodla 1840128 yazma, 3594 sayfa ve iki bekçi. Bağımsız konuk geçti.
+- `calistir_x86_ortak_disk` NVMe ve SATA, 12 bozuk durum ve masaüstü geçti. `calistir_x86_bolum_kesinti` NBD 22 FLUSH, 11 grup. Tohum 80 ve 81 için 10'ar kesinti, yayın öncesi/sonrası dağılımları 3/7 ve 4/6. `kesinti93` son kodla da 11, 12, 13 geçti.
+- `calistir_kem_os_arm`, `calistir_arm_h5_bolum` (12 ret, yaz/sil/dolu), `calistir_dosya_parca117`, `calistir_arm_fat_kabuk`, `calistir_arm_kesme111` geçti. x86 dosya kapısında aynı sürümde 1 MiB için bayt/blok ortancaları 112,98/42,00 ms. Bu karşılaştırma dalganın hız kazancını ölçmez.
+- `calistir_bm_x86_acilis_suresi` TCG altında 650 ms eşiğinde 473,5 ms konak ve 371,6 ms konuk ortancasıyla geçti. `calistir_x86_akicilik89` geçti. 60,789 saniye boşta 99,97 Hz. Son ek kapı 18.47.53 TSİ'de tamamlandı.
+- Taban farkı ve boşluk denetimi temiz. Kök Makefile, görev metni ve derleyici kaynakları değişmedi. Teslim yalnız yerel commit'lerden oluşuyor.
