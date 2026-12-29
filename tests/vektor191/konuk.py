@@ -26,7 +26,7 @@ def kos(td):
         sp.run(["ld.lld", "--wrap=main", "-T", "linker/bare-metal-x86_64.ld",
                 "build/bm_x86_start.o", kopru, nesne, kahin, "-o", elf], check=True, timeout=20)
         bas = time.monotonic()
-        p = sp.run(["qemu-system-x86_64", "-accel", "tcg", "-nodefaults", "-display", "none",
+        p = sp.run(["qemu-system-x86_64", "-accel", "tcg", "-cpu", "max", "-nodefaults", "-display", "none",
                     "-no-reboot", "-nic", "none", "-kernel", elf, "-device",
                     "isa-debug-exit,iobase=0xf4,iosize=4"], capture_output=True, timeout=540)
         # tests/altin/x86.S main'in sonucunu 0xf4'e yazar.

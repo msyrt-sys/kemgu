@@ -24,8 +24,7 @@ extern int32_t suz191(void *, Dizi *, Dizi *, Dizi *);
 enum { BOY = 1 << 20, TUR = 16, ORNEK = 7 };
 static uint8_t metin[BOY], bek[BOY], cikti[BOY], dizin[65536*16];
 static Dizi d = {metin, BOY, BOY, 1, NULL};
-static uint8_t secim[sizeof dizin];
-static Dizi t = {secim, sizeof secim, sizeof secim, 1, NULL};
+static Dizi t = {dizin, sizeof dizin, sizeof dizin, 1, NULL};
 static Dizi s = {cikti, BOY, BOY, 1, NULL};
 
 static int kem(int is) {
@@ -153,17 +152,6 @@ int main(int argc, char **argv) {
     for (unsigned k = 0; k < 65536; ++k) {
         int j = 0;
         for (int i = 0; i < 16; ++i) if (!(k & (1u << i))) dizin[16*k+j++] = i;
-        // Çıkıştan kaynağa 8, 4, 2, 1 basamaklarıyla geri git.
-        // Ardışık seçimlerde atlanan boşluk sayısı hiç azalmaz.
-        for (int h = 0; h < j; ++h) {
-            int fark = dizin[16*k+h] - h, yer = h;
-            for (int b = 8; b; b /= 2) {
-                if (fark & b) {
-                    secim[16*k+yer] |= b;
-                    yer += b;
-                }
-            }
-        }
         while (j < 16) dizin[16*k+j++] = 255;
     }
     d.boy = s.boy = 16;

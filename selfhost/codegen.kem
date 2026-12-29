@@ -10136,13 +10136,18 @@ işlev yerlesik_donus_tn(p: &değişken Ayr, n: tam32, h: tam32) -> tam32 {
         }
     }
     eğer metin_esit(ad, "vektor_ve_azalt") veya metin_esit(ad, "vektor_veya_azalt") { ver tn_basit(p, "mantıksal"); }
-    eğer metin_baslar(ad, "vektor_") ve ayrilmis_yerlesik_mi(ad) ve (dizi_al(p.a_cs, n) >= 2) {
+    eğer metin_baslar(ad, "vektor_") ve (ayrilmis_yerlesik_mi(ad) veya vek_yeni(ad)) ve (dizi_al(p.a_cs, n) >= 2) {
         değişken vs: tam32 = 1;
         eğer metin_esit(ad, "vektor_sec") { vs = 2; }
         eğer vs >= dizi_al(p.a_cs, n) { ver 0 - 1; }
         değişken v: tam32 = tip_ref_soy(p, deger_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + vs)));
         eğer v < 0 { ver 0 - 1; }
         eğer (dizi_al(p.a_tk, v) != TK_TIP_VEKTOR) veya (dizi_al(p.a_cs, v) < 1) { ver 0 - 1; }
+        eğer vek_yeni(ad) {
+            eğer metin_esit(ad, "vektor_maske") { ver tn_basit(p, "dtam64"); }
+            eğer metin_esit(ad, "vektor_bit_say") { ver tn_basit(p, "tam32"); }
+            ver tn_uret(p, n, "TIP_VEKTOR", vek_son_boy(ad, dizi_al(p.a_deg, v)), [dizi_al(p.cocuk, dizi_al(p.a_cb, v))]);
+        }
         eğer (vs == 2) veya metin_esit(ad, "vektor_eleman_yerlestir") { ver v; }
         eğer metin_esit(ad, "vektor_esit") veya metin_esit(ad, "vektor_kucuk") veya metin_esit(ad, "vektor_buyuk") {
             ver tn_uret(p, n, "TIP_VEKTOR", dizi_al(p.a_deg, v), [tn_basit(p, "mantıksal")]);
@@ -11743,6 +11748,103 @@ işlev vek_yerlestir_uret(p: &değişken Ayr, idx: tam32) -> metin {
     yaz_str("  "); yaz_str(r); yaz_str(" = insertelement "); yaz_str(vt); yaz_str(" "); yaz_str(v); yaz_str(", "); yaz_str(el); yaz_str(" "); yaz_str(s);
     yaz_str(", i32 "); yaz_str(iv); yb(10);
     p.son_tip = vt; p.son_elem = ""; p.son_ref = ""; p.son_ic = "";
+    ver r;
+}
+// Bir veya iki eş tipli girdisi olan LLVM yerleşiği. Bildirim yalnız kullanıldığı modüle gider.
+işlev vek_ic_cagir(p: &değişken Ayr, r: metin, ad: metin, rt: metin, t: metin, a: metin, b: metin) -> metin {
+    değişken im: metin = t;
+    yaz_str("  "); yaz_str(r); yaz_str(" = call "); yaz_str(rt); yaz_str(" "); yaz_str(ad);
+    yaz_str("("); yaz_str(t); yaz_str(" "); yaz_str(a);
+    eğer metin_uzunluk(b) > 0 {
+        yaz_str(", "); yaz_str(t); yaz_str(" "); yaz_str(b);
+        im = metin_agac_birlestir([t, ", ", t]);
+    }
+    yaz_str(")"); yb(10);
+    eğer ay_metin_listede(p.vek_dek, ad) == yanlış {
+        dizi_ekle(p.vek_dek, ad);
+        dizi_ekle(p.vek_dek_tip, rt);
+        dizi_ekle(p.vek_dek_imza, metin_agac_birlestir(["(", im, ")"]));
+    }
+    ver r;
+}
+işlev vek_tablo_uret(p: &değişken Ayr, t: metin, a: metin, b: metin) -> metin {
+    eğer metin_esit(p.hedef_mim, "arm64") {
+        ver vek_ic_cagir(p, reg_str(yeni_reg(p)), "@llvm.aarch64.neon.tbl1.v16i8", t, t, a, b);
+    }
+    // SSSE3 pshufb yalnız üst biti bir olan dizini sıfırlar. Doyan +112, 0..15'in alt dört bitini
+    // korur, 16..255'in üst bitini kurar. LLVM'in x86 yerleşiği -mssse3 olmadan seçilemiyor.
+    değişken ek: metin = "<i8 112, i8 112, i8 112, i8 112, i8 112, i8 112, i8 112, i8 112, i8 112, i8 112, i8 112, i8 112, i8 112, i8 112, i8 112, i8 112>";
+    değişken d: metin = vek_ic_cagir(p, reg_str(yeni_reg(p)), "@llvm.uadd.sat.v16i8", t, t, b, ek);
+    değişken r: metin = reg_str(yeni_reg(p));
+    yaz_str("  "); yaz_str(r); yaz_str(" = call <16 x i8> asm "); yb(34); yaz_str("pshufb $2, $0"); yb(34);
+    yaz_str(", "); yb(34); yaz_str("=x,0,x"); yb(34);
+    yaz_str("(<16 x i8> "); yaz_str(a); yaz_str(", <16 x i8> "); yaz_str(d); yaz_str(")"); yb(10);
+    ver r;
+}
+işlev vek_yeni_uret(p: &değişken Ayr, ad: metin, idx: tam32) -> metin {
+    değişken a: metin = vek_arg(p, idx, 1);
+    değişken t: metin = p.son_tip;
+    değişken n: metin = vek_lane(t);
+    değişken rt: metin = t;
+    değişken r: metin = "";
+    eğer metin_esit(ad, "vektor_tablo") {
+        değişken b: metin = vek_arg(p, idx, 2);
+        r = vek_tablo_uret(p, t, a, b);
+    } değilse eğer metin_esit(ad, "vektor_maske") veya metin_esit(ad, "vektor_bit_say") {
+        değişken m: metin = vek_maske(p, t, a);
+        değişken bit: metin = metin_agac_birlestir(["<", n, " x i1>"]);
+        eğer metin_esit(ad, "vektor_bit_say") {
+            // En çok 64 tane bir toplanır, bayt taşmaz.
+            değişken bay: metin = metin_agac_birlestir(["<", n, " x i8>"]);
+            değişken v: metin = vek_donustur(p, "zext", bit, m, bay);
+            rt = "i32";
+            eğer metin_esit(p.hedef_mim, "arm64") ve metin_esit(n, "16") {
+                // LLVM toplamı önce maskeye sonra bit sayımına çevirmesin.
+                r = vek_ic_cagir(p, reg_str(yeni_reg(p)), "@llvm.aarch64.neon.uaddv.i32.v16i8", rt, bay, v, "");
+            } değilse { r = vek_donustur(p, "zext", "i8", vek_indirge(p, "add", bay, v), rt); }
+        } değilse eğer metin_esit(p.hedef_mim, "arm64") ve metin_esit(n, "16") {
+            // Her sekizlide bit ağırlıklarını üç çiftli toplamayla tek bayta indir.
+            değişken bay: metin = "<16 x i8>";
+            değişken agirlik: metin = "<i8 1, i8 2, i8 4, i8 8, i8 16, i8 32, i8 64, i8 128, i8 1, i8 2, i8 4, i8 8, i8 16, i8 32, i8 64, i8 128>";
+            değişken v: metin = iki_islem(p, "and", bay, vek_donustur(p, "sext", bit, m, bay), agirlik);
+            değişken j: tam32 = 0;
+            iken j < 3 {
+                v = vek_ic_cagir(p, reg_str(yeni_reg(p)), "@llvm.aarch64.neon.addp.v16i8", bay, bay, v, v);
+                j = j + 1;
+            }
+            değişken c: metin = vek_donustur(p, "bitcast", bay, v, "<8 x i16>");
+            değişken alt: metin = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(alt); yaz_str(" = extractelement <8 x i16> "); yaz_str(c); yaz_str(", i32 0"); yb(10);
+            rt = "i64";
+            r = vek_donustur(p, "zext", "i16", alt, rt);
+        } değilse {
+            // Her iki hedef de küçük uçlu, şerit sıfır en düşük bittir.
+            rt = "i64";
+            değişken it: metin = metin_birlestir("i", n);
+            r = vek_donustur(p, "bitcast", bit, m, it);
+            eğer metin_esit(it, rt) == yanlış { r = vek_donustur(p, "zext", it, r, rt); }
+        }
+    } değilse {
+        değişken b: metin = a;
+        eğer metin_esit(ad, "vektor_birlestir") { b = vek_arg(p, idx, 2); }
+        değişken boy: metin = vek_son_boy(ad, n);
+        rt = metin_agac_birlestir(["<", boy, " x ", vek_elem(t), ">"]);
+        r = reg_str(yeni_reg(p));
+        yaz_str("  "); yaz_str(r); yaz_str(" = shufflevector "); yaz_str(t); yaz_str(" "); yaz_str(a);
+        yaz_str(", "); yaz_str(t); yaz_str(" "); yaz_str(b); yaz_str(", <"); yaz_str(boy); yaz_str(" x i32> <");
+        değişken i: tam32 = 0;
+        değişken u: tam32 = metin_tam(boy) olarak tam32;
+        iken i < u {
+            değişken k: tam32 = i;
+            eğer metin_esit(ad, "vektor_ust") { k = i + u; }
+            eğer metin_esit(ad, "vektor_karistir") { k = lit_deger(dizi_al(p.a_deg, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 2 + i))) olarak tam32; }
+            eğer i > 0 { yaz_str(", "); }
+            yaz_str("i32 "); yaz_tam(k);
+            i = i + 1;
+        }
+        yaz_str(">"); yb(10);
+    }
+    p.son_tip = rt; p.son_elem = ""; p.son_ref = ""; p.son_ic = "";
     ver r;
 }
 işlev vek_maske(p: &değişken Ayr, tip: metin, v: metin) -> metin { ver iki_islem(p, "icmp ne", tip, v, "zeroinitializer"); }
@@ -14013,6 +14115,8 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             p.son_tip = el2; p.son_elem = ""; p.son_ref = ""; p.son_ic = "";
             ver r3;
         }
+        eğer (cs >= 2) ve vek_yeni(fad) ve (dizi_al(p.a_tk, hed) == TK_TANIMLAYICI)
+            ve (fn_var_mi(p, fn_coz(p, fad)) == yanlış) ve metin_esit(cg_var_bul(p, fad), "") { ver vek_yeni_uret(p, fad, idx); }
         eğer (cs >= 2) ve metin_baslar(fad, "vektor_") ve ayrilmis_yerlesik_mi(fad) { ver vek_islem_uret(p, fad, idx); }
         // D-405: `bölge_al(yetki, N)` → küresel bölge işaretçisi.
         // **C ARGÜMANLARI YOK SAYAR** ve parametresiz `@kdl_global_bolge_al()`
@@ -15921,7 +16025,10 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         değişken hdf: mantıksal = kesirli_ll_mi(hedef);
         değişken islem: metin = "sext";
         eğer ksf == yanlış ve hdf == yanlış {
-            eğer tip_genislik(hedef) < tip_genislik(kaynak) { islem = "trunc"; }
+            değişken kt: metin = kaynak;
+            değişken ht: metin = hedef;
+            eğer vek_ir_mi(kt) ve vek_ir_mi(ht) { kt = vek_elem(kt); ht = vek_elem(ht); }
+            eğer tip_genislik(ht) < tip_genislik(kt) { islem = "trunc"; }
             // D-337: KAYNAK işaretsizse genişletme zext (C int_donustur_im
             // `isaretsiz` parametresi = kaynak.isaretsiz). `dtam8 200 olarak tam32`
             // sext ile -56 döndürüyordu; zext ile 200.
@@ -15937,6 +16044,13 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         eğer ksf ve hdf == yanlış {   // sınıra doyar, NaN 0 olur; çıplak `fptosi` aralık dışında tanımsızdır
             islem = "s";
             eğer ll_isz(p, dizi_al(p.cocuk, cb + 1)) == 1 { islem = "u"; }
+            eğer vek_ir_mi(kaynak) ve vek_ir_mi(hedef) {
+                değişken n: metin = vek_lane(hedef);
+                değişken im: metin = metin_agac_birlestir(["@llvm.fpto", islem, "i.sat.v", n, vek_elem(hedef), ".v", n, vek_abbr(vek_elem(kaynak))]);
+                vek_ic_cagir(p, rs, im, hedef, kaynak, x, "");
+                p.son_tip = hedef;
+                ver rs;
+            }
             değişken kk: metin = "f32";
             eğer metin_esit(kaynak, "double") { kk = "f64"; }
             yaz_str("  "); yaz_str(rs); yaz_str(" = call "); yaz_str(hedef); yaz_str(" @llvm.fpto"); yaz_str(islem); yaz_str("i.sat.");
@@ -24220,6 +24334,61 @@ işlev vek_ikili_kontrol(p: &değişken Ayr, idx: tam32) -> mantıksal {
     eğer metin_esit(op, "%") ve kesirli_mi(vek_ic(st)) { sekil_hata(p, idx, "V005"); }
     ver doğru;
 }
+// Bu adlar ayrılmış değildir. Önce normal ad çözümünü dene, yalnız tanımsız çağrıyı yerleşik say.
+işlev vek_yeni(ad: metin) -> mantıksal {
+    ver metin_baslar(ad, "vektor_") ve (metin_esit(ad, "vektor_alt") veya metin_esit(ad, "vektor_ust")
+        veya metin_esit(ad, "vektor_birlestir") veya metin_esit(ad, "vektor_karistir")
+        veya metin_esit(ad, "vektor_tablo") veya metin_esit(ad, "vektor_maske") veya metin_esit(ad, "vektor_bit_say"));
+}
+işlev vek_son_boy(ad: metin, n: metin) -> metin {
+    eğer metin_esit(ad, "vektor_alt") veya metin_esit(ad, "vektor_ust") { ver tam64_str(metin_tam(n) / 2); }
+    eğer metin_esit(ad, "vektor_birlestir") { ver tam64_str(metin_tam(n) * 2); }
+    ver n;
+}
+işlev vek_yeni_kontrol(p: &değişken Ayr, idx: tam32, ad: metin) -> mantıksal {
+    değişken cb: tam32 = dizi_al(p.a_cb, idx);
+    değişken n: tam32 = dizi_al(p.a_cs, idx) - 1;
+    eğer n < 1 { ver vek_hata(p, idx, idx, "V020"); }
+    değişken i: tam32 = 1;
+    iken i <= n {
+        değişken x: tam32 = dizi_al(p.cocuk, cb + i);
+        eğer sabitsure_ifade_mi(p, x) { ver vek_hata(p, idx, x, "CT003"); }
+        i = i + 1;
+    }
+    değişken a: tam32 = dizi_al(p.cocuk, cb + 1);
+    değişken t: metin = ifade_tip(p, a, "?");
+    eğer vek_mi(t) == yanlış { ver vek_hata(p, idx, a, "V020"); }
+    değişken boy: metin = tvek_lane(t);
+    eğer vek_serit_sayisi_mi(vek_son_boy(ad, boy)) == yanlış { ver vek_hata(p, idx, idx, "V002"); }
+    eğer metin_esit(ad, "vektor_karistir") {
+        değişken u: tam64 = metin_tam(boy);
+        eğer (n - 1) olarak tam64 != u { ver vek_ileti(p, idx, idx, "V020", "Dizin sayısı şerit sayısına uymuyor. Her şerit için bir sabit dizin verin."); }
+        i = 2;
+        iken i <= n {
+            değişken k: tam32 = dizi_al(p.cocuk, cb + i);
+            değişken d: tam64 = lit_deger(dizi_al(p.a_deg, k));
+            eğer (dizi_al(p.a_tk, k) != TK_TAM) veya (d < 0) veya (d >= u) {
+                ver vek_ileti(p, idx, k, "V020", "Şerit dizini geçersiz. Sıfırdan başlayarak şerit sayısından küçük bir tamsayı yazın.");
+            }
+            i = i + 1;
+        }
+        ver yanlış;
+    }
+    eğer metin_esit(ad, "vektor_tablo") veya metin_esit(ad, "vektor_birlestir") {
+        eğer n != 2 { ver vek_ileti(p, idx, idx, "V020", "Vektör çağrısında değer sayısı yanlış. İki vektör verin."); }
+        eğer metin_esit(ad, "vektor_tablo") ve (metin_esit(t, "vektör<dtam8, 16>") == yanlış) {
+            ver vek_ileti(p, idx, a, "V020", "Tablo 16 bayt bekliyor. İki vektörün tipi de vektör<dtam8, 16> olmalı.");
+        }
+        değişken b: tam32 = dizi_al(p.cocuk, cb + 2);
+        eğer metin_esit(t, ifade_tip(p, b, "?")) == yanlış { ver vek_hata(p, idx, b, "V003"); }
+        ver yanlış;
+    }
+    eğer n != 1 { ver vek_ileti(p, idx, idx, "V020", "Vektör çağrısında değer sayısı yanlış. Tek vektör verin."); }
+    eğer (metin_esit(ad, "vektor_maske") veya metin_esit(ad, "vektor_bit_say")) ve (metin_esit(vek_ic(t), "mantıksal") == yanlış) {
+        ver vek_ileti(p, idx, a, "V009", "İndirgeme mantıksal şerit bekliyor. Mantıksal bir vektör verin.");
+    }
+    ver yanlış;
+}
 // `vektor_*` çağrısının dönüş tipi ("?" = yerleşik değil / geçersiz).
 işlev vek_cagri_donus(p: &değişken Ayr, idx: tam32, fad: metin, bek: metin) -> metin {
     eğer metin_baslar(fad, "vektor_") == yanlış { ver "?"; }
@@ -24244,6 +24413,11 @@ işlev vek_cagri_donus(p: &değişken Ayr, idx: tam32, fad: metin, bek: metin) -
         ver ifade_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 2), "?");
     }
     eğer vek_mi(at) == yanlış { ver "?"; }
+    eğer vek_yeni(fad) {
+        eğer metin_esit(fad, "vektor_maske") { ver "dtam64"; }
+        eğer metin_esit(fad, "vektor_bit_say") { ver "tam32"; }
+        ver vek_tip_kur(vek_ic(at), vek_son_boy(fad, tvek_lane(at)));
+    }
     eğer metin_esit(fad, "vektor_eleman_yerlestir") { ver at; }
     eğer metin_esit(fad, "vektor_esit") veya metin_esit(fad, "vektor_kucuk") veya metin_esit(fad, "vektor_buyuk") {
         ver vek_tip_kur("mantıksal", tvek_lane(at));
@@ -25454,7 +25628,8 @@ işlev ifade_tip_ic(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
                 ver metin_birlestir("tekkez<", metin_birlestir(tkt, ">"));
             }
             eğer metin_baslar(dizi_al(p.a_deg, h), "vektor_") {   // [D-993]
-                eğer ayrilmis_yerlesik_mi(dizi_al(p.a_deg, h)) { ver vek_cagri_donus(p, idx, dizi_al(p.a_deg, h), beklenen); }
+                değişken vad: metin = dizi_al(p.a_deg, h);
+                eğer ayrilmis_yerlesik_mi(vad) veya (vek_yeni(vad) ve (ad_tanimli_mi(p, vad) == yanlış)) { ver vek_cagri_donus(p, idx, vad, beklenen); }
             }
             // [D-711 turbofish] açık bağlamada dönüş tipi İKAME edilir (C gen_substitue).
             değişken tfg3: tam32 = tf_fg(p, idx);
@@ -28686,6 +28861,15 @@ işlev cast_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer sabitsure_ifade_mi(p, dizi_al(p.cocuk, cb)) {
         eğer tip_node_sabitsure_mi(p, dizi_al(p.cocuk, cb + 1)) == 0 {
             ver cast_hata(p, idx, "CT003");
+        }
+    }
+    // Sayısal vektörler skaler E004 kuralını da paylaşır. Özdeş tipin eski yolu değişmez.
+    eğer dizi_al(p.a_tk, dizi_al(p.cocuk, cb + 1)) == TK_TIP_VEKTOR {
+        değişken kv: metin = ifade_tip(p, dizi_al(p.cocuk, cb), "?");
+        değişken hv: metin = tip_str(p, dizi_al(p.cocuk, cb + 1));
+        eğer vek_mi(kv) ve vek_mi(hv) ve (metin_esit(kv, hv) == yanlış) {
+            eğer metin_esit(tvek_lane(kv), tvek_lane(hv)) == yanlış { ver cast_hata(p, idx, "E002"); }
+            ks = vek_ic(kv); hs = vek_ic(hv);
         }
     }
     // [D-1467] Gizlilik dönüşümün kendisini serbest bırakmaz: `"a" olarak sabitsüre<tam32>`, 64 bitten `sabitsüre<tam8>`. İç tipler sorulur;
@@ -36687,7 +36871,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
           ve (fn_idx(p, nm) < 0) ve metin_esit(sabit_tipi(p, nm), "?") { deger_degil = doğru; }   // [D-999] tip adı değer değildir
         eğer (cag_adi == yanlış) ve (yerel_var_mi(p, nm) == yanlış) ve (fn_idx(p, nm) < 0) ve metin_esit(sabit_tipi(p, nm), "?")
           ve (kuresel_ad_mi(p, nm) == yanlış) ve modul_ad_mi(p, nm) { deger_degil = doğru; }   // [D-1007] modül adı da
-        eğer deger_degil veya ((ad_tanimli_mi(p, nm) == yanlış) ve (metin_esit(nm, "hiç") == yanlış)) {
+        eğer deger_degil veya ((ad_tanimli_mi(p, nm) == yanlış) ve (metin_esit(nm, "hiç") == yanlış) ve ((cag_adi ve vek_yeni(nm)) == yanlış)) {
             eğer değil deger_degil { kisa_tani(p, nm, dizi_boyut(p.th_kod)); }
             dizi_ekle(p.th_kod, "T002");
             dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
@@ -36945,7 +37129,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         eğer (dizi_al(p.a_tk, hedef) == TK_TANIMLAYICI) {
             değişken fad: metin = dizi_al(p.a_deg, hedef);
             eğer ad_tanimli_mi(p, fad) == yanlış {
-                ver 0;   // C: tanımsız hedef → TIP_HATA → erken dönüş (arg atlanır)
+                eğer (vek_yeni(fad) == yanlış) veya vek_yeni_kontrol(p, idx, fad) { ver 0; }
             }
             // D-353 T006: hedef işlev tipinde değil → C erken döner (arite/arg yok).
             eğer t006_kontrol(p, idx, hedef) { ver 0; }

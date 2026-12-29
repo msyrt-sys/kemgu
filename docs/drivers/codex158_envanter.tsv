@@ -686,6 +686,7 @@ tests/stdlib/ornek.py	152	test/ornekler/csv90.kem	-	toplam + (x olarak tam64)	to
 tests/stdlib/ornek.py	153	test/ornekler/lru90.kem	-	o.isabet + 1	o.isabet + 2	1	ornek90	dışarıda	evet	-
 tests/stdlib/ornek.py	154	test/ornekler/ifade90.kem	-	daralt(x * y)	daralt(x + y)	1	ornek90	dışarıda	evet	-
 tests/stdlib/ornek.py	155	test/ornekler/kelime90.kem	-	ver n >= alt;	ver n > alt;	1	ornek90	dışarıda	evet	-
+tests/vektor194/sinama.py	98	?	aday	bozuk = metin.replace(\"tablo194:\", \"tablo194:\\n\\t\" + ek + \"\\n\", 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yol166/boz.py	28	?	aday	kopya = kurucu.replace('belge_bos()', 'yeni_yol()')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yol166/boz.py	34	?	aday	p.write_text(s.replace(once, sonra), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yuk/uart_tikanma.py	69	runtime/mimari/x86_64/kem_uart.kem	-	bos_bekle(port,100000)	bos_bekle(port,2000)	1	calistir_yuk_arac	tam	evet	-

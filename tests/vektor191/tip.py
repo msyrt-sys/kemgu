@@ -21,13 +21,13 @@ def ciftler():
     yield "E004", "işlev dene(a: tam64) { değişken x = a olarak TIP; }", "tam32", "tam8"
 
 
-def sina(td, derleyici):
+def denetle(td, derleyici, liste, onek):
     yol = td / "tip.kem"
-    for no, (kod, taslak, iyi, bozuk) in enumerate(ciftler(), 1):
+    for no, (kod, taslak, iyi, bozuk) in enumerate(liste, 1):
         if taslak.count("TIP") != 1 or iyi == bozuk:
             raise ValueError(taslak)
         for tip in (iyi, bozuk):
-            kaynak = islemler.temel() + taslak.replace("TIP", tip) + "\n"
+            kaynak = onek + taslak.replace("TIP", tip) + "\n"
             yol.write_text(kaynak, encoding="utf-8", newline="")
             for kip in ("--check", "--llvm"):
                 p = sp.run([derleyici, kip, yol], capture_output=True, timeout=10)
@@ -40,6 +40,11 @@ def sina(td, derleyici):
                     tani = re.findall(desen, p.stderr.decode("utf-8"), re.M)
                     if p.returncode != 1 or tani != [kod] or (kip == "--llvm" and p.stdout):
                         raise ValueError((no, kip, kod, p.returncode, tani, p.stderr[:180]))
+    print(f"Tip denetimi {no} olumlu/bozuk çift, iki kip.")
+
+
+def sina(td, derleyici):
+    denetle(td, derleyici, ciftler(), islemler.temel())
     # Bu retler kaynak üretecine aittir. Derleyicinin indis tanısı olarak sayılmaz.
     for dizin in ([0, 1, 2], [0, 1, 2, 4], [-1, 1, 2, 3], [0, 1, "i", 3]):
         try:
@@ -47,4 +52,4 @@ def sina(td, derleyici):
         except ValueError:
             continue
         raise ValueError(f"Geçersiz sabit seçim kabul edildi {dizin}")
-    print(f"Tip denetimi {no} olumlu/bozuk çift, iki kip. Üreteçte 4 dizin reddi.")
+    print("Üreteçte 4 dizin reddi.")
