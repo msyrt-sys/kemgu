@@ -149,6 +149,8 @@ def oner(a):
         if yol:
             ham = yol.read_bytes()
             tam, no = oku(ham)
+            if ad == "H5.11" and tam not in dis.main_gecmisi():
+                raise ValueError("G6 imajı onay sonrası main birleşmesi değil")
             kosu = (a.takim_kosu or a.kosu) if ad == "H1.6" else a.kosu
             sonuc.append(dict(id=ad, tarih=a.tarih, commit=tam, kanal=kanal,
                               kaynak=f"{kosu}/{yol.name}:{no}", sonuc="geçti",

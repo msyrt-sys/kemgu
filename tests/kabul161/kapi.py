@@ -137,6 +137,36 @@ class Aktar(unittest.TestCase):
                 ekle.takim(bozuk)
 
 
+class Main(unittest.TestCase):
+    def setUp(self):
+        self.gecmis = ["c"*40, "b"*40, "a"*40]
+        self.grup = [dict(id="H5.11", commit=sha, tarih=str(date.today()), sonuc="geçti",
+                          kanal="main-otomatik-G6", kaynak=f"g6.log:{n}")
+                     for n, sha in enumerate(reversed(self.gecmis), 1)]
+
+    def test_ilke(self):
+        with patch.object(dis, "git", return_value="\n".join(self.gecmis+[dis.ONAY, "d"*40])) as git:
+            self.assertEqual(dis.main_gecmisi(), self.gecmis)
+            git.assert_called_once_with("rev-list", "--first-parent", "--merges", "refs/remotes/origin/main")
+        with patch.object(dis, "git", return_value="\n".join(self.gecmis)):
+            self.assertEqual(dis.main_gecmisi(), [])
+
+    def test_eksik(self):
+        self.assertEqual(dis.eksikler([], self.gecmis), self.gecmis[::-1], "eksik birleşme gizlendi")
+        self.assertFalse(dis.birlesmeler(self.grup, self.gecmis))
+        for i, s in enumerate(self.grup):
+            eksik = self.grup[:i]+self.grup[i+1:]
+            self.assertIn(s["commit"], dis.birlesmeler(eksik, self.gecmis))
+        self.assertTrue(dis.birlesmeler(self.grup[::-1], self.gecmis))
+
+    def test_esik(self):
+        self.assertIsNone(dis.esik("Her main birleşmesinde G6 kapısı"))
+        self.assertEqual(dis.esik("G6 · son 2 birleşme"), 2)
+        def karar(n):
+            return dis.kayitlar(self.grup[1:], self.gecmis, n)["H5.11"].kod
+        self.assertEqual([karar(n) for n in (None, 1, 2, 3, 4)], [1, 0, 0, 1, 1])
+
+
 if __name__ == "__main__":
     if not unittest.main(verbosity=2, exit=False).result.wasSuccessful():
         raise SystemExit(1)

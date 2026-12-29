@@ -19,3 +19,6 @@ entegrasyona bırakıldı.
   None aktardı. Satır konumunu koruyarak düzeltildi. İptal, tek sistem,
   yabancı depo, eksik imaj, sahte kabuk, hata ve atlama örnekleri reddedildi.
   Seçili koşum 12 ve 9 sn, rc=2, yalnız bekleyen harita.
+- [x] 4 · 09.23 · 12/12 ve önceki 12 bozma geçti. D-984 sonrası
+  ilk ebeveyn geçmişinde baş, ara ve uç eksikleri tam kimlikle ayrılıyor.
+  Sabit eşik seçilmedi. Seçili koşum 11 sn, rc=2, bekleyen harita.
