@@ -1706,7 +1706,7 @@ işlev ks_sonuc(ad: metin,s: &KxsSonuc) {
 // Önbellek ELF'in segmentlerini ve bu segmentlerin disk konumlarını tutar.
 // FAT32 nesli değiştiğinde eski okuma planı yeniden kullanılmaz.
 yapı KsElfParca { lba: tam64; sektor: tam32; bas: tam32; boy: tam32; sanal: tam64; kacis: tam32; }
-yapı KsProgram { bolge: tam64; onbellek: tam64; kapasite: tam64; sektor_tamponu: Dizi<dtam8>; sicak: mantıksal; var: mantıksal; surum: tam64; yol: metin; cwd: metin; ad: metin; aygit: tam32; parcalar: Dizi<KsElfParca>; plan: Elf64; }
+yapı KsProgram { bolge: tam64; onbellek: tam64; kapasite: tam64; sicak: mantıksal; var: mantıksal; surum: tam64; yol: metin; cwd: metin; ad: metin; aygit: tam32; parcalar: Dizi<KsElfParca>; plan: Elf64; }
 işlev ks_ext2_elf_parcalari(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,fs: Ext2Super,p: &değişken KsProgram) -> sonuç<mantıksal,metin> {
     değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
     değişken alan: tam64=kv_ext2_baglami(&değişken a);
@@ -1900,6 +1900,34 @@ sabit KS_PROGRAM_ONBELLEK_BOYU: tam64 = 1572864;
     }
 }
 
+// Her parça kendi kısa bölgesinde çalışır. Küçük parçada aynı sektör
+// tamponu yeniden kullanılır. İç içe çağrılar bu tamponu paylaşmaz.
+// Önbellek kaçırınca sürücünün ara dizileri de parça sonunda bırakılır.
+işlev ks_elf_parca_oku(a: &değişken BlokDonanim,q: KsElfParca,hedef: tam64) -> sonuç<mantıksal,metin> {
+    eğer q.sektor<=8 {
+        değişken tampon: Dizi<dtam8> = bayt_sifir(512);
+        değişken i: tam32=0;
+        değişken kalan: tam32=q.boy;
+        değişken bas: tam32=q.bas;
+        iken i<q.sektor {
+            değişken n: tam32=512-bas;
+            eğer n>kalan { n=kalan; }
+            eşleş bd_oku_tampona(a,q.lba+(i olarak tam64),tampon) {
+                hata(e) => { ver hata(e); }
+                tamam(v) => { eğer değil ks_parca_kopyala(tampon,bas,n,hedef) { ver hata("ELF kisa sektor"); } }
+            }
+            bas=0; kalan=kalan-n; hedef=hedef+(n olarak tam64); i=i+1;
+        }
+        eğer kalan!=0 { ver hata("ELF kisa okuma"); }
+    } değilse {
+        eşleş bd_ham_oku(a,q.lba,q.sektor) {
+            hata(e) => { ver hata(e); }
+            tamam(b) => { eğer değil ks_parca_kopyala(b,q.bas,q.boy,hedef) { ver hata("ELF kisa okuma"); } }
+        }
+    }
+    ver tamam(doğru);
+}
+
 yapı KsElfOkuma { aygit: tam64; hedef: tam64; parca: KsElfParca; ileti: metin; }
 
 // Ham okuma dizisi süreç çerçevelerine kopyalanınca ömrü biter.
@@ -1909,11 +1937,9 @@ işlev ks_elf_ham_aktar(is: tam64) {
         değişken a: *BlokDonanim=(*p).aygit olarak *BlokDonanim;
         değişken aygit: BlokDonanim=*a;
         değişken q: KsElfParca=(*p).parca;
-        eşleş bd_ham_oku(&değişken aygit,q.lba,q.sektor) {
+        eşleş ks_elf_parca_oku(&değişken aygit,q,(*p).hedef) {
             hata(e) => { (*p).ileti=e; }
-            tamam(b) => {
-                eğer değil ks_parca_kopyala(b,q.bas,q.boy,(*p).hedef) { (*p).ileti="ELF kisa okuma"; }
-            }
+            tamam(v) => { }
         }
         *a=aygit;
     }
@@ -1959,30 +1985,13 @@ işlev ks_elf_aktar(d: &değişken KabukDisk,p: &KsProgram,y: tam64) -> sonuç<m
     değişken a: BlokDonanim = dizi_al(d.aygitlar,p.aygit);
     için q: p.parcalar {
         değişken hedef: tam64 = fizik+(q.sanal-yer.alt);
-        değişken ilk_hedef: tam64=hedef;
-        // Küçük segmentlerde mevcut 64 sektörlük blok önbelleğini paylaş.
-        // Büyük aktarımlarda tek okuma en fazla 16 KiB segment verisi taşır.
-        eğer q.sektor <= 8 {
-            değişken i: tam32 = 0;
-            değişken kalan: tam32 = q.boy;
-            değişken bas: tam32 = q.bas;
-            iken i < q.sektor {
-                değişken n: tam32 = 512-bas; eğer n > kalan { n=kalan; }
-                eşleş bd_oku_tampona(&değişken a,q.lba+(i olarak tam64),p.sektor_tamponu) {
-                    hata(e) => { dizi_yaz(d.aygitlar,p.aygit,a); ver hata(e); }
-                    tamam(v) => { eğer değil ks_parca_kopyala(p.sektor_tamponu,bas,n,hedef) { ver hata("ELF kisa sektor"); } }
-                }
-                bas=0; kalan=kalan-n; hedef=hedef+(n olarak tam64); i=i+1;
-            }
-        } değilse {
-            eşleş ks_elf_ham_parca(&değişken a,q,hedef) {
-                hata(e) => { dizi_yaz(d.aygitlar,p.aygit,a); ver hata(e); }
-                tamam(v) => { }
-            }
+        eşleş ks_elf_ham_parca(&değişken a,q,hedef) {
+            hata(e) => { dizi_yaz(d.aygitlar,p.aygit,a); ver hata(e); }
+            tamam(v) => { }
         }
         eğer q.kacis>=0 {
             değişken i: tam32=0;
-            iken q.kacis+i<4 ve i<q.boy { kxr_y8(ilk_hedef+(i olarak tam64),ext3_imza_bayti(q.kacis+i)); i=i+1; }
+            iken q.kacis+i<4 ve i<q.boy { kxr_y8(hedef+(i olarak tam64),ext3_imza_bayti(q.kacis+i)); i=i+1; }
         }
     }
     dizi_yaz(d.aygitlar,p.aygit,a);
@@ -13838,7 +13847,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     }
     eğer kd_giris_var(d) { kd_kilitle(d); }
     değilse { eşleş kd_gecmis(d,&değişken satir,yanlış) { hata(e)=>{bm_yaz(metin_birlestir("UYARI gecmis ",e));} tamam(v)=>{} } }
-    değişken bos_program: KsProgram = KsProgram {bolge:0,onbellek:0,kapasite:0,sektor_tamponu:bayt_sifir(512),sicak:yanlış,var:yanlış,surum:0,yol:"",cwd:"",ad:"",aygit:0,parcalar:[],
+    değişken bos_program: KsProgram = KsProgram {bolge:0,onbellek:0,kapasite:0,sicak:yanlış,var:yanlış,surum:0,yol:"",cwd:"",ad:"",aygit:0,parcalar:[],
         plan:Elf64 {tur:0,makine:0,giris:0,yuklemeler:[]}};
     değişken p: KsKabukSureci = KsKabukSureci {son_program:bos_program,baglamlar:[],adlar:[],program_adlari:[],program_adi_sirasi:0,sonraki:0,son_kod:0,beklenen:-1,
         seri_girdi:[],seri_bas:0,seri_adet:0,

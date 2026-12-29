@@ -1,6 +1,6 @@
 // Ortak bare-metal GcIstek yürütücüsü; aynı birimde kem_pci_hw ve kem_uart ister.
 // D-745 DMA okuma sırası ve genişliği korunur.
-kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
+kullan drivers::ortak::gc::{ GcIstek, GcYanit };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8, oku_le16, oku_le64, yaz_le32 };
 
 çıplak işlev bm_yaz(m: metin) {
@@ -32,8 +32,16 @@ kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8, oku_le16, oku_le64, y
         kem_fiz_yaz8(veri+ofset,kem_fiz_oku8(a+ofset)); i=i+1;
     }
 }
+// Yürütücüde boş yanıt yalnız okunur. kdl.boy sıfır başlığı boş sayar.
+// Yerel sıfırın değerini döndür, adresini değil. Yazılabilir ortak dizi yok.
+çıplak işlev gc_bos() -> GcYanit {
+    değişken adres: tam64=0;
+    değişken d: *Dizi<dtam8> = (&adres) olarak *Dizi<dtam8>;
+    ver GcYanit { deger:0, baytlar:*d, basarili:doğru };
+}
+
 işlev bm_bellek_oku(a: tam64, n: tam32) -> Dizi<dtam8> {
-    eğer n<=0 { ver bayt_sifir(0); }
+    eğer n<=0 { değişken y: GcYanit=gc_bos(); ver y.baytlar; }
     değişken b: Dizi<dtam8> = dizi_olustur(n);
     güvensiz {
         değişken baslik: *tam64=(&b) olarak *tam64;
