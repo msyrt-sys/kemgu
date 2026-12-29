@@ -72,3 +72,26 @@ düzenleyici ikişer ELF, V1 altı ELF, boru ilk aşamada 12 ELF istiyor.
 İmajı kendi kuran, ELF kullanmayan kâhinlerde derleme yok. Bilinmeyen
 senaryo ve dağıtım imajı tam liste alıyor. Kâhinler, tur sayıları, süre
 sınırları ve denetimler değişmedi.
+
+`147-onbellek.mk` dosyası kökte zaten okunan `110-mk-takim.mk` üzerinden
+bağlandı. GNU make'in tek ara arşivi EFI, çekirdek ve merhaba ELF'ini
+taşıyor. Her deney kendi diskini, OVMF durumunu ve diğer ELF'leri kuruyor.
+Kuru koşumda çok süreç, V1, kaynak ve kabuk14 için **1 hazırlık, 13
+harness çağrısı** sayıldı. İki önbellekten biri kapalıysa hazırlık ayrı.
+
+## C · Kanıt
+
+`make calistir_kullanici_onbellek147` 10/10 geçti (39,244 sn). İki gerçek
+süreç aynı soğuk anahtara başvurduğunda bir derleme ve bir isabet gözlendi.
+Kod baytı bozuk, 32 bayta kesilmiş, boş ve özet dosyası eksik kayıtlar
+yeniden derlendi. Kapalı kip dolu depoda da derleyiciyi çağırdı.
+
+Yalıtılmış kopyada her seferinde tek koruma kaldırıldı. Kaynak, iki düzeyli
+modül, derleyici, bayrak, bağlayıcı ve kayıt özeti sabotajlarının her biri
+`['isabet'] != ['derlendi']` ile kırmızı. Araç sürümünü dışlama eşit özet,
+kapalı kipi yok sayma `['derlendi'] != []`, budamada sınırı bir artırma
+`True is not false` verdi. Dokuzunun her birinde test çıkışı 1. Kopya
+geri alındı, depodaki kodla olumlu testler tekrar geçti.
+
+B ve C seçim önizlemesinde yeni `test/*onbellek*` dosyaları eşlenmediği
+için `test_tumu` seçildi. Paralel koşum kuralı gereği bu seçimi çalıştırmadım.
