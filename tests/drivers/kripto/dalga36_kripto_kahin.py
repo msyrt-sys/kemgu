@@ -302,10 +302,10 @@ def arm_komutu(w, derleyici, kaynak, *, cekirdek_yolu=Path("build/kem_os_comb.ke
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'qemu'))
     from ag_arm_derle import derle
 
-    cekirdek = cekirdek_yolu.read_text(encoding='utf-8')
+    os_kaynagi = cekirdek_yolu.read_text(encoding='utf-8')
     giris = 'işlev main() -> tam32 {'
-    assert cekirdek.count(giris) == 1
-    kaynak.write_text(cekirdek.replace(giris, 'işlev k36_arm_giris() -> tam32 {') + '''
+    assert os_kaynagi.count(giris) == 1
+    kaynak.write_text(os_kaynagi.replace(giris, 'işlev k36_arm_giris() -> tam32 {') + '''
 çıplak işlev kem_qemu_cik(kod: tam32) {
     güvensiz {
         satıriçi_asm { mimari: arm64 şablon: r#"movz x0, #8

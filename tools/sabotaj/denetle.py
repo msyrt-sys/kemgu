@@ -62,7 +62,7 @@ def kaynak(p):
     elif p.bolum == "tanı":
         s = s[s.index("işlev modul_govde_tanilari_tasi("):]
     elif p.bolum.startswith("yapı "):
-        s, = re.findall(r"^" + re.escape(p.bolum) + r"\s*\{([^{}]*)\}", s, re.M)
+        s, = re.findall(r"^" + re.escape(p.bolum) + r"\s*\{(.*?)^\}", s, re.M | re.S)
     elif p.bolum:
         i = s.index("işlev " + p.bolum + "(")
         s = s[i:s.index("\n}", i)]
