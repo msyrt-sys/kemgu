@@ -52,7 +52,7 @@
                 eğer değil masa_uygulama_ac(&değişken m,oturumlar,ac135,"/ev/is",yol135,is,erisim) { ver 75; }
                 masa_hasar_fark(&değişken h,&m);
                 eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
-                    değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 76; }
+                    değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 76; }
             }
             sira135=sira135+1;
         }
