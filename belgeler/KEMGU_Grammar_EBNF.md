@@ -1,3 +1,5 @@
+> Tarihî belge; geçerlisi: [güncel başvuru](dil/gramer.md).
+
 # KEMGU EBNF Grammar Tanımı
 
 > **Tarihçe.** Güncel sözdizimi için [EBNF ve öncelik tablosunu](dil/gramer.md),

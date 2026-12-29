@@ -1,4 +1,4 @@
-> Arşiv. C derleyicisinin dizin yapısı değişti. [Güncel karşılığı](../MIMARI.md).
+> Tarihî belge; geçerlisi: [Güncel karşılığı](../MIMARI.md).
 
 # KEMGU Derleyici Mimarisi
 
@@ -380,6 +380,6 @@ beklenen tag isimleri (Mehmet onayı ile):
 
 ## Devam
 
-- Dil rehberi: [`KILAVUZ.md`](../KILAVUZ.md).
+- Dil rehberi: [`KILAVUZ.md`](KILAVUZ.md).
 - Onboarding: [`BASLAMAK.md`](../BASLAMAK.md).
 - Geliştirici notları: [`../CLAUDE.md`](../../CLAUDE.md) (her oturumda otomatik okunur).

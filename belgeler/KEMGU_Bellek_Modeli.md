@@ -327,7 +327,7 @@ Data race: iki thread aynı belleğe eşzamanlı erişir, en az biri yazma.
 Linear Types V1 + Capability V1 + Sabitsüre V1 katmanlarının eklenmesiyle
 Teorem 4'ün **formel genişletilmiş versiyonu** ayrı dökümanlarda yazıldı:
 
-- [`KEMGU_DRF_Genisletme_Plan.md`](KEMGU_DRF_Genisletme_Plan.md) — plan + kararlar
+- [`KEMGU_DRF_Genisletme_Plan.md`](arsiv/KEMGU_DRF_Genisletme_Plan.md) — plan + kararlar
 - [`KEMGU_Operasyonel_Semantik.md`](KEMGU_Operasyonel_Semantik.md) — küçük-adım semantik, izler, happens-before, data race formel tanımı
 - [`KEMGU_DRF_Lemmalar.md`](KEMGU_DRF_Lemmalar.md) — DRF-L1..L7 ara lemmaları
 - [`KEMGU_DRF_Teoremi.md`](KEMGU_DRF_Teoremi.md) — Teorem 4' tam ispatı (V1 statik)

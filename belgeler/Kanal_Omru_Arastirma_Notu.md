@@ -1,3 +1,5 @@
+> Tarihî belge; geçerlisi: [güncel başvuru](dil/KEMGU_Dil_Tanimi_1.0.md#dt-es-001).
+
 # Kanal Ömrü — Araştırma Notu
 
 > **[D-532]** Bu bir **tasarım notudur, uygulama değildir.** D-515'te dar bir

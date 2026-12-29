@@ -161,7 +161,7 @@ V2 (cross-Step + Side-Channel + BET tam) ayrı plan.
 - [`KEMGU_Bellek_Modeli.md`](KEMGU_Bellek_Modeli.md) §Güvenlik Teoremleri — T1/T2/T3
 - [`KEMGU_Sabitsure_Spec_V1.md`](KEMGU_Sabitsure_Spec_V1.md) — Side-Channel
 - [`KEMGU_Realtime_Spec_V1.md`](KEMGU_Realtime_Spec_V1.md) — BET
-- [`KEMGU_Direktif_Ek_v1.1.md`](KEMGU_Direktif_Ek_v1.1.md) — Plan Karar B
+- [`KEMGU_Direktif_Ek_v1.1.md`](arsiv/KEMGU_Direktif_Ek_v1.1.md) — Plan Karar B
 
 ---
 

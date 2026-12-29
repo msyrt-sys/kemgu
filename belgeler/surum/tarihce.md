@@ -10,8 +10,8 @@ ve [kurulumu](../kurulum/README.md) kullan.
 | [Lineer tipler](../KEMGU_Linear_Types_Spec_V1.md), [yetki](../KEMGU_Capability_Spec_V1.md) ve [vektörler](../KEMGU_SIMD_Spec_V1.md) | [Türler](../dil/KEMGU_Dil_Tanimi_1.0.md#dt-tip-001) ve [kaynak kullanımı](../kitap/05-tekkez.md) |
 | [Sabit süre](../KEMGU_Sabitsure_Spec_V1.md) ve [gerçek zaman](../KEMGU_Realtime_Spec_V1.md) | [Eşzamanlılık kuralları](../dil/KEMGU_Dil_Tanimi_1.0.md#dt-es-001) |
 | [Önceki başlangıç](../arsiv/BASLAMAK.md), [mimari](../arsiv/MIMARI.md) ve [hazırlık değerlendirmesi](../arsiv/KEMGU-OS-readiness.md) | [İlk program](../../README.md) ve [sürüm taslağı](1.0.md) |
-| [Sürücü günlüğü](../arsiv/D-086_Driver_Entegrasyon_Gunlugu.md) ve [önceki karşılaştırma](../D3_Selfhost_Parite_Denetimi.md) | [Sanal açılış](../kurulum/qemu.md) ve [derleme](../kurulum/README.md) |
-| [İspat genişletme planı](../KEMGU_DRF_Genisletme_Plan.md) ve [onarım planı](../KEMGU_Mekanize_Onarim_Plan.md) | [Bellek modeli](../KEMGU_Bellek_Modeli.md) ve [sürüm hedefi](../KEMGU_1.0_Hedefi.md) |
+| [Sürücü günlüğü](../arsiv/D-086_Driver_Entegrasyon_Gunlugu.md) ve [önceki karşılaştırma](../arsiv/D3_Selfhost_Parite_Denetimi.md) | [Sanal açılış](../kurulum/qemu.md) ve [derleme](../kurulum/README.md) |
+| [İspat genişletme planı](../arsiv/KEMGU_DRF_Genisletme_Plan.md) ve [onarım planı](../KEMGU_Mekanize_Onarim_Plan.md) | [Bellek modeli](../KEMGU_Bellek_Modeli.md) ve [sürüm hedefi](../KEMGU_1.0_Hedefi.md) |
 
 Eski tasarımlarda anılan C derleyicisi kaldırıldı. Önceki kaynak
 dosyalarını arıyorsan `c-kahin-son` etiketine bak. Bugünkü derleyici

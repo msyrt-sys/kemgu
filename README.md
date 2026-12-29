@@ -7,7 +7,7 @@ sistemi KEMGU-OS var. İlk programın kendi bilgisayarında çalışır.
 
 <a id="ilk-program"></a>
 
-## On dakikada ilk program
+## İlk program
 
 Elinde Linux aday arşivi varsa [paket kurulumunu](belgeler/Kurulum_Paket.md)
 izle. Aşağıdaki adımlar kaynak depodan derleme içindir.
@@ -43,6 +43,8 @@ bittiğini bildirir. Şimdi `6` yerine `3` yaz ve üç komutu yeniden çalışt�
 Bu kez `21` görmelisin.
 
 ## Sırada ne var?
+
+[Belge dizininde](belgeler/README.md) amacına göre bir okuma yolu seçebilirsin.
 
 - [Dil kitabı](belgeler/kitap/01-baslangic.md) ile örnekleri değiştir veya [dil tanımında](belgeler/dil/KEMGU_Dil_Tanimi_1.0.md) bir kuralı ara.
 - [KEMGU-OS ile ilk gün](belgeler/kullanici/ilk_gun.md) kılavuzuyla USB belleği hazırla, masaüstünü aç ve ilk notunu kaydet.

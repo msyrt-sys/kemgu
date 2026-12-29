@@ -1,3 +1,5 @@
+> Tarihî belge; geçerlisi: [güncel başvuru](KEMGU_Test_Altyapisi.md).
+
 # KEMGU OS sabotaj envanteri
 
 ## Dalga 26

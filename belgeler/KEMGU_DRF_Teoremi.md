@@ -6,7 +6,7 @@
 **Önkoşullar:**
 - [`KEMGU_Operasyonel_Semantik.md`](KEMGU_Operasyonel_Semantik.md)
 - [`KEMGU_DRF_Lemmalar.md`](KEMGU_DRF_Lemmalar.md)
-- [`KEMGU_DRF_Genisletme_Plan.md`](KEMGU_DRF_Genisletme_Plan.md) (kararlar onaylı)
+- [`KEMGU_DRF_Genisletme_Plan.md`](arsiv/KEMGU_DRF_Genisletme_Plan.md) (kararlar onaylı)
 
 Bu belge, KEMGU'nun **Genişletilmiş Data Race Freedom (DRF) Teoremi'ni**
 formel olarak ifade eder ve ispatlar. Mevcut `KEMGU_Bellek_Modeli.md` Teorem 4
@@ -442,7 +442,7 @@ PLAN'ın kapsamı dışında; lang syntax tamamlandıktan sonra Faz C başlar.
 - DRF Lemmaları — [`KEMGU_DRF_Lemmalar.md`](KEMGU_DRF_Lemmalar.md)
 - Linear Types V1 — [`KEMGU_Linear_Types_Spec_V1.md`](KEMGU_Linear_Types_Spec_V1.md)
 - Capability V1 — [`KEMGU_Capability_Spec_V1.md`](KEMGU_Capability_Spec_V1.md)
-- DRF Plan — [`KEMGU_DRF_Genisletme_Plan.md`](KEMGU_DRF_Genisletme_Plan.md)
+- DRF Plan — [`KEMGU_DRF_Genisletme_Plan.md`](arsiv/KEMGU_DRF_Genisletme_Plan.md)
 - **Reynolds 2002** — Separation Logic
 - **O'Hearn 2007** — Concurrent Separation Logic
 - **Boehm & Adve 2008** — C++ MM (V2 hedefi)

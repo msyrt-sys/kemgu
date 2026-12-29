@@ -35,7 +35,7 @@ belgeler/KEMGU_OS_ARM_SMP.md	KEMGU-OS ARM64 çok çekirdek desteği	katkıcı	20
 belgeler/KEMGU_OS_Ag.md	KEMGU-OS ağ yığını	katkıcı	2026-12-17	67d8d7db	düzeltilmeli
 belgeler/KEMGU_OS_Donanim_Baslatma_Bekcisi.md	Sürücü başlatma bekçisi	katkıcı	2026-12-16	0856de1a	geçerli
 belgeler/KEMGU_OS_Donanim_Yol_Haritasi.md	KEMGU-OS — Gerçek Donanım Yol Haritası	katkıcı	2026-12-03	aa2a9ad4	tarihî
-belgeler/KEMGU_OS_Gercek_Donanim_Kilavuzu.md	KEMGU-OS gerçek donanım denemesi	işletim sistemi kullanan	2026-12-18	0a4db86e	geçerli
+belgeler/KEMGU_OS_Gercek_Donanim_Kilavuzu.md	KEMGU-OS gerçek donanım denemesi	işletim sistemi kullanan	2026-12-18	0a4db86e	düzeltilmeli
 belgeler/KEMGU_OS_Klavye_Duzeni.md	Türkçe klavye düzenleri	işletim sistemi kullanan	2026-12-28	be76bbcc	geçerli
 belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	KEMGU-OS teknik başvurusu ve kabuk komutları	işletim sistemi kullanan	2026-12-28	c0088f2d	geçerli
 belgeler/KEMGU_OS_Mimari.md	x86_64 çekirdeği ve sürücü katmanları	katkıcı	2026-12-09	6898535e	düzeltilmeli
@@ -62,9 +62,9 @@ belgeler/MAVLink_Seri.md	MAVLink seri maliyeti	katkıcı	2026-12-20	c4101ba0	ge�
 belgeler/MIMARI.md	KEMGU derleyicisinin yapısı	katkıcı	2026-05-13	0b4a8c49	geçerli
 belgeler/Surum_Notlari_1.0.md	KEMGU 1.0 sürüm notları · Taslak	katkıcı	2026-12-29	592ed755	geçerli
 belgeler/TaggedUnion_Codegen_Direktif.md	Tagged-Union (sonuç/seçimlik/çeşit) Self-Host Codegen Direktifi	katkıcı	2026-06-21	380fefbb	tarihî
-belgeler/Tarayici_T1.md	Okuyucu T1 · ayrıştırma ve stil	katkıcı	2026-12-19	4562ac20	geçerli
+belgeler/Tarayici_T1.md	Okuyucu T1 · ayrıştırma ve stil	katkıcı	2026-12-19	4562ac20	düzeltilmeli
 belgeler/Tarayici_T2.md	Okuyucu T2 · kutu ağacı ve çizim	katkıcı	2026-12-19	76c3b600	düzeltilmeli
-belgeler/Tarayici_T3.md	Okuyucu T3 · gezinme ve formlar	katkıcı	2026-12-19	220c229a	geçerli
+belgeler/Tarayici_T3.md	Okuyucu T3 · gezinme ve formlar	katkıcı	2026-12-19	220c229a	düzeltilmeli
 belgeler/Tarayici_T4.md	Okuyucu T4 · masaüstü ve oturum	katkıcı	2026-12-19	7aa5ca02	düzeltilmeli
 belgeler/Tarayici_T5.md	Okuyucu T5 · düzen ve medya	katkıcı	2026-12-19	66651c2b	düzeltilmeli
 belgeler/Tarayici_T6.md	Okuyucu T6 · sütunlar ve GET formları	katkıcı	2026-12-19	a99c0e7e	düzeltilmeli

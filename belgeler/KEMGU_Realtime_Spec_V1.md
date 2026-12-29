@@ -1,3 +1,5 @@
+> Tarihî belge; geçerlisi: [güncel başvuru](dil/KEMGU_Dil_Tanimi_1.0.md#dt-es-003).
+
 # KEMGU Gerçek-Zamanlı (Hard Real-Time) Spec V1
 
 **Durum:** TASLAK (Direktif Hedef 2 — Maksimum Performans altında, Hedef 1 drone

@@ -3,7 +3,7 @@
 **Tarih:** 2026-05-14
 **Durum:** TASLAK FORMALİZASYON — kâğıt üzerinde
 **Önkoşul:** [`KEMGU_Operasyonel_Semantik.md`](KEMGU_Operasyonel_Semantik.md)
-**Plan referansı:** [`KEMGU_DRF_Genisletme_Plan.md`](KEMGU_DRF_Genisletme_Plan.md), Bölüm 5
+**Plan referansı:** [`KEMGU_DRF_Genisletme_Plan.md`](arsiv/KEMGU_DRF_Genisletme_Plan.md), Bölüm 5
 
 Bu belge, KEMGU'nun **Genişletilmiş DRF Teoremi** (`Teorem 4'`) ispatında
 kullanılan 8 ara-lemmayı tanımlar (DRF-L0..L7). Lemmaların **bağımlılık
@@ -522,7 +522,7 @@ de erişimi aynı kurallar altında.)
 - Bellek Modeli — [`KEMGU_Bellek_Modeli.md`](KEMGU_Bellek_Modeli.md)
 - Linear Types V1 — [`KEMGU_Linear_Types_Spec_V1.md`](KEMGU_Linear_Types_Spec_V1.md)
 - Capability V1 — [`KEMGU_Capability_Spec_V1.md`](KEMGU_Capability_Spec_V1.md)
-- DRF Plan — [`KEMGU_DRF_Genisletme_Plan.md`](KEMGU_DRF_Genisletme_Plan.md)
+- DRF Plan — [`KEMGU_DRF_Genisletme_Plan.md`](arsiv/KEMGU_DRF_Genisletme_Plan.md)
 
 ---
 
