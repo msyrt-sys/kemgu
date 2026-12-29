@@ -21,7 +21,10 @@ from surec_kahin import fiziksel_cerceve_haritasi
 from masa_temel import duvar_ornekleri
 import omur86
 from masa_oturum import gunluk, oturum_olc
-from masaustu_denetle import incele
+import masaustu_denetle
+from unittest.mock import patch
+from masa_ozet import ozetler
+from gorunum139 import pencere
 from masa_piksel import karsilastir, model
 from PIL import Image
 from ovmf_gop_kipi import gop_kipi
@@ -181,7 +184,17 @@ def olc(w, c, kip):
         ikinci = s.komut('ekran ozet')
         karsilastir(ikinci, ekran(q, d, gen, yuk), beklenen, gen, yuk)
         if kip == 'oto':
-            rapor = incele(d/'seri.jsonl', qemu=True)
+            # Günlüğün hazır, yasak ve sıra kuralları korunur. Dört bölgeyi
+            # aynı bağımsız rasterden, seri veri okunmadan önce üret.
+            satirlar = masaustu_denetle.TABLO.read_text(encoding='utf-8').splitlines()
+            hedef = ozetler(beklenen, gen, yuk, pencere(gen, yuk))
+            for i, satir in enumerate(hedef, 3):
+                assert satirlar[i].startswith('^EKRAN OZET ')
+                satirlar[i] = '^'+satir.decode()+'$\t'+satirlar[i].split('\t', 1)[1]
+            yol = d/'bolgeler.tsv'
+            yol.write_text('\n'.join(satirlar)+'\n', encoding='utf-8', newline='')
+            with patch.object(masaustu_denetle, 'TABLO', yol):
+                rapor = masaustu_denetle.incele(d/'seri.jsonl', qemu=True)
             assert not rapor.eksik and not rapor.yasak, rapor.ozet()
             print(c, 'H6 PXE', rapor.ozet(), flush=True)
         print(c, kip, 'iki istek, dört bölge, üç kaynak OK', flush=True)
@@ -228,7 +241,7 @@ def kos(c, kip=None):
         hazirla(w, c)
         if kip:
             return olc(w, c, kip)
-        with ThreadPoolExecutor(3) as havuz:
+        with ThreadPoolExecutor(2) as havuz:
             kipler = ('oto', 'dolu', 'degisti', 'imza', 'bos', 'kucuk', 'orta')
             usb, kayitli, *_ = havuz.map(lambda kip: olc(w, c, kip), kipler)
             assert usb and usb == kayitli, (usb, kayitli)
