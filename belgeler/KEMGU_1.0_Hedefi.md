@@ -210,8 +210,8 @@ H8 için [sürüm notları](Surum_Notlari_1.0.md) geçerlidir.
 | H2.2 | Anahtar sözcük dizini · = 41 | anahtar_kelime_kapisi | kullanıcı kararı · 46 sözcük, eski sayımın kaçırdıkları genel, küresel, satıriçi_asm, çeşit, çıplak | 2026-12-29 · 766ed45494 | - |
 | H2.3 | Kaynak uyumu ve açık dil kararları · 1.x sözü kesinleşir, kapsam dışı kararlar ayrılır | dil_tanimi | açık · 1.x sözü taslak veya eksik, dil kararları kesinleşmedi, G62, G375 | 2026-12-29 · 766ed45494 | - |
 | H3.1 | Garanti korpusu · İhlal, modül ve geçerli programlar beklenen sonucu verir | garanti | açık | — | D-1023…1044 |
-| H3.2 | Garanti envanteri · Her garantiye karşı örnek, sabotaj ve olumlu örnek | garanti | açık · açık bulgular G358 (TIP-010), G396 (MOD-002.24), G386 (ES-001), G399 (TIP-002.08), G412 (kural bağı gerekli), G440 (kural bağı gerekli), G441 (kural bağı gerekli), G443 (kural bağı gerekli), C129-002 | — | - |
-| H3.3 | Tüm garantilerde açık sessiz yanlış · = 0 | garanti | açık · açık bulgular G358 (TIP-010), G396 (MOD-002.24), G386 (ES-001), G399 (TIP-002.08), G412 (kural bağı gerekli), G440 (kural bağı gerekli), G441 (kural bağı gerekli), G443 (kural bağı gerekli), C129-002 | — | - |
+| H3.2 | Garanti envanteri · Her garantiye karşı örnek, sabotaj ve olumlu örnek | garanti | açık · açık bulgular G358 (TIP-010), G396 (MOD-002.24), G386 (ES-001), G399 (TIP-002.08), G412 (kural bağı gerekli), G441 (kural bağı gerekli), C129-002 | — | - |
+| H3.3 | Tüm garantilerde açık sessiz yanlış · = 0 | garanti | açık · açık bulgular G358 (TIP-010), G396 (MOD-002.24), G386 (ES-001), G399 (TIP-002.08), G412 (kural bağı gerekli), G441 (kural bağı gerekli), C129-002 | — | - |
 | H4.1 | Konakta E4k-A · Varsayılan tahliyede büyüme sınırlı | e4k_bellek | açık | — | D-1047 |
 | H4.2 | x86_64 çekirdeğinde tahliye · Kabuk tekrarlarında tahliye etkin | bm_x86_kabuk_tahliye | açık | — | D-1070 |
 | H4.3 | ARM64 çekirdeğinde tahliye · Kabuk tekrarlarında tahliye etkin | arm_kabuk_tahliye | açık | — | D-1071 |
