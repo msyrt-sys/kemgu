@@ -53,3 +53,28 @@ gözlenmedi.
 gerektiren tasarımlar docs/drivers/codex186_bulgular.md içinde.
 Kök ve belgeler altında elle yazılmış yeni metin yok. Bu nedenle belge
 envanterinde yalnız başlık var. Görevde ayrıca bir ek havuz listelenmiyor.
+
+22.14–22.33. Yüzey haritası 415 → 416. Seçiciye üç ek desenin
+çakışması giderildikten sonra 26 hedefli test_secili yeniden koştu.
+Ağ, iki derleyici, ARM ve HIZOS186 geçti. SMP paralel ölçümü CPU=1,00
+altında 1,389 ile yine OLCULEMEDI. Başarısız dört alt kapıyı ayırdım.
+
+22.32–22.39. Ek geri alma deneyi üç ayrı birleşik imajda yalnız ilgili
+sayacı bozdu. Eski boru 8 423 925 komut, eski temizleme 7 240 325 komut,
+penceresiz okuma 967 ve 181 istek. FSInfo öncesi imajla birlikte dört
+bağımsız geri alma da kırmızı. Toplam disk komutunda +%4,31 maliyet var.
+
+- Hedef131 ham hizos173/is.kem için mt_ayir ve mt_iade tanımlarını
+  almıyordu. Normal koşucunun eklediği kitaplığı yalnız bu dosya için
+  ekledim. 245 birim ve 98 863 işlev/simge/imza geçti.
+- Kabuk116 süreç çıkışıyla ARM TCP kapanışını eşzamanlı sayıyordu.
+  Dinleyici ve FD hemen bırakılıyor. Tek kabul edilmiş akışa son ACK
+  ve TIME_WAIT için süre tanındı. Tüm tablo yine sıfır olmalı.
+  ARM64 ve x86_64 bir ve dört vCPU, 152 komut eşit.
+- Masa135 ve Masa139 için iki şablonda eksik hasar parametresi eklendi.
+  İlk düzeltmede tut olayı 0 glif çıktı. Toplu çizim yolu sayaçtan
+  geçmiyordu. Bağlamdaki sayaca bağlandı ve 41 glif doğrulandı. Bütçe
+  değişmedi. 36 sahne, 22 olay ve 144 kare geçti.
+- Kapsam, bütçe ve taşınabilirlik geçti. Geniş koşum kaydı bulunmadığı
+  uyarısı alındı. Çizim sayacı değişince bayatlayan 158 envanteri yalnız
+  araçla yenilendi. 846 kayıt, 121 çözülemedi, 0 hata.
