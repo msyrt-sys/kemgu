@@ -414,13 +414,18 @@ def yap(w, derleyici, siki, sabotaj, grup, yeni, egri, uzun, mimari, rastgele=Fa
     satir = re.compile(rb'(?m)^([a-z0-9./-]+) ([0-9a-f]+)\r?$')
     es = [(ad.decode(), deger.decode()) for ad, deger in satir.findall(seri)]
     gercek = dict(es)
-    assert len(es) == len(gercek) and gercek.keys() == beklenen.keys(), (len(es), gercek.keys() ^ beklenen.keys())
+    assert len(es) == len(gercek), "Yinelenen vektör adı"
+    # Eksik satır, daha önce alınan bağımsız vektörlerin farkını örtmesin.
     fark = set()
     for ad, hedef in beklenen.items():
-        if gercek[ad] != hedef:
+        if ad in gercek and gercek[ad] != hedef:
             fark.add(ad)
             print(f'{bulgular.get(ad,"BEKLENMEYEN")} {ad} beklenen={hedef} ölçülen={gercek[ad]}', flush=True)
-    assert fark == bulgular.keys(), (sorted(fark), sorted(bulgular))
+    eksik = beklenen.keys() - gercek.keys()
+    fazla = gercek.keys() - beklenen.keys()
+    assert fark == bulgular.keys() and not eksik and not fazla, (
+        'vektör farkı', sorted(fark), 'raporlu', sorted(bulgular),
+        'eksik', sorted(eksik), 'fazla', sorted(fazla))
     print(f'{derleyici} {mimari}: {len(gercek) - len(fark)} vektör geçti, {len(fark)} raporlu sapma', flush=True)
     return int(siki and bool(fark))
 
