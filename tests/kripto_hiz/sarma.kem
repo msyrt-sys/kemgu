@@ -1,0 +1,42 @@
+// C düzeneğinin çağırdığı yüz: sonuç tipleri diziye, mantıksal dönüş tamsayıya çevrilir.
+kullan stdlib::kripto::egri25519::{ x25519, ed25519_acik_anahtar, ed25519_imzala, ed25519_dogrula };
+kullan stdlib::kripto::sha512::{ sha512_ozet };
+kullan stdlib::kripto::sifre::{ chacha20_akis, poly1305_etiket, aead_chacha20_poly1305_bayt_sifrele, aead_chacha20_poly1305_bayt_dogrula,
+    aead_chacha20_poly1305_sifrele, aead_chacha20_poly1305_dogrula };
+
+genel işlev s_x25519(k: Dizi<sabitsüre<dtam8>>, u: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    eşleş x25519(k, u) { tamam(z) => { ver z; } hata(h) => { ver dizi_olustur(0); } }
+}
+genel işlev s_acik(t: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    eşleş ed25519_acik_anahtar(sha512_ozet, t) { tamam(z) => { ver z; } hata(h) => { ver dizi_olustur(0); } }
+}
+genel işlev s_imzala(t: Dizi<sabitsüre<dtam8>>, m: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    eşleş ed25519_imzala(sha512_ozet, t, m) { tamam(z) => { ver z; } hata(h) => { ver dizi_olustur(0); } }
+}
+genel işlev s_dogrula(a: Dizi<sabitsüre<dtam8>>, m: Dizi<sabitsüre<dtam8>>, i: Dizi<sabitsüre<dtam8>>) -> tam32 {
+    eğer ed25519_dogrula(sha512_ozet, a, m, i) { ver 1; }
+    ver 0;
+}
+genel işlev s_ozet(m: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> { ver sha512_ozet(m); }
+genel işlev s_akis(k: Dizi<sabitsüre<dtam32>>, n: Dizi<sabitsüre<dtam32>>, sayac: dtam32, g: Dizi<sabitsüre<dtam8>>, c: Dizi<sabitsüre<dtam8>>) -> tam32 {
+    ver chacha20_akis(k, n, sayac, g, c);
+}
+genel işlev s_poly(k: Dizi<sabitsüre<dtam32>>, m: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam32>> { ver poly1305_etiket(k, m); }
+genel işlev s_kapat(k: Dizi<sabitsüre<dtam32>>, n: Dizi<sabitsüre<dtam32>>, a: Dizi<sabitsüre<dtam8>>, m: Dizi<sabitsüre<dtam8>>,
+        c: Dizi<sabitsüre<dtam8>>, e: Dizi<sabitsüre<dtam32>>) -> tam32 {
+    ver aead_chacha20_poly1305_bayt_sifrele(k, n, a, m, c, e);
+}
+genel işlev s_ac(k: Dizi<sabitsüre<dtam32>>, n: Dizi<sabitsüre<dtam32>>, a: Dizi<sabitsüre<dtam8>>, c: Dizi<sabitsüre<dtam8>>,
+        e: Dizi<sabitsüre<dtam32>>, m: Dizi<sabitsüre<dtam8>>) -> tam32 {
+    eğer ifşa(aead_chacha20_poly1305_bayt_dogrula(k, n, a, c, e, m)) { ver 1; }
+    ver 0;
+}
+genel işlev s_kapat32(k: Dizi<sabitsüre<dtam32>>, n: Dizi<sabitsüre<dtam32>>, a: Dizi<sabitsüre<dtam32>>, an: tam32,
+        m: Dizi<sabitsüre<dtam32>>, mn: tam32, c: Dizi<sabitsüre<dtam32>>, e: Dizi<sabitsüre<dtam32>>) -> tam32 {
+    ver aead_chacha20_poly1305_sifrele(k, n, a, an, m, mn, c, e);
+}
+genel işlev s_ac32(k: Dizi<sabitsüre<dtam32>>, n: Dizi<sabitsüre<dtam32>>, a: Dizi<sabitsüre<dtam32>>, an: tam32,
+        c: Dizi<sabitsüre<dtam32>>, cn: tam32, e: Dizi<sabitsüre<dtam32>>, m: Dizi<sabitsüre<dtam32>>) -> tam32 {
+    eğer ifşa(aead_chacha20_poly1305_dogrula(k, n, a, an, c, cn, e, m)) { ver 1; }
+    ver 0;
+}
