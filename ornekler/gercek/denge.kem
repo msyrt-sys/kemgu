@@ -1,0 +1,101 @@
+// Denge noktasına en yakın yük paylaşımını önek toplamıyla seçer.
+// Girdi → soldan sağa paket ağırlıkları
+// Örnek → 2,3,6,1 → 2 5 7
+kullan girdi::*;
+
+yapı Pay {
+    indis: tam32;
+    sol: tam32;
+    sağ: tam32;
+}
+
+işlev fark(p: Pay) -> tam32 {
+    değişken x = p.sol - p.sağ;
+    eğer x < 0 {
+        ver -x;
+    }
+    ver x;
+}
+
+işlev hesapla(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    değişken toplam = 0;
+    için yük: d {
+        eğer yük <= 0 {
+            ver hata("ağırlık");
+        }
+        toplam = toplam + yük;
+    }
+    değişken sol = d[0];
+    değişken iyi = Pay { indis: 1, sol: sol, sağ: toplam - sol };
+    değişken i = 1;
+    // İki taraf da en az bir paket taşısın.
+    // Eşit farkta ilk kesme noktası korunur.
+    iken i < dizi_boyut(d) - 1 {
+        sol = sol + d[i];
+        değişken sağ = toplam - sol;
+        değişken aday = Pay { indis: i + 1, sol: sol, sağ: sağ };
+        eğer fark(aday) < fark(iyi) {
+            iyi = aday;
+        }
+        i = i + 1;
+    }
+    değişken çıktı: Dizi<tam32> = [iyi.indis, iyi.sol, iyi.sağ];
+    ver tamam(liste(çıktı));
+}
+
+// Daraltmadan önce her öğenin sınırını denetle.
+işlev oku(s: metin) -> sonuç<metin, metin> {
+    değişken parçalar = böl(s, 44);
+    değişken adet = dizi_boyut(parçalar);
+    eğer adet < 2 veya adet > 200 {
+        ver hata("adet");
+    }
+    // Hata yerleri kullanıcı için birden başlar.
+    değişken sıra = 0;
+    değişken veriler: Dizi<tam32> = dizi_olustur(adet);
+    için parça: parçalar {
+        sıra = sıra + 1;
+        eşleş sayı(parça, 0, 100000) {
+            değer(n) => {
+                dizi_ekle(veriler, n);
+            }
+            hiç => {
+                ver hata(kat("sayı", yazı(sıra)));
+            }
+        }
+    }
+    ver hesapla(veriler);
+}
+
+işlev yardım() {
+    yazdir_metin("Denge noktasına en yakın yük paylaşımını önek toplamıyla seçer.");
+    yazdir_metin("Girdi → soldan sağa paket ağırlıkları");
+    yazdir_metin("Örnek → denge '2,3,6,1'");
+    yazdir_metin("Çıktı → 2 5 7");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}

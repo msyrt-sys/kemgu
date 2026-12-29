@@ -22,3 +22,7 @@ zorunluluğu olan son kapı tüm grupları baştan derler.
   üçtaş, ayraç çözümü, para paylaşımı, turnike, düzenleme uzaklığı, genel arama,
   çokgen alanı ve zaman aralıkları. Turnikede üç fazladan noktalı virgül P352
   verdi. İlk kopyayla fark yalnız bu üç karakter. Düzeltilen grupta ret yok.
+- 10.04 · Son 10 program, 46 girdi, 92 koşum geçti. Para üstü, ses süzgeci,
+  bit maskesi, denge, su hacmi, üç ulaşım tipi, özyineli ağaç, genel halka,
+  asansör ve ızgara. İlk ret yok. Toplam 175 farklı program-girdi çifti,
+  10 ayrı model dosyası. Ortak yardımcı hariç program başına 100–119 satır.

@@ -1,0 +1,104 @@
+// Engelli ızgarada yalnız sağa ve aşağı adımlarla yol sayısını hesaplar.
+// Girdi → satırlar / ile ayrılır, nokta açık, # kapalı
+// Örnek → .../.#./... → 2
+kullan girdi::*;
+
+işlev boyut(d: Dizi<metin>) -> tam32 {
+    değişken n = metin_uzunluk(d[0]);
+    eğer n == 0 veya n > 16 {
+        ver 0;
+    }
+    için satır: d {
+        eğer metin_uzunluk(satır) != n {
+            ver 0;
+        }
+    }
+    ver n;
+}
+
+işlev ilerle(s: metin, yollar: Dizi<tam32>) -> mantıksal {
+    değişken i = 0;
+    iken i < dizi_boyut(yollar) {
+        değişken b = metin_bayt(s, i) olarak tam32;
+        eğer b == 35 {
+            dizi_yaz(yollar, i, 0);
+        } değilse eğer b == 46 {
+            // Hücrenin eski değeri yukarıdan gelen yollardır.
+            eğer i > 0 {
+                değişken sol = yollar[i - 1];
+                değişken üst = yollar[i];
+                dizi_yaz(yollar, i, sol + üst);
+            }
+        } değilse {
+            ver yanlış;
+        }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+işlev hesapla(s: metin) -> sonuç<metin, metin> {
+    değişken d = böl(s, 47);
+    eğer dizi_boyut(d) > 16 {
+        ver hata("yükseklik");
+    }
+    değişken n = boyut(d);
+    eğer n == 0 {
+        ver hata("genişlik");
+    }
+    // Sol üst köşeye tek başlangıç yolu koy.
+    değişken yollar: Dizi<tam32> = [1];
+    iken dizi_boyut(yollar) < n {
+        dizi_ekle(yollar, 0);
+    }
+    için satır: d {
+        eğer değil ilerle(satır, yollar) {
+            ver hata("hücre");
+        }
+    }
+    ver tamam(yazı(yollar[n - 1]));
+}
+
+// Satır tabanlı çıktı için gömülü satır sonlarını reddet.
+işlev satır_oku(s: metin) -> sonuç<metin, metin> {
+    eğer metin_icerir(s, kod_metin(10)) {
+        ver hata("satır sonu");
+    }
+    eğer metin_icerir(s, kod_metin(13)) {
+        ver hata("satır başı");
+    }
+    ver hesapla(s);
+}
+
+işlev yardım() {
+    yazdir_metin("Engelli ızgarada yalnız sağa ve aşağı adımlarla yol sayısını hesaplar.");
+    yazdir_metin("Girdi → satırlar / ile ayrılır, nokta açık, # kapalı");
+    yazdir_metin("Örnek → labirent '.../.#./...'");
+    yazdir_metin("Çıktı → tek satır");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yardım();
+        ver 2;
+    }
+    değişken girdi_metni = arg_al(1);
+    eğer girdi_metni == "--yardım" {
+        yardım();
+        ver 0;
+    }
+    eğer metin_uzunluk(girdi_metni) > 1024 {
+        yazdir_metin("hata: uzun");
+        ver 1;
+    }
+    eşleş satır_oku(girdi_metni) {
+        tamam(çıktı) => {
+            yazdir_metin(çıktı);
+            ver 0;
+        }
+        hata(neden) => {
+            yazdir_metin(ekle("hata: ", neden));
+            ver 1;
+        }
+    }
+}
