@@ -391,16 +391,20 @@ def diskleri_koru(once, esp_bolum, esp, veri, kullanici):
             assert veri_haricinde_ozet(veri)==kullanici, "Kullanıcı dosyaları değişti"
 
 
-def kos(w, tekrar, senaryo, ilk=1):
+def kos(w, tekrar, senaryo, ilk=1, *, hazir=None):
     ayar = os.environ.get("SUREC_SMP", os.environ.get("KEMGU_QEMU_SMP"))
     smp = int(ayar) if ayar is not None else None
     if ilk < 1 or tekrar < 1:
         raise ValueError("İlk açılış ve tekrar sayısı pozitif olmalı")
-    programlar = {p.name: p.read_bytes() for p in (w / "kullanici").glob("*.elf")}
+    if hazir is None:
+        programlar = {p.name: p.read_bytes() for p in (w / "kullanici").glob("*.elf")}
+    else:
+        assert tekrar == 1
+        programlar, diskler = hazir
     assert "merhaba.elf" in programlar
     for n in range(ilk, ilk + tekrar):
         kip = VARSAYILAN[(n - 1) % len(VARSAYILAN)] if senaryo == "matris" else senaryo
-        usb, nvme, sata = imajlar(w, programlar)
+        usb, nvme, sata = imajlar(w, programlar) if hazir is None else diskler
         if kip.startswith("v1"): usb_dogrula(w,usb,programlar)
         once = {p.disk: sha(p.disk) for p in (nvme, sata)}
         kullanici=None
@@ -571,4 +575,9 @@ if __name__ == "__main__":
     p.add_argument("--tekrar", type=int, default=10)
     p.add_argument("--senaryo", choices=("fd-yalitim", "kaynak-cocuk", "kaynak-editor", "v1-kesinti", "v1", "kabuk14", "gezgin-salt", "gezgin", "duzenle-icerik", "duzenle", "ekran-ps2", "ekran-usb", "buyukelf", "arka", "cocuk", "hesap", "matris", "baslat", "dosya", "buyuk", "yazma", "tus-usb", "tus-ps2", "bolme", "tekrar"), default="matris")
     args = p.parse_args()
-    kos(args.dizin.resolve(), args.tekrar, args.senaryo, args.ilk)
+    if os.environ.get("SUREC_ORTAK_IMAJ") == "1" and args.tekrar > 1:
+        from surec_turlari import turlari_kos
+        turlari_kos(kos, args.dizin.resolve(), args.tekrar, args.senaryo, args.ilk,
+                    int(os.environ.get("SUREC_TUR_ISCISI", "2")))
+    else:
+        kos(args.dizin.resolve(), args.tekrar, args.senaryo, args.ilk)
