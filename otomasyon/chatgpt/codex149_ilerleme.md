@@ -26,3 +26,13 @@ başka dalgaların masaüstü ve QEMU deneylerini de başlatıyor.
   kesinti. Her birinde kaldırma, kurma, sürüm ve artık denetimi.
   Hedefi erken açma ve hazır sürüm doğrulamasını çıkarma sabotajları
   ayrı geçici kopyalarda birer kırmızı verdi.
+
+## B · 05.05
+
+- Açık dizin tanıtıcısı ile kilit sonrası yolun aygıt ve inode değerleri
+  eşleşmiyorsa tanıtıcı kapanıp baştan açılıyor. İki süreç arasındaki
+  boru, kaldırmayı tam açma ile kilitleme arasına yerleştiriyor.
+- `python3 -B tests/surum143/kurtarma.py -k test_b` 4/4, 1,8 sn.
+  Silinen ve aynı adla yeniden oluşturulan dizinde ikinci kilit ölçüldü.
+  Kimlik karşılaştırmasını kaldırınca yeniden oluşturma deneyi kırmızı.
+  Seçiciye iki belge hedefi eklendi, seri şemsiyesi aynı.

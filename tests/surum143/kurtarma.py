@@ -136,6 +136,12 @@ shutil.copyfile = lambda *a, **kw: os._exit(74)
         self.assertFalse(self.hedef.exists())
 
     def test_b5_kilit(self):
+        self.kilit(False)
+
+    def test_b5_yeni_dizin(self):
+        self.kilit(True)
+
+    def kilit(self, degistir):
         # Bekleyen süreç aynı dizini açtı. Kilidi kaldırma bitince alabilsin.
         import select
         self.kur()
@@ -159,8 +165,11 @@ fcntl.flock = bekle
                 self.assertEqual(p.stdout.readline(), "açıldı\n".encode())
                 self.kur(kaldir=True)
                 self.assertFalse(self.hedef.exists())
+                if degistir:
+                    self.kur()
                 os.write(yaz, b"12")
-                _, hata = p.communicate(timeout=10)
+                cikti, hata = p.communicate(timeout=10)
+                self.assertEqual(cikti.count("açıldı".encode()), 1, (cikti, hata))
                 self.assertEqual(p.returncode, 0, hata)
             finally:
                 if p.poll() is None:

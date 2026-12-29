@@ -169,27 +169,50 @@ def kur(olusturdu, liste):
         hedef.rmdir()
 
 
+def kilitli_kur(liste):
+    while True:
+        olusturdu = False
+        if not a.kaldir:
+            try:
+                hedef.mkdir(parents=True)
+                olusturdu = True
+            except FileExistsError:
+                pass
+        try:
+            fd = os.open(hedef, os.O_DIRECTORY | os.O_NOFOLLOW)
+        except FileNotFoundError:
+            if a.kaldir:
+                sys.exit("Kurulum bulunamadı.")
+            continue
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            # Beklerken hedef silinmiş ya da aynı adla yeniden açılmış olabilir.
+            try:
+                simdi = hedef.lstat()
+            except FileNotFoundError:
+                continue
+            if not os.path.samestat(os.fstat(fd), simdi):
+                continue
+            # İşlem dizini ile boş hedefin rmdir çağrıları arasındaki kesinti.
+            # Öznitelik yoksa bu dar aralıkta boş hedefi kullanıcıya bırak.
+            try:
+                if olusturdu:
+                    os.setxattr(fd, SAHIP, b"1")
+                elif not any(hedef.iterdir()):
+                    olusturdu = os.getxattr(fd, SAHIP) == b"1"
+            except OSError:
+                pass
+            kur(olusturdu, liste)
+            return
+        finally:
+            os.close(fd)
+
+
 try:
     if hedef.is_symlink():
         sys.exit("Hedef simgesel bağ olamaz.")
     liste = None if a.kaldir else dosyalar(kaynak)
-    yeni_hedef = not hedef.exists()
-    if not a.kaldir:
-        hedef.mkdir(parents=True, exist_ok=True)
-    elif yeni_hedef:
-        sys.exit("Kurulum bulunamadı.")
-    fd = os.open(hedef, os.O_DIRECTORY | os.O_NOFOLLOW)
-    fcntl.flock(fd, fcntl.LOCK_EX)
-    # Son işlem dizini ile boş hedefin rmdir çağrıları arasındaki kesinti.
-    # Genişletilmiş özniteliksiz dosya sisteminde boş dizini kullanıcıya bırak.
-    try:
-        if yeni_hedef:
-            os.setxattr(fd, SAHIP, b"1")
-        elif not any(hedef.iterdir()):
-            yeni_hedef = os.getxattr(fd, SAHIP) == b"1"
-    except OSError:
-        pass
-    kur(yeni_hedef, liste)
+    kilitli_kur(liste)
 except OSError as hata:
     sys.exit(str(hata))
 PY
