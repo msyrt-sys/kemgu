@@ -1,0 +1,273 @@
+// [D-1622]-[D-1625] Uzun döngüde bellek birikmez: her kip 5 milyon tur döner. `calistir_tahliye_dongu` her birini 120 MB sanal
+// bellekle koşar (önceki derleyiciyle 154–1069 MB).
+
+işlev kos_gorev() -> tam32 {
+    eşleş görev_başlat(|| {
+        değişken i: tam32 = 0;
+        değişken top: tam64 = 0;
+        iken doğru {
+            eğer i == 5000000 { ver top; }
+            değişken s: metin = metin_birlestir("GOREV_IKEN_DOGRU_BIRIKME_0123456789_", "ABCDEF");
+            top = top + (metin_uzunluk(s) olarak tam64);
+            i = i + 1;
+        }
+    }) {
+        tamam(g) => {
+            değişken r: tam64 = görev_birleştir(g);
+            eğer r == 210000000 { ver 42; }
+            ver 3;
+        }
+        hata(_) => { ver 3; }
+    }
+}
+
+işlev kos_kapanis() -> tam32 {
+    değişken f: işlev() -> tam64 = || {
+        değişken i: tam32 = 0;
+        değişken top: tam64 = 0;
+        iken doğru {
+            eğer i == 5000000 { ver top; }
+            değişken s: metin = metin_birlestir("KAPANIS_IKEN_DOGRU_BIRIKME_01234567_", "ABCDEF");
+            top = top + (metin_uzunluk(s) olarak tam64);
+            i = i + 1;
+        }
+    };
+    değişken r: tam64 = f();
+    eğer r == 210000000 { ver 42; }
+    ver 3;
+}
+
+işlev kos_dis_iken() -> tam32 {
+    değişken j: tam32 = 0;
+    iken j < 1 {
+        değişken i: tam32 = 0;
+        değişken top: tam64 = 0;
+        iken doğru {
+            eğer i == 5000000 {
+                eğer top == 210000000 { ver 42; }
+                ver 3;
+            }
+            değişken s: metin = metin_birlestir("DIS_IKEN_ICINDE_IKEN_DOGRU_01234567_", "ABCDEF");
+            top = top + (metin_uzunluk(s) olarak tam64);
+            i = i + 1;
+        }
+        j = j + 1;
+    }
+    ver 3;
+}
+
+işlev kos_dis_icin() -> tam32 {
+    değişken birler: Dizi<tam32> = [1];
+    için x: birler {
+        değişken i: tam32 = 0;
+        değişken top: tam64 = 0;
+        iken doğru {
+            eğer i == 5000000 {
+                eğer (x == 1) ve (top == 210000000) { ver 42; }
+                ver 3;
+            }
+            değişken s: metin = metin_birlestir("ICIN_ICINDE_IKEN_DOGRU_012345678901_", "ABCDEF");
+            top = top + (metin_uzunluk(s) olarak tam64);
+            i = i + 1;
+        }
+    }
+    ver 3;
+}
+
+işlev calis_T<T>(ilk: T, adim: T) -> tam32 {
+    değişken x: T = ilk;
+    değişken i: tam32 = 0;
+    değişken top: tam64 = 0;
+    iken doğru {
+        eğer i == 5000000 {
+            eğer top == 210000000 { ver 42; }
+            ver 3;
+        }
+        eğer i == 1 { x = adim; }
+        değişken s: metin = metin_birlestir("GENERIC_ISLEV_T_KOK_KAPALI_01234567_", "ABCDEF");
+        top = top + (metin_uzunluk(s) olarak tam64);
+        i = i + 1;
+    }
+    ver 3;
+}
+
+işlev kos_T() -> tam32 {
+    ver calis_T(0, 7);
+}
+
+yapı Kutu_kutu<T> { v: T; }
+
+işlev kos_kutu() -> tam32 {
+    değişken k: Kutu_kutu<tam32> = Kutu_kutu { v: 0 };
+    değişken i: tam32 = 0;
+    değişken top: tam64 = 0;
+    iken doğru {
+        eğer i == 5000000 {
+            eğer (k.v == 5000000) ve (top == 210000000) { ver 42; }
+            ver 3;
+        }
+        k.v = k.v + 1;
+        değişken s: metin = metin_birlestir("GENERIC_YAPI_KOK_TAHLIYE_0123456789_", "ABCDEF");
+        top = top + (metin_uzunluk(s) olarak tam64);
+        i = i + 1;
+    }
+    ver 3;
+}
+
+işlev kos_ondalik() -> tam32 {
+    değişken i: tam32 = 0;
+    değişken top: tam64 = 0;
+    iken doğru {
+        eğer i == 5000000 {
+            eğer top == 20000000 { ver 42; }
+            ver 3;
+        }
+        değişken s: metin = ondalik_bicimle("3.14");
+        top = top + (metin_uzunluk(s) olarak tam64);
+        i = i + 1;
+    }
+    ver 3;
+}
+
+işlev kos_metin() -> tam32 {
+    değişken i: tam32 = 0;
+    değişken top: tam64 = 0;
+    iken i < 5000000 {
+        değişken s: metin = metin_birlestir("SAYILI_DONGU_METIN_BIRIKME_01234567_", "ABCDEF");
+        top = top + (metin_uzunluk(s) olarak tam64);
+        i = i + 1;
+    }
+    eğer top == 210000000 { ver 42; }
+    ver 3;
+}
+
+yapı Nokta_dizi_yapi { x: tam32; y: tam32; }
+
+işlev kos_dizi_yapi() -> tam32 {
+    değişken i: tam32 = 0;
+    değişken top: tam64 = 0;
+    iken i < 5000000 {
+        değişken ns: Dizi<Nokta_dizi_yapi> = [Nokta_dizi_yapi { x: 1, y: 2 }, Nokta_dizi_yapi { x: 3, y: 4 }, Nokta_dizi_yapi { x: 5, y: 6 }];
+        değişken n: Nokta_dizi_yapi = dizi_al(ns, 2);
+        top = top + (n.x olarak tam64) + (n.y olarak tam64);
+        i = i + 1;
+    }
+    eğer top == 55000000 { ver 42; }
+    ver 3;
+}
+
+işlev topla_arguman(xs: Dizi<tam32>) -> tam32 {
+    ver dizi_al(xs, 0) + dizi_al(xs, 7);
+}
+
+işlev kos_arguman() -> tam32 {
+    değişken i: tam32 = 0;
+    değişken top: tam64 = 0;
+    iken i < 5000000 {
+        top = top + (topla_arguman([1, 2, 3, 4, 5, 6, 7, 8]) olarak tam64);
+        i = i + 1;
+    }
+    eğer top == 45000000 { ver 42; }
+    ver 3;
+}
+
+yapı Kutu_yapida { xs: Dizi<tam32>; }
+
+işlev kos_yapida() -> tam32 {
+    değişken i: tam32 = 0;
+    değişken top: tam64 = 0;
+    iken i < 5000000 {
+        değişken xs: Dizi<tam32> = [1, 2, 3, 4, 5, 6, 7, 8];
+        değişken k: Kutu_yapida = Kutu_yapida { xs: xs };
+        top = top + (dizi_al(k.xs, 0) olarak tam64) + (dizi_al(k.xs, 7) olarak tam64);
+        i = i + 1;
+    }
+    eğer top == 45000000 { ver 42; }
+    ver 3;
+}
+
+modül m_modul {
+    yapı Kutu_modul { xs: Dizi<tam32>; }
+    genel işlev hesapla_modul(n: tam32) -> tam32 {
+        değişken xs: Dizi<tam32> = [n, n + 1, n + 2, n + 3, n + 4, n + 5, n + 6, n + 7];
+        değişken k: Kutu_modul = Kutu_modul { xs: xs };
+        ver dizi_al(k.xs, 0) + dizi_al(k.xs, 7);
+    }
+}
+
+işlev kos_modul() -> tam32 {
+    değişken i: tam32 = 0;
+    değişken top: tam64 = 0;
+    iken i < 5000000 {
+        top = top + (m_modul::hesapla_modul(1) olarak tam64);
+        i = i + 1;
+    }
+    eğer top == 45000000 { ver 42; }
+    ver 3;
+}
+
+yapı Kutu_generic { xs: Dizi<tam32>; }
+
+işlev hesapla_generic<T>(x: T) -> tam32 {
+    değişken xs: Dizi<tam32> = [1, 2, 3, 4, 5, 6, 7, 8];
+    değişken k: Kutu_generic = Kutu_generic { xs: xs };
+    ver dizi_al(k.xs, 0) + dizi_al(k.xs, 7);
+}
+
+işlev kos_generic() -> tam32 {
+    değişken i: tam32 = 0;
+    değişken top: tam64 = 0;
+    iken i < 5000000 {
+        top = top + (hesapla_generic(1) olarak tam64);
+        i = i + 1;
+    }
+    eğer top == 45000000 { ver 42; }
+    ver 3;
+}
+
+işlev kos_kanal() -> tam32 {
+    değişken i: tam32 = 0;
+    değişken top: tam64 = 0;
+    iken i < 5000000 {
+        değişken k: kanal<tam32> = kanal_oluştur(2);
+        kanal_gönder(k, 1);
+        top = top + (kanal_al(k) olarak tam64);
+        i = i + 1;
+    }
+    eğer top == 5000000 { ver 42; }
+    ver 3;
+}
+
+işlev kos_kosullu() -> tam32 {
+    değişken calisiyor: mantıksal = doğru;
+    değişken i: tam32 = 0;
+    değişken top: tam64 = 0;
+    iken calisiyor {
+        değişken s: metin = metin_birlestir("BAYRAK_IKEN_DONGU_BIRIKME_012345678_", "ABCDEF");
+        top = top + (metin_uzunluk(s) olarak tam64);
+        i = i + 1;
+        eğer i == 5000000 { calisiyor = yanlış; }
+    }
+    eğer top == 210000000 { ver 42; }
+    ver 3;
+}
+
+işlev main() -> tam32 {
+    değişken kip: metin = arg_al(1);
+    eğer kip == "gorev" { ver kos_gorev(); }
+    eğer kip == "kapanis" { ver kos_kapanis(); }
+    eğer kip == "dis_iken" { ver kos_dis_iken(); }
+    eğer kip == "dis_icin" { ver kos_dis_icin(); }
+    eğer kip == "T" { ver kos_T(); }
+    eğer kip == "kutu" { ver kos_kutu(); }
+    eğer kip == "ondalik" { ver kos_ondalik(); }
+    eğer kip == "metin" { ver kos_metin(); }
+    eğer kip == "dizi_yapi" { ver kos_dizi_yapi(); }
+    eğer kip == "arguman" { ver kos_arguman(); }
+    eğer kip == "yapida" { ver kos_yapida(); }
+    eğer kip == "modul" { ver kos_modul(); }
+    eğer kip == "generic" { ver kos_generic(); }
+    eğer kip == "kanal" { ver kos_kanal(); }
+    eğer kip == "kosullu" { ver kos_kosullu(); }
+    ver 1;
+}

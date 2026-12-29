@@ -452,7 +452,7 @@ void kdl_yaz_bayt(int32_t b) {
 
 /* ondalik_bicimle: float lexeme'i ('_' ayraçlı) C parser gibi strtod + "%g"
  * ile biçimle (self-host parser KESIRLI dump'ı ast_duz_yaz ile birebir). */
-const char *kdl_ondalik_bicimle(const char *lex) {
+static const char *ondalik_bicimle_b(KdlBolge *b, const char *lex) {
     if (!lex) return "0";
     /* [D-633] Tampon LEXEME boyunda: eskiden sabit 64 bayt + `j < 63` kirpmasi
      * uzun literalin USSUNU dusuruyordu (`1.000...0e10` -> 1.0; C ayristiricisiyla
@@ -467,8 +467,7 @@ const char *kdl_ondalik_bicimle(const char *lex) {
     buf[j] = '\0';
     double d = strtod(buf, NULL);
     free(buf);
-    char *out = (char *)kdl_sizan_al(64);  /* V2-F4.1: sızan → bölge */
-    if (!out) return "0";
+    char *out = (char *)kdl_bolge_ayir(b, 64);
     /* [D-457] "%g" ALTI anlamli basamak verir -> self-host, kesirli LEXEME'i
      * `3.14159265358979` -> `3.14159` yapiyordu; bu deger hem `--ast` dokumune
      * hem LLVM IR'ina gidiyor, yani DERLEME ZAMANINDA SESSIZ VERI KAYBIYDI.
@@ -482,6 +481,8 @@ const char *kdl_ondalik_bicimle(const char *lex) {
     }
     return out;
 }
+const char *kdl_ondalik_bicimle(const char *lex) { return ondalik_bicimle_b(kdl_global_bolge_al(), lex); }
+const char *kdl_ondalik_bicimle_r(KdlBolge *rho, const char *lex) { return ondalik_bicimle_b(rho ? rho : kdl_global_bolge_al(), lex); }
 
 void kdl_yaz_karakter(int32_t cp) {
     unsigned char buf[4];
@@ -1723,6 +1724,7 @@ KdlGorev *kdl_gorev_basla_i32(int32_t (*f)(void)) {
  * alir; cagiranin ρ'su PAYLASILMAZ. Boylece cagiran ile gorev ayni bolgeye
  * es zamanli erisemez — S1 yapisal olarak korunur (paylasilan-ρ yarisi
  * imkansiz). */
+static void gorev_bolge_kucuk(KdlBolge *b);
 KdlGorev *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
                                   KdlGorevKapanis fn_kapanis,
                                   void *env, int32_t rho_serbest) {
@@ -1742,6 +1744,7 @@ KdlGorev *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
     g->done = 0;
     g->rho = kdl_bolge_olustur();       /* R-GÖREV: ρ_sahip(t_yeni) */
     if (!g->rho) { if (rho_serbest & 2) free(env); free(g); return NULL; }
+    if (rho_serbest & 4) gorev_bolge_kucuk(g->rho);   /* [D-1620] birlestirmede katilir: kucuk sonuc 64 KB tutmasin */
     /* D-30x: spawn basarisizsa ρ_sahip'i de serbest birak (henuz gorev yok,
      * confinement sorunu yok — govde hic calismadi) ve NULL don. */
     if (!kdl_gorev_spawn(g)) {
@@ -1766,7 +1769,8 @@ KdlGorev *kdl_gorev_basla_kapanis(KdlGorevBare fn_bare,
  * = DENY) ve spawn'da `rho_serbest` bayragiyla buraya tasir. Bayrak 0 iken
  * eski davranis (sizdir) aynen korunur. kdl_bolge_bakiye() ikisini de
  * durustce raporlar. */
-int64_t kdl_gorev_birlestir(KdlGorev *g) {
+static void gorev_bolge_dolu(KdlBolge *b);
+static int64_t gorev_bekle(KdlGorev *g) {
     /* D-296: eskiden `if (!g) return 0;` idi — SESSIZ YANLIS CEVAP. Cagiran
      * gorevin sonucunu ister; donen 0, gercekten 0 donmus bir gorevden AYIRT
      * EDILEMEZ (D-292'de kapatilan bos-kanal hatasiyla AYNI sinif).
@@ -1786,11 +1790,27 @@ int64_t kdl_gorev_birlestir(KdlGorev *g) {
 #elif defined(KDL_THREAD_POSIX)
     if (g->thr_valid) pthread_join(g->thr, NULL);
 #endif
-    int64_t r = g->result;   /* D-294: T'ye daraltma codegen'de (trunc/inttoptr) */
+    return g->result;   /* D-294: T'ye daraltma codegen'de (trunc/inttoptr) */
+}
+int64_t kdl_gorev_birlestir(KdlGorev *g) {
+    int64_t r = gorev_bekle(g);
     /* D-309: yalniz codegen POZITIF confinement kaniti verdiyse serbest birak.
      * Kanit yoksa (rho_serbest==0) eskisi gibi sizdir — guvenli taraf. */
-    if ((g->rho_serbest & 1) && g->rho) kdl_bolge_serbest(g->rho);
+    if ((g->rho_serbest & 5) && g->rho) kdl_bolge_serbest(g->rho);   /* bit 2: tek cikis donus degeri, o da burada skaler */
     if (g->rho_serbest & 2) free(g->env);   /* [D-1333] */
+    free(g);
+    return r;
+}
+/* [D-1620] G615: sonuc isaretci tasiyabilir. Bit 2 = gorevin ayirdiklari YALNIZ donus degeriyle disari cikar (kanit codegen'de):
+ * gorevin bolgesi `rho`ya katilir, sonuc `rho` kadar yasar. Kanit yoksa eskisi gibi sizar. */
+int64_t kdl_gorev_birlestir_bolge(KdlBolge *rho, KdlGorev *g) {
+    int64_t r = gorev_bekle(g);
+    if ((g->rho_serbest & 1) && g->rho) kdl_bolge_serbest(g->rho);
+    else if ((g->rho_serbest & 4) && g->rho) {
+        gorev_bolge_dolu(g->rho);
+        kdl_bolge_ekle(rho ? rho : kdl_global_bolge_al(), g->rho);
+    }
+    if (g->rho_serbest & 2) free(g->env);
     free(g);
     return r;
 }
@@ -3051,6 +3071,9 @@ void kdl_bellek_hizali_serbest(void *p) {
  * hiçbir hedef kdl_runtime.o + kdl_bolge.o'yu birlikte linklemez → çift-sembol yok. */
 #define KDL_PANIK_BOSALT() kdl_panik_bosalt()   /* [D-1365] */
 #include "kdl_bolge.c"
+static void gorev_bolge_kucuk(KdlBolge *b) { b->ilk_kap = 1024; }
+/* [D-1620] Tahliye esigi kullanilan bayti sayar; katilan bolgenin yari bos bloklari da yer tutar. */
+static void gorev_bolge_dolu(KdlBolge *b) { if (b->bas) b->eski_kul = kdl_bolge_bayt(b) - b->bas->kullanilan; }
 
 /* ========================================================================
  * [D-829] E4k-A1b — DİZİ ve METİN YÜRÜYÜCÜLERİ (host). KdlDizi burada tanımlı (kdl_dizi.inc) →
@@ -3136,6 +3159,53 @@ uint64_t kdl_tahliye_esik_sonra(const KdlBolge *yeni) {
     uint64_t iki = 2u * kdl_bolge_kullanim(yeni);
     return iki > taban ? iki : taban;
 }
+
+/* [D-1624] KAPALI DÖNGÜ: turun ayırdıklarına tur bitince ulaşan yok. Döngü girişinde bölgenin yeri işaretlenir (işaret bölgenin
+ * içindedir), tur başında artık yarım bloğu geçtiyse, döngü çıkışında her zaman işarete dönülür. İşaretten sonra açılan bloklar başta,
+ * `kdl_bolge_ekle` ile gelenler sondadır. Eşik 0 (sınama) her turda döner. ASan'da işaretin bloğu kapatılır: turun ayırdığı her şey
+ * kendi bloğunda durur, dönüşte `free` edilir, kaçan değer görünür. */
+typedef struct { KdlBolgeBlok *bas, *son; KdlBolge *kabuk; uint64_t on, kul, eski_kul; int32_t blok; } KdlBolgeIsaret;
+KdlBolge *kdl_bolge_dongu(void) {   /* çoğu döngü az ayırır: ilk blok 1 KB */
+    KdlBolge *b = kdl_bolge_olustur();
+    if (b) b->ilk_kap = 1024;
+    return b;
+}
+KdlBolgeIsaret *kdl_bolge_isaretle(KdlBolge *b) {
+    KdlBolgeBlok *ilk = b->bas;
+    uint64_t on = ilk ? ilk->kullanilan : 0;
+    KdlBolgeIsaret *m = (KdlBolgeIsaret *)kdl_bolge_ayir(b, sizeof *m);
+#ifdef KDL_ASAN
+    atomic_fetch_sub_explicit(&kdl_bolge_canli_bayt, b->bas->kapasite - b->bas->kullanilan, memory_order_relaxed);
+    b->bas->kapasite = b->bas->kullanilan;
+#endif
+    m->bas = b->bas; m->son = b->son; m->kabuk = b->kabuk;
+    m->on = b->bas == ilk ? on : 0;
+    m->kul = b->bas->kullanilan; m->eski_kul = b->eski_kul; m->blok = b->blok_sayisi;
+    return m;
+}
+static void bloklari_birak(KdlBolgeBlok *x, const KdlBolgeBlok *dur) {
+    while (x != dur) {
+        KdlBolgeBlok *s = x->sonraki;
+        atomic_fetch_sub_explicit(&kdl_bolge_canli_bayt, x->kapasite, memory_order_relaxed);
+        free(x);
+        x = s;
+    }
+}
+static void isarete_don(KdlBolge *b, const KdlBolgeIsaret *m, uint64_t kul) {
+    KdlBolgeIsaret i = *m;
+    bloklari_birak(b->bas, i.bas);
+    bloklari_birak(i.son->sonraki, NULL);
+    i.son->sonraki = NULL;
+    if (kdl_tahliye_esik_ilk() == 0 && i.bas->kullanilan > i.kul) memset(i.bas->veri + i.kul, 0xDD, (size_t)(i.bas->kullanilan - i.kul));
+    i.bas->kullanilan = kul;
+    for (KdlBolge *c = b->kabuk; c != i.kabuk; ) { KdlBolge *s = c->kabuk; kabuk_ver(c); c = s; }
+    b->bas = i.bas; b->son = i.son; b->kabuk = i.kabuk; b->eski_kul = i.eski_kul; b->blok_sayisi = i.blok;
+}
+void kdl_bolge_tur(KdlBolge *b, const KdlBolgeIsaret *m) {
+    uint64_t k = b->eski_kul + b->bas->kullanilan - m->eski_kul - m->kul;
+    if (k >= KDL_BOLGE_VARSAYILAN / 2 || (k && kdl_tahliye_esik_ilk() == 0)) isarete_don(b, m, m->kul);
+}
+void kdl_bolge_don(KdlBolge *b, const KdlBolgeIsaret *m) { isarete_don(b, m, m->on); }
 
 /* [D-840] E4k-A3c — HAM YAZIMDA YÜKSELTME (tasarım §9.4-2). `güvensiz` kodda ham işaretçi üzerinden
  * (`*p = v`) yazılan, bölge referansı taşıyan bir değer, hedef YIĞIN DIŞINDAYSA (fiziksel sayfa, küresel

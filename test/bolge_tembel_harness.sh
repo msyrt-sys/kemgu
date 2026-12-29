@@ -24,7 +24,7 @@ for x in "$CODEGEN"; do [ -x "$x" ] || { echo "🔴 HATA: $x YOK — kapı KOŞM
 F=test/perf/bolge_tembel.kem
 W=$(mktemp -d build/bolge_tembel.XXXXXX); trap 'rm -rf "$W"' EXIT
 "$CODEGEN" --llvm "$F" > "$W/s.ll" || { echo "🔴 öz --llvm başarısız"; exit 1; }
-say() { awk -v fn="$2" '/^define / && index($0, "@"fn"(") {on=1; n=0; next} on && /kdl_bolge_olustur\(\)/ && /call/ {n++} on && /^}/ {print n; exit}' "$1"; }
+say() { awk -v fn="$2" '/^define / && index($0, "@"fn"(") {on=1; n=0; next} on && /kdl_bolge_(olustur|dongu)\(\)/ && /call/ {n++} on && /^}/ {print n; exit}' "$1"; }
 hata=0
 for fn in yaprak dongu tahsisli main; do
   s=$(say "$W/s.ll" "$fn")

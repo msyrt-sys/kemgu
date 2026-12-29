@@ -124,5 +124,16 @@ if "$KEMGU" --llvm test/tahliye/olcek.kem > "$W/o.ll" 2> "$W/o.err" && printf '%
 else
     kirmizi "olcek.kem derlenemedi: $(head -3 "$W/o.err")"
 fi
+# [D-1622]-[D-1625] Birikme: her kip 5 milyon tur döner, 120 MB sanal belleğe sığar (önceki hâlleri 154-1069 MB tutuyordu).
+if "$KEMGU" --llvm test/tahliye/birikme.kem > "$W/b.ll" 2> "$W/b.err" && $CC -O1 -w -Iruntime "$W/b.ll" runtime/kdl_runtime.c -o "$W/b${EXE}" -lpthread -lm 2>> "$W/b.err"; then
+    bk=0
+    for k in $(sed -n 's/.*kip == "\([a-zA-Z_]*\)".*/\1/p' test/tahliye/birikme.kem); do
+        ( ulimit -v 120000 2>/dev/null; timeout 120 "$W/b${EXE}" $k > /dev/null 2>&1 ); rc=$?
+        [ "$rc" = 42 ] && bk=$((bk + 1)) || kirmizi "birikme ($k): çıkış $rc"
+    done
+    [ "$bk" = 15 ] && echo "✓ birikme: 15 kip 120 MB'a sığar" || kirmizi "birikme: $bk kip geçti (beklenen 15)"
+else
+    kirmizi "birikme.kem derlenemedi: $(head -3 "$W/b.err")"
+fi
 if [ "$hata" = 0 ]; then rm -rf "$W"; echo "✓ tahliye_dongu geçti"; exit 0; fi
 echo "🔴 tahliye_dongu BAŞARISIZ (çalışma dizini $W)"; exit 1

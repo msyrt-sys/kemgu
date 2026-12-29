@@ -1,0 +1,43 @@
+// [D-1625] Döngü gövdesinde açılan kanal: dışarı atanan, yapıya konan ve döndürülen kanal bırakılmaz; ötekiler tur sonunda bırakılır.
+yapı S { k: kanal<tam32>; }
+işlev doldur(k: gönderen<tam32>, n: tam32) -> tam32 { kanal_gönder(k, n); ver n; }
+işlev yap(n: tam32) -> kanal<tam32> { iken doğru { değişken k: kanal<tam32> = kanal_oluştur(2); kanal_gönder(k, n); eğer n > 0 { ver k; } } }
+işlev erken(n: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken k: kanal<tam32> = kanal_oluştur(2);
+        kanal_gönder(k, i);
+        eğer i == 7 { ver kanal_al(k) + 1; }
+        değişken v: tam32 = kanal_al(k);
+        i = v + 1;
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken top: tam32 = 0;
+    değişken i: tam32 = 0;
+    değişken dis: kanal<tam32> = kanal_oluştur(4);
+    iken i < 20 {
+        değişken k: kanal<tam32> = kanal_oluştur(4);
+        kanal_gönder(k, i);
+        dis = k;
+        i = i + 1;
+    }
+    top = top + kanal_al(dis);
+    i = 0;
+    değişken s = S { k: dis };
+    iken i < 20 { değişken k: kanal<tam32> = kanal_oluştur(4); kanal_gönder(k, i); s = S { k: k }; i = i + 1; }
+    top = top + kanal_al(s.k);
+    i = 0;
+    iken i < 50 {
+        değişken k: kanal<tam32> = kanal_oluştur(2);
+        eşleş görev_başlat(|| doldur(gönderen(k), i)) {
+            tamam(g) => { top = top + kanal_al(k); top = top + görev_birleştir(g); }
+            hata(_) => { ver 1; }
+        }
+        i = i + 1;
+    }
+    top = top + kanal_al(yap(5)) + erken(20);
+    yazdir_tam(top);
+    ver 42;
+}

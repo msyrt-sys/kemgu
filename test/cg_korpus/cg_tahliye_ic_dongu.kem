@@ -1,0 +1,75 @@
+// [D-1622, D-1623] Kapanıştaki, görevdeki ve başka döngünün içindeki `iken doğru` tahliyesi: `ver` değeri her açık bölgeden sağ çıkar;
+// `T`, `Kutu<T>` ve iç içe yapı kökleri her tahliyede taşınır (KEMGU_TAHLIYE_ESIK=0 ile her turda).
+yapı Kutu<T> { v: T; n: tam32; }
+yapı Dis<T> { k: Kutu<T>; l: Dizi<T>; }
+işlev m(a: metin, i: tam32) -> metin { ver metin_birlestir(a, tam_metin(i olarak tam64)); }
+işlev icte(n: tam32) -> metin {   // R içinde R; ikisinden de geçen değer
+    değişken a: tam32 = 0;
+    değişken dis: Dizi<metin> = [];
+    iken doğru {
+        dizi_ekle(dis, m("d", a));
+        değişken yerel: metin = m("y", a);
+        eğer a == 4 {
+            değişken b: tam32 = 0;
+            değişken ic: Dizi<metin> = [];
+            iken doğru {
+                dizi_ekle(ic, m("i", b));
+                değişken cop: metin = m("cop", b);
+                b = b + 1;
+                eğer b > n { ver metin_birlestir(metin_birlestir(dis[3], ic[2]), metin_birlestir(yerel, cop)); }
+            }
+        }
+        a = a + 1;
+    }
+}
+işlev sirali(n: tam32) -> Dizi<metin> {
+    için x: [1, 2, 3] {
+        değişken r: Dizi<metin> = [m("x", x)];
+        değişken gec: Dizi<tam32> = [x, x];
+        değişken b: tam32 = 0;
+        iken doğru { dizi_ekle(r, m("r", b + gec[0])); b = b + 1; eğer b > n { ver r; } }
+    }
+    değişken bos: Dizi<metin> = [];
+    ver bos;
+}
+işlev gen<T>(ilk: T, son: T, n: tam32) -> T {
+    değişken x: T = ilk;
+    değişken k: Kutu<T> = Kutu { v: ilk, n: 0 };
+    değişken l: Dizi<T> = [ilk];
+    değişken i: tam32 = 0;
+    iken doğru {
+        eğer i == 3 { x = son; k.v = x; dizi_ekle(l, son); }
+        değişken cop: metin = m("cop", i);
+        k.n = k.n + metin_uzunluk(cop);
+        i = i + 1;
+        eğer i > n { eğer k.n > 0 { ver k.v; } ver l[1]; }
+    }
+}
+işlev kutulu(n: tam32) -> metin {
+    değişken d: Dis<metin> = Dis { k: Kutu { v: "bas", n: 0 }, l: [] };
+    değişken i: tam32 = 0;
+    iken doğru { d.k.v = m(m("k", i), 7); dizi_ekle(d.l, m("l", i)); i = i + 1; eğer i > n { ver metin_birlestir(d.k.v, d.l[1]); } }
+}
+işlev main() -> tam32 {
+    değişken s: metin = icte(9);
+    eğer metin_esit(s, "d3i2y4cop9") == yanlış { yazdir(s); ver 1; }
+    değişken r: Dizi<metin> = sirali(8);
+    eğer (metin_esit(r[0], "x1") ve metin_esit(r[9], "r9")) == yanlış { ver 2; }
+    eğer metin_esit(gen(m("a", 1), m("b", 2), 9), "b2") == yanlış { ver 3; }
+    eğer gen(5, 6, 9) != 6 { ver 4; }
+    eğer metin_esit(kutulu(9), "k97l1") == yanlış { ver 5; }
+    değişken on: metin = m("on", 1);
+    değişken dizi: Dizi<metin> = [m("z", 0)];
+    değişken f: işlev(tam32) -> metin = |n: tam32| {
+        değişken i: tam32 = 0;
+        değişken son: metin = "";
+        iken doğru { son = m(on, i); dizi_ekle(dizi, m("e", i)); i = i + 1; eğer i > n { ver metin_birlestir(son, dizi[1]); } }
+    };
+    eğer metin_esit(f(9), "on19e0") == yanlış { ver 6; }
+    eğer (dizi_boyut(dizi) != 11) veya (metin_esit(dizi[10], "e9") == yanlış) { ver 7; }
+    eşleş görev_başlat(|| { değişken i: tam32 = 0; değişken l: Dizi<metin> = []; iken doğru { dizi_ekle(l, m("g", i)); i = i + 1; eğer i > 9 { ver l; } } }) {
+        tamam(g) => { değişken l: Dizi<metin> = görev_birleştir(g); eğer metin_esit(l[8], "g8") == yanlış { ver 8; } }
+        hata(_) => { ver 9; }
+    }
+    ver 42;
+}
