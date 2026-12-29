@@ -61,7 +61,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/arm64/rpi` | 51 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+45) |
 | `runtime/mimari/x86_64` | 199 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+193) |
 | `runtime/mimari/x86_64/kullanici` | 159 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+153) |
-| `selfhost` | 285 | abi_imza, ag104, ag105, ag_kosum, alan_uyari, altin_cikti (+279) |
+| `selfhost` | 286 | abi_imza, ag104, ag105, ag_kosum, alan_uyari, altin_cikti (+280) |
 | `stdlib` | 216 | ag104, ag105, ag_kosum, altin_sonuc, anotasyon, arm_ag_yalitim (+210) |
 | `stdlib/kripto` | 205 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+199) |
 | `stdlib/kripto/cekirdek` | 205 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+199) |
@@ -224,6 +224,8 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `tests/drivers/uygulama` | 50 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+44) |
 | `tests/drivers/virtio` | 3 | sabotaj158, surucu_kosum, u045_tavan |
 | `tests/editor/ornekler` | 2 | editor_gramer, u045_tavan |
+| `tests/kural169/olcum` | 2 | kural169, u045_tavan |
+| `tests/kural169/ornek` | 2 | kural169, u045_tavan |
 | `tests/qemu` | 183 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_bosta106 (+177) |
 | `tests/qemu/uygulama` | 156 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+150) |
 | `tests/stdlib` | 5 | dil_tanimi, kitap, modul_cifti, sabotaj158, u045_tavan |
@@ -239,7 +241,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 401 | 0 |
+| test_tumu | 402 | 0 |
 | test_surucu_genis | 441 | 287 |
 | test_dayaniklilik | 47 | 10 |
 | Gerekçeli istisna | 94 | 2 |
