@@ -21,7 +21,7 @@ function ortam(d, program = yol) {
     const bagla = ad => f => { olaylar.on(ad, f); return kayit(); };
     const alan = {
         isTrusted: true, getConfiguration: () => ({get: () => program}), textDocuments: [d],
-        onDidOpenTextDocument: bagla('ac'), onDidCloseTextDocument: bagla('kapat'),
+        onDidDeleteFiles: bagla('sil'), onDidOpenTextDocument: bagla('ac'), onDidCloseTextDocument: bagla('kapat'),
         onDidChangeTextDocument: bagla('degis'), onDidSaveTextDocument: bagla('kaydet')
     };
     const v = {
@@ -42,7 +42,11 @@ function ortam(d, program = yol) {
         languages: {
             createDiagnosticCollection: () => ({
                 ...kayit(), delete(u) { tarihce.push(['sil', u]); }, clear() { tarihce.push(['temizle']); },
-                set(u, liste) { tarihce.push(['tani', liste]); olaylar.emit('tani', liste); }
+                set(u, liste) {
+                    tarihce.push(['tani', liste]);
+                    olaylar.emit('tani', liste);
+                    olaylar.emit('yayin', u, liste);
+                }
             }),
             registerDefinitionProvider(_, f) { v.tanim = f; return kayit(); },
             registerRenameProvider(_, f) { v.ad = f; return kayit(); }

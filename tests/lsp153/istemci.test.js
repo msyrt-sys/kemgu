@@ -22,7 +22,7 @@ function paket(m) {
     return Buffer.concat([Buffer.from('Content-Length: ' + b.length + '\r\n\r\n'), b]);
 }
 
-function sahte() {
+function sahte(textDocumentSync = 2) {
     const p = new EventEmitter();
     p.pid = 1;
     p.exitCode = null;
@@ -34,7 +34,7 @@ function sahte() {
     p.stdin.end = () => p.emit('close', 0);
     const oku = okuyucu(m => {
         p.gelen.push(m);
-        if (m.method === 'initialize') p.yaz({id: m.id, result: {capabilities: {definitionProvider: true}}});
+        if (m.method === 'initialize') p.yaz({id: m.id, result: {capabilities: {definitionProvider: true, textDocumentSync}}});
         if (m.method === 'shutdown' && !p.asili) p.yaz({id: m.id, result: null});
     });
     p.stdin.write = veri => oku(Buffer.from(veri));
@@ -119,14 +119,10 @@ test('sürümsüz eski tanı, sürüm uyuşmazlığı, kapanma ve aynı URI', as
     p.tani(d, []);
     p.tani(yeni, []);
     assert.deepEqual(o.tarihce.filter(s => s[0] === 'tani'), [['tani', []], ['tani', []]]);
-    o.alan.textDocuments = [yeni, belge('yan.kem')];
+    o.alan.textDocuments = [yeni];
     const onceki = p.gelen.length;
-    o.olaylar.emit('kaydet', o.alan.textDocuments[1]);
-    const yenileme = p.gelen.slice(onceki);
-    assert.deepEqual(yenileme.map(m => m.method), ['textDocument/didClose', 'textDocument/didOpen']);
-    for (const m of yenileme) assert.equal(m.params.textDocument.uri, yeni.uri.toString());
-    p.tani(yeni, []);
-    assert.equal(o.tarihce.at(-1)[0], 'sil');
+    o.olaylar.emit('kaydet', yeni);
+    assert.deepEqual(p.gelen.slice(onceki), []);
     p.tani(yeni, tani);
     assert.equal(o.tarihce.at(-1)[1][0].code, 'T002');
     await dur();
@@ -189,4 +185,67 @@ test('komutlar kaydedilmiş dosyayı ayrı argümanla verir', async () => {
     assert.deepEqual(o.isler.map(k => [k.yol, ...k.args]),
         [[yol, '--check', d.uri.fsPath], [yol, 'calistir', d.uri.fsPath]]);
     await dur();
+});
+
+test('kendiliğinden yayın, geç sürüm, bilinmeyen, kapalı ve silinen belge', async t => {
+    const d = belge(), o = ortam(d), p = sahte();
+    t.after(o.basla(() => p));
+    await olay();
+    const tani = [{message: 'eksik', code: 'T002', range: aralik(1, 2)}];
+    p.tani(d, []);
+    p.tani(d, tani);
+    assert.equal(o.tarihce.at(-1)[1][0]?.code, 'T002', 'beklemeyen belgeye yayın kayboldu');
+    p.tani(d, [], d.version - 1);
+    assert.equal(o.tarihce.at(-1)[1][0]?.code, 'T002', 'eski sürüm güncel tanıyı sildi');
+    p.tani(d, [], d.version);
+    assert.deepEqual(o.tarihce.at(-1), ['tani', []]);
+    const n = o.tarihce.length;
+    p.tani(belge('yabancı.kem'), tani);
+    assert.equal(o.tarihce.length, n);
+    o.olaylar.emit('sil', {files: [d.uri]});
+    assert.deepEqual(o.tarihce.at(-1), ['sil', d.uri]);
+    p.tani(d, []);
+    p.tani(d, tani);
+    assert.equal(o.tarihce.at(-1)[0], 'sil');
+    d.isClosed = true;
+    o.olaylar.emit('kapat', d);
+    const yeni = belge();
+    o.olaylar.emit('ac', yeni);
+    p.tani(yeni, tani);
+    assert.equal(o.tarihce.at(-1)[1][0].code, 'T002');
+    yeni.isClosed = true;
+    o.olaylar.emit('kapat', yeni);
+    p.tani(yeni, []);
+    p.tani(yeni, tani);
+    assert.deepEqual(o.tarihce.at(-1), ['sil', yeni.uri]);
+});
+
+test('kayıt yeteneğine göre yalnız kaydedilen metni gönder', async () => {
+    for (const save of [false, true, {}, {includeText: false}, {includeText: true}]) {
+        const d = belge(), o = ortam(d), p = sahte({openClose: true, change: 2, save});
+        o.alan.textDocuments.push(belge('yan.kem'));
+        const dur = o.basla(() => p);
+        await olay();
+        assert.equal(p.gelen[0].params.capabilities.textDocument.synchronization.didSave, true);
+        const onceki = p.gelen.length;
+        o.olaylar.emit('kaydet', d);
+        const params = {textDocument: {uri: String(d.uri)}};
+        if (save.includeText) params.text = d.getText();
+        assert.deepEqual(p.gelen.slice(onceki), save ?
+            [{jsonrpc: '2.0', method: 'textDocument/didSave', params}] : []);
+        await dur();
+    }
+});
+
+test('ara sürümü atlayan sunucuda son sürüm ve geç gelen eski yanıt', async t => {
+    const d = belge(), o = ortam(d), p = sahte();
+    t.after(o.basla(() => p));
+    await olay();
+    for (const text of ['ilk', 'son']) {
+        d.version++;
+        o.olaylar.emit('degis', {document: d, contentChanges: [{text}]});
+    }
+    p.tani(d, [], d.version);
+    p.tani(d, [{message: 'eski', range: aralik(0, 1)}], d.version - 1);
+    assert.deepEqual(o.tarihce.filter(([tur]) => tur === 'tani'), [['tani', []]]);
 });

@@ -2,7 +2,6 @@
 
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {once} = require('node:events');
 const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -19,26 +18,37 @@ test('VSIX giriş noktası, komşu modül ve görevler', {timeout: 15000}, async
     const o = ortam(ana, '');
     Object.assign(require(path.resolve('extension/node_modules/vscode')), o.v);
     const uzanti = require(path.resolve('extension'));
-    const tani = () => once(o.olaylar, 'tani').then(([liste]) => liste.map(t => t.code));
-    let sonuc = tani();
+    // Aynı okumada iki yayın gelebilir. İkisini de bildirimden önce dinle.
+    function tani(d) {
+        return new Promise(coz => {
+            function al(uri, liste) {
+                if (String(uri) !== String(d.uri)) return;
+                o.olaylar.off('yayin', al);
+                coz(liste.map(t => t.code));
+            }
+            o.olaylar.on('yayin', al);
+        });
+    }
+    const ilk = tani(ana);
     uzanti.activate({subscriptions: []});
     t.after(() => uzanti.deactivate());
-    assert.deepEqual(await sonuc, []);
-    sonuc = tani();
+    assert.deepEqual(await ilk, []);
+    const ikisi = () => Promise.all([tani(ana), tani(yan)]);
+    let sonuc = ikisi();
     o.alan.textDocuments.push(yan);
     o.olaylar.emit('ac', yan);
-    assert.deepEqual(await sonuc, []);
+    assert.deepEqual(await sonuc, [[], []]);
     for (let i = 0; i < 10; i++) {
-        // C153-001: kaydetme sonrasında açık tüketici de yenilenmeli.
         yan.metin = i % 2 ? iyi : iyi.replace('ölç', 'başka');
         yan.version++;
-        fs.writeFileSync(yan.uri.fsPath, yan.metin);
-        sonuc = tani();
+        const beklenen = [i % 2 ? [] : ['T002', 'T002'], []];
+        sonuc = ikisi();
         o.olaylar.emit('degis', {document: yan, contentChanges: [{text: yan.metin}]});
-        assert.deepEqual(await sonuc, []);
-        sonuc = tani();
+        assert.deepEqual(await sonuc, beklenen);
+        fs.writeFileSync(yan.uri.fsPath, yan.metin);
+        sonuc = ikisi();
         o.olaylar.emit('kaydet', yan);
-        assert.deepEqual(await sonuc, i % 2 ? [] : ['T002', 'T002']);
+        assert.deepEqual(await sonuc, beklenen);
     }
     await o.komut['kemgu.denetle']();
     await o.komut['kemgu.calistir']();
