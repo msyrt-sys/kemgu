@@ -523,6 +523,14 @@ genel işlev sadece_rakam_mi(s: metin) -> mantıksal {
     değişken L: tam32 = metin_uzunluk(s);
     eğer L == 0 { ver yanlış; }
     değişken i: tam32 = 0;
+    eğer L >= 64 {
+        değişken d = metin_baytlari(s);
+        iken i <= L - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            eğer vektor_min(v) < 48 veya vektor_max(v) > 57 { ver yanlış; }
+            i = i + 16;
+        }
+    }
     iken i < L {
         değişken u: tam32 = metin_bayt(s, i) olarak tam32;
         eğer u < 0 { u = u + 256; }
