@@ -15,8 +15,8 @@ TEKRAR = 7
 ON_EK = "C-SON "
 
 
-def ozet(ornekler):
-    if (not isinstance(ornekler, list) or len(ornekler) != TEKRAR
+def ozet(ornekler, adet=TEKRAR):
+    if (not isinstance(ornekler, list) or len(ornekler) != adet
             or any(not isinstance(cift, list) or len(cift) != 2 or
                    any(type(n) is not int or n <= 0 for n in cift) for cift in ornekler)):
         raise ValueError("CPU µs ve RSS KiB çiftleri eksik veya bozuk")
@@ -37,7 +37,7 @@ def oranlar(veri, taban=TABAN):
     if taban["sinif"] not in ("Spark", "github-hosted"):
         raise ValueError("bilinmeyen ölçüm sınıfı")
     pay = [x for kip in KIPLER for x in ozet(veri[kip])]
-    payda = [x for kip in KIPLER for x in ozet(taban[kip])]
+    payda = [x for kip in KIPLER for x in ozet(taban[kip], 3*TEKRAR)]
     tavan = [100, 125, 125 if taban["sinif"] == "github-hosted" else 100, 125]
     return dict(zip(MADDELER, zip(pay, payda, tavan)))
 
@@ -99,6 +99,12 @@ def olc(derleyici, dizin, cpu, kip):
 
     komut = ["/usr/bin/time", "-f", "%M", "taskset", "-c", str(cpu), str(derleyici),
              "--"+kip, "--mimari", TABAN["hedef"], "work/comb.kem"]
+    # Ölçümden önce aynı ikilinin gerçekten kod veya kabul ürettiğini gör.
+    cikti = subprocess.check_output(komut[6:], cwd=dizin)
+    imza = b"define i32 @main()" if kip == "llvm" else b"OK: work/comb.kem"
+    if imza not in cikti:
+        raise ValueError(f"C-son --{kip} çıktı imzası yok")
+    del cikti
     ornekler = []
     for _ in range(TEKRAR):
         bas = sure()

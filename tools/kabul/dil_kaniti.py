@@ -53,17 +53,21 @@ def aciklar(satirlar):
     # G kayıtları Günlük'te de sürüyor. Yalnız görev satırlarını ayrıştır.
     # Kapanışın parantezinde başka G numarası olabilir (G373 ve G386).
     acik = {}
+    kayit_var = False
     for s in satirlar:
         if not s.startswith(("- [ ]", "- [~]", "- [x]")):
             continue
         m = re.match(r"^- \[([ x~])\] (?:\(.*?\) )?(G\d+)\b(.*)", s)
         if not m:
             continue
+        kayit_var = True
         durum, ad, metin = m.groups()
         if durum == "x":
             acik.pop(ad, None)
         else:
             acik[ad] = metin
+    if not kayit_var:
+        raise ValueError("LOOP içinde G görev kaydı bulunamadı")
     return acik
 
 
@@ -121,14 +125,20 @@ def envanter(tanim, garanti, inceleme):
     for ad, no, ornek, tani, dosya, hukum in BAGLAR:
         dt, yol = "DT-"+no, dosya+".kem"
         tur, bek, notu = program.get(yol, ("", "", ""))
-        if (dt not in cumle or dt.split(".")[0] not in kurallar
-                or (ornek and tani not in ihlal.get(("ihlal", ornek), []))
+        if tur == "acik":
+            tur, _, bek = bek.partition(" ")
+        kodlar = ihlal.get(("ihlal", ornek), [])
+        kural = dt.split(".")[0]
+        if (dt not in cumle or kural not in kurallar
+                or (ornek and tani not in kodlar and kodlar != ["ACIK"])
                 or not (KOK / "test/inceleme" / yol).is_file()
                 or (hukum == "panik" and (tur, bek, notu) != ("kabul", "-6", "panik"))
                 or (hukum != "panik" and (tur != ("ret" if ":" in hukum else "kabul")
                                           or hukum not in bek.split(",")))):
             raise ValueError(f"{ad} kanıt bağı eksik ({dt})")
-        baglar[ad] = dict(kural=dt, cumle=cumle[dt], garanti=ornek, inceleme=yol, beklenen=hukum)
+        olumlu = [f"{kural}#{i}" for i, (o, _) in enumerate(kurallar[kural], 1) if o.tur == "kos"]
+        baglar[ad] = dict(kural=dt, cumle=cumle[dt], olumlu=olumlu, garanti=ornek, tani=tani,
+                          inceleme=yol, beklenen=hukum, sabotaj="Dil.test_dokuz_bag")
     return baglar, len(kurallar), len(cumle)
 
 
@@ -149,8 +159,10 @@ def kaynak():
     sorun += [ad for ad, tur, bek, _ in inceleme if tur == "acik" and bek.startswith("ret ")]
     sorun += [s[0] for s in satirlar("test/dilkural129/bekleyen.tsv")[1:] if s[3] == "kabul"]
     baglar, k, c = envanter(tanim, garanti, inceleme)
-    for ad, bag in baglar.items():
-        bag["acik"] = [s for s in sorun if "(" + bag["kural"].split(".")[0][3:] in s]
+    for bag in baglar.values():
+        kural = bag["kural"].split(".")[0].removeprefix("DT-")
+        bag["acik"] = [s for s in sorun if s in (bag["garanti"], bag["inceleme"])
+                       or G_KURAL.get(s.split()[0], "").split(".")[0] == kural]
     return dict(baglar=baglar, acik=sorun, uyum=uyum(tanim, oku(KOK / "belgeler/surum/1.0.md"), acik),
                 inceleme=inceleme_ozeti(inceleme), kural=k, cumle=c)
 

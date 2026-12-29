@@ -24,7 +24,7 @@ from durum import c_son, dis, dil_kaniti as dil
 
 def ornek_c(t=c_son.TABAN):
     return dict(makine=t["makine"], sinif=t["sinif"], taban=c_son.kimlik(t),
-                **{kip: deepcopy(t[kip]) for kip in c_son.KIPLER})
+                **{kip: [list(c_son.ozet(t[kip], 3*c_son.TEKRAR)) for _ in range(c_son.TEKRAR)] for kip in c_son.KIPLER})
 
 
 def c_gunluk(veri):
@@ -76,7 +76,7 @@ class Oran(unittest.TestCase):
         v = ornek_c()
         for ek in (0, 1):
             for cift in v["llvm"]:
-                cift[0] = 2*c_son.ozet(c_son.TABAN["llvm"])[0]+ek
+                cift[0] = 2*c_son.ozet(c_son.TABAN["llvm"], 3*c_son.TEKRAR)[0]+ek
             self.assertEqual(c_son.karar("H1.12", c_gunluk(v))[0], "açık" if ek else "karşılandı")
             self.assertEqual(c_son.karar("H0.1", c_gunluk(v))[0], "açık")
 
@@ -115,6 +115,24 @@ class Dil(unittest.TestCase):
         ornek = next(m for m in dil.dilkural129.ORNEK.finditer(tanim) if m[1] is not None)
         with self.assertRaisesRegex(ValueError, "örnek"):
             dil.envanter(tanim[:ornek.start()] + tanim[ornek.end():], g, i)
+
+    def test_sessiz_korpus(self):
+        asil = dil.satirlar
+        def bozuk(yol):
+            satirlar = asil(yol)
+            for s in satirlar:
+                if s[:2] == ["ihlal", "D ref"]:
+                    s[2] = "ACIK"
+                if s[0] == "10/p40_bel_lineer_neg.kem":
+                    s[1:3] = ["acik", "ret " + s[2]]
+            return satirlar
+        with patch.object(dil, "satirlar", bozuk):
+            veri = dil.kaynak()
+        for ad, ornek in (("DRF", "D ref"), ("lineer", "10/p40_bel_lineer_neg.kem")):
+            self.assertIn(ornek, veri["baglar"][ad]["acik"])
+            self.assertIn(ornek, dil.birlesik("H3.3", veri, {}))
+        with self.assertRaises(ValueError):
+            dil.aciklar(["# LOOP"])
 
     def test_g_durumu(self):
         s = ["- [ ] G1 (SESSİZ YANLIŞ)", "- [ ] G2 (YANLIŞ RET)",
