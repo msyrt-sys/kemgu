@@ -623,6 +623,9 @@ test/cg_korpus/cg_dongu_alan_metin.kem	36fc0efbd50bebfc99a6d2bcb5a27da0ba93d5392
 test/cg_korpus/cg_dongu_alan_metin.kem	=	bölge	-	-	-	{"dizi":"CGG","ortam":""}
 test/cg_korpus/cg_dongu_alan_metin.kem	=	yapı	-	-	-	{"imza":["main:i32","sec:{i8,%D}","sizli:i32"],"volatile":0}
 test/cg_korpus/cg_dongu_alan_metin.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_dongu_baslik.kem	c0dc51de5f3357a4843ced195cf1f57261c7c905180f5b5aaaa294f2a24339d9	bölge	-	-	-	{"dizi":"GGYY","ortam":""}
+test/cg_korpus/cg_dongu_baslik.kem	=	yapı	-	-	-	{"imza":["\"büyük\":i1","\"seç\":i32","\"sırala\":i32","alan_topla:i64","ara:i32","ekle:i32","main:i32","mutlak:i32","toplam64:i64","uzak:i32"],"volatile":0}
+test/cg_korpus/cg_dongu_baslik.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_dongu_kacis.kem	4b3071cb4887e675cf62665d71eedf345d55d196e1f9dd61908a52e712c24702	bölge	-	-	-	{"dizi":"CYYGGGGYGGGGGGGG","ortam":""}
 test/cg_korpus/cg_dongu_kacis.kem	=	yapı	-	-	-	{"imza":["bul:ptr","ic_ice:i32","it:i32","main:i32","sakla:i32","say:i32","tampon:i32","yaz_r:i32","yeni:ptr"],"volatile":1}
 test/cg_korpus/cg_dongu_kacis.kem	=	çalışma	42	8cbe9af7cd6e537ddf250bb2454415ec71437f937c11f0cf5fd7035833adbb65	["49","g7","g0"]	-
@@ -971,6 +974,9 @@ test/cg_korpus/cg_kanal_temel.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_kanal_yon.kem	1236d36939291aab913411980af33c9680adc78c51e2181bf45e3dba596b2be1	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_kanal_yon.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
 test/cg_korpus/cg_kanal_yon.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_kapanis201_dongu.kem	7aaac3421670e58cb61ec8103d91dd21253dbfb46e288d124187f672da76f477	bölge	-	-	-	{"dizi":"G","ortam":""}
+test/cg_korpus/cg_kapanis201_dongu.kem	=	yapı	-	-	-	{"imza":["katla201:i32","lambda_0:i32","main:i32"],"volatile":0}
+test/cg_korpus/cg_kapanis201_dongu.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_kapanis_alani_adas.kem	6ce282d94ed5da94422ae51165392bf2edbb12c33784e431956abd6ecc4cc3a8	bölge	-	-	-	{"dizi":"CCC","ortam":""}
 test/cg_korpus/cg_kapanis_alani_adas.kem	=	yapı	-	-	-	{"imza":["\"kimlik$G<işlev<Dizi<tam16>>>\":%G$ptrptr","Z.k:i32","Z.m:ptr","Z.r:i8","Z.s:i8","lambda_0:ptr","lambda_1:i8","lambda_2:ptr","lambda_3:ptr","main:i32"],"volatile":0}
 test/cg_korpus/cg_kapanis_alani_adas.kem	=	çalışma	42	boş	[]	-
@@ -1634,6 +1640,9 @@ test/cg_korpus/cg_varsayilan_modul.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_varyant_tipsiz.kem	1e2602cdcb708475a1baa8659a882f9c1527700c6d2589821c65b183cfed7f05	bölge	-	-	-	{"dizi":"G","ortam":""}
 test/cg_korpus/cg_varyant_tipsiz.kem	=	yapı	-	-	-	{"imza":["E1.olc:i64","E2.olc:i64","E3$m.olc:i64","main:i32","olcum$E1:i64","olcum$E2:i64","olcum$E3$m:i64"],"volatile":0}
 test/cg_korpus/cg_varyant_tipsiz.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_vek194_temel.kem	bc0abf35885ba5e3f7aee3fc2d28022a417c96e55ba3fda0fa49431782feb189	bölge	-	-	-	{"dizi":"","ortam":""}
+test/cg_korpus/cg_vek194_temel.kem	=	yapı	-	-	-	{"imza":["alt194:<8xi8>","bir194:<16xi8>","bit194:i32","dar194:<4xi8>","esit194:i64","genis194:<4xi64>","hepsi194:i1","herhangi194:i1","kesir194:<4xi32>","main:i32","maske194:i64","tablo194:<16xi8>","ters194:<16xi8>","ust194:<8xi8>"],"volatile":0}
+test/cg_korpus/cg_vek194_temel.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_vektor_alanli_literal.kem	c466fe2c91479883a3d77c0a872117c873c2cf2afc27488589622849bf51ae02	bölge	-	-	-	{"dizi":"GGGGG","ortam":""}
 test/cg_korpus/cg_vektor_alanli_literal.kem	=	yapı	-	-	-	{"imza":["al$i64:i64","ala$i64:i64","kur$i64:%K$i64","main:i32"],"volatile":0}
 test/cg_korpus/cg_vektor_alanli_literal.kem	=	çalışma	42	boş	[]	-
