@@ -38,3 +38,18 @@ HIZOS186 ve ARM işlev denetimleri geçti. Dört süreçte 1,22 hızlanma,
 CPU=1,00 altında OLCULEMEDI. Üretilen yüzey haritası yeni kapı nedeniyle
 bayat olduğundan seçim burada durdu. Tablo yenilemesi son ayrı commit'e
 bırakıldı.
+
+22.10–22.13. Oluştur/sil için değişmeyen FSInfo yazımları ayrıldı.
+Yeniden derlenen ARM kaynağı 15 çift ölçülen geçici kaynakla bire bir
+aynı. hiz174 ve hizos186 geçti. Taban beş ölçüde, yalnız bu son düzeltme
+geri alınınca 56 yazma ve 32 flush ile kırmızı. 488 baytlık karşılaştırma
+bozması konaktan iki ayrı yolla sayılan boş kümelerde 1 farkla yakalandı.
+Dört bozma da geçici kopyadaydı, nesneleri kaldırıldı. Derleyici kusuru
+gözlenmedi.
+
+## 4. Kalan fark ve kapanış
+
+15 çift KVM ve konak Linux medyanları, sayaçlar, sınırlar ve ayırıcı
+gerektiren tasarımlar docs/drivers/codex186_bulgular.md içinde.
+Kök ve belgeler altında elle yazılmış yeni metin yok. Bu nedenle belge
+envanterinde yalnız başlık var. Görevde ayrıca bir ek havuz listelenmiyor.
