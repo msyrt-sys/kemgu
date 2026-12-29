@@ -7274,7 +7274,7 @@
 - [ ] G422 [S] (GEÇERSİZ IR, eski, gürültülü): alanı belirsiz generic yapı literalinde üretici öteki terimleri de düşürüyor: `p1(Cift { a: 1, b: hiç }, os)` denetimden geçer, clang reddeder. `b: []` bu yüzden bilerek T014 (`arg_beklenen_tam`).
 - [ ] G423 [S] (YANLIŞ RET, eski): bağlamsız `[tamam(1), hata("e"), hata("f")]`, `[[], [1], [2]]` T014; sonraki öğeler tipi tamamlıyor ama T014 ilk öğeye bakıyor.
 - [ ] G424 [S] (YANLIŞ RET, eski): `uretken --karma --tohum 720042`, `720158`, `721276` geçerli programda G006 (`dizi_ekle(kendin.tu, tk1::goz(kendin.tu, 1, d))`; kapanış alan yöntem çağrısı).
-- [ ] G425 [S] (HIZ; KIRMIZI KAPI, paket 115 tabanında da var): `calistir_kucuk142` `ca 128`de düşüyor: `tam_dogal_ic` 66674, sınır 64000; 32/64/128'de 8336/22709/66674, doğrusaldan hızlı.
+- [x] (✓ D-1391 sonrası `1b2c3930`, `7c4f7dd7`; sınırlar yeniden ölçüldü) G425 [S] (HIZ; KIRMIZI KAPI, paket 115 tabanında da var): `calistir_kucuk142` `ca 128`de düşüyor: `tam_dogal_ic` 66674, sınır 64000; 32/64/128'de 8336/22709/66674, doğrusaldan hızlı.
   Taban `4bd49838` aynı sayıları verir. Kapı orada durduğu için `krg` ölçülmüyor; o da tabanda sınır dışı (128'de 18152, sınır 5760; düğüm başına 45, sınır 30). D-1394…D-1398 `krg`yi 20533 ve 50 yaptı
   (doğrusal, +%13). `generic` de tabanda ölçülemiyor: `say.c`nin sayacı 8192 düğümle sınırlı, taşınca `abort`. Sınırlar değiştirilmedi.
 - 2026-12-29 D-1379 (ARM64 klavye, eski; 114'te de var): giriş aygıtı ilk tuş isteğinde kuruluyordu, aygıt DRIVER_OK görmeden gelen tuşu atar. Program açılır
@@ -7295,3 +7295,5 @@
 - 2026-12-29 D-1409 (geçersiz IR, eski): kesirli literal deseni sınanan tipe sığmalı (T043). D-1410: `eşleş tamam(42)`de tipi belirsiz öteki yük kullanılıyorsa T014; kullanılmıyorsa eskisi gibi geçerli. G81 kapandı. D-1411 (YANLIŞ RET): `boş` kolu `boş` tipini kapsar. `tc218_09/10`.
 - [ ] G426 [S] (YANLIŞ RET, eski): `y: &yetki<Bellek>` parametresinde `eşleş y { _ => { .. } }` CP005 ve CP006 alıyor; ödünç değer `_` ile atılmış sayılıyor (`g22/p31`). `t: &tekkez<tam32>` için `x =>` kolu L001 alıyor (`p32`), ama `bak(&t)` zaten L004.
 - [ ] G427 [S] (tanı kalitesi, eski): bağlamsız `eşleş C::B { .. }` (generic çeşit) T014 yerine desende T001 veriyor (`g22/p23`); ifade konumundaki `eşleş` P046 yerine P010 (`p27`).
+- 2026-12-29 Geniş sürücü takımı: `calistir_x86_sabotaj100` ve `calistir_sabotaj107`nin bozma kalıpları dalga 139'un menü ve terminal çizimine göre yenilendi;
+  takım G6'da 6 dakikada koştu, başka kırmızı yok.
