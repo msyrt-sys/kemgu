@@ -182,8 +182,8 @@ ayrı iki süreç aynı ileti ve SIGABRT ile durdu. Bellek tükenmesi ve
 2 GiB üstü sözleşme dışı metinler üretilmedi.
 
 `make -j2 -f Makefile -f tests/drivers/Makefile.drivers calistir_lig198`
-19 saniyede geçti. Kapı 4096 eşlik turu, 29 dinamik LLVM komut tavanı,
-11 ayrı derlenebilir bozma ve tablonun kaynakla bire bir hesabını
+22 saniyede geçti. Kapı 4096 eşlik turu, 29 dinamik LLVM komut tavanı,
+19 ayrı derlenebilir bozma ve tablonun kaynakla bire bir hesabını
 denetler. Bozmada yalnız beklenen işte çıktı farkı kabul edilir.
 Duvar saati eşik değildir.
 
