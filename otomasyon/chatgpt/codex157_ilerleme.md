@@ -10,3 +10,4 @@ Seçici tam takıma düşerse yalnız izinli kapılar çalıştırılır.
 5. 07.54 — 21 GOP adımı masa120.karar ile denetleniyor. 5 dk prova ve yapay 480 dk seri dizisi dahil altı test geçti. Eğilim kuralı kaldırılınca her turda bir sayfa kaybı testi kırmızı. Seçili rc 2, aynı tablo.
 6. 07.55 — Günlükten özet ve altı sütunlu öneri bayt eşitliği doğrulandı. Yedi test geçti. Sabotaj kopyasına önce başlık dosyası taşınmamıştı, düzeltilince prova korumasını kaldırma 5 != 1 ile kırmızı. Seçili rc 2, aynı tablo.
 7. 07.56 — İlk iki OVMF provası sıralı, USB 19/0, ikinci makinede NVMe 5/0 okuma/yazma. İmaj karmaları değişmedi. İki TCP yankısı doğru. M120 süreleri 306918 ve 314491 ms. 12 test geçti, kopan bağlantıyı başarılı sayma kırmızı. Seçili rc 2, aynı tablo.
+8. 07.57 — Sürücü alt yapımı ile calistir_g6_157 12/12 (0,850 sn). Kayıt 964 kapı, kapsam 631/631. Uzun hedef yalnız dayanıklılık sınıfında. Seçili rc 2, aynı tablo.

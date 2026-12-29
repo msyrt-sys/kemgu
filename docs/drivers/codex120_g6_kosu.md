@@ -1,10 +1,26 @@
-# G6 masaüstü kabul koşusu
+# G6 tek açılış kabulü
 
-Bu tarif imajı yerel olarak hazırlar ve ham seri kaydı değerlendirir. Fiziksel başlatma ve gözlem Claude'a aittir. Kabul imajını ürün olarak dağıtma.
+Temiz ağaçta, yetkili sunucunun IPv4 adresiyle yalnız yerel imaj üret.
 
-1. Depo kökünde `D120_SUNUCU` değişkenine yetkili PXE sunucusunun IPv4 adresini ver. `make -j2 masa_imaj120 D120_SUNUCU="$D120_SUNUCU" D120_IMAJ=build/g6-kisa` çalıştır. Komut yalnız yeni bir dizine yazar. Sekiz saatlik koşu için farklı dizin ve `D120_DAKIKA=480` kullan. On dakikalık prova değeri `10`.
-2. Oluşan `KEMGU.EFI`, `KEMGU.KGU` ve `KEMGU.RD` aynı yayının parçalarıdır. EFI'nin güvendiği tek kullanımlık deneme anahtarı her derlemede değişir. Üçünü birlikte kullan. İç disk veya USB'ye kurulum gerekmez. Mevcut yetkili açılış düzeninde IPv4 PXE ile yalnız bu yayını başlat.
-3. Açılıştan önce 115200 8N1 ham seri kaydı başlat. Tek açılışı `gunluk.txt` içine al. Oturum sırasında klavye veya fare kullanma. Fiziksel ekranda masaüstünü, açılıp kapanan pencereleri ve son terminali ayrıca gözle. Kısa koşu için açılış dahil dört dakika ayır. Uzun koşuda son tam turu bekle.
-4. `M120 … SON` satırının tamamını aldıktan sonra depo kökünde `tools/kosucu/masa120.py gunluk.txt` çalıştır. Uzun kayıtta `--dakika 480` ekle. Çıkış 0 eşleşme, 1 sağlam iletide yanlış içerik, 2 ölçülemeyen kayıt anlamına gelir. Eksik kaydı yeniden al.
+```sh
+surum=$(git rev-parse HEAD)
+make -j2 -f Makefile -f tests/drivers/mk/157-g6.mk g6_imaj157 \
+  D157_IMAJ=build/g6-kisa D157_SUNUCU="$sunucu" D157_DAKIKA=5
+```
 
-`KEMGU EFI AG IMZA OK`, `RAMDISK kok /ev salt okunur` ve `KABUK_HAZIR` açılış izleridir. `MASAUSTU HAZIR GxY` ürün bildirimidir. Ardından her kabul satırında `M120 sıra ad veri sağlama` gelir. Kısa koşudaki sekiz `gop…` satırı dolgulu RGB/BGR bellek deneyidir. `ilk` ile `don` arasındaki 21 SHA-256 değeri gerçek GOP'tan okunur. `TUR` ve `SON` alanları sırasıyla geçen ms, iç disk yazma çağrısı, USB yazma çağrısı, canlı heap baytı ve boş sayfadır. İki yazma sayacı da sıfır kalmalıdır. Donanımda QMP yoktur. Kayıt fiziksel tuşları veya panelin ışık verdiğini kanıtlamaz.
+Yeni dizindeki EFI, KGU ve RD birlikte kullanılır. Bu deneme imajı yazmayı engeller.
+Claude fiziksel başlatmadan önce 115200 8N1 kaydını başlatır. Son sayaç gelene
+kadar fiziksel giriş yapma. Açık konukta aşağıdaki komutu çalıştır.
+
+```sh
+python3 tools/g6/tek_kosu.py --seri gunluk.txt --beklenen "$surum" \
+  --adres "$konuk" --fiziksel --insan 60 --dakika 5
+```
+
+Canlı kayıt için dosya yerine `unix:/yol/seri.sock` kullan. Sekiz saat için iki
+komutta da 480 ver. Aynı açılışı sürdürmek için `--surdur` ekle. Yeni oturum
+öncesi önceki dizini arşivle. `build/g6_kosu/$surum/` içinde özet ve öneri
+oluşur. `--yeniden "build/g6_kosu/$surum/ham.jsonl"` tek başına çevrimdışı çalışır.
+
+Çıkış kodları 0 tam, 1 başarısız, 2 eksik, 3 kesinti anlamına gelir.
+[Ölçütler ve sınırlar](codex157_olcut.md) fiziksel gözlemleri açıklar.
