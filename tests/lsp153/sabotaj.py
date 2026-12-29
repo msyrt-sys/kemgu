@@ -29,6 +29,7 @@ def ana():
         yol.parent.mkdir(parents=True)
         test.parent.mkdir(parents=True)
         shutil.copyfile("tests/lsp153/istemci.test.js", test)
+        shutil.copyfile("tests/lsp153/duzenleyici.js", test.with_name("duzenleyici.js"))
         kod = Path("editor/vscode-kemgu/istemci.js").read_text(encoding="utf-8")
         for ad, eski, yeni, desen in BOZ:
             if kod.count(eski) != 1:

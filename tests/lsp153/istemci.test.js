@@ -4,64 +4,17 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {spawn} = require('node:child_process');
 const {EventEmitter, once} = require('node:events');
-const {pathToFileURL, fileURLToPath} = require('node:url');
-const path = require('node:path');
+const duzenleyici = require('./duzenleyici');
+const {belge, kaynak, yol} = duzenleyici;
 const {etkinlestir, okuyucu} = require('../../editor/vscode-kemgu/istemci');
 
-const yol = path.resolve('build/kemgu');
 const olay = () => new Promise(coz => setImmediate(coz));
 const konum = character => ({line: 0, character});
 const aralik = (a, b) => ({start: konum(a), end: konum(b)});
-const uri = s => ({scheme: 'file', toString: () => s, fsPath: fileURLToPath(s)});
-const kaynak = 'sabit S: metin = "😀"; işlev main() -> tam32 { ver şey; }';
-
-function belge(ad = 'örnek boş.kem') {
-    return {uri: uri(pathToFileURL(path.resolve('build', ad)).href), languageId: 'kemgu',
-        version: 1, metin: kaynak, getText() { return this.metin; }};
-}
-
-// Yalnız uzantının kullandığı düzenleyici yüzeyi. Tanı gelişini olayla bekle.
-function ortam(d, program = yol) {
-    const olaylar = new EventEmitter();
-    const hata = [], isler = [], tarihce = [], komut = {};
-    const kayit = () => ({dispose() {}});
-    const bagla = ad => f => { olaylar.on(ad, f); return kayit(); };
-    const alan = {
-        isTrusted: true, getConfiguration: () => ({get: () => program}), textDocuments: [d],
-        onDidOpenTextDocument: bagla('ac'), onDidCloseTextDocument: bagla('kapat'),
-        onDidChangeTextDocument: bagla('degis'), onDidSaveTextDocument: bagla('kaydet')
-    };
-    const v = {
-        workspace: alan, Uri: {parse: uri},
-        window: {activeTextEditor: {document: d}, showErrorMessage: s => {
-            hata.push(s);
-            olaylar.emit('hata', s);
-        }},
-        Range: class { constructor(l, a, m, b) {
-            this.start = {line: l, character: a}; this.end = {line: m, character: b};
-        }},
-        Diagnostic: class { constructor(range, message, severity) { Object.assign(this, {range, message, severity}); }},
-        Location: class { constructor(uri, range) { Object.assign(this, {uri, range}); }},
-        WorkspaceEdit: class {
-            edits = [];
-            replace(uri, range, text) { this.edits.push({uri, range, text}); }
-        },
-        languages: {
-            createDiagnosticCollection: () => ({
-                ...kayit(), delete(u) { tarihce.push(['sil', u]); }, clear() { tarihce.push(['temizle']); },
-                set(u, liste) { tarihce.push(['tani', liste]); olaylar.emit('tani', liste); }
-            }),
-            registerDefinitionProvider(_, f) { v.tanim = f; return kayit(); },
-            registerRenameProvider(_, f) { v.ad = f; return kayit(); }
-        },
-        commands: {registerCommand(ad, f) { komut[ad] = f; return kayit(); }},
-        TaskScope: {Workspace: 2},
-        ProcessExecution: class { constructor(yol, args) { Object.assign(this, {yol, args}); }},
-        Task: class { constructor(t, kapsam, ad, kaynak, is) { this.is = is; }},
-        tasks: {executeTask(t) { isler.push(t.is); }}
-    };
-    return {v, alan, hata, isler, komut, tarihce, olaylar,
-        basla: calistir => etkinlestir(v, {subscriptions: []}, calistir)};
+function ortam(d, program) {
+    const o = duzenleyici.ortam(d, program);
+    o.basla = calistir => etkinlestir(o.v, {subscriptions: []}, calistir);
+    return o;
 }
 
 function paket(m) {
@@ -210,7 +163,7 @@ test('asılı shutdown ve exit bekleyişi sınırlı', {timeout: 4000}, async ()
 });
 
 test('güven, bulunmayan derleyici ve tek satır hata', {timeout: 4000}, async () => {
-    const o = ortam(belge(), path.resolve('build/olmayan153/kemgu'));
+    const o = ortam(belge(), yol + '-olmayan153');
     o.alan.isTrusted = false;
     assert.equal(o.basla(() => assert.fail('izinsiz süreç')), undefined);
     o.alan.isTrusted = true;

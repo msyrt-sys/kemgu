@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -47,7 +48,17 @@ class Paket(unittest.TestCase):
             (kok / "editor/kemgu.vsix").write_bytes(vsix())
             ilk = re.search(rb"^```kemgu\n(.*?)^```$", (KOK / "README.md").read_bytes(), re.M | re.S)
             (ev / "ilk.kem").write_bytes(ilk[1])
-            dene(kok / "kemgu", ev, dict(os.environ, HOME=td, TMPDIR=td))
+            ortam = dict(os.environ, HOME=td, TMPDIR=td)
+            dene(kok / "kemgu", ev, ortam)
+            if shutil.which("node"):
+                # VS Code'un sağladığı modülü yalnız bu geçici uzantı içinde taklit et.
+                with ZipFile(kok / "editor/kemgu.vsix") as z:
+                    z.extractall(ev)
+                arayuz = ev / "extension/node_modules/vscode"
+                arayuz.mkdir(parents=True)
+                (arayuz / "index.js").write_bytes(b"module.exports = {};")
+                subprocess.run(["node", "--test", Path(__file__).resolve().with_name("kurulu.js")],
+                               cwd=ev, env=ortam, check=True, timeout=25)
 
 
 if __name__ == "__main__":
