@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess as sp
 import tempfile
 
-from ortak import KOK, bagla, derle, kaynak, oku, paralel, sinirla
+from ortak import AYIKLA, KOK, bagla, derle, kaynak, oku, paralel, sinirla
 
 ESKI = "(((h >> 7) & 33554431) % (boy / 16)) * 16"
 
@@ -21,7 +21,7 @@ def kur(d):
 
 
 def kos(d, ad, s):
-    exe = bagla(derle(d, ad, s))
+    exe = bagla(derle(d, ad, s), *AYIKLA)
     return list(map(int, sp.check_output([exe], timeout=10).split()))
 
 

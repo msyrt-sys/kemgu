@@ -74,10 +74,10 @@ static const char *sinif(KdlBolge *b, const char *p, const char *desen) {
 
 static void dizi(KdlBolge *b, int kem, int suz, int m, int denetle) {
     Dizi *c=NULL;
-    size_t l=0;
+    int l=0;
     if (!kem) {
         c=kdl_dizi_olustur(b,4);
-        l=suz ? D : strlen(s);
+        l=suz ? D : (int)strlen(s);
         kdl_dizi_kapasite_ayarla(b,c,l);
     }
     int32_t *v;

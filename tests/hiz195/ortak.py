@@ -6,6 +6,7 @@ import subprocess as sp
 KOK = Path(__file__).resolve().parent
 TABAN = "4f71b93e6213c630a26435891c30c462ed8d587e"
 MODUL = ["json.kem", "metin.kem", "regex.kem", "paralel.kem.in"]
+AYIKLA = ("-ffunction-sections", "-fdata-sections", "-Wl,--gc-sections")
 
 
 def sinirla():

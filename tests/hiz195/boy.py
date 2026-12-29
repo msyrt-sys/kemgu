@@ -4,7 +4,7 @@ import shutil
 import subprocess as sp
 import tempfile
 
-from ortak import bagla, derle, oku, sinirla
+from ortak import AYIKLA, bagla, derle, oku, sinirla
 from secmeli import kur
 
 
@@ -20,16 +20,15 @@ def dene(d):
     kur(d)
     main = "işlev main() -> tam32 { ver 0; }\n"
     bos = derle(d, "boy_bos", main)
-    ayikla = ("-ffunction-sections", "-fdata-sections", "-Wl,--gc-sections")
     taban = boy(bos)
-    kucuk = boy(bos, *ayikla)
+    kucuk = boy(bos, *AYIKLA)
     for ad in ("json", "metin", "regex", "dizi", "gruplu", "paralel"):
         yol = ad if ad in ("gruplu", "paralel") else "stdlib::" + ad
         ll = derle(d, "boy_" + ad, f"kullan {yol}::*;\n" + main)
         if "@" + yol.replace("::", ".") + "." not in oku(ll):
             raise ValueError(ad + " IR içinde yok")
         fark = boy(ll) - taban
-        gc = boy(ll, *ayikla) - kucuk
+        gc = boy(ll, *AYIKLA) - kucuk
         print(ad, "yalnız ithalat (bayt), düz", fark, "ayıklanan", gc, flush=True)
         # C195-001. Kurulu kitaplıktaki tüm modüller düz bağlamada da
         # sınırı geçmeli. Görevli şablon yalnız ayıklamayla kullanılabilir.
