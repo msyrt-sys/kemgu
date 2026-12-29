@@ -1,0 +1,28 @@
+"""Kök tarifleri ile sürücü alt yapımını ayrı ayrı oku."""
+from functools import lru_cache
+from pathlib import Path
+import re
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"kapi"))
+from kayit_denetimi import KOK, SURUCU_MK, takimlar
+from make_tarifleri import tarifleri_ayir, veritabani_oku
+
+
+@lru_cache(None)
+def veriler():
+    veri = veritabani_oku(KOK, "Makefile")
+    ana = tarifleri_ayir(veri)
+    alt = tarifleri_ayir(veritabani_oku(KOK, "Makefile", SURUCU_MK))
+    gruplar = dict(re.findall(r"^D84_(TEMEL|MASA|UYGULAMA|BIRIM) := (.*)$", veri, re.M))
+    if len(gruplar) != 4:
+        raise ValueError("D84 grupları eksik")
+    genis = {ad: grup for grup, satir in gruplar.items() for ad in satir.split()}
+    genis.update({ad: "EK" for ad in ana["test_surucu_genis"].onkosullar if ad != "build"})
+    tum, buyuk, uzun = takimlar(ana, alt).values()
+    return genis, (tum, buyuk | set(genis), uzun)
+
+
+def takim(kapi):
+    _, kumeler = veriler()
+    return "+".join(ad for ad, k in zip(("tam", "geniş", "dayanıklılık"), kumeler) if kapi in k) or "dışarıda"
