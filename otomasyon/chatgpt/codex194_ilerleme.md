@@ -36,3 +36,11 @@ ARM64 / x86_64 komut sayıları genişletmede 2 / 7, tabloda 1 / 2,
 karşılaştırma ve maskede 8 / 2. Hazır mantıksal vektörün paketlenmesi
 14 / 10 komut. İki hedefte de tablo gövdesine geri dal ve ayrıca
 üç gereksiz komut eklendi. Dört bozmayı da beklenen neden yakaladı.
+
+## 4. Tanılar ve gölgeleme
+
+23.48. 42 olumlu/bozuk çift iki kipte geçti. Her ret için kaynakta
+tek yer değişti. Çıkış 1, tek beklenen tanı ve boş IR birlikte denetlendi.
+Aralık, sabitlik, boy, tür, gizlilik, skaler E004 ve yanlış arite kapsandı.
+Yedi işlev ve yedi yerel kapanışın iki çalıştırmasında da sonuç 42.
+Kısa kapı 191'in matrisini önkoşul olarak bir kez çalıştırıyor.
