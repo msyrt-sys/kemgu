@@ -1,0 +1,31 @@
+// [D-1614] Annotasyonsuz `seçimlik<Dizi<vektör>>` döngüde yaşar; tahliye onu düz dizi sanıp taşımıyordu (beklenen 42, eskiden çöküyordu).
+işlev uret_vek(x: tam32) -> seçimlik<Dizi<vektör<tam32, 4>>> {
+    değişken v: vektör<tam32, 4> = vektor_doldur(x);
+    ver değer([v, v, v, v]);
+}
+
+işlev main() -> tam32 {
+    değişken opt = uret_vek(10);
+    değişken i: tam64 = 0;
+    iken doğru {
+        eğer i == 6000 {
+            eşleş opt {
+                değer(d) => {
+                    eğer dizi_boyut(d) != 4 { ver 3; }
+                    değişken v0: vektör<tam32, 4> = dizi_al(d, 0);
+                    değişken v3: vektör<tam32, 4> = dizi_al(d, 3);
+                    eğer (vektor_eleman(v0, 0) != 42) veya (vektor_eleman(v3, 3) != 42) { ver 3; }
+                    ver 42;
+                }
+                hiç => { ver 3; }
+            }
+        }
+        değişken cop: metin = metin_birlestir("EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE_", tam_metin(i));
+        değişken cz: Dizi<vektör<tam32, 4>> = [vektor_doldur(99), vektor_doldur(99), vektor_doldur(99), vektor_doldur(99)];
+        eğer i == 2500 {
+            opt = uret_vek(42);
+        }
+        i = i + 1 + (metin_uzunluk(cop) olarak tam64) - (metin_uzunluk(cop) olarak tam64) + (dizi_boyut(cz) olarak tam64) - 4;
+    }
+    ver 3;
+}

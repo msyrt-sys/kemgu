@@ -1502,6 +1502,12 @@ test/cg_korpus/cg_sonuc_mantiksal_yuva.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_tahliye_cikarimli_ad.kem	c50435f5b0623b25336f157b3ae6c21740e3ef4ac4004aa886883f85285c2d00	bölge	-	-	-	{"dizi":"GG","ortam":""}
 test/cg_korpus/cg_tahliye_cikarimli_ad.kem	=	yapı	-	-	-	{"imza":["bul:{i8,ptr}","main:i32"],"volatile":0}
 test/cg_korpus/cg_tahliye_cikarimli_ad.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_tahliye_vektor_secimlik.kem	c341e3aaa247075f1578fb392664dc32d9a04b5f5be52dc5e3c71553435b108b	bölge	-	-	-	{"dizi":"CG","ortam":""}
+test/cg_korpus/cg_tahliye_vektor_secimlik.kem	=	yapı	-	-	-	{"imza":["main:i32","uret_vek:{i8,ptr}"],"volatile":0}
+test/cg_korpus/cg_tahliye_vektor_secimlik.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_tahliye_vektor_secimlik2.kem	afe48b500733248e5d249707a5944fcead4337498fcbc5253a7b8b36b866647d	bölge	-	-	-	{"dizi":"GGG","ortam":""}
+test/cg_korpus/cg_tahliye_vektor_secimlik2.kem	=	yapı	-	-	-	{"imza":["main:i32","v64:<2xi64>"],"volatile":0}
+test/cg_korpus/cg_tahliye_vektor_secimlik2.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_tam_metin.kem	1dd7f620edf574874e1d6b28f88daeec4f7c2d09b0ba134f6ac925faac511508	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_tam_metin.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
 test/cg_korpus/cg_tam_metin.kem	=	çalışma	42	boş	[]	-
