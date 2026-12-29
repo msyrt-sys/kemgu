@@ -70,7 +70,7 @@ class Denetim(unittest.TestCase):
         self.assertIn("sabotaj107.py", hata)
 
     def test_bozuk_satir_da_tekil(self):
-        self.yol.write_text("doğru\\nyanlış\\n", encoding="utf-8", newline="")
+        self.yol.write_text("doğru\nyanlış\n", encoding="utf-8", newline="")
         p = replace(self.p, dosya="tests/drivers/dalga25_sabotaj.py")
         hata, = denetle([p])
         self.assertIn("bozuk satır tekil değil", hata)
