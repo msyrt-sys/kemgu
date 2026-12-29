@@ -14,7 +14,7 @@ from oturum import dogrula, konum, oku, paket  # noqa: E402
 KAYNAK = "genel işlev al() -> tam32 { ver 42; }\nişlev main() -> tam32 { ver al(); }"
 SORGU = ("hover", "definition", "references", "rename", "completion",
          "semanticTokens/full", "documentSymbol", "workspace/symbol")
-YONTEM = ("didOpen", "didChange", "didSave", "didClose", "ac-kapat", *SORGU)
+YONTEM = ("didOpen", "didChange", "didSave", "didClose", "bos-kapat", "ac-kapat", *SORGU)
 YAYIN = "textDocument/publishDiagnostics"
 
 
@@ -40,6 +40,8 @@ def ileti(ad, uri, metin):
     belge = dict(uri=uri)
     if ad == "didOpen":
         return ac(uri, metin)
+    if ad == "bos-kapat":
+        return ileti("didClose", uri, metin)
     if ad == "ac-kapat":
         return ac(uri, metin) + ileti("didClose", uri, metin)
     if ad == "workspace/symbol":
@@ -72,7 +74,16 @@ def dene(p, dizin, ad, adet, boy, tani, bagli):
     p.stdin.flush()
     dogrula(oku(p.stdout)["result"]["capabilities"]["textDocumentSync"], 2)
     p.stdin.write(paket("initialized"))
-    if ad not in ("didOpen", "didClose", "ac-kapat"):
+    isinma = 2000
+    # Yalnız kapatma maliyeti için her yuvayı önceden doldur. Belge
+    # sayısının azaldığı bu deneyde RSS, bırakılan alanla dengelenebilir.
+    if ad == "didClose":
+        for i in range(1, isinma + adet + 1):
+            u = f"untitled:belge{i:05d}"
+            p.stdin.write(ac(u, metin))
+            p.stdin.flush()
+            yayin(p.stdout, u, 0)
+    elif ad not in ("didOpen", "bos-kapat", "ac-kapat"):
         p.stdin.write(ac(uri, metin))
         p.stdin.flush()
         yayin(p.stdout, uri, tani)
@@ -86,11 +97,13 @@ def dene(p, dizin, ad, adet, boy, tani, bagli):
     isaret = paket("workspace/symbol", dict(query=""), 2)
     zaman, bellek = [], []
     aralik = adet // 100
-    isinma = 2000
     for i in range(1, isinma + adet + 1):
+        if ad == "didClose":
+            uri = f"untitled:belge{i:05d}"
+            g = ileti(ad, uri, metin)
         bas = perf_counter_ns()
         p.stdin.write(g)
-        if ad != "didClose":
+        if ad != "bos-kapat":
             p.stdin.flush()
             if ad in SORGU:
                 c = oku(p.stdout)
@@ -106,7 +119,7 @@ def dene(p, dizin, ad, adet, boy, tani, bagli):
             if i > isinma:
                 zaman.append((perf_counter_ns() - bas) / 1000)
         if i >= isinma and (i - isinma) % aralik == 0:
-            if ad == "didClose":
+            if ad == "bos-kapat":
                 p.stdin.write(isaret)
                 p.stdin.flush()
                 dogrula(oku(p.stdout), dict(jsonrpc="2.0", id=2, result=[]))
@@ -137,12 +150,12 @@ def olc(kem, ad, adet, boy=0, tani=0, bagli=0, sure=180, sayac=False):
             p.wait()
             hata.seek(0)
             iz = hata.read().decode("utf-8").splitlines()
-            if not sayac or not iz or not all(x.startswith("S168 ") for x in iz):
-                dogrula(iz, [])
             if sayac:
-                if not iz:
-                    raise ValueError("sayaç çalışmadı")
+                if not iz or not all(x.startswith("S168 ") for x in iz):
+                    raise ValueError(f"Geçersiz sayaç çıktısı: {iz[:3]}")
                 print(*iz, sep="\n")
+            else:
+                dogrula(iz, [])
     return bellek
 
 

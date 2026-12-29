@@ -15,3 +15,9 @@ ve dayanıklılık takımları ile QEMU çalıştırılmadı. Seçici `python3 t
 - [x] 3 · 15.24 · Girdiyi açma ve kapatma artık aynı turda. Tohum IR üretti.
   Sayaçlı ikili 2.000 ısınma + 100.000 değişiklikte 0,00 B/adım, ilk ve son
   RSS 5.517.312 bayt. 102.000. açılışta önceki 101.999 okuma kapalı, tek blok.
+- [x] 4 · 15.34 · Tohumdan üretim derlemesi başarılı. Kısa kapı 2,10 sn,
+  uzun kapı doğrudan 8,97 sn. Her ikisinde 101 örnek, 0,00 B/adım.
+  Eski ikili kısa kapıda 161,17 B/adım ile kırmızı. Yapay basamak denetimleri
+  4 ve 64 KiB için geçti. Önceden 22.000 belge açarak geçerli kapatmaları
+  da ayrı ölçtüm. 22.000 ve 44.000. okumalar arasında eski ikilide yuva
+  blokları 22'den 43'e çıkarken RSS eğimi tek başına bunu göstermiyor.

@@ -56,3 +56,4 @@ include tests/drivers/mk/163-matris.mk
 include tests/drivers/mk/164-yerlesim.mk
 include tests/drivers/mk/166-yol.mk
 include tests/drivers/mk/167-senaryo.mk
+include tests/drivers/mk/168-lsp.mk
