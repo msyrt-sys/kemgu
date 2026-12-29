@@ -35,3 +35,7 @@
 | Doğrudan boş belge açan yol ekle | Eksik veya ortak işlevi atlayan yol belge_bos |
 | Terminalden doğrudan çık | Onaysız kapanış veya eksik çıkış yolu |
 | Ortak kurucunun gövdesini kopyala | Eksik veya ortak işlevi atlayan yol MasaBelge { |
+
+Ek denemeler · 12.21 · Seri kabuk ve Terminal farklı girişler olduğundan seri isteği ayrı satıra çıkardım. Son envanterde 52 yol, her birinde dört dolu sütun ve kaynakta bulunan işlev adları var. `make -j1 calistir_yol166_qemu` ilk on çifti 394,402 sn içinde tek tek çalıştırdı. Her birinde `YOL166 OK`, toplam rc 0. Sonradan aynı hedefe eklenen `kisalt` çifti `python3 -B tests/qemu/yol166.py kisalt` ile ayrı koştu, rc 0, 27,276 sn. Önce korux, sonra koru yazıldı. Ctrl+S ve araç çubuğu eski son baytı bırakmadı. Toplam 11 çift, 22 ayrı konuk. Diskler yalnız build/ altında, ağ aygıtı kapalı.
+
+İlk yedi bölümün önizlemelerinde tam takım seçildi. Yeni QEMU dosyasının ek kuralı tek başına eşleşme sağlamıyordu. İlk kuralı doğrudan dosya eşlemesine dönüştürdüm. Son önizleme üretilenler öncesinde 15 kapı seçti. Kapı kayıt denetimi 976 ayrı kapı, bütçe denetimi 251 QEMU girdisi buldu.

@@ -107,6 +107,17 @@ def klavye(c, diger):
     c.vurus('esc')
 
 
+def kisalt(c, arac):
+    # Hatasız akışta da eski dosyanın sonu kalmamalı.
+    ac(c)
+    yaz(c, 'korux')
+    kaydet(c, 'son.txt')
+    c.vurus('backspace')
+    hucre(c, *g.belge(2), 'koru')
+    kaydet(c, None, arac)
+    c.vurus('esc')
+
+
 def dolu(c, arac):
     ac(c)
     yaz(c, 'koru')
@@ -338,7 +349,8 @@ if __name__ == '__main__':
         kok = Path(tmp)
         elf = kok / 'masaustu.elf'
         derle('build/codegen', a.kaynak, elf)
-        isler = {f.__name__: f for f in (sablon, kapanis, klavye, yeniden, eksik, dolu, birak, sinir, seri, kapasite)}
+        ciftler = (sablon, kapanis, klavye, yeniden, eksik, dolu, birak, sinir, seri, kapasite, kisalt)
+        isler = {f.__name__: f for f in ciftler}
         for ad in a.senaryo or isler:
             islem = isler[ad]
             konuk = elf
