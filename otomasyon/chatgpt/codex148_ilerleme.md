@@ -33,3 +33,11 @@ Anahtar da 51/51 geçti. Bit girdisi, JSON öğe sayısı, şubat yılı ve böl
 ## D · Teslim
 
 - İlk toplu komutta `test_alistirmalar` yeni dersin üç soru ve çözüm bağlantısını eksik buldu. 18’e üç soru yazdım. İlk 51 bağımsız çözüme üç yeni çözüm ekledim. `python3 -B tools/belge/ornek_denetle.py build/okur148-tam.md` 54/54 geçti. Dosya yerel derleme dizininde (SHA-256 bf37b1aadef66bba9b059e727c8139a395148610327acd235972956ec4a6950f). Anahtara eklenen üç yanıtı ayrıca çalıştırdım. Tüm çıktılar aynı.
+
+### Sonuçlar · 04.43
+
+- İlk toplu çağrıda kitap hatası yüzünden make 2 döndü. `calistir_chatgpt_kopru` aynı çağrıda sonuna kadar çalıştı. Kart ve 322 test geçti. Düzeltmeden sonra `bash otomasyon/chatgpt/dogrula.sh --kart` ile 8 + 3 örneği ve kartı tekrar denetledim.
+- `make -o selfhost/konak.kem -j2 -f Makefile -f tests/drivers/mk/145-orta.mk calistir_kitap calistir_belge_baglari calistir_orta145 calistir_kapi_kayit calistir_kapi_kapsam calistir_uretilenler lint` çıkış kodu 0. Atlama ve uyarı yok. Kitapta 13 iç test, 129 koşum, 36 beklenen ret ve 0 parça. 54 sorunun 54 çözüm bağlantısı sırayla eşleşti. 138 belge, 949 kapı, 94 gerekçeli istisna, 631/631 çağrı kalıbı. Orta program kapısı 23,478 saniye. Ek havuzun son tekrarı da 672/672.
+- Bir kez `make -j1 -o selfhost/konak.kem uretilenler_yenile` çalıştırdım. 65 dosyadan yalnız yüzey haritası ve kitap tanı dizini yenilendi. Son denetimde değişmesi gereken dosya sayısı sıfır. Bu iki dosya son ayrı commit için ayrıldı.
+- `git diff --check 68fae3fc` temiz. Dalga tabanına göre 57 yol, taşımanın iki ucunu ayrı sayınca 88. B.3 gereği mevcut örnek listesi `test/kapi_haritasi.d/145-orta.tsv` güncellendi. Kök Makefile, derleyici, kitaplıklar, diğer dalgalar ve görev dosyası değişmedi. Yerel `origin/main` ile görev tabanı arasında zaten 489 yol farklıydı. Son fark 508 yol. Ağdan güncelleme yapılmadı.
+- 04.17–04.43 (+03), yaklaşık 26 dakika. A–D ve ek havuz tamamlandı. QEMU, tam takımlar, birleştirme, rebase, push ve PR yapılmadı. Entegrasyon koşumu Claude’a ait.
