@@ -175,7 +175,7 @@ def cubuk_kare(acik, odak, saat, durum, olcum=None):
     if durum & 1:
         for x, gen, bas, son in ((509, 3, 14, 18), (513, 3, 10, 18), (517, 3, 6, 18)):
             for y in range(bas, son):
-                satir(x, y, gen, bytes.fromhex('f2b45d'))
+                satir(x, y, gen, rgb(renkler.BASARI))
     else:
         for i in range(9):
             satir(511 + i, 8 + i, 1, bytes.fromhex('ed9998'))
@@ -307,9 +307,9 @@ def pencere_kos(c, *, ag_adi=None):
     git(c, 458, 282)
     ekran(c, (a, b), 2, (458, 282), 'ikinci boyutlandırma')
     dugme(c, False)
-    git(c, 112, 109)
+    git(c, 112, 119)
     dugme(c, True)
-    ekran(c, (b, a), 1, (112, 109), 'içeriğe tıklayarak öne getirme')
+    ekran(c, (b, a), 1, (112, 119), 'içeriğe tıklayarak öne getirme')
     dugme(c, False)
     git(c, 420, 165)
     dugme(c, True)

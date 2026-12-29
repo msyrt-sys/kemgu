@@ -4,6 +4,7 @@ ON, IC, ALT = 0xe6eef5, 0x17283b, 0x223249
 ODAK, PASIF, KENAR = 0x2a6099, 0x384c65, 0x72839a
 BEYAZ, SECIM, DIZIN = 0xffffff, 0x2563eb, 0x55ffff
 ARAC, KISAYOL, IPUCU, CIZGI = 0x223042, 0xb1cce8, 0x9eb6d0, 0x829ab5
+BASARI, HATA, HATA_ON = 0x68ce96, 0x2b1a20, 0xffe4e6
 KAPAT, BOLME = 0xb91c1c, 0x101720
 # İskeletsiz çekirdek penceresinin başlığı ve eski RAMFB seçim zemini.
 PNC_ODAK, PANEL = 0x326fb2, 0x285482
