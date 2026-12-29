@@ -1,0 +1,89 @@
+kullan ornekler::orta145::ortak::*;
+
+// C145-001, C145-002 · metin veya --dosya YOL. NUL ve bozuk UTF-8 kabul edilmez.
+// Bir dizinin ilk baytı hem uzunluğu hem de ikinci baytın sınırlarını belirler.
+işlev devam_mı(b: tam32) -> mantıksal {
+    ver b >= 128 ve b <= 191;
+}
+
+genel işlev adım(s: metin, i: tam32) -> tam32 {
+    değişken b = bayt(s, i);
+    eğer b > 0 ve b < 128 {
+        ver 1;
+    }
+    eğer b < 194 veya b > 244 {
+        ver 0;
+    }
+    değişken ikinci = bayt(s, i + 1);
+    eğer devam_mı(ikinci) == yanlış {
+        ver 0;
+    }
+    eğer b <= 223 {
+        ver 2;
+    }
+    eğer devam_mı(bayt(s, i + 2)) == yanlış {
+        ver 0;
+    }
+    // Gereğinden uzun gösterimler ve UTF-16 vekil aralığı.
+    eğer b == 224 ve ikinci < 160 {
+        ver 0;
+    }
+    eğer b == 237 ve ikinci > 159 {
+        ver 0;
+    }
+    eğer b <= 239 {
+        ver 3;
+    }
+    eğer devam_mı(bayt(s, i + 3)) == yanlış {
+        ver 0;
+    }
+    eğer b == 240 ve ikinci < 144 {
+        ver 0;
+    }
+    eğer b == 244 ve ikinci > 143 {
+        ver 0;
+    }
+    ver 4;
+}
+
+genel işlev geçerli_mi(s: metin) -> mantıksal {
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        değişken k = adım(s, i);
+        eğer k == 0 {
+            ver yanlış;
+        }
+        i = i + k;
+    }
+    ver doğru;
+}
+
+genel işlev girdiyi_oku() -> sonuç<metin, metin> {
+    değişken s = "";
+    eğer arg_sayi() == 2 {
+        s = arg_al(1);
+    } değilse {
+        eğer arg_sayi() != 3 veya arg_al(1) != "--dosya" {
+            ver hata("girdi");
+        }
+        değişken yol = arg_al(2);
+        değişken n = dosya_boyut(yol);
+        eğer n < 0 {
+            ver hata("dosya");
+        }
+        eğer n > 16384 {
+            ver hata("boy");
+        }
+        s = dosya_oku(yol);
+        eğer (metin_uzunluk(s) olarak tam64) != (n olarak tam64) {
+            ver hata("dosya");
+        }
+    }
+    eğer metin_uzunluk(s) > 16384 {
+        ver hata("boy");
+    }
+    eğer geçerli_mi(s) == yanlış {
+        ver hata("UTF-8");
+    }
+    ver tamam(s);
+}

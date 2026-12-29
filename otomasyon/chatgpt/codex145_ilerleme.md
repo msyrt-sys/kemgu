@@ -1,0 +1,7 @@
+# Dalga 145 · yerel çalışma
+Başlangıç 29 Aralık 03.21 (+03), taban 6774e379. AArch64, QEMU yok.
+Kitap 06, 09, 16, 17 ve kılavuzla başladım. Kaynak aramasından önceki notlarım
+- C145-001 · 16. ders araçlara argüman veriyor. main içinden nasıl alınır?
+- C145-002 · Depo örneğinde dosyanın açma, okuma ve yazma çağrıları görünmüyor.
+- C145-003 · 09. derste metin_kes hep sıfırdan başlıyor. Son parametrenin boy mu bitiş mi olduğunu ölç.
+- [x] A · tablo · 16 vaka · çarpma → toplama, #0 9 ≠ 10, geri alındı · 19+10 tanı (C145-004–007) · 03:26:03
