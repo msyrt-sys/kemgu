@@ -23,3 +23,9 @@ Koşumlar en çok iki make işiyle, QEMU kullanmadan yapıldı.
 4. 15.36 · Sürüm notunda 56 eski/yeni çifti koduyla birer kez bulundu.
    G006'nın saklamayan alıcı örneği sınırlara eklendi. Satırların kanıt
    yorumları var. Seçim `test_tumu`.
+5. 15.38 · `make -j2 calistir_kural169` 5,84 sn. İki işçiyle 56 çift, 40 blok
+   ve 45 ek ölçüm. `calistir_dilkural129` (129 ve 134 mk parçaları) rc=0,
+   61 sn. `calistir_belge154` (154 mk parçası) bağlantılarla rc=0, 5 sn.
+   İlk kayıt, kapsam ve bütçe geçti. Üretilenler sonda yenilenmek üzere bayat.
+   Seçim artık dokuz kapı, aralarında QEMU başlatan
+   `calistir_bm_x86_belge15` olduğu için topluca çalıştırılmadı.

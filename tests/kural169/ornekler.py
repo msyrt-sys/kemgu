@@ -33,13 +33,17 @@ class Gecis:
         return kaynak.replace(self.yeni, self.eski), kaynak
 
 
-def gecisler():
+def kayitlar():
     with TABLO.open(encoding="utf-8", newline="") as f:
         kayitlar = list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
     if len({k["kayıt"] for k in kayitlar}) != 81:
         raise ValueError("Ölçüm tablosunda 81 farklı kayıt bekleniyor.")
+    return kayitlar
+
+
+def gecisler():
     sonuc = []
-    for k in kayitlar:
+    for k in kayitlar():
         if k["değişim"] == "ret":
             ders, = KITAP.glob(k["ders"] + "-*.md")
             sonuc.append(Gecis(k["kod"], Path(k["örnek"]), ders, k["eski yazım"],
