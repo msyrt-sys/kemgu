@@ -680,17 +680,20 @@ def etkiler_kos(w, nvme, sata, veri, elf, ornek):
     acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
     _, sol, ust, en, _ = gorunum139.pencere(1280, 800, 2)
     sag = sol+en
-    zemin = gorunum139.duvar_rengi(160)
+    # Üçüncü pencere de büyük. Gölgeyi başlık hizasında, örtülmeden ölç.
+    _, yeni_x, yeni_y, _, _ = gorunum139.pencere(1280, 800, 3)
+    satir = ust+16
+    zemin = gorunum139.duvar_rengi(satir)
     golge = (zemin & 0xfefefe) >> 1
     with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         konum = baslat(c)
         ayarlar_ac(c)
         uygulama_hucre(c, *gorunum139.ayar(2, 8, deger=True), 'Kapalı  F4')
-        piksel_kontrol(c, [(sag+2, 160, zemin)])
+        piksel_kontrol(c, [(sag+2, satir, zemin)])
         tus_vur(c, 'f4')
         uygulama_hucre(c, *gorunum139.ayar(2, 8, deger=True), 'Açık  F4')
-        piksel_kontrol(c, [(sag+2, 160, golge), (sag+6, 160, zemin)])
+        piksel_kontrol(c, [(sag+2, satir, golge), (sag+6, satir, zemin)])
 
         tus_vur(c, 'f1', 'alt')
         for _ in range(4):
@@ -700,13 +703,13 @@ def etkiler_kos(w, nvme, sata, veri, elf, ornek):
 
         def baslik():
             g, _, veri = screendump(q.f, yol, q.response)
-            i = (80 * g + 180) * 3
+            i = (yeni_y * g + yeni_x+8) * 3
             return veri[i:i+3]
 
         bekle('Yeni pencerenin açılış animasyonu', baslik,
               lambda s: s in (bytes.fromhex('62d3f2'), bytes.fromhex('4b8fae')), surec=p)
         bekle('Açılışın normal kenara dönmesi', baslik, lambda s: s == bytes.fromhex('72839a'), surec=p)
-        piksel_kontrol(c, [(sag+2, 160, golge)])
+        piksel_kontrol(c, [(sag+2, satir, golge)])
         ornek.write_bytes(yol.read_bytes())
         kapat(c, konum)
         c.shutdown()
@@ -716,11 +719,11 @@ def etkiler_kos(w, nvme, sata, veri, elf, ornek):
         c = acilis_konsolu(w, q, p, ser)
         konum = len(c.output())
         c.input(KOMUT)
-        piksel_kontrol(c, [(sag+2, 160, golge)])
+        piksel_kontrol(c, [(sag+2, satir, golge)])
         tikla(c, sol+8, ust+8)
-        piksel_kontrol(c, [(sag+2, 160, golge)])
+        piksel_kontrol(c, [(sag+2, satir, golge)])
         tus_vur(c, 'f4')
-        piksel_kontrol(c, [(sag+2, 160, zemin)])
+        piksel_kontrol(c, [(sag+2, satir, zemin)])
         kapat(c, konum)
         c.shutdown()
     assert ayar_dosyasi(Fat(veri.read()), 'erisim') == b'10\n'

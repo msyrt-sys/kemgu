@@ -10,3 +10,8 @@
 - 13.19 · Çift desen uyarısını giderdim. Kapı kaydı, kapsam ve bütçe geçti. Koşucu atlama özeti eski ifadeyi koruyor. Belge bağları ve Belge154 geçti. Belge envanteri yalnız depo kökü ve belgeler altındaki sayfaları sayıyor. Bu dalda bu iki alana sayfa eklenmedi. ChatGPT köprüsü 322 sınamayı geçti.
 - 13.22 · QEMU açmadan 374 Python girişini ve 228 senaryo eşlemesini denetledim. Dört bozma ayrı süreçlerde 1, 2, 1, 1 ile reddedildi. Geniş kayıt başlıktan ibaret. Uyarı görüldü, zorunlu kip 1 döndü. Seçici önizlemesi `test_tumu` verdiği için `test_secili` çalıştırılmadı.
 - 13.24 · Sanal masa, takvim, ağ durumu ve ağ ayarları geçti. ZIP yazma ikinci açılışta önceki uyarıda kalıyordu. EFI açıklaması, durum satırının bir üstünde. Kutu ve satır denetimleri düzeltildi.
+- 13.32 · Kural sabotajı 2 döndü. İlk referans tablosunda 475 farklı satır var, C167-001. 142.445 deney ve 652/672 iz ölçüldü. Her iki kaynak kayıtla da karşılaştırıldı.
+- 13.37 · F5, on örnek program, iki ses aygıtı, güç ayarı, oturum tercihi, grafik güncelleme, masaüstü sesi, pil ve ekran geçti. Çizim senaryosunda gerçek Bash seçimi ve QMP piksel eşitliği geçti. Donanım, uyku ve yeniden başlatmada tek işçiyle iki derleyiciyi sıraya aldım.
+- 13.41 · Dalga 56 ilk denemede T040 807 ve T002 817/825 tekrarlandı (3.167,81 sn). Eksik runtime modülüyle birlikte ikinci koşum başladı. Süre bütçesi aynı.
+- 13.47 · ARM konsolu ve Dalga 53 ilk açılışı KVM, Dalga 51 EFI yuva denetimleri TCG ile geçti. İki bildirim hedefi de geçti. Kapı kodları yerleşim, senaryo, sabotaj, kayıt, kapsam, bütçe, Belge154 ve köprü için 0.
+- 13.54 · QMP güç, bellek baskısı ve 100 yeniden açılış geçti. Çökme sınamasında ısınma sonrası yedi sayaç sonda da aynı.
