@@ -417,11 +417,11 @@ işlev ja_genislik(s: Dizi<tam8>, i: tam32) -> tam32 {
     ver 4;
 }
 
-// Dizgi: açılış `"` tüketilmiş DEĞİL — burada tüketilir.
 işlev ja_temiz_blok(a: &değişken JsonAyristirici) -> mantıksal {
     ver a.poz % 16 == 0 ve a.boy - a.poz >= 16 ve a.dizin[a.poz / 16] != 2;
 }
 
+// Dizgi: açılış `"` tüketilmiş DEĞİL — burada tüketilir.
 işlev ja_metin(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     a.poz = a.poz + 1;                       // açılış tırnağı
     // İlk kaçışa dek yalnız aralık taşınır. Sonuç NUL sonlandırmalı
