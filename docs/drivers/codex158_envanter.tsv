@@ -338,6 +338,10 @@ tests/kabul156/kapi.py	150	?	aday	self.assertTrue(dil.uyum(tanim.replace(\"1.0 d
 tests/kabul156/kapi.py	165	?	aday	self.assertFalse(dil.hiz(kaynak.replace(once, \"XXX\")))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kabul156/kapi.py	259	?	aday	self.assertFalse(kanit.dogrula(m, s.replace(\"SABOTAJ156 OK 12\", \"SABOTAJ156 OK 1\")))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kural/boz.py	34	tools/kural/olc.py	-	if iz - noktalar.keys():	f'iz.discard({n})\\n        {hedef}'	1	calistir_kural_sabotaj	geniş	evet	Yakalanan iz numarası korpus koşumunda belirleniyor
+tests/kural169/bozma.py	32	?	aday	ders.replace(\"| E004 |\", \"| E002 |\"), notlar, dizin)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kural169/bozma.py	34	?	aday	notlar.replace(f\"E004 `{g.eski}` → `{g.yeni}`\", \"\"), dizin)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kural169/bozma.py	39	?	aday	bozuk = g.yeni.replace(\"dtam32\", \"dtam16\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kural169/bozma.py	40	?	aday	yol.write_text(g.metinler()[1].replace(g.yeni, bozuk), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lsp153/sabotaj.py	8	editor/vscode-kemgu/istemci.js	-	character: p.character	character: p.character - 1	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	9	editor/vscode-kemgu/istemci.js	-	tanilar.set(d.uri, diagnostics.map	tanilar.set(d.uri, [].map	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	10	editor/vscode-kemgu/istemci.js	-	version != null && version !== surum	false	1	elle	dışarıda	evet	-
