@@ -14,8 +14,8 @@ from smp_kahin import sayac
 # deneydeki PID dönüşü değişmez. Kullanılmayan ilk argüman pencereyi seçer.
 def isaretle(s):
     s += '\n'+''.join(f'küresel değişken iz197_{i}: tam64=0;\n' for i in range(7))
-    s = degistir(s, 'eğer num==11 { kg_yaz64(sp,kg_oku64(r+64));',
-                 'eğer num==11 { iz197_0=kg_oku64(sp); kg_yaz64(sp,kg_oku64(r+64));')
+    s = degistir(s, 'eğer num==11 ve (kmmu_esr_oku()>>26)==21 { kg_yaz64(sp,kg_oku64(r+64));',
+                 'eğer num==11 ve (kmmu_esr_oku()>>26)==21 { iz197_0=kg_oku64(sp); kg_yaz64(sp,kg_oku64(r+64));')
     satir, = [l for l in s.splitlines() if 'değişken s: tam32=arm_seri_topla(kmmu_uart_taban(),ham!=' in l]
     s = degistir(s, satir, '    değişken ilk200: tam64=kgic_sayac();\n'+satir+'''
     güvensiz {
@@ -52,7 +52,7 @@ def olc(w):
             assert hz == 1000000000
         v, _, _ = arm_olc(d, elf, 12, imaj, gozlem=oku_pay)
         denetle(v)
-        assert pay[0] >= 128 and pay[3] >= 128 and min(pay) > 0
+        assert pay[0] == pay[1] == pay[3] == pay[4] == 0 and min(pay[2],pay[5]) > 0
         assert pay[1]+pay[2] < v['boru'] and pay[4]+pay[5] < v['cift']
         grup.append([v['boru'], *pay[:3], v['cift'], *pay[3:]])
         print(grup[-1])

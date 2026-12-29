@@ -420,12 +420,35 @@ işlev afd_boru_ac(t: tam64,p: tam64) -> tam64 {
     }
     ver -24;
 }
+// Yalnız BSP, dilimler döndükten sonra. Boru ucunda +48 bekleyen ELF yuvaları,
+// ELF başlığında +264 beklenen uçtur. Kullanıcı adresi saklanmaz. Tekrar
+// çalıştırmadan önce sinyal, uç kapanışı ve kayıt iadesi beklemeyi söker.
+çıplak işlev afd_ayril(r: tam64) {
+    değişken d: tam64=kg_oku64(r+144);
+    değişken s: tam64=kg_oku64(d+264);
+    eğer s==0 { ver; }
+    kg_yaz64(s+48,kg_oku64(s+48)&(~ael_bit(r)));
+    kg_yaz64(d+264,0);
+}
+çıplak işlev afd_uyandir(s: tam64) {
+    eğer s==0 { ver; }
+    değişken bek: tam64=kg_oku64(s+48);
+    eğer bek==0 { ver; }
+    iken bek!=0 {
+        değişken i: tam64=kg_hazir_sec(bek,0,8);
+        değişken r: tam64=kg_oku64(ael_isler+i*8);
+        değişken d: tam64=kg_oku64(r+144);
+        kg_yaz64(d+264,0);
+        bek=bek&(bek-1);
+    }
+    kg_yaz64(s+48,0);
+}
 // Boru yuvasının ilk sözcüğü çocukların başvuru sayısıdır. Üst süreç
 // kendi ucunu kapatırsa son çocuk bırakana kadar yuva yeniden verilmez.
 çıplak işlev afd_uc_kapat(s: tam64) {
     eğer kg_oku64(s)>0 { kg_yaz64(s+8,2); ver; }
     değişken es: tam64=kg_oku64(s+24);
-    eğer es!=0 { kg_yaz64(es+24,0); }
+    eğer es!=0 { kg_yaz64(es+24,0); afd_uyandir(es); }
     kap_sifir(s,AFD_YUVA);
 }
 çıplak işlev afd_uc_birak(adres: tam64) {
@@ -433,13 +456,15 @@ işlev afd_boru_ac(t: tam64,p: tam64) -> tam64 {
     eğer s==0 { ver; }
     kg_yaz64(adres,0);
     kg_yaz64(s,kg_oku64(s)-1);
+    eğer kg_oku64(s)==0 { afd_uyandir(kg_oku64(s+24)); }
     eğer kg_oku64(s+8)==2 { afd_uc_kapat(s); }
 }
 çıplak işlev afd_uclari_birak(r: tam64) {
+    afd_ayril(r);
     değişken d: tam64=kg_oku64(r+144);
     afd_uc_birak(d+216); afd_uc_birak(d+224);
 }
-işlev afd_boru_bayt(t: tam64,s: tam64,p: tam64,n: tam64,yaz: mantıksal) -> tam64 {
+çıplak işlev afd_boru_bayt(t: tam64,s: tam64,p: tam64,n: tam64,yaz: mantıksal) -> tam64 {
     eğer n<0 veya n>16384 { ver -22; }
     eğer n==0 { ver 0; }
     eğer değil afd_aralik(p,n,değil yaz) { ver -14; }
@@ -507,6 +532,7 @@ işlev afd_boru_bayt(t: tam64,s: tam64,p: tam64,n: tam64,yaz: mantıksal) -> tam
     }
     eğer yaz { kg_yaz64(r+40,veri+bos); }
     değilse { kg_yaz64(r+32,(konum+bos)%AFD_BORU_BOY); kg_yaz64(r+40,veri-bos); }
+    afd_uyandir(diger);
     ver bos;
 }
 // UDP'nin geri döngüsü dört bağımsız 1000 baytlık datagramı FD başına saklar.
@@ -525,7 +551,7 @@ işlev afd_udp_yeni(t: tam64,tur: tam64) -> tam64 {
     kg_yaz64(s+8,1); kg_yaz64(s+16,AFD_UDP);
     ver fd;
 }
-işlev afd_udp_bul(r: tam64,port: tam64) -> tam64 {
+çıplak işlev afd_udp_bul(r: tam64,port: tam64) -> tam64 {
     değişken d: tam64=kg_oku64(r+144);
     değişken n: tam64=kg_oku64(d+72);
     değişken elf: mantıksal=kg_oku64(d+120)!=0;
@@ -554,7 +580,7 @@ işlev afd_udp_bagla(r: tam64,s: tam64,port: tam64,kuyruk: tam64) -> tam64 {
     kg_yaz64(s+24,port);
     ver 0;
 }
-işlev afd_udp_gonder(r: tam64,s: tam64,p: tam64,n: tam64,uc: tam64) -> tam64 {
+çıplak işlev afd_udp_gonder(r: tam64,s: tam64,p: tam64,n: tam64,uc: tam64) -> tam64 {
     değişken port: tam64=kg_oku64(uc+8);
     eğer port<=0 veya port>65535 { ver -89; }
     eğer kg_oku64(uc)!=AFD_UDP_IP { ver -113; }
@@ -576,7 +602,7 @@ işlev afd_udp_gonder(r: tam64,s: tam64,p: tam64,n: tam64,uc: tam64) -> tam64 {
     kg_yaz64(hedef+32,dolu+1);
     ver n;
 }
-işlev afd_udp_al(s: tam64,p: tam64,n: tam64,uc: tam64) -> tam64 {
+çıplak işlev afd_udp_al(s: tam64,p: tam64,n: tam64,uc: tam64) -> tam64 {
     değişken dolu: tam64=kg_oku64(s+32);
     eğer dolu==0 { ver -11; }
     değişken ilk: tam64=kg_oku64(s+40);
@@ -589,7 +615,7 @@ işlev afd_udp_al(s: tam64,p: tam64,n: tam64,uc: tam64) -> tam64 {
     kg_yaz64(s+40,(ilk+1)%4); kg_yaz64(s+32,dolu-1);
     ver boy;
 }
-işlev afd_udp_abi(r: tam64,s: tam64,io: tam64,uc: tam64,yaz: mantıksal) -> tam64 {
+çıplak işlev afd_udp_abi(r: tam64,s: tam64,io: tam64,uc: tam64,yaz: mantıksal) -> tam64 {
     eğer s==0 veya kg_oku64(s+16)!=AFD_UDP { ver -9; }
     eğer değil afd_aralik(io,16,yanlış) veya değil afd_aralik(uc,16,değil yaz) { ver -14; }
     değişken p: tam64=kg_oku64(io);
@@ -870,11 +896,52 @@ işlev av_aktar(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: mant�
     }
 }
 
+// ELF borusu ve yerel UDP için yol çözümü, geçici bölge ve KabukDisk
+// kopyası gerekmez. FD sahipliği, ağ varlığı, kilit ve afd_aralik aynıdır.
+// -4097 iç işaretidir. Diğer FD türlerinde olağan dağıtıcı karar verir.
+sabit AFD_GENEL: tam64= -4097;
+çıplak işlev afd_ilet(r: tam64,num: tam64) -> tam64 {
+    değişken d: tam64=kg_oku64(r+144);
+    eğer kg_oku64(d+120)==0 { ver AFD_GENEL; }
+    değişken t: tam64=afd_tablo(r);
+    eğer kg_oku64(t)!=kg_oku64(r+64) { ver -9; }
+    değişken sp: tam64=kg_oku64(r);
+    değişken fd: tam64=kg_oku64(sp);
+    değişken b: tam64=kg_oku64(sp+8);
+    değişken c: tam64=kg_oku64(sp+16);
+    değişken s: tam64=afd_yuva(t,fd);
+    eğer num==80 veya num==81 {
+        eğer s==0 veya kg_oku64(s+16)!=AFD_UDP { ver AFD_GENEL; }
+        değişken disk: *KabukDisk=av_bagli_disk olarak *KabukDisk;
+        eğer dizi_boyut((*disk).elf_ag)==0 { ver -19; }
+        değişken f: tam64=kak_kesmesiz_al(d);
+        değişken sonuc: tam64=afd_udp_abi(r,s,b,c,num==80);
+        kak_kesmesiz_birak(d,f);
+        ver sonuc;
+    }
+    değişken eslemeli: mantıksal=fd==0 veya fd==1;
+    eğer eslemeli {
+        s=kg_oku64(d+216+8*fd);
+        eğer s==0 { ver AFD_GENEL; }
+        t=afd_tablo(kg_oku64(d+200));
+    } değilse eğer s==0 veya (kg_oku64(s+16)!=AFD_BORU_OKU ve kg_oku64(s+16)!=AFD_BORU_YAZ) { ver AFD_GENEL; }
+    değişken n: tam64=afd_boru_bayt(t,s,b,c,num==44);
+    eğer n== -11 ve (eslemeli veya (kg_oku64(s+24)!=0 ve kg_oku64(kg_oku64(s+24))>0)) {
+        kg_yaz64(s+48,kg_oku64(s+48)|ael_bit(r));
+        kg_yaz64(d+264,s);
+        ver AFD_BEKLIYOR;
+    }
+    ver n;
+}
 // Geçici bölge FAT planları içindir; kalıcı fd/cwd sözcükleri süreç başına ham alandadır.
 çıplak işlev afd_vekil(r: tam64) -> tam64 {
     değişken num: tam64=kg_oku64(r+72);
     eğer num==40 { ver 2; }
     eğer av_bagli_disk==0 { ver -19; }
+    eğer num==43 veya num==44 veya num==80 veya num==81 {
+        değişken n: tam64=afd_ilet(r,num);
+        eğer n!=AFD_GENEL { ver n; }
+    }
     değişken bolge: *tam8=kdl_bolge_olustur();
     eğer (bolge olarak tam64)==0 { ver -12; }
     değişken sonuc: tam64=0;
