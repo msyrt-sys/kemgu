@@ -9,7 +9,7 @@ from threading import Event
 from ag_es import ES_IP, ES_MAC, KONUK_IP, dhcp_yanit, dhcp_secenekleri
 from ag_http_ham_es import ham_depo
 from arm_ramfb_kahin import kabuk_ac
-from bekle import bekle
+from bekle import bekle, tik_bekle
 from dalga12_kahin import boot
 from dalga12_fat import Fat
 from dalga35_arm_omur_kahin import canli
@@ -202,8 +202,7 @@ def sanal(w, model, arm, adet, img=IMG):
                     # ARM kayıp aralığını 100 Hz konuk saatinde ölç.
                     def tik():
                         return sayac(q, w, sim['kem_tik'])
-                    ilk = tik()
-                    bekle('ARM hat kesintisi', tik, lambda n: n-ilk >= 35, surec=c.surec)
+                    tik_bekle(tik, 35, ad='ARM hat kesintisi', sure=15, aralik=.01, surec=c.surec)
 
                 dene(t, q, lambda cmd: c.komut(cmd, sure=60), kaynak, c, len(veri), adet, kayip_bekle)
             fat = veri_fat(w/'vm/disk.img')

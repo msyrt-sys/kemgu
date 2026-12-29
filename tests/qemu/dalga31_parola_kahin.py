@@ -2,7 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 import sys
-from bekle import bekle
+from bekle import tik_bekle
 
 from boru_kahin import BoruConsole
 from dalga12_fat import Fat
@@ -48,8 +48,8 @@ def kos(w):
         assert parola_komut(c, 'giris ada', yeni, b'HATA giris basarisiz\n') > .40
         parola_komut(c, 'giris bora', obur, b'GIRIS bora\n')
         c.run('cikis', b'GIRIS HAZIR\n')
-        bekle('Hesap kilidi sonu', lambda: c.sayi('kem_tik'),
-              lambda tik: tik-kilit >= 30000//10, sure=60, aralik=.1, surec=p)
+        tik_bekle(lambda: c.sayi('kem_tik'), 30000//10, ilk=kilit,
+                  ad='Hesap kilidi sonu', sure=60, aralik=.1, surec=p)
         parola_komut(c, 'giris ada', yeni, b'GIRIS ada\n')
         assert all(x.encode() not in c.output() for x in (eski, yeni, obur, 'yanlisyerel', 'baskayerel'))
     ilk, ikinci = Fat(u[1].read()).get('/SISTEM/kullanicilar').splitlines()

@@ -34,8 +34,8 @@ def tekrar(c, sure, *, gecikme=50, aralik=5):
         c.tus_gonder('a', True)
         bekle('tekrar deneyi: A basma kodu', kod, lambda k: k == 30, aralik=.001, surec=c.p)
         ilk = c.tik()
-        birak = bekle(f'tekrar için {sure} LAPIC tiki', c.tik, lambda t: t-ilk >= sure,
-                      aralik=.001, surec=c.p)
+        birak = tik_bekle(c.tik, sure, ilk=ilk, ad='tekrar için LAPIC tiki',
+                          sure=15, aralik=.001, surec=c.p)
         c.tus_gonder('a', False)
         bekle('tekrar deneyi: A bırakma kodu', kod, lambda k: k == 0, aralik=.001, surec=c.p)
         son = c.tik()

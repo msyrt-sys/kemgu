@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 from arm_kabuk_parite import ISTEM
 from arm_ramfb_kahin import kabuk_ac
-from bekle import bekle
+from bekle import bekle, tik_bekle
 from dalga43_arm import EK, git
 from gorunum139 import ODAK, baslik
 from oturum104 import Tablet, hucre
@@ -51,7 +51,8 @@ class Sayaclar:
 
     def arada(self, n):
         a = self.oku()
-        bekle(f'{n} tık', lambda: sayac(self.q, self.w, self.sim['kem_tik']) >= a.tik+n, sure=60, surec=self.p)
+        tik_bekle(lambda: sayac(self.q, self.w, self.sim['kem_tik']), n, ilk=a.tik,
+                  sure=60, aralik=.01, surec=self.p)
         return a, self.oku()
 
     def uyku_bekle(self, ad):
@@ -96,6 +97,9 @@ def kuyruk_ilk_kareden_once(s, q, w, sim, p):
             q.call('cont')
     # Önceki açılıştan kalan bellek yok: ilk masaüstünde alan sıfırdır.
     def hazir():
+        # İlk kareden önce ölen konuğu bir çizim gecikmesi gibi raporlama.
+        seri = s.seri.read_bytes()[s.konum:]
+        assert b'PANIK:' not in seri, ('İlk kare öncesi panik', seri[-256:])
         kuyruk, kare = an()
         assert kuyruk or not kare, ('kuyruk ilk kareden sonra', kuyruk, kare)
         return kare

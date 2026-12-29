@@ -152,14 +152,23 @@ def fare_olayi(c, tur, **veri):
     c.q.call('input-send-event', {'events': [{'type': tur, 'data': veri}]})
 
 
-def git(c, x, y):
+def git(c, x, y, *, izle=None):
     for a, hedef in zip('xy', (x, y)):
         alan = f'ksv_fare_{a}'
         while (mevcut := c.sayi(alan)) != hedef:
             fark = max(-90, min(90, hedef - mevcut))
             fare_olayi(c, 'rel', axis=a, value=fark)
-            bekle(f'Fare {a}: {mevcut + fark}', lambda: c.sayi(alan),
-                  lambda v: v == mevcut + fark, sure=4, surec=c.p)
+            def oku():
+                v = c.sayi(alan)
+                if izle and v != mevcut + fark:
+                    cikis = re.search(rb'\[masaustu\.elf pid=\d+ [^\n]+', c.output())
+                    assert not cikis, (a, mevcut, fark, v, cikis[0])
+                return v
+
+            son = bekle(f'Fare {a}: {mevcut + fark}', oku,
+                        lambda v: v == mevcut + fark, sure=4, surec=c.p)
+            if izle:
+                izle(a, mevcut, fark, son)
 
 
 def dugme(c, bas):

@@ -486,7 +486,7 @@ tests/qemu/dalga53_llvm.py	69	runtime/mimari/x86_64/kullanici/kem_kullanici_arac
 tests/qemu/dalga54_olcum.py	21	test/ornekler/kem_os_x86_kabuk.kem	-	bulunan=bulunan|pci_bulunan(kim,sinif);		1	dalga54-olcum	geniş	evet	-
 tests/qemu/dalga54_olcum.py	21	test/ornekler/kem_os_x86_kabuk.kem	-	pci_beklenen(uretici,model,bulunan,satirlar);		1	dalga54-olcum	geniş	evet	-
 tests/qemu/dalga54_olcum.py	28	test/ornekler/kem_os_x86_kabuk.kem	-	küresel değişken ks_acilis_ms: tam64 = 0;	küresel değişken ks_acilis_ms: tam64 = 0; küresel değişken ks_model_tsc: tam64=0;	1	dalga54-olcum	geniş	hayır	-
-tests/qemu/dalga56_oz_konuk.py	68	test/kullanici/parcalar/ir_x86_64.kem	-	eğer n<=0 { ver 1; }	eğer n<=0 {\n        değişken tik: tam64=sis_tik()-ilk;\n        değişken tepe: tam64=ir_heap();\n        kag_satir(tam_metin(tik)); kag_satir(tam_metin(tepe)); ver 1;\n    }	1	dalga56-oz	geniş	evet	-
+tests/qemu/dalga56_oz_konuk.py	68	test/kullanici/parcalar/ir_x86_64.kem	-	eğer n<=0 { ver 1; }	eğer n<=0 {\n        değişken son_tik: tam64=sis_tik();\n        değişken tepe: tam64=ir_heap();\n        kag_satir(tam_metin(ilk)); kag_satir(tam_metin(son_tik)); kag_satir(tam_metin(tepe)); ver 1;\n    }	1	dalga56-oz	geniş	evet	-
 tests/qemu/dalga63.py	151	test/ornekler/kem_os_x86_kabuk.kem	-	ag_pci_pencere(bdf,0,0,8192)!=ham	ag_pci_pencere(bdf,0,0,1073741824)!=ham	1	dalga63-ahci	geniş	evet	-
 tests/qemu/dalga63.py	154	test/ornekler/kem_os_x86_kabuk.kem	-	kem_mmio_oku32(ssts)&15	deney_det(port,kem_mmio_oku32(ssts)&15)	2	dalga63-ahci	geniş	evet	-
 tests/qemu/dalga63.py	224	test/ornekler/kem_os_x86_kabuk.kem	-	kem_mmio_oku16(h.bar+14)&32767;	(kem_mmio_oku16(h.bar+14)&32767)|4;	2	dalga63-ahci	geniş	evet	-
