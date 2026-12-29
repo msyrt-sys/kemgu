@@ -31,7 +31,7 @@ def kos():
         kod = temel(v)+'kullan drivers::ortak::bayt::{ bayt_sifir };\nçıplak işlev vblk_dsb() {}\n'
         kod += Path('tests/ag199/kuyruk.kem.in').read_text(encoding='utf-8')
         tso = kod[:kod.index('// Python: 256//4')] + kes(kod, 'küresel değişken sifir:', 'işlev iade(')
-        tso += kes(v, 'kullan drivers::ag::bayt::{ ag_saglama };', '// Alma tamponu yalnız TCP')
+        tso += kes(v, 'kullan drivers::ag::bayt::{ ag_saglama };', 'çıplak işlev av_rx_yayinla(')
         tso += Path('tests/ag199/tso.kem.in').read_text(encoding='utf-8')
         boz(w, 'tso', tso, [
             ('ozellik', '(sunulan&2049)==2049', '(sunulan&2048)==2048', 20),

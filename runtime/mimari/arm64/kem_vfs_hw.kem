@@ -4935,6 +4935,37 @@ sabit AV_DMA_BOY: tam64=824;
     eğer tut>boy { boy=tut; }
     ver AV_TCP_HALKA-boy;
 }
+// Dizi başlığından sonraki alanlar DMA tanımlayıcısına verilmez.
+// +40 kimlik, +48 bağ, +56 okunacak adres, +64 kalan bayt.
+// Uygulamanın adresini saklama. Yalnız doğrulanmış al çağrısında kopyala.
+sabit AV_RX_ILK: tam64=888;
+sabit AV_RX_SON: tam64=896;
+sabit AV_RX_BOY: tam64=904;
+küresel değişken av_rx_emanet: tam64=0;
+küresel değişken av_rx_tutulan: tam32=0;
+küresel değişken av_rx_bos: tam64=0;
+küresel değişken av_rx_tek: tam64=0;
+küresel değişken av_rx_sinir: tam32=128;
+çıplak işlev av_rx_sakla(k: tam64,p: tam64,adres: tam64,n: tam64) {
+    kg_yaz64(p+48,0); kg_yaz64(p+56,adres); kg_yaz64(p+64,n);
+    değişken son: tam64=kg_oku64(k+AV_RX_SON);
+    eğer son!=0 { kg_yaz64(son+48,p); } değilse { kg_yaz64(k+AV_RX_ILK,p); }
+    kg_yaz64(k+AV_RX_SON,p);
+    kg_yaz64(k+AV_RX_BOY,kg_oku64(k+AV_RX_BOY)+n);
+    av_rx_tutulan=av_rx_tutulan+1;
+}
+çıplak işlev av_rx_cikar(k: tam64,p: tam64) {
+    değişken yeni: tam64=kg_oku64(p+48);
+    kg_yaz64(k+AV_RX_ILK,yeni);
+    eğer yeni==0 { kg_yaz64(k+AV_RX_SON,0); }
+    kg_yaz64(p+48,av_rx_bos); av_rx_bos=p;
+    av_rx_tutulan=av_rx_tutulan-1;
+}
+çıplak işlev av_rx_bosalt(k: tam64) {
+    iken kg_oku64(k+AV_RX_ILK)!=0 { av_rx_cikar(k,kg_oku64(k+AV_RX_ILK)); }
+    kg_yaz64(k+AV_RX_BOY,0);
+}
+kullan drivers::ag::tcp::{ tcp_odunc_al };
 sabit AV_HALKA_TX: tam64=808;
 sabit AV_HALKA_BLOK: tam64=65584;
 // Soketler kabuğun ve dosya hizmetinin son belleğini alamaz: bölge ayırma başarısızlığı çekirdeği durdurur.
@@ -4960,6 +4991,7 @@ sabit AV_HALKA_PAY: tam64=2097152;
     ver a;
 } }
 çıplak işlev av_halka_birak(k: tam64) { güvensiz {
+    av_rx_bosalt(k);
     free(kg_oku64(k+AV_HALKA_RX) olarak *tam8); free(kg_oku64(k+AV_HALKA_TX) olarak *tam8);
     kg_yaz64(k+AV_HALKA_RX,0); kg_yaz64(k+AV_HALKA_TX,0);
 } }
@@ -5066,7 +5098,16 @@ işlev av_tcp_girdi(v: &değişken AvElfAg,n: tam32) -> mantıksal {
         eğer k!=0 {
             değişken p: *TcpBag=(k+AV_BAG) olarak *TcpBag;
             değişken b: TcpBag=*p;
-            tcp_al(&değişken b,&bas,rx,h,arm_ag_ms(&değişken v.ag));
+            eğer av_rx_emanet!=0 ve av_rx_tutulan<av_rx_sinir ve kg_oku64(k+AV_FD)!=0 ve
+                kg_oku64(k+AV_RX_BOY)==(b.rx_boy olarak tam64) {
+                değişken al: tam32=tcp_odunc_al(&değişken b,&bas,rx,h,arm_ag_ms(&değişken v.ag));
+                eğer al>0 {
+                    av_rx_sakla(k,av_rx_emanet,kg_oku64(av_rx_emanet)+((h+bas.h) olarak tam64),al olarak tam64);
+                    av_rx_emanet=0;
+                }
+            } değilse {
+                tcp_al(&değişken b,&bas,rx,h,arm_ag_ms(&değişken v.ag));
+            }
             *p=b;
             ver doğru;
         }
@@ -5182,6 +5223,7 @@ işlev av_ag_birak(d: &değişken KabukDisk,s: tam64) {
             // FD hemen yeniden kullanılabilir. TCP kaydı son ACK ve
             // TIME_WAIT bitene kadar dört alanla eşleşmeye devam eder.
             kg_yaz64(k+AV_FD,0);
+            av_rx_bosalt(k);
             kg_yaz64(k+AV_KALAN,b.tx_boy olarak tam64);
             kg_yaz64(k+AV_KAPANIS,arm_ag_ms(&değişken v.ag)+AV_ILERLEME_MS);
             tcp_kapat_iste(&değişken b); *t=b;
@@ -5281,7 +5323,7 @@ işlev av_tcp_oku(b: &değişken TcpBag,buf: Dizi<dtam8>,c: tam64,n: tam32) -> t
 // Dört ardışık tanımlayıcı tek zincire, 1600 bayt da o zincirin
 // sahibine, başlığına veya denetim çerçevesine ayrılır.
 sabit AV_RX_SAYI: tam32=256;
-küresel değişken av_rx_adim: tam64=2112;
+küresel değişken av_rx_adim: tam64=2176;
 küresel değişken av_rx_n: tam32=256;
 küresel değişken av_tx_oz: tam32=0;
 sabit AV_RX_A: tam64=4096;
@@ -5366,7 +5408,7 @@ küresel değişken av_tx_ariza: mantıksal=yanlış;
 çıplak işlev av_tx_don(taban: tam64) -> mantıksal {
     eğer av_genis==0 { ver doğru; }
     av_tx_topla();
-    eğer av_tx_ariza veya av_tx_son!=av_tx_iade { ver yanlış; }
+    eğer av_tx_ariza veya av_tx_son!=av_tx_iade veya av_rx_tutulan!=0 { ver yanlış; }
     eğer değil avm_sifirla(taban) { av_tx_ariza=doğru; ver yanlış; }
     eğer vnet_kur(taban)!=0 { av_tx_ariza=doğru; ver yanlış; }
     av_genis=0; ver doğru;
@@ -5379,9 +5421,9 @@ küresel değişken av_tx_ariza: mantıksal=yanlış;
     eğer n<256 veya n>32768 veya (n&(n-1))!=0 veya vblk_o32(taban+VM_QUEUE_NUM_MAX)<AV_RX_SAYI { ver; }
     vblk_y32(taban+VM_DEV_FEAT_SEL,0);
     değişken oz: tam32=av_tx_sec(vblk_o32(taban+VM_DEV_FEAT));
-    av_rx_n=256; av_rx_adim=2112;
+    av_rx_n=256; av_rx_adim=2176;
     // 16 büyük tampon tüm IPv4 datagramını ayrı ayrı alabilir.
-    eğer (oz&128)!=0 { av_rx_n=16; av_rx_adim=65664; }
+    eğer (oz&128)!=0 { av_rx_n=16; av_rx_adim=65696; }
     değişken tx_bas: tam64=AV_RX_BUF+(av_rx_n olarak tam64)*av_rx_adim;
     değişken boy: tam64=tx_bas+32+(n olarak tam64)*426;
     eğer av_tx_sahip==0 {
@@ -5396,13 +5438,14 @@ küresel değişken av_tx_ariza: mantıksal=yanlış;
     değişken r: tam64=(av_tx_sahip+4095)&(-4096);
     av_tx_oz=oz;
     eğer değil avm_ozellik(taban,oz) { av_tx_ariza=doğru; ver; }
-    av_genis=r; av_tx_duzen(r+tx_bas,n);
+    av_genis=r; av_rx_bos=0; av_rx_sinir=av_rx_n/2; av_tx_duzen(r+tx_bas,n);
     kap_sifir(r,AV_RX_BUF); kap_sifir(av_tx_d,boy-tx_bas);
     değişken i: tam64=0;
     iken i<(av_rx_n olarak tam64) {
         değişken p: tam64=r+AV_RX_BUF+i*av_rx_adim;
-        kg_yaz64(p,p+48); kg_yaz64(p+16,1); kg_yaz64(p+24,0);
-        vblk_y64(r+i*16,p+36); vblk_y32(r+i*16+8,(av_rx_adim-48) olarak tam32);
+        kg_yaz64(p,p+128); kg_yaz64(p+16,1); kg_yaz64(p+24,0);
+        kg_yaz64(p+40,i); kg_yaz64(p+72,0);
+        vblk_y64(r+i*16,p+116); vblk_y32(r+i*16+8,(av_rx_adim-116) olarak tam32);
         vblk_y16(r+i*16+12,2 olarak dtam16);
         vblk_y16(r+AV_RX_A+4+i*2,(i olarak tam32) olarak dtam16); i=i+1;
     }
@@ -5456,13 +5499,50 @@ işlev av_tx_tso(buf: Dizi<dtam8>,p: tam64,h: tam32,n: tam32,mss: tam32) {
     vblk_y16(p+6,34 olarak dtam16);
     vblk_y16(p+8,16 olarak dtam16);
 }
-// Alma tamponu yalnız TCP işlemi bitene kadar ödünçtür. Başlık ve
-// veri doğrudan DMA alanından okunur. İade grup başına bir kez.
+çıplak işlev av_rx_yayinla(taban: tam64) {
+    eğer av_rx_bos==0 { ver; }
+    değişken r: tam64=av_genis;
+    değişken a: tam64=r+AV_RX_A;
+    değişken idx: tam32=(vblk_o16(a+2) olarak tam32)&65535;
+    iken av_rx_bos!=0 {
+        değişken p: tam64=av_rx_bos;
+        av_rx_bos=kg_oku64(p+48);
+        vblk_y16(a+4+((idx%av_rx_n) olarak tam64)*2,(kg_oku64(p+40) olarak tam32) olarak dtam16);
+        kg_yaz64(p+72,0);
+        idx=(idx+1)&65535;
+    }
+    vblk_dsb(); vblk_y16(a+2,idx olarak dtam16); vblk_dsb();
+    eğer ((vblk_o16(r+AV_RX_U) olarak tam32)&1)==0 {
+        vblk_y32(taban+VM_QUEUE_NOTIFY,0);
+        av_rx_bildirim=av_rx_bildirim+1;
+    }
+}
+işlev av_rx_oku(k: tam64,c: tam64,istek: tam64) -> tam32 {
+    güvensiz {
+        değişken n: tam64=0;
+        iken n<istek ve kg_oku64(k+AV_RX_ILK)!=0 {
+            değişken p: tam64=kg_oku64(k+AV_RX_ILK);
+            değişken kalan: tam64=kg_oku64(p+64);
+            değişken boy: tam64=istek-n;
+            eğer boy>kalan { boy=kalan; }
+            av_tx_kopya(c+n,kg_oku64(p+56),boy);
+            n=n+boy; av_rx_tek=av_rx_tek+boy;
+            kg_yaz64(k+AV_RX_BOY,kg_oku64(k+AV_RX_BOY)-boy);
+            eğer boy==kalan { av_rx_cikar(k,p); }
+            değilse {
+                kg_yaz64(p+56,kg_oku64(p+56)+boy); kg_yaz64(p+64,kalan-boy);
+            }
+        }
+        ver n olarak tam32;
+    }
+}
+// RX zinciri doğrulama sonrasında ya hemen iade edilir ya da tek
+// bir sokete devredilir. Aynı kimliğin ikinci iadesi kuyruğu durdurur.
 işlev av_rx_topla(v: &değişken AvElfAg) {
     güvensiz {
         değişken r: tam64=av_genis;
         değişken son: tam32=(vblk_o16(r+AV_RX_U+2) olarak tam32)&65535;
-        eğer son==av_rx_son { ver; }
+        eğer son==av_rx_son { av_rx_yayinla(v.ag.taban); ver; }
         vblk_dsb();
         eğer ((son-av_rx_son)&65535)>av_rx_n { av_tx_ariza=doğru; ver; }
         değişken eski: Dizi<dtam8> = v.ag.rx;
@@ -5475,25 +5555,26 @@ işlev av_rx_topla(v: &değişken AvElfAg) {
             değişken boy: tam32=vblk_o32(u+4);
             eğer id<0 veya id>=av_rx_n { av_tx_ariza=doğru; ver; }
             değişken p: tam64=r+AV_RX_BUF+(id olarak tam64)*av_rx_adim;
-            eğer boy>=26 ve boy<=65561 ve (boy olarak tam64)<=av_rx_adim-48 {
+            eğer kg_oku64(p+72)!=0 { av_tx_ariza=doğru; ver; }
+            kg_yaz64(p+72,1);
+            av_rx_emanet=p;
+            eğer boy>=26 ve boy<=65561 ve (boy olarak tam64)<=av_rx_adim-116 {
                 değişken n: tam32=boy-12;
                 kg_yaz64(p+8,(n olarak tam64)|((n olarak tam64)<<32));
                 v.ag.rx=av_halka_dizi(p);
                 v.ag.ar.rx=v.ag.ar.rx+1; v.ag.ar.rx_bayt=v.ag.ar.rx_bayt+(n olarak tam64);
-                eğer av_rx_baslik(v.ag.rx,p+36,n,av_tx_oz) {
+                eğer av_rx_baslik(v.ag.rx,p+116,n,av_tx_oz) {
                     eğer değil av_tcp_girdi(v,n) ve n<=1518 { arm_ag_l3(&değişken v.ag,n); }
                 } değilse { v.ag.ar.atilan=v.ag.ar.atilan+1; }
                 v.ag.rx=eski;
             } değilse { v.ag.ar.atilan=v.ag.ar.atilan+1; }
-            vblk_y16(r+AV_RX_A+4+((av_rx_son%av_rx_n) olarak tam64)*2,id olarak dtam16);
+            eğer av_rx_emanet!=0 {
+                kg_yaz64(p+48,av_rx_bos); av_rx_bos=p; av_rx_emanet=0;
+            }
             av_rx_son=(av_rx_son+1)&65535;
         }
-        vblk_dsb(); vblk_y16(r+AV_RX_A+2,((av_rx_son+av_rx_n)&65535) olarak dtam16);
-        vblk_dsb();
+        av_rx_yayinla(v.ag.taban);
         vblk_y16(r+AV_RX_A,0 olarak dtam16); vblk_dsb();
-        eğer ((vblk_o16(r+AV_RX_U) olarak tam32)&1)!=0 { ver; }
-        vblk_y32(v.ag.taban+VM_QUEUE_NOTIFY,0);
-        av_rx_bildirim=av_rx_bildirim+1;
     }
 }
 // Önce boş zincir bul, sonra TCP sıra uzayını ilerlet. Denetim,
@@ -5784,6 +5865,16 @@ işlev av_elf_tcp(v: &değişken AvElfAg,t: tam64,s: tam64,num: tam64,c: tam64,d
             }
             *p=b;
             ver adet olarak tam64;
+        }
+        eğer num==79 ve kg_oku64(k+AV_RX_ILK)!=0 {
+            eğer d<0 veya d>16384 { ver -22; }
+            eğer d==0 { ver 0; }
+            eğer değil afd_aralik(c,d,doğru) { ver -14; }
+            değişken al: tam32=av_rx_oku(k,c,d);
+            tcp_rx_tuket(&değişken b,al); *p=b;
+            av_rx_yayinla(v.ag.taban);
+            eğer b.onay { av_ag_toplu(v); }
+            ver al olarak tam64;
         }
         eğer num!=78 ve num!=79 { ver -95; }
         eğer d<0 veya d>16384 { ver -22; }

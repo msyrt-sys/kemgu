@@ -47,3 +47,11 @@ durumunu iki dalın içinde kaydederek modelin kaynak sınırını korudum.
 TCP ortak modülü değiştiğinden seçici 214 hedef ve G6 provası seçiyor.
 Paralel koşum ekine göre seçimi kaydedip yalnız kendi kapılarımı ve
 istenen ortak kontrolleri çalıştırıyorum.
+
+## 5 · Alış
+
+01.25. Düzeltilen 176 geçti, 70 sn. 181 ve kuyruk/TSO modeli geçti.
+Sıralı alımda tek kopya. 17 + 32768 + 4194304 = 4227089 bayt doğrudan
+kullanıcıya geçti, QMP okumasında tutulan tampon sayısı sıfır. Beş çiftte
+32 KiB ve 4 MiB alış medyanları taban 1,664 ve 104,241 ms, yeni 0,595
+ve 36,418 ms. Seçim aynı G6 provası şemsiyesini içeriyor.

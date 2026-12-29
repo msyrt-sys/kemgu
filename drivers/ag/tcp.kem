@@ -215,6 +215,18 @@ işlev tcp_ara_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32) {
     eğer değil s.sira_disi veya tcp_once(s.ara_son,son) { s.ara_son=son; } s.sira_disi=doğru;
 }
 genel işlev tcp_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,ms: tam64) {
+    tcp_al_ic(s,v,b,o,ms,yanlış);
+}
+// Sıralı veri için taşıyıcı tamponu okuma bitene kadar tutar. Dönen
+// miktar sıfırsa yeni bir ödünç yok. Delik ve örtüşme halka yolunda.
+genel işlev tcp_odunc_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,ms: tam64) -> tam32 {
+    değişken tut: mantıksal=s.durum==TCP_BAGLI ve v.seq==s.beklenen ve değil s.sira_disi ve v.n>0 ve (v.bayrak&6)==0;
+    değişken once: tam32=s.rx_boy;
+    tcp_al_ic(s,v,b,o,ms,tut);
+    eğer tut { ver s.rx_boy-once; }
+    ver 0;
+}
+işlev tcp_al_ic(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,ms: tam64,odunc: mantıksal) {
     eğer v.h<20 veya v.n<0 veya o<0 veya v.h>dizi_boyut(b)-o veya v.n>dizi_boyut(b)-o-v.h { ver; }
     değişken syn: mantıksal = (v.bayrak&2)!=0; değişken ack: mantıksal = (v.bayrak&16)!=0;
     değişken fin: mantıksal = (v.bayrak&1)!=0; değişken rst: mantıksal = (v.bayrak&4)!=0;
@@ -306,7 +318,7 @@ genel işlev tcp_al(s: &değişken TcpBag,v: &TcpBaslik,b: Dizi<dtam8>,o: tam32,
     değişken kap: tam32 = dizi_boyut(s.rx);
     değişken al: tam32 = v.n-atla; eğer al>kap-s.rx_boy { al=kap-s.rx_boy; }
     eğer değil s.sira_disi {
-        tcp_halkaya(s.rx,s.rx_ilk+s.rx_boy,b,o+v.h+atla,al);
+        eğer değil odunc { tcp_halkaya(s.rx,s.rx_ilk+s.rx_boy,b,o+v.h+atla,al); }
     } değilse {
         // Delik kapanırken daha önce alınan baytların ilk kopyasını koru.
         değişken i: tam32 = 0;
