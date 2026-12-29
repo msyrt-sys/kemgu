@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 from konuk import konuk
+from kurtarma import olcum
 
 EV = Path.home()
 HEDEF = EV / ".local/kemgu"
@@ -95,6 +96,7 @@ işlev main() -> tam32 { yazdir_tam(kat(11)); ver 0; }
     kos(KEMGU, "derle", kaynak, "-o", "prog", hata=f"T002 1 {sutun}\n")
     kos("./prog", cikti="42\n")
     kos(KEMGU, "derle", kaynak, "-o", kaynak, hata="Çıktı")
+    kos(KEMGU, "derle", "ilk.kem", "-o", EV, hata="dizin olamaz")
     kos(KEMGU, "calistir", "eksik.kem", hata="Kaynak bulunamadı")
     kos(KEMGU, "derle", "ilk.kem", hata="Kullanım")
     for ad, paket in (("clang", "clang"), ("ld.lld", "lld")):
@@ -128,18 +130,12 @@ def guncelle(kaldir):
 
     # Eski bağın değişeceği noktada I/O kesintisi oluştur, sonra sağlam kurucuyla yinele.
     ozetle()
-    (yeni / "sitecustomize.py").write_bytes(b"""
-from pathlib import Path
+    kes = olcum(yeni, """
 def kesinti(self, hedef):
     raise OSError("kesinti143")
 Path.replace = kesinti
 """)
-    os.environ["PYTHONPATH"] = str(yeni.absolute())
-    try:
-        kos(*kur, hata="kesinti143")
-    finally:
-        del os.environ["PYTHONPATH"]
-        (yeni / "sitecustomize.py").unlink()
+    kos("/bin/sh", kes, "--hedef", HEDEF, hata="kesinti143")
     kos(KEMGU, "surum", cikti="1.0.0-aday1\n")
     kos(KEMGU, "calistir", "ilk.kem", cikti="42\n")
     notum = HEDEF / "benim notum"

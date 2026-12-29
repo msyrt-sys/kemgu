@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-exec python3 -B - "$0" "$@" <<'PY'
+exec python3 -I -S -B -X utf8 - "$0" "$@" <<'PY'
 """Doğrulanmış bir ağacı tek bağ değişimiyle etkinleştir."""
 import argparse
 import fcntl
@@ -11,13 +11,16 @@ import re
 import shutil
 import sys
 
-kaynak = Path(sys.argv[1]).resolve().parent
-p = argparse.ArgumentParser(prog="kur.sh")
-p.add_argument("--hedef", type=Path, required=True)
+
+class Secenekler(argparse.ArgumentParser):
+    def error(self, message):
+        sys.exit("Hedef belirtin: kur.sh --hedef DİZİN [--kaldir] (başında - kullanmayın).")
+
+
+p = Secenekler(prog="kur.sh", allow_abbrev=False)
+p.add_argument("--hedef", required=True)
 p.add_argument("--kaldir", action="store_true")
 a = p.parse_args(sys.argv[2:])
-hedef = a.hedef.expanduser().absolute()
-giris = hedef / "kemgu"
 
 
 def dosyalar(kok, eksilebilir=False):
@@ -26,7 +29,11 @@ def dosyalar(kok, eksilebilir=False):
         sys.exit("Özet listesi bağ olamaz.")
     veri = liste.read_bytes()
     sonuc = {"SHA256SUMS": hashlib.sha256(veri).hexdigest()}
-    for satir in veri.decode().splitlines():
+    try:
+        satirlar = veri.decode("utf-8").splitlines()
+    except UnicodeDecodeError:
+        sys.exit("Özet listesi UTF-8 olmalı.")
+    for satir in satirlar:
         m = re.fullmatch(r"([0-9a-f]{64})  ([^\\]+)", satir)
         if not m or m[2] in sonuc or {"", ".", ".."} & set(m[2].split("/")):
             sys.exit("Geçersiz özet listesi.")
@@ -97,6 +104,17 @@ def temizle(sil, eski):
         sil.rmdir()
 
 
+def surum_no(dizin):
+    metin = (dizin / "SURUM").read_text(encoding="utf-8").strip()
+    m = re.fullmatch(r"([0-9]+)\.([0-9]+)\.([0-9]+)(?:-([a-zA-Z0-9]+))?", metin)
+    if not m:
+        sys.exit("Geçersiz sürüm numarası.")
+    # Son sürüm adaylardan sonra gelir. aday10, aday2'den yenidir.
+    ek = tuple((1, int(s)) if s.isdigit() else (0, s)
+               for s in re.findall(r"[0-9]+|[a-zA-Z]+", m[4] or ""))
+    return (int(m[1]), int(m[2]), int(m[3]), not ek, ek), metin
+
+
 def tamamla(islem, eski, yeni):
     """Dizin adı işlem kaydıdır. Bağın gösterdiği sürüm geçiş noktasını belirler."""
     ara, bag, sil = (islem / ad for ad in ("paket", "kemgu", "sil"))
@@ -116,6 +134,11 @@ def tamamla(islem, eski, yeni):
             bag.symlink_to(surum(yeni).name + "/kemgu")
         if os.readlink(bag) != surum(yeni).name + "/kemgu":
             sys.exit("Geçici kurulum bağı değişmiş.")
+        if eski != "x":
+            once, once_ad = surum_no(surum(eski))
+            sonra, sonra_ad = surum_no(surum(yeni))
+            if sonra < once:
+                print(f"Uyarı: {once_ad} yerine eski sürüm {sonra_ad} kuruluyor.", file=sys.stderr)
         bag.replace(giris)
     if eski != "x":
         once = surum(eski)
@@ -209,10 +232,24 @@ def kilitli_kur(liste):
 
 
 try:
+    kaynak = Path(sys.argv[1]).resolve().parent
+    if not a.hedef or a.hedef.startswith("-") or ".." in Path(a.hedef).parts:
+        sys.exit("Hedef boş olamaz, - ile başlayamaz ve .. içeremez.")
+    yol = Path(a.hedef).expanduser().absolute()
+    hedef = yol.parent.resolve() / yol.name
+    giris = hedef / "kemgu"
+    if hedef != yol:
+        print(f"Gerçek hedef: {hedef}")
     if hedef.is_symlink():
         sys.exit("Hedef simgesel bağ olamaz.")
     liste = None if a.kaldir else dosyalar(kaynak)
+    if liste:
+        surum_no(kaynak)
     kilitli_kur(liste)
+except PermissionError as hata:
+    sys.exit(f"Erişim iznini düzeltip yeniden deneyin: {hata.filename}")
 except OSError as hata:
-    sys.exit(str(hata))
+    sys.exit(f"Dosya işlemi tamamlanamadı: {hata.strerror or hata}")
+except (ValueError, RuntimeError):
+    sys.exit("Geçersiz paket verisi veya dosya yolu.")
 PY

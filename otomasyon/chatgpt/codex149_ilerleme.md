@@ -36,3 +36,15 @@ başka dalgaların masaüstü ve QEMU deneylerini de başlatıyor.
   Silinen ve aynı adla yeniden oluşturulan dizinde ikinci kilit ölçüldü.
   Kimlik karşılaştırmasını kaldırınca yeniden oluşturma deneyi kırmızı.
   Seçiciye iki belge hedefi eklendi, seri şemsiyesi aynı.
+
+## C · 05.06
+
+- Hedef ve üst yol denetimi, tek satırlık tanılar, kurucu ve girişte
+  yalıtılmış Python, sayısal aday karşılaştırması, QEMU gerçek yolu,
+  argüman sayısı ve Ubuntu paket adları. Gerçek arşiv deneyindeki G/Ç
+  kesintisini PYTHONPATH yerine kurucunun ölçüm kopyasına taşıdım.
+- `python3 -B tests/surum143/kurtarma.py -k test_a -k test_b -k test_c`
+  24/24, 7,8 sn. C8 dizini ölçmek için dar PATH'te sahte komut kullanır.
+  Üst yol yasağını, iki Python yalıtımını ayrı ayrı ve argüman sayısı
+  denetimini kaldırmak, sürüm karşılaştırmasını ters çevirmek birer
+  kırmızı verdi. Seçici B ile aynı.
