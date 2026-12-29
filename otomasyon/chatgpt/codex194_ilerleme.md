@@ -54,3 +54,20 @@ ile içerik farkını yakaladı (iş 3, kip 1, boy ve iki uzunluk da 16).
 Bayt saymada tek geniş indirgemenin oranı %32,6'da kaldı. 64 baytlık
 yükü yarılarla dört parçaya ayırınca %91,5 ölçüldü. Aynı turda UTF-8
 %107,8, JSON %96,5, süzme %114,5. İşlemci 0, -O2, yedi turun ortancası.
+
+## Ek denetimler
+
+23.52. x86_64 sistem konuğu -O2'de 173,28 sn ve çıkış 85 ile geçti.
+İki konuk da ağ ve disk aygıtı olmadan çalıştı. QEMU koşumunu kısa
+kapıdan ayrı tuttum. Sonraki ARM64 maske iyileştirmesi x86 yolunu değiştirmedi.
+
+Tanı metni denetimi iki tek cümleli yeni açıklamayı reddetti. Yeni
+işlemlerdeki açıklamaları düzelttim. 235 kısa metin ve 130 sabit ek
+denetimden geçti. Önceki 556 kod üretimi girdisinde tabanla karşılaştırma
+yaptım. İki kipte de çıkış, stdout ve stderr farkı sıfır. 548 kontrol
+ve 545 LLVM kabulü, diğerlerinde aynı ret.
+
+Kaynak grafı alt make içindeki bağımsız makine örneğini görmedi. 13 işlevi
+yeni kod üretimi korpus örneğine taşıdım. x86_64'te iyileştirici kullanılmayan
+iç işlevleri sildiğinden ölçülen gövdeleri dışa açtım. İki hedefte de
+sayılar korundu. Yeni korpus 42 verdi. Dil ve kitap örnekleri çalıştı.

@@ -1,3 +1,20 @@
+// Bu gövdelerde kullanıcı tanımı yoktur. Şeritler doğrudan yazmaçlardan gelir.
+dışa işlev genis194(a: vektör<tam32, 4>) -> vektör<tam64, 4> { ver a olarak vektör<tam64, 4>; }
+dışa işlev dar194(a: vektör<dtam32, 4>) -> vektör<tam8, 4> { ver a olarak vektör<tam8, 4>; }
+dışa işlev kesir194(a: vektör<kesirli32, 4>) -> vektör<tam32, 4> { ver a olarak vektör<tam32, 4>; }
+dışa işlev alt194(a: vektör<dtam8, 16>) -> vektör<dtam8, 8> { ver vektor_alt(a); }
+dışa işlev ust194(a: vektör<dtam8, 16>) -> vektör<dtam8, 8> { ver vektor_ust(a); }
+dışa işlev bir194(a: vektör<dtam8, 8>, b: vektör<dtam8, 8>) -> vektör<dtam8, 16> { ver vektor_birlestir(a, b); }
+dışa işlev ters194(a: vektör<dtam8, 16>) -> vektör<dtam8, 16> {
+    ver vektor_karistir(a, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);
+}
+dışa işlev tablo194(a: vektör<dtam8, 16>, b: vektör<dtam8, 16>) -> vektör<dtam8, 16> { ver vektor_tablo(a, b); }
+dışa işlev maske194(a: vektör<mantıksal, 16>) -> dtam64 { ver vektor_maske(a); }
+dışa işlev bit194(a: vektör<mantıksal, 16>) -> tam32 { ver vektor_bit_say(a); }
+dışa işlev hepsi194(a: vektör<mantıksal, 16>) -> mantıksal { ver vektor_ve_azalt(a); }
+dışa işlev herhangi194(a: vektör<mantıksal, 16>) -> mantıksal { ver vektor_veya_azalt(a); }
+dışa işlev esit194(a: vektör<dtam8, 16>, b: vektör<dtam8, 16>) -> dtam64 { ver vektor_maske(vektor_esit(a, b)); }
+
 // python3 -c 'print(sum(1 << i for i in (1, 2, 3)), (2**32-1) & 255)'
 işlev main() -> tam32 {
     değişken t: vektör<dtam8, 16> = vektor_doldur(42);

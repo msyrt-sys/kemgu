@@ -78,7 +78,7 @@ def say(metin, hedef):
 
 
 def makine_sina(td):
-    kod = (KOK / "makine.kem").read_text(encoding="utf-8")
+    kod = Path("test/cg_korpus/cg_vek194_temel.kem").read_text(encoding="utf-8")
     kapi.yaz(td / "makine.kem", kod)
     for hedef, tablo in (("aarch64", "tbl"), ("x86_64", "pshufb")):
         ir = kapi.mimari_ir(td, "makine", hedef)
