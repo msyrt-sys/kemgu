@@ -315,8 +315,8 @@ static void test_esles_nested(void) {
     int rc = derle_ve_calistir(
         "i\xc5\x9flev f(a: tam32, b: tam32) -> tam32 { "
         "e\xc5\x9fle\xc5\x9f a { "
-        "0 => { e\xc5\x9fle\xc5\x9f b { 1 => { ver 11; } 2 => { ver 12; } } } "
-        "1 => { e\xc5\x9fle\xc5\x9f b { 1 => { ver 21; } 2 => { ver 22; } } } } "
+        "0 => { e\xc5\x9fle\xc5\x9f b { 1 => { ver 11; } 2 => { ver 12; } _ => { } } } "
+        "1 => { e\xc5\x9fle\xc5\x9f b { 1 => { ver 21; } 2 => { ver 22; } _ => { } } } _ => { } } "
         "ver 0; } "
         "i\xc5\x9flev main() -> tam32 { "
         "e\xc4\x9f" "er f(0,1) != 11 { ver 1; } "
