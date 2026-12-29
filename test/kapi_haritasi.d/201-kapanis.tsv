@@ -1,0 +1,4 @@
+tests/kapanis201/*	calistir_surucu_konak calistir_codegen_bootstrap
++tests/drivers/mk/201-kapanis.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex201*	calistir_belge_baglari
+otomasyon/chatgpt/codex201*	calistir_belge_baglari
