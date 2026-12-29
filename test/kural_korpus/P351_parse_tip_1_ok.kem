@@ -1,3 +1,3 @@
-// OK 1321634853
+// OK 1226090521
 // Kaynak yetkisi ve geri alma denetimini ayrı sınar.
 işlev f(x: yetki<Dosya>) { geri_al(x); }

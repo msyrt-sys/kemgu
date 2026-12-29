@@ -1,4 +1,3 @@
 // OK 1397558988
-yapı K<T> { v: T; }
-// Tek tüketimi ve reddin yalnız hedeflenen kuraldan geldiğini sınar.
-işlev f(b: tekkez<tam32>) { imha(b); }
+yapı K<T> { v: sonuç<T,T>; }
+işlev f(x: sonuç<tam32,tam32>) { K { v: x }; }

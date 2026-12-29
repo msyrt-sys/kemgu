@@ -102,16 +102,7 @@ def dogrula(beklenen, gelen):
                          + "\n".join(ayrinti + sorted(satirlar)[:20]))
 
 
-def kanit(temel, durum, denemeler, ciftler):
-    # Eşit iki boş küme veya eksik bir kapı yeşil olmasın.
-    for yol, bek, n in ciftler:
-        d = Deney(yol.as_posix(), yol)
-        g = temel[d]
-        if bek != "OK" and (g != (tuple(bek.encode().split(b"\t")),)
-                            or durum[n].get(d) != "yakalandı"):
-            raise ValueError(f"Tekil ret tanığı geçersiz {yol} {n}")
-        if bek == "OK" and g:
-            raise ValueError(f"Kabul ikizi reddedildi {yol}")
+def kanit(temel, durum, denemeler):
     gerekce = Path("tests/kural/izsiz.tsv").read_text(encoding="utf-8").splitlines()[1:]
     izsiz = {n for n, sonuc in durum.items() if not sonuc}
     if {int(s.split("\t")[0]) for s in gerekce if s.partition("\t")[2].strip()} != izsiz:
@@ -152,6 +143,7 @@ def main():
     import ek
     import kural_yapi
     import korpus
+    import tanik
 
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--is", dest="isci", type=int, choices=range(1, 9), default=4)
@@ -167,10 +159,14 @@ def main():
         td = Path(tmp)
         der, noktalar = kur(td, asli)
         ciftler = list(korpus.beklentiler())
+        bag = tanik.baglar(td, ciftler)
+        yedek = list(tanik.yedek_dene(td))
         uc = list(denemeler(td))
         deneyler = list(yuzey(td)) + list(donmus(td))
         deneyler.extend(Deney(y.as_posix(), y) for y, _, _ in ciftler)
         deneyler.extend(d for _, d in uc)
+        deneyler.extend(bag.values())
+        deneyler.extend(yedek)
         if len(set(deneyler)) != len(deneyler):
             raise ValueError("Aynı deney iki kez sayılmış")
         deneyler = esitlik(asli, der, deneyler, a.isci)
@@ -179,7 +175,9 @@ def main():
         if a.rapor:
             a.rapor.write_text(tablo, encoding="utf-8")
         dogrula(TABLO.read_text(encoding="utf-8"), tablo)
-        kanit(temel, durum, uc, ciftler)
+        tanik.denetle(der, temel, durum, ciftler, bag)
+        tanik.yedek_dogrula(der, temel, durum, yedek)
+        kanit(temel, durum, uc)
         dogrula(TABLO.with_name("tekil.tsv").read_text(encoding="utf-8"),
                 aciklar(der, temel, durum))
         kural_yapi.kararlilik(noktalar)
