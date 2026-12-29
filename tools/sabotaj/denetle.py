@@ -83,11 +83,16 @@ def denetle(kaliplar):
                 raise ValueError("aynı metin")
             if p.bolum == "üretilen" and p.neden:
                 continue
-            adet = len(re.findall(p.eski, kaynak(p), re.M)) if p.bolum == "desen" else kaynak(p).count(p.eski)
+            metin = kaynak(p)
+            adet = len(re.findall(p.eski, metin, re.M)) if p.bolum == "desen" else metin.count(p.eski)
             if p.neden.startswith("C158-001") and adet == 0:
                 continue  # Eski sarmalayıcıdaki iki eksik kayıt raporda ayrı sayılır.
             if adet != p.adet:
                 raise ValueError(f"beklenen {p.adet}, bulunan {adet}")
+            if p.dosya in ("tests/drivers/dalga24_sabotaj.py", "tests/drivers/dalga25_sabotaj.py"):
+                # Koşucunun grep -Fc denetimi bozuk satırı da tekil bekler.
+                if sum(p.yeni in satir for satir in metin.replace(p.eski, p.yeni).splitlines()) != 1:
+                    raise ValueError("bozuk satır tekil değil")
         except (OSError, ValueError) as e:
             hata.append(f"{p.dosya}:{p.satir} → {p.hedef} {p.eski[:80]!r}: {e}")
     return hata

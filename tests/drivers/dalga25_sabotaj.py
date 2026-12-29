@@ -29,7 +29,7 @@ DENEYLER = {
                   'değişken ay: tam32=(tarih>>5)&3;', 'saat', r'AssertionError:.*saat.txt'),
     'hub': deney('test/ornekler/kem_os_x86_kabuk.kem',
                  'ver kd_hub_diskleri(d,x,xb);',
-                 'ver tamam(doğru);', 'hub',
+                 'ver tamam(doğru); // Hub disklerini atla.', 'hub',
                  r'AssertionError:.*cat /diskler/usb1p1/hub.txt'),
     'teker': deney(KABUK, 'ke_kaydir(ke,satir,o.dz*3);', 'ke_kaydir(ke,satir,o.dz*0);',
                    'gecmis', r'AssertionError: \(3,'),
