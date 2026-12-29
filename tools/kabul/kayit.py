@@ -39,6 +39,7 @@ def commit(kisa):
 def denetle(dis, fiziksel):
     """CI koşu/iş çifti tekildir. Kılavuz iki açılışı tek ölçümde taşır."""
     gorulen = set()
+    ci = {}
     for s in [*dis, *(s for s in fiziksel if s["id"] == "H8.3")]:
         if s["id"] == "H8.3":
             m = re.fullmatch(rf"({KOSU})@({KARMA}):[1-9][0-9]*", s["kaynak"])
@@ -47,8 +48,12 @@ def denetle(dis, fiziksel):
             kosu, karma = m.groups()
         else:
             kosu, karma = s["kosu"], s["sha256"]
-            if s["id"] == "H1.14" and kosu != s["kaynak"].replace("/", "-"):
-                raise ValueError("CI koşu ve iş kimliği uyuşmuyor")
+            if s["id"] == "H1.14":
+                if kosu != s["kaynak"].replace("/", "-"):
+                    raise ValueError("CI koşu ve iş kimliği uyuşmuyor")
+                ortak = (s["kaynak"].partition("/")[0], s["tarih"], karma)
+                if ci.setdefault(s["commit"], ortak) != ortak:
+                    raise ValueError("CI işleri aynı koşu ve dosyadan gelmeli")
         if not re.fullmatch(KOSU, kosu) or kosu in gorulen:
             raise ValueError(f"Geçersiz veya yinelenen koşu kimliği {kosu}")
         gorulen.add(kosu)

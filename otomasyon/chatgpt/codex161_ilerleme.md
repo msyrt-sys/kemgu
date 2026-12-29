@@ -15,3 +15,7 @@ entegrasyona bırakıldı.
   takım özeti. Varsayılan çıktı öneri. 6/6 test geçti. Sonraki bölüm
   koşumlarında `make -j1 test_secili TABAN=0dc571f57` kullanıldı.
   Bu bölümde 13 sn, rc=2, aynı harita önkoşulu.
+- [x] 3 · 09.21 · 9/9 test. İlk denemede serbest UART satırı G157'ye
+  None aktardı. Satır konumunu koruyarak düzeltildi. İptal, tek sistem,
+  yabancı depo, eksik imaj, sahte kabuk, hata ve atlama örnekleri reddedildi.
+  Seçili koşum 12 ve 9 sn, rc=2, yalnız bekleyen harita.

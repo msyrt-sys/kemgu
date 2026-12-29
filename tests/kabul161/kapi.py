@@ -90,9 +90,51 @@ class Aktar(unittest.TestCase):
 
     def test_g6(self):
         self.assertEqual(ekle.acilis(acilis_ornek(self.tam)), (self.tam, 5))
+        self.assertEqual(ekle.acilis(b"UART\n"+acilis_ornek(self.tam)), (self.tam, 6))
         usb = acilis_ornek(self.tam, False).replace(b"\n", b"\r\n")
         self.assertEqual(ekle.acilis(usb, False), (self.tam, 4))
         self.assertEqual(ekle.takim(ozet(self.tam)), (self.tam, 1))
+
+
+    def test_ci_ret(self):
+        for hedef, alan, deger in (
+            ("kosu", "conclusion", "failure"), ("kosu", "conclusion", "cancelled"),
+            ("kosu", "repository", dict(full_name="baska/kemgu")),
+            ("kosu", "head_repository", dict(full_name="baska/kemgu")),
+            ("kosu", "updated_at", "2999-01-01T00:00:00Z"), ("kosu", "head_sha", ""),
+            ("kosu", "head_sha", "0"*40), ("kosu", "path", "baska.yml"),
+            ("is", "name", "Linux"), ("is", "run_id", 999), ("is", "head_sha", "a"*40),
+            ("is", "status", "in_progress"), ("is", "conclusion", "skipped"), ("is", "id", 2),
+            ("is", "steps", []), ("adim", "conclusion", "skipped"),
+        ):
+            veri = ci_ornek(self.tam)
+            ilk = veri["jobs"]["jobs"][0]
+            nesne = {"kosu": veri["runs"]["workflow_runs"][0], "is": ilk, "adim": ilk["steps"][0]}[hedef]
+            nesne[alan] = deger
+            with self.subTest(hedef=hedef, alan=alan, deger=deger), self.assertRaises(ValueError):
+                ekle.ci(json.dumps(veri).encode())
+
+    def test_sonuc(self):
+        veri = ci_ornek(self.tam)
+        veri["runs"]["workflow_runs"][0]["conclusion"] = "cancelled"
+        with self.assertRaisesRegex(ValueError, "CI sonucu"):
+            ekle.ci(json.dumps(veri).encode())
+
+    def test_g6_ret(self):
+        iz = acilis_ornek(self.tam)
+        for bozuk in (b"KABUK_HAZIR\n", iz[:-2], iz*2, iz+b"G157 SANAL\n", iz+b"PANIK: dur\n",
+                      iz.replace(b"KABUK_HAZIR", b"echo KABUK_HAZIR"), iz.replace(self.tam.encode(), b"0"*40)):
+            with self.subTest(bozuk=bozuk), self.assertRaises(ValueError):
+                ekle.acilis(bozuk)
+        with self.assertRaisesRegex(ValueError, "PXE"):
+            ekle.acilis(iz, False)
+        s = ozet(self.tam)
+        for bozuk in (s[:-1], s*2, s.replace(b"rc=0", b"rc=2"), s.replace(b"14:17", b"24:00"),
+                      s.replace(b"(G6)", b"(QEMU)"), b"make: *** [hedef] Error 2\n"+s,
+                      s+b"*** [x] Error 1\n", b"calistir_x ATLANDI\n"+s, b"SKIPPED\n"+s,
+                      b"calistir_y rc=1\n"+s, s.replace(self.tam[:12].encode(), b"")):
+            with self.subTest(bozuk=bozuk), self.assertRaises(ValueError):
+                ekle.takim(bozuk)
 
 
 if __name__ == "__main__":

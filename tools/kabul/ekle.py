@@ -38,11 +38,11 @@ def ci(ham):
     veri = json.loads(ham)
     kosular = veri["runs"]["workflow_runs"]
     isler = veri["jobs"]["jobs"]
-    if len(isler) != 2 or veri["jobs"]["total_count"] != 2:
+    if not isinstance(isler, list) or len(isler) != 2 or veri["jobs"]["total_count"] != 2:
         raise ValueError("İki CI işi gerekli")
     no = sayi(isler[0]["run_id"])
     esler = [s for s in kosular if s["id"] == no]
-    if len(esler) != 1:
+    if len(esler) != 1 or sayi(esler[0]["id"]) != no:
         raise ValueError("CI koşusu eksik veya yinelenmiş")
     kosu = esler[0]
     basari(kosu)
@@ -73,6 +73,8 @@ def ci(ham):
         sonuc.append(dict(id="H1.14", tarih=gun, commit=tam, kanal=ad+"-tohum",
                           kaynak=f"{no}/{kimlik}", sonuc="geçti", kosu=f"{no}-{kimlik}",
                           sha256=sha256(ham).hexdigest()))
+    if sonuc[0]["kosu"] == sonuc[1]["kosu"]:
+        raise ValueError("Yinelenen CI iş kimliği")
     if {s["kanal"] for s in sonuc} != dis.KANAL["H1.14"]:
         raise ValueError("Windows ve Linux birlikte gerekli")
     return sonuc
@@ -106,8 +108,9 @@ def gunluk(ham):
 
 def acilis(ham, pxe=None):
     satirlar = gunluk(ham)
-    iz = [g6.ayikla(s.encode()) for s in satirlar]
-    imaj = g6.tek([s for s in iz if s], g6.IMAJ)
+    # Serbest metin işaret sayılmaz. Boş yerini koru ki kaynak satırı kaymasın.
+    iz = [g6.ayikla(s.encode()) or "" for s in satirlar]
+    imaj = g6.tek(iz, g6.IMAJ)
     if not imaj or g6.SANAL in iz or g6.acilis(iz, imaj[1])[0] != g6.GECTI:
         raise ValueError("Eksik, sanal veya başarısız G6 açılışı")
     if pxe is not None and (g6.PXE in iz) != pxe:
@@ -146,7 +149,7 @@ def oner(a):
         if yol:
             ham = yol.read_bytes()
             tam, no = oku(ham)
-            kosu = a.takim_kosu if yol == a.g6_takim else a.kosu
+            kosu = (a.takim_kosu or a.kosu) if ad == "H1.6" else a.kosu
             sonuc.append(dict(id=ad, tarih=a.tarih, commit=tam, kanal=kanal,
                               kaynak=f"{kosu}/{yol.name}:{no}", sonuc="geçti",
                               kosu=kosu, sha256=sha256(ham).hexdigest()))
@@ -180,7 +183,7 @@ def ekle(a):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     for ad in ("ci", "etiket", "acilis", "g6-takim", "pxe", "usb"):
         p.add_argument("--"+ad, type=Path)
     p.add_argument("--kosu", default="")
