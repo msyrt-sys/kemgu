@@ -3167,7 +3167,8 @@ uint64_t kdl_tahliye_esik_sonra(const KdlBolge *yeni) {
  * içindedir), tur başında artık yarım bloğu geçtiyse, döngü çıkışında her zaman işarete dönülür. İşaretten sonra açılan bloklar başta,
  * `kdl_bolge_ekle` ile gelenler sondadır. Eşik 0 (sınama) her turda döner. ASan'da işaretin bloğu kapatılır: turun ayırdığı her şey
  * kendi bloğunda durur, dönüşte `free` edilir, kaçan değer görünür. */
-typedef struct { KdlBolgeBlok *bas, *son; KdlBolge *kabuk; uint64_t on, kul, eski_kul; int32_t blok; } KdlBolgeIsaret;
+/* `sinir` ilk alandır: derleyicinin `@kdl.tur`u toplam kullanımı onunla satır içinde karşılaştırır (codegen.kem `tur_yardimci`). */
+typedef struct { uint64_t sinir; KdlBolgeBlok *bas, *son; KdlBolge *kabuk; uint64_t on, kul, eski_kul; int32_t blok; } KdlBolgeIsaret;
 KdlBolge *kdl_bolge_dongu(void) {   /* çoğu döngü az ayırır: ilk blok 1 KB */
     KdlBolge *b = kdl_bolge_olustur();
     if (b) b->ilk_kap = 1024;
@@ -3184,6 +3185,7 @@ KdlBolgeIsaret *kdl_bolge_isaretle(KdlBolge *b) {
     m->bas = b->bas; m->son = b->son; m->kabuk = b->kabuk;
     m->on = b->bas == ilk ? on : 0;
     m->kul = b->bas->kullanilan; m->eski_kul = b->eski_kul; m->blok = b->blok_sayisi;
+    m->sinir = m->eski_kul + m->kul + (kdl_tahliye_esik_ilk() == 0 ? 1 : KDL_BOLGE_VARSAYILAN / 2);
     return m;
 }
 static void bloklari_birak(KdlBolgeBlok *x, const KdlBolgeBlok *dur) {
@@ -3205,8 +3207,7 @@ static void isarete_don(KdlBolge *b, const KdlBolgeIsaret *m, uint64_t kul) {
     b->bas = i.bas; b->son = i.son; b->kabuk = i.kabuk; b->eski_kul = i.eski_kul; b->blok_sayisi = i.blok;
 }
 void kdl_bolge_tur(KdlBolge *b, const KdlBolgeIsaret *m) {
-    uint64_t k = b->eski_kul + b->bas->kullanilan - m->eski_kul - m->kul;
-    if (k >= KDL_BOLGE_VARSAYILAN / 2 || (k && kdl_tahliye_esik_ilk() == 0)) isarete_don(b, m, m->kul);
+    if (b->eski_kul + b->bas->kullanilan >= m->sinir) isarete_don(b, m, m->kul);
 }
 void kdl_bolge_don(KdlBolge *b, const KdlBolgeIsaret *m) { isarete_don(b, m, m->on); }
 

@@ -11,7 +11,8 @@ KOK = Path(__file__).resolve().parents[2]
 IS = KOK / 'tests/hiz172'
 RT = KOK / 'build/kdl_runtime.o'
 KEM = KOK / 'build/kemgu'
-CC = ['clang', '-O2', '-Wall', '-Werror', '-Wno-override-module']
+# Döngü hizası iki tarafta da sabit: yoksa aynı makine kodu yalnız yerleşimden %20 oynuyor.
+CC = ['clang', '-O2', '-falign-loops=64', '-Wall', '-Werror', '-Wno-override-module']
 KIP = ('c', 'g', 'k')
 TOHUM = 24
 

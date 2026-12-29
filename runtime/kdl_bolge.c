@@ -72,6 +72,10 @@ struct KdlBolge {
     KdlBolgeBlok *son;             /* liste sonu; bas == NULL iken anlamsız */
 };
 
+/* Derleyicinin satır içi `@kdl.tur`u bu üç alanı sabit ofsetle okur. */
+_Static_assert(sizeof(void *) != 8 || (offsetof(struct KdlBolge, bas) == 0 && offsetof(struct KdlBolge, eski_kul) == 40
+    && offsetof(KdlBolgeBlok, kullanilan) == 16), "kdl.tur ofsetleri");
+
 /* === Sızıntı-tanığı sayaçları === */
 #ifdef KDL_SAYAC_IP   /* [D-1009] bkz. .h */
 typedef struct KdlSayacBlok {
