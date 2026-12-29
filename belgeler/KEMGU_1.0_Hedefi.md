@@ -25,6 +25,13 @@ maliyet büyüdü: tam takım 269 kapı, kabuk derleme belleği iki kez tavana d
 
 ## Ölçütler
 
+Aşağıdaki metin onaylanan hedefi tanımlar. Güncel ölçümleri
+[durum tablosunda](#durum-tablosu), eski sayılarla bugünkü kapıların
+[karşılaştırmasını](../docs/drivers/codex155_bulgular.md) okuyabilirsin.
+Örneğin H0 için onaylanan karşılaştırma C ile yapılır. Bugünkü
+`calistir_derleme_olcum` süreyi tohum derleyicisiyle karşılaştırır.
+Bu ölçümden C oranı çıkmaz.
+
 ### H0 — Başarım: KEMGU derleyicisi C derleyicisinden yavaş olamaz
 
 "Dil yaptık ama C'den yavaş" bir 1.0 cümlesi olamaz. Derleyici, KEMGU ile yazılmış en büyük
@@ -39,11 +46,11 @@ düzeyinde derlenmiş olarak ölçülür, aynı makinede, aynı girdiyle):
 - ölçüm kapısı bu sınırları SERT hata olarak uygular (geçici tavan yükseltmeleri D-977/D-980
   geri alınır).
 
-**Teşhis (ölçüldü 20.12, kabuk çekirdeği 29 950 satır, `--llvm`):**
+**Tarihî teşhis (20.12.2026, kabuk çekirdeği 29 950 satır, `--llvm`)**
 
 | Yapı | C | KEMGU |
 |---|---|---|
-| bugünkü Makefile (`-O0` C; KEMGU IR optimizasyonsuz) | 2,7 sn / 104 MB | 9,6 sn / 244 MB |
+| 20 Aralık Makefile sürümü (`-O0` C; KEMGU IR optimizasyonsuz) | 2,7 sn / 104 MB | 9,6 sn / 244 MB |
 | ikisi de `-O2` (KEMGU: çalışma zamanı LTO ile içe gömülü) | 1,5 sn / 104 MB | 5,0 sn / 244 MB |
 
 Darboğaz sırasıyla (sayaçlı yapı + `gprof` örneklemesi):
@@ -94,11 +101,6 @@ KEMGU kendi derleyicisiyle derlenir. C derleyicisi (`src/`) üretim yolundan ç�
   (tavanlar D-977/D-980'deki geçici yükseltmelerin geri alınmasıyla).
 - (g) Windows CI ve Linux CI tohumdan başlayarak yeşil.
 
-**Bugün (23.12, D-1018):** C derleyicisi depodan çıktı, son hâli `c-kahin-son` etiketinde. `make` tohumdan başlar. C'nin
-çıktıları donduruldu: tanı, IR yapısı, çalışma sonucu, sözcük/AST dökümü, komut satırı, dil sunucusu ve 17.982 bozuk
-programın hükmü. (e)'deki fark kapılarının yerini bu tablolar aldı. (f) son ölçüm: kabuk derlemesi C'nin 0,63 katı süre
-(`--check` 0,81), bellek 1,04 / 0,74 katı. Açık: bozma taramasındaki 42 sessiz kabul (G79).
-
 ### H2 — Dil 1.0 olarak donar
 
 **Kabul kapısı:** `belgeler/` altında tek bir "KEMGU Dil Tanımı 1.0" (sözdizimi EBNF, 41
@@ -106,8 +108,6 @@ anahtar kelime, yerleşikler, tip kuralları, bellek modeli, panik politikası);
 korpusta pozitif + negatif örnek ve kapı (`check_korpus`, `parse_korpus`); 1.0 sonrası
 uyumluluk sözü (1.0 kaynakları 1.x'te derlenir). Açık dil kararları kapanmış ya da açıkça
 1.0 dışına yazılmış (örn. D8e dinamik çağrı → 1.0 dışı).
-
-**Bugün (28.12)** [Dil tanımı](dil/KEMGU_Dil_Tanimi_1.0.md) ve [uyumluluk kapsamı](surum/1.0.md) taslak olarak mevcut. `make calistir_dil_tanimi` 40 kuralı 106 doğrulamayla sınar. Anahtar sözcük dizininde 46 kayıt var. Ölçütteki 41 ile bu fark ve açık kararlar sürüm öncesinde gözden geçirilmeli.
 
 ### H3 — İlan edilen her güvenlik garantisi kanıtlı
 
@@ -122,8 +122,6 @@ düşmanca korpus + kural başına sabotaj + pozitif şekil (CLAUDE.md "Değişm
 açık; CLAUDE.md "Hız" ilkesi D-780 metnine güncellenir; G6'da 24 saat koşan bir hizmette
 çekirdek ve kullanıcı yığını sınırlı kalır (ölçüm kapısı, eğilim sıfır).
 
-**Bugün (25.12):** tahliye konakta varsayılan, iki çekirdekte açık. Kalan tek ölçüt G6’da 24 saatlik koşu.
-
 ### H5 — KEMGU-OS gerçek x86 donanımında (G6) günlük kullanılabilir
 
 **Kabul kapısı (G6 kapısı `~/g6_kapi.sh` genişler):**
@@ -134,8 +132,6 @@ açık; CLAUDE.md "Hız" ilkesi D-780 metnine güncellenir; G6'da 24 saat koşan
 - USB klavye (Türkçe) + fare;
 - **24 saat dayanıklılık:** ağ hizmeti + periyodik iş yükü, çökme yok, bellek sınırlı;
 - her main birleşmesinde G6 kapısı otomatik koşar (bugün var: KABUK_HAZIR).
-
-**Bugün (28.12)** G6 kabuk işareti açılışı gösterir. `make calistir_pxe107` QEMU’da salt okunur kökten hizmeti, geçici RAM dosyasını ve disk yazma sayaçlarını denetler. G6 üzerinde ayrılmış bölüm, fiziksel giriş, ağ hizmetleri ve 24 saatlik yükün birlikte kabulü açık.
 
 ### H6 — Masaüstü arayüzü (G6'da)
 
@@ -151,22 +147,16 @@ KEMGU-OS'un grafik masaüstü gerçek donanımda fare ve klavyeyle kullanılır.
 - QEMU'da her uygulama için piksel kâhini (bugünkü dalga 42/45/58 kâhinleri genişler);
 - 8 saat masaüstü oturumu (betikli fare/klavye girdisiyle) çökmeden, bellek sınırlı.
 
-**Bugün (28.12)** `make calistir_masa_eslik117` iki mimarinin QEMU masaüstünü karşılaştırır. `make calistir_masa_kabul120` imzalı PXE açılışında altı uygulamayı, 21 çizim adımını ve yazma sayaçlarını sınar. [On dakikalık QEMU provasında](../docs/drivers/codex120_ilerleme.md) 54 tur tamamlandı. G6 ekranı, fiziksel giriş ve sekiz saatlik kabul açık.
-
 ### H7 — ARM64 gerçek donanımda en az bir kart
 
 **Kabul kapısı:** bir fiziksel ARM64 kartta (Pi 4 / Tinker Board / Spark üzerinde
 boot) KEMGU-OS kabuğa açılır; `smp_queue_arm` + bariyer sabotajı (E1d/E1e, D-490):
 sabotajda KIRMIZI, bariyerle YEŞİL.
 
-**Bugün (28.12)** `make calistir_pi_kuyruk` ile QEMU’da ürün ve 24 DC/DSB çifti kaldırılan imaj 32 turu kayıpsız tamamladı. Sabotaj sanal makinede kırmızı vermedi. Fiziksel kartta kabuk açılışının, kuyruk sonucunun ve bariyer sabotajının birlikte kaydı bekleniyor.
-
 ### H8 — Belgeler ve kurulum
 
 **Kabul kapısı:** kurulum kılavuzu (tohumdan derleme, G6'ya PXE/USB), dil kitabı (H2'nin
 öğretici eşi), KEMGU-OS kullanıcı kılavuzu güncel; belge kapıları yeşil; sürüm notları 1.0.
-
-**Bugün (28.12)** `make calistir_kurulum` temiz kopyayı, `make calistir_kurulum_qemu` üç açılış yolunu, `make calistir_kitap` örnekleri, `make calistir_kilavuz` kabuk oturumlarını denetler. [Komut dökümü](../docs/drivers/codex120_komutlar.md) sınanmayan örnekleri ayırır. [Sürüm notları](Surum_Notlari_1.0.md) taslaktır.
 
 ## 1.0 sonrası (kapsam dışı)
 
@@ -176,6 +166,18 @@ protokoller; yeni kripto ilkelleri; ses (sahibinin kararına kadar ertelendi);
 D8e dinamik çağrı.
 
 ## Durum tablosu
+
+Çalışma kopyasında `python3 -B -X utf8 tools/kabul/durum.py` çalıştır.
+`--json` kanıt kaynağını, ölçümü ve kararın gerekçesini de gösterir.
+[Ölçütler](../tools/kabul/olcut.tsv) ve [kullanım](../tools/kabul/README.md)
+ayrı tutulur. Aşağıdaki bölüm `--kayitli --md` ile depodaki kanıtlardan
+üretilir. Yerel koşumlar tabloya kendiliğinden girmez.
+
+Otomatik kapı adları `calistir_` öneki olmadan gösterilir. Fiziksel
+izlerdeki tarih ve commit eski belgenindir. D sütunu ilişkili kararı
+gösterir. Bir satır ancak kendi kanıtı güncelse karşılanır. H2 için
+[dil tanımı](dil/KEMGU_Dil_Tanimi_1.0.md) ve [uyumluluk](surum/1.0.md),
+H8 için [sürüm notları](Surum_Notlari_1.0.md) geçerlidir.
 
 | Ölçüt | Hat | Durum | Kapı | D |
 |---|---|---|---|---|

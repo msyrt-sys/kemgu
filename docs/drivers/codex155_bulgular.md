@@ -42,3 +42,25 @@ ve QEMU provaları her main birleşmesinin fiziksel kaydını sağlamıyor.
 [Eski donanım izleri](../../tools/kabul/fiziksel.tsv) için tarih ve commit
 belgeye aittir. Denenen imajı kesin olarak tanımlamadıkları için kabul
 sayılmazlar.
+
+## Sürüm notlarında kullanılan açık sınırlar
+
+- G186. `stdlib/temel/matematik.kem` içinde Fibonacci 2'den küçük girdiyi,
+  faktöriyel 1'den küçük girdide 1'i döndürüyor. Bu dalgada geçici bir
+  programı `build/kemgu --llvm` ile derleyip Clang ve `build/kdl_runtime.o`
+  ile bağladım. −3 girdisinde iki satır sırasıyla −3 ve 1, çıkış 0.
+  `calistir_kabul155` iki erken dönüşü ayrıca denetliyor.
+  `calistir_bellek_bitti` üst sınırdaki taşmayı ölçüyor.
+- G159. Aynı T yükünü birçok seçenekte tutan iç içe çeşitlerde değer
+  boyutu ve ara kod birlikte büyüyor. 27 Aralık kaydındaki sekiz düzeyli
+  örnekte değer 349.524 bayt. `tools/derleme/uretken_karma.py` tip
+  genişliğini 40 ile sınırlıyor. Bu deneyden bir kullanıcı programı için
+  güvenli azami derinlik çıkmaz.
+- G245. [Dalga 111 ölçümü](codex111_bulgular.md) belirli 1.000 işi
+  sınadı. Bugün `tests/qemu/surec_elf.py` içindeki tahliyeli program
+  listesi genişlemiş olsa da masaüstü, düzenleyici, nc ve ssh için
+  bütün oturum biçimlerinin bellek eğilimi ölçülmüş değil.
+- G109'un D-1110, G242'nin D-1202 ve G243'ün D-1203 kapanışları var.
+  G287'nin C110-001 örneği [yeniden denenmiş](codex120_bulgular.md).
+  Bu satırları güncel kusur olarak aktarmadım. Yeni bir derleyici kusuru
+  saptamadım.
