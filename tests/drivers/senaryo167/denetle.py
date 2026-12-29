@@ -106,8 +106,8 @@ def tarifler(metin):
 def denetle():
     # Doğrudan çağrılan betiğe başka kâhinin sys.path veya sys.modules
     # kalıntıları yardım edemez. -I dışarıdan gelen PYTHONPATH'i de siler.
-    girdi = D/'disk/dalga41_guncel_qemu.py'
-    subprocess.run([sys.executable, '-I', '-B', __file__, str(girdi)], check=True)
+    for girdi in ('disk/dalga41_guncel_qemu.py', 'ses/dalga44_masa_ses_qemu.py'):
+        subprocess.run([sys.executable, '-IB', '-X', 'utf8', __file__, str(D/girdi)], check=True)
     sys.path[:0] = [str(Q), 'tools', 'tools/codex', 'tools/yuk', 'tools/kapi',
                     'tools/g6', 'tools/disk', 'tools/donanim']
     sys.path[:0] = [str(D/ad) for ad in ('disk', 'ag', 'fs', 'uart', 'omur140', 'ses')]

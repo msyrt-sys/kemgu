@@ -15,8 +15,8 @@ import tempfile
 import threading
 import zlib
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "qemu"))
-sys.path.insert(0,'tests/drivers/ag')
+TEST = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(TEST / p) for p in ("qemu", "drivers/ag")]
 import gorunum139
 from dalga41_kur_qemu import SISTEM, YEDEK, acilis_konsolu, bolumler, imaj, komut, ozet
 from dalga12_imaj import DATA, ESP, gpt

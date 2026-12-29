@@ -8,7 +8,8 @@ import wave
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "qemu"))
+TEST = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(TEST / p) for p in ("qemu", "drivers/disk", "drivers/ag")]
 import gorunum139
 from dalga43_masaustu import ACILIS, KOMUT, acilis_konsolu, ayar_dosyasi, baslat
 from dalga43_masaustu import boot, imaj, kapat, piksel_kontrol, tikla, veri_yukle
