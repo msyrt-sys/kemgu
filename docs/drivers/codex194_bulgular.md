@@ -99,3 +99,27 @@ taskset -c 0 python3 -B tests/vektor191/kapi.py --olc
 make -j2 build/bm_x86_start.o
 python3 -B tests/vektor191/konuk.py
 ```
+
+## C194-002 · İki altın kapıda eski dönüşüm beklentisi
+
+`test/check_korpus/tc166_04_vektor_donusum_red.kem` içinde dört dönüşüm
+birlikte sınanıyor. Aşağıdaki iki komut aynı dosyayı reddediyor.
+
+```sh
+build/kemgu --check test/check_korpus/tc166_04_vektor_donusum_red.kem
+build/kemgu --checkdump test/check_korpus/tc166_04_vektor_donusum_red.kem
+```
+
+| Konum | Dönüşüm | Taban | Dalga 194 |
+|---|---|---|---|
+| 2:55 | vektörden skalere | E002 | E002 |
+| 3:47 | skalerden vektöre | E002 | E002 |
+| 4:68 | dört tam32 → dört tam64 | E002 | kabul |
+| 5:70 | dört kesirli32 → dört tam32 | E002 | kabul |
+
+Son iki satır Dalga 194'ün özellikle istediği geçerli işlemlerdir.
+`calistir_altin_cikti` 4.545 satırda ve `calistir_altin_sonuc` 4.018
+satırda yalnız bu girdide fark bildirdi. Mevcut korpus ve bu iki eski
+beklenti kapsam dışında kaldı. Yalnız yeni `cg_vek194_temel.kem` için
+iki çıktı ve üç sonuç satırı eklendi. Entegrasyonda eski ret örneğinin
+ve altın satırlarının birlikte değerlendirilmesi gerekiyor.

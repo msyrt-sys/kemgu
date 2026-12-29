@@ -71,3 +71,64 @@ Kaynak grafı alt make içindeki bağımsız makine örneğini görmedi. 13 işl
 yeni kod üretimi korpus örneğine taşıdım. x86_64'te iyileştirici kullanılmayan
 iç işlevleri sildiğinden ölçülen gövdeleri dışa açtım. İki hedefte de
 sayılar korundu. Yeni korpus 42 verdi. Dil ve kitap örnekleri çalıştı.
+
+## Kapanış
+
+Harita denetiminde bağımsız makine örneği ilk denemede kapsam dışında
+göründü. Örneğin kod üretimi korpusuna taşınmasıyla düzeldi.
+`calistir_kabul155` ilk koşumda dil cümleleri değiştiği için kırmızıydı.
+Dalga 150 ve 159'daki gibi, `test/dilkural129/cumle.tsv` dosyasını
+üretilen cümle ve kanıt haritası olarak değerlendirdim. `dilkural129.yenile`
+ile güncelleyip yalnız değişen vektör cümlesini ve 18 yeni cümleyi gözden
+geçirdim. Eski örneklerin sıra numaraları korundu. İkinci koşum geçti.
+Belge envanterinde iki eski yol zaten kayıtlı, yeni bir kök veya
+`belgeler/` Markdown dosyası yok. Bu yüzden 194 TSV dosyasında yalnız
+başlık var. Sabotaj envanteri yalnız `tools/sabotaj/denetle.py --yaz`
+ile güncellendi. Yeni aday geçici makine çıktısına yapılan dal ve komut
+bozmalarıdır. Araç bunları statik olarak çözemiyor, kapı ikisini de
+iki hedefte yakalıyor. Yüzey haritasında kapı sayısı 418'den 419'a çıktı.
+
+Kök Makefile ve `tests/drivers/Makefile.drivers` ile -j2, kapılar sırayla.
+Altın sonuçtaki x86 konukları bu ağacın build dizininde kilitle sıraya
+alındı. Süreler saniye, sıfır bir saniyenin altıdır.
+
+| Kapı | Sonuç | Süre |
+|---|---|---:|
+| calistir_vektor194 | 191 önkoşulu dahil geçti | 29 |
+| calistir_vektor191 | İki kipte 559 şekil, 8 panik, 11 tanı çifti, 4 tarama geçti | dahil |
+| calistir_codegen_bootstrap | 335.776 IR satırı birebir, 754 dosyada tanılar eşit | 10 |
+| calistir_altin_cikti | C194-002, 4.545 satırda 1 fark | 3 |
+| calistir_altin_sonuc | C194-002, 4.018 satırda 1 fark | 37 |
+| calistir_asan_matris | 17/17 | 12 |
+| calistir_dil_tanimi | 40 kural, 153 doğrulama | 7 |
+| calistir_dilkural129 | 397 cümle, 204 örnek, mevcut C129-002 kaydı sürüyor | 62 |
+| calistir_kabul155 | geçti | 3 |
+| calistir_sabotaj158 | 849 kayıt, 125 çözülemedi, 0 hata | 3 |
+| calistir_kapi_kayit | 996 kayıt | 2 |
+| calistir_kapi178 | geçti | 3 |
+| calistir_kapi_kapsam | 631/631 | 2 |
+| calistir_kapi_butcesi | 58 test, shellcheck kurulu olmadığından 1 atlama | 7 |
+| calistir_uretilenler | 65 güncel | 5 |
+| calistir_belge_baglari | 150 belge | 2 |
+| calistir_belge154 | geçti | 6 |
+| calistir_tarif_tasinabilir | 159 dosya | 0 |
+| calistir_tani136 | 235 kısa ileti, 130 sabit ek | 1 |
+| calistir_simd_llvm_test | 5/5 | 0 |
+| calistir_chatgpt_kopru | dil kartı ve 322 test geçti | 70 |
+| lint | geçti | 8 |
+
+İki altın kapının tek farkı C194-002. Korpus ve eski altın satırlar
+değişmedi. Sonuç kapısının ilk adımı kırmızı olduğundan ikinci adımı
+`python3 -B tests/altin/sonuc_test.py --derleyici build/codegen`
+ile ayrıca çalıştırdım. Beş üyelik ve kaynak bozması yakalandı.
+Yalnız yedi yapay fark bekleyen son denetim mevcut farkla birlikte
+başarısız oldu. Beklentiyi gevşetmedim.
+
+Ek olarak iki hedefin IR'ı `opt -passes=verify` ile doğrulandı. Son
+derleyicinin konak ve x86_64 matrisleri önceki ölçüm IR'larıyla aynı.
+Görev dosyasında ayrıca sıralanmış bir ek havuz yoktu.
+
+30 Aralık 00.01 TSİ. Yaklaşık 22 dakika. Tabanla fark 24 yol, bunun
+biri başlangıçtaki görev dosyası. Görev commit'inden sonra 23 yol.
+`git diff --check h0/vektor` temiz. Dal değişikliği, birleştirme,
+rebase, push ve PR yok.
