@@ -1,23 +1,36 @@
 kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_etkin_yaz, du_belge_ekle, du_belge_sec,
     du_belge_bul, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_yapistir, du_tus, du_duzelt, du_geri_al, du_metin_baytlari, du_bul, du_sonraki_eslesme, du_degistir, du_goto, DU_GECMIS_SINIRI };
-kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_ekle, du_sil, du_atla, du_ileri, du_geri, du_bas, du_son, du_bayt, du_dikey, du_goster, du_satir, du_sutun };
-kullan drivers::duzenle::renk::{ DuRenkDurumu, du_renk_durumu, du_renkler };
+kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_ekle, du_sil, du_atla, du_ileri, du_geri, du_bas, du_son, du_bayt, du_dikey, du_goster, du_indeks_kur, du_satir_bas, du_satir, du_sutun };
+kullan drivers::duzenle::renk::{ DuRenkAlani, DuRenkDurumu, du_renk_durumu, du_renkler };
 kullan drivers::ortak::utf8::{ utf8_coz };
 
 işlev du_yukle(t: &değişken DuTampon,yol: metin,p: tam64) -> tam64 {
     değişken fd: tam64 = sis_ac(yol,0);
     eğer fd == -2 { ver 0; } eğer fd < 0 { ver fd; }
+    // Satır başlangıçlarını kopyalarken topla. Çok sık satır sonlarında
+    // ek belleği sınırla ve tamponun dizinsiz yolunu kullan.
+    değişken baslar: Dizi<tam32> = [0];
+    değişken indeks: mantıksal=t.boy==0;
     değişken sonuc: tam64 = 1;
     iken sonuc > 0 {
         sonuc=sis_oku(fd,p,4096);
         eğer sonuc > (262144-t.boy olarak tam64) { sonuc=-27; }
+        eğer sonuc>0 ve dizi_boyut(t.veri)==0 {
+            t.veri=dizi_olustur(sonuc olarak tam32);
+        }
         değişken i: tam64 = 0;
         iken i < sonuc {
             değişken b: tam32 = sis_bayt_al(p+i);
-            eğer b == 0 { sis_kapat(fd); ver -22; }
-            dizi_ekle(t.veri,b olarak dtam8); t.boy=t.boy+1; i=i+1;
+            eğer b == 0 { t.boy=t.boy+(i olarak tam32); sis_kapat(fd); ver -22; }
+            dizi_ekle(t.veri,b olarak dtam8); i=i+1;
+            eğer b==10 ve indeks {
+                eğer dizi_boyut(baslar)<4096 { dizi_ekle(baslar,t.boy+(i olarak tam32)); }
+                değilse { indeks=yanlış; }
+            }
         }
+        t.boy=t.boy+(i olarak tam32);
     }
+    eğer sonuc==0 ve indeks { du_indeks_kur(t,baslar); }
     sis_kapat(fd); ver sonuc;
 }
 
@@ -42,8 +55,10 @@ işlev du_kaydet(t: &değişken DuTampon,yol: metin,p: tam64) -> tam64 {
 // İlk 8192 bayt çizim ve dosya tamponu, ikinci yarı iletişim içindir.
 işlev du_durum_ekle(p: tam64,n: tam32,m: metin) -> tam32 {
     değişken i: tam32=0;
-    iken i<metin_uzunluk(m) ve n+i<8191 {
-        sis_bayt_koy(p+((n+i) olarak tam64),metin_bayt(m,i) olarak tam32);
+    değişken boy: tam32=metin_uzunluk(m);
+    değişken bas: tam64=sis_metin_adres(m);
+    iken i<boy ve n+i<8191 {
+        sis_bayt_koy(p+((n+i) olarak tam64),sis_bayt_al(bas+(i olarak tam64)));
         i=i+1;
     }
     ver n+i;
@@ -54,10 +69,22 @@ işlev du_durum_sayi(p: tam64,n: tam32,a: tam32) -> tam32 {
     eğer i<8191 { sis_bayt_koy(p+(i olarak tam64),48+a%10); i=i+1; }
     ver i;
 }
+// p, du_renkler tarafından görünür aralığa kırpılmış parçanın başıdır.
+// Eşzamanlı çizimden sonra geçici sonlandırıcının yerini geri yükle.
+işlev du_renk_ciz(p: tam64,y: tam32,x: tam32,alan: DuRenkAlani) {
+    değişken bit: tam64=p+((alan.son-alan.bas) olarak tam64);
+    değişken eski: tam32=sis_bayt_al(bit);
+    sis_bayt_koy(bit,0);
+    sis_hucre(y olarak tam64,x olarak tam64,sis_dize(p),alan.renk,1056832);
+    sis_bayt_koy(bit,eski);
+}
+
 işlev du_ciz(t: &değişken DuTampon,yol: metin,ileti: metin,p: tam64,sat: tam32,sut: tam32,numara: mantıksal) {
     değişken pay: tam32 = 0;
     eğer numara ve sut>8 { pay=8; }
     du_goster(t,sat-1,sut-pay);
+    değişken sy: tam32=du_satir(t,t.yer);
+    değişken sx: tam32=du_sutun(t,t.yer);
     sis_ekran_temizle(1056832);
     değişken bas: tam32 = 0; değişken y: tam32 = 0;
     değişken n: tam32=metin_uzunluk(yol);
@@ -65,18 +92,26 @@ işlev du_ciz(t: &değişken DuTampon,yol: metin,ileti: metin,p: tam64,sat: tam3
         ve metin_bayt(yol,n-2)==101 ve metin_bayt(yol,n-1)==109;
     değişken kabuk: mantıksal=n>=3 ve metin_bayt(yol,n-3)==46 ve metin_bayt(yol,n-2)==107 ve metin_bayt(yol,n-1)==115;
     değişken renk: DuRenkDurumu=du_renk_durumu();
-    iken y < t.ust {
-        değişken satir_son: tam32=du_son(t,bas);
-        eğer kem { du_renkler(t,&değişken renk,bas,satir_son,satir_son,satir_son,yanlış); }
-        bas=satir_son+1; y=y+1;
-    }
+    // KEMGU'da çok satırlı yorum ve ham dizge durumu baştan izlenir.
+    eğer kem {
+        iken y<t.ust {
+            değişken satir_son: tam32=du_son(t,bas);
+            du_renkler(t,&değişken renk,bas,satir_son,satir_son,satir_son,yanlış);
+            bas=satir_son+1; y=y+1;
+        }
+    } değilse { bas=du_satir_bas(t,t.ust); }
     y=0;
     iken y < sat-1 ve bas <= t.boy {
         eğer pay>0 {
-            değişken sayi: metin = tam_metin((t.ust+y+1) olarak tam64);
-            değişken bos: metin=metin_kes("       ",0,7-metin_uzunluk(sayi));
-            değişken sutun: metin=metin_birlestir(metin_birlestir(bos,sayi)," ");
-            sis_hucre(y olarak tam64,0,sutun,10531008,1056832);
+            değişken sayi: tam32=t.ust+y+1;
+            değişken h: tam64=7;
+            sis_bayt_koy(p+8,0); sis_bayt_koy(p+7,32);
+            iken h>0 {
+                h=h-1;
+                eğer sayi>0 { sis_bayt_koy(p+h,48+sayi%10); sayi=sayi/10; }
+                değilse { sis_bayt_koy(p+h,32); }
+            }
+            sis_hucre(y olarak tam64,0,sis_dize(p),10531008,1056832);
         }
         değişken i: tam32 = du_atla(t,bas,t.sol);
         değişken son: tam32 = du_atla(t,i,sut-pay);
@@ -87,17 +122,12 @@ işlev du_ciz(t: &değişken DuTampon,yol: metin,ileti: metin,p: tam64,sat: tam3
         değişken satir_son: tam32=du_son(t,son);
         eğer kem veya kabuk {
             için alan: du_renkler(t,&değişken renk,bas,satir_son,i,son,kabuk) {
-                değişken uzunluk: tam32=alan.son-alan.bas;
                 değişken sutun: tam32=du_sutun(t,alan.bas)-t.sol;
-                değişken k: tam32=0;
-                iken k<uzunluk { sis_bayt_koy(p+(k olarak tam64),du_bayt(t,alan.bas+k)); k=k+1; }
-                sis_bayt_koy(p+(k olarak tam64),0);
-                sis_hucre(y olarak tam64,(pay+sutun) olarak tam64,sis_dize(p),alan.renk,1056832);
+                du_renk_ciz(p+((alan.bas-i) olarak tam64),y,pay+sutun,alan);
             }
         }
         bas=satir_son+1; y=y+1;
     }
-    değişken sy: tam32 = du_satir(t,t.yer); değişken sx: tam32 = du_sutun(t,t.yer);
     değişken boy: tam32=du_durum_ekle(p,0,yol);
     boy=du_durum_ekle(p,boy,"  ");
     boy=du_durum_sayi(p,boy,sy+1); boy=du_durum_ekle(p,boy,":"); boy=du_durum_sayi(p,boy,sx+1);

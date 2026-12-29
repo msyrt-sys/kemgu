@@ -1,0 +1,19 @@
+işlev deney(yol: metin,p: tam64) -> tam64 {
+    eşleş daha_oku("/veri/t.txt",p) {
+        hata(e)=>{ver 51;}
+        tamam(d)=>{
+            olc(p);
+            eğer kag_esit(yol,"tekrar") {
+                değişken i: tam32=0;
+                iken i<4 {
+                    eğer daha_bul(d,sis_metin_adres("aaaaaaaaaaaaab"),14,0)!= -1 { ver 55; }
+                    i=i+1;
+                }
+            }
+            eğer daha_bul(d,sis_metin_adres("aaaaaaaaaaaaab"),14,0)!= -1 { ver 52; }
+            eğer daha_bul(d,sis_metin_adres("#"),1,17)!=17 { ver 53; }
+            eğer daha_bul(d,sis_metin_adres("aaa#"),4,250)!=250 { ver 54; }
+        }
+    }
+    ver 0;
+}

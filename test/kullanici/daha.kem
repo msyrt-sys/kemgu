@@ -77,10 +77,16 @@ işlev daha_desen(p: tam64,b: tam64) -> tam32 {
 işlev daha_es(d: DahaDosya,b: tam64,n: tam32,satir: tam32) -> mantıksal {
     değişken i: tam64 = dizi_al(d.satir,satir);
     değişken son: tam64 = daha_son(d,satir+1);
+    eğer n<=0 { ver n==0; }
+    değişken uzak: tam64=(n olarak tam64)-1;
+    değişken son_bayt: tam32=sis_bayt_al(b+uzak);
     iken (n olarak tam64)<=son-i {
-        değişken j: tam32 = 0;
-        iken j<n ve sis_bayt_al(d.yer+i+(j olarak tam64))==sis_bayt_al(b+(j olarak tam64)) { j=j+1; }
-        eğer j==n { ver doğru; }
+        // Uzun ortak öneki karşılaştırmadan önce son baytı ele.
+        eğer sis_bayt_al(d.yer+i+uzak)==son_bayt {
+            değişken j: tam32 = 0;
+            iken j<n-1 ve sis_bayt_al(d.yer+i+(j olarak tam64))==sis_bayt_al(b+(j olarak tam64)) { j=j+1; }
+            eğer j==n-1 { ver doğru; }
+        }
         i=i+1;
     }
     ver yanlış;

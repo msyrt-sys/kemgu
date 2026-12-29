@@ -25,7 +25,17 @@ işlev sekizlik(b: Dizi<dtam8>, ofs: tam32, n: tam32) -> sonuç<tam64, metin> {
 }
 işlev alan_adi(b: Dizi<dtam8>, ofs: tam32, n: tam32) -> metin {
     değişken uzun: tam32 = 0;
-    iken uzun < n ve oku_u8(b, ofs + uzun) != 0 { uzun = uzun + 1; }
+    değişken ascii: mantıksal = doğru;
+    iken uzun < n ve oku_u8(b,ofs+uzun)!=0 {
+        eğer oku_u8(b,ofs+uzun)>127 { ascii=yanlış; }
+        uzun=uzun+1;
+    }
+    eğer ascii {
+        değişken ad: Dizi<tam8> = dizi_olustur(uzun);
+        değişken i: tam32=0;
+        iken i<uzun { dizi_ekle(ad,b[ofs+i] olarak tam8); i=i+1; }
+        ver metin_baytlardan(ad,0,uzun);
+    }
     ver utf8_kodla(utf8_bayt_coz(b, ofs, uzun));
 }
 genel işlev tar_listele(b: Dizi<dtam8>) -> sonuç<Dizi<TarGirdisi>, metin> {
@@ -41,13 +51,12 @@ genel işlev tar_listele(b: Dizi<dtam8>) -> sonuç<Dizi<TarGirdisi>, metin> {
         eğer değil imza_esit(b, ofs + 257, "ustar") { ver hata("imza"); }
         değişken beklenen: tam64 = 0;
         eşleş sekizlik(b, ofs + 148, 8) { hata(e) => { ver hata(e); } tamam(v) => { beklenen = v; } }
-        değişken saglama: tam64 = 0;
+        // Sağlama alanı sekiz boşluk sayılır. İki dilimde alan sınaması yok.
+        değişken saglama: tam64 = 8*32;
         değişken i: tam32 = 0;
-        iken i < 512 {
-            eğer i >= 148 ve i < 156 { saglama = saglama + 32; }
-            değilse { saglama = saglama + (oku_u8(b, ofs + i) olarak tam64); }
-            i = i + 1;
-        }
+        iken i < 148 { saglama=saglama+(oku_u8(b,ofs+i) olarak tam64); i=i+1; }
+        i=156;
+        iken i < 512 { saglama=saglama+(oku_u8(b,ofs+i) olarak tam64); i=i+1; }
         eğer saglama != beklenen { ver hata("saglama"); }
         değişken boy: tam64 = 0;
         eşleş sekizlik(b, ofs + 124, 12) { hata(e) => { ver hata(e); } tamam(v) => { boy = v; } }
