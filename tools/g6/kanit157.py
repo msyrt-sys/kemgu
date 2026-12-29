@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from kosucu import masa120
+from yuk.kabul_egilim import egilim
 
 GECTI, KALDI, YOK = 'geçti', 'kaldı', 'ölçülemedi'
 MADDELER = ('H5.1', 'H5.2', 'H5.3', 'H5.4', 'H5.6', 'H5.7', 'H5.8', 'H5.9',
@@ -93,6 +94,34 @@ def yazma(v, turlar):
     return GECTI, f'çekirdek girişinde iç/USB 0/0, {len(turlar)} tur ve sonda 0/0'
 
 
+def ekran_karari(v, dakika, turlar):
+    # Kâhin hem ürünün hazır satırını hem M120 sırasını ve sağlamalarını okur.
+    hazir = tek(v, HAZIR)
+    ilk = next((s for s in v if s.startswith('M120 ')), None)
+    if 'M120 HATA' in v:
+        return (KALDI, 'M120 konuk hatası'), (KALDI, 'oturum kesildi')
+    if not hazir or not ilk or not sirali(v, KABUK, hazir[0], ilk):
+        eksik = YOK, 'hazır satırı veya tur başlangıcı yok'
+        return eksik, eksik
+    kod, bilgi = masa120.karar(('\n'.join(v)+'\n').encode(), dakika)
+    piksel = (GECTI, KALDI, YOK)[kod], bilgi
+    if kod:
+        return piksel, piksel
+    if dakika < 480:
+        return piksel, (YOK, '5 dk prova, 480 dk gerekli')
+
+    # Tek bir uzun duraklama, 8 saat betikli kullanıcı yükü sayılamaz.
+    zaman, heap, bos = zip(*(tuple(int(s.split()[i]) for i in (3, 6, 7)) for s in turlar))
+    if any(b-a > 180000 for a, b in zip((0, *zaman), zaman)):
+        return piksel, (YOK, '180 saniyeden uzun örnek aralığı')
+    # Dalga 107 ile aynı yönde eğilim ve dört standart hata sınırı.
+    for ad, deger, yon in (('heap', heap, 1), ('boş sayfa', bos, -1)):
+        olcum = egilim(zaman, deger)
+        if yon*olcum['egim'] > olcum['sinir']:
+            return piksel, (KALDI, f'{ad} tüketimi artıyor')
+    return piksel, (GECTI, bilgi)
+
+
 def sonuc(v, ayar, olay):
     durum, bilgi = acilis(v, ayar['beklenen'])
     if durum != GECTI:
@@ -116,6 +145,9 @@ def sonuc(v, ayar, olay):
     r['H5.4'] = YOK, ram+', ayrılmış bölüme yazılmadı'
     turlar = [s for s in v if s.startswith('M120 ') and s.split()[2:3] in (['TUR'], ['SON'])]
     r['H5.6'] = yazma(v, turlar)
+    piksel, oturum = ekran_karari(v, ayar['dakika'], turlar)
+    r['H6.1'] = r['H6.2'] = piksel
+    r['H6.5'] = oturum
     kira = tek(v, KIRA)
     try:
         bagli = kira and int(IPv4Address(kira[1])) and sirali(v, KABUK, 'DHCP OK', kira[0], 'AG DURUM bagli')

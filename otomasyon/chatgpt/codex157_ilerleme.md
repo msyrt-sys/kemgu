@@ -7,3 +7,4 @@ Seçici tam takıma düşerse yalnız izinli kapılar çalıştırılır.
 2. 07.51 — İmaj damgası, dosya/SOL/Unix soketi, ağ yankısı ve devam günlüğü. NVMe'siz OVMF kaydının izinli 542 satırı fikstür oldu. İki test geçti. Kopyada commit denetimini kaldırınca eski imaj testi kırmızı. Seçili rc 2, aynı üretilen tablo.
 3. 07.52 — USB kaynağı, klavye ve fare gözlemleri isteğe bağlı ve süreli. Üç test geçti. Cevapsız fareyi geçti sayan değişiklik kırmızı. Seçili rc 2, aynı tablo.
 4. 07.53 — Başlangıç ve bitiş örnekleri ile ara sayaçlar denetlendi. Dört test geçti. Yalnız son örneği okuyan sabotaj kırmızı. Seçili rc 2, aynı tablo.
+5. 07.54 — 21 GOP adımı masa120.karar ile denetleniyor. 5 dk prova ve yapay 480 dk seri dizisi dahil altı test geçti. Eğilim kuralı kaldırılınca her turda bir sayfa kaybı testi kırmızı. Seçili rc 2, aynı tablo.
