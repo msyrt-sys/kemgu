@@ -123,6 +123,7 @@ def hata(k):
     # Başarılı özetlerdeki “0 hata” sayacını ve meşru “hatalı” sözcüğünü koru.
     temiz = re.sub(r"\b0 hata\b", "", k.gunluk)
     temiz = re.sub(r"^Sabotaj hata reddedildi \(ABI hata satırı\)$", "", temiz, flags=re.M)
+    temiz = re.sub(r"^ABI hata: [1-9]\d* satır$", "", temiz, flags=re.M)
     if m := KIRMIZI.search(temiz):
         return f"günlükte {m[0]}"
     if not k.commit:

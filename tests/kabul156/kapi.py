@@ -1,5 +1,8 @@
 """Kabul raporunun kaynak ve günlük bozma sınamaları."""
 from collections import Counter
+from contextlib import redirect_stdout
+from io import StringIO
+import os
 from copy import deepcopy
 import hashlib
 import subprocess
@@ -42,6 +45,32 @@ class Oran(unittest.TestCase):
                     for m in (ad, "H0.6"):
                         self.assertEqual(c_son.karar(m, c_gunluk(veri))[0], "açık" if ek else "karşılandı")
         self.assertEqual(c_son.karar("H0.6", c_gunluk(ornek_c()).replace("4/4", "3/4"))[0], "açık")
+
+    def test_olcum_yolu(self):
+        # Gerçek ölçüm işlevi her aşımı üst kapının hata listesine taşımalı.
+        with (patch.dict(os.environ, {"RUNNER_ENVIRONMENT": ""}),
+              patch.object(c_son.sys, "platform", "linux"),
+              patch.object(c_son.subprocess, "run", return_value=Mock(returncode=0)),
+              patch.object(c_son, "hazirla"), patch.object(c_son, "olc") as olc,
+              TemporaryDirectory() as td):
+            for ad in (None, *c_son.MADDELER):
+                v = ornek_c()
+                if ad:
+                    i = c_son.MADDELER.index(ad)
+                    for ornek in v[c_son.KIPLER[i//2]]:
+                        ornek[i%2] *= 2
+                olc.side_effect = [v["llvm"], v["check"]]
+                log = StringIO()
+                with redirect_stdout(log):
+                    hatalar = c_son.denetle(td, lambda: (v["makine"], [0]))
+                self.assertEqual([h.split()[0] for h in hatalar], [ad] if ad else [])
+                self.assertEqual("C-SON-SERT" in log.getvalue(), not ad)
+            olc.reset_mock()
+            log = StringIO()
+            with redirect_stdout(log):
+                c_son.denetle(td, lambda: ("yabancı", [0]))
+            olc.assert_not_called()
+            self.assertIn("ölçülemedi", log.getvalue())
 
     def test_iki_kat(self):
         v = ornek_c()
@@ -204,6 +233,11 @@ class Takim(unittest.TestCase):
             calistir_kabul155="KABUL155 OK\nKABUL156 OK\nDERLEYICI build/kemgu=build/codegen sha256="+"a"*64,
             calistir_anahtar_kelime_kapisi="=== anahtar kelime kapısı: 41 sözcüğün tamamı gramerde geçiyor ===")
         return gunluk
+
+    def test_abi_sayaci(self):
+        s = "ABI hata: 24 satır\nSabotaj hata reddedildi (ABI hata satırı)"
+        self.assertFalse(kanit.hata(replace(self.g6, gunluk=s)))
+        self.assertTrue(kanit.hata(replace(self.g6, gunluk=s+"\n1 hata")))
 
     def test_cli(self):
         gunluk = self.ornek()

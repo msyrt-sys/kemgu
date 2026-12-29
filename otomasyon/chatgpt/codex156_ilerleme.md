@@ -35,3 +35,11 @@ ile önce hedefler okunur. Yasak hedefi çağıracak test_secili yürütülmez.
   Örnek sayısına metin içi açıklama da girmişti, dil okuyucusuyla
   117 gerçek blok sayıldı. Seçim test_tumu. Köprü rc 0, kart + 322
   test, 324 doğrulama satırı, 0 atlama.
+- [x] 7 · 07.58–08.01. Bölüm 6 temiz commit ile 14/14 ve 11
+  otomatik kapanış. kabul155 genişletildi. Ek iki test doğrudan
+  dört aşımın üst hata listesine gittiğini ve ABI sayacının gerçek
+  hatayı örtmediğini denetler. Bellekte 12/12 ayrı kod bozumu
+  yakalandı. İlk üretilenler denetiminde test/ornekler dizin adı
+  tüm güncel örnekleri ölçüm girdisi gibi gösterdi. Yalnız birleştirilen
+  dosyaları açmak T040 verdi. Arşiv kabuğunun kendi dizinini ithallerle
+  açınca iki kip de 0, LLVM 12.517.923 bayt. Seçim test_tumu.

@@ -70,15 +70,18 @@ def karar(ad, metin):
 def hazirla(dizin):
     # Tüm ithaller de aynı tarihî ağaçtan gelir. Yalnız sabit girdiyi aç,
     # C kaynağı ve derleyicisi normal ölçüm yoluna girmez.
-    arsiv = subprocess.check_output(["git", "archive", TABAN["girdi"], "runtime", "drivers",
-                                     "stdlib", "test/ornekler", "test/x86_heap_bagla.py",
-                                     "test/bm_x86_uefi_harness.sh"])
-    subprocess.run(["tar", "-xf", "-"], cwd=dizin, input=arsiv, check=True)
-    tarif = (dizin / "test/bm_x86_uefi_harness.sh").read_text(encoding="utf-8")
+    girdi = TABAN["girdi"]
+    tarif = subprocess.check_output(["git", "show", girdi+":test/bm_x86_uefi_harness.sh"],
+                                    encoding="utf-8")
     rt = re.search(r'^RT="(.+)"$', tarif, re.M)[1].split()
     rt += ["runtime/kem_tahliye.kem"]
     rt += re.search(r'kem_os_x86_kabuk\.kem\) RT="\$RT (.*?)"', tarif)[1].split()
     rt += ["test/ornekler/kem_os_x86_kabuk.kem"]
+    # Kabuk dizinindeki ithaller de girdinin parçasıdır (örneğin iz adları).
+    ornekler = Path(rt[-1]).parent.as_posix()
+    arsiv = subprocess.check_output(["git", "archive", girdi, "runtime", "drivers", "stdlib",
+                                     "test/x86_heap_bagla.py", ornekler])
+    subprocess.run(["tar", "-xf", "-"], cwd=dizin, input=arsiv, check=True)
     yol = dizin / "work/comb.kem"
     yol.parent.mkdir()
     yol.write_bytes(b"".join((dizin / p).read_bytes() for p in rt))
