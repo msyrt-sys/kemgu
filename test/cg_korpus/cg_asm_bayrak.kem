@@ -1,0 +1,18 @@
+// [D-1613] asm bayrakları bozar: `a < b` karşılaştırması asm'den önce hesaplanıp dallanması sonraya kalabilir.
+// Derleyici bozulmayı bildirmezse seçim asm'nin bıraktığı bayraktan okunur (beklenen 42).
+işlev sec(a: tam32, b: tam32) -> tam32 {
+    değişken x: tam32 = a + 7;
+    değişken k: mantıksal = a < b;
+    güvensiz {
+        satıriçi_asm {
+            mimari: x86_64
+            şablon: r#"xorl %eax, %eax
+cmpl $$1, %eax"#
+            bozulan("~{rax}")
+            bozulan("~{cc}")
+        }
+    }
+    eğer k { ver x; }
+    ver b;
+}
+işlev main() -> tam32 { ver sec(1, 30) + sec(50, 34); }

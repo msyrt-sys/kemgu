@@ -1,0 +1,26 @@
+// [D-1614] Aynı kusurun ikinci biçimi (beklenen 42, eskiden çöküyordu).
+işlev v64(x: tam64) -> vektör<tam64, 2> { ver vektor_doldur(x); }
+
+işlev main() -> tam32 {
+    değişken opt = değer([v64(100), v64(101)]);
+    değişken i: tam64 = 0;
+    iken doğru {
+        eğer i == 6000 {
+            eşleş opt {
+                değer(d) => {
+                    eğer dizi_boyut(d) != 2 { ver 3; }
+                    eğer (vektor_eleman(dizi_al(d, 0), 0) != 8589934592) veya (vektor_eleman(dizi_al(d, 1), 1) != 8589934593) { ver 3; }
+                    ver 42;
+                }
+                hiç => { ver 3; }
+            }
+        }
+        değişken cop: metin = metin_birlestir("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF_", tam_metin(i));
+        değişken cz: Dizi<vektör<tam64, 2>> = [v64(7777777777), v64(7777777778)];
+        eğer i == 2500 {
+            opt = değer([v64(8589934592), v64(8589934593)]);
+        }
+        i = i + 1 + (metin_uzunluk(cop) olarak tam64) - (metin_uzunluk(cop) olarak tam64) + (dizi_boyut(cz) olarak tam64) - 2;
+    }
+    ver 3;
+}
