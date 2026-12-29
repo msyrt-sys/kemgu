@@ -1,0 +1,27 @@
+// python3 -c "print(hex(0x54e00000-4096), hex(0x55000000-256*4096))"
+// İkinci PID aynı fiziksel BSS, öbek ve yığın sayfalarını temiz görmeli.
+küresel değişken nobet179: tam64=0;
+// Çekirdek ve geçiş kodu XMM15'i kullanmaz. Uyku ayrı bir dilim gerektirir.
+çıplak işlev iz179_oku() -> tam64 {
+    değişken a: tam64=0;
+    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"movq %xmm15,$0"# çıktı("=r",&a) bozulan("~{memory}") } }
+    ver a;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    güvensiz {
+        eğer iz179_oku()!=0 { ver 34; }
+        eğer argc==2 {
+            satıriçi_asm { mimari: x86_64 şablon: r#"pcmpeqd %xmm15,%xmm15"# bozulan("~{memory}") }
+            eğer sis_uyu(1)!=0 veya iz179_oku()!= -1 { ver 35; }
+            nobet179=179;
+            kag_koy(0x54dff000,0,179);
+            kag_koy(0x54f00000,0,179);
+            eğer nobet179!=179 veya sis_alan(0x54dff000,0)!=179 veya sis_alan(0x54f00000,0)!=179 { ver 30; }
+            ver 0;
+        }
+        eğer nobet179!=0 { ver 31; }
+        eğer sis_alan(0x54dff000,0)!=0 { ver 32; }
+        eğer sis_alan(0x54f00000,0)!=0 { ver 33; }
+    }
+    ver 0;
+}

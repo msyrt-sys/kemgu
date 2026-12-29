@@ -1,0 +1,9 @@
+tests/drivers/hiz179/*	calistir_x86_surucu_seri calistir_arm_smp_surec
++tests/drivers/mk/179-hiz.mk	calistir_x86_surucu_seri calistir_arm_smp_surec
++tools/hizos/arm179.py	calistir_arm_smp_surec
++runtime/mimari/arm64/kem_vfs_hw.*	calistir_arm_smp_surec
+docs/drivers/codex179*	calistir_belge_baglari
+otomasyon/chatgpt/codex179*	calistir_belge_baglari
+runtime/mimari/x86_64/kem_surec_hw.kem	calistir_bm_x86_surec calistir_bm_x86_surec_abi calistir_bm_x86_smp_surec calistir_x86_surucu_seri
+runtime/mimari/x86_64/kem_ekran_bga.kem	calistir_bm_x86_ekran calistir_x86_surucu_seri
++runtime/mimari/arm64/kem_surec_hw.kem	calistir_arm_smp_surec calistir_arm_smp_paralel calistir_arm_smp_saglamlik calistir_x86_surucu_seri

@@ -2,6 +2,7 @@
 from collections import Counter
 from hashlib import sha256
 from pathlib import Path
+from struct import unpack_from
 from time import monotonic_ns
 
 from dalga12_kahin import boot
@@ -43,6 +44,14 @@ def acilis(c, say, kaydet):
 def kos(w, kaydet):
     elf = w/'masaustu.elf'
     derle(DERLEYICI, Path('test/kullanici/masaustu.kem'), elf)
+    # Dalga 108'deki son program önbelleği yalnız PT_LOAD dosya baytlarını tutar.
+    veri = elf.read_bytes()
+    ph, = unpack_from('<Q', veri, 32)
+    boy, adet = unpack_from('<HH', veri, 54)
+    yuk = sum(n for i in range(adet)
+              for tip, n in [unpack_from('<I28xQ', veri, ph+i*boy)] if tip == 1)
+    print('Masaüstü ELF yükü', yuk)
+    assert 0 < yuk <= 1_572_864, yuk
     sim = semboller(elf)
     say = Iz(w, elf)
     usb, nvme, sata = imajlar(w, {}, masaustu=elf.read_bytes())
@@ -63,6 +72,7 @@ def kos(w, kaydet):
         def kare(ad, olay):
             bos_masa_bellek(c, sim)
             ilk = goruntu()
+            cubuk = c.sayi('hiz173_cubuk')
             piksel = c.sayi('ksv_sunulan_piksel')
             bas = say.yol_iz.stat().st_size
             once = say.oku()
@@ -73,7 +83,11 @@ def kos(w, kaydet):
             fark = say.fark(once)
             iz = say.olay(bas)
             alan = c.sayi('ksv_sunulan_piksel')-piksel
-            ek = {}
+            # Görüntü farkı gibi pay da ilk 776 satırdan gelir. Bağımsız
+            # saat güncellemelerini ayrıca raporla, bütçeden gizleme.
+            saat = c.sayi('hiz173_cubuk')-cubuk
+            alan -= saat
+            ek = dict(cubuk=saat)
             if ad == 'tus':
                 irq = next(n for k, n in iz if k == 'kdl_ps2_irq')
                 gop = next(n for k, n in iz if k == 'ksv_gop_dikdortgen' and n > irq)

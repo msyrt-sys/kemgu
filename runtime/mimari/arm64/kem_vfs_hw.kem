@@ -4449,6 +4449,12 @@ işlev av_elf_cocuk(d: &değişken KabukDisk,r: tam64,yol: tam64,adresler: tam64
     }
     ver 0;
 }
+// Tek işlemcide SMP başlatılmadıysa kas_adet sıfır kalabilir.
+// SVC 91'in saydığı her işlemci için SVC 94 kayıt döndürür.
+çıplak işlev av_islemci_sayisi() -> tam64 {
+    güvensiz { eğer kas_adet>1 { ver kas_adet; } }
+    ver 1;
+}
 işlev av_elf_hizmet(d: &değişken KabukDisk,r: tam64,num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
     eğer av_elf_cocuk_mu(num) {
         eğer num==67 ve kg_oku64(r+112)==0 { ver -13; }
@@ -4506,11 +4512,11 @@ işlev av_elf_hizmet(d: &değişken KabukDisk,r: tam64,num: tam64,a: tam64,b: ta
         kg_yaz64(r+104,son); ver 0;
     }
     eğer num==60 { ver ael_liste(a,b); }
-    eğer num==91 { güvensiz { eğer kas_adet>1 { ver kas_adet; } } ver 1; }
+    eğer num==91 { ver av_islemci_sayisi(); }
     eğer num==92 { ver kak_sahip()-1; }
     eğer num==93 { eğer a!= -1 ve a!=kak_sahip()-1 { ver -22; } ver 0; }
     eğer num==94 {
-        güvensiz { eğer a<0 veya a>=kas_adet veya c<64 { ver -22; } }
+        eğer a<0 veya a>=av_islemci_sayisi() veya c<64 { ver -22; }
         değişken boy: tam64=64; eğer c>=80 { boy=80; }
         eğer değil afd_aralik(b,boy,doğru) { ver -14; }
         güvensiz { memset(b olarak *tam8,0,boy); }
