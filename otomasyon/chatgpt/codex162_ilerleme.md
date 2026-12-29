@@ -55,3 +55,10 @@ zorunluluğu olan son kapı tüm grupları baştan derler.
   örneğinin diskteki gerçek UTF-8 baytlarını ve hatada dosya oluşmadığını denetler.
 - `make -j2 calistir_gercek162` 27,48 sn, 434/434 geçti. Bölüm 7 seçimi
   14 sn, rc=2, yalnız bekleyen yüzey haritası.
+
+## 8 · Okur kılavuzu
+
+- 40 satır, 52 geçerli yerel bağ. Kaynak kümesi ile kılavuzun bağladığı 51
+  KEMGU dosyası birebir eşit. Belgeler dizinine tek bağlantı eklendi.
+  Bölüm 8 seçimi 13 sn, rc=2, yalnız kapanışta üretilecek yüzey haritası.
+  Belge envanteri 150, kaçış kolu 9/9.
