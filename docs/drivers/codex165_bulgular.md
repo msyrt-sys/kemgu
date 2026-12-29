@@ -158,3 +158,25 @@ adım, C165-004 için bağlama adımı ret verir.
     done
 )
 ```
+
+## LLVM duyarlılığı
+
+`make matris163_bozma` ilk dört araç kontrolünden sonra
+[LLVM denemelerini](../../tests/matris163/llvm_bozma.py) çalıştırır.
+Her özgün kaynak iki kipte yeşil olmalı. Yalnız `dene0` içinde tek
+eşleşme değişir, yerel ikiz korunur. Yeniden bağlama ya da yürütme
+hatası yakalama sayılmaz. Matrisin kendi karşılaştırması yeni bir
+yanlış değer bildirmeli. Dokuz bozmanın dokuzu da iki kipte yakalandı.
+Sessiz kalan yok.
+
+| Üretilen IR'de değişiklik | Yakalayan birleşim | Gözlenen fark |
+|---|---|---|
+| Bütün yazmayı kaldır | `çift_değişir/tam64/bütün` | İki okumada 8589934631 yerine 9 |
+| İlk yazmayı kaldır | `eşleş_başvurusu/tam64/iki_yaz` | Sonuç doğru, ara değer 29 yerine 9 |
+| Geçici değerin yerine adresini al | `geçici/tam64/f` | 8589934631 yerine adres |
+| Kopyaya adresi geçir | `tur_başvurusu/tam64/kopyala` | Eski değer 9 yerine adres |
+| 32 bite daralt ve sıfırla genişlet | `alan_başvurusu/tam64/ikinci` | Üç okumada 39 |
+| 8 bite daralt ve sıfırla genişlet | `yük_başvurusu/dtam64/bütün` | İki okumada 33 |
+| İlk iki argümanın çağrı sırasını değiştir | `sıra/yalın/argüman` | Sonuç 123, iz 123 yerine 213 |
+| İlk iki alanın çağrı sırasını değiştir | `sıra/etiketli/yapı` | Sonuç 123, iz 312 yerine 132 |
+| Sağ komşuyu değiştir | `alıcı_alan/tam64/değiştir` | 47 yerine 46 komşu kontrolünde −501 verdi |

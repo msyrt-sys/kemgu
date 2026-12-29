@@ -53,3 +53,10 @@ Seçim geçti, kısa matris 42,69 sn, 2134 ölçüm.
 Küçük örnekler, kurallar ve karşılıkları bulgular belgesinde.
 20 yeni birleşim × 2 kip ve önceki 12 kayıt birebir eşleşti.
 Seçim geçti, kısa matris 46,02 sn, 2134 ölçüm.
+
+## 7 · Duyarlılık
+
+11.26 · `make matris163_bozma` 123,70 sn, rc=0. Eski dört araç
+denetimi ve dokuz LLVM bozması × iki kip yakalandı. Her bozma öncesi
+aynı IR iki kipte doğru. Değişiklikler yalnız geçici ana.ll içinde.
+Seçim geçti, kısa matris 42,87 sn, 2134 ölçüm.

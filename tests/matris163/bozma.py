@@ -52,3 +52,5 @@ if __name__ == "__main__":
     dene("kâhin", "yeni sapma ('yerel/tam8/oku', '-O0') yanlış değer, beklenen '-92 -92', gelen '-93 -93'")
     dene("kayıt", "bayat açık satırı ('yerel/tam8/oku', '-O0')")
     print("MATRIS163 BOZMA OK 4/4")
+    subprocess.run([sys.executable, "-B", "-X", "utf8", Path(__file__).with_name("llvm_bozma.py")],
+                   check=True)

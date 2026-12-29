@@ -110,12 +110,15 @@ def olumlu(grup, kipler=KIPLER):
                 yield from bol(sorun, (kip,))
                 continue
             for d, gelen in zip(grup, satirlar, strict=True):
-                if d.sinif == "belirsiz":
-                    yield d, kip, "gözlem", gelen
-                    continue
-                n = beklenen(d)
-                sinif = "doğru" if gelen == f"{n} {n}" else "yanlış değer"
-                yield d, kip, sinif, gelen
+                yield degerlendir(d, kip, gelen)
+
+
+def degerlendir(d, kip, gelen):
+    if d.sinif == "belirsiz":
+        return d, kip, "gözlem", gelen
+    n = beklenen(d)
+    sinif = "doğru" if gelen == f"{n} {n}" else "yanlış değer"
+    return d, kip, sinif, gelen
 
 
 def olumsuz(d):
