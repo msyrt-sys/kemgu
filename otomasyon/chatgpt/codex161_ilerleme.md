@@ -36,3 +36,27 @@ entegrasyona bırakıldı.
   - Sonuç yok sayıldı → iptal edilen koşu kabul edildi
   - Bayatlık kapatıldı → bayat CI kabul edildi
   - Eksik birleşme gizlendi → eksik birleşme gizlendi
+- [x] 8 · 09.40 TSİ · Kapanış. Yeni kapı doğrudan `test_tumu` ve
+  `kapi_sinifi_diger` önkoşulu. QEMU veya ağ kullanmıyor. Tek başına
+  5,04 sn, 18 sınama ve 4 bozma geçti. Kabul155'e bir boş rapor
+  sınaması da eklendi. [Bulgular](../../docs/drivers/codex161_bulgular.md).
+
+## Son doğrulama
+
+- `make -j2 test_secili TABAN=0dc571f57` 551 sn, rc=0. Yedi hedef,
+  sıfır atlama. `calistir_chatgpt_kopru` kart ve 322 test geçti.
+  x86_64 QEMU belge kapısı 8 kaynak, 178 komut, 30 konu geçti.
+- `make -j2 calistir_kanit161 calistir_kapi_kayit calistir_kapi_kapsam calistir_kapi_butcesi calistir_uretilenler calistir_kapi_secici calistir_kapi_yuzey`
+  28 sn, rc=0. 967 kapı, 631 çağrı kalıbı, 65 güncel dosya.
+  Bütçenin 58 koşucu sınamasında tek atlama var. ShellCheck kurulu değil.
+- `make -j2 -f tests/drivers/Makefile.drivers calistir_kabul155`
+  5,69 sn, rc=0. 156 için 18 sınama ve 12 bozma, 155 için 22 sınama geçti.
+- `make -j2 -f tests/drivers/Makefile.drivers lint` 17,88 sn, rc=0.
+- `durum.py --takim tools/kabul/takim.txt --json` çıktısındaki
+  33 eksik birleşmenin tümü bağımsız `git log --first-parent --merges`
+  ile aynı. Yerel origin/main ucu `6e5d5c0c2`. Eşik boş. Kayıtlı
+  Markdown tablosu hedef belgesine eşit. Beş ölçütün tamamı kayıt bekliyor.
+- Taban farkında 19 izinli dosya. Fiziksel kayıt değişmedi, dış
+  kayıtta yalnız başlık var. Görev dosyası değişmedi. Üretilen iki
+  harita ve kabul tablosu ayrı kapanış commit'inde. Toplam yaklaşık
+  26 dakika. Görev dosyasında ayrı ek havuz tanımlanmamış.
