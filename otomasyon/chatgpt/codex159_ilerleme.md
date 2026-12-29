@@ -18,3 +18,6 @@ yalnız bölüm kapıları koşuldu.
    döküm ve düzeltme geçti. 52 farklı ileti 53 örnekte sınandı (ön ve
    son `++` aynı öneri). `tani136.py` 234 metin ve 119 sabit ek, 37
    ek programla geçti. Seçici tam takımı seçti.
+
+3. [Bulgular](../../docs/drivers/codex159_bulgular.md) · Aynı kapıda
+   80 ilk ve 4 artık tanı iki sürümde eşit. Seçici tam takımı seçti.
