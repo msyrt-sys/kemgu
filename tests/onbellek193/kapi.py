@@ -56,6 +56,7 @@ def dene(w, imaj, dosyalar, cpu, acik):
 
         isler = simge(imaj, 'ael_isler')
         iz = []
+        bas = []
 
         def kos(ad):
             # ELF yüklemesi ve onun FAT sektörleri sayımın dışında.
@@ -67,6 +68,8 @@ def dene(w, imaj, dosyalar, cpu, acik):
             pid = sayac(q, w, r+64)
             cekirdek = sayac(q, w, sayac(q, w, r+144)+96)-1
             iz.append((pid, cekirdek))
+            # Küçük ELF de önbellekten yüklenir. Onun isabetleri burada biter.
+            bas[:] = durum()
             once = say.oku()
             ilk = io(q)
             c.yaz(b'x')
@@ -84,7 +87,6 @@ def dene(w, imaj, dosyalar, cpu, acik):
         assert not taban
         for ad, adet in [('kucuk', 1), ('buyuk', 256), ('dizin', 1)]:
             ilk = kos(ad)
-            bas = durum()
             son = kos(ad)
             assert ilk['rd_operations'] > taban['rd_operations']
             if acik:
