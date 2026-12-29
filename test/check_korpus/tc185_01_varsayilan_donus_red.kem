@@ -1,4 +1,4 @@
-// [D-1269] GEÇERLİ ama bugün kanıtlanamayan program (G289): varsayılan metodun `T`si başvuru sayılır, G006. Gevşetme (D-1246, D-1264) üç kaçış açtı: `tc185_02`.
+// [D-1269] GEÇERLİ ama bugün kanıtlanamayan program (G289): varsayılan metodun `T`si başvuru sayılır, G006. Gevşetme (D-1246, D-1264) üç kaçış açtı: `tc185_02`. [D-1484] Alıcısı başvuru olan `f1`, `f7`, `f8`, `f9` artık geçer.
 yapı N { x: tam32; }
 özellik Cv<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c(); } işlev e(&kendin, t: T) -> T { ver t; } işlev ka<K>(&kendin, x: K) -> K { ver x; } }
 yapı G<U> { v: U; }

@@ -256,6 +256,7 @@ DT-BEL-001.23	Lineer olmayan çeşit, `seçimlik` ve `sonuç` değerlerinde yap�
 DT-BEL-001.24	Dinamik dizi kopyalarında öğeler ve boy paylaşılır.	çalışma sonucu	check,dump	bfa4174827d0958053a010ee0593f973c3031d46f7e2d98c27af2594d9103264
 DT-BEL-001.25	Bir metin değişkenine yeni değer atamak eski metni değiştirmez.	çalışma sonucu	check,dump	568df92d74dc2dd54c0aa08fd876e5c2bf09311d474f09198e2e89db0129302a
 DT-BEL-001.26	Kapanışın döndürdüğü kap, yakaladığı kaptır; ömrü ona göre sorulur.	ret	check	a954859d3abf36f42905d80935d6db0e7633f579ea90a2f6592e69303f72c68d
+DT-BEL-001.27	Kapanışın `T`sini kaba koyan işleve başvuru taşıyan `T` bağlanamaz (G006).	ret	check	64bae22aaae4abca10ec3ed2831e83031f2135698b2c72bbc0da931ab25bd2e0
 DT-BEL-002.01	Bir lineer bağlama her çıkış yolunda bir kez tüketilir.	ret	DT-BEL-006#1	a4382a309786a34c0bf38a930b2139ff7d429622677dab20c684067646e047d4
 DT-BEL-002.02	`kullan` iç değeri alır.	çalışma sonucu	DT-BEL-002#1	ddeb077800e4f4d28443c5edf0589df5812076d28308ec86766e45b9ff55a241
 DT-BEL-002.03	`imha` değeri bırakır.	kabul	DT-BEL-006#1	f37138d313d01ff373539ab17c26bf537738db0827f69ded42a4b58a2b87ace7
