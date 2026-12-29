@@ -106,7 +106,6 @@ tests/drivers/uart/masa_oturum.py	119	c	İşlem süresi veya askı gözcüsü ·
 tests/drivers/uart/masa_oturum.py	127	c	Süre kaydı · oturum_olc · print('H6 TUR', tur, round(monotonic()-bas, 3), *o, ozet, sha256(v).hexdigest(), flush=True)	düşük değer	yüksek değer
 tests/drivers/uart/masa_oturum.py	140	c	İşlem süresi veya askı gözcüsü · oturum_olc · if yol and len(kayit) < dakika and monotonic()-bas >= 60*(len(kayit)+1):	iş erken biter	geç örnek veya tavan riski
 tests/drivers/uart/masa_oturum.py	145	c	Süre kaydı · oturum_olc · satir.update(gecen_sn=round(monotonic()-bas, 3), zaman=time(),	düşük değer	yüksek değer
-tests/drivers/uart/omur86_ek.py	80	a	yuk.elf 9500 tik canlı kalır	geç gözlemde doğal çıkış	çizim veya giriş gecikirse PID düşer
 tests/drivers/uart/usb80.py	140	c	İşlem süresi veya askı gözcüsü · modül · t = monotonic()	iş erken biter	geç örnek veya tavan riski
 tests/drivers/uart/usb80.py	144	c	Süre kaydı · modül · print('USB SURE', round(monotonic()-t, 2))	düşük değer	yüksek değer
 tests/drivers/uygulama/ps_qmp.py	61	a	top ve yığın eşlemesi	erken çıkış	yük sürer, olay gecikebilir
@@ -263,7 +262,7 @@ tests/qemu/dalga31_zaman_kahin.py	15	c	Zamanlanmış komutun gözlem penceresi	a
 tests/qemu/dalga31_zaman_kahin.py	24	c	Süre sözleşmesi · kos · bekle(c, p, b'ZAMANLA calisti 1\nvakit\n', monotonic(), .30)	erken dönüşü yakalar	geç yanıt veya tavan riski
 tests/qemu/dalga31_zaman_kahin.py	35	c	Süre sözleşmesi · kos · ilk = monotonic()	erken dönüşü yakalar	geç yanıt veya tavan riski
 tests/qemu/dalga32_agac_kahin.py	37	d	Yetim kökten önce işini bitirir	ölçüme girer	eksik CPU payı
-tests/qemu/dalga32_agac_kahin.py	42	d	Canlı dal ilk yaprağı bitirip uyur	ikinci işe geçebilir	ilk yaprak yarım
+tests/qemu/dalga32_agac_kahin.py	43	d	Canlı dal ilk yaprağı bitirip uyur	ikinci işe geçebilir	ilk yaprak yarım
 tests/qemu/dalga32_agac_kahin.py	50	a	İki parçalı eski iş yeni ölçüm boyunca yaşar	erken çıkış	sonlandırma geç kalır
 tests/qemu/dalga32_arm_tcp_kahin.py	184	c	İşlem süresi veya askı gözcüsü · buyuk · bas=monotonic()	iş erken biter	geç örnek veya tavan riski
 tests/qemu/dalga32_arm_tcp_kahin.py	188	c	İşlem süresi veya askı gözcüsü · buyuk · assert monotonic()-bas<180, (yollanan,toplam)	iş erken biter	geç örnek veya tavan riski
@@ -382,7 +381,10 @@ tests/qemu/ileti97.py	80	c	İşlem süresi veya askı gözcüsü · modül · ba
 tests/qemu/ileti97.py	91	c	Süre kaydı · modül · print(f"İletiler {monotonic()-bas:.1f} sn")	düşük değer	yüksek değer
 tests/qemu/ilk109.py	26	c	Açılış ölçümü · gozle · bas = monotonic_ns()	daha erken istem	konak çekişmesi süreyi artırır
 tests/qemu/ilk109.py	29	c	Açılış ölçümü · gozle · ornek.append((monotonic_ns()-bas)/1e6)	daha erken istem	konak çekişmesi süreyi artırır
+tests/qemu/is_kahin.py	48	a	UDP eşinin işareti 15 s içinde, arada ekran ve isler okunur	yanıtı bekler	ekran doğrulanmadan 3 ile çıkabilir
 tests/qemu/is_kahin.py	49	d	IS HAZIR ve kabuk istemi	sıra değişebilir	hazırlık gecikir
+tests/qemu/is_kahin.py	65	a	UDP eşinin işareti 15 s içinde, arada durdur ve sürdür	ön plana döner	ikinci onplan öncesi çıkabilir
+tests/qemu/is_kahin.py	66	d	Tuş bekleyen işin hazırlık satırı ve kabuk istemi	sıra değişebilir	iki tam satır beklenir
 tests/qemu/is_kahin.py	82	a	isler ve %3	erken çıkış	yük sürer, olay gecikebilir
 tests/qemu/kabuk102.py	31	a	iş sinyali ve bekle	erken çıkış	yük sürer, olay gecikebilir
 tests/qemu/kabuk102.py	39	a	iş sinyali ve bekle	erken çıkış	yük sürer, olay gecikebilir
@@ -403,6 +405,7 @@ tests/qemu/kilavuz_oturum.py	146	c	İşlem süresi veya askı gözcüsü · mod�
 tests/qemu/kilavuz_oturum.py	149	c	İşlem süresi veya askı gözcüsü · modül · sure = time.monotonic() - bas	iş erken biter	geç örnek veya tavan riski
 tests/qemu/klavye16_kahin.py	216	a	Ctrl+C ve arka PID	erken çıkış	yük sürer, olay gecikebilir
 tests/qemu/klavye16_kahin.py	218	a	Ctrl+C ve arka PID	erken çıkış	yük sürer, olay gecikebilir
+tests/qemu/klavye16_kahin.py	236	a	girdisay 20 komutunun tanımlı penceresi içinde 5600 tuş IRQ teslimi	FIFO taşmaması için sekizli her paket doğrulanır	konuk 2000 tikte hedef sayıya ulaşamazsa toplam tutmaz
 tests/qemu/klavye16_kahin.py	263	a	Ön plan hesabı doğal çıkış bekler	erken biter	çıkış gecikir
 tests/qemu/klavye16_kahin.py	265	d	Enter bırakmadan önce ön PID gözlenir, ardından doğal çıkış	PID penceresi daralır	dönüş gecikir
 tests/qemu/masa100.py	52	c	İşlem süresi veya askı gözcüsü · kaydirma_olc · baslangic = monotonic_ns()	iş erken biter	geç örnek veya tavan riski
@@ -488,12 +491,12 @@ tests/qemu/smp_saglamlik_kahin.py	116	c	İşlem süresi veya askı gözcüsü ·
 tests/qemu/smp_saglamlik_kahin.py	117	c	İşlem süresi veya askı gözcüsü · al · while monotonic() < son:	iş erken biter	geç örnek veya tavan riski
 tests/qemu/smp_saglamlik_kahin.py	118	c	İşlem süresi veya askı gözcüsü · al · a = cerceve_oku(es.al(max(0.001, son - monotonic())))	iş erken biter	geç örnek veya tavan riski
 tests/qemu/smp_saglamlik_kahin.py	130	a	sürekli yük, tabanda düzeltildi	canlı kalır	yük sürer, olay gecikebilir
-tests/qemu/smp_surec_kahin.py	185	d	Boru açıldıktan sonra dört canlı CPL3 ve 64 dilim	çocuk önce biter	örnek gecikir
 tests/qemu/smp_surec_kahin.py	190	c	Rapor, konuk sayacıyla birlikte · tur · bas = monotonic()	duvar süresi azalır	sayaç ve konak ayrılır
+tests/qemu/smp_surec_kahin.py	203	d	Boru açıldıktan sonra dört canlı CPL3 ve 64 dilim	çocuk önce biter	örnek gecikir
 tests/qemu/smp_surec_kahin.py	219	c	Rapor, konuk sayacıyla birlikte · tur · gecen = monotonic() - bas	duvar süresi azalır	sayaç ve konak ayrılır
 tests/qemu/surec103.py	76	a	iki durdurulmuş ASID	erken çıkış	yük sürer, olay gecikebilir
 tests/qemu/surec103.py	104	d	FP işi bitince tablo boş olmalı	hemen görülür	tablo boşalması beklenir
-tests/qemu/surec_kahin.py	94	b	OLMAMALI · boşta heap veya seri değişimi	pencere boyunca sessiz kalmalı	geç olay gözlem dışına taşabilir
+tests/qemu/surec_kahin.py	93	b	OLMAMALI · boşta heap veya seri değişimi	pencere boyunca sessiz kalmalı	geç olay gözlem dışına taşabilir
 tests/qemu/surec_kahin.py	299	c	İşlem süresi veya askı gözcüsü · cocuk_kos · bas = time.monotonic()	iş erken biter	geç örnek veya tavan riski
 tests/qemu/surec_kahin.py	313	c	Süre kaydı · cocuk_kos · print(f"Çocuklar son PID={son_pid}, {time.monotonic()-bas:.2f} sn", flush=True)	düşük değer	yüksek değer
 tests/qemu/surec_kahin.py	463	a	PID 2 iki dilim	erken çıkış	yük sürer, olay gecikebilir

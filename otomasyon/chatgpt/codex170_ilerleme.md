@@ -42,3 +42,43 @@ takımlar entegrasyona bırakıldı. Seçici yalnız listeleme kipinde denetlend
   İki kesilmiş oturumun tamamlanmayan çalışmaları yeniden başlatıldı.
 - C170-001. ARM 1 vCPU'da 91 → 1 ve 94(0,p,80) → -22. İki hızda
   tekrarlandı. build/d170/duzelt kopyasında 94 iki hızda da 0 döndü.
+- 17.29. C170-001 için geçici çekirdek düzeltmesiyle 1/4 vCPU ve
+  iki hızda 39 kare, 156 bölge geçti. Eksik C0 kabul edilmiyor.
+  VFS kilitleri ve boru ABI 1/4 vCPU iki hızda geçti.
+- 17.33. Bozmalarda eski arka, V1, ps, iş, Ctrl+C, öncelik, kabuk
+  102, ARM 103 ve 75, erken dönüş yüzünden reddedildi. Aynı ret
+  SMP geç örneğinde, üç ağaç eşzamanlamasında, uyku, altı
+  yuva, kilitle, izleme 34, masa 103, boşta 106 ve parola denemelerinde
+  gözlendi. Tabanda bekle 8 toplanmış yetim için hatalı sonuç bekliyor.
+  Ağda eski akış toparlanmayı gördü, kesinti anındaki bağımsız
+  gözlemler 2 (hat açık), 0 tik ve yankı yok değerleriyle kırmızı.
+  OLCU111 + 100 ms gecikmede iki mimaride 30 ms erken, olay koşulu
+  iki hızda yeşil. Tekrarlanabilir arka deneyi için bulgular §7.
+- 17.37. Kapı kaydı 980, kapsam 631/631, bütçe, taşınabilir tarifler
+  144, belge bağları 150 ve ChatGPT kartı ile 322 sınama geçti.
+  C169-007 için kural169 58 geçiş, 41 kitap örneği ve 45 ek ölçümle
+  geçti. İki belge türevi DOKUNMA alanında kaldı. Çalışma ağacında
+  calistir_belge154, calistir_uretilenler ve lint kırmızı. Lint'in
+  bağımsız gövdesi yeşil. build/d170/kopya içinde iki türev yeniden
+  üretilince aynı üç kapı ve 65/65 üretim denetimi geçti. Altı satır
+  değişen yerel yama için git apply --check başarılı.
+- 17.39. 530 satırlık ara envanter, 34 a, 43 b, 439 c ve 14 d.
+  Yalnız ELF listesindeki omur86 adı çıkarıldı, girdisay 20 ölçümü
+  eklendi. Dokuz taban kâhini QEMU'suz kuralla kırmızı. Ayrı PID
+  değişkenleri ve çok satırlı ps için örnekler dahil dört test ve
+  762 Python dosyası yeşil.
+- 17.43. 4 vCPU arka senaryosu iki hızda geçti. 8042 olmadan
+  USB kolunda özgün 15 toplamla 32 PID, heap +0 ve 44786 boş
+  çerçeve doğrulandı (188,29 ve 279,35 s). Tek UDP beklemesi 1 ms
+  olunca iş 3 ile çıktı. İki dinleyicinin sinyale kadar beklediği
+  iş kâhini 47,45 ve 66,62 s ile iki hızda geçti. Son envanter
+  173 dosyada 533 satır (36 a, 43 b, 439 c, 15 d). Taban satır
+  numaraları, dolu alanlar ve yinelenen anahtarlar denetlendi.
+- Kapanış. Senaryo 167 (374 betik, 228 senaryo), kayıt, kapsam,
+  bütçe, bağlar, taşınabilir tarif ve köprü yeniden geçti.
+  calistir_sabotaj158 819 kayıt, 95 çözülemeyen, 0 hata. Geniş takım
+  yaş kaydı yok. Yeni dolaylı kayıt yuk170.py satır 43. Çağrı anında
+  her parçanın bir kez geçtiği zorunlu. Tablo yalnız
+  `python3 -B tools/sabotaj/denetle.py --yaz` ile yenilendi.
+  Son seçim test_tumu olduğu için çalıştırılmadı. 216591b38'e göre
+  44 dosya kapsam içinde, git diff --check temiz. Push ve PR yok.
