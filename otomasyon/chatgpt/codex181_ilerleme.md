@@ -32,3 +32,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 - İkinci CPU_ON reddinde ilk AP'nin geç IRQ açışı 45 ile kırmızı. RD ve yığınlar önceden hazırlanıyor. BSP tüm hazırlık bitince işlemci sayısını bırakma yazımıyla yayımlıyor, hatada 1 yayımlıyor. AP başarısızlıkta IRQ açmadan başlangıçtaki duruşa dönüyor. Geri alma 45.
 - İlk TCG dört CPU deneyi kırmızı. QMP'de AP2 ve AP3'ün yığını 0 idi. Objdump'ta dc cvac içindeki cmp dış karşılaştırmanın bayraklarını eziyordu. Asm'ye eksik cc bildirimi eklenince cmp yeniden dalın önüne geldi. Bu bir kaynak bildirimi eksikliği.
 - Seçici tam takım. `calistir_onarim181 calistir_hiz174 calistir_arm_smp calistir_arm_smp_ipi` 87 sn. TCG GICv2/v3 ve KVM GICv3 × 1/2/4/8 CPU, 12 DTB/QMP/seri eşleşmesi. Küçük RAM alt deneyi yukarıdaki gibi.
+
+## 4d. Y3 ve ağ E4 · 20.13
+
+- Eski kapatma 61, ağ çağrısız tur 60. FD bağı hemen çözülüyor. Ortak kabuk ve ön plan adımında pompa 300 ms gecikmeli ACK'lerle sırayla 65536 baytı, FIN'i ve TIME_WAIT'i tamamladı. Yeniden kullanılan fd'nin hazır biti ezilmedi. İlk çözümde kalıcı doluluk kaydı sızdırdı (67). Sahipsiz soket için ilerleme olmadığında sekiz azami RTO (480 s) sınırı ekledim. İlerledikçe yenilenir.
+- Geri alma 60, erken silme 61, vade kaldırma 67. Seçici tam takım. `calistir_onarim181` ve hiz176'nın yedi konak deneyi geçti. Hız deneyi yalnız gönderim döngüsünü ayırıyor.

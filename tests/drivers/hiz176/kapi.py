@@ -56,7 +56,7 @@ def ag(w, tcp, arm, vfs, vnet):
 
     # Gerçek pompa döngüsünün yalnız MMIO ve IP uçlarını değiştir.
     pompa = govde(vfs, 'av_ag_pompa')
-    i = pompa.index('değişken b: TcpBag=*t;')+len('değişken b: TcpBag=*t;')
+    i = pompa.index('değişken kalan: tam32=', pompa.index('değişken b: TcpBag=*t;'))
     j = pompa.index('*t=b;', i)
     halka = next(l for l in vfs.splitlines() if l.startswith('sabit AV_TCP_HALKA:'))
     soket = oku(DIZIN/'soket.kem.in')+halka+'\n'+govde(vfs, 'av_tcp_oku')+'''

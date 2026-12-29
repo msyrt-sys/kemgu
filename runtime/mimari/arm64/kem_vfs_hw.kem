@@ -2604,7 +2604,26 @@ işlev av_oksuz_adim(d: &değişken KabukDisk) -> mantıksal {
     }
     ver ilerledi;
 }
+// Kabuk ve ön plan aynı turdan geçer. Ağ çağrısı beklemeyen bir
+// süreçte de ACK, yeniden iletim ve kapanış sürelerini işle.
+işlev av_ag_ilerlet(d: &değişken KabukDisk) {
+    güvensiz {
+        eğer sk_alan==0 veya dizi_boyut(d.elf_ag)==0 { ver; }
+        değişken i: tam32=0;
+        iken i<SK_ADET {
+            değişken k: tam64=sk_alan+(i olarak tam64)*SK_ADIM;
+            eğer kg_oku64(k)!=0 {
+                değişken v: AvElfAg=dizi_al(d.elf_ag,0);
+                av_ag_pompa(&değişken v);
+                dizi_yaz(d.elf_ag,0,v);
+                ver;
+            }
+            i=i+1;
+        }
+    }
+}
 işlev av_is_adim(d: &değişken KabukDisk,p: &değişken AvKabuk) -> mantıksal {
+    av_ag_ilerlet(d);
     // Aynı turda hazır ELF köklerini birlikte gönder. Betik ve disk
     // hizmetleri aşağıdaki döngüde kendi kullanıcısıyla sırayla yürür.
     güvensiz {
@@ -4852,6 +4871,11 @@ sabit AV_TCP_HALKA: tam32=65536;
 sabit AV_BAG: tam64=128;
 sabit AV_FD: tam64=768;
 sabit AV_MAC: tam64=776;
+sabit AV_KAPANIS: tam64=784;
+sabit AV_KALAN: tam64=792;
+// TCP'nin sekiz denemelik üst bütçesi. Kalıcı sıfır pencere veya
+// iade edilmeyen TX tamponunda motorun yeniden iletim sayacı işlemez.
+sabit AV_ILERLEME_MS: tam64=8*60000;
 yapı AvHalka { rx: Dizi<dtam8>; tx: Dizi<dtam8>; }
 yapı AvElfAg { ag: ArmAg; halkalar: Dizi<AvHalka>; }
 sabit AFD_TCP: tam64= -6;
@@ -4970,6 +4994,19 @@ işlev av_ag_pompa(v: &değişken AvElfAg) {
                 } değilse eğer (*p).tcp!=0 {
                     değişken t: *TcpBag=(*p).tcp olarak *TcpBag;
                     değişken b: TcpBag=*t;
+                    // Kabul bekleyen çocuk da fd'sizdir. Yalnız uygulamanın
+                    // bıraktığı sokette artık okuyucusu olmayan veriyi tüket.
+                    eğer fd==0 ve (*p).dinleyen==0 ve b.kapat ve b.rx_boy>0 {
+                        tcp_rx_tuket(&değişken b,b.rx_boy);
+                    }
+                    eğer fd==0 ve (*p).dinleyen==0 ve b.kapat ve b.durum!=TCP_SURE_BEKLE {
+                        eğer (b.tx_boy olarak tam64)<kg_oku64(k+AV_KALAN) {
+                            kg_yaz64(k+AV_KALAN,b.tx_boy olarak tam64);
+                            kg_yaz64(k+AV_KAPANIS,simdi+AV_ILERLEME_MS);
+                        } değilse eğer simdi>=kg_oku64(k+AV_KAPANIS) {
+                            b.hata_kodu= -110; b.durum=TCP_KAPALI;
+                        }
+                    }
                     // Her sokete sınırlı sıra ver. Pencere, RTO ve Nagle
                     // kararını her kesit için TCP motoru yeniden verir.
                     değişken kalan: tam32=8;
@@ -4988,7 +5025,7 @@ işlev av_ag_pompa(v: &değişken AvElfAg) {
                     eğer b.rx_boy>0 veya b.durum==TCP_KAPAT_BEKLE veya b.durum==TCP_KAPALI veya b.durum>=TCP_KAPANIYOR { bit=bit|1; }
                     eğer b.durum==TCP_KAPALI {
                         bit=bit|4;
-                        eğer (*p).dinleyen!=0 { kg_yaz64(k,0); }
+                        eğer (*p).dinleyen!=0 veya fd==0 { kg_yaz64(k,0); }
                     }
                     eğer (b.durum==TCP_BAGLI veya b.durum==TCP_KAPAT_BEKLE) ve b.tx_boy<dizi_boyut(b.tx) { bit=bit|2; }
                 }
@@ -5033,12 +5070,15 @@ işlev av_ag_birak(d: &değişken KabukDisk,s: tam64) {
             değişken v: AvElfAg=dizi_al(d.elf_ag,0);
             değişken t: *TcpBag=(*p).tcp olarak *TcpBag;
             değişken b: TcpBag=*t;
+            // FD hemen yeniden kullanılabilir. TCP kaydı son ACK ve
+            // TIME_WAIT bitene kadar dört alanla eşleşmeye devam eder.
+            kg_yaz64(k+AV_FD,0);
+            kg_yaz64(k+AV_KALAN,b.tx_boy olarak tam64);
+            kg_yaz64(k+AV_KAPANIS,arm_ag_ms(&değişken v.ag)+AV_ILERLEME_MS);
             tcp_kapat_iste(&değişken b); *t=b;
-            değişken son: tam64=arm_ag_ms(&değişken v.ag)+200;
-            iken arm_ag_ms(&değişken v.ag)<son ve (*t).durum!=TCP_KAPALI ve (*t).durum!=TCP_SURE_BEKLE {
-                av_ag_pompa(&değişken v);
-            }
+            av_ag_pompa(&değişken v);
             dizi_yaz(d.elf_ag,0,v);
+            ver;
         }
         kg_yaz64(k+AV_FD,0); kg_yaz64(k,0);
     }

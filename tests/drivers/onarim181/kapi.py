@@ -40,7 +40,11 @@ def soket():
     ortak = oku("test/ornekler/kem_os_vfs_ortak.kem")
     kod = kes(ortak, "sabit SK_ADET:", "işlev sk_port_bul(")
     kod += kes(v, "sabit SK_ADIM:", "yapı AvHalka")
-    kod += govde(v, "av_ag_pompa")
+    kod += govde(v, "av_ag_pompa") + govde(v, "av_ag_birak")
+    if "işlev av_ag_ilerlet(" in v:
+        kod += govde(v, "av_ag_ilerlet")
+    tur = kes(govde(v, "av_is_adim"), "-> mantıksal {", "// Aynı turda hazır ELF")
+    kod += "işlev tur181(d: &değişken KabukDisk) " + tur + "ver doğru; }\n"
     if "işlev arm_ag_tx_hazir(" in m:
         kod += govde(m, "arm_ag_tx_hazir")
     kod += govde(v, "av_tcp_oku")

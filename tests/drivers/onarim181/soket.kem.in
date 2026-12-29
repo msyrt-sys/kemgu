@@ -1,13 +1,21 @@
 // Gerçek soket ve fd yerleşimi. python3 -c 'print(4*8, 8*536, 32*1024//8)'
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8 };
-kullan drivers::ag::tcp::{ TcpBag,tcp_yeni,tcp_oku,tcp_yaz,tcp_rx_tuket,tcp_cikar,tcp_sure,TCP_BAGLI,TCP_KAPALI,TCP_KAPAT_BEKLE,TCP_KAPANIYOR,TCP_SON_ACK,TCP_SURE_BEKLE };
+kullan drivers::ag::tcp::{ TcpBag,tcp_yeni,tcp_kapat_iste,tcp_al,tcp_baslik,tcp_bas_yaz,TcpBaslik,TCP_FIN_1,tcp_oku,tcp_yaz,tcp_rx_tuket,tcp_cikar,tcp_sure,TCP_BAGLI,TCP_KAPALI,TCP_KAPAT_BEKLE,TCP_KAPANIYOR,TCP_SON_ACK,TCP_SURE_BEKLE };
 yapı Kart { model: tam32; mac: tam64; }
 yapı ArmAg { ar: Kart; tx: Dizi<dtam8>; taban: tam64; tcp_bayt: Dizi<dtam8>; }
 yapı AvElfAg { ag: ArmAg; }
+yapı KabukDisk { elf_ag: Dizi<AvElfAg>; }
+sabit AFD_TCP: tam64= -6;
+işlev yanit181(b: &değişken TcpBag,p: Dizi<dtam8>,f: tam32,ms: tam64) {
+    değişken n: tam32=tcp_bas_yaz(p,0,0,2,1,20,10,b.beklenen,b.sonraki,f,65535);
+    değişken h: TcpBaslik=tcp_baslik(p,0,n,2,1);
+    tcp_al(b,&h,p,0,ms);
+}
 sabit vnet_dma: tam64=0;
 sabit NO_TXAVAIL: tam64=16768;
 sabit NO_TXUSED: tam64=16800;
 küresel değişken ae_tx: tam64=0;
+küresel değişken tel: tam32= -1;
 küresel değişken giden: tam64=0;
 küresel değişken atilan: tam64=0;
 küresel değişken vnet_tx_kilitli: mantıksal=yanlış;
@@ -16,7 +24,7 @@ küresel değişken saat: tam64=100;
 çıplak işlev kg_oku64(a: tam64) -> tam64 { değişken p: *tam64=a olarak *tam64; ver *p; }
 çıplak işlev kg_yaz64(a: tam64,x: tam64) { değişken p: *tam64=a olarak *tam64; *p=x; }
 işlev sk_siradaki(a: tam64) -> tam64 { ver 0; }
-işlev arm_ag_ms(a: &değişken ArmAg) -> tam64 { güvensiz { ver saat; } }
+işlev arm_ag_ms(a: &değişken ArmAg) -> tam64 { güvensiz { saat=saat+1; ver saat; } }
 işlev arm_ag_oku(a: &değişken ArmAg) -> tam32 { ver 0; }
 işlev arm_ag_l3(a: &değişken ArmAg,n: tam32) {}
 işlev av_tcp_girdi(v: &değişken AvElfAg,n: tam32) -> mantıksal { ver yanlış; }
@@ -34,6 +42,15 @@ işlev ip4_yaz(d: Dizi<dtam8>,ip: tam64,es: tam64,tur: tam32,n: tam32,ttl: tam32
 işlev arm_ag_gonder(a: &değişken ArmAg,n: tam32) -> mantıksal {
     güvensiz {
         eğer (a.ar.model==2 ve giden>=32) veya vnet_tx_kilitli { atilan=atilan+1; ver yanlış; }
+        eğer tel>=0 {
+            değişken h: TcpBaslik=tcp_baslik(a.tx,34,n-34,1,2);
+            eğer h.h!=20 { tel= -2; ver yanlış; }
+            değişken j: tam32=54;
+            iken j<n {
+                eğer oku_u8(a.tx,j)!=(tel&255) { tel= -3; ver yanlış; }
+                tel=tel+1; j=j+1;
+            }
+        }
         giden=giden+1; ae_tx=(ae_tx+1)%32; ver doğru;
     }
 }
@@ -90,6 +107,47 @@ işlev main() -> tam32 {
             av_ag_pompa(&değişken v);
             eğer (kg_oku64(k+872)&1)==0 { ver 35; }
         }
+        değişken arka: KabukDisk=KabukDisk {elf_ag:[v]};
+        b.durum=TCP_BAGLI; b.tx_boy=8; b.pencere=32; *t=b;
+        tur181(&değişken arka);
+        eğer (*t).tx_ucus!=8 { ver 60; }
+        // 64 KiB kuyruk, ilk ACK 300 ms sonra. Kullanıcı fd'si tekrar kullanılabilir.
+        b=tcp_yeni(1,2,10,20,1,bayt_sifir(AV_TCP_HALKA),bayt_sifir(AV_TCP_HALKA));
+        b.durum=TCP_BAGLI; b.tx_boy=65536; b.cwnd=14600; b.pencere=65535; b.mss=1460;
+        i=0;
+        iken i<65536 { dizi_yaz(b.tx,i,(i&255) olarak dtam8); i=i+1; }
+        tel=0; *t=b;
+        değişken d: KabukDisk=KabukDisk {elf_ag:[v]};
+        kg_yaz64(k+848,AFD_TCP);
+        av_ag_birak(&değişken d,k+832);
+        eğer kg_oku64(k)==0 veya kg_oku64(k+AV_FD)!=0 veya değil (*t).kapat { ver 61; }
+        kg_yaz64(k+872,99);
+        değişken paket: Dizi<dtam8> = bayt_sifir(64);
+        i=0;
+        iken (*t).tx_boy>0 ve i<20 {
+            saat=saat+300;
+            tur181(&değişken d);
+            b=*t;
+            eğer b.tx_ucus==0 veya b.durum!=TCP_BAGLI { ver 62; }
+            yanit181(&değişken b,paket,16,saat); *t=b;
+            i=i+1;
+        }
+        av_ag_pompa(&değişken v); b=*t;
+        eğer tel!=65536 veya b.sonraki!=65538 veya b.durum!=TCP_FIN_1 { ver 63; }
+        yanit181(&değişken b,paket,17,saat); *t=b;
+        av_ag_pompa(&değişken v);
+        eğer (*t).durum!=TCP_SURE_BEKLE veya kg_oku64(k)==0 { ver 64; }
+        saat=saat+3990; av_ag_pompa(&değişken v);
+        eğer kg_oku64(k)==0 { ver 65; }
+        saat=saat+10; av_ag_pompa(&değişken v);
+        eğer kg_oku64(k)!=0 veya kg_oku64(k+872)!=99 { ver 66; }
+        // Kalıcı dolulukta sahipsiz kayıt da sonsuza kadar tutulmamalı.
+        k=bagla(); tel= -1; vnet_tx_kilitli=doğru; bitti=yanlış;
+        kg_yaz64(k+848,AFD_TCP);
+        av_ag_birak(&değişken d,k+832);
+        saat=saat+480001;
+        tur181(&değişken d);
+        eğer kg_oku64(k)!=0 { ver 67; }
     }
     ver 0;
 }
