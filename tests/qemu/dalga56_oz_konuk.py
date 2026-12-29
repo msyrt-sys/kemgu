@@ -97,12 +97,15 @@ def kos(w, d):
                 'uzun.ll': sinir.ljust(131073, b'\n'),
                 'bozuk.ll': sinir + b'beklenmeyen\n',
                 'fazla.ll': sinir.ljust(2097153, b'\n'),
+                'kesirli.kem': Path('runtime/kem_kesirli.kem').read_bytes(),
                 'bayt.kem': Path('drivers/ag/bayt.kem').read_bytes()}
     dosyalar['simge.ll'], dosyalar['cok.ll'], simge_tani = simge_siniri(b'x86_64')
     usb, nvme, sata = imajlar(w, paket, dosyalar=dosyalar)
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, ser):
         c = UreticiKonsolu(w, q, p, ser)
-        for komut in ('mkdir /ev/veri/drivers', 'mkdir /ev/veri/drivers/ag',
+        for komut in ('mkdir /ev/veri/runtime',
+                      'cp /ev/veri/kesirli.kem /ev/veri/runtime/kem_kesirli.kem',
+                      'mkdir /ev/veri/drivers', 'mkdir /ev/veri/drivers/ag',
                       'cp /ev/veri/bayt.kem /ev/veri/drivers/ag/bayt.kem'):
             c.run(komut)
         for ad in ('alt', 'tek', 'tam'):
