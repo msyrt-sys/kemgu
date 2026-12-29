@@ -68,10 +68,14 @@ tests/ag196/boz.py	21	?	aday	dene(w, k, kod.replace(eski, yeni), rc)	?	?	?	?	?	D
 tests/ag196/boz.py	64	?	aday	kod = kod.replace(nokta, ek)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag196/iz.py	34	?	aday	s = s.replace('kullan drivers::ag::tcp::{', 'kullan build::'+w.name+'::tcp::{')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag196/iz.py	39	?	aday	s = s.replace(yer, on+yer+son)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/ag196/iz.py	52	?	aday	ekle('değişken n: tam32=b.tx_ucus-once;', son=iz.replace('iz196', 'alan196').replace('adet196', 'say196'))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ag196/iz.py	52	?	aday	ekle('} değilse {\\n            değişken n: tam32=b.tx_ucus-once;', son=iz.replace('iz196', 'alan196').replace('adet196', 'say196'))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag196/olcum.py	27	?	aday	return s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag196/olcum.py	39	?	aday	kod = degistir(kod, '    ver sis_kapat(fd);', '''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/ag196/olcum.py	58	?	aday	s = degistir(s, '    aktar(fd, fd, 1);', '''    aktar(fd, fd, 1);	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ag196/olcum.py	63	?	aday	s = degistir(s, '    aktar(fd, fd, 1);', '''    aktar(fd, fd, 1);	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ag199/alis.py	58	?	aday	yol.write_text(degistir(s, 'i<TUR', 'i<2' if uzun else 'i<1'), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ag199/iz199.py	20	?	aday	s = s.replace('kullan drivers::ag::tcp::{', 'kullan build::'+w.name+'::tcp::{')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ag199/iz199.py	21	?	aday	s = degistir(s, 'işlev av_elf_tcp(', ''.join(	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ag199/iz199.py	26	?	aday	s = degistir(s, yer, on+yer+son)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge/bozma150.py	14	belgeler/dil/gramer.md	-	\"==\" | \"!=\"	\"!=\"	1	elle→calistir_gramer150	dışarıda	evet	-
 tests/belge/bozma150.py	15	belgeler/dil/gramer.md	-	\"değil\"	\"olumsuz\"	1	elle→calistir_gramer150	dışarıda	evet	-
 tests/belge/bozma150.py	16	belgeler/dil/gramer.md	-	\"olarak\" tip	\"olarak\" ad	1	elle→calistir_gramer150	dışarıda	evet	-
