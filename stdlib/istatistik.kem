@@ -30,11 +30,7 @@ kullan stdlib::temel::denetli::{ tam32_sigdir };
 
 // (İç yardımcı) Eleman sayısı — modül bağımsız derlensin diye yerel.
 işlev ist_boyut(xs: Dizi<tam32>) -> tam32 {
-    değişken n: tam32 = 0;
-    için x: xs {
-        n = n + 1;
-    }
-    ver n;
+    ver dizi_boyut(xs);
 }
 
 // Kopya sıralanır, çağıranın dizisi değişmez.

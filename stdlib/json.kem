@@ -54,9 +54,8 @@ işlev json_ekle(d: Dizi<tam8>, s: metin) {
 }
 
 // JSON dizgi kaçışı: `"` ve `\` ters-bölü ile, kontrol karakterleri \u00XX.
-işlev kacisla(s: metin) -> metin {
+işlev json_kacis_ekle(sonuc: Dizi<tam8>, s: metin) {
     değişken baytlar = metin_baytlari(s);
-    değişken sonuc: Dizi<tam8> = dizi_olustur(dizi_boyut(baytlar));
     için b: baytlar {
         eğer b == 34 veya b == 92 {
             dizi_ekle(sonuc, 92);
@@ -78,76 +77,84 @@ işlev kacisla(s: metin) -> metin {
             dizi_ekle(sonuc, b);
         }
     }
+}
+
+// Kaçışları tek başına sınayan Dalga 113 bu girişten yararlanır.
+işlev kacisla(s: metin) -> metin {
+    değişken sonuc: Dizi<tam8> = dizi_olustur(metin_uzunluk(s));
+    json_kacis_ekle(sonuc, s);
     ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
 }
 
-// -----------------------------------------------------------------------------
-// Serileştirme. Özyineli; iç içe dizi/nesne desteklenir.
-// -----------------------------------------------------------------------------
+işlev json_dizgi_ekle(sonuc: Dizi<tam8>, s: metin) {
+    dizi_ekle(sonuc, 34);
+    json_kacis_ekle(sonuc, s);
+    dizi_ekle(sonuc, 34);
+}
+
 genel işlev yaz(d: JsonDeger) -> metin {
+    // Tek başına yazılan sabit ve sayılarda tampon gerekmez.
     eşleş d {
         JsonDeger::Bos => { ver "null"; }
-        JsonDeger::Mantik(b) => {
-            eğer b { ver "true"; }
-            ver "false";
-        }
+        JsonDeger::Mantik(b) => { eğer b { ver "true"; } ver "false"; }
         JsonDeger::Sayi(n) => { ver tam_metin(n); }
-        JsonDeger::Ondalik(x) => { değişken t: metin = kesirli_metin(x);
-            eğer değil metin_kesirli_gecerli(t) { ver ""; }
-            ver t; }   // [D-460]
-        JsonDeger::Metin(s) => {
-            değişken t: metin = tirnak();
-            ver metin_birlestir(t, metin_birlestir(kacisla(s), t));
+        JsonDeger::Ondalik(x) => {
+            eğer değil (x - x == 0.0) { ver ""; }
+            ver kesirli_metin(x);
         }
-        JsonDeger::Dizi(ogeler) => { ver json_dizi_yaz(ogeler); }
-        JsonDeger::Nesne(anahtarlar, degerler) => { ver nesne_yaz(anahtarlar, degerler); }
+        JsonDeger::Metin(s) => { }
+        JsonDeger::Dizi(ogeler) => { }
+        JsonDeger::Nesne(anahtarlar, degerler) => { }
     }
-    ver "null";
-}
-
-işlev json_dizi_yaz(ogeler: Dizi<JsonDeger>) -> metin {
     değişken sonuc: Dizi<tam8> = dizi_olustur(0);
-    json_ekle(sonuc, "[");
-    değişken i: tam32 = 0;
-    değişken n: tam32 = dizi_boyut(ogeler);
-    iken i < n {
-        eğer i > 0 { json_ekle(sonuc, ","); }
-        değişken parca: metin = yaz(dizi_al(ogeler, i));
-        eğer metin_uzunluk(parca) == 0 { ver ""; }
-        json_ekle(sonuc, parca);
-        i = i + 1;
-    }
-    json_ekle(sonuc, "]");
+    eğer değil json_tampona(sonuc, d) { ver ""; }
     ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
 }
 
-// ⚠ Anahtar sayısı değer sayısından FAZLAysa fazlalık ATLANIR (kısa olanı esas
-// alırız). Sessiz kırpma yerine patlamak daha iyi olurdu ama bu modülde panik
-// yok — çağıran iki diziyi eşit uzunlukta kurmakla yükümlü.
-işlev nesne_yaz(anahtarlar: Dizi<metin>, degerler: Dizi<JsonDeger>) -> metin {
-    değişken sonuc: Dizi<tam8> = dizi_olustur(0);
-    json_ekle(sonuc, "{");
-    değişken n: tam32 = dizi_boyut(anahtarlar);
-    değişken m: tam32 = dizi_boyut(degerler);
-    eğer m < n { n = m; }
-    değişken t: metin = tirnak();
-    değişken i: tam32 = 0;
-    iken i < n {
-        eğer i > 0 { json_ekle(sonuc, ","); }
-        json_ekle(sonuc, t);
-        json_ekle(sonuc, kacisla(dizi_al(anahtarlar, i)));
-        json_ekle(sonuc, t);
-        json_ekle(sonuc, ":");
-        değişken parca: metin = yaz(dizi_al(degerler, i));
-        eğer metin_uzunluk(parca) == 0 { ver ""; }
-        json_ekle(sonuc, parca);
-        i = i + 1;
+// Her alt ağacı doğrudan aynı tampona yaz. Sonlu olmayan sayı bütün
+// ağacı geçersiz kılar, kısmi çıktı çağırana dönmez.
+işlev json_tampona(sonuc: Dizi<tam8>, d: JsonDeger) -> mantıksal {
+    eşleş d {
+        JsonDeger::Bos => { json_ekle(sonuc, "null"); }
+        JsonDeger::Mantik(b) => {
+            eğer b { json_ekle(sonuc, "true"); }
+            değilse { json_ekle(sonuc, "false"); }
+        }
+        JsonDeger::Sayi(n) => { json_ekle(sonuc, tam_metin(n)); }
+        JsonDeger::Ondalik(x) => {
+            eğer değil (x - x == 0.0) { ver yanlış; }
+            json_ekle(sonuc, kesirli_metin(x));
+        }
+        JsonDeger::Metin(s) => { json_dizgi_ekle(sonuc, s); }
+        JsonDeger::Dizi(ogeler) => {
+            dizi_ekle(sonuc, 91);
+            değişken i = 0;
+            için oge: ogeler {
+                eğer i > 0 { dizi_ekle(sonuc, 44); }
+                eğer değil json_tampona(sonuc, oge) { ver yanlış; }
+                i = i + 1;
+            }
+            dizi_ekle(sonuc, 93);
+        }
+        JsonDeger::Nesne(anahtarlar, degerler) => {
+            // Önceki sözleşme gereği kısa dizinin sonunda dur.
+            değişken n = dizi_boyut(anahtarlar);
+            eğer dizi_boyut(degerler) < n { n = dizi_boyut(degerler); }
+            dizi_ekle(sonuc, 123);
+            değişken i = 0;
+            iken i < n {
+                eğer i > 0 { dizi_ekle(sonuc, 44); }
+                json_dizgi_ekle(sonuc, anahtarlar[i]);
+                dizi_ekle(sonuc, 58);
+                eğer değil json_tampona(sonuc, degerler[i]) { ver yanlış; }
+                i = i + 1;
+            }
+            dizi_ekle(sonuc, 125);
+        }
     }
-    json_ekle(sonuc, "}");
-    ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
+    ver doğru;
 }
 
-// tam64 → ondalık metin (negatif dâhil). KEMGU'da sayı→metin yerleşiği yok.
 // =============================================================================
 // JSON AYRIŞTIRICI (D-436) — ikinci artım
 // =============================================================================
@@ -260,21 +267,24 @@ işlev ja_deger(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
 }
 
 // Ham dizgi baytları. En kısa kodlamayı zorla, vekilleri ve U+10FFFF
-// üstünü reddet. Eksik devamda metin_bayt sıfır verir.
-işlev ja_genislik(s: metin, i: tam32) -> tam32 {
-    değişken b: tam32 = (metin_bayt(s, i) olarak tam32) & 255;
+// üstünü reddet. Her devam baytından önce kalan uzunluğu sına.
+işlev ja_genislik(s: Dizi<tam8>, i: tam32) -> tam32 {
+    değişken b: tam32 = (s[i] olarak tam32) & 255;
     eğer b < 32 { ver 0; }
     eğer b < 128 { ver 1; }
     eğer b < 194 veya b > 244 { ver 0; }
-    değişken c: tam32 = (metin_bayt(s, i + 1) olarak tam32) & 255;
+    eğer dizi_boyut(s) - i <= 1 { ver 0; }
+    değişken c: tam32 = (s[i + 1] olarak tam32) & 255;
     eğer c < 128 veya c > 191 { ver 0; }
     eğer b < 224 { ver 2; }
     eğer (b == 224 ve c < 160) veya (b == 237 ve c > 159) { ver 0; }
-    değişken d: tam32 = (metin_bayt(s, i + 2) olarak tam32) & 255;
+    eğer dizi_boyut(s) - i <= 2 { ver 0; }
+    değişken d: tam32 = (s[i + 2] olarak tam32) & 255;
     eğer d < 128 veya d > 191 { ver 0; }
     eğer b < 240 { ver 3; }
     eğer (b == 240 ve c < 144) veya (b == 244 ve c > 143) { ver 0; }
-    değişken e: tam32 = (metin_bayt(s, i + 3) olarak tam32) & 255;
+    eğer dizi_boyut(s) - i <= 3 { ver 0; }
+    değişken e: tam32 = (s[i + 3] olarak tam32) & 255;
     eğer e < 128 veya e > 191 { ver 0; }
     ver 4;
 }
@@ -337,9 +347,7 @@ işlev ja_metin(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
             // İşaretli tam8: üst biti dolu baytlar negatif. ASCII dışı
             // kod noktası için en çok dört baytı doğrulamak yeterli.
             eğer b < 32 {
-                değişken kalan = a.boy - a.poz;
-                eğer kalan > 4 { kalan = 4; }
-                en = ja_genislik(metin_baytlardan(a.baytlar, a.poz, kalan), 0);
+                en = ja_genislik(a.baytlar, a.poz);
             }
             eğer en == 0 { ver hata("geçersiz UTF-8 veya denetim baytı"); }
             değişken j = 0;
@@ -469,12 +477,11 @@ işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
         eğer metin_kesirli_gecerli(ham) == yanlış { ver hata("gecersiz ondalik sayi"); }
         ver tamam(JsonDeger::Ondalik(metin_kesirli(ham)));
     }
-    // strtoll sınırda doyurur. Kanonik metne dönerek taşmayı ayır.
+    // Sözdizimi yukarıda denetlendi. Sınır aşımını sayıyı yeniden
+    // biçimlendirmeden ayır. -0 geçerli bir JSON tamsayısıdır.
     değişken sayi: metin = metin_baytlardan(a.baytlar, bas, a.poz - bas);
+    eğer değil metin_tam_gecerli(sayi) { ver hata("tam64 sınırı"); }
     değişken deger: tam64 = metin_tam(sayi);
-    eğer değil metin_esit(sayi, "-0") ve değil metin_esit(sayi, tam_metin(deger)) {
-        ver hata("tam64 sınırı");
-    }
     ver tamam(JsonDeger::Sayi(deger));
 }
 

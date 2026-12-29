@@ -82,11 +82,7 @@ genel işlev dizi_toplam(xs: Dizi<tam32>) -> tam32 {
 
 // Dizi eleman sayısı (yerel; modülün dizi bağımlılığı yok).
 genel işlev dizi_say(xs: Dizi<tam32>) -> tam32 {
-    değişken n: tam32 = 0;
-    için x: xs {
-        n = n + 1;
-    }
-    ver n;
+    ver dizi_boyut(xs);
 }
 
 // (İç yardımcı) Ortalama, tam64 toplamla. n > 0 olmalı.

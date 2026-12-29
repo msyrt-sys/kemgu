@@ -70,8 +70,10 @@ genel işlev kuyruk_ekle<T>(k: Dizi<T>, x: T) -> Dizi<T> {
 // Çıkarılan değer gerekiyorsa önce kuyruk_on ile oku. Boş kuyrukta
 // boş döner.
 genel işlev kuyruk_cikar<T>(k: Dizi<T>) -> Dizi<T> {
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
     değişken n: tam32 = kuyruk_boyut(k);
+    değişken kalan = 0;
+    eğer n > 1 { kalan = n - 1; }
+    değişken sonuc: Dizi<T> = dizi_olustur(kalan);
     değişken i: tam32 = 1;
     iken i < n {
         dizi_ekle(sonuc, k[i]);

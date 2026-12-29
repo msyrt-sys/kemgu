@@ -55,11 +55,7 @@ işlev geo_capraz64(ox: tam32, oy: tam32, ax: tam32, ay: tam32, bx: tam32, by: t
 
 // (İç yardımcı) Eleman sayısı — modül bağımsız derlensin diye yerel.
 işlev geo_boyut(xs: Dizi<tam32>) -> tam32 {
-    değişken n: tam32 = 0;
-    için x: xs {
-        n = n + 1;
-    }
-    ver n;
+    ver dizi_boyut(xs);
 }
 
 // --- Vektör işlemleri ---

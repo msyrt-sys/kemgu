@@ -286,13 +286,17 @@ genel işlev katla_sag<T, U>(xs: Dizi<T>, baslangic: U,
 // Genişletme — yeni-dizi dönen functional ops (Madde B heap dizi tabanlı)
 // =============================================================================
 //
-// Hepsi `dizi_olustur(0)` + `dizi_ekle` deseniyle yeni Dizi<T> kurar (harita /
-// filtre ile aynı yol). Kaynak diziyi değiştirmez (saf). Eager; iterator yok.
+// Kaynak diziyi değiştirmez. Boyu bilinen çıktıda baştan yer ayır.
+// Boş aralıkta ve tam32'yi aşan istekte eski büyüme yolu geçerli.
+işlev dizi_yer(boy: tam64) -> tam32 {
+    eğer boy <= 0 veya boy > 2147483647 { ver 0; }
+    ver boy olarak tam32;
+}
 
 // Kopyala — sığ kopya. Aynı elemanlarla yeni Dizi<T>. Mutasyon yapan
 // ters_cevir/sirala'dan önce orijinali korumak için kullanışlı.
 genel işlev kopyala<T>(xs: Dizi<T>) -> Dizi<T> {
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
+    değişken sonuc: Dizi<T> = dizi_olustur(dizi_boyut(xs));
     için x: xs {
         dizi_ekle(sonuc, x);
     }
@@ -302,7 +306,7 @@ genel işlev kopyala<T>(xs: Dizi<T>) -> Dizi<T> {
 // Birleştir_iki — iki diziyi uç uca ekle, yeni Dizi<T> dön (a, sonra b).
 // (Tek argümanlı `birlestir` metin modülünde; burada iki-dizi sürümü.)
 genel işlev birlestir_iki<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
+    değişken sonuc: Dizi<T> = dizi_olustur(dizi_yer((dizi_boyut(a) olarak tam64) + (dizi_boyut(b) olarak tam64)));
     için x: a {
         dizi_ekle(sonuc, x);
     }
@@ -312,15 +316,24 @@ genel işlev birlestir_iki<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
     ver sonuc;
 }
 
+// Aynı değerin ardışık tekrarlarında üyelik sonucu değişmez.
+// Yalnız == gerekir. Sırasız girdide de ilk görülme sırası korunur.
+işlev dizi_kume_ekle<T>(sonuc: Dizi<T>, xs: Dizi<T>) {
+    değişken n = dizi_boyut(xs);
+    değişken i = 0;
+    iken i < n {
+        değişken x = xs[i];
+        eğer değil icerir(sonuc, x) { dizi_ekle(sonuc, x); }
+        i = i + 1;
+        iken i < n ve xs[i] == x { i = i + 1; }
+    }
+}
+
 // Benzersiz — yinelenen elemanları çıkar (ilk görülen korunur). T == destekli.
 // O(n²) — küçük diziler için. Hash-set tabanlı sürüm constraint sistemi sonrası.
 genel işlev benzersiz<T>(xs: Dizi<T>) -> Dizi<T> {
     değişken sonuc: Dizi<T> = dizi_olustur(0);
-    için x: xs {
-        eğer değil icerir(sonuc, x) {
-            dizi_ekle(sonuc, x);
-        }
-    }
+    dizi_kume_ekle(sonuc, xs);
     ver sonuc;
 }
 
@@ -332,7 +345,7 @@ genel işlev dilimle<T>(xs: Dizi<T>, bas: tam32, son: tam32) -> Dizi<T> {
     değişken s: tam32 = son;
     eğer b < 0 { b = 0; }
     eğer s > n { s = n; }
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
+    değişken sonuc: Dizi<T> = dizi_olustur(dizi_yer((s olarak tam64) - (b olarak tam64)));
     değişken i: tam32 = b;
     iken i < s {
         dizi_ekle(sonuc, xs[i]);
@@ -353,7 +366,7 @@ genel işlev atla_n<T>(xs: Dizi<T>, n: tam32) -> Dizi<T> {
 
 // Tekrarla — diziyi kez kadar uç uca koy. kez<=0 -> boş.
 genel işlev tekrarla<T>(xs: Dizi<T>, kez: tam32) -> Dizi<T> {
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
+    değişken sonuc: Dizi<T> = dizi_olustur(dizi_yer((kez olarak tam64) * (dizi_boyut(xs) olarak tam64)));
     eğer kez <= 0 { ver sonuc; }
     değişken k: tam32 = 0;
     iken k < kez {
@@ -368,7 +381,7 @@ genel işlev tekrarla<T>(xs: Dizi<T>, kez: tam32) -> Dizi<T> {
 // Aralık — [bas, son) tamsayı dizisi üret (bas dahil, son hariç).
 // bas>=son -> boş dizi. (Literal tip çıkarımı nedeniyle tam32'ye özel.)
 genel işlev aralik(bas: tam32, son: tam32) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
+    değişken sonuc: Dizi<tam32> = dizi_olustur(dizi_yer((son olarak tam64) - (bas olarak tam64)));
     değişken i: tam32 = bas;
     iken i < son {
         dizi_ekle(sonuc, i);
@@ -379,7 +392,12 @@ genel işlev aralik(bas: tam32, son: tam32) -> Dizi<tam32> {
 
 // Aralık adımlı — [bas, son) adım ile. adim<=0 -> boş (sonsuz döngü koruması).
 genel işlev aralik_adim(bas: tam32, son: tam32, adim: tam32) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
+    değişken boy = 0;
+    eğer adim > 0 ve son > bas {
+        değişken fark = (son olarak tam64) - (bas olarak tam64);
+        boy = dizi_yer(1 + (fark - 1) / (adim olarak tam64));
+    }
+    değişken sonuc: Dizi<tam32> = dizi_olustur(boy);
     eğer adim <= 0 { ver sonuc; }
     değişken i: tam64 = bas olarak tam64;   // [D-1089] tam32 sayaç `son`u aşarken sarıp hiç bitmiyordu
     iken i < (son olarak tam64) {
@@ -439,38 +457,39 @@ genel işlev bir_mu<T>(xs: Dizi<T>, pred: işlev(T) -> mantıksal) -> mantıksal
 // yerine (`s = kesisim(a,b); s[0]` — codegen F4 sınırı) sonucu `uzunluk`/
 // `toplam_tam` gibi parametre-üzerinden-indirgeyen bir işleve geçir.
 
-// Kesişim — hem a'da hem b'de bulunan elemanlar (tekrarsız).
-genel işlev kesisim<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
+// Ortak üyeleri ya da yalnız a'da olanları seç. Eşit öğe başına
+// aynı b taramasını tekrarlamamak için ardışık grubu birlikte geç.
+işlev dizi_kume_sec<T>(a: Dizi<T>, b: Dizi<T>, ortak: mantıksal) -> Dizi<T> {
     değişken sonuc: Dizi<T> = dizi_olustur(0);
-    için x: a {
-        eğer icerir(b, x) ve değil icerir(sonuc, x) {
+    değişken n = dizi_boyut(a);
+    değişken i = 0;
+    iken i < n {
+        değişken x = a[i];
+        eğer (icerir(b, x) == ortak) ve değil icerir(sonuc, x) {
             dizi_ekle(sonuc, x);
         }
+        i = i + 1;
+        iken i < n ve a[i] == x { i = i + 1; }
     }
     ver sonuc;
+}
+
+// Kesişim — hem a'da hem b'de bulunan elemanlar (tekrarsız).
+genel işlev kesisim<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
+    ver dizi_kume_sec(a, b, doğru);
 }
 
 // Birleşim — a veya b'de bulunan tüm elemanlar (tekrarsız, a önce).
 genel işlev birlesim<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
     değişken sonuc: Dizi<T> = dizi_olustur(0);
-    için x: a {
-        eğer değil icerir(sonuc, x) { dizi_ekle(sonuc, x); }
-    }
-    için y: b {
-        eğer değil icerir(sonuc, y) { dizi_ekle(sonuc, y); }
-    }
+    dizi_kume_ekle(sonuc, a);
+    dizi_kume_ekle(sonuc, b);
     ver sonuc;
 }
 
 // Fark — a'da olup b'de olmayan elemanlar (tekrarsız).
 genel işlev fark<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
-    için x: a {
-        eğer değil icerir(b, x) ve değil icerir(sonuc, x) {
-            dizi_ekle(sonuc, x);
-        }
-    }
-    ver sonuc;
+    ver dizi_kume_sec(a, b, yanlış);
 }
 
 // Pozisyonlar — hedef değere eşit elemanların TÜM indeksleri (yoksa boş dizi).
@@ -487,17 +506,9 @@ genel işlev pozisyonlar<T>(xs: Dizi<T>, hedef: T) -> Dizi<tam32> {
 // Son_n — son n elemanı yeni dizide ver. n <= 0 -> boş; n >= uzunluk ->
 // tüm elemanların kopyası.
 genel işlev son_n<T>(xs: Dizi<T>, n: tam32) -> Dizi<T> {
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
-    eğer n <= 0 { ver sonuc; }
-    değişken toplam: tam32 = uzunluk(xs);
-    değişken bas: tam32 = toplam - n;
-    eğer bas < 0 { bas = 0; }
-    değişken i: tam32 = 0;
-    için x: xs {
-        eğer i >= bas { dizi_ekle(sonuc, x); }
-        i = i + 1;
-    }
-    ver sonuc;
+    değişken toplam = uzunluk(xs);
+    eğer n <= 0 { ver dilimle(xs, toplam, toplam); }
+    ver dilimle(xs, toplam - n, toplam);
 }
 
 // Say_eşit — hedef değere eşit eleman sayısı.
@@ -514,9 +525,10 @@ genel işlev tekrar_eden_mi<T>(xs: Dizi<T>) -> mantıksal {
     değişken n: tam32 = uzunluk(xs);
     değişken i: tam32 = 0;
     iken i < n {
+        değişken x = xs[i];
         değişken j: tam32 = i + 1;
         iken j < n {
-            eğer xs[i] == xs[j] { ver doğru; }
+            eğer x == xs[j] { ver doğru; }
             j = j + 1;
         }
         i = i + 1;
