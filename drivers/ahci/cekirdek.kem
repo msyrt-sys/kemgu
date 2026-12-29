@@ -8,7 +8,7 @@ kullan drivers::ahci::komut::{ AhciKomut, ahci_komut_kur, ahci_atapi_komut };
 kullan drivers::ag::bayt::{ ag_be32 } olarak ab;
 kullan drivers::ahci::ata_kimlik::{ AtaKimlik, ata_kimlik_coz };
 genel yapı AhciDurum {
-    genel cerceve_hedefi: tam64; atapi: mantıksal; genel kimlik: seçimlik<AtaKimlik>;
+    genel cerceve_hedefi: tam64; adres64: mantıksal; atapi: mantıksal; genel kimlik: seçimlik<AtaKimlik>;
     genel deneme: tam32; genel son_is: tam64; genel son_tfd: tam64; sctl: tam64; eski_tfd: mantıksal; genel adim: tam32; taban: tam64; secim: tam32; genel port: tam32; aranan: tam32; nport: tam32; nyuva: tam32;
     genel portlar: Dizi<tam32>; pi: tam64; cmd: tam64; aktif: tam64; genel yuva: tam32; mesgul: mantıksal;
     beklenen_us: tam32; sinir: tam32; genel hazir: mantıksal; mesaj: metin; genel kapasite: tam64; genel blok_bayt: tam32;
@@ -21,7 +21,7 @@ genel çıplak işlev ahci_okuma_tamponlari(s: &değişken AhciDurum,once: AhciD
 genel işlev ahci_yeni(taban: tam64, port: tam32) -> sonuç<AhciDurum,metin> {
     eğer taban <= 0 veya taban%4096 != 0 veya taban > 9223372036854775807-73728 veya port < 0-1 veya port > 31 { ver hata("ahci dma veya port"); }
     değişken b: Dizi<dtam8> = []; değişken ps: Dizi<tam32> = [];
-    ver tamam(AhciDurum { cerceve_hedefi:0, atapi:yanlış, kimlik:hiç, deneme:0, son_is:0, son_tfd:0, sctl:0, eski_tfd:yanlış, adim: 0, taban: taban, secim: port, port: 0-1, aranan: 0, nport: 0, nyuva: 0, portlar: ps, pi: 0, cmd: 0, aktif: 0, yuva: 0, mesgul: yanlış, beklenen_us: 0, sinir: 1000, hazir: yanlış, mesaj: "", kapasite: 0, blok_bayt: 512, islem: 0, lba: 0, kalan: 0, parca: 0, tamamlanan: 0, bayt: 0, veri: b, sonuc: b, baslik: b, tablo: b });
+    ver tamam(AhciDurum { cerceve_hedefi:0, adres64:yanlış, atapi:yanlış, kimlik:hiç, deneme:0, son_is:0, son_tfd:0, sctl:0, eski_tfd:yanlış, adim: 0, taban: taban, secim: port, port: 0-1, aranan: 0, nport: 0, nyuva: 0, portlar: ps, pi: 0, cmd: 0, aktif: 0, yuva: 0, mesgul: yanlış, beklenen_us: 0, sinir: 1000, hazir: yanlış, mesaj: "", kapasite: 0, blok_bayt: 512, islem: 0, lba: 0, kalan: 0, parca: 0, tamamlanan: 0, bayt: 0, veri: b, sonuc: b, baslik: b, tablo: b });
 }
 genel işlev ahci_atapi_yeni(taban: tam64, port: tam32) -> sonuç<AhciDurum,metin> {
     eğer port<0 { ver hata("ATAPI port gerekli"); }
@@ -60,7 +60,14 @@ işlev emir_hazirla(s: &değişken AhciDurum) -> GcIstek {
         değilse { s.parca=s.kalan; eğer s.parca > 65536/s.blok_bayt { s.parca=65536/s.blok_bayt; } sayi=s.parca; lba=s.lba; op=37; eğer s.islem == 2 { op=53; } }
     }
     değişken tampon: tam64 = s.taban+8192;
-    eğer s.cerceve_hedefi != 0 { tampon=s.cerceve_hedefi+(s.tamamlanan olarak tam64)*(s.blok_bayt olarak tam64); }
+    eğer s.cerceve_hedefi != 0 {
+        // 32 bit HBA üst sözcüğü yok sayar. İlk PRDT'den önce tüm aktarımı denetle.
+        değişken boy: tam64=((s.tamamlanan olarak tam64)+(s.kalan olarak tam64))*(s.blok_bayt olarak tam64);
+        eğer değil s.adres64 ve (s.cerceve_hedefi<0 veya s.cerceve_hedefi>4294967296-boy) {
+            ver hata_ver(s,"ahci 32 bit dma");
+        }
+        tampon=s.cerceve_hedefi+(s.tamamlanan olarak tam64)*(s.blok_bayt olarak tam64);
+    }
     değişken emir: sonuç<AhciKomut,metin> = hata("ahci islem");
     eğer s.atapi { emir=ahci_atapi_komut(lba,sayi,tampon,s.taban+4096); }
     değilse { emir=ahci_komut_kur(op,lba,sayi,s.blok_bayt,tampon,s.taban+4096); }
@@ -119,7 +126,7 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
     eğer s.adim == 100 { ver GcIstek::Bitti; }
     eğer s.adim == 0 { s.adim=1; ver GcIstek::Oku32(0); }
     eğer s.adim == 1 {
-        eşleş ahci_cap_coz(y.deger) { hata(e) => { ver hata_ver(s,e); } tamam(c) => { s.nport=c.port_sayisi; s.nyuva=c.yuva_sayisi; eğer değil c.adres64 ve s.taban+73728 > 4294967296 { ver hata_ver(s,"ahci 32 bit dma"); } } }
+        eşleş ahci_cap_coz(y.deger) { hata(e) => { ver hata_ver(s,e); } tamam(c) => { s.adres64=c.adres64; s.nport=c.port_sayisi; s.nyuva=c.yuva_sayisi; eğer değil c.adres64 ve s.taban+73728 > 4294967296 { ver hata_ver(s,"ahci 32 bit dma"); } } }
         s.adim=2; ver GcIstek::Oku32(12);
     }
     eğer s.adim == 2 { s.pi=y.deger; eğer (s.pi>>s.nport) != 0 { ver hata_ver(s,"ahci pi araligi"); } s.adim=3; ver GcIstek::Oku32(4); }

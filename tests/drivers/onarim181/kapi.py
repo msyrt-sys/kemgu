@@ -67,3 +67,4 @@ if __name__ == "__main__":
     x86()
     soket()
     arm()
+    dene("ahci", oku(DIZIN / "ahci.kem.in"))

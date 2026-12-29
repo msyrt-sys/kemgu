@@ -21,3 +21,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - AP hazırlık anını yayından önce +152'ye koyuyor. BSP edinince +144'e süreyi, +152'ye frekansı yazıyor. 40/25 ms modelinde ikinci süre 10 → 25 ms, geri alma 42 (10 ms). Zaman aşımı bütçesi ayrı kaldı.
 - Seçici tam takım. `calistir_onarim181 calistir_hiz174` 3 sn, ARM 313 adım. SMP matrisi orta hata düzeltmesiyle birlikte koşulacak.
+
+## 4b. Disk E-2 · 20.08
+
+- Sahte HBA'nın CAP bitini kapatınca 4 GiB hedefe komut tablosu oluşturuldu (53). Tüm aktarım sınırı eklendi. Son geçerli sektör, sınırı kesen iki sektör ve 64 bit HBA, iki yönde geçti. Geri alma 53.
+- Seçici tam takım. `calistir_onarim181 calistir_hiz174 calistir_bm_x86_ahci calistir_qtest` 34 sn, altı qtest kolu, atlama yok.
