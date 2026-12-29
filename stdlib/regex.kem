@@ -703,7 +703,10 @@ işlev rx_gecis(r: &değişken Regex, t: &değişken RxTampon) {
         değilse { boy = 1; }
     }
     değişken i = 0;
-    iken i < 128 { dizi_ekle(t.gecis, 0); i = i + 1; }
+    // Boyu sabit olan geçiş tablosunu ara büyüme olmadan kur.
+    değişken tablo: Dizi<tam64> = dizi_olustur(128);
+    iken i < 128 { dizi_ekle(tablo, 0); i = i + 1; }
+    t.gecis = tablo;
     değişken maske: tam64 = 1;
     i = 0;
     iken i < boy {
