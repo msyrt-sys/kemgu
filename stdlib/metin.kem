@@ -638,6 +638,17 @@ genel işlev kirp_sol(s: metin) -> metin {
 genel işlev kirp_sag(s: metin) -> metin {
     değişken L: tam32 = metin_uzunluk(s);
     değişken son: tam32 = L;
+    // Yalnız düz boşluk bloklarını geç. Karışık blokta dört eski kuralı uygula.
+    eğer L >= 128 {
+        değişken d = metin_baytlari(s);
+        değişken bos: vektör<tam8, 16> = vektor_doldur(32);
+        değişken tara = doğru;
+        iken tara ve son >= 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, son - 16);
+            eğer vektor_ve_azalt(vektor_esit(v, bos)) { son = son - 16; }
+            değilse { tara = yanlış; }
+        }
+    }
     iken son > 0 {
         değişken u: tam32 = metin_bayt(s, son - 1) olarak tam32;
         eğer u < 0 { u = u + 256; }
