@@ -16,3 +16,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - Gerçek ABI okuma kolunda önce 32 (RST), erken dönüş kalkınca 34 (EOF), yalnız -11 bekleyince 35 (poll). Son durumda bekleme, sıfır boy, önce veri sonra -104, -110 ve beş kapanış durumu geçti. Geri alma 32.
 - Seçici tam takım. `calistir_onarim181 calistir_kem_os_arm_ag` 359 sn. ARM KVM 1 MiB TCP, 1048459 bayt HTTP, kabuk, masaüstü ve 123 IR örneği geçti. Küçük RAM'li konuklarda üst bellek alt deneyi atlandı.
+
+## 4a. K-2 · 20.07
+
+- AP hazırlık anını yayından önce +152'ye koyuyor. BSP edinince +144'e süreyi, +152'ye frekansı yazıyor. 40/25 ms modelinde ikinci süre 10 → 25 ms, geri alma 42 (10 ms). Zaman aşımı bütçesi ayrı kaldı.
+- Seçici tam takım. `calistir_onarim181 calistir_hiz174` 3 sn, ARM 313 adım. SMP matrisi orta hata düzeltmesiyle birlikte koşulacak.

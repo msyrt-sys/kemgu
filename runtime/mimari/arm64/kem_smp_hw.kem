@@ -113,6 +113,8 @@ bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan(
     kz_cntv_tval(aralik);
     kz_cntv_ctl(1);
     kz_irq_ac();
+    // BSP önceki AP'yi bekleyebilir. Hazır anını yayımın önüne koy.
+    kg_yaz64(p + 152, kgic_sayac());
     kas_yayin(p + 64, 1);
     iken doğru {
         // Kutuya kesme kapalıyken bak. Denetimle wfi arasında gelen SGI bekler ve wfi'yi hemen bitirir.
@@ -260,7 +262,9 @@ dsb sy"# girdi("r",p) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozul
             gecen = gecen + kas_kosan_sure(son, an, hz); son = an;
         }
         eğer kas_edin(p + 64) != 1 { ver -1; }
-        kg_yaz64(p + 144, gecen); kg_yaz64(p + 152, hz);
+        // Kırpılmış süre yalnız bekleme bütçesidir. Edinmeden sonra
+        // AP damgasını tüket, kaydın son biçimi süre ve frekanstır.
+        kg_yaz64(p + 144, kg_oku64(p+152)-bas); kg_yaz64(p + 152, hz);
         i = i + 1;
     }
     ver n;

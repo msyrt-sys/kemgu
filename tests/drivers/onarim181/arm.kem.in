@@ -1,0 +1,40 @@
+// 1 kHz saat, AP1 40 ve AP2 25 adım sonra hazır. BSP ikinciye geç bakar.
+sabit KAS_KAYIT: tam64=512;
+küresel değişken saat: tam64=0;
+küresel değişken sonuc: tam64=0;
+küresel değişken sayi: tam64=0;
+küresel değişken hata181: mantıksal=yanlış;
+çıplak işlev kgic_sayac() -> tam64 { saat=saat+1; ver saat; }
+çıplak işlev kz_cntfrq() -> tam64 { ver 1000; }
+çıplak işlev bitis(a: tam64) -> tam64 {
+    eğer a/512==1 { ver 41; }
+    ver 27;
+}
+çıplak işlev kg_oku64(a: tam64) -> tam64 {
+    eğer a%512==152 { ver bitis(a); }
+    ver a/512;
+}
+çıplak işlev kg_yaz64(a: tam64,v: tam64) {
+    eğer a==1168 { sonuc=v; }
+}
+çıplak işlev kas_cpu_on(a: tam64,p: tam64,smc: tam64) -> tam64 {
+    eğer hata181 ve a==2 { ver -2; }
+    sayi=sayi+1; ver 0;
+}
+çıplak işlev kas_edin(a: tam64) -> tam64 {
+    eğer saat<bitis(a) { ver 0; }
+    ver 1;
+}
+işlev main() -> tam32 {
+    güvensiz {
+        eğer kos181(3)!=3 veya sayi!=2 { ver 41; }
+        eğer sonuc!=25 { yazdir_tam(sonuc olarak tam32); ver 42; }
+    }
+    ver 0;
+}
+çıplak işlev kos181(n: tam64) -> tam64 {
+    değişken smc: tam64=0;
+    değişken alan: tam64=0;
+    değişken i: tam64=1;
+    iken i<n {
+        değişken p: tam64=alan+i*KAS_KAYIT;

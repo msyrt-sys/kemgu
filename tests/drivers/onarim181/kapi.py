@@ -55,6 +55,15 @@ def soket():
     dene("soket", kod + oku(DIZIN / "soket.kem.in"))
 
 
+def arm():
+    s = oku(ARM / "kem_smp_hw.kem")
+    kod = kes(s, "çıplak işlev kas_kosan_sure", "çıplak işlev kas_baslat")
+    kod += oku(DIZIN / "arm.kem.in")
+    kod += kes(s, "        değişken aff: tam64 = kg_oku64(p + 8);", "// Aynı duvar saati")
+    dene("arm", kod)
+
+
 if __name__ == "__main__":
     x86()
     soket()
+    arm()
