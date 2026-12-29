@@ -72,6 +72,10 @@ def konuk_izle(surec, komut, seri):
 @contextmanager
 def dosya_bildirimi(yol):
     """UART yazımında veya QMP soketi oluşturulunca uyan. Sonucu her zaman asıl kâhin belirler."""
+    if callable(yol):
+        # Aynı UART üzerinde ardışık satırlar açık izleyiciyi paylaşabilir.
+        yield yol
+        return
     if yol is None or sys.platform != 'linux':
         yield None
         return
