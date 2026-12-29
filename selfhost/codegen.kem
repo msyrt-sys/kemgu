@@ -25518,9 +25518,11 @@ işlev tip_eksik_ic(p: &değişken Ayr, v: tam32) -> mantıksal {
     eğer k == TK_YOL { ver yol_generic_cesit_mi(p, v); }
     // [D-1540] `&yal()`, `&hiç`: başvuru, gösterdiği değerin eksik tipini gizlemez (geçersiz IR). `&S::Y` yalın yazımı gibi geçerli.
     eğer (k == TK_TEKLI) ve (cs > 0) ve metin_baslar(dizi_al(p.a_deg, v), "&") {
-        ver (dizi_al(p.a_tk, dizi_al(p.cocuk, cb)) != TK_YOL) ve tip_eksik_mi(p, dizi_al(p.cocuk, cb));
+        değişken ic: tam32 = dizi_al(p.cocuk, cb);
+        eğer dizi_al(p.a_tk, ic) == TK_YAPI_OLUSTUR { ver (tip_param_say(p, dizi_al(p.a_deg, ic)) > 0) ve yapi_arg_eksik_mi(p, ic, doğru); }
+        ver (dizi_al(p.a_tk, ic) != TK_YOL) ve tip_eksik_mi(p, ic);
     }
-    eğer k == TK_YAPI_OLUSTUR { ver (tip_param_say(p, dizi_al(p.a_deg, v)) > 0) ve yapi_arg_eksik_mi(p, v); }
+    eğer k == TK_YAPI_OLUSTUR { ver (tip_param_say(p, dizi_al(p.a_deg, v)) > 0) ve yapi_arg_eksik_mi(p, v, yanlış); }
     eğer k == TK_CAGRI {
         eğer cagri_eksik_mi(p, v, doğru) { ver doğru; }
         eğer cs < 2 { ver yanlış; }
@@ -25647,9 +25649,19 @@ işlev yapi_dogal_bag(p: &değişken Ayr, v: tam32) -> metin {   // annotasyonsu
     ver t;
 }
 // [D-1037] Literalin bir alanında geçip değerinden çıkarılamayan tip parametresi var mı (`K { v: hiç }`)?
-işlev yapi_arg_eksik_mi(p: &değişken Ayr, v: tam32) -> mantıksal {
+// `basv` (`&K { .. }`, D-1540): alanların hepsi çağrı, yapı literali ya da başvuruysa eksikleri kendi sorgularında bulunur; tam tipi
+// her katta yeniden kurmak iç içe `f(&K { a: f(&K ..) })`da işi derinliğin karesine çıkarıyordu.
+işlev yapi_arg_eksik_mi(p: &değişken Ayr, v: tam32, basv: mantıksal) -> mantıksal {
     değişken ad: metin = dizi_al(p.a_deg, v);
-    değişken a: Dizi<metin> = tam_argler(yapi_dogal_bag(p, v));
+    değişken yaprak: mantıksal = basv == yanlış;
+    değişken y: tam32 = 0;
+    iken (yaprak == yanlış) ve (y < dizi_al(p.a_cs, v)) {
+        değişken yk: tam32 = dizi_al(p.a_tk, son_cocuk(p, dizi_al(p.cocuk, dizi_al(p.a_cb, v) + y)));
+        yaprak = (yk != TK_CAGRI) ve (yk != TK_YAPI_OLUSTUR) ve (yk != TK_TEKLI) ve (yk != TK_TAM);
+        y = y + 1;
+    }
+    değişken a: Dizi<metin> = [];
+    eğer yaprak { a = tam_argler(yapi_dogal_bag(p, v)); }
     değişken g: tam32 = 0;
     iken g < tip_param_say(p, ad) {
         değişken gecen: tam32 = 0;

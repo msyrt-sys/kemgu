@@ -121,7 +121,13 @@ def baglam(w):
         c.input('yeni')
 
         def dizin():
-            fat = Fat(veri.read())
+            try:
+                fat = Fat(veri.read())
+            except AssertionError as hata:
+                # Konuk iki FAT kopyasını sırayla yazar; arada okunan görüntü farklıdır. Kalıcı fark süre sonunda düşürür.
+                if str(hata) != 'FAT kopyaları farklı':
+                    raise
+                return False
             return any(ad.lower() == 'yeni' and kayit[2]
                        for ad, kayit in fat.directory(fat.root).items())
 
