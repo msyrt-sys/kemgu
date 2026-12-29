@@ -42,3 +42,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - İlk kabuk komutunda ikinci açılış 112. Aygıt ve halka tanıtıcıları paylaşıldığında kabuk okuması ELF paketini hâlâ tüketti (113). Ortak alımda ELF eşlemesi eklendi. Eşleşmeyen paket kabuğa kalıyor. Alt kabuk da ana aygıtı alıyor.
 - İki ayrı geri alma 112 ve 113. Seçici tam takım. `calistir_onarim181` geçti. Model aygıt açılış sayısını ve teslim kararını sınar, canlı eşzamanlı kabuk trafiğinin süresini ölçmez.
+
+## 4f. Ağ E1, E2 ve kısmi örtüşme · 20.19
+
+- Eski ve geri alınmış motor 71 (tam halka FIN), 74 (ölçekli pencere) ve 76 (sarma üzerinde eski ön ek) verdi. FIN konumu, kesik son paket, ilk kopyanın korunması ve yeniden ilan denetlendi.
+- Dört TCP sürücü testi geçti. Seçici tam takım. `calistir_onarim181 calistir_tcp_sack calistir_tcp_kayip_pcap` 221 sn. SACK kapalı/açık 64 MiB aynı özet, birer tekrar 1448/300 bayt. İki yönde 4 MiB kayıp deneyinde konuk ve PCAP 140 tekrar, atlama yok.

@@ -109,3 +109,4 @@ if __name__ == "__main__":
     dene("ahci", oku(DIZIN / "ahci.kem.in"))
     orta()
     ortak()
+    dene("tcp", oku("drivers/ag/tcp.kem") + oku(DIZIN / "tcp.kem.in"))

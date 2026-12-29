@@ -1,0 +1,48 @@
+// Python: 65536-1448, 65536>>2, (2**32-2+4)%(2**32).
+kullan drivers::ortak::bayt::{ bayt_sifir,oku_u8,yaz_u8 };
+işlev girdi(s: &değişken TcpBag,p: Dizi<dtam8>,seq: tam64,n: tam32,f: tam32) {
+    değişken boy: tam32=tcp_bas_yaz(p,0,n,2,1,20,10,seq,0,f,4096);
+    değişken h: TcpBaslik=tcp_baslik(p,0,boy,2,1);
+    tcp_al(s,&h,p,0,100);
+}
+işlev fin181() -> tam32 {
+    değişken p: Dizi<dtam8> = bayt_sifir(65536);
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,0,bayt_sifir(65536),bayt_sifir(8));
+    s.durum=TCP_BAGLI; s.rx_boy=64088;
+    girdi(&değişken s,p,0,1448,17);
+    eğer s.durum!=TCP_KAPAT_BEKLE veya s.beklenen!=1449 { ver 71; }
+    eğer tcp_oku(&değişken s,p,0,65536)!=65536 veya tcp_oku(&değişken s,p,0,1)!=0 { ver 72; }
+    s.durum=TCP_BAGLI; s.rx_boy=64089;
+    girdi(&değişken s,p,1449,1448,17);
+    eğer s.durum!=TCP_BAGLI veya s.beklenen!=2896 { ver 73; }
+    ver 0;
+}
+işlev pencere181() -> tam32 {
+    değişken p: Dizi<dtam8> = bayt_sifir(65536);
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,0,bayt_sifir(65536),bayt_sifir(8));
+    s.durum=TCP_BAGLI; s.rx_boy=65536; s.biz_olcek=2; s.mss=2;
+    tcp_oku(&değişken s,p,0,2);
+    değişken ilk: tam32=tcp_cikar(&değişken s,p,0,1);
+    tcp_oku(&değişken s,p,0,65534);
+    değişken n: tam32=tcp_cikar(&değişken s,p,0,2);
+    değişken h: TcpBaslik=tcp_baslik(p,0,n,1,2);
+    eğer h.h<20 veya h.pencere!=16384 { ver 74; }
+    eğer ilk!=0 { ver 75; }
+    ver 0;
+}
+işlev ortusme181() -> tam32 {
+    değişken p: Dizi<dtam8> = bayt_sifir(64);
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,0,bayt_sifir(8),bayt_sifir(8));
+    s.durum=TCP_BAGLI; s.beklenen=4294967294;
+    yaz_u8(p,20,65); yaz_u8(p,21,66);
+    girdi(&değişken s,p,4294967294,2,16);
+    yaz_u8(p,20,88); yaz_u8(p,22,67); yaz_u8(p,23,68);
+    girdi(&değişken s,p,4294967294,4,17);
+    eğer s.beklenen!=3 veya s.durum!=TCP_KAPAT_BEKLE veya s.rx_boy!=4 { ver 76; }
+    eğer tcp_oku(&değişken s,p,0,8)!=4 veya oku_u8(p,0)!=65 veya oku_u8(p,2)!=67 veya oku_u8(p,3)!=68 { ver 77; }
+    ver 0;
+}
+işlev main() -> tam32 {
+    için kod: [fin181(),pencere181(),ortusme181()] { eğer kod!=0 { yazdir_tam(kod); } }
+    ver fin181()+pencere181()+ortusme181();
+}
