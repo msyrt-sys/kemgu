@@ -47,3 +47,4 @@ endif
 
 include tests/drivers/mk/147-onbellek.mk
 include tests/drivers/mk/152-surec.mk
+include tests/drivers/mk/158-sabotaj.mk
