@@ -1,5 +1,5 @@
 """OVMF + üç disk. ELF, bölüm kimliği, seri/GOP ve host disk baytları ölçülür."""
-from bekle import BeklemeAsimi, bekle, qmp_baglan, tik_bekle, konuk_izle
+from bekle import BeklemeAsimi, bekle, qmp_baglan, tik_bekle, konuk_izle, konuk_tiki
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 from hashlib import file_digest, sha256
@@ -320,6 +320,7 @@ class Console:
     def vurus(self, ad, *degistiriciler):
         kabuk_vur(self, ad, *degistiriciler)
 
+    @konuk_tiki
     def tik(self):
         return int.from_bytes(self.mem(self.symbols['kap_lapic_tik'], 8), 'little')
 
