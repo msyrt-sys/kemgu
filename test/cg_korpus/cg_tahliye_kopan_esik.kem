@@ -1,0 +1,14 @@
+// [D-1621] Döngü çağıranın dizisini doldurup parametreyi koparır; değerler büyük olduğundan OLAĞAN 512 KB eşikte tahliye başlar.
+işlev m(i: tam32) -> metin { değişken s: metin = tam_metin(i olarak tam64); değişken k: tam32 = 0; iken k < 12 { s = metin_birlestir(s, s); k = k + 1; } ver s; }
+işlev doldur(y: Dizi<metin>) -> tam32 {
+    değişken i: tam32 = 0;
+    iken doğru { eğer i == 200 { y = []; } dizi_ekle(y, m(1000 + i)); i = i + 1; eğer i > 900 { ver 0; } }
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<metin> = ["x"];
+    doldur(a);
+    değişken t: tam32 = 0; değişken i: tam32 = 0;
+    iken i < dizi_boyut(a) { t = t + metin_uzunluk(a[i]); i = i + 1; }
+    eğer t == 1 + 200 * 16384 { ver 42; }
+    ver 1;
+}

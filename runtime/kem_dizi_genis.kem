@@ -133,7 +133,7 @@
     ver n;
 }
 
-// C ile aynı: NULL → "" sayılır; sonuç "sızan" genel bölgeden (C kdl_sizan_al).
+// C ile aynı: NULL → "" sayılır; sonuç "sızan" genel bölgeden (C: kdl_global_bolge_al).
 çıplak işlev kdl_metin_birlestir_b(kem_bolge: *tam8, a: *tam8, b: *tam8) -> *tam8 {
     değişken na: tam64 = kem_strlen(a);
     değişken nb: tam64 = kem_strlen(b);

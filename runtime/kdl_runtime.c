@@ -87,11 +87,6 @@ static size_t kdl_metin_boyu(size_t n) {
     if (n >= (size_t)INT32_MAX) kdl_panik("metin cok uzun (2^31 bayt siniri)");
     return n;
 }
-/* Sızan tahsis kısayolu (global bölgeden n bayt). */
-static void *kdl_sizan_al(uint64_t n) {
-    return kdl_bolge_ayir(kdl_global_bolge_al(), n);
-}
-
 /* B2 (genisletilmis): Gercek thread bind — Windows + POSIX (Linux/macOS/ARM64) */
 /* [D-466] TCP ISTEMCI soketleri. Thread makrolarindan AYRI tutuluyor: bir
  * platformda thread olup soket olmamasi (ya da tersi) mumkun. Bare-metal'de

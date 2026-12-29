@@ -10,7 +10,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from bekle import BeklemeAsimi, bekle, qmp_baglan, seri_oku, konuk_izle
+from bekle import BeklemeAsimi, bekle, qmp_baglan, seri_oku, konuk_izle, tik_bekle
 from cpu_cekisme import yuk_taramasi
 from dalga12_imaj import images
 from dalga12_kahin import Console, Qmp, boot
@@ -273,14 +273,16 @@ def tik(q, p, seri, w, sim, adet):
             q.call("cont")
 
     ilk = ornek()
-    son = bekle(
-        "BSP'de 150 LAPIC tıkı",
-        ornek,
-        lambda s: s[0] - ilk[0] >= 150,
-        sure=15,
-        aralik=0.1,
-        surec=p,
-    )
+    son = ilk
+
+    def bsp_tiki():
+        # Diğer çekirdeklerin farklarını aynı durdurma anından hesapla.
+        nonlocal son
+        son = ornek()
+        return son[0]
+
+    tik_bekle(bsp_tiki, 150, ilk=ilk[0], ad="BSP'de 150 LAPIC tıkı",
+              sure=15, aralik=0.1, surec=p)
     fark = [b - a for a, b in zip(ilk, son)]
     assert all(abs(x - fark[0]) * 5 <= fark[0] for x in fark), (
         "çekirdek tık farkları",

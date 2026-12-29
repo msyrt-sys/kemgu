@@ -66,9 +66,9 @@ def kos(w, d):
     red = 'eğer n<=0 { ver 1; }'
     assert kod.count(red) == 1
     giris.write_text(kod.replace(red, '''eğer n<=0 {
-        değişken tik: tam64=sis_tik()-ilk;
+        değişken son_tik: tam64=sis_tik();
         değişken tepe: tam64=ir_heap();
-        kag_satir(tam_metin(tik)); kag_satir(tam_metin(tepe)); ver 1;
+        kag_satir(tam_metin(ilk)); kag_satir(tam_metin(son_tik)); kag_satir(tam_metin(tepe)); ver 1;
     }'''), encoding='utf-8')
     derle(d, w / 'ir_elf.kem', w / 'say.elf')
     paket['say.elf'] = (w / 'say.elf').read_bytes()
@@ -137,17 +137,20 @@ def kos(w, d):
             assert re.fullmatch(rb'ELF bayt, heap, tik\n(\d+\n){3}\[ir.elf pid=\d+ cikis=0\]\n', ham), ham
 
         c.run('calistir /ev/bin/ir.elf /ev/veri/konak.ll /ev/yeni.elf', buyuk)
-        olcumler = []
+        olcumler, tikler = [], []
 
         def say(ham):
-            m = re.fullmatch(rb'ir_elf: desteklenmeyen IR\n(\d+)\n([^\n]+)\n(\d+)\n(\d+)\n'
+            m = re.fullmatch(rb'ir_elf: desteklenmeyen IR\n(\d+)\n([^\n]+)\n(\d+)\n(\d+)\n(\d+)\n'
                              rb'\[say.elf pid=\d+ cikis=1\]\n', ham)
             assert m and int(m[1]) == tam.index(engel) and m[2] == engel, ham
-            olcumler.append((int(m[3])*10, int(m[4])))
+            ilk, son, tepe = map(int, m.groups()[2:])
+            tikler.append((once, ilk, son, c.sayi('kem_tik')))
+            olcumler.append(((son-ilk)*10, tepe))
 
         for _ in range(3):
+            once = c.sayi('kem_tik')
             c.run('calistir /ev/bin/say.elf /ev/veri/konak.ll /ev/yeni.elf', say)
-        konuk_olc(d, 'x86_64', olcumler, len(tam) + 266240 + 168192, 8388608)
+        konuk_olc(d, 'x86_64', olcumler, len(tam) + 266240 + 168192, 8388608, tikler=tikler)
         c.run('calistir /ev/bin/ir.elf /ev/veri/tam.ll /ev/sinir.elf', gecerli)
         c.run('calistir /ev/bin/ir.elf /ev/veri/uzun.ll /ev/uzun.elf', gecerli)
         c.run('calistir /ev/bin/ir.elf /ev/veri/bozuk.ll /ev/bozuk.elf', bozuk)

@@ -1,7 +1,7 @@
 // Model B, ELF kodunu 0x54000000'a ve yığın tepesini 0x541ff000'e yerleştirir (2 MiB pencerenin sonu).
 // Kod ve veri havuzun başına kadar büyüyebilir; havuzun üstündeki 124 KiB yığınındır
 // (derleyici küçük bir programda 60 KiB kullanıyor).
-sabit KAT_LLVM_HEAP: tam64=0x54114000;
+sabit KAT_LLVM_HEAP: tam64=0x54120000;
 sabit KAT_LLVM_SON: tam64=0x541e0000;
 
 çıplak işlev sis_metin_adres(m: metin) -> tam64 {

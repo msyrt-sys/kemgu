@@ -11,7 +11,7 @@ from time import perf_counter
 import zlib
 
 import gorunum139 as r
-from bekle import bekle
+from bekle import bekle, tik_bekle
 from dalga12_kahin import boot
 from dalga33_pencere_kahin import BASLIK, CUBUK_ARKA, GEN, KENAR, ODAK, YUK, dugme, git, kare, uygulamayi_kapat, yazi
 from psf_kahin import font_yukle, glif_ciz, screendump
@@ -107,7 +107,7 @@ def odak_kos(c, ornek=None):
     print('DALGA42 ODAK OK 16 terminal, kapasite reddi, tıklama, iki Alt+Tab ve bağımsız girdi')
 
 
-def ps2_bekle(c, sembol, olay):
+def ps2_bekle(c, sembol, olay, en_az=1):
     halka = c.sayi(sembol)
 
     def konum():
@@ -115,7 +115,7 @@ def ps2_bekle(c, sembol, olay):
 
     _, ilk = konum()
     olay()
-    bekle(sembol, konum, lambda k: k[0] == k[1] and k[1] != ilk,
+    bekle(sembol, konum, lambda k: k[0] == k[1] and (k[1]-ilk) % 1024 >= en_az,
           sure=4, aralik=.002, surec=c.p)
 
 
@@ -143,7 +143,9 @@ def cift_tikla(c):
 
 
 def tus_bekle(c, ad, bas):
-    ps2_bekle(c, 'ps2_irq_klavye', lambda: c.tus_gonder(ad, bas))
+    # Genişletilmiş Set 1 tuşunda yalnız E0 önekinin tüketilmesi yetmez.
+    uzun = ad in ('up', 'down', 'left', 'right', 'delete', 'insert', 'home', 'end', 'pgup', 'pgdn')
+    ps2_bekle(c, 'ps2_irq_klavye', lambda: c.tus_gonder(ad, bas), 2 if uzun else 1)
 
 
 def pencere_islemleri(c, ornek=None):
@@ -180,8 +182,7 @@ def pencere_islemleri(c, ornek=None):
     dugme_bekle(c, True)
     dugme_bekle(c, False)
     ilk_tik = c.tik()
-    bekle('Çift tıklama aralığı doldu', c.tik, lambda tik: tik >= ilk_tik + 40,
-          sure=5, surec=c.p)
+    tik_bekle(c.tik, 40, ilk=ilk_tik, ad='Çift tıklama aralığı doldu', surec=c.p, aralik=.01)
     dugme_bekle(c, True)
     dugme_bekle(c, False)
     ekran(c, (a, tasinan), 2, (8, 12), ts, 'aralıklı iki tık büyütmez')
@@ -563,8 +564,7 @@ def duvar_kos(c, bicim, resim, ornek=None):
         tik()
         goruntu((a,), 1, (44, 108), 'tek tık belgeyi açmaz')
         once = c.tik()
-        bekle('Simge çift tıklama aralığı doldu', c.tik, lambda tik: tik >= once + 45,
-              sure=5, surec=c.p)
+        tik_bekle(c.tik, 45, ilk=once, ad='Simge çift tıklama aralığı doldu', surec=c.p, aralik=.01)
         cift_tikla(c)
         goruntu((a, b), 2, (44, 108), 'belge kısayolu')
         git(c, 44, 34)
@@ -906,8 +906,7 @@ def surukle_kos(c, ornek=None):
     git(c, 1200, 600)
     uygulama_hucre(c, ax+dx, ay, 'İsimsiz', arka=r.ALT)
     once = c.tik()
-    bekle('Dosya çift tıklama aralığı doldu', c.tik,
-          lambda tik: tik >= once + 45, sure=5, surec=c.p)
+    tik_bekle(c.tik, 45, ilk=once, ad='Dosya çift tıklama aralığı doldu', surec=c.p, aralik=.01)
 
     surukle(fx+6, fy+8, *hedef)
     uygulama_hucre(c, ex+dx, ey, 'B', arka=r.ODAK)

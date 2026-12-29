@@ -14,7 +14,7 @@ from time import perf_counter
 import wave
 import zlib
 
-from bekle import bekle
+from bekle import bekle, tik_bekle
 from dalga12_fat import Fat
 from dalga12_kahin import RTC, boot, screendump, wait_for
 from dalga33_pencere_kahin import fare_olayi, git
@@ -834,7 +834,8 @@ def kilit_kos(w, nvme, sata, veri, elf, ornek):
         c.input(parola)
         uygulama_hucre(c, 32, 80, 'Çok fazla deneme, bekleyin', arka=gorunum139.PASIF)
         ilk = c.tik()
-        bekle('Kilit bekleme süresi', c.tik, lambda n: n >= ilk + 3100, sure=60, surec=p, aralik=.4)
+        son = tik_bekle(c.tik, 3100, ilk=ilk, sure=60, surec=p, aralik=.4, ad='Kilit bekleme süresi')
+        print('Kilit bekleme süresi', son-ilk, 'konuk tiki', flush=True)
         c.input(parola)
         uygulama_hucre(c, *gorunum139.hucre(satir=1), 'masa-kaydi')
         c.input('echo acildi')
@@ -1603,6 +1604,8 @@ def saat_alarm_kos(w, nvme, sata, veri, elf, ornek):
 
 
 def muzik_kos(w, nvme, sata, veri, elf, ornek):
+    from muzik189 import konuk_pcm, ses_kontrol
+
     parcalar = (('a.wav', 4, 500, 600), ('b.wav', 1, 750, 850), ('c.wav', 1, 1000, 1100))
 
     def wav(sn, sol, sag):
@@ -1616,43 +1619,11 @@ def muzik_kos(w, nvme, sata, veri, elf, ornek):
 
     dosyalar = {'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=us\n'},
                 '': {'masaustu.elf': elf.read_bytes()},
+                'bos': {'sessiz.wav': wav(1, 0, 0)},
                 'album': {ad: wav(sn, x, y) for ad, sn, x, y in parcalar}}
 
     def satir(c, no, metin, **renk):
         return uygulama_hucre(c, *gorunum139.yalin(2, satir=no), metin, **renk)
-
-    def ses_kontrol(kayit, aygit):
-        with wave.open(str(kayit), 'rb') as dosya:
-            veri = list(struct.iter_unpack('<hh', dosya.readframes(dosya.getnframes())))
-        boy = 960
-        dalgalar = {
-            hz: [(math.sin(math.tau * hz * n / 48000), math.cos(math.tau * hz * n / 48000))
-                 for n in range(boy)]
-            for _, _, sol, sag in parcalar for hz in (sol, sag)
-        }
-
-        def genlik(veri, hz, kanal):
-            s = sum(ornek[kanal] * sin for ornek, (sin, cos) in zip(veri, dalgalar[hz]))
-            c = sum(ornek[kanal] * cos for ornek, (sin, cos) in zip(veri, dalgalar[hz]))
-            return math.hypot(s, c) * 2 / boy
-
-        kesitler = [[] for _ in parcalar]
-        for bas in range(0, len(veri) - boy, boy):
-            kesit = veri[bas:bas+boy]
-            for i, (_, _, sol, sag) in enumerate(parcalar):
-                x, y = genlik(kesit, sol, 0), genlik(kesit, sag, 1)
-                if x > 1900 and y > 2250 and abs((y / x) - 1.2) < 0.1:
-                    kesitler[i].append((bas, x))
-        assert all(kesitler), [len(k) for k in kesitler]
-        assert len(kesitler[1]) >= 40 and len(kesitler[2]) >= 40, [len(k) for k in kesitler]
-        # AC97 akışları art arda yazar. Bir ölçüm bloğu iki parçanın sınırını içerebilir.
-        for onceki, sonraki in zip(kesitler, kesitler[1:]):
-            assert onceki[0][0] < sonraki[0][0] and onceki[-1][0] <= sonraki[0][0], kesitler
-        for parca in kesitler[1:]:
-            if aygit == 'hda':
-                assert abs(parca[len(parca)//2][1] - 4500) <= 40, parca
-            else:
-                assert parca[len(parca)//2][1] < 4900, parca
 
     for aygit in ('hda', 'ac97'):
         veri_yukle(w, veri, dosyalar)
@@ -1660,7 +1631,7 @@ def muzik_kos(w, nvme, sata, veri, elf, ornek):
         ses = ('-nic', 'none', '-audiodev',
                f'wav,id=ses,path={kayit},out.frequency=48000,out.channels=2,out.format=s16')
         if aygit == 'hda':
-            ses += ('-device', 'ich9-intel-hda,msi=on', '-device', 'hda-output,audiodev=ses')
+            ses += ('-device', 'ich9-intel-hda,msi=on', '-device', 'hda-output,audiodev=ses,use-timer=off')
         else:
             ses += ('-device', 'AC97,audiodev=ses')
         with boot(w, nvme, nvme, sata, **{**ACILIS, 'ag_aygitlari': ses}) as (q, p, ser):
@@ -1678,6 +1649,7 @@ def muzik_kos(w, nvme, sata, veri, elf, ornek):
             satir(c, 4, 'c.wav')
             tus_vur(c, 'ret')
             satir(c, 1, 'Oynatılıyor  Ses %100')
+            ornekler = [konuk_pcm(c, aygit, parcalar[0])]
             tus_vur(c, 'spc')
             satir(c, 1, 'Duraklatıldı  Ses %100')
             tus_vur(c, 'minus')
@@ -1692,7 +1664,20 @@ def muzik_kos(w, nvme, sata, veri, elf, ornek):
             tus_vur(c, 'n')
             _, ekran = satir(c, 3, '> b.wav', arka=gorunum139.ODAK)
             ornek.write_bytes(ekran.read_bytes())
+            satir(c, 1, 'Oynatılıyor  Ses %90')
+            ornekler.append(konuk_pcm(c, aygit, parcalar[1]))
             satir(c, 4, '> c.wav', arka=gorunum139.ODAK)
+            satir(c, 1, 'Oynatılıyor  Ses %90')
+            ornekler.append(konuk_pcm(c, aygit, parcalar[2]))
+            satir(c, 13, 'Liste bitti')
+            # QEMU WAV kuyruğunun sonunu ayrı, sessiz bir akışla boşalt.
+            tus_vur(c, 'l', 'ctrl')
+            for kod in ('slash', 'e', 'v', 'slash', 'b', 'o', 's'):
+                tus_vur(c, kod)
+            tus_vur(c, 'ret')
+            satir(c, 2, 'sessiz.wav', arka=gorunum139.ODAK)
+            tus_vur(c, 'ret')
+            satir(c, 1, 'Oynatılıyor  Ses %90')
             satir(c, 13, 'Liste bitti')
             tus_vur(c, 'right', 'ctrl', 'alt')
             tus_vur(c, 'm', 'ctrl', 'alt')
@@ -1700,7 +1685,7 @@ def muzik_kos(w, nvme, sata, veri, elf, ornek):
             c.vurus('esc', 'ctrl', 'shift')
             kapat(c, konum, esc=False)
             c.shutdown()
-        ses_kontrol(kayit, aygit)
+        ses_kontrol(kayit, aygit, parcalar, ornekler)
         print(f'DALGA45 MÜZİK {aygit}: üç WAV, duraklatma, ses, sonraki parça ve akıcı terminal', flush=True)
 
 

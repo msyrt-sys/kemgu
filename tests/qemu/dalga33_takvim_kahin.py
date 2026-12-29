@@ -2,11 +2,10 @@
 from datetime import datetime, timedelta
 from pathlib import Path
 import sys
-from time import monotonic
 
 from boru_kahin import BoruConsole
 from dalga12_kahin import boot
-from dalga31_zaman_kahin import bekle
+from dalga31_zaman_kahin import baslangic, zamanli_isi_bekle
 from surec_imaj import imajlar
 
 
@@ -36,9 +35,9 @@ def kos(w):
         c.run('tarih', tarih_al)
         hedef = (tarihler[0] + timedelta(seconds=8)).isoformat(' ')
         baslik = 'yaz /ram/hatali bunu'
-        ilk = monotonic()
+        ilk = baslangic(c)
         c.run(f'takvim etkinlik ekle {hedef} {baslik}', b'ETKINLIK kayit 3\n')
-        bekle(c, p, f'HATIRLATMA 3 {hedef} {baslik}\n'.encode(), ilk, 5, ust=16)
+        zamanli_isi_bekle(c, f'HATIRLATMA 3 {hedef} {baslik}\n'.encode(), ilk, 500, ust=16)
         c.run('cat /ram/hatali', b'HATA bulunamadi\n')
         c.run('takvim etkinlik listele', b'ETKINLIK 1 2024-03-01 08:00:00 Ders\n')
         c.run('zamanla iptal 1', b'ZAMANLA iptal 1\n')
