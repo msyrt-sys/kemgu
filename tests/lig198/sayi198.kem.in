@@ -11,7 +11,7 @@ işlev sayi198(x: Dizi<tam32>) -> Dizi<tam64> {
             dizi_ekle(d,k olarak tam64);
             dizi_ekle(d,varyans(x) olarak tam64);
         }
-        hiç => { dizi_ekle(d,-1); }
+        hiç => { dizi_ekle(d,-1); eğer n == 0 { dizi_ekle(d,varyans(x) olarak tam64); } }
     }
     eşleş ist_std_sapma(x) {
         değer(k) => { dizi_ekle(d,k olarak tam64); }

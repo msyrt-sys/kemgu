@@ -19,6 +19,7 @@ CIFT(D *,aralik_adim,int,int,int);
 CIFT(D *,sayi198,D*);
 CIFT(int,varyans,D*);
 CIFT(D *,sifre_baytlara,D*,int);
+CIFT(D *,sifre_sifir32,int);
 
 static void hata(S ad,int i) {
     fprintf(stderr,"EŞLİK FARK %s %d\n",ad,i);
@@ -105,6 +106,11 @@ int main(int argc,char **argv) {
         DIZI(dizi198,&dx,&dy,hedef);
         DIZI(sayi198,&dx);
         DIZI(sifre_baytlara,&dx,n);
+        DIZI(sifre_sifir32,n);
+        if(!n){DIZI(sifre_sifir32,-1);}
+        // Panik vermeyen dar varyans yoluna da her turda gir.
+        for(int j=0;j<n;j++)x[j]%=1000;
+        DIZI(sayi198,&dx);
         int ilk=(int)(sec()%20001)-10000;
         int adim=(int)(sec()%16)-1;
         DIZI(aralik_adim,ilk,ilk+n,adim);

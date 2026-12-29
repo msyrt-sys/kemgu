@@ -8,6 +8,8 @@ from lig import GRUP, IS, kur, sec, sinirla
 from tablo import LIG, boylar, envanter, oku
 
 TAVAN = {
+    'kripto/cekirdek/sifre_cekirdek.sifre_sifir32':56000,
+    'kripto/cekirdek/sifre_cekirdek.sifre_baytlara':300000,
     'metin.bos_mu':30, 'metin.dolu_mu':42, 'metin.sarmala':50,
     'metin.birlestir_liste':170, 'metin.son_indeks':22000,
     'metin.say':18000, 'metin.bul_tum':21000,
