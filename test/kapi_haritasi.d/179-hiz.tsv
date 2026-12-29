@@ -1,0 +1,4 @@
+tests/drivers/hiz179/*	calistir_x86_surucu_seri
++tests/drivers/mk/179-hiz.mk	calistir_x86_surucu_seri
+docs/drivers/codex179*	calistir_belge_baglari
+otomasyon/chatgpt/codex179*	calistir_belge_baglari

@@ -1,0 +1,93 @@
+// GOP yerine RAM'e yaz. Tuş, imleç, sürükleme, kaydırma, kısmi hasar
+// ve yuva devrinde her sunumu bağımsız tam çizimle karşılaştır.
+küresel değişken ekran179: tam64=0;
+küresel değişken sunulan179: tam64=0;
+işlev masa_piksel_dikdortgeni(p: tam64,k: tam64,adim: tam64) -> tam64 {
+    değişken x: tam64=sis_alan(p,0);
+    değişken y: tam64=sis_alan(p,1);
+    değişken g: tam64=sis_alan(p,2);
+    değişken h: tam64=sis_alan(p,3);
+    eğer x<0 veya y<0 veya g<=0 veya h<=0 veya x+g>96 veya y+h>64 veya adim!=96 { ver -1; }
+    güvensiz {
+        sunulan179=sunulan179+g*h;
+        değişken j: tam64=0;
+        iken j<h {
+            değişken i: tam64=0;
+            iken i<g {
+                yuzey_koy(ekran179+((y+j)*96+x+i)*4,yuzey_al(k+(j*adim+i)*4));
+                i=i+1;
+            }
+            j=j+1;
+        }
+    }
+    ver 0;
+}
+işlev renk179(x: tam32,y: tam32,sol: tam32,ust: tam32,harf: tam32,kay: tam32,fare: tam32) -> tam32 {
+    eğer x==fare ve y>=8 ve y<16 { ver 16777215; }
+    eğer x<sol veya x>=sol+64 veya y<ust veya y>=ust+40 { ver 71; }
+    eğer y<ust+8 { ver 90; }
+    eğer x<sol+16 { ver (x-sol+harf)*(y-ust+1); }
+    ver ((y-ust+kay)%32)/4;
+}
+işlev dene179(p: tam64) -> tam32 {
+    değişken iz: tam64=p+MASA_IZ_BAS;
+    masa_iz_sil(p,96,64);
+    değişken istek: tam64=p+masa_iz_boy(96,64);
+    değişken arka: Yuzey=yuzey_bagla(istek+32,6144,96,64,96);
+    değişken on: Yuzey=yuzey_bagla(istek+32+24576,6144,96,64,96);
+    güvensiz { ekran179=yuzey_satir(on,0); }
+    değişken tohum: tam32=179;
+    değişken sol: tam32=0; değişken ust: tam32=0;
+    değişken fare: tam32=0; değişken harf: tam32=0; değişken kay: tam32=0;
+    değişken tur: tam32=0; değişken tasinan: tam32=0;
+    iken tur<2048 {
+        tohum=(tohum*25173+13849)%65536;
+        değişken turu: tam32=tohum%4;
+        değişken x0: tam32=0; değişken y0: tam32=0;
+        değişken x1: tam32=96; değişken y1: tam32=64;
+        eğer turu==0 { sol=tohum%33; ust=(tohum/33)%25; }
+        eğer turu==1 { harf=tohum%250; x0=sol; x1=sol+16; y0=ust+8; y1=ust+40; }
+        eğer turu==2 { kay=(kay+8)%32; }
+        eğer turu==3 { fare=tohum%96; y0=8; y1=16; }
+        eğer tur==0 { x0=0; y0=0; x1=96; y1=64; }
+        eğer tur%101==0 { masa_iz_sil(p,96,64); }
+        değişken y: tam32=y0;
+        iken y<y1 {
+            değişken x: tam32=x0;
+            değişken kop: mantıksal=turu==2 ve tur>0 ve y>=ust+8 ve y+8<ust+40 ve y>=16;
+            değişken a: tam32=(sol+23)/8*8;
+            değişken b: tam32=(sol+64)/8*8;
+            eğer kop {
+                kop=masa_iz_tasi(iz,96,a,b,y+8,yuzey_alan_adresi(arka,a,y-y0,b-a,1));
+                eğer kop { tasinan=tasinan+1; }
+            }
+            iken x<x1 {
+                eğer değil kop veya x<a veya x>=b { yuzey_yaz(arka,x,y-y0,renk179(x,y,sol,ust,harf,kay,fare)); }
+                x=x+1;
+            }
+            y=y+1;
+        }
+        eğer değil masa_fark_sun(istek,iz,arka,96,x0,x1,y0,y1,tur==0) { ver 11; }
+        y=0;
+        iken y<64 {
+            değişken x: tam32=0;
+            iken x<96 {
+                eğer yuzey_oku(on,x,y)!=renk179(x,y,sol,ust,harf,kay,fare) { ver 12; }
+                x=x+1;
+            }
+            y=y+1;
+        }
+        tur=tur+1;
+    }
+    güvensiz { yazdir_tam(sunulan179 olarak tam32); yazdir_satir(); eğer sunulan179>=2048*96*64/2 { ver 13; } }
+    eğer tasinan<1000 { ver 14; }
+    ver 0;
+}
+işlev main() -> tam32 {
+    güvensiz {
+        değişken alan: metin=bellek_al(masa_iz_boy(96,64)+32+2*24576);
+        değişken sonuc: tam32=dene179(sis_metin_adres(alan));
+        bellek_serbest(alan);
+        ver sonuc;
+    }
+}

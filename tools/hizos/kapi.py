@@ -10,6 +10,18 @@ def tavan(ad, deger, sinir):
 
 def denetle(s):
     oranlar(s)
+    # c33f5e2a8, QMP screendump RGB verisinin saat çubuğu dışındaki SHA-256 değeri.
+    beklenen = {
+        'fare': 'c1cb33025ff306ed7b4750e404a7ce70a29e902fdc2b7ff6e10d754d04b20cd8',
+        'surukle': '6867ac9efe79c1a4053347dae1671f940e896e8f30c1a829ed1e1e69373c6411',
+        'tus': 'd287a88a621997b3d0aa65d44596399b644dd300f0e46051ceb485234e466f03',
+        'kaydir': 'be0f4f6cc265eb6cd64dbe82c33b466e40be5271930a211dd41773ba42749495',
+    }
+    for ad, kat in dict(fare=2, surukle=6, tus=4, kaydir=20).items():
+        k = s[ad]
+        assert k['rgb'] == beklenen[ad], (ad, k['rgb'])
+        tavan(ad+'.piksel', k['piksel'], kat*k['degisen'])
+    tavan('kaydir.govde', s['kaydir']['govde'], 1_500_000)
     asamalar = ('ovmf_efi', 'cekirdek', 'tarama', 'masaustu')
     a = s['acilis']
     assert sum(s[k]['komut'] for k in asamalar) == a['komut']
