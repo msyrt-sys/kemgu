@@ -37,7 +37,7 @@ def hazirla(w, d, ortak, arm=False, *, masa=False):
         hedef, mimari = 'aarch64-unknown-none', 'arm64'
     if arm and masa:
         # Dosya tabanlı EL0 ile Model B'nin yükleme adresleri ve çıkış ABI'leri ayrı.
-        parcalar.append('test/kullanici/parcalar/ir_masa_arm.kem')
+        parcalar.append('tests/qemu/ir_masa_arm.kem')
     elif arm:
         taban, heap = 0x54000000 + 32, 0x54110000
         parcalar = [*ortak[:4], 'runtime/mimari/arm64/kullanici/ir_calisma.kem']
