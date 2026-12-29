@@ -13,3 +13,9 @@ Tam takıma düşen seçimlerde yalnız bölüm kapılarını koştum.
    görüldü. İstemci didSave desteğini bildiriyor ve save/includeText
    yanıtını izliyor. Sayısal 2 ile ek bildirim yok. Node 9 birim + 1
    gerçek oturum geçti. Seçim tam takım.
+3. 09.20 · Gerçek sunucuda 30 belge ve iki hızlı değişiklikte yalnız son
+   durumu okumak geçici yanlış temizlemeyi kaçırdı. Yayın geçmişi önce
+   “eski tüketici yayını yeni düzenlemeye karıştı” ile düştü. Oturum
+   sırası korunduğunda 11/11 geçti. Doğrudan ve dolaylı tüketici,
+   disktekinden farklı metin, tek kayıt, 0 kapatma ve 0 yeniden açma,
+   zorla durdurma sonrası yeni süreçte 30 açma doğrulandı. Seçim tam takım.

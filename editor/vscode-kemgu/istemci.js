@@ -50,7 +50,7 @@ function etkinlestir(v, baglam, spawn) {
         const p = spawn(yol, ['--lsp'], {stdio: ['pipe', 'pipe', 'ignore']});
         const bekleyen = new Map();
         const acik = new Map();
-        const kuyruk = new Map();
+        const kuyruk = new Set();
         let no = 0, bitti = false, yetenek;
         let tamam;
         const son = new Promise(coz => { tamam = coz; });
@@ -101,21 +101,22 @@ function etkinlestir(v, baglam, spawn) {
         function bildir(d, tur, degisimler) {
             if (!uygun(d) || !yetenek || kapali || silinen.has(d)) return;
             const uri = d.uri.toString();
-            if (tur === 'didOpen') acik.set(uri, d);
-            else if (acik.get(uri) !== d) return;
+            if (tur !== 'didOpen' && acik.get(uri)?.d !== d) return;
+            const kayit = yetenek.textDocumentSync?.save;
+            if (tur === 'didSave' && !kayit) return;
+
+            const bildirim = {uri, d, surum: d.version};
             if (tur === 'didClose') acik.delete(uri);
+            else acik.set(uri, bildirim);
+            kuyruk.add(bildirim);
+
             const textDocument = {uri};
             if (tur === 'didSave') {
-                const kayit = yetenek.textDocumentSync?.save;
-                if (kayit) gonder('textDocument/didSave', {
-                    textDocument, text: kayit.includeText ? d.getText() : undefined
-                });
+                gonder('textDocument/didSave', {textDocument, text: kayit.includeText ? d.getText() : undefined});
                 return;
             }
             if (tur !== 'didClose') textDocument.version = d.version;
             if (tur === 'didOpen') Object.assign(textDocument, {languageId: 'kemgu', text: d.getText()});
-            if (!kuyruk.has(uri)) kuyruk.set(uri, []);
-            kuyruk.get(uri).push({d, surum: textDocument.version});
             tanilar.delete(d.uri);
             gonder('textDocument/' + tur, {textDocument, contentChanges: degisimler});
         }
@@ -124,15 +125,20 @@ function etkinlestir(v, baglam, spawn) {
             if (bitti) return;
             if (m.method === 'textDocument/publishDiagnostics') {
                 const {uri, diagnostics, version} = m.params;
-                const sira = kuyruk.get(uri);
-                const d = acik.get(uri);
-                const surum = d?.version;
-                if (sira) {
-                    const onceki = sira.shift();
-                    if (!sira.length) kuyruk.delete(uri);
-                    if (sira.length || onceki.d !== d || onceki.surum !== surum) return;
+                const belge = acik.get(uri);
+                // KEMGU önce tüketicileri, ardından değişen belgenin kendisini
+                // yayımlar. Araya giren tüketici yayını, o belge için daha sonra
+                // gönderdiğimiz düzenlemenin yanıtı sayılmamalı.
+                if (version != null && version === belge?.surum) {
+                    // Sürümlü sunucu ara sürümleri atlayabilir.
+                    for (const is of kuyruk) if (is.uri === uri) kuyruk.delete(is);
+                } else {
+                    const ilk = kuyruk.values().next().value;
+                    if (ilk?.uri === uri) kuyruk.delete(ilk);
                 }
-                if (!d || kapali || d.isClosed || (version != null && version !== surum)) return;
+                if (!belge || kapali || kuyruk.has(belge)) return;
+                const {d, surum} = belge;
+                if (d.isClosed || d.version !== surum || (version != null && version !== surum)) return;
                 tanilar.set(d.uri, diagnostics.map(t => {
                     const tani = new v.Diagnostic(aralik(t.range), t.message, (t.severity || 1) - 1);
                     tani.code = t.code;

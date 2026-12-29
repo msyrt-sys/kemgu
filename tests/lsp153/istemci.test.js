@@ -236,3 +236,16 @@ test('kayıt yeteneğine göre yalnız kaydedilen metni gönder', async () => {
         await dur();
     }
 });
+
+test('ara sürümü atlayan sunucuda son sürüm ve geç gelen eski yanıt', async t => {
+    const d = belge(), o = ortam(d), p = sahte();
+    t.after(o.basla(() => p));
+    await olay();
+    for (const text of ['ilk', 'son']) {
+        d.version++;
+        o.olaylar.emit('degis', {document: d, contentChanges: [{text}]});
+    }
+    p.tani(d, [], d.version);
+    p.tani(d, [{message: 'eski', range: aralik(0, 1)}], d.version - 1);
+    assert.deepEqual(o.tarihce.filter(([tur]) => tur === 'tani'), [['tani', []]]);
+});
