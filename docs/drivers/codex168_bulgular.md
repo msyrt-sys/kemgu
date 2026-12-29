@@ -77,3 +77,87 @@ En kısa aralıkta bir 64 KiB sayfa kadar fark kabul edilir. Eşikler
 6,5536 ve 1,31072 B/adım. Yapay 4 ve 64 KiB basamaklarında tek sıçrama
 geçer, 16 B/adım büyüme reddedilir. Linux dışında yalnız bu yapay
 denetimler çalışır ve RSS atlaması açıkça bildirilir.
+
+## Yöntem ve gecikme ölçümleri
+
+Her satırda yeni bir süreç, 2.000 ısınma ve 20.000 ölçüm adımı var.
+Süreler gönderimden son beklenen yayına veya yanıta kadar geçen mikrosaniyelerdir.
+İstemcinin JSON okuması dahildir. Zamanlama tek paylaşımlı makinede
+yapıldığı için küçük değişimler hız garantisi vermez.
+
+| İşlem | Belge (B) | Tanı | Bağımlı | Önce B/adım | Sonra B/adım | Önce p50/p95 (µs) | Sonra p50/p95 (µs) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| didOpen | 75 | 0 | 0 | 161.17 | 0.00 | 88.4/102.0 | 87.3/96.7 |
+| didChange | 75 | 0 | 0 | 161.17 | 0.00 | 83.5/97.8 | 88.7/97.6 |
+| didSave | 75 | 0 | 0 | 161.17 | 0.00 | 84.4/97.4 | 81.7/98.0 |
+| didClose | 75 | 0 | 0 | 0.00 | 0.00 | 42.8/51.8 | 42.1/51.2 |
+| bos-kapat | 75 | 0 | 0 | 154.49 | 0.00 | - | - |
+| ac-kapat | 75 | 0 | 0 | 310.61 | 0.00 | 108.5/121.6 | 114.8/131.2 |
+| hover | 75 | 0 | 0 | 156.10 | 0.00 | 42.4/51.5 | 43.9/57.8 |
+| definition | 75 | 0 | 0 | 155.02 | 0.00 | 44.8/52.8 | 49.7/81.8 |
+| references | 75 | 0 | 0 | 151.95 | 0.00 | 47.4/55.3 | 46.3/56.1 |
+| rename | 75 | 0 | 0 | 152.07 | 0.00 | 54.3/63.4 | 53.0/62.5 |
+| completion | 75 | 0 | 0 | 150.39 | 0.00 | 66.1/77.2 | 64.6/73.2 |
+| semanticTokens/full | 75 | 0 | 0 | 154.53 | 0.00 | 51.4/60.3 | 57.8/67.5 |
+| documentSymbol | 75 | 0 | 0 | 154.53 | 0.00 | 53.7/66.7 | 56.1/86.1 |
+| workspace/symbol | 75 | 0 | 0 | 160.12 | 0.00 | 39.2/50.1 | 41.1/55.3 |
+| didChange | 4096 | 0 | 0 | 164.34 | 0.00 | 226.1/245.8 | 227.2/245.4 |
+| didChange | 256 | 0 | 0 | 161.17 | 0.00 | 94.9/107.2 | 102.0/115.0 |
+| didChange | 256 | 5 | 0 | 162.43 | 0.00 | 147.0/157.6 | 164.4/255.4 |
+| didChange | 75 | 0 | 3 | 151.85 | 0.00 | 555.3/630.6 | 603.2/852.4 |
+
+- `didOpen` aynı URI'yi, `didChange` tam metni yineler. `didSave` sırasında
+  sunucunun bu sürümde doğrudan gönderdiği tanı yayını okunur. Üç bağımlıda
+  dört yayın da sırasıyla doğrulanır. Boyut farkı boşlukla, tanı farkı
+  eşit uzunluktaki metinde beş tanımsız çağrıyla oluşturulur.
+- `didClose` öncesinde 22.000 farklı belge açılır. Bu satırın tabanda da
+  0 çıkması yanıltıcıdır. Belge sayısı azalırken RSS sabit kalabiliyor.
+  Sayaçlı tabanda 22.000. okumadan 44.000. okumaya yuva blokları 22'den
+  43'e çıkıyor. `bos-kapat` kapalı URI'ye yanıtsız bildirim gönderir,
+  her 200 ölçüm adımında bir sıra sorgusu ekler. `ac-kapat` adımı iki
+  çerçevedir. Bu iki kontrol sabit belge sayısında büyümeyi gösteriyor.
+- Tek çerçeve başına aynı yuva ayrılıyor. Belge boyu, tanı sayısı ve
+  bağımlılar işlem süresini etkiliyor. Kalıcı büyüme bu değişkenlerle
+  orantılı değil. Düzeltme sonrası 18 satırın tümünde eğim sıfır.
+
+## Davranış eşliği
+
+`tests/lsp168/eslik.py` her iki ikiliye de **aynı çalışma ağacındaki aynı
+girdiyi** verdi. Böylece derleyicinin kendi kaynağındaki değişiklik, o kaynağın
+ürettiği IR ile karıştırılmadı. İzlenen tüm yollar `git ls-files -z -- '*.kem'`
+ile alındı. Sembolik bağ olan 16 yol da dahil. Karşılaştırma, standart çıktı
+ve standart hatanın bütün baytlarını ve dönüş kodunu kapsadı.
+
+| Kip | Girdi | Çıkış 0 | Çıkış 1 | Fark |
+|---|---:|---:|---:|---:|
+| `--checkdump` | 5.514 | 5.514 | 0 | 0 |
+| `--llvm` | 5.514 | 3.293 | 2.221 | 0 |
+| `--check` | 5.514 | 3.300 | 2.214 | 0 |
+| `--lsp` | 58 oturum | 57 | 1 | 0 |
+
+LSP korpusunun 393 beklenen yanıtı için ham akış sırası da karşılaştırıldı.
+Parçalı gönderimi ve beklenen içeriği ayrıca `calistir_lsp_kahin` sınadı.
+Sabit nokta karşılaştırmasında 363.473 IR satırı ve 737 dosyanın tanıları
+iki kuşakta aynıydı.
+
+| `tests/girdi98/oturum.py` | RSS açıklığı önce / sonra (KiB) | p50 önce / sonra (µs) | p95 önce / sonra (µs) |
+|---|---:|---:|---:|
+| 2.000, 😀 | 568 / 68 | 273 / 291 | 559 / 587 |
+| 2.000, 🚀🌍 | 568 / 68 | 302 / 243 | 480 / 443 |
+| 14.400, 🌍 | 2.796 / 68 | 292 / 282 | 449 / 570 |
+
+2.048 KiB kabul sınırı ve özgün sınama değişmedi. Son satırda ortanca
+10 µs düştü, p95 121 µs arttı. Ek deneyde aynı `Oturum.tur` sırasını
+2.000 ısınma ve 100.000 ölçüm adımıyla koştum. Bu ölçümde her adımdaki
+ayrı CLI çağrısını ve kayıt sonrası ek sorguyu çıkardım. Eğim 153,91 → 0,00
+B/adım, p50 189,6 → 184,5 µs, p95 278,3 → 280,1 µs. Düzeltilmiş ikilide
+ilk ve son RSS 5.812.224 bayt.
+
+## C168-001 · Sabit sayıda çıktı tutamacı
+
+Ayrı bir bağlayıcı iziyle `build/kemgu --lsp </dev/null` yolunu denedim.
+`lsp_calistir` içindeki çıktı kipi açılışı ile `main` sonundaki boşaltma birer
+yazma tutamacı açıyor. İkisinin de kapatma çağrısı yok. Boş girdide iki
+açma ve sıfır kapatma, başlatma ve düzgün kapanışla dört açma ve iki
+kapatma görüldü. Girdi okuma ve yanıt başına boşaltma dengeli. Bu sabit
+iki yuva istek sayısıyla büyümüyor. Görev sınırı gereği değiştirilmedi.

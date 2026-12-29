@@ -21,3 +21,12 @@ ve dayanıklılık takımları ile QEMU çalıştırılmadı. Seçici `python3 t
   4 ve 64 KiB için geçti. Önceden 22.000 belge açarak geçerli kapatmaları
   da ayrı ölçtüm. 22.000 ve 44.000. okumalar arasında eski ikilide yuva
   blokları 22'den 43'e çıkarken RSS eğimi tek başına bunu göstermiyor.
+- [x] 5 · 15.37 · Üç CLI kipinde ayrı ayrı 5.514 yol ve 58 LSP oturumunda
+  dönüş kodu, stdout ve stderr farkı 0. `oturum.py` 2.000 + 2.000 + 14.400
+  adımda geçti. Son satırda açıklık 68 KiB, p50/p95 282/570 µs (önce 292/449).
+  18 ölçüm satırında ve 100.000 karma adımda düzeltme sonrası eğim sıfır.
+  `make -j2 -f Makefile -f tests/drivers/mk/98-girdi.mk -f tests/drivers/mk/153-editor.mk
+  calistir_girdi98 calistir_lsp_kahin calistir_editor153 calistir_ilkgun159
+  calistir_duzenleyici160 calistir_lsp_test` geçti (11,29 sn, 79 girdi denetimi,
+  58/58 LSP, Node atlama 0). `calistir_lsp_test` aynı kâhine bağlı.
+  C168-001 sabit iki çıktı yuvası kayda alındı, değiştirilmedi.
