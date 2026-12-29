@@ -33,3 +33,5 @@ Kapı kaydı 995 kapıyla geçti. Paylaşılan entegre/paket117 başı ec2330091
 ## 4. Bellek
 
 İlk boş kümeyi sabitlemek için ELF dizinini 640 veri sektörüne tamamladım. Tabanı build/ altında 20d7ae3a3 kaynaklarıyla, aynı derleyici, ARM nesneleri ve Makefile komutlarıyla yeniden kurdum. Aynı 24 yolu eski ve yeni çekirdekte üçer kez ölçtüm. Kaydetme 119 ve kopya 49 istekle eşitlendi. Öbek tepesinde artış yok. Arama 65.584, grep 65.584, CSS 131.168 bayt azaldı. Öbek kapsamı ve bütün sayılar bulgu belgesinde.
+
+30 Aralık 00.01 · calistir_bm_x86_duzenle 10/10. Sabotaj158 renk kalıbı çizim adresi değiştiği için eşleşmedi. Görünür parçanın adresini alan du_renk_ciz işlevine taşıdım. ELF girişini bölerek birleştirdim, böylece sınama aracı bunu kaynak bozması sanmıyor. calistir_sabotaj158 yeniden yeşil (848 kayıt, 124 çözülemeyen, 0 hata). Yerleşim167 geniş koşum kanıtı yok uyarısı verdi. Paralel koşum ekine göre geniş takım çalıştırılmadı. calistir_kapi_kayit, calistir_kapi178, calistir_senaryo167, calistir_kapi_kapsam, calistir_kapi_butcesi, calistir_tarif_tasinabilir ve lint geçti.
