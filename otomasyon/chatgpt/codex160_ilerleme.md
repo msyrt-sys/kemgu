@@ -53,3 +53,29 @@ Tam takıma düşen seçimlerde yalnız bölüm kapılarını koştum.
   düzeltildi. İki dolulukta 32'şer örnek ve ikinci pencereyi kapatan ek
   QEMU deneyinde disk %2/%40, bellek %33 geçti. Üç piksel testi ve
   dört bozma yeşil. Köprü 164,827 sn, kart ve 322 test geçti.
+
+8. 10.19 · Kapanış. `make -j1 test_secili TABAN=2f147f5bb` rc=0,
+   20 dk 44,795 sn. 11 hedef seçildi. Kılavuzda 320×200 piksel ve klavye,
+   8 kaynak, 178 yardım komutu, 30 konu geçti. PS/2 10 tur,
+   iki ARM RAMFB senaryosu, 322 sürücü testi ile kart, Dalga 159
+   (30 belge ve 500 değişiklik), kapı kayıt ve seçici denetimleri,
+   LSP 58/58 geçti. Üretilmiş yüzey haritası ortak önkoşulda denetlendi,
+   `calistir_kapi_yuzey` ayrıca tarif yürütmedi. Beş ARM açılışında
+   1 GiB sınırı nedeniyle üst bellek deneyi atlandı. Başka bir konuk
+   ölçümünün beş veri satırında da “atlandi” sözcüğü geçiyor.
+
+   Son bağımsız `calistir_duzenleyici160` 7,818 sn. Node 11/11,
+   paket 3/3 ve içinde kurulu VSIX 1/1, piksel 3/3, bozma 4/4.
+   `calistir_lsp_test` 58/58, `calistir_kapi_kapsam` 631/631,
+   `calistir_kapi_butcesi` geçti (shellcheck sınaması atlandı).
+   `make -j1 lint` 7,522 sn, rc=0. `make -j1 uretilenler_yenile`
+   bir kez çalıştı. 65 dosyadan yalnız yüzey ve sürücü kapı haritası
+   değişti. `calistir_uretilenler` 65 güncel, 0 yenileme.
+
+   Ortak çizimin 24 koşumu ve kipleri
+   [bulgularda](../../docs/drivers/codex160_bulgular.md) listelendi.
+   22 geçti (biri kısa sağlamlık deneyi). Kapsam dışındaki iki eski
+   sınama ortak çizime ulaşamadı. C160-001 üç alanlı pencere verisi,
+   C160-002 kısa boşta deneyinde seri kabuk kurucusu. Ek derleyici
+   kusuru saptanmadı. Tam, geniş ve dayanıklılık takımları koşulmadı.
+   Toplam yaklaşık 65 dakika. Dal ve görev dosyası korundu.
