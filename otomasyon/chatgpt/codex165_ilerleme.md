@@ -23,3 +23,11 @@ ara değer ve komşu kontrolleri. C165-002 beş birleşimde tekil kaynakla
 doğrulandı. Üçü -O0'da SIGSEGV, iç alan komşu denetimi -503. Çift
 başvurulu kayıtlar süreç başına bir örnek. Seçim geçti, 65 türev
 güncel, kısa kapı 16,42 sn, 1582 ölçüm, 28 açık kip kaydı.
+
+## 3 · Bağlam
+
+11.17 · 8 konum × 6 tip × 6 biçim. 240 belirli, 48 adet `bir()`
+belirsiz. Ayrıca beklenen dönüş tipinden T çıkaran `üret<T>()` var.
+C165-003 dört T001, C165-004 altı tanımsız LLVM simgesi. Konumdan
+bağımsız clang tanısı saklandı. Seçim geçti, matris 29,00 sn, 2062
+ölçüm, 48 açık kip kaydı.

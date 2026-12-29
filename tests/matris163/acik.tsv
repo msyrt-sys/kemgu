@@ -27,3 +27,23 @@ C165-002	çift_değişir/Kayıt/ikinci	-O0	çalışma hatası	17179869221 171798
 C165-002	çift_değişir/Kayıt/ikinci	-O2	yanlış değer	17179869221 17179869221 17179869221 17179869221 17179869221 17179869221	13 13 13 17179869221 17179869221 17179869221
 C165-002	çift_değişir/Kayıt/iki_yaz	-O0	çalışma hatası	29 17179869221 17179869221 29 17179869221 17179869221	rc=-11 b''
 C165-002	çift_değişir/Kayıt/iki_yaz	-O2	yanlış değer	29 17179869221 17179869221 29 17179869221 17179869221	13 13 13 29 17179869221 17179869221
+C165-003	bağlam_başvuru/tam8/literal	-O0	haksız ret	37 37	T001
+C165-003	bağlam_başvuru/tam8/literal	-O2	haksız ret	37 37	T001
+C165-004	bağlam_başvuru/tam8/hiç	-O0	IR	0 0	clang rc=1 use of undefined value '@hiç'
+C165-004	bağlam_başvuru/tam8/hiç	-O2	IR	0 0	clang rc=1 use of undefined value '@hiç'
+C165-003	bağlam_başvuru/tam64/literal	-O0	haksız ret	37 37	T001
+C165-003	bağlam_başvuru/tam64/literal	-O2	haksız ret	37 37	T001
+C165-004	bağlam_başvuru/tam64/hiç	-O0	IR	0 0	clang rc=1 use of undefined value '@hiç'
+C165-004	bağlam_başvuru/tam64/hiç	-O2	IR	0 0	clang rc=1 use of undefined value '@hiç'
+C165-003	bağlam_başvuru/dtam64/literal	-O0	haksız ret	37 37	T001
+C165-003	bağlam_başvuru/dtam64/literal	-O2	haksız ret	37 37	T001
+C165-004	bağlam_başvuru/dtam64/hiç	-O0	IR	0 0	clang rc=1 use of undefined value '@hiç'
+C165-004	bağlam_başvuru/dtam64/hiç	-O2	IR	0 0	clang rc=1 use of undefined value '@hiç'
+C165-003	bağlam_başvuru/kesirli32/literal	-O0	haksız ret	149 149	T001
+C165-003	bağlam_başvuru/kesirli32/literal	-O2	haksız ret	149 149	T001
+C165-004	bağlam_başvuru/kesirli32/hiç	-O0	IR	0 0	clang rc=1 use of undefined value '@hiç'
+C165-004	bağlam_başvuru/kesirli32/hiç	-O2	IR	0 0	clang rc=1 use of undefined value '@hiç'
+C165-004	bağlam_başvuru/üçlü/hiç	-O0	IR	0 0	clang rc=1 use of undefined value '@hiç'
+C165-004	bağlam_başvuru/üçlü/hiç	-O2	IR	0 0	clang rc=1 use of undefined value '@hiç'
+C165-004	bağlam_başvuru/iç_seçim/hiç	-O0	IR	0 0	clang rc=1 use of undefined value '@hiç'
+C165-004	bağlam_başvuru/iç_seçim/hiç	-O2	IR	0 0	clang rc=1 use of undefined value '@hiç'

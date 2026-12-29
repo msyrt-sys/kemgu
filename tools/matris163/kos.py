@@ -70,7 +70,10 @@ def yurut(dizin, kip, adet):
     rc, _, hata = cagir(dizin, "clang", ["clang", kip, "ana.ll", NESNE, "-pthread",
                                           "-lm", "-o", "ana"])
     if rc:
-        raise Sorun("IR", f"clang rc={rc} {hata[:180]!r}")
+        # Satır/sütun ve geçici dizin değişse de tüm hata iletileri aynı kalmalı.
+        tanilar = re.findall(r"^.*?error: (.+)$", hata.decode("utf-8", "replace"), re.M)
+        bilgi = " | ".join(tanilar) or repr(hata[:180])
+        raise Sorun("IR", f"clang rc={rc} {bilgi}")
     rc, cikti, hata = cagir(dizin, "program", ["./ana"])
     if rc or hata:
         raise Sorun("çalışma hatası", f"rc={rc} {hata[:180]!r}")
@@ -142,6 +145,8 @@ def olc(durumlar, tam):
         else:
             # Bu yolda program sonlanabiliyor. Sonraki ölçümleri aynı sürece koyma.
             ayir = d.ad if d.yer == "çift_değişir" and d.tip == "Kayıt" else ""
+            if d.yer == "bağlam_başvuru" and d.islem in {"literal", "hiç"}:
+                ayir = d.ad
             gruplar[d.ek, d.aile, d.tip, ayir].append(d)
     if not gruplar or not retler:
         raise ValueError("sıfır birleşim")

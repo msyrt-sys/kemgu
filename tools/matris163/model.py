@@ -109,9 +109,10 @@ def matris(dosya=VERI / "eksenler.json"):
 
 
 def aileler():
+    import baglam
     import gecici
     import yollar
-    return {"yazma": yollar, "geçici": gecici}
+    return {"yazma": yollar, "geçici": gecici, "bağlam": baglam}
 
 
 if __name__ == "__main__":
