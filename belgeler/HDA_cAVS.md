@@ -68,7 +68,7 @@ seri komutları göndermeden önce istemi bekleyin. Rapordaki LPIB ve IOC
 son çalmadan saklanır. Akustik doğrulama için
 [G6 SOL adımlarını](../docs/drivers/g6_dalga65_sinama.md) izleyin.
 
-`make -f tests/drivers/Makefile.drivers dalga65-ses` iki derleyicide
+`make -f tests/drivers/Makefile.drivers dalga65-ses`
 QEMU WAV kaydının başındaki sessizliği ayırır, 24001 çerçevenin her
 baytını ve sondaki sessizliği denetler. Kodek fiilleri ve akış
 yazmaçları ayrıca okunur. Geçici çekirdekte yanıt gelmemesi, yüksek DMA

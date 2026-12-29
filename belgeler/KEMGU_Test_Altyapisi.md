@@ -26,9 +26,9 @@ python3 tools/kapi/kapi_secici.py --taban origin/main
 python3 tools/kapi/kapi_secici.py --dosya drivers/nvme/komut.kem
 ```
 
-İlk komut seçilen kapıları on işçiyle çalıştırır. Python komutları her dosya için eşleşen kuralı ve seçimi yazdırır. Çalışma ağacındaki ve indeksteki değişiklikler ile izlenmeyen dosyalar dahildir. Yeniden adlandırmanın hem eski hem yeni yolu değerlendirilir. Temiz ağaçta kapı çalışmaz. Bilinmeyen bir yol, derleyici, runtime C kodu, Makefile, boot veya linker değişikliği tam takımı seçer.
+İlk komut seçilen kapıları varsayılan olarak iki işle çalıştırır. Sıralı çalıştırmak için `make -j1 test_secili TABAN=origin/main` kullanın. Python komutları her dosya için eşleşen kuralı ve seçimi yazdırır. Çalışma ağacındaki ve indeksteki değişiklikler ile izlenmeyen dosyalar dahildir. Yeniden adlandırmanın hem eski hem yeni yolu değerlendirilir. Temiz ağaçta kapı çalışmaz. Bilinmeyen bir yol, derleyici, runtime C kodu, Makefile, boot veya linker değişikliği tam takımı seçer.
 
-Sabit bildirimler `test/kapi_haritasi.d/*.tsv` dosyalarındadır. Dosya adı ve satır sırasına göre ilk eşleşme kazanır. Yinelenen desen iki konumuyla birlikte hata verir. Üretilen sürücü satırları `tools/kapi/surucu_kapilari.tsv` dosyasından okunur ve `python3 tools/kapi/kapi_haritasi.py --yaz` ile yenilenir. Genel belgeler iki belge kapısını çalıştırır. ABI, gramer ve dil kartı için ilgili tüketici kapıları da seçilir. Sürücü alanları Make tarifleri, harness girdileri ve geçişli KEMGU içe aktarmalarından üretilir. Örneğin tek başına sim sürücüsü köprü kapısını, x86 kabuğuna giren bir ağ modülü ise kabuğu kullanan çok sayıda QEMU kapısını seçer. Sürücü tablosu güncel kaynaklarla uyuşmazsa seçici tam takıma döner.
+Sabit bildirimler `test/kapi_haritasi.d/*.tsv` dosyalarındadır. Dosya adı ve satır sırasına göre ilk eşleşme kazanır. Yinelenen desen iki konumuyla birlikte hata verir. Üretilen sürücü satırları `tools/kapi/surucu_kapilari.tsv` dosyasından okunur ve `python3 tools/kapi/kapi_haritasi.py --yaz` ile yenilenir. Belgeye özgü kurallar genel belge kuralından önce gelir. ABI, gramer ve dil kartı için ilgili tüketici kapıları da seçilir. Sürücü alanları Make tarifleri, harness girdileri ve geçişli KEMGU içe aktarmalarından üretilir. Örneğin tek başına sim sürücüsü köprü kapısını, x86 kabuğuna giren bir ağ modülü ise kabuğu kullanan çok sayıda QEMU kapısını seçer. Sürücü tablosu güncel kaynaklarla uyuşmazsa seçici tam takıma döner.
 
 ```sh
 python3 tools/kapi/kapi_haritasi.py --yaz
@@ -107,11 +107,11 @@ Linux işi paralellik için `nproc`, MSYS2 işi `NUMBER_OF_PROCESSORS` kullanır
 | Kapı seçimi | 30 geçmiş commit'te 26 tam takım, dört belge seçimi. Kaçırılan QEMU kapısı sıfır. Bu örneklemde yalnız sürücü değiştiren commit yoktu. Beş sürücü alanı ayrıca sabit örneklerle sınandı. |
 | CI | D-772'de iş süreleri Linux 35:17, Windows 1:03:43. İki işte altışar Make komutu, CI'ın verdiği işlemci sayısıyla paralel çalışır. |
 
-`KEMGU_QEMU_SMP=4` ile genel UEFI kabuk kâhini dört vCPU kullanır. Süreç senaryosu için açıkça verilen `SUREC_SMP` önceliklidir. Kâhin işlemci numaralarını ve host iş parçacıklarını QMP üzerinden okur. PC matrisi her disk, klavye ve bölüm birleşiminin üç açılışını 1, 2 ve 4 vCPU'ya dağıtır. İki derleyici toplam 72 açılış yapar. [SMP kapıları ve ölçümleri](KEMGU_OS_SMP.md)
+`KEMGU_QEMU_SMP=4` ile genel UEFI kabuk kâhini dört vCPU kullanır. Süreç senaryosu için açıkça verilen `SUREC_SMP` önceliklidir. Kâhin işlemci numaralarını ve host iş parçacıklarını QMP üzerinden okur. PC matrisi her disk, klavye ve bölüm birleşiminin üç açılışını 1, 2 ve 4 vCPU'ya dağıtır. [Matrisin](../tests/qemu/pc_matris.py) 12 birleşimi üçer turda toplam 36 açılış yapar. [SMP kapıları ve ölçümleri](KEMGU_OS_SMP.md)
 
-Tam takımda GNU make dış işleri dağıtır. Süreç testlerinin her biri C ve self-host turunu çalıştırır. `nproc` bulunduğunda dış işçi sayısı ile kapıdaki derleyici sayısının çarpımı kullanılabilir CPU sayısını aşıyorsa kapı iki derleyiciyi sırayla çalıştırır. Örneğin 20 CPU'da `-j10` ile iki tur aynı anda, `-j20` ile yirmi bağımsız tarif içinde birer tur çalışabilir. Tek kapının doğrudan çağrılması ve açık `SUREC_PARALEL=0/1` seçimi önceki davranışı korur.
+GNU make bağımsız kapıları dağıtır. [Süreç betiği](../test/bm_x86_surec_harness.sh) `build/codegen` ile tek tur başlatır. Eski ölçümlerde C ve KEMGU sütunları ayrıydı. Bugünkü [derleme yolunda](MIMARI.md) `build/kemgu` aynı ikilinin kopyasıdır.
 
-## X86 SMP dahil son tam takım
+## Dalga 18 ölçümü (x86 SMP dahil)
 
 Aynı DGX Spark üzerinde `make -j10 --output-sync=target test_tumu_olcum` 22:53 sürdü. 187 kapı içinde en uzun hedef `c-kahin-son:calistir_bm_x86_ag_saglamlik_self_aktarim` (6:51) oldu. `make -j20 --output-sync=target test_tumu` 18:43 sürdü. İki takım da geçti. Ölçümlü koşum sonunda geçici dizin sayısı sıfırdı. [Kapı başına son süre ve bütçe tablosu](../otomasyon/chatgpt/codex18_bulgular.md#son-kapı-bütçeleri)
 
@@ -177,7 +177,7 @@ Kapılar kısa worktree yolunda QMP, fiziksel bellek, GOP, FAT32 ve yerel Ethern
 
 Kullanıcı ELF anahtarı birleşik kaynak, içe aktarılan modüller, kullanılan derleyiciler, bağlayıcı betiği, AWK süzgeci, derleme komutlarını ve bayraklarını taşıyan Python kaynağı, araç yolları ve araç içeriklerini kapsar. Kip, program adı, varsa gömülen veri, IR ve derleyici yardımcı girdileri de anahtardadır. Yazım anahtar kilidi altında geçici dosyadan atomik değiştirmeyle yapılır. İsabette ELF, yükleme ve sembol denetimleri yeniden çalışır. Konuğun yazabildiği disk imajları her koşuya özeldir.
 
-`KEMGU_ELF_ONBELLEK=1` seçili koşuda da açar, `0` kapatır. `KEMGU_ELF_ONBELLEK_KOK` ayrı depo seçer. Temizlik için işlerin bitmesini bekleyip varsayılan `build/surec_elf_onbellek` dizinini silin. Çekirdek deposu ayrıdır. `make -f tests/drivers/Makefile.drivers test-dalga64` iki derleyiciyle aynı boyda kaynak değişimini ve değişiklik geri alındığında isabeti sınar.
+`KEMGU_ELF_ONBELLEK=1` seçili koşuda da açar, `0` kapatır. `KEMGU_ELF_ONBELLEK_KOK` ayrı depo seçer. Temizlik için işlerin bitmesini bekleyip varsayılan `build/surec_elf_onbellek` dizinini silin. Çekirdek deposu ayrıdır. `make -f tests/drivers/Makefile.drivers test-dalga64` aynı boyda kaynak değişimini ve değişiklik geri alındığında isabeti sınar.
 
 | Ölçüm | Önce | Sonra |
 |---|---:|---:|

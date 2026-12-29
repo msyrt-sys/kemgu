@@ -114,7 +114,7 @@ güvenerek anahtar paylaşmayın.
 
 ## Tekrarlanabilir denetim
 
-`make -f tests/drivers/Makefile.drivers test-dalga66` iki derleyiciyle
+`make -f tests/drivers/Makefile.drivers test-dalga66`
 vektörleri, donanım kaynaklarını, USB imajını, iki QEMU arasındaki
 aktarımları ve geçici ARM çekirdeğinde ret ve kesinti örneklerini sınar.
 Konak kayıtlı UDP yüklerini test girdilerinden yeniden üretir ve
@@ -218,7 +218,7 @@ yankısı karşı uçta kalıcı yazma kanıtı vermez.
 ### Sınama ve sınırlar
 
 `make -f tests/drivers/Makefile.drivers test-dalga70` yerel JDK 25
-ve iki derleyiciyi kullanır. `qemu-dalga70` geçici disklerle iki gerçek
+ve KEMGU derleyicisini kullanır. `qemu-dalga70` geçici disklerle iki gerçek
 konuğu kapalı bir soket çifti üzerinden bağlar. `tools/gizli/Hibrit.java`
 içindeki `--kip hibrit` standart giriş ve çıkışı kullanan test eşidir.
 `ornek-kimlik` geçici test diski hazırlayan betiğe özel tohum da verir.

@@ -1,5 +1,7 @@
 # E4k — Uzun Ömürlü Döngüde Geçici Belleğin Geri Alınması (Tasarım)
 
+> Güncel uygulamada konak için tahliye varsayılan olarak açık, çıplak hedefte kapalıdır. `build/kemgu --help` seçenekleri gösterir. Döngü deneyi için `make calistir_tahliye_dongu` kullanılır. Aşağıdaki karar ve ölçümler kendi tarihlerindeki durumu anlatır.
+
 Durum: **KARAR VERİLDİ (Mehmet, 2026-11-27, D-780) — A kabul edildi (koşullu).** A0 fizibilite
 ölçümü yapıldı ve A'yı destekliyor, bir düzeltmeyle (§8). Kesin onay dalga 18 (çok çekirdek)
 birleşince verilecek (§9.6). Kararlar §7'de, güncel tasarım §9'da, A1 öncesi ölçümler ve ayrıntılı

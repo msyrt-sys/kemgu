@@ -1,5 +1,7 @@
 # KEMGU Genişletilmiş DRF Teoremi V1 (Statik)
 
+> Uygulama durumu · [Lean kaynakları](../proofs/drf-v2-lean/Kemgu/Drf/Drf.lean) depoda bulunur. Aşağıdaki durum ve ölçüm kayıtları yazıldıkları sürüme aittir. Modelin varsayımlarını [bugünkü dil kurallarından](dil/KEMGU_Dil_Tanimi_1.0.md) ayrı değerlendirin.
+
 **Tarih:** 2026-05-14
 **Durum:** TASLAK FORMALİZASYON — kâğıt üzerinde
 **Sürüm:** V1 (Statik DRF) — Plan Karar B "V1 dar, V2 geniş, V3 metateorem"
@@ -10,7 +12,7 @@
 
 Bu belge, KEMGU'nun **Genişletilmiş Data Race Freedom (DRF) Teoremi'ni**
 formel olarak ifade eder ve ispatlar. Mevcut `KEMGU_Bellek_Modeli.md` Teorem 4
-(satır 260-272) **silinmez**; bu belge ek olarak durur ve Teorem 4' olarak
+([Güvenlik Teoremleri](KEMGU_Bellek_Modeli.md#güvenlik-teoremleri)) **silinmez**; bu belge ek olarak durur ve Teorem 4' olarak
 referanslanır.
 
 ---
@@ -356,45 +358,16 @@ karşılık gelir; ayrı belge gelecekte yazılır.)
 | Statik DRF (V1) | 7.B | Operasyonel DRF V2 |
 | Lang syntax (`görev`/`kanal`) eksik | 7.D | Parser implementasyonu (paralel görev) |
 
-### 5.1 Lang Syntax İmplementasyonu (2026-05-14 Tamamlandı)
+### 5.1 Uygulama durumu
 
-İlk taslakta bu ispat **varsayım**la yazılmıştı (lang syntax yok). Şu an:
+Görev ve kanal işlemleri için [dil tanımına](dil/KEMGU_Dil_Tanimi_1.0.md#dt-es-001)
+ve [çalışan örneklere](kitap/07-gorev.md) bakın. Ayrılmış sözcükler
+[derleyiciden çıkarılır](dil/anahtar.md). V1 deneyindeki C denetleyicisi
+kaldırıldı. Eski testin adı `test/test_drf.c` idi. Güncel denetim örnekleri
+[ret](../test/check_korpus/tc18_01_drf.kem) ve
+[kabul](../test/check_korpus/tc18_02_drf_temiz.kem) dosyalarındadır.
 
-- **Lexer:** `görev`, `kanal` keyword (toplam 35).
-- **AST:** `DUGUM_TIP_GOREV`, `DUGUM_TIP_KANAL` tip kurucuları.
-- **Parser:** `parse_tip` → `görev<T>`, `kanal<T>`.
-- **Tip sistemi:** `TIP_GOREV`, `TIP_KANAL` kategorileri; `tip_olustur_gorev`,
-  `tip_olustur_kanal`, nominal eşitlik, yazdırma.
-- **Tip kontrol:** 5 built-in çağrı özel-case:
-  - `görev_başlat(c: işlev() -> T) -> görev<T>` (DRF001)
-  - `görev_birleştir(g: görev<T>) -> T` (DRF002, linear tüketim)
-  - `kanal_gönder(k, v) -> boş` (DRF003, v tüketilir)
-  - `kanal_al(k: kanal<T>) -> T` (DRF004, k yeniden kullanılır)
-  - `dondur(v: &değişken T) -> &T` (DRF005)
-- **Linear miras:** `görev<T>` linear (`tip_lineer_mi` 1 döner);
-  `kanal<T>` non-linear V1 (transfer tamponu, yeniden kullanılır).
-- **LR-2 güçlendirildi:** yapı içine herhangi linear tip yasak (eskiden
-  sadece TIP_TEKKEZ idi → şimdi `tip_lineer_mi` genelleştirildi).
-- **Test:** `test/test_drf.c` 36/36 ASan temiz.
-
-### 5.2 V1 Sınırları (Lang syntax mevcut, ama bazı eksiklikler)
-
-- **Lambda body block-form:** `|| { ver e; }` lambda gövdesi blok ise
-  tip_belirle T001 verir (block içindeki son `ver` tipinin çıkarsanması
-  yok). V1'de **lambda body ifade-form** zorunlu: `|| e`. Block-form V2.
-- **Closure linear capture body-tüketim:** Linear yakalanan değerin
-  closure body'sinde tüketimi block-form'a bağlı; V1'de outer-scope
-  tüketim kullanılır (test D34, D35).
-- **Runtime semantik:** Concurrency runtime (thread/channel
-  implementation, LLVM codegen) henüz yok. `görev_başlat` ve diğerleri
-  şu an yalnız tip kontrol seviyesinde; LLVM IR'de extern fonksiyon
-  olarak link-time'a bırakılır. V2: thread runtime + fence emit.
-- **kanal_aç:** kanal endpoint üretici built-in V1'de yok (kanal'lar
-  parametre olarak alınır). V2.
-
----
-
-## 6. Test Stratejisi (Plan Faz C — 30+ test)
+## 6. Test Stratejisi (tarihî Faz C planı)
 
 (Plan Karar J onaylı — 30+ test eşiği.)
 
@@ -430,8 +403,7 @@ DRF ile ilgili statik kontroller derlenmemeli:
 
 ### 6.3 Test Dosyası Konum Önerisi
 
-`test/test_drf.c` (yeni dosya) — Plan Faz C uygulamasında yazılır. Bu
-PLAN'ın kapsamı dışında; lang syntax tamamlandıktan sonra Faz C başlar.
+Faz C için önerilen C dosyasının yerini §5.1’deki örnekler aldı.
 
 ---
 

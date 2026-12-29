@@ -1,5 +1,7 @@
 # KEMGU V3 Bütünleşik Güvenlik Metateoremi
 
+> Uygulama durumu · [Lean kaynakları](../proofs/drf-v2-lean/Kemgu/Soundness/Main.lean) depoda bulunur. Aşağıdaki durum ve ölçüm kayıtları yazıldıkları sürüme aittir. Modelin varsayımlarını [bugünkü dil kurallarından](dil/KEMGU_Dil_Tanimi_1.0.md) ayrı değerlendirin.
+
 **Tarih:** 2026-05-18
 **Durum:** TASLAK V1 BUNDLED — DRF + Memory Safety tam, Side-Channel/BET iskelet (V2 hedef)
 **Branch:** `feature/drf-mekanize-ve-v3-metateorem`

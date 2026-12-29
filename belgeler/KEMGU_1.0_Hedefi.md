@@ -43,7 +43,7 @@ düzeyinde derlenmiş olarak ölçülür, aynı makinede, aynı girdiyle):
 
 | Yapı | C | KEMGU |
 |---|---|---|
-| bugünkü Makefile (`-O0` C; KEMGU IR optimizasyonsuz) | 2,7 sn / 104 MB | 9,6 sn / 244 MB |
+| 20 Aralık Makefile sürümü (`-O0` C; KEMGU IR optimizasyonsuz) | 2,7 sn / 104 MB | 9,6 sn / 244 MB |
 | ikisi de `-O2` (KEMGU: çalışma zamanı LTO ile içe gömülü) | 1,5 sn / 104 MB | 5,0 sn / 244 MB |
 
 Darboğaz sırasıyla (sayaçlı yapı + `gprof` örneklemesi):

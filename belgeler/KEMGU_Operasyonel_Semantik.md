@@ -1,5 +1,7 @@
 # KEMGU Operasyonel Semantik V1 (DRF Önkoşulu)
 
+> Uygulama durumu · [Lean kaynakları](../proofs/drf-v2-lean/Kemgu/Sem) depoda bulunur. Aşağıdaki durum ve ölçüm kayıtları yazıldıkları sürüme aittir. Modelin varsayımlarını [bugünkü dil kurallarından](dil/KEMGU_Dil_Tanimi_1.0.md) ayrı değerlendirin.
+
 **Tarih:** 2026-05-14
 **Durum:** TASLAK FORMALİZASYON — kâğıt üzerinde (mekanizasyon V2 saklı)
 **Amaç:** DRF (Data Race Freedom) teoreminin genişletilmiş ifadesi için
@@ -69,10 +71,9 @@ d  ::= [gerçekzamanlı?] işlev f(x⃗: τ⃗) -> τ { s⃗ }
 Π  ::= d⃗            -- program = üst düzey tanımların listesi
 ```
 
-> **NOT — `görev_başlat`, `kanal_aç`, `gönder`, `al`, `dondur`** şu an
-> KEMGU dilinde HENÜZ PARSE EDİLMİYOR (sadece `src/bolge.h` runtime API).
-> Bu belge **varsayım**la yazılır: lang syntax ileride bu adlandırma ile
-> eklenir. Plan Bölüm 7.D referansı.
+> Bu modeldeki adlar biçimsel gösterimdir. Önceki C uygulamasındaki
+> `src/bolge.h` kaldırıldı. Bugünkü [görev ve kanal işlemleri](dil/KEMGU_Dil_Tanimi_1.0.md#dt-es-001)
+> için dil tanımını kullanın.
 
 ---
 
@@ -84,7 +85,7 @@ d  ::= [gerçekzamanlı?] işlev f(x⃗: τ⃗) -> τ { s⃗ }
 Γ ::= ∅ | Γ, x : τ
 ```
 
-Tip kontrol fazı (`src/tip_kontrol.c`) `Γ ⊢ e : τ` türetmesini üretir.
+V1 tip kontrol fazı (eski `src/tip_kontrol.c`) `Γ ⊢ e : τ` türetmesini üretir.
 Bu belge tip kontrol kurallarını **varsayım** alır (`belgeler/Tip_Sistemi.md`
 özetinde — bu dosya henüz yok; kuralları Linear_Types_Spec_V1.md,
 Capability_Spec_V1.md, Sabitsure_Spec_V1.md içinde dağılı).
@@ -102,7 +103,7 @@ sonrası `Λ(x) = TUKETILDI`. `Λ \ {x}` → `x`'i çıkarır.
 
 ### 2.3 Bölge Ortamı (Ρ)
 
-Mevcut bölge atama (`src/bolge_atama.c`) çıktısı:
+Eski C uygulamasında bölge atama (`src/bolge_atama.c`) çıktısı:
 
 ```
 Ρ : AST_düğüm → BolgeBilgisi
@@ -206,8 +207,8 @@ Reduksiyon: `⟨e, σ, Λ, Ρ⟩ ⟶ ⟨e', σ', Λ', Ρ'⟩`.
 
 ### 4.2 Reduksiyon Kuralları (Temsili Subset)
 
-> Tam kural listesi `belgeler/KEMGU_Operasyonel_Semantik_Tam.md`'de
-> olacak (V1.1). Burada DRF için kritik olanlar.
+> Planlanan `belgeler/KEMGU_Operasyonel_Semantik_Tam.md` depoda yoktur.
+> Burada DRF için kritik kurallar yer alır.
 
 **S-VAR:**
 ```

@@ -16,7 +16,7 @@ MEBx girişidir. MEBx ABD klavye düzeni kullanır.
    make -f tests/drivers/Makefile.drivers dalga59-g6
    ```
 
-2. Her iki derleyicide sağlam imajın kabuğa ulaştığını, bozuk gövde
+2. Sağlam imajın kabuğa ulaştığını, bozuk gövde
    ve imzanın reddedildiğini ve sunucu yokken USB'nin açıldığını
    doğrulayın. İkinci deney WS-Man ve SOL için yerel taklitler kullanır.
 

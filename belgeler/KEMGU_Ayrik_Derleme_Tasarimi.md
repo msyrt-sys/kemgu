@@ -1,15 +1,17 @@
 # KEMGU — Ayrık Derleme Tasarımı (D7)
 
+> Arayüzü bugün `build/kemgu --arayuz` ile bir kaynak dosyasından çıkarabilir, `make calistir_arayuz` ile sınayabilirsin. Aşağıdaki aşamalar ve C karşılaştırmaları karar tarihine aittir. Güncel [derleyici yapısına](MIMARI.md) ve [modül kurallarına](dil/KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) bak.
+
 **Durum:** KARAR (2026-11-28, D-812, Opus önerisi — Mehmet değiştirebilir). Uygulama D7a'dan itibaren.
 **Kapsam:** LOOP D7a-D7f (arayüz dosyaları, glob import, opak tipler, re-export, artımlı yeniden derleme,
-çapraz dosya fikstürleri). Bu belge yalnız **ölçülmüş** olgulara dayanır; her olgu yeniden üretilebilir.
+çapraz dosya fikstürleri). C derleyicisinin son sürümü `c-kahin-son` etiketindedir.
 
 ---
 
-## 1. Bugünkü model (ölçüldü)
+## 1. D7 öncesi model
 
 ### 1.1 Modül yükleme: kaynak birleştirme
-- **C:** `src/ana.c` `modulleri_yukle` her `kullan` için modülün KAYNAĞINI ayrıştırır ve sentetik
+- **C:** `c-kahin-son` etiketindeki `src/ana.c` `modulleri_yukle` her `kullan` için modülün KAYNAĞINI ayrıştırır ve sentetik
   `DUGUM_MODUL` olarak programın AST'sinin başına ekler (tek AST, tek LLVM modülü).
 - **Self:** aynı model, kaynak düzeyinde (`modül <ad> { ... }` sarmalı + tek ayrıştırma, D-399).
 - **Sonuç:** her içe aktaran dosya, modülün GÖVDELERİNİ de yeniden derler. Ölçüldü (`m/kutu.kem` +
@@ -89,7 +91,7 @@ arayüz + ayrı `.o`) derlenince davranış ve `define`/`declare` kümeleri bire
 
 ### 3.1 D7a — arayüz üretimi (`--arayuz`) — ✓ D-813
 
-**Uygulanan biçim** (C `src/arayuz.c`, self `selfhost/codegen.kem` `arayuz_yaz`; çıktı BAYT BAYT aynı):
+**Uygulanan biçim** (C `c-kahin-son` etiketindeki `src/arayuz.c`, self `selfhost/codegen.kem` `arayuz_yaz`; çıktı BAYT BAYT aynı):
 
 ```
 KEMGU-ARAYUZ  1

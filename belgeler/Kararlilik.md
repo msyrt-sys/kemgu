@@ -1,7 +1,7 @@
 # KEMGU kararlılık sınamaları
 
 Sınamalar x86_64 QEMU ve OVMF kullanır. İmajlar `build/` altında geçicidir.
-C bootstrap ve kendi kendini derleyen derleyici için ayrı çekirdekler kullanılır.
+Çekirdeği [KEMGU derleyicisi](MIMARI.md) üretir.
 Bütün Dalga 68 sınamalarını çalıştırmak için aşağıdaki komutu kullanın.
 
 ```sh
@@ -43,7 +43,7 @@ make dayaniklilik_uzun SURE=3600
 Kısa kapı, ısınmadan sonra en az 2000 komut işler. Her turda süreçler,
 dosya işlemleri ve yerel TCP soketleri de sınanır. Konuk boşta dururken
 canlı heap, boş çerçeve, süreç, dosya tanıtıcısı ve soket sayıları başlangıçla
-aynı olmalıdır. Uzun sürümde `SURE` her derleyici için ısınma sonrasındaki
+aynı olmalıdır. Uzun sürümde `SURE` ısınma sonrasındaki
 asgari saniye sayısıdır. Kısa kapı günler süren bir koşumun yerini tutmaz.
 
 | Komut | Okuma |

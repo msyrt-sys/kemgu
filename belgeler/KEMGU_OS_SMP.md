@@ -1,5 +1,7 @@
 # KEMGU-OS x86 çok işlemci desteği
 
+Tablolarda C ile işaretlenen süreler eski karşılaştırma deneyine aittir. Güncel kapılar [KEMGU derleyicisini](MIMARI.md) kullanır.
+
 ## İşlemci keşfi
 
 Başlangıç işlemcisi (BSP) UEFI'nin ACPI kökünden MADT'yi bulur. Tür 0 kaydındaki yerel APIC kimliği yönlendirme adresidir. ACPI işlemci tanıtıcısı ve KEMGU çekirdek numarası ayrı alanlardır. BSP kendi kimliğini xAPIC MMIO sayfasındaki 0x20 yazmacının üst baytından okur. Saf süzgeç bit 0 (etkin) veya bit 1 (çevrimiçi yapılabilir) taşıyan yerel APIC kayıtlarını alır. İki bit de kapalıysa kayıt listeye girmez. [ACPI 6.6, MADT ve yerel APIC yapıları](https://uefi.org/specs/ACPI/6.6/05_ACPI_Software_Programming_Model.html#multiple-apic-description-table-madt)
@@ -10,9 +12,9 @@ KEMGU sıfır numarasını BSP'ye verir. Diğer numaraları kabul edilen kayıtl
 make -j10 --output-sync=target calistir_bm_x86_smp_kesif
 ```
 
-Kapı C ve self-host derleyicilerinin ürettiği ayrı UEFI imajlarını q35 üzerinde 1, 2, 4 ve 8 vCPU ile açar. Kâhin ham MADT'yi QMP ile fiziksel bellekten okur ve sağlama toplamını hesaplar. Her CPU'nun QOM `apic-id` değeri, konuk seri satırı ve KEMGU'nun bellek kaydı karşılaştırılır. `query-cpus-fast` içindeki üst düzey `thread-id` alanı host iş parçacığıdır. TCG için `thread=multi` kullanılır ve her vCPU'nun farklı host iş parçacığında olduğu sınanır. [QEMU vCPU ve QMP alanları](https://www.qemu.org/docs/master/system/cpu-hotplug.html)
+Kapı KEMGU derleyicisinin ürettiği UEFI imajını q35 üzerinde 1, 2, 4 ve 8 vCPU ile açar. Kâhin ham MADT'yi QMP ile fiziksel bellekten okur ve sağlama toplamını hesaplar. Her CPU'nun QOM `apic-id` değeri, konuk seri satırı ve KEMGU'nun bellek kaydı karşılaştırılır. `query-cpus-fast` içindeki üst düzey `thread-id` alanı host iş parçacığıdır. TCG için `thread=multi` kullanılır ve her vCPU'nun farklı host iş parçacığında olduğu sınanır. [QEMU vCPU ve QMP alanları](https://www.qemu.org/docs/master/system/cpu-hotplug.html)
 
-| QEMU vCPU | MADT APIC kimlikleri | Her iki derleyicide ayrı host iş parçacığı | MADT bayrakları |
+| QEMU vCPU | MADT APIC kimlikleri | Ayrı konak iş parçacığı | MADT bayrakları |
 |---:|---|---:|---|
 | 1 | 0 | 1 | Her kayıtta 1 |
 | 2 | 0, 1 | 2 | Her kayıtta 1 |
@@ -31,7 +33,7 @@ BSP her hedefi gerçek xAPIC kimliğiyle seçer. ICR teslim biti için 100 ms s�
 make -j10 --output-sync=target calistir_bm_x86_smp_ap
 ```
 
-Kapı olağan UEFI çekirdeğini 2, 4 ve 8 vCPU ile iki derleyicide açar. QMP, her vCPU'dan CR0, EFER, CS, CR3 ve RSP okur. Kâhin uzun kipi, ortak açılış CR3'ünü, ayrık yığınları, firmware'deki gerçek sayfa türünü ve AP'lerin bellek kayıtlarını doğrular. Ayrı bir dört işlemcili koşum olağan UEFI kabuğunun komut istemine kadar ulaşıp düzenli kapandığını gösterir.
+Kapı olağan UEFI çekirdeğini 2, 4 ve 8 vCPU ile açar. QMP, her vCPU'dan CR0, EFER, CS, CR3 ve RSP okur. Kâhin uzun kipi, ortak açılış CR3'ünü, ayrık yığınları, firmware'deki gerçek sayfa türünü ve AP'lerin bellek kayıtlarını doğrular. Ayrı bir dört işlemcili koşum olağan UEFI kabuğunun komut istemine kadar ulaşıp düzenli kapandığını gösterir.
 
 ## Çekirdek başına veri ve kesmeler
 
@@ -66,7 +68,7 @@ Kesme işleyicisinin de kullandığı kilitlerde `kilit_al_kesmesiz` önce RFLAG
 | Paylaşılan sayı ve dış kilit | 10 |
 | İç içe kesme durumu ve 32 bit sarma | 20 |
 
-`make calistir_bm_x86_smp_kilit` iki derleyicide sekiz istemcili FIFO modelini 100.000 adım yürütür. QEMU'da dört ve sekiz vCPU'nun her biri ortak sayacı bir milyon kez kilit altında artırır. İlk 8.192 artışta bütün vCPU'lar, kalanında ikili gruplar yarışır. QMP her çekirdeğin iki aşamadaki katkısını, biletleri, toplamı ve çekişme sayaçlarını fiziksel bellekten okur. Sekiz vCPU'nun deney boyunca birlikte yarıştığı ayrı C koşumu 378,842 saniyede 8.000.000 artış verdi. Bu süre ARM üzerinde çok iş parçacıklı TCG ölçümüdür.
+`make calistir_bm_x86_smp_kilit` sekiz istemcili FIFO modelini 100.000 adım yürütür. QEMU'da dört ve sekiz vCPU'nun her biri ortak sayacı bir milyon kez kilit altında artırır. İlk 8.192 artışta bütün vCPU'lar, kalanında ikili gruplar yarışır. QMP her çekirdeğin iki aşamadaki katkısını, biletleri, toplamı ve çekişme sayaçlarını fiziksel bellekten okur. Sekiz vCPU'nun deney boyunca birlikte yarıştığı ayrı C koşumu 378,842 saniyede 8.000.000 artış verdi. Bu süre ARM üzerinde çok iş parçacıklı TCG ölçümüdür.
 
 ## Fiziksel çerçeveler ve heap
 

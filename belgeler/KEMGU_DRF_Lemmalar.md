@@ -1,5 +1,7 @@
 # KEMGU DRF Lemmaları (DRF-L1..L7) V1
 
+> Uygulama durumu · [Lean kaynakları](../proofs/drf-v2-lean/Kemgu/Drf) depoda bulunur. Aşağıdaki durum ve ölçüm kayıtları yazıldıkları sürüme aittir. Modelin varsayımlarını [bugünkü dil kurallarından](dil/KEMGU_Dil_Tanimi_1.0.md) ayrı değerlendirin.
+
 **Tarih:** 2026-05-14
 **Durum:** TASLAK FORMALİZASYON — kâğıt üzerinde
 **Önkoşul:** [`KEMGU_Operasyonel_Semantik.md`](KEMGU_Operasyonel_Semantik.md)

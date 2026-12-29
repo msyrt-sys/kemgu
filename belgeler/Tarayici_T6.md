@@ -62,7 +62,7 @@ make -f tests/drivers/Makefile.drivers dalga65-konak dalga65-okuyucu
 ```
 
 `DALGA65_KIP=duzen`, `alan` veya `odak` tek bir QEMU deneyini seçer.
-Her kip C ve self-host derleyicileriyle çalışır. Beklenen pikseller
+Beklenen pikseller
 depodaki PSF glifleri ve Python ile çizilir, QMP görüntüsünün ilgili
 bölgesiyle karşılaştırılır. Örnek PNG dosyaları yalnız belgeleme içindir.
 Yerel sunucu ziyaret sırasını ve sorguyu ayrıca kaydeder.

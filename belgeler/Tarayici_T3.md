@@ -124,7 +124,7 @@ tanı veya alternatif metin beklenir.
 ## Doğrulama
 
 Depo kökünde `make -f tests/drivers/Makefile.drivers test-dalga61`
-çalıştırın. İki derleyicinin test çıktılarını, QEMU yerel sunucu ve
+çalıştırın. Konak testlerinin sonuçlarını, QEMU yerel sunucu ve
 ekran senaryolarını, sıfır tavanı, belge ve örnekleri doğrular.
 PNG ekran görüntüleri yalnız belgedir. Beklentiler mevcut PSF ve
 Python kullanılarak yeniden oluşturulur. Yük altında aynı aileleri
