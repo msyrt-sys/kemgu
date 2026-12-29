@@ -54,6 +54,12 @@ YOLLAR = {
     'belge_yenilenebilir': 'belge_sablon belge_duzenle_ac',
     'belge_duzenle_ac': 'belge_ac_icerik belge_birak_icerik',
     'belge_sablon': 'belge_tus_icerik',
+    'belge_acma_hatasi': 'belge_duzenle_ac belge_ac_icerik masa_yurut',
+    'belge_ac_icerik': 'masa_uygulama_bolge resim_tus',
+    'belge_birak_icerik': 'masa_uygulama_bolge',
+    'belge_kisayol': 'belge_tus_icerik',
+    'belge_girdi_uygula': 'belge_tus_icerik',
+    'belge_yapistir': 'masa_uygulama_bolge belge_sablon belge_tus_icerik:2',
     'belge_kaydet_goster': 'belge_girdi_uygula belge_kisayol',
     'belge_kaydet_izinli': 'dosya_zip_olustur arsiv_cikar belge_kaydet_goster',
     'belge_oku': 'dosya_zip_olustur arsiv_ac_icerik belge_yukle',
@@ -67,6 +73,9 @@ YOLLAR = {
     'masa_oturum_kaydet': 'masa_kapanis masa_yurut:6',
     'masa_uygulama_ac': 'arama_ac masa_llvm_ac masa_genel_arama_ac masa_oturum_kur masa_yurut:6',
     'masa_ayar_klavye': 'masa_ayar_sec masa_yurut',
+    'masa_ayar_ag_yaz': 'masa_ayar_sec masa_ayar_duzen_bitir masa_ilk_kaydet',
+    'sis_masa_guc': 'masa_yurut:6',
+    'MasaBelge {': 'belge_bos',
     'pnc_kimlik_kapat': 'masa_uygulama_ac:4 masa_yurut:5',
     'pnc_ac': 'masa_oturum_ac masa_uygulama_ac masa_yurut masa_izleme',
     'masa_son_dosya_ekle': 'belge_kaydet_goster belge_duzenle_ac belge_ac_icerik:2',
@@ -89,14 +98,22 @@ def denetle(s):
         for hedef in re.findall(r'\b(\w+)\s*\(', metin):
             if hedef in bulunan:
                 bulunan[hedef][ad] += 1
+        # Dönüş tipini ve yapı tanımını kurulumdan ayır. Yeni yolun belgeyi veya
+        # tamponu doğrudan değiştirerek yükleme ve onayı atlamasına izin verme.
+        govde_metni = re.sub(r'(?:->|\byapı)\s*MasaBelge\b', '', metin)
+        for _ in re.finditer(r'\bMasaBelge\s*\{', govde_metni):
+            bulunan['MasaBelge {'][ad] += 1
         for _ in re.finditer(r'\.\s*belge\s*=(?!=)', metin):
             bulunan['.belge='][ad] += 1
+        if re.search(r'\.\s*belge\s*\.\s*(yol|t(\s*\.\s*(kirli|veri))?)\s*=(?!=)', metin):
+            raise ValueError(f'Ortak işlev dışından belge değişikliği ({ad})')
 
     yurut = re.sub(r'\s+', '', islevler['masa_yurut'])
     # Alt+F4 ve fare ayrı hedef seçer. Esc, menü ve komutlar aynı taramayı
     # ister. Önceden onaylı güç işlemleri ayrı kayıt yapar.
     for parca, adet in {
         'cikis_istegi=doğru;': 3,
+        'eğer(eylem==MENU_UYKUveyaeylem==MENU_YENIDEN)vemasa_kirli_bul(&m,oturumlar)>0{': 1,
         'kapat_belge=masa_kirli_bul(&m,oturumlar);eğerkapat_belge<1{masa_kapanis(': 1,
         'eğermasa_belge_kirli(oturumlar,m.odak){': 1,
         'eğermasa_belge_kirli(oturumlar,aday){': 1,

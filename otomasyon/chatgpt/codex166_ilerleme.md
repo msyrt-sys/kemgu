@@ -23,3 +23,15 @@
 | Yetersiz boş küme | 38,488 | İki yolda yer açma önerisi, kirli tampon ve 16 KiB özgün içerik korundu |
 
 Üretilen kısayol sayfası taban sürümüne döndürüldü. Açıklamalar `belgeler/kullanici/README.md` içinde. Yeni kılavuz sayfası yok.
+
+7. 12.17 · `python3 -B tests/yol166/denetle.py && python3 -B tests/yol166/boz.py` 8,122 sn, rc 0. Sağlam kaynakta 35 grup ve konak durumu geçti. Bozmalar ayrı geçici kopyalarda tekil değişiklikler. Yedi ayrı alt süreçte hem rc 1 hem beklenen metin zorunlu. Seçici tam takım önerdi.
+
+| Bozma | Aranan ileti |
+|---|---|
+| Tercih alanını unut | Şablon pencere tercihini unuttu |
+| -28 yerine başarı göster | Disk dolu iletisi |
+| Kirli belgeyi temiz say | Onaysız kapanış |
+| Bırakma çağrısını kaldır | Eksik veya ortak işlevi atlayan yol belge_duzenle_ac |
+| Doğrudan boş belge açan yol ekle | Eksik veya ortak işlevi atlayan yol belge_bos |
+| Terminalden doğrudan çık | Onaysız kapanış veya eksik çıkış yolu |
+| Ortak kurucunun gövdesini kopyala | Eksik veya ortak işlevi atlayan yol MasaBelge { |
