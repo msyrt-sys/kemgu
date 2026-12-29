@@ -11,9 +11,8 @@ import tempfile
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ornekler import KITAP, NOT, dene, gecisler, kayitlar, sina
-from ornek_denetle import oku
-from tani_dizini import uret
+from ornekler import KITAP, NOT, gecisler, kayitlar, sina
+from ornek_denetle import dene, oku
 
 
 def belge(g, ders, notlar, dizin):
@@ -32,7 +31,7 @@ def belge(g, ders, notlar, dizin):
         raise ValueError(f"Tanı dizininde {g.kod} için {g.ders.name} eksik.")
 
 
-def bloklar():
+def bloklar(dizin):
     for ders in sorted(KITAP.glob("[0-9]*.md")):
         satirlar = ders.read_text(encoding="utf-8").splitlines()
         for o in oku(ders):
@@ -41,6 +40,8 @@ def bloklar():
                 continue
             if o.tur == "parca" or (o.tur == "ret" and satirlar[n - 3] != f"<!-- örnek {o.beklenen} -->"):
                 raise ValueError(f"{o.yer} örnek etiketi tanıyla uyuşmuyor.")
+            if o.tur == "ret" and f"]({ders.name})" not in dizin.get(o.beklenen, ""):
+                raise ValueError(f"Tanı dizininde {o.beklenen} için {ders.name} eksik.")
             yield o
 
 
@@ -88,7 +89,7 @@ def olc(k):
         r = calistir(ikili)
         rc, cikti = beklenen.split(":", 1)
         metin = cikti.replace("|", "\n") + ("\n" if cikti else "")
-        if int(rc) == -signal.SIGABRT:
+        if int(rc) == -6:  # Tabloda Linux SIGABRT, konakta eşdeğer çıkış aranır.
             kabul = (127, 0xC0000409) if os.name == "nt" else (-signal.SIGABRT,)
             uygun = r.returncode in kabul and not r.stdout and r.stderr == metin
         else:
@@ -98,7 +99,8 @@ def olc(k):
 
 
 def tani_dizini():
-    return {s.split()[1]: s for s in uret().splitlines() if s.startswith("| ")}
+    metin = (KITAP / "tani-dizini.md").read_text(encoding="utf-8")
+    return {s.split()[1]: s for s in metin.splitlines() if s.startswith("| ")}
 
 
 def denetle():
@@ -109,7 +111,7 @@ def denetle():
     gecis = gecisler()
     for g in gecis:
         belge(g, g.ders.read_text(encoding="utf-8"), notlar, dizin)
-    ornek = list(bloklar())
+    ornek = list(bloklar(dizin))
     diger = [k for k in kayitlar() if k["değişim"] != "ret"]
     if (len(gecis), len(ornek), len(diger)) != (58, 41, 45):
         raise ValueError("58 geçiş, 41 kitap örneği ve 45 ek ölçüm bekleniyor.")

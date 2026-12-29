@@ -39,7 +39,11 @@ class Gecis:
 def kayitlar():
     with TABLO.open(encoding="utf-8", newline="") as f:
         kayitlar = list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
-    if len({k["kayıt"] for k in kayitlar}) != 81:
+    # Dalga tabanındaki LOOP farkının benzersiz numaraları. Kapıda Git gerekmez.
+    araliklar = [(1400, 1427), (1440, 1448), (1460, 1470), (1480, 1485),
+                 (1500, 1509), (1520, 1535), (1540, 1540)]
+    beklenen = {f"D-{n}" for a, b in araliklar for n in range(a, b + 1)}
+    if {k["kayıt"] for k in kayitlar} != beklenen:
         raise ValueError("Ölçüm tablosunda 81 farklı kayıt bekleniyor.")
     return kayitlar
 
