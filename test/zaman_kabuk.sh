@@ -17,9 +17,7 @@ if [[ -n ${KEMGU_BELLEK_HAVUZU:-} ]]; then
         # Üst tarifin payını alt make yeniden istemez. Seri şemsiyede ise
         # pay sahibi doğrudan birbirinden bağımsız çocuklardır.
         if [[ -z ${KEMGU_BELLEK_AYRILAN_HEDEF:-} && $hedef != calistir_x86_surucu_seri \
-              && $2 != '#'* && ( $hedef == calistir_* || $hedef == kurulum_komutlari \
-              || $hedef == kesinti93 || $hedef == masa141_* || $hedef == surum143_* \
-              || $hedef == seri182_aygit ) ]]; then
+              && $2 != '#'* && $hedef != _kemgu_tarama_* ]]; then
             exec python3 "$araclar/kabul.py" "$KEMGU_BELLEK_HAVUZU" "$hedef" "$0" "$hedef" "$@"
         fi
     elif [[ $hedef == calistir_* && $hedef != "${KEMGU_BELLEK_AYRILAN_HEDEF:-}" ]] \

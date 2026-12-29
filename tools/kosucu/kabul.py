@@ -1,6 +1,6 @@
 """Kapının CPU ağırlığını ve konuk belleğini tek işlemde ayırır."""
-import math
 import argparse
+import math
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -16,6 +16,17 @@ from kilitli import kilit_al
 
 AGIRLIK = Path(__file__).resolve().parents[2] / "test/olcum/agirlik182.tsv"
 TOPLAM = 12
+BELLEK_TAVANI = 16384
+
+# bellek.tsv iki derleyicinin eşzamanlı çalışabileceği eski koşucunun
+# üst sınırını korur. Yerel tek derleyici bu dört matriste tek tur açar.
+# Aynı anda iki konuk kullanan ağ ve kesinti deneyleri buraya girmez.
+TEK_KONUK = {
+    'calistir_kem_os_pc_matris_mbr': 4096,
+    'calistir_kem_os_pc_matris_gpt': 4096,
+    'calistir_bm_x86_nic_matris': 4096,
+    'calistir_x86_pc_genis': 6144,
+}
 
 
 def agirliklar(yol=AGIRLIK):
@@ -39,11 +50,20 @@ def istek(ad, plan, bellek):
     pay, ek, _ = plan.get(ad, (1 if ad in bellek else 2, 0, 0))
     # Bekleyen iş yuvası QEMU veya derleyici çalıştırmaz. Konak yedeğini
     # yalnız kabul edilen tarife, konuk payıyla birlikte yükle.
-    return pay, IS_YEDEK + bellek.get(ad, 0) + ek
+    konuk = bellek.get(ad, 0)
+    if ad in TEK_KONUK and konuk:
+        if konuk != 2 * TEK_KONUK[ad]:
+            raise ValueError(f"{ad} matris belleği değişti")
+        konuk = TEK_KONUK[ad]
+    return pay, IS_YEDEK + konuk + ek
 
 
 def kapasite(mib, is_sayisi):
     return mib - KONAK_YEDEK - IS_YEDEK * is_sayisi
+
+
+def agirlikli_kapasite(mib):
+    return kapasite(min(mib, BELLEK_TAVANI), 0)
 
 
 def havuz_kur(yol, mib):
@@ -59,7 +79,7 @@ def havuz_ortami(yol, kaynaklar, *, agirlikli=False):
     if mib is None:
         return {}
     if agirlikli:
-        havuz_kur(yol, kapasite(mib, 0))
+        havuz_kur(yol, agirlikli_kapasite(mib))
         return {"KEMGU_BELLEK_HAVUZU": str(yol.resolve()), "KEMGU_AGIRLIK182": "1"}
     havuz_kur(yol, kapasite(mib, kaynaklar["is"]))
     return {"KEMGU_BELLEK_HAVUZU": str(yol.resolve())}

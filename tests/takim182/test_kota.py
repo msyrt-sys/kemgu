@@ -9,7 +9,8 @@ from unittest.mock import patch
 
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / 'tools/kosucu'))
-from kabul import TOPLAM, agirliklar, havuz_kur, istek, kapasite, kullanilan, pay_al
+from kabul import (TOPLAM, TEK_KONUK, agirliklar, havuz_kur, havuz_ortami, istek,
+                   kapasite, kullanilan, pay_al)
 from bellek import tablo_oku
 
 
@@ -24,8 +25,48 @@ class Kaynak(unittest.TestCase):
         self.assertEqual(kapasite(16384, 8), 6144)
         # Sabit sekiz iş yedeğiyle en büyük matris sığmıyor.
         en_buyuk = max(istek(k, plan, bellek)[1] for k in plan.keys() | bellek.keys())
-        self.assertEqual(en_buyuk, 12288 + 1024)
+        self.assertEqual(max(bellek.values()), 12288)
+        self.assertEqual(en_buyuk, 6144 + 1024)
         self.assertLessEqual(en_buyuk, kapasite(16384, 0))
+        for ad, mib in TEK_KONUK.items():
+            self.assertEqual(istek(ad, plan, bellek)[1], mib + 1024)
+            with self.assertRaises(ValueError):
+                istek(ad, plan, {ad: bellek[ad] + 1})
+        iki = 'calistir_bm_x86_ag_iki'
+        self.assertEqual(istek(iki, plan, bellek)[1], bellek[iki] + 1024)
+
+    def test_havuz(self):
+        with TemporaryDirectory() as td:
+            for mib in (14000, 16384, 32000):
+                yol = Path(td) / str(mib)
+                bilgi = {"is": 8, "kullanilabilir_mib": mib}
+                env = havuz_ortami(yol, bilgi, agirlikli=True)
+                self.assertEqual(env["KEMGU_AGIRLIK182"], "1")
+                self.assertEqual(int((yol / 'kapasite').read_text()), min(16384, mib) - 2048)
+
+    def test_matris_tek_konuk(self):
+        from make_tarifleri import tarifleri_oku
+        tarif = tarifleri_oku(KOK)
+        for ad in TEK_KONUK:
+            nic = ad.endswith('nic_matris')
+            kabuk = 'bm_x86_nic_harness.sh' if nic else 'bm_x86_surec_harness.sh'
+            komut = tarif[ad].komut
+            self.assertIn(kabuk, komut)
+            self.assertNotIn('&', komut)
+            kod = (KOK / 'test' / kabuk).read_text(encoding='utf-8')
+            turlar = [s.strip() for s in kod.splitlines() if s.strip().startswith('tur ')]
+            self.assertEqual(turlar, ['tur build/codegen "$@"' if nic else 'tur build/codegen'])
+            if nic:
+                kod = kod.split('== matris ]]; then')[1].split('    else')[0]
+                self.assertNotIn('&', kod)
+                self.assertIn('e1000_kahin.py', kod)
+                kahin = 'e1000_kahin'
+            else:
+                kahin = 'pc21_matris' if ad.endswith('pc_genis') else 'pc_matris'
+                self.assertIn('SUREC_KAHIN=' + kahin, komut)
+            betik = (KOK / 'tests/qemu' / (kahin + '.py')).read_text(encoding='utf-8')
+            self.assertEqual(betik.count('with boot('), 1)
+            self.assertNotRegex(betik, r'Executor|multiprocessing|Thread\(|Popen\(')
 
     def test_bozuk(self):
         with TemporaryDirectory() as td:

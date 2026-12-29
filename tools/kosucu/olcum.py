@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from bellek import tablo_oku
-from kabul import agirliklar, istek, kapasite, havuz_ortami
+from kabul import agirlikli_kapasite, agirliklar, istek, kapasite, havuz_ortami
 from kaynak import QEMU_YOK, konak, saglik, sagligi_yaz, yerel_is_sayisi
 
 
@@ -121,7 +121,7 @@ def main():
             if agirlikli:
                 plan = agirliklar()
                 gereken = max(istek(k, plan, bellek)[1] for k in plan.keys() | bellek.keys())
-                tavan = kapasite(bilgi["kullanilabilir_mib"], 0)
+                tavan = agirlikli_kapasite(bilgi["kullanilabilir_mib"])
             else:
                 gereken = max(bellek.values())
                 tavan = kapasite(bilgi["kullanilabilir_mib"], is_sayisi)

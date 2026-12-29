@@ -55,3 +55,11 @@ calistir_masa135	2	512	39.090
 calistir_hizos173	2	512	23.811
 calistir_hiz176	2	512	23.131
 calistir_kilavuz137	2	512	15.520
+# Dökümde bulunmayan kökler. Geniş PC süresi koşucu tohumundan.
+calistir_x86_pc_genis	2	0	69.136
+calistir_hiz174	2	0	2.380
+calistir_kopya175	2	0	1.250
+calistir_takim182	2	0	1.060
+# Üstlerinde calistir_ öneki bulunmayan konuk tarifleri.
+arm93_kisa	1	512	15.032
+hiz174_sifir_qemu	1	32	0
