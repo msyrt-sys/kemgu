@@ -1,0 +1,28 @@
+işlev üret(g: gönderen<tam32>, n: tam32, t: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        kanal_gönder(g, (i + t) % 997);
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken k: kanal<tam32> = kanal_oluştur(1024);
+    değişken g: gönderen<tam32> = gönderen(k);
+    değişken a: alan<tam32> = alan(k);
+    eşleş görev_başlat(|| üret(g, n, t)) {
+        tamam(gv) => {
+            değişken s: tam64 = 0;
+            değişken i = 0;
+            iken i < n {
+                değişken x: tam32 = kanal_al(a);
+                s = s + ((x * (1 + i % 7)) olarak tam64);
+                i = i + 1;
+            }
+            görev_birleştir(gv);
+            ver s;
+        }
+        hata(e) => { ver -1; }
+    }
+    ver -1;
+}

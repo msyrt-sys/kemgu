@@ -1,0 +1,20 @@
+işlev oku(t: tam32) -> tam64 {
+    değişken m: metin = dosya_oku("veri.txt");
+    eğer metin_uzunluk(m) != 8192 { ver -1; }
+    değişken j = 0;
+    değişken x = t;
+    iken j < 8192 {
+        x = (x * 31 + (metin_bayt(m,j) olarak tam32)) % 65521;
+        j = j + 1;
+    }
+    ver x olarak tam64;
+}
+işlev iş(n: tam32, t: tam32) -> tam64 {
+    değişken s: tam64 = 0;
+    değişken i = 0;
+    iken i < n {
+        s = s + oku(i + t);
+        i = i + 1;
+    }
+    ver s;
+}
