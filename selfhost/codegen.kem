@@ -21994,6 +21994,8 @@ işlev metot_arg_kontrol(p: &değişken Ayr, idx: tam32, key: metin) -> tam32 {
     // [D-1397] Kapanışın dönüşü (`n.kf(|| s)`) gövdesi gezilince bilinir: gövde ve sınır soruları argümanlardan sonra, serbest işlevdeki gibi.
     goz_metot(p, idx, key, dizi_al(p.cocuk, dizi_al(p.a_cb, dizi_al(p.cocuk, hb))));   // [D-1029]
     eğer cagri_eksik_mi(p, idx, yanlış) { sekil_hata(p, idx, "T014"); }
+    değişken g3: tam32 = 1;
+    iken g3 < dizi_al(p.a_cs, idx) { g003_kontrol(p, key, g3 - 1 + ofs, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + g3)); g3 = g3 + 1; }
     metot_sinir_kontrol(p, idx, key, ofs, "");
     eğer (p.tuk_kapali == 0) ve (ozf >= 0) {   // `s.uy(|| b)`: T kapanışın dönüşünden bağlanır
         için ot: tam_baglar(p, idx, key, ozf, ofs) { eğer tam_lin(p, ot) { sekil_hata(p, idx, "LR002"); ver 0; } }
@@ -29090,6 +29092,11 @@ işlev g003_dizi_yerlesik(fad: metin) -> mantıksal {
         veya metin_esit(fad, "dizi_boyut") veya metin_esit(fad, "dizi_kapasite")
         veya metin_esit(fad, "dizi_kapasite_ayarla") veya metin_esit(fad, "vektor_yukle") veya metin_esit(fad, "vektor_sakla");
 }
+// [D-1421] G003, işlev değerinin çağrısı (`k.f(d)`, `l(d)`): parametre tipi `Dizi<..>` ise.
+işlev g003_deger(p: &değişken Ayr, pt: metin, arg: tam32) -> tam32 {
+    eğer metin_baslar(pt, "Dizi<") ve (dizi_al(p.a_tk, arg) == TK_TANIMLAYICI) { eğer bag_biti(p, dizi_al(p.a_deg, arg), 0) { sekil_hata(p, arg, "G003"); } }
+    ver 0;
+}
 işlev g003_kontrol(p: &değişken Ayr, fad: metin, j: tam32, arg: tam32) -> tam32 {
     değişken yerlesik: mantıksal = (j == 0) ve g003_dizi_yerlesik(fad);
     eğer (yerlesik == yanlış) ve (fn_pdizi_bul(p, fad, j) != 1) { ver 0; }
@@ -30085,6 +30092,7 @@ işlev islev_degeri_cagrisi(p: &değişken Ayr, idx: tam32, hedef: tam32) -> man
             } değilse eğer cagri_arg_uyumsuz(p, pt, pt, arg) { tani_tip_cifti(p, pt, tam_ifade(p, arg)); sekil_hata(p, arg, "T001"); }
         }
         lin_tuket_dugum(p, arg);
+        g003_deger(p, pt, arg);
         i = i + 1;
     }
     ver doğru;
@@ -34827,6 +34835,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                         eğer (yuy == yanlış) ve (dizi_boyut(p.th_kod) == yth) ve (ya <= dizi_boyut(yta)) { yuy = cagri_arg_uyumsuz(p, yta[ya - 1], ypt, yarg); }   // [D-1199] dizgide bilinmeyen parametre (`|v: Dizi<A>| ..`)
                         eğer yuy { tani_tip_cifti(p, ypt, yat); sekil_hata(p, yarg, "T001"); }
                         lin_tuket_dugum(p, yarg);
+                        eğer ya <= dizi_boyut(yta) { g003_deger(p, yta[ya - 1], yarg); }
                         ya = ya + 1;
                     }
                     ver 0;
