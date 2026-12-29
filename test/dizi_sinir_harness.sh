@@ -25,6 +25,7 @@ RT=${RT:-build/kdl_runtime.o}
 # derken `diff` 'No such file' diyordu ve bu 'STDOUT farkli' diye
 # YANLIS ATFEDILIYORDU. build/ zaten .gitignore'da.
 source test/calisma_dizini.sh
+source test/panik182.sh
 TMP=$(calisma_ac build/dizisinir) || exit 1
 calisma_izle "$TMP"
 pass=0; fail=0
@@ -37,7 +38,7 @@ panic_bekle() {
         echo "  🔴 $ad: --llvm üretemedi"; fail=$((fail+1)); return; fi
     if ! clang -x ir "$TMP/$ad.ll" -x none "$RT" -o "$TMP/$ad.exe" 2>/dev/null; then
         echo "  🔴 $ad: link edilemedi"; fail=$((fail+1)); return; fi
-    "$TMP/$ad.exe" > "$TMP/$ad.out" 2>"$TMP/$ad.err"; local rc=$?
+    "${panik_komutu[@]}" "$TMP/$ad.exe" > "$TMP/$ad.out" 2>"$TMP/$ad.err"; local rc=$?
     if [ "$rc" -eq 139 ]; then echo "  🔴 $ad: SEGFAULT (rc=139) — güvensiz!"; fail=$((fail+1)); return; fi
     if [ "$rc" -eq 0 ]; then echo "  🔴 $ad: sessiz-başarı (rc=0) — OOB yakalanmadı!"; fail=$((fail+1)); return; fi
     if grep -q PANIK "$TMP/$ad.err"; then echo "  ✅ $ad: PANIC (rc=$rc)"; pass=$((pass+1));
@@ -348,7 +349,7 @@ CEOF
     if ! clang "$TMP/$ad.c" runtime/kdl_runtime.c -I runtime -o "$TMP/$ad.exe" 2>/dev/null; then
         echo "  🔴 $ad: probe derlenemedi"; fail=$((fail+1)); return
     fi
-    "$TMP/$ad.exe" >"$TMP/$ad.out" 2>"$TMP/$ad.err"; local rc=$?
+    "${panik_komutu[@]}" "$TMP/$ad.exe" >"$TMP/$ad.out" 2>"$TMP/$ad.err"; local rc=$?
     if [ "$rc" -eq 139 ]; then
         echo "  🔴 $ad: SEGFAULT (rc=139) — koruma dustu"; fail=$((fail+1)); return
     fi
@@ -444,7 +445,7 @@ n_ici=0; h_ici=$fail
 for o in O0 O2; do
     clang -w "-$o" -x ir "$TMP/ici.ll" -x none "$RT" -lm -lpthread -o "$TMP/ici_$o" || { echo "  🔴 satır içi -$o: bağlanamadı"; fail=$((fail+1)); continue; }
     for k in 0 1 2 3 4 5 6 7; do for y in al yaz; do for s in ic ust alt; do
-        cikti=$("$TMP/ici_$o" "$y$k" "$s" 2>&1); rc=$?
+        cikti=$("${panik_komutu[@]}" "$TMP/ici_$o" "$y$k" "$s" 2>&1); rc=$?
         cikti=${cikti//$'\r'/}
         case $s in
             ic)  [ "$rc" = 3 ] && [ "$cikti" = sonra ];;

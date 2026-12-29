@@ -25,14 +25,14 @@ calistir_bm_x86_surec	2	0	121.906
 calistir_bm_arm_es101	2	0	119.555
 calistir_asan_denetim	2	0	115.066
 calistir_bm_x86_kabuk	2	0	112.118
-calistir_bellek_bitti	2	0	111.618
+calistir_bellek_bitti	2	1100	111.618
 calistir_bm_x86_apic	2	0	111.355
 calistir_bm_x86_cok_surec_arka	2	0	110.675
 calistir_bm_x86_belge15	2	0	110.374
 calistir_x86_e1000e_kopma	1	0	107.162
 calistir_bm_x86_ag_iki	2	0	106.126
 calistir_x86_akicilik89	2	0	104.237
-calistir_esdeger	2	0	103.726
+calistir_esdeger	3	0	103.726
 calistir_bm_x86_klavye16	2	0	99.304
 calistir_bm_x86_ag_saglamlik_aktarim	2	0	97.498
 calistir_bm_x86_http	1	0	96.925
@@ -41,7 +41,7 @@ calistir_arm_kabuk_tahliye	2	0	93.780
 calistir_bm_x86_ps2_irq	2	0	91.145
 calistir_arm_http111	12	0	2.069
 calistir_arm_oturum104	12	0	72.875
-calistir_arm_smp	12	0	0
+calistir_arm_smp	12	0	11.980
 calistir_bm_x86_acilis_suresi	12	0	23.021
 surum143_prova	2	1024	175.017
 surum143_kurtarma	2	0	28.333
@@ -51,7 +51,7 @@ masa141_tus_arm	2	512	45.593
 masa141_masa	2	512	6.955
 seri182_aygit	1	512	6.347
 calistir_masa139	2	512	154.240
-calistir_masa135	2	512	0
-calistir_hizos173	2	512	0
-calistir_hiz176	2	512	0
-calistir_kilavuz137	2	512	0
+calistir_masa135	2	512	39.090
+calistir_hizos173	2	512	23.811
+calistir_hiz176	2	512	23.131
+calistir_kilavuz137	2	512	15.520
