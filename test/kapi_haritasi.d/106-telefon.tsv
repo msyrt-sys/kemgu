@@ -3,8 +3,8 @@ tests/qemu/telefon.py	calistir_telefon
 tools/telefon/*	calistir_telefon
 tests/qemu/http111.py	calistir_arm_http111
 tests/qemu/bosta106.*	calistir_arm_bosta106
-runtime/mimari/arm64/kem_smp_hw.kem	calistir_arm_bosta106 calistir_arm_smp105 calistir_telefon
+runtime/mimari/arm64/kem_smp_hw.kem	calistir_arm_bosta106 calistir_arm_smp105 calistir_telefon calistir_hiz174
 belgeler/kurulum/telefon.md	calistir_telefon calistir_belge_kapisi calistir_bm_x86_belge15 calistir_belge_baglari calistir_kurulum
 tests/qemu/kesme111.*	calistir_arm_kesme111
 tests/qemu/hizmet111.py	calistir_hizmet111
-test/kullanici/sunucu.kem	calistir_hizmet111
+test/kullanici/sunucu.kem	calistir_hizmet111 calistir_arm_surucu_ssh

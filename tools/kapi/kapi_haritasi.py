@@ -4,6 +4,7 @@ import argparse
 import ast
 from fnmatch import fnmatchcase
 import re
+import subprocess
 import sys
 from collections import defaultdict
 from functools import cache
@@ -174,7 +175,7 @@ def harita_oku(dizin=DIZIN_HARITA, surucu=SURUCU_TABLOSU):
             if satir == SURUCU_BASLIGI:
                 raise ValueError(f"{yol}:{no} ayrılmış sürücü başlığı")
             if satir and not satir.startswith("#"):
-                desen = satir.partition("\t")[0]
+                desen = satir.partition("\t")[0].removeprefix("+")
                 konum = f"{yol}:{no}"
                 if desen in konumlar:
                     raise ValueError(f"Çift desen {desen}: {konumlar[desen]} ve {konum}")
@@ -191,6 +192,34 @@ def eslesme(kurallar, yol):
     """Tutan satırlar ve kapıları. Eşleşmeyen yolun politikası çağırana aittir."""
     desenler = sorted(tutan_desenler(kurallar, yol))
     return desenler, frozenset().union(*(kurallar[d] for d in desenler))
+
+
+def haritayi_denetle(kurallar, dosyalar, hedefler):
+    """Her satır en az bir dosyada seçilmeli ve kayıtlı kapılara bağlanmalı."""
+    bilinmeyen = {d: sorted(k - hedefler) for d, k in kurallar.items() if k - hedefler}
+    if bilinmeyen:
+        raise ValueError(f"Haritada olmayan veya takım dışı kapı: {bilinmeyen}")
+    olu = set(kurallar)
+    for yol in dosyalar:
+        desenler, _ = eslesme(kurallar, yol)
+        olu.difference_update(desenler)
+    if olu:
+        raise ValueError(f"Ölü harita satırları: {sorted(olu)}")
+
+
+def depo_denetle(kurallar, tarifler):
+    takim = onkosul_agaci(tarifler, "test_tumu")
+    ek = set(tarifler["kapi_secili_ek"].onkosullar) if "kapi_secili_ek" in tarifler else set()
+    hedefler = {k for k in takim | ek if k in tarifler
+                and (tarifler[k].komut or tarifler[k].onkosullar)}
+    # Geçici dosyalar silinmiş bir girdiyi canlı gösteremez.
+    if (KOK / ".git").exists():
+        veri = subprocess.check_output(["git", "ls-files", "-z"], cwd=KOK)
+        dosyalar = (y for y in veri.decode("utf-8").split("\0") if y and (KOK / y).is_file())
+    else:
+        dosyalar = (p.relative_to(KOK).as_posix() for p in KOK.rglob("*")
+                    if p.relative_to(KOK).parts[0] != "build" and p.is_file())
+    haritayi_denetle(kurallar, dosyalar, hedefler)
 
 
 def harita_metni(alanlar, metin):

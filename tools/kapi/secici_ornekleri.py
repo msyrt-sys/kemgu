@@ -11,6 +11,7 @@ from kapi_haritasi import (
     DIZIN_HARITA,
     KOK,
     SURUCU_TABLOSU,
+    depo_denetle,
     harita_oku,
 )
 from kapi_secici import TAM, calistir, degisenler, genis_graf, genis_sec, git, kurallari_oku, sec
@@ -76,8 +77,7 @@ def main():
     takim = onkosul_agaci(tarifler, "test_tumu")
     ek = set(tarifler["kapi_secili_ek"].onkosullar)
     dogrula(not ek & takim, "Seçiciye ayrılan kapı kök takıma bağlanmış")
-    gecersiz = set().union(*kurallar.values()) - takim - ek
-    dogrula(not gecersiz, f"Tam takım dışında hedef: {sorted(gecersiz)}")
+    depo_denetle(kurallar, tarifler)
 
     def dene(dosyalar, beklenen, *, tam_esit=True):
         sonuc, nedenler = sec(kurallar, dosyalar)

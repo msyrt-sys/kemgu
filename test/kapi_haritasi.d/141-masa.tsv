@@ -1,4 +1,3 @@
 tests/qemu/*141*	calistir_x86_surucu_seri
 +tests/drivers/mk/141-masa.mk	calistir_x86_surucu_seri calistir_kapi_kayit calistir_kapi_kapsam
-+test/kullanici/masaustu.kem	calistir_x86_surucu_seri calistir_arm_masa103
 runtime/mimari/x86_64/kem_ps2_hw.kem	calistir_bm_x86_ps2_irq calistir_bm_x86_ps2_karma calistir_x86_surucu_seri
