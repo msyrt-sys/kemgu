@@ -1,0 +1,37 @@
+kullan stdlib::matris::{ mat_carp, mat_gecerli_mi };
+
+// C185-003: işçiye yalnız kendi satırları ve sağ tarafın özel kopyası
+// gider. Her dalda bir görev, ana işçiyle birlikte en çok sekiz koşucu.
+işlev mat_satirlar(a: Dizi<tam32>, b: Dizi<tam32>, m: tam32, n: tam32, p: tam32, pay: tam32) -> Dizi<tam32> {
+    eğer pay <= 1 veya m < 64 veya (m olarak tam64) * (n olarak tam64) * (p olarak tam64) < 8388608 {
+        ver mat_carp(a, b, m, n, p);
+    }
+    değişken orta = m / 2;
+    değişken sol: Dizi<tam32> = dizi_olustur(orta*n);
+    değişken sag: Dizi<tam32> = dizi_olustur((m-orta)*n);
+    değişken kopya: Dizi<tam32> = dizi_olustur(n*p);
+    değişken i = 0;
+    iken i < orta*n { dizi_ekle(sol, a[i]); i = i + 1; }
+    iken i < m*n { dizi_ekle(sag, a[i]); i = i + 1; }
+    için x: b { dizi_ekle(kopya, x); }
+    eşleş görev_başlat(|| mat_satirlar(sag, kopya, m-orta, n, p, pay/2)) {
+        tamam(g) => {
+            değişken ilk = mat_satirlar(sol, b, orta, n, p, pay/2);
+            değişken son: Dizi<tam32> = görev_birleştir(g);
+            değişken c: Dizi<tam32> = dizi_olustur(m*p);
+            için x: ilk { dizi_ekle(c, x); }
+            için y: son { dizi_ekle(c, y); }
+            ver c;
+        }
+        hata(_) => { ver mat_carp(a, b, m, n, p); }
+    }
+}
+
+// Görevli yol açıkça seçilir. Küçük veya geçersiz biçim tek çekirdeğe gider.
+genel işlev mat_carp_paralel(a: Dizi<tam32>, b: Dizi<tam32>, m: tam32, n: tam32, p: tam32) -> Dizi<tam32> {
+    eğer değil mat_gecerli_mi(a, m, n) veya değil mat_gecerli_mi(b, n, p)
+        veya (m olarak tam64) * (p olarak tam64) > 2147483647 {
+        ver mat_carp(a, b, m, n, p);
+    }
+    ver mat_satirlar(a, b, m, n, p, 8);
+}

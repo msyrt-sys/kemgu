@@ -71,7 +71,30 @@ def serit(td, derleyici):
         print("ARM64 NEON OK")
 
 
-DENEY = [serit]
+def matris(td, derleyici):
+    kod = oku("stdlib/paralel.kem.in") + oku(KOK / "matris.kem.in")
+    exe = derle(td, "matris", kod, derleyici)
+    p = sp.run([exe, "tasma"], capture_output=True, timeout=5)
+    if not p.returncode or b"sonuc donus tipine sigmiyor (mat_carp)" not in p.stderr:
+        raise ValueError("Geniş çarpımda taşma")
+    bekle = [0]*(8*17) + [-2**31, 1-2**31]
+    for m, n, p in [(3, 5, 7), (11, 129, 35), (256, 256, 128)]:
+        a = [(i*37+5) % 47-21 for i in range(m*n)]
+        b = [(i*13+7) % 31-16 for i in range(n*p)]
+        # Sağ sütunlar 31'de bir tekrar eder.
+        sutun = [b[j::p] for j in range(min(31, p))]
+        for i in range(m):
+            satir = a[i*n:i*n+n]
+            deger = [sum(x*y for x, y in zip(satir, col)) for col in sutun]
+            bekle.extend(deger[j % 31] for j in range(p))
+        bekle.extend([a[-1], b[-1]])
+    s = dene(exe, bekle)
+    if not (s["carp"] == 11*129*2 + 256*256*8 and s["gorev"] == s["katil"] == 1
+            and s["oku"] < 900000 and s["sakla"] == 129*2 + 11*2*2 + 2*256*8 + 256*8*2):
+        raise ValueError(("Panel, çarpma veya görev", s))
+
+
+DENEY = [serit, matris]
 
 
 def main():

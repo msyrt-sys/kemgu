@@ -131,6 +131,105 @@ genel işlev mat_skaler_carp(m: Dizi<tam32>, k: tam32) -> Dizi<tam32> {
 
 // --- Biçimli işlemler ---
 
+// Dar şerit yolu yalnız n * max|a| * max|b| <= INT_MAX ise çalışır.
+// -2^31 değerinin mutlak değeri tam64 içinde alınır.
+işlev mat_buyukluk(d: Dizi<tam32>) -> tam64 {
+    değişken i = 0;
+    değişken alt: vektör<tam32, 16> = vektor_doldur(0);
+    değişken ust = alt;
+    iken i <= dizi_boyut(d) - 16 {
+        değişken v: vektör<tam32, 16> = vektor_yukle(d, i);
+        alt = vektor_sec(vektor_kucuk(v, alt), v, alt);
+        ust = vektor_sec(vektor_buyuk(v, ust), v, ust);
+        i = i + 16;
+    }
+    değişken en = vektor_max(ust) olarak tam64;
+    değişken eksi = 0 - (vektor_min(alt) olarak tam64);
+    eğer eksi > en { en = eksi; }
+    iken i < dizi_boyut(d) {
+        değişken x = d[i] olarak tam64;
+        eğer x > en { en = x; }
+        eğer 0 - x > en { en = 0 - x; }
+        i = i + 1;
+    }
+    ver en;
+}
+
+// Sağdan 128 × 16 paneli bir kez paketle. Dört satır aynı şeritleri
+// yeniden kullanır. Artan satırlar ve sütunlar dolgu okumaz.
+işlev mat_panel(a: Dizi<tam32>, b: Dizi<tam32>, m: tam32, n: tam32, p: tam32) -> Dizi<tam32> {
+    değişken c = mat_olustur(m, p, 0);
+    değişken paket = mat_olustur(128, 16, 0);
+    değişken j = 0;
+    iken j <= p - 16 {
+        değişken bas = 0;
+        iken bas < n {
+            değişken boy = n - bas;
+            eğer boy > 128 { boy = 128; }
+            değişken k = 0;
+            iken k < boy {
+                değişken v: vektör<tam32, 16> = vektor_yukle(b, (bas + k) * p + j);
+                vektor_sakla(paket, k * 16, v);
+                k = k + 1;
+            }
+            değişken i = 0;
+            iken i <= m - 4 {
+                değişken t = i * p + j;
+                değişken s0: vektör<tam32, 16> = vektor_yukle(c, t);
+                değişken s1: vektör<tam32, 16> = vektor_yukle(c, t + p);
+                değişken s2: vektör<tam32, 16> = vektor_yukle(c, t + 2 * p);
+                değişken s3: vektör<tam32, 16> = vektor_yukle(c, t + 3 * p);
+                k = 0;
+                iken k < boy {
+                    değişken h = i * n + bas + k;
+                    değişken x0: vektör<tam32, 16> = vektor_doldur(a[h]);
+                    değişken x1: vektör<tam32, 16> = vektor_doldur(a[h + n]);
+                    değişken x2: vektör<tam32, 16> = vektor_doldur(a[h + 2 * n]);
+                    değişken x3: vektör<tam32, 16> = vektor_doldur(a[h + 3 * n]);
+                    değişken y: vektör<tam32, 16> = vektor_yukle(paket, k * 16);
+                    s0 = s0 + x0 * y;
+                    s1 = s1 + x1 * y;
+                    s2 = s2 + x2 * y;
+                    s3 = s3 + x3 * y;
+                    k = k + 1;
+                }
+                vektor_sakla(c, t, s0);
+                vektor_sakla(c, t + p, s1);
+                vektor_sakla(c, t + 2 * p, s2);
+                vektor_sakla(c, t + 3 * p, s3);
+                i = i + 4;
+            }
+            iken i < m {
+                değişken t = i * p + j;
+                değişken s: vektör<tam32, 16> = vektor_yukle(c, t);
+                k = 0;
+                iken k < boy {
+                    değişken x: vektör<tam32, 16> = vektor_doldur(a[i * n + bas + k]);
+                    değişken y: vektör<tam32, 16> = vektor_yukle(paket, k * 16);
+                    s = s + x * y;
+                    k = k + 1;
+                }
+                vektor_sakla(c, t, s);
+                i = i + 1;
+            }
+            bas = bas + boy;
+        }
+        j = j + 16;
+    }
+    iken j < p {
+        değişken i = 0;
+        iken i < m {
+            değişken s = 0;
+            değişken k = 0;
+            iken k < n { s = s + a[i*n+k] * b[k*p+j]; k = k + 1; }
+            c[i*p+j] = s;
+            i = i + 1;
+        }
+        j = j + 1;
+    }
+    ver c;
+}
+
 // Matris çarpımı — a (m x n) çarpı b (n x p) = sonuç (m x p). O(mnp). Boyutlar dizilere uymuyorsa panik.
 genel işlev mat_carp(a: Dizi<tam32>, b: Dizi<tam32>,
                m: tam32, n: tam32, p: tam32) -> Dizi<tam32> {
@@ -138,30 +237,48 @@ genel işlev mat_carp(a: Dizi<tam32>, b: Dizi<tam32>,
     mat_bicim(b, n, p, "PANIK: matris boyutu diziye uymuyor (mat_carp)");
     değişken boy = (m olarak tam64) * (p olarak tam64);
     eğer boy > 2147483647 { boy = 0; }
+    eğer n == 0 ve boy > 0 { ver mat_olustur(m, p, 0); }
+    eğer m >= 8 ve n >= 32 ve p >= 16 ve boy > 0 {
+        değişken sinir: tam64 = 2147483647;
+        eğer mat_buyukluk(a) * mat_buyukluk(b) <= sinir / (n olarak tam64) {
+            ver mat_panel(a, b, m, n, p);
+        }
+    }
     değişken sonuc: Dizi<tam32> = dizi_olustur(boy olarak tam32);
     değişken i: tam32 = 0;
     iken i < m {
         değişken j: tam32 = 0;
         // Sütunları küçük bloklarda işle. Her k adımında sağ satırı
         // ardışık oku, sonuç başına k sırasını ve geniş toplamı koru.
-        iken j < p - 7 {
-            değişken ust0: tam64 = 0;
-            değişken ust1: tam64 = 0;
-            değişken ust2: tam64 = 0;
-            değişken ust3: tam64 = 0;
-            değişken ust4: tam64 = 0;
-            değişken ust5: tam64 = 0;
-            değişken ust6: tam64 = 0;
-            değişken ust7: tam64 = 0;
-            değişken alt0: tam64 = 0;
-            değişken alt1: tam64 = 0;
-            değişken alt2: tam64 = 0;
-            değişken alt3: tam64 = 0;
-            değişken alt4: tam64 = 0;
-            değişken alt5: tam64 = 0;
-            değişken alt6: tam64 = 0;
-            değişken alt7: tam64 = 0;
-            değişken k = 0;
+        iken n > 0 ve j < p - 7 {
+            // İlk çarpım iki toplamı doğrudan kurar. Kalan döngü
+            // küçük matrislerde de bir tur daha az çalışır.
+            değişken ilk = a[i * n] olarak tam64;
+            değişken ilk0 = ilk * (b[j + 0] olarak tam64);
+            değişken ust0 = ilk0 >> 32;
+            değişken alt0 = ilk0 & 4294967295;
+            değişken ilk1 = ilk * (b[j + 1] olarak tam64);
+            değişken ust1 = ilk1 >> 32;
+            değişken alt1 = ilk1 & 4294967295;
+            değişken ilk2 = ilk * (b[j + 2] olarak tam64);
+            değişken ust2 = ilk2 >> 32;
+            değişken alt2 = ilk2 & 4294967295;
+            değişken ilk3 = ilk * (b[j + 3] olarak tam64);
+            değişken ust3 = ilk3 >> 32;
+            değişken alt3 = ilk3 & 4294967295;
+            değişken ilk4 = ilk * (b[j + 4] olarak tam64);
+            değişken ust4 = ilk4 >> 32;
+            değişken alt4 = ilk4 & 4294967295;
+            değişken ilk5 = ilk * (b[j + 5] olarak tam64);
+            değişken ust5 = ilk5 >> 32;
+            değişken alt5 = ilk5 & 4294967295;
+            değişken ilk6 = ilk * (b[j + 6] olarak tam64);
+            değişken ust6 = ilk6 >> 32;
+            değişken alt6 = ilk6 & 4294967295;
+            değişken ilk7 = ilk * (b[j + 7] olarak tam64);
+            değişken ust7 = ilk7 >> 32;
+            değişken alt7 = ilk7 & 4294967295;
+            değişken k = 1;
             iken k < n {
                 değişken sol = a[i * n + k] olarak tam64;
                 değişken konum = k * p + j;

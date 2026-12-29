@@ -13,3 +13,12 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği başlatıl
    kitaplık dosyası değişmemişken tests/hizos173/is.kem birleşik x86_64-none
    kaynağında T002 (1979, 1996, 2000, 2019). Bu dosya kapsam dışında.
    Üretilenler kapanışa bırakıldı.
+
+2. 21.14 · Matris. 33.318 değer, taşma paniği. Paneli kapatma
+   (527.126 → 0 vektör çarpımı), 128 → 64 satır (8.494 → 12.612 saklama),
+   dördüncü satırı bozma (266. indis), işçi eşiğini artırma (1 → 0) kırmızı.
+   Seçici tam takımı önerdi. Hız 185, 180, 175, stdlib_check ve
+   `tests/stdlib/kahin.py matris` (2004 × düz ve ASan+tahliye) geçti.
+   Hız 180 iş 15, görev tabanında da 2048 okumayla kırmızıydı. Döngü önü
+   denetiminin doğrudan LLVM yüklerini saymıyor. Geniş yolda ilk çarpımla
+   başlatıp bir tur kaldırınca 2064 okuma, yeşil. Test değişmedi.
