@@ -42,7 +42,43 @@ işlev ortusme181() -> tam32 {
     eğer tcp_oku(&değişken s,p,0,8)!=4 veya oku_u8(p,0)!=65 veya oku_u8(p,2)!=67 veya oku_u8(p,3)!=68 { ver 77; }
     ver 0;
 }
+// python3 -c 'print(8*16*4)' • Halka ve sıra sarmasını birlikte gez.
+// İlk alınan ön ek ve iki sıra dışı bayt ikinci kopyayla değişmemeli.
+işlev aralik181() -> tam32 {
+    değişken p: Dizi<dtam8> = bayt_sifir(64);
+    değişken rx: Dizi<dtam8> = bayt_sifir(8);
+    değişken tx: Dizi<dtam8> = bayt_sifir(8);
+    değişken i: tam32=0;
+    iken i<512 {
+        değişken on: tam32=1+i%4;
+        değişken bas: tam64=(4294967288+(((i/4)%16) olarak tam64))&4294967295;
+        değişken s: TcpBag=tcp_yeni(1,2,10,20,0,rx,tx);
+        s.durum=TCP_BAGLI; s.sackli=doğru; s.beklenen=bas; s.rx_ilk=i/64;
+        değişken j: tam32=0;
+        iken j<on { yaz_u8(p,20+j,(48+j) olarak tam64); j=j+1; }
+        girdi(&değişken s,p,bas,on,16);
+        yaz_u8(p,20,53); yaz_u8(p,21,54);
+        girdi(&değişken s,p,(bas+5)&4294967295,2,16);
+        eğer değil s.sira_disi veya s.rx_boy!=on { ver 78; }
+        j=0;
+        iken j<8 {
+            değişken deger: tam32=48+j;
+            eğer j<on veya j==5 veya j==6 { deger=88; }
+            yaz_u8(p,20+j,deger olarak tam64); j=j+1;
+        }
+        girdi(&değişken s,p,bas,8,17);
+        eğer s.sira_disi veya s.durum!=TCP_KAPAT_BEKLE veya s.beklenen!=((bas+9)&4294967295) { ver 79; }
+        eğer tcp_oku(&değişken s,p,0,8)!=8 { ver 80; }
+        j=0;
+        iken j<8 { eğer oku_u8(p,j)!=48+j { ver 81; } j=j+1; }
+        i=i+1;
+    }
+    ver 0;
+}
 işlev main() -> tam32 {
-    için kod: [fin181(),pencere181(),ortusme181()] { eğer kod!=0 { yazdir_tam(kod); } }
-    ver fin181()+pencere181()+ortusme181();
+    değişken ilk: tam32=0;
+    için kod: [fin181(),pencere181(),ortusme181(),aralik181()] {
+        eğer kod!=0 { yazdir_tam(kod); eğer ilk==0 { ilk=kod; } }
+    }
+    ver ilk;
 }

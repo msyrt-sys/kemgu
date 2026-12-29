@@ -87,3 +87,7 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - ELF'in doldurduğu e1000e kuyruğunda kabuk taşıyıcısı da ilerledi ve hata döndürdü (25). Dört ARM kabuk gönderim yolu aynı ön denetimi kullanıyor. Dolu turda sayaçlar sabit, yer açılınca bir kesit ve 536 bayt uçuş. Taşıyıcı gövdesini geri alınca 25.
 - Seçici tam takım. 12 onarım ve yedi hız176 konak modeli geçti. 47 ağ, altı NVMe konak testi ayrıca geçti.
+
+## Ek ağ sınaması · 20.31
+
+- SACK açıkken sekiz halka başlangıcı, 16 sıra başlangıcı ve dört örtüşme boyu. 512 örnekte tam halkada FIN ve ilk kopya korundu. Taban gövdesi 79, sıra dışı veriyi ezme sabotajı 81. Seçici tam takım. Onarım kapısının 12 modeli 1,97 sn.
