@@ -44,7 +44,7 @@ def blok():
 
 def fat():
     s = oku("drivers/fs/fat32_sektor.kem")
-    nokta = "işlev sonraki(s: &değişken FatSektor, c: tam64) -> sonuç<tam64,metin> {"
+    nokta = "işlev sonraki(s: &değişken FatSektor, c: tam64, iz: &değişken FatIz) -> sonuç<tam64,metin> {"
     assert s.count(nokta) == 1
     dene("fat", s.replace(nokta, nokta + " s.cozum_sayisi=s.cozum_sayisi+1;") +
          oku(DIZIN / "fat.kem.in"))
