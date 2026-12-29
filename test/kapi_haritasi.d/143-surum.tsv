@@ -1,0 +1,5 @@
+tools/surum/*	calistir_x86_surucu_seri
+tests/surum143/*	calistir_x86_surucu_seri
++tests/drivers/mk/143-surum.mk	calistir_x86_surucu_seri calistir_kapi_kayit calistir_kapi_kapsam
++belgeler/Kurulum_Paket.md	calistir_x86_surucu_seri calistir_belge_baglari
+docs/drivers/codex143*	calistir_belge_baglari

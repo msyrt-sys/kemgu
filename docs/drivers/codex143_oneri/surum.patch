@@ -1,0 +1,13 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -42008,6 +42008,10 @@
+     ver rc;
+ }
+ işlev derleyici_ana() -> tam32 {
++    eğer arg_sayi() == 2 ve metin_esit(arg_al(1), "--surum") {
++        yazdir_metin("1.0.0-aday1");
++        ver 0;
++    }
+     // D-418: `--mimari <M>` bayrağı. Öncesinde SIRALI ayrıştırma vardı
+     // (`arg_al(1)`=mod, `arg_al(2)`=yol) ve `--llvm --mimari aarch64 dosya.kem`
+     // çağrısında `aarch64` DOSYA YOLU sanılıyordu → boş girdi, yalnız başlık
