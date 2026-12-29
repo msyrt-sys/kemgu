@@ -12,3 +12,5 @@ Geri alma deneyi aynı derleme ve sayaçla `--taban 5bcf08890` üzerinden eski m
   115976/1583930 → 19562/77315. Kırpık UTF-8, taşma, sonsuz ve NaN dahil çıktı izi aynı.
 - 18.34 · 7 · 6 modül geçti. kuyruk_cikar, yigin_cek, obek_cek geri alındığında kırmızı.
   Tek çıkarmada büyütme 6 → 0. Eski dizinin korunması ve boş sonuçlar ayrıca sınandı.
+- 18.36 · 17 · 11 modül geçti. 17 ön ayırma ve birleştirme sıralaması geri alındığında
+  18 denetim kırmızı. Sıralamada 128 öğe için indeksli yazma 1792 → 896, okuma 2816 → 1792.

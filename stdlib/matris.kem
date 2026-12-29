@@ -70,10 +70,10 @@ genel işlev mat_yaz(m: Dizi<tam32>, sutun: tam32, i: tam32, j: tam32, deger: ta
 
 // Sabit değerle doldurulmuş satir x sutun matris. Eksi boyut ve tam32'ye sığmayan eleman sayısı panik.
 genel işlev mat_olustur(satir: tam32, sutun: tam32, deger: tam32) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
     değişken boy: tam64 = (satir olarak tam64) * (sutun olarak tam64);
     eğer (satir < 0) veya (sutun < 0) veya (boy > 2147483647) { panikle("PANIK: matris boyutu gecersiz (mat_olustur)"); }
     değişken n: tam32 = boy olarak tam32;
+    değişken sonuc: Dizi<tam32> = dizi_olustur(n);
     değişken i: tam32 = 0;
     iken i < n {
         dizi_ekle(sonuc, deger);
@@ -84,8 +84,8 @@ genel işlev mat_olustur(satir: tam32, sutun: tam32, deger: tam32) -> Dizi<tam32
 
 // n x n birim matris (köşegen 1, kalan 0). Eksi boyut ve tam32'ye sığmayan eleman sayısı panik.
 genel işlev mat_birim(n: tam32) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
     eğer (n < 0) veya ((n olarak tam64) * (n olarak tam64) > 2147483647) { panikle("PANIK: matris boyutu gecersiz (mat_birim)"); }
+    değişken sonuc: Dizi<tam32> = dizi_olustur(n * n);
     değişken i: tam32 = 0;
     iken i < n {
         değişken j: tam32 = 0;
@@ -106,9 +106,9 @@ genel işlev mat_birim(n: tam32) -> Dizi<tam32> {
 
 // Toplam — a + b, eleman bazlı. Boyları farklıysa panik (eskiden b'nin fazlası atlanıyordu).
 genel işlev mat_topla(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
     değişken n: tam32 = mat_eleman_sayisi(a);
     eğer mat_eleman_sayisi(b) != n { panikle("PANIK: matris boylari farkli (mat_topla)"); }
+    değişken sonuc: Dizi<tam32> = dizi_olustur(n);
     değişken i: tam32 = 0;
     iken i < n {
         dizi_ekle(sonuc, tam32_sigdir((a[i] olarak tam64) + (b[i] olarak tam64), "PANIK: sonuc donus tipine sigmiyor (mat_topla)"));
@@ -119,7 +119,7 @@ genel işlev mat_topla(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
 
 // Skaler çarpım — k * m, eleman bazlı.
 genel işlev mat_skaler_carp(m: Dizi<tam32>, k: tam32) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
+    değişken sonuc: Dizi<tam32> = dizi_olustur(dizi_boyut(m));
     için x: m {
         dizi_ekle(sonuc, tam32_sigdir((k olarak tam64) * (x olarak tam64), "PANIK: sonuc donus tipine sigmiyor (mat_skaler_carp)"));
     }
@@ -133,7 +133,9 @@ genel işlev mat_carp(a: Dizi<tam32>, b: Dizi<tam32>,
                m: tam32, n: tam32, p: tam32) -> Dizi<tam32> {
     mat_bicim(a, m, n, "PANIK: matris boyutu diziye uymuyor (mat_carp)");
     mat_bicim(b, n, p, "PANIK: matris boyutu diziye uymuyor (mat_carp)");
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
+    değişken boy = (m olarak tam64) * (p olarak tam64);
+    eğer boy > 2147483647 { boy = 0; }
+    değişken sonuc: Dizi<tam32> = dizi_olustur(boy olarak tam32);
     değişken i: tam32 = 0;
     iken i < m {
         değişken j: tam32 = 0;
@@ -158,7 +160,7 @@ genel işlev mat_carp(a: Dizi<tam32>, b: Dizi<tam32>,
 // Devrik (transpoze) — satir x sutun -> sutun x satir yeni matris. Boyutlar diziye uymuyorsa panik.
 genel işlev mat_transpoze(m: Dizi<tam32>, satir: tam32, sutun: tam32) -> Dizi<tam32> {
     mat_bicim(m, satir, sutun, "PANIK: matris boyutu diziye uymuyor (mat_transpoze)");
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
+    değişken sonuc: Dizi<tam32> = dizi_olustur(dizi_boyut(m));
     değişken j: tam32 = 0;
     iken j < sutun {
         değişken i: tam32 = 0;

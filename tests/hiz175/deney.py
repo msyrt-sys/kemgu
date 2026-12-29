@@ -55,7 +55,14 @@ ekle("dosya", """
 KAPASITE = {"birlestir_liste", "kuyruk_cikar", "yigin_cek", "obek_cek"}
 
 
+KAPASITE.update("""kopyala birlestir_iki dilimle tekrarla aralik aralik_adim son_n
+    sirali_ekle birlestir_sirali rastgele_dizi mat_olustur mat_birim mat_topla
+    mat_skaler_carp mat_transpoze mat_carp tablo_olustur""".split())
+
+
 def denetle(ad, d, isler, n):
+    if ad == "hizli_sirala" and not (0 < d[0]["oku"] <= 16*n and d[0]["ekle"] == n):
+        return False
     if ad in ("json_yaz", "ja_metin") and any(s["metin"] != 1 for s in d):
         return False
     if ad == "ja_sayi" and any(s["sayi"] or not s["metin"] for s in d):
@@ -117,3 +124,82 @@ ekle("json", """
 
 for modul, ad in [("kuyruk", "kuyruk_cikar"), ("yigin", "yigin_cek"), ("obek", "obek_cek")]:
     ekle(modul, "obek_kur(x);" if modul == "obek" else "", [cagir(ad, ad + "(x)")])
+
+ekle("dizi", "", [
+    cagir("kopyala", "kopyala(x)"),
+    cagir("birlestir_iki", "birlestir_iki(x, y)"),
+    cagir("dilimle", "dilimle(x, n / 5, n + 1)"),
+    cagir("tekrarla", "tekrarla(x, 3)"),
+    cagir("aralik", "aralik(0 - n, n)"),
+    cagir("aralik_adim", "aralik_adim(0 - n, n, 3)"),
+    cagir("son_n", "son_n(x, n / 3)"),
+], """
+    liste175(tekrarla(x, -1));
+    liste175(son_n(x, -2));
+    liste175(son_n(x, n + 1));
+    liste175(aralik(4, -2));
+    liste175(aralik_adim(3, 8, 0));
+    liste175(aralik_adim(-2147483647 - 1, 2147483647, 2147483647));
+    liste175(dilimle(x, -4, 2147483647));
+    liste175(dilimle(x, 2147483647, -2147483647 - 1));
+""")
+ekle("sirali", "hizli_sirala(y);", [
+    cagir("hizli_sirala", "hizli_sirala(x)"),
+    cagir("sirali_ekle", "sirali_ekle(x, 5)"),
+    cagir("birlestir_sirali", "birlestir_sirali(x, y)"),
+])
+ekle("rastgele", "", [
+    cagir("rastgele_dizi", "rastgele_dizi(n, seed)"),
+    cagir("rastgele_boyut", "rastgele_boyut(x)", "bildir175"),
+], "liste175(rastgele_dizi(-1, seed));")
+ekle("matris", """
+    değişken sut = 1;
+    eğer olc { sut = 16; }
+    değişken sat = n / sut;
+    değişken sag = y;
+    değişken en = sat;
+    eğer olc {
+        en = 16;
+        değişken b: Dizi<tam32> = [];
+        i = 0;
+        iken i < sut * en { dizi_ekle(b, i % 17 - 8); i = i + 1; }
+        sag = b;
+    }
+    değişken kenar = n % 9;
+    eğer olc { kenar = 8; eğer n > 128 { kenar = 16; } }
+""", [
+    cagir("mat_olustur", "mat_olustur(sat, sut, seed)"),
+    cagir("mat_birim", "mat_birim(kenar)"),
+    cagir("mat_topla", "mat_topla(x, y)"),
+    cagir("mat_skaler_carp", "mat_skaler_carp(x, -2)"),
+    cagir("mat_transpoze", "mat_transpoze(x, sat, sut)"),
+    cagir("mat_carp", "mat_carp(x, sag, sat, sut, en)"),
+    ("mat_konum", "değişken yer = 0; eğer n > 0 { yer = mat_al(x, sut, sat - 1, sut - 1); }", "bildir175(yer);"),
+])
+ekle("tablo", "", [
+    ("tablo_olustur", "değişken t = tablo_olustur(n);", """
+        liste175(t);
+        i = 0;
+        iken i < n {
+            bildir175(tablo_koy(t, (i - 1) * n - 1, x[i]));
+            i = i + 1;
+        }
+    """),
+    cagir("tablo_boyut", "tablo_boyut(t)", "bildir175"),
+    cagir("tablo_bos_mu", "tablo_bos_mu(t)", "mantik175"),
+    ("tablo_bul", "değişken b = tablo_bul(t, -1 - 2 * n);",
+     "eşleş b { hiç => { bildir175(-1); } değer(v) => { bildir175(v); } }"),
+    cagir("tablo_koy", "tablo_koy(t, -1 - 2 * n, 13)", "bildir175"),
+    cagir("tablo_sil", "tablo_sil(t, (n - 2) * n - 1)", "mantik175"),
+], """
+    liste175(t);
+    bildir175(tablo_koy(t, -1, 23));
+    bildir175(tablo_koy(t, -1 - 2 * n, seed));
+    liste175(t);
+    için a: x {
+        mantik175(tablo_sil(t, a));
+        bildir175(tablo_koy(t, a, seed));
+        mantik175(tablo_var_mi(t, a));
+    }
+    liste175(t);
+""")

@@ -286,13 +286,17 @@ genel işlev katla_sag<T, U>(xs: Dizi<T>, baslangic: U,
 // Genişletme — yeni-dizi dönen functional ops (Madde B heap dizi tabanlı)
 // =============================================================================
 //
-// Hepsi `dizi_olustur(0)` + `dizi_ekle` deseniyle yeni Dizi<T> kurar (harita /
-// filtre ile aynı yol). Kaynak diziyi değiştirmez (saf). Eager; iterator yok.
+// Kaynak diziyi değiştirmez. Boyu bilinen çıktıda baştan yer ayır.
+// Boş aralıkta ve tam32'yi aşan istekte eski büyüme yolu geçerli.
+işlev dizi_yer(boy: tam64) -> tam32 {
+    eğer boy <= 0 veya boy > 2147483647 { ver 0; }
+    ver boy olarak tam32;
+}
 
 // Kopyala — sığ kopya. Aynı elemanlarla yeni Dizi<T>. Mutasyon yapan
 // ters_cevir/sirala'dan önce orijinali korumak için kullanışlı.
 genel işlev kopyala<T>(xs: Dizi<T>) -> Dizi<T> {
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
+    değişken sonuc: Dizi<T> = dizi_olustur(dizi_boyut(xs));
     için x: xs {
         dizi_ekle(sonuc, x);
     }
@@ -302,7 +306,7 @@ genel işlev kopyala<T>(xs: Dizi<T>) -> Dizi<T> {
 // Birleştir_iki — iki diziyi uç uca ekle, yeni Dizi<T> dön (a, sonra b).
 // (Tek argümanlı `birlestir` metin modülünde; burada iki-dizi sürümü.)
 genel işlev birlestir_iki<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
+    değişken sonuc: Dizi<T> = dizi_olustur(dizi_yer((dizi_boyut(a) olarak tam64) + (dizi_boyut(b) olarak tam64)));
     için x: a {
         dizi_ekle(sonuc, x);
     }
@@ -332,7 +336,7 @@ genel işlev dilimle<T>(xs: Dizi<T>, bas: tam32, son: tam32) -> Dizi<T> {
     değişken s: tam32 = son;
     eğer b < 0 { b = 0; }
     eğer s > n { s = n; }
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
+    değişken sonuc: Dizi<T> = dizi_olustur(dizi_yer((s olarak tam64) - (b olarak tam64)));
     değişken i: tam32 = b;
     iken i < s {
         dizi_ekle(sonuc, xs[i]);
@@ -353,7 +357,7 @@ genel işlev atla_n<T>(xs: Dizi<T>, n: tam32) -> Dizi<T> {
 
 // Tekrarla — diziyi kez kadar uç uca koy. kez<=0 -> boş.
 genel işlev tekrarla<T>(xs: Dizi<T>, kez: tam32) -> Dizi<T> {
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
+    değişken sonuc: Dizi<T> = dizi_olustur(dizi_yer((kez olarak tam64) * (dizi_boyut(xs) olarak tam64)));
     eğer kez <= 0 { ver sonuc; }
     değişken k: tam32 = 0;
     iken k < kez {
@@ -368,7 +372,7 @@ genel işlev tekrarla<T>(xs: Dizi<T>, kez: tam32) -> Dizi<T> {
 // Aralık — [bas, son) tamsayı dizisi üret (bas dahil, son hariç).
 // bas>=son -> boş dizi. (Literal tip çıkarımı nedeniyle tam32'ye özel.)
 genel işlev aralik(bas: tam32, son: tam32) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
+    değişken sonuc: Dizi<tam32> = dizi_olustur(dizi_yer((son olarak tam64) - (bas olarak tam64)));
     değişken i: tam32 = bas;
     iken i < son {
         dizi_ekle(sonuc, i);
@@ -379,7 +383,12 @@ genel işlev aralik(bas: tam32, son: tam32) -> Dizi<tam32> {
 
 // Aralık adımlı — [bas, son) adım ile. adim<=0 -> boş (sonsuz döngü koruması).
 genel işlev aralik_adim(bas: tam32, son: tam32, adim: tam32) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
+    değişken boy = 0;
+    eğer adim > 0 ve son > bas {
+        değişken fark = (son olarak tam64) - (bas olarak tam64);
+        boy = dizi_yer(1 + (fark - 1) / (adim olarak tam64));
+    }
+    değişken sonuc: Dizi<tam32> = dizi_olustur(boy);
     eğer adim <= 0 { ver sonuc; }
     değişken i: tam64 = bas olarak tam64;   // [D-1089] tam32 sayaç `son`u aşarken sarıp hiç bitmiyordu
     iken i < (son olarak tam64) {
@@ -487,17 +496,9 @@ genel işlev pozisyonlar<T>(xs: Dizi<T>, hedef: T) -> Dizi<tam32> {
 // Son_n — son n elemanı yeni dizide ver. n <= 0 -> boş; n >= uzunluk ->
 // tüm elemanların kopyası.
 genel işlev son_n<T>(xs: Dizi<T>, n: tam32) -> Dizi<T> {
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
-    eğer n <= 0 { ver sonuc; }
-    değişken toplam: tam32 = uzunluk(xs);
-    değişken bas: tam32 = toplam - n;
-    eğer bas < 0 { bas = 0; }
-    değişken i: tam32 = 0;
-    için x: xs {
-        eğer i >= bas { dizi_ekle(sonuc, x); }
-        i = i + 1;
-    }
-    ver sonuc;
+    değişken toplam = uzunluk(xs);
+    eğer n <= 0 { ver dilimle(xs, toplam, toplam); }
+    ver dilimle(xs, toplam - n, toplam);
 }
 
 // Say_eşit — hedef değere eşit eleman sayısı.

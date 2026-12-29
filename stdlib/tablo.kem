@@ -41,7 +41,7 @@ genel işlev tablo_olustur(kapasite: tam32) -> Dizi<tam32> {
     değişken k: tam32 = kapasite;
     eğer k < 1 { k = 1; }
     eğer k > 715827882 { panikle("PANIK: tablo kapasitesi cok buyuk (tablo_olustur)"); }
-    değişken t: Dizi<tam32> = dizi_olustur(0);
+    değişken t: Dizi<tam32> = dizi_olustur(1 + 3 * k);
     dizi_ekle(t, k);
     değişken i: tam32 = 0;
     iken i < 3 * k {

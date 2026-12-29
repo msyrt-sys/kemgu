@@ -67,7 +67,9 @@ genel işlev rastgele_aralikta(durum: tam32, alt: tam32, ust: tam32) -> tam32 {
 // n adet ham değer — tohum önce rastgele_tohumla ile indirgenir,
 // ardından durum zinciri: [s1, s2, ..., sn].
 genel işlev rastgele_dizi(n: tam32, tohum: tam32) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
+    değişken boy = 0;
+    eğer n > 0 { boy = n; }
+    değişken sonuc: Dizi<tam32> = dizi_olustur(boy);
     değişken durum: tam32 = rastgele_tohumla(tohum);
     değişken i: tam32 = 0;
     iken i < n {

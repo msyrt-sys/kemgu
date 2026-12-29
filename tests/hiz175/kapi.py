@@ -32,7 +32,7 @@ def aracla(ir):
         elif re.search(r' = [su](div|rem) ', satir):
             no = 5
         elif "call " in satir:
-            for j, *ad in [(1, "@kdl.al.", "@kdl.alh."), (2, "@kdl.yaz."),
+            for j, *ad in [(1, "@kdl.al.", "@kdl.alh."), (2, "@kdl.yaz.", "@kdl.yazh."),
                           (3, "@kdl.ekle."), (4, "@kdl_dizi_ekle_"),
                           (6, "@kdl_metin_yer_degistir"),
                           (7, "@kdl_metin_baytlardan", "@kdl_metin_birlestir",

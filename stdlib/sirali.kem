@@ -68,7 +68,9 @@ genel işlev sirali_konum<T>(xs: Dizi<T>, hedef: T) -> tam32 {
 genel işlev sirali_ekle<T>(xs: Dizi<T>, x: T) -> Dizi<T> {
     değişken konum: tam32 = sirali_konum(xs, x);
     değişken n: tam32 = sirali_boyut(xs);
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
+    değişken boy = 0;
+    eğer n < 2147483647 { boy = n + 1; }
+    değişken sonuc: Dizi<T> = dizi_olustur(boy);
     değişken i: tam32 = 0;
     iken i < konum {
         dizi_ekle(sonuc, xs[i]);
@@ -87,7 +89,9 @@ genel işlev sirali_ekle<T>(xs: Dizi<T>, x: T) -> Dizi<T> {
 genel işlev birlestir_sirali<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
     değişken na: tam32 = sirali_boyut(a);
     değişken nb: tam32 = sirali_boyut(b);
-    değişken sonuc: Dizi<T> = dizi_olustur(0);
+    değişken boy = 0;
+    eğer na <= 2147483647 - nb { boy = na + nb; }
+    değişken sonuc: Dizi<T> = dizi_olustur(boy);
     değişken i: tam32 = 0;
     değişken j: tam32 = 0;
     iken i < na ve j < nb {
@@ -116,34 +120,49 @@ genel işlev hizli_sirala<T>(xs: Dizi<T>) -> Dizi<T> {
     değişken n = dizi_boyut(xs);
     eğer n < 2 { ver xs; }
     değişken ara: Dizi<T> = dizi_olustur(n);
-    için x: xs { dizi_ekle(ara, x); }
-    değişken en = 1;
+    // İlk geçişte ikilileri doğrudan sıralı ekle. Tek kalan öğe de taşınır.
+    değişken k = 0;
+    iken k < n - 1 {
+        değişken a = xs[k];
+        değişken b = xs[k + 1];
+        eğer b < a { dizi_ekle(ara, b); dizi_ekle(ara, a); }
+        değilse { dizi_ekle(ara, a); dizi_ekle(ara, b); }
+        k = k + 2;
+    }
+    eğer k < n { dizi_ekle(ara, xs[k]); }
+    değişken kaynak = ara;
+    değişken hedef = xs;
+    değişken gecicide = doğru;
+    değişken en = 2;
     iken en < n {
         değişken baş = 0;
-        iken baş < n - en {
-            değişken orta = baş + en;
+        iken baş < n {
+            değişken orta = n;
+            eğer en < n - baş { orta = baş + en; }
             değişken son = n;
             eğer en < n - orta { son = orta + en; }
             değişken sol = baş;
             değişken sağ = orta;
-            değişken i = baş;
-            iken i < son {
-                eğer sağ == son veya (sol < orta ve değil (xs[sağ] < xs[sol])) {
-                    ara[i] = xs[sol];
+            iken baş < son {
+                eğer sağ == son veya (sol < orta ve değil (kaynak[sağ] < kaynak[sol])) {
+                    hedef[baş] = kaynak[sol];
                     sol = sol + 1;
                 } değilse {
-                    ara[i] = xs[sağ];
+                    hedef[baş] = kaynak[sağ];
                     sağ = sağ + 1;
                 }
-                i = i + 1;
-            }
-            iken baş < son {
-                xs[baş] = ara[baş];
                 baş = baş + 1;
             }
         }
-        eğer en >= n - en { ver xs; }
-        en = en * 2;
+        değişken eski = kaynak;
+        kaynak = hedef;
+        hedef = eski;
+        gecicide = değil gecicide;
+        eğer en >= n - en { en = n; } değilse { en = en * 2; }
+    }
+    eğer gecicide {
+        değişken i = 0;
+        iken i < n { xs[i] = ara[i]; i = i + 1; }
     }
     ver xs;
 }
