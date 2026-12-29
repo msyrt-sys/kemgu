@@ -1,0 +1,90 @@
+kullan drivers::ag::bayt::{ ag_b8 };
+// Python: divmod(4096,1460)=(2,1176), 65536-3=65533.
+// Aynı sarmış grup TSO ile tek zincir, yazılımda üç zincir.
+kullan drivers::ag::tcp::{ tcp_cikar,tcp_al,tcp_bas_yaz,TCP_KAPALI };
+küresel değişken av_tx_kayit: tam64=0;
+küresel değişken birak: tam32=0;
+çıplak işlev av_halka_birak(k: tam64) { birak=birak+1; }
+// İki kuyruğun zincir numaraları farklıdır. Tel baytlarını ve
+// son tanımlayıcıya dek NEXT ile yürüyerek her aralığın boyunu karşılaştır.
+işlev ayni(d: tam64,e: tam64) -> mantıksal {
+    değişken i: tam32=0;
+    iken i<4 {
+        değişken n: tam32=vblk_o32(d+8);
+        eğer n!=vblk_o32(e+8) veya n<=0 veya n>1460 veya vblk_o16(d+12)!=vblk_o16(e+12) { ver yanlış; }
+        değişken j: tam32=0;
+        iken j<n {
+            eğer kis_buf_oku8(kg_oku64(d),j)!=kis_buf_oku8(kg_oku64(e),j) { ver yanlış; }
+            j=j+1;
+        }
+        eğer vblk_o16(d+12)==(0 olarak dtam16) { ver doğru; }
+        eğer kg_oku64(d+16)!=kg_oku64(e+16) { ver yanlış; }
+        d=d+16; e=e+16; i=i+1;
+    }
+    ver yanlış;
+}
+işlev main() -> tam32 {
+    değişken m: Dizi<dtam8> = bayt_sifir(120000);
+    değişken alan: tam64=ag_dizi_adres(m,1);
+    değişken k: tam64=alan+110000;
+    değişken ring: Dizi<dtam8> = bayt_sifir(65536);
+    değişken tx: tam64=ag_dizi_adres(ring,1);
+    değişken v: AvElfAg=AvElfAg {ag:Ag {ar:Kart {mac:3,tx:0,tx_bayt:0},tx:bayt_sifir(1536)}};
+    değişken buf: Dizi<dtam8> = bayt_sifir(1536);
+    güvensiz {
+        av_genis=alan; av_tx_duzen(alan,256);
+        kg_yaz64(k+AV_HALKA_TX,tx-32);
+        için oz: [0,2049] {
+            kg_yaz64(k,1); birak=0;
+            av_tx_oz=oz;
+            değişken b: TcpBag=tcp_yeni(1,2,10,20,123,bayt_sifir(64),ring);
+            b.durum=TCP_BAGLI; b.mss=1460; b.tx_boy=4096; b.tx_ilk=65533; b.pencere=4096;
+            dizi_yaz(ring,65533,77 olarak dtam8);
+            değişken eski: TcpBag=b;
+            değişken klasik: Dizi<dtam8> = bayt_sifir(20000);
+            değişken dma: tam64=ag_dizi_adres(klasik,1);
+            değişken id: tam32=av_tx_bos();
+            değişken d: tam64=av_tx_d+(id olarak tam64)*16;
+            değişken adet: tam32=av_tx_grup(&değişken v,&değişken b,k,100);
+            eğer (oz==0 ve adet!=3) veya (oz!=0 ve adet!=1) veya b.tx_ucus!=4096 { ver 41; }
+            eğer kg_oku64(d+16)!=tx+65533 veya vblk_o32(d+24)!=3 veya kg_oku64(d+32)!=tx { ver 42; }
+            eğer kg_oku64(k+AV_DMA_ADET)!=(adet olarak tam64) veya av_tx_yer(k,0)!=61440 { ver 43; }
+            eğer oz==0 {
+                eğer av_tcp_toplu(&değişken v,&değişken eski,k,tx,dma)!=3 { ver 49; }
+                değişken j: tam64=0;
+                iken j<3 {
+                    değişken ilk: tam64=vblk_o16(dma+NO_TXAVAIL+4+j*2) olarak tam64;
+                    eğer değil ayni(d+j*64,dma+NO_TXDESC+ilk*16) { ver 50; }
+                    j=j+1;
+                }
+            }
+            değişken sil: tam32=av_tx_bos();
+            eğer av_tx_grup(&değişken v,&değişken b,k,b.alarm)!=1 veya b.yeniden!=1 veya b.sonraki!=4219 { ver 44; }
+            değişken p: tam64=kg_oku64(av_tx_d+(sil olarak tam64)*16);
+            eğer kis_buf_oku8(p,66)!=77 veya kg_oku64(d+16)!=tx+65533 { ver 45; }
+            // Eş RST gönderdi. Zaman aşımı sonrası kapalı kayıt dahi kilitlidir.
+            değişken n: tam32=tcp_bas_yaz(buf,0,0,2,1,20,10,b.beklenen,b.sonraki,20,0);
+            değişken h: TcpBaslik=tcp_baslik(buf,0,n,2,1);
+            tcp_al(&değişken b,&h,buf,0,1000000);
+            eğer b.durum!=TCP_KAPALI veya b.hata_kodu!= -104 { ver 46; }
+            iade(sil);
+            iken adet>1 { adet=adet-1; iade(id+adet*4); }
+            av_tx_topla(); av_tcp_birak(k);
+            eğer kg_oku64(k)==0 veya birak!=0 veya av_tx_yer(k,0)!=61440 { ver 47; }
+            iade(id); av_tx_topla(); av_tcp_birak(k);
+            eğer kg_oku64(k)!=0 veya birak!=1 veya av_tx_yer(k,0)!=65536 { ver 48; }
+        }
+        // Bir okumada iki çerçeve, ikinci çerçevenin son baytı sonraki okumada.
+        değişken a: tam64=alan+112000; değişken b2: tam64=a+256;
+        kg_yaz64(a+128,197121); kg_yaz64(b2+128,1284);
+        av_rx_sakla(k,a,a+128,3); av_rx_sakla(k,b2,b2+128,2);
+        eğer av_tx_don(1) veya av_rx_oku(k,tx,4)!=4 veya av_rx_tutulan!=1 veya kg_oku64(k+AV_RX_BOY)!=1 { ver 51; }
+        eğer av_rx_oku(k,tx+4,4)!=1 veya av_rx_tutulan!=0 veya kg_oku64(k+AV_RX_ILK)!=0 { ver 52; }
+        değişken i: tam32=0;
+        iken i<5 { eğer kis_buf_oku8(tx,i)!=i+1 { ver 53; } i=i+1; }
+        av_rx_bos=0;
+        av_rx_sakla(k,a,a+128,3); av_rx_bosalt(k);
+        eğer av_rx_tutulan!=0 veya kg_oku64(k+AV_RX_ILK)!=0 veya kg_oku64(k+AV_RX_BOY)!=0 { ver 54; }
+    }
+    ver 0;
+}

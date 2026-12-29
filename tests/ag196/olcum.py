@@ -27,7 +27,7 @@ def degistir(s, eski, yeni):
     return s.replace(eski, yeni)
 
 
-def program(w, uzun):
+def kaynak_kodu(uzun):
     # İki ölçüm de aynı 17 yankıdan sonra başlar. Kısa iş 186 ile aynı.
     s = (KOK/'is.kem.in').read_text(encoding='utf-8')
     kod = parca('runtime/kullanici/arm64/parcalar/masaustu.kem', 'masa_profil_saat')
@@ -46,6 +46,11 @@ def program(w, uzun):
     eğer sis_al(fd,p,1)!=1 veya sis_bayt_al(p)!=255 { ver 34; }
     bildir("buyuk ",bas);
     ver sis_kapat(fd);''')
+    return kod
+
+
+def program(w, uzun):
+    kod = kaynak_kodu(uzun)
     kaynak = w/'akis.kem'
     kaynak.write_text(kod, encoding='utf-8', newline='')
     derle('build/codegen', kaynak, w/'akis.elf', arm=True)
@@ -145,7 +150,7 @@ def sayim(fark, pcap, port, uzun):
     return ag, adet
 
 
-def konuk(w, imaj, dosyalar, cpu, tcg, izle=False, uzun=False, geciktir=False):
+def konuk(w, imaj, dosyalar, cpu, tcg, izle=False, uzun=False, geciktir=False, denetle=None):
     ek = ['-no-reboot']
     say = None
     if tcg:
@@ -161,6 +166,8 @@ def konuk(w, imaj, dosyalar, cpu, tcg, izle=False, uzun=False, geciktir=False):
             b = c.komut(f'baslat akis {port}', sure=40)
             print(imaj, b)
             c.komut('sonuc', b'0\n')
+        if denetle:
+            denetle(w, q, imaj)
         if izle:
             from iz import rapor
             rapor(w, q, imaj)

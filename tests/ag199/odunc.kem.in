@@ -1,0 +1,20 @@
+kullan drivers::ortak::bayt::{ bayt_sifir };
+// İlk iki bayt DMA'da. Örtüşen sonraki kesitte yalnız yeni son bayt halkada.
+// Python: boş pencerede min(4,5)=4 bayt daha alınabilir.
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = bayt_sifir(128);
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,0,bayt_sifir(4),bayt_sifir(16));
+    s.durum=TCP_BAGLI;
+    dizi_yaz(b,20,77 olarak dtam8); dizi_yaz(b,21,78 olarak dtam8);
+    değişken n: tam32=tcp_bas_yaz(b,0,2,2,1,20,10,0,0,16,10);
+    değişken h: TcpBaslik=tcp_baslik(b,0,n,2,1);
+    eğer tcp_odunc_al(&değişken s,&h,b,0,1)!=2 veya s.rx_boy!=2 veya ag_b8(s.rx,0)!=0 veya ag_b8(s.rx,1)!=0 { ver 61; }
+    n=tcp_bas_yaz(b,0,2,2,1,20,10,1,0,16,10);
+    h=tcp_baslik(b,0,n,2,1);
+    eğer tcp_odunc_al(&değişken s,&h,b,0,2)!=0 veya s.rx_boy!=3 veya ag_b8(s.rx,2)!=78 { ver 62; }
+    tcp_rx_tuket(&değişken s,3);
+    n=tcp_bas_yaz(b,0,5,2,1,20,10,3,0,16,10);
+    h=tcp_baslik(b,0,n,2,1);
+    eğer tcp_odunc_al(&değişken s,&h,b,0,3)!=4 veya s.rx_boy!=4 veya s.beklenen!=7 { ver 63; }
+    ver 0;
+}

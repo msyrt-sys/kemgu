@@ -10,16 +10,15 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 
 from arm_ramfb_kahin import kabuk_ac
-from olcum import AG, KISA, UZUN, program, degistir
+from olcum import AG, KISA, UZUN, kaynak_kodu, degistir
 from surec_elf import derle
 from say import oku
 from yas115 import Sayac
 
 
 def istemci(w, uzun):
-    program(w, False)
     yol = w/'akis.kem'
-    s = yol.read_text(encoding='utf-8')
+    s = kaynak_kodu(False)
     s = s[:s.index('    i=0;\n    iken i<32768')] + '''
     i=0;
     iken i<TUR {
@@ -57,7 +56,6 @@ def istemci(w, uzun):
 
 ''' + s[s.index('işlev kullanici_main'):]
     yol.write_text(degistir(s, 'i<TUR', 'i<2' if uzun else 'i<1'), encoding='utf-8', newline='')
-    (w/'akis.elf').unlink()
     derle('build/codegen', yol, w/'akis.elf', arm=True)
     return {'bin': {'akis.elf': (w/'akis.elf').read_bytes()}}
 
@@ -112,6 +110,10 @@ def al(w, imaj, girdi, veri, cpu, tcg=False):
             sayac = oku(w, q, imaj)
             assert sayac['av_rx_tek'] == 17 + len(veri) + (KISA if len(veri) == UZUN else 0)
             assert sayac['av_rx_tutulan'] == 0
+            if tcg:
+                ust = 3200 if len(veri) == UZUN else 72
+                assert 0 < sayac['av_tx_bildirim'] <= sayac['av_tx_paket'] <= ust
+                assert 0 <= sayac['av_rx_bildirim'] <= ust
         if say:
             return t.komut
         deger = {k: int(x) for k, x in (s.split() for s in b.decode().splitlines())}
@@ -123,8 +125,10 @@ def desen(n):
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Denetimler açık olmalı')
     p = argparse.ArgumentParser()
-    p.add_argument('--cpu', type=int, default=12)
+    p.add_argument('--cpu', type=int, default=min(os.sched_getaffinity(0)))
     p.add_argument('--tekrar', type=int, default=1)
     p.add_argument('imaj', nargs='+', type=Path)
     a = p.parse_args()
