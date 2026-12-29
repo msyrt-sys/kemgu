@@ -5,3 +5,4 @@ Kitap 06, 09, 16, 17 ve kılavuzla başladım. Kaynak aramasından önceki notla
 - C145-002 · Depo örneğinde dosyanın açma, okuma ve yazma çağrıları görünmüyor.
 - C145-003 · 09. derste metin_kes hep sıfırdan başlıyor. Son parametrenin boy mu bitiş mi olduğunu ölç.
 - [x] A · tablo · 16 vaka · çarpma → toplama, #0 9 ≠ 10, geri alındı · 19+10 tanı (C145-004–007) · 03:26:03
+- [x] A · markdown · 12 vaka · & kaçışını kaldırınca #0 kırmızı, geri alındı · 0 tanı · 03:27:33
