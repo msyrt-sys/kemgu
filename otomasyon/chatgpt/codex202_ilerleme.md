@@ -49,3 +49,13 @@ Ek deneylerde öbekte kökü elde tutma 1,60×, dar aralıkta en sık
 öğeyi sayma qsort kullanan eski C karşısında değil, eski kitaplığa
 göre 47× kazandırdı. Sıralı birleştirmede iki adayı birlikte alma
 0,83×, tek ekleme noktasına indirme 0,75× verdi. İkisi geri alındı.
+
+## 5. Dosya satırları
+
+02.14 · İlk düzenlemede yardımcı dışındaki değişikliklerin diske
+yazılmadığını üretilen uzanti kodundan gördüm. Düzeltirken eksik
+yardımcı T002 verdi. Son biçimde dosya_baytlari tanımı ve iki çağrı
+doğrulandı. 100000 dosya + 1 MiB, dosya119 (62 × 2), hiz175 yeşil.
+Noktasız yolda kopyayı kaldırınca 7,45×, satır listesinde 1,85×,
+tek satırda 1,13×. Seçim yine test_tumu. Dosya akışı ile satır
+metni arasında işaretli bayta dönüşüm için ek kopya kalıyor.
