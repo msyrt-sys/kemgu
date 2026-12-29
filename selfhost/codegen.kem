@@ -32858,6 +32858,23 @@ işlev lam_disi_mi(p: &değişken Ayr, lam: tam32, bi: tam32) -> mantıksal {
     değişken dn: tam32 = dizi_al(p.yerel_dn, bi);
     ver (dn > lam) veya (dn < alt_ilk_dugum(p, lam));
 }
+// [D-1542] Kapanış dıştaki bağlamanın yuvasını kopyalar: `x = 5` ve `x.a = 5` yalnız kopyayı değiştirir. Başvuru, dizi öğesi ve
+// ham işaretçi üzerinden yazılan değer dışarıdadır; başvurunun kendisini yeniden bağlamak ise yine kopyada kalır.
+işlev kopya_yazma(p: &değişken Ayr, idx: tam32, hedef: tam32) -> tam32 {
+    değişken n: tam32 = hedef;
+    iken dizi_al(p.a_tk, n) == TK_ERISIM {
+        n = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
+        değişken t: metin = tam_ifade(p, n);
+        eğer metin_baslar(t, "&") veya metin_baslar(t, "*") { ver 0; }
+    }
+    eğer dizi_al(p.a_tk, n) != TK_TANIMLAYICI { ver 0; }
+    değişken bi: tam32 = etkin_bag_bul(p, dizi_al(p.a_deg, n));
+    eğer bi < 0 { ver 0; }
+    eğer lam_disi_mi(p, p.odunc_lam, bi) == yanlış { ver 0; }
+    eğer dugumde_hata_var(p, idx, "T022") { ver 0; }
+    tani_ek(p, metin_agac_birlestir(["'", dizi_al(p.a_deg, n), "' kapanışta bir kopyadır, dışarıda değişmez. Yeni değeri 'ver' ile döndürün."]));
+    ver sekil_hata(p, idx, "T022");
+}
 // Kapanışın yakaladığı adların `yk_*` sıraları.
 işlev yakalananlar(p: &değişken Ayr, lam: tam32) -> Dizi<tam32> {
     değişken r: Dizi<tam32> = [];
@@ -35864,6 +35881,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         p.lin_hedef = hedef;
         kontrol_dugum(p, hedef);
         p.lin_hedef = 0 - 1;
+        eğer p.odunc_lam >= 0 { kopya_yazma(p, idx, hedef); }   // [D-1542]
         // [D-793] değer alt ağacındaki tanı sayısı (C D-789 bastırmasının vekili) +
         // dizi literali değerine hedefin eleman tip DÜĞÜMÜ (C: değer `ht` bağlamında).
         değişken htn: tam32 = hedef_tn(p, hedef);

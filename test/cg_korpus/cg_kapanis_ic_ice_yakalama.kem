@@ -41,7 +41,7 @@ işlev t6() -> tam32 {
 }
 işlev t7() -> tam32 {
     değişken x: tam32 = 41;
-    eşleş görev_başlat(|| { değişken k = || { x = x + 1; ver x; }; ver k(); }) { tamam(g) => { ver görev_birleştir(g); } hata(m) => { ver 1; } }
+    eşleş görev_başlat(|| { değişken k = || { değişken y = x + 1; ver y; }; ver k(); }) { tamam(g) => { ver görev_birleştir(g); } hata(m) => { ver 1; } }
 }
 işlev t8() -> tam32 {
     değişken d = [42];
