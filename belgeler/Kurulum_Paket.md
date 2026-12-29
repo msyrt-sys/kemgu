@@ -44,6 +44,12 @@ ana dosyanın yanına koy. Paketteki kitap ve kütüphane başvurusu belgeler
 dizininde. Kitabın depo köküne ve geliştirme araçlarına başvuran adımları
 kaynak kurulumuna aittir.
 
+## Düzenleyiciyi bağla
+
+Dil arşivindeki `editor/kemgu.vsix` dosyasını VS Code ile yerel olarak
+kurabilirsin. Dil paketindeki `belgeler/Duzenleyici.md`
+tanıları, komutları ve diğer düzenleyicilerin ayarlarını anlatır.
+
 ## Sistem paketini dene
 
 Bu iki imaj seri kabuk açar. İlk gün kılavuzundaki masaüstü ve ağ

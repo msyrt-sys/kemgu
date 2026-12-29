@@ -91,5 +91,7 @@ os	644	arm/kem_os.img	build/arm/kem_os.img
 os	644	arm/veri.img	build/arm/veri.img
 dil	755	kemgu	tools/surum/kemgu
 dil	755	kur.sh	tools/surum/kur.sh
+dil	644	editor/kemgu.vsix	@vsix
+dil	644	belgeler/Duzenleyici.md	belgeler/Duzenleyici.md
 dil	644	Kurulum.md	belgeler/Kurulum_Paket.md
 os	644	Kurulum.md	belgeler/Kurulum_Paket.md

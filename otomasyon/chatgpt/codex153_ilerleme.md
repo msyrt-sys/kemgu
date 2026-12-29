@@ -19,3 +19,12 @@ Seçici `python3 -B tools/kapi/kapi_secici.py --taban 83a33e93` ile
   belirteçte sıfır fark, 98,75 sn. Seçim tam takım. VARSAYIM Linux paketi
   için varsayılan yol kurucunun oluşturduğu kalıcı kemgu bağıdır.
   `--lsp` ve `--check` başlatıcıya eklendi, kurulu kopya C'de sınanacak.
+- [x] C · 06.10–06.18 · 3 paket testi geçti. VSIX 21.100 bayt, iki bağımsız
+  üretimde aynı. ZIP sonu kesme ve CRC bozma reddedildi.
+  `make -j2 -f Makefile -f tests/drivers/mk/143-surum.mk SURUM143_YALNIZ_KONAK=1 calistir_surum143`
+  320,69 sn, rc 0. 34 kurtarma testi, dil (89 üye) ve sistem (8 üye)
+  arşivlerinde ikişer eş üretim, yalıtılmış evde 14 kurulum komutu,
+  iki düzenleyici komutu ve üç LSP oturumu geçti. Bir açık atlama
+  QEMU yasağından kaynaklandı. Normal kapıda her iki konuk korunuyor.
+  `calistir_belge_baglari` eksik envanterle rc 2, 153 kaydıyla rc 0
+  (140 belge). Seçim tam takım. VS Code, Vim, Emacs ve Helix açılmadı.
