@@ -1,4 +1,5 @@
-tests/hiz172/*	calistir_kapi_kayit
-tools/hiz/*	calistir_kapi_kayit
+tests/hiz172/*	calistir_surucu_konak
+tools/hiz/*	calistir_surucu_konak
++tests/drivers/mk/172-hiz.mk	calistir_surucu_konak
 docs/drivers/codex172*	calistir_belge_baglari
 otomasyon/chatgpt/codex172*	calistir_belge_baglari
