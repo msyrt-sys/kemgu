@@ -2,6 +2,8 @@ ifndef DALGA167_DAHIL
 DALGA167_DAHIL := 1
 .PHONY: calistir_senaryo167
 ifneq ($(filter Makefile,$(MAKEFILE_LIST)),)
+# Çizim birim sınaması temiz ağaçta da konak çalışma nesnesini kullanır.
+_calistir_dalga29_ciz: $(BUILD)/kdl_runtime.o
 test_tumu kapi_sinifi_diger: calistir_senaryo167
 endif
 # Yaş kaydıyla aynı veriyi kullan. Teslimde --zorunlu eşleşme ister.

@@ -1,5 +1,6 @@
 """Make senaryo adlarını ve Python girişlerini QEMU başlatmadan denetle."""
 import argparse
+import ast
 from pathlib import Path
 import re
 import runpy
@@ -9,6 +10,23 @@ from unittest.mock import patch
 
 Q = Path('tests/qemu')
 D = Path('tests/drivers')
+# Anahtar, komutu taşıyan kabuk betiğidir. case dalları ve varsayılan
+# adlar doğrudan bu dosyalardan okunur.
+KABUK = ('dalga24_kabuk_harness', 'fs/dalga24_depolama_harness', 'dalga25_kapi',
+         'dalga28_ext2', 'ekran/dalga43_arm', 'uart/dalga44_donanim',
+         'fs/dalga46_esp', 'fs/dalga47_x86', 'fs/dalga51_yuva')
+
+
+def kabuk(p):
+    kod = oku(D/(p+'.sh'))
+    adlar = {ad for grup in re.findall(r'^ +([\w|-]+)\)', kod, re.M) for ad in grup.split('|')}
+    adlar.update(re.findall(r'"\$(?:kip|senaryo)" == ([\w-]+)', kod))
+    varsayilan = re.search(r'\$\{1:-([\w-]+)\}', kod)
+    if varsayilan:
+        adlar.add(varsayilan[1])
+    if p == 'dalga28_ext2':
+        adlar.add('dizin')
+    return adlar
 
 
 def oku(p):
@@ -20,7 +38,14 @@ def yukle(p):
         raise ValueError(f'Bilinmeyen QEMU senaryosu: {p}')
     try:
         with patch.object(sys, 'path', [str(p.parent), *sys.path]):
-            return runpy.run_path(str(p))
+            if '__main__' in oku(p):
+                return runpy.run_path(str(p))
+            # Eski doğrudan girişler (ör. Dalga 46) yüklenir yüklenmez
+            # konuk açar. Bütün dosyayı derle, yalnız içe aktarmaları yürüt.
+            agac = ast.parse(oku(p), filename=str(p))
+            compile(agac, str(p), 'exec')
+            agac.body = [a for a in agac.body if isinstance(a, (ast.Import, ast.ImportFrom))]
+            exec(compile(agac, str(p), 'exec'), {})
     except ImportError as hata:
         raise ValueError(f'Senaryo yüklenemedi: {p} · {hata}') from hata
 
@@ -47,9 +72,16 @@ def secimler(betik):
 def tarifler(metin):
     # Çok hedefli Dalga 42 tarifinde $@ her hedef için ayrı açılır.
     degisken = dict(re.findall(r'^(DALGA\d+_\w+)\s*[:?]?=\s*(.+)$', metin, re.M))
+    betikler = '|'.join(map(re.escape, KABUK))
     for satir in metin.replace('\\\n', ' ').splitlines():
         if satir and satir[0] not in '\t #':
             hedefler = satir.split(':')[0].split()
+        for m in re.finditer(r'bash tests/drivers/('+betikler+r')\.sh(?:\s+([^;|\s]+))?', satir):
+            betik, ad = m.groups()
+            if ad is None:
+                ad = re.search(r'\$\{1:-([\w-]+)\}', oku(D/(betik+'.sh')))[1]
+            ad = re.sub(r'\$\((DALGA\w+)\)', lambda t: degisken[t[1]], ad.strip('"'))
+            yield betik, ad
         for m in re.finditer(r'bash tests/drivers/(?:ekran/)?dalga(27_x86|28_kabuk|29_x86|3[0-5]_x86|'
                              r'42_masaustu_harness|43_masaustu|43_surec|54)\.sh\s+([^;|]+)', satir):
             tur, arg = m.groups()
@@ -76,15 +108,22 @@ def denetle():
     # kalıntıları yardım edemez. -I dışarıdan gelen PYTHONPATH'i de siler.
     girdi = D/'disk/dalga41_guncel_qemu.py'
     subprocess.run([sys.executable, '-I', '-B', __file__, str(girdi)], check=True)
-    sys.path[:0] = [str(Q), 'tools', str(D/'disk'), str(D/'ag'), str(D/'fs'), str(D/'uart'), str(D/'omur140'), 'tools/codex', 'tools/yuk', 'tools/kapi', 'tools/g6', 'tools/disk']
-    dosyalar = {p for p in D.rglob('*.py') if 'gorunum139' in oku(p)
-                and p.name != 'denetle.py' and '__main__' in oku(p)}
+    sys.path[:0] = [str(Q), 'tools', 'tools/codex', 'tools/yuk', 'tools/kapi',
+                    'tools/g6', 'tools/disk', 'tools/donanim']
+    sys.path[:0] = [str(D/ad) for ad in ('disk', 'ag', 'fs', 'uart', 'omur140', 'ses')]
+    dosyalar = {p for p in D.rglob('*.py') if p.name != 'denetle.py' and '__main__' in oku(p)
+                and ('gorunum139' in oku(p) or p.name.startswith('dalga') or 'qemu' in p.name)}
+    for betik in KABUK:
+        kod = oku(D/(betik+'.sh'))
+        dosyalar.update(map(Path, re.findall(r'(tests/(?:drivers|qemu)/[\w/-]+\.py)\b', kod)))
+    dosyalar.update(Q/f'dalga46_{ad}.py' for ad in kabuk('fs/dalga46_esp'))
     dosyalar.update(p for p in Q.glob('dalga*.py') if '__main__' in oku(p))
     for p in sorted(dosyalar):
         yukle(p)
     izin = {'42_masaustu_harness': secimler('dalga42_masaustu_kahin.py') | {'saglamlik', 'kilavuz', 'ekran-goruntusu'},
             '43_masaustu': secimler('dalga43_masaustu.py') | {'oturum-d50', 'oturum-tercih-d50', 'tarayici', 'gorev'},
             '43_surec': secimler('dalga43_surec.py')}
+    izin.update((p, kabuk(p)) for p in KABUK)
     for no in ('27', '34', '35'):
         kod = oku(D/f'dalga{no}_x86.sh').split('case "$senaryo" in')[1].split('esac')[0]
         izin[no+'_x86'] = {ad for grup in re.findall(r'^ +([\w|-]+)\)', kod, re.M) for ad in grup.split('|')}
