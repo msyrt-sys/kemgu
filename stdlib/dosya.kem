@@ -178,6 +178,9 @@ genel işlev satir_oku(d: Dosya) -> sonuç<SatirSonuc, metin> {
 // bakılır. Boyu 0 görünen dosya (boş dosya, boru, aygıt, /proc) tek geçişte bayt bayt okunur.
 işlev tum_metin(yol: metin) -> sonuç<metin, metin> {
     değişken boy: tam64 = dosya_boyut(yol);
+    // Boyu alınabilen dosya zaten okunmak üzere açılmıştır. Boyu
+    // bilinmeyen akışla açılamayan yolu yalnız hata yolunda ayır.
+    eğer boy < 0 ve değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
     eğer boy != 0 {
         değişken icerik: metin = dosya_oku(yol);
         eğer değil metin_gecerli(icerik) { ver hata("dosya okunamadi"); }   // [D-1086] dizin, okuma hatası: boş metin değil
@@ -207,7 +210,6 @@ işlev tum_metin(yol: metin) -> sonuç<metin, metin> {
 // Tum dosyayi metin olarak oku. NUL iceren dosya kirpilmaz, hatadir (`ikili_oku` kullanilir).
 genel işlev oku_metin(yol: metin) -> sonuç<metin, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
-    eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
     ver tum_metin(yol);
 }
 
@@ -219,7 +221,6 @@ genel işlev oku_metin(yol: metin) -> sonuç<metin, metin> {
 // [D-874] G19: onceki surum dosyayi HIC okumuyordu (3 satirlik dosya → `tamam([])`; olmayan dosya da `tamam([])`).
 genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
-    eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
     değişken icerik: metin = "";
     eşleş tum_metin(yol) {
         tamam(m) => { icerik = m; }
@@ -283,9 +284,8 @@ genel işlev ekle_satir(yol: metin, satir: metin) -> sonuç<tam32, metin> {
     değişken h: DosyaTutamacı = dosya_ac(yol, "ekleme");
     eğer değil handle_gecerli_mi(h) { ver hata("dosya acilamadi"); }
     değişken n: tam32 = dosya_yaz(h, satir);
-    // [D-874] G19: KEMGU dizgisinde kaçış YOK (D-400/D-458) — `"\n"` iki karakterdir (`\` + `n`). Satır sonu baytı
-    // `kod_metin(10)` ile kurulur (ölçüldü: önceki sürüm `a b \ n` yazıp `tamam(3)` dönüyordu).
-    dosya_yaz(h, kod_metin(10));
+    // [D-874] Satır sonu tek bayttır, ara metin gerektirmez.
+    dosya_bayt_yaz(h, 10);
     eğer değil bosalt_kapat(h) { ver hata("yazma hatasi"); }
     ver tamam(n + 1);
 }
@@ -333,10 +333,12 @@ genel işlev sil(yol: metin) -> sonuç<tam32, metin> {
 // Boyut (byte) — dosya boyutu.
 genel işlev boyut(yol: metin) -> sonuç<tam64, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
-    eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
     değişken s: tam64 = dosya_boyut(yol);
     değişken sifir: tam64 = 0;
-    eğer s < sifir { ver hata("boyut okunamadi"); }
+    eğer s < sifir {
+        eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
+        ver hata("boyut okunamadi");
+    }
     ver tamam(s);
 }
 

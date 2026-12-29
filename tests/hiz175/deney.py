@@ -47,10 +47,29 @@ ekle("dosya", """
         i = i + 1;
     }
     değişken yol175 = metin_baytlardan(b175, 0, n);
+    eşleş yaz_metin("ornek", yol175) { tamam(v) => { } hata(h) => { yazdir_metin(h); } }
 """, [
     cagir("ust_dizinde_mi", "ust_dizinde_mi(yol175)", "mantik175"),
     cagir("uzanti", "uzanti(yol175)", "yazdir_metin"),
-])
+    ("ekle_satir", 'değişken e = ekle_satir("ornek", yol175);',
+     "eşleş e { tamam(v) => { bildir175(v); } hata(h) => { yazdir_metin(h); } }"),
+    ("oku_metin", 'değişken m = oku_metin("ornek");',
+     "eşleş m { tamam(v) => { yazdir_metin(v); } hata(h) => { yazdir_metin(h); } }"),
+    ("oku_satirlar", 'değişken r = oku_satirlar("ornek");',
+     "eşleş r { tamam(v) => { için z: v { yazdir_metin(z); } } hata(h) => { yazdir_metin(h); } }"),
+    ("boyut", 'değişken boy = boyut("ornek");',
+     "eşleş boy { tamam(v) => { yazdir_metin(tam_metin(v)); } hata(h) => { yazdir_metin(h); } }"),
+], """
+    değişken yollar: Dizi<metin> = ["", "eksik", "nul", "bos", "satir"];
+    için yol: yollar {
+        eşleş oku_metin(yol) { tamam(v) => { yazdir_metin(v); } hata(h) => { yazdir_metin(h); } }
+        eşleş boyut(yol) { tamam(v) => { yazdir_metin(tam_metin(v)); } hata(h) => { yazdir_metin(h); } }
+        eşleş oku_satirlar(yol) {
+            tamam(v) => { bildir175(dizi_boyut(v)); için z: v { yazdir_metin(z); } }
+            hata(h) => { yazdir_metin(h); }
+        }
+    }
+""")
 
 KAPASITE = {"birlestir_liste", "kuyruk_cikar", "yigin_cek", "obek_cek"}
 
@@ -61,6 +80,10 @@ KAPASITE.update("""kopyala birlestir_iki dilimle tekrarla aralik aralik_adim son
 
 
 def denetle(ad, d, isler, n):
+    if ad in ("ekle_satir", "boyut", "oku_metin", "oku_satirlar"):
+        adet = 2 if ad.startswith("oku_") else 1
+        if any(s["dosya"] != adet for s in d):
+            return False
     if ad in BOYLAR.values() or ad == "rastgele_boyut":
         return 0 < isler[0] <= 5 and len(set(isler)) == 1 and not d[0]["oku"]
     if ad == "mat_carp" and not (0 < d[0]["oku"] <= 24*n):

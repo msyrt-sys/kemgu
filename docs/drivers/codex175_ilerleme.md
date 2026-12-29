@@ -21,3 +21,5 @@ Geri alma deneyi aynı derleme ve sayaçla `--taban 5bcf08890` üzerinden eski m
   128 ve 512 öğede beş boy sorgusu 1, kesir denetimi 2 iş, her birinde 0 öğe okuması.
 - 18.38 · 16 · 17 deney geçti. Yalnız eşitlik isteyen genel işlevlerin yerine sıralama
   konmadı. Ayrı tam32 önerisi aynı dizileri üretti. Genel sürüme dönüşte beş oran da kırmızı.
+- 18.39 · Ek havuz 24 · 17 deney geçti. ekle_satir, oku_metin, oku_satirlar ve boyut
+  geri alındığında kırmızı. Boş, olmayan, NUL ve CRLF içeren dosyalar aynı sonuçları verdi.

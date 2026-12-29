@@ -38,7 +38,8 @@ def aracla(ir):
                           (7, "@kdl_metin_baytlardan", "@kdl_metin_birlestir",
                            "@kdl_metin_kucuk_r", "@kdl_metin_buyuk_r"),
                           (8, "@kdl_tam_metin", "@kdl_metin_kesirli_gecerli"),
-                          (9, "@kdl_dosya_var_mi", "@kdl_kod_metin")]:
+                          (9, "@kdl_dosya_var_mi", "@kdl_kod_metin", "@kdl_dosya_boyut",
+                           "@kdl_dosya_oku_r", "@kdl_dosya_ac")]:
                 if any(a in satir for a in ad):
                     no = j
                     break
@@ -108,7 +109,13 @@ def kos(td, ad, taban):
     ll.write_text(aracla(ir), encoding="utf-8", newline="")
     sp.run(["clang", "-Wno-override-module", ll, td / "sayac.o", "build/kdl_runtime.o",
             "-o", exe], check=True, timeout=30)
-    p = sp.run([exe.resolve()], cwd=td, capture_output=True, timeout=25)
+    calisma = td / (yol.stem + "-veri")
+    calisma.mkdir()
+    if ad == "dosya":
+        (calisma / "nul").write_bytes(b"a\x00b")
+        (calisma / "bos").write_bytes(b"")
+        (calisma / "satir").write_bytes("bir\r\nçığ\nson".encode())
+    p = sp.run([exe.resolve()], cwd=calisma, capture_output=True, timeout=25)
     if p.returncode:
         raise ValueError((ad, p.returncode, p.stderr[-600:]))
     satirlar = [list(map(int, s.split())) for s in p.stderr.splitlines()]
