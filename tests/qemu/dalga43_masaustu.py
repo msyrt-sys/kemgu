@@ -14,7 +14,7 @@ from time import perf_counter
 import wave
 import zlib
 
-from bekle import bekle
+from bekle import bekle, tik_bekle
 from dalga12_fat import Fat
 from dalga12_kahin import RTC, boot, screendump, wait_for
 from dalga33_pencere_kahin import fare_olayi, git
@@ -834,7 +834,8 @@ def kilit_kos(w, nvme, sata, veri, elf, ornek):
         c.input(parola)
         uygulama_hucre(c, 32, 80, 'Çok fazla deneme, bekleyin', arka=gorunum139.PASIF)
         ilk = c.tik()
-        bekle('Kilit bekleme süresi', c.tik, lambda n: n >= ilk + 3100, sure=60, surec=p, aralik=.4)
+        son = tik_bekle(c.tik, 3100, ilk=ilk, sure=60, surec=p, aralik=.4, ad='Kilit bekleme süresi')
+        print('Kilit bekleme süresi', son-ilk, 'konuk tiki', flush=True)
         c.input(parola)
         uygulama_hucre(c, *gorunum139.hucre(satir=1), 'masa-kaydi')
         c.input('echo acildi')
