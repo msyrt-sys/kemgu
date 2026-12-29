@@ -1610,16 +1610,20 @@ işlev masa_hasar_fark(h: &değişken MasaHasar, m: &PencereMasa) {
     }
     değişken i: tam32=0;
     için p: m.pencereler {
-        eğer i<h.once_adet {
-            değişken o: Pencere=dizi_al(h.once,i);
-            eğer o.kimlik!=p.kimlik veya o.acik!=p.acik veya o.kucuk!=p.kucuk veya o.masa_no!=p.masa_no veya
-                o.x!=p.x veya o.y!=p.y veya o.gen!=p.gen veya o.yuk!=p.yuk veya
-                (m.odak!=h.odak ve (p.kimlik==m.odak veya p.kimlik==h.odak)) {
-                masa_hasar_pencere(h,m,o);
-                masa_hasar_pencere(h,m,p);
-            }
-        } değilse { masa_hasar_pencere(h,m,p); }
-        i=i+1;
+        // Kapalı yuva öne geçince görünür sıra değişmiyor. Gereksiz tam çizim çift tıklamayı geciktiriyor.
+        eğer p.acik {
+            iken i<h.once_adet ve değil dizi_al(h.once,i).acik { i=i+1; }
+            eğer i<h.once_adet {
+                değişken o: Pencere=dizi_al(h.once,i);
+                eğer o.kimlik!=p.kimlik veya o.kucuk!=p.kucuk veya o.masa_no!=p.masa_no veya
+                    o.x!=p.x veya o.y!=p.y veya o.gen!=p.gen veya o.yuk!=p.yuk veya
+                    (m.odak!=h.odak ve (p.kimlik==m.odak veya p.kimlik==h.odak)) {
+                    masa_hasar_pencere(h,m,o);
+                    masa_hasar_pencere(h,m,p);
+                }
+            } değilse { masa_hasar_pencere(h,m,p); }
+            i=i+1;
+        }
     }
     iken i<h.once_adet { masa_hasar_pencere(h,m,dizi_al(h.once,i)); i=i+1; }
 }
