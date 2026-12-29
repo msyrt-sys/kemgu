@@ -1,0 +1,92 @@
+// Gerçek kuyruk ve halka aralıkları ayrılmış dizilerde. Donanım yok.
+kullan drivers::ortak::bayt::{ bayt_sifir };
+kullan drivers::ag::bayt::{ ag_be16, ag_y16 };
+kullan drivers::ag::tcp::{ tcp_yeni, TcpBag, TcpBaslik, tcp_baslik, TCP_BAGLI };
+kullan drivers::ag::eth::{ eth_yaz };
+kullan drivers::ag::ipv4::{ ip4_yaz, ip4_baslik };
+yapı Kart { mac: tam64; tx: tam64; tx_bayt: tam64; }
+yapı Ag { ar: Kart; tx: Dizi<dtam8>; }
+yapı AvElfAg { ag: Ag; }
+işlev arm_ag_ms(a: &değişken Ag) -> tam64 { ver 100; }
+işlev vblk_dsb() {}
+işlev deger196(i: tam32) -> tam32 { ver (i*77+i/239+137)&255; }
+işlev hizalama(src: tam64,dst: tam64) -> tam32 {
+    değişken i: tam32=0;
+    iken i<4200 { kis_buf_yaz8(src,i,deger196(i)); i=i+1; }
+    // Python: 8*8*5 hizalama ve boy. İki uçta dokunulmayan bayt.
+    değişken j: tam32=0;
+    iken j<64 {
+        değişken p: tam64=src+((j%8) olarak tam64);
+        değişken q: tam64=dst+8+((j/8) olarak tam64);
+        için n: [1,15,23,1459,1460] {
+            kis_buf_yaz8(q,n,35); kis_buf_yaz8(q-1,0,36);
+            av_tx_kopya(q,p,n olarak tam64);
+            eğer kis_buf_oku8(q,n)!=35 veya kis_buf_oku8(q-1,0)!=36 { ver 31; }
+            i=0; değişken t: tam64=0;
+            iken i<n {
+                değişken x: tam32=deger196(i+j%8);
+                eğer kis_buf_oku8(q,i)!=x { ver 32; }
+                t=t+((x olarak tam64)<<(((i+1)&1)*8)); i=i+1;
+            }
+            eğer av_tx_toplam(q,n,0)%65535!=t%65535 { ver 33; }
+            eğer av_tx_toplam(q,n,1)%65535!=(t*256)%65535 { ver 34; }
+        }
+        j=j+1;
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken ring: Dizi<dtam8> = bayt_sifir(65536);
+    değişken m: Dizi<dtam8> = bayt_sifir(20000);
+    değişken y: Dizi<dtam8> = bayt_sifir(4208);
+    değişken tx: tam64=ag_dizi_adres(ring,1);
+    değişken dma: tam64=ag_dizi_adres(m,1);
+    değişken src: tam64=ag_dizi_adres(y,1);
+    eğer tx==0 veya dma==0 veya src==0 { ver 30; }
+    değişken rc: tam32=hizalama(src,tx); eğer rc!=0 { ver rc; }
+    değişken v: AvElfAg=AvElfAg {ag:Ag {ar:Kart {mac:3,tx:0,tx_bayt:0},tx:bayt_sifir(1536)}};
+    değişken b: TcpBag=tcp_yeni(1,2,10,20,123,bayt_sifir(64),ring);
+    b.durum=TCP_BAGLI; b.mss=1460; b.tx_ilk=65533; b.nagle=doğru;
+    değişken a: tam64=dma+NO_TXAVAIL;
+    vblk_y16(a+2,65535 olarak dtam16);
+    eğer av_tcp_yaz(&değişken b,tx,src,4096)!=4096 { ver 35; }
+    eğer av_tcp_toplu(&değişken v,&değişken b,dma,tx,dma)!=0 veya b.tx_ucus!=0 { ver 36; }
+    b.pencere=4096;
+    // Python: divmod(4096,1460)=(2,1176), (65535+3)&65535=2.
+    eğer av_tcp_toplu(&değişken v,&değişken b,dma,tx,dma)!=3 veya vblk_o16(a+2)!=(2 olarak dtam16) { ver 37; }
+    eğer b.tx_ucus!=4096 veya v.ag.ar.tx!=3 veya v.ag.ar.tx_bayt!=4096+3*54 { ver 38; }
+    değişken paket: Dizi<dtam8> = bayt_sifir(1536);
+    değişken i: tam32=0; değişken toplam: tam32=0;
+    iken i<3 {
+        değişken id: tam32=vblk_o16(a+4+(((i+7)%8) olarak tam64)*2) olarak tam32;
+        değişken n: tam32=0; değişken adet: tam32=0;
+        iken id>=0 {
+            eğer id>=8 veya adet>=3 { ver 39; }
+            değişken d: tam64=dma+NO_TXDESC+(id olarak tam64)*16;
+            değişken p: tam64=kg_oku64(d);
+            değişken boy: tam32=vblk_o32(d+8);
+            değişken j: tam32=0;
+            eğer adet==0 {
+                eğer p<dma+NO_TXBUF veya p+(boy olarak tam64)>dma+NO_TXBUF+2048 veya boy!=66 { ver 40; }
+                j=12;
+            } değilse eğer p<tx veya boy<1 veya p+(boy olarak tam64)>tx+65536 { ver 41; }
+            iken j<boy {
+                dizi_yaz(paket,n,vblk_o8(p+(j olarak tam64))); n=n+1; j=j+1;
+            }
+            id= -1;
+            eğer vblk_o16(d+12)==(1 olarak dtam16) { id=vblk_o16(d+14) olarak tam32; }
+            adet=adet+1;
+        }
+        eğer ip4_baslik(paket,n)!=34 { ver 42; }
+        değişken h: TcpBaslik=tcp_baslik(paket,34,n-34,1,2);
+        eğer h.h!=20 veya h.seq!=123+(toplam olarak tam64) { ver 43; }
+        değişken j: tam32=54;
+        iken j<n {
+            eğer dizi_al(paket,j)!=(deger196(toplam) olarak dtam8) { ver 44; }
+            toplam=toplam+1; j=j+1;
+        }
+        i=i+1;
+    }
+    eğer toplam!=4096 { ver 45; }
+    ver 0;
+}

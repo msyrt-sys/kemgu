@@ -1,4 +1,4 @@
-kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_BAGLI, TCP_KAPAT_BEKLE, tcp_yeni, tcp_yaz, tcp_baslik, tcp_bas_yaz, tcp_cikar, tcp_al, tcp_oku };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_BAGLI, TCP_KAPAT_BEKLE, tcp_yeni, tcp_yaz, tcp_baslik, tcp_bas_yaz, tcp_cikar, tcp_ayrik_cikar, tcp_al, tcp_oku };
 kullan drivers::ortak::bayt::{ bayt_sifir };
 
 // Python: [(2**32-5+n)%2**32 for n in (4,6,7)] -> [4294967295,1,2].
@@ -19,6 +19,50 @@ işlev kisa196(b: Dizi<dtam8>) -> tam32 {
     eğer tcp_cikar(&değişken s,b,0,102)!=21 veya s.sonraki!=2 { ver 5; }
     ver 0;
 }
+// 64 KiB halka ve sıfır pencere. Son onay gelmeden aynı baytı
+// yeniden yazamaz. RTO sonrası ilk kesit yine birleşik yoldan çıkar.
+işlev yavas196(b: Dizi<dtam8>) -> tam32 {
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,5,bayt_sifir(64),bayt_sifir(65536));
+    s.durum=TCP_BAGLI;
+    değişken i: tam32=0;
+    iken i<512 {
+        eğer tcp_yaz(&değişken s,b,0,128)!=128 { ver 11; }
+        i=i+1;
+    }
+    iken i<8192 {
+        eğer tcp_yaz(&değişken s,b,0,1)!= -11 veya s.tx_boy!=65536 veya dizi_boyut(s.tx)!=65536 { ver 12; }
+        i=i+1;
+    }
+    eğer tcp_ayrik_cikar(&değişken s,b,0,10)!=0 veya s.sonraki!=5 { ver 13; }
+    eğer tcp_cikar(&değişken s,b,0,10)!=21 veya s.tx_ucus!=0 { ver 14; }
+    kesit(&değişken s,b,0,5,0,25,16);
+    eğer tcp_ayrik_cikar(&değişken s,b,0,101)!=20 veya s.tx_ucus!=25 { ver 15; }
+    eğer tcp_ayrik_cikar(&değişken s,b,0,1101)!=0 veya s.yeniden!=0 { ver 16; }
+    eğer tcp_cikar(&değişken s,b,0,1101)!=45 veya s.yeniden!=1 { ver 17; }
+    değişken h: TcpBaslik=tcp_baslik(b,0,45,1,2);
+    eğer h.h!=20 veya h.seq!=5 veya s.tx_ucus!=25 { ver 18; }
+    kesit(&değişken s,b,0,30,0,25,16);
+    kesit(&değişken s,b,0,30,0,25,16);
+    eğer s.tx_boy!=65536-25 veya s.tx_ilk!=25 { ver 19; }
+    ver 0;
+}
+işlev al196(b: Dizi<dtam8>) -> tam32 {
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,0,bayt_sifir(8),bayt_sifir(16));
+    s.durum=TCP_BAGLI;
+    dizi_yaz(b,20,77 olarak dtam8);
+    değişken n: tam32=tcp_bas_yaz(b,0,1,2,1,20,10,0,0,16,10);
+    dizi_yaz(b,20,78 olarak dtam8);
+    değişken h: TcpBaslik=tcp_baslik(b,0,n,2,1);
+    tcp_al(&değişken s,&h,b,0,1);
+    eğer h.h!= -2 veya s.rx_boy!=0 { ver 20; }
+    kesit(&değişken s,b,0,0,1,10,16);
+    kesit(&değişken s,b,0,0,1,10,16);
+    kesit(&değişken s,b,1,0,0,10,17);
+    eğer s.durum!=TCP_KAPAT_BEKLE veya s.rx_boy!=1 veya s.beklenen!=2 { ver 21; }
+    eğer tcp_oku(&değişken s,b,0,2)!=1 veya dizi_al(b,0)!=(78 olarak dtam8) { ver 22; }
+    eğer tcp_oku(&değişken s,b,0,1)!=0 veya tcp_yaz(&değişken s,b,0,1)!=1 { ver 23; }
+    ver 0;
+}
 işlev main() -> tam32 {
     değişken b: Dizi<dtam8> = bayt_sifir(128);
     değişken r: tam32=kisa196(b);
@@ -37,5 +81,6 @@ işlev main() -> tam32 {
     eğer tcp_cikar(&değişken s,b,0,124)!=20 veya s.beklenen!=6 { ver 9; }
     kesit(&değişken s,b,6,0,1,16,16);
     eğer tcp_cikar(&değişken s,b,0,125)!=20 { ver 10; }
-    ver 0;
+    r=yavas196(b); eğer r!=0 { ver r; }
+    ver al196(b);
 }

@@ -35,3 +35,19 @@ kesiti. Ağ alt toplamına yeni av_tx yardımcılarını da ekledim. Sonraki
 örnek 369 530 ağ komutu. Eski ve yeni ELF'leri ayrı dizinlerde sakladım.
 İlk denemede geçersiz döngü çıkışını koşula çevirdim. Derleyici
 değişikliği gerekmedi. calistir_kem_os_arm geçti.
+
+## 4. Bellek
+
+00.36–00.40. İlk deneyde aynı süreçteki fd sınırına ulaşıldı. Üç
+iç içe süreçle 12+12+8 soket açıkken 33. deneme ENOBUFS döndürdü.
+Kapatıp yeniden açma aynı konukta iki kez geçti. 181'in ayırıcı
+modelinde kuyruk doluyken erken bırakmayı bozan sürüm 46 ile yakalandı.
+Sıfır pencerede 64 KiB dolduktan sonra 7 680 ek yazı EAGAIN döndürdü.
+
+## 5. Doğruluk
+
+00.36–00.44. TCP, halka ömrü ve DMA olumlu örnekleri ile 12 bozma
+beklenen çıkışları verdi. Sıra deliği, tekrar, bozuk sağlama, kayıp
+ve yeniden iletim, sıfır pencere ve yarım kapanış sınandı. x86_64
+calistir_bm_x86_tcp_ ön ekli temel (59 sn), kayip (108), secenek (52),
+verim_olcekli (33), verim_olceksiz (32) ve verim (61) ayrı ayrı geçti.
