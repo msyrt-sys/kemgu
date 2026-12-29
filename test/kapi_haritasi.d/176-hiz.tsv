@@ -1,4 +1,3 @@
 tests/hiz175/*	calistir_surucu_konak calistir_stdlib_check
 +tests/drivers/mk/176-hiz.mk	calistir_surucu_konak calistir_kapi_kayit
 docs/drivers/codex175*	calistir_belge_baglari
-otomasyon/chatgpt/codex175*	calistir_belge_baglari
