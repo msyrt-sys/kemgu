@@ -18,6 +18,16 @@ def pencere(gen, yuk, no=1):
     return no, min(gen-en, 96+16*(no-1)), ilk+32*((no-1) % adet), en, boy
 
 
+def tuval(gen, yuk, no=3):
+    _, x, y, w, h = pencere(gen, yuk, no)
+    return x+8, y+64, w-16, h-96
+
+
+def kutu(gen, yuk, no=2):
+    _, x, y, w, h = pencere(gen, yuk, no)
+    return x+(w-384)//2+16, y+(h-148)//2+36
+
+
 def baslik(no=1, gen=1280, yuk=800):
     _, x, y, _, _ = pencere(gen, yuk, no)
     return x+8, y+8
