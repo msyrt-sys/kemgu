@@ -57,7 +57,7 @@ _calistir_dalga28_arm_ext2: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 calistir_dalga28_arm_acilis:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga28_arm_acilis
 _calistir_dalga28_arm_acilis: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/dalga28_arm_acilis_kahin.py --azami-konuk-ms 40
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/dalga28_arm_acilis_kahin.py --azami-konuk-ms 40 --azami-tcg-ms 75
 
 .PHONY: calistir_dalga28_daha _calistir_dalga28_daha
 calistir_dalga28_daha:
