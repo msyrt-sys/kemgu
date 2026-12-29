@@ -1,0 +1,12 @@
+# Dalga 168 · G540
+
+Taban `15d8be3cd`, dal `codex/dalga168`, Linux aarch64. Başlangıç 29.12.2026 15.18 TSİ.
+Süreç başına 2 GiB adres alanı, en çok iki make işi. Paralel koşum ekine göre tam, geniş
+ve dayanıklılık takımları ile QEMU çalıştırılmadı. Seçici `python3 tools/kapi/kapi_secici.py
+--taban 15d8be3cd` ilk iki bölümde eşlenmeyen yollardan, ardından `selfhost/*` kuralından
+`test_tumu` seçiyor. Bu nedenle `test_secili` üzerinden takımı başlatmadan ilgili kapılar doğrudan koşuldu.
+
+- [x] 1 · 15.23 · Tohumun ürettiği IR ile mevcut IR ve iki kurulu ikili kendi aralarında
+  birebir. `oturum.py` tabanda 14.400 adımda 2.796 KiB açıklıkla kırmızı.
+  17 × 20.000 ölçüm adımı, her oturumda ayrıca 2.000 ısınma. Sayaçlı didChange
+  deneyi 22.000. okumada 22.000 açış, 0 kapatış ve 22 yuva bloğu gösterdi.
