@@ -1121,7 +1121,9 @@ class Uretici:
         self.kap.append([])
         cik = N(None, [f'eğer {v.ad} >= {n} ', 0], [Blok([self.ver()])], lambda o, k: k[0].ev(o) if o[v.no] >= n else None, False, 'eğer')
         self.kap.pop()
-        g.d[:0] = [art, cik] if self.sans(.5) else [art]
+        # `cik` gövdenin kapsamı kapandıktan sonra üretildi: gövdenin havuz adlı bir bağlaması dıştakini gölgeliyorsa sona konamaz
+        golge = any(str(x.p[0]).startswith('değişken ') and str(x.p[0]).split()[1].rstrip(':') in AD_HAVUZU for x in g.d if x.p)
+        g.d[:0] = [art, cik] if self.sans(.5) or golge else [art]
         if g.d[-1] is not cik and cik not in g.d:
             g.d.append(cik)
 

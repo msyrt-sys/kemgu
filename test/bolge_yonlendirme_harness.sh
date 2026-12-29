@@ -74,7 +74,15 @@ fi
 F2=test/cg_korpus/cg_bolge_al_hapsedilme.kem
 if [ -f "$F2" ]; then
     IR2=$("$CODEGEN" --llvm "$F2" 2>/dev/null) || { echo "🔴 HATA: $F2 için IR üretilemedi"; exit 1; }
-    NA=$(echo "$IR2" | grep -cE "call ptr @kdl_bolge_ayir\(")
+    # [D-1389] Boş bölgeyle çağrı (`ptr null`) tahsis değil, D-1371'in "bellek bitti" paniğidir: kaçan yolda iki tane. Hapsedilmiş
+    # tahsis `hapsedilmis` gövdesinde ve onun kendi (işlev sonunda serbest edilen) bölgesinde aranır.
+    HG=$(echo "$IR2" | sed -n '/^define .*@hapsedilmis(/,/^}/p')
+    HR=$(echo "$HG" | sed -nE 's/.*call ptr @kdl_bolge_ayir\(ptr (%[A-Za-z0-9_.]+), .*/\1/p')
+    NA=$(echo "$IR2" | grep -cE "call ptr @kdl_bolge_ayir\(ptr %")
+    if [ -z "$HR" ] || ! echo "$HG" | grep -qF "call void @kdl_bolge_serbest(ptr $HR)"; then
+        echo "  🔴 bölge_al: hapsedilmiş tahsis işlevin kendi bölgesinde değil (bölge: ${HR:-yok})"
+        hata=1
+    fi
     NM=$(echo "$IR2" | grep -cE "call ptr @malloc\(")
     if [ "$NA" -ne 1 ]; then
         echo "  🔴 bölge_al: hapsedilmiş tahsis ρ_yerel'de DEĞİL (beklenen 1, gelen $NA)"

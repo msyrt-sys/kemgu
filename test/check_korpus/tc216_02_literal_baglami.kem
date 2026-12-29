@@ -1,0 +1,37 @@
+// [D-1387] tc216_01'in geçerli ikizi: aynı biçimler, öğeler belli argümanın tipine uyuyor.
+yapı Kutu<T> { v: T; }
+yapı Cift<A, B> { x: A; y: B; }
+yapı N { a: tam32; }
+işlev iki<T>(x: T, y: T) -> T { ver y; }
+işlev uc<T>(x: T, z: T, y: T) -> T { ver z; }
+işlev dt<T>(d: Dizi<T>, y: T) -> T { ver d[0]; }
+işlev d1<T>(y: T, d: Dizi<T>) -> T { ver d[0]; }
+işlev kd<T>(x: T) -> Dizi<T> { ver [x]; }
+işlev rd<T>(x: &T, y: &T) -> &T { ver y; }
+uygula N { işlev iki<U>(&kendin, x: U, y: U) -> U { ver y; } işlev rd<U>(&kendin, x: &U, y: &U) -> tam32 { ver 0; } }
+işlev f(m: Dizi<metin>, d8: Dizi<tam8>, c: Dizi<Cift<tam8, metin>>, k: Dizi<Kutu<Dizi<tam64>>>, t8: tam8, s: metin, n: N, x: tam64) {
+    iki(["b"], m);
+    iki([Cift { x: 1, y: "b" }], c);
+    iki([Kutu { v: [57] }], k);
+    iki([["b"]], [m]);
+    iki([1], [t8]);
+    iki([100], d8);
+    uc([1], [100], d8);
+    dt([100], t8);
+    dt(["b"], s);
+    d1(Kutu { v: 1 }, [Kutu { v: 1 }, Kutu { v: t8 }]);
+    rd(&[100], &d8);
+    n.iki([100], d8);
+    n.iki(d8, [100]);
+    n.iki(["b"], m);
+    n.rd(&[100], &d8);
+    iki([t8], [5]);
+    iki(değer(t8), değer(5));
+    iki(kd("b"), ["a"]);
+    değişken w1 = iki(kd(5), []);
+    değişken z1: tam64 = n.iki(1, x);
+    değişken z2: tam64 = n.iki([3], [x])[0];
+    değişken z3: seçimlik<tam64> = n.iki(değer(1), değer(x));
+    değişken z4: tam64 = n.iki(1 + 2, x);
+}
+işlev main() -> tam32 { ver 0; }
