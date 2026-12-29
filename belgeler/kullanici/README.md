@@ -246,12 +246,20 @@ HATA dizin bos degil
 
 [İlk gün kılavuzunda](ilk_gun.md) **Kapat** diye geçen menü öğesinin yeni adı **Masaüstünden çık**. Bilgisayarı kapatmak için sağdaki güç menüsünü kullan.
 
+### Düzenle’de belge aç
+
+**Dosyalar** içinde bir metin dosyasını seçip **Enter** tuşuna bas veya dosyayı **Düzenle** penceresine sürükle. Dosya açılamazsa önceki belgen korunur. Son kullanılan dosyalardan seçtiğin bir dosya taşınmışsa “Belge açılamadı” iletisini görürsün.
+
+**Ctrl+Shift+N** ile şablon açarken veya pencereye dosya bırakırken satır numarası ve aramada harf duyarlılığı tercihlerin korunur. Kaydedilmemiş değişikliklerin varsa önce belgeyi kaydet.
+
 ### Notu istediğin klasöre kaydet
 
 1. **Düzenle** içinde bir not yaz. **Kaydet** düğmesine tıkla veya **Ctrl+S** tuşlarına bas. Kayıtlı belgeyi başka adla saklayacaksan **Ctrl+Shift+S** kullan.
 2. Adı yazıp **Klasör** düğmesine tıkla veya **F4** tuşuna bas. **Dosyalar** görünümünde bir klasöre çift tıkla. Klavyeyle okları ve **Enter** tuşunu kullanabilirsin. Üst klasöre **Backspace** ile dön.
 3. İstediğin klasör açıkken **Seç** düğmesine tıkla veya **F4** tuşuna bas. **Esc** ile de adı değiştirmeden geri dönebilirsin.
 4. Adı ve yolu kontrol et. **Enter** tuşuna basıp “Kaydedildi” iletisini bekle.
+
+Disk doluysa kayıtlı dosyanı ve ekrandaki değişikliklerini korumak için belgeyi açık tut. Yer açtıktan sonra aynı dosya için **Ctrl+S**, başka adla kayıt için **Ctrl+Shift+S** kullan.
 
 ### Dosya kopyala
 
@@ -261,7 +269,7 @@ HATA dizin bos degil
 
 Kurulu sistemde yönetici hesabıyla **Ayarlar** penceresini aç. **Tarih ve saat** satırını seç. Yıl, ay, gün, saat ve dakikayı boşluksuz yazıp **Enter** tuşuna bas. Örneğin 29 Şubat 2028 günü saat 14.30 için `202802291430` yaz. Bu ayar yalnız açık masaüstü oturumunda geçerlidir. Donanım saatini değiştirmez. Saat tam saatler kadar kayıyorsa **UTC farkı** ayarını da kontrol et.
 
-**Ağ** düğmesi veya **F1** ile kablolu bağlantının ayarlarını aç. Bu sayfada Wi-Fi desteği yoktur.
+**Ağ** düğmesi veya **F1** ile kablolu bağlantının ayarlarını aç. Bu sayfada Wi-Fi desteği yoktur. **Ctrl+Alt+Boşluk** bu sekmede de yalnız klavye düzenini değiştirir.
 
 ### Kilidi aç ve takılan işi kontrol et
 
@@ -271,6 +279,8 @@ Terminalde çalışan program beş saniye boyunca bekleyen girdiyi alamazsa baş
 
 ### Oturumdan çık veya bilgisayarı kapat
 
-- Kabuğa dönmek için **Alt+F1** ile uygulama menüsünü açıp **Masaüstünden çık** öğesini seç.
+- Kabuğa dönmek için **Alt+F1** ile uygulama menüsünü açıp **Masaüstünden çık** öğesini seç. Giriş alanı veya panel açık değilse **Esc** kullanabilirsin. Terminalde `masaustu kapat` komutu da aynı onayı ister.
 - Güç simgesine tıkla veya **Alt+Shift+F1** tuşlarına bas. **Bilgisayarı kapat** öğesini seç. Kaydedilmemiş bir belgen varsa **H** ile geri dönüp kaydet. **E** ile onayladığında açık işler sonlanabilir.
 - Güç düğmesi istenirse düğmeye kısaca basıp ekrandaki onayı izle. Kapatma desteklenmiyorsa masaüstünden çık. Yönetici kabuğunda `kapat` komutunu kullan.
+
+Oturumdan çıkmadan, yeniden başlatmadan veya uykuya geçmeden önce kaydedilmemiş belge için onay istenir. **H** ile geri dönüp kaydet veya **E** ile o belgeyi kaydetmeden kapat. Ardından işlemi yeniden seç. Seri kabuktan gelen çıkış isteğini iptal ettiysen çıkışı masaüstünden tekrarla. Oturum kaydı pencere düzenini ve terminalin çalışma klasörünü saklar. Belge metnini saklamak için **Kaydet** düğmesini kullan.
