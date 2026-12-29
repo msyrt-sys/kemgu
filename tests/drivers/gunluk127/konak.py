@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 import posixpath
 import re
+import shutil
 import subprocess
 import sys
 
@@ -74,8 +75,10 @@ def ornekler():
 
 def dogrula(d, kod, hata=0):
     yol = d/'ornek.kem'
-    yol.write_text(kod, encoding='utf-8')
-    r = subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh', yol],
+    yol.write_text(kod, encoding='utf-8', newline='')
+    yol = yol.as_posix()
+    # Windows'ta çıplak 'bash' System32'deki WSL'e gider; which PATH sırasına uyar.
+    r = subprocess.run([shutil.which('bash') or 'bash', 'otomasyon/chatgpt/dogrula.sh', yol],
                        text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=25)
     if hata:
         if r.returncode != 1 or f'HATA[çalıştır] {yol} exit={hata}\n' not in r.stdout:
