@@ -1,0 +1,28 @@
+        // Olağan masaüstünde yalnız sınama tuşu için zamanı belirlenebilir kıl.
+        // Gerçek pencereyle aynı başlık ve panel çizicilerini kullan.
+        eğer tur==1 ve sis_alan(olay,1)==67 ve sis_alan(olay,3)==1 {
+            değişken asil141: MasaTerminal=dizi_al(oturumlar,0);
+            değişken t141: MasaTerminal=asil141;
+            t141.pid=1; t141.girdi=1; t141.kuyruk_boy=1;
+            eğer term_yanit_bekliyor(&değişken t141,yanlış,100) { ver 41; }
+            eğer term_yanit_bekliyor(&değişken t141,yanlış,599) { ver 42; }
+            t141.donuk=term_yanit_bekliyor(&değişken t141,yanlış,600);
+            eğer değil t141.donuk { ver 43; }
+            dizi_yaz(oturumlar,0,t141);
+            eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 44; }
+            eğer term_yanit_bekliyor(&değişken t141,doğru,601) { ver 45; }
+            t141.kuyruk_boy=0;
+            eğer term_yanit_bekliyor(&değişken t141,yanlış,1500) { ver 46; }
+            dizi_yaz(oturumlar,0,asil141);
+            değişken adim141: tam32=0;
+            iken adim141<2 {
+                eğer sis_terminal_olay(olay,500)<0 { ver 47; }
+                eğer sis_alan(olay,0)==1 ve sis_alan(olay,1)==28 ve sis_alan(olay,3)==1 {
+                    adim141=adim141+1;
+                    eğer adim141==1 ve değil masa_kilit_ciz(&m,0,"") { ver 48; }
+                }
+            }
+            masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
+            eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 49; }
+            tur=0;
+        }

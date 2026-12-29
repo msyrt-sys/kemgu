@@ -65,7 +65,7 @@ def denetle(im, ad, alan, oran, dar=False, zorla=False):
         ust = h//oran-24-8-318
         kontrol(any(oku(20, j+5, 'Terminal', secim, beyaz) and
                     renk(8, j+286, 200, 1, cizgi) and
-                    oku(20, j+297, 'Kapat', 0x101720, 0xf98d8d)
+                    oku(20, j+297, 'Masaüstünden çık', 0x101720, 0xf98d8d)
                     for j in (ust, ust-h//oran%16)), 'menü')
     if ad in BASLIK:
         x, y, w, b, sut, satir, olcek = alan
@@ -78,7 +78,7 @@ def denetle(im, ad, alan, oran, dar=False, zorla=False):
         kontrol(min(w-8-sut*8*olcek, b-64-satir*16*olcek) >= 8, 'iç-boşluk')
         kontrol(sut*8*olcek+8 <= w and 64+satir*16*olcek <= b and olcek == 1, 'içerik-taşma')
         arac = dict(terminal='Kopyala Ctrl+C|Yapıştır Ctrl+V|Geçmiş PgUp',
-                    dosyalar='Yardım F1|Aç Enter|Görünüm F2|Ara Ctrl+F|Dizin F4|Kopya F5|Taşı F6|Çöp F7',
+                    dosyalar='Yardım F1|Aç Enter|Kopyala Ctrl+C|Yapıştır Ctrl+V|Görünüm F2|Ara Ctrl+F|Dizin F4|Kopya F5|Taşı F6|Çöp F7',
                     duzenle='Kaydet Ctrl+S|Bul Ctrl+F|Geri al Ctrl+Z',
                     resim='Yaklaştır +|Sığdır 0|Önceki Sol|Sonraki Sağ',
                     ayarlar='Ağ F1|Tema F3|Arayüz F10|Seç Enter',

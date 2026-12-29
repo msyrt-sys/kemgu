@@ -44,3 +44,5 @@ calistir_arm_surucu_ssh:
 	  $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers D84_ARM_HAZIR=1 $(MKT_ARM)
 endif
 endif
+
+include tests/drivers/mk/147-onbellek.mk
