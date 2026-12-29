@@ -6,7 +6,7 @@ küresel değişken xfd_havuz: tam64=0;
 // Aday alanın tamamı alt kimlik eşlemesinde, kullanıcı penceresinden önce.
 işlev xfd_kur() { güvensiz {
     eğer xfd_havuz!=0 veya uefi_surec_ayirici==0 { ver; }
-    değişken adet: tam32=((do_boy(320)+4095)/4096) olarak tam32;
+    değişken adet: tam32=((do_boy(320)+48+4095)/4096) olarak tam32;
     değişken h: tam64=uefi_surec_ayir(adet);
     eğer h==0 { ver; }
     değişken alt: tam64=kem_bump-kem_heap_kullanimi();
@@ -15,6 +15,8 @@ işlev xfd_kur() { güvensiz {
          (h<kem_son ve h+boy>alt) veya değil do_kur(h,320) {
         uefi_surec_iade(h,adet); ver;
     }
+    // Havuzun ardından altı sözcüklük FAT imleci. Kimlik 0 geçersizdir.
+    kxm_y64(h+do_boy(320),0);
     xfd_havuz=h;
 } }
 
@@ -103,12 +105,26 @@ işlev xfd_oku(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
             değişken f: FatSektor=fat;
             eşleş kv_bilgi(&değişken b.disk,s.yol,&değişken f) { hata(e)=>{ver ksv_hata(e);} tamam(g)=>{
                 f.toplu=g.boyut>=65536; f.imlec_etkin=f.toplu;
+                // BSP'de tek imleç. Dosya kimliği, bağ sürümü, ilk küme
+                // ve geri arama sınırı tutarsa Floyd yürüyüşü devam eder.
+                değişken o: tam64=h+do_boy(320);
+                eğer f.toplu ve kxm_o64(o)==kxm_o64(a) {
+                    f.imlec_surumu=kxm_o64(o+8); f.imlec_ilk=kxm_o64(o+16);
+                    f.imlec_adim=kxm_o64(o+24); f.imlec_kume=kxm_o64(o+32);
+                    f.imlec_yavas=kxm_o64(o+40);
+                }
                 eşleş kv_aralik(&değişken b.disk,s.yol,&değişken f,g,s.konum,n olarak tam32) {
                     hata(e)=>{ver ksv_hata(e);}
                     tamam(v)=>{
                         al=dizi_boyut(v) olarak tam64;
                         kxm_y64(a+16,1); kxm_y64(a+24,g.boyut);
                         eğer al>0 {
+                            // Yalnız tamamlanan okumanın konumunu yayımla.
+                            eğer f.toplu {
+                                kxm_y64(o+8,f.imlec_surumu); kxm_y64(o+16,f.imlec_ilk);
+                                kxm_y64(o+24,f.imlec_adim); kxm_y64(o+32,f.imlec_kume);
+                                kxm_y64(o+40,f.imlec_yavas); kxm_y64(o,kxm_o64(a));
+                            }
                             do_doldur(h,a,s.konum,xfd_veri(v),al);
                             do_kopyala(p,xfd_veri(v),al);
                         }

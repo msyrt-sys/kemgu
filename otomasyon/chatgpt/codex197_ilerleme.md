@@ -86,3 +86,14 @@ Ek sınamalar. 01.22 belge bağlantıları, belge154 ve x86 dosyalar
 başarısız yazımdan sonra ilgisiz kaydın da düşmesi iki mimaride
 QMP ile doğrulandı. USB çıkarma ve takma sonrası hem kullanıcı
 çağrısı hem kabuk denetlendi. onbellek197_kenar 26 sn.
+
+01.23–01.26. x86 sayımına tam modül isimleri eklendiğinde 1 MiB
+67 469 988 komutla 15 milyon tavanını aştı. FAT sektörleri bellekte
+olsa da her çağrı aynı zinciri baştan yürüyordu. Tek doğrulanmış
+imleçle SATA 3 608 142 komut. Sınır değişmedi. Son PC imajı f901debc87f8.
+Yeni 3 çift önceki PC sürelerini güncelledi. 1 MiB ilk 580303533 →
+191770586, tekrar 585399560 → 2602706, yazma altında 1872330 →
+31420 ns. ARM güncel aşama deneyinde bilgi 6896, okuma 21720 ve
+toplam 79736 ns. Son calistir_onbellek197 hazır çekirdeklerle 44 sn,
+onbellek197_kenar 24 sn. Üretim derlemesi ve 2 mimarinin 16'şar
+tekil bozması geçti. Derleyici kusuru saptanmadı.

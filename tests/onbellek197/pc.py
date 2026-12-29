@@ -41,7 +41,7 @@ def dene(w, acik):
         if acik:
             print('havuz', hex(h), 'öbek', hex(c.symbols['__heap_start']), hex(c.symbols['__heap_end']))
             assert h and h%4096==0 and oku(h)==320
-            son = h+128+64*320+320*4112+16400
+            son = h+128+64*320+320*4112+16400+48
             assert son<=0x54000000 and (h>=c.symbols['__heap_end'] or son<=c.symbols['__heap_start'])
 
         def kos(ad, disk):
