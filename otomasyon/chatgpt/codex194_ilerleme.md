@@ -28,3 +28,11 @@ Birer IR kullanımını değiştirerek derlediğim altı kopyayı aynı C kâhin
 sıfırlama (bit2, -4), yanlış sabit şerit (sira_0_2, -16), sıfırla genişletme
 (cevir_0_2_2, -12), daraltmada sıfır girdi (cevir_2_2_0, -16), işaretsiz
 doyurma (cevir_8_2_0, -16). Bozuk ürünler yalnız build altında üretildi.
+
+## 3. Makine kodu
+
+23.47. İki hedefte 13'er işlev gövdesi denetlendi. Dal veya çağrı yok.
+ARM64 / x86_64 komut sayıları genişletmede 2 / 7, tabloda 1 / 2,
+karşılaştırma ve maskede 8 / 2. Hazır mantıksal vektörün paketlenmesi
+14 / 10 komut. İki hedefte de tablo gövdesine geri dal ve ayrıca
+üç gereksiz komut eklendi. Dört bozmayı da beklenen neden yakaladı.
