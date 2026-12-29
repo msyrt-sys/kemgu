@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 from konuk import konuk
-from kurtarma import olcum
+from kurtarma import Kurucu, olcum
 
 EV = Path.home()
 HEDEF = EV / ".local/kemgu"
@@ -32,6 +32,11 @@ def kos(*komut, cikti=None, hata=None, dizin="."):
 
 def belge():
     metin = Path("Kurulum.md").read_text(encoding="utf-8")
+    tablo = metin.partition("| Davranış | Deneme |")[2]
+    adlar = set(re.findall(r"`Kurucu\.(test_\w+)`", tablo))
+    beklenen = {ad for ad in vars(Kurucu) if ad.startswith("test_")}
+    if not beklenen or adlar != beklenen:
+        raise ValueError(f"Kılavuzdaki kurtarma denemeleri farklı: {adlar ^ beklenen}")
     bloklar = re.findall(r"^```(\w+)\n(.*?)^```$", metin, re.M | re.S)
     if [ad for ad, _ in bloklar] != ["shell", "shell", "shell", "text", "shell"] or metin.count("```") != 10:
         raise ValueError("Kurulum komut blokları değişti")
@@ -186,6 +191,11 @@ Path.replace = kesinti
     kos(*kaldir)
     if list(HEDEF.iterdir()) != [notum] or notum.read_bytes() != b"koru":
         raise ValueError("Kaldırma sırasında kullanıcı dosyası değişti")
+    notum.unlink()
+    kos(*kur)
+    kos(*kaldir)
+    if not HEDEF.is_dir() or any(HEDEF.iterdir()):
+        raise ValueError("Kullanıcının boş hedefi korunmadı")
     print("Çakışma, bağ, yinelenen kurulum ve kullanıcı dosyası OK", flush=True)
 
 

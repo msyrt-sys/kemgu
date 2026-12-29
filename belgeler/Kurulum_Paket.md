@@ -104,9 +104,9 @@ kesintide boş hedef kalabilir.
 ## Davranışlar nasıl sınanıyor?
 
 Depodaki `calistir_surum143` provası aşağıdaki denemeleri çalıştırır.
-Prova betikleri `tests/surum143/` altındaki `prova.py`, `oturum.py` ve
-`konuk.py`. Adı `test_` ile başlayan denemeler aynı dizindeki
-`kurtarma.py` içinde hem dash hem bash ile çalışır.
+Paket denemelerini `tests/surum143/` altındaki `prova.py`, `oturum.py` ve
+`konuk.py` yürütür. Aynı dizindeki `kurtarma.py`, `Kurucu` sınıfının
+denemelerini hem dash hem bash ile çalıştırır.
 
 | Davranış | Deneme |
 | --- | --- |
@@ -114,12 +114,12 @@ Prova betikleri `tests/surum143/` altındaki `prova.py`, `oturum.py` ve
 | Geçici evde sürüm, denetim ve iki kez 42, kurulu kitap ve kütüphane belgeleri | `oturum.belge` |
 | Yan yana modüller, standart kütüphane, derleme hatasında eski programın korunması ve eksik araç tanıları | `oturum.programlar` |
 | İki konukta istem, paket143 yanıtı ve kapanış, sonrasında değişmeyen imajlar ve USB uyarısı | `konuk.konuk`, `oturum.belge` |
-| Doğrulama öncesi etkin sürüm korunur. Değişmiş dosya, kullanıcı dosyası ve yabancı bağ ezilmez | `oturum.guncelle`, `test_a3_etkin_degisti` |
+| Doğrulama öncesi etkin sürüm korunur. Değişmiş dosya, kullanıcı dosyası ve yabancı bağ ezilmez | `oturum.guncelle`, `Kurucu.test_a3_etkin_degisti` |
 | Kaldırma kaynak, program ve arşivleri bırakır. Önceden açılmış hedef korunur | `oturum.guncelle` |
-| Yazma izni ve yarım kopya düzeltilebilir. Bozuk paket dizin açmaz | `test_a1_salt_okunur`, `test_a1_kopya`, `test_a2_bozuk` |
-| Hazır sürüm yeniden doğrulanır ve kopyalanmaz | `test_a3_yeniden_dogrula`, `test_a3_yeniden_kopyalama`, `test_a3_kayitsiz_hazir` |
-| Sürüm içindeki kullanıcı dosyası korunur. Geri dönüş uyarı verir | `test_a4_kullanici`, `test_a4_notu_geri_tasi`, `test_c9_donus` |
-| Kilidi beklerken hedef silinir veya yeniden açılır | `test_b5_kilit`, `test_b5_yeni_dizin` |
-| Hedef yolu, Python ortamı, UTF-8 özet, bulunmayan kurulum ve çıktı dizini | `test_c6_ust`, `test_c7_ortam`, `test_c7_tani` |
-| QEMU başlatıcısının çalışma dizini, bağ, CDPATH, argüman ve eksik paket tanıları | `test_c8_qemu` |
-| Kurma, güncelleme ve kaldırmada her taşıma ve silme sonrası iki yeniden deneme sırası | `test_d10_kesintiler` |
+| Yazma izni ve yarım kopya düzeltilebilir. Bozuk paket dizin açmaz | `Kurucu.test_a1_salt_okunur`, `Kurucu.test_a1_kopya`, `Kurucu.test_a2_bozuk` |
+| Hazır sürüm yeniden doğrulanır ve kopyalanmaz | `Kurucu.test_a3_yeniden_dogrula`, `Kurucu.test_a3_yeniden_kopyalama`, `Kurucu.test_a3_kayitsiz_hazir` |
+| Sürüm içindeki kullanıcı dosyası korunur. Geri dönüş uyarı verir | `Kurucu.test_a4_kullanici`, `Kurucu.test_a4_notu_geri_tasi`, `Kurucu.test_c9_donus` |
+| Kilidi beklerken hedef silinir veya yeniden açılır | `Kurucu.test_b5_kilit`, `Kurucu.test_b5_yeni_dizin` |
+| Hedef yolu, Python ortamı, UTF-8 özet, bulunmayan kurulum ve çıktı dizini | `Kurucu.test_c6_ust`, `Kurucu.test_c7_ortam`, `Kurucu.test_c7_tani` |
+| QEMU başlatıcısının çalışma dizini, bağ, CDPATH, argüman ve eksik paket tanıları | `Kurucu.test_c8_qemu` |
+| Kurma, güncelleme ve kaldırmada her taşıma ve silme sonrası iki yeniden deneme sırası | `Kurucu.test_d10_kesintiler` |

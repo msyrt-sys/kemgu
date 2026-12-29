@@ -74,3 +74,35 @@ başka dalgaların masaüstü ve QEMU deneylerini de başlatıyor.
   Python AST ile karşılaştırdım. İlk yardımcı sayımda tablodan önceki
   `test_` öneki de sayıldı. Tablo satırlarıyla birebir eşleşme doğrulandı.
   dash ve bash ile iki betiğin sözdizimi geçerli.
+
+## Kapanış · 05.27 · yaklaşık 30 dakika
+
+İlk `calistir_belge_baglari` denemesi 17 yalın test adını Make hedefi
+sandığı için kırmızıydı. Tabloda yöntemleri `Kurucu` sınıfıyla niteledim.
+Paket provası artık tablodaki yöntemleri doğrudan sınıfla karşılaştırıyor.
+Geçici kılavuzdan `Kurucu.test_a2_bozuk` çıkarıldığında tam bu yöntem
+eksik bildirildi. Kullanıcının boş hedefini koruma denemesi de eklendi.
+
+| Son kapı (make -j1) | Sonuç |
+| --- | --- |
+| `-f tests/drivers/Makefile.drivers calistir_surum143` | 483 sn, 34/34, 116 kesinti sırası, 23 beklenen ret. Paket aşaması 360,1 sn. İki üretim aynı, her iki QEMU geçti |
+| `calistir_kitap` ve `calistir_kapi_secici` | 56 sn, 109 koşum, 32 ret, 318 kaynak bağlantısı |
+| `calistir_kapi_kayit calistir_kapi_kapsam calistir_belge_baglari` | 8 sn, 949 kapı, 94 gerekçeli istisna, 631 kalıp ve giriş, 138 belge |
+| `calistir_uretilenler` | 12 sn, 65 dosya güncel. Türev değişmediği için ayrı yenileme commit'i yok |
+| `calistir_chatgpt_kopru` | 210 sn, dil kartı ve 322 test |
+| `-f tests/drivers/Makefile.drivers lint` | 27 sn, uyarı yok, 65 türev yeniden doğrulandı |
+
+Son günlüklerde atlama veya uyarı izi yok. Son kılavuzla iki arşivin
+86 + 7 üye özetini ayrıca doğruladım. Son üretimin SHA-256 değerleri aşağıda.
+
+- Dil (aarch64) `dd28d6ef1f8200844431f5e866fc6b4c8407ce8bf50eb16015609572531be04d`
+- Sistem `6d4684b6602e5f2077270820123f6a12f7d483a14c3ac2da6b3251873b96845e`
+
+Süreç kesintileri ölçüldü. Güç kaybı ölçülmedi. Kullanıcı özniteliği
+olmayan dosya sisteminde son iki rmdir arasındaki kesintide boş hedef
+kalabilir. Yeni C149 derleyici bulgusu yok. Seçici yalnız listeleme
+kipinde kullanıldı. Paralel koşum eki gereği toplu `test_secili`, tam,
+geniş ve dayanıklılık takımları çalıştırılmadı. Ana make seri, paket
+girdileri en çok -j2, QEMU tek tek. Gerçek kullanıcı evine kurulum,
+harici bağlantı, fetch, push, PR ve birleştirme yok.
+`git diff --check 3d380ad3` temiz, değişen dokuz dosya görev kapsamında.
