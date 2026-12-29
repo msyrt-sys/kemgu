@@ -1,5 +1,6 @@
 """Yerel HTTPS üzerinden imzalı B imajı kurulumu ve disk kâhini."""
 
+import gorunum139
 import argparse
 from contextlib import ExitStack
 import socket
@@ -180,7 +181,7 @@ def kos(w,derleyici,kaynak,geri_donus,efi,kanal,bildirim=False):
                     from dalga53_ilk_acilis import sihirbazi_gec
 
                     sihirbazi_gec(c)
-                    uygulama_hucre(c,72,92,'> ')
+                    uygulama_hucre(c, *gorunum139.hucre(), '> ')
                     kanal_seri=yigin.enter_context(socket.socket(socket.AF_UNIX))
                     kanal_seri.connect(str(w/'dalga12-uart.sock'))
                 assert b'AG AYAR OK' in emir('ag ayarla 10.0.2.15/24 10.0.2.2',b'AG AYAR OK')

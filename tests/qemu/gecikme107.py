@@ -1,4 +1,5 @@
 """105'in üç aşamalı PS/2 turunu konuk sayaçları ve gerçek GOP çıktısıyla ölç."""
+import gorunum139
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
@@ -115,11 +116,11 @@ def piksel(c):
     git(c, 1125, 640)
     denetle('menüden çıkış', menu)
     tikla(c, 45, 463)
-    uygulama_hucre(c, 120, 104, 'Terminal 2', arka=ODAK)
+    uygulama_hucre(c, *gorunum139.baslik(2), 'Terminal 2', arka=ODAK)
     gop_hucre(c, 120, 104, 'Terminal 2')
     denetle('iki pencere', iki)
     tus_vur(c, 'f4', 'alt')
-    uygulama_hucre(c, 104, 72, 'Terminal 1', arka=ODAK)
+    uygulama_hucre(c, *gorunum139.baslik(1), 'Terminal 1', arka=ODAK)
     gop_hucre(c, 104, 72, 'Terminal 1')
     denetle('kapanış', tek)
 

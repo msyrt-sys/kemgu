@@ -158,17 +158,21 @@ def araclar():
     for x, (a, b) in s.dongu("eski", "yeni"):
         yield s.kalip(x, ARM, a, deger(b, {"dal": dal, "govde": govde}))
     s = Sinama("tools/kural/isaretle.py", "calistir_kural_sabotaj")
-    # D95 ilk eşleşmeyi kullanıyor. Aynı adlı iki alanın varlığı
-    # belirsizliği görünür tutar, bir bozmanın yakalandığına kanıt olmaz.
     for x in s.cagrilar("ek"):
         yer, ek = x.args
-        if not isinstance(yer, ast.Call) or ast.unparse(yer.func) != "s.index":
+        if not isinstance(yer, ast.Call):
             continue
-        if len(yer.args) == 1:
+        islem = ast.unparse(yer.func)
+        if islem in ("alan_yeri", "tek_yer"):
+            alan = islem == "alan_yeri"
+            eski = s.hesapla(yer.args[2 if alan else 1])
+            bolum = "yapı " + s.hesapla(yer.args[1]) if alan else ""
+            yield s.kalip(x, DER, eski, s.hesapla(ek)+eski, bolum=bolum)
+        elif islem != "s.index":
+            continue
+        elif len(yer.args) == 1:
             eski = s.hesapla(yer.args[0])
-            alan = eski == "hata_say: tam32;"
-            yield s.kalip(x, DER, eski, s.hesapla(ek)+eski, sayiyor=False, adet=2 if alan else 1,
-                          neden="C158-002 · ilk eşleşme HamAgac, sayaç Ayr içinde bekleniyor" if alan else "")
+            yield s.kalip(x, DER, eski, s.hesapla(ek)+eski, sayiyor=False)
         elif isinstance(yer.args[1], ast.Call) and ast.unparse(yer.args[1].func) == "s.index":
             eski = s.hesapla(yer.args[0])
             islev = s.hesapla(yer.args[1].args[0]).removeprefix("işlev ").removesuffix("(")

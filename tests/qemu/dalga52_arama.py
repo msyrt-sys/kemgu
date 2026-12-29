@@ -26,41 +26,43 @@ def kos(w, derleyici, kaynak, ornek):
     with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800),
               ag_aygitlari=("-nic", "none")) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
         tus_vur(c, "v", "meta_l")
         uygulama_hucre(c, 32, 32, "Pano geçmişi", arka=gorunum139.PASIF)
         tus_vur(c, "esc")
 
+        ax, ay = gorunum139.yalin(2)
+
         def ara(sorgu):
             tus_vur(c, "meta_l")
-            uygulama_hucre(c, 88, 100, BASLIK, arka=gorunum139.PANEL)
+            uygulama_hucre(c, ax, ay, BASLIK, arka=gorunum139.PANEL)
             c.input(sorgu)
 
         ara("hicbirsonuc52")
-        uygulama_hucre(c, 88, 132, "0 sonuç  hicbirsonuc52")
+        uygulama_hucre(c, ax, ay+32, "0 sonuç  hicbirsonuc52")
         ara("hesap")
-        uygulama_hucre(c, 88, 148, "Hesap makinesi", arka=gorunum139.PANEL)
+        uygulama_hucre(c, ax, ay+48, "Hesap makinesi", arka=gorunum139.PANEL)
         tus_vur(c, "ret")
-        uygulama_hucre(c, 104, 84, "Hesap makinesi", arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, *gorunum139.yalin(3, baslik=True), "Hesap makinesi", arka=gorunum139.PNC_ODAK)
         tus_vur(c, "f4", "alt")
 
         ara("klavye")
-        uygulama_hucre(c, 88, 148, "Ayarlar · Klavye", arka=gorunum139.PANEL)
-        _, ppm = uygulama_hucre(c, 88, 164, "/ev/NOTLAR/klavye-notu.txt")
+        uygulama_hucre(c, ax, ay+48, "Ayarlar · Klavye", arka=gorunum139.PANEL)
+        _, ppm = uygulama_hucre(c, ax, ay+64, "/ev/NOTLAR/klavye-notu.txt")
         if ornek:
             from PIL import Image
 
             with Image.open(ppm) as goruntu:
                 goruntu.save(ornek)
         tus_vur(c, "ret")
-        uygulama_hucre(c, 104, 84, "Ayarlar", arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, *gorunum139.baslik(3), "Ayarlar", arka=gorunum139.ODAK)
         tus_vur(c, "f4", "alt")
 
         ara("klavye")
         tus_vur(c, "down")
-        uygulama_hucre(c, 88, 164, "/ev/NOTLAR/klavye-notu.txt", arka=gorunum139.PANEL)
+        uygulama_hucre(c, ax, ay+64, "/ev/NOTLAR/klavye-notu.txt", arka=gorunum139.PANEL)
         tus_vur(c, "ret")
-        uygulama_hucre(c, 112, 108, BELGE[1:])
+        uygulama_hucre(c, *gorunum139.belge(3, 1), BELGE[1:])
         q.call("quit")
         assert p.wait(timeout=5) == 0
     print(f"DALGA52 ARAMA OK {derleyici}", flush=True)

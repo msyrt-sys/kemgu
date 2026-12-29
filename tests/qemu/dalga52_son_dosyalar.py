@@ -24,13 +24,15 @@ def kos(w, derleyici, kaynak, ornek):
     with boot(w, usb[0], nvme, sata, klavye="ps2", gop_coz=(1280, 800),
               ag_aygitlari=("-nic", "none")) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
+
+        ax, ay = gorunum139.yalin(2)
 
         def ac(sorgu, sonuc):
             tus_vur(c, "meta_l")
-            uygulama_hucre(c, 88, 100, BASLIK, arka=gorunum139.PANEL)
+            uygulama_hucre(c, ax, ay, BASLIK, arka=gorunum139.PANEL)
             c.input(sorgu)
-            uygulama_hucre(c, 88, 148, sonuc, arka=gorunum139.PANEL)
+            uygulama_hucre(c, ax, ay+48, sonuc, arka=gorunum139.PANEL)
             tus_vur(c, "ret")
 
         def son():
@@ -38,7 +40,7 @@ def kos(w, derleyici, kaynak, ornek):
             uygulama_hucre(c, 32, 32, "Son kullanılan dosyalar", arka=gorunum139.PASIF)
 
         ac("dosyalar", "Dosyalar")
-        uygulama_hucre(c, 104, 84, "Dosyalar", arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, *gorunum139.baslik(3), "Dosyalar", arka=gorunum139.ODAK)
         son()
         uygulama_hucre(c, 32, 48, "Henüz dosya açılmadı", arka=gorunum139.PASIF)
         tus_vur(c, "esc")
@@ -46,7 +48,7 @@ def kos(w, derleyici, kaynak, ornek):
 
         for harf in ("a", "b"):
             ac(f"{harf}-notu", f"/ev/NOTLAR/{harf}-notu.txt")
-            uygulama_hucre(c, 112, 108, " belgesi")
+            uygulama_hucre(c, *gorunum139.belge(3, 1), " belgesi")
             if harf == "b":
                 son()
                 uygulama_hucre(c, 32, 48, "/ev/NOTLAR/b-notu.txt", arka=gorunum139.PNC_ODAK)
@@ -59,7 +61,7 @@ def kos(w, derleyici, kaynak, ornek):
         uygulama_hucre(c, 32, 48, "/ev/NOTLAR/b-notu.txt", arka=gorunum139.PNC_ODAK)
         tus_vur(c, "down")
         tus_vur(c, "ret")
-        uygulama_hucre(c, 128, 116, " belgesi")
+        uygulama_hucre(c, *gorunum139.belge(4, 1), " belgesi")
         son()
         uygulama_hucre(c, 32, 48, "/ev/NOTLAR/a-notu.txt", arka=gorunum139.PNC_ODAK)
         _, ppm = uygulama_hucre(c, 32, 64, "/ev/NOTLAR/b-notu.txt", arka=gorunum139.PASIF)

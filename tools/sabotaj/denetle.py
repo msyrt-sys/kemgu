@@ -61,6 +61,8 @@ def kaynak(p):
         s = s[s.index(" // LRU"):]
     elif p.bolum == "tanı":
         s = s[s.index("işlev modul_govde_tanilari_tasi("):]
+    elif p.bolum.startswith("yapı "):
+        s, = re.findall(r"^" + re.escape(p.bolum) + r"\s*\{(.*?)^\}", s, re.M | re.S)
     elif p.bolum:
         i = s.index("işlev " + p.bolum + "(")
         s = s[i:s.index("\n}", i)]
@@ -86,8 +88,6 @@ def denetle(kaliplar):
                 continue
             metin = kaynak(p)
             adet = len(re.findall(p.eski, metin, re.M)) if p.bolum == "desen" else metin.count(p.eski)
-            if p.neden.startswith("C158-001") and adet == 0:
-                continue  # Eski sarmalayıcıdaki iki eksik kayıt raporda ayrı sayılır.
             if adet != p.adet:
                 raise ValueError(f"beklenen {p.adet}, bulunan {adet}")
             if p.dosya in ("tests/drivers/dalga24_sabotaj.py", "tests/drivers/dalga25_sabotaj.py"):

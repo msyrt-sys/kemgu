@@ -1,4 +1,5 @@
 """Linux debugfs ve kullanıcı çağrılarıyla ext2 uid/gid ve kip kâhini."""
+import gorunum139
 from surec_elf import CODEGEN
 import os
 from pathlib import Path
@@ -98,11 +99,11 @@ def kos(w):
         tamam(c, 'dosyalar', 3)
         c.run('cd /mnt/a/gezgin')
         c.input('baslat masaustu oturum')
-        uygulama_hucre(c, 72, 92, '> ')
+        uygulama_hucre(c, *gorunum139.hucre(), '> ')
         tus_vur(c, 'f1', 'alt')
         tus_vur(c, 'down')
         tus_vur(c, 'ret')
-        uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
+        uygulama_hucre(c, *gorunum139.baslik(2), 'Dosyalar', arka=gorunum139.ODAK)
         uygulama_hucre(c, 304, 100, 'İzin', arka=0x223249)
         uygulama_hucre(c, 304, 132, '700')
         tikla(c, 342, 83)

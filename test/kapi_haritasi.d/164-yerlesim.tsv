@@ -1,0 +1,7 @@
+tests/drivers/yerlesim164/*	calistir_yerlesim164
++tests/drivers/mk/164-yerlesim.mk	calistir_yerlesim164
++tests/qemu/*.py	calistir_yerlesim164
++tests/drivers/*.py	calistir_yerlesim164
++tools/kural/isaretle.py	calistir_yerlesim164
+docs/drivers/codex164*	calistir_yerlesim164
+otomasyon/chatgpt/codex164*	calistir_yerlesim164

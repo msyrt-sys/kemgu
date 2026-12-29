@@ -21,7 +21,7 @@ from yas115 import bellek_bekle
 
 UYG = {0: 'Terminal 2', 1: 'Dosyalar', 2: 'Düzenle', 3: 'Görüntüleyici',
        4: 'Ayarlar', 6: 'Görev yöneticisi'}
-GEN = {i: 800 for i in UYG}
+GEN = {i: gorunum139.pencere(1280, 800, 2)[3] for i in UYG}
 
 
 def menu(c, sira, once, fare):
@@ -43,8 +43,9 @@ def dokun(c, *xy):
 
 
 def odak(c, n, x=None, y=None):
-    x = 96+16*(n-1) if x is None else x
-    y = 64+32*((n-1)%6) if y is None else y
+    _, sol, ust, _, _ = gorunum139.pencere(1280, 800, n)
+    x = sol if x is None else x
+    y = ust if y is None else y
     hucre(c, x+8, y+8, f'Terminal {n}', arka=ODAK)
 
 
@@ -55,13 +56,13 @@ def ac_kapat(c, boz):
             menu(c, i, once, fare)
             once = i
             # Odaksız başlık, yeni yuva gerçekten açılmadan hatayı kabul etmemeyi sağlar.
-            hucre(c, 104, 72, 'T', arka=gorunum139.PASIF)
+            hucre(c, *gorunum139.baslik(), 'T', arka=gorunum139.PASIF)
             try:
-                hucre(c, 120, 104, UYG[i], arka=ODAK, sure=1 if boz else 15)
+                hucre(c, *gorunum139.baslik(2), UYG[i], arka=ODAK, sure=1 if boz else 15)
             except BeklemeAsimi:
                 if not boz:
                     raise
-                hucre(c, 120, 104, ' '*len(UYG[i]), arka=ODAK)
+                hucre(c, *gorunum139.baslik(2), ' '*len(UYG[i]), arka=ODAK)
             else:
                 assert not boz, ('Çizim sabotajı sessiz', i)
             if fare:
@@ -74,7 +75,7 @@ def ac_kapat(c, boz):
 
 def sec(c, ad, dizin=False):
     renk = gorunum139.DIZIN if dizin else gorunum139.ON
-    y, _ = hucre(c, 280, 176, ad, satirlar=6, on=renk)
+    y, _ = hucre(c, *gorunum139.dosya(), ad, satirlar=6, on=renk)
     for _ in range(1+(y-176)//16):
         c.vurus('down')
     hucre(c, 280, y, ad, arka=gorunum139.SECIM, on=gorunum139.BEYAZ)
@@ -92,31 +93,31 @@ def dosya(c):
     for tus, ad in [('f5', 'ara.bin'), ('f6', 'son.bin')]:
         c.vurus(tus)
         c.input(ad)
-        hucre(c, 120, 608, 'İşlem tamamlandı', arka=ALT)
+        hucre(c, *gorunum139.durum(), 'İşlem tamamlandı', arka=ALT)
         sec(c, ad)
     c.vurus('delete')
-    hucre(c, 336, 326, 'Çöpe taşınsın mı? E/H', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
+    hucre(c, *gorunum139.kutu(1280, 800), 'Çöpe taşınsın mı? E/H', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
     c.vurus('e')
-    hucre(c, 120, 608, 'Çöpe taşındı', arka=ALT)
+    hucre(c, *gorunum139.durum(), 'Çöpe taşındı', arka=ALT)
     c.vurus('f7')
     sec(c, 'son.bin')
     c.vurus('f8')
-    hucre(c, 120, 608, 'Geri alındı', arka=ALT)
+    hucre(c, *gorunum139.durum(), 'Geri alındı', arka=ALT)
     c.vurus('f7')
-    hucre(c, 280, 176, 'son.bin', satirlar=6)
+    hucre(c, *gorunum139.dosya(), 'son.bin', satirlar=6)
     print('Kopyala, taşı, çöp ve geri al OK')
     ac(c, 'not.txt')
-    hucre(c, 136, 136, 'Düzenle', arka=ODAK)
+    hucre(c, *gorunum139.baslik(3), 'Düzenle', arka=ODAK)
     c.input(TR)
-    hucre(c, 192, 192, TR)
+    hucre(c, *gorunum139.belge(), TR)
     c.vurus('s', 'ctrl')
-    hucre(c, 136, 640, 'Kaydedildi', arka=ALT)
+    hucre(c, *gorunum139.durum(3), 'Kaydedildi', arka=ALT)
     c.vurus('f4', 'alt')
-    hucre(c, 120, 104, 'Dosyalar', arka=ODAK)
+    hucre(c, *gorunum139.baslik(2), 'Dosyalar', arka=ODAK)
     c.vurus('ret')
-    hucre(c, 200, 192, TR[1:])
+    hucre(c, *gorunum139.belge(3, 1), TR[1:])
     c.vurus('f4', 'alt')
-    hucre(c, 120, 104, 'Dosyalar', arka=ODAK)
+    hucre(c, *gorunum139.baslik(2), 'Dosyalar', arka=ODAK)
     print('UTF-8 yeniden aç OK')
     resim(c, ac)
 
@@ -199,7 +200,7 @@ def arm_kaynak(c):
 
 def isler(c, boz, ikinci):
     if ikinci:
-        hucre(c, 360, 188, 'Karşıt  F3', on=gorunum139.BEYAZ, arka=0)
+        hucre(c, *gorunum139.ayar(2, 1, deger=True), 'Karşıt  F3', on=gorunum139.BEYAZ, arka=0)
         return
     odak(c, 1)
     if isinstance(c, Tablet):
@@ -209,7 +210,7 @@ def isler(c, boz, ikinci):
     if boz:
         return
     c.input('echo '+TR)
-    hucre(c, 104, 144, TR)
+    hucre(c, *gorunum139.hucre(satir=1), TR)
     dosya(c)
     menu(c, 6, 1, False)
     from piksel139 import eslesme
@@ -217,17 +218,17 @@ def isler(c, boz, ikinci):
     eslesme(c, 120, 192, 192, 16, liste(), 'Süreç sütunları')
     c.vurus('tab', 'alt')
     c.input('calistir /ev/yuk.elf')
-    hucre(c, 104, 144, 'Gorev yuku hazir', satirlar=6)
+    hucre(c, *gorunum139.hucre(satir=1), 'Gorev yuku hazir', satirlar=6)
     c.vurus('tab', 'alt')
-    hucre(c, 272, 224, '/ev/yuk.elf' if isinstance(c, Tablet) else 'yuk.elf')
+    hucre(c, *gorunum139.hucre(2, 19, 4), '/ev/yuk.elf' if isinstance(c, Tablet) else 'yuk.elf')
     for _ in range(2):
         c.vurus('down')
     c.vurus('delete')
-    hucre(c, 336, 326, 'PID ', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
+    hucre(c, *gorunum139.kutu(1280, 800), 'PID ', arka=gorunum139.BOLME, on=gorunum139.BEYAZ)
     c.vurus('ret')
-    hucre(c, 120, 608, 'Sonlandırma istendi', arka=ALT)
-    hucre(c, 272, 224, '       ')
-    hucre(c, 208, 176, 'Süreç 1 ')
+    hucre(c, *gorunum139.durum(), 'Sonlandırma istendi', arka=ALT)
+    hucre(c, *gorunum139.hucre(2, 19, 4), '       ')
+    hucre(c, *gorunum139.hucre(2, 11, 1), 'Süreç 1 ')
     c.vurus('f4', 'alt')
     odak(c, 1)
     menu(c, 0, 6, False)
@@ -241,7 +242,7 @@ def isler(c, boz, ikinci):
         assert once == sonra, (once, sonra)
     menu(c, 4, 0, False)
     c.vurus('f3')
-    hucre(c, 360, 188, 'Karşıt  F3', on=gorunum139.BEYAZ, arka=0)
+    hucre(c, *gorunum139.ayar(2, 1, deger=True), 'Karşıt  F3', on=gorunum139.BEYAZ, arka=0)
 
 
 def kos(w, arm, boz):

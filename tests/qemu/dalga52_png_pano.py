@@ -39,30 +39,30 @@ def kos(w, derleyici, kaynak, ornek):
         konum = baslat(c)
         tus_vur(c, "f1", "alt")
         tus_vur(c, "ret")
-        uygulama_hucre(c, 88, 76, "Dosyalar", arka=gorunum139.PNC_ODAK)
-        y, _ = uygulama_hucre(c, 168, 116, "HEDEF/", on=gorunum139.DIZIN, satirlar=7)
-        tikla(c, 184, y + 6)
+        uygulama_hucre(c, *gorunum139.baslik(2), "Dosyalar", arka=gorunum139.ODAK)
+        y, _ = uygulama_hucre(c, *gorunum139.dosya(), "HEDEF/", on=gorunum139.DIZIN, satirlar=7)
+        tikla(c, gorunum139.dosya()[0]+16, y + 6)
         tus_vur(c, "ret")
-        uygulama_hucre(c, 168, 116, "ekran_001.png", satirlar=7)
+        uygulama_hucre(c, *gorunum139.dosya(), "ekran_001.png", satirlar=7)
         tus_vur(c, "v", "ctrl")
         gen, _, pikseller = screendump(q.f, w / "qmp-kaynak.ppm", q.response)
         tus_vur(c, "print", "alt")
         bildirim_goster(c, "Ekran görüntüsü kaydedildi")
         tus_vur(c, "v", "ctrl")
-        uygulama_hucre(c, 88, 212, SONUC, arka=gorunum139.ALT)
+        uygulama_hucre(c, *gorunum139.durum(), SONUC, arka=gorunum139.ALT)
         tus_vur(c, "v", "ctrl")
-        _, ppm = uygulama_hucre(c, 168, 116, "ekran_003.png", satirlar=7)
+        _, ppm = uygulama_hucre(c, *gorunum139.dosya(), "ekran_003.png", satirlar=7)
         if ornek:
             with Image.open(ppm) as goruntu:
                 goruntu.save(ornek)
         c.vurus("esc", "ctrl", "shift")
         kapat(c, konum, esc=False)
         c.shutdown()
-    beklenen = b"".join(pikseller[(j * gen + 80) * 3:(j * gen + 80 + 272) * 3]
-                       for j in range(72, 72 + 160))
+    _, x, y, en, boy = gorunum139.pencere(gen, 800, 2)
+    beklenen = b"".join(pikseller[(j*gen+x)*3:(j*gen+x+en)*3] for j in range(y, y+boy))
     asil = fat_oku(veri, ("Resimler", "ekran_001.png"))
     with Image.open(BytesIO(asil)) as goruntu:
-        assert goruntu.size == (272, 160) and goruntu.convert("RGB").tobytes() == beklenen
+        assert goruntu.size == (en, boy) and goruntu.convert("RGB").tobytes() == beklenen
     assert fat_oku(veri, ("hedef", "ekran_001.png")) == KORU
     for no in (2, 3):
         assert fat_oku(veri, ("hedef", f"ekran_{no:03}.png")) == asil

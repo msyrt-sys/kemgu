@@ -1,5 +1,6 @@
 """İmzalı HTTP paketini QEMU'da indir, disk üzerinde yuvayı doğrula."""
 
+import gorunum139
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -36,25 +37,25 @@ def arayuzden_guncelle(c, ip):
     from dalga43_masaustu import ayarlar_ac, tikla
     from PIL import Image
 
-    uygulama_hucre(c, 72, 92, "> ")
+    uygulama_hucre(c, *gorunum139.hucre(), "> ")
     ayarlar_ac(c)
     tus_vur(c, "f1")
-    uygulama_hucre(c, 88, 292, "Güncelleme geçmişi")
-    tikla(c, 108, 298)
-    uygulama_hucre(c, 104, 108, "Henüz güncelleme kaydı yok")
+    uygulama_hucre(c, *gorunum139.hucre(2, satir=12), "Güncelleme geçmişi")
+    tikla(c, *gorunum139.hucre(2, 2, 12))
+    uygulama_hucre(c, *gorunum139.yalin(3), "Henüz güncelleme kaydı yok")
     tus_vur(c, "f4", "alt")
-    uygulama_hucre(c, 88, 276, "Güncelle")
-    tikla(c, 108, 279)
-    uygulama_hucre(c, 88, 212, "İmzalı paket adresi")
+    uygulama_hucre(c, *gorunum139.hucre(2, satir=11), "Güncelle")
+    tikla(c, *gorunum139.hucre(2, 2, 11))
+    uygulama_hucre(c, *gorunum139.hucre(2, satir=7), "İmzalı paket adresi")
     c.input(f"http://{ip}/iyi")
     wait_for(c.p, lambda: b"GUNCELLE ESP HAZIR 2" in c.ser.read_bytes(), seconds=65)
-    uygulama_hucre(c, 88, 228, "Hazır. Yeniden başlatın")
+    uygulama_hucre(c, *gorunum139.hucre(2, satir=8), "Hazır. Yeniden başlatın")
     ppm = c.w / "guncelle.ppm"
     screendump(c.q.f, ppm, c.q.response)
     with Image.open(ppm) as resim:
         resim.save(c.w / "guncelle.png")
-    tikla(c, 108, 298)
-    uygulama_hucre(c, 104, 108, f"{RTC:%Y-%m-%d %H:%M} UTC  Sürüm 2  Hazır")
+    tikla(c, *gorunum139.hucre(2, 2, 12))
+    uygulama_hucre(c, *gorunum139.yalin(3), f"{RTC:%Y-%m-%d %H:%M} UTC  Sürüm 2  Hazır")
     screendump(c.q.f, ppm, c.q.response)
     with Image.open(ppm) as resim:
         resim.save(c.w / "guncel-gecmis.png")

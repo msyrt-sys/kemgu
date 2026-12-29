@@ -9,12 +9,11 @@ import struct
 import tempfile
 import time
 
-from dalga41_uzun_qemu import SeriKabuk, cekirdek_derle, kurulum_yap, olc
+from dalga41_uzun_qemu import HAZIR, SeriKabuk, cekirdek_derle, kurulum_yap, olc
 from dalga41_kur_qemu import acilis_konsolu, masa_fikstur
 from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck
 from dalga33_pencere_kahin import cubuk, ekran
-from bekle import qmp_baglan
 from guckes_kahin import durum
 from program15_kahin import rtc_yolu
 
@@ -98,12 +97,13 @@ def kos(w,a,kayit):
     cekirdek_derle(w,a.derleyici)
     nvme,sata,veri=kurulum_yap(w)
     masa_fikstur(w,veri,a.derleyici,Path('test/kullanici/masaustu.kem'),b'klavye=tr-q\n')
-    with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=('-nic','none'),seri_baglanti=True) as (q,p,ser):
-        with qmp_baglan(w/'dalga12-uart.sock',p,okuma_suresi=70) as bag:
-            kabuk=SeriKabuk(bag)
+    with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=('-nic','none'),seri_stdio=True) as (q,p,ser):
+        with ser.open('rb') as cikti:
+            kabuk=SeriKabuk(p,cikti)
+            kabuk.bekle(HAZIR,70)
             c=acilis_konsolu(w,q,p,ser)
             tanik=izle(c,veri,kabuk,kayit,a)
-            bag.sendall(b'kapat\r')
+            kabuk.gonder(b'kapat\r')
             assert p.wait(timeout=20)==0 and b'KABUK HATA ACPI S5' not in ser.read_bytes()
     assert durum(veri)==(0,True,0),durum(veri)
     fat=Fat(veri.read())

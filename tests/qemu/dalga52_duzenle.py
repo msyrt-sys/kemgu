@@ -29,9 +29,10 @@ SABLON = "işlev main() -> tam32 {\n    ver 0;\n}\n"
 
 
 def olcum_denetle(c, y):
+    x0, _ = gorunum139.hucre(3)
     # Yeni kullanıcı adres aralığı 14 MiB, ek olarak on sayfa tablo.
     on = f"Çıkış 42  {14 * 1024 + 10 * 4} KiB  "
-    _, dump = uygulama_hucre(c, 104, y, on, arka=gorunum139.ALT)
+    _, dump = uygulama_hucre(c, x0, y, on, arka=gorunum139.ALT)
     # Tık değişebildiği için her rakamı ayrı üretilen glifle karşılaştır.
     font = font_yukle()
     glif = {}
@@ -42,13 +43,13 @@ def olcum_denetle(c, y):
     gen, _, veri = screendump(c.q.f, dump, c.q.response)
     sayi = ''
     for i in range(5):
-        x = 104 + (len(on) + i) * 8
+        x = x0 + (len(on) + i) * 8
         hucre = b''.join(veri[(sat * gen + x) * 3:(sat * gen + x + 8) * 3] for sat in range(y, y + 16))
         if glif[hucre] == ' ':
             break
         sayi += glif[hucre]
     assert sayi and int(sayi) % 10 == 0 and 0 <= int(sayi) <= 3100, sayi
-    uygulama_hucre(c, 104, y, on + sayi + ' ms', arka=gorunum139.ALT)
+    uygulama_hucre(c, x0, y, on + sayi + ' ms', arka=gorunum139.ALT)
 
 
 def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=False, f5_ekran=None, ornekler=False):
@@ -93,13 +94,16 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
         konum = baslat(c)
         c.vurus("f1", "alt")
         c.vurus("ret")
-        y, _ = uygulama_hucre(c, 168, 116, "METIN/", on=gorunum139.DIZIN, satirlar=7)
-        tikla(c, 184, y + 6)
+        fx, fy = gorunum139.dosya()
+        dx, dy = gorunum139.durum(3)
+        bx, by = gorunum139.belge()
+        y, _ = uygulama_hucre(c, fx, fy, "METIN/", on=gorunum139.DIZIN, satirlar=7)
+        tikla(c, fx+16, y + 6)
         c.vurus("ret")
 
         def dosya_sec(ad):
-            y, _ = uygulama_hucre(c, 168, 116, ad, satirlar=7)
-            tikla(c, 184, y + 6)
+            y, _ = uygulama_hucre(c, fx, fy, ad, satirlar=(dy-by)//16-1)
+            tikla(c, fx+16, y + 6)
             c.vurus("ret")
 
         if ornekler:
@@ -107,22 +111,11 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
                           "ulke": ["Peru", "Türkiye"][-1], "yazi": "KEM" + "GU", "zaman": f"{30+15} dk",
                           "kesir": (3.0 + 4.5) / 2, "lambda": 35+7}
             for ad, sonuc in programlar.items():
-                if ad in ("toplam", "ulke", "yazi", "zaman", "kesir", "lambda"):
-                    # Son altı dosya FAT kayıt sırasıyla dar pencerede görünür alanın altında.
-                    if ad == "toplam":
-                        for _ in range(len(programlar)+2):
-                            c.vurus("down")
-                        for _ in range(5):
-                            c.vurus("up")
-                    else:
-                        c.vurus("down")
-                    uygulama_hucre(c, 168, 116, ad + ".kem", arka=gorunum139.PNC_ODAK, satirlar=7)
-                    c.vurus("ret")
-                else:
-                    dosya_sec(ad + ".kem")
+                # On örnek de yeni dosya penceresinin görünür satırlarında.
+                dosya_sec(ad + ".kem")
                 c.vurus("f5")
-                y, dump = uygulama_hucre(c, 104, 108, str(sonuc) + " ", arka=0x28374d, satirlar=24)
-                uygulama_hucre(c, 104, y + 16, "Çıkış 0", arka=gorunum139.ALT)
+                y, dump = uygulama_hucre(c, dx, dy-16, str(sonuc) + " ", arka=0x28374d)
+                uygulama_hucre(c, dx, y + 16, "Çıkış 0", arka=gorunum139.ALT)
                 if f5_ekran and ad in ("fib", "ulke", "yazi", "zaman", "kesir", "lambda"):
                     from PIL import Image
                     with Image.open(dump) as resim:
@@ -142,21 +135,22 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
             return
         dosya_sec("hata.kem")
         c.vurus("f5" if f5 else "f7")
-        y, dump = uygulama_hucre(c, 104, 108, f"{kod}  {satir}:{sutun}", arka=0x28374d, satirlar=24)
-        uygulama_hucre(c, 104, y + 16, "Denetim tanıları", arka=gorunum139.ALT)
+        y, dump = uygulama_hucre(c, dx, dy-16, f"{kod}  {satir}:{sutun}",
+                                  arka=0x28374d, numara_ayraci=True)
+        uygulama_hucre(c, dx, y + 16, "Denetim tanıları", arka=gorunum139.ALT)
         # F5 ilk tanıya kendiliğinden, F7 tıklayınca gitmeli.
         if not f5:
-            tikla(c, 110, y + 6)
+            tikla(c, dx+6, y + 6)
         sat = hatali_metin.splitlines()[int(satir) - 1]
         once = sat.encode()[:int(sutun)-1].decode()
         assert sat[len(once):].startswith('ver ') and (not f5 or 'ü' in once)
-        x = 104 + 8 * len(once)
-        satir_y = (108 + 16 * (int(satir) - 1))
+        x = bx + 8 * len(once)
+        satir_y = (by + 16 * (int(satir) - 1))
         def imlec():
             gen, _, px = screendump(c.q.f, dump, c.q.response)
             ilk = ((satir_y + 15) * gen + x + 7) * 3
             return px[ilk:ilk+3]
-        bekle("F5 ilk tanı" if f5 else "Tanıya tıklayınca imleç", imlec, lambda durum: durum == bytes.fromhex("326fb2"), surec=p)
+        bekle("F5 ilk tanı" if f5 else "Tanıya tıklayınca imleç", imlec, lambda durum: durum == gorunum139.ODAK.to_bytes(3, "big"), surec=p)
         if ekran:
             from PIL import Image
 
@@ -165,29 +159,29 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
         c.vurus("f4", "alt")
         dosya_sec("iyi.kem")
         c.vurus("f7")
-        uygulama_hucre(c, 104, 108, "Denetim tamam", arka=gorunum139.ALT, satirlar=24)
+        uygulama_hucre(c, dx, dy, "Denetim tamam", arka=gorunum139.ALT)
         if f5:
             c.vurus("f5")
-            y, dump = uygulama_hucre(c, 104, 108, "Sonuç", arka=0x28374d, satirlar=24)
-            uygulama_hucre(c, 104, y + 16, "49", arka=0x28374d)
+            y, dump = uygulama_hucre(c, dx, dy-32, "Sonuç", arka=0x28374d)
+            uygulama_hucre(c, dx, y + 16, "49", arka=0x28374d)
             olcum_denetle(c, y + 32)
             if f5_ekran:
                 from PIL import Image
                 with Image.open(dump) as resim:
                     resim.save(f5_ekran)
             c.vurus("f5", "shift")
-            uygulama_hucre(c, 104, 108, "Masaüstüne eklendi", arka=gorunum139.ALT, satirlar=24)
+            uygulama_hucre(c, dx, dy, "Masaüstüne eklendi", arka=gorunum139.ALT)
             uygulama_hucre(c, 16, 200, "F5 ELF", arka=gorunum139.duvar_rengi(200))
             c.vurus("f5", "shift")
-            uygulama_hucre(c, 104, 108, "f5uyg.elf zaten var", arka=gorunum139.ALT, satirlar=24)
+            uygulama_hucre(c, dx, dy, "f5uyg.elf zaten var", arka=gorunum139.ALT)
             git(c, 44, 180)
             for _ in range(2):
                 dugme_bekle(c, True)
                 dugme_bekle(c, False)
             git(c, 1180, 640)
-            uygulama_hucre(c, 120, 92, "Terminal 4", arka=gorunum139.PNC_ODAK)
-            uygulama_hucre(c, 120, 116, "Sonuç")
-            _, simge = uygulama_hucre(c, 120, 132, "49")
+            uygulama_hucre(c, *gorunum139.baslik(4), "Terminal 4", arka=gorunum139.ODAK)
+            uygulama_hucre(c, *gorunum139.hucre(4), "Sonuç")
+            _, simge = uygulama_hucre(c, *gorunum139.hucre(4, satir=1), "49")
             if f5_ekran:
                 from PIL import Image
                 with Image.open(simge) as resim:
@@ -195,12 +189,12 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
             c.vurus("f4", "alt")
             c.vurus("x")
             c.vurus("f5")
-            uygulama_hucre(c, 104, 108, "Denetim için önce kaydedin", arka=gorunum139.ALT, satirlar=24)
+            uygulama_hucre(c, dx, dy, "Denetim için önce kaydedin", arka=gorunum139.ALT)
             c.vurus("f4", "alt")
             c.vurus("e")
             dosya_sec("ret.kem")
             c.vurus("f5")
-            uygulama_hucre(c, 104, 108, "  %2 = call i32 @kdl_arg_sayi()", arka=0x28374d, satirlar=24)
+            uygulama_hucre(c, dx, dy-16, "  %2 = call i32 @kdl_arg_sayi()", arka=0x28374d)
         if ir:
             iyi = w / "iyi.kem"
             iyi.write_bytes(belge["iyi.kem"])
@@ -213,21 +207,22 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
                      re.findall(r'^define [^@\n]*@(?:"([^"]+)"|([^\n(]+))\(', llvm, re.M)]
             assert {'kare', 'artır', 'main'} <= set(adlar) and '@"artır"(' in llvm, adlar
             c.vurus("f7", "shift")
-            y, _ = uygulama_hucre(c, 120, 116, f'IR satır sayısı: {len(llvm.splitlines())}')
-            uygulama_hucre(c, 120, y + 16, 'İşlevler:')
+            ix, iy = gorunum139.yalin(4)
+            y, _ = uygulama_hucre(c, ix, iy, f'IR satır sayısı: {len(llvm.splitlines())}')
+            uygulama_hucre(c, ix, y + 16, 'İşlevler:')
             for i, ad in enumerate(adlar, 2):
-                uygulama_hucre(c, 120, y + i * 16, ad)
-            _, dump = uygulama_hucre(c, 120, y + (len(adlar) + 3) * 16, baslik, satirlar=4)
+                uygulama_hucre(c, ix, y + i * 16, ad)
+            _, dump = uygulama_hucre(c, ix, y + (len(adlar) + 3) * 16, baslik, satirlar=4)
             if ir_ekran:
                 from PIL import Image
                 with Image.open(dump) as resim:
                     resim.save(ir_ekran)
             c.vurus('x')
             c.vurus('s', 'ctrl')
-            uygulama_hucre(c, 120, 116, f'IR satır sayısı: {len(llvm.splitlines())}')
+            uygulama_hucre(c, ix, iy, f'IR satır sayısı: {len(llvm.splitlines())}')
             c.vurus("f4", "alt")
         c.vurus("n", "ctrl", "shift")
-        _, dump = uygulama_hucre(c, 104, 108, "Yeni KEMGU dosyası", arka=gorunum139.ALT, satirlar=24)
+        _, dump = uygulama_hucre(c, dx, dy, "Yeni KEMGU dosyası", arka=gorunum139.ALT)
         if sablon_ekran:
             from PIL import Image
 
@@ -235,12 +230,12 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
                 resim.save(sablon_ekran)
         if ir:
             c.vurus("f7", "shift")
-            uygulama_hucre(c, 104, 108, "LLVM IR için .kem gerekli", arka=gorunum139.ALT, satirlar=24)
+            uygulama_hucre(c, dx, dy, "LLVM IR için .kem gerekli", arka=gorunum139.ALT)
         c.vurus("n", "ctrl", "shift")
-        uygulama_hucre(c, 104, 108, "Önce belgeyi kaydedin", arka=gorunum139.ALT, satirlar=24)
+        uygulama_hucre(c, dx, dy, "Önce belgeyi kaydedin", arka=gorunum139.ALT)
         c.vurus("s", "ctrl")
         c.input("/ev/metin/yeni.kem")
-        uygulama_hucre(c, 104, 108, "Kaydedildi", arka=gorunum139.ALT, satirlar=24)
+        uygulama_hucre(c, dx, dy, "Kaydedildi", arka=gorunum139.ALT)
         c.vurus("esc", "ctrl", "shift")
         kapat(c, konum, esc=False)
         c.shutdown()

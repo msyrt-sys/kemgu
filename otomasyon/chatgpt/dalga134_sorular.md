@@ -155,7 +155,7 @@ yazdir_tam(f(yanlış));
 ```
 Ölçülen: T047
 
-## S13 bağlamsız -2147483648 (derleyicide onarılıyor, YAZMA)
+## S13 bağlamsız -2147483648 (DT-TIP-002.06)
 
 ```kemgu
 işlev main() -> tam32 {
@@ -164,7 +164,7 @@ yazdir_tam(x);
  ver 0;
 }
 ```
-Ölçülen: T001
+Ölçülen: 0, -2147483648
 
 ## S13b tam8 -(-128)
 

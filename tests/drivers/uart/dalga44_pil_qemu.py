@@ -47,7 +47,7 @@ def deney(w, elf, var):
     with boot(w, usb[0], nvme, sata, klavye="ps2", qemu_ek=eki, gop_coz=(1280, 800),
               ag_aygitlari=("-nic", "none"), seri_baglanti=True) as (q, p, ser):
         c = SurecConsole(w, q, p, ser)
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
         uygulama_hucre(c, 1112, 784, "TR-Q", arka=gorunum139.ALT)
 
         def pil_goruntusu():

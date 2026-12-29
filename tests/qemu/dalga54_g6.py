@@ -11,6 +11,7 @@ from dalga12_fat import Fat
 from dalga12_kahin import boot, sha, wait_for
 from dalga29_ses_kahin import olc
 from dalga41_kur_qemu import acilis_konsolu, komut
+import gorunum139
 from dalga42_masaustu_kahin import uygulama_hucre
 from dalga47_rapor import rapor as oku
 from dalga54_model import G6, denetle, tani_disk
@@ -75,7 +76,7 @@ def kos(w, derleyici):
         try:
             with boot(w, usb[0], nvme, ikinci, sata_takili=False, ag_aygitlari=ek) as (q, p, ser):
                 c = acilis_konsolu(w, q, p, ser)
-                uygulama_hucre(c, 72, 92, '> ')
+                uygulama_hucre(c, *gorunum139.hucre(), '> ')
                 if yol := os.environ.get('D54_EKRAN'):
                     from PIL import Image
                     Image.open(w / 'uygulama-hucre.ppm').save(Path(yol) / f'g6-{derleyici.name}.png')

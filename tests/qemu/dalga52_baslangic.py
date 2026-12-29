@@ -59,7 +59,7 @@ def kos(w, derleyici, kaynak, ornek):
         tus_vur(c, "f2")
         konum = len(c.output())
         gir(c, "bora", "bora52giris", b"GIRIS bora\n")
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
         assert ISARET not in c.output()[konum:] and c.sayi("kb_bildiri_boy") == 0
         q.call("quit")
         assert p.wait(timeout=5) == 0

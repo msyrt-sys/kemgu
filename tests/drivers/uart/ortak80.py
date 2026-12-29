@@ -1,4 +1,5 @@
 """H5 ortak disk. KEMGU aralığı dışındaki tüm baytların kâhini konaktır."""
+import gorunum139
 from contextlib import contextmanager
 from hashlib import sha256
 from importlib.util import find_spec
@@ -233,18 +234,18 @@ def masa(w, c):
                    for k in range(2, fat.count+2))
         ad = 'KEMGU %'+str(dolu*100//fat.count)
         konsol.input('baslat masaustu oturum')
-        uygulama_hucre(konsol, 104, 128, '> ')
+        uygulama_hucre(konsol, *gorunum139.hucre(), '> ')
         tus_vur(konsol, 'f1', 'alt')
         tus_vur(konsol, 'down')
         tus_vur(konsol, 'ret')
         uygulama_hucre(konsol, *baslik(2), 'Dosyalar', arka=ODAK)
         for metin in ('sata0p1', 'usb0p2', ad):
-            y, _ = uygulama_hucre(konsol, 120, 192, metin, arka=ALT, satirlar=5)
+            y, _ = uygulama_hucre(konsol, *gorunum139.hucre(2, satir=2), metin, arka=ALT, satirlar=5)
         git(konsol, 132, y+8)
         dugme_bekle(konsol, True)
         dugme_bekle(konsol, False)
         git(konsol, 600, 400)
-        uygulama_hucre(konsol, 280, 160, '/diskler/nvme0p1', arka=ALT)
+        uygulama_hucre(konsol, *gorunum139.dosya(satir=0), '/diskler/nvme0p1', arka=ALT)
         q.call('quit')
         p.wait(5)
     print('MASA OK', c, ad, flush=True)

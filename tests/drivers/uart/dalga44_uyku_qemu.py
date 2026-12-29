@@ -31,7 +31,7 @@ def deney(w, elf, negatif):
         c = acilis_konsolu(w, q, p, ser)
         if not negatif:
             sihirbazi_gec(c)
-        uygulama_hucre(c, 72, 92, "> ")
+        uygulama_hucre(c, *gorunum139.hucre(), "> ")
         if negatif:
             assert b"ACPI_S3 " not in ser.read_bytes()
             assert not c.sayi("guc_s3_vektor")
@@ -44,13 +44,17 @@ def deney(w, elf, negatif):
               lambda v: int.from_bytes(v, "little") == 3, sure=20, surec=p)
         c.input("cd /ev/ikinci")
         c.input("pwd")
-        uygulama_hucre(c, 72, 124, "/ev/ikinci", satirlar=2)
+        uygulama_hucre(c, *gorunum139.hucre(satir=2), "/ev/ikinci", satirlar=2)
         tus_vur(c, "f1", "alt")
         tus_vur(c, "down")
         tus_vur(c, "ret")
-        uygulama_hucre(c, 88, 76, "Dosyalar", arka=gorunum139.PNC_ODAK)
-        surukle(c, 112, 82, 370, 260)
-        uygulama_hucre(c, 346, 254, "Dosyalar", arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, *gorunum139.baslik(2), "Dosyalar", arka=gorunum139.ODAK)
+        x, y = gorunum139.baslik(2)
+        dx, dy = 258, 178
+        surukle(c, x+24, y+6, x+24+dx, y+6+dy)
+        # Alt kenar görev çubuğunda durur.
+        dy = min(dy, 776-gorunum139.pencere(1280, 800, 2)[4]-(y-8))
+        uygulama_hucre(c, x+dx, y+dy, "Dosyalar", arka=gorunum139.ODAK)
         tikla(c, 1180, 788)
         _, goruntu = uygulama_hucre(c, 1120, 752, " Uyut             ", arka=gorunum139.PASIF)
         (w / "ornek.ppm").write_bytes(goruntu.read_bytes())
@@ -72,7 +76,7 @@ def deney(w, elf, negatif):
         olaylar = [o["event"] for o in q.olaylar[ilk:] if o["event"] in ("SUSPEND", "WAKEUP")]
         assert olaylar == ["SUSPEND", "WAKEUP"], q.olaylar[ilk:]
         sihirbazi_gec(c)
-        uygulama_hucre(c, 346, 254, "Dosyalar", arka=gorunum139.PNC_ODAK)
+        uygulama_hucre(c, x+dx, y+dy, "Dosyalar", arka=gorunum139.ODAK)
         bekle("Uyanıştan sonra DHCP", lambda: c.mem(c.sayi("ag_l5"), 4),
               lambda v: int.from_bytes(v, "little") == 3, sure=20, surec=p)
         assert c.sayi("kh_bdf") != 0
@@ -80,7 +84,7 @@ def deney(w, elf, negatif):
         tikla(c, 100, 110)
         c.input("cd /diskler/usb0p2/notlar")
         c.input("pwd")
-        uygulama_hucre(c, 72, 92, "/diskler/usb0p2/notlar", satirlar=10)
+        uygulama_hucre(c, *gorunum139.hucre(), "/diskler/usb0p2/notlar", satirlar=10)
     print("DALGA44 S3: SUSPEND/WAKEUP, FACS vektörü, GOP pencereleri, DHCP ve xHCI")
 
 

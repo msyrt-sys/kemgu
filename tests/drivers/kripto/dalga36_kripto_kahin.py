@@ -302,10 +302,10 @@ def arm_komutu(w, derleyici, kaynak, *, cekirdek_yolu=Path("build/kem_os_comb.ke
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'qemu'))
     from ag_arm_derle import derle
 
-    cekirdek = cekirdek_yolu.read_text(encoding='utf-8')
+    os_kaynagi = cekirdek_yolu.read_text(encoding='utf-8')
     giris = 'işlev main() -> tam32 {'
-    assert cekirdek.count(giris) == 1
-    kaynak.write_text(cekirdek.replace(giris, 'işlev k36_arm_giris() -> tam32 {') + '''
+    assert os_kaynagi.count(giris) == 1
+    kaynak.write_text(os_kaynagi.replace(giris, 'işlev k36_arm_giris() -> tam32 {') + '''
 çıplak işlev kem_qemu_cik(kod: tam32) {
     güvensiz {
         satıriçi_asm { mimari: arm64 şablon: r#"movz x0, #8
@@ -355,13 +355,20 @@ def yap(w, derleyici, siki, sabotaj, grup, yeni, egri, uzun, mimari, rastgele=Fa
         beklenen = {ad: d for ad, d in beklenen.items() if ad.startswith(grup + '/')}
         bulgular = {ad: d for ad, d in bulgular.items() if ad in beklenen}
     sifre = (STDLIB / 'sifre.kem').read_text(encoding='utf-8')
-    if sabotaj and not yeni and not egri:
-        assert sifre.count('0x61707865') == 1
-        sifre = sifre.replace('0x61707865', '0x61707864')
-    if poly_sabotaj:
-        once = '=(h[0] olarak sabitsüre<dtam64>)+(a[4]>>26)*sabitsüre_olustur(5 olarak dtam64)'
-        assert sifre.count(once)==1
-        sifre = sifre.replace(once, once.replace('(5 olarak', '(4 olarak'))
+    if (sabotaj and not yeni and not egri) or poly_sabotaj:
+        # Yalnız konuk dizinindeki kopya değişir. Genel API yine aynı sarmalayıcıdır.
+        cekirdek = (STDLIB / 'cekirdek/sifre_cekirdek.kem').read_text(encoding='utf-8')
+        if sabotaj and not yeni and not egri:
+            assert cekirdek.count('0x61707865') == 1
+            cekirdek = cekirdek.replace('0x61707865', '0x61707864')
+        if poly_sabotaj:
+            once = '=(h[0] olarak sabitsüre<dtam64>)+(a[4]>>26)*sabitsüre_olustur(5 olarak dtam64)'
+            assert cekirdek.count(once)==1
+            cekirdek = cekirdek.replace(once, once.replace('(5 olarak', '(4 olarak'))
+        (w / 'sifre_cekirdek.kem').write_text(cekirdek, encoding='utf-8')
+        bag = 'kullan stdlib::kripto::cekirdek::sifre_cekirdek;'
+        assert sifre.count(bag) == 1
+        sifre = sifre.replace(bag, 'kullan sifre_cekirdek;')
     ortak = (STDLIB / 'karma.kem').read_text(encoding='utf-8') + '\n' + sifre + '\n' + KONUK.read_text(encoding='utf-8')
     if rastgele:
         ortak += '\n' + KONUK.with_name('dalga37_aead_konuk.kem.in').read_text(encoding='utf-8')
@@ -407,13 +414,18 @@ def yap(w, derleyici, siki, sabotaj, grup, yeni, egri, uzun, mimari, rastgele=Fa
     satir = re.compile(rb'(?m)^([a-z0-9./-]+) ([0-9a-f]+)\r?$')
     es = [(ad.decode(), deger.decode()) for ad, deger in satir.findall(seri)]
     gercek = dict(es)
-    assert len(es) == len(gercek) and gercek.keys() == beklenen.keys(), (len(es), gercek.keys() ^ beklenen.keys())
+    assert len(es) == len(gercek), "Yinelenen vektör adı"
+    # Eksik satır, daha önce alınan bağımsız vektörlerin farkını örtmesin.
     fark = set()
     for ad, hedef in beklenen.items():
-        if gercek[ad] != hedef:
+        if ad in gercek and gercek[ad] != hedef:
             fark.add(ad)
             print(f'{bulgular.get(ad,"BEKLENMEYEN")} {ad} beklenen={hedef} ölçülen={gercek[ad]}', flush=True)
-    assert fark == bulgular.keys(), (sorted(fark), sorted(bulgular))
+    eksik = beklenen.keys() - gercek.keys()
+    fazla = gercek.keys() - beklenen.keys()
+    assert fark == bulgular.keys() and not eksik and not fazla, (
+        'vektör farkı', sorted(fark), 'raporlu', sorted(bulgular),
+        'eksik', sorted(eksik), 'fazla', sorted(fazla))
     print(f'{derleyici} {mimari}: {len(gercek) - len(fark)} vektör geçti, {len(fark)} raporlu sapma', flush=True)
     return int(siki and bool(fark))
 

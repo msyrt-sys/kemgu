@@ -1,5 +1,6 @@
 """Dalga 43 metin tarayıcısını yerel HTTPS ve PSF kâhiniyle sınar."""
 
+import gorunum139
 import argparse
 from contextlib import ExitStack
 import gzip
@@ -169,7 +170,7 @@ def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, men
         with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=(1280, 800),
                   ag_aygitlari=ag, seri_baglanti=True, cpu_modeli='max,+rdrand') as (q, p, dosya):
             c = SurecConsole(w, q, p, dosya)
-            uygulama_hucre(c, 72, 92, '> ')
+            uygulama_hucre(c, *gorunum139.hucre(), '> ')
             with socket.socket(socket.AF_UNIX) as seri:
                 seri.connect(str(w / 'dalga12-uart.sock'))
                 seri_komut(c, seri, 'ag ayarla 10.0.2.15/24 10.0.2.2', b'AG AYAR OK\n')
@@ -228,7 +229,7 @@ def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, men
                 satir(2, 'Sunucu sayfayı vermedi')
                 git(f'http://{IP}/zaman')
                 bas = monotonic()
-                _, ppm = uygulama_hucre(c, 88, 132, 'Sunucu yanıtı zaman aşımına uğradı', sure=20)
+                _, ppm = uygulama_hucre(c, *gorunum139.yalin(2, satir=2), 'Sunucu yanıtı zaman aşımına uğradı', sure=20)
                 with Image.open(ppm) as kare:
                     kare.save(ornek.with_suffix('.zaman.png'))
                 assert acik_web.ziyaretler[-4:] == ['/parcali', '/kesik', '/yok', '/zaman']
@@ -239,16 +240,16 @@ def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, men
                 satir(4, 'İkinci başlık', on=0x9dd9ff)
                 satir(5, 'Üçüncü başlık', on=0x94dfca)
                 satir(6, 'Normal ')
-                uygulama_hucre(c, 144, 196, 'koyu', on=0xffffff)
-                uygulama_hucre(c, 184, 196, 'eğik', on=0xd4b8ff)
+                uygulama_hucre(c, *gorunum139.yalin(2, sutun=7, satir=6), 'koyu', on=0xffffff)
+                uygulama_hucre(c, *gorunum139.yalin(2, sutun=12, satir=6), 'eğik', on=0xd4b8ff)
                 satir(7, 'Alt satır')
                 satir(8, '• İşaret')
                 satir(9, '1. Bir')
                 satir(10, '2. İki')
                 satir(11, '  örnek', on=0xf8c673)
                 satir(12, '    satır', on=0xf8c673)
-                uygulama_hucre(c, 624, 148, '█', on=0x73d6f5)
-                uygulama_hucre(c, 624, 164, '│', on=0x72839a)
+                uygulama_hucre(c, *gorunum139.yalin(2, sutun=67, satir=3), '█', on=0x73d6f5)
+                uygulama_hucre(c, *gorunum139.yalin(2, sutun=67, satir=4), '│', on=0x72839a)
                 _, ppm = satir(13, ' '.join(['sözcük'] * 9))
                 satir(14, ' '.join(['sözcük'] * 6) + ' son')
                 with Image.open(ppm) as kare:
@@ -259,7 +260,7 @@ def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, men
                 tus_vur(c, 'f', 'ctrl')
                 satir(2, 'Bulunacak metin')
                 c.input('Koyu')
-                _, ppm = uygulama_hucre(c, 144, 196, 'koyu', on=0xffffff, arka=0x285482)
+                _, ppm = uygulama_hucre(c, *gorunum139.yalin(2, sutun=7, satir=6), 'koyu', on=0xffffff, arka=0x285482)
                 with Image.open(ppm) as kare:
                     kare.save(ornek.with_suffix('.bul.png'))
                 tus_vur(c, 'f', 'ctrl')
@@ -289,7 +290,7 @@ def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, men
                 tus_vur(c, 'esc')
                 satir(5, 'Görünür', on=0x9dd9ff)
                 tus_vur(c, 'f4', 'alt')
-                uygulama_hucre(c, 72, 92, '> ')
+                uygulama_hucre(c, *gorunum139.hucre(), '> ')
                 tus_vur(c, 'f1', 'alt')
                 tus_vur(c, 'ret')
                 tus_vur(c, 'b', 'ctrl')

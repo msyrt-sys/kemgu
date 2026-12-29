@@ -64,15 +64,15 @@ def wav_muzik_denetle(kayit, tur):
 
 def muzik(c):
     tus_vur(c, "m", "ctrl", "alt")
-    uygulama_hucre(c, 88, 76, "Müzik", arka=gorunum139.PNC_ODAK)
+    uygulama_hucre(c, *gorunum139.yalin(2, baslik=True), "Müzik", arka=gorunum139.PNC_ODAK)
     tus_vur(c, "l", "ctrl")
     c.input("/diskler/nvme0p1/album")
-    uygulama_hucre(c, 88, 132, "yuk.wav", arka=gorunum139.PNC_ODAK)
+    uygulama_hucre(c, *gorunum139.yalin(2, satir=2), "yuk.wav", arka=gorunum139.PNC_ODAK)
     tus_vur(c, "ret")
-    uygulama_hucre(c, 88, 116, "Oynatılıyor")
-    uygulama_hucre(c, 88, 308, "Liste bitti", satirlar=4)
+    uygulama_hucre(c, *gorunum139.yalin(2, satir=1), "Oynatılıyor")
+    uygulama_hucre(c, *gorunum139.yalin(2, satir=13), "Liste bitti", satirlar=4)
     tikla(c, 471, 82)
-    uygulama_hucre(c, 72, 68, "Terminal 1", arka=gorunum139.PNC_ODAK)
+    uygulama_hucre(c, *gorunum139.baslik(1), "Terminal 1", arka=gorunum139.ODAK)
 
 
 def yurut(c, elf, sure, durak, en_az_tur, dosya, sunucu, *, kabuk_sabit=False):
@@ -81,12 +81,12 @@ def yurut(c, elf, sure, durak, en_az_tur, dosya, sunucu, *, kabuk_sabit=False):
         assert b"HATA" not in sonuc, (emir, sonuc)
     c.expected = c.output()
     c.input("baslat masaustu oturum")
-    uygulama_hucre(c, 72, 92, "> ")
+    uygulama_hucre(c, *gorunum139.hucre(), "> ")
     ayarlar_ac(c)
     c.vurus("f6")
     c.vurus("f6")
     tikla(c, 630, 83)
-    uygulama_hucre(c, 72, 92, "> ")
+    uygulama_hucre(c, *gorunum139.hucre(), "> ")
     adresler = semboller(elf)
     bas = monotonic()
     olcumler = []

@@ -1,0 +1,115 @@
+yol	x	y	adet	gerekçe
+tests/drivers/ag/dalga44_bag_qemu.py	1032	744	1	Sağ alttaki bildirim katmanı
+tests/drivers/disk/dalga41_guncel_qemu.py	1032	744	1	Sağ alttaki bildirim katmanı
+tests/drivers/disk/dalga42_ekran_kahin.py	1224	784	1	Görev çubuğu
+tests/drivers/disk/dalga52_zamanli_yedek.py	1032	744	1	Sağ alttaki bildirim katmanı
+tests/drivers/fs/dalga49_fsck_acilis.py	1032	744	1	Sağ alttaki bildirim katmanı
+tests/drivers/kilavuz137/baglam.py	32	32	1	Ekrana sabitlenen panel veya kilit alanı
+tests/drivers/kilavuz137/baglam.py	32	112	1	Ekrana sabitlenen panel veya kilit alanı
+tests/drivers/kilavuz137/baglam.py	32	128	1	Ekrana sabitlenen panel veya kilit alanı
+tests/drivers/kilavuz137/baglam.py	1112	784	1	Görev çubuğu
+tests/drivers/kilavuz137/oturum.py	8	8	1	Tam ekran metin konsolu
+tests/drivers/kilavuz137/oturum.py	20	611	1	Başlat menüsünün kurulu uygulama sırası
+tests/drivers/uart/dalga44_donanim_qemu.py	1120	720	1	Güç menüsünün tam ekran satırı
+tests/drivers/uart/dalga44_guc_qemu.py	1032	744	1	Sağ alttaki bildirim katmanı
+tests/drivers/uart/dalga44_pil_qemu.py	1112	784	1	Görev çubuğu
+tests/drivers/uart/dalga44_uyku_qemu.py	1120	752	2	Güç menüsünün tam ekran satırı
+tests/drivers/uart/dalga44_yeniden_qemu.py	1120	752	1	Güç menüsünün tam ekran satırı
+tests/qemu/dalga31_izin_kahin.py	304	100	1	İzin sütunu ve ayrı dosya yöneticisinin tablo düzeni
+tests/qemu/dalga31_izin_kahin.py	304	132	1	İzin sütunu ve ayrı dosya yöneticisinin tablo düzeni
+tests/qemu/dalga31_izin_kahin.py	492	74	1	İzin sütunu ve ayrı dosya yöneticisinin tablo düzeni
+tests/qemu/dalga31_izin_kahin.py	492	124	1	İzin sütunu ve ayrı dosya yöneticisinin tablo düzeni
+tests/qemu/dalga32_kilavuz_kahin.py	8	8	2	Tam ekran metin konsolu
+tests/qemu/dalga42_masaustu_kahin.py	32	32	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga42_masaustu_kahin.py	32	48	2	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga42_masaustu_kahin.py	32	64	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga42_masaustu_kahin.py	32	80	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga42_masaustu_kahin.py	168	256	1	Belge açılışında elle taşınan ve üst üste gelen pencereler
+tests/qemu/dalga42_masaustu_kahin.py	168	272	1	Belge açılışında elle taşınan ve üst üste gelen pencereler
+tests/qemu/dalga42_masaustu_kahin.py	200	32	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga42_masaustu_kahin.py	408	40	1	Belge açılışında elle taşınan ve üst üste gelen pencereler
+tests/qemu/dalga42_masaustu_kahin.py	408	544	1	Belge açılışında elle taşınan ve üst üste gelen pencereler
+tests/qemu/dalga42_masaustu_kahin.py	464	96	1	Belge açılışında elle taşınan ve üst üste gelen pencereler
+tests/qemu/dalga42_masaustu_kahin.py	464	112	1	Belge açılışında elle taşınan ve üst üste gelen pencereler
+tests/qemu/dalga42_masaustu_kahin.py	488	178	1	Belge açılışında elle taşınan ve üst üste gelen pencereler
+tests/qemu/dalga42_masaustu_kahin.py	488	682	1	Belge açılışında elle taşınan ve üst üste gelen pencereler
+tests/qemu/dalga42_masaustu_kahin.py	544	234	2	Belge açılışında elle taşınan ve üst üste gelen pencereler
+tests/qemu/dalga42_masaustu_kahin.py	1000	500	1	Açıkta kalan duvar dokusu
+tests/qemu/dalga42_masaustu_kahin.py	1000	512	1	Açıkta kalan duvar dokusu
+tests/qemu/dalga42_masaustu_kahin.py	1008	620	1	Görev çubuğundan açılan takvim katmanı
+tests/qemu/dalga42_masaustu_kahin.py	1008	636	1	Görev çubuğundan açılan takvim katmanı
+tests/qemu/dalga42_masaustu_kahin.py	1032	744	4	Sağ alttaki bildirim katmanı
+tests/qemu/dalga42_saglam_kahin.py	72	108	1	Duvarsız 640×360 oturumun dar terminali
+tests/qemu/dalga42_saglam_kahin.py	72	188	1	Duvarsız 640×360 oturumun dar terminali
+tests/qemu/dalga42_saglam_kahin.py	72	204	1	Duvarsız 640×360 oturumun dar terminali
+tests/qemu/dalga43_masaustu.py	32	32	3	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga43_masaustu.py	32	48	5	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga43_masaustu.py	32	64	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga43_masaustu.py	32	80	2	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga43_masaustu.py	32	96	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga43_masaustu.py	32	112	3	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga43_masaustu.py	32	128	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga43_masaustu.py	64	40	2	Oturum açma veya kilit katmanı
+tests/qemu/dalga43_masaustu.py	64	68	1	Oturum açma veya kilit katmanı
+tests/qemu/dalga43_masaustu.py	72	112	1	Oturum açma veya kilit katmanı
+tests/qemu/dalga43_masaustu.py	88	164	1	Önizleme, geri alma ve EFI kiplerinin özel ayar satırları
+tests/qemu/dalga43_masaustu.py	88	212	5	Önizleme, geri alma ve EFI kiplerinin özel ayar satırları
+tests/qemu/dalga43_masaustu.py	88	228	10	Önizleme, geri alma ve EFI kiplerinin özel ayar satırları
+tests/qemu/dalga43_masaustu.py	88	244	1	Önizleme, geri alma ve EFI kiplerinin özel ayar satırları
+tests/qemu/dalga43_masaustu.py	200	32	2	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga43_masaustu.py	518	350	2	Alt+Tab önizlemesi
+tests/qemu/dalga43_masaustu.py	650	350	1	Alt+Tab önizlemesi
+tests/qemu/dalga43_masaustu.py	760	574	2	Kip değiştirmeden önce elle taşınan pencerenin ekrana sığdırılması
+tests/qemu/dalga43_masaustu.py	824	532	1	Kip değiştirmeden önce elle taşınan pencerenin ekrana sığdırılması
+tests/qemu/dalga43_masaustu.py	946	574	1	Kip değiştirmeden önce elle taşınan pencerenin ekrana sığdırılması
+tests/qemu/dalga43_masaustu.py	1000	480	1	Açıkta kalan duvar dokusu
+tests/qemu/dalga43_masaustu.py	1000	500	1	Açıkta kalan duvar dokusu
+tests/qemu/dalga43_masaustu.py	1032	744	3	Sağ alttaki bildirim katmanı
+tests/qemu/dalga43_masaustu.py	1112	784	1	Görev çubuğu
+tests/qemu/dalga43_surec.py	344	128	1	Süreç davranışı için ayrılan boş alan
+tests/qemu/dalga43_surec.py	1032	744	1	Sağ alttaki bildirim katmanı
+tests/qemu/dalga46_kur_onay.py	8	8	1	Tam ekran metin konsolu
+tests/qemu/dalga46_panik.py	1032	744	1	Sağ alttaki bildirim katmanı
+tests/qemu/dalga47_guc.py	1032	744	3	Sağ alttaki bildirim katmanı
+tests/qemu/dalga47_saat.py	1208	784	1	Görev çubuğu
+tests/qemu/dalga48_guvenli.py	1032	744	1	Sağ alttaki bildirim katmanı
+tests/qemu/dalga50_oturum.py	32	32	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga50_oturum.py	32	96	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga50_oturum.py	64	40	3	Oturum açma veya kilit katmanı
+tests/qemu/dalga50_oturum.py	64	68	2	Oturum açma veya kilit katmanı
+tests/qemu/dalga51_guc_ayari.py	1032	744	1	Sağ alttaki bildirim katmanı
+tests/qemu/dalga52_arama.py	32	32	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga52_baslangic.py	32	32	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga52_baslangic.py	64	40	1	Oturum açma veya kilit katmanı
+tests/qemu/dalga52_baslangic.py	64	68	1	Oturum açma veya kilit katmanı
+tests/qemu/dalga52_baslangic.py	1032	744	1	Sağ alttaki bildirim katmanı
+tests/qemu/dalga52_duzenle.py	16	200	2	Duvar üzerindeki F5 simgesi
+tests/qemu/dalga52_son_dosyalar.py	32	32	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga52_son_dosyalar.py	32	48	4	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga52_son_dosyalar.py	32	64	2	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga52_son_dosyalar.py	32	80	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga53_ilk_acilis.py	64	40	1	Oturum açma veya kilit katmanı
+tests/qemu/dalga53_ilk_acilis_olcum.py	8	784	2	Görev çubuğu
+tests/qemu/dalga53_ilk_acilis_olcum.py	32	64	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/dalga53_ilk_acilis_olcum.py	64	40	2	Oturum açma veya kilit katmanı
+tests/qemu/dalga53_ilk_acilis_olcum.py	64	68	1	Oturum açma veya kilit katmanı
+tests/qemu/gecikme107.py	20	455	1	Başlat menüsünün kurulu uygulama sırası
+tests/qemu/hata109.py	32	32	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/kenar135.py	120	160	1	Elle daraltılıp taşınan pencerenin sınır ölçümü
+tests/qemu/kenar135.py	120	384	1	Elle daraltılıp taşınan pencerenin sınır ölçümü
+tests/qemu/kenar135.py	128	104	2	Elle daraltılıp taşınan pencerenin sınır ölçümü
+tests/qemu/kenar135.py	128	136	1	Elle daraltılıp taşınan pencerenin sınır ölçümü
+tests/qemu/kenar135.py	128	384	1	Elle daraltılıp taşınan pencerenin sınır ölçümü
+tests/qemu/kenar135.py	136	136	1	Elle daraltılıp taşınan pencerenin sınır ölçümü
+tests/qemu/kenar135.py	200	176	2	Elle daraltılıp taşınan pencerenin sınır ölçümü
+tests/qemu/kenar135.py	208	176	1	Elle daraltılıp taşınan pencerenin sınır ölçümü
+tests/qemu/masa100.py	8	8	1	Tam ekran yapılan terminalin çerçevesi ve yeniden sarılan satırlar
+tests/qemu/masa100.py	8	80	1	Tam ekran yapılan terminalin çerçevesi ve yeniden sarılan satırlar
+tests/qemu/masa100.py	8	96	1	Tam ekran yapılan terminalin çerçevesi ve yeniden sarılan satırlar
+tests/qemu/masa100.py	20	455	1	Başlat menüsünün kurulu uygulama sırası
+tests/qemu/masa141.py	32	112	2	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/masa141.py	32	128	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/masa141.py	1208	784	1	Görev çubuğu
+tests/qemu/omur105.py	20	455	2	Başlat menüsünün kurulu uygulama sırası
+tests/qemu/oturum104.py	32	80	1	Ekrana sabitlenen panel veya kilit alanı
+tests/qemu/oturum111.py	20	455	2	Başlat menüsünün kurulu uygulama sırası
