@@ -21,7 +21,8 @@ def goruntu(c):
     bas = sim['__heap_start']
     c.q.call('stop')
     try:
-        if not arm and 'HLT=1' not in c.q.call('human-monitor-command', {'command-line': 'info registers'}):
+        # Yalnız BSP'ye bakmak yetmez: KVM'de öteki çekirdek o anda blok zincirini değiştiriyor olabilir.
+        if not arm and 'HLT=0' in c.q.call('human-monitor-command', {'command-line': 'info registers -a'}):
             return None
 
         def say(ad):
