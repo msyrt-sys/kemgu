@@ -684,10 +684,7 @@ işlev ael_parca(d: &değişken KabukDisk,p: &değişken AelParca) -> tam64 {
     değişken b: Dizi<dtam8> = [];
     eğer n>0 {
         değişken e: metin="dosya kisa okuma";
-        eşleş kd_fat(d,p.yol) { hata(h)=>{e=h;} tamam(fat)=>{
-            değişken f: FatSektor=fat;
-            eşleş kv_aralik_izinle(d,p.yol,&değişken f,p.dosya,s.dosya_ofseti+i,n olarak tam32,1) { hata(h)=>{e=h;} tamam(v)=>{b=v;} }
-        } }
+        eşleş afd_elf_parca(d,p.yol,p.dosya,s.dosya_ofseti+i,n olarak tam32) { hata(h)=>{e=h;} tamam(v)=>{b=v;} }
         eğer (dizi_boyut(b) olarak tam64)!=n {
             eğer metin_uzunluk(e)<256 { afd_kopyala(p.hata_yeri,e); }
             ver 0;
@@ -734,18 +731,18 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x
     }
 }
 // Program tablosu en çok 256 girdidir. Alan denetimlerini elf64_plan yapar.
-işlev ael_plan(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor,g: DizinGirdisi) -> sonuç<Elf64,metin> {
+işlev ael_plan(d: &değişken KabukDisk,y: KabukYol,g: DizinGirdisi) -> sonuç<Elf64,metin> {
     eğer g.dizin_mi { ver hata("dosya degil"); }
     eğer g.boyut>4194304 { ver hata("dosya siniri"); }
     değişken n: tam32=64;
     eğer g.boyut<64 { n=g.boyut olarak tam32; }
-    eşleş kv_aralik_izinle(d,y,f,g,0,n,1) { hata(e)=>{ver hata(e);} tamam(b)=>{
+    eşleş afd_elf_parca(d,y,g,0,n) { hata(e)=>{ver hata(e);} tamam(b)=>{
         eğer dizi_boyut(b)<64 { ver hata("kisa elf"); }
         değişken bas: tam64=ael_bayt::oku_le64(b,32);
         değişken adet: tam32=ael_bayt::oku_le16(b,56);
         değişken tablo: Dizi<dtam8> = [];
         eğer bas>=0 ve bas<=g.boyut ve adet>0 ve adet<=256 ve (adet olarak tam64)<=(g.boyut-bas)/56 {
-            eşleş kv_aralik_izinle(d,y,f,g,bas,adet*56,1) { hata(e)=>{ver hata(e);} tamam(t)=>{tablo=t;} }
+            eşleş afd_elf_parca(d,y,g,bas,adet*56) { hata(e)=>{ver hata(e);} tamam(t)=>{tablo=t;} }
         }
         ver elf64_plan(b,tablo,0,g.boyut);
     } }
@@ -785,7 +782,7 @@ işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi
     eşleş kd_fat(d,y) { hata(h)=>{ver hata(h);} tamam(fat)=>{
         değişken f: FatSektor=fat;
         eşleş kv_bilgi(d,y,&değişken f) { hata(h)=>{ver hata(h);} tamam(g)=>{
-        eşleş ael_plan(d,y,&değişken f,g) { hata(h)=>{ver hata(h);} tamam(e)=>{
+        eşleş ael_plan(d,y,g) { hata(h)=>{ver hata(h);} tamam(e)=>{
             eğer değil elf64_surec(e,183,KG_ELF_ALT,KG_ELF_HEAP) veya (e.giris&3)!=0 { ver hata("ELF surec penceresi veya izinleri"); }
             değişken r: tam64=ael_yeni(pid);
             eğer r==0 { ver hata("surec icin RAM yetmedi"); }
@@ -862,6 +859,7 @@ sabit AEL_OKSUZ: tam64= -1;
         kg_yaz64(r+40,139); kg_yaz64(r+152,va); ver 2;
     }
     değişken num: tam64=kg_oku64(sp+64);
+    eğer (num==41 veya num==43 veya num==47) ve afd_sicak(sp,r,num) { ver 0; }
     eğer num==13 { kg_yaz64(r+40,kg_oku64(sp)); ver 2; }
     eğer num==11 { kg_yaz64(sp,kg_oku64(r+64)); ver 0; }
     eğer num==10 { kg_yaz64(sp,kem_tik_oku()); ver 0; }

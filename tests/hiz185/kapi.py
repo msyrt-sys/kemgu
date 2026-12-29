@@ -9,8 +9,8 @@ import tempfile
 
 KOK = Path(__file__).resolve().parent
 OLAY = {
-    "oku": r"call .*@kdl\.alh?\.",
-    "yaz": r"call .*@kdl\.yazh?\.",
+    "oku": r"call .*@kdl\.al[hk]?\.",
+    "yaz": r"call .*@kdl\.yaz[hk]?\.",
     "yukle": r"load <\d+ x i\d+>, ptr .*, align",
     "sakla": r"store <\d+ x i\d+> .*, ptr .*, align",
     "carp": r" = mul <",

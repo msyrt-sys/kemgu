@@ -1,5 +1,5 @@
 // Sabit katlamayı önlemek için gövdeye parametre olarak aktar.
-işlev serit185(a: Dizi<tam32>, b: Dizi<tam32>, x: tam32) -> tam32 {
+dışa işlev serit185(a: Dizi<tam32>, b: Dizi<tam32>, x: tam32) -> tam32 {
     değişken u: vektör<tam32, 4> = vektor_yukle(a, 0);
     değişken v: vektör<tam32, 4> = vektor_yukle(b, 0);
     değişken k: vektör<tam32, 4> = vektor_doldur(x);
