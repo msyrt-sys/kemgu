@@ -80,14 +80,19 @@ def araclar(im, p, tuslar):
         sol += en+6
 
 
-def terminal(im, p, odak, girdi):
+def terminal(im, p, odak, girdi, gecmis=()):
+    if len(p) != 5:
+        raise ValueError(f"Pencere beş alan gerektirir (no, x, y, en, boy), gelen {len(p)}")
     no, x, y, w, h = p
     cerceve(im, p, f'Terminal {no}', no == odak)
     araclar(im, p, [('Kopyala', 'Ctrl+C'), ('Yapıştır', 'Ctrl+V'), ('Geçmiş', 'PgUp')])
-    yaz(im, x+8, y+64, '> '+girdi)
-    kutu(im, x+24+len(girdi)*8, y+64, 8, 16, r.ON)
-    yaz(im, x+w-120, y+64, 'Enter: komut', r.IPUCU)
-    kutu(im, x+24, y+64, w-32, 1, r.CIZGI)
+    for i, satir in enumerate(gecmis):
+        yaz(im, x+8, y+64+16*i, satir)
+    sat = y+64+16*len(gecmis)
+    yaz(im, x+8, sat, '> '+girdi)
+    kutu(im, x+24+len(girdi)*8, sat, 8, 16, r.ON)
+    yaz(im, x+w-120, sat, 'Enter: komut', r.IPUCU)
+    kutu(im, x+24, sat, w-32, 1, r.CIZGI)
     kutu(im, x+8, y+h-24, w-16, 16, r.ALT)
     yaz(im, x+8, y+h-24, 'Kabuk')
 
@@ -104,14 +109,14 @@ def cubuk(im):
         yaz(im, x, sat, ad, on)
 
 
-def model(gen, yuk, pencereler=None, odak=1, fare=(0, 0), girdi='', menu_acik=False):
+def model(gen, yuk, pencereler=None, odak=1, fare=(0, 0), girdi='', menu_acik=False, *, gecmis=()):
     if (gen, yuk) == (1920, 1080):
-        govde = model(960, 528, pencereler, odak, fare, girdi, menu_acik)
+        govde = model(960, 528, pencereler, odak, fare, girdi, menu_acik, gecmis=gecmis)
         return fiziksel(Image.frombytes('RGB', (960, 528), govde), gen, yuk).tobytes()
     im = Image.new('RGB', (gen, yuk))
     duvar(im)
     for p in (r.pencere(gen, yuk),) if pencereler is None else pencereler:
-        terminal(im, p, odak, girdi if p[0] == odak else '')
+        terminal(im, p, odak, girdi if p[0] == odak else '', gecmis if p[0] == odak else ())
     cubuk(im)
     x, y = fare
     kutu(im, x-3, y, 7, 1, r.BEYAZ)

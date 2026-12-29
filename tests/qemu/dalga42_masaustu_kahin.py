@@ -22,7 +22,9 @@ from surec_imaj import imajlar
 def ekran(c, pencereler, odak, fare, terminaller, asama, *, gecis=(), gen=GEN, yuk=YUK, duvar=False):
     if duvar:
         from masa_model139 import model
-        veri = model(gen, yuk+24, pencereler, odak, fare, terminaller[odak][0][2:])
+        *gecmis, son = terminaller[odak]
+        assert son.startswith('> '), son
+        veri = model(gen, yuk+24, pencereler, odak, fare, son[2:], gecmis=gecmis)
         return ekran_bekle(c, veri[:gen*yuk*3], asama, gen, yuk)
     beklenen = bytearray(kare(pencereler, odak, fare, terminaller, denetimler=True, gen=gen, yuk=yuk, duvar=duvar))
 
@@ -369,12 +371,18 @@ def cubuk_goruntu(gen, n, odak, kucuk, bellek, ag, saat, *, duvar=False, disk="-
 
     if duvar:
         for y in range(4, 24):
-            satir(8, y, 64, BASLIK)
-        yazi(satir, 8, 8, ' KEMGU')
-        yazi(satir, gen - 168, 8, 'TR-Q')
+            satir(8, y, 60, r.SECIM.to_bytes(3, 'big'))
+        for y in range(8, 24):
+            satir(8, y, 48, r.SECIM.to_bytes(3, 'big'))
+        yazi(satir, 8, 8, ' KEMGU', on=r.BEYAZ.to_bytes(3, 'big'))
+        yazi(satir, gen - 168, 8, 'TR-Q', on=r.IPUCU.to_bytes(3, 'big'))
+        for dx in (280, 176, 80):
+            if ilk+adim*n <= gen-dx or dx == 80:
+                for y in range(8, 22):
+                    satir((gen-dx)//8*8-1, y, 1, r.CIZGI.to_bytes(3, 'big'))
         for masa in range(4):
             for y in range(1, 4):
-                satir(gen - 62 + masa * 10, y, 7, bytes.fromhex('68ce96' if masa == 0 else '61748c'))
+                satir(gen - 62 + masa * 10, y, 7, bytes.fromhex('68ce96' if masa == 0 else '8ba1bb'))
     for kimlik in range(1, n + 1):
         x = ilk + adim * (kimlik - 1)
         renk = r.ODAK.to_bytes(3, 'big') if kimlik == odak else CUBUK_ARKA if kimlik in kucuk else BASLIK
@@ -586,12 +594,15 @@ def tus_vur(c, ad, *degistiriciler):
 from gorunum139 import ON, IC as IC_RENK, CIZGI
 
 
-def uygulama_hucre(c, x, y, metin, *, on=ON, arka=IC_RENK, satirlar=1, olcek=1, sure=15, alt_cizgi=False):
+def uygulama_hucre(c, x, y, metin, *, on=ON, arka=IC_RENK, satirlar=1, olcek=1, sure=15, alt_cizgi=False, istem=False):
     gen = len(metin) * 8
     font = font_yukle()
     pikseller = [arka] * (gen * 16)
     for i, harf in enumerate(metin):
         glif_ciz(pikseller, gen, 16, font, i * 8, 0, ord(harf), on, arka)
+    if istem:
+        assert metin.startswith('> ')
+        pikseller[16:gen] = [CIZGI]*(gen-16)
     if alt_cizgi:
         pikseller[-gen:] = [CIZGI]*gen
     gen_ilk = gen
@@ -787,50 +798,55 @@ def pano_kos(c, ornek=None):
     komut = 'baslat masaustu oturum'
     konum = len(c.output())
     c.input(komut)
-    uygulama_hucre(c, 72, 92, '> ')
+    x, y = r.hucre()
+    uygulama_hucre(c, x, y, '> ')
     c.input('echo Pano')
-    uygulama_hucre(c, 72, 108, 'Pano')
-    git(c, 74, 116)
+    uygulama_hucre(c, x, y+16, 'Pano')
+    git(c, x+2, y+24)
     dugme_bekle(c, True)
-    git(c, 75, 116)
-    git(c, 98, 116)
+    git(c, x+3, y+24)
+    git(c, x+26, y+24)
     dugme_bekle(c, False)
     git(c, 1200, 600)
-    uygulama_hucre(c, 72, 108, 'Pano', on=r.IC, arka=r.ON)
+    uygulama_hucre(c, x, y+16, 'Pano', on=r.IC, arka=r.ON)
     tus_vur(c, 'c', 'ctrl')
 
     tus_vur(c, 'f1', 'alt')
     tus_vur(c, 'down')
     tus_vur(c, 'down')
     tus_vur(c, 'ret')
-    uygulama_hucre(c, 88, 76, 'Düzenle', arka=r.PNC_ODAK)
-    git(c, 130, 83)
+    uygulama_hucre(c, *r.baslik(2), 'Düzenle', arka=r.ODAK)
+    bx, by = r.baslik(2)
+    ex, ey = r.belge(2)
+    dx = 320
+    git(c, bx+40, by+4)
     dugme_bekle(c, True)
-    git(c, 450, 83)
+    git(c, bx+40+dx, by+4)
     dugme_bekle(c, False)
     git(c, 1200, 600)
     tus_vur(c, 'v', 'ctrl')
-    uygulama_hucre(c, 408, 100, 'Pano')
+    uygulama_hucre(c, ex+dx, ey, 'Pano')
     tus_vur(c, 'end')
     tus_vur(c, 's')
-    uygulama_hucre(c, 408, 100, 'Panos')
+    uygulama_hucre(c, ex+dx, ey, 'Panos')
     tus_vur(c, 'home', 'shift')
     tus_vur(c, 'c', 'ctrl')
 
-    git(c, 90, 73)
+    git(c, *r.baslik())
     dugme_bekle(c, True)
     dugme_bekle(c, False)
     git(c, 1200, 600)
     tus_vur(c, 'v', 'ctrl')
-    _, yol = uygulama_hucre(c, 72, 124, '> Panos')
+    _, yol = uygulama_hucre(c, x, y+32, '> Panos', istem=True)
     if ornek:
         ornek.write_bytes(yol.read_bytes())
     tus_vur(c, 'c', 'ctrl')
-    uygulama_hucre(c, 72, 124, '^C')
+    uygulama_hucre(c, x, y+32, '^C')
     c.input('yardim')
-    uygulama_hucre(c, 72, 140, 'Pano: Ctrl+C ve Ctrl+V', satirlar=5)
+    uygulama_hucre(c, x, y+48, 'Pano: Ctrl+C ve Ctrl+V', satirlar=5)
     tus_vur(c, 'esc')
-    uygulama_hucre(c, 408, 212, 'Kaydetmeden kapat? E/H', arka=r.ALT)
+    kx, ky = r.kutu(1280, 800)
+    uygulama_hucre(c, kx+dx, ky, 'Kaydetmeden kapat? E/H', arka=r.BOLME, on=r.BEYAZ)
     tus_vur(c, 'e')
     uygulamayi_kapat(c, konum, komut)
     print('DALGA42 PANO OK terminalden düzenleyiciye, değiştirilmiş metin geri, seçimsiz Ctrl+C')
@@ -994,16 +1010,23 @@ def erisim_kos(c, ornek=None):
     komut = 'baslat masaustu oturum'
     konum = len(c.output())
     c.input(komut)
-    uygulama_hucre(c, 72, 92, '> ')
+    tx, ty = r.hucre()
+    uygulama_hucre(c, tx, ty, '> ')
     tus_vur(c, 'f1', 'alt')
     for _ in range(4):
         tus_vur(c, 'down')
     tus_vur(c, 'ret')
-    uygulama_hucre(c, 88, 100, 'Yazı 1x  F2')
+
+    def ayar(sira, ad, deger, olcek, **renk):
+        uygulama_hucre(c, *r.ayar(2, sira, olcek), ad, olcek=olcek, **renk)
+        uygulama_hucre(c, *r.ayar(2, sira, olcek, True), deger, olcek=olcek, **renk)
+
+    secim = dict(on=r.BEYAZ, arka=r.SECIM)
+    ayar(0, 'Yazı', '1x  F2', 1, **secim)
     tus_vur(c, 'f2')
-    uygulama_hucre(c, 88, 100, 'Yazı 2x  F2', olcek=2)
+    ayar(0, 'Yazı', '2x  F2', 2, **secim)
     tus_vur(c, 'f3')
-    uygulama_hucre(c, 88, 132, 'Karşıt tema F3', on=r.BEYAZ, arka=0, olcek=2)
+    ayar(1, 'Tema', 'Karşıt  F3', 2, on=r.BEYAZ, arka=0)
     uygulama_hucre(c, 1000, 500, '        ', arka=0)
 
     def tikla(x, y):
@@ -1012,18 +1035,19 @@ def erisim_kos(c, ornek=None):
         dugme_bekle(c, False)
         git(c, 1200, 600)
 
-    tikla(72, 75)
+    tikla(*r.baslik())
     tus_vur(c, 'f3')
     c.input('echo Ok')
-    _, yol = uygulama_hucre(c, 72, 124, 'Ok', on=r.BEYAZ, arka=0, olcek=2)
+    _, yol = uygulama_hucre(c, tx, ty+32, 'Ok', on=r.BEYAZ, arka=0, olcek=2)
     if ornek:
         ornek.write_bytes(yol.read_bytes())
-    tikla(342, 119)
+    # Ayarlar başlığı artık terminalin altında. İkinci sekmeyi seç.
+    tikla(80+176+8, 800-12)
     tus_vur(c, 'f3')
-    uygulama_hucre(c, 88, 132, 'Normal tema F3', olcek=2)
+    ayar(1, 'Tema', 'Normal  F3', 2)
     tus_vur(c, 'f2')
-    uygulama_hucre(c, 88, 100, 'Yazı 1x  F2')
-    uygulama_hucre(c, 1000, 512, '        ', arka=0x103345)
+    ayar(0, 'Yazı', '1x  F2', 1, **secim)
+    uygulama_hucre(c, 1000, 512, '        ', arka=r.duvar_rengi(512))
     uygulamayi_kapat(c, konum, komut)
     print('DALGA42 ERİŞİM OK 1x, 2x, karşıt tema, terminal girdisi ve geri dönüş')
 
@@ -1056,7 +1080,7 @@ def takvim_kos(c, ornek=None):
     komut = 'baslat masaustu oturum'
     konum = len(c.output())
     c.input(komut)
-    ekran(c,((1,64,64),),1,(0,0),{1:['> ']},'takvim öncesi',gen=1280,yuk=776,duvar=True)
+    ekran(c,(r.pencere(1280, 800),),1,(0,0),{1:['> ']},'takvim öncesi',gen=1280,yuk=776,duvar=True)
     git(c,1220,785)
     dugme_bekle(c,True)
     dugme_bekle(c,False)
@@ -1070,7 +1094,7 @@ def takvim_kos(c, ornek=None):
     dugme_bekle(c,True)
     dugme_bekle(c,False)
     git(c,1210,580)
-    ekran(c,((1,64,64),),1,(1210,580),{1:['> ']},'ikinci tıklama takvimi kapatır',gen=1280,yuk=776,duvar=True)
+    ekran(c,(r.pencere(1280, 800),),1,(1210,580),{1:['> ']},'ikinci tıklama takvimi kapatır',gen=1280,yuk=776,duvar=True)
     uygulamayi_kapat(c,konum,komut)
     print('DALGA42 TAKVİM OK RTC tarihi, hafta sütunları, gün işareti ve kapatma')
 
@@ -1079,7 +1103,7 @@ def programlar_kos(c, ornek=None):
     satir = 'baslat masaustu oturum'
     bas = len(c.output())
     c.input(satir)
-    ekran(c,((1,64,64),),1,(0,0),{1:['> ']},'uygulama menüsü öncesi',gen=1280,yuk=776,duvar=True)
+    ekran(c,(r.pencere(1280, 800),),1,(0,0),{1:['> ']},'uygulama menüsü öncesi',gen=1280,yuk=776,duvar=True)
 
     def menuden(indis):
         tus_vur(c,'f1','alt')
@@ -1088,24 +1112,26 @@ def programlar_kos(c, ornek=None):
         tus_vur(c,'ret')
 
     menuden(5)
-    uygulama_hucre(c,88,100,'+ - * / ve parantez')
+    hx, hy = r.yalin(2)
+    uygulama_hucre(c, hx, hy, '+ - * / ve parantez')
     for tus, mod in (('2',()),('minus',()),('3',()),('4',('shift',)),('4',())):
         tus_vur(c,tus,*mod)
     tus_vur(c,'ret')
-    uygulama_hucre(c,88,116,'> 2*3+4')
-    uygulama_hucre(c,88,132,'= 10')
+    uygulama_hucre(c, hx, hy+16, '> 2*3+4')
+    uygulama_hucre(c, hx, hy+32, '= 10')
     tus_vur(c, '7')
     tus_vur(c, '7', 'shift')
     tus_vur(c, '0')
     tus_vur(c, 'ret')
-    uygulama_hucre(c,88,164,'sifira bolme')
+    uygulama_hucre(c, hx, hy+64, 'sifira bolme')
 
     menuden(1)
+    x, y = r.hucre(3)
     toplam, = struct.unpack('<I', c.mem(c.sayi('uefi_surec_ayirici')+24,4))
     bellek = 100*(toplam-c.bos_cerceve())//toplam
-    uygulama_hucre(c,104,124,f'Bellek {bellek}%')
-    uygulama_hucre(c,104,140,'PID   Durum Dilim  Surec')
-    uygulama_hucre(c,256,156,'masaustu.elf')
+    uygulama_hucre(c, x, y+16, f'Bellek {bellek}%')
+    uygulama_hucre(c, x, y+32, 'PID   Durum  Dilim Surec', alt_cizgi=True)
+    uygulama_hucre(c, x+19*8, y+48, 'masaustu.elf')
     font = font_yukle()
     gen, yuk = 64,16
     cpu = set()
@@ -1118,11 +1144,11 @@ def programlar_kos(c, ornek=None):
 
     def oku():
         g, _, piksel = screendump(c.q.f,yol,c.q.response)
-        return b''.join(piksel[3*(g*y+104):3*(g*y+104+gen)] for y in range(108,124))
+        return b''.join(piksel[3*(g*j+x):3*(g*j+x+gen)] for j in range(y, y+16))
 
     bekle('İzleyici CPU yüzdesi',oku,lambda g:g in cpu,sure=15,surec=c.p)
     tus_vur(c,'z')
-    _, yol = uygulama_hucre(c,256,156,'masaustu.elf')
+    _, yol = uygulama_hucre(c, x+19*8, y+48, 'masaustu.elf')
     if ornek:
         ornek.write_bytes(yol.read_bytes())
     uygulamayi_kapat(c,bas,satir)
