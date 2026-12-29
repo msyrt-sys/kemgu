@@ -1,2 +1,10 @@
 // İlk komuta ek olarak aynı LBA için en çok üç yeniden gönderim yapılır.
 genel işlev disk_yeniden_dene(deneme: tam32) -> mantıksal { ver deneme < 3; }
+
+// Bekleme bütçesi istenen mikrosaniyelerin toplamıdır. İlk ms içinde
+// 8,16,32,64,128,256,496 ile tam sınıra ulaş, sonra 1 ms aralıkla sürdür.
+genel işlev disk_yoklama_us(gecen: tam32) -> tam32 {
+    eğer gecen>=1000 { ver 1000; }
+    eğer gecen>=504 { ver 1000-gecen; }
+    ver gecen+8;
+}

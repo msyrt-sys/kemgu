@@ -243,6 +243,15 @@ dsb sy"# girdi("r",p) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozul
         eğer ret == -1 ve smc == 0 { ret = kas_cpu_on(aff, p, 1); }
         kg_yaz64(p + 136, ret);
         eğer ret != 0 { ver -1; }
+        // Her AP kendi kayıt adresini ve yığınını alır. Geçici başlangıç
+        // damgasının tek yazarı BSP, çevrimiçi işaretinin tek yazarı AP.
+        kg_yaz64(p + 144, bas);
+        i=i+1;
+    }
+    i=1;
+    iken i<n {
+        değişken p: tam64=alan+i*KAS_KAYIT;
+        değişken bas: tam64=kg_oku64(p+144);
         değişken hz: tam64 = kz_cntfrq();
         değişken son: tam64 = kgic_sayac();
         değişken gecen: tam64 = kas_kosan_sure(bas, son, hz);

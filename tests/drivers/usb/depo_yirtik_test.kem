@@ -34,7 +34,9 @@ işlev bekleme_butcesi(is: tam32,evre: tam32,sinir: tam32) -> mantıksal {
             eşleş usb_depo_adim(&değişken s,y) { GcIstek::BellekOku(a,n) => { } _ => { ver yanlış; } }
             eşleş usb_depo_adim(&değişken s,y) {
                 GcIstek::Bekle(us) => {
-                    değişken beklenen: tam32=1000; eğer toplam<1000 { beklenen=125; }
+                    değişken beklenen: tam32=1000;
+                    eğer toplam<1000 { beklenen=toplam+8; }
+                    eğer toplam==504 { beklenen=496; }
                     eğer us!=beklenen { ver yanlış; } toplam=toplam+us;
                 }
                 GcIstek::Hata(e) => { ver toplam==sinir ve metin_esit(e,"usb zaman asimi"); }
@@ -45,7 +47,7 @@ işlev bekleme_butcesi(is: tam32,evre: tam32,sinir: tam32) -> mantıksal {
     } }
 }
 // İki okumada da görülen port olayı için ERDP ilerler. Boş yuvada
-// beklenen süreyi yeni yuvaya taşımadan ilk mikroçerçeveden başla.
+// beklenen süreyi yeni yuvaya taşımadan ilk kısa aralıktan başla.
 işlev halka_ilerleme() -> mantıksal {
     eşleş usb_depo_yeni(65536,8196,4152,1,2,129,0) { hata(e) => { ver yanlış; } tamam(v) => {
         değişken s: UsbDepo=v; s.t=4;
@@ -56,10 +58,11 @@ işlev halka_ilerleme() -> mantıksal {
             eğer s.olay_dongu { eski=0; }
             yaz_le32(y.baytlar,12,eski);
             değişken j: tam32=0;
-            iken j<8 {
+            değişken aralik: tam32=8;
+            iken j<7 {
                 eşleş usb_depo_adim(&değişken s,y) { GcIstek::BellekOku(a,n) => {} _ => { ver yanlış; } }
                 eşleş usb_depo_adim(&değişken s,y) {
-                    GcIstek::Bekle(us) => { eğer us!=125 { ver yanlış; } }
+                    GcIstek::Bekle(us) => { eğer j==6 { aralik=496; } eğer us!=aralik { ver yanlış; } aralik=aralik*2; }
                     _ => { ver yanlış; }
                 }
                 j=j+1;

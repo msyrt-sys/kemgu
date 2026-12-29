@@ -54,7 +54,7 @@ işlev test_olumsuz() -> mantıksal {
                         hata(e) => {
                             eğer tur == 1 ve değil metin_esit(e,"nvme cfs") { ver yanlış; }
                             eğer tur == 3 ve değil metin_esit(e,"nvme komut durumu") { ver yanlış; }
-                            eğer tur == 4 ve (değil metin_esit(e,"nvme zaman asimi") veya a.bekleme != 500) { ver yanlış; }
+                            eğer tur == 4 ve (değil metin_esit(e,"nvme zaman asimi") veya a.bekleme_us != 500000) { ver yanlış; }
                             eğer tur == 5 ve değil metin_esit(e,"nvme tamamlanma kimligi") { ver yanlış; }
                             eğer tur == 6 ve değil metin_esit(e,"nvme cq boyu") { ver yanlış; }
                         }

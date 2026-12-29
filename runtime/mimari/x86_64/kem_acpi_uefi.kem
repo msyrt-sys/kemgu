@@ -159,6 +159,7 @@ işlev uefi_acpi_dok(b: UefiBilgi) -> sonuç<mantıksal,metin> {
  eşleş uefi_tablo_raporu(b,bos,doğru,yanlış) { hata(e) => { ver hata(e); } tamam(v) => {} }
  eşleş uefi_guc_kur(b) { hata(e) => { ver hata(e); } tamam(v) => { } }
  uefi_pil_ara(b);
+ uefi_hpet_basla();
  eşleş uefi_apic_kur(b) {
   hata(e)=>{ver hata(e);}
   tamam(v)=>{uefi_hpet_kalibre(); ver tamam(v);}
@@ -182,6 +183,23 @@ işlev uefi_hpet_esle(d: &değişken CerceveAyirici,b: UefiBilgi) {
     eğer değil genis { fark=fark&4294967295; }
     ver fark;
 }
+// PIT ve LAPIC kalibrasyonunu HPET örnekleme aralığına kat.
+// Tek yazarı açılış işlemcisi. 32 bit sayaçta sarma aralığını genişletme.
+küresel değişken hpet_ilk_tsc: tam64=0;
+küresel değişken hpet_ilk_deger: tam64=0;
+işlev uefi_hpet_basla() {
+    güvensiz {
+        hpet_ilk_tsc=0;
+        değişken a: tam64=kap_hpet;
+        eğer a==0 { ver; }
+        değişken yetenek: tam64=kem_mmio_oku64(a);
+        değişken ayar: tam64=kem_mmio_oku64(a+16);
+        eğer (yetenek&8192)==0 veya hpet_donem(yetenek)==0 veya (ayar&2)!=0 { ver; }
+        kem_mmio_yaz64(a+16,ayar|1);
+        hpet_ilk_tsc=bm_tsc_oku();
+        hpet_ilk_deger=kem_mmio_oku64(a+240);
+    }
+}
 işlev uefi_hpet_kalibre() {
     güvensiz {
         eğer kap_hpet==0 veya kap_tsc_ms<=0 { ver; }
@@ -197,6 +215,14 @@ işlev uefi_hpet_kalibre() {
         değişken tsc: tam64=bm_tsc_oku();
         değişken ilk: tam64=kem_mmio_oku64(a+240);
         değişken fark: tam64=0;
+        değişken son_tsc: tam64=0;
+        // Uzayan AP açılışında veya sayaç sıfırlandıysa eski pencereye dön.
+        eğer genis ve hpet_ilk_tsc>0 ve tsc>hpet_ilk_tsc ve tsc-hpet_ilk_tsc<kap_tsc_ms*200 ve
+            ilk>=hpet_ilk_deger ve ilk-hpet_ilk_deger>=hedef ve ilk-hpet_ilk_deger<=250000000000000/fs {
+            fark=ilk-hpet_ilk_deger;
+            son_tsc=tsc; tsc=hpet_ilk_tsc;
+        }
+        hpet_ilk_tsc=0;
         iken fark<hedef {
             eğer bm_tsc_oku()-tsc>kap_tsc_ms*250 { ver; }
             fark=hpet_fark(a,ilk,genis);
@@ -204,7 +230,8 @@ işlev uefi_hpet_kalibre() {
         eğer fark>250000000000000/fs { ver; }
         değişken sure_ns: tam64=(fark*fs)/1000000;
         eğer sure_ns<15000000 veya sure_ns>250000000 { ver; }
-        değişken tsc_ms: tam64=((bm_tsc_oku()-tsc)*1000000)/sure_ns;
+        eğer son_tsc==0 { son_tsc=bm_tsc_oku(); }
+        değişken tsc_ms: tam64=((son_tsc-tsc)*1000000)/sure_ns;
         eğer tsc_ms<1000 veya tsc_ms>10000000 { ver; }
         kap_tsc_ms=tsc_ms;
         bm_cevrim_us=tsc_ms/1000;
