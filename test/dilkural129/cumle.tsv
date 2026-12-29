@@ -353,7 +353,7 @@ DT-CAL-002.05	[Panik tablosu](panik.md) konak ve yalın makine davranışını a
 DT-YER-001.01	[İmza dizini](yerlesik.md) normal işlevlerle ayrılmış işlemleri ayırır.	üretim	imza	2e94001ec04d70a2d694186effe5fc1f7ca28865f396d9f09e1ecce44c44d77a
 DT-YER-001.02	Sembol tablosundaki işlevler dış kapsamda bulunur.	kabul	DT-YER-001#1	7f3a1d1806dec0f5918b1bde02a735119f2201cd3f756a367df375074ff598ca
 DT-YER-001.03	Ayrılmış işlem yeniden tanımlanamaz veya çağrıda gölgelenemez.	ret	DT-YER-001#2	5d38db44fb3aa7bdb97182f457a2affa42bf0793a20c3ae74351c67100f8dac7
-DT-YER-001.04	[Tanı dizini](tani.md) iki derleyicinin iletilerini ilgili kurala bağlar.	üretim	tani	584e728e30d766ac15c6bf9b62da4150ae25a97e642132f0be4dc8f2ac148b2d
+DT-YER-001.04	[Tanı dizini](tani.md) KEMGU derleyicisinin iletilerini ilgili kurala bağlar.	üretim	tani	455ca252fe50c3d5f0c9d95fbf19ecf8f2471816a78e78c0ca59a4c0ce7c5ed1
 DT-YER-001.05	`--check` başarıda 0, kaynak hatasında 1 döner.	çalışma sonucu	check	f243cfd3858fa41b45cea3f17e05e3f4f4f552f25166ba59e862b4ec8250948c
 DT-YER-001.06	`--checkdump` çıktısı kod, satır ve sütun verir.	çalışma sonucu	dump	0ccc6b83868e90e80bcbae1cbe242524a909571aa0aba99b6726cd3caefe5dbb
 DT-YER-002.01	Normal yerleşiklerde argüman sayısı ve tipler kayıtlı imzaya uyar.	ret	DT-YER-002#2	a2f5288bc8c98edb02c45ae792c5c7734a0a6cb4e2f548cee021b6554ed65587
