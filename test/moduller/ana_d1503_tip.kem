@@ -1,0 +1,17 @@
+// [D-1503] Aynı adlı kendi tipleri, seçili açık tip ve adı yazılmadan tutulan özel tipli değer geçerlidir.
+kullan d1503_a;
+kullan d1503_a::{Acik};
+yapı Giz { b: metin; }
+yapı GizG<T> { c: T; }
+çeşit GizE { C(tam32), D }
+işlev main() -> tam32 {
+    değişken g = Giz { b: "ab" };
+    değişken t: GizG<tam32> = GizG { c: 3 };
+    değişken r = 0;
+    eşleş GizE::C(1) { GizE::C(n) => { r = n; } GizE::D => {} }
+    eşleş t { GizG { c } => { r = r + c; } }
+    değişken ac = Acik { a: 2 };
+    eşleş ac { Acik { a } => { r = r + a; } }
+    değişken k = d1503_a::kur();
+    ver k.x + r + metin_uzunluk(g.b) - 8;
+}

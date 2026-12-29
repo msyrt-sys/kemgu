@@ -1,0 +1,4 @@
+// [D-1504] İşlev tipli sabit yerleşiği dosyanın her yerinde gölgeler, iç modülde de.
+modül m { genel işlev al() -> tam32 { ver metin_uzunluk(4); } }
+sabit metin_uzunluk: işlev(tam32) -> tam32 = |x: tam32| x + 1;
+işlev main() -> tam32 { değişken f = metin_uzunluk; ver m::al() + metin_uzunluk(30) + f(5); }

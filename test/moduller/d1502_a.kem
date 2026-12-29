@@ -1,0 +1,4 @@
+işlev kirk_iki() -> tam32 { ver 42; }
+genel yapı Kap { f: işlev() -> tam32; genel g: işlev() -> tam32; }
+uygula Kap { işlev c(&kendin) -> tam32 { ver kendin.f(); } }
+genel işlev kur() -> Kap { ver Kap { f: kirk_iki, g: || 0 }; }

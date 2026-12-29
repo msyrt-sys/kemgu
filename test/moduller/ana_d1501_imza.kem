@@ -1,0 +1,9 @@
+// [D-1501] Alınmayan modülün özel işlevi, seçilen adaşın imzasını ve tip parametrelerini belirlemez.
+kullan d1501_a;
+kullan d1501_b::{f, g, c, kim};
+işlev main() -> tam32 {
+    değişken a = f;
+    değişken b: işlev(tam64) -> tam64 = g;
+    değişken t = a(c) + b(c);
+    ver (t olarak tam32) + d1501_a::s0() + kim::<tam32, tam64>(1, 1);
+}

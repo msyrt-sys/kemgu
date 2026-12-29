@@ -1,0 +1,11 @@
+// [D-1500] Modül gövdesindeki ad giriş dosyasının adaş işlevine, sabitine, küreseline ya da tipine bağlanmaz.
+kullan d1500_a;
+işlev f() -> tam32 { ver 100; }
+işlev K() -> tam32 { ver 100; }
+işlev metin_uzunluk(s: metin) -> tam32 { ver 90; }
+sabit h: işlev() -> tam32 = || 100;
+küresel değişken L: tam32 = 100;
+sabit G: tam32 = 100;
+yapı Y { b: metin; }
+çeşit C { B, A(metin) }
+işlev main() -> tam32 { ver d1500_a::ic::hepsi() + d1500_a::uzun() + metin_uzunluk("a") - 86; }

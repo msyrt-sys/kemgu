@@ -1,0 +1,30 @@
+// Modülün kendi adları. Giriş dosyaları aynı adları başka tür ve değerle tanımlar.
+işlev f() -> tam32 { ver 1; }
+sabit K: tam32 = 2;
+küresel değişken G: tam32 = 3;
+yapı Y { a: tam32; }
+çeşit C { A(tam32), B }
+modül ic {
+    işlev h() -> tam32 { ver 4; }
+    sabit L: tam32 = 5;
+    genel işlev hepsi() -> tam32 {
+        değişken fp: işlev() -> tam32 = f;
+        değişken hp: işlev() -> tam32 = h;
+        değişken y = Y { a: 6 };
+        değişken c: C = C::A(7);
+        değişken t = 0;
+        eşleş c { C::A(n) => { t = n; } C::B => { t = 0; } }
+        güvensiz { t = t + G; }
+        ver t + f() + K + fp() + h() + L + hp() + y.a;
+    }
+}
+genel işlev uzun() -> tam32 { değişken u: işlev(metin) -> tam32 = metin_uzunluk; ver metin_uzunluk("abc") + u("ab"); }
+genel işlev gen<T>(x: T) -> tam32 { değişken fp: işlev() -> tam32 = f; ver fp() + f() + K; }
+genel işlev kap() -> işlev() -> tam32 { ver || f() + K; }
+özellik O {
+    işlev v(&kendin) -> tam32 { değişken fp: işlev() -> tam32 = f; ver fp() + f() + K; }
+    işlev w<U>(&kendin, u: U) -> tam32 { ver f() + K; }
+}
+genel yapı P { genel z: tam32; }
+uygula O için P {}
+uygula P { işlev top(&kendin) -> tam32 { ver kendin.z + f() + K; } }

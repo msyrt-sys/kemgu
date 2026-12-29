@@ -1,0 +1,4 @@
+kullan d1500_d::{f};
+kullan d1500_e;
+işlev k() -> tam32 { ver 1; }
+genel işlev al() -> tam32 { değişken fp: işlev() -> tam32 = f; ver f() + fp() + k() + d1500_e::f(); }

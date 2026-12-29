@@ -1,0 +1,4 @@
+// [D-1504] Yerleşiğin adını alan sabit yerleşiği gölgeler: skaler sabit çağrılamaz (T006), imza sabitinkidir (T001).
+sabit metin_uzunluk: tam32 = 5;
+sabit metin_esit: işlev(tam32) -> tam32 = |x: tam32| x;
+işlev main() -> tam32 { ver metin_uzunluk("abc") + metin_esit("a"); }
