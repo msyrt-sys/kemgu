@@ -129,6 +129,23 @@ işlev json_dizgi_ekle(sonuc: Dizi<tam8>, s: metin) {
     dizi_ekle(sonuc, 34);
 }
 
+// Tek dizgide yapısal dizin gerekmez. Okurken ASCII dışını da genel
+// yola bırak. Yazarken yüksek baytlar olduğu gibi kopyalanır.
+işlev json_yalin(b: Dizi<tam8>, bas: tam32, bitis: tam32, oku: mantıksal) -> mantıksal {
+    değişken i = bas;
+    iken bitis - i >= 16 {
+        değişken v: vektör<tam8, 16> = vektor_yukle(b, i);
+        eğer json_ozel(v, oku) { ver yanlış; }
+        i = i + 16;
+    }
+    iken i < bitis {
+        değişken x = b[i];
+        eğer x == 34 veya x == 92 veya (x < 32 ve (oku veya x >= 0)) { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
 genel işlev yaz(d: JsonDeger) -> metin {
     // Tek başına yazılan sabit ve sayılarda tampon gerekmez.
     eşleş d {
@@ -139,7 +156,16 @@ genel işlev yaz(d: JsonDeger) -> metin {
             eğer değil (x - x == 0.0) { ver ""; }
             ver json_kesirli(x);
         }
-        JsonDeger::Metin(s) => { }
+        JsonDeger::Metin(s) => {
+            değişken n = metin_uzunluk(s);
+            eğer n >= 128 ve n < 2147483646 {
+                değişken b = metin_baytlari(metin_birlestir(tirnak(), s));
+                eğer json_yalin(b, 1, n + 1, yanlış) {
+                    dizi_ekle(b, 34);
+                    ver metin_baytlardan(b, 0, n + 2);
+                }
+            }
+        }
         JsonDeger::Dizi(ogeler) => { }
         JsonDeger::Nesne(anahtarlar, degerler) => { }
     }
@@ -558,7 +584,7 @@ işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     }
     // Blok sınırını aşan veya kuyrukta kalan sayılar.
     iken b >= 48 ve b <= 57 {
-        eğer a.poz - ilk < 15 { m = m * 10 + ((b - 48) olarak tam64); }
+        eğer a.poz - ilk < 18 { m = m * 10 + ((b - 48) olarak tam64); }
         a.poz = a.poz + 1;
         b = ja_bak(a);
     }
@@ -614,6 +640,11 @@ işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
         // 0'dan ayırt edilemezdi (D-459'un aynı gerekçesi).
         eğer metin_kesirli_gecerli(ham) == yanlış { ver hata("gecersiz ondalik sayi"); }
         ver tamam(JsonDeger::Ondalik(metin_kesirli(ham)));
+    }
+    // 10^18 - 1 tam64'e sığar. Ondalık yolda 15 rakam sınırı korunur.
+    eğer uzun <= 18 {
+        eğer ilk != bas { m = 0 - m; }
+        ver tamam(JsonDeger::Sayi(m));
     }
     // Sözdizimi yukarıda denetlendi. Sınır aşımını sayıyı yeniden
     // biçimlendirmeden ayır. -0 geçerli bir JSON tamsayısıdır.
@@ -694,6 +725,10 @@ işlev ja_nesne(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
 // Genel giriş noktası: tüm girdiyi tüketmeli (arta kalan = hata).
 genel işlev json_ayristir(girdi: metin) -> sonuç<JsonDeger, metin> {
     değişken b = metin_baytlari(girdi);
+    değişken n = dizi_boyut(b);
+    eğer n >= 18 ve b[0] == 34 ve b[n - 1] == 34 ve json_yalin(b, 1, n - 1, doğru) {
+        ver tamam(JsonDeger::Metin(metin_baytlardan(b, 1, n - 2)));
+    }
     değişken a: JsonAyristirici = JsonAyristirici {
         boy: dizi_boyut(b), baytlar: b, dizin: ja_dizin(b), poz: 0, derinlik: 0
     };
