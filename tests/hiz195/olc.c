@@ -43,8 +43,8 @@ static const char *dizgi(KdlBolge *b, const char *p) {
     return t;
 }
 
-static int adet(const char *p, char h) {
-    size_t i=0, n=strlen(p);
+static int adet(const char *p, size_t n, char h) {
+    size_t i=0;
     int k=0;
     for (; i+64<=n; i+=64) {
         uint8x16_t toplam = vdupq_n_u8(0);
@@ -74,9 +74,11 @@ static const char *sinif(KdlBolge *b, const char *p, const char *desen) {
 
 static void dizi(KdlBolge *b, int kem, int suz, int m, int denetle) {
     Dizi *c=NULL;
+    size_t l=0;
     if (!kem) {
         c=kdl_dizi_olustur(b,4);
-        kdl_dizi_kapasite_ayarla(b,c,suz ? D : strlen(s));
+        l=suz ? D : strlen(s);
+        kdl_dizi_kapasite_ayarla(b,c,l);
     }
     int32_t *v;
     int n=0;
@@ -94,7 +96,6 @@ static void dizi(KdlBolge *b, int kem, int suz, int m, int denetle) {
             }
         }
     } else {
-        size_t l=strlen(s);
         v=c->v;
         for (; n+16<=l; n+=16) {
             uint8x16_t q=vld1q_u8((const uint8_t *)s+n);
@@ -148,11 +149,11 @@ int main(int argc, char **argv) {
             if (strcmp(kem ? cevir187(b,s) : dizgi(b,s),metin)) abort();
         } else if (is==1 || is==6) {
             s[(i+1)%N]='b'+(i+1)%7;
-            if ((kem ? (is==1 ? say187bayt(b,s,"Z") : say(b,s,"Z")) : adet(s,'Z'))!=1) abort();
+            if ((kem ? (is==1 ? say187bayt(b,s,"Z") : say(b,s,"Z")) : adet(s,strlen(s),'Z'))!=1) abort();
         } else if (is==8) {
             if (kdl_metin_baytlari_r(b,s)->n!=N+3) abort();
         } else if (is==9) {
-            if ((kem ? bayt_say(b,hazir,'Z') : adet(s,'Z')) != 1) abort();
+            if ((kem ? bayt_say(b,hazir,'Z') : adet((const char *)hazir->v,hazir->n,'Z')) != 1) abort();
         } else if (is==2) {
             s[(i+1)%N]='b'+(i+1)%7;
             const char *p="Z[0-9]{2}";
