@@ -80,3 +80,23 @@ Araçtaki konak ve yapı üreticileriyle iki derleyicide 4055 ölçüm ve
 karması denetlendi, sonuçları yeniden koşulmadan korundu. Eski ve yeni
 sonuç tabloları birebir aynı. Tabanın eksik 6 sonuç ve 26 AST/token
 satırı ile yeni örneğin 3 sonuç ve 2 AST/token satırı ayrı sayıldı.
+
+## Kapanış
+
+30 Aralık 2026, 02.25 +03 · Yaklaşık 26 dakika. Altı bölüm işlendi.
+Görevdeki 26 hedeften 25'i geçti. Kalan altın sonuç kapısının yalnız
+konak bölümü yukarıdaki yöntemle denetlendi. Köprü ayrıca kart ve
+323 testi geçirdi. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
+Son `--taban 98d247269` önizlemesi de `test_tumu` seçtiğinden
+`make test_secili` yerine görev kapıları kullanıldı.
+
+- [x] 02.24 · Kapanış kapısı son koşum 7,52 sn. 14 komut sınırı,
+  7 vektör yükü, 10 çağrı biçimi, 2 hedef, 100000 rastgele girdi,
+  3 panik. 7 IR bozması ile 9 geçici derleyici bozmasının 16'sı da yakalandı.
+- [x] 02.24 · Araçla yenilenen altın çıktıda 4573 satır, sıfır fark.
+  Altın tablolarda hiçbir eski satır değişmedi. Sabotaj158 envanteri
+  897 kayıt, otomatik çözülemeyen 172 kayıt, sıfır hata.
+- [x] 02.24 · `calistir_altin_cikti`, `calistir_sabotaj158`,
+  `calistir_uretilenler` (65 dosya), `lint`, iki belge ve iki kapı
+  kayıt denetimi yenileme sonrasında geçti. Üretilen dört dosya
+  ayrı son commit'e ayrıldı. Görev dosyası değişmedi.
