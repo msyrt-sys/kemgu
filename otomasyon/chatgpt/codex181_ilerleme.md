@@ -11,3 +11,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - Beş soket, 32 dolu e1000e tanımlayıcısı, VirtIO tek tampon kilidi ve sayaç sarması. Eski kod ve pompa geri alındığında 21. Yeni kodda beşinci soketin sıra ve alarmı sabit, atılan 0, tamamlanınca sekiz kesit.
 - Seçici tam takım. `calistir_onarim181 calistir_hiz176` 41 sn, atlama yok. İletim hatası denetimi ve 16 KiB okuma korundu.
+
+## 3. Y2 · 20.07
+
+- Gerçek ABI okuma kolunda önce 32 (RST), erken dönüş kalkınca 34 (EOF), yalnız -11 bekleyince 35 (poll). Son durumda bekleme, sıfır boy, önce veri sonra -104, -110 ve beş kapanış durumu geçti. Geri alma 32.
+- Seçici tam takım. `calistir_onarim181 calistir_kem_os_arm_ag` 359 sn. ARM KVM 1 MiB TCP, 1048459 bayt HTTP, kabuk, masaüstü ve 123 IR örneği geçti. Küçük RAM'li konuklarda üst bellek alt deneyi atlandı.

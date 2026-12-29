@@ -1,6 +1,6 @@
 // Gerçek soket ve fd yerleşimi. python3 -c 'print(4*8, 8*536, 32*1024//8)'
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8 };
-kullan drivers::ag::tcp::{ TcpBag,tcp_yeni,tcp_cikar,tcp_sure,TCP_BAGLI,TCP_KAPALI,TCP_KAPAT_BEKLE,TCP_KAPANIYOR,TCP_SON_ACK,TCP_SURE_BEKLE };
+kullan drivers::ag::tcp::{ TcpBag,tcp_yeni,tcp_oku,tcp_yaz,tcp_rx_tuket,tcp_cikar,tcp_sure,TCP_BAGLI,TCP_KAPALI,TCP_KAPAT_BEKLE,TCP_KAPANIYOR,TCP_SON_ACK,TCP_SURE_BEKLE };
 yapı Kart { model: tam32; mac: tam64; }
 yapı ArmAg { ar: Kart; tx: Dizi<dtam8>; taban: tam64; tcp_bayt: Dizi<dtam8>; }
 yapı AvElfAg { ag: ArmAg; }
@@ -50,6 +50,10 @@ işlev bagla() -> tam64 {
         ver k;
     }
 }
+işlev kis_buf_oku8(c: tam64,i: tam32) -> tam32 { ver 0; }
+işlev kis_buf_yaz8(c: tam64,i: tam32,x: tam32) {}
+işlev afd_aralik(c: tam64,n: tam64,y: mantıksal) -> mantıksal { ver doğru; }
+işlev av_ag_bekle(t: tam64,s: tam64) -> tam64 { ver -11; }
 işlev main() -> tam32 {
     değişken alan: Dizi<tam64> = [];
     iken dizi_boyut(alan)<4096 { dizi_ekle(alan,0); }
@@ -71,6 +75,21 @@ işlev main() -> tam32 {
         eğer giden!=0 veya atilan!=0 veya (*t).tx_ucus!=0 veya (kg_oku64(k+872)&4)!=0 { ver 23; }
         bitti=doğru; av_ag_pompa(&değişken v);
         eğer giden!=8 veya (*t).tx_ucus!=4288 { ver 24; }
+        değişken b: TcpBag=tcp_yeni(1,2,10,20,1,bayt_sifir(32),bayt_sifir(32));
+        b.durum=TCP_BAGLI; *t=b;
+        eğer oku181(&değişken v,k,1)!= -11 { ver 30; }
+        b.durum=TCP_KAPALI; b.hata_kodu= -104; b.rx_boy=1; *t=b;
+        eğer oku181(&değişken v,k,0)!=0 veya oku181(&değişken v,k,8)!=1 { ver 31; }
+        eğer oku181(&değişken v,k,8)!= -104 { ver 32; }
+        b.rx_boy=0; b.hata_kodu= -110; *t=b;
+        eğer oku181(&değişken v,k,8)!= -110 { ver 33; }
+        b.hata_kodu=0;
+        için durum: [TCP_KAPALI,TCP_KAPAT_BEKLE,TCP_KAPANIYOR,TCP_SON_ACK,TCP_SURE_BEKLE] {
+            b.durum=durum; *t=b;
+            eğer oku181(&değişken v,k,1)!=0 { ver 34; }
+            av_ag_pompa(&değişken v);
+            eğer (kg_oku64(k+872)&1)==0 { ver 35; }
+        }
     }
     ver 0;
 }

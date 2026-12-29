@@ -43,6 +43,15 @@ def soket():
     kod += govde(v, "av_ag_pompa")
     if "işlev arm_ag_tx_hazir(" in m:
         kod += govde(m, "arm_ag_tx_hazir")
+    kod += govde(v, "av_tcp_oku")
+    abi = govde(v, "av_elf_tcp")
+    kod += """işlev oku181(v: &değişken AvElfAg,k: tam64,d: tam64) -> tam64 {
+    güvensiz {
+        değişken num: tam64=79; değişken c: tam64=0;
+        değişken s: tam64=k+832; değişken t: tam64=0;
+        değişken p: *TcpBag=(k+AV_BAG) olarak *TcpBag;
+        değişken b: TcpBag=*p;
+""" + abi[abi.index("        eğer num!=78"):]
     dene("soket", kod + oku(DIZIN / "soket.kem.in"))
 
 

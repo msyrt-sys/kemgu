@@ -546,7 +546,7 @@ işlev arm_ag_ad(a: &değişken ArmAg,ad: metin) -> tam64 {
 // Ağ modüllerinin bölme/sınır denetimleri ARM çekirdeğinin mevcut panik yolunu kullanır.
 çıplak işlev kdl_panik(m: metin) { kem_panik(m); }
 
-kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, tcp_yeni, tcp_aktif, tcp_baslik, tcp_al, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_sure, tcp_cikar, tcp_kapat_iste, tcp_red, TCP_BAGLI, TCP_FIN_2, TCP_KAPAT_BEKLE, TCP_KAPALI, TCP_SURE_BEKLE };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, tcp_yeni, tcp_aktif, tcp_baslik, tcp_al, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_sure, tcp_cikar, tcp_kapat_iste, tcp_red, TCP_BAGLI, TCP_FIN_2, TCP_KAPAT_BEKLE, TCP_KAPANIYOR, TCP_KAPALI, TCP_SURE_BEKLE };
 kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_ilk, http_alan, http_istek, http_parca_boyu, HttpUrl, http_url, http_yon,
     http_indirme_istegi, http_icerik_araligi_oku, HTTP_GZIP, HTTP_DIGER, http_crlf, http_goreli, http_gzip_kabul,
     http_aralik_oku, http_aralik_sinirla, http_icerik_araligi_yaz };
