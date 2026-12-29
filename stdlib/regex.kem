@@ -764,20 +764,31 @@ işlev rx_sabit_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8
 }
 
 işlev rx_tampon(r: &değişken Regex, nyuva: tam32) -> RxTampon {
-    değişken damga: Dizi<tam32> = [];
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(r.op) { dizi_ekle(damga, 0); i = i + 1; }
-    değişken yuva: Dizi<tam32> = [];
-    i = 0;
-    iken i < nyuva { dizi_ekle(yuva, 0 - 1); i = i + 1; }
+    // Sabit yolda yalnız geçiş tablosu kullanılır. Pike dizileri
+    // gerekirse ilk yazımdan önce birbirinden bağımsız olarak kurulur.
+    değişken bos: Dizi<tam32> = [];
     değişken t = RxTampon {
         gecis: [], kabul: 0, sabit_boy: 0,
-        damga: damga, nesil: 0,
-        et_pc: [], et_bas: [], et_y: [], et_say: 0,
-        so_pc: [], so_bas: [], so_y: [], so_say: 0,
-        yigin: [], yuva: yuva, es_bas: 0 - 1, es_son: 0 - 1
+        damga: bos, nesil: 0,
+        et_pc: bos, et_bas: bos, et_y: bos, et_say: 0,
+        so_pc: bos, so_bas: bos, so_y: bos, so_say: 0,
+        yigin: bos, yuva: bos, es_bas: 0 - 1, es_son: 0 - 1
     };
     rx_gecis(r, &değişken t);
+    eğer t.sabit_boy > 0 { ver t; }
+    değişken i = 0;
+    iken i < dizi_boyut(r.op) { dizi_ekle(bos, 0); i = i + 1; }
+    değişken yuva: Dizi<tam32> = dizi_olustur(nyuva);
+    i = 0;
+    iken i < nyuva { dizi_ekle(yuva, 0 - 1); i = i + 1; }
+    t.yuva = yuva;
+    t.et_pc = [];
+    t.et_bas = [];
+    t.et_y = [];
+    t.so_pc = [];
+    t.so_bas = [];
+    t.so_y = [];
+    t.yigin = [];
     ver t;
 }
 
