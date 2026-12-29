@@ -60,7 +60,7 @@ def kos(kok, d):
         assert q.call("query-status")["status"] == "running"
         # İkinci isteğin görünmesi için önceki düğme olayı tüketilmiş olmalı.
         c.input("echo devam")
-        satiri_bul(c, "devam", pencere=(64, 64))
+        satiri_bul(c, "devam", baslangic=gorunum139.hucre())
         q.call("system_powerdown")
         uygulama_hucre(c, 1032, 744, "Kapatılsın mı? E/H", arka=gorunum139.ALT)
         q.call("send-key", {"keys": [{"type": "qcode", "data": "e"}]})
