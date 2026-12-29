@@ -2,6 +2,28 @@
 from pathlib import Path
 from yuzey import Deney
 
+# Gerekçeyi ölçümden çıkaramayız. Kimlik değiştiğinde burada yeniden incele.
+GEREKCE = {
+    1601475966: '(1197, 1472, 1568) ham_basi_mi açılış tırnağını arıyor. Üç eksik başlangıç da ham_emit çağrılmadan ayrıştı.',
+    381481224: '(2314, 2345) bekle tanımlı ama çağrısı yok. Bozuk imzalar ve eksik noktalı virgül, kodlu bekle_k yoluna gitti.',
+    888915558: '(2543, 2969 → 2410, 2416) parse_generic_args iki yerde de açılış işaretine bakıldıktan sonra çağrılıyor. Boş tür listesinde aynı kodu üreten sonraki dal çalıştı.',
+    2053744356: '(3826, 3849, 3887, 3898) Şablon, çıktı ve girdi ayrıştırıcıları metin olmayan belirteci asm_kisit_al öncesinde reddetti.',
+    244295270: '(26864 → 26961–26962) Üç bağlamada da T001 daha önce kaydedildi. yon_ters_ekle aynı konum ve kodu görünce ikinci kaydı atlıyor.',
+    823599072: '(26890–26893) Üç vektör doldurma uyuşmazlığında T001 başka noktadan geldi. Bu dal hem bilinmeyen ifade tipi hem bilinen uyumsuz öğe istiyor.',
+    824075424: '(27086–27096) Bilinmeyen dönüş tipi yolu ve yön uyuşmazlığı birlikte gerekli. Üç başvuru dönüşünde de T020 başka noktadan geldi.',
+    796586243: '(27093–27099) Opak dönüşe skaler verilince tam tür karşılaştırması T020 kaydetti. Sonraki dugumde_hata_var aynı tanıyı önlüyor.',
+    1484636565: '(27124, 27128 → 26961–26962) Üç dönüşte de T020 zaten var. yon_ters_ekle aynı kodu aynı konuma ikinci kez eklemiyor.',
+    155220666: '(29262, 29266–29267) İşlev değerleri için tam imza ve bilinmeyen tip dönüşleri ad denetiminden önce. Üç adla da bu son muafiyet görülmedi.',
+    1942337954: '(30665–30680, 30775–30776) Bağlamlı dizide beklenen öğe türü biliniyorsa ilk döngüden dönülüyor. Üç ikinci öğe de daha önce T013 aldı.',
+    1983465622: '(35810–35817, 35926 → 30924) t006_kontrol yalnız yol veya tanımlayıcı hedefe çağrılıyor. İndisli çağrılar islev_degeri_cagrisi tarafından reddedildi.',
+    1948956894: '(30979–30983) Yerel işlev, seçimlik ve dizi çağrılarında önceki işlev muafiyeti veya bilinen bileşik tür yolu çalıştı. Başka türler için erişim kanıtlanmadı.',
+    1958842541: '(42292–42310, 42341–42342) İç çağrı çevriminde rt_sessiz açıkken RT003 bilgisi rt_dongu ile üst çağrıya aktarılıyor. İki, üç ve dört işlevli çevrimde asıl kayıt dışarıda.',
+    1482635828: '(2138–2140, 44251) Yedek P000 için pozitif hata sayacı ve boş ph_kod birlikte gerekli. ph_ekle ilk hatayı kaydeder, yinelenen konumu ancak bir kayıt varsa atlar. Üç bozuk girişte de kodlu tanı var.',
+    1081054956: '(34516) dg_ky içinde kaynağı okunmayan modülün adı aranır (D-1280). Tarama --arayuz-dizini kullanmaz, kaynak hep eldedir. calistir_arayuz ana_d1280_adas ile sınar.',
+    420073060: '1(), doğru(), metin, kesirli, boş, dizi ve karakter çağrılarında 35926 önce islev_degeri_cagrisi çağırır. 30924’te bilinen işlev dışı tip T006 ile döner, 35927’deki literal_dugum_mu çalışmaz.',
+}
+
+
 # Satır numarası yerine sabit nokta kimliği. Her aile üç farklı kaynak üretir.
 def bicimler():
     yield (1601475966,), ['r', 'r#', 'r##ad']
