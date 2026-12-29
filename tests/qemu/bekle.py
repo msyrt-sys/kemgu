@@ -70,7 +70,7 @@ def konuk_izle(surec, komut, seri):
 
 
 @contextmanager
-def dosya_bildirimi(yol):
+def dosya_bildirimi(yol, surec=None):
     """UART yazımında veya QMP soketi oluşturulunca uyan. Sonucu her zaman asıl kâhin belirler."""
     if callable(yol):
         # Aynı UART üzerinde ardışık satırlar açık izleyiciyi paylaşabilir.
@@ -89,6 +89,7 @@ def dosya_bildirimi(yol):
     if fd < 0:
         yield None
         return
+    cikis = None
     try:
         # İlk okumadan önce izle. Henüz oluşmayan dosyada eski yoklama
         # aralığı korunur. Dizin için IN_CREATE, seri dosya için
@@ -99,13 +100,25 @@ def dosya_bildirimi(yol):
             return
         olaylar = select.poll()
         olaylar.register(fd, select.POLLIN)
+        # UART susarken ölen konuğu da aynı poll uyandırsın. Eski çekirdek,
+        # izin kısıtı ve Popen olmayan denemelerde süreli yoklama korunur.
+        if hasattr(os, 'pidfd_open') and isinstance(surec, subprocess.Popen):
+            try:
+                cikis = os.pidfd_open(surec.pid)
+            except OSError:
+                pass
+            else:
+                olaylar.register(cikis, select.POLLIN)
 
         def degisimi_bekle(kalan):
             # UART susarken de süreç çıkışı ve ilerleme sınırını denetle.
-            if olaylar.poll(min(250, max(1, int(kalan*1000)))):
-                os.read(fd, 4096)
+            for kaynak, olay in olaylar.poll(min(250, max(1, int(kalan*1000)))):
+                if kaynak == fd and olay & select.POLLIN:
+                    os.read(fd, 4096)
         yield degisimi_bekle
     finally:
+        if cikis is not None:
+            os.close(cikis)
         os.close(fd)
 
 
@@ -117,7 +130,7 @@ def bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None,
             saat = iz[0]
         if ilerleme is None:
             ilerleme = iz[1]
-    with dosya_bildirimi(bildirim) as degisim:
+    with dosya_bildirimi(bildirim, surec) as degisim:
         return _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim)
 
 
