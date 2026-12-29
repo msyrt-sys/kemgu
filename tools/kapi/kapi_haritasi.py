@@ -183,13 +183,17 @@ def harita_oku(dizin=DIZIN_HARITA, surucu=SURUCU_TABLOSU):
     return "\n".join(satirlar) + "\n"
 
 
+def tutan_desenler(kurallar, yol):
+    return (d for d in kurallar if fnmatchcase(yol, d.removeprefix("+")))
+
+
 def eslesme(kurallar, yol):
     """Tutan satırlar ve kapıları. Eşleşmeyen yolun politikası çağırana aittir."""
     desenler = []
     normal = False
-    for desen in kurallar:
+    for desen in tutan_desenler(kurallar, yol):
         ek = desen.startswith("+")
-        if (ek or not normal) and fnmatchcase(yol, desen.removeprefix("+")):
+        if ek or not normal:
             desenler.append(desen)
             normal |= not ek
     return desenler, frozenset().union(*(kurallar[d] for d in desenler))
