@@ -38,3 +38,37 @@ ile okudum. Tam takım seçilirse `test_secili` de onu başlatacağından çalı
   Harita kapanışta yenilenecek. Aynı tarifin iki Python komutu doğrudan
   geçti (55 sn, 13 araç testi, 129 koşum, 36 ret, 0 parça, 141 açıklamalı
   kitaplık örneği). Tam takım başlatılmadı.
+
+## C · Kalıcı denetim ve teslim (07.16)
+
+- Seçici C bölümünde de `test_tumu` verdi. A, B, C için tam takım
+  başlatılmadı. [C154-004](../../docs/drivers/codex154_bulgular.md#c154-004--seçim-ve-üretilen-harita)
+  seçim gerekçesini açıklar. Görevde ayrı bir ek havuz belirtilmedi.
+- Envanterin ilk 138 kaydına yeni dizinle sekiz arşiv kaydını ekledim.
+  147 yolun tamamı Git listesiyle eşleşti. 107 güncel Markdown dosyasından
+  biri dizinin kendisi, kalan 106 belge beş okur başlığına dağılıyor.
+  31 tarihî yolun 12'si arşivde, altısı yönlendirme, 13'ü yerinde.
+- `python3 -B tools/belge/iddia154.py` son raporu
+  `build/iddia154-6b1yrzh0/iddialar.tsv` içinde. Güncel 25.894 ve tarihî
+  9.955 aday ayrı sayıldı. Güncel tarafta 1.517 yol, 245 hedef, 369 bayrak,
+  392 komut, 271 konuk komutu, 774 tanı, 11.819 anahtar sözcük eşleşmesi
+  ve 9.864 sayı var. Güncel kayıtlarda `yok` sonucu sıfır.
+  Sayıların ve statik komutların sınırları bulguların son bölümünde.
+- `make -j2 -f Makefile -f tests/drivers/mk/154-belge.mk calistir_belge154 calistir_belge_baglari`
+  geçti. Son koşum bağ denetimi dahil 18,593 sn. Bağ kapısı bir kez çalıştı
+  (148 belge). Yeni kapıda 362 kabul, 105 beklenen ret ve 176 imza geçti.
+  Sağlam örnekler kabul edildi, 26 bozuk örnek beklenen gerekçeyle reddedildi.
+  Şablonlar bellekte değiştirildi. İkili ve izlenen kaynaklar bozulmadı.
+- `python3 -B tools/kapi/yuzey_haritasi.py --yaz` yalnız kapı sayısını
+  değiştirdi. Bu tablo ayrı son commit'te. Ardından
+  `make -j2 calistir_kitap calistir_kapi_kayit calistir_kapi_kapsam calistir_uretilenler calistir_anahtar_kelime_kapisi`
+  geçti (74,681 sn). Kitapta 13 araç testi, 129 koşum, 36 beklenen ret,
+  0 parça, 141 açıklamalı kitaplık örneği var. 960 farklı kapı, 94 gerekçeli
+  istisna, 631/631 çağrı kalıbı, 65 güncel ürün ve 46/46 sözcük doğrulandı.
+- `make -j2 -f Makefile -f tests/drivers/Makefile.drivers lint` uyarısız
+  geçti (38,979 sn). A bölümündeki köprü dahil tüm teslim günlüklerinde
+  çıkış 0, atlama kaydı yok. Günlükler bu ağaçta `build/b154/` altında
+  `gateC.log`, `teslim.log`, `lint.log`, `bridge.log` ve `raporC.log`.
+- `git diff --check ab70cbbf` temiz. Taban farkı yalnız görev kapsamındaki
+  yollarda. Korunan belgeler, görev dosyası, derleyici ve kök Makefile aynı.
+  Ağ ve fiziksel donanım kullanılmadı. Yalnız yerel commit oluşturuldu.
