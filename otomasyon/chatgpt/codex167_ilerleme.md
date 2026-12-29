@@ -19,3 +19,9 @@
 - 14.10 · Kısa dayanıklılık dört turda 103,278 sn, 2 blok ve 70.816 bayt. Yerleşim164, Sabotaj158, Senaryo167, kapı kaydı, kapsam, bütçe, Belge154 ve belge bağları geçti. ChatGPT köprüsü tekrar 322/322.
 - 14.11 · ARM açılışında doğrudan TCG ölçümü 49,33 ms ile 40 ms sınırını aştı. Dış TCG 49,53 ms, yerel KVM 39,36 ms. Eski yavaş yolu ayrıca ölçmek için yalnız build altında bir kopya hazırladım.
 - 14.16 · Donanım, uyku (S3 açık ve kapalı), USB, yeniden başlatma, EFI ayarı, ZIP yazma, ağ ayarı ve Ext2 izinleri geçti. Toplam 58/60. Dalga 56 artık T040 yerine tahsis reddi veriyor. Genel tahsis ile dizi büyütme ayrı iletiler üretiyor. Dönüş kodu 3 ve tam ileti karşılaştırması korunarak yeni koşum başladı.
+- 14.18 · Dalga 56’da sonraki IR ve FAT denetimlerini ayrıca build kopyasında denedim. Yalnız bu ara deneyde pahalı iki komutu atladım. Sonuç tablosunda baştan sona gerçek hedefin kodunu kullanıyorum.
+- 14.20 · Yedişer açılışın hızlı ve yavaş yol ortancaları TCG’de 45,52 ve 146,15 ms, KVM’de 11,88 ve 136,58 ms. KVM 40 ms sınırında kaldı. TCG’ye 75 ms tanımladım. Tam tanı yolunu süreye bakmadan reddeden denetim, yavaş kopyada 1 döndü.
+- 14.24 · Çekirdek S3 vektörünü yalnız TCG kimliğinde kuruyor. Dalga 44 uyku ve 51 güç ayarı TCG’de geçti. Dört gerçek betiğin beş eksik önkoşulu ayrı ayrı sınandı. Her biri tam bir ATLANDI satırı üretti.
+- 14.25 · ARM tarifine seçenek ekleyince kapı kapsamı eski çağrıyı aradı. TCG sınırını 167 alt tarifinde hedefe özel değişkene taşıdım. Kapsam 631/631. Seçici önizlemesi yine tam takım seçti. Paralel koşum eki gereği çalıştırılmadı.
+- 14.29 · İçe aktarma yolları için yalıtılmış ikinci giriş eklendi. Ses, A/B, güncelleme, kanal ve bildirim tekrar geçti.
+- 14.32 · Son tarifle TCG 37,23 ms, KVM 10,79 ms. Fare ilk ölçüm ve iki tekrarında geçti. 4 sn sınırı aynı.
