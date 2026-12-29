@@ -85,8 +85,8 @@ def cozum(ham):
     return veri
 
 
-def arm_olc(w, elf, cpu, imaj, tcg=False, gozlem=None):
-    ek = eklenti(w.parent) if tcg else []
+def arm_olc(w, elf, cpu, imaj, tcg=False, gozlem=None, izle=False):
+    ek = eklenti(w.parent, izle) if tcg else []
     with kabuk_ac(w, imaj, dosyalar={'bin': elf}, ek=('-no-reboot', *ek)) as (c, q, ms):
         tek, = q.call('query-cpus-fast')
         assert q.call('query-kvm')['enabled'] != tcg
@@ -103,16 +103,18 @@ def arm_olc(w, elf, cpu, imaj, tcg=False, gozlem=None):
         return v, {k: v[k]*1e9/hz for k in IS}, ms*1e6
 
 
-def eklenti(w):
+def eklenti(w, izle=False):
     say = w/'say.bin'
-    say.write_bytes(bytes(512))
+    with say.open('wb') as f:
+        f.truncate(4096+4*(64+3*2**20) if izle else 512)
     so = w/'say.so'
-    subprocess.run(['cc', '-shared', '-O2', '-Wall', '-Werror', '-fPIC', D/'say.c', '-o', so], check=True)
+    subprocess.run(['cc', '-shared', '-O2', '-Wall', '-Werror', '-fPIC', *(['-DIZ203'] if izle else []), D/'say.c', '-o', so], check=True)
     return ['-plugin', f'{so},yol={say}']
 
 
 def oku_say(w):
-    return struct.unpack('=64Q', (w/'say.bin').read_bytes())
+    with (w/'say.bin').open('rb') as f:
+        return struct.unpack('=64Q', f.read(512))
 
 
 def sayim(w, v):
