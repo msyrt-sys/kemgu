@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 from konuk import konuk
+from kurtarma import Kurucu, olcum
 
 EV = Path.home()
 HEDEF = EV / ".local/kemgu"
@@ -31,6 +32,11 @@ def kos(*komut, cikti=None, hata=None, dizin="."):
 
 def belge():
     metin = Path("Kurulum.md").read_text(encoding="utf-8")
+    tablo = metin.partition("| Davranış | Deneme |")[2]
+    adlar = set(re.findall(r"`Kurucu\.(test_\w+)`", tablo))
+    beklenen = {ad for ad in vars(Kurucu) if ad.startswith("test_")}
+    if not beklenen or adlar != beklenen:
+        raise ValueError(f"Kılavuzdaki kurtarma denemeleri farklı: {adlar ^ beklenen}")
     bloklar = re.findall(r"^```(\w+)\n(.*?)^```$", metin, re.M | re.S)
     if [ad for ad, _ in bloklar] != ["shell", "shell", "shell", "text", "shell"] or metin.count("```") != 10:
         raise ValueError("Kurulum komut blokları değişti")
@@ -62,6 +68,11 @@ def belge():
         raise ValueError("Kurulum yolları veya komutları farklı")
     for argv, sonuc in zip(adimlar[:-1], [None, "1.0.0-aday1\n", None, None, "42\n", None, "42\n"], strict=True):
         kos(*argv, cikti=sonuc)
+    for ad in ("belgeler/kitap/01-baslangic.md", "belgeler/stdlib/README.md"):
+        if (KEMGU.resolve().parent / ad).read_bytes() != (DIL / ad).read_bytes():
+            raise ValueError(f"Kurulu belge değişmiş: {ad}")
+    if not (OS / "USB.md").stat().st_size:
+        raise ValueError("USB uyarısı boş")
     if konuklar != ["echo paket143", "kapat"]:
         raise ValueError("Konuk komutları farklı")
     for s, mim in zip(baslat, ["aarch64", "x86_64"], strict=True):
@@ -95,6 +106,7 @@ işlev main() -> tam32 { yazdir_tam(kat(11)); ver 0; }
     kos(KEMGU, "derle", kaynak, "-o", "prog", hata=f"T002 1 {sutun}\n")
     kos("./prog", cikti="42\n")
     kos(KEMGU, "derle", kaynak, "-o", kaynak, hata="Çıktı")
+    kos(KEMGU, "derle", "ilk.kem", "-o", EV, hata="dizin olamaz")
     kos(KEMGU, "calistir", "eksik.kem", hata="Kaynak bulunamadı")
     kos(KEMGU, "derle", "ilk.kem", hata="Kullanım")
     for ad, paket in (("clang", "clang"), ("ld.lld", "lld")):
@@ -128,18 +140,12 @@ def guncelle(kaldir):
 
     # Eski bağın değişeceği noktada I/O kesintisi oluştur, sonra sağlam kurucuyla yinele.
     ozetle()
-    (yeni / "sitecustomize.py").write_bytes(b"""
-from pathlib import Path
+    kes = olcum(yeni, """
 def kesinti(self, hedef):
     raise OSError("kesinti143")
 Path.replace = kesinti
 """)
-    os.environ["PYTHONPATH"] = str(yeni.absolute())
-    try:
-        kos(*kur, hata="kesinti143")
-    finally:
-        del os.environ["PYTHONPATH"]
-        (yeni / "sitecustomize.py").unlink()
+    kos("/bin/sh", kes, "--hedef", HEDEF, hata="kesinti143")
     kos(KEMGU, "surum", cikti="1.0.0-aday1\n")
     kos(KEMGU, "calistir", "ilk.kem", cikti="42\n")
     notum = HEDEF / "benim notum"
@@ -154,6 +160,10 @@ Path.replace = kesinti
     if HEDEF.exists():
         raise ValueError(f"Kurulum artığı: {list(HEDEF.rglob('*'))}")
     kos("./prog", cikti="42\n")
+    if Path("ilk.kem").read_bytes() != (DIL / "ornekler/ilk.kem").read_bytes():
+        raise ValueError("Kaldırma sırasında kaynak değişmiş")
+    for ad in (DIL, OS):
+        kos("tar", "-tzf", str(ad) + ".tar.gz")
     print("Güncelleme, kaldırma, kalan 0 dosya OK", flush=True)
 
     # Kullanıcının mevcut klasöründe aynı adla dosya veya bağ varsa dokunma.
@@ -181,6 +191,11 @@ Path.replace = kesinti
     kos(*kaldir)
     if list(HEDEF.iterdir()) != [notum] or notum.read_bytes() != b"koru":
         raise ValueError("Kaldırma sırasında kullanıcı dosyası değişti")
+    notum.unlink()
+    kos(*kur)
+    kos(*kaldir)
+    if not HEDEF.is_dir() or any(HEDEF.iterdir()):
+        raise ValueError("Kullanıcının boş hedefi korunmadı")
     print("Çakışma, bağ, yinelenen kurulum ve kullanıcı dosyası OK", flush=True)
 
 

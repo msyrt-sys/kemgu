@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S python3 -I -S -B -X utf8
 """KEMGU'nun kurulu modülleriyle tek dosya denetle, bağla veya çalıştır."""
 from pathlib import Path
 import os
@@ -24,12 +24,14 @@ def ana(args):
     derleyici = KOK / "bin/kemgu"
     if kip == "denetle":
         return subprocess.run([derleyici, "--check", kaynak], cwd=KOK).returncode
-    for arac, paket in (("clang", "clang"), ("ld.lld", "lld")):
-        if not shutil.which(arac):
-            sys.exit(f"{arac} bulunamadı, Ubuntu'da {paket} paketini kurun.")
     hedef = Path(args[3]).absolute() if kip == "derle" else None
     if hedef and (hedef.resolve() == kaynak.resolve() or hedef.is_symlink()):
         sys.exit("Çıktı, kaynak dosyası veya simgesel bağ olamaz.")
+    if hedef and hedef.is_dir():
+        sys.exit("Çıktı bir dizin olamaz. -o ile bir dosya adı verin.")
+    for arac, paket in (("clang", "clang"), ("ld.lld", "lld")):
+        if not shutil.which(arac):
+            sys.exit(f"{arac} bulunamadı, Ubuntu'da {paket} paketini kurun.")
     with tempfile.TemporaryDirectory(dir=hedef.parent if hedef else None) as td:
         ir, prog = Path(td) / "program.ll", Path(td) / "program"
         with ir.open("wb") as f:

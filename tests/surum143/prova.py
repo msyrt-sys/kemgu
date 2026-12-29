@@ -61,12 +61,12 @@ def denetle(dizin, diger):
 
 
 def oturum(dizin):
-    for ad in ("oturum.py", "konuk.py"):
+    for ad in ("oturum.py", "konuk.py", "kurtarma.py"):
         shutil.copyfile(Path(__file__).with_name(ad), dizin / ad)
     shutil.copyfile(KOK / "belgeler/Kurulum_Paket.md", dizin / "Kurulum.md")
     arac = dizin / "arac"
     arac.mkdir()
-    for ad in ("python3", "tar", "gzip", "sha256sum", "cp", "uname", "clang", "ld.lld",
+    for ad in ("python3", "tar", "gzip", "sha256sum", "realpath", "cp", "uname", "clang", "ld.lld",
                "qemu-system-x86_64", "qemu-system-aarch64"):
         (arac / ad).symlink_to(shutil.which(ad, path=os.defpath))
     ev = dizin / "İlk ev"
