@@ -149,7 +149,7 @@ genel işlev eslem_sil_anahtar<K>(ks: Dizi<K>, k: K) -> Dizi<K> {
 // değer dizisi. Girdi değişmez. eslem_sil_anahtar ile birlikte
 // kullanılır; ikisi de saf olduğu için çağrı sırası fark etmez.
 genel işlev eslem_sil_deger<K, V>(ks: Dizi<K>, vs: Dizi<V>, k: K) -> Dizi<V> {
-    değişken sonuc: Dizi<V> = dizi_olustur(0);
+    değişken sonuc: Dizi<V> = dizi_olustur(dizi_boyut(vs));
     değişken n: tam32 = eslem_boyut(ks);
     değişken i: tam32 = 0;
     iken i < n {
