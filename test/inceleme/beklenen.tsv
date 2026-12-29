@@ -539,8 +539,8 @@ c1/t02_islev_degeri_yaris.kem	ret	L002:13
 12/p24.kem	ret	T001:2	
 12/p25.kem	ret	T001:10	D-1360: `d` bağlamsız `değer(Y { .. })` deseninde tipsizdi; `değişken d = Y { v: 1 }` ile aynı ret
 12/p26.kem	ret	G006:7	
-12/p27.kem	ret	T013:4	
-12/p28.kem	acik	kabul 42	G368
+12/p27.kem	ret	T043:4	
+12/p28.kem	kabul	42	
 12/p29.kem	ret	T007:9	
 12/p30.kem	kabul	42	
 12/p31.kem	ret	T007:9	

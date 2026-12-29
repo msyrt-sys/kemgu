@@ -1,0 +1,44 @@
+// [D-1387, D-1388] Literalin tipini belli argüman bağlar; işlev değerine, `dizi_ekle`/`dizi_yaz`a geçen generic çağrı o yerin tipiyle kurulur.
+// Değerler 2^31'den büyük ya da eksi: 4 baytlık yerden 8 bayt okunursa sonuç değişir.
+yapı G<T> { v: T; s: tam32; }
+yapı F { f: işlev(&G<tam64>) -> tam64; }
+yapı N { a: tam32; }
+uygula N { işlev bir2<U>(&kendin, x: U, y: U) -> U { ver x; } işlev al_r<U>(&kendin, x: &Dizi<U>, y: U) -> U { ver (*x)[0]; } }
+işlev krg<T>(x: &G<T>) -> &G<T> { ver x; }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev bir2<T>(x: T, y: T) -> T { ver x; }
+işlev son2<T>(x: T, y: T) -> T { ver y; }
+işlev uc<T>(x: T, z: T, y: T) -> T { ver z; }
+işlev d1<T>(y: T, d: Dizi<T>) -> T { ver d[1]; }
+işlev al(x: &G<tam64>) -> tam64 { ver x.v; }
+işlev sec(x: seçimlik<tam64>) -> tam64 { eşleş x { değer(v) => { ver v; } hiç => { ver 0; } } }
+işlev es(a: tam64, b: tam64) -> mantıksal { ver a == b; }
+işlev bak(n: tam32, k: mantıksal) -> tam32 { eğer k { ver 0; } yazdir_tam(n); ver 1; }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934599;
+    değişken dx: Dizi<tam64> = [x];
+    değişken n = N { a: 1 };
+    değişken h: tam32 = 0;
+    h = h + bak(1, es(bir2([-42, 7], dx)[0], -42)) + bak(2, es(son2(dx, [-42, 7])[0], -42)) + bak(3, es(uc([1], [-42, 7], dx)[0], -42));
+    h = h + bak(4, es(sec(bir2(değer(-42), değer(x))), -42)) + bak(5, es(sec(son2(değer(-42), değer(x))), 8589934599));
+    h = h + bak(6, es(bir2(G { v: -42, s: 9 }, G { v: x, s: 9 }).v, -42)) + bak(7, es(sec(d1(değer(1), [değer(1), değer(x)])), 8589934599));
+    h = h + bak(8, es(n.bir2([-42, 7], dx)[0], -42)) + bak(9, es(sec(n.bir2(değer(-42), değer(x))), -42)) + bak(10, es(n.al_r(&[-42, 7], x), -42));
+    değişken g = |p: &G<tam64>, k: tam32| { eğer k > 0 { ver p; } ver p; };
+    h = h + bak(11, es(g(krg(&G { v: -42, s: 9 }), 1).v, -42)) + bak(12, es(g(kim(&G { v: -42, s: 9 }), 1).v, -42));
+    değişken m: &G<tam64> = g(krg(krg(&G { v: -42, s: 9 })), 1);
+    değişken a: işlev(&G<tam64>) -> tam64 = al;
+    h = h + bak(13, es(m.v, -42)) + bak(14, es(a(krg(&G { v: -42, s: 9 })), -42));
+    değişken f = F { f: al };
+    değişken fs: Dizi<işlev(&G<tam64>) -> tam64> = [al];
+    h = h + bak(15, es(f.f(krg(&G { v: -42, s: 9 })), -42)) + bak(16, es(fs[0](krg(&G { v: -42, s: 9 })), -42));
+    h = h + bak(17, es((|p: &G<tam64>| p.v)(krg(&G { v: -42, s: 9 })), -42));
+    değişken d: Dizi<&G<tam64>> = [];
+    dizi_ekle(d, krg(&G { v: -42, s: 9 }));
+    h = h + bak(18, es(d[0].v, -42));
+    dizi_yaz(d, 0, krg(&G { v: -43, s: 9 }));
+    h = h + bak(19, es(d[0].v, -43));
+    değişken u: tam64 = 0;
+    eşleş son2(değer(-42), değer(x)) { değer(v) => { u = v; } hiç => {} }   // çağrının beklenen tipi yok: T'yi yalnız `x` belirler
+    h = h + bak(20, es(u, 8589934599));
+    ver 42 + h;
+}
