@@ -32,3 +32,8 @@ def dersleri_dene(derle, kos):
                 if gelen != (beklenen + "\n").encode():
                     raise SystemExit(f"{ornek.yer} {args} beklenen {beklenen!r}, gelen {gelen!r}")
     print("Kitap 16 OK, 5 ek çağrı")
+
+    # Son kutu, ayrı bir gösterim sürümüne dönüşmesin.
+    son = oku(Path("belgeler/kitap/18-rota.md"))[-1]
+    if son.kaynak != Path("examples/orta/rota/ana.kem").read_text(encoding="utf-8"):
+        raise SystemExit("18. dersin son adımı ile rota farklı")

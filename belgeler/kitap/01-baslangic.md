@@ -64,6 +64,7 @@ sayacın neden negatif olabildiğini göreceksin.
 | Örnek programları sına | [16 · Denetleme](16-programlar.md#denetleme) |
 | Döngüde tekrarlanan kararı kaldır | [17 · Döngü boyunca değişmeyen kararı başta ver](17-hizli-program.md#döngü-boyunca-değişmeyen-kararı-başta-ver) |
 | Basamakları tek geçişte oku | [17 · Rakamları okurken değeri de hesapla](17-hizli-program.md#rakamları-okurken-değeri-de-hesapla) |
+| Haritada en ucuz yolu bul | [18 · Bedeli hesapla](18-rota.md#bedeli-hesapla) |
 
 ## Bir satır yaz
 

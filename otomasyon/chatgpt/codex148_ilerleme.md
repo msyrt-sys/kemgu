@@ -9,3 +9,9 @@ Başlangıç 04.17. Konak derleyicileri hazırdı. `make -j2 -o selfhost/konak.k
 - Başta 54 iş bağlantısı var. `calistir_belge_baglari` geçti. Olmayan çapa reddedildi.
 - Geçici kopyalarda koltuk çıkarma, metne katılan sayı, olumsuzlama, alan değeri, kesit boyu, bayt maskesi, argüman sayısı ve açılamayan dosya sonucu değiştirildi. Sekizi de derlendi ve çıktı karşılaştırması sekizini de reddetti. Asılları geçti.
 - `python3 -B tools/kapi/kapi_secici.py --taban 68fae3fc` önizlemesi `calistir_bm_x86_belge15` seçti. QEMU yasağı nedeniyle `test_secili` yerine ilgili konak kapıları kullanıldı. Kitap kapısının üretim önkoşulu son yenilemeye kaldı.
+
+## B · 04.23
+
+- 30 kaynak, bir README ve 67 içe aktarma yolu taşındı. Kapı ve B.3’teki örnek listesinin seçici deseni güncellendi. Sekiz girişin tip denetimi, `make -j1 -o selfhost/konak.kem -f Makefile -f tests/drivers/mk/145-orta.mk calistir_orta145` ile 123 vaka geçti (20,814 sn).
+- 18. ders rota programının girişini dört adımda kuruyor. Dört koşum geçti. Bedeli bir artırınca 4 yerine 5 geldi ve denetim reddetti. Son kutu uygulama kaynağıyla da karşılaştırıldı. Dizin 55 iş oldu.
+- Bağlantı kapısında yeni dersin envanteri eksikti. Dalganın kendi TSV kaydını ekleyince 138 belge geçti. Seçici önizlemesi artık `test_tumu` seçti. Paralel koşum ekine göre başlatılmadı.
