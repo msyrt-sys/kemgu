@@ -614,6 +614,17 @@ işlev bosluk_bayt_mi(u: tam32) -> mantıksal {
 genel işlev kirp_sol(s: metin) -> metin {
     değişken L: tam32 = metin_uzunluk(s);
     değişken i: tam32 = 0;
+    // Yalnız düz boşluk bloklarını geç. Karışık blokta dört eski kuralı uygula.
+    eğer L >= 128 {
+        değişken d = metin_baytlari(s);
+        değişken bos: vektör<tam8, 16> = vektor_doldur(32);
+        değişken tara = doğru;
+        iken tara ve i <= L - 16 {
+            değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
+            eğer vektor_ve_azalt(vektor_esit(v, bos)) { i = i + 16; }
+            değilse { tara = yanlış; }
+        }
+    }
     iken i < L {
         değişken u: tam32 = metin_bayt(s, i) olarak tam32;
         eğer u < 0 { u = u + 256; }
