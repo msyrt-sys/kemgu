@@ -105,3 +105,24 @@ class Kanit(unittest.TestCase):
                                      (1, beklenen.replace("exit=", "exit=9"), False)]:
                 r = subprocess.CompletedProcess([], rc, stdout=ileti.encode())
                 self.assertEqual(eval(kosul, {"__builtins__": {}, "r": r}), sonuc)
+
+    def test_istisna_nedeni(self):
+        # Yalnız tanı satırını seçen ve değerlendiren dalı kullan.
+        s = Path("tools/codex/dalga11_sabotaj.py").read_text(encoding="utf-8")
+        bas = s.index("   satirlar=r.stdout")
+        son = s.index("   assert b'--llvm'", bas)
+        import textwrap
+        karar = compile(textwrap.dedent(s[bas:son]), "istisna kanıtı", "exec")
+        seri = "bekle.BeklemeAsimi: istisna seri iletisi: 15 sn sınırı, süreç rc="
+        iz = ", son durum=b'K11_BOOT\\n'"
+        ekran = "assert not diff,(diff,first)\nAssertionError: (786432, (0, 0, '0x102040', '0xaa0000'))"
+        iletiler = {"ist": seri+"0"+iz, "oob": seri+"None"+iz, "ekran": ekran}
+        for ad in iletiler:
+            for kaynak, ileti in (iletiler | {"başka": "AssertionError: (8, 1)"}).items():
+                r = subprocess.CompletedProcess([], 1, stdout=(ileti+"\nTanı dizini: build/istisna.xyz\n").encode())
+                ortam = {"__builtins__": {}, "name": ad, "r": r}
+                if ad == kaynak:
+                    exec(karar, ortam)
+                else:
+                    with self.assertRaises(AssertionError):
+                        exec(karar, ortam)
