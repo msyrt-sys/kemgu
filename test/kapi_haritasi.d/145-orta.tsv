@@ -1,0 +1,11 @@
+examples/orta/*	calistir_surucu_konak calistir_kitap
+examples/okur/*	calistir_surucu_konak
+tests/orta145/*	calistir_surucu_konak
++belgeler/kitap/01-baslangic.md	calistir_surucu_konak
++belgeler/kitap/16-programlar.md	calistir_surucu_konak
++belgeler/kitap/18-rota.md	calistir_surucu_konak
++tests/drivers/mk/145-orta.mk	calistir_surucu_konak
+docs/drivers/codex145*	calistir_belge_baglari
+otomasyon/chatgpt/codex145*	calistir_belge_baglari
+docs/drivers/codex148*	calistir_belge_baglari
+otomasyon/chatgpt/codex148*	calistir_belge_baglari

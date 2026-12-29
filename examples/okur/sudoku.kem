@@ -1,0 +1,200 @@
+// 4 × 4 Sudoku. Tüm çözümleri say. Farklı çözümlerde değişen
+// kareleri nokta ile göster. Her kutu iki satır ve iki sütun tutar.
+yapı Tahta {
+    kare: Dizi<tam32>;
+    satır: Dizi<tam32>;
+    sütun: Dizi<tam32>;
+    kutu: Dizi<tam32>;
+}
+
+işlev sıfırlar(n: tam32) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = dizi_olustur(0);
+    iken dizi_boyut(d) < n {
+        dizi_ekle(d, 0);
+    }
+    ver d;
+}
+
+işlev yeni_tahta() -> Tahta {
+    ver Tahta {
+        kare: sıfırlar(16),
+        satır: sıfırlar(16),
+        sütun: sıfırlar(16),
+        kutu: sıfırlar(16)
+    };
+}
+
+// Her satırda dört yer ayır. Örneğin 2 numaralı satırda
+// 1 rakamı 8, 4 rakamı 11 numaralı yerde izlenir.
+işlev satır_yeri(i: tam32, n: tam32) -> tam32 {
+    ver (i / 4) * 4 + n - 1;
+}
+
+işlev sütun_yeri(i: tam32, n: tam32) -> tam32 {
+    ver (i % 4) * 4 + n - 1;
+}
+
+işlev kutu_yeri(i: tam32, n: tam32) -> tam32 {
+    değişken y = (i / 4) / 2;
+    değişken x = (i % 4) / 2;
+    ver (y * 2 + x) * 4 + n - 1;
+}
+
+işlev uygun(t: Tahta, i: tam32, n: tam32) -> mantıksal {
+    eğer dizi_al(t.satır, satır_yeri(i, n)) != 0 {
+        ver yanlış;
+    }
+    eğer dizi_al(t.sütun, sütun_yeri(i, n)) != 0 {
+        ver yanlış;
+    }
+    ver dizi_al(t.kutu, kutu_yeri(i, n)) == 0;
+}
+
+// Yerleştirme ve geri alma aynı üç tabloyu günceller.
+işlev işaretle(t: Tahta, i: tam32, n: tam32, varlık: tam32) {
+    dizi_yaz(t.kare, i, n * varlık);
+    dizi_yaz(t.satır, satır_yeri(i, n), varlık);
+    dizi_yaz(t.sütun, sütun_yeri(i, n), varlık);
+    dizi_yaz(t.kutu, kutu_yeri(i, n), varlık);
+}
+
+işlev oku(s: metin) -> sonuç<Tahta, metin> {
+    eğer metin_uzunluk(s) != 16 {
+        ver hata("boy");
+    }
+    değişken t = yeni_tahta();
+    değişken i = 0;
+    iken i < 16 {
+        değişken simge = metin_bayt(s, i) olarak tam32;
+        eğer simge != 46 {
+            değişken n = simge - 48;
+            eğer n < 1 veya n > 4 {
+                ver hata("simge");
+            }
+            eğer değil uygun(t, i, n) {
+                ver hata("çakışma");
+            }
+            işaretle(t, i, n, 1);
+        }
+        i = i + 1;
+    }
+    ver tamam(t);
+}
+
+işlev seçenek_say(t: Tahta, i: tam32) -> tam32 {
+    değişken n = 1;
+    değişken adet = 0;
+    iken n <= 4 {
+        eğer uygun(t, i, n) {
+            adet = adet + 1;
+        }
+        n = n + 1;
+    }
+    ver adet;
+}
+
+// En az seçeneği kalan kareyi önce dene. Hiç seçenek kalmamışsa
+// bu dal biter. Boş kare kalmamışsa bir çözüm bulduk.
+işlev sıradaki(t: Tahta) -> tam32 {
+    değişken seçilen = -1;
+    değişken en_az = 5;
+    değişken i = 0;
+    iken i < 16 {
+        eğer dizi_al(t.kare, i) == 0 {
+            değişken adet = seçenek_say(t, i);
+            eğer adet == 0 {
+                ver -2;
+            }
+            eğer adet < en_az {
+                en_az = adet;
+                seçilen = i;
+            }
+        }
+        i = i + 1;
+    }
+    ver seçilen;
+}
+
+// İlk çözümün her karesini sakla. Sonraki çözümlerden biri
+// farklı bir rakam getirdiğinde o kareyi kalıcı olarak sil.
+işlev karşılaştır(t: Tahta, ortak: Dizi<tam32>) {
+    değişken i = 0;
+    iken i < 16 {
+        değişken n = dizi_al(t.kare, i);
+        değişken eski = dizi_al(ortak, i);
+        eğer eski == -1 {
+            dizi_yaz(ortak, i, n);
+        } değilse {
+            eğer eski != n {
+                dizi_yaz(ortak, i, 0);
+            }
+        }
+        i = i + 1;
+    }
+}
+
+işlev çöz(t: Tahta, ortak: Dizi<tam32>) -> tam32 {
+    değişken i = sıradaki(t);
+    eğer i == -2 {
+        ver 0;
+    }
+    eğer i == -1 {
+        karşılaştır(t, ortak);
+        ver 1;
+    }
+    değişken adet = 0;
+    değişken n = 1;
+    iken n <= 4 {
+        eğer uygun(t, i, n) {
+            işaretle(t, i, n, 1);
+            adet = adet + çöz(t, ortak);
+            işaretle(t, i, n, 0);
+        }
+        n = n + 1;
+    }
+    ver adet;
+}
+
+işlev göster(ortak: Dizi<tam32>) {
+    değişken i = 0;
+    iken i < 16 {
+        değişken satır = "";
+        değişken x = 0;
+        iken x < 4 {
+            değişken n = dizi_al(ortak, i + x);
+            değişken c = metin_kes(".1234", n, 1);
+            satır = metin_birlestir(satır, c);
+            x = x + 1;
+        }
+        yazdir_metin(satır);
+        i = i + 4;
+    }
+}
+
+işlev incele(t: Tahta) {
+    değişken ortak: Dizi<tam32> = dizi_olustur(0);
+    iken dizi_boyut(ortak) < 16 {
+        dizi_ekle(ortak, -1);
+    }
+    değişken adet = çöz(t, ortak);
+    yazdir_metin(metin_birlestir("çözüm ", tam_metin(adet olarak tam64)));
+    eğer adet > 0 {
+        göster(ortak);
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yazdir_metin("HATA girdi");
+        ver 0;
+    }
+    eşleş oku(arg_al(1)) {
+        tamam(t) => {
+            incele(t);
+        }
+        hata(m) => {
+            yazdir_metin(metin_birlestir("HATA ", m));
+        }
+    }
+    ver 0;
+}

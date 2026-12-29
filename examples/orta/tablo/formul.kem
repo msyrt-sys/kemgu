@@ -1,0 +1,220 @@
+kullan examples::orta::ortak::*;
+
+// Hücre bağımlılığını hesap sırasında çözeriz. Renkler
+// 0 ziyaret edilmedi, 1 etkin çağrı, 2 sonuç hazır.
+genel yapı Sayfa {
+    genel ham: Dizi<metin>;
+    genel en: tam32;
+    genel renk: Dizi<tam32>;
+    genel sayı: Dizi<tam32>;
+    genel sorun: Dizi<metin>;
+}
+
+işlev bildir(t: Sayfa, neden: metin) -> tam32 {
+    eğer dizi_boyut(t.sorun) == 0 {
+        dizi_ekle(t.sorun, neden);
+    }
+    ver 0;
+}
+
+genel işlev adres(t: Sayfa, i: tam32) -> metin {
+    ver metin_birlestir(kod_metin(65 + i % t.en), ondalık(1 + i / t.en));
+}
+
+işlev geç(s: metin, p: Dizi<tam32>) -> tam32 {
+    iken boşluk(bayt(s, p[0])) {
+        dizi_yaz(p, 0, p[0] + 1);
+    }
+    ver bayt(s, p[0]);
+}
+
+işlev oku_sayı(s: metin, p: Dizi<tam32>) -> tam32 {
+    değişken a = p[0];
+    iken rakam(bayt(s, p[0])) {
+        dizi_yaz(p, 0, p[0] + 1);
+    }
+    ver doğal(parça(s, a, p[0]), 999999999);
+}
+
+işlev konum(t: Sayfa, s: metin, p: Dizi<tam32>) -> tam32 {
+    değişken x = geç(s, p) - 65;
+    dizi_yaz(p, 0, p[0] + 1);
+    değişken y = oku_sayı(s, p);
+    eğer x < 0 veya x >= t.en veya y < 1 veya y > dizi_boyut(t.ham) / t.en {
+        ver -1;
+    }
+    ver (y - 1) * t.en + x;
+}
+
+// Bütün ara sonuçlar dokuz basamakla sınırlı. Çarpma önce genişler.
+işlev sınır(t: Sayfa, x: tam64) -> tam32 {
+    eğer x < -999999999 veya x > 999999999 {
+        ver bildir(t, "taşma");
+    }
+    ver x olarak tam32;
+}
+
+işlev aralık_işle(t: Sayfa, s: metin, p: Dizi<tam32>, ad: metin) -> tam32 {
+    dizi_yaz(p, 0, p[0] + 1);
+    değişken a = konum(t, s, p);
+    eğer a < 0 veya geç(s, p) != 58 {
+        ver bildir(t, "aralık");
+    }
+    dizi_yaz(p, 0, p[0] + 1);
+    değişken b = konum(t, s, p);
+    eğer b < a veya b % t.en < a % t.en veya geç(s, p) != 41 {
+        ver bildir(t, "aralık");
+    }
+    dizi_yaz(p, 0, p[0] + 1);
+    değişken toplam: tam64 = 0;
+    değişken en = 0;
+    değişken n = 0;
+    değişken y = a / t.en;
+    iken y <= b / t.en {
+        değişken x = a % t.en;
+        iken x <= b % t.en {
+            değişken değerim = hücre(t, y * t.en + x);
+            eğer dizi_boyut(t.sorun) > 0 {
+                ver 0;
+            }
+            eğer n == 0 veya (ad == "MIN" ve değerim < en) veya (ad == "MAX" ve değerim > en) {
+                en = değerim;
+            }
+            toplam = toplam + (değerim olarak tam64);
+            n = n + 1;
+            x = x + 1;
+        }
+        y = y + 1;
+    }
+    eğer ad == "SUM" {
+        ver sınır(t, toplam);
+    }
+    eğer ad == "AVG" {
+        ver sınır(t, toplam / (n olarak tam64));
+    }
+    eğer ad == "MIN" veya ad == "MAX" {
+        ver en;
+    }
+    ver bildir(t, "işlev");
+}
+
+işlev birim(t: Sayfa, s: metin, p: Dizi<tam32>, derin: tam32) -> tam32 {
+    eğer derin > 64 {
+        ver bildir(t, "derinlik");
+    }
+    değişken b = geç(s, p);
+    eğer b == 45 veya b == 43 {
+        dizi_yaz(p, 0, p[0] + 1);
+        değişken x = birim(t, s, p, derin + 1);
+        eğer b == 45 {
+            ver -x;
+        }
+        ver x;
+    }
+    eğer b == 40 {
+        dizi_yaz(p, 0, p[0] + 1);
+        değişken x = toplamı(t, s, p, derin + 1);
+        eğer geç(s, p) != 41 {
+            ver bildir(t, "parantez");
+        }
+        dizi_yaz(p, 0, p[0] + 1);
+        ver x;
+    }
+    eğer b >= 65 ve b <= 90 {
+        eğer harf(bayt(s, p[0] + 1)) {
+            değişken baş = p[0];
+            iken harf(bayt(s, p[0])) {
+                dizi_yaz(p, 0, p[0] + 1);
+            }
+            değişken ad = parça(s, baş, p[0]);
+            eğer geç(s, p) != 40 {
+                ver bildir(t, "işlev");
+            }
+            ver aralık_işle(t, s, p, ad);
+        }
+        değişken i = konum(t, s, p);
+        eğer i < 0 {
+            ver bildir(t, "adres");
+        }
+        ver hücre(t, i);
+    }
+    eğer rakam(b) == yanlış {
+        ver bildir(t, "ifade");
+    }
+    değişken n = oku_sayı(s, p);
+    eğer n < 0 {
+        ver bildir(t, "sayı");
+    }
+    ver n;
+}
+
+işlev çarpımı(t: Sayfa, s: metin, p: Dizi<tam32>, derin: tam32) -> tam32 {
+    değişken x = birim(t, s, p, derin);
+    değişken b = geç(s, p);
+    iken (b == 42 veya b == 47) ve dizi_boyut(t.sorun) == 0 {
+        dizi_yaz(p, 0, p[0] + 1);
+        değişken y = birim(t, s, p, derin);
+        eğer b == 42 {
+            x = sınır(t, (x olarak tam64) * (y olarak tam64));
+        } değilse {
+            eğer y == 0 {
+                ver bildir(t, "sıfır");
+            }
+            x = x / y;
+        }
+        b = geç(s, p);
+    }
+    ver x;
+}
+
+işlev toplamı(t: Sayfa, s: metin, p: Dizi<tam32>, derin: tam32) -> tam32 {
+    değişken x = çarpımı(t, s, p, derin);
+    değişken b = geç(s, p);
+    iken (b == 43 veya b == 45) ve dizi_boyut(t.sorun) == 0 {
+        dizi_yaz(p, 0, p[0] + 1);
+        değişken y = çarpımı(t, s, p, derin);
+        eğer b == 45 {
+            y = -y;
+        }
+        x = sınır(t, (x + y) olarak tam64);
+        b = geç(s, p);
+    }
+    ver x;
+}
+
+genel işlev hücre(t: Sayfa, i: tam32) -> tam32 {
+    eğer t.renk[i] == 2 {
+        ver t.sayı[i];
+    }
+    eğer t.renk[i] == 1 {
+        ver bildir(t, metin_birlestir("döngü ", adres(t, i)));
+    }
+    dizi_yaz(t.renk, i, 1);
+    değişken s = kırp(t.ham[i]);
+    değişken x = 0;
+    eğer s != "" {
+        değişken p: Dizi<tam32> = [0];
+        eğer bayt(s, 0) == 61 {
+            dizi_yaz(p, 0, 1);
+            x = toplamı(t, s, p, 0);
+            eğer geç(s, p) != -1 {
+                ver bildir(t, "artık");
+            }
+        } değilse {
+            değişken b = bayt(s, 0);
+            eğer b == 45 veya b == 43 {
+                dizi_yaz(p, 0, 1);
+            }
+            x = oku_sayı(s, p);
+            eğer x < 0 veya p[0] != metin_uzunluk(s) {
+                ver bildir(t, metin_birlestir("metin ", adres(t, i)));
+            }
+            eğer b == 45 {
+                x = -x;
+            }
+        }
+    }
+    dizi_yaz(t.sayı, i, x);
+    dizi_yaz(t.renk, i, 2);
+    ver x;
+}

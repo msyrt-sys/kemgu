@@ -110,4 +110,4 @@ ortanca değişir miydi?
 
 [Çözümü aç](cozumler.md#ders-17-3)
 
-[İlk bölüme dön](01-baslangic.md)
+[Sonraki bölüm · Bir rota bul](18-rota.md)

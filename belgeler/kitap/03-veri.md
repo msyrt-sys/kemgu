@@ -133,6 +133,10 @@ Dizi elemanlarını ayrı bir yerde tutar, bu yüzden `Ifade` değerinin boyu
 sonludur. Varyantın içine doğrudan `Ifade` yazarsan boy sonsuz olur ve
 derleyici T050 verir.
 
+Bir metnin sonuna diğerini eklemek için `metin_birlestir("su", "!")`
+yaz. Sonuç `su!` olur. İki sayının tamsayı bölümünü `a / b` ile al.
+Önce `b == 0` ise `hata` döndür. [10. ders](10-hata.md) iki yolu gösterir.
+
 ## Alıştırma 1
 
 `ağ` sözcüğünün UTF-8 uzunluğunu ve sonuna `!` eklenmiş biçimini yaz.

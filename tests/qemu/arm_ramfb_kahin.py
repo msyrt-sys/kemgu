@@ -7,7 +7,7 @@ from time import monotonic_ns
 
 from ag_arm_derle import derle
 from arm_kabuk_parite import ArmKabuk, ISTEM
-from bekle import qmp_baglan
+from bekle import bekle, qmp_baglan
 from calisma_dizini import calisma_dizini
 from dalga12_imaj import DATA, ESP, gpt
 from dalga12_kahin import Qmp
@@ -18,7 +18,7 @@ from surec_imaj import dosyali_fat
 
 @contextmanager
 def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=None, salt_okunur=False,
-             ag=('-nic', 'none'), firmware=None, isaret=ISTEM, acilista=None):
+             ag=('-nic', 'none'), firmware=None, isaret=ISTEM, acilista=None, erken=b''):
     w.mkdir()
     if disk is None:
         esp, veri, disk = (w / ad for ad in ('esp.fat', 'veri.fat', 'disk.img'))
@@ -41,6 +41,9 @@ def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=No
         bas = monotonic_ns()
         with qemu_ac(argv, stdin=subprocess.PIPE, stdout=f) as p:
             c = ArmKabuk(seri, p)
+            if erken:   # istemden önce yazılan satır; `isaret` onun yankısını da içermelidir
+                bekle('ACILIS_ASAMA KABUK', seri.read_bytes, lambda x: b'ACILIS_ASAMA KABUK' in x, sure=30, surec=p, bildirim=seri)
+                c.yaz(erken)
             if acilista is None:
                 c.bekle(isaret)
                 olcum = (monotonic_ns()-bas)/1e6

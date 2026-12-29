@@ -1,0 +1,129 @@
+// C145-008 · tutamaç denetimini dosya modülü sunar.
+kullan stdlib::dosya::{handle_gecerli_mi, var_mi};
+kullan examples::orta::ortak::*;
+kullan examples::orta::defter::kayit::*;
+kullan examples::orta::defter::rapor::*;
+kullan examples::orta::girdi::*;
+
+// Tek yazıcı. Bozuk defter yeni işlemle ezilmez.
+işlev yükle(g: Dizi<metin>) -> metin {
+    değişken yol = "defter.txt";
+    değişken n = dosya_boyut(yol);
+    eğer n < 0 {
+        eğer var_mi(yol) veya dosya_dizin_var_mi(yol) {
+            ver "dosya";
+        }
+        ver "";
+    }
+    eğer n == 0 {
+        ver "";
+    }
+    eğer n > 262144 {
+        ver "boy";
+    }
+    değişken s = dosya_oku(yol);
+    eğer (metin_uzunluk(s) olarak tam64) != n veya geçerli_mi(s) == yanlış {
+        ver "dosya";
+    }
+    eğer bayt(s, metin_uzunluk(s) - 1) != 10 {
+        ver "eksik";
+    }
+    değişken sat = satırlar(s);
+    için t: sat {
+        eğer denetle(t) != "" {
+            ver "bozuk";
+        }
+        dizi_ekle(g, t);
+    }
+    ver "";
+}
+
+işlev sakla(g: Dizi<metin>) -> metin {
+    değişken belge = metin_birlestir(birleştir(g, kod_metin(10)), kod_metin(10));
+    eğer metin_uzunluk(belge) > 262144 {
+        ver "boy";
+    }
+    değişken yol = "defter.yeni";
+    değişken h = dosya_ac(yol, "yazma");
+    eğer handle_gecerli_mi(h) == yanlış {
+        ver "açma";
+    }
+    değişken n = dosya_yaz(h, belge);
+    değişken son = dosya_yaz(h, "");
+    dosya_kapat(h);
+    eğer n != metin_uzunluk(belge) veya son < 0 {
+        ver "yazma";
+    }
+    eğer dosya_yeniden_adlandir(yol, "defter.txt") != 0 {
+        ver "taşıma";
+    }
+    ver "";
+}
+
+// İptal geçmişi silmez. İlk işlemle aynı tarihe ters kayıt düşer.
+işlev ters(g: Dizi<metin>, n: tam32) -> metin {
+    eğer n < 1 veya n > dizi_boyut(g) {
+        ver "sıra";
+    }
+    değişken alan = böl(g[n - 1], 32);
+    değişken t = alan[1];
+    dizi_yaz(alan, 1, alan[2]);
+    dizi_yaz(alan, 2, t);
+    değişken kayıt = üç(birleştir(alan, " "), " ters#", ondalık(n));
+    eğer metin_uzunluk(kayıt) > 512 {
+        ver "satır";
+    }
+    dizi_ekle(g, kayıt);
+    ver "";
+}
+
+işlev işle(s: metin) -> metin {
+    değişken g = birikim();
+    değişken sorun = yükle(g);
+    eğer sorun != "" {
+        ver hata_yaz(sorun);
+    }
+    değişken sat = satırlar(s);
+    değişken ilk = sat[0];
+    eğer metin_kes(ilk, 0, 5) == "ters " ve dizi_boyut(sat) == 1 {
+        sorun = ters(g, doğal(kalan(ilk, 5), dizi_boyut(g)));
+        eğer sorun != "" {
+            ver hata_yaz(sorun);
+        }
+    } değilse {
+        eğer metin_kes(ilk, 0, 5) != "ekle " {
+            eğer dizi_boyut(sat) != 1 {
+                ver hata_yaz("komut");
+            }
+            ver rapor(g, ilk);
+        }
+        için t: sat {
+            eğer metin_kes(t, 0, 5) != "ekle " {
+                ver hata_yaz("komut");
+            }
+            değişken kayıt = kalan(t, 5);
+            sorun = denetle(kayıt);
+            eğer sorun != "" {
+                ver hata_yaz(sorun);
+            }
+            dizi_ekle(g, kayıt);
+        }
+    }
+    sorun = sakla(g);
+    eğer sorun != "" {
+        ver hata_yaz(sorun);
+    }
+    ver metin_birlestir("Kayıt ", ondalık(dizi_boyut(g)));
+}
+
+işlev main() -> tam32 {
+    eşleş girdiyi_oku() {
+        tamam(s) => {
+            yazdir_metin(işle(s));
+        }
+        hata(neden) => {
+            yazdir_metin(hata_yaz(neden));
+        }
+    }
+    ver 0;
+}

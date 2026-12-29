@@ -27,6 +27,14 @@ def adim(s, pid):
     return int(re.search(rf'^{pid} hazir \S+ (\d+)$'.encode(), s.komut('ps'), re.M)[1])
 
 
+def erken_girdi(w, img):
+    # [D-1385] Seri tamponu istemden önce açılır; istem yazıldıktan sonra açılırsa bekleyen harf silinir.
+    with kabuk_ac(w/'erken', img, erken=b'pwd\necho merhaba\n', ek=('-no-reboot',),
+                  isaret=ISTEM+b'pwd\n/\n'+ISTEM+b'echo merhaba\nmerhaba\n'+ISTEM) as (s, q, _):
+        q.call('quit')
+    print('istemden önce yazılan iki satır eksiksiz', flush=True)
+
+
 def kos(w, img, elf, cekirdek):
     ag = ('-netdev', 'user,id=n0,restrict=on', '-device', 'virtio-net-device,netdev=n0')
     with kabuk_ac(w/f'vm{cekirdek}', img, True, dosyalar={'bin': {ELF+'.elf': elf}}, ag=ag,
@@ -134,5 +142,6 @@ if __name__ == '__main__':
             w = Path(tmp).resolve()
             elf = w/(ELF+'.elf')
             derle(sys.argv[1], Path('tests/qemu/kesme111.kem'), elf, arm=True)
+            erken_girdi(w, Path('build/kem_os.img').resolve())
             for n in (1, 4):
                 kos(w, Path('build/kem_os.img').resolve(), elf.read_bytes(), n)

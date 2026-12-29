@@ -1,0 +1,104 @@
+kullan examples::orta::ortak::*;
+
+// Sözcükler boşlukla ayrılır. # ile başlayan yorum satır sonuna dek sürer.
+genel işlev tara(s: metin) -> Dizi<metin> {
+    değişken d = birikim();
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        eğer bayt(s, i) == 35 {
+            iken i < metin_uzunluk(s) ve bayt(s, i) != 10 {
+                i = i + 1;
+            }
+        } değilse {
+            eğer boşluk(bayt(s, i)) {
+                i = i + 1;
+            } değilse {
+                değişken baş = i;
+                iken i < metin_uzunluk(s) ve boşluk(bayt(s, i)) == yanlış {
+                    i = i + 1;
+                }
+                dizi_ekle(d, parça(s, baş, i));
+            }
+        }
+    }
+    ver d;
+}
+
+genel işlev tanıtıcı(t: metin) -> mantıksal {
+    eğer metin_uzunluk(t) == 0 veya rakam(bayt(t, 0)) {
+        ver yanlış;
+    }
+    değişken i = 0;
+    iken i < metin_uzunluk(t) {
+        değişken b = bayt(t, i);
+        eğer harf(b) == yanlış ve rakam(b) == yanlış ve b != 95 {
+            ver yanlış;
+        }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+// Tek geçişte blokları çiftle. Atlanacak dalların yapısı da doğrulanır.
+genel yapı Betik {
+    genel söz: Dizi<metin>;
+    genel hedef: Dizi<tam32>;
+    genel ad: Dizi<metin>;
+    genel giriş: Dizi<tam32>;
+}
+
+genel işlev çöz(b: Betik) -> metin {
+    değişken açık: Dizi<tam32> = dizi_olustur(0);
+    değişken n = 0;
+    değişken i = 0;
+    iken i < dizi_boyut(b.söz) {
+        değişken t = b.söz[i];
+        eğer t == ":" veya t == "tekrar" veya t == "ise" {
+            eğer t == ":" {
+                eğer n != 0 veya i + 1 >= dizi_boyut(b.söz) {
+                    ver "tanım";
+                }
+                değişken ad = b.söz[i + 1];
+                eğer tanıtıcı(ad) == yanlış veya sıra(b.ad, ad) >= 0 {
+                    ver "ad";
+                }
+                dizi_ekle(b.ad, ad);
+                dizi_ekle(b.giriş, i + 2);
+            }
+            dizi_ekle(açık, i);
+            // Önceki bloğun kapanan yuvasını tekrar kullan.
+            dizi_yaz(açık, n, i);
+            n = n + 1;
+            eğer t == ":" {
+                i = i + 1;
+            }
+        } değilse {
+            eğer t == "son" veya t == ";" veya t == "yoksa" {
+                eğer n == 0 {
+                    ver "kapanış";
+                }
+                değişken k = açık[n - 1];
+                değişken tür = b.söz[k];
+                eğer t == "yoksa" {
+                    eğer tür != "ise" {
+                        ver "yoksa";
+                    }
+                    dizi_yaz(b.hedef, k, i);
+                    dizi_yaz(açık, n - 1, i);
+                } değilse {
+                    eğer (t == ";" ve tür != ":") veya (t == "son" ve tür == ":") {
+                        ver "kapanış";
+                    }
+                    dizi_yaz(b.hedef, k, i);
+                    dizi_yaz(b.hedef, i, k);
+                    n = n - 1;
+                }
+            }
+        }
+        i = i + 1;
+    }
+    eğer n > 0 {
+        ver "açık";
+    }
+    ver "";
+}

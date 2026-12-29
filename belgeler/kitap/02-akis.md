@@ -43,6 +43,39 @@ sınar. `toplam` her çağrıda sıfırdan başlar. `için` diziyi sırayla
 gezer. `eğer n > esik` eşit olanı atlar. Son turdan sonra eşik 8
 olur ve döngü biter.
 
+## Koşulu tersine çevir
+
+`değil` doğruyu yanlışa, yanlışı doğruya çevirir. Tek başına
+`!` yazarsan L013 alırsın. İki değerin farklı olup olmadığını
+sınamak için `!=` kullanabilirsin.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev bildir(dolu: mantıksal) {
+    eğer değil dolu { yazdir_metin("yer var"); }
+    değilse { yazdir_metin("dolu"); }
+}
+işlev main() -> tam32 {
+    bildir(yanlış);
+    bildir(doğru);
+    ver 0;
+}
+```
+```cikti
+yer var
+dolu
+```
+
+Bu yanlış yazımı ayrı bir dosyada yalnız denetle.
+
+<!-- ret L013 -->
+```kemgu
+işlev main() -> tam32 {
+    eğer !yanlış { ver 1; }
+    ver 0;
+}
+```
+
 ## Kapanış
 
 `|n: tam32|` parametreyi belirler. Kapanış dışarıdaki `ek` değerini
@@ -102,6 +135,12 @@ işlev main() -> tam32 {
 Çarpma önce yapılır. İki çıkarma soldan sağa gruplanır. Atama yeni
 değeri yazılabilir bir yere koyar. Artırma için `kalan = kalan + 1;`
 yaz. `+=` bir atama biçimi değildir.
+
+## Kalanı sına
+
+`n % 3`, sayıyı üçe böldüğünde kalan değerdir. Örneğin
+`6 % 3 == 0` doğrudur. Bir sayının tam bölündüğünü böyle anlarsın.
+Bölen sıfır olamaz.
 
 ## Alıştırma 1
 

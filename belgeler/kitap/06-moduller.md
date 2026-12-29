@@ -70,6 +70,47 @@ işlev main() -> tam32 {
 0
 ```
 
+## Yapıyı başka dosyada kur
+
+Aynı dizinde iki dosya aç. Her `// dosya` satırından sonraki
+kodu adı verilen dosyaya yaz. İlk dersteki komutlarda kaynak
+olarak `build/ana.kem` kullan. Derleyici kardeş dosyayı bulur.
+
+<!-- kos cikis=0 -->
+```kemgu
+// dosya: ana.kem
+kullan sayfa::{Sayfa};
+işlev main() -> tam32 {
+    değişken s = Sayfa { ham: "ilk satır" };
+    yazdir_metin(s.ham);
+    ver 0;
+}
+// dosya: sayfa.kem
+genel yapı Sayfa { genel ham: metin; }
+```
+```cikti
+ilk satır
+```
+
+İlk `genel` yapı adını açar. İkincisi `ham` alanını açar.
+İkinciyi silersen başka dosyadan o alana erişim T045 verir.
+Alanı gizli tutmak istersen yapıyı kendi modülünde kur ve
+dışarıya bir işlev sun.
+
+Aşağıdaki örnekte alanı yalnız ikinci dosyadan kullanabilirsin.
+
+<!-- ret T045 -->
+```kemgu
+// dosya: ana.kem
+kullan sayfa::{Sayfa};
+işlev main() -> tam32 {
+    değişken s = Sayfa { ham: "ilk satır" };
+    ver 0;
+}
+// dosya: sayfa.kem
+genel yapı Sayfa { ham: metin; }
+```
+
 ## Özelliği modülün içinde tut
 
 Bir şeklin alanını başka bir dosyadan sormak istiyorsun. `genel` sözcüğünü
@@ -104,9 +145,28 @@ Modül yüklenemezse ana dosyada birçok ad aynı anda tanımsız görünebilir.
 Önce tanıda yolu verilen modülü düzelt. [Çizim örneğinde](../../test/ornekler/gunluk122/ciz/model.kem)
 üç şekil aynı çizim işlevini paylaşır.
 
+## Bitleri say
+
+`stdlib::bit` içindeki `bit_say` bir `tam32` alır. Sonuç, sayının
+ikilik yazımında kaç tane 1 olduğudur. Örneğin 10 sayısı ikilikte
+1010 diye yazılır.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::bit::{bit_say};
+işlev main() -> tam32 {
+    yazdir_tam(bit_say(10));
+    ver 0;
+}
+```
+```cikti
+2
+```
+
 ## Alıştırma 1
 
-Aynı genel işlevle bir metin ve bir tamsayı çiftinden ikinci öğeyi seç.
+İki metinden ikincisini seç. Aynı genel işlevle iki tamsayıdan da
+ikincisini seç. Her çağrıda iki değer aynı tipte olsun.
 
 [Çözümü aç](cozumler.md#ders-06-1)
 

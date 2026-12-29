@@ -388,6 +388,20 @@ isb"# girdi("r",v) bozulan("~{memory}") } }
     değişken a: tam64 = t + KBK_BAS + n * KBK_ADIM;
     kg_yaz64(a, taban); kg_yaz64(a + 8, irq); kg_yaz64(t + 16, n + 1);
 }
+// [D-1385] UARTLCR_H: 8N1 ve 16 baytlık donanım tamponu (FEN). Sıfırlamada kapalıdır, açılış yazılımı açmayabilir: seriye yalnız
+// tıkta bakılırken tıkta tek bayt alınır, gerçek hatta fazlası kaybolurdu. FEN'in değişmesi bekleyen baytı siler: istemden ÖNCE
+// bir kez çağrılır (`kbk_kur` ilk bekleyişte koşar, orada `echo` satırının bir harfi kayboluyordu). Önce gönderim biter.
+çıplak işlev kbk_seri_tamponu() {
+    değişken dtb: tam64 = kdtb_adres();
+    değişken uart: tam64 = kmmu_uart_taban();
+    eğer kdtb_gecerli_mi(dtb) != 1 { ver; }
+    değişken pl011: tam64 = kdtb_uyumlu_ara(dtb, "arm,pl011");
+    eğer pl011 == 0 veya kdtb_reg_cift(dtb, pl011, 0) != uart veya (kgic_oku32(uart + 44) & 16) != 0 { ver; }
+    değişken tur: tam32 = 0;
+    iken tur < 100000 ve (kgic_oku32(uart + 24) & 8) != 0 { tur = tur + 1; }
+    değişken cr: tam32 = kgic_oku32(uart + 48);
+    kgic_yaz32(uart + 48, 0); kgic_yaz32(uart + 44, 112); kgic_yaz32(uart + 48, cr | 769);
+}
 // Seri RX ile sanal ağ (1) ve giriş (18) aygıtlarının hatlarını aygıt ağacından bul.
 çıplak işlev kbk_kur() {
     değişken t: tam64 = malloc(KBK_BAS + KBK_AZAMI * KBK_ADIM) olarak tam64;
@@ -398,12 +412,6 @@ isb"# girdi("r",v) bozulan("~{memory}") } }
         değişken pl011: tam64 = kdtb_uyumlu_ara(dtb, "arm,pl011");
         değişken uart: tam64 = kmmu_uart_taban();
         eğer arm_seri_taban == 0 ve pl011 != 0 ve kdtb_reg_cift(dtb, pl011, 0) == uart {
-            // [D-1385] UARTLCR_H: 8N1 ve 16 baytlık donanım tamponu (FEN). Sıfırlamada kapalıdır, açılış yazılımı açmayabilir:
-            // seriye yalnız tıkta bakılırken tıkta tek bayt alınır, gerçek hatta fazlası kaybolurdu. Önce gönderim biter.
-            değişken tur: tam32 = 0;
-            iken tur < 100000 ve (kgic_oku32(uart + 24) & 8) != 0 { tur = tur + 1; }
-            değişken cr: tam32 = kgic_oku32(uart + 48);
-            kgic_yaz32(uart + 48, 0); kgic_yaz32(uart + 44, 112); kgic_yaz32(uart + 48, cr | 769);
             // UARTIMSC: alma eşiği (4) ve alma zaman aşımı (6). İkisi de FIFO boşalınca düşer.
             kgic_yaz32(uart + 56, kgic_oku32(uart + 56) | 80);
             kbk_hat_kur(t, 0, dtb, pl011);

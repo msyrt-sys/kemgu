@@ -34,6 +34,71 @@ işlev main() -> tam32 {
 4
 ```
 
+## Komut satırından metin al
+
+Argüman, programı başlatırken verdiğin değerdir. `arg_sayi()` program
+adını da sayar. `arg_al(0)` o adı verir. İlk kullanıcı değerini
+okumadan önce sayıyı denetle. İlk dersteki gibi derle.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    eğer arg_sayi() == 2 {
+        yazdir_metin(arg_al(1));
+    } değilse {
+        yazdir_metin("Bir ad ver.");
+    }
+    ver 0;
+}
+```
+```cikti
+Bir ad ver.
+```
+
+Bu çıktı argümansız çağrı içindir. `build/merhaba.exe "Ali Can"`
+ile dene. Kabuk tırnak içini tek değer olarak iletir. Çıktı `Ali Can` olur.
+
+## Boş dosyayı okuma hatasından ayır
+
+Tutamaç, açtığın dosyayı gösteren değerdir. `dosya_ac` yerleşiktir.
+Tutamaç denetimini [dosya modülünden](../stdlib/dosya.md) al.
+Geçerli tutamacı bir kez kapat. `dosya_oku` ise yolu alır ve
+dosyayı kendisi açar. Yalnız dönen metne bakarsan boş dosyayla
+okuma hatasını karıştırabilirsin.
+
+Bu örneği okuma sırasında değişmeyen küçük, normal metin dosyalarında
+kullan. Önce açmayı dene. Sonra boyutu okunan bayt sayısıyla karşılaştır.
+Dosya iki açılış arasında değişirse bu yöntem güvence vermez.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::dosya::{handle_gecerli_mi};
+işlev durum(yol: metin) -> metin {
+    değişken h = dosya_ac(yol, "okuma");
+    eğer değil handle_gecerli_mi(h) { ver "okunamadı"; }
+    dosya_kapat(h);
+    değişken n = dosya_boyut(yol);
+    eğer n < 0 { ver "okunamadı"; }
+    değişken s = dosya_oku(yol);
+    eğer (metin_uzunluk(s) olarak tam64) != n { ver "eksik okuma"; }
+    eğer n == 0 { ver "boş dosya"; }
+    ver s;
+}
+işlev main() -> tam32 {
+    değişken yol = "";
+    eğer arg_sayi() == 2 { yol = arg_al(1); }
+    yazdir_metin(durum(yol));
+    ver 0;
+}
+```
+```cikti
+okunamadı
+```
+
+Yol vermezsen boş yol açılamaz. Yeni bir boş dosyanın yolunu verince
+`boş dosya` görürsün. Dosyaya satır sonu eklemeden `çay` yazıp yeniden
+çalıştır. Dört bayt okunur ve `çay` yazılır.
+
 ## Metin ve dil
 
 **JSON** · 09 ve 10. derslerdeki bayt konumlarıyla hata taşımayı birlikte izle.
@@ -127,6 +192,31 @@ veya 0 gösterir. Rastgele seçim işlevi zamanlayıcıdan gelir.
 `make -f Makefile -f tests/drivers/mk/94-programlar.mk calistir_programlar`
 kısa kâhini çalıştırır. Aynı komutta son hedefi `programlar94-genis`
 yaparak her aracı dört kipte dene.
+
+## Programın bir işlevini çağır
+
+`ana.kem` komut satırını okur. [Takvim işlevini](12-stdlib.md#bir-ayın-günlerini-say)
+kullandığın gibi diğer programların yardımcılarını da doğrudan alabilirsin.
+`hesap` önce işlemi, sonra iki `tam64` sayıyı alır. Bölmeyi `"/"` ile seç.
+`bicim` bir satırın içindeki işaretleri HTML etiketlerine dönüştürür.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan test::ornekler::programlar::betik::aritmetik::{hesap};
+kullan test::ornekler::programlar::markdown::satirici::{bicim};
+işlev main() -> tam32 {
+    eşleş hesap("/", 9, 3) {
+        tamam(n) => { yazdir_tam64(n); }
+        hata(m) => { yazdir_metin(m); }
+    }
+    yazdir_metin(bicim("**üç**"));
+    ver 0;
+}
+```
+```cikti
+3
+<strong>üç</strong>
+```
 
 ## Alıştırma 1
 

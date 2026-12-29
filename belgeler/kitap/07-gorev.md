@@ -77,7 +77,8 @@ işlev main() -> tam32 {
 ```
 
 `gönderen(k)` işlevin yalnız yazmasını sağlar. `alan(k)` ile alıcı
-ucunu seçersin. Ters yönde kullanım DRF007 verir. Dolu kanalda
+ucunu seçersin. Yalnız okuyan bir işlevin parametresini
+`u: alan<tam32>` yaz ve gövdede `kanal_al(u)` çağır. Ters yönde kullanım DRF007 verir. Dolu kanalda
 gönderici, boş kanalda alıcı bekler.
 
 ## Kilidi tipiyle taşı
