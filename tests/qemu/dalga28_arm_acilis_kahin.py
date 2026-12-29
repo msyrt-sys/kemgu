@@ -73,7 +73,9 @@ def main():
     p.add_argument('--kaynak',type=Path,default=Path('build/kem_os_comb.kem'))
     p.add_argument('--once',type=Path)
     p.add_argument('--azami-konuk-ms',type=float)
-    p.add_argument('--azami-tcg-ms', type=float, help='Yalnız TCG için ölçülmüş konuk bütçesi')
+    import os
+    p.add_argument('--azami-tcg-ms', type=float, default=os.environ.get('KEMGU_D28_TCG_MS'),
+                   help='Yalnız TCG için ölçülmüş konuk bütçesi')
     a = p.parse_args()
     from qemu_arm import hizlandirici
     hiz = hizlandirici()
