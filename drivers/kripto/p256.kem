@@ -138,8 +138,8 @@ işlev p256_coz(a: P256Sayi,b: Dizi<sabitsüre<dtam8>>,bas: tam32) {
 işlev p256_ekle(b: Dizi<sabitsüre<dtam8>>,a: P256Sayi) {
     değişken i: tam32=15;
     iken i>=0 {
-        dizi_ekle(b,(a.d[i]>>8) olarak sabitsüre<dtam8>);
-        dizi_ekle(b,a.d[i] olarak sabitsüre<dtam8>);
+        dizi_ekle(b,(a.d[i]>>8) olarak sabitsüre<dtam32> olarak sabitsüre<dtam8>);
+        dizi_ekle(b,a.d[i] olarak sabitsüre<dtam32> olarak sabitsüre<dtam8>);
         i=i-1;
     }
 }

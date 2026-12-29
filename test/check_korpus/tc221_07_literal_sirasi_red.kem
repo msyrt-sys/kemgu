@@ -1,0 +1,3 @@
+// [D-1460] İki literalin tipi yazım sırasına bağlı değildir: sığmayan iki sırada da sığmaz.
+işlev a() -> tam64 { ver 9223372036854775808 + 2147483648; }
+işlev b() -> tam64 { ver 2147483648 + 9223372036854775808; }

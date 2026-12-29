@@ -94,7 +94,7 @@ genel işlev sha384_ozet(veri: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8
     iken i<6 {
         değişken v: sabitsüre<dtam64> = h[i];
         değişken s: tam32=56;
-        iken s>=0 { dizi_ekle(ozet,(v>>s) olarak sabitsüre<dtam8>); s=s-8; }
+        iken s>=0 { dizi_ekle(ozet,(v>>s) olarak sabitsüre<dtam32> olarak sabitsüre<dtam8>); s=s-8; }
         i=i+1;
     }
     i=0;

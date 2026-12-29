@@ -410,6 +410,8 @@ metin, sonlandırıcı sıfır baytına kadar okunur.
 Kesirli sayılarda tekli `-` işareti çevirir; `-0.0` eksi sıfırdır.
 NaN hiçbir sayıya, kendine de eşit değildir: `!=` doğru, öteki
 karşılaştırmalar yanlış verir.
+`olarak sabitsüre<T>` da kaynağın ve `T`nin iç tipleri arasında bu
+kurallara uyar.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -453,6 +455,15 @@ işlev main() -> tam32 {
 işlev main() -> tam32 {
     değişken v: vektör<tam32, 4> = vektor_doldur(3);
     ver v olarak tam32;
+}
+```
+
+<!-- ret E004 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken x: tam64 = 300;
+    değişken s = x olarak sabitsüre<tam8>;
+    ver 0;
 }
 ```
 

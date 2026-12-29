@@ -1,0 +1,6 @@
+// [D-1468] `tc221_03`ün geçerli ikizi.
+sabit HEPSI: tam64 = 65535;
+işlev a() { değişken y: yetki<Bellek> = yetki_olustur(3, 0xFFFF); geri_al(y); }
+işlev b() { değişken y: yetki<Bellek> = yetki_olustur(3, HEPSI); değişken z = delege(y, 1); geri_al(z); geri_al(y); }
+işlev c() { değişken y: yetki<Bellek> = yetki_olustur(3, -0); geri_al(y); }
+işlev main() -> tam32 { a(); b(); c(); ver 0; }

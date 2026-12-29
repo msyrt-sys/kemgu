@@ -1,0 +1,5 @@
+// [D-1466] Şerit sayısının tabanı yazımdır; değeri iki katı kuralına uymayan yine V002.
+işlev a(v: vektör<tam32, 0x3>) { }
+işlev b(v: vektör<tam32, 0b110>) { }
+işlev c(v: vektör<tam32, 0x1_0000_0000_0000_0004>) { }
+işlev d(v: vektör<tam32, 0x4>) -> vektör<tam32, 8> { ver v; }
