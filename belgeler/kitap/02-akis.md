@@ -43,6 +43,29 @@ sınar. `toplam` her çağrıda sıfırdan başlar. `için` diziyi sırayla
 gezer. `eğer n > esik` eşit olanı atlar. Son turdan sonra eşik 8
 olur ve döngü biter.
 
+## Koşulu tersine çevir
+
+`değil` doğruyu yanlışa, yanlışı doğruya çevirir. Tek başına
+`!` yazarsan L013 alırsın. İki değerin farklı olup olmadığını
+sınamak için `!=` kullanabilirsin.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev bildir(dolu: mantıksal) {
+    eğer değil dolu { yazdir_metin("yer var"); }
+    değilse { yazdir_metin("dolu"); }
+}
+işlev main() -> tam32 {
+    bildir(yanlış);
+    bildir(doğru);
+    ver 0;
+}
+```
+```cikti
+yer var
+dolu
+```
+
 ## Kapanış
 
 `|n: tam32|` parametreyi belirler. Kapanış dışarıdaki `ek` değerini

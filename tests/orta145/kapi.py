@@ -55,7 +55,10 @@ def kos(komut, dizin, cikti=None, olc=False, rapor=None):
 
 
 def derle(ad, tmp, olc):
-    kaynak = ORNEK / ad / "ana.kem"
+    return kaynaktan_derle(ORNEK / ad / "ana.kem", tmp, olc)
+
+
+def kaynaktan_derle(kaynak, tmp, olc=False):
     ikili = tmp / ("ana.exe" if os.name == "nt" else "ana")
     ir = tmp / "ana.ll"
     bellek()
@@ -128,6 +131,9 @@ if __name__ == "__main__":
             kos([DERLEYICI, "--check", kaynak], KOK)
         print("ORTA145 8 programın tip denetimi geçti")
         sys.exit(0)
+    if not args.ad and not args.olc:
+        from kitap import dersleri_dene
+        dersleri_dene(kaynaktan_derle, kos)
     for ad in args.ad or MODULLER:
         if ad not in MODULLER:
             sec.error(ad)

@@ -51,6 +51,53 @@ Metinlerde `==`, `!=` ve `metin_esit` içeriği karşılaştırır.
 Örneğin `metin_birlestir("ç", "ay") == "çay"` doğrudur.
 Ayrıntılar [DT-TIP-013](../dil/KEMGU_Dil_Tanimi_1.0.md#dt-tip-013) kuralında.
 
+## Ortadan kes
+
+`metin_kes(s, başlangıç, uzunluk)` üçüncü yerde bayt sayısı
+ister. Bitişin hemen önünde durmak için başlangıcı bitişten çıkar.
+Örneğin 1 ve 2 numaralı baytları almak için uzunluk 3 − 1 olur.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_metin(metin_kes("abcd", 1, 2));
+    yazdir_metin(metin_kes("açık", 1, 3 - 1));
+    ver 0;
+}
+```
+```cikti
+bc
+ç
+```
+
+## Baytı işaretsiz oku
+
+`metin_bayt` işaretli `tam8` verir. Geçerli bir indis kullan.
+UTF-8’de `ç` harfinin ilk baytı 195’tir. Bu değer 127’yi aştığı
+için `tam32` tipine genişletince 195 − 256 yani −61 görürsün.
+`& 255` işlemi yalnız en alttaki sekiz biti tutar.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken s = "ç";
+    değişken i = 0;
+    iken i < metin_uzunluk(s) {
+        değişken b = metin_bayt(s, i) olarak tam32;
+        yazdir_tam(b);
+        yazdir_tam(b & 255);
+        i = i + 1;
+    }
+    ver 0;
+}
+```
+```cikti
+-61
+195
+-89
+167
+```
+
 ## Metnin içinde tırnak
 
 Çift tırnaklı metinde ters bölü, tarayıcıya bir sonraki baytı atlatır.

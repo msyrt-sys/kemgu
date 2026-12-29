@@ -70,6 +70,33 @@ işlev main() -> tam32 {
 0
 ```
 
+## Yapıyı başka dosyada kur
+
+Aynı dizinde iki dosya aç. Her `// dosya` satırından sonraki
+kodu adı verilen dosyaya yaz. İlk dersteki komutlarda kaynak
+olarak `build/ana.kem` kullan. Derleyici kardeş dosyayı bulur.
+
+<!-- kos cikis=0 -->
+```kemgu
+// dosya: ana.kem
+kullan sayfa::{Sayfa};
+işlev main() -> tam32 {
+    değişken s = Sayfa { ham: "ilk satır" };
+    yazdir_metin(s.ham);
+    ver 0;
+}
+// dosya: sayfa.kem
+genel yapı Sayfa { genel ham: metin; }
+```
+```cikti
+ilk satır
+```
+
+İlk `genel` yapı adını açar. İkincisi `ham` alanını açar.
+İkinciyi silersen başka dosyadan o alana erişim T045 verir.
+Alanı gizli tutmak istersen yapıyı kendi modülünde kur ve
+dışarıya bir işlev sun.
+
 ## Özelliği modülün içinde tut
 
 Bir şeklin alanını başka bir dosyadan sormak istiyorsun. `genel` sözcüğünü
