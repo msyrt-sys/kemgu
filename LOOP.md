@@ -7444,3 +7444,5 @@
 - **29.12 · D-1612 (çekirdek belleği, ARM64):** ELF bütün okunmaz; başlık ve program tablosundan sonra 64 KB'lık parçalar kendi geçici bölgesinde sürecin sayfalarına geçer. 1,4 MB'lık masaüstünde kalıcı iz 7 MB → 0,5 MB. `calistir_akis184` ARM64'te olağan masaüstüyle koşar, indirilen dosyayı Düzenle açar ve dokunulmamış yığının 12 MB üstünde kaldığını denetler.
 - [ ] G610 [S]: x86_64'te LLVM `~{cc}`yi de uyarısız yok sayar (tanıdığı ad `~{flags}`); genelde tanınmayan bozulan adı derleyicide tanı almıyor.
 - [ ] G611 [S] (ARM64, eski): dolu diskte masaüstü kapanışındaki dosya yazımı tek çağrıda 5,9 MB geçici çekirdek belleği kullanır (90 bölge bloğu, çağrı bitince döner); boş diskte bu tepe yok.
+- **30.12 · Paket 118 tabanı:** `h0/tavan` (D-1600…D-1606) + dalga 185, 186, 187, 188, 191, 194. `stdlib/json.kem` 185 ile 187'de çakıştı, 187 alındı. `tc166_04`: vektörden vektöre `olarak` artık geçerli, ret örneği farklı şerit sayısı.
+- [ ] G616 (C194-001): `vektor_tablo` x86_64'te SSSE3 (`pshufb`) ister; `qemu64` işlemcisi bunu bildirmez. Kitaplık ya da çekirdek kullanmadan önce taban işlemci düzeyi belirlenmeli.
