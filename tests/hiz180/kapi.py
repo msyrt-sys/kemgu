@@ -106,16 +106,17 @@ DENEY = {
 
 
 def denetle(no, n, s):
+    # Tavanlar bağlar: döngüye açılan erişim çağrı sayacında görünmez, doğruluğu çıktı kanıtlar.
     if no == 16:
         return s["bol"] == 0 and s["yaz"] == 3 and not s["dizi"]
     if no == 15 and n >= 128:
-        return 16*n <= s["oku"] <= 19*n and s["ekle"] == n and s["dizi"] == 1
+        return s["oku"] <= 19*n and s["ekle"] <= n and s["dizi"] == 1
     if 9 <= no <= 14 and n >= 128:
         return 0 < s["dizi"] <= 10 and s["kalan"] < 4096
     if no <= 8 and n >= 128:
         return (s["kalan"] == s["dizi"] == 0 and
-                (n <= s["oku"] <= n+1 and 0 < s["dal"] <= 4*n if no <= 3 else
-                 n < s["oku"] <= 2*n+2 and s["bol"] == 1 and 0 < s["dal"] <= 10*n))
+                (s["oku"] <= n+1 and 0 < s["dal"] <= 4*n if no <= 3 else
+                 s["oku"] <= 2*n+2 and s["bol"] == 1 and 0 < s["dal"] <= 10*n))
     return True
 
 

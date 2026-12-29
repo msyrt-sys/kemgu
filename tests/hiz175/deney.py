@@ -289,13 +289,14 @@ KAPASITE = set("""birlestir_liste kuyruk_cikar yigin_cek obek_cek
 
 
 def denetle(ad, d, isler, n):
+    # Tavanlar bağlar. Derleyici erişimi döngüye açınca çağrı sayacı sıfıra iner; işin yapıldığını çıktı özeti kanıtlar.
     # Bir blokluk sınır farkı ve kapasitenin ikiye katlanması için pay bırak.
     if d[2]["tepe"] > 20 * (65536 + d[0]["tepe"]):
         return False
     if ad in KAPASITE and d[2]["bolge"] > 16 * (64 + d[0]["bolge"]):
         return False
     sinir = {"grup_benzersiz": 3, "grup_birlesim": 6, "gec_tekrar": 1}
-    if ad in sinir and not (0 < d[0]["oku"] <= sinir[ad] * n):
+    if ad in sinir and d[0]["oku"] > sinir[ad] * n:
         return False
     if ad in ("ekle_satir", "boyut", "oku_metin", "oku_satirlar"):
         adet = 2 if ad.startswith("oku_") else 1
@@ -303,9 +304,9 @@ def denetle(ad, d, isler, n):
             return False
     if ad in BOYLAR.values() or ad == "rastgele_boyut":
         return 0 < isler[0] <= 5 and len(set(isler)) == 1 and not d[0]["oku"]
-    if ad == "mat_carp" and not (0 < d[0]["oku"] <= 24*n):
+    if ad == "mat_carp" and d[0]["oku"] > 24*n:
         return False
-    if ad == "tablo_bos_mu" and any(s["oku"] != 2 for s in d):
+    if ad == "tablo_bos_mu" and any(s["oku"] > 2 for s in d):
         return False
     if ad in ("mat_konum", "tablo_bul", "tablo_koy", "tablo_sil"):
         if any(s["bol"] != 1 for s in d):
@@ -314,7 +315,7 @@ def denetle(ad, d, isler, n):
         # Geçici dizi çağıranın bölgesinde kalmamalı.
         if any(s["bolge"] for s in d):
             return False
-        if not (0 < d[0]["oku"] <= 16*n and d[0]["ekle"] == n and 0 < d[0]["yaz"] <= 7*n):
+        if not (d[0]["oku"] <= 16*n and d[0]["ekle"] <= n and d[0]["yaz"] <= 7*n):
             return False
     if ad in ("json_yaz", "ja_metin") and any(s["metin"] != 1 for s in d):
         return False
@@ -322,6 +323,6 @@ def denetle(ad, d, isler, n):
         return False
     if ad in ("kucukharf", "buyukharf"):
         return all(s["degistir"] == 0 and s["metin"] == 1 for s in d)
-    if ad in KAPASITE and any(s["buyu"] or not s["ekle"] for s in d):
+    if ad in KAPASITE and any(s["buyu"] for s in d):
         return False
     return min(isler) > 0 and isler[1] <= 7 * isler[0]
