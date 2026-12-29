@@ -1,0 +1,25 @@
+// python3 -c 'print(sum(1 << i for i in (1, 2, 3)), (2**32-1) & 255)'
+işlev main() -> tam32 {
+    değişken t: vektör<dtam8, 16> = vektor_doldur(42);
+    değişken d: vektör<dtam8, 16> = vektor_doldur(15);
+    d = vektor_eleman_yerlestir(d, 1, 16);
+    d = vektor_eleman_yerlestir(d, 2, 127);
+    d = vektor_eleman_yerlestir(d, 3, 255);
+    değişken v = vektor_tablo(t, d);
+    değişken z: vektör<dtam8, 16> = vektor_doldur(0);
+    değişken m = vektor_esit(v, z);
+    eğer vektor_maske(m) != 14 { ver 1; }
+    eğer vektor_bit_say(m) != 3 { ver 2; }
+    değişken x: vektör<dtam32, 4> = vektor_doldur(4294967295);
+    değişken y = x olarak vektör<tam64, 4>;
+    eğer vektor_eleman(y, 1) != 4294967295 { ver 3; }
+    değişken k = x olarak vektör<tam8, 4>;
+    eğer vektor_eleman(k, 2) != -1 { ver 4; }
+    değişken f: vektör<kesirli32, 4> = vektor_doldur(-0.75);
+    değişken u = f olarak vektör<dtam8, 4>;
+    eğer vektor_eleman(u, 2) != 0 { ver 5; }
+    değişken a = vektor_birlestir(vektor_ust(v), vektor_alt(v));
+    değişken b = vektor_karistir(a, 9, 8, 10, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    eğer vektor_eleman(b, 0) != 0 { ver 6; }
+    ver vektor_eleman(b, 1) olarak tam32;
+}
