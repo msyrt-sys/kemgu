@@ -40,6 +40,8 @@ sabit VM_Q_DEV_HI: tam64   = 164;
 
 sabit VBLK_MAGIC_DEG: tam32 = 1953655158;   // 0x74726976 "virt"
 sabit VBLK_DEV_BLK: tam32   = 2;
+sabit VBLK_F_SIZE_MAX: tam32 = 2;
+sabit VBLK_F_SEG_MAX: tam32 = 4;
 sabit VBLK_F_RO: tam32 = 1 << 5;
 sabit VBLK_F_FLUSH: tam32 = 1 << 9;
 küresel değişken vblk_reset_asimi: tam32 = 0;
@@ -63,13 +65,13 @@ küresel değişken vblk_h5_ret: tam64 = 0;
 
 // DMA alt-tampon offsetleri (hepsi 16'nın katı — MANUEL over-align):
 //   desc  @ +0    (8×16 = 128B),  avail @ +128 (22B→16-pad),  used @ +160 (70B→16-pad),
-//   req   @ +256  (16B),          data  @ +272 (512B),        status @ +784 (1B).
+//   status @ +240 (1B), req @ +256 (16B), data @ +272 (en çok 32 × 512 B).
 sabit DO_DESC: tam64   = 0;
 sabit DO_AVAIL: tam64  = 128;
 sabit DO_USED: tam64   = 160;
 sabit DO_REQ: tam64    = 256;
 sabit DO_DATA: tam64   = 272;
-sabit DO_STATUS: tam64 = 784;
+sabit DO_STATUS: tam64 = 240;
 
 // --- Çıplak VOLATILE erişim yardımcıları (MMIO + DMA-RAM; store/load volatile) ---
 çıplak işlev vblk_y32(adr: tam64, deger: tam32) { değişken p: *tam32 = adr olarak *tam32; *p = deger; }
@@ -119,7 +121,7 @@ sabit DO_STATUS: tam64 = 784;
     vblk_y32(base + VM_STATUS, 3);          // ACK|DRIVER
     // VERSION_1 ve aygıtın sunduğu salt okunur / flush özellikleri.
     vblk_y32(base + VM_DEV_FEAT_SEL, 0);
-    değişken destek: tam32=VBLK_F_RO|VBLK_F_FLUSH;
+    değişken destek: tam32=VBLK_F_RO|VBLK_F_FLUSH|VBLK_F_SIZE_MAX|VBLK_F_SEG_MAX;
     eğer vblk_h5!=0 { vblk_h5_kapat(); destek=destek|64; }
     vblk_ozellikler=vblk_o32(base+VM_DEV_FEAT)&destek;
     vblk_y32(base + VM_DRV_FEAT_SEL, 1);
@@ -151,7 +153,7 @@ sabit DO_STATUS: tam64 = 784;
 
 // 3-descriptor zincirini kur (başlık RO → veri → durum WO). type: 0=oku(IN), 1=yaz(OUT).
 // veri descriptor'ı: oku'da cihaz-YAZAR (WRITE flag), yaz'da cihaz-OKUR (flag yok).
-çıplak işlev vblk_zincir(sektor: tam64, tip: tam32, veri_write: tam32) {
+çıplak işlev vblk_zincir(sektor: tam64, tip: tam32, veri_write: tam32, boy: tam32) {
     değişken req: tam64 = vblk_dma + DO_REQ;
     değişken data: tam64 = vblk_dma + DO_DATA;
     değişken st: tam64 = vblk_dma + DO_STATUS;
@@ -163,9 +165,9 @@ sabit DO_STATUS: tam64 = 784;
     vblk_y8(st, 255 olarak dtam8);          // status = 0xff (VIRTIO_BLK_S_OK=0 bekliyoruz)
     // desc[0]: req, len16, NEXT(1), next=1
     vblk_y64(d + 0, req); vblk_y32(d + 8, 16); vblk_y16(d + 12, 1 olarak dtam16); vblk_y16(d + 14, 1 olarak dtam16);
-    // desc[1]: data, len512, NEXT|(veri_write?WRITE), next=2   (flags = 1 | (veri_write?2:0))
+    // desc[1]: data, len=boy, NEXT|(veri_write?WRITE), next=2   (flags = 1 | (veri_write?2:0))
     değişken f1: dtam16 = (1 + veri_write * 2) olarak dtam16;
-    vblk_y64(d + 16, data); vblk_y32(d + 24, 512); vblk_y16(d + 28, f1); vblk_y16(d + 30, 2 olarak dtam16);
+    vblk_y64(d + 16, data); vblk_y32(d + 24, boy); vblk_y16(d + 28, f1); vblk_y16(d + 30, 2 olarak dtam16);
     // desc[2]: status, len1, WRITE(2), next=0
     vblk_y64(d + 32, st); vblk_y32(d + 40, 1); vblk_y16(d + 44, 2 olarak dtam16); vblk_y16(d + 46, 0 olarak dtam16);
 }
@@ -201,7 +203,7 @@ sabit DO_STATUS: tam64 = 784;
 // `sektor`ü vq_data'ya OKU (caller vblk_data_oku ile okur). 0=ok.
 çıplak işlev vblk_oku(base: tam64, sektor: tam64) -> tam32 {
     eğer vblk_kilitli { ver -4; }
-    vblk_zincir(sektor, 0, 1);              // type=IN, veri cihaz-YAZAR
+    vblk_zincir(sektor, 0, 1, 512);
     ver vblk_gonder(base);
 }
 
@@ -213,7 +215,7 @@ sabit DO_STATUS: tam64 = 784;
         vblk_h5_ret=vblk_h5_ret+1;
         ver -7;
     }
-    vblk_zincir(sektor, 1, 0);              // type=OUT, veri cihaz-OKUR
+    vblk_zincir(sektor, 1, 0, 512);              // type=OUT, veri cihaz-OKUR
     ver vblk_gonder(base);
 }
 
@@ -224,7 +226,7 @@ sabit DO_STATUS: tam64 = 784;
     eğer vblk_kilitli { ver -4; }
     eğer (vblk_ozellikler&VBLK_F_FLUSH)==0 { ver 0; }
     // FLUSH yalnız başlık ve durum tanımlayıcılarını kullanır.
-    vblk_zincir(0,4,0);
+    vblk_zincir(0,4,0,512);
     vblk_y16(vblk_dma+DO_DESC+14,2 olarak dtam16);
     ver vblk_gonder(base);
 }

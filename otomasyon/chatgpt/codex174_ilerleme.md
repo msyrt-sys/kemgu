@@ -4,3 +4,5 @@ Taban `07125dffd`, yerel dal `codex/dalga174`. 29 Aralık, başlangıç 18.04 TS
 Paralel koşum eki gereği seçiciyi önce `python3 -B tools/kapi/kapi_secici.py --taban 07125dffd` ile denetliyorum. Tam takıma genişlediğinde yalnız ilgili kapıları çalıştırıyorum.
 
 - 1 · 18.08 · NVMe/AHCI/USB hazır olma anı 40 µs senaryosunda 1000/1000/125 → 56/56/56 µs. Sabit 1000 geri konunca 1000/1000/1000, çıkış 3. Toplam vade ve COMRESET denetimleri geçti. Qtest önce ve sonra 6/6. Seçim 1 tam takım.
+- 1 ek · 16 sürücü testi, x86 NVMe ve AHCI 20/20 açılış, x86 blok ve ARM bölüm kapıları geçti.
+- 2 · 18.10 · 67 sektör 67 → 3 bildirim. Tek sektör geri dönüşü kırmızı. Boy, kesim, kısa yanıt ve kısmi hata denetimi, ARM bölüm ve FAT32 TCG/KVM yeşil. Seçim 2 tam takım.

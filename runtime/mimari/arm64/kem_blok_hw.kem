@@ -19,18 +19,57 @@ işlev ab_kapasite(base: tam64) -> tam64 {
     }
     ver 0;
 }
-işlev ab_oku(base: tam64, bas: tam64, adet: tam32) -> sonuç<Dizi<dtam8>,metin> {
-    değişken kap: tam64 = ab_kapasite(base);
-    eğer bas < 0 veya adet <= 0 veya (adet olarak tam64) > kap-bas veya adet > 4096 { ver hata("blok siniri"); }
-    değişken veri: Dizi<dtam8> = [];
-    değişken i: tam32 = 0;
-    iken i<adet {
-        eğer vblk_oku(base,bas+(i olarak tam64)) != 0 { ver hata("blok okuma"); }
-        değişken j: tam32 = 0;
-        iken j<512 { dizi_ekle(veri,vblk_data_oku(j)); j=j+1; }
+// Tek bitişik veri tanımlayıcısı. Sınırları aynı yapılandırma neslinden oku.
+çıplak işlev ab_parca_siniri(base: tam64) -> tam32 {
+    değişken i: tam32=0;
+    iken i<8 {
+        değişken nesil: tam32=vblk_o32(base+252);
+        vblk_dsb();
+        değişken boy: tam32=16384;
+        eğer (vblk_ozellikler&VBLK_F_SIZE_MAX)!=0 {
+            değişken ust: tam32=vblk_o32(base+264);
+            // İşaretsiz üst yarıdaki boylar da tamponumuzdan büyüktür.
+            eğer ust>=0 ve ust<boy { boy=ust; }
+        }
+        eğer (vblk_ozellikler&VBLK_F_SEG_MAX)!=0 ve vblk_o32(base+268)==0 { boy=0; }
+        vblk_dsb();
+        eğer nesil==vblk_o32(base+252) { ver boy/512; }
         i=i+1;
     }
+    ver 0;
+}
+
+// Hata değeri ilk başarısız parçadan önce eksiksiz okunan sektör sayısıdır.
+// Eksik veri asla başarılı bir dosya okuması olarak yayımlanmaz.
+işlev ab_parcali_oku(base: tam64,bas: tam64,adet: tam32) -> sonuç<Dizi<dtam8>,tam32> {
+    değişken kap: tam64=ab_kapasite(base);
+    eğer bas<0 veya adet<=0 veya adet>4096 veya (adet olarak tam64)>kap-bas { ver hata(-1); }
+    değişken sinir: tam32=ab_parca_siniri(base);
+    eğer sinir<1 { ver hata(0); }
+    değişken veri: Dizi<dtam8> = dizi_olustur(adet*512);
+    değişken i: tam32=0;
+    iken i<adet {
+        değişken n: tam32=adet-i;
+        eğer n>sinir { n=sinir; }
+        güvensiz {
+            eğer vblk_kilitli { ver hata(i); }
+            değişken yuva: tam64=((vblk_o16(vblk_dma+DO_USED+2) olarak tam64)&7)*8;
+            vblk_zincir(bas+(i olarak tam64),0,1,n*512);
+            eğer vblk_gonder(base)!=0 { ver hata(i); }
+            // used.len içine durum baytı da girer.
+            eğer vblk_o32(vblk_dma+DO_USED+8+yuva)!=n*512+1 { ver hata(i); }
+        }
+        değişken j: tam32=0;
+        iken j<n*512 { dizi_ekle(veri,vblk_data_oku(j)); j=j+1; }
+        i=i+n;
+    }
     ver tamam(veri);
+}
+işlev ab_oku(base: tam64, bas: tam64, adet: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eşleş ab_parcali_oku(base,bas,adet) {
+        hata(i)=>{ eğer i<0 { ver hata("blok siniri"); } ver hata("blok okuma"); }
+        tamam(v)=>{ ver tamam(v); }
+    }
 }
 // H5 profili hiçbir hata yolunda MBR veya ham disk yazımına dönmez.
 işlev ab_h5_bolum(base: tam64) -> sonuç<Dizi<DiskBolumu>,metin> {

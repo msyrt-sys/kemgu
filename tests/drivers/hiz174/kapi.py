@@ -1,0 +1,47 @@
+"""Üretim işlevlerini sayaç ve yerel aygıt modeli ile yeniden derle."""
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+DIZIN = Path(__file__).parent
+ARM = Path("runtime/mimari/arm64")
+X86 = Path("runtime/mimari/x86_64")
+
+
+def oku(yol):
+    return Path(yol).read_text(encoding="utf-8")
+
+
+def kes(s, bas, son):
+    i = s.index(bas)
+    return s[i:s.index(son, i)]
+
+
+def dene(ad, kod):
+    with tempfile.TemporaryDirectory(dir="build", prefix="h174_") as yer:
+        p = Path(yer) / ad
+        kaynak = p.with_suffix(".kem")
+        kaynak.write_text(kod, encoding="utf-8")
+        ir = p.with_suffix(".ll")
+        with ir.open("wb") as cikti:
+            subprocess.run(["build/kemgu", "--llvm", kaynak], stdout=cikti, check=True)
+        subprocess.run(["clang", "-Wno-override-module", "-x", "ir", ir, "-x", "none",
+                        "build/kdl_runtime.o", "build/kdl_runtime_mmio.o", "-o", p], check=True)
+        print(ad, flush=True)
+        subprocess.run([shutil.which(str(p)) or p], check=True, timeout=45)
+
+
+def blok():
+    v = oku("runtime/kem_virtio_blk.kem")
+    b = oku(ARM / "kem_blok_hw.kem")
+    # Yalnız uçtaki MMIO ve DMA erişimlerini modelle. Zincir ve gönderim gerçek.
+    dene("virtio", kes(v, "sabit VM_MAGIC", "// --- Çıplak") +
+         kes(v, "çıplak işlev vblk_dsb", "// Cihaz tara") +
+         v[v.index("çıplak işlev vblk_zincir"):] +
+         kes(b, "işlev ab_kapasite", "// H5 profili") + oku(DIZIN / "virtio.kem.in"))
+
+
+if __name__ == "__main__":
+    dene("yoklama", oku(DIZIN / "yoklama.kem"))
+    blok()
