@@ -4,3 +4,4 @@ Taban `84f463e8`, başlangıç 07.39 TSİ. Paralel koşum eki gereği tam takım
 Seçici tam takıma düşerse yalnız izinli kapılar çalıştırılır.
 
 1. 07.41 — 11 kimlik, H5.3 için iki yol. İlk `make -j1 test_secili TABAN=84f463e8` belge kapısını geçti, üretilen yüzey haritası bayat (rc 2). Yenileme kapanışta.
+2. 07.51 — İmaj damgası, dosya/SOL/Unix soketi, ağ yankısı ve devam günlüğü. NVMe'siz OVMF kaydının izinli 542 satırı fikstür oldu. İki test geçti. Kopyada commit denetimini kaldırınca eski imaj testi kırmızı. Seçili rc 2, aynı üretilen tablo.

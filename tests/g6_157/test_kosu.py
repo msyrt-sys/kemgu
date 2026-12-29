@@ -1,0 +1,44 @@
+"""G157, gerçek OVMF kaydından türetilen karşı örnekler."""
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK/'tools/g6'))
+from kanit157 import GECTI, KALDI, YOK, sonuc
+from tek_kosu import Gunluk
+
+KAYIT = Path(__file__).with_name('uefi.txt')
+V = KAYIT.read_text(encoding='utf-8').splitlines()
+AYAR = dict(beklenen=V[3].split()[-1], dakika=5, fiziksel=False, tarih='2026-12-29')
+
+
+class Kosu(unittest.TestCase):
+    def test_acilis(self):
+        self.assertEqual(sonuc(V, AYAR, {})['H5.1'][0], GECTI)
+        for sil in ('KABUK_HAZIR', V[3], V[0], V[1]):
+            with self.subTest(sil=sil):
+                self.assertEqual(V.count(sil), 1)
+                self.assertEqual(sonuc([s for s in V if s != sil], AYAR, {})['H5.1'][0], YOK)
+        self.assertEqual(sonuc(V+[V[0]], AYAR, {})['H5.1'][0], KALDI)
+        self.assertEqual(sonuc(V, dict(AYAR, beklenen='0'*40), {})['H5.1'][0], KALDI)
+
+    def test_devam(self):
+        with TemporaryDirectory(dir='build') as td:
+            yol, ham = Path(td)/'seri', Path(td)/'ham.jsonl'
+            g = Gunluk(ham, AYAR)
+            yol.write_bytes(b'\n'.join([s.encode() for s in V[:20]])+b'\nM12')
+            with self.assertRaises(EOFError):
+                g.topla(str(yol))
+            g = Gunluk(ham)
+            self.assertEqual(g.v, V[:20])
+            g.topla(str(KAYIT))
+            self.assertEqual(Gunluk(ham).v, V)
+            yol.write_bytes(b'KABUK_HAZIR\n')
+            with self.assertRaises(ValueError):
+                g.topla(str(yol))
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
