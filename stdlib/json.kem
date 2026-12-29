@@ -418,13 +418,17 @@ işlev ja_genislik(s: Dizi<tam8>, i: tam32) -> tam32 {
 }
 
 // Dizgi: açılış `"` tüketilmiş DEĞİL — burada tüketilir.
+işlev ja_temiz_blok(a: &değişken JsonAyristirici) -> mantıksal {
+    ver a.poz % 16 == 0 ve a.boy - a.poz >= 16 ve a.dizin[a.poz / 16] != 2;
+}
+
 işlev ja_metin(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     a.poz = a.poz + 1;                       // açılış tırnağı
     // İlk kaçışa dek yalnız aralık taşınır. Sonuç NUL sonlandırmalı
     // olduğundan kapanışta tek sahipli metin üretilir (C187-001).
     değişken bas = a.poz;
     iken a.poz < a.boy {
-        eğer a.poz % 16 == 0 ve a.boy - a.poz >= 16 ve a.dizin[a.poz / 16] != 2 {
+        eğer ja_temiz_blok(a) {
             a.poz = a.poz + 16;
         } değilse {
             değişken b = ja_bak(a);
@@ -448,6 +452,13 @@ işlev ja_metin_kacisli(a: &değişken JsonAyristirici, bas: tam32) -> sonuç<Js
     değişken sonuc: Dizi<tam8> = dizi_olustur(a.poz - bas);
     json_aralik(sonuc, a.baytlar, bas, a.poz);
     iken doğru {
+        // Kaçış sonrasında da tam ve temiz bloklar aynı dizinde.
+        // Özel bayt içeren bloğu UTF-8 ve kaçış denetimine bırak.
+        değişken ilk = a.poz;
+        iken ja_temiz_blok(a) {
+            a.poz = a.poz + 16;
+        }
+        eğer ilk < a.poz { json_aralik(sonuc, a.baytlar, ilk, a.poz); }
         eğer ja_bitti(a) { ver hata("dizgi kapanmadan girdi bitti"); }
         değişken b: tam32 = ja_bak(a);
         eğer b == 34 { a.poz = a.poz + 1; ver tamam(JsonDeger::Metin(metin_baytlardan(sonuc, 0, dizi_boyut(sonuc)))); }
