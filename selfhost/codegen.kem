@@ -24362,28 +24362,30 @@ işlev vek_yeni_kontrol(p: &değişken Ayr, idx: tam32, ad: metin) -> mantıksal
     eğer vek_serit_sayisi_mi(vek_son_boy(ad, boy)) == yanlış { ver vek_hata(p, idx, idx, "V002"); }
     eğer metin_esit(ad, "vektor_karistir") {
         değişken u: tam64 = metin_tam(boy);
-        eğer (n - 1) olarak tam64 != u { ver vek_ileti(p, idx, idx, "V020", "Her şerit için bir sabit dizin verin."); }
+        eğer (n - 1) olarak tam64 != u { ver vek_ileti(p, idx, idx, "V020", "Dizin sayısı şerit sayısına uymuyor. Her şerit için bir sabit dizin verin."); }
         i = 2;
         iken i <= n {
             değişken k: tam32 = dizi_al(p.cocuk, cb + i);
             değişken d: tam64 = lit_deger(dizi_al(p.a_deg, k));
             eğer (dizi_al(p.a_tk, k) != TK_TAM) veya (d < 0) veya (d >= u) {
-                ver vek_ileti(p, idx, k, "V020", "Şerit dizini sıfırdan başlayan, şerit sayısından küçük bir tamsayı literali olmalı.");
+                ver vek_ileti(p, idx, k, "V020", "Şerit dizini geçersiz. Sıfırdan başlayarak şerit sayısından küçük bir tamsayı yazın.");
             }
             i = i + 1;
         }
         ver yanlış;
     }
     eğer metin_esit(ad, "vektor_tablo") veya metin_esit(ad, "vektor_birlestir") {
-        eğer n != 2 { ver vek_hata(p, idx, idx, "V020"); }
-        eğer metin_esit(ad, "vektor_tablo") ve (metin_esit(t, "vektör<dtam8, 16>") == yanlış) { ver vek_hata(p, idx, a, "V020"); }
+        eğer n != 2 { ver vek_ileti(p, idx, idx, "V020", "Vektör çağrısında değer sayısı yanlış. İki vektör verin."); }
+        eğer metin_esit(ad, "vektor_tablo") ve (metin_esit(t, "vektör<dtam8, 16>") == yanlış) {
+            ver vek_ileti(p, idx, a, "V020", "Tablo 16 bayt bekliyor. İki vektörün tipi de vektör<dtam8, 16> olmalı.");
+        }
         değişken b: tam32 = dizi_al(p.cocuk, cb + 2);
         eğer metin_esit(t, ifade_tip(p, b, "?")) == yanlış { ver vek_hata(p, idx, b, "V003"); }
         ver yanlış;
     }
-    eğer n != 1 { ver vek_hata(p, idx, idx, "V020"); }
+    eğer n != 1 { ver vek_ileti(p, idx, idx, "V020", "Vektör çağrısında değer sayısı yanlış. Tek vektör verin."); }
     eğer (metin_esit(ad, "vektor_maske") veya metin_esit(ad, "vektor_bit_say")) ve (metin_esit(vek_ic(t), "mantıksal") == yanlış) {
-        ver vek_hata(p, idx, a, "V009");
+        ver vek_ileti(p, idx, a, "V009", "İndirgeme mantıksal şerit bekliyor. Mantıksal bir vektör verin.");
     }
     ver yanlış;
 }
@@ -25627,7 +25629,7 @@ işlev ifade_tip_ic(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
             }
             eğer metin_baslar(dizi_al(p.a_deg, h), "vektor_") {   // [D-993]
                 değişken vad: metin = dizi_al(p.a_deg, h);
-                eğer ayrilmis_yerlesik_mi(vad) veya (vek_yeni(vad) ve (ad_tanimli_mi(p, vad) == yanlış)) { ver vek_cagri_donus(p, idx, dizi_al(p.a_deg, h), beklenen); }
+                eğer ayrilmis_yerlesik_mi(vad) veya (vek_yeni(vad) ve (ad_tanimli_mi(p, vad) == yanlış)) { ver vek_cagri_donus(p, idx, vad, beklenen); }
             }
             // [D-711 turbofish] açık bağlamada dönüş tipi İKAME edilir (C gen_substitue).
             değişken tfg3: tam32 = tf_fg(p, idx);
