@@ -132,6 +132,13 @@ def hpet():
     dene("hpet", oku(DIZIN / "hpet.kem.in") + kod + "  ver periyot;\n}\n")
 
 
+def sayfa():
+    s = govde(oku(X86 / "kem_bellek_harita.kem"), "uefi_sayfa_sifirla")
+    # rep stosq yerine sayaç. Negatif denemede belleğe yazma yapılmaz.
+    kod = "çıplak " + s[:s.index(" güvensiz { satıriçi_asm")] + " adet181=sozcuk;\n}\n"
+    dene("sayfa", kod + oku(DIZIN / "sayfa.kem.in"))
+
+
 if __name__ == "__main__":
     x86()
     soket()
@@ -144,3 +151,4 @@ if __name__ == "__main__":
     uyari()
     http()
     hpet()
+    sayfa()

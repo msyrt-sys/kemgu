@@ -67,3 +67,8 @@ Başlangıç 29 Aralık 19.55 TSİ. Görev commit'i `93193aeb0`, paket tabanı `
 
 - PIT 1,8 ve HPET 2 GHz modelinde AP açılışı öncesi LAPIC periyodu 90000 yerine 100000. HPET yokken 90000 korunuyor. Önce ve geri almada 91. APIC_REF artık son ölçeği raporluyor.
 - Seçici tam takım. `calistir_onarim181 calistir_hiz174` 4 sn, örtüşme modeli yine 48020 µs.
+
+## 4j. Negatif sayfa sayısı · 20.20
+
+- Belleğe yazmadan rep sayacını ölçen modelde -1 doğrudan çağrısı 131. Sıfır ve negatif sayı artık erken dönüyor. Geri alma 131. Üretim çağıranından negatif değer gösterilemedi.
+- Seçici tam takım. `calistir_onarim181 calistir_hiz174 hiz174_sifir_qemu` 5 sn. Kirli sayfalarda 1840128 yazım.

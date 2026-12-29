@@ -1,0 +1,13 @@
+// Python: 2*4096//8 = 1024
+küresel değişken adet181: tam64=0;
+işlev main() -> tam32 {
+    güvensiz {
+        uefi_sayfa_sifirla(0,-1);
+        eğer adet181!=0 { ver 131; }
+        uefi_sayfa_sifirla(0,0);
+        eğer adet181!=0 { ver 132; }
+        uefi_sayfa_sifirla(4096,2);
+        eğer adet181!=1024 { ver 133; }
+    }
+    ver 0;
+}
