@@ -8889,7 +8889,10 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     yaz_str("declare void @kdl_yaz_onaltilik(i64)"); yb(10);
     yaz_str("declare void @kdl_yazdir_karakter(i32)"); yb(10);
     yaz_str("declare void @kdl_yaz_karakter(i32)"); yb(10);
-    yaz_str("declare ptr @kdl_dizi_olustur(ptr, i32)"); yb(10);   // V2-F4.2a: ρ
+    // V2-F4.2a: ρ. [D-1580] Konakta sonuç boş olmaz ve 32 baytlık başlıktır (`KdlDizi`): bellek biterse çalışma zamanı panik eder.
+    // Çıplak hedefte söz verilmez: orada tahsis 0 dönebilir, çalışma zamanı birimin içindedir. `noalias` bilerek yok: başlığı bölge
+    // kapanışı serbest bırakır, çağrı başlığı adıyla almaz; LLVM kapanıştan önceki okumayı sonrasına taşıyabilirdi.
+    yaz_str("declare "); eğer p.ici_konak { yaz_str("nonnull dereferenceable(32) "); } yaz_str("ptr @kdl_dizi_olustur(ptr, i32)"); yb(10);
     yaz_str("declare void @kdl_dizi_ekle_tam(ptr, ptr, i32)"); yb(10);
     yaz_str("declare void @kdl_dizi_ekle_tam64(ptr, ptr, i64)"); yb(10);
     yaz_str("declare void @kdl_dizi_ekle_ptr(ptr, ptr, ptr)"); yb(10);

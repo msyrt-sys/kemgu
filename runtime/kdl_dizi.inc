@@ -99,7 +99,7 @@ static void kdl_dizi_buyut(KdlBolge *rho, KdlDizi *d, int32_t yeni_kap, size_t e
 KdlDizi *kdl_dizi_olustur(KdlBolge *rho, int32_t eleman_byte) {
     KdlDizi *d = (KdlDizi *)kdl_bolge_ayir(rho ? rho : kdl_global_bolge_al(),
                                           sizeof(KdlDizi));
-    if (!d) return NULL;
+    if (!d) kdl_panik("bellek bitti");   /* [D-1580] derleyici sonucu `nonnull dereferenceable(32)` bildirir */
     d->veri = NULL;
     d->boyut = 0;
     d->kapasite = 0;
