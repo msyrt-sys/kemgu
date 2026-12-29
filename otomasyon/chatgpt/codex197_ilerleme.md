@@ -13,3 +13,16 @@ f7aafd57a. Paylaşımlı koşumda tam, geniş ve dayanıklılık takımı yok.
    Pencereler eşitlenince ikinci büyük dosyada üç gerçek okuma kaldı.
    320 yuvanın son 16'sı küçük ELF'ye ayrılınca ONBELLEK193 OK 9,62 sn
    (11 bozma, 1 ve 2 vCPU, hata enjeksiyonu ve kapalı kip).
+
+   test_secili TABAN=ecf9e3cc4 (17 hedef) ARM SMP'den sonra omur140
+   sunucu etkin 248 → 264 → 248 örneğinde durdu. Aynı çekirdekte
+   calistir_omur140 tekrarı tüm sütunlarda sıfır sapma. Paralel hız
+   OLCULEMEDI CPU=0,97. Kaynak ve kabul eşiği değiştirilmedi.
+
+2. 00.53–00.57. Mevcut x86 vekil ve kabuk kaynakları kapsam dışında.
+   UEFI_KAYNAK ile ayrı onbellek197_pc imajı kuruldu. Varsayılan
+   derleme tarifleri korunuyor. İlk öbek alt sınaması geçerli alanı
+   reddetti (tekrarda SATA 4096 bayt). UEFI haritasından ayrılmış
+   0x13c000 başlangıcı, 0x239a000–0x3f9a000 öbeğinin altında.
+   Üç diskte 1 MiB ilk 79, tekrar 64 → 0 istek. 4 KiB tekrar 1 → 0.
+   Dizinde 3 → 0 ve ikinci ELF açılışında 0 zaten tabanda da geçerli.
