@@ -1,0 +1,42 @@
+"""Her bozma kendi derlenebilir geçici dosyasında beklenen çıkışla yakalanmalı."""
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+from olc200 import D, MASA, YUZ, govde, oku
+
+
+def kontrol(w, ad, kod, beklenen=0):
+    yol = w/(ad+'.kem')
+    yol.write_text(kod, encoding='utf-8', newline='')
+    r = subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh', yol], capture_output=True,
+                       text=True, encoding='utf-8', timeout=45)
+    if beklenen:
+        assert r.returncode == 1 and f'HATA[çalıştır] {yol} exit={beklenen}\n' in r.stdout, r
+    else:
+        assert r.returncode == 0 and 'CHATGPT_DOGRULA OK' in r.stdout, r
+    print(ad, 'çıkış', beklenen)
+
+
+def degistir(s, eski, yeni):
+    assert s.count(eski) == 1, eski
+    return s.replace(eski, yeni)
+
+
+def sinir(w):
+    sis = oku(Path('runtime/kullanici/ortak/kem_sis.kem'))
+    masa = oku(MASA)
+    s = oku(YUZ).replace('genel ', '')
+    s += sis[sis.index('çıplak işlev sis_metin_adres('):sis.index('çıplak işlev sis_metin(')]
+    s += next(l for l in sis.splitlines() if 'işlev sis_alan(' in l)+'\n'
+    s += govde(masa, 'term_sayi_koy') + govde(masa, 'masa_kopyala')
+    s += oku(D/'sinir.kem.in')
+    kontrol(w, 'sinir', s)
+    kontrol(w, 'kopya', degistir(s, 'sis_alan(oku,i+3)', 'sis_alan(oku,i+2)'), 51)
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Denetimler açık olmalı')
+    with TemporaryDirectory(dir='build', prefix='b200-') as td:
+        sinir(Path(td))

@@ -17,3 +17,12 @@ Kendi kapısı ARM ve x86 TCG'de 12'şer pencere ve 4'er resimle geçti
 (hazır ARM imajıyla 13,60 sn). İlk seçici önizlemesi eşlemesiz dosyalar
 için test_tumu istedi. Harita eklendi. Paralel koşum ekindeki dar liste
 uygulandı, test_secili'nin geniş şemsiyeleri çalıştırılmadı.
+
+Köprü kart ve 322 testi geçti (72,55 sn).
+
+## 2. En yüksek beş bağımsız oran
+
+- 01.49 Kaydırma. Üç açılışta 9 406 → 2 294 ns. PC 110 348 → 28 808
+  komut/iş. ARM TCG toplam 5 023 181 → 2 053 510. Dört özet korundu.
+  256 hizalama, yön ve kırpma durumunda her piksel eşit. Dördüncü
+  sözcük yerine üçüncüyü taşıyan kopya 51 ile reddedildi.

@@ -46,7 +46,7 @@ def kaynak(arm, masa, yuz):
     s += yuz.replace('genel ', '')+'\n'
     s += next(l for l in masa.splitlines() if l.startswith('sabit MASA_IZ_BAS:'))+'\n'
     s += ''.join(govde(masa, ad) for ad in ('term_sayi_koy', 'masa_iz_boy', 'masa_iz_sil',
-                                             'masa_iz_kare', 'masa_yazi_ciz'))
+                                             'masa_iz_kare', 'masa_kopyala', 'masa_yazi_ciz'))
     s += 'işlev font_yukle200(g: tam64) {\n'
     s += ''.join(f'    sis_bayt_koy(g+{i},{b});\n' for i, b in font().items())+'}\n'
     s += oku(D/'yuk.kem.in')

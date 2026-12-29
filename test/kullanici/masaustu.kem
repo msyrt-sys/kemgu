@@ -835,7 +835,7 @@ işlev term_govde(ic: &MasaIcerik,tr: &MasaTerminal,taban: tam64,p: Pencere,y: t
         değişken sol: tam32=masa_ust(ilk_x,ic.klip_sol);
         değişken bit: tam32=masa_alt(ic.klip_sag,ilk_x+tr.web.plan_gen);
         eğer sy<tr.web.yuk ve sol<bit {
-            yuzey_kopyala(yuzey_satir_ac(taban),sol,0,web_tuval(&tr.web),sol-ilk_x,sy,bit-sol,1);
+            masa_kopyala(yuzey_satir_ac(taban),sol,0,web_tuval(&tr.web),sol-ilk_x,sy,bit-sol,1);
         }
         ver 0;
     }
@@ -1445,6 +1445,37 @@ işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 
     yuzey_yaz(yuzey_satir_ac(taban),x,0,renk);
     ver renk;
 }
+// Kırpma gerekirse veya aynı satırda sağa taşınıyorsa genel yol yönü seçer.
+// Tam satır çiftlerinde yalnız hizalı RAM adreslerini sözcük olarak taşı.
+çıplak işlev masa_kopyala(d: Yuzey,x: tam32,y: tam32,k: Yuzey,sx: tam32,sy: tam32,g: tam32,h: tam32) {
+    değişken yaz: tam64=yuzey_alan_adresi(d,x,y,g,h);
+    değişken oku: tam64=yuzey_alan_adresi(k,sx,sy,g,h);
+    eğer yaz==0 veya oku==0 veya ((yaz|oku)&7)!=0 veya ((g|d.adim|k.adim)&1)!=0 veya
+        (d.adres==k.adres ve y==sy ve x>sx) {
+        yuzey_kopyala(d,x,y,k,sx,sy,g,h);
+        ver;
+    }
+    değişken a: tam64=(d.adim olarak tam64)*4;
+    değişken b: tam64=(k.adim olarak tam64)*4;
+    eğer y>sy {
+        yaz=yaz+((h-1) olarak tam64)*a;
+        oku=oku+((h-1) olarak tam64)*b;
+        a=0-a; b=0-b;
+    }
+    değişken n: tam64=(g olarak tam64)/2;
+    iken h>0 {
+        değişken i: tam64=0;
+        iken i+4<=n {
+            term_sayi_koy(yaz,i,sis_alan(oku,i));
+            term_sayi_koy(yaz,i+1,sis_alan(oku,i+1));
+            term_sayi_koy(yaz,i+2,sis_alan(oku,i+2));
+            term_sayi_koy(yaz,i+3,sis_alan(oku,i+3));
+            i=i+4;
+        }
+        iken i<n { term_sayi_koy(yaz,i,sis_alan(oku,i)); i=i+1; }
+        yaz=yaz+a; oku=oku+b; h=h-1;
+    }
+}
 çıplak işlev masa_satir_doldur(taban: tam64, sol: tam32, sag: tam32, renk: tam32) -> tam32 {
     eğer sol<0 { sol=0; }
     eğer sag>sol { yuzey_doldur(yuzey_satir_ac(taban),sol,0,sag-sol,1,renk); }
@@ -1481,7 +1512,7 @@ işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: 
             iken j<n {
                 değişken satir: tam32=masa_mantiksal((fy+j) olarak tam64)-y;
                 eğer j>0 ve satir==onceki_satir {
-                    yuzey_kopyala(hedef,0,j,hedef,0,j-1,boy,1);
+                    masa_kopyala(hedef,0,j,hedef,0,j-1,boy,1);
                 } değilse {
                     değişken i: tam32=0;
                     değişken sx: tam32=0;
