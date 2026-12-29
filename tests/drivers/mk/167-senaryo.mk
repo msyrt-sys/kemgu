@@ -14,4 +14,5 @@ yerlesim167_teslim:
 calistir_senaryo167: | build
 	@python3 -IB -X utf8 tests/drivers/senaryo167/denetle.py
 	@python3 -IB -X utf8 tests/drivers/senaryo167/sina.py
+	@python3 -IB -X utf8 tests/drivers/senaryo167/bozma.py
 endif
