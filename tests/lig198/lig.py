@@ -121,6 +121,7 @@ def kur(d, grup, isler, eski=False, say=False, boz=None):
         yaz(d/'sifre_cekirdek.kem', kaynak(uyum.CEK, False))
     s = govde(grup, isler, False)
     if boz:
+        ek.append('-O1')
         a, b = boz
         if s.count(a) != 1:
             raise ValueError(a)
