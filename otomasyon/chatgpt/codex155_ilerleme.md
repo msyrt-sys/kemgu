@@ -61,3 +61,21 @@ veya QEMU içerirse paralel koşum kuralına göre yalnız izinli kapılar koşa
 Eksik kanıta, kullanıcı kararına ve bilinmeyen commit'e sırayla
 “karşılandı” döndürünce ilgili üç test beklenen açık, kullanıcı kararı
 ve bayat sonuçlarıyla çelişerek ayrı ayrı kırmızı verdi.
+
+## Teslim
+
+- [x] 07.11 TSİ, yaklaşık 24 dakika. `make -j2 --output-sync=target calistir_belge_baglari calistir_kapi_kayit calistir_kapi_kapsam calistir_uretilenler lint`
+  18,03 sn, rc 0. 140 belge, 961 kapı, 94 gerekçeli istisna,
+  631/631 çağrı, 65 güncel türev. Uyarı veya atlama yok.
+  `make -j2 -f tests/drivers/Makefile.drivers calistir_kabul155`
+  3,26 sn, 21/21, rc 0. Üretilen kabul tablosu ve yüzey haritası
+  tek ayrı commit'te. Haritada yalnız iki takım sayacı değişti.
+- Ayrı bir ek havuz listelenmedi. Ek sınama olarak gerçek
+  `ZAMAN_KAYDI` ile iki konak kapısının ortak günlüğünü ve zaman
+  dosyasını ayrı ayrı `--takim` girdisi yaptım. İkisinde de yalnız
+  H1.3 ve H1.5 karşılandı. Depodaki dört kapılık kayıt 3 karşılandı,
+  37 açık, 0 bayat, 15 ölçülmüyor, 3 kullanıcı kararı veriyor.
+- 766ed454 tabanıyla kapsam denetimi 13 yol, `git diff --check` temiz.
+  Görev dosyasında ve derleyici kaynağında değişiklik yok. Yeni C155
+  kusuru bulunmadı. Tam takım, QEMU, donanım erişimi, ağdan indirme,
+  dal değişimi, birleştirme, rebase, push ve PR yapılmadı.
