@@ -17,7 +17,7 @@ yapı KabukDisk { elf_ag: Dizi<AvElfAg>; }
 çıplak işlev ayir181(n: tam64) -> *tam8 { ver 1024 olarak *tam8; }
 işlev kap_sifir(a: tam64,n: tam64) {}
 işlev arm_ag_yeni(t: tam32) -> ArmAg {
-    ver ArmAg {taban:t olarak tam64,l3:L3 {ip:1},tcp_dinle:yanlış,tcp_yanki:yanlış,gelen:hiç,tcp_bayt:[]};
+    ver ArmAg {taban:t olarak tam64,l3:L3 {ip:1},tcp_dinle:yanlış,tcp_yanki:doğru,gelen:hiç,tcp_bayt:[]};
 }
 işlev arm_ag_ac() -> ArmAg { güvensiz { acilis=acilis+1; } ver arm_ag_yeni(1); }
 işlev arm_ag_kira(a: &değişken ArmAg) -> mantıksal { ver doğru; }
@@ -81,7 +81,23 @@ işlev main() -> tam32 {
             güvensiz { eğer acilis!=1 { ver 112; } }
             eğer arm_ag_oku(&değişken ag)!=0 { ver 113; }
             eğer arm_ag_oku(&değişken ag)!=60 { ver 114; }
+            // Kabuk yankısı ELF kopyasının sıfırlamasından etkilenmez.
+            eğer değil ag.tcp_yanki { ver 115; }
         }
     }
+    eğer dizi_al(d.elf_ag,0).ag.tcp_yanki { ver 116; }
+    // Kabuk önce dinlemeye başladıysa ELF ağı bağlantısını düşüremez.
+    değişken eski: ArmAg=arm_ag_yeni(1); eski.tcp_dinle=doğru; eski.gelen=değer(7);
+    değişken e: KabukDisk=KabukDisk {elf_ag:[]};
+    değişken r: AvKabuk=AvKabuk {ag:değer(eski)};
+    av_elf_ag_kur(&değişken e,&değişken r);
+    eşleş r.ag {
+        hiç=>{ ver 117; }
+        değer(b)=>{
+            eğer değil b.tcp_dinle veya değil b.tcp_yanki { ver 118; }
+            eşleş b.gelen { hiç=>{ ver 119; } değer(x)=>{ eğer x!=7 { ver 110; } } }
+        }
+    }
+    güvensiz { eğer acilis!=1 { ver 109; } }
     ver halka181();
 }
