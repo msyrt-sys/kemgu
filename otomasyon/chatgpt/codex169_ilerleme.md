@@ -20,3 +20,6 @@ Koşumlar en çok iki make işiyle, QEMU kullanmadan yapıldı.
    ikinci dersteki üç kod için örnek istedi. Açılır ret blokları eklendi.
    `tools/belge/ornek_denetle.py` ile 137 koşum, 68 ret, 0 parça ve
    düzyazı geçti. Seçim `test_tumu`. Tanı dizini sonda üretilecek.
+4. 15.36 · Sürüm notunda 56 eski/yeni çifti koduyla birer kez bulundu.
+   G006'nın saklamayan alıcı örneği sınırlara eklendi. Satırların kanıt
+   yorumları var. Seçim `test_tumu`.
