@@ -752,7 +752,8 @@ yapı Ayr {
     dogal_bag: mantıksal;   // [D-1037] `tam_dogal` annotasyonsuz bağlamanın tipini soruyor: içteki `dizi_olustur(n)` Dizi<tam32>
     gyl_dugum: tam32;   // [D-1019] annotasyonsuz bildirimin doğrudan generic yapı literali
     kps_yol: metin; kps_ad: Dizi<metin>; kps_tam: Dizi<metin>; kps_fn: Dizi<tam32>;   // [D-1019] denetlenen modülün (içten dışa) işlevleri: çıplak ad, nitelikli ad, tablo satırı
-    aa_ad: metin; aa_n: tam32;                // seçili olmayan son ad · o andaki seçili ad sayısı
+    aa_yer: mantıksal; aa_gen: mantıksal; aa_n: tam32;   // seçili adlardan biri yerleşikle adaş mı · generic mi · hesaplandığı tablo boyu
+    fy_ad: metin; fy_i: tam32; fy_n: tam32;   // seçili adı olan dosyada fn_idx son sorgu
     fi_ad: metin; fi_i: tam32; fi_n: tam32;   // [D-987] fn_idx son sorgu (ad, sonuç, tablo boyu)
     govde_atla: tam32;       // [D-987] 1 = lex_et işlev gövdelerini atlar (yalnız adı/imzası okunan modül)
     temiz_yol: metin;        // [D-987] ana koşuda HATASIZ ayrıştırılan modül dosyaları ("\n" ile çevrili yollar)
@@ -5210,6 +5211,8 @@ işlev yeniden_si_coz(p: &değişken Ayr) -> tam32 {
         }
         j = j + 1;
     }
+    p.aa_n = 0 - 1;   // eski kayda göre hesaplanmışlardı
+    p.fy_n = 0 - 1;
     ver 0;
 }
 // [D-819] `ust` modülünün (`mp`) `c` düğümündeki `kullan`ının adları: seçili liste;
@@ -5567,8 +5570,7 @@ işlev kps_bul(p: &değişken Ayr, ad: metin) -> tam32 {
 // (`sr_ad`) adı `ad_coz` çözmüştür.
 işlev alinan_ad(p: &değişken Ayr, ad: metin) -> metin {
     eğer (dizi_boyut(p.si_ad) == 0) veya (dizi_boyut(p.sr_ad) > 0) { ver ad; }
-    eğer (p.aa_n == dizi_boyut(p.si_ad)) ve metin_esit(p.aa_ad, ad) { ver ad; }   // son sorgu: bir çağrı aynı adı ~8 kez sorar
-    eğer si_ilk(p, ad) < 0 { p.aa_ad = ad; p.aa_n = dizi_boyut(p.si_ad); ver ad; }
+    eğer si_ilk(p, ad) < 0 { ver ad; }
     ver secili_imza_anahtari(p, ad);
 }
 // Denetlenen iç modülden dışa doğru `ad`ın ilk üyesi işlev değil (sabit, küresel, tip): dıştaki adaş işlevi örter.
@@ -5577,13 +5579,48 @@ işlev uye_orter_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
     eğer i < 0 { ver yanlış; }
     ver dizi_al(p.nu_tk, i) != TK_ISLEV;
 }
+// Her sorguda seçili adlara bakmak denetimi %4 uzatıyordu; çoğu dosyada yerleşiği örten ya da generic seçili ad yoktur.
+işlev alinan_ozet(p: &değişken Ayr) -> tam32 {
+    değişken n: tam32 = dizi_boyut(p.si_ad) + dizi_boyut(p.fn_ad) + dizi_boyut(p.fg_ad);
+    eğer p.aa_n == n { ver 0; }
+    p.aa_n = n;
+    p.aa_yer = yanlış;
+    p.aa_gen = yanlış;
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(p.si_ad) {
+        değişken a: metin = dizi_al(p.si_ad, i);
+        değişken j: tam32 = fn_ara(p, a);
+        eğer (j >= 0) ve (j < p.fn_yerlesik_n) { p.aa_yer = doğru; }
+        eğer fg_ara(p, mangle(dizi_al(p.si_nok, i), a)) >= 0 { p.aa_gen = doğru; }
+        i = i + 1;
+    }
+    ver 0;
+}
 işlev fn_idx(p: &değişken Ayr, ad0: metin) -> tam32 {
+    eğer dizi_boyut(p.si_ad) > 0 {
+        eğer metin_uzunluk(p.kps_yol) == 0 {   // [D-987] son sorgu, yazılan adla
+            değişken n: tam32 = dizi_boyut(p.fn_ad);
+            eğer (p.fy_n == n) ve metin_esit(p.fy_ad, ad0) { ver p.fy_i; }
+            değişken yer: tam32 = fn_ara(p, ad0);
+            // Dosyanın kendi işlevi seçili adla çakışamaz (T024).
+            değişken bak: mantıksal = yer < p.fn_yerlesik_n;
+            eğer bak ve (yer >= 0) { alinan_ozet(p); bak = p.aa_yer; }
+            eğer bak { yer = fn_ara(p, alinan_ad(p, ad0)); }
+            p.fy_i = yer;
+            p.fy_ad = ad0;
+            p.fy_n = n;
+            ver yer;
+        }
+    }
     değişken ad: metin = alinan_ad(p, ad0);
     eğer metin_uzunluk(p.kps_yol) > 0 {
         eğer uye_orter_mi(p, ad) { ver 0 - 1; }
         değişken ks: tam32 = kps_bul(p, ad);
         eğer ks >= 0 { ver dizi_al(p.kps_fn, ks); }
     }
+    ver fn_ara(p, ad);
+}
+işlev fn_ara(p: &değişken Ayr, ad: metin) -> tam32 {
     değişken n: tam32 = dizi_boyut(p.fn_ad);
     eğer (p.fh_kap == 0) veya (n * 2 + 16 > p.fh_kap) veya (p.fh_boy > n) {
         p.fh_k = kh_bos_tablo(n); p.fh_kap = dizi_boyut(p.fh_k); p.fh_boy = 0;
@@ -22515,12 +22552,21 @@ işlev ts_coz(p: &değişken Ayr, ad: metin) -> metin {
 // İşlev adı → fg kaydı (-1 = yok). İLK eşleşme (fn_* tablolarıyla aynı kural).
 işlev fg_bul(p: &değişken Ayr, ad0: metin) -> tam32 {
     // [H0] karma dizin (fg_ad yalnız dizi_ekle; ilk eşleşme).
+    eğer metin_uzunluk(p.kps_yol) == 0 {
+        değişken yer: tam32 = fg_ara(p, ad0);
+        eğer (yer >= 0) veya (dizi_boyut(p.si_ad) == 0) { ver yer; }
+        alinan_ozet(p);
+        eğer p.aa_gen == yanlış { ver yer; }
+    }
     değişken ad: metin = alinan_ad(p, ad0);
     eğer metin_uzunluk(p.kps_yol) > 0 {
         eğer uye_orter_mi(p, ad) { ver 0 - 1; }
         değişken ks: tam32 = kps_bul(p, ad);
         eğer ks >= 0 { ad = dizi_al(p.kps_tam, ks); }
     }
+    ver fg_ara(p, ad);
+}
+işlev fg_ara(p: &değişken Ayr, ad: metin) -> tam32 {
     değişken n: tam32 = dizi_boyut(p.fg_ad);
     eğer (p.fgh_kap > 0) ve (p.fgh_boy == n) ve (p.fgh_sonuc.yer != (0 - 2))
       ve metin_esit(p.fgh_sonuc.ad, ad) { ver p.fgh_sonuc.yer; }
@@ -38542,7 +38588,7 @@ işlev yerlesik_golgele(p: &değişken Ayr, kok: tam32) -> tam32 {
             eğer ayrilmis_yerlesik_mi(ad) == yanlış {
                 değişken j: tam32 = 0;
                 iken j < p.fn_yerlesik_n {
-                    eğer metin_esit(dizi_al(p.fn_ad, j), ad) { dizi_yaz(p.fn_ad, j, ""); p.fh_kap = 0; }   // [D-909]
+                    eğer metin_esit(dizi_al(p.fn_ad, j), ad) { dizi_yaz(p.fn_ad, j, ""); p.fh_kap = 0; p.fy_n = 0 - 1; p.aa_n = 0 - 1; }   // [D-909]
                     j = j + 1;
                 }
             }
@@ -42129,7 +42175,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         cg_abg: [], bg_ad: [], bg_der: [], bg_tur: [], bt_par: [], bt_ist: [], bt_x: Dzn { k: bost, kap: 0, boy: 0, snr: bost, son: bost }, bt_kp: 0 - 1, bt_kosul: yanlış, bg_var: 0, br_ad: [], br_reg: [], br_isr: [], br_k: [], cg_ad: [], cg_areg: [], cg_atip: [], cg_aref: [], son_ref: "", cg_base: 0,
         cg_aelem: [], cg_aelem2: [], cg_apointee: [], cg_aic: [], cg_aimza: [], cg_aisz: [], cg_amet: [], cg_aemet: [], cg_aeisz: [], cg_atn: [], fn_rmet: [], fn_rlin: [], fn_ryapi: [], fn_rces: [], fn_rsar: [], fn_rsdz: [], dz_dn: [], dz_yapi: [], fn_rdizi: [], mono_smet: [], beklenen_elem: "", son_elem: "", son_eisz: "", son_emet: "", beklenen_ll: "", yapici_bek: "", des_elem: "", des_eisz: "", des_ic: "", birlestir_bek: "", beklenen_yapi: "",
         beklenen_elem_ic: "", son_elem2: "", son_ic: "",
-        aa_ad: "", aa_n: 0 - 1, ck_ic: [], ck_metin: "", ck_is: "", ck_ad: [], ck_yer: [], ck_gen: [], ck_esy: [], ck_esk: [], ck_ym: [], ck_ya: [], ck_yh: [],
+        fy_ad: "", fy_i: 0 - 1, fy_n: 0 - 1, aa_yer: yanlış, aa_gen: yanlış, aa_n: 0 - 1, ck_ic: [], ck_metin: "", ck_is: "", ck_ad: [], ck_yer: [], ck_gen: [], ck_esy: [], ck_esk: [], ck_ym: [], ck_ya: [], ck_yh: [],
         tn_ad: [], tn_yer: [], tn_gen: [], tn_acik: 0, kim: "", kim_dosya: "", kr_bas: [], kr_son: [], kr_kim: [], kr_dos: [], sr_ad: [], sr_kok: 0 - 1, sr_i: 0,
         mo_yol: [], mo_ic: [], ku_kim: [], ku_tak: [], ku_ad: [], ku_yol: [], ku_nok: [], kuk_k: [], kuk_kap: 0, kuk_boy: 0, kuk_snr: [], kuk_son: [], si_kim: [], mg_kim: [], mg_gz: [],
         ku_sec: [], ku_sat: [], ku_sut: [], cc_dis: [], um_ad: [], um_tam: [], um_an: [], um_cift: 0, umo_r: [], umo_rb: [], umo_y1: [], umo_y2: [], ly_dis: [], cap_rt: [], rt_mn: [], rt_ma: [], rt_dis_yok: 0, glob_iz: [],
