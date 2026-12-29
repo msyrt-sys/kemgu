@@ -1,0 +1,49 @@
+# Dalga 147 · Kullanıcı ELF hazırlığı
+
+Yerel dal `codex/dalga147`, taban `e2b6748a`. Başlangıç 29.12.2026 03.30
+(TSİ). ARM64 konakta x86_64 QEMU ve OVMF. Tek konuk, make en çok iki iş.
+Kurulu araçlar ve bu dalın hazır derleyicisi kullanıldı. Konak dosyasını
+yeniden üretmemek için yerel make çağrılarında `-o selfhost/konak.kem` verildi.
+Teslim takımını entegrasyon koşacak.
+
+## A · Ölçüm
+
+Taban, bağımsız `make -j1 calistir_bm_x86_boru`. Bu yolda ELF önbelleği
+kapalı. `test_tumu` ve `tools/kosucu/takim.py` ise tabanda da
+`KEMGU_TAM_TAKIM=1` ile önbelleği açıyor. İki yolun kazancı ayrı değerlendirilmeli.
+
+| Aşama | Saniye | Ölçüm sınırı |
+| --- | ---: | --- |
+| Kullanıcı programları | 505,475 | `surec_elf.py --toplu`, 75 ELF |
+| Kâhinin ek derlemeleri | 242,595 | `derle` içinde kilitle, kemgu ve ir |
+| Çekirdek ve EFI | 76,079 | `bm_x86_uefi_harness.sh`, soğuk |
+| İmajlar | 3,181 | 5 kez `imajlar` |
+| QEMU açılışı | 45,520 | 6 kez `boot` çağrısından konsol kurulumu sonuna |
+| Deney ve kalan işler | 110,048 | Komutlar, ABI, disk denetimleri, kapanış, make gideri |
+| Hata anına kadar | **982,897** | make çıkış kodu 2 |
+
+Kabukta `BASH_ENV` ile çağrı sınırları, Python'da yalnız bu ölçüme ait
+`sitecustomize` ile kâhin işlevlerinin giriş ve dönüş zamanları kaydedildi.
+Açılışta `KABUK_HAZIR` satırı ayrıca sayıldı. Saniyeler ayrı yuvarlandı.
+Kullanıcı derlemeleri bu sürenin %76,1'ini aldı. İkinci `kemgu.elf` tek
+başına 234,760 sn sürdü ve ilk derlemeyle bayt bayt aynı çıktı.
+
+### C147-001 · Tabanda Dalga 54 kaynak okuma hatası
+
+`dolu, zincir, yon, abi, betik, metin` geçti. Ardından
+`tests/qemu/dalga54_elf.py` içindeki ilk komut
+`/ev/bin/kemgu.elf --llvm /ev/veri/kat.kem > /ev/kat.ll` beklenen
+`KABUK_HAZIR` yerine `kemgu: kaynak okunamadi (sinir 1 MiB)` üretti.
+Bu yüzden toplam, başarılı tam kapı süresi değildir. Taban imajının GPT'deki
+ikinci bölümünü bağımsız FAT okuyucusuyla açtım. `VERI/kat.kem` (91 bayt),
+`BIN/kemgu.elf` ve `BIN/ir.elf` konaktaki girdilerle birebir aynı.
+Kaynağın SHA-256 özeti `24c4fabfc5ac974b4473fe7e170f69b89f57bd708eb22dcf361d070bad04bea3`.
+
+```kem
+işlev kat(x: tam32) -> tam32 { ver x * 3 + 1; }
+işlev main() -> tam32 { ver kat(14)-1; }
+```
+
+Konakta `build/codegen --llvm --mimari x86_64-none` bu dosyayı derledi.
+Sorunun derleyiciye mi yoksa konuk çalışma zamanına mı ait olduğu henüz
+ayrışmadı. Kâhinin beklentisi ve derleyici kaynakları korundu.
