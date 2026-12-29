@@ -16,11 +16,13 @@ sayacın neden negatif olabildiğini göreceksin.
 | Ayrılmış sözcükleri bul | [01 · Ad seçimi](01-baslangic.md#ad-seçimi) |
 | Sayıyı cümleye ekle | [01 · Sayıyı metne kat](01-baslangic.md#sayıyı-metne-kat) |
 | Tip hatasının yerini bul | [01 · İlk hatanı oku](01-baslangic.md#i̇lk-hatanı-oku) |
+| On altılık sayıyı çöz | [01 · Sayı tabanı](01-baslangic.md#sayı-tabanı) |
 | Eşiği geçen değerleri topla | [02 · Eşiği aşanları topla](02-akis.md#eşiği-aşanları-topla) |
 | Bir koşulun tersini sına | [02 · Koşulu tersine çevir](02-akis.md#koşulu-tersine-çevir) |
 | Dışarıdaki değeri işlevde kullan | [02 · Kapanış](02-akis.md#kapanış) |
 | Eksik eşleşme dalını tamamla | [02 · Bütün durumları ele al](02-akis.md#bütün-durumları-ele-al) |
 | İşlem sırasını belirle | [02 · Öncelik ve atama](02-akis.md#öncelik-ve-atama) |
+| Tam bölünmeyi sına | [02 · Kalanı sına](02-akis.md#kalanı-sına) |
 | Ölçüm kesintisini ayırt et | [03 · Bir ölçümü ve bir kesintiyi göster](03-veri.md#bir-ölçümü-ve-bir-kesintiyi-göster) |
 | Gerçek satır sonu üret | [03 · Bir harf kaç bayt?](03-veri.md#bir-harf-kaç-bayt) |
 | Bulunmayan öğeyi bildir | [03 · Yokluk ve hata](03-veri.md#yokluk-ve-hata) |
@@ -28,13 +30,14 @@ sayacın neden negatif olabildiğini göreceksin.
 | Diziye yazmadan önce sınırı denetle | [04 · Ödünç alma ve sınır](04-bellek.md#ödünç-alma-ve-sınır) |
 | Bir hücre için yer ayır | [04 · Ham işaretçi](04-bellek.md#ham-işaretçi) |
 | Çağrılar arasında sayacı koru | [04 · Modülün sayacı](04-bellek.md#modülün-sayacı) |
-| Kullanılmayan bileti iptal et | [05 · L001 · Sahipsiz bırakma](05-tekkez.md#l001--sahipsiz-bırakma) |
-| Tek kullanımlık değeri iki kez göster | [05 · L002 · İkinci tüketim](05-tekkez.md#l002--i̇kinci-tüketim) |
-| İki dalda da bileti tüket | [05 · L005 · Dalların uyuşmaması](05-tekkez.md#l005--dalların-uyuşmaması) |
-| Tek kullanımlık alanı taşı | [05 · LR002 · Yapıda doğrusal alan](05-tekkez.md#lr002--yapıda-doğrusal-alan) |
+| Kullanılmayan bileti iptal et | [05 · Sahipsiz bırakma](05-tekkez.md#l001--sahipsiz-bırakma) |
+| Tüketilen numarayı yeniden yaz | [05 · İkinci tüketim](05-tekkez.md#l002--i̇kinci-tüketim) |
+| İki dalda da bileti tüket | [05 · Dalların uyuşmaması](05-tekkez.md#l005--dalların-uyuşmaması) |
+| Tek kullanımlık alanı taşı | [05 · Yapıda doğrusal alan](05-tekkez.md#lr002--yapıda-doğrusal-alan) |
 | Modüle takma ad ver | [06 · Bir modüle üç yoldan ulaşmak](06-moduller.md#bir-modüle-üç-yoldan-ulaşmak) |
 | Yapı alanını dışarı aç | [06 · Yapıyı başka dosyada kur](06-moduller.md#yapıyı-başka-dosyada-kur) |
 | Özelliği gizleyip işlevi paylaş | [06 · Özelliği modülün içinde tut](06-moduller.md#özelliği-modülün-içinde-tut) |
+| İkilik yazımdaki birleri say | [06 · Bitleri say](06-moduller.md#bitleri-say) |
 | Görevle dizi paylaşımını denetle | [07 · Göreve ne taşınır?](07-gorev.md#göreve-ne-taşınır) |
 | Kanala yalnız yazma izni ver | [07 · Kanalı yönüne göre paylaş](07-gorev.md#kanalı-yönüne-göre-paylaş) |
 | Kilidi işleve geçir | [07 · Kilidi tipiyle taşı](07-gorev.md#kilidi-tipiyle-taşı) |
@@ -44,12 +47,15 @@ sayacın neden negatif olabildiğini göreceksin.
 | Eşittir işaretini bul | [09 · Bir alanı kes](09-metin.md#bir-alanı-kes) |
 | İki bayt konumu arasını kes | [09 · Ortadan kes](09-metin.md#ortadan-kes) |
 | 127 üzerindeki baytı oku | [09 · Baytı işaretsiz oku](09-metin.md#baytı-işaretsiz-oku) |
+| Rakamı sayıya dönüştür | [09 · Tek baytlı işaretleri tanı](09-metin.md#tek-baytlı-işaretleri-tanı) |
 | Metne çift tırnak koy | [09 · Metnin içinde tırnak](09-metin.md#metnin-içinde-tırnak) |
 | JSON içinden tamsayı çıkar | [10 · Başarıyı bir sonraki adıma taşı](10-hata.md#başarıyı-bir-sonraki-adıma-taşı) |
 | Programın çıkış kodunu oku | [10 · Kalan ve çıkış kodu](10-hata.md#kalan-ve-çıkış-kodu) |
+| JSON dizisindeki öğeleri say | [10 · Dizinin uzunluğunu oku](10-hata.md#dizinin-uzunluğunu-oku) |
 | Tipten bir yöntem iste | [11 · Yöntem isteyen bir işlev](11-generic.md#yöntem-isteyen-bir-işlev) |
 | Tip parametreli kutu oluştur | [11 · Genel yapının değerini kurmak](11-generic.md#genel-yapının-değerini-kurmak) |
 | Dört şeridi aynı sayıyla doldur | [12 · Birden çok şeritte aynı değer](12-stdlib.md#birden-çok-şeritte-aynı-değer) |
+| Şubatın kaç gün sürdüğünü bul | [12 · Bir ayın günlerini say](12-stdlib.md#bir-ayın-günlerini-say) |
 | Değişen modülü yeniden derle | [13 · Çok dosyalı projeyi artımlı derle](13-araclar.md#çok-dosyalı-projeyi-artımlı-derle) |
 | Tanıdan kaynak satırına git | [13 · Tanıyı oku](13-araclar.md#tanıyı-oku) |
 | Dil sunucusunu başlat | [13 · Editöre bağla](13-araclar.md#editöre-bağla) |
@@ -62,9 +68,11 @@ sayacın neden negatif olabildiğini göreceksin.
 | Görevlerle görüntü üret | [16 · Eşzamanlılık ve iletişim](16-programlar.md#eşzamanlılık-ve-iletişim) |
 | Takvimde gün bul | [16 · Üç ek okuma](16-programlar.md#üç-ek-okuma) |
 | Örnek programları sına | [16 · Denetleme](16-programlar.md#denetleme) |
+| Betik işlevini çağır | [16 · Programın bir işlevini çağır](16-programlar.md#programın-bir-işlevini-çağır) |
 | Döngüde tekrarlanan kararı kaldır | [17 · Döngü boyunca değişmeyen kararı başta ver](17-hizli-program.md#döngü-boyunca-değişmeyen-kararı-başta-ver) |
 | Basamakları tek geçişte oku | [17 · Rakamları okurken değeri de hesapla](17-hizli-program.md#rakamları-okurken-değeri-de-hesapla) |
 | Haritada en ucuz yolu bul | [18 · Bedeli hesapla](18-rota.md#bedeli-hesapla) |
+| Üç yeni proje seç | [18 · Kendi programını dene](18-rota.md#kendi-programını-dene) |
 
 ## Bir satır yaz
 

@@ -207,4 +207,12 @@ S9H
 ***
 ```
 
+## Kendi programını dene
+
+[Üç kısa proje](../../examples/okur/README.md) aynı yapı taşlarını
+kullanıyor. Mozaikte karelerin renklerini ayrı bir dizide güncelle.
+Sandıkta son sırayı paylaşan adayların elenme sırasını izle.
+Sudoku’da her denemeden sonra hangi üç dizinin eski hâline
+döndüğünü bul.
+
 [İlk bölüme dön](01-baslangic.md)

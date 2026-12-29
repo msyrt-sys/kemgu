@@ -97,6 +97,20 @@ ilk satır
 Alanı gizli tutmak istersen yapıyı kendi modülünde kur ve
 dışarıya bir işlev sun.
 
+Aşağıdaki örnekte alanı yalnız ikinci dosyadan kullanabilirsin.
+
+<!-- ret T045 -->
+```kemgu
+// dosya: ana.kem
+kullan sayfa::{Sayfa};
+işlev main() -> tam32 {
+    değişken s = Sayfa { ham: "ilk satır" };
+    ver 0;
+}
+// dosya: sayfa.kem
+genel yapı Sayfa { ham: metin; }
+```
+
 ## Özelliği modülün içinde tut
 
 Bir şeklin alanını başka bir dosyadan sormak istiyorsun. `genel` sözcüğünü

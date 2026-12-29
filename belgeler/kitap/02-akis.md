@@ -66,6 +66,16 @@ yer var
 dolu
 ```
 
+Bu yanlış yazımı ayrı bir dosyada yalnız denetle.
+
+<!-- ret L013 -->
+```kemgu
+işlev main() -> tam32 {
+    eğer !yanlış { ver 1; }
+    ver 0;
+}
+```
+
 ## Kapanış
 
 `|n: tam32|` parametreyi belirler. Kapanış dışarıdaki `ek` değerini

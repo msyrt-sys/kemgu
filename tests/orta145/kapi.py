@@ -125,15 +125,21 @@ if __name__ == "__main__":
     girisler = sorted(Path("examples/orta").glob("*/ana.kem"))
     if sorted(p.parent.name for p in girisler) != sorted(MODULLER):
         raise SystemExit("ORTA145 sekiz giriş dosyası bekleniyor")
+    from okur import VAKALAR, dene as okur_dene
+    okur = sorted(Path("examples/okur").glob("*.kem"))
+    if [p.stem for p in okur] != sorted(VAKALAR):
+        raise SystemExit("Okur programları ile test listesi farklı")
     if args.denetle:
-        for kaynak in girisler:
+        for kaynak in girisler + okur:
             bellek()
             kos([DERLEYICI, "--check", kaynak], KOK)
-        print("ORTA145 8 programın tip denetimi geçti")
+        print(f"ORTA145 8 programın tip denetimi geçti, ek {len(okur)} okur programı")
         sys.exit(0)
     if not args.ad and not args.olc:
         from kitap import dersleri_dene
         dersleri_dene(kaynaktan_derle, kos)
+        for kaynak in okur:
+            okur_dene(kaynak, VAKALAR[kaynak.stem], kaynaktan_derle, kos)
     for ad in args.ad or MODULLER:
         if ad not in MODULLER:
             sec.error(ad)

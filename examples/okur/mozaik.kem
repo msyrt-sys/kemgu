@@ -17,6 +17,10 @@ işlev satırları_oku(s: metin) -> sonuç<Resim, metin> {
     değişken i = 0;
     değişken d: Dizi<tam32> = dizi_olustur(0);
     iken i < n {
+        // Alfabe ASCII ile sınırlı. Çok baytlı harfi ortadan kesme.
+        eğer (metin_bayt(s, i) olarak tam32) < 0 {
+            ver hata("simge");
+        }
         değişken c = metin_kes(s, i, 1);
         eğer c == "/" {
             eğer boy == 1 {

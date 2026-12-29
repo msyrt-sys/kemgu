@@ -55,6 +55,9 @@ işlev pusula_sorunu(s: metin, adaylar: metin) -> metin {
     }
     değişken i = 0;
     iken i < n {
+        eğer (metin_bayt(s, i) olarak tam32) < 0 {
+            ver "aday";
+        }
         eğer yer(adaylar, harf(s, i)) < 0 {
             ver "aday";
         }

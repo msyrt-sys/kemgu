@@ -18,14 +18,17 @@ def mozaik(resim, *komutlar):
             d = [s.translate(str.maketrans(".#", "#.")) for s in d]
         else:
             dolu = {(x, y) for y, s in enumerate(d) for x, c in enumerate(s) if c == "#"}
+
             def boya(x, y):
                 arti = {(x, y), (x-1, y), (x+1, y), (x, y-1), (x, y+1)}
                 if komut == "büyüt":
                     return bool(arti & dolu)
                 if komut == "aşındır":
                     return arti <= dolu
-                assert komut == "kenar"
+                if komut != "kenar":
+                    raise ValueError(komut)
                 return (x, y) in dolu and not arti <= dolu
+
             d = ["".join("#" if boya(x, y) else "." for x in range(len(s)))
                  for y, s in enumerate(d)]
     alan = sum(s.count("#") for s in d)
@@ -35,7 +38,7 @@ def mozaik(resim, *komutlar):
 
 
 def mozaikler(ek):
-    for args, hata in [([], "girdi"), (["x"], "simge"), ([".#/."], "genişlik"),
+    for args, hata in [([], "girdi"), (["x"], "simge"), (["ç"], "simge"), ([".#/."], "genişlik"),
                        (["#/"], "genişlik"), (["."*33], "boy"), ([""], "boy"),
                        (["#", "çiz"], "komut"), (["."] + ["ters"]*17, "girdi")]:
         yield args, "HATA " + hata
@@ -68,6 +71,8 @@ def dene(kaynak, vakalar, derle, kos, ek=False):
             if gelen != (beklenen + "\n").encode():
                 raise SystemExit(f"{kaynak} #{sayi} {args} beklenen {beklenen!r} gelen {gelen!r}")
             sayi += 1
+        if not sayi:
+            raise SystemExit(f"{kaynak} için vaka yok")
         print(f"OKUR {kaynak.stem} {satir} satır, {sayi} vaka")
 
 
@@ -95,7 +100,7 @@ def sandik(adlar, *oylar):
 
 def sandiklar(ek):
     for args, hata in [(["AB"], "girdi"), (["AA", "A"], "adaylar"), (["AÇ", "A"], "adaylar"),
-                       (["AB", "A", "AA"], "2 tekrar"), (["AB", "C"], "1 aday"),
+                       (["AB", "A", "AA"], "2 tekrar"), (["AB", "C"], "1 aday"), (["AB", "ç"], "1 aday"),
                        (["AB", ""], "1 boy"), (["AB"] + ["A"]*257, "girdi")]:
         yield args, "HATA " + hata
     for args in [["AB", "B", "A"], ["ABC", "AC", "BA", "C", "CB"],
@@ -143,3 +148,17 @@ def sudokular(ek):
         eslesen = [t for t in tumu if all(x in (".", y) for x, y in zip(s, t))]
         ortak = "".join(v[0] if len(set(v)) == 1 else "." for v in zip(*eslesen))
         yield [s], f"çözüm {len(eslesen)}" + "".join("\n" + ortak[i:i+4] for i in range(0, len(ortak), 4))
+
+
+VAKALAR = {"mozaik": mozaikler, "sandik": sandiklar, "sudoku": sudokular}
+
+
+if __name__ == "__main__":
+    import argparse
+    from kapi import kaynaktan_derle, kos
+
+    sec = argparse.ArgumentParser(description=__doc__)
+    sec.add_argument("--ek", action="store_true")
+    args = sec.parse_args()
+    for ad, vakalar in VAKALAR.items():
+        dene(Path("examples/okur") / f"{ad}.kem", vakalar, kaynaktan_derle, kos, args.ek)

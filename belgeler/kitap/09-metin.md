@@ -98,6 +98,25 @@ işlev main() -> tam32 {
 167
 ```
 
+## Tek baytlı işaretleri tanı
+
+ASCII, harf ve işaretlere 0 ile 127 arasında numara verir.
+Nokta 46, rakamlar 48–57, büyük İngilizce harfler 65–90 arasındadır.
+Örneğin `7` rakamının sayı değerini bulmak için baytından 48 çıkar.
+Önce aralığı denetle.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken b = metin_bayt("7", 0) olarak tam32;
+    eğer b >= 48 ve b <= 57 { yazdir_tam(b - 48); }
+    ver 0;
+}
+```
+```cikti
+7
+```
+
 ## Metnin içinde tırnak
 
 Çift tırnaklı metinde ters bölü, tarayıcıya bir sonraki baytı atlatır.
