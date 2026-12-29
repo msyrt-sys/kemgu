@@ -66,6 +66,12 @@ def agirlikli_kapasite(mib):
     return kapasite(min(mib, BELLEK_TAVANI), 0)
 
 
+def oncelik_suresi(sn, istek, yuva, tavan):
+    """İş süresine, en kıt kaynaktan tükettiği ortalama yuva süresini ekle."""
+    pay, mib = istek
+    return sn * (1 + yuva * max(pay / TOPLAM, mib / tavan))
+
+
 def havuz_kur(yol, mib):
     if mib < 0:
         raise ValueError("konak ve make işleri için yeterli bellek yok")

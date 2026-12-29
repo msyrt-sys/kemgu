@@ -3,10 +3,10 @@
 # İsimli alt tariflerdeki ek bellek üst tarifin yerine ayrılır.
 kurulum_komutlari	2	1024	624.280
 calistir_x86_surucu_seri	2	0	455.812
-calistir_kem_os_arm_ag	2	0	342.167
+calistir_kem_os_arm_ag	1	0	342.167
 calistir_bm_x86_boru	2	0	296.704
 calistir_surucu_konak	3	0	223.012
-calistir_bm_x86_ekran_fare_bolum_ps2	2	0	221.999
+calistir_bm_x86_ekran_fare_bolum_ps2	1	0	221.999
 calistir_arm_surucu_ssh	2	0	184.456
 calistir_bm_x86_tftp_teshis	1	0	178.805
 calistir_x86_surucu_kabuk	3	0	177.765
@@ -62,4 +62,7 @@ calistir_kopya175	2	0	1.250
 calistir_takim182	2	0	1.060
 # Üstlerinde calistir_ öneki bulunmayan konuk tarifleri.
 arm93_kisa	1	512	15.032
-hiz174_sifir_qemu	1	32	0
+hiz174_sifir_qemu	1	32	0.267
+# Dökümde eksik kalan iki yerel ölçüm.
+calistir_arm_masa_eslik	1	0	2.301
+hiz170	2	0	2.017

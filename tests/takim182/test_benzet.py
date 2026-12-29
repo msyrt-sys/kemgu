@@ -46,6 +46,14 @@ class Benzetim(unittest.TestCase):
         self.assertEqual(benzet(dict(a=1, b=1, c=1), dict(a=set(), b=set(), c={'a', 'b'}),
                                  pay, 2, 2), 2)
 
+    def test_bekleyen_yuva(self):
+        # b diğer iki işle de sığmaz. Yuva tutarsa c, a ile örtüşemez.
+        sure = dict(a=6, b=3, c=2)
+        pay = dict(a=(3, 1), b=(10, 1), c=(3, 1))
+        on = dict.fromkeys(sure, set())
+        self.assertEqual(benzet(sure, on, pay, 2, 3), 9)
+        self.assertEqual(benzet(sure, on, pay, 2, 3, yuva_tut=True), 11)
+
     def test_iki_bicim(self):
         alt = tarifleri_oku(KOK, 'Makefile', 'tests/drivers/Makefile.drivers')
         ust = Kayit(SERI, 0, 100, 0)

@@ -6,7 +6,7 @@ from math import isfinite
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'kosucu'))
-from kabul import BELLEK_TAVANI, TOPLAM, agirliklar, agirlikli_kapasite, istek
+from kabul import BELLEK_TAVANI, TOPLAM, agirliklar, agirlikli_kapasite, istek, oncelik_suresi
 from bellek import tablo_oku
 from make_tarifleri import onkosul_agaci, tarifleri_oku
 
@@ -65,27 +65,39 @@ PARCALAR = {
 }
 
 
-def benzet(sureler, on, kaynak, j, tavan):
+def benzet(sureler, on, kaynak, j, tavan, *, yuva_tut=False):
     """Hazır uzun iş önce. Eşzamanlı bitenlerin bütün paylarını birlikte bırak."""
-    if j <= 0 or any(not isfinite(sn) or sn < 0 for sn in sureler.values()):
+    if j <= 0 or tavan <= 0 or any(not isfinite(sn) or sn < 0 for sn in sureler.values()):
         raise ValueError("Geçersiz iş sayısı veya süre")
     for ad in sureler:
         pay, mib = kaynak[ad]
         if not 0 < pay <= TOPLAM or not 0 <= mib <= tavan:
             raise ValueError(f"{ad} havuza sığmıyor")
-    kalan = sorted(sureler, key=lambda ad: (-sureler[ad], ad))
-    biten, etkin = set(), {}
+    def sira(ad):
+        return kaynak[ad][0] == TOPLAM, -oncelik_suresi(sureler[ad], kaynak[ad], j, tavan), ad
+
+    kalan = sorted(sureler, key=sira)
+    biten, etkin, kuyruk = set(), {}, []
     an = 0
-    while kalan or etkin:
+    while kalan or etkin or kuyruk:
+        # Make önce kabuğu açarsa kapının kotayı beklemesi de bir iş
+        # yuvası tutar. Bu senaryoda kuyruğa alınan iş geri atılmaz.
+        for ad in kalan.copy():
+            if yuva_tut and len(kuyruk) + len(etkin) >= j:
+                break
+            if on[ad] <= biten:
+                kuyruk.append(ad)
+                kalan.remove(ad)
+        kuyruk.sort(key=sira)
         pay = TOPLAM - sum(kaynak[k][0] for k in etkin)
         mib = tavan - sum(kaynak[k][1] for k in etkin)
-        for ad in kalan.copy():
+        for ad in kuyruk.copy():
             if len(etkin) == j:
                 break
             p, b = kaynak[ad]
-            if on[ad] <= biten and p <= pay and b <= mib:
+            if p <= pay and b <= mib:
                 etkin[ad] = an + sureler[ad]
-                kalan.remove(ad)
+                kuyruk.remove(ad)
                 pay -= p
                 mib -= b
         if not etkin:
@@ -147,7 +159,7 @@ def model(kayitlar):
     sureler.update(parcalar)
     tohum = []
     for ad in sorted(kokler - sureler.keys()):
-        if ad.startswith('calistir_') and g[ad].komut and ad in plan:
+        if g[ad].komut and ad in plan:
             sureler[ad] = plan[ad][2]
             tohum.append(ad)
     eksik = sorted(ad for ad in kokler - sureler.keys() if ad.startswith('calistir_') and g[ad].komut)
@@ -160,10 +172,13 @@ def model(kayitlar):
     print("Tohumla eklenen kökler:", *tohum)
     if eksik:
         print("Süre verisi olmayan kapılar (hesap dışında):", *eksik)
-    print("Benzetim, hazır işlerin kotaya sığan en uzunu önce")
+    print("Benzetim, kaynak payıyla ağırlıklandırılmış uzun işler önce")
     for j in (4, 6, 8):
-        sn = benzet(sureler, on, kaynak, j, agirlikli_kapasite(BELLEK_TAVANI))
-        print(f"J={j} {sn:.2f} sn ({sn/60:.2f} dk), 35 dk hedefi {'sağlandı' if sn <= 2100 else 'aşıldı'}")
+        tavan = agirlikli_kapasite(BELLEK_TAVANI)
+        sn = benzet(sureler, on, kaynak, j, tavan)
+        dolu = benzet(sureler, on, kaynak, j, tavan, yuva_tut=True)
+        print(f"J={j} {sn:.2f} sn ({sn/60:.2f} dk), kota bekleyen yuva tutarsa "
+              f"{dolu:.2f} sn ({dolu/60:.2f} dk), hedef 35 dk")
 
 
 def main():

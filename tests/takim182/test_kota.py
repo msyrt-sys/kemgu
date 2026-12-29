@@ -151,3 +151,24 @@ alt:
             a, b = tur['masa141_masa']
             self.assertTrue(son <= a or b <= ilk)
             self.assertEqual(kullanilan(havuz), (0, 0))
+
+    def test_sira(self):
+        from kabul import oncelik_suresi
+        from make_tarifleri import tarifleri_oku
+        from uzun_once import sirali_hedefler, taramalari_bol
+        self.assertGreater(oncelik_suresi(1, (2, 1024), 8, 14336),
+                           oncelik_suresi(1, (1, 1024), 8, 14336))
+        self.assertGreater(oncelik_suresi(1, (1, 4096), 8, 14336),
+                           oncelik_suresi(1, (1, 1024), 8, 14336))
+        tarif = tarifleri_oku(KOK)
+        with TemporaryDirectory(dir="build") as td:
+            tum, sira = sirali_hedefler(tarif, Path(td) / "gecmis")
+            self.assertCountEqual(tum, sira)
+            tek = {ad for ad, (pay, _, _) in agirliklar().items() if pay == TOPLAM}
+            self.assertEqual(set(sira[-5:]), tek | {"calistir_arm_masa_eslik"})
+            # Yalnız listeyi üret. Gerçek takımı çağırma.
+            komut = ["make", "-k", *sira, "test_tumu"]
+            yeni = taramalari_bol(komut, 3, Path(td))
+            self.assertEqual(yeni.count("kesinti93"), 1)
+            self.assertLess(yeni.index("kesinti93"), yeni.index("calistir_bm_x86_acilis_suresi"))
+            self.assertEqual([ad for ad in yeni if ad in tum], list(sira))

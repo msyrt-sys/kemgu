@@ -3,13 +3,14 @@
 
 GNU make komut satırı hedeflerini sırayla ele alır. Bu çıktı `make -k <sıra> test_tumu` biçiminde
 verildiğinde uzun QEMU kapıları -j yuvalarını erken alır ve takımın sonunda tek başına koşmaz
-(ölçüm: en uzun kapı 7 dk sürüp 15,7. dakikada başlıyordu, takım 22,8 dk). Sıralama kuralı bölünmüş
-takımınkiyle AYNIDIR (`takim.hedefleri_sirala`); süreler yerel geçmişin medyanı, yoksa tohum tablosu.
+(ölçüm: en uzun kapı 7 dk sürüp 15,7. dakikada başlıyordu, takım 22,8 dk). Yerel medyan veya tohum
+süresi CPU ve bellek payıyla ağırlıklandırılır. Tek başına koşacak ölçümler kuyruğun sonundadır.
 
 Hedef kümesi DEĞİŞMEZ: yalnız test_tumu'nun kendi önkoşulları basılır (`--denetle` bunu ölçer).
 Okuma başarısız olursa stderr'e tanı yazar ve hiçbir hedef basmaz; takım Makefile sırasıyla koşar.
 Sıralama bir hız iyileştirmesidir, kapı değildir: hiçbir kapıyı atlatamaz.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -18,7 +19,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def sirali_hedefler(tarifler, gecmis_yolu):
-    from kabul import agirliklar
+    from bellek import tablo_oku
+    from kabul import (BELLEK_TAVANI, TOPLAM, agirliklar, agirlikli_kapasite,
+                       istek, oncelik_suresi)
+    from make_tarifleri import onkosul_agaci
+    from olcum import make_is_sayisi
     from sureler import gecmisi_oku, medyanlar
     from takim import hedefleri_sirala
 
@@ -26,10 +31,20 @@ def sirali_hedefler(tarifler, gecmis_yolu):
     gecmis = gecmisi_oku(gecmis_yolu)
     sureler = medyanlar(gecmis, ["yerel"])[0]
     # Yeni döküm, eski tohumdan önce gelir. Ölçülmüş yerel medyanı koru.
-    for ad, (_, _, sn) in agirliklar().items():
+    plan = agirliklar()
+    for ad, (_, _, sn) in plan.items():
         if sn and not gecmis.get("yerel", {}).get(ad):
             sureler[ad] = sn
-    return hedefler, hedefleri_sirala(tarifler, hedefler, sureler)
+    yuva = make_is_sayisi(os.environ.get("MAKEFLAGS", ""))
+    bellek = tablo_oku()
+    tavan = agirlikli_kapasite(BELLEK_TAVANI)
+    sureler = {ad: oncelik_suresi(sn, istek(ad, plan, bellek), yuva, tavan)
+               for ad, sn in sureler.items()}
+    sira = hedefleri_sirala(tarifler, hedefler, sureler)
+    # Tam pay bekleyen kabuk, başka işe verilebilecek make yuvasını
+    # tutmasın. Hassas tarifi erken başlatacak üst hedefi de sona al.
+    tek = {ad for ad, (pay, _, _) in plan.items() if pay == TOPLAM}
+    return hedefler, tuple(sorted(sira, key=lambda ad: bool(tek & onkosul_agaci(tarifler, ad))))
 
 
 def tarama_sirasi(tarifler, hedefler, yuva):
@@ -73,6 +88,13 @@ def taramalari_bol(komut, yuva, dizin):
         return komut
     ek = dizin / "tarama.mk"
     ek.write_text(tarama_sirasi(tarifler, hedefler, yuva), encoding="utf-8")
+    # Açılış ölçümü sessiz sona taşındığında 142 saniyelik kesinti
+    # önkoşulunu da sürüklemesin. Aynı make grafında tek çağrı kalır.
+    acilis = "calistir_bm_x86_acilis_suresi"
+    if (acilis in hedefler and "kesinti93" in tarifler[acilis].onkosullar
+            and "kesinti93" not in komut):
+        indeks = komut.index(hedefler[min(yuva, len(hedefler) - 1)])
+        komut = [*komut[:indeks], "kesinti93", *komut[indeks:]]
     return [komut[0], "-f", "Makefile", "-f", str(ek), *komut[1:]]
 
 
