@@ -39,3 +39,12 @@ f7aafd57a. Paylaşımlı koşumda tam, geniş ve dayanıklılık takımı yok.
    USB oluştur, yaz, kes, taşı ve sil de geçti. Seçici 23 hedefe
    genişledi. Paylaşımlı koşum eki uyarınca bundan sonra kendi kapıları
    ve tek tek kapanış hedefleriyle ilerliyorum.
+
+4. 01.04–01.08. FAT zinciri ile 3 dizin sektörünü tek istekte al.
+   ARM 1 MiB ilk 88 → 65, SATA/NVMe/USB 79 → 65. 64 veri isteği
+   ve 32 sektörlük bir FAT penceresi. İlk x86 dizin denemesinde fazladan
+   16 KiB alındı, önden FAT okumayı büyük dosyaya sınırlayınca 1536
+   bayt / 1 istek. ARM 193 ilk bozma araması yeni işlevdeki aynı
+   koşulu da saydı. Eski işlevlerin sınırına çekildi, 11 bozma ile
+   ONBELLEK193 OK 9,62 sn. Taban PC yazım ve flush farkları üç
+   aygıtta da aynı. calistir_chatgpt_kopru, hiz176, onarim181 geçti.

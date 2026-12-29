@@ -1,5 +1,5 @@
 // UEFI kabuğunda tek sahip BSP'dir. AP de kzs_hizmet üzerinden gelir.
-kullan runtime::kem_dosya_onbellek::{ do_boy, do_kur, do_dogrula, do_ad, do_oku, do_doldur, do_kopyala, do_yazildi, do_iptal };
+kullan runtime::kem_dosya_onbellek::{ do_boy, do_kur, do_dogrula, do_ad, do_oku, do_doldur, do_kopyala, do_yazildi, do_iptal, do_fat_al, do_fat_koy };
 küresel değişken xfd_havuz: tam64=0;
 
 // UEFI haritasında aygıt, DMA ve çekirdekten sonra kalan çerçeveler.
@@ -102,6 +102,7 @@ işlev xfd_oku(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
         eşleş kd_fat(&değişken b.disk,s.yol) { hata(e)=>{ver ksv_hata(e);} tamam(fat)=>{
             değişken f: FatSektor=fat;
             eşleş kv_bilgi(&değişken b.disk,s.yol,&değişken f) { hata(e)=>{ver ksv_hata(e);} tamam(g)=>{
+                f.toplu=g.boyut>=65536; f.imlec_etkin=f.toplu;
                 eşleş kv_aralik(&değişken b.disk,s.yol,&değişken f,g,s.konum,n olarak tam32) {
                     hata(e)=>{ver ksv_hata(e);}
                     tamam(v)=>{
@@ -140,6 +141,7 @@ işlev xfd_dizin(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 
     }
     eşleş kd_fat(&değişken b.disk,s.yol) { hata(e)=>{ver ksv_hata(e);} tamam(fat)=>{
         değişken f: FatSektor=fat;
+        f.toplu=doğru;
         eşleş kd_liste(&değişken b.disk,s.yol,&değişken f) { hata(e)=>{ver ksv_hata(e);} tamam(xs)=>{
             değişken ilk: tam64=s.konum;
             değişken al: tam64=ksv_dizin_kopyala(b,i,p,n olarak tam32,xs);
@@ -177,4 +179,57 @@ işlev xfd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> 
             ver tamam(v);
         }
     }
+}
+
+işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> {
+    eğer f.gerekli<0 veya f.gerekli>=k.bpb.toplam_sektor { ver hata("bolum disi okuma"); }
+    değişken h: tam64=0;
+    güvensiz { h=xfd_havuz; }
+    eğer f.toplu ve h!=0 ve kxm_o64(h)==320 {
+        değişken lba: tam64=f.gerekli;
+        değişken mutlak: tam64=k.bolum.bas+lba;
+        değişken ilk: tam64=k.bpb.ayrilmis olarak tam64;
+        değişken n: tam64=f.bitisik olarak tam64;
+        f.bitisik=1;
+        // İlk FAT sektörü zaten tek sektör önbelleğinde. Sonraki
+        // pencereyi FAT kopyasının sınırında kes. hata olursa tek oku.
+        eğer lba>ilk ve lba-ilk<k.bpb.fat_sektor {
+            değişken p: tam64=do_fat_al(h,mutlak);
+            eğer p==0 ve f.imlec_etkin {
+                n=k.bpb.fat_sektor-(lba-ilk);
+                eğer n>32 { n=32; }
+                eşleş kd_oku(d,k.indeks,mutlak,n olarak tam32) {
+                    hata(e)=>{}
+                    tamam(v)=>{
+                        eğer (dizi_boyut(v) olarak tam64)==n*512 {
+                            do_fat_koy(h,mutlak,xfd_veri(v),n);
+                            p=do_fat_al(h,mutlak);
+                        }
+                    }
+                }
+            }
+            eğer p!=0 {
+                değişken b: Dizi<dtam8> = bayt_sifir(512);
+                do_kopyala(xfd_veri(b),p,512);
+                ver fat_sektor_koy(f,lba,b);
+            }
+        } değilse eğer n>1 ve n<=32 ve n<=k.bpb.toplam_sektor-lba {
+            eşleş kd_oku(d,k.indeks,mutlak,n olarak tam32) {
+                hata(e)=>{}
+                tamam(v)=>{
+                    eğer (dizi_boyut(v) olarak tam64)==n*512 {
+                        değişken i: tam64=0;
+                        iken i<n {
+                            değişken b: Dizi<dtam8> = bayt_sifir(512);
+                            do_kopyala(xfd_veri(b),xfd_veri(v)+i*512,512);
+                            eşleş fat_sektor_koy(f,lba+i,b) { hata(e)=>{ver hata(e);} tamam(t)=>{} }
+                            i=i+1;
+                        }
+                        ver tamam(doğru);
+                    }
+                }
+            }
+        }
+    }
+    ver xfd_tek(d,k,f);
 }

@@ -34,9 +34,28 @@ genel çıplak işlev do_adet(ram: tam64) -> tam64 {
 }
 genel çıplak işlev do_boy(n: tam64) -> tam64 {
     eğer n<1 veya n>320 { ver 0; }
+    // Büyük havuzun sonunda 32 FAT sektörü ve mutlak LBA + adet.
+    eğer n==320 { ver DO_ILK+n*DO_ADIM+16400; }
     ver DO_ILK+n*DO_ADIM;
 }
+çıplak işlev do_fat_unut(h: tam64) {
+    eğer do_al(h)==320 { do_koy(h+DO_ILK+320*DO_ADIM+8,0); }
+}
+genel çıplak işlev do_fat_al(h: tam64,lba: tam64) -> tam64 {
+    eğer h==0 veya do_al(h)!=320 { ver 0; }
+    değişken a: tam64=h+DO_ILK+320*DO_ADIM;
+    değişken i: tam64=lba-do_al(a);
+    eğer i<0 veya i>=do_al(a+8) { ver 0; }
+    ver a+16+i*512;
+}
+genel çıplak işlev do_fat_koy(h: tam64,lba: tam64,p: tam64,n: tam64) {
+    eğer h==0 veya do_al(h)!=320 veya n<1 veya n>32 { ver; }
+    değişken a: tam64=h+DO_ILK+320*DO_ADIM;
+    do_kopyala(a+16,p,n*512);
+    do_koy(a,lba); do_koy(a+8,n);
+}
 çıplak işlev do_unut(h: tam64) {
+    do_fat_unut(h);
     değişken a: tam64=h+128;
     iken a<h+DO_ILK { do_koy(a,0); a=a+320; }
 }
@@ -179,5 +198,6 @@ genel çıplak işlev do_yazildi(h: tam64,bag: tam64,yol: tam64,n: tam64,surum: 
         }
         a=a+320;
     }
+    do_fat_unut(h);
     do_koy(h+16,surum); do_koy(h+24,sonra);
 }

@@ -18,6 +18,7 @@ def bagla(w):
     # Aynı birleşik birimde yalnız dosya çağrılarını bağla. Eski yollar
     # özel akış, devre dışı durum ve diğer dosya sistemleri için korunur.
     for once, sonra in [
+        ('işlev kd_doldur(', 'işlev xfd_tek('),
         ('eşleş kd_gecici_kur(&değişken d)', 'xfd_kur(); eşleş kd_gecici_kur(&değişken d)'),
         ('eşleş ksv_yoldan_bilgi(b,y) {\n        hata(e) => {\n            eğer (kip&KSV_OLUSTUR)',
          'eşleş xfd_bilgi(b,y,kip) {\n        hata(e) => {\n            eğer (kip&KSV_OLUSTUR)'),

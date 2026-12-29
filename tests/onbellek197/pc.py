@@ -42,7 +42,7 @@ def dene(w, acik):
         if acik:
             print('havuz', hex(h), 'öbek', hex(c.symbols['__heap_start']), hex(c.symbols['__heap_end']))
             assert h and h%4096==0 and oku(h)==320
-            son = h+128+64*320+320*4112
+            son = h+128+64*320+320*4112+16400
             assert son<=0x54000000 and (h>=c.symbols['__heap_end'] or son<=c.symbols['__heap_start'])
 
         def kos(ad, disk):
@@ -66,10 +66,17 @@ def dene(w, acik):
                     assert ilk[disk+'_rd_bytes'] >= (4096 if ad=='kucuk' else 1048576)
                 if acik:
                     assert not son
+                    assert 0<ilk[disk+'_rd_operations']<={'kucuk':6,'dizin':1,'buyuk':65}[ad]
                     # Gerçek bağ ve aygıt türü başlıkta ayrı durur.
                     assert oku(h+32)%4 == {'sata':1, 'nvme':2, 'usb':3}[disk]
                     assert oku(h+24) == oku(c.symbols['bd_usb_yazma' if disk=='usb' else 'bd_ic_yazma'])
-        if acik:
+        if not acik:
+            for disk in ('sata', 'nvme', 'usb'):
+                bolum = disk+('0p2' if disk=='usb' else '0p1')
+                assert seri_komut(uart, 'bagla --yazilabilir '+bolum) == b'\nKABUK_HAZIR\n'
+                for ad in ('hazir','degistir','dogrula'):
+                    kos(ad,disk)
+        else:
             for disk in ('sata', 'nvme', 'usb'):
                 bolum = disk+('0p2' if disk=='usb' else '0p1')
                 assert seri_komut(uart, 'bagla --yazilabilir '+bolum) == b'\nKABUK_HAZIR\n'
