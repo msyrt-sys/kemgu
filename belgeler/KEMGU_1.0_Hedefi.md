@@ -104,7 +104,7 @@ KEMGU kendi derleyicisiyle derlenir. C derleyicisi (`src/`) üretim yolundan ç�
 
 ### H2 — Dil 1.0 olarak donar
 
-**Kabul kapısı:** `belgeler/` altında tek bir "KEMGU Dil Tanımı 1.0" (sözdizimi EBNF, 41
+**Kabul kapısı:** `belgeler/` altında tek bir "KEMGU Dil Tanımı 1.0" (sözdizimi EBNF, 46
 anahtar kelime, yerleşikler, tip kuralları, bellek modeli, panik politikası); her kural için
 korpusta pozitif + negatif örnek ve kapı (`check_korpus`, `parse_korpus`); 1.0 sonrası
 uyumluluk sözü (1.0 kaynakları 1.x'te derlenir). Açık dil kararları kapanmış ya da açıkça
@@ -181,6 +181,10 @@ izlerdeki tarih ve commit eski belgenindir. D sütunu ilişkili kararı
 gösterir. Bir satır ancak kendi kanıtı güncelse karşılanır. H2 için
 [dil tanımı](dil/KEMGU_Dil_Tanimi_1.0.md) ve [uyumluluk](surum/1.0.md),
 H8 için [sürüm notları](Surum_Notlari_1.0.md) geçerlidir.
+
+**H2.2 · Anahtar sözcük dizini · = 46** (29.12.2026, onaylandı).
+[Derleyiciden üretilen dizin](dil/anahtar.md) 46 sözcük içerir.
+Aşağıdaki otomatik kayıtta görünen 41, önceki sayımın eşiğidir.
 
 <!-- kabul155 başlangıç -->
 
@@ -264,6 +268,7 @@ yeniden tahmin edilir.
 6. H5: "KEMGU'ya ayrılmış bölüm" hangi diskte? Bugünkü kural KEMGU kodunun G6 iç diskine ve
    kullanıcının USB belleğine yazmasını yasaklar; bu madde ancak sahibi bir disk/bölüm
    ayırdığında açılır. O güne kadar H5'in yazılabilir alanı yalnız RAM diskidir.
-7. H2.2: 41 sayısı korunacak mı? Tarihî sayım açıklamalı beş satırı
-   kaçırmış. Eski ve güncel listelerin ikisi de 46 sözcük içeriyor.
+7. ~~H2.2 anahtar sözcük sayısı~~ Karar 29.12.2026'da kapandı.
+   Kullanıcı 46 sözcüğü onayladı. Tarihî sayım açıklamalı beş satırı
+   kaçırmıştı. Eski ve güncel listelerin ikisi de 46 sözcük içeriyor.
    [Sayımın yeniden üretimi](../docs/drivers/codex156_bulgular.md).

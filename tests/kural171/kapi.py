@@ -225,6 +225,10 @@ def guncel():
     for yol in (TANIM, KITAP / "01-baslangic.md"):
         if "46 anahtar sözcük" not in yol.read_text(encoding="utf-8"):
             raise ValueError(f"{yol} anahtar sözcük sayısı yanlış.")
+    hedef = Path("belgeler/KEMGU_1.0_Hedefi.md").read_text(encoding="utf-8")
+    esikler = re.findall(r"H2\.2 · Anahtar sözcük dizini · = (\d+)", hedef)
+    if esikler != [str(len(sozcukler))]:
+        raise ValueError("H2.2 eşiği ile derleyicinin sözcük sayısı farklı.")
     liste = list(ornekler())
     for ret in (True, False):
         if {int(o.ad.split("-")[0]) for o in liste if bool(o.tani) == ret} != KARARLAR:

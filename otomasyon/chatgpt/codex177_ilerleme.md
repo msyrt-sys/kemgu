@@ -33,3 +33,9 @@ kanıt yorumunu ve eski commit denetimini geçemiyordu. Her satıra
 kanıt eklendi. Dil tanımıyla birlikte değişen DT 129 sınaması
 seçicide dil kapısına bağlı. Çalışma sırasında paket dalı ilerledi.
 Kapsam ve seçim için sabit görev commit'i 79d2356ee esas alındı.
+
+6. 18.56 · Anahtar sözcük kapısı 46/46, 171 tekrarında 7,33 sn.
+H2.2 eşiği 46, 29.12.2026 kararı kapalı. Otomatik tablonun yalnız
+H2.2 hücresini bellekte 46 yapınca `belge_denetle` “üretilen tablo
+değişmiş veya bayat” hatası verdi. Kapsam dışı üreticiyle ilgili
+ayrıntı C177-002'de. Seçicide yine `calistir_bm_x86_belge15` var.

@@ -55,3 +55,16 @@ G550'de kopyadan 3 ve 5, dış yapıdan 1 okundu. G551'de dört eşleşme
 de hiçbir kolu çalıştırmadan geçti. G552'de küresel değişkenle ve işlevle
 adaş bağlar 2 ve 3 yazdı. G553'te ortak yerden sırasıyla 2, 3, 4 ve
 çağrıların ardından 4 okundu. Bunlar mevcut davranışın ölçümleri.
+
+## C177-002 · H2.2 kararının otomatik kaydı
+
+H2 kabul metni, H2.2 eşiği ve kapatılan soru 46 sözcüğü esas alıyor.
+`make calistir_anahtar_kelime_kapisi` 46 sözcüğün tamamını gramerde
+buldu. 171 kapısı da bu sayıyı derleyicinin tablosuyla karşılaştırıyor.
+
+Otomatik durum tablosunda `tools/kabul/olcut.tsv` hâlâ 41 istiyor.
+`tools/kabul/durum.py` içindeki `olcutler` bu değeri ve kullanıcı kararı
+durumunu zorunlu tutuyor. `tests/kabul155/kapi.py` içindeki
+`test_yanlis_esik` da bunu sınar. Bu dosyalar görev kapsamı dışında.
+Tabloyu elle değiştirmek `belge_denetle` denetimini bozar. Bu nedenle
+otomatik kaydın üstünde geçerli eşiği ve eski kaydın nedenini belirttim.
