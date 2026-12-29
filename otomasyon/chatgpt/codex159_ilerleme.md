@@ -29,3 +29,9 @@ yalnız bölüm kapıları koşuldu.
    modül, eski bağı kaldırma, döngü, silme ve diskte olmayan komşu,
    arka arkaya 50 değişiklik, 30 açık belgede 500 değişiklik denendi.
    İlgisiz 28 belgeye yayın gelmedi. Seçici tam takımı seçti.
+
+5. C154-001 · Dil tanımındaki iki ifade düzeltildi. `python3 -B -X utf8
+   tools/belge/dilkural129.py --yenile` yalnız DT-YER-001.04 için gözden
+   geçirme istedi. Üretilen cümle haritasında bu satırın özetini de
+   güncelledim. İkinci üretim aynı, 40 kural ve 371 cümle denetlendi.
+   Tablo son üretim commit'ine ayrıldı. Seçici tam takımı seçti.
