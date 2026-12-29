@@ -63,3 +63,69 @@ kullanıyor. Donanım yazmaçlarını değiştirmedim. İki modelde 31, 1,
 3 paket, DD bekleme ve sarma sınandı. Beş bozma 71, 72, 72, 72, 74.
 dalga46-i219 ve calistir_bm_x86_e1000 geçti. x86 TCP hedefleri tek
 tek sırada. Seçici yine G6 provasını içerdiğinden dar kapılar kullanıldı.
+
+## 7 · Doğruluk ve kapı
+
+01.44. İki canlı sokette ayrı veri ve ters sırada yanıt, toplam
+163840 bayt. Sunucunun ilk sürümünde zaman aşımlı recv parçalı
+dönüyordu. Tam boyu bir döngüde toplayarak düzelttim. Kuyruk modeli
+sarmış halka, RTO, RST, son iadeden önce kapatma, iki tanımlayıcıdan
+kısmi okuma ve 196 ile bayt eşitliğini sınadı. Ödünç modelinde
+ara halkaya fazladan kopya, örtüşme ve pencere sınırı denetlendi.
+196'nın 16 ve 199'un 27 bozması yalnız beklenen kodla reddedildi.
+
+`make -j1 -f Makefile -f tests/drivers/mk/199-ag.mk calistir_ag199`
+bağımsız koşum 55,531 sn, ARM imajı ve calistir_ag196 dahil geçti.
+TCG gönderiminde 32 KiB ve 4 MiB için 284570 ve 34600845 ağ komutu,
+24 ve 3071 veri paketi, oturum genelinde 40 ve 299 TX bildirimi.
+Ters işlerde 1211783 ve 157490655 tüm konuk komutu. CPU 12'de KVM
+11 tur medyanları ve karşılaştırma sınırları bulgularda. Yalın konuğa
+göre 1,55 ve 2,65 kat, tarihsel 4 MiB tabanına göre 5,26 kat hızlanma,
+aynı koşum tabanına göre 1,78 kat. H0 / H1.6 açık.
+
+01.47. 196 izleyicisinde iki gövdenin ortak satırı ayrıldı. Birden çok
+uçuşu ayrı yayım ve used olaylarıyla izliyor. `--iz --geciktir --cpu 12`
+ile 40 ms gecikmede 40,797 ms toplam, 39,983 ms uyku, son onay görüldü.
+Taban seçiminde 214 hedef arasında G6 provası var. Bu toplu hedef
+çalıştırılmadı. Görev belgesinde ayrıca numaralanmış ek havuz yok.
+Ek denetimler iki soket, ters yalın kıyas, eşdeğerlik, örtüşme,
+izleyici ve E1000e kopması oldu.
+
+## Kapanış
+
+Komutlar tek tek `make -j1 -f Makefile -f tests/drivers/Makefile.drivers`
+ile, hazır ARM imajında `D84_ARM_HAZIR=1` kullanılarak çalıştırıldı.
+Lint için `make -j1 -f tests/drivers/Makefile.drivers lint` kullanıldı.
+
+- x86 tek tek geçti. dalga46-i219, calistir_bm_x86_e1000,
+  calistir_bm_x86_tcp_temel, calistir_bm_x86_tcp_kayip,
+  calistir_bm_x86_tcp_secenek, calistir_bm_x86_tcp_verim_olcekli,
+  calistir_bm_x86_tcp_verim_olceksiz, calistir_bm_x86_tcp_verim,
+  calistir_x86_e1000e_kopma. Kayıp koşumunda 4194304 bayt iki yönde,
+  konuk ve PCAP yeniden iletim sayıları 146 ve 146.
+- calistir_kem_os_arm, calistir_arm_http111, calistir_hiz176,
+  calistir_onarim181, calistir_hizos186 yeşil. HTTP 152 bağlantı.
+- calistir_kapi_kayit, calistir_kapi178, calistir_kapi_kapsam,
+  calistir_kapi_butcesi, calistir_tarif_tasinabilir,
+  calistir_belge_baglari, calistir_belge154, calistir_chatgpt_kopru
+  geçti. Köprü 323 test. Bütçe kapısının 58 birim testinden biri
+  shellcheck bulunmadığı için atlandı. İlk kayıt ve 178 denetiminde
+  belge henüz yoktu. Envanter eklendikten sonra ikisi de geçti.
+- İlk üretilenler, sabotaj ve lint denetimleri eski tabloyu bildirdi.
+  `make -j1 uretilenler_yenile` ve
+  `python3 -B tools/sabotaj/denetle.py --yaz` ile yalnız yüzey haritası
+  ve sabotaj envanteri yenilendi. calistir_sabotaj158,
+  calistir_uretilenler ve lint geçti. Sabotaj envanterinde 864 kayıt,
+  139 statik olarak çözülemeyen aday, sıfır hata. Geniş takım koşum
+  kaydı yok uyarısı var. Paralel koşum kuralı gereği geniş takım yok.
+  Belge envanteri kapsamındaki kök veya belgeler altında yeni el yazımı
+  belge olmadığı için 199 TSV'si 196 gibi yalnız başlık içeriyor.
+- calistir_kem_os_arm_ag ilk koşumda ağ denetimlerini geçtikten
+  sonra konak panik37 programının 5 sn sınırında durdu. Süreyi ve
+  testi değiştirmeden tekrarlanan kapı 294 sn'de geçti. ARM56,
+  panik37 dahil 123 vaka. Son hazır imaj koşumunda calistir_ag199
+  17 sn sürdü. HTTP, sabotaj, üretilenler, kayıt ve lint tekrar geçti.
+- 01.48. Görev commit'inden sonra 25 yol kapsamında. Birleşik
+  kem_vfs_hw.kem içinde yalnız ağ, soket ve ağ pompası çağrıları
+  değişti. Görev metni değişmedi. Üretilen iki tablo ayrı son commit.
+  Tam takım, uzak koşucu, push, PR, birleştirme ve rebase yok.
