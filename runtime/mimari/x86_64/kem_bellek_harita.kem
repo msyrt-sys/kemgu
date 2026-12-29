@@ -37,6 +37,10 @@ küresel değişken uefi_surec_ayirici: tam64 = 0;
 }
 çıplak işlev uefi_surec_sifir_ayir(adet: tam32) -> tam64 {
  değişken taban: tam64=uefi_surec_ayir(adet); eğer taban==0 { ver 0; }
+ uefi_sayfa_sifirla(taban,adet);
+ ver taban;
+}
+çıplak işlev uefi_sayfa_sifirla(taban: tam64,adet: tam32) {
  // Yeni ayrılan 4 KiB çerçevelerin tüm baytlarını yayımlamadan önce temizle.
  değişken sozcuk: tam64=(adet olarak tam64)*512;
  güvensiz { satıriçi_asm {
@@ -48,7 +52,6 @@ rep stosq"#
     girdi("r",taban) girdi("r",sozcuk)
     bozulan("~{rdi}") bozulan("~{rcx}") bozulan("~{rax}") bozulan("~{cc}") bozulan("~{dirflag}") bozulan("~{memory}")
  } }
- ver taban;
 }
 çıplak işlev uefi_surec_iade_sonuc(t:tam64,adet:tam32) -> sonuç<mantıksal,metin> {
  değişken d:CerceveAyirici=uefi_ayirici_al();

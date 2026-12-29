@@ -428,7 +428,7 @@ movq 1024($0), %r11
 movq %r11, %cr0"# girdi("r",p) bozulan("~{r11}") bozulan("~{memory}") } }
 }
 çıplak işlev kxs_bellek_sifirla(taban: tam64,adet: tam32) {
-    memset(taban olarak *tam8, 0, (adet olarak tam64)*4096);
+    uefi_sayfa_sifirla(taban,adet);
 }
 
 // Dış ölçüm işlevi iki sayacın optimize edilip silinmesini önler.

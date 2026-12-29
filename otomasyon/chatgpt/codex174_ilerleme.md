@@ -8,3 +8,4 @@ Paralel koşum eki gereği seçiciyi önce `python3 -B tools/kapi/kapi_secici.py
 - 2 · 18.10 · 67 sektör 67 → 3 bildirim. Tek sektör geri dönüşü kırmızı. Boy, kesim, kısa yanıt ve kısmi hata denetimi, ARM bölüm ve FAT32 TCG/KVM yeşil. Seçim 2 tam takım.
 - 3 · 18.16 · 32 × 16 KiB için 25280 → 1534 FAT bağlantı okuması. İmleç kaldırılınca çıkış 6, nesil denetimi kaldırılınca 11. ARM fd, fd yalıtımı, FAT32 TCG/KVM ve 17 FAT32 birim testi geçti. Seçim 3 tam takım.
 - 4 · 18.18 · 64 KiB DMA için 8192 → 1 bariyer. Döngüye geri eklenince 8193 ve çıkış 1. Faz okuma sırası ayrıca ölçüldü. ARM NVMe iki BAR yerleşimi ve aygıtsız açılış geçti. Seçim 4 tam takım.
+- 5 · 18.22 · Kirli 3594 sayfanın tümü ve iki bekçi QEMU TCG ile doğru. Eski memset geri konunca 14721024 > 1840128, kapı kırmızı. İlk deneyde alt bekçi BIOS bölgesine denk geldi (çıkış 5), tamponu RAM'e taşıyıp iki sürümü yeniden ölçtüm. x86 süreç matrisi ve hesap 10'ar açılış yeşil. Seçim 5 tam takım.
