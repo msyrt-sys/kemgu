@@ -8,6 +8,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "tools/kabul"))
@@ -80,6 +81,23 @@ class Kabul(unittest.TestCase):
 
     def test_kanit_yok(self):
         self.assertEqual(self.sonuc(), "açık")
+
+    def test_dis_defter_bos(self):
+        # Gerçek kanıtlar eklendikten sonra da boş defterin raporunu sına.
+        with TemporaryDirectory() as td:
+            dizin = Path(td)
+            for ad in ("olcut.tsv", "takim.txt", "dis.tsv", "fiziksel.tsv"):
+                veri = (durum.DIZIN / ad).read_bytes()
+                if ad in ("dis.tsv", "fiziksel.tsv"):
+                    veri = veri.splitlines()[0]+b"\n"
+                (dizin / ad).write_bytes(veri)
+            with patch.object(durum, "DIZIN", dizin), patch.object(durum.dis, "main_gecmisi",
+                                                                  return_value=[self.head]):
+                rapor = {s["id"]: s for s in durum.rapor(kayitli=True)}
+        for ad in ("H1.6", "H1.11", "H1.14", "H5.11", "H8.3"):
+            self.assertEqual(rapor[ad]["kayitlar"], [])
+            self.assertIn("açık · kayıt bekleniyor", durum.markdown([rapor[ad]]))
+        self.assertEqual(rapor["H5.11"]["eksik_birlesmeler"], [self.head])
 
     def test_commit_yok(self):
         self.assertEqual(self.sonuc(k=replace(self.ornek, commit="")), "açık")

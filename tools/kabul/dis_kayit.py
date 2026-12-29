@@ -1,11 +1,15 @@
 """Dış doğrulayıcıların yayımladığı kayıtları ağ erişimi olmadan değerlendir."""
 from collections import defaultdict
 from datetime import date
+import json
+import os
 import re
 import subprocess
 
 from kanit import Kanit, KOK
-from c_son import TABAN
+
+# Etiket denetimi yalnız arşiv kimliğini kullanır. Derleme ölçerini yükleme.
+TABAN = json.loads((KOK / "test/olcum/c_son.json").read_text(encoding="utf-8"))
 
 BEKLENEN = {
     "H1.11": "Yayın sorumlusu c-kahin-son etiketinin yayımlanan hedefini kaydetmeli.",
@@ -16,16 +20,43 @@ BEKLENEN = {
 }
 KANAL = {"H1.11": {"etiket"}, "H1.14": {"windows-tohum", "linux-tohum"},
          "H5.11": {"main-otomatik-G6"}, "H1.6": {"G6-tam"}}
+ONAY = "c7003b9067cb7a894629a3c7f250895cb22fc6f8"
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], cwd=KOK, text=True, stderr=subprocess.PIPE).strip()
+    ortam = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
+    return subprocess.check_output(["git", *args], cwd=KOK, text=True, stderr=subprocess.PIPE,
+                                   env=ortam).strip()
+
+
+def main_gecmisi():
+    """D-984 onayından sonraki ilk ebeveyn birleşmeleri, yeniden eskiye."""
+    for ref in ("refs/remotes/origin/main", "refs/heads/main"):
+        try:
+            liste = git("rev-list", "--first-parent", "--merges", ref).splitlines()
+        except subprocess.CalledProcessError:
+            continue
+        return liste[:liste.index(ONAY)] if ONAY in liste else []
+    return []
+
+
+def eksikler(kayitlar, gecmis):
+    bulunan = {s["commit"] for s in kayitlar}
+    return [sha for sha in reversed(gecmis) if sha not in bulunan]
+
+
+def esik(metin):
+    # Yalnız açıkça kaydedilmiş bir sayı pencereyi daraltabilir.
+    m = re.search(r" · son ([1-9][0-9]*) birleşme$", metin)
+    return int(m[1]) if m else None
 
 
 def birlesmeler(kayitlar, gecmis):
     # Hedef onayının birleşmesinden sonraki hiçbir birleşme eksik kalamaz.
-    if not kayitlar or not gecmis:
+    if not gecmis:
         return "main geçmişi eksik"
+    if eksik := eksikler(kayitlar, gecmis):
+        return "eksik main birleşmeleri " + ", ".join(eksik)
     beklenen = gecmis[::-1]
     if [s["commit"] for s in kayitlar] != beklenen:
         return "main birleşmesi eksik veya sıra yanlış"
@@ -34,7 +65,7 @@ def birlesmeler(kayitlar, gecmis):
     return ""
 
 
-def kayitlar(satirlar):
+def kayitlar(satirlar, gecmis=None, sinir=None):
     gruplar = defaultdict(list)
     gorulen = set()
     for s in satirlar:
@@ -72,13 +103,14 @@ def kayitlar(satirlar):
         elif ad == "H1.14" and {s["kanal"] for s in ayni} != KANAL[ad]:
             neden = "aynı commit için iki CI işi eksik"
         elif ad == "H5.11":
-            try:
-                liste = git("rev-list", "--first-parent", "--merges", "refs/remotes/origin/main")
-                onay = "c7003b9067cb7a894629a3c7f250895cb22fc6f8"
-                gecmis = liste.splitlines()
-                neden = birlesmeler(grup, gecmis[:gecmis.index(onay)] if onay in gecmis else [])
-            except subprocess.CalledProcessError:
-                neden = "yerel origin/main bulunamadı"
+            if gecmis is None:
+                gecmis = main_gecmisi()
+            if sinir and len(gecmis) < sinir:
+                neden = "main geçmişi eşikten kısa"
+            elif sinir:
+                neden = birlesmeler(grup[-sinir:], gecmis[:sinir])
+            else:
+                neden = birlesmeler(grup, gecmis)
         if any(s["sonuc"] != "geçti" for s in ayni):
             neden = "dış doğrulama başarısız"
         kaynak = ", ".join(s["kanal"]+" "+s["kaynak"] for s in ayni)

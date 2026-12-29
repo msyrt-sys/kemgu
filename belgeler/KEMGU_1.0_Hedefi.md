@@ -196,17 +196,17 @@ H8 için [sürüm notları](Surum_Notlari_1.0.md) geçerlidir.
 | H1.2 | Sabit nokta · İki kuşağın IR çıktısı özdeş | codegen_bootstrap | açık | — | D-1018 |
 | H1.3 | Komut satırı ve tanılar · Donmuş senaryolarda fark yok | cli_kahin | bayat · Makefile | 2026-12-29 · 766ed45494 | D-995 |
 | H1.4 | Dil sunucusu · Bütün LSP vakaları geçer | lsp_kahin | açık | — | D-995 |
-| H1.5 | Gerçek zaman ve WCET · Kayıtlı tanılar aynı | rt_kahin | bayat · Makefile | 2026-12-29 · 766ed45494 | D-995 |
-| H1.6 | Tek derleyiciyle bütün takımlar · Çekirdek, sürücü, çıplak hedef, QEMU ve G6 birlikte yeşil | takımlar+G6 | ölçülmüyor · Entegrasyon sorumlusu takım commit’i için G6 kabul günlüğünün satırını kaydetmeli. | — | - |
+| H1.5 | Gerçek zaman ve WCET · Kayıtlı tanılar aynı | rt_kahin | bayat · selfhost/codegen.kem | 2026-12-29 · 766ed45494 | D-995 |
+| H1.6 | Tek derleyiciyle bütün takımlar · Çekirdek, sürücü, çıplak hedef, QEMU ve G6 birlikte yeşil | takımlar+G6 | açık · kayıt bekleniyor · commit, tarih, koşu kimliği, sonuç, SHA-256 · Entegrasyon sorumlusu takım commit’i için G6 kabul günlüğünün satırını kaydetmeli. | — | - |
 | H1.7 | Altın metin çıktıları · Tanı ve dökümlerde fark yok | altin_cikti | açık | — | D-1018 |
 | H1.8 | Altın program sonuçları · IR yapısı ve çalışma sonuçları korunur | altin_sonuc | açık | — | D-1018 |
 | H1.9 | C mirası · Donmuş hükümler korunur | c_mirasi | açık | — | D-1018 |
 | H1.10 | Bozuk programlar · Donmuş kümenin tamamında açıklanmamış sapma yok | bozma_taramasi | açık | — | D-1018 |
-| H1.11 | C arşivi · c-kahin-son etiketi korunur | c-kahin-son | ölçülmüyor · Yayın sorumlusu c-kahin-son etiketinin yayımlanan hedefini kaydetmeli. | — | D-1018 |
+| H1.11 | C arşivi · c-kahin-son etiketi korunur | c-kahin-son | açık · kayıt bekleniyor · commit, tarih, koşu kimliği, sonuç, SHA-256 · Yayın sorumlusu c-kahin-son etiketinin yayımlanan hedefini kaydetmeli. | — | D-1018 |
 | H1.12 | Kabuk süresi · ≤ 2 × C-son | derleme_olcum | açık | — | - |
 | H1.13 | Kabuk tepe belleği · ≤ 160 MB | derleme_olcum | açık | — | - |
-| H1.14 | Tohumdan CI · Windows ve Linux yeşil | CI | ölçülmüyor · CI sorumlusu aynı commit için tohumdan Windows ve Linux koşu kimliklerini kaydetmeli. | — | - |
-| H2.1 | Dil tanımı · Her kuralın olumlu ve olumsuz örneği geçer | dil_tanimi | bayat · Makefile | 2026-12-29 · 766ed45494 | D-1032…1044 |
+| H1.14 | Tohumdan CI · Windows ve Linux yeşil | CI | açık · kayıt bekleniyor · commit, tarih, koşu kimliği, sonuç, SHA-256 · CI sorumlusu aynı commit için tohumdan Windows ve Linux koşu kimliklerini kaydetmeli. | — | - |
+| H2.1 | Dil tanımı · Her kuralın olumlu ve olumsuz örneği geçer | dil_tanimi | bayat · selfhost/codegen.kem | 2026-12-29 · 766ed45494 | D-1032…1044 |
 | H2.2 | Anahtar sözcük dizini · = 41 | anahtar_kelime_kapisi | kullanıcı kararı · 46 sözcük, eski sayımın kaçırdıkları genel, küresel, satıriçi_asm, çeşit, çıplak | 2026-12-29 · 766ed45494 | - |
 | H2.3 | Kaynak uyumu ve açık dil kararları · 1.x sözü kesinleşir, kapsam dışı kararlar ayrılır | dil_tanimi | açık · 1.x sözü taslak veya eksik, dil kararları kesinleşmedi, G62, G375 | 2026-12-29 · 766ed45494 | - |
 | H3.1 | Garanti korpusu · İhlal, modül ve geçerli programlar beklenen sonucu verir | garanti | açık | — | D-1023…1044 |
@@ -227,7 +227,7 @@ H8 için [sürüm notları](Surum_Notlari_1.0.md) geçerlidir.
 | H5.8 | G6 ağ hizmetleri · TCP, SSH sunucusu ve Spark ile Gizli Hat çalışır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
 | H5.9 | G6 fiziksel giriş · Türkçe USB klavye ve fare çalışır | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
 | H5.10 | G6 dayanıklılığı · 24 saat ağ ve periyodik yük, çökme yok, bellek sınırlı | fiziksel · dayanim | açık · fiziksel kayıt bekleniyor | — | - |
-| H5.11 | Açılışın otomatik denetimi · Her main birleşmesinde G6 kapısı | main-otomatik-G6 | ölçülmüyor · G6 koşucusu her main birleşmesi için otomatik açılış günlüğünün satırını kaydetmeli. | — | - |
+| H5.11 | Açılışın otomatik denetimi · Her main birleşmesinde G6 kapısı | main-otomatik-G6 | açık · kayıt bekleniyor · commit, tarih, koşu kimliği, sonuç, SHA-256 · G6 koşucusu her main birleşmesi için otomatik açılış günlüğünün satırını kaydetmeli. Ardışık birleşme eşiği kullanıcı kararı. | — | - |
 | H6.1 | G6 GOP ekranı · Hazır satırı ve bölge karmaları kâhinle eşleşir | fiziksel · masaustu_denetle | açık · belge izi, imaj bilinmiyor | 2026-12-22 · 48f045ed | - |
 | H6.2 | G6 pencere yönetimi · Fare ve kısayollarla aç, kapat, taşı, döşe, odakla | fiziksel · g6_kapi | açık · fiziksel kayıt bekleniyor | — | - |
 | H6.3 | Uygulama listesi · 1.0 kümesi onaylanır | - | kullanıcı kararı · sahibinin kararı bekleniyor | — | - |
@@ -238,7 +238,7 @@ H8 için [sürüm notları](Surum_Notlari_1.0.md) geçerlidir.
 | H7.3 | Aynı kartta kuyruk · Bariyerli ürün yeşil, bariyersiz sabotaj kırmızı | fiziksel · smp_queue_arm | açık · fiziksel kayıt bekleniyor | — | - |
 | H8.1 | Tohumdan kurulum · Temiz kopyada ilk program ve dil sunucusu | kurulum | açık | — | - |
 | H8.2 | Önyükleme kılavuzu · QEMU üzerinde ARM64, USB ve PXE adımları | kurulum_qemu | açık | — | - |
-| H8.3 | G6 kurulum kılavuzu · Fiziksel PXE ve USB adımları güncel | fiziksel · PXE+USB | ölçülmüyor · Donanım sorumlusu kılavuzla PXE ve USB açılışlarını imaj commit’i ve günlük satırıyla kaydetmeli. | — | - |
+| H8.3 | G6 kurulum kılavuzu · Fiziksel PXE ve USB adımları güncel | fiziksel · PXE+USB | açık · kayıt bekleniyor · commit, tarih, koşu kimliği, sonuç, SHA-256 · Donanım sorumlusu kılavuzla PXE ve USB açılışlarını imaj commit’i ve günlük satırıyla kaydetmeli. | — | - |
 | H8.4 | Dil kitabı · Örnek çıktıları ve retler doğrulanır | kitap | açık | — | - |
 | H8.5 | Kullanıcı kılavuzu · Komut ve çıktılar eşleşir | kilavuz | açık | — | - |
 | H8.6 | Belge bağlantıları · Yerel yollar, çapalar ve komutlar geçerli | belge_baglari | açık | — | - |
