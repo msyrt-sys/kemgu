@@ -54,3 +54,13 @@ Seçicinin tam takıma döndüğü yerde yalnız bölüm kapıları çalıştır
    Yeni çekirdekte omur140 bütün sütunlarda sıfır sapmayla geçti.
    ARM FAT kabuğu, FAT32, hız174 ve kapalı 186 da geçti. Yedi ayrı
    ARM64 bozması beklenen 14, 15, 17, 20, 21, 34, 32 kodlarını verdi.
+
+6. Ölçüm, 00.08–00.12. 9 ve 31 çift, tek vCPU KVM, Linux ve konuk CPU
+   12'de. 31 çiftte sıcak 4 KiB 656 ns (0,84 kat), sıcak 1 MiB
+   86 368 ns (0,60 kat). İlk okumada çift oranlarının ortancaları
+   0,922 ve 0,992. Dokuz çiftlik ek sıcak dizin 8 670 ns (1,54 kat).
+   İlk tur dahil 186 dizin ölçüsü hedef dışında kaldı. Başlatma ve
+   soğuk okuma değişkenliği bulgularda. TCG'de tüm disk komutu
+   165 → 92 istek, 103 653 503 → 50 174 088 komut. Dizin ve yazma
+   40 yazım, 24 flush korundu. ARM dosya sisteminde 50 kesinti,
+   3 yetim küme onarımı, çapraz zincirde yazma reddi geçti.
