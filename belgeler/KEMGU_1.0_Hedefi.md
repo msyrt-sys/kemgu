@@ -28,9 +28,10 @@ maliyet büyüdü: tam takım 269 kapı, kabuk derleme belleği iki kez tavana d
 Aşağıdaki metin onaylanan hedefi tanımlar. Güncel ölçümleri
 [durum tablosunda](#durum-tablosu), eski sayılarla bugünkü kapıların
 [karşılaştırmasını](../docs/drivers/codex155_bulgular.md) okuyabilirsin.
-Örneğin H0 için onaylanan karşılaştırma C ile yapılır. Bugünkü
-`calistir_derleme_olcum` süreyi tohum derleyicisiyle karşılaştırır.
-Bu ölçümden C oranı çıkmaz.
+Örneğin H0 için onaylanan karşılaştırma C ile yapılır. `calistir_derleme_olcum` güncel kabukta
+tohum karşılaştırmasını sürdürür. Ayrıca ortak bir kabuk sürümünde,
+aynı işlemci türü için [arşivdeki son C sürümünün yeniden ölçümünü](../docs/drivers/codex156_bulgular.md)
+kullanır. Uygun taban yoksa C oranı verilmez.
 
 ### H0 — Başarım: KEMGU derleyicisi C derleyicisinden yavaş olamaz
 
@@ -261,3 +262,6 @@ yeniden tahmin edilir.
 6. H5: "KEMGU'ya ayrılmış bölüm" hangi diskte? Bugünkü kural KEMGU kodunun G6 iç diskine ve
    kullanıcının USB belleğine yazmasını yasaklar; bu madde ancak sahibi bir disk/bölüm
    ayırdığında açılır. O güne kadar H5'in yazılabilir alanı yalnız RAM diskidir.
+7. H2.2: 41 sayısı korunacak mı? Tarihî sayım açıklamalı beş satırı
+   kaçırmış. Eski ve güncel listelerin ikisi de 46 sözcük içeriyor.
+   [Sayımın yeniden üretimi](../docs/drivers/codex156_bulgular.md).

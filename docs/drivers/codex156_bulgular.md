@@ -40,7 +40,7 @@ düzeltmesi) arşiv girdisi ve tüm ithaller yalıtıldı. İki kipte iki
 derleyici de 0 döndü. LLVM çıktıları sırasıyla 12.772.403 ve 12.517.923
 bayt. Eşit çıktı iddiası yok.
 
-[Ham kayıt](../../test/olcum/c_son.json) bu tekrarın yedi CPU µs ve
+[Ham kayıt](../../test/olcum/c_son.json) üç turun her birinde yedi CPU µs ve
 tepe KiB çiftini tutar. Tarihî katsayılarla çarpma yok. Yeniden ölçüm
 için yalnız yerel arşivdeki a37898d5 src dosyalarını geçici dizine
 aç, `gcc -w -std=c11 -O2 -o kemgu_o2 src/*.c` ile orada derle.
@@ -48,8 +48,12 @@ aç, `gcc -w -std=c11 -O2 -o kemgu_o2 src/*.c` ile orada derle.
 30.605 satırlık girdiyi kur. olc işlevine arşiv ikilisinin mutlak
 yolunu, bu dizini, aynı türden çekirdeği (ölçümde 5), sırasıyla llvm
 ve check ver. İşlemci süresi kullanıcı ve çekirdek toplamının en
-küçüğü, RSS yedi tepenin en büyüğü. C paydaları LLVM için 1.490.655 µs
-ve 109.648 KiB, denetimde 601.260 µs ve 96.288 KiB.
+küçüğü, RSS tepelerin en büyüğü. İlk iki turda C alt süreleri
+1.490.655 ve 601.260 µs idi. Yük değiştiğinde üçüncü tur da alındı.
+Kayıtlı 21 ölçümde C paydaları LLVM için 885.073 µs ve 109.648 KiB,
+denetimde 368.191 µs ve 96.288 KiB. Güncel derleyicide kip başına
+yedi örnek alınır. Bu seçim süre karşılaştırmasında C'ye daha çok
+deneme verir.
 
 Olağan derleme_olcum yalnız güncel KEMGU ikilisini aynı donmuş girdide
 ölçer. Paylaşılan GitHub koşucusunun kendi C ölçümü yok. Tür eşleşmezse
@@ -103,3 +107,27 @@ print(len(eski), len(tum), len(simdi), sorted(simdi-eski), tum == simdi)
 
 Gramerde bulunma sınaması ve sayım ayrıdır. Hedefteki 41 korunur.
 Sahibinin kararını ne 41 ne 46 yazan günlük kapatabilir.
+
+## Sonuçlar ve sınırlar
+
+Yerel derleme kapısında son C karşılaştırması aşağıda. Bu deney
+kayıtlı takımın 766ed454 günlüğüne karıştırılmadı.
+
+| Madde | KEMGU | C-son | Oran |
+|---|---:|---:|---:|
+| H0.1 ve H1.12, LLVM CPU µs | 495739 | 885073 | 0,56011 |
+| H0.2, LLVM RSS KiB | 109152 | 109648 | 0,99548 |
+| H0.3, denetim CPU µs | 290903 | 368191 | 0,79009 |
+| H0.4, denetim RSS KiB | 98272 | 96288 | 1,02060 |
+
+H0.6 için dört aşım ayrı ayrı hata listesine giriyor. İlk iki
+denemede önceki iş birimi tavanı aşıldı. Ölçümler dal tabanındaki
+sabit_hatalari ile güncel kabukta tekrarlandı. LLVM 2,611, denetim
+1,444 ile geçti. Son derleme_olcum koşusunda da 2,389 ve 1,444 ile
+geçti. Ortak yük altındaki farklı sonuçlar tek koşumu genellemenin
+riskini gösteriyor. Eski tavan ve kontrol karması değiştirilmedi.
+
+Sentetik takımda otomatik kapanışlar H0.1–6, H1.1–2, H1.12–13 ve
+H8.8. H1.6'nın fiziksel ayağı ayrıca yalnız test belleğinde verildi.
+Gerçek fiziksel veya CI kaydı eklenmedi. H1.11'de yerel etiket mevcut.
+Yayın durumunu gözlemlemedim. Yeni C156 derleyici kusuru saptamadım.

@@ -9,8 +9,8 @@ ile önce hedefler okunur. Yasak hedefi çağıracak test_secili yürütülmez.
   3 karşılandı, 37 açık, 15 ölçülmüyor, 3 karar. On beşinin boşluk ve
   kaynakları bulgulara yazıldı. Seçici belge15 ile QEMU çağırıyor.
 - [x] 2 · 07.40–07.50. Bölüm 1 belge_kapisi 9/9. C arşivinin
-  ortak kabukta iki 7'li tekrarı aynı alt süreleri ve üst RSS'leri
-  verdi (iki kümenin birlikte uçları ilk kümede). İlk derleme_olcum
+  ortak kabukta iki 7'li tekrarında en küçük süreler ve en büyük
+  RSS'ler ilk kümede bulundu. İlk derleme_olcum
   C oranları 0,64990 / 0,99606 / 0,52586 / 1,02060, dört sert sınır
   geçti. Ayrı iş birimi ölçümü 4,000 ve 2,333 ile kırmızı (rc 2,
   sabit False), dolayısıyla takım kanıtı olarak kullanılmadı.
@@ -43,3 +43,10 @@ ile önce hedefler okunur. Yasak hedefi çağıracak test_secili yürütülmez.
   tüm güncel örnekleri ölçüm girdisi gibi gösterdi. Yalnız birleştirilen
   dosyaları açmak T040 verdi. Arşiv kabuğunun kendi dizinini ithallerle
   açınca iki kip de 0, LLVM 12.517.923 bayt. Seçim test_tumu.
+- [x] Ek doğrulama · 08.01–08.04. Görev 156 ayrı ek havuz vermiyor.
+  İki korpusta açık karşı örneği doğrudan denedim. Eksik G listesi
+  de reddedildi. Kayıt, kapsam, üretilenler ve lint rc 0. Taban ölçeri
+  aynı kabukta rc 0. C için üçüncü 7'li tekrar daha düşük süre verdi,
+  21 ham çiftin tümü saklandı. Yeni kimlikle derleme_olcum rc 0,
+  C-SON-SERT 4/4, tohum 0,873 ve 0,873, ölçek 3,83 ve 3,88.
+  Önceki başarısız iki deneme üstte tutuldu. Seçim test_tumu.
