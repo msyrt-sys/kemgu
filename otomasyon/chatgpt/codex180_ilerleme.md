@@ -22,3 +22,10 @@ Paylaşımlı koşum eki gereği en çok iki yapım işi kullanıldı. Seçicini
    (43 + 33 + 1000 vektör, 0 sapma), `calistir_dalga36_rastgele` (iki kip).
    Yerel önbellekteki blake3 1.0.11 ile `tests/stdlib/kahin.py eslem tablo kripto`
    her grupta 2004 girdiyle düz ve ASan+tahliye kiplerinde geçti.
+
+3. **19.47 · Matris.** 24 tam eşitlik ve iki panik örneği. Sekizli bloğun
+   son sütununda taşma ve hatalı biçim beklenen nedenlerle reddedildi.
+   Tabanla okuma sayacı 15 kırmızı (3072), yeni sürüm yeşil (2304).
+   513 × 513 işlemde 62,92 → 47,91 ms. Seçici tam takım dedi.
+   `calistir_hiz180`, `calistir_stdlib_check`, `calistir_hiz175` geçti, atlama yok.
+   `tests/stdlib/kahin.py matris` her iki kipte 2004 girdide geçti.

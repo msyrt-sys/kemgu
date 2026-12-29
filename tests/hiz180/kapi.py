@@ -64,7 +64,25 @@ def kripto():
             hashlib.sha512(m).hexdigest(), m.hex()]
 
 
+def matris():
+    boylar = [(0, 3, 4), (4, 0, 15), (5, 4, 0), (1, 1, 1)]
+    boylar += [(3, 13, p) for p in range(1, 18)]
+    boylar += [(2, 7, 17), (8, 16, 16), (80, 16, 16)]
+    for m, n, p in boylar:
+        if n == 7:
+            h = 2**31-1
+            a = ([h]*6 + [-1])*m
+            b = [h]*(3*p) + [-h]*(3*p) + [i-3 for i in range(p)]
+        else:
+            a = [(i*37+5) % 47-21 for i in range(m*n)]
+            b = [(i*13+7) % 31-16 for i in range(n*p)]
+        c = [sum(a[i*n+k]*b[k*p+j] for k in range(n)) for i in range(m) for j in range(p)]
+        kip = "doğru" if n == 7 else "yanlış"
+        yield f"matris180({m}, {n}, {p}, {kip});", m*n, [15], [len(c)] + c + a + b
+
+
 DENEY = {
+    "matris": (["matris"], matris),
     "dizin": (["eslem", "tablo"], dizin),
     "kripto": (["kripto/karma", "kripto/blake3", "kripto/cekirdek/sifre_cekirdek",
                 "kripto/sha384", "kripto/sha512"], kripto),
@@ -72,6 +90,8 @@ DENEY = {
 
 
 def denetle(no, n, s):
+    if no == 15 and n >= 128:
+        return 16*n < s["oku"] <= 19*n and s["ekle"] == n and s["dizi"] == 1
     if 9 <= no <= 14 and n >= 128:
         return 0 < s["dizi"] <= 10 and s["kalan"] < 4096
     if no <= 8 and n >= 128:
@@ -92,13 +112,22 @@ def kos(td, ad, args):
     kod = "\n".join(map(kaynak, moduller)) + YARDIM
     kod += (DIZIN / (ad + ".kem.in")).read_text(encoding="utf-8")
     ornek = list(deney())
-    kod += "\nişlev main() -> tam32 {\n" + "\n".join(x[0] for x in ornek) + "\nver 0;\n}\n"
+    kod += "\nişlev main() -> tam32 {\n"
+    if ad == "matris":
+        kod += "eğer arg_sayi() > 1 { panik180(); ver 0; }\n"
+    kod += "\n".join(x[0] for x in ornek) + "\nver 0;\n}\n"
     kem, ll, exe = [td / (ad + "." + uz) for uz in ("kem", "ll", "exe")]
     kem.write_text(kod, encoding="utf-8", newline="")
     ir = sp.check_output([args.derleyici, "--llvm", kem], timeout=30).decode()
     ll.write_text(aracla(ir), encoding="utf-8", newline="")
     sp.run(["clang", "-Wno-override-module", ll, td / "sayac.o", "build/kdl_runtime.o",
             "-o", exe], check=True, timeout=30)
+    if ad == "matris":
+        for ek, neden in [(["tasma"], b"sonuc donus tipine sigmiyor"),
+                          (["bicim", "7"], b"matris boyutu diziye uymuyor")]:
+            red = sp.run([exe, *ek], capture_output=True, timeout=10)
+            if not red.returncode or b"PANIK: " + neden + b" (mat_carp)" not in red.stderr:
+                raise ValueError((ek, red.returncode, red.stderr))
     p = sp.run([exe], capture_output=True, check=True, timeout=40)
     cikti = p.stdout.decode().splitlines()
     satirlar = p.stderr.decode().splitlines()
