@@ -31,3 +31,7 @@ Tam takıma düşen seçimlerde yalnız bölüm kapılarını koştum.
    ilk piksel farkı tanısı eklendi. İki örnek karenin önceki ve yeni
    özeti aynı. Bağımsız piksel sınaması 2/2, sabotaj146 geçti. İlgili QEMU
    kapılarının sıralı koşumu başladı. Seçim tam takım.
+6. 09.25 · `python3 -B tests/lsp160/boz.py` dört ayrı değişikliği
+   beklenen iletiyle yakaladı (her biri rc=1). Çok satırlı unittest
+   farkına bağlanmamak için piksel hatası konumla ve iki renkle yazılıyor.
+   `python3 -B tests/lsp153/sabotaj.py` 13/13. Seçim tam takım.
