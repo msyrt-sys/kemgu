@@ -44,3 +44,10 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği başlatıl
    (12 bozma) kırmızı. Seçici tam takım dedi. Hız 185, 175, 180, stdlib_check,
    stdlib_ithal, std113 (10018 girdi, 10100 sayı) ve dizi/json/metin
    kâhinleri (her biri 2004 × iki kip) geçti.
+
+6. 21.23 · Böl, eşle, indirge. 69.646 eşik altı sonuçta sıfır görev.
+   81.939 sonuçlu koşumda sekiz başlatma ve sekiz katılma. 32 turluk
+   denemede kopya maliyeti baskın çıktı, alt sınırı 128 tura çektim.
+   Geri alma, uzunluğu bir artırma ve toplamı fark yapma kırmızı.
+   Seçici tam takım dedi. Hız 185, gorev_rho, kanal_omru ve eszamanli_kosum
+   geçti. Süre aracı yedi ayrı süreçte 128 başlatma ve katılma ölçüyor.

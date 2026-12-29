@@ -1,0 +1,23 @@
+işlev dene185(n: tam32, tur: tam32) {
+    değişken a: Dizi<tam32> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n { dizi_ekle(a, i%37-12); i = i + 1; }
+    değişken d = paralel_esle(a, 17, tur);
+    için x: d { yazdir_tam(x); }
+    yazdir_tam64(paralel_indirge(a, 17, tur));
+    yazdir_tam64(paralel_indirge(a, 17, 0));
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<tam32> = [2, 3, 5];
+    için x: paralel_bol(a, -1, 7) { yazdir_tam(x); }
+    yazdir_tam(dizi_boyut(paralel_bol(a, 3, -1)));
+    dene185(0, 0);
+    dene185(3, -1);
+    dene185(65536, 32);
+    dene185(4095, 512);
+    eğer arg_sayi() == 1 {
+        dene185(4096, 512);
+        dene185(8193, 512);
+    }
+    ver 0;
+}
