@@ -40,3 +40,54 @@ yürütmeden okunur. Tam takım ve QEMU engeli seçimden önceliklidir.
 - `calistir_editor_gramer` 18 test geçti, TextMate ile 5.248 kaynaktaki
   2.983.013 simgede sıfır fark. `calistir_belge_baglari` geçti.
   Seçici tam takım verdiği için doğrudan bölüm kapıları çalıştırıldı.
+
+## D · 05.35
+
+- `make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_gramer150`
+  16,8 sn. Konak şemsiyesinin önkoşulu. Uzun ölçüm yalnız elle.
+  Yerel make çağrılarında mevcut konak tanımı için
+  `-o selfhost/konak.kem` kullanıldı. Tanıkların kalıcı tablosu
+  silinen dalları da gösteriyor. Kaynak üretimi test sırasında
+  izlenen dosyalara yazmıyor.
+- İlk bozma turunda jokerin ek kontrolünü kaldırmak sessiz kaldı.
+  EBNF'de joker zaten ilk seçenek. Geçici kopyanın boş Git
+  listesinden doğan hata kanıt sayılmadı. Kısa kesit sabitlendi,
+  sekiz dosya kopyalandı ve fazlalık kaldırıldı. Kayıtlı derleyici
+  sonuçlarına karşı 5.248 dosya yeniden geçti. Önceki ve son
+  tanıyıcı 3.000 değişiğin tamamında aynı yanıtı verdi.
+- `python3 -B -X utf8 tests/belge/bozma150.py` sağlam kopya yeşil,
+  14/14 gerçek ret. Her satırda kısa kapı yeniden çalıştı.
+
+| No | Bozma | Yakalayan örnek veya tanı |
+|---|---|---|
+| 1 | Eşitliği çıkar | `değil a == b` |
+| 2 | Olumsuzlama sözcüğünü değiştir | P038 |
+| 3 | Dönüşüm tipini ada indir | `x olarak T < a` P319 |
+| 4 | Sağa kaydırmayı çıkar | `a >> b` |
+| 5 | İkili eksiyi çıkar | `a - b - c` |
+| 6 | Tip parametresinde son virgülü çıkar | `f<T,>()` |
+| 7 | Koşul bloğundan sonra noktalı virgül iste | P010 |
+| 8 | Parametre listesine son virgül ekle | P012 |
+| 9 | Çift kapanışı sola kaydırmada böl | `x << x` |
+| 10 | Opak adının bağlamını kaldır | `yapı opak {}` |
+| 11 | Koşulda yapıya izin ver | `eğer x {}` |
+| 12 | Dizi tipindeki son virgülü sayma | `Dizi<&A,>` |
+| 13 | Boş şablon denetimini kaldır | P267 |
+| 14 | Tüketilmeyen son eki kabul et | `işlev f<>(){}` |
+
+### Teslim denetimi
+
+- `calistir_dil_tanimi`, `calistir_editor_gramer`,
+  `calistir_belge_baglari`, `calistir_chatgpt_kopru` ve
+  `calistir_kapi_kapsam` geçti. Sonuncusu 631/631 kayıt.
+  İlk `calistir_uretilenler` bayat yüzey haritasını bildirdi.
+  Harita yenilendikten sonra 65 dosya güncel ve `lint` yeşil.
+  Günlüklerde atlama yok.
+- `calistir_kapi_kayit` varsayılan çağrıda tabanda ve son ağaçta
+  aynı nedenle kırmızı. C150-011. Dalga 144'ün tarifini
+  `MAKEFILES=tests/drivers/mk/144-tampon.mk` ile ayrıca yükleyince
+  kapı 955 kayıtla geçti. Bu ek, kalıcı dosyalara yazılmadı.
+- A–D seçim önizlemeleri `test_tumu` verdi. Paralel koşum gereği
+  `test_secili` üzerinden bu takım başlatılmadı. QEMU, tam takım,
+  ağ erişimi, dal değişimi, birleştirme, push ve PR yok.
+  Görev dosyasında D sonrasında ayrı ek havuz bulunmuyor.

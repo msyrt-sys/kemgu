@@ -6,21 +6,25 @@ import subprocess
 import sys
 
 
+KISA = (
+    "test/check_korpus/tc79_32_param_sondaki_virgul.kem",
+    "docs/drivers/codex123/T123_1_ara.kem", "docs/drivers/codex123/T123_1_bozuk.kem",
+    "drivers/blok/kurtarma.kem", "stdlib/bariyer.kem", "examples/orta/duzen/cevir.kem",
+    "test/cg_korpus/cg1_sabit.kem", "selfhost/lexer.kem",
+)
+
+
 def korpus(der, tani, uzun):
-    yollar = subprocess.check_output(["git", "ls-files", "-z", "*.kem"]).decode().split("\0")[:-1]
-    if not uzun:
-        # Sabit küçük kesit, uzun ölçümde hiçbir dizin veya tanı atlanmaz.
-        ornek = ["test/check_korpus/tc79_32_param_sondaki_virgul.kem",
-                 "docs/drivers/codex123/T123_1_ara.kem", "docs/drivers/codex123/T123_1_bozuk.kem"]
-        for on in ("drivers/", "stdlib/", "examples/", "test/cg_korpus/", "selfhost/"):
-            aday = [x for x in yollar if x.startswith(on)]
-            ornek.append(min(aday, key=lambda x: Path(x).stat().st_size))
-        yollar = ornek
+    yollar = KISA
+    if uzun:
+        yollar = subprocess.check_output(["git", "ls-files", "-z", "*.kem"]).decode().split("\0")[:-1]
     if not yollar or (uzun and "selfhost/codegen.kem" not in yollar):
         raise ValueError("Depo taraması eksik")
     farklar = []
     red = bagimli = 0
-    for yol in yollar:
+    for sira, yol in enumerate(yollar, 1):
+        if uzun and sira % 500 == 0:
+            print(f"Depo {sira}/{len(yollar)}", file=sys.stderr)
         kaynak = Path(yol).read_bytes().decode("utf-8")
         kodlar = der.tani(yol)
         hata = kodlar & der.soz
@@ -84,9 +88,10 @@ def degistir(der, tani, programlar, uzun):
             # Yalnız varyantlar arasına bir virgül koymak tanıyıcının
             # kararını düzeltiyorsa C150-008. Diğer farkları gizleme.
             d = x.split()
-            if not red and d[:3] == ["çeşit", "x", "{"] and any(
+            if not red and d[0] == "çeşit" and d[2:3] == ["{"] and any(
                     tani.tani(" ".join(d[:i] + [","] + d[i:]))
-                    for i in range(4, len(d)-1) if d[i].isidentifier() and d[i-1] != ","):
+                    for i in range(4, len(d)-1) if d[i].isidentifier() and d[i-1] != ","
+                    and d[:i].count("(") == d[:i].count(")")):
                 gruplar["C150-008", tur] += 1
                 print("C150-008", tur, x, file=sys.stderr)
             else:

@@ -105,8 +105,6 @@ class Tanima:
             return -1
         if ad == "ifade" and self.dizi[i-1][1] in ("(", "[", ","):
             izin = True
-        if ad == "desen" and self.dizi[i][1] == "_":
-            return i + 1
         j = self.kural[ad](i, izin)
         if j < 0:
             return -1

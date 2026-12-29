@@ -25,8 +25,9 @@ birlikte kullanılmasından doğan koşullar da denetlendi.
 ## Dal kapsaması
 
 `python3 -B -X utf8 tests/belge/gramer150.py --tablo > build/dal150.tsv`
-her satırda üretim ve alt düğüm yolu, seçenek numarası, sonuç ve tam
-kaynağı verir. Kökte tek seçenek de sayılır. Köşeli ve küme ayraçları
+her satırda üretim ve alt düğüm yoluyla seçenek numarasını, tam
+kaynağı ve sonucu verir. [Saklanan tablo](../../tests/belge/gramer150.tsv)
+ile karşılaştırma, belgeden silinen bir dalı da yakalar. Kökte tek seçenek de sayılır. Köşeli ve küme ayraçları
 için boş ve dolu durum ayrı seçenektir. Aynı kaynağa ulaşan yollar
 bir kez derlenir. Bu ölçü tüm olası dal birleşimlerini kapsamaz.
 
@@ -78,3 +79,35 @@ tükettiği simge aralıkları ayrı ayrı denetlenir. Gruplamalar
 `(a-b)-c`, `(değil a)==b`, `-(a olarak T)`, `(a<b)>(c)` şeklindedir.
 `a >> b` tek kaydırma, `A<B<C>>` iki tip kapanışıdır.
 Bağımsız blok ve koşul sonuna eklenen `;` P010 verir.
+
+## Çalıştırma ve kararların izlenmesi
+
+Kısa kapı sürücü alt yapımında kayıtlıdır. Kök takım onu konak
+şemsiyesinin altında çağırır. İkinci ve üçüncü komutlar elle çalıştırılır.
+
+```sh
+make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_gramer150
+python3 -B -X utf8 tests/belge/gramer150.py --uzun
+python3 -B -X utf8 tests/belge/bozma150.py
+```
+
+Kısa koşumda 200 değişik ve sekiz dosya, uzun koşumda 3.000
+değişik ve bütün izlenen kaynaklar vardır. Tanı sınaması ve bütün
+üretim dalları her iki koşumda da çalışır. Bir kural bilinçli olarak
+değiştiğinde önce TSV farkını ve karşı örnekleri inceleyin. Yeni
+bir dil kararı alınmadan açık farkları kabul listesine eklemeyin.
+
+### C150-011 · Tabanın kapı kaydı
+
+`make -j1 calistir_kapi_kayit` hem temiz `c8d933c8` arşivinde hem
+bu dalda `Haritada takım dışı kapılar: ['calistir_tampon144']` ile
+2 döndü. Seçici tablosu hedefi içeriyor. Kök Makefile ise Dalga 144
+tarifini yüklemiyor. Tarifi ayrıca yükleyen aşağıdaki tanı deneyi
+955 farklı kapı ve 94 gerekçeli istisnayla geçiyor.
+
+```sh
+MAKEFILES=tests/drivers/mk/144-tampon.mk make -j1 calistir_kapi_kayit
+```
+
+Bu yalnız kayıt grafiğini okur. Takım çalıştırmaz. Kök bağlantısı
+entegrasyonda ele alınmalı. Standart kapıda hata sürüyor.
