@@ -26,10 +26,12 @@ class Durum:
     kurallar: str
     tani: str
     neden: str
+    ek: bool = False
+    alan_kopyasi: bool = False
 
     @property
     def ad(self):
-        return f"{self.yer}/{self.tip}/{self.islem}"
+        return ("ek/" if self.ek else "") + f"{self.yer}/{self.tip}/{self.islem}"
 
     @property
     def sinif(self):

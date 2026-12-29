@@ -9,7 +9,7 @@ def olcu(t, x):
     if t == "dizi":
         return x[0] + 101 * len(x) + (x[-1] if len(x) > 1 else 0)
     if t == "metin":
-        return len(x.encode())
+        return int.from_bytes(x.encode("ascii"), "big")
     if t == "karakter":
         return ord(x)
     if t.startswith("kesirli"):
@@ -24,6 +24,11 @@ def beklenen(d):
     if i == "alan_yaz":
         return olcu(t, [a[0], 73, a[2]] if t == "üçlü" else 73)
     if i == "kopya":
+        if d.ek and t == "dizi":
+            # DT-BEL-001: iki başlık aynı boyu ve öğeleri gösterir.
+            return 4 * olcu(t, a + [73])
+        if d.alan_kopyasi:
+            b = [a[0], 73, a[2]] if t == "üçlü" else 73
         return olcu(t, a) * 3 + olcu(t, b)
     if i == "büyüt":
         return olcu(t, a + [73])
@@ -36,10 +41,11 @@ def beklenen(d):
         return (-1 if a < 0 else 1) * (abs(a) // b)
     if i == "sırala":
         return int(a < b)
-    if i == "eşit":
-        return int(a == a)
-    if i == "farklı":
-        return int(a != (a if t == "metin" else b))
+    if i in {"eşit", "farklı"}:
+        # Ek havuz iki işlemin de doğruluk değerini değiştirir.
+        es = (i == "eşit" or t == "metin") != d.ek
+        sag = a if es else b
+        return int(a == sag if i == "eşit" else a != sag)
     if i == "ve":
         return int(a and True)
     if i == "veya":
@@ -85,7 +91,8 @@ def olcum(t):
     if t.startswith("kesirli"):
         return "ver (x * 4.0) olarak tam64;"
     return {
-        "metin": "ver metin_uzunluk(x) olarak tam64;",
+        "metin": ("değişken s: tam64 = 0; değişken n = 0; iken n < metin_uzunluk(x) { "
+                  "s = s * 256 + (metin_bayt(x, n) olarak tam64); n = n + 1; } ver s;"),
         "mantıksal": "ver bitçe(x);",
         "üçlü": "ver (x.sol olarak tam64) * 101 + x.orta + (x.sağ olarak tam64) * 7;",
         "kutu": "ver x.orta;",
@@ -99,7 +106,13 @@ def islem(d, x):
         sonra = "ölç(eski) * 3 + " if once else ""
         ata = f"{x} = y;"
         if d.yer == "değişir":
-            ata = f"güvensiz {{ *r = y; }}"
+            ata = "güvensiz { *r = y; }"
+        if d.ek and i == "kopya":
+            hedef = "r" if d.yer == "değişir" else x
+            if t == "dizi":
+                ata = f"dizi_ekle({hedef}, 73);"
+            elif d.alan_kopyasi:
+                ata = f"{hedef}.orta = 73;"
         return f"{once}{ata} ver {sonra}ölç({x});"
     if i == "alan_yaz":
         hedef = "r" if d.yer in {"başvuru", "değişir"} else x
@@ -151,6 +164,8 @@ def ornek(d, ad):
     y, t, tur = d.yer, d.tip, d.tur
     a = literal(t, d.ilk)
     ayni = d.islem == "eşit" or (t == "metin" and d.islem == "farklı")
+    if d.ek and d.islem in {"eşit", "farklı"}:
+        ayni = not ayni
     b = literal(t, d.ilk if ayni else d.yeni)
     ilk = f"değişken x: {tur} = {a}; "
     sag = f"değişken y: {tur} = {b}; "

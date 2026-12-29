@@ -140,7 +140,7 @@ def olc(durumlar, tam):
         if d.tani:
             retler.append(d)
         else:
-            gruplar[d.tip].append(d)
+            gruplar[d.ek, d.tip].append(d)
     if not gruplar or not retler:
         raise ValueError("sıfır birleşim")
     for grup in gruplar.values():

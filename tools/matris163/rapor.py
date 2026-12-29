@@ -44,6 +44,7 @@ def rapor(durumlar, tam):
           "evet" if s in {"ret", "farklı tanı"} else "hayır" if s == "haksız kabul" else "?",
           "evet" if s == "ret" else "hayır", s)
          for d, _, s, g in sonuclar if d.tani))
-    print("Tanım", dict(Counter(d.sinif for d in durumlar)))
+    print("Tanım", dict(Counter(d.sinif for d in durumlar if not d.ek)))
+    print("Ek havuz", sum(d.ek for d in durumlar))
     print("Ölçüm", dict(Counter((k, s) for _, k, s, _ in sonuclar)))
     return sonuclar

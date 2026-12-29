@@ -72,3 +72,17 @@ Seçim 189,6 sn, rc=2. Matris 12,92 sn, 1225 ölçüm. Kayıt 970 kapı,
 köprü kart ve 322 test geçti. Aynı envanter tekrarı ve yenilenmesi
 sona bırakılan KAPI_YUZEY_HARITASI.md kırmızı. Seçici bu önkoşul
 yüzünden çalışmadı. Kısa kapı test_tumu ve derleyici sınıfına bağlı.
+
+## Ek havuz
+
+10.46 · Görevde ayrı ek liste yok. Her geçerli birleşim için ikinci
+girdi ekledim. Sonuçları tersine dönen mantıksal işlemler, farklı
+uzun sayılar ve tüm baytları okunan eş uzunlukta metinler kullanıldı.
+Kopyadan sonra dizi paylaşımı ve yapı alanı bağımsızlığı ölçüldü.
+İlk ek deneyde iki dizi öğesinin yerel ikizi alan değiştirirken asıl
+örnek bütünü değiştiriyordu. İşlem seçimi artık iki tarafa birlikte
+taşınıyor. 15 kopya çifti iki kipte geçti. `make -j1 matris163_tam`
+82,43 sn, rc=0. 14312 ölçümde 12340 doğru çift, C163-001'e ait
+12 yanlış çift, 1960 beklenen ret. 6176 ek çiftte yeni sapma yok.
+`make -j1 matris163_bozma` 40,44 sn, rc=0, 4/4. Son seçili koşum
+bölüm 9 ile ortak.

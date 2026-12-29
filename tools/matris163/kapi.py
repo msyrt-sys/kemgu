@@ -6,6 +6,7 @@ import re
 import sys
 import time
 
+from ek import ek_havuz
 from model import VERI, matris
 from rapor import beklenti, rapor
 from uret import program
@@ -47,13 +48,15 @@ def main():
     a = p.parse_args()
     durumlar = matris()
     if a.kaynak:
-        for d in durumlar:
+        for d in [*durumlar, *ek_havuz(durumlar)]:
             if d.ad == a.kaynak:
                 if d.sinif == "belirsiz":
                     raise ValueError(d.neden)
                 print(program([d]), end="")
                 return
         raise ValueError("bilinmeyen birleşim")
+    if a.tam:
+        durumlar.extend(ek_havuz(durumlar.copy()))
     kayit = aciklar()
     sonuclar = rapor(durumlar, a.tam)
     denetle(sonuclar, kayit)
