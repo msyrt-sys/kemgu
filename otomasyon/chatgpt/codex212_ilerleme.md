@@ -9,3 +9,9 @@ Seçim tam takımsa paralel ek gereği çalıştırılmadı.
    Bin silme 34.004 / 16.012 okuma, 53.747.712 / 53.747.200 bayt.
    Dalga 209 ARM ve Linux uçlarında nanosaniye raporluyor. Yeni pencerede
    TCG ile ölçülüyor. Seçim test_tumu.
+
+2. 04.44 · Düz imaj ile sektör görünümü 100.000/100.000 eşit.
+   Sınırda LFN ve başlangıç yuvasını sıfırlayan iki ayrı derleme
+   57722682 tohumu, kod 6 ile reddedildi. Altı FAT32 testi (sektor,
+   sektor_yaz, dizin, lfn, harf, oku), ARM 42/42 ve kısa 9 yük geçti.
+   Liste 7.528.256 → 6.179.188 komut. Linux 9/9 geçti. Seçim test_tumu.

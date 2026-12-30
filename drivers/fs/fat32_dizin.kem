@@ -75,57 +75,65 @@ genel işlev dizin_coz(b: Dizi<dtam8>) -> sonuç<Dizi<DizinGirdisi>, metin> {
 // Yalnız tam ad ilk eşleşmede kesilebilir. Harf katlamalı aramada
 // sonraki bir tam ad önceliklidir. Boş hedef tüm dizini çözer.
 genel işlev dizin_hedefe_kadar(b: Dizi<dtam8>,hedef: metin) -> sonuç<Dizi<DizinGirdisi>,metin> {
-    eğer dizi_boyut(b) % 32 != 0 { ver hata("kisa dizin"); }
+    değişken bloklar: Dizi<Dizi<dtam8>> = [];
+    dizi_ekle(bloklar,b);
+    ver dizin_parcalari(bloklar,hedef);
+}
+// LFN durumu sektör sınırında sıfırlanmaz. Her kayıt tek parçaya sığar.
+genel işlev dizin_parcalari(bloklar: Dizi<Dizi<dtam8>>,hedef: metin) -> sonuç<Dizi<DizinGirdisi>,metin> {
+    için b: bloklar { eğer dizi_boyut(b)%32!=0 { ver hata("kisa dizin"); } }
     değişken sonuc: Dizi<DizinGirdisi> = dizi_olustur(0);
     değişken lfn: Dizi<dtam8> = bayt_sifir(520);
     değişken beklenen: tam32 = 0;
     değişken parca_sayisi: tam32 = 0;
     değişken saglama: tam32 = 0;
     değişken gecerli: mantıksal = yanlış;
-    değişken ofs: tam32 = 0;
-    iken ofs < dizi_boyut(b) {
-        değişken ilk: tam32 = oku_u8(b, ofs);
-        eğer ilk == 0 { ver tamam(sonuc); }
-        değişken oz: tam32 = oku_u8(b, ofs + 11);
-        eğer ilk == 229 { gecerli = yanlış; }
-        değilse eğer oz == 15 {
-            değişken sira: tam32 = ilk & 31;
-            eğer (ilk & 64) != 0 {
-                beklenen = sira; parca_sayisi = sira;
-                saglama = oku_u8(b, ofs + 13); gecerli = doğru;
-            }
-            eğer sira < 1 veya sira > 20 veya (ilk & 160) != 0 veya sira != beklenen veya
-                oku_u8(b, ofs + 13) != saglama veya oku_u8(b, ofs + 12) != 0 veya oku_le16(b, ofs + 26) != 0 {
+    için b: bloklar {
+        değişken ofs: tam32 = 0;
+        iken ofs < dizi_boyut(b) {
+            değişken ilk: tam32 = oku_u8(b, ofs);
+            eğer ilk == 0 { ver tamam(sonuc); }
+            değişken oz: tam32 = oku_u8(b, ofs + 11);
+            eğer ilk == 229 { gecerli = yanlış; }
+            değilse eğer oz == 15 {
+                değişken sira: tam32 = ilk & 31;
+                eğer (ilk & 64) != 0 {
+                    beklenen = sira; parca_sayisi = sira;
+                    saglama = oku_u8(b, ofs + 13); gecerli = doğru;
+                }
+                eğer sira < 1 veya sira > 20 veya (ilk & 160) != 0 veya sira != beklenen veya
+                    oku_u8(b, ofs + 13) != saglama veya oku_u8(b, ofs + 12) != 0 veya oku_le16(b, ofs + 26) != 0 {
+                    gecerli = yanlış;
+                }
+                eğer gecerli {
+                    değişken i: tam32 = 0;
+                    iken i < 13 {
+                        yaz_le16(lfn, ((sira - 1) * 13 + i) * 2, oku_le16(b, ofs + lfn_ofset(i)) olarak tam64);
+                        i = i + 1;
+                    }
+                    beklenen = beklenen - 1;
+                }
+            } değilse eğer (oz & 8) != 0 { gecerli = yanlış; }
+            değilse {
+                değişken ad: metin = "";
+                eğer gecerli ve beklenen == 0 ve kisa_ad_saglama(b, ofs) == saglama {
+                    ad = lfn_metin(lfn, parca_sayisi * 13);
+                }
+                // Kısa adı yalnız uzun ad eksik, boş veya bozuksa biçimle.
+                eğer metin_uzunluk(ad) == 0 {
+                    ad = ad_parcasi(b, ofs, 8);
+                    değişken uzanti: metin = ad_parcasi(b, ofs + 8, 3);
+                    eğer metin_uzunluk(uzanti) != 0 { ad = metin_birlestir(metin_birlestir(ad, "."), uzanti); }
+                }
+                değişken kume: tam64 = ((oku_le16(b, ofs + 20) olarak tam64) << 16) | (oku_le16(b, ofs + 26) olarak tam64);
+                dizi_ekle(sonuc, DizinGirdisi { ad: ad, ozellik: oz, ilk_kume: kume,
+                    boyut: oku_le32(b, ofs + 28), dizin_mi: (oz & 16) != 0,
+                    tarih: oku_le16(b, ofs + 24), saat: oku_le16(b, ofs + 22) });
+                eğer metin_uzunluk(hedef)>0 ve metin_esit(ad,hedef) { ver tamam(sonuc); }
                 gecerli = yanlış;
             }
-            eğer gecerli {
-                değişken i: tam32 = 0;
-                iken i < 13 {
-                    yaz_le16(lfn, ((sira - 1) * 13 + i) * 2, oku_le16(b, ofs + lfn_ofset(i)) olarak tam64);
-                    i = i + 1;
-                }
-                beklenen = beklenen - 1;
-            }
-        } değilse eğer (oz & 8) != 0 { gecerli = yanlış; }
-        değilse {
-            değişken ad: metin = "";
-            eğer gecerli ve beklenen == 0 ve kisa_ad_saglama(b, ofs) == saglama {
-                ad = lfn_metin(lfn, parca_sayisi * 13);
-            }
-            // Kısa adı yalnız uzun ad eksik, boş veya bozuksa biçimle.
-            eğer metin_uzunluk(ad) == 0 {
-                ad = ad_parcasi(b, ofs, 8);
-                değişken uzanti: metin = ad_parcasi(b, ofs + 8, 3);
-                eğer metin_uzunluk(uzanti) != 0 { ad = metin_birlestir(metin_birlestir(ad, "."), uzanti); }
-            }
-            değişken kume: tam64 = ((oku_le16(b, ofs + 20) olarak tam64) << 16) | (oku_le16(b, ofs + 26) olarak tam64);
-            dizi_ekle(sonuc, DizinGirdisi { ad: ad, ozellik: oz, ilk_kume: kume,
-                boyut: oku_le32(b, ofs + 28), dizin_mi: (oz & 16) != 0,
-                tarih: oku_le16(b, ofs + 24), saat: oku_le16(b, ofs + 22) });
-            eğer metin_uzunluk(hedef)>0 ve metin_esit(ad,hedef) { ver tamam(sonuc); }
-            gecerli = yanlış;
+            ofs = ofs + 32;
         }
-        ofs = ofs + 32;
     }
     ver tamam(sonuc);
 }
