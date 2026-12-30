@@ -1,0 +1,102 @@
+// Python: hex(0x44000000 + (16<<20)) < hex(0x49000000). İmajları QEMU yükler.
+kullan drivers::ortak::bayt::{ bayt_sifir, bayt_adres };
+kullan drivers::fs::ext2_bicim::{ Ext2Super, ext2_super };
+kullan drivers::fs::ext2_dizin::{ ext2_yol, ext2_dizin };
+kullan drivers::fs::ext2_oku::{ ext2_inode_oku };
+kullan drivers::fs::ext2_yaz::{ ext2_dosya_akisi, Ext2Veri, ext2_dizin_isle, Ext2DizinIslem };
+kullan drivers::fs::fat32_oku::{ dosya_oku, dizin_listele };
+kullan drivers::fs::fat32_yaz::{ dosya_yaz, dosya_sil };
+
+sabit EX: tam64=0x44000000;
+sabit FA: tam64=0x49000000;
+işlev bildir(s: metin) {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) { kem_uart_bayt(metin_bayt(s,i) olarak tam32); i=i+1; }
+    kem_uart_bayt(10);
+}
+işlev hata251(e: metin) -> tam32 { bildir("HATA251"); bildir(e); ver 1; }
+işlev ayrac251() { dma_sayac(); }
+işlev kopya(a: tam64,n: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = bayt_sifir(n);
+    atls_kopyala(bayt_adres(b,0,n),a,n olarak tam64);
+    ver b;
+}
+işlev oku251(a: tam64,o: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eğer o<0 veya n<=0 veya o>16777216-(n olarak tam64) { ver hata("okuma araligi"); }
+    ver tamam(kopya(a+o,n));
+}
+işlev yaz251(a: tam64,o: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    değişken n: tam32=dizi_boyut(b);
+    eğer o<0 veya n<=0 veya o>16777216-(n olarak tam64) { ver hata("yazma araligi"); }
+    atls_kopyala(a+o,bayt_adres(b,0,n),n olarak tam64);
+    ver tamam(doğru);
+}
+işlev ham251(a: tam64,o: tam64,p: tam64,n: tam32) -> sonuç<mantıksal,metin> { ver hata("ham"); }
+işlev esitle251(a: tam64) -> sonuç<mantıksal,metin> { ver tamam(doğru); }
+
+işlev ext251(s: Ext2Super,d: metin,son: metin,n: tam32) -> tam32 {
+    değişken hedef: Dizi<metin> = [d,son];
+    değişken ust: Dizi<metin> = [d];
+    değişken yeni: Dizi<metin> = [d,"Yeni-Belge.txt"];
+    değişken veri: Ext2Veri=Ext2Veri {adres:0,uzunluk:1,baytlar:[42 olarak dtam8]};
+    ayrac251();
+    eşleş ext2_yol(EX,oku251,s,hedef) { hata(e)=>{ver hata251(e);} tamam(no)=>{
+        ayrac251(); eğer no<11 { ver hata251("inode"); }
+    } }
+    ayrac251();
+    eşleş ext2_yol(EX,oku251,s,ust) { hata(e)=>{ver hata251(e);} tamam(no)=>{
+    eşleş ext2_inode_oku(EX,oku251,s,no) { hata(e)=>{ver hata251(e);} tamam(ip)=>{
+    eşleş ext2_dizin(EX,oku251,s,ip,"") { hata(e)=>{ver hata251(e);} tamam(xs)=>{
+        ayrac251();
+        eğer dizi_boyut(xs)!=n+2 veya değil metin_esit(xs[n+1].ad,son) { ver hata251("ext liste"); }
+    } } } } } }
+    ayrac251();
+    eşleş ext2_dosya_akisi(EX,oku251,yaz251,esitle251,s,yeni,veri,ham251,doğru) {
+        hata(e)=>{ ayrac251(); eğer n!=5000 veya değil metin_esit(e,"ext2 dizin yazma siniri") {ver hata251(e);} bildir(e); }
+        tamam(v)=>{ ayrac251(); }
+    }
+    ayrac251();
+    eşleş ext2_dizin_isle(EX,oku251,yaz251,esitle251,s,yeni,Ext2DizinIslem::DosyaSil,1700000000) {
+        hata(e)=>{ ayrac251(); eğer n!=5000 veya değil metin_esit(e,"ext2 dizin yazma siniri") {ver hata251(e);} bildir(e); }
+        tamam(v)=>{ ayrac251(); }
+    }
+    ver 0;
+}
+
+işlev fat251(b: Dizi<dtam8>,d: metin,son: metin,n: tam32) -> tam32 {
+    değişken hedef: metin=metin_birlestir(metin_birlestir(d,"/"),son);
+    değişken yeni: metin=metin_birlestir(d,"/Yeni-Belge.txt");
+    değişken veri: Dizi<dtam8> = [42 olarak dtam8];
+    ayrac251();
+    eşleş dosya_oku(b,hedef) { hata(e)=>{ver hata251(e);} tamam(v)=>{
+        ayrac251(); eğer dizi_boyut(v)!=0 {ver hata251("boy");}
+    } }
+    ayrac251();
+    eşleş dizin_listele(b,d) { hata(e)=>{ver hata251(e);} tamam(xs)=>{
+        ayrac251();
+        eğer dizi_boyut(xs)!=n+2 veya değil metin_esit(xs[n+1].ad,son) {ver hata251("fat liste");}
+    } }
+    ayrac251();
+    eşleş dosya_yaz(b,yeni,veri) { hata(e)=>{ver hata251(e);} tamam(v)=>{ayrac251();} }
+    ayrac251();
+    eşleş dosya_sil(b,yeni) { hata(e)=>{ver hata251(e);} tamam(v)=>{ayrac251();} }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    bildir("BAS251");
+    değişken b: Dizi<dtam8> = kopya(FA,2097152);
+    eşleş ext2_super(kopya(EX+1024,1024),16777216) { hata(e)=>{ver hata251(e);} tamam(s)=>{
+        değişken adlar: Dizi<metin> = ["Belge-00001.txt","Belge-00100.txt","Belge-05000.txt"];
+        değişken i: tam32=0;
+        için n: [1,100,5000] {
+            değişken d: metin=metin_birlestir("D",tam_metin(n olarak tam64));
+            eğer ext251(s,d,adlar[i],n)!=0 { ver 2; }
+            eğer fat251(b,metin_birlestir("/",d),adlar[i],n)!=0 { ver 3; }
+            i=i+1;
+        }
+    } }
+    atls_kopyala(FA,bayt_adres(b,0,dizi_boyut(b)),dizi_boyut(b) olarak tam64);
+    bildir("OK251");
+    ver 0;
+}
