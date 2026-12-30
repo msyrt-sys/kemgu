@@ -41,3 +41,10 @@ HTML seçimi ortak Markdown dizinine yeni kayıt gerektirmiyor. Arama için
 ağ bağlantısı veya üçüncü taraf paket gerekmiyor. JavaScript kapalıyken
 listeler açık kalıyor. 3316 bağ ve 92 program/çıktı bloğu geçti. Ek beş
 bozma yakalandı. Seçim yalnız tam takım, çalıştırılmadı.
+
+## 5 · Küçük örnekler
+
+21.11 TSİ. Üç bulgu için dört bağımsız ikili derlendi. C260-001
+aynı (0, 0) girdisiyle SIGABRT ve 0, C260-002 eksik, C260-003
+geçerli ve farklı çıktılarını verdi. Öneriler yalnız belgede.
+Seçim yalnız tam takım, çalıştırılmadı.
