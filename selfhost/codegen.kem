@@ -13002,6 +13002,12 @@ işlev gk_deyim(p: &değişken Ayr, n: tam32, yad: Dizi<metin>, d: Dizi<tam32>) 
     }
     ver yanlış;
 }
+// Zamanlama niteleyicisi olan birimlerde ve çekirdekte eski üretim kalır.
+işlev acik_konak_mi(p: &değişken Ayr) -> mantıksal {
+    ver p.ici_konak ve (p.ciplak_aktif == 0) ve (p.gizli_var == 0)
+        ve (dizi_boyut(p.rt_node) == 0) ve metin_esit(p.hedef_triple, konak_triple());
+}
+
 // [D-1630] Gizli değer olan birimde de açık: kapının sorduğu her şey (başlık, boy, göze boyu, sayaç, sınır, indis) açıktır, çünkü gizli
 // indis CT002, gizli koşul CT001'dir; gövdede yalnız öğenin değeri gizli olabilir ve iki kopya onunla aynı işlemleri yapar. Bariyer yayan
 // çağrılar (`sabitsüre_olustur`, `ifşa`) `gk_ifade`nin izin listesinde yoktur: öyle döngü kopyalanmaz.
@@ -14020,6 +14026,13 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             eğer lb_bul(p, idx) >= 0 { hll = ll_tip(p, lb_bul(p, idx)); }   // [D-1524] düğümün kendi bağlamı
             eğer metin_uzunluk(hll) > 0 {
                 eğer bayt(hll, 0) == 123 {
+                    // Seçimlik yapıcısının geçici adresi dışarı çıkmaz. Etkin olmayan yük eski yoldaki gibi tanımsızdır.
+                    eğer (p.dongu_d > 0) ve acik_konak_mi(p) ve metin_baslar(hll, "{i8, i") ve int_ll_mi(agg_alan(hll, 1)) {
+                        değişken bos: metin = reg_str(yeni_reg(p));
+                        yaz_str("  "); yaz_str(bos); yaz_str(" = insertvalue "); yaz_str(hll); ysat(" undef, i8 1, 0");
+                        p.son_tip = hll; p.son_ref = ""; p.son_elem = "";
+                        ver bos;
+                    }
                     değişken agg: metin = hll;
                     değişken ar: metin = reg_str(yeni_reg(p));
                     yuva_ac(p, ar, agg);
@@ -14190,6 +14203,20 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                     değişken pf: tam32 = 1;
                     eğer metin_esit(fad, "hata") { tag = 1; pf = 2; }
                     değişken pt: metin = agg_alan(agg, pf);
+                    // Tamsayı yükü bir kez, aynı bağlam ve genişlik dönüşümüyle üret. Etiket ve yük yazmaçta birleşir.
+                    eğer (p.dongu_d > 0) ve acik_konak_mi(p) ve metin_esit(fad, "değer") ve int_ll_mi(pt) {
+                        değişken once: metin = p.beklenen_ll;
+                        p.beklenen_ll = "";
+                        değişken dn: tam32 = dizi_al(p.cocuk, cb + 1);
+                        değişken yuk: metin = ifade_uret(p, dn);
+                        p.beklenen_ll = once;
+                        yuk = int_uydur(p, yuk, pt, ifade_isz(p, dn));
+                        değişken dolu: metin = reg_str(yeni_reg(p));
+                        yaz_str("  "); yaz_str(dolu); yaz_str(" = insertvalue "); yaz_str(agg);
+                        yaz_str(" zeroinitializer, "); yaz_str(pt); yaz_str(" "); yaz_str(yuk); ysat(", 1");
+                        p.son_tip = agg; p.son_ref = ""; p.son_elem = "";
+                        ver dolu;
+                    }
                     değişken ar: metin = reg_str(yeni_reg(p));
                     yuva_ac(p, ar, agg);
                     değişken g0: metin = reg_str(yeni_reg(p));
