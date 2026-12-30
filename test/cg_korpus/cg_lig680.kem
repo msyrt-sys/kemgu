@@ -1,4 +1,4 @@
-// [D-1680…D-1684] Döngü hızı kuralları. `evet_*` işlevlerinde kuralın izi IR'da bulunmalı, `hayir_*` işlevlerinde bulunmamalıdır
+// [D-1680…D-1684, D-1712…D-1715] Döngü hızı kuralları. `evet_*` işlevlerinde kuralın izi IR'da bulunmalı, `hayir_*` işlevlerinde bulunmamalıdır
 // (`calistir_lig680`); sonuçlar iki yolda da aynıdır.
 işlev evet_serit_sirali(a: Dizi<kesirli64>, b: Dizi<kesirli64>, n: tam32) -> kesirli64 {
     değişken top: kesirli64 = 0.0;
@@ -130,6 +130,64 @@ işlev hayir_adim(d: Dizi<tam32>, n: tam32) -> tam32 {   // adresi alınmış sa
     iken i + 1 < n { eğer d[i + 1] < d[i] { k = k + 1; } güvensiz { *y = *y ^ i; } i = i + 1; }
     ver k;
 }
+işlev evet_golge(d: Dizi<tam32>, e: Dizi<tam32>, n: tam32) -> tam32 {   // yazmalar `d[0]`a denk gelir; `e` ile `d` aynı dizi olabilir
+    değişken s = 0;
+    iken d[0] != 0 ve s < 50 {
+        değişken i = 0;
+        değişken j = d[0] % n;
+        eğer j < 0 { j = 0 - j; }
+        iken i < j { değişken t = d[i]; d[i] = d[j]; d[j] = t; i = i + 1; j = j - 1; }
+        e[s % 3] = d[0] - 1;
+        s = s + 1;
+    }
+    ver s * 100 + d[0];
+}
+işlev hayir_golge(d: Dizi<tam32>, n: tam32) -> tam32 {   // yazma sayılı iç döngüde
+    değişken s = 0;
+    iken d[0] < 40 ve s < 50 {
+        değişken i = 0;
+        iken i < n { d[i] = d[i] + i + 1; i = i + 1; }
+        s = s + 1;
+    }
+    ver s * 100 + d[0];
+}
+işlev evet_ikiuc(d: Dizi<tam32>, ilk: tam32, son: tam32) -> tam32 {
+    değişken i = ilk;
+    değişken j = son;
+    değişken k = 0;
+    iken i < j { eğer d[i] > d[j] { k = k + d[i]; } i = i + 1; j = j - 1; }
+    ver k * 100 + j;
+}
+işlev hayir_ikiuc(d: Dizi<tam32>, ilk: tam32, son: tam32) -> tam32 {   // ikişer iner: `j` sıfırın altına düşebilir
+    değişken i = ilk;
+    değişken j = son;
+    değişken k = 0;
+    iken i < j { eğer d[i] > d[j] { k = k + d[i]; } i = i + 1; j = j - 2; }
+    ver k * 100 + j;
+}
+yapı Nokta680 { x: tam32; y: kesirli64; }
+yapı Adli680 { m: metin; x: tam32; }
+işlev evet_ekle(d: Dizi<Nokta680>, s: Dizi<seçimlik<tam32>>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n { dizi_ekle(d, Nokta680 { x: i, y: 0.5 }); eğer i % 2 == 0 { dizi_ekle(s, değer(i)); } değilse { dizi_ekle(s, hiç); } i = i + 1; }
+    ver d[n - 1].x * 100 + dizi_boyut(s);
+}
+işlev hayir_ekle(d: Dizi<Adli680>, n: tam32) -> tam32 {   // metin alanı
+    değişken i = 0;
+    iken i < n { dizi_ekle(d, Adli680 { m: "a", x: i }); i = i + 1; }
+    ver d[n - 1].x * 100 + dizi_boyut(d);
+}
+işlev evet_serpme(d: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n { d[i] = d[i] * 3 + 1; i = i + 1; }
+    ver d[n - 1];
+}
+işlev hayir_serpme(d: Dizi<tam32>, n: tam32) -> tam32 {   // yazmaz
+    değişken i = 0;
+    değişken t = 0;
+    iken i < n { t = t + d[i] * 3; i = i + 1; }
+    ver t;
+}
 işlev main() -> tam32 {
     değişken a: Dizi<kesirli64> = [];
     değişken b: Dizi<kesirli64> = [];
@@ -167,5 +225,16 @@ işlev main() -> tam32 {
     iken i < 40 { c[i] = i / 39; i = i + 1; }
     yazdir_tam64((evet_uyum(c, 5, 0, 40) * 100 + evet_uyum(c, 26, 25, 40)) olarak tam64);
     yazdir_tam64((hayir_uyum(c, 5, 0, 40) * 100 + hayir_uyum(c, 26, 24, 40)) olarak tam64);
+    i = 0;
+    iken i < 40 { c[i] = (i * 7 + 5) % 11; i = i + 1; }
+    yazdir_tam64(evet_golge(c, e, 40) olarak tam64);
+    yazdir_tam64(evet_golge(c, c, 9) olarak tam64);
+    yazdir_tam64(hayir_golge(c, 40) olarak tam64);
+    yazdir_tam64((evet_ikiuc(c, 0, 39) * 7 + evet_ikiuc(c, 3, 3)) olarak tam64);
+    yazdir_tam64(hayir_ikiuc(c, 0, 39) olarak tam64);
+    yazdir_tam64(evet_ekle(dizi_olustur(30), dizi_olustur(9), 30) olarak tam64);
+    yazdir_tam64(hayir_ekle(dizi_olustur(30), 30) olarak tam64);
+    yazdir_tam64(evet_serpme(c, 40) olarak tam64);
+    yazdir_tam64(hayir_serpme(c, 40) olarak tam64);
     ver 42;
 }

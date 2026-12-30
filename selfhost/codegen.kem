@@ -18480,7 +18480,8 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
 // yeni değer seçilir (dallanmasız). Bellek her zaman günceldir, gölge yalnız okumanın yerine geçer.
 // Dayanak: döngü kapılıdır (`gk_deyim`: gövdede çağrıyla, başvuruyla ya da büyümeyle yazma yoktur, veri adresi değişmez). Gövdedeki bütün
 // yazmalar `d[x] = v` biçiminde ve aynı öğe tipindedir; `d` hangi dizi olursa olsun ADRES karşılaştırılır, iki adlı aynı dizi doğru kalır.
-// Okumanın sınır denetimi yerindedir. Vektörleşebilecek (sayılı) iç döngüde yazma varsa kural kapalıdır.
+// Okumanın sınır denetimi yerindedir. Sayılı iç döngüde yazma varsa kural kapalıdır: o döngü
+// vektörleşebilir ve kısa kopya gözeleri toplu yazar.
 işlev glg_atanir(p: &değişken Ayr, n: tam32, ad: metin) -> mantıksal {
     eğer p.a_tk[n] == TK_ATAMA {
         değişken h: tam32 = p.cocuk[p.a_cb[n]];
@@ -18496,7 +18497,6 @@ işlev glg_yazma(p: &değişken Ayr, n: tam32, t: metin, dar: mantıksal) -> tam
     değişken say: tam32 = 0;
     eğer k == TK_ATAMA {
         değişken h: tam32 = p.cocuk[cb];
-        eğer p.a_tk[h] == TK_ERISIM { ver 100; }
         eğer p.a_tk[h] == TK_INDEKS {
             değişken b: tam32 = p.cocuk[p.a_cb[h]];
             eğer dar veya (gk_sira(p, b) < 0) { ver 100; }
@@ -18904,7 +18904,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         }
         eğer p.ici_hiz == yanlış { ver iken_uret(p, idx); }
         eğer p.ici_tur ve (p.tur_dongu != idx) ve tur_kapali(p, idx) { ver tur_uret(p, idx); }
-        eğer metin_uzunluk(p.glg_ad) == 0 { srt_dene(p, idx); }
+        srt_dene(p, idx);
         değişken dq: Onl = onl_bos();
         değişken gd: Dizi<tam32> = gk_iken(p, idx, &değişken dq);
         eğer (dizi_boyut(gd) == 0) ve (dq.ekler == yanlış) { ver iken_uret(p, idx); }
@@ -18945,7 +18945,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken Lson: metin = yeni_label(p);
         gk_dallan(p, k, Lhiz, Leski);
         etiket_yaz(p, Lhiz);
-        eğer metin_uzunluk(p.glg_ad) == 0 { kop_dene(p, idx, &dq, Lson); }
+        kop_dene(p, idx, &dq, Lson);
         uyum_dene(p, idx, ob, Lson);
         // i < dizi_boyut(a), i = i + k. onl_dongu tek ve son atamayı,
         // onl_kapi da i <= boy-1 ve boy-1+k <= 2147483647 koşullarını kanıtladı.
