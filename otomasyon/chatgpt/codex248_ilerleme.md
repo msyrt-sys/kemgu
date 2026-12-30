@@ -50,3 +50,16 @@ Ek havuz 3. tur · Masa, belge, ayarlar için simge satırını toplu yazma,
 hücre adresini ortak kullanma ve benzer tuş kollarını birleştirme
 denendi. En iyi düşüş %0,4 altında kaldı. PC ELF aynı. Geri aldım,
 `cmp` ikinci tur kaynağı ile eşit. Seçim `test_tumu`.
+
+## Kapanış ölçümleri
+
+- 18.05 · İlk `masa248_pc` 88 sn, 1000 aç-kapa ve 24 bozma geçti.
+  60 sn sınırı ARM kısa kapısında. İkinci tur ürünü ile `calistir_masa231`
+  38 sn, `masa231_pc` 34 sn, iki konukta altın ekranlar ve tam çizim
+  yeniden eşit. Üretim ELF boyutları doğrulandı. `calistir_masa240`
+  1 sn (7/7) ve `calistir_x86_masa100` 74 sn geçti.
+- Önceki komut sayılarını masa, dosyalar, izleyici ve PC belge satırına
+  geri koyunca yedi kırmızı. Geçmişi ve eski şeridi ayrı ekleyince dört
+  kırmızı. Eksik giriş, yinelenen işaret ve ilerlemeyen saat bozmaları
+  eklendi. Yığını 218'in sayacında örnekledim. Son ölçümden sonra QEMU
+  eklentisini sıfırladım. Python derleme ve C uyarı denetimi geçti.

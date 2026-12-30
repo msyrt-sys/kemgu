@@ -1,9 +1,9 @@
 // Ayrılmış bloklar başlık ve hizalama dahil. Serbest listeye dönmüş blokları düş.
 işlev bellek248(no: tam64, yazi: tam64) {
     değişken alt: tam64=kul_heap_alt();
-    değişken p: tam64=0;
-    değişken ust: tam64=0;
-    güvensiz { p=kem_bos; ust=kem_bump; }
+    sayac218(3,yazi);
+    değişken p: tam64=sis_alan(yazi,0);
+    değişken ust: tam64=sis_alan(yazi,1);
     değişken dolu: tam64=ust-alt;
     iken p!=0 {
         eğer p<alt veya p>=ust veya p%16!=0 { sis_cik(81); }

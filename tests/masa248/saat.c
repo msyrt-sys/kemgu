@@ -5,7 +5,8 @@
 #include <stdlib.h>
 #include <time.h>
 
-static uint64_t giris, sira;
+extern void qemu_plugin_reset(uint64_t, void (*)(uint64_t));
+static uint64_t giris, sira, eklenti;
 static int cikti;
 
 static void an(unsigned cpu, void *ilk) {
@@ -16,6 +17,8 @@ static void an(unsigned cpu, void *ilk) {
     uint64_t satir[2] = {ilk ? 0 : veri[0], t.tv_sec*1000000000ULL + t.tv_nsec};
     if (write(cikti, satir, sizeof satir) != sizeof satir) abort();
     sira = veri[0];
+    // Son açılıştan sonra yalnız yığın örneklenir. Bin turda blok sayma.
+    if (sira == 2*pencere) qemu_plugin_reset(eklenti, NULL);
 }
 
 static void zamanla(uint64_t id, TB *tb) {
@@ -31,6 +34,7 @@ int qemu_plugin_install(uint64_t id, const void *bilgi, int argc, char **argv) {
     giris = strtoull(argv[1]+6, NULL, 0);
     cikti = open(argv[2]+3, O_WRONLY|O_CREAT|O_EXCL, 0600);
     if (!giris || cikti < 0 || sayac_kur(id, bilgi, 1, argv)) return -1;
+    eklenti = id;
     qemu_plugin_register_vcpu_tb_trans_cb(id, zamanla);
     return 0;
 }

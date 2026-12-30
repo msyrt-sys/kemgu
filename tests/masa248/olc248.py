@@ -57,8 +57,20 @@ def duz(sat, tur):
         assert (dolu, tepe) == sat[0][1:], ('kapanışta değişim', sat[0], (no, dolu, tepe))
 
 
+def zamanlar(an):
+    assert [i for i, _ in an] == list(range(2*len(OLAY)+1)), ('işaret sırası', an)
+    zaman = [t for _, t in an]
+    assert all(x < y for x, y in zip(zaman, zaman[1:])), ('saat sırası', zaman)
+    return zaman
+
+
 def kaynak(s, rgb, tur):
     s = KAYNAK218(s, rgb)
+    # İlk üç işlem sunum sayacı. Dördüncüsü 32 baytlık yazı tamponuna
+    # serbest listenin başını ve yığının sonunu birlikte örnekler.
+    yer = 'değişken p: tam64=masa_kare_profili;'
+    s = olc.degis(s, yer, yer+'''
+        eğer i==3 { term_sayi_koy(n,0,kem_bos); term_sayi_koy(n,1,kem_bump); ver; }''')
     yer = 'işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {'
     s = olc.degis(s, yer, yer+' masa_profil_saat();')
     yer = 'değişken olcum_alani: tam64=masa_olcum_alani(&m);'
@@ -87,7 +99,7 @@ def kos(arm, dosya=olc.KAYNAK, tur=0):
 
     def kaydet(*args, **kwargs):
         if tur:
-            kwargs['sure'] = 180
+            kwargs['sure'] = 60 if arm else 180
         b = bekle(*args, **kwargs)
         seri.append(b)
         return b
@@ -113,9 +125,7 @@ def kos(arm, dosya=olc.KAYNAK, tur=0):
         w = Path(td).resolve()
         sonuc, _ = olc.kos(w, arm, olc.oku(dosya))
         an = list(struct.iter_unpack('=QQ', (w/'an').read_bytes()))
-        assert [i for i, _ in an] == list(range(2*len(OLAY)+1)), an
-        zaman = [t for _, t in an]
-        assert all(x < y for x, y in zip(zaman, zaman[1:]))
+        zaman = zamanlar(an)
         ram = re.findall(rb'RAM248 (\d+) (\d+) (\d+)\n', seri[-1])
         if tur:
             sat = [tuple(map(int, r)) for r in ram[len(OLAY):]]
