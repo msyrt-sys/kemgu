@@ -31,3 +31,20 @@ farkını topladım. Kesmeden dönen parçaları özgün çağrıya mal etmedim.
 - ARM64 kabukta PL011 girdisi olaya bağlı. Süreye konağın yanıtı da
   girer. Konak uykusu eklenmedi. Fiziksel donanım alt sınırlarında
   değişiklik yapılmadı.
+
+## Bağımsız kurulumlar
+
+Taban ayrıntı koşumunda (tur0) bd_baglanti_bekle girişinden
+0,479 ms sonra bd_sabit_bul, 6,166 ms daha sonra bd_nvme_sur,
+13,601 ms daha sonra bd_ahci_sur başladı. Sonraki bh_hublari_kur
+işaretine kadar 145,392 ms geçti. Bunun 124,860 ms kadarı bekleme.
+Bu son pencere USB yoklamasına dönüşü de içerir, tek başına AHCI
+süresi sayılmaz. NVMe ve AHCI bu yolda USB gözlemi içinde zaten
+çalışıyor. Yavaş kurulumda 50 ms sınırını aşınca tam pencere yenilenir.
+USB tanısı açıkken ve bağlı SATA bulunmadığında aynı sıra varsayılmaz.
+
+İlk olaydan önce ağ ve ses kurulumuna girilmedi. Olaydan sonra
+QMP'den ag_model ve ses_hda_pci birlikte dolu okundu. Böylece
+ertelenen işin gerçekten yapıldığı da görüldü. ARM64'te ana disk
+VFS için, RAMFB ilk kare için gerekli. Ağ aygıtı yoktu. Yeni iş
+parçacığı veya sıralama değişikliği tutulmadı.

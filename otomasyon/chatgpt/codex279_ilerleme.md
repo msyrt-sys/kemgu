@@ -15,3 +15,7 @@ Paralel koşum eki gereği üç takım da çalıştırılmadı.
 - 2 · 02.46 · x86_64 TCG bekleme öncesi son blok örneklemesi, gerçek
   ilk kare ve iki bağlı aygıt geçti. 570 bd_sur_sinirli, 25 bd_baglanti_bekle
   geçişi. Kesme dönüşü çağrı sayılmaz. Zorunlu gecikmeler korundu.
+  Seçili 5 hedef geçti (137 sn, 0 atlama).
+- 3 · 02.49 · TCG ayrıntılı iki izde plan ve sürücü girişleri, ilk kare
+  ve ilk olay geçti. NVMe ve AHCI USB penceresinde. Ağ ile ses ilk
+  olay sonrasında QMP ile doğrulandı.
