@@ -49,7 +49,12 @@ ve `/home/msyrt/sinirli.sh python3 -B tests/ayar274/boz.py` ile çalışır.
 İlki üretim ARM64 ELF'ine virtio klavye girdisi verir. PSF hücrelerinde
 500 → 750 → 750 → 500 ms ve iki onay başlığı, FAT'ta %125 kaydı aranır.
 İkincisi geçici konuk kaynağını bozar. Beklenen ret adları ve aşamaları
-birebir karşılaştırılır.
+birebir karşılaştırılır. Son koşum 13 bozmada 17 beklenen ret verdi.
+
+Üretim x86_64 ELF'i ayrıca Dalga 43'ün ağ kartı olmayan
+`ayar-efi-d49` ve `gop` senaryolarından geçti. F12 ile geçersiz giriş
+reddedildi, NTP tercihi yeniden açılışta korundu. Altı ekran kipi,
+önizlemeden dönüş, iptal ve kayıtlı çözünürlük sınandı.
 
 ## Ek havuz
 

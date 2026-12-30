@@ -78,3 +78,34 @@ Hedefler sırayla, TCG ve ELF önbelleğiyle çalıştı. Her satır rc 0.
 | tests/ayar274/boz.py | 21,71 | Büyük ekran kontrolü dahil 13 bozma, 17 beklenen ret |
 | tests/ayar274/klavye.py | 2,08 | Üretim ARM64 ELF, virtio, PSF ve FAT |
 | dalga43_masaustu.py --senaryo ayar-efi-d49 | 14,42 | PC F12, NTP, sürücü ve geçersiz giriş, iki açılış |
+| dalga43_masaustu.py --senaryo gop | 39,59 | PC altı kip, 1547 tikte dönüş, iptal ve kalıcılık |
+| calistir_sabotaj158 | 2,40 | 23 test, 1223 kayıt, 494 çözülemedi, 0 hata |
+| calistir_kapi_kayit | 3,75 | 1409 canlı satır, 1080 ayrı kapı |
+| calistir_kapi178 | 3,14 | 10 test, 4 bozma |
+| calistir_kapi_kapsam | 1,51 | 631/631 |
+| calistir_uretilenler | 6,05 | 65 güncel, 0 yenileme |
+| calistir_belge_baglari | 1,23 | 163 belge |
+| calistir_tarif_tasinabilir | 0,17 | 243 dosya |
+| lint | 12,17 | Uyarı yok |
+
+15 kapanış hedefi ve dört ek sınama geçti. Atlanan hedef yok.
+PC'de ağ aygıtsız önyüklemede sabit profil uygulanamadı iletisi
+bekleniyordu. Adresler yalnız ayar verisi olarak denetlendi.
+ARM64'te 105/5 desteklenmediği için F12 kalıcılığı PC'de sınandı.
+
+Harita denetimi, sınama dosyaları ve harita commit'lerinden sonra
+yinelendi. Seçici 17 hedef döndürdü. Geniş takım ölçüm kaydı yok.
+Sabotaj158 yerleşim, yaş ve kaynak farkını doğrulayamadı. Geniş
+takım ve tam takım entegrasyona bırakıldı. Dayanıklılık takımı yok.
+
+`python3 -B tools/sabotaj/denetle.py --yaz` envanteri değiştirmedi.
+13 bozma geçici kaynakta uygulanıp konukta ölçüldü.
+`make -j1 uretilenler_yenile` tek kez çalıştı. Yalnız kapı yüzey
+haritasında 501 → 502 değişti. Son commit bu tabloya ayrıldı.
+Kılavuzun kaydı codex220_belgeler.tsv satır 9'da yer alıyor.
+Yeni genel belge eklenmediğinden codex274_belgeler.tsv tekil kayıt
+kuralı gereği yalnız başlık içeriyor.
+
+Görev commit'ine göre 17 yol izinli. `git diff --check 3ab0a7f5b`
+temiz. Görev dosyası, derleyici, kök Makefile ve dal adı değişmedi.
+Yalnız yerel commit'ler var. Birleştirme, push ve PR yok.
