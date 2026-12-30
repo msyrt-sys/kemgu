@@ -26,3 +26,8 @@ takımları yok. Elle koşulan programlar sinirli.sh altında.
   İlk derlemede sola kaydırmanın tipi açık yazıldı. Kova çakışması ve
   yüksek bit dahil 7, yeniden uyanma ve saat için 3 yeni bozma. Kayıp
   7 sn, çoklu 6 sn, 23 derlenmiş bozma 4 sn. Seçici test_tumu.
+- 14.45 · 5. Üç taban ve üç ilk tur, VirtIO 16 MiB/yön + 1000 kısa
+  istek (30–32 sn/koşum, rc=0, SHA-256 eşit, kayıp yok). Ortanca
+  4,3798 / 7,2797 / 8929 / 61613 → 3,9990 / 7,0934 / 5976 / 29946.
+  Linux imajı yok. Payda Dalga 213, yerel çekirdek verilirse araç aynı
+  koşuda ölçüyor. Seçici test_tumu, çalıştırılmadı.
