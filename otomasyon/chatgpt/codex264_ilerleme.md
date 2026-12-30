@@ -43,3 +43,9 @@ Seçim: test_tumu
 gazete.html adını tabloda bozunca aynı make rc 2 ve Beklenen düzen değişti.
 Tablo geri alındı, git farkı yok. 13a81b14a sonrasında seçici 13 hedef
 verdi. ARM ve x86 şemsiyeleri nedeniyle paralel ek listesini kullandım.
+
+### Ek tur 2 · 22.45
+
+CPU 19, üç en yavaş iş 1 MiB kod, yazı ve dizin açılışı. Aynı çekirdekte 11 dönüşümlü tekrar, en az ms. Kod 49,839 → 26,353, yazı 65,140 → 24,121, dizin 51,797 → 27,483. Ayrıştırıcı yalnız tüketilen bölümde başvuru çözüp bir kez UTF-8 üretiyor. İlk beşli tek koşumda dizin 41,243 ms, yük dalgalandı. calistir_html264 66 sayfa, 5000 kesme ve 23 ARM senaryosu geçti. dogrula.sh T1 html, dom, bulanik, baglanti 4/4.
+
+Seçim: calistir_arm_masa103 calistir_arm_surucu_ssh calistir_belge_baglari calistir_belge_kapisi calistir_bm_x86_belge15 calistir_chatgpt_kopru calistir_kapi_kayit calistir_kapi_secici calistir_kullanici_metin calistir_sabotaj158 calistir_senaryo167 calistir_x86_surucu_seri calistir_yol166

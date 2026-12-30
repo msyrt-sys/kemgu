@@ -70,37 +70,23 @@ işlev basvuru(k: Dizi<tam32>, i: tam32, bit: tam32) -> Basvuru {
     ver yok;
 }
 
-// Kısa parçaları birleştir. Uzun düz metinde her karakterde tüm öneki kopyalama.
+// Etiket tarayıcısı bu aralığı bitirdi. Yalnız tüketilmiş kodların
+// üzerine yaz. Karakter başvurusu en fazla bir kod noktası verir.
 işlev cozum(k: Dizi<tam32>, i: tam32, son: tam32) -> metin {
-    değişken parcalar: Dizi<metin> = [];
-    iken i < son {
-        değişken parca: metin = "";
-        iken i < son ve metin_uzunluk(parca) < 128 {
-            değişken c: tam32 = k[i];
-            i = i+1;
-            eğer c == 38 {
-                değişken b: Basvuru = basvuru(k,i,son);
-                c = b.kod; i = b.son;
-            }
-            parca = metin_birlestir(parca,kod_metin(c));
+    değişken bas: tam32=i;
+    iken i<son ve k[i]!=38 { i=i+1; }
+    değişken yaz: tam32=i;
+    iken i<son {
+        değişken c: tam32=k[i];
+        i=i+1;
+        eğer c==38 {
+            değişken b: Basvuru=basvuru(k,i,son);
+            c=b.kod; i=b.son;
         }
-        dizi_ekle(parcalar,parca);
+        dizi_yaz(k,yaz,c);
+        yaz=yaz+1;
     }
-    // Eş uzunluktaki komşuları birleştir. Uzun sözcükte önek kopyası
-    // her yeni parçayla değil, her ikiye katlamada oluşur.
-    değişken n: tam32 = dizi_boyut(parcalar);
-    eğer n == 0 { ver ""; }
-    iken n > 1 {
-        değişken j: tam32 = 0;
-        iken j < n {
-            değişken v: metin = parcalar[j];
-            eğer j+1 < n { v = metin_birlestir(v,parcalar[j+1]); }
-            dizi_yaz(parcalar,j/2,v);
-            j = j+2;
-        }
-        n = (n+1)/2;
-    }
-    ver parcalar[0];
+    ver kes(k,bas,yaz,yanlış);
 }
 
 işlev ad_sonu(c: tam32) -> mantıksal { ver c < 0 veya ara(c) veya c == 47 veya c == 62; }
