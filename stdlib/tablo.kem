@@ -61,7 +61,8 @@ genel işlev tablo_kapasite(t: Dizi<tam32>) -> tam32 {
 // (İç yardımcı) Anahtarı [0, K) kovasına indirge (negatif dahil).
 işlev tablo_kova(anahtar: tam32, kapasite: tam32) -> tam32 {
     // Anahtar zaten geçerli bir kova numarasıysa kalana gerek yok.
-    eğer anahtar >= 0 ve anahtar < kapasite { ver anahtar; }
+    // Pozitif kapasitede negatif anahtar işaretsiz bakışta daima dışarıda.
+    eğer (anahtar olarak dtam32) < (kapasite olarak dtam32) ve kapasite > 0 { ver anahtar; }
     değişken h: tam32 = anahtar % kapasite;
     eğer h < 0 { h = h + kapasite; }
     ver h;
@@ -112,8 +113,8 @@ işlev tablo_yokla(t: Dizi<tam32>, anahtar: tam32, k: tam32) -> tam32 {
     // İlk yuvada biten aramada grup hazırlama.
     eğer k > 0 {
         değişken ilk = t[isaret + yuva];
-        eğer ilk == 0 { ver -1; }
         eğer ilk == 1 ve t[1 + yuva] == anahtar { ver yuva; }
+        eğer ilk == 0 { ver -1; }
         yuva = yuva + 1;
     }
     // Yalnız tam bir tabloda ileri oku. Boş yuva veya canlı eşleşme

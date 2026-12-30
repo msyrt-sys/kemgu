@@ -31,7 +31,24 @@ işlev dene216(n: tam32, p: tam32) -> tam32 {
     ver 0;
 }
 
+işlev satir_boy(s: metin) -> tam32 { ver metin_uzunluk(s); }
+
 işlev main() -> tam32 {
+    eğer dizi_boyut(satir_esle([], satir_boy, 0)) != 0 { ver 9; }
+    değişken satırlar: Dizi<metin> = [];
+    değişken i = 0;
+    // python3 -c 'print([len(s.encode()) for s in ("", "a", "ç")])'
+    için s: ["", "a", "ç"] { dizi_ekle(satırlar, s); }
+    iken i < 8190 { dizi_ekle(satırlar, satırlar[i]); i = i+1; }
+    için pay: [-1, 1, 3, 4, 99] {
+        değişken boylar = satir_esle(satırlar, satir_boy, pay);
+        eğer dizi_boyut(boylar) != 8193 { ver 10; }
+        i = 0;
+        iken i < 8193 {
+            eğer boylar[i] != i%3 veya satir_boy(satırlar[i]) != i%3 { ver 11; }
+            i = i+1;
+        }
+    }
     eğer dizi_boyut(sirala([], 2)) != 0 { ver 8; }
     değişken a: Dizi<tam32> = [3, -1, 3, -5];
     değişken b = parcala(a, -1, 7);

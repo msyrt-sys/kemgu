@@ -284,8 +284,8 @@ genel işlev yaz(d: JsonDeger) -> metin {
         JsonDeger::Bos => { ver "null"; }
         JsonDeger::Mantik(b) => { eğer b { ver "true"; } ver "false"; }
         JsonDeger::Sayi(n) => {
-            eğer n >= 1000000000 veya n <= -1000000000 { ver json_buyuk_tam(n); }
-            ver tam_metin(n);
+            eğer n > -1000000000 ve n < 1000000000 { ver tam_metin(n); }
+            ver json_buyuk_tam(n);
         }
         JsonDeger::Ondalik(x) => {
             eğer değil (x - x == 0.0) { ver ""; }
@@ -963,12 +963,38 @@ işlev ja_yalin_sayi(b: Dizi<tam8>, n: tam32) -> seçimlik<JsonDeger> {
     ver değer(JsonDeger::Ondalik(x));
 }
 
+// Tam64 sınırında son rakamı eklemeden önce taşmayı sına.
+// Genel yol eksik rakam, nokta, üs ve sınır hatalarının tanısını korur.
+işlev ja_uzun_tam(b: Dizi<tam8>, n: tam32) -> seçimlik<JsonDeger> {
+    değişken ilk = 0;
+    eğer b[0] == 45 { ilk = 1; }
+    eğer n - ilk != 19 veya b[ilk] == 48 { ver hiç; }
+    değişken i = ilk;
+    değişken m: tam64 = 0;
+    iken i < n - 1 {
+        eğer b[i] < 48 veya b[i] > 57 { ver hiç; }
+        m = m * 10 + ((b[i] olarak tam64) - 48);
+        i = i + 1;
+    }
+    değişken son = (b[i] olarak tam64) - 48;
+    eğer son < 0 veya son > 9 veya m > 922337203685477580 { ver hiç; }
+    eğer m == 922337203685477580 ve son > 7 + (ilk olarak tam64) { ver hiç; }
+    eğer ilk != 0 { ver değer(JsonDeger::Sayi((0 - m * 10) - son)); }
+    ver değer(JsonDeger::Sayi(m * 10 + son));
+}
+
 // Genel giriş noktası: tüm girdiyi tüketmeli (arta kalan = hata).
 genel işlev json_ayristir(girdi: metin) -> sonuç<JsonDeger, metin> {
     değişken b = metin_baytlari(girdi);
     değişken n = dizi_boyut(b);
     eğer n > 0 ve n <= 18 ve (b[0] == 45 veya (b[0] >= 48 ve b[0] <= 57)) {
         eşleş ja_yalin_sayi(b, n) {
+            değer(v) => { ver tamam(v); }
+            hiç => { }
+        }
+    }
+    eğer n == 19 veya n == 20 {
+        eşleş ja_uzun_tam(b, n) {
             değer(v) => { ver tamam(v); }
             hiç => { }
         }

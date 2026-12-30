@@ -17,10 +17,16 @@ def olc(td):
         ("indirge", "indirge(a, 0, top, 4)"),
         ("sirala", "sirala(a, 4)[0]"),
         ("esle", "esle(a, |x: tam32| x+1, 4)[0]"),
+        ("satır", "satir_esle(satirlar(), |s: metin| metin_uzunluk(s), 4)[0]"),
         ("matris", "mat_carp_paralel(a, birler(), 512, 512, 512)[0]"),
     ]:
         kod = """kullan stdlib::paralel::*;
 işlev top(x: tam32, y: tam32) -> tam32 { ver x+y; }
+işlev satirlar() -> Dizi<metin> {
+    değişken satırlar: Dizi<metin> = [];
+    iken dizi_boyut(satırlar) < 8193 { dizi_ekle(satırlar, "ç"); }
+    ver satırlar;
+}
 işlev birler() -> Dizi<tam32> {
     değişken a: Dizi<tam32> = dizi_olustur(262144);
     iken dizi_boyut(a) < 262144 { dizi_ekle(a, 1); }

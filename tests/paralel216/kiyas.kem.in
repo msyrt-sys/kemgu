@@ -1,6 +1,6 @@
-kullan stdlib::paralel::{ esle, sirala, mat_carp_paralel };
+kullan stdlib::paralel::{ esle, satir_esle, sirala, mat_carp_paralel };
 kullan stdlib::matris::{ mat_carp };
-kullan stdlib::json::{ json_ayristir, json_indeks, json_sayi_al, json_uzunluk };
+kullan stdlib::json::{ json_ayristir, json_indeks, json_sayi_al, json_uzunluk, JsonDeger };
 
 işlev mandel(i: tam32) -> tam32 {
     değişken a = (i%512)*24-8192;
@@ -32,10 +32,12 @@ işlev kuvvet(i: tam32) -> tam32 {
     ver s;
 }
 
-işlev kelime(i: tam32) -> tam32 {
+işlev kelime(i: tam32) -> tam32 { ver kelime_say(satir(i, 4)); }
+
+işlev kelime_say(m: metin) -> tam32 {
     değişken s = 0;
     değişken arada = doğru;
-    için b: metin_baytlari(satir(i, 4)) {
+    için b: metin_baytlari(m) {
         eğer b == 32 veya b == 9 { arada = doğru; }
         değilse {
             eğer arada { s = s+1; }
@@ -45,9 +47,12 @@ işlev kelime(i: tam32) -> tam32 {
     ver s;
 }
 
-işlev oku_json(i: tam32) -> tam32 {
-    eşleş json_ayristir(satir(i, 5)) {
+işlev oku_json(i: tam32) -> tam32 { ver dizi_topla(satir(i, 5)); }
+
+işlev dizi_topla(m: metin) -> tam32 {
+    eşleş json_ayristir(m) {
         tamam(d) => {
+            eşleş d { JsonDeger::Dizi(_) => { } _ => { ver -1; } }
             değişken j = 0;
             değişken s = 0;
             iken j < json_uzunluk(d) {
@@ -87,6 +92,7 @@ işlev main() -> tam32 {
     değişken a: Dizi<tam32> = dizi_olustur(n);
     değişken b: Dizi<tam32> = [];
     değişken i = 0;
+    değişken satırlar: Dizi<metin> = [];
     değişken t = 216;
     iken i < n {
         eğer is == 1 {
@@ -95,6 +101,8 @@ işlev main() -> tam32 {
         } değilse eğer is == 2 {
             t = t*1664525+1013904223;
             dizi_ekle(a, t);
+        } değilse eğer is == 6 veya is == 7 {
+            dizi_ekle(satırlar, satir(i, is-2));
         } değilse { dizi_ekle(a, i); }
         i = i+1;
     }
@@ -108,7 +116,9 @@ işlev main() -> tam32 {
     değilse eğer is == 2 { sonuc = sirala(a, p); }
     değilse eğer is == 3 { sonuc = esle(a, kuvvet, p); }
     değilse eğer is == 4 { sonuc = esle(a, kelime, p); }
-    değilse { sonuc = esle(a, oku_json, p); }
+    değilse eğer is == 5 { sonuc = esle(a, oku_json, p); }
+    değilse eğer is == 6 { sonuc = satir_esle(satırlar, kelime_say, p); }
+    değilse { sonuc = satir_esle(satırlar, dizi_topla, p); }
     bit185();
     ozet(sonuc);
     ver 0;

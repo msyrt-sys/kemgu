@@ -111,6 +111,30 @@ genel işlev grup_var(t: Gruplu, x: tam32) -> mantıksal {
 
 genel işlev grup_benzersiz(a: Dizi<tam32>) -> Dizi<tam32> {
     değişken n = dizi_boyut(a);
+    // Yoğun tamsayı aralığında anahtarın kendisi bayt dizisini adresler.
+    // En fazla öğe başına bir bayt. Seyrek aralıkta eski tabloyu kullan.
+    eğer n >= 32 ve n <= 715827882 {
+        değişken alt = a[0];
+        değişken üst = alt;
+        için x: a {
+            eğer x < alt { alt = x; }
+            eğer x > üst { üst = x; }
+        }
+        değişken aralık = (üst olarak tam64) - (alt olarak tam64) + 1;
+        eğer aralık <= (n olarak tam64) {
+            değişken boy = aralık olarak tam32;
+            değişken görüldü: Dizi<tam8> = dizi_olustur(boy);
+            iken dizi_boyut(görüldü) < boy { dizi_ekle(görüldü, 0); }
+            değişken sonuçlar: Dizi<tam32> = dizi_olustur(boy);
+            için x: a {
+                eğer görüldü[x - alt] == 0 {
+                    görüldü[x - alt] = 1;
+                    dizi_ekle(sonuçlar, x);
+                }
+            }
+            ver sonuçlar;
+        }
+    }
     değişken t = grup_olustur(n);
     değişken b: Dizi<tam32> = dizi_olustur(n);
     için x: a { eğer grup_koy(t, x, 1) == 1 { dizi_ekle(b, x); } }

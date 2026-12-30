@@ -145,21 +145,35 @@ işlev sirali_gecis<T>(kaynak: Dizi<T>, hedef: Dizi<T>, n: tam32, en: tam32) {
         eğer en < n - orta { son = orta + en; }
         değişken sol = baş;
         değişken sağ = orta;
-        // Her iki başı tut. Karşılaştırmadan sonra yalnız tüketilen
-        // başı yenile. Eşit ve sırasız çiftte yine önce sol taraf alınır.
-        eğer sağ < son {
-            değişken a = kaynak[sol];
-            değişken b = kaynak[sağ];
-            iken sol < orta ve sağ < son {
-                eğer b < a {
-                    hedef[baş] = b;
-                    sağ = sağ + 1;
-                    eğer sağ < son { b = kaynak[sağ]; }
-                } değilse {
-                    hedef[baş] = a;
-                    sol = sol + 1;
-                    eğer sol < orta { a = kaynak[sol]; }
+        // Küçük girdide tüketilmeyen başı yeniden yükleme.
+        eğer n < 1024 {
+            // Her iki başı tut. Karşılaştırmadan sonra yalnız tüketilen
+            // başı yenile. Eşit ve sırasız çiftte yine önce sol taraf alınır.
+            eğer sağ < son {
+                değişken a = kaynak[sol];
+                değişken b = kaynak[sağ];
+                iken sol < orta ve sağ < son {
+                    eğer b < a {
+                        hedef[baş] = b;
+                        sağ = sağ + 1;
+                        eğer sağ < son { b = kaynak[sağ]; }
+                    } değilse {
+                        hedef[baş] = a;
+                        sol = sol + 1;
+                        eğer sol < orta { a = kaynak[sol]; }
+                    }
+                    baş = baş + 1;
                 }
+            }
+        } değilse {
+            // İki adayı da oku. Sağ yalnız sıkı küçüklükte öne geçer.
+            iken sol < orta ve sağ < son {
+                değişken a = kaynak[sol];
+                değişken b = kaynak[sağ];
+                değişken seç = a;
+                eğer b < a { seç = b; sağ = sağ + 1; }
+                değilse { sol = sol + 1; }
+                hedef[baş] = seç;
                 baş = baş + 1;
             }
         }
@@ -204,18 +218,51 @@ genel işlev hizli_sirala<T>(xs: Dizi<T>) -> Dizi<T> {
         }
     }
     değişken ara: Dizi<T> = dizi_olustur(n);
-    // İlk geçişte ikilileri doğrudan sıralı ekle. Tek kalan öğe de taşınır.
+    // İki ikiliyi aynı karşılaştırma sırasıyla birleştir. Eşit ve
+    // sırasız çiftlerde sol önce gelir. Ara diziye yalnız sonucu yaz.
     değişken k = 0;
-    iken k < n - 1 {
+    iken k <= n - 4 {
         değişken a = xs[k];
-        değişken b = xs[k + 1];
-        eğer b < a { dizi_ekle(ara, b); dizi_ekle(ara, a); }
-        değilse { dizi_ekle(ara, a); dizi_ekle(ara, b); }
-        k = k + 2;
+        değişken b = xs[k+1];
+        değişken c = xs[k+2];
+        değişken d = xs[k+3];
+        eğer b < a { değişken t = a; a = b; b = t; }
+        eğer d < c { değişken t = c; c = d; d = t; }
+        değişken ilk = a;
+        değişken ikinci = b;
+        değişken üçüncü = c;
+        eğer c < a {
+            ilk = c;
+            ikinci = a;
+            üçüncü = b;
+            eğer d < a { ikinci = d; d = b; üçüncü = a; }
+            değilse eğer d < b { üçüncü = d; d = b; }
+        } değilse eğer c < b {
+            ikinci = c;
+            üçüncü = b;
+            eğer d < b { üçüncü = d; d = b; }
+        }
+        dizi_ekle(ara, ilk);
+        dizi_ekle(ara, ikinci);
+        dizi_ekle(ara, üçüncü);
+        dizi_ekle(ara, d);
+        k = k + 4;
     }
-    eğer k < n { dizi_ekle(ara, xs[k]); }
+    eğer k < n - 1 {
+        değişken a = xs[k];
+        değişken b = xs[k+1];
+        eğer b < a { değişken t = b; b = a; a = t; }
+        eğer k < n - 2 {
+            değişken c = xs[k+2];
+            eğer c < a { değişken t = c; c = b; b = a; a = t; }
+            değilse eğer c < b { değişken t = c; c = b; b = t; }
+            dizi_ekle(ara, a);
+            dizi_ekle(ara, b);
+            dizi_ekle(ara, c);
+        } değilse { dizi_ekle(ara, a); dizi_ekle(ara, b); }
+    } değilse eğer k < n { dizi_ekle(ara, xs[k]); }
     değişken gecicide = doğru;
-    değişken en = 2;
+    değişken en = 4;
     iken en < n {
         eğer gecicide { sirali_gecis(ara, xs, n, en); }
         değilse { sirali_gecis(xs, ara, n, en); }

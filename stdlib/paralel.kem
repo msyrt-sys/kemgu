@@ -433,3 +433,42 @@ genel işlev kesirli_topla(a: Dizi<kesirli64>) -> kesirli64 {
     }
     ver s;
 }
+
+// Her işçi yalnız kendisine taşınan diziyi okur. Metinler değişmez.
+// Çıktı deposu ana görevde ayrılır, katılmadan önce burada okunmaz.
+işlev satir_isci(a: Dizi<metin>, b: Dizi<tam32>, f: işlev(metin) -> tam32) -> tam32 {
+    için s: a { dizi_ekle(b, f(s)); }
+    ver dizi_boyut(b);
+}
+
+işlev satir_dallar(a: Dizi<metin>, b: Dizi<tam32>, f: işlev(metin) -> tam32, n: tam32, p: tam32) {
+    eğer p > 1 {
+        değişken m = n / p;
+        değişken sağ: Dizi<metin> = dizi_olustur(m);
+        değişken sonuçlar: Dizi<tam32> = dizi_olustur(m);
+        değişken i = n - m;
+        iken i < n { dizi_ekle(sağ, a[i]); i = i + 1; }
+        eşleş görev_başlat(|| satir_isci(sağ, sonuçlar, f)) {
+            tamam(g) => {
+                satir_dallar(a, b, f, n - m, p - 1);
+                görev_birleştir(g);
+                için x: sonuçlar { dizi_ekle(b, x); }
+                ver;
+            }
+            hata(_) => { }
+        }
+    }
+    // Başlatma reddinde henüz dağıtılmamış öneki çağıran işler.
+    değişken i = 0;
+    iken i < n { dizi_ekle(b, f(a[i])); i = i + 1; }
+}
+
+// Satır sonları çağıranın sorumluluğunda. Her girdi bir sonuç verir.
+genel işlev satir_esle(a: Dizi<metin>, f: işlev(metin) -> tam32, pay: tam32) -> Dizi<tam32> {
+    değişken n = dizi_boyut(a);
+    değişken b: Dizi<tam32> = dizi_olustur(n);
+    değişken p = pay_sinirla(pay);
+    eğer p > n / 2048 { p = n / 2048; }
+    satir_dallar(a, b, f, n, p);
+    ver b;
+}

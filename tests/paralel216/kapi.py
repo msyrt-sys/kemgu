@@ -101,16 +101,45 @@ def matris(td):
     print("MATRİS216 OK · 2 ×", len(bekle))
 
 
-def ornekler(td):
-    md = oku("../../docs/drivers/codex216_kullanim.md")
+def satirlar(td):
+    # Aynı geri çağrıları bozuk ve çalışan girdilerle, her öğeyi okuyarak dene.
+    from kiyas import girdiler
+    kod = girdiler(td) + oku("kiyas.kem.in").split("işlev main()", 1)[0]
+    kod += """işlev main() -> tam32 {
+    değişken n = metin_tam(arg_al(1)) olarak tam32;
+    değişken a: Dizi<metin> = [];
+    değişken satırlar = ["", "  iki söz ", "[1,2]", "[3,", "[false]", "[5,-2,7]",
+        "[]", "null", metin_birlestir("a", metin_birlestir(kod_metin(9), "b"))];
+    iken dizi_boyut(a) < n {
+        dizi_ekle(a, metin_birlestir("", satırlar[dizi_boyut(a)%9]));
+    }
+    için x: satir_esle(a, kelime_say, 4) { yazdir_tam(x); }
+    için x: satir_esle(a, dizi_topla, 4) { yazdir_tam(x); }
+    ver 0;
+}
+"""
+    exe = derle(td, "satir", kod, False, sayac, [DIZIN / "havuz.c"])
+    for n, sinir in [(4095, 0), (4096, 2), (8193, 0), (8193, 1), (8193, 6)]:
+        p = kos(exe, n, env=dict(os.environ, RED216=str(sinir)))
+        acik = min(sinir, 2*max(0, min(4, n//2048)-1))
+        kelime = ["", "  iki söz ", "[1,2]", "[3,", "[false]", "[5,-2,7]", "[]", "null", "a\tb"]
+        bekle = [len(kelime[i%9].split()) for i in range(n)]
+        bekle += [[-1, -1, sum([1, 2]), -1, -1, sum([5, -2, 7]), 0, -1, -1][i%9] for i in range(n)]
+        if list(map(int, p.stderr.split())) != [acik, acik, 0] or list(map(int, p.stdout.split())) != bekle:
+            raise ValueError(("Satır sırası veya katılma", n, sinir, p.stderr))
+    print("SATIR226 OK · 5 koşum, sözcük ve JSON, tam ve kısmi ret")
+
+
+def ornekler(td, yol, adet):
+    md = oku("../../" + yol)
     bloklar = re.findall(r"```kemgu\n(.*?)```\n```cikti\n(.*?)```", md, re.S)
-    if len(bloklar) != 2:
+    if len(bloklar) != adet or md.count("```kemgu") != adet:
         raise ValueError("Örnek sayısı")
     for i, (kod, bekle) in enumerate(bloklar):
-        p = kos(derle(td, f"ornek{i}", kod, False))
+        p = kos(derle(td, f"ornek{adet}_{i}", kod, False))
         if p.stdout.decode().splitlines() != bekle.splitlines():
             raise ValueError(("Örnek çıktısı", i, p.stdout))
-    print("ÖRNEK216 OK · 2 program")
+    print("ÖRNEK OK", yol, adet, "program")
 
 
 if __name__ == "__main__":
@@ -118,4 +147,6 @@ if __name__ == "__main__":
         dene(Path(d))
         havuz(Path(d))
         matris(Path(d))
-        ornekler(Path(d))
+        satirlar(Path(d))
+        ornekler(Path(d), "docs/drivers/codex216_kullanim.md", 2)
+        ornekler(Path(d), "belgeler/paralel_programlama.md", 4)

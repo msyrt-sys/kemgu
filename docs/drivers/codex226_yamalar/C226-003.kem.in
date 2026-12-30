@@ -1,0 +1,7 @@
+kullan stdlib::paralel::{ satir_esle };
+işlev main() -> tam32 {
+    değişken a: Dizi<metin> = [];
+    iken dizi_boyut(a) < 8193 { dizi_ekle(a, "ç"); }
+    değişken b = satir_esle(a, |s: metin| metin_uzunluk(s), 4);
+    ver b[8192]-2;
+}

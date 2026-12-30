@@ -28,16 +28,17 @@ def denetle(s):
 if __name__ == '__main__':
     bas = time.monotonic()
     lig.sinirla()
-    s = lig.oku('docs/drivers/codex215_lig.tsv')
-    n = denetle(s)
-    for bozuk in (s.rsplit('\n',2)[0],s+s.splitlines()[1]+'\n',
-                  s.replace(s.splitlines()[1],s.splitlines()[1]+'1',1)):
-        try:
-            denetle(bozuk)
-        except (KeyError,ValueError):
-            continue
-        raise ValueError('Bozuk tablo kabul edildi')
-    print('KIRMIZI eksik, yinelenen ve yanlış oranlı satır')
+    for dalga in (215, 226):
+        s = lig.oku(f'docs/drivers/codex{dalga}_lig.tsv')
+        n = denetle(s)
+        for bozuk in (s.rsplit('\n',2)[0],s+s.splitlines()[1]+'\n',
+                      s.replace(s.splitlines()[1],s.splitlines()[1]+'1',1)):
+            try:
+                denetle(bozuk)
+            except (KeyError,ValueError):
+                continue
+            raise ValueError('Bozuk tablo kabul edildi')
+        print(dalga, n, 'satır · KIRMIZI eksik, yinelenen ve yanlış oranlı satır')
     with tempfile.TemporaryDirectory(dir='build',prefix='kapi215-') as td:
         d = Path(td)
         olc(d,'.')

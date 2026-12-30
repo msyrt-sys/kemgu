@@ -17,5 +17,20 @@ işlev main() -> tam32 {
     değişken a = grup_benzersiz([-2, 1, -2, 0, 1]);
     eğer dizi_boyut(a) != 3 veya a[0] != -2 veya a[1] != 1 veya a[2] != 0 { ver 8; }
     eğer dizi_boyut(grup_benzersiz([])) != 0 { ver 9; }
+    // python3 -c 'print(list(dict.fromkeys(i%7-3 for i in range(33))))'
+    değişken yoğun: Dizi<tam32> = [];
+    i = 0;
+    iken i < 33 { dizi_ekle(yoğun, i%7-3); i = i+1; }
+    değişken b = grup_benzersiz(yoğun);
+    eğer dizi_boyut(b) != 7 { ver 10; }
+    i = 0;
+    iken i < 7 {
+        eğer b[i] != i-3 { ver 11; }
+        i = i+1;
+    }
+    yoğun[0] = -2147483647-1;
+    yoğun[1] = 2147483647;
+    değişken c = grup_benzersiz(yoğun);
+    eğer dizi_boyut(c) != 9 veya c[0] != yoğun[0] veya c[1] != yoğun[1] { ver 12; }
     ver 0;
 }
