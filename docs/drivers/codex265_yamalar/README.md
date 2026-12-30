@@ -23,3 +23,25 @@ hesaplayıp son geçerli indisin boydan küçük olduğunu ve kaynak
 aritmetiğin sarmadığını ayrıca kanıtmak gerekir. Olumsuz örnekler
 için n elemanlı ve n+1 elemanlı dizileri, sıfır turu ve en büyük
 tam32'yi ayırmak gerekir. Bu dalgada kapıya dokunulmadı.
+
+## C265-002 · Altın sonuç aracı yorumdaki girişi program sayıyor
+
+`tools/altin/sonuc.py` içindeki `kaynaklar`, stdlib/temel ve
+test/ornekler için kaynakta “işlev main()” dizgisinin bulunmasını
+yeterli sayıyor. Aşağıdaki iki satır aynı ayrımı gösterir.
+
+```kem
+/// işlev main() -> tam32 { ver 42; }
+işlev f() -> tam32 { ver 0; }
+```
+
+Tabandaki denetli, karsilastir, matematik ve sayisal modüllerinde
+sırasıyla 2, 1, 2, 2 örnek yorumda. Hiçbirinde giriş simgesi yok.
+İki derleyicinin IR çıktıları dört dosyada birebir aynı.
+`python3 -B tools/altin/sonuc.py --derleyici build/codegen --yenile --isci 1`
+bağlamada dört kez “undefined reference to main” veriyor.
+
+Öneri, kaynak seçimini yorum ve metinleri ayıran sözcük akışında
+gerçek bir üst düzey işlev tanımına bağlamak. Araç testinde salt yorum,
+metin içinde giriş adı, boşluklu gerçek tanım ve hem yorum hem tanım
+bulunan kaynak ayrı ayrı sınanmalı. Araç ve kitaplık görev kapsamı dışında.

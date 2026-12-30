@@ -7,6 +7,8 @@ import sys
 import tempfile
 from time import monotonic
 
+from tablo import denetle_tablo
+
 KOK = Path(__file__).resolve().parent
 KORPUS = Path('test/cg_korpus/cg_lig265.kem')
 RT = Path('build/kdl_runtime.o')
@@ -94,6 +96,7 @@ def ikizler(f, ikili, kod):
 
 
 def kapi(d, ikili):
+    denetle_tablo()
     kod = KORPUS.read_text(encoding='utf-8')
     kos(ikili, '--check', KORPUS)
     ir = kos(ikili, '--llvm', KORPUS)

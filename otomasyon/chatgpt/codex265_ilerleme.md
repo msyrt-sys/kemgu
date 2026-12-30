@@ -46,3 +46,10 @@ paralel koşum eki gereği bu seçimi yürütmedim.
 - 22.45–22.46 · -O2 ve LTO ile kurulan ürünün 34 işte IR'ı
   ölçülen kopyayla aynı. İki kuşakta 374334 satır aynı, 754
   tanı eşit. 748 kaynakta 4101 eşdeğer varyant, 20609 yer, 0 hata.
+- 22.48–22.49 · Taban ikilisi lig265 kapısını üç eksik izle kırdı.
+  Kayıtlı 204 ölçüm ve profili, 24 ek satırı doğruladım. Sıfır süre
+  bozması kırmızı. 15 eski iş, 34 işin birleşik kaynağı, yeni korpus,
+  cg_kuresel, cg_kapanis201_dongu, cg_metin_bayt_sayac ve cg_metin_birikim
+  için 21/21 --checkdump ve 63/63 çapraz IR (arm64, x86_64-none, x86_64)
+  tabanla aynı. Konak farkları yalnız birleşik kaynak ve yeni korpusta.
+  Altın araç önizlemesinde C265-002 doğrulandı.
