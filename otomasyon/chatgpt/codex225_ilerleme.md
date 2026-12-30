@@ -93,3 +93,13 @@ altında. En çok -j2. Tam, geniş ve dayanıklılık takımı yok.
 - C225-001 tabanın iki izlenen gruplu dosyası. Kitaplık değişmedi.
   Belge envanteri araç gereği yalnız kök ve belgeler/ altını sayıyor.
   Bu dalgada bu iki konuma belge eklenmedi.
+
+## Ek olumsuz biçimler · 10.31–10.35
+
+- 24 yeni olumsuz örnek, toplam 106 oldu. Güvensiz blok, küresel
+  okuma, kaydırma genişliği, koşullu yazma, kuyruk kimliği, ikinci
+  azaltma ve başka alt sınır hedefi dahil.
+- 21 ek bozmada 74 numaralı ikinci dal ilk turda kaçtı. Son dalın
+  ataması da sınırla uyuşmadığı için ikinci bir ret nedeni vardı.
+  İki dalın değerleri yer değiştirince yalnız dal sayısı ayırt etti.
+  Tekrarında 74 kırmızı. Tümünü birlikte yeniden çalıştırıyorum.

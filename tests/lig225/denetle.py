@@ -65,6 +65,9 @@ def kontrol(ir, olumsuz):
                       ('indirgeme', r'icmp ult i64 %\d+, 17\n.*icmp ult i64 %\d+, 23\n'),
                       ('kirp', r'@llvm.smin.i32\(i32 %\d+, i32 7\).*@llvm.smax.i32\(i32 %\d+, i32 -5\)'),
                       ('paket', r'zext i32 %\d+ to i64\n  %\d+ = add i64 %\d+, 2\n'),
+                      ('toplu', r'select i1 %\d+, i64 %\d+, i64 2147483647\n'),
+                      ('toplu', r'add i64 %\d+, 1\n  %\d+ = sext i32'),
+                      ('azalan', r'sub i64 0, %\d+\n'),
                       ('azalan', r'icmp sgt i64 %\d+, 0\n')]:
         if not re.search(desen, govde[ad], re.S):
             raise AssertionError((ad, desen))
