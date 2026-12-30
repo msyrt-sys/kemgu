@@ -1,0 +1,12 @@
+# Dalga 248 ilerlemesi
+
+Başlangıç 17.40 TSİ. Görev commit'i `0567c4507`, ebeveyni `3043b446a`.
+Tam, geniş ve dayanıklılık takımları kullanıcı eki uyarınca entegrasyona bırakıldı.
+Seçiciyi her bölümde `python3 -B tools/kapi/kapi_secici.py --taban 0567c4507`
+ile önce denetliyorum. Tam takımı seçerse çalıştırmıyorum.
+
+1. 17.49 · ARM çekirdeği ve PC önkoşulları geçti. Dalga 218 girişinde iki
+   mimaride 7 pencere ölçüldü. Başlangıçta ikinci çeviri kancası ilkini
+   ezince 14 işaret yerine 0 geldi ve ölçüm reddedildi. Ortak geri çağrıyla
+   iki konukta sıra 0..14. Boşta ve altı ek pencereyle ARM 1211456 / 2064480,
+   PC 1539136 / 2392160 bayt. Seçim `test_tumu`.
