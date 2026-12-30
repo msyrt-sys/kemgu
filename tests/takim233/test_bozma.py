@@ -71,3 +71,7 @@ class Bozma(unittest.TestCase):
     def test_guckes(self):
         self.reddet(test_paralel, 'guckes_iscisi', 'min(cpu, sinir)', 'min(cpu, 3)',
                     test_paralel.Paralel, 'test_guckes')
+
+    def test_kesim_sonu(self):
+        self.reddet(test_paralel, 'yazma_suruyor', "if b'KESINTI YAZ BITTI", "if False and b'KESINTI YAZ BITTI",
+                    test_paralel.Paralel, 'test_kesim_sonu')

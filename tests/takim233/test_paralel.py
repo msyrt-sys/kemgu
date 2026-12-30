@@ -10,11 +10,20 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools/kosucu'))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tests/drivers/fs'))
-from guckes_kahin import isci_sayisi as guckes_iscisi
+from guckes_kahin import isci_sayisi as guckes_iscisi, yazma_suruyor
 from paralel233 import isci_sayisi, kanallar
 
 
 class Paralel(unittest.TestCase):
+    def test_kesim_sonu(self):
+        onceki = b'KESINTI YAZ BITTI\n'
+        metin = onceki + b'KESINTI YAZ BASLADI\nKESINTI YAZ BIT'
+        seri = SimpleNamespace(read_bytes=lambda: metin)
+        yazma_suruyor(seri, len(onceki), 4, 40, 22)
+        metin += b'TI\n'
+        with patch('sys.stderr'), self.assertRaisesRegex(AssertionError, 'hedef=40, yazı=22'):
+            yazma_suruyor(seri, len(onceki), 4, 40, 22)
+
     def test_guckes(self):
         with patch.dict(os.environ, KEMGU_208_IS='1'), patch.object(
                 os, 'sched_getaffinity', return_value={0, 1, 2, 3}, create=True) as cpu:

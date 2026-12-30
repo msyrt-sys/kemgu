@@ -105,6 +105,16 @@ def ilk_baslik(w, esp, veri):
     print('GÜÇ KES ilk yazma başlığı AÇIK, açılış kaydından sonra TEMİZ',flush=True)
 
 
+def yazma_suruyor(seri, konum, sira, hedef, n):
+    # Bu satırdan sonra aynı yazıyı kesme olanağı kalmaz. Konuk kabuğa
+    # döndüğünde kalan vCPU süresini beklemek sonucu değiştirmez.
+    if b'KESINTI YAZ BITTI\n' in seri.read_bytes()[konum:]:
+        # Havuz ilk istisnayı iletir. Diğer kesme noktalarının da tanısı kalsın.
+        hata = f'Kesme {sira}: hedef={hedef}, yazı={n}, yazma bitti'
+        print(hata, file=sys.stderr, flush=True)
+        raise AssertionError(hata)
+
+
 def kes(w, esp, veri, sira, hedef, *, hazir=None):
     if hazir is None:
         alt,usb,nvme,sata = imajlar(w,esp,veri,f'g{sira:02d}.')
@@ -127,10 +137,12 @@ def kes(w, esp, veri, sira, hedef, *, hazir=None):
                                         'iops': 0, 'iops_rd': 0, 'iops_wr': iops})
         konum = seri.stat().st_size
         c.input('calistir /ev/bin/guckes.elf')
-        wait_for(p, lambda: b'KESINTI YAZ BASLADI\n' in seri.read_bytes()[konum:], seconds=10)
+        wait_for(p, lambda: b'KESINTI YAZ BASLADI\n' in seri.read_bytes()[konum:], seconds=10, bildirim=seri)
         bas = yazma_sayisi(q,aygit)
         alinan = []
+        son_boy = konum
         def yeter():
+            nonlocal son_boy
             n = yazma_sayisi(q,aygit)-bas
             if hedef is None:
                 _, ayna, gunluk = durum(part)
@@ -140,9 +152,13 @@ def kes(w, esp, veri, sira, hedef, *, hazir=None):
             if kesilsin:
                 alinan.append(n)
                 return True
+            boy = seri.stat().st_size
+            if boy != son_boy:
+                yazma_suruyor(seri, konum, sira, hedef, n)
+                son_boy = boy
             return False
         wait_for(p, yeter, seconds=15, aralik=.002)
-        assert b'KESINTI YAZ BITTI\n' not in seri.read_bytes()[konum:], (sira,hedef,alinan)
+        yazma_suruyor(seri, konum, sira, hedef, alinan[0])
         p.kill()
         assert p.wait(timeout=5) == -signal.SIGKILL, (sira,hedef)
     kirli, ayna, gunluk = durum(part)
