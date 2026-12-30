@@ -67,3 +67,9 @@ Seçim: calistir_arm_masa103 calistir_arm_surucu_ssh calistir_belge_baglari cali
 İlk calistir_masa248 terminalde kırmızı (6428174 > 6200000). Görev tabanının masaüstü güncel modüllerle 6420668. Yapı alanlarını taşımak 70 komut fark etti, çıkarıldı. Çizimi tek başvuruya geçirince 5674716. ARM64 TCG ile calistir_masa248 49 sn, yedi eşik, 1000 kapanış ve 27 bozma geçti. calistir_html264 34 sn, 26/26 ve iki ekran. İlk tekrar grubunda masa261 31 sn, masa254 29 sn, x86_masa100 93 sn, calistir_chatgpt_kopru 66 sn ve kart + 323 test geçti. Ek yol166 denetiminde tabanda ve sonda iki çağrı sayısı uyumsuz. Ayrı konak programında HTML yardımcısı bağımlılığı giderildi ve dogrula.sh iki kaynakta da geçti.
 
 Seçim: calistir_arm_masa103 calistir_arm_surucu_ssh calistir_belge_baglari calistir_belge_kapisi calistir_bm_x86_belge15 calistir_chatgpt_kopru calistir_kapi_kayit calistir_kapi_secici calistir_kullanici_metin calistir_sabotaj158 calistir_senaryo167 calistir_x86_surucu_seri calistir_yol166
+
+### Kaydırma ölçümünün bozması · 22.59
+
+Geçici kay264 deneyini boz.py içinde kalıcılaştırdım. Son görünüm atlandığında ölçüm denetleyicisi 973924 harf ve 14907 satır aynı kaldığı halde 13443278 → 13338334 farkını reddetti. masa231_boy 44 sn, son ELF ARM64 1369328 (+168), PC 1552032 (−4056).
+
+Seçim: calistir_arm_masa103 calistir_arm_surucu_ssh calistir_belge_baglari calistir_belge_kapisi calistir_bm_x86_belge15 calistir_chatgpt_kopru calistir_kapi_kayit calistir_kapi_secici calistir_kullanici_metin calistir_sabotaj158 calistir_senaryo167 calistir_x86_surucu_seri calistir_yol166

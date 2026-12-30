@@ -64,9 +64,32 @@ def sayim_boz():
             raise AssertionError(ad)
 
 
+def kaydirma_boz():
+    # Son görünümü okumazsak harf ve satır sayıları yine doğru çıkar.
+    # Gerçek kapının üçüncü sayıyla reddettiğini denetle.
+    from unittest.mock import patch
+    import hiz
+    s = (d.KOK/'olc.kem.in').read_text(encoding='utf-8')
+    assert s.count('iken k<128') == 1
+    with TemporaryDirectory(dir='build', prefix='kay264-') as td:
+        w = Path(td)
+        p = w/'olc.kem'
+        p.write_text(s.replace('iken k<128', 'iken k<127'), encoding='utf-8', newline='')
+        with patch.object(hiz, 'derle', lambda w, ad, ek: derle(w, ad, p, ek)):
+            try:
+                hiz.olc(w, 1)
+            except AssertionError as e:
+                ad, beklenen, gelen = e.args[0]
+                assert ad == 'yazi' and gelen[:2] == beklenen[:2] and 0 < gelen[2] < beklenen[2]
+                print('KIRMIZI kaydırma', beklenen[2], gelen[2])
+            else:
+                raise AssertionError('Son görünüm eksik')
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     sayim_boz()
+    kaydirma_boz()
     bozmalar()
     masa_boz()
