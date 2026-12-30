@@ -207,8 +207,9 @@ genel işlev tekrarla(s: metin, n: tam32) -> metin {
         eğer toplam < 4096 ve (n & 3) == 0 {
             ver metin_dortlu(s, n);
         }
-        // Orta boyda büyüyebilen metin tamponu son kopyayı kaldırır.
-        eğer boy >= 32 ve toplam >= 4096 ve toplam <= 65536 {
+        // Orta boyda büyüyen tampon son kopyayı kaldırır. Kısa
+        // parçalarda her eklemedeki çağrı gideri daha ağır basar.
+        eğer boy >= 512 ve toplam <= 65536 {
             ver metin_yinele(s, n);
         }
         eğer boy >= 32 ve toplam >= 4096 ve toplam < 2147483647 {
