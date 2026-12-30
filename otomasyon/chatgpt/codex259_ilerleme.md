@@ -105,3 +105,30 @@ Kök make ile sürücü tanımları gereken hedeflerde
 uyg192 için ikinci dosya tests/drivers/mk/192-uyg.mk. Hazır ARM
 çekirdeğini kullanan çağrılarda D84_ARM_HAZIR=1. Tüm konuklar sırayla
 koştu. Diskler build altındaydı.
+
+## Kapanış
+
+21.21 TSİ, yaklaşık 31 dakika. Altı bölüm ile ikinci ve üçüncü tur
+tamamlandı. Görevin 14 kapısı, köprü ve iki ek kapı rc=0. İlk
+üretim denetimi ve lint eski yüzey haritasını reddetti. Bütün
+kaynaklar kaydedildikten sonra tek `make -j1 uretilenler_yenile`
+çağrısı yalnız belgeler/KAPI_YUZEY_HARITASI.md içinde kapı sayısını
+485'ten 486'ya çıkardı. Sabotaj envanteri zaten günceldi.
+
+| Son denetim | rc | Süre (sn) | Sonuç |
+|---|---:|---:|---|
+| calistir_sabotaj158 | 0 | 3 | 1.159 kayıt, 430 çözülemeyen, 0 hata. Geniş takım yaş kaydı yok |
+| calistir_kapi_kayit | 0 | 3 | 1.318 canlı satır, 1.064 kapı |
+| calistir_kapi178 | 0 | 3 | 10 sınama, 4 bozma reddi |
+| calistir_kapi_kapsam | 0 | 1 | 631/631 |
+| calistir_uretilenler | 0 | 5 | 65 güncel, 0 yenileme |
+| calistir_belge_baglari | 0 | 2 | 163 belge |
+| calistir_tarif_tasinabilir | 0 | <1 | 227 dosya |
+| lint | 0 | 8 | Uyarı ve atlama yok |
+
+Son seçici önizlemesi h0/k120 için 18 hedef gösterdi. Paralel koşum
+eki uyarınca test_secili yürütülmedi. Tam, geniş ve dayanıklılık
+takımları koşulmadı. ARM64 seri döngüsü ve yerleşik araç farkları
+C259-003/004'te, ASCII harf sınırı C259-005'te kayıtlı. Görev
+commit'ine göre 18 yol kapsamda. git diff --check h0/k120 temiz.
+Görev dosyası değişmedi. Yerel dalda birleştirme, push ve PR yok.
