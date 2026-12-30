@@ -24,3 +24,7 @@ Yalnız yerel commit. Ölçümler Linux'ta, elle çalıştırılan ikililer sini
   değişiklik, 3.456 IR, 2.294 ret, sıfır fark. Var olan bicim_test.py 3/3.
   Her geçişte satır eklemek üç sabit nokta, a + a → a + 3 hem modül hem
   tüketicisinde iki LLVM karşılaştırmasını düşürdü (1). Ürün değişmedi.
+- [x] 5 · 19.27–19.28 · duzenle.py 6,96 sn, 20.000 düzenleme, 19.746
+  tanılı sürüm, 4.000 sorgu, 206 tam metin eşliği. 100 adımda kesme, tam
+  karşılaştırmada tanıyı silme ve taze metni bozma sırasıyla 100, 97 ve
+  1. adımda çıkış 1. Son geçerli metinde tanı yok, tanım doğru.
