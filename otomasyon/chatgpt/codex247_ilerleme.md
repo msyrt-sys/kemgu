@@ -34,3 +34,10 @@ Seçim önizlemesi `python3 -B tools/kapi/kapi_secici.py --taban 3bddef794`.
   çözme maliyeti için yeni listenin sınırını yeniden ölçtüm. Beşer
   açılışta 24 tur okuma 105.655 → 101.550, 16 tur liste 47.928 → 45.309.
   Sektör adedi ve maliyet bozması kırmızı. Seçici tam takım önerdi.
+- [x] 5 · 17.56–17.58. iz.py --taban 7 sn. 40.000 NVMe, 30.000 AHCI
+  ve 30.000 USB isteğinde veri, sıra, son imaj ve 9.085 FLUSH eşit.
+  Üç aygıtta beşer bozma reddedildi. Aynı adlı Python modüllerinin
+  yükleme sırasını düzelttim. Ayrıca rastgele.py --uzun gerçek microvm
+  üzerinde 10 × 10.000 isteği eski ve toplu kipte bağımsız çalıştırdı.
+  20 açılış 48 sn, her iki kipte 9.040 FLUSH. Silinen ve yeri değişen
+  FLUSH, kesik disk iki kipte de kırmızı. Seçici tam takım önerdi.

@@ -21,9 +21,9 @@ TUR = {
 }
 
 
-def kur(w, ad, adet, eski):
+def kur(w, ad, adet, eski, yukle=suruculer):
     w.mkdir()
-    suruculer(w, eski)
+    yukle(w, eski)
     shutil.copytree(Path('tests/drivers')/ad, w/'tests/drivers'/ad)
     durum, sahte, ayar = TUR[ad]
     yanit = 'sahte_'+('depo' if ad == 'usb' else ad)
@@ -103,7 +103,7 @@ def denetle(ad, tohum, adet, iz, disk, flush):
 DESEN = [bytes((t+j*31)&255 for j in range(512)) for t in range(256)]
 
 
-def esle(ad, taban=True, dene=None):
+def esle(ad, taban=True, dene=None, yukle=suruculer):
     dilim = 40 if ad == "nvme" else 30
     adet = 1000
     ozet = sha256()
@@ -111,7 +111,7 @@ def esle(ad, taban=True, dene=None):
         w = Path(td)
         yollar = [kur(w/'yeni', ad, adet, False)]
         if taban:
-            yollar.append(kur(w/'eski', ad, adet, True))
+            yollar.append(kur(w/'eski', ad, adet, True, yukle))
         say = Counter()
         for i in range(dilim):
             tohum = chr(1+i+dict(nvme=0, ahci=40, usb=70)[ad])
