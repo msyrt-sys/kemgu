@@ -11,6 +11,7 @@ import test_acilis
 import test_evre
 import test_imaj
 import test_nesne
+import test_rapor
 
 
 class Bozma(unittest.TestCase):
@@ -29,6 +30,10 @@ class Bozma(unittest.TestCase):
 
     def test_kapanis(self):
         self.reddet(test_evre, 'paylastir', 'i > son:', 'i >= son:', test_evre.Evre('test_iki_konuk'))
+
+    def test_kirmizi_cift(self):
+        self.reddet(test_rapor, 'esli', "g['önce'][1] == g['sonra'][1] == '0'",
+                    "g['sonra'][1] == '0'", test_rapor.Rapor('test_ikili'))
 
     def test_imaj(self):
         self.reddet(test_imaj.imaj243, 'paylas', '(k, ozet(v))', 'ozet(v)',
