@@ -100,6 +100,23 @@ def tablo():
     return kayit
 
 
+# Beklentiler için Python hesabı: (0+4)//5, 2*6, "F-"+str(1).
+IKINCI = {
+    "tepsi": [("0", 0, "0")],
+    "kasa": [("+2", 0, "12"), ("+0", 1, "geçersiz")],
+    "fis": [("0", 0, "iptal"), ("1", 0, "F-1")],
+}
+ILETILER = ("a", "çay", "ıhlamur", "123456789")
+
+
+def sinamalar(tur=2):
+    kayit = tablo()
+    if tur >= 2:
+        for ad, ek in IKINCI.items():
+            kayit[ad].extend(ek)
+    return kayit
+
+
 def aktar(ham):
     # Bağlantı başına tek kısa ileti. Okuma sınırı UTF-8 harfini de bölebilir.
     with socket.socket() as sunucu:
@@ -116,7 +133,7 @@ def aktar(ham):
 
 def ag(okuyucu, yazici, dizin):
     yol = dizin / "ileti"
-    for s in ("a", "çay", "ıhlamur", "123456789"):
+    for s in ILETILER:
         ham = f"{len(s.encode())}:{s}"
         veri = calistir(yazici, [s], 0, ham + "\n")
         yol.write_bytes(aktar(veri[:-1]))
@@ -134,14 +151,14 @@ def dene():
         d = Path(td)
         okuyucu = dersler(d)
         yollar = kaynaklar()
-        kayit = tablo()
+        kayit = sinamalar()
         for ad, ornekler in kayit.items():
             ikili = derle(yollar[ad], d)
             for s, kod, beklenen in ornekler:
                 calistir(ikili, [s], kod, beklenen + "\n")
             if ad == "duyuru":
                 ag(okuyucu, ikili, d)
-        print("12 uygulama, 24 tablo örneği geçti")
+        print(f"12 uygulama, {sum(map(len, kayit.values()))} girdi geçti")
 
 
 if __name__ == "__main__":

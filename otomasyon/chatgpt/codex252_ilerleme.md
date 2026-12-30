@@ -50,3 +50,6 @@ VARSAYIM — Bir kılavuzun örneklerini sınama gücüyle ölçtüm.
 İlk turda program başına üç derlenebilir bozma, tabloda 24 girdi ve
 duyurunun dört ağ girdisi ile 26/36 yakalandı. Tepsi, kasa, fiş ve
 mutfak birer bozma yakaladı. Eşitliği kılavuz sırasıyla çözdüm.
+- **19.32 · Tur 2** — Tepsiye sıfır, kasaya satış ve sıfır,
+  fişe iptal ve ilk numara eklendi. 29 girdi geçti. 32/36 yakalandı.
+  Mutfak iki, pay ve teklif birer bozmayı kaçırdı.

@@ -3,7 +3,7 @@ from pathlib import Path
 import shutil
 import tempfile
 
-from kapi import calistir, derle, kaynaklar, tablo
+from kapi import ILETILER, calistir, derle, kaynaklar, sinamalar
 
 # Aynı uygulamanın üç farklı davranışını kaynakta tek tek değiştir.
 BOZ = {
@@ -24,11 +24,11 @@ BOZ = {
 
 def olc():
     yollar = kaynaklar()
-    sinamalar = tablo()
+    ornekler = sinamalar()
     # Ana kapıdaki ağ aktarımında da yazıcının çıktısı karşılaştırılır.
-    for s in ("a", "çay", "ıhlamur", "123456789"):
-        sinamalar["duyuru"].append((s, 0, f"{len(s.encode())}:{s}"))
-    if sinamalar.keys() != BOZ.keys():
+    for s in ILETILER:
+        ornekler["duyuru"].append((s, 0, f"{len(s.encode())}:{s}"))
+    if ornekler.keys() != BOZ.keys():
         raise ValueError("Bozma listesi uygulamalarla farklı")
     with tempfile.TemporaryDirectory(dir="build") as td:
         d = Path(td)
@@ -41,7 +41,7 @@ def olc():
                     raise ValueError((ad, eski))
                 kaynak.write_text(asil.replace(eski, yeni), encoding="utf-8", newline="")
                 ikili = derle(kaynak, d)
-                for girdi, durum, cevap in sinamalar[ad]:
+                for girdi, durum, cevap in ornekler[ad]:
                     try:
                         calistir(ikili, [girdi], durum, cevap + "\n")
                     except ValueError as hata:
