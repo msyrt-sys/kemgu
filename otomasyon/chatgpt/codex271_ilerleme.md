@@ -55,3 +55,8 @@ Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız ön
    19/20/23/25 ile reddedildi. Ardından ayrı --sayfa isteğini ekleyince
    ARM'de kablo sonrası yeni GET yerel eşe gelmedi. Tanı koşusu
    -105'i gösterdi. Bu ek senaryo sonraki düzeltmeyle kaydedilecek.
+9. 00.30 · --sayfa tam çıktısı ve dosya indirme tamponu düzeltmesiyle
+   calistir_arac271 33,20 sn (Python konuk koşucusu). C271-003
+   istemciye de uygulandı. İlk çağrıda -105 zorlanınca 15,95 sn'de geçti,
+   koşulu -104 yapınca reddedildi. Yanlış sayfa adresi de kırmızı.
+   Eş kabul tavanı 5 saniyelik konuk bütçesi ve yük için 10 saniye.

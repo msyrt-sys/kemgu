@@ -29,6 +29,9 @@ BOZMALAR = [
     ("sunucu", "deneme<20", "deneme<0", "AssertionError: b'Port dinlenemedi."),
     ("kos", "arm, pc = sonuclar", "sonuclar['x86_64']['dns'] = ('', 0)\n        arm, pc = sonuclar", "AssertionError: ('mimari farkı', ['dns'])"),
     ("senaryo", "('iki.txt', 200, ON)", "('iki.txt', 200, ON[::-1])", "AssertionError: iki.txt"),
+    ("senaryo", "URL+'/sayfa\\n'+TAM.decode()", "URL+'/yanlis\\n'+TAM.decode()", "AssertionError: ('sayfa'"),
+    ("indir", "değişken n: tam64=kh_indir_kip(&değişken o,url,dosya,azami,devam);", "değişken n: tam64= -105;", "ARAC271 OK"),
+    ("indir", "n== -105 ve o.ag<0", "n== -104 ve o.ag<0", "AssertionError: ('indir', 'indir hata -105"),
 ]
 
 
@@ -47,6 +50,10 @@ def boz(ad, eski, yeni, iz):
                 s = s.replace(yer, f"(Path('{td}/{ad}.kem') if ad=='{ad}' else {yer})")
             if p.stem == ad:
                 assert s.count(eski) == 1, eski
+                if eski == 'n== -105 ve o.ag<0':
+                    yer = 'değişken n: tam64=kh_indir_kip(&değişken o,url,dosya,azami,devam);'
+                    assert s.count(yer) == 1
+                    s = s.replace(yer, 'değişken n: tam64= -105;')
                 if eski == 'deneme<20':
                     yer = 'değişken fd: tam64=kag_dinle(port,1,8);'
                     assert s.count(yer) == 1

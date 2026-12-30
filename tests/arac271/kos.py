@@ -114,7 +114,7 @@ if __name__ == '__main__':
         with TemporaryDirectory(dir='build', prefix='a271-') as td, socket.socket() as es:
             es.bind(('127.0.0.1', 0))
             es.listen()
-            es.settimeout(6)
+            es.settimeout(10)
             with konuk(Path(td).resolve(), ad == 'arm64', a.pc, es.getsockname()[1], a.olc) as c:
                 print('hazır', round(monotonic()-bas, 2))
                 sonuclar[ad], c.dosya = dene(c, es)

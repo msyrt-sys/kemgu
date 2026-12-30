@@ -296,6 +296,7 @@ işlev indir_hata(n: tam64,url: metin) -> tam64 {
     değilse eğer n== -27 { kag_satir("Boyut sınırı aşıldı. Daha küçük bir dosya seçin."); }
     değilse eğer n== -40 { kag_satir("Çok fazla yönlendirme var. Son adresi doğrudan deneyin."); }
     değilse eğer n== -74 { kag_satir("Yanıt doğrulanamadı. Adresi denetleyip yeni bir dosyaya indirin."); }
+    değilse eğer n== -105 { kag_satir("Ağ tamponu ayrılamadı. Açık bağlantıları azaltıp yeniden deneyin."); }
     değilse eğer n== -110 { kag_satir("Zaman aşımı. Ağ bağlantısını denetleyip yeniden deneyin."); }
     değilse eğer n== -12 { kag_satir("Bellek ayrılamadı. Daha küçük bir dosya deneyin."); }
     değilse { kag_satir("İndirme başarısız. Bağlantıyı ve hedef dizinin yazma iznini denetleyin."); }
@@ -363,6 +364,15 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         // Ad çözümü beklerken de hedef belli olsun. URL sorgusunu günlüğe yazma.
         eğer ilerleme { kag_satir(metin_birlestir("indir başlıyor ",dosya)); }
         değişken n: tam64=kh_indir_kip(&değişken o,url,dosya,azami,devam);
+        // Ardışık GET'lerde kapanan soketlerin yuvaları henüz dönmemiş
+        // olabilir. Açık oturumu veya başka bir hatayı yeniden deneme.
+        değişken deneme: tam32=0;
+        iken n== -105 ve o.ag<0 ve deneme<20 {
+            değişken bekleme: tam64=sis_uyu(250);
+            eğer bekleme<0 { n=bekleme; }
+            değilse { n=kh_indir_kip(&değişken o,url,dosya,azami,devam); }
+            deneme=deneme+1;
+        }
         eğer n<0 {
             kh_kapat(&değişken o); kh_bilet_birak(&değişken o);
             eğer metin_uzunluk(o.son_hata)!=0 { kag_satir(o.son_hata); }

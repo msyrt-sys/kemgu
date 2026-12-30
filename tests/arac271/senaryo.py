@@ -130,6 +130,12 @@ def dene(c, es):
     isler['yavas'] = (b, 0)
     dosya['yavas'] = TAM
     assert len(isler) == 30, len(isler)
+    # Tarayıcı protokolüne komut satırı ilerlemesi veya tanı karışmamalı.
+    c.basla(f'baslat indir --sayfa {URL}/sayfa')
+    with istek(es, '/sayfa') as s:
+        s.sendall(yanit(TAM, ek='Content-Type: text/html; charset=utf-8\r\n'))
+        b = sonuc(c, 'indir', c.bitir(), 0)
+        assert b == URL+'/sayfa\n'+TAM.decode(), ('sayfa', b)
     ilerleme(c, es, dosya)
     kablo(c, es, dosya)
     sunucu(c)
