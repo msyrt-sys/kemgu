@@ -1,7 +1,9 @@
 """RAM panelinde 10000 olay boyunca her ekranı eksiksiz karşılaştır."""
+import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from olc231 import olc
+from piksel import govde
 
 D = Path(__file__).parent
 
@@ -18,10 +20,26 @@ def kaynak(s):
     return s + olc.oku(D/'dizi.kem.in')
 
 
-def hazirla(w):
+def eski_cizim(s, taban):
+    # Yalnız tam panelin geri çağrılarına tabandaki gövdeleri bağla.
+    # Olağan kapı sığ klonda da çalışır, Git geçmişine ihtiyaç duymaz.
+    adlar = ('masa_parca_icerik', 'masa_parca_simge', 'masa_simge_satiri',
+             'term_gorunum', 'term_govde', 'term_glif_ciz', 'masa_satir_doldur', 'masa_doldur')
+    eski = ''.join(govde(taban, ad) for ad in adlar)
+    for ad in adlar:
+        eski = eski.replace(ad+'(', 'eski231_'+ad+'(')
+    yer = 'masa_satir_doldur,masa_parca_icerik,masa_parca_simge);'
+    i = s.index('işlev dizi231(')
+    return s[:i]+olc.degis(s[i:], yer, 'eski231_'+yer.replace(',', ',eski231_'))+eski
+
+
+def hazirla(w, taban=None):
     p = w/'masaustu.kem'
     elf = w/'masaustu.elf'
-    p.write_text(kaynak(olc.oku(olc.KAYNAK)), encoding='utf-8', newline='')
+    s = kaynak(olc.oku(olc.KAYNAK))
+    if taban:
+        s = eski_cizim(s, olc.oku(taban))
+    p.write_text(s, encoding='utf-8', newline='')
     olc.m.derle('build/codegen', p, elf, arm=True)
     return elf.read_bytes()
 
@@ -34,6 +52,9 @@ def kos(w, elf):
 
 
 if __name__ == '__main__':
+    p = argparse.ArgumentParser()
+    p.add_argument('--taban', type=Path, help='Eski masaustu.kem ile tam çizim')
+    a = p.parse_args()
     with TemporaryDirectory(dir='build', prefix='d231-') as td:
         w = Path(td).resolve()
-        kos(w, hazirla(w))
+        kos(w, hazirla(w, a.taban))

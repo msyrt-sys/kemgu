@@ -14,6 +14,8 @@ def alan():
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Denetimler kapalı')
     with TemporaryDirectory(dir='build', prefix='a231-') as td:
         w = Path(td)
         kod = oku(Path(__file__).with_name('alan.kem.in'))+alan()

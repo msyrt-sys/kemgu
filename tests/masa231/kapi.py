@@ -36,7 +36,7 @@ def denetle(ad, sat, mim):
         return 'arka plan'
 
 
-def kapi(arm):
+def kapi(arm, dosya=olc231.olc.KAYNAK):
     mim = 0 if arm else 1
     olc = olc231.olc
     taban = [s.split('\t') for s in olc.oku(Path(__file__).with_name('taban.tsv')).splitlines()]
@@ -60,7 +60,7 @@ def kapi(arm):
         gorulen.append(ad)
 
     with patch.object(olc, 'eslik', kare):
-        sonuc = olc231.kos(arm, True)
+        sonuc = olc231.kos(arm, True, dosya)
     assert gorulen == list(sonuc) == list(TAVAN)
     for ad, sat in sonuc.items():
         n, p, a = sat

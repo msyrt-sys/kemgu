@@ -1,5 +1,6 @@
 """Aynı olay zincirinde masaüstü ELF komutları ve sunulan piksel sayıları."""
 import argparse
+from hashlib import sha256
 import os
 from pathlib import Path
 import sys
@@ -81,4 +82,11 @@ if __name__ == '__main__':
     p.add_argument('--rgb', action='store_true')
     p.add_argument('--kaynak', type=Path, default=olc.KAYNAK)
     a = p.parse_args()
-    print(kos(not a.x86, a.rgb, a.kaynak))
+    eslik = olc.eslik
+
+    def ozet(ad, ham, tam):
+        eslik(ad, ham, tam)
+        print('RGB231', ad, sha256(ham).hexdigest())
+
+    with patch.object(olc, 'eslik', ozet):
+        print(kos(not a.x86, a.rgb, a.kaynak))

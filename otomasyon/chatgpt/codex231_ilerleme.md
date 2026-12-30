@@ -59,3 +59,13 @@ Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı.
    1352464 ve x86 1596840 → 1551784 bayt. masa231_boy her iki üretim
    dosyasını denetliyor. 1572864 geçiyor, bir bayt fazlası reddediliyor.
    Seçici test_tumu. x86 kabuk tahliyesi 150 tekrarda sıfır artış.
+
+10. 13.06 — Son çizimle calistir_masa231 40,71 sn, masa231_pc 29,28 sn.
+    Hazır çekirdek, yeni ölçüm ELF'leri, dizi ve üretim ELF'leri önbellekte.
+    24/24 taban özeti ve tam çizim eşit, 2 × 36 eşik bozması ve 10000
+    RAM ekranı geçti. Ölçüm ELF'leri 1348432 ve 1535432 bayt. ARM kabuk
+    tahliyesi 120 × 10, ikinci yarı sıfır büyüme. Tahliyesiz örnek beklendiği
+    gibi belleği tüketti. calistir_uyg192, calistir_chatgpt_kopru (323),
+    calistir_masa218 ve masa218_pc (50'şer olay) yeşil. Seçici test_tumu.
+    Ek bozma betiğinin ilk denemesinde geçici kaynak yerine asıl kaynak
+    derlendi. Bu denemeyi saymadım. Artık her bozma dosyadan veriliyor.
