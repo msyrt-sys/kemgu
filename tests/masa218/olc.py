@@ -14,7 +14,6 @@ from cizim135 import fare, tus, m
 from psf_kahin import screendump
 
 KAYNAK = Path('test/kullanici/masaustu.kem')
-D = Path(__file__).parent
 OLAY = {
     'bos': (),
     'tut': fare(138, 76),
@@ -81,7 +80,6 @@ TUSLAR = {
 for ad, (olay, kosul) in TUSLAR.items():
     OLAY[ad] = olay
     KONTROL[ad] = kosul
-
 
 
 def oku(p):
@@ -317,7 +315,21 @@ if __name__ == '__main__':
     os.environ['KEMGU_HIZLANDIRICI'] = 'tcg'
     ap = argparse.ArgumentParser()
     ap.add_argument('--x86', action='store_true')
-    ap.add_argument('--rgb', action='store_true')
+    kip = ap.add_mutually_exclusive_group()
+    kip.add_argument('--rgb', action='store_true')
+    kip.add_argument('--trafik', type=Path, metavar='KAYNAK',
+                     help='İlk 12 olayda renkli iz yazımlarını da RAM kopyasına kat')
     args = ap.parse_args()
+    s = oku(args.trafik or KAYNAK)
+    if args.trafik:
+        # Taban ve güncel gövdeye aynı iş yükü. Eski liste 512 kayıtta
+        # kesildiğinden kapasiteyi iki tarafta da ölç, burada dayatma.
+        for ad in TUSLAR:
+            del OLAY[ad]
+        del KONTROL['liste']
+        # İzde yalnız gerçekten yazılmış sekizli satırları say. Sıcak
+        # döngüdeki ek sayaç bu yüzden kapının komut ölçümünde yok.
+        yer = 'term_sayi_koy(q,0,a); term_sayi_koy(q,1,b);'
+        s = degis(s, yer, 'sayac218(1,8); '+yer)
     with TemporaryDirectory(dir='build', prefix='m218-') as td:
-        kos(Path(td).resolve(), not args.x86, oku(KAYNAK), args.rgb)
+        kos(Path(td).resolve(), not args.x86, s, args.rgb)
