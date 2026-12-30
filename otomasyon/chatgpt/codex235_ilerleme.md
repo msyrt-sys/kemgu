@@ -22,3 +22,8 @@ Son paralel koşum kuralı geçerli. Her bölümde seçiciyi çalıştırmadan �
   önceki bölümde eksik kalan 4 ileti kırmızıdan yeşile döndü. Boş else
   gövdesi yapı değeri olarak okunduğu için ilk deneme sessiz kaldı.
   Belirteç dökümünde P101 son kapanışta. Var olan else önerisi kullanıldı.
+- [x] 5 · 14.40 · Seçim tam takım. Eski ve yeni kurucu IR'ından
+  llc -O2 ile üretilen ARM64 gövdelerinde komut farkı dört girişte
+  −2, −2, −2, −3. Aynı ikiliyle üç ölçüm birebir. İlk sayaçta uzun
+  bloklar ADD sınırına takıldı, 4095'te ayırıp yeniden kurdum.
+  Konak ve iki çıplak hedefin her birinde 727 aynı IR ve 52 aynı ret.
