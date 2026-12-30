@@ -6,3 +6,11 @@ dayanıklılık takımı yok. Şemsiye seçilirse bölüm kapıları kullanılı
 
 1. 02.40 · [Erişim envanteri](../../docs/drivers/codex278_erisim.md).
    Üretim ELF boyu x86_64 1.565.104, ARM64 1.374.808 bayt.
+   make -j1 test_secili TABAN=9f1d15994 geçti. 383 sn, iki hedef,
+   9/9 kol, 178 komut, atlama yok. calistir_kem_os_arm geçti.
+
+2. 02.49 · Alt+Insert, işaretçi, onay seçimi, sayaçta seçim korunumu.
+   Taban QEMU iki düğmede de 0x223042 döndürdü. Yeni ARM64 üretim
+   ELF'i ile 2/2 iş, beş RGB kontrolü, 31 sn. Tek virtio klavye.
+   Yedi uygulama kolu aynı oturum yazımını paylaşıyor.
+   Seçici yeni klasörü tanımıyor, test_tumu önerdi. Koşulmadı.
