@@ -1,0 +1,6 @@
+tests/aygit247/*	calistir_x86_surucu_depolama
++tests/drivers/mk/247-aygit.mk	calistir_x86_surucu_depolama calistir_kapi_kayit
++drivers/virtio/blk_toplu.kem	calistir_x86_surucu_depolama
++drivers/fs/fat32_dizin.*	calistir_x86_surucu_depolama
+docs/drivers/codex247*	calistir_belge_baglari
+otomasyon/chatgpt/codex247*	calistir_belge_baglari
