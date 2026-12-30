@@ -1,0 +1,62 @@
+kullan drivers::fs::fat32_bpb::{ bpb_coz };
+kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele, fat_sektor_oku };
+
+işlev sektor247(bar: tam64,s: &değişken NvmeDurum,lba: tam64,say: &değişken Say238) -> sonuç<mantıksal,metin> {
+    eşleş nvme_oku(s,lba,1) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ver sur238(bar,s,say);
+}
+
+işlev dosya247(bar: tam64,s: &değişken NvmeDurum,f: &değişken FatSektor,say: &değişken Say238,liste: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken i: tam32=0;
+    iken i<16 {
+        eğer liste {
+            eşleş fat_sektor_listele(f,"/") {
+                tamam(xs)=>{
+                    ayrac238();
+                    ver tamam(dizi_boyut(xs)==3 ve metin_esit(xs[0].ad,"dalga8.txt") ve xs[0].boyut==1300 ve
+                        metin_esit(xs[1].ad,"belgeler") ve xs[1].dizin_mi ve metin_esit(xs[2].ad,"merhıba.txt"));
+                }
+                hata(e)=>{eğer değil metin_esit(e,"gerekli") {ver hata(e);}}
+            }
+        } değilse {
+            eşleş fat_sektor_oku(f,"/belgeler/not.txt") {
+                tamam(b)=>{
+                    ayrac238();
+                    değişken veri: metin="Bagimsiz FAT32 yazicisi";
+                    değişken n: tam32=metin_uzunluk(veri);
+                    eğer dizi_boyut(b)!=n+1 veya b[n]!=10 {ver tamam(yanlış);}
+                    değişken j: tam32=0;
+                    iken j<n { eğer b[j]!=(metin_bayt(veri,j) olarak dtam8) {ver tamam(yanlış);} j=j+1; }
+                    ver tamam(doğru);
+                }
+                hata(e)=>{eğer değil metin_esit(e,"gerekli") {ver hata(e);}}
+            }
+        }
+        eşleş sektor247(bar,s,f.gerekli,say) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eşleş fat_sektor_koy(f,f.gerekli,s.sonuc) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        i=i+1;
+    }
+    ver hata("sektor siniri");
+}
+
+işlev akis238(bar: tam64,s: &değişken NvmeDurum) -> sonuç<metin,metin> {
+    değişken kur: Say238=bos238();
+    eşleş sur238(bar,s,&değişken kur) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    değişken i: tam32=0;
+    iken i<2 {
+        değişken say: Say238=bos238();
+        ayrac238();
+        eşleş sektor247(bar,s,0,&değişken say) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eşleş bpb_coz(s.sonuc) { hata(e)=>{ver hata("bpb");} tamam(b)=>{
+            eşleş fat_sektor_yeni(b) { hata(e)=>{ver hata(e);} tamam(v)=>{
+                değişken f: FatSektor=v;
+                eşleş dosya247(bar,s,&değişken f,&değişken say,i==1) {
+                    hata(e)=>{ver hata(e);} tamam(ok)=>{eğer değil ok {ver hata("FAT verisi");}}
+                }
+            } }
+        } }
+        rapor238(say.oku,say.yaz,say.bekle,say.us);
+        i=i+1;
+    }
+    ver tamam("FAT247");
+}

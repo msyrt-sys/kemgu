@@ -69,10 +69,10 @@ def kaynak(ad):
     return s+ilk+istek+son
 
 
-def derle(w, ad, taban):
-    suruculer(w, taban)
+def derle(w, ad, taban, program=None, kur=suruculer):
+    kur(w, taban)
     (w/'runtime').symlink_to(Path('runtime').resolve(), target_is_directory=True)
-    yaz(w/'k.kem', kaynak(ad))
+    yaz(w/'k.kem', kaynak(ad) if program is None else program)
     ir = sp.check_output([Path('build/codegen').resolve(), '--llvm', '--mimari',
                           'x86_64-none', 'k.kem'], cwd=w)
     ir = sp.check_output(['awk', '-f', 'test/strip_defined_declares.awk'], input=ir).decode('utf-8')
@@ -113,15 +113,15 @@ def sayac(w, tablo, aralik):
     sp.run(['cc', '-O2', '-Wall', '-Werror', '-fPIC', '-shared', w/'say.c', '-o', w/'say.so'], check=True)
 
 
-def sifirla(w, tablo):
-    d = [0, len(tablo), 6, *tablo, *([0]*6*len(tablo))]
+def sifirla(w, tablo, adet=6):
+    d = [0, len(tablo), adet, *tablo, *([0]*adet*len(tablo))]
     (w/'say').write_bytes(struct.pack(f'={len(d)}Q', *d))
 
 
-def oku_sayac(w, tablo):
+def oku_sayac(w, tablo, beklenen=6):
     d = (w/'say').read_bytes()
     n, boy, adet, *v = struct.unpack(f'={len(d)//8}Q', d)
-    assert n == 12 and adet == 6 and v[:boy] == list(tablo), (n, boy, adet)
+    assert n == 2*beklenen and adet == beklenen and v[:boy] == list(tablo), (n, boy, adet)
     return [{k: x for k, x in zip(tablo.values(), v[i*boy:(i+1)*boy]) if x}
             for i in range(1, adet+1)]
 

@@ -1,5 +1,5 @@
 // FAT32 kısa ad ve sıralı LFN birleştirme; hatalı LFN kısa ada düşer.
-kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, yaz_le16 };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32 };
 kullan drivers::ortak::utf8::{ utf16le_coz, utf8_kodla };
 genel yapı DizinGirdisi { genel ad: metin; genel ozellik: tam32; genel ilk_kume: tam64; genel boyut: tam64; genel dizin_mi: mantıksal; genel tarih: tam32; genel saat: tam32; }
 
@@ -55,7 +55,7 @@ işlev lfn_metin(b: Dizi<dtam8>, birim: tam32) -> metin {
     değişken ascii: mantıksal = doğru;
     değişken bitti: mantıksal = yanlış;
     iken n < birim ve değil bitti {
-        değişken kod: tam32 = oku_le16(b, n * 2);
+        değişken kod: tam32 = (b[n*2] olarak tam32) | ((b[n*2+1] olarak tam32)<<8);
         eğer kod == 0 veya kod == 65535 { bitti=doğru; }
         değilse {
             eğer kod > 127 { ascii = yanlış; }
@@ -108,7 +108,11 @@ genel işlev dizin_parcalari(bloklar: Dizi<Dizi<dtam8>>,hedef: metin) -> sonuç<
                 eğer gecerli {
                     değişken i: tam32 = 0;
                     iken i < 13 {
-                        yaz_le16(lfn, ((sira - 1) * 13 + i) * 2, oku_le16(b, ofs + lfn_ofset(i)) olarak tam64);
+                        // Doğrulanmış 32 baytlık kayıttan UTF-16LE birimini
+                        // sayıya çevirip yeniden kodlamadan olduğu gibi taşı.
+                        değişken dst: tam32=((sira-1)*13+i)*2;
+                        değişken src: tam32=ofs+lfn_ofset(i);
+                        lfn[dst]=b[src]; lfn[dst+1]=b[src+1];
                         i = i + 1;
                     }
                     beklenen = beklenen - 1;

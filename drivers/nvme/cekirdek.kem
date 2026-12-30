@@ -185,11 +185,11 @@ genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
         }
         s.adim=24; ver GcIstek::Yaz32(zil(s,yanlış),son olarak tam64);
     }
-    // Kısa yoklamalarda aynı durum yazmacına gitme. İlk turda ve her ms
-    // CFS denetlenir. Aradaki bir turda faz geldiyse kabulden önce de denetle.
+    // G/Ç kuyruğunda ilk ms içinde yalnız fazı yokla. Faz gelirse kimliği
+    // yeniden okumadan önce CFS denetlenir. Yönetim ilk okumayı da korur.
     eğer s.adim == 24 veya s.adim == 27 {
         eğer s.adim == 24 { s.beklenen_us=0; }
-        eğer s.beklenen_us>0 ve s.beklenen_us<1000 { ver cq_oku(s); }
+        eğer (s.hazir veya s.beklenen_us>0) ve s.beklenen_us<1000 { ver cq_oku(s); }
         s.adim=25; ver GcIstek::Oku32(28);
     }
     eğer s.adim == 25 veya s.adim == 37 {
@@ -203,7 +203,7 @@ genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
         eğer dizi_boyut(y.baytlar)!=16 { ver nvme_hata(s,"nvme cq boyu"); }
         değişken faz: mantıksal=s.aq_faz; eğer s.hazir { faz=s.io_faz; }
         eğer ((oku_u8(y.baytlar,14)&1)!=0)!=faz { ver bekle(s,27); }
-        eğer s.beklenen_us>0 ve s.beklenen_us<1000 { s.adim=37; ver GcIstek::Oku32(28); }
+        eğer (s.hazir veya s.beklenen_us>0) ve s.beklenen_us<1000 { s.adim=37; ver GcIstek::Oku32(28); }
         değişken oku: GcIstek=cq_oku(s); s.adim=31; ver oku;
     }
     eğer s.adim == 31 {
@@ -274,6 +274,10 @@ genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
     eğer s.adim == 30 {
         eğer dizi_boyut(y.baytlar) != s.parca*s.blok_bayt { ver nvme_hata(s,"nvme kisa veri"); }
         // İlk geçerli DMA yanıtında bütün okumanın boyu hâlâ kalan kadardır.
+        // Tek parçanın doğrulanmış BellekOku görüntüsü zaten sonuç dizisi.
+        eğer s.tamamlanan==0 ve s.parca==s.kalan {
+            s.sonuc=y.baytlar; ver tamamlandi(s);
+        }
         eğer s.tamamlanan==0 { s.sonuc=dizi_olustur(s.kalan*s.blok_bayt); }
         bayt_ekle(s.sonuc,y.baytlar,0,dizi_boyut(y.baytlar));
         ver tamamlandi(s);

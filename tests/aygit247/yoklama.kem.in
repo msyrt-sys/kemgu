@@ -1,0 +1,60 @@
+// python3 -c 'print(0x100+0x38,0x100+0x10,0x100+0x20,1<<30,1<<16,65536+12288)'
+kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le32 };
+kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_yeni, nvme_adim };
+kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_yeni, ahci_adim };
+
+işlev yazmac(r: GcIstek,a: tam64) -> mantıksal {
+    eşleş r { GcIstek::Oku32(p)=>{ver p==a;} _=>{ver yanlış;} }
+}
+işlev nv(tur: tam32) -> tam32 {
+    eşleş nvme_yeni(65536,4) { hata(e)=>{ver 1;} tamam(d)=>{
+        değişken s: NvmeDurum=d; s.hazir=doğru; s.adim=24;
+        değişken y: GcYanit=gc_bos(); y.baytlar=bayt_sifir(16);
+        değişken i: tam32=0;
+        iken i<=tur {
+            değişken r: GcIstek=nvme_adim(&değişken s,gc_bos());
+            eğer i==7 { eğer değil yazmac(r,28) {ver 2;} }
+            değilse {
+                eşleş r { GcIstek::BellekOku(a,n)=>{eğer a!=77824 veya n!=16 {ver 3;}} _=>{ver 4;} }
+                eğer i==tur { yaz_le32(y.baytlar,12,65536); }
+                değişken t: GcIstek=nvme_adim(&değişken s,y);
+                eğer i==tur { eğer değil yazmac(t,28) {ver 5;} }
+                değilse { eşleş t { GcIstek::Bekle(u)=>{} _=>{ver 6;} } }
+            }
+            i=i+1;
+        }
+        y.deger=2;
+        eşleş nvme_adim(&değişken s,y) {
+            GcIstek::Hata(e)=>{eğer değil metin_esit(e,"nvme cfs") {ver 7;}}
+            _=>{ver 8;}
+        }
+    } }
+    ver 0;
+}
+işlev ah(tur: tam32) -> tam32 {
+    eşleş ahci_yeni(65536,0) { hata(e)=>{ver 11;} tamam(d)=>{
+        değişken s: AhciDurum=d; s.port=0; s.hazir=doğru; s.islem=1; s.adim=39;
+        değişken y: GcYanit=gc_bos(); y.deger=1;
+        değişken i: tam32=0;
+        iken i<tur {
+            eğer değil yazmac(ahci_adim(&değişken s,gc_bos()),312) {ver 12;}
+            eşleş ahci_adim(&değişken s,y) { GcIstek::Bekle(u)=>{} _=>{ver 13;} }
+            i=i+1;
+        }
+        eğer tur<7 ve değil yazmac(ahci_adim(&değişken s,gc_bos()),312) {ver 14;}
+        eğer değil yazmac(ahci_adim(&değişken s,gc_bos()),272) {ver 15;}
+        y.deger=1073741824;
+        eğer değil yazmac(ahci_adim(&değişken s,y),288) veya s.adim!=60 {ver 16;}
+    } }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken i: tam32=0;
+    iken i<=7 {
+        değişken k: tam32=nv(i); eğer k!=0 {ver k;}
+        k=ah(i); eğer k!=0 {ver k;}
+        i=i+1;
+    }
+    ver 0;
+}
