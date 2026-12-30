@@ -9,7 +9,7 @@ from urllib.parse import unquote
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path("tools/belge").resolve())]
 sys.path.append(str(Path("tests/stdlib").resolve()))
-from ortak import kutuphane
+from ortak import kutuphane, derle, kos
 from kitap import kirmizi
 from stdlib import imzalar, oku, temizle, testler
 
@@ -93,21 +93,44 @@ def bagli_ornekler(baglar):
 
 
 def sablonlar(ek):
+    # Her dizi çağrısı başlangıç değerini alır. Tablo işlemleri sırayla yürür.
+    a = [2, 1, 2, 3]
+    b = [1, 0, 0, 1]
+    carpim = [sum(a[2*i+k] * b[2*k+j] for k in range(2)) for i in range(2) for j in range(2)]
+    esle = [x*x + 2 for x in a]
+    diziler = {
+        "grup_benzersiz": list(dict.fromkeys(a)), "mat_carp_paralel": carpim,
+        "sirala_tam": sorted(a), "sirala_paralel": sorted(a),
+        "suz_buyuk": [x for x in a if x > 1], "paralel_bol": a[1:3], "paralel_esle": esle,
+    }
+    tablo = {"grup_olustur", "grup_koy", "grup_bul", "grup_var", "grup_sil"}
+    if ek.keys() != tablo | diziler.keys() | {"paralel_indirge"}:
+        raise ValueError("Şablon çıktısı tanımsız")
     with tempfile.TemporaryDirectory(dir="build") as td:
-        yollar = []
+        dizin = Path(td)
+        satirlar = []
         for p in sorted(Path("stdlib").glob("*.kem.in")):
-            shutil.copyfile(p, Path(td) / p.stem)
-            yollar.append("kullan " + Path(p.stem).stem + "::*;")
-        satirlar = [*yollar, "işlev main() -> tam32 {", "değişken a: Dizi<tam32> = [2, 1, 2, 3];",
-                    "değişken b: Dizi<tam32> = [1, 0, 0, 1];", "değişken t = " + ek["grup_olustur"] + ";"]
-        for ad, c in ek.items():
-            if ad != "grup_olustur":
-                satirlar.append(c + ";")
-        p = Path(td) / "ornek.kem"
-        p.write_bytes("\n".join([*satirlar, "ver 0; }"]).encode())
-        r = subprocess.run(["build/codegen", "--llvm", p], check=True, stdout=subprocess.PIPE, timeout=30)
-        if not r.stdout.startswith(b"target triple"):
-            raise ValueError("Şablonların ara kodu eksik")
+            shutil.copyfile(p, dizin / p.stem)
+            satirlar.append("kullan " + Path(p.stem).stem + "::*;")
+        satirlar.extend([
+            "işlev main() -> tam32 {", "değişken t = " + ek["grup_olustur"] + ";",
+            "yazdir_tam(" + ek["grup_koy"] + ");",
+            "eşleş " + ek["grup_bul"] + " { değer(v) => { yazdir_tam(v); } hiç => { ver 1; } }",
+            "eğer değil " + ek["grup_sil"] + " { ver 2; }",
+            "eğer " + ek["grup_var"] + " { ver 3; }",
+            f"değişken a: Dizi<tam32> = {a};", f"değişken b: Dizi<tam32> = {b};",
+        ])
+        beklenen = [1, 9]
+        for ad, degerler in diziler.items():
+            satirlar.extend([f"a = {a};", "değişken d_" + ad + " = " + ek[ad] + ";",
+                            f"yazdir_tam(dizi_boyut(d_{ad}));",
+                            "için x: d_" + ad + " { yazdir_tam(x); }"])
+            beklenen.extend([len(degerler), *degerler])
+        satirlar.extend([f"a = {a};", "yazdir_tam64(" + ek["paralel_indirge"] + ");", "ver 0; }"])
+        beklenen.append(sum(esle))
+        sonuc = kos(derle(dizin, "\n".join(satirlar)))
+        if sonuc.replace(b"\r\n", b"\n") != "".join(f"{x}\n" for x in beklenen).encode():
+            raise ValueError(f"Şablon sonucu farklı {sonuc!r}")
 
 
 if __name__ == "__main__":
@@ -117,7 +140,7 @@ if __name__ == "__main__":
     bagli_ornekler(baglar)
     print(len(baglar), "bağlı kaynak derlendi")
     sablonlar(ek)
-    print(len(anahtarlar) - len(ek), "bağlı çağrı,", len(ek), "derlenen şablon çağrısı")
+    print(len(anahtarlar) - len(ek), "bağlı çağrı,", len(ek), "koşulan şablon çağrısı")
     kirmizi(lambda: satirlar(s, anahtarlar | {("stdlib/ag.kem", "yeni")}), "İşlev kapsamı")
     for eski, yeni, iz in [
         ("TCP bağlantısı açar.", "", "Eksik açıklama"),
@@ -129,3 +152,5 @@ if __name__ == "__main__":
         if s.count(eski) != 1:
             raise ValueError(eski)
         kirmizi(lambda: satirlar(s.replace(eski, yeni), anahtarlar), iz)
+    kirmizi(lambda: sablonlar({**ek, "suz_buyuk": "suz_buyuk(a, 2)"}), "Şablon sonucu")
+    kirmizi(lambda: sablonlar({**ek, "yeni": "yeni(a)"}), "Şablon çıktısı")

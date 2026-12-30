@@ -635,7 +635,16 @@ kopyala. Giriş dosyasında her iki modülü de içe aktar. Depo kökünden derl
 Aşağıdaki örneklerde `a` dizisinin öğeleri 2, 1, 2, 3 ve tipi `Dizi<tam32>`.
 Aynı tipteki `b` dizisine 1, 0, 0, 1 koy.
 `t` değişkenini `grup_olustur(19)` ile oluştur. Sıralama dizinin kendisini
-değiştirir. [Görev örneği](../../tests/hiz185/ithal%2Ekem.in) modüllerin
+değiştirir. Her dizi çağrısından önce ilk değerleri geri koy.
+
+Önce tabloya 7 anahtarıyla 9 ekle. Ekleme 1 döndürür, arama 9 bulur.
+Silme başarılı olur. Ardından `grup_var` yanlış verir.
+Benzersiz öğeler sırasıyla 2, 1, 3'tür. Birim matrisle çarpınca `a` değişmez.
+İki sıralama da 1, 2, 2, 3 verir. Süzme 2, 2, 3, kesit ise 1, 2 verir.
+Her sayının karesine 2 ekleyince 6, 3, 6, 11 elde edersin.
+İndirgeme bunları toplar ve 26 verir.
+
+[Görev örneği](../../tests/hiz185/ithal%2Ekem.in) modüllerin
 birlikte nasıl kullanıldığını gösterir.
 
 ## [gruplu.kem.in](../../stdlib/gruplu%2Ekem.in)
