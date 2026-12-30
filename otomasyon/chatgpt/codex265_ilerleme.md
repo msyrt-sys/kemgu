@@ -53,3 +53,83 @@ paralel koşum eki gereği bu seçimi yürütmedim.
   için 21/21 --checkdump ve 63/63 çapraz IR (arm64, x86_64-none, x86_64)
   tabanla aynı. Konak farkları yalnız birleşik kaynak ve yeni korpusta.
   Altın araç önizlemesinde C265-002 doğrulandı.
+
+## Kapanış · 22.45–22.55
+
+23 kapıdan 22'si geçti. Her satır son çağrıyı ve make için tam saniye
+cinsinden duvar süresini gösterir. Kapı atlanmadı. Kök hedeflerde
+`make -j2 HEDEF`, ligler, altın, sabotaj158, kapi178, belge_baglari
+ve lint için `make -j2 -f Makefile -f tests/drivers/Makefile.drivers HEDEF`
+kullandım. QEMU çağrılarını tek kilitle sıraya aldım. Tam, geniş ve
+dayanıklılık takımları koşulmadı. Son seçici sorgusu da
+`python3 -B tools/kapi/kapi_secici.py --taban 7bfbc5f1c` ile
+`test_tumu` verdi. Bu yüzden `make test_secili` yürütülmedi.
+
+| Kapı | Durum | sn |
+|---|---|---:|
+| `calistir_lig265` | Geçti | 1 |
+| `calistir_codegen_bootstrap` | Geçti | 9 |
+| `calistir_esdeger` | Geçti | 69 |
+| `calistir_lig198` | Geçti | 31 |
+| `calistir_lig202` | Geçti | 23 |
+| `calistir_lig211` | Geçti | 13 |
+| `calistir_lig217` | Geçti | 14 |
+| `calistir_lig680` | Geçti | 36 |
+| `calistir_asan_matris` | Geçti | 10 |
+| `calistir_dizi_sinir_test` | Geçti | 28 |
+| `calistir_perf_bellek` | Geçti | 1 |
+| `calistir_tahliye_dongu` | Geçti | 10 |
+| `calistir_sabotaj158` | Geçti | 3 |
+| `calistir_kapi_kayit` | Geçti | 3 |
+| `calistir_kapi178` | Geçti | 4 |
+| `calistir_kapi_kapsam` | Geçti | 1 |
+| `calistir_tarif_tasinabilir` | Geçti | 0 |
+| `calistir_chatgpt_kopru` | Geçti | 69 |
+| `calistir_uretilenler` | Geçti | 6 |
+| `calistir_altin_cikti` | Geçti | 2 |
+| `calistir_altin_sonuc` | Kırmızı · C265-002 | 1 |
+| `calistir_belge_baglari` | Geçti | 2 |
+| `lint` | Geçti | 10 |
+
+Kısa kapının kendi süresi 0,96 sn. Köprüde kart ve 323 test, ASan
+matrisinde 17/17 geçti. Ek olarak lig211/eslik.py içindeki aracla ile
+yeni korpusun ana işlev dışındaki IR işlevlerini ASan ile araçladım.
+C kâhini ve çalışma zamanı ASan/UBSan ile derlendi. Olağan ve gerçek
+zaman niteleyicili kopyalarda ayrı ayrı 100000 girdi ve 34 panik geçti.
+
+İlk sabotaj ve üretilenler denetimleri sırasıyla eski envanteri ve eski
+kapı haritasını reddetti. `python3 -B tools/sabotaj/denetle.py --yaz`
+ve `make -j2 uretilenler_yenile` sonrasında ikisi de geçti. Sabotajda
+1174 kaydın 445'i statik olarak çözülemedi, 0 hata. Bunların ikisi
+yeni dinamik değiştirmeler. Üç bozmayı ve altı ikizi ayrıca koştum.
+Geniş takım ölçüm kaydı bulunmadığı uyarısı var. Harita satırı ve
+eşlediği dosyalar commit edildikten sonra kayıt kapısı 1357 canlı
+satırı, 1070 kapıyı ve 94 gerekçeli istisnayı doğruladı.
+
+### Altın tablolar ve C265-002
+
+`tools/altin/cikti.py --derleyici build/codegen --yenile --isci 2`
+sonrasında çıktı kapısı 4634 satırda 0 fark verdi.
+[Bulgu ve en küçük örnek](../../docs/drivers/codex265_yamalar/README.md)
+altın sonuç aracının dört dosyadaki yedi belge örneğini nasıl seçtiğini açıklıyor.
+Resmî kapı dosya kümesi denetiminde durdu. Standart yenileme de
+giriş simgesi bulunmadığı için bağlanamadı. Kitaplık ve araç değişmedi.
+
+Yalnız yerel yenileme ve tanı koşumunda `tools/altin/sonuc.py` modülünün
+`kaynaklar()` listesinden `stdlib/temel/` altındaki denetli, karsilastir,
+matematik ve sayisal dosyalarını ayırdım. Dördü de taban tabloda yok.
+Her birinde giriş adının yalnız yorumda olduğunu, iki IR'ın aynı olduğunu
+ve giriş simgesinin bulunmadığını doğruladım. Bu listeyle aracın
+`calistir` işlevine önce önizleme, sonra yenileme onayı verdim.
+Yeni korpusa üç satır geldi. Araç ayrıca kem_os_x86_kabuk.kem için
+bayat kaynak karmasını yeniledi. Her iki derleyicide de sonuç `ret 1`.
+Kabuk kaynağı değişmedi. Üretilen dört dosya tek son commit'e ayrıldı.
+
+Aynı daraltılmış listeyle yenileme kapalıyken 4092 kayıt 42,32 sn
+içinde eşleşti. `tests/altin/sonuc_test.py` içindeki 5 üyelik veya
+kaynak bozması ve 7 sonuç bozması yakalandı. Bu ayrı tanı koşumu
+resmî kapının sonucunu değiştirmiyor.
+
+[Ölçümler ve kalan işler](../../docs/drivers/codex265_bulgular.md)
+ile iki kusurun önerileri kaydedildi. Görev tabanına göre 33 yol
+kapsam içinde. Görev dosyası değişmedi.
