@@ -140,6 +140,7 @@ işlev tam218_mi() -> mantıksal { güvensiz { ver tam218_acik; } }
 """
         s = degis(s, 'eğer olcek==1 ve bas==x ve son==x+8 {', 'eğer değil tam218_mi() ve olcek==1 ve bas==x ve son==x+8 {')
         s = degis(s, 'eğer t.geri!=0 veya t.sec_bas!=t.sec_son veya t.konsol.y>=adet', 'eğer tam218_mi() veya t.geri!=0 veya t.sec_bas!=t.sec_son veya t.konsol.y>=adet')
+        s = degis(s, 'eğer gen<=4096 ve yuk<=4096 ve z>=1', 'eğer değil tam218_mi() ve gen<=4096 ve yuk<=4096 ve z>=1')
         # İkinci sunum bütün gövdeyi izsiz çizer. Ölçüm penceresi kapalıdır.
         bekleme += """
                 değişken iz218: tam64=h.iz;
