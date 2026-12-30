@@ -34,3 +34,9 @@ rc=0 sn=1194 atlama=0
   seri kabuk yanıtı ve kapanış geçti. Her ikisinde de
   `echo yanlis` ile beklenen yanıt gelmeyince denetim reddetti.
   Sonrasında altı özet aynı. Fiziksel aygıt kullanılmadı.
+
+## 4 · Sürüm taslağı
+
+- [x] Mevcut sürüm ve kurulum belgeleri güncellendi. Kaynaklar,
+  QEMU donanım tarifi, araç gereksinimleri, kapsam ve sınırlar eklendi.
+  Belge envanterinde 85 ve 92 kayıtları yinelenmedi.

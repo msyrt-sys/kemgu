@@ -2,3 +2,4 @@ tests/paket263/*	calistir_surucu_konak
 +tests/drivers/mk/263-paket.mk	calistir_surucu_konak calistir_kapi_kayit
 otomasyon/chatgpt/codex263*	calistir_belge_baglari
 +tools/surum/USB.md	calistir_surucu_konak
+docs/drivers/codex263*	calistir_belge_baglari
