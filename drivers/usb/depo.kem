@@ -147,9 +147,9 @@ işlev aktar_adim(s: &değişken UsbDepo, y: GcYanit) -> GcIstek {
     }
     eğer s.t == 7 {
         eğer s.giris ve değil s.kontrol ve (s.evre != 2 veya s.is != 10 veya s.cerceve_hedefi == 0) { s.t=8; ver GcIstek::BellekOku(s.dma+65536,s.boy); }
-        s.t=0; ver GcIstek::Bekle(0);
+        s.t=0; ver GcIstek::Bitti;
     }
-    eğer s.t == 8 { eğer dizi_boyut(y.baytlar) != s.boy { ver usb_hata(s,"usb kisa dma"); } s.yanit=y.baytlar; s.t=0; ver GcIstek::Bekle(0); }
+    eğer s.t == 8 { eğer dizi_boyut(y.baytlar) != s.boy { ver usb_hata(s,"usb kisa dma"); } s.yanit=y.baytlar; s.t=0; ver GcIstek::Bitti; }
     ver usb_hata(s,"usb aktarim durumu");
 }
 işlev komut_baslat(s: &değişken UsbDepo, c: Dizi<dtam8>, b: Dizi<dtam8>, boy: tam32, giris: mantıksal) -> sonuç<mantıksal,metin> {
@@ -190,7 +190,12 @@ işlev kurtar_baslat(s: &değişken UsbDepo) -> sonuç<mantıksal,metin> {
 }
 genel işlev usb_depo_adim(s: &değişken UsbDepo, y: GcYanit) -> GcIstek {
     eğer s.evre == -1 { ver GcIstek::Hata("usb depo durdu"); }
-    eğer s.t != 0 { ver aktar_adim(s,y); }
+    // TD bittiğinde BOT evresini aynı çağrıda ilerlet. Bitti yalnız
+    // iç aktarımın sonudur. Hata ve gerçek beklemeler yürütücüye gider.
+    eğer s.t != 0 {
+        değişken r: GcIstek=aktar_adim(s,y);
+        eşleş r { GcIstek::Bitti=>{} _=>{ver r;} }
+    }
     eğer değil y.basarili { ver usb_hata(s,"usb tasiyici"); }
     eğer s.evre == 100 { ver GcIstek::Bitti; }
     eğer s.evre == 0 { eşleş basit_komut(s,0,0) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } } }
@@ -199,9 +204,9 @@ genel işlev usb_depo_adim(s: &değişken UsbDepo, y: GcYanit) -> GcIstek {
         eşleş kurtar_baslat(s) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } }
     }
     eğer s.evre == 1 {
-        s.evre=2; eğer s.veri_boy > 0 { aktar_baslat(s,s.veri,s.veri_giris,s.veri_boy,yanlış); ver GcIstek::Bekle(0); }
+        s.evre=2; eğer s.veri_boy > 0 { aktar_baslat(s,s.veri,s.veri_giris,s.veri_boy,yanlış); ver aktar_adim(s,y); }
     }
-    eğer s.evre == 2 { eğer s.veri_giris ve s.veri_boy > 0 { s.veri=s.yanit; } aktar_baslat(s,bayt_sifir(0),doğru,13,yanlış); s.evre=3; ver GcIstek::Bekle(0); }
+    eğer s.evre == 2 { eğer s.veri_giris ve s.veri_boy > 0 { s.veri=s.yanit; } aktar_baslat(s,bayt_sifir(0),doğru,13,yanlış); s.evre=3; ver aktar_adim(s,y); }
     eğer s.evre == 3 {
         değişken durum: tam32 = 0; eşleş bot_csw(s.yanit,s.etiket,s.veri_boy) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { durum=v; } }
         eğer durum == 2 { s.kurtarma=0; eşleş kurtar_baslat(s) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { ver GcIstek::Bekle(0); } } }

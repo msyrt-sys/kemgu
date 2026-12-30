@@ -15,3 +15,9 @@ kapılarını kullandım. Tek QEMU, make -j1 veya -j2, sinirli.sh. Ağdan kurulu
   84.577 → 79.023 bekleme dışı komut. DBC ofseti ve NLB bozmaları rc 2 ve 1.
   Eski modelin 8 KiB sınırı PRP bozmasını görmedi. 64 KiB sınamasında kısa
   tahsis panik verdi, son girdiyi yazmama rc 4 verdi.
+- [x] 14.42 · 3. Tamamlanma. NVMe 1 MiB okuma 56 → 32 durum okuması.
+  AHCI meşgulken kısa tur 3 → 2 okuma. İlk deneme kurtarma testinde rc 2
+  verdi. Adım 40 yine PxIS alıyor, CI önce okunuyor. USB veri ve durum
+  evreleri için beş boş tur kalktı. 4 KiB okumada sur238+bm_yurut
+  2.148 → 1.713 komut. 14+1 test ve üçer QEMU tekrarı geçti. CFS adresi,
+  1 ms ve meşgul CI bozmaları sırasıyla rc 19, 12, 29.
