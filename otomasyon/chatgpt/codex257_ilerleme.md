@@ -31,3 +31,11 @@ VARSAYIM · En gerideki üç kalem ilk yüklü koşumda önkoşullarla birlikte 
 - 21.26–21.30 · Konak denetimleri ayrı CPU'da. calistir_sabotaj158 23 test, 1159 kayıt, 430 çözülemeyen, 0 hata. Geniş koşum kaydı olmadığı için yerleşim ve yaş doğrulanamadı uyarısı var. calistir_kapi_kayit 1325 canlı satır, calistir_kapi_kapsam 631/631, calistir_tarif_tasinabilir 227 dosya, calistir_kapi178 dört bozma, calistir_genis189 11/11 ve calistir_chatgpt_kopru kart + 323 test geçti. calistir_uretilenler ön denetiminde yalnız belgeler/KAPI_YUZEY_HARITASI.md bayat. Yenileme kapanışa bırakıldı.
 
 - 21.38–21.40 · C257-002 sonrası calistir_masa108 iki kip, her kipte iki kopma, %60 kotada 92,73 sn rc=0. 352 özetin 351'i tabanla aynı. 100. satır canlı CPU yüzdelerini içeren liste, konum ve boy aynı. O karede de bağımsız PSF ve QMP denetimleri geçti. calistir_bekle257 son koşuda 17/17, 15,499 sn. QMP stop sonrası hata 15,24 sn, vCPU 0,01 sn, UART 0 bayt, QEMU açık.
+
+## Kapanış · 21.41
+
+Altı bölüm, iki ek tur ve iki bulgu tamamlandı. Yeni kapı 17 sınama. Bozma ve karşı örneklerin listesi bulgular belgesinde. 102 ve 108 düzeltmelerinden sonra yedi hedef kapının tamamı yükte yeşil. Derleyici kusuru saptanmadı.
+
+İlk calistir_belge_baglari, sürücü raporlarını envantere eklediğim için reddetti. Araç yalnız kökteki ve belgeler/ altındaki Markdown belgelerini sayıyor. Dalga bu kapsama yeni dosya eklemediğinden TSV yalnız başlık içeriyor. Tekrarında 163 belge geçti. make -j1 uretilenler_yenile yalnız belgeler/KAPI_YUZEY_HARITASI.md içinde kayıtlı kapı sayısını 485 → 486 olarak yeniledi. calistir_uretilenler 65/65 güncel. calistir_kapi_secici, calistir_kapi_kayit, calistir_kapi_kapsam ve hem kök hem sürücü alt yapımı ile lint geçti. Sürücü kapılarında -f Makefile -f tests/drivers/Makefile.drivers kullanıldı.
+
+Seçici h0/k120 ile 25 hedef gösterdi. Son paralel koşum talimatı gereği test_secili üzerinden diğer şemsiyeleri, tam, geniş ve dayanıklılık takımlarını başlatmadım. Yerel origin/main ile başlangıç commit'i arasında zaten 2883 dosya farklıydı. Kapsamı başlangıç ffecf6ca3 üzerinden denetledim. 28 yol kapsam içinde. Görev dosyası değişmedi. Üretilen harita ayrı son commit. Birleştirme, dal değişimi, push ve PR yok.
