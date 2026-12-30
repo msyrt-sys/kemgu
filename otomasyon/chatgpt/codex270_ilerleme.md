@@ -24,3 +24,9 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği kapsam dı
    koordinat saklanınca ve %125 sunumu eklenince 31,45 sn, 5 RAMFB
    karesi ve 400/400 geçti. Seçici test_tumu. Ortak ayar çözücüsü
    %125 kabul etmediğinden bu oran yalnız oturumda geçerli.
+
+4. 00.13 · x86_64 TCG 2560×1440, gerçek GOP. İlk hız ölçümünde
+   %125 eski %200 yatay tekrarı kullanıyor, karşılaştırmadan çıkarıldı.
+   Doğru sürümde sırasıyla 9.730.846, 91.444.935, 72.540.121,
+   49.488.744 komut. QMP görüntüsü eklendikten sonra dört sayı aynı
+   (25,60 sn). Ölçekli üç kare ek turlara seçildi. Seçici test_tumu.
