@@ -1,0 +1,14 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(32);
+    eğer p==0 veya değil bekle186(sis_baslat("/ev/bin/bos.elf",0),p) { ver 11; }
+    değişken i: tam64=0;
+    değişken toplam: tam64=0;
+    iken i<8 {
+        değişken bas: tam64=masa_profil_saat();
+        eğer değil bekle186(sis_baslat("/ev/bin/bos.elf",0),p) { ver 12; }
+        toplam=toplam+masa_profil_saat()-bas;
+        i=i+1;
+    }
+    kag_satir(metin_birlestir("surec ",tam_metin(toplam)));
+    ver 0;
+}
