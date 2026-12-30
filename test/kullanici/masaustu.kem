@@ -7759,6 +7759,28 @@ işlev belge_damga(yol: metin,is: tam64) -> tam64 {
     // Boy ve FAT tarih/saat alanları. Sıfır, ilk okumayı gösterir.
     ver 1+sis_alan(is,0)+(sis_alan(is,2)<<24)+(sis_alan(is,3)<<40);
 }
+// Diziler yer bulamadığında süreç kapanır. Önce veri, dizin ve görünüm
+// bloklarını birlikte dene. Ayırıcı bitişik boş blokları birleştirmiyor.
+// Bölge başlığı ve hizalama için 24 + 16 baytı 16'ya yuvarla.
+işlev belge_yer_var(kapasite: tam64,boy: tam64,html: mantıksal) -> mantıksal {
+    değişken veri: tam64=kag_ayir(kapasite+48);
+    eğer veri==0 { ver yanlış; }
+    değişken ek: tam64=(boy/32+1)*4;
+    eğer html { ek=boy; }
+    eğer ek<65536 { ek=65536; }
+    değişken dizin: tam64=kag_ayir(ek+48);
+    değişken plan: tam64=0;
+    eğer html { plan=kag_ayir((boy/32+1)*8+48); }
+    // Dizi tanımları ile sonraki çizimin bölge bloklarına da yer kalsın.
+    değişken alan: tam64=kag_ayir(65536+24);
+    değişken cizim: tam64=kag_ayir(65536+24);
+    belge_tampon_birak(cizim);
+    belge_tampon_birak(alan);
+    belge_tampon_birak(plan);
+    belge_tampon_birak(dizin);
+    belge_tampon_birak(veri);
+    ver dizin!=0 ve (değil html veya plan!=0) ve alan!=0 ve cizim!=0;
+}
 // ARM64 okuma akışı bir MiB ile sınırlı. Normal oku çağrısı FAT
 // imlecini parçalar arasında korur. Pozitif dönüş yalnız önizlemedir.
 işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,metinsel: mantıksal,ilk: mantıksal,once: tam64) -> tam64 {
@@ -7775,6 +7797,10 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
     // blok istemesini önle. Salt okunur yüklemede dosya boyu yeter.
     değişken kapasite: tam32=boy olarak tam32;
     eğer once>0 ve boy>1048576 { kapasite=BELGE_SINIRI; }
+    eğer boy>65536 ve (metinsel veya sinir==1048576) ve
+        değil belge_yer_var(kapasite olarak tam64,boy,sinir==1048576) {
+        sis_kapat(fd); ver -12;
+    }
     t.veri=dizi_olustur(kapasite);
     // Büyük metni kopyalarken satır başlarını da topla.
     değişken indeks: mantıksal=metinsel ve boy>65536;
@@ -8333,6 +8359,7 @@ işlev belge_ir_ozet(ir: metin) -> Dizi<dtam8> {
 
 işlev belge_acma_hatasi(kod: tam64) -> metin {
     eğer kod== -27 { ver "Belge çok büyük"; }
+    eğer kod== -12 { ver "Bellek az. Pencere kapatın"; }
     eğer kod== -19 { ver "Aygıta erişilemiyor. Bağlantıyı denetleyin."; }
     eğer kod== -5 { ver "Okuma yarım kaldı. Yeniden açın."; }
     eğer kod== -116 { ver "Dosya değişti. Yeniden açın."; }

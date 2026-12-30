@@ -101,3 +101,28 @@ Her 32 satır için tek aralıkla normal HTML açılışı aynı örnekte
 İlk istekte 7/64 bayt, Türkçe I/ı, gizli bölüm ve &amp; denetimi,
 Ctrl+S ile kaydedilen bir MiB özgün HTML'nin FAT'tan birebir
 karşılaştırması dahil 37/37 geçti (29 sn).
+
+## Gerileme denetimleri ve bozma aracı · 00.35
+
+- calistir_belge268 37/37, 28 sn. calistir_masa254 42/42, 29 sn.
+  calistir_masa261 48/48 ve ikinci açılış, 34 sn. calistir_masa248
+  7 ölçüm, 1.000 aç-kapa ve 27 bozma, 51 sn. Atlanan kapı yok.
+- calistir_x86_masa100 119 sn. Terminal, FAT, resim, ayar ve izleyici
+  geçti. Bu koşumda ikinci pencere için bellek denetimi de kaynakta.
+- tests/html264/boz.py 37 sn, beklenen retler görüldü. Yeni sınır
+  iletisini silmek buyuk olayında kırmızı.
+- İlk belge268 bozmasında kısa okumanın bozuk iletisi hata kutusu açtı.
+  Kutu kapanış tuşunu yutunca sonraki pencereler üst üste birikti ve
+  dizi büyütme başarısız oldu. Bu denemeyi başarılı bozma saymadım.
+  Geçici kopyadaki bozuk iletileri kutu açmayacak şekilde ayırdım.
+  Ayrıca normal iki büyük pencere açılışını ayrı bir olaya dönüştürdüm.
+
+## İkinci pencere · 00.36
+
+08fd1f0db'deki metin okuyucuya iki kez 4 MiB dosya açtırınca ilk
+altı olaydan sonra dizi büyütme paniği görüldü. Büyük blokları
+ayrı ayrı yoklayan sürümde 39/39 olay ve bozuk kopyada 12 beklenen
+ret görüldü. Ancak bir pencere ısıtıp iki pencere kullanan ölçümde
+duzen_kapat için 991.696 yerine 1.057.280 bayt kaldı. Bellek koşulu
+kırmızı. Küçük dosyalarla iki yuvayı da hazırlayan deneye geçtim.
+Köprü kartı ve 323 test 72 sn, atlama yok. masa231_boy 26 sn.
