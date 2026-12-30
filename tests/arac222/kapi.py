@@ -11,17 +11,20 @@ def editor():
     kod = Path("editor/vscode-kemgu/istemci.js").read_bytes().decode()
     with tempfile.TemporaryDirectory(dir="build") as td:
         yol = Path(td) / "istemci.js"
-        for eski, yeni in [
-            ("const etkin = v.window.activeTextEditor?.document;", "const etkin = null;"),
-            ("onceki.tur === tur", "false"),
-            ("belge.yer !== yer", "true"),
+        tekrar = "değişiklik veya tamamlama yinelendi"
+        for eski, yeni, ileti in [
+            ("const etkin = v.window.activeTextEditor?.document;", "const etkin = null;", tekrar),
+            ("onceki.tur === tur", "false", tekrar),
+            ("belge.yer !== yer", "true", tekrar),
+            ("son && !/", "false && son && !/", "artımlı sürüm veya aralık yanlış"),
+            ("gecikenSurum ?? d.version", "d.version", "ara sürüm kayboldu"),
         ]:
             if kod.count(eski) != 1:
                 raise ValueError(eski)
             yol.write_bytes(kod.replace(eski, yeni).encode())
             r = subprocess.run(komut, env=dict(os.environ, ISTEMCI222=str(yol)),
                                timeout=30, capture_output=True, encoding="utf-8")
-            if r.returncode != 1 or "değişiklik veya tamamlama yinelendi" not in r.stderr:
+            if r.returncode != 1 or ileti not in r.stderr:
                 raise ValueError((eski, r))
             print("İstemci bozması yakalandı", eski, flush=True)
 

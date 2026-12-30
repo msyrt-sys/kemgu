@@ -9,7 +9,7 @@ const {etkinlestir, okuyucu} = require(require('node:path').resolve(
     process.env.ISTEMCI222 || process.argv[2] || 'editor/vscode-kemgu/istemci.js'));
 
 async function olc(n) {
-    const d = belge('etkin.kem'), o = ortam(d), giden = [];
+    const d = belge('etkin.kem'), o = ortam(d), giden = [], farklar = [];
     const satir = 'işlev main() -> tam32 { ver eksik; }';
     d.metin = ['işlev ölç() -> tam32 { ver 7; }',
         ...Array.from({length: n - 2}, (_, i) => i % 10 ? '// ölçüm' : 'işlev f' + i + '() -> tam32 { ver 8; }'),
@@ -32,7 +32,11 @@ async function olc(n) {
     const dur = etkinlestir(o.v, {subscriptions: []}, (...args) => {
         p = spawn(...args);
         const yaz = p.stdin.write.bind(p.stdin);
-        const izle = okuyucu(m => giden.push(m.method === 'textDocument/didOpen' ? m.params.textDocument.uri : m.method));
+        const izle = okuyucu(m => {
+            giden.push(m.method === 'textDocument/didOpen' ? m.params.textDocument.uri : m.method);
+            if (m.method === 'textDocument/didChange')
+                farklar.push([m.params.textDocument.version, m.params.contentChanges.length]);
+        });
         p.stdin.write = veri => { izle(Buffer.from(veri)); return yaz(veri); };
         return p;
     });
@@ -50,8 +54,12 @@ async function olc(n) {
             d.metin = d.metin.slice(0, i+a) + text + d.metin.slice(i+b);
             o.olaylar.emit('degis', {document: d, contentChanges: [{text, range: {start: yer(a), end: yer(b)}}]});
         }
+        const tek = bekle(), tus = performance.now();
+        yaz(sut+5, sut+5, 'x');
+        assert.deepEqual(await tek, ['T002']);
+        const gecikme = performance.now() - tus;
         const tani = bekle(), t = performance.now();
-        for (const [i, harf] of [...'ölç()'].entries()) yaz(sut+i, sut+(i || 5), harf);
+        for (const [i, harf] of [...'ölç()'].entries()) yaz(sut+i, sut+(i || 6), harf);
         assert.deepEqual(await tani, []);
         const bit = performance.now();
         const cevap = await sor(), soguk = performance.now();
@@ -62,10 +70,20 @@ async function olc(n) {
         const say = ad => giden.filter(tur => tur === 'textDocument/' + ad).length;
         const maliyet = [giden.indexOf(String(d.uri)), say('didChange'), say('completion')];
         if (!process.argv[2]) {
-            assert.deepEqual(maliyet, [2, 2, 2], 'değişiklik veya tamamlama yinelendi');
-            assert.equal(o.tarihce.filter(([a]) => a === 'tani').length, 4);
+            assert.deepEqual(maliyet, [2, 3, 2], 'değişiklik veya tamamlama yinelendi');
+            assert.equal(o.tarihce.filter(([a]) => a === 'tani').length, 5);
+            assert.deepEqual(farklar, [[2, 1], [3, 1], [7, 1]], 'artımlı sürüm veya aralık yanlış');
+            assert.equal(cevap.filter(x => x.insertText).length, 46);
+            const sonTani = bekle();
+            yaz(sut, sut+5, 'x');
+            yaz(sut+1, sut+1, 'y');
+            d.version++;
+            d.metin = d.metin.replace('ver xy;', 'ver 7;');
+            o.olaylar.emit('degis', {document: d, contentChanges: [{text: d.metin}]});
+            assert.deepEqual(await sonTani, []);
+            assert.deepEqual(farklar.slice(-3).map(x => x[0]), [8, 9, 10], 'ara sürüm kayboldu');
         }
-        return [ac, bit-t, soguk-bit, son-soguk];
+        return [ac, gecikme, bit-t, soguk-bit, son-soguk];
     } finally {
         await dur();
         assert.equal(p.exitCode, 0);
@@ -74,7 +92,7 @@ async function olc(n) {
 }
 
 (async () => {
-    console.log('satır · en az ms · açılış / beş tuş / ilk tamamlama / yineleme');
+    console.log('satır · en az ms · açılış / tek tuş / beş tuş / ilk tamamlama / yineleme');
     for (const n of [100, 1000, 10000]) {
         const sure = [];
         for (let i = 0; i < 3; i++) sure.push(await olc(n));

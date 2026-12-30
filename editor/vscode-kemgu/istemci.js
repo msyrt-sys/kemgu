@@ -136,22 +136,30 @@ function etkinlestir(v, baglam, spawn) {
         let toplu;
         function bosalt() {
             if (!toplu) return;
-            const {d, fark} = toplu;
+            const {d, fark, surum} = toplu;
             toplu = undefined;
-            bildir(d, 'didChange', fark, true);
+            bildir(d, 'didChange', fark, surum);
         }
 
         // Açık belge kimliğini sakla. Sürümsüz yanıtlar aynı URI kapatılıp
         // yeniden açılsa da gönderildikleri sıradaki belgeye aittir.
-        function bildir(d, tur, degisimler, hemen = false) {
+        function bildir(d, tur, degisimler, gecikenSurum) {
             if (!uygun(d) || !yetenek || kapali || silinen.has(d)) return;
             const uri = d.uri.toString();
             if (tur !== 'didOpen' && acik.get(uri)?.d !== d) return;
             const onceki = acik.get(uri);
-            if (!hemen && tur === 'didChange' && degisimler[0].range &&
+            if (gecikenSurum == null && tur === 'didChange' && degisimler[0].range &&
                 onceki.tur === tur && kuyruk.has(onceki) && (!toplu || toplu.d === d)) {
                 toplu ??= {d, fark: []};
-                toplu.fark.push(...degisimler);
+                toplu.surum = d.version;
+                const son = toplu.fark.at(-1);
+                const {start, end} = degisimler[0].range;
+                // Aynı satırdaki bitişik eklemelerde UTF-16 uzunluğu LSP sütunudur.
+                if (son && !/[\r\n]/.test(son.text) && start.line === end.line &&
+                    start.character === end.character && son.range.start.line === start.line &&
+                    son.range.start.character + son.text.length === start.character) {
+                    son.text += degisimler[0].text;
+                } else toplu.fark.push(...degisimler);
                 if (toplu.fark.length >= 32) bosalt();
                 return;
             }
@@ -159,7 +167,7 @@ function etkinlestir(v, baglam, spawn) {
             const kayit = yetenek.textDocumentSync?.save;
             if (tur === 'didSave' && !kayit) return;
 
-            const bildirim = {uri, d, tur, surum: d.version};
+            const bildirim = {uri, d, tur, surum: gecikenSurum ?? d.version};
             if (tur === 'didClose') acik.delete(uri);
             else acik.set(uri, bildirim);
             kuyruk.add(bildirim);
@@ -169,7 +177,7 @@ function etkinlestir(v, baglam, spawn) {
                 gonder('textDocument/didSave', {textDocument, text: kayit.includeText ? d.getText() : undefined});
                 return;
             }
-            if (tur !== 'didClose') textDocument.version = d.version;
+            if (tur !== 'didClose') textDocument.version = bildirim.surum;
             if (tur === 'didOpen') Object.assign(textDocument, {languageId: 'kemgu', text: d.getText()});
             tanilar.delete(d.uri);
             gonder('textDocument/' + tur, {textDocument, contentChanges: degisimler});
