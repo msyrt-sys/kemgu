@@ -6,7 +6,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ornekler import EK, ORNEK
+from ornekler import EK, ORNEK, govde
 
 
 def kos(cg, kip, kaynak, rc):
@@ -42,6 +42,20 @@ def sinama(cg, yanlis, dogru, kod, yer, iz):
         raise ValueError(f"Düzeltmede IR yok {dogru}")
 
 
+def tekrar(cg):
+    # Tek ham metin başlangıcı tek insan tanısıdır. Döküm her baytı korur.
+    for girdi, adet in [("r###;", 1), ("r## #;", 2), ("x##;", 2), ("r###; r##;", 2)]:
+        s = govde(girdi)
+        _, insan = kos(cg, "--check", s, 1)
+        dokum, _ = kos(cg, "--checkdump", s, 0)
+        _, red = kos(cg, "--llvm", s, 1)
+        bek = [["L013", "1", str(i + 1)] for i, b in enumerate(s.encode()) if b == ord("#")]
+        if [l.split() for l in dokum.splitlines()] != bek or [l.split() for l in red.splitlines()] != bek:
+            raise ValueError(f"Makine çıktısı kayboldu {s}")
+        if insan.count("hata[") != adet or insan.count("Ham metin") != girdi.count("r#"):
+            raise ValueError(f"Tekrar sayısı farklı {s} {insan}")
+
+
 def denetle(cg):
     if len(ORNEK) != 20 or ORNEK.keys() & EK.keys():
         raise ValueError("Başlangıç kümesi eksik veya anahtar yinelenmiş")
@@ -50,6 +64,7 @@ def denetle(cg):
             sinama(cg, *ornek)
         except ValueError as hata:
             raise ValueError(f"{ad} {hata}") from hata
+    tekrar(cg)
     print(f"KUSUR235 OK · {len(ORNEK)} başlangıç ve {len(EK)} komşu çift · üç kip")
 
 
@@ -68,6 +83,8 @@ BOZ = {
     "ikili": "0b önekinden sonra 0 veya 1",
     "sekizli": "0o önekinden sonra 0 ile 7",
     "us": "Üs eksik.",
+    "fazla": "Bloktan sonra tek başına",
+    "iki_sozcuk": "'else if' yerine",
 }
 
 
@@ -80,6 +97,11 @@ def boz(cg):
             if s.count(iz) != 1:
                 raise ValueError(f"Bozma yeri tek değil {iz}")
             s = s.replace(iz, "BOZUK")
+        # Tekrar kuralını da kapat. İlk uyarının metni bu ikilide zaten bozuk.
+        kosul = 've metin_esit(lex_i(p, t - 1), "#")'
+        if s.count(kosul) != 1:
+            raise ValueError("Tekrar kuralı bulunamadı")
+        s = s.replace(kosul, "ve yanlış")
         (d / "selfhost").mkdir()
         shutil.copyfile("selfhost/konak.kem", d / "selfhost/konak.kem")
         (d / kaynak).write_text(s, encoding="utf-8", newline="")
@@ -88,7 +110,7 @@ def boz(cg):
         with ll.open("wb") as cikti:
             sp.run([cg, "--llvm", "--tahliye", d / kaynak], stdout=cikti, check=True, timeout=30)
         sp.run(["clang", "-O0", ll, "build/kdl_runtime.o", "-o", exe], check=True, timeout=25)
-        for ad in [*BOZ, "dal_kosul", "dal_cagri"]:
+        for ad in [*BOZ, "dal_kosul", "dal_cagri", "dal_atama"]:
             try:
                 sinama(exe, *(ORNEK | EK)[ad])
             except ValueError as hata:
@@ -96,7 +118,10 @@ def boz(cg):
                     raise
             else:
                 raise ValueError(f"Sessiz bozma {ad}")
-        print(f"KUSUR235 · {len(BOZ)} ileti bozuldu, {len(BOZ)+2} ayrı tanık kırmızı")
+        _, insan = kos(exe, "--check", govde("r###;"), 1)
+        if insan.count("hata[L013]") != 3:
+            raise ValueError("Tekrar bozması üç ayrı L013 vermedi")
+        print(f"KUSUR235 · {len(BOZ)} ileti ve tekrar kuralı bozuldu, {len(BOZ)+4} ayrı tanık kırmızı")
 
 
 if __name__ == "__main__":

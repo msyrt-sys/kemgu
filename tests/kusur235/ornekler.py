@@ -58,5 +58,13 @@ EK = {
            govde("iken yanlış { değişken f = || { ver; }; }"), "T002", "kır", ("kır bu kapsamda",)),
     "islev": (govde("iken doğru { kır(); }"), "işlev kır() {} " + govde("iken yanlış { kır(); }"),
               "T002", "kır", ("kır bu kapsamda",)),
+    "dal_atama": (govde("eğer doğru {} else { x = 3; }"),
+                  govde("değişken x = 0; eğer doğru {} değilse { x = 3; }"),
+                  "P131", "= 3", ("'else'", "'değilse'")),
+    "iki_sozcuk": (govde("eğer doğru {} else if yanlış {}"),
+                   govde("eğer doğru {} değilse eğer yanlış {}"),
+                   "P101", "if", ("'else if'", "'değilse eğer'")),
+    "fazla": (govde("eğer doğru {};"), govde("eğer doğru {}"),
+              "P010", ";", ("Bloktan sonra", "Fazladan ';'")),
     "parametre": ("işlev f(x) {}", "işlev f(x: tam32) {}", "P013", ")", ("Ad ile tip", "':'")),
 }

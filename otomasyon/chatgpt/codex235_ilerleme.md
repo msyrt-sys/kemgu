@@ -36,3 +36,8 @@ Son paralel koşum kuralı geçerli. Her bölümde seçiciyi çalıştırmadan �
   Kapanıştan sonra fazla noktalı virgül belirtildi. Bitişik karelerde
   yinelenen insan iletileri çıkarıldı. Atama ve else if tanındı.
   Aynı ölçüm artık 3/3, 3/3, 3/3. Seçim tam takım.
+- [x] Ek tur 3 · 14.43 · Üç ailede dokuz sınama. Birden fazla hatada
+  sonraki bağımsız ileti, ayrı kareler ve ayrı ham metinler korundu.
+  Atama ve yerel bildirim içeren else sonrası P001 yankısı kaldı.
+  20 + 12 çift, dört tekrar dizisi. 14 ileti ve bir tekrar bozması,
+  18 tanık kırmızı. Seçim tam takım.
