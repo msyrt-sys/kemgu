@@ -71,7 +71,7 @@ KULLANICI_SEMBOLLERI = {
     "kdl_yaz_karakter", "kdl_yaz_tam",
     "kdl_yaz_bayt", "kdl_yazdir_hata", "kdl_dosya_var_mi", "kdl_ondalik_bicimle",
     "kdl_metin_icerir", "kdl_metin_kesirli", "kdl_metin_kesirli_gecerli", "kdl_kesirli_metin",
-    "kdl_metin_yer_degistir", "kdl_metin_tam", "kdl_metin_baslar",
+    "kdl_metin_yer_degistir", "kdl_metin_tam", "kdl_metin_tam_gecerli", "kdl_metin_baslar",
     "kdl_metin_birlestir", "kdl_tam_metin", "kdl_kod_metin",
     # [D-842] metin yerleşiklerinin bölge parametreli gövdesi (_b) ve --tahliye varyantı (_r)
     "kdl_metin_birlestir_b", "kdl_tam_metin_b", "kdl_kod_metin_b",
@@ -212,7 +212,15 @@ def ir_parcalari(w, derleyici, kaynak, birlesik, ortak, arm):
 
 # Aynı bayrakları anahtar ve gerçek komut paylaşır. Diğer sabit komutları
 # (kemgu'nun C parçaları, objcopy ve IR düzeltmeleri) bu dosyanın özeti kapsar.
-IR_BAYRAKLARI = ("-ffreestanding", "-nostdlib", "-mgeneral-regs-only", "-O2",
+# Çekirdek tariflerinin BM_X86 ve BM_A64_EL0 kısıtları bağımsızdır.
+def kullanici_bayraklari(arm):
+    # Konak CPU'su hedefi genişletmesin. SSE2, LFENCE içselini de karşılar.
+    if arm:
+        return ("-march=armv8-a+simd",)
+    return ("-march=x86-64", "-msse2", "-mno-avx", "-mno-ssse3")
+
+
+IR_BAYRAKLARI = ("-ffreestanding", "-nostdlib", "-O2",
                  "-Wno-override-module", "-ffunction-sections", "-fdata-sections")
 LD_BAYRAKLARI = ("--gc-sections", "-z", "max-page-size=4096")
 BAGLAYICI = Path("linker/user-x86_64.ld")
@@ -242,7 +250,7 @@ def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, kemgu_araci=F
     ozet.update(hashlib.sha256(baglayici.read_bytes()).digest())
     ozet.update(modul_ozeti(birlesik).encode("ascii"))
     for alan in (kaynak.stem, str(eski), str(arm), str(kaynak.stem in TAHLIYELI),
-                 *IR_BAYRAKLARI, *LD_BAYRAKLARI):
+                 *IR_BAYRAKLARI, *kullanici_bayraklari(arm), *LD_BAYRAKLARI):
         ozet.update(alan.encode("utf-8") + b"\0")
     if kaynak.stem == "ir_elf":
         for ad in ("rt.bin", "paket.o"):
@@ -405,7 +413,7 @@ def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, s
 def ir_nesne(ir, nesne, arm=False):
     subprocess.run([
         arac("clang"), "-target", "aarch64-unknown-none" if arm else "x86_64-unknown-none",
-        *IR_BAYRAKLARI, "-x", "ir", ir, "-c", "-o", nesne,
+        *IR_BAYRAKLARI, *kullanici_bayraklari(arm), "-x", "ir", ir, "-c", "-o", nesne,
     ], check=True)
 
 
@@ -433,7 +441,7 @@ def kemgu_arac_nesneleri(derleyici, w, arm=False):
     for kaynak in (KEMGU_KESIR_ABI, KEMGU_ONDALIK):
         nesne = w / kaynak.with_suffix(".o").name
         subprocess.run([arac("clang"), "-target", "aarch64-unknown-none" if arm else "x86_64-unknown-none", "-ffreestanding",
-                        "-mgeneral-regs-only", "-Wall", "-Wextra", "-Werror", "-O2",
+                        *kullanici_bayraklari(arm), "-Wall", "-Wextra", "-Werror", "-O2",
                         "-ffunction-sections", "-fdata-sections", "-c", kaynak, "-o", nesne],
                        check=True)
         yield nesne
@@ -447,12 +455,6 @@ def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, ke
         subprocess.run([derleyici, "--llvm", *tahliye, "--mimari", mim, birlesik], stdout=cikti, check=True)
     with ir.open("wb") as cikti:
         subprocess.run([arac("awk"), "-f", "test/strip_defined_declares.awk", ham], stdout=cikti, check=True)
-    if not arm and Path(kaynak).stem in {"paket", "ssh_kex", "ssh", "ssh-anahtar", "tls", "tls_probe", "indir", "sunucu"}:
-        # LFENCE genel yazmaçlarla çalışır. LLVM SSE2 içseli -mgeneral-regs-only
-        # hedefinde seçilemez, aynı donanım çitini bu hedefte açıkça kodla.
-        kod = ir.read_bytes().replace(b"call void @llvm.x86.sse2.lfence()",
-                                      b'call void asm sideeffect "lfence", "~{memory}"()')
-        ir.write_bytes(kod)
     ir_nesne(ir, nesne, arm)
     nesneler = [nesne]
     if Path(kaynak).stem == "ir_elf":

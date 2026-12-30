@@ -42,11 +42,7 @@ def derle(w, ad, mim):
         ll.write_text(calistir("awk", "-f", "test/strip_defined_declares.awk", ham),
                       encoding="utf-8", newline="")
         nesne = kaynak.with_suffix(".o")
-        # Bu ELF'lerde dört işlem donanım FP komutları gerektirir. Çekirdeğin
-        # genel yazmaç kısıtını kullanıcı programına taşımıyoruz.
-        calistir("clang", "-target", "aarch64-unknown-none" if arm else "x86_64-unknown-none",
-                 "-ffreestanding", "-nostdlib", "-O2", "-Wno-override-module", "-ffunction-sections",
-                 "-fdata-sections", "-c", ll, "-o", nesne)
+        elf.ir_nesne(ll, nesne, arm)
         calistir("ld.lld", "-m", "aarch64linux" if arm else "elf_x86_64", "--gc-sections",
                  "-T", "linker/user-x86_64.ld", "-z", "max-page-size=4096", "-o", hedef, nesne)
         elf.denetle(hedef, arm)

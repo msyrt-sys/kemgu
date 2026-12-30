@@ -3,6 +3,8 @@ from statistics import median
 import subprocess
 import time
 
+from surec_elf import kullanici_bayraklari
+
 
 def clang_olc(w, d, hedef, tam):
     # Normal konak derlemesindeki gibi tanımla çakışan bildirimleri ayıkla.
@@ -14,7 +16,7 @@ def clang_olc(w, d, hedef, tam):
         bas = time.monotonic_ns()
         subprocess.run(['/usr/bin/time', '-f', '%M', '-o', w / 'rss', 'clang', '-target',
                         hedef + '-unknown-none', '-Wno-override-module', '-ffreestanding', '-O0',
-                        '-mgeneral-regs-only', '-c', '-x', 'ir', dosya, '-o', hedef_o], check=True)
+                        *kullanici_bayraklari(hedef == 'aarch64'), '-c', '-x', 'ir', dosya, '-o', hedef_o], check=True)
         sureler.append((time.monotonic_ns() - bas) / 1e6)
         rss.append(int((w / 'rss').read_text()))
         assert hedef_o.read_bytes().startswith(b'\x7fELF')

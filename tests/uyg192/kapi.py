@@ -27,7 +27,7 @@ CIKTI = {
 TAVAN = {
     'duzenle': {
         'acilis': (7_500_000, 31, 82032), 'ac': (1_900_000, 22, 82032),
-        'kaydet': (9_000_000, 119, 82032), 'liste': (38_000_000, 389, 82032),
+        'kaydet': (9_000_000, 119, 82032), 'liste': (38_000_000, 20, 82032),
         'kopya': (4_800_000, 49, 82032), 'tus': (180_000, 0, 82032),
         'renk': (1_030_000, 0, 82032), 'arsiv': (2_600_000, 28, 147664),
         'bozuk': (750_000, 11, 82032), 'indeks': (700_000, 0, 82032),
@@ -93,9 +93,12 @@ def girdi(elf):
             g.size = 512
             a.addfile(g, BytesIO(bytes([65 + i]) * 512))
     return {
-        'liste': {f'f{i:03}': b'' for i in range(1000)},
+        # D197 sonrası aynı dosya veya dizin ikinci kez disk isteği üretmeyebilir.
+        # Bozma da iki ayrı soğuk yürüyüş yapar. Her dizinde tam 1000 ad var.
+        **{ad: {f'f{i:03}': b'' for i in range(1000)} for ad in ('liste', 'iki', 'uc')},
         'veri': {
-            't.txt': VERI, 'k.txt': b'hedef\n', 'tr': 'İş\nIŞIK'.encode(),
+            't.txt': VERI, 'a.txt': VERI, 'k.txt': b'hedef\n',
+            'kisa': b'hedef\n', 'bos': b'hedef\n', 'hatali': b'abc\0d', 'tr': 'İş\nIŞIK'.encode(),
             'sinir': b'z' * 4093 + b'\nhedef\n', 'nul': b'abc\0d', 'a.tar': b.getvalue(),
             'onar': b'abaaba\xffc', 'uzun': b'a' * 4097, 'tam': b'a' * 4096,
         },

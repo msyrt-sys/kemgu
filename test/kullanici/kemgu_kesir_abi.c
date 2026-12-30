@@ -1,5 +1,6 @@
 /* Konuk LLVM sürücüsünün kes_float_yuvarla yolu için sonlu binary64.
- * -mgeneral-regs-only ile sayılar genel yazmaçlarda bit olarak geçer.
+ * kdl_metin_kesirli, LLVM double sonucunu d0 veya xmm0 üzerinden verir.
+ * Aşağıdaki yazılımsal aritmetik yardımcıları bitlerle çalışır.
  * Buradaki dar ABI yalnız ikinin kuvvetiyle ölçeklemeyi, tam temsil
  * edilebilen farkı ve 24 bitlik mantis dönüşümünü kullanır.
  */
@@ -39,12 +40,13 @@ int kdl_metin_kesirli_gecerli(const char *s)
     return s && !*s;
 }
 
-uint64_t kdl_metin_kesirli(const char *s)
+double kdl_metin_kesirli(const char *s)
 {
     if (!kdl_metin_kesirli_gecerli(s)) return 0;
     uint64_t x = kem_ondalik_bit(s);
     if ((x & ~EKSI) >= SON) desteklenmiyor();
-    return x;
+    union { uint64_t bit; double deger; } sonuc = { .bit = x };
+    return sonuc.deger;
 }
 
 int __eqdf2(uint64_t a, uint64_t b)

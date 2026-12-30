@@ -732,6 +732,9 @@ kap_el0_gir:
     mrs x10, fpsr
     str x9, [sp, #784]
     str x10, [sp, #792]
+    /* Kullanıcının yuvarlama kipi ve birikmiş bayrakları EL1'e taşınmasın. */
+    msr fpcr, xzr
+    msr fpsr, xzr
     mov x0, sp
     ldr x1, [sp, #808]
     mov x2, #\tur

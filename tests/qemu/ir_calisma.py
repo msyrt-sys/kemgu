@@ -4,6 +4,8 @@ import re
 import shutil
 import subprocess
 
+from surec_elf import ir_nesne, kullanici_bayraklari
+
 # Yalnız bu girişler bağlayıcının kökü ve konuk çağrı hedefi olabilir.
 BOLGE = {'kdl_bolge_olustur': 1, 'kdl_global_bolge_al': 2,
          'kdl_bolge_serbest': 3, 'kdl_bolge_ayir': 4, 'malloc': 5,
@@ -43,7 +45,7 @@ def hazirla(w, d, ortak, arm=False, *, masa=False):
         parcalar = [*ortak[:4], 'runtime/mimari/arm64/kullanici/ir_calisma.kem']
         dis += ('kdl_yazdir_tam', 'kdl_yazdir_tam64', 'kdl_yaz_tam', 'kdl_yaz_tam64', 'kdl_yazdir_satir')
     kesir = {'kdl_yazdir_kesirli': ('ir_kesir_yaz', 163),
-             'kdl_kesirli_metin': ('kdl_kesirli_metin', 6663)}
+             'kdl_kesirli_metin': ('kem_ondalik_bit_metin', 6663)}
     kokler = (*dis, *ozel) if arm else (*dis, 'ir_izle', 'ir_tani')
     kokler += ('ir_kesir_islem', *(ad for ad, _ in kesir.values()))
     kaynak = w / 'rt.kem'
@@ -53,16 +55,14 @@ def hazirla(w, d, ortak, arm=False, *, masa=False):
     ir = w / 'rt.ll'
     ir.write_bytes(calistir('awk', '-f', 'test/strip_defined_declares.awk', ham))
     nesne, elf, veri = (w / ('rt.' + u) for u in ('o', 'elf', 'bin'))
-    calistir('clang', '-target', hedef, '-ffreestanding', '-nostdlib', '-O2',
-             '-mgeneral-regs-only', '-Wno-override-module', '-ffunction-sections',
-             '-fdata-sections', '-c', ir, '-o', nesne)
-    # Yalnız bu sayısal paket donanım FP kullanır. Çağrı sınırı tamsayıdır.
+    ir_nesne(ir, nesne, arm)
+    # Sayısal paketin çağrı sınırı tamsayıdır.
     ek = []
     for ad in ('ir_kesir', 'kemgu_ondalik'):
         ek.append(w / (ad + '.o'))
         calistir('clang', '-target', hedef, '-ffreestanding', '-nostdlib', '-O2',
                  '-Wall', '-Wextra', '-Werror', '-ffunction-sections', '-fdata-sections',
-                 *(('-Dsis_cik=ir_cikis',) if arm else ('-msse2', '-mno-red-zone')),
+                 *kullanici_bayraklari(arm), '-Dsis_cik=ir_cikis' if arm else '-mno-red-zone',
                  '-c', 'test/kullanici/' + ad + '.c', '-o', ek[-1])
     betik = w / 'rt.ld'
     betik.write_text(f'''ENTRY(ir_kur)
@@ -126,6 +126,9 @@ SECTIONS {{
     else:
         cagri, cikti, a, b = 'pushq %rbx\nmovq %rsp, %rbx\nandq $$-16, %rsp\ncall ir_sabit_bit\nmovq %rbx, %rsp\npopq %rbx', 'rax', 'rdi', 'rsi'
         gecici = ['rdi', 'rsi', 'rdx', 'rcx', 'r8', 'r9', 'r10', 'r11']
+    # İçteki C çağrısı geçici SIMD yazmaçlarını da değiştirebilir.
+    # AAPCS64 v8…v15'in yalnız alt yarısını korur.
+    gecici += [f'v{i}' for i in range(32)] if arm else [f'xmm{i}' for i in range(16)]
     bozulan = ' '.join('bozulan("~{' + x + '}")' for x in [*gecici, 'memory', 'cc'])
     kod.extend(['çıplak işlev ir_sabit_oku(p: tam64,t: tam64) -> tam64 {',
                 '    değişken v: tam64=0;',
