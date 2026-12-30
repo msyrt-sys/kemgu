@@ -1,0 +1,4 @@
+tests/yazma209/*	calistir_arm_surucu_ssh
+docs/drivers/codex209*	calistir_belge_baglari
+otomasyon/chatgpt/codex209*	calistir_belge_baglari
++tests/drivers/mk/209-yazma.mk	calistir_arm_surucu_ssh calistir_kapi_kayit

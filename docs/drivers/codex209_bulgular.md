@@ -24,3 +24,29 @@ boşaltma sözünü tutması gerekir. Sektör içinde yırtılma kapsam dışıd
 - fsy_dizin eksik bir sonraki sektör için dönerken hazır öneki zaten kopyalamıştı. Bin silmede fsy_sektor_ekle 2.144.968.000 komut tuttu. fsy_duzenle aynı aşama ve LBA için aynı değişikliği döndürür. LFN yuvaları zaten tek dizin yazısıdır. Fakat sonlandırıcı bir sonraki sektörde zaten sıfır olsa da o sektörü plana ekliyordu.
 - fsy_tahsis mevcut FSInfo ipucunu FAT'tan doğrulayıp planın yeniden denemelerinde taramayı sürdürür. 128 girdi sınırı aşılınca iki kopyanın sektörleri ana, yedek, ana, yedek biçiminde plana girer. Eski zincirlerin bırakıldığı aşama ayrı tutulmalıdır. PC büyük akışındaki ksa_uzun_yaz (2208–2219) doğru boş sayısı için tabloyu tarar.
 - ARM her 512 baytta ayrı istek verir. PC'de bd_koy LRU başındaki kirli sektörü çıkarmak için ara boşaltma yapar (kem_os_x86_blok_ortak 742–754). 32 üstüne yazmada 2276 boşaltma ölçüldü. Aşama boşaltmalarını kaldırmadan, yeni veri için kirli yuva baskısını önlemek mümkün. PC büyük akışında çok sektörlü ksa_disk zaten var.
+
+## 4. Önce, sonra, Linux
+
+Konuk komutu (milyon), yazma isteği ve boşaltma. ARM ve Linux KVM, PC QEMU TCG. Linux tarafı vfat, her
+yazmadan sonra `fsync`. Ölçüm aracı `tests/yazma209/olcum.py`, içerik bağımsız okuyucuyla denetlendi.
+
+| Yük | ARM önce | ARM sonra | PC önce | PC sonra | Linux |
+|---|---|---|---|---|---|
+| 32 rastgele 4 KiB, 64 KiB dosya | 713 · 4704 · 192 | 457 · 624 · 192 | 985 · 5126 · 2276 | 477 · 1046 · 228 | 50 · 32 · 32 |
+| 16 klasör | 166 · 160 · 96 | 191 · 160 · 96 | 31 · 214 · 116 | 30 · 214 · 116 | 41 · 80 · 16 |
+| 1000 küçük dosya | 23840 · 15372 · 9180 | 21591 · 15372 · 9180 | 9387 · 21450 · 12124 | 8433 · 21450 · 12124 | 4576 · 6192 · 3000 |
+| 1000 silme | 12633 · 9000 · 5000 | 12795 · 9000 · 5000 | 5115 · 12006 · 6004 | 3809 · 12006 · 6004 | 2039 · 4000 · 1000 |
+| 256 akış, 64 MiB | 11895 · 136706 · 2304 | 6908 · 7731 · 2304 | 3639 · 5208 · 3076 | 2974 · 5208 · 3076 | 2018 · 1539 · 768 |
+
+Aşama sırası ve aşama arası boşaltma aynı kaldı. ARM'da klasör oluşturma 25 milyon komut (%15) arttı,
+nedeni ölçülmedi.
+
+## 5. Kalanlar
+
+- Küçük bir değişiklik dosyanın tamamını yeni kümelere yazar. Rastgele yazma bu yüzden Linux'un dokuz katı.
+  Yerinde yazmak kesinti sözünü değiştirir, ayrı karar ister.
+- ARM her silmede dizinin 33 sektörünü diskten okur. Doğrulanmış dizin sektörleri işlemler arasında
+  tutulmuyor.
+- `calistir_yazma209` izi 32 değişimde baştan sona karşılaştırır, 128 işlemlik modeli koşar. Dört bozma
+  (`boz.py`) ve 20.000 işlemlik model (`model.py`, 223 sn) elle koşulur, ikisi de geçti.
+- Dalga kesildi. Kapı dosyaları koşulup bu bölüm Claude tarafından yazıldı.

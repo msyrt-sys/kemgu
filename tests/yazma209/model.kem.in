@@ -1,0 +1,63 @@
+// Python: struct.calcsize("<BBBBHHHIxx") == 16. Son iki bayt dolgu.
+işlev kisa209(p: tam64) -> tam64 {
+    ver (sis_bayt_al(p) olarak tam64)+256*(sis_bayt_al(p+1) olarak tam64);
+}
+işlev dene209(k: tam64,p: tam64,adlar: Dizi<metin>) -> tam64 {
+    değişken tur: tam32=sis_bayt_al(k);
+    değişken yol: metin=dizi_al(adlar,sis_bayt_al(k+1));
+    değişken b: tam32=sis_bayt_al(k+3);
+    değişken ofs: tam64=kisa209(k+4);
+    değişken n: tam64=kisa209(k+6);
+    değişken boy: tam64=kisa209(k+8);
+    eğer tur<3 veya tur==6 {
+        değişken kip: tam64=1;
+        eğer tur==0 { kip=3; }
+        eğer tur==1 { kip=5; }
+        eğer tur==6 { kip=9; }
+        değişken f: tam64=sis_ac(yol,kip);
+        eğer f<3 { ver 11; }
+        eğer tur==2 ve sis_konumla(f,ofs,0)!=ofs { ver 12; }
+        değişken i: tam64=0;
+        iken i<n { sis_bayt_koy(p+i,b); i=i+1; }
+        eğer sis_yaz(f,p,n)!=n veya sis_kapat(f)!=0 { ver 13; }
+    } değilse eğer tur==3 {
+        eğer sis_sil(yol)!=0 { ver 14; }
+    } değilse eğer tur==4 {
+        değişken hedef: metin=dizi_al(adlar,sis_bayt_al(k+2));
+        eğer sis_yeniden_adlandir(yol,hedef)!=0 veya sis_ac(yol,0)!= -2 { ver 15; }
+        yol=hedef;
+    } değilse eğer tur!=5 { ver 16; }
+    değişken f: tam64=sis_ac(yol,0);
+    eğer boy==65535 {
+        eğer f!= -2 { ver 17; }
+        ver 0;
+    }
+    eğer f<3 veya sis_oku(f,p,16384)!=boy veya sis_oku(f,p,1)!=0 veya sis_kapat(f)!=0 { ver 18; }
+    değişken h: tam64=0;
+    değişken i: tam64=0;
+    iken i<boy { h=(h*257+(sis_bayt_al(p+i) olarak tam64))%2147483647; i=i+1; }
+    eğer h!=kisa209(k+10)+65536*kisa209(k+12) { ver 19; }
+    ver 0;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken adlar: Dizi<metin> = [];
+    değişken i: tam64=0;
+    iken i<64 { dizi_ekle(adlar,metin_birlestir("/ev/T/F",tam_metin(i))); i=i+1; }
+    değişken f: tam64=sis_ac("/ev/bin/IZ",0);
+    değişken p: tam64=kag_ayir(32768);
+    eğer f<3 veya p==0 veya argc!=2 { ver 20; }
+    değişken adet: tam64=kag_sayi(sis_argv(argv,1),20000);
+    i=0;
+    iken i<adet {
+        değişken n: tam64=sis_oku(f,p,16384);
+        eğer n<=0 veya n%16!=0 { ver 21; }
+        değişken j: tam64=0;
+        iken j<n {
+            değişken r: tam64=dene209(p+j,p+16384,adlar);
+            eğer r!=0 { kag_satir(tam_metin(i)); ver r; }
+            i=i+1; j=j+16;
+        }
+    }
+    eğer i!=adet veya sis_oku(f,p,1)!=0 veya sis_kapat(f)!=0 { ver 22; }
+    ver 0;
+}
