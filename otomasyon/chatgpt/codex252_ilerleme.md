@@ -40,3 +40,13 @@ tam, geniş ve dayanıklılık takımları çalıştırılmadı.
    3/2 çıktısını 3/3 yaptı. İkinci tanıda teklif yerine fiyat,
    T009 yerine T008, yinelenen bölüm, yanlış kod etiketi, bir fazla
    bayt, 08.05 yerine 08.06 ve yanlış kaynak adı ayrı ayrı yakalandı.
+
+   Harita satırları ilgili yollar commit edildikten sonra eklendi.
+   Altıncı seçim de yüzey haritasında durdu.
+
+### Ek havuz
+
+VARSAYIM — Bir kılavuzun örneklerini sınama gücüyle ölçtüm.
+İlk turda program başına üç derlenebilir bozma, tabloda 24 girdi ve
+duyurunun dört ağ girdisi ile 26/36 yakalandı. Tepsi, kasa, fiş ve
+mutfak birer bozma yakaladı. Eşitliği kılavuz sırasıyla çözdüm.
