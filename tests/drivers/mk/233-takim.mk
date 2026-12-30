@@ -3,7 +3,7 @@ TAKIM233_DAHIL := 1
 .PHONY: calistir_takim233
 ifneq ($(filter Makefile,$(MAKEFILE_LIST)),)
 test_tumu kapi_sinifi_diger: calistir_takim233
-calistir_takim233: | $(BUILD)
+calistir_takim233: $(BUILD)/codegen$(EXE)
 	@python3 -B -X utf8 -m unittest discover -s tests/takim233
 else
 calistir_takim233:

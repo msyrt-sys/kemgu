@@ -7,6 +7,7 @@ from struct import unpack_from
 import subprocess
 
 from ag_arm_derle import arac
+from uretim233 import c_nesnesi
 from arm_deney_derle import deney_derle
 from arm_smp_kahin import makine
 from bekle import bekle
@@ -51,9 +52,9 @@ def elf_derle(w, derleyici, giris, *, girdi=None, surucu=KEMGU_SURUCU):
         nesneler.append(girdi)
     for kaynak in (KEMGU_KESIR_ABI, KEMGU_ONDALIK):
         sonuc = w / (kaynak.stem + '.o')
-        subprocess.run([arac('clang'), '-target', 'aarch64-unknown-none', '-ffreestanding', '-nostdlib',
-                        '-O2', '-ffunction-sections', '-fdata-sections', *kullanici_bayraklari(True), *ek,
-                        '-c', kaynak, '-o', sonuc], check=True)
+        bayraklar = ('-target', 'aarch64-unknown-none', '-ffreestanding', '-nostdlib',
+                     '-O2', '-ffunction-sections', '-fdata-sections', *kullanici_bayraklari(True), *ek)
+        c_nesnesi(arac('clang'), bayraklar, kaynak, sonuc)
         nesneler.append(sonuc)
     elf = w / 'kemgu.elf'
     subprocess.run([arac('ld.lld'), '-m', 'aarch64linux', '-z', 'max-page-size=4096',
