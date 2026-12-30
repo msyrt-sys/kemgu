@@ -1,0 +1,25 @@
+            // İlk altı pencereyi ters sırada kapat. Sonra aynı yuvayı
+            // sırayla her tür için kullan. Her adım olağan çizime döner.
+            değişken adim248: tam64=sira135-13;
+            eğer adim248<0 {
+                eğer m.odak!=1-(adim248 olarak tam32) { kag_satir("HATA218 odak"); ver 82; }
+            } değilse {
+                değişken sira248: tam64=(adim248/2)%6;
+                eğer adim248%2==0 {
+                    eğer m.odak!=1 veya pnc_acik_mi(&m,2) { kag_satir("HATA218 kapanış"); ver 83; }
+                    bellek248(adim248/2,yazi218);
+                    eğer adim248==SON248 { kag_satir("SON218"); ver 0; }
+                    eşleş sira248 { AC248 _=>{ver 84;} }
+                } değilse {
+                    eğer m.odak!=2 veya değil pnc_acik_mi(&m,2) veya dizi_boyut(oturumlar)!=7 {
+                        kag_satir("HATA218 açılış"); ver 85;
+                    }
+                    değişken t218: MasaTerminal=dizi_al(oturumlar,1);
+                    eşleş sira248 { DENETLE248 _=>{ver 86;} }
+                }
+            }
+            eğer ac135==0 {
+                // Alt+F4, olağan olay döngüsünde kapanır.
+                term_sayi_koy(olay,0,1); term_sayi_koy(olay,1,62);
+                term_sayi_koy(olay,3,1); term_sayi_koy(olay,4,4);
+            }

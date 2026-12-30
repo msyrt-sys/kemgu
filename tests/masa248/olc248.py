@@ -32,7 +32,32 @@ KAYNAK218 = olc.kaynak
 EKLENTI218 = olc.eklenti
 
 
-def kaynak(s, rgb):
+def dongu(s, tur):
+    assert len(OLAY) == 7 and tur >= 12
+    adlar = list(OLAY)[1:]
+    sec = [f'{i}=>{{ {OLAY[ad]} }}' for i, ad in enumerate(adlar)]
+    kosul = [f'{i}=>{{ eğer değil ({KONTROL[ad]}) {{ kag_satir("HATA218 {ad}"); ver 87; }} }}'
+             for i, ad in enumerate(adlar)]
+    ek = olc.oku(DIZIN/'dongu.kem.in')
+    for ad, deger in [('AC248', ' '.join(sec)), ('DENETLE248', ' '.join(kosul)),
+                      ('SON248', str(2*tur))]:
+        ek = olc.degis(ek, ad, deger)
+    s = olc.degis(s, 'eğer sira135>0 {', 'eğer sira135>0 ve sira135<=7 {')
+    s = olc.degis(s, 'eğer sira135==7 { kag_satir("SON218"); ver 0; }', '')
+    yer = 'masa_profil_saat();\n            eşleş sira135'
+    s = olc.degis(s, yer, 'eğer sira135>=7 {\n'+ek+'            } değilse { '+yer)
+    return olc.degis(s, '            eğer ac135!=0', '            }\n            eğer ac135!=0')
+
+
+def duz(sat, tur):
+    assert [r[0] for r in sat] == list(range(tur+1)), 'kapanış sırası'
+    # İlk altı pencere kapandığında yuvalar hazır. İlk tekrardan itibaren eşitlik.
+    for no, dolu, tepe in sat:
+        assert 0 < dolu <= tepe <= 8*1024*1024
+        assert (dolu, tepe) == sat[0][1:], ('kapanışta değişim', sat[0], (no, dolu, tepe))
+
+
+def kaynak(s, rgb, tur):
     s = KAYNAK218(s, rgb)
     yer = 'işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {'
     s = olc.degis(s, yer, yer+' masa_profil_saat();')
@@ -42,6 +67,8 @@ def kaynak(s, rgb):
                   'eğer sira135>1 { masa_profil_saat(); }\n                değişken t218')
     yer = 'sis_metin("IS218 ");'
     s = olc.degis(s, yer, 'bellek248(sira135,yazi218); '+yer)
+    if tur:
+        s = dongu(s, tur)
     return s + olc.oku(DIZIN/'bellek.kem.in')
 
 
@@ -52,13 +79,15 @@ def eklenti(w):
     return ek, say
 
 
-def kos(arm, dosya=olc.KAYNAK):
+def kos(arm, dosya=olc.KAYNAK, tur=0):
     seri = []
     bekle = olc.bekle
     baslat = 'kabuk_ac' if arm else 'boot'
     ac = getattr(olc.m, baslat)
 
     def kaydet(*args, **kwargs):
+        if tur:
+            kwargs['sure'] = 180
         b = bekle(*args, **kwargs)
         seri.append(b)
         return b
@@ -79,7 +108,7 @@ def kos(arm, dosya=olc.KAYNAK):
     with TemporaryDirectory(dir='build', prefix='m248-') as td, \
             patch.dict(os.environ, KEMGU_HIZLANDIRICI='tcg'), \
             patch.dict(olc.OLAY, OLAY, clear=True), patch.dict(olc.KONTROL, kontrol, clear=True), \
-            patch.object(olc, 'kaynak', kaynak), patch.object(olc, 'eklenti', eklenti), \
+            patch.object(olc, 'kaynak', lambda s, rgb: kaynak(s, rgb, tur)), patch.object(olc, 'eklenti', eklenti), \
             patch.object(olc.m, baslat, baslat_olcum), patch.object(olc, 'bekle', kaydet):
         w = Path(td).resolve()
         sonuc, _ = olc.kos(w, arm, olc.oku(dosya))
@@ -88,6 +117,11 @@ def kos(arm, dosya=olc.KAYNAK):
         zaman = [t for _, t in an]
         assert all(x < y for x, y in zip(zaman, zaman[1:]))
         ram = re.findall(rb'RAM248 (\d+) (\d+) (\d+)\n', seri[-1])
+        if tur:
+            sat = [tuple(map(int, r)) for r in ram[len(OLAY):]]
+            ram = ram[:len(OLAY)]
+            duz(sat, tur)
+            print('Aç-kapa', tur, 'ilk, altıncı, son', sat[0], sat[6], sat[-1])
         print('Çekirdek → ilk kare ms', (zaman[2]-zaman[0])/1e6)
         satir = {}
         for i, (ad, veri) in enumerate(zip(OLAY, ram, strict=True), 1):
@@ -101,8 +135,11 @@ def kos(arm, dosya=olc.KAYNAK):
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Denetimler kapalı')
     p = argparse.ArgumentParser()
     p.add_argument('--x86', action='store_true')
     p.add_argument('--kaynak', type=Path, default=olc.KAYNAK)
+    p.add_argument('--tur', type=int, default=0)
     a = p.parse_args()
-    kos(not a.x86, a.kaynak)
+    kos(not a.x86, a.kaynak, a.tur)

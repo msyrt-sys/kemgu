@@ -22,3 +22,10 @@ ile önce denetliyorum. Tam takımı seçerse çalıştırmıyorum.
    Izgarayı doğrudan son ölçüde açma denemesinde iki konukta da altı
    uygulama toplamı değişmedi. Açılış başına komut kazancı %3 altında
    kaldığı için çıkardım. Seçim `test_tumu`.
+
+4. 17.56 · Tek yuvada 36 turda bölge iadesi uygulamaya göre değişiyordu.
+   İlk kapanışta 1057424, ikinci kapanışta 991792 bayt. Oturum ve düzenleme
+   bölgelerini çocuk çıktıktan sonra bırakınca ARM 1000 tur 991792 sabit.
+   Altı pencereyi birlikte açıp kapatarak testi genişlettim. ARM ve PC
+   yeniden 1000 tur geçti. Dolu / tepe 1188544 / 1844864 ve 1352384 /
+   2008704 bayt. İlk altı tekrarın muafiyetini de kaldırdım. Seçim `test_tumu`.
