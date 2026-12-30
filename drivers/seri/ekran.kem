@@ -73,6 +73,21 @@ genel işlev seri_ciz(e: &değişken SeriEkran,istem: metin,s: &SatirDuzenleyici
         n=seri_ilerle(n,k,e.en); i=i+1;
         eğer i==imlec { hedef=n; }
     }
+    // Uzun satırın sonuna eklerken önceki fiziksel satırları gönderme.
+    // Tek satırlık PC yankısı, seri istemcilerin tuş onayını korur.
+    eğer imlec==i ve i>0 ve değil satir_ariyor(*s) {
+        değişken son: tam32=dizi_al(kodlar,i-1);
+        eğer tus==0 ve e.son>=e.en ve seri_ilerle(e.son,son,e.en)==n {
+            seri_ekle(e,son);
+            ver SeriCizim {bas:kod_metin(son),kodlar:[],bitis:""};
+        }
+        // Önceki satıra geçmeyen tek hücrelik silme. Kenarda bekleyen
+        // sarmayı ve çift hücreli harfleri tam çizim ele alır.
+        eğer tus==14 ve n>=e.en ve n==e.son-1 ve n%e.en!=0 ve e.son%e.en!=0 {
+            e.son=n;
+            ver SeriCizim {bas:metin_birlestir(kod_metin(8),metin_birlestir(" ",kod_metin(8))),kodlar:[],bitis:""};
+        }
+    }
     // İmleç hareketinde metin değişmez. Sağ uçta bekleyen sarmayı
     // yeniden kurmak için tam sütunla biten son karakteri tekrar yaz.
     eğer (tus==331 veya tus==333 veya tus==30 veya tus==18) ve

@@ -73,3 +73,10 @@ baytında ilk üç deney geniş satır, başa dön ve sarmadan sil.
 İmleç hareketini metni yeniden yazmadan ilettim. 121/121 × 2,
 17,01 sn. Geniş satır 33197 → 1142 ve 61857 → 30237 bayt.
 Sarmadan sil bu turda değişmedi.
+
+## Ek tur 3 · 22.50
+
+Tek satırlık PC onayını koruyarak sarmadan sonra ekleme ve tek
+hücreli geri silmeyi kısalttım. calistir_seri262 121/121 × 2,
+17,52 sn. ARM'da sarmadan sil 2995 → 554. PC geniş satır,
+başa dön ve sarmadan sil 7309, 6907 ve 4103 bayt.
