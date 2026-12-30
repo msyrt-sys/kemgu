@@ -14,6 +14,13 @@ genel çıplak işlev yazi_gri_kapsam(satir: tam32,yan: tam32,x: tam32) -> tam32
     ver sonuc;
 }
 genel çıplak işlev yazi_gri_renk(on: tam32,arka: tam32,k: tam32) -> tam32 {
+    // Python: hex(8*(1+2**16)). İki kanalın ağırlıklı toplamı
+    // 255*16+8 < 4096, bu yüzden 16 bitlik alanlar birbirine taşmaz.
+    eğer k>=0 ve k<=16 {
+        değişken rb: tam32=(on&0xff00ff)*k+(arka&0xff00ff)*(16-k)+0x80008;
+        değişken yesil: tam32=(on&0xff00)*k+(arka&0xff00)*(16-k)+0x800;
+        ver ((rb>>4)&0xff00ff)|((yesil>>4)&0xff00);
+    }
     değişken r: tam32=(((on>>16)&255)*k+((arka>>16)&255)*(16-k)+8)/16;
     değişken g: tam32=(((on>>8)&255)*k+((arka>>8)&255)*(16-k)+8)/16;
     değişken b: tam32=((on&255)*k+(arka&255)*(16-k)+8)/16;

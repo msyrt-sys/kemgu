@@ -129,7 +129,7 @@ def kaynak(s, rgb):
     return degis(s, 'değilse { r=sis_terminal_olay(olay,ms); }', giris+ac)
 
 
-def eklenti(w):
+def eklenti(w, adlar=OLAY):
     # Dalga 207 eklentisi, adres aralıklarına göre blok komut sayısı.
     simge = {0: '?', 0x54200000: 'ELF', 0x54600000: 'son'}
     for s in subprocess.check_output(['llvm-nm', '-n', w/'masaustu.elf'], text=True).splitlines():
@@ -140,16 +140,16 @@ def eklenti(w):
     assert tab[1] == 0x54200000 and tab[-1] == 0x54600000
     yol = w/'say.bin'
     with yol.open('wb') as f:
-        f.write(struct.pack(f'={3+len(tab)}Q', 0, len(tab), len(OLAY), *tab))
-        f.truncate(8*(3+(1+len(OLAY))*len(tab)))
+        f.write(struct.pack(f'={3+len(tab)}Q', 0, len(tab), len(adlar), *tab))
+        f.truncate(8*(3+(1+len(adlar))*len(tab)))
     so = w/'say.so'
     subprocess.run(['cc', '-shared', '-O2', '-Wall', '-Werror', '-fPIC',
                     'tests/cekirdek207/say207.c', '-o', so], check=True)
 
     def say():
         b = yol.read_bytes()
-        assert struct.unpack_from('=Q', b)[0] == 2*len(OLAY), b[:24]
-        for i in range(len(OLAY)):
+        assert struct.unpack_from('=Q', b)[0] == 2*len(adlar), b[:24]
+        for i in range(len(adlar)):
             sat = struct.unpack_from(f'={len(tab)}Q', b, 8*(3+(i+1)*len(tab)))
             agir = sorted(zip(sat[1:-1], tab[1:-1]), reverse=True)[:5]
             yield sum(sat[1:-1]), ' '.join(f'{simge[a]}={v}' for v, a in agir)

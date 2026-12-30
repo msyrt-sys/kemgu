@@ -23,3 +23,10 @@ sonrası 1191776 bayt. Bu aşamada sürükleme komut kazancı yok.
 Önceki bileştirici üstten alta görünür aralık seçiyor. ARM64 üzerinde
 12 RGB eşliği geçti. Açılan şeritleri silen derlenebilir bozma sürüklemede
 (96,64) pikselinde kırmızı. Seçici test_tumu önerdi, koşulmadı.
+
+## 3 • Geniş işlemler
+
+09.05 • 100000 rastgele durumda üç işlem, bekçiler ve örtüşme geçti.
+Kopya, dolgu, gri yuvarlama bozmaları sırasıyla 51, 52, 53 ile reddedildi.
+ARM64 TCG genis.py, aynı yükte 1157902 → 669892, 2494648 → 1079102,
+2097159 → 1638409 komut. Seçici yine test_tumu, başlatılmadı.

@@ -1463,7 +1463,7 @@ işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 
         a=yuzey_satir(d,1)-yuzey_satir(d,0);
         b=yuzey_satir(k,1)-yuzey_satir(k,0);
     }
-    eğer yaz==0 veya oku==0 veya ((yaz|oku|a|b)&7)!=0 veya (g&1)!=0 veya
+    eğer yaz==0 veya oku==0 veya (((yaz^oku)|a|b)&7)!=0 veya g<8 veya
         (y==sy ve yaz>oku ve yaz-oku<(g olarak tam64)*4) {
         yuzey_kopyala(d,x,y,k,sx,sy,g,h);
         ver;
@@ -1473,8 +1473,18 @@ işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 
         oku=oku+((h-1) olarak tam64)*b;
         a=0-a; b=0-b;
     }
-    değişken n: tam64=(g olarak tam64)/2;
+    // İki satır aynı hizada değilse genel yol seçildi. Başı ve sonu
+    // tek piksel olarak ayır. Düşey örtüşmede satır sırasını koru.
+    değişken ilk: tam32=((yaz&4)/4) olarak tam32;
+    değişken n: tam64=((g-ilk) olarak tam64)/2;
+    değişken j: tam32=0;
     iken h>0 {
+        değişken sat: tam32=j;
+        eğer y>sy { sat=h-1; }
+        eğer ilk!=0 {
+            yuzey_yaz(d,x,y+sat,yuzey_oku(k,sx,sy+sat));
+            yaz=yaz+4; oku=oku+4;
+        }
         değişken i: tam64=0;
         iken i+4<=n {
             term_sayi_koy(yaz,i,sis_alan(oku,i));
@@ -1484,7 +1494,9 @@ işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 
             i=i+4;
         }
         iken i<n { term_sayi_koy(yaz,i,sis_alan(oku,i)); i=i+1; }
-        yaz=yaz+a; oku=oku+b; h=h-1;
+        eğer ((g-ilk)&1)!=0 { yuzey_yaz(d,x+g-1,y+sat,yuzey_oku(k,sx+g-1,sy+sat)); }
+        eğer ilk!=0 { yaz=yaz-4; oku=oku-4; }
+        yaz=yaz+a; oku=oku+b; h=h-1; j=j+1;
     }
 }
 // Çift pikseli dört kez yaz. Artan tek pikseli genel yol taşısın.
@@ -1492,9 +1504,13 @@ işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 
     değişken p: tam64=yuzey_alan_adresi(c,x,y,g,h);
     değişken adim: tam64=0;
     eğer h>1 { adim=yuzey_satir(c,1)-yuzey_satir(c,0); }
-    eğer p==0 veya ((p|adim)&7)!=0 veya g<8 {
+    eğer p==0 veya (adim&7)!=0 veya g<8 {
         yuzey_doldur(c,x,y,g,h,renk);
         ver;
+    }
+    eğer (p&4)!=0 {
+        yuzey_doldur(c,x,y,1,h,renk);
+        p=p+4; x=x+1; g=g-1;
     }
     değişken v: tam64=(renk olarak tam64)&4294967295;
     v=v|(v<<32);
