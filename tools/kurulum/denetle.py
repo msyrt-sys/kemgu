@@ -10,7 +10,7 @@ import zlib
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from capraz import AD, KAYNAKLAR, elf
 from imaj import ARSIV, CIKTI, ozetler
-from paket import ortak
+from paket import SURUM, ortak
 
 # Bu üreticinin küçük dil arşivi için açılmış boyut tavanı.
 TAVAN = 64 * 1024**2
@@ -31,13 +31,24 @@ def arsiv_denetle(yol):
             ad = uye.name[len(AD) + 1:]
             if not uye.isfile() or not uye.size:
                 raise ValueError("Boş veya özel üye: " + ad)
+            kip = 0o755 if ad in {"kemgu", "kur.sh"} else 0o644
+            if uye.mode != kip:
+                raise ValueError("Üye izni farklı: " + ad)
             veri = tar.extractfile(uye).read()
+            if ad == "SURUM" and veri != (SURUM + "\n").encode():
+                raise ValueError("Sürüm farklı")
             if ad == "bin/kemgu.o":
                 elf(veri)
             if ad == "SHA256SUMS":
                 liste = veri
             else:
                 toplam.append(f"{sha256(veri).hexdigest()}  {ad}\n")
+        # tarfile ilk boş blokta durur. USTAR sonu ve dolgu da ürüne dahildir.
+        son = tar.offset
+        boy = tarfile.RECORDSIZE
+        beklenen = ((son + 2 * tarfile.BLOCKSIZE + boy - 1) // boy) * boy
+        if len(ham) != beklenen or any(ham[son:]):
+            raise ValueError("Arşiv sonu farklı")
         if liste != "".join(toplam).encode():
             raise ValueError("Arşiv içi SHA256SUMS uyuşmuyor")
 

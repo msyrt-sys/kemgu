@@ -1,4 +1,6 @@
 """Geçici üretimi boz. Her ret kendi nedenini göstermeli."""
+from hashlib import sha256
+import gzip
 from io import BytesIO
 import tarfile
 
@@ -18,22 +20,34 @@ def reddet(dizin, neden, denetim=denetle):
 
 
 def degistir(arsiv, hedef, islem):
-    cikti = BytesIO()
-    with tarfile.open(fileobj=BytesIO(arsiv)) as kaynak, tarfile.open(
-            fileobj=cikti, mode="w:gz", compresslevel=1, format=tarfile.USTAR_FORMAT) as tar:
+    uyeler = []
+    with tarfile.open(fileobj=BytesIO(arsiv)) as kaynak:
         for uye in kaynak:
             veri = kaynak.extractfile(uye).read()
-            if uye.name.split("/", 1)[1] == hedef:
+            ad = uye.name.split("/", 1)[1]
+            if ad == hedef:
                 if islem == "sil":
                     continue
                 if islem == "bag":
                     uye.type = tarfile.SYMTYPE
                     uye.linkname = "kemgu"
                     uye.size = 0
-                if islem == "bayt":
+                if islem == "kip":
+                    uye.mode = 0o644
+                if islem in ("bayt", "yeniden"):
                     veri = bytes([veri[0] ^ 1]) + veri[1:]
+            uyeler.append((ad, uye, veri))
+
+    cikti = BytesIO()
+    with tarfile.open(fileobj=cikti, mode="w", format=tarfile.USTAR_FORMAT) as tar:
+        for ad, uye, veri in uyeler:
+            if ad == "SHA256SUMS" and islem == "yeniden":
+                veri = "".join(f"{sha256(v).hexdigest()}  {a}\n"
+                               for a, _, v in uyeler if a != ad).encode()
             tar.addfile(uye, BytesIO(veri))
-    return cikti.getvalue()
+    if islem == "son":
+        cikti.write(b"artik")
+    return gzip.compress(cikti.getvalue(), compresslevel=1, mtime=0)
 
 
 def bozmalar(dizin):
@@ -47,6 +61,9 @@ def bozmalar(dizin):
         # İç denetimi doğrudan çağır. Her örnekte değişmeyen diskleri yeniden okuma.
         for veri, neden in [
                 (asil[:-1], "Bozuk tar.gz"),
+                (degistir(asil, "kemgu", "kip"), "Üye izni"),
+                (degistir(asil, "SURUM", "yeniden"), "Sürüm farklı"),
+                (degistir(asil, "", "son"), "Arşiv sonu"),
                 (degistir(asil, "bagla.py", "sil"), "Eksik, fazla"),
                 (degistir(asil, "kemgu", "bag"), "Boş veya özel"),
                 (degistir(asil, "ornekler/ilk.kem", "bayt"), "Arşiv içi SHA256SUMS")]:

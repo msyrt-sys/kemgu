@@ -58,3 +58,10 @@ rc=0 sn=1194 atlama=0
   okumak gerekmedi. Altı ret 0,74 sn. Kapı
   `taskset -c 5-9,15-19` ile 36,1 sn. Farklı yük ve işlemci
   seçimi nedeniyle bu farkın tamamını kod değişikliğine bağlamıyorum.
+
+## Ek havuz
+
+- [x] İkinci tur 23.00 · Üye izni, güncel sürüm, USTAR sonu.
+  Çalıştırma izni kaldırılmış kemgu, özeti yenilenmiş başka sürüm ve
+  tar sonuna ek veri ilk turda 0/3, düzeltmeden sonra 3/3 ret.
+  Önceki altı örnek de geçti.
