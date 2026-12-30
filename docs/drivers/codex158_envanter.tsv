@@ -90,6 +90,10 @@ tests/aktarim213/sina.py	20	?	aday	kod = kod.replace('ag_kopya_topla', 'kopya213
 tests/aktarim213/sina.py	28	?	aday	kaynak = {'sag': kod.replace('ADET', str(adet))}	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aktarim213/sina.py	32	?	aday	kaynak[ad] = kod.replace(eski, yeni).replace('ADET', '64')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/arac222/dene_test.py	40	?	aday	s = self.calistir(ORNEK.replace('\"ölç\");', '\"öl\");').replace(\"ver 0;\", \"ver 256;\"), 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/arac271/boz.py	56	?	aday	s = s.replace(yer, f\"(Path('{td}/{ad}.kem') if ad=='{ad}' else {yer})\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/arac271/boz.py	62	?	aday	s = s.replace(yer, 'değişken n: tam64= -105;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/arac271/boz.py	66	?	aday	s = s.replace(yer, 'değişken fd: tam64= -105;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/arac271/boz.py	67	?	aday	s = s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aygit238/kapi.py	85	?	aday	yaz(p, tek(oku(D/'sinir.kem.in'), 'DURUMLAR', ','.join(durumlar)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aygit238/olc.py	39	?	aday	return s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aygit238/olc.py	47	?	aday	s = '\\n'.join(oku(yol) for yol in rt[1].replace('$RT', rt[0]).split())	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
