@@ -4,3 +4,5 @@ tests/kurulum244/*	calistir_surucu_konak
 +tools/surum/kemgu	calistir_surucu_konak
 +tools/surum/kur.sh	calistir_surucu_konak
 +tools/surum/*.py	calistir_surucu_konak
+docs/drivers/codex244*	calistir_belge_baglari
+otomasyon/chatgpt/codex244*	calistir_belge_baglari
