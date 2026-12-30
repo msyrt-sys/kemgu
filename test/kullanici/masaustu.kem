@@ -357,11 +357,9 @@ işlev term_kur(cwd: metin, adet: tam32, denetimler: mantıksal) -> sonuç<MasaI
         iken i<adet {
             eşleş term_yeni(cwd,denetimler,TERM_SUTUN,TERM_SATIR) {
                 hata(e)=>{ ver hata(e); }
-                tamam(t)=>{
-                    değişken terminal: MasaTerminal=t;
-                    term_gecmis_hazirla(&değişken terminal);
-                    dizi_ekle(ts,terminal);
-                }
+                // Esnek terminalin geçmişini ilk tuşta kalıcı bölgede kur.
+                // Sabit terminalin halkasını term_yeni zaten hazırladı.
+                tamam(t)=>{ dizi_ekle(ts,t); }
             }
             i=i+1;
         }

@@ -10,3 +10,9 @@ ile önce denetliyorum. Tam takımı seçerse çalıştırmıyorum.
    ezince 14 işaret yerine 0 geldi ve ölçüm reddedildi. Ortak geri çağrıyla
    iki konukta sıra 0..14. Boşta ve altı ek pencereyle ARM 1211456 / 2064480,
    PC 1539136 / 2392160 bayt. Seçim `test_tumu`.
+
+2. 17.50 · Taban üretim ELF 1352408 / 1551784 bayt. Esnek terminalde
+   geçmişi ilk tuşa bırakınca boşta 1090048 / 1417728 bayt kaldı.
+   121408 bayt geri kazanıldı. İki konukta da altı açılış geçti. Erken
+   ayırmayı geri getiren taban ölçümü yeni bellek tavanını aşıyor.
+   Seçim `test_tumu`. İlk tuş ve geçmiş denetimi kapanışta.
