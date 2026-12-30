@@ -61,3 +61,26 @@ Altı klavye bozması için beklenen altı ret ve bunlara bağlı altı ek ret,
 ön kontrol kaldırıldığında 33 adımda yalnız on_kontrol reddi.
 Geçici dizinler kapandı. Kaynak ve imajı farklı olan derlemeleri
 önbellek anahtarları ayırdı.
+
+## Kapanış
+
+Tüm make çağrıları tek işli. Sürücü hedeflerinde `-f Makefile -f
+tests/drivers/Makefile.drivers`, ilk ARM doğrulamasından sonra
+`D84_ARM_HAZIR=1`. İzlenen üretim kaynağında son değişiklik 6e2ae9eb2.
+Aşağıdaki hedeflerin tamamı rc 0, atlama yok.
+
+| Hedef | sn | Gözlem |
+|---|---:|---|
+| calistir_masa254 | 28 | ARM TCG 42/42, virtio, PSF ve FAT |
+| masa231_boy | 46 | ARM 1360824, x86 1547816, artış 8328 / 72 bayt |
+| calistir_masa248 | 58 | 7 ölçüm, 1000 kapanış, 27 bozma, dolu 1188544, tepe 1844864 |
+| calistir_masa231 | 30 | 12 ekran, 36 eşik bozması, 10000 ekran dizisi |
+| calistir_x86_masa100 | 97 | Terminal, Dosyalar, Düzenle, resim, ayar, izleyici ve FAT |
+| calistir_masa139 | 101 | 21 ARM adımı, 144 GOP karesi, 68 tek piksel bozması |
+| dalga43-kilit | 60 | Kilit bekleme süresi 3131 konuk tiki |
+| calistir_chatgpt_kopru | 58 | Kart ve 323 test |
+
+Belge aracı yalnız kökte ve belgeler/ altında .md sayıyor. Bu nedenle
+codex254_belgeler.tsv yalnız başlıktan oluşuyor. Yeni belgeler
+[bulgular](../../docs/drivers/codex254_bulgular.md) ile
+[C254-001](../../docs/drivers/codex254_yamalar/C254-001.md).
