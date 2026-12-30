@@ -13,7 +13,8 @@ genel sabit EXT2_YAMA_VERI: tam32 = 0;
 sabit EXT2_YAMA_BIT: tam32 = 1;
 sabit EXT2_YAMA_INODE: tam32 = 2;
 genel sabit EXT2_YAMA_DIZIN: tam32 = 3;
-sabit EXT2_YAMA_SAYAC: tam32 = 4;
+genel sabit EXT2_YAMA_KAYNAK: tam32 = 4;
+sabit EXT2_YAMA_SAYAC: tam32 = 5;
 
 genel yapı Ext2Degisim {
     genel alan: tam64;
@@ -36,6 +37,19 @@ genel işlev ext2_kopya(b: Dizi<dtam8>,ilk: tam32,n: tam32) -> Dizi<dtam8> {
 genel işlev ext2_kopyala(hedef: Dizi<dtam8>,ilk: tam32,b: Dizi<dtam8>) {
     değişken i: tam32 = 0;
     iken i<dizi_boyut(b) { dizi_yaz(hedef,ilk+i,dizi_al(b,i)); i=i+1; }
+}
+
+// Taşıma sırasında daha önce silinen kaydı gör, salt taranan blokları yayımlama.
+genel işlev ext2_gorunum(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,blok: tam64) -> sonuç<Dizi<dtam8>,metin> {
+    eğer blok<1 veya blok>=t.s.blok_sayisi { ver hata("ext2 blok aralik disi"); }
+    için y: t.yamalar {
+        eğer y.blok==blok { ver tamam(y.yeni); }
+    }
+    değişken boy: tam32 = t.s.blok_boyu;
+    eşleş oku(t.alan,blok*(boy olarak tam64),boy) { hata(e)=>{ ver hata(e); } tamam(b)=>{
+        eğer dizi_boyut(b)!=boy { ver hata("ext2 kisa okuma"); }
+        ver tamam(b);
+    } }
 }
 
 genel işlev ext2_yama(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,blok: tam64) -> sonuç<Dizi<dtam8>,metin> {

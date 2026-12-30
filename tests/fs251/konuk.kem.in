@@ -9,6 +9,8 @@ kullan drivers::fs::yol_harf::{ yol_uzun_ad_esit };
 kullan drivers::fs::fat32_oku::{ dosya_oku, dizin_listele };
 kullan drivers::fs::fat32_yaz::{ dosya_yaz, dosya_sil };
 
+// Tarihî 251 sürümlerinde iki ret vardı. Güncel kapıda ikisi de başarısızlıktır.
+sabit ESKI251: mantıksal=yanlış;
 sabit EX: tam64=0x44000000;
 sabit FA: tam64=0x49000000;
 işlev bildir(s: metin) {
@@ -65,10 +67,10 @@ işlev ext251(s: Ext2Super,d: metin,son: metin,n: tam32) -> tam32 {
     değişken blok: tam64=bos_bit(gd,0);
     ayrac251();
     eşleş ext2_dosya_akisi(EX,oku251,yaz251,esitle251,s,yeni,veri,ham251,doğru) {
-        hata(e)=>{ ayrac251(); eğer n!=5000 veya değil metin_esit(e,"ext2 dizin yazma siniri") {ver hata251(e);} bildir(e); }
+        hata(e)=>{ ayrac251(); eğer değil ESKI251 veya n!=5000 veya değil metin_esit(e,"ext2 dizin yazma siniri") {ver hata251(e);} bildir(e); }
         tamam(v)=>{ ayrac251(); }
     }
-    eğer n!=5000 {
+    eğer değil ESKI251 veya n!=5000 {
         eşleş ext2_yol(EX,oku251,s,yeni) { hata(e)=>{ver hata251(e);} tamam(no)=>{
         eşleş ext2_inode_oku(EX,oku251,s,no) { hata(e)=>{ver hata251(e);} tamam(ip)=>{
             eğer no!=ino veya oku_le32(ip.veri,0)!=blok {ver hata251("ilk bos");}
@@ -76,8 +78,14 @@ işlev ext251(s: Ext2Super,d: metin,son: metin,n: tam32) -> tam32 {
     }
     ayrac251();
     eşleş ext2_dizin_isle(EX,oku251,yaz251,esitle251,s,yeni,Ext2DizinIslem::DosyaSil,1700000000) {
-        hata(e)=>{ ayrac251(); eğer n!=5000 veya değil metin_esit(e,"ext2 dizin yazma siniri") {ver hata251(e);} bildir(e); }
+        hata(e)=>{ ayrac251(); eğer değil ESKI251 veya n!=5000 veya değil metin_esit(e,"ext2 dizin yazma siniri") {ver hata251(e);} bildir(e); }
         tamam(v)=>{ ayrac251(); }
+    }
+    eğer değil ESKI251 {
+        eşleş ext2_yol(EX,oku251,s,yeni) {
+            hata(e)=>{ eğer değil metin_esit(e,"bulunamadi") { ver hata251(e); } }
+            tamam(no)=>{ ver hata251("silinmedi"); }
+        }
     }
     ver 0;
 }
