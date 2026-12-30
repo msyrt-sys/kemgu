@@ -47,3 +47,55 @@ takımları yok. Elle koşulan programlar sinirli.sh altında.
   testin soket hata kodu ve UDP port türleri T020/T001 verdi. Düzeltilince
   6 olumlu ve 34 bozma beklenen kodlarla geçti (7 sn). Kısa kapının komut
   sınırlarını son ölçümlere göre daralttım. ARM64 imajı 26 sn, rc=0.
+
+## Kapanış · 14.58 TSİ
+
+[Bulgu ve tekrar komutları](../../docs/drivers/codex236_bulgular.md).
+Süreler make çağrısı için saniye. Sürücü hedefleri
+`make -j1 -f Makefile -f tests/drivers/Makefile.drivers` ile çalıştı.
+ARM imajı üretildikten sonra onu kullanan kapılara `D84_ARM_HAZIR=1`
+verildi. Aktarım 213’te yalnız bu çalışma ağacında x86 QEMU çağrıları
+kilitle sıraya alındı. Aynı anda en çok iki QEMU kullanıldı.
+
+| Kapı | rc | sn |
+|---|---:|---:|
+| calistir_ag236, sıcak | 0 | 21 |
+| calistir_ag236, boş önbellekler | 0 | 46 |
+| calistir_ag230 | 0 | 7 |
+| calistir_ag227 | 0 | 13 |
+| calistir_aktarim213 | 0 | 20 |
+| calistir_ag104 | 0 | 43 |
+| calistir_ag105 | 0 | 37 |
+| calistir_ag199 | 0 | 19 |
+| calistir_kem_os_arm_ag | 0 | 285 |
+| calistir_arm_oturum104 | 0 | 61 |
+| calistir_sabotaj158 | 0 | 3 |
+| calistir_kapi_kayit | 0 | 4 |
+| calistir_kapi178 | 0 | 3 |
+| calistir_kapi_kapsam | 0 | 1 |
+| calistir_uretilenler | 0 | 5 |
+| calistir_belge_baglari | 0 | 1 |
+| calistir_tarif_tasinabilir | 0 | 0 |
+| lint | 0 | 9 |
+| calistir_chatgpt_kopru | 0 | 72 |
+| calistir_kapi_secici | 0 | 11 |
+
+Yeni kapı kendi sayacıyla 19,46 ve 44,92 sn. 6 olumlu, 34 derlenmiş
+bozma ve 15 sayaç bozması. Taban imajını son sınırlarla tekrar denedim,
+14 sn, beklenen rc=1. Kısa 54862, 32 bağda 80863 komut. Köprü kart ve
+323 testi geçti. 213 kayıp, bozuk sağlama, yinelenen ve sırasız kesitleri
+sınadı. 105 iki mimaride 16 açık akış gördü. ARM64 DHCP, ARP, ping, TCP
+1 MiB ve HTTP geçti. Dalga 56’nın 123 örneği de geçti. C230-001 bu
+tabanda tekrarlanmadı. Kapı atlaması veya yeni C236 kusuru görülmedi.
+
+Haritaya giren dosyalar commit edildikten sonra 1188 canlı satır,
+1043 kapı ve 631 çağrı doğrulandı. Seçici son durumda 214 hedef verdi.
+Paralel ek uyarınca `test_secili` toplu çalıştırılmadı. Tam, geniş ve
+dayanıklılık takımı koşulmadı. Teslim takımı entegrasyonda.
+
+`python3 -B -X utf8 tools/sabotaj/denetle.py --yaz` 3 sn, rc=0.
+Envanter değişmedi. 1076 kayıt, 349 statik olarak çözülemeyen aday,
+sıfır hata. Geniş takım kaydı olmadığından yaşı ve kaynak farkı bilinmiyor.
+`make -j1 uretilenler_yenile` 5 sn, rc=0. Tek değişiklik yüzey haritasında
+464 → 465. 65 dosya güncel. Lint uyarısız. Görev dosyası korunarak yalnız
+yerel commit atıldı.
