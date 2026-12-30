@@ -91,3 +91,21 @@ eklenmelidir. İki dosya da bu dalganın kapsamı dışındadır.
 
 Sayfanın kendi denetimi `belge_hatalari` ile sıfır hata, dört kabul.
 `dizin_hatalari` yeni sayfa için sıfır kayıt bildirdi.
+
+## C226-005 · Kılavuzda Sol/Sağ işleyicisi
+
+`python3 -B tests/drivers/kilavuz137/belge.py` satır 153'te
+`ValueError: İşleyici eksik Sol/Sağ` veriyor. 4d7084565 tabanında da
+`KOD` tablosundan yalnız bu iz eksik. `resim_tus` altı tuşu kabul ediyor.
+
+```python
+iz = "kod!=331 ve kod!=333 { ver; }"
+koşul = "kod!=331 ve kod!=333 ve kod!=327 ve kod!=335 ve kod!=329 ve kod!=337 { ver; }"
+assert iz in koşul
+```
+
+Önerilen tek satırlık düzeltme, aynı dosyanın 76. satırında
+`('sol sag', 'Sol/Sağ')` değerini yukarıdaki altı tuşlu koşulla
+güncellemek. Yalnız bellekte bu değerle `belge.main()` çalıştırılınca
+14 sayfa ve 34 tuş doğrulandı, 12 bozma yakalandı. Denetleyici ve
+masaüstü kaynağı bu dalganın kapsamı dışında kaldı.

@@ -3,7 +3,7 @@
 Önceki sekiz gerilemenin altısı hızlandı. Kısa tekrar ve sayı yazımı dal tabanına göre %3 içinde kaldı.
 Büyük rastgele sıralama 1,59 kat, 19 basamaklı JSON tamsayısı okuma 2,32 kat hızlandı.
 Dört koşucu isteğinde satır başına sözcük sayımı 2,55 kat, JSON işleme 1,53 kat hızlandı.
-İki eksik kâhin kaydı tamamlandı. İşçi belleği, panik, paylaşılan başvuru ve belge üretimi açık.
+İki kâhin kaydı tamamlandı. İşçi belleği, panik ve paylaşım açık. Belge 154 ve lint geçmedi.
 
 ## 1. Ölçüm ve sekiz gerileme
 
@@ -37,6 +37,13 @@ Son sütun aynı makinede 0470e4f03 ile ayrı koşudur. Son iki satırda eski
 ikiye katlama ve `tam_metin` kullanılır. Büyük girdi yolunu seçme maliyeti
 kalır. 215 öncesine karşı süre açığı kapanmadı. 32 KiB tekrarı 1,70 kat,
 19 basamaklı yazımı 1,58 kat hızlandıran yolları korudum.
+
+Dal tabanına göre üç ölçümde taban/son oranı 0,97'nin altında kaldı.
+`tablo.zincir` 64 B'de 5,25 → 5,70 ns, 2 KiB'de 33,5 → 35 ns oldu.
+İlk yuvada eşleşmeyi önce sınamak büyük tablo kurulumuna yaradı,
+küçük çakışma zincirinde aynı kazanç görülmedi. `metin.yok` 32 KiB'de
+736 → 776 ns oldu. Arama gövdesi değişmedi. Bir önceki koşuda oran
+0,981 olduğundan bu farkın nedeni belirlenemedi.
 
 Sıralamada ilk iki geçiş dört öğelik gruplarda birleştirildi. NaN ile
 sırasız karşılaştırmalarda da eski sol önceliği korunur. 1024 öğenin
@@ -109,5 +116,6 @@ yalnız uzunluk geri çağrısı içindir. JSON ağacı gibi tahsisler eklenebil
 
 Dört program ve beklenen çıktıları otomatik sınanıyor. Bağ kapısı için
 [envanter](codex226_belgeler.tsv) eklendi. Belge 154'teki iki kapsam dışı
-engel C226-004'te kayıtlı. Ek turların ölçümleri ve kapıların durumu
+engel C226-004'te, lint'in Sol/Sağ hatası C226-005'te kayıtlı.
+Ek turların ölçümleri ve kapıların durumu
 [ilerleme kaydında](../../otomasyon/chatgpt/codex226_ilerleme.md).

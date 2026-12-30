@@ -92,3 +92,37 @@ baytta 5,87 ve 12,84, tablo kurmada 2048 baytta 15,44 idi. Aynı 215
   Seçici test_tumu döndürdü. lig206, hiz180, hiz176, altin_sonuc
   (4086 satır, 12 bozma), stdlib_check, stdlib_ithal 32/32 ve kanal_omru
   5/5 geçti. Altın çıktıda yenileme öncesi 50 fark incelendi.
+
+## Kapanış · 10.25
+
+Komutlar depo kökünde `/home/msyrt/sinirli.sh make -j2 -f Makefile -f tests/drivers/Makefile.drivers HEDEF`
+ile ayrı ayrı çalıştı. Seçici son durumda da `test_tumu` seçtiği için
+`test_secili` üzerinden tam takım başlatılmadı. Tam, geniş ve dayanıklılık
+takımları paralel koşum kuralı gereği çalıştırılmadı.
+
+- `python3 -B tests/lig215/esle.py metin json sayi dizi --adet 1000000`
+  dört grupta dört milyon eşlik verdi. `calistir_lig206` 28 tavanı,
+  `calistir_lig215` 90 canlı ölçümü ve 35 bozmayı geçti. 215 ile 226
+  tablolarında eksik, yinelenmiş ve oranı bozuk satırlar reddedildi.
+  `calistir_hiz180`, `calistir_hiz176` (x86 QEMU, Ctrl+C ve yeniden
+  istem), `calistir_kanal_omru`, `calistir_paralel216` geçti.
+- `calistir_altin_sonuc` 4086 satır ve 12 bozma geçti. Altın çıktı
+  aracının yenilediği 50 satırdan 26'sı bu dalgadaki altı kitaplık ve
+  iki testten, 24'ü tabandaki beş kitaplık ve iki korpus dosyasından.
+  Önceki genel imzalarda değişiklik yok. Yeni genel işlev `satir_esle`.
+  Yenileme sonrası `calistir_altin_cikti` 4599 satır, sıfır fark.
+- Harita kaynakları commit edildikten sonra `calistir_kapi_kayit`
+  1098 canlı satır ve 1030 kapı, `calistir_kapi178` 10 test,
+  `calistir_kapi_kapsam` 631/631 geçti. `calistir_sabotaj158`
+  23 test ve 1008 kayıtta sıfır hata verdi. 281 kayıt statik olarak
+  çözülemedi. Geniş koşum kaydı olmadığı için yerleşim doğrulanmadı.
+- `calistir_uretilenler` 65 güncel dosya, `calistir_belge_baglari`
+  151 belge, `calistir_tarif_tasinabilir` 192 dosya ve
+  `calistir_chatgpt_kopru` kart ile 323 test geçti. Kılavuz bağlantısı
+  kitaplık sözleşmesine eklendi. Üretilen dört tablo ayrı son commit'te.
+- `calistir_belge154` ve `lint` çıkış kodu 2 verdi. İlkinde tabanın
+  dil üreticisi, ikincisinde Kılavuz 137'nin iki tuşlu eski metni engel.
+  `make -k` başka lint önkoşulu hatası göstermedi. Lint tarifinin kendi
+  komutları ayrı ayrı geçti. Bellekte altı tuşlu izle 12 bozma yakalandı.
+  [C226-004 ve C226-005](../../docs/drivers/codex226_yamalar/README.md)
+  kapsam dışında kaldı. Ayrıca C216-003 sızıntı ölçümü hâlâ kırmızı.
