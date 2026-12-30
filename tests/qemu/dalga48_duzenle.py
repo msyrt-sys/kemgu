@@ -19,6 +19,14 @@ from duzenle_kahin import yaz
 from surec_kahin import kullanici_bellek
 
 
+# Dizinleme ekran okumasından hızlı bitebilir. Ölçüm kaydedildikten sonra ilk
+# önizleme karesi iki saniye ekranda tutulur; sunulmadıysa ekranda yine görünmez.
+ILK_SUNUM = '''                için oturum89: oturumlar {
+                    güvensiz { eğer oturum89.belge.onizleme ve dalga89_tutulan==0 { dalga89_tutulan=1; sis_uyu(2000); } }
+                }
+'''
+
+
 def profil_kaynagi(kaynak, w, *, tum_tuslar=False):
     s = kaynak.read_text(encoding='utf-8')
     bas = '                değişken sayfa: mantıksal=t.tur==MENU_DUZENLE'
@@ -41,13 +49,14 @@ def profil_kaynagi(kaynak, w, *, tum_tuslar=False):
          '                    term_sayi_koy((&dalga93_cizim) olarak *tam64 olarak tam64,0,masa_profil_cizim);\n'
          '                    term_sayi_koy((&dalga93_sunum) olarak *tam64 olarak tam64,0,masa_profil_sunum);\n'
          '                    dalga48_kare_adet=dalga48_kare_adet+1;\n'
-         '                }\n' + s[j:])
+         '                }\n' + (ILK_SUNUM if tum_tuslar else '') + s[j:])
     p = w / 'masaustu.kem'
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(s + '\nküresel değişken dalga48_kare_sure: tam64=0;\n'
                  'küresel değişken dalga93_cizim: tam64=0;\n'
                  'küresel değişken dalga93_sunum: tam64=0;\n'
-                 'küresel değişken dalga48_kare_adet: tam64=0;\n', encoding='utf-8')
+                 'küresel değişken dalga48_kare_adet: tam64=0;\n'
+                 + ('küresel değişken dalga89_tutulan: tam64=0;\n' if tum_tuslar else ''), encoding='utf-8')
     return p
 
 

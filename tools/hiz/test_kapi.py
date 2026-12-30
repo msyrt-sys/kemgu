@@ -21,6 +21,11 @@ class Kapi(unittest.TestCase):
         self.assertTrue(kapi.denetle(ornek(g=120000, k=115001), t))
         self.assertTrue(kapi.denetle(ornek(c=120000, k=115001), t))
 
+    def test_makine_tavani(self):
+        spark, x86 = (kapi.tavanlar(kapi.tavan_yolu(m)) for m in ('aarch64', 'x86_64'))
+        self.assertNotEqual(kapi.tavan_yolu('aarch64'), kapi.tavan_yolu('x86_64'))
+        self.assertEqual({k: v[0] for k, v in spark.items()}, {k: v[0] for k, v in x86.items()})
+
     def test_yanlis_sonuc(self):
         with self.assertRaises(ValueError):
             kapi.denetle(ornek(), (41, 1.15, 1.15))

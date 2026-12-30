@@ -2,6 +2,7 @@
 import argparse
 import json
 import math
+import platform
 import tempfile
 import time
 from pathlib import Path
@@ -18,8 +19,13 @@ def tavan_metni(olcumler):
     return '\n'.join(satirlar) + '\n'
 
 
-def tavanlar():
-    satirlar = tablo(IS / 'tavan.tsv')
+def tavan_yolu(makine=None):
+    # K/C oranı makineye bağlıdır (NEON ile SSE2 aynı döngüyü farklı oranda hızlandırır): Spark'ın tavanı x86'yı ölçmez.
+    return IS / ('tavan_x86_64.tsv' if (makine or platform.machine()) in ('x86_64', 'AMD64') else 'tavan.tsv')
+
+
+def tavanlar(yol=None):
+    satirlar = tablo(yol or tavan_yolu())
     d = {r['iş']: (int(r['çıktı']), float(r['K/C']), float(r['K/G'])) for r in satirlar}
     if len(d) != len(satirlar) or d.keys() != isler().keys():
         raise ValueError('Tavan ve iş listesi uyuşmuyor')
