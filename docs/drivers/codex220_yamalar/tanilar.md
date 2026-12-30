@@ -58,3 +58,17 @@ bu dört davranış değiştiğinde kapıyı kırmızıya çevirir.
 dosyayı, yolu ve konumu birlikte kullan. Aynı satırda farklı modül
 adları varsa iki tanıyı birleştirme. Düzeltme sonrasında sözlükteki
 notu ve `tek_tani` içindeki T040 çift satır beklentisini birlikte kaldır.
+
+## C220-007 · Yazmaç kısıtını arka uç reddediyor
+
+`işlev f(){ güvensiz { satıriçi_asm { mimari: arm64 şablon: "nop" bozulan("x0") } } }`
+
+`--check` ve `--llvm` başarılı. Çıkan ara kodu
+`clang -target aarch64-unknown-linux-gnu -x ir -c -o build/deneme.o -`
+komutuna standart girdiden verince Clang kısıtı ayrıştıramıyor.
+`bozulan("~{x0}")` ile aynı komut geçiyor.
+
+Bu bir araç sınırı. P263 metin bekliyor, yazmaç kısıtının her
+ayrıntısını doğrulamıyor. Sözlükte doğru biçimi gösterdim.
+Öneri · Satır içi komut örneklerinde nesne üretimini son adım yap.
+Bu örneği P263 için olumsuz arka uç sınaması olarak tut.

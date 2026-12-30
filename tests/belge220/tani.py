@@ -44,6 +44,16 @@ def tek_tani(k, konum, satirlar):
         raise ValueError(f"{k} konum farklı {konum} {satirlar}")
 
 
+def nesne(k, ir, dizin):
+    # Örnekteki satır içi komutlar yalnız derlenir. Aygıt kodunu çalıştırma.
+    hedef = dizin / "deneme.o"
+    p = subprocess.run(["clang", "-target", "aarch64-unknown-linux-gnu", "-x", "ir",
+                        "-c", "-o", hedef, "-"], input=ir, encoding="utf-8",
+                       timeout=20, capture_output=True)
+    if p.returncode or not hedef.stat().st_size:
+        raise ValueError(f"{k} nesne üretilemedi {p.stderr[:160]}")
+
+
 def derle(k, yanlis, dogru):
     for ret, metin in [(True, yanlis), (False, dogru)]:
         with tempfile.TemporaryDirectory(dir="build") as td:
@@ -70,6 +80,8 @@ def derle(k, yanlis, dogru):
                         raise ValueError(f"{k} tek tanı bekleniyor")
                 elif p.returncode or (kip == "--llvm" and not p.stdout.startswith("target triple")):
                     raise ValueError(f"{k} düzeltme geçersiz {kip} {p.stderr[:120]}")
+                elif kip == "--llvm":
+                    nesne(k, p.stdout, Path(td))
 
 
 if __name__ == "__main__":
@@ -80,7 +92,7 @@ if __name__ == "__main__":
     d = oku(s, kaynak)
     for k, cift in d.items():
         derle(k, *cift)
-    print(f"{len(d)} çift · {len(d)-len(ONCE)} doğrudan · {len(ONCE)} ayrı ilk tanı · üç kip · tek tanı")
+    print(f"{len(d)} çift · {len(d)-len(ONCE)} doğrudan · {len(ONCE)} ayrı ilk tanı · üç kip · tek tanı · ARM64 nesneleri")
     kirmizi(lambda: oku(s, kaynak + '\nsekil_hata(p, idx, "YENI999");'), "Sözlük kapsamı")
     kirmizi(lambda: oku(s.replace("### T001", "### T002"), kaynak), "yinelenmiş")
     kirmizi(lambda: oku(s.replace("`P071`", "`P070`"), kaynak), "ilk tanı notu")
@@ -91,3 +103,5 @@ if __name__ == "__main__":
                          d["E003"][1]), "tek tanı")
     kirmizi(lambda: tek_tani("T040", ["T040", "1", "1"],
                              [["T040", "1", "1"], ["T040", "2", "1"]]), "konum farklı")
+    a, b = d["P263"]
+    kirmizi(lambda: derle("P263", a, b.replace("~{x0}", "x0")), "nesne üretilemedi")

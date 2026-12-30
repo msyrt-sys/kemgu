@@ -48,3 +48,18 @@ paralel koşum eki gereği başlatmadım. Doğrudan bölüm denetimi için
   masaüstü, kabuk ve altı uygulama geçti. Uzun cümle, kayıp açıklama,
   eski sayı, yanlış çapa, tuş ve kabuk yanıtı bozmaları kırmızı.
   `calistir_belge154` ve `belge220` geçti.
+- 09.29 · 6. C220-001…004 ilk tanı ayrımları, C220-005 sayaç.
+  Sayacı işlevlere ayırınca aynı 263246 sonuç, ağda 81 ve genel
+  sıralamada iki saklama. Beş öğeli bağımsız programda da iki.
+  Derleyici ve sayaç kaynaklarında değişiklik yok.
+- 09.30–09.32 · Ek havuzun ikinci turu. Üç boşluğu ölçtüm.
+  Tek tanılı yanlışlar 225/235 → 235/235. Üç kipte kodları,
+  dökümlerde konumları karşılaştırdım. T040 tekrarını C220-006
+  olarak ayırdım. Bağlı kaynak derlemesi 0/45 → 45/45. Masa
+  turunda denetlenen adım 6/17 → 17/17. Çift tanı, farklı konum,
+  eksik çağrı girdisi, yanlış sıra ve eksik uygulama reddedildi.
+- 09.32 · 5. Seçim 09.22–09.32 arasında sürdü. Kılavuzun 36
+  komutu QEMU yanıtıyla eşleşti. Temiz klon 42, 21 ve LSP verdi.
+  ARM64'te 3 örnek ve 7 ortak komut, x86_64'te 79 ve 178 komut,
+  iki masaüstü, her iki mimaride kapanış geçti. Yazılı iki sudo
+  ve bir fiziksel USB adımı atlandı. Tek hata C220-005.

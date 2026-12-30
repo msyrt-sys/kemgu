@@ -2399,7 +2399,7 @@ işlev f(){ güvensiz { satıriçi_asm { mimari: arm64 şablon: "nop" } } }
 
 ### P263
 
-Bozulan yazmaç adı metin olmalı. Adı çift tırnak içine al.
+Bozulan yazmaç kısıtı metin olmalı. Yazmaç adını `~{x0}` biçiminde çift tırnak içine al.
 
 **Yanlış**
 
@@ -2410,7 +2410,7 @@ işlev f(){ güvensiz { satıriçi_asm { mimari: arm64 şablon: "nop" bozulan(1)
 **Düzeltilmiş**
 
 ```text
-işlev f(){ güvensiz { satıriçi_asm { mimari: arm64 şablon: "nop" bozulan("x0") } } }
+işlev f(){ güvensiz { satıriçi_asm { mimari: arm64 şablon: "nop" bozulan("~{x0}") } } }
 ```
 
 ### P264
