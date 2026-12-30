@@ -11,3 +11,13 @@ kdl_runtime.o kullanıldı. Koşumlar sinirli.sh içinde, make en çok
 ve C260-002/003 çıktılarını ölçtüm. Onarım241 ve Hız185 metin geçti.
 `make -j2 test_secili TABAN=h0/k120` geçti. Belge 9/9, x86 QEMU
 BELGE15 8 kaynak ve 178 komut. 52 başvuru programının taban özetini aldım.
+
+## 2 · 22.39
+
+C260-001 ve C266-001/002 düzeldi. Ağ ve JSON sınırlarını belgeledim.
+`python3 -B tests/tutar266/aritmetik.py` 127 satır, üç beklenen
+taşma paniği dahil. Sıfır korumalarını kaldırma, erken mutlak değer,
+hatada devam, kesirde çapraz eşitlik ve JSON iletisi bozmaları kırmızı.
+Bundan sonraki bölümlerde `python3 -B tools/kapi/kapi_secici.py --taban h0/k120`
+ile önce seçime baktım. 2. bölümde yalnız test_tumu seçildi. Paralel koşum
+kuralı gereği bu seçimde test_secili çalıştırılmadı.
