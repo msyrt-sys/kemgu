@@ -4333,17 +4333,20 @@ işlev masa_kisisel_oku(a: &değişken MasaErisim,is: tam64) {
         a.tema=sis_bayt_al(is);
         a.sistem.us=sis_bayt_al(is+1)==1;
         a.sistem.f=sis_bayt_al(is+1)==2;
-        a.sistem.tema_otomatik=yanlış;
     }
 }
 işlev masa_kisisel_yaz(a: &değişken MasaErisim,tema: tam32,tus: tam32,is: tam64) {
     sis_bayt_koy(is,tema); sis_bayt_koy(is+1,tus);
     eğer sis_masa_ayar_yaz(6,is,2)!=0 { a.ileti="Ayar kaydedilemedi"; ver; }
     a.tema=tema; a.sistem.us=tus==1; a.sistem.f=tus==2;
-    a.sistem.tema_otomatik=yanlış;
     a.ileti="Kullanıcı ayarı kaydedildi";
 }
 işlev masa_ayar_tema(a: &değişken MasaErisim,tema: tam32,is: tam64) {
+    // Klavye değişikliği otomatik temayı kapatmaz. Elle renk seçimi kapatır.
+    eğer a.sistem.tema_otomatik {
+        masa_ayar_sistem(a,["tema=elle"],is);
+        eğer a.sistem.tema_otomatik { ver; }
+    }
     eğer a.kisisel { masa_kisisel_yaz(a,tema,masa_klavye_kodu(a.sistem),is); ver; }
     değişken yeni: MasaErisim=*a;
     yeni.tema=tema; masa_ayar_gorunum(a,yeni,is);

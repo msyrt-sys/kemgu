@@ -16,3 +16,12 @@ Seçici için görev commit'i kullanıldı. Şemsiye veya tam takım
    yorum satırından %125'i uyguluyor. İlk iki mimarili deneme 35,09 sn,
    her birinde yazma ve tekrar açma başarılı. Açık %100 ile ayarı
    bulunmayan makineyi ayırdım. Seçici dokuz hedef ve iki şemsiye verdi.
+   calistir_olcek270 400/400 geçti. Çekirdek dahil 61,46 sn.
+
+3. 01.30 · İki gerçek açılış × iki mimari ve konakta FAT denetimi
+   40,39 sn geçti. İlk PC denemesinde klavye için özel kayıt
+   bekledim. Hesapsız PC ortak dosyayı kullanıyor. İkinci denemede
+   US düzende komuttaki eğik çizgi değişti. Dalga 43'ün US tuşlarını
+   kullandım. ARM'de klavye kaydı F11'i siliyordu. İlk FAT'ta tema
+   satırı yoktu. Düzeltmeden sonra iki diskte de tema=otomatik.
+   Seçici eşlenmemiş yeni dizin için test_tumu önerdi, koşulmadı.

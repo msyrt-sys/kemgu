@@ -1,0 +1,46 @@
+    eğer değil erisim.kurulu veya değil masa_uygulama_ac(&değişken m,oturumlar,MENU_AYARLAR,masa_cwd,"",is,erisim) { ver 80; }
+    değişken s274: SistemAyarlari=erisim.sistem;
+    eğer s274.saat_dakika==180 {
+        eğer s274.arayuz_olcegi!=100 veya erisim.olcek!=1 veya erisim.tema!=0 veya s274.us { kag_satir("RET274 eski"); }
+        için kod274: [60,61,62,63,64,65,66,67,68,68,68,87] {
+            masa_profil_saat();
+            masa_ayar_tus(&değişken erisim,&değişken m,kod274 olarak tam64,0,is);
+            masa_profil_saat();
+            kag_satir(erisim.ileti);
+        }
+        masa_ayar_sec(&değişken erisim,3,is);
+        masa_ayar_sec(&değişken erisim,17,is);
+        masa_ayar_sec(&değişken erisim,2,is);
+        erisim.girdi="-";
+        masa_ayar_tus(&değişken erisim,&değişken m,28,0,is);
+        masa_ayar_sec(&değişken erisim,4,is);
+        erisim.girdi="-03:30";
+        masa_ayar_tus(&değişken erisim,&değişken m,28,0,is);
+        masa_ayar_sistem(&değişken erisim,["ekran=1024x768","ag=sabit","adres=192.0.2.2/24","gecit=192.0.2.1","dns=192.0.2.3","dns2=192.0.2.4","oturum=acik"],is);
+        kag_satir(erisim.ileti);
+        erisim.ses=40|128|256;
+        masa_ses_yaz(erisim,is);
+        iken kisayol.sec<3 {
+            masa_kisayol_yaz(&değişken kisayol,528+kisayol.sec,is,doğru);
+            kisayol.sec=kisayol.sec+1;
+        }
+        kag_satir("YAZ274");
+    } değilse {
+        eğer s274.arayuz_olcegi!=125 veya masa_olcek_sinir(100)!=125 { kag_satir("RET274 oran"); }
+        eğer değil s274.tema_otomatik { kag_satir("RET274 otomatik"); }
+        eğer değil s274.us veya s274.f veya erisim.tema!=1 { kag_satir("RET274 hesap"); }
+        eğer erisim.olcek!=2 veya değil erisim.yumusak veya değil erisim.etkiler veya değil kag_esit(erisim.duvar,"-") { kag_satir("RET274 gorunum"); }
+        eğer erisim.parlaklik!=75 veya erisim.bos_sn!=60 { kag_satir("RET274 ekran"); }
+        eğer s274.saat_dakika!= -210 veya s274.tekrar_gecikme!=750 veya s274.tekrar_hizi!=25 veya s274.guc_dugmesi!=1 { kag_satir("RET274 sistem"); }
+        eğer değil kag_esit(s274.kip,"1024x768") veya değil s274.oturum { kag_satir("RET274 kip"); }
+        // int(ipaddress.IPv4Address('192.0.2.1')) ve ardışık üç adres
+        eğer değil s274.sabit_ip veya s274.onek!=24 veya s274.gecit!=3221225985 veya s274.ip!=3221225986 veya s274.dns!=3221225987 veya s274.dns2!=3221225988 { kag_satir("RET274 ag"); }
+        eğer erisim.ses!=424 { kag_satir("RET274 ses"); }
+        için i274: [0,1,2] {
+            eğer dizi_al(kisayol.tuslar,i274)!=528+i274 { kag_satir("RET274 kisayol"); }
+        }
+        kag_satir("OKU274");
+    }
+    kag_satir("SON274");
+    ver 0;
+}
