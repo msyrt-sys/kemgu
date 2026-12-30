@@ -7,4 +7,4 @@ tests/qemu/uretim233.py	calistir_takim233 calistir_kem_os_arm_ag
 tests/qemu/ag_arac_kahin.py	calistir_takim233 calistir_bm_x86_ag_arac calistir_bm_x86_tftp_teshis
 tests/qemu/ag_tftp_kahin.py	calistir_takim233 calistir_bm_x86_tftp_teshis
 tools/kosucu/paralel233.py	calistir_takim233 calistir_bellek_bitti
-+tests/drivers/fs/guckes_kahin.py	calistir_takim233 calistir_bm_x86_disk
+tests/drivers/fs/guckes_kahin.py	calistir_takim233 calistir_bm_x86_disk
