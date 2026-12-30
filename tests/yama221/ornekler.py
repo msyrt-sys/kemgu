@@ -121,3 +121,10 @@ RED = {
     '524': ORNEK['524'].replace('iken doğru', 'iken yanlış'),
     '524v': ORNEK['524'].replace('iken doğru {}', 'ver;'),
 }
+RED['520m'] = dene('', 'değişken x: metin = *(&bir());')
+ORNEK['520s'] = dene('', 'değişken x = *(&sıfır());', 'x == 0')
+ORNEK['412p'] = dene(GS, 'değişken m: G<tam64> = (|s: tam32| G { v: bir(), s: s })(9);', 'm.v == 1 ve m.s == 9')
+ORNEK['411v'] = dene(G + AL, 'değişken fs = [g]; değişken v: tam64 = -8589934599; değişken m = fs[0](&G { v: v });', 'm == -8589934599')
+ORNEK['422v'] = ORNEK['422'].replace('a: 1', 'a: 8589934599').replace('x == 1', 'x == 8589934599')
+ORNEK['423v'] = dene('', 'değişken x = [tamam(8589934599), hata("e"), hata("f")]; eşleş x[0] { tamam(y) => { eğer y == 8589934599 { ver 42; } } hata(_) => {} }', 'yanlış')
+ORNEK['415v'] = ORNEK['415'].replace('ye<T>(b:', 'ye<T>(q:').replace('kullan(b)', 'kullan(q)')
