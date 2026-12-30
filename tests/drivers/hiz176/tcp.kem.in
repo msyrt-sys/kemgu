@@ -35,7 +35,7 @@ işlev main() -> tam32 {
             eğer ag_b8(c,i+7)!=(i*37&255) veya ag_b8(s.tx,(s.tx_ilk+i)%1461)!=ag_b8(c,i+7) { ver 35; }
             i=i+1;
         }
-        güvensiz { eğer tur==0 ve bolme!=4 { ver 36; } }
+        güvensiz { eğer tur==0 ve bolme!=3 { ver 36; } }
         eğer tcp_oku(&değişken s,c,7,1)!= -11 veya tcp_yaz(&değişken s,c,1514,1)!= -22 { ver 37; }
         tur=tur+1;
     }

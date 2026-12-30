@@ -123,7 +123,7 @@ BOZ = {
     "sekizli": "0o önekinden sonra 0 ile 7",
     "us": "Üs eksik.",
     "fazla": "Bloktan sonra tek başına",
-    "iki_sozcuk": "'else if' yerine",
+    "iki_sozcuk": "'else if' ikinci koşulu",
 }
 
 

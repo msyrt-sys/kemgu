@@ -2227,7 +2227,7 @@ işlev ilk_ileti(anahtar: metin) -> metin {
     eğer metin_esit(anahtar, "return") { ver "'return' işlevden döndürmez. Değerin önüne 'ver' yazın."; }
     eğer metin_esit(anahtar, "dön") { ver "'dön' işlevden döndürmez. Değerin önüne 'ver' yazın."; }
     eğer metin_esit(anahtar, "} ;") { ver "Bloktan sonra tek başına ';' bir deyim oluşturmaz. Fazladan ';' işaretini kaldırın."; }
-    eğer metin_esit(anahtar, "else if") { ver "'else if' yerine 'değilse eğer' yazın."; }
+    eğer metin_esit(anahtar, "else if") { ver "'else if' ikinci koşulu başlatmaz. Yerine 'değilse eğer' yazın."; }
     eğer metin_esit(anahtar, "= ;") { ver "'=' işaretinden sonra değer eksik. Değeri ';' işaretinden önce yazın."; }
     eğer metin_esit(anahtar, "if") { ver "'if' ile koşul yazılamaz. Koşulun önüne 'eğer' yazın."; }
     eğer metin_esit(anahtar, "else") { ver "'else' koşulun ikinci dalını başlatmaz. Yerine 'değilse' yazın."; }

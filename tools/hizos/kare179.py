@@ -23,7 +23,7 @@ def dene():
     kod += parca(m, 'çıplak işlev term_sayi_koy(', 'işlev term_parca(')
     kod += parca(m, 'işlev masa_alt(', 'işlev masa_ust(')
     kod += parca(m, 'sabit MASA_IZ_BAS:', 'çıplak işlev masa_iz_al(')
-    kod += parca(m, 'çıplak işlev masa_iz_tasi(', 'işlev masa_arka_ciz(')
+    kod += parca(m, 'çıplak işlev masa_iz_tasi(', '\n}')+'\n}\n'
     kod += oku('tests/drivers/hiz179/kare.kem.in')
     with TemporaryDirectory(dir='build', prefix='k179-') as yer:
         yol = Path(yer)/'kare.kem'
