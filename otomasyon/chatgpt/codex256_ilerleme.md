@@ -13,3 +13,8 @@ Seçiciyi her bölümde önce --taban b123fbe9f ile sorguluyorum. Tam takım se�
 - [x] 6 · 21.05 · Seçim test_tumu. 60 sn tarifinin Python koşucusu adayda geçti. Beş bozma ayrı ayrı yakalandı. Derleyici ikilisi ve çalışma zamanı nesnesi yapım önkoşulu. Harita denetimi dosyalar kaydedildikten sonra.
 - [x] Ek tur 2 · 21.06 · Üç yeni komşu ilk adayda 0/3. Sonuç yerine değer, yöntem çağrısında eksik alan, bildirimle başlayan hatalı dal 3/3 oldu. Sekiz çift ve sekiz bozma, kılavuz ve yarımlar geçti. Seçim test_tumu. Harita kaydından sonra kayıt, kapsam ve taşınabilir tarif yeşil.
 - [x] Ek tur 3 · 21.07 · İkinci adayda hata kurucusu, yapı deseni ve döngülü ikinci dal 0/3. Üçüncüde 3/3 ve 11 bozma kırmızı. Aynı 10 ders ve 20 yarım program yeşil. Seçim test_tumu.
+
+## Teslim incelemesi
+
+- 21.12 · İlk normal yapımda Kusur256 3 sn, Kusur235 3 sn, Tanı136, Kılavuz252, iki kuşak ve altın sonuç geçti. İlkGün159 üç sınanmayan iletiyle kırmızı. Görev commit'inin kaynaklarıyla da doğrulandı. Altın çıktıda 37 insan ve bir bağımlılık farkı, Sabotaj158 envanteri ile kapı yüzeyi bayat. Belge bağları dört kapsam dışı envanter satırını reddetti.
+- 21.14 · C256-007 için üç deyim iletisi doğrudan belirteçlerden seçiliyor. İlkGün159 örnekleri ve 235'in genişletilmiş gerçek ileti denetimi geçti. Bozuk ikili kapsam karşılaştırmasını da düşürdü. Seçim test_tumu. Envanter aracı yalnız kök ve belgeler altındaki Markdown dosyalarını saydığı için 256 listesi yalnız başlık içeriyor. Dalga belgeleri bulgularda bağlantılı.

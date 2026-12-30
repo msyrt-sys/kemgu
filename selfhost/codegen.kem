@@ -2229,9 +2229,6 @@ işlev ilk_ileti(anahtar: metin) -> metin {
     eğer metin_esit(anahtar, "const") { ver "'const' ile sabit bildirilemez. Yerine 'sabit' yazın."; }
     eğer metin_esit(anahtar, "return") { ver "'return' işlevden döndürmez. Değerin önüne 'ver' yazın."; }
     eğer metin_esit(anahtar, "dön") { ver "'dön' işlevden döndürmez. Değerin önüne 'ver' yazın."; }
-    eğer metin_esit(anahtar, "} ;") { ver "Bloktan sonra tek başına ';' bir deyim oluşturmaz. Fazladan ';' işaretini kaldırın."; }
-    eğer metin_esit(anahtar, "else if") { ver "'else if' yerine 'değilse eğer' yazın."; }
-    eğer metin_esit(anahtar, "= ;") { ver "'=' işaretinden sonra değer eksik. Değeri ';' işaretinden önce yazın."; }
     eğer metin_esit(anahtar, "if") { ver "'if' ile koşul yazılamaz. Koşulun önüne 'eğer' yazın."; }
     eğer metin_esit(anahtar, "else") { ver "'else' koşulun ikinci dalını başlatmaz. Yerine 'değilse' yazın."; }
     eğer metin_esit(anahtar, "while") { ver "'while' döngü başlatmaz. Koşulun önüne 'iken' yazın."; }
@@ -2252,6 +2249,21 @@ işlev ilk_ileti(anahtar: metin) -> metin {
 işlev bitisik_mi(p: &değişken Ayr, i: tam32) -> mantıksal {
     ver (i >= 0) ve (i + 1 < dizi_boyut(p.t_off)) ve (dizi_al(p.t_off, i) + dizi_al(p.t_uz, i) == dizi_al(p.t_off, i + 1));
 }
+// Deyim sınırındaki iki belirteci doğrudan değerlendir. Araya boşluk
+// koyarak yapay bir yazım üretmek ilk gün sözlüğüne ait olmayan adlar ekliyordu.
+işlev deyim_iletisi(p: &değişken Ayr, kod: metin) -> metin {
+    değişken i = p.imlec;
+    eğer (i > 0) ve metin_esit(kod, "P010") ve sim_mi(p, "NOKTALI_VIRGUL") {
+        değişken sol = tip_i(p, i - 1);
+        eğer metin_esit(sol, "SAG_SUSLU") { ver "Bloktan sonra tek başına ';' bir deyim oluşturmaz. Fazladan ';' işaretini kaldırın."; }
+        eğer metin_esit(sol, "ESIT") { ver "'=' işaretinden sonra değer eksik. Değeri ';' işaretinden önce yazın."; }
+    }
+    eğer (i >= 2) ve metin_esit(kod, "P101") ve metin_esit(tip_i(p, i - 2), "SAG_SUSLU")
+      ve metin_esit(lex_i(p, i - 1), "else") ve metin_esit(sim_lex(p), "if") {
+        ver "'else if' yerine 'değilse eğer' yazın.";
+    }
+    ver "";
+}
 işlev ilk_yazim(p: &değişken Ayr, kod: metin) -> metin {
     değişken i: tam32 = p.imlec;
     değişken bu: metin = sim_lex(p);
@@ -2270,7 +2282,6 @@ işlev ilk_yazim(p: &değişken Ayr, kod: metin) -> metin {
     eğer metin_esit(kod, "P101") {
         eğer (i >= 2) ve metin_esit(lex_i(p, i - 2), "}") ve metin_esit(sol, "else") {
             eğer sim_mi(p, "EGER") { ver "else"; }
-            eğer metin_esit(bu, "if") { ver "else if"; }
         }
         eğer ay_metin_listede(["+=", "-=", "*=", "/=", "%="], bu) { ver bu; }
         eğer ay_metin_listede(["let", "var", "auto", "mut"], sol) ve sim_mi(p, "TANIMLAYICI")
@@ -2284,8 +2295,6 @@ işlev ilk_yazim(p: &değişken Ayr, kod: metin) -> metin {
         eğer ay_metin_listede(["and", "or", "as"], bu) ve metin_esit(tip_i(p, i + 1), "TANIMLAYICI") { ver bu; }
     }
     eğer metin_esit(kod, "P010") {
-        eğer metin_esit(sol, "}") ve metin_esit(bu, ";") { ver "} ;"; }
-        eğer metin_esit(sol, "=") ve metin_esit(bu, ";") { ver "= ;"; }
         eğer bitisik_mi(p, i - 1) {
             eğer metin_esit(bu, "=") ve ay_metin_listede(["==", "!=", "&", "|", "^", "<<", ">>"], sol) { ver metin_birlestir(sol, bu); }
             eğer metin_esit(sol, "<") ve metin_esit(bu, ">") { ver "<>"; }
@@ -2333,8 +2342,11 @@ işlev parse_hata_konum(p: &değişken Ayr, kod: metin, sat: tam32, sut: tam32) 
     eğer p.ph_kis == 1 { ver 0; }
     değişken ek: metin = "";
     eğer metin_baslar(kod, "P") ve (p.imlec < dizi_boyut(p.t_ad)) ve (sat == sim_sat(p)) ve (sut == sim_sut(p)) {
-        değişken yazim: metin = ilk_yazim(p, kod);
-        eğer metin_uzunluk(yazim) > 0 { ek = ilk_ileti(yazim); }
+        ek = deyim_iletisi(p, kod);
+        eğer metin_uzunluk(ek) == 0 {
+            değişken yazim: metin = ilk_yazim(p, kod);
+            eğer metin_uzunluk(yazim) > 0 { ek = ilk_ileti(yazim); }
+        }
     }
     // Önceki hata ayrıştırıcıyı bloktan erken çıkarmış olabilir.
     eğer metin_esit(kod, "P001") ve sim_mi(p, "VER") ve (dizi_boyut(p.ph_kod) == 0) { ek = "'ver' dosya düzeyinde kullanılamaz. Dönüş deyimini işlevin içine taşıyın."; }

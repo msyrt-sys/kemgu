@@ -1,5 +1,6 @@
 """İlk hata, kaynak konumu ve düzeltilmiş programı üç kipte denetle."""
 from pathlib import Path
+import re
 import shutil
 import subprocess as sp
 import sys
@@ -94,6 +95,21 @@ def kurtarma(cg, bozuk):
         dene(0)
 
 
+def deyim_kapsami(cg):
+    # İlk gün sözlüğünden bağımsız deyim iletilerinin tümünü gerçek
+    # tanılarla karşılaştır. Yeni bir ileti tanıksız kalmamalı.
+    s = Path("selfhost/codegen.kem").read_text(encoding="utf-8")
+    govde = s.split("işlev deyim_iletisi(")[1].split("\n}")[0]
+    tablo = re.findall(r'ver "([^"]+)";', govde)
+    gelen = []
+    for ad in ("deger", "fazla", "iki_sozcuk"):
+        ornek = (ORNEK | EK)[ad]
+        _, hata = kos(cg, "--check", ornek[0], 1)
+        gelen.append(hata.splitlines()[0].partition("]: ")[2])
+    if sorted(tablo) != sorted(gelen):
+        raise ValueError(f"Deyim tanığı eksik {set(tablo) ^ set(gelen)}")
+
+
 def denetle(cg):
     if len(ORNEK) != 20 or ORNEK.keys() & EK.keys():
         raise ValueError("Başlangıç kümesi eksik veya anahtar yinelenmiş")
@@ -102,6 +118,7 @@ def denetle(cg):
             sinama(cg, *ornek)
         except ValueError as hata:
             raise ValueError(f"{ad} {hata}") from hata
+    deyim_kapsami(cg)
     tekrar(cg)
     kurtarma(cg, False)
     print(f"KUSUR235 OK · {len(ORNEK)} başlangıç ve {len(EK)} komşu çift · üç kip")
@@ -158,6 +175,13 @@ def boz(cg):
         with ll.open("wb") as cikti:
             sp.run([cg, "--llvm", "--tahliye", d / kaynak], stdout=cikti, check=True, timeout=30)
         sp.run(["clang", "-O0", ll, "build/kdl_runtime.o", "-o", exe], check=True, timeout=25)
+        try:
+            deyim_kapsami(exe)
+        except ValueError as hata:
+            if not str(hata).startswith("Deyim tanığı eksik") or "BOZUK" not in str(hata):
+                raise
+        else:
+            raise ValueError("Deyim kapsamı bozmayı kaçırdı")
         for ad in [*BOZ, "dal_kosul", "dal_cagri", "dal_atama"]:
             try:
                 sinama(exe, *(ORNEK | EK)[ad])
