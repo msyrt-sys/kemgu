@@ -50,3 +50,7 @@ Kalan 35 satırdan en düşük üç C/son oranı kümede %13,01, kısa tablo kur
 Lig215’in C karşılıkları, taban ve güncel gövdeler aynı çalıştırılabilir dosyada. CPU 18’de iş parçacığı süresi ölçüldü. Her iki bağlantı sırasında 25 süreç, süreç başına dönüşümlü beş tur ve her kolun en kısa süresi kullanıldı. İşlevler üç kolda da 64 bayta hizalandı. Küçük yerinde sıralamada 256 ayrı kopya saatin dışında hazırlandı, her çıktı karşılaştırıldı. Boylar 64, 2048 ve 32768 bayt. Sayılarda TSV alanı gerçek metin boyunu gösteriyor.
 
 Kit237 canlı süre yerine kayıtlı 90 satırın tamlığını, oranlarını ve küçük girdi sınırını denetliyor. Kaynakları ayrıca derleyip Python sonuçlarıyla karşılaştırıyor. Denetimler arasında silinen yuva, sarma, 15 grup içi eş çifti, geçersiz rakamlar, tam64 sınırı, 128 başlangıçta düzenli ifade ve satır sonları var. [İlerleme kaydı](../../otomasyon/chatgpt/codex237_ilerleme.md) kapı sonuçlarını ve elenen denemeleri içeriyor.
+
+## Kapanışta kalan denetim
+
+`calistir_belge154` tabanda ve son sürümde örnekler kılavuzuna ait aynı yedi hatayı verdi. Dizin kaydı eksik ve denetçi altı yerde `--dosya` seçeneğinin kaynağını bulamıyor. [C237-005](codex237_yamalar/README.md) kapsam dışındaki iki düzeltmeyi ve bellekteki doğrulamayı gösteriyor. Belge bağlantıları ile Belge154’ün ayrı bozma sınamaları geçti.

@@ -68,3 +68,22 @@ işlev yaz(t: Dizi<tam32>, k: tam32, i: tam32, a: tam32, b: tam32) {
 Üç yazma için üç `kdl.yaz.i32` çağrısı oluşuyor. Kütüphane tabloyu dışarıdan da okunabilen üç tam32 alanıyla saklıyor. C işaretler için tek bayt kullanıyor.
 
 Aynı dizi üzerinde araya gözlenebilir çağrı girmeyen yazmalarda yalnız bir kez tür genişliği ve aralık denetimi yapan bir hızlı yol dene. Üç indis de işaretsiz olarak uzunluktan küçük olmalı. Doğrulanamazsa özgün yazmaları sırayla yürüt. Böylece sınır hatasının yeri ve önceki yazmalar korunur. Eksi indis, aritmetik sarma ve ikinci yazmada sınır hatasını ölç.
+
+## C237-005 · Belge154 örnekler dizini ve seçenek kaynağı
+
+`python3 -B tools/belge/denetle154.py` ile hem 983d47997 arşivinde hem Dalga 237’de aynı yedi hata oluştu. `belgeler/ornekler/README.md` dizinde yok. Kılavuzdaki `build/atolye ara --dosya -` örneği 25. satırda reddediliyor. Aynı seçenek 14, 47 ve 95. satırlarda da geçiyor. `ornekler/atolye/ana.kem` seçeneği 67. satırda okuyor.
+
+Önerilen iki değişiklik görev kapsamının dışında. `belgeler/README.md` dosyasının Programcı bölümüne şu satırı ekle.
+
+```md
+- [On küçük KEMGU projesi](ornekler/README.md)
+```
+
+`tools/belge/iddia154.py` içindeki `diger_bayraklar` işlevinde yalnız bu belgenin kaynağını bildir. Aynı adlı başka kılavuzlara seçenek ekleme.
+
+```python
+if yol == Path("belgeler/ornekler/README.md"):
+    adlar.add("ornekler/atolye/ana.kem")
+```
+
+İki değişikliği bellekteki dizin metnine ve seçenek kümesine uyguladığımda yedi hata kalktı. İlk seçeneği `--dosya237` yaptığımda denetçi 14. satırda tek hata verdi. İzlenen dosyalara bu öneriyi uygulamadım.
