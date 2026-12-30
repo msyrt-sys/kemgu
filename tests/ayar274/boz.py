@@ -8,6 +8,7 @@ from olc import degis
 
 # Dosyalara dokunmadan okuma yolundaki birer kararı tersle.
 BOZ = [
+    ('n>0 ve n<=1024 { masa_sistem_coz', 'değil buyuk ve n>0 ve n<=1024 { masa_sistem_coz'),
     ('n<2 veya n>258', 'n<3 veya n>258'),
     ('a.ek_olcek=125; }\n    değilse eğer ek', 'a.ek_olcek=200; }\n    değilse eğer ek'),
     ('a.tema=sis_bayt_al(is);', 'a.tema=0;'),
@@ -26,7 +27,7 @@ BOZ = [
 ]
 BEKLENEN = {'YAZ': ['uyari'], 'OKU': 'oran otomatik hesap gorunum ekran sistem kip ag ses kisayol iptal'.split(),
             # Oturum kaybı, sıfırlamada korunması gereken alana da yansır.
-            'SIFIR': ['sifir', 'koru'], 'BOZUK': ['varsayilan', 'bildirim']}
+            'SIFIR': ['sifir', 'koru', 'yuz'], 'BOZUK': ['varsayilan', 'bildirim']}
 
 
 def main():
