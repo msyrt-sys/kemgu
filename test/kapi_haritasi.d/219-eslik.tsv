@@ -1,0 +1,4 @@
+tests/eslik219/*	calistir_surucu_konak
++tests/drivers/mk/219-eslik.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex219*	calistir_belge_baglari
+otomasyon/chatgpt/codex219*	calistir_belge_baglari
