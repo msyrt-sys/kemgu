@@ -537,6 +537,10 @@ tests/lsp153/sabotaj.py	18	editor/vscode-kemgu/istemci.js	-	if (!alan.isTrusted)
 tests/lsp153/sabotaj.py	19	editor/vscode-kemgu/istemci.js	-	&& !kayit) return	&& true) return	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	20	editor/vscode-kemgu/istemci.js	-	gonder('exit');	gonder('çık');	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	21	editor/vscode-kemgu/istemci.js	-	kalan = kalan.subarray(bitis);	kalan = Buffer.alloc(0);	1	elle	dışarıda	evet	-
+tests/lsp255/ozellik.py	66	?	aday	o.degistir(2, dict(text=s[0] + '\\nişlev f() { topla(\"a,b\", '))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lsp255/ozellik.py	88	?	aday	o.degistir(2, dict(range=aralik(0, s.rindex(\"z\"), 1), text=\"x\"))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lsp255/ozellik.py	89	?	aday	self.assertEqual(o.belge(\"references\", yer), list(konumlar(s.replace(\"ver z\", \"ver x\"), \"x\", 0)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lsp255/ozellik.py	152	?	aday	o.degistir(2, dict(range=aralik(0, 0, 0), text=\"//😀\\n\"),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/masa218/olc.py	91	?	aday	return s.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/masa218/olc.py	97	?	aday	s = degis(s, yer, '''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/masa218/olc.py	102	?	aday	''' + yer.replace('=kare_profili;', '=say218;'))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
