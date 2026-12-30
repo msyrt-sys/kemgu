@@ -41,3 +41,5 @@ Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız ön
    başlıyor. İki derleme işçisi, tek QEMU. 31 senaryo bekleten değişiklik
    AssertionError 30, make rc=2. Geri alındı. Sayaç pozitifliği de aranıyor.
    Harita denetimleri bu commit'ten sonra.
+   Kayıt kapısı ilk denemede 05-uygulama ile yinelenen indir.kem
+   desenini reddetti. Ek eşlemeyi indir*.kem olarak ayırdım.
