@@ -25,6 +25,10 @@ def seri(pid):
     try:
         argv = (kok / 'cmdline').read_bytes().split(b'\0')
         yol = argv[argv.index(b'-serial') + 1].decode()
+        if yol == 'stdio':
+            cikti = (kok / 'fd/1').resolve()
+            if cikti.is_relative_to(KOK / 'build') and cikti.is_file():
+                return cikti
         if yol.startswith('file:'):
             return (kok / 'cwd' / yol[5:]).resolve()
     except (OSError, ValueError, IndexError):
@@ -58,9 +62,17 @@ def olc(komut):
                 tur = sinif(ad)
                 turler.add(ad if tur == 'diger' else tur)
                 if tur == 'qemu':
-                    qemu.add(kimlik)
                     if kimlik not in konuklar:
+                        # Aynı adlı kabuk sarmalını ve onun dirname alt
+                        # sürecini, gerçek QEMU başlamadan sayma.
+                        try:
+                            ikili = (Path('/proc') / kimlik[0] / 'exe').readlink()
+                        except OSError:
+                            continue
+                        if not ikili.name.startswith('qemu-system'):
+                            continue
                         konuklar[kimlik] = seri(kimlik[0])
+                    qemu.add(kimlik)
                     yol = konuklar[kimlik]
                     if kimlik not in acilan and yol:
                         try:
