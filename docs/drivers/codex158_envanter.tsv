@@ -446,8 +446,8 @@ tests/lig211/boz.py	20	?	aday	yaz(f, kaynak.replace(a, b))	?	?	?	?	?	Dolaylı ç
 tests/lig211/denetle.py	40	?	aday	yaz(f, s.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig211/denetle.py	76	?	aday	yaz(f, s.replace('yazdir_tam64(', 'eğer hesapla(metin_tam(arg_al(1)) olarak tam32) < 0 { ver 3; } yazdir_tam64('))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig211/kanit.py	34	?	aday	yaz(f, kod.replace(a, b, 1))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/lig680/boz.py	50	?	aday	yaz(d/'boz.kem', kaynak.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/lig680/boz.py	60	?	aday	print(no, tur, ad, 'KIRMIZI, tohum', t, str(h).replace('\\n', ' ')[:110], flush=True)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/boz.py	65	?	aday	yaz(d/'boz.kem', kaynak.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/boz.py	75	?	aday	print(no, tur, ad, 'KIRMIZI, tohum', t, str(h).replace('\\n', ' ')[:110], flush=True)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lsp153/sabotaj.py	8	editor/vscode-kemgu/istemci.js	-	character: p.character	character: p.character - 1	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	9	editor/vscode-kemgu/istemci.js	-	tanilar.set(d.uri, diagnostics.map	tanilar.set(d.uri, [].map	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	10	editor/vscode-kemgu/istemci.js	-	version != null && version !== surum	false	1	elle	dışarıda	evet	-
@@ -461,6 +461,34 @@ tests/lsp153/sabotaj.py	18	editor/vscode-kemgu/istemci.js	-	if (!alan.isTrusted)
 tests/lsp153/sabotaj.py	19	editor/vscode-kemgu/istemci.js	-	&& !kayit) return	&& true) return	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	20	editor/vscode-kemgu/istemci.js	-	gonder('exit');	gonder('çık');	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	21	editor/vscode-kemgu/istemci.js	-	kalan = kalan.subarray(bitis);	kalan = Buffer.alloc(0);	1	elle	dışarıda	evet	-
+tests/masa218/olc.py	91	?	aday	return s.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	97	?	aday	s = degis(s, yer, '''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	102	?	aday	''' + yer.replace('=kare_profili;', '=say218;'))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	105	?	aday	s = degis(s, yer, f'sayac218(0,{n}); '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	107	?	aday	s = degis(s, yer, '''değişken j218: tam32=0;	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	114	?	aday	s = degis(s, yer, 'sayac218(1,(g*h) olarak tam64); '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	116	?	aday	s = degis(s, yer, 'sayac218(1,8); '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	119	?	aday	s = degis(s, yer, yer+' sayac218(1,(boy*3) olarak tam64);')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	121	?	aday	s = degis(s, yer, 'sayac218(2,(a.gen*a.yuk) olarak tam64); '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	130	?	aday	s = degis(s, 'değişken saat: tam64=masa_saat(is,erisim.saat_farki,olcum.saat_dakika);',	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	132	?	aday	s = degis(s, 'eğer sis_tik()>=sonraki {', 'eğer yanlış {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	133	?	aday	s = degis(s, 'eğer m.giris>0 {', 'm.giris=0; eğer m.giris>0 {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	135	?	aday	s = degis(s, yer, yer+' bildirimler=0;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	138	?	aday	ac = degis(ac, 'ac135,\"/ev/is\"', 'ac135,cwd218')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	146	?	aday	s = degis(s, 'eğer olcek==1 ve bas==x ve son==x+8 {', 'eğer değil tam218_mi() ve olcek==1 ve bas==x ve son==x+8 {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	147	?	aday	s = degis(s, 'eğer t.geri!=0 veya t.sec_bas!=t.sec_son veya t.konsol.y>=adet', 'eğer tam218_mi() veya t.geri!=0 veya t.sec_bas!=t.sec_son veya t.konsol.y>=adet')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	148	?	aday	s = degis(s, 'eğer gen<=4096 ve yuk<=4096 ve z>=1', 'eğer değil tam218_mi() ve gen<=4096 ve yuk<=4096 ve z>=1')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	149	?	aday	s = degis(s, 'eğer dogrudan { h=masa_izgara_hucresi', 'eğer değil tam218_mi() ve dogrudan { h=masa_izgara_hucresi')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	150	?	aday	s = degis(s, 'eğer r!=once {', 'eğer tam218_mi() veya r!=once {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	164	?	aday	\"\"\" + bekleme.replace('bekle135', 'tam218')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	165	?	aday	ac = degis(ac, 'masa_hasar_fark(', 'm.giris=0; masa_hasar_fark(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	200	?	aday	'''.replace('BEKLE', bekleme if rgb else '').replace('==SON ', f'=={len(OLAY)} ').replace('OLAY', '\\n'.join(olaylar))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	201	?	aday	return degis(s, 'değilse { r=sis_terminal_olay(olay,ms); }', giris.replace('KONTROLLER', '\\n'.join(kontroller))+ac)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	243	?	aday	program = program.replace('HATA218 ', 'RET218 ').replace('\"); ver 80; } }', '\"); } }')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/olc.py	333	?	aday	s = degis(s, yer, 'sayac218(1,8); '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/piksel.py	21	?	aday	s = oku('drivers/ekran/yuzey.kem').replace('genel ', '')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/piksel.py	25	?	aday	return s+govde(oku('drivers/ekran/yazi_gri.kem'), 'yazi_gri_renk').replace('genel ', '')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/masa218/piksel.py	41	?	aday	dene(w, ad, s.replace(eski, yeni), rc)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/bozma.py	29	?	aday	metin = metin.replace(satir, '    return olcu(t, a) + int(d.ad == \"yerel/tam8/oku\")\\n')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/llvm_bozma.py	38	?	aday	DAR.replace(\"i32\", \"i8\")),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/matris163/llvm_bozma.py	52	?	aday	return kaynak.replace(govde[0], yeni, 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
