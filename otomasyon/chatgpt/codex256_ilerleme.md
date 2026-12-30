@@ -8,3 +8,4 @@ Seçiciyi her bölümde önce --taban b123fbe9f ile sorguluyorum. Tam takım se�
   Bölüm 1 seçili koşumu geçti. Belge kapısı 9/9, x86 Belge15 8 kaynak ve 178 komut, atlama yok.
 - [x] 2 · 21.03 · Seçim test_tumu. Taban beş çiftte kırmızı. Eski kurucuyla kurulan aday üç kipte geçti. İlk T020 denemesi skaler uyuşmazlık yolunda sessizdi, kurucu tanısını ekleyen t020_ekle yoluna taşındı. Beş derlenebilir bozma beş ayrı tanıkta kırmızı. C256-005 ve 006 öneri olarak kaldı.
 - [x] 3 · 21.03 · Seçim test_tumu. Kılavuzdan çıkan on ret programında ipucu 7/10 → 10/10. Eski ikili 3, 4, 5. bölümlerde kırmızı. On onarım ayrı ayrı denetlendi ve IR üretti. Gerçek okur deneyi yapılmadı.
+- [x] 4 · 21.04 · Seçim test_tumu. Üç kipte 20 ret, 20 kabul, 25 → 22 tanı, en çok iki. İki tanılı iki girdide hem ilk belirteç hem eksik blok sonu doğrulandı. Çağrı onarımının ilk denemesi tek argümanlı yazdırma işlevine iki değer veriyordu, iki parametreli yerel işlevle düzeltildi.
