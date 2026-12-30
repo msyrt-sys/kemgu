@@ -1,0 +1,33 @@
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+işlev rastgele230(x: tam64) -> tam64 { ver (x*1664525+1013904223)&4294967295; }
+// Eski tekil bayt ve 16 bit okumalarıyla yeni dört baytlık grupları
+// karşılaştır. Önek, yük, bayrak, pencere ve iki sıra numarası değişir.
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> =bayt_sifir(1600);
+    değişken x: tam64=230;
+    değişken i: tam32=0;
+    iken i<ADET {
+        x=rastgele230(x);
+        değişken o: tam32=(x>>28) olarak tam32;
+        değişken n: tam32=(x%1461) olarak tam32;
+        değişken sp: tam32=1+((x>>16)%65535) olarak tam32;
+        değişken seq: tam64=x;
+        x=rastgele230(x);
+        değişken dp: tam32=1+((x>>16)%65535) olarak tam32;
+        değişken f: tam32=((x>>8)&255) olarak tam32;
+        değişken w: tam32=(x&65535) olarak tam32;
+        b[o+20+n/2]=((x>>24) olarak tam32) olarak dtam8;
+        değişken boy: tam32=tcp_bas_yaz(b,o,n,1,2,sp,dp,seq,x,f,w);
+        değişken v: TcpBaslik=tcp_baslik(b,o,boy,1,2);
+        eğer v.h!=(ag_b8(b,o+12)>>4)*4 veya v.h!=boy-n { ver 60; }
+        eğer v.sp!=ag_be16(b,o) veya v.dp!=ag_be16(b,o+2) veya v.sp!=sp veya v.dp!=dp { ver 61; }
+        eğer v.bayrak!=ag_b8(b,o+13) veya v.pencere!=ag_be16(b,o+14) veya v.bayrak!=f veya v.pencere!=w { ver 62; }
+        eğer v.seq!=seq veya v.ack!=x { ver 63; }
+        b[o+15]=(ag_b8(b,o+15)^1) olarak dtam8;
+        değişken bozuk: TcpBaslik=tcp_baslik(b,o,boy,1,2);
+        eğer bozuk.h!= -2 { ver 64; }
+        i=i+1;
+    }
+    ver 0;
+}

@@ -54,6 +54,8 @@ işlev main() -> tam32 {
         eğer ag_saglama(b,k,n,x)!=bek { ver 33; }
         ag_kopyala(c,h,b,k+sol,n-sol);
         eğer ag_saglama_iki(b,k,sol,c,h,n-sol,x)!=bek { ver 34; }
+        j=0;
+        iken j<n-sol { eğer c[h+j]!=b[k+sol+j] { ver 39; } j=j+1; }
         i=i+1;
     }
     ver 0;

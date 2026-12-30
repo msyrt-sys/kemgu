@@ -40,3 +40,9 @@ geniş takım ve dayanıklılık koşulmadı. Teslim takımını entegrasyon ko�
   x86 konuk al/yaz 4,4186/7,3250, düşen 0. --pc iki mimariyi ölçtü,
   ardından aktar adlı iki modül çakıştı. Yerel araca aktar230 adını verdim.
   Seçici test_tumu seçti.
+- Başlık takibi · 100.000 rastgele TCP başlığı eski alan okumaları ve
+  gönderim değerleriyle aynı, her pencere bit bozması reddedildi. Boy 60,
+  port 61, bayrak ve pencere 62. Kopya çıktısı her baytta denetlendi.
+  Son imajın ilk 16 MiB alış ölçümü 4,3802 (%3,52 daha az). Kısa
+  bağlantılar daha değişken, aynı iki ELF ile tekrar ölçülecek.
+  calistir_chatgpt_kopru kart + 323 test ve calistir_ag230 (5,17 sn) geçti.

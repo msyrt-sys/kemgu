@@ -30,6 +30,17 @@ işlev main() -> tam32 {
 """
     boz(w, 'mac', eth, [('ust', 'i+4,m>>32', 'i+4,m>>24', 51),
                         ('alt', 'i+5) olarak tam64)<<40', 'i+5) olarak tam64)<<32', 52)])
+    baslik = (D/'baslik.kem.in').read_text(encoding='utf-8')
+    dene(w, 'baslik', 'kullan drivers::ag::tcp::{ TcpBaslik, tcp_bas_yaz, tcp_baslik };\n'
+         'kullan drivers::ag::bayt::{ ag_b8, ag_be16 };\n'+baslik.replace('ADET', '100000'))
+    print('100000 TCP başlığı ve 100000 tek bit bozması')
+    tcp = Path('drivers/ag/tcp.kem').read_text(encoding='utf-8')
+    boz(w, 'tcp', tcp+'\n'+baslik.replace('ADET', '64'), [
+        ('boy', 'denetim>>28', 'denetim>>27', 60),
+        ('port', 'portlar>>16', 'portlar>>15', 61),
+        ('bayrak', 'denetim>>16', 'denetim>>15', 62),
+        ('pencere', 'denetim&65535', 'denetim&32767', 62),
+    ])
     test = (D/'eslik.kem.in').read_text(encoding='utf-8')
     dene(w, 'paket', 'kullan drivers::ag::bayt::{ ag_saglama, ag_saglama_iki, ag_kopyala, ag_be32 };\n'
          + test.replace('ADET', '100000'))

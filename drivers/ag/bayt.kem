@@ -112,12 +112,14 @@ genel çıplak işlev ag_kopyala(hedef: Dizi<dtam8>,h: tam32,kaynak: Dizi<dtam8>
             değişken i: tam64=0;
             // Örtüşen kopyada hedef kaynak içinden başlarsa bir sonraki
             // okuma az önce yazılan baytı görmelidir. O yolu sıralı tut.
-            değişken fark: tam64=(a+(h olarak tam64))-(b+(k olarak tam64));
-            eğer fark<=0 veya fark>=(n olarak tam64) {
-                iken i+64<=(n olarak tam64) {
-                    değişken parca: vektör<dtam8,64> = vektor_yukle(kaynak,k+(i olarak tam32));
-                    vektor_sakla(hedef,h+(i olarak tam32),parca);
-                    i=i+64;
+            eğer n>=64 {
+                değişken fark: tam64=(a+(h olarak tam64))-(b+(k olarak tam64));
+                eğer fark<=0 veya fark>=(n olarak tam64) {
+                    iken i+64<=(n olarak tam64) {
+                        değişken parca: vektör<dtam8,64> = vektor_yukle(kaynak,k+(i olarak tam32));
+                        vektor_sakla(hedef,h+(i olarak tam32),parca);
+                        i=i+64;
+                    }
                 }
             }
             iken i<(n olarak tam64) {
