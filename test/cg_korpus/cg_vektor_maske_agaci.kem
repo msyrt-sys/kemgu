@@ -1,0 +1,31 @@
+// Rastgele maske ağaçları: vektör sonucu bayt bayt hesaplananla aynı mı
+işlev main() -> tam32 {
+    değişken tablo: Dizi<tam8> = [0, 1, 2, 3, 4]; değişken b: Dizi<tam8> = []; değişken x: tam64 = 12345; değişken i = 0;
+    iken i < 6000 { x = (x * 1103515245 + 12345) % 2147483648; dizi_ekle(b, tablo[((x / 65536) % 5) olarak tam32]); i = i + 1; }
+    değişken kot = 0; i = 0; değişken say = 0;
+    değişken h2: vektör<tam8, 32> = vektor_doldur(2); değişken h3: vektör<tam8, 32> = vektor_doldur(3);
+    iken i + 32 <= 5000 {
+        değişken v: vektör<tam8, 32> = vektor_yukle(b, i);
+        değişken m = vektor_esit(v, h2);
+        değişken n = vektor_kucuk(h3, v);
+        değişken r1 = vektor_veya_azalt((vektor_alt(m) & vektor_ust(m)) | vektor_ust(n));
+        değişken r2 = vektor_ve_azalt(vektor_alt(m | n) | vektor_ust(vektor_kucuk(v, h2)) | vektor_alt(vektor_kucuk(v, h2)));
+        değişken s: vektör<tam8, 32> = vektor_sec(m | n, v, h2);
+        değişken t = 0; değişken j = 0; değişken b1 = yanlış; değişken b2 = doğru; değişken beklenen = 0;
+        iken j < 32 {
+            değişken c = b[i + j] olarak tam32;
+            t = t + (vektor_eleman(s, j) olarak tam32) * (j + 1);
+            eğer c == 2 veya 3 < c { beklenen = beklenen + c * (j + 1); } değilse { beklenen = beklenen + 2 * (j + 1); }
+            eğer j < 16 {
+                değişken d = b[i + j + 16] olarak tam32;
+                eğer (c == 2 ve d == 2) veya 3 < d { b1 = doğru; }
+                eğer değil (c == 2 veya 3 < c veya d < 2 veya c < 2) { b2 = yanlış; }
+            }
+            j = j + 1;
+        }
+        eğer r1 != b1 veya r2 != b2 veya t != beklenen { kot = kot + 1; }
+        eğer r1 { say = say + 1; } eğer r2 { say = say + 1000; }
+        i = i + 1;
+    }
+    yazdir_tam(kot); yazdir_tam(say); ver 0;
+}
