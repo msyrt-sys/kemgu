@@ -20,3 +20,8 @@ Seçici önce çalıştırmasız denetleniyor. Tam takımı seçtiğinde yalnız
    ilk ve ikinci açmanın reddi ayrı geçti. Eşiği bir kaydırma 0/0/0,
    parça sayısını yarılama 1/1/18 verdi (beklenen 1/1/34). İkisi de
    kırmızı. C216-001 SIGABRT, C216-002 DRF008. Seçim `test_tumu`.
+4. 09.05 · `python3 -B tests/paralel216/kiyas.py` altı iş, dört kip,
+   yedi süreç. 168 koşuda boy, sıra özeti ve toplam uydu. Mandelbrot
+   sayacına bir ekleyince 9514006 yerine 9710614, kapı kırmızı.
+   Seçim `test_tumu`. K4/OMP süre oranında en geride JSON, sözcük,
+   n-cisim. K4/K1 oranında sıralama geriledi.
