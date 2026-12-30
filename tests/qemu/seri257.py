@@ -1,4 +1,7 @@
 """QEMU seri soketinde kabuğun her yeniden çizimini onay olarak kullan."""
+from select import select
+import socket
+
 from bekle import bekle, konuk_izle
 
 
@@ -32,6 +35,14 @@ class YankiliHat:
             raise ValueError('Tek bir görünür komut satırı gerekli')
         veri = bytearray()
         onek = b'\r\x1b[2K> '
+        # Sokette önceden bulunan cevap Python tamponunda başlamış
+        # olabilir. Özetleri tüketmeden ikisini tek akış olarak denetle.
+        fd = self.seri.fd
+        if select([fd], [], [], 0)[0]:
+            with socket.fromfd(fd, socket.AF_UNIX, socket.SOCK_STREAM) as bag:
+                kuyruk = bag.recv(8 * 1024 * 1024, socket.MSG_PEEK)
+            if onek in self.seri.bekleyen + kuyruk:
+                raise AssertionError('Gönderimden önce sokette beklenmeyen komut yankısı')
         for harf in metin:
             # Bir önceki istem, arka plan çıktısı veya tek bir aynı harf
             # onay değildir. Enter kayıp bir komutu çalıştırmamalı.

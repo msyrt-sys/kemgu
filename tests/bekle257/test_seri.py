@@ -62,6 +62,23 @@ class Seri(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, 'önce'):
             self.s.komut('a', sure=.05)
 
+    def eski_soket(self, n):
+        veri = b'\r\x1b[2K> a\nKABUK_HAZIR\n'
+        self.s.seri.bekleyen.extend(veri[:n])
+        self.uc.sendall(veri[n:])
+        with self.assertRaisesRegex(AssertionError, 'önce'):
+            self.s.komut('a', sure=.2)
+        self.uc.setblocking(False)
+        with self.assertRaises(BlockingIOError):
+            self.uc.recv(1)
+        self.assertEqual(self.s.bekle(sure=.2), veri)
+
+    def test_soket(self):
+        self.eski_soket(0)
+
+    def test_bolunen(self):
+        self.eski_soket(3)
+
     def test_satir(self):
         for metin in ('', 'x\ry', 'x\ny'):
             with self.assertRaises(ValueError):
