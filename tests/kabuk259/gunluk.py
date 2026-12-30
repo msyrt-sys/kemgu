@@ -10,6 +10,8 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 sys.path[:0] = 'tests/qemu tests/drivers/uart tests/drivers/disk tests/drivers/ag tools tools/codex'.split()
+from ag_es import ES_IP, KONUK_IP, EthernetEs
+from dalga31_arm_parite_kahin import MAC, cerceve, yanit
 from arm_ramfb_kahin import kabuk_ac
 from dalga12_kahin import Console, boot
 from seri_akis import SeriAkis
@@ -28,6 +30,7 @@ VERI = {
     'bos.txt': b'',
     'boz.txt': b'abc\x00def\n',
     'bayt.txt': b'a\xffb\n',
+    'dns.txt': b'gun.test A 192.0.2.7\n',
     'ic.ks': b'echo $#:$1:$2\n',
     'dis.ks': b'echo bas:$1\ncalistir -e veri/ic.ks $2 son\necho bit:$1\n',
     'iken.ks': ('ayarla DEVAM=evet\niken kosul $DEVAM = evet\n'
@@ -69,8 +72,14 @@ ISLER = [
     ('hatalı desen', ('baslat grep [ < liste', 'HATA grep desen'), ('echo $?', '2')),
     ('boru hatası', ('echo x | eksik259 | cat', 'HATA boru komutu bilinmiyor')),
     ('hata yönlendir', ('wc yok259 2> tani', ''), ('echo $?', '2'), ('cat tani', 'HATA wc dosya')),
-    ('eksik dosya', ('baslat head -n x < liste', 'HATA head [-n adet] [dosya]'), ('baslat tail -n 16385 < liste', 'HATA tail [-n 0..16384] [dosya]'), ('baslat head yok259 < liste', 'HATA head Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin.'), ('baslat tail -n 1 yok259 < liste', 'HATA tail Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin.')),
-    ('yanlış seçenek', ('baslat grep -n < liste', 'HATA grep Arama deseni eksik. grep [-niv] desen [dosya] yazın.'), ('baslat grep -z mavi < liste', 'HATA grep Bilinmeyen seçenek. -n, -i veya -v kullanın.')),
+    ('eksik dosya',
+     ('baslat head -n x < liste', 'HATA head [-n adet] [dosya]'),
+     ('baslat tail -n 16385 < liste', 'HATA tail [-n 0..16384] [dosya]'),
+     ('baslat head yok259 < liste', 'HATA head Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin.'),
+     ('baslat tail -n 1 yok259 < liste', 'HATA tail Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin.')),
+    ('yanlış seçenek',
+     ('baslat grep -n < liste', 'HATA grep Arama deseni eksik. grep [-niv] desen [dosya] yazın.'),
+     ('baslat grep -z mavi < liste', 'HATA grep Bilinmeyen seçenek. -n, -i veya -v kullanın.')),
     ('değişken', ('ayarla X=İstanbul', ''), ('echo "$X ili"', 'İstanbul ili')),
     ('koşul doğru', ('calistir -e veri/sec.ks mavi', 'deniz')),
     ('koşul yanlış', ('calistir -e veri/sec.ks gri', 'kara')),
@@ -80,10 +89,10 @@ ISLER = [
     ('ön denetim', ('calistir veri/eksik.ks', 'HATA betik satir 2: betik son eksik')),
     ('işlev', ('kaynak veri/is.ks', ''), ('sec yaz', 'yaz'), ('echo $?', '7'), ('echo $X', 'İstanbul')),
     ('kısa devre', ('kosul 1 = 2 && echo yanlis || echo dogru', 'dogru')),
-    ('ağ ayarı', ('ag ayarla 10.0.2.15/24 10.0.2.2', 'AG AYAR OK')),
+    ('ağ ayarı', ('ag ayarla 192.0.2.2/24 0.0.0.0', 'AG AYAR OK')),
     ('DNS önbelleği', ('ag dns temizle', 'DNS ONBELLEK BOS')),
     ('DNS geçersiz adres', ('ag dns tcp 224.0.0.1', 'HATA ag dns tcp <IPv4|kapat>')),
-    ('DNS ayarını geri al', ('ag dns tcp 10.0.2.100', 'DNS TCP 10.0.2.100'), ('ag dns tcp kapat', 'DNS TCP KAPALI')),
+    ('DNS ayarını geri al', ('ag dns tcp 192.0.2.100', 'DNS TCP 192.0.2.100'), ('ag dns tcp kapat', 'DNS TCP KAPALI')),
 ]
 
 
@@ -114,7 +123,23 @@ def sayac(w):
     return ['-plugin', f'{so},yol={yol}'], oku
 
 
-def oturum(mimari, komut, say):
+def dns(es, komut):
+    # Dışa çıkışı olmayan iki yerel Unix soketi arasında DNS paketini denetle.
+    assert komut('ag dns sunucu /ev/veri/dns.txt') == b'DNS SUNUCU KAYIT 1\n'
+    for no, ad in enumerate((b'gun', b'yok'), 1):
+        soru = bytes([len(ad)]) + ad + b'\x04test\0' + struct.pack('!HH', 1, 1)
+        istek = struct.pack('!6H', no, 0x100, 1, 0, 0, 0) + soru
+        cerceve(es, MAC, ES_IP, KONUK_IP, 53000, 53, istek)
+        paket = yanit(es, 53, 53000)
+        assert (paket.ip_kaynak, paket.ip_hedef) == (KONUK_IP, ES_IP)
+        var = ad == b'gun'
+        bas = struct.pack('!6H', no, 0x8500 if var else 0x8503, 1, int(var), 0, 0)
+        kayit = struct.pack('!HHHIH4B', 0xc00c, 1, 1, 60, 4, 192, 0, 2, 7)
+        assert paket.yuk[8:] == bas + soru + (kayit if var else b''), paket.yuk.hex()
+    assert komut('ag dns sunucu kapat') == b'DNS SUNUCU KAPALI\n'
+
+
+def oturum(mimari, komut, say, es):
     assert len({s[0] for s in ISLER}) == len(ISLER) == 40
     hatalar = []
     for no, (ad, *adimlar) in enumerate(ISLER, 1):
@@ -129,6 +154,17 @@ def oturum(mimari, komut, say):
         if adet:
             print('ELF', mimari, no, adet, ad)
     print(mimari, 40-len(set(hatalar)), '/ 40', flush=True)
+    assert komut('echo bir | baslat /ev/bin/wc.elf -c') == b'HATA gecersiz program adi\n'
+    dns(es, komut)
+    for satir, beklenen in (
+            ('echo İzmir mavi > renk.txt', b''),
+            ('echo Ankara gri >> renk.txt', b''),
+            ('baslat grep -n ^İzmir < renk.txt', '1:İzmir mavi\n'.encode()),
+            ('echo $?', b'0\n'),
+            ('cat renk.txt | baslat grep İzmir | wc -l', b'1\n')):
+        b = komut(satir)
+        assert b == beklenen, (mimari, satir, b)
+    print(mimari, 'DNS A ve NXDOMAIN doğru')
     for i, (satir, hedef) in enumerate(BETIK, 1):
         b = komut(satir)
         if b != ((hedef+'\n').encode() if hedef else b''):
@@ -136,7 +172,8 @@ def oturum(mimari, komut, say):
             hatalar.append(f'betik {i}')
     print(mimari, 'betik', len(BETIK)-sum(isinstance(x, str) for x in hatalar), '/', len(BETIK))
     # Aynı girdi için bağımsız düzenli ifade kâhini. Boş satır da sayılır.
-    for desen in ('aba', '^aba', 'aba$', '^aba$', '^$', 'a.b', 'a[ab]a', 'a+b', 'çığ', 'a{2}'):
+    desenler = ('aba', '^aba', 'aba$', '^aba$', '^$', 'a.b', 'a[ab]a', 'a+b', 'çığ', 'a{2}')
+    for desen in desenler:
         b = komut(f'baslat grep -n {desen} < veri/ara.txt')
         hedef = ''.join(f'{i}:{satir}\n' for i, satir in enumerate(ARAMA, 1) if re.search(desen, satir))
         assert b == hedef.encode(), (mimari, desen, b, hedef)
@@ -146,7 +183,10 @@ def oturum(mimari, komut, say):
     assert komut('baslat grep � < veri/bayt.txt') == b'a\xffb\n'
     assert komut('baslat grep abc < veri/bos.txt') == b''
     assert komut('echo $?') == b'1\n'
-    print(mimari, 'arama', '13 / 13')
+    assert komut('baslat grep -i ANKARA < veri/renk.txt') == b'Ankara gri\n'
+    assert komut('baslat grep -n ^ < veri/ara.txt') == ''.join(
+        f'{i}:{satir}\n' for i, satir in enumerate(ARAMA, 1)).encode()
+    print(mimari, 'arama', len(desenler)+5, 'geçti')
     return hatalar
 
 
@@ -170,8 +210,14 @@ def tuslar(mimari, gonder, incele):
             ('ech\t tamam', 'tamam'),
             ('cat veri/ren\t', METIN),
             ('echo sözcük | baslat gre\t sözcük', 'sözcük'),
+            ('baslat < liste', 'HATA baslat <ad> [arguman]'),
+            ('gecmis ara', 'HATA gecmis ara <metin>'),
+            ('echo $?', '1'),
+            ('echo sifir', 'sifir'),
             ('!999', 'HATA gecmis numarasi yok'),
             ('echo $?', '1'),
+            ('echo yeniden', 'yeniden'),
+            ('!-1', 'yeniden'),
             ('geçmiş ara yok259zz', 'HATA gecmis eslesme yok'),
             ('echo $?', '1'),
             ('kosul 1 = 2', ''),
@@ -198,7 +244,7 @@ def tuslar(mimari, gonder, incele):
     return hata
 
 
-def kos(w, arm, pc, olc, incele):
+def kos(w, arm, pc, olc, incele, es):
     ek, say = sayac(w) if olc else ([], lambda: 0)
     mimari = 'arm64' if arm else 'x86_64'
     elf = {}
@@ -207,12 +253,12 @@ def kos(w, arm, pc, olc, incele):
         derle('build/codegen', Path('test/kullanici')/(ad+'.kem'), yol, arm=arm)
         elf[yol.name] = yol.read_bytes()
     kart = 'virtio-net-device' if arm else 'e1000'
-    ag = ('-netdev', 'user,id=n0,restrict=on', '-device', kart+',netdev=n0')
+    ag = ('-netdev', es.qemu_netdev(), '-device', kart+',netdev=n0,mac='+MAC.hex(':'))
     if arm:
         with kabuk_ac(w/'q', Path('build/kem_os.img'), dosyalar={'bin': elf, 'veri': VERI},
                       ag=ag, ek=['-no-reboot', *ek]) as (c, q, _):
             assert len(q.call('query-cpus-fast')) == 1 and not q.call('query-kvm')['enabled']
-            hatalar = oturum(mimari, c.komut, say)
+            hatalar = oturum(mimari, c.komut, say, es)
 
             def gonder(tus):
                 c.yaz(tus.encode()+(b'' if tus.endswith('\x03') else b'\n'))
@@ -242,11 +288,13 @@ def kos(w, arm, pc, olc, incele):
                 return yanit[:-len(HAZIR)]
 
             assert len(q.call('query-cpus-fast')) == 1 and not q.call('query-kvm')['enabled']
-            hatalar = oturum(mimari, komut, say)
+            hatalar = oturum(mimari, komut, say, es)
 
             def gonder(tus):
                 uart.gonder(tus.encode()+(b'' if tus.endswith('\x03') else b'\r'))
                 b = uart.bekle(HAZIR, 10)[:-len(HAZIR)]
+                if tus.startswith('\x12'):
+                    assert "ara 'çizgi': echo çizgi eski".encode() in b, b
                 return b[-3:] if tus.endswith('\x03') else b.split(b'\n', 1)[1]
 
             hatalar.extend(tuslar(mimari, gonder, incele))
@@ -257,6 +305,7 @@ def kos(w, arm, pc, olc, incele):
         assert say() > 0, mimari
     fat = veri_fat(disk)
     fat.verify_info()
+    assert fat.get('/renk.txt') == ('\n'.join(SATIRLAR[:2])+'\n').encode()
     assert fat.get('/secim') == b'2:Ankara gri\n'
     assert fat.get('/tani') == b'HATA wc dosya\n'
     assert fat.get('/liste') == b'bir\niki\n'
@@ -279,6 +328,7 @@ if __name__ == '__main__':
     fark = []
     for arm in (True, False):
         with TemporaryDirectory(dir='build', prefix='k259-') as td:
-            fark.extend(kos(Path(td).resolve(), arm, a.pc, a.olc, a.incele))
+            with EthernetEs(dizin=Path(td).resolve()) as es:
+                fark.extend(kos(Path(td).resolve(), arm, a.pc, a.olc, a.incele, es))
     assert not fark, fark
     print('KABUK259 OK', round(monotonic()-bas, 2), 'sn')
