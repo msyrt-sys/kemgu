@@ -69,3 +69,21 @@ geçici tablolara ürettiği 4601 satır birebir eşleşti. Öneri kaynak
 değiştiren dalgaların altın tablo farkını bütünleştirme öncesinde
 incelemek. Bu dalganın kapanış yenilemesi yalnız aracın ürettiği
 tabloyu kapsıyor. Kitaplık ve önceki dalgaların kaynakları değişmedi.
+
+## C225-004 · Sol ve sağ tuşları için eski kaynak kalıbı
+
+```sh
+python3 -B -X utf8 tests/drivers/kilavuz137/belge.py
+```
+
+Hata `ValueError: İşleyici eksik Sol/Sağ`. Denetleyici 76. satırda
+`kod!=331 ve kod!=333 { ver; }` ifadesini arıyor. Tabandaki
+[resim_tus](../../../test/kullanici/masaustu.kem#L6294) içinde koşul
+327, 335, 329 ve 337 ile devam ediyor. Bu nedenle tam metin eşleşmiyor.
+İki kaynak da tabanla aynı. Bu bulgu tuşların çalışmadığını göstermez.
+
+En küçük örnekte `kod!=331 ve kod!=333 ve kod!=327 { ver; }`
+ek bir tuşu kabul eder ve aynı denetimi düşürür. Öneri, resim_tus
+gövdesinde kabul edilen kodları ayrıştırıp 331 ve 333'ü ayrı ayrı
+sınamak. Her birinin kaldırıldığı birer olumsuz örnek eklenebilir.
+Denetleyici ve masaüstü kodu bu dalgada değişmedi.

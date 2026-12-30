@@ -128,3 +128,36 @@ altında. En çok -j2. Tam, geniş ve dayanıklılık takımı yok.
 - calistir_uretilenler ön denetimi tek eski harita gösterdi.
   Altın önizleme 3 yeni sonuç, metin tablosu 42 fark. C225-003
   için ayrı geçici kopyalarda önceki ve yeni araç çıktıları aynı.
+
+## Son kontroller · 10.35 sonrası
+
+- python3 -B tests/lig680/boz.py --225 build/d225/taban son koşumda
+  0–82 arası 83/83 kırmızı, rc=0. Son eklerden sonra calistir_lig225
+  ve calistir_lig680 tekrar geçti. 11 olumlu, 106 olumsuz şekil,
+  13 değer ve üç kipin her birinde 1694 çağrı, 281 panik.
+- Ayrı olarak aynı üretilen kaynağın --checkdump sonuçları iki
+  ikilide OK. opt -passes=verify geçti. İki açık -O3 koşumda 992166
+  bayt çıktı ve 12121 bayt hata akışı cmp eşit.
+- tools/altin/sonuc.py --yenile --onay, tools/altin/cikti.py --yenile,
+  tools/sabotaj/denetle.py --yaz ve make -j2 uretilenler_yenile.
+  Dört dosya değişti. 65 türevin yalnız kapı yüzey haritası yenilendi.
+  Yeni örneğe üç sonuç satırı, metin tablosuna toplam 42 fark, sabotaj
+  envanterine 12 aday geldi. Altın testlerde QEMU çağrıları tek kilitle
+  sıraya alındı.
+- calistir_altin_cikti 4601 satır, sıfır fark. calistir_altin_sonuc
+  4089 satır, 5 üyelik ve 7 sonuç bozması geçti. calistir_sabotaj158
+  1020 kayıt, 293 çözülemeyen aday, 0 hata. Geniş takım koşulmadığından
+  yerleşim ve yaş doğrulanmadı. calistir_uretilenler 65/65 güncel.
+  calistir_kapi_kayit, calistir_kapi178, calistir_kapi_kapsam,
+  calistir_tarif_tasinabilir ve calistir_belge_baglari tekrar geçti.
+- lint rc=2, C225-004. make -k -j2 -f tests/drivers/Makefile.drivers
+  lint aynı tek hatayı verdi. Önkoşul yüzünden çalışmayan lint ana
+  tarifinin dokuz komutu ayrıca geçti. Eski Sol/Sağ denetimi ve
+  resim_tus tabanla aynı, değişiklik yapılmadı.
+- 10.39 calistir_chatgpt_kopru kart + 323 test geçti. Kapanışın
+  24 kapısı ile ek iki kapının toplamında 24/26 geçti. Geçmeyenler
+  calistir_lig198 ve lint. Adı eksik hedef yok.
+- h0/k119-onar üzerinden 34 yol kapsam içinde. Biri başlangıçtaki
+  görev dosyası, b2913cd9b sonrasında 33 yol değişti. Yerel origin/main
+  ile taban arasında başlangıçta 2203 yol farklıydı. git diff --check
+  temiz. Dal değişmedi. Tam, geniş ve dayanıklılık takımı koşulmadı.

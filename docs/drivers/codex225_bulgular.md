@@ -1,8 +1,8 @@
 # Dalga 225 · 34 işte KEMGU ve C11
 Büyük boyda 11 iş C'den hızlı, 11 iş %3 içinde, 12 iş geride. 28 hedefine 6 iş kaldı.
-İlk tabanda 16/34, son koşumdaki eşzamanlı taban karşılaştırmasında 15/34, yeni üreticide 22/34.
+İlk tabanda 16/34, son koşumun taban ölçümünde 15/34, yeni üreticide 22/34.
 En büyük hızlanmalar metin farkında 2,45×, seyrek matriste 2,12×, Adler'de 1,47× ve FFT'de 1,38×.
-Eski 15 programın 45 ölçümü değişmedi. Lig198 envanteri aynı modülün iki kaydı yüzünden duruyor.
+Eski 15 programın 45 ölçümü değişmedi. Lig198 çift kayıtta, lint eski tuş kalıbında duruyor.
 
 ## Ölçüm
 
@@ -31,7 +31,7 @@ Aynı komut sayısında da süre oynuyor. Örneğin yaşamda 299302 ve
 ## Büyük boyda aynı turdaki süreler
 
 T/K birin üstündeyse yeni üretici daha hızlı. Son sütun aynı oranın
-ARM64 komut sayısı karşılığı. İki süre de nanosaniye cinsinden.
+ARM64 komut sayısı karşılığı. Süreler nanosaniye cinsinden.
 
 | İş | T | K | C | T/K | K/C | Komut T/K |
 |---|---:|---:|---:|---:|---:|---:|
@@ -133,7 +133,7 @@ Seyrek ve FFT'de kapının kendi maliyeti ve geniş indis hesabı da
 [Eski 15 uygulama](codex225_eski.tsv) tests/lig211 içinde. Üçer boyda
 komut sayıları değişmedi. Özdeş derlenmiş gövdelerde tek sayım yeterli.
 Lig198 ayrıca çalıştırıldı. [Açık bulgular ve küçük örnekler](codex225_yamalar/README.md)
-envanter çakışmasını ve eski tavan farklarını gösteriyor.
+envanter çakışmasını, tavan farklarını, altın tabloyu ve lint hatasını gösteriyor.
 
 Kök dizinde, build/d225/taban ilk üreticinin saklanan ikilisiyken
 ölçüm ve bozma komutları aşağıdaki gibi çalışır.
@@ -145,3 +145,16 @@ Kök dizinde, build/d225/taban ilk üreticinin saklanan ikilisiyken
 /home/msyrt/sinirli.sh python3 -B tests/lig680/boz.py --225 build/d225/taban
 /home/msyrt/sinirli.sh make -j2 -f Makefile -f tests/drivers/Makefile.drivers calistir_lig225
 ```
+
+Son kaynakta 83 ayrı kaynak bozması 83 kez kırmızı. Bozuk derleyicinin
+kurulamaması başarı sayılmadı. Kısa kapıda 11 olumlu ve 106 olumsuz
+IR izi, 13 bağımsız değer ve 42 çıkış kodu var. 11 × 154 çağrıda
+kapalı -O1, açık -O3 ve ASan kopyalarının her biri 281 panik verdi.
+Sinyal, dönüş değeri, panik iletisi ve değişen bütün dizilerin son
+içeriği eşleşti. Ayrıca tabanla teslim ikilisinin açık -O3 kopyalarında
+992166 bayt çıktı ve 12121 bayt hata akışı birebir aynı.
+
+GNU/Linux ARM64 üzerinde iki kuşak 377591 IR satırında aynı sonuca
+ulaştı. Çıplak ARM64 ve x86_64 hedeflerinde yeni örnek, lig ve eski
+15 uygulama için 34 IR karşılaştırması geçti. [İlerleme notu](../../otomasyon/chatgpt/codex225_ilerleme.md)
+kapı sonuçlarını ve tam takımın neden çalıştırılmadığını içeriyor.
