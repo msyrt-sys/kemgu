@@ -1,0 +1,64 @@
+kullan drivers::ag::arp::{ arp_islem, arp_yaz };
+kullan drivers::ag::udp::{ udp_oku, udp_yaz };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_BAGLI, tcp_yeni, tcp_baslik, tcp_yaz, tcp_cikar, tcp_al };
+kullan drivers::ag::bayt::{ ag_saglama };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+// Python: 32*1400=44800, 1400+8=1408, 1400+20=1420.
+// İşaretler arasında kurulum yok. Her dilimin sıra ve onay alanları denetlenir.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken b: Dizi<dtam8> =bayt_sifir(1500);
+    değişken i: tam32=0;
+    iken i<1500 { b[i]=(i*37) olarak dtam8; i=i+1; }
+    i=0;
+    değişken bas: tam64=masa_profil_saat();
+    iken i<128 {
+        eğer arp_yaz(b,1,0x665544332202,1,0,2)!=42 { ver 10; }
+        i=i+1;
+    }
+    bildir("arp_y ",bas);
+    i=0; bas=masa_profil_saat();
+    iken i<128 {
+        eğer arp_islem(b,42)!=1 { ver 11; }
+        i=i+1;
+    }
+    bildir("arp_a ",bas);
+    i=0; bas=masa_profil_saat();
+    iken i<32 {
+        eğer udp_yaz(b,34,1400,1,2,10,20)!=1408 { ver 12; }
+        i=i+1;
+    }
+    bildir("udp_y ",bas);
+    i=0; bas=masa_profil_saat();
+    iken i<32 {
+        eğer udp_oku(b,34,1408,1,2)!=1400 { ver 13; }
+        i=i+1;
+    }
+    bildir("udp_a ",bas);
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,0,bayt_sifir(4096),bayt_sifir(65536));
+    değişken r: TcpBag=tcp_yeni(2,1,20,10,0,bayt_sifir(65536),bayt_sifir(4096));
+    s.durum=TCP_BAGLI; s.mss=1400; s.cwnd=65535; s.pencere=65535;
+    r.durum=TCP_BAGLI;
+    değişken tel: Dizi<dtam8> =bayt_sifir(48000);
+    i=0; bas=masa_profil_saat();
+    iken i<32 {
+        eğer tcp_yaz(&değişken s,b,0,1400)!=1400 veya tcp_cikar(&değişken s,tel,i*1500,10)!=1420 { ver 14; }
+        i=i+1;
+    }
+    bildir("tcp_y ",bas);
+    i=0; bas=masa_profil_saat();
+    iken i<32 {
+        değişken v: TcpBaslik=tcp_baslik(tel,i*1500,1420,1,2);
+        eğer v.h!=20 veya v.seq!=((1400*i) olarak tam64) veya v.ack!=0 { ver 15; }
+        tcp_al(&değişken r,&v,tel,i*1500,11);
+        i=i+1;
+    }
+    bildir("tcp_a ",bas);
+    eğer r.rx_boy!=44800 veya r.beklenen!=44800 { ver 16; }
+    i=0;
+    iken i<44800 {
+        eğer r.rx[i]!=b[i%1400] { ver 17; }
+        i=i+1;
+    }
+    ver 0;
+}
