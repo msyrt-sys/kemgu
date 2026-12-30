@@ -2,7 +2,7 @@
 kullan drivers::blok::kurtarma::{ disk_yeniden_dene, disk_yoklama_us };
 kullan drivers::ortak::bayt::{ bayt_sifir, bayt_ekle, oku_u8, oku_le32, oku_le64, oku_be32, yaz_u8, yaz_le32, yaz_le64, yaz_be16, yaz_be32 };
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
-kullan drivers::usb::xhci_trb::{ xhci_normal, xhci_trb_kur, xhci_setup, xhci_status, xhci_olay_coz };
+kullan drivers::usb::xhci_trb::{ xhci_toplu_cifti, xhci_trb_kur, xhci_setup, xhci_status, xhci_olay_coz };
 kullan drivers::usb::tanim::{ usb_setup };
 genel yapı ScsiKapasite { genel adet: tam64; genel blok: tam32; }
 genel yapı ScsiDuyu { genel anahtar: tam32; genel asc: tam32; genel ascq: tam32; }
@@ -90,16 +90,14 @@ işlev aktar_adim(s: &değişken UsbDepo, y: GcYanit) -> GcIstek {
         eğer s.kontrol {
             eşleş xhci_setup(s.paket,dongu) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { birlestir(b,v); } }
             eşleş xhci_status(doğru,dongu) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { birlestir(b,v); } }
+            eşleş xhci_trb_kur(taban,0,6,değil dongu,2) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { birlestir(b,v); } }
             s.trb_adres=taban+16; s.ctrl_dongu=değil dongu;
         } değilse {
             değişken tampon: tam64 = s.dma+65536;
             eğer s.evre == 2 ve (s.is == 10 veya s.is == 11) ve s.cerceve_hedefi != 0 { tampon=s.cerceve_hedefi+(s.konum olarak tam64); }
-            eşleş xhci_normal(tampon,s.boy,dongu,doğru) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { birlestir(b,v); } }
+            eşleş xhci_toplu_cifti(tampon,s.boy,dongu,taban) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { b=v; } }
             s.trb_adres=taban; eğer s.giris { s.in_dongu=değil dongu; } değilse { s.out_dongu=değil dongu; }
         }
-        // QEMU ölçümü: tüketici önceki TD'nin Link TRB'sinde bekleyebilir.
-        // Yeni TD cycle'ı değişirken geçilecek eski Link'in cycle'ı korunur.
-        eşleş xhci_trb_kur(taban,0,6,değil dongu,2) { hata(e) => { ver usb_hata(s,e); } tamam(v) => { birlestir(b,v); } }
         s.t=3; ver GcIstek::BellekYaz(taban,b);
     }
     eğer s.t == 3 { s.t=4; ver GcIstek::Yaz32(s.zil,s.hedef olarak tam64); }

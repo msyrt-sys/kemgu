@@ -21,3 +21,7 @@ kapılarını kullandım. Tek QEMU, make -j1 veya -j2, sinirli.sh. Ağdan kurulu
   evreleri için beş boş tur kalktı. 4 KiB okumada sur238+bm_yurut
   2.148 → 1.713 komut. 14+1 test ve üçer QEMU tekrarı geçti. CFS adresi,
   1 ms ve meşgul CI bozmaları sırasıyla rc 19, 12, 29.
+- [x] 14.43 · 4. USB. Normal ve Link TRB aynı 32 bayta kuruldu. Üç QEMU
+  tekrarında 4 KiB okuma 23.497 → 18.061 komut. qtest 6/6, 14 mevcut test
+  ve sınır testi yeşil. Link çevrimi, artık, kısa paket, boş geçiş ve
+  halka hizası bozmaları rc 47, 41, 41, 52, 45. Doluyken flush reddedildi.

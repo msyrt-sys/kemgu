@@ -73,7 +73,62 @@ işlev gecikme238() -> tam32 {
     } }
     ver 0;
 }
+kullan drivers::usb::depo::{ UsbDepo, usb_depo_yeni, usb_depo_adim, usb_depo_oku, usb_depo_flush };
+kullan drivers::usb::xhci_trb::{ xhci_toplu_cifti };
+kullan tests::drivers::usb::sahte_depo::{ SahteDepo, sahte_depo_yeni, sahte_depo_yanit };
+kullan tests::drivers::usb::sahte_depo_sur::{ usb_test_sur };
+
+// Python: print((1<<24)|(4<<16)|(32<<10)|1,65536+256+8)
+// Yuvanın son olayı. Kısa paket veya artık bayt, başarılı BOT verisi olamaz.
+işlev son238(durum: tam64) -> tam32 {
+    eşleş usb_depo_yeni(65536,8196,4152,1,2,130,1) { hata(e)=>{ver 40;} tamam(d)=>{
+        değişken s: UsbDepo=d; s.t=5; s.olay_bas=15; s.trb_adres=65536; s.hedef=4;
+        değişken y: GcYanit=gc_bos(); y.baytlar=bayt_sifir(16);
+        yaz_le64(y.baytlar,0,65536); yaz_le32(y.baytlar,8,durum); yaz_le32(y.baytlar,12,17072129);
+        eşleş usb_depo_adim(&değişken s,y) {
+            GcIstek::Yaz64(a,n)=>{
+                eğer durum!=16777216 veya a!=4152 veya n!=65800 veya s.olay_bas!=0 veya s.olay_dongu { ver 41; }
+            }
+            GcIstek::Hata(e)=>{
+                eğer durum==16777216 veya s.olay_bas!=15 veya s.evre!=-1 { ver 42; }
+            }
+            _=>{ver 43;}
+        }
+    } }
+    ver 0;
+}
+işlev usb238() -> tam32 {
+    // python3 -c 'print([(a<<24)+b for a,b in [(1,0),(13,1),(1,1),(13,0)]])'
+    değişken durumlar: Dizi<tam64> = [16777216 olarak tam64,218103809 olarak tam64,16777217 olarak tam64,218103808 olarak tam64];
+    için durum: durumlar { değişken k: tam32=son238(durum); eğer k!=0 { ver k; } }
+    eşleş xhci_toplu_cifti(65537,65536,doğru,65536) { tamam(v)=>{ver 44;} hata(e)=>{} }
+    eşleş xhci_toplu_cifti(131072,65536,doğru,65537) { tamam(v)=>{ver 45;} hata(e)=>{} }
+    eşleş usb_depo_yeni(65536,8196,4152,1,2,130,1) { hata(e)=>{ver 46;} tamam(d)=>{
+        değişken s: UsbDepo=d; değişken a: SahteDepo=sahte_depo_yeni();
+        eşleş usb_test_sur(&değişken s,&değişken a) { hata(e)=>{ver 47;} tamam(v)=>{} }
+        eşleş usb_depo_oku(&değişken s,0,128) { hata(e)=>{ver 48;} tamam(v)=>{} }
+        değişken y: GcYanit=gc_bos(); değişken zil: tam32=0; değişken onay: tam32=0;
+        değişken i: tam32=0;
+        iken i<40 {
+            değişken r: GcIstek=usb_depo_adim(&değişken s,y);
+            eşleş r {
+                GcIstek::Yaz32(p,n)=>{
+                    eşleş usb_depo_flush(&değişken s) { tamam(v)=>{ver 49;} hata(e)=>{} }
+                    eğer zil!=onay { ver 50; } zil=zil+1;
+                }
+                GcIstek::Yaz64(p,n)=>{ onay=onay+1; eğer onay!=zil { ver 51; } }
+                GcIstek::Bekle(u)=>{ver 52;}
+                GcIstek::Bitti=>{eğer zil==3 ve onay==3 ve dizi_boyut(s.sonuc)==65536 {ver 0;} ver 53;}
+                GcIstek::Hata(e)=>{ver 54;}
+                _=>{}
+            }
+            y=sahte_depo_yanit(&değişken a,r); i=i+1;
+        }
+    } }
+    ver 55;
+}
 işlev main() -> tam32 {
     değişken k: tam32=liste238(); eğer k!=0 { ver k; }
-    ver gecikme238();
+    k=gecikme238(); eğer k!=0 { ver k; }
+    ver usb238();
 }
