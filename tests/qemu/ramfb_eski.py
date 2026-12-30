@@ -2,8 +2,7 @@
 bozmalarını sınayan tarihsel deneyler için bağımsız bir konuk üret.
 Normal ARM imajını ve ELF masaüstü kapılarını değiştirme.
 """
-from functools import lru_cache
-from hashlib import sha256
+from urun208 import anahtar, depo, ortak
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import shutil
@@ -29,7 +28,6 @@ def yaz(w, kaynak=Path('build/kem_os_comb.kem')):
     return yol
 
 
-@lru_cache(None)
 def imaj(derleyici='build/codegen'):
     from ag_arm_derle import derle
     d = Path(shutil.which(derleyici) or derleyici)
@@ -37,24 +35,18 @@ def imaj(derleyici='build/codegen'):
     with TemporaryDirectory(dir=kok, prefix='rf-') as td:
         w = Path(td)
         kaynak = yaz(w)
-        ozet = sha256()
-        for p in [kaynak, d, Path('build/bm_a64_start.o'), Path('linker/bare-metal-aarch64.ld'),
-                  Path('test/strip_defined_declares.awk'), Path('tests/qemu/ag_arm_derle.py')]:
-            ozet.update(p.read_bytes())
-        # İçe aktarılan modüller değişince birleşik birim aynı kalabilir.
-        for p in sorted(Path('drivers').rglob('*.kem')):
-            ozet.update(p.read_bytes())
-        hedef = kok/('ramfb-eski-'+ozet.hexdigest()[:20])
-        if not hedef.exists():
+        girdiler = [kaynak, 'build/bm_a64_start.o', 'linker/bare-metal-aarch64.ld',
+                    'test/strip_defined_declares.awk', 'tests/qemu/ag_arm_derle.py',
+                    'boot/kabuk_yardim.dat', 'boot/kilavuz.dat']
+        ad = anahtar('ramfb', (d, 'awk', 'clang', 'llvm-nm', 'llvm-objcopy', 'ld.lld'),
+                     girdiler, ('arm64', '-O2'))
+        dosyalar = ('kem_os.img', 'kem_os.elf')
+
+        def uret(ara):
             derle(w, d, kaynak)
-            alt = w/'imaj'
-            alt.mkdir()
-            for ad in ('kem_os.img', 'kem_os.elf'):
-                (w/ad).rename(alt/ad)
-            try:
-                alt.rename(hedef)
-            except OSError:
-                if not hedef.is_dir():
-                    raise
+            for isim in dosyalar:
+                (w/isim).rename(ara/isim)
+
+        hedef = ortak(depo(), ad, dosyalar, uret)
         print('Tarihsel RAMFB deneyi', hedef.name, flush=True)
         return hedef/'kem_os.img'
