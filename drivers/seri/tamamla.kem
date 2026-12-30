@@ -1,5 +1,6 @@
 // Adayların kaynağı kabuğa özgü. Bileşen sınırları, harf eşleme,
 // ortak önek ve imleçten sonraki metin iki kabukta da aynı.
+kullan test::ornekler::kem_os_betik::{ KbOrtamGirdisi, KbIslev };
 kullan drivers::girdi::satir::{ SatirDuzenleyici };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit, yol_bilesen_kod_esit };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
@@ -16,7 +17,20 @@ genel işlev kd_tab_ekle(xs: Dizi<metin>,ad: metin) {
     dizi_ekle(xs,ad);
 }
 
-genel yapı TabYeri { genel bas: tam32; genel ayr: tam32; genel dizin: metin; genel onek: metin; }
+genel işlev tab_oturum(xs: Dizi<metin>,takmalar: Dizi<KbOrtamGirdisi>,islevler: Dizi<KbIslev>) {
+    kd_tab_ekle(xs,"geçmiş"); kd_tab_ekle(xs,"gecmis");
+    için k: takmalar { kd_tab_ekle(xs,k.ad); }
+    için k: islevler { kd_tab_ekle(xs,k.ad); }
+}
+genel işlev tab_bag(xs: Dizi<metin>,dir: metin,ad: metin) {
+    değişken n: tam32=metin_uzunluk(dir);
+    değişken boy: tam32=metin_uzunluk(ad);
+    eğer boy>n+1 ve metin_bayt(ad,n)==47 ve metin_esit(metin_kes(ad,0,n),dir) {
+        kd_tab_ekle(xs,metin_birlestir(metin_kes(ad,n+1,boy-n-1),"/"));
+    }
+}
+
+genel yapı TabYeri { genel ayr: tam32; genel dizin: metin; genel onek: metin; }
 genel işlev tab_yeri(s: &SatirDuzenleyici) -> TabYeri {
     değişken bas: tam32 = s.imlec;
     iken bas > 0 ve dizi_al(s.kodlar,bas-1) != 32 { bas=bas-1; }
@@ -29,7 +43,7 @@ genel işlev tab_yeri(s: &SatirDuzenleyici) -> TabYeri {
         i=0;
         iken i<bas { dizi_ekle(on,dizi_al(s.kodlar,i)); i=i+1; }
     }
-    ver TabYeri {bas:bas, ayr:ayr, dizin:utf8_kodla(diz), onek:utf8_kodla(on)};
+    ver TabYeri {ayr:ayr, dizin:utf8_kodla(diz), onek:utf8_kodla(on)};
 }
 genel işlev tab_baslat(argv: Dizi<metin>) -> mantıksal {
     ver dizi_boyut(argv)==1 ve metin_esit(dizi_al(argv,0),"baslat");

@@ -87,6 +87,11 @@ def ornekler():
     yield 'fazla uzun kod', b'echo c\xe0\x80\x80', 'c�'
     yield 'taşan kod', b'echo d\xf4\x90\x80\x80', 'd�'
     yield 'tanımsız CSI', 'echo a\x1b[99~b', 'ab'
+    # 5 kod noktası komut, kalan 1019 argüman. Fazla tek kod, komutu kesmemeli.
+    yield 'tam sınır', 'echo '+'t'*1018+'ş', 't'*1018+'ş'
+    yield 'taşma', 'echo '+'z'*1020, 'HATA satir siniri'
+    yield 'taşan geçmiş', 'gecmis ara zzzzzzzz', 'HATA gecmis eslesme yok'
+    yield 'taşmadan dön', 'echo '+'x'*1020+'\x15echo tamam', 'tamam'
     en = 80
     for ad, (tus, hedef, _, gen) in EKRAN.items():
         if gen != en:

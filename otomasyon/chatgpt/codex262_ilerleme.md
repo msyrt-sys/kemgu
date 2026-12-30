@@ -69,7 +69,8 @@ mevcut belge kayıtları yinelenmedi.
 Çift harita deseni ilk kayıtta reddedildi. Aynı ARM şemsiyesine
 zaten bağlı iki yolu çıkardım. Kaydedilen harita 1356 canlı satır,
 kapi178 10 sınama ve 4 bozma geçti. İki mimarinin toplam yankı
-baytında ilk üç deney geniş satır, başa dön ve sarmadan sil.
+baytında ilk üç deney geniş satır, başa dön ve dar kes. İkinci
+turda sarmadan sil, dar kesin önüne geçti.
 İmleç hareketini metni yeniden yazmadan ilettim. 121/121 × 2,
 17,01 sn. Geniş satır 33197 → 1142 ve 61857 → 30237 bayt.
 Sarmadan sil bu turda değişmedi.
@@ -80,3 +81,14 @@ Tek satırlık PC onayını koruyarak sarmadan sonra ekleme ve tek
 hücreli geri silmeyi kısalttım. calistir_seri262 121/121 × 2,
 17,52 sn. ARM'da sarmadan sil 2995 → 554. PC geniş satır,
 başa dön ve sarmadan sil 7309, 6907 ve 4103 bayt.
+
+## Sınır deneyi · 22.52
+
+b32ac317d'de 1025 kod noktası girildiğinde iki kabuk da 1019 adet
+z yazdı ve kesik komutu geçmişe ekledi. İkinci sorgu 1027 bayt.
+Düzeltmeyle 1024 sınırı, tek fazla kod, geçmişe girmeme ve Ctrl+U
+geçti. calistir_kem_os_arm beş açılış, calistir_seri262 125/125 × 2,
+26,05 sn. İlk turun sıralaması bütün satırlar toplanarak düzeltildi.
+Geçici KEMGU modüllerinde ortak öneki kısaltma, kapasite korumasını
+etkisizleştirme ve 15 sütunu kabul etme sırasıyla 3, 5 ve 8 ile
+reddedildi. Üç derleme de başarılı.

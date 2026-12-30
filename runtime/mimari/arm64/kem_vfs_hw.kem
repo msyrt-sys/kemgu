@@ -1,5 +1,5 @@
 kullan drivers::seri::ekran::{ SeriEkran, SeriCizim, seri_ekran_yeni, seri_ciz, seri_bitir, seri_ekle };
-kullan drivers::seri::tamamla::{ TabYeri, tab_yeri, tab_baslat, tab_dizin, tab_uygula, kd_program_ekle, kd_tab_ekle };
+kullan drivers::seri::tamamla::{ TabYeri, tab_yeri, tab_oturum, tab_bag, tab_baslat, tab_dizin, tab_uygula, kd_program_ekle, kd_tab_ekle };
 kullan drivers::seri::kabuk::{ SeriGirdi, seri_girdi_yeni, seri_satir_yeni, seri_kabuk_tus, kt_satir, seri_gecmis };
 kullan drivers::ses::ayar::{ ses_ayar_coz };
 kullan drivers::uygulama::durum::{ durum_sec };
@@ -2232,7 +2232,7 @@ add $0, $0, :lo12:.Lkd_kilavuz_veri"# çıktı("=r",&adres) }
 işlev kd_programlar(d: &değişken KabukDisk) -> Dizi<metin> {
     ver ["ag","arka","arsiv","ayarla","ayir","bag","bagla","base64","baslat","bekle","bul","cal","calistir",
         "cat","cd","cikis","cozumle","cp","df","diff","disa","dokun","don","durum","du","duzen","duzenle",
-        "echo","ekran","find","gecmis","geçmiş","giris","gizli","goster","grep","gzip","gzip_ac","hata_durdur","head","indir","isler",
+        "echo","ekran","find","giris","gizli","goster","grep","gzip","gzip_ac","hata_durdur","head","indir","isler",
         "kapat","kaynak","kedi","kilavuz","kimlik","kip","klavye","konsol","kopyala","kosul","kullanici","ls",
         "mavlink","mkdir","mv","oku","okubag","oldur","on","onplan","ortam","ozet","parola",
         "ping","ping6","profil","ps","pwd","rm","rmdir","saat","sahiplik","sil","sonlandir","sonuc","sort",
@@ -3155,6 +3155,7 @@ işlev av_acik_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -
 // İlk denetim karakterini sırada tut. Satır sonu ve silme tek yerde işlenir.
 küresel değişken av_ap_satir: tam64=0;
 küresel değişken av_ap_boy: tam32=0;
+küresel değişken av_ap_sinir: tam32=0;
 küresel değişken av_ap_bekleyen: tam32=0;
 küresel değişken av_ap_yanki: tam64=0;
 
@@ -3163,7 +3164,7 @@ küresel değişken av_ap_yanki: tam64=0;
         eğer av_ap_satir==0 veya av_ap_bekleyen!=0 { ver; }
         değişken ch: tam32=arm_seri_oku(kmmu_uart_taban());
         eğer ch<0 { ver; }
-        eğer ch<32 veya ch>=127 veya av_ap_boy>=4095 { av_ap_bekleyen=ch+1; ver; }
+        eğer ch<32 veya ch>=127 veya av_ap_boy>=av_ap_sinir { av_ap_bekleyen=ch+1; ver; }
         kis_buf_yaz8(av_ap_satir,av_ap_boy,ch);
         av_ap_boy=av_ap_boy+1;
         // PL011 ve ek seri uç hemen yanıt verir. Ekran ve günlük
@@ -3209,8 +3210,7 @@ işlev av_tab(d: &değişken KabukDisk,p: &AvKabuk,s: &değişken SatirDuzenleyi
     }
     eğer yer.ayr==0 {
         adlar=kd_programlar(d);
-        için k: p.takmalar { kd_tab_ekle(adlar,k.ad); }
-        için k: p.islevler { kd_tab_ekle(adlar,k.ad); }
+        tab_oturum(adlar,p.takmalar,p.islevler);
     } değilse eğer program {
         eşleş kb_joker_dizin(d,"/ev/bin") { hata(e)=>{} tamam(xs)=>{
             için g: xs { eğer değil g.dizin_mi { kd_program_ekle(adlar,g.ad); } }
@@ -3219,14 +3219,7 @@ işlev av_tab(d: &değişken KabukDisk,p: &AvKabuk,s: &değişken SatirDuzenleyi
         değişken dir: metin=d.cwd;
         eşleş kd_mutlak(d.cwd,yer.dizin) { hata(e)=>{ver hata(e);} tamam(v)=>{dir=v;} }
         eğer bm_esit(dir,"/diskler") veya bm_esit(dir,"/mnt") {
-            değişken n: tam32=metin_uzunluk(dir);
-            için k: d.baglar {
-                değişken ad: metin=k.kayit.ad;
-                değişken boy: tam32=metin_uzunluk(ad);
-                eğer boy>n+1 ve metin_bayt(ad,n)==47 ve bm_esit(kd_bas(ad,n),dir) {
-                    kd_tab_ekle(adlar,metin_birlestir(kd_kalan(ad,n),"/"));
-                }
-            }
+            için k: d.baglar { tab_bag(adlar,dir,k.kayit.ad); }
         } değilse {
             eşleş kd_yol(d,dir) { hata(e)=>{ver hata(e);} tamam(y)=>{
                 değişken bag: KabukBag=dizi_al(d.baglar,y.indeks);
@@ -3293,14 +3286,21 @@ işlev av_kabuk(d: &değişken KabukDisk) {
         eğer ch==10 ve durum.cr { durum.cr=yanlış; }
         değilse eğer ch>=0 {
             durum.cr=ch==13;
-            eşleş seri_kabuk_tus(&değişken seri,ch) {
+            eşleş seri_kabuk_tus(&değişken seri,ch,&satir) {
                 hiç=>{ yarim=doğru; }
                 değer(ham)=>{
                     yarim=yanlış;
-                    eğer ch==3 veya ch==21 {
+                    eğer seri.uzun {
+                        satir_iptal(&değişken satir); seri=seri_girdi_yeni();
+                        av_seri_metin(seri_bitir(&uc)); uart_satir("");
+                        durum.son_kod=1; uart_satir("HATA satir siniri"); uart_metin("kemgu> ");
+                        uc=seri_ekran_yeni(kb_ortam_oku(durum.ortam,"COLUMNS"),7);
+                    } değilse eğer ch==3 veya ch==21 {
                         satir_iptal(&değişken satir);
-                        eğer ch==3 { durum.son_kod=130; av_seri_metin(seri_bitir(&uc)); uart_satir("^C"); uart_metin("kemgu> ");
-                            uc=seri_ekran_yeni(kb_ortam_oku(durum.ortam,"COLUMNS"),7); }
+                        eğer ch==3 {
+                            durum.son_kod=130; av_seri_metin(seri_bitir(&uc)); uart_satir("^C"); uart_metin("kemgu> ");
+                            uc=seri_ekran_yeni(kb_ortam_oku(durum.ortam,"COLUMNS"),7);
+                        }
                         değilse { av_istem(&değişken uc,satir,ham.kod); }
                     } değilse eğer ham.kod==15 ve d.uid>=0 ve değil satir_ariyor(satir) {
                         eşleş av_tab(d,&durum,&değişken satir) { hata(e)=>{ekran_cift_yaz(e);} tamam(v)=>{} }
@@ -3334,6 +3334,7 @@ işlev av_kabuk(d: &değişken KabukDisk) {
             // AP beklerken yalnız satır sonundaki tam ASCII tuşlarını hemen yankıla.
             güvensiz {
                 av_ap_boy=0;
+                av_ap_sinir=satir.kod_siniri-satir.imlec;
                 eğer değil yarim ve değil satir_ariyor(satir) ve satir.imlec==dizi_boyut(satir.kodlar) { av_ap_satir=p; }
             }
             av_is_adim(d,&değişken durum);

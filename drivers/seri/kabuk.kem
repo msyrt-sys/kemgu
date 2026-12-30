@@ -1,7 +1,7 @@
 // Seri baytlar ve fiziksel tuşlar aynı satır olaylarını üretir.
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
 kullan drivers::ps2::klavye_tr::{ TusOlayi, TusHamOlay };
-kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_icerir, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
+kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_ariyor, satir_icerir, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
 kullan test::ornekler::kem_os_kabuk_ikame::{ kb_yazi_kirp };
 
 genel işlev seri_satir_yeni() -> SatirDuzenleyici {
@@ -10,9 +10,13 @@ genel işlev seri_satir_yeni() -> SatirDuzenleyici {
     ver s;
 }
 
-genel yapı SeriGirdi { tus: SeriTus; }
-genel işlev seri_girdi_yeni() -> SeriGirdi { ver SeriGirdi {tus:seri_tus_yeni()}; }
-genel işlev seri_kabuk_tus(seri: &değişken SeriGirdi,bayt: tam32) -> seçimlik<TusHamOlay> {
+genel yapı SeriGirdi { tus: SeriTus; genel uzun: mantıksal; }
+genel işlev seri_girdi_yeni() -> SeriGirdi { ver SeriGirdi {tus:seri_tus_yeni(),uzun:yanlış}; }
+genel işlev seri_kabuk_tus(seri: &değişken SeriGirdi,bayt: tam32,s: &SatirDuzenleyici) -> seçimlik<TusHamOlay> {
+    // Sığmayan satırın başını komut olarak yürütme. Ctrl+C ve Ctrl+U
+    // hemen temizler, Enter ise tek hata verir ve geçmişi değiştirmez.
+    eğer bayt==3 veya bayt==21 { seri.uzun=yanlış; }
+    eğer seri.uzun ve bayt!=10 ve bayt!=13 { ver hiç; }
     eğer bayt==11 veya bayt==18 veya bayt==21 {
         seri.tus=seri_tus_yeni();
         değişken kod: tam32=22;
@@ -20,7 +24,16 @@ genel işlev seri_kabuk_tus(seri: &değişken SeriGirdi,bayt: tam32) -> seçimli
         eğer bayt==18 { kod=19; }
         ver değer(TusHamOlay {kod:kod,unicode:0,bas:1,degistirici:2});
     }
-    ver seri_tus_bayt(&değişken seri.tus,bayt);
+    eşleş seri_tus_bayt(&değişken seri.tus,bayt) {
+        hiç=>{ ver hiç; }
+        değer(o)=>{
+            eğer o.unicode>0 ve dizi_boyut(s.kodlar)>=s.kod_siniri ve değil satir_ariyor(*s) {
+                seri.uzun=doğru;
+            }
+            eğer seri.uzun ve o.kod!=28 { ver hiç; }
+            ver değer(o);
+        }
+    }
 }
 
 genel işlev kt_kisayol(o: TusHamOlay) -> tam32 {
