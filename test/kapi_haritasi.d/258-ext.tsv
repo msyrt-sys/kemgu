@@ -1,0 +1,6 @@
+tests/ext258/*	calistir_arm_surucu_ssh
++tests/drivers/mk/258-ext.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
++drivers/fs/ext2_yaz.*	calistir_arm_surucu_ssh
++drivers/fs/ext2_oku.*	calistir_arm_surucu_ssh
+docs/drivers/codex258*	calistir_belge_baglari
+otomasyon/chatgpt/codex258*	calistir_belge_baglari
