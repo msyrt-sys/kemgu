@@ -77,3 +77,10 @@ değiştirilebilir başvuru denemesi T022 ile reddedildi ve çıkarıldı.
 calistir_belge268 hazırlanan ARM64 çekirdeğiyle 49 sn, 0 atlama.
 Derleme, FAT kurulumu, tek TCG konuğu ve bellek bozmaları 60 sn
 sınırının içinde. Dalga 35 üzerinden ARM sürücü kapısına bağlı.
+
+## Ek havuz · İkinci tur · 00.19
+
+Aynı 32 olayla 30 sn, atlama yok. Önek tablosu ve akış eşleştiricisi
+kullanılınca metin, düzenleyici ve HTML araması sırasıyla 647.474.984 →
+478.599.400, 617.162.326 → 448.286.742 ve 170.298.195 → 131.277.581
+masaüstü komutu. Kıyaslar ARM64 TCG, giriş tuşları ve sunum dahil.

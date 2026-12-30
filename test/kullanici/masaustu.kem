@@ -8413,6 +8413,28 @@ işlev belge_pano(t: &değişken MasaTerminal,met: metin,is: tam64) {
     }
 }
 işlev belge_ara(t: &değişken DuTampon,ilk: tam32,ks: Dizi<tam32>,katla: mantıksal) -> seçimlik<DuEslesme> {
+    // Katlı aramada aynı ön eki her konumda baştan karşılaştırma.
+    // Dönüş bayt konumudur. I ve ı farklı sayıda bayt tutabilir.
+    eğer katla ve dizi_boyut(ks)>0 {
+        değişken j: tam32=0;
+        iken j<dizi_boyut(ks) { dizi_yaz(ks,j,bul_harf(ks[j])); j=j+1; }
+        değişken on: Dizi<tam32> = bul_kod_on_ek(ks);
+        iken doğru {
+            değişken a: BulAkis=BulAkis {kod:0,eksik:0,enaz:0,eslesme:0};
+            değişken i: tam32=ilk;
+            iken i<t.boy {
+                değişken c: tam32=t.veri[i] olarak tam32;
+                i=i+1;
+                eğer bul_akis_adimi(&değişken a,ks,on,c) {
+                    değişken bas: tam32=i;
+                    için k: ks { bas=du_geri(t,bas); }
+                    ver değer(DuEslesme {bas:bas,son:i});
+                }
+            }
+            eğer ilk==0 { ver hiç; }
+            ilk=0;
+        }
+    }
     değişken es: seçimlik<DuEslesme> = du_sonraki_eslesme(t,ilk,ks,katla);
     eğer ilk>0 { eşleş es { hiç=>{ver du_sonraki_eslesme(t,0,ks,katla);} değer(v)=>{} } }
     ver es;
