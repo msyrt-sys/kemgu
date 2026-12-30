@@ -31,7 +31,7 @@ class Ozellik(unittest.TestCase):
 
     def test_yerel(self):
         o = self.o
-        o.ac(KOD)
+        self.assertEqual(o.ac(KOD), [])
         s = KOD.splitlines()
         yer = nokta(s[4], "ilk", 4)
         aday = [x["label"] for x in o.belge("completion", yer)["items"]]
@@ -55,7 +55,7 @@ class Ozellik(unittest.TestCase):
     def test_imza(self):
         o = self.o
         self.assertEqual(o.yetenek["signatureHelpProvider"]["triggerCharacters"], ["(", ","])
-        o.ac(KOD)
+        self.assertEqual(o.ac(KOD), [])
         s = KOD.splitlines()
         for parca, sira in [("ilk, 3", 0), ("3)", 1), ("ilk);", 1)]:
             bilgi = o.belge("signatureHelp", nokta(s[4], parca, 4))
@@ -69,7 +69,7 @@ class Ozellik(unittest.TestCase):
     def test_golge(self):
         o = self.o
         s = "işlev f(x: tam32) -> tam32 { eğer doğru { değişken x = 4; yazdir_tam(x); } ver x; }"
-        o.ac(s)
+        self.assertEqual(o.ac(s), [])
         yerler = list(konumlar(s, "x", 0))
         self.assertEqual(o.belge("references", nokta(s, "x:")), [yerler[0], yerler[-1]])
         self.assertEqual(o.belge("references", nokta(s, "x =")), yerler[1:3])
@@ -77,7 +77,7 @@ class Ozellik(unittest.TestCase):
     def test_baglama(self):
         o = self.o
         s = "işlev f(x: tam32) -> tam32 { yazdir_tam(x); değişken z = 4; ver z; }"
-        o.ac(s)
+        self.assertEqual(o.ac(s), [])
         yer = nokta(s, "x:")
         o.gonder("textDocument/rename", dict(textDocument=dict(uri=URI), position=yer,
                                              newName="z"), True)
@@ -88,14 +88,29 @@ class Ozellik(unittest.TestCase):
         o.degistir(2, dict(range=aralik(0, s.rindex("z"), 1), text="x"))
         self.assertEqual(o.belge("references", yer), list(konumlar(s.replace("ver z", "ver x"), "x", 0)))
 
+    def test_alan_ve_golge(self):
+        o = self.o
+        s = ["sabit say: tam32 = 1;", "yapı K { say: tam32; }", "işlev f() -> tam32 {",
+             "    değişken", "    başka: tam32 = 0;", "    yazdir_tam(başka);",
+             "    değişken k = K { say: say };", "    ver say + k.say;", "}",
+             "işlev g() -> tam32 {", "    değişken say = 9;", "    ver say;", "}"]
+        self.assertEqual(o.ac("\n".join(s)), [])
+        bekle = [list(konumlar(s[i], "say", i))[j] for i, j in [(0, 0), (6, 1), (7, 0)]]
+        yer = nokta(s[0], "say")
+        self.assertEqual(o.belge("references", yer), bekle)
+        o.gonder("textDocument/rename", dict(textDocument=dict(uri=URI), position=yer,
+                                             newName="başka"), True)
+        from istemci import oku
+        self.assertEqual(oku(o.p.stdout).get("error", {}).get("code"), -32602)
+
     def test_modul(self):
         o = self.o
         ilk = Path("build/yan.kem").resolve().as_uri()
         ana = Path("build/ana.kem").resolve().as_uri()
         kaynak = "genel işlev çarp(x: tam32) -> tam32 { ver x; }"
         s = "kullan yan; işlev main() -> tam32 { ver yan::çarp(3); }"
-        o.ac(kaynak, ilk)
-        o.ac(s, ana)
+        self.assertEqual(o.ac(kaynak, ilk), [])
+        self.assertEqual(o.ac(s, ana), [])
         yer = nokta(s, "çarp")
         tanim, = konumlar(kaynak, "çarp", 0, ilk)
         kullanim, = konumlar(s, "çarp", 0, ana)
@@ -113,7 +128,7 @@ class Ozellik(unittest.TestCase):
 
     def test_yenile(self):
         o = self.o
-        o.ac(KOD)
+        self.assertEqual(o.ac(KOD), [])
         self.assertEqual(o.belge("definition", konum(0, 7))["range"], aralik(0, len("işlev "), 5))
         o.degistir(2, dict(range=aralik(0, 0, 0), text="//😀\n"),
                    dict(range=aralik(1, len("işlev "), 5), text="toplam"))

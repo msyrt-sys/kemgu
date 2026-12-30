@@ -14,13 +14,20 @@ DIL = json.loads(SOZLUK.read_bytes())
 SABIT = {a: dict(label=a, kind=14) for a in (*DIL["anahtar"], *DIL["tipler"])}
 
 
-def parcalar(b, bas=0, son=None):
+def parcalar(b, bas=0, son=None, aranan=None):
+    once = ""
     for n in range(bas, len(b.dizin) if son is None else son):
-        for a, k in b.dizin[n][0]:
+        satir = b.dizin[n]
+        if aranan and satir[3] and once in (";", "{", "}") and aranan not in b.satir[n]:
+            once = ";"
+            yield once, (n, satir[0][-1][1])
+            continue
+        for a, k in satir[0]:
+            once = a
             yield a, (n, k)
 
 
-def bolum(b, yer):
+def bolum(b, yer, aranan=None):
     # Aynı satırdaki birden çok bildirim de ayrı kapsamlardır.
     j = bisect_right(b.baslar, yer[0])
     bas = b.baslar[max(j-2, 0)] if j else 0
@@ -35,7 +42,7 @@ def bolum(b, yer):
                 break
         if bitis:
             break
-    return [(a, p) for a, p in parcalar(b, ilk[0], son) if p >= ilk and (not bitis or p < bitis)]
+    return [(a, p) for a, p in parcalar(b, ilk[0], son, aranan) if p >= ilk and (not bitis or p < bitis)]
 
 
 def parametreler(liste):
@@ -163,6 +170,10 @@ def coz(belgeler, uri, liste, i, kapsam=None):
             return None
     else:
         yerel = (yereller(liste, p) if kapsam is None else kapsam).get(a)
+        # Alan bildirimi ve yapı kurucusundaki etiket bir değer başvurusu değil.
+        if i+1 < len(liste) and liste[i+1][0] == ":" and yerel != p:
+            if ust(b).get(a, (None,))[0] != p:
+                return None
         if yerel:
             return uri, yerel, "yerel"
         t = ust(b).get(a)
@@ -222,7 +233,7 @@ def aday_bolumler(b, ad):
             continue
         for a, k in b.dizin[n][0]:
             if a == ad and (n, k) > son:
-                liste = bolum(b, (n, k))
+                liste = bolum(b, (n, k), ad)
                 son = liste[-1][1]
                 yield liste
 

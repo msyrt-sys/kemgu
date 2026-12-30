@@ -63,7 +63,11 @@ def tara(s, durum):
             elif a == "}":
                 kat = max(0, kat - 1)
             soz.append((a, m.start()))
-    return tuple(soz), tuple(ust), (kip, kat, bekle)
+    # Tamamlanmış, kapsam açmayan ve ad bağlamayan bir ifade satırından
+    # ad aramasına yalnız son ayraç katılabilir.
+    sade = (kat > 0 and soz and soz[-1][0] == ";" and
+            not any(a in ("{", "}", "değişken", "sabit", "için") for a, _ in soz))
+    return tuple(soz), tuple(ust), (kip, kat, bekle), bool(sade)
 
 
 # Uzun satırları veya çok uzun ham metin ayraçlarını önbellekte tutma.

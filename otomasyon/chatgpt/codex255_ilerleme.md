@@ -40,3 +40,8 @@ Yalnız yerel commit. Ölçümler Linux'ta, elle çalıştırılan ikililer sini
   bozmak 1 verdi. Gövde çakışması bozması ilkinde sessizdi, diğer denetim
   de adı görüyordu. Son kullanımdan sonra aynı adı tanımlayan örnekte 1,
   özgün 6/6.
+- [x] Ek 3 · 19.30–19.32 · 800 işlevde başvurular 17,256, adlandırma 17,065 ms.
+  Tek gövdede 4,190 / 4,268 ms, yüzde 3 altında fark. Açılış deneyi, satır
+  dizisini baştan ayırma 6,551 → 6,663 ms (on turda üçer dizin, en az süre).
+  Kazanç yok, kopyada bırakıldı. Alan etiketi, eksik bildirimden sonraki
+  satır ve aranan adı taşıyan satır denetimleri tek tek bozulunca 1, özgün 7/7.
