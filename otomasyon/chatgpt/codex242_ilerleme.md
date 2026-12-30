@@ -22,3 +22,9 @@ Paralel koşum eki gereği tam, geniş ve dayanıklılık takımları çalışt�
 5. 16.15 · 40 FAT betiği × 250 rastgele dizi. f88e6c9c5 ve yeni
    çekirdek, Python beklentileri ve ham UART cmp eşit, 177858 bayt.
    Açılış dahil 23,23 ve 19,12 sn. Seçim test_tumu, koşulmadı.
+6. 16.17 · calistir_surec242 yeşil, hazır ARM görüntüsüyle 26,65 sn.
+   Sayaç boş, yalnız kullanıcı ve tavan sınırı için 24 kırmızı.
+   Gerçek ARM konuğunda geçersiz örnekleri geçerli çocukla değiştirme
+   2/3/4, büyük ELF son bayt bozması 6 verdi. Taban görüntüleri
+   ARM büyük 3410368 ve PC süreç 457720 ile kırmızı. Yalnız konuk
+   betiğinde D0000 → F0000 ilk satırda yakalandı. Seçim test_tumu.
