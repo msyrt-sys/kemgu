@@ -16,7 +16,26 @@ def govde(s, ad):
 
 
 def denetle(w):
+    tcp = Path('drivers/ag/tcp.kem').read_text(encoding='utf-8')
+    boz(w, 'vade', tcp+'\n'+(D/'vade.kem.in').read_text(encoding='utf-8'), [
+        ('gecikme', 't=s.ack_ms;', 't=0;', 42),
+        ('canli', 'son: tam64=s.canli_son+s.canli_ms;', 'son: tam64=s.canli_son;', 43),
+        ('alarm', 't=s.alarm;', 't=0;', 44),
+        ('hizli', 's.onay veya s.hizli { ver 0;', 's.onay { ver 0;', 45),
+        ('yokla', 't=s.yokla_ms;', 't=0;', 46),
+        ('gonder', 's.tx_boy>s.tx_ucus { ver 0;', 'yanlış { ver 0;', 47),
+        ('son', 't: tam64=s.son_ms;', 't: tam64=0;', 48),
+        ('fin', 's.syn!=0 veya s.onay veya s.hizli', 's.syn!=0 veya s.hizli', 49),
+    ])
     s = KABUK.read_text(encoding='utf-8')
+    kod = (D/'ret.kem.in').read_text(encoding='utf-8')
+    for ad in ('ag_tcp_yankila', 'ag_tcp_uygulama', 'ag_tcp_vade', 'ag_tcp_adim'):
+        kod += govde(s, ad)
+    boz(w, 'ret', kod, [
+        ('redde_yaz', 'gonderim>=0 ve değil yerel', 'değil yerel', 51),
+        ('uygulama', '(*p).tx_boy=s.tx_boy;', '', 52),
+        ('sayac', 'ag_tcp_tekrar+s.yeniden-tekrar', 'ag_tcp_tekrar', 55),
+    ])
     kod = (D/'oku.kem.in').read_text(encoding='utf-8')+govde(s, 'ks_tcp_oku')
     boz(w, 'oku', kod, [
         ('sahip', 'kxm_o64(a+608)!=k', 'yanlış', 30),

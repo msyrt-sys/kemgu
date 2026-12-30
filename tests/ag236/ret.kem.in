@@ -1,0 +1,68 @@
+// Gerçek tcp_cikar ve kabuk adımı. Aygıt önce dolu, sonra aynı veriyi alır.
+kullan drivers::ag::tcp::{ TcpBag, TCP_BAGLI, TCP_KAPALI, TCP_KAPAT_BEKLE, tcp_yeni, tcp_cikar, tcp_cikis_zamani, tcp_rx_tuket, tcp_kapat_iste, tcp_oku };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+kullan drivers::ag::bayt::{ ag_b8 };
+sabit AG_TCP_TEMEL: tam32=8;
+sabit ag_bar: tam64=1;
+sabit ag_tcp_yuva_sayisi: tam32=1;
+sabit ag_tcp_tek_yon: mantıksal=yanlış;
+sabit ag_tcp_hedef_boy: tam64=0;
+küresel değişken ag_tcp_etkin: tam32=1;
+küresel değişken ag_tcp_sira: tam32=0;
+küresel değişken ag_tcp_alan: tam64=0;
+küresel değişken ag_tcp_yeniden_yokla: mantıksal=yanlış;
+küresel değişken ag_tx_toplu: mantıksal=yanlış;
+küresel değişken ag_tx_bagli: mantıksal=yanlış;
+küresel değişken ag_tx_sayi: tam64=0;
+küresel değişken ag_tcp_tekrar: tam64=0;
+küresel değişken ag_tcp_yoklama: tam64=0;
+küresel değişken ag_tcp_bitti: tam64=0;
+küresel değişken ag_tcp_rst: tam64=0;
+küresel değişken ag_tcp_okunan: tam64=0;
+küresel değişken ag_tcp_yazilan: tam64=0;
+küresel değişken ag_tcp_veri_hatasi: tam64=0;
+küresel değişken deneme: tam32=0;
+küresel değişken an: tam64=1000;
+çıplak işlev ag_tcp_yuva(i: tam32) -> tam64 { ver ag_tcp_alan; }
+çıplak işlev kxm_o64(k: tam64) -> tam64 { ver 0; }
+çıplak işlev kxm_y64(k: tam64,v: tam64) {}
+çıplak işlev kem_mmio_oku32(k: tam64) -> tam64 { ver 1; }
+çıplak işlev kem_mmio_yaz32(k: tam64,v: tam64) {}
+işlev ag_dizi8(k: tam64) -> Dizi<dtam8> { ver bayt_sifir(1536); }
+işlev ag_link() -> tam64 { ver 1; }
+işlev ag_us() -> tam64 { güvensiz { ver an; } }
+işlev ag_tx_yayim() {}
+işlev sk_tcp_sonlandi(k: tam64,r: tam32) {}
+işlev ag_tcp6_cik(k: tam64,b: &değişken TcpBag,t: Dizi<dtam8>,ms: tam64) -> tam32 { ver 0; }
+işlev ag_dizi_gonder(t: Dizi<dtam8>,n: tam32) -> tam32 { ver -1; }
+işlev ag_tcp_yeni_veri(b: &değişken TcpBag,t: Dizi<dtam8>,ms: tam64) -> tam32 { ver 0; }
+işlev ag_aktarim_doldur(t: Dizi<dtam8>,a: tam32,n: tam32,j: tam64) {}
+işlev ag_tcp_paket(t: Dizi<dtam8>,n: tam32,ip: tam64,es: tam64) -> tam32 {
+    güvensiz {
+        eğer n!=21 veya ag_b8(t,54)!=77 { ver -1; }
+        deneme=deneme+1;
+        eğer (deneme&1)!=0 { ver -11; }
+        ag_tx_sayi=ag_tx_sayi+1;
+        ver 0;
+    }
+}
+işlev main() -> tam32 {
+    değişken b: TcpBag=tcp_yeni(1,2,3,4,5,bayt_sifir(16),bayt_sifir(16));
+    b.durum=TCP_BAGLI; b.rx_boy=1; b.pencere=16; b.onay=doğru;
+    dizi_yaz(b.rx,0,77 olarak dtam8);
+    güvensiz {
+        ag_tcp_alan=((&değişken b) olarak *TcpBag) olarak tam64;
+        ag_tcp_adim();
+        eğer deneme!=1 veya b.tx_ucus!=0 veya b.sonraki!=5 veya b.alarm!=0 veya değil b.onay { ver 51; }
+        eğer b.rx_boy!=0 veya b.rx_ilk!=1 veya b.tx_boy!=1 { ver 52; }
+        ag_tcp_adim();
+        eğer deneme!=2 veya b.tx_ucus!=1 veya b.sonraki!=6 veya b.alarm!=1001 veya b.onay { ver 53; }
+        // Python: (1+1000)*1000=1001000 µs, vade sınırında bir tekrar.
+        an=1001000;
+        ag_tcp_adim();
+        eğer deneme!=3 veya b.alarm!=1001 veya b.deneme!=0 veya b.yeniden!=0 veya ag_tcp_tekrar!=0 { ver 54; }
+        ag_tcp_adim();
+        eğer deneme!=4 veya b.deneme!=1 veya b.yeniden!=1 veya ag_tcp_tekrar!=1 { ver 55; }
+    }
+    ver 0;
+}

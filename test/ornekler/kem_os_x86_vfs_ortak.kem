@@ -1149,8 +1149,13 @@ işlev sk_veri(b: &değişken KsvBaglam,fd: tam64,buf: tam64,n: tam64,uc: tam64,
             eğer s.hata_kodu!=0 { ver s.hata_kodu; }
             eğer s.durum==4 { eğer yaz { ver -32; } ver 0; }
             eğer s.tcp==0 { ver -107; }
-            değişken t: *TcpBag = s.tcp olarak *TcpBag; değişken bag: TcpBag = *t;
-            eğer bag.durum==2 veya bag.durum==3 { ver sk_beklet(b,-11,ms,num); }
+            değişken t: *TcpBag = s.tcp olarak *TcpBag;
+            değişken akis: &TcpBag = &(*t);
+            eğer akis.durum==2 veya akis.durum==3 { ver sk_beklet(b,-11,ms,num); }
+            eğer değil yaz ve akis.rx_boy==0 ve akis.durum==TCP_BAGLI ve akis.hata_kodu==0 {
+                ver sk_beklet(b,-11,ms,num);
+            }
+            değişken bag: TcpBag = *t;
             değişken veri: Dizi<dtam8> = ag_dizi8(ag_parca_alan+262144);
             eğer n>(dizi_boyut(veri) olarak tam64) { n=dizi_boyut(veri) olarak tam64; }
             değişken i: tam32 = 0;
@@ -1160,7 +1165,8 @@ işlev sk_veri(b: &değişken KsvBaglam,fd: tam64,buf: tam64,n: tam64,uc: tam64,
             } değilse {
                 r=tcp_oku(&değişken bag,veri,0,n olarak tam32) olarak tam64;
                 iken (i olarak tam64)<r { kis_buf_yaz8(buf,i,ag_b8(veri,i)); i=i+1; }
-            } *t=bag;
+            }
+            eğer r>0 { *t=bag; }
         } değilse eğer s.tur==2 {
             eğer yaz {
                 eğer n>12280 { ver -90; }

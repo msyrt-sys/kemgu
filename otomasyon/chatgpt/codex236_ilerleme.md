@@ -15,3 +15,8 @@ takımları yok. Elle koşulan programlar sinirli.sh altında.
   Oku gövdesi 0, yanlış sahip 30, hatada erken yazma 32, sarma 33,
   tüketim 34, pencere 35. İlk test adres dönüşümü E002 verdi, geçerli
   gösterici dönüşümüyle yeniden derlendi. Seçici test_tumu, koşulmadı.
+- 14.41 · 3. Kurulum, yankı, kapatma 16 ayrı üçlüde sırasıyla 59151,
+  40665, 8206 → 37833, 16743, 6932 komut (iki kez 6 sn). 1000 kısa
+  bağda yön başına 30907, ag_tcp_adim 5,89 milyon (32 sn). Zamanlayıcı
+  bozmaları 42–49, aygıt reddi 51, uygulama 52, sayaç 55 (2 sn, rc=0).
+  İlk derleme T002 verdi, koşullu blokla düzeltildi. Seçici test_tumu.
