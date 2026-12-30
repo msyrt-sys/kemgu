@@ -1,0 +1,126 @@
+// Konuk (kullanıcı ELF'i) eniyilemelerinin davranışı. kapi.py bunu çalışma zamanıyla tek birim yapar ve konakta koşar.
+yapı Kayit { a: tam32; b: tam64; }
+
+işlev topla(d: Dizi<tam32>, n: tam32) -> tam64 {
+    değişken s: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i < n { s = s + (d[i] olarak tam64); i = i + 1; }
+    ver s;
+}
+işlev geri_yaz(d: Dizi<dtam8>, bas: tam32, alt: tam32) -> tam32 {
+    değişken i: tam32 = bas;
+    iken i >= alt { d[i] = 7 olarak dtam8; i = i - 1; }
+    ver i;
+}
+işlev alan_topla(d: Dizi<Kayit>, n: tam32) -> tam64 {
+    değişken s: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i < n { s = s + d[i].b; i = i + 1; }
+    ver s;
+}
+işlev kopyala(d: Dizi<tam32>) -> Dizi<tam32> {
+    değişken c: Dizi<tam32> = [];
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(d) { dizi_ekle(c, d[i] * 2); i = i + 1; }
+    ver c;
+}
+işlev yarisi(n: tam32) -> tam64 { ver (n / 2) olarak tam64; }
+// Sınır aşımı: `is` erişim biçimi, `n` indisin sonu (dizilerin boyu 3).
+dışa işlev sinir(is: tam32, n: tam32) -> tam64 {
+    değişken d: Dizi<tam32> = [1, 2, 3];
+    değişken b: Dizi<dtam8> = [1, 2, 3];
+    değişken k: Dizi<Kayit> = [Kayit { a: 1, b: 1 }, Kayit { a: 2, b: 2 }, Kayit { a: 3, b: 3 }];
+    eğer is == 0 { ver topla(d, n); }
+    eğer is == 1 { ver geri_yaz(b, 2, 3 - n) olarak tam64; }
+    eğer is == 2 { ver alan_topla(k, n); }
+    ver topla(kopyala(d), n);
+}
+// 64x64 çarpımın üst yarısı (D-1631 kalıbı).
+işlev ust(a: dtam64, b: dtam64) -> dtam64 {
+    değişken al: dtam64 = a & 4294967295;
+    değişken ah: dtam64 = a >> 32;
+    değişken bl: dtam64 = b & 4294967295;
+    değişken bh: dtam64 = b >> 32;
+    değişken x: dtam64 = ah * bl + ((al * bl) >> 32);
+    değişken y: dtam64 = al * bh + (x & 4294967295);
+    ver ah * bh + (x >> 32) + (y >> 32);
+}
+dışa işlev ust_yari(a: dtam64, b: dtam64) -> dtam64 { ver ust(a, b); }
+
+işlev ayni(a: metin, b: metin) -> tam32 { eğer a == b { ver 0; } ver 1; }
+// Biriktirme: eski değer başka yerde duruyorsa üstüne yazılamaz.
+dışa işlev birikim(n: tam32) -> tam32 {
+    değişken s: metin = "";
+    değişken i: tam32 = 0;
+    iken i < n { s = metin_birlestir(s, "abc"); i = i + 1; }
+    eğer metin_uzunluk(s) != 3 * n { ver 1; }
+    i = 0;
+    iken i < 3 * n { eğer (metin_bayt(s, i) olarak tam32) != 97 + i % 3 { ver 2; } i = i + 1; }
+    değişken t: metin = "";
+    t = metin_birlestir(t, "kok");
+    t = metin_birlestir(t, "-");
+    değişken eski: metin = t;
+    t = metin_birlestir(t, "bir");
+    değişken u: metin = eski;
+    u = metin_birlestir(u, "iki");
+    ver 4 * ayni(eski, "kok-") + 8 * ayni(t, "kok-bir") + 16 * ayni(u, "kok-iki");
+}
+// Dönüşümlü büyüyen iki tampon: arkasında başka tahsis olan yerinde uzayamaz.
+dışa işlev iki_birikim(n: tam32) -> tam32 {
+    değişken s: metin = "";
+    değişken t: metin = "";
+    değişken i: tam32 = 0;
+    iken i < n { s = metin_birlestir(s, "abc"); t = metin_birlestir(t, "xyz"); i = i + 1; }
+    i = 0;
+    iken i < 3 * n { eğer (metin_bayt(s, i) olarak tam32) != 97 + i % 3 veya (metin_bayt(t, i) olarak tam32) != 120 + i % 3 { ver 1; } i = i + 1; }
+    ver 0;
+}
+dışa işlev cok_parca() -> tam32 {
+    değişken a: metin = "bir";
+    değişken b: metin = "";
+    değişken c: metin = "üç";
+    ver ayni(metin_birlestir(metin_birlestir(a, b), c), "birüç") + 2 * ayni(metin_birlestir(metin_birlestir(metin_birlestir(a, c), b), "dört"), "birüçdört");
+}
+// Kapalı döngü: tur başına 4 KB; bölge geri dönmezse yığın biter.
+işlev tur_isi(i: tam32) -> tam64 {
+    değişken d: Dizi<tam32> = [];
+    değişken j: tam32 = 0;
+    iken j < 512 { dizi_ekle(d, i + j); j = j + 1; }
+    ver topla(d, 512);
+}
+// Yazan olunca eşik derleme zamanı değişmezi olmaktan çıkar.
+çıplak işlev esik_koy(n: tam64) { kem_tur_esik = n; }
+çıplak işlev yuva_koy(n: tam64) { kem_bolge_yedek = n; }
+çıplak işlev yuva_oku() -> tam64 { ver kem_bolge_yedek; }
+çıplak işlev yigin_ucu() -> tam64 { ver kem_bump; }
+dışa işlev kapali(n: tam32) -> tam64 {
+    değişken s: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken d: Dizi<Dizi<tam32>> = [];
+        değişken k: tam32 = 0;
+        iken k < 4 { dizi_ekle(d, kopyala([i, k, 1])); k = k + 1; }
+        s = s + topla(d[3], 3) + yarisi(i);
+        i = i + 1;
+    }
+    ver s + tur_isi(1);
+}
+// Döngünün dizisi dışarıya sızarsa tur sonunda geri alınamaz.
+dışa işlev sizan(n: tam32) -> tam64 {
+    değişken tut: Dizi<Dizi<tam32>> = [];
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken d: Dizi<tam32> = kopyala([i, 1, 1]);
+        eğer i % 100 == 0 { dizi_ekle(tut, d); }
+        i = i + 1;
+    }
+    değişken s: tam64 = 0;
+    için d: tut { s = s + topla(d, 3); }
+    ver s;
+}
+// Adı yalnız makine komutunda geçen işlev dış simge ve özgün çağrı biçimiyle kalmalı.
+çıplak işlev asm_giris() {
+    güvensiz { satıriçi_asm { mimari: @MIMARI@ şablon: "@CAGRI@ asmden_cagrilan" } }
+}
+işlev asmden_cagrilan(a: tam64, b: tam64) -> tam64 { ver a * 3 + b; }
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 { asm_giris(); ver argc; }

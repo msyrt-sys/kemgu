@@ -52,13 +52,41 @@ def x86_iri(d, derleyici):
         yield ad, bagla(d / (ad + '.o'), d / (ad + '.so'), '-O2')
 
 
+KONUK_SARMA = """
+çıplak işlev kem_uart_bayt(b: tam32) { iken doğru { } }
+çıplak işlev kdl_mimari_dizi_oob(i: tam32, boyut: tam32) { iken doğru { } }
+çıplak işlev kdl_panik(m: metin) { kem_panik(m); }
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 { ver 0; }
+"""
+
+
+def konuk(d, derleyici):
+    """Aynı kitaplık, KEMGU-OS kullanıcı ELF'inin çalışma zamanı ve bayraklarıyla (tests/qemu/surec_elf.py); yerelde koşar."""
+    sys.path.insert(0, str(DEPO / 'tests/qemu'))
+    from surec_elf import kullanici_bayraklari
+    kaynak = d / 'konuk.kem'
+    rt = [(DEPO / 'runtime' / a).read_text(encoding='utf-8') for a in ('kem_heap.kem', 'kem_dizi_genis.kem', 'kem_tur.kem')]
+    sarma = (KOK / 'sarma.kem.in').read_text(encoding='utf-8').replace('genel işlev s_', 'dışa işlev s_')
+    kaynak.write_text('\n'.join([*rt, KONUK_SARMA, sarma]), encoding='utf-8')
+    ham = sp.check_output([derleyici, '--llvm', '--mimari', 'arm64', kaynak], cwd=DEPO, timeout=120)
+    ir = sp.check_output(['awk', '-f', DEPO / 'test/strip_defined_declares.awk'], input=ham).decode()
+    for yetenek in ('mul i128', '@kdl.alk.', '@kdl.gen('):   # eniyilemeler açık değilse iz boşa ölçer
+        assert yetenek in ir, 'konuk IR\'ında yok: ' + yetenek
+    (d / 'konuk.ll').write_text(re.sub(r'(?m)^target .*$', '', ir), encoding='utf-8')
+    (d / 'kur.c').write_text('#include <stdint.h>\nvoid kem_heap_kur(int64_t, int64_t);\nstatic _Alignas(4096) char h[1 << 24];\n'
+                             '__attribute__((constructor)) static void kur(void) { kem_heap_kur((intptr_t)h, (intptr_t)h + (int64_t)sizeof h); }\n')
+    sp.run(['clang', '-target', 'aarch64-linux-gnu', '-ffreestanding', '-O2', *kullanici_bayraklari(True), '-fPIC', '-shared', '-nostdlib', '-w',
+            '-Wl,-Bsymbolic', d / 'kur.c', '-x', 'ir', d / 'konuk.ll', '-o', d / 'konuk.so'], check=True, timeout=300)
+    return d / 'konuk.so'
+
+
 def iz(d, so, derleyici, tam):
     if platform.machine() not in ('aarch64', 'arm64') or sys.platform != 'linux':
         print('iz ölçümü yalnız AArch64 Linux konağında yapılır; bu konakta YAPILMADI')
         return
     exe = d / 'iz'
     sp.run(['clang', '-O2', '-Wall', '-Wextra', KOK / 'iz.c', '-o', exe, '-ldl'], check=True, timeout=60)
-    for ad, s in [('yerel', so), *(x86_iri(d, derleyici) if tam else [])]:
+    for ad, s in [('yerel', so), ('konuk', konuk(d, derleyici)), *(x86_iri(d, derleyici) if tam else [])]:
         print('---', ad, flush=True)
         sp.run([exe, s, '4' if tam else '2'], check=True, timeout=600)
 
