@@ -66,3 +66,24 @@ ile denetledim. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
   modele uydu. 945.652.504 bayt ham izde 212.330 + 137.887 yazma
   ve 77.662 + 84.092 boşaltma. Tekrar oynatma ve ilk turla her
   tohumun olay sayıları eşit. calistir_belge_baglari tekrar geçti.
+- [x] 19.50–20.00. calistir_bm_x86_disk 393 sn, tek işçi. GPT, MBR,
+  iki BOT, kesintiden sonra temiz açılış, 21 güç kesme ve üç aygıtta
+  64 MiB yazma / tekrar okuma, SHA-256 ve fsck geçti. mdir kurulu
+  olmadığı için LFN dış denetimi fsck.fat -nl ile yapıldı.
+  calistir_bm_x86_kabuk_tahliye 148 sn, 150 tur, dört tahliye, kabuk
+  2.197.696 → 2.197.696 bayt, süreç artışı 0. calistir_chatgpt_kopru
+  kart ve 323 test 50 sn geçti. ARM kapısında RAM en çok 1 GiB
+  olduğundan isteğe bağlı üst bellek adımı atlandı.
+- [x] Kapanış · 20.00–20.01. python3 -B tools/sabotaj/denetle.py --yaz
+  envanteri değiştirmedi. make -j1 uretilenler_yenile yalnız
+  belgeler/KAPI_YUZEY_HARITASI.md dosyasını yeniledi. Üretilen dosya
+  son ayrı commit'te. calistir_sabotaj158 2 sn, calistir_kapi_kayit
+  2 sn, calistir_kapi178 3 sn, calistir_kapi_kapsam 1 sn,
+  calistir_uretilenler 5 sn (65 güncel), calistir_belge_baglari 1 sn,
+  calistir_tarif_tasinabilir 1 sn altı, lint 8 sn. Her biri exit 0.
+  Sabotaj envanteri 1.139 kayıt, 410 statik olarak çözülemeyen aday,
+  0 hata. Geniş takım kaydı olmadığı için yerleşim, yaş ve kaynak
+  farkının doğrulanamadığı uyarısı var. Eksik adlı kapı yok.
+  Son seçim 220 hedef. Teslim takımını entegrasyon koşacak.
+  git diff --check dc1336e62 temiz, 27 dosya görev kapsamında.
+  Derleyici kusuru gözlenmedi. Dal aynı, push, PR ve birleştirme yok.
