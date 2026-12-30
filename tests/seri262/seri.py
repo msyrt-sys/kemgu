@@ -36,6 +36,24 @@ def ornekler():
     yield 'kes', 'echo kesX'+SOL+'\x0b', 'kes'
     yield 'iptal', 'echo iptal\x03', '^C'
     yield 'durum', 'echo $?', '130'
+    yield 'yinele', 'echo yine', 'yine'
+    yield 'tekrar', '!-1', 'yine'
+    yield 'numara', '!2', 'çizgi eski'
+    yield 'yanlış numara', '!x', 'HATA gecmis numarasi gecersiz'
+    yield 'sıfır', '!-0', 'HATA gecmis numarasi yok'
+    yield 'bulunamadı', 'geçmiş ara yok262', 'HATA gecmis eslesme yok'
+    yield 'hata kodu', 'echo $?', '1'
+    yield 'sorgu', 'gecmis ara çizgi yeni', '3 echo çizgi yeni'
+    yield 'başarı kodu', 'echo $?', '0'
+    yield 'aramayı sil', '\x12çizgi yenX\x7fi', 'çizgi yeni'
+    yield 'aramayı bırak', '\x12yok262\x15echo çık', 'çık'
+    # python3 -c 'print(list(range(65))[-64:])'
+    for i in range(65):
+        yield f'kayıt {i}', f'echo k{i}', f'k{i}'
+    yield 'aynı komut', 'echo k64', 'k64'
+    yield 'taşan kayıt', '!65', 'HATA gecmis numarasi yok'
+    yield 'düşen kayıt', 'geçmiş ara k0', 'HATA gecmis eslesme yok'
+    yield 'en eski kayıt', '!1', 'k1'
 
 
 def dene(ad, gonder, q):
@@ -70,7 +88,7 @@ def kos(w, arm, pc):
     else:
         cekirdek_derle(w, 'build/codegen', CEKIRDEK)
     usb, nvme, sata = imajlar(w, {}, dosyalar=VERI)
-    with boot(w, usb[0], nvme, sata, klavye='ps2', seri_stdio=True, smp=1) as (q, p, seri), seri.open('rb') as f:
+    with boot(w, usb[0], nvme, sata, klavye='ps2', seri_stdio=True, smp=1, ag_aygitlari=('-nic', 'none')) as (q, p, seri), seri.open('rb') as f:
         c = Console(w, q, p, seri)
         f.seek(0, 2)
         uart = SeriAkis(p, f)

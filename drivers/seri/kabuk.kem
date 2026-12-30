@@ -1,0 +1,92 @@
+// Seri baytlar ve fiziksel tuşlar aynı satır olaylarını üretir.
+kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
+kullan drivers::ps2::klavye_tr::{ TusOlayi, TusHamOlay };
+kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_icerir, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
+kullan test::ornekler::kem_os_kabuk_ikame::{ kb_yazi_kirp };
+
+genel işlev seri_satir_yeni() -> SatirDuzenleyici {
+    değişken s: SatirDuzenleyici=satir_yeni();
+    s.sinir=64; s.kod_siniri=1024;
+    ver s;
+}
+
+genel yapı SeriGirdi { tus: SeriTus; }
+genel işlev seri_girdi_yeni() -> SeriGirdi { ver SeriGirdi {tus:seri_tus_yeni()}; }
+genel işlev seri_kabuk_tus(seri: &değişken SeriGirdi,bayt: tam32) -> seçimlik<TusHamOlay> {
+    eğer bayt==11 veya bayt==18 veya bayt==21 {
+        seri.tus=seri_tus_yeni();
+        değişken kod: tam32=22;
+        eğer bayt==11 { kod=37; }
+        eğer bayt==18 { kod=19; }
+        ver değer(TusHamOlay {kod:kod,unicode:0,bas:1,degistirici:2});
+    }
+    ver seri_tus_bayt(&değişken seri.tus,bayt);
+}
+
+genel işlev kt_kisayol(o: TusHamOlay) -> tam32 {
+    eğer (o.degistirici&14)!=2 { ver 0; }
+    eğer o.kod==30 { ver SATIR_BAS; }
+    eğer o.kod==18 { ver SATIR_SON; }
+    eğer o.kod==37 { ver SATIR_KES; }
+    eğer o.kod==19 { ver SATIR_ARA; }
+    ver 0;
+}
+genel işlev kt_satir(o: TusHamOlay) -> TusOlayi {
+    değişken k: tam32 = o.kod; değişken oz: tam32 = kt_kisayol(o);
+    eğer k == 28 veya k == 284 { oz=1; }
+    eğer k == 14 { oz=2; } eğer k == 15 { oz=3; } eğer k == 1 { oz=4; }
+    eğer k == 328 { oz=5; } eğer k == 336 { oz=6; } eğer k == 331 { oz=7; }
+    eğer k == 333 { oz=8; } eğer k == 339 { oz=9; }
+    eğer oz != 0 { ver TusOlayi::Ozel(oz,o.bas != 0); }
+    eğer o.bas != 0 ve o.unicode != 0 { ver TusOlayi::Karakter(o.unicode); }
+    ver TusOlayi::Yok;
+}
+işlev kd_gecmis_sec(xs: Dizi<metin>,komut: metin) -> sonuç<metin,metin> {
+    değişken ters: mantıksal=metin_uzunluk(komut)>1 ve metin_bayt(komut,1)==45;
+    değişken n: tam32=0;
+    değişken i: tam32=1;
+    eğer ters { i=2; }
+    iken i<metin_uzunluk(komut) {
+        değişken b: tam32=(metin_bayt(komut,i) olarak tam32)-48;
+        eğer b<0 veya b>9 { ver hata("gecmis numarasi gecersiz"); }
+        n=n*10+b; i=i+1;
+        eğer n>dizi_boyut(xs) { ver hata("gecmis numarasi yok"); }
+    }
+    eğer n<1 { ver hata("gecmis numarasi yok"); }
+    değişken yer: tam32=n-1;
+    eğer ters { yer=dizi_boyut(xs)-n; }
+    değişken satir: metin=dizi_al(xs,yer);
+    eğer metin_uzunluk(satir)==0 veya metin_bayt(satir,0)==33 { ver hata("gecmis satiri yinelenemez"); }
+    ver tamam(satir);
+}
+
+// Enter satırı önceden ekler. Sorgu ve başarısız seçim, dolu geçmişten
+// en eski kaydı bile düşürmemeli. Başarılı seçimde gerçek komutu sakla.
+genel işlev seri_gecmis(s: &değişken SatirDuzenleyici,once: Dizi<metin>,komut: metin,
+                         ad: metin,liste: Dizi<metin>) -> sonuç<seçimlik<metin>,metin> {
+    eğer metin_uzunluk(komut)>0 ve metin_bayt(komut,0)==33 {
+        eşleş kd_gecmis_sec(once,komut) {
+            hata(e)=>{ s.gecmis=once; s.konum=dizi_boyut(once); ver hata(e); }
+            tamam(v)=>{ dizi_yaz(s.gecmis,dizi_boyut(s.gecmis)-1,v); ver tamam(değer(v)); }
+        }
+    }
+    eğer değil metin_esit(ad,"geçmiş") ve değil metin_esit(ad,"gecmis") { ver tamam(değer(komut)); }
+    s.gecmis=once; s.konum=dizi_boyut(once);
+    değişken n: tam32=metin_uzunluk(ad);
+    değişken arg: metin=kb_yazi_kirp(metin_kes(komut,n,metin_uzunluk(komut)-n));
+    değişken sorgu: metin="";
+    değişken boy: tam32=metin_uzunluk(arg);
+    eğer boy>0 {
+        eğer boy<5 veya değil metin_esit(metin_kes(arg,0,4),"ara ") { ver hata("gecmis ara <metin>"); }
+        sorgu=kb_yazi_kirp(metin_kes(arg,4,boy-4));
+    }
+    değişken i: tam64=0;
+    için kayit: once {
+        i=i+1;
+        eğer satir_icerir(kayit,sorgu) {
+            dizi_ekle(liste,metin_birlestir(metin_birlestir(tam_metin(i)," "),kayit));
+        }
+    }
+    eğer boy>0 ve dizi_boyut(liste)==0 { ver hata("gecmis eslesme yok"); }
+    ver tamam(hiç);
+}

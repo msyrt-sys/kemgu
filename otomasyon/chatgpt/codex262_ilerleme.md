@@ -21,3 +21,12 @@ ilk LF'de ayrıldı, Ctrl+C işaretinden sonra 130 ayrıca okundu.
 
 Kaynakta ARM 4095 bayt, PC 1024 kod noktası ve 64 komut.
 PC tek satırı temizliyor, önceki fiziksel satıra çıkmıyor.
+
+## 2. Geçmiş · 22.36
+
+Ortak seri çözümleme, arama ve numaralı geçmiş. İlk dizide ARM
+12/15, PC 15/15. Kalan üç fark Tab. calistir_kem_os_arm geçti.
+Üç Tab dışındaki genişletilmiş dizide iki mimari 92/92. Gerçek
+ARM girdisinde yukarıyı aşağıya çevirdim, ikinci Ctrl+R'yi ve
+taslağa dönüşü kaldırdım, !65 ve !1 yerine !64 ve !2 gönderdim.
+Beş ek ret, rc=1. Deneme build altında. Seçici 1 ve 2'de test_tumu.
