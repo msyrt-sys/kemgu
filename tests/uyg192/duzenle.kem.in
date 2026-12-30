@@ -1,8 +1,8 @@
 kullan drivers::duzenle::islem::{ du_gecmis };
 kullan drivers::fs::ustar::{ tar_listele, tar_verisi };
 
-işlev liste(p: tam64) -> tam64 {
-    değişken fd: tam64=sis_ac("/liste",16);
+işlev liste(p: tam64, dizin: metin) -> tam64 {
+    değişken fd: tam64=sis_ac(dizin,16);
     eğer fd<0 { ver 11; }
     değişken say: tam32=0;
     değişken bas: tam64=masa_profil_saat();
@@ -82,10 +82,10 @@ işlev deney(yol: metin,p: tam64) -> tam64 {
         eğer sis_bekle(pid,p)!=0 veya sis_alan(p,0)!=0 veya sis_alan(p,1)!=0 { ver 33; }
         ver 0;
     }
-    eğer kag_esit(yol,"liste") { ver liste(p); }
+    eğer kag_esit(yol,"liste") { ver liste(p,"/liste"); }
     eğer kag_esit(yol,"cift") {
-        eğer liste(p)!=0 { ver 47; }
-        ver liste(p);
+        eğer liste(p,"/iki")!=0 { ver 47; }
+        ver liste(p,"/uc");
     }
     eğer kag_esit(yol,"arsiv") { ver arsiv(p); }
     eğer kag_esit(yol,"kopya") { ver sis_kopyala("/veri/t.txt","/veri/kopya.txt"); }
