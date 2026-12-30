@@ -45,6 +45,8 @@ static bayt b[M+4096] __attribute__((aligned(4096)));
 __attribute__((noinline)) void isaret(void) { __asm__ volatile("" ::: "memory"); }
 
 #ifdef __x86_64__
+#include "abi.h"
+
 static void temel(void) {
     for (int i=0; i<96; ++i) a[i]=i+1;
     memcpy(b+1,a+3,49);
@@ -104,6 +106,7 @@ static void sayfa(void) {
 int main(void) {
 #ifdef __x86_64__
     temel();
+    kesme();
 #endif
     for (boy i=0; i<sizeof(a); ++i) a[i] = b[i] = 37;
     for (boy n=1; n<=M; n*=2) {
@@ -120,6 +123,7 @@ int main(void) {
     }
 #ifdef __x86_64__
     sayfa();
+    dilim();
 #endif
     sonuc("OLC253");
 }

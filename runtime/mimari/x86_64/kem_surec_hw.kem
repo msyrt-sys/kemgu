@@ -377,11 +377,12 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
 }
 çıplak işlev kxs_dilim(baglam: tam64) -> tam64 {
     değişken sonuc: tam64 = 0;
+    // RDI hem giriş hem ölü çıktı. LLVM çağrıdan sonra eski değeri kullanamaz.
+    değişken artik: tam64=0;
     güvensiz {
         satıriçi_asm {
             mimari: x86_64
-            şablon: r#"movq $1, %rdi
-subq $$128, %rsp
+            şablon: r#"subq $$128, %rsp
 pushfq
 cli
 swapgs
@@ -391,7 +392,7 @@ popfq
 addq $$128, %rsp
 movq kdl_dilim_etkin(%rip), $0
 movq $$0, kdl_dilim_etkin(%rip)"#
-            çıktı("={rax}",&sonuc) girdi("r",baglam) bozulan("~{rdi}")
+            çıktı("={rax}",&sonuc) çıktı("={rdi}",&artik) girdi("1",baglam)
             bozulan("~{rcx}") bozulan("~{rdx}") bozulan("~{rsi}")
             bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
             bozulan("~{memory}") bozulan("~{cc}")
@@ -634,6 +635,9 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
 // Yalnız gözetmen belleğindeki kayıt kullanılır. TSS.RSP0 önceki
 // değeriyle geri yüklenir. Kesme koçanı GS'deki yerel dönüş adresine gelir.
 çıplak işlev kxs_smp_gir(kayit: tam64) {
+    // Girişi doğrudan RDI'ye bağla. Aksi halde LLVM kayıt adresini
+    // RBX ile taşıyor ve aşağıdaki altı saklamaya bir çift daha ekliyor.
+    değişken artik: tam64=0;
     güvensiz {
         satıriçi_asm {
             mimari: x86_64
@@ -646,7 +650,6 @@ pushq %r12
 pushq %r13
 pushq %r14
 pushq %r15
-movq $0,%rdi
 movq %rsp,%gs:144
 leaq 2f(%rip),%rax
 movq %rax,%gs:152
@@ -687,7 +690,7 @@ popq %rbp
 popq %rbx
 popfq
 addq $$128,%rsp"#
-            girdi("r",kayit) bozulan("~{rax}") bozulan("~{rdi}") bozulan("~{rsi}")
+            çıktı("={rdi}",&artik) girdi("0",kayit) bozulan("~{rax}") bozulan("~{rsi}")
             bozulan("~{rcx}") bozulan("~{rdx}") bozulan("~{r8}") bozulan("~{r9}")
             bozulan("~{r10}") bozulan("~{r11}") bozulan("~{memory}") bozulan("~{cc}")
         }

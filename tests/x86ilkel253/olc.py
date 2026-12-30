@@ -31,6 +31,8 @@ def sayfa_kaynak():
              'kdl_mmu_kur_x86', 'kmmu_as_olustur')
     return (sabit + ''.join(islev(mmu, ad) for ad in adlar)
             + islev(X/'kem_surec_hw.kem', 'kxs_tablo_kopya')
+            + islev(X/'kem_surec_hw.kem', 'kxs_dilim')
+            + islev(X/'kem_surec_hw.kem', 'kxs_smp_gir')
             + islev(X/'kem_bellek_harita.kem', 'uefi_sayfa_sifirla'))
 
 
@@ -60,7 +62,8 @@ def kur(w, x, s, *ek):
     ld = ['ld.lld', '-o', w/'ilkel.elf']
     if x:
         sp.run([*cc, 'boot/start_x86_64.S', '-o', w/'giris.o'], check=True)
-        ld += ['-T', 'linker/bare-metal-x86_64.ld', w/'giris.o']
+        sp.run([*cc, D/'abi.S', '-o', w/'abi.o'], check=True)
+        ld += ['-T', 'linker/bare-metal-x86_64.ld', w/'giris.o', w/'abi.o']
         # Kullanılmayan UEFI ve kesme yollarını durdur.
         for ad in ('erken_adim', 'erken_gop_esle', 'erken_idt_kur', 'erken_istisna',
                    'kdl_istisna_isle', 'kdl_kesme_isle', 'kdl_syscall_isle'):
@@ -92,14 +95,14 @@ def olc(w, x):
     alt = min(a for a, n in aralik)
     ust = max(a+n for a, n in aralik)
     assert elf['isaret'][0] < alt and all(n for a, n in aralik)
-    adet = len(BOYLAR)*len(ADLAR) + (4 if x else 0)
+    adet = len(BOYLAR)*len(ADLAR) + (5 if x else 0)
     say = w/'say'
     say.write_bytes(bytes(8*(adet+1)))
     konuk(w, x, b'OLC253', '-plugin', f"{w}/say.so,p={say},a={alt},u={ust},i={elf['isaret'][0]},n={adet}")
     n, *deger = struct.unpack(f'<{adet+1}Q', say.read_bytes())
     assert n == adet and min(deger) > 0, (n, deger)
     if x:
-        print("kxs_tablo, UEFI, MMU kur, alan kur", *deger[-4:], file=sys.stderr)
+        print("kxs_tablo, UEFI, MMU kur, alan kur, AP", *deger[-5:], file=sys.stderr)
     return deger
 
 
