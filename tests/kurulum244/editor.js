@@ -20,6 +20,11 @@ async function dene() {
         const [[tani]] = await ilk;
         assert.equal(tani.code, 'T002');
         assert.equal(tani.range.start.character, d.metin.indexOf('şey'));
+        const temiz = once(o.olaylar, 'tani');
+        d.metin = d.metin.replace('şey', '7');
+        d.version++;
+        o.olaylar.emit('degis', {document: d, contentChanges: [{text: d.metin}]});
+        assert.deepEqual(await temiz, [[]]);
         assert.deepEqual(o.hata, []);
         console.log('T002');
     } finally {

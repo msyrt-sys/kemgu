@@ -124,7 +124,7 @@ def duzenleyici(giris, dizin, ortam):
     if node:
         tani = kos(dizin, ortam, node, Path(__file__).with_name("editor.js"), istemci, giris)
         dogrula(tani == b"T002\n", "VSIX istemcisi tanı vermedi")
-        print("VSIX istemcisi OK · boş sunucu yolu, UTF-16 konumu ve T002")
+        print("VSIX istemcisi OK · boş sunucu yolu, UTF-16 konumu, T002 ve düzeltme")
     else:
         print("ATLANDI: VSIX istemci deneyi için Node.js gerekli")
     print("Düzenleyici OK · VSIX, söz dizimi, kullanıcı ayarı ve gerçek LSP")
@@ -144,7 +144,11 @@ def araclar(kok, dizin, ortam):
     bozuk.write_bytes("işlev main()->tam32{\nyazdir_tam(3 * 7);\nver 0;\n}\n".encode())
     beklenen = "işlev main() -> tam32 {\n    yazdir_tam(3 * 7);\n    ver 0;\n}\n".encode()
     dogrula(kos(dizin, dar, kemgu, "bicim", bozuk) == beklenen, "Biçim değişmedi")
+    ret = subprocess.run([kemgu, "bicim", bozuk, "--denetle"], cwd=dizin,
+                         env=dar, capture_output=True, timeout=5)
+    dogrula(ret.returncode == 1 and not ret.stdout and not ret.stderr, "Biçim denetimi")
     kos(dizin, dar, kemgu, "bicim", bozuk, "--yaz")
+    kos(dizin, dar, kemgu, "bicim", bozuk, "--denetle")
     dogrula(bozuk.read_bytes() == beklenen, "Biçim yazılmadı")
     dogrula(kos(dizin, ortam, kemgu, "calistir", bozuk) == b"21\n", "Biçim sonrası çıktı")
     clang = yol / "clang"
@@ -156,13 +160,15 @@ def araclar(kok, dizin, ortam):
         for komut in [("derle", kaynak, "-o", program), ("--gelistir", "calistir", kaynak)]:
             kos(dizin, dar, kemgu, *komut, hata=hata + ". Clang 15 veya yenisini")
             dogrula(program.read_bytes() == b"eski", "Önceki çıktı değişti")
+    clang.write_bytes(b"#!/bin/sh\necho 'clang version 18.0.0'\nexit 1\n")
+    kos(dizin, dar, kemgu, "calistir", kaynak, hata="clang sürümü okunamadı")
     # Eşikteki sürüm denetimi geçip eksik bağlayıcıya erişmeli.
     clang.write_bytes(b"#!/bin/sh\necho 'clang version 15.0.7'\n")
     kos(dizin, dar, kemgu, "calistir", kaynak, hata="ld.lld bulunamadı")
     clang.unlink()
     clang.symlink_to(shutil.which("clang"))
     kos(dizin, dar, kemgu, "calistir", kaynak, hata="ld.lld bulunamadı")
-    print("Araçlar OK · eksik, eski, okunamayan Clang ve eksik LLD")
+    print("Araçlar OK · biçim, eksik/eski/hatalı Clang, 15 sınırı ve eksik LLD")
 
 
 def ilk_saat(kok, dizin):
