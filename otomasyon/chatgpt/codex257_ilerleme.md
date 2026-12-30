@@ -2,7 +2,7 @@
 
 30 Aralık 2026, TSİ. Taban h0/k120 (808494326), görev ffecf6ca3. Paralel koşum eki uyarınca yalnız kendi kapıları ve ortak denetimler, make -j1 ve aynı anda tek QEMU. Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı. Seçicinin tam takıma düştüğü yerde --calistir kullanılmadı.
 
-1. 20.50–20.54 · Bekleme envanteri. Taban taramasında 1857 sabit, 1154 dolaylı nokta. Kaynak ayrımı sınaması geçti. 60 → 70 bozulunca kırmızı. Seçici yeni dizini henüz tanımıyor (test_tumu). Taban masa108 iki kipte 116 sn, kilavuz137 iki oturumda 22 sn, ikisi de rc=0 ve atlama yok.
+1. 20.50–20.54 · Bekleme envanteri. Taban taramasında ilk geçişte 1857 sabit, 1154 dolaylı aday. Kesin sayım aşağıda. Kaynak ayrımı sınaması geçti. 60 → 70 bozulunca kırmızı. Seçici yeni dizini henüz tanımıyor (test_tumu). Taban masa108 iki kipte 116 sn, kilavuz137 iki oturumda 22 sn, ikisi de rc=0 ve atlama yok.
 
 2. 20.54–21.04 · Taban 102 kırmızı (10. turda boş çerçeve 2670 → 2669), 103/127/135/139 yeşil (244/143/38/144 sn). 102'de olay bekleme durumunu ayrıca okuyunca da 3/3 aynı fark. ARM önkoşulunda her çağrıda 5 üst bellek atlaması (RAM ≤ 1 GiB) ve 5 HASHCRACK iç sayacı var. Masaüstü koşumları atlanmadı. ARM ilk UART, RAMFB ve PSF beklemeleri için 7 sınama ve envanter geçti. Yedi ayrı bozma kırmızı (satır ilerlemesi, UART, vCPU, uzun tavan, sıfırıncı satır, SHA alanı, ilk istem). calistir_genis189 11/11. Seçici test_tumu.
 
@@ -16,6 +16,8 @@
 
 C257-001 · ARM ilk kullanımını karma girdiyle hazırladım. Aynı işte heap 330 → 331 sayfa. Ek girdilerle üç bağımsız pencere sınamasında 2671 sabit, 102 yük altında 67,95 sn rc=0. Yalnız hazırlık çağrısını kaldıran bozma 10. turda tekrar 2670 → 2669 rc=1. Yüz tur ve kesin eşitlikler aynı. Ek havuz için ilk turda en uzun üç kapı 103, 139 ve 127.
 
-21.22–21.24 · Girdiler commit edildikten sonra harita eklendi. Seçici artık 25 kapı gösteriyor. Paralel koşum eki uyarınca ek şemsiyeler çağrılmadı. Sayımın ikinci incelemesinde 770 sayısal olmayan join adayı (metin, bayt ve yol birleştirme dahil) çıkarıldı. HLT, tam seri, gözlem ve açık sure= kullanan yardımcılar katıldı. Aynı tarayıcıyla h0/k120 üzerinde düzeltilmiş sayım 1996 sabit ve 394 dolaylı, değişikliklerle 1997 ve 398. İki sayım sınaması geçti. join filtresi, sure= ve HLT konumu bozmaları ayrı ayrı kırmızı.
+21.22–21.24 · Girdiler commit edildikten sonra harita eklendi. Seçici artık 25 kapı gösteriyor. Paralel koşum eki uyarınca ek şemsiyeler çağrılmadı. Sayımın ikinci incelemesinde 770 sayısal olmayan join adayı (metin, bayt ve yol birleştirme dahil) çıkarıldı. HLT, tam seri, gözlem ve açık sure= kullanan yardımcılar katıldı. Aynı tarayıcıyla h0/k120 üzerinde ara sayım 1996 sabit ve 394 dolaylı, değişikliklerle 1997 ve 398. İki sayım sınaması geçti. join filtresi, sure= ve HLT konumu bozmaları ayrı ayrı kırmızı.
 
 21.25 · C257-002. İki yerel sokette önceki tam yankının kuyrukta veya iki tampon arasında kaldığı iki örnekte yanlış onay üretildi. Tüketmeden okuma sonrası 6/6 seri birim sınaması, iki ayrı bozma kırmızı. Gerçek 108 yeniden çalıştırılacak.
+
+21.26 · Sıfır saniyelik yoklamalar ve alarm iptali bekleme değil. Sıfır filtresi bozulunca kırmızı. Son sayım tabanda 1993 sabit + 394 dolaylı, dalda 1994 sabit + 398 dolaylı. Yeni sabit nokta kapının 60 sn dış tavanı.

@@ -79,7 +79,9 @@ def tara(kod, dosya=""):
             sure = n.args[3]
         else:
             continue
-        yield n.lineno, ad, sure, tur
+        # select(..., 0) anlık yoklama, alarm(0) ise iptal.
+        if sayi(sure) != 0:
+            yield n.lineno, ad, sure, tur
 
 
 def satirlar():

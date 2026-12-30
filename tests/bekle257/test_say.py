@@ -24,6 +24,8 @@ time.sleep(.05)
     def test_sarmalayici(self):
         kod = """from bekle import hlt_bekle, tam_seri, gozle
 " ".join(kelimeler)
+select.select([fd], [], [], 0)
+signal.alarm(0)
 t.join(3)
 c.komut("a", sure=16)
 hlt_bekle(q, p)
