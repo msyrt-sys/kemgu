@@ -8,6 +8,8 @@ import tempfile
 from urllib.parse import unquote
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path("tools/belge").resolve())]
+sys.path.append(str(Path("tests/stdlib").resolve()))
+from ortak import kutuphane
 from kitap import kirmizi
 from stdlib import imzalar, oku, temizle, testler
 
@@ -27,6 +29,7 @@ def satirlar(s, beklenen):
     for satir in oku("tools/belge/sozlesme.tsv").splitlines():
         k, _, hata, sure = satir.split("\t")
         maliyet[k] = (sure, "panik" in hata)
+    baglar = set()
     gorulen = set()
     ek = {}
     modul = ""
@@ -55,6 +58,7 @@ def satirlar(s, beklenen):
         m = re.fullmatch(r"\[`(.+?)`\]\(\.\./\.\./(.+)\) · satır (\d+)", ornek)
         if not m or Path(m[2]) not in dict(testler(modul)):
             raise ValueError(f"Örnek yolu farklı {kimlik}")
+        baglar.add(Path(m[2]))
         metin = oku(m[2]).splitlines()
         c = m[1].replace(r"\|", "|")
         no = int(m[3]) - 1
@@ -64,7 +68,28 @@ def satirlar(s, beklenen):
             raise ValueError(f"Örnek çağrısı farklı {kimlik}")
     if gorulen != beklenen:
         raise ValueError(f"İşlev kapsamı farklı {sorted(beklenen - gorulen)}")
-    return ek
+    return ek, baglar
+
+
+def ornek_derle(p, yol, metin):
+    # Dalga 90 ile aynı modül bileşimi. Ağ örneği yalnız derlenir.
+    ad = yol.stem.removeprefix("test_")
+    if ad.startswith("kripto"):
+        ad = "kripto"
+    p.write_bytes((kutuphane(ad) + "\n" + metin.replace("PORT90", "12345")).encode())
+    r = subprocess.run(["build/codegen", "--llvm", p], timeout=30, capture_output=True)
+    if r.returncode or not r.stdout.startswith(b"target triple"):
+        raise ValueError(f"Bağlı örnek derlenmedi {yol} {r.stderr[:120]!r}")
+
+
+def bagli_ornekler(baglar):
+    with tempfile.TemporaryDirectory(dir="build") as td:
+        p = Path(td) / "ornek.kem"
+        for yol in sorted(baglar):
+            ornek_derle(p, yol, oku(yol))
+        ag = Path("tests/stdlib/ek/ag.kem")
+        bozuk = oku(ag).replace('gonder(b, "X")', 'gonder(b)')
+        kirmizi(lambda: ornek_derle(p, ag, bozuk), "Bağlı örnek derlenmedi")
 
 
 def sablonlar(ek):
@@ -88,7 +113,9 @@ def sablonlar(ek):
 if __name__ == "__main__":
     s = oku(REHBER)
     anahtarlar = set(envanter())
-    ek = satirlar(s, anahtarlar)
+    ek, baglar = satirlar(s, anahtarlar)
+    bagli_ornekler(baglar)
+    print(len(baglar), "bağlı kaynak derlendi")
     sablonlar(ek)
     print(len(anahtarlar) - len(ek), "bağlı çağrı,", len(ek), "derlenen şablon çağrısı")
     kirmizi(lambda: satirlar(s, anahtarlar | {("stdlib/ag.kem", "yeni")}), "İşlev kapsamı")
