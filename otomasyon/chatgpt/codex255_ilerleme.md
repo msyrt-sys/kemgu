@@ -28,3 +28,7 @@ Yalnız yerel commit. Ölçümler Linux'ta, elle çalıştırılan ikililer sini
   tanılı sürüm, 4.000 sorgu, 206 tam metin eşliği. 100 adımda kesme, tam
   karşılaştırmada tanıyı silme ve taze metni bozma sırasıyla 100, 97 ve
   1. adımda çıkış 1. Son geçerli metinde tanı yok, tanım doğru.
+- [x] 6 · 19.28 · make -j2 -f Makefile -f tests/drivers/mk/255-lsp.mk calistir_lsp255
+  8,42 sn, LSP255 OK. İlk denemede araç dizinindeki adaş paket.py yüklendi,
+  arama sırası düzeltildi. Birinci argüman yerine ikinci beklenince imza
+  sınaması 0 != 1, make çıkış 2. Özgün kaynak geri kondu.
