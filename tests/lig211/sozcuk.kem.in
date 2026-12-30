@@ -1,0 +1,37 @@
+işlev hesapla(n: tam32) -> tam64 {
+    değişken met: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32 = 0;
+    değişken durum: tam32 = 41;
+    iken i < n {
+        durum = (durum * 251 + 17) % 65521;
+        değişken kod: tam32 = 97 + durum % 26;
+        eğer durum % 7 == 0 { kod = 32; }
+        eğer durum % 79 == 0 { kod = 10; }
+        dizi_ekle(met, ((kod) olarak dtam8));
+        i = i + 1;
+    }
+    değişken önce: tam32 = 0;
+    değişken sayı: tam64 = 0;
+    değişken toplam: tam64 = 0;
+    i = 0;
+    iken i < n {
+        eğer met[i] <= 32 { önce = 0; }
+        değilse {
+            eğer önce == 0 {
+                sayı = sayı + 1;
+                toplam = toplam + ((met[i]) olarak tam64);
+            }
+            önce = 1;
+        }
+        i = i + 1;
+    }
+    ver sayı * 1000000000 + toplam;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 { ver 2; }
+    değişken boy = metin_tam(arg_al(1));
+    eğer boy < 1 veya boy > 16777216 { ver 2; }
+    yazdir_tam64(hesapla(boy olarak tam32));
+    ver 0;
+}

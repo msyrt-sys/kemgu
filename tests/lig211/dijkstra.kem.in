@@ -1,0 +1,76 @@
+işlev hesapla(n: tam32) -> tam64 {
+    değişken uzak: Dizi<tam32> = dizi_olustur(n);
+    değişken düğüm: Dizi<tam32> = dizi_olustur(4*n+1);
+    değişken bedel: Dizi<tam32> = dizi_olustur(4*n+1);
+    değişken i: tam32 = 0;
+    iken i < n {
+        dizi_ekle(uzak, 1000000000);
+        i = i + 1;
+    }
+    i = 0;
+    iken i < 4*n+1 {
+        dizi_ekle(düğüm, 0);
+        dizi_ekle(bedel, 0);
+        i = i + 1;
+    }
+    uzak[0] = 0;
+    değişken boy: tam32 = 1;
+    iken boy > 0 {
+        değişken u: tam32 = düğüm[0];
+        değişken maliyet: tam32 = bedel[0];
+        boy = boy - 1;
+        değişken son: tam32 = bedel[boy];
+        değişken kim: tam32 = düğüm[boy];
+        değişken p: tam32 = 0;
+        değişken çocuk: tam32 = 1;
+        iken çocuk < boy {
+            eğer çocuk+1 < boy ve bedel[çocuk+1] < bedel[çocuk] { çocuk = çocuk + 1; }
+            eğer bedel[çocuk] >= son { çocuk = boy; }
+            değilse {
+                bedel[p] = bedel[çocuk];
+                düğüm[p] = düğüm[çocuk];
+                p = çocuk;
+                çocuk = 2*p+1;
+            }
+        }
+        bedel[p] = son;
+        düğüm[p] = kim;
+        // Her düğümden dört kenar. Eski yığın kayıtlarını atla.
+        eğer maliyet == uzak[u] {
+            değişken k: tam32 = 0;
+            iken k < 4 {
+                değişken v: tam32 = (u*(1+16*k) + 1 + 73*k) % n;
+                değişken yeni: tam32 = maliyet + 1 + (u*31 + k*47) % 113;
+                eğer yeni < uzak[v] {
+                    uzak[v] = yeni;
+                    p = boy;
+                    boy = boy + 1;
+                    iken p > 0 ve bedel[(p-1)/2] > yeni {
+                        değişken üst: tam32 = (p-1)/2;
+                        bedel[p] = bedel[üst];
+                        düğüm[p] = düğüm[üst];
+                        p = üst;
+                    }
+                    bedel[p] = yeni;
+                    düğüm[p] = v;
+                }
+                k = k + 1;
+            }
+        }
+    }
+    değişken toplam: tam64 = 0;
+    i = 0;
+    iken i < n {
+        toplam = toplam + ((uzak[i]) olarak tam64) * ((i % 97 + 1) olarak tam64);
+        i = i + 1;
+    }
+    ver toplam;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 { ver 2; }
+    değişken boy = metin_tam(arg_al(1));
+    eğer boy < 1 veya boy > 1000000 { ver 2; }
+    yazdir_tam64(hesapla(boy olarak tam32));
+    ver 0;
+}

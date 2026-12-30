@@ -1,0 +1,41 @@
+işlev hesapla(n: tam32) -> tam64 {
+    değişken kod: Dizi<tam32> = dizi_olustur(257);
+    değişken i: tam32 = 0;
+    iken i < 257 {
+        dizi_ekle(kod, (i*83 + i/3 + n) % 256);
+        i = i + 1;
+    }
+    değişken toplam: tam64 = 0;
+    değişken x: tam32 = 7;
+    değişken tur: tam32 = 0;
+    iken tur < n {
+        değişken pc: tam32 = 0;
+        iken pc < 257 {
+            değişken komut: tam32 = kod[pc];
+            değişken y: tam32 = komut >> 3;
+            pc = pc + 1;
+            eşleş komut & 7 {
+                0 => { x = x + y; }
+                1 => { x = x ^ y; }
+                2 => { x = x * (y + 1); }
+                3 => { x = x >> 1; }
+                4 => { x = x | y; }
+                5 => { x = x * 3 + y; }
+                6 => { eğer (x & 1) == 0 { pc = pc + 1; } }
+                _ => { x = x ^ (x << 3); }
+            }
+            x = x & 1048575;
+        }
+        toplam = toplam + ((x) olarak tam64);
+        tur = tur + 1;
+    }
+    ver toplam;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 { ver 2; }
+    değişken boy = metin_tam(arg_al(1));
+    eğer boy < 1 veya boy > 1000000 { ver 2; }
+    yazdir_tam64(hesapla(boy olarak tam32));
+    ver 0;
+}

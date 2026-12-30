@@ -1,0 +1,64 @@
+işlev hesapla(n: tam32) -> tam64 {
+    değişken x: Dizi<kesirli64> = dizi_olustur(8);
+    değişken y: Dizi<kesirli64> = dizi_olustur(8);
+    değişken vx: Dizi<kesirli64> = dizi_olustur(8);
+    değişken vy: Dizi<kesirli64> = dizi_olustur(8);
+    değişken kütle: Dizi<kesirli64> = dizi_olustur(8);
+    değişken i: tam32 = 0;
+    iken i < 8 {
+        dizi_ekle(x, ((i) olarak kesirli64) - 3.5);
+        dizi_ekle(y, ((i*i % 7) olarak kesirli64));
+        dizi_ekle(vx, ((i % 3) olarak kesirli64) * 0.01);
+        dizi_ekle(vy, ((i) olarak kesirli64) * 0.02);
+        dizi_ekle(kütle, 1.0 + ((i) olarak kesirli64)/10.0);
+        i = i + 1;
+    }
+    // Düzlemsel çekim, yakın karşılaşmalarda yumuşatma.
+    değişken tur: tam32 = 0;
+    iken tur < n {
+        i = 0;
+        iken i < 8 {
+            değişken j: tam32 = i+1;
+            iken j < 8 {
+                değişken dx: kesirli64 = x[i] - x[j];
+                değişken dy: kesirli64 = y[i] - y[j];
+                değişken r2: kesirli64 = dx*dx + dy*dy + 0.25;
+                değişken r: kesirli64 = 2.0;
+                değişken adım: tam32 = 0;
+                iken adım < 10 {
+                    r = 0.5 * (r + r2/r);
+                    adım = adım + 1;
+                }
+                değişken etki: kesirli64 = 0.0001 / (r2*r);
+                vx[i] = vx[i] - dx*kütle[j]*etki;
+                vy[i] = vy[i] - dy*kütle[j]*etki;
+                vx[j] = vx[j] + dx*kütle[i]*etki;
+                vy[j] = vy[j] + dy*kütle[i]*etki;
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        i = 0;
+        iken i < 8 {
+            x[i] = x[i] + vx[i]*0.0001;
+            y[i] = y[i] + vy[i]*0.0001;
+            i = i + 1;
+        }
+        tur = tur + 1;
+    }
+    değişken toplam: kesirli64 = 0.0;
+    i = 0;
+    iken i < 8 {
+        toplam = toplam + kütle[i]*(x[i]*x[i] + y[i]*y[i] + vx[i]*vx[i] + vy[i]*vy[i]);
+        i = i + 1;
+    }
+    ver ((toplam * 1000000.0) olarak tam64);
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 { ver 2; }
+    değişken boy = metin_tam(arg_al(1));
+    eğer boy < 1 veya boy > 200000 { ver 2; }
+    yazdir_tam64(hesapla(boy olarak tam32));
+    ver 0;
+}

@@ -1,0 +1,69 @@
+işlev hesapla(n: tam32) -> tam64 {
+    değişken p: Dizi<tam32> = dizi_olustur(n);
+    değişken q: Dizi<tam32> = dizi_olustur(n);
+    değişken sayaç: Dizi<tam32> = dizi_olustur(n);
+    değişken i: tam32 = 0;
+    iken i < n {
+        dizi_ekle(p, i);
+        dizi_ekle(q, 0);
+        dizi_ekle(sayaç, 0);
+        i = i + 1;
+    }
+    değişken r: tam32 = n;
+    değişken işaret: tam32 = 1;
+    değişken toplam: tam64 = 0;
+    değişken tepe: tam32 = 0;
+    değişken sür: tam32 = 1;
+    iken sür == 1 {
+        iken r > 1 {
+            sayaç[r-1] = r;
+            r = r - 1;
+        }
+        değişken ters: tam32 = 0;
+        eğer p[0] != 0 {
+            i = 0;
+            iken i < n {
+                q[i] = p[i];
+                i = i + 1;
+            }
+            iken q[0] != 0 {
+                değişken j: tam32 = q[0];
+                i = 0;
+                iken i < j {
+                    değişken x: tam32 = q[i];
+                    q[i] = q[j];
+                    q[j] = x;
+                    i = i + 1;
+                    j = j - 1;
+                }
+                ters = ters + 1;
+            }
+        }
+        eğer ters > tepe { tepe = ters; }
+        toplam = toplam + ((işaret * ters) olarak tam64);
+        işaret = 0 - işaret;
+        değişken dön: tam32 = 1;
+        iken r < n ve dön == 1 {
+            değişken baş: tam32 = p[0];
+            i = 0;
+            iken i < r {
+                p[i] = p[i+1];
+                i = i + 1;
+            }
+            p[r] = baş;
+            sayaç[r] = sayaç[r] - 1;
+            eğer sayaç[r] > 0 { dön = 0; }
+            değilse { r = r + 1; }
+        }
+        eğer r == n { sür = 0; }
+    }
+    ver toplam * 1000 + ((tepe) olarak tam64);
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 { ver 2; }
+    değişken boy = metin_tam(arg_al(1));
+    eğer boy < 1 veya boy > 11 { ver 2; }
+    yazdir_tam64(hesapla(boy olarak tam32));
+    ver 0;
+}

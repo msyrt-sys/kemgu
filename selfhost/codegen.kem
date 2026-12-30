@@ -13004,6 +13004,12 @@ işlev gk_deyim(p: &değişken Ayr, n: tam32, yad: Dizi<metin>, d: Dizi<tam32>) 
     }
     ver yanlış;
 }
+// Zamanlama niteleyicisi olan birimlerde ve çekirdekte eski üretim kalır.
+işlev acik_konak_mi(p: &değişken Ayr) -> mantıksal {
+    ver p.ici_konak ve (p.ciplak_aktif == 0) ve (p.gizli_var == 0)
+        ve (dizi_boyut(p.rt_node) == 0) ve metin_esit(p.hedef_triple, konak_triple());
+}
+
 // [D-1630] Gizli değer olan birimde de açık: kapının sorduğu her şey (başlık, boy, göze boyu, sayaç, sınır, indis) açıktır, çünkü gizli
 // indis CT002, gizli koşul CT001'dir; gövdede yalnız öğenin değeri gizli olabilir ve iki kopya onunla aynı işlemleri yapar. Bariyer yayan
 // çağrılar (`sabitsüre_olustur`, `ifşa`) `gk_ifade`nin izin listesinde yoktur: öyle döngü kopyalanmaz.
@@ -13104,6 +13110,7 @@ işlev gk_iken(p: &değişken Ayr, idx: tam32, q: &değişken Onl) -> Dizi<tam32
 // yanıtı geçer, yoksa kendi denetimiyle kalır (`eğer j > 0 { d[j-1] }` döngüyü hep yavaş yola atardı).
 yapı Onl {
     yad: Dizi<metin>; ata: Dizi<metin>; alan: Dizi<metin>; dug: tam32;   // döngüde bildirilen · atanan adlar · yazılan alanlar · düğüm sayısı
+    ara_ad: metin; ara_deger: tam32;   // ilk deyimin tek atamalı tam32 indisi
     sayac: metin; sinir: tam32; esit: mantıksal; artar: mantıksal; adim: tam32;
     im: Dizi<tam32>; tn: Dizi<tam32>; k: tam32; sb: tam64;   // çözülen indis: sayacın katsayısı, sabit, değişmez terimler
     sn: Dizi<tam32>; sa: Dizi<metin>; sk: Dizi<tam32>;       // erişim düğümü · anahtarı · koşullu mu
@@ -13113,7 +13120,7 @@ sabit ONL_DUGUM: tam32 = 240;   // iki kopya yalnız küçük gövdede
 sabit ONL_YER: tam32 = 24;
 sabit ONL_KAT: tam32 = 4096;   // [D-1632] sayacın en büyük katsayısı (`d[8*i + j]`); 64 bitlik kapı hesabı taşmaz
 işlev onl_bos() -> Onl {
-    ver Onl { yad: [], ata: [], alan: [], dug: 0, sayac: "", sinir: 0, esit: yanlış, artar: yanlış, adim: 0, im: [], tn: [], k: 0, sb: 0, sn: [], sa: [], sk: [], sayili: yanlış, ekler: yanlış, uzun: yanlış, alt: "", ust: "" };
+    ver Onl { ara_ad: "", ara_deger: 0 - 1, yad: [], ata: [], alan: [], dug: 0, sayac: "", sinir: 0, esit: yanlış, artar: yanlış, adim: 0, im: [], tn: [], k: 0, sb: 0, sn: [], sa: [], sk: [], sayili: yanlış, ekler: yanlış, uzun: yanlış, alt: "", ust: "" };
 }
 işlev onl_yazilan(p: &değişken Ayr, q: &değişken Onl, n: tam32) -> tam32 {
     değişken cb: tam32 = dizi_al(p.a_cb, n);
@@ -13239,7 +13246,11 @@ işlev onl_ayir(p: &değişken Ayr, q: &değişken Onl, n: tam32, im: tam32) -> 
 işlev onl_coz(p: &değişken Ayr, q: &değişken Onl, n: tam32) -> mantıksal {
     değişken b1: Dizi<tam32> = []; değişken b2: Dizi<tam32> = [];
     q.im = b1; q.tn = b2; q.k = 0; q.sb = 0;
-    ver onl_ayir(p, q, n, 1) ve (q.k >= 0 - ONL_KAT) ve (q.k <= ONL_KAT);
+    değişken indis: tam32 = n;
+    eğer (q.ara_deger >= 0) ve (p.a_tk[n] == TK_TANIMLAYICI) ve metin_esit(p.a_deg[n], q.ara_ad) {
+        indis = q.ara_deger;
+    }
+    ver onl_ayir(p, q, indis, 1) ve (q.k >= 0 - ONL_KAT) ve (q.k <= ONL_KAT);
 }
 // Erişim düğümünün (`d[i]`, `dizi_al(d, i)`, `dizi_yaz(d, i, v)`) tabanı ile indisi ardışık çocuklardır.
 işlev onl_ilk(p: &değişken Ayr, n: tam32) -> tam32 {
@@ -13316,6 +13327,21 @@ işlev onl_dongu(p: &değişken Ayr, q: &değişken Onl, idx: tam32) -> tam32 {
     q.esit = metin_uzunluk(op) == 2;
     eğer onl_sayac_mi(p, q, l) == yanlış { değişken x: tam32 = l; l = q.sinir; q.sinir = x; kucuk = kucuk == yanlış; }
     eğer (onl_sayac_mi(p, q, l) == yanlış) veya (kucuk != q.artar) veya (onl_sinir_mi(p, q) == yanlış) { ver 0; }
+    // Öne yalnız çözümleyicinin zaten kabul ettiği ifadeler alınabilir. İlk bildirim
+    // bütün gövdeye hâkim, adı tek ve yazılmamış. Gölgeleme gk_deyim'de elenir.
+    eğer acik_konak_mi(p) ve (q.uzun == yanlış) {
+        değişken ilk = p.cocuk[p.a_cb[g]];
+        eğer (p.a_tk[ilk] == TK_DEGISKEN) ve (p.a_cs[ilk] == 2) {
+            değişken ad = p.a_deg[ilk];
+            değişken tn = p.cocuk[p.a_cb[ilk]];
+            değişken adet = 0;
+            için isim: q.yad { eğer metin_esit(isim, ad) { adet = adet + 1; } }
+            eğer (adet == 1) ve (gk_var(q.ata, ad) == yanlış) ve (p.a_tk[tn] == TK_TIP_BASIT)
+                ve metin_esit(p.a_deg[tn], "tam32") ve (p.a_tk[son_cocuk(p, ilk)] == TK_IKILI) {
+                q.ara_ad = ad; q.ara_deger = son_cocuk(p, ilk);
+            }
+        }
+    }
     onl_gez(p, q, g, 0);
     // yalnız koşullu görülen anahtar düşer
     değişken kes: Dizi<metin> = [];
@@ -13332,7 +13358,18 @@ işlev onl_dongu(p: &değişken Ayr, q: &değişken Onl, idx: tam32) -> tam32 {
 }
 // Sınır değişmez mi. 64 bitlik sayaçta: literal, ad, alan ya da `x olarak tam64` (sayaçla karşılaştırıldığı için tipi sayacınkidir).
 işlev onl_sinir_mi(p: &değişken Ayr, q: &değişken Onl) -> mantıksal {
-    eğer q.uzun == yanlış { ver onl_degismez(p, q, q.sinir, yanlış); }
+    eğer q.uzun == yanlış {
+        // Pozitif tam32 literal bölen ne sıfır ne -1 olabilir. Bölme
+        // panik üretemez ve sol taraf değişmezse kapıda aynı sonucu verir.
+        değişken b = q.sinir;
+        eğer (p.a_tk[b] == TK_IKILI) ve metin_esit(p.a_deg[b], "/") ve acik_konak_mi(p) {
+            değişken r = son_cocuk(p, b);
+            değişken l = p.cocuk[p.a_cb[b]];
+            ver onl_literal(p, r) ve (lit_deger(p.a_deg[r]) > 0) ve (p.a_tk[l] == TK_TANIMLAYICI)
+                ve (cg_ara(p, p.a_deg[l]) >= 0) ve onl_degismez(p, q, l, yanlış);
+        }
+        ver onl_degismez(p, q, b, yanlış);
+    }
     değişken n: tam32 = q.sinir;
     değişken k: tam32 = dizi_al(p.a_tk, n);
     eğer (k == TK_TIP_DONUSTUR) ve (dizi_al(p.a_cs, n) == 2) {
@@ -13441,6 +13478,75 @@ işlev onl_kapi(p: &değişken Ayr, q: &değişken Onl, once: metin) -> metin {
         }
         dizi_ekle(p.onl_n, n); dizi_ekle(p.onl_v, dizi_al(p.gk_v, y)); dizi_ekle(p.onl_b, dizi_al(ab, a)); dizi_ekle(p.onl_k, q.k); dizi_ekle(p.onl_t, et);
         dizi_ekle(p.onl_sy, q.sayac); dizi_ekle(p.onl_isz, isz);
+        i = i + 1;
+    }
+    ver k;
+}
+// Yerel tam32 indis her tanımında aynı pozitif maskeden geçiyorsa
+// 0..maske aralığı yeterlidir. Adres alma, çağrıyla değiştirme ve başlık
+// değişimi gk_deyim tarafından elenir. İndisin kendi hesabı yerinde kalır.
+işlev maske_degeri(p: &değişken Ayr, e: tam32) -> tam32 {
+    eğer (p.a_tk[e] != TK_IKILI) veya (metin_esit(p.a_deg[e], "&") == yanlış) { ver 0; }
+    değişken r = son_cocuk(p, e);
+    eğer onl_literal(p, r) == yanlış { ver 0; }
+    ver lit_deger(p.a_deg[r]) olarak tam32;
+}
+işlev maske_gez(p: &değişken Ayr, n: tam32, ad: metin, maske: tam32, yer: Dizi<tam32>) -> mantıksal {
+    değişken cb = p.a_cb[n];
+    eğer p.a_tk[n] == TK_ATAMA {
+        değişken h = p.cocuk[cb];
+        eğer (p.a_tk[h] == TK_TANIMLAYICI) ve metin_esit(p.a_deg[h], ad)
+            ve (maske_degeri(p, son_cocuk(p, n)) != maske) { ver yanlış; }
+    }
+    değişken f = onl_ilk(p, n);
+    eğer f >= 0 {
+        değişken j = p.cocuk[f+1];
+        eğer (p.a_tk[j] == TK_TANIMLAYICI) ve metin_esit(p.a_deg[j], ad) ve (gk_sira(p, p.cocuk[f]) >= 0) {
+            dizi_ekle(yer, n);
+        }
+    }
+    değişken i = 0;
+    iken i < p.a_cs[n] {
+        eğer maske_gez(p, p.cocuk[cb+i], ad, maske, yer) == yanlış { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
+}
+işlev maske_kapi(p: &değişken Ayr, n: tam32, yad: Dizi<metin>, once: metin) -> metin {
+    değişken k = once;
+    eğer p.a_tk[n] != TK_BLOK { ver k; }
+    değişken i = 0;
+    iken i < p.a_cs[n] {
+        değişken c = p.cocuk[p.a_cb[n]+i];
+        eğer (p.a_tk[c] == TK_DEGISKEN) ve (p.a_cs[c] == 2) ve (maske_degeri(p, son_cocuk(p, c)) > 0) {
+            değişken tn = p.cocuk[p.a_cb[c]];
+            değişken ad = p.a_deg[c];
+            değişken maske = maske_degeri(p, son_cocuk(p, c));
+            değişken kez = 0;
+            için isim: yad { eğer metin_esit(isim, ad) { kez = kez + 1; } }
+            değişken yer: Dizi<tam32> = [];
+            eğer (kez == 1) ve (p.a_tk[tn] == TK_TIP_BASIT) ve metin_esit(p.a_deg[tn], "tam32")
+                ve maske_gez(p, n, ad, maske, yer) {
+                değişken boylar: Dizi<metin> = [];
+                için og: yer {
+                    değişken tb = p.cocuk[onl_ilk(p, og)];
+                    değişken y = gk_sira(p, tb);
+                    değişken boy = p.gk_n[y];
+                    eğer gk_var(boylar, boy) == yanlış {
+                        k = onl_ve(p, k, "icmp ugt i32", boy, tam64_str(maske olarak tam64));
+                        dizi_ekle(boylar, boy);
+                    }
+                    değişken et = ll_eleman_tip(p, alici_soy(p, alici_tn(p, tb)));
+                    dizi_ekle(p.onl_n, og); dizi_ekle(p.onl_v, p.gk_v[y]); dizi_ekle(p.onl_b, "");
+                    dizi_ekle(p.onl_k, 1); dizi_ekle(p.onl_t, et);
+                    dizi_ekle(p.onl_sy, ad); dizi_ekle(p.onl_isz, 0);
+                }
+            }
+        }
+        eğer p.a_tk[c] == TK_EGER {
+            k = maske_kapi(p, p.cocuk[p.a_cb[c]+1], yad, k);
+            eğer p.a_cs[c] == 3 { k = maske_kapi(p, son_cocuk(p, c), yad, k); }
+        }
         i = i + 1;
     }
     ver k;
@@ -14022,6 +14128,13 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             eğer lb_bul(p, idx) >= 0 { hll = ll_tip(p, lb_bul(p, idx)); }   // [D-1524] düğümün kendi bağlamı
             eğer metin_uzunluk(hll) > 0 {
                 eğer bayt(hll, 0) == 123 {
+                    // Seçimlik yapıcısının geçici adresi dışarı çıkmaz. Etkin olmayan yük eski yoldaki gibi tanımsızdır.
+                    eğer (p.dongu_d > 0) ve acik_konak_mi(p) ve metin_baslar(hll, "{i8, i") ve int_ll_mi(agg_alan(hll, 1)) {
+                        değişken bos: metin = reg_str(yeni_reg(p));
+                        yaz_str("  "); yaz_str(bos); yaz_str(" = insertvalue "); yaz_str(hll); ysat(" undef, i8 1, 0");
+                        p.son_tip = hll; p.son_ref = ""; p.son_elem = "";
+                        ver bos;
+                    }
                     değişken agg: metin = hll;
                     değişken ar: metin = reg_str(yeni_reg(p));
                     yuva_ac(p, ar, agg);
@@ -14192,6 +14305,20 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                     değişken pf: tam32 = 1;
                     eğer metin_esit(fad, "hata") { tag = 1; pf = 2; }
                     değişken pt: metin = agg_alan(agg, pf);
+                    // Tamsayı yükü bir kez, aynı bağlam ve genişlik dönüşümüyle üret. Etiket ve yük yazmaçta birleşir.
+                    eğer (p.dongu_d > 0) ve acik_konak_mi(p) ve metin_esit(fad, "değer") ve int_ll_mi(pt) {
+                        değişken once: metin = p.beklenen_ll;
+                        p.beklenen_ll = "";
+                        değişken dn: tam32 = dizi_al(p.cocuk, cb + 1);
+                        değişken yuk: metin = ifade_uret(p, dn);
+                        p.beklenen_ll = once;
+                        yuk = int_uydur(p, yuk, pt, ifade_isz(p, dn));
+                        değişken dolu: metin = reg_str(yeni_reg(p));
+                        yaz_str("  "); yaz_str(dolu); yaz_str(" = insertvalue "); yaz_str(agg);
+                        yaz_str(" zeroinitializer, "); yaz_str(pt); yaz_str(" "); yaz_str(yuk); ysat(", 1");
+                        p.son_tip = agg; p.son_ref = ""; p.son_elem = "";
+                        ver dolu;
+                    }
                     değişken ar: metin = reg_str(yeni_reg(p));
                     yuva_ac(p, ar, agg);
                     değişken g0: metin = reg_str(yeni_reg(p));
@@ -16785,6 +16912,9 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken kosulsuz: mantıksal = metin_uzunluk(k) == 0;   // okunan başlıklar iki kopyada da geçerli
         değişken edn: Dizi<tam32> = p.ekl_dn;
         eğer (dizi_boyut(dq.sn) > 0) veya dq.ekler { k = onl_kapi(p, &değişken dq, k); }
+        eğer (dq.ekler == yanlış) ve acik_konak_mi(p) ve (dizi_boyut(dq.yad) > 0) {
+            k = maske_kapi(p, son_cocuk(p, idx), dq.yad, k);
+        }
         eğer dq.ekler {   // tur sayısı; literal adımda tam bölünür ([D-1633]: `i = i - 4` dört kat yer sormasın)
             değişken fark: metin = onl_is(p, "sub i64", dq.ust, dq.alt);
             eğer dizi_al(p.a_tk, dq.adim) == TK_TAM {

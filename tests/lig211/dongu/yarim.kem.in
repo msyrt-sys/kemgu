@@ -1,0 +1,24 @@
+// İki uçtan ağırlıklı toplam. Her geçişte bir öğe değişir.
+işlev main() -> tam32 {
+    değişken n = metin_tam(arg_al(1)) olarak tam32;
+    değişken a: Dizi<tam32> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n {
+        dizi_ekle(a, i);
+        i = i + 1;
+    }
+    değişken toplam: tam64 = 0;
+    değişken tur = 0;
+    iken tur < 4096 {
+        a[0] = tur;
+        i = 0;
+        iken i < n/2 {
+            değişken j: tam32 = n-1-i;
+            toplam = toplam + ((a[i] + 2*a[j]) olarak tam64);
+            i = i + 1;
+        }
+        tur = tur + 1;
+    }
+    yazdir_tam64(toplam);
+    ver 0;
+}
