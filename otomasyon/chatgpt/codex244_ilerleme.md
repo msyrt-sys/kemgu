@@ -7,3 +7,4 @@ Seçimi önce `python3 -B tools/kapi/kapi_secici.py --taban h0/k119-onar`
 ile okudum. Tam takım seçilirse paralel koşum eki gereği çalıştırmadım.
 Bozmalar tek eşleşme sayılarak uygulandı, her seferinde özgün baytlar geri kondu.
 - [x] 16.07.52 · 1 · İki bağımsız üretim aynı, 62 üye, 50 modül, 1788084 bayt. Geçici yolu sürüme katma ve fft.kem eksiltme ayrı ayrı rc=1. Seçim test_tumu.
+- [x] 16.08.35 · 2 · 63 üye. Kurma, tekrar, kaldırma, mevcut dosya ve kırık bağ, değişmiş örnek ile ek not geçti. Kurucu kopyasında dosya reddini kaldırma ve notu silme rc=1. Seçim test_tumu.

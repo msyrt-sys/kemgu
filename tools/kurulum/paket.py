@@ -39,6 +39,7 @@ def icerik(ara):
         "bin/kemgu": (0o755, oku("build/kemgu")),
         "runtime/kdl_runtime.o": (0o644, nesne.read_bytes()),
         "kemgu": (0o755, oku("tools/kurulum/kemgu")),
+        "kur.sh": (0o755, oku("tools/surum/kur.sh")),
         "komut.py": (0o644, oku("tools/surum/kemgu")),
         "bicim.py": (0o644, oku("tools/arac222/bicim.py")),
         "editor/kemgu.vsix": (0o644, vsix()),
