@@ -510,6 +510,9 @@ sabit AEL_TABAN: tam64=0x45200000;
 sabit AEL_ADET: tam64=3584;
 küresel değişken ael_bos: tam64=0;
 küresel değişken ael_sahip: tam64=0;
+// Sahip tablosuna yalnız ael_toplu kayıt ekler. Üst sınır havuz
+// tamamen boşalana kadar küçülmez, parçalı tahsisleri de kapsar.
+küresel değişken ael_sahip_son: tam64=0;
 kullan drivers::bellek::harita::{ BellekBolgesi };
 kullan drivers::bellek::cerceve::{ CerceveAyirici, cerceve_yeni, ayir_ardisik, serbest_ardisik } olarak ael_bellek;
 küresel değişken ael_ayirici: tam64=0;
@@ -576,6 +579,8 @@ işlev ael_havuz() {
     değişken d: CerceveAyirici=ael_harita();
     değişken pa: tam64=0;
     eşleş ayir_ardisik(&değişken d,n) { hiç=>{ver 0;} değer(t)=>{pa=t;} }
+    değişken son: tam64=(pa-AEL_TABAN)/4096+(n olarak tam64);
+    eğer son>ael_sahip_son { ael_sahip_son=son; }
     değişken p: tam64=ael_sahip+(pa-AEL_TABAN)/512;
     değişken i: tam64=0;
     iken i<(n olarak tam64) { kg_yaz64(p+i*8,r); i=i+1; }
@@ -593,7 +598,7 @@ işlev ael_havuz() {
     kg_elf_birak(kg_oku64(kg_oku64(r+144)+120)-32);
     değişken i: tam64=0;
     değişken d: CerceveAyirici=ael_harita();
-    iken i<AEL_ADET {
+    iken i<AEL_ADET ve i<ael_sahip_son {
         değişken p: tam64=ael_sahip+i*8;
         eğer kg_oku64(p)==r {
             değişken son: tam64=i+1;
@@ -612,14 +617,16 @@ işlev ael_havuz() {
         }
         i=i+1;
     }
+    eğer ael_bos==AEL_ADET { ael_sahip_son=0; }
     kg_yuva_birak(((&ael_dolu) olarak *tam64) olarak tam64,kg_oku64(kg_oku64(r+144)+120)-32);
     free(kg_oku64(r+144) olarak *tam8);
 }
-çıplak işlev ael_sayfa(r: tam64,va: tam64,izin: tam32) -> tam64 {
+çıplak işlev ael_sayfa(r: tam64,va: tam64,izin: tam32,hazir: tam64) -> tam64 {
     değişken tt: tam64=kg_oku64(r+8);
     değişken p: tam64=kat_girdi(tt,va);
     eğer p==0 veya kg_oku64(p)!=0 { ver 0; }
-    değişken pa: tam64=ael_ayir(r);
+    değişken pa: tam64=hazir;
+    eğer pa==0 { pa=ael_ayir(r); }
     eğer pa==0 { ver 0; }
     değişken bit: tam64=KMMU_S_VERI;
     eğer izin==5 { bit=KMMU_S_KOD; }
@@ -631,7 +638,7 @@ işlev ael_havuz() {
 çıplak işlev ael_buyut(r: tam64,va: tam64) -> mantıksal {
     eğer va<KG_ELF_HEAP veya va>=KG_ELF_SON { ver yanlış; }
     değişken sayfa: tam64=va&(~4095);
-    eğer ael_sayfa(r,sayfa,6)==0 { ver yanlış; }
+    eğer ael_sayfa(r,sayfa,6,0)==0 { ver yanlış; }
     kat_sayfa_yayin(kg_oku64(r+8),sayfa);
     ver doğru;
 }
@@ -733,8 +740,17 @@ işlev ael_parca(d: &değişken KabukDisk,p: &değişken AelParca) -> tam64 {
         a=afd_elf_ad(d,p.yol);
         eğer a!=0 ve (kg_oku64(a+16)!=1 veya kg_oku64(a+24)!=p.dosya.boyut) { a=0; }
     }
+    // Çok sayfalı parçada tek tahsis dene. Yayından önce her
+    // sayfa yine sıfırlanır. Parçalı havuzda tekil tahsise dön.
+    değişken blok: tam64=0;
+    eğer son-i>4096 {
+        değişken adet: tam64=(son-i+4095)/4096;
+        blok=ael_toplu(p.r,adet olarak tam32);
+        eğer blok!=0 { ael_temizle(blok,adet*4096); }
+    }
     iken i<son {
-        değişken pa: tam64=ael_sayfa(p.r,s.sanal_adres+i,s.bayraklar);
+        değişken pa: tam64=ael_sayfa(p.r,s.sanal_adres+i,s.bayraklar,blok);
+        eğer blok!=0 { blok=blok+4096; }
         eğer pa==0 { ver 0; }
         // Yalnız dosyada bulunan baytlar. BSS, ael_ayir'ın sıfırlarıdır.
         değişken al: tam64=s.dosya_boyu-i;
@@ -829,7 +845,7 @@ işlev ael_yukle(d: &değişken KabukDisk,p: &değişken AelParca,e: Elf64,argv:
     değişken yigin: tam64=ael_toplu(r,n olarak tam32);
     eğer yigin==0 {
         iken va<KG_ELF_UST {
-            ust=ael_sayfa(r,va,6);
+            ust=ael_sayfa(r,va,6,0);
             eğer ust==0 { ver yanlış; }
             va=va+4096;
         }

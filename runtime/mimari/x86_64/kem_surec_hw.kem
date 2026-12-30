@@ -234,6 +234,11 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
 }
 
 çıplak işlev kxs_hizmet(num: tam64, a: tam64, b: tam64, c: tam64) -> tam64 {
+    // Yerel hizmet aralığının üstünde dosya işlemleri de bulunur.
+    // Vekil, tanımsız çağrının bekleme kaydını da kapatır.
+    eğer num>KX_SIS_TERMINAL_BOYUTU_BILDIR ve kxs_ek_vekil!=0 {
+        ver kx_sis_vekil_cagir(kxs_ek_vekil,num,a,b,c);
+    }
     eğer num == KX_SIS_TERMINAL_BOYUTU_BILDIR { ver kxs_terminal_yaz(a,b,c); }
     eğer num == KX_SIS_TERMINAL_BOYUTU {
         değişken i: tam64=kxs_pid_yuva(kxs_pid);

@@ -28,3 +28,11 @@ Paralel koşum eki gereği tam, geniş ve dayanıklılık takımları çalışt�
    2/3/4, büyük ELF son bayt bozması 6 verdi. Taban görüntüleri
    ARM büyük 3410368 ve PC süreç 457720 ile kırmızı. Yalnız konuk
    betiğinde D0000 → F0000 ilk satırda yakalandı. Seçim test_tumu.
+
+Ek havuz, ikinci tur · 16.19. İlk turdan sonra Linux'a göre en yüksek
+üç oran ARM büyük, ARM boş süreç ve x86 boş çağrı. Toplu çerçeve
+ayırma ve sahip tablosuna üst sınırla 1882120 → 1762868 ve
+1670986 → 1503338. x86 üst çağrı aralığını vekile doğrudan
+göndermek 114700 → 107020. ARM 42 işaret ve iki mimari yeşil.
+Harita çakışması ayrıştırıldı. x86 süreç dosyasının ana kuralı
+yok, seçici test_tumu döndürüyor.
