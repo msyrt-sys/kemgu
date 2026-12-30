@@ -559,16 +559,19 @@ işlev ael_havuz() {
     ver doğru;
 }
 // DC ZVA yalnız hizalı normal RAM'de, izinli ve ölçülen adımda.
-// Kısa, hizasız veya desteklenmeyen aralık eski yola döner.
+// Süreç kaydının iki ucundaki eksik satırları sözcüklerle temizle.
 çıplak işlev ael_temizle(pa: tam64,n: tam64) {
     değişken z: tam64=0;
     güvensiz { satıriçi_asm { mimari: arm64 şablon: "mrs $0, dczid_el0" çıktı("=r",&z) } }
     değişken adim: tam64=4<<(z&15);
-    eğer (z&16)!=0 veya ((pa|n)&(adim-1))!=0 {
+    eğer (z&16)!=0 veya adim<8 veya ((pa|n)&7)!=0 veya n<adim {
         kap_sifir(pa,n); ver;
     }
-    değişken p: tam64=pa;
-    iken p<pa+n {
+    değişken p: tam64=(pa+adim-1)&(~(adim-1));
+    değişken son: tam64=(pa+n)&(~(adim-1));
+    eğer p>pa { kap_sifir(pa,p-pa); }
+    eğer son<pa+n { kap_sifir(son,pa+n-son); }
+    iken p<son {
         güvensiz { satıriçi_asm { mimari: arm64 şablon: "dc zva, $0" girdi("r",p) bozulan("~{memory}") } }
         p=p+adim;
     }
@@ -699,7 +702,7 @@ küresel değişken ael_dolu: tam64=0;
     değişken boy: tam64=KAP_KAYIT+KAP_BOY+AFD_TABLO+4096+16384;
     değişken d: tam64=malloc(boy) olarak tam64;
     eğer d==0 { kg_yuva_birak(((&ael_dolu) olarak *tam64) olarak tam64,i); ver 0; }
-    kap_sifir(d,boy); kak_kur(d,10);
+    ael_temizle(d,boy); kak_kur(d,10);
     kg_yaz64(d+72,1); kg_yaz64(d+120,i+32);
     değişken r: tam64=d+KAP_KAYIT;
     kg_yaz64(r+144,d); kg_yaz64(r+64,pid); kg_yaz64(r+56,1);
@@ -1044,8 +1047,10 @@ add $0, $0, :lo12:ael_isci"# çıktı("=r",&a) } }
 }
 // Hazır iş bir kesmeye veya bir hizmet isteğine kadar çalışır.
 çıplak işlev ael_adim(r: tam64) -> mantıksal {
-    // Her canlı çocuğa tur başına en fazla bir dilim.
+    // Tek dolu yuva bu süreçse çocuk olamaz. Aksi halde her
+    // canlı çocuğa tur başına en fazla bir dilim ver.
     değişken i: tam64=0;
+    eğer ael_dolu==ael_bit(r) { i=8; }
     iken i<8 {
         değişken c: tam64=kg_oku64(ael_isler+i*8);
         eğer c!=0 ve kg_oku64(kg_oku64(c+144)+200)==r ve kg_oku64(c+24)==1 { ael_adim(c); }

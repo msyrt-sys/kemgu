@@ -36,3 +36,10 @@ ayırma ve sahip tablosuna üst sınırla 1882120 → 1762868 ve
 göndermek 114700 → 107020. ARM 42 işaret ve iki mimari yeşil.
 Harita çakışması ayrıştırıldı. x86 süreç dosyasının ana kuralı
 yok, seçici test_tumu döndürüyor.
+
+Ek havuz, üçüncü tur · 16.21. Süreç kaydındaki tam satırlar DC ZVA,
+uçlar sözcüklerle. Tek dolu yuvada çocuksuz tur. x86 üst aralık
+süre sayacının içinde vekile gider. ARM 64 KiB tek okumada
+1762868 → 1719048 (%2,49, diğer değişikliklerle birlikte), geri alındı.
+Son durumda ARM OS ve üçer TCG açılışı geçti. PC ad, uzantı ve
+bulunmayan komut da sınandı. Seçim test_tumu, koşulmadı.
