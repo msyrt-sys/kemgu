@@ -100,6 +100,8 @@ export EXE
 # rc=124 (sahte kirmizi). Degisken bosken sembollestirici aninda yanitliyor;
 # kod ayni. Bir test takiminin sonucu dis sunucuya bagli olamaz.
 export DEBUGINFOD_URLS :=
+# tr_TR yerelinde [a-z] araligi "i" harfini kapsamaz: sed/grep/kabuk desenleri adlari sessizce atliyordu.
+export LC_COLLATE := C
 
 # [D-476] ASan + YUKSEK ASLR ENTROPISI — modern Linux cekirdeklerinde CAKISIYOR.
 #

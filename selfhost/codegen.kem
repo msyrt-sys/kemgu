@@ -21140,7 +21140,9 @@ işlev tah_iken_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken kad: Dizi<metin> = [];
     değişken kdol: Dizi<tam32> = [];
     değişken sebep: metin = tah_kok_topla(p, idx, kreg, ktur, ktn, kad, kdol);
-    eğer metin_uzunluk(sebep) == 0 { sebep = tah_param_kopar(p, idx); }
+    // [G635] Çıplak hedefte sorulmaz: kabuğun ana döngüsü `d`nin iç dizilerini gerçekten değiştirir, kapanınca tur belleği hiç dönmez.
+    // Orada koparılan iç dizinin öğesi, işlev `ver` ile döndükten sonra çağıranda sarkabilir (D-1621'den önceki davranış).
+    eğer (metin_uzunluk(sebep) == 0) ve p.ici_konak { sebep = tah_param_kopar(p, idx); }
     eğer metin_uzunluk(sebep) > 0 {
         yaz_str("  ; [D-834] tahliye: dongu kapali ("); yaz_str(sebep); yaz_str(")"); yb(10);
         ver 0;
