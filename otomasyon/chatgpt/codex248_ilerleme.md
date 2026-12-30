@@ -63,3 +63,13 @@ denendi. En iyi düşüş %0,4 altında kaldı. PC ELF aynı. Geri aldım,
   kırmızı. Eksik giriş, yinelenen işaret ve ilerlemeyen saat bozmaları
   eklendi. Yığını 218'in sayacında örnekledim. Son ölçümden sonra QEMU
   eklentisini sıfırladım. Python derleme ve C uyarı denetimi geçti.
+
+- 18.06 · `calistir_x86_akicilik89` 102 sn, varsayılan 4 örnekte
+  belge p95 44,1844 ms. Boşta 52 örneğin 51'inde HLT. Giriş medyanı
+  24,407 ms. `calistir_chatgpt_kopru` 60 sn, kart ve 323 test geçti.
+- 18.08 · `calistir_masa139` 102 sn, 21 ARM64 adımı, çizim bütçesi,
+  144 GOP karesi ve 68 tek piksel bozması geçti. 248 harita parçası
+  commit edildikten sonra seçici 13 hedef verdi. İki sürücü şemsiyesini
+  kapsayan `test_secili` yerine paralel koşum eki gereği kendi kapılarımı
+  tek tek çalıştırdım. Ön denetimde 178, kayıt, kapsam ve taşınabilirlik
+  geçti. Sabotaj envanteri bayat. Son yenilemeye bıraktım.
