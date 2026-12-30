@@ -126,3 +126,15 @@ ret görüldü. Ancak bir pencere ısıtıp iki pencere kullanan ölçümde
 duzen_kapat için 991.696 yerine 1.057.280 bayt kaldı. Bellek koşulu
 kırmızı. Küçük dosyalarla iki yuvayı da hazırlayan deneye geçtim.
 Köprü kartı ve 323 test 72 sn, atlama yok. masa231_boy 26 sn.
+
+## İki yuvalı ısınma ve son bozmalar · 00.38
+
+term_yeni yeni pencereler için kalıcı ızgara kuruyor. İki küçük dosya
+ile iki yuvayı hazırlayıp kapattım. Bellek sınırlarını değiştirmedim.
+41/41 olay geçti. Isınma sonrasındaki 1.057.280 bayt, büyük metin,
+düzenleme, HTML ve bütün hata kapanışlarında aynı kaldı. Üst nokta
+6.104.080 bayt. Önbellekli kapı 5 sn. Üç bellek bozması ve ayrı geçici
+ELF'te beklenen 13 ret doğrulandı (28 sn). İlk kısa okumayı reddetmek
+hem hazir hem yuva_don denetiminde görüldü.
+Son üretim kaynağıyla calistir_masa254 29 sn, calistir_masa261 30 sn,
+calistir_masa248 48 sn. Üçü de geçti, atlama yok.

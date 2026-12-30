@@ -42,6 +42,11 @@ HATALAR = {
 
 def adimlar():
     yield 'hazir', [ac('kisa.log', 'GORUNTULEYICI')], 't.belge.t.boy==64'
+    # Her yeni pencere yuvasının ızgarası sonraki açılışlara kalır.
+    # Bellek karşılaştırmasından önce iki yuvayı küçük dosyalarla kullan.
+    yield 'yuva', [ac('ufak.txt', 'DUZENLE'), 337, ctrl('f'), 'yol', ENTER], (
+        f'm.odak==3 ve t.belge.sec=={SATIR.index(b"yol")}')
+    yield 'yuva_don', [ALT_F4], 'm.odak==2 ve t.belge.t.boy==64'
     yield 'ilk_kapat', [ALT_F4], 'm.odak==1'
     for ad, tur in [('metin', 'GORUNTULEYICI'), ('duzen', 'DUZENLE')]:
         yield ad, [ac('gun.log', tur)], f't.tur==MENU_{tur} ve t.belge.t.boy=={len(METIN)} ve değil t.belge.onizleme'
@@ -52,6 +57,10 @@ def adimlar():
             yield 'geri_al', [ctrl('z')], f'değil t.belge.t.kirli ve t.belge.t.boy=={len(METIN)}'
         else:
             yield 'salt', ['x'], f'değil t.belge.t.kirli ve t.belge.t.boy=={len(METIN)}'
+            # İki adet 4 MiB veri tek sürecin yığınını aşar.
+            yield 'ikinci', [ac('gun.log', tur)], (
+                'm.odak==3 ve t.belge.t.boy==0 ve kag_esit(t.belge.ileti,"Bellek az. Pencere kapatın")')
+            yield 'ilkine_don', [ALT_F4], f'm.odak==2 ve t.belge.t.boy=={len(METIN)}'
         yield ad+'_kapat', [ALT_F4], 'm.odak==1'
     yield 'ekle', [ac('ekle.txt', 'DUZENLE'), 'ş'], f't.belge.t.kirli ve t.belge.t.boy=={len(METIN)} ve t.belge.t.yer==2'
     yield 'ekle_geri', [ctrl('z')], f'değil t.belge.t.kirli ve t.belge.t.boy=={len(METIN)-2}'
@@ -123,7 +132,7 @@ def kos(w, s, olc=True):
     p.write_text(program(s, dizi), encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
     m.derle('build/codegen', p, elf, arm=True)
-    veri = {'is': {'gun.log': METIN, 'kitap.html': HTML, 'kisa.log': SATIR, 'ekle.txt': METIN[:-2], 'sik.htm': SIK},
+    veri = {'is': {'gun.log': METIN, 'kitap.html': HTML, 'kisa.log': SATIR, 'ufak.txt': SATIR, 'ekle.txt': METIN[:-2], 'sik.htm': SIK},
             'bin': {elf.name: elf.read_bytes()},
             'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\nsaat_dilimi=+03:00\n'}}
     for ad in HATALAR:
@@ -138,6 +147,7 @@ def kos(w, s, olc=True):
             b = bekle('son', k.seri.read_bytes, lambda x: b'BITTI261\n' in x or b'\nkemgu> ' in x.split(b'GIRIS yon', 1)[-1] and b'GIRIS yon' in x, sure=35, surec=k.surec)
         finally:
             print(k.seri.read_bytes()[-3000:].decode('utf-8', errors='replace'))
+    assert b.count(b'GIRIS HAZIR') == b.count(b'BITTI261\n') == 1, b[-300:]
     fat = m.veri_fat(disk)
     fat.verify_info()
     assert fat.get('/asli.htm') == HTML
@@ -145,7 +155,6 @@ def kos(w, s, olc=True):
     assert fat.get('/IS/ekle.txt') == METIN[:-2]
     for ad in ('degis.log', 'oncesi.txt'):
         assert fat.get('/IS/'+ad) == b'', ad
-    assert b.count(b'GIRIS HAZIR') == b.count(b'BITTI261\n') == 1
     durum = re.findall(r'(OK|RET)261 (\w+)\n', b.decode('utf-8', errors='replace'))
     assert [ad for _, ad in durum] == adlar
     ram = [tuple(map(int, r)) for r in re.findall(rb'RAM248 (\d+) (\d+) (\d+)\n', b)]
