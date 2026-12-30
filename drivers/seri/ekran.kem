@@ -55,6 +55,13 @@ genel işlev seri_bitir(e: &SeriEkran) -> metin {
     eğer fark>0 { ver seri_csi(fark,"B"); }
     ver "";
 }
+// Adayların ilkini girdi satırına bitiştirme. Liste bitince yeniden
+// çizim önceki satırlara çıkmamalı.
+genel işlev seri_liste(e: &değişken SeriEkran) -> metin {
+    değişken git: metin=seri_bitir(e);
+    e.son=0; e.satir=0;
+    ver metin_birlestir(git,kod_metin(10));
+}
 işlev seri_konum(eski: tam32,yeni: tam32,x: tam32) -> metin {
     değişken hareket: metin="";
     eğer eski>yeni { hareket=seri_csi(eski-yeni,"A"); }

@@ -114,3 +114,13 @@ yeniden doğrudan seçiliyor. Eşleme ve yazma tek modülde.
 Kılavuz kaynağı, belge bağları ve 1172 sabotaj kaydı geçti, 443 kayıt
 statik çözümleme dışında. Yeniden derleme ve beş ARM açılışıyla 77 sn,
 seri262 129/129 × 2, 22,74 sn.
+
+## Çoklu eş · 23.04
+
+430c30639 ile iki seri uçta da ilk aday komuta bitişti.
+C262-004'ün sınaması bu sürümde rc=2. Listeyi yeni satıra alınca
+calistir_seri262 130/130 ve 11 hücre denetimi her iki tarafta geçti.
+19,67 sn, calistir_kem_os_arm ile toplam 65 sn. build altındaki PC
+kopyasında Dalga 14 ortak öneğine bir harf ekleme ve 25 kapasite
+bozmaları birlikte derlendi. İlk denetim sütun 15'te fazla e buldu,
+rc=1. Bu koşum kapasiteye ulaşmadan durdu.

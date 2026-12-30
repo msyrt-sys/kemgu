@@ -1,6 +1,6 @@
 # Dalga 262 · Seri kabukta satır düzenleme
 İlk 15 tuş dizisinde ARM64 5/15'ten 15/15'e çıktı. x86_64 15/15 kaldı.
-Son ölçümde aynı 129 seri senaryo ve 10 hücre denetimi iki mimaride de doğru.
+Son ölçümde aynı 130 seri senaryo ve 11 hücre denetimi iki mimaride de doğru.
 64 kayıtlık geçmiş, Ctrl+R, Tab ve kod noktasıyla silme ortak kodda.
 İlk turun en çok yankı üreten üç işinde iki konuğun toplamı 153.417 bayttan 17.906 bayta indi.
 
@@ -31,7 +31,7 @@ ARM64'e disk geçmişi eklenmedi.
 
 [Tamamlama](../../drivers/seri/tamamla.kem) tek eşte bileşeni değiştirip
 sağdaki argümanları korur. Birden çok eşte yalnız ortak öneki ekler.
-Dizinlerin sonuna eğik çizgi gelir. İki mimarinin bağları ve kurulu
+Aday listesi ayrı satırda başlar. Dizinlerin sonuna eğik çizgi gelir. İki mimarinin bağları ve kurulu
 programları farklı olabilir. ARM64 baslat adaylarını /ev/bin'den okur.
 Dosya sistemi izinleri ve ad karşılaştırma kuralları değişmedi.
 
@@ -88,8 +88,8 @@ Klavye düzeni, grafik terminal, fiziksel kart ve farklı UART hızları
 ölçülmedi. Alt kabukların veya başka parola okuyucularının satır
 düzenleyicileri değiştirilmedi.
 
-[PL011](codex262_yamalar/C262-001.md), [sarma](codex262_yamalar/C262-002.md)
-ve [kapasite](codex262_yamalar/C262-003.md) için en küçük girdiler ve
+[PL011](codex262_yamalar/C262-001.md), [sarma](codex262_yamalar/C262-002.md), [kapasite](codex262_yamalar/C262-003.md) ile
+[aday listesi](codex262_yamalar/C262-004.md) için en küçük girdiler ve
 uygulanan düzeltmeler kayıtlı. Derleyici kusuru saptanmadı. Dalga
 259'daki yerleşik araç, hata akışı ve grep harf eşleme farkları
 bu çalışmanın dışında.

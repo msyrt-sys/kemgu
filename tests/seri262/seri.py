@@ -18,7 +18,8 @@ from surec_elf import derle
 from terminal import dogrula
 
 HAZIR = b'KABUK_HAZIR\n'
-VERI = {'çığ.txt': 'Türkçe\n'.encode(), 'renk.txt': b'mavi\n'}
+VERI = {'çığ.txt': 'Türkçe\n'.encode(), 'renk.txt': b'mavi\n',
+        'güneş.txt': b'', 'günlük.txt': b''}
 YUKARI, ASAGI, SAG, SOL = ('\x1b[' + k for k in 'ABCD')
 SIL = '\x1b[3~'
 
@@ -73,6 +74,8 @@ def ornekler():
     yield 'düşen kayıt', 'geçmiş ara k0', 'HATA gecmis eslesme yok'
     yield 'en eski kayıt', '!1', 'k1'
     yield 'FAT harf', 'cat veri/ÇI\t', 'Türkçe'
+    # python3 -c 'import os; print(os.path.commonprefix(["güneş.txt","günlük.txt"]))'
+    yield 'çoklu eş', 'echo veri/g\t', 'veri/gün'
     yield 'eksik yol', 'echo veri/zzz\t', 'veri/zzz'
     yield 'sonek', 'echo veri/çX son'+SOL*5+'\t', 'veri/çığ.txt son'
     yield 'dizin', 'cat ver\tç\t', 'Türkçe'
@@ -120,6 +123,11 @@ def dene(ad, gonder, q):
         assert ayrac, (ad, konu, b[-100:])
         if iptal:
             yanit = yanki[-2:]+b'\n'+yanit
+        if konu == 'çoklu eş':
+            # Adaylar yazılan sözcüğe bitişmemeli. Yeniden çizimi de doğrula.
+            aday1, aday2, cizim, yanit = yanit.split(b'\n', 3)
+            assert [aday1, aday2] == ['güneş.txt'.encode(), 'günlük.txt'.encode()], (ad, aday1, aday2)
+            dogrula(ad, konu, cizim, 80, 'echo veri/gün', len('echo veri/gün'))
         if konu == 'arama':
             assert "ara 'çizgi': echo çizgi eski".encode() in yanki
         if konu == 'aramayı bırak':

@@ -1,4 +1,4 @@
-kullan drivers::seri::ekran::{ SeriEkran, SeriCizim, seri_ekran_yeni, seri_ciz, seri_bitir };
+kullan drivers::seri::ekran::{ SeriEkran, SeriCizim, seri_ekran_yeni, seri_ciz, seri_liste, seri_bitir };
 kullan drivers::seri::tamamla::{ TabYeri, tab_yeri, tab_oturum, tab_bag, tab_baslat, tab_dizin, TabEslesme, tab_bul, tab_yaz, kd_program_ekle, kd_tab_ekle };
 kullan drivers::disk::ortak_kur::{ OrtakPlan, ortak_plan };
 kullan drivers::disk::kemgu_kimlik::{ kemgu_turu, kemgu_kimlik };
@@ -3106,7 +3106,7 @@ işlev kd_tab_baglar(d: &değişken KabukDisk,dir: metin) -> Dizi<metin> {
     }
     ver xs;
 }
-işlev kd_tab(d: &değişken KabukDisk,p: &KsKabukSureci,s: &değişken SatirDuzenleyici) -> sonuç<mantıksal,metin> {
+işlev kd_tab(d: &değişken KabukDisk,p: &KsKabukSureci,s: &değişken SatirDuzenleyici,bulunan: Dizi<metin>) -> sonuç<mantıksal,metin> {
     değişken yer: TabYeri=tab_yeri(s);
     değişken program: mantıksal=yanlış;
     eğer metin_uzunluk(yer.onek)>0 {
@@ -3136,12 +3136,10 @@ işlev kd_tab(d: &değişken KabukDisk,p: &KsKabukSureci,s: &değişken SatirDuz
             eğer dizi_boyut(kd_tab_baglar(d,"/mnt"))>0 { kd_tab_ekle(adlar,"mnt/"); }
         }
     }
-    değişken bulunan: Dizi<metin> = [];
     değişken es: TabEslesme=tab_bul(s,yer.ayr,duyarsiz,adlar,bulunan);
     değişken ilk: Dizi<tam32> = es.ilk;
     değişken ortak: tam32=dizi_boyut(ilk);
     eğer dizi_boyut(bulunan)>1 {
-        için ad: bulunan { ekran_cift_yaz(ad); }
         değişken i: tam32=es.ortak;
         eğer i<ortak { ortak=i; }
     }
@@ -14729,7 +14727,12 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             } değilse eğer değil ke_gecmis_tus(ke,satir,ham) {
             değişken o: TusOlayi=kt_satir(ham);
             eğer d.uid>=0 ve kd_tab_mi(o) ve değil satir_ariyor(satir) {
-                eşleş kd_tab(d,&p,&değişken satir) { hata(e) => { ekran_cift_yaz(e); } tamam(v) => { } }
+                değişken adaylar: Dizi<metin> = [];
+                eşleş kd_tab(d,&p,&değişken satir,adaylar) { hata(e) => { ekran_cift_yaz(e); } tamam(v) => { } }
+                eğer dizi_boyut(adaylar)>1 {
+                    eğer hi-1==seri_olay { kis_metin(seri_liste(&değişken uc)); }
+                    için ad: adaylar { ekran_cift_yaz(ad); }
+                }
                 ke_ciz(ke); ke_girdi(ke,satir);
                 eğer hi-1==seri_olay { kd_seri_istem(&değişken uc,ke.istem,satir,ham.kod); }
             } değilse {
