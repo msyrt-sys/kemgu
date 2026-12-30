@@ -479,7 +479,8 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
     eğer ayirici == 0 { ver hata("surec icin UEFI belleği gerekli"); }
     değişken yer: KxsYer = kxs_yer(e.giris);
     değişken toplam: tam32 = kxs_cerceve_sayisi(yer);
-    eğer değil kxs_segmentler(e,yer) { ver hata("ELF surec penceresi veya izinleri"); }
+    // Tek çağıran ks_baslat, ks_elf_plan içinde kxs_segmentler ile
+    // doğrulanmış planı geçirir. Yol, cwd veya nesil değişirse plan yenilenir.
     güvensiz {
         eğer kxs_pid_son == 9223372036854775807 { ver hata("pid siniri"); }
         değişken yuva: tam64 = kxs_yuva_ayir();

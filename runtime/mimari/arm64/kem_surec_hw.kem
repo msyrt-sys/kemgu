@@ -726,13 +726,12 @@ işlev ael_parca(d: &değişken KabukDisk,p: &değişken AelParca) -> tam64 {
     değişken n: tam64=s.dosya_boyu-i;
     eğer n>AEL_PARCA { n=AEL_PARCA; }
     değişken b: Dizi<dtam8> = [];
+    // Ad ve nesil denetimi her parçada yenilenir. do_oku eksikte
+    // hedefe dokunmaz. İlk eksikten sonra bu parça olağan yoldan okunur.
+    değişken a: tam64=0;
     eğer n>0 {
-        değişken e: metin="dosya kisa okuma";
-        eşleş afd_elf_parca(d,p.yol,p.dosya,s.dosya_ofseti+i,n olarak tam32) { hata(h)=>{e=h;} tamam(v)=>{b=v;} }
-        eğer (dizi_boyut(b) olarak tam64)!=n {
-            eğer metin_uzunluk(e)<256 { afd_kopyala(p.hata_yeri,e); }
-            ver 0;
-        }
+        a=afd_elf_ad(d,p.yol);
+        eğer a!=0 ve (kg_oku64(a+16)!=1 veya kg_oku64(a+24)!=p.dosya.boyut) { a=0; }
     }
     iken i<son {
         değişken pa: tam64=ael_sayfa(p.r,s.sanal_adres+i,s.bayraklar);
@@ -740,7 +739,18 @@ işlev ael_parca(d: &değişken KabukDisk,p: &değişken AelParca) -> tam64 {
         // Yalnız dosyada bulunan baytlar. BSS, ael_ayir'ın sıfırlarıdır.
         değişken al: tam64=s.dosya_boyu-i;
         eğer al>4096 { al=4096; }
-        eğer al>0 {
+        eğer al>0 ve (a==0 veya do_oku(afd_havuz(),a,s.dosya_ofseti+i,pa,al)!=al) {
+            eğer dizi_boyut(b)==0 {
+                a=0;
+                değişken e: metin="dosya kisa okuma";
+                eşleş afd_elf_parca(d,p.yol,p.dosya,s.dosya_ofseti+p.bas,n olarak tam32) {
+                    hata(h)=>{e=h;} tamam(v)=>{b=v;}
+                }
+                eğer (dizi_boyut(b) olarak tam64)!=n {
+                    eğer metin_uzunluk(e)<256 { afd_kopyala(p.hata_yeri,e); }
+                    ver 0;
+                }
+            }
             değişken kaynak: tam64=i-p.bas;
             eğer kaynak<0 veya kaynak>(dizi_boyut(b) olarak tam64)-al { ver 0; }
             do_kopyala(pa,afd_veri(b)+kaynak,al);

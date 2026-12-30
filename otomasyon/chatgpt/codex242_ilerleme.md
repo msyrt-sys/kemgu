@@ -11,3 +11,7 @@ Paralel koşum eki gereği tam, geniş ve dayanıklılık takımları çalışt�
 2. 16.10 · Pencere başına ilk on simge codex242_ilk.tsv içinde.
    Büyük ELF Linux oranı ARM64 2,48 ve x86 2,70. En büyük iki
    kalem ael_parca ve memcpy. Seçim yine test_tumu, koşulmadı.
+3. 16.11 · calistir_kem_os_arm ve iki yükleyici penceresi yeşil.
+   Büyük ELF pencere toplamları ARM64 3410368 → 1882120, PC
+   3362455 → 656774. X izni tek başına, ters mimari ve kısa başlık
+   reddedildi. Seçim test_tumu, koşulmadı.
