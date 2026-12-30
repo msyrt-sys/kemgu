@@ -229,7 +229,15 @@ genel çıplak işlev bayt_ustune(hedef: Dizi<dtam8>,yer: tam32,kaynak: Dizi<dta
             değişken src: tam64=*sv+(bas olarak tam64);
             değişken dst: tam64=*hv+(yer olarak tam64);
             eğer ((src|dst)&7)==0 {
-                i=bayt_kopya8(dst,src,n olarak tam64) olarak tam32;
+                değişken k: tam64=0;
+                iken k+128<=(n olarak tam64) {
+                    bayt_kopya8(dst+k,src+k,32);
+                    bayt_kopya8(dst+k+32,src+k+32,32);
+                    bayt_kopya8(dst+k+64,src+k+64,32);
+                    bayt_kopya8(dst+k+96,src+k+96,32);
+                    k=k+128;
+                }
+                i=(k+bayt_kopya8(dst+k,src+k,(n olarak tam64)-k)) olarak tam32;
             }
         }
     }

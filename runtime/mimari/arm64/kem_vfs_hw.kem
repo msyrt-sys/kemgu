@@ -665,9 +665,15 @@ işlev av_fat_mutasyon(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,islem: F
 işlev av_onbellek_tasi(o: AbOkuma,bas: tam64,p: Dizi<FatDegisiklik>,bs: Dizi<FatDegisiklik>,once: AbNesil,son: AbNesil) {
     eğer once.nesil!=son.nesil veya once.bag!=son.bag { ver; }
     değişken asama: tam32=0;
+    // Araya daha geç bir aşama girerse önek orada biter.
+    değişken baslangic: tam32=0;
     iken asama<4 {
-        için s: p {
+        değişken j: tam32=baslangic;
+        iken j<dizi_boyut(p) {
+            değişken s: FatDegisiklik=p[j];
+            j=j+1;
             eğer s.asama==asama {
+                eğer baslangic==j-1 { baslangic=j; }
                 eğer s.yeni_veri {
                     değişken et: tam32=ab_yuva(bas+s.lba)*4;
                     eğer o.etiket[et]==bas+s.lba { o.etiket[et]= -1; }

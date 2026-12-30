@@ -13,3 +13,5 @@ Taban `h0/k119-onar` (e8e6b8111), görev 3532b9f89, dal `codex/dalga229`. Parale
 4–5. Konak karşılaştırması her sürüm için 10 × 10000 işlemdir. 1, 3, 4, 4b, 5 sürümlerinin son imajları ve planları tabanla aynı. 3'ten itibaren ayrıca PC günlük gövdesi ve aygıt çağrıları karşılaştırıldı. AHCI, NVMe ve USB için ayrı QMP pencereleri ile 1 MiB içeriği doğrulandı.
 
 Ek havuz 2. 11.10–11.12. Sektör ekleme, aşama geçişi ve kopya kuyruğu ölçüldü. 128 baytlık grup ve ARM plan öneki ile 16.574 M komut. Dalga 209 izi, 128 işlem ve 100000 işlem eşliği geçti. Normal yardımcıyı çıplak çağrıdan kullanmak E013 verdi, mevcut kopyalama işlevini doğrudan çağırdım. Seçici test_tumu seçti.
+
+Ek havuz 3. 11.12–11.14. Üzerine kopyada hizalı tur ve ARM önbellek taşımasında tamamlanan öneki atlama kaldı. ARM blok okuma denemesinde dağılımlar örtüştü, çıkardım. Taban ile 16/16 sayaç kümesi aynı. 7. imajda ARM 16.268 M, AHCI 39.256 M, NVMe 45.634 M, USB 100.542 M. 100000 işlemde konak planı, iz ve imaj eşit. QEMU'da eski çekirdek beş dilimin her birinde bağımsız model ve fsck denetimini geçti.
