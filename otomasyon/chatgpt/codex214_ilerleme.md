@@ -17,3 +17,9 @@ başlatacağından yalnız bölüm kapılarını çalıştırıyorum.
    denetimini kapatmak 45 dosyayı ve T022 testini, satır başını bir
    geriden almak karışık satır sonları testini kırdı. Sabotajlar yalnız
    build içindeki kopyalarda. T022 dökümünde stderr iki, stdout tek kayıt.
+
+3. 09.07 · Seçim tam takım. İlk üç deney birlikte 460,061 → 451,601 ms
+   (%1,84, kazanç sayılmadı). Son ad önbelleği ve satır sonu denemesi
+   çıkarıldı. 41 ad için geçici listeyi kaldırmak, tabanın aynı IR'da
+   sayılan 61.505 liste kuruluşunu ortadan kaldırıyor. Üç kapı testi
+   geçti. Bir ayrılmış adı değiştirince T024 dizisi kırmızı oldu.

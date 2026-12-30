@@ -43363,35 +43363,80 @@ işlev degersiz_yerlesik_mi(ad: metin) -> mantıksal {
       veya metin_esit(ad, "bellek_al") veya metin_esit(ad, "bellek_kopyala") veya metin_esit(ad, "bellek_serbest");
 }
 işlev ayrilmis_yerlesik_mi(ad: metin) -> mantıksal {
-    // [D-1007] ön eleme: listedeki adlar `_` taşır ya da dört kısa addan biridir. Liste dizisi her ad sorgusunda kuruluyordu.
+    // Aynı 41 adı bayt uzunluğuna göre ara. Her sorguda geçici bir metin dizisi kurma.
     değişken u: tam32 = metin_uzunluk(ad);
-    eğer (u < 3) veya (u > 24) { ver yanlış; }   // [D-1064] en uzunu 23 bayt; n baytlık adı baştan sona taramak kurucuyla kurulan ikilide n²
-    değişken a: tam32 = 0;
-    iken a < u { eğer metin_bayt(ad, a) olarak tam32 == 95 { a = u + 1; } değilse { a = a + 1; } }
-    eğer (a == u) ve ((metin_esit(ad, "bir") veya metin_esit(ad, "sıfır") veya metin_esit(ad, "ifşa") veya metin_esit(ad, "dondur")) == yanlış) { ver yanlış; }
-    // İlk `_`in yeri öneki seçer; bilinen bir önek değilse liste kurulmaz.
-    eğer a > u {
-        değişken k: tam32 = 0;
-        iken metin_bayt(ad, k) olarak tam32 != 95 { k = k + 1; }
-        değişken on: mantıksal = yanlış;
-        eğer k == 4 { on = metin_baslar(ad, "dizi_") veya metin_baslar(ad, "mmio_"); }
-        değilse eğer k == 5 { on = metin_baslar(ad, "kanal_") veya metin_baslar(ad, "soket_") veya metin_baslar(ad, "yetki_"); }
-        değilse eğer k == 6 { on = metin_baslar(ad, "görev_") veya metin_baslar(ad, "vektor_") veya metin_baslar(ad, "bölge_") veya metin_baslar(ad, "tekkez_"); }
-        değilse eğer k == 10 { on = metin_baslar(ad, "sabitsüre_"); }
-        eğer on == yanlış { ver yanlış; }
+    eğer u == 3 {
+        ver metin_esit(ad, "bir");
     }
-    değişken l: Dizi<metin> = ["bir", "bölge_al", "dizi_al", "dizi_boyut", "dizi_ekle",
-        "dizi_kapasite", "dizi_kapasite_ayarla", "dizi_olustur", "dizi_yaz", "dondur",
-        "görev_başlat", "görev_birleştir", "ifşa", "kanal_al", "kanal_gönder",
-        "kanal_oluştur", "mmio_oku16", "mmio_oku32", "mmio_oku64", "mmio_yaz16",
-        "mmio_yaz32", "mmio_yaz64", "sabitsüre_olustur", "sıfır", "soket_baglan",
-        "tekkez_olustur", "vektor_buyuk", "vektor_doldur", "vektor_eleman", "vektor_eleman_yerlestir", "vektor_esit",
-        "vektor_kucuk", "vektor_max", "vektor_min", "vektor_sakla", "vektor_sec", "vektor_topla",
-        "vektor_ve_azalt", "vektor_veya_azalt", "vektor_yukle", "yetki_olustur"];
-    değişken i: tam32 = 0;
-    iken i < dizi_boyut(l) {
-        eğer metin_esit(dizi_al(l, i), ad) { ver doğru; }
-        i = i + 1;
+    eğer u == 5 {
+        ver metin_esit(ad, "ifşa");
+    }
+    eğer u == 6 {
+        ver metin_esit(ad, "dondur");
+    }
+    eğer u == 7 {
+        ver metin_esit(ad, "dizi_al")
+          veya metin_esit(ad, "sıfır");
+    }
+    eğer u == 8 {
+        ver metin_esit(ad, "dizi_yaz")
+          veya metin_esit(ad, "kanal_al");
+    }
+    eğer u == 9 {
+        ver metin_esit(ad, "bölge_al")
+          veya metin_esit(ad, "dizi_ekle");
+    }
+    eğer u == 10 {
+        ver metin_esit(ad, "dizi_boyut")
+          veya metin_esit(ad, "mmio_oku16")
+          veya metin_esit(ad, "mmio_oku32")
+          veya metin_esit(ad, "mmio_oku64")
+          veya metin_esit(ad, "mmio_yaz16")
+          veya metin_esit(ad, "mmio_yaz32")
+          veya metin_esit(ad, "mmio_yaz64")
+          veya metin_esit(ad, "vektor_max")
+          veya metin_esit(ad, "vektor_min")
+          veya metin_esit(ad, "vektor_sec");
+    }
+    eğer u == 11 {
+        ver metin_esit(ad, "vektor_esit");
+    }
+    eğer u == 12 {
+        ver metin_esit(ad, "dizi_olustur")
+          veya metin_esit(ad, "soket_baglan")
+          veya metin_esit(ad, "vektor_buyuk")
+          veya metin_esit(ad, "vektor_kucuk")
+          veya metin_esit(ad, "vektor_sakla")
+          veya metin_esit(ad, "vektor_topla")
+          veya metin_esit(ad, "vektor_yukle");
+    }
+    eğer u == 13 {
+        ver metin_esit(ad, "dizi_kapasite")
+          veya metin_esit(ad, "kanal_gönder")
+          veya metin_esit(ad, "vektor_doldur")
+          veya metin_esit(ad, "vektor_eleman")
+          veya metin_esit(ad, "yetki_olustur");
+    }
+    eğer u == 14 {
+        ver metin_esit(ad, "görev_başlat")
+          veya metin_esit(ad, "kanal_oluştur")
+          veya metin_esit(ad, "tekkez_olustur");
+    }
+    eğer u == 15 {
+        ver metin_esit(ad, "vektor_ve_azalt");
+    }
+    eğer u == 17 {
+        ver metin_esit(ad, "görev_birleştir")
+          veya metin_esit(ad, "vektor_veya_azalt");
+    }
+    eğer u == 18 {
+        ver metin_esit(ad, "sabitsüre_olustur");
+    }
+    eğer u == 20 {
+        ver metin_esit(ad, "dizi_kapasite_ayarla");
+    }
+    eğer u == 23 {
+        ver metin_esit(ad, "vektor_eleman_yerlestir");
     }
     ver yanlış;
 }
