@@ -23,7 +23,7 @@ def kos(w):
     # Ayrı kök ve ayrı ikililer. Çalışma ağacındaki kaynaklara yazılmaz.
     for ad in ('fs','ortak'):
         shutil.copytree(Path('drivers')/ad, w/'drivers'/ad)
-    shutil.copy(D/'model.kem', w/'model.kem')
+    shutil.copy(D/'model.kem.in', w/'model.kem')
     program = derle(w, 'model.kem', 'saglam')
     for i in range(10):
         assert subprocess.check_output([program, str(i)], timeout=10)==b'10000\n'

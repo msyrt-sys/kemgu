@@ -31,7 +31,7 @@ def esle(w):
     for ad in ('fs', 'ortak'):
         shutil.copytree(Path('drivers')/ad, w/'drivers'/ad)
     for ad in ('ara', 'bayt'):
-        shutil.copy(D/(ad+'.kem'), w)
+        shutil.copy(D/(ad+'.kem.in'), w/(ad+'.kem'))
     ara = model.derle(w, 'ara.kem', 'ara')
     with ThreadPoolExecutor(4) as h:
         def dilim(i):
