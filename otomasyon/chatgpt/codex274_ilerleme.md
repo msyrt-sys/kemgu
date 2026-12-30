@@ -44,3 +44,9 @@ Seçici için görev commit'i kullanıldı. Şemsiye veya tam takım
    12 bozma dört aşamada 16 ret üretti. İlk beklentide oturum
    kaybının sıfırlamada da görüneceğini atlamıştım. İkinci koşum
    3,81 sn, KIRMIZI274. Ölçümün ilk turu 4,21 sn (ELF isabeti).
+   Harita commit'i 0b724764e sonrasında seçici 17 hedef verdi.
+   Paralel koşumda iki şemsiye yerine kapanış listesi kullanılıyor.
+
+Ek tur 2 · 01.38 · ARM64 TCG 12 tuş. Satır uzunluğu tek kez alındı.
+F11 23.920 → 16.403, F8 18.646 → 12.756, %125 18.515 → 11.828.
+Dört açılış, FAT ve bozuk imaj geçti. 31,51 sn.

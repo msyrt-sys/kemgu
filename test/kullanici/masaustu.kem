@@ -4430,8 +4430,9 @@ işlev masa_sistem_kaydet(a: &değişken MasaErisim,deger: SistemAyarlari,is: ta
         ortak.us=a.ortak_klavye==1; ortak.f=a.ortak_klavye==2;
     }
     için yazi: ayar_satirlar(ortak) {
+        değişken uzunluk: tam32=metin_uzunluk(yazi);
         değişken i: tam32=0;
-        iken i<metin_uzunluk(yazi) {
+        iken i<uzunluk {
             sis_bayt_koy(is+boy,metin_bayt(yazi,i) olarak tam32); boy=boy+1; i=i+1;
         }
         sis_bayt_koy(is+boy,10); boy=boy+1;
