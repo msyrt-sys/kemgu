@@ -41,6 +41,13 @@ işlev dene() -> tam32 {
         değişken g: Dizi<dtam8> = kayit_verisi(ad,kisa212(),(i+3) olarak tam64,i olarak tam64,sec(4)==0,k);
         değişken j: tam32=0;
         iken j<dizi_boyut(g) { b[i+j]=g[j]; j=j+1; }
+        // OEM baytı: STRA, 223, E. Kısa ad Latin-1 okunur (ß). STRASSE ile eşleşmemeli.
+        eğer sec(12)==0 {
+            değişken oem: Dizi<tam32> = [83,84,82,65,223,69,32,32,32,32,32];
+            // INDEX ve sıfır baytlı uzantı. Dizgide uzantı da nokta da kaybolur.
+            eğer sec(2)==0 { oem=[73,78,68,69,88,32,32,32,0,32,32]; }
+            j=0; iken j<11 { yaz_u8(b,i+dizi_boyut(g)-32+j,oem[j] olarak tam64); j=j+1; }
+        }
         eğer sec(3)==0 {
             // Tek bayt bozma: imza, sıra, sağlama, ad veya öznitelik.
             değişken yeni: tam32=sec(256);

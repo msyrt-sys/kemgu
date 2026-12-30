@@ -80,6 +80,8 @@ işlev ara_hedef(ad: metin) -> AraHedef {
         iken j<n {
             değişken c: tam32=46;
             eğer j>=0 { c=oku_u8(b,a+j); }
+            // 127 üstü bayt ve KANJI işareti (5) burada karara bağlanmaz, ortak
+            // ayrıştırıcıya gider. Bugünkü bire bir katlamada sonuç aynıdır.
             eğer c==0 veya c>127 veya (j==0 ve c==5) { ver 3; }
             eğer p>=h.n { eğer h.ascii { ver 0; } ver 3; }
             değişken t: tam32=h.kod[p];
