@@ -2,8 +2,10 @@
 from pathlib import Path
 import subprocess as sp
 import tempfile
+import os
+import sys
 
-from olc import derle, kos, oku
+from olc import DIZIN, derle, kos, oku
 
 
 def dene(td):
@@ -38,6 +40,35 @@ işlev main() -> tam32 {
     print("PARALEL216 OK · gruplu, 48 dizi, L002, 5 sıralama")
 
 
+
+def sayac(ir):
+    for eski, yeni in [("gorev_basla_kapanis", "ac"), ("gorev_birlestir", "katil"),
+                       ("kanal_al", "al"), ("kanal_gonder", "gonder")]:
+        ad = "@kdl_" + eski + "("
+        if ir.count(ad) < 2:
+            raise ValueError(ad)
+        ir = ir.replace(ad, "@" + yeni + "216(")
+    return ir
+
+
+def havuz(td):
+    exe = derle(td, "havuz", oku("havuz.kem.in"), False, sayac, [DIZIN / "havuz.c"])
+    for n, sinir, acilan, adet in [(8191, 3, 0, 0), (8192, 3, 1, 16), (16384, 3, 3, 32),
+                                  (16384, 0, 0, 32), (16384, 1, 1, 32)]:
+        p = kos(exe, n, env=dict(os.environ, RED216=str(sinir)))
+        bekle = [acilan, acilan, 2*adet + (acilan+1 if adet else 0)]
+        if list(map(int, p.stderr.split())) != bekle:
+            raise ValueError((n, sinir, p.stderr, bekle))
+    if sys.platform.startswith("linux"):
+        p = kos(exe, 16384, env=dict(os.environ, UYKU216="1"))
+        sure, *say = map(int, p.stderr.split())
+        if not 0 <= sure < 10000000 or say != [3, 3, 68]:
+            raise ValueError(p.stderr)
+        print("Boş kanalda 100 ms içinde işçi CPU (ns)", sure)
+    print("HAVUZ216 OK · eşik, açma, birleştirme, tam ve kısmi ret")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir="build") as d:
         dene(Path(d))
+        havuz(Path(d))

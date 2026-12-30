@@ -1,0 +1,13 @@
+kullan stdlib::paralel::{ esle };
+işlev main() -> tam32 {
+    değişken a: Dizi<tam32> = [];
+    değişken n = metin_tam(arg_al(1)) olarak tam32;
+    iken dizi_boyut(a) < n { dizi_ekle(a, dizi_boyut(a)); }
+    değişken b = esle(a, |x: tam32| x+1, 4);
+    değişken j = 0;
+    iken j < n {
+        eğer b[j] != j+1 { ver 1; }
+        j = j+1;
+    }
+    ver 0;
+}

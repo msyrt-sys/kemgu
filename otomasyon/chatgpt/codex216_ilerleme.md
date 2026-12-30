@@ -14,3 +14,9 @@ Seçici önce çalıştırmasız denetleniyor. Tam takımı seçtiğinde yalnız
    kırpma, dört öğe, kesirli sınır, eşleme, indirgeme ve taramada yedi
    derlenir bozmaya sırasıyla 2, 4, 5, 7, 2, 3, 2 verdi. Seçim `test_tumu`.
    Dalga 185'in .in örnekleri tarihsel kıyas ve çağrı sayacı için korundu.
+3. 09.03 · 8192 öğe sınırı, koşucu başına en az 4096 öğe, kanal havuzu.
+   Eşik deneyinde 8192 × 512 için 3,34 → 2,01 ms. Kapıda 100 ms
+   boş bekleyişte işçi 0 ns işlemci kullandı. Açma ve katılma eşit,
+   ilk ve ikinci açmanın reddi ayrı geçti. Eşiği bir kaydırma 0/0/0,
+   parça sayısını yarılama 1/1/18 verdi (beklenen 1/1/34). İkisi de
+   kırmızı. C216-001 SIGABRT, C216-002 DRF008. Seçim `test_tumu`.

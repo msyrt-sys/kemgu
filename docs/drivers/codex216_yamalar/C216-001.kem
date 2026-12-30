@@ -1,0 +1,7 @@
+kullan stdlib::temel::denetli::{ panikle };
+işlev main() -> tam32 {
+    eşleş görev_başlat(|| { panikle("C216-001"); ver 0; }) {
+        tamam(g) => { görev_birleştir(g); yazdir_metin("katildi"); ver 0; }
+        hata(_) => { ver 1; }
+    }
+}

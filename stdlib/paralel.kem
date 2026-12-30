@@ -163,26 +163,87 @@ genel işlev sirala(a: Dizi<tam32>, pay: tam32) -> Dizi<tam32> {
     ver sirala_dallar(a, pay_sinirla(pay));
 }
 
-// Her geri çağrı aynı girdi için aynı değeri vermeli. Dizi yakalayan
-// kapanış birden çok işçiye kopyalanamaz (L002).
-genel işlev esle(a: Dizi<tam32>, f: işlev(tam32) -> tam32, pay: tam32) -> Dizi<tam32> {
-    değişken n = dizi_boyut(a);
-    değişken p = pay_sinirla(pay);
-    değişken b: Dizi<tam32> = dizi_olustur(n);
-    eğer p > 1 ve n >= 8192 {
-        değişken sag = parcala(a, n/2, n);
-        eşleş görev_başlat(|| esle(sag, f, p-p/2)) {
+// Her ileti baştaki indisi ve kendine ait veriyi birlikte taşır.
+// Boş dizi bitiş işaretidir. Boş kuyrukta kanal_al uyur.
+işlev esle_isci(giris: kanal<Dizi<tam32>>, cikis: kanal<Dizi<tam32>>, f: işlev(tam32) -> tam32) -> tam32 {
+    iken doğru {
+        değişken parca: Dizi<tam32> = kanal_al(giris);
+        eğer dizi_boyut(parca) == 0 { ver 0; }
+        değişken i = 1;
+        iken i < dizi_boyut(parca) {
+            parca[i] = f(parca[i]);
+            i = i+1;
+        }
+        kanal_gönder(cikis, parca);
+    }
+    ver 0;
+}
+
+// Görev tutamaçları yığında kalır. Başlatma reddinde yalnız açılmış
+// işçiler ve ana görev çalışır. İki kanal da bütün parçaları alabilir.
+işlev esle_kur(a: Dizi<tam32>, f: işlev(tam32) -> tam32, blok: tam32, p: tam32, acik: tam32,
+               giris: kanal<Dizi<tam32>>, cikis: kanal<Dizi<tam32>>) {
+    eğer acik+1 < p {
+        eşleş görev_başlat(|| esle_isci(giris, cikis, f)) {
             tamam(g) => {
-                değişken sol = esle(parcala(a, 0, n/2), f, p/2);
-                değişken son: Dizi<tam32> = görev_birleştir(g);
-                için x: sol { dizi_ekle(b, x); }
-                için y: son { dizi_ekle(b, y); }
-                ver b;
+                esle_kur(a, f, blok, p, acik+1, giris, cikis);
+                görev_birleştir(g);
+                ver;
             }
             hata(_) => { }
         }
     }
-    için x: a { dizi_ekle(b, f(x)); }
+    değişken i = 0;
+    değişken n = dizi_boyut(a);
+    iken i < n {
+        değişken boy = n-i;
+        eğer boy > blok { boy = blok; }
+        değişken parca: Dizi<tam32> = dizi_olustur(boy+1);
+        dizi_ekle(parca, i);
+        değişken bitis = i+boy;
+        iken i < bitis {
+            dizi_ekle(parca, a[i]);
+            i = i+1;
+        }
+        kanal_gönder(giris, parca);
+    }
+    i = 0;
+    iken i <= acik {
+        değişken dur: Dizi<tam32> = [];
+        kanal_gönder(giris, dur);
+        i = i+1;
+    }
+    esle_isci(giris, cikis, f);
+}
+
+// İşçiler ancak bağımsız veride çalışır. Derleyici değişebilir bir
+// dizi yakalayan kapanışın birden çok işçiye geçmesini reddeder (L002).
+genel işlev esle(a: Dizi<tam32>, f: işlev(tam32) -> tam32, pay: tam32) -> Dizi<tam32> {
+    değişken n = dizi_boyut(a);
+    değişken p = pay_sinirla(pay);
+    değişken b: Dizi<tam32> = dizi_olustur(n);
+    eğer p <= 1 veya n < 8192 {
+        için x: a { dizi_ekle(b, f(x)); }
+        ver b;
+    }
+    eğer p > n/4096 { p = n/4096; }
+    değişken blok = 1 + (n-1)/(8*p);
+    değişken adet = 1 + (n-1)/blok;
+    değişken giris: kanal<Dizi<tam32>> = kanal_oluştur(adet+p);
+    değişken cikis: kanal<Dizi<tam32>> = kanal_oluştur(adet);
+    esle_kur(a, f, blok, p, 0, giris, cikis);
+    değişken i = 0;
+    iken i < n { dizi_ekle(b, 0); i = i+1; }
+    iken adet > 0 {
+        değişken parca: Dizi<tam32> = kanal_al(cikis);
+        değişken bas = parca[0];
+        i = 1;
+        iken i < dizi_boyut(parca) {
+            b[bas+i-1] = parca[i];
+            i = i+1;
+        }
+        adet = adet-1;
+    }
     ver b;
 }
 
