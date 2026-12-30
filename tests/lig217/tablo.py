@@ -9,6 +9,8 @@ DENEY = {
     'lig': KOLLAR,
     'tur2': 'K R RG RGZ D DA SD STB SGTB'.split(),
     'tur3': 'K P C'.split(),
+    'tekrar': 'K R W S Y STY STYB Z C CPP N'.split(),
+    'cikis': 'K C J S JS JST JSB JSTB'.split(),
     'ir': 'K S G H T A U I F SGHTAUIF'.split(),
     'ince': 'K R W D E M B ST SG SA STA'.split(),
     'ek': 'K Y SY STY STYB V Z VZ SGVZ'.split(),
@@ -40,6 +42,10 @@ def kontrol():
     taban = oku_tablo('lig')
     for ad, kollar in DENEY.items():
         isler = EK if ad == 'ek' else ISLER
+        if ad == 'tekrar':
+            isler = 'bagac satranc canta lru sobel topo lz4 oncelik kume arama'.split()
+        if ad == 'cikis':
+            isler = ['bagac', 'satranc']
         if ad in ('tur2', 'tur3'):
             isler = ['seyrek', 'fark', 'fft']
         for anahtar, satir in oku_tablo(ad, isler).items():

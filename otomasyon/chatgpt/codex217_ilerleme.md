@@ -61,3 +61,18 @@ eklemek çıktıyı korudu, ARM64 14394 > 10180 ve LLVM 47255 > 32782.
 Üç koruma ve sıfır süre ile birlikte 40 kırmızı denetim.
 ASan ve UBSan ile iki yerel karşılığın 204 çıktı ve 24 ret örneği geçti.
 Haritadan önce seçici test_tumu önerdi.
+
+## 5. Bulgular ve ek doğrulama
+
+09.24 · 11 küçük örnek --check ile geçti, kemgu ve codegen aynı IR'ı
+üretti. 10 iş 61 tekrar ve 3 boyla yeniden ölçüldü. Sırt çantasında
+STY → STYB iki koşumda da 1,18×. B-ağacı ve satranç için 61 tekrarlı
+çıkış deneyi eklendi. Satrançta J ilk ölçümde 1,025×, ikinci ölçümde
+1,07×. Eşik altında kalan ölçüm kazanç sayılmadı. Belgeler envanteri
+yalnız kök ve belgeler altını kapsadığı için yeni satır gerekmiyor.
+
+Harita commit'inden sonra test_secili TABAN=b8b5622eb sekiz hedef seçti.
+Kayıt geçti, 1068 canlı satır ve 1024 kapı. Köprü kart ve 323 test geçti.
+İlk koşumda üretilen yüzey haritası ve ayrı sabotaj158 koşumunda envanter
+güncel değildi. Altın 4585 satırda 0 fark, kapi178, kapsam 631/631 ve
+taşınabilirlik 187 dosya geçti.
