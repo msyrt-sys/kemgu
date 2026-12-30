@@ -23,6 +23,7 @@ def boz(td, ad, once, sonra, kod):
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir="build") as d:
         boz(Path(d), "gruplu", "ver -1; }\n    eğer j >= 0", "ver 0; }\n    eğer j >= 0", 2)
+        boz(Path(d), "gruplu", "görüldü[x - alt] = 1;", "görüldü[x - alt] = 0;", 10)
         for eski, yeni, kod in [
             ("eğer i < 0 { i = 0;", "eğer i < 0 { i = 1;", 4),
             ("sirala_dort(v));", "v);", 5),

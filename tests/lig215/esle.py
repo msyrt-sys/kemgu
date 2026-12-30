@@ -83,6 +83,8 @@ BOZ = {
     ],
     'regex': [('ara215','vektor_veya_azalt(d) { i = i + 32;', 'vektor_veya_azalt(d) { i = i + 48;')],
     'json': [
+    ('oku215','son > 7 + (ilk olarak tam64)', 'son > 8 + (ilk olarak tam64)'),
+    ('oku215','son < 0 veya son > 9 veya m >','son < 0 veya son > 9 veya m <'),
     ('oku215','metin_baytlardan(b, 1, n - 2)','metin_baytlardan(b, 0, n - 2)'),
     ('yaz215','d[i] = çift[k * 2 + 1];\n    eğer k >=', 'd[i] = 48;\n    eğer k >='),
     ('oku215','son == 8 ve ilk == bas','son == 7 ve ilk == bas'),
@@ -99,6 +101,7 @@ BOZ = {
     ('kucukharf','metin_duz_harf(s, 73)','metin_duz_harf(s, 105)'),
     ('buyukharf','metin_duz_harf(s, 105)','metin_duz_harf(s, 73)'),
     ('bol_metin','baş = i + 1;\n                i = baş;', 'baş = i;\n                i = i + 1;'),
+    ('birlestir_liste','dizi_ekle(d, ayir);','dizi_ekle(d, 33);'),
     ('birlestir_liste','dizi_ekle(d, kaynak[i]);','dizi_ekle(d, kaynak[0]);'),
     ('tekrarla','tur < n {\n                değişken i = 0;', 'tur < n - 1 {\n                değişken i = 0;'),
     ('kod_noktalari','vektor_min(v) >= 0 { son = dene; }','vektor_min(v) >= 0 { son = dene - 1; dene = son + 1; i = i + 1; }'),
@@ -112,6 +115,7 @@ BOZ = {
     ('tek215','dizi_ekle(kısa, x);','dizi_ekle(kısa, xs[0]);'),
     ('uye215','veya g veya h veya j','veya g veya j'),
     ('bul215','eğer c { ver değer(i + 2); }','eğer c { ver değer(i + 1); }'),
+    ('tablo_son','ve kapasite > 0 { ver anahtar; }', 've kapasite > 0 { ver 0; }'),
     ('tablo_var_mi','eş | vektor_esit(h, sıfırlar)','vektor_esit(h, sıfırlar)'),
 ]}
 

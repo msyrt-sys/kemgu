@@ -20,3 +20,18 @@ genişlerse paralel koşum eki uyarınca yalnız bölüm kapıları çalıştı.
   Dörtlüde üçüncüyü, büyük birleştirmede sağ adayı, İ'nin ikinci baytını,
   ASCII kuyruğunu ve ilk tekrar bloğunu bozmak ayrı ayrı FARK verdi.
   Seçici test_tumu döndürdü.
+
+## 2. En büyük on fark · 10.08
+
+- 215 tablosunda C/son oranına göre iki genel küme, altı tablo, 19 haneli
+  okuma ve kısa birleştirme. 32 ve 64 karşılaştırmaya açma büyük kümede
+  0,42× ve 0,27×, kuyruk örtüşmesi 0,39×, koşulsuz tam tarama 0,40×.
+  Genel gövde korunuyor. Ayrı tam32 işlevi 3246 → 1188 ns ve 44376 → 11760 ns.
+- İşaretsiz aralık sınaması büyük tablo kurulumunda 1,21×, büyütmede 1,32×.
+  Küçük boylarda kazanç yok. Çakışmayı ayıran yardımcı 0,65–0,81×, kaldırıldı.
+  İkinin kuvvetinde maske 1,07–1,45×, hiz180'in bir kalan sözleşmesiyle
+  uyumsuz olduğundan tutulmadı. JSON 59,16 → 25,66 ns, liste 93,39 → 73,48 ns.
+- lig215 (33 bozma), hiz180, paralel216 ve 9 geçici bozma yeşil.
+  İlk tablo bozması sınır paniğine düştü. Yanlış yuva yazdıran ikinci
+  bozma tablo_son tur 7'de FARK verdi. Diğer yeni bozmalar yoğun küme,
+  ayraç, tam64 son rakamı ve üst sınır. Seçici test_tumu döndürdü.
