@@ -8,3 +8,4 @@
 - 3 · On gecikmeli seri istem, üç tekrar, CPU 18. Okuma 90 → 20, en az süre 0,830 → 0,767 sn. Bölünmüş istem, erken çıkış ve eş hatası geçti. Eşin ayrı durum bildirdiği yolda yoklama korundu.
 - 4 · Kanal çiftinde CPU 16,17 ile tek işçi 26,480 ve 26,573 sn, iki işçi 14,564 sn. İlk denemede make değişkeni erken değerlendiğinden -j2 de tek işçi seçti. Gecikmeli değerlendirmeyle iki işçi doğrulandı. Üçünde de 87 koşu, 16 kanal komutu. İkinci çalıştırıcının 41. iletisini yanlışlıkla kabul eden bozma kırmızı.
 - 5 · İki kök, iki düzey alt make, tam dolu gerçek havuz. Düz ve ağırlıklı kipte iki başarılı grafik, iki çıkış 17 ve iki kilitlenme bozması geçti. Pay kayıtları boşaldı. Dalga kapısında 12 test 4,737 sn. D-1703 üretim kuralı değişmedi.
+- Ek ölçüm · PVH ve UEFI kabukları aynı ekran kâhinini çağırıyor. Üç çözünürlükte 12 kareyi üçer kez karşılaştırdım. Piksel kümesi, ilk farklı konum, kanal ve yüksek bayt denetimi korundu. Üç turda da RGB özetleri birebir eşit.

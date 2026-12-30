@@ -144,22 +144,21 @@ def karsilastir(px, beklenen, gen):
     # Her piksel için üç kanalın farkını tek baytta birleştir.
     if len(px) == 3 * len(beklenen):
         try:
-            renkler = array('I', beklenen)
+            renkler = beklenen if isinstance(beklenen, array) and beklenen.typecode == 'I' else array('I', beklenen)
         except OverflowError:
             renkler = None
         if renkler is not None and renkler.itemsize == 4:
-            if sys.byteorder == 'little':
-                renkler.byteswap()
             ham = renkler.tobytes()
-            ust = ham[0::4]
-            if px[0::3] == ham[1::4] and px[1::3] == ham[2::4] and px[2::3] == ham[3::4] and ust.count(0) == len(ust):
+            ust_indis, r, g, b = (3, 2, 1, 0) if sys.byteorder == 'little' else (0, 1, 2, 3)
+            ust = ham[ust_indis::4]
+            if px[0::3] == ham[r::4] and px[1::3] == ham[g::4] and px[2::3] == ham[b::4] and ust.count(0) == len(ust):
                 return 0, None
             # Büyük tamsayılarda XOR ve OR, baytlar arasında taşıma yapmaz.
             # Beklenenin yüksek baytı sıfır değilse o piksel de farklıdır.
             maske = int.from_bytes(ust, "little")
-            for kanal in range(3):
+            for kanal, i in enumerate((r, g, b)):
                 maske |= (int.from_bytes(px[kanal::3], "little")
-                          ^ int.from_bytes(ham[kanal+1::4], "little"))
+                          ^ int.from_bytes(ham[i::4], "little"))
             farklar = maske.to_bytes(len(ust), "little")
             i = len(ust) - len(farklar.lstrip(b"\0"))
             gercek = int.from_bytes(px[3*i:3*i+3], "big")
@@ -185,7 +184,9 @@ def kabuk_goruntu(akis, girdi='', imlec=None, gen=640, yuk=480, geriye=0):
     else:
         satir=('> '+girdi[bas:]).ljust(sut)[:sut]
         for c,ch in enumerate(satir):izg[y*sut+c]=(ord(ch),False)
-    img=[arka]*(gen*yuk)
+    # RGB değerleri 24 bit. Karşılaştırmada tekrar bir milyon Python
+    # tamsayısını dönüştürmek yerine aynı sıkı dizinin kopyasını kullan.
+    img=array('I', [arka])*(gen*yuk)
     # Hücreler örtüşmez. Aynı glifi aynı renklerde yalnız bir kez hesapla.
     glifler = {}
     for i, (kod, hata) in enumerate(izg):
@@ -196,7 +197,7 @@ def kabuk_goruntu(akis, girdi='', imlec=None, gen=640, yuk=480, geriye=0):
             hucre = [arka] * (fw * fh)
             on_renk = 0xFF5555 if hata else on
             glif_ciz(hucre, fw, fh, font, 0, 0, kod, arka if ters else on_renk, on if ters else arka)
-            glifler[anahtar] = [(j, hucre[j*fw:(j+1)*fw]) for j in range(fh)
+            glifler[anahtar] = [(j, array('I', hucre[j*fw:(j+1)*fw])) for j in range(fh)
                                 if any(v != arka for v in hucre[j*fw:(j+1)*fw])]
         baslangic = (8+r*fh)*gen + 8+c*fw
         for j, renkler in glifler[anahtar]:
