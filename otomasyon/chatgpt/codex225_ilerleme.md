@@ -19,3 +19,14 @@ altında. En çok -j2. Tam, geniş ve dayanıklılık takımı yok.
 - Taban calistir_lig217 rc=2. Eşlik, 12 × 4 olumsuz, tablo bozması,
   34 LLVM tavanı geçti. ARM64 tavanında ilk duruş lz4 11689 > 6901.
   34 satırı ayrı karşılaştırınca bulanik ve sobel de tavan dışında.
+
+## 2 · 10.05–10.09
+
+- C217-001 için yalnız sayaca göre koşulsuz yazan satırda son artış
+  nsw. LCS'de artışın tek başına yararı yoktu, koşullu yazma dışarıda.
+- C217-002 için dolaylı dizinin ve uçların ön taraması, yazılan bütün
+  tamponlarla iki yönde uzaklık. C217-003 için iki ara indis, ara
+  taşma denetimi ve 64 bit adres hesabı. İlk sürümde FFT 1,26 kat,
+  geniş adresle 1,40 kat. codex225_uc.tsv 41 tekrarlı karşılaştırma.
+- build/d225/b2 ile lig680 geçti. 27 işlev, 29 değer ve 12 aile.
+  Seçici test_tumu gösterdi, çalıştırılmadı. Bozmalar bölüm 4'te.
