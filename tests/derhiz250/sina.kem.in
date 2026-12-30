@@ -32,8 +32,21 @@ işlev agac_sina(p: &değişken Ayr, q: &değişken Ayr) -> tam32 {
     eğer (p.sayi_surum != 0) veya (lit_agaci_mi(p, y) == yanlış) { ver 21; }
     ver 0;
 }
+işlev arama_sina(p: &değişken Ayr) -> tam32 {
+    eğer ciplak_mi(p, 2) != 0 { ver 31; }
+    dizi_ekle(p.g_ciplak, 2);
+    dizi_ekle(p.g_ciplak, 7);
+    dizi_ekle(p.g_ciplak, 9);
+    eğer ciplak_mi(p, 2) != 1 { ver 32; }
+    eğer ciplak_mi(p, 7) != 1 { ver 33; }
+    eğer ciplak_mi(p, 9) != 1 { ver 34; }
+    eğer (ciplak_mi(p, 1) + ciplak_mi(p, 8) + ciplak_mi(p, 10)) != 0 { ver 35; }
+    ver 0;
+}
 işlev main() -> tam32 {
     değişken p: Ayr = ayr_olustur("");
     değişken q: Ayr = ayr_olustur("");
+    değişken r: tam32 = arama_sina(&değişken p);
+    eğer r != 0 { ver r; }
     ver agac_sina(&değişken p, &değişken q);
 }

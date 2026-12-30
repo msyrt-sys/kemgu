@@ -1,0 +1,20 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -21842,9 +21842,12 @@
+ // D-255: idx çıplak işlev mi? (g_ciplak listesi). Çıplak → region-prologue SKIP.
+ işlev ciplak_mi(p: &değişken Ayr, idx: tam32) -> tam32 {
+-    değişken n: tam32 = dizi_boyut(p.g_ciplak);
+-    değişken i: tam32 = 0;
+-    iken i < n {
+-        eğer dizi_al(p.g_ciplak, i) == idx { ver 1; }
+-        i = i + 1;
++    // parse_islev_genel yeni düğüm numaralarını artan sırada ekler. Arşiv sırayı korur.
++    değişken sol: tam32 = 0;
++    değişken sag: tam32 = dizi_boyut(p.g_ciplak);
++    iken sol < sag {
++        değişken orta: tam32 = sol + (sag - sol) / 2;
++        değişken dugum: tam32 = dizi_al(p.g_ciplak, orta);
++        eğer dugum == idx { ver 1; }
++        eğer dugum < idx { sol = orta + 1; } değilse { sag = orta; }
+     }
+     ver 0;

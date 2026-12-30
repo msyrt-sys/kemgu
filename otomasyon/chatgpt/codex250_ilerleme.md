@@ -12,3 +12,7 @@ tutuyorum. Yalnızca `build/` altındaki kopyaya uygulanıyorlar. Ürün değiş
    bayt. Dört girdide bayt eşliği geçti. İç sınama çıkış 0, arşiv geçersiz
    kılmasını kaldırınca 19, sürümü ilerletmeyince 14. İlk seçici önizlemesi
    eşlenmemiş yama için tam takım seçti. Çalıştırma harita kaydına ertelendi.
+2. **Çıplak işlevler.** Boş liste, ilk, orta, son, aradaki ve iki uçtaki
+   eksik değerler geçti. Eşleşmede 0 döndüren aday çıkış 32 verdi.
+   64/128/256/512 işlevde arama 64 255 / 148 888 / 341 041 / 771 594
+   komut. Sonuncunun tabanı 13 874 129. Dört IR ve tanı aynı.
