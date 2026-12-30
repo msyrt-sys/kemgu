@@ -16,14 +16,30 @@ işlev bildir(ad: metin,bas: tam64) {}
 işlev main() -> tam32 { ver kullanici_main(0,0) olarak tam32; }
 """
     boz(w, 'yuva', yuva, [('kayip', 'tcp_al(&değişken y.bag,v,b,0,5);', '', 41)])
+    eth = Path('drivers/ag/eth.kem').read_text(encoding='utf-8') + """
+kullan drivers::ortak::bayt::{ bayt_sifir } olarak tampon;
+işlev main() -> tam32 {
+    // Python: (0x665544332202).to_bytes(6, 'little').hex() = 022233445566.
+    değişken b: Dizi<dtam8> =bayt_sifir(8);
+    eth_mac_yaz(b,1,0x665544332202);
+    eğer (b[0] olarak tam32)!=0 veya (b[7] olarak tam32)!=0 veya (b[1] olarak tam32)!=2
+        veya (b[4] olarak tam32)!=68 veya (b[5] olarak tam32)!=85 veya (b[6] olarak tam32)!=102 { ver 51; }
+    eğer eth_mac(b,1)!=0x665544332202 { ver 52; }
+    ver 0;
+}
+"""
+    boz(w, 'mac', eth, [('ust', 'i+4,m>>32', 'i+4,m>>24', 51)])
     test = (D/'eslik.kem.in').read_text(encoding='utf-8')
-    dene(w, 'paket', 'kullan drivers::ag::bayt::{ ag_saglama, ag_saglama_iki, ag_kopyala };\n'
+    dene(w, 'paket', 'kullan drivers::ag::bayt::{ ag_saglama, ag_saglama_iki, ag_kopyala, ag_be32 };\n'
          + test.replace('ADET', '100000'))
     print('100000 paket ve iki tampon eşit')
     kaynak = Path('drivers/ag/bayt.kem').read_text(encoding='utf-8')
     kod = kaynak+'\n'+test.replace('ADET', '128')
     dene(w, 'saglam', kod)
     for ad, eski, yeni, rc in [
+            ('ortusme', 'fark<=0 veya fark>=', 'doğru veya fark>=', 36),
+            ('kopya', 'vektor_sakla(hedef,h+', 'vektor_sakla(hedef,h+1+', 35),
+            ('sira', 'vektor_eleman(x,0) olarak tam64)<<24', 'vektor_eleman(x,0) olarak tam64)<<23', 38),
             ('sekiz', 'vektor_eleman(x,14)', 'vektor_eleman(x,13)', 33),
             ('bol', 'eğer (n&1)!=0', 'eğer yanlış', 34),
             ('ikinci', 'ag_saglama(b,j,m,0)', 'ag_saglama(b,j,m,ilk)', 34),

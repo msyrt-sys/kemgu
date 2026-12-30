@@ -31,3 +31,7 @@ geniş takım ve dayanıklılık koşulmadı. Teslim takımını entegrasyon ko�
 - 6 · calistir_ag230 ilk koşu 30,27 sn (ölçüm ve eşlik 3,51 sn).
   Altı pencere için sıfır, tavan+1 ve eksik küme reddedildi. Yerinde
   işlemin kopyayla aynı maliyete çıkması da reddedildi. Seçici test_tumu.
+- Ek tur 2 · TCP TX/RX kopyası, başlık okuma ve MAC. 1400 bayt
+  TX/RX ARM64 5291/4395, x86_64 6712/5758. Sıkışık 32 bitlik okuma
+  kaldı. 16 bitlik okuma ve MAC okuma denemeleri çıkarıldı. MAC üst
+  sözcük 51, örtüşme 36, kopya 35, sıra 38. Seçici test_tumu seçti.

@@ -8,7 +8,14 @@ genel çıplak işlev ag_b8(b: Dizi<dtam8>,i: tam32) -> tam32 { ver (dizi_al(b,i
     ver ((x>>24)|((x>>8)&0xff00)|((x&0xff00)<<8)|(x<<24)) olarak tam64;
 }
 genel çıplak işlev ag_be16(b: Dizi<dtam8>,i: tam32) -> tam32 { ver (ag_b8(b,i)<<8)|ag_b8(b,i+1); }
-genel çıplak işlev ag_be32(b: Dizi<dtam8>,i: tam32) -> tam64 { ver ((ag_be16(b,i) olarak tam64)<<16)|(ag_be16(b,i+2) olarak tam64); }
+genel çıplak işlev ag_be32(b: Dizi<dtam8>,i: tam32) -> tam64 {
+    eğer ag_dizi_adres(b,1)!=0 {
+        değişken x: vektör<dtam8,4> = vektor_yukle(b,i);
+        ver ((vektor_eleman(x,0) olarak tam64)<<24)|((vektor_eleman(x,1) olarak tam64)<<16)
+            |((vektor_eleman(x,2) olarak tam64)<<8)|(vektor_eleman(x,3) olarak tam64);
+    }
+    ver ((ag_be16(b,i) olarak tam64)<<16)|(ag_be16(b,i+2) olarak tam64);
+}
 genel çıplak işlev ag_y8(b: Dizi<dtam8>,i: tam32,v: tam64) { dizi_yaz(b,i,((v&255) olarak tam32) olarak dtam8); }
 genel çıplak işlev ag_y16(b: Dizi<dtam8>,i: tam32,v: tam64) {
     yaz_le16(b,i,((v>>8)&255)|((v&255)<<8));
@@ -95,6 +102,16 @@ genel çıplak işlev ag_kopyala(hedef: Dizi<dtam8>,h: tam32,kaynak: Dizi<dtam8>
         değişken b: tam64=ag_dizi_adres(kaynak,1);
         eğer a!=0 ve b!=0 {
             değişken i: tam64=0;
+            // Örtüşen kopyada hedef kaynak içinden başlarsa bir sonraki
+            // okuma az önce yazılan baytı görmelidir. O yolu sıralı tut.
+            değişken fark: tam64=(a+(h olarak tam64))-(b+(k olarak tam64));
+            eğer fark<=0 veya fark>=(n olarak tam64) {
+                iken i+32<=(n olarak tam64) {
+                    değişken parca: vektör<dtam8,32> = vektor_yukle(kaynak,k+(i olarak tam32));
+                    vektor_sakla(hedef,h+(i olarak tam32),parca);
+                    i=i+32;
+                }
+            }
             iken i<(n olarak tam64) {
                 değişken src: *dtam8=(b+(k olarak tam64)+i) olarak *dtam8;
                 değişken dst: *dtam8=(a+(h olarak tam64)+i) olarak *dtam8;
