@@ -11,3 +11,5 @@ Başlangıç 30 Aralık 12.39, ARM64 Linux, dal `codex/dalga234`. Taban `h0/k119
 3. 12.46. Günlüğün sekiz ayrı açılışında yazma, yeniden oynatma, silme, hatalı toplu istek, yarım ve bozuk kaydın korunması geçti. RLE için beş çift yön ve altı ret. dogrula.sh ve altı projenin kapısı geçti. Değer yerine anahtar yazma 51, koşuyu iki artırma 61. test_secili rc=2, yüzey tablosu bayat.
 
 4. 12.49. Öncelik ve parantezli yorumlayıcı, yasal hamle listesi, iki küreli PGM ve kesirli dönüşüm eklendi. Satranç kâhini ışınlarla aday üretir, KEMGU tüm hedefleri dener. Şah açan geçiş, rok, terfi ve mat dahil 8 konum eşit. dogrula.sh ve on projenin kapısı geçti. Çarpma, son sütunlar, parlaklık ve sıcaklık ofseti bozulunca 71, 81, 91, 101. test_secili rc=2, yüzey tablosu bayat.
+
+5. 12.50. Çerçeveli akış kipinde de 57 yanıt bayt bayt eşit. taskset -c 5, bir ısınma sonrası 11 ölçümün en küçüğü. İlk tam tabloda K/P oranları sik 9,26, ara 5,35 ve depo 4,73 ile başta. Kalanları 0,02–1,21. Ham veriler build/234-ilk.tsv. dogrula.sh ve calistir_ornek234 geçti. test_secili rc=2, yüzey tablosu bayat.

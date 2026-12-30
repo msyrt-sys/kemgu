@@ -34,6 +34,11 @@ def dene(ikili, ad, girdi, cevap=None, kod=0):
     return veri
 
 
+def cerceve(s):
+    b = s.encode()
+    return f"{len(b)}\n".encode() + b
+
+
 def sinamalar(ikili):
     iyi = {
         "hamle": ["7k/8/8/8/8/8/8/K7 w - -",
@@ -79,6 +84,12 @@ def sinamalar(ikili):
             dene(ikili, ad, s)
         for s in kotu[ad]:
             dene(ikili, ad, s, kod=1)
+        gir = b"".join(cerceve(s) for s in ornekler)
+        bekle = b"".join(b"0 " + cerceve(ARACLAR[ad](s)) for s in ornekler)
+        p = subprocess.run([ikili, ad, "--akis"], input=gir, capture_output=True,
+                           timeout=5, check=True)
+        if p.stdout != bekle:
+            raise AssertionError((ad, "akış"))
         print(ad, len(ornekler), "eşlik", len(kotu[ad]), "ret")
     # Python yeniden serileştirirken özgün sayı ve kaçış yazımını değiştirebilir.
     dene(ikili, "json", r'[1.00,"\u00e7"]', '[\n  1.00,\n  "\\u00e7"\n]')

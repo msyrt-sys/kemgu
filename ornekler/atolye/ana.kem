@@ -31,6 +31,18 @@ işlev main() -> tam32 {
     eğer arg_sayi() == 4 ve arg_al(1) == "gunluk" ve arg_al(2) != "" {
         ver bildir(gunluk(arg_al(2), arg_al(3)));
     }
+    // Aynı süreçte birden çok belge. Uzunluk öneki, verinin içine
+    // satır sonu konmasına izin verir. Dosya ve akış 1 MiB ile sınırlı.
+    eğer arg_sayi() == 3 ve arg_al(2) == "--akis" {
+        iken doğru {
+            eşleş siradaki() {
+                hata(m) => { ver akis_sonu(m); }
+                tamam(s) => {
+                    eğer değil cevapla(calistir(arg_al(1), s)) { ver 3; }
+                }
+            }
+        }
+    }
     eğer arg_sayi() == 3 { ver bildir(calistir(arg_al(1), arg_al(2))); }
     eğer arg_sayi() == 4 ve arg_al(2) == "--dosya" {
         eşleş dosyadan(arg_al(3)) {
