@@ -1,4 +1,5 @@
 """Tek vCPU TCG. Dalga 207'nin pencereleri, 227'nin SSH ve TLS kayıtları."""
+import argparse
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -11,24 +12,37 @@ PC = Path('build/onbellek197_pc')
 ADET = dict(arp_y=128, arp_a=128, udp_y=32, udp_a=32, tcp_y=32, tcp_a=32)
 
 
-def olc(arm):
+def pencere(arm, dosya, adet):
     with TemporaryDirectory(dir='build', prefix='ag230-') as td:
-        return olc227.kos(Path(td).resolve(), PC, arm, olc227.OKU(D/'olc.kem.in'), ADET)
+        return olc227.kos(Path(td).resolve(), PC, arm, olc227.OKU(D/dosya), adet)
+
+
+def olc(arm):
+    return pencere(arm, 'olc.kem.in', ADET)
 
 
 def yuva(arm):
-    with TemporaryDirectory(dir='build', prefix='yuva230-') as td:
-        return olc227.kos(Path(td).resolve(), PC, arm, olc227.OKU(D/'yuva.kem.in'),
-                          dict(kopyali=256, yerinde=256))
+    return pencere(arm, 'yuva.kem.in', dict(kopyali=256, yerinde=256))
+
+
+def bol(arm):
+    return pencere(arm, 'bol.kem.in', dict(birlesik=64, ayrik=64))
 
 
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
+    p = argparse.ArgumentParser()
+    p.add_argument('--yuva', action='store_true')
+    p.add_argument('--kayit', action='store_true')
+    p.add_argument('--bol', action='store_true')
+    a = p.parse_args()
     for arm in (True, False):
-        if '--yuva' in sys.argv:
+        if not a.yuva and not a.bol:
+            olc(arm)
+        if a.yuva:
             yuva(arm)
-            continue
-        olc(arm)
-        if '--kayit' in sys.argv:
+        if a.bol:
+            bol(arm)
+        if a.kayit:
             olc227.mikro(arm, PC)

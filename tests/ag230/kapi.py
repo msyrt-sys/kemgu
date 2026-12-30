@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-from olc230 import ADET, olc, yuva
+from olc230 import ADET, PC, bol, olc, yuva
 from eslik import eslik
 
 # Paket başına toplam konuk komutu. Zamanlayıcı kesmeleri için pay bırak.
@@ -18,8 +18,8 @@ def uygun(v, t):
     return v.keys() == t.keys() and all(0 < v[k] <= t[k] for k in t)
 
 
-def hizli(y):
-    return 0 < y['yerinde'] < 0.9*y['kopyali']
+def hizli(once, sonra):
+    return 0 < sonra < 0.9*once
 
 
 def denetle(arm):
@@ -32,9 +32,12 @@ def denetle(arm):
             assert not uygun({**v, k: n}, t), (k, n)
     assert not uygun({}, t)
     y = yuva(arm)
-    assert hizli(y) and not hizli(dict(y, yerinde=y['kopyali'])), y
+    b = bol(arm)
+    for once, sonra in [(y['kopyali'], y['yerinde']), (b['birlesik'], b['ayrik'])]:
+        assert hizli(once, sonra), (once, sonra)
+        assert not hizli(once, once) and not hizli(once, 0)
     print('AG230', 'arm64' if arm else 'x86_64', len(v), 'pencere,',
-          2*len(t)+1, 'sayaç bozması')
+          2*len(t)+5, 'sayaç bozması')
 
 
 if __name__ == '__main__':
@@ -50,6 +53,5 @@ if __name__ == '__main__':
     if a.pc:
         denetle(False)
         from aktar230 import aktar
-        from olc230 import PC
         aktar(PC, True)
     print('AG230 OK', round(monotonic()-bas, 2), 'sn')

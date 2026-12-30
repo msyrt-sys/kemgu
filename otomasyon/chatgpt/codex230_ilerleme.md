@@ -46,3 +46,6 @@ geniş takım ve dayanıklılık koşulmadı. Teslim takımını entegrasyon ko�
   Son imajın ilk 16 MiB alış ölçümü 4,3802 (%3,52 daha az). Kısa
   bağlantılar daha değişken, aynı iki ELF ile tekrar ölçülecek.
   calistir_chatgpt_kopru kart + 323 test ve calistir_ag230 (5,17 sn) geçti.
+- İki ayrı tampon · 64 farklı bölme, 1400 bayt. Önce birleştirme ve
+  doğrudan sağlama ARM64 3075 → 2291, x86_64 2937 → 2125 komut.
+  Her iki ölçüm için eşit maliyet ve sıfır sayaç bozmaları kapıya eklendi.
