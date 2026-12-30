@@ -1,7 +1,7 @@
 """Her tanığın yalnız açık kopyasına, çalışabilen bir yanlış hesap yerleştir."""
 import re
 
-from dene import KOK, RUNTIME, birim, calistir, cc, karsilastir, llvm, tablo, yaz
+from dene import Fark, KOK, RUNTIME, birim, calistir, cc, karsilastir, llvm, tablo, yaz
 from hedef import KURALLAR, Program, hedef
 from iz import GOVDE, gerekli, isaretle
 from kucult import kucult
@@ -45,7 +45,10 @@ def kirmizi(d):
     for kod in (acik, GOVDE.sub(degistir, acik)):
         yaz(d/'boz.ll', kod)
         cc('-O3', d/'boz.ll', '-Iruntime', '-I', KOK, d/'boz.c', RUNTIME, '-lm', '-o', d/'boz')
-        once.append(calistir(d/'boz', ps)[0][1].splitlines(keepends=True))
+        rc, cikti, hata = calistir(d/'boz', ps)[0]
+        if rc or hata or len(cikti.splitlines()) != len(ps):
+            raise ValueError(('Bozma çalışmadı', rc, hata))
+        once.append(cikti.splitlines(keepends=True))
     for i, p in enumerate(ps):
         a, b = (satir[i] for satir in once)
         if int(a.split()[1]) != p.bek:
@@ -55,11 +58,21 @@ def kirmizi(d):
             bozuk[i] = b
             karsilastir(ps, {'kapali': [(0, b''.join(once[0]), b'')],
                              'uc': [(0, b''.join(bozuk), b'')]})
-        except ValueError as hata:
+        except Fark as hata:
             if a != b and hata.args[0][:2] == (p.no, 'uc'):
                 print('KIRMIZI', p.kural, int(a.split()[1]), int(b.split()[1]))
                 continue
         raise ValueError(('Bozma kaçtı', p.kural))
+
+    # Çıkışlar ve ilk satırlar aynıyken tam panik iletisi ayırt edilmelidir.
+    p = Program(0, '', panik=True)
+    baz = [(0, b'', b''), (-6, b'', b'PANIK: x\na\n')]
+    try:
+        karsilastir([p], {'kapali': baz, 'uc': [baz[0], (-6, b'', b'PANIK: x\nb\n')]})
+    except Fark:
+        print('KIRMIZI panik ikinci satır')
+    else:
+        raise ValueError('Panik farkı görülmedi')
 
     p = Program(0, 'değişken b = 77;\ndeğişken a = n + 123;\nver (a + 99) olarak tam64;')
     kisa, sonuc = kucult(d, p, 'uc', lambda ir: ir.replace('add i32 ', 'sub i32 '))

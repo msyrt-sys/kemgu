@@ -1,4 +1,4 @@
-"""Kısa kapı ve isteğe bağlı uzun deney. Uzun deney hiçbir takımın önkoşulu değildir."""
+"""Kısa kapı ve isteğe bağlı uzun deney. Uzun deney dayanıklılık sınıfındadır."""
 import argparse
 from collections import Counter
 from pathlib import Path

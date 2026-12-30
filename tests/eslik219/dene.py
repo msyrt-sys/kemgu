@@ -50,11 +50,6 @@ def calistir(exe, ps):
     for i in [None] + [j for j, p in enumerate(ps) if p.panik]:
         cmd = [exe] if i is None else [exe, str(i)]
         p = sp.run(cmd, capture_output=True, timeout=10, env=ortam)
-        if i is None:
-            if p.returncode or p.stderr or len(p.stdout.splitlines()) != sum(not q.panik for q in ps):
-                raise ValueError((exe.name, p.returncode, p.stderr[:1000], p.stdout[-120:]))
-        elif p.returncode != -signal.SIGABRT or not p.stderr.startswith(b'PANIK: '):
-            raise ValueError((exe.name, ps[i].no, p.returncode, p.stderr[:1000]))
         sonuc.append((p.returncode, p.stdout, p.stderr))
     return sonuc
 
@@ -83,7 +78,16 @@ def karsilastir(ps, sonuclar):
             for q, x, y in zip((q for q in ps if q.panik), baz[1:], cikti[1:]):
                 if x != y:
                     raise Fark((q.no, kip, x, y))
+            # Satır tamponlu koşucu sayesinde ilk tamamlanmamış çağrı bilinir.
+            sira = min(len(baz[0][1].splitlines()), len(cikti[0][1].splitlines()))
+            if sira < sum(not q.panik for q in ps):
+                raise Fark((ps[sira].no, kip, baz[0], cikti[0]))
             raise ValueError(('Süreç çıktısı', kip, baz, cikti))
+    if baz[0][0] or baz[0][2] or len(baz[0][1].splitlines()) != sum(not p.panik for p in ps):
+        raise ValueError(('Ortak koşum hatası', baz[0]))
+    for q, (rc, _, hata) in zip((q for q in ps if q.panik), baz[1:], strict=True):
+        if rc != -signal.SIGABRT or not hata.startswith(b'PANIK: '):
+            raise ValueError(('Panik bekleniyordu', q.no, rc, hata))
     for i, satir in enumerate(baz[0][1].splitlines()):
         no, deger, *dizi = map(int, satir.split())
         p = ps[i]

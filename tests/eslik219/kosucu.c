@@ -15,6 +15,7 @@ extern Is *const isler[];
 extern const int adet;
 
 int main(int argc, char **argv) {
+    setvbuf(stdout, NULL, _IOLBF, 0);
     int ilk = argc == 1 ? 0 : atoi(argv[1]);
     int son = argc == 1 ? adet : ilk + 1;
     for (int i = ilk; i < son; ++i) {
