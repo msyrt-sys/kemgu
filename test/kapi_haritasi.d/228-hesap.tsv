@@ -1,0 +1,5 @@
+stdlib/seyrek.kem	calistir_surucu_konak calistir_stdlib_check calistir_stdlib_ithal calistir_altin_cikti calistir_uretilenler
+test/stdlib/test_seyrek.kem	calistir_surucu_konak calistir_stdlib_check calistir_stdlib_ithal calistir_altin_cikti
+tests/hesap228/*	calistir_surucu_konak
++tests/drivers/mk/228-hesap.mk	calistir_surucu_konak calistir_kapi_kayit
+otomasyon/chatgpt/codex228*	calistir_belge_baglari
