@@ -457,6 +457,9 @@ tests/kural169/bozma.py	40	?	aday	yol.write_text(g.metinler()[1].replace(g.yeni,
 tests/kural171/kapi.py	51	?	aday	kaynaklar[ad] = kaynak.replace(\"\\\\n\", \"\\n\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kural171/kapi.py	70	?	aday	oneri = kaynak.replace(once, sonra)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kural171/kapi.py	154	?	aday	kaynak = izin.metinler()[1].replace(izin.yeni, f\"yetki_olustur(3, {n})\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur235/kapi.py	139	?	aday	s = s.replace(iz, \"BOZUK\" + \"x\" * (len(iz.encode()) - 5))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur235/kapi.py	144	?	aday	s = s.replace(kosul, \"ve yanlış\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kusur235/kapi.py	152	?	aday	s = s.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig198/lig.py	37	?	aday	return s.replace('stdlib::kripto::cekirdek::sifre_cekirdek', 'sifre_cekirdek')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig198/lig.py	42	?	aday	return 'lig_' + ad.replace('/', '_').replace('.', '_')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig198/lig.py	53	?	aday	k=k.replace('sifre_baytlara(', 'sifre_cekirdek::sifre_baytlara(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
