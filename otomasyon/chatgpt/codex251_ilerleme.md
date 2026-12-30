@@ -38,3 +38,8 @@ ile denetledim. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
   beklenen 23.608 komutta kırmızıya döndü. Seçici test_tumu önerdi.
   Son fikstürle beş Linux tekrarı ve on fsck geçti. İlk turun en yüksek
   üç oranı FAT D1 silme 13,48, ext2 D100 silme 11,62 ve oluşturma 10,93.
+- [x] Ek 2 · 19.39–19.40. ext2 blok ve FAT dizin kopyası toplu,
+  seyrek son sıfır. ext2 D100 oluşturma 1.108.694 → 487.032, silme
+  838.178 → 216.467. FAT D1 silme 609.377 → 577.691, 2048 baytlık
+  FSInfo grubu ile 510.621. 5 bozma (5,6,10–12), iki fsck ve
+  calistir_fs251 6,80 sn geçti. Seçici test_tumu önerdi.

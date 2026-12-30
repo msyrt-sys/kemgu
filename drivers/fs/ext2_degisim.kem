@@ -1,6 +1,6 @@
 // ext2 meta veri değişiklikleri yayınlanana kadar bellekte tutulur.
 kullan drivers::fs::ext2_bicim::{ Ext2Super, ext2_inode_ofset, ext2_super };
-kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, yaz_u8, yaz_le16, yaz_le32 };
+kullan drivers::ortak::bayt::{ bayt_ekle, oku_u8, oku_le16, oku_le32, yaz_u8, yaz_le16, yaz_le32 };
 
 yapı Ext2Yama {
     blok: tam64;
@@ -29,8 +29,7 @@ genel işlev ext2_degisim(alan: tam64,s: Ext2Super) -> Ext2Degisim {
 
 genel işlev ext2_kopya(b: Dizi<dtam8>,ilk: tam32,n: tam32) -> Dizi<dtam8> {
     değişken c: Dizi<dtam8> = dizi_olustur(n);
-    değişken i: tam32 = 0;
-    iken i<n { dizi_ekle(c,dizi_al(b,ilk+i)); i=i+1; }
+    bayt_ekle(c,b,ilk,n);
     ver c;
 }
 

@@ -7,11 +7,15 @@ BOZ = [
     ('ext2_dizin', 'eğer dizi_boyut(kalan)>0 { mevcut=', 'eğer yanlış { mevcut=', 'bulunamadi'),
     ('fat32_yaz', 'i = k.bas;', 'i = k.son + 1;', 'bozuk zincir'),
     ('ext2_degisim', 'i=(i/8+1)*8;', 'i=(i/8+5)*8;', 'ilk bos'),
-    ('fat32_yaz', 'bos=bos+128;', 'bos=bos+127;', 'FSInfo'),
-    ('fat32_yaz', 'eğer dene ve bayt_esit(grup,sifir)', 'eğer son-k==128', 'FSInfo'),
+    ('fat32_yaz', 'bos=bos+512;', 'bos=bos+511;', 'FSInfo'),
+    ('fat32_yaz', 'eğer dene ve bayt_esit(grup,sifir)', 'eğer son-k==512', 'FSInfo'),
     ('ext2_bicim', 'eğer c>127 { ascii=yanlış; }', 'eğer c>255 { ascii=yanlış; }', 'bozuk UTF8'),
     ('fat32_kisa_ad', 'c<=122 { c=c-32; }', 'c<=122 { c=c; }', 'cakisma'),
     ('yol_harf', '73 => { ver 305; }', '73 => { ver 105; }', 'katlama'),
+    ('ext2_degisim', 'bayt_ekle(c,b,ilk,n);', 'bayt_ekle(c,b,0,n);', 'kopya'),
+    ('fat32_imaj', 'bayt_ekle(baytlar,imaj,ofs,mevcut);',
+     'eğer mevcut>0 ve mevcut<kb { mevcut=mevcut-1; } bayt_ekle(baytlar,imaj,ofs,mevcut);', 'seyrek onek'),
+    ('fat32_yaz', '(oku_le32(imaj,yer)&268435455)==0', 'oku_le32(imaj,yer)==0', 'karma FAT'),
 ]
 
 

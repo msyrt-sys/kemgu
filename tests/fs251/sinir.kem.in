@@ -1,9 +1,15 @@
 // FSInfo sayacı ve ipucu yanlışsa bile gerçek FAT alanı belirleyicidir.
-// Python: her tam FAT32 grubunda 512//4=128 bağlantı bulunur.
+// Python: her tam FAT32 grubunda 2048//4=512 bağlantı bulunur.
 kullan drivers::fs::fat32_imaj::{ imaj_bpb, imaj_dizin, imaj_konum, imaj_fat_oku };
 kullan drivers::ortak::bayt::{ yaz_le32, bayt_ekle };
 
+kullan drivers::fs::ext2_degisim::{ ext2_kopya };
+
 işlev sinir251() -> tam32 {
+    değişken kaynak: Dizi<dtam8> = [1,2,3,4];
+    değişken parca: Dizi<dtam8> = ext2_kopya(kaynak,1,2);
+    parca[1]=5 olarak dtam8;
+    eğer parca[0]!=2 veya kaynak[2]!=3 { ver hata251("kopya"); }
     değişken b: Dizi<dtam8> = kopya(FA,2097152);
     eşleş imaj_bpb(b) { hata(e)=>{ver hata251(e);} tamam(bp)=>{
         değişken bos: tam64=oku_le32(b,512+488);
@@ -11,7 +17,7 @@ işlev sinir251() -> tam32 {
         iken ilk<bp.kume_sayisi+2 ve imaj_fat_oku(b,bp,ilk)!=0 { ilk=ilk+1; }
         değişken taban: tam32=bp.ayrilmis*512;
         // Tek bir dolu girdi, hem önceki hem sonraki grup boş.
-        değişken o: tam32=taban+((ilk olarak tam32)+303)*4;
+        değişken o: tam32=taban+((ilk olarak tam32)+1303)*4;
         yaz_le32(b,o,268435455);
         yaz_le32(b,taban+(ilk olarak tam32)*4,2684354560);
         yaz_le32(b,512+488,4294967295);
@@ -23,11 +29,12 @@ işlev sinir251() -> tam32 {
         eşleş imaj_konum(bp,bp.kok_kume) {hata(e)=>{ver hata251(e);} tamam(ofs)=>{
             değişken kisa: Dizi<dtam8> = dizi_olustur(ofs+17);
             bayt_ekle(kisa,b,0,ofs+17);
+            yaz_u8(kisa,ofs+16,1);
             eşleş imaj_dizin(kisa,bp,bp.kok_kume) {hata(e)=>{ver hata251(e);} tamam(r)=>{
                 eğer dizi_boyut(r.baytlar)!=512 veya dizi_boyut(r.konumlar)!=16 {ver hata251("seyrek boy");}
                 değişken i: tam32=0;
                 iken i<512 {
-                    eğer i<17 ve r.baytlar[i]!=b[ofs+i] {ver hata251("seyrek onek");}
+                    eğer i<17 ve r.baytlar[i]!=kisa[ofs+i] {ver hata251("seyrek onek");}
                     eğer i>=17 ve r.baytlar[i]!=0 {ver hata251("seyrek son");}
                     eğer i%32==0 ve r.konumlar[i/32]!=ofs+i {ver hata251("seyrek yuva");}
                     i=i+1;
