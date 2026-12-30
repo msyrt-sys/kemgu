@@ -210,3 +210,7 @@ için [küçük örnek](codex229_yamalar/c229_001.kem.in) ve derleyici yama
 önerisi var. `bayt_esit` dışarıya normal işlev olarak açıldığı için çıplak
 bir işlevden doğrudan kullanımı farklıdır. Depodaki çağrılar ve köprünün
 323 testi geçti. Derleyici kaynaklarına dokunulmadı.
+
+Kapanışta `lint` tabanda da bulunan [C229-002](codex229_yamalar/C229-002.md)
+nedeniyle kırmızı. Dalga 137 kılavuz denetimi eski iki tuşlu metni arıyor.
+Bu önkoşul hariç çalıştırılan diğer lint adımları geçti.
