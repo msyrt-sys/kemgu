@@ -38,7 +38,7 @@ def sinir(tablo):
         if 100*once >= 103*son:
             kazanan.add(ad)
     # Her değişen yolda üç boydan en az birinde ölçülebilir kazanç.
-    gerekli = {"tablo.kur", "tablo.buyut", "metin.uzun", "metin.sirala",
+    gerekli = {"dizi.benzersiz", "tablo.kur", "tablo.buyut", "metin.uzun", "metin.sirala",
                "metin.birlestir_liste", "json.tam_oku"}
     if gerekli - kazanan:
         raise Fark("kazanç", gerekli - kazanan)
@@ -48,6 +48,7 @@ def kayitlar():
     ozet = lig.oku("docs/drivers/codex237_sira.tsv")
     sira(ozet)
     kirmizi("sıralama", sira, ozet.rsplit("\n", 2)[0])
+    denetle(lig.oku("docs/drivers/codex237_ilk.tsv"))
     veri = lig.oku("docs/drivers/codex237_lig.tsv")
     sinir(veri)
     kirmizi("ölçüm", sinir, veri.rsplit("\n", 2)[0])

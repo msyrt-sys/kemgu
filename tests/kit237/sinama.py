@@ -40,6 +40,20 @@ def metin(lib):
 
 
 def tablolar(lib):
+    tek = bagla(lib, "tek232", D, P, D)
+    with bolge(lib) as b:
+        for n in (63, 64, 65, 66, 511, 512, 513, 519, 1024):
+            for x in ([1]*n, list(range(n)), [i % 13 for i in range(n)]):
+                es("altılı", oku(tek(b, dizi(x))), list(dict.fromkeys(x)))
+        # Her ikilinin tek tekrar olduğu ilk grup, sonra önceki gruba dönüş.
+        for j in range(6):
+            for i in range(j):
+                x = list(range(66))
+                x[j] = x[i]
+                es("altılı", oku(tek(b, dizi(x))), list(dict.fromkeys(x)))
+            x = list(range(65))
+            x[6+j] = x[0]
+            es("altılı", oku(tek(b, dizi(x))), list(dict.fromkeys(x)))
     kur = bagla(lib, "tablo_olustur", D, P, I)
     koy = bagla(lib, "tablo_koy", I, P, D, I, I)
     al = bagla(lib, "al232", c.c_int64, P, D, I)
@@ -132,6 +146,9 @@ GRUP = {
         ("bul", "t[isaret + bas] = 1;", "t[isaret + bas] = 2;"),
         ("bul", "ikinci == 1 ve t[1 + yuva]", "ikinci == 1 ve t[yuva]"),
         ("yer", "iken say < k {", "iken say < k - 1 {"),
+        ("altılı", "xs[i] == a5", "xs[i] != a5"),
+        *[("altılı", f"h{j} = h{j} + 1;", f"h{j} = 0;") for j in range(6)],
+        *[("altılı", f"ve değil (a{i} == a{j})", "") for j in range(6) for i in range(j)],
     ]),
     "metin": (metin, [
         ("aday", "değişken baş = aday;", "değişken baş = aday + 1;"),

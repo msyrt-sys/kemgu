@@ -432,11 +432,60 @@ işlev dizi_uye<T>(xs: Dizi<T>, hedef: T) -> mantıksal {
     ver sayı != 0;
 }
 
+// Uzun girdide aynı sonuç önekini altı aday için bir kez oku.
+// Sayaçlar yalnız önceki grupları kapsar. Grup içindeki ilk örneği
+// korumak için her yeni adayı kendinden öncekilerle de karşılaştır.
+// Dönüş değeri henüz işlenmemiş ilk konumdur.
+işlev dizi_kume_alti<T>(sonuc: Dizi<T>, xs: Dizi<T>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i <= n - 6 ve dizi_boyut(sonuc) <= 512 {
+        değişken a0 = xs[i];
+        değişken h0 = 0;
+        değişken a1 = xs[i + 1];
+        değişken h1 = 0;
+        değişken a2 = xs[i + 2];
+        değişken h2 = 0;
+        değişken a3 = xs[i + 3];
+        değişken h3 = 0;
+        değişken a4 = xs[i + 4];
+        değişken h4 = 0;
+        değişken a5 = xs[i + 5];
+        değişken h5 = 0;
+        için y: sonuc {
+            eğer y == a0 { h0 = h0 + 1; }
+            eğer y == a1 { h1 = h1 + 1; }
+            eğer y == a2 { h2 = h2 + 1; }
+            eğer y == a3 { h3 = h3 + 1; }
+            eğer y == a4 { h4 = h4 + 1; }
+            eğer y == a5 { h5 = h5 + 1; }
+        }
+        eğer h0 == 0 { dizi_ekle(sonuc, a0); }
+        eğer h1 == 0 ve değil (a0 == a1) { dizi_ekle(sonuc, a1); }
+        eğer h2 == 0 ve değil (a0 == a2) ve değil (a1 == a2) { dizi_ekle(sonuc, a2); }
+        eğer h3 == 0 ve değil (a0 == a3) ve değil (a1 == a3)
+            ve değil (a2 == a3) {
+            dizi_ekle(sonuc, a3);
+        }
+        eğer h4 == 0 ve değil (a0 == a4) ve değil (a1 == a4)
+            ve değil (a2 == a4) ve değil (a3 == a4) {
+            dizi_ekle(sonuc, a4);
+        }
+        eğer h5 == 0 ve değil (a0 == a5) ve değil (a1 == a5)
+            ve değil (a2 == a5) ve değil (a3 == a5) ve değil (a4 == a5) {
+            dizi_ekle(sonuc, a5);
+        }
+        i = i + 6;
+        iken i < n ve xs[i] == a5 { i = i + 1; }
+    }
+    ver i;
+}
+
 // Aynı değerin ardışık tekrarlarında üyelik sonucu değişmez.
 // Yalnız == gerekir. Sırasız girdide de ilk görülme sırası korunur.
 işlev dizi_kume_ekle<T>(sonuc: Dizi<T>, xs: Dizi<T>) {
     değişken n = dizi_boyut(xs);
     değişken i = 0;
+    eğer n >= 64 { i = dizi_kume_alti(sonuc, xs, n); }
     // Aynı öneği üç aday için bir kez oku. Üçlünün içindeki
     // tekrarları da ayıkla. Uzun önekte erken çıkışlı aramaya dön.
     iken i <= n - 3 ve dizi_boyut(sonuc) <= 512 {

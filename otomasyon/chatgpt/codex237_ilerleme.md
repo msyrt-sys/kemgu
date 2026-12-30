@@ -13,3 +13,5 @@ Başlangıç 30 Aralık 14.32 TSİ. Dalın ilk commit’i 983d47997, kitaplık t
 ## Ek turlar
 
 - 14.50 · İkinci tur, taban 7ce1c565c. En açık üç satır küme 32768, kurma 64, büyütme 2048. Üç eşitlik sayacını onar bitlik alanlara toplama büyük kümede 53792 → 850752 ns. İkinin kuvveti sınamasında XOR ile kurma 1,003 ve büyütme 1,006 kat. Kit237 10,75 sn, seçim yalnız tam takım. İki deneme de geri alındı.
+- 14.52 · Üçüncü tur. Altı adayı tek taramada karşılaştırma büyük kümede 57288 → 52920 ns. Ardışık eşitlerin atlanmasını da koruyan sürüm 58384 → 56096 ns. Üçüncü tekil yoklama kısa kurmayı hızlandırdı ama kısa zinciri 5,95 → 6,78 ns geriletti, onu geri aldım. `codex237_ek.tsv` son grubu yalnız altılı değişikliğiyle yeniden ölçüldü. Seçim yalnız tam takım. Kit232 geçti.
+- Son 90 satırda 56 kazanç var, aynı ölçümde taban 54. 2 KiB JSON dizgisi %102,72’ye düştü. Üç yeni kazanç, bir kayıp var. Kısa girdide en büyük artış %1,55 (sözlük 2,58 → 2,62 ns). Tabanla dört modülde 104 genel bildirim bire bir aynı. Kit237 19,28 sn’de 35 kaynak ve 4 kayıt bozmasıyla geçti. Altılı için 15 eş çifti, 6 sayaç ve tekrar atlama ayrı ayrı bozuldu.
