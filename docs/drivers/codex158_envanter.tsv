@@ -149,6 +149,9 @@ tests/belge220/kitaplik.py	79	?	aday	p.write_bytes((kutuphane(ad) + \"\\n\" + me
 tests/belge220/kitaplik.py	91	?	aday	bozuk = oku(ag).replace('gonder(b, \"X\")', 'gonder(b)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge220/kitaplik.py	132	?	aday	if sonuc.replace(b\"\\r\\n\", b\"\\n\") != \"\".join(f\"{x}\\n\" for x in beklenen).encode():	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge220/kitaplik.py	154	?	aday	kirmizi(lambda: satirlar(s.replace(eski, yeni), anahtarlar), iz)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge268/kapi.py	100	?	aday	s = degis(s, yer, '''değişken istek268: tam64=adet;	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge268/kapi.py	109	?	aday	s = degis(s, yer, f'''eğer yol==\"/ev/is/{ad}\" {{	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge268/kapi.py	124	?	aday	s = degis(s, yer, yer+f' bellek248({i},is);')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge97/sabotaj.py	49	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	`yaz not.txt ilk`		1	belge97	dışarıda	evet	-
 tests/belge97/sabotaj.py	51	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	| `echo` | echo &lt;metin&gt; satırı yazar. |		1	belge97	dışarıda	evet	-
 tests/belge97/sabotaj.py	53	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	ls --renk [yol]	ls --yok [yol]	1	belge97	dışarıda	evet	-
@@ -463,7 +466,7 @@ tests/hiz195/secmeli.py	57	?	aday	if s.count(eski) != 1 or kos(d, \"dar\", s.rep
 tests/html264/boz.py	28	?	aday	yol.write_text(s.replace(eski, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/html264/boz.py	48	?	aday	s = degis(s, eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/html264/boz.py	77	?	aday	p.write_text(s.replace('iken k<128', 'iken k<127'), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/html264/masa264.py	62	?	aday	s = degis(s, isaret, isaret+' bekle261(olay);')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/html264/masa264.py	63	?	aday	s = degis(s, isaret, isaret+' bekle261(olay);')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/http249/eslik.py	36	?	aday	oku = oku.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/http249/eslik.py	95	?	aday	bozuk = calistir(w, kod.replace('s.kapat=h.kapat;', 's.kapat=yanlış;'), veri)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/http249/olc249.py	32	?	aday	kod = kod.replace(ara, 'qemu_plugin_tb_n_insns(tb) + ((uint64_t)(alt && pc == tablo[alt].bas) << 32));')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
