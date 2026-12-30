@@ -429,7 +429,7 @@ işlev metin_coklu_indeks(s: metin, alt: metin, m: tam32) -> seçimlik<tam32> {
         ver hiç;
     }
     // Kısa metinde yokluğu doğrudan sınamak önek kurulumundan ucuz.
-    eğer metin_bayt(s, 127) == 0 ve değil metin_icerir(s, alt) { ver hiç; }
+    eğer metin_bayt(s, 127) == 0 ve metin_icerir(s, alt) == yanlış { ver hiç; }
     değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, doğru, yanlış);
     eğer dizi_boyut(yerler) == 0 { ver hiç; }
     ver değer(yerler[0]);

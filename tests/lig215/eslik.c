@@ -96,6 +96,10 @@ int main(int argc,char **argv){
         AYNI(bul215,&x,h);
         AYNI(uye215,&x,h);AYNI(uyem215,&z,m);AYNI(uyef215,&y,i%2?NAN:0.0);
         DIZIES(tek215,&x);
+        int kisa[16];
+        for(int j=0;j<16;j++)kisa[j]=sec()%13;
+        D az={kisa,1+sec()%16,16,4,NULL};
+        DIZIES(tek215,&az);
         int k=i%3?n:1<<(sec()%7);
         D *u=eski_tablo_olustur(a,k),*w=tablo_olustur(b,k);
         BAK(tablo_olustur,ayni(u,w));
@@ -113,12 +117,13 @@ int main(int argc,char **argv){
         BAK(tablo_son,ayni(w,u));
 #endif
 #ifdef SAYI
-        int v[512],w[512],q[512];double f[97],g[97];
+        int v[512],w[512],q[512],r[512];double f[97],g[97];
         int m=256+sec()%257;
         for(int j=0;j<m;j++)q[j]=(int)sec();
         q[0]=INT32_MAX;q[1]=INT32_MIN;
-        D d={q,m,m,4,NULL};
-        DIZIES(ist_sirala_kopya,&d);
+        memcpy(r,q,m*sizeof(int));
+        D d={q,m,m,4,NULL},o={r,m,m,4,NULL};
+        BAK(ist_sirala_kopya,ayni(ist_sirala_kopya(b,&d),eski_ist_sirala_kopya(a,&o))&&ayni(&d,&o));
         for(int j=0;j<n;j++){
             int r=i%6;
             w[j]=v[j]=r==0?j:r==1?-j:r==2?1:r==3?j/4:(int)sec();
@@ -186,7 +191,12 @@ int main(int argc,char **argv){
             double y=strtod(kesirli64_kisa(b,x),&son);
             BAK(gidis_donus,! *son&&bit_esit(x,y));
         }
-        if(i<sizeof sinir/sizeof *sinir)MET(oku215,sinir[i]);
+        if(i<sizeof sinir/sizeof *sinir){
+            MET(oku215,sinir[i]);
+            BAK(ondalik215,bit_esit(ondalik215(b,sinir[i]),eski_ondalik215(a,sinir[i])));
+        }
+        snprintf(s,sizeof s,"%d",(int32_t)sec());
+        MET(oku215,s);
         snprintf(s,sizeof s,"%lld",(long long)t);
         MET(oku215,s);
         snprintf(s,sizeof s,"%d.%06u",(int32_t)sec()%100000000,sec()%1000000);

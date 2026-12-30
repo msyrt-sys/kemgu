@@ -90,8 +90,8 @@ BOZ = {
     ('oku215','ilk != 0 { x = -x; }','ilk != 0 { x = x; }'),
     ('kesirli64_kisa','i != boy + e {','i != boy + e + 1 {'),
 ], 'metin': [
-    ('ilk215','metin_bayt(s, 127) == 0 ve değil metin_icerir(s, alt) { ver hiç;',
-     'metin_bayt(s, 127) == 0 ve değil metin_icerir(s, alt) { ver değer(0);'),
+    ('ilk215','metin_bayt(s, 127) == 0 ve metin_icerir(s, alt) == yanlış { ver hiç;',
+     'metin_bayt(s, 127) == 0 ve metin_icerir(s, alt) == yanlış { ver değer(0);'),
     ('sozluk_karsilastir','ilk < öteki { ver -1;', 'ilk < öteki { ver 1;'),
     ('kucukharf','metin_duz_harf(s, 73)','metin_duz_harf(s, 105)'),
     ('buyukharf','metin_duz_harf(s, 105)','metin_duz_harf(s, 73)'),
