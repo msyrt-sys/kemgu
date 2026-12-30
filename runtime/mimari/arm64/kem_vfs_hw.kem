@@ -3784,6 +3784,15 @@ işlev avt_olcekle(raw: tam32,sinir: AvtEksen,boy: tam32) -> tam32 {
     eğer x<son ve (x&1)!=0 { arf_masa_piksel(taban,x,renk); x=x+1; }
     değişken r: tam64=(renk olarak tam64)&0xffffff;
     değişken cift: tam64=r|(r<<32);
+    // Baş ve son tek pikseli ayrı tut. Yalnız tam sözcükleri toplu yaz.
+    iken son-x>=16 {
+        değişken yer: tam64=taban+(x olarak tam64)*4;
+        kg_yaz64(yer+0,cift); kg_yaz64(yer+8,cift);
+        kg_yaz64(yer+16,cift); kg_yaz64(yer+24,cift);
+        kg_yaz64(yer+32,cift); kg_yaz64(yer+40,cift);
+        kg_yaz64(yer+48,cift); kg_yaz64(yer+56,cift);
+        x=x+16;
+    }
     iken x+1<son {
         değişken p: *tam64=(taban+(x olarak tam64)*4) olarak *tam64;
         *p=cift; x=x+2;

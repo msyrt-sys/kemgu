@@ -34,3 +34,7 @@ Paralel koşum eki gereği üç takım da çalıştırılmadı.
   64 KiB parçasına taşıyor. Soğuk sayfa için ikinci tamponu atlıyor.
   Gerçek QEMU'da ikinci parçada kesik zincir reddedildi. 2. ve 4. parça
   yer değiştirince bağımsız okuyucu ELF eşitliğini, QEMU ilk kareyi doğruladı.
+- Ek havuz · 02.55 · İlk karelerin 4 ve 8 sözcüklü gövdeleri iki
+  mimaride de ölçüldü. Piksel deneyi 2 × 260 durumu geçti ve iki eksik
+  yazmayı yakaladı. calistir_kem_os_arm geçti (35 sn). Her tekrardaki
+  iki atlama izi 1 GiB üstü RAM dalı ile örnek uygulamanın iç sayacı.
