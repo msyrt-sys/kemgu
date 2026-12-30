@@ -52,3 +52,9 @@ ARM64 TCG, 4 KiB, 40 sınır ve 20 pencere. 1, 100, 500, 1.500 ve
 460.855, 1.030.111, 2.446.186 ve 7.412.047 komut. Her boyda on
 yazma, beş boşaltma. Mutlak maliyette en gerideki üç işlem D5000
 taşıma, oluşturma ve silme. Açma yerine tam içerik okumayı ölçtüm.
+
+## 6. Kısa kapı
+
+`calistir_ext258` ilk koşu 11,30 sn. 35 + 92 kesinti, bozuk imajda üç
+ret, 128 rastgele işlem, 20 komut penceresi, beş ölçüm bozması geçti.
+60 sn sınırını aşabilecek uzun zincir ve sürücü kopyası deneyleri ayrıdır.
