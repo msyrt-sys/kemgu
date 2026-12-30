@@ -23,7 +23,9 @@ Konum hatası ölçümü durdurur. Gömülü NUL bulunan satırda çizim NUL ön
 Sorun ve düzeltme için yalnız ilk başlığı ve yardımını okur. Kaynak çizimindeki adlar ipucu sayılmaz.
 [200 sabit ileti](../../tests/tani269/okuma.tsv) için okuma kararı tam metne bağlıdır. T051'de geçici dizin adı çıkarılır.
 Diğerlerinde [40 düzenleme](../../tests/tani269/onarim.tsv) ve [24 ayrıntı çifti](../../tests/tani269/ayrinti.tsv) gerekli sözcükleri belirler.
-Bu yöntemde eş anlamlı bir yeniden yazım da inceleme gerektirir. Otomatik onarım deneyi ilk 40 ve ek çiftlerle sınırlıdır.
+Bu yöntemde eş anlamlı bir yeniden yazım da inceleme gerektirir. Kısa kapı ilk 40 onarımı ve ek çiftleri çalıştırır.
+[Ayrı eşlik deneyi](../../tests/tani269/eslik.py) [24 ek düzenlemeyi](../../tests/tani269/ek_onarim.tsv) de uygular.
+İki ikilide 264 ret dökümü ve LLVM reddi eşleşti. Düzeltilen 64 örneğin tamamı kabul edildi ve aynı IR'ı üretti.
 
 ## 2 · En düşük puanlar
 
@@ -69,11 +71,12 @@ Başka alan da eksikse ikinci başlık korundu. İki örneğin makine dökümler
 
 ## 6 · Kapı ve ek turlar
 
-`make -j2 -f Makefile -f tests/drivers/Makefile.drivers calistir_tani269` yerel kurulu derleyiciyle 6 saniye sürdü.
+`make -j2 -f Makefile -f tests/drivers/Makefile.drivers calistir_tani269` kurulu derleyiciyle iki çalıştırmada 6 ve 8 saniye sürdü.
 Sınır 60 saniye. [Kapı](../../tests/tani269/kapi.py) taban ikilisinde B32'de durdu.
 Tek geçici kaynak kopyasında 39 noktayı birlikte bozup gerçek bir derleyici kurar.
 Her hedef tanığın beklenen yönde bozulmasını ayrıca ister. Kurulum hatası deneyi düşürür.
-Bu sayı bağımsız derleme sayısını göstermez. Aynı tanığı etkileyen iki bozmada katkılar tek başına ayrışmayabilir.
+Bir bozukluğun diğerini maskelemesi olasılığına karşı ayrıca 39 noktayı tek tek sınadım.
+Her defasında yalnız bir değişiklikle derleyici kuruldu. Normal denetim 39 derlemenin tamamında beklenen tanıkta durdu.
 
 İlk turda 239 tam puan görüldü. En çok kaybı L001 (9), E004 (5) ve T003 (3) verdi.
 İkinci turda altı lineer değer adı, beş daraltma çifti ve üç işlemde tarafların tipleriyle sayı 253'e çıktı.
