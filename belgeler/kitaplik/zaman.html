@@ -28,7 +28,7 @@
 <article id="artik_yil_mi"><h3><a href="#artik_yil_mi">artik_yil_mi</a></h3>
 <p>Gregoryen takviminde yılın artık olup olmadığını sınar.</p><pre>genel işlev artik_yil_mi(yil: tam32) -&gt; mantıksal</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Yıl en az 1 olmalı.</p>
-<div class="baglar"><a href="#ornek-1">Örnek 1 · Şubat sonundan marta geçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Şubat sonundan marta geçme</a> <a href="#ornek-2">Örnek 2 · Yüzyıl başında şubat</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="yil_gun_sayisi"><h3><a href="#yil_gun_sayisi">yil_gun_sayisi</a></h3>
 <p>Yılın kaç gün sürdüğünü verir.</p><pre>genel işlev yil_gun_sayisi(yil: tam32) -&gt; tam32</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Yıl en az 1 olmalı.</p>
@@ -81,6 +81,18 @@ hayır
 2
 3
 61
+</pre></section>
+<section id="ornek-2"><h2>Örnek 2 · Yüzyıl başında şubat</h2>
+<div class="baglar"><a href="#artik_yil_mi">artik_yil_mi</a></div>
+<pre class="program"><code>kullan stdlib::zaman::*;
+işlev main() -&gt; tam32 {
+    eğer değil artik_yil_mi(1900) { yazdir_tam(1900); }
+    eğer artik_yil_mi(2000) { yazdir_tam(2000); }
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>1900
+2000
 </pre></section>
 </main>
 <footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>

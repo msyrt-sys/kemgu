@@ -2,9 +2,9 @@ yol	modül	genel ad	işlev	tip	örnekli ad	program	kaynak
 belgeler/kitaplik/ag.html	stdlib::ag	7	5	2	7	1	stdlib/ag.kem
 belgeler/kitaplik/arama.html	stdlib::arama	6	6	0	6	1	stdlib/arama.kem
 belgeler/kitaplik/bariyer.html	stdlib::bariyer	4	3	1	4	1	stdlib/bariyer.kem
-belgeler/kitaplik/bit.html	stdlib::bit	10	10	0	10	1	stdlib/bit.kem
+belgeler/kitaplik/bit.html	stdlib::bit	10	10	0	10	2	stdlib/bit.kem
 belgeler/kitaplik/buyuk_sayi.html	stdlib::buyuk_sayi	5	5	0	5	1	stdlib/buyuk_sayi.kem
-belgeler/kitaplik/dizi.html	stdlib::dizi	44	44	0	44	4	stdlib/dizi.kem
+belgeler/kitaplik/dizi.html	stdlib::dizi	44	44	0	44	5	stdlib/dizi.kem
 belgeler/kitaplik/dosya.html	stdlib::dosya	31	29	2	31	2	stdlib/dosya.kem
 belgeler/kitaplik/eslem.html	stdlib::eslem	9	9	0	9	1	stdlib/eslem.kem
 belgeler/kitaplik/fft.html	stdlib::fft	2	2	0	2	1	stdlib/fft.kem
@@ -43,4 +43,4 @@ belgeler/kitaplik/temel-karsilastir.html	stdlib::temel::karsilastir	12	12	0	12	1
 belgeler/kitaplik/temel-matematik.html	stdlib::temel::matematik	28	28	0	28	2	stdlib/temel/matematik.kem
 belgeler/kitaplik/temel-sayisal.html	stdlib::temel::sayisal	15	15	0	15	1	stdlib/temel/sayisal.kem
 belgeler/kitaplik/yigin.html	stdlib::yigin	8	8	0	8	1	stdlib/yigin.kem
-belgeler/kitaplik/zaman.html	stdlib::zaman	8	8	0	8	1	stdlib/zaman.kem
+belgeler/kitaplik/zaman.html	stdlib::zaman	8	8	0	8	2	stdlib/zaman.kem

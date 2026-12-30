@@ -189,3 +189,13 @@ genel işlev saga_dondur(x: tam32, kac: tam32, genislik: tam32) -> tam32 {
 /// 3
 /// 12
 /// @son
+/// @örnek Sıfır ve negatif girdileri ayırma
+/// işlev main() -> tam32 {
+///     yazdir_tam(bit_say(-1));
+///     yazdir_tam(onde_sifir(0));
+///     ver 0;
+/// }
+/// @çıktı
+/// -1
+/// 32
+/// @son

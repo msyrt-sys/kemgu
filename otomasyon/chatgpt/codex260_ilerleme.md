@@ -59,3 +59,10 @@ Kapı178 (10 test ve 4 bozma), kapsam (631/631) ve taşınabilirlik
 `/home/msyrt/sinirli.sh python3 -B tests/basvuru260/turlar.py` altı
 modülde 12 geçici kaynak değişikliğinden 3’ünü ayırdı. bit, dizi ve
 zaman sıfır, arama, metin ve sayisal birer değişikliği yakaladı.
+
+## Ek tur 2
+
+21.13 TSİ. İlk sıralamanın son üç modülüne birer program eklendi.
+Negatif bit sayımı ile sıfırın genişliği, kesitin iki ucunun kırpılması
+ve yüzyıl başı istisnaları altı ilave değişikliği ayırdı. Sonuç 9/12.
+Başvuru 49 program ve 3324 bağla 8,34 sn. Seçim yalnız tam takım.

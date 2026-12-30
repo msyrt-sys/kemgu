@@ -149,3 +149,13 @@ genel işlev yilin_gunu(yil: tam32, ay: tam32, gun: tam32) -> tam32 {
 /// 3
 /// 61
 /// @son
+/// @örnek Yüzyıl başında şubat
+/// işlev main() -> tam32 {
+///     eğer değil artik_yil_mi(1900) { yazdir_tam(1900); }
+///     eğer artik_yil_mi(2000) { yazdir_tam(2000); }
+///     ver 0;
+/// }
+/// @çıktı
+/// 1900
+/// 2000
+/// @son

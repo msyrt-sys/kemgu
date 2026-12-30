@@ -50,11 +50,11 @@
 <article id="bit_say"><h3><a href="#bit_say">bit_say</a></h3>
 <p>x içindeki bir bitlerini sayar.</p><pre>genel işlev bit_say(x: tam32) -&gt; tam32</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Negatif x için −1.</p>
-<div class="baglar"><a href="#ornek-1">Örnek 1 · Dört bitlik bir alanı döndürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dört bitlik bir alanı döndürme</a> <a href="#ornek-2">Örnek 2 · Sıfır ve negatif girdileri ayırma</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="onde_sifir"><h3><a href="#onde_sifir">onde_sifir</a></h3>
 <p>32 bitlik gösterimin başındaki sıfırları sayar.</p><pre>genel işlev onde_sifir(x: tam32) -&gt; tam32</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Negatif x için 0, sıfır için 32.</p>
-<div class="baglar"><a href="#ornek-1">Örnek 1 · Dört bitlik bir alanı döndürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dört bitlik bir alanı döndürme</a> <a href="#ornek-2">Örnek 2 · Sıfır ve negatif girdileri ayırma</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="guc_iki_mi"><h3><a href="#guc_iki_mi">guc_iki_mi</a></h3>
 <p>x’in ikinin kuvveti olup olmadığını sınar.</p><pre>genel işlev guc_iki_mi(x: tam32) -&gt; mantıksal</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Pozitif olmayan x için yanlış.</p>
@@ -95,6 +95,18 @@ evet
 evet
 3
 12
+</pre></section>
+<section id="ornek-2"><h2>Örnek 2 · Sıfır ve negatif girdileri ayırma</h2>
+<div class="baglar"><a href="#bit_say">bit_say</a> <a href="#onde_sifir">onde_sifir</a></div>
+<pre class="program"><code>kullan stdlib::bit::*;
+işlev main() -&gt; tam32 {
+    yazdir_tam(bit_say(-1));
+    yazdir_tam(onde_sifir(0));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>-1
+32
 </pre></section>
 </main>
 <footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>

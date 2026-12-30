@@ -950,3 +950,13 @@ genel işlev tekrar_eden_mi<T>(xs: Dizi<T>) -> mantıksal {
 /// 3,2,4,5
 /// 2,4
 /// @son
+/// @örnek İki ucu da taşan kesit
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [4, 7];
+///     için x: dilimle(d, -1, 3) { yazdir_tam(x); }
+///     ver 0;
+/// }
+/// @çıktı
+/// 4
+/// 7
+/// @son

@@ -81,7 +81,11 @@ def olc(ms, ekler):
     return sayim
 
 
-EKLER = {}
+EKLER = {
+    "Sıfır ve negatif girdileri ayırma": 2,
+    "İki ucu da taşan kesit": 2,
+    "Yüzyıl başında şubat": 2,
+}
 
 
 if __name__ == "__main__":

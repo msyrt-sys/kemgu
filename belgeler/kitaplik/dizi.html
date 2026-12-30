@@ -176,7 +176,7 @@
 <article id="dilimle"><h3><a href="#dilimle">dilimle</a></h3>
 <p>bas dahil son hariç aralığı kopyalar.</p><pre>genel işlev dilimle&lt;T&gt;(xs: Dizi&lt;T&gt;, bas: tam32, son: tam32) -&gt; Dizi&lt;T&gt;</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Sınırlar kırpılır, ters aralık boştur.</p>
-<div class="baglar"><a href="#ornek-4">Örnek 4 · Kesit ve küme işlemleri</a> <a href="#icerik">İçindekiler</a></div></article>
+<div class="baglar"><a href="#ornek-4">Örnek 4 · Kesit ve küme işlemleri</a> <a href="#ornek-5">Örnek 5 · İki ucu da taşan kesit</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="al_ilk_n"><h3><a href="#al_ilk_n">al_ilk_n</a></h3>
 <p>İlk n öğeyi kopyalar.</p><pre>genel işlev al_ilk_n&lt;T&gt;(xs: Dizi&lt;T&gt;, n: tam32) -&gt; Dizi&lt;T&gt;</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Boydan büyük n için tümü.</p>
@@ -406,6 +406,18 @@ işlev main() -&gt; tam32 {
 3
 3,2,4,5
 2,4
+</pre></section>
+<section id="ornek-5"><h2>Örnek 5 · İki ucu da taşan kesit</h2>
+<div class="baglar"><a href="#dilimle">dilimle</a></div>
+<pre class="program"><code>kullan stdlib::dizi::*;
+işlev main() -&gt; tam32 {
+    değişken d: Dizi&lt;tam32&gt; = [4, 7];
+    için x: dilimle(d, -1, 3) { yazdir_tam(x); }
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>4
+7
 </pre></section>
 </main>
 <footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
