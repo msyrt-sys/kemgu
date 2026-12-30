@@ -1,0 +1,27 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -30116,7 +30116,9 @@
+     eğer (k == TK_DIZI_OLUSTUR) ve (cs > 0) {
+         değişken i: tam32 = 0;
+         iken i < cs { eğer tip_eksik_mi(p, dizi_al(p.cocuk, cb + i)) == yanlış { ver yanlış; } i = i + 1; }
+-        ver doğru;
++        // Her öğe tek başına eksik olsa da sonuç kolları birbirini tamamlayabilir.
++        değişken dt: metin = tam_dogal(p, v);
++        ver metin_icerir(dt, "?") veya metin_icerir(dt, "#");
+     }
+     ver yanlış;
+ }
+@@ -40813,6 +40815,13 @@
+     değişken eski_drf: metin = p.drf_bek;
+     eğer (ad_tk == TK_DEGISKEN) ve (annot_node(p, idx) < 0) {   // [D-1019]
+         değişken gyl: tam32 = son_cocuk(p, idx);
++        eğer (gyl >= 0) ve (dizi_al(p.a_tk, gyl) == TK_DIZI_OLUSTUR) ve (dizi_al(p.a_cs, gyl) > 1) {
++            değişken ilk: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, gyl));
++            eğer dizi_al(p.a_tk, ilk) == TK_DIZI_OLUSTUR {
++                değişken dt: metin = tam_dogal(p, gyl);
++                eğer metin_icerir(dt, "?") == yanlış { t14_muaf_isaretle(p, gyl, tam_tn(p, gyl, dt)); }
++            }
++        }
+         eğer gyl >= 0 { eğer dizi_al(p.a_tk, gyl) == TK_LAMBDA { p.gyl_dugum = gyl; } eğer dizi_al(p.a_tk, gyl) == TK_YAPI_OLUSTUR { eğer tip_param_say(p, dizi_al(p.a_deg, gyl)) > 0 { p.gyl_dugum = gyl; } } }
+     }
+     eğer (ad_tk == TK_DEGISKEN) veya (ad_tk == TK_SABIT) {
