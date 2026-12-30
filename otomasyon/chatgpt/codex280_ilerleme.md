@@ -1,0 +1,21 @@
+# Dalga 280 · İlk proje
+
+31 Aralık, ARM64 Linux. Taban 0f6b91647 (h0/k121 e27680137 ve görev).
+Başlangıç 02.38. Paralel ek gereği tam, geniş ve dayanıklılık takımı yok.
+Elle koşumlar sinirli.sh altında, kapılar en çok -j2. Her bölümde
+seçici önizlemesi için `python3 -B tools/kapi/kapi_secici.py --taban 0f6b91647`
+kullanıldı. Tam takım seçilirse çalıştırma yerine bölüm kapısı koşulur.
+
+## 1 · 02.40 · Arşiv
+
+- `python3 -IB tests/proje280/kapi.py` 1,76 sn, 10 adım, rc 0.
+  Paket244 üreticisiyle konak arşivi. Boş ev, geçici dizin, sistem
+  PATH'i ve Landlock. Aynı süreç yolundan depo Makefile okuması reddedildi.
+- Milisaniye ve ileti sırasıyla açma 43,68, sağlama 9,26, kurma 86,48
+  (sessiz), sürüm 38,03 (1.0.0-aday1), kurulu şablonu kopyalama 19,64,
+  derleme 173,12 (sessiz), çalışma 6,50 (27 ve 36), sınama yazma 6,84
+  (sessiz), sınama 180,30 (İndirim geçti), genel imzayı çıkarma 6,03
+  (sessiz, toplam imzası dosyada). Her başarılı adımda stderr boş.
+- Bellekte tek eşleşmeli iki bozma, 2/2 kırmızı. Adedi üç yapınca
+  derlenen sınama rc 1, özel işlevi çıkarınca Genel imza hatası.
+  Seçici eşlenmemiş yeni dosya nedeniyle test_tumu seçti, çalıştırılmadı.
