@@ -1,0 +1,21 @@
+// Ayracın içindeki tek saat okuması Dalga 207 sayacını tetikler.
+işlev ayrac238() { bm_tsc_oku(); }
+işlev rapor238(o: tam64,y: tam64,b: tam64,u: tam64) {
+    bm_yaz("SAY238");
+    bm_yaz(tam_metin(o)); bm_yaz(tam_metin(y)); bm_yaz(tam_metin(b)); bm_yaz(tam_metin(u));
+}
+işlev desen238(n: tam32) -> Dizi<dtam8> {
+    değişken v: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(v,((i*7+i/512+11+n/4096)&255) olarak dtam8); i=i+1; }
+    ver v;
+}
+işlev dogru238(v: Dizi<dtam8>,n: tam32) -> mantıksal {
+    eğer dizi_boyut(v)!=n { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        eğer (dizi_al(v,i) olarak tam32)!=((i*13+i/512+5)&255) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}

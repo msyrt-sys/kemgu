@@ -1,0 +1,43 @@
+kullan drivers::ortak::bayt::{ bayt_ekle };
+// x86 PVH deneyinde platformun başlangıç adresi. python3 -c 'print(0x2000000+272)'
+sabit VERI238: tam64=33554704;
+// Tek uçuşlu 16 KiB penceresini çalışma zamanının kendi zinciriyle kullan.
+işlev vaktar238(bar: tam64,n: tam32,yaz: mantıksal) -> mantıksal {
+    değişken veri: Dizi<dtam8> = dizi_olustur(n);
+    değişken lba: tam64=0;
+    değişken tip: tam32=0;
+    eğer yaz { veri=desen238(n); lba=4096; tip=1; }
+    değişken i: tam32=0;
+    değişken adet: tam64=0;
+    ayrac238();
+    iken i<n {
+        değişken boy: tam32=n-i;
+        eğer boy>16384 { boy=16384; }
+        eğer yaz {
+            değişken b: Dizi<dtam8> = dizi_olustur(boy);
+            bayt_ekle(b,veri,i,boy);
+            bm_bellek_yaz(VERI238,b);
+        }
+        eğer vblk_zincir(bar,lba+((i/512) olarak tam64),tip,boy)!=0 { ver yanlış; }
+        adet=adet+1;
+        eğer değil yaz { bayt_ekle(veri,bm_bellek_oku(VERI238,boy),0,boy); }
+        i=i+boy;
+    }
+    ayrac238();
+    rapor238(0,adet,0,0);
+    ver yaz veya dogru238(veri,n);
+}
+işlev main() -> tam32 {
+    değişken bar: tam64=vblk_bul();
+    eğer bar==0 { bm_yaz("VIRTIO HATA bul"); ver 1; }
+    eğer vblk_kur(bar)!=0 { bm_yaz("VIRTIO HATA kur"); ver 1; }
+    eğer dma_frekans()<=0 { bm_yaz("VIRTIO HATA saat"); ver 1; }
+    değişken boylar: Dizi<tam32> = [4096,65536,1048576];
+    için n: boylar {
+        eğer değil vaktar238(bar,n,yanlış) veya değil vaktar238(bar,n,doğru) veya vblk_flush(bar)!=0 {
+            bm_yaz("VIRTIO HATA aktar"); ver 1;
+        }
+    }
+    bm_yaz("VIRTIO OK");
+    ver 0;
+}
