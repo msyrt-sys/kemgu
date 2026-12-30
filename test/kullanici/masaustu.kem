@@ -3091,6 +3091,20 @@ işlev masa_istem_ciz(h: &değişken MasaHasar,m: &PencereMasa,t: &MasaTerminal,
     }
     ver masa_odak_ciz(h,m,taban,baglam);
 }
+// Oklarla seçim hareketinde kaydırma yoksa yalnız iki ayar satırı
+// renk değiştirir. Gruplar arasındaki boşluk hücre yüksekliğine dahil değil.
+işlev masa_ayar_secim_ciz(h: &değişken MasaHasar,m: &PencereMasa,t: &MasaTerminal,eski: tam32,yeni: tam32,baglam: tam64) -> mantıksal {
+    için p: m.pencereler {
+        eğer p.kimlik==m.odak {
+            değişken ust: tam32=p.y+masa_ic_ust(p,t)-ayar_y(t.ayar_ilk)*t.olcek;
+            değişken y: tam32=ust+ayar_y(ayar_sira(eski))*t.olcek;
+            masa_hasar_ekle(h,m,masa_dikdortgen(p.x,y,p.gen,AYAR_YUK*t.olcek));
+            y=ust+ayar_y(ayar_sira(yeni))*t.olcek;
+            masa_hasar_ekle(h,m,masa_dikdortgen(p.x,y,p.gen,AYAR_YUK*t.olcek));
+        }
+    }
+    ver masa_arka_ciz(h,m,baglam);
+}
 işlev masa_odak_ciz(h: &değişken MasaHasar, m: &PencereMasa, taban: tam64, baglam: tam64) -> mantıksal {
     eğer h.taban==0 { ver masa_ciz(m,taban,baglam); }
     için p: m.pencereler {
@@ -11065,6 +11079,12 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
                         eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
                             değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                    } değilse eğer h.taban!=0 ve t.kutu.tur==0 ve dizi_al(oturumlar,no).kutu.tur==0 ve
+                        masa_istem(&t) ve once.duzen==erisim.duzen ve değil erisim.ag_sekme {
+                        eğer değil masa_istem_ciz(&değişken h,&m,&t,olay+64,baglam) { ver 3; }
+                    } değilse eğer h.taban!=0 ve t.ayar_ilk>=0 ve t.ayar_ilk==dizi_al(oturumlar,no).ayar_ilk ve
+                        (kod==328 veya kod==336) ve t.kutu.tur==0 ve dizi_al(oturumlar,no).kutu.tur==0 {
+                        eğer değil masa_ayar_secim_ciz(&değişken h,&m,&t,once.sec,erisim.sec,baglam) { ver 3; }
                     } değilse eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
                     eğer dilim_degisti ve değil masa_saat_ciz(&m,is,saat) { ver 3; }
                 }

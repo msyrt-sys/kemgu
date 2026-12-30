@@ -40,3 +40,9 @@ Elle deneylerde `/home/msyrt/sinirli.sh`, TCG ve ELF önbelleği açık.
    açılırken düşüren bozmayla yedi değişiklik on ret üretti (28,46 sn).
    basa_sec, sona_sec, tavan, asagi, pid, kilit, yakin, ters, ters_sar,
    ileri_sar. İlk tam ölçüm 48/48, 29,37 sn.
+
+Ek tur 2 · 21.08. İlk üç işte komut sayıları eksi 39093695 → 14546930,
+gecersiz 34702794 → 10153580, tema 29254337 → 19189774.
+Seçici 13 hedef ve şemsiyeler önerdi. Hazır çekirdekle calistir_masa261
+29,59 sn, 48/48 ve on RGB çifti. Saat seçili satırı ve istemi PSF ile
+sınandı. Ölçüm kipinde kare beklemeleri kapalı.

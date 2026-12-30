@@ -107,7 +107,7 @@ def olaylar(adim):
             yield f'masa_tus_yolla(olay,{k},{mod},{u});'
 
 
-KARE = ('basa_sec', 'saat', 'eksi', 'tema', 'sekme', 'kucult', 'sol_ust', 'sag_alt')
+KARE = ('basa_sec', 'tavan', 'saat', 'eksi', 'tema', 'ters_sar', 'sekme', 'kucult', 'sol_ust', 'sag_alt')
 
 
 def kare_kodu(ad):
@@ -129,7 +129,7 @@ def kaynak(s, dizi, kare):
         olay.extend(kod for a in adimlar for kod in olaylar(a))
         olay[ilk] = 'masa_profil_saat(); '+olay[ilk]
         son = kare_kodu(ad) if kare and ad in KARE else ''
-        if ad == 'eksi':
+        if ad in ('saat', 'eksi'):
             olay[-1] = son+olay[-1]
             son = ''
         kontrol.append(f'{len(olay)}=>{{ masa_profil_saat(); eğer {kosul} {{ kag_satir("OK261 {ad}"); }} '
@@ -208,6 +208,9 @@ def kos(w, s, olc=False):
 
                     for isim in KARE:
                         ham = gor('KARE261 '+isim)
+                        if isim == 'saat':
+                            r = m.gorunum139
+                            m.hucre(tablet, *r.ayar(2, 4, deger=True), '180 dk', on=r.BEYAZ, arka=r.SECIM, sure=3)
                         if isim == 'eksi':
                             r = m.gorunum139
                             m.hucre(tablet, *r.istem(), '> -03:30', arka=r.ALT, sure=3)
