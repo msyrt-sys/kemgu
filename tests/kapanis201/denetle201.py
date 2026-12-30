@@ -32,7 +32,7 @@ def sekiller():
     yield "özyineleme", KISA.replace("ver a;", "eğer a < 0 { ver katla(d,f); } ver a;")+CAGRI, False
     yield "büyük", KISA.replace("ver a;", "a = a + 1;"*8+"ver a;")+CAGRI, False
     yield "büyük ifade", KISA+CAGRI.replace("x + 1", "x"+" + 1"*12), False
-    yield "gizli", KISA+CAGRI+"işlev giz(a: sabitsüre<tam32>) -> sabitsüre<tam32> { ver a; }", False
+    yield "gizli", KISA+CAGRI+"işlev giz(a: sabitsüre<tam32>) -> sabitsüre<tam32> { ver a; }", True   # D-1630: çağrısız kapanışta bariyer olamaz
 
 
 def yapisal(d):
