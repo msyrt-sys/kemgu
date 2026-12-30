@@ -7,6 +7,8 @@ from esle import kur, lig
 from olcum import olc
 
 BOZ = [
+    ('sinir','kars206','ve dizi_esit_mi(a, b) { ver 0; }','ve dizi_esit_mi(a, b) { ver 1; }'),
+    ('sinir','bir206','eğer sol <= sağ { x = sol;', 'eğer sol < sağ { x = sol;'),
     ('json','dizgi206','vektor_sakla(b, i + 49, f);','vektor_sakla(b, i + 49, a);'),
     ('json','agac206','(0 - v % 10) olarak tam32','0'),
     ('json','dizgi206','vektor_esit(v & maske, sıfır)','vektor_esit(v, sıfır)'),
@@ -14,6 +16,12 @@ BOZ = [
 
 
 LIG = {
+    'metin.indeks': ('(m & 1) == 0 { i = i + 1; }', '(m & 1) == 0 { i = i + 2; }'),
+    'metin.son_indeks': ('değil metin_icerir(s, alt) { ver hiç; }',
+                         'değil metin_icerir(s, alt) { ver değer(0); }'),
+    'regex.derle': ('dizi_ekle(x, bayt[j] olarak tam32);', 'dizi_ekle(x, bayt[0] olarak tam32);'),
+    'istatistik.ist_en_sik': ('sayılar[x - alt] == en { ver değer(x);',
+                              'sayılar[x - alt] == en { ver değer(üst);'),
     'sirali.birlestir_sirali': ('eğer sol <= sağ { x = sol;', 'eğer sol <= sağ { x = başlangıç;'),
     'obek.obek_kur': ('o[i] = x; o[en] = kök;', 'o[i] = x; o[en] = x;'),
     'metin.cift': ('d[i + 1] == orta', 'd[i + 1] == a'),

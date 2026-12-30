@@ -81,3 +81,20 @@ sıfır döküm sınırı yeniden zaman aşımı üretti. 198 ve 202 eşlik
 süreçlerinde panik182 sınırını uyguladım. Beş saniyelik süre ve çıkış,
 ileti karşılaştırmaları aynı. lig198 196 iş ve bozmalarla geçti.
 regex-kahin 6000 desende fark bulmadı.
+
+## 6. Eşlik
+
+03.22 · Seçici tam takım önerdi. `python3 -B tests/lig206/esle.py`
+JSON, kesirli dizi, rastgele desen, metin, tamsayı dizisi ve sayı
+gruplarında ayrı ayrı 100000 tur ve 1 MiB geçti. 12 bozma kod 3 ile
+yakalandı. Sol eşitlik önceliğini kaldırmak üçüncü turda +0/-0 sırasını
+değiştirdi. Dört panikte sinyal, stdout ve stderr eşit. hiz187, hiz180,
+stdlib_check, stdlib_ithal 30/30, std110 ve dizi_perf 6/6 geçti.
+
+hiz172 ilk turunda yalnız tarama kırmızı. Üçüncü K/C ve K/G oranları
+0,4397 ve 0,4546, tavanlar 0,431852 ve 0,428065. Ölçücünün kendi
+kem_derle yoluyla taban ve güncel 22 şablonun tamamı birebir aynı LLVM
+üretti. Tarama SHA-256 öneki bdd186dd5664. İlk karşılaştırmada build
+içindeki geçici json.py Python modülünü gölgeleyip eski denemeyi yazdı.
+Deneme metniyle tam eşleşmeyi doğrulayıp geçici betiği yeniden adlandırdım,
+kitaplığı yerel commit'ten geri yükledim. Karşılaştırmayı yineledim.

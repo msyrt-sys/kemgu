@@ -16,7 +16,26 @@ static uint32_t sec(void){
     return durum;
 }
 #define M (1<<20)
-#ifdef JSON
+#if defined(SINIR) || defined(ARAMA)
+typedef struct {void *v; int n,kap,en; KdlBolge *b;} D;
+static int ayni(D *a,D *b){
+    return a->n==b->n && a->en==b->en && (!a->n || !memcmp(a->v,b->v,(size_t)a->en*a->n));
+}
+#endif
+#ifdef SINIR
+CIFT(D*,bir206,D*,D*);
+CIFT(D*,obek206,D*);
+CIFT(int,kars206,D*,D*);
+#elif defined(ARAMA)
+CIFT(D*,ara206,S,S);
+CIFT(S,degistir_ilk,S,S,S);
+CIFT(D*,bol_metin,S,S);
+static int parcalar(D *a,D *b){
+    if(a->n!=b->n || a->en!=sizeof(S) || b->en!=sizeof(S))return 0;
+    for(int j=0;j<a->n;j++)if(strcmp(((S*)a->v)[j],((S*)b->v)[j]))return 0;
+    return 1;
+}
+#else
 CIFT(S,agac206,S,int64_t,double,int);
 CIFT(S,dizgi206,S);
 #endif
@@ -27,7 +46,35 @@ int main(int argc,char **argv){
     for(int i=0;i<=adet;i++){
         int n=i==adet?M:i%513;
         KdlBolge *a=kdl_bolge_olustur(),*b=kdl_bolge_olustur();
-#ifdef JSON
+#ifdef SINIR
+        static double v[M/8],w[M/8],u[M/8];
+        if(i==adet)n=M/8;
+        int m=i%3 ? n : sec()%(n+1);
+        for(int j=0;j<n;j++){
+            // Sayısal eşitlikte +0 ve -0 sırasını bayt karşılaştırması ayırır.
+            double x=i%2 ? j/5 : (int)(sec()%17)-8;
+            v[j]=x==0 ? -0.0 : x;
+            w[j]=x==0 ? 0.0 : x;
+        }
+        if(n && i%5==0)v[sec()%n]=NAN;
+        if(m && i%7==1)w[m-1]+=1;
+        D x={v,n,n,8,NULL},y={w,m,n,8,NULL},z={u,n,n,8,NULL};
+        BAK(bir206,ayni(bir206(b,&x,&y),eski_bir206(a,&x,&y)));
+        BAK(kars206,kars206(b,&x,&y)==eski_kars206(a,&x,&y));
+        memcpy(u,v,n*sizeof(double));
+        BAK(obek206,ayni(obek206(b,&x),eski_obek206(a,&z)));
+#elif defined(ARAMA)
+        static char s[M+1],p[4097];
+        int m=i==adet?4096:(int)(sec()%81);
+        for(int j=0;j<n;j++)s[j]=i%2 ? 'a' : (char)(1+sec()%255);
+        for(int j=0;j<m;j++)p[j]=i%2 ? 'a' : (char)(1+sec()%255);
+        if(m && i%3==0)p[m-1]='b';
+        if(m<=n && i%7==0)memcpy(s+sec()%(n-m+1),p,m);
+        s[n]=0; p[m]=0;
+        BAK(ara206,ayni(ara206(b,s,p),eski_ara206(a,s,p)));
+        BAK(bol_metin,parcalar(bol_metin(b,s,p),eski_bol_metin(a,s,p)));
+        MET(degistir_ilk,s,p,"!");
+#else
         static char s[M+1];
         for(int j=0;j<n;j++){
             unsigned v=sec();
