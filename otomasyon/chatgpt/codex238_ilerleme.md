@@ -74,3 +74,16 @@ kapılarını kullandım. Tek QEMU, make -j1 veya -j2, sinirli.sh. Ağdan kurulu
   satır, kapsam 631 çağrı, taşınabilirlik 206 dosya ve kapi178 geçti.
   Kök veya belgeler/ altında belge eklenmediği için belge envanteri
   yalnız şema başlığı içeriyor.
+- [x] 15.00–15.01 · Kapanış. Yüzey haritasını ve sabotaj envanterini
+  yalnız kendi araçlarıyla bir kez yeniledim. calistir_uretilenler
+  65/65, calistir_sabotaj158 23 test ve 1.086 kayıtta 0 hata,
+  calistir_belge_baglari 160 belge, calistir_kapi_kayit 1.043 kapı
+  ve lint geçti. Sabotaj aracında 359 çözülemeyen kayıt bulunuyor.
+  Bu dalgadaki 10 yeni aday ölçüm şablonlarındaki dolaylı değiştirmeler.
+  Geniş koşum yaş kaydı yok uyarısı var. Paralel koşum eki uyarınca
+  geniş, tam ve dayanıklılık takımlarını çalıştırmadım. 0df95e220
+  üzerinden son seçici sorgusu 215 hedef önerdi. Yalnız görev ve ek
+  kapılarını koştum. Kapanış listesinin tamamı yeşil. Liste dışında
+  calistir_hiz174 için C238-001 açık. Ham 312 satırdan yeniden hesaplanan
+  24 satır ve 48 Linux oranı aynı. git diff --check ve izin listesi
+  31/31 geçti. Son yerel kayıt yalnız iki üretilen dosyayı içeriyor.
