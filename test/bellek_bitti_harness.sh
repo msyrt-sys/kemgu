@@ -35,7 +35,22 @@ kur() { "$KEMGU" --llvm test/bellek_bitti/$1.kem > "$W/$1.ll" && clang -O1 -w "$
 # [D-1118] cekirdek_kur <bölüm> <ad>: aynı programı çekirdek çalışma zamanının bölümüyle bağlar → $W/cekirdek_<bölüm>
 cekirdek_kur() {
     local c="$W/cekirdek_$1" b=test/bellek_bitti/cekirdek_bolum.py
-    python3 -B $b kaynak "$1" "$c.kem" "test/bellek_bitti/$2.kem" && "$KEMGU" --llvm "$c.kem" > "$c.ll" && python3 -B $b ir "$c.ll" &&
+    python3 -B $b kaynak "$1" "$c.kem" "test/bellek_bitti/$2.kem" || exit 2
+    if [[ $1 == metin ]]; then
+        # C233-001: bölüm çıkarıcı henüz kem_strlen bağımlılığını almıyorsa tamamla.
+        python3 - "$c.kem" <<'PY_NUL' || exit 2
+from pathlib import Path
+import sys
+yol = Path(sys.argv[1])
+imza = "çıplak işlev kem_nul_ara("
+if imza not in yol.read_text(encoding="utf-8"):
+    s = Path("runtime/kem_heap.kem").read_text(encoding="utf-8")
+    bas = s.index(imza)
+    with yol.open("a", encoding="utf-8", newline="") as f:
+        f.write("\n" + s[bas:s.index("\n}\n", bas)+3])
+PY_NUL
+    fi
+    "$KEMGU" --llvm "$c.kem" > "$c.ll" && python3 -B $b ir "$c.ll" &&
         clang -O1 -w "$c.ll" test/bellek_bitti/uart.c "$RT" -Wl,--allow-multiple-definition -lm -lpthread -o "$c" || { echo "🔴 kurulamadı: çekirdek $1"; exit 2; }
 }
 dene() {
