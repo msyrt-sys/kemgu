@@ -53,3 +53,6 @@ mutfak birer bozma yakaladı. Eşitliği kılavuz sırasıyla çözdüm.
 - **19.32 · Tur 2** — Tepsiye sıfır, kasaya satış ve sıfır,
   fişe iptal ve ilk numara eklendi. 29 girdi geçti. 32/36 yakalandı.
   Mutfak iki, pay ve teklif birer bozmayı kaçırdı.
+- **19.33 · Tur 3** — Mutfakta sıfır, tek kişi ve en düşük geçerli
+  fiyat eklendi. 32 girdi, 36/36 yakalama, kapı 2,695 sn.
+  Her tur için `python3 -B tests/kilavuz252/boz.py N`, N = 1, 2, 3.

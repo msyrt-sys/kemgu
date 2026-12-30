@@ -106,13 +106,19 @@ IKINCI = {
     "kasa": [("+2", 0, "12"), ("+0", 1, "geçersiz")],
     "fis": [("0", 0, "iptal"), ("1", 0, "F-1")],
 }
+# Python karşılıkları: (0+7)//8, 120//1, min(2, 1, 3).
+UCUNCU = {
+    "mutfak": [("0", 0, "0")],
+    "pay": [("1", 0, "120")],
+    "teklif": [("2,1,3", 0, "1")],
+}
 ILETILER = ("a", "çay", "ıhlamur", "123456789")
 
 
-def sinamalar(tur=2):
+def sinamalar(tur=3):
     kayit = tablo()
-    if tur >= 2:
-        for ad, ek in IKINCI.items():
+    for tur_ekleri in (IKINCI, UCUNCU)[:tur-1]:
+        for ad, ek in tur_ekleri.items():
             kayit[ad].extend(ek)
     return kayit
 

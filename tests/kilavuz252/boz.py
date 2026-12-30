@@ -1,4 +1,5 @@
 """Üç turda aynı bozma kümesini karşılaştır. Yalnız geçici kopyalar derlenir."""
+import argparse
 from pathlib import Path
 import shutil
 import tempfile
@@ -22,9 +23,10 @@ BOZ = {
 }
 
 
-def olc():
+def olc(tur):
+    sessiz = []
     yollar = kaynaklar()
-    ornekler = sinamalar()
+    ornekler = sinamalar(tur)
     # Ana kapıdaki ağ aktarımında da yazıcının çıktısı karşılaştırılır.
     for s in ILETILER:
         ornekler["duyuru"].append((s, 0, f"{len(s.encode())}:{s}"))
@@ -48,9 +50,14 @@ def olc():
                         print(ad, i + 1, "kırmızı", hata)
                         break
                 else:
+                    sessiz.append((ad, i + 1))
                     print(ad, i + 1, "sessiz")
                 ikili.unlink()
+    if tur == 3 and sessiz:
+        raise SystemExit(f"Yakalanmayan bozmalar {sessiz}")
 
 
 if __name__ == "__main__":
-    olc()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("tur", type=int, nargs="?", choices=(1, 2, 3), default=3)
+    olc(p.parse_args().tur)
