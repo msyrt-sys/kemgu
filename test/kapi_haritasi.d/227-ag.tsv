@@ -5,5 +5,5 @@ otomasyon/chatgpt/codex227*	calistir_belge_baglari
 +drivers/blok/aes_xts.kem	calistir_arm_surucu_ssh
 +drivers/ag/ssh*.kem	calistir_arm_surucu_ssh
 +drivers/ag/tls*.kem	calistir_arm_surucu_ssh
-+drivers/ag/tcp.kem	calistir_arm_surucu_ssh
++drivers/ag/tcp*.kem	calistir_arm_surucu_ssh
 +drivers/ag/bayt.kem	calistir_arm_surucu_ssh
