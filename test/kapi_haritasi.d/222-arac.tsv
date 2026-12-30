@@ -1,0 +1,8 @@
+tools/arac222/*	calistir_surucu_konak
+tests/arac222/*	calistir_surucu_konak
++tests/drivers/mk/222-arac.mk	calistir_surucu_konak calistir_kapi_kayit
++editor/vscode-kemgu/istemci.js	calistir_surucu_konak
++editor/vscode-kemgu/syntaxes/*	calistir_surucu_konak
++belgeler/araclar.txt	calistir_surucu_konak
+docs/drivers/codex222*	calistir_belge_baglari
+otomasyon/chatgpt/codex222*	calistir_belge_baglari
