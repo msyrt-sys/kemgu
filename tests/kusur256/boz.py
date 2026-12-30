@@ -10,11 +10,14 @@ from kapi import cift
 
 BOZMALAR = {
     "sec": ("'tamam' sonuç kurar", "BOZUK"),
-    "alan": ('tani_ipucu(kod, metin_birlestir(ayrinti, " tanımlı değil."))',
-             'tani_ipucu(kod, "BOZUK")'),
+    "alan": ("    tani_ek_alan(p, t, dizi_al(p.a_deg, idx));\n", '    tani_ek(p, "BOZUK");\n'),
+    "ters": ("'değer' seçimlik değer kurar", "BOZUK"),
+    "yontem": ("tani_ek_alan(p, mt, mad);", 'tani_ek(p, "BOZUK");'),
+    "bildirim": ('metin_esit(ilk, "DEGISKEN")', 'yanlış'),
     "imha": ("Bu 'imha' çağrısını kaldırın", "BOZUK"),
     "oku": ("'kullan' sonucunu saklayın", "BOZUK"),
-    "dal": ("deyim_senkron_ic(p, i, 1);", "deyim_senkron_ic(p, i, 0);"),
+    "dal": ('parse_hata_kaydet(p, "P131");\n            deyim_senkron_ic(p, i, 1);',
+            'parse_hata_kaydet(p, "P131");\n            deyim_senkron_ic(p, i, 0);'),
 }
 
 
@@ -40,7 +43,7 @@ def boz(cg):
                 cift(exe, ad)
             except ValueError as hata:
                 mesaj = str(hata)
-                if ad == "dal":
+                if ad in ("dal", "bildirim"):
                     if not mesaj.startswith("Tanı farkı") or "hata[P001]" not in mesaj:
                         raise
                 elif not mesaj.startswith("Eksik ipucu") or "BOZUK" not in mesaj:

@@ -3205,15 +3205,20 @@ işlev parse_eger(p: &değişken Ayr) -> tam32 {
         değilse { diger = parse_blok(p); }
         ver dugum3(p, "EGER", "", s, u, kosul, dal, diger);
     }
-    // 'else' geçerli bir yapı adı da olabilir. Yalnız ilk alanın ':' yerine
-    // '=' veya '(' ile sürdüğü bozuk dalda P131 verip açılmış ayracı say.
+    // 'else' yapı adı da olabilir. Yalnız alan bildirimi olamayacak bir
+    // başlangıçta ilk hatayı koru ve açılmış ayracı sayarak dalı geç.
     değişken i = p.imlec;
-    eğer sim_mi(p, "TANIMLAYICI") ve metin_esit(lex_i(p, i), "else")
-      ve metin_esit(tip_i(p, i + 1), "SOL_SUSLU") ve metin_esit(tip_i(p, i + 2), "TANIMLAYICI")
-      ve (metin_esit(tip_i(p, i + 3), "ESIT") veya metin_esit(tip_i(p, i + 3), "SOL_PAREN")) {
-        ilerle(p); ilerle(p); ilerle(p);
-        parse_hata_kaydet(p, "P131");
-        deyim_senkron_ic(p, i, 1);
+    eğer sim_mi(p, "TANIMLAYICI") ve metin_esit(tip_i(p, i + 1), "SOL_SUSLU") ve metin_esit(lex_i(p, i), "else") {
+        değişken ilk = tip_i(p, i + 2);
+        eğer metin_esit(ilk, "TANIMLAYICI") ve (metin_esit(tip_i(p, i + 3), "ESIT") veya metin_esit(tip_i(p, i + 3), "SOL_PAREN")) {
+            ilerle(p); ilerle(p); ilerle(p);
+            parse_hata_kaydet(p, "P131");
+            deyim_senkron_ic(p, i, 1);
+        } değilse eğer metin_esit(ilk, "DEGISKEN") {
+            ilerle(p); ilerle(p);
+            parse_hata_kaydet(p, "P130");
+            deyim_senkron_ic(p, i, 1);
+        }
     }
     ver dugum2(p, "EGER", "", s, u, kosul, dal);
 }
@@ -25570,6 +25575,9 @@ işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
                 eğer metin_esit(kod, "T020") ve metin_esit(ayrinti, "tamam") {
                     ver tani_ipucu(kod, "'tamam' sonuç kurar. Seçimlik değer için 'değer' kullanın.");
                 }
+                eğer metin_esit(kod, "T020") ve metin_esit(ayrinti, "değer") {
+                    ver tani_ipucu(kod, "'değer' seçimlik değer kurar. Başarılı sonuç için 'tamam' kullanın.");
+                }
                 eğer metin_esit(kod, "T009") { ver tani_ipucu(kod, metin_birlestir(ayrinti, " tanımlı değil.")); }
                 eğer metin_esit(kod, "T031") { ver metin_agac_birlestir([ayrinti, " özelliği bulunamadı. Adı ve kapsamı denetleyin."]); }
                 eğer metin_esit(kod, "T040") { ver metin_birlestir("Modül yüklenemedi: ", ayrinti); }
@@ -32341,9 +32349,11 @@ işlev tip_atanabilir_s(deger: metin, hedef: metin) -> mantıksal {
 }
 // T020 yardımcısı (ver_idx konumunda).
 işlev t020_ekle(p: &değişken Ayr, ver_idx: tam32) -> tam32 {
-    eğer (p.aktif_donus_tn >= 0) ve (dizi_al(p.a_tk, p.aktif_donus_tn) == TK_TIP_SECIMLIK)
-      ve (dizi_al(p.a_cs, ver_idx) == 1) ve cagri_adi_mi(p, son_cocuk(p, ver_idx), "tamam") {
-        tani_ek(p, "tamam");
+    eğer (p.aktif_donus_tn >= 0) ve (dizi_al(p.a_cs, ver_idx) == 1) {
+        değişken tur = dizi_al(p.a_tk, p.aktif_donus_tn);
+        değişken v = son_cocuk(p, ver_idx);
+        eğer (tur == TK_TIP_SECIMLIK) ve cagri_adi_mi(p, v, "tamam") { tani_ek(p, "tamam"); }
+        eğer (tur == TK_TIP_SONUC) ve cagri_adi_mi(p, v, "değer") { tani_ek(p, "değer"); }
     }
     dizi_ekle(p.th_kod, "T020");
     dizi_ekle(p.th_sat, dizi_al(p.a_sat, ver_idx));
@@ -41257,7 +41267,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
             // Argümanlar gezilmez (C t_hata ile erken döner).
             değişken mt: metin = metot_alici_tipi(p, mnes);
             eğer yapi_var_mi(p, mt) {
-                eğer alan_var_mi(p, mt, mad) == yanlış { sekil_hata(p, hedef, "T009"); ver 0; }
+                eğer alan_var_mi(p, mt, mad) == yanlış { tani_ek_alan(p, mt, mad); sekil_hata(p, hedef, "T009"); ver 0; }
                 eğer alan_gizli_mi(p, mt, mad) { t009_alan_kontrol(p, hedef); ver 0; }
                 eğer islev_degeri_cagrisi(p, idx, hedef) { ver 0; }   // [D-1001] `k.fn(..)`
             } değilse {

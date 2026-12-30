@@ -55,6 +55,14 @@ CIFTLER = {
     "imha": (AC + "imha(n); imha(n); }", AC + "imha(n); }", "L002", "n);", ("'imha'", "kaldırın")),
     "oku": (AC + "kullan(n); kullan(n); }", AC + "değişken x = kullan(n); x; }",
             "L002", "n);", ("'kullan'", "saklayın")),
+    "ters": ("işlev f() -> sonuç<tam32,metin> { ver değer(1); }",
+             "işlev f() -> sonuç<tam32,metin> { ver tamam(1); }",
+             "T020", "ver", ("'değer'", "seçimlik", "'tamam'")),
+    "yontem": ("yapı K { adet: tam32; } işlev f(k: K) { k.sayi(); }",
+               "yapı K { adet: tam32; } işlev f(k: K) { k.adet; }", "T009", ".", ("K.sayi",)),
+    "bildirim": ("işlev f(){ eğer doğru {} else { değişken x = 1; } }",
+                 "işlev f(){ eğer doğru {} değilse { değişken x = 1; } }",
+                 "P130", "değişken", ("'değilse'",)),
     "dal": (ATAMA, DOGRU, "P131", "= 3", ("'else'", "'değilse'")),
 }
 
