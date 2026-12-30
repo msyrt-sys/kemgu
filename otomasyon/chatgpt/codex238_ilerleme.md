@@ -37,3 +37,7 @@ kapılarını kullandım. Tek QEMU, make -j1 veya -j2, sinirli.sh. Ağdan kurulu
   ayırdım. Üç tekrarda 1 MiB NVMe 1.347.892, AHCI 1.321.308, USB
   1.456.478 komuta indi. 14+1 test yeşil. Ek Dalga 174 yoklama sınaması
   AHCI adımı değiştiğinden rc 6 verdi, düzeltme ayrı kayıtta.
+- [x] 14.48 · Dalga 174. CI dolu adım 42, 1 ms dahil tüm sürelerde yine
+  Bekle üretiyor. Yoklama testi 56/56/56, kurtarma ve sınır yeşil.
+  CI boşken TFD'yi atlama bozması rc 30. calistir_hiz174 ayrıca kapsam dışı
+  fd fikstüründeki iki eksik tanımda durdu (C238-001).
