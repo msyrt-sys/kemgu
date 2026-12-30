@@ -35,7 +35,14 @@ kok 0 0
 
 `{tarih}` konuk saatindeki yıl-ay-gün, `{saat}` saat:dakika:saniyedir.
 Tab bir adı tamamlar. Yukarı ok son komutu getirir. Ctrl+U satırı
-temizler. Ctrl+C girişi iptal eder.
+temizler. Ctrl+C girişi iptal eder. Sol ve Sağ ile imleci taşı,
+Ctrl+K ile imleçten satır sonuna kadar sil.
+
+x86_64 seri konsolunda eski bir komutu bulmak için Ctrl+R'ye basıp
+komuttan bir sözcük yaz. Tekrar Ctrl+R'ye basarsan bir önceki
+eşleşmeyi görürsün. Enter bulduğun komutu çalıştırır. Yalnızca
+listelemek için `geçmiş ara merhaba` yaz. Sonucu hemen `echo $?`
+ile oku. Eşleşme varsa 0, yoksa 1 görürsün.
 
 ## Dosya oluştur ve taşı
 
@@ -179,6 +186,14 @@ HATA kilavuz eslesmesi bulunamadi
 
 İş numarasını iş listesinden seç. Betiğin yolunu ve adını denetle.
 Yerel değişken ve dönüş komutu için bir işlevin içinde olmalısın.
+Betikte ilk hatada durmak için `calistir -e dene.ks` kullan.
+`HATA betik satir 2` ile başlayan bir ileti aldığında ikinci satırdaki
+komutu tek başına dene. `-e` olmadan betik sonraki komuta geçebilir
+ve son başarılı komut hata kodunu değiştirebilir.
+
+Metin araçlarının kurulu olduğu bir imajda `baslat gre` ardından Tab
+ile grep adını tamamlayabilirsin. İki mimaride de çalışan örnek için
+[seri kabukta arama adımlarına](arm.md#dosyada-ara) bak.
 
 ### İmajın sınırlarını gör
 

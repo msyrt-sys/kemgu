@@ -3122,6 +3122,20 @@ işlev kd_tab_baglar(d: &değişken KabukDisk,dir: metin) -> Dizi<metin> {
     }
     ver xs;
 }
+// Alıntıdaki boruyu ayraç saymadan son aşamanın ilk argümanını tanı.
+işlev kd_tab_baslat(kodlar: Dizi<tam32>,bas: tam32) -> mantıksal {
+    eğer bas<7 { ver yanlış; }
+    değişken on: Dizi<tam32> = [];
+    değişken i: tam32=0;
+    iken i<bas { dizi_ekle(on,dizi_al(kodlar,i)); i=i+1; }
+    eşleş kb_bol(utf8_kodla(on)) {
+        hata(e)=>{ver yanlış;}
+        tamam(xs)=>{
+            değişken a: KbAsama=dizi_al(xs,dizi_boyut(xs)-1);
+            ver dizi_boyut(a.argv)==1 ve bm_esit(dizi_al(a.argv,0),"baslat");
+        }
+    }
+}
 işlev kd_tab(d: &değişken KabukDisk,p: &KsKabukSureci,s: &değişken SatirDuzenleyici) -> sonuç<mantıksal,metin> {
     değişken bas: tam32 = s.imlec;
     iken bas > 0 ve dizi_al(s.kodlar,bas-1) != 32 { bas=bas-1; }
@@ -3134,6 +3148,7 @@ işlev kd_tab(d: &değişken KabukDisk,p: &KsKabukSureci,s: &değişken SatirDuz
     değişken duyarsiz: mantıksal = yanlış;
     değişken adlar: Dizi<metin> = [];
     eğer bas==0 ve ayr==0 { adlar=kd_tab_komut(d,p); }
+    değilse eğer bas==ayr ve kd_tab_baslat(s.kodlar,bas) { adlar=kd_programlar(d); }
     değilse eğer bm_esit(dir,"/diskler") veya bm_esit(dir,"/mnt") { adlar=kd_tab_baglar(d,dir); }
     değilse {
         eşleş kd_yol(d,dir) { hata(e) => { } tamam(y) => {
@@ -8360,7 +8375,17 @@ işlev kb_dosya(b: &değişken KsvBaglam,fd: tam32,ad: metin,kip: tam64) -> sonu
 }
 işlev kb_hazirla(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,adimlar: Dizi<KbAsama>,yuvalar: Dizi<tam64>,girdi: Dizi<dtam8>,girdi_var: mantıksal) -> sonuç<mantıksal,metin> {
     için a: adimlar {
-        eşleş kb_joker_args(&değişken b.disk,a.argv,1) { hata(e)=>{ver hata(e);} tamam(args)=>{
+        // ARM ile aynı açık çağrı. Program adını joker genişletmesinden ayrı tut.
+        değişken argv: Dizi<metin> = a.argv;
+        eğer bm_esit(dizi_al(argv,0),"baslat") {
+            eğer dizi_boyut(argv)<2 { ver hata("baslat <ad> [arguman]"); }
+            eğer değil kd_agac_ad_gecerli(dizi_al(argv,1)) { ver hata("gecersiz program adi"); }
+            değişken kalan: Dizi<metin> = [];
+            değişken j: tam32=1;
+            iken j<dizi_boyut(argv) { dizi_ekle(kalan,dizi_al(argv,j)); j=j+1; }
+            argv=kalan;
+        }
+        eşleş kb_joker_args(&değişken b.disk,argv,1) { hata(e)=>{ver hata(e);} tamam(args)=>{
             değişken ad: metin=dizi_al(args,0);
             eşleş ks_program_adi(&değişken b.disk,ad) {
                 hata(e) => {
@@ -13811,6 +13836,7 @@ işlev kabuk_usb_fare(ke: &değişken KabukEkran,satir: SatirDuzenleyici,im: &de
 işlev kd_seri_istem(istem: metin,satir: SatirDuzenleyici) {
     kem_uart_bayt(13); kem_uart_bayt(27); kis_metin("[2K");
     kis_metin(istem);
+    eğer satir_ariyor(satir) { kis_metin(utf8_kodla(satir_arama_ekrani(satir))); ver; }
     // Her tuşta biriken metin öneklerini ayırmadan satırı seri porta aktar.
     için kod: satir.kodlar {
         eğer kod<128 { kis_bayt(kod); }
@@ -14773,9 +14799,13 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         eğer p.seri_adet>0 veya kis_rx_hazir()==1 {
             değişken bayt: tam32=ks_seri_oku(&değişken p);
             değişken tus: seçimlik<TusHamOlay> = hiç;
-            eğer bayt==21 {
+            // Ctrl+K, Ctrl+R ve Ctrl+U fiziksel klavyeyle aynı yolu izler.
+            eğer bayt==11 veya bayt==18 veya bayt==21 {
                 seri=seri_tus_yeni();
-                tus=değer(TusHamOlay {kod:22,unicode:0,bas:1,degistirici:2});
+                değişken kod: tam32=22;
+                eğer bayt==11 { kod=37; }
+                eğer bayt==18 { kod=19; }
+                tus=değer(TusHamOlay {kod:kod,unicode:0,bas:1,degistirici:2});
             } değilse { tus=seri_tus_bayt(&değişken seri,bayt); }
             eşleş tus { hiç=>{} değer(o)=>{
                 seri_olay=olay_sayisi; dizi_yaz(kabuk_olaylari,olay_sayisi,o); olay_sayisi=olay_sayisi+1;
@@ -14886,16 +14916,17 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 değişken arg: metin=kb_yazi_kirp(kd_kalan(s,oturum_ayrac));
                 değişken ayr: tam32=kd_bosluk(arg);
                 değişken sorgu: metin=kb_yazi_kirp(kd_kalan(arg,ayr));
+                p.son_kod=0;
                 eğer metin_uzunluk(arg)==0 { kd_gecmis_liste(onceki_gecmis,""); }
                 değilse eğer değil bm_esit(kd_bas(arg,ayr),"ara") veya metin_uzunluk(sorgu)==0 {
-                    kabuk_hata("gecmis ara <metin>");
-                } değilse eğer değil kd_gecmis_liste(onceki_gecmis,sorgu) { kabuk_hata("gecmis eslesme yok"); }
+                    p.son_kod=1; kabuk_hata("gecmis ara <metin>");
+                } değilse eğer değil kd_gecmis_liste(onceki_gecmis,sorgu) { p.son_kod=1; kabuk_hata("gecmis eslesme yok"); }
                 yurut=yanlış;
             } değilse eğer metin_uzunluk(s)>0 ve metin_bayt(s,0)==33 {
                 eşleş kd_gecmis_sec(onceki_gecmis,s) {
                     hata(e)=>{
                         satir.gecmis=onceki_gecmis; satir.konum=dizi_boyut(onceki_gecmis);
-                        kabuk_hata(e); yurut=yanlış;
+                        p.son_kod=1; kabuk_hata(e); yurut=yanlış;
                     }
                     tamam(v)=>{
                         emir=v;

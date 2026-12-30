@@ -1,6 +1,7 @@
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken g: MtSayiliGirdi = mt_sayili_girdi(argc,argv);
-    eğer g.fd<0 veya g.adet>16384 { ver mt_hata("HATA tail [-n 0..16384] [dosya]"); }
+    eğer g.adet<0 veya g.adet>16384 veya (argc==2 ve mt_arg_esit(sis_argv(argv,1),"-n")) { ver mt_hata("HATA tail [-n 0..16384] [dosya]"); }
+    eğer g.fd<0 { ver mt_hata("HATA tail Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin."); }
     eğer g.adet==0 { ver 0; }
     değişken p: tam64 = mt_ayir(MT_BLOK+MT_SATIR_SINIRI);
     eğer p==0 { ver mt_hata("HATA tail Bellek yetmedi. Kullanmadığınız programları kapatın."); }
