@@ -105,3 +105,10 @@ ve 323 test geçti.
   güncel başarılı işlemler 3.109.243 ve 3.090.544 komut. Bu ölçümde
   258'in iz yazıcısı yok. `iz251.py` 100 işlemde üç imaj ve ham izin
   tarihî tabanla bayt bayt aynı olduğunu doğruladı.
+- `uretilenler_yenile` yalnız `belgeler/KAPI_YUZEY_HARITASI.md`
+  içindeki kapı sayısını 485'ten 486'ya çıkardı. Son denetimde 65/65
+  güncel. `lint` uyarısız geçti. Kayıt, 178, kapsam, belge, tarif ve
+  sabotaj kapıları da yeniden geçti. Sabotaj kapısının yerleşim önkoşulu
+  geniş koşum kaydı bulunmadığı uyarısını verdi. Yerleşim bu koşuda
+  doğrulanamadı. Paralel koşum kuralıyla tam, geniş ve dayanıklılık
+  takımları çalıştırılmadı. Görev kaydı aynı, dal değişmedi.
