@@ -64,9 +64,9 @@ Geçici dizinler kapandı. Kaynak ve imajı farklı olan derlemeleri
 
 ## Kapanış
 
-Tüm make çağrıları tek işli. Sürücü hedeflerinde `-f Makefile -f
-tests/drivers/Makefile.drivers`, ilk ARM doğrulamasından sonra
-`D84_ARM_HAZIR=1`. İzlenen üretim kaynağında son değişiklik 6e2ae9eb2.
+Tüm make çağrıları tek işli. Sürücü hedeflerinde
+`-f Makefile -f tests/drivers/Makefile.drivers`, ilk ARM doğrulamasından sonra
+`D84_ARM_HAZIR=1`. İlk kapanış denetiminde üretim kaynağı 6e2ae9eb2.
 Aşağıdaki hedeflerin tamamı rc 0, atlama yok.
 
 | Hedef | sn | Gözlem |
@@ -97,3 +97,37 @@ testlere dokunmadım. 19.47 calistir_masa254 27 sn, 42/42 geçti.
 Dalga 100 konak çağrısıyla iki ayrı x86 QEMU'da beklenen iki kırmızıyı
 üretti. “İşlem tamamlandı” (120,608) ve “Hedef zaten var” (336,326).
 Üretim boyutları değişmedi.
+
+### Teslim doğrulaması
+
+31f0a5a58 üzerinde tekrarlar, tümü rc 0. masa231_boy 24 sn,
+calistir_x86_masa100 63 sn, calistir_masa248 42 sn, calistir_masa231
+25 sn, calistir_masa139 89 sn ve dalga43-kilit 58 sn (3129 tik).
+Son --olc koşumu 25,79 sn, 42/42 ve FAT. Toplam 473136961 komut.
+Altı klavye, bir ön kontrol ve bir istem çizimi bozması boz.py ile
+son kaynakta da yakalandı (74,63 sn). Tüm imajlar geçiciydi.
+
+Yenileme öncesi ve sonrasında kayıt, 178, kapsam, belge ve tarif
+denetimleri geçti. Sonunda birer kez `python3 -B tools/sabotaj/denetle.py --yaz`
+ve `make -j1 uretilenler_yenile` kullanıldı. Yüzey haritasında 479 → 480
+kapı. Envanter 1139 → 1145, statik olarak çözülemeyen 410 → 416.
+Altı aday senaryo kaynağını hazırlayan dolaylı Python dönüşümleri.
+Kalıplar çalışma anında tek eşleşme, sıra ve sonuç ile sınanıyor.
+
+| Son denetim | sn | Sonuç |
+|---|---:|---|
+| calistir_sabotaj158 | 2 | 23 test, 1145 kayıt, 0 hata. Geniş takım ölçüm yaşı bilinmiyor uyarısı |
+| calistir_kapi_kayit | 2 | 1276 canlı satır, 1058 kapı |
+| calistir_kapi178 | 3 | Seçici testleri ve dört bozma |
+| calistir_kapi_kapsam | 1 | 631/631 |
+| calistir_uretilenler | 7 | 65 güncel |
+| calistir_belge_baglari | 1 | 160 belge |
+| calistir_tarif_tasinabilir | <1 | 221 dosya |
+| lint | 8 | geçti |
+
+İstenen 15 hedef ve ek boyut ölçümü geçti. Atlanan hedef yok.
+Seçicinin çalıştırma kipiyle şemsiyelere girilmedi. Tam, geniş ve
+dayanıklılık takımları paralel koşum eki uyarınca çalıştırılmadı.
+`git diff --check h0/k120` temiz, görev commit'ine göre 11 yol kapsamda.
+Görev dosyası değişmedi. Tablolar tek ayrı commit'te. Dal aynı, push,
+birleştirme ve PR yok.

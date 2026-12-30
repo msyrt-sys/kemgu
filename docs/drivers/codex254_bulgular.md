@@ -3,7 +3,7 @@
 ARM64 QEMU'da ilk 31 senaryonun 26'sı geçiyordu. Son sürümde 42/42 geçti.
 Türkçe F düzeninde ğ tuşuyla istemeden silme düzeltildi.
 Dosyalar bitişik aralıkları kopyalıyor, taşıyor ve onayla siliyor.
-Üç turda 42 işin toplam kullanıcı komutu 905.698.373'ten 473.134.924'e indi.
+42 işte toplam kullanıcı komutu 905.698.373'ten 473.136.961'e indi.
 PC üretim ELF'i 1.547.816 bayt. 1.572.864 baytlık sınıra 25.048 bayt kaldı.
 
 ## Önce ve sonra
@@ -50,7 +50,11 @@ işareti arasında yalnız masaüstü ELF'inin çalıştırdığı komutları sa
 Bir iş tuş dizisiyle birlikte pencere açma ve kapama da içerebilir.
 Üretim ELF'leri ARM64'te 1.352.496 → 1.360.824 (+8.328),
 x86_64'te 1.547.744 → 1.547.816 (+72) bayt.
-Toplamlar 905.698.373 → 592.420.015 → 473.134.924. Azalma %47,76.
+Üç turda toplamlar 905.698.373 → 592.420.015 → 473.134.924.
+Dalga 100'ün klasör oluşturma ve çakışma denetimleriyle uyum için
+tek ve çoklu dosya yazımını yeniden ortaklaştırdım. Son kaynak
+31f0a5a58 ile 42/42 ve 473.136.961 komut ölçtüm. İlk tura göre
+azalma %47,76. Son iki ölçüm arasındaki fark %3'ün altında.
 Duvar süresi ve fiziksel donanım hakkında çıkarım yapılmadı.
 
 ## Tekrar
@@ -61,7 +65,7 @@ make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_masa254
 KEMGU_HIZLANDIRICI=tcg /home/msyrt/sinirli.sh python3 -B tests/masa254/gunluk.py --olc
 ```
 
-İlk komut gerçek kurulu FAT imajını `build/` altında geçici dizinde
+İlk komut kurulu sistemi içeren FAT imajını `build/` altında geçici dizinde
 oluşturur. Test ELF'i üretim kaynağından hazırlanır. Uygulama açma
 işlemleri Dalga 135 yolunu kullanır. Tuşlar normal olay dağıtımına
 girer. Türkçe Q dizisi QMP üzerinden, diğerleri hazır olay olarak
