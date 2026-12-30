@@ -93,7 +93,7 @@ gecikmeli onayı kapatıyor. Bu ayar kapsam dışındaki `runtime/kem_ag_arm.kem
 `s: TcpBag = *p` ile okuyup `*p=s` ile geri yazıyor. Bu dosya izinli
 `kem_os_*ag*` kalıbına girmiyor. Sürücü bağa zaten değişebilir başvuruyla
 erişiyor. Kopyayı kaldıramadım. Önceki [Dalga 213 bulgusu](codex213_bulgular.md)
-T022'yi anlatıyor. Bu dalgada yeni bir derleyici kusuru saptamadım.
+T022'yi anlatıyor. Bu kopya için yeni bir derleyici kusuru saptamadım.
 
 Sabit TCP başlığını beş sözcükle yazdım. Zaman damgası seçeneğinin sabit
 baytlarını birleştirdim. Yalnız okuma ve yazma yardımcılarıyla 4,523 / 7,515,
@@ -160,3 +160,10 @@ $s python3 -B tests/ag227/linux.py 15
 $s python3 -B tests/ag227/aktar.py
 $s python3 -B tests/aktarim213/olc213.py --pc build/onbellek197_pc
 ```
+
+## Kapanışta kalan iki hata
+
+`calistir_kem_os_arm_ag` TCP ve HTTP aktarımından sonra bağımsız LLVM
+aracının yerleşim sınırında kaldı. `calistir_chatgpt_kopru` ortak UTF-8
+testindeki yerel işlev çağrısında durdu. [C227-001 ve C227-002](codex227_yamalar/README.md)
+içinde küçük tekrarlar, taban karşılaştırmaları ve yama önerileri bulunuyor.
