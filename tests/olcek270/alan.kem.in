@@ -1,0 +1,85 @@
+// Konukta bir uygulama açıldıktan ve olağan VT boyutlandırması bittikten sonra çağrılır.
+işlev nokta270(x: tam32,oran: tam32) -> tam64 {
+    ver ((x*oran+99)/100) olarak tam64;
+}
+işlev alan270(m: &değişken PencereMasa,h: &değişken MasaHasar,ts: Dizi<MasaTerminal>,
+    tur: tam32,oran: tam32,olay: tam64) -> tam32 {
+    değişken p: Pencere=dizi_al(m.pencereler,dizi_boyut(m.pencereler)-1);
+    değişken t: MasaTerminal=dizi_al(ts,1);
+    eğer m.odak!=2 veya p.kimlik!=2 veya değil p.acik veya p.kucuk veya t.tur!=tur { ver 1; }
+    eğer p.x<0 veya p.y<0 veya p.x+p.gen>m.gen veya p.y+p.yuk>m.yuk { ver 2; }
+    değişken bas: tam32=masa_ic_ust(p,&t);
+    eğer t.konsol.sutunlar<1 veya t.konsol.satirlar<1 veya 16+8*t.konsol.sutunlar>p.gen veya
+        bas+16*t.konsol.satirlar>p.yuk-4 { ver 3; }
+    değişken ad: Dizi<tam32> = utf8_coz(menu_ad(tur));
+    eğer tur==MENU_TERMINAL { ad=utf8_coz("Terminal 2"); }
+    eğer dizi_boyut(ad)==0 veya 8+dizi_boyut(ad)*8>p.gen-52 { ver 4; }
+    // Denetimlerin ilk ve son fiziksel pikseli ile dış kenarı.
+    değişken no: tam32=1;
+    iken no<=2 {
+        değişken x: tam32=p.x+p.gen-52+26*(no-1);
+        değişken sol: tam32=masa_mantiksal(nokta270(x,oran));
+        değişken sag: tam32=masa_mantiksal(nokta270(x+22,oran)-1);
+        eğer pnc_dugme(p.gen,sol-p.x,3)!=no veya pnc_dugme(p.gen,sag-p.x,24)!=no veya
+            pnc_dugme(p.gen,sag-p.x+1,24)!=0 veya pnc_konum_kimlik(m,sag,p.y+24)!=2 { ver 5; }
+        no=no+1;
+    }
+    // Üretim çizimini ayrı bir satırdaki etiketle karşılaştır. Son harf de dahil.
+    değişken ic: MasaIcerik=masa_fontu();
+    ic.klip_sol=0; ic.klip_sag=m.gen;
+    değişken sat: tam32=4;
+    eğer t.iskelet { sat=8; }
+    değişken a: Yuzey=yuzey_bagla(h.taban,h.kapasite,m.gen,2,m.gen);
+    değişken j: tam32=0;
+    iken j<16 {
+        masa_doldur(a,0,0,m.gen,2,PNC_IC);
+        term_govde(&ic,&t,yuzey_satir_kodu(a,0),p,sat+j);
+        masa_etiket(&ic,yuzey_satir_kodu(a,1),p.x+8,j,ad,TERM_ON);
+        değişken k: tam32=p.x+8;
+        iken k<p.x+8+dizi_boyut(ad)*8 {
+            eğer (yuzey_oku(a,k,0)==TERM_ON)!=(yuzey_oku(a,k,1)==TERM_ON) { ver 6; }
+            k=k+1;
+        }
+        j=j+1;
+    }
+    değişken i: tam32=0;
+    için e: masa_eylemler(&t) {
+        değişken d: PencereAlan=masa_arac_alani(p,&t,i);
+        eğer d.gen<16+8*dizi_boyut(e.ad) veya d.x<8 veya d.x+d.gen>p.gen-8 veya
+            d.y<1 veya d.yuk<18 veya d.y+d.yuk>bas { ver 10+i; }
+        değişken b: tam32=0;
+        iken b<i {
+            değişken once: PencereAlan=masa_arac_alani(p,&t,b);
+            eğer d.x<once.x+once.gen ve once.x<d.x+d.gen ve d.y<once.y+once.yuk ve once.y<d.y+d.yuk { ver 20+i; }
+            b=b+1;
+        }
+        değişken y: tam32=d.y+(d.yuk-16)/2;
+        j=0;
+        iken j<16 {
+            masa_doldur(a,0,0,m.gen,2,PNC_IC);
+            term_govde(&ic,&t,yuzey_satir_kodu(a,0),p,y+j);
+            değişken x: tam32=p.x+d.x+8;
+            masa_etiket(&ic,yuzey_satir_kodu(a,1),x,j,e.ad,BEYAZ);
+            değişken k: tam32=0;
+            iken k<dizi_boyut(e.ad)*8 {
+                eğer (yuzey_oku(a,x+k,0)==BEYAZ)!=(yuzey_oku(a,x+k,1)==BEYAZ) { ver 30+i; }
+                k=k+1;
+            }
+            j=j+1;
+        }
+        term_sayi_koy(olay,0,2);
+        term_sayi_koy(olay,3,nokta270(p.x+d.x,oran));
+        term_sayi_koy(olay,4,nokta270(p.y+d.y,oran));
+        term_sayi_koy(olay,5,1);
+        eğer değil masa_arac_fare(h,m,ts,olay,yanlış) veya dizi_al(ts,1).basili!=i { ver 40+i; }
+        term_sayi_koy(olay,0,2);
+        term_sayi_koy(olay,3,nokta270(p.x+d.x+d.gen,oran)-1);
+        term_sayi_koy(olay,4,nokta270(p.y+d.y+d.yuk,oran)-1);
+        term_sayi_koy(olay,5,0);
+        eğer değil masa_arac_fare(h,m,ts,olay,doğru) veya sis_alan(olay,0)!=1 veya
+            sis_alan(olay,1)!=e.kod veya dizi_al(ts,1).basili!= -1 { ver 50+i; }
+        i=i+1;
+    }
+    eğer i!=dizi_al(ADET270,tur) { ver 7; }
+    ver 0;
+}
