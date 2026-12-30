@@ -1,0 +1,4 @@
+yol	okur	durum ve ölçüm	karar	tarihsel veya dış adlar
+docs/drivers/codex251_bulgular.md	dosya sistemi ekibi	22 başarılı işlem, 2 beklenen ret	kalsın	Linux, QEMU, ext2, FAT32
+docs/drivers/codex251_olcum.tsv	ölçüm ekibi	24 satır, taban ve üç tur, Linux beş tekrar	kalsın	Linux
+otomasyon/chatgpt/codex251_ilerleme.md	entegrasyon ekibi	bölüm sonuçları ve yerel kapılar	kalsın	-
