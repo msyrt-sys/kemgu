@@ -1,0 +1,46 @@
+// SAYI ve DIZI sürümleri aynı kuyruk ve tur sayısını kullanır.
+işlev yanitla(gidis: kanal<TIP>, donus: kanal<TIP>) -> tam32 {
+    iken doğru {
+        değişken x: TIP = kanal_al(gidis);
+        eğer OKU < 0 { ver 1; }
+        ARTIR
+        kanal_gönder(donus, x);
+    }
+    ver 0;
+}
+
+işlev kur(kalan: tam32, p: tam32, gidis: kanal<TIP>, donus: kanal<TIP>) -> tam32 {
+    eğer kalan > 0 {
+        eşleş görev_başlat(|| yanitla(gidis, donus)) {
+            tamam(g) => {
+                değişken z = kur(kalan-1, p, gidis, donus);
+                ver z + görev_birleştir(g);
+            }
+            hata(_) => { panikle("gorev acilamadi"); }
+        }
+    }
+    değişken i = 0;
+    iken i < p {
+        ILK
+        kanal_gönder(gidis, x);
+        i = i + 1;
+    }
+    değişken tur = 0;
+    bas185();
+    iken tur < 256*p {
+        değişken x: TIP = kanal_al(donus);
+        kanal_gönder(gidis, x);
+        tur = tur + 1;
+    }
+    bit185();
+    değişken s = 0;
+    i = 0;
+    iken i < p {
+        değişken x: TIP = kanal_al(donus);
+        s = s + OKU;
+        BITIR
+        kanal_gönder(gidis, x);
+        i = i + 1;
+    }
+    ver s;
+}
