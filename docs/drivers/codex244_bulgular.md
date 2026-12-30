@@ -4,7 +4,7 @@
 - İki üretim bayt bayt aynı. Kurulum için depo ve make gerekmiyor.
 - Boş evde 17 adım geçti. İki dosyalı proje kaldırma sonrasında da 27 ve 36 yazdı.
 - İki ek turda ilk denemelerin kaçırdığı altı bozmanın altısı da yakalandı.
-- Belge154 kapısının tabanda da bulunan yedi hatası [C244-001 kaydında](codex244_yamalar/C244-001.md).
+- Tabanda da görülen iki hata [belge154](codex244_yamalar/C244-001.md) ve [HIZ175](codex244_yamalar/C244-002.md) kapılarında kaldı.
 
 ## Yerel üretim
 
@@ -47,6 +47,14 @@ aynı üç bozmada 0/3'ten 3/3'e çıkıldı. Üçüncü turda aynı alanlarda
 | Biçim | Girdiyi aynen yazan komut. Bozuk biçimden beklenen metne ve 21 çıktısına geçiş ölçüldü. | Her biçimi onaylayan denetim. Yazmadan önce ret, sonra kabul ölçüldü. |
 | Araç | 15'i de reddeden eşik. Sürüm taklidiyle sonraki LLD denetimine erişim ölçüldü. | 18 yazıp hata dönen sorgu. Hata kodu yok sayılınca kapı düştü. |
 | Düzenleyici | İstemcinin sunucu yerine yardımı açması. VSIX içindeki JavaScript doğrudan çalıştırıldı. | Düzeltilmiş metin yerine hatalı metin gönderen istemci. İkinci tanı listesinin boş olması arandı. |
+
+## Teslim ölçümü
+
+Arşiv 1.794.649 bayt. Üretim ve kapı birlikte 7 saniye sürdü.
+İki üretimde de aynı 66 üye ve aynı 50 modül doğrulandı.
+Kurulum kapısında atlama yok. İki ek tur dahil 21 bozma yakalandı.
+[İlerleme notu](../../otomasyon/chatgpt/codex244_ilerleme.md) kapıların
+sonuçlarını, arşiv özetini ve seçili koşumu içeriyor.
 
 ## Kalanlar
 
