@@ -1,0 +1,31 @@
+// Çıktının ikinci yarısı. En uygun olsa bile i+n aralık kapısından geçmez.
+işlev kat276(a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken j = 0;
+        değişken t = a[i];
+        iken j < n { t = t + b[j]; j = j + 1; }
+        z[i+n] = t;
+        i = i + 1;
+    }
+    ver i;
+}
+
+// Aynı dizi iki adla gelebilir. Çağrı sonrasında gözeyi yeniden oku.
+işlev yaz276(a: Dizi<tam32>, b: Dizi<tam32>, n: tam32) -> tam32 {
+    eğer n == 0 { ver a[0]; }
+    a[n] = a[n] + b[n-1];
+    değişken t = yaz276(a, b, n-1);
+    a[n] = a[n] + t;
+    ver a[n];
+}
+
+işlev ara276(a: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        eğer a[i] == 7 { ver i; }
+        a[i] = a[i] + 1;
+        i = i + 1;
+    }
+    ver -1;
+}
