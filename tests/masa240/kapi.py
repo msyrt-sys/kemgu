@@ -73,7 +73,7 @@ class Terminal(TestCase):
         with self.assertRaises(AssertionError):
             self.dene(sizinti=2)
         c = Mock()
-        c.bos_cerceve.side_effect = [100, 70, 99, 70, 98]
+        c.bos_cerceve.side_effect = [100, 70, 99, 70, 98, 70, 98, 70, 98]
         with patch.object(masa100, 'hucre'), self.assertRaises(AssertionError):
             masa100.yuk_turlari(c, 'ARM64')
         self.assertEqual(c.vurus.call_count, 2)
@@ -82,8 +82,9 @@ class Terminal(TestCase):
 class Glif(TestCase):
     def test_olcum_kaynaklari(self):
         s = kaynak(True)
-        self.assertEqual(s.count('eğer glif_y==0 { term_sayi_koy(ic.say135,1,'), 1)
-        self.assertEqual(s.count('+1); masa_renkli_harf(ilk,'), 1)
+        say = 'term_sayi_koy(ic.say135,1,sis_alan(ic.say135,1)+1);'
+        self.assertEqual(s.count('eğer glif_y==0 { '+say+' }'), 1)
+        self.assertEqual(s.count('eğer glif!=0 { '+say+' masa_renkli_harf(ilk,'), 1)
 
     def test_olay_ve_tavan(self):
         yol = Path('tests/drivers/masa139/taban.tsv')
