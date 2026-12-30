@@ -90,12 +90,14 @@ async function dene() {
             const [t] = i ? await ac(d) : baslangic[1];
             assert.equal(t?.code, x.kod, x.ad);
             assert.deepEqual(t.range.start, x.yer, 'birinci konum ' + x.ad);
+            assert.deepEqual(t.range.end, {...x.yer, character: x.yer.character + 1}, 'tanı sonu ' + x.ad);
             assert.equal(t.message, x.ileti, 'ileti ve yardım ' + x.ad);
             const ek = t.relatedInformation || [];
             assert.equal(ek.length, Number(!!x.ikinci), 'bildirim sayısı ' + x.ad);
             if (x.ikinci) {
                 assert.equal(ek[0].location.uri.toString(), d.uri.toString());
                 assert.deepEqual(ek[0].location.range.start, x.ikinci, 'bildirim sütunu ' + x.ad);
+                assert.deepEqual(ek[0].location.range.end, x.ikinci, 'bildirim sonu ' + x.ad);
             }
             // Modülün hatası ana dosyaya yapıştırılmamalı.
             if (x.yol !== x.ana) {

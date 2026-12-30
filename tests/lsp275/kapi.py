@@ -24,6 +24,8 @@ BOZMALAR = [
 ]
 
 TANI = [
+    ("aralik(t.range), t.message,", "aralik({...t.range, end: t.range.start}), t.message,", "tanı sonu"),
+    ("new v.Range(i, k, i, k)", "new v.Range(i, k, i, k+1)", "bildirim sonu"),
     ("bildirimEkle(v, d, tani);", "", "bildirim sayısı"),
     ("satir.toString('utf8', 0, bayt).length", "bayt", "bildirim sütunu"),
     ("aralik(t.range), t.message,", "aralik(t.range), t.message.split('  Yardım:')[0],", "ileti ve yardım"),
