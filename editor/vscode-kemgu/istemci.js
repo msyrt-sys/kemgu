@@ -27,6 +27,19 @@ function konum(p) {
     return {line: p.line, character: p.character};
 }
 
+// Derleyici metnindeki bildirim aynı belgede, 1 tabanlı UTF-8 bayt sütununda.
+function bildirimEkle(v, d, tani) {
+    const es = /^  Bildirim: (\d+):(\d+)$/m.exec(tani.message);
+    if (!es || !v.DiagnosticRelatedInformation) return;
+    const i = Number(es[1]) - 1, bayt = Number(es[2]) - 1;
+    if (i < 0 || i >= d.lineCount || bayt < 0) return;
+    const satir = Buffer.from(d.lineAt(i).text);
+    if (bayt >= satir.length || (satir[bayt] & 0xc0) === 0x80) return;
+    const k = satir.toString('utf8', 0, bayt).length;
+    const yer = new v.Location(d.uri, new v.Range(i, k, i, k));
+    tani.relatedInformation = [new v.DiagnosticRelatedInformation(yer, 'Beklenen tipin bildirimi')];
+}
+
 // Sözcük tamamlamasını ve düzenlenebilir alanlarını aynı öğede sun.
 const parcalar = new Map(Object.entries({
     'boş': '', 'bölge': '', 'delege': '($1, $2)', 'değer': '($1)',
@@ -209,6 +222,7 @@ function etkinlestir(v, baglam, spawn) {
                     const tani = new v.Diagnostic(aralik(t.range), t.message, (t.severity || 1) - 1);
                     tani.code = t.code;
                     tani.source = t.source || 'kemgu';
+                    bildirimEkle(v, d, tani);
                     return tani;
                 }));
                 return;
