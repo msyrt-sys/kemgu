@@ -76,7 +76,7 @@ def kos(w, arm, olc=False):
         sata = m.imaj(w, 'sata.img', 32*2048)
         veri[''] = {'masaustu.elf': elf}
         m.veri_yukle(w, bolum, veri)
-    for asama in ['YAZ', 'OKU', 'BOZUK']:
+    for asama in ['YAZ', 'OKU', 'SIFIR', 'BOZUK']:
         if asama == 'BOZUK':
             veri['ayarlar'] = BOZUK.copy()
             if arm:
@@ -116,6 +116,13 @@ def kos(w, arm, olc=False):
                 assert ayar_dosyasi(m.Fat(bolum.read()), 'ayar0.bak') == BOZUK['sistem.cfg']
         if asama == 'YAZ':
             fat_oku(m.veri_fat(disk) if arm else m.Fat(bolum.read()), arm)
+        if asama == 'OKU':
+            fat = m.veri_fat(disk) if arm else m.Fat(bolum.read())
+            fat.verify_info()
+            cfg = ayar_dosyasi(fat, 'sistem.cfg').splitlines()
+            assert [s for s in cfg if b'arayuz_olcegi' in s] == [b'arayuz_olcegi=100'], cfg
+            assert ayar_dosyasi(fat, 'ekran') == bytes([100, 300//5])
+            assert ayar_dosyasi(fat, 'erisim') == b'10\n'
     print('AYAR274 OK', w.name, flush=True)
 
 

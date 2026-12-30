@@ -17,6 +17,18 @@
         kag_satir("BOZUK274"); kag_satir("SON274"); ver 0;
     }
     eğer erisim.bozuk veya (bildirimler&MASA_AYAR_UYARI)!=0 { kag_satir("RET274 uyari"); }
+    eğer s274.saat_dakika==0 {
+        eğer s274.us veya s274.f veya s274.tema_otomatik veya erisim.tema!=0 veya erisim.olcek!=1 veya
+            erisim.yumusak veya erisim.etkiler veya metin_uzunluk(erisim.duvar)!=0 veya s274.guc_dugmesi!=0 veya
+            s274.tekrar_gecikme!=500 veya s274.tekrar_hizi!=20 veya s274.arayuz_olcegi!=100 veya
+            erisim.parlaklik!=100 veya erisim.bos_sn!=300 { kag_satir("RET274 sifir"); }
+        eğer değil s274.sabit_ip veya s274.ip!=3221225986 veya değil s274.oturum veya değil kag_esit(s274.kip,"1024x768") {
+            kag_satir("RET274 koru");
+        }
+        değişken buyuk274: MasaErisim=masa_erisim_oku(is,doğru);
+        eğer buyuk274.sistem.arayuz_olcegi!=100 { kag_satir("RET274 yuz"); }
+        kag_satir("SIFIR274"); kag_satir("SON274"); ver 0;
+    }
     eğer s274.saat_dakika==180 {
         eğer s274.arayuz_olcegi!=100 veya erisim.olcek!=1 veya erisim.tema!=0 veya s274.us { kag_satir("RET274 eski"); }
         için kod274: [60,61,62,63,64,65,66,67,68,68,68,87] {
@@ -67,6 +79,15 @@
             hata(e)=>{ kag_satir("RET274 v1"); }
             tamam(v)=>{ eğer v.arayuz_olcegi!=200 veya v.saat_dakika!= -210 veya v.tekrar_hizi!=25 { kag_satir("RET274 v1"); } }
         }
+        masa_ayar_tus(&değişken erisim,&değişken m,339,0,is);
+        masa_erisim_uygula(erisim,&değişken m,baglam,oturumlar,saat);
+        eğer dizi_al(oturumlar,m.odak-1).kutu.tur!=KUTU_ONAY { kag_satir("RET274 onay"); }
+        masa_ayar_tus(&değişken erisim,&değişken m,1,0,is);
+        eğer erisim.duzen>=0 veya erisim.sistem.arayuz_olcegi!=125 veya erisim.tema!=1 { kag_satir("RET274 iptal"); }
+        masa_ayar_tus(&değişken erisim,&değişken m,339,0,is);
+        masa_ayar_tus(&değişken erisim,&değişken m,28,0,is);
+        kag_satir(erisim.ileti);
+        eğer erisim.sistem.arayuz_olcegi!=100 veya erisim.sistem.saat_dakika!=0 veya erisim.tema!=0 { kag_satir("RET274 don"); }
         kag_satir("OKU274");
     }
     kag_satir("SON274");

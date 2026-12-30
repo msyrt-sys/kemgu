@@ -50,6 +50,18 @@ Resim yoksa sonraki adımla devam edebilirsin.
 **F3** ile karşıtlığı artır. Açık renklerin ve harflerin görünümünü
 karşılaştır. Başlangıçtaki temaya dönmek için aynı tuşa yeniden bas.
 
+**F10** ile arayüzü %100, %150, %200 ve %125 arasında değiştir.
+Kurulu sistemde “Ayar kaydedildi” mesajından sonra yeniden başlat.
+Ayarlar'ı açıp Arayüz satırını kontrol et. %125 seçimi de korunur.
+
+Genel sekmesinde bir metin düzenlemiyorken **Del** tuşuna bas.
+**Esc** değişiklik yapmadan döner. **Enter** masaüstü görünümünü,
+klavyeyi, tekrar hızını ve gecikmesini, UTC farkını, parlaklığı,
+boşta kalma süresini ve güç düğmesini varsayılana döndürür.
+Yönetici olmayan hesapta yalnız kişisel tema ve klavye değişir.
+Ağ, açılış seçenekleri, ekran çözünürlüğü, oturum kaydı, görev
+çubuğu sesi ve uygulama kısayolları korunur.
+
 ## 6. Görev yöneticisi
 
 [Görev yöneticisinde](ilk_gun.md#görev-yöneticisi) listeden kendi açtığın

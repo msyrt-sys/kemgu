@@ -4752,14 +4752,16 @@ işlev ayar_liste(t: &değişken MasaTerminal,a: &MasaErisim) {
         eğer a.yonetici { ayar_cift(t,a,18,"Tarih ve saat","Oturum"); }
     }
     değişken durum: metin=a.ileti;
-    eğer metin_uzunluk(durum)==0 { durum="Sistem ayarları"; }
+    eğer metin_uzunluk(durum)==0 { durum="Sistem ayarları   Del  Varsayılan"; }
     masa_ayar_satir(t,a,t.konsol.satirlar-1,durum);
 }
 işlev masa_erisim_ayar_icerik(t: &değişken MasaTerminal,a: MasaErisim) {
     konsol_alan_sil(&değişken t.konsol,0,t.konsol.sutunlar*t.konsol.satirlar);
     t.ayar_ilk= -1; t.ayar_girdi=a.duzen>=0 ve değil a.ag_sekme; t.kutu.tur=0;
     eğer a.ag_sekme { t.ayar_ilk= -2; eğer a.duzen>=0 { t.ayar_ilk= -3; } }
-    eğer a.kip_son>0 {
+    eğer a.duzen==19 {
+        kutu_ac(t,KUTU_ONAY,"Varsayılana dönülsün mü?","Masaüstü ayarları sıfırlanır.");
+    } değilse eğer a.kip_son>0 {
         kutu_ac(t,KUTU_ONAY,"Yeni ekran kipi kalsın mı?",metin_birlestir(tam_metin(a.kip_sayac)," sn sonra geri alınır."));
     } değilse eğer kag_esit(a.ileti,"Ayar kaydedilemedi") veya kag_esit(a.ileti,"Ağ ayarı kaydedilemedi") veya
         kag_esit(a.ileti,"Resim açılamadı") veya kag_esit(a.ileti,"Ekran kipi kaydedilemedi") veya
@@ -4770,7 +4772,7 @@ işlev masa_erisim_ayar_icerik(t: &değişken MasaTerminal,a: MasaErisim) {
         kag_esit(a.ileti,"Kurulu veri bölümü gerekli") veya kag_esit(a.ileti,"Bağlantı sınanamadı") veya
         kag_esit(a.ileti,"Güncelleme başarısız") { kutu_ac(t,KUTU_HATA,a.ileti,"Ayarı kontrol edip tekrar deneyin."); }
     eğer a.ag_sekme { masa_ayar_ag_ciz(t,&a); ver; }
-    eğer t.iskelet ve a.duzen<0 {
+    eğer t.iskelet ve (a.duzen<0 veya a.duzen==19) {
         ayar_liste(t,&a);
         ver;
     }
@@ -4959,6 +4961,22 @@ işlev masa_ayar_duzen_bitir(a: &değişken MasaErisim,m: &değişken PencereMas
     değişken veri: metin=a.girdi;
     değişken duzen: tam32=a.duzen;
     a.duzen=-1; a.girdi="";
+    eğer duzen==19 {
+        // Ağ, açılış ve fiziksel ekran kipine dokunma.
+        eğer a.kisisel {
+            masa_kisisel_yaz(a,0,0,is);
+            eğer değil kag_esit(a.ileti,"Kullanıcı ayarı kaydedildi") veya değil a.yonetici { ver; }
+        }
+        eğer a.kurulu {
+            masa_ayar_sistem(a,["klavye=tr-q","tema=elle","saat_dilimi=UTC","tekrar_gecikme=500",
+                "tekrar_hizi=20","arayuz_olcegi=100","guc_dugmesi=sor"],is);
+            eğer değil kag_esit(a.ileti,"Ayar kaydedildi") { ver; }
+        } değilse { a.sistem.arayuz_olcegi=100; }
+        masa_ayar_ekran(a,100,300,is);
+        eğer a.parlaklik!=100 veya a.bos_sn!=300 veya kag_esit(a.ileti,"Ayar kaydedilemedi") { ver; }
+        a.saat_farki=0;
+        veri="";
+    }
     eğer duzen==17 {
         masa_metin_yaz(is,veri);
         değişken r: tam64=sis_masa_ayar_yaz(8,is,metin_uzunluk(veri) olarak tam64);
@@ -4990,6 +5008,9 @@ işlev masa_ayar_duzen_bitir(a: &değişken MasaErisim,m: &değişken PencereMas
         ver;
     }
     değişken yeni: MasaErisim=*a;
+    eğer duzen==19 {
+        yeni.olcek=1; yeni.yumusak=yanlış; yeni.tema=0; yeni.etkiler=yanlış;
+    }
     yeni.duvar=veri;
     değişken ozel: mantıksal=metin_uzunluk(veri)>0 ve değil kag_esit(veri,"-");
     eğer ozel ve metin_bayt(veri,0)!=47 { a.ileti="Mutlak resim yolu gerekli"; ver; }
@@ -5007,6 +5028,7 @@ işlev masa_ayar_tus(a: &değişken MasaErisim,m: &değişken PencereMasa,kod: t
     eğer a.duzen>=0 {
         eğer kod==1 { a.duzen=-1; a.girdi=""; }
         değilse eğer kod==28 { masa_ayar_duzen_bitir(a,m,is); }
+        değilse eğer a.duzen==19 { ver doğru; }
         değilse eğer kod==14 {
             değişken n: tam32=metin_uzunluk(a.girdi)-1;
             eğer n>=0 {
@@ -5043,6 +5065,7 @@ işlev masa_ayar_tus(a: &değişken MasaErisim,m: &değişken PencereMasa,kod: t
         } değilse { ver yanlış; }
         ver doğru;
     }
+    eğer kod==339 { a.duzen=19; a.ileti=""; a.girdi=""; ver doğru; }
     eğer a.sec==7 ve a.kipler>0 ve (kod==331 veya kod==333) {
         değişken yon: tam32=1;
         eğer kod==331 { yon= -1; }
@@ -11596,7 +11619,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             } değilse eğer t.tur==MENU_AYARLAR {
                 değişken once: MasaErisim=erisim;
                 değişken once_tema: tam32=m.tema;
-                değişken alan_tusu: mantıksal=erisim.duzen>=0 ve mod==2 ve (kod==46 veya kod==47 veya kod==44);
+                değişken alan_tusu: mantıksal=erisim.duzen>=0 ve erisim.duzen!=19 ve mod==2 ve (kod==46 veya kod==47 veya kod==44);
                 eğer alan_tusu {
                     eğer kod==46 {
                         pano=pano_sakla(erisim.girdi,pano_taban); kopyalandi=metin_uzunluk(pano)>0;
@@ -11611,7 +11634,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 eğer alan_tusu veya masa_ayar_tus(&değişken erisim,&değişken m,kod,sis_alan(olay,2),is) {
                     eğer once.duzen!=erisim.duzen { erisim.onceki_girdi=""; }
                     değilse eğer değil kag_esit(once.girdi,erisim.girdi) { erisim.onceki_girdi=once.girdi; }
-                    değişken dilim_degisti: mantıksal=once.sistem.saat_dakika!=erisim.sistem.saat_dakika veya (once.duzen==18 ve kod==28);
+                    değişken dilim_degisti: mantıksal=once.sistem.saat_dakika!=erisim.sistem.saat_dakika veya ((once.duzen==18 veya once.duzen==19) ve kod==28);
                     eğer dilim_degisti { olcum=masa_olcum(is,cpu.grafik); saat=masa_saat(is,erisim.saat_farki,olcum.saat_dakika); }
                     masa_erisim_uygula(erisim,&değişken m,baglam,oturumlar,saat);
                     eğer değil masa_boyut_degistir(&değişken m,&değişken erisim,is) { ver 3; }
