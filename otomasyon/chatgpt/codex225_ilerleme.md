@@ -80,3 +80,16 @@ altında. En çok -j2. Tam, geniş ve dayanıklılık takımı yok.
 - Son kaynakla kısa kapı 11 olumlu, 82 olumsuz, 13 değer, üç kipte
   11 × 154 koşum ve 281 panik. Yeni 11 bozma kırmızı.
   Önizleme test_tumu seçti, yalnız doğrudan kapılar çalıştırıldı.
+
+## Tavanların karşılaştırılması · 10.30
+
+- Kısa boyda taşınabilir LLVM ve ARM64 tavanları ayrı, pay %10.
+  Adler 23637 → 33891 ve FFT 205135 → 311462 LLVM komutu, aynı
+  girdilerde 17443 → 12035 ve 64241 → 42304 ARM64 komutu.
+  Dolaylı erişimlerin ön taraması ve geniş adres hesabı bu farkta.
+- ARM64 için önceki daha dar tavan korundu. İstisnalar yalnız tabanda
+  zaten taşan LZ4, bulanıklaştırma ve Sobel. Bunlar için dalga başı
+  sayılarına aynı pay uygulandı. Kök neden deneyi C225-002 içinde.
+- C225-001 tabanın iki izlenen gruplu dosyası. Kitaplık değişmedi.
+  Belge envanteri araç gereği yalnız kök ve belgeler/ altını sayıyor.
+  Bu dalgada bu iki konuma belge eklenmedi.
