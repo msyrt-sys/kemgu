@@ -98,3 +98,25 @@ kem_derle yoluyla taban ve güncel 22 şablonun tamamı birebir aynı LLVM
 içindeki geçici json.py Python modülünü gölgeleyip eski denemeyi yazdı.
 Deneme metniyle tam eşleşmeyi doğrulayıp geçici betiği yeniden adlandırdım,
 kitaplığı yerel commit'ten geri yükledim. Karşılaştırmayı yineledim.
+
+## 7. Çalışma zamanı sınırı ve C206-001
+
+03.28 · Seçici yine tam takım önerdi. C202-002 ve C202-003 kapsamındaki
+dosya, tekrarlama ve birleştirme kodu değişmedi. C206-001'in 11 satırlık
+örneğini belgeye taşıdım. Ayrı .kem dosyası kapısız kaynak sayılıyordu.
+Kayıt ve kapi178, yeni alt yapım dosyası Git dizinine girince geçti.
+Kapsam 631/631, bütçe 58 sınama (biri atlandı), taşınabilirlik 175 dosya,
+köprü 323 test, ASan ve UBSan 17/17 geçti. Konak örneğinde ilk tur
+eski JSON denemesine denk geldi. Düzeltilmiş turda 4063 ölçüm eşit.
+QEMU gerektiren beş x86 programı için yalnız önceki kaynak karması
+denetlendi. altin_sonuc kapısının tümü çalıştırılmadı.
+
+std113 kaçış kodunu tirnak ile yaz arasından alıyor. JsonDeger isteyen
+boy yardımcısını yaz sonrasına alınca 10018 girdi ve kalan std113
+sınamaları geçti. hiz195, hiz187, lig198 ve lig202 yeniden geçti.
+Son kitaplıkta altı eşlik grubunu 100000'er kez yineledim. Beklenen
+dört panik de eşit. İlk tabloda en az %80 olan satırlar 41 → 48,
+en az %90 olanlar 38 → 42 idi. Son ölçümde 39 → 48 ve 39 → 43.
+İkisinde de değişen 42 ölçümün 35'i hızlandı. Hedef tüm satırlarda
+sağlanmadı. İkinci hiz172 denemesinde yalnız tarama kırmızı kaldı
+(son K/C 0,4345, K/G 0,4261). Eşiklere dokunulmadı.

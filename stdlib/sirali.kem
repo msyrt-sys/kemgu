@@ -98,6 +98,7 @@ genel işlev birlestir_sirali<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
     // Eşitlikte sol, sırasız karşılaştırmada sağ seçilir.
     eğer boy > 0 ve na > 0 ve nb > 0 {
         değişken k = 0;
+        // C206-001 gereği yerel ad, ilk işlevinin adından farklı.
         değişken başlangıç = a[0];
         iken k < boy {
             değişken x = başlangıç;

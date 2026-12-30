@@ -1,7 +1,22 @@
 # C206-001 · Yerel değişkenin işlev adıyla çakışması
 
-[On bir satırlık örnekte](C206-001.kem) ilk değişkenin türü T.
-`build/kemgu --check docs/drivers/codex206_yamalar/C206-001.kem` ve
+Örneği `build/C206-001.kem` adıyla kaydedin. İlk değişkenin türü T.
+
+```kem
+işlev ilk<T>(d: Dizi<T>) -> T { ver d[0]; }
+işlev dene<T>(d: Dizi<T>) -> T {
+    değişken ilk = d[0];
+    değişken x = ilk;
+    x = d[1];
+    ver x;
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    ver dene(d);
+}
+```
+
+`build/kemgu --check build/C206-001.kem` ve
 aynı komutun `build/codegen` sürümü satır 5'te G004 ile 1 döndü.
 İleti “İşlev veya kapanış değişkenine yeniden değer atanamaz.”
 Yalnız yerel `ilk` bağlamasını ve kullanımını `baş` yapınca ikisi de
