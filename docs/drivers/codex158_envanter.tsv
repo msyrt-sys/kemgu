@@ -79,6 +79,9 @@ tests/ag199/alis.py	58	?	aday	yol.write_text(degistir(s, 'i<TUR', 'i<2' if uzun 
 tests/ag199/iz199.py	20	?	aday	s = s.replace('kullan drivers::ag::tcp::{', 'kullan build::'+w.name+'::tcp::{')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag199/iz199.py	21	?	aday	s = degistir(s, 'işlev av_elf_tcp(', ''.join(	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag199/iz199.py	26	?	aday	s = degistir(s, yer, on+yer+son)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aktarim213/sina.py	20	?	aday	kod = kod.replace('ag_kopya_topla', 'kopya213')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aktarim213/sina.py	28	?	aday	kaynak = {'sag': kod.replace('ADET', str(adet))}	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aktarim213/sina.py	32	?	aday	kaynak[ad] = kod.replace(eski, yeni).replace('ADET', '64')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge/bozma150.py	14	belgeler/dil/gramer.md	-	\"==\" | \"!=\"	\"!=\"	1	elle→calistir_gramer150	dışarıda	evet	-
 tests/belge/bozma150.py	15	belgeler/dil/gramer.md	-	\"değil\"	\"olumsuz\"	1	elle→calistir_gramer150	dışarıda	evet	-
 tests/belge/bozma150.py	16	belgeler/dil/gramer.md	-	\"olarak\" tip	\"olarak\" ad	1	elle→calistir_gramer150	dışarıda	evet	-
@@ -138,6 +141,9 @@ tests/cekirdek207/olc207.py	40	?	aday	s = degistir(s, '    ver cift200(p);', '''
 tests/cekirdek207/olc207.py	43	?	aday	s = degistir(s, '    eğer sis_kapat(yaz)', '''    değişken r: tam64=tur207(p,yaz,oku,4096,16,\"dort \");	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/cekirdek207/olc207.py	49	?	aday	es = degistir(oku(KOK/'es.kem.in'), 'kag_ayir(4096)', 'kag_ayir(65536)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/cekirdek207/olc207.py	50	?	aday	es = degistir(es, '    ver 0;', '''    değişken r: tam64=yanki207(p,4096,16);	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/dizin212/kapi.py	57	?	aday	p.write_text(s.replace(eski, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/dizin212/model.py	39	?	aday	p.write_text(s.replace(eski,yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/dizin212/model.py	67	?	aday	(w/'etiket.kem').write_text(s.replace(eski,yeni) if eski else s, encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/dongu204/boz.py	18	?	aday	yaz(kod, kaynak.replace(a,b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/ag/dalga36_ssh_qemu.py	64	runtime/kullanici/x86_64/kem_ssh_ulasim.kem	-	ssh_dize_ekle(h,acik); ssh_dize_ekle(h,q);	ssh_dize_ekle(h,q); ssh_dize_ekle(h,acik);	1	calistir_dalga36_ssh	geniş	evet	-
 tests/drivers/ag/dalga37_arm_olcum_qemu.py	39	tests/drivers/ag/dalga37_arm_olcum_konuk.kem.in	-	@KULLANICI@	KULLANICI	1	calistir_dalga37_sftp_olcum	geniş	hayır	Konuk şablonu çalışma anında dolduruluyor
@@ -193,7 +199,7 @@ tests/drivers/dalga24_sabotaj.py	38	runtime/mimari/x86_64/kem_surec_hw.kem	-	ver
 tests/drivers/dalga24_sabotaj.py	42	test/ornekler/kem_os_betik.kem	-	eğer kod!=0 { ver tamam(a.hedef); }	eğer kod==0 { ver tamam(a.hedef); }	1	elle→calistir_kem_os_arm_ag	dışarıda	evet	-
 tests/drivers/dalga24_sabotaj.py	45	runtime/mimari/x86_64/kem_apic_hw.kem	-	kap_pit_bekle(bas+10)	kap_pit_bekle(bas+60)	1	elle→calistir_bm_x86_acilis_suresi	dışarıda	evet	-
 tests/drivers/dalga25_sabotaj.py	17	test/ornekler/kem_os_x86_vfs_ortak.kem	-	eğer c<268435448 { ver hata(\"FAT zincir sonu\"); }	eğer c<2 { ver hata(\"FAT zincir sonu\"); }	1	elle→calistir_dalga25	dışarıda	evet	-
-tests/drivers/dalga25_sabotaj.py	21	test/ornekler/kem_os_vfs_ortak.kem	-	(oku_u8(b,p.bas+i)&255) olarak dtam8	(oku_u8(b,p.bas)&255) olarak dtam8	1	elle→calistir_dalga25	dışarıda	evet	-
+tests/drivers/dalga25_sabotaj.py	21	test/ornekler/kem_os_vfs_ortak.kem	-	gb::bayt_ekle(out,b,p.bas,p.bayt);	gb::bayt_ekle(out,gb::bayt_sifir(p.bayt),0,p.bayt);	1	elle→calistir_dalga25	dışarıda	evet	-
 tests/drivers/dalga25_sabotaj.py	24	test/ornekler/kem_os_x86_kabuk.kem	-	satir.kod_siniri=1024;	satir.kod_siniri=256;	1	elle→calistir_dalga25	dışarıda	evet	-
 tests/drivers/dalga25_sabotaj.py	26	test/ornekler/kem_os_vfs_ortak.kem	-	ver kd_tasi_hedef(d,ky,dst);	ver kd_kopyala(d,ky,dst,doğru);	1	elle→calistir_dalga25	dışarıda	evet	-
 tests/drivers/dalga25_sabotaj.py	28	drivers/fs/fat32_dizin.kem	-	değişken ay: tam32=(tarih>>5)&15;	değişken ay: tam32=(tarih>>5)&3;	1	elle→calistir_dalga25	dışarıda	evet	-
@@ -262,10 +268,11 @@ tests/drivers/gunluk127/onarim.py	95	test/kullanici/masaustu.kem	hazırlanmış	
 tests/drivers/gunluk127/onarim.py	96	test/kullanici/masaustu.kem	hazırlanmış	sutun-x	sutun-x+1	1	calistir_gunluk_konak127	tam	evet	-
 tests/drivers/gunluk127/onarim.py	97	test/kullanici/masaustu.kem	hazırlanmış	pid== -2	pid== -1	1	calistir_gunluk_konak127	tam	evet	-
 tests/drivers/gunluk127/onarim.py	98	test/kullanici/masaustu.kem	hazırlanmış	eylem==MENU_KAPAT	eylem!=MENU_KAPAT	1	calistir_gunluk_konak127	tam	evet	-
-tests/drivers/hiz174/kapi.py	49	?	aday	dene(\"fat\", s.replace(nokta, nokta + \" s.cozum_sayisi=s.cozum_sayisi+1;\") +	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/drivers/hiz174/kapi.py	57	?	aday	dene(\"cerceve\", s.replace(nokta, nokta + \" bakis=bakis+1;\") + oku(DIZIN / \"cerceve.kem.in\"))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/drivers/hiz174/kapi.py	64	?	aday	dene(\"onbellek\", s.replace(nokta, \"güvensiz { arama=arama+1; } \" + nokta) +	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/drivers/hiz174/kapi.py	93	?	aday	model = model.replace(\"// BASLA\", \"uefi_hpet_basla();\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz174/kapi.py	48	?	aday	dene(\"geometri\", kod.replace(nokta, \"doğru\"))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz174/kapi.py	59	?	aday	dene(\"fat\", s.replace(nokta, nokta + \" s.cozum_sayisi=s.cozum_sayisi+1;\") +	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz174/kapi.py	67	?	aday	dene(\"cerceve\", s.replace(nokta, nokta + \" bakis=bakis+1;\") + oku(DIZIN / \"cerceve.kem.in\"))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz174/kapi.py	74	?	aday	dene(\"onbellek\", s.replace(nokta, \"güvensiz { arama=arama+1; } \" + nokta) +	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/drivers/hiz174/kapi.py	104	?	aday	model = model.replace(\"// BASLA\", \"uefi_hpet_basla();\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/hiz176/kapi.py	40	?	aday	dene(w, 'yuzey', s.replace('genel ', '')+oku(DIZIN/'yuzey.kem.in')+test[test.index('yapı Bellek'):])	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/hiz176/kapi.py	47	?	aday	tcp = tcp.replace('genel ', '').replace('%kap', '%say(kap)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/drivers/hiz176/kapi.py	53	?	aday	http = http.replace(yer, 'güvensiz { tasinan=tasinan+u.satir_boy; } '+yer)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
@@ -439,6 +446,8 @@ tests/lig211/boz.py	20	?	aday	yaz(f, kaynak.replace(a, b))	?	?	?	?	?	Dolaylı ç
 tests/lig211/denetle.py	40	?	aday	yaz(f, s.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig211/denetle.py	76	?	aday	yaz(f, s.replace('yazdir_tam64(', 'eğer hesapla(metin_tam(arg_al(1)) olarak tam32) < 0 { ver 3; } yazdir_tam64('))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig211/kanit.py	34	?	aday	yaz(f, kod.replace(a, b, 1))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/boz.py	50	?	aday	yaz(d/'boz.kem', kaynak.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/boz.py	60	?	aday	print(no, tur, ad, 'KIRMIZI, tohum', t, str(h).replace('\\n', ' ')[:110], flush=True)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lsp153/sabotaj.py	8	editor/vscode-kemgu/istemci.js	-	character: p.character	character: p.character - 1	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	9	editor/vscode-kemgu/istemci.js	-	tanilar.set(d.uri, diagnostics.map	tanilar.set(d.uri, [].map	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	10	editor/vscode-kemgu/istemci.js	-	version != null && version !== surum	false	1	elle	dışarıda	evet	-
