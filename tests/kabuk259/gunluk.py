@@ -1,6 +1,7 @@
 """İki seri kabukta aynı günlük işler. Komut yankısı hiçbir zaman yanıt sayılmaz."""
 import argparse
 import os
+import re
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -82,6 +83,48 @@ def oturum(mimari, komut):
     return hatalar
 
 
+def tuslar(mimari, gonder):
+    # PL011'in satır düzenleyicisi yalnız geri silme ve Ctrl+C alır.
+    # İki uçta da aynı UTF-8 karakterler, ASCII düzeltme ve iptal.
+    dizi = [
+        ('echo ÇĞİÖŞÜçğıöşüx\x7f', 'ÇĞİÖŞÜçğıöşü'),
+        ('echo hatali\x03', '^C'),
+        ('echo $?', '130'),
+    ]
+    if mimari == 'x86_64':
+        dizi += [
+            ('echo ağaçş\x7f', 'ağaç'),
+            ('echo aç\x1b[Dğa', 'ağaç'),
+            ('echo çizgi eski', 'çizgi eski'),
+            ('echo çizgi yeni', 'çizgi yeni'),
+            ('\x1b[A', 'çizgi yeni'),
+            ('\x12çizgi\x12', 'çizgi eski'),
+            ('echo kesX\x1b[D\x0b', 'kes'),
+            ('ech\t tamam', 'tamam'),
+            ('cat veri/ren\t', METIN),
+            ('echo sözcük | baslat gre\t sözcük', 'sözcük'),
+            ('!999', 'HATA gecmis numarasi yok'),
+            ('echo $?', '1'),
+            ('geçmiş ara yok259zz', 'HATA gecmis eslesme yok'),
+            ('echo $?', '1'),
+            ('kosul 1 = 2', ''),
+            ('gecmis ara çizgi yeni', None),
+            ('echo $?', '0'),
+        ]
+    hata = []
+    for i, (tus, hedef) in enumerate(dizi, 1):
+        b = gonder(tus)
+        if hedef is None:
+            if re.fullmatch(rb'[1-9][0-9]* echo '+ 'çizgi yeni'.encode()+rb'\n', b):
+                continue
+        elif b == ((hedef+'\n').encode() if hedef else b''):
+            continue
+        print(mimari, 'tuş', i, repr(tus), hedef, b, flush=True)
+        hata.append(f'tuş {i}')
+    print(mimari, 'tuş', len(dizi)-len(hata), '/', len(dizi))
+    return hata
+
+
 def kos(w, arm, pc):
     mimari = 'arm64' if arm else 'x86_64'
     elf = {}
@@ -95,6 +138,13 @@ def kos(w, arm, pc):
         with kabuk_ac(w/'q', Path('build/kem_os.img'), dosyalar={'bin': elf, 'veri': VERI},
                       ag=ag, ek=['-no-reboot']) as (c, q, _):
             hatalar = oturum(mimari, c.komut)
+
+            def gonder(tus):
+                c.yaz(tus.encode()+(b'' if tus.endswith('\x03') else b'\n'))
+                b = c.bekle(ISTEM)[:-len(ISTEM)]
+                return b[-3:] if tus.endswith('\x03') else b.split(b'\n', 1)[1]
+
+            hatalar.extend(tuslar(mimari, gonder))
         disk = w/'q/disk.img'
     else:
         if pc:
@@ -117,6 +167,12 @@ def kos(w, arm, pc):
                 return yanit[:-len(HAZIR)]
 
             hatalar = oturum(mimari, komut)
+            def gonder(tus):
+                uart.gonder(tus.encode()+(b'' if tus.endswith('\x03') else b'\r'))
+                b = uart.bekle(HAZIR, 10)[:-len(HAZIR)]
+                return b[-3:] if tus.endswith('\x03') else b.split(b'\n', 1)[1]
+
+            hatalar.extend(tuslar(mimari, gonder))
             c.expected = c.output()
             c.shutdown()
         disk = w/'kem_os_usb.img'

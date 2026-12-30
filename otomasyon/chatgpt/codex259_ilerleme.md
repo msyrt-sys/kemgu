@@ -19,3 +19,8 @@ Paralel koşum eki tam, geniş ve dayanıklılık takımlarını yasaklıyor.
    seçenek ve eksik desen için ayrı yol gösteriyor. Önce 38/40,
    her mimaride dört ileti reddi. Sonra 40/40, 17,87 sn.
    Bozuk sayı ve üst sınır tanıları korundu. Seçim test_tumu.
+
+3. 21.03 · PC tuşları 15/20 → 20/20. Ctrl+R, Ctrl+K, boruda baslat
+   programı tamamlama, başarısız ve başarılı geçmiş sorgusundan sonra
+   durum kodu. ARM ortak tuşlar 3/3, iki konuk 40/40, toplam 12,34 sn.
+   ARM'ın ayrı seri döngüsü bu değişikliği kullanmıyor. Seçim test_tumu.
