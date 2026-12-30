@@ -83,3 +83,11 @@ calistir_surucu_konak var. Paralel ek gereği bu şemsiyeyi çalıştırmadım.
 - Yedi ürün, üst sınırda 166667 koli, beşinci koliye geçen 25 ürün.
   Artık dokuz değişiklik de gerçek sınama ikilisinde çıkış 1. Her biri
   boş dizinde ayrı derlendi. Tüm olumlu örnekler geçti, kapı 8,02 sn.
+
+## Ek denetim · 02.49
+
+- 9 rakamını reddetmek ve programı yalnız son modüle bağımlı kılmak
+  önceden sessizdi. Beş gerçek olumlu argüman ve ilk modülün değişimi
+  eklendi. Aynı iki bozma artık 999999 ve koli değişiminde kırmızı.
+  İki modül değişiminde yenilenen belgenin metni de karşılaştırıldı.
+  Kapı 8,16 sn, beş artımlı durumda derleme sayıları 0, 1, 1, 2, 2.
