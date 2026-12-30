@@ -5,7 +5,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kit237"))
-from sinama import Fark, P, S, bagla, bolge, derle, es, hazirla, kaynak, kirmizi, lig
+from sinama import D, I, P, S, bagla, bolge, derle, es, hazirla, kaynak, kirmizi, lig
 
 
 def sayi(lib):
@@ -31,7 +31,44 @@ def sayi(lib):
             es("kesir", kesir(b, s).hex(), float(s).hex())
 
 
+def tablo(lib):
+    kur = bagla(lib, "tablo_olustur", D, P, I)
+    koy = bagla(lib, "tablo_koy", I, P, D, I, I)
+    al = bagla(lib, "al232", ctypes.c_int64, P, D, I)
+    var = bagla(lib, "tablo_var_mi", ctypes.c_bool, P, D, I)
+    sil = bagla(lib, "tablo_sil", ctypes.c_bool, P, D, I)
+    for k in (1, 3, 5, 15, 16, 17, 18, 19, 32, 33, 65):
+        for bas in (0, k-1, k//2):
+            with bolge(lib) as b:
+                t = kur(b, k)
+                yeni = kur(b, k*2)
+                m = {}
+                for i in range(k):
+                    x = bas + (i-1)*k
+                    es("ekle", koy(b, t, x, ~i), 1)
+                    m[x] = ~i
+                    es("değer", al(b, t, x), ~i)
+                    es("üyelik", var(b, t, x), True)
+                es("dolu", koy(b, t, bas+k*k, 42), -1)
+                es("sil", sil(b, t, bas-k), True)
+                del m[bas-k]
+                for x, v in m.items():
+                    es("güncelle", koy(b, t, x, v+1), 0)
+                    es("taşı", koy(b, yeni, x, al(b, t, x)), 1)
+                for a in (t, yeni):
+                    for i in range(-1, k+1):
+                        x = bas+i*k
+                        es("üyelik", var(b, a, x), x in m)
+                        es("değer", al(b, a, x), m[x]+1 if x in m else 2**32)
+
+
 GRUP = {
+    "dizi": (tablo, "", [
+        ("değer", "ver değer(t[1 + k + bas]);", "ver değer(t[1 + bas]);"),
+        ("değer", "k, bas, bas + 1);", "k, bas, bas + 2);"),
+        ("üyelik", "durum == 1 ve t[1 + yuva]", "durum == 2 ve t[1 + yuva]"),
+        ("üyelik", "eğer bas == 0 { ver -1; }", "ver -1;"),
+    ]),
     "json": (sayi, "işlev tam246(x: tam64) -> metin { ver yaz(JsonDeger::Sayi(x)); }", [
         ("dörtlü", "d[i + 2] = çift[alt];", "d[i + 2] = çift[üst];"),
         ("basamak", "boy = boy + 4; }", "boy = boy + 5; }"),

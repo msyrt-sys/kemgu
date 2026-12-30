@@ -58,6 +58,8 @@ def tablolar(lib):
     kur = bagla(lib, "tablo_olustur", D, P, I)
     koy = bagla(lib, "tablo_koy", I, P, D, I, I)
     al = bagla(lib, "al232", c.c_int64, P, D, I)
+    # Değer okuma ve üyelik artık farklı ilk yoklamalar yapıyor.
+    var = bagla(lib, "tablo_var_mi", c.c_bool, P, D, I)
     sil = bagla(lib, "tablo_sil", c.c_bool, P, D, I)
     for k in (1, 2, 3, 5, 16, 17, 31, 32, 33, 64):
         for bas in (0, k-1):
@@ -71,6 +73,7 @@ def tablolar(lib):
                     if i < k:
                         m[x] = ~i
                     es("bul", al(b, t, x), m.get(x, 2**32))
+                    es("bul", var(b, t, x), x in m)
                 es("sil", sil(b, t, anahtarlar[0]), True)
                 del m[anahtarlar[0]]
                 for x in anahtarlar[1:]:
@@ -78,6 +81,7 @@ def tablolar(lib):
                     m[x] = x
                 for x in anahtarlar:
                     es("bul", al(b, t, x), m.get(x, 2**32))
+                    es("bul", var(b, t, x), x in m)
 
 
 def sayilar(lib):
