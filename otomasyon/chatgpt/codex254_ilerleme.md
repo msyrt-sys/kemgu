@@ -18,3 +18,8 @@ Ham günlükler yerel build/d254 altında.
    ve Ctrl+Shift+Z için önceki kaynakta dört ret vardı. CTRL+Y,
    Ctrl+G, 8192 satırlık belge, Ctrl+H, Alt+F4 ve FAT karşılaştırması
    geçti. Kalan tek ret çoklu taşıma. Seçim test_tumu.
+
+3. 19.27 · 31/31 ARM, 28,39 sn. Önceki sürümde tek ret çoklu
+   taşıma. Shift aralığı, Ctrl+A, F5/F6 ve Delete için ön denetim,
+   yinelenen hedef kontrolü ve hata mesajları eklendi. F6 tek dosyada
+   yeniden adlandırma ve taşıma işini zaten yapıyordu. Seçim test_tumu.
