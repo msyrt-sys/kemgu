@@ -62,3 +62,14 @@ class Sira(unittest.TestCase):
             yol.write_text(ornek+'c\t1\tkök\t-\n', encoding='utf-8')
             with self.assertRaises(ValueError):
                 takim_tohumu(yol)
+
+    def test_profil(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from profil import birlestir
+        with TemporaryDirectory(dir=KOK/'build') as td:
+            for i in (1, 2):
+                veri = dict(kapi='deney', cpu={}, duvar={}, yazilan=0, cpu_sn=i, sure=2*i)
+                (Path(td)/f'{i}.json').write_text(json.dumps(veri), encoding='utf-8')
+            profil = birlestir(Path(td))['deney']
+            self.assertEqual((profil['cpu_sn'], profil['olcum_sn']), (3, 6))

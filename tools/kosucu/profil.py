@@ -122,6 +122,7 @@ def birlestir(dizin):
         hedef["yazilan"] += kayit["yazilan"]
         if "cpu_sn" in kayit:
             hedef["cpu_sn"] = hedef.get("cpu_sn", 0) + kayit["cpu_sn"]
+            hedef["olcum_sn"] = hedef.get("olcum_sn", 0) + kayit["sure"]
         hedef["tarif"] += 1
     return toplam
 

@@ -51,3 +51,7 @@ Model eski ve yeni süreleri ayırıyor. Eski koşucuya da kesinti93'ün erken b
 ## Kapı ve belge denetimi
 
 208 22/22. ARM56 program adı kıyası, eksik ve çift ad denetimi eklendi. 178 ve kapı kaydı geçti. İlk belge kontrolü envanter kapsamını aştığım için kırmızıydı. Yalnız okur belgelerini sayan envantere araştırma notunu eklememek gerektiğinden önceki dalgalar gibi sadece başlık bırakıldı. Belge bağları ve 154 tekrarı geçti (5,79 sn).
+
+## Tekil ölçümler
+
+Temiz klonda kurulum 505,33 sn. İki mimaride açılış, kabuk ve masaüstü geçti. Kılavuzun iki yönetici adımı ile fiziksel USB adımı çalıştırılmadı. Çekirdek önbellek kapısı 70,43 sn, bozuk nesne ve farklı gömülü veri dahil geçti. Akış184 x86 111,95 sn, altı ELF ve senaryolar tamam. 13 konak ölçümünden sonra kalan 14 alt hedef de ayrı tarif kayıtlarıyla tamamlandı. 485 hedefte süre eksiği yok. Profildeki CPU ve duvar süreleri aynı kapsamda toplandı. 208 23/23 ve koşucu 58 (bir atlama) 6,92 sn.

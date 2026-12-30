@@ -46,7 +46,8 @@ def harita(tarifler, dokum, profil, *, alt=None):
             kaynak = ('kayıt' if ad in dokum else '182' if ad in agirlik else
                       'tohum' if ad in tohum else 'eksik')
         cpu = profil.get(ad, {}).get('cpu_sn')
-        yield ad, sn, pay, mib, kaynak, cpu, 'kök' if ad in kok else 'alt', ' '.join(on)
+        duvar = profil.get(ad, {}).get('olcum_sn')
+        yield ad, sn, pay, mib, kaynak, cpu, duvar, 'kök' if ad in kok else 'alt', ' '.join(on)
 
 
 def tekrarlar(yol):
@@ -93,7 +94,7 @@ def main():
         print(*satir, sep='\t')
     if a.tsv:
         with a.tsv.open('w', encoding='utf-8', newline='') as f:
-            print('hedef\tsn\tpay\tMiB\tkaynak\tCPU_sn\tkatman\tönkoşullar\tsonra_sn', file=f)
+            print('hedef\tsn\tpay\tMiB\tkaynak\tCPU_sn\tölçüm_sn\tkatman\tönkoşullar\tsonra_sn', file=f)
             for ad, sn, *satir in tablo:
                 print(ad, '-' if sn is None else f'{sn:.6f}',
                       *('-' if x is None else x for x in satir),
