@@ -471,6 +471,9 @@ tests/html264/boz.py	28	?	aday	yol.write_text(s.replace(eski, yeni), encoding='u
 tests/html264/boz.py	48	?	aday	s = degis(s, eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/html264/boz.py	77	?	aday	p.write_text(s.replace('iken k<128', 'iken k<127'), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/html264/masa264.py	63	?	aday	s = degis(s, isaret, isaret+' bekle261(olay);')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/html273/kapi.py	123	?	aday	s = degis(s, yer, yer+f' bellek248({i},is);')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/html273/kapi.py	129	?	aday	s = s[:son]+s[son:j].replace('masa_profil_saat();', '', len(KITAPLAR))+s[j:]	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/html273/kapi.py	133	?	aday	return s[:i]+s[i:j].replace('masa_profil_saat();', '')+s[j:]	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/http249/eslik.py	36	?	aday	oku = oku.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/http249/eslik.py	95	?	aday	bozuk = calistir(w, kod.replace('s.kapat=h.kapat;', 's.kapat=yanlış;'), veri)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/http249/olc249.py	32	?	aday	kod = kod.replace(ara, 'qemu_plugin_tb_n_insns(tb) + ((uint64_t)(alt && pc == tablo[alt].bas) << 32));')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
