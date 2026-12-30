@@ -53,3 +53,8 @@ Ek tur 2 · 21.08 · 19, 20 ve 21 düz aramaları için ortak bul
 önek tablosu. ARM 14274/13235/14242, PC 15885/14854/16200.
 Eski ve yeni sürümde 13 ek arama geçti. Küçük eşleşmeyen ASCII
 desende ek iş var (ARM 4965 → 5073, PC 5632 → 6083).
+
+Ek tur 3 · 21.09 · Aynı üç işte düz deseni ayrıca Regex olarak
+derlemeyi kaldırdım. ARM 6724/5788/6685, PC 7494/7127/8008.
+Eşleşmeyen ASCII 3903 ve 4705'e indi. İki tabloda 40/40 + 8/8 +
+13/13, tuşlar 3/3 ve 20/20, 19,03 sn. Ölçüm duvar süresi değil.
