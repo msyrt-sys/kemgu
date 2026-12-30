@@ -36,3 +36,8 @@ Elle çalıştırılan ikililer sinirli.sh kapsamında, make en çok iki işli.
 - [x] 7 · 09.10 · İlk lig215 kapısı 34,5 sn. 84 canlı kıyas, altı grupta 2048'er
   tur, 23 derlenebilen tek taraflı bozma ve üç tablo bozması. Seçici tam takıma düştü.
   Uzun eşlik koşuları bölüm notlarında, son gövdeler ayrıca tekrar edilecek.
+- [x] Ek tur 2 · 09.11 · İlk turun 2 KiB C yüzdesiyle son üç iş seçildi.
+  03ce71694 ile yan yana kümede 16'lı grup 0,76 / 1,04 / 1,35×. Korundu,
+  1.000.000 tur ve üç bozma geçti. Tabloya iki tekil yoklama 1,01 / 1,015 / 1,056×
+  ama kısa zincir 0,82×. i → İ ön değiştirmesi 0,95 / 0,89 / 0,91×.
+  Bu ikisi kaldırıldı. Seçici tam takıma düştü.

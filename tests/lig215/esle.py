@@ -104,8 +104,7 @@ BOZ = {
     ('kesir215','xs[j - 1] <= xs[j]', 'değil (xs[j] < xs[j - 1])'),
     ('ist_sirala_kopya','konum, 24, 128);','konum, 24, 0);'),
 ], 'dizi': [
-    ('uye215','a veya b veya c veya d veya e veya f veya g veya h { ver doğru;',
-     'a veya b veya c veya d veya e veya f veya g { ver doğru;'),
+    ('uye215','veya g veya h veya j','veya g veya j'),
     ('bul215','eğer c { ver değer(i + 2); }','eğer c { ver değer(i + 1); }'),
     ('tablo_var_mi','eş | vektor_esit(h, sıfırlar)','vektor_esit(h, sıfırlar)'),
 ]}
