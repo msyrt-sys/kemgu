@@ -35,8 +35,8 @@ def eklenti(w):
                     Path(__file__).with_name('say.c'), '-o', w/'say.so'], check=True)
 
 
-def tablo(w, arm, cekirdek, masa):
-    adim = ['firmware', *(ARM if arm else PC).split(), *MASA.split(), 'av_elf_olay' if arm else 'kv_olay']
+def tablo(w, arm, cekirdek, masa, *, evreler=None):
+    adim = ['firmware', *(evreler or (ARM if arm else PC)).split(), *MASA.split(), 'av_elf_olay' if arm else 'kv_olay']
     sim = {0: 'diger'}
     for onek, elf in [('', cekirdek), ('elf.', masa)]:
         for satir in subprocess.check_output(['llvm-nm', '-n', elf], text=True).splitlines():
@@ -88,14 +88,17 @@ def goster(mimari, sonuc, sicak, *, kayit=False, ayrinti=False):
     print('bekleme hariç', sum(v[0]-v[2] for k, v in sonuc.items() if k != 'firmware'))
 
 
-def olc(w, arm, cekirdek, masa, aygit=AG+SES, *, kayit=False, ayrinti=False):
+def olc(w, arm, cekirdek, masa, aygit=AG+SES, *, kayit=False, ayrinti=False,
+        evreler=None, sade=False):
     os.environ.update(KEMGU_HIZLANDIRICI='tcg', KEMGU_ARM_HIZ='tcg')
-    adim, liste = tablo(w, arm, cekirdek, masa)
+    adim, liste = tablo(w, arm, cekirdek, masa, evreler=evreler)
     ek = ('-plugin', f'{w}/say.so,sim={w}/sim,iz={w}/iz')
     if arm:
         veri = {'bin': {'masaustu.elf': masa.read_bytes()}, 'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'}}
+        # Girdi aygıtları çıkarıldığında da aynı RTC'yi kullan.
+        ekler = EK[EK.index('-rtc'):] if sade else EK
         with kabuk_ac(w/'vm', cekirdek.with_suffix('.img'), True, dosyalar=veri,
-                      ek=(*EK, '-no-reboot', *ek)) as (seri, q, _):
+                      ek=(*ekler, '-no-reboot', *ek)) as (seri, q, _):
             c = Masa(w, seri, q, cekirdek)
             seri.yaz(b'baslat masaustu oturum\n')
             hucre(c, *baslik(), 'Terminal 1', arka=ODAK)
@@ -106,15 +109,25 @@ def olc(w, arm, cekirdek, masa, aygit=AG+SES, *, kayit=False, ayrinti=False):
     else:
         usb, nvme, sata = imajlar(w, {}, masaustu=masa.read_bytes())
         with boot(w, usb[0], nvme, sata, klavye='ps2', seri_stdio=True, smp=1,
-                  gop_coz=(1280, 800), ag_aygitlari=aygit, qemu_ek=ek) as (q, p, ser):
+                  gop_coz=(1280, 800), ag_aygitlari=('-nic', 'none') if sade else aygit,
+                  nvme_takili=not sade, sata_takili=not sade, qemu_ek=ek) as (q, p, ser):
             c = SurecConsole(w, q, p, ser)
             hucre(c, *baslik(), 'Terminal 1', arka=ODAK)
             bekle('ilk olay', (w/'iz').read_bytes, lambda b: b'\n# ' in b, sure=4, surec=c.p)
-            # İlk kareden sonra da iki sürücü bağlanmalı. Donanım tanısı
-            # isteyen kâhinler bu yolu kullanmaz.
-            bekle('ağ ve ses bağlı', lambda: (sayac(q, w, c.symbols['ag_model'], 4),
-                                               sayac(q, w, c.symbols['ses_hda_pci'], 4)),
-                  lambda v: all(v), sure=8, surec=p)
+            if sade:
+                # Ağ kurulumu bitmeden sıfır sayaç okumak aygıtın yokluğunu kanıtlamaz.
+                bekle('ağ kartı yok', ser.read_bytes, lambda b: b'Ag karti yok.' in b, sure=8, surec=p)
+                diskler = {d.get('device') for d in q.call('query-blockstats')}
+                assert 'dusb' in diskler and not diskler.intersection({'dnvme', 'dsata'}), diskler
+                siniflar = {d['class_info']['class'] for bus in q.call('query-pci') for d in bus['devices']}
+                # PCI sınıfları (sınıf << 8) | alt sınıf, NVMe, Ethernet, HDA.
+                assert not siniflar.intersection({0x0108, 0x0200, 0x0403}), siniflar
+            else:
+                # İlk kareden sonra da iki sürücü bağlanmalı. Donanım tanısı
+                # isteyen kâhinler bu yolu kullanmaz.
+                bekle('ağ ve ses bağlı', lambda: (sayac(q, w, c.symbols['ag_model'], 4),
+                                                   sayac(q, w, c.symbols['ses_hda_pci'], 4)),
+                      lambda v: all(v), sure=8, surec=p)
             q.call('stop')
             heap, bos = c.heap(), c.bos_cerceve()
     print('ARM64' if arm else 'x86_64', 'heap', heap, 'boş çerçeve', bos)

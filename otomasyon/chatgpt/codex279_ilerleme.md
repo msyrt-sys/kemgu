@@ -19,3 +19,9 @@ Paralel koşum eki gereği üç takım da çalıştırılmadı.
 - 3 · 02.49 · TCG ayrıntılı iki izde plan ve sürücü girişleri, ilk kare
   ve ilk olay geçti. NVMe ve AHCI USB penceresinde. Ağ ile ses ilk
   olay sonrasında QMP ile doğrulandı.
+  Seçili 5 hedef geçti (135 sn, 0 atlama).
+- 4 · 02.53 · ARM64 tablet ve klavyesiz, PC NVMe, SATA diski, e1000
+  ve HDA olmadan iki kez açıldı. PC'de NVMe, HDA ve e1000 ayrı ayrı
+  geri takıldı. Üçü de doğru denetimde rc=1 verdi. İlk bozma denemesi
+  geçici dizinde say.c eksikliği yüzünden geçersizdi, tekrarda doğrulandı.
+  Seçici tests/acilis279 eşlenmediğinden test_tumu döndürdü, çalıştırılmadı.
