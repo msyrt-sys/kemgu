@@ -58,11 +58,14 @@ def sure(d, yeni):
         ayni(a, sonuc(yeni, args), ad)
         for i in range(6):
             for x in ((ESKI, yeni) if i % 2 == 0 else (yeni, ESKI)):
+                # Popen.wait(timeout=...) POSIX'te 50 ms'ye varan aralıklarla
+                # yoklar. Süreyi doğrudan bekleyerek, RSS'yi ayrı süreçte al.
                 bas = perf_counter_ns()
+                subprocess.run([x, "--llvm", *args], stdout=subprocess.DEVNULL, check=True)
+                gecen = perf_counter_ns() - bas
                 subprocess.run(["/usr/bin/time", "-o", d/"rss", "-f", "%M",
                                 x, "--llvm", *args], stdout=subprocess.DEVNULL,
-                               check=True, timeout=60)
-                gecen = perf_counter_ns() - bas
+                               check=True)
                 rss = int((d/"rss").read_text(encoding="ascii"))
                 if rss <= 0:
                     raise ValueError((ad, x, rss))
