@@ -65,10 +65,37 @@ def calistir(exe, ad, b, tur=0, dosya=None):
     return int(n), karma, int(ns), int(kb), int(say)
 
 
+KOLLAR = ('K', 'C', 'CPP', 'N')
+
+
+def eniyi(d, kol, ll):
+    ir = d/(kol+'.opt.ll')
+    if kol in ('C', 'CPP', 'N'):
+        kip = ['clang++', '-std=c++20', '-x', 'c++'] if kol == 'CPP' else ['clang', '-std=c11', '-x', 'c']
+        if kol == 'N':
+            kip.append('-march=native')
+        kip.append(KOK/'karsilik.h')
+    else:
+        kip = ['clang', ll]
+    kos(*kip, *BAYRAK, '-S', '-emit-llvm', '-o', ir)
+    return ir
+
+
+def kollar(d):
+    ll = kem(d)
+    return {kol: bagla(d, kol, eniyi(d, kol, ll)) for kol in KOLLAR}
+
+
+def eslik(exe, boylar=range(3)):
+    for ad in ISLER:
+        for b in boylar:
+            if len({calistir(f, ad, b)[1] for f in exe.values()}) != 1:
+                raise ValueError((ad, b))
+    print(f'EŞLİK {len(ISLER)} × {len(boylar)} × {len(exe)}', flush=True)
+
+
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(dir='build', prefix='lig217-') as td:
         d = Path(td)
         hazirla(d)
-        exe = bagla(d, 'K', kem(d))
-        for ad in ISLER:
-            print(ad, *(calistir(exe, ad, b)[1] for b in range(3)), flush=True)
+        eslik(kollar(d))

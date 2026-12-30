@@ -12,3 +12,11 @@ ve Python kâhiniyle 102 tam çıktı eşleşti. İlk denemede bayt girdisini
 array('i', bytes) dört baytlık sözcüklere ayırdı. iter ile düzeltildi.
 LZ4'te 319 baytlık dizinin kâhini 315'te kesiliyordu. Tekrar üst sınırı
 22 oldu. İlk seçim test_tumu. perf erişimi kapalı (paranoid=4).
+
+## 2. Üç dil
+
+09.05 · sinirli.sh python3 -B tests/lig217/lig.py ile 34 × 3 × 4
+eşleşti. C11, C++20, C11 -march=native, KEMGU. Tümünde -O3 ve
+-ffp-contract=off. Seçim test_tumu. C ve C++ ortak gövdeyi kendi
+dizi türleriyle derliyor. C++ öbek, kopyalama ve sıkıştırma sınırı
+için standart kitaplığı kullanıyor.
