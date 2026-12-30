@@ -1,7 +1,12 @@
 """Sürücünün geçici kopyasında derlenen bozmalar. Hata nedeni bire bir aranır."""
-from dene import Path, TemporaryDirectory, hazirla, buyume
+from dene import Path, TemporaryDirectory, hazirla, buyume, degisim
 
 BOZ = [
+    (degisim, 'yer.blok,EXT2_YAMA_VERI', 'yer.blok,EXT2_YAMA_DIZIN', 'erken bırakma'),
+    (degisim, 'eski.blok,EXT2_YAMA_KAYNAK', 'eski.blok,EXT2_YAMA_VERI', 'kaynak sırası'),
+    (degisim, 'g.sonraki-i-ayir>=ext2_ad_kayit(ad)', 'g.inode!=0 ve g.sonraki-i-ayir>=ext2_ad_kayit(ad)', 'yuva yeniden kullanılmadı'),
+    (degisim, 'eğer yer.inode!=0 { ver hata("var"); }\n                        değişken tur',
+     'eğer yanlış { ver hata("var"); }\n                        değişken tur', 'ret bekleniyordu'),
     (buyume, 'n=n-12;', 'n=n-11;', 'ext2 eksik dizin tablosu'),
     (buyume, 'ofs=(n/k)*4;', 'ofs=0;', 'ext2 dolu tablo yuvasi'),
     (buyume, 'eğer adet>12+k+k*k', 'eğer adet>12', 'ext2 uclu dolayli blok desteklenmiyor'),

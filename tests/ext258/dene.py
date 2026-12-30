@@ -163,6 +163,41 @@ def buyume(w):
     print('BÜYÜME', esik, 'kesinti', kesinti, flush=True)
 
 
+def degisim(w):
+    # 269. blok çift dolaylıdır. 12 bloklu hedef ilk taşımada büyümeli.
+    a = [str(i).zfill(248) for i in range(4*269-1)]
+    p = imaj(w/'degisim', {1: a, 2: a[:47]})
+    x, y, z = ('ö'*124, 'y'*248, 'z'*248)
+    v = (113, 1025)
+    isler = [
+        islem(1, a[-1]), islem(0, x, veri=v), islem(2, x, y),
+        islem(2, y, a[0], hata='var'), islem(3, y, veri=v),
+        islem(2, y, z, ust=2), islem(3, z, d=2, veri=v),
+        islem(2, z, x, d=2), islem(3, x, veri=v),
+        islem(1, x), islem(1, x, hata='bulunamadi'),
+        islem(4, y), islem(4, y, hata='var'), islem(2, y, z, ust=2),
+        islem(5, z, d=2), islem(6, y), islem(1, y),
+        islem(0, z, veri=v), islem(3, z, veri=v),
+    ]
+    son, iz = kos(w, p, isler)
+    assert durum(son, 1) == durum(p, 1), 'yuva yeniden kullanılmadı'
+    assert durum(son, 2) == (13*1024, 14*2), 'taşıma büyümesi'
+    blok = int(sp.check_output(['debugfs', '-R', 'bmap /1 268', p], stderr=sp.PIPE))
+    assert blok > 0
+    adres = blok*1024
+    assert iz[0][0][0] == adres and iz[0][1] == (0, b''), 'erken bırakma'
+    assert iz[2].count((0, b'')) and sum(o == adres for o, _ in iz[2]) == 1, 'aynı blok'
+    for i in (5, 13):
+        j = next(j for j, (o, _) in enumerate(iz[i]) if o == adres)
+        assert j > 1 and iz[i][j-1] == (0, b''), 'kaynak sırası'
+        # İlkinde hedefin yeni boyu, ikincide var olan bloktaki ad kalıcı olmalı.
+        hedef = int(sp.check_output(['debugfs', '-R', 'bmap /2 12', son], stderr=sp.PIPE))
+        assert any(o == hedef*1024 and z.encode() in b for o, b in iz[i][:j-1]), 'hedef sırası'
+    # Silinen yuvada son dosyanın adını debugfs'ten bağımsız olarak da denetle.
+    assert z.encode() in son.read_bytes()[adres:adres+1024], 'yuva'
+    print('DEĞİŞİM', len(iz), 'kesinti', onar(p, sum(iz, [])), flush=True)
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler kapalı')
@@ -171,4 +206,5 @@ if __name__ == '__main__':
         w = Path(td)
         hazirla(w)
         buyume(w)
+        degisim(w)
     print('EXT258 OK', round(monotonic()-bas, 2), 'sn')

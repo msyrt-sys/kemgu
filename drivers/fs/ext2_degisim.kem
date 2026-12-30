@@ -13,7 +13,8 @@ genel sabit EXT2_YAMA_VERI: tam32 = 0;
 sabit EXT2_YAMA_BIT: tam32 = 1;
 sabit EXT2_YAMA_INODE: tam32 = 2;
 genel sabit EXT2_YAMA_DIZIN: tam32 = 3;
-sabit EXT2_YAMA_SAYAC: tam32 = 4;
+genel sabit EXT2_YAMA_KAYNAK: tam32 = 4;
+sabit EXT2_YAMA_SAYAC: tam32 = 5;
 
 genel yapı Ext2Degisim {
     genel alan: tam64;

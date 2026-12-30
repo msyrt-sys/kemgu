@@ -5,7 +5,7 @@ kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_blok_no };
 kullan drivers::fs::ext3_gunluk::{ ext3_nitelik_yayinla };
 kullan drivers::fs::ext2_degisim::{ Ext2Degisim, ext2_degisim, ext2_yama, ext2_yama_inode,
     ext2_gorunum, ext2_ayir, ext2_birak, ext2_dizin_say, ext2_yayinla, ext2_kopya, ext2_kopyala,
-    ext2_yama_asama, ext2_dosya_yayinla, EXT2_YAMA_VERI, EXT2_YAMA_DIZIN };
+    ext2_yama_asama, ext2_dosya_yayinla, EXT2_YAMA_VERI, EXT2_YAMA_DIZIN, EXT2_YAMA_KAYNAK };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_le16, oku_le32, yaz_u8, yaz_le16, yaz_le32, yaz_ascii };
 
 yapı Ext2DizinYer {
@@ -430,6 +430,7 @@ işlev ext2_yeni_dizin(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32)
                 eşleş ext2_yama(t,oku,blok) { hata(e) => { ver hata(e); } tamam(b) => {
                     ext2_kopyala(b,0,bayt_sifir(boy));
                     değişken nokta: tam32 = ext2_ad_kayit(".");
+                    ext2_yama_asama(t,blok,EXT2_YAMA_VERI);
                     ext2_girdi_yaz(t.s,b,0,nokta,no,".",2);
                     ext2_girdi_yaz(t.s,b,nokta,boy-nokta,ebeveyn,"..",2);
                     ext2_kopyala(ib,ofs,bayt_sifir(t.s.inode_boyu));
@@ -449,7 +450,9 @@ işlev ext2_yeni_dizin(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32)
 işlev ext2_sil_girdi(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi<dtam8>,metin>,
                        yer: Ext2DizinYer) -> sonuç<mantıksal,metin> {
     eşleş ext2_yama(t,oku,yer.blok) { hata(e) => { ver hata(e); } tamam(b) => {
+        // Kaydın uzunluğu korunur. Sonraki ekleme aynı alanı bölebilir.
         yaz_le32(b,yer.ofs,0);
+        ext2_yama_asama(t,yer.blok,EXT2_YAMA_VERI);
         ver tamam(doğru);
     } }
 }
@@ -502,6 +505,7 @@ işlev ext2_yeni_bag(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) -
                 değişken konum: tam32=0;
                 için blok: bloklar {
                     eşleş ext2_yama(t,oku,blok) { hata(e) => { ver hata(e); } tamam(b) => {
+                        ext2_yama_asama(t,blok,EXT2_YAMA_VERI);
                         değişken i: tam32=0;
                         iken i<t.s.blok_boyu {
                             değişken bayt: tam64=0;
@@ -578,6 +582,12 @@ genel işlev ext2_dizin_isle_sahip(alan: tam64,oku: işlev(tam64,tam64,tam32) ->
                         ext2_yaz_inode(d.b,d.ofs,ebeveyn);
                     }
                 }
+                // Büyümede hazır veri ve tablolar boydan önce, silmede boş
+                // kayıt serbest bırakılan inode ve bitlerden önce kalıcı olur.
+                eğer yer.blok==0 { ext2_yama_asama(&değişken t,d.blok,EXT2_YAMA_DIZIN); }
+                eğer ebeveyn.boyut>(s.blok_boyu olarak tam64) {
+                    ver ext2_dosya_yayinla(&değişken t,yaz,esitle);
+                }
                 ver ext2_yayinla(&değişken t,yaz,esitle);
             } }
         } }
@@ -635,6 +645,10 @@ işlev ext2_tasi_plan(t: &değişken Ext2Degisim,oku: işlev(tam64,tam64,tam32) 
                         eşleş ext2_ekle(t,oku,&değişken dizin,yer,yeni_ad,eski.inode,tur) {
                             hata(e) => { ver hata(e); } tamam(v) => { }
                         }
+                        // Aynı blokta iki ad tek yama. Ayrı blokta önce yeni adı
+                        // yayımla, kesinti iki ad bıraksa bile inode kaybolmasın.
+                        eğer yer.blok==0 { ext2_yama_asama(t,b.blok,EXT2_YAMA_DIZIN); }
+                        eğer yer.blok!=eski.blok { ext2_yama_asama(t,eski.blok,EXT2_YAMA_KAYNAK); }
                         ext2_yaz_inode(b.b,b.ofs,dizin);
                         ver tamam(doğru);
                     } }
@@ -654,7 +668,7 @@ genel işlev ext2_tasi(alan: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<Dizi
             eğer a==b ve metin_esit(ad,yeni) { ver hata("kaynak ve hedef ayni"); }
             değişken t: Ext2Degisim = ext2_degisim(alan,s);
             eşleş ext2_tasi_plan(&değişken t,oku,a,ad,b,yeni) { hata(e) => { ver hata(e); } tamam(v) => {
-                ver ext2_yayinla(&değişken t,yaz,esitle);
+                ver ext2_dosya_yayinla(&değişken t,yaz,esitle);
             } }
         } }
     } }

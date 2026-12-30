@@ -24,3 +24,13 @@ onarılabilir (4,85 sn). Yanlış tek ve çift tablo ofsetleri ve 12 blok
 sınırının dönüşü ayrı ayrı kırmızı. D5000 oluşturma 7.409.425, silme
 7.199.934 TCG komutu. FS251 7,62 sn, 24 pencere ve eski 100 işlemin
 sırası aynı. Tarihî 251 sürümleri için eski ret beklentisi ayrı tutuldu.
+
+## 3. Silme, taşıma ve yerin yeniden kullanımı
+
+Çift dolaylı son kayıtta silme ve Türkçe adla yeniden kullanım, aynı
+blokta ad değişikliği, dolu hedef reddi, iki yönde taşıma, dizin ve bağ
+işlemleri geçti. 19 adımda 92 yazma öneki onarıldı. Kısa koşu 7,75 sn,
+FS251 6,67 sn. Erken bırakma, kaynak kaydını erken silme, boş yuvayı
+atlama ve çakışmayı kabul etme ayrı ayrı kırmızı (toplam 7/7).
+İlk sıra bozması dışa kapalı sabitten T002 verdi, kanıt sayılmadı.
+Dışa açık dizin aşaması ile yeniden derlenip beklenen hata alındı.
