@@ -37,3 +37,9 @@ dayanıklılık takımı yok. Şemsiye seçilirse bölüm kapıları kullanılı
    harf, ters menü) 15 işte yedi ret verdi. Asıl konukta 15/15.
    İlk ölçümde Dalga 261 ikinci açılış dalına girildi, saat dilimi
    girdisi eklendi. Bozma aracında ikinci QMP dizini ayrıldı.
+   Harita commit'i 0f1bce13e sonrasında seçici 17 hedef döndürdü.
+   ARM ve x86 şemsiyeleri yerine kapanış listesi kullanılıyor.
+
+Ek tur 2 · 02.57 · 13/13, 30 sn. En yüksek üç işten soru
+6.072.195 → 1.539.848, Sol 5.846.279 → 37.078, Tab
+5.846.275 → 37.074 komut. calistir_klavye278 5/5, 34 sn.

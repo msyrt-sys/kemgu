@@ -3269,6 +3269,21 @@ işlev masa_ayar_secim_ciz(h: &değişken MasaHasar,m: &PencereMasa,t: &MasaTerm
     }
     ver masa_arka_ciz(h,m,baglam);
 }
+// Soruyu açarken kutuyu, yalnız seçim değiştiğinde iki düğmenin
+// alt çizgilerini yenile. Düğme ve kutu çizimiyle aynı ölçüler.
+işlev masa_kutu_ciz(h: &değişken MasaHasar,m: &PencereMasa,baglam: tam64,ac: mantıksal) -> mantıksal {
+    için p: m.pencereler {
+        eğer p.kimlik==m.odak {
+            değişken a: PencereAlan=kutu_alan(p);
+            eğer değil ac {
+                a=kutu_dugme(a,2);
+                a.y=a.y+a.yuk-3; a.yuk=3; a.gen=2*KUTU_DUGME+ARA;
+            }
+            masa_hasar_ekle(h,m,masa_dikdortgen(p.x+a.x,p.y+a.y,a.gen,a.yuk));
+        }
+    }
+    ver masa_arka_ciz(h,m,baglam);
+}
 işlev masa_odak_ciz(h: &değişken MasaHasar, m: &PencereMasa, taban: tam64, baglam: tam64) -> mantıksal {
     eğer h.taban==0 { ver masa_ciz(m,taban,baglam); }
     için p: m.pencereler {
@@ -10988,7 +11003,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         eğer t.kutu.basili==KUTU_VAZGEC { t.kutu.basili=0; }
                         değilse { t.kutu.basili=KUTU_VAZGEC; }
                         dizi_yaz(oturumlar,no,t);
-                        eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
+                        eğer değil masa_kutu_ciz(&değişken h,&m,baglam,yanlış) { ver 3; }
                         tur=0;
                     } değilse eğer kod==28 ve t.kutu.basili==KUTU_VAZGEC {
                         kod=1; masa_tus_yolla(olay,1,0,0);
@@ -11996,6 +12011,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
                         eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
                             değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                    } değilse eğer once.duzen<0 ve erisim.duzen==19 ve metin_uzunluk(once.ileti)==0 ve t.ayar_ilk>=0 {
+                        eğer değil masa_kutu_ciz(&değişken h,&m,baglam,doğru) { ver 3; }
                     } değilse eğer h.taban!=0 ve t.kutu.tur==0 ve dizi_al(oturumlar,no).kutu.tur==0 ve
                         masa_istem(&t) ve once.duzen==erisim.duzen ve değil erisim.ag_sekme {
                         eğer değil masa_istem_ciz(&değişken h,&m,&t,olay+64,baglam) { ver 3; }
