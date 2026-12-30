@@ -1,0 +1,486 @@
+hedef	sn	pay	MiB	kaynak	CPU_sn	ölçüm_sn	katman	önkoşullar	sonra_sn
+kurulum_komutlari	624.279606	2	2048	kayıt	552.67	505.33	kök		505.330000
+calistir_x86_surucu_seri	455.812292	2	2048	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_kem_os_arm_ag	342.166978	2	2048	kayıt	238.77	187.6	kök	calistir_kem_os_arm	187.600000
+calistir_bm_x86_boru	296.703564	2	2048	kayıt	332.32	251.17	kök		251.170000
+calistir_surucu_konak	223.011716	3	1024	kayıt	-	-	kök		-
+calistir_bm_x86_ekran_fare_bolum_ps2	221.998528	2	2048	kayıt	163.83	182.62	kök		182.620000
+akis184_arm	200.646885	2	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_arm_surucu_ssh	184.456059	2	2048	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_bm_x86_tftp_teshis	178.804521	1	2048	kayıt	-	-	kök		-
+calistir_x86_surucu_kabuk	177.765425	3	3072	kayıt	-	-	kök	calistir_kem_os_arm	-
+surum143_prova	175.017000	2	2048	182	-	-	alt		-
+calistir_bm_x86_kabuk_tahliye	168.889421	2	2048	kayıt	-	-	kök		-
+calistir_dizi_sinir_test	154.496449	2	1024	kayıt	-	-	kök		-
+calistir_masa139	154.239974	2	1536	kayıt	-	-	alt	calistir_kem_os_arm	-
+calistir_gunluk_masa127	149.794844	2	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+kesinti93	142.441774	2	1536	kayıt	-	-	kök		-
+calistir_kem_os_pc_matris_mbr	137.058492	2	5120	kayıt	-	-	kök		-
+calistir_bm_x86_disk	135.059716	3	3328	kayıt	-	-	kök	calistir_bm_x86_ramdisk	-
+calistir_bm_arm_es101	128.455136	2	1280	kayıt	-	-	kök		-
+calistir_ortak_kur	126.719553	2	1536	kayıt	-	-	kök		-
+calistir_bm_x86_kabuk14_1	126.631040	2	1536	kayıt	-	-	kök		-
+calistir_bm_x86_tcp_kayip	126.365685	1	2048	kayıt	-	-	kök		-
+calistir_kem_os_pc_matris_gpt	124.812271	2	5120	kayıt	-	-	kök		-
+calistir_bm_x86_uefi_kabuk	123.048044	2	5120	kayıt	-	-	kök		-
+calistir_bm_x86_surec	121.906011	2	2048	kayıt	-	-	kök	hiz174_sifir_qemu	-
+calistir_hizmet111	118.194142	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_asan_denetim	115.066055	2	1024	kayıt	-	-	kök		-
+akis184_x86	112.562708	2	1536	kayıt	94.1975	112.6636	alt		-
+calistir_bm_x86_kabuk	112.118365	2	2048	kayıt	-	-	kök		-
+calistir_bellek_bitti	111.617581	2	2124	kayıt	-	-	kök		-
+calistir_bm_x86_apic	111.354617	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_cok_surec_arka	110.675382	2	2048	kayıt	-	-	kök		-
+calistir_bm_x86_belge15	110.374407	2	2048	kayıt	-	-	kök	calistir_uretilenler	-
+calistir_x86_e1000e_kopma	107.162184	2	2048	kayıt	-	-	kök		-
+calistir_bm_x86_ag_iki	106.126452	2	2048	kayıt	-	-	kök	calistir_kem_os_arm kem_os_paket_deposu	-
+calistir_tampon144	105.504934	2	1536	kayıt	-	-	alt	calistir_kem_os_arm	-
+calistir_arm_girdi89	104.354148	1	3072	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_x86_akicilik89	104.236730	1	3072	kayıt	-	-	kök		-
+calistir_esdeger	103.726144	3	1024	kayıt	-	-	kök		-
+calistir_altin_sonuc	99.858231	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_klavye16	99.303897	2	2048	kayıt	-	-	kök		-
+calistir_bm_x86_ag_saglamlik_aktarim	97.498211	2	2048	kayıt	-	-	kök		-
+calistir_bm_x86_http	96.924795	1	2048	kayıt	-	-	kök		-
+calistir_cekirdek_onbellek	94.547716	2	1024	kayıt	71.28	70.43	kök		70.430000
+calistir_arm_kabuk_tahliye	93.779560	2	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_bm_x86_ps2_irq	91.145278	2	2048	kayıt	-	-	kök		-
+calistir_bm_x86_duzenle	89.454483	1	1536	kayıt	-	-	kök		-
+calistir_arm_masa102	85.164293	1	1280	kayıt	-	-	kök	calistir_kem_os_arm	-
+masa141_tus_x86	85.147000	2	1536	182	-	-	alt	calistir_kem_os_arm	-
+calistir_bm_x86_ps2_karma	84.881333	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_kabuk14_6	84.543215	1	1536	kayıt	-	-	kök		-
+calistir_bm_x86_smp_surec_boru	83.353985	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_v1_kesinti	82.470758	1	1536	kayıt	-	-	kök		-
+calistir_x86_masaustu_pxe	81.193300	1	4096	kayıt	-	-	kök		-
+calistir_bm_x86_dosyalar_bolum_gezgin	81.190389	1	1536	kayıt	-	-	kök		-
+calistir_bm_x86_smp_surec_hesap	81.012847	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_buyuk_elf	80.453267	1	2048	kayıt	-	-	kök		-
+calistir_chatgpt_kopru	78.263013	2	1024	kayıt	-	-	kök	calistir_chatgpt_kopru_bolum_99	-
+calistir_arm_masa103	77.360191	1	1536	kayıt	-	-	kök	akis184_arm calistir_kem_os_arm	-
+calistir_x86_surucu_ag	76.908411	1	5120	kayıt	-	-	kök		-
+calistir_anotasyon	75.671616	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_uefi_pc	75.641153	1	5120	kayıt	-	-	kök		-
+calistir_bm_x86_ps2	74.348104	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_ekran_fare_bolum_usb	74.251327	1	1536	kayıt	-	-	kök		-
+calistir_dalga37_ssh_arm	73.905389	2	1024	kayıt	-	-	alt		-
+_calistir_dalga37_ssh_arm	73.760910	2	1024	kayıt	-	-	alt	calistir_kem_os_arm	-
+calistir_arm_oturum104	72.875352	12	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_bm_x86_dosyalar_bolum_gezgin_salt	72.242507	1	1536	kayıt	-	-	kök		-
+calistir_bm_x86_ramdisk	72.062818	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_kaynak_editor_bolum_1	71.408972	1	1536	kayıt	-	-	kök		-
+calistir_x86_masa100	70.848164	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_kaynak_editor_bolum_6	70.581981	1	1536	kayıt	-	-	kök		-
+calistir_bm_arm_gorev_bellek	70.123781	1	1536	kayıt	-	-	kök		-
+calistir_x86_pc_genis	69.136000	2	7168	182	-	-	kök		-
+calistir_derleme_olcum	68.856784	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_cok_surec_cocuk_bolum_6	68.495172	1	1536	kayıt	-	-	kök		-
+calistir_bm_x86_cok_surec_cocuk_bolum_1	68.324476	1	1536	kayıt	-	-	kök		-
+calistir_bm_x86_ag_arac	67.854650	1	2048	kayıt	-	-	kök		-
+calistir_x86_surucu_depolama	67.278381	1	4096	kayıt	-	-	kök		-
+calistir_gecikme107	66.968460	1	1536	kayıt	-	-	kök		-
+calistir_kurulum_qemu	63.775399	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_kilavuz	63.245877	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_smp_saglamlik	60.955204	1	2048	kayıt	-	-	kök		-
+calistir_masa_kabul120	59.171642	1	1536	kayıt	-	-	kök		-
+calistir_bm_x86_v1_tam_bolum_1	56.427237	1	1536	kayıt	-	-	kök		-
+calistir_bm_x86_v1_tam_bolum_6	56.354403	1	1536	kayıt	-	-	kök		-
+calistir_g6_kabul_prova	53.701390	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_msi	53.614616	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_smp_bellek	52.244388	1	2048	kayıt	-	-	kök		-
+calistir_usb_yuk	51.391098	2	1024	kayıt	-	-	alt		-
+_calistir_usb_yuk	51.309977	2	1024	kayıt	-	-	alt		-
+calistir_tutamac	50.597265	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_dayaniklilik	50.434548	1	4096	kayıt	-	-	kök		-
+calistir_bm_x86_kaynak_omru	49.576919	1	2048	kayıt	-	-	kök		-
+masa141_ekran	49.493000	2	1536	182	-	-	alt	calistir_kem_os_arm	-
+calistir_hizos173	48.828159	2	1536	kayıt	-	-	alt		-
+calistir_masa_eslik117	48.407248	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_x86_dayanim_kisa	48.074142	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_hda_acilis	47.864039	1	1280	kayıt	-	-	kök		-
+calistir_bm_x86_es101	47.727720	1	1280	kayıt	-	-	kök		-
+calistir_x86_usb_cok_uc	46.859577	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_ag_saglamlik_cerceve	46.558250	1	2048	kayıt	-	-	kök		-
+calistir_pxe107	46.471936	1	1536	kayıt	-	-	kök		-
+masa141_tus_arm	45.593000	2	1536	182	-	-	alt	calistir_kem_os_arm	-
+calistir_x86_bolum_kesinti	45.392358	1	2048	kayıt	-	-	kök		-
+calistir_uretken	45.170475	2	1024	kayıt	-	-	kök		-
+calistir_arm_h5_bolum	44.768282	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_arm_smp_paralel	44.225224	12	2048	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_arm_kabul_prova	43.791209	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_tohum_prova	43.478623	2	1024	kayıt	-	-	kök		-
+calistir_dalga35_arm_parite	41.854055	2	1024	kayıt	-	-	alt	calistir_ag196 calistir_ag199 calistir_cekirdek200 calistir_hizos186 calistir_kesirli132_qemu calistir_kesme203 calistir_omur140 calistir_onbellek193 calistir_onbellek197 calistir_vektor205 uyg192_olc	-
+_calistir_dalga35_arm_parite	41.710979	2	1024	kayıt	-	-	alt	calistir_kem_os_arm	-
+calistir_kabuk_eslik116	40.760803	1	1280	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_bm_x86_nic_matris	40.726517	1	5120	kayıt	-	-	kök		-
+calistir_kem_os_arm	40.302289	1	2048	kayıt	-	-	kök		-
+calistir_arm_mcs_ilerleme	40.099147	1	2048	kayıt	-	-	kök	calistir_smp_mcs_test_arm	-
+calistir_x86_surucu_ssh	39.561953	1	3584	kayıt	-	-	kök	calistir_stdlib_check	-
+calistir_bm_x86_ag_l3	39.384366	1	2048	kayıt	-	-	kök		-
+dilkural134_ornekleri	39.274821	2	1024	kayıt	-	-	alt		-
+calistir_masa135	39.087137	2	1536	kayıt	-	-	alt		-
+calistir_x86_usb_matris	37.802191	1	2048	kayıt	-	-	kök		-
+calistir_arm_smp_saglamlik	37.518132	1	2048	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_arm_smp_ipi	37.445825	1	2048	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_bm_x86_ag_pc	37.017603	1	2048	kayıt	-	-	kök	kem_os_paket_deposu	-
+calistir_bm_x86_smp_tlb	36.888582	1	2048	kayıt	-	-	kök		-
+calistir_arm_fd_yalitim	36.683912	1	2048	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_vektor205	36.636477	2	1024	kayıt	36.4154	36.7997	alt	calistir_kem_os_arm	-
+calistir_arm_fd	36.554599	1	2048	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_garanti	36.441993	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_ag_udp	35.897551	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_usb_ag	35.848292	1	2048	kayıt	-	-	kök	kem_os_paket_deposu	-
+calistir_http_kalici	35.580967	2	1024	kayıt	-	-	alt		-
+_calistir_http_kalici	35.492909	2	1024	kayıt	-	-	alt		-
+calistir_kabuk102	35.368930	1	1280	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_kesirli132	34.790545	2	1024	kayıt	-	-	alt		-
+calistir_birim	34.557014	2	1024	kayıt	-	-	kök		-
+calistir_masa108	34.523483	1	1536	kayıt	-	-	kök		-
+calistir_lig198	34.393302	2	1024	kayıt	31.1628	34.5214	alt		-
+calistir_arm_bosta106	34.141673	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_bm_x86_tcp_secenek	33.993008	1	2048	kayıt	-	-	kök		-
+calistir_arm_yigin102	33.935762	1	1280	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_bm_x86_cok_surec_hesap	33.908693	1	1536	kayıt	-	-	kök		-
+calistir_arm_ag_yalitim	33.769049	1	2048	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_arm_yigin	33.488843	1	2048	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_arm_zaman_orani	33.431571	12	2048	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_hiz195	32.520394	2	1024	kayıt	31.2494	32.6375	alt		-
+calistir_lig202	31.509781	2	1024	kayıt	30.7059	31.6369	alt		-
+calistir_ag104	31.274708	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_bm_x86_kaynak_cocuk_bolum_1	31.144398	1	1536	kayıt	-	-	kök		-
+calistir_bm_x86_smp_paralel	30.621061	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_kaynak_cocuk_bolum_6	29.608228	1	1536	kayıt	-	-	kök		-
+calistir_bm_x86_tcp_temel	29.320169	1	2048	kayıt	-	-	kök		-
+calistir_editor_gramer	29.234962	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_gorev_bellek	28.522207	1	1280	kayıt	-	-	kök		-
+surum143_kurtarma	28.333000	2	1024	182	-	-	alt		-
+calistir_onbellek197	28.252356	2	1024	kayıt	24.4253	28.4601	alt	calistir_kem_os_arm	-
+calistir_bm_x86_smp_surec_kabuk14	27.645315	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_paket	27.473847	1	2048	kayıt	-	-	kök	kem_os_paket_deposu	-
+calistir_u045_tavan	27.396036	2	1024	kayıt	-	-	kök	calistir_uretilenler	-
+calistir_x86_masaustu_temel	26.507879	1	2048	kayıt	-	-	kök		-
+calistir_vektor191	26.294808	2	1024	kayıt	-	-	alt		-
+calistir_bm_x86_ahci	25.663447	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_nvme	25.177626	1	2048	kayıt	-	-	kök		-
+calistir_omur151	25.078921	2	1024	kayıt	-	-	alt	calistir_kem_os_arm	-
+calistir_x86_ek89	24.693268	1	3072	kayıt	-	-	kök		-
+calistir_kesirli132_qemu	24.473194	2	1024	kayıt	-	-	alt	calistir_kem_os_arm	-
+calistir_bellek111	24.289635	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_bm_x86_smp_surec_dosyalar	24.276289	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_saglamlik	23.848205	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_arac16	23.842466	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_disk_hata	23.680795	1	2048	kayıt	-	-	kök		-
+calistir_sifir_bolme	23.499480	2	1024	kayıt	-	-	kök		-
+calistir_hiz176	23.131000	2	1536	182	-	-	alt		-
+calistir_x86_erken_gop	23.097704	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_acilis_suresi	23.021224	12	2048	kayıt	-	-	kök	kesinti93	-
+calistir_kitap	22.851486	2	1024	kayıt	-	-	kök	calistir_uretilenler	-
+calistir_bm_x86_guc	22.619989	1	2048	kayıt	-	-	kök		-
+calistir_arm_surec108	22.548891	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_betik105	22.433138	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_x86_ortak_disk	22.182108	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_usb_hub	22.003062	1	2048	kayıt	-	-	kök		-
+calistir_kesme203	21.937068	2	1024	kayıt	16.1231	22.0658	alt	calistir_kem_os_arm	-
+calistir_gercek162	21.622005	2	1024	kayıt	-	-	kök		-
+calistir_tcp_coklu	20.943037	2	1024	kayıt	-	-	alt		-
+_calistir_tcp_coklu	20.863757	2	1024	kayıt	-	-	alt		-
+hedef131-kanit	20.569629	2	1024	kayıt	-	-	alt		-
+calistir_bm_x86_tcp_verim_olceksiz	20.198965	1	2048	kayıt	-	-	kök		-
+calistir_derleme188	20.160767	2	1024	kayıt	5.1487	20.3215	alt		-
+calistir_bm_x86_program15	20.109279	1	2048	kayıt	-	-	kök		-
+calistir_ring3_page_test_x86	20.091022	1	2048	kayıt	-	-	kök		-
+calistir_x86_kabuk_gecmisi	20.050383	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_tcp_verim_olcekli	19.909027	1	2048	kayıt	-	-	kök		-
+calistir_arm_surec103	19.707180	1	1408	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_mmio_volatile	19.682522	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_girdi15	19.631252	1	2048	kayıt	-	-	kök		-
+calistir_x86_acilis_kaydi	19.512996	1	2048	kayıt	-	-	kök		-
+calistir_x86_kabul89	19.430665	1	3072	kayıt	-	-	kök		-
+calistir_x86_masaustu_dayanim_kisa	19.327892	1	2048	kayıt	-	-	kök		-
+calistir_omur140	18.855753	2	1024	kayıt	-	-	alt	calistir_kem_os_arm calistir_omur151	-
+calistir_x86_usb_cikar_tak	18.728414	1	2048	kayıt	-	-	kök		-
+calistir_hedef131	18.387030	2	1024	kayıt	-	-	alt		-
+calistir_x86_ag_dayaniklilik	18.346253	1	2048	kayıt	-	-	kök	kem_os_paket_deposu	-
+calistir_x86_usb_girdi	17.748708	1	2048	kayıt	-	-	kök		-
+calistir_inceleme	17.640707	2	1024	kayıt	-	-	kök		-
+calistir_hiz172	17.373673	2	1024	kayıt	15.2497	17.5045	alt		-
+calistir_dongu204	16.878648	2	1024	kayıt	3.305	17.006	alt		-
+calistir_bm_x86_ag_saglamlik_zaman	16.649314	1	2048	kayıt	-	-	kök		-
+calistir_birim96	16.245336	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_pci16	16.134034	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_uefi	16.130424	1	2048	kayıt	-	-	kök		-
+calistir_kilavuz137	15.520964	2	1536	kayıt	-	-	alt	kilavuz137_belge	-
+calistir_kullanici_onbellek147	15.354819	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_istisna	15.223132	1	2048	kayıt	-	-	kök		-
+arm93_kisa	15.031502	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_check_kapisi	14.983345	2	1024	kayıt	-	-	kök		-
+calistir_arm_kabul89	14.982192	1	3072	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_codegen_bootstrap	14.854443	2	1024	kayıt	-	-	kök		-
+calistir_gunluk122	14.714625	2	1024	kayıt	-	-	alt		-
+calistir_dosya_parca117	14.490508	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_llvm_test	14.423839	2	1024	kayıt	-	-	kök		-
+calistir_olcum112	14.339898	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_ag_parca	14.311951	1	2048	kayıt	-	-	kök		-
+calistir_yukleyici138	14.231240	2	1024	kayıt	-	-	alt		-
+calistir_dalga37_konak	14.080387	2	1024	kayıt	-	-	alt		-
+_calistir_dalga37_konak	13.991556	2	1024	kayıt	-	-	alt		-
+calistir_x86_kabuk100	13.902920	1	2048	kayıt	-	-	kök		-
+uyg192_olc	13.764247	2	1024	kayıt	12.4575	13.8819	alt		-
+calistir_kucuk142	13.567693	2	1024	kayıt	-	-	alt		-
+calistir_gop_tam_hd	13.173685	1	2048	kayıt	-	-	kök		-
+calistir_ag199	13.010854	2	1024	kayıt	19.5789	19.8661	alt	calistir_ag196	-
+calistir_bm_x86_usb	12.917527	1	2048	kayıt	-	-	kök		-
+calistir_x86_bozuk_dosya	12.503508	1	2048	kayıt	-	-	kök		-
+calistir_ag105	12.492904	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_cekirdek200	12.373838	2	1024	kayıt	10.6402	12.5345	alt	calistir_kem_os_arm	-
+kem_os_usb_tani.img	12.346107	2	1024	kayıt	-	-	kök		-
+calistir_ayar104	12.324953	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_matris163	12.298232	2	1024	kayıt	-	-	kök		-
+calistir_dalga37_terminal	12.033116	2	1024	kayıt	-	-	alt		-
+calistir_bm_x86_smp_tik	11.985860	1	2048	kayıt	-	-	kök		-
+calistir_arm_smp	11.980243	12	2048	kayıt	-	-	kök	calistir_kem_os_arm	-
+hiz179_arm	11.962227	2	1024	kayıt	-	-	kök	calistir_kem_os_arm	-
+_calistir_dalga37_terminal	11.946454	2	1024	kayıt	-	-	alt		-
+calistir_bm_x86_blok	11.723737	1	2048	kayıt	-	-	kök		-
+calistir_kem_os_x86	11.651958	1	1536	kayıt	-	-	kök		-
+calistir_arm_kaynak_omru	11.471152	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_girdi98	11.376060	2	1024	kayıt	-	-	alt		-
+calistir_arm_kesme111	11.279498	1	1152	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_qtest	10.947550	1	2048	kayıt	-	-	kök		-
+calistir_x86_kok_guvenligi	10.914288	1	2048	kayıt	-	-	kök		-
+calistir_arm_fat32	10.909450	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_rota_qmp	10.667358	2	1024	kayıt	-	-	alt		-
+calistir_bm_x86_e1000	10.604668	1	2048	kayıt	-	-	kök		-
+_calistir_rota_qmp	10.584003	2	1024	kayıt	-	-	alt		-
+calistir_arm_smp_surec	10.429205	1	1536	kayıt	-	-	kök	calistir_kem_os_arm hiz179_arm	-
+calistir_hiz185	10.275292	2	1024	kayıt	8.0249	10.404	alt		-
+calistir_kem_malloc_kompozisyon	10.095560	2	1024	kayıt	-	-	kök	selfhost/konak.kem	-
+calistir_modulhiz130	10.094199	2	1024	kayıt	-	-	alt		-
+calistir_bm_x86_smp_kilit	9.909379	1	1280	kayıt	-	-	kök		-
+calistir_arm_smp_bellek	9.857425	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_x86_kalici_ev	9.663615	1	2048	kayıt	-	-	kök		-
+calistir_dhcp_kira	9.644763	2	1024	kayıt	-	-	alt		-
+calistir_asan_matris	9.639616	2	1024	kayıt	-	-	kök		-
+_calistir_dhcp_kira	9.557513	2	1024	kayıt	-	-	alt		-
+calistir_arm_smp_kilit	9.485188	12	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_arm_smp_asiri	9.411420	1	2048	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_dilkural129	9.383085	2	1024	kayıt	-	-	alt	dilkural134_ornekleri	-
+calistir_arm_bag_nesli	9.337699	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_buyume124	9.290325	2	1024	kayıt	-	-	alt	sinir-iki-yan	-
+calistir_arm_smp_tlb	9.241111	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_ext2_vfs	9.202129	2	1024	kayıt	-	-	alt		-
+calistir_bm_x86_smp_ap	9.176768	1	2048	kayıt	-	-	kök		-
+_calistir_ext2_vfs	9.121387	2	1024	kayıt	-	-	alt		-
+calistir_bm_x86_donanim	9.058072	1	2048	kayıt	-	-	kök		-
+calistir_kapanis111	8.733227	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_bm_x86_smp_ipi	8.563479	1	2048	kayıt	-	-	kök		-
+sinir-iki-yan	8.498884	2	1024	kayıt	-	-	alt		-
+calistir_uretilenler	8.441499	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_ntp	8.352598	1	2048	kayıt	-	-	kök		-
+calistir_fsck_qmp	8.174793	2	1024	kayıt	-	-	alt		-
+calistir_x86_ps_yigin	8.114340	1	2048	kayıt	-	-	kök		-
+_calistir_fsck_qmp	8.092459	2	1024	kayıt	-	-	alt		-
+calistir_kem_os_ayristirici	8.085248	1	2048	kayıt	-	-	kök		-
+calistir_ps_qmp	8.051826	2	1024	kayıt	-	-	alt		-
+_calistir_ps_qmp	7.970997	2	1024	kayıt	-	-	alt		-
+calistir_bm_x86_tahliye	7.861614	1	2048	kayıt	-	-	kök		-
+calistir_disk_dolu	7.643402	2	1024	kayıt	-	-	alt		-
+calistir_onbellek193	7.604860	2	1024	kayıt	7.5803	7.7207	alt	calistir_kem_os_arm	-
+calistir_kapanis201	7.566219	2	1024	kayıt	4.0762	7.6661	alt		-
+_calistir_disk_dolu	7.561138	2	1024	kayıt	-	-	alt		-
+calistir_bozma_taramasi	7.550649	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_soket	7.521141	1	2048	kayıt	-	-	kök		-
+calistir_stdlib_check	7.372527	2	1024	kayıt	-	-	kök	calistir_kripto_check	-
+calistir_bm_x86_log	7.208249	1	2048	kayıt	-	-	kök		-
+calistir_arm_smp105	7.190519	1	1536	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_orta145	7.022970	2	1024	kayıt	-	-	alt		-
+calistir_x86_dsdt	7.007097	1	2048	kayıt	-	-	kök		-
+masa141_masa	6.955000	2	1536	182	-	-	alt	calistir_kem_os_arm	-
+calistir_ag_es	6.735732	1	2048	kayıt	-	-	kök		-
+calistir_ag196	6.712930	2	1024	kayıt	-	-	alt	calistir_kem_os_arm	-
+calistir_dalga28_betik	6.699190	2	1024	kayıt	-	-	alt		-
+_calistir_dalga28_betik	6.618937	2	1024	kayıt	-	-	alt		-
+calistir_bm_x86_smp_kesif	6.600547	1	2048	kayıt	-	-	kök		-
+calistir_modul_cifti	6.473373	2	1024	kayıt	-	-	kök		-
+seri182_aygit	6.347000	1	1536	182	-	-	alt		-
+_calistir_seri_qmp	6.262873	2	1024	kayıt	-	-	alt		-
+calistir_gorev_rho	6.205859	2	1024	kayıt	-	-	kök		-
+calistir_tahliye_dongu	6.033394	2	1024	kayıt	-	-	kök		-
+calistir_surec_turlari152	6.024876	2	1024	kayıt	-	-	kök		-
+calistir_yigin_geri	5.672469	2	1024	kayıt	-	-	kök		-
+calistir_kural169	5.636042	2	1024	kayıt	-	-	kök		-
+calistir_kural171	5.341188	2	1024	kayıt	2.7643	5.4664	alt		-
+calistir_donusum	5.249444	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_kapat	5.052587	1	2048	kayıt	-	-	kök		-
+calistir_telefon	4.920730	1	1152	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_artimli	4.826732	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_panik	4.707989	1	2048	kayıt	-	-	kök		-
+calistir_kapi_butcesi	4.670856	2	1024	kayıt	-	-	kök		-
+calistir_x86_tani_imaji	4.604309	1	2048	kayıt	-	-	kök	kem_os_usb_tani.img	-
+calistir_std113	4.489830	2	1024	kayıt	-	-	alt	calistir_hiz175 calistir_hiz180 calistir_hiz185 dosya119 regex-kahin	-
+calistir_hizos186	4.461749	2	1024	kayıt	4.6082	4.5822	alt	calistir_kem_os_arm	-
+calistir_kapi_secici	4.437114	2	1024	kayıt	-	-	kök	calistir_uretilenler	-
+calistir_dalga36_sha512	4.244363	2	1024	kayıt	-	-	alt		-
+calistir_dalga29_ses	4.218996	2	1024	kayıt	-	-	alt		-
+calistir_dil_tanimi	4.167633	2	1024	kayıt	-	-	kök		-
+calistir_x86_rtc_fat	4.152329	1	2048	kayıt	-	-	kök		-
+_calistir_dalga29_ses	4.132942	2	1024	kayıt	-	-	alt		-
+calistir_kripto_kosum	4.113410	2	1024	kayıt	-	-	kök		-
+calistir_dalga36_rastgele	4.026555	2	1024	kayıt	-	-	alt		-
+calistir_e4k_bellek	3.950386	2	1024	kayıt	-	-	kök		-
+calistir_g6_gunluk	3.949688	2	1024	kayıt	-	-	kök		-
+calistir_bm_x86_surec_abi	3.809399	1	2048	kayıt	-	-	kök		-
+calistir_senaryo167	3.806239	2	1024	kayıt	-	-	kök	hiz170	-
+calistir_paylasim_denetimi	3.762510	2	1024	kayıt	-	-	kök		-
+calistir_rpi	3.709826	1	2048	kayıt	-	-	kök	calistir_pi_kuyruk	-
+calistir_program110	3.709573	2	1024	kayıt	-	-	alt		-
+calistir_hiz187	3.685022	2	1024	kayıt	3.7373	3.81	alt		-
+calistir_bm_x86_ekran	3.624742	1	2048	kayıt	-	-	kök		-
+calistir_dalga37_p256_vektor	3.411596	2	1024	kayıt	-	-	alt		-
+calistir_belge154	3.036855	2	1024	kayıt	-	-	alt		-
+calistir_hiz180	3.007770	2	1024	kayıt	0.9358	3.3225	alt	calistir_ct_bariyer	-
+calistir_sabotaj158	2.987098	2	1024	kayıt	-	-	kök	yerlesim167_uyari	-
+calistir_pi_kuyruk	2.969203	1	2048	kayıt	-	-	kök		-
+calistir_pi109	2.861458	1	3072	kayıt	-	-	kök		-
+calistir_bm_x86_heap_uzat	2.665838	1	2048	kayıt	-	-	kök		-
+calistir_bm_x86_pat	2.601519	1	2048	kayıt	-	-	kök		-
+calistir_kabul155	2.404399	2	1024	kayıt	-	-	alt		-
+calistir_genis189	2.380000	2	1024	kayıt	-	-	kök		-
+calistir_hiz174	2.380000	2	1024	182	-	-	kök		-
+calistir_dilsinama110	2.371341	2	1024	kayıt	-	-	alt		-
+calistir_arm_masa_eslik	2.301000	1	2048	182	-	-	kök	arm93_kisa calistir_arm_masa103 calistir_arm_oturum104 calistir_kem_os_arm	-
+calistir_hiz175	2.267408	2	1024	kayıt	2.0445	2.3921	alt		-
+calistir_yuk_arac	2.250539	2	1024	kayıt	-	-	kök		-
+calistir_std110	2.124064	2	1024	kayıt	-	-	alt		-
+calistir_kapi178	2.077335	2	1024	kayıt	2.1549	2.1829	alt		-
+calistir_arm_http111	2.068283	12	1152	kayıt	-	-	kök	calistir_kem_os_arm	-
+hiz170	2.017000	2	1024	182	-	-	kök		-
+calistir_altin_cikti	1.937673	2	1024	kayıt	-	-	kök		-
+calistir_arm_fat_kabuk	1.910196	1	2048	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_arm_blok_bolum	1.893823	1	2048	kayıt	-	-	kök	calistir_kem_os_arm	-
+calistir_onarim181	1.875549	2	1024	kayıt	1.6493	2.0023	alt		-
+calistir_belge_baglari	1.817101	2	1024	kayıt	-	-	kök		-
+calistir_abi_imza	1.779650	2	1024	kayıt	-	-	kök		-
+calistir_lsp168	1.684009	2	1024	kayıt	-	-	kök		-
+calistir_gorev_msan	1.572295	2	1024	kayıt	-	-	kök		-
+calistir_dalga36_kripto	1.570554	2	1024	kayıt	-	-	alt		-
+regex-kahin	1.519135	2	1024	kayıt	-	-	alt		-
+_calistir_dalga36_kripto	1.489141	2	1024	kayıt	-	-	alt		-
+calistir_gramer150	1.453476	2	1024	kayıt	-	-	alt		-
+_calistir_dalga36_sha512	1.442886	2	1024	kayıt	-	-	alt	calistir_stdlib_check	-
+calistir_kanit161	1.370274	2	1024	kayıt	-	-	kök		-
+calistir_kapi_kapsam	1.326810	2	1024	kayıt	-	-	kök		-
+calistir_takim208	1.290000	2	1024	kayıt	1.24	1.29	kök		-
+calistir_kopya175	1.250000	2	1024	182	-	-	kök		-
+calistir_vektor194	1.221376	2	1024	kayıt	13.6328	27.6503	alt	calistir_vektor191	-
+_calistir_dalga36_rastgele	1.210772	2	1024	kayıt	-	-	alt	calistir_stdlib_check	-
+calistir_bolge_sayac_yarisi	1.197173	2	1024	kayıt	-	-	kök		-
+calistir_gunluk_konak127	1.168284	2	1024	kayıt	-	-	kök		-
+calistir_g6_157	1.133083	2	1024	kayıt	-	-	alt		-
+calistir_eszamanli_kosum	1.107650	2	1024	kayıt	-	-	kök		-
+calistir_takim182	1.060000	2	1024	182	-	-	kök		-
+calistir_eslik109	1.043060	2	1024	kayıt	-	-	kök		-
+calistir_editor153	1.038269	2	1024	kayıt	-	-	alt		-
+calistir_kullanici_metin	0.960792	2	1024	kayıt	-	-	kök		-
+dosya119	0.942535	2	1024	kayıt	-	-	alt		-
+calistir_ext2_buyuk	0.868339	2	1024	kayıt	-	-	alt		-
+calistir_arayuz	0.844878	2	1024	kayıt	-	-	kök		-
+calistir_surucu_kosum	0.828913	2	1024	kayıt	-	-	kök		-
+calistir_tahliye_uret	0.776546	2	1024	kayıt	-	-	kök		-
+calistir_imza_tara	0.771601	2	1024	kayıt	-	-	kök		-
+calistir_yerlesim164	0.723737	2	1024	kayıt	-	-	kök		-
+calistir_dalga36_vt	0.695684	2	1024	kayıt	-	-	alt		-
+hiz179_konak	0.692534	2	1024	kayıt	48.2588	49.6747	alt	calistir_hizos173	-
+calistir_smp_mcs_test_arm	0.669408	1	2048	kayıt	-	-	kök		-
+calistir_sifir_uyari	0.653385	2	1024	kayıt	-	-	kök		-
+calistir_ilkgun159	0.652787	2	1024	kayıt	-	-	kök		-
+calistir_ekran100	0.620154	2	1024	kayıt	-	-	kök		-
+calistir_yol166	0.599224	2	1024	kayıt	-	-	kök		-
+calistir_c_mirasi	0.580508	2	1024	kayıt	-	-	kök		-
+calistir_chatgpt_kopru_bolum_99	0.520266	2	1024	kayıt	-	-	kök		-
+calistir_kripto_check	0.470072	2	1024	kayıt	-	-	kök		-
+calistir_duzenleyici160	0.453396	2	1024	kayıt	-	-	kök		-
+calistir_dizi_perf_test	0.435392	2	1024	kayıt	-	-	kök		-
+calistir_ag_kosum	0.339451	2	1024	kayıt	-	-	kök		-
+calistir_ext2_meta	0.330435	2	1024	kayıt	-	-	alt		-
+calistir_stdlib_ithal	0.323076	2	1024	kayıt	-	-	kök		-
+calistir_tasma	0.319486	2	1024	kayıt	-	-	kök		-
+calistir_tani136	0.307055	2	1024	kayıt	-	-	alt		-
+selfhost/konak.kem	0.292429	2	1024	kayıt	-	-	kök		-
+calistir_kapi_kayit	0.279707	2	1024	kayıt	-	-	kök		-
+calistir_kanal_omru	0.270289	2	1024	kayıt	-	-	kök		-
+hiz174_sifir_qemu	0.267000	1	1056	182	-	-	kök		-
+calistir_arm64_test	0.262914	2	1024	kayıt	-	-	kök		-
+calistir_kdl_bolge_test	0.258185	2	1024	kayıt	-	-	kök		-
+calistir_simd_llvm_test	0.255964	2	1024	kayıt	-	-	kök		-
+calistir_lambda_test	0.254127	2	1024	kayıt	-	-	kök		-
+egilim93	0.242882	2	1024	kayıt	-	-	kök		-
+calistir_smp_queue_test_arm	0.221744	1	2048	kayıt	-	-	kök		-
+kilavuz137_belge	0.216821	2	1024	kayıt	-	-	alt		-
+calistir_parser_diff	0.210290	2	1024	kayıt	-	-	kök		-
+calistir_spark_imaj_denetimi	0.199638	1	2048	kayıt	-	-	kök	calistir_arm_uart_mmio32 calistir_smp_queue_test_arm	-
+calistir_olu_bolge	0.196584	2	1024	kayıt	-	-	kök		-
+calistir_drf_gorunurluk	0.182054	2	1024	kayıt	-	-	kök		-
+calistir_duzenle_pano	0.172323	2	1024	kayıt	-	-	alt		-
+calistir_ct_bariyer	0.171947	2	1024	kayıt	-	-	alt		-
+calistir_perf_bellek	0.169163	2	1024	kayıt	-	-	kök		-
+calistir_kabul_egilim	0.162737	2	1024	kayıt	-	-	kök	egilim93	-
+calistir_lexer_diff	0.161820	2	1024	kayıt	-	-	kök		-
+calistir_qemu_smoke	0.152763	1	2048	kayıt	-	-	kök		-
+calistir_lsp_kahin	0.143476	2	1024	kayıt	-	-	kök		-
+calistir_rt_kahin	0.126935	2	1024	kayıt	-	-	kök		-
+calistir_gorev_rt_test	0.123937	2	1024	kayıt	-	-	kök		-
+calistir_uart_merhaba_bare_metal	0.111450	2	1024	kayıt	-	-	alt		-
+calistir_blk_oku_test	0.110819	2	1024	kayıt	-	-	alt	onkosul	-
+calistir_cli_kahin	0.097459	2	1024	kayıt	-	-	kök		-
+calistir_mmio_mock_test	0.096076	2	1024	kayıt	-	-	alt	calistir_buyume124 calistir_derleme188 calistir_dilkural129 calistir_dilsinama110 calistir_dongu204 calistir_g6_157 calistir_gramer150 calistir_gunluk122 calistir_hedef131 calistir_hiz172 calistir_hiz187 calistir_hiz195 calistir_kabul155 calistir_kapanis201 calistir_kapi178 calistir_kesirli132 calistir_kitap110 calistir_kucuk142 calistir_kural171 calistir_lig198 calistir_lig202 calistir_modulhiz130 calistir_onarim181 calistir_orta145 calistir_program110 calistir_std110 calistir_std113 calistir_tani136 calistir_vektor191 calistir_vektor194 calistir_yukleyici138 hedef131-kanit onkosul	-
+calistir_anahtar_kelime_kapisi	0.094036	2	1024	kayıt	-	-	kök		-
+calistir_dalga28_qmp_akisi	0.079782	2	1024	kayıt	-	-	alt		-
+calistir_acilis_karar	0.073249	2	1024	kayıt	-	-	kök		-
+calistir_lean_sorry	0.068146	2	1024	kayıt	-	-	kök		-
+calistir_otp_cli_test	0.067540	2	1024	kayıt	-	-	kök		-
+calistir_bolge_tembel	0.067441	2	1024	kayıt	-	-	kök		-
+calistir_kitap110	0.062414	2	1024	kayıt	-	-	alt		-
+calistir_tarif_tasinabilir	0.057088	2	1024	kayıt	-	-	kök		-
+calistir_arm_uart_mmio32	0.049096	2	1024	kayıt	-	-	kök		-
+onkosul	0.047007	2	1024	kayıt	-	-	alt		-
+yerlesim167_uyari	0.041833	2	1024	kayıt	-	-	kök		-
+calistir_uart_pl011_test	0.041342	2	1024	kayıt	-	-	kök		-
+kem_os_paket_deposu	0.041197	2	1024	kayıt	-	-	kök		-
+calistir_uart_16550_test	0.041064	2	1024	kayıt	-	-	kök		-
+calistir_kurulum	0.027282	2	1024	kayıt	-	-	kök	kurulum_komutlari	-
+calistir_belge_kapisi	0.025442	2	1024	kayıt	-	-	kök		-
+calistir_bolge_yonlendirme	0.024169	2	1024	kayıt	-	-	kök		-
+calistir_ciplak_region_free	0.019579	2	1024	kayıt	-	-	kök		-
+calistir_mmio_bare_metal	0.018122	2	1024	kayıt	-	-	kök		-
+calistir_alan_uyari	0.014665	2	1024	kayıt	-	-	kök		-
+calistir_oneri121	0.013633	2	1024	kayıt	-	-	kök		-
+calistir_qemu_cekirdek	0.009841	2	1024	kayıt	-	-	kök	calistir_kem_os_arm calistir_qemu_smoke calistir_ring3_page_test_x86	-
+calistir_yazdir_bare_test	0.008304	2	1024	kayıt	-	-	kök		-
+calistir_uart_vtable_test	0.008055	2	1024	kayıt	-	-	kök		-
+calistir_panik_test	0.007597	2	1024	kayıt	-	-	kök		-
+calistir_bolge_kirpma_test	0.002634	2	1024	kayıt	-	-	kök		-
+calistir_lean_tam	0.002537	2	1024	kayıt	-	-	kök		-
+calistir_runtime_link_test	0.002367	2	1024	kayıt	-	-	kök		-
+calistir_dizi_uzat_test	0.002178	2	1024	kayıt	-	-	kök		-
+calistir_akis184	0.000000	2	1024	şemsiye	-	-	alt	akis184_arm akis184_x86	-
+calistir_bm_x86_ag_saglamlik	0.000000	1	2048	şemsiye	-	-	kök	calistir_bm_x86_ag_saglamlik_aktarim calistir_bm_x86_ag_saglamlik_cerceve calistir_bm_x86_ag_saglamlik_zaman	-
+calistir_bm_x86_cok_surec	0.000000	1	2048	şemsiye	-	-	kök	calistir_bm_x86_cok_surec_arka calistir_bm_x86_cok_surec_cocuk calistir_bm_x86_cok_surec_hesap	-
+calistir_bm_x86_cok_surec_cocuk	0.000000	1	2048	şemsiye	-	-	kök	calistir_bm_x86_cok_surec_cocuk_bolum_1 calistir_bm_x86_cok_surec_cocuk_bolum_6	-
+calistir_bm_x86_dosyalar	0.000000	1	2048	şemsiye	-	-	kök	calistir_bm_x86_dosyalar_bolum_gezgin calistir_bm_x86_dosyalar_bolum_gezgin_salt	-
+calistir_bm_x86_ekran_fare	0.000000	1	2048	şemsiye	-	-	kök	calistir_bm_x86_ekran_fare_bolum_ps2 calistir_bm_x86_ekran_fare_bolum_usb	-
+calistir_bm_x86_kabuk14	0.000000	1	2048	şemsiye	-	-	kök	calistir_bm_x86_kabuk14_1 calistir_bm_x86_kabuk14_6	-
+calistir_bm_x86_kaynak	0.000000	1	2048	şemsiye	-	-	kök	calistir_bm_x86_kaynak_cocuk calistir_bm_x86_kaynak_editor	-
+calistir_bm_x86_kaynak_cocuk	0.000000	1	2048	şemsiye	-	-	kök	calistir_bm_x86_kaynak_cocuk_bolum_1 calistir_bm_x86_kaynak_cocuk_bolum_6	-
+calistir_bm_x86_kaynak_editor	0.000000	1	2048	şemsiye	-	-	kök	calistir_bm_x86_kaynak_editor_bolum_1 calistir_bm_x86_kaynak_editor_bolum_6	-
+calistir_bm_x86_smp_surec	0.000000	1	2048	şemsiye	-	-	kök	calistir_bm_x86_smp_surec_boru calistir_bm_x86_smp_surec_dosyalar calistir_bm_x86_smp_surec_hesap calistir_bm_x86_smp_surec_kabuk14	-
+calistir_bm_x86_tcp_verim	0.000000	1	2048	şemsiye	-	-	kök	calistir_bm_x86_tcp_verim_olcekli calistir_bm_x86_tcp_verim_olceksiz	-
+calistir_bm_x86_v1	0.000000	1	2048	şemsiye	-	-	kök	calistir_bm_x86_v1_kesinti calistir_bm_x86_v1_tam	-
+calistir_bm_x86_v1_tam	0.000000	1	2048	şemsiye	-	-	kök	calistir_bm_x86_v1_tam_bolum_1 calistir_bm_x86_v1_tam_bolum_6	-
+calistir_hiz179	0.000000	2	1024	şemsiye	-	-	alt	hiz179_arm hiz179_konak	-
+calistir_kapi_yuzey	0.000000	2	1024	şemsiye	-	-	kök	calistir_uretilenler	-
+calistir_kem_os_pc_matris	0.000000	1	2048	şemsiye	-	-	kök	calistir_bm_x86_ag_pc calistir_kem_os_pc_matris_gpt calistir_kem_os_pc_matris_mbr calistir_x86_pc_genis	-
+calistir_lsp_test	0.000000	2	1024	şemsiye	-	-	kök	calistir_lsp_kahin	-
+calistir_masa141	0.000000	2	1024	şemsiye	-	-	alt	masa141_ekran masa141_masa masa141_tus_arm masa141_tus_x86	-
+calistir_seri_qmp	0.000000	2	1024	şemsiye	-	-	alt	calistir_akis184 calistir_belge154 calistir_girdi98 calistir_hiz176 calistir_hiz179 calistir_hizos173 calistir_kilavuz137 calistir_masa135 calistir_masa139 calistir_masa141 calistir_surum143 seri182_aygit	-
+calistir_surum143	0.000000	2	1024	şemsiye	-	-	alt	calistir_editor153 surum143_kurtarma surum143_prova	-

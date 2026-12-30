@@ -8,3 +8,4 @@ tests/qemu/parca208.py	calistir_takim208 calistir_bm_x86_boru calistir_bm_x86_ek
 tools/kosucu/kanit208.py	calistir_takim208
 tools/kosucu/sureler.py	calistir_takim208 calistir_kapi_butcesi
 docs/drivers/codex208*	calistir_takim208 calistir_belge_baglari
+test/olcum/takim208.tsv	calistir_takim208 calistir_kapi_butcesi
