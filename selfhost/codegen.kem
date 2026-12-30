@@ -2135,12 +2135,15 @@ işlev govde_ac(p: &değişken Ayr, kod: metin) -> tam32 {
 }
 // `bas`ta başlayan deyim (ya da üye) hata verdi: imleci bir sonrakinin başına getir. `;` tüketilir, kapatan `}` tüketilmez.
 işlev deyim_senkron(p: &değişken Ayr, bas: tam32) -> tam32 {
-    eğer p.imlec > bas {
+    ver deyim_senkron_ic(p, bas, 0);
+}
+işlev deyim_senkron_ic(p: &değişken Ayr, bas: tam32, acik: tam32) -> tam32 {
+    eğer (acik == 0) ve (p.imlec > bas) {
         değişken o: metin = tip_i(p, p.imlec - 1);
         eğer metin_esit(o, "NOKTALI_VIRGUL") veya metin_esit(o, "SAG_SUSLU") { ver 0; }        // zaten bitmiş
         eğer satir_basi_mi(p, p.imlec) ve sozcuk_belirteci_mi(p, p.imlec) { ver 0; }   // yalnız `;` eksik: yeni satır yeni deyim
     }
-    değişken derin: tam32 = 0;
+    değişken derin: tam32 = acik;
     iken sim_mi(p, "DOSYA_SONU") == yanlış {
         değişken t: metin = simdiki(p);
         eğer (p.imlec > bas) ve satir_basi_mi(p, p.imlec) {
@@ -3201,6 +3204,16 @@ işlev parse_eger(p: &değişken Ayr) -> tam32 {
         }
         değilse { diger = parse_blok(p); }
         ver dugum3(p, "EGER", "", s, u, kosul, dal, diger);
+    }
+    // 'else' geçerli bir yapı adı da olabilir. Yalnız ilk alanın ':' yerine
+    // '=' veya '(' ile sürdüğü bozuk dalda P131 verip açılmış ayracı say.
+    değişken i = p.imlec;
+    eğer sim_mi(p, "TANIMLAYICI") ve metin_esit(lex_i(p, i), "else")
+      ve metin_esit(tip_i(p, i + 1), "SOL_SUSLU") ve metin_esit(tip_i(p, i + 2), "TANIMLAYICI")
+      ve (metin_esit(tip_i(p, i + 3), "ESIT") veya metin_esit(tip_i(p, i + 3), "SOL_PAREN")) {
+        ilerle(p); ilerle(p); ilerle(p);
+        parse_hata_kaydet(p, "P131");
+        deyim_senkron_ic(p, i, 1);
     }
     ver dugum2(p, "EGER", "", s, u, kosul, dal);
 }
@@ -25515,6 +25528,10 @@ işlev tani_ek_bas(p: &değişken Ayr, i: tam32) -> tam32 {
     }
     ver alt;
 }
+// Kısa tanı başlığı değişmez. Düzeltecek yeri bilen denetim ikinci satırı sağlar.
+işlev tani_ipucu(kod: metin, ipucu: metin) -> metin {
+    ver metin_agac_birlestir([tani_metni(kod), kod_metin(10), "  Yardım: ", ipucu]);
+}
 // Listenin `i`. tanısının iletisi: kodun cümlesi ve varsa anılan ad (`P046 .. : uygula`, `T045 .. : Ortam.adlar`).
 işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
     eğer metin_baslar(kod, "P") {
@@ -25550,6 +25567,10 @@ işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
             değişken ayrinti: metin = dizi_al(p.ek_ad, k);
             eğer metin_baslar(kod, "T") veya metin_baslar(kod, "E") veya metin_baslar(kod, "M0") {
                 eğer metin_uzunluk(ayrinti) > 105 { ver tani_metni(kod); }
+                eğer metin_esit(kod, "T020") ve metin_esit(ayrinti, "tamam") {
+                    ver tani_ipucu(kod, "'tamam' sonuç kurar. Seçimlik değer için 'değer' kullanın.");
+                }
+                eğer metin_esit(kod, "T009") { ver tani_ipucu(kod, metin_birlestir(ayrinti, " tanımlı değil.")); }
                 eğer metin_esit(kod, "T031") { ver metin_agac_birlestir([ayrinti, " özelliği bulunamadı. Adı ve kapsamı denetleyin."]); }
                 eğer metin_esit(kod, "T040") { ver metin_birlestir("Modül yüklenemedi: ", ayrinti); }
                 eğer metin_esit(kod, "T045") { ver metin_agac_birlestir([ayrinti, " dışarıya kapalı. Genel bir alan kullanın."]); }
@@ -25563,6 +25584,9 @@ işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
             }
             eğer metin_esit(kod, "P010") veya metin_esit(kod, "P051") veya metin_esit(kod, "P220")
               veya metin_esit(kod, "P319") veya metin_esit(kod, "T007") { ver dizi_al(p.ek_ad, k); }
+            eğer metin_esit(kod, "L002") ve metin_esit(ayrinti, "kullan") {
+                ver tani_ipucu(kod, "Değeri yalnız bir kez açabilirsiniz. 'kullan' sonucunu saklayın.");
+            }
             eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "0x") { ver "0x önekinden sonra onaltılık rakam bekleniyor. Örneğin 0x2A yazın."; }
             eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "0b") { ver "0b önekinden sonra 0 veya 1 bekleniyor. Örneğin 0b10 yazın."; }
             eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "0o") { ver "0o önekinden sonra 0 ile 7 arasında bir rakam bekleniyor. Örneğin 0o17 yazın."; }
@@ -32317,6 +32341,10 @@ işlev tip_atanabilir_s(deger: metin, hedef: metin) -> mantıksal {
 }
 // T020 yardımcısı (ver_idx konumunda).
 işlev t020_ekle(p: &değişken Ayr, ver_idx: tam32) -> tam32 {
+    eğer (p.aktif_donus_tn >= 0) ve (dizi_al(p.a_tk, p.aktif_donus_tn) == TK_TIP_SECIMLIK)
+      ve (dizi_al(p.a_cs, ver_idx) == 1) ve cagri_adi_mi(p, son_cocuk(p, ver_idx), "tamam") {
+        tani_ek(p, "tamam");
+    }
     dizi_ekle(p.th_kod, "T020");
     dizi_ekle(p.th_sat, dizi_al(p.a_sat, ver_idx));
     dizi_ekle(p.th_sut, dizi_al(p.a_sut, ver_idx));
@@ -36079,6 +36107,7 @@ işlev t009_alan_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
         eğer alan_gizli_mi(p, t, dizi_al(p.a_deg, idx)) { tani_ek_alan(p, t, dizi_al(p.a_deg, idx)); ver sekil_hata(p, idx, "T045"); }   // [D-818]
         ver 0;
     }
+    tani_ek_alan(p, t, dizi_al(p.a_deg, idx));
     ver sekil_hata(p, idx, "T009");
 }
 // [D-1019] Alanı, elemanı ve çağrısı olmayan bileşik değer tipi (başvurusu soyulmuş tam tip).
@@ -40091,6 +40120,9 @@ işlev tekkez_baglamasi_mi(p: &değişken Ayr, node: tam32) -> mantıksal {
 }
 // Bir düğüm lineer bağlamaysa tüket; zaten tüketilmişse L002 (düğüm konumu).
 işlev lin_tuket_dugum(p: &değişken Ayr, node: tam32) -> tam32 {
+    ver lin_tuket_islem(p, node, 0 - 1);
+}
+işlev lin_tuket_islem(p: &değişken Ayr, node: tam32, islem: tam32) -> tam32 {
     // D-375: ÖN-GEÇİŞ sırasında tüketim YAPILMAZ. C argüman alt-ağacını İKİ KEZ
     // tip-belirler (tanılar ikilenir) ama lineer tüketimi İKİLEMEZ (ölçüldü:
     // `al(tuket(t))` → C `OK`). Bastırma olmadan ön-geçiş sahte L002 üretirdi.
@@ -40100,7 +40132,13 @@ işlev lin_tuket_dugum(p: &değişken Ayr, node: tam32) -> tam32 {
     değişken idx: tam32 = lin_idx(p, dizi_al(p.a_deg, node));
     eğer idx < 0 { ver 0; }
     eğer dizi_al(p.lin_tuk, idx) >= 1 {
-        dizi_ekle(p.th_kod, lin_kod(p, idx, "L002"));   // D-365: yetki → CP005
+        // Önceki tüketimin türü dallara göre değişebilir. Yalnız bu işlemi biliyoruz.
+        değişken kod = lin_kod(p, idx, "L002");
+        eğer metin_esit(kod, "L002") {
+            eğer islem == TK_IMHA_IFADE { tani_ek(p, "Taşınmış değer yeniden tüketilemez. Bu 'imha' çağrısını kaldırın."); }
+            eğer islem == TK_KULLAN_IFADE { tani_ek(p, "kullan"); }
+        }
+        dizi_ekle(p.th_kod, kod);
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, node));
         dizi_ekle(p.th_sut, dizi_al(p.a_sut, node));
     }
@@ -41603,7 +41641,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         eğer l007_kontrol(p, idx, op, (ad_tk == TK_KULLAN_IFADE)) { ver 0; }
         // D-316: imha bağlamı — kısmi taşınmış yapı YALNIZ imha ile tüketilebilir.
         eğer (ad_tk == TK_IMHA_IFADE) { p.imha_bag = p.imha_bag + 1; }
-        lin_tuket_dugum(p, op);
+        lin_tuket_islem(p, op, ad_tk);
         eğer (ad_tk == TK_IMHA_IFADE) { p.imha_bag = p.imha_bag - 1; }
         ver 0;
     }

@@ -5,3 +5,5 @@ Ağ ve tam takım yok. Derleyici ve üretilen programlar sinirli.sh altında, ya
 Seçiciyi her bölümde önce --taban b123fbe9f ile sorguluyorum. Tam takım seçilirse paralel koşum eki gereği yalnız kendi kapılarım çalışıyor.
 
 - [x] 1 · 20.53 · Altı dizin tek tabloda. 221 tanıkları ve tohum 1667, 252 ve 234 denetimi, 237 IR, 255 yeniden adlandırma ölçüldü. Hız185 metin ve sıralama, Onarım241 hedef listesi, Belge154 ve Hedef131 iki hedef geçti. İlk log yönlendirmesinde boşluklu dosya adları yüzünden başlamayan üç komut ayrı dosyalarla tekrarlandı.
+  Bölüm 1 seçili koşumu geçti. Belge kapısı 9/9, x86 Belge15 8 kaynak ve 178 komut, atlama yok.
+- [x] 2 · 21.03 · Seçim test_tumu. Taban beş çiftte kırmızı. Eski kurucuyla kurulan aday üç kipte geçti. İlk T020 denemesi skaler uyuşmazlık yolunda sessizdi, kurucu tanısını ekleyen t020_ekle yoluna taşındı. Beş derlenebilir bozma beş ayrı tanıkta kırmızı. C256-005 ve 006 öneri olarak kaldı.

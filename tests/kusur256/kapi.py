@@ -1,0 +1,77 @@
+"""Yanlış kaynak, önerilen düzeltme ve üç kipteki bütün konumlar."""
+from pathlib import Path
+import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+
+def kos(cg, kip, kaynak, rc):
+    p = subprocess.run([cg, kip, "-"], input=kaynak + "\n", encoding="utf-8",
+                       capture_output=True, timeout=5)
+    if p.returncode != rc:
+        raise ValueError(f"{kip} rc={p.returncode}, beklenen {rc} {kaynak!r} {p.stderr[:300]}")
+    return p.stdout, p.stderr
+
+
+def konum(s, kod, yer):
+    # Python ile UTF-8 bayt sütunu. Boş işaret, eklenen son LF'den sonrasıdır.
+    on = s[:s.rindex(yer)] if yer else s + "\n"
+    return kod, on.count("\n") + 1, len(on.split("\n")[-1].encode()) + 1
+
+
+def red(cg, s, bek, izler):
+    _, hata = kos(cg, "--check", s, 1)
+    dokum, yan = kos(cg, "--checkdump", s, 0)
+    ir, llvm = kos(cg, "--llvm", s, 1)
+    yerler = re.findall(r"^hata\[(\w+)\]: .*?^ +--> <stdin>:(\d+):(\d+)$", hata, re.M | re.S)
+    if (ir or yan or hata.count("hata[") != len(bek)
+            or [(k, int(a), int(b)) for k, a, b in yerler] != bek
+            or dokum.splitlines() != [f"{k}\t{a}\t{b}" for k, a, b in bek]
+            or llvm.splitlines() != [f"{k} {a} {b}" for k, a, b in bek]):
+        raise ValueError(f"Tanı farkı {s!r} {bek} {hata!r} {dokum!r} {llvm!r}")
+    ileti = hata.partition("-->")[0]
+    if not all(i in ileti for i in izler):
+        raise ValueError(f"Eksik ipucu {izler} {ileti!r}")
+    return ileti
+
+
+def kabul(cg, s):
+    ok, hata = kos(cg, "--check", s, 0)
+    ir, yan = kos(cg, "--llvm", s, 0)
+    if (hata or yan or not ok.startswith("OK:") or not ir.startswith("target triple")
+            or "define " not in ir or kos(cg, "--checkdump", s, 0) != ("OK\n", "")):
+        raise ValueError(f"Düzeltme başarısız {s!r}")
+
+
+ALAN = "yapı K { adet: tam32; } işlev f(k: K) -> tam32 { ver k.sayi; }"
+SEC = "işlev f() -> seçimlik<tam32> { ver tamam(2); }"
+AC = "işlev f() { değişken n = tekkez_olustur(2); "
+ATAMA = "işlev f(){ eğer doğru {} else { x = 3; } }"
+DOGRU = "işlev f(){ değişken x = 0; eğer doğru {} değilse { x = 3; } }"
+CIFTLER = {
+    "sec": (SEC, SEC.replace("tamam", "değer"), "T020", "ver", ("'tamam'", "sonuç", "'değer'")),
+    "alan": (ALAN, ALAN.replace("sayi", "adet"), "T009", ".", ("K.sayi",)),
+    "imha": (AC + "imha(n); imha(n); }", AC + "imha(n); }", "L002", "n);", ("'imha'", "kaldırın")),
+    "oku": (AC + "kullan(n); kullan(n); }", AC + "değişken x = kullan(n); x; }",
+            "L002", "n);", ("'kullan'", "saklayın")),
+    "dal": (ATAMA, DOGRU, "P131", "= 3", ("'else'", "'değilse'")),
+}
+
+
+def cift(cg, ad):
+    s, iyi, kod, yer, izler = CIFTLER[ad]
+    red(cg, s, [konum(s, kod, yer)], izler)
+    kabul(cg, iyi)
+
+
+def denetle(cg):
+    for ad in CIFTLER:
+        cift(cg, ad)
+    s = ATAMA + " ver;"
+    red(cg, s, [konum(s, "P131", "= 3"), konum(s, "P001", "ver")], ("'değilse'",))
+    print(f"KUSUR256 · {len(CIFTLER)} çift, bağımsız P001 korundu")
+
+
+if __name__ == "__main__":
+    denetle(sys.argv[1])
