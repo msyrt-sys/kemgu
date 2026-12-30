@@ -8,6 +8,7 @@ calistir_takim243: $(BUILD)/codegen$(EXE)
 
 # Aynı ESP'yi kuran kapılar. Her konuk kendi dosyasına yazar.
 D243_IMAJ := calistir_bm_x86_surec calistir_kem_os_pc_matris_gpt calistir_kem_os_pc_matris_mbr
+D243_IMAJ += calistir_bm_x86_boru calistir_bm_x86_cok_surec_arka calistir_bm_x86_ekran_fare_bolum_ps2 calistir_bm_x86_uefi_kabuk
 $(D243_IMAJ): private export KEMGU_IMAJ_ONBELLEK ?= 1
 calistir_bm_x86_surec: private export SUREC_ORTAK_ACILIS ?= 1
 ifeq ($(PLATFORM),linux)
