@@ -16,3 +16,9 @@ Elde başlatılan deneyler /home/msyrt/sinirli.sh altında.
    fcaaea2be ile seçici önizlemesi calistir_surucu_konak üzerinden
    43 ayrı mk dosyasının deneylerini de çekiyor. Paralel ek gereği
    bölüm kapılarıyla sınırlı kalındı.
+
+3. 01.26–01.28 · Seçmeli aktarımda ilk kapı başvuru kümesinde durdu.
+   Dört açık dosyada üç başlangıç konumu, bildirim dahil ve hariç,
+   aynı dört düzenleme, uygulama sonrası üç temiz yayın geçti.
+   Seçmeli tanım, başvuru, adlandırma, dönem ve çakışma bozmaları
+   beklenen iddialarda durdu. Önceki 11 bozma da kırmızı.

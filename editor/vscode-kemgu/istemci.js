@@ -139,6 +139,7 @@ function etkinlestir(v, baglam, spawn) {
         const bekleyen = new Map();
         const acik = new Map();
         const kuyruk = new Set();
+        let donem = 0;
         let no = 0, bitti = false, yetenek;
         let tamam;
         const son = new Promise(coz => { tamam = coz; });
@@ -200,6 +201,7 @@ function etkinlestir(v, baglam, spawn) {
             if (!uygun(d) || !yetenek || kapali || silinen.has(d)) return;
             const uri = d.uri.toString();
             if (tur !== 'didOpen' && acik.get(uri)?.d !== d) return;
+            donem++;
             const onceki = acik.get(uri);
             if (gecikenSurum == null && tur === 'didChange' && degisimler[0].range &&
                 onceki.tur === tur && kuyruk.has(onceki) && (!toplu || toplu.d === d)) {
@@ -297,6 +299,110 @@ function etkinlestir(v, baglam, spawn) {
             }
         }
 
+        // Seçmeli içe aktarımlardaki yalın çağrıları kurulu sunucunun
+        // nitelikli başvurularına ekle. Yorum ve dizgilerde ad arama.
+        async function secmeler(kayit, ad) {
+            const {uri, d} = kayit;
+            if (d.version !== kayit.surum) return [];
+            if (!kayit.secimler) {
+                const satirlar = d.getText().split(/\r?\n/);
+                kayit.secimler = [];
+                const desen = /(?:^|[;}\s])kullan\s+([\p{L}_][\p{L}_0-9]*)\s*::\s*\{([^{};]+)\}\s*;/gu;
+                for (const [i, s] of satirlar.entries()) {
+                    for (const m of s.matchAll(desen)) {
+                        const bas = m.index + m[0].indexOf('{') + 1;
+                        kayit.secimler.push({i, bas, son: bas + m[2].length, modul: m[1]});
+                    }
+                }
+            }
+            if (!kayit.secimler.some(x => d.lineAt(x.i).text.slice(x.bas, x.son)
+                .split(',').some(a => a.trim() === ad))) return [];
+            const tipler = yetenek.semanticTokensProvider.legend.tokenTypes;
+            kayit.belirtecler ??= iste('textDocument/semanticTokens/full', {textDocument: {uri}});
+            const {data} = await kayit.belirtecler;
+            if (acik.get(uri) !== kayit || kayit.surum !== d.version) return [];
+            const adlar = [];
+            let line = 0, character = 0;
+            for (let j = 0; j < data.length; j += 5) {
+                line += data[j];
+                character = (data[j] ? 0 : character) + data[j+1];
+                if (tipler[data[j+3]] !== 'variable' || data[j+2] !== ad.length) continue;
+                const s = d.lineAt(line).text;
+                const bitis = character + ad.length;
+                if (s.slice(character, bitis) !== ad) continue;
+                const secim = kayit.secimler.find(x => x.i === line && x.bas <= character && bitis <= x.son);
+                if (!secim && (/(?:\.|::)\s*$/.test(s.slice(0, character)) ||
+                    !/^\s*\(/.test(s.slice(bitis)))) continue;
+                const range = {start: {line, character}, end: {line, character: bitis}};
+                adlar.push({uri, range, modul: secim?.modul});
+            }
+            const kaynak = adlar.filter(x => x.modul);
+            if (kaynak.length !== 1) return [];
+            const yol = path.join(path.dirname(d.uri.fsPath), kaynak[0].modul + '.kem');
+            const yan = [...acik.values()].find(x => x.d.uri.fsPath === yol);
+            if (!yan) return [];
+            return [{yan, adlar}];
+        }
+
+        async function gezin(kayit, p, tur, ek, normal) {
+            const {uri, d} = kayit;
+            const s = d.lineAt(p.line).text;
+            const ad = [...s.matchAll(/[\p{L}_][\p{L}_0-9]*/gu)].find(m =>
+                m.index <= p.character && p.character <= m.index + m[0].length)?.[0];
+            if (!ad) return normal();
+            const sor = (tur, uri, position, ek) =>
+                iste('textDocument/' + tur, {textDocument: {uri}, position, ...ek});
+            const ayni = (a, b) => a.line === b.line && a.character === b.character;
+            let hedef = await sor('definition', uri, konum(p));
+            if (hedef && tur === 'definition') return hedef;
+            const baglar = [];
+            for (const x of acik.values()) {
+                if (!hedef && tur === 'definition' && x !== kayit) continue;
+                baglar.push(...await secmeler(x, ad));
+            }
+            if (!hedef) {
+                const bag = baglar.find(b => b.adlar.some(x => x.uri === uri &&
+                    x.range.start.line === p.line && x.range.start.character <= p.character &&
+                    p.character <= x.range.end.character));
+                if (!bag) return tur === 'definition' ? null : normal();
+                const simgeler = await iste('textDocument/documentSymbol', {textDocument: {uri: bag.yan.uri}});
+                const aday = simgeler.filter(x => x.name === ad && x.kind === 12);
+                if (aday.length !== 1) return normal();
+                hedef = {uri: bag.yan.uri, range: aday[0].selectionRange};
+            }
+            const ilgili = baglar.filter(x => x.yan.uri === hedef.uri);
+            if (!ilgili.length) return normal();
+            if (ilgili[0].yan.d.version !== ilgili[0].yan.surum) return;
+            const yer = hedef.range.start;
+            const satir = ilgili[0].yan.d.lineAt(yer.line).text;
+            if (!/(?:^|\s)genel\s+işlev\s+$/.test(satir.slice(0, yer.character))) return normal();
+            if (tur === 'definition') return hedef;
+            if (tur === 'rename') {
+                for (const {adlar} of ilgili) {
+                    const belge = acik.get(adlar[0].uri);
+                    if (!belge) return;
+                    const adlarMetni = belge.d.getText().split(/[^\p{L}_0-9]+/u);
+                    if (adlarMetni.includes(ek.newName)) throw Error('Yeni ad tüketici belgede kullanılıyor');
+                }
+            }
+            const sonuc = await sor(tur, hedef.uri, yer, ek);
+            for (const {adlar} of ilgili) {
+                for (const x of adlar) {
+                    // Yerel bağ ve başka modülün aynı adlı işlevi korunur.
+                    if (!x.modul && await sor('definition', x.uri, x.range.start)) continue;
+                    if (tur === 'references') {
+                        if (!sonuc.some(y => y.uri === x.uri && ayni(y.range.start, x.range.start)))
+                            sonuc.push({uri: x.uri, range: x.range});
+                    } else {
+                        const liste = sonuc.changes[x.uri] ??= [];
+                        if (!liste.some(y => ayni(y.range.start, x.range.start)))
+                            liste.push({range: x.range, newText: ek.newName});
+                    }
+                }
+            }
+            return sonuc;
+        }
+
         async function sor(d, position, tur, ek, iptal) {
             if (!yetenek?.[tur + 'Provider'] || iptal?.isCancellationRequested) return;
             const surum = d.version;
@@ -304,6 +410,8 @@ function etkinlestir(v, baglam, spawn) {
             const uri = d.uri.toString();
             const kayit = acik.get(uri);
             if (kayit?.d !== d) return;
+            const gezinti = ['definition', 'references', 'rename'].includes(tur);
+            const baslangic = donem;
             const gonderSor = () => iste('textDocument/' + tur, {
                 textDocument: {uri}, position: konum(position), ...ek
             });
@@ -320,7 +428,11 @@ function etkinlestir(v, baglam, spawn) {
                 }
                 sonuc = await kayit.cevap;
                 if (sonuc?.isIncomplete) kayit.yer = undefined;
+            } else if (gezinti && acik.size > 1 && yetenek.signatureHelpProvider &&
+                       yetenek.semanticTokensProvider?.full && yetenek.documentSymbolProvider) {
+                sonuc = await gezin(kayit, position, tur, ek, gonderSor);
             } else sonuc = await gonderSor();
+            if (gezinti && baslangic !== donem) return;
             if (!bitti && !kapali && !d.isClosed && d.version === surum &&
                 !iptal?.isCancellationRequested) return sonuc;
         }

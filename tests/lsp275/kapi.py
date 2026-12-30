@@ -16,7 +16,7 @@ BOZMALAR = [
     ("son = b;", "son = a + 1;", "düzeltme sonu"),
     ("son = a;", "son = b;", "düzeltme sonu"),
     ("metin = 'değişken ';", "metin = '';", "düzeltme metni"),
-    ("kayit.surum !== d.version", "false", "eski sürüm"),
+    ("kayit?.d !== d || kayit.surum !== d.version", "kayit?.d !== d", "eski sürüm"),
     ("t.source === 'kemgu'", "true", "yabancı tanı"),
     ("sag[1].split(/[^\\p{L}_0-9]+/u).includes(ad)", "false", "uygunsuz düzeltme"),
 ]
@@ -29,15 +29,24 @@ TANI = [
 ]
 
 
-def boz(komut, istemci):
+GEZIN = [
+    ("if (tur === 'definition') return hedef;", "if (tur === 'definition') return null;", "seçmeli tanım"),
+    ("sonuc.push({uri: x.uri, range: x.range});", "void 0;", "başvuru kümesi"),
+    ("liste.push({range: x.range, newText: ek.newName});", "void 0;", "adlandırma kümesi"),
+    ("gezinti && baslangic !== donem", "false", "başka belge değişti"),
+    ("adlarMetni.includes(ek.newName)", "false", "çakışan ad"),
+]
+
+
+def boz(komut, istemci, grup):
     kaynak = istemci.read_bytes().decode()
     yol = istemci.with_name("bozuk.js")
-    for eski, yeni, hedef in BOZMALAR + TANI:
+    for eski, yeni, hedef in grup:
         if kaynak.count(eski) != 1:
             raise ValueError(f"Bozma noktası tek değil {eski}")
         yol.write_bytes(kaynak.replace(eski, yeni).encode())
-        grup = "tanı" if (eski, yeni, hedef) in TANI else "onarım"
-        r = subprocess.run([yol if a == istemci else a for a in komut] + [grup],
+        kip = "tanı" if grup is TANI else "onarım"
+        r = subprocess.run([yol if a == istemci else a for a in komut] + [kip],
                            capture_output=True, timeout=12, encoding="utf-8")
         if r.returncode != 1 or "AssertionError" not in r.stderr or hedef not in r.stderr:
             raise ValueError((hedef, r.returncode, r.stderr))
@@ -66,7 +75,11 @@ def ana():
         duz.write_bytes(json.dumps(liste, ensure_ascii=False).encode())
         komut = ["node", "tests/lsp275/editor.js", istemci, giris, ornek, duz]
         subprocess.run(komut, check=True, timeout=20)
-        boz(komut, istemci)
+        gezin = ["node", "tests/lsp275/gezin.js", istemci, giris, kok]
+        subprocess.run(gezin, check=True, timeout=10)
+        boz(gezin, istemci, GEZIN)
+        boz(komut, istemci, BOZMALAR)
+        boz(komut, istemci, TANI)
 
 
 if __name__ == "__main__":
