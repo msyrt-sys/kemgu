@@ -181,6 +181,8 @@ def sayilar(lib, r, tur, yol):
     ayr = bagla(lib, "oku232", S, P, S)
     kes = bagla(lib, "kesir232", c.c_double, P, S)
     with bolge(lib) as b:
+        for n in (17, 64):
+            es("denetim", ayr(b, b'"'+b"x"*(n-1)+b'\t"')[:1], b"h")
         for s in ["-", "01", "-00", "3.", "2e-", "0x", "1.0x", "9"*18+"x",
                   str(2**63), str(-2**63-1), "00"+"9"*17]:
             yanit = ayr(b, s.encode())
