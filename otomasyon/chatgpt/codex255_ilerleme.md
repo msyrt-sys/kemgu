@@ -13,3 +13,10 @@ Yalnız yerel commit. Ölçümler Linux'ta, elle çalıştırılan ikililer sini
   İlk PYTHONPATH deneyi özgün modülü yükledi, üçü de sessiz kaldı. Kopyayı
   önce yükleyip __file__ doğrulayınca erken kesme, UTF-16 genişliği ve
   koşulsuz tarama ayrı ayrı 1 verdi (sonuncuda 39.930 satır).
+- [x] 3 · 19.23–19.26 · Açık belgelerde 5/5 oturum, paket içindeki gerçek
+  istemcide iki sağlayıcı, kurulum244 ve eski LSP kâhini 58/58 geçti.
+  İlk 40 bin en az ms 74,728 / 45,171 / 0,985 / 0,268. Açılış pahalılaştı.
+  Ayrı kopyalarda yerel adayı atla, aktif parametreyi değiştir, bildirimi hep
+  ekle, eski adı yaz, anahtar sözcüğü kabul et, yerel çözümü kaldır, modülü
+  yok say ve tanım konumunu sıfırla bozmalarının her biri 1 (anahtar
+  sözcükte beklenen hata alanı yoktu).
