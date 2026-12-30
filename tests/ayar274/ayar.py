@@ -1,6 +1,7 @@
 """Kurulu masaüstünü aynı FAT ile yeniden başlat ve dosyaları konak tarafında da oku."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import re
 import sys
 from tempfile import TemporaryDirectory
 
@@ -41,13 +42,16 @@ def sonuc(yol, surec, asama, marka):
     finally:
         print(yol.read_bytes()[-640:].decode('utf-8', errors='replace'), flush=True)
     assert b.count(marka) == b.count(b'SON274\n') == b.count(asama.encode()+b'274\n') == 1
-    assert b'RET274' not in b
+    if b'RET274' in b:
+        raise AssertionError([a.decode() for a in re.findall(rb'RET274 (\w+)\n', b)])
 
 
 def fat_oku(fat, arm):
     fat.verify_info()
+
     def oku(ad):
         return ayar_dosyasi(fat, ad)
+
     cfg = oku('sistem.cfg').splitlines()
     print('FAT274', cfg)
     for s in (b'arayuz_olcegi=200', b'#arayuz_olcegi=125', (b'klavye=tr-q' if arm else b'klavye=us'), b'saat_dilimi=-03:30',
@@ -131,7 +135,9 @@ def main():
         raise RuntimeError('Denetimler açık olmalı')
     with TemporaryDirectory(dir='build', prefix='a274-') as td:
         kok = Path(td).resolve()
-        mim = ['arm', 'pc'] if not sys.argv[1:] else sys.argv[1:]
+        if sys.argv[1:] not in ([], ['arm'], ['pc']):
+            raise SystemExit('ayar.py [arm|pc]')
+        mim = sys.argv[1:] or ['arm', 'pc']
         with ThreadPoolExecutor(max_workers=2) as havuz:
             isler = [havuz.submit(derle, kok/ad, oku(KAYNAK), ad == 'arm') for ad in mim]
             for ad, islem in zip(mim, isler, strict=True):

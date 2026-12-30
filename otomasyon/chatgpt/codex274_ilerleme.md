@@ -38,3 +38,9 @@ Seçici için görev commit'i kullanıldı. Şemsiye veya tam takım
    İki mimaride de üçüncü açılışta varsayılanlar, açık %100 ve
    korunan ağ, kip ve oturum geçti. Bozuk imaj dahil sekiz açılış
    47,46 sn. x86_64 1.564.816 bayt. Seçici test_tumu önerdi.
+
+6. 01.37 · calistir_ayar274 geçti. İlk make çekirdek yapımı dahil
+   64,32 sn, tarifin 60 sn sınırı aşılmadı. Geçici ARM64 ELF'indeki
+   12 bozma dört aşamada 16 ret üretti. İlk beklentide oturum
+   kaybının sıfırlamada da görüneceğini atlamıştım. İkinci koşum
+   3,81 sn, KIRMIZI274. Ölçümün ilk turu 4,21 sn (ELF isabeti).
