@@ -127,3 +127,42 @@ tests/cekirdek207/olc207.py --kvm
 KVM erişimi ve etkinliği zorunlu. Çıktı TSC/µs, iş başına TSC farkı
 ve konuğun PIT kalibrasyonundan yaklaşık ns verir. TSC farkı kesme ve
 konak beklemelerini içerir. Bu ARM64 konakta x86 KVM ölçülmedi.
+
+## Doğruluk ve bozma kapısı
+
+```sh
+make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_ipc207
+```
+
+Kapı tek seferde bir QEMU açar. İlk açılışta 20 pencerenin sayıları
+[kapıdaki tavanlarla](../../tests/cekirdek207/kapi207.py) karşılaştırılır.
+Her pencereyi sıfıra indiren ve tam tavana çıkaran 40 olumsuz örnek de
+reddedilmelidir. Tavanlar kesme ve TCP zamanlaması için pay içerir.
+Performans hedefleri yukarıda ayrıca raporlanmıştır.
+
+* QMP ile 2 ve 4 vCPU doğrulanır. Her açılışta 12 kez boru ve çocuk
+  kaydı alınır. Çocuk durum 8'e geçmeden veri, kapatma veya sinyal
+  verilmez. İkinci kez beklemenin reddi, son okuyucuda EPIPE, son
+  yazıcıda EOF ve işlem sonunda boş havuz denetlenir.
+* Ters yön, geçersiz FD, boy ve adres önceliği, hizasız sarma, iki
+  bekleyenin birer bayt alması, dolu halkada yeterli yer bekleme,
+  UDP kaynak bilgisi, paket kaybı ve kısaltma ayrı işlerdir.
+  Ctrl+C bekleyen ön plan sürecine gönderilir. Kabuk sonuç 143 vermeli.
+  Önceden saklanan taban çekirdeğinde aynı ELF sınamaları
+  `python3 -B tests/cekirdek207/sira207.py --taban build/d207/taban`
+  ile yinelenebilir. Bu yol eski maskesiz çekirdekte sürecin durumunu okur.
+* [Bozma aracı](../../tests/cekirdek207/boz207.py) her denemede
+  üretim ELF'sinin ayrı geçici kopyasında tek makine komutunu değiştirir.
+  Hedef simge, tekil eşleşme, yürütülebilir kesim ve yüklenen baytlar
+  doğrulanır. Kalıcı ESP ve çekirdek değişmez.
+
+| Bozulan kural | Zorunlu gözlem |
+|---|---|
+| Veri bildirimini kaldır | Bir bayt hazır, ebeveyn durum 6, çocuk 8 ve bekleyen biti dört tık sonra da dolu |
+| Kapanış bildirimini kaldır | Yazıcı sayısı sıfır, boş boruda aynı bekleme sürüyor |
+| FD yönü denetimini değiştir | Okuyucu ucundan yazma hatalı kabul edilir, test 42 döner |
+| Halka başının düşük bitini sil | Eski ve yeni verinin sınırı kayar, test 54 döner |
+
+Zaman aşımı, önyükleme hatası veya başka bir çıkış kodu bozma kanıtı
+sayılmaz. Belge envanteri yalnız kök ve `belgeler/` altındaki Markdown
+dosyalarını kapsar. Bu dalgada bu kümeye yeni belge eklenmedi.

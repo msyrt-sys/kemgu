@@ -1,8 +1,10 @@
 """BSP hizmeti, AP işçileri ve seri ön plan."""
+import argparse
 from contextlib import contextmanager
 import os
 from pathlib import Path
 import re
+import struct
 from tempfile import TemporaryDirectory
 
 from olc207 import D, derle207, oku, pc_ac, SeriAkis
@@ -35,34 +37,57 @@ def bitti(uart, kod=0):
     return ham
 
 
-def sira(w, pc, elf, cpu):
+def durumlar(c, adet):
+    # KXS_KAYIT_BOYU ve KXS_DURUM_OFS. Taban çekirdeğinde de aynı alan.
+    tab = c.mem(c.symbols['kdl_dilim_tablo'], 272*adet)
+    return [struct.unpack_from('<Q', tab, 272*i+160)[0] for i in range(adet)]
+
+
+def bos(c, taban):
+    assert c.sayi('kxs_havuz_dolu') == 0
+    if not taban:
+        assert c.sayi('ks_boru_uyku') == 0
+
+
+def sira(w, pc, elf, cpu, taban=False):
     with ac(w/str(cpu), pc, elf, cpu) as (c, uart):
         once = c.sayi('kxs_pid_son')
         baslat(uart, cpu)
         ham = bitti(uart)
         assert b'SIRA207 12\n' in ham
         assert c.sayi('kxs_pid_son') == once+13
-        assert c.sayi('ks_boru_uyku') == c.sayi('kxs_havuz_dolu') == 0
+        bos(c, taban)
         print('SIRA207 OK', cpu, flush=True)
-        for ad in ('hata', 'sar', 'adil', 'udp', 'veri', 'kapat'):
+        for ad in ('hata', 'sar', 'adil', 'dolu', 'udp', 'veri', 'kapat'):
             baslat(uart, ad)
             bitti(uart)
-            assert c.sayi('ks_boru_uyku') == c.sayi('kxs_havuz_dolu') == 0
+            bos(c, taban)
         baslat(uart, 'iptal')
         uart.bekle(b'IPTAL207\n')
-        bekle('boru beklemesi', lambda: c.sayi('ks_boru_uyku'), surec=c.p)
+        # Yuva seçimi son PID'yle döner. Ön planda tek canlı süreç var.
+        durum = bekle('boru beklemesi', lambda: durumlar(c, 8),
+                      lambda d: d.count(8) == 1, sure=8, surec=c.p)
+        bit = 1 << durum.index(8)
+        assert c.sayi('kxs_havuz_dolu') == bit
+        if not taban:
+            assert c.sayi('ks_boru_uyku') == bit
         uart.gonder(b'\x03')
         ham = uart.bekle(b'KABUK_HAZIR\n', 8)
         assert ham == b'^C\nKABUK_HAZIR\n', ham
         assert seri_komut(uart, 'sonuc') == b'\n143\nKABUK_HAZIR\n'
-        assert c.sayi('ks_boru_uyku') == c.sayi('kxs_havuz_dolu') == 0
+        bos(c, taban)
         print('DAVRANIS207 OK', cpu, flush=True)
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Denetimler açık olmalı')
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--taban', type=Path, help='Eski k.elf ve esp dizinini içeren önceden hazırlanmış PC')
+    taban = parser.parse_args().taban
     os.environ['KEMGU_HIZLANDIRICI'] = 'tcg'
     with TemporaryDirectory(dir='build', prefix='s207-') as td:
         w = Path(td).resolve()
         elf = sinama(w)
         for cpu in (2, 4):
-            sira(w, Path('build/onbellek197_pc'), elf, cpu)
+            sira(w, taban or Path('build/onbellek197_pc'), elf, cpu, taban=taban is not None)

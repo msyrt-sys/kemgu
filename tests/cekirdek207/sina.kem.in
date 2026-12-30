@@ -69,6 +69,11 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         eğer sis_yaz(1,p,1)!= -32 { ver 3; }
         ver 32;
     }
+    eğer kag_esit(ad,"yer") {
+        sis_bayt_koy(p,17); sis_bayt_koy(p+1,18); sis_bayt_koy(p+2,19);
+        ver sis_yaz(1,p,3);
+    }
+    eğer kag_esit(ad,"dolu") { ver dolu207(p); }
     eğer kag_esit(ad,"veri") { ver tur207(p,0); }
     eğer kag_esit(ad,"kapat") { ver tur207(p,1); }
     eğer kag_esit(ad,"hata") { ver hata207(p); }

@@ -68,3 +68,25 @@ işlev udp207(p: tam64) -> tam64 {
     eğer sis_kapat(a)!=0 veya sis_kapat(b)!=0 { ver 85; }
     ver 0;
 }
+// Üç baytlık yazı için iki bayt yer yetmez. Üçüncü bayt boşalınca
+// uyandır, halkanın sonu ile başını tek okumada birleştir.
+işlev dolu207(p: tam64) -> tam64 {
+    eğer sis_boru(p)!=0 { ver 71; }
+    değişken a: tam64=sis_alan(p,0);
+    değişken b: tam64=sis_alan(p,1);
+    sis_bayt_koy(p+5119,16);
+    eğer sis_yaz(b,p+1024,4096)!=4096 { ver 72; }
+    değişken y: tam64=baslat207(p,-1,b,"yer");
+    eğer y<=0 veya değil uyudu207(y,p+128) { ver 73; }
+    eğer sis_oku(a,p+1024,2)!=2 { ver 74; }
+    sis_uyu(1);
+    eğer değil uyudu207(y,p+128) veya sis_oku(a,p+1024,1)!=1 { ver 75; }
+    eğer değil topla207(y,p,0,3) veya sis_kapat(b)!=0 { ver 76; }
+    eğer sis_oku(a,p+1024,4096)!=4096 veya sis_oku(a,p,1)!=0 { ver 77; }
+    değişken i: tam64=0;
+    iken i<4 {
+        eğer sis_bayt_al(p+5116+i)!=(16+i) olarak tam32 { ver 78; }
+        i=i+1;
+    }
+    ver sis_kapat(a);
+}
