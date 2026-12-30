@@ -41,7 +41,6 @@ işlev main() -> tam32 {
     print("PARALEL216 OK · gruplu, 48 dizi, L002, 5 sıralama")
 
 
-
 def sayac(ir):
     for eski, yeni in [("gorev_basla_kapanis", "ac"), ("gorev_birlestir", "katil"),
                        ("kanal_al", "al"), ("kanal_gonder", "gonder")]:
@@ -54,7 +53,7 @@ def sayac(ir):
 
 def havuz(td):
     exe = derle(td, "havuz", oku("havuz.kem.in"), False, sayac, [DIZIN / "havuz.c"])
-    for n, sinir, acilan, adet in [(8191, 3, 0, 0), (8192, 3, 1, 16), (16384, 3, 3, 32),
+    for n, sinir, acilan, adet in [(8191, 3, 0, 0), (8192, 3, 3, 32), (16384, 3, 3, 32),
                                   (16384, 0, 0, 32), (16384, 1, 1, 32)]:
         p = kos(exe, n, env=dict(os.environ, RED216=str(sinir)))
         bekle = [acilan, acilan, 2*adet + (acilan+1 if adet else 0)]

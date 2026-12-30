@@ -226,7 +226,7 @@ genel işlev esle(a: Dizi<tam32>, f: işlev(tam32) -> tam32, pay: tam32) -> Dizi
         için x: a { dizi_ekle(b, f(x)); }
         ver b;
     }
-    eğer p > n/4096 { p = n/4096; }
+    eğer p > n/2048 { p = n/2048; }
     değişken blok = 1 + (n-1)/(8*p);
     değişken adet = 1 + (n-1)/blok;
     değişken giris: kanal<Dizi<tam32>> = kanal_oluştur(adet+p);

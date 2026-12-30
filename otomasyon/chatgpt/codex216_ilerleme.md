@@ -34,3 +34,8 @@ Seçici önce çalıştırmasız denetleniyor. Tam takımı seçtiğinde yalnız
    KAPSAM bağımsız bir belgeler/ dosyasına izin vermediğinden örneklerin
    sayfası docs/drivers/codex216_kullanim.md içinde. Üretilen sözleşme
    dizini belgeler/stdlib/README.md içinden iki modül de buraya bağlanır.
+7. 09.08 · İkinci tur, koşucu başına alt sınır 4096 → 2048.
+   Dönüşümlü dokuzar koşuda n-cisim 58,71 → 34,87 ms, tekrarda
+   60,03 → 31,33. Sözcük ve JSON için 4 koşucuda bu sınır zaten
+   etkin değildi. Kapı yeşil, 8192 öğede 3 açma, 3 katılma, 68 ileti.
+   Seçim `test_tumu`.
