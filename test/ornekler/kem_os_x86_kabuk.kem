@@ -92,7 +92,7 @@ kullan drivers::fs::yol_harf::{ yol_bilesen_esit, yol_bilesen_kod_esit };
 kullan drivers::fs::fat_kucuk::{ FatKucuk, fk_bpb, fk_tablo, fk_liste, fk_yol, fk_oku, fk_bos };
 kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_butcesi, fat_tarama_yeni, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele, FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu, fat_sektor_esp_plani };
 kullan drivers::fs::ram::{ RamDugum, RamDosyalar, RamYer, ramfs_yeni, ramfs_yer, ramfs_bilgi, ramfs_liste, ramfs_sayfa, ramfs_sayfa_adedi, ramfs_parcalar, ramfs_yaz, ramfs_sil, ramfs_tasi } olarak gecici_fs;
-kullan drivers::fs::fat32_sektor_yaz::{ FatDosyaYeri, fat_dosya_yeri, FatDegisiklik, FatYazIslem, fat_yaz_plan_saat };
+kullan drivers::fs::fat32_sektor_yaz::{ FatDosyaYeri, fat_dosya_yeri, FatDegisiklik, FatYazIslem, fat_yaz_plan_saat, fat_aynalari_grupla, fat_yaz_grubu };
 kullan drivers::fs::ext2_yaz::{ ext2_tasi, Ext2Veri, Ext2DizinIslem, ext2_dosya_akisi_sahip, ext2_dizin_isle_sahip, ext2_nitelik_yaz };
 kullan drivers::disk::guncelleme::{ GUNCEL_BASLIK, GUNCEL_IMAJ_AZAMI, GUNCEL_IMAJ_LBA, GUNCEL_X86_64, GuncelDosya, guncel_bildirim, guncel_imaj_dogrula, guncel_kanal, guncel_yuva_yaz, guncel_esp_bildirim, guncel_esp_dosyalari };
 
@@ -1217,6 +1217,13 @@ işlev kd_tani_flush(a: &değişken BlokDonanim,tani: mantıksal) -> sonuç<mant
     }
     ver bd_bosalt(a);
 }
+// Bekleyen kirli sektörün önüne geçme. Özel disklerde özgün yazıcı kalsın.
+işlev kd_toplu_izin(a: &değişken BlokDonanim) -> mantıksal {
+    eğer dizi_boyut(a.sifreler)!=0 { ver yanlış; }
+    eşleş a.sifreli_veri { değer(v)=>{ver yanlış;} hiç=>{} }
+    eşleş a.kurulum { değer(v)=>{ver yanlış;} hiç=>{} }
+    ver dizi_boyut(onbellek_plan(a.onbellek))==0;
+}
 işlev kd_yaz_adimlari(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Dizi<FatDegisiklik>,veri: mantıksal,meta: mantıksal,tani: mantıksal) -> sonuç<mantıksal,metin> {
     değişken asama: tam32 = 0;
     iken asama < 4 {
@@ -1226,14 +1233,19 @@ işlev kd_yaz_adimlari(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Diz
             değişken s: FatDegisiklik=dizi_al(p,i);
             i=i+1;
             eğer s.asama == asama ve ((s.yeni_veri ve veri) veya (değil s.yeni_veri ve meta)) {
-                // Sadece tanı yolunda, aynı aşamada ve birbirini izleyen
-                // sektörler. İlk boşlukta veya 64 KiB DMA sınırında dur.
+                // Normal yazımda yalnız yeni veri veya bir FAT kopyası.
+                // Doğrudan aktarım LRU taşmasını önler. Aşama yine boşaltılır.
                 değişken b: Dizi<dtam8> = s.veri;
-                eğer tani {
+                değişken sinir: tam32=128;
+                eğer değil tani {
+                    sinir=fat_yaz_grubu(k.bpb,p,i-1,128);
+                    eğer sinir>1 ve değil kd_toplu_izin(a) { sinir=1; }
+                }
+                eğer sinir>1 {
                     değişken adet: tam32=1;
                     eğer dizi_boyut(b)!=512 { ver hata("ESP sektor boyu"); }
                     değişken bitisik: mantıksal=doğru;
-                    iken bitisik ve i<dizi_boyut(p) ve adet<128 {
+                    iken bitisik ve i<dizi_boyut(p) ve adet<sinir {
                         değişken t: FatDegisiklik=dizi_al(p,i);
                         bitisik=t.asama==asama ve t.yeni_veri==s.yeni_veri ve t.lba==s.lba+(adet olarak tam64);
                         eğer bitisik { i=i+1; adet=adet+1; }
@@ -1250,7 +1262,7 @@ işlev kd_yaz_adimlari(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Diz
                         eğer dizi_boyut(b)!=adet*512 { ver hata("ESP aktarim boyu"); }
                     }
                 }
-                eşleş kd_tani_koy(a,k.bolum.bas+s.lba,b,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                eşleş kd_tani_koy(a,k.bolum.bas+s.lba,b,tani veya sinir>1) { hata(e) => { ver hata(e); } tamam(v) => { } }
                 yazildi=doğru;
             }
         }
@@ -1354,6 +1366,7 @@ işlev kd_fat_yaz_izinli(d: &değişken KabukDisk,y: KabukYol,f: &değişken Fat
             tamam(p) => {
                 güvensiz { kd_icerik_surumu=kd_icerik_surumu+1; }
                 değişken a: BlokDonanim = dizi_al(d.aygitlar,k.indeks);
+                eğer değil tani ve kd_toplu_izin(&değişken a) { fat_aynalari_grupla(k.bpb,p); }
                 değişken r: sonuç<mantıksal,metin> = kd_yaz_uygula(&değişken a,&değişken k,p,tani);
                 dizi_yaz(d.aygitlar,k.indeks,a);
                 eşleş r { hata(e) => { k.kesik=doğru; } tamam(v) => { } }

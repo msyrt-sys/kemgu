@@ -156,7 +156,22 @@ sabit DO_STATUS: tam64 = 240;
 
 // 3-descriptor zincirini kur (başlık RO → veri → durum WO). type: 0=oku(IN), 1=yaz(OUT).
 // veri descriptor'ı: oku'da cihaz-YAZAR (WRITE flag), yaz'da cihaz-OKUR (flag yok).
-çıplak işlev vblk_zincir(sektor: tam64, tip: tam32, veri_write: tam32, boy: tam32) {
+çıplak işlev vblk_zincir(base: tam64, sektor: tam64, tip: tam32, boy: tam32) -> tam32 {
+    eğer vblk_kilitli { ver -4; }
+    değişken veri_write: tam32=0;
+    eğer tip==1 {
+        eğer vblk_salt_okunur() { ver -6; }
+        // Son sektörü hesaplarken işaretli toplama taşmasın.
+        eğer boy<512 veya boy>16384 veya boy%512!=0 { ver -7; }
+        değişken fark: tam64=(boy/512-1) olarak tam64;
+        eğer sektor<0 veya sektor>9223372036854775807-fark { ver -7; }
+        eğer vblk_h5!=0 ve (base!=vblk_h5_taban veya base==0 veya sektor<vblk_h5_ilk veya sektor+fark>vblk_h5_son) {
+            vblk_h5_ret=vblk_h5_ret+1;
+            ver -7;
+        }
+        vblk_yazim=vblk_yazim+1;
+    } değilse eğer tip==0 { veri_write=1; }
+    değilse eğer tip!=4 { ver -7; }
     değişken req: tam64 = vblk_dma + DO_REQ;
     değişken data: tam64 = vblk_dma + DO_DATA;
     değişken st: tam64 = vblk_dma + DO_STATUS;
@@ -173,6 +188,9 @@ sabit DO_STATUS: tam64 = 240;
     vblk_y64(d + 16, data); vblk_y32(d + 24, boy); vblk_y16(d + 28, f1); vblk_y16(d + 30, 2 olarak dtam16);
     // desc[2]: status, len1, WRITE(2), next=0
     vblk_y64(d + 32, st); vblk_y32(d + 40, 1); vblk_y16(d + 44, 2 olarak dtam16); vblk_y16(d + 46, 0 olarak dtam16);
+    // FLUSH yalnız başlık ve durum tanımlayıcılarını kullanır.
+    eğer tip==4 { vblk_y16(d+14,2 olarak dtam16); }
+    ver vblk_gonder(base);
 }
 
 // Zinciri gönder (avail bump + notify) + used ring poll + status kontrol. 0=ok, negatif=hata.
@@ -205,32 +223,18 @@ sabit DO_STATUS: tam64 = 240;
 
 // `sektor`ü vq_data'ya OKU (caller vblk_data_oku ile okur). 0=ok.
 çıplak işlev vblk_oku(base: tam64, sektor: tam64) -> tam32 {
-    eğer vblk_kilitli { ver -4; }
-    vblk_zincir(sektor, 0, 1, 512);
-    ver vblk_gonder(base);
+    ver vblk_zincir(base,sektor,0,512);
 }
 
-// vq_data'daki (caller vblk_data_yaz ile doldurur) 512 baytı `sektor`e YAZ (kalıcı). 0=ok.
+// Tek sektör kullanan sürücüler aynı sınır ve tamamlanma yolundan geçer.
 çıplak işlev vblk_yaz(base: tam64, sektor: tam64) -> tam32 {
-    eğer vblk_kilitli { ver -4; }
-    eğer vblk_salt_okunur() { ver -6; }
-    eğer vblk_h5!=0 ve (base!=vblk_h5_taban veya base==0 veya sektor<vblk_h5_ilk veya sektor>vblk_h5_son) {
-        vblk_h5_ret=vblk_h5_ret+1;
-        ver -7;
-    }
-    vblk_yazim=vblk_yazim+1;
-    vblk_zincir(sektor, 1, 0, 512);              // type=OUT, veri cihaz-OKUR
-    ver vblk_gonder(base);
+    ver vblk_zincir(base,sektor,1,512);
 }
-
 
 çıplak işlev vblk_salt_okunur() -> mantıksal { ver (vblk_ozellikler&VBLK_F_RO)!=0; }
 
 çıplak işlev vblk_flush(base: tam64) -> tam32 {
     eğer vblk_kilitli { ver -4; }
     eğer (vblk_ozellikler&VBLK_F_FLUSH)==0 { ver 0; }
-    // FLUSH yalnız başlık ve durum tanımlayıcılarını kullanır.
-    vblk_zincir(0,4,0,512);
-    vblk_y16(vblk_dma+DO_DESC+14,2 olarak dtam16);
-    ver vblk_gonder(base);
+    ver vblk_zincir(base,0,4,512);
 }

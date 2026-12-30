@@ -9,3 +9,5 @@ Seçici tam takıma dönerse yalnız ilgili kapılar çalıştırılır.
 2. 03.55 · KVM, PC TCG ve Linux vfat için 7/7 yük, her biri 1000 küçük dosya ve 64 MiB. ARM ve Linux ölçümü bağımsız 67.108.864 bayt denetimiyle tekrarlandı. PC ilk koşuda yalnız çıkışlar ve QMP, içerik denetimi son sürümde. Seçici test_tumu seçti, paralel ek gereği yürütülmedi.
 
 3. 03.55 · TCG simge sayaçları, QMP ve kaynak okuması. Rastgele yazmada 985.142.106 komut, 2276 boşaltma. Dizin öneki ve tekrar kurulan veri kopyaları ayrıştırıldı. Seçim yine tam takım, çalıştırılmadı.
+
+4. 04.00 · ARM 42/42, H5 12 bozuk düzen, sınır aşan toplu yazma retleri ve fsck geçti. 64 MiB 7731 istek, 2304 boşaltma. PC 32 rastgele yazma 1046 istek, 228 boşaltma. E013 normal sarmalayıcıdan, T045 özel alandan kaynaklandı. Ortak VirtIO zincirinde gönderim ve açık onbellek_plan arayüzü ile düzeldi, derleyici kusuru yok. h0/k118-onar ilerlediği için bundan sonra sabit b382eecd6 kullanıldı. Seçici test_tumu, çalıştırılmadı.

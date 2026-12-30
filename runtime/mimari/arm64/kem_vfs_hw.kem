@@ -44,7 +44,7 @@ kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz, kume_sektoru, fat32_fsinfo_i
 kullan drivers::fs::fat32_kontrol::{ FatKontrol, FatKontrolRaporu, fat_kontrol_yeni, fat_kontrol_zincir, fat_kontrol_rapor };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
 kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_butcesi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele, FatSektorKaydi, fat_tarama_yeni, FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
-kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_akis_plan, fat_dosya_yeri };
+kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_akis_plan, fat_dosya_yeri, fat_aynalari_grupla, fat_yaz_grubu };
 kullan drivers::fs::bagla::{ BagKaydi, BagBolum, bag_bolum, bag_ad, yazma_izni };
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, bayt_sifir, yaz_u8, imza_esit } olarak av_bayt;
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_coz, utf8_kodla };
@@ -443,19 +443,47 @@ işlev av_fat_ayni(k: KabukBag,p: Dizi<FatDegisiklik>,s: FatDegisiklik,eski: Diz
     ver yanlış;
 }
 
-// Yazma planı sıra ile diske gider. Her vblk_yaz kullanılan halka onayını bekler.
+// Bir hata kısmi yazma olabilir. Aynı isteği tek tek yineleme.
+işlev av_fat_toplu_yaz(base: tam64,lba: tam64,p: Dizi<FatDegisiklik>,bas: tam32,n: tam32) -> sonuç<mantıksal,metin> {
+    değişken i: tam32=0;
+    iken i<n {
+        değişken a: FatDegisiklik=dizi_al(p,bas+i);
+        değişken j: tam32=0;
+        iken j<512 { vblk_data_yaz(i*512+j,dizi_al(a.veri,j)); j=j+1; }
+        i=i+1;
+    }
+    eğer vblk_zincir(base,lba,1,n*512)!=0 { ver hata("FAT32 toplu yazma"); }
+    ver tamam(doğru);
+}
+
+// Kurtarma planı eski sektör listesi almaz. Özgün sırasını koru.
 işlev av_esitle(base: tam64,k: KabukBag,p: Dizi<FatDegisiklik>,eski: Dizi<FatSektorKaydi>) -> sonuç<mantıksal,metin> {
     için s: p {
         eğer s.lba < 1 veya s.lba >= k.bpb.toplam_sektor veya dizi_boyut(s.veri)!=512 veya s.asama<0 veya s.asama>3 { ver hata("bolum disi yazma"); }
     }
+    değişken sinir: tam32=1;
+    eğer dizi_boyut(eski)>0 {
+        sinir=ab_parca_siniri(base);
+        eğer sinir<1 { ver hata("FAT32 aktarim siniri"); }
+        eğer sinir>1 { fat_aynalari_grupla(k.bpb,p); }
+    }
     değişken asama: tam32 = 0;
     iken asama<4 {
         değişken yazildi: mantıksal = yanlış;
-        için s: p {
+        değişken i: tam32=0;
+        iken i<dizi_boyut(p) {
+            değişken s: FatDegisiklik=dizi_al(p,i);
+            değişken n: tam32=1;
             eğer s.asama==asama ve değil av_fat_ayni(k,p,s,eski) {
-                eşleş av_fat_sektor_yaz(base,k.bolum.bas+s.lba,s.veri) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                n=fat_yaz_grubu(k.bpb,p,i,sinir);
+                eğer n==1 {
+                    eşleş av_fat_sektor_yaz(base,k.bolum.bas+s.lba,s.veri) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                } değilse {
+                    eşleş av_fat_toplu_yaz(base,k.bolum.bas+s.lba,p,i,n) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                }
                 yazildi=doğru;
             }
+            i=i+n;
         }
         eğer yazildi ve vblk_flush(base)!=0 { ver hata("FAT32 flush"); }
         asama=asama+1;

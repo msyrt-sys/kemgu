@@ -78,8 +78,7 @@ işlev ab_pencereli_oku(base: tam64,bas: tam64,adet: tam32,pencere: seçimlik<Ab
                 } }
             }
             değişken yuva: tam64=((vblk_o16(vblk_dma+DO_USED+2) olarak tam64)&7)*8;
-            vblk_zincir(bas+(i olarak tam64),0,1,n*512);
-            eğer vblk_gonder(base)!=0 { ver hata(i); }
+            eğer vblk_zincir(base,bas+(i olarak tam64),0,n*512)!=0 { ver hata(i); }
             // used.len içine durum baytı da girer.
             eğer vblk_o32(vblk_dma+DO_USED+8+yuva)!=n*512+1 { ver hata(i); }
         }
