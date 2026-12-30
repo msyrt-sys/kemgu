@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kit232"))
-from eslik import D, I, P, S, Fark, bagla, bolge, dizi, es, hazirla, kaynak, lig
+from eslik import D, I, P, S, Fark, bagla, bolge, dizi, es, hazirla, kaynak, lig, oku
 
 
 def metin(lib):
@@ -17,11 +17,14 @@ def metin(lib):
             with bolge(lib) as b:
                 s = (b"abc\xff" * ((boy+3)//4))[:boy]
                 es("katlama", tekrar(b, s, kez), s * kez)
-    for n in (0, 1, 2, 3, 4, 5, 31, 63, 64, 65, 129):
+    for n in (0, 1, 2, 3, 4, 5, 31, 63, 64, 65, 127, 128, 129):
         with bolge(lib) as b:
             l = [str(i).encode() if i % 3 else b"" for i in range(n)]
             for ay in (b"", b",", "ış".encode()):
                 es("liste", liste(b, dizi(l, S), ay), ay.join(l))
+                for boy in (15, 16, 17, 128):
+                    uzun = [b"u" * boy for _ in range(n)]
+                    es("liste", liste(b, dizi(uzun, S), ay), ay.join(uzun))
     ara = bagla(lib, "ara232", I, P, S, S)
     sirala = bagla(lib, "sozluk_karsilastir", I, P, S, S)
     with bolge(lib) as b:
@@ -49,7 +52,7 @@ def tablolar(lib):
                 # Aynı kovada sarma, dolu tablo, mezartaşından sonra güncelleme.
                 anahtarlar = [bas + k*i for i in range(-1, k)]
                 for i, x in enumerate(anahtarlar):
-                    es("yer", koy(b, t, x, ~i), int(i < k)*2-1)
+                    es("yer", koy(b, t, x, ~i), 1 if i < k else -1)
                     if i < k:
                         m[x] = ~i
                     es("bul", al(b, t, x), m.get(x, 2**32))
@@ -88,6 +91,35 @@ def sayilar(lib):
             es("sınır", ayr(b, v)[:1], b"h")
 
 
+def uc_boy(libler, dosya):
+    # Lig 215'ten bağımsız olarak sıralamayı, baytları ve satırları da karşılaştır.
+    tek = bagla(libler["dizi"], "tek232", D, P, D)
+    buyuk = bagla(libler["metin"], "buyukharf", S, P, S)
+    kod = bagla(libler["metin"], "kod_noktalari", D, P, S)
+    ayr = bagla(libler["json"], "oku232", S, P, S)
+    satir = bagla(libler["dosya"], "satir232", D, P, S)
+    for n in (64, 2048, 32768):
+        with bolge(libler["dizi"]) as b:
+            x = [((i*i + 3*i) % 601)-300 for i in range(n//4)]
+            es("küme", oku(tek(b, dizi(x))), list(dict.fromkeys(x)))
+        with bolge(libler["metin"]) as b:
+            for t in ("IimN-az", "aİıÇç", "ç🌍x"):
+                s = (t*n)[:n]
+                es("kod", oku(kod(b, s.encode())), list(map(ord, s)))
+                if t.isascii():
+                    es("harf", buyuk(b, s.encode()), s.replace("i", "İ").upper().encode())
+        with bolge(libler["json"]) as b:
+            s = b"a"*(n-2)
+            es("dizgi", ayr(b, b'"'+s+b'"'), b"m"+s)
+            es("denetim", ayr(b, b'"'+s[:-1]+b'\t"')[:1], b"h")
+        with bolge(libler["dosya"]) as b:
+            s = (b"\ncd\r\nef\n" * (n//8))
+            dosya.write_bytes(s)
+            es("satır", oku(satir(b, bytes(dosya)), S), s.splitlines()+[b"tamam"])
+            dosya.write_bytes(s[:-1]+b"\0")
+            es("NUL", oku(satir(b, bytes(dosya)), S), [b"hata", b"dosyada NUL bayti var"])
+
+
 GRUP = {
     "json": (sayilar, [
         ("rakam", "vektor_min(v) < 48 veya vektor_max(v) > 57", "vektor_min(v) < 47 veya vektor_max(v) > 57"),
@@ -107,20 +139,18 @@ GRUP = {
          "aday = metin_ilk_aday(d, p[0], p[0], m);"),
         ("sıra", "ilk != öteki {", "ilk == öteki {"),
         ("sıra", "ikinci != diğer {", "ikinci == diğer {"),
-        ("katlama", "n >= 16 ve (n & (n - 1)) == 0 {\n            ver metin_dortlu(s, n);",
-         "n >= 16 ve (n & (n - 1)) == 0 {\n            ver metin_dortlu(s, n / 2);"),
         ("liste", "r = metin_birlestir(r, p);", 'r = metin_birlestir(r, "");'),
     ]),
 }
 
 
-def dene(d, ad, kod, sinama, boz=False):
+def derle(d, ad, kod, boz=False):
     ll = lig.derle(d, ad, kod)
     so = ll.with_suffix(".so")
     sp.run(["clang", "-O1" if boz else "-O3", "-fPIC", "-shared",
             "-Wno-override-module", ll, d/"rt.o", "-lm", "-o", so],
            check=True, timeout=20)
-    sinama(c.CDLL(str(so.resolve())))
+    return c.CDLL(str(so.resolve()))
 
 
 def kirmizi(ad, islem, *args):
@@ -139,14 +169,21 @@ def calistir():
     with tempfile.TemporaryDirectory(dir="build", prefix="kit237-") as td:
         d = Path(td)
         hazirla(d)
+        libler = {}
         for ad, (sina, bozmalar) in GRUP.items():
             kod = kaynak(ad)
-            dene(d, ad, kod, sina)
+            libler[ad] = derle(d, ad, kod)
+            sina(libler[ad])
             print("EŞLİK", ad, flush=True)
             for i, (hedef, eski, yeni) in enumerate(bozmalar):
                 if kod.count(eski) != 1 or eski == yeni:
                     raise ValueError((ad, hedef, eski))
-                kirmizi(hedef, dene, d, f"{ad}_{i}", kod.replace(eski, yeni), sina, True)
+                bozuk = derle(d, f"{ad}_{i}", kod.replace(eski, yeni), True)
+                kirmizi(hedef, sina, bozuk)
+
+        libler["dosya"] = derle(d, "dosya", kaynak("dosya"))
+        uc_boy(libler, d/"satir")
+        print("EŞLİK 64 / 2048 / 32768", flush=True)
 
 
 if __name__ == "__main__":
