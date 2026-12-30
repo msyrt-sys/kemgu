@@ -27,3 +27,23 @@ def rapor(veri, tablo, olcum):
         yaz.writerow(("madde", "cümle", "tür", "örnek", "beklenen", "ölçülen"))
         yaz.writerows(satir)
     print(f"{len(satir)} bağ, sonuç tablosu {f.name}")
+
+
+def ozet(girdi, cikti):
+    """Teslim kaydında aynı programın sonucunu bütün maddeler için bir kez yaz."""
+    gruplar = {}
+    for satir in csv.DictReader(girdi, delimiter="\t"):
+        anahtar = tuple(satir[k] for k in ("örnek", "tür", "beklenen", "ölçülen"))
+        gruplar.setdefault(anahtar, []).append(satir["madde"])
+    if not gruplar or len({g[0] for g in gruplar}) != len(gruplar):
+        raise ValueError("Boş rapor veya aynı örnek için birden çok hüküm")
+    yaz = csv.writer(cikti, delimiter="\t", lineterminator="\n")
+    yaz.writerow(("maddeler", "örnek", "tür", "beklenen", "ölçülen"))
+    for g, maddeler in sorted(gruplar.items()):
+        yaz.writerow((",".join(sorted(maddeler)), *g))
+
+
+if __name__ == "__main__":
+    import sys
+    with open(sys.argv[1], encoding="utf-8", newline="") as girdi:
+        ozet(girdi, sys.stdout)
