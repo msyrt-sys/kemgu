@@ -5,3 +5,4 @@
 - 12.45 · C233-001 yeniden üretildi. Eksik `kem_nul_ara` ile T002 17 9 ve çıkış 1. Metin parçası tamamlanınca 87 koşu başarılı (31,030 sn). Hız tabanı için hata veren kısa koşu kullanılmadı.
 - 1 · Ağırlık dosyasını sayısal sıralayan Linux örnekleyici ve ilk üç sınama geçti. Kayıt 1.038 kapı, 94 gerekçeli istisna. Seçici 15 hedef gösterdi. Paralel ekteki dar kapı kümesi uygulandı. Süre tablosu tekil koşular bittikten sonra eklenecek.
 - 2 · ARM LLVM aynı ELF'i art arda üç kez bağladı. Tekrar başına alt komut 8 → 4, en az süre 0,751 → 0,495 sn (CPU 18). Soğuk üretim 92,142 → 99,337 sn, bu örnek için kazanç iddiası yok. İki işçi, başlık, bayrak, IR ve bozuk nesne örnekleri geçti. COFF nesnesinde 5. bayt değiştiği için EFI paylaşılmadı.
+- 3 · On gecikmeli seri istem, üç tekrar, CPU 18. Okuma 90 → 20, en az süre 0,830 → 0,767 sn. Bölünmüş istem, erken çıkış ve eş hatası geçti. Eşin ayrı durum bildirdiği yolda yoklama korundu.

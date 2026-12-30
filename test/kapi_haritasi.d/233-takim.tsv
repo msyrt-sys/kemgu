@@ -5,3 +5,5 @@ docs/drivers/codex233*	calistir_takim233 calistir_belge_baglari
 tests/qemu/uretim233.py	calistir_takim233 calistir_kem_os_arm_ag
 +tests/qemu/dalga53_arm_llvm.py	calistir_takim233 calistir_kem_os_arm_ag
 +tests/qemu/dalga52_arm_token.py	calistir_takim233
+tests/qemu/ag_arac_kahin.py	calistir_takim233 calistir_bm_x86_ag_arac calistir_bm_x86_tftp_teshis
+tests/qemu/ag_tftp_kahin.py	calistir_takim233 calistir_bm_x86_tftp_teshis
