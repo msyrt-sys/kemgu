@@ -191,8 +191,10 @@ genel işlev ext2_girdi_aranan(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32,aranan: me
     eğer s.dosya_turu { n=oku_u8(b,ofs+6); }
     eğer n < 1 veya n > 255 veya n > kayit-8 veya no > s.inode_sayisi { ver hata("ext2 dizin kaydi"); }
     değişken i: tam32 = 0;
+    değişken ascii: mantıksal=doğru;
     iken i<n {
         değişken c: tam32 = oku_u8(b,ofs+8+i);
+        eğer c>127 { ascii=yanlış; }
         eğer c==0 veya c==47 { ver hata("ext2 dizin adi"); }
         i=i+1;
     }
@@ -205,6 +207,13 @@ genel işlev ext2_girdi_aranan(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32,aranan: me
             i=i+1;
         }
         eğer değil ayni { ver tamam(Ext2Girdi {inode:0,ad:"",sonraki:ofs+kayit}); }
+    }
+    // Sıfırsız ASCII zaten geçerli UTF-8. Her harf için metin kurma.
+    eğer ascii {
+        değişken ham: Dizi<tam8> = dizi_olustur(n);
+        i=0;
+        iken i<n { dizi_ekle(ham,b[ofs+8+i] olarak tam8); i=i+1; }
+        ver tamam(Ext2Girdi {inode:no,ad:metin_baytlardan(ham,0,n),sonraki:ofs+kayit});
     }
     değişken ad: metin = utf8_kodla(utf8_bayt_coz(b,ofs+8,n));
     // Geçersiz UTF-8 adlar başka bir dosyanın adıyla eşleştirilmez.

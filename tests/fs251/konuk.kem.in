@@ -1,9 +1,11 @@
 // Python: hex(0x44000000 + (16<<20)) < hex(0x49000000). İmajları QEMU yükler.
 kullan drivers::ortak::bayt::{ bayt_sifir, bayt_adres, oku_le32, yaz_u8 };
-kullan drivers::fs::ext2_bicim::{ Ext2Super, ext2_super };
+kullan drivers::fs::ext2_bicim::{ Ext2Super, ext2_super, ext2_girdi };
 kullan drivers::fs::ext2_dizin::{ ext2_yol, ext2_dizin };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku };
 kullan drivers::fs::ext2_yaz::{ ext2_dosya_akisi, Ext2Veri, ext2_dizin_isle, Ext2DizinIslem };
+kullan drivers::fs::fat32_kisa_ad::{ kisa_ad_uret };
+kullan drivers::fs::yol_harf::{ yol_uzun_ad_esit };
 kullan drivers::fs::fat32_oku::{ dosya_oku, dizin_listele };
 kullan drivers::fs::fat32_yaz::{ dosya_yaz, dosya_sil };
 
@@ -127,11 +129,29 @@ işlev yol251(s: Ext2Super) -> tam32 {
     ver 0;
 }
 
+işlev ad251(s: Ext2Super) -> tam32 {
+    eğer değil yol_uzun_ad_esit("İĞDE","iğde") veya yol_uzun_ad_esit("KI","ki") veya
+        değil yol_uzun_ad_esit("KI","kı") { ver hata251("katlama"); }
+    // Python: len("BELGE~1 ".ljust(8)+"TXT") == 11.
+    eşleş kisa_ad_uret("BELGE.TXT",["belge   txt","belge~1 txt"]) {
+        hata(e)=>{ver hata251(e);}
+        tamam(k)=>{eğer değil metin_esit(k,"BELGE~2 TXT") {ver hata251("cakisma");}}
+    }
+    değişken b: Dizi<dtam8> = [2,0,0,0,12,0,2,1,195,167,0,0];
+    eşleş ext2_girdi(s,b,0) { hata(e)=>{ver hata251(e);} tamam(g)=>{
+        eğer değil metin_esit(g.ad,"ç") {ver hata251("UTF8");}
+    } }
+    // UTF-8 öncü baytı, devam baytı olmadan kabul edilemez.
+    yaz_u8(b,9,65);
+    eşleş ext2_girdi(s,b,0) { hata(e)=>{} tamam(g)=>{ver hata251("bozuk UTF8");} }
+    ver 0;
+}
+
 işlev main() -> tam32 {
     bildir("BAS251");
     değişken b: Dizi<dtam8> = kopya(FA,2097152);
     eşleş ext2_super(kopya(EX+1024,1024),16777216) { hata(e)=>{ver hata251(e);} tamam(s)=>{
-        eğer yol251(s)!=0 { ver 4; }
+        eğer ad251(s)!=0 veya yol251(s)!=0 { ver 4; }
         değişken adlar: Dizi<metin> = ["Belge-00001.txt","Belge-00100.txt","Belge-05000.txt"];
         değişken i: tam32=0;
         için n: [1,100,5000] {

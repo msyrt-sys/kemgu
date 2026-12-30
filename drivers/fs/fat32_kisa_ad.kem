@@ -33,9 +33,22 @@ işlev doldur(s: metin, n: tam32) -> metin {
 }
 işlev fat_kisa_ad_kullanimda(ad: metin, mevcut: Dizi<metin>) -> mantıksal {
     değişken i: tam32 = 0;
+    // Üretilen aday daima büyük ASCII. ASCII dışı bayt ona eşit olamaz.
+    değişken n: tam32=metin_uzunluk(ad);
     iken i < dizi_boyut(mevcut) {
         değişken s: metin = dizi_al(mevcut, i);
-        eğer metin_esit(ad, buyuk_ascii(s)) { ver doğru; } i = i + 1;
+        eğer metin_uzunluk(s)==n {
+            değişken j: tam32=0;
+            değişken ayni: mantıksal=doğru;
+            iken j<n ve ayni {
+                değişken c: tam32=(metin_bayt(s,j) olarak tam32)&255;
+                eğer c>=97 ve c<=122 { c=c-32; }
+                ayni=c==(metin_bayt(ad,j) olarak tam32);
+                j=j+1;
+            }
+            eğer ayni { ver doğru; }
+        }
+        i=i+1;
     }
     ver yanlış;
 }

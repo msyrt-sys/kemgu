@@ -22,3 +22,8 @@ ile denetledim. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
   denetimi D100'ün 302/304 dolu yuvasını hesaba katmıyordu. Üç yuvalı
   yeni adın dizin uzatması ve silmeden sonra kalan kümesi de denetleniyor.
   İki fsck, 24 pencere, boz251 4–6 ilk bos, FSInfo, FSInfo. Seçici test_tumu.
+- [x] 4 · 19.28–19.29. ASCII ext2 adları, D5000 liste 33.738.997 →
+  6.507.152 komut. Kısa FAT adayını büyük harfe çevrilmiş yeni metin
+  ayırmadan karşılaştırma, D5000 oluşturma 53.318.825 → 35.695.658.
+  24 pencere, iki fsck ve boz251 7–9 bozuk UTF8, cakisma, katlama.
+  Seçici test_tumu önerdi.

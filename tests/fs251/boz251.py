@@ -9,6 +9,9 @@ BOZ = [
     ('ext2_degisim', 'i=(i/8+1)*8;', 'i=(i/8+5)*8;', 'ilk bos'),
     ('fat32_yaz', 'bos=bos+128;', 'bos=bos+127;', 'FSInfo'),
     ('fat32_yaz', 'eğer dene ve bayt_esit(grup,sifir)', 'eğer son-k==128', 'FSInfo'),
+    ('ext2_bicim', 'eğer c>127 { ascii=yanlış; }', 'eğer c>255 { ascii=yanlış; }', 'bozuk UTF8'),
+    ('fat32_kisa_ad', 'c<=122 { c=c-32; }', 'c<=122 { c=c; }', 'cakisma'),
+    ('yol_harf', '73 => { ver 305; }', '73 => { ver 105; }', 'katlama'),
 ]
 
 
