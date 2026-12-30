@@ -1,0 +1,4 @@
+tests/klavye278/*	calistir_arm_surucu_ssh
++tests/drivers/mk/278-klavye.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
+docs/drivers/codex278*	calistir_belge_baglari
+otomasyon/chatgpt/codex278*	calistir_belge_baglari
