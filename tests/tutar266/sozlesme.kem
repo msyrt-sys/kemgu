@@ -1,0 +1,34 @@
+kullan stdlib::sonuc::*;
+kullan stdlib::kesir::*;
+kullan stdlib::json::{json_ayristir, tirnak};
+
+// Devamın yanlış kolda çalışması da çıktıya yansır.
+işlev ekle(x: tam32) -> KSonuc<tam32, metin> {
+    yazdir_tam(x);
+    ver k_tamam(x + 1);
+}
+
+işlev main() -> tam32 {
+    değişken iyi: KSonuc<tam32, metin> = k_tamam(41);
+    değişken kotu: KSonuc<tam32, metin> = k_hata("eksik");
+    yazdir_metin(k_hata_ya_da(k_dene_tam(kotu, ekle), "olmamalı"));
+    yazdir_tam(k_ya_da(k_dene_tam(iyi, ekle), -1));
+    yazdir_tam(k_ya_da(k_alternatif(kotu, iyi), -1));
+
+    değişken ham: Dizi<tam32> = [2, 4];
+    değişken yarim = kesir_olustur(1, 2);
+    eğer değil kesir_gecerli_mi(ham) { ver 1; }
+    eğer kesir_esit_mi(ham, yarim) { ver 2; }
+    eğer değil kesir_esit_mi(kesir_olustur(2, 4), yarim) { ver 3; }
+    eğer kesir_esit_mi([0, 0], [0, 0]) { ver 4; }
+
+    değişken t = tirnak();
+    eşleş json_ayristir(metin_birlestir(t, metin_birlestir("\u0000", t))) {
+        hata(h) => { yazdir_metin(h); }
+        tamam(d) => { ver 5; }
+    }
+    eşleş json_ayristir(metin_birlestir(t, metin_birlestir("\u0001", t))) {
+        hata(h) => { ver 6; }
+        tamam(d) => { ver 0; }
+    }
+}

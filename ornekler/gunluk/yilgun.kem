@@ -1,0 +1,13 @@
+kullan ortak::*;
+kullan stdlib::zaman::{tarih_gecerli_mi, yilin_gunu};
+
+işlev main() -> tam32 {
+    eşleş sayilar(girdi()) {
+        hiç => { ver reddet(); }
+        değer(d) => {
+            eğer dizi_boyut(d) != 3 veya değil tarih_gecerli_mi(d[0], d[1], d[2]) { ver reddet(); }
+            yazdir_tam(yilin_gunu(d[0], d[1], d[2]));
+            ver 0;
+        }
+    }
+}

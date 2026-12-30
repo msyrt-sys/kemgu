@@ -1,0 +1,14 @@
+kullan ortak::*;
+kullan stdlib::temel::matematik::{ekok_dizi};
+
+işlev main() -> tam32 {
+    eşleş sayilar(girdi()) {
+        hiç => { ver reddet(); }
+        değer(d) => {
+            // İki periyodun çarpımı bile tam32 içine sığmalı.
+            eğer dizi_boyut(d) != 2 veya d[0] > 46340 veya d[1] > 46340 { ver reddet(); }
+            yazdir_tam(ekok_dizi(d));
+            ver 0;
+        }
+    }
+}

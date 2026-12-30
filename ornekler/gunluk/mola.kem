@@ -1,0 +1,8 @@
+kullan ortak::*;
+
+işlev main() -> tam32 {
+    eşleş dakika(girdi()) {
+        hiç => { ver reddet(); }
+        değer(n) => { yazdir_metin(saat(n + 15)); ver 0; }
+    }
+}

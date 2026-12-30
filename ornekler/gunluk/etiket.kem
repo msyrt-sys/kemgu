@@ -1,0 +1,11 @@
+kullan ortak::*;
+kullan stdlib::metin::{kirp, doldur_sol};
+
+işlev main() -> tam32 {
+    değişken s = girdi();
+    eğer metin_uzunluk(s) == 0 { ver reddet(); }
+    değişken t = kirp(s);
+    eğer t == "" { ver reddet(); }
+    yazdir_metin(doldur_sol(t, 6, "0"));
+    ver 0;
+}
