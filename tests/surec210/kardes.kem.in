@@ -1,0 +1,22 @@
+// BSS, öbeğin sonlarına yakın iki sayfa ve yığının ilk sayfası.
+// Adresler KG_ELF_* sınırlarından. Her baytı başka PID ile kirlet.
+küresel değişken damga210: tam64=0;
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken pid: tam64=sis_pid();
+    güvensiz {
+        eğer damga210!=0 { ver 40; }
+        damga210=pid;
+    }
+    değişken i: tam64=0;
+    iken i<12288 {
+        değişken a: tam64=0x54c00000+i;
+        eğer i>=8192 { a=0x54f00000+i-8192; }
+        eğer sis_bayt_al(a)!=0 { ver 41; }
+        sis_bayt_koy(a,((pid%251)+1) olarak tam32);
+        i=i+1;
+    }
+    eğer argc==1 { ver 0; }
+    kag_koy(0x54c00000,0,pid);
+    iken doğru { sis_uyu(1); }
+    ver 42;
+}

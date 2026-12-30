@@ -14,3 +14,8 @@ yalnız ilgili kapılar çalıştırılır.
    Sabit beş yaprağı da koruyunca x86-64 64.100. Her iki eşik geçildi.
    Seçici test_tumu verdi. PCID etkinliği kanıtlanmadı, CR3 sırası korundu.
    Önceki iki kaynak sınamasının çağrı kalıbı yeni imzalara uyarlandı.
+
+3. İlk PC denemesinde açılış istemi sonuç sanıldı. Console ile açılışı
+   bekleyince 6,18 sn içinde iki mimaride QMP 2 vCPU, 12 kirletme ve
+   iki canlı PID doğrulandı. Ortak RX, ayrı 520/4610 RW sayfa, koruma,
+   çekirdek erişimi ve derlenmiş TLB sırası geçti. Seçici test_tumu verdi.
