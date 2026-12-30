@@ -54,3 +54,18 @@ tarayıcısıyla tavan 25008553 → 11252859, sag_alt 24031287 → 22393674,
 ters_sar 22305857 → 15150729. Tam kare referansında satır kısaltma
 devre dışı. calistir_masa261 hazır çekirdekle 37,68 sn, 48/48 ve
 10/10 kare.
+
+### Regresyon ve ek bozmalar
+
+21.10–21.19 · Hazır ARM çekirdeğiyle seri geçiş, tümü rc 0. Atlanan
+kapı yok. calistir_masa254 28 sn (42/42 ve FAT), calistir_masa248 62 sn
+(7 ölçüm, 1000 aç-kapa, 27 bozma), calistir_x86_masa100 103 sn,
+calistir_masa139 125 sn (21 ARM64 adımı, 144 GOP karesi, 68 tek
+piksel bozması), dalga43-kilit 64 sn (3131 tik), calistir_chatgpt_kopru
+65 sn (kart ve 323 test). masa231_boy 49 sn, ARM 1365064, PC 1551992.
+
+21.21 · Son calistir_masa261 ve boz.py birlikte 157,97 sn. 48/48.
+Sekiz davranış bozması ilk on rete kalici ekledi. Geçmişte yazıyı
+boş sayınca tavan (106,132), seçimde eski satırı boyamayınca saat
+(120,160) ilk farkları yakalandı. 47 senaryo ve 48 satırda yinelenen
+tek ad da ayrı ayrı reddedildi. Bozmalar geçici ELF'e uygulandı.

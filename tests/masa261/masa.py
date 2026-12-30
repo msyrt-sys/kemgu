@@ -11,7 +11,7 @@ from olc import eslik, screendump
 from dalga43_masaustu import ayar_dosyasi
 
 # Set 1 sayıları Dalga 254'teki tabloya göre. Unicode değerleri ord ile.
-SOL, SAG, ALT, UST = 331, 333, 336, 328
+SOL, SAG, ASAGI_OK, UST = 331, 333, 336, 328
 YUKARI, ASAGI = 329, 337
 ADET = 1000
 DILIM = -(3*60+30)
@@ -51,7 +51,7 @@ def senaryolar():
     yield 'canli', ['a'], 't.geri==0 ve kag_esit(satir_metni(t.duzen),"taşa")'
 
     yield 'ayar', ['ac135=MENU_AYARLAR;', HOME], 'erisim.sec==0 ve erisim.kisisel ve erisim.kurulu'
-    yield 'saat', [ALT]*4+[ENTER], 'erisim.duzen==4'
+    yield 'saat', [ASAGI_OK]*4+[ENTER], 'erisim.duzen==4'
     yield 'gecersiz', ['+14:01', ENTER], 't.kutu.tur==KUTU_HATA ve erisim.sistem.saat_dakika==180'
     yield 'iptal', [ESC, ENTER, '12', ESC], 'erisim.duzen<0 ve erisim.sistem.saat_dakika==180'
     yield 'eksi', [ENTER, '-03:30', ENTER], f'erisim.sistem.saat_dakika=={DILIM} ve t.kutu.tur==0'
@@ -62,6 +62,8 @@ def senaryolar():
     yield 'izle', [ALT_F4, COCUK], 't.tur==MENU_IZLEYICI ve t.gorev.onay==0 ve dizi_al(t.gorev.pidler,7)==pid261'
     yield 'son', [END], 't.gorev.sec==pid261'
     yield 'pid', [ctrl('c')], 'kag_esit(pano,tam_metin(pid261)) ve t.kutu.tur==0'
+    # Önceki PID kopyası hatalıysa reddi sakla ve kutuyu kapat.
+    # Böylece onay senaryoları da aynı koşumda ölçülebilir.
     yield 'onay', ['eğer t.kutu.tur==KUTU_HATA { masa_tus_yolla(olay,1,0,0); }', END, 339], 't.gorev.onay==pid261 ve t.kutu.tur==KUTU_ONAY'
     yield 'kilit', [HOME], 't.gorev.onay==pid261 ve t.gorev.sec==pid261'
     yield 'vazgec', [ESC], 't.gorev.onay==0 ve t.kutu.tur==0 ve masa_son_pid(&t)==pid261'
@@ -96,7 +98,7 @@ def olaylar(adim):
         yield adim
     elif isinstance(adim, tuple) and len(adim) == 6:
         yield ' '.join(f'term_sayi_koy(olay,{i},({v}) olarak tam64);' for i, v in enumerate(adim))
-    elif isinstance(adim, str) and len(adim)>1:
+    elif isinstance(adim, str) and len(adim) > 1:
         for c in adim:
             yield from olaylar(c)
     elif isinstance(adim, str) and adim in '+-:':
@@ -157,7 +159,7 @@ işlev bekle261(olay: tam64) {
     ac = oku(Path('tests/qemu/cizim135.kem.in'))
     giris = '''
         değilse {
-            eğer sira135==0 ve erisim.sistem.us {
+            eğer sira135==0 ve (erisim.sistem.us veya erisim.sistem.saat_dakika!=180) {
                 eğer KOSUL { kag_satir("KALICI261"); } değilse { kag_satir("RET261 kalici"); }
                 ver 0;
             }
@@ -183,7 +185,7 @@ işlev bekle261(olay: tam64) {
 def kos(w, s, olc=False):
     dizi = list(senaryolar())
     adlar = [ad for ad, _, _ in dizi]
-    assert len(set(adlar)) == len(adlar) >= 40
+    assert len(set(adlar)) == len(adlar) == 48
     p = w/'masaustu.kem'
     p.write_text(kaynak(s, dizi, not olc), encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
@@ -201,7 +203,7 @@ def kos(w, s, olc=False):
     def ac(ad, bitis, ek):
         with m.kabuk_ac(w/ad, Path('build/kem_os.img').resolve(), True, disk=disk,
                         ek=(*m.EK, '-no-reboot', *ek)) as (kabuk, q, _):
-            assert len(q.call('query-cpus-fast')) == 1
+            assert len(q.call('query-cpus-fast')) == 1 and not q.call('query-kvm')['enabled']
             m.yonetici_giris(kabuk)
             try:
                 if ad == 'ilk' and not olc:
@@ -226,7 +228,8 @@ def kos(w, s, olc=False):
                         eslik(isim, ham, gor('TAM261 '+isim))
                         print('RGB261', isim)
                         tablet.vurus('ret')
-                return bekle(ad, kabuk.seri.read_bytes, lambda x: bitis+b'\n' in x,
+                return bekle(ad, kabuk.seri.read_bytes,
+                             lambda x: bitis+b'\n' in x or b'RET261 kalici\n' in x,
                              sure=25, surec=kabuk.surec)
             finally:
                 print(kabuk.seri.read_bytes()[-1200:].decode('utf-8', errors='replace'))
@@ -243,12 +246,18 @@ def kos(w, s, olc=False):
     fat = m.veri_fat(disk)
     fat.verify_info()
     cfg = ayar_dosyasi(fat, 'sistem.cfg').splitlines()
-    assert b'saat_dilimi=-03:30' in cfg and b'klavye=tr-q' in cfg, cfg
+    for kayit in (b'saat_dilimi=-03:30', b'klavye=tr-q'):
+        anahtar = kayit.split(b'=')[0]+b'='
+        assert [s for s in cfg if s.startswith(anahtar)] == [kayit], cfg
     dosya = next(a for a in fat.get('/SISTEM') if a.lower() == 'masa-0')
     assert fat.get('/SISTEM/'+dosya) == bytes([3, 1])
     ikinci = ac('ikinci', b'KALICI261', [])
-    assert ikinci.count(b'KALICI261\n') == ikinci.count(b'GIRIS HAZIR') == 1
-    print('MASA261 FAT ve ikinci açılış tamam')
+    assert ikinci.count(b'GIRIS HAZIR') == 1
+    if b'RET261 kalici\n' in ikinci:
+        hata.append('kalici')
+    else:
+        assert ikinci.count(b'KALICI261\n') == 1
+        print('MASA261 FAT ve ikinci açılış tamam')
     return hata
 
 
