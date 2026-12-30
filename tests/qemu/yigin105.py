@@ -2,7 +2,7 @@
 from struct import unpack
 
 from dalga42_saglam_kahin import bos_baytlar
-from smp_kahin import bellek, sayac
+from smp_kahin import arm_fdler, bellek, sayac
 
 
 def tek_is(q, w, cekirdek):
@@ -12,7 +12,7 @@ def tek_is(q, w, cekirdek):
 
 
 def acik_fd(q, w, r):
-    return sum(sayac(q, w, r+160+16+i*48) == 1 for i in range(3, 16))
+    return len(arm_fdler(q, w, r)[1])
 
 
 def kullanici_okuyucu(q, w, r):

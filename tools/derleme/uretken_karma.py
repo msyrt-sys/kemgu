@@ -970,6 +970,12 @@ class Uretici:
                 return n, kor
         raise Olmaz
 
+    def kopyada(self, h):
+        """Atama kapanışın yakaladığı kopyada mı kalır (T022)? `x = ..` ve `x.a = ..` öyledir; öğe dışarıdaki dizinindir."""
+        while h.tur == 'alan':
+            h = h.k[0]
+        return self.bag.lam and h.tur == 'ad' and h.v in self.kap[0]
+
     @staticmethod
     def f_goz(i):
         def f(o, k):
@@ -1007,7 +1013,7 @@ class Uretici:
 
     def d_ata(self, d):
         h, kor = self.yol(True)
-        if islevli(h.t):      # yerel kapanış başvurulan nesneye kaçabilir (G004/G006)
+        if islevli(h.t) or self.kopyada(h):      # yerel kapanış başvurulan nesneye kaçabilir (G004/G006)
             raise Olmaz
         n = self.ifade(h.t, 2)
         if h.tur == 'göz' and self.sans(.3):
@@ -1023,7 +1029,7 @@ class Uretici:
     def d_korumali(self, d):
         """Dizi içindeki yapıya, onun içindeki diziye … inen yol üzerinde birkaç iş."""
         h, kor = self.yol(lambda t: (t[0] not in 'BT' or t[0] == 'B' and t[1].tur != 'yapı') and not islevli(t))
-        if not kor:
+        if not kor or self.kopyada(h):
             raise Olmaz
         s = [N(None, [0, ' = ', 1, ';'], [h, self.ifade(h.t, 2)], self.f_ata, False, 'atama')]
         if h.t[0] == 'Dizi':

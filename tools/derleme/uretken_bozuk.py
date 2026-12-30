@@ -68,6 +68,8 @@ def b_bagla(u):
 
 def b_ata(u):
     h, kor = u.yol(True)
+    if u.kopyada(h):      # T022 ile düşerdi, sınanan tip uyuşmazlığıdır
+        raise Olmaz
     return 'atama '+h.tur, *korumali(u, kor, [0, ' = ', 1, ';'], [h, yanlis(u, h.t)])
 
 
@@ -470,7 +472,7 @@ def b_kuresel(u):
 
 def b_kapanis(u):
     r = u.r
-    k = r.randrange(6)
+    k = r.randrange(7)
     a, b = r.sample(['tam32', 'metin', 'mantıksal', 'dtam8', 'kesirli64', 'tam64'], 2)
     if k == 0:
         return 'kapanış dönüş tipi', [f'değişken zf: işlev() -> {a} = || ', 0, ';'], [kesin(u, b)]
@@ -482,6 +484,8 @@ def b_kapanis(u):
         return 'kapanış çağrı tipi', [f'değişken zf = |zx: {a}| zx; değişken zv = zf(', 0, ');'], [kesin(u, b)]
     if k == 4:
         return 'kapanış çağrı sayısı', [f'değişken zf = |zx: {a}| zx; değişken zv = zf(', 0, ', ', 1, ');'], [kesin(u, a), kesin(u, b)]
+    if k == 5:
+        return 'kapanış kopyasına atama', [f'değişken zk: {a} = ', 0, '; değişken zf = || { zk = ', 1, '; };'], [kesin(u, a), kesin(u, a)]
     return 'işlev olmayanı çağırma', ['değişken zi = ', 0, '; zi();'], [kesin(u, a)]
 
 
