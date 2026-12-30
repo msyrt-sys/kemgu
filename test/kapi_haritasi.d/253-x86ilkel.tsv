@@ -1,0 +1,8 @@
+tests/x86ilkel253/*	calistir_x86_surucu_seri
++tests/drivers/mk/253-x86ilkel.mk	calistir_x86_surucu_seri calistir_kapi_kayit
++runtime/mimari/x86_64/kem_mmu_hw.kem	calistir_x86_surucu_seri calistir_kem_os_x86
++runtime/mimari/x86_64/kem_gc_yurut.kem*	calistir_x86_surucu_seri
++runtime/mimari/x86_64/kem_surec_hw.kem*	calistir_x86_surucu_seri
++runtime/mimari/x86_64/kem_bellek_harita.kem*	calistir_x86_surucu_seri
+docs/drivers/codex253*	calistir_belge_baglari
+otomasyon/chatgpt/codex253*	calistir_belge_baglari

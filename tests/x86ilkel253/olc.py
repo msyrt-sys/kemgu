@@ -106,11 +106,15 @@ def olc(w, x):
     return deger
 
 
+def sayac_kur(w):
+    sp.run(['cc', '-O2', '-Wall', '-Werror', '-shared', '-fPIC', D/'say.c',
+            '-o', w/'say.so'], check=True)
+
+
 def main():
     with tempfile.TemporaryDirectory(dir='build', prefix='olc253-') as t:
         w = Path(t).resolve()
-        sp.run(['cc', '-O2', '-Wall', '-Werror', '-shared', '-fPIC', D/'say.c',
-                '-o', w/'say.so'], check=True)
+        sayac_kur(w)
         print('mimari', 'boy', *ADLAR, sep='\t')
         for x in (False, True):
             v = olc(w, x)
