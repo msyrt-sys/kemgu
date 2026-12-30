@@ -35,3 +35,7 @@ Aynı kâhin önce sağlam, sonra bellekte tek değişiklikle çalıştı. Parç
 ## Ek ölçüm ve ikinci parçalama
 
 Ağ kapısı 271,84 sn, bunun 249,386 saniyesi LLVM. ARM56'daki 123 programın her birinin ELF üretimi ve yürütmesi sıralı kaldı, farklı programlar iki ayrı işçiye dağıtıldı. Bu bölüm başlamadan diğer ağ işleri biter. İlk ARM akışında altı ELF ve altı görev doğrulandı (20,64 sn). 208 18/18. Seçici ve 158 ara kontrolünde yüzey haritası ile satır numarası envanteri yenilemeyi bekliyor.
+
+## Önbellek sınırı
+
+Tarihsel ARM imajında bilinmeyen gömülü dosyayı ve kapalı önbellek kipini doğruladım. Bu durumda imaj özel dizinde üretilir. 208 19/19, 1,47 sn. 104'te yıldızlar tam göründü ama terminal 42,713 sn konak, 15,000 sn etkin süre sonunda gelmedi. Son görüntüden kök neden aranıyor.

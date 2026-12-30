@@ -87,3 +87,12 @@ class Urun(unittest.TestCase):
             imaj.write_bytes(b'AB')
             with self.assertRaisesRegex(ValueError, 'Bayat'):
                 oku()
+
+    def test_yabanci_ek(self):
+        from ramfb_eski import paylasilabilir
+        with patch.dict(os.environ, KEMGU_CEKIRDEK_ONBELLEK='1'):
+            self.assertTrue(paylasilabilir('.incbin "boot/kilavuz.dat"'))
+            self.assertFalse(paylasilabilir('.incbin "deney.dat"'))
+            self.assertFalse(paylasilabilir('.INCLUDE "ek.s"'))
+        with patch.dict(os.environ, KEMGU_CEKIRDEK_ONBELLEK='0'):
+            self.assertFalse(paylasilabilir(''))

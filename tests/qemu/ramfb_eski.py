@@ -2,6 +2,8 @@
 bozmalarını sınayan tarihsel deneyler için bağımsız bir konuk üret.
 Normal ARM imajını ve ELF masaüstü kapılarını değiştirme.
 """
+import atexit
+import os
 from urun208 import anahtar, depo, ortak
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -28,6 +30,17 @@ def yaz(w, kaynak=Path('build/kem_os_comb.kem')):
     return yol
 
 
+EKLER = ('boot/kabuk_yardim.dat', 'boot/kilavuz.dat')
+
+
+def paylasilabilir(kaynak):
+    if os.environ.get('KEMGU_CEKIRDEK_ONBELLEK') == '0':
+        return False
+    for yol in EKLER:
+        kaynak = kaynak.replace(f'.incbin "{yol}"', '')
+    return '.incbin' not in kaynak.lower() and '.include' not in kaynak.lower()
+
+
 def imaj(derleyici='build/codegen'):
     from ag_arm_derle import derle
     d = Path(shutil.which(derleyici) or derleyici)
@@ -35,9 +48,14 @@ def imaj(derleyici='build/codegen'):
     with TemporaryDirectory(dir=kok, prefix='rf-') as td:
         w = Path(td)
         kaynak = yaz(w)
+        if not paylasilabilir(kaynak.read_text(encoding='utf-8')):
+            # Çağıran img ve yanındaki ELF'i iş bitene kadar birlikte kullanır.
+            gecici = TemporaryDirectory(dir=kok, prefix='rf-ozel-')
+            atexit.register(gecici.cleanup)
+            return derle(Path(gecici.name), d, kaynak)
         girdiler = [kaynak, 'build/bm_a64_start.o', 'linker/bare-metal-aarch64.ld',
                     'test/strip_defined_declares.awk', 'tests/qemu/ag_arm_derle.py',
-                    'boot/kabuk_yardim.dat', 'boot/kilavuz.dat']
+                    *EKLER]
         ad = anahtar('ramfb', (d, 'awk', 'clang', 'llvm-nm', 'llvm-objcopy', 'ld.lld'),
                      girdiler, ('arm64', '-O2'))
         dosyalar = ('kem_os.img', 'kem_os.elf')
