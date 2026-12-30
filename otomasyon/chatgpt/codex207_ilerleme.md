@@ -76,3 +76,58 @@ ve havuz bitini arayan gözlemciyle aynı davranış ELF'si hem ccfc445e2
 hem de son çekirdekte 2 ve 4 vCPU'da geçti. Son calistir_ipc207
 43 sn (iç ölçüm 42,5 sn), 20 pencere, 24 çocuk turu, iki davranış
 dizisi, dört ayrı bozuk imaj. Seçici önizlemesi yine test_tumu.
+
+### Kapı sonuçları
+
+Her satır için `make -j1 -f Makefile -f tests/drivers/Makefile.drivers HEDEF`.
+Son koşumun dönüş kodu ve duvar süresi. Aynı anda tek QEMU.
+
+| Hedef | Kod | sn |
+|---|---:|---:|
+| `calistir_bm_x86_uefi_smp` | 2 | 0 |
+| `calistir_bm_x86_uefi_kabuk` | 0 | 181 |
+| `calistir_bm_x86_smp_surec_boru` | 0 | 117 |
+| `calistir_bm_x86_surec_abi` | 0 | 4 |
+| `calistir_ipc207` | 0 | 43 |
+| `calistir_kesme203` | 0 | 39 |
+| `calistir_cekirdek200` | 0 | 34 |
+| `calistir_ag199` | 0 | 60 |
+| `calistir_onbellek197` | 0 | 51 |
+| `calistir_kem_os_arm` | 0 | 27 |
+| `calistir_arm_http111` | 0 | 30 |
+| `calistir_kapi_kayit` | 0 | 4 |
+| `calistir_kapi178` | 0 | 2 |
+| `calistir_kapi_kapsam` | 0 | 1 |
+| `calistir_bm_x86_soket` | 0 | 33 |
+| `calistir_kapi_butcesi` | 0 | 4 |
+| `calistir_tarif_tasinabilir` | 0 | 0 |
+| `calistir_altin_cikti` | 0 | 3 |
+| `calistir_sabotaj158` | 0 | 3 |
+| `calistir_uretilenler` | 0 | 8 |
+| `calistir_chatgpt_kopru` | 0 | 61 |
+| `calistir_belge_baglari` | 0 | 1 |
+| `calistir_belge154` | 0 | 6 |
+| `lint` | 0 | 11 |
+
+Görev ve paralel ekin istediği 21 addan 20'si geçti. Tek eksik ad
+`calistir_bm_x86_uefi_smp`. Ek olarak SMP boru, süreç ABI ve PC
+soket kapıları geçti. Köprüde kart ve 323 test, altın çıktı kapısında
+4.577 satır ve sıfır fark, lint uyarısız. ARM açılışlarında 1 GiB
+ve altında üst bellek alt testi atlandı. Bütçe kapısında shellcheck
+kurulu olmadığı için bir koşucu testi atlandı. Sabotaj158 geniş
+koşum kaydı olmadığını bildirdi. Geniş takım başlatılmadı.
+
+Kayıt ve 178 ilk denemede henüz Git dizinine alınmamış mk yolunu
+ölü gördü. Yeni dosyalar dizine alındıktan sonra ikisi de geçti.
+Sabotaj158 ve üretilenler ilk denemede eski tabloları bildirdi.
+Kapanışta `python3 -B tools/sabotaj/denetle.py --yaz` beş dolaylı
+şablon çağrısını aday olarak ekledi. 917 kaydın 192'si statik olarak
+çözülemiyor. Dört üretim bozması doğrudan QEMU'da doğrulandı.
+`make -j1 uretilenler_yenile` 65 çıktı içinde yalnız yüzey haritasının
+takım satırını yeniledi. Kayıt grafında 207 çıkarılınca 435, eklenince
+436 kapı var. Taban belgesindeki 432 sayısı zaten gerideydi.
+İki araç çıktısı tek ayrı commit'te. Elle tablo düzeltmesi yapılmadı.
+
+03.46 TSİ · Yaklaşık 39 dakika. Kapsam ve git diff --check temiz.
+KVM süreleri gerçek x86 koşucusuna kalıyor. Push, PR, dal değişimi
+ve birleştirme yapılmadı.
