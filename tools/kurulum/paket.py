@@ -37,6 +37,7 @@ def icerik(ara):
     subprocess.run(["clang", "-std=c11", "-O3", "-c", "runtime/kdl_runtime.c",
                     "-o", nesne], cwd=KOK, check=True)
     paket = {
+        "Kurulum.md": (0o644, oku("tools/kurulum/Kurulum.md")),
         "SURUM": (0o644, (SURUM + "\n").encode()),
         "bin/kemgu": (0o755, oku("build/kemgu")),
         "runtime/kdl_runtime.o": (0o644, nesne.read_bytes()),

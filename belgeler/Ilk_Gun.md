@@ -1,5 +1,8 @@
 # İlk günün sonunda bir program yaz
 
+Linux için ilk saat arşivin varsa [paket kılavuzuyla](../tools/kurulum/Kurulum.md) başla.
+Kurulumdan sonra aynı terminalde iki dosyalı projeyi çalıştırabilirsin.
+
 Sabah [ilk programı](../README.md#ilk-program) çalıştır. Sonucu 42'den 21'e
 indiren satırı bul. Sonra [akış dersinde](kitap/02-akis.md) döngüyle
 sayıları toplamayı öğren. Öğleden sonra [bir paket başlığı oku](kitap/20-c.md).

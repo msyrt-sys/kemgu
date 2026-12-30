@@ -3,6 +3,8 @@ from hashlib import sha256
 from pathlib import Path
 import os
 import platform
+import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -118,6 +120,40 @@ def araclar(kok, dizin, ortam):
     print("Araçlar OK · eksik, eski, okunamayan Clang ve eksik LLD")
 
 
+def ilk_saat(kok, dizin):
+    # Arşiv dışında yalnız sistem araçları ve boş ev. Depo okumasını da
+    # kapatıp gerçekten engellendiğini sınamadan örneklere geçme.
+    oda = dizin / "temiz oturum"
+    oda.mkdir()
+    ev = oda / "Yeni ev"
+    ev.mkdir()
+    yol = oda / "yol"
+    yol.mkdir()
+    for ad in ("python3", "tar", "gzip", "sha256sum", "uname", "cp", "clang", "ld.lld"):
+        (yol / ad).symlink_to(shutil.which(ad))
+    ortam = dict(HOME=str(ev), PATH=str(yol), LC_ALL="C.UTF-8", TMPDIR=str(oda))
+    shutil.copyfile(dizin / "a" / (AD + ".tar.gz"), oda / (AD + ".tar.gz"))
+    subprocess.run(["clang", KOK / "tests/surum143/yalit.c", "-o", oda / "yalit"], check=True)
+    belge = (kok / "Kurulum.md").read_text(encoding="utf-8")
+    bloklar = re.findall(r"^```shell\n(.*?)^```$", belge, re.M | re.S)
+    dogrula([len(b.splitlines()) for b in bloklar] == [6, 6, 4, 1], "Eksik kılavuz adımı")
+    dogrula(not any(ev.iterdir()) and not oda.is_relative_to(KOK), "Oturum yalıtılmadı")
+    kos(oda, ortam, "./yalit", "python3", "-I", "-c",
+        "import sys; open(sys.argv[1])", KOK / "Makefile", hata="Permission denied")
+    komut = "printf '===\\n'\n".join(bloklar)
+    sonuc = kos(oda, ortam, "./yalit", "/bin/sh", "-ec", komut)
+    surum, ilk, proje, son = sonuc.split(b"===\n")
+    dogrula(surum == b"1.0.0-aday1\n" and not son, sonuc)
+    kaynak = (kok / "ornekler/ilk.kem").read_bytes()
+    # python3 -c 'print(6*7, [9,4,1,4].count(1), 4-1, *(2*n*9//10 for n in (15,20)))'
+    dogrula(ilk.startswith(kaynak + b"OK:") and ilk.endswith(b"\n42\n42\n"), ilk)
+    dogrula(proje == b"1\n3\n27\n36\n", proje)
+    dogrula(not (ev / ".local/kemgu").exists() and (oda / "ilk.kem").read_bytes() == kaynak,
+            "Kaldırma sonucu farklı")
+    dogrula(kos(oda, ortam, "./yalit", "./hesap") == b"27\n36\n", "Bağımsız proje")
+    print("Temiz ev OK · depoya erişim yok · 17 adım · 42, 42, 1, 3, 27, 36")
+
+
 def ana():
     with TemporaryDirectory(prefix="kurulum244-") as td:
         dizin = Path(td).resolve()
@@ -127,6 +163,7 @@ def ana():
         ortam = {"HOME": str(ev), "PATH": os.defpath, "LC_ALL": "C.UTF-8", "TMPDIR": str(dizin)}
         kurulum(kok, dizin, ortam)
         araclar(kok, dizin, ortam)
+        ilk_saat(kok, dizin)
         print("KURULUM244 OK", kok.name)
 
 
