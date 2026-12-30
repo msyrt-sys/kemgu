@@ -1,20 +1,28 @@
 --- a/selfhost/codegen.kem
 +++ b/selfhost/codegen.kem
-@@ -25629,6 +25629,7 @@
+@@ -25629,6 +25629,15 @@
  // `t` tam tip dizgisidir. Kapanışta yalnız dönüş bağlamdır.
  işlev baglam_alir_mi(p: &değişken Ayr, v: tam32) -> mantıksal {
      eğer (dizi_al(p.a_tk, v) == TK_LAMBDA) veya ic_literal_mi(p, v) veya cagri_adi_mi(p, v, "vektor_yukle") { ver doğru; }
-+    eğer (dizi_al(p.a_tk, v) == TK_CAGRI) ve (dizi_al(p.a_cs, v) > 1) { ver yol_generic_cesit_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, v))); }
++    eğer (dizi_al(p.a_tk, v) == TK_CAGRI) ve (dizi_al(p.a_cs, v) > 1) {
++        eğer yol_generic_cesit_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, v))) {
++            değişken i: tam32 = 1;
++            iken i < dizi_al(p.a_cs, v) {
++                eğer dizi_literalli_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, v) + i)) { ver doğru; }
++                i = i + 1;
++            }
++        }
++    }
      ver (dizi_al(p.a_tk, v) == TK_TEKLI) ve (kurucu_dugumu(p, v) >= 0);   // [D-1387] `rd(&[300], &y)`
  }
  işlev baglam_ver(p: &değişken Ayr, v: tam32, t: metin) -> tam32 {
-@@ -25657,6 +25658,27 @@
+@@ -25657,6 +25666,27 @@
      eğer (fg_bul(p, fad) < 0) veya (tn_generic_icerir(p, fn_ptn_bul(p, fad, j)) == yanlış) { ver 0; }
      // `krg(&C2 { a: krg(..) })`: tek argüman, açık tip yok, dizi yok; verilecek bağlam da yok
      eğer (dizi_al(p.a_tk, v) == TK_TEKLI) ve (dizi_al(p.a_cs, idx) == 2) ve (tf_bul(p, idx) < 0) { eğer dizi_literalli_mi(p, v) == yanlış { ver 0; } }
 +    // Bildirilen dönüşün tamamladığı parametreyi iç diziye ve kapanışa da ilet.
 +    değişken dt: tam32 = m4_bek_bul(p, idx);
-+    eğer (dt >= 0) ve (tf_bul(p, idx) < 0) ve ((dizi_al(p.a_tk, v) == TK_LAMBDA) veya dizi_literalli_mi(p, v)) {
++    eğer (dt >= 0) ve (tf_bul(p, idx) < 0) ve ((dizi_al(p.a_tk, v) == TK_LAMBDA) veya ((dizi_al(p.a_tk, v) == TK_TEKLI) ve dizi_literalli_mi(p, v))) {
 +        p.tb_haric = v;
 +        değişken a: Dizi<metin> = acik_ikame(p, idx, fad, tam_tip(p, dt));
 +        p.tb_haric = 0 - 1;
@@ -36,7 +44,7 @@
      ver baglam_ver(p, v, arg_beklenen_tam(p, idx, fad, j, v, yanlış));
  }
  // `v` argümanının (`j`. parametre; metotta `kendin` sayılır) beklenen tam tipi: tip parametrelerini öteki argümanlar bağlar.
-@@ -25670,6 +25692,12 @@
+@@ -25670,6 +25700,12 @@
      // Tek argümana başka argümandan kanıt gelmez; kendi kanıtı da yalnız dizi öğelerini birbirine uydurur (iç içe `ca(C2 { a: ca(..) })`de iş büyüyordu).
      değişken gerek: mantıksal = metot veya (dizi_al(p.a_cs, idx) != 2);
      eğer gerek == yanlış { gerek = dizi_literalli_mi(p, v); }
@@ -49,7 +57,7 @@
      eğer (dizi_al(p.a_tk, v) != TK_LAMBDA) ve gerek {
          değişken zayif: mantıksal = metin_icerir(tam_tur(p, v, 0), "?");
          p.tb_guclu = doğru;
-@@ -34902,7 +34930,11 @@
+@@ -34902,7 +34938,11 @@
  işlev m4_isaretle_yapi(p: &değişken Ayr, deger: tam32, tn: tam32) -> tam32 {
      eğer (deger < 0) veya (tn < 0) { ver 0; }
      değişken bl: tam32 = ref_literali(p, deger, tn);
@@ -62,7 +70,7 @@
      değişken k: tam32 = dizi_al(p.a_tk, deger);
      değişken kg: tam32 = kapanis_govde_bek(p, deger, tn);
      eğer kg >= 0 {
-@@ -35152,6 +35184,11 @@
+@@ -35152,6 +35192,11 @@
      değişken tk0: tam32 = dizi_al(p.cocuk, cb);   // [D-994] LR-2: dizi lineer (tekkez) eleman içeremez
      eğer cagri_adi_mi(p, tk0, "tekkez_olustur") veya tam_lin(p, tam_ifade(p, tk0)) { sekil_hata(p, idx, "LR002"); }
      değişken bek: metin = p.dizi_bek;
@@ -74,11 +82,11 @@
      eğer metin_esit(bek, "?") == yanlış {          // (a) bağlamlı yol
          değişken i: tam32 = 0;
          iken i < n {
-@@ -40702,6 +40739,7 @@
+@@ -40702,6 +40747,7 @@
                  değişken th_alan: tam32 = dizi_boyut(p.th_kod);   // [D-793] değerde hata?
                  p.dizi_bek_tn = dizi_eleman_tn(p, ftn);
                  eğer (ftn >= 0) ve ic_literal_mi(p, val) { p.yapici_bek = tip_str(p, ftn); }   // [D-1023] `Kutu { v: değer([..]) }`
-+                eğer (metin_baslar(gat, "?") == yanlış) ve ic_literal_mi(p, val) { baglam_ver(p, val, gat); }
++                eğer (metin_baslar(gat, "?") == yanlış) ve yapici_mi(p, val) ve dizi_literalli_mi(p, val) { baglam_ver(p, val, gat); }
                  lin_lam_izin_ver(p, val, ftn, yanlış);
                  kontrol_dugum(p, val);
                  p.yapici_bek = "";

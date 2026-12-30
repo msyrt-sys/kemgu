@@ -1,19 +1,6 @@
 --- a/selfhost/codegen.kem
 +++ b/selfhost/codegen.kem
-@@ -10487,8 +10487,10 @@
-         i = i + 1;
-     }
-     değişken g: tam32 = dizi_al(p.cocuk, cb + cs - 1);
--    değişken r: tam32 = 0 - 1;
--    eğer dizi_al(p.a_tk, g) == TK_BLOK { r = kapanis_ver_tn(p, g); } değilse { r = deger_tn(p, g); }
-+    değişken r: tam32 = kapanis_donus_tn(p, n);
-+    eğer r < 0 {
-+        eğer dizi_al(p.a_tk, g) == TK_BLOK { r = kapanis_ver_tn(p, g); } değilse { r = deger_tn(p, g); }
-+    }
-     eğer (p.tn_kip == 3) ve (r >= 0) ve (dizi_al(p.a_tk, g) == TK_BLOK) {
-         eğer (dizi_al(p.a_tk, r) == TK_TIP_BASIT) ve metin_esit(dizi_al(p.a_deg, r), "tam32") {
-             p.tn_kip = 0;
-@@ -11211,7 +11213,22 @@
+@@ -11211,7 +11211,23 @@
          }
          ver 0;
      }
@@ -32,6 +19,7 @@
 +            }
 +            dizi_ekle(im, stn);
 +            lb_yaz(p, lam, tn_uret(p, lam, "TIP_ISLEV", "", im));
++            lit_bagla(p, son_cocuk(p, lam), stn);
 +        }
 +    }
      eğer (k == TK_CAGRI) veya (k == TK_YOL) veya ((k == TK_LAMBDA) ve (dizi_al(p.a_tk, tn) == TK_TIP_ISLEV) ve (dizi_al(p.a_cs, tn) > 0)) {
