@@ -13,9 +13,9 @@ from olc import lig  # 202 karşılıklarını kaydeder.
 lig.TABAN = '0470e4f03316edd813049db19bc6f6a3f06de513'
 IS = lig.IS
 GRUP = {
-    'dizi': 'tablo.kur tablo.zincir eslem.bul dizi.benzersiz sirali.hizli_sirala sirali.artan sirali.ters',
+    'dizi': 'tablo.kur tablo.buyut tablo.zincir eslem.bul dizi.benzersiz sirali.hizli_sirala sirali.artan sirali.ters',
     'sayi': 'istatistik.sirala',
-    'metin': '''metin.cift metin.yok metin.uzun metin.sozluk metin.buyuk_i metin.bol_metin metin.kucukharf metin.buyukharf
+    'metin': '''metin.cift metin.yok metin.uzun metin.sozluk metin.sirala metin.buyuk_i metin.bol_metin metin.kucukharf metin.buyukharf
         metin.kod_noktalari metin.karma metin.tekrarla metin.birlestir_liste json.json_ayristir
         json.tam_oku json.tam_yaz json.kesir_oku json.kesir_yaz regex.ara regex.yok''',
     'dosya': 'dosya.cok_satir',
@@ -44,6 +44,17 @@ def isler():
         değişken toplam: tam64=0;
         için h: x { eşleş tablo_bul(a,h) { değer(v) => { toplam=toplam+(v olarak tam64); } hiç => { ver -1; } } }
         ver toplam;''', 'DON(kur215(b,x,0));','i','karma')
+    # Sabit kapasiteli tabloyu büyüten çağıranın yeniden yerleştirme gideri dahil.
+    kod = degistir(IS['tablo.kur'][0], 'değişken toplam: tam64=0;', '''
+        değişken büyük = tablo_olustur(4*n);
+        değişken j = 0;
+        iken j < 2*n {
+            eğer a[1+4*n+j] == 1 { tablo_koy(büyük,a[1+j],a[1+2*n+j]); }
+            j = j+1;
+        }
+        a = büyük;
+        değişken toplam: tam64=0;''')
+    IS['tablo.buyut'] = kod, 'DON(kur215(b,x,2));','i','karma'
     IS['tablo.zincir'] = ('eğer tablo_var_mi(x,0) { ver 1; } ver 0;',
         'int k=x->v[0];for(int i=0;i<k;i++){int f=x->v[1+2*k+i];'
         'if(!f)break;if(f==1&&!x->v[1+i])DON(1);}DON(0);','i','zincir')
@@ -100,12 +111,19 @@ def kur(d, grup, adlar):
     kaynak = degistir(kaynak, '    D *x=&dx,*y=&dy;', '#include "girdi215.h"\n    D *x=&dx,*y=&dy;')
     kaynak = degistir(kaynak, 'ns[i][tekrar/2]', 'ns[i][0]')
     kaynak = degistir(kaynak, 'if(strcmp(a.girdi,"yerinde"))tur[k]=boy>=262144?1:262144/boy;',
-        'if(strcmp(a.girdi,"yerinde")&&strcmp(a.girdi,"artan")&&strcmp(a.girdi,"azalan"))'
+        'if(strcmp(a.girdi,"yerinde")&&strcmp(a.girdi,"artan")&&strcmp(a.girdi,"azalan")&&strcmp(a.girdi,"yazi"))'
         'tur[k]=(!strcmp(a.girdi,"tam")||!strcmp(a.girdi,"kesir"))?1024:65536/boy;')
     kaynak = degistir(kaynak, 'kos(isler[i],8192,0);kos(isler[i],1048576,0);',
                       'kos(isler[i],2048,0);kos(isler[i],32768,0);')
     lig.yaz(d/'saat.c', kaynak)
+    # Metin karşılaştırıcısını üç kolda da aynı glibc qsort sürer.
+    yazi = 'metin.sirala' in adlar
+    adlar = [ad for ad in adlar if ad!='metin.sirala']
     baslik = lig.baslik(adlar, True)
+    if yazi:
+        satir = '{"metin.sirala","l","yazi",c_sirala215,k_sirala215,e_sirala215}'
+        baslik = degistir(baslik, 'static Satir isler[]={', 'static Satir isler[]={'+satir+',')
+        baslik = '#include "sirala215.h"\n'+baslik
     # Kesirli okumada kesir kısmını ve sıfırın işaretini de karşılaştır.
     if 'json.kesir_oku' in adlar:
         for on in ('','eski_'):
@@ -132,6 +150,8 @@ BOYLAR = (64,2048,32768)
 
 def yuk(ad, boy):
     # Sayı satırında düzenek tamponunu değil, karşılaştırılan yazımı bildir.
+    if ad == 'metin.sirala':
+        return boy
     tur = IS[ad][3]
     if tur == 'tam':
         return len(('123','-987654321','8123456789123456789')[BOYLAR.index(boy)])

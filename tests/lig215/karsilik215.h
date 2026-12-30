@@ -1,5 +1,6 @@
 // İki kat kapasite, açık adresleme, doğrusal yoklama, yarı dolu tablo.
-static R kur215(KdlBolge *b,D *x,int kume){
+static R kur215(KdlBolge *b,D *x,int kip){
+    int kume=kip==1;
     unsigned k=2*x->n;
     int *a=kdl_bolge_ayir(b,4*k),*v=kume?NULL:kdl_bolge_ayir(b,4*k);
     unsigned char *dolu=kdl_bolge_ayir(b,k);
@@ -7,15 +8,32 @@ static R kur215(KdlBolge *b,D *x,int kume){
     D *d=kume?dizi(b,x->n):NULL;
     if(d)d->n=0;
     int64_t toplam=0;
-    for(int tur=0;tur<(kume?1:2);tur++)for(int j=0;j<x->n;j++){
+    for(int j=0;j<x->n;j++){
         int h=x->v[j];
         unsigned i=((uint32_t)h*2654435761u)&(k-1);
         while(dolu[i]&&a[i]!=h)i=(i+1)&(k-1);
-        if(tur){if(!dolu[i])abort();toplam+=v[i];}
-        else{
-            if(d&&!dolu[i])d->v[d->n++]=h;
-            dolu[i]=1;a[i]=h;if(v)v[i]=h;
+        if(d&&!dolu[i])d->v[d->n++]=h;
+        dolu[i]=1;a[i]=h;if(v)v[i]=h;
+    }
+    if(kip==2){
+        unsigned eski=k;
+        k*=2;
+        int *anahtar=kdl_bolge_ayir(b,4*k),*deger=kdl_bolge_ayir(b,4*k);
+        unsigned char *isaret=kdl_bolge_ayir(b,k);
+        memset(isaret,0,k);
+        for(unsigned j=0;j<eski;j++)if(dolu[j]){
+            unsigned i=((uint32_t)a[j]*2654435761u)&(k-1);
+            while(isaret[i])i=(i+1)&(k-1);
+            isaret[i]=1;anahtar[i]=a[j];deger[i]=v[j];
         }
+        a=anahtar;v=deger;dolu=isaret;
+    }
+    if(!kume)for(int j=0;j<x->n;j++){
+        int h=x->v[j];
+        unsigned i=((uint32_t)h*2654435761u)&(k-1);
+        while(dolu[i]&&a[i]!=h)i=(i+1)&(k-1);
+        if(!dolu[i])abort();
+        toplam+=v[i];
     }
     return kume?(R)d:toplam;
 }

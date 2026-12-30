@@ -21,3 +21,16 @@ if(!strcmp(tip,"satir202"))for(int j=7;j<boy;j+=8)s[j]=10;
 if(!strcmp(tip,"onek"))t[0]='z';
 if(!strcmp(tip,"harf215"))for(int j=0;j<boy;j++)s[j]="aBcDeFgHjKLmNOPqRs"[j%18];
 if(!strcmp(tip,"utf215"))for(int j=0;j<boy-1;j+=512){s[j]=0xc3;s[j+1]=0xa7;}
+if(!strcmp(tip,"yazi")){
+    int adet215=boy/8;
+    S *l=kdl_bolge_ayir(b,adet215*sizeof(S));
+    for(int j=0;j<adet215;j++){
+        char *p=kdl_bolge_ayir(b,9);
+        for(int k=0;k<8;k++){
+            r215^=r215<<13; r215^=r215>>17; r215^=r215<<5;
+            p[k]='a'+r215%26;
+        }
+        p[8]=0;l[j]=p;
+    }
+    dx=(D){(int*)l,adet215,adet215,sizeof(S),b};
+}
