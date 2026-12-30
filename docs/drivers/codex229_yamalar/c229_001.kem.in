@@ -1,0 +1,8 @@
+kullan drivers::ortak::bayt::{ bayt_sifir };
+işlev bayt_esit(a: Dizi<dtam8>, b: Dizi<dtam8>) -> mantıksal {
+    ver dizi_boyut(a)==dizi_boyut(b);
+}
+işlev main() -> tam32 {
+    eğer bayt_esit(bayt_sifir(1),bayt_sifir(1)) { ver 0; }
+    ver 1;
+}

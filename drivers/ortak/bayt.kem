@@ -165,7 +165,12 @@ genel çıplak işlev bayt_adres(b: Dizi<dtam8>,bas: tam32,n: tam32) -> tam64 {
     ver *v+(bas olarak tam64);
 }
 // İki dizinin boyu ve bütün baytları eşit mi.
-genel çıplak işlev bayt_esit(x: Dizi<dtam8>,y: Dizi<dtam8>) -> mantıksal {
+// C229-001: yerel adaşın gizli bölge parametresini korumak için
+// çıplak gövdeye yalnız modül içinden, ayrı bir adla ulaş.
+genel işlev bayt_esit(x: Dizi<dtam8>,y: Dizi<dtam8>) -> mantıksal {
+    ver bayt_hizali_esit(x,y);
+}
+çıplak işlev bayt_hizali_esit(x: Dizi<dtam8>,y: Dizi<dtam8>) -> mantıksal {
     değişken n: tam32=dizi_boyut(x);
     eğer dizi_boyut(y)!=n { ver yanlış; }
     değişken i: tam32=0;
