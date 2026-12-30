@@ -13,3 +13,8 @@ Ham günlükler yerel build/d254 altında.
    F3 ilerleme ve başa sarma, Ctrl+Sol, Ctrl+Shift+Z ve çoklu taşıma.
    Sarma başlangıcını önceki F3'ten bağımsız kılmak için Ctrl+End ekledim.
    Seçim test_tumu, çalıştırılmadı.
+
+2. 19.25 · Düzenleyici 22/22, tüm senaryolar 30/31. F3, Ctrl+Sol
+   ve Ctrl+Shift+Z için önceki kaynakta dört ret vardı. CTRL+Y,
+   Ctrl+G, 8192 satırlık belge, Ctrl+H, Alt+F4 ve FAT karşılaştırması
+   geçti. Kalan tek ret çoklu taşıma. Seçim test_tumu.

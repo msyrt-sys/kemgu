@@ -8142,6 +8142,11 @@ işlev belge_tus_icerik(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicod
         }
     } değilse eğer yaz ve (mod==0 veya mod==1) ve kod==63 {
         belge_calistir(&değişken b,is,mod==1);
+    } değilse eğer yaz ve mod==0 ve kod==61 {
+        eğer metin_uzunluk(b.aranan)==0 { b.girdi=BELGE_BUL; }
+        değilse { belge_bul(&değişken b,b.aranan); }
+    } değilse eğer yaz ve mod==3 ve kod==44 {
+        belge_kisayol(&değişken b,21,is);
     } değilse eğer yaz ve mod==0 ve kod==65 {
         belge_denetle(&değişken b,is);
     } değilse eğer yaz ve mod==3 ve kod==31 {
@@ -8155,7 +8160,7 @@ işlev belge_tus_icerik(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicod
             eğer (mod&1)!=0 ve b.sec<0 { b.sec=b.t.yer; }
             eğer (mod&1)==0 { b.sec=-1; }
         }
-        eğer (kod==331 veya kod==333) ve (mod&3)==3 {
+        eğer (kod==331 veya kod==333) ve (mod&2)!=0 {
             b.t.yer=du_sozcuk_adim(&değişken b.t,b.t.yer,kod==333);
         } değilse eğer kod==331 { b.t.yer=du_geri(&değişken b.t,b.t.yer); }
         değilse eğer kod==333 { b.t.yer=du_ileri(&değişken b.t,b.t.yer); }
