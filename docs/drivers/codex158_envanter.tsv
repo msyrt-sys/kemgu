@@ -460,6 +460,10 @@ tests/hiz195/incele185.py	25	?	aday	degistir(p / \"kapi.py\", ad + \"h?\", ad + 
 tests/hiz195/kapi.py	94	?	aday	ll = derle(d, \"boz_\" + ad, metin.replace(once, sonra))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz195/secmeli.py	15	?	aday	return s.replace(ESKI, \"grup_baslangic(h, boy)\") + \"\\n\" + oku(KOK / \"grup.kem.in\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz195/secmeli.py	57	?	aday	if s.count(eski) != 1 or kos(d, \"dar\", s.replace(eski, \"alt\")+govde) == bekle:	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/html264/boz.py	28	?	aday	yol.write_text(s.replace(eski, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/html264/boz.py	48	?	aday	s = degis(s, eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/html264/boz.py	77	?	aday	p.write_text(s.replace('iken k<128', 'iken k<127'), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/html264/masa264.py	62	?	aday	s = degis(s, isaret, isaret+' bekle261(olay);')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/http249/eslik.py	36	?	aday	oku = oku.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/http249/eslik.py	95	?	aday	bozuk = calistir(w, kod.replace('s.kapat=h.kapat;', 's.kapat=yanlış;'), veri)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/http249/olc249.py	32	?	aday	kod = kod.replace(ara, 'qemu_plugin_tb_n_insns(tb) + ((uint64_t)(alt && pc == tablo[alt].bas) << 32));')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
