@@ -53,3 +53,11 @@ Ek tur 3. 19.36 · Düzenleyici istemi için aynı yöntem. Tümünü
 değiştir 47628023 → 14514361, tek değiştir 47535186 → 14421524,
 8192. satıra git 33396979 → 14037326. calistir_masa254 28 sn, 42/42,
 6 piksel bölgesi ve FAT. Aynı 13 hedef seçildi.
+
+19.45 · Son sürümde `/home/msyrt/sinirli.sh python3 -B tests/masa254/boz.py`
+94 sn. Üç ayrı geçici ELF'te sekiz bozma. Metin satırına ulaşmayan
+bir piksellik yeniden çizim, PSF denetiminde “Bul: çığ” ile reddedildi.
+Altı klavye bozması için beklenen altı ret ve bunlara bağlı altı ek ret,
+ön kontrol kaldırıldığında 33 adımda yalnız on_kontrol reddi.
+Geçici dizinler kapandı. Kaynak ve imajı farklı olan derlemeleri
+önbellek anahtarları ayırdı.
