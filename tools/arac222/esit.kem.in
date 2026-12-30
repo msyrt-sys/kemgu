@@ -1,0 +1,16 @@
+// Konumlar UTF-8 baytlarında sıfırdan başlar. -1 metnin sonudur.
+işlev bekle(beklenen: metin, gelen: metin) -> mantıksal {
+    eğer metin_esit(beklenen, gelen) { ver doğru; }
+    değişken a = metin_baytlari(beklenen);
+    değişken b = metin_baytlari(gelen);
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(a) ve i < dizi_boyut(b) ve a[i] == b[i] { i = i + 1; }
+    değişken x: tam32 = -1;
+    değişken y: tam32 = -1;
+    eğer i < dizi_boyut(a) { x = (a[i] olarak tam32) & 255; }
+    eğer i < dizi_boyut(b) { y = (b[i] olarak tam32) & 255; }
+    değişken satir = metin_birlestir("İlk fark, bayt ", tam_metin(i olarak tam64));
+    satir = metin_birlestir(satir, metin_birlestir(" beklenen ", tam_metin(x olarak tam64)));
+    yazdir(metin_birlestir(satir, metin_birlestir(" gelen ", tam_metin(y olarak tam64))));
+    ver yanlış;
+}
