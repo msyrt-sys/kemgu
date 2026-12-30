@@ -79,3 +79,14 @@ artık 3/3 kırmızı. 15, 16 ve 17 öğeli diziler de geçti. TUTAR266
 üst sınırları, iki rakam koşulu, gün sonu ve tam64 çarpım için
 altı ek bozma yakalandı. 65536 × 65536 tam32 içinde sıfıra sarıldığında
 iki farklı kesir eşit görünüyordu.
+
+## Kapsam · 22.46
+
+Yüzey haritasının ilk okumasında alt makefile'daki kapı kökten
+görülmedi ve 22 kaynak ölçümsüz çıktı. Köprünün kart yoluna gerçek
+dosyalarda tip denetimi ekledim. Eksik kaynak listesi kırmızı.
+İkinci okumada ölçümsüz kaynak kalmadı. Harita satırları commit
+sonrasında denetlendi. Yeni genel adı bellekte ekleyince oluşan
+sözleşme hatası C266-003 kaydında. Belge envanteri yalnız kök ve
+belgeler altındaki yeni Markdown dosyalarını sayıyor, bu dalgada
+yeni yol yok. Sabotaj158 ön denetimi beklenen bayat envanteri buldu.
