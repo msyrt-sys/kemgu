@@ -1,0 +1,12 @@
+kullan ortak::*;
+kullan stdlib::temel::matematik::{obeb_dizi};
+
+işlev main() -> tam32 {
+    eşleş sayilar(girdi()) {
+        hiç => { ver reddet(); }
+        değer(d) => {
+            yazdir_tam(obeb_dizi(d));
+            ver 0;
+        }
+    }
+}

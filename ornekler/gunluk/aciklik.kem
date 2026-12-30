@@ -1,0 +1,12 @@
+kullan ortak::*;
+kullan stdlib::temel::sayisal::{dizi_aralik};
+
+işlev main() -> tam32 {
+    eşleş sayilar(girdi()) {
+        hiç => { ver reddet(); }
+        değer(d) => {
+            yazdir_tam(dizi_aralik(d));
+            ver 0;
+        }
+    }
+}

@@ -1,0 +1,15 @@
+kullan ortak::*;
+kullan stdlib::metin::{son_indeks, kes, uzunluk};
+
+işlev main() -> tam32 {
+    değişken s = girdi();
+    eğer metin_uzunluk(s) == 0 { ver reddet(); }
+    eşleş son_indeks(s, ".") {
+        hiç => { ver reddet(); }
+        değer(i) => {
+            eğer i == 0 veya i + 1 == uzunluk(s) { ver reddet(); }
+            yazdir_metin(kes(s, i + 1, uzunluk(s) - i - 1));
+        }
+    }
+    ver 0;
+}

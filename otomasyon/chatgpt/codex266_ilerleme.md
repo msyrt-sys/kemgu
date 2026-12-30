@@ -28,3 +28,13 @@ kuralı gereği bu seçimde test_secili çalıştırılmadı.
 eşit sıklık, yinelenen hedef ve 33 öğe geçti. sirali_konum içinde
 küçük yerine küçük eşit seçilince farklı çıkan tüm satırlar doğrulandı.
 Seçim yalnız test_tumu.
+
+## 4 · 22.40
+
+20 günlük program, 60 girdi, 20 derlenebilir bozma kırmızı. İlk
+bozma betiği çok adlı içe aktarmayı saymadığı için durdu, sayaç
+düzeltildikten sonra tümü yeniden koştu. Yeni yardımcılar örneklerin
+ortak modülünde. Başvuru260 her yeni genel stdlib adını kapsam dışı
+elle yazılan sözleşmede ve ad envanterinde arıyor. Seçim yalnız test_tumu.
+Ek havuz ön ölçümünde aynı girdi kümesini kullanan ortanca, ortalama
+ve tepe değer birbirinin yerine geçince 6/6 sessiz kaldı.

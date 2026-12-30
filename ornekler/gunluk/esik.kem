@@ -1,0 +1,15 @@
+kullan ortak::*;
+kullan stdlib::arama::{alt_sinir};
+kullan stdlib::dizi::{sirala};
+
+işlev main() -> tam32 {
+    eşleş sayilar(girdi()) {
+        hiç => { ver reddet(); }
+        değer(d) => {
+            // Geçme puanına ulaşanların sayısı.
+            için x: d { eğer x > 100 { ver reddet(); } }
+            yazdir_tam(dizi_boyut(d) - alt_sinir(sirala(d), 60));
+            ver 0;
+        }
+    }
+}
