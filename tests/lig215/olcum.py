@@ -14,14 +14,14 @@ from olc import lig
 lig.TABAN = '0470e4f03316edd813049db19bc6f6a3f06de513'
 IS = lig.IS
 GRUP = {
-    'dizi': 'tablo.kur tablo.zincir dizi.benzersiz sirali.hizli_sirala sirali.artan',
+    'dizi': 'tablo.kur tablo.zincir eslem.bul dizi.benzersiz sirali.hizli_sirala sirali.artan',
     'sayi': 'istatistik.sirala',
     'metin': '''metin.cift metin.yok metin.bol_metin metin.kucukharf metin.buyukharf
         metin.kod_noktalari metin.tekrarla metin.birlestir_liste json.json_ayristir
         json.tam_oku json.tam_yaz json.kesir_oku json.kesir_yaz regex.ara regex.yok''',
     'dosya': 'dosya.cok_satir',
 }
-MODUL = {'dizi': 'temel/denetli sirali dizi tablo', 'sayi': 'temel/denetli sirali istatistik',
+MODUL = {'dizi': 'temel/denetli sirali dizi tablo eslem', 'sayi': 'temel/denetli sirali istatistik',
          'metin': 'metin json regex', 'dosya': 'dosya'}
 lig.GRUP.update(MODUL)
 
@@ -37,6 +37,8 @@ def isler():
     IS['sirali.artan'] = k, c, 'd', 'artan'
     IS['istatistik.sirala'] = ('ver ist_sirala_kopya(x);',
         'D *d=dizi(b,n);memcpy(d->v,x->v,4*n);qsort(d->v,n,4,sirala);DON(d);','d','karma')
+    IS['eslem.bul'] = ('ver eslem_bul_ya_da(x,y,-1,0) olarak tam64;',
+        'for(int i=0;i<n;i++)if(x->v[i]==-1)DON(y->v[i]);DON(0);','i','karma')
     IS['tablo.kur'] = ('''değişken a=tablo_olustur(2*n);
         için h: x { tablo_koy(a,h,h); }
         değişken toplam: tam64=0;
