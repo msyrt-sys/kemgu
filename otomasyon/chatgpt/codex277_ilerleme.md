@@ -14,3 +14,7 @@ seçtiğinde paralel koşum eki gereği test_secili çalıştırılmıyor.
 - [x] 3a · 02.41. Tek işaretsiz sınama ve alt bayt. 38 eşlik geçti. Derleyicide lex 2.041.612.404 → 1.825.227.806.
 - [x] 3b · 02.41. Boşluk ve yorumda ilk baytı yeniden kullanma. 38 eşlik geçti. Derleyicide lex 1.825.227.806 → 1.495.387.945.
 - [x] 3c · 02.42. Kimlik ilk baytı ve ASCII aralığı. Derleyicide lex 1.495.387.945 → 1.314.356.930. 38 eşlik geçti.
+- [x] 3d/e · 02.42. Dörderli ad özeti ve ham yazım. 38 eşlik geçti.
+  Kabukta fh_ozet 812.512.952 → 611.405.257. Birleşik ligde aynı
+  işlev 230.839 komut arttı. Lig yaz_str ve yb 8.985.906 → 6.198.191.
+  Seçici test_tumu. Tohumla bütün ara adımlar kuruldu.

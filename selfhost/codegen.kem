@@ -1018,7 +1018,18 @@ işlev yb(c: tam32) -> tam32 { yaz_bayt(c); ver 0; }
 işlev yaz_str(s: metin) -> tam32 {
     değişken n: tam32 = metin_uzunluk(s);
     değişken i: tam32 = 0;
-    iken i < n { yb(metin_bayt(s, i) olarak tam32); i = i + 1; }
+    // Tam gruplarda tek döngü sınaması. Son kısa parçayı aynı sırada işle.
+    iken i <= n - 4 {
+        yaz_bayt(metin_bayt(s, i) olarak tam32);
+        yaz_bayt(metin_bayt(s, i + 1) olarak tam32);
+        yaz_bayt(metin_bayt(s, i + 2) olarak tam32);
+        yaz_bayt(metin_bayt(s, i + 3) olarak tam32);
+        i = i + 4;
+    }
+    iken i < n {
+        yaz_bayt(metin_bayt(s, i) olarak tam32);
+        i = i + 1;
+    }
     ver 0;
 }
 // B5: LLVM sembol-adı yaz — ASCII-güvenli ([a-zA-Z0-9_.$-]) ise ham; aksi (Türkçe
@@ -5473,6 +5484,14 @@ işlev fh_ozet(s: metin) -> tam64 {
     // özelleştirmelerini aynı kovaya düşürüyordu. Her bayt sırayla katılır.
     değişken h: tam64 = 0;
     değişken i: tam32 = 0;
+    // Tam gruplarda tek döngü sınaması. Son kısa parçayı aynı sırada işle.
+    iken i <= n - 4 {
+        h = h * 131 + (metin_bayt(s, i) olarak tam64);
+        h = h * 131 + (metin_bayt(s, i + 1) olarak tam64);
+        h = h * 131 + (metin_bayt(s, i + 2) olarak tam64);
+        h = h * 131 + (metin_bayt(s, i + 3) olarak tam64);
+        i = i + 4;
+    }
     iken i < n {
         h = h * 131 + (metin_bayt(s, i) olarak tam64);
         i = i + 1;
