@@ -174,10 +174,24 @@ genel işlev ext_inode(b: Dizi<dtam8>,ofs: tam32,ext4: mantıksal,blok: tam32) -
 }
 
 genel işlev ext2_girdi(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32) -> sonuç<Ext2Girdi,metin> {
-    ver ext2_girdi_aranan(s,b,ofs,"");
+    ver ext2_girdi_sec(s,b,ofs,[],yanlış);
 }
 
 genel işlev ext2_girdi_aranan(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32,aranan: metin) -> sonuç<Ext2Girdi,metin> {
+    ver ext2_girdi_sec(s,b,ofs,ext2_hedef(aranan),doğru);
+}
+
+// Ad sınırından uzun bir arama için tek başına uzunluk yeterli.
+genel işlev ext2_hedef(ad: metin) -> Dizi<dtam8> {
+    değişken n: tam32=metin_uzunluk(ad);
+    eğer n>255 { n=256; }
+    değişken hedef: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(hedef,metin_bayt(ad,i) olarak dtam8); i=i+1; }
+    ver hedef;
+}
+
+genel işlev ext2_girdi_sec(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32,hedef: Dizi<dtam8>,indeksli: mantıksal) -> sonuç<Ext2Girdi,metin> {
     eğer ofs < 0 veya ofs >= s.blok_boyu veya (ofs&3)!=0 veya değil bayt_sinirda(b,ofs,8) {
         ver hata("ext2 kisa dizin kaydi");
     }
@@ -191,20 +205,30 @@ genel işlev ext2_girdi_aranan(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32,aranan: me
     eğer s.dosya_turu { n=oku_u8(b,ofs+6); }
     eğer n < 1 veya n > 255 veya n > kayit-8 veya no > s.inode_sayisi { ver hata("ext2 dizin kaydi"); }
     değişken i: tam32 = 0;
+    değişken ascii: mantıksal=doğru;
     iken i<n {
         değişken c: tam32 = oku_u8(b,ofs+8+i);
+        eğer c>127 { ascii=yanlış; }
         eğer c==0 veya c==47 { ver hata("ext2 dizin adi"); }
         i=i+1;
     }
     // Büyük dizinde yalnız aranan ad için UTF-8 metni ayır.
-    eğer metin_uzunluk(aranan)>0 {
-        değişken ayni: mantıksal=metin_uzunluk(aranan)==n;
+    // Doğrusal dizinde eşleşmeyen UTF-8 adlar da doğrulanmalıdır.
+    eğer (ascii veya indeksli) ve dizi_boyut(hedef)>0 {
+        değişken ayni: mantıksal=dizi_boyut(hedef)==n;
         i=0;
         iken ayni ve i<n {
-            ayni=(metin_bayt(aranan,i) olarak dtam8)==dizi_al(b,ofs+8+i);
+            ayni=hedef[i]==dizi_al(b,ofs+8+i);
             i=i+1;
         }
         eğer değil ayni { ver tamam(Ext2Girdi {inode:0,ad:"",sonraki:ofs+kayit}); }
+    }
+    // Sıfırsız ASCII zaten geçerli UTF-8. Her harf için metin kurma.
+    eğer ascii {
+        değişken ham: Dizi<tam8> = dizi_olustur(n);
+        i=0;
+        iken i<n { dizi_ekle(ham,b[ofs+8+i] olarak tam8); i=i+1; }
+        ver tamam(Ext2Girdi {inode:no,ad:metin_baytlardan(ham,0,n),sonraki:ofs+kayit});
     }
     değişken ad: metin = utf8_kodla(utf8_bayt_coz(b,ofs+8,n));
     // Geçersiz UTF-8 adlar başka bir dosyanın adıyla eşleştirilmez.

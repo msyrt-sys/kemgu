@@ -1,0 +1,86 @@
+// FSInfo sayacı ve ipucu yanlışsa bile gerçek FAT alanı belirleyicidir.
+// Python: her tam FAT32 grubunda 2048//4=512 bağlantı bulunur.
+kullan drivers::fs::fat32_imaj::{ imaj_bpb, imaj_dizin, imaj_konum, imaj_fat_oku };
+kullan drivers::ortak::bayt::{ yaz_le32, bayt_ekle };
+
+kullan drivers::fs::ext2_degisim::{ ext2_kopya };
+
+işlev sinir251() -> tam32 {
+    değişken kaynak: Dizi<dtam8> = [1,2,3,4];
+    değişken parca: Dizi<dtam8> = ext2_kopya(kaynak,1,2);
+    parca[1]=5 olarak dtam8;
+    eğer parca[0]!=2 veya kaynak[2]!=3 { ver hata251("kopya"); }
+    değişken b: Dizi<dtam8> = kopya(FA,2097152);
+    eşleş imaj_bpb(b) { hata(e)=>{ver hata251(e);} tamam(bp)=>{
+        değişken bos: tam64=oku_le32(b,512+488);
+        değişken ilk: tam64=2;
+        iken ilk<bp.kume_sayisi+2 ve imaj_fat_oku(b,bp,ilk)!=0 { ilk=ilk+1; }
+        değişken taban: tam32=bp.ayrilmis*512;
+        // Tek bir dolu girdi, hem önceki hem sonraki grup boş.
+        değişken o: tam32=taban+(2+4*512+7)*4;
+        yaz_le32(b,o,268435455);
+        yaz_le32(b,taban+(ilk olarak tam32)*4,2684354560);
+        yaz_le32(b,512+488,4294967295);
+        yaz_le32(b,512+492,4294967295);
+        eşleş dosya_yaz(b,"/D1/YENI",[]) {hata(e)=>{ver hata251(e);} tamam(v)=>{}}
+        eğer oku_le32(b,512+488)!=bos-1 veya oku_le32(b,512+492)!=ilk veya
+            oku_le32(b,7*512+492)!=ilk { ver hata251("karma FAT"); }
+        // Kök kümenin ilk on yedi baytı var. Eksik sonu sıfırla tamamla.
+        eşleş imaj_konum(bp,bp.kok_kume) {hata(e)=>{ver hata251(e);} tamam(ofs)=>{
+            değişken kisa: Dizi<dtam8> = dizi_olustur(ofs+17);
+            bayt_ekle(kisa,b,0,ofs+17);
+            yaz_u8(kisa,ofs+16,1);
+            eşleş imaj_dizin(kisa,bp,bp.kok_kume) {hata(e)=>{ver hata251(e);} tamam(r)=>{
+                eğer dizi_boyut(r.baytlar)!=512 veya dizi_boyut(r.konumlar)!=16 {ver hata251("seyrek boy");}
+                değişken i: tam32=0;
+                iken i<512 {
+                    eğer i<17 ve r.baytlar[i]!=kisa[ofs+i] {ver hata251("seyrek onek");}
+                    eğer i>=17 ve r.baytlar[i]!=0 {ver hata251("seyrek son");}
+                    eğer i%32==0 ve r.konumlar[i/32]!=ofs+i {ver hata251("seyrek yuva");}
+                    i=i+1;
+                }
+            } }
+        } }
+    } }
+    ver 0;
+}
+
+// D1 dizininin ilk (nokta) adını yalnız geri verilen blokta boz.
+işlev bozuk_oku(a: tam64,o: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken b: Dizi<dtam8> = kopya(a+o,n);
+    yaz_u8(b,8,195);
+    ver tamam(b);
+}
+
+// Dosya başka bloka taşınırken geçerli inode'un bloku her ara
+// bitmap yazmasında ayrılmış kalmalı. Denetim ölçümün dışında.
+işlev gecis_yaz(a: tam64,o: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eğer o==oku_le32(kopya(a+4096,4),0)*4096 {
+        eşleş ext2_super(kopya(a+1024,1024),16777216) {hata(e)=>{ver hata(e);} tamam(s)=>{
+        eşleş ext2_yol(a,oku251,s,["D1","Tasi"]) {hata(e)=>{ver hata(e);} tamam(no)=>{
+        eşleş ext2_inode_oku(a,oku251,s,no) {hata(e)=>{ver hata(e);} tamam(ip)=>{
+            değişken i: tam32=oku_le32(ip.veri,0) olarak tam32;
+            eğer ((b[i/8] olarak tam32)&(1<<(i%8)))==0 {ver hata("erken birak");}
+        } } } } } }
+    }
+    ver yaz251(a,o,b);
+}
+işlev kenar251(s: Ext2Super) -> tam32 {
+    eşleş ext2_yol(EX,oku251,s,["D1"]) {hata(e)=>{ver hata251(e);} tamam(no)=>{
+    eşleş ext2_inode_oku(EX,oku251,s,no) {hata(e)=>{ver hata251(e);} tamam(ip)=>{
+        eşleş ext2_dizin(EX,bozuk_oku,s,ip,"yok") {
+            hata(e)=>{eğer değil metin_esit(e,"ext2 dizin adi UTF-8") { ver hata251(e); }}
+            tamam(xs)=>{ver hata251("atlanmis UTF8");}
+        }
+    } } } }
+    değişken a: tam64=0x46000000;
+    atls_kopyala(a,EX,16777216);
+    değişken veri: Ext2Veri=Ext2Veri {adres:0,uzunluk:1,baytlar:[42 olarak dtam8]};
+    eşleş ext2_dosya_akisi(a,oku251,yaz251,esitle251,s,["D1","Tasi"],veri,ham251,doğru) {
+        hata(e)=>{ver hata251(e);} tamam(v)=>{}
+    }
+    eşleş ext2_dosya_akisi(a,oku251,gecis_yaz,esitle251,s,["D1","Tasi"],veri,ham251,yanlış) {
+        hata(e)=>{ver hata251(e);} tamam(v)=>{}
+    }
+    ver 0;
+}

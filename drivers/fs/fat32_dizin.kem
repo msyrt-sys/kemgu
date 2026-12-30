@@ -52,6 +52,9 @@ işlev lfn_ofset(i: tam32) -> tam32 {
 }
 işlev lfn_metin(b: Dizi<dtam8>, birim: tam32) -> metin {
     değişken n: tam32 = 0;
+    // Düşük baytları tarama sırasında biriktir. Yüksek birim görürsek
+    // bütün adı geçerli uzunlukla ortak UTF-16 çözücüsüne bırak.
+    değişken ad: Dizi<tam8> = dizi_olustur(birim);
     değişken ascii: mantıksal = doğru;
     değişken bitti: mantıksal = yanlış;
     iken n < birim ve değil bitti {
@@ -59,14 +62,11 @@ işlev lfn_metin(b: Dizi<dtam8>, birim: tam32) -> metin {
         eğer kod == 0 veya kod == 65535 { bitti=doğru; }
         değilse {
             eğer kod > 127 { ascii = yanlış; }
+            değilse eğer ascii { dizi_ekle(ad,kod olarak tam8); }
             n = n + 1;
         }
     }
     eğer değil ascii { ver utf8_kodla(utf16le_coz(b, 0, n)); }
-    // ASCII birimlerinin düşük baytları doğrudan UTF-8'dir.
-    değişken ad: Dizi<tam8> = dizi_olustur(n);
-    değişken i: tam32 = 0;
-    iken i < n { dizi_ekle(ad,b[2*i] olarak tam8); i=i+1; }
     ver metin_baytlardan(ad,0,n);
 }
 genel işlev dizin_coz(b: Dizi<dtam8>) -> sonuç<Dizi<DizinGirdisi>, metin> {

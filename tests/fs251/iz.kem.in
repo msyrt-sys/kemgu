@@ -1,0 +1,131 @@
+// Ortak işlemler üç ayrı imajda. Her dilim aynı temiz başlangıcı kullanır.
+kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz };
+kullan drivers::fs::fat32_sektor::{ FatSektor, FatSektorKaydi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_oku };
+kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_yaz_plan, fat_aynalari_grupla, fat_yaz_grubu };
+kullan drivers::fs::ext2_oku::{ ext2_oku };
+kullan drivers::ortak::bayt::{ bayt_esit, bayt_ekle, yaz_le32 };
+sabit SE: tam64=0x4c000000;
+sabit IZ: tam64=0x51000000;
+yapı Bolum251 { bas: tam64; }
+yapı KabukBag { bpb: Fat32Bpb; bolum: Bolum251; }
+
+// İz başlığı: imaj ve bayt konumu, uzunluk. Boşaltma uzunluğu sıfır.
+işlev kaydet(a: tam64,o: tam64,b: Dizi<dtam8>) -> mantıksal {
+    değişken n: tam32=dizi_boyut(b);
+    değişken h: Dizi<dtam8> = kopya(IZ,8);
+    değişken yer: tam64=oku_le32(h,0);
+    eğer yer+(n olarak tam64)+8>0x18000000 { ver yanlış; }
+    yaz_le32(h,0,a+o); yaz_le32(h,4,n olarak tam64);
+    atls_kopyala(IZ+8+yer,bayt_adres(h,0,8),8);
+    eğer n>0 { atls_kopyala(IZ+16+yer,bayt_adres(b,0,n),n olarak tam64); }
+    yaz_le32(h,0,yer+8+(n olarak tam64)); atls_kopyala(IZ,bayt_adres(h,0,4),4);
+    ver doğru;
+}
+işlev iz_yaz(a: tam64,o: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eğer değil kaydet(a,o,b) { ver hata("iz dolu"); }
+    ver yaz251(a,o,b);
+}
+işlev iz_esitle(a: tam64) -> sonuç<mantıksal,metin> {
+    eğer değil kaydet(a,0,[]) { ver hata("iz dolu"); }
+    ver tamam(doğru);
+}
+işlev vblk_flush(a: tam64) -> tam32 {
+    eğer kaydet(a,0,[]) { ver 0; } ver 1;
+}
+işlev ab_parca_siniri(a: tam64) -> tam32 { ver 8; }
+işlev av_fat_sektor_yaz(a: tam64,lba: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    ver iz_yaz(a,lba*512,b);
+}
+işlev av_fat_toplu_yaz(a: tam64,lba: tam64,p: Dizi<FatDegisiklik>,bas: tam32,n: tam32) -> sonuç<mantıksal,metin> {
+    değişken b: Dizi<dtam8> = dizi_olustur(n*512);
+    değişken i: tam32=0;
+    iken i<n { bayt_ekle(b,p[bas+i].veri,0,512); i=i+1; }
+    ver iz_yaz(a,lba*512,b);
+}
+işlev sektor251(k: KabukBag,y: metin,v: Dizi<dtam8>,is: tam32) -> tam32 {
+    eşleş fat_sektor_yeni(k.bpb) { hata(e)=>{ver hata251(e);} tamam(t)=>{
+        değişken f: FatSektor=t;
+        değişken tur: tam32=0;
+        iken tur<256 {
+            eğer is==2 {
+                eşleş fat_sektor_oku(&değişken f,y) {
+                    hata(e)=>{eğer değil metin_esit(e,"gerekli") {ver hata251(e);}}
+                    tamam(b)=>{eğer değil bayt_esit(b,v) {ver hata251("sektor oku");} ver 0;}
+                }
+            } değilse {
+                değişken op: FatYazIslem=FatYazIslem::Yaz(v);
+                eğer is==1 { op=FatYazIslem::DosyaSil; }
+                eşleş fat_yaz_plan(&değişken f,y,op) {
+                    hata(e)=>{eğer değil metin_esit(e,"gerekli") {ver hata251(e);}}
+                    tamam(p)=>{
+                        eşleş av_esitle(SE,k,p,f.kayitlar) { hata(e)=>{ver hata251(e);} tamam(ok)=>{ver 0;} }
+                    }
+                }
+            }
+            değişken l: tam64=f.gerekli;
+            eğer l<0 veya l>=k.bpb.toplam_sektor {ver hata251("sektor");}
+            eşleş fat_sektor_koy(&değişken f,l,kopya(SE+l*512,512)) {hata(e)=>{ver hata251(e);} tamam(ok)=>{}}
+            tur=tur+1;
+        }
+    } }
+    ver hata251("tur");
+}
+
+işlev adim251(s: Ext2Super,k: KabukBag,b: Dizi<dtam8>,x: tam32,t: tam64,is: tam32) -> tam32 {
+    değişken ad: metin=metin_birlestir("ödev-uzun-ad-",tam_metin(x olarak tam64));
+    değişken y: metin=metin_birlestir("/D1/",ad);
+    değişken p: Dizi<metin> = ["D1",ad];
+    değişken n: tam32=(t%1025) olarak tam32;
+    eğer t%13==0 {n=0;}
+    değişken v: Dizi<dtam8> = bayt_sifir(n);
+    değişken i: tam32=0;
+    iken i<n { yaz_u8(v,i,t+(i olarak tam64)); i=i+31; }
+    eğer is==0 {
+        değişken veri: Ext2Veri=Ext2Veri {adres:0,uzunluk:n,baytlar:v};
+        eşleş ext2_dosya_akisi(EX,oku251,iz_yaz,iz_esitle,s,p,veri,ham251,doğru) {hata(e)=>{ver hata251(e);} tamam(ok)=>{}}
+        eşleş dosya_yaz(b,y,v) {hata(e)=>{ver hata251(e);} tamam(ok)=>{}}
+    } değilse eğer is==1 {
+        eşleş ext2_dizin_isle(EX,oku251,iz_yaz,iz_esitle,s,p,Ext2DizinIslem::DosyaSil,1700000000) {hata(e)=>{ver hata251(e);} tamam(ok)=>{}}
+        eşleş dosya_sil(b,y) {hata(e)=>{ver hata251(e);} tamam(ok)=>{}}
+    } değilse {
+        eşleş ext2_yol(EX,oku251,s,p) {hata(e)=>{ver hata251(e);} tamam(no)=>{
+        eşleş ext2_inode_oku(EX,oku251,s,no) {hata(e)=>{ver hata251(e);} tamam(ip)=>{
+        eşleş ext2_oku(EX,oku251,s,ip,0,2048) {hata(e)=>{ver hata251(e);} tamam(g)=>{
+            eğer değil bayt_esit(g,v) {ver hata251("ext2 oku");}
+        } } } } } }
+        eşleş dosya_oku(b,y) {hata(e)=>{ver hata251(e);} tamam(g)=>{
+            eğer değil bayt_esit(g,v) {ver hata251("imaj oku");}
+        } }
+    }
+    ver sektor251(k,y,v,is);
+}
+
+işlev main() -> tam32 {
+    bildir("BAS251");
+    değişken ayar: Dizi<dtam8> = kopya(IZ-8,8);
+    değişken r: tam64=oku_le32(ayar,0);
+    değişken adet: tam32=oku_le32(ayar,4) olarak tam32;
+    değişken b: Dizi<dtam8> = kopya(FA,2097152);
+    değişken durum: Dizi<tam64> = [];
+    iken dizi_boyut(durum)<24 { dizi_ekle(durum,0); }
+    eşleş ext2_super(kopya(EX+1024,1024),16777216) {hata(e)=>{ver hata251(e);} tamam(s)=>{
+    eşleş bpb_coz(b) {hata(e)=>{ver hata251("bpb");} tamam(bp)=>{
+        değişken k: KabukBag=KabukBag {bpb:bp,bolum:Bolum251 {bas:0}};
+        değişken i: tam32=0;
+        iken i<adet {
+            r=r*48271%2147483647;
+            değişken x: tam32=(r%24) olarak tam32;
+            değişken is: tam32=0;
+            değişken t: tam64=durum[x];
+            eğer t==0 { t=r; durum[x]=t; }
+            değilse eğer (r/24)%3==0 { is=1; durum[x]=0; }
+            değilse { is=2; }
+            eğer adim251(s,k,b,x,t,is)!=0 { bildir(tam_metin(i olarak tam64)); ver 2; }
+            i=i+1;
+        }
+    } } } }
+    atls_kopyala(FA,bayt_adres(b,0,dizi_boyut(b)),dizi_boyut(b) olarak tam64);
+    bildir(tam_metin(adet olarak tam64)); bildir(tam_metin(oku_le32(kopya(IZ,4),0)));
+    bildir("OK251");
+    ver 0;
+}

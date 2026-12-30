@@ -1,5 +1,5 @@
 // FAT32 imaj erişimi: BPB toplamı fiziksel boyu, dizi ise sıfırla tamamlanan öneki temsil eder.
-kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32, yaz_u8, yaz_le32 };
+kullan drivers::ortak::bayt::{ bayt_ekle, bayt_sifir, oku_u8, oku_le32, yaz_u8, yaz_le32 };
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz, kume_sektoru };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
 kullan drivers::fs::fat32_bicimle::{ FAT32_IMAJ_SINIRI };
@@ -73,21 +73,24 @@ genel işlev imaj_zincir(imaj: Dizi<dtam8>, b: Fat32Bpb, ilk: tam64) -> sonuç<D
 genel işlev imaj_dizin(imaj: Dizi<dtam8>, b: Fat32Bpb, ilk: tam64) -> sonuç<DizinResmi, metin> {
     değişken zinc: Dizi<tam64> = [];
     eşleş imaj_zincir(imaj, b, ilk) { hata(e) => { ver hata(e); } tamam(v) => { zinc = v; } }
-    değişken baytlar: Dizi<dtam8> = [];
-    değişken konumlar: Dizi<tam32> = [];
+    // Zincir denetimi her kümeyi imaj sınırı içinde ve bir kez kabul eder.
+    değişken kb: tam32 = imaj_kume_bayt(b);
+    değişken boy: tam32 = dizi_boyut(zinc)*kb;
+    değişken baytlar: Dizi<dtam8> = dizi_olustur(boy);
+    değişken konumlar: Dizi<tam32> = dizi_olustur(boy/32);
     değişken i: tam32 = 0;
     iken i < dizi_boyut(zinc) {
         değişken k: tam64 = dizi_al(zinc, i);
         değişken ofs: tam32 = 0;
         eşleş imaj_konum(b, k) { hata(e) => { ver hata(e); } tamam(v) => { ofs = v; } }
+        değişken mevcut: tam32 = dizi_boyut(imaj)-ofs;
+        eğer mevcut < 0 { mevcut=0; }
+        eğer mevcut > kb { mevcut=kb; }
+        bayt_ekle(baytlar,imaj,ofs,mevcut);
+        // Seyrek imajın fiziksel önekinden sonraki baytlar sıfırdır.
+        iken mevcut < kb { dizi_ekle(baytlar,0 olarak dtam8); mevcut=mevcut+1; }
         değişken j: tam32 = 0;
-        iken j < imaj_kume_bayt(b) {
-            değişken v: tam32 = 0;
-            eğer ofs + j < dizi_boyut(imaj) { v = oku_u8(imaj, ofs + j); }
-            dizi_ekle(baytlar, v olarak dtam8);
-            eğer j % 32 == 0 { dizi_ekle(konumlar, ofs + j); }
-            j = j + 1;
-        }
+        iken j < kb { dizi_ekle(konumlar,ofs+j); j=j+32; }
         i = i + 1;
     }
     ver tamam(DizinResmi { baytlar: baytlar, konumlar: konumlar, zincir: zinc });
@@ -196,6 +199,10 @@ genel işlev imaj_kisa_alanlari(ks: Dizi<FatKayit>,ad: metin) -> sonuç<Dizi<met
 genel işlev imaj_bul(imaj: Dizi<dtam8>, b: Fat32Bpb, ilk: tam64, ad: metin) -> sonuç<FatKayit, metin> {
     değişken r: DizinResmi = dizin_resmi_bos();
     eşleş imaj_dizin(imaj, b, ilk) { hata(e) => { ver hata(e); } tamam(v) => { r = v; } }
+    ver imaj_resimde_bul(r,ad);
+}
+// Silen de aynı görüntüdeki yuvaları kullanır. Arada imaj değişmez.
+genel işlev imaj_resimde_bul(r: DizinResmi,ad: metin) -> sonuç<FatKayit,metin> {
     değişken ks: Dizi<FatKayit> = [];
     eşleş imaj_kayitlar(r) { hata(e) => { ver hata(e); } tamam(v) => { ks = v; } }
     değişken i: tam32=imaj_ad_sec(ks,ad);
