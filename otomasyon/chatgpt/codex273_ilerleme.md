@@ -94,3 +94,52 @@ dayanıklılık takımları çağrılmadı. Tek QEMU, make -j1, sinirli.sh.
   kitap8'i reddettirdi. tests/belge268/boz.py de 13 beklenen ret verdi.
 - 268, 264 ve 254 sırasıyla 41/41, 27/27 ve 42/42 geçti. PC masaüstü
   terminal, dosyalar, ayar ve izleyici geçti. Köprü kart + 323 test.
+
+## Kapanış · 01.51
+
+`/home/msyrt/sinirli.sh make -j1 -f Makefile -f tests/drivers/Makefile.drivers TABAN=h0/k121 HEDEF`
+ile başladım. calistir_kem_os_arm önkoşulu kurulduktan sonra
+D84_ARM_HAZIR=1 kullandım. ARM önyüklemesi GICv2 ve GICv3 ile geçti.
+Dört koşuda da RAM en çok 1 GiB olduğu için üst bellek alt sınaması
+atlandı. KEMGU KEM-OS OK dört kez geldi. Diğer kapılar için süreler
+make çağrısının tam saniye cinsinden duvar süresi.
+
+| Hedef | Saniye | Çıkış | Atlanan |
+|---|---:|---:|---:|
+| calistir_html273 | 18 | 0 | 0 |
+| calistir_arac271 | 24 | 0 | 0 |
+| masa231_boy | 45 | 0 | 0 |
+| calistir_belge268 | 29 | 0 | 0 |
+| calistir_html264 | 31 | 0 | 0 |
+| calistir_masa254 | 28 | 0 | 0 |
+| calistir_x86_masa100 | 77 | 0 | 0 |
+| calistir_chatgpt_kopru | 74 | 0 | 0 |
+| calistir_sabotaj158 | 3 | 0 | 0 |
+| calistir_kapi_kayit | 3 | 0 | 0 |
+| calistir_kapi178 | 4 | 0 | 0 |
+| calistir_kapi_kapsam | 1 | 0 | 0 |
+| calistir_uretilenler | 7 | 0 | 0 |
+| calistir_belge_baglari | 1 | 0 | 0 |
+| calistir_tarif_tasinabilir | 0 | 0 | 0 |
+| lint | 10 | 0 | 0 |
+
+- HTML273 önbellekli deney 16,57 sn. İki mimaride 74/74.
+  Önceki 43,91 sn koşusuyla IS273 satırları aynı. ARAC271 tekrarında
+  20,29 sn, her mimari 30/30 ve FAT 19/19.
+- HTML264 bağımsız 66 sayfada 0 fark, 5.000 kesme, 2.500 bayt
+  bozması. 268'in kesinti kancası yeni okuma adresini kullanıyor.
+- tools/sabotaj/denetle.py --yaz ile üç dolaylı çağrı eklendi.
+  Bunlar bellek ölçümü ve toplu kitaplık zamanlaması için geçici
+  kaynak değişimleri. 1.226 kayıt, statik olarak çözülemeyen 497,
+  hata 0. Geniş takımın yaş ölçümü yok.
+- uretilenler_yenile yalnız kapı yüzey haritasını yeniledi.
+  65 türev güncel. Harita satırlarının commit'inden sonra kayıt
+  denetimi 1.409 canlı satır ve 1.080 kapı buldu. Kapsam 631/631,
+  taşınabilir tarifler 243 dosya. Lint uyarısız.
+- Belge bağları 163 belgeyi doğruladı. Kök ve belgeler altında
+  yeni Markdown belgesi yok. Bu nedenle codex273_belgeler.tsv
+  Dalga 268 gibi yalnız sütun başlıklarını içeriyor.
+- Üretilen iki tablo ayrı son commit'e ayrıldı. h0/k121 farkındaki
+  görev dosyası 3b264c8f3'ten geliyor ve aynı kaldı. Derleyici,
+  çalışma zamanı ve kök Makefile değişmedi. Birleştirme, dal
+  değişikliği, push ve PR yok. Teslim takımını entegrasyon koşacak.
