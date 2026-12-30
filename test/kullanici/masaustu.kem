@@ -6432,7 +6432,18 @@ işlev masa_uygulama_bolge(ham: tam64,bolge: tam64,tur: tam64) {
                     eğer sis_bilgi(hedef,(*p).is)==0 { (*p).sonuc= -17; }
                     değilse eğer (*p).kip==62 { (*p).sonuc=sis_olustur_dizin(hedef); }
                     değilse eğer (*p).kip==63 { (*p).sonuc=dosya_kopyala(kaynak,hedef,(*p).is); }
-                    değilse { (*p).sonuc=sis_tasi(kaynak,hedef); }
+                    değilse {
+                        (*p).sonuc=sis_tasi(kaynak,hedef);
+                        eğer (*p).sonuc== -18 ve değil (*p).dizin_mi {
+                            // Yayın başarılı olmadan kaynağı silme. Kaynak
+                            // silinemiyorsa yalnız bizim açtığımız kopyayı kaldır.
+                            (*p).sonuc=dosya_kopyala(kaynak,hedef,(*p).is);
+                            eğer (*p).sonuc==0 {
+                                (*p).sonuc=sis_sil(kaynak);
+                                eğer (*p).sonuc!=0 ve sis_sil(hedef)!=0 { (*p).sonuc= -5; }
+                            }
+                        }
+                    }
                 }
             } değilse eğer tur==MASA_BOLGE_SURUKLE {
                 değişken p: *MasaSurukleYolu=ham olarak *MasaSurukleYolu;
@@ -7755,7 +7766,12 @@ işlev dosya_kopyala(kaynak: metin,hedef: metin,is: tam64) -> tam64 {
     değişken oku: tam64=sis_ac(kaynak,0);
     eğer oku<0 { ver oku; }
     değişken boy: tam64=sis_konumla(oku,0,2);
-    eğer boy<=65536 { sis_kapat(oku); ver sis_kopyala(kaynak,hedef); }
+    eğer boy<0 { sis_kapat(oku); ver boy; }
+    eğer boy<=65536 {
+        değişken k: tam64=sis_kopyala(kaynak,hedef);
+        // EXDEV: bağlar arasında da yalnız yeni hedefe akış aç.
+        eğer k!= -18 { sis_kapat(oku); ver k; }
+    }
     değişken r: tam64=sis_dosya_akis(oku,1,boy);
     eğer r!=0 { sis_kapat(oku); ver r; }
     değişken yaz: tam64=sis_ac(hedef,35);

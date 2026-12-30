@@ -11,9 +11,11 @@ from masa import ALT_F4, END, ENTER, ESC, HOME, KAYNAK, bekle, ctrl, degis, ekle
 import oturum104 as kur
 
 AD = 'İğde ağacı ve çiçekleri üzerine uzun bir çalışma.txt'
+UZUN = 'İstanbul-' + 'güneşli-çığ-'*10 + 'son.txt'
+DIS = {UZUN: bytes(range(256))*17, 'boş.txt': b''}
 SET = {'z.txt': b'z', 'a.txt': b'Ankara', 'aa.txt': bytes(range(256)), AD: 'gün ışığı'.encode()}
 VERI = {'set': SET, 'out': {}, 'dup': {'aa.txt': b'eski'}, 'cop': {'iki.txt': b'iki', 'bir.txt': b'bir'},
-        'bos': {}, 'hedef': {}}
+        'bos': {}, 'hedef': {}, 'al': {}, 'gel': {}}
 ALT, UST, SIL = 336, 328, 339  # Set 1, Dalga 254
 TUM = ctrl('a')
 TAM = 'kag_esit(d.ileti,"İşlem tamamlandı") ve t.kutu.tur==0'
@@ -64,6 +66,38 @@ def senaryolar():
     yield 'sirali_ters', [(HOME, 1)], 'd.sec==0 ve d.capa==3'
 
 
+    yield 'fat_ext_kopya', [ALT_F4, '@/ev/set', TUM, 63, '/mnt/y/al', ENTER], TAM+' ve dizi_boyut(d.girdiler)==4'
+    yield 'ext_fat_kopya', [ALT_F4, '@/mnt/y/ver', TUM, 63, '/ev/al', ENTER], TAM+' ve dizi_boyut(d.girdiler)==2'
+    yield 'ext_fat_tasi', [TUM, 64, '/ev/gel', ENTER], TAM+' ve dizi_boyut(d.girdiler)==0'
+    yield 'fat_ext_tasi', [ALT_F4, '@/ev/hedef', TUM, 64, '/mnt/y/git', ENTER], TAM+' ve dizi_boyut(d.girdiler)==0'
+
+
+def ext_kur(w):
+    kok = w/'kok'
+    for dizin in ('al', 'ver', 'git'):
+        (kok/dizin).mkdir(parents=True)
+    for ad, veri in DIS.items():
+        (kok/'ver'/ad).write_bytes(veri)
+    p = w/'y.img'
+    with p.open('wb') as f:
+        f.truncate(64*1024**2)
+    subprocess.run(['mke2fs', '-q', '-F', '-t', 'ext2', '-O', '^dir_index', '-b', '4096', '-d', kok, p], check=True)
+    return p
+
+
+def ext_denetle(w, bolum):
+    p = w/'son.img'
+    p.write_bytes(bolum.read())
+    subprocess.run(['e2fsck', '-fn', p], check=True)
+    kok = w/'son'
+    kok.mkdir()
+    subprocess.run(['debugfs', '-R', 'rdump / son', p], cwd=w, check=True)
+    assert {a.name for a in kok.iterdir()} == {'al', 'git', 'ver', 'lost+found'}
+    for klasor, dosyalar in {'al': SET, 'git': SET, 'ver': {}}.items():
+        assert {a.name: a.read_bytes() for a in (kok/klasor).iterdir()} == dosyalar, klasor
+    print('EXT281 tamam')
+
+
 def kaynak(s, dizi):
     olay, kontrol = [], []
     for ad, adimlar, kosul in dizi:
@@ -101,7 +135,7 @@ def kaynak(s, dizi):
 
 def denetle(fat):
     fat.verify_info()
-    for dizin, dosyalar in {**VERI, 'bos': {'çığ.txt': SET['z.txt']}, 'hedef': SET, '.cop': {}}.items():
+    for dizin, dosyalar in {**VERI, 'bos': {'çığ.txt': SET['z.txt']}, 'al': DIS, 'gel': DIS, '.cop': {}}.items():
         kok = '/'+(dizin.upper() if dizin in VERI else dizin)
         adlar = set(fat.get(kok)) - {'.', '..'}
         assert adlar == dosyalar.keys(), (kok, adlar, dosyalar.keys())
@@ -112,7 +146,7 @@ def denetle(fat):
 def kos(w, s, olc=False):
     dizi = list(senaryolar())
     adlar = [a for a, _, _ in dizi]
-    assert len(set(adlar)) == len(dizi) == 40
+    assert len(set(adlar)) == len(dizi) == 44
     p = w/'masaustu.kem'
     p.write_text(kaynak(s, dizi), encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
@@ -124,7 +158,8 @@ def kos(w, s, olc=False):
     subprocess.run(['mkfs.fat', '-F', '32', '-s', '1', fat], check=True)
     veri['sistem'] = {'kullanicilar': kur.kayit('yon', 0, 0, 'deneme43')}
     kur.dosyali_fat(fat, veri, bos_taban=bytearray(fat.read_bytes()))
-    esp, _ = kur.gpt(disk, [(w/'esp.fat', 0, kur.ESP), (fat, 0, kur.DATA)])
+    esp, _, yaz = kur.gpt(disk, [(w/'esp.fat', 0, kur.ESP), (fat, 0, kur.DATA),
+                                 (ext_kur(w), 0, kur.DATA)])
     kur.kurulu_esp(esp)
     ek, say = eklenti(w, adlar) if olc else ([], None)
     with m.kabuk_ac(w/'q', Path('build/kem_os.img').resolve(), True, disk=disk,
@@ -133,6 +168,7 @@ def kos(w, s, olc=False):
         try:
             m.yonetici_giris(c)
             c.bekle(kur.ISTEM)
+            c.komut('bagla ext2-rw virtio0p3 /mnt/y', b'')
             b = c.komut('baslat d281 oturum', sure=30)
         finally:
             print(c.seri.read_bytes()[-2200:].decode('utf-8', errors='replace'))
@@ -146,6 +182,7 @@ def kos(w, s, olc=False):
     print('DOSYA281', len(adlar)-len(hata), '/', len(adlar), hata)
     denetle(m.veri_fat(disk))
     print('FAT281 tamam')
+    ext_denetle(w, yaz)
     return hata
 
 
