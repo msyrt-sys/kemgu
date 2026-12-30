@@ -56,6 +56,44 @@ def tekrar(cg):
             raise ValueError(f"Tekrar sayısı farklı {s} {insan}")
 
 
+def kurtarma(cg, bozuk):
+    # Hatalı desen bloğu erken kapatır. 'ver' aslında işlevin içindedir.
+    _, s = kos(cg, "--check", govde("eşleş 1 { K { 5 } => 1; } ver;"), 1)
+    if "hata[P214]" not in s or "hata[P001]" not in s or ("Dönüş deyimini işlevin içine" in s) != bozuk:
+        raise ValueError(f"Kurtarma tanısı yanlış {s}")
+    with TemporaryDirectory(dir="build") as td:
+        d = Path(td)
+        giris = d / "ana.kem"
+
+        def yaz(ad, metin):
+            (d / ad).write_text(metin + "\n", encoding="utf-8", newline="")
+
+        def dene(rc):
+            p = sp.run([cg, "--check", giris], capture_output=True, encoding="utf-8", timeout=5)
+            if p.returncode != rc or (rc and not p.stderr.startswith("hata[T002]")):
+                raise ValueError(f"İçe aktarma rc={p.returncode} {p.stderr}")
+            return p.stderr
+
+        yaz("ana.kem", "kullan bir::{f};")
+        yaz("bir.kem", "genel kullan iki::{f};")
+        yaz("iki.kem", "genel kullan bir::{f};")
+        s = dene(1)
+        iz = "BOZUK" if bozuk else "f için içe aktarma döngüsü"
+        if s.count(iz) != 2:
+            raise ValueError(f"İki ayrı çevrim konumu bekleniyor {s}")
+        yaz("iki.kem", "genel işlev f() {}")
+        dene(0)
+
+        # 105 bayt sınırında kısa biçim adı korur. Uzun biçim 40 bayta kadar sığar.
+        ad = "x" * (105 - len(" modülde bulunamadı. İçe aktardığınız adı denetleyin.".encode()))
+        yaz("ana.kem", "kullan bir::{" + ad + "};")
+        s = dene(1)
+        if (ad in s.splitlines()[0]) == bozuk:
+            raise ValueError(f"Uzun üye adı denetimi {s}")
+        yaz("bir.kem", "genel işlev " + ad + "() {}")
+        dene(0)
+
+
 def denetle(cg):
     if len(ORNEK) != 20 or ORNEK.keys() & EK.keys():
         raise ValueError("Başlangıç kümesi eksik veya anahtar yinelenmiş")
@@ -65,6 +103,7 @@ def denetle(cg):
         except ValueError as hata:
             raise ValueError(f"{ad} {hata}") from hata
     tekrar(cg)
+    kurtarma(cg, False)
     print(f"KUSUR235 OK · {len(ORNEK)} başlangıç ve {len(EK)} komşu çift · üç kip")
 
 
@@ -96,12 +135,21 @@ def boz(cg):
         for iz in BOZ.values():
             if s.count(iz) != 1:
                 raise ValueError(f"Bozma yeri tek değil {iz}")
-            s = s.replace(iz, "BOZUK")
+            # Uzun ad geri dönüşünü etkilememek için bayt sayısını koru.
+            s = s.replace(iz, "BOZUK" + "x" * (len(iz.encode()) - 5))
         # Tekrar kuralını da kapat. İlk uyarının metni bu ikilide zaten bozuk.
         kosul = 've metin_esit(lex_i(p, t - 1), "#")'
         if s.count(kosul) != 1:
             raise ValueError("Tekrar kuralı bulunamadı")
         s = s.replace(kosul, "ve yanlış")
+        for a, b in [
+            ("için içe aktarma döngüsü var", "BOZUK"),
+            ('sim_mi(p, "VER") ve (dizi_boyut(p.ph_kod) == 0)', 'sim_mi(p, "VER")'),
+            ("metin_uzunluk(ileti) > 105", "metin_uzunluk(ileti) > 500"),
+        ]:
+            if s.count(a) != 1:
+                raise ValueError(f"Bozma yeri tek değil {a}")
+            s = s.replace(a, b)
         (d / "selfhost").mkdir()
         shutil.copyfile("selfhost/konak.kem", d / "selfhost/konak.kem")
         (d / kaynak).write_text(s, encoding="utf-8", newline="")
@@ -121,7 +169,8 @@ def boz(cg):
         _, insan = kos(exe, "--check", govde("r###;"), 1)
         if insan.count("hata[L013]") != 3:
             raise ValueError("Tekrar bozması üç ayrı L013 vermedi")
-        print(f"KUSUR235 · {len(BOZ)} ileti ve tekrar kuralı bozuldu, {len(BOZ)+4} ayrı tanık kırmızı")
+        kurtarma(exe, True)
+        print(f"KUSUR235 · {len(BOZ)+4} bozma, {len(BOZ)+7} ayrı tanık kırmızı")
 
 
 if __name__ == "__main__":

@@ -41,3 +41,11 @@ Son paralel koşum kuralı geçerli. Her bölümde seçiciyi çalıştırmadan �
   Atama ve yerel bildirim içeren else sonrası P001 yankısı kaldı.
   20 + 12 çift, dört tekrar dizisi. 14 ileti ve bir tekrar bozması,
   18 tanık kırmızı. Seçim tam takım.
+- [x] Altın çıktı incelemesi · 14.50 · İlk çalıştırmada beş insan çıktısı
+  değişti. Önceki ayrıştırma hatası yüzünden bloktan düşen ver için
+  yanlış yönlendirmeyi önledim. Üye yokluğu ile yeniden aktarma
+  döngüsünü ayırdım. Uzun modül yolunda 105 bayt tavanı adı düşürürse
+  kısa iletiye dönülüyor. Geçici sınamada üç yeni bozma eklendi.
+  İlk bozma iletisi diğer işaretleri de siliyordu. Bayt sayısı ve
+  yalnız ilk satırdaki ad denetlenerek yeniden koşuldu. 18 bozma,
+  21 tanık. Aynı kurucu IR'ıyla ARM64 sayımı yenilendi.

@@ -2333,7 +2333,8 @@ işlev parse_hata_konum(p: &değişken Ayr, kod: metin, sat: tam32, sut: tam32) 
         değişken yazim: metin = ilk_yazim(p, kod);
         eğer metin_uzunluk(yazim) > 0 { ek = ilk_ileti(yazim); }
     }
-    eğer metin_esit(kod, "P001") ve sim_mi(p, "VER") { ek = "'ver' dosya düzeyinde kullanılamaz. Dönüş deyimini işlevin içine taşıyın."; }
+    // Önceki hata ayrıştırıcıyı bloktan erken çıkarmış olabilir.
+    eğer metin_esit(kod, "P001") ve sim_mi(p, "VER") ve (dizi_boyut(p.ph_kod) == 0) { ek = "'ver' dosya düzeyinde kullanılamaz. Dönüş deyimini işlevin içine taşıyın."; }
     eğer metin_esit(kod, "P013") ve sim_mi(p, "VEYA_BIT") ve (metin_uzunluk(ek) == 0) {
         ek = "Kapanış parametresinin tipi eksik. Örneğin '|x: tam32| x' yazın.";
     }
@@ -46969,7 +46970,12 @@ işlev kullan_yukle_hepsi(p: &değişken Ayr, kok: tam32) -> tam32 {
                     // [D-824] C `kullan_isle` sırası: önce VARLIK (T002 "secili import: modul
                     // uyesi bulunamadi"), sonra görünürlük (T041). Self varlığı hiç sormuyordu.
                     eğer ay_metin_listede(p.yuklu_mod, sm) ve ((uye_var_mi(p, sm, uye) == yanlış) veya (yeniden_son(p, sm, uye) == 0 - 2)) {
-                        tani_ek(p, metin_agac_birlestir([uye, " adı ", sy, " modülünde yok. Modülün genel adlarını denetleyin."]));
+                        değişken ileti = metin_agac_birlestir([uye, " adı ", sy, " modülünde yok. Modülün genel adlarını denetleyin."]);
+                        eğer yeniden_son(p, sm, uye) == 0 - 2 {
+                            ileti = metin_agac_birlestir([uye, " için içe aktarma döngüsü var. Adı bir modülde tanımlayın."]);
+                        }
+                        eğer metin_uzunluk(ileti) > 105 { ileti = metin_birlestir(uye, " modülde bulunamadı. İçe aktardığınız adı denetleyin."); }
+                        tani_ek(p, ileti);
                         sekil_hata(p, c, "T002");
                     } değilse eğer ozel_uye_mi(p, sm, uye) {
                         sekil_hata(p, c, "T041");
