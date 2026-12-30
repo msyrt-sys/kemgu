@@ -1,0 +1,30 @@
+// İlk çocuk planı ısıtır. Her pencere başarılı dönüşü ve bekleme kaydını içerir.
+işlev calistir242(p: tam64,yol: metin,n: tam64,ad: metin) -> mantıksal {
+    eğer değil bekle186(sis_baslat(yol,0),p) { ver yanlış; }
+    değişken i: tam64=0;
+    değişken bas: tam64=masa_profil_saat();
+    iken i<n {
+        eğer değil bekle186(sis_baslat(yol,0),p) { ver yanlış; }
+        i=i+1;
+    }
+    bildir(ad,bas);
+    ver doğru;
+}
+
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(4096);
+    eğer p==0 { ver 1; }
+    eğer sis_baslat("/ev/bin/makine.elf",0)>=0 { ver 2; }
+    eğer sis_baslat("/ev/bin/kisa.elf",0)>=0 { ver 3; }
+    eğer sis_baslat("/ev/bin/izin.elf",0)>=0 { ver 4; }
+    eğer değil calistir242(p,"/ev/bin/bos.elf",8,"surec ") { ver 5; }
+    eğer değil calistir242(p,"/ev/bin/mb.elf",2,"buyuk ") { ver 6; }
+    değişken i: tam64=0;
+    değişken bas: tam64=masa_profil_saat();
+    iken i<512 {
+        eğer sis_cagir(999,0,0,0)!= -38 { ver 7; }
+        i=i+1;
+    }
+    bildir("cagri ",bas);
+    ver boru186(p);
+}

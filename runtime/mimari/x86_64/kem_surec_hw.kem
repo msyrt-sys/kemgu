@@ -234,6 +234,11 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
 }
 
 çıplak işlev kxs_hizmet(num: tam64, a: tam64, b: tam64, c: tam64) -> tam64 {
+    // Yerel hizmet aralığının üstünde dosya işlemleri de bulunur.
+    // Vekil, tanımsız çağrının bekleme kaydını da kapatır.
+    eğer num>KX_SIS_TERMINAL_BOYUTU_BILDIR ve kxs_ek_vekil!=0 {
+        ver kx_sis_vekil_cagir(kxs_ek_vekil,num,a,b,c);
+    }
     eğer num == KX_SIS_TERMINAL_BOYUTU_BILDIR { ver kxs_terminal_yaz(a,b,c); }
     eğer num == KX_SIS_TERMINAL_BOYUTU {
         değişken i: tam64=kxs_pid_yuva(kxs_pid);
@@ -479,7 +484,8 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
     eğer ayirici == 0 { ver hata("surec icin UEFI belleği gerekli"); }
     değişken yer: KxsYer = kxs_yer(e.giris);
     değişken toplam: tam32 = kxs_cerceve_sayisi(yer);
-    eğer değil kxs_segmentler(e,yer) { ver hata("ELF surec penceresi veya izinleri"); }
+    // Tek çağıran ks_baslat, ks_elf_plan içinde kxs_segmentler ile
+    // doğrulanmış planı geçirir. Yol, cwd veya nesil değişirse plan yenilenir.
     güvensiz {
         eğer kxs_pid_son == 9223372036854775807 { ver hata("pid siniri"); }
         değişken yuva: tam64 = kxs_yuva_ayir();
