@@ -15,3 +15,7 @@ Taban `h0/k119-onar` (e8e6b8111), görev 3532b9f89, dal `codex/dalga229`. Parale
 Ek havuz 2. 11.10–11.12. Sektör ekleme, aşama geçişi ve kopya kuyruğu ölçüldü. 128 baytlık grup ve ARM plan öneki ile 16.574 M komut. Dalga 209 izi, 128 işlem ve 100000 işlem eşliği geçti. Normal yardımcıyı çıplak çağrıdan kullanmak E013 verdi, mevcut kopyalama işlevini doğrudan çağırdım. Seçici test_tumu seçti.
 
 Ek havuz 3. 11.12–11.14. Üzerine kopyada hizalı tur ve ARM önbellek taşımasında tamamlanan öneki atlama kaldı. ARM blok okuma denemesinde dağılımlar örtüştü, çıkardım. Taban ile 16/16 sayaç kümesi aynı. 7. imajda ARM 16.268 M, AHCI 39.256 M, NVMe 45.634 M, USB 100.542 M. 100000 işlemde konak planı, iz ve imaj eşit. QEMU'da eski çekirdek beş dilimin her birinde bağımsız model ve fsck denetimini geçti.
+
+C229-001. İlk köprü koşusunda utf8_test.kem kod 139 ile düştü. Taban bayt.kem ile aynı sonuç, küçük örnekte yerel işlevin üç parametresine karşı iki argüman. Sürücüde özel çıplak yardımcı ve genel normal sarmalayıcı ile çağrı üç argüman oldu. 11.16–11.20. ARM açılışı, utf8_test, köprü kartı ve 323 test geçti. Sekizinci sürümün konak izleri ve diskleri 100000/100000 eşit. ARM, AHCI, NVMe ve USB'de dört yükün bütün QMP farkları aynı. Seçici yine test_tumu seçti.
+
+Kapanış 1. 11.19–11.22. calistir_yazma209 (32 işlem, 672 adım, 192 boşaltma ve 128 model işlemi), calistir_oshiz220, calistir_onbellek197, calistir_x86_bozuk_dosya ve dalga43-kilit geçti. İki kopyanın son 32 baytını yanlış yerden almak 9 ve 7, önbellekte sonraki aşamayı atlamak 27 verdi.
