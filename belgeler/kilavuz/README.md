@@ -32,6 +32,22 @@ olur. Kapasite sıfır olursa iki işlem de tanımsız girdi alır ve program
 ilkinde [panikle durur](../dil/panik.md). Son satırdaki sıfırı kabuk
 çıkış kodu olarak alır.
 
+### Sık hata · Sayıyı tırnak içine almak
+
+<!-- ret T001 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken adet: tam32 = "17";
+    ver 0;
+}
+```
+```tani
+hata[T001]: Tipler uyuşmuyor: beklenen tam32, bulunan metin. Değerin tipini düzeltin.
+```
+
+Tırnakları kaldır. Metin bir dosyadan geliyorsa önce sayı olarak
+geçerli olduğunu denetle.
+
 ## 02 · İşlevler
 
 Bu kez her tepsi dört bardak taşıyor. Yarım dolu tepsiyi de saymak
@@ -59,6 +75,22 @@ işlev main() -> tam32 {
 Okun sağındaki tip, çağıranın alacağı değeri gösterir. İlk `ver`
 çalıştığında ikinciye geçilmez. Sekiz bardak için hangi satırdan
 dönüleceğini bul.
+
+### Sık hata · Bir argümanı unutmak
+
+<!-- ret T010 -->
+```kemgu
+işlev tepsi(n: tam32) -> tam32 { ver n / 4; }
+işlev main() -> tam32 {
+    yazdir_tam(tepsi());
+    ver 0;
+}
+```
+```tani
+hata[T010]: tepsi için argüman sayısı yanlış. 1 değer verin.
+```
+
+Çağrıda parantezlerin arasına bardak sayısını yaz.
 
 ## 03 · Yapılar ve çeşitler
 
@@ -90,6 +122,23 @@ iptal
 
 `eşleş` ilk uyan kolu çalıştırır. Yalnız ilk kolda `k` adında bir
 kalem var. İkinci kol sayesinde iptali bedava bir çayla karıştırmazsın.
+
+### Sık hata · Alan adını karıştırmak
+
+<!-- ret T009 -->
+```kemgu
+yapı Kalem { adet: tam32; }
+işlev main() -> tam32 {
+    değişken k = Kalem { adet: 2 };
+    yazdir_tam(k.sayi);
+    ver 0;
+}
+```
+```tani
+hata[T009]: Alan bulunamadı. Alan adını ve yapının tanımını denetleyin.
+```
+
+Alanı bildirildiği adla oku. Bu yapıda tek alan var, adı da `adet`.
 
 ## 04 · Seçimlik değer ve sonuç
 
@@ -131,6 +180,22 @@ Son iki çağrı farklı bilgi taşıyor. Ölçülmeyen sayı ile yanlış giril
 sayıyı tek bir sıfıra indirirsen bu ayrımı kaybedersin. Bölme tam sayı
 payını verir. Kalan paranın dağıtımı ayrı bir karardır.
 
+### Sık hata · Yanlış kurucu seçmek
+
+<!-- ret T020 -->
+```kemgu
+işlev kisi() -> seçimlik<tam32> {
+    ver tamam(2);
+}
+işlev main() -> tam32 { ver 0; }
+```
+```tani
+hata[T020]: Döndürülen değer işlevin dönüş tipine uymuyor. 'ver' ile bildirilen tipte bir değer döndürün.
+```
+
+Seçimlik değer için `değer` kurucusunu kullan. `tamam` başarı taşıyan
+sonuç içindir.
+
 ## 05 · Sahiplik ve bölge
 
 Bir fişle aynı siparişi iki kez teslim etme. Fişi yalnız bir kez
@@ -162,6 +227,23 @@ topluca bırakabilir. Diziyi döndürseydin belleğin çağıranda da yaşaması
 gerekirdi. [Bölgenin ömrü](../kitap/04-bellek.md) ile fişi bir kez
 tüketme kuralı ayrı konulardır. İptalde fişi açmadan `imha` ile bırak.
 
+### Sık hata · Fişi ikinci kez açmak
+
+<!-- ret L002 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken fis = tekkez_olustur(8);
+    yazdir_tam(kullan(fis));
+    yazdir_tam(kullan(fis));
+    ver 0;
+}
+```
+```tani
+hata[L002]: Taşınmış değer yeniden kullanıldı. Son kullanımdan sonra taşıyın.
+```
+
+İlk tüketimin sonucuna bir ad ver. İki satırda da o sayıyı yazdır.
+
 ## 06 · Genel tipler
 
 Bazı masaların numarası, bazılarının adı var. Aynı seçim işini iki kez
@@ -189,6 +271,22 @@ bahçe
 Gövde iki değeri karşılaştırmadan birini seçebilir. Her tipin bir
 `fiyat` alanı olduğunu varsayamazsın. Ortak davranış gerekiyorsa
 [özellik sınırına](../kitap/11-generic.md) bak.
+
+### Sık hata · Bilinmeyen alanı okumak
+
+<!-- ret T007 -->
+```kemgu
+işlev fiyat<T>(x: T) -> tam32 {
+    ver x.fiyat;
+}
+işlev main() -> tam32 { ver 0; }
+```
+```tani
+hata[T007]: T için 'fiyat' bulunamadı. Alıcının özellik sınırını denetleyin.
+```
+
+Yalnız sipariş kalemleriyle çalışacaksan parametreyi doğrudan
+üçüncü bölümdeki `Kalem` tipiyle tanımla.
 
 ## 07 · Modüller
 
@@ -218,6 +316,24 @@ genel işlev teklif(a: tam32, b: tam32, c: tam32) -> tam32 {
 gösterir. Fiyat seçme yöntemi değişirse yalnız ikinci dosyayı düzenle.
 [Karşılaştırma modülü](../../stdlib/temel/karsilastir.kem) aynı çağrının
 en büyük değeri veren karşılığını da içerir.
+
+### Sık hata · Özel adı içe aktarmak
+
+<!-- ret T041 -->
+```kemgu
+// dosya: ana.kem
+kullan pazar::{teklif};
+işlev main() -> tam32 { yazdir_tam(teklif()); ver 0; }
+// dosya: pazar.kem
+işlev teklif() -> tam32 { ver 11; }
+```
+```tani
+hata[T041]: Bu ad modül dışına kapalı. Modülün 'genel' olarak sunduğu bir ad kullanın.
+hata[T002]: teklif bu kapsamda tanımlı değil. Yazımı ve içe aktarmaları denetleyin.
+```
+
+İkinci dosyadaki işlevin başına `genel` ekle. İçe aktarma tek başına
+görünürlüğü değiştirmez.
 
 ## 08 · Görev ve kanal
 
@@ -249,6 +365,22 @@ işlev main() -> tam32 {
 Kanal bir öğe tutabilir. Kanal boşsa alıcı bekler. Görev başlamadıysa
 mesaj beklemek programı kilitler. Bu yüzden alıcı yalnız başarı kolunda
 çalışır. Mesaj bardak sayısını, birleştirme ise görevin dönüş kodunu verir.
+
+### Sık hata · Alıcı ucundan göndermek
+
+<!-- ret DRF007 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(1);
+    kanal_gönder(alan(k), 7);
+    ver 0;
+}
+```
+```tani
+hata[DRF007]: Alan ucundan gönderim yapılamaz. Gönderen ucunu veya kanalı kullanın.
+```
+
+Gönderirken `gönderen(k)` ucunu kullan veya kanalı doğrudan ver.
 
 ## 09 · Dosya ve ağ
 
@@ -287,6 +419,22 @@ programa verir. Sürekli açık bir bağlantıda önce iki baytlık başlığı,
 ardından bildirilen kadar yükü biriktir. [Ağ modülünde](../../stdlib/ag.kem)
 `al` tek çağrıda istenenden az veri döndürebilir.
 
+### Sık hata · Dosya yolunu tutamaç sanmak
+
+<!-- ret T001 -->
+```kemgu
+işlev main() -> tam32 {
+    dosya_kapat("duyuru.txt");
+    ver 0;
+}
+```
+```tani
+hata[T001]: Tipler uyuşmuyor: beklenen DosyaTutamacı, bulunan metin. Değerin tipini düzeltin.
+```
+
+Tek çağrıda okuma yapan `dosya_oku` kullanıyorsan kapanış çağrısını
+kaldır. Kendin açtığın dosyada ise açma işleminden gelen tutamacı ver.
+
 ## 10 · Sınama
 
 Beş gözlü bir rafta hangi gözleri kullanabiliriz? İlk ve son geçerli
@@ -319,3 +467,20 @@ işlev main() -> tam32 {
 ilk uyuşmazlıkta 5 yazar ve 1 ile çıkar. Eski koşulu geri koyunca
 çıktı yine geçen örnek sayısı olur. Sınamanın hatayı gerçekten
 yakaladığını böyle görebilirsin.
+
+### Sık hata · Sayacı koşul olarak kullanmak
+
+<!-- ret T021 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken hatalar = 1;
+    eğer hatalar { ver 1; }
+    ver 0;
+}
+```
+```tani
+hata[T021]: Koşul mantıksal değil. Doğru ya da yanlış üreten bir karşılaştırma yazın.
+```
+
+Sıfırdan farklı olup olmadığını açıkça karşılaştır. `eğer` bir
+mantıksal değer bekler.
