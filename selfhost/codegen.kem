@@ -2305,6 +2305,10 @@ işlev parse_hata_konum(p: &değişken Ayr, kod: metin, sat: tam32, sut: tam32) 
         değişken yazim: metin = ilk_yazim(p, kod);
         eğer metin_uzunluk(yazim) > 0 { ek = ilk_ileti(yazim); }
     }
+    // G427: eşleş deyimi değer üretmez. Hata düğümünü ve kurtarma yolunu koru.
+    eğer metin_esit(kod, "P010") ve sim_mi(p, "ESLES") {
+        ek = "'eşleş' bir deyimdir. Değer gereken yerde kullanılamaz. Atamayı veya 'ver' deyimini kollara taşıyın.";
+    }
     eğer metin_esit(kod, "P319") ve sim_mi(p, "BUYUK_ESIT") { ek = "'>=' tek işleçtir. Tipi kapatan '>' ile '=' arasına boşluk koyun."; }
     eğer metin_esit(kod, "P051") ve sim_mi(p, "OZELLIK") { ek = "Özellik bildiriminin önüne 'genel' yazılamaz. 'genel' sözcüğünü kaldırın."; }
     eğer metin_esit(kod, "P220") ve sim_mi(p, "EGER") { ek = "Desenden sonra '=>' bekleniyor. Koşulu kolun içinde 'eğer' ile sınayın."; }

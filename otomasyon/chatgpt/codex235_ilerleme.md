@@ -1,0 +1,13 @@
+# Dalga 235 · yerel koşum
+
+Başlangıç 30.12.2026 14.30 TRT. Taban 95ceb2c6f, üst dal 10cf87887.
+Son paralel koşum kuralı geçerli. Her bölümde seçiciyi çalıştırmadan önce
+`python3 -B tools/kapi/kapi_secici.py --taban 95ceb2c6f` ile hedefleri sorguladım.
+`selfhost/*` tam takımı seçtiği için yalnız bölüm kapıları çalıştırıldı.
+
+- [x] 1 · 14.33 · G423-sonuc dışındaki 12 önerinin tanıkları ve 32 yakın ret.
+  G414 için 1667 KABUL. 417d ve 421b için yamadan önceki beklenti T001,
+  520m taban ret listesinde yok. İlk ölçümde yamalı beklentileri kullandım,
+  221 koşucusunun taban ayrımını uygulayarak yeniden doğruladım.
+  427p eski ikiliyle ileti sınamasında kırmızı, yeniyle yeşil. Geçerli deyim LLVM üretti.
+  Diğer değişikliklerin izin incelemesi [221 notunda](../../docs/drivers/codex235_yamalar/221.md).
