@@ -11,3 +11,8 @@ ile denetledim. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
   dizileri 16 MiB yığına sığmadı, ölçüm konuğunda 48 MiB kullandım.
   ext2 5000 yazma ve silme doğrudan blok sınırı verdi. Listeye girdi
   eklemeyen sürücü bozması HATA251 ext liste. Seçici test_tumu önerdi.
+- [x] 2 · 19.25–19.26. Aynı ilk fikstürde ext2 D1 açma 37.929 → 35.003,
+  FAT32 D5000 silme 50.369.878 → 35.828.862. Göreli ve mutlak bağ, üst
+  dizin, nokta, ELOOP ve yazılan bayt denetimleri eklendi. 24 pencere ve
+  iki fsck geçti. boz251 0–3 üç bulunamadi, bir bozuk zincir verdi.
+  Seçici test_tumu önerdi.

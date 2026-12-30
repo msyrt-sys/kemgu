@@ -23,6 +23,11 @@ def ext2(w):
         d.mkdir()
         for i in range(1, n+1):
             (d/f'Belge-{i:05}.txt').touch()
+    alt = kok/'Z'
+    alt.mkdir()
+    (alt/'mutlak').symlink_to('/D1')
+    (alt/'goreli').symlink_to('../D1')
+    (alt/'dongu').symlink_to('dongu')
     p = w/'ext2.img'
     with p.open('wb') as f:
         f.truncate(EXT)

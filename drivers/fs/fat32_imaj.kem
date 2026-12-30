@@ -196,6 +196,10 @@ genel işlev imaj_kisa_alanlari(ks: Dizi<FatKayit>,ad: metin) -> sonuç<Dizi<met
 genel işlev imaj_bul(imaj: Dizi<dtam8>, b: Fat32Bpb, ilk: tam64, ad: metin) -> sonuç<FatKayit, metin> {
     değişken r: DizinResmi = dizin_resmi_bos();
     eşleş imaj_dizin(imaj, b, ilk) { hata(e) => { ver hata(e); } tamam(v) => { r = v; } }
+    ver imaj_resimde_bul(r,ad);
+}
+// Silen de aynı görüntüdeki yuvaları kullanır. Arada imaj değişmez.
+genel işlev imaj_resimde_bul(r: DizinResmi,ad: metin) -> sonuç<FatKayit,metin> {
     değişken ks: Dizi<FatKayit> = [];
     eşleş imaj_kayitlar(r) { hata(e) => { ver hata(e); } tamam(v) => { ks = v; } }
     değişken i: tam32=imaj_ad_sec(ks,ad);

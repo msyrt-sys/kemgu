@@ -78,8 +78,30 @@ işlev fat251(b: Dizi<dtam8>,d: metin,son: metin,n: tam32) -> tam32 {
     } }
     ayrac251();
     eşleş dosya_yaz(b,yeni,veri) { hata(e)=>{ver hata251(e);} tamam(v)=>{ayrac251();} }
+    eşleş dosya_oku(b,yeni) { hata(e)=>{ver hata251(e);} tamam(v)=>{
+        eğer dizi_boyut(v)!=1 veya v[0]!=42 {ver hata251("yeni veri");}
+    } }
     ayrac251();
     eşleş dosya_sil(b,yeni) { hata(e)=>{ver hata251(e);} tamam(v)=>{ayrac251();} }
+    eşleş dosya_oku(b,yeni) {
+        hata(e)=>{eğer değil metin_esit(e,"bulunamadi") {ver hata251(e);}}
+        tamam(v)=>{ver hata251("silinmedi");}
+    }
+    ver 0;
+}
+
+işlev yol251(s: Ext2Super) -> tam32 {
+    eşleş ext2_yol(EX,oku251,s,["D1","Belge-00001.txt"]) { hata(e)=>{ver hata251(e);} tamam(no)=>{
+        için ad: ["goreli","mutlak"] {
+            eşleş ext2_yol(EX,oku251,s,["D100","..","Z",".",ad,"Belge-00001.txt"]) {
+                hata(e)=>{ver hata251(e);} tamam(x)=>{ eğer x!=no {ver hata251("bag");} }
+            }
+        }
+    } }
+    eşleş ext2_yol(EX,oku251,s,["Z","dongu"]) {
+        hata(e)=>{eğer değil metin_esit(e,"ELOOP") {ver hata251(e);}}
+        tamam(no)=>{ver hata251("dongu");}
+    }
     ver 0;
 }
 
@@ -87,6 +109,7 @@ işlev main() -> tam32 {
     bildir("BAS251");
     değişken b: Dizi<dtam8> = kopya(FA,2097152);
     eşleş ext2_super(kopya(EX+1024,1024),16777216) { hata(e)=>{ver hata251(e);} tamam(s)=>{
+        eğer yol251(s)!=0 { ver 4; }
         değişken adlar: Dizi<metin> = ["Belge-00001.txt","Belge-00100.txt","Belge-05000.txt"];
         değişken i: tam32=0;
         için n: [1,100,5000] {

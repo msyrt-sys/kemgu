@@ -80,13 +80,17 @@ genel işlev ext2_yol_sec(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<
     değişken izlenen: tam32=0;
     değişken j: tam32=0;
     değişken no: tam64=2;
+    eğer dizi_boyut(kalan)==0 { ver tamam(no); }
+    // Bağ olup olmadığına bakarken okunan düğümü bir sonraki bileşende kullan.
+    değişken mevcut: sonuç<Ext2Inode,metin> =ext2_inode_oku(aygit,oku,s,no);
     iken j<dizi_boyut(kalan) {
         değişken ad: metin=dizi_al(kalan,j); j=j+1;
-        eşleş ext2_inode_oku(aygit,oku,s,no) { hata(e) => { ver hata(e); } tamam(dugum) => {
+        eşleş mevcut { hata(e) => { ver hata(e); } tamam(dugum) => {
             eğer dugum.kip!=0x4000 { ver hata("dizin degil"); }
             eğer değil ext2_izin(dugum,kimlik,1) { ver hata("EACCES"); }
             eğer metin_esit(ad,"..") {
-                eğer derin>0 { derin=derin-1; no=dizi_al(atalar,derin); }
+                eğer derin>0 { derin=derin-1; no=dizi_al(atalar,derin);
+                    eğer j<dizi_boyut(kalan) { mevcut=ext2_inode_oku(aygit,oku,s,no); } }
             } değilse eğer değil metin_esit(ad,".") {
                 eşleş ext2_dizin(aygit,oku,s,dugum,ad) { hata(e) => { ver hata(e); } tamam(xs) => {
                     eğer dizi_boyut(xs)==0 { ver hata("bulunamadi"); }
@@ -102,13 +106,16 @@ genel işlev ext2_yol_sec(aygit: tam64,oku: işlev(tam64,tam64,tam32) -> sonuç<
                                     değişken yeni: Dizi<metin> = p;
                                     iken j<dizi_boyut(kalan) { dizi_ekle(yeni,dizi_al(kalan,j)); j=j+1; }
                                     kalan=yeni; j=0;
-                                    eğer metin_bayt(h,0)==47 { no=2; derin=0; }
+                                    eğer metin_bayt(h,0)==47 {
+                                        no=2; derin=0;
+                                        eğer dizi_boyut(kalan)>0 { mevcut=ext2_inode_oku(aygit,oku,s,no); }
+                                    }
                                 } }
                             } }
                         } değilse {
                             eğer derin<dizi_boyut(atalar) { dizi_yaz(atalar,derin,no); }
                             değilse { dizi_ekle(atalar,no); }
-                            derin=derin+1; no=g.inode;
+                            derin=derin+1; no=g.inode; mevcut=tamam(i);
                         }
                     } }
                 } }
