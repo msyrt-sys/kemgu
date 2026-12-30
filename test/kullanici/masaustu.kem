@@ -169,7 +169,7 @@ yapı MasaBosSayfa {
     stiller: Dizi<metin>; resimler: Dizi<Resim>; belge: HtmlBelge; satirlar: Dizi<HtmlSatir>;
 }
 yapı MasaWeb {
-    bos: MasaBosSayfa;
+    bos: Dizi<MasaBosSayfa>;
     sorun: tam64; indirme: tam32; aday: tam64; yakin_son: tam64; omur: tam32;
     sekme: tam32; acik: tam32; yeniden_ac: mantıksal;
     acilan: tam32; ham_html: Dizi<dtam8>; kod_tani: mantıksal; sade: tam32; yakin: tam32; bag_odak: tam32; hedef: tam32; konumlar: Dizi<tam32>; capa: tam32; uc: tam32; kayit_onay: mantıksal;
@@ -5356,7 +5356,9 @@ işlev dosya_satir(t: &değişken MasaTerminal, metinler: metin, x: tam32,y: tam
 
 işlev web_bos() -> MasaWeb {
     değişken bos: MasaBosSayfa=MasaBosSayfa {html:[],form:bos_form(),okuma:[],kaynak:[],stiller:[],resimler:[],belge:html_belge_bos(),satirlar:[]};
-    ver MasaWeb {bos:bos,sorun:0,indirme:0,aday:0,yakin_son:0,omur:-1,sekme:0,acik:1,yeniden_ac:yanlış,acilan:0,ham_html:bos.html,kod_tani:yanlış,sade:0,yakin:1,bag_odak:-1,hedef:0,konumlar:[],kayit_onay:yanlış,capa:0,uc:0,sol_kay:0,atla:yanlış,depo:0,cerez_adet:0,an:0,form:bos.form,uyari:yanlış,tuval:0,yuk:0,okuma:bos.okuma,resimler:bos.resimler,stiller:bos.stiller,ek_tani:0,kaynak:bos.kaynak,bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
+    // Boş sayfanın dizileri tek yuvada kalsın. Olay başına bütün
+    // alanları MasaTerminal ile yeniden taşımaya gerek yok.
+    ver MasaWeb {bos:[bos],sorun:0,indirme:0,aday:0,yakin_son:0,omur:-1,sekme:0,acik:1,yeniden_ac:yanlış,acilan:0,ham_html:bos.html,kod_tani:yanlış,sade:0,yakin:1,bag_odak:-1,hedef:0,konumlar:[],kayit_onay:yanlış,capa:0,uc:0,sol_kay:0,atla:yanlış,depo:0,cerez_adet:0,an:0,form:bos.form,uyari:yanlış,tuval:0,yuk:0,okuma:bos.okuma,resimler:bos.resimler,stiller:bos.stiller,ek_tani:0,kaynak:bos.kaynak,bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
         bas:0,konum:0,adet:0,kaydir:0,
         girdi:0,ileti:"Ctrl+L ile HTTP veya HTTPS adresi girin",belge:bos.belge,
         aranan:0,eslesme_bas:-1,eslesme_son:-1,
@@ -5367,9 +5369,10 @@ işlev web_sayfa_birak(w: &değişken MasaWeb) {
         eğer w.plan_bolge!=0 { kdl_bolge_serbest(w.plan_bolge olarak *tam8); w.plan_bolge=0; }
         eğer w.bolge!=0 { kdl_bolge_serbest(w.bolge olarak *tam8); w.bolge=0; }
     }
-    w.hedef=0; w.acilan=0; w.ham_html=w.bos.html; w.kod_tani=yanlış; w.bag_odak= -1; w.kayit_onay=yanlış; w.capa=0; w.uc=0; w.form=w.bos.form; w.uyari=yanlış;
-    w.okuma=w.bos.okuma; w.kaynak=w.bos.kaynak; w.stiller=w.bos.stiller; w.resimler=w.bos.resimler; w.ek_tani=0; w.yuk=0;
-    w.belge=w.bos.belge; w.satirlar=w.bos.satirlar; w.kaydir=0; w.sol_kay=0; w.plan_gen=0;
+    değişken bos: MasaBosSayfa=w.bos[0];
+    w.hedef=0; w.acilan=0; w.ham_html=bos.html; w.kod_tani=yanlış; w.bag_odak= -1; w.kayit_onay=yanlış; w.capa=0; w.uc=0; w.form=bos.form; w.uyari=yanlış;
+    w.okuma=bos.okuma; w.kaynak=bos.kaynak; w.stiller=bos.stiller; w.resimler=bos.resimler; w.ek_tani=0; w.yuk=0;
+    w.belge=bos.belge; w.satirlar=bos.satirlar; w.kaydir=0; w.sol_kay=0; w.plan_gen=0;
     w.eslesme_bas= -1; w.eslesme_son= -1;
 }
 işlev web_birak(w: &değişken MasaWeb) {
@@ -7700,14 +7703,14 @@ işlev belge_oku(b: &değişken MasaBelge,yol: metin,is: tam64,sinir: tam64,meti
     }
     ver r;
 }
-// ARM64 okuma akışı bir MiB ile sınırlı. Normal oku çağrısı FAT
-// imlecini parçalar arasında korur. Pozitif dönüş yalnız önizlemedir.
 işlev belge_damga(yol: metin,is: tam64) -> tam64 {
     değişken r: tam64=sis_bilgi(yol,is);
     eğer r<0 { ver r; }
     // Boy ve FAT tarih/saat alanları. Sıfır, ilk okumayı gösterir.
     ver 1+sis_alan(is,0)+(sis_alan(is,2)<<24)+(sis_alan(is,3)<<40);
 }
+// ARM64 okuma akışı bir MiB ile sınırlı. Normal oku çağrısı FAT
+// imlecini parçalar arasında korur. Pozitif dönüş yalnız önizlemedir.
 işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,metinsel: mantıksal,ilk: mantıksal,once: tam64) -> tam64 {
     değişken damga: tam64=belge_damga(yol,is);
     eğer damga<0 { ver damga; }
@@ -7718,7 +7721,11 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
     eğer fd<0 { ver fd; }
     değişken onizleme: mantıksal=ilk ve boy>65536;
     eğer onizleme { boy=16384; }
-    t.veri=dizi_olustur(boy olarak tam32);
+    // Büyük düzenleme tamponunun ilk eklemede iki katlık yeni bir
+    // blok istemesini önle. Salt okunur yüklemede dosya boyu yeter.
+    değişken kapasite: tam32=boy olarak tam32;
+    eğer once>0 ve boy>1048576 { kapasite=BELGE_SINIRI; }
+    t.veri=dizi_olustur(kapasite);
     // Büyük metni kopyalarken satır başlarını da topla.
     değişken indeks: mantıksal=metinsel ve boy>65536;
     değişken baslar: Dizi<tam32> = [];

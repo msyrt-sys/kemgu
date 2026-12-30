@@ -60,3 +60,14 @@ Beklemeyi sonlandırıp düzelttim. FAT kâhininde dizin adı IS olmalı.
 İkinci tarayıcı kapanışında 65.584 bayt ek blok ölçüldü. Boş sayfa ve
 konumlar pencere bölgesine taşınınca tüm kapanışlarda 991.696 bayt.
 Ara PC deneyi 1.564.464 ile bütçenin 296 bayt üzerindeydi.
+
+## 5. Düzenleyici · 00.18
+
+4 MiB içinden son sözcüğü değiştirme ve geri alma, sınıra iki bayt
+kala ş ekleme, geri alma ve iki kaynağın diskte değişmediği doğrulandı.
+Salt okunur pencerede yazma metni değiştirmedi. 32/32, 49 sn.
+Önizlemeden açılan büyük belgede ilk eklemenin yeni bir çift boyutlu
+tampon ayırmasını önledim. MasaTerminal içinde boş sayfanın tamamını
+taşımak yerine tek yuvada tutmak PC imajını 1.552.176 bayta indirdi
+(ekleme payı değişikliğinden önceki ölçüm). Ham işaretçiden doğrudan
+değiştirilebilir başvuru denemesi T022 ile reddedildi ve çıkarıldı.

@@ -49,6 +49,9 @@ def adimlar():
         else:
             yield 'salt', ['x'], f'değil t.belge.t.kirli ve t.belge.t.boy=={len(METIN)}'
         yield ad+'_kapat', [ALT_F4], 'm.odak==1'
+    yield 'ekle', [ac('ekle.txt', 'DUZENLE'), 'ş'], f't.belge.t.kirli ve t.belge.t.boy=={len(METIN)} ve t.belge.t.yer==2'
+    yield 'ekle_geri', [ctrl('z')], f'değil t.belge.t.kirli ve t.belge.t.boy=={len(METIN)-2}'
+    yield 'ekle_kapat', [ALT_F4], 'm.odak==1'
     yield 'html', [ac('kitap.html', 'TARAYICI')], f't.web.bolge!=0 ve t.web.govde_boy=={MIB} ve web_son_satir(&t)>{ADET-50}'
     # İlk 16 KiB sınırı iki baytlık ş harfinin ortasından geçiyor.
     yield 'html_utf8', [ctrl('f'), 'ş', ENTER], f't.web.eslesme_bas=={ILK.index("ş".encode())-3} ve t.web.eslesme_son==t.web.eslesme_bas+2'
@@ -106,7 +109,7 @@ def kos(w, s, olc=True):
     p.write_text(program(s, dizi), encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
     m.derle('build/codegen', p, elf, arm=True)
-    veri = {'is': {'gun.log': METIN, 'kitap.html': HTML, 'kisa.log': SATIR},
+    veri = {'is': {'gun.log': METIN, 'kitap.html': HTML, 'kisa.log': SATIR, 'ekle.txt': METIN[:-2]},
             'bin': {elf.name: elf.read_bytes()},
             'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\nsaat_dilimi=+03:00\n'}}
     for ad in HATALAR:
@@ -123,6 +126,8 @@ def kos(w, s, olc=True):
             print(k.seri.read_bytes()[-1600:].decode('utf-8', errors='replace'))
     fat = m.veri_fat(disk)
     fat.verify_info()
+    assert fat.get('/IS/gun.log') == METIN
+    assert fat.get('/IS/ekle.txt') == METIN[:-2]
     for ad in ('degis.log', 'oncesi.txt'):
         assert fat.get('/IS/'+ad) == b'', ad
     assert b.count(b'GIRIS HAZIR') == b.count(b'BITTI261\n') == 1
