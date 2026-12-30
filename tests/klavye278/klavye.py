@@ -209,12 +209,14 @@ def duzen(c):
     cubuk(c, 'TR-Q')
 
 
-def kos(w, kaynak, isler):
+def kos(w, kaynak, isler, menu=None):
     elf = w/'masaustu.elf'
     m.derle('build/codegen', kaynak, elf, arm=True)
     img = Path('build/kem_os.img').resolve()
-    disk = m.disk_kur(w, {'bin': {elf.name: elf.read_bytes()},
-                          'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\n'}}, yonetici=True)
+    ayarlar = {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\n'}
+    if menu:
+        ayarlar['menu'] = menu
+    disk = m.disk_kur(w, {'bin': {elf.name: elf.read_bytes()}, 'ayarlar': ayarlar}, yonetici=True)
     ek = ('-device', 'virtio-keyboard-device', '-no-reboot')
     with m.kabuk_ac(w/'q', img, True, disk=disk, ek=ek) as (k, q, _):
         assert q.call('query-mice') == [], q.call('query-mice')
