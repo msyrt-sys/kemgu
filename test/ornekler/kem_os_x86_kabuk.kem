@@ -1826,11 +1826,23 @@ işlev ks_elf_plan(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
     p.parcalar=[]; p.aygit=k.indeks;
     eşleş k.ext2 { hiç=>{} değer(fs)=>{ver ks_ext2_elf_parcalari(d,y,k,fs,p);} }
+    // Tek dosyalık planın ardışık parçalarında FAT önekini tekrar yürüme.
+    // İmleç sürüm ve ilk kümeyle doğrulanır, yavaş zincir de korunur.
+    f.imlec_etkin=doğru;
+    // BOT veri evresi en çok 64 KiB. İlk parçanın sektör içi
+    // başlangıcını da say, iki komuta bölünmesin.
+    değişken sinir: tam64=16384;
+    eşleş dizi_al(d.aygitlar,k.indeks).aygit.durum {
+        BlokCesidi::Usb(u)=>{sinir=65536;}
+        _=>{}
+    }
     için s: p.plan.yuklemeler {
         değişken atla: tam64 = 0;
         iken atla < s.dosya_boyu {
             değişken n: tam64 = s.dosya_boyu-atla;
-            eğer n > 16384 { n=16384; }
+            değişken ust: tam64=sinir;
+            eğer sinir==65536 { ust=sinir-(s.dosya_ofseti+atla)%512; }
+            eğer n>ust { n=ust; }
             eşleş kv_parcalar(d,k,f,g,s.dosya_ofseti+atla,n olarak tam32) { hata(e) => { ver hata(e); } tamam(ps) => {
                 değişken alinan: tam64 = 0;
                 için q: ps {
@@ -14287,7 +14299,36 @@ küresel değişken kabuk_tur_bolge: tam64=0;
 // QMP gözlemi için bölge adresi bağlanmış çekirdekte korunur.
 çıplak işlev kabuk_tur_bolge_oku() -> tam64 { ver kabuk_tur_bolge; }
 
-işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, indeks: tam32, ke: &değişken KabukEkran) -> sonuç<mantıksal,metin> {
+// Tanı raporu, kurulu sistem ayarları ve başlangıç betiği sürücüleri
+// kullanabilir. Yalnız yerel ESP masaüstünde, bağımlılık yokken ertele.
+işlev kd_masa_bagimsiz(d: &değişken KabukDisk) -> mantıksal {
+    eğer d.kok<0 veya uefi_acilis_kipi()!=0 veya kd_sol_acilis() { ver yanlış; }
+    güvensiz { eğer kem_tani_canli veya kd_esp_acilis_kok!=0 veya ks_masa_pxe { ver yanlış; } }
+    değişken k: KabukBag=dizi_al(d.baglar,d.kok);
+    eğer değil k.kayit.bolum.esp { ver yanlış; }
+    eşleş kd_kayit_var(d,KabukYol {indeks:d.kok,yol:"/KEMGU/MASAUSTU.ELF"}) {
+        hata(e)=>{ver yanlış;} tamam(v)=>{eğer değil v { ver yanlış; }}
+    }
+    eğer kd_kurulu_mi(d) veya kd_giris_var(d) { ver yanlış; }
+    eğer d.veri>=0 {
+        eşleş kd_kayit_var(d,KabukYol {indeks:d.veri,yol:"/.kabukrc"}) {
+            hata(e)=>{ver yanlış;} tamam(v)=>{eğer v { ver yanlış; }}
+        }
+    }
+    ver doğru;
+}
+
+işlev kd_ag_baslat(x: &değişken XhciDurum,xb: tam64) {
+    eşleş ag_kur() { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ag ",e)); kgun_son_duzey(3); } tamam(v) => { } }
+    güvensiz { eğer ag_model==0 ve değil uefi_surucu_kapali(128) { için a: x.aygitlar { eğer a.yuva>0 ve a.ecm.denetim>=0 ve ag_model==0 { ag_ecm_tanit(a,xb); } } } }
+    güvensiz { eğer ag_model==0 {
+        kgun_ilet("ag aygiti bulunamadi",2);
+        bm_yaz("Ag karti yok. Ag icin desteklenen bir kart ekleyip yeniden baslatin.");
+    } }
+    eğer değil ag_l3_kur() { bm_yaz("KABUK HATA ag L3 belleği veya zaman kaynağı"); kgun_son_duzey(3); }
+}
+
+işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, indeks: tam32, ke: &değişken KabukEkran, aygitlari_ertele: mantıksal) -> sonuç<mantıksal,metin> {
     değişken h: HidKlavye = hid_klavye_yeni(); değişken tr: KlavyeDurumu = klavye_yeni(); değişken satir: SatirDuzenleyici = satir_yeni();
     değişken seri: SeriTus = seri_tus_yeni();
     satir.sinir=64; satir.kod_siniri=1024;
@@ -14419,7 +14460,9 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     // SOL ve ESP, PCI bağlama bitmeden HDA durumunu sorgulamamalı.
     değişken sol_rapor: mantıksal=kd_sol_acilis();
     değişken ses_raporu: Dizi<metin> = [];
-    ks_ses_kesfet(ses_raporu,sol_rapor veya hda_biti!=0);
+    eğer değil aygitlari_ertele {
+        ks_ses_kesfet(ses_raporu,sol_rapor veya hda_biti!=0);
+    }
     eğer sol_rapor { kd_sol_rapor(d,x,indeks,ses_raporu); }
     güvensiz { ag_gunluk_ilk=kgun_taban+kgun_adet; }
     eşleş kd_esp_donanim(d,x,indeks,ses_raporu) { hata(e)=>{kgun_ilet(metin_birlestir("ESP DONANIM ",e),2);} tamam(v)=>{} }
@@ -14440,7 +14483,17 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     eşleş ks_masa_baslat(yanlış,d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
         hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }
     }
+    // İlk olay bekleyişi ilk sunumdan sonradır. Başlatma başarısızsa
+    // hemen, uygulama hiç beklemezse en geç 200 tık sonra devral.
+    değişken son: tam64=kem_tik_oku()+200;
     iken doğru {
+        eğer aygitlari_ertele ve (masa_yuva<0 veya ks_bitti(ks_durum(masa_yuva)) veya
+            ks_durum(masa_yuva)==KXS_TUS_BEKLIYOR veya kem_tik_oku()>=son) {
+            aygitlari_ertele=yanlış;
+            kd_ag_baslat(x,xb);
+            ag_ntp_kur(d); kd_esp_ayar_kur(d); ag_ecm_sec(x,xb);
+            ks_ses_kesfet(ses_raporu,yanlış);
+        }
         kd_dayanim_yokla();
         // Konak gözetçisi ana döngü ilerlemesini LAPIC tıkından ayrı okur.
         güvensiz { kabuk_canli=kabuk_canli+1; }
@@ -15006,18 +15059,15 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
         kd_esp_onceki_durum(&değişken d);
         eşleş kd_ev_bagla(&değişken d,doğru) { hata(e)=>{bm_yaz(metin_birlestir("UYARI ",e)); kgun_son_duzey(2); } tamam(v)=>{} }
         eşleş kd_kok_durum(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
+        değişken aygitlari_ertele: mantıksal=yanlış;
         eğer uefi_mi() ve uefi_acilis_kipi()!=1 {
             değişken ag_biti: tam64=0;
             eğer kd_tani_esp(&değişken d,doğru)>=0 { ag_biti=kd_ag_acilis_biti(); }
             kd_acilis_surucu_esp(&değişken d,12,ag_biti);
-            eşleş ag_kur() { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ag ",e)); kgun_son_duzey(3); } tamam(v) => { } }
-            güvensiz { eğer ag_model==0 ve değil uefi_surucu_kapali(128) { için a: x.aygitlar { eğer a.yuva>0 ve a.ecm.denetim>=0 ve ag_model==0 { ag_ecm_tanit(a,xb); } } } }
-            güvensiz { eğer ag_model==0 {
-                kgun_ilet("ag aygiti bulunamadi",2);
-                bm_yaz("Ag karti yok. Ag icin desteklenen bir kart ekleyip yeniden baslatin.");
-            } }
-            eğer değil ag_l3_kur() { bm_yaz("KABUK HATA ag L3 belleği veya zaman kaynağı"); kgun_son_duzey(3); } }
-        eğer uefi_mi() { ag_ntp_kur(&değişken d); kd_esp_ayar_kur(&değişken d); }
+            aygitlari_ertele=ke.var ve kd_masa_bagimsiz(&değişken d);
+            eğer değil aygitlari_ertele { kd_ag_baslat(x,xb); }
+        }
+        eğer uefi_mi() ve değil aygitlari_ertele { ag_ntp_kur(&değişken d); kd_esp_ayar_kur(&değişken d); }
         eğer uefi_mi() ve d.kok >= 0 {
             değişken k: KabukBag = dizi_al(d.baglar,d.kok);
             eğer k.kayit.kok ve değil k.kayit.bolum.esp {
@@ -15031,8 +15081,8 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
         }
         acilis_goster(4,0);
         kap_damga("diskler");
-        bh_kur(x,xb,fare_indeksi); kh_kur(xb,x); eğer uefi_mi() { ag_ecm_sec(x,xb); }
-        ver kabuk(&değişken d,x,xb,indeks,ke);
+        bh_kur(x,xb,fare_indeksi); kh_kur(xb,x); eğer uefi_mi() ve değil aygitlari_ertele { ag_ecm_sec(x,xb); }
+        ver kabuk(&değişken d,x,xb,indeks,ke,aygitlari_ertele);
     } }
 }
 işlev ke_kur() -> sonuç<KabukEkran, metin> {
