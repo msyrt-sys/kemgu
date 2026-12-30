@@ -58,3 +58,10 @@ kullanıldı. Tam takım seçilirse çalıştırma yerine bölüm kapısı koşu
 - Bellekte beş ayrı kılavuz bozması, 5/5 kırmızı. Komutu kaldırma
   (47), blok türünü değiştirme, belge yerine ikili koyma, 18 yerine
   19 (33), altı yerine beşe bölme (4). Seçici yine test_tumu.
+
+## 6 · 02.47 · 60 saniyelik kapı
+
+- `make -j1 -f tests/drivers/Makefile.drivers calistir_proje280` geçti,
+  5,80 sn. Ayrı 280-proje.mk içinde, konak şemsiyesine bağlı.
+  Kılavuzda tek çarpanı 8 yapınca aynı hedef rc 2, program rc 0 ve
+  yanlış 21. Geri alma bayt bayt doğrulandı.
