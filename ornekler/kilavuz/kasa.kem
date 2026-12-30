@@ -1,0 +1,23 @@
+kullan giris::*;
+
+çeşit Hareket { Satis(tam32), Iade(tam32) }
+
+işlev tutar(h: Hareket) -> tam32 {
+    eşleş h {
+        Hareket::Satis(n) => { ver 6 * n; }
+        Hareket::Iade(n) => { ver -6 * n; }
+    }
+}
+
+işlev main() -> tam32 {
+    değişken s = girdi();
+    eğer metin_uzunluk(s) < 2 { ver reddet(); }
+    değişken n = miktar(metin_kes(s, 1, -1));
+    eğer n <= 0 { ver reddet(); }
+    eğer metin_baslar(s, "+") {
+        yazdir_tam(tutar(Hareket::Satis(n)));
+    } değilse eğer metin_baslar(s, "-") {
+        yazdir_tam(tutar(Hareket::Iade(n)));
+    } değilse { ver reddet(); }
+    ver 0;
+}

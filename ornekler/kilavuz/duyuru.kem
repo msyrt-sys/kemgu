@@ -1,0 +1,10 @@
+kullan giris::*;
+
+işlev main() -> tam32 {
+    değişken s = girdi();
+    değişken n = metin_uzunluk(s);
+    eğer n < 1 veya n > 9 { ver reddet(); }
+    değişken baslik = metin_birlestir(tam_metin(n olarak tam64), ":");
+    yazdir_metin(metin_birlestir(baslik, s));
+    ver 0;
+}

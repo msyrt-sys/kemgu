@@ -1,0 +1,19 @@
+// Bütün örnekler tek bir metin alır. Eksik argüman boş girdi sayılır.
+genel işlev girdi() -> metin {
+    eğer arg_sayi() == 2 { ver arg_al(1); }
+    ver "";
+}
+
+genel işlev reddet() -> tam32 {
+    yazdir_metin("geçersiz");
+    ver 1;
+}
+
+// Hesapların tam32 içinde kalması için miktarları altı basamakla sınırla.
+genel işlev miktar(s: metin) -> tam32 {
+    eğer metin_uzunluk(s) == 0 veya metin_uzunluk(s) > 6 { ver -1; }
+    için b: metin_baytlari(s) {
+        eğer b < 48 veya b > 57 { ver -1; }
+    }
+    ver metin_tam(s) olarak tam32;
+}

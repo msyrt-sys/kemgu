@@ -1,0 +1,18 @@
+kullan giris::*;
+kullan stdlib::metin::{bol_metin};
+
+işlev main() -> tam32 {
+    değişken dolu: Dizi<mantıksal> = [yanlış, yanlış, yanlış, yanlış, yanlış];
+    için etiket: bol_metin(girdi(), ",") {
+        değişken i = miktar(etiket);
+        eğer i < 0 veya i >= dizi_boyut(dolu) { ver reddet(); }
+        eğer dolu[i] { yazdir_metin("çift kayıt"); ver 1; }
+        dolu[i] = doğru;
+    }
+    değişken kalan = 0;
+    için varmi: dolu {
+        eğer değil varmi { kalan = kalan + 1; }
+    }
+    yazdir_tam(kalan);
+    ver 0;
+}

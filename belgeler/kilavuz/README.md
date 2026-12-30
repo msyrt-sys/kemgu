@@ -6,6 +6,8 @@ Sonra [ilk programdaki](../kitap/01-baslangic.md) gibi kodu
 `build/ana.kem` adıyla kaydet ve depo kökünde derle. Yedinci bölümde
 aynı dizine bir dosya daha koyacaksın. Dokuzuncuda depo kökünden ayrılma.
 
+[On iki uygulamayı](uygulamalar.md) kendi girdilerinle çalıştırabilirsin.
+
 ## 01 · Değerler
 
 Masada 17 bardak var. Bir tepsi beş bardak taşıyor. Tam dolan tepsileri

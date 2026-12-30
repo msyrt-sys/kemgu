@@ -15,3 +15,10 @@ tam, geniş ve dayanıklılık takımları çalıştırılmadı.
    Modülde T041 ardından T002 geldi. Örnek denetimi 10 kabul ve
    10 ret verdi. Kopyada tırnakları kaldırınca T001 bekleyen kapı
    çıkış 0 gördü ve düştü. Aynı seçili iki kapı yine geçti.
+
+3. **19.30 · Uygulamalar** — 12 bağımsız giriş ve ortak modül
+   köprünün kart denetimine bağlandı. Her birinde bir kabul ve bir ret
+   olmak üzere 24 satır karşılaştırması geçti. Dokuzuncu bölüm ile
+   duyuru programı arasında yalnız 127.0.0.1 üzerinde 8 TCP aktarımı
+   ve bir eksik dosya sınandı. VARSAYIM — Dalga 1 yetki kısıtı nedeniyle
+   soketi Python açar. Bayt sayısını yazan ve doğrulayan kod KEMGU.
