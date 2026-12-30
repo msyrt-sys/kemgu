@@ -95,7 +95,8 @@ def olc(w, yol):
         uygulama_hucre(c, x, y, '> ')
         ilk = kare()
         assert ilk['h176govde'] == 104 and ilk['h176kopya'] == 1
-        assert ilk['h176glif'] == 128 and ilk['h176piksel'] < 2000
+        # Glif tablosu artık açılışta değil, ilk çizimde dolar (dalga 248).
+        assert 0 < ilk['h176glif'] <= 128 and ilk['h176piksel'] < 2000
         assert (ilk['h176satir'], ilk['h176hucre'], ilk['h176alan']) == (0, 0, 14)
         once = sayac.oku()
         tus_vur(c, 'a')

@@ -120,7 +120,7 @@ def kaynaklar():
         if not yollar:
             raise ValueError(f"Boş korpus {dizin}")
         for yol in yollar:
-            if dizin in ("test/ornekler", "stdlib/temel") and "işlev main()" not in yol.read_text(encoding="utf-8"):
+            if dizin in ("test/ornekler", "stdlib/temel") and not re.search(r"^(?!\s*//).*işlev main\(\)", yol.read_text(encoding="utf-8"), re.M):
                 continue
             yield yol
 
