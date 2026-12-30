@@ -33,3 +33,7 @@ Elde başlatılan deneyler /home/msyrt/sinirli.sh altında.
    251'inde tanı var. 780 sorgu ve ayrıca 520 kesintisiz geri silme
    ve yazma adımı geçti. Harfi boşlukla değiştirme tam metin
    eşliğinde, son ayracı silme toparlanmada kırmızı.
+
+6. 01.30 · make -j2 -f Makefile -f tests/drivers/Makefile.drivers
+   calistir_lsp275 ilk koşum 9,453 sn. 16 ayrı çalışan istemci
+   bozması beklenen iddiayı düşürdü. Süre sınırı 60 sn.
