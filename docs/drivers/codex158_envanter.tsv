@@ -749,6 +749,23 @@ tests/stdlib/ornek.py	153	test/ornekler/lru90.kem	-	o.isabet + 1	o.isabet + 2	1	
 tests/stdlib/ornek.py	154	test/ornekler/ifade90.kem	-	daralt(x * y)	daralt(x + y)	1	ornek90	dışarıda	evet	-
 tests/stdlib/ornek.py	155	test/ornekler/kelime90.kem	-	ver n >= alt;	ver n > alt;	1	ornek90	dışarıda	evet	-
 tests/vektor194/sinama.py	98	?	aday	bozuk = metin.replace(\"tablo194:\", \"tablo194:\\n\\t\" + ek + \"\\n\", 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/ag205.py	70	?	aday	kod = (saat(arm)+OKU(D/'ag.kem.in').replace('@AD@', ad)+	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/ag205.py	71	?	aday	OKU(D/(ad+'.kem.in')).replace('@PIN@', pin))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/ag205.py	73	?	aday	kod = kod.replace('/veri/', '/diskler/usb0p2/veri/')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/ag205.py	79	?	aday	s = s.replace(ara, 'deney205_'+isim+'()')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/boz205.py	18	?	aday	return s.replace(once, sonra)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/boz205.py	42	?	aday	img = bagla(w/str(kod), tek(s, once, sonra))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/boz205.py	51	?	aday	yeni = 'kg_yaz64(((d+boy)&(~15))-816+272,205);\\n    '+once.replace('(d,boy)', f'(d,{boy})')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/boz205.py	52	?	aday	p.write_text(tek(kaynak, once, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/boz205.py	67	?	aday	(31, ilk, 'kxm_y64(p+160,205);\\n    '+ilk.replace(',512)', ',160)')),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/boz205.py	73	?	aday	p.write_text(tek(s, once, sonra), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/durum.py	36	?	aday	s = s.replace('@'+ad+'@', '\\n    '.join(satir))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/durum.py	50	?	aday	p.write_text(s if arm else s.replace('/ev/', '/diskler/usb0p2/'), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/olc205.py	33	?	aday	return olc200.olc.parca('runtime/mimari/x86_64/kem_pci_hw.kem', 'bm_tsc_oku').replace(	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/olc205.py	63	?	aday	ek = OKU(K/'bul.kem').replace('işlev kullanici_main(', 'işlev asil(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/olc205.py	71	?	aday	ek = OKU(K/'duzenle.kem').replace('işlev kullanici_main(', 'işlev asil(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/olc205.py	121	?	aday	'''.replace('kz_cntfrq()', 'kz_cntfrq()' if arm else '1')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/vektor205/olc205.py	144	?	aday	s = s.replace('/veri/', '/diskler/usb0p2/veri/')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yol166/boz.py	28	?	aday	kopya = kurucu.replace('belge_bos()', 'yeni_yol()')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yol166/boz.py	34	?	aday	p.write_text(s.replace(once, sonra), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yuk/uart_tikanma.py	69	runtime/mimari/x86_64/kem_uart.kem	-	bos_bekle(port,100000)	bos_bekle(port,2000)	1	calistir_yuk_arac	tam	evet	-
