@@ -155,3 +155,12 @@ ORNEK['523y'] = ORNEK['523v'].replace('ver tamam(8589934599)', 'değişken y: ta
 # p05'te alıcının üretimi hâlâ dar. Geçerse bu program yanlış değer okur.
 ORNEK['420m'] = dene('uygula<T> Dizi<T> { işlev ikinci(&kendin) -> T { ver (*kendin)[1]; } }',
                      'değişken r: tam64 = [42, 8589934599].ikinci();', 'r == 8589934599')
+
+ORNEK['400o'] = ORNEK['400'].replace('m: tam64 =', 'm =')
+ORNEK['420t2'] = ORNEK['420m'].replace('değişken r: tam64 = [42, 8589934599].ikinci();',
+                                       'değişken d: Dizi<tam64> = [42, 8589934599]; değişken r: tam64 = d.ikinci();')
+ORNEK['424a'] = ORNEK['424'].replace('sec(|| d, || (42 olarak tam64))', '|| (42 olarak tam64)')
+ORNEK['427z'] = ORNEK['427v'].replace('A(42)', 'A("a")')
+# İki ayrı eşleşmede doğrusal yük yalnız tamam kolunda tüketilir.
+ORNEK['524a'] = ORNEK['524l'].replace('değer(tamam(t)) => { ver kullan(t); } _ => { ver 0; }',
+                                      'değer(s) => { eşleş s { tamam(t) => { ver kullan(t); } hata(_) => { ver 0; } } } hiç => { ver 0; }')
