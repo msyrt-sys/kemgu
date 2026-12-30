@@ -46,9 +46,12 @@ doldurdum. Başlangıç boylarını, son blok konumlarını ve sektör sayılar�
 Dosya içeriği yazılıp boşaltılır. Yeni dizin bloku ve yeni tablolar
 hazırlandıktan sonra ayırma bitleri, inode değişiklikleri ve dizinin
 büyüyen boyu yayımlanır. Eski blokların bitleri en son bırakılır.
-Boş, dolu veya aralık dışı işaretçi ile dört farklı bayt konumunda
-NUL, eğik çizgi ve bozuk UTF-8 içeren 15 işlem beklenen nedenle reddedildi.
-Bu işlemler yazma veya boşaltma üretmedi, imaj aynı kaldı.
+Üçlü dolaylı boy, boş, dolu veya aralık dışı işaretçi
+ve dört bayt konumunda NUL, eğik çizgi veya bozuk UTF-8 içeren 16 işlem
+beklenen nedenle reddedildi. Ayrıca temiz imajın bir kopyasına
+`debugfs` ile dolgu yazıp iki boş blok bıraktım. 268 → 269 geçişinde
+üçüncü blok ayrılamadı. Bu 17 işlemde yazma veya boşaltma olmadı,
+imajlar bayt bayt aynı kaldı.
 
 ## 3. Silme, taşıma ve kesintiler
 
@@ -134,10 +137,10 @@ export KEMGU_208_IS=1 PYTHONDONTWRITEBYTECODE=1
 ~/sinirli.sh python3 -B tests/ext258/boz.py
 ```
 
-Kısa kapı 60 saniye ile sınırlı. 128 adımlık iz, 15 hatalı istek,
+Kısa kapı 60 saniye ile sınırlı. 128 adımlık iz, 17 olumsuz deneme,
 161 kesinti ve beş ölçüm bozması içerir. Ayrı deneyde geçici sürücü
-kopyalarının 11 bozması beklenen nedenle kırmızı oldu. Ad baytları,
-tablo ve silme sırası, boş alan, çakışma, iki ofset ve eski sınır
+kopyalarının 13 bozması beklenen nedenle kırmızı oldu. Ad baytları,
+tablo ve silme sırası, boş alan, çakışma, iki ofset, alan tükenmesi ve boy sınırları
 bu denetimlere dahil. Derleme hatası ve süre aşımı kanıt sayılmıyor.
 
 Üçlü dolaylı erişim ve indeksli dizin yazma hâlâ kapsam dışında.

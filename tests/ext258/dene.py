@@ -131,11 +131,29 @@ def bmap(p, d, blok):
     return no*1024
 
 
+def dolu_imaj(w, p):
+    # 1 KiB bloklu imajda çift dolaylı dala geçmek için üç boş blok gerekli.
+    # Bir veya iki blok bırak. Ayırma başladıktan sonra tablo sığmamalı.
+    q = w/'dolu.img'
+    disk = p.read_bytes()
+    bos = struct.unpack_from('<I', disk, 1024+12)[0]
+    n = max(i for i in range(269, bos) if i+2+(i-268+255)//256 < bos)
+    q.write_bytes(disk)
+    dolgu = w/'dolgu'
+    dolgu.write_bytes(b'x'*(n*1024))
+    sp.run(['debugfs', '-w', '-R', f'write {dolgu} /dolgu', q],
+           check=True, stdout=sp.PIPE, stderr=sp.PIPE)
+    assert struct.unpack_from('<I', q.read_bytes(), 1024+12)[0] in (1, 2)
+    denetle(q, False)
+    return q
+
+
 def bozuk_imaj(w, p):
     # Çıktı konumunu grup ya da inode boyu varsaymadan debugfs ile bul.
     disk = bytearray(p.read_bytes())
     isler = []
     for n, ofs, deger, hata in [
+        (13, 4, (12+256+256**2+1)*1024, 'ext2 uclu dolayli blok desteklenmiyor'),
         (12, 40+12*4, 1, 'ext2 dolu tablo yuvasi'),
         (268, 40+12*4, 0, 'ext2 bos dizin bloku'),
         (524, 40+13*4, EXT//1024, 'ext2 blok aralik disi'),
@@ -181,6 +199,9 @@ def buyume(w):
         assert xs.index((0, b''), 2) == 2+(sonra[1]-once[1])//2, 'tablo sırası'
     kesinti = onar(p, sum(iz, []))
     bozuk_imaj(w, p)
+    q = dolu_imaj(w, p)
+    son, _ = kos(w, q, [islem(0, 'b'*248, d=268, hata='ext2 disk dolu')])
+    assert son.read_bytes() == q.read_bytes(), 'yarım ayırma'
     print('BÜYÜME', esik, 'kesinti', kesinti, flush=True)
 
 

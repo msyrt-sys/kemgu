@@ -73,3 +73,29 @@ Dört baytlık ad denetimi ile D5000 taşıma 5.725.050, oluşturma
 altı büyüme sınırı, 15 bozuk girdi reddi. Sürücü kopyalarında
 11/11 bozma kırmızı (50 sn). FS251 6,67 sn, 21 bozma. Köprüde kart
 ve 323 test geçti.
+
+## Kapanış ölçümleri
+
+- Son sürümde 50.000 işlem 34,71 sn, on çıkış imajı temiz. Önceki
+  koşuyla bütün işlem sayıları ve 4.370 son dosya sayısı aynı.
+- `calistir_aygit247` 23,02 sn, 103 bozma, 101.000 istek geçti.
+- `calistir_bm_x86_disk` 476 sn, 21 güç kesintisi, büyük SATA, NVMe ve
+  USB dosyaları geçti. mdir kurulu olmadığından uzun FAT adlarında
+  mevcut kâhin `fsck.fat -nl` kullandı.
+- `calistir_bm_x86_kabuk_tahliye` 160 sn, 150 tur, dört tahliye.
+  Süreçte artış yok. Kabuk 2.197.696 baytta kaldı.
+- `calistir_kem_os_arm` 27 sn, beş açılışta disk ve dosya sistemi geçti.
+  Standart konukların RAM'i en çok 1 GiB olduğu için beşinde de
+  [24] üst bellek deneyi açıkça atlandı.
+- `calistir_kapi_kayit` 1.318 canlı satır, 1.064 farklı kapı.
+  `calistir_kapi178`, `calistir_kapi_kapsam` (631/631), `calistir_tarif_tasinabilir`
+  (227 dosya), `calistir_sabotaj158` (1.159 kayıt, 430 çözülemeyen,
+  sıfır hata) ve `calistir_belge_baglari` (163 belge) geçti. Geniş
+  takımın yaşı için yerel ölçüm yok. 158 envanteri günceldi.
+- `calistir_uretilenler` ön denetiminde yalnız üretilen yüzey haritası
+  bayat çıktı. Yenileme en son tek ayrı commit için bırakıldı.
+- Son ek sınamada üçlü dolaylı boy ve alan tükenmesi de kapsandı.
+  İki boş blok kalınca üç blokluk büyüme reddedildi. İmaj temiz ve
+  değişmeden kaldı. `calistir_ext258` 13,21 sn, toplam 17 olumsuz
+  deneme. `tests/ext258/boz.py` 78 sn, 13/13 kırmızı. Bu deney
+  kısa kapının dışında. `calistir_fs251` 9,82 sn, 24 pencere, 21 bozma.
