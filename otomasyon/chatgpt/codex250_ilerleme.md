@@ -1,0 +1,14 @@
+# Dalga 250 · H0
+
+Taban `973a9b0c1`, görev `761011c63`. Çalışma dalı `codex/dalga250`.
+Doğrudan koşum talimatı `src/` ve `selfhost/` değişikliğini yasaklıyor.
+Bu nedenle KEMGU kaynak yamalarını `docs/drivers/codex250_yamalar/` altında
+tutuyorum. Yalnızca `build/` altındaki kopyaya uygulanıyorlar. Ürün değişmedi.
+Ölçümler 8 GiB sınırında. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
+
+1. **Sayı ağaçları.** Eski tohum ile derlendi. 256 terimde 45 419 097 → 9 638 196
+   LLVM komutu. İlk sürümde kapasiteyi yinelemek derleyici girdisinde bölge
+   isteklerini 607 488 640 bayta çıkardı. İlk ayırmayla sınırlayınca 163 717 856
+   bayt. Dört girdide bayt eşliği geçti. İç sınama çıkış 0, arşiv geçersiz
+   kılmasını kaldırınca 19, sürümü ilerletmeyince 14. İlk seçici önizlemesi
+   eşlenmemiş yama için tam takım seçti. Çalıştırma harita kaydına ertelendi.

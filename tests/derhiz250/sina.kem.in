@@ -1,0 +1,39 @@
+// Aynı indis farklı ağaçlarda farklı yanıt taşır. Bozma eski ata yanıtını döndürür.
+işlev agac_sina(p: &değişken Ayr, q: &değişken Ayr) -> tam32 {
+    değişken a: tam32 = dugum0(p, "TAM", "1", 1, 1);
+    değişken b: tam32 = dugum0(p, "KESIRLI", "1.5", 1, 2);
+    değişken c: tam32 = dugum2(p, "IKILI", "+", 1, 3, a, a);
+    değişken n: tam32 = dugum1(p, "TEKLI", "neg", 1, 4, c);
+    eğer lit_agaci_mi(p, n) == yanlış { ver 11; }
+    eğer tam_lit_agaci_mi(p, n) == yanlış { ver 12; }
+    eğer kes_lit_agaci_mi(p, n) { ver 13; }
+    // Aynı ağacın alt dalı değişti. Üstündeki tekli düğümü yeniden sor.
+    dizi_yaz(p.cocuk, dizi_al(p.a_cb, c), b);
+    sayi_yenile(p);
+    eğer tam_lit_agaci_mi(p, n) { ver 14; }
+    eğer lit_agaci_mi(p, n) == yanlış { ver 15; }
+    dizi_yaz(p.cocuk, dizi_al(p.a_cb, c) + 1, b);
+    sayi_yenile(p);
+    eğer kes_lit_agaci_mi(p, n) == yanlış { ver 16; }
+    dizi_yaz(p.a_deg, c, "&");
+    sayi_yenile(p);
+    eğer kes_lit_agaci_mi(p, n) { ver 17; }
+    değişken x: tam32 = dugum0(q, "TANIMLAYICI", "x", 1, 1);
+    eğer lit_agaci_mi(q, x) veya (lit_agaci_mi(p, a) == yanlış) { ver 18; }
+    arsiv_sakla(&değişken p.arsiv, q, x, "", "");
+    değişken y: tam32 = arsiv_ac(p, 0);
+    eğer lit_agaci_mi(p, y) { ver 19; }
+    // (2^31 - 1) & ~63 son sürümdür. Sıfırın eski yanıtı görünmemeli.
+    p.sayi_surum = 0;
+    eğer lit_agaci_mi(p, y) { ver 20; }
+    p.sayi_surum = 2147483584;
+    dizi_yaz(p.a_tk, y, TK_TAM);
+    sayi_yenile(p);
+    eğer (p.sayi_surum != 0) veya (lit_agaci_mi(p, y) == yanlış) { ver 21; }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken p: Ayr = ayr_olustur("");
+    değişken q: Ayr = ayr_olustur("");
+    ver agac_sina(&değişken p, &değişken q);
+}
