@@ -17,6 +17,10 @@ BOZMALAR = [
     ('indir', 'Boyut sınırı aşıldı.', 'Boyut.', "AssertionError: ('sinir'"),
     ('indir', 'Yanıt doğrulanamadı.', 'Yanıt.', "AssertionError: ('yanlis'"),
     ('indir', 'Çok fazla yönlendirme var.', 'Döngü.', "AssertionError: ('dongu'"),
+    ("indir", "indir başlıyor ", "indir bekliyor ", "AssertionError: b'indir bekliyor"),
+    ("senaryo", "indir bayt {len(veri)}", "indir bayt {len(veri)+1}", "AssertionError: ('ilerleme'"),
+    ("senaryo", "c.bitir(), 143", "c.bitir(), 130", "AssertionError: ('indir', '^C"),
+    ("senaryo", "== '130\\n'", "== '143\\n'", "AssertionError"),
 ]
 
 

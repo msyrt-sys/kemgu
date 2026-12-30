@@ -161,6 +161,23 @@ AG AYAR OK
 bak. `indir` ile alacağın dosya için yazılabilir bir dizin seç.
 `ag baglantilar` açık uçları, `ag sayac` protokol sayaçlarını gösterir.
 
+İki mimaride de kullanıcı programını çalıştırmak için `baslat` kullan.
+Örneğin /ev/bin altında indir.elf kuruluysa ve /ev/veri yazılabiliyorsa
+`baslat indir --ilerleme http://192.0.2.1:8016/veri.bin /ev/veri/veri.bin`
+yaz. Adresi kendi sanal sunucuna göre değiştir.
+
+- `--ilerleme` her istek çifti için önce hedef dosyayı gösterir. Doğrudan
+  dosyaya yazılan gövdede her MiB eşiği geçilince `indir bayt` ile o ana
+  kadar alınan bayt sayısı görünür. `indir tamam` dosyanın son boyunu verir.
+- Ctrl+C ön plandaki aktarımı durdurur. Hemen ardından `echo $?` ile
+  durumu oku. Çalışan program kesildiyse 143, komut satırı iptal edildiyse
+  130 görürsün. Başarı 0, aktarım hatası 1, eksik argüman veya hatalı
+  başlangıç adresi 2 döndürür.
+- Bağlantı kesilirse ağı ve sunucuyu denetle. Eski dosyanın aynı içeriğin
+  başlangıcı olduğundan eminsen `--devam` ile yeniden dene. Bu seçenek
+  mevcut baytları karşılaştırmaz. Sunucu aralığı desteklemiyorsa başka
+  bir dosyaya baştan indir.
+
 ### HTTPS ve sertifikalar
 
 Sertifika hatasında saati, sunucu adını ve güvenilen kökü denetle.

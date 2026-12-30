@@ -18,3 +18,7 @@ Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız ön
    Ad çözme, port, CGI, URL kodu, bağlantı, HTTP durum, boyut, bozuk yanıt
    ve döngü için dokuz ayrı derlenmiş bozma beklenen satırda kırmızı.
    İlk ikiyle toplam 11/11. C271-001 uygulandı.
+3. 00.13 · --ilerleme iki istek için iki hedefi, akış sayacı 1048576
+   baytı gösterdi. Ctrl+C ön planda 143, komut satırında 130. Eski
+   alti.txt korundu. İki konuk 29,83 sn, 30/30 ve FAT 17/17. Başlangıç
+   yazısını derlemede, sayacı ve iki çıkış kodunu beklentide bozma 4/4 kırmızı.

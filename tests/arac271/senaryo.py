@@ -125,6 +125,41 @@ def dene(c, es):
     isler['yavas'] = (b, 0)
     dosya['yavas'] = TAM
     assert len(isler) == 30
+    ilerleme(c, es, dosya)
     assert c.komut('sync') == ''
     print(c.ad, '30/30')
     return isler, dosya
+
+
+def ilerleme(c, es, dosya):
+    # İlk gövdeyi son baytına dek aşamalı ver. İkinci istek açıkken
+    # aktarımın ve ilk dosyanın bitişini ayrı ayrı okuyabilmeliyiz.
+    veri = bytes(range(256))*4096
+    c.basla(f'baslat indir --ilerleme {URL}/buyuk veri/buyuk {URL}/son veri/son')
+    with istek(es, '/buyuk') as s:
+        bas = c.seri.bekle(b'\n', 5)
+        assert bas == 'indir başlıyor veri/buyuk\n'.encode(), bas
+        s.sendall(yanit(veri[:-1], boy=len(veri)))
+        c.beklet(10)
+        s.sendall(veri[-1:])
+    with istek(es, '/son') as s:
+        b = c.seri.bekle('indir başlıyor veri/son\n'.encode(), 8)
+        hedef = f'indir bayt {len(veri)}\n{tamam(veri)}\nindir başlıyor veri/son\n'
+        assert b == hedef.encode(), ('ilerleme', b)
+        s.sendall(yanit(TAM))
+    assert sonuc(c, 'indir', c.bitir(), 0) == tamam(TAM)+'\n'
+    dosya.update(buyuk=veri, son=TAM)
+
+    c.basla(f'baslat indir --ilerleme {URL}/bekle veri/alti.txt')
+    with istek(es, '/bekle') as s:
+        assert c.seri.bekle(b'\n', 5) == 'indir başlıyor veri/alti.txt\n'.encode()
+        s.sendall(yanit(TAM, boy=8192))
+        c.beklet(12)
+        c.seri.gonder(b'\x03')
+        b = sonuc(c, 'indir', c.bitir(), 143)
+        assert b == '^C\n', ('kes', b)
+    # Henüz komut çalışmadan iptal edilirse kabuk 130 verir.
+    c.seri.gonder(b'baslat indir \x03')
+    assert c.bitir().endswith('^C\n')
+    assert c.komut('echo $?') == '130\n'
+    print(c.ad, 'ilerleme ve kesme doğru')
