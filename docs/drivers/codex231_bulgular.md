@@ -97,6 +97,15 @@ toplanıyor. Üretim dosyaları ARM64'te 1409808 → 1352464, x86_64'te
   çıkışlarıyla yakalandı. Dalga 218'in 100000 durumluk yüzey testinde
   kopya, dolgu ve gri karışım bozmaları 51, 52, 53 verdi.
 
+- Tam panelin içerik, simge, glif ve dolgu geri çağrılarını ayrıca
+  `a3d28d855` sürümünden alarak aynı 10000 olayı tekrar koştum.
+  83200000 pikselin tamamı eşit çıktı.
+- Beş geçici ELF ayrı ayrı derlendi. Simgeyi kaldırmak açılışta, menü
+  harflerini kaldırmak menü açıldığında taban özetini değiştirdi.
+  Rengi değişen bloğu atlamak taşımada (96,64), önbellekteki glifi
+  silmek açılışta (833,131), eski imleci beyaz bırakmak harekette
+  (244,165) noktasında tam çizimden ayrıldı.
+
 ## Yeniden koşma
 
 Kök dizinde derleyici, ARM çekirdeği ve x86_64 konuk bağımlılıkları

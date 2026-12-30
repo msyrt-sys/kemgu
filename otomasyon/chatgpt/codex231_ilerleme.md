@@ -69,3 +69,24 @@ Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı.
     calistir_masa218 ve masa218_pc (50'şer olay) yeşil. Seçici test_tumu.
     Ek bozma betiğinin ilk denemesinde geçici kaynak yerine asıl kaynak
     derlendi. Bu denemeyi saymadım. Artık her bozma dosyadan veriliyor.
+
+11. 13.07 — dalga43-kilit son kaynakla 62,03 sn, yeşil. dizi.py --taban
+    ile eski çizim işlevlerini tam panele bağlayıp 10000 ekranı tekrar
+    karşılaştırdım, fark yok. Harita ve yollar commit edildikten sonra
+    seçici 13 hedef verdi. test_secili iki sürücü şemsiyesi de seçtiği
+    için paralel koşum ekindeki kapılarla sınırlı kaldım.
+
+12. 13.09 — Beş bağımsız bozmanın hepsi reddedildi. Simge ve menü
+    taban RGB özetini değiştirdi. İz (96,64), harf (833,131), imleç
+    (244,165) noktasında ayrıldı. Sabotaj envanteri ve kapı yüzey haritası
+    bayattı. Yalnız kendi üreticileriyle yeniledim. calistir_sabotaj158
+    1067 kayıtta 0 hata verdi. Araç 340 dolaylı kaydı kendi başına
+    çözemiyor. Yeni yedi aday da bu grupta. calistir_uretilenler 65
+    dosya, calistir_kapi_kayit 1038 kapı, calistir_kapi178,
+    calistir_kapi_kapsam, calistir_belge_baglari, calistir_tarif_tasinabilir,
+    calistir_kapi_secici ve lint geçti. Derleyici kusuru saptanmadı.
+
+13. 13.10 — make -j1 -f tests/drivers/Makefile.drivers calistir_masa231
+    çekirdeği yeniden derledi, ölçüm ve dizi ELF'lerinde önbelleğe
+    isabet etti. 45,51 sn, 12 eşlik ve 10000 olay geçti. Tüm girdiler
+    soğukken 60 sn garantisi yok. Taban farkı 17 izinli dosya.
