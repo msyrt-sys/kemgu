@@ -1,6 +1,9 @@
 // Yalnız QEMU initramfs içinde PID 1. Ayrı Linux vfat ölçüsü.
 #define _GNU_SOURCE
+#include <dirent.h>
+#include <errno.h>
 #include <fcntl.h>
+#include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/mount.h>
@@ -26,7 +29,23 @@ static long saat(void) {
 static void olc(int no, int n) {
     char yol[64], dizin[16];
     long bas=saat();
-    if (no<2) {
+    if (no==6 && n==1000) {
+        DIR *d=opendir("L");
+        D(d!=NULL);
+        int i=0;
+        struct dirent *e;
+        while ((e=readdir(d))) {
+            if (!strcmp(e->d_name,".") || !strcmp(e->d_name,"..")) continue;
+            snprintf(yol,sizeof yol,"%d",i++);
+            D(!strcmp(yol,e->d_name));
+        }
+        D(i==n && !closedir(d));
+    } else if (no==7) {
+        int f=open("L/999",O_RDONLY);
+        D(f>=0 && !close(f));
+    } else if (no==8) {
+        D(open("L/1000",O_RDONLY)<0 && errno==ENOENT);
+    } else if (no<2) {
         int f=open("A",O_WRONLY|(no?0:O_APPEND));
         D(f>=0);
         long t=209;
@@ -76,10 +95,12 @@ int main(void) {
     D(!mount("/dev/vda2","/v","vfat",0,"iocharset=iso8859-1"));
     D(!chdir("/v"));
     for(int i=0;i<4096;i++) veri[i]=i;
-    for(int i=0;i<7;i++) {
+    int adet=7;
+    for(int i=0;i<adet;i++) {
         int n=0;
         dprintf(1,"HAZIR\n");
         D(scanf("%d",&n)==1 && n>0 && n<=1000);
+        if (i==6 && n==1000) adet=9;
         olc(i,n);
     }
     D(!chdir("/") && !umount("/v"));

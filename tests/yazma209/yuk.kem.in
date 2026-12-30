@@ -21,6 +21,35 @@ işlev is209(ad: metin,kok: metin,p: tam64,n: tam64) -> tam64 {
         }
         ver sis_kapat(f);
     }
+    // Python: sum(len(str(i))+1 for i in range(1000)) == 3890.
+    eğer kag_esit(ad,"liste") {
+        değişken f: tam64=sis_ac(metin_birlestir(kok,"/L"),16);
+        eğer f<3 veya sis_dizin_oku(f,p,4096)!=3890 { ver 24; }
+        değişken j: tam64=0;
+        iken i<1000 {
+            değişken a: metin=tam_metin(i);
+            değişken k: tam32=0;
+            iken k<metin_uzunluk(a) {
+                eğer sis_bayt_al(p+j)!=(metin_bayt(a,k) olarak tam32) { ver 25; }
+                j=j+1; k=k+1;
+            }
+            eğer sis_bayt_al(p+j)!=10 { ver 26; }
+            j=j+1; i=i+1;
+        }
+        eğer sis_dizin_oku(f,p,4096)!=0 { ver 27; }
+        ver sis_kapat(f);
+    }
+    eğer kag_esit(ad,"ac") veya kag_esit(ad,"yok") {
+        değişken son: metin="/L/999";
+        eğer kag_esit(ad,"yok") { son="/L/1000"; }
+        değişken f: tam64=sis_ac(metin_birlestir(kok,son),0);
+        eğer kag_esit(ad,"yok") {
+            eğer f!= -2 { ver 28; }
+            ver 0;
+        }
+        eğer f<3 { ver 29; }
+        ver sis_kapat(f);
+    }
     iken i<n {
         değişken yol: metin=metin_birlestir(metin_birlestir(kok,"/D"),tam_metin(i%4));
         değişken son: metin=tam_metin(i);
