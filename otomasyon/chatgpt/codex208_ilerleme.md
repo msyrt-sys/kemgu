@@ -15,3 +15,7 @@ IR çalışma zamanı ile tarihsel RAMFB imajı doğrulanan ortak depoya alınd�
 ## 3. Sıra
 
 Eski sırayı ve yeni tek pay önceliğini aynı önkoşul grafında karşılaştırdım. 12 CPU payı ve 16 GiB tavanla üç etkin yuva varsayımı 75,55 dk veriyor. 74 dk koşumunun yuva kaydı yok. Sıra denemesi ve 182 geçti (5 + 22 test). Bütçe kapısında 58 koşucu testinden shellcheck gerektiren biri atlandı. Köprü kart + 323 geçti. ARM akışının sıcak tekrarı 19,544 sn.
+
+## 4. Parçalar
+
+Boru 4+5, PS/2 1+4+5 tur, ARM ağ 2+3×imaj, temiz klonun sanal imajları ve grafik sınamaları iki mimari, akış184 bağımsız ELF'ler. Seri QMP ve konak şemsiyesi alt make ile zaten parçalı. Başarılı komut, eksik, çift ve fazladan sonuç, ikinci işçi istisnası ve 17 dönüşü sınandı. 208 8/8, 152 5/5, kurulum birimleri 4/4. Kayıt (437 kısa kapı) ve 178 tarif dosyası geçti. İlk boru çağrısındaki Python anahtar sözcüğü hatası düzeltildi. Soğuk ARM koşumundan sonra oturum104'te kilit açma hücresi 15 sn içinde gelmedi. Gerçek QEMU tekrarları aşağıda.

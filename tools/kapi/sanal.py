@@ -171,5 +171,5 @@ if __name__ == "__main__":
     if w.parent != Path("build").resolve() or not w.name.startswith("kurulum-"):
         raise SystemExit("Yalnız build/kurulum-* dizini seçilebilir")
     kod = tarif()
-    arm(kod, w)
-    x86(kod, w)
+    from parca208 import birlikte
+    birlikte('kurulum', {'arm': lambda: arm(kod, w), 'x86': lambda: x86(kod, w)})
