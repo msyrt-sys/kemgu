@@ -418,6 +418,7 @@ tests/lig198/lig.py	37	?	aday	return s.replace('stdlib::kripto::cekirdek::sifre_
 tests/lig198/lig.py	42	?	aday	return 'lig_' + ad.replace('/', '_').replace('.', '_')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig198/lig.py	53	?	aday	k=k.replace('sifre_baytlara(', 'sifre_cekirdek::sifre_baytlara(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig198/lig.py	128	?	aday	s = s.replace(a,b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig206/esle.py	56	?	aday	kod = kod.replace(a,b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lsp153/sabotaj.py	8	editor/vscode-kemgu/istemci.js	-	character: p.character	character: p.character - 1	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	9	editor/vscode-kemgu/istemci.js	-	tanilar.set(d.uri, diagnostics.map	tanilar.set(d.uri, [].map	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	10	editor/vscode-kemgu/istemci.js	-	version != null && version !== surum	false	1	elle	dışarıda	evet	-
