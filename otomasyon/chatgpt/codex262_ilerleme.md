@@ -101,3 +101,16 @@ iki ayrı oturum × 2, ortak konak testi, kapı içi 22,25 sn. Kabuk259
 her mimaride 40/40, betik 8/8, arama 15/15, DNS A ve NXDOMAIN,
 ARM 25/25 ve PC 26/26 tuş. Süre 15,03 sn.
 [Ölçümler ve bulgular](../../docs/drivers/codex262_bulgular.md).
+
+## Önceki kapılarla uyum · 23.02
+
+İlk tahliye denemeleri ARM 77 sn ve PC 157 sn, köprü 323 test 68 sn,
+kapsam ve taşınabilirlik geçti. Geçmiş adlarını ortak işlevde aramak
+kılavuz, belge bağları ve üretilenler denetimini kırdı. Sabotaj158
+eski ortak önek ve kapasite bozma noktalarını bulamadı. Beş komut
+rc=2. Komut adlarını kabuk dağıtıcılarında tanıyıp geçmiş işlemini
+ortak bıraktım. PC girişinde sınır ve çoklu eşte yazılacak uzunluk
+yeniden doğrudan seçiliyor. Eşleme ve yazma tek modülde.
+Kılavuz kaynağı, belge bağları ve 1172 sabotaj kaydı geçti, 443 kayıt
+statik çözümleme dışında. Yeniden derleme ve beş ARM açılışıyla 77 sn,
+seri262 129/129 × 2, 22,74 sn.

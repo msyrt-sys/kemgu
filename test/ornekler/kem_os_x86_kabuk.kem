@@ -1,5 +1,5 @@
 kullan drivers::seri::ekran::{ SeriEkran, SeriCizim, seri_ekran_yeni, seri_ciz, seri_bitir };
-kullan drivers::seri::tamamla::{ TabYeri, tab_yeri, tab_oturum, tab_bag, tab_baslat, tab_dizin, tab_uygula, kd_program_ekle, kd_tab_ekle };
+kullan drivers::seri::tamamla::{ TabYeri, tab_yeri, tab_oturum, tab_bag, tab_baslat, tab_dizin, TabEslesme, tab_bul, tab_yaz, kd_program_ekle, kd_tab_ekle };
 kullan drivers::disk::ortak_kur::{ OrtakPlan, ortak_plan };
 kullan drivers::disk::kemgu_kimlik::{ kemgu_turu, kemgu_kimlik };
 kullan drivers::kripto::gizli_defter::{ gd_baslik };
@@ -3137,9 +3137,15 @@ işlev kd_tab(d: &değişken KabukDisk,p: &KsKabukSureci,s: &değişken SatirDuz
         }
     }
     değişken bulunan: Dizi<metin> = [];
-    değişken sonuc: sonuç<mantıksal,metin> = tab_uygula(s,yer.ayr,duyarsiz,adlar,bulunan);
-    eğer dizi_boyut(bulunan)>1 { için ad: bulunan { ekran_cift_yaz(ad); } }
-    ver sonuc;
+    değişken es: TabEslesme=tab_bul(s,yer.ayr,duyarsiz,adlar,bulunan);
+    değişken ilk: Dizi<tam32> = es.ilk;
+    değişken ortak: tam32=dizi_boyut(ilk);
+    eğer dizi_boyut(bulunan)>1 {
+        için ad: bulunan { ekran_cift_yaz(ad); }
+        değişken i: tam32=es.ortak;
+        eğer i<ortak { ortak=i; }
+    }
+    ver tab_yaz(s,yer.ayr,ilk,ortak,dizi_boyut(bulunan));
 }
 işlev kd_tab_mi(o: TusOlayi) -> mantıksal {
     eşleş o { TusOlayi::Ozel(k,bas) => { ver k == OZEL_TAB ve bas; } _ => { ver yanlış; } }
@@ -14347,7 +14353,8 @@ işlev kd_ag_baslat(x: &değişken XhciDurum,xb: tam64) {
 }
 
 işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, indeks: tam32, ke: &değişken KabukEkran, aygitlari_ertele: mantıksal) -> sonuç<mantıksal,metin> {
-    değişken h: HidKlavye = hid_klavye_yeni(); değişken tr: KlavyeDurumu = klavye_yeni(); değişken satir: SatirDuzenleyici = seri_satir_yeni();
+    değişken h: HidKlavye = hid_klavye_yeni(); değişken tr: KlavyeDurumu = klavye_yeni(); değişken satir: SatirDuzenleyici = satir_yeni();
+    satir.sinir=64; satir.kod_siniri=1024;
     değişken seri: SeriGirdi = seri_girdi_yeni();
     değişken uc: SeriEkran=seri_ekran_yeni("",0);
     // C30-001: Boş konsol yuvalarında Dizi<seçimlik<...>> yerine ayrı hazırlık alanı kullanılır.
@@ -14788,8 +14795,10 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             ekran_ayna_yaz(metin_birlestir(ke.istem,s));
             değişken emir: metin=s;
             değişken yurut: mantıksal=doğru;
+            değişken gecmis_boy: tam32=0;
+            eğer bm_esit(oturum_cmd,"geçmiş") veya bm_esit(oturum_cmd,"gecmis") { gecmis_boy=metin_uzunluk(oturum_cmd); }
             değişken liste: Dizi<metin> = [];
-            eşleş seri_gecmis(&değişken satir,onceki_gecmis,s,oturum_cmd,liste) {
+            eşleş seri_gecmis(&değişken satir,onceki_gecmis,s,gecmis_boy,liste) {
                 hata(e)=>{ p.son_kod=1; kabuk_hata(e); yurut=yanlış; }
                 tamam(secim)=>{ eşleş secim {
                     hiç=>{ p.son_kod=0; için kayit: liste { ekran_cift_yaz(kayit); } yurut=yanlış; }

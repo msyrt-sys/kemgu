@@ -3186,8 +3186,10 @@ işlev av_satir_calistir(d: &değişken KabukDisk,p: &değişken AvKabuk,s: &de�
             tamam(v)=>{ s.gecmis=[]; satir_iptal(s); ver tamam(v); }
         }
     }
+    değişken gecmis_boy: tam32=0;
+    eğer bm_esit(ad,"geçmiş") veya bm_esit(ad,"gecmis") { gecmis_boy=metin_uzunluk(ad); }
     değişken liste: Dizi<metin> = [];
-    eşleş seri_gecmis(s,once,komut,ad,liste) {
+    eşleş seri_gecmis(s,once,komut,gecmis_boy,liste) {
         hata(e)=>{ p.son_kod=1; ver hata(e); }
         tamam(secim)=>{ eşleş secim {
             hiç=>{ p.son_kod=0; için kayit: liste { ekran_cift_yaz(kayit); } ver tamam(doğru); }

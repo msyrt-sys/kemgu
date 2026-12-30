@@ -76,17 +76,16 @@ işlev kd_gecmis_sec(xs: Dizi<metin>,komut: metin) -> sonuç<metin,metin> {
 // Enter satırı önceden ekler. Sorgu ve başarısız seçim, dolu geçmişten
 // en eski kaydı bile düşürmemeli. Başarılı seçimde gerçek komutu sakla.
 genel işlev seri_gecmis(s: &değişken SatirDuzenleyici,once: Dizi<metin>,komut: metin,
-                         ad: metin,liste: Dizi<metin>) -> sonuç<seçimlik<metin>,metin> {
+                         ad_boyu: tam32,liste: Dizi<metin>) -> sonuç<seçimlik<metin>,metin> {
     eğer metin_uzunluk(komut)>0 ve metin_bayt(komut,0)==33 {
         eşleş kd_gecmis_sec(once,komut) {
             hata(e)=>{ s.gecmis=once; s.konum=dizi_boyut(once); ver hata(e); }
             tamam(v)=>{ dizi_yaz(s.gecmis,dizi_boyut(s.gecmis)-1,v); ver tamam(değer(v)); }
         }
     }
-    eğer değil metin_esit(ad,"geçmiş") ve değil metin_esit(ad,"gecmis") { ver tamam(değer(komut)); }
+    eğer ad_boyu==0 { ver tamam(değer(komut)); }
     s.gecmis=once; s.konum=dizi_boyut(once);
-    değişken n: tam32=metin_uzunluk(ad);
-    değişken arg: metin=kb_yazi_kirp(metin_kes(komut,n,metin_uzunluk(komut)-n));
+    değişken arg: metin=kb_yazi_kirp(metin_kes(komut,ad_boyu,metin_uzunluk(komut)-ad_boyu));
     değişken sorgu: metin="";
     değişken boy: tam32=metin_uzunluk(arg);
     eğer boy>0 {

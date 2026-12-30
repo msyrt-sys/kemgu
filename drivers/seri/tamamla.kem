@@ -57,8 +57,9 @@ genel işlev tab_dizin(adlar: Dizi<metin>,xs: Dizi<DizinGirdisi>) {
         }
     }
 }
-genel işlev tab_uygula(s: &değişken SatirDuzenleyici,ayr: tam32,duyarsiz: mantıksal,
-                        adlar: Dizi<metin>,bulunan: Dizi<metin>) -> sonuç<mantıksal,metin> {
+genel yapı TabEslesme { genel ilk: Dizi<tam32>; genel ortak: tam32; }
+genel işlev tab_bul(s: &SatirDuzenleyici,ayr: tam32,duyarsiz: mantıksal,
+                    adlar: Dizi<metin>,bulunan: Dizi<metin>) -> TabEslesme {
     değişken i: tam32=0;
     değişken ilk: Dizi<tam32> = [];
     değişken ortak: tam32 = 0; değişken on: tam32 = s.imlec-ayr;
@@ -77,12 +78,22 @@ genel işlev tab_uygula(s: &değişken SatirDuzenleyici,ayr: tam32,duyarsiz: man
             dizi_ekle(bulunan,ad);
         }
     }
-    eğer dizi_boyut(bulunan) == 0 { ver tamam(yanlış); }
+    ver TabEslesme {ilk:ilk,ortak:ortak};
+}
+genel işlev tab_uygula(s: &değişken SatirDuzenleyici,ayr: tam32,duyarsiz: mantıksal,
+                        adlar: Dizi<metin>,bulunan: Dizi<metin>) -> sonuç<mantıksal,metin> {
+    değişken es: TabEslesme=tab_bul(s,ayr,duyarsiz,adlar,bulunan);
+    ver tab_yaz(s,ayr,es.ilk,es.ortak,dizi_boyut(bulunan));
+}
+genel işlev tab_yaz(s: &değişken SatirDuzenleyici,ayr: tam32,ilk: Dizi<tam32>,
+                    ortak: tam32,adet: tam32) -> sonuç<mantıksal,metin> {
+    eğer adet==0 { ver tamam(yanlış); }
+    değişken on: tam32=s.imlec-ayr;
     değişken boy: tam32 = dizi_boyut(s.kodlar);
     değişken bas_yaz: tam32 = s.imlec;
     değişken son_yaz: tam32 = s.imlec;
     değişken j: tam32 = on;
-    eğer dizi_boyut(bulunan)==1 {
+    eğer adet==1 {
         // Bileşeni tamamla, ardından gelen yol ve argümanları koru.
         bas_yaz=ayr; j=0;
         iken son_yaz<boy ve dizi_al(s.kodlar,son_yaz)!=32 ve dizi_al(s.kodlar,son_yaz)!=47 {
@@ -93,7 +104,7 @@ genel işlev tab_uygula(s: &değişken SatirDuzenleyici,ayr: tam32,duyarsiz: man
         }
     }
     eğer boy-(son_yaz-bas_yaz)+(ortak-j)>s.kod_siniri { ver hata("komut uzun"); }
-    değişken yeni: Dizi<tam32> = []; i=0;
+    değişken yeni: Dizi<tam32> = []; değişken i: tam32=0;
     iken i<bas_yaz { dizi_ekle(yeni,dizi_al(s.kodlar,i)); i=i+1; }
     iken j<ortak { dizi_ekle(yeni,dizi_al(ilk,j)); j=j+1; }
     s.imlec=dizi_boyut(yeni);
