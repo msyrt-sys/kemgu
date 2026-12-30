@@ -60,3 +60,8 @@ Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız ön
    istemciye de uygulandı. İlk çağrıda -105 zorlanınca 15,95 sn'de geçti,
    koşulu -104 yapınca reddedildi. Yanlış sayfa adresi de kırmızı.
    Eş kabul tavanı 5 saniyelik konuk bütçesi ve yük için 10 saniye.
+10. 00.36 · Ürün kapılarından http249 49 sn ve ag236 33 sn geçti.
+    İlkinde 100000 girdide fark yok, tek taraflı kapanış bozması
+    4307 fark, 31 derlenmiş ret. İkincide 15 ret. Karşılaştırma
+    ve turlar bulgu belgesinde. Kılavuzun envanter satırı Dalga 85'te.
+    Yeni belgeler/ yolu açılmadığından 271 envanteri yalnız başlık.
