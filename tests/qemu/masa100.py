@@ -55,6 +55,58 @@ def kaydirma_olc(mimari, bas, denetle):
     print(mimari, '1002 → 994 ms', (monotonic_ns()-baslangic)/1e6, flush=True)
 
 
+# kxs_yer ve KG_ELF_ALT/UST: on tablo ve yeni ELF penceresi.
+# python3 -c 'print(10+(0x55000000-0x54200000)//4096)' → 3594
+COCUK_SAYFA = 10 + (0x55000000-0x54200000)//4096
+
+
+def kullanilabilir(c, bos):
+    # ks_birak son çocuğun temiz bloğunu bit eşleminde tahsisli tutar.
+    # uefi_hazir_al yalnız tabanı sıfırlar, adet tek başına kanıt değildir.
+    taban = c.sayi('uefi_hazir_taban')
+    if not taban:
+        return bos
+    adet = int.from_bytes(c.mem(c.symbols['uefi_hazir_adet'], 4), 'little')
+    assert taban % 4096 == 0 and adet == COCUK_SAYFA, (taban, adet)
+    return bos + adet
+
+
+def terminal_bellek(c, mimari, yuk):
+    bos = c.bos_cerceve()
+    if mimari == 'ARM64':
+        return bos
+    from dalga43_profil import surec_sayfalari
+    sayfalar = list(surec_sayfalari(c))
+    masa = c.sayi('ksv_ekran_sahibi')
+    diger = [(pid, durum, kok) for pid, durum, kok in sayfalar if pid != masa]
+    assert len(sayfalar) == 1 + int(yuk) and len(diger) == int(yuk), sayfalar
+    toplam = kullanilabilir(c, bos)
+    if yuk:
+        pid, durum, kok = diger[0]
+        assert pid == c.sayi('kxs_pid_son') and durum in (1, 2), sayfalar
+        assert kok and len({k for _, _, k in sayfalar}) == 2 and toplam == bos, sayfalar
+    print('Terminal çerçeve', bos, toplam, sayfalar, flush=True)
+    return toplam
+
+
+def yuk_turlari(c, mimari):
+    # Masaüstünün kendi yığını ilk çalıştırmada bir sayfa büyüyebilir. Sonraki turlar tam eşit olmalı: sızıntı her turda eksiltir.
+    bos = terminal_bellek(c, mimari, False)
+    for tur in range(4):
+        c.input('calistir /ev/yuk.elf')
+        hucre(c, *gorunum139.hucre(2, satir=6), 'Gorev yuku hazir')
+        etkin = terminal_bellek(c, mimari, True)
+        assert etkin < bos, (tur, bos, etkin)
+        if mimari == 'x86':
+            assert bos-etkin == COCUK_SAYFA, (tur, bos, etkin)
+        c.vurus('c', 'ctrl')
+        hucre(c, *gorunum139.hucre(2, satir=6), '^C')
+        hucre(c, *gorunum139.hucre(2, satir=7), '> ')
+        son = terminal_bellek(c, mimari, False)
+        assert son == bos or (tur == 0 and son == bos-1), (tur, bos, son)
+        bos = son
+
+
 def terminal(c, *, surukle=surukle, mimari='x86'):
     # Sağ alt köşeyi 272×216'ya getir. İçerik başlangıcı 64, alt pay 24.
     _, x, y, en, boy = gorunum139.pencere(1280, 800)
@@ -97,18 +149,7 @@ def terminal(c, *, surukle=surukle, mimari='x86'):
     kaydirma_olc(mimari, c.vurus, lambda s: hucre(c, *gorunum139.hucre(2, satir=6), s))
     c.vurus('pgdn')
     hucre(c, *gorunum139.hucre(2, satir=6), 'gecmis 1002')
-    # Masaüstünün kendi yığını ilk çalıştırmada bir sayfa büyüyebilir. Sonraki turlar tam eşit olmalı: sızıntı her turda eksiltir.
-    bos = c.bos_cerceve()
-    for tur in range(4):
-        c.input('calistir /ev/yuk.elf')
-        hucre(c, *gorunum139.hucre(2, satir=6), 'Gorev yuku hazir')
-        assert c.bos_cerceve() < bos
-        c.vurus('c', 'ctrl')
-        hucre(c, *gorunum139.hucre(2, satir=6), '^C')
-        hucre(c, *gorunum139.hucre(2, satir=7), '> ')
-        son = c.bos_cerceve()
-        assert son == bos or (tur == 0 and son == bos-1), (tur, bos, son)
-        bos = son
+    yuk_turlari(c, mimari)
     c.vurus('f4', 'alt')
     hucre(c, 8, 8, 'Terminal 1', arka=ODAK)
     print('Geçmiş, pano, Ctrl+C ve çerçeveler OK', flush=True)
@@ -328,7 +369,7 @@ def izleyici(w):
                 metin = f'Ağ bayt {al+ver} '
                 eslesme(c, *gorunum139.hucre(2, 26, 2), 8*len(metin), 16, alt_cizgili(metin), metin)
                 print('Kabuk ve izleyici', bos, toplam, adet, al+ver, flush=True)
-                return bos
+                return kullanilabilir(c, bos)
 
             menu(c, 'Görev yöneticisi', 6)
             ilk = sayac(1)
