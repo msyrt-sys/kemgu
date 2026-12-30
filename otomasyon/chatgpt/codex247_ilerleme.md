@@ -95,3 +95,19 @@ Seçim önizlemesi `python3 -B tools/kapi/kapi_secici.py --taban 3bddef794`.
   aldığı için beklenen nedeni doğrulayamadı. Seri satırı tamamlanana
   dek bekleyince üç tek parça, iki LFN ve 12 virtio bozması derlenip
   beklenen hatayı verdi (17/17, 25 sn). Bu ayrı deney kısa kapıda yok.
+- [x] 18.21. Harita satırlarının işaret ettiği dosyalar commit'lendikten
+  sonra denetledim. Son seçici önizlemesi 226 hedef. Paralel koşum
+  eki uyarınca test_secili geniş seçimini ve tam, geniş, dayanıklılık
+  takımlarını çalıştırmadım. Teslim takımı entegrasyonda.
+- [x] Kapanış. python3 -B tools/sabotaj/denetle.py --yaz ve
+  make -j1 uretilenler_yenile ile yalnız envanter ve kapı yüzey haritası
+  birer kez yenilendi. İkisi son ayrı commit'te. calistir_sabotaj158,
+  calistir_kapi_kayit, calistir_kapi178, calistir_kapi_kapsam,
+  calistir_uretilenler, calistir_belge_baglari, calistir_tarif_tasinabilir
+  ve lint 15 sn, exit 0. Üretilen 65 dosya güncel. Sabotaj envanterinde
+  1.119 kayıt, 390 statik olarak çözülemeyen aday, 0 hata. Dalga 247'nin
+  16 yeni adayı dolaylı çağrı. Geniş koşum ölçümü olmadığı için yerleşim
+  ve yaş doğrulanamadı uyarısı var. Eksik adlı kapı yok.
+- [x] 17.41–18.21, yaklaşık 40 dk. Altı bölüm ve iki ek tur tamamlandı.
+  C247 derleyici kusuru yok. Taban farkı 28 izinli dosya. git diff
+  --check temiz. Görev dosyası ve dal adı korundu. Yalnız yerel commit.
