@@ -1162,6 +1162,9 @@ test/cg_korpus/cg_kurucu_alici.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_lambda_karsilastirma.kem	8bb4386372ee1a220c076b74ddd8939329b0d13fea646f9c467d814a625755c2	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_lambda_karsilastirma.kem	=	yapı	-	-	-	{"imza":["lambda_0:i1","lambda_1:i1","lambda_2:i1","lambda_3:i1","lambda_4:i1","lambda_5:i1","lambda_6:i1","lambda_7:i1","lambda_8:i1","main:i32","u64:i32","ub:i32","uk:i32","um:i32"],"volatile":0}
 test/cg_korpus/cg_lambda_karsilastirma.kem	=	çalışma	0	5d033da8c23a1c100fa7ecb7d0dd4b55384bc360719ae7916f6b3035b31433b9	["511",""]	-
+test/cg_korpus/cg_lig225.kem	9171e5baa40b090c7e520c578c2b04afdcc9efdd938dec009a1cf3d7f346f846	bölge	-	-	-	{"dizi":"YYGGY","ortam":""}
+test/cg_korpus/cg_lig225.kem	=	yapı	-	-	-	{"imza":["agac:i32","azalan:i32","cift:i32","doldur:void","gom:i32","indirgeme:i32","kirp:i32","main:i32","maske:i32","ofset:i32","paket:i32","satir:i32","toplu:i32"],"volatile":0}
+test/cg_korpus/cg_lig225.kem	=	çalışma	42	12549b2d2601db83d229a26ffa56bcfdd9816503fdc0bb0a1365e14efd8ad288	["3","2","22"]	-
 test/cg_korpus/cg_lig680.kem	6c51ad917e57cb67558fdb241438723c4216916a3b73c6e2b03a8fbf015536fe	bölge	-	-	-	{"dizi":"YYGYGGG","ortam":""}
 test/cg_korpus/cg_lig680.kem	=	yapı	-	-	-	{"imza":["evet_adim:i32","evet_bas:i32","evet_ekle:i32","evet_golge:i32","evet_ikiuc:i32","evet_ilerle:i32","evet_kalan:i32","evet_kopya:i32","evet_kopya_ileri:i32","evet_secim:i32","evet_serit_maskeli:i64","evet_serit_ortusen:double","evet_serit_sirali:double","evet_serpme:i32","evet_uyum:i32","hayir_adim:i32","hayir_bas:i32","hayir_ekle:i32","hayir_golge:i32","hayir_ikiuc:i32","hayir_ilerle:i32","hayir_kalan:i32","hayir_secim:i32","hayir_serit_ic_dongu:double","hayir_serpme:i32","hayir_uyum:i32","main:i32"],"volatile":2}
 test/cg_korpus/cg_lig680.kem	=	çalışma	42	13363a2ea027c9109ba8c27027157e498e4b87e2c7a5f39ac81f9cfef2385afc	["69558238","1217","1241292373694"]	-

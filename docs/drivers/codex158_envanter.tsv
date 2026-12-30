@@ -462,8 +462,20 @@ tests/lig215/olcum.py	132	?	aday	baslik = degistir(baslik, 'DON('+fn+'(ARG))', '
 tests/lig217/boz.py	53	?	aday	s = s[:m.start()]+m[0].replace(eski, yeni)+s[m.end():]	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig217/denetle.py	46	?	aday	yaz(d/'koruma.c', s.replace(eski, yeni))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig217/denetle.py	73	?	aday	ll = kem(d, s.replace(eski, yeni), 'agir')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig225/denetle.py	79	?	aday	return s.replace('\\nişlev ', '\\ndışa işlev '), adlar	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig680/boz.py	90	?	aday	yaz(d/'boz.kem', kaynak.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig680/boz.py	101	?	aday	print(no, tur, ad, 'KIRMIZI, tohum', t, str(h).replace('\\n', ' ')[:110], flush=True)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/boz.py	216	?	aday	yaz(d/'boz.kem', kaynak[:bas]+govde.replace(a, b)+kaynak[son:])	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/uretec.py	136	?	aday	f'{g}    değişken {k}: tam32 = 0;', f'{g}    iken {k} < 9 ve {q}*{q} < 50.0 {{', f'{g}        {q} = {q}*1.5 + {s.sec(\"a[i]\", \"((i%7) olarak kesirli64)*0.1\")};'.replace('a[i]', '((i%5) olarak kesirli64)'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/uretec.py	359	?	aday	gv = s.sec(gv, '') + aj + gv.replace('v', 'v2')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/uretec.py	414	?	aday	iken q < dizi_boyut(p2) {{ r = r * 31 + {oku.replace('p1', 'p2')}; q = q + 1; }}	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/uretec.py	480	?	aday	{kul.replace(' q', ' q2').replace('(q', '(q2')}	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/uretec.py	481	?	aday	{ek2.replace('yaz_ek', 'ek32' if t == 'tam32' else 'ek64')}	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/uretec.py	552	?	aday	olumsuz[ad2] = 'işlev '+ad2+s.replace(eski, yeni).replace(ad+'(', ad2+'(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/uretec.py	566	?	aday	olumsuz['toplu_genis'] = olumsuz['toplu_genis'].replace('a[j]', '(a[j] olarak tam32)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/uretec.py	586	?	aday	olumsuz['cift_yon'] = olumsuz['cift_yon'].replace('j = j+1;', 'j = j-1;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/uretec.py	599	?	aday	olumsuz['maske_uzun'] = olumsuz['maske_uzun'].replace('z[d] = v;', 'z[d] = v olarak tam32;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/uretec.py	605	?	aday	olumsuz['satir_uzun'] = olumsuz['satir_uzun'].replace('j <= n', 'j <= (n olarak tam64)').replace('ver j;', 'ver j olarak tam32;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lsp153/sabotaj.py	8	editor/vscode-kemgu/istemci.js	-	character: p.character	character: p.character - 1	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	9	editor/vscode-kemgu/istemci.js	-	tanilar.set(d.uri, diagnostics.map	tanilar.set(d.uri, [].map	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	10	editor/vscode-kemgu/istemci.js	-	version != null && version !== surum	false	1	elle	dışarıda	evet	-
