@@ -63,17 +63,37 @@ def kararlar(s):
 
 
 def masa(s):
-    basliklar = re.findall(r"^## \d+\. (.+)$", s, re.M)
+    bolumler = re.split(r"^## ", s, flags=re.M)
     ilk = oku(MASA.with_name("ilk_gun.md"))
     tuslar = oku(MASA.with_name("kisayollar.md"))
-    for i, (ad, tus) in enumerate([("Terminal", "PgUp"), ("Dosyalar", "F4"),
-                                   ("Düzenle", "Ctrl+S"), ("Görüntüleyici", "0"),
-                                   ("Ayarlar", "F2"), ("Görev yöneticisi", "Esc")]):
-        bolum = s.split("\n## ")[i+1]
-        if (not basliklar[i].startswith(ad) or f"## {ad}\n" not in ilk
-                or f"**{tus}**" not in bolum
-                or not any(ad in satir and tus in satir for satir in tuslar.splitlines())):
+    # Açılış dizisi ve altı uygulama. Enter'ın bağlamı her bölümde değişir.
+    adimlar = [
+        ("Masaüstü", ["Alt+F1", "Enter", "Alt+Tab", "Alt+F4"]),
+        ("Terminal", ["Enter", "PgUp", "PgDn"]),
+        ("Dosyalar", ["F4", "Backspace"]),
+        ("Düzenle", ["Ctrl+S", "Enter"]),
+        ("Görüntüleyici", ["Enter", "+", "0"]),
+        ("Ayarlar", ["F2", "F3"]),
+        ("Görev yöneticisi", ["Esc"]),
+    ]
+    if len(bolumler) != len(adimlar):
+        raise ValueError("Uygulama sayısı farklı")
+    for i, (ad, dizi) in enumerate(adimlar):
+        bolum = bolumler[i]
+        if re.findall(r"\*\*(.+?)\*\*", bolum) != dizi:
             raise ValueError(f"Uygulama veya tuş farklı {ad}")
+        if i:
+            baslik = f"## {ad}\n"
+            if not bolum.startswith(f"{i}. {ad}") or baslik not in ilk:
+                raise ValueError(f"Uygulama başlığı eksik {ad}")
+            kaynak = ilk.split(baslik)[1].split("\n## ")[0]
+            if any(f"**{t}**" not in kaynak for t in dizi):
+                raise ValueError(f"İlk gün ile tuşlar farklı {ad}")
+        for t in dizi:
+            if t == "Enter" and i:
+                continue
+            if not any((not i or ad in satir) and t in satir for satir in tuslar.splitlines()):
+                raise ValueError(f"Kısayol yok {ad} {t}")
     oturum, = re.findall(r"```oturum\n(.*?)```", s, re.S)
     if not oturum.strip() or f"```oturum\n{oturum}```" not in oku(BELGE / "KEMGU_OS_Kullanici_Kilavuzu.md"):
         raise ValueError("Kabuk oturumu farklı")
@@ -94,10 +114,14 @@ if __name__ == "__main__":
     sayilar(sozluk, dersler)
     kararlar(sozluk)
     masa(tur)
-    print(len(yollar), "metin,", adet, "kısaltma, altı sayı, karar bağlantıları ve masaüstü")
+    print(len(yollar), "metin,", adet, "kısaltma, altı sayı, karar bağlantıları ve 17 tuş adımı")
     kirmizi(lambda: cumle("söz " * 19), "Uzun cümle")
     kirmizi(lambda: terimler("LLVM", sozluk.replace("**LLVM**", "LLVM")), "Terim açıklaması")
     kirmizi(lambda: sayilar(sozluk.replace("22 bölüm", "18 bölüm"), dersler), "Bayat sayı")
     kirmizi(lambda: kararlar(sozluk.replace("#atama-etkisi", "#eski")), "Dil kararı")
     kirmizi(lambda: masa(tur.replace("**Ctrl+S**", "**Ctrl+Z**")), "Uygulama veya tuş")
     kirmizi(lambda: masa(tur.replace("echo merhaba", "echo başka")), "Kabuk oturumu")
+    kirmizi(lambda: masa(tur.replace("**Alt+F4**", "**Alt+Tab**")), "Uygulama veya tuş")
+    kirmizi(lambda: masa(tur.replace("**F3**", "**F2**")), "Uygulama veya tuş")
+    kirmizi(lambda: masa(tur.split("## 6.")[0]), "Uygulama sayısı")
+    kirmizi(lambda: masa(tur.replace("2. Dosyalar", "2. Ayarlar")), "Uygulama başlığı")
