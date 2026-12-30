@@ -25,3 +25,8 @@ kapılarını kullandım. Tek QEMU, make -j1 veya -j2, sinirli.sh. Ağdan kurulu
   tekrarında 4 KiB okuma 23.497 → 18.061 komut. qtest 6/6, 14 mevcut test
   ve sınır testi yeşil. Link çevrimi, artık, kısa paket, boş geçiş ve
   halka hizası bozmaları rc 47, 41, 41, 52, 45. Doluyken flush reddedildi.
+- [x] 14.46 · 5. esle.py 100.000/100.000, 5,83 sn. Eski ve yeni sürümde
+  bütün DMA yazıları, okuma sonuçları, son imaj ve boşaltma sayısı aynı.
+  Python ayrıca komutları çözdü. İlk ölçümde USB flush sonrasında önceki
+  okuma sonucunu yeniden saydım. 39. işlemdeki uyuşmazlığı açıp yalnız
+  okumada dönen veriyi kaydettim. Her dilime ayrı tohum verdim.
