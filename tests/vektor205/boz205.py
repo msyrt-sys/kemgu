@@ -1,10 +1,13 @@
 """Bozmaları yalnız geçici çekirdeklere uygula. Derleme hatası kanıt sayılmaz."""
+import os
 from pathlib import Path
+import sys
 import subprocess
 from tempfile import TemporaryDirectory
 
 import ag_arm_derle
-from durum import CODEGEN, arac, arm_kos, hazirla
+from durum import CODEGEN, arac, arm_kos, hazirla, pc_kos
+from imaj197 import HARNESS, bagla as pc_bagla
 
 BAS = Path('boot/start_aarch64.S')
 
@@ -52,8 +55,33 @@ def dene(w):
         print('BOZ205 kirli yuva', boy, kod)
 
 
+def dene_pc(w):
+    elf = hazirla(w, False)
+    pc_bagla(w/'saglam')
+    s = (w/'saglam/dosya197.kem').read_text(encoding='utf-8')
+    # FXSAVE64 alanında XMM0 ofseti 160. Son çiftin iki düşük yarısını
+    # geçersiz kıl. Diğer deneyde yalnız MXCSR geri dönüşünü engelle.
+    ilk = 'memset(p olarak *tam8,0,512);\n    // İlk dilimde'
+    for kod, once, sonra in [
+            (0, ilk, 'kxm_y64(p+160,205);\n    '+ilk),
+            (31, ilk, 'kxm_y64(p+160,205);\n    '+ilk.replace(',512)', ',160)')),
+            (32, 'fxsave64 ($0)\nfninit', 'fxsave64 ($0)\nmovq $$0, 384($0)\nmovq $$0, 400($0)\nfninit'),
+            (33, 'fxrstor64 ($0)', 'fxrstor64 ($0)\nldmxcsr 512($0)')]:
+        d = w/f'pc{kod}'
+        d.mkdir()
+        p = d/'dosya197.kem'
+        p.write_text(tek(s, once, sonra), encoding='utf-8', newline='')
+        subprocess.run(['bash', HARNESS], check=True, env=dict(os.environ, UEFI_CALISMA_DIZINI=str(d),
+                       UEFI_KAYNAK=str(p), KEMGU_TAHLIYE='1', UEFI_YALNIZ_DERLE='1'))
+        assert pc_kos(d/'q', elf, d) == kod
+        print('BOZ205 PC', kod)
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     with TemporaryDirectory(dir='build', prefix='b205-') as td:
-        dene(Path(td).resolve())
+        if '--pc' in sys.argv:
+            dene_pc(Path(td).resolve())
+        else:
+            dene(Path(td).resolve())

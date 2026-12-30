@@ -30,6 +30,7 @@ kur:
     test %rax, %rax
     jz kimlik
     xor %edi, %edi
+    movl $0, 264(%rsp)
 tur:
     mov $524288, %ecx
 1:  dec %ecx
@@ -48,6 +49,7 @@ tur:
     int $0x80
     cmp %rdi, %rax
     jne kimlik
+    incl 264(%rsp)
 kontrol:
     @SAKLA@
     xor %ecx, %ecx
@@ -70,6 +72,8 @@ kontrol:
     jz kur
     mov $10, %eax
     int $0x80
+    cmpl $4, 264(%rsp)
+    jb tur
     sub %r15, %rax
     cmp $8, %rax
     jb tur
