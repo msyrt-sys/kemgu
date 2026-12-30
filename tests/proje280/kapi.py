@@ -212,10 +212,7 @@ def artimli(oturum):
             os.utime(yol, ns=(t, t))
         once = urunler()
         if eski:
-            kaynak = dizin / ad
-            veri = kaynak.read_text(encoding="utf-8")
-            dogrula(veri.count(eski) == 1, ad)
-            kaynak.write_text(veri.replace(eski, yeni), encoding="utf-8", newline="")
+            degistir(dizin / ad, eski, yeni)
         bas = monotonic()
         r = oturum.kos("make", "--trace", "-C", dizin, "program", "sinama", "API.md")
         ms = (monotonic() - bas) * 1000
@@ -234,6 +231,45 @@ def artimli(oturum):
         print(f"Artımlı {ad} · {ms:.2f} ms · {len(derlemeler)} derleme · {sorted(yeniler)} · {sonuc}")
 
 
+def bozmalari_sina(oturum):
+    # Yalnız gerçek sınama ikilisinin sessizce 1 vermesi yakalama sayılır.
+    # Her seferinde boş dizinde sıfırdan derle.
+    toplam = 0
+    for proje, dosya, eski, yeniler in [
+        ("arac", "koli.kem", "(adet + 5) / 6",
+         ["(adet + 5) / 5", "(adet + 6) / 6", "(adet + 4) / 6"]),
+        ("kitaplik", "fiyat.kem", "5 + sayi * 7",
+         ["5 + sayi * 8", "7 + sayi * 6", "5 + (sayi % 100000) * 7"]),
+        ("sevkiyat", "koli.kem", "(adet + 5) / 6",
+         ["adet / 6", "(adet / 6) + 1"]),
+        ("sevkiyat", "fiyat.kem", "5 + sayi * 7", ["5 + (sayi % 5) * 7"]),
+    ]:
+        for yeni in yeniler:
+            with TemporaryDirectory(dir=oturum.oda) as td:
+                dizin = Path(td)
+                for kaynak in (oturum.oda / proje).glob("*.kem"):
+                    shutil.copyfile(kaynak, dizin / kaynak.name)
+                yol = dizin / dosya
+                degistir(yol, eski, yeni)
+                program = dizin / "sinama"
+                r = oturum.kos("kemgu", "derle", dizin / "sina.kem", "-o", program)
+                dogrula((r.returncode, r.stdout, r.stderr) == (0, "", ""), r)
+                r = oturum.kos(program)
+                dogrula(r.returncode in (0, 1) and not r.stderr and
+                        (r.stdout.endswith(" geçti\n") if not r.returncode else not r.stdout), r)
+                toplam += r.returncode
+                print(f"Bozma {proje} · {yeni} · rc={r.returncode}")
+    dogrula(toplam == 9, f"Yakalanan bozma {toplam}/9")
+
+
+def degistir(yol, eski, yeni):
+    veri = yol.read_text(encoding="utf-8")
+    dogrula(eski != yeni and veri.count(eski) == 1, (yol, eski))
+    sonuc = veri.replace(eski, yeni)
+    yol.write_text(sonuc, encoding="utf-8", newline="")
+    dogrula(yol.read_bytes() == sonuc.encode("utf-8"), yol)
+
+
 def ana():
     bas = monotonic()
     with TemporaryDirectory(prefix="proje280-", dir="/tmp") as td:
@@ -247,6 +283,7 @@ def ana():
         ilk(oturum)
         yanlis(oturum)
         artimli(oturum)
+        bozmalari_sina(oturum)
     print(f"PROJE280 OK · {monotonic()-bas:.2f} sn")
 
 

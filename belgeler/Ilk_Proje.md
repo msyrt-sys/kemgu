@@ -97,6 +97,7 @@ kullan koli::{koli_say};
 işlev main() -> tam32 {
     eğer koli_say(17) != 3 { ver 1; }
     eğer koli_say(0) != 0 { ver 1; }
+    eğer koli_say(7) != 2 { ver 1; }
     yazdir_metin("Koli geçti");
     ver 0;
 }
@@ -104,7 +105,9 @@ KEM
 ```
 
 Derle ve 17 ürün için üç koli gerektiğini doğrula. Sınama başarılıysa
-“Koli geçti” yazısını görürsün. Son komut ürettiğin belgeyi gösterir.
+“Koli geçti” yazısını görürsün. Sıfır ve yedi ürün denemeleri, boş
+koli sayma ve son ürünü dışarıda bırakma hatalarını yakalar.
+Son komut ürettiğin belgeyi gösterir.
 
 ```shell
 (cd arac && make -s program)
@@ -119,7 +122,8 @@ cat arac/API.md
 Her siparişte 5 lira sabit ücret, her koli için 7 lira var. Kitaplık
 tek bir kaynak modülü. Yanındaki küçük program, bu modülü kullanan
 bir müşterinin nasıl çağrı yapacağını gösteriyor. İki koli için
-19, ardından “Fiyat geçti” görmelisin.
+19, ardından “Fiyat geçti” görmelisin. Sıfır koli taban ücretini,
+166667 koli ise aracın kabul ettiği en büyük siparişi sınar.
 
 ```shell
 mkdir kitaplik
@@ -144,6 +148,7 @@ kullan fiyat::{ucret};
 işlev main() -> tam32 {
     eğer ucret(2) != 19 { ver 1; }
     eğer ucret(0) != 5 { ver 1; }
+    eğer ucret(166667) != 1166674 { ver 1; }
     yazdir_metin("Fiyat geçti");
     ver 0;
 }
@@ -159,7 +164,8 @@ cat kitaplik/API.md
 
 Kaynakların bu andaki kopyalarını al. İlk iki projedeki değişiklikler
 bu kopyalara kendiliğinden geçmez. On dokuz ürün üç koliye sığmaz.
-Dördüncü koliyle toplam 33 lira olur.
+Dördüncü koliyle toplam 33 lira olur. Sınama ayrıca tam dolan
+üçüncü koliyi ve beşinci kolinin ilk ürününü kontrol eder.
 
 ```shell
 mkdir sevkiyat
@@ -180,6 +186,7 @@ kullan fiyat::{ucret};
 işlev main() -> tam32 {
     eğer ucret(koli_say(19)) != 33 { ver 1; }
     eğer ucret(koli_say(18)) != 26 { ver 1; }
+    eğer ucret(koli_say(25)) != 40 { ver 1; }
     yazdir_metin("Sevkiyat geçti");
     ver 0;
 }

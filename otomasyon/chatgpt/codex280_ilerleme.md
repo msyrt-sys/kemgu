@@ -77,3 +77,9 @@ calistir_surucu_konak var. Paralel ek gereği bu şemsiyeyi çalıştırmadım.
   de 1/3, toplam 3/9. Üçü de aynı ölçüde geride.
 - Aynı dokuz bozmada ikinci tur 6/9. Sıfır ürün, sıfır koli ve 18 ürün
   ile her proje birer ek hata buldu. Yeni 9/9 şartı hâlâ kırmızı.
+
+## Üçüncü tur · 02.48
+
+- Yedi ürün, üst sınırda 166667 koli, beşinci koliye geçen 25 ürün.
+  Artık dokuz değişiklik de gerçek sınama ikilisinde çıkış 1. Her biri
+  boş dizinde ayrı derlendi. Tüm olumlu örnekler geçti, kapı 8,02 sn.
