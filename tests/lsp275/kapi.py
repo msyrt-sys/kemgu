@@ -10,6 +10,7 @@ from tani import ornekler
 from paket import kur
 from cift import AD
 from olcum import olcum
+from yarim import dene
 
 
 BOZMALAR = [
@@ -58,6 +59,7 @@ def ana():
     with TemporaryDirectory(dir="build", prefix="lsp275-") as td:
         kok = Path(td).resolve()
         giris = kur(kok)
+        dene([giris, "--lsp"])
         olcum([giris, "--lsp"], 1)
         istemci = kok / "istemci.js"
         ornek = kok / "veri.json"

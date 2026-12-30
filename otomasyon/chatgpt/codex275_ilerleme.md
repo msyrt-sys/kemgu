@@ -28,3 +28,8 @@ Elde başlatılan deneyler /home/msyrt/sinirli.sh altında.
    tek tuşu 54,938 ms, geri alma 57,875 ms, gözlenen en yüksek RSS
    toplamı 190,7 MiB. Belleği sıfır döndüren ve hatalı tuş yerine
    geçerli harfi yazan iki ayrı geçici kopya kırmızı.
+
+5. 01.29 · python3 -IB tests/lsp275/yarim.py geçti. 260 öneğin
+   251'inde tanı var. 780 sorgu ve ayrıca 520 kesintisiz geri silme
+   ve yazma adımı geçti. Harfi boşlukla değiştirme tam metin
+   eşliğinde, son ayracı silme toparlanmada kırmızı.
