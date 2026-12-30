@@ -115,6 +115,32 @@ def yazma_suruyor(seri, konum, sira, hedef, n):
         raise AssertionError(hata)
 
 
+def yazma_baslat(c, aygit, iops):
+    c.q.call('block_set_io_throttle', {'device': aygit, 'bps': 0, 'bps_rd': 0, 'bps_wr': 0,
+                                       'iops': 0, 'iops_rd': 0, 'iops_wr': iops})
+    # BASLADI bildirimi işlenene dek ilk istek tamamlanabilir. Komutun
+    # ELF yüklemesi salt okunur. İki deney de aynı sınırdan saysın.
+    konum = c.ser.stat().st_size
+    bas = yazma_sayisi(c.q, aygit)
+    c.input('calistir /ev/bin/guckes.elf')
+    wait_for(c.p, lambda: b'KESINTI YAZ BASLADI\n' in c.ser.read_bytes()[konum:],
+             seconds=10, bildirim=c.ser)
+    return konum, bas
+
+
+def yazma_bitir(c, konum, bas, aygit):
+    wait_for(c.p, lambda: b'KESINTI YAZ BITTI\n' in c.ser.read_bytes()[konum:],
+             seconds=60, bildirim=c.ser)
+    # Kapatma ve kabuğa dönüş de yazar. Sayacı önce al, ardından süreç
+    # sonucunu ve istemi kapanışın tam seri karşılaştırmasına kat.
+    toplam = yazma_sayisi(c.q, aygit) - bas
+    c.expected += (b'KESINTI YAZ BASLADI\nKESINTI YAZ BITTI\n'
+                   b'[guckes.elf pid=1 cikis=0]\nKABUK_HAZIR\n')
+    wait_for(c.p, lambda: c.output() == c.expected, bildirim=c.ser)
+    assert toplam >= 12, toplam
+    return toplam
+
+
 def yazma_toplami(w, esp, veri, hazir=None):
     """Kesilmeyen yazının istek sayısı. Yazıcı komşu sektörleri birleştirdiği
     için sayı sabit değildir; kesme noktaları bu aralıktan seçilir."""
@@ -127,15 +153,10 @@ def yazma_toplami(w, esp, veri, hazir=None):
         aygit,etiket = 'dnvme','NVMe'
     with boot(alt, usb[0], nvme, sata, ag_aygitlari=AG_KAPALI,**makine) as (q,p,seri):
         c = SurecConsole(alt,q,p,seri,disk=etiket)
-        konum = seri.stat().st_size
-        c.input('calistir /ev/bin/guckes.elf')
-        wait_for(p, lambda: b'KESINTI YAZ BASLADI\n' in seri.read_bytes()[konum:], seconds=10, bildirim=seri)
-        bas = yazma_sayisi(q,aygit)
-        wait_for(p, lambda: b'KESINTI YAZ BITTI\n' in seri.read_bytes()[konum:], seconds=60, bildirim=seri)
-        toplam = yazma_sayisi(q,aygit)-bas
+        konum, bas = yazma_baslat(c, aygit, 20)
+        toplam = yazma_bitir(c, konum, bas, aygit)
         c.shutdown()
     shutil.rmtree(alt)
-    assert toplam >= 12, toplam
     return toplam
 
 
@@ -154,12 +175,7 @@ def kes(w, esp, veri, sira, hedef, *, hazir=None):
         c = SurecConsole(alt,q,p,seri,disk=etiket)
         # İki yazı arası 50 ms: 2 ms'lik yoklama hiçbir noktayı atlamaz.
         iops = 10 if hedef is None else 20
-        q.call('block_set_io_throttle', {'device': aygit, 'bps': 0, 'bps_rd': 0, 'bps_wr': 0,
-                                        'iops': 0, 'iops_rd': 0, 'iops_wr': iops})
-        konum = seri.stat().st_size
-        c.input('calistir /ev/bin/guckes.elf')
-        wait_for(p, lambda: b'KESINTI YAZ BASLADI\n' in seri.read_bytes()[konum:], seconds=10, bildirim=seri)
-        bas = yazma_sayisi(q,aygit)
+        konum, bas = yazma_baslat(c, aygit, iops)
         alinan = []
         son_boy = konum
         def yeter():
