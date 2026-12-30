@@ -42,6 +42,9 @@ def senaryolar():
     yield 'dis', [ENTER], 'kag_esit(t.web.ileti,"Bağlantı adresi geçersiz") ve t.pid==0 ve t.web.konum==2'
     yield 'buyuk', [ctrl('l'), DIZIN+'buyuk.html', ENTER], 't.web.bolge==0 ve kag_esit(t.web.ileti,"Sayfa 64 KiB sınırını aşıyor")'
     yield 'don', [GERI], 't.web.kaydir>0 ve kag_esit(t.web.belge.baslik,"Kitaplık başvurusu · KEMGU")'
+    yield 'sozluk', [ctrl('l'), DIZIN+'sozluk.html', ENTER, (15, 1)], 't.web.bag_odak==1'
+    yield 'eksik', [ENTER], 't.web.hedef<0 ve kag_esit(t.web.ileti,"Hedef yok. Adresi denetleyin.")'
+    yield 'yeniden', [GERI, HOME, 15, ENTER], 't.web.hedef>0 ve t.pid==0'
 
 
 def kitap(ad):
@@ -51,15 +54,18 @@ def kitap(ad):
 def kos(w, kod, kare=True):
     dizi = list(senaryolar())
     adlar = [a for a, _, _ in dizi]
-    assert len(set(adlar)) == len(adlar) == 23
+    assert len(set(adlar)) == len(adlar) == 26
     s = kaynak(kod, dizi, False)
     if kare:
-        s = degis(s, 'kag_satir("OK261 ac");', 'kag_satir("OK261 ac"); bekle261(olay);')
+        for ad in ('ac', 'eksik'):
+            isaret = f'kag_satir("OK261 {ad}");'
+            s = degis(s, isaret, isaret+' bekle261(olay);')
     p = w/'masaustu.kem'
     p.write_text(s, encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
     m.derle('build/codegen', p, elf, arm=True)
-    isler = {a: (KITAP/a).read_bytes() for a in ('index.html', 'fft.html')}
+    isler = {p.name: p.read_bytes() for p in KITAP.glob('*.html')}
+    isler['sozluk.html'] = EL['sozluk'].encode()
     isler.update({'belge.html': EL['belge'].encode(), 'buyuk.html': b'a'*(2**16+1)})
     veri = {'is': isler, 'bin': {elf.name: elf.read_bytes()},
             'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\nsaat_dilimi=+03:00\n'}}
@@ -73,6 +79,10 @@ def kos(w, kod, kare=True):
                 t = m.Tablet(w, k, q, imaj)
                 m.hucre(t, *m.gorunum139.yalin(2, satir=3), 'Giriş', on=0x9dd9ff, sure=3)
                 print('HTML264 PSF Giriş')
+                t.vurus('ret')
+                bekle('çapa', k.seri.read_bytes, lambda b: b'OK261 eksik\n' in b, sure=10, surec=k.surec)
+                m.hucre(t, *m.gorunum139.yalin(2, satir=2), 'Hedef yok.', sure=3)
+                print('HTML264 PSF eksik çapa')
                 t.vurus('ret')
             b = bekle('son', k.seri.read_bytes, lambda b: b'BITTI261\n' in b, sure=20, surec=k.surec)
         finally:

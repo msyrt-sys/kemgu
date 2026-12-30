@@ -5562,6 +5562,7 @@ işlev web_ciz_icerik(t: &değişken MasaTerminal) {
     eğer t.web.panel!=0 { web_panel_ciz(t); ver; }
     değişken renk: tam32=TERM_ON;
     eğer kag_esit(t.web.ileti,"Sertifika doğrulanamadı") { renk=WEB_KOD; }
+    eğer t.web.atla ve t.web.hedef<0 { t.web.ileti="Hedef yok. Adresi denetleyin."; }
     değişken bilgi: metin=t.web.ileti;
     eğer t.web.indirme==1 {
         bilgi=metin_birlestir("İndiriliyor ",metin_birlestir(tam_metin(t.web.govde_boy olarak tam64)," bayt  Esc iptal"));
@@ -5626,8 +5627,7 @@ işlev web_ciz_icerik(t: &değişken MasaTerminal) {
     web_planla(&değişken t.web,gen);
     eğer t.web.atla ve t.web.bolge!=0 {
         t.web.atla=yanlış;
-        eğer t.web.hedef<0 { t.web.ileti="Hedef yok. Adresi denetleyin."; }
-        değilse { t.web.kaydir=web_satir(&t.web,t.web.hedef); }
+        eğer t.web.hedef>=0 { t.web.kaydir=web_satir(&t.web,t.web.hedef); }
     }
     değişken son: tam32=web_son_satir(t);
     t.web.kaydir=masa_alt(son,t.web.kaydir);

@@ -55,3 +55,9 @@ Seçim: calistir_arm_masa103 calistir_arm_surucu_ssh calistir_belge_baglari cali
 Metin aralıkları ikinci kez kodlanmıyor. Üç sürüm CPU 19 üzerinde 11 dönüşümlü tekrar. En az açma ms, ilk → ikinci → üçüncü. Yazı 37,132 → 16,950 → 10,038. Kod 37,540 → 21,206 → 14,924. Dizin 35,252 → 20,861 → 14,136. masa231_boy ve calistir_html264 birlikte 84,65 sn. ARM 1373352 ve PC 1564280 (+8192). Düzen 66/66, 6072209 harf, PSF ve ARM 23/23.
 
 Seçim: calistir_arm_masa103 calistir_arm_surucu_ssh calistir_belge_baglari calistir_belge_kapisi calistir_bm_x86_belge15 calistir_chatgpt_kopru calistir_kapi_kayit calistir_kapi_secici calistir_kullanici_metin calistir_sabotaj158 calistir_senaryo167 calistir_x86_surucu_seri calistir_yol166
+
+### Ek görsel denetim · 22.50
+
+C264-003 ilk karede bildirim eksik. Önce OK261 eksik ama PSF (88,132) ret, sonra her iki PSF kontrolü ve ARM 26/26 geçti. 46 kitaplık dosyası aynı test FAT imajında. calistir_html264 34 sn, masa231_boy 53 sn (ARM 1373352 ve PC 1564280). Geçici kay264 kodunda 128 yerine 127 konum okuyunca harf ve satır değişmedi, toplam 13443278 yerine 13338334 ile kırmızı.
+
+Seçim: calistir_arm_masa103 calistir_arm_surucu_ssh calistir_belge_baglari calistir_belge_kapisi calistir_bm_x86_belge15 calistir_chatgpt_kopru calistir_kapi_kayit calistir_kapi_secici calistir_kullanici_metin calistir_sabotaj158 calistir_senaryo167 calistir_x86_surucu_seri calistir_yol166
