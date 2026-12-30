@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 import struct
+import sys
 import subprocess as sp
 import tempfile
 
@@ -23,10 +24,20 @@ def islev(p, ad):
     return s[i:s.index('\n}', i)+2] + '\n'
 
 
+def sayfa_kaynak():
+    mmu = X/'kem_mmu_hw.kem'
+    sabit = ''.join(l for l in oku(mmu).splitlines(True) if l.startswith(('sabit KXM_', 'sabit KMMU_')))
+    adlar = ('kxm_y64', 'kxm_o64', 'kxm_cr3_oku', 'kxm_cr3_yaz', 'kxm_cerceve',
+             'kdl_mmu_kur_x86', 'kmmu_as_olustur')
+    return (sabit + ''.join(islev(mmu, ad) for ad in adlar)
+            + islev(X/'kem_surec_hw.kem', 'kxs_tablo_kopya')
+            + islev(X/'kem_bellek_harita.kem', 'uefi_sayfa_sifirla'))
+
+
 def kaynak(x):
     metin = X/'kem_gc_yurut.kem' if x else Path('runtime/mimari/arm64/kem_vfs_hw.kem')
     if x:
-        return ''.join(islev(X/'kem_mmu_hw.kem', ad) for ad in ('kxm_tasi', 'kxm_doldur')) + islev(metin, 'kdl_metin_esit')
+        return sayfa_kaynak() + ''.join(islev(X/'kem_mmu_hw.kem', ad) for ad in ('kxm_tasi', 'kxm_doldur')) + islev(metin, 'kdl_metin_esit')
     return ''.join(islev(Path('runtime/kem_heap.kem'), ad)
                    for ad in ('memcpy', 'memmove', 'memset')) + islev(metin, 'kdl_metin_esit')
 
@@ -81,12 +92,14 @@ def olc(w, x):
     alt = min(a for a, n in aralik)
     ust = max(a+n for a, n in aralik)
     assert elf['isaret'][0] < alt and all(n for a, n in aralik)
-    adet = len(BOYLAR)*len(ADLAR)
+    adet = len(BOYLAR)*len(ADLAR) + (4 if x else 0)
     say = w/'say'
     say.write_bytes(bytes(8*(adet+1)))
     konuk(w, x, b'OLC253', '-plugin', f"{w}/say.so,p={say},a={alt},u={ust},i={elf['isaret'][0]},n={adet}")
     n, *deger = struct.unpack(f'<{adet+1}Q', say.read_bytes())
     assert n == adet and min(deger) > 0, (n, deger)
+    if x:
+        print("kxs_tablo, UEFI, MMU kur, alan kur", *deger[-4:], file=sys.stderr)
     return deger
 
 

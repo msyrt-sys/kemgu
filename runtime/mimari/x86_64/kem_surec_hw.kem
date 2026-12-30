@@ -116,8 +116,16 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
     değişken i: tam64 = 0;
     iken i < 4096 {
         // Kopyalanan çekirdek dalları yalnız gözetmen.
-        kxm_y64(hedef + i, kxm_o64(kaynak + i) & (0 - 5));
-        i = i + 8;
+        // Tek turda bir önbellek satırı. Her 64 bit girdiden U/S bitini sil.
+        kxm_y64(hedef+i,    kxm_o64(kaynak+i)    & (0-5));
+        kxm_y64(hedef+i+8,  kxm_o64(kaynak+i+8)  & (0-5));
+        kxm_y64(hedef+i+16, kxm_o64(kaynak+i+16) & (0-5));
+        kxm_y64(hedef+i+24, kxm_o64(kaynak+i+24) & (0-5));
+        kxm_y64(hedef+i+32, kxm_o64(kaynak+i+32) & (0-5));
+        kxm_y64(hedef+i+40, kxm_o64(kaynak+i+40) & (0-5));
+        kxm_y64(hedef+i+48, kxm_o64(kaynak+i+48) & (0-5));
+        kxm_y64(hedef+i+56, kxm_o64(kaynak+i+56) & (0-5));
+        i = i + 64;
     }
 }
 

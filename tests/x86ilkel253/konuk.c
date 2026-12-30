@@ -62,6 +62,45 @@ static void temel(void) {
 }
 #endif
 
+#ifdef __x86_64__
+extern void kxs_tablo_kopya(void *, const void *);
+extern void uefi_sayfa_sifirla(void *, int);
+extern void kdl_mmu_kur_x86(void);
+extern boy kmmu_as_olustur(boy);
+
+static void sayfa(void) {
+    boy *p = (boy *)a, *q = (boy *)b;
+    for (boy i=0; i<512; ++i) p[i] = (i<<32) | (i*65537) | 7;
+    isaret(); kxs_tablo_kopya(q,p);
+    for (boy i=0; i<512; ++i)
+        if (q[i] != (p[i] & ~4ULL)) sonuc("maske");
+    if (b[4096]!=37) sonuc("tablo sonu");
+    isaret(); uefi_sayfa_sifirla(q,1);
+    for (boy i=0; i<512; ++i) if (q[i]) sonuc("sifir");
+    if (b[4096]!=37) sonuc("sifir sonu");
+
+    // PVH konuğunun gerçek CR3 kökü. Üretim arenası bu konukta da boş.
+    boy *pd = (boy *)0x3800000, *pt = pd+512;
+    for (boy i=0; i<1024; ++i) pd[i]=~0ULL;
+    isaret(); kdl_mmu_kur_x86();
+    for (boy i=0; i<512; ++i)
+        if (pd[i] != (i==128 ? (boy)pt+3 : 0) ||
+            pt[i] != (i==0 ? 0x3a00003 : 0)) sonuc("pd pt");
+    boy cr3;
+    __asm__ volatile("mov %%cr3,%0":"=r"(cr3));
+    boy *kok = (boy *)(*(boy *)cr3 & ~4095ULL);
+    boy *alan = (boy *)0x3900000;
+    for (boy i=0; i<2048; ++i) alan[i]=~0ULL;
+    isaret(); if (kmmu_as_olustur(0)!=(boy)alan) sonuc("adres");
+    for (boy i=0; i<512; ++i) {
+        if (alan[i] != (i==0 ? (boy)(alan+512)+3 : 0)) sonuc("pml4");
+        if (alan[512+i] != (i==1 ? (boy)(alan+1024)+3 : kok[i])) sonuc("pdpt");
+        if (alan[1024+i] != (i==160 ? (boy)(alan+1536)+3 : pd[i])) sonuc("pd");
+        if (alan[1536+i] != 0x3c00003+i*4096) sonuc("pt");
+    }
+}
+#endif
+
 int main(void) {
 #ifdef __x86_64__
     temel();
@@ -79,5 +118,8 @@ int main(void) {
         isaret(); if (kdl_metin_esit(a,b)) sonuc("fark");
         b[n-1] = a[n] = b[n] = 37;
     }
+#ifdef __x86_64__
+    sayfa();
+#endif
     sonuc("OLC253");
 }

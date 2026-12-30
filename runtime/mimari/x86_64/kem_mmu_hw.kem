@@ -125,10 +125,9 @@ rep stosb"#
 // MMU kur (arm64 boot eşi): PD+PT temizle; PT[0]=PA|P|RW; PD[128]=PT|P|RW;
 // PDPT[1]=PD|P|RW (mevcut PML4→PDPT üzerine); CR3 yeniden yaz (TLB flush).
 çıplak işlev kdl_mmu_kur_x86() {
-    değişken i: tam64 = 0;
-    iken i < 512 { kxm_y64(KXM_PD + i * 8, 0); i = i + 1; }
-    i = 0;
-    iken i < 512 { kxm_y64(KXM_PT + i * 8, 0); i = i + 1; }
+    // Bitişik iki sayfanın tamamı henüz yayımlanmamış RAM.
+    kxm_doldur(KXM_PD,0,4096);
+    kxm_doldur(KXM_PT,0,4096);
     kxm_y64(KXM_PT, KMMU_CEVIRI_PA + 3);               // PT[0] = PA | P|RW
     kxm_y64(KXM_PD + 128 * 8, KXM_PT + 3);             // PD[128] = PT | P|RW
     değişken pml4: tam64 = kxm_cerceve(kxm_cr3_oku());
@@ -260,17 +259,14 @@ sabit KMMU_SAYFA_SAYI: tam64 = 512;
     değişken pdpt: tam64 = pml4 + 4096;
     değişken pd: tam64 = pml4 + 8192;
     değişken pt: tam64 = pml4 + 12288;
-    değişken k: tam64 = 0;
-    iken k < 512 { kxm_y64(pml4 + k * 8, 0); k = k + 1; }   // PML4 sıfırla
+    kxm_doldur(pml4,0,4096);
     kxm_y64(pml4, pdpt + 3);                                // PML4[0] → kendi PDPT'si
     // Çekirdek PDPT: CR3 → PML4[0] → PDPT (fiziksel adres)
     değişken kp: tam64 = kxm_cerceve(kxm_o64(kxm_cerceve(kxm_cr3_oku())));
-    değişken n: tam64 = 0;
-    iken n < 512 { kxm_y64(pdpt + n * 8, kxm_o64(kp + n * 8)); n = n + 1; }
+    kxm_tasi(pdpt,kp,4096);
     kxm_y64(pdpt + 8, pd + 3);                              // PDPT[1] → kendi PD'si
     // PD = çekirdek KXM_PD'nin tam kopyası; sonra özel VA → kendi PT
-    değişken m: tam64 = 0;
-    iken m < 512 { kxm_y64(pd + m * 8, kxm_o64(KXM_PD + m * 8)); m = m + 1; }
+    kxm_tasi(pd,KXM_PD,4096);
     kxm_y64(pd + KMMU_OZEL_IDX * 8, pt + 3);
     // PT: 512×4KB sayfa, her alan kendi 2MB fiziksel penceresine (P|RW)
     değişken pa: tam64 = KMMU_OZEL_PA + i * KMMU_2MB;
