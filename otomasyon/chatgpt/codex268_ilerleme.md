@@ -84,3 +84,9 @@ Aynı 32 olayla 30 sn, atlama yok. Önek tablosu ve akış eşleştiricisi
 kullanılınca metin, düzenleyici ve HTML araması sırasıyla 647.474.984 →
 478.599.400, 617.162.326 → 448.286.742 ve 170.298.195 → 131.277.581
 masaüstü komutu. Kıyaslar ARM64 TCG, giriş tuşları ve sunum dahil.
+
+## Ek havuz · Üçüncü tur · 00.19
+
+Yarım UTF-8 kodu ve eşleşen ön ek yokken ASCII ilk harf elemesiyle
+199.343.714, 169.031.056 ve 65.687.717 komut. Aynı 32 olay ve üç
+bellek bozması 35 sn, atlama yok. İlk tura göre üç düşüş de %60 üstü.

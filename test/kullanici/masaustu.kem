@@ -8419,13 +8419,16 @@ işlev belge_ara(t: &değişken DuTampon,ilk: tam32,ks: Dizi<tam32>,katla: mant�
         değişken j: tam32=0;
         iken j<dizi_boyut(ks) { dizi_yaz(ks,j,bul_harf(ks[j])); j=j+1; }
         değişken on: Dizi<tam32> = bul_kod_on_ek(ks);
+        değişken ilk_kod: tam32=ks[0];
         iken doğru {
             değişken a: BulAkis=BulAkis {kod:0,eksik:0,enaz:0,eslesme:0};
             değişken i: tam32=ilk;
             iken i<t.boy {
                 değişken c: tam32=t.veri[i] olarak tam32;
                 i=i+1;
-                eğer bul_akis_adimi(&değişken a,ks,on,c) {
+                // Önek ve yarım skaler yoksa yalnız ilk harf adaydır.
+                eğer (a.eslesme!=0 veya a.eksik!=0 veya c>=128 veya bul_harf(c)==ilk_kod) ve
+                    bul_akis_adimi(&değişken a,ks,on,c) {
                     değişken bas: tam32=i;
                     için k: ks { bas=du_geri(t,bas); }
                     ver değer(DuEslesme {bas:bas,son:i});
