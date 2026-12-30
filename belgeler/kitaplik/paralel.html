@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::paralel · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::paralel</h1>
+<p><a href="../../stdlib/paralel.kem">Kaynak</a> · 8 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#mat_carp_paralel">mat_carp_paralel</a></li>
+<li><a href="#parcala">parcala</a></li>
+<li><a href="#sirala">sirala</a></li>
+<li><a href="#esle">esle</a></li>
+<li><a href="#indirge">indirge</a></li>
+<li><a href="#tara">tara</a></li>
+<li><a href="#kesirli_topla">kesirli_topla</a></li>
+<li><a href="#satir_esle">satir_esle</a></li>
+</ul>
+<article id="mat_carp_paralel"><h3><a href="#mat_carp_paralel">mat_carp_paralel</a></h3>
+<p>m×n boyundaki a ile n×p boyundaki b’yi satır grupları halinde çarpar.</p><pre>genel işlev mat_carp_paralel(a: Dizi&lt;tam32&gt;, b: Dizi&lt;tam32&gt;, m: tam32, n: tam32, p: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boyut uyuşmazlığında veya sonuç taşmasında panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki paya bölünebilen işlemler</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="parcala"><h3><a href="#parcala">parcala</a></h3>
+<p>a dizisinden bas dahil bitis hariç bağımsız bir kesit alır.</p><pre>genel işlev parcala(a: Dizi&lt;tam32&gt;, bas: tam32, bitis: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sınırlar kırpılır, ters aralık boştur.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki paya bölünebilen işlemler</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sirala"><h3><a href="#sirala">sirala</a></h3>
+<p>tam32 dizisini yerinde artan sıralar.</p><pre>genel işlev sirala(a: Dizi&lt;tam32&gt;, pay: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Pay 1–16 aralığına kırpılır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki paya bölünebilen işlemler</a> <a href="dizi.html#sirala">dizi::sirala</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="esle"><h3><a href="#esle">esle</a></h3>
+<p>a öğelerini pay parçada f ile dönüştürür ve sırayı korur.</p><pre>genel işlev esle(a: Dizi&lt;tam32&gt;, f: işlev(tam32) -&gt; tam32, pay: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Saf işlem, pay 1–16 aralığına kırpılır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki paya bölünebilen işlemler</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="indirge"><h3><a href="#indirge">indirge</a></h3>
+<p>a öğelerini birim değerinden başlayarak f ile birleştirir.</p><pre>genel işlev indirge(a: Dizi&lt;tam32&gt;, birim: tam32, f: işlev(tam32, tam32) -&gt; tam32, pay: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Saf birleşmeli işlem ve iki yanlı birim.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki paya bölünebilen işlemler</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tara"><h3><a href="#tara">tara</a></h3>
+<p>a için her öğeyi de içeren önek sonuçlarını birim ve f ile hesaplar.</p><pre>genel işlev tara(a: Dizi&lt;tam32&gt;, birim: tam32, f: işlev(tam32, tam32) -&gt; tam32, pay: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Saf birleşmeli işlem ve iki yanlı birim.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki paya bölünebilen işlemler</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesirli_topla"><h3><a href="#kesirli_topla">kesirli_topla</a></h3>
+<p>1024 öğelik parça toplamlarını sırayla toplar.</p><pre>genel işlev kesirli_topla(a: Dizi&lt;kesirli64&gt;) -&gt; kesirli64</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşta 0.0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki paya bölünebilen işlemler</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="satir_esle"><h3><a href="#satir_esle">satir_esle</a></h3>
+<p>Metin satırlarını sırayla tam32 sonuçlarına eşler.</p><pre>genel işlev satir_esle(a: Dizi&lt;metin&gt;, f: işlev(metin) -&gt; tam32, pay: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Saf işlem, pay 1–16 aralığına kırpılır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki paya bölünebilen işlemler</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · İki paya bölünebilen işlemler</h2>
+<div class="baglar"><a href="#mat_carp_paralel">mat_carp_paralel</a> <a href="#parcala">parcala</a> <a href="#sirala">sirala</a> <a href="#esle">esle</a> <a href="#indirge">indirge</a> <a href="#tara">tara</a> <a href="#kesirli_topla">kesirli_topla</a> <a href="#satir_esle">satir_esle</a></div>
+<pre class="program"><code>kullan stdlib::paralel::*;
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev artir(n: tam32) -&gt; tam32 { ver n + 1; }
+işlev topla(a: tam32, b: tam32) -&gt; tam32 { ver a + b; }
+işlev boy(s: metin) -&gt; tam32 { ver metin_uzunluk(s); }
+işlev main() -&gt; tam32 {
+    değişken a: Dizi&lt;tam32&gt; = [3, 1, 2];
+    liste(parcala(a, 0, 2));
+    liste(esle(a, artir, 2));
+    yazdir_tam(indirge(a, 0, topla, 2));
+    liste(tara(a, 0, topla, 2));
+    liste(sirala(a, 2));
+    değişken b: Dizi&lt;tam32&gt; = [1, 2, 3];
+    liste(mat_carp_paralel(a, b, 1, 3, 1));
+    değişken f: Dizi&lt;kesirli64&gt; = [1.5, 2.5];
+    yazdir_tam((kesirli_topla(f) olarak tam32));
+    değişken satirlar: Dizi&lt;metin&gt; = [&quot;çay&quot;, &quot;su&quot;];
+    liste(satir_esle(satirlar, boy, 2));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>3,1
+4,2,3
+6
+3,4,6
+1,2,3
+14
+4
+4,2
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

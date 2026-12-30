@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::kilit · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::kilit</h1>
+<p><a href="../../stdlib/kilit.kem">Kaynak</a> · 4 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#Kilit">Kilit</a></li>
+<li><a href="#olustur">olustur</a></li>
+<li><a href="#kilitle">kilitle</a></li>
+<li><a href="#yok_et">yok_et</a></li>
+</ul>
+<article id="Kilit"><h3><a href="#Kilit">Kilit</a></h3>
+<p>Karşılıklı dışlama için kullanılan tutamacı taşır.</p><pre>genel yapı Kilit { h: KilitTutamacı; }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kullanımdan sonra bir kez yok et.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir işlevi koruma altında çağırma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="olustur"><h3><a href="#olustur">olustur</a></h3>
+<p>Kilit oluşturur.</p><pre>genel işlev olustur() -&gt; Kilit</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Canlı tutamaç, silerken bekleyen olmamalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir işlevi koruma altında çağırma</a> <a href="#Kilit">Kilit</a> <a href="bariyer.html#olustur">bariyer::olustur</a> <a href="semafor.html#olustur">semafor::olustur</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kilitle"><h3><a href="#kilitle">kilitle</a></h3>
+<p>k kilidini alıp f’yi çalıştırır, kilidi bırakıp sonucu verir.</p><pre>genel işlev kilitle(k: Kilit, f: işlev() -&gt; tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kilit alınana kadar bekler, f aynı kilidi yeniden almamalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir işlevi koruma altında çağırma</a> <a href="#Kilit">Kilit</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yok_et"><h3><a href="#yok_et">yok_et</a></h3>
+<p>Kilidi bırakıp siler.</p><pre>genel işlev yok_et(k: Kilit) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Canlı tutamaç, silerken bekleyen olmamalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir işlevi koruma altında çağırma</a> <a href="#Kilit">Kilit</a> <a href="bariyer.html#yok_et">bariyer::yok_et</a> <a href="semafor.html#yok_et">semafor::yok_et</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Bir işlevi koruma altında çağırma</h2>
+<div class="baglar"><a href="#Kilit">Kilit</a> <a href="#olustur">olustur</a> <a href="#kilitle">kilitle</a> <a href="#yok_et">yok_et</a></div>
+<pre class="program"><code>kullan stdlib::kilit::*;
+işlev hesap() -&gt; tam32 { ver 2 * 3; }
+işlev main() -&gt; tam32 {
+    değişken k: Kilit = olustur();
+    yazdir_tam(kilitle(k, hesap));
+    yazdir_tam(yok_et(k));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>6
+0
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

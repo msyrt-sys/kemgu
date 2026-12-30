@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::temel::sayisal · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::temel::sayisal</h1>
+<p><a href="../../stdlib/temel/sayisal.kem">Kaynak</a> · 15 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#ortalama">ortalama</a></li>
+<li><a href="#us">us</a></li>
+<li><a href="#obe">obe</a></li>
+<li><a href="#ekok">ekok</a></li>
+<li><a href="#dizi_toplam">dizi_toplam</a></li>
+<li><a href="#dizi_say">dizi_say</a></li>
+<li><a href="#dizi_ortalama">dizi_ortalama</a></li>
+<li><a href="#dizi_min">dizi_min</a></li>
+<li><a href="#dizi_maks">dizi_maks</a></li>
+<li><a href="#varyans">varyans</a></li>
+<li><a href="#karekok">karekok</a></li>
+<li><a href="#std_sapma">std_sapma</a></li>
+<li><a href="#medyan">medyan</a></li>
+<li><a href="#en_sik">en_sik</a></li>
+<li><a href="#dizi_aralik">dizi_aralik</a></li>
+</ul>
+<article id="ortalama"><h3><a href="#ortalama">ortalama</a></h3>
+<p>a ile b’nin aritmetik ortalamasını verir.</p><pre>genel işlev ortalama&lt;T&gt;(a: T, b: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayıda sıfıra doğru keser.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="us"><h3><a href="#us">us</a></h3>
+<p>x’in n’inci kuvvetini hesaplar.</p><pre>genel işlev us&lt;T&gt;(x: T, n: tam32) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eksi üs ve sığmayan sonuç panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="obe"><h3><a href="#obe">obe</a></h3>
+<p>a ve b’nin en büyük ortak bölenini bulur.</p><pre>genel işlev obe&lt;T&gt;(a: T, b: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Pozitif tamsayı kullan.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ekok"><h3><a href="#ekok">ekok</a></h3>
+<p>a ve b’nin en küçük ortak katını hesaplar.</p><pre>genel işlev ekok&lt;T&gt;(a: T, b: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İki sıfırda sıfıra bölme, taşmada çarpma paniği.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dizi_toplam"><h3><a href="#dizi_toplam">dizi_toplam</a></h3>
+<p>xs öğelerini geniş bir sayaçta toplar.</p><pre>genel işlev dizi_toplam(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sonuç sığmıyorsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dizi_say"><h3><a href="#dizi_say">dizi_say</a></h3>
+<p>xs öğelerinin sayısını verir.</p><pre>genel işlev dizi_say(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dizi_ortalama"><h3><a href="#dizi_ortalama">dizi_ortalama</a></h3>
+<p>xs ortalamasını sıfıra doğru keser.</p><pre>genel işlev dizi_ortalama(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dizi_min"><h3><a href="#dizi_min">dizi_min</a></h3>
+<p>xs içindeki en küçük öğeyi seçer.</p><pre>genel işlev dizi_min(xs: Dizi&lt;tam32&gt;) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dizi_maks"><h3><a href="#dizi_maks">dizi_maks</a></h3>
+<p>xs içindeki en büyük öğeyi seçer.</p><pre>genel işlev dizi_maks(xs: Dizi&lt;tam32&gt;) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="varyans"><h3><a href="#varyans">varyans</a></h3>
+<p>Tamsayı ortalamasından sapmaların karelerinin ortalamasını alır.</p><pre>genel işlev varyans(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa 0, sığmazsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="karekok"><h3><a href="#karekok">karekok</a></h3>
+<p>n’in karekökünü aşağı yuvarlar.</p><pre>genel işlev karekok(n: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Negatifse 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="std_sapma"><h3><a href="#std_sapma">std_sapma</a></h3>
+<p>Kitle varyansının tamsayı karekökünü verir.</p><pre>genel işlev std_sapma(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş dizide 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="medyan"><h3><a href="#medyan">medyan</a></h3>
+<p>Sıralı kopyanın ortasını, çift boyda iki ortanın tamsayı ortalamasını verir.</p><pre>genel işlev medyan(xs: Dizi&lt;tam32&gt;) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="en_sik"><h3><a href="#en_sik">en_sik</a></h3>
+<p>En çok tekrarlanan öğelerden ilk görüleni verir.</p><pre>genel işlev en_sik(xs: Dizi&lt;tam32&gt;) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dizi_aralik"><h3><a href="#dizi_aralik">dizi_aralik</a></h3>
+<p>En büyük öğeden en küçüğünü çıkarır.</p><pre>genel işlev dizi_aralik(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa 0, sığmazsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Bir örneklemi özetleme</h2>
+<div class="baglar"><a href="#ortalama">ortalama</a> <a href="#us">us</a> <a href="#obe">obe</a> <a href="#ekok">ekok</a> <a href="#dizi_toplam">dizi_toplam</a> <a href="#dizi_say">dizi_say</a> <a href="#dizi_ortalama">dizi_ortalama</a> <a href="#dizi_min">dizi_min</a> <a href="#dizi_maks">dizi_maks</a> <a href="#varyans">varyans</a> <a href="#karekok">karekok</a> <a href="#std_sapma">std_sapma</a> <a href="#medyan">medyan</a> <a href="#en_sik">en_sik</a> <a href="#dizi_aralik">dizi_aralik</a></div>
+<pre class="program"><code>kullan stdlib::temel::sayisal::*;
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev main() -&gt; tam32 {
+    değişken d: Dizi&lt;tam32&gt; = [2, 2, 8];
+    yazdir_tam(ortalama(2, 8));
+    yazdir_tam(us(3, 2));
+    yazdir_tam(obe(12, 18));
+    yazdir_tam(ekok(12, 18));
+    yazdir_tam(dizi_toplam(d));
+    yazdir_tam(dizi_say(d));
+    yazdir_tam(dizi_ortalama(d));
+    secim(dizi_min(d));
+    secim(dizi_maks(d));
+    yazdir_tam(varyans(d));
+    yazdir_tam(karekok(8));
+    yazdir_tam(std_sapma(d));
+    secim(medyan(d));
+    secim(en_sik(d));
+    yazdir_tam(dizi_aralik(d));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>5
+9
+6
+36
+12
+3
+4
+2
+8
+8
+2
+2
+2
+2
+6
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

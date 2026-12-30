@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::bit · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::bit</h1>
+<p><a href="../../stdlib/bit.kem">Kaynak</a> · 10 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#bit_ikinin_ussu">bit_ikinin_ussu</a></li>
+<li><a href="#bit_al">bit_al</a></li>
+<li><a href="#bit_kur">bit_kur</a></li>
+<li><a href="#bit_temizle">bit_temizle</a></li>
+<li><a href="#bit_cevir">bit_cevir</a></li>
+<li><a href="#bit_say">bit_say</a></li>
+<li><a href="#onde_sifir">onde_sifir</a></li>
+<li><a href="#guc_iki_mi">guc_iki_mi</a></li>
+<li><a href="#sola_dondur">sola_dondur</a></li>
+<li><a href="#saga_dondur">saga_dondur</a></li>
+</ul>
+<article id="bit_ikinin_ussu"><h3><a href="#bit_ikinin_ussu">bit_ikinin_ussu</a></h3>
+<p>İkinin n’inci kuvvetini verir.</p><pre>genel işlev bit_ikinin_ussu(n: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · 0…30 dışında 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dört bitlik bir alanı döndürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bit_al"><h3><a href="#bit_al">bit_al</a></h3>
+<p>Sağdan sıfır tabanlı i bitini sınar.</p><pre>genel işlev bit_al(x: tam32, i: tam32) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Negatif x veya 0…30 dışında i için yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dört bitlik bir alanı döndürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bit_kur"><h3><a href="#bit_kur">bit_kur</a></h3>
+<p>x içinde i bitini bir yapar.</p><pre>genel işlev bit_kur(x: tam32, i: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Negatif x veya 0…30 dışında i için x.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dört bitlik bir alanı döndürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bit_temizle"><h3><a href="#bit_temizle">bit_temizle</a></h3>
+<p>x içinde i bitini sıfırlar.</p><pre>genel işlev bit_temizle(x: tam32, i: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Negatif x veya 0…30 dışında i için x.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dört bitlik bir alanı döndürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bit_cevir"><h3><a href="#bit_cevir">bit_cevir</a></h3>
+<p>x içinde i bitini tersler.</p><pre>genel işlev bit_cevir(x: tam32, i: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Negatif x veya 0…30 dışında i için x.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dört bitlik bir alanı döndürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bit_say"><h3><a href="#bit_say">bit_say</a></h3>
+<p>x içindeki bir bitlerini sayar.</p><pre>genel işlev bit_say(x: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Negatif x için −1.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dört bitlik bir alanı döndürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="onde_sifir"><h3><a href="#onde_sifir">onde_sifir</a></h3>
+<p>32 bitlik gösterimin başındaki sıfırları sayar.</p><pre>genel işlev onde_sifir(x: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Negatif x için 0, sıfır için 32.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dört bitlik bir alanı döndürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="guc_iki_mi"><h3><a href="#guc_iki_mi">guc_iki_mi</a></h3>
+<p>x’in ikinin kuvveti olup olmadığını sınar.</p><pre>genel işlev guc_iki_mi(x: tam32) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Pozitif olmayan x için yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dört bitlik bir alanı döndürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sola_dondur"><h3><a href="#sola_dondur">sola_dondur</a></h3>
+<p>Verilen genişlikte x’i kac bit sola döndürür.</p><pre>genel işlev sola_dondur(x: tam32, kac: tam32, genislik: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Genişlik 1…30 dışında, x sığmıyor veya bir girdi negatifse x.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dört bitlik bir alanı döndürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="saga_dondur"><h3><a href="#saga_dondur">saga_dondur</a></h3>
+<p>Verilen genişlikte x’i kac bit sağa döndürür.</p><pre>genel işlev saga_dondur(x: tam32, kac: tam32, genislik: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Genişlik 1…30 dışında, x sığmıyor veya bir girdi negatifse x.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dört bitlik bir alanı döndürme</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Dört bitlik bir alanı döndürme</h2>
+<div class="baglar"><a href="#bit_ikinin_ussu">bit_ikinin_ussu</a> <a href="#bit_al">bit_al</a> <a href="#bit_kur">bit_kur</a> <a href="#bit_temizle">bit_temizle</a> <a href="#bit_cevir">bit_cevir</a> <a href="#bit_say">bit_say</a> <a href="#onde_sifir">onde_sifir</a> <a href="#guc_iki_mi">guc_iki_mi</a> <a href="#sola_dondur">sola_dondur</a> <a href="#saga_dondur">saga_dondur</a></div>
+<pre class="program"><code>kullan stdlib::bit::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev main() -&gt; tam32 {
+    yazdir_tam(bit_ikinin_ussu(3));
+    durum(bit_al(9, 3));
+    yazdir_tam(bit_kur(9, 1));
+    yazdir_tam(bit_temizle(9, 3));
+    yazdir_tam(bit_cevir(9, 0));
+    yazdir_tam(bit_say(9));
+    yazdir_tam(onde_sifir(9));
+    durum(guc_iki_mi(8));
+    yazdir_tam(sola_dondur(9, 1, 4));
+    yazdir_tam(saga_dondur(9, 1, 4));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>8
+evet
+11
+1
+8
+2
+28
+evet
+3
+12
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

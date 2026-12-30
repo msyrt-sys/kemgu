@@ -31,3 +31,13 @@ ve iki hata satırı doğrulandı. Ağ için yerel TCP sunucusu X alıp Y dönd�
 Her ikili kendi geçici dizininde çalıştı. `boz.py` 10 kırmızı verdi.
 Bir çağrıyı doğru sabitine çevirip yorumda bırakmak çıktıyı değiştirmedi,
 ama ad kapsamı bunu reddetti. Seçim yalnız tam takım, çalıştırılmadı.
+
+## 4 · Üretici
+
+21.10 TSİ. `python3 -B tools/belge/sayfa260.py --yaz` ile 45 HTML bölümü,
+çevrimdışı dizin ve 45 modüllük TSV üretildi. Adlar, imzalar ve modül
+yolları kaynaktan geliyor. Kripto için salt okunur sözleşme tablosu kullanıldı.
+HTML seçimi ortak Markdown dizinine yeni kayıt gerektirmiyor. Arama için
+ağ bağlantısı veya üçüncü taraf paket gerekmiyor. JavaScript kapalıyken
+listeler açık kalıyor. 3316 bağ ve 92 program/çıktı bloğu geçti. Ek beş
+bozma yakalandı. Seçim yalnız tam takım, çalıştırılmadı.

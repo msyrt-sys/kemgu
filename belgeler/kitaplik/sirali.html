@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::sirali · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::sirali</h1>
+<p><a href="../../stdlib/sirali.kem">Kaynak</a> · 6 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#sirali_boyut">sirali_boyut</a></li>
+<li><a href="#sirali_dogrula">sirali_dogrula</a></li>
+<li><a href="#sirali_konum">sirali_konum</a></li>
+<li><a href="#sirali_ekle">sirali_ekle</a></li>
+<li><a href="#birlestir_sirali">birlestir_sirali</a></li>
+<li><a href="#hizli_sirala">hizli_sirala</a></li>
+</ul>
+<article id="sirali_boyut"><h3><a href="#sirali_boyut">sirali_boyut</a></h3>
+<p>xs öğelerini sayar.</p><pre>genel işlev sirali_boyut&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sıra bozmadan ekleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sirali_dogrula"><h3><a href="#sirali_dogrula">sirali_dogrula</a></h3>
+<p>xs içinde ardışık öğelerin azalmadığını sınar.</p><pre>genel işlev sirali_dogrula&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · NaN varsa yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sıra bozmadan ekleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sirali_konum"><h3><a href="#sirali_konum">sirali_konum</a></h3>
+<p>Hedefin ilk ekleme indisini bulur.</p><pre>genel işlev sirali_konum&lt;T&gt;(xs: Dizi&lt;T&gt;, hedef: T) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · xs sıralı olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sıra bozmadan ekleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sirali_ekle"><h3><a href="#sirali_ekle">sirali_ekle</a></h3>
+<p>x’i ekleyip yeni bir sıralı dizi verir.</p><pre>genel işlev sirali_ekle&lt;T&gt;(xs: Dizi&lt;T&gt;, x: T) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · xs sıralı olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sıra bozmadan ekleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="birlestir_sirali"><h3><a href="#birlestir_sirali">birlestir_sirali</a></h3>
+<p>a ile b’yi kararlı biçimde tek dizide birleştirir.</p><pre>genel işlev birlestir_sirali&lt;T&gt;(a: Dizi&lt;T&gt;, b: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İki girdi de sıralı olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sıra bozmadan ekleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="hizli_sirala"><h3><a href="#hizli_sirala">hizli_sirala</a></h3>
+<p>xs öğelerini yerinde kararlı biçimde sıralar.</p><pre>genel işlev hizli_sirala&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğeler karşılaştırılabilmeli.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sıra bozmadan ekleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Sıra bozmadan ekleme</h2>
+<div class="baglar"><a href="#sirali_boyut">sirali_boyut</a> <a href="#sirali_dogrula">sirali_dogrula</a> <a href="#sirali_konum">sirali_konum</a> <a href="#sirali_ekle">sirali_ekle</a> <a href="#birlestir_sirali">birlestir_sirali</a> <a href="#hizli_sirala">hizli_sirala</a></div>
+<pre class="program"><code>kullan stdlib::sirali::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev main() -&gt; tam32 {
+    değişken d: Dizi&lt;tam32&gt; = [3, 1, 5];
+    yazdir_tam(sirali_boyut(d));
+    durum(sirali_dogrula(d));
+    liste(hizli_sirala(d));
+    yazdir_tam(sirali_konum(d, 2));
+    liste(sirali_ekle(d, 2));
+    değişken e: Dizi&lt;tam32&gt; = [2, 4];
+    liste(birlestir_sirali(d, e));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>3
+hayır
+1,3,5
+1
+1,2,3,5
+1,2,3,4,5
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

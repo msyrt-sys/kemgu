@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::dosya · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::dosya</h1>
+<p><a href="../../stdlib/dosya.kem">Kaynak</a> · 31 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#gecersiz_handle">gecersiz_handle</a></li>
+<li><a href="#handle_gecerli_mi">handle_gecerli_mi</a></li>
+<li><a href="#mod_okuma">mod_okuma</a></li>
+<li><a href="#mod_yazma">mod_yazma</a></li>
+<li><a href="#mod_ekleme">mod_ekleme</a></li>
+<li><a href="#Dosya">Dosya</a></li>
+<li><a href="#ac">ac</a></li>
+<li><a href="#kapat">kapat</a></li>
+<li><a href="#SatirSonuc">SatirSonuc</a></li>
+<li><a href="#yaz">yaz</a></li>
+<li><a href="#satir_yaz">satir_yaz</a></li>
+<li><a href="#bosalt">bosalt</a></li>
+<li><a href="#satir_oku">satir_oku</a></li>
+<li><a href="#oku_metin">oku_metin</a></li>
+<li><a href="#oku_satirlar">oku_satirlar</a></li>
+<li><a href="#yaz_metin">yaz_metin</a></li>
+<li><a href="#ekle">ekle</a></li>
+<li><a href="#ekle_satir">ekle_satir</a></li>
+<li><a href="#var_mi">var_mi</a></li>
+<li><a href="#sil">sil</a></li>
+<li><a href="#boyut">boyut</a></li>
+<li><a href="#yeniden_adlandir">yeniden_adlandir</a></li>
+<li><a href="#kopyala">kopyala</a></li>
+<li><a href="#ikili_oku">ikili_oku</a></li>
+<li><a href="#ikili_yaz">ikili_yaz</a></li>
+<li><a href="#dizin_olustur">dizin_olustur</a></li>
+<li><a href="#dizin_sil">dizin_sil</a></li>
+<li><a href="#dizin_var_mi">dizin_var_mi</a></li>
+<li><a href="#dizin_listele">dizin_listele</a></li>
+<li><a href="#yol_birlestir">yol_birlestir</a></li>
+<li><a href="#uzanti">uzanti</a></li>
+</ul>
+<article id="gecersiz_handle"><h3><a href="#gecersiz_handle">gecersiz_handle</a></h3>
+<p>Geçersiz dosya tutamacını verir.</p><pre>genel işlev gecersiz_handle() -&gt; DosyaTutamacı</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Açık dosya gibi kullanma.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Satır yazıp geri okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="handle_gecerli_mi"><h3><a href="#handle_gecerli_mi">handle_gecerli_mi</a></h3>
+<p>h tutamacının açık olduğunu sınar.</p><pre>genel işlev handle_gecerli_mi(h: DosyaTutamacı) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kapalı veya geçersizse yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Satır yazıp geri okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mod_okuma"><h3><a href="#mod_okuma">mod_okuma</a></h3>
+<p>Var olan dosyayı baştan okumak için kip adını verir.</p><pre>genel işlev mod_okuma() -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Dosya yoksa açma hatası.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Satır yazıp geri okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mod_yazma"><h3><a href="#mod_yazma">mod_yazma</a></h3>
+<p>Dosya oluşturmak veya içeriğini silip yazmak için kip adını verir.</p><pre>genel işlev mod_yazma() -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Var olan dosya açılışta kısalır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Satır yazıp geri okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mod_ekleme"><h3><a href="#mod_ekleme">mod_ekleme</a></h3>
+<p>Sona yazmak için kip adını verir.</p><pre>genel işlev mod_ekleme() -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Olmayan dosya açılışta oluşturulur.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Satır yazıp geri okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="Dosya"><h3><a href="#Dosya">Dosya</a></h3>
+<p>Açık dosyanın sahipliğini taşır.</p><pre>genel yapı tekkez Dosya { h: DosyaTutamacı; }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İşlemlerin döndürdüğü dosyayı kullan, sonunda kapat.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Satır yazıp geri okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ac"><h3><a href="#ac">ac</a></h3>
+<p>yol konumundaki dosyayı mod ile açar.</p><pre>genel işlev ac(yol: metin, mod: metin) -&gt; sonuç&lt;Dosya, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Okuma, yazma ve ekleme dışında kip veya G/Ç sorunu hata.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Satır yazıp geri okuma</a> <a href="#Dosya">Dosya</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kapat"><h3><a href="#kapat">kapat</a></h3>
+<p>d dosyasını tüketip kapatır ve başarıda 0 verir.</p><pre>genel işlev kapat(d: Dosya) -&gt; sonuç&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bekleyen yazma ya da okuma başarısız.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Satır yazıp geri okuma</a> <a href="#Dosya">Dosya</a> <a href="ag.html#kapat">ag::kapat</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="SatirSonuc"><h3><a href="#SatirSonuc">SatirSonuc</a></h3>
+<p>Açık dosyayı ve varsa satırı birlikte taşır.</p><pre>genel yapı tekkez SatirSonuc { genel d: Dosya; genel satir: seçimlik&lt;metin&gt;; }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Dosyayı aldıktan sonra sarmalayıcıyı imha et.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Satır yazıp geri okuma</a> <a href="#Dosya">Dosya</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yaz"><h3><a href="#yaz">yaz</a></h3>
+<p>Açık dosyaya s metnini yazıp dosyayı geri verir.</p><pre>genel işlev yaz(d: Dosya, s: metin) -&gt; sonuç&lt;Dosya, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yazma hatası, dosya kapanır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Satır yazıp geri okuma</a> <a href="#Dosya">Dosya</a> <a href="json.html#yaz">json::yaz</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="satir_yaz"><h3><a href="#satir_yaz">satir_yaz</a></h3>
+<p>s metnini ve bir LF baytını yazıp dosyayı geri verir.</p><pre>genel işlev satir_yaz(d: Dosya, s: metin) -&gt; sonuç&lt;Dosya, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yazma hatası, dosya kapanır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Satır yazıp geri okuma</a> <a href="#Dosya">Dosya</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bosalt"><h3><a href="#bosalt">bosalt</a></h3>
+<p>Yazma tamponunu işletim sistemine verip dosyayı geri döndürür.</p><pre>genel işlev bosalt(d: Dosya) -&gt; sonuç&lt;Dosya, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Önceki yazma başarısız, dosya kapanır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Satır yazıp geri okuma</a> <a href="#Dosya">Dosya</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="satir_oku"><h3><a href="#satir_oku">satir_oku</a></h3>
+<p>LF veya CRLF sonunu atarak sıradaki satırı okur.</p><pre>genel işlev satir_oku(d: Dosya) -&gt; sonuç&lt;SatirSonuc, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bitince satir hiç. Okuma hatası ya da NUL, dosya kapanır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Satır yazıp geri okuma</a> <a href="#Dosya">Dosya</a> <a href="#SatirSonuc">SatirSonuc</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="oku_metin"><h3><a href="#oku_metin">oku_metin</a></h3>
+<p>yol konumundaki dosyanın tüm metnini okur.</p><pre>genel işlev oku_metin(yol: metin) -&gt; sonuç&lt;metin, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz yol veya G/Ç sorunu hata döndürür.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="oku_satirlar"><h3><a href="#oku_satirlar">oku_satirlar</a></h3>
+<p>Dosyayı satır sonlarını atarak metin dizisine ayırır.</p><pre>genel işlev oku_satirlar(yol: metin) -&gt; sonuç&lt;Dizi&lt;metin&gt;, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz yol veya G/Ç sorunu hata döndürür.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yaz_metin"><h3><a href="#yaz_metin">yaz_metin</a></h3>
+<p>Dosyanın içeriğini icerik ile değiştirip yazılan bayt sayısını verir.</p><pre>genel işlev yaz_metin(yol: metin, icerik: metin) -&gt; sonuç&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz yol veya G/Ç sorunu hata döndürür.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ekle"><h3><a href="#ekle">ekle</a></h3>
+<p>Dosya sonuna icerik ekleyip yazılan bayt sayısını verir.</p><pre>genel işlev ekle(yol: metin, icerik: metin) -&gt; sonuç&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz yol veya G/Ç sorunu hata döndürür.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ekle_satir"><h3><a href="#ekle_satir">ekle_satir</a></h3>
+<p>Dosyaya satir ve LF ekleyip LF dahil bayt sayısını verir.</p><pre>genel işlev ekle_satir(yol: metin, satir: metin) -&gt; sonuç&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz yol veya G/Ç sorunu hata döndürür.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="var_mi"><h3><a href="#var_mi">var_mi</a></h3>
+<p>yol konumundaki dosyanın varlığını sınar.</p><pre>genel işlev var_mi(yol: metin) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İzinsiz dosyada da doğru, üst dizin listelenemiyorsa yanlış.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="opsiyonel.html#var_mi">opsiyonel::var_mi</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sil"><h3><a href="#sil">sil</a></h3>
+<p>yol konumundaki dosyayı siler ve başarıda 0 verir.</p><pre>genel işlev sil(yol: metin) -&gt; sonuç&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz yol veya G/Ç sorunu hata döndürür.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="boyut"><h3><a href="#boyut">boyut</a></h3>
+<p>Dosyanın uzunluğunu bayt olarak verir.</p><pre>genel işlev boyut(yol: metin) -&gt; sonuç&lt;tam64, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz yol veya G/Ç sorunu hata döndürür.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yeniden_adlandir"><h3><a href="#yeniden_adlandir">yeniden_adlandir</a></h3>
+<p>eski yolunu yeni yoluna taşır ve başarıda 0 verir.</p><pre>genel işlev yeniden_adlandir(eski: metin, yeni: metin) -&gt; sonuç&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz yol veya G/Ç sorunu hata döndürür.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kopyala"><h3><a href="#kopyala">kopyala</a></h3>
+<p>kaynak içeriğini hedef dosyasına kopyalayıp bayt sayısını verir.</p><pre>genel işlev kopyala(kaynak: metin, hedef: metin) -&gt; sonuç&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz yol veya G/Ç sorunu hata döndürür.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="dizi.html#kopyala">dizi::kopyala</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ikili_oku"><h3><a href="#ikili_oku">ikili_oku</a></h3>
+<p>Dosyayı NUL dahil ham bayt dizisi olarak okur.</p><pre>genel işlev ikili_oku(yol: metin) -&gt; sonuç&lt;Dizi&lt;dtam8&gt;, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz yol veya G/Ç sorunu hata döndürür.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ikili_yaz"><h3><a href="#ikili_yaz">ikili_yaz</a></h3>
+<p>veri dizisini dosyaya yazıp bayt sayısını verir.</p><pre>genel işlev ikili_yaz(yol: metin, veri: Dizi&lt;dtam8&gt;) -&gt; sonuç&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz yol veya G/Ç sorunu hata döndürür.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dizin_olustur"><h3><a href="#dizin_olustur">dizin_olustur</a></h3>
+<p>yol konumunda dizin oluşturup başarıda 0 verir.</p><pre>genel işlev dizin_olustur(yol: metin) -&gt; sonuç&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz yol veya G/Ç sorunu hata döndürür.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dizin_sil"><h3><a href="#dizin_sil">dizin_sil</a></h3>
+<p>Boş dizini siler ve başarıda 0 verir.</p><pre>genel işlev dizin_sil(yol: metin) -&gt; sonuç&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Dizin doluysa veya erişilemiyorsa hata.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dizin_var_mi"><h3><a href="#dizin_var_mi">dizin_var_mi</a></h3>
+<p>yol konumunda dizin bulunduğunu sınar.</p><pre>genel işlev dizin_var_mi(yol: metin) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş yolda yanlış.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dizin_listele"><h3><a href="#dizin_listele">dizin_listele</a></h3>
+<p>Dizin girdilerinin adlarını listeler.</p><pre>genel işlev dizin_listele(yol: metin) -&gt; sonuç&lt;Dizi&lt;metin&gt;, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz yol veya G/Ç sorunu hata döndürür.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yol_birlestir"><h3><a href="#yol_birlestir">yol_birlestir</a></h3>
+<p>a ve b’yi aralarına gerekirse eğik çizgi koyarak birleştirir.</p><pre>genel işlev yol_birlestir(a: metin, b: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş parçada diğerini döndürür, yolu doğrulamaz.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="uzanti"><h3><a href="#uzanti">uzanti</a></h3>
+<p>Son yol bileşeninde son noktadan sonrasını verir.</p><pre>genel işlev uzanti(yol: metin) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Nokta yoksa veya tek nokta adın başındaysa boş metin.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Geçici dizinde metin ve bayt kopyalama</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Satır yazıp geri okuma</h2>
+<p>Boş bir geçici dizinde çalıştır. Program dosyaları oluşturabilir, değiştirebilir veya silebilir.</p>
+<div class="baglar"><a href="#gecersiz_handle">gecersiz_handle</a> <a href="#handle_gecerli_mi">handle_gecerli_mi</a> <a href="#mod_okuma">mod_okuma</a> <a href="#mod_yazma">mod_yazma</a> <a href="#mod_ekleme">mod_ekleme</a> <a href="#Dosya">Dosya</a> <a href="#ac">ac</a> <a href="#kapat">kapat</a> <a href="#SatirSonuc">SatirSonuc</a> <a href="#yaz">yaz</a> <a href="#satir_yaz">satir_yaz</a> <a href="#bosalt">bosalt</a> <a href="#satir_oku">satir_oku</a></div>
+<pre class="program"><code>kullan stdlib::dosya::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev bitir(d: Dosya) -&gt; tam32 {
+    eşleş kapat(d) { tamam(n) =&gt; { ver n; } hata(h) =&gt; { ver 1; } }
+    ver 1;
+}
+işlev kaydet(d: Dosya) -&gt; tam32 {
+    eşleş yaz(d, &quot;bir &quot;) {
+        hata(h) =&gt; { ver 1; }
+        tamam(a) =&gt; {
+            eşleş satir_yaz(a, &quot;iki&quot;) {
+                hata(h) =&gt; { ver 2; }
+                tamam(b) =&gt; {
+                    eşleş bosalt(b) {
+                        hata(h) =&gt; { ver 3; }
+                        tamam(c) =&gt; { ver bitir(c); }
+                    }
+                }
+            }
+        }
+    }
+    ver 4;
+}
+işlev goster(o: SatirSonuc) -&gt; tam32 {
+    eşleş o.satir { değer(s) =&gt; { yazdir_metin(s); } hiç =&gt; { yazdir_metin(&quot;son&quot;); } }
+    değişken n = bitir(o.d);
+    imha(o);
+    ver n;
+}
+işlev main() -&gt; tam32 {
+    durum(handle_gecerli_mi(gecersiz_handle()));
+    yazdir_metin(mod_ekleme());
+    değişken yol = &quot;satir.txt&quot;;
+    eşleş ac(yol, mod_yazma()) {
+        hata(h) =&gt; { ver 1; }
+        tamam(d) =&gt; { eğer kaydet(d) != 0 { ver 2; } }
+    }
+    eşleş ac(yol, mod_okuma()) {
+        hata(h) =&gt; { ver 3; }
+        tamam(d) =&gt; {
+            eşleş satir_oku(d) {
+                hata(h) =&gt; { ver 4; }
+                tamam(o) =&gt; { ver goster(o); }
+            }
+        }
+    }
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>hayır
+ekleme
+bir iki
+</pre></section>
+<section id="ornek-2"><h2>Örnek 2 · Geçici dizinde metin ve bayt kopyalama</h2>
+<p>Boş bir geçici dizinde çalıştır. Program dosyaları oluşturabilir, değiştirebilir veya silebilir.</p>
+<div class="baglar"><a href="#oku_metin">oku_metin</a> <a href="#oku_satirlar">oku_satirlar</a> <a href="#yaz_metin">yaz_metin</a> <a href="#ekle">ekle</a> <a href="#ekle_satir">ekle_satir</a> <a href="#var_mi">var_mi</a> <a href="#sil">sil</a> <a href="#boyut">boyut</a> <a href="#yeniden_adlandir">yeniden_adlandir</a> <a href="#kopyala">kopyala</a> <a href="#ikili_oku">ikili_oku</a> <a href="#ikili_yaz">ikili_yaz</a> <a href="#dizin_olustur">dizin_olustur</a> <a href="#dizin_sil">dizin_sil</a> <a href="#dizin_var_mi">dizin_var_mi</a> <a href="#dizin_listele">dizin_listele</a> <a href="#yol_birlestir">yol_birlestir</a> <a href="#uzanti">uzanti</a></div>
+<pre class="program"><code>kullan stdlib::dosya::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev denetle(r: sonuç&lt;tam32, metin&gt;) {
+    eşleş r { tamam(n) =&gt; { yazdir_tam(n); } hata(h) =&gt; { yazdir_metin(h); } }
+}
+işlev main() -&gt; tam32 {
+    değişken d = &quot;ornek&quot;;
+    denetle(dizin_olustur(d));
+    durum(dizin_var_mi(d));
+    değişken p = yol_birlestir(d, &quot;not.txt&quot;);
+    yazdir_metin(uzanti(p));
+    denetle(yaz_metin(p, &quot;a&quot;));
+    denetle(ekle(p, &quot;b&quot;));
+    eşleş oku_metin(p) { tamam(s) =&gt; { yazdir_metin(s); } hata(h) =&gt; { ver 1; } }
+    denetle(ekle_satir(p, &quot;c&quot;));
+    eşleş oku_satirlar(p) { tamam(v) =&gt; { yazdir_metin(v[0]); } hata(h) =&gt; { ver 2; } }
+    eşleş boyut(p) { tamam(n) =&gt; { yazdir_tam64(n); } hata(h) =&gt; { ver 3; } }
+    durum(var_mi(p));
+    eşleş dizin_listele(d) { tamam(v) =&gt; { yazdir_metin(v[0]); } hata(h) =&gt; { ver 4; } }
+    denetle(kopyala(p, &quot;kopya&quot;));
+    denetle(yeniden_adlandir(&quot;kopya&quot;, &quot;ham&quot;));
+    denetle(ikili_yaz(&quot;ham&quot;, [0, 65]));
+    eşleş ikili_oku(&quot;ham&quot;) { tamam(v) =&gt; { yazdir_tam(v[1] olarak tam32); } hata(h) =&gt; { ver 5; } }
+    denetle(sil(&quot;ham&quot;));
+    denetle(sil(p));
+    denetle(dizin_sil(d));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>0
+evet
+txt
+1
+1
+ab
+2
+abc
+4
+evet
+not.txt
+4
+0
+2
+65
+0
+0
+0
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

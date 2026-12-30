@@ -11,6 +11,7 @@ import time
 
 sys.path.insert(0, "tools/belge")
 import basvuru260 as belge
+import sayfalar
 
 EXE = ".exe" if os.name == "nt" else ""
 DERLEYICI = "build/kemgu" + EXE
@@ -109,5 +110,7 @@ def dene(moduller):
 
 if __name__ == "__main__":
     bas = time.monotonic()
-    dene(belge.moduller())
+    ms = belge.moduller()
+    sayfalar.dene(ms)
+    dene(ms)
     print(f"BAŞVURU260 OK {time.monotonic() - bas:.2f} sn")

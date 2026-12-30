@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::goruntu · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::goruntu</h1>
+<p><a href="../../stdlib/goruntu.kem">Kaynak</a> · 4 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#bulaniklastir">bulaniklastir</a></li>
+<li><a href="#sobel">sobel</a></li>
+<li><a href="#olcekle">olcekle</a></li>
+<li><a href="#rgb_gri">rgb_gri</a></li>
+</ul>
+<article id="bulaniklastir"><h3><a href="#bulaniklastir">bulaniklastir</a></h3>
+<p>w×h gri görüntüyü kenarları tekrarlayan 3×3 kutu ortalamasıyla yumuşatır.</p><pre>genel işlev bulaniklastir(a: Dizi&lt;tam32&gt;, w: tam32, h: tam32) -&gt; sonuç&lt;Dizi&lt;tam32&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Pozitif gri8 biçimi dışında 1, kanal aralığı dışında 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tek piksel ve renk dönüşümü</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sobel"><h3><a href="#sobel">sobel</a></h3>
+<p>w×h görüntüde mutlak Sobel gradyanlarını toplayıp 255 ile sınırlar.</p><pre>genel işlev sobel(a: Dizi&lt;tam32&gt;, w: tam32, h: tam32) -&gt; sonuç&lt;Dizi&lt;tam32&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Pozitif gri8 biçimi dışında 1, kanal aralığı dışında 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tek piksel ve renk dönüşümü</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="olcekle"><h3><a href="#olcekle">olcekle</a></h3>
+<p>w×h görüntüyü en×boy boyutuna sol üstten en yakın komşuyla taşır.</p><pre>genel işlev olcekle(a: Dizi&lt;tam32&gt;, w: tam32, h: tam32, en: tam32, boy: tam32) -&gt; sonuç&lt;Dizi&lt;tam32&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Pozitif gri8 veya hedef biçimi dışında 1, kanal aralığı dışında 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tek piksel ve renk dönüşümü</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="rgb_gri"><h3><a href="#rgb_gri">rgb_gri</a></h3>
+<p>a içindeki RGB üçlülerini 299, 587 ve 114 ağırlıklarıyla griye çevirir.</p><pre>genel işlev rgb_gri(a: Dizi&lt;tam32&gt;) -&gt; sonuç&lt;Dizi&lt;tam32&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş veya eksik üçlü 1, kanal aralığı dışında 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tek piksel ve renk dönüşümü</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Tek piksel ve renk dönüşümü</h2>
+<div class="baglar"><a href="#bulaniklastir">bulaniklastir</a> <a href="#sobel">sobel</a> <a href="#olcekle">olcekle</a> <a href="#rgb_gri">rgb_gri</a></div>
+<pre class="program"><code>kullan stdlib::goruntu::*;
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev sonucu(r: sonuç&lt;Dizi&lt;tam32&gt;, tam32&gt;) {
+    eşleş r { tamam(d) =&gt; { liste(d); } hata(h) =&gt; { yazdir_tam(h); } }
+}
+işlev main() -&gt; tam32 {
+    değişken d: Dizi&lt;tam32&gt; = [100];
+    sonucu(bulaniklastir(d, 1, 1));
+    sonucu(sobel(d, 1, 1));
+    sonucu(olcekle(d, 1, 1, 2, 2));
+    sonucu(rgb_gri([255, 0, 0]));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>100
+0
+100,100,100,100
+76
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::istatistik · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::istatistik</h1>
+<p><a href="../../stdlib/istatistik.kem">Kaynak</a> · 8 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#ist_kok_tam">ist_kok_tam</a></li>
+<li><a href="#ist_toplam">ist_toplam</a></li>
+<li><a href="#ist_ortalama">ist_ortalama</a></li>
+<li><a href="#ist_medyan">ist_medyan</a></li>
+<li><a href="#ist_en_sik">ist_en_sik</a></li>
+<li><a href="#ist_aralik">ist_aralik</a></li>
+<li><a href="#ist_varyans">ist_varyans</a></li>
+<li><a href="#ist_std_sapma">ist_std_sapma</a></li>
+</ul>
+<article id="ist_kok_tam"><h3><a href="#ist_kok_tam">ist_kok_tam</a></h3>
+<p>x’in karekökünü aşağı yuvarlar.</p><pre>genel işlev ist_kok_tam(x: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Pozitif değilse 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dağılım ölçülerini açma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ist_toplam"><h3><a href="#ist_toplam">ist_toplam</a></h3>
+<p>xs öğelerini geniş bir sayaçta toplar.</p><pre>genel işlev ist_toplam(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sonuç sığmıyorsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dağılım ölçülerini açma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ist_ortalama"><h3><a href="#ist_ortalama">ist_ortalama</a></h3>
+<p>xs ortalamasını sıfıra doğru keser.</p><pre>genel işlev ist_ortalama(xs: Dizi&lt;tam32&gt;) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dağılım ölçülerini açma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ist_medyan"><h3><a href="#ist_medyan">ist_medyan</a></h3>
+<p>Sıralı kopyanın ortasını, çift boyda iki ortanın tamsayı ortalamasını verir.</p><pre>genel işlev ist_medyan(xs: Dizi&lt;tam32&gt;) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dağılım ölçülerini açma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ist_en_sik"><h3><a href="#ist_en_sik">ist_en_sik</a></h3>
+<p>En çok tekrarlanan öğelerden ilk görüleni verir.</p><pre>genel işlev ist_en_sik(xs: Dizi&lt;tam32&gt;) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dağılım ölçülerini açma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ist_aralik"><h3><a href="#ist_aralik">ist_aralik</a></h3>
+<p>En büyük öğeden en küçüğünü çıkarır.</p><pre>genel işlev ist_aralik(xs: Dizi&lt;tam32&gt;) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş dizide ve sığmayan sonuçta hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dağılım ölçülerini açma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ist_varyans"><h3><a href="#ist_varyans">ist_varyans</a></h3>
+<p>Tamsayı ortalamasından sapmaların karelerinin ortalamasını alır.</p><pre>genel işlev ist_varyans(xs: Dizi&lt;tam32&gt;) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş dizide ve sığmayan sonuçta hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dağılım ölçülerini açma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ist_std_sapma"><h3><a href="#ist_std_sapma">ist_std_sapma</a></h3>
+<p>Kitle varyansının tamsayı karekökünü verir.</p><pre>genel işlev ist_std_sapma(xs: Dizi&lt;tam32&gt;) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Dağılım ölçülerini açma</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Dağılım ölçülerini açma</h2>
+<div class="baglar"><a href="#ist_kok_tam">ist_kok_tam</a> <a href="#ist_toplam">ist_toplam</a> <a href="#ist_ortalama">ist_ortalama</a> <a href="#ist_medyan">ist_medyan</a> <a href="#ist_en_sik">ist_en_sik</a> <a href="#ist_aralik">ist_aralik</a> <a href="#ist_varyans">ist_varyans</a> <a href="#ist_std_sapma">ist_std_sapma</a></div>
+<pre class="program"><code>kullan stdlib::istatistik::*;
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev main() -&gt; tam32 {
+    değişken d: Dizi&lt;tam32&gt; = [2, 2, 8];
+    yazdir_tam(ist_kok_tam(8));
+    yazdir_tam(ist_toplam(d));
+    secim(ist_ortalama(d));
+    secim(ist_medyan(d));
+    secim(ist_en_sik(d));
+    secim(ist_aralik(d));
+    secim(ist_varyans(d));
+    secim(ist_std_sapma(d));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>2
+12
+4
+2
+2
+6
+8
+2
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

@@ -3,7 +3,7 @@ from dataclasses import replace
 from pathlib import Path
 import tempfile
 
-from kapi import belge, calistir, derle, dogrula, ir_kontrol
+from kapi import belge, sayfalar, calistir, derle, dogrula, ir_kontrol
 
 
 def kirmizi(neden, f, *args):
@@ -45,7 +45,22 @@ def dene():
         alt = d / "ir"
         alt.mkdir()
         kirmizi("IR değişti", ir_kontrol, kaynak, alt)
-    print("10 bozma kırmızı")
+    ms = belge.moduller()
+    tum = sayfalar.dene(ms)
+    dizin = sayfalar.sayfa260.DIZIN
+    ana = tum[dizin / "index.html"]
+    ana.baglar.append("bit.html#olmayan")
+    kirmizi("kırık bağ", sayfalar.dogrula, ms, tum)
+    ana.baglar.pop()
+    bit = tum[dizin / "bit.html"]
+    bit.ornekler[0] += " "
+    kirmizi("program veya çıktı farklı", sayfalar.dogrula, ms, tum)
+    bit.ornekler[0] = o.kod
+    ana.baglar.remove("bit.html#bit_al")
+    kirmizi("dizinde eksik", sayfalar.dogrula, ms, tum)
+    kirmizi("Çift çapa", sayfalar.Sayfa, '<p id="a"></p><p id="a"></p>')
+    kirmizi("Bayat başvuru", sayfalar.sayfa260.denetle, ms[:-1])
+    print("15 bozma kırmızı")
 
 
 if __name__ == "__main__":

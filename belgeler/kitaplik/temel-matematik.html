@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::temel::matematik · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::temel::matematik</h1>
+<p><a href="../../stdlib/temel/matematik.kem">Kaynak</a> · 28 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#mutlak">mutlak</a></li>
+<li><a href="#en_kucuk">en_kucuk</a></li>
+<li><a href="#en_buyuk">en_buyuk</a></li>
+<li><a href="#kare">kare</a></li>
+<li><a href="#kup">kup</a></li>
+<li><a href="#sinirla">sinirla</a></li>
+<li><a href="#isaret">isaret</a></li>
+<li><a href="#kuvvet">kuvvet</a></li>
+<li><a href="#kok_tam">kok_tam</a></li>
+<li><a href="#mod">mod</a></li>
+<li><a href="#asal_mi">asal_mi</a></li>
+<li><a href="#fibonacci">fibonacci</a></li>
+<li><a href="#faktoriyel">faktoriyel</a></li>
+<li><a href="#cift_mi">cift_mi</a></li>
+<li><a href="#tek_mi">tek_mi</a></li>
+<li><a href="#negatif_mi">negatif_mi</a></li>
+<li><a href="#pozitif_mi">pozitif_mi</a></li>
+<li><a href="#sifir_mi">sifir_mi</a></li>
+<li><a href="#iki_kat">iki_kat</a></li>
+<li><a href="#yarisi">yarisi</a></li>
+<li><a href="#ikili_obeb">ikili_obeb</a></li>
+<li><a href="#ikili_ekok">ikili_ekok</a></li>
+<li><a href="#obeb_dizi">obeb_dizi</a></li>
+<li><a href="#ekok_dizi">ekok_dizi</a></li>
+<li><a href="#us_mod">us_mod</a></li>
+<li><a href="#kombinasyon">kombinasyon</a></li>
+<li><a href="#permutasyon">permutasyon</a></li>
+<li><a href="#palindrom_mu">palindrom_mu</a></li>
+</ul>
+<article id="mutlak"><h3><a href="#mutlak">mutlak</a></h3>
+<p>x’in mutlak değerini verir.</p><pre>genel işlev mutlak&lt;T&gt;(x: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sonuç sığmıyorsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="en_kucuk"><h3><a href="#en_kucuk">en_kucuk</a></h3>
+<p>a ile b’den küçük olanı seçer.</p><pre>genel işlev en_kucuk&lt;T&gt;(a: T, b: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayı aralığında çalışır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="en_buyuk"><h3><a href="#en_buyuk">en_buyuk</a></h3>
+<p>a ile b’den büyük olanı seçer.</p><pre>genel işlev en_buyuk&lt;T&gt;(a: T, b: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayı aralığında çalışır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kare"><h3><a href="#kare">kare</a></h3>
+<p>x’in karesini verir.</p><pre>genel işlev kare&lt;T&gt;(x: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Taşma `*` gibi sarar.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kup"><h3><a href="#kup">kup</a></h3>
+<p>x’in küpünü verir.</p><pre>genel işlev kup&lt;T&gt;(x: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Taşma `*` gibi sarar.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sinirla"><h3><a href="#sinirla">sinirla</a></h3>
+<p>x’i alt ve ust dahil aralığa kırpar.</p><pre>genel işlev sinirla&lt;T&gt;(x: T, alt: T, ust: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · alt ≤ ust olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="isaret"><h3><a href="#isaret">isaret</a></h3>
+<p>x’in işaretine göre −1, 0 veya 1 verir.</p><pre>genel işlev isaret&lt;T&gt;(x: T) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayı aralığında çalışır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kuvvet"><h3><a href="#kuvvet">kuvvet</a></h3>
+<p>x’in n’inci kuvvetini hesaplar.</p><pre>genel işlev kuvvet&lt;T&gt;(x: T, n: tam32) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eksi üs ve sığmayan sonuç panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kok_tam"><h3><a href="#kok_tam">kok_tam</a></h3>
+<p>n’in karekökünü aşağı yuvarlar.</p><pre>genel işlev kok_tam(n: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Negatif n için 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mod"><h3><a href="#mod">mod</a></h3>
+<p>a’nın b’ye bölümünden kalanı verir.</p><pre>genel işlev mod&lt;T&gt;(a: T, b: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayı bölen sıfırsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="asal_mi"><h3><a href="#asal_mi">asal_mi</a></h3>
+<p>n’in asal olup olmadığını sınar.</p><pre>genel işlev asal_mi(n: tam32) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · 2’den küçükse yanlış.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="fibonacci"><h3><a href="#fibonacci">fibonacci</a></h3>
+<p>Sıfırdan başlayan dizinin n’inci terimini verir.</p><pre>genel işlev fibonacci(n: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Negatif n için n, 46 üstünde panik.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="faktoriyel"><h3><a href="#faktoriyel">faktoriyel</a></h3>
+<p>1’den n’e kadar sayıların çarpımını verir.</p><pre>genel işlev faktoriyel(n: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · n &lt; 1 ise 1, n &gt; 12 ise panik.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="cift_mi"><h3><a href="#cift_mi">cift_mi</a></h3>
+<p>n’in ikiye tam bölünüp bölünmediğini sınar.</p><pre>genel işlev cift_mi&lt;T&gt;(n: T) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayı aralığında çalışır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tek_mi"><h3><a href="#tek_mi">tek_mi</a></h3>
+<p>n’in tek olup olmadığını sınar.</p><pre>genel işlev tek_mi&lt;T&gt;(n: T) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayı aralığında çalışır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="negatif_mi"><h3><a href="#negatif_mi">negatif_mi</a></h3>
+<p>x’i sıfırdan küçük olma koşuluyla sınar.</p><pre>genel işlev negatif_mi&lt;T&gt;(x: T) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayı aralığında çalışır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="pozitif_mi"><h3><a href="#pozitif_mi">pozitif_mi</a></h3>
+<p>x’i sıfırdan büyük olma koşuluyla sınar.</p><pre>genel işlev pozitif_mi&lt;T&gt;(x: T) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayı aralığında çalışır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sifir_mi"><h3><a href="#sifir_mi">sifir_mi</a></h3>
+<p>x’in sıfıra eşitliğini sınar.</p><pre>genel işlev sifir_mi&lt;T&gt;(x: T) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayı aralığında çalışır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="iki_kat"><h3><a href="#iki_kat">iki_kat</a></h3>
+<p>x’i ikiyle çarpar.</p><pre>genel işlev iki_kat&lt;T&gt;(x: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Taşma `*` gibi sarar.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yarisi"><h3><a href="#yarisi">yarisi</a></h3>
+<p>x’i ikiye böler.</p><pre>genel işlev yarisi&lt;T&gt;(x: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayıda sıfıra doğru keser.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İşaret, sınır ve kuvvet</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ikili_obeb"><h3><a href="#ikili_obeb">ikili_obeb</a></h3>
+<p>a ve b’nin en büyük ortak bölenini Öklid yöntemiyle bulur.</p><pre>genel işlev ikili_obeb(a: tam32, b: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Pozitif girdiler kullan, iki sıfır için 0.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ikili_ekok"><h3><a href="#ikili_ekok">ikili_ekok</a></h3>
+<p>a ve b’nin en küçük ortak katını hesaplar.</p><pre>genel işlev ikili_ekok(a: tam32, b: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Girdilerden biri sıfırsa 0, taşarsa panik.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="obeb_dizi"><h3><a href="#obeb_dizi">obeb_dizi</a></h3>
+<p>xs öğelerinin en büyük ortak bölenini verir.</p><pre>genel işlev obeb_dizi(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayı aralığında çalışır.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ekok_dizi"><h3><a href="#ekok_dizi">ekok_dizi</a></h3>
+<p>xs öğelerinin en küçük ortak katını verir.</p><pre>genel işlev ekok_dizi(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sonuç sığmıyorsa panik.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="us_mod"><h3><a href="#us_mod">us_mod</a></h3>
+<p>taban değerinin us kuvvetini m modülünde verir.</p><pre>genel işlev us_mod(taban: tam32, us: tam32, m: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eksi üs panik, m ≥ 1 olmalı.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kombinasyon"><h3><a href="#kombinasyon">kombinasyon</a></h3>
+<p>n öğeden k öğe seçmenin kaç yolu olduğunu verir.</p><pre>genel işlev kombinasyon(n: tam32, k: tam32) -&gt; tam64</pre>
+<p class="kosul"><b>Koşul ve hata</b> · k aralık dışındaysa 0, taşarsa panik.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="permutasyon"><h3><a href="#permutasyon">permutasyon</a></h3>
+<p>n öğeden k öğeyi sıralı seçmenin kaç yolu olduğunu verir.</p><pre>genel işlev permutasyon(n: tam32, k: tam32) -&gt; tam64</pre>
+<p class="kosul"><b>Koşul ve hata</b> · k aralık dışındaysa 0, taşarsa panik.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="palindrom_mu"><h3><a href="#palindrom_mu">palindrom_mu</a></h3>
+<p>n’in ondalık basamaklarını tersten okunduğunda aynı kalıp kalmadığına göre sınar.</p><pre>genel işlev palindrom_mu(n: tam32) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Negatifse yanlış.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Bölenler ve sayma</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · İşaret, sınır ve kuvvet</h2>
+<div class="baglar"><a href="#mutlak">mutlak</a> <a href="#en_kucuk">en_kucuk</a> <a href="#en_buyuk">en_buyuk</a> <a href="#kare">kare</a> <a href="#kup">kup</a> <a href="#sinirla">sinirla</a> <a href="#isaret">isaret</a> <a href="#kuvvet">kuvvet</a> <a href="#kok_tam">kok_tam</a> <a href="#mod">mod</a> <a href="#cift_mi">cift_mi</a> <a href="#tek_mi">tek_mi</a> <a href="#negatif_mi">negatif_mi</a> <a href="#pozitif_mi">pozitif_mi</a> <a href="#sifir_mi">sifir_mi</a> <a href="#iki_kat">iki_kat</a> <a href="#yarisi">yarisi</a></div>
+<pre class="program"><code>kullan stdlib::temel::matematik::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev main() -&gt; tam32 {
+    yazdir_tam(mutlak(-3));
+    yazdir_tam(en_kucuk(2, 7));
+    yazdir_tam(en_buyuk(2, 7));
+    yazdir_tam(kare(3));
+    yazdir_tam(kup(3));
+    yazdir_tam(sinirla(9, 1, 5));
+    yazdir_tam(isaret(-4));
+    yazdir_tam(kuvvet(2, 5));
+    yazdir_tam(kok_tam(26));
+    yazdir_tam(mod(11, 4));
+    durum(cift_mi(6));
+    durum(tek_mi(7));
+    durum(negatif_mi(-2));
+    durum(pozitif_mi(0));
+    durum(sifir_mi(0));
+    yazdir_tam(iki_kat(9));
+    yazdir_tam(yarisi(9));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>3
+2
+7
+9
+27
+5
+-1
+32
+5
+3
+evet
+evet
+evet
+hayır
+evet
+18
+4
+</pre></section>
+<section id="ornek-2"><h2>Örnek 2 · Bölenler ve sayma</h2>
+<div class="baglar"><a href="#asal_mi">asal_mi</a> <a href="#fibonacci">fibonacci</a> <a href="#faktoriyel">faktoriyel</a> <a href="#ikili_obeb">ikili_obeb</a> <a href="#ikili_ekok">ikili_ekok</a> <a href="#obeb_dizi">obeb_dizi</a> <a href="#ekok_dizi">ekok_dizi</a> <a href="#us_mod">us_mod</a> <a href="#kombinasyon">kombinasyon</a> <a href="#permutasyon">permutasyon</a> <a href="#palindrom_mu">palindrom_mu</a></div>
+<pre class="program"><code>kullan stdlib::temel::matematik::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev main() -&gt; tam32 {
+    durum(asal_mi(17));
+    yazdir_tam(fibonacci(7));
+    yazdir_tam(faktoriyel(5));
+    yazdir_tam(ikili_obeb(12, 18));
+    yazdir_tam(ikili_ekok(12, 18));
+    yazdir_tam(obeb_dizi([12, 18, 8]));
+    yazdir_tam(ekok_dizi([12, 18, 8]));
+    yazdir_tam(us_mod(2, 5, 7));
+    yazdir_tam64(kombinasyon(5, 2));
+    yazdir_tam64(permutasyon(5, 2));
+    durum(palindrom_mu(121));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>evet
+13
+120
+6
+36
+2
+72
+4
+10
+20
+evet
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

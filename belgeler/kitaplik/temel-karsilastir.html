@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::temel::karsilastir · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::temel::karsilastir</h1>
+<p><a href="../../stdlib/temel/karsilastir.kem">Kaynak</a> · 12 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#esit_mi">esit_mi</a></li>
+<li><a href="#farkli_mi">farkli_mi</a></li>
+<li><a href="#karsilastir">karsilastir</a></li>
+<li><a href="#en_kucuk_uc">en_kucuk_uc</a></li>
+<li><a href="#en_buyuk_uc">en_buyuk_uc</a></li>
+<li><a href="#karsilastir_ters">karsilastir_ters</a></li>
+<li><a href="#sirali_mi">sirali_mi</a></li>
+<li><a href="#ters_sirali_mi">ters_sirali_mi</a></li>
+<li><a href="#dizi_karsilastir">dizi_karsilastir</a></li>
+<li><a href="#dizi_esit_mi">dizi_esit_mi</a></li>
+<li><a href="#en_kucuk_dizi">en_kucuk_dizi</a></li>
+<li><a href="#en_buyuk_dizi">en_buyuk_dizi</a></li>
+</ul>
+<article id="esit_mi"><h3><a href="#esit_mi">esit_mi</a></h3>
+<p>İki değerin eşitliğini sınar.</p><pre>genel işlev esit_mi&lt;T&gt;(a: T, b: T) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sözlük sırası ve uçlar</a> <a href="dizi.html#esit_mi">dizi::esit_mi</a> <a href="metin.html#esit_mi">metin::esit_mi</a> <a href="opsiyonel.html#esit_mi">opsiyonel::esit_mi</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="farkli_mi"><h3><a href="#farkli_mi">farkli_mi</a></h3>
+<p>İki değerin farklılığını sınar.</p><pre>genel işlev farkli_mi&lt;T&gt;(a: T, b: T) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sözlük sırası ve uçlar</a> <a href="metin.html#farkli_mi">metin::farkli_mi</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="karsilastir"><h3><a href="#karsilastir">karsilastir</a></h3>
+<p>a küçükse −1, eşitse 0, büyükse 1 verir.</p><pre>genel işlev karsilastir&lt;T&gt;(a: T, b: T) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sözlük sırası ve uçlar</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="en_kucuk_uc"><h3><a href="#en_kucuk_uc">en_kucuk_uc</a></h3>
+<p>a, b ve c’nin en küçüğünü seçer.</p><pre>genel işlev en_kucuk_uc&lt;T&gt;(a: T, b: T, c: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sözlük sırası ve uçlar</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="en_buyuk_uc"><h3><a href="#en_buyuk_uc">en_buyuk_uc</a></h3>
+<p>a, b ve c’nin en büyüğünü seçer.</p><pre>genel işlev en_buyuk_uc&lt;T&gt;(a: T, b: T, c: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sözlük sırası ve uçlar</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="karsilastir_ters"><h3><a href="#karsilastir_ters">karsilastir_ters</a></h3>
+<p>a küçükse 1, eşitse 0, büyükse −1 verir.</p><pre>genel işlev karsilastir_ters&lt;T&gt;(a: T, b: T) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sözlük sırası ve uçlar</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sirali_mi"><h3><a href="#sirali_mi">sirali_mi</a></h3>
+<p>xs içinde azalan bir adım bulunmadığını sınar.</p><pre>genel işlev sirali_mi&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sözlük sırası ve uçlar</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ters_sirali_mi"><h3><a href="#ters_sirali_mi">ters_sirali_mi</a></h3>
+<p>xs içinde artan bir adım bulunmadığını sınar.</p><pre>genel işlev ters_sirali_mi&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sözlük sırası ve uçlar</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dizi_karsilastir"><h3><a href="#dizi_karsilastir">dizi_karsilastir</a></h3>
+<p>a ile b’yi sözlük sırasıyla karşılaştırıp −1, 0 veya 1 verir.</p><pre>genel işlev dizi_karsilastir&lt;T&gt;(a: Dizi&lt;T&gt;, b: Dizi&lt;T&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sözlük sırası ve uçlar</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dizi_esit_mi"><h3><a href="#dizi_esit_mi">dizi_esit_mi</a></h3>
+<p>İki dizinin boyunu ve öğelerini sırayla karşılaştırır.</p><pre>genel işlev dizi_esit_mi&lt;T&gt;(a: Dizi&lt;T&gt;, b: Dizi&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sözlük sırası ve uçlar</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="en_kucuk_dizi"><h3><a href="#en_kucuk_dizi">en_kucuk_dizi</a></h3>
+<p>xs içindeki en küçük öğeyi seçer.</p><pre>genel işlev en_kucuk_dizi&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sözlük sırası ve uçlar</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="en_buyuk_dizi"><h3><a href="#en_buyuk_dizi">en_buyuk_dizi</a></h3>
+<p>xs içindeki en büyük öğeyi seçer.</p><pre>genel işlev en_buyuk_dizi&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Sözlük sırası ve uçlar</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Sözlük sırası ve uçlar</h2>
+<div class="baglar"><a href="#esit_mi">esit_mi</a> <a href="#farkli_mi">farkli_mi</a> <a href="#karsilastir">karsilastir</a> <a href="#en_kucuk_uc">en_kucuk_uc</a> <a href="#en_buyuk_uc">en_buyuk_uc</a> <a href="#karsilastir_ters">karsilastir_ters</a> <a href="#sirali_mi">sirali_mi</a> <a href="#ters_sirali_mi">ters_sirali_mi</a> <a href="#dizi_karsilastir">dizi_karsilastir</a> <a href="#dizi_esit_mi">dizi_esit_mi</a> <a href="#en_kucuk_dizi">en_kucuk_dizi</a> <a href="#en_buyuk_dizi">en_buyuk_dizi</a></div>
+<pre class="program"><code>kullan stdlib::temel::karsilastir::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev main() -&gt; tam32 {
+    değişken d: Dizi&lt;tam32&gt; = [1, 2, 4];
+    değişken e: Dizi&lt;tam32&gt; = [1, 3];
+    durum(esit_mi(2, 2));
+    durum(farkli_mi(2, 4));
+    yazdir_tam(karsilastir(2, 4));
+    yazdir_tam(karsilastir_ters(2, 4));
+    yazdir_tam(en_kucuk_uc(3, 1, 2));
+    yazdir_tam(en_buyuk_uc(3, 1, 2));
+    durum(sirali_mi(d));
+    durum(ters_sirali_mi(d));
+    yazdir_tam(dizi_karsilastir(d, e));
+    durum(dizi_esit_mi(d, e));
+    secim(en_kucuk_dizi(d));
+    secim(en_buyuk_dizi(d));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>evet
+evet
+-1
+1
+1
+3
+evet
+hayır
+-1
+hayır
+1
+4
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

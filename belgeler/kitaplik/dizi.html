@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::dizi · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::dizi</h1>
+<p><a href="../../stdlib/dizi.kem">Kaynak</a> · 44 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#uzunluk">uzunluk</a></li>
+<li><a href="#bos_mu">bos_mu</a></li>
+<li><a href="#dolu_mu">dolu_mu</a></li>
+<li><a href="#ilk">ilk</a></li>
+<li><a href="#son">son</a></li>
+<li><a href="#al">al</a></li>
+<li><a href="#icerir">icerir</a></li>
+<li><a href="#bul">bul</a></li>
+<li><a href="#indeks_bul">indeks_bul</a></li>
+<li><a href="#ters_cevir">ters_cevir</a></li>
+<li><a href="#sirala">sirala</a></li>
+<li><a href="#indirgeme_tam">indirgeme_tam</a></li>
+<li><a href="#toplam_tam">toplam_tam</a></li>
+<li><a href="#carpim_tam">carpim_tam</a></li>
+<li><a href="#min_tam">min_tam</a></li>
+<li><a href="#maks_tam">maks_tam</a></li>
+<li><a href="#say_tam">say_tam</a></li>
+<li><a href="#tum_mu_tam">tum_mu_tam</a></li>
+<li><a href="#bir_mu_tam">bir_mu_tam</a></li>
+<li><a href="#harita_yerinde_tam">harita_yerinde_tam</a></li>
+<li><a href="#esit_mi">esit_mi</a></li>
+<li><a href="#harita">harita</a></li>
+<li><a href="#filtre">filtre</a></li>
+<li><a href="#indirgeme">indirgeme</a></li>
+<li><a href="#katla_sag">katla_sag</a></li>
+<li><a href="#kopyala">kopyala</a></li>
+<li><a href="#birlestir_iki">birlestir_iki</a></li>
+<li><a href="#benzersiz">benzersiz</a></li>
+<li><a href="#dilimle">dilimle</a></li>
+<li><a href="#al_ilk_n">al_ilk_n</a></li>
+<li><a href="#atla_n">atla_n</a></li>
+<li><a href="#tekrarla">tekrarla</a></li>
+<li><a href="#aralik">aralik</a></li>
+<li><a href="#aralik_adim">aralik_adim</a></li>
+<li><a href="#say">say</a></li>
+<li><a href="#tum_mu">tum_mu</a></li>
+<li><a href="#bir_mu">bir_mu</a></li>
+<li><a href="#kesisim">kesisim</a></li>
+<li><a href="#birlesim">birlesim</a></li>
+<li><a href="#fark">fark</a></li>
+<li><a href="#pozisyonlar">pozisyonlar</a></li>
+<li><a href="#son_n">son_n</a></li>
+<li><a href="#say_esit">say_esit</a></li>
+<li><a href="#tekrar_eden_mi">tekrar_eden_mi</a></li>
+</ul>
+<article id="uzunluk"><h3><a href="#uzunluk">uzunluk</a></h3>
+<p>xs öğelerini sayar.</p><pre>genel işlev uzunluk&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öğe ve indis arasındaki fark</a> <a href="metin.html#uzunluk">metin::uzunluk</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bos_mu"><h3><a href="#bos_mu">bos_mu</a></h3>
+<p>xs içinde hiç öğe olmadığını sınar.</p><pre>genel işlev bos_mu&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa doğru.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öğe ve indis arasındaki fark</a> <a href="metin.html#bos_mu">metin::bos_mu</a> <a href="opsiyonel.html#bos_mu">opsiyonel::bos_mu</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dolu_mu"><h3><a href="#dolu_mu">dolu_mu</a></h3>
+<p>xs içinde en az bir öğe olduğunu sınar.</p><pre>genel işlev dolu_mu&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öğe ve indis arasındaki fark</a> <a href="metin.html#dolu_mu">metin::dolu_mu</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ilk"><h3><a href="#ilk">ilk</a></h3>
+<p>xs dizisinin başındaki öğeyi verir.</p><pre>genel işlev ilk&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öğe ve indis arasındaki fark</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="son"><h3><a href="#son">son</a></h3>
+<p>xs dizisinin sonundaki öğeyi verir.</p><pre>genel işlev son&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öğe ve indis arasındaki fark</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="al"><h3><a href="#al">al</a></h3>
+<p>xs içinde sıfırdan sayarak i konumunu okur.</p><pre>genel işlev al&lt;T&gt;(xs: Dizi&lt;T&gt;, i: tam32) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Negatif veya boy dışı indiste hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öğe ve indis arasındaki fark</a> <a href="ag.html#al">ag::al</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="icerir"><h3><a href="#icerir">icerir</a></h3>
+<p>xs içinde hedefe eşit öğe arar.</p><pre>genel işlev icerir&lt;T&gt;(xs: Dizi&lt;T&gt;, hedef: T) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öğe ve indis arasındaki fark</a> <a href="metin.html#icerir">metin::icerir</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bul"><h3><a href="#bul">bul</a></h3>
+<p>xs içinde hedefe eşit ilk öğeyi verir.</p><pre>genel işlev bul&lt;T&gt;(xs: Dizi&lt;T&gt;, hedef: T) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öğe ve indis arasındaki fark</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="indeks_bul"><h3><a href="#indeks_bul">indeks_bul</a></h3>
+<p>xs içinde hedefe eşit ilk öğenin indisini verir.</p><pre>genel işlev indeks_bul&lt;T&gt;(xs: Dizi&lt;T&gt;, hedef: T) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öğe ve indis arasındaki fark</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ters_cevir"><h3><a href="#ters_cevir">ters_cevir</a></h3>
+<p>xs öğelerinin sırasını yerinde tersine çevirir.</p><pre>genel işlev ters_cevir&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş dizi değişmez.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Aynı dizi üzerinde değişiklik</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sirala"><h3><a href="#sirala">sirala</a></h3>
+<p>xs öğelerini yerinde kararlı olarak küçükten büyüğe dizer.</p><pre>genel işlev sirala&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Aynı dizi üzerinde değişiklik</a> <a href="paralel.html#sirala">paralel::sirala</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="indirgeme_tam"><h3><a href="#indirgeme_tam">indirgeme_tam</a></h3>
+<p>Soldan başlayıp her sayı için op(birikim, öğe) hesaplar.</p><pre>genel işlev indirgeme_tam(xs: Dizi&lt;tam32&gt;, baslangic: tam32, op: işlev(tam32, tam32) -&gt; tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa başlangıç değeri.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="toplam_tam"><h3><a href="#toplam_tam">toplam_tam</a></h3>
+<p>xs içindeki sayıları toplar.</p><pre>genel işlev toplam_tam(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sonuç sığmıyorsa panik.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="carpim_tam"><h3><a href="#carpim_tam">carpim_tam</a></h3>
+<p>xs içindeki sayıları çarpar.</p><pre>genel işlev carpim_tam(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sonuç sığmıyorsa panik.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="min_tam"><h3><a href="#min_tam">min_tam</a></h3>
+<p>xs içindeki en küçük sayıyı bulur.</p><pre>genel işlev min_tam(xs: Dizi&lt;tam32&gt;) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="maks_tam"><h3><a href="#maks_tam">maks_tam</a></h3>
+<p>xs içindeki en büyük sayıyı bulur.</p><pre>genel işlev maks_tam(xs: Dizi&lt;tam32&gt;) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="say_tam"><h3><a href="#say_tam">say_tam</a></h3>
+<p>pred koşulunu sağlayan sayıları sayar.</p><pre>genel işlev say_tam(xs: Dizi&lt;tam32&gt;, pred: işlev(tam32) -&gt; mantıksal) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa 0.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tum_mu_tam"><h3><a href="#tum_mu_tam">tum_mu_tam</a></h3>
+<p>Her sayının pred koşulunu sağladığını sınar.</p><pre>genel işlev tum_mu_tam(xs: Dizi&lt;tam32&gt;, pred: işlev(tam32) -&gt; mantıksal) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa doğru.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bir_mu_tam"><h3><a href="#bir_mu_tam">bir_mu_tam</a></h3>
+<p>En az bir sayının pred koşulunu sağladığını sınar.</p><pre>genel işlev bir_mu_tam(xs: Dizi&lt;tam32&gt;, pred: işlev(tam32) -&gt; mantıksal) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa yanlış.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="harita_yerinde_tam"><h3><a href="#harita_yerinde_tam">harita_yerinde_tam</a></h3>
+<p>xs içindeki her sayıyı f’nin sonucuyla değiştirir.</p><pre>genel işlev harita_yerinde_tam(xs: Dizi&lt;tam32&gt;, f: işlev(tam32) -&gt; tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · f her öğede çalışabilmeli.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Aynı dizi üzerinde değişiklik</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="esit_mi"><h3><a href="#esit_mi">esit_mi</a></h3>
+<p>a ve b’nin boyunu ve öğelerini sırayla karşılaştırır.</p><pre>genel işlev esit_mi&lt;T&gt;(a: Dizi&lt;T&gt;, b: Dizi&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Aynı dizi üzerinde değişiklik</a> <a href="metin.html#esit_mi">metin::esit_mi</a> <a href="opsiyonel.html#esit_mi">opsiyonel::esit_mi</a> <a href="temel-karsilastir.html#esit_mi">temel::karsilastir::esit_mi</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="harita"><h3><a href="#harita">harita</a></h3>
+<p>Her öğeyi f ile dönüştürüp yeni dizide toplar.</p><pre>genel işlev harita&lt;T, U&gt;(xs: Dizi&lt;T&gt;, f: işlev(T) -&gt; U) -&gt; Dizi&lt;U&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · f her öğede çalışabilmeli.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="opsiyonel.html#harita">opsiyonel::harita</a> <a href="sonuc.html#harita">sonuc::harita</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="filtre"><h3><a href="#filtre">filtre</a></h3>
+<p>pred koşulunu sağlayan öğeleri sırayla kopyalar.</p><pre>genel işlev filtre&lt;T&gt;(xs: Dizi&lt;T&gt;, pred: işlev(T) -&gt; mantıksal) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eşleşme yoksa boş dizi.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="opsiyonel.html#filtre">opsiyonel::filtre</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="indirgeme"><h3><a href="#indirgeme">indirgeme</a></h3>
+<p>Soldan başlayıp her öğe için op(birikim, öğe) hesaplar.</p><pre>genel işlev indirgeme&lt;T, U&gt;(xs: Dizi&lt;T&gt;, baslangic: U, op: işlev(U, T) -&gt; U) -&gt; U</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa başlangıç değeri.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="katla_sag"><h3><a href="#katla_sag">katla_sag</a></h3>
+<p>Sağdan başlayıp her öğe için op(öğe, birikim) hesaplar.</p><pre>genel işlev katla_sag&lt;T, U&gt;(xs: Dizi&lt;T&gt;, baslangic: U, op: işlev(T, U) -&gt; U) -&gt; U</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa başlangıç değeri.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kopyala"><h3><a href="#kopyala">kopyala</a></h3>
+<p>xs öğelerinin sığ kopyasını çıkarır.</p><pre>genel işlev kopyala&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İç diziler ortak kalabilir.</p>
+<div class="baglar"><a href="#ornek-2">Örnek 2 · Aynı dizi üzerinde değişiklik</a> <a href="dosya.html#kopyala">dosya::kopyala</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="birlestir_iki"><h3><a href="#birlestir_iki">birlestir_iki</a></h3>
+<p>a ve b öğelerini bu sırayla yeni diziye kopyalar.</p><pre>genel işlev birlestir_iki&lt;T&gt;(a: Dizi&lt;T&gt;, b: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Toplam boy belleğe sığmalı.</p>
+<div class="baglar"><a href="#ornek-4">Örnek 4 · Kesit ve küme işlemleri</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="benzersiz"><h3><a href="#benzersiz">benzersiz</a></h3>
+<p>Her değerin ilk görüldüğü konumu koruyarak tekrarları atar.</p><pre>genel işlev benzersiz&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-4">Örnek 4 · Kesit ve küme işlemleri</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="dilimle"><h3><a href="#dilimle">dilimle</a></h3>
+<p>bas dahil son hariç aralığı kopyalar.</p><pre>genel işlev dilimle&lt;T&gt;(xs: Dizi&lt;T&gt;, bas: tam32, son: tam32) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sınırlar kırpılır, ters aralık boştur.</p>
+<div class="baglar"><a href="#ornek-4">Örnek 4 · Kesit ve küme işlemleri</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="al_ilk_n"><h3><a href="#al_ilk_n">al_ilk_n</a></h3>
+<p>İlk n öğeyi kopyalar.</p><pre>genel işlev al_ilk_n&lt;T&gt;(xs: Dizi&lt;T&gt;, n: tam32) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boydan büyük n için tümü.</p>
+<div class="baglar"><a href="#ornek-4">Örnek 4 · Kesit ve küme işlemleri</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="atla_n"><h3><a href="#atla_n">atla_n</a></h3>
+<p>İlk n öğeden sonrasını kopyalar.</p><pre>genel işlev atla_n&lt;T&gt;(xs: Dizi&lt;T&gt;, n: tam32) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boydan büyük n için boş dizi.</p>
+<div class="baglar"><a href="#ornek-4">Örnek 4 · Kesit ve küme işlemleri</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tekrarla"><h3><a href="#tekrarla">tekrarla</a></h3>
+<p>xs öğelerini kez defa art arda kopyalar.</p><pre>genel işlev tekrarla&lt;T&gt;(xs: Dizi&lt;T&gt;, kez: tam32) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Pozitif olmayan tekrarda boş dizi.</p>
+<div class="baglar"><a href="#ornek-4">Örnek 4 · Kesit ve küme işlemleri</a> <a href="metin.html#tekrarla">metin::tekrarla</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="aralik"><h3><a href="#aralik">aralik</a></h3>
+<p>bas dahil son hariç birer artan sayıları üretir.</p><pre>genel işlev aralik(bas: tam32, son: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · bas ≥ son ise boş dizi.</p>
+<div class="baglar"><a href="#ornek-4">Örnek 4 · Kesit ve küme işlemleri</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="aralik_adim"><h3><a href="#aralik_adim">aralik_adim</a></h3>
+<p>bas dahil son hariç adim kadar artan sayıları üretir.</p><pre>genel işlev aralik_adim(bas: tam32, son: tam32, adim: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Pozitif olmayan adımda boş dizi.</p>
+<div class="baglar"><a href="#ornek-4">Örnek 4 · Kesit ve küme işlemleri</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="say"><h3><a href="#say">say</a></h3>
+<p>pred koşulunu sağlayan öğeleri sayar.</p><pre>genel işlev say&lt;T&gt;(xs: Dizi&lt;T&gt;, pred: işlev(T) -&gt; mantıksal) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa 0.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="metin.html#say">metin::say</a> <a href="opsiyonel.html#say">opsiyonel::say</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tum_mu"><h3><a href="#tum_mu">tum_mu</a></h3>
+<p>Her öğenin pred koşulunu sağladığını sınar.</p><pre>genel işlev tum_mu&lt;T&gt;(xs: Dizi&lt;T&gt;, pred: işlev(T) -&gt; mantıksal) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa doğru.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bir_mu"><h3><a href="#bir_mu">bir_mu</a></h3>
+<p>En az bir öğenin pred koşulunu sağladığını sınar.</p><pre>genel işlev bir_mu&lt;T&gt;(xs: Dizi&lt;T&gt;, pred: işlev(T) -&gt; mantıksal) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa yanlış.</p>
+<div class="baglar"><a href="#ornek-3">Örnek 3 · Katlama yönünü seçme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesisim"><h3><a href="#kesisim">kesisim</a></h3>
+<p>a ve b’nin ortak öğelerini a sırasıyla tekrarsız verir.</p><pre>genel işlev kesisim&lt;T&gt;(a: Dizi&lt;T&gt;, b: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-4">Örnek 4 · Kesit ve küme işlemleri</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="birlesim"><h3><a href="#birlesim">birlesim</a></h3>
+<p>Önce a sonra b öğelerini ilk görülme sırasıyla tekilleştirir.</p><pre>genel işlev birlesim&lt;T&gt;(a: Dizi&lt;T&gt;, b: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-4">Örnek 4 · Kesit ve küme işlemleri</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="fark"><h3><a href="#fark">fark</a></h3>
+<p>a içinde olup b içinde olmayan öğeleri tekrarsız verir.</p><pre>genel işlev fark&lt;T&gt;(a: Dizi&lt;T&gt;, b: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Öğe işleçleri tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-4">Örnek 4 · Kesit ve küme işlemleri</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="pozisyonlar"><h3><a href="#pozisyonlar">pozisyonlar</a></h3>
+<p>Hedefle eşleşen bütün indisleri sırayla verir.</p><pre>genel işlev pozisyonlar&lt;T&gt;(xs: Dizi&lt;T&gt;, hedef: T) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bulunamazsa boş dizi.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öğe ve indis arasındaki fark</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="son_n"><h3><a href="#son_n">son_n</a></h3>
+<p>Sondaki n öğeyi sırasını koruyarak kopyalar.</p><pre>genel işlev son_n&lt;T&gt;(xs: Dizi&lt;T&gt;, n: tam32) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boydan büyük n için tümü.</p>
+<div class="baglar"><a href="#ornek-4">Örnek 4 · Kesit ve küme işlemleri</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="say_esit"><h3><a href="#say_esit">say_esit</a></h3>
+<p>Hedefe eşit öğelerin sayısını verir.</p><pre>genel işlev say_esit&lt;T&gt;(xs: Dizi&lt;T&gt;, hedef: T) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bulunamazsa 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öğe ve indis arasındaki fark</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tekrar_eden_mi"><h3><a href="#tekrar_eden_mi">tekrar_eden_mi</a></h3>
+<p>xs içinde birden fazla görülen değer arar.</p><pre>genel işlev tekrar_eden_mi&lt;T&gt;(xs: Dizi&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öğe ve indis arasındaki fark</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Öğe ve indis arasındaki fark</h2>
+<div class="baglar"><a href="#uzunluk">uzunluk</a> <a href="#bos_mu">bos_mu</a> <a href="#dolu_mu">dolu_mu</a> <a href="#ilk">ilk</a> <a href="#son">son</a> <a href="#al">al</a> <a href="#icerir">icerir</a> <a href="#bul">bul</a> <a href="#indeks_bul">indeks_bul</a> <a href="#pozisyonlar">pozisyonlar</a> <a href="#say_esit">say_esit</a> <a href="#tekrar_eden_mi">tekrar_eden_mi</a></div>
+<pre class="program"><code>kullan stdlib::dizi::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev main() -&gt; tam32 {
+    değişken d: Dizi&lt;tam32&gt; = [3, 2, 3, 4];
+    yazdir_tam(uzunluk(d));
+    durum(bos_mu(d));
+    durum(dolu_mu(d));
+    secim(ilk(d));
+    secim(son(d));
+    secim(al(d, 4));
+    durum(icerir(d, 2));
+    secim(bul(d, 2));
+    secim(indeks_bul(d, 2));
+    liste(pozisyonlar(d, 3));
+    yazdir_tam(say_esit(d, 3));
+    durum(tekrar_eden_mi(d));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>4
+hayır
+evet
+3
+4
+yok
+evet
+2
+1
+0,2
+2
+evet
+</pre></section>
+<section id="ornek-2"><h2>Örnek 2 · Aynı dizi üzerinde değişiklik</h2>
+<div class="baglar"><a href="#ters_cevir">ters_cevir</a> <a href="#sirala">sirala</a> <a href="#harita_yerinde_tam">harita_yerinde_tam</a> <a href="#esit_mi">esit_mi</a> <a href="#kopyala">kopyala</a></div>
+<pre class="program"><code>kullan stdlib::dizi::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev artir(n: tam32) -&gt; tam32 { ver n + 1; }
+işlev main() -&gt; tam32 {
+    değişken d: Dizi&lt;tam32&gt; = [3, 2, 3, 4];
+    değişken once = kopyala(d);
+    liste(ters_cevir(d));
+    liste(sirala(d));
+    liste(harita_yerinde_tam(d, artir));
+    durum(esit_mi(once, d));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>4,3,2,3
+2,3,3,4
+3,4,4,5
+hayır
+</pre></section>
+<section id="ornek-3"><h2>Örnek 3 · Katlama yönünü seçme</h2>
+<div class="baglar"><a href="#indirgeme_tam">indirgeme_tam</a> <a href="#toplam_tam">toplam_tam</a> <a href="#carpim_tam">carpim_tam</a> <a href="#min_tam">min_tam</a> <a href="#maks_tam">maks_tam</a> <a href="#say_tam">say_tam</a> <a href="#tum_mu_tam">tum_mu_tam</a> <a href="#bir_mu_tam">bir_mu_tam</a> <a href="#harita">harita</a> <a href="#filtre">filtre</a> <a href="#indirgeme">indirgeme</a> <a href="#katla_sag">katla_sag</a> <a href="#say">say</a> <a href="#tum_mu">tum_mu</a> <a href="#bir_mu">bir_mu</a></div>
+<pre class="program"><code>kullan stdlib::dizi::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev tek(n: tam32) -&gt; mantıksal { ver n % 2 != 0; }
+işlev artir(n: tam32) -&gt; tam32 { ver n + 1; }
+işlev topla(a: tam32, b: tam32) -&gt; tam32 { ver a + b; }
+işlev cikar(a: tam32, b: tam32) -&gt; tam32 { ver a - b; }
+işlev main() -&gt; tam32 {
+    değişken d: Dizi&lt;tam32&gt; = [3, 2, 3, 4];
+    yazdir_tam(indirgeme_tam(d, 10, topla));
+    yazdir_tam(toplam_tam(d));
+    yazdir_tam(carpim_tam(d));
+    secim(min_tam(d));
+    secim(maks_tam(d));
+    yazdir_tam(say_tam(d, tek));
+    durum(tum_mu_tam(d, tek));
+    durum(bir_mu_tam(d, tek));
+    liste(harita(d, artir));
+    liste(filtre(d, tek));
+    yazdir_tam(indirgeme(d, 0, cikar));
+    yazdir_tam(katla_sag(d, 0, cikar));
+    yazdir_tam(say(d, tek));
+    durum(tum_mu(d, tek));
+    durum(bir_mu(d, tek));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>22
+12
+72
+2
+4
+2
+hayır
+evet
+4,3,4,5
+3,3
+-12
+0
+2
+hayır
+evet
+</pre></section>
+<section id="ornek-4"><h2>Örnek 4 · Kesit ve küme işlemleri</h2>
+<div class="baglar"><a href="#birlestir_iki">birlestir_iki</a> <a href="#benzersiz">benzersiz</a> <a href="#dilimle">dilimle</a> <a href="#al_ilk_n">al_ilk_n</a> <a href="#atla_n">atla_n</a> <a href="#tekrarla">tekrarla</a> <a href="#aralik">aralik</a> <a href="#aralik_adim">aralik_adim</a> <a href="#kesisim">kesisim</a> <a href="#birlesim">birlesim</a> <a href="#fark">fark</a> <a href="#son_n">son_n</a></div>
+<pre class="program"><code>kullan stdlib::dizi::*;
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev main() -&gt; tam32 {
+    değişken d: Dizi&lt;tam32&gt; = [3, 2, 3, 4];
+    değişken e: Dizi&lt;tam32&gt; = [3, 5];
+    liste(birlestir_iki(d, e));
+    liste(benzersiz(d));
+    liste(dilimle(d, 1, 3));
+    liste(al_ilk_n(d, 2));
+    liste(atla_n(d, 2));
+    liste(son_n(d, 1));
+    liste(tekrarla(e, 2));
+    liste(aralik(2, 5));
+    liste(aralik_adim(2, 7, 2));
+    liste(kesisim(d, e));
+    liste(birlesim(d, e));
+    liste(fark(d, e));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>3,2,3,4,3,5
+3,2,4
+2,3
+3,2
+3,4
+4
+3,5,3,5
+2,3,4
+2,4,6
+3
+3,2,4,5
+2,4
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>
