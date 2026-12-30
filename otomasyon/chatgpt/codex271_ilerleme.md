@@ -65,3 +65,8 @@ Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız ön
     4307 fark, 31 derlenmiş ret. İkincide 15 ret. Karşılaştırma
     ve turlar bulgu belgesinde. Kılavuzun envanter satırı Dalga 85'te.
     Yeni belgeler/ yolu açılmadığından 271 envanteri yalnız başlık.
+11. 00.37 · Ön denetim --ilerleme seçeneğini kılavuzun komut
+    tablosunda bulamadı. Tablo da örneğe uyarlandı. belge_baglari
+    163 belgeyle yeşil, tarif_tasinabilir 238 dosya. Üretici beş
+    eski kılavuz ve harita çıktısı, sabotaj158 kendi envanterini
+    bildirdi. Bunlar son adımda kendi araçlarıyla yenilenecek.
