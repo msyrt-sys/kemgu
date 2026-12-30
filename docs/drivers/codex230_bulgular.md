@@ -20,7 +20,7 @@ bir ölçümüdür. Her iki mimaride 12 pencerenin her birinde tüm simgelerin
 toplamı çekirdek ve kullanıcı sayaçlarının toplamıyla eşleşti. 379 satır,
 pencere başına bir işlevin tüm çağrılarını gösteriyor. `_y` gönderim,
 `_a` alış, `tls` AES-GCM ve `cha` ChaCha20 kayıtlarını belirtir.
-Sıfır o mimaride o simgeye komut yazılmadığı anlamına gelir. Kesmeler
+Sıfır, o mimaride o simgeye komut yazılmadığı anlamına gelir. Kesmeler
 nedeniyle bu tekrarda TCP alışına ARM64'te 639, x86_64'te 1371 ek
 çekirdek komutu girdi.
 
@@ -250,7 +250,7 @@ kullanılır.
 
 ```sh
 export KEMGU_HIZLANDIRICI=tcg KEMGU_ARM_HIZ=tcg KEMGU_ELF_ONBELLEK=1
-export PYTHONPATH=tests/qemu:tests/drivers/uart:tests/drivers/disk:tests/drivers/ag:tools:tools/codex:tests/hizos186:tests/onbellek197
+unset PYTHONPATH
 s=/home/msyrt/sinirli.sh
 $s make -j2 -f Makefile -f tests/drivers/Makefile.drivers onbellek197_pc calistir_kem_os_arm build/kdl_runtime.o build/kdl_runtime_mmio.o
 $s make -j1 -f Makefile -f tests/drivers/Makefile.drivers D84_ARM_HAZIR=1 calistir_ag230

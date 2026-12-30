@@ -75,3 +75,50 @@ geniş takım ve dayanıklılık koşulmadı. Teslim takımını entegrasyon ko�
   çalıştırıldı. `test_secili` ve toplu takımlar çalıştırılmadı.
   Belge envanteri yalnız başlık içeriyor. Kök ve belgeler altında yeni
   bağımsız el kitabı yok.
+
+## Kapılar
+
+30.12.2026, 13.08 TSİ. İlerleme kaydının başından bu yana yaklaşık
+30 dakika. Görevdeki 17 kapıdan 16'sı ve ek olarak köprü geçti.
+Son denemeler aşağıda. Süreler duvar saatinde saniyeye yuvarlandı.
+Sürücü hedeflerinde `make -j1 -f Makefile -f tests/drivers/Makefile.drivers`,
+kök hedeflerinde `make -j1` kullanıldı. Hazır imajla ölçülen sürücü
+kapılarında `D84_ARM_HAZIR=1` verildi.
+
+| Hedef | Çıkış | sn |
+|---|---:|---:|
+| `calistir_chatgpt_kopru` | 0 | 70 |
+| `calistir_ag230` | 0 | 5 |
+| `calistir_ag227` | 0 | 11 |
+| `calistir_aktarim213` | 0 | 22 |
+| `calistir_ag104` | 0 | 73 |
+| `calistir_ag105` | 0 | 13 |
+| `calistir_ag199` | 0 | 21 |
+| `calistir_kem_os_arm_ag` | 2 | 183 |
+| `calistir_arm_oturum104` | 0 | 61 |
+| `calistir_x86_surucu_ag` | 0 | 88 |
+| `calistir_sabotaj158` | 0 | 3 |
+| `calistir_kapi_kayit` | 0 | 4 |
+| `calistir_kapi178` | 0 | 5 |
+| `calistir_kapi_kapsam` | 0 | 1 |
+| `calistir_belge_baglari` | 0 | 2 |
+| `calistir_tarif_tasinabilir` | 0 | 0 |
+| `calistir_uretilenler` | 0 | 5 |
+| `lint` | 0 | 9 |
+
+Yeni kapı ARM imaj hazırlığı dahil 28,70 sn sürdü. Hazır imajla son
+ölçüm 4,78 sn. Köprü kart ve 323 test çalıştırdı. Başarılı kapılarda
+atlama görülmedi. ARM üst kapısında dört açılışta RAM sınırı ve örnek
+sayacı için ikişer atlama iletisi var. Belirteç, masaüstü, kabuk, DHCP,
+ARP, ping, TCP 1 MiB ve HTTP geçti. Dalga 53'ün ilk ELF'i geçti, Dalga
+56 girdili araç C230-001'de durdu. Kalan IR örnekleri çalışmadı.
+
+İlk denetimde eski kalan yüzey haritası ve sabotaj envanteri kapanışta
+`make uretilenler_yenile` ve `python3 -B tools/sabotaj/denetle.py --yaz`
+ile birer kez yenilendi. 65 türev güncel. Sabotaj envanteri 1067 kayıt,
+340 çözülemeyen aday, sıfır hata. Yeni yedi dolaylı metin değişiminin
+çıktısı çalışma zamanında doğrulandı. Geniş takım kaydı bulunmadığı
+için yaş ve kaynak farkı ölçülemedi. İlk lint denemesindeki `kapi`
+modül çakışması ölçüm için eklenen PYTHONPATH kaldırılınca düzeldi.
+`make calistir_kapi_secici` de geçti. Yerel commit'ler dışında sürüm
+kontrol işlemi yapılmadı. Birleştirme ve teslim takımı entegrasyona ait.
