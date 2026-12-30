@@ -33,3 +33,8 @@ ile denetledim. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
   FAT sektör 137.887 yazma ve 84.092 boşaltma. Tekrar oynatma geçti.
   Bağımsız modelle 100 adım (38 oluştur, 40 oku, 22 sil) ve iki sürümde
   24 pencere, karma FAT ve seyrek önek geçti. Seçici test_tumu önerdi.
+- [x] 6 · 19.38–19.39. calistir_fs251 6,77 sn geçti. 19 bozma
+  reddedildi. ext2 D1 açma tavanını geçici olarak 1 yapınca make
+  beklenen 23.608 komutta kırmızıya döndü. Seçici test_tumu önerdi.
+  Son fikstürle beş Linux tekrarı ve on fsck geçti. İlk turun en yüksek
+  üç oranı FAT D1 silme 13,48, ext2 D100 silme 11,62 ve oluşturma 10,93.
