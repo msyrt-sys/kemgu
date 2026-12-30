@@ -15,3 +15,8 @@ Seçici önce yalnız listelenir. Kendi kapıları ve ortak denetimler seri.
   Üretim gövdesi modelde geçti. Erken bitiş, eksik bariyer, koşulsuz
   zil ve fazla kredi bozmaları sırasıyla 31, 32, 33, 34 döndü.
   Linux E1000 ek denemesinde eth0 için SIOCSIFADDR başarısız.
+
+- [x] 3 · Codex kotası bitti. Kalanı Claude tamamladı: sınama kopyası çekirdek
+  adını taşıdığı için reddediliyordu, adı değişti. 1.000.000 eşlik, kayıplı
+  tel, 16 MiB ölçümü ve kapı tamam. Sonuçlar
+  [bulgularda](../../docs/drivers/codex213_bulgular.md).

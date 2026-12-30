@@ -15,3 +15,8 @@ Seçim tam takımsa paralel ek gereği çalıştırılmadı.
    57722682 tohumu, kod 6 ile reddedildi. Altı FAT32 testi (sektor,
    sektor_yaz, dizin, lfn, harf, oku), ARM 42/42 ve kısa 9 yük geçti.
    Liste 7.528.256 → 6.179.188 komut. Linux 9/9 geçti. Seçim test_tumu.
+
+3. Codex kotası bitti. Kalanı Claude tamamladı: yarım önbellek değişikliği
+   düzeltildi (toplu veri okumaları dizin sektörlerini atıyordu), arama ve
+   toplu istek yazıldı, mkdir farkı ölçüldü, kapı kuruldu. Sonuçlar
+   [bulgularda](../../docs/drivers/codex212_bulgular.md).

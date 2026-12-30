@@ -7628,3 +7628,11 @@
 - [ ] G642 [M]: çekirdek birimi D-1640'a kapalı; disk yazmasının neden pahalandığı bulunursa dosya sistemi ve ayrıştırıcı işlevlere tek tek açılabilir. Kapalı döngü bölgesi ve biriktirme çekirdekte de yok (G623'ün kalanı).
 - [ ] G643 [S]: konukta kapalı kalan konak yolları: görev bölgesi birleştirme, kanal iç bloğu, `iken doğru` tahliyesi (yığın bütçesi), ondalık metin (`_r` yok).
 - [ ] G644 [S]: `calistir_hedef131` kırmızı ve tabanda da aynı: `kdl_metin_kesirli double(ptr) ≠ i64(ptr)`; `kemgu_kesir_abi.c` artık `double` döndürüyor, kapı eski imzayı bekliyor.
+- **30.12 · D-1670 (KEMGU-OS, `h0/os-hiz`):** FAT32 ad araması ham kayıtta (`drivers/fs/fat32_ara.kem`), plan eksik sektörleri birlikte ister. 1000 oluşturma ARM 7343 → 1677 M komut, PC 8928 → 2324; silme 2965 → 663, 4053 → 987. Yazma sırası ve FLUSH sayısı aynı. Kapı `calistir_dizin212`.
+- **30.12 · D-1671 (ARM blok):** geometri aygıt nesline bağlı saklanır, sektör başına 18 MMIO okuması bire indi. KVM'de 1000 oluşturma en az 3283 → 744 ms (Linux 171).
+- **30.12 · D-1672 (PC blok):** LRU 64 → 256 sektör (aygıt başına 128 KiB); 1000 dosyalık dizin eski LRU'ya sığmıyordu.
+- **30.12 · D-1673 (TCP, x86):** kopya ve sağlama tek geçiş, alım 53,6 → 4,8 komut/bayt (Linux 4,1); yazma, yankı ve kısa bağ Linux'tan az. Pencere MSS ortasında keserse kalan bekler. Kapı `calistir_aktarim213`.
+- **30.12 · D-1674 (ölçüm):** dalga 209'un mkdir'i %15 pahalandırdığı bulgusu ölçüm gürültüsüydü: FLUSH yoklama döngüsü dışında iş aynı (13,2-13,6 M).
+- [ ] G670 [M] (hız, karar): küçük dosya yazmasında Linux'a kalan fark istek sayısı (oluşturma başına 15 yazma, 9 FLUSH; Linux 6 ve 3). Azaltmak kesinti tutarlılığı kararıdır.
+- [ ] G671 [S]: PC günlük CRC32'si 1000 oluşturmada 209 M komut (yarım baytlık tablo); `BlokDonanim` yapı kopyaları 403 M.
+- [ ] G672 [S]: TCP alımında paket başına bağ yapısı kopyası; ham gösterici üzerinden `&değişken` T022 verdiği için yerinde güncellenemiyor.
