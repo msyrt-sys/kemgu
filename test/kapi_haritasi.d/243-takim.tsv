@@ -1,0 +1,9 @@
+tools/kosucu/evre243.py	calistir_takim243
+tools/kosucu/asan243.sh	calistir_takim243 calistir_asan_denetim
+tests/takim243/*	calistir_takim243
++tests/drivers/mk/243-takim.mk	calistir_takim243 calistir_asan_denetim calistir_bm_x86_surec calistir_kem_os_arm_ag calistir_kem_os_pc_matris_gpt calistir_kem_os_pc_matris_mbr
+docs/drivers/codex243*	calistir_takim243 calistir_belge_baglari
+tests/qemu/imaj243.py	calistir_takim243 calistir_kem_os_pc_matris_gpt calistir_kem_os_pc_matris_mbr
++tests/qemu/uefi_imaj.py	calistir_takim243 calistir_kem_os_pc_matris_gpt calistir_kem_os_pc_matris_mbr
++tests/qemu/surec_kahin.py	calistir_takim243
+tests/qemu/deney_nesne.py	calistir_takim243 calistir_kem_os_arm_ag
