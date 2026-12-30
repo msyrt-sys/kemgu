@@ -3,7 +3,7 @@
 Önce [kurulumdaki](../kurulum/README.md) derleme adımını tamamla.
 Depo kökünde kal. Bu derste ekrana tek satır yazacak, sonra bir
 sayacın neden negatif olabildiğini göreceksin.
-[Tanımadığın terimleri burada ara](../Ilk_Gun.md#ilk-kez-gördüğün-terimler).
+[Tanımadığın terimleri burada ara](../Ilk_Gun.md#i̇lk-kez-gördüğün-terimler).
 
 ## Nasıl yaparım?
 
@@ -76,7 +76,7 @@ sayacın neden negatif olabildiğini göreceksin.
 | Eşiği aşanları vektörle say | [17 · Dört ölçümü birlikte karşılaştır](17-hizli-program.md#dört-ölçümü-birlikte-karşılaştır) |
 | Haritada en ucuz yolu bul | [18 · Bedeli hesapla](18-rota.md#bedeli-hesapla) |
 | Üç yeni proje seç | [18 · Kendi programını dene](18-rota.md#kendi-programını-dene) |
-| İşi iki göreve böl | [19 · İki sonuç, tek yazıcı](19-is-bolumu.md#iki-sonuç-tek-yazıcı) |
+| İşi iki göreve böl | [19 · İki sonuç, tek yazıcı](19-is-bolumu.md#i̇ki-sonuç-tek-yazıcı) |
 | C'den geçerken paket boyunu oku | [20 · Başlığı denetle](20-c.md#başlığı-denetle) |
 | Rust'taki iki hata yolunu ayır | [21 · Eksik kayıt ile geçersiz kaydı ayır](21-rust.md#eksik-kayıt-ile-geçersiz-kaydı-ayır) |
 | Çekirdekte aygıt durumunu yorumla | [22 · Kesmeye ayrılan işi sınırla](22-cekirdek.md#kesmeye-ayrılan-işi-sınırla) |
