@@ -448,8 +448,22 @@ tests/lig211/boz.py	20	?	aday	yaz(f, kaynak.replace(a, b))	?	?	?	?	?	Dolaylı ç
 tests/lig211/denetle.py	40	?	aday	yaz(f, s.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig211/denetle.py	76	?	aday	yaz(f, s.replace('yazdir_tam64(', 'eğer hesapla(metin_tam(arg_al(1)) olarak tam32) < 0 { ver 3; } yazdir_tam64('))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig211/kanit.py	34	?	aday	yaz(f, kod.replace(a, b, 1))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/lig680/boz.py	65	?	aday	yaz(d/'boz.kem', kaynak.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/lig680/boz.py	75	?	aday	print(no, tur, ad, 'KIRMIZI, tohum', t, str(h).replace('\\n', ' ')[:110], flush=True)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig215/esle.py	122	?	aday	kod = degistir(kod,*boz)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig215/olcum.py	31	?	aday	return s.replace(a, b)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig215/olcum.py	48	?	aday	kod = degistir(IS['tablo.kur'][0], 'değişken toplam: tam64=0;', '''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig215/olcum.py	73	?	aday	IS['metin.uzun'] = (k.replace('Z31','programlama'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig215/olcum.py	111	?	aday	kaynak = degistir(kaynak, '    D *x=&dx,*y=&dy;', '#include \"girdi215.h\"\\n    D *x=&dx,*y=&dy;')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig215/olcum.py	112	?	aday	kaynak = degistir(kaynak, 'ns[i][tekrar/2]', 'ns[i][0]')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig215/olcum.py	113	?	aday	kaynak = degistir(kaynak, 'if(strcmp(a.girdi,\"yerinde\"))tur[k]=boy>=262144?1:262144/boy;',	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig215/olcum.py	116	?	aday	kaynak = degistir(kaynak, 'kos(isler[i],8192,0);kos(isler[i],1048576,0);',	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig215/olcum.py	125	?	aday	baslik = degistir(baslik, 'static Satir isler[]={', 'static Satir isler[]={'+satir+',')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig215/olcum.py	131	?	aday	baslik = degistir(baslik, 'extern int64_t '+fn, 'extern double '+fn)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig215/olcum.py	132	?	aday	baslik = degistir(baslik, 'DON('+fn+'(ARG))', 'DON(bit215('+fn+'(ARG)))')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig217/boz.py	53	?	aday	s = s[:m.start()]+m[0].replace(eski, yeni)+s[m.end():]	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig217/denetle.py	46	?	aday	yaz(d/'koruma.c', s.replace(eski, yeni))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig217/denetle.py	73	?	aday	ll = kem(d, s.replace(eski, yeni), 'agir')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/boz.py	90	?	aday	yaz(d/'boz.kem', kaynak.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/boz.py	101	?	aday	print(no, tur, ad, 'KIRMIZI, tohum', t, str(h).replace('\\n', ' ')[:110], flush=True)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lsp153/sabotaj.py	8	editor/vscode-kemgu/istemci.js	-	character: p.character	character: p.character - 1	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	9	editor/vscode-kemgu/istemci.js	-	tanilar.set(d.uri, diagnostics.map	tanilar.set(d.uri, [].map	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	10	editor/vscode-kemgu/istemci.js	-	version != null && version !== surum	false	1	elle	dışarıda	evet	-
@@ -504,6 +518,7 @@ tests/onbellek197/olc197.py	32	?	aday	s = s.replace('        bildir(\"olustur_si
 tests/onbellek197/olc197.py	58	?	aday	s = s.replace('/ev/','/diskler/usb0p2/').replace('kz_cntfrq()', '1')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/onbellek197/ortak.py	20	?	aday	s = kaynak[:i].replace('argc!=2','argc!=3')+'    değişken kok: metin=sis_argv(argv,2);\\n'	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/onbellek197/ortak.py	25	?	aday	s = s.replace('    ver 23;', '    ver yuk197(ad,kok,p);')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/paralel216/boz.py	12	?	aday	exe = derle(td, ad, kaynak.replace(once, sonra), False)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/qemu/ag_arp_sessiz.py	9	test/ornekler/kem_os_x86_kabuk.kem	-	değişken sonuc: tam32 = l3_al(&değişken s,rx,n,tx,ms,lo);	değişken sonuc: tam32 = l3_al(&değişken s,rx,n,tx,ms,lo);\n        eğer sonuc==42 ve ag_be16(tx,12)==2054 ve ag_be16(tx,20)==2 { sonuc=0; }	1	calistir_bm_x86_ag_l3	tam	evet	-
 tests/qemu/ag_tablo_imaj.py	16	test/ornekler/kem_os_x86_kabuk.kem	-	işlev ag_komut(arg: metin) -> sonuç<mantıksal,metin> {	// Yalnız sınama imajına bağlanır. Tüm çağrılar yerel tablolarda çalışır.\nişlev ag_tablo_sina() -> tam32 { güvensiz {\n  … [1819 karakter, sha256=59e781e044071faa47c856de727addc4dbe7c0d4359286dd2aea1f5a57042b52]	1	calistir_bm_x86_nic	dışarıda	evet	-
 tests/qemu/akis184.py	38	?	aday	s = s.replace(son, son+'''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
