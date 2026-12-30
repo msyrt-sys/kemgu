@@ -75,6 +75,13 @@ def kaynak(hizli, oturum=False):
         degis(yer, f'term_sayi_koy(masa_kare_profili,0,sis_alan(masa_kare_profili,0)+{adet}); '+yer)
     yer = 'eğer kod==32 veya bas>=son { ver; }'
     degis(yer, yer+' eğer satir==0 { term_sayi_koy(ic.say135,1,sis_alan(ic.say135,1)+1); }')
+    # Dalga 231: saklanan hücrelerin sonraki 15 satırı aynı glifi kullanır.
+    # term_glif_ciz ile aynı birim: boş olmayan hücrenin ilk tarama satırı.
+    yer = 'değişken b: tam32=sis_bayt_al(glif+(glif_y olarak tam64));'
+    degis(yer, 'eğer glif_y==0 { term_sayi_koy(ic.say135,1,sis_alan(ic.say135,1)+1); } '+yer)
+    # Hizalı menüde masa_renkli_harf bir çağrıda 16 satırı birden çizer.
+    yer = 'masa_renkli_harf(ilk,(MENU_GEN*4) olarak tam64,tablo,glif);'
+    degis(yer, 'term_sayi_koy(ic.say135,1,sis_alan(ic.say135,1)+1); '+yer)
     # Toplu çubukta masa_hucre çağrılmaz. 100 ölçekte her çözülen glifi
     # bir kez say. Sunulan pikseller zaten dikdörtgen sayacına giriyor.
     yer = 'eğer i>=0 { glif=ic.glifler+((i*16) olarak tam64);'
