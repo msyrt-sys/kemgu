@@ -7502,8 +7502,12 @@
 - **30.12 · D-1637 (düzeltme):** D-1621'in "iç dizisi kopabilir" kuralı kabuğun ana döngüsünü de kapatmıştı: 150 turda 0 tahliye, çekirdek
   belleği tur başına büyüyordu. Kural çıplak hedefte sorulmaz; `kabuk` ve `kb_oku_tus` yine tahliyelidir (kabuk belleği 1.968.160 →
   1.976.368 bayt, sabit). Konakta kural aynen durur.
-- [ ] G635 [Y]: çıplak hedefte, `&` parametrenin iç dizisi döngüde koparılırsa çağıran, işlev döndükten sonra bırakılmış öğeye bakabilir
-  (D-1621'den önceki davranış, ana dalda da var). Çözüm: tur bölgesi açılırken o an erişilen iç dizileri kök olarak saklamak; o zaman kural
-  konakta da kalkar ve döngüler kapanmaz.
+- [x] G635 [Y] → **D-1638 (30.12):** döngü bölgesi açılırken köklerden ulaşılan bütün dizi başlıkları bir kez kaydedilir
+  (`kdl_tahliye_goruntu_*`, konak ve çıplak çalışma zamanı) ve her tahliyede kök sayılır. Kökten koparılan iç dizi (`y[0] = [];`,
+  `e = y[0]; … e = [];`, yapı alanı, çağrılan işlevde, kapanışta yakalanan) çağıranda geçerli kalır. R dışı bir başlığa R nesnesi
+  yalnız kökten ulaşılarak konabildiği için açılıştaki görüntü yeter. D-1621'in "iç dizisi kopabilir" çözümlemesi (100 satır) ve
+  D-1637'nin çıplak hedef istisnası silindi: bu nedenle kapanan döngü yok. `test/cg_korpus/cg_tahliye_kopan_ic.kem` altı biçimi sınar;
+  116 ve 117 derleyicisinde eşik 0 ve 200'de ASan bırakılmış bellek okuması veriyordu. Görüntü yalnız parametresi ya da
+  yakaladığı dizi taşıyan işlevde alınır.
 - **30.12 · tr_TR yerelinde `[a-z]` "i" harfini kapsamaz:** G6'da `birikme` kapısı 15 kipin 7'sini koşuyordu. `Makefile` artık
   `LC_COLLATE=C` verir.

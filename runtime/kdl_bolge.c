@@ -391,6 +391,9 @@ struct KdlTahliye {
     const KdlBolgeBlok **blk;      /* [D-1066] kaynağın blokları, adrese göre sıralı (kaynağa tahliye boyunca tahsis yok) */
     uint64_t blk_say;
     const KdlBolgeBlok *son_blk;   /* son isabet: komşu nesneler çoğunlukla aynı bloktadır */
+    int gor;                       /* [D-1638] kayıt kipi: gezilen her dizi başlığı `gl`ye yazılır, hiçbir şey taşınmaz */
+    KdlGoruntuOge *gl;
+    uint64_t gkap, gsay;
 };
 
 int kdl_bolge_icerir(const KdlBolge *b, const void *p) {
@@ -596,8 +599,45 @@ int kdl_tahliye_is_al(KdlTahliye *t, KdlTahliyeYuruyucu *f, void **nesne) {
     return 1;
 }
 
+/* [D-1638] GÖRÜNTÜ: döngü bölgesi R açılırken köklerden ulaşılan bütün dizi başlıkları (hepsi R'den eski, yani R dışı) bir kez
+ * kaydedilir; her tahliyede bunlar da köktür. Çağıranın gördüğü iç dizi sonradan kökten koparılsa da (`y[0] = [];`) içindeki R
+ * nesneleri taşınır. R dışı bir başlığa R nesnesi ancak kökten ulaşılarak konur: o an ulaşılamayan, sonra da ulaşılamaz. */
+KdlTahliye *kdl_tahliye_goruntu_basla(void) {
+    KdlTahliye *t = (KdlTahliye *)tahliye_sifir(sizeof(KdlTahliye));
+    if (t) t->gor = 1;
+    return t;
+}
+int kdl_tahliye_goruntu_ekle(KdlTahliye *t, void *dizi, KdlTahliyeYuruyucu f) {
+    if (!t || !t->gor) return 1;
+    if (t->gsay == t->gkap) {
+        uint64_t yk = t->gkap ? t->gkap * 2 : 32;
+        KdlGoruntuOge *y = (KdlGoruntuOge *)tahliye_sifir(yk * sizeof *y);
+        if (!y) return 0;
+        if (t->gsay) memcpy(y, t->gl, (size_t)t->gsay * sizeof *y);
+        free(t->gl);
+        t->gl = y; t->gkap = yk;
+    }
+    t->gl[t->gsay].dizi = dizi;
+    t->gl[t->gsay].f = f;
+    t->gsay++;
+    return 1;
+}
+KdlGoruntu *kdl_tahliye_goruntu_topla(KdlTahliye *t, KdlBolge *b) {
+    if (!t) return NULL;
+    KdlGoruntu *g = (KdlGoruntu *)kdl_bolge_ayir(b, sizeof *g);
+    if (g) {
+        g->say = t->gsay;
+        g->oge = t->gsay ? (KdlGoruntuOge *)kdl_bolge_ayir(b, t->gsay * sizeof *g->oge) : NULL;
+        if (t->gsay && !g->oge) return NULL;
+        if (t->gsay) memcpy(g->oge, t->gl, (size_t)t->gsay * sizeof *g->oge);
+    }
+    kdl_tahliye_bitir(t);
+    return g;
+}
+
 void kdl_tahliye_bitir(KdlTahliye *t) {
     if (!t) return;
+    free(t->gl);
     free(t->eski); free(t->yeni); free(t->ziy); free(t->is_f); free(t->is_n); free((void *)t->blk); free(t);
 }
 

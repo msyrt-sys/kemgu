@@ -1,0 +1,67 @@
+// [D-1638] Kökten koparılan İÇ dizi: çağıran (ya da kapanışın kurucusu) onu hâlâ görür, içindekiler tahliyede yaşamalıdır.
+yapı Kap { ad: metin; satirlar: Dizi<metin>; }
+yapı Dis { kaplar: Dizi<Kap>; not: metin; }
+işlev m(i: tam32) -> metin { ver metin_birlestir("deger-", tam_metin(i olarak tam64)); }
+işlev say(d: Dizi<metin>, bas: tam32) -> tam32 {   // her öğe beklenen metin mi
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(d) { eğer metin_esit(d[i], m(bas + i)) == yanlış { ver 0 - 1; } i = i + 1; }
+    ver dizi_boyut(d);
+}
+// 1. öğe yerinden edilir
+işlev oge(y: Dizi<Dizi<metin>>) -> tam32 {
+    değişken i: tam32 = 0;
+    iken doğru { eğer i == 20 { y[0] = []; } dizi_ekle(y[0], m(i)); i = i + 1; eğer i > 60 { ver 0; } }
+}
+// 2. döngüden önce koparılmış dizi yalnız yerel adla biliniyor, döngüde o ad da bırakılır
+işlev yerel(y: Dizi<Dizi<metin>>) -> tam32 {
+    değişken e: Dizi<metin> = y[0];
+    y[0] = [];
+    değişken i: tam32 = 0;
+    iken doğru { eğer i == 20 { e = []; } dizi_ekle(e, m(i)); i = i + 1; eğer i > 60 { ver 0; } }
+}
+// 3. parametrenin kendisi döngüden önce koparılır
+işlev kendi(y: Dizi<metin>) -> tam32 {
+    değişken e: Dizi<metin> = y;
+    y = [];
+    değişken i: tam32 = 0;
+    iken doğru { eğer i == 20 { e = []; } dizi_ekle(e, m(i)); i = i + 1; eğer i > 60 { ver 0; } }
+}
+// 4. yapı içindeki yapı, `&değişken` ile ve çağrılan işlevde
+işlev degistir(d: &değişken Dis) { değişken k: Kap = Kap { ad: "yeni", satirlar: [] }; dizi_yaz(d.kaplar, 0, k); }
+işlev yapida(d: &değişken Dis) -> tam32 {
+    değişken i: tam32 = 0;
+    iken doğru { eğer i == 20 { degistir(d); } dizi_ekle(d.kaplar[0].satirlar, m(i)); d.not = m(i); i = i + 1; eğer i > 60 { ver 0; } }
+}
+// 5. tamponu döngüde büyüyen skaler iç dizi
+işlev skaler(y: Dizi<Dizi<tam64>>) -> tam32 {
+    değişken i: tam32 = 0;
+    iken doğru { eğer i == 40 { y[0] = [7]; } dizi_ekle(y[0], (i olarak tam64) * 8589934592); değişken c: metin = m(i); i = i + metin_uzunluk(c) / metin_uzunluk(c); eğer i > 60 { ver 0; } }
+}
+// 6. üç kat: ortadaki kopar
+işlev uc(y: Dizi<Dizi<Dizi<metin>>>) -> tam32 {
+    değişken i: tam32 = 0;
+    iken doğru { eğer i == 20 { y[0] = [[]]; } dizi_ekle(y[0][0], m(i)); i = i + 1; eğer i > 60 { ver 0; } }
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<metin> = []; değişken y: Dizi<Dizi<metin>> = [a];
+    oge(y);
+    eğer say(a, 0) != 20 veya say(y[0], 20) != 41 { ver 1; }
+    değişken b: Dizi<metin> = []; değişken z: Dizi<Dizi<metin>> = [b];
+    yerel(z);
+    eğer say(b, 0) != 20 veya dizi_boyut(z[0]) != 0 { ver 2; }
+    değişken c: Dizi<metin> = [];
+    kendi(c);
+    eğer say(c, 0) != 20 { ver 3; }
+    değişken s: Dizi<metin> = []; değişken d: Dis = Dis { kaplar: [Kap { ad: "eski", satirlar: s }], not: "" };
+    yapida(&değişken d);
+    eğer say(s, 0) != 20 veya say(d.kaplar[0].satirlar, 20) != 41 veya metin_esit(d.not, m(60)) == yanlış { ver 4; }
+    değişken t: Dizi<tam64> = []; değişken u: Dizi<Dizi<tam64>> = [t];
+    skaler(u);
+    değişken i: tam32 = 0;
+    eğer dizi_boyut(t) != 40 { ver 5; }
+    iken i < 40 { eğer t[i] != (i olarak tam64) * 8589934592 { ver 5; } i = i + 1; }
+    değişken v: Dizi<metin> = []; değişken w: Dizi<Dizi<Dizi<metin>>> = [[v]];
+    uc(w);
+    eğer say(v, 0) != 20 veya say(w[0][0], 20) != 41 { ver 6; }
+    ver 42;
+}

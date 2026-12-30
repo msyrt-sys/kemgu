@@ -122,6 +122,14 @@ KdlBolge *kdl_tahliye_kaynak(const KdlTahliye *t);
 KdlBolge *kdl_tahliye_hedef(const KdlTahliye *t);
 int kdl_tahliye_is_ekle(KdlTahliye *t, KdlTahliyeYuruyucu f, void *nesne);
 int kdl_tahliye_is_al(KdlTahliye *t, KdlTahliyeYuruyucu *f, void **nesne);
+/* [D-1638] döngü bölgesi açılırken ulaşılan dizi başlıkları (kdl_bolge.c); al/yuru kdl_runtime.c'de */
+typedef struct { void *dizi; KdlTahliyeYuruyucu f; } KdlGoruntuOge;
+typedef struct { uint64_t say; KdlGoruntuOge *oge; } KdlGoruntu;
+KdlTahliye *kdl_tahliye_goruntu_basla(void);
+int kdl_tahliye_goruntu_ekle(KdlTahliye *t, void *dizi, KdlTahliyeYuruyucu f);
+KdlGoruntu *kdl_tahliye_goruntu_topla(KdlTahliye *t, KdlBolge *b);
+void *kdl_tahliye_goruntu_al(KdlTahliye *t, KdlBolge *b);
+void kdl_tahliye_goruntu_yuru(KdlTahliye *t, const void *g);
 /* [D-834] E4k-A2b döngü bölgesi (kdl_bolge.c C bölge dalı) */
 extern KDL_SAYAC_T kdl_tahliye_sayisi;   /* teşhis/test: başlatılan tahliye sayısı */
 extern KDL_SAYAC_T kdl_bolge_canli_bayt;   /* [D-834] canlı blok kapasitesi toplamı */

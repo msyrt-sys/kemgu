@@ -91,7 +91,7 @@ küresel değişken kem_tahliye_yukseltme_sayisi: tam64 = 0;   // teşhis/test (
 
 çıplak işlev kdl_tahliye_basla(kaynak: *tam8, hedef: *tam8) -> *tam8 {
     kem_tahliye_sayisi = kem_tahliye_sayisi + 1;
-    değişken t: tam64 = kem_tah_sifir(104);
+    değişken t: tam64 = kem_tah_sifir(136);   // görüntü: kip@104 liste@112 kapasite@120 sayı@128
     kt_yaz(t, kaynak olarak tam64);
     kt_yaz(t + 8, hedef olarak tam64);
     ver t olarak *tam8;
@@ -108,6 +108,7 @@ küresel değişken kem_tahliye_yukseltme_sayisi: tam64 = 0;   // teşhis/test (
         }
         o = o + 8;
     }
+    eğer kt_oku(t + 112) != 0 { free(kt_oku(t + 112) olarak *tam8); }
     free(tp);
 }
 
@@ -217,6 +218,50 @@ küresel değişken kem_tahliye_yukseltme_sayisi: tam64 = 0;   // teşhis/test (
     kt_yaz(y, kem_tah_tasi(t, s, n + 1));
 }
 
+// [D-1638] GÖRÜNTÜ (C: kdl_bolge.c): döngü bölgesi açılırken köklerden ulaşılan dizi başlıkları (dizi, yürüyücü) çiftleri olarak
+// kaydedilir; her tahliyede kök sayılırlar.
+çıplak işlev kdl_tahliye_goruntu_basla() -> *tam8 {
+    değişken t: tam64 = kem_tah_sifir(136);
+    kt_yaz(t + 104, 1);
+    ver t olarak *tam8;
+}
+çıplak işlev kem_tah_goruntu_ekle(t: tam64, d: tam64, f: tam64) {
+    değişken say: tam64 = kt_oku(t + 128);
+    eğer say == kt_oku(t + 120) {
+        değişken yk: tam64 = 32;
+        eğer say != 0 { yk = say * 2; }
+        değişken y: tam64 = kem_tah_sifir(yk * 16);
+        eğer say != 0 {
+            memcpy(y olarak *tam8, kt_oku(t + 112) olarak *tam8, say * 16);
+            free(kt_oku(t + 112) olarak *tam8);
+        }
+        kt_yaz(t + 112, y);
+        kt_yaz(t + 120, yk);
+    }
+    kt_yaz(kt_oku(t + 112) + say * 16, d);
+    kt_yaz(kt_oku(t + 112) + say * 16 + 8, f);
+    kt_yaz(t + 128, say + 1);
+}
+çıplak işlev kdl_tahliye_goruntu_al(tp: *tam8, b: *tam8) -> *tam8 {
+    değişken t: tam64 = tp olarak tam64;
+    değişken say: tam64 = kt_oku(t + 128);
+    değişken g: tam64 = kdl_bolge_ayir(b, 8 + say * 16) olarak tam64;
+    eğer g == 0 { kem_panik("PANIK: tahliye: goruntu ayrilamadi"); }
+    kt_yaz(g, say);
+    eğer say != 0 { memcpy((g + 8) olarak *tam8, kt_oku(t + 112) olarak *tam8, say * 16); }
+    kdl_tahliye_bitir(tp);
+    ver g olarak *tam8;
+}
+çıplak işlev kdl_tahliye_goruntu_yuru(tp: *tam8, gp: *tam8) {
+    değişken g: tam64 = gp olarak tam64;
+    eğer g == 0 { ver; }
+    değişken i: tam64 = 0;
+    iken i < kt_oku(g) {   // başlık R dışıdır, yuvası değişmez
+        kdl_tahliye_dizi(tp, (g + 8 + i * 16) olarak *tam8, kt_oku(g + 16 + i * 16) olarak *tam8);
+        i = i + 1;
+    }
+}
+
 // Dizi<T>: başlık R'deyse kopyalanır ve bolge = hedef (büyüme yeni bölgeden — §9.1); R dışı başlık
 // yerinde kalır ama tamponu R'de olabilir (§10.2-6). Tampon boyu kapasite × eleman_byte (BAŞLIKTAN).
 // İç yürüyüş (f) iş listesine başlık başına BİR kez (R içi → ilk taşımada, R dışı → ilk ziyarette).
@@ -237,6 +282,7 @@ küresel değişken kem_tahliye_yukseltme_sayisi: tam64 = 0;   // teşhis/test (
     değilse {
         eğer kem_tah_ziyaret(t, d) == 0 { ver; }   // R dışı, zaten ziyaret edildi
     }
+    eğer kt_oku(t + 104) != 0 { kem_tah_goruntu_ekle(t, d, f olarak tam64); }
     değişken v: tam64 = kt_oku(d);
     eğer v != 0 {
         eğer kem_tah_icerir(R, v) == 1 {
