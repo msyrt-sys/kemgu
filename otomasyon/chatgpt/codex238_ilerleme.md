@@ -30,3 +30,6 @@ kapılarını kullandım. Tek QEMU, make -j1 veya -j2, sinirli.sh. Ağdan kurulu
   Python ayrıca komutları çözdü. İlk ölçümde USB flush sonrasında önceki
   okuma sonucunu yeniden saydım. 39. işlemdeki uyuşmazlığı açıp yalnız
   okumada dönen veriyi kaydettim. Her dilime ayrı tohum verdim.
+- [x] 14.46 · 6. calistir_aygit238 ilk koşusu 9,17 sn. Alt make ile
+  calistir_usb_yuk önkoşulu. 100 bin istek, 24 TCG penceresi, 132 bozma.
+  Harita en son denetlenecek.
