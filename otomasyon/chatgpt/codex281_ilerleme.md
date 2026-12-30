@@ -8,3 +8,5 @@ seçici test_tumu döndürüyor. Bölümlerde doğrudan kendi kapımı koştum.
 02.42 · 1 · ARM TCG masa261 tabanı 48/48. Üretim x86 1565104 bayt. İlk QEMU 38/40, Ctrl+S yokken sirala ve sirali_ilk kırmızı. Sıralama ile 40/40 ve bağımsız FAT doğrulaması geçti (26,85 sn).
 
 02.44 · 2 · Yeni dört işlemin dördü tabanda kırmızı (EXDEV -18). Akış ve yayın sonrası silmeyle 44/44, FAT iki kopya ve FSInfo, debugfs rdump ve e2fsck -fn geçti (26,55 sn).
+
+02.45 · 3 · 50/50 (33,40 sn). Sıfır boş blok ve salt okunur bağda hem F5 hem F6 doğru iletiyi verdi. Yazılamayan kaynak geri dönüşü, sonraki başarılı kopya, iki fsck, boş blok/inode ve salt imaj eşliği geçti. Yeni ürün değişikliği gerekmedi.

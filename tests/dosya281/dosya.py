@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 import subprocess
+import struct
 import sys
 from tempfile import TemporaryDirectory
 
@@ -72,6 +73,39 @@ def senaryolar():
     yield 'fat_ext_tasi', [ALT_F4, '@/ev/hedef', TUM, 64, '/mnt/y/git', ENTER], TAM+' ve dizi_boyut(d.girdiler)==0'
 
 
+    yield 'salt_yaz', [ALT_F4, '@/ev/set', HOME, 63, '/mnt/r/yeni', ENTER], RET_SALT
+    yield 'salt_tasi', [ESC, 64, '/mnt/r/yeni', ENTER], RET_SALT+' ve sis_bilgi("/ev/set/z.txt",is)==0'
+    yield 'dolu', [ESC, 63, '/mnt/d/yeni', ENTER], RET_DOLU+' ve sis_bilgi("/mnt/d/yeni",is)== -2'
+    yield 'dolu_tasi', [ESC, 64, '/mnt/d/yeni', ENTER], RET_DOLU+' ve sis_bilgi("/ev/set/z.txt",is)==0'
+    yield 'salt_kaynak', [ALT_F4, '@/mnt/r/ver', TUM, 64, '/ev/out', ENTER], RET_SALT+' ve dizi_boyut(d.girdiler)==2'
+    yield 'toparlan', [ESC, HOME, 63, '/mnt/y/deneme', ENTER], TAM
+
+
+RET_SALT = 't.kutu.tur==KUTU_HATA ve kag_esit(d.ileti,"Bölüm salt okunur")'
+RET_DOLU = 't.kutu.tur==KUTU_HATA ve kag_esit(d.ileti,"Disk dolu")'
+
+
+def bosluk(p):
+    # ext2 süper blokta s_free_blocks_count ve s_free_inodes_count.
+    with p.open('rb') as f:
+        f.seek(1024+12)
+        return struct.unpack('<II', f.read(8))
+
+
+def doldur(w):
+    p = w/'d.img'
+    with p.open('wb') as f:
+        f.truncate(64*1024**2)
+    subprocess.run(['mke2fs', '-q', '-F', '-t', 'ext2', '-O', '^dir_index', '-b', '4096', p, '1024'], check=True)
+    # 12 doğrudan, geri kalan için tek dolaylı tabloya bir blok.
+    n = bosluk(p)[0]-1
+    assert 12 < n <= 12+4096//4
+    (w/'dolgu').write_bytes(b'x'*(n*4096))
+    subprocess.run(['debugfs', '-w', '-R', 'write dolgu /dolgu', p], cwd=w, check=True)
+    assert bosluk(p)[0] == 0
+    return p
+
+
 def ext_kur(w):
     kok = w/'kok'
     for dizin in ('al', 'ver', 'git'):
@@ -92,7 +126,8 @@ def ext_denetle(w, bolum):
     kok = w/'son'
     kok.mkdir()
     subprocess.run(['debugfs', '-R', 'rdump / son', p], cwd=w, check=True)
-    assert {a.name for a in kok.iterdir()} == {'al', 'git', 'ver', 'lost+found'}
+    assert {a.name for a in kok.iterdir()} == {'al', 'git', 'ver', 'lost+found', 'deneme'}
+    assert (kok/'deneme').read_bytes() == DIS['boş.txt']
     for klasor, dosyalar in {'al': SET, 'git': SET, 'ver': {}}.items():
         assert {a.name: a.read_bytes() for a in (kok/klasor).iterdir()} == dosyalar, klasor
     print('EXT281 tamam')
@@ -146,7 +181,7 @@ def denetle(fat):
 def kos(w, s, olc=False):
     dizi = list(senaryolar())
     adlar = [a for a, _, _ in dizi]
-    assert len(set(adlar)) == len(dizi) == 44
+    assert len(set(adlar)) == len(dizi) == 50
     p = w/'masaustu.kem'
     p.write_text(kaynak(s, dizi), encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
@@ -158,8 +193,10 @@ def kos(w, s, olc=False):
     subprocess.run(['mkfs.fat', '-F', '32', '-s', '1', fat], check=True)
     veri['sistem'] = {'kullanicilar': kur.kayit('yon', 0, 0, 'deneme43')}
     kur.dosyali_fat(fat, veri, bos_taban=bytearray(fat.read_bytes()))
-    esp, _, yaz = kur.gpt(disk, [(w/'esp.fat', 0, kur.ESP), (fat, 0, kur.DATA),
-                                 (ext_kur(w), 0, kur.DATA)])
+    y = ext_kur(w)
+    dolu = doldur(w)
+    esp, _, yaz, salt, dar = kur.gpt(disk, [(w/'esp.fat', 0, kur.ESP), (fat, 0, kur.DATA),
+                                 (y, 0, kur.DATA), (y, 0, kur.DATA), (dolu, 0, kur.DATA)])
     kur.kurulu_esp(esp)
     ek, say = eklenti(w, adlar) if olc else ([], None)
     with m.kabuk_ac(w/'q', Path('build/kem_os.img').resolve(), True, disk=disk,
@@ -169,6 +206,8 @@ def kos(w, s, olc=False):
             m.yonetici_giris(c)
             c.bekle(kur.ISTEM)
             c.komut('bagla ext2-rw virtio0p3 /mnt/y', b'')
+            c.komut('bagla ext2 virtio0p4 /mnt/r', b'')
+            c.komut('bagla ext2-rw virtio0p5 /mnt/d', b'')
             b = c.komut('baslat d281 oturum', sure=30)
         finally:
             print(c.seri.read_bytes()[-2200:].decode('utf-8', errors='replace'))
@@ -183,6 +222,16 @@ def kos(w, s, olc=False):
     denetle(m.veri_fat(disk))
     print('FAT281 tamam')
     ext_denetle(w, yaz)
+    assert salt.read() == y.read_bytes(), 'salt bölüm değişti'
+    son = w/'dar.img'
+    son.write_bytes(dar.read())
+    assert bosluk(son) == bosluk(dolu)
+    subprocess.run(['e2fsck', '-fn', son], check=True)
+    (w/'dar').mkdir()
+    subprocess.run(['debugfs', '-R', 'rdump / dar', son], cwd=w, check=True)
+    assert {a.name for a in (w/'dar').iterdir()} == {'lost+found', 'dolgu'}
+    assert (w/'dar/dolgu').read_bytes() == (w/'dolgu').read_bytes()
+    print('RET281-ORTAM salt ve dolu tamam')
     return hata
 
 
