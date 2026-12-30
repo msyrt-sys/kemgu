@@ -47,3 +47,14 @@ rc=0 sn=1194 atlama=0
   Eksik arşiv, bozuk dış özet, kesik gzip, eksik üye, simgesel bağ
   ve bozuk iç özet reddedildi. Altı ek örneğin ilk ölçümü 0/6.
   İki turda yeniden sınanacak.
+
+## 6 · Paket kapısı
+
+- [x] 23.00 · Geçici üretim, SHA256SUMS, olumsuz örnekler, ELF ve
+  sıralı QEMU açılışları. Üreticiden bagla.py çıkarılınca kapı eksik
+  üye hatasıyla rc=2 verdi. Satır geri kondu ve tek eşleşme sayıldı.
+  İlk birleşik koşum ARM açıldıktan sonra 60 sn sınırına çarptı.
+  İç denetimi doğrudan sınayınca aynı diskleri her örnekte yeniden
+  okumak gerekmedi. Altı ret 0,74 sn. Kapı
+  `taskset -c 5-9,15-19` ile 36,1 sn. Farklı yük ve işlemci
+  seçimi nedeniyle bu farkın tamamını kod değişikliğine bağlamıyorum.

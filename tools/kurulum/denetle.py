@@ -46,8 +46,12 @@ def denetle(dizin):
     liste = dizin / "SHA256SUMS"
     if liste.is_symlink() or liste.read_bytes() != ozetler(dizin):
         raise ValueError("Dış SHA256SUMS uyuşmuyor")
+    ic_denetle(dizin / ARSIV)
+
+
+def ic_denetle(yol):
     try:
-        arsiv_denetle(dizin / ARSIV)
+        arsiv_denetle(yol)
     except (EOFError, gzip.BadGzipFile, tarfile.TarError, zlib.error) as hata:
         raise ValueError("Bozuk tar.gz") from hata
 

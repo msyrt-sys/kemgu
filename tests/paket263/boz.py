@@ -1,14 +1,14 @@
-"""Ürünü değil geçici kopyaları boz. Her ret kendi nedenini göstermeli."""
+"""Geçici üretimi boz. Her ret kendi nedenini göstermeli."""
 from io import BytesIO
 import tarfile
 
-from denetle import denetle
-from imaj import ARSIV, ozetler
+from denetle import denetle, ic_denetle
+from imaj import ARSIV
 
 
-def reddet(dizin, neden):
+def reddet(dizin, neden, denetim=denetle):
     try:
-        denetle(dizin)
+        denetim(dizin)
     except ValueError as hata:
         if not str(hata).startswith(neden):
             raise
@@ -38,23 +38,20 @@ def degistir(arsiv, hedef, islem):
 
 def bozmalar(dizin):
     yol = dizin / ARSIV
-    liste = dizin / "SHA256SUMS"
-    asil, ozet = yol.read_bytes(), liste.read_bytes()
+    asil = yol.read_bytes()
     try:
         yol.unlink()
         reddet(dizin, "Eksik, boş veya bağlı")
         yol.write_bytes(asil[:-1])
         reddet(dizin, "Dış SHA256SUMS")
-        # Geçerli dış özetle sınayarak iç denetimin gerçekten çalıştığını ölç.
+        # İç denetimi doğrudan çağır. Her örnekte değişmeyen diskleri yeniden okuma.
         for veri, neden in [
                 (asil[:-1], "Bozuk tar.gz"),
                 (degistir(asil, "bagla.py", "sil"), "Eksik, fazla"),
                 (degistir(asil, "kemgu", "bag"), "Boş veya özel"),
                 (degistir(asil, "ornekler/ilk.kem", "bayt"), "Arşiv içi SHA256SUMS")]:
             yol.write_bytes(veri)
-            liste.write_bytes(ozetler(dizin))
-            reddet(dizin, neden)
+            reddet(yol, neden, ic_denetle)
     finally:
         yol.write_bytes(asil)
-        liste.write_bytes(ozet)
     denetle(dizin)
