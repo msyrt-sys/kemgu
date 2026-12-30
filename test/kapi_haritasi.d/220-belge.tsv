@@ -1,0 +1,3 @@
+tests/belge220/*	calistir_surucu_konak calistir_kitap
++tests/drivers/mk/220-belge.mk	calistir_surucu_konak
+docs/drivers/codex220*	calistir_belge_baglari
