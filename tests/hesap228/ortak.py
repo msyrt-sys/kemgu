@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 DIZIN = Path(__file__).resolve().parent
 sys.path.insert(1, str(DIZIN.parent / "paralel216"))
 from olc import derle, kos, olc
+sys.path.pop(1)
 
 
 def oku(yol):
