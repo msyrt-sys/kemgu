@@ -5,6 +5,26 @@ gerektiğini bulan bir araç yaz. Sonra fiyatı ayrı bir kitaplıkta
 hesapla ve ikisini aynı programda kullan. Klasörler birbirinden
 bağımsız olacak.
 
+## Paketi aç ve kur
+
+Yalnız güvendiğin, kendi Linux mimarin için hazırlanmış ilk saat
+arşiviyle başla. [Kurulum gereksinimlerine](../tools/kurulum/Kurulum.md)
+ek olarak GNU make 4, Bash ve grep gerekir. Paket, komut satırı
+derleyicisini getirir. Aşağıdaki yapım, sınama ve belge tariflerini
+bu sayfadan oluşturacaksın. Depo veya ağ bağlantısı gerekmez.
+
+Arşiv dışında boş bir dizinde başla. Aynı terminalde kutuları sırayla
+uygula. Bir komut hata verirse dur. Sağlama listesi aktarım hatalarını
+bulmaya yarar. Son satırda `1.0.0-aday1` görmelisin.
+
+```shell
+tar -xzf "kemgu-ilk-1.0.0-aday1-$(uname -m)-linux.tar.gz"
+(cd "kemgu-ilk-1.0.0-aday1-$(uname -m)-linux" && sha256sum --quiet -c SHA256SUMS)
+"./kemgu-ilk-1.0.0-aday1-$(uname -m)-linux/kur.sh" --hedef "$HOME/.local/kemgu"
+export PATH="$HOME/.local/kemgu:$PATH"
+kemgu surum
+```
+
 ## Ortak yapım tarifi
 
 Kurulu Linux paketinin komutunu kullan. Her projede iki giriş dosyası
@@ -14,6 +34,8 @@ göre karar verir. Aşağıdaki tarifte satır başındaki `>` işaretlerini kor
 
 ```shell
 cat > sablon.mk <<'YAP'
+SHELL := /bin/bash
+.SHELLFLAGS := -eo pipefail -c
 .RECIPEPREFIX := >
 .DELETE_ON_ERROR:
 .PHONY: sina
@@ -24,9 +46,7 @@ sinama: sina.kem $(moduller) Makefile
 sina: sinama
 >./sinama
 API.md: $(moduller) Makefile
->grep -h '^/// ' $(moduller) > satirlar.tmp
->cut -c5- satirlar.tmp > API.md
->rm satirlar.tmp
+>grep -h '^/// ' $(moduller) | cut -c5- > API.md
 YAP
 ```
 
@@ -171,3 +191,43 @@ cat sevkiyat/API.md
 “Sevkiyat geçti” satırından sonra belgede önce koli sayısını, sonra
 gönderi ücretini görmelisin. Sınama 1 ile biterse o dizindeki sınama
 kaynağında beklediğin sayı ile programın yazdığı sayıyı karşılaştır.
+
+## Paylaş ve alıcı gibi dene
+
+Yalnız dört kaynağı, yapım tarifini ve ürettiğin belgeyi paketle.
+Böylece alıcı programı kendi makinesinde derleyebilir. Burada alıcıyı
+boş bir dizinle temsil ediyoruz. Aynı paketin kurulu olduğu diğer
+makineye yalnız sevkiyat arşivini taşımak yeterli.
+
+```shell
+(cd sevkiyat && tar -czf ../sevkiyat.tar.gz ana.kem sina.kem koli.kem fiyat.kem Makefile API.md)
+mkdir alici
+tar -xzf sevkiyat.tar.gz -C alici
+(cd alici && make -s -B program sina API.md)
+./alici/program
+cat alici/API.md
+```
+
+`-B` tüm ürünleri yeniden oluşturur. Beklenenler “Sevkiyat geçti”,
+33 ve iki başlıklı belge. Şimdi alıcının giriş dosyasındaki siparişi
+18 ürüne indir. Aşağıdaki kutu yalnız bu dosyanın yerine geçer.
+
+```shell
+cat > alici/ana.kem <<'KEM'
+kullan koli::{koli_say};
+kullan fiyat::{ucret};
+işlev main() -> tam32 {
+    yazdir_tam(ucret(koli_say(18)));
+    ver 0;
+}
+KEM
+(cd alici && make -s program sina API.md)
+(cd alici && ./program)
+```
+
+Bu kez üç koli için 26 lira görmelisin. Sınama hâlâ 19 ürünlük
+siparişi deniyor. Yalnız ana program yeniden derlenir, sınama tekrar
+çalışır. Ortak modülü düzenlersen iki ikili ve belge de yenilenir.
+Bir modül eklediğinde adını yapım tarifinin ilk satırına ekle.
+Derleyiciyi değiştirdiğinde veya eski tarihli kaynakları geri
+koyduğunda alıcının yaptığı gibi tüm ürünleri yeniden oluştur.

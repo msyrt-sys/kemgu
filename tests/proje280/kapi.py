@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 from tempfile import TemporaryDirectory
 from time import monotonic, time_ns
 
@@ -41,14 +42,10 @@ class Oturum:
         print(f"{ms:8.2f} ms · {komut.splitlines()[0]} · rc={r.returncode} "
               f"· {r.stdout.rstrip() or 'sessiz'}", flush=True)
         dogrula((r.returncode, r.stdout, r.stderr) == (0, beklenen, ""), (komut, r))
+        return r.stdout
 
 
 def ilk(oturum):
-    oturum.adim(f"tar -xzf {PAKET}.tar.gz")
-    oturum.adim(f"cd {PAKET} && sha256sum --quiet -c SHA256SUMS")
-    oturum.adim(f'./{PAKET}/kur.sh --hedef "$HOME/.local/kemgu"')
-    oturum.ortam["PATH"] = oturum.ortam["HOME"] + "/.local/kemgu:" + os.defpath
-    oturum.adim("kemgu surum", "1.0.0-aday1\n")
     oturum.adim('cp -R "$(dirname "$(readlink -f "$(command -v kemgu)")")/ornekler/proje" hesap')
     oturum.adim("kemgu derle hesap/ana.kem -o hesap/program")
     # python3 -c 'print(*(2*n - 2*n//10 for n in (15,20)))'
@@ -70,7 +67,10 @@ KEM""")
 def komutlar(metin):
     # Her belge satırı yeni kabukta çalışır. Alıntılı çok satırlı
     # kaynaklar kapatma satırına kadar tek komutun parçasıdır.
-    for blok in re.findall(r"^```shell\n(.*?)^```$", metin, re.M | re.S):
+    bloklar = re.findall(r"^```shell\n(.*?)^```$", metin, re.M | re.S)
+    dogrula(metin.count("```") == len(bloklar) * 2 and "~~~" not in metin,
+            "Her komut shell bloğunda olmalı")
+    for blok in bloklar:
         satirlar = iter(blok.splitlines())
         for satir in satirlar:
             son = re.search(r"<<'(\w+)'$", satir)
@@ -90,9 +90,27 @@ FIYAT = ("# Gönderi ücreti\n"
          "ucret(sayi) 0 ile 166667 koli için 5 lira taban ve koli başına 7 lira alır.\n")
 
 
+def paylasim(oturum):
+    dizin = oturum.oda / "sevkiyat"
+    uyeler = {"ana.kem", "sina.kem", "koli.kem", "fiyat.kem", "Makefile", "API.md"}
+    with tarfile.open(oturum.oda / "sevkiyat.tar.gz") as paket:
+        adlar = paket.getnames()
+        dogrula(set(adlar) == uyeler and len(adlar) == len(uyeler), adlar)
+        for uye in paket:
+            dogrula(uye.isfile() and paket.extractfile(uye).read() ==
+                    (dizin / uye.name).read_bytes(), uye.name)
+
+
 def projeler(oturum):
     # python3 -c 'from math import ceil; print(ceil(17/6),5+2*7,5+7*ceil(19/6))'
     beklenen = {
+        "tar -xzf sevkiyat.tar.gz -C alici": "",
+        "kemgu surum": "1.0.0-aday1\n",
+        "(cd alici && make -s -B program sina API.md)": "Sevkiyat geçti\n",
+        "./alici/program": "33\n",
+        "cat alici/API.md": KOLI + FIYAT,
+        "(cd alici && make -s program sina API.md)": "Sevkiyat geçti\n",
+        "(cd alici && ./program)": "26\n",
         "./arac/program 17": "3\n",
         "./kitaplik/program": "19\n",
         "./sevkiyat/program": "33\n",
@@ -104,9 +122,20 @@ def projeler(oturum):
         "cat sevkiyat/API.md": KOLI + FIYAT,
     }
     metin = (KOK / "belgeler/Ilk_Proje.md").read_text(encoding="utf-8")
-    for komut in komutlar(metin):
-        oturum.adim(komut, beklenen.pop(komut, ""))
+    adimlar = list(komutlar(metin))
+    dogrula(len(adimlar) == 48, f"Kılavuzda {len(adimlar)} komut")
+    for komut in adimlar:
+        if komut.startswith("export "):
+            # Bir sonraki kabuğa sayfadaki gerçek PATH değerini geçir.
+            yol = oturum.ortam["HOME"] + "/.local/kemgu:" + os.defpath
+            cikti = oturum.adim(komut + '\nprintenv PATH', yol + "\n")
+            oturum.ortam["PATH"] = cikti.rstrip("\n")
+        else:
+            if komut.startswith("tar -xzf sevkiyat"):
+                paylasim(oturum)
+            oturum.adim(komut, beklenen.pop(komut, ""))
     dogrula(not beklenen, f"Eksik adımlar {list(beklenen)}")
+    print(f"Kılavuz {len(adimlar)} komut · paylaşım 6 dosya")
 
 
 def yanlis(oturum):
@@ -214,8 +243,8 @@ def ana():
                         "--cikti", oda], check=True)
         dogrula(list(oda.iterdir()) == [oda / f"{PAKET}.tar.gz"], "Tek arşiv bekleniyor")
         oturum = Oturum(oda)
-        ilk(oturum)
         projeler(oturum)
+        ilk(oturum)
         yanlis(oturum)
         artimli(oturum)
     print(f"PROJE280 OK · {monotonic()-bas:.2f} sn")

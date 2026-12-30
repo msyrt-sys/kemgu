@@ -49,3 +49,12 @@ kullanıldı. Tam takım seçilirse çalıştırma yerine bölüm kapısı koşu
 - Altı ayrı tarif bozması 6/6 kırmızı, make her defasında çıkış 0.
   Programı zorla üretme, iki giriş bağımlılığını ve üç modül
   bağımlılığını tek tek silme. Seçici yine test_tumu.
+
+## 5 · 02.46 · Çalışan kılavuz
+
+- 5,82 sn. Kurulum dahil 48 komut, 6 üyeli paylaşım arşivi. Alıcı
+  sıfırdan derledi, 33 yazdı, yalnız kendi girişini değiştirince 26.
+  Belgelerde 164 dosya, 58 tarihsel/dış ad ve 40 kısa ad doğrulandı.
+- Bellekte beş ayrı kılavuz bozması, 5/5 kırmızı. Komutu kaldırma
+  (47), blok türünü değiştirme, belge yerine ikili koyma, 18 yerine
+  19 (33), altı yerine beşe bölme (4). Seçici yine test_tumu.
