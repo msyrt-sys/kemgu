@@ -4,7 +4,14 @@ kullan tests::drivers::fs::sektor_fikstur::{ sektor };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_le32 };
 yapı KabukYol { indeks: tam32; yol: metin; }
 yapı KabukBag { bpb: Fat32Bpb; kesik: mantıksal; indeks: tam32; }
-yapı KabukDisk { baglar: Dizi<KabukBag>; degisti: mantıksal; taban: tam64; }
+yapı KabukDisk { baglar: Dizi<KabukBag>; degisti: mantıksal; taban: tam64; iz: tam32; }
+// Önbelleksiz aygıtta sektör ekleme. Planın iz çağrılarını sırayla kaydet.
+işlev kv_iz_isit(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) {
+    d.iz=d.iz*10+1;
+}
+işlev kv_iz_kaydet(d: &değişken KabukDisk,k: KabukBag,f: &FatSektor) {
+    d.iz=d.iz*10+2;
+}
 // Dosya önbelleği bu modelde kapalı: taban sıfırken do_yazildi'ye varılmaz.
 küresel değişken vblk_yazim: tam64=0;
 küresel değişken vblk_kilitli: mantıksal=yanlış;
@@ -61,12 +68,13 @@ işlev av_fat_islem(d: &değişken KabukDisk,k: KabukBag,p: tam32,eski: Dizi<Fat
 işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> { ver hata("eksik"); }
 işlev dene174(b: Fat32Bpb,islem: FatYazIslem) -> tam32 {
     değişken k: KabukBag=KabukBag { bpb:b, kesik:yanlış, indeks:0 };
-    değişken d: KabukDisk=KabukDisk { baglar:[k], degisti:yanlış, taban:0 };
+    değişken d: KabukDisk=KabukDisk { baglar:[k], degisti:yanlış, taban:0, iz:0 };
     değişken y: KabukYol=KabukYol { indeks:0,yol:"/a" };
     kg_yaz64(40,0); kg_yaz64(56,0);
     eğer afd_oku(&değişken d,0,y,0,16384)!=16384 veya kg_oku64(64)!=31 { ver 1; }
     eğer afd_oku(&değişken d,0,y,0,16384)!=16384 veya kg_oku64(64)!=63 { ver 2; }
     eşleş av_fat_planla(&değişken d,y,k,islem,yanlış) { hata(e)=>{ver 3;} tamam(v)=>{} }
+    eğer d.iz!=12 { ver 6; }
     eğer afd_oku(&değişken d,0,y,0,16384)!= -1 veya kg_oku64(40)!=32768 { ver 4; }
     ver 0;
 }

@@ -15,10 +15,11 @@ def aracla(ir):
              "call void @rx_ekle(", "call void @rx_sabit_tara(",
              "call ptr @ks_aralik(", "call ptr @kdl_kesirli_metin",
              "call ptr @ks_carpan(", "call %KsUst @ks_ust(",
-             "call i8 @llvm.vector.reduce.add.v16i8(", "call ptr @json_kesirli("]
+             "call i8 @llvm.vector.reduce.add.v16i8(", "call ptr @json_kesirli(",
+             "load <64 x i8>", "call i32 @ja_bak("]
     for s in ir.splitlines():
         for i, iz in enumerate(izler):
-            if iz in s and (i != 0 or s.endswith(", align 1")):
+            if iz in s and (i not in (0, 14) or s.endswith(", align 1")):
                 satirlar.append(f"  call void @say187(i32 {i})")
         satirlar.append(s)
     return "\n".join(satirlar) + "\ndeclare void @say187(i32)\n"
@@ -37,8 +38,15 @@ def json(d, boz=None):
     a = olc(exe, s, b'+' + s)
     t = b'[' + b'123,2.75,' * 256 + b'0]'
     b = olc(exe, t, b'+' + t)
-    print("JSON yük", a[0], b[0], "metin", a[1], b[1], "tampona ekleme", a[3], "genel sayı", b[13])
-    if not (a[0] == 512 and a[1] == 2 and 0 < a[3] <= len(s) + 300 and
+    print("JSON yük 16", a[0], b[0], "yük 64", a[14], b[14],
+          "metin", a[1], b[1], "tampona ekleme", a[3], "genel sayı", b[13], "bak", b[15])
+    # Dizindeki ayraç bilgisiyle 256 tekrarda 5211 ja_bak çağrısı,
+    # aynı yolu kapatınca 5643. Çıktı iki durumda da aynı kalır.
+    if not 0 < b[15] <= 5211:
+        raise ValueError("JSON ayraç dizini")
+    # json_yalin 64 bayt okur, yazıcı 16 bayt tarar. Her geçiş iç
+    # dizginin tamamını kapsar. Tırnaklar iki ayrı bayttır.
+    if not (a[0]*16 == a[14]*64 == len(s)-2 and a[1] == 2 and 0 < a[3] <= len(s) + 300 and
             b[0] >= 144 and 0 < b[1] < 85 and b[2] == 0 and b[9] == 0 and b[13] == 0):
         raise ValueError("JSON blokları, ara kopya veya sayı dönüşümü")
     us = olc(exe, b'[1.2345678901234567e+200]', b'+[1.2345678901234567e+200]')

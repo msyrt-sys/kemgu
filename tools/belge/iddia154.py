@@ -105,6 +105,10 @@ def betik_bayraklari(p):
 
 def diger_bayraklar(yol, metin, k):
     adlar = set(EK_KAYNAK.get(yol.name, ()))
+    # Yalnız atölye kılavuzu bu okuyucuyu kullanır. Öteki README
+    # dosyalarına aynı seçenekleri açma.
+    if yol == DIZIN / "ornekler/README.md":
+        adlar.add("test/ornekler/programlar/ortak.kem")
     adlar.update(re.findall(r"\b(?:tools|tests|examples)/[\w./-]+\.(?:py|sh|kem)\b", metin))
     secenekler = k.konuk | DIS_ARAC
     for ad in adlar:

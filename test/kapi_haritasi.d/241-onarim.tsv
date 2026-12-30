@@ -1,0 +1,6 @@
+tests/qemu/donanim_kahin.py	calistir_bm_x86_donanim
+tests/qemu/kaynak14_kahin.py	calistir_bm_x86_kaynak_cocuk_bolum_1 calistir_bm_x86_kaynak_cocuk_bolum_6 calistir_bm_x86_kaynak_editor
+tests/onarim241/*	calistir_surucu_konak
++tests/drivers/mk/241-onarim.mk	calistir_surucu_konak calistir_kapi_kayit
+docs/drivers/codex241*	calistir_belge_baglari
+otomasyon/chatgpt/codex241*	calistir_belge_baglari
