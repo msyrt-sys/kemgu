@@ -28,3 +28,8 @@ tam, geniş ve dayanıklılık takımları kapalı. Seçicinin çıktısı önce
   100000 parçalı girdi. Taban ve yeni 9562916 baytta aynı. 58414
   bozuk, 14582 eksik, 14086 tam 200. Yalnız yeni tarafta kapanış
   bilgisini silince 4307 fark. Üç derleme 2,5 sn. Seçici test_tumu.
+- 17.58 · 6. calistir_http249 önbellekle 19,73 sn. Gerçek konuğa
+  CR ile LF arasında durup hs_iste girişini gördükten sonra iki istek
+  verildi. İlk yanıt 200, çift Host 400 ve EOF. Genişletilen kapı
+  18,81 sn. 28 sayaç bozması ve üç taban ölçümü reddedildi.
+  Seçici test_tumu. Kayıt ve harita kontrolü dosya commitlerinden sonra.

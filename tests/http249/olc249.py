@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 sys.path.insert(0, 'tests/cekirdek207')
 import olc207 as q
 from yas115 import Sayac
+from bekle import bekle
 from imaj197 import bagla
 
 D = Path(__file__).resolve().parent
@@ -78,7 +79,19 @@ def sunucu(w, pc):
             s.sendall(b'GET /sayfa.html HTTP/1.1\r\nHost: ornek.test\r\nConnection: close\r\n\r\n')
             yanit(ak, dosya['sayfa.html'], True)
             assert ak.read(1) == b''
-        assert c.output().count(b'HTTP 200 OK GET ') == 11
+        # Konuk ilk parçayı işlemeden ikinci parçayı bırakma.
+        with socket.create_connection((ADRES, port), timeout=10) as s, s.makefile('rb') as ak:
+            once = say.oku()
+            i = say.ad.index('sunucu/hs_iste')
+            s.sendall(b'GET /sayfa.html HTTP/1.1\r\nHost: ornek.test\r')
+            bekle('ilk parça', lambda: say.oku()[i]-once[i], lambda x: x >= 1 << 32, sure=5, surec=p)
+            s.sendall(b'\n\r\nGET /sayfa.html HTTP/1.1\r\nHost: a\r\nHost: b\r\n\r\n')
+            yanit(ak, dosya['sayfa.html'], False)
+            assert ak.readline() == b'HTTP/1.1 400 Bad Request\r\n'
+            h = parse_headers(ak)
+            assert h.get_all('Connection') == ['close'] and h.get_all('Content-Length') == ['0']
+            assert ak.read(1) == b''
+        assert c.output().count(b'HTTP 200 OK GET ') == 12
     return sonuc
 
 
