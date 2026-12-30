@@ -184,6 +184,15 @@ tests/cekirdek207/olc207.py	40	?	aday	s = degistir(s, '    ver cift200(p);', '''
 tests/cekirdek207/olc207.py	43	?	aday	s = degistir(s, '    eğer sis_kapat(yaz)', '''    değişken r: tam64=tur207(p,yaz,oku,4096,16,\"dort \");	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/cekirdek207/olc207.py	49	?	aday	es = degistir(oku(KOK/'es.kem.in'), 'kag_ayir(4096)', 'kag_ayir(65536)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/cekirdek207/olc207.py	50	?	aday	es = degistir(es, '    ver 0;', '''    değişken r: tam64=yanki207(p,4096,16);	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/derhiz250/kusak.py	56	?	aday	s = s.replace(ana, \"\\nişlev asil_ana() -> tam32 {\") + \"\\n\" + metin(BURADA / \"sina.kem.in\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/derhiz250/kusak.py	70	?	aday	deneyler.append((rc, s.replace(eski, yeni)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/derhiz250/tur.py	16	?	aday	return s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/derhiz250/tur.py	23	?	aday	s = degistir(s, \"(v & (0 - 64)) != p.sayi_surum\", \"v < p.sayi_surum\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/derhiz250/tur.py	24	?	aday	return degistir(s, \"\"\"    eğer p.gecici_son < dizi_boyut(p.gecici_cocuk) { dizi_yaz(p.gecici_cocuk, p.gecici_son, c); }	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/derhiz250/tur.py	32	?	aday	return degistir(s, hane, 'eğer (v >= 0) ve (v < 10) { ver hane_str(v olarak tam32); }')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/derhiz250/tur.py	33	?	aday	s = degistir(s, hane, 'eğer v == 0 { ver \"0\"; }')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/derhiz250/tur.py	34	?	aday	s = degistir(s, \"\"\"        eğer dizi_boyut(p.sayi_yanit) == 0 { dizi_kapasite_ayarla(p.sayi_yanit, dizi_boyut(p.a_tk)); }	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/derhiz250/tur.py	38	?	aday	return degistir(s, \"    iken i < p.gecici_son {\", \"\"\"    değişken son: tam32 = p.gecici_son;	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/dizin212/kapi.py	62	?	aday	p.write_text(s.replace(eski, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/dizin212/model.py	39	?	aday	p.write_text(s.replace(eski,yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/dizin212/model.py	67	?	aday	(w/'etiket.kem').write_text(s.replace(eski,yeni) if eski else s, encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
