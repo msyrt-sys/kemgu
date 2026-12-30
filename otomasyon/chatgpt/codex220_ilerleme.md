@@ -30,3 +30,12 @@ paralel koşum eki gereği başlatmadım. Doğrudan bölüm denetimi için
   İlk matris çağrısında aynı diziyi iki kere geçirmek L002 verdi.
   İkinci matrisi ayrı kurdum. Altı bozma kırmızı. Bağ denetimi
   geçici modül adını depo dosyası sandı, yazımı düzelttim.
+- 09.19 · 3. Seçim tekrar hız185 sayacında durdu. Satır
+  çapalarını tanı sanan belge154 için örneklerin satır numarasını
+  görünür yazdım. URL'deki şablon uzantısını kodladım. Belge154,
+  belge220, dil tanımı (40 kural ve 153 doğrulama), kural171
+  (20 karar), kapi178, kapsam ve taşınabilirlik geçti.
+- 09.19 · 4. Boş dizine kurulum. Kurulum metni, README'deki
+  değişiklik ve her iki çıktının bağlantısı kuruldu. Çelişen çıktı,
+  değişmeyen kaynak ve eski build dizini reddedildi. Ayrı temiz
+  koşumda paketler zaten kurulu. İnternet ve fiziksel aygıt yok.
