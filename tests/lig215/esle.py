@@ -6,7 +6,31 @@ import tempfile
 
 from olcum import KOK, MODUL, degistir, lig
 
+MODUL = dict(MODUL,metin='metin',json='json',regex='regex')
 KOD = {
+    'json': '''
+işlev yaz215(x: tam64) -> metin { ver yaz(JsonDeger::Sayi(x)); }
+işlev oku215(s: metin) -> metin {
+    eşleş json_ayristir(s) {
+        tamam(q) => {
+            eşleş q {
+                JsonDeger::Sayi(v) => { ver metin_birlestir("t",tam_metin(v)); }
+                JsonDeger::Ondalik(x) => { ver metin_birlestir("k",kesirli_metin(x)); }
+                _ => { ver metin_birlestir("j",yaz(q)); }
+            }
+        }
+        hata(h) => { ver metin_birlestir("h",h); }
+    }
+    ver "";
+}
+işlev ondalik215(s: metin) -> kesirli64 {
+    eşleş json_ayristir(s) {
+        tamam(q) => { eşleş json_ondalik_al(q) { değer(x) => { ver x; } hiç => { ver 0.0; } } }
+        hata(h) => { ver 0.0; }
+    }
+    ver 0.0;
+}
+''',
     'metin': '''
 işlev ilk215(s: metin, p: metin) -> tam32 {
     eşleş indeks(s,p) { değer(j) => { ver j; } hiç => { ver -1; } }
@@ -28,7 +52,13 @@ işlev uyem215(x: Dizi<metin>, y: metin) -> mantıksal { ver icerir(x,y); }
 işlev uyef215(x: Dizi<kesirli64>, y: kesirli64) -> mantıksal { ver icerir(x,y); }
 ''',
 }
-BOZ = {'metin': [
+BOZ = {'json': [
+    ('yaz215','d[i] = çift[k * 2 + 1];\n    eğer k >=', 'd[i] = 48;\n    eğer k >='),
+    ('oku215','son == 8 ve ilk == bas','son == 7 ve ilk == bas'),
+    ('oku215','ilk != 0 { m = 0 - m; }','ilk != 0 { m = m; }'),
+    ('oku215','ilk != 0 { x = -x; }','ilk != 0 { x = x; }'),
+    ('kesirli64_kisa','i != boy + e {','i != boy + e + 1 {'),
+], 'metin': [
     ('ilk215','metin_bayt(s, 127) == 0 ve değil metin_icerir(s, alt) { ver hiç;',
      'metin_bayt(s, 127) == 0 ve değil metin_icerir(s, alt) { ver değer(0);'),
     ('sozluk_karsilastir','ilk < öteki { ver -1;', 'ilk < öteki { ver 1;'),

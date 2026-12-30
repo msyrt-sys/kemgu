@@ -26,6 +26,14 @@ static int parcalar(D *x,D *y){
     for(int j=0;j<x->n;j++)if(strcmp(((S*)x->v)[j],((S*)y->v)[j]))return 0;
     return 1;
 }
+#ifdef JSON
+CIFT(S,yaz215,int64_t);
+CIFT(S,oku215,S);
+CIFT(double,ondalik215,S);
+CIFT(S,kesirli64_kisa,double);
+CIFT(S,json_kesirli,double);
+static int bit_esit(double x,double y){return !memcmp(&x,&y,sizeof x);}
+#endif
 #ifdef METIN
 CIFT(int,ilk215,S,S);
 CIFT(int,sozluk_karsilastir,S,S);
@@ -145,6 +153,41 @@ int main(int argc,char **argv){
         int adet215=(int)(sec()%38)-2;
         MET(tekrarla,s,adet215);
         DIZIES(kod_noktalari,s);
+#endif
+#ifdef JSON
+        S sinir[]={"","0","-0","-0.0","-17","-1.25","1e-9","1E+","00","1.","-.1","-",
+          "9223372036854775807","9223372036854775808","-9223372036854775808",
+          "-9223372036854775809","[9223372036854775807,0]","1e999","   -12.00 ","42x",
+          "1.2345678901234567890","-1234567890123456789012345"};
+        char s[120],q[160];
+        int64_t t=((uint64_t)sec()<<32)|sec();
+        double x;memcpy(&x,&t,8);
+        if(i%2)x=(int32_t)sec()/10000.0;
+        if(i==0){t=INT64_MIN;x=-0.0;}
+        if(i==1){t=INT64_MAX;x=NAN;}
+        if(i==2)x=INFINITY;
+        if(i==3)x=-INFINITY;
+        MET(yaz215,t);
+        MET(kesirli64_kisa,x);
+        MET(json_kesirli,x);
+        if(isfinite(x)){
+            char *son;
+            double y=strtod(kesirli64_kisa(b,x),&son);
+            BAK(gidis_donus,! *son&&bit_esit(x,y));
+        }
+        if(i<sizeof sinir/sizeof *sinir)MET(oku215,sinir[i]);
+        snprintf(s,sizeof s,"%lld",(long long)t);
+        MET(oku215,s);
+        snprintf(s,sizeof s,"%d.%06u",(int32_t)sec()%100000000,sec()%1000000);
+        MET(oku215,s);
+        BAK(ondalik215,bit_esit(ondalik215(b,s),eski_ondalik215(a,s)));
+        for(int j=0;j<n;j++)s[j]="0123456789eE+-. "[sec()%16];
+        s[n]=0;
+        MET(oku215,s);
+        q[0]='"';
+        for(int j=0;j<n;j++)q[1+j]=i%2?'a'+sec()%26:1+sec()%255;
+        q[n+1]='"';q[n+2]=0;
+        MET(oku215,q);
 #endif
         kdl_bolge_serbest(a);kdl_bolge_serbest(b);
     }
