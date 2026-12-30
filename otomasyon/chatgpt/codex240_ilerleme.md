@@ -39,3 +39,10 @@ kullanılır. İlk yalın 139 çağrısında tarif yoktu. Taban ölçümü iki m
 - 16.49 · Ek denetim olarak `masa231_pc` 25 sn, 12 ekran ve 36 bozma. `ORNEK89=20 make calistir_x86_akicilik89` 89 sn, p95 belge 43,9416 ms (<200 ms), 52/52 HLT. `masa102.py terminal` ARM64 EL0 geçmiş, pano, Ctrl+C ve üç betik geçti.
 
 İlk yük turunda 184, 117 ve 127 önkoşulunda onar atlama metni var. Beşi 1 GiB veya altı RAM'de üst bellek sınaması, beşi 34. konuk sınamasının veri sayacı. Görev kapılarında atlama yok. Çalışma günlükleri yerel `build/d240/` altında.
+
+## Kapanış
+
+- 16.50 · İlk denetimde bayat görünen sabotaj envanterini `python3 -B tools/sabotaj/denetle.py --yaz`, iki haritayı `make -j1 uretilenler_yenile` ile yeniledim. Sabotaj158 yalnız cizim135.py için değişti. 1101 kayıt 1103 oldu. Çözülemeyen 374 kayıt sayısı değişmedi, hata yok. Geniş takım ölçümünün yaşı bu koşumda bilinmiyor.
+- 16.52 · Kısa kapı ardışık üç kez 7/7 geçti. Dört Python dosyasının derleme denetimi uyarısız. Seçicide masa100.py için eklediğim ilk birebir desen eski desenle çakıştı. `+tests/qemu/masa100.*` ile hem 100 hem 240 seçildi. Kapi178 ve üretilenler tekrar geçti.
+- 16.53 · Son seçim önizlemesinde 15 hedef var. Paralel koşum eki gereği `test_secili` çalıştırılmadı. Görev kapılarını tek tek çalıştırdım. Son denetimde seçici, yüzey, kayıt, sabotaj158, kapsam, masa240, belge bağları, taşınabilir tarifler ve lint geçti. 65 üretilen dosya güncel. Köprü dahil görevdeki tüm kapanış kapıları geçti.
+- Yaklaşık 48 dakika. `git diff --check 9fcc9054f` temiz. `git diff --name-only 9fcc9054f` içindeki 14 yol kapsamda. `f88e6c9c5` ile karşılaştırınca eklenen tek başka yol ilk commit'teki görev dosyası. Üç üretilen dosya son ayrı commit için ayrıldı.
