@@ -13966,6 +13966,8 @@ işlev kal_adresli(p: &değişken Ayr, n: tam32, ad: metin) -> mantıksal {
     değişken k = p.a_tk[n];
     eğer k == TK_SATIRICI_ASM { ver doğru; }
     eğer (k == TK_LAMBDA) veya ((k == TK_TEKLI) ve (bayt(p.a_deg[n], 0) == 38)) { ver srt_gecis(p, n, ad, yanlış) > 0; }
+    // [D-1700] `s.artir()`: `&değişken kendin` alan yöntem skaleri yazılı `&` olmadan adresiyle alır
+    eğer (k == TK_ERISIM) ve (p.a_tk[p.cocuk[p.a_cb[n]]] == TK_TANIMLAYICI) ve metin_esit(p.a_deg[p.cocuk[p.a_cb[n]]], ad) { ver doğru; }
     değişken i = 0;
     iken i < p.a_cs[n] { eğer kal_adresli(p, p.cocuk[p.a_cb[n] + i], ad) { ver doğru; } i = i + 1; }
     ver yanlış;

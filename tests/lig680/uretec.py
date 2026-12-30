@@ -238,7 +238,7 @@ class U:
                       20000003 if genis else 29, 26422447 if genis else 101])
         ust = (1 << 63) - 1 if genis else (1 << 31) - 1
         a = z.choice([2, 3, 5, 129, 3877, 48271, z.randrange(2, 1 << 31), 1 << 20])
-        if z.random() < .8:
+        if z.random() < .65:
             a = max(2, min(a, ust // c))
         b = z.choice([0, 1, 29573, z.randrange(1 << 20)])
         if z.random() < .8:
@@ -251,7 +251,7 @@ class U:
             ilk = ust
         kul = s.sec('c[i] = (s olarak tam32);', 'h[i] = (s olarak tam64);', 'eğer s % 3 == 0 { h[i] = (s olarak tam64) + 1; }', 'eğer (s olarak tam64) == 5 { ver 77; }',
                     'değişken q: tam32 = 0; iken q < 3 { h[i] = h[i] + (s olarak tam64); q = q + 1; }')
-        ek2 = s.sec('', '', 'eğer i == 5 { s = 3; }', 's = s + 1;', 'yaz_ek(&değişken s);')
+        ek2 = s.sec('', '', 'eğer i == 5 { s = 3; }', 's = s + 1;', 'yaz_ek(&değişken s);', 's.artir();')
         once = s.sec('', kul)
         return f'''dışa işlev is{f}(a: Dizi<kesirli64>, b: Dizi<kesirli64>, c: Dizi<tam32>, e: Dizi<tam32>, h: Dizi<tam64>, n: tam32, m: tam32) -> tam64 {{
     değişken s: {t} = {ilk};
@@ -271,6 +271,9 @@ class U:
 
 EK = '''işlev ek32(x: &değişken tam32) { güvensiz { *x = *x + 2; } }
 işlev ek64(x: &değişken tam64) { güvensiz { *x = *x + 2; } }
+özellik Artir { işlev artir(&değişken kendin); }
+uygula Artir için tam32 { işlev artir(&değişken kendin) { güvensiz { *kendin = *kendin + 2; } } }
+uygula Artir için tam64 { işlev artir(&değişken kendin) { güvensiz { *kendin = *kendin + 2; } } }
 '''
 IMZA = '(a: Dizi<kesirli64>, b: Dizi<kesirli64>, c: Dizi<tam32>, e: Dizi<tam32>, h: Dizi<tam64>, n: tam32, m: tam32) -> tam64 {'
 # Rastgele kurulması seyrek, her biri tek bir korumaya dayanan şerit gövdeleri.
