@@ -407,7 +407,7 @@ cli"# bozulan("~{memory}") } }
 }
 çıplak işlev kxs_fp_kur(yuva: tam64) {
     değişken p: tam64=kxs_fp_adres(yuva);
-    memset(p olarak *tam8,0,512);
+    kxm_doldur(p,0,512);
     // İlk dilimde tüm veri yazmaçları sıfır, FCW ve MXCSR varsayılan.
     kxm_y64(p,895);
     kxm_y64(p+24,8064);
@@ -620,7 +620,7 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
     cikti.hata_kodu=kxm_o64(kayit+KXS_HATA_OFS);
     cikti.rip=kxm_o64(kayit+KXS_RIP_OFS);
     cikti.cr2=kxm_o64(kayit+KXS_CR2_OFS);
-    memset(kayit olarak *tam8,0,KXS_KAYIT_BOYU);
+    kxm_doldur(kayit,0,KXS_KAYIT_BOYU);
 }
 
 // Yalnız gözetmen belleğindeki kayıt kullanılır. TSS.RSP0 önceki

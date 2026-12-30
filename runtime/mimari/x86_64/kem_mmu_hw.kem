@@ -29,6 +29,69 @@ sabit KMMU_FAULT_VA: tam64 = 1610612736;  // 0x60000000 (PD[256] boş → #PF)
     ver *p;
 }
 
+// Normal RAM'de kopya ve örtüşen taşıma aynı girişten geçer. MMIO ve DMA
+// için uygun değil. Geri yönde DF'yi hiç kurma, kesme her noktada gelebilir.
+çıplak işlev kxm_tasi(hedef: tam64, kaynak: tam64, n: tam64) {
+    eğer n<=0 veya hedef==kaynak { ver; }
+    eğer ((hedef-kaynak) olarak dtam64)<(n olarak dtam64) {
+        // Üstteki hedef henüz okunmamış baytları ezmesin.
+        güvensiz { satıriçi_asm {
+            mimari:x86_64 şablon:r#"movq $2,%rcx
+1:
+cmpq $$8,%rcx
+jb 2f
+subq $$8,%rcx
+movq ($1,%rcx),%rax
+movq %rax,($0,%rcx)
+jmp 1b
+2:
+testq %rcx,%rcx
+jz 4f
+3:
+decq %rcx
+movb ($1,%rcx),%al
+movb %al,($0,%rcx)
+jnz 3b
+4:"#
+            girdi("r",hedef) girdi("r",kaynak) girdi("r",n)
+            bozulan("~{rcx}") bozulan("~{rax}") bozulan("~{cc}") bozulan("~{memory}")
+        } }
+        ver;
+    }
+    güvensiz { satıriçi_asm {
+        mimari:x86_64 şablon:r#"movq $0,%rdi
+movq $1,%rsi
+movq $2,%rcx
+shrq $$3,%rcx
+cld
+rep movsq
+movq $2,%rcx
+andl $$7,%ecx
+rep movsb"#
+        girdi("r",hedef) girdi("r",kaynak) girdi("r",n)
+        bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rcx}")
+        bozulan("~{cc}") bozulan("~{dirflag}") bozulan("~{memory}")
+    } }
+}
+
+// Yalnız düşük baytı sekiz kez yinele. Son 0..7 bayt için aynı AL geçerli.
+çıplak işlev kxm_doldur(hedef: tam64, deger: tam32, n: tam64) {
+    eğer n<=0 { ver; }
+    değişken desen: tam64=((deger olarak tam64)&255)*72340172838076673;
+    güvensiz { satıriçi_asm {
+        mimari:x86_64 şablon:r#"movq $0,%rdi
+movq $1,%rcx
+shrq $$3,%rcx
+cld
+rep stosq
+movq $1,%rcx
+andl $$7,%ecx
+rep stosb"#
+        girdi("r",hedef) girdi("r",n) girdi("{ax}",desen)
+        bozulan("~{rdi}") bozulan("~{rcx}") bozulan("~{cc}") bozulan("~{dirflag}") bozulan("~{memory}")
+    } }
+}
+
 // CR3 oku (PML4 fiziksel tabanı) — `movq %cr3, $0`.
 çıplak işlev kxm_cr3_oku() -> tam64 {
     değişken x: tam64 = 0;

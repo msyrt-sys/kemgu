@@ -2,9 +2,17 @@
 #include <stdint.h>
 typedef unsigned char bayt;
 typedef uint64_t boy;
+#ifdef __x86_64__
+extern void kxm_tasi(void *, const void *, boy);
+extern void kxm_doldur(void *, int, boy);
+#define memcpy kxm_tasi
+#define memmove kxm_tasi
+#define memset kxm_doldur
+#else
 extern void *memcpy(void *, const void *, boy);
 extern void *memmove(void *, const void *, boy);
 extern void *memset(void *, int, boy);
+#endif
 extern _Bool kdl_metin_esit(const void *, const void *);
 
 #ifdef __x86_64__
@@ -36,7 +44,28 @@ static bayt a[M+4096] __attribute__((aligned(4096)));
 static bayt b[M+4096] __attribute__((aligned(4096)));
 __attribute__((noinline)) void isaret(void) { __asm__ volatile("" ::: "memory"); }
 
+#ifdef __x86_64__
+static void temel(void) {
+    for (int i=0; i<96; ++i) a[i]=i+1;
+    memcpy(b+1,a+3,49);
+    if (b[1]!=4 || b[49]!=52 || b[50]) sonuc("kopya");
+    memmove(b+4,b+1,49);
+    if (b[4]!=4 || b[52]!=52 || b[53]) sonuc("geri");
+    memmove(b,b+4,49);
+    if (b[0]!=4 || b[48]!=52) sonuc("ileri");
+    memset(b+1,0x1ad,17);
+    if (b[1]!=173 || b[17]!=173 || b[18]!=22) sonuc("dolgu");
+    b[0]=0;
+    if (kdl_metin_esit(a,b)) sonuc("fark");
+    a[0]=0;
+    if (!kdl_metin_esit(a,b)) sonuc("nul");
+}
+#endif
+
 int main(void) {
+#ifdef __x86_64__
+    temel();
+#endif
     for (boy i=0; i<sizeof(a); ++i) a[i] = b[i] = 37;
     for (boy n=1; n<=M; n*=2) {
         isaret(); memcpy(b,a,n);

@@ -25,6 +25,8 @@ def islev(p, ad):
 
 def kaynak(x):
     metin = X/'kem_gc_yurut.kem' if x else Path('runtime/mimari/arm64/kem_vfs_hw.kem')
+    if x:
+        return ''.join(islev(X/'kem_mmu_hw.kem', ad) for ad in ('kxm_tasi', 'kxm_doldur')) + islev(metin, 'kdl_metin_esit')
     return ''.join(islev(Path('runtime/kem_heap.kem'), ad)
                    for ad in ('memcpy', 'memmove', 'memset')) + islev(metin, 'kdl_metin_esit')
 
