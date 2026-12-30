@@ -19,6 +19,9 @@ def ana(args):
   kemgu [--gelistir] derle DOSYA -o PROGRAM
   kemgu --lsp""")
         return 0
+    if args == ["--lsp"]:
+        import sunucu
+        return sunucu.baslat(KOK / "bin/kemgu", KOK)
     if args[:1] == ["bicim"]:
         import bicim
         bicim.KEMGU = KOK / "bin/kemgu"

@@ -1,6 +1,8 @@
 """Hazır konak derleyicisiyle çevrimdışı Linux ilk saat arşivini üret."""
 import argparse
 from hashlib import sha256
+from io import BytesIO
+from zipfile import ZipFile
 import os
 from pathlib import Path
 import platform
@@ -30,6 +32,21 @@ def ornek(ad):
     return re.findall(rb"^```kemgu\n(.*?)^```$", oku(ad), re.M | re.S)[0]
 
 
+def uzanti():
+    # Depodaki bağımsız VSIX'i değiştirmeden kurulu oturuma iki sağlayıcı ekle.
+    cikti = BytesIO()
+    with ZipFile(BytesIO(vsix())) as giris, ZipFile(cikti, "w") as hedef:
+        for uye in giris.infolist():
+            veri = giris.read(uye)
+            if uye.filename == "extension/istemci.js":
+                nokta = b"    baslat();\n    let kapanis;"
+                if veri.count(nokta) != 1:
+                    raise ValueError("İstemci başlangıcı değişmiş")
+                veri = veri.replace(nokta, oku("tools/kurulum/saglayicilar.js") + nokta)
+            hedef.writestr(uye, veri)
+    return cikti.getvalue()
+
+
 def icerik(ara):
     # Kök yapımın hata ayıklama bilgili nesnesinde yerel yollar bulunabilir.
     denetle()
@@ -45,9 +62,11 @@ def icerik(ara):
         "kur.sh": (0o755, oku("tools/surum/kur.sh")),
         "clang_denetle.py": (0o644, oku("tools/kurulum/clang_denetle.py")),
         "komut.py": (0o644, oku("tools/surum/kemgu")),
+        "kemgu_sozcukler.json": (0o644, oku("tools/editor/kemgu_sozcukler.json")),
+        **{ad: (0o644, oku("tools/lsp/" + ad)) for ad in ("sunucu.py", "belge.py", "sorgu.py")},
         "bicim.py": (0o644, oku("tools/arac222/bicim.py")),
         "editor/settings.json": (0o644, oku("tools/kurulum/settings.json")),
-        "editor/kemgu.vsix": (0o644, vsix()),
+        "editor/kemgu.vsix": (0o644, uzanti()),
         "ornekler/ilk.kem": (0o644, ornek("README.md")),
         "ornekler/sirala.kem": (0o644, ornek("belgeler/kitap/12-stdlib.md")),
     }
