@@ -12,6 +12,7 @@ belge220: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@python3 -IB -X utf8 tests/belge220/tani.py
 	@python3 -IB -X utf8 tests/belge220/kitaplik.py
 	@python3 -IB -X utf8 tests/belge220/ilk.py --metin
+	@python3 -IB -X utf8 tests/belge220/sade.py
 
 # Temiz derleme ayrıdır. Takımın kurulum kapısı tohumu zaten kurar.
 belge220_ilk: | $(BUILD)

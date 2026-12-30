@@ -39,3 +39,12 @@ paralel koşum eki gereği başlatmadım. Doğrudan bölüm denetimi için
   değişiklik ve her iki çıktının bağlantısı kuruldu. Çelişen çıktı,
   değişmeyen kaynak ve eski build dizini reddedildi. Ayrı temiz
   koşumda paketler zaten kurulu. İnternet ve fiziksel aygıt yok.
+- 09.22 · 4. Temiz Linux ARM64 kurulumu 419 saniyede tamamlandı.
+  Yeni kurucu, derleyici ve çalışma zamanı ile önce 42, sonra 21.
+  Dil sunucusundan başlatma ve kapanış yanıtı geldi. Seçim yine hız185
+  yüzünden kırmızı. Dört seçimde tam takım yok.
+- 09.22 · 5. 28 metinde 18 sözcüğü aşan cümle denetimi. 16. dersteki
+  20 sözcüklü cümleyi böldüm. 23 kısaltma, altı sayı, 20 karar,
+  masaüstü, kabuk ve altı uygulama geçti. Uzun cümle, kayıp açıklama,
+  eski sayı, yanlış çapa, tuş ve kabuk yanıtı bozmaları kırmızı.
+  `calistir_belge154` ve `belge220` geçti.

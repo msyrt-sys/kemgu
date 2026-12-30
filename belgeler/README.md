@@ -6,6 +6,7 @@ bir sanal makine açabilirsin. Bir dil kuralında farklı anlatımlarla karşıl
 
 ## İlk kez deneyen
 
+- [İlk günün sonunda bir program yaz](Ilk_Gun.md)
 - [KEMGU ile ilk program](../README.md)
 - [Linux paketinden ilk program](Kurulum_Paket.md)
 - [Kaynak koddan derleme](kurulum/README.md)
@@ -83,6 +84,7 @@ Dilin hangi birleşimlerde ölçüldüğü [doğruluk matrisinde](../docs/driver
 
 ## İşletim sistemi kullanan
 
+- [Masaüstünde kısa bir tur](kullanici/masa_turu.md)
 - [KEMGU-OS ile ilk gün](kullanici/ilk_gun.md)
 - [Masaüstü kısayolları](kullanici/kisayollar.md)
 - [Kabuk komut dizini](kullanici/komutlar.md)

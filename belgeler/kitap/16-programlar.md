@@ -166,9 +166,9 @@ KEMGU GET ve HEAD isteklerini yanıtlar. Sadece kendi düz metin dosyalarını
 içeren, sembolik bağ olmayan bir www dizini kullan.
 
 **Zamanlayıcı** · 11. dersteki özellik sınırını öbek sıralamasında bul.
-`dene zaman '7 100'` tohum 7 ile 100 iş üretir. Çıktı sırayla bitiş
-zamanı, meşgul süre, toplam bekleme, en uzun bekleme, en kalabalık
-kuyruğun boyu ve yürütme sırasının sayısal özetidir.
+`dene zaman '7 100'` tohum 7 ile 100 iş üretir. Önce bitiş zamanı,
+meşgul süre, toplam bekleme ve en uzun bekleme görünür. Ardından en
+kalabalık kuyruğun boyu ve yürütme sırasının sayısal özeti gelir.
 
 ## Üç ek okuma
 
