@@ -258,6 +258,7 @@ yapı MasaSimgeSurukle { simge: seçimlik<MasaSimge>; x: tam32; y: tam32; hareke
 yapı MasaHarf { glif: tam64; on: tam32; arka: tam32; }
 yapı MasaIcerik {
     harfler: Dizi<MasaHarf>;
+    simge_sinir: PencereAlan;
     font: PsfFont; ascii: Dizi<tam32>; vurus: Dizi<tam64>; olcu: Dizi<tam32>; glifler: tam64; oturumlar: Dizi<MasaTerminal>;
     denetimler: mantıksal; tema: tam32; yumusak: mantıksal; klip_sol: tam32; klip_sag: tam32;
     bos_kimlik: tam32; bos_bas: tam32;
@@ -364,7 +365,7 @@ işlev term_kur(cwd: metin, adet: tam32, denetimler: mantıksal) -> sonuç<MasaI
             }
             i=i+1;
         }
-        ver tamam(MasaIcerik {font:f,ascii:ascii,vurus:vurus,olcu:[-1,0,-1,0,0],harfler:dizi_olustur(TERM_GEN_AZAMI),glifler:glifler,oturumlar:ts,denetimler:denetimler,tema:0,yumusak:yanlış,klip_sol:0,klip_sag:MASA_TAM_GEN,bos_kimlik:-1,bos_bas:0,cizilen:0,gorunen:dizi_al(ts,0),simge_sec:0,simgeler:[],kutu_ad:[utf8_coz("Hata"),utf8_coz("Onay"),utf8_coz("Kapat"),utf8_coz("Onayla"),utf8_coz("Vazgeç")],bildirim:[],bildirim_kodlari:masa_bildirim_kodlari(),gecis:PencereGecis {sira:[],adet:0},gecis_acik:yanlış,kesit:masa_dikdortgen(0,0,0,0),kesit_ciz:yanlış});
+        ver tamam(MasaIcerik {font:f,ascii:ascii,vurus:vurus,olcu:[-1,0,-1,0,0],harfler:dizi_olustur(TERM_GEN_AZAMI),glifler:glifler,oturumlar:ts,denetimler:denetimler,tema:0,yumusak:yanlış,klip_sol:0,klip_sag:MASA_TAM_GEN,bos_kimlik:-1,bos_bas:0,cizilen:0,gorunen:dizi_al(ts,0),simge_sec:0,simgeler:[],simge_sinir:masa_dikdortgen(0,0,0,0),kutu_ad:[utf8_coz("Hata"),utf8_coz("Onay"),utf8_coz("Kapat"),utf8_coz("Onayla"),utf8_coz("Vazgeç")],bildirim:[],bildirim_kodlari:masa_bildirim_kodlari(),gecis:PencereGecis {sira:[],adet:0},gecis_acik:yanlış,kesit:masa_dikdortgen(0,0,0,0),kesit_ciz:yanlış});
     } }
 }
 işlev term_glif(f: PsfFont, kod: tam32) -> tam32 {
@@ -1627,7 +1628,7 @@ işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 
         yaz=yaz+a; oku=oku+b; h=h-1; j=j+1;
     }
 }
-// Çift pikseli dört kez yaz. Artan tek pikseli genel yol taşısın.
+// Her adımda sekiz piksel çifti yaz. Artan tek pikseli genel yol taşısın.
 çıplak işlev masa_doldur(c: Yuzey,x: tam32,y: tam32,g: tam32,h: tam32,renk: tam32) {
     değişken p: tam64=yuzey_alan_adresi(c,x,y,g,h);
     değişken adim: tam64=0;
@@ -1646,7 +1647,14 @@ işlev term_olay_bekle(olay: tam64,liste: tam64,adet: tam64,ms: tam64) -> tam64 
     değişken j: tam32=0;
     iken j<h {
         değişken i: tam64=0;
-        iken i+4<=n {
+        iken i+8<=n {
+            term_sayi_koy(p,i,v); term_sayi_koy(p,i+1,v);
+            term_sayi_koy(p,i+2,v); term_sayi_koy(p,i+3,v);
+            term_sayi_koy(p,i+4,v); term_sayi_koy(p,i+5,v);
+            term_sayi_koy(p,i+6,v); term_sayi_koy(p,i+7,v);
+            i=i+8;
+        }
+        eğer i+4<=n {
             term_sayi_koy(p,i,v); term_sayi_koy(p,i+1,v);
             term_sayi_koy(p,i+2,v); term_sayi_koy(p,i+3,v);
             i=i+4;
@@ -2090,6 +2098,8 @@ işlev masa_simge_satiri(baglam: tam64,taban: tam64,y: tam32,sol: tam32,sag: tam
     eğer baglam==0 { ver 0; }
     güvensiz {
         değişken ptr: *MasaIcerik=baglam olarak *MasaIcerik;
+        değişken a: PencereAlan=(*ptr).simge_sinir;
+        eğer y<a.y veya y>=a.y+a.yuk veya sol>=a.x+a.gen veya sag<=a.x { ver 0; }
         için simge: (*ptr).simgeler {
             değişken sat: tam32=y-simge.y;
             eğer simge.tur==(*ptr).simge_sec ve sat>= -4 ve sat<MASA_SIMGE_YUK+4 {
@@ -2175,7 +2185,22 @@ işlev masa_simgeleri_sigar(baglam: tam64,m: &PencereMasa) {
             }
             c.x=cc.x; c.y=cc.y; dizi_yaz(xs,2,c);
         }
+        (*p).simge_sinir=masa_simge_sinir(xs);
     }
+}
+// Seçim kenarını da kapsa. Simge konumları değişene kadar sabit.
+işlev masa_simge_sinir(xs: Dizi<MasaSimge>) -> PencereAlan {
+    değişken ust: tam32=1440;
+    değişken alt: tam32=0;
+    değişken sol: tam32=MASA_EN_GEN;
+    değişken sag: tam32=0;
+    için s: xs {
+        ust=masa_alt(ust,s.y-4);
+        alt=masa_ust(alt,s.y+MASA_SIMGE_YUK+4);
+        sol=masa_alt(sol,s.x-4);
+        sag=masa_ust(sag,s.x+masa_ust(MASA_SIMGE_ADIM,MASA_SIMGE_GEN));
+    }
+    ver masa_dikdortgen(sol,ust,sag-sol,alt-ust);
 }
 işlev masa_simgeler(baglam: tam64,m: &PencereMasa,is: tam64,kurulu: mantıksal) {
     eğer baglam==0 { ver; }
@@ -2229,6 +2254,7 @@ işlev masa_simge_tasi(baglam: tam64,tur: tam32,hedef: PencereAlan,is: tam64,kur
             term_sayi_koy(is,(2*i+1) olarak tam64,simge.tercih_y olarak tam64);
             i=i+1;
         }
+        (*p).simge_sinir=masa_simge_sinir(xs);
         eğer kurulu {
             değişken fd: tam64=sis_ac(MASA_SIMGE_KAYDI,11);
             eğer fd>=0 {

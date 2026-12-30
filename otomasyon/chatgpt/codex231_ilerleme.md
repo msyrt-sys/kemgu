@@ -41,3 +41,9 @@ Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı.
    örtüştürdüm. Komutlar TCG'de, sayaç gerektirmeyen dizide hızlandırıcı
    otomatik. Hazır çekirdek ve ELF isabeti ile 4,37 ve 8,38 sn.
    Seçici test_tumu. Kapı haritası ve üretilenler kapanışta.
+
+7. 12.54 — İkinci tur. En pahalı üç olay belge, açılış ve taşıma.
+   Simgelerin zarfı konumla birlikte güncelleniyor. Dolgu döngüsü sekiz
+   çift yazıyor. ARM açılış 8517927 → 7062780, taşıma 5475004 → 4758440,
+   belge 10125521 → 9955059 (%3 altı). Hazır çekirdek, yeni ELF'lerle
+   ARM 43,39 sn, PC 37,17 sn. Her iki kapı ve 10000 olay geçti. Seçici test_tumu.
