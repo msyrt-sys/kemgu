@@ -54,3 +54,27 @@ Dört açılış, FAT ve bozuk imaj geçti. 31,51 sn.
 Ek tur 3 · 01.38 · Önceki turun en pahalı üç tuşu F11, F8 ve F7.
 Mevcut bayt kopyasıyla sırasıyla 11.839, 9.222 ve 9.462 komut.
 Dört ARM64 açılışı 20,02 sn. PC ELF 1.564.816 bayt.
+
+## Kapanış
+
+Kalıcı sürümde 12 tuş toplamı 113.514 → 75.036 → 51.855 komut.
+İlk turdan son tura %54,32 azalma. Ayrıntılar
+[bulgularda](../../docs/drivers/codex274_bulgular.md).
+Üretim ARM64 ELF 1.378.392, x86_64 ELF 1.564.816 bayt.
+PC artışı 4.184 bayt. Derleyici kusuru gözlenmedi.
+
+Kapanışta aynı kaynakla önceden kurulmuş ARM çekirdeği kullanıldı.
+Hedefler sırayla, TCG ve ELF önbelleğiyle çalıştı. Her satır rc 0.
+
+| Hedef | Saniye | Denetim |
+|---|---:|---|
+| calistir_ayar274 | 41,57 | 2 mimari × 4 açılış, FAT ve eski okuyucu |
+| calistir_olcek270 | 49,13 | 400/400, geçiş hatası yok |
+| calistir_masa261 | 40,28 | 48/48, ikinci açılış |
+| calistir_masa254 | 27,38 | 42/42, FAT |
+| calistir_masa248 | 49,54 | 7 ölçüm, 1000 aç-kapa, 27 bozma |
+| calistir_x86_masa100 | 74,93 | Dört iş, kalıcı ayarlar dahil |
+| calistir_chatgpt_kopru | 72,84 | Kart ve 323 test |
+| tests/ayar274/boz.py | 21,71 | Büyük ekran kontrolü dahil 13 bozma, 17 beklenen ret |
+| tests/ayar274/klavye.py | 2,08 | Üretim ARM64 ELF, virtio, PSF ve FAT |
+| dalga43_masaustu.py --senaryo ayar-efi-d49 | 14,42 | PC F12, NTP, sürücü ve geçersiz giriş, iki açılış |
