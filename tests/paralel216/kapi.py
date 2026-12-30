@@ -4,6 +4,7 @@ import subprocess as sp
 import tempfile
 import os
 import sys
+import re
 
 from olc import DIZIN, derle, kos, oku
 
@@ -68,7 +69,20 @@ def havuz(td):
     print("HAVUZ216 OK · eşik, açma, birleştirme, tam ve kısmi ret")
 
 
+def ornekler(td):
+    md = oku("../../docs/drivers/codex216_kullanim.md")
+    bloklar = re.findall(r"```kemgu\n(.*?)```\n```cikti\n(.*?)```", md, re.S)
+    if len(bloklar) != 2:
+        raise ValueError("Örnek sayısı")
+    for i, (kod, bekle) in enumerate(bloklar):
+        p = kos(derle(td, f"ornek{i}", kod, False))
+        if p.stdout.decode().splitlines() != bekle.splitlines():
+            raise ValueError(("Örnek çıktısı", i, p.stdout))
+    print("ÖRNEK216 OK · 2 program")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir="build") as d:
         dene(Path(d))
         havuz(Path(d))
+        ornekler(Path(d))

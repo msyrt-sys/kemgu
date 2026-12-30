@@ -29,3 +29,8 @@ Seçici önce çalıştırmasız denetleniyor. Tam takımı seçtiğinde yalnız
    ve 32 parça, toplam 2²⁵ adım. İlk çeyrek ağırsa 26,68 → 9,87 ms,
    tek öğe ağırsa 26,42 → 26,40 ms. İki kez 65536 öğe aynı.
    Küçük parçada y+1 bozması ilk dağılımda kırmızı. Seçim `test_tumu`.
+6. 09.07 · İki örnek dış modül olarak derlenip çalıştı. Kareyi iki katına
+   çevirince 14/10/1 yerine 8/4/-2 geldi, kapı kırmızı. Seçim `test_tumu`.
+   KAPSAM bağımsız bir belgeler/ dosyasına izin vermediğinden örneklerin
+   sayfası docs/drivers/codex216_kullanim.md içinde. Üretilen sözleşme
+   dizini belgeler/stdlib/README.md içinden iki modül de buraya bağlanır.
