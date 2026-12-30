@@ -1,0 +1,46 @@
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_BAGLI, tcp_yeni, tcp_baslik, tcp_bas_yaz, tcp_al };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+// Türlü yuva deneyi. Aynı başlıkları önce kabuktaki al/değiştir/yaz
+// yöntemiyle, ardından doğrudan alan başvurusuyla işle.
+yapı Yuva230 { bag: TcpBag; }
+işlev kopyali230(y: &değişken Yuva230,v: &TcpBaslik,b: Dizi<dtam8>) {
+    değişken s: TcpBag=y.bag;
+    tcp_al(&değişken s,v,b,0,5);
+    y.bag=s;
+}
+işlev yerinde230(y: &değişken Yuva230,v: &TcpBaslik,b: Dizi<dtam8>) {
+    tcp_al(&değişken y.bag,v,b,0,5);
+}
+işlev kur230() -> Yuva230 {
+    değişken s: TcpBag=tcp_yeni(1,2,10,20,0,bayt_sifir(4096),bayt_sifir(4096));
+    s.durum=TCP_BAGLI;
+    ver Yuva230 {bag:s};
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken a: Yuva230=kur230();
+    değişken b: Yuva230=kur230();
+    değişken p: Dizi<dtam8> =bayt_sifir(64);
+    değişken n: tam32=tcp_bas_yaz(p,0,16,2,1,20,10,0,0,16,1024);
+    değişken v: TcpBaslik=tcp_baslik(p,0,n,2,1);
+    eğer v.h!=20 { ver 40; }
+    değişken i: tam64=0;
+    değişken bas: tam64=masa_profil_saat();
+    iken i<256 {
+        v.seq=i*16;
+        kopyali230(&değişken a,&v,p);
+        i=i+1;
+    }
+    bildir("kopyali ",bas);
+    i=0; bas=masa_profil_saat();
+    iken i<256 {
+        v.seq=i*16;
+        yerinde230(&değişken b,&v,p);
+        i=i+1;
+    }
+    bildir("yerinde ",bas);
+    // Python: 256*16=4096, pencere tamamen doldu.
+    eğer a.bag.beklenen!=4096 veya b.bag.beklenen!=4096 veya a.bag.rx_boy!=b.bag.rx_boy veya b.bag.rx_boy!=4096 { ver 41; }
+    eğer a.bag.pencere!=1024 veya b.bag.pencere!=1024 veya değil b.bag.onay { ver 42; }
+    ver 0;
+}

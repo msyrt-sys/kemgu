@@ -16,10 +16,19 @@ def olc(arm):
         return olc227.kos(Path(td).resolve(), PC, arm, olc227.OKU(D/'olc.kem.in'), ADET)
 
 
+def yuva(arm):
+    with TemporaryDirectory(dir='build', prefix='yuva230-') as td:
+        return olc227.kos(Path(td).resolve(), PC, arm, olc227.OKU(D/'yuva.kem.in'),
+                          dict(kopyali=256, yerinde=256))
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     for arm in (True, False):
+        if '--yuva' in sys.argv:
+            yuva(arm)
+            continue
         olc(arm)
         if '--kayit' in sys.argv:
             olc227.mikro(arm, PC)

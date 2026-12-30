@@ -9,3 +9,8 @@ geniş takım ve dayanıklılık koşulmadı. Teslim takımını entegrasyon ko�
   16 MiB/yön + 1000 kısa bağ, al/yaz 4,5401/7,4243 komut/bayt, düşen 0.
   Yerel x86 Linux imajı yok. Karşılaştırma için Dalga 213'ün kayıtlı Linux
   konuk ölçümü kullanıldı. Seçici yeni dosyalar için test_tumu seçti, koşulmadı.
+- 2 · 256 dilimlik türlü yuva deneyinde kopyalı → yerinde ARM64
+  524 → 333, x86_64 591 → 352 komut/dilim. Yerinde alımı çıkarma → 41.
+  Üretim engeli G672. ag_tcp_girdi ve ag_tcp_adim kapsam dışında.
+  Ham yuva için &değişken *p T022, doğrudan p T001, dönüşüm E002.
+  Seçici test_tumu seçti, yalnız bölüm sınamaları koşuldu.
