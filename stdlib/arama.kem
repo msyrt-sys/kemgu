@@ -154,3 +154,15 @@ genel işlev ust_sinir<T>(xs: Dizi<T>, hedef: T) -> tam32 {
 /// 1
 /// 3
 /// @son
+/// @örnek Bulunamayan hedef ile sıfırıncı indis
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [2, 4];
+///     eşleş ikili_ara(d, 3) {
+///         değer(i) => { yazdir_tam(i); }
+///         hiç => { yazdir_metin("bulunamadı"); }
+///     }
+///     ver 0;
+/// }
+/// @çıktı
+/// bulunamadı
+/// @son

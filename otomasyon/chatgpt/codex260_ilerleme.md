@@ -66,3 +66,10 @@ zaman sıfır, arama, metin ve sayisal birer değişikliği yakaladı.
 Negatif bit sayımı ile sıfırın genişliği, kesitin iki ucunun kırpılması
 ve yüzyıl başı istisnaları altı ilave değişikliği ayırdı. Sonuç 9/12.
 Başvuru 49 program ve 3324 bağla 8,34 sn. Seçim yalnız tam takım.
+
+## Ek tur 3
+
+21.14 TSİ. Yeniden sıralamada birer değişiklik yakalayan arama, metin
+ve sayisal seçildi. Olmayan hedef, boş metin ve boş dizinin ortalaması
+ile sonuç 12/12. Aynı son kaynak üzerinden turlar 3, 9, 12. Başvuru
+52 program, 3334 bağ, 15 bozma ve 37 IR ile 8,47 sn. Seçim yalnız tam takım.

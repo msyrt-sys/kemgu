@@ -82,6 +82,9 @@ def olc(ms, ekler):
 
 
 EKLER = {
+    "Bulunamayan hedef ile sıfırıncı indis": 3,
+    "Boş metni seçimliğe çevirme": 3,
+    "Boş dizi ile sıfır ortalamayı ayırma": 3,
     "Sıfır ve negatif girdileri ayırma": 2,
     "İki ucu da taşan kesit": 2,
     "Yüzyıl başında şubat": 2,
@@ -89,4 +92,6 @@ EKLER = {
 
 
 if __name__ == "__main__":
-    olc(belge.moduller(), EKLER)
+    sayim = olc(belge.moduller(), EKLER)
+    if len(sayim) != 12 or not all(sayim.values()):
+        raise SystemExit("Eksik veya sessiz bozma")

@@ -55,11 +55,11 @@
 <article id="dizi_say"><h3><a href="#dizi_say">dizi_say</a></h3>
 <p>xs öğelerinin sayısını verir.</p><pre>genel işlev dizi_say(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Boşsa 0.</p>
-<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#ornek-2">Örnek 2 · Boş dizi ile sıfır ortalamayı ayırma</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="dizi_ortalama"><h3><a href="#dizi_ortalama">dizi_ortalama</a></h3>
 <p>xs ortalamasını sıfıra doğru keser.</p><pre>genel işlev dizi_ortalama(xs: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Boşsa 0.</p>
-<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#icerik">İçindekiler</a></div></article>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Bir örneklemi özetleme</a> <a href="#ornek-2">Örnek 2 · Boş dizi ile sıfır ortalamayı ayırma</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="dizi_min"><h3><a href="#dizi_min">dizi_min</a></h3>
 <p>xs içindeki en küçük öğeyi seçer.</p><pre>genel işlev dizi_min(xs: Dizi&lt;tam32&gt;) -&gt; seçimlik&lt;tam32&gt;</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
@@ -133,6 +133,24 @@ işlev main() -&gt; tam32 {
 2
 2
 6
+</pre></section>
+<section id="ornek-2"><h2>Örnek 2 · Boş dizi ile sıfır ortalamayı ayırma</h2>
+<div class="baglar"><a href="#dizi_say">dizi_say</a> <a href="#dizi_ortalama">dizi_ortalama</a></div>
+<pre class="program"><code>kullan stdlib::temel::sayisal::*;
+işlev main() -&gt; tam32 {
+    değişken bos: Dizi&lt;tam32&gt; = [];
+    değişken dengeli: Dizi&lt;tam32&gt; = [-1, 1];
+    yazdir_tam(dizi_say(bos));
+    yazdir_tam(dizi_ortalama(bos));
+    yazdir_tam(dizi_say(dengeli));
+    yazdir_tam(dizi_ortalama(dengeli));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>0
+0
+2
+0
 </pre></section>
 </main>
 <footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>

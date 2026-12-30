@@ -1259,3 +1259,14 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
 /// su-çay
 /// çay
 /// @son
+/// @örnek Boş metni seçimliğe çevirme
+/// işlev main() -> tam32 {
+///     eşleş sarmala("") {
+///         değer(s) => { yazdir_tam(uzunluk(s)); }
+///         hiç => { yazdir_metin("boş"); }
+///     }
+///     ver 0;
+/// }
+/// @çıktı
+/// boş
+/// @son

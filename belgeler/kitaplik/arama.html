@@ -38,7 +38,7 @@
 <article id="ikili_ara"><h3><a href="#ikili_ara">ikili_ara</a></h3>
 <p>Artan xs dizisinde hedefin bir indisini bulur.</p><pre>genel işlev ikili_ara&lt;T&gt;(xs: Dizi&lt;T&gt;, hedef: T) -&gt; seçimlik&lt;tam32&gt;</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Sıralı dizi gerekir, bulunamazsa hiç.</p>
-<div class="baglar"><a href="#ornek-1">Örnek 1 · Aynı değerin sınırlarını bulma</a> <a href="#icerik">İçindekiler</a></div></article>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Aynı değerin sınırlarını bulma</a> <a href="#ornek-2">Örnek 2 · Bulunamayan hedef ile sıfırıncı indis</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="alt_sinir"><h3><a href="#alt_sinir">alt_sinir</a></h3>
 <p>Hedeften küçük olmayan ilk öğenin indisini verir.</p><pre>genel işlev alt_sinir&lt;T&gt;(xs: Dizi&lt;T&gt;, hedef: T) -&gt; tam32</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Sıralı dizide böyle bir öğe yoksa dizinin boyu.</p>
@@ -71,6 +71,20 @@ işlev main() -&gt; tam32 {
 3
 1
 3
+</pre></section>
+<section id="ornek-2"><h2>Örnek 2 · Bulunamayan hedef ile sıfırıncı indis</h2>
+<div class="baglar"><a href="#ikili_ara">ikili_ara</a></div>
+<pre class="program"><code>kullan stdlib::arama::*;
+işlev main() -&gt; tam32 {
+    değişken d: Dizi&lt;tam32&gt; = [2, 4];
+    eşleş ikili_ara(d, 3) {
+        değer(i) =&gt; { yazdir_tam(i); }
+        hiç =&gt; { yazdir_metin(&quot;bulunamadı&quot;); }
+    }
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>bulunamadı
 </pre></section>
 </main>
 <footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>

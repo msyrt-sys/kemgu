@@ -265,3 +265,19 @@ genel işlev dizi_aralik(xs: Dizi<tam32>) -> tam32 {
 /// 2
 /// 6
 /// @son
+/// @örnek Boş dizi ile sıfır ortalamayı ayırma
+/// işlev main() -> tam32 {
+///     değişken bos: Dizi<tam32> = [];
+///     değişken dengeli: Dizi<tam32> = [-1, 1];
+///     yazdir_tam(dizi_say(bos));
+///     yazdir_tam(dizi_ortalama(bos));
+///     yazdir_tam(dizi_say(dengeli));
+///     yazdir_tam(dizi_ortalama(dengeli));
+///     ver 0;
+/// }
+/// @çıktı
+/// 0
+/// 0
+/// 2
+/// 0
+/// @son

@@ -1,6 +1,6 @@
 yol	modül	genel ad	işlev	tip	örnekli ad	program	kaynak
 belgeler/kitaplik/ag.html	stdlib::ag	7	5	2	7	1	stdlib/ag.kem
-belgeler/kitaplik/arama.html	stdlib::arama	6	6	0	6	1	stdlib/arama.kem
+belgeler/kitaplik/arama.html	stdlib::arama	6	6	0	6	2	stdlib/arama.kem
 belgeler/kitaplik/bariyer.html	stdlib::bariyer	4	3	1	4	1	stdlib/bariyer.kem
 belgeler/kitaplik/bit.html	stdlib::bit	10	10	0	10	2	stdlib/bit.kem
 belgeler/kitaplik/buyuk_sayi.html	stdlib::buyuk_sayi	5	5	0	5	1	stdlib/buyuk_sayi.kem
@@ -26,7 +26,7 @@ belgeler/kitaplik/kripto-sha512.html	stdlib::kripto::sha512	2	2	0	0	0	stdlib/kri
 belgeler/kitaplik/kripto-sifre.html	stdlib::kripto::sifre	11	11	0	0	0	stdlib/kripto/sifre.kem
 belgeler/kitaplik/kuyruk.html	stdlib::kuyruk	7	7	0	7	1	stdlib/kuyruk.kem
 belgeler/kitaplik/matris.html	stdlib::matris	11	11	0	11	1	stdlib/matris.kem
-belgeler/kitaplik/metin.html	stdlib::metin	40	40	0	40	3	stdlib/metin.kem
+belgeler/kitaplik/metin.html	stdlib::metin	40	40	0	40	4	stdlib/metin.kem
 belgeler/kitaplik/obek.html	stdlib::obek	7	7	0	7	1	stdlib/obek.kem
 belgeler/kitaplik/opsiyonel.html	stdlib::opsiyonel	21	21	0	21	1	stdlib/opsiyonel.kem
 belgeler/kitaplik/paralel.html	stdlib::paralel	8	8	0	8	1	stdlib/paralel.kem
@@ -41,6 +41,6 @@ belgeler/kitaplik/tablo.html	stdlib::tablo	8	8	0	8	1	stdlib/tablo.kem
 belgeler/kitaplik/temel-denetli.html	stdlib::temel::denetli	5	5	0	5	2	stdlib/temel/denetli.kem
 belgeler/kitaplik/temel-karsilastir.html	stdlib::temel::karsilastir	12	12	0	12	1	stdlib/temel/karsilastir.kem
 belgeler/kitaplik/temel-matematik.html	stdlib::temel::matematik	28	28	0	28	2	stdlib/temel/matematik.kem
-belgeler/kitaplik/temel-sayisal.html	stdlib::temel::sayisal	15	15	0	15	1	stdlib/temel/sayisal.kem
+belgeler/kitaplik/temel-sayisal.html	stdlib::temel::sayisal	15	15	0	15	2	stdlib/temel/sayisal.kem
 belgeler/kitaplik/yigin.html	stdlib::yigin	8	8	0	8	1	stdlib/yigin.kem
 belgeler/kitaplik/zaman.html	stdlib::zaman	8	8	0	8	2	stdlib/zaman.kem
