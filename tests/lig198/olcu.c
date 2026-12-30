@@ -218,10 +218,16 @@ static void kos(Satir a,int boy,int prova){
 #if defined(UYUM) || defined(DOSYA) || defined(AG)
                 continue;
 #endif
+#ifdef LIG206
+                // İlk çağrının sayfa maliyeti kolların tur sayısını değiştirmesin.
+                // Aynı girdiyle yalnız salt okunur çağrıları yinele.
+                if(strcmp(a.girdi,"yerinde"))tur[k]=boy>=262144?1:262144/boy;
+#else
                 if(ns[k][0]>500000000)tekrar=1;
                 if(!strstr(a.girdi,"yerinde") && !strstr(a.girdi,"son") && !strstr(a.girdi,"artan")
                    && !strstr(a.girdi,"tablo") && !strstr(a.girdi,"karistir"))
                     tur[k]=fmax(1,fmin(16000000/boy,100000/fmax(ns[k][0],1)));
+#endif
             }
         }
     }

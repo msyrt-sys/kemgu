@@ -34,3 +34,20 @@ Z31 için 8 KiB'de 34696 komut 11701'e indi. Yalnız kısa desen dalı
 0,77× idi, ilk bayt elemesiyle 1,47× oldu. Tek baytlı indeks süresi
 aynı ölçümde uzadı, üçüncü bölümde yeniden ölçülecek. G004 örneği
 ve iki derleyici girişinin sonucu C206-001'de.
+
+## 3. Metin arama
+
+03.13 · Seçici tam takım önerdi. hiz185 ve lig202 geçti. 100000 metin
+ve 1 MiB eşit. lig202 ilk ve son bayt, tek bayt, değiştirme ve kod noktası
+bozmalarını yakaladı. İlk hiz185 matris paniği sistemde beş saniyeyi
+aştı. Çekirdek dökümünü kapatınca asıl tarama farkı göründü.
+64 bayta kadar tümüyle kopyasız tekil döngü yük/seçim/eşitlik
+sayılarını 541/116/381'den 483/116/347'ye indirdi. Kapıyı değiştirmedim.
+Kod noktalarında kısa yol 0,22×, blok biriktirme 0,99× olduğundan
+geri aldım. Son indeksin yokluk yolu ve kısa tek baytlı ters taraması
+kopyasız. İleri arama hâlâ dizi kuruyor. 8 KiB'de indeks, son indeks,
+tüm konumlar, ilk değiştirme ve Z31 sırasıyla 1,11×, 1,99×, 1,15×,
+1,09× ve 1,98×. İlk değiştirme ve indeks 64 B'de geride kaldı.
+Beş aramanın her birinde üç boyda tarihsel C, memmem ve düz döngü
+eşliği geçti. 206 ölçümünde ilk çağrı süresine bağlı farklı tekrar
+sayıları yerine eşit yük kullanılıyor. 198 ve 202'nin kipi değişmedi.

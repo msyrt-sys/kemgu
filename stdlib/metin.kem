@@ -267,24 +267,34 @@ işlev metin_aday(blok: vektör<tam8, 64>, hedef: vektör<tam8, 16>) -> mantıks
 
 // İlk aday grubun veya kuyruğun başı. Eşleşmeyen grupta
 // şerit ayıklama yok. Çok sık ayraçta aynı alanı yeniden tarama.
-işlev metin_atla(d: Dizi<tam8>, bas: tam32, b: tam8) -> tam32 {
+işlev metin_dar_atla(d: Dizi<tam8>, bas: tam32, b: tam8, yarım: mantıksal) -> tam32 {
     değişken i = bas;
     değişken n = dizi_boyut(d);
-    // Kısa önekte geniş yük kurmak ve adayı yeniden taramak pahalı.
-    değişken hedef: vektör<tam8, 16> = vektor_doldur(b);
-    değişken tara = n - bas >= 512;
-    iken tara ve i <= n - 64 {
-        değişken blok: vektör<tam8, 64> = vektor_yukle(d, i);
-        eğer metin_aday(blok, hedef) { tara = yanlış; }
-        değilse { i = i + 64; }
-    }
     değişken aranan: vektör<tam8, 16> = vektor_doldur(b);
     iken i <= n - 16 {
         değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
-        eğer vektor_veya_azalt(vektor_esit(v, aranan)) { ver i; }
+        değişken eş = vektor_esit(v, aranan);
+        eğer vektor_veya_azalt(eş) {
+            eğer yarım ve değil vektor_veya_azalt(vektor_alt(eş)) { ver i + 8; }
+            ver i;
+        }
         i = i + 16;
     }
     ver i;
+}
+
+işlev metin_atla(d: Dizi<tam8>, bas: tam32, b: tam8) -> tam32 {
+    değişken i = bas;
+    değişken n = dizi_boyut(d);
+    eğer n - bas >= 512 {
+        değişken hedef: vektör<tam8, 16> = vektor_doldur(b);
+        iken i <= n - 64 {
+            değişken blok: vektör<tam8, 64> = vektor_yukle(d, i);
+            eğer metin_aday(blok, hedef) { ver metin_dar_atla(d, i, b, doğru); }
+            i = i + 64;
+        }
+    }
+    ver metin_dar_atla(d, i, b, doğru);
 }
 
 // Bol_metin (split) — `ayrac` alt metnine göre böl, Dizi<metin> ver.
@@ -302,7 +312,9 @@ genel işlev bol_metin(s: metin, ayrac: metin) -> Dizi<metin> {
         değişken ayraç = metin_bayt(ayrac, 0);
         değişken i = 0;
         iken i < dizi_boyut(d) {
-            i = metin_atla(d, i, ayraç);
+            // Kısa girdide aynı 16 baytlık grubu tek geçişte böl.
+            eğer dizi_boyut(d) - i < 512 { i = metin_dar_atla(d, i, ayraç, yanlış); }
+            değilse { i = metin_atla(d, i, ayraç); }
             değişken son = dizi_boyut(d);
             eğer i <= son - 16 { son = i + 16; }
             iken i < son {
@@ -663,8 +675,19 @@ genel işlev sadece_harf_mi(s: metin) -> mantıksal {
 
 // [D-731] son_indeks — `alt`ın SON geçişinin bayt indeksi; boş alt -> uzunluk; yoksa hiç.
 genel işlev son_indeks(s: metin, alt: metin) -> seçimlik<tam32> {
+    // Yerleşik yokluk sınaması girdiyi kopyalamaz. Ters tarama
+    // yalnız konumu gereken bir eşleşme varsa yapılır.
+    eğer değil metin_icerir(s, alt) { ver hiç; }
     eğer metin_uzunluk(alt) == 1 {
         değişken aranan = metin_bayt(alt, 0);
+        değişken boy = metin_uzunluk(s);
+        eğer boy <= 64 {
+            iken boy > 0 {
+                boy = boy - 1;
+                eğer metin_bayt(s, boy) == aranan { ver değer(boy); }
+            }
+            ver hiç;
+        }
         değişken d = metin_baytlari(s);
         değişken i = dizi_boyut(d);
         değişken hedef: vektör<tam8, 16> = vektor_doldur(aranan);

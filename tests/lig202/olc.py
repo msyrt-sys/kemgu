@@ -93,12 +93,12 @@ def kur(d, grup, isler, **ayar):
     return lig.kur(d, grup, isler, baslik_ek='#include "../lig202/karsilik.h"\n', **ayar)
 
 
-def olc(d, desen='.', say=False, tekrar=3):
+def olc(d, desen='.', say=False, tekrar=3, kurucu=kur):
     for grup in lig.GRUP:
         isler = [ad for ad in lig.sec(grup, desen) if ad in ISLER]
         if not isler:
             continue
-        exe = kur(d, grup, isler, eski=not say, say=say)
+        exe = kurucu(d, grup, isler, eski=not say, say=say)
         sonuc = {}
         for _ in range(1 if say else tekrar):
             for l in sp.check_output([exe.resolve()] + (['prova'] if say else []),
