@@ -2425,12 +2425,19 @@ işlev masa_duvar_oku(is: tam64) -> seçimlik<Tarama> {
     eğer fd==-2 { fd=sis_ac("/KEMGU/DUVAR",0); }
     ver masa_resim_oku(fd,is);
 }
+// Akış bütün dosyayı önceden ayırır. ARM64'te 1 MiB'ı aşınca
+// yalnız bellek reddinde aynı boyu doğrula ve normal FAT imlecine dön.
+// Her iki yolda da çağıran en çok 16 KiB alır ve kısa okumayı işler.
+işlev masa_okuma_akisi(fd: tam64,boy: tam64) -> mantıksal {
+    değişken r: tam64=sis_dosya_akis(fd,1,boy);
+    ver r==0 veya (r== -12 ve boy>1048576 ve sis_konumla(fd,0,2)==boy ve sis_konumla(fd,0,0)==0);
+}
 işlev masa_resim_oku(fd: tam64,is: tam64) -> seçimlik<Tarama> {
     eğer fd<0 { ver hiç; }
     değişken boy: tam64=sis_konumla(fd,0,2);
     eğer boy<8 veya boy>67108864 veya sis_konumla(fd,0,0)!=0 { sis_kapat(fd); ver hiç; }
     eğer boy>524288 {
-        eğer sis_dosya_akis(fd,1,boy)!=0 { sis_kapat(fd); ver hiç; }
+        eğer değil masa_okuma_akisi(fd,boy) { sis_kapat(fd); ver hiç; }
         değişken resim: seçimlik<Tarama> = masa_png_onizle(fd,is);
         sis_kapat(fd);
         ver resim;
@@ -7090,14 +7097,17 @@ işlev arama_icerik(a: &değişken AramaTarama,yol: metin,is: tam64) -> mantıks
     eğer sis_bilgi(yol,is)!=0 { ver yanlış; }
     değişken boy: tam64=sis_alan(is,0);
     eğer boy<(dizi_boyut(a.kodlar) olarak tam64) { ver yanlış; }
-    eğer boy>1048576 veya boy>a.kalan { a.limit=doğru; ver yanlış; }
+    eğer boy>(BELGE_SINIRI olarak tam64) veya boy>a.kalan { a.limit=doğru; ver yanlış; }
     değişken fd: tam64=sis_ac(yol,0);
     eğer fd<0 { ver yanlış; }
-    eğer sis_dosya_akis(fd,1,boy)<0 ve boy>65536 { a.limit=doğru; sis_kapat(fd); ver yanlış; }
+    eğer boy>65536 ve değil masa_okuma_akisi(fd,boy) { a.limit=doğru; sis_kapat(fd); ver yanlış; }
     a.kalan=a.kalan-boy;
     değişken akis: BulAkis=BulAkis {kod:0,eksik:0,enaz:0,eslesme:0};
-    değişken k: tam64=sis_oku(fd,is,1024);
-    iken k>0 {
+    iken boy>0 {
+        değişken n: tam64=masa_alt(16384,boy olarak tam32) olarak tam64;
+        değişken k: tam64=sis_oku(fd,is,n);
+        eğer k<=0 veya k>n { a.limit=doğru; sis_kapat(fd); ver yanlış; }
+        boy=boy-k;
         değişken i: tam64=0;
         iken i<k {
             eğer bul_akis_adimi(&değişken akis,a.kodlar,a.on_ek,sis_bayt_al(is+i)) {
@@ -7105,7 +7115,6 @@ işlev arama_icerik(a: &değişken AramaTarama,yol: metin,is: tam64) -> mantıks
             }
             i=i+1;
         }
-        k=sis_oku(fd,is,1024);
     }
     sis_kapat(fd);
     ver yanlış;

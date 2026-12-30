@@ -1,0 +1,143 @@
+"""Aynı geçici masaüstünü iki mimaride, ayrı FAT imajlarıyla çalıştır."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import re
+import struct
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic
+import zlib
+
+sys.path[:0] = ['tests/masa261', 'tests/masa248']
+from masa import ALT_F4, ENTER, ctrl, KAYNAK, bekle, degis, eklenti, kaynak, m, oku
+import olc248
+
+
+def png():
+    # Masaüstünün kaydettiği gibi her satır ayrı, sıkıştırılmamış IDAT.
+    def blok(ad, veri):
+        return struct.pack('>I', len(veri))+ad+veri+struct.pack('>I', zlib.crc32(ad+veri))
+    en, boy = 800, 450
+    bas = struct.pack('>IIBBBBB', en, boy, 8, 2, 0, 0, 0)
+    satir = b'\0'+bytes((42, 95, 189))*en
+    veri = bytearray(b'\x89PNG\r\n\x1a\n'+blok(b'IHDR', bas))
+    for y in range(boy):
+        s = struct.pack('<BHH', y == boy-1, len(satir), 65535-len(satir))+satir
+        if not y:
+            s = b'\x78\x01'+s
+        if y == boy-1:
+            s += struct.pack('>I', zlib.adler32(satir*boy))
+        veri.extend(blok(b'IDAT', s))
+    return bytes(veri)+blok(b'IEND', b'')
+
+
+def ac(ad, tur='TARAYICI'):
+    return f'yol135="/ev/is/{ad}"; ac135=MENU_{tur};'
+
+
+def olaylar():
+    yield 'resim', [ac('ekran.png', 'GORUNTULEYICI')], 't.galeri.bolge!=0 ve t.kutu.tur==0'
+    yield 'ilk_kapat', [ALT_F4], 'm.odak==1'
+    yield 'kesik', [ac('kesik.png', 'GORUNTULEYICI')], 't.galeri.bolge==0 ve t.kutu.tur==KUTU_HATA'
+    yield 'kesik_kapat', [1, ALT_F4], 'm.odak==1'
+    yield 'icerik', ['ac135=MENU_ARAMA;', ctrl('l'), '/ev/ara', ENTER, 60, 'şafak', ENTER], (
+        'dizi_boyut(t.arama.sonuc)==1 ve kag_esit(t.arama.sonuc[0].yol,"/ev/ara/uzun.txt")')
+    yield 'ara_kapat', [ALT_F4], 'm.odak==1'
+
+
+def program(s, dizi):
+    ornek = olc248.kaynak(s, False, 0)
+    i = ornek.index('çıplak işlev sayac218(')
+    sayac = ornek[i:ornek.index('\n}', i)+2]
+    s = kaynak(s, dizi, False)+'\n'+sayac+'\n'+oku(Path('tests/masa248/bellek.kem.in'))
+    for i, (ad, _, _) in enumerate(dizi):
+        yer = f'kag_satir("RET261 {ad}"); }}'
+        s = degis(s, yer, yer+f' bellek248({i},is);')
+    return s
+
+
+def derle(w, arm, s):
+    w.mkdir()
+    p = w/'masaustu.kem'
+    p.write_text(s, encoding='utf-8', newline='')
+    elf = w/'masaustu.elf'
+    m.derle('build/codegen', p, elf, arm=arm)
+    print(w.name, 'deney ELF', elf.stat().st_size)
+    return elf.read_bytes()
+
+
+def konuk(w, arm, pc, elf, adlar):
+    resim = png()
+    assert len(resim) > 2**20
+    veri = {'is': {'ekran.png': resim, 'kesik.png': resim[:-1]},
+            # Ş harfinin ikinci baytı 1 MiB sınırının ötesinde.
+            'ara': {'uzun.txt': b'x'*(2**20-1)+'Şafak'.encode()},
+            'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\nsaat_dilimi=+03:00\n'},
+            'bin' if arm else '': {'masaustu.elf': elf}}
+    ek, say = eklenti(w, adlar)
+    if arm:
+        disk = m.disk_kur(w, veri, yonetici=True)
+        vm = m.kabuk_ac(w/'q', Path('build/kem_os.img').resolve(), True, disk=disk,
+                        ek=(*m.EK, '-no-reboot', *ek))
+    else:
+        for ad in ('k.elf', 'esp'):
+            (w/ad).symlink_to((pc/ad).resolve())
+        disk, bolum = m.kurulu_imaj(w)
+        sata = m.imaj(w, 'sata.img', 32*2048)
+        m.veri_yukle(w, bolum, veri)
+        vm = m.boot(w, disk, disk, sata, **{**m.ACILIS, 'ag_aygitlari': ('-nic', 'none')},
+                    smp=1, gop_coz=(1280, 800), qemu_ek=ek)
+    with vm as oturum:
+        if arm:
+            k, q, _ = oturum
+            seri, proc = k.seri, k.surec
+            m.yonetici_giris(k)
+        else:
+            q, proc, seri = oturum
+            c = m.acilis_konsolu(w, q, proc, seri)
+            c.input('baslat /ev/masaustu.elf oturum')
+        assert len(q.call('query-cpus-fast')) == 1 and not q.call('query-kvm')['enabled']
+        try:
+            b = bekle('son', seri.read_bytes, lambda x: b'BITTI261\n' in x, sure=30, surec=proc)
+        finally:
+            print(seri.read_bytes()[-1400:].decode(errors='replace'))
+    bas = b'GIRIS HAZIR' if arm else b'KABUK_HAZIR'
+    assert b.count(bas) == 1 and b'PANIK' not in b.split(bas)[1]
+    assert b.count(b'BITTI261\n') == 1
+    durum = re.findall(r'(OK|RET)261 (\w+)\n', b.decode(errors='replace'))
+    assert [a for _, a in durum] == adlar, durum
+    ram = [tuple(map(int, r)) for r in re.findall(rb'RAM248 (\d+) (\d+) (\d+)\n', b)]
+    assert [i for i, _, _ in ram] == list(range(len(adlar)))
+    for ad, (n, agir) in zip(adlar, say(), strict=True):
+        assert n > 0, ad
+        print('IS273', w.name, ad, n, agir)
+    return [a for sonuc, a in durum if sonuc == 'RET'], dict(zip(adlar, ram, strict=True))
+
+
+def kos(s, pc):
+    dizi = list(olaylar())
+    adlar = [a for a, _, _ in dizi]
+    assert len(adlar) == len(set(adlar))
+    kod = program(s, dizi)
+    with TemporaryDirectory(dir='build', prefix='h273-') as td, ThreadPoolExecutor(2) as havuz:
+        kok = Path(td).resolve()
+        yollar = [kok/'arm64']
+        if pc:
+            assert pc.resolve().is_relative_to(Path('build').resolve())
+            yollar.append(kok/'x86_64')
+        isler = {w: havuz.submit(derle, w, w == yollar[0], kod) for w in yollar}
+        for w in yollar:
+            ret, ram = konuk(w, w == yollar[0], pc, isler[w].result(), adlar)
+            print('HTML273', w.name, len(ram)-len(ret), '/', len(ram), ret)
+            assert not ret, ret
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Denetimler açık olmalı')
+    p = argparse.ArgumentParser()
+    p.add_argument('--pc', type=Path)
+    bas = monotonic()
+    kos(oku(KAYNAK), p.parse_args().pc)
+    print('HTML273 OK', round(monotonic()-bas, 2))

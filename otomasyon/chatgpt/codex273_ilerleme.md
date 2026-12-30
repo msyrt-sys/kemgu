@@ -1,0 +1,16 @@
+# Dalga 273 · h0/k121 (fcaaea2be) üzerine 3b264c8f3
+
+31 Aralık, yerel saat. Son paralel koşum eki gereği bölüm kapıları
+ve kapanış listesi kullanıldı. test_secili şemsiyesi, tam, geniş ve
+dayanıklılık takımları çağrılmadı. Tek QEMU, make -j1, sinirli.sh.
+
+## 1 · 01.26
+
+- calistir_kem_os_arm geçti. calistir_arac271 iki kez 30/30,
+  FAT 19/19, eşlik 30, deney 41,59 sn, önkoşulla 80 sn.
+- Tabanın 1 MiB üzerindeki ekran görüntüsü ARM'da RET261 resim.
+  İlk hata kutusu kapanışları da etkiledi. Yama sonrası iki konukta
+  PNG, son baytı eksik kopya ve sınırda ikiye bölünen Ş ile arama
+  dahil 6/6, 39,81 sn. PC önyükleme metnindeki PANIK sözcüğünün
+  yanlış alarma yol açmaması için kabuk başlangıcını ayırdım.
+- Yazma ve ham sistem çağrısı sınırı C273-001'de kayıtlı.
