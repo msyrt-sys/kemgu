@@ -55,3 +55,14 @@ altında. En çok -j2. Tam, geniş ve dayanıklılık takımı yok.
 - Eski tohumla make -j2 build/kemgu, ardından lig211 ve lig680 geçti.
   lig198 eşlik ve 20 bozma ardından gruplu.grup_olustur kaydında,
   lig217 yeni LLVM tavanında durdu. Önceki tavanlarla fark ayrıca ölçüldü.
+- Harita commit'inden sonra calistir_lig225 ve calistir_kapi_kayit
+  geçti (1098 canlı satır, 1031 kapı). İki çıplak hedefte 17'şer
+  girdinin IR metni tabanla bayt bayt eşit.
+
+## 5 · 10.21–10.24
+
+- 15 programlık uygulama kümesi tests/lig211 içinde. tests/lig198
+  ayrıca çalıştırıldı. tests/lig225/eski.py build/d225/taban build/kemgu
+  ile 45/45 komut sayısı aynı (codex225_eski.tsv).
+- codex225_ara.tsv büyük boyunda 18/34 iş C'nin %3 içinde veya
+  önünde. 28 hedefine 10 iş kaldı. Seçici tam takımı seçti, çalıştırılmadı.
