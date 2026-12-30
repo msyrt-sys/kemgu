@@ -439,6 +439,17 @@ işlev dizi_kume_ekle<T>(sonuc: Dizi<T>, xs: Dizi<T>) {
 // Benzersiz — yinelenen elemanları çıkar (ilk görülen korunur). T == destekli.
 // O(n²) — küçük diziler için. Hash-set tabanlı sürüm constraint sistemi sonrası.
 genel işlev benzersiz<T>(xs: Dizi<T>) -> Dizi<T> {
+    // Kısa dizide grup hazırlığı yapmadan doğrudan ekle.
+    değişken n = dizi_boyut(xs);
+    eğer n <= 16 {
+        değişken kısa: Dizi<T> = dizi_olustur(n);
+        için x: xs {
+            değişken i = 0;
+            iken i < dizi_boyut(kısa) ve değil (kısa[i] == x) { i = i + 1; }
+            eğer i == dizi_boyut(kısa) { dizi_ekle(kısa, x); }
+        }
+        ver kısa;
+    }
     değişken sonuc: Dizi<T> = dizi_olustur(0);
     dizi_kume_ekle(sonuc, xs);
     ver sonuc;

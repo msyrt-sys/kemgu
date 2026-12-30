@@ -41,3 +41,7 @@ Elle çalıştırılan ikililer sinirli.sh kapsamında, make en çok iki işli.
   1.000.000 tur ve üç bozma geçti. Tabloya iki tekil yoklama 1,01 / 1,015 / 1,056×
   ama kısa zincir 0,82×. i → İ ön değiştirmesi 0,95 / 0,89 / 0,91×.
   Bu ikisi kaldırıldı. Seçici tam takıma düştü.
+- [x] Ek tur 3 · 09.12 · 2eb8d30af ile yan yana kısa kümede 1,845×. Kısa yolda ilk
+  öğeyi tekrarlama 2. turda kırmızı. 1.000.000 tur ve dört bozma geçti.
+  Aritmetik işaret maskesi 1,002 / 0,997 / 0,98×. i sayıp genişleten tampon
+  0,959 / 0,419 / 0,417×. İki deneme kaldırıldı. Seçici tam takıma düştü.
