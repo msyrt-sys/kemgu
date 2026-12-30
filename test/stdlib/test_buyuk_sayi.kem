@@ -1,0 +1,27 @@
+// Python int: tests/hesap228/kapi.py. Kriptografi için uygun değildir.
+işlev main() -> tam32 {
+    eşleş buyuk_oku("-1000000001") {
+        tamam(a) => {
+            eşleş buyuk_topla(a,[1,2]) {
+                tamam(x) => { eğer x[1] != 999999999 { ver 1; } }
+                hata(_) => { ver 2; }
+            }
+            eşleş buyuk_carp(a,[-1,2]) {
+                tamam(y) => {
+                    eşleş buyuk_yaz(y) {
+                        tamam(s) => { eğer s != "2000000002" { ver 3; } }
+                        hata(_) => { ver 4; }
+                    }
+                }
+                hata(_) => { ver 5; }
+            }
+            eşleş buyuk_bol(a,[1,2]) {
+                tamam(q) => { eğer q[0] != -1 veya q[1] != 500000000 { ver 6; } }
+                hata(_) => { ver 7; }
+            }
+        }
+        hata(_) => { ver 8; }
+    }
+    eşleş buyuk_bol([1,1],[0]) { tamam(_) => { ver 9; } hata(_) => {} }
+    ver 0;
+}

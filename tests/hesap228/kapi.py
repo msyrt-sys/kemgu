@@ -145,7 +145,46 @@ def ses():
     return v, {"ses_karistir": ("a[i]+b[i]", "a[i]-b[i]"), "ses_suz": ("toplam/32768", "toplam/16384"),
                "ses_ornekle": ("y*r", "x*r")}
 
+def basamak(x):
+    if not x:
+        return [0]
+    d = [1 if x > 0 else -1]
+    x = abs(x)
+    while x:
+        x, kalan = divmod(x, 10**9)
+        d.append(kalan)
+    return d
+
+
+def buyuk():
+    r = random.Random(232)
+    v = []
+    cift = [(0,1),(1,-2),(-1,1),(10**9-1,1),(-10**18,10**9+1),
+            (10**576-1,10**576-1),(10**1152+1,1-10**1152)]
+    for n in (1,9,10,18,60,200,567,576,577,900,1300,2000):
+        for m in (1,n,n//2+1,n+1,n-1 or 1):
+            cift.append((r.randrange(-10**n,10**n),r.choice((-1,1))*r.randrange(1,10**m)))
+    for x,y in cift:
+        a,b = basamak(x),basamak(y)
+        q = abs(x)//abs(y)
+        v.extend([("buyuk_oku",(str(x),),a), ("buyuk_yaz",(a,),str(x)),
+                  ("buyuk_topla",(a,b),basamak(x+y)), ("buyuk_carp",(a,b),basamak(x*y)),
+                  ("buyuk_bol",(a,b),basamak(-q if x*y < 0 else q))])
+    for s in ("", "+", "-", " 1", "12a", "١", "3.5"):
+        v.append(("buyuk_oku",(s,),1))
+    for s in ("-000", "+0042", "000000001000000000"):
+        v.append(("buyuk_oku",(s,),basamak(int(s))))
+    for a in ([],[1],[0,1],[2,1],[1,-1],[-1,10**9],[1,2,0]):
+        v.append(("buyuk_yaz",(a,),1))
+        for ad in ("buyuk_topla","buyuk_carp","buyuk_bol"):
+            v.append((ad,(a,[1,1]),1))
+    v.append(("buyuk_bol",([0],[0]),2))
+    return v, {"buyuk_oku": ("x = 10*x+k", "x = 9*x+k"), "buyuk_yaz": ("48+x/bolen", "49+x/bolen"),
+               "buyuk_topla": ("buyuk_birlestir(x,y,1),a[0]", "buyuk_birlestir(x,y,1),0-a[0]"),
+               "buyuk_carp": ("buyuk_ekle(d,ust,2*h,1)", "buyuk_ekle(d,ust,2*h,0)"),
+               "buyuk_bol": ("d[i] = q olarak tam32", "d[i] = (q/2) olarak tam32")}
+
 if __name__ == "__main__":
-    for ad, hazirla in [("fft", donusum), ("goruntu", goruntu), ("ses", ses), ("seyrek", matris)]:
+    for ad, hazirla in [("fft", donusum), ("goruntu", goruntu), ("ses", ses), ("buyuk_sayi", buyuk), ("seyrek", matris)]:
         if len(sys.argv) == 1 or ad in sys.argv or sys.argv[1:] == ["--boz"]:
             sina(ad, *hazirla(), "--boz" in sys.argv)

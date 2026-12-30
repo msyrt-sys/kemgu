@@ -18,3 +18,10 @@ Seçim önce çalıştırmasız okunur. Üretilmiş dosyalar sonda tek commit al
 
 3. Görüntü 65 ve ses 81 girdi. Sobel y, kutu yuvarlama, sütun, kırmızı
    ağırlığı, toplam işareti, Q15 böleni ve ara değer bozmalarının yedisi kırmızı.
+   Bölüm kapısı geçti. Seçili takım altın çıktıda 20 yeni kayıtla durdu.
+
+4. 11.06 · Python int ile 374 sınama. Okuma tabanı, ASCII çıkışı,
+   toplam işareti, Karatsuba üst terimi ve bölüm bozmaları kırmızı.
+   Üst terimi silince iç içe çarpımda çıkarma önkoşulu bozulup panik
+   verdi. Aynı bozmanın tek düzeydeki 576 basamaklı örneği yanlış
+   sonuçla yakalandı. Temiz koşumda her iki derinlik de denetleniyor.

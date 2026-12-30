@@ -1,0 +1,237 @@
+// İşaretli büyük tamsayılar. Kriptografi için uygun değildir.
+// [0] sıfırdır. Ötekiler [işaret, en düşük basamak, ..., en yüksek].
+// İşaret ±1, taban 10^9. Hata 1 gösterim, 2 sıfıra bölme, 3 boy sınırı.
+// İç işlemler yalnız büyüklükle çalışır. İç sıfır boş dizidir.
+işlev buyuk_gecerli(a: Dizi<tam32>) -> mantıksal {
+    değişken n = dizi_boyut(a);
+    eğer n == 0 { ver yanlış; }
+    eğer n == 1 { ver a[0] == 0; }
+    eğer (a[0] != 1 ve a[0] != -1) veya a[n-1] == 0 { ver yanlış; }
+    değişken i = 1;
+    iken i < n {
+        eğer a[i] < 0 veya a[i] >= 1000000000 { ver yanlış; }
+        i = i+1;
+    }
+    ver doğru;
+}
+
+genel işlev buyuk_oku(s: metin) -> sonuç<Dizi<tam32>, tam32> {
+    değişken d = metin_baytlari(s);
+    değişken n = dizi_boyut(d);
+    eğer n == 0 { ver hata(1); }
+    değişken i = 0;
+    değişken isaret = 1;
+    eğer d[0] == 45 { isaret = -1; i = 1; }
+    eğer d[0] == 43 { i = 1; }
+    eğer i == n { ver hata(1); }
+    iken i < n ve d[i] == 48 { i = i+1; }
+    eğer i == n { ver tamam([0]); }
+    değişken a: Dizi<tam32> = dizi_olustur((n-i)/9+2);
+    dizi_ekle(a,isaret);
+    iken n > i {
+        değişken j = n-9;
+        eğer j < i { j = i; }
+        değişken bas = j;
+        değişken x = 0;
+        iken j < n {
+            değişken k = (d[j] olarak tam32)-48;
+            eğer k < 0 veya k > 9 { ver hata(1); }
+            x = 10*x+k;
+            j = j+1;
+        }
+        dizi_ekle(a,x);
+        n = bas;
+    }
+    ver tamam(a);
+}
+
+genel işlev buyuk_yaz(a: Dizi<tam32>) -> sonuç<metin, tam32> {
+    eğer değil buyuk_gecerli(a) { ver hata(1); }
+    eğer a[0] == 0 { ver tamam("0"); }
+    değişken i = dizi_boyut(a)-1;
+    eğer i > 238609294 { ver hata(3); }
+    değişken d: Dizi<tam8> = dizi_olustur(9*i+1);
+    eğer a[0] < 0 { dizi_ekle(d,45); }
+    değişken bolen = 100000000;
+    iken bolen > a[i] { bolen = bolen/10; }
+    iken i > 0 {
+        değişken x = a[i];
+        iken bolen > 0 {
+            dizi_ekle(d,(48+x/bolen) olarak tam8);
+            x = x%bolen;
+            bolen = bolen/10;
+        }
+        bolen = 100000000;
+        i = i-1;
+    }
+    ver tamam(metin_baytlardan(d,0,dizi_boyut(d)));
+}
+
+işlev buyuk_kes(a: Dizi<tam32>, ilk: tam32, son: tam32) -> Dizi<tam32> {
+    değişken i = ilk;
+    değişken n = son;
+    eğer n > dizi_boyut(a) { n = dizi_boyut(a); }
+    iken n > i ve a[n-1] == 0 { n = n-1; }
+    eğer n <= i { ver []; }
+    değişken b: Dizi<tam32> = dizi_olustur(n-i);
+    iken i < n { dizi_ekle(b,a[i]); i = i+1; }
+    ver b;
+}
+
+işlev buyuk_isaret(a: Dizi<tam32>, isaret: tam32) -> Dizi<tam32> {
+    değişken n = dizi_boyut(a);
+    iken n > 0 ve a[n-1] == 0 { n = n-1; }
+    eğer n == 0 { ver [0]; }
+    değişken d: Dizi<tam32> = dizi_olustur(n+1);
+    dizi_ekle(d,isaret);
+    değişken i = 0;
+    iken i < n { dizi_ekle(d,a[i]); i = i+1; }
+    ver d;
+}
+
+işlev buyuk_kucuk(a: Dizi<tam32>, b: Dizi<tam32>) -> mantıksal {
+    değişken n = dizi_boyut(a);
+    eğer n != dizi_boyut(b) { ver n < dizi_boyut(b); }
+    iken n > 0 {
+        n = n-1;
+        eğer a[n] != b[n] { ver a[n] < b[n]; }
+    }
+    ver yanlış;
+}
+
+// d += işaret * b * taban^k. Çıkarmada d yeterli büyüklükte.
+işlev buyuk_ekle(d: Dizi<tam32>, b: Dizi<tam32>, k: tam32, isaret: tam32) {
+    değişken i = 0;
+    değişken elde = 0;
+    iken i < dizi_boyut(b) veya elde != 0 {
+        eğer i < dizi_boyut(b) { elde = elde+isaret*b[i]; }
+        değişken x = d[k+i]+elde;
+        elde = 0;
+        eğer x >= 1000000000 { x = x-1000000000; elde = 1; }
+        eğer x < 0 { x = x+1000000000; elde = -1; }
+        d[k+i] = x;
+        i = i+1;
+    }
+}
+
+işlev buyuk_bos(n: tam32) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = dizi_olustur(n);
+    iken dizi_boyut(d) < n { dizi_ekle(d,0); }
+    ver d;
+}
+
+işlev buyuk_birlestir(a: Dizi<tam32>, b: Dizi<tam32>, isaret: tam32) -> Dizi<tam32> {
+    değişken n = dizi_boyut(a);
+    eğer dizi_boyut(b) > n { n = dizi_boyut(b); }
+    değişken d = buyuk_bos(n+1);
+    buyuk_ekle(d,a,0,1);
+    buyuk_ekle(d,b,0,isaret);
+    ver buyuk_kes(d,0,n+1);
+}
+
+genel işlev buyuk_topla(a: Dizi<tam32>, b: Dizi<tam32>) -> sonuç<Dizi<tam32>, tam32> {
+    eğer değil buyuk_gecerli(a) veya değil buyuk_gecerli(b) { ver hata(1); }
+    eğer dizi_boyut(a) == 2147483647 veya dizi_boyut(b) == 2147483647 { ver hata(3); }
+    değişken x = buyuk_kes(a,1,dizi_boyut(a));
+    değişken y = buyuk_kes(b,1,dizi_boyut(b));
+    eğer a[0] == b[0] { ver tamam(buyuk_isaret(buyuk_birlestir(x,y,1),a[0])); }
+    eğer buyuk_kucuk(x,y) { ver tamam(buyuk_isaret(buyuk_birlestir(y,x,-1),b[0])); }
+    ver tamam(buyuk_isaret(buyuk_birlestir(x,y,-1),a[0]));
+}
+
+işlev buyuk_carpim(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
+    değişken m = dizi_boyut(a);
+    değişken n = dizi_boyut(b);
+    eğer m == 0 veya n == 0 { ver []; }
+    değişken d = buyuk_bos(m+n);
+    değişken h = m/2;
+    eğer n > m { h = n/2; }
+    // Dengesiz boylarda ve küçük sayılarda okul çarpımı.
+    eğer h < 32 veya m <= h veya n <= h {
+        değişken i = 0;
+        iken i < m {
+            değişken j = 0;
+            değişken elde: tam64 = 0;
+            değişken x = a[i] olarak tam64;
+            iken j < n {
+                değişken t = x*(b[j] olarak tam64)+(d[i+j] olarak tam64)+elde;
+                d[i+j] = (t%1000000000) olarak tam32;
+                elde = t/1000000000;
+                j = j+1;
+            }
+            d[i+n] = elde olarak tam32;
+            i = i+1;
+        }
+    } değilse {
+        değişken x = buyuk_kes(a,0,h);
+        değişken y = buyuk_kes(a,h,m);
+        değişken u = buyuk_kes(b,0,h);
+        değişken v = buyuk_kes(b,h,n);
+        değişken alt = buyuk_carpim(x,u);
+        değişken ust = buyuk_carpim(y,v);
+        değişken orta = buyuk_carpim(buyuk_birlestir(x,y,1),buyuk_birlestir(u,v,1));
+        buyuk_ekle(orta,alt,0,-1);
+        buyuk_ekle(orta,ust,0,-1);
+        buyuk_ekle(d,alt,0,1);
+        buyuk_ekle(d,buyuk_kes(orta,0,dizi_boyut(orta)),h,1);
+        buyuk_ekle(d,ust,2*h,1);
+    }
+    ver buyuk_kes(d,0,m+n);
+}
+
+genel işlev buyuk_carp(a: Dizi<tam32>, b: Dizi<tam32>) -> sonuç<Dizi<tam32>, tam32> {
+    eğer değil buyuk_gecerli(a) veya değil buyuk_gecerli(b) { ver hata(1); }
+    eğer dizi_boyut(a)-1 > 2147483647-dizi_boyut(b) { ver hata(3); }
+    değişken x = buyuk_kes(a,1,dizi_boyut(a));
+    değişken y = buyuk_kes(b,1,dizi_boyut(b));
+    ver tamam(buyuk_isaret(buyuk_carpim(x,y),a[0]*b[0]));
+}
+
+// Uzun bölme. Bölenin baş basamağını en az tabanın yarısına
+// yükselt. İki üst basamaktan kestirim fazla gelirse geri ekle.
+genel işlev buyuk_bol(a: Dizi<tam32>, b: Dizi<tam32>) -> sonuç<Dizi<tam32>, tam32> {
+    eğer değil buyuk_gecerli(a) veya değil buyuk_gecerli(b) { ver hata(1); }
+    eğer b[0] == 0 { ver hata(2); }
+    değişken m = dizi_boyut(a)-1;
+    değişken n = dizi_boyut(b)-1;
+    eğer m < n { ver tamam([0]); }
+    değişken k = 1000000000/(b[n]+1);
+    değişken x = buyuk_carpim(buyuk_kes(a,1,m+1),[k]);
+    değişken y = buyuk_carpim(buyuk_kes(b,1,n+1),[k]);
+    eğer dizi_boyut(x) == m { dizi_ekle(x,0); }
+    değişken d = buyuk_bos(m-n+1);
+    değişken i = m-n;
+    iken i >= 0 {
+        değişken ust = (x[i+n] olarak tam64)*1000000000+(x[i+n-1] olarak tam64);
+        değişken q = ust/(y[n-1] olarak tam64);
+        eğer q >= 1000000000 { q = 999999999; }
+        değişken borc: tam64 = 0;
+        değişken j = 0;
+        iken j < n {
+            değişken t = q*(y[j] olarak tam64)+borc;
+            değişken z = x[i+j]-((t%1000000000) olarak tam32);
+            borc = t/1000000000;
+            eğer z < 0 { z = z+1000000000; borc = borc+1; }
+            x[i+j] = z;
+            j = j+1;
+        }
+        x[i+n] = x[i+n]-(borc olarak tam32);
+        iken x[i+n] < 0 {
+            q = q-1;
+            // Üst basamak negatifken elde bu basamakta durur.
+            değişken elde = 0;
+            j = 0;
+            iken j < n {
+                değişken z = x[i+j]+y[j]+elde;
+                elde = 0;
+                eğer z >= 1000000000 { z = z-1000000000; elde = 1; }
+                x[i+j] = z;
+                j = j+1;
+            }
+            x[i+n] = x[i+n]+elde;
+        }
+        d[i] = q olarak tam32;
+        i = i-1;
+    }
+    ver tamam(buyuk_isaret(d,a[0]*b[0]));
+}

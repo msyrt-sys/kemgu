@@ -121,7 +121,7 @@ def sina(ad, vakalar, bozmalar, boz):
             for isim, (eski, yeni) in bozmalar.items():
                 if kod.count(eski) != 1 or eski == yeni:
                     raise ValueError(eski)
-                grup = [v for v in vakalar if v[0] == isim][:20]
+                grup = [v for v in vakalar if v[0] == isim][:6 if isim == 'buyuk_carp' else 20]
                 exe = derle(td, isim, kod.replace(eski, yeni) + kaynak, False)
                 ham = kos(exe, *girdi(imzalar, grup)).stdout
                 try:
