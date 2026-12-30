@@ -43,9 +43,14 @@ if __name__ == '__main__':
                 if ad == 'cift':
                     t = sum(i+2*(i+1) for i in range(0, n, 2))
                 dogru = str(t*4096 + sum(range(4096)))+'\n'
-            else:
+            elif ad == 'halka':
+                n = 4096*4096
+                dogru = str(n*4095)+'\n'
+            elif ad == 'secim':
                 n = 7000000
                 m = n//7
                 toplam = m*(3*8589934592+3-4) + 21*m*(m-1)//2
                 dogru = str(toplam)+'\n'
+            else:
+                raise ValueError(ad)
             karsilastir(d, sys.argv[1], sys.argv[2], ad, n, dogru)

@@ -1,0 +1,21 @@
+// Halka üzerindeki adımlar tek bir dönemde bütün gözeleri ziyaret eder.
+işlev main() -> tam32 {
+    değişken n = metin_tam(arg_al(1)) olarak tam32;
+    değişken a: Dizi<tam32> = dizi_olustur(4096);
+    değişken i = 0;
+    iken i < 4096 {
+        dizi_ekle(a, i);
+        i = i + 1;
+    }
+    değişken toplam: tam64 = 0;
+    i = 0;
+    iken i < n {
+        değişken j: tam32 = (i*127) & 4095;
+        toplam = toplam + (a[j] olarak tam64);
+        j = (j + 7) & 4095;
+        toplam = toplam + (a[j] olarak tam64);
+        i = i + 1;
+    }
+    yazdir_tam64(toplam);
+    ver 0;
+}

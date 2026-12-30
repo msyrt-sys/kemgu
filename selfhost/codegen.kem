@@ -13480,6 +13480,75 @@ işlev onl_kapi(p: &değişken Ayr, q: &değişken Onl, once: metin) -> metin {
     }
     ver k;
 }
+// Yerel tam32 indis her tanımında aynı pozitif maskeden geçiyorsa
+// 0..maske aralığı yeterlidir. Adres alma, çağrıyla değiştirme ve başlık
+// değişimi gk_deyim tarafından elenir. İndisin kendi hesabı yerinde kalır.
+işlev maske_degeri(p: &değişken Ayr, e: tam32) -> tam32 {
+    eğer (p.a_tk[e] != TK_IKILI) veya (metin_esit(p.a_deg[e], "&") == yanlış) { ver 0; }
+    değişken r = son_cocuk(p, e);
+    eğer onl_literal(p, r) == yanlış { ver 0; }
+    ver lit_deger(p.a_deg[r]) olarak tam32;
+}
+işlev maske_gez(p: &değişken Ayr, n: tam32, ad: metin, maske: tam32, yer: Dizi<tam32>) -> mantıksal {
+    değişken cb = p.a_cb[n];
+    eğer p.a_tk[n] == TK_ATAMA {
+        değişken h = p.cocuk[cb];
+        eğer (p.a_tk[h] == TK_TANIMLAYICI) ve metin_esit(p.a_deg[h], ad)
+            ve (maske_degeri(p, son_cocuk(p, n)) != maske) { ver yanlış; }
+    }
+    değişken f = onl_ilk(p, n);
+    eğer f >= 0 {
+        değişken j = p.cocuk[f+1];
+        eğer (p.a_tk[j] == TK_TANIMLAYICI) ve metin_esit(p.a_deg[j], ad) ve (gk_sira(p, p.cocuk[f]) >= 0) {
+            dizi_ekle(yer, n);
+        }
+    }
+    değişken i = 0;
+    iken i < p.a_cs[n] {
+        eğer maske_gez(p, p.cocuk[cb+i], ad, maske, yer) == yanlış { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
+}
+işlev maske_kapi(p: &değişken Ayr, n: tam32, yad: Dizi<metin>, once: metin) -> metin {
+    değişken k = once;
+    eğer p.a_tk[n] != TK_BLOK { ver k; }
+    değişken i = 0;
+    iken i < p.a_cs[n] {
+        değişken c = p.cocuk[p.a_cb[n]+i];
+        eğer (p.a_tk[c] == TK_DEGISKEN) ve (p.a_cs[c] == 2) ve (maske_degeri(p, son_cocuk(p, c)) > 0) {
+            değişken tn = p.cocuk[p.a_cb[c]];
+            değişken ad = p.a_deg[c];
+            değişken maske = maske_degeri(p, son_cocuk(p, c));
+            değişken kez = 0;
+            için isim: yad { eğer metin_esit(isim, ad) { kez = kez + 1; } }
+            değişken yer: Dizi<tam32> = [];
+            eğer (kez == 1) ve (p.a_tk[tn] == TK_TIP_BASIT) ve metin_esit(p.a_deg[tn], "tam32")
+                ve maske_gez(p, n, ad, maske, yer) {
+                değişken boylar: Dizi<metin> = [];
+                için og: yer {
+                    değişken tb = p.cocuk[onl_ilk(p, og)];
+                    değişken y = gk_sira(p, tb);
+                    değişken boy = p.gk_n[y];
+                    eğer gk_var(boylar, boy) == yanlış {
+                        k = onl_ve(p, k, "icmp ugt i32", boy, tam64_str(maske olarak tam64));
+                        dizi_ekle(boylar, boy);
+                    }
+                    değişken et = ll_eleman_tip(p, alici_soy(p, alici_tn(p, tb)));
+                    dizi_ekle(p.onl_n, og); dizi_ekle(p.onl_v, p.gk_v[y]); dizi_ekle(p.onl_b, "");
+                    dizi_ekle(p.onl_k, 1); dizi_ekle(p.onl_t, et);
+                    dizi_ekle(p.onl_sy, ad); dizi_ekle(p.onl_isz, 0);
+                }
+            }
+        }
+        eğer p.a_tk[c] == TK_EGER {
+            k = maske_kapi(p, p.cocuk[p.a_cb[c]+1], yad, k);
+            eğer p.a_cs[c] == 3 { k = maske_kapi(p, son_cocuk(p, c), yad, k); }
+        }
+        i = i + 1;
+    }
+    ver k;
+}
 işlev onl_sifir(t: metin) -> metin { eğer metin_uzunluk(t) == 0 { ver "0"; } ver t; }
 işlev kisa_t(d: Dizi<tam32>, n: tam32) -> Dizi<tam32> { değişken r: Dizi<tam32> = []; değişken i: tam32 = 0; iken i < n { dizi_ekle(r, dizi_al(d, i)); i = i + 1; } ver r; }
 işlev kisa_m(d: Dizi<metin>, n: tam32) -> Dizi<metin> { değişken r: Dizi<metin> = []; değişken i: tam32 = 0; iken i < n { dizi_ekle(r, dizi_al(d, i)); i = i + 1; } ver r; }
@@ -16841,6 +16910,9 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken kosulsuz: mantıksal = metin_uzunluk(k) == 0;   // okunan başlıklar iki kopyada da geçerli
         değişken edn: Dizi<tam32> = p.ekl_dn;
         eğer (dizi_boyut(dq.sn) > 0) veya dq.ekler { k = onl_kapi(p, &değişken dq, k); }
+        eğer (dq.ekler == yanlış) ve acik_konak_mi(p) ve (dizi_boyut(dq.yad) > 0) {
+            k = maske_kapi(p, son_cocuk(p, idx), dq.yad, k);
+        }
         eğer dq.ekler {   // tur sayısı; literal adımda tam bölünür ([D-1633]: `i = i - 4` dört kat yer sormasın)
             değişken fark: metin = onl_is(p, "sub i64", dq.ust, dq.alt);
             eğer dizi_al(p.a_tk, dq.adim) == TK_TAM {
