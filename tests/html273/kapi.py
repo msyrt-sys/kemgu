@@ -10,7 +10,7 @@ from time import monotonic
 import zlib
 
 sys.path[:0] = ['tests/masa261', 'tests/masa248']
-from masa import ALT_F4, ENTER, ctrl, KAYNAK, bekle, degis, eklenti, kaynak, m, oku
+from masa import ALT_F4, ENTER, END, HOME, ctrl, KAYNAK, bekle, degis, eklenti, kaynak, m, oku
 import olc248
 
 
@@ -36,6 +36,27 @@ def ac(ad, tur='TARAYICI'):
     return f'yol135="/ev/is/{ad}"; ac135=MENU_{tur};'
 
 
+# İlk href, 16 KiB okuma sınırının iki yanına düşsün.
+MIB = 2**20
+BAS = ('<h2>İçerik</h2><a title="a>b" HREF = ').encode()
+BAS = b'<!--'+b'x'*(2**14-7-len(BAS)-3)+b'-->'+BAS
+BAS += ("'#son'>Başa dön</a><ul><li>Elma</li></ul><ol><li>Bir</li><li>İki</li></ol>"
+        "<table><tr><th>Ad</th><th>Yer</th></tr><tr><td>Ali</td><td>Van</td></tr></table>").encode()
+SON = ('<h3 id="son">Kapanış</h3><a href="#yok">Eksik</a><p>Çiğdem</p>').encode()
+PARCA = b'<p>Yol '+b'a'*48+b'</p>'
+ADET, KALAN = divmod(MIB-len(BAS+SON), len(PARCA))
+HTML = BAS + PARCA*ADET + b' '*KALAN + SON
+assert len(HTML) == MIB and HTML.index(b'#son') < 2**14 < HTML.index(b'#son')+4
+
+
+def hucre(y, s, renk=None):
+    yer = f'{y+3}*t.konsol.sutunlar' if y>=0 else f'(t.konsol.satirlar{y+3})*t.konsol.sutunlar'
+    kosul = [f't.konsol.kodlar[{yer}+{i}]=={ord(c)}' for i, c in enumerate(s)]
+    if renk:
+        kosul.append(f't.konsol.renkler[{yer}]=={renk}')
+    return ' ve '.join(kosul)
+
+
 def olaylar():
     yield 'resim', [ac('ekran.png', 'GORUNTULEYICI')], 't.galeri.bolge!=0 ve t.kutu.tur==0'
     yield 'ilk_kapat', [ALT_F4], 'm.odak==1'
@@ -44,6 +65,13 @@ def olaylar():
     yield 'icerik', ['ac135=MENU_ARAMA;', ctrl('l'), '/ev/ara', ENTER, 60, 'şafak', ENTER], (
         'dizi_boyut(t.arama.sonuc)==1 ve kag_esit(t.arama.sonuc[0].yol,"/ev/ara/uzun.txt")')
     yield 'ara_kapat', [ALT_F4], 'm.odak==1'
+    yield 'html', [ac('buyuk.htm')], f't.web.govde_boy=={MIB} ve '+hucre(0, 'İçerik', 'WEB_IKI')
+    yield 'bag', [HOME], hucre(1, 'Başa dön', 'WEB_LINK_ON')
+    yield 'liste', [HOME], hucre(2, '• Elma')+' ve '+hucre(3, '1. Bir')+' ve '+hucre(4, '2. İki')
+    yield 'tablo', [HOME], hucre(5, 'Ad | Yer')+' ve '+hucre(6, 'Ali | Van')
+    yield 'asagi', [337], 't.web.kaydir==t.konsol.satirlar-3 ve '+hucre(0, 'Yol')
+    yield 'son', [END], 't.web.kaydir==web_son_satir(&t) ve '+hucre(-6, 'Kapanış', 'WEB_UC')
+    yield 'html_kapat', [ALT_F4], 'm.odak==1'
 
 
 def program(s, dizi):
@@ -70,7 +98,7 @@ def derle(w, arm, s):
 def konuk(w, arm, pc, elf, adlar):
     resim = png()
     assert len(resim) > 2**20
-    veri = {'is': {'ekran.png': resim, 'kesik.png': resim[:-1]},
+    veri = {'is': {'ekran.png': resim, 'kesik.png': resim[:-1], 'buyuk.htm': HTML},
             # Ş harfinin ikinci baytı 1 MiB sınırının ötesinde.
             'ara': {'uzun.txt': b'x'*(2**20-1)+'Şafak'.encode()},
             'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\nsaat_dilimi=+03:00\n'},

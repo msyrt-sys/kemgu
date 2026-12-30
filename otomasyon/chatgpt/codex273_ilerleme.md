@@ -14,3 +14,12 @@ dayanıklılık takımları çağrılmadı. Tek QEMU, make -j1, sinirli.sh.
   dahil 6/6, 39,81 sn. PC önyükleme metnindeki PANIK sözcüğünün
   yanlış alarma yol açmaması için kabuk başlangıcını ayırdım.
 - Yazma ve ham sistem çağrısı sınırı C273-001'de kayıtlı.
+
+## 2 · 01.30
+
+- 1.048.576 bayt HTML. İlk href 16 KiB sınırında. ARM 13/13,
+  calistir_belge268 41/41 ve üç bellek bozması geçti. Sıra, ayraç,
+  başlık, bağlantı rengi ve dosya arama sınırını bozan ELF 7/13.
+- PC ilk deneme 1.564.776 ile büyüme bütçesini aştı. Genel arama
+  penceresinin iki yolunda aynı büyük kaydı geri yazma birleştirilince
+  1.556.584. masa_genel_arama_ac 0x4af5 yerine 0x26f9 bayt.
