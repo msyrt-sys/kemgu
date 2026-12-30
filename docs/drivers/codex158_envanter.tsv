@@ -82,6 +82,7 @@ tests/ag199/iz199.py	26	?	aday	s = degistir(s, yer, on+yer+son)	?	?	?	?	?	Dolayl
 tests/aktarim213/sina.py	20	?	aday	kod = kod.replace('ag_kopya_topla', 'kopya213')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aktarim213/sina.py	28	?	aday	kaynak = {'sag': kod.replace('ADET', str(adet))}	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aktarim213/sina.py	32	?	aday	kaynak[ad] = kod.replace(eski, yeni).replace('ADET', '64')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/arac222/dene_test.py	40	?	aday	s = self.calistir(ORNEK.replace('\"ölç\");', '\"öl\");').replace(\"ver 0;\", \"ver 256;\"), 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge/bozma150.py	14	belgeler/dil/gramer.md	-	\"==\" | \"!=\"	\"!=\"	1	elle→calistir_gramer150	dışarıda	evet	-
 tests/belge/bozma150.py	15	belgeler/dil/gramer.md	-	\"değil\"	\"olumsuz\"	1	elle→calistir_gramer150	dışarıda	evet	-
 tests/belge/bozma150.py	16	belgeler/dil/gramer.md	-	\"olarak\" tip	\"olarak\" ad	1	elle→calistir_gramer150	dışarıda	evet	-

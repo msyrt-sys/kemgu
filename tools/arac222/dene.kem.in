@@ -1,0 +1,85 @@
+// --token satırından yalnız tür ile tanımlayıcının kaynak yazımını al.
+// Yorumlar akışta yok, dizge içindeki ayraçlar ayrı belirteç olamaz.
+işlev oku(kaynak: metin, tablo: metin) -> Dizi<metin> {
+    değişken b = metin_baytlari(tablo);
+    değişken k = metin_baytlari(kaynak);
+    değişken liste: Dizi<metin> = [];
+    değişken i: tam32 = 0;
+    değişken bas: tam32 = 0;
+    değişken alan: tam32 = 0;
+    değişken konum: tam32 = 0;
+    değişken tur: metin = "";
+    iken i < dizi_boyut(b) {
+        eğer b[i] == 9 veya b[i] == 10 {
+            değişken parca = metin_baytlardan(b, bas, i - bas);
+            eğer alan == 0 { tur = parca; }
+            eğer alan == 3 { konum = metin_tam(parca) olarak tam32; }
+            eğer alan == 4 {
+                eğer metin_esit(tur, "TANIMLAYICI") {
+                    tur = metin_birlestir("@", metin_baytlardan(k, konum, metin_tam(parca) olarak tam32));
+                }
+                dizi_ekle(liste, tur);
+            }
+            alan = (alan + 1) % 5;
+            bas = i + 1;
+        }
+        i = i + 1;
+    }
+    ver liste;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 3 { ver 2; }
+    değişken t = oku(dosya_oku(arg_al(1)), dosya_oku(arg_al(2)));
+    değişken n = dizi_boyut(t);
+    değişken kat: tam32 = 0;
+    değişken i: tam32 = 0;
+    değişken adet: tam32 = 0;
+    değişken q = kod_metin(34);
+    // Karşılaştırıcı ve kullanıcı kodu aynı derleme biriminde yer alır.
+    yazdir(r##"@KARSILASTIRICI@"##);
+    yazdir("işlev main() -> tam32 {");
+    iken i < n {
+        eğer metin_esit(t[i], "SOL_SUSLU") { kat = kat + 1; }
+        eğer metin_esit(t[i], "SAG_SUSLU") { kat = kat - 1; }
+        eğer kat == 0 ve metin_esit(t[i], "ISLEV") ve i + 1 < n ve metin_baslar(t[i + 1], "@dene_") {
+            değişken ad = metin_kes(t[i + 1], 1, metin_uzunluk(t[i + 1]) - 1);
+            değişken kisa = i + 4 < n ve metin_esit(t[i + 4], "SOL_SUSLU");
+            değişken uzun = i + 6 < n ve metin_esit(t[i + 4], "OK") ve metin_esit(t[i + 6], "SOL_SUSLU");
+            eğer değil (kisa veya uzun) veya değil metin_esit(t[i + 2], "SOL_PAREN") veya
+                 değil metin_esit(t[i + 3], "SAG_PAREN") {
+                yazdir_hata(metin_birlestir("Parametresiz sınama bekleniyor, örnek işlev dene_ad() -> mantıksal. Hatalı imza ", ad));
+                ver 2;
+            }
+            değişken donus = "BOS";
+            eğer uzun { donus = t[i + 5]; }
+            değişken tirnakli = metin_birlestir(metin_birlestir(q, ad), q);
+            yazdir_metin("eğer arg_sayi() == 1 { yazdir(");
+            yazdir_metin(tirnakli);
+            yazdir_metin("); } değilse eğer metin_esit(arg_al(1), ");
+            yazdir_metin(tirnakli);
+            yazdir(") {");
+            eğer metin_esit(donus, "@mantıksal") {
+                yazdir_metin("eğer ");
+                yazdir_metin(ad);
+                yazdir("() { ver 0; } ver 1;");
+            } değilse eğer metin_esit(donus, "@tam32") {
+                yazdir_metin("değişken kod = ");
+                yazdir_metin(ad);
+                yazdir("(); eğer kod == 0 { ver 0; } yazdir_tam(kod); ver 1;");
+            } değilse eğer metin_esit(donus, "BOS") {
+                yazdir_metin(ad);
+                yazdir("(); ver 0;");
+            } değilse {
+                yazdir_hata(metin_birlestir("Sınama dönüşü mantıksal, tam32 veya boş olmalı. İşlev ", ad));
+                ver 2;
+            }
+            yazdir("}");
+            adet = adet + 1;
+        }
+        i = i + 1;
+    }
+    eğer adet == 0 { yazdir_hata("Üst düzey dene_ işlevi bulunamadı"); ver 2; }
+    yazdir("eğer arg_sayi() == 1 { ver 0; } ver 2; }");
+    ver 0;
+}

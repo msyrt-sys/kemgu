@@ -27,6 +27,41 @@ function konum(p) {
     return {line: p.line, character: p.character};
 }
 
+// Sözcük tamamlamasını ve düzenlenebilir alanlarını aynı öğede sun.
+const parcalar = new Map(Object.entries({
+    'boş': '', 'bölge': '', 'delege': '($1, $2)', 'değer': '($1)',
+    'değil': ' $1', 'değilse': ' {\n\t$0\n}', 'değişken': ' $1: $2 = $3;',
+    'doğru': '', 'dışa': ' işlev $1() -> $2 {\n\t$0\n}', 'eğer': ' $1 {\n\t$0\n}',
+    'eşleş': ' $1 {\n\t$2 => { $0 }\n}', 'genel': ' işlev $1() -> $2 {\n\t$0\n}',
+    'geri_al': '($1);', 'gerçekzamanlı': ' işlev $1() -> $2 {\n\t$0\n}',
+    'görev': '<$1>', 'güvensiz': ' {\n\t$0\n}', 'hata': '($1)', 'hiç': '',
+    'iken': ' $1 {\n\t$0\n}', 'imha': '($1);', 'için': ' $1: $2 {\n\t$0\n}',
+    'işlev': ' $1($2) -> $3 {\n\t$0\n}', 'kanal': '<$1>', 'kendin': '',
+    'kullan': ' $1;', 'küresel': ' değişken $1: $2 = $3;', 'modül': ' $1 {\n\t$0\n}',
+    'olarak': ' $1', 'sabit': ' $1: $2 = $3;', 'sabitsüre': '<$1>',
+    'satıriçi_asm': ' { mimari: $1 şablon: "$2" }', 'seçimlik': '<$1>',
+    'sonuç': '<$1, $2>', 'tamam': '($1)', 'tekkez': '<$1>', 'uygula': ' $1 için $2 {\n\t$0\n}',
+    've': ' $1', 'vektör': '<$1, $2>', 'ver': ' $1;', 'veya': ' $1', 'yanlış': '',
+    'yapı': ' $1 {\n\t$2: $3;\n}', 'yetki': '<$1>', 'çeşit': ' $1 {\n\t$0\n}',
+    'çıplak': ' işlev $1() -> $2 {\n\t$0\n}', 'özellik': ' $1 {\n\t$0\n}'
+}));
+
+function tamamlamalar(v, liste) {
+    const sonuc = [];
+    for (const [ad, ek] of parcalar) {
+        const oge = new v.CompletionItem(ad, v.CompletionItemKind.Snippet);
+        oge.insertText = new v.SnippetString(ad + (ek || '$0'));
+        sonuc.push(oge);
+    }
+    for (const {label, kind, detail} of liste.items) {
+        if (parcalar.has(label)) continue;
+        const oge = new v.CompletionItem(label, kind - 1);
+        oge.detail = detail;
+        sonuc.push(oge);
+    }
+    return sonuc;
+}
+
 function etkinlestir(v, baglam, spawn) {
     const alan = v.workspace;
     if (!alan.isTrusted) return;
@@ -96,16 +131,43 @@ function etkinlestir(v, baglam, spawn) {
             }
         }
 
+        // Sunucu önceki tuşu incelerken aynı belgenin artımlı düzenlemelerini
+        // sırayla biriktir. Başka bir belge, kayıt veya sorgu araya giremez.
+        let toplu;
+        function bosalt() {
+            if (!toplu) return;
+            const {d, fark, surum} = toplu;
+            toplu = undefined;
+            bildir(d, 'didChange', fark, surum);
+        }
+
         // Açık belge kimliğini sakla. Sürümsüz yanıtlar aynı URI kapatılıp
         // yeniden açılsa da gönderildikleri sıradaki belgeye aittir.
-        function bildir(d, tur, degisimler) {
+        function bildir(d, tur, degisimler, gecikenSurum) {
             if (!uygun(d) || !yetenek || kapali || silinen.has(d)) return;
             const uri = d.uri.toString();
             if (tur !== 'didOpen' && acik.get(uri)?.d !== d) return;
+            const onceki = acik.get(uri);
+            if (gecikenSurum == null && tur === 'didChange' && degisimler[0].range &&
+                onceki.tur === tur && kuyruk.has(onceki) && (!toplu || toplu.d === d)) {
+                toplu ??= {d, fark: []};
+                toplu.surum = d.version;
+                const son = toplu.fark.at(-1);
+                const {start, end} = degisimler[0].range;
+                // Aynı satırdaki bitişik eklemelerde UTF-16 uzunluğu LSP sütunudur.
+                if (son && !/[\r\n]/.test(son.text) && start.line === end.line &&
+                    start.character === end.character && son.range.start.line === start.line &&
+                    son.range.start.character + son.text.length === start.character) {
+                    son.text += degisimler[0].text;
+                } else toplu.fark.push(...degisimler);
+                if (toplu.fark.length >= 32) bosalt();
+                return;
+            }
+            bosalt();
             const kayit = yetenek.textDocumentSync?.save;
             if (tur === 'didSave' && !kayit) return;
 
-            const bildirim = {uri, d, surum: d.version};
+            const bildirim = {uri, d, tur, surum: gecikenSurum ?? d.version};
             if (tur === 'didClose') acik.delete(uri);
             else acik.set(uri, bildirim);
             kuyruk.add(bildirim);
@@ -115,7 +177,7 @@ function etkinlestir(v, baglam, spawn) {
                 gonder('textDocument/didSave', {textDocument, text: kayit.includeText ? d.getText() : undefined});
                 return;
             }
-            if (tur !== 'didClose') textDocument.version = d.version;
+            if (tur !== 'didClose') textDocument.version = bildirim.surum;
             if (tur === 'didOpen') Object.assign(textDocument, {languageId: 'kemgu', text: d.getText()});
             tanilar.delete(d.uri);
             gonder('textDocument/' + tur, {textDocument, contentChanges: degisimler});
@@ -135,6 +197,10 @@ function etkinlestir(v, baglam, spawn) {
                 } else {
                     const ilk = kuyruk.values().next().value;
                     if (ilk?.uri === uri) kuyruk.delete(ilk);
+                }
+                if (toplu && toplu.d === belge?.d && !kuyruk.has(belge)) {
+                    bosalt();
+                    return;
                 }
                 if (!belge || kapali || kuyruk.has(belge)) return;
                 const {d, surum} = belge;
@@ -179,9 +245,27 @@ function etkinlestir(v, baglam, spawn) {
         async function sor(d, position, tur, ek, iptal) {
             if (!yetenek?.[tur + 'Provider'] || iptal?.isCancellationRequested) return;
             const surum = d.version;
-            const sonuc = await iste('textDocument/' + tur, {
-                textDocument: {uri: d.uri.toString()}, position: konum(position), ...ek
+            bosalt();
+            const uri = d.uri.toString();
+            const kayit = acik.get(uri);
+            if (kayit?.d !== d) return;
+            const gonderSor = () => iste('textDocument/' + tur, {
+                textDocument: {uri}, position: konum(position), ...ek
             });
+            // Son tamamlama aynı belge sürümünde ve konumda paylaşılır.
+            let sonuc;
+            if (tur === 'completion') {
+                const yer = position.line + ',' + position.character;
+                if (kayit.yer !== yer) {
+                    kayit.yer = yer;
+                    kayit.cevap = gonderSor().catch(e => {
+                        if (kayit.yer === yer) kayit.yer = undefined;
+                        throw e;
+                    });
+                }
+                sonuc = await kayit.cevap;
+                if (sonuc?.isIncomplete) kayit.yer = undefined;
+            } else sonuc = await gonderSor();
             if (!bitti && !kapali && !d.isClosed && d.version === surum &&
                 !iptal?.isCancellationRequested) return sonuc;
         }
@@ -193,7 +277,9 @@ function etkinlestir(v, baglam, spawn) {
                 if (kapali || bitti) return;
                 yetenek = sonuc.capabilities;
                 gonder('initialized', {});
-                for (const d of alan.textDocuments) bildir(d, 'didOpen');
+                const etkin = v.window.activeTextEditor?.document;
+                if (alan.textDocuments.includes(etkin)) bildir(etkin, 'didOpen');
+                for (const d of alan.textDocuments) if (d !== etkin) bildir(d, 'didOpen');
             }).catch(bitir);
     }
 
@@ -250,6 +336,13 @@ function etkinlestir(v, baglam, spawn) {
             }
         }
     }));
+    if (v.languages.registerCompletionItemProvider) ekle(v.languages.registerCompletionItemProvider(dil, {
+        async provideCompletionItems(d, p, iptal) {
+            const liste = await oturum.sor(d, p, 'completion', {}, iptal);
+            if (!liste) return;
+            return tamamlamalar(v, liste);
+        }
+    }, '.'));
     baslat();
     let kapanis;
     function durdur() {
@@ -260,4 +353,4 @@ function etkinlestir(v, baglam, spawn) {
     return durdur;
 }
 
-module.exports = {etkinlestir, okuyucu};
+module.exports = {etkinlestir, okuyucu, tamamlamalar};
