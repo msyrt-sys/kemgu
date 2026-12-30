@@ -29,3 +29,9 @@ ile önce denetliyorum. Tam takımı seçerse çalıştırmıyorum.
    Altı pencereyi birlikte açıp kapatarak testi genişlettim. ARM ve PC
    yeniden 1000 tur geçti. Dolu / tepe 1188544 / 1844864 ve 1352384 /
    2008704 bayt. İlk altı tekrarın muafiyetini de kaldırdım. Seçim `test_tumu`.
+
+5. 17.59 · `calistir_masa231 masa231_pc` 106 sn, rc 0. Her konukta
+   12 RGB özeti, 12 tam çizim ve 36 eşik bozması. Son pikselin tek bit
+   bozması (1279,799) noktasında reddedildi. ARM panelinde 10000 kare.
+   Alan bozmaları 61 ve 63. Seçim `test_tumu`. Ek havuzdan sonra yeniden
+   ölçülecek. Altın dosyalara yazılmadı.
