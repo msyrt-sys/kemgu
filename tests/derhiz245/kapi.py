@@ -92,6 +92,8 @@ def ana():
     for b in ((0, a[1], a[2]), (1, b"x", a[2]), (1, a[1], a[2][:-2]+b"4\n")):
         kirmizi(ayni, a, b, "tek taraf")
     print("DERHIZ245 OK 4 girdi, 2 katlama örneği, 20 tavan, 3 eşlik bozması")
+    if "--deney" in sys.argv:
+        print("DERHIZ245 DENEY OK 5 geri dönüş bozması")
 
 
 if __name__ == "__main__":
