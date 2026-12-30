@@ -7,6 +7,35 @@ sys.path.insert(0, 'tests/ag196')
 from boz import boz, dene
 
 D = Path(__file__).resolve().parent
+ADET = 100000
+BASLIK = ('kullan drivers::ag::tcp::{ TcpBaslik, tcp_bas_yaz, tcp_baslik };\n'
+          'kullan drivers::ag::bayt::{ ag_b8, ag_be16 };\n')
+PAKET = 'kullan drivers::ag::bayt::{ ag_saglama, ag_saglama_iki, ag_kopyala, ag_be32 };\n'
+
+
+def konuk():
+    # Konakta doğrulanan iki gövdeyi tek kullanıcı ELF'inde, ayrı sayaçlarla çalıştır.
+    kod = """kullan drivers::ag::tcp::{ TcpBaslik, tcp_bas_yaz, tcp_baslik };
+kullan drivers::ag::bayt::{ ag_b8, ag_be16, ag_saglama, ag_saglama_iki, ag_kopyala, ag_be32 };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+"""
+    for ad in ('baslik', 'eslik'):
+        govde = (D/(ad+'.kem.in')).read_text(encoding='utf-8')
+        assert govde.count('işlev main()') == govde.count('ADET') == 1
+        kod += govde.removeprefix('kullan drivers::ortak::bayt::{ bayt_sifir };').replace(
+            'işlev main()', 'işlev '+ad+'230()').replace('ADET', str(ADET))
+    return kod+"""
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken bas: tam64=masa_profil_saat();
+    değişken rc: tam32=baslik230();
+    bildir("baslik ",bas);
+    eğer rc!=0 { ver rc olarak tam64; }
+    bas=masa_profil_saat();
+    rc=eslik230();
+    bildir("eslik ",bas);
+    ver rc olarak tam64;
+}
+"""
 
 
 def eslik(w):
@@ -31,9 +60,8 @@ işlev main() -> tam32 {
     boz(w, 'mac', eth, [('ust', 'i+4,m>>32', 'i+4,m>>24', 51),
                         ('alt', 'i+5) olarak tam64)<<40', 'i+5) olarak tam64)<<32', 52)])
     baslik = (D/'baslik.kem.in').read_text(encoding='utf-8')
-    dene(w, 'baslik', 'kullan drivers::ag::tcp::{ TcpBaslik, tcp_bas_yaz, tcp_baslik };\n'
-         'kullan drivers::ag::bayt::{ ag_b8, ag_be16 };\n'+baslik.replace('ADET', '100000'))
-    print('100000 TCP başlığı ve 100000 tek bit bozması')
+    dene(w, 'baslik', BASLIK+baslik.replace('ADET', str(ADET)))
+    print(ADET, 'TCP başlığı ve', ADET, 'tek bit bozması')
     tcp = Path('drivers/ag/tcp.kem').read_text(encoding='utf-8')
     boz(w, 'tcp', tcp+'\n'+baslik.replace('ADET', '64'), [
         ('boy', 'denetim>>28', 'denetim>>27', 60),
@@ -42,9 +70,8 @@ işlev main() -> tam32 {
         ('pencere', 'denetim&65535', 'denetim&32767', 62),
     ])
     test = (D/'eslik.kem.in').read_text(encoding='utf-8')
-    dene(w, 'paket', 'kullan drivers::ag::bayt::{ ag_saglama, ag_saglama_iki, ag_kopyala, ag_be32 };\n'
-         + test.replace('ADET', '100000'))
-    print('100000 paket ve iki tampon eşit')
+    dene(w, 'paket', PAKET+test.replace('ADET', str(ADET)))
+    print(ADET, 'paket ve iki tampon eşit')
     kaynak = Path('drivers/ag/bayt.kem').read_text(encoding='utf-8')
     kod = kaynak+'\n'+test.replace('ADET', '128')
     dene(w, 'saglam', kod)

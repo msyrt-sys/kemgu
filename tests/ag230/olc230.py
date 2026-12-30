@@ -36,9 +36,16 @@ if __name__ == '__main__':
     p.add_argument('--yuva', action='store_true')
     p.add_argument('--kayit', action='store_true')
     p.add_argument('--bol', action='store_true')
+    p.add_argument('--eslik', action='store_true')
     a = p.parse_args()
     for arm in (True, False):
-        if not a.yuva and not a.bol:
+        if a.eslik:
+            import eslik
+            with TemporaryDirectory(dir='build', prefix='eslik230-') as td:
+                v = olc227.kos(Path(td).resolve(), PC, arm, eslik.konuk(),
+                               dict(baslik=eslik.ADET, eslik=eslik.ADET), sure=120)
+                assert set(v) == {'baslik', 'eslik'} and min(v.values()) > 0
+        if not a.yuva and not a.bol and not a.eslik:
             olc(arm)
         if a.yuva:
             yuva(arm)
