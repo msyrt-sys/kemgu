@@ -1,0 +1,13 @@
+
+# Dalga 261 ilerleme
+
+30 Aralık 2026, başlangıç 20.50 TSİ. h0/k120 = 808494326, görev a5dd63cd9.
+Seri kapılar, hazırlıkta en çok iki derleme, tek QEMU. Bölüm denetimi
+için `python3 -B tools/kapi/kapi_secici.py --taban h0/k120` ilk bölümde
+`test_tumu` seçti. Paralel koşum eki gereği çalıştırma kipini kullanmadım.
+Elle deneylerde `/home/msyrt/sinirli.sh`, TCG ve ELF önbelleği açık.
+
+1. 20.55 · calistir_kem_os_arm geçti. masa231_boy 50 sn, ARM64 1360824,
+   x86_64 1547816 bayt. `tests/masa261/masa.py --olc` 27,74 sn,
+   41/45. basa_sec, sona_sec, pid ve ters kırmızı. FAT ile ikinci açılış
+   yeşil. Kapıyı ürün düzeltmelerinden sonra bağlıyorum.
