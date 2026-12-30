@@ -459,3 +459,51 @@ genel işlev mat_iz(m: Dizi<tam32>, n: tam32) -> tam32 {
 // AÇIK SORU: boyutları taşıyan `yapı Matris { veri, satir, sutun }`
 // sarmalayıcısı, yapı-alanı-dizi codegen'i her yolda doğrulanınca V2;
 // kesirli eleman tipi de kesirli codegen kısıtlarıyla birlikte açılır.
+
+/// @başvuru
+/// @ad mat_eleman_sayisi Satır sırasıyla saklanan m dizisinin öğelerini sayar. | Boşsa 0.
+/// @ad mat_gecerli_mi m boyunun satir ile sutun çarpımına eşitliğini sınar. | Eksi boyutta yanlış.
+/// @ad mat_al sutun genişliğinde m’nin i satırı ve j sütunundaki öğeyi okur. | Sütun dizinin boyunu bölmüyorsa ya da konum dışarıdaysa panik.
+/// @ad mat_yaz m’nin i satırı ve j sütununa deger yazar ve aynı diziyi verir. | Sütun dizinin boyunu bölmüyorsa ya da konum dışarıdaysa panik.
+/// @ad mat_olustur satir × sutun matrisi deger ile doldurur. | Eksi ya da sığmayan boyut panik.
+/// @ad mat_birim n boyutlu kare birim matris oluşturur. | Eksi ya da sığmayan boyut panik.
+/// @ad mat_topla a ile b’nin karşılıklı öğelerini toplar. | Boylar farklıysa ya da eleman sığmıyorsa panik.
+/// @ad mat_skaler_carp m’nin her öğesini k ile çarpar. | Eleman sığmıyorsa panik.
+/// @ad mat_carp m×n boyundaki a ile n×p boyundaki b’yi çarpar. | Boyutlar dizilere uymuyorsa ya da eleman sığmıyorsa panik.
+/// @ad mat_transpoze Satır sırasıyla tutulan m’nin satır ve sütunlarını değiştirir. | Boyutlar diziye uymuyorsa panik.
+/// @ad mat_iz n boyutlu kare m’nin ana köşegenini toplar. | Dizi n x n değilse ya da sonuç sığmıyorsa panik.
+/// @örnek İki satırlık matrisle çalışma
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken a = mat_olustur(2, 2, 3);
+///     değişken b = mat_birim(2);
+///     yazdir_tam(mat_eleman_sayisi(a));
+///     durum(mat_gecerli_mi(a, 2, 2));
+///     liste(mat_yaz(a, 2, 0, 1, 5));
+///     yazdir_tam(mat_al(a, 2, 0, 1));
+///     liste(mat_topla(a, b));
+///     liste(mat_skaler_carp(a, 2));
+///     liste(mat_carp(a, b, 2, 2, 2));
+///     liste(mat_transpoze(a, 2, 2));
+///     yazdir_tam(mat_iz(a, 2));
+///     ver 0;
+/// }
+/// @çıktı
+/// 4
+/// evet
+/// 3,5,3,3
+/// 5
+/// 4,5,3,4
+/// 6,10,6,6
+/// 3,5,3,3
+/// 3,3,5,3
+/// 6
+/// @son

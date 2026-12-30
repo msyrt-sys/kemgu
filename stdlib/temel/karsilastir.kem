@@ -183,3 +183,53 @@ genel işlev en_buyuk_dizi<T>(xs: Dizi<T>) -> seçimlik<T> {
     }
     ver değer(m);
 }
+
+/// @başvuru
+/// @ad esit_mi İki değerin eşitliğini sınar. | Öğe işleçleri tanımlı olmalı.
+/// @ad farkli_mi İki değerin farklılığını sınar. | Öğe işleçleri tanımlı olmalı.
+/// @ad karsilastir a küçükse −1, eşitse 0, büyükse 1 verir. | Öğe işleçleri tanımlı olmalı.
+/// @ad en_kucuk_uc a, b ve c’nin en küçüğünü seçer. | Öğe işleçleri tanımlı olmalı.
+/// @ad en_buyuk_uc a, b ve c’nin en büyüğünü seçer. | Öğe işleçleri tanımlı olmalı.
+/// @ad karsilastir_ters a küçükse 1, eşitse 0, büyükse −1 verir. | Öğe işleçleri tanımlı olmalı.
+/// @ad sirali_mi xs içinde azalan bir adım bulunmadığını sınar. | Öğe işleçleri tanımlı olmalı.
+/// @ad ters_sirali_mi xs içinde artan bir adım bulunmadığını sınar. | Öğe işleçleri tanımlı olmalı.
+/// @ad dizi_karsilastir a ile b’yi sözlük sırasıyla karşılaştırıp −1, 0 veya 1 verir. | Öğe işleçleri tanımlı olmalı.
+/// @ad dizi_esit_mi İki dizinin boyunu ve öğelerini sırayla karşılaştırır. | Öğe işleçleri tanımlı olmalı.
+/// @ad en_kucuk_dizi xs içindeki en küçük öğeyi seçer. | Yoksa hiç.
+/// @ad en_buyuk_dizi xs içindeki en büyük öğeyi seçer. | Yoksa hiç.
+/// @örnek Sözlük sırası ve uçlar
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [1, 2, 4];
+///     değişken e: Dizi<tam32> = [1, 3];
+///     durum(esit_mi(2, 2));
+///     durum(farkli_mi(2, 4));
+///     yazdir_tam(karsilastir(2, 4));
+///     yazdir_tam(karsilastir_ters(2, 4));
+///     yazdir_tam(en_kucuk_uc(3, 1, 2));
+///     yazdir_tam(en_buyuk_uc(3, 1, 2));
+///     durum(sirali_mi(d));
+///     durum(ters_sirali_mi(d));
+///     yazdir_tam(dizi_karsilastir(d, e));
+///     durum(dizi_esit_mi(d, e));
+///     secim(en_kucuk_dizi(d));
+///     secim(en_buyuk_dizi(d));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// evet
+/// -1
+/// 1
+/// 1
+/// 3
+/// evet
+/// hayır
+/// -1
+/// hayır
+/// 1
+/// 4
+/// @son

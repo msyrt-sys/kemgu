@@ -260,3 +260,39 @@ genel işlev ist_std_sapma(xs: Dizi<tam32>) -> seçimlik<tam32> {
 // AÇIK SORU: kesirli32/64 sürümleri (ist_ortalama_kesirli vb.) kesirli
 // codegen sınırları (görev/kanal DRF006 notlarındaki katmanlı kısıtlar)
 // netleşince eklenmeli; tamsayı kırpılması o zaman ortadan kalkar.
+
+/// @başvuru
+/// @ad ist_kok_tam x’in karekökünü aşağı yuvarlar. | Pozitif değilse 0.
+/// @ad ist_toplam xs öğelerini geniş bir sayaçta toplar. | Sonuç sığmıyorsa panik.
+/// @ad ist_ortalama xs ortalamasını sıfıra doğru keser. | Yoksa hiç.
+/// @ad ist_medyan Sıralı kopyanın ortasını, çift boyda iki ortanın tamsayı ortalamasını verir. | Yoksa hiç.
+/// @ad ist_en_sik En çok tekrarlanan öğelerden ilk görüleni verir. | Yoksa hiç.
+/// @ad ist_aralik En büyük öğeden en küçüğünü çıkarır. | Boş dizide ve sığmayan sonuçta hiç.
+/// @ad ist_varyans Tamsayı ortalamasından sapmaların karelerinin ortalamasını alır. | Boş dizide ve sığmayan sonuçta hiç.
+/// @ad ist_std_sapma Kitle varyansının tamsayı karekökünü verir. | Yoksa hiç.
+/// @örnek Dağılım ölçülerini açma
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [2, 2, 8];
+///     yazdir_tam(ist_kok_tam(8));
+///     yazdir_tam(ist_toplam(d));
+///     secim(ist_ortalama(d));
+///     secim(ist_medyan(d));
+///     secim(ist_en_sik(d));
+///     secim(ist_aralik(d));
+///     secim(ist_varyans(d));
+///     secim(ist_std_sapma(d));
+///     ver 0;
+/// }
+/// @çıktı
+/// 2
+/// 12
+/// 4
+/// 2
+/// 2
+/// 6
+/// 8
+/// 2
+/// @son

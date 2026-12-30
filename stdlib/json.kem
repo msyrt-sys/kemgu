@@ -1555,3 +1555,63 @@ işlev kesirli64_kisa(x: kesirli64) -> metin {
 işlev json_kesirli(x: kesirli64) -> metin {
     ver ks_kisa(x, 4503599627370496.0, -1074, doğru);
 }
+
+/// @başvuru
+/// @ad JsonDeger JSON’un boş, mantıksal, sayısal, metin, dizi ve nesne değerlerini taşır. | Nesnenin ad ve değer dizileri eş uzunlukta olmalı.
+/// @ad tirnak Tek çift tırnak karakteri üretir. | Yok.
+/// @ad ters_bolu Tek ters eğik çizgi üretir. | Yok.
+/// @ad yaz d değerinden JSON metni üretir. | Sonlu olmayan sayıda boş metin, alan dizileri eş uzunlukta olmalı.
+/// @ad satir_sonu Tek LF baytından bir metin üretir. | Yok.
+/// @ad json_ayristir Tek JSON değeri okur. | bozuk UTF-8, bozuk JSON, 128 kap üstü veya sayı sınırı.
+/// @ad json_alan d nesnesinde anahtarın değerini bulur. | Nesne veya alan yoksa hiç.
+/// @ad json_indeks d dizisindeki i indisli öğeyi verir. | Dizi veya indis yoksa hiç.
+/// @ad json_sayi_al d içindeki tam sayıyı açar. | Başka türde hiç.
+/// @ad json_metin_al d içindeki metni açar. | Başka türde hiç.
+/// @ad json_uzunluk d içindeki öğeleri sayar. | Geçerli ağaç ve eş uzunlukta alan dizileri.
+/// @ad json_ondalik_al d içindeki ondalık değeri açar. | Tamsayı dahil başka türde hiç.
+/// @örnek Nesne alanı ve dizi öğesi okuma
+/// işlev metin_sec(x: seçimlik<metin>) {
+///     eşleş x { değer(s) => { yazdir_metin(s); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken t = tirnak();
+///     değişken s = metin_birlestir(metin_birlestir("{", t), metin_birlestir("x", t));
+///     eşleş json_ayristir(metin_birlestir(s, ":[7]}")) {
+///         hata(h) => { yazdir_metin(h); ver 1; }
+///         tamam(d) => {
+///             yazdir_metin(yaz(d));
+///             eşleş json_alan(d, "x") {
+///                 hiç => { ver 2; }
+///                 değer(a) => {
+///                     yazdir_tam(json_uzunluk(a));
+///                     eşleş json_indeks(a, 0) {
+///                         hiç => { ver 3; }
+///                         değer(v) => {
+///                             eşleş json_sayi_al(v) {
+///                                 değer(n) => { yazdir_tam64(n); }
+///                                 hiç => { ver 4; }
+///                             }
+///                         }
+///                     }
+///                 }
+///             }
+///         }
+///     }
+///     metin_sec(json_metin_al(JsonDeger::Metin("su")));
+///     eşleş json_ondalik_al(JsonDeger::Ondalik(1.5)) {
+///         değer(x) => { yazdir_tam((x * 2.0) olarak tam32); }
+///         hiç => { ver 5; }
+///     }
+///     yazdir_tam(metin_bayt(ters_bolu(), 0) olarak tam32);
+///     yazdir_tam(metin_bayt(satir_sonu(), 0) olarak tam32);
+///     ver 0;
+/// }
+/// @çıktı
+/// {"x":[7]}
+/// 1
+/// 7
+/// su
+/// 3
+/// 92
+/// 10
+/// @son

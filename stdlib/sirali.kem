@@ -279,3 +279,40 @@ genel işlev hizli_sirala<T>(xs: Dizi<T>) -> Dizi<T> {
 // AÇIK SORU: import/isim-alanı sistemi gelince sirali_dogrula ve
 // sirali_konum, karsilastir.kem sirali_mi ile arama.kem alt_sinir'a
 // devredilip buradan silinmeli (tek-kaynak).
+
+/// @başvuru
+/// @ad sirali_boyut xs öğelerini sayar. | Boşsa 0.
+/// @ad sirali_dogrula xs içinde ardışık öğelerin azalmadığını sınar. | NaN varsa yanlış.
+/// @ad sirali_konum Hedefin ilk ekleme indisini bulur. | xs sıralı olmalı.
+/// @ad sirali_ekle x’i ekleyip yeni bir sıralı dizi verir. | xs sıralı olmalı.
+/// @ad birlestir_sirali a ile b’yi kararlı biçimde tek dizide birleştirir. | İki girdi de sıralı olmalı.
+/// @ad hizli_sirala xs öğelerini yerinde kararlı biçimde sıralar. | Öğeler karşılaştırılabilmeli.
+/// @örnek Sıra bozmadan ekleme
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [3, 1, 5];
+///     yazdir_tam(sirali_boyut(d));
+///     durum(sirali_dogrula(d));
+///     liste(hizli_sirala(d));
+///     yazdir_tam(sirali_konum(d, 2));
+///     liste(sirali_ekle(d, 2));
+///     değişken e: Dizi<tam32> = [2, 4];
+///     liste(birlestir_sirali(d, e));
+///     ver 0;
+/// }
+/// @çıktı
+/// 3
+/// hayır
+/// 1,3,5
+/// 1
+/// 1,2,3,5
+/// 1,2,3,4,5
+/// @son

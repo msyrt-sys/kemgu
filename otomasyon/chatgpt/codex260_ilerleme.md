@@ -11,3 +11,13 @@ Bu sayı yorumların doğruluğunu ölçmüyor. Kaynakta beklenen çıktılı ba
 42 ad salt başvuruya ayrılan kripto ağacında. 37 diğer modülün LLVM çıktısını kaydettim.
 Bildirim listesini boşaltınca sözleşme denetimi kırmızı. Mevcut stdlib.py 464 bildirim, testsiz 0.
 `make -j1 test_secili TABAN=e85821019` kitap kapısından geçti (156 koşum, 72 ret).
+
+## 2 · Belge yorumları
+
+21.06 TSİ. 37 modülün sonuna 422 açıklama ve 46 program eklendi. Her adın
+parametre adları ve tipleri doğrudan bildiriminden alınacak. 410 işlev çağrısı
+ve 12 tip var. İmza, anlam ve hata girdisini aynı ada bağlıyorum.
+Tabandaki her kaynak yeni dosyanın tam öneki, eklenen dolu satırların tümü
+`///` ile başlıyor. 37/37 değişen modülün `--llvm` çıktısı bayt bayt aynı.
+Eski sözleşme aracı hâlâ 464/464. Seçici yalnız `test_tumu` istediği için
+`make test_secili` çalıştırılmadı. Aynı ön denetim sonraki bölümlerde de geçerli.

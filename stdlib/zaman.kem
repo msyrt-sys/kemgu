@@ -116,3 +116,36 @@ genel işlev yilin_gunu(yil: tam32, ay: tam32, gun: tam32) -> tam32 {
 // dönüş ister; yapı-dönüş codegen'i bu yol için doğrulanınca
 // civil_from_days eklenmeli. Şimdiki zaman (saat okuma) runtime işi —
 // bu modüle DEĞİL, dosya.kem ailesine.
+
+/// @başvuru
+/// @ad artik_yil_mi Gregoryen takviminde yılın artık olup olmadığını sınar. | Yıl en az 1 olmalı.
+/// @ad yil_gun_sayisi Yılın kaç gün sürdüğünü verir. | Yıl en az 1 olmalı.
+/// @ad ay_gun_sayisi Verilen yılın ilgili ayındaki günleri sayar. | Ay 1…12 dışında ise 0.
+/// @ad tarih_gecerli_mi Yıl, ay ve günün birlikte geçerli bir tarih oluşturup oluşturmadığını sınar. | Yıl 1’den küçükse veya ay ya da gün geçersizse yanlış.
+/// @ad gun_numarasi Tarihi 1 Ocak 1970’e göre işaretli gün sayısına çevirir. | Yıl ≥ 1, geçerli tarih. Sonuç sığmıyorsa panik.
+/// @ad gun_farki İkinci tarihten ilkini çıkarıp gün sayısını verir. | Yıl ≥ 1, geçerli tarih. Sonuç sığmıyorsa panik.
+/// @ad haftanin_gunu Verilen tarihin haftadaki yerini pazartesi 0 olacak biçimde verir. | Yıl ≥ 1, takvim hesaplarında geçerli tarih.
+/// @ad yilin_gunu Verilen tarihi 1 Ocak 1 olacak biçimde yıl içinde numaralandırır. | Yıl ≥ 1, takvim hesaplarında geçerli tarih.
+/// @örnek Şubat sonundan marta geçme
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev main() -> tam32 {
+///     durum(artik_yil_mi(2024));
+///     yazdir_tam(yil_gun_sayisi(2024));
+///     yazdir_tam(ay_gun_sayisi(2024, 2));
+///     durum(tarih_gecerli_mi(2023, 2, 29));
+///     yazdir_tam(gun_numarasi(1970, 1, 1));
+///     yazdir_tam(gun_farki(2024, 2, 28, 2024, 3, 1));
+///     yazdir_tam(haftanin_gunu(1970, 1, 1));
+///     yazdir_tam(yilin_gunu(2024, 3, 1));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// 366
+/// 29
+/// hayır
+/// 0
+/// 2
+/// 3
+/// 61
+/// @son

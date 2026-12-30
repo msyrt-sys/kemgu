@@ -150,3 +150,42 @@ genel işlev saga_dondur(x: tam32, kac: tam32, genislik: tam32) -> tam32 {
 // AÇIK SORU: genel tamsayılar için `<<`/`>>` kaydırma ve `&`/`|`/`^`
 // maske operatörleri dile açılırsa bu modül aritmetik yerine onları
 // kullanmalı (davranış aynı kalır, alan 0..30 kısıtı genişleyebilir).
+
+/// @başvuru
+/// @ad bit_ikinin_ussu İkinin n’inci kuvvetini verir. | 0…30 dışında 0.
+/// @ad bit_al Sağdan sıfır tabanlı i bitini sınar. | Negatif x veya 0…30 dışında i için yanlış.
+/// @ad bit_kur x içinde i bitini bir yapar. | Negatif x veya 0…30 dışında i için x.
+/// @ad bit_temizle x içinde i bitini sıfırlar. | Negatif x veya 0…30 dışında i için x.
+/// @ad bit_cevir x içinde i bitini tersler. | Negatif x veya 0…30 dışında i için x.
+/// @ad bit_say x içindeki bir bitlerini sayar. | Negatif x için −1.
+/// @ad onde_sifir 32 bitlik gösterimin başındaki sıfırları sayar. | Negatif x için 0, sıfır için 32.
+/// @ad guc_iki_mi x’in ikinin kuvveti olup olmadığını sınar. | Pozitif olmayan x için yanlış.
+/// @ad sola_dondur Verilen genişlikte x’i kac bit sola döndürür. | Genişlik 1…30 dışında, x sığmıyor veya bir girdi negatifse x.
+/// @ad saga_dondur Verilen genişlikte x’i kac bit sağa döndürür. | Genişlik 1…30 dışında, x sığmıyor veya bir girdi negatifse x.
+/// @örnek Dört bitlik bir alanı döndürme
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev main() -> tam32 {
+///     yazdir_tam(bit_ikinin_ussu(3));
+///     durum(bit_al(9, 3));
+///     yazdir_tam(bit_kur(9, 1));
+///     yazdir_tam(bit_temizle(9, 3));
+///     yazdir_tam(bit_cevir(9, 0));
+///     yazdir_tam(bit_say(9));
+///     yazdir_tam(onde_sifir(9));
+///     durum(guc_iki_mi(8));
+///     yazdir_tam(sola_dondur(9, 1, 4));
+///     yazdir_tam(saga_dondur(9, 1, 4));
+///     ver 0;
+/// }
+/// @çıktı
+/// 8
+/// evet
+/// 11
+/// 1
+/// 8
+/// 2
+/// 28
+/// evet
+/// 3
+/// 12
+/// @son

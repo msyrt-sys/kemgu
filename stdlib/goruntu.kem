@@ -88,3 +88,35 @@ genel işlev rgb_gri(a: Dizi<tam32>) -> sonuç<Dizi<tam32>, tam32> {
     }
     ver tamam(d);
 }
+
+/// @başvuru
+/// @ad bulaniklastir w×h gri görüntüyü kenarları tekrarlayan 3×3 kutu ortalamasıyla yumuşatır. | Pozitif gri8 biçimi dışında 1, kanal aralığı dışında 2.
+/// @ad sobel w×h görüntüde mutlak Sobel gradyanlarını toplayıp 255 ile sınırlar. | Pozitif gri8 biçimi dışında 1, kanal aralığı dışında 2.
+/// @ad olcekle w×h görüntüyü en×boy boyutuna sol üstten en yakın komşuyla taşır. | Pozitif gri8 veya hedef biçimi dışında 1, kanal aralığı dışında 2.
+/// @ad rgb_gri a içindeki RGB üçlülerini 299, 587 ve 114 ağırlıklarıyla griye çevirir. | Boş veya eksik üçlü 1, kanal aralığı dışında 2.
+/// @örnek Tek piksel ve renk dönüşümü
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev sonucu(r: sonuç<Dizi<tam32>, tam32>) {
+///     eşleş r { tamam(d) => { liste(d); } hata(h) => { yazdir_tam(h); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [100];
+///     sonucu(bulaniklastir(d, 1, 1));
+///     sonucu(sobel(d, 1, 1));
+///     sonucu(olcekle(d, 1, 1, 2, 2));
+///     sonucu(rgb_gri([255, 0, 0]));
+///     ver 0;
+/// }
+/// @çıktı
+/// 100
+/// 0
+/// 100,100,100,100
+/// 76
+/// @son

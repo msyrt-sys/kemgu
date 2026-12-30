@@ -81,3 +81,41 @@ genel işlev kuyruk_cikar<T>(k: Dizi<T>) -> Dizi<T> {
     }
     ver sonuc;
 }
+
+/// @başvuru
+/// @ad kuyruk_olustur_tam Tam sayılar için boş bir kuyruk oluşturur. | Yok.
+/// @ad kuyruk_olustur_metin Metinler için boş bir kuyruk oluşturur. | Yok.
+/// @ad kuyruk_boyut Öğe sayısını verir. | Yok.
+/// @ad kuyruk_bos_mu Öğe sayısının sıfır olduğunu sınar. | Yok.
+/// @ad kuyruk_on k kuyruğuna ilk giren öğeyi okur. | Yoksa hiç.
+/// @ad kuyruk_ekle x’i k kuyruğunun sonuna yerinde ekler. | Yok.
+/// @ad kuyruk_cikar İlk öğeyi atıp kalanları yeni kuyruğa kopyalar. | Boşsa boş kuyruk.
+/// @örnek Öndeki kaydı çıkarma
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken k = kuyruk_olustur_tam();
+///     durum(kuyruk_bos_mu(kuyruk_olustur_metin()));
+///     k = kuyruk_ekle(k, 4);
+///     k = kuyruk_ekle(k, 6);
+///     yazdir_tam(kuyruk_boyut(k));
+///     secim(kuyruk_on(k));
+///     liste(kuyruk_cikar(k));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// 2
+/// 4
+/// 6
+/// @son

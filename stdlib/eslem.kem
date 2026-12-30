@@ -179,3 +179,52 @@ genel işlev eslem_sil_deger<K, V>(ks: Dizi<K>, vs: Dizi<V>, k: K) -> Dizi<V> {
 
 // AÇIK SORU: karma (hash) primitifi ya da generic alanlı yapı codegen'i
 // olgunlaşınca O(1) amortize karma tablo + tek-değer Eslem<K,V> tipi V2.
+
+/// @başvuru
+/// @ad eslem_boyut Verilen dizideki kayıtları sayar. | Boşsa 0.
+/// @ad eslem_gecerli_mi ks ve vs boylarının eşitliğini ve anahtarların tekilliğini sınar. | Koşullardan biri bozulursa yanlış.
+/// @ad eslem_indeks ks içinde k’nin ilk indisini verir. | Yoksa hiç.
+/// @ad eslem_var_mi ks içinde k anahtarını arar. | Bulunamazsa yanlış.
+/// @ad eslem_bul k anahtarının vs dizisindeki karşılığını verir. | Yoksa hiç, vs kısa ise indis paniği olabilir.
+/// @ad eslem_bul_ya_da k bulunamazsa varsayilan, bulunursa karşılığını verir. | vs kısa ise indis paniği olabilir.
+/// @ad eslem_koy k ve v’yi yerinde eklerse doğru, güncellerse yanlış verir. | vs kısa ise indis paniği olabilir.
+/// @ad eslem_sil_anahtar k anahtarını dışarıda bırakarak ks dizisini kopyalar. | Anahtarlar tekil olmalı.
+/// @ad eslem_sil_deger k karşılığını dışarıda bırakarak vs dizisini kopyalar. | Paralel diziler aynı boyda olmalı.
+/// @örnek Anahtar ile değeri birlikte tutma
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken k: Dizi<tam32> = [2, 4];
+///     değişken v: Dizi<tam32> = [20, 40];
+///     durum(eslem_gecerli_mi(k, v));
+///     yazdir_tam(eslem_boyut(k));
+///     secim(eslem_indeks(k, 4));
+///     durum(eslem_var_mi(k, 2));
+///     durum(eslem_koy(k, v, 4, 41));
+///     secim(eslem_bul(k, v, 4));
+///     yazdir_tam(eslem_bul_ya_da(k, v, 3, -1));
+///     liste(eslem_sil_anahtar(k, 2));
+///     liste(eslem_sil_deger(k, v, 2));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// 2
+/// 1
+/// evet
+/// hayır
+/// 41
+/// -1
+/// 4
+/// 41
+/// @son

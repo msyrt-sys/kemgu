@@ -123,3 +123,34 @@ genel işlev ust_sinir<T>(xs: Dizi<T>, hedef: T) -> tam32 {
 // AÇIK SORU: metin için `<` sıralama karşılaştırması mevcut stdlib
 // korpusunda geçmiyor (yalnız `==` görülüyor); bu yüzden ikili arama
 // ailesi metin dizileriyle test edilmedi.
+
+/// @başvuru
+/// @ad dogrusal_ara xs içinde hedefe eşit ilk öğenin indisini verir. | Yoksa hiç.
+/// @ad ilk_uygun pred koşulunu sağlayan ilk öğenin indisini verir. | Yoksa hiç.
+/// @ad son_uygun pred koşulunu sağlayan son öğenin indisini verir. | Yoksa hiç.
+/// @ad ikili_ara Artan xs dizisinde hedefin bir indisini bulur. | Sıralı dizi gerekir, bulunamazsa hiç.
+/// @ad alt_sinir Hedeften küçük olmayan ilk öğenin indisini verir. | Sıralı dizide böyle bir öğe yoksa dizinin boyu.
+/// @ad ust_sinir Hedeften büyük ilk öğenin indisini verir. | Sıralı dizide böyle bir öğe yoksa dizinin boyu.
+/// @örnek Aynı değerin sınırlarını bulma
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev tek(n: tam32) -> mantıksal { ver n % 2 != 0; }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [2, 3, 3, 6];
+///     secim(dogrusal_ara(d, 3));
+///     secim(ilk_uygun(d, tek));
+///     secim(son_uygun(d, tek));
+///     secim(ikili_ara(d, 6));
+///     yazdir_tam(alt_sinir(d, 3));
+///     yazdir_tam(ust_sinir(d, 3));
+///     ver 0;
+/// }
+/// @çıktı
+/// 1
+/// 1
+/// 2
+/// 3
+/// 1
+/// 3
+/// @son

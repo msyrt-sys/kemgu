@@ -472,3 +472,50 @@ genel işlev satir_esle(a: Dizi<metin>, f: işlev(metin) -> tam32, pay: tam32) -
     satir_dallar(a, b, f, n, p);
     ver b;
 }
+
+/// @başvuru
+/// @ad mat_carp_paralel m×n boyundaki a ile n×p boyundaki b’yi satır grupları halinde çarpar. | Boyut uyuşmazlığında veya sonuç taşmasında panik.
+/// @ad parcala a dizisinden bas dahil bitis hariç bağımsız bir kesit alır. | Sınırlar kırpılır, ters aralık boştur.
+/// @ad sirala tam32 dizisini yerinde artan sıralar. | Pay 1–16 aralığına kırpılır.
+/// @ad esle a öğelerini pay parçada f ile dönüştürür ve sırayı korur. | Saf işlem, pay 1–16 aralığına kırpılır.
+/// @ad indirge a öğelerini birim değerinden başlayarak f ile birleştirir. | Saf birleşmeli işlem ve iki yanlı birim.
+/// @ad tara a için her öğeyi de içeren önek sonuçlarını birim ve f ile hesaplar. | Saf birleşmeli işlem ve iki yanlı birim.
+/// @ad kesirli_topla 1024 öğelik parça toplamlarını sırayla toplar. | Boşta 0.0.
+/// @ad satir_esle Metin satırlarını sırayla tam32 sonuçlarına eşler. | Saf işlem, pay 1–16 aralığına kırpılır.
+/// @örnek İki paya bölünebilen işlemler
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev artir(n: tam32) -> tam32 { ver n + 1; }
+/// işlev topla(a: tam32, b: tam32) -> tam32 { ver a + b; }
+/// işlev boy(s: metin) -> tam32 { ver metin_uzunluk(s); }
+/// işlev main() -> tam32 {
+///     değişken a: Dizi<tam32> = [3, 1, 2];
+///     liste(parcala(a, 0, 2));
+///     liste(esle(a, artir, 2));
+///     yazdir_tam(indirge(a, 0, topla, 2));
+///     liste(tara(a, 0, topla, 2));
+///     liste(sirala(a, 2));
+///     değişken b: Dizi<tam32> = [1, 2, 3];
+///     liste(mat_carp_paralel(a, b, 1, 3, 1));
+///     değişken f: Dizi<kesirli64> = [1.5, 2.5];
+///     yazdir_tam((kesirli_topla(f) olarak tam32));
+///     değişken satirlar: Dizi<metin> = ["çay", "su"];
+///     liste(satir_esle(satirlar, boy, 2));
+///     ver 0;
+/// }
+/// @çıktı
+/// 3,1
+/// 4,2,3
+/// 6
+/// 3,4,6
+/// 1,2,3
+/// 14
+/// 4
+/// 4,2
+/// @son

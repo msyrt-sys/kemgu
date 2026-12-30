@@ -302,3 +302,103 @@ genel işlev palindrom_mu(n: tam32) -> mantıksal {
     }
     ver ters == (n olarak tam64);
 }
+
+/// @başvuru
+/// @ad mutlak x’in mutlak değerini verir. | Sonuç sığmıyorsa panik.
+/// @ad en_kucuk a ile b’den küçük olanı seçer. | Tamsayı aralığında çalışır.
+/// @ad en_buyuk a ile b’den büyük olanı seçer. | Tamsayı aralığında çalışır.
+/// @ad kare x’in karesini verir. | Taşma `*` gibi sarar.
+/// @ad kup x’in küpünü verir. | Taşma `*` gibi sarar.
+/// @ad sinirla x’i alt ve ust dahil aralığa kırpar. | alt ≤ ust olmalı.
+/// @ad isaret x’in işaretine göre −1, 0 veya 1 verir. | Tamsayı aralığında çalışır.
+/// @ad kuvvet x’in n’inci kuvvetini hesaplar. | Eksi üs ve sığmayan sonuç panik.
+/// @ad kok_tam n’in karekökünü aşağı yuvarlar. | Negatif n için 0.
+/// @ad mod a’nın b’ye bölümünden kalanı verir. | Tamsayı bölen sıfırsa panik.
+/// @ad asal_mi n’in asal olup olmadığını sınar. | 2’den küçükse yanlış.
+/// @ad fibonacci Sıfırdan başlayan dizinin n’inci terimini verir. | Negatif n için n, 46 üstünde panik.
+/// @ad faktoriyel 1’den n’e kadar sayıların çarpımını verir. | n < 1 ise 1, n > 12 ise panik.
+/// @ad cift_mi n’in ikiye tam bölünüp bölünmediğini sınar. | Tamsayı aralığında çalışır.
+/// @ad tek_mi n’in tek olup olmadığını sınar. | Tamsayı aralığında çalışır.
+/// @ad negatif_mi x’i sıfırdan küçük olma koşuluyla sınar. | Tamsayı aralığında çalışır.
+/// @ad pozitif_mi x’i sıfırdan büyük olma koşuluyla sınar. | Tamsayı aralığında çalışır.
+/// @ad sifir_mi x’in sıfıra eşitliğini sınar. | Tamsayı aralığında çalışır.
+/// @ad iki_kat x’i ikiyle çarpar. | Taşma `*` gibi sarar.
+/// @ad yarisi x’i ikiye böler. | Tamsayıda sıfıra doğru keser.
+/// @ad ikili_obeb a ve b’nin en büyük ortak bölenini Öklid yöntemiyle bulur. | Pozitif girdiler kullan, iki sıfır için 0.
+/// @ad ikili_ekok a ve b’nin en küçük ortak katını hesaplar. | Girdilerden biri sıfırsa 0, taşarsa panik.
+/// @ad obeb_dizi xs öğelerinin en büyük ortak bölenini verir. | Tamsayı aralığında çalışır.
+/// @ad ekok_dizi xs öğelerinin en küçük ortak katını verir. | Sonuç sığmıyorsa panik.
+/// @ad us_mod taban değerinin us kuvvetini m modülünde verir. | Eksi üs panik, m ≥ 1 olmalı.
+/// @ad kombinasyon n öğeden k öğe seçmenin kaç yolu olduğunu verir. | k aralık dışındaysa 0, taşarsa panik.
+/// @ad permutasyon n öğeden k öğeyi sıralı seçmenin kaç yolu olduğunu verir. | k aralık dışındaysa 0, taşarsa panik.
+/// @ad palindrom_mu n’in ondalık basamaklarını tersten okunduğunda aynı kalıp kalmadığına göre sınar. | Negatifse yanlış.
+/// @örnek İşaret, sınır ve kuvvet
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev main() -> tam32 {
+///     yazdir_tam(mutlak(-3));
+///     yazdir_tam(en_kucuk(2, 7));
+///     yazdir_tam(en_buyuk(2, 7));
+///     yazdir_tam(kare(3));
+///     yazdir_tam(kup(3));
+///     yazdir_tam(sinirla(9, 1, 5));
+///     yazdir_tam(isaret(-4));
+///     yazdir_tam(kuvvet(2, 5));
+///     yazdir_tam(kok_tam(26));
+///     yazdir_tam(mod(11, 4));
+///     durum(cift_mi(6));
+///     durum(tek_mi(7));
+///     durum(negatif_mi(-2));
+///     durum(pozitif_mi(0));
+///     durum(sifir_mi(0));
+///     yazdir_tam(iki_kat(9));
+///     yazdir_tam(yarisi(9));
+///     ver 0;
+/// }
+/// @çıktı
+/// 3
+/// 2
+/// 7
+/// 9
+/// 27
+/// 5
+/// -1
+/// 32
+/// 5
+/// 3
+/// evet
+/// evet
+/// evet
+/// hayır
+/// evet
+/// 18
+/// 4
+/// @son
+/// @örnek Bölenler ve sayma
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev main() -> tam32 {
+///     durum(asal_mi(17));
+///     yazdir_tam(fibonacci(7));
+///     yazdir_tam(faktoriyel(5));
+///     yazdir_tam(ikili_obeb(12, 18));
+///     yazdir_tam(ikili_ekok(12, 18));
+///     yazdir_tam(obeb_dizi([12, 18, 8]));
+///     yazdir_tam(ekok_dizi([12, 18, 8]));
+///     yazdir_tam(us_mod(2, 5, 7));
+///     yazdir_tam64(kombinasyon(5, 2));
+///     yazdir_tam64(permutasyon(5, 2));
+///     durum(palindrom_mu(121));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// 13
+/// 120
+/// 6
+/// 36
+/// 2
+/// 72
+/// 4
+/// 10
+/// 20
+/// evet
+/// @son

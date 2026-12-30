@@ -1092,3 +1092,170 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
     }
     ver d;
 }
+
+/// @başvuru
+/// @ad esit_mi a ile b’nin içeriklerinin eşitliğini sınar. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad farkli_mi a ile b’nin içeriklerinin farklılığını sınar. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad bos_mu s içinde hiç bayt olmadığını sınar. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad dolu_mu s içinde en az bir bayt olduğunu sınar. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad sarmala Boş olmayan s metnini seçimlik değere sarar. | Boş metin için hiç.
+/// @ad uzunluk s’nin UTF-8 bayt sayısını verir. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad birlestir a ve b’yi sırayla birleştirir. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad birlestir_uc a, b ve c’yi sırayla birleştirir. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad kes baslangic konumundan uzunluk kadar bayt alır. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad bol s metnini ayirac karakterinden böler. | Tek baytlı ayraç kullan, çok baytlı metin için bol_metin.
+/// @ad kucukharf s metnini küçük harfe çevirir. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad buyukharf s metnini büyük harfe çevirir. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad icerir s içinde alt metnini arar. | Bulunamazsa yanlış.
+/// @ad baslar_ile s metninin prefix ile başladığını sınar. | Uyuşmazsa yanlış.
+/// @ad biter_ile s metninin sufiks ile bittiğini sınar. | Uyuşmazsa yanlış.
+/// @ad kirp s metninin iki ucundan boşlukları atar. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad yer_degistir s içindeki tüm hedef eşleşmelerini yeni ile değiştirir. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad tekrarla s metnini n kez art arda yazar. | n ≤ 0 ise boş metin.
+/// @ad cp_bayt_sayisi lead baş baytından UTF-8 dizisinin beklenen boyunu çıkarır. | Geçerliliği denetlemez, işaretsiz baş bayt ver.
+/// @ad karakter_sayisi s içindeki Unicode kod noktalarını sayar. | Geçerli UTF-8 gerekir, birleşik harfler birden çok nokta tutabilir.
+/// @ad yansit s metnini kod noktası sırasını ters çevirerek verir. | Geçerli UTF-8 gerekir.
+/// @ad bol_metin s metnini ayrac eşleşmelerinden böler. | Boş metin için boş dizi.
+/// @ad birlestir_liste parcalar arasına ayrac koyarak tek bir metin üretir. | Boş dizi için boş metin.
+/// @ad indeks s içindeki ilk alt eşleşmesinin bayt indisini verir. | Yoksa hiç.
+/// @ad say s içinde alt metninin geçişlerini sayar. | Bulunamazsa 0.
+/// @ad on_ek_kaldir s başından on önekini bir kez kaldırır. | Eşleşmezse s.
+/// @ad son_ek_kaldir s sonundan son ekini bir kez kaldırır. | Eşleşmezse s.
+/// @ad doldur_sol Eksik her kod noktası için s’nin soluna bir dolgu ekler. | Tam hedef için tek kod noktası kullan, uzun metin kesilmez.
+/// @ad doldur_sag Eksik her kod noktası için s’nin sağına bir dolgu ekler. | Tam hedef için tek kod noktası kullan, uzun metin kesilmez.
+/// @ad basharf_buyut s içindeki ilk kod noktasını büyük harfe dönüştürür. | Boş metin değişmez.
+/// @ad bul_tum s içindeki alt eşleşmelerinin bayt indislerini verir. | Bulunamazsa boş dizi.
+/// @ad degistir_ilk s içindeki ilk hedef eşleşmesini yeni ile değiştirir. | Boş veya bulunamayan hedefte s.
+/// @ad kes_arasi s içinde bas ve ardından gelen son arasındaki metni verir. | Sınırlardan biri yoksa hiç.
+/// @ad sadece_rakam_mi s metninin yalnız ASCII rakamlarından oluştuğunu sınar. | Boşsa yanlış.
+/// @ad sadece_harf_mi s içeriğinin ASCII ve Türkçe harflerden oluştuğunu sınar. | Boşsa veya desteklenmeyen harf varsa yanlış.
+/// @ad son_indeks s içindeki son alt eşleşmesinin bayt indisini verir. | Boş alt için bayt boyu, bulunamazsa hiç.
+/// @ad kirp_sol s başındaki boşluk, sekme ve satır sonlarını atar. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad kirp_sag s sonundaki boşluk, sekme ve satır sonlarını atar. | UTF-8 gerekir, bayt kesiti karakteri bölebilir.
+/// @ad sozluk_karsilastir a ile b’yi bayt sırasına göre karşılaştırıp −1, 0 veya 1 verir. | Yerel alfabe sıralaması uygulanmaz.
+/// @ad kod_noktalari s içindeki Unicode kod noktalarını sayılara dönüştürür. | Geçerli UTF-8 kullan.
+/// @örnek Bayt ve harf sayısını ayırma
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev metin_sec(x: seçimlik<metin>) {
+///     eşleş x { değer(s) => { yazdir_metin(s); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken s = "çay";
+///     durum(esit_mi(s, "çay"));
+///     durum(farkli_mi(s, "su"));
+///     durum(bos_mu(s));
+///     durum(dolu_mu(s));
+///     metin_sec(sarmala(s));
+///     yazdir_tam(uzunluk(s));
+///     yazdir_tam(karakter_sayisi(s));
+///     yazdir_tam(cp_bayt_sayisi(195));
+///     yazdir_metin(kes(s, 0, 2));
+///     yazdir_metin(yansit(s));
+///     liste(kod_noktalari(s));
+///     durum(sadece_rakam_mi("023"));
+///     durum(sadece_harf_mi(s));
+///     yazdir_tam(sozluk_karsilastir("ab", "ac"));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// evet
+/// hayır
+/// evet
+/// çay
+/// 4
+/// 3
+/// 2
+/// ç
+/// yaç
+/// 231,97,121
+/// evet
+/// evet
+/// -1
+/// @son
+/// @örnek Parçaları düzenleme
+/// işlev main() -> tam32 {
+///     yazdir_metin(birlestir("el", "ma"));
+///     yazdir_metin(birlestir_uc("a", "-", "b"));
+///     yazdir_metin(birlestir_liste(bol("elma,armut", ','), "/"));
+///     yazdir_metin(birlestir_liste(bol_metin("a::b", "::"), "-"));
+///     yazdir_metin(kucukharf("ELMA"));
+///     yazdir_metin(buyukharf("elma"));
+///     yazdir_metin(basharf_buyut("elma"));
+///     yazdir_metin(kirp("  elma "));
+///     yazdir_metin(kirp_sol(" elma"));
+///     yazdir_metin(kirp_sag("elma "));
+///     yazdir_metin(tekrarla("ha", 3));
+///     yazdir_metin(doldur_sol("7", 3, "0"));
+///     yazdir_metin(doldur_sag("7", 3, "0"));
+///     ver 0;
+/// }
+/// @çıktı
+/// elma
+/// a-b
+/// elma/armut
+/// a-b
+/// elma
+/// ELMA
+/// Elma
+/// elma
+/// elma
+/// elma
+/// hahaha
+/// 007
+/// 700
+/// @son
+/// @örnek Arama ve değiştirme
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev metin_sec(x: seçimlik<metin>) {
+///     eşleş x { değer(s) => { yazdir_metin(s); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken s = "çay-çay";
+///     durum(icerir(s, "ay"));
+///     durum(baslar_ile(s, "ça"));
+///     durum(biter_ile(s, "ay"));
+///     secim(indeks(s, "ay"));
+///     secim(son_indeks(s, "ay"));
+///     yazdir_tam(say(s, "ay"));
+///     liste(bul_tum(s, "ay"));
+///     yazdir_metin(on_ek_kaldir(s, "çay-"));
+///     yazdir_metin(son_ek_kaldir(s, "-çay"));
+///     yazdir_metin(yer_degistir(s, "çay", "su"));
+///     yazdir_metin(degistir_ilk(s, "çay", "su"));
+///     metin_sec(kes_arasi("[çay]", "[", "]"));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// evet
+/// evet
+/// 2
+/// 7
+/// 2
+/// 2,7
+/// çay
+/// çay
+/// su-su
+/// su-çay
+/// çay
+/// @son

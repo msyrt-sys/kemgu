@@ -43,3 +43,21 @@ genel işlev yok_et(s: Semafor) -> tam32 {
     semafor_yok(s.h);
     ver 0;
 }
+
+/// @başvuru
+/// @ad Semafor Paylaşılan izin sayacının tutamacını taşır. | Kullanımdan sonra bir kez yok et.
+/// @ad olustur baslangic kadar izinle bir sayaç oluşturur. | İşlem için en az bir izin gerekir.
+/// @ad semaforda Bir izin alır, f’yi çalıştırır ve izni iade edip sonucu verir. | İzin yoksa bekler.
+/// @ad yok_et Semaforu siler. | Canlı tutamaç, silerken bekleyen olmamalı.
+/// @örnek Bir işlevi koruma altında çağırma
+/// işlev hesap() -> tam32 { ver 2 * 3; }
+/// işlev main() -> tam32 {
+///     değişken k: Semafor = olustur(1);
+///     yazdir_tam(semaforda(k, hesap));
+///     yazdir_tam(yok_et(k));
+///     ver 0;
+/// }
+/// @çıktı
+/// 6
+/// 0
+/// @son
