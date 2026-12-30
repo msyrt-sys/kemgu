@@ -13,3 +13,5 @@
 5. 21.17 · Gerçek x86_64 QEMU'da cont ve running doğrulandı, stop sonrası çalışan QMP önünde 150 saniyelik UART beklemesi 15,23 sn sonra BeklemeAsimi verdi (vCPU 0, seri 0, süreç hâlâ açık). İlk keşifte yerel yuk.py, tools/yuk paketini gölgeledi. Koşucu adı yuk_kos.py oldu. Tekrar 14/14. Seçici test_tumu.
 
 6. 21.18–21.21 · make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_bekle257 ile 14/14, 15,488 sn. Dış timeout 60 sn. 15 saniyelik durma penceresini 1 saniyeye indiren bozma gerçek QEMU sınamasında kırmızı. Seçici test_tumu.
+
+C257-001 · ARM ilk kullanımını karma girdiyle hazırladım. Aynı işte heap 330 → 331 sayfa. Ek girdilerle üç bağımsız pencere sınamasında 2671 sabit, 102 yük altında 67,95 sn rc=0. Yalnız hazırlık çağrısını kaldıran bozma 10. turda tekrar 2670 → 2669 rc=1. Yüz tur ve kesin eşitlikler aynı. Ek havuz için ilk turda en uzun üç kapı 103, 139 ve 127.

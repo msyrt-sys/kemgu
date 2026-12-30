@@ -16,7 +16,7 @@ from uefi_imaj import hazirla_uefi
 from dalga31_arm_kullanici_kahin import kayit, parola_yurut
 from dalga43_arm import EK, git, sol, veri_fat
 from dalga43_masaustu import ayar_dosyasi
-from masa100 import (hucre, ODAK, pencere, terminal, ekran_denetle, menu, dosyalar, duzenle,
+from masa100 import (hucre, ODAK, pencere, pencere_girdileri, terminal, ekran_denetle, menu, dosyalar, duzenle,
                      resim, dogrula, KAYNAK, TR, PNG, BOZUK, jpeg)
 from masa103 import Masa, pencere as isindir
 from uefi_kabuk_kahin import keys
@@ -182,8 +182,9 @@ def kos(w, derleyici, ad, img, *, sure=0):
         hucre(c, *gorunum139.baslik(), 'Terminal 1', arka=ODAK)
         c.hazir()
         if ad == 'pencere':
-            # Dalga 103 ile aynı ilk dokunma turu. Sonra dalga 100'ün
-            # fare ve yüz aç-kapat ölçümünü hiç değiştirmeden yürüt.
+            # Klavye tek başına yeniden boyutlandırma ve döşeme yollarını
+            # ısıtmıyor. C257-001: aynı tablet ve kısayol dizisini de gönder.
+            pencere_girdileri(c, tikla=Tablet.tikla, surukle=Tablet.surukle)
             from time import monotonic
             son = monotonic()+sure
             isindir(c, 0)
