@@ -134,3 +134,45 @@ Türkçe ortak önekleri, imleçleri ve sınırları Python hesaplıyor.
 Üretilen kaynağı dogrula.sh geçirdi. Üç ayrı modül bozması aynı
 kaynakla 3, 5 ve 8 döndürdü. Şablon ve üreteç seri262 önkoşulu,
 aynı 60 saniyelik sürede çalışıyor.
+
+## Kapanış · 23.12 TSİ
+
+Son üretim kodu ebca1e9bc, konak şablonu c69334ddd. Aşağıdaki son
+koşumların tümü rc=0. Süreler duvar saati, hız kıyası yapılmadı.
+VARSAYIM — Genişlik bildirmeyen seri uç 80 sütun. Ortak sınır
+1024 kod noktası. 60 sn hazırlıktan sonra dört QEMU ve konak
+testine ortak. Hazır ARM imajını kullanan tekrarlar D84_ARM_HAZIR=1
+ile yapıldı. İlk derleme ve beş açılış bu değişken verilmeden koştu.
+
+| Kapı | Süre (sn) | Gözlem |
+|---|---:|---|
+| calistir_kem_os_arm | seri262 ile 65 | Beş açılışta KEMGU KEM-OS OK. Her birinde RAM ≤ 1 GiB nedeniyle yalnız üst bellek alt sınaması atlandı |
+| calistir_seri262 | 24 | İç ölçüm 22,82 sn. Konak ve 130/130 × 2, 11 hücre ve imleç × 2, iki hesap × 2 |
+| calistir_kabuk259 | 14 | İç ölçüm 13,09 sn, 40/40, betik 8/8, arama 15/15, DNS, ARM 25/25 ve PC 26/26 tuş |
+| calistir_arm_yanki109 | 23 | Ek deneme, dört vCPU ve iki iş varken AP beklemesinde 65 tuştan 40 yankı, bu yol kapalıyken 0 |
+| calistir_arm_kabuk_tahliye | 90 | 120 × 10 komut, 22 tahliye, ikinci yarı +0 bayt. Tahliyesiz karşı koşumda beklenen panik |
+| calistir_bm_x86_kabuk_tahliye | 153 | 150 tur, 4 tahliye, 44.769 boş çerçeve, süreç +0, kabuk 2.197.696 → 2.197.696 bayt |
+| calistir_kilavuz137 | 36 | 14 sayfa, 178 komut ve QEMU oturumu |
+| calistir_chatgpt_kopru | 70 | Kart ve 323 test |
+| calistir_kapi_kayit | 3 | 1070 kapı, 94 gerekçeli istisna |
+| calistir_kapi178 | 4 | 10 sınama ve 4 bozma |
+| calistir_kapi_kapsam | 1 | 631 çağrı kalıbı ve giriş |
+| calistir_sabotaj158 | 2 | 1172 kayıt, 443 statik olarak çözülemedi, 0 hata. Geniş takım kaydı yok uyarısı |
+| calistir_uretilenler | 6 | 65 dosya güncel |
+| calistir_belge_baglari | 1 | 163 belge |
+| calistir_tarif_tasinabilir | <1 | 233 dosya |
+| lint | 11 | Uyarı yok |
+
+Üst bellek dışında yukarıdaki kapılarda atlama yok. Tek başına
+PC kapasitesini 256'ya indiren geçici çekirdek 1024 kod noktasında
+satır sınırı hatası verdi. Denetim rc=1 ile reddetti.
+
+Şablon sonrası üretilenler ilk denetimde iki eski haritayı bildirdi.
+Tüm kaynak ve harita parçası commit'lerinden sonra yalnız bir kez
+`make -j1 uretilenler_yenile` çalıştı. Sürücü tablosu ve yüzey
+haritası ayrı son commit'te. Diğer üretilenler değişmedi.
+`python3 -B tools/kapi/kapi_secici.py --taban 520de9d51` yenileme
+öncesi test_tumu, sonrası 203 hedef seçti. Paralel çalışma eki
+gereği test_secili sadece önizlendi. Tam, geniş ve dayanıklılık
+takımları koşturulmadı. Kapsam kontrolü 7f2e60023 sonrasındaki
+21 dosyayı kabul etti. Görev dosyası değişmedi.
