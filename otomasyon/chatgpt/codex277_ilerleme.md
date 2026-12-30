@@ -23,3 +23,6 @@ seçtiğinde paralel koşum eki gereği test_secili çalıştırılmıyor.
   754 tanı (624 hatalı). CPU 18, altı RSS örneğinin en yükseği.
   Kabuk 126.808 → 126.796 KiB, derleyici 102.980 → 102.816 KiB.
   Seçici test_tumu. derhiz250 ve lig276 geçti.
+- [x] 5 · 02.48. 20 satırda --check, 100 dönüşümlü çiftin en kısası
+  380.165 → 368.965 ns. %2,95 eşik altında. CPU 19'da üç ek seri.
+  tani269 ve altin_cikti geçti. Seçici test_tumu.

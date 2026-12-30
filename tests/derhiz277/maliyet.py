@@ -33,12 +33,19 @@ def olc(d, ikili, ad, args, tekrar):
     print(ad, tekrar, *map(min, sure), *map(max, rss), sep="\t", flush=True)
 
 
-def maliyet(taban, aday, kaynak):
+def maliyet(taban, aday, kaynak=None):
     if len(os.sched_getaffinity(0)) != 1 or taban.read_bytes() == aday.read_bytes():
         raise ValueError("Tek çekirdek ve iki ayrı derleyici gerekli")
     with TemporaryDirectory(dir="build", prefix="maliyet277-") as td:
         d = Path(td)
         print("girdi", "tekrar", "taban_ns", "aday_ns", "taban_KiB", "aday_KiB", sep="\t")
+        if kaynak is None:
+            from dokum import lig
+            _, args = next(lig(d))
+            for _ in range(3):
+                olc(d, [taban, aday], "lig", ["--llvm", *args], 100)
+                olc(d, [taban, aday], "check20", ["--check", *girdiler(d)["20"]], 100)
+            return
         for ad, args in isler(d, kaynak):
             olc(d, [taban, aday], ad, ["--llvm", *args], 8)
         olc(d, [taban, aday], "check20", ["--check", *girdiler(d)["20"]], 100)
