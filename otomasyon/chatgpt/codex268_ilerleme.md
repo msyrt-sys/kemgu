@@ -71,3 +71,9 @@ tampon ayırmasını önledim. MasaTerminal içinde boş sayfanın tamamını
 taşımak yerine tek yuvada tutmak PC imajını 1.552.176 bayta indirdi
 (ekleme payı değişikliğinden önceki ölçüm). Ham işaretçiden doğrudan
 değiştirilebilir başvuru denemesi T022 ile reddedildi ve çıkarıldı.
+
+## 6. Kapı · 00.18
+
+calistir_belge268 hazırlanan ARM64 çekirdeğiyle 49 sn, 0 atlama.
+Derleme, FAT kurulumu, tek TCG konuğu ve bellek bozmaları 60 sn
+sınırının içinde. Dalga 35 üzerinden ARM sürücü kapısına bağlı.
