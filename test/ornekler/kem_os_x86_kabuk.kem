@@ -1814,6 +1814,9 @@ işlev ks_elf_plan(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
     p.parcalar=[]; p.aygit=k.indeks;
     eşleş k.ext2 { hiç=>{} değer(fs)=>{ver ks_ext2_elf_parcalari(d,y,k,fs,p);} }
+    // Tek dosyalık planın ardışık parçalarında FAT önekini tekrar yürüme.
+    // İmleç sürüm ve ilk kümeyle doğrulanır, yavaş zincir de korunur.
+    f.imlec_etkin=doğru;
     için s: p.plan.yuklemeler {
         değişken atla: tam64 = 0;
         iken atla < s.dosya_boyu {
