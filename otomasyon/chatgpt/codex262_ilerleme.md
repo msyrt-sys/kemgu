@@ -55,3 +55,11 @@ QEMU klavyesi kullanıldı. Diğer tuşlar seri. Kabuk259 artık ARM'da
 25/25 ve PC'de 26/26, 16,03 sn. PC'ye özgü baslat yönlendirme tanısı
 korundu. Geçici ARM çekirdeğinde geçmiş sıfırlamayı kaldırınca ikinci
 kullanıcı '1 echo ada262' gördü, denetim rc=1. Seçici test_tumu.
+
+## 6. Kapı · 22.46
+
+calistir_seri262, ortak KEMGU testi CHATGPT_DOGRULA OK, dört
+ardışık açılış, 121/121 × 2, 18,82 sn. Aynı kapıda beş komut
+yalnız ARM64'te değişince 116/121 ve 121/121, make rc=2.
+Kaynak geri alındı. Seçici test_tumu. Kılavuz dosyası değişmedi,
+mevcut belge kayıtları yinelenmedi.
