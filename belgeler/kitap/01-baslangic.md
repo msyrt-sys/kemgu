@@ -3,6 +3,7 @@
 Önce [kurulumdaki](../kurulum/README.md) derleme adımını tamamla.
 Depo kökünde kal. Bu derste ekrana tek satır yazacak, sonra bir
 sayacın neden negatif olabildiğini göreceksin.
+[Tanımadığın terimleri burada ara](../Ilk_Gun.md#ilk-kez-gördüğün-terimler).
 
 ## Nasıl yaparım?
 
@@ -61,6 +62,7 @@ sayacın neden negatif olabildiğini göreceksin.
 | Dil sunucusunu başlat | [13 · Editöre bağla](13-araclar.md#editöre-bağla) |
 | Yerleşik işlevin imzasını bul | [13 · Yerleşik işlemleri tanı](13-araclar.md#yerleşik-işlemleri-tanı) |
 | Yardımcıyı modülde gizle | [14 · Özel yardımcı](14-proje.md#özel-yardımcı) |
+| Atama hatasını düzelt | [15 · Atamada tip](15-hatalar.md#t001--atamada-tip) |
 | Argüman oku | [16 · Komut satırından metin al](16-programlar.md#komut-satırından-metin-al) |
 | Boş dosyayı tanı | [16 · Boş dosyayı okuma hatasından ayır](16-programlar.md#boş-dosyayı-okuma-hatasından-ayır) |
 | Markdown metni işle | [16 · Metin ve dil](16-programlar.md#metin-ve-dil) |
@@ -71,8 +73,13 @@ sayacın neden negatif olabildiğini göreceksin.
 | Betik işlevini çağır | [16 · Programın bir işlevini çağır](16-programlar.md#programın-bir-işlevini-çağır) |
 | Döngüde tekrarlanan kararı kaldır | [17 · Döngü boyunca değişmeyen kararı başta ver](17-hizli-program.md#döngü-boyunca-değişmeyen-kararı-başta-ver) |
 | Basamakları tek geçişte oku | [17 · Rakamları okurken değeri de hesapla](17-hizli-program.md#rakamları-okurken-değeri-de-hesapla) |
+| Eşiği aşanları vektörle say | [17 · Dört ölçümü birlikte karşılaştır](17-hizli-program.md#dört-ölçümü-birlikte-karşılaştır) |
 | Haritada en ucuz yolu bul | [18 · Bedeli hesapla](18-rota.md#bedeli-hesapla) |
 | Üç yeni proje seç | [18 · Kendi programını dene](18-rota.md#kendi-programını-dene) |
+| İşi iki göreve böl | [19 · İki sonuç, tek yazıcı](19-is-bolumu.md#iki-sonuç-tek-yazıcı) |
+| C'den geçerken paket boyunu oku | [20 · Başlığı denetle](20-c.md#başlığı-denetle) |
+| Rust'taki iki hata yolunu ayır | [21 · Eksik kayıt ile geçersiz kaydı ayır](21-rust.md#eksik-kayıt-ile-geçersiz-kaydı-ayır) |
+| Çekirdekte aygıt durumunu yorumla | [22 · Kesmeye ayrılan işi sınırla](22-cekirdek.md#kesmeye-ayrılan-işi-sınırla) |
 
 ## Bir satır yaz
 

@@ -22,6 +22,8 @@ Kitapta 22 bölüm ve 66 alıştırma var. [Sözcük listesinde](dil/anahtar.md)
 - **Clang** bu ara kodu makine koduna dönüştürüp çalışma zamanı ile bağlar.
 - **Çalışma zamanı** program çalışırken yazdırma ve bellek ayırma gibi işleri yapan kodu içerir.
 - **LSP** düzenleyiciyle dil sunucusunun konuşma biçimidir.
+- **VS** Code bir kod düzenleyicisidir. Adındaki iki harf Visual Studio anlamına gelir.
+- **US** Amerikan klavye düzenini gösterir. **TR** Türkçe klavyeyi belirtir. Q veya F ilk harf tuşudur.
 - **UTF-8** harfleri bir veya daha çok baytla saklar. **ASCII** ilk 128 karakteri numaralandırır.
 - **LF** satır sonu için kullanılan 10 numaralı bayttır. **JSON** adlar ve değerlerle veri taşır.
 - **CPU** komutları çalıştıran işlemcidir. **ARM64** ve **x86_64** iki farklı işlemci mimarisidir.

@@ -19,10 +19,12 @@ def oku(p):
     return p.read_text(encoding="utf-8")
 
 
-def duz(s):
+def duz(s, cizelge=False):
     s = re.sub(r"```.*?```|<!--.*?-->", "", s, flags=re.S)
     s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
     s = re.sub(r"`[^`\n]+`", "kod", s)
+    if cizelge:
+        return s
     return re.sub(r"^(?:[|#<!].*|.*\|.*)$", "", s, flags=re.M)
 
 
@@ -34,9 +36,9 @@ def cumle(s):
 
 
 def terimler(s, sozluk):
-    # Ürün adlarını, dil tanımı çapalarını ve tanı kodlarını kısaltma sayma.
-    adlar = set(re.findall(r"(?<![\w-])(?:[A-Z]{2,}(?:-?\d+)?)(?![\w-])", duz(s)))
-    adlar -= {"KEMGU", "TR", "US", "VS", "DT"}
+    # Başlık ve çizelgeleri de tara. Dil tanımı çapalarını ve tanı kodlarını ayır.
+    adlar = set(re.findall(r"(?<![\w-])(?:[A-Z]{2,}(?:-?\d+)?)(?![\w-])", duz(s, cizelge=True)))
+    adlar -= {"KEMGU", "DT"}
     eksik = adlar - tani_metinleri().keys() - set(re.findall(r"\*\*([A-Z0-9_-]+)\*\*(?= [^\n]{8,})", sozluk))
     if eksik:
         raise ValueError(f"Terim açıklaması eksik {sorted(eksik)}")
@@ -53,6 +55,22 @@ def sayilar(s, dersler):
     ]:
         if re.findall(rf"\b(\d+) {ad}\b", s) != [str(n)]:
             raise ValueError(f"Bayat sayı {ad} {n}")
+
+
+def dizin(s, dersler, cozumler):
+    tablo = s.partition("## Nasıl yaparım?")[2].partition("\n## ")[0]
+    yollar = set(re.findall(r"\(([0-9]{2}-[\w-]+\.md)#", tablo))
+    if yollar != {p.name for p in dersler}:
+        raise ValueError("Ders bağlantısı eksik")
+    alistirmalar = []
+    for no, yol in enumerate(dersler, 1):
+        hedef = [f"ders-{no:02d}-{j}" for j in range(1, 4)]
+        if re.findall(r"cozumler\.md#(ders-[\d-]+)", oku(yol)) != hedef:
+            raise ValueError(f"Alıştırma bağlantısı farklı {yol}")
+        alistirmalar.extend(hedef)
+    if re.findall(r'<a id="(ders-[\d-]+)"', cozumler) != alistirmalar:
+        raise ValueError("Çözüm sırası farklı")
+    print(len(yollar), "ders bağlantısı,", len(alistirmalar), "sıralı çözüm")
 
 
 def kararlar(s):
@@ -112,6 +130,9 @@ if __name__ == "__main__":
             raise ValueError(f"{yol} {hata}") from hata
     adet = terimler("\n\n".join(map(oku, yollar)), sozluk)
     sayilar(sozluk, dersler)
+    baslangic = oku(dersler[0])
+    cozumler = oku(KITAP / "cozumler.md")
+    dizin(baslangic, dersler, cozumler)
     kararlar(sozluk)
     masa(tur)
     print(len(yollar), "metin,", adet, "kısaltma, altı sayı, karar bağlantıları ve 17 tuş adımı")
@@ -125,3 +146,8 @@ if __name__ == "__main__":
     kirmizi(lambda: masa(tur.replace("**F3**", "**F2**")), "Uygulama veya tuş")
     kirmizi(lambda: masa(tur.split("## 6.")[0]), "Uygulama sayısı")
     kirmizi(lambda: masa(tur.replace("2. Dosyalar", "2. Ayarlar")), "Uygulama başlığı")
+    kirmizi(lambda: terimler("| ABC |", sozluk), "Terim açıklaması")
+    kirmizi(lambda: dizin(baslangic.replace("22-cekirdek.md", "21-rust.md"), dersler, cozumler),
+            "Ders bağlantısı")
+    kirmizi(lambda: dizin(baslangic, dersler, cozumler.replace("ders-22-3", "ders-22-2")),
+            "Çözüm sırası")
