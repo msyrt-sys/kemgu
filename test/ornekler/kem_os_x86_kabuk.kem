@@ -2147,8 +2147,8 @@ küresel değişken ks_boru_sira: tam64=0;
     ks_boru_uyku=ks_boru_uyku|(1<<(kay+ks_boru_sira));
     ver kxs_beklet(KXS_BORU_BEKLIYOR,olay,num);
 }
-// Kullanıcı ve çekirdek aralıkları ayrı. x86 hizasız sözcükleri de taşır.
-çıplak işlev ks_boru_kopyala(hedef: tam64,kaynak: tam64,n: tam64) {
+// Çağıran iki ayrı aralığı doğrular. x86 hizasız sözcükleri de taşır.
+çıplak işlev ks_bayt_kopyala(hedef: tam64,kaynak: tam64,n: tam64) {
     eğer n==1 { kis_buf_yaz8(hedef,0,kis_buf_oku8(kaynak,0)); ver; }
     güvensiz { satıriçi_asm {
         mimari:x86_64 şablon:r#"movq $0,%rdi
@@ -2184,19 +2184,19 @@ rep movsb"#
     değişken ilk: tam64=n;
     eğer ilk>KB_BOY-bas { ilk=KB_BOY-bas; }
     eğer yaz {
-        ks_boru_kopyala(p+32+bas,adres,ilk);
-        eğer ilk<n { ks_boru_kopyala(p+32,adres+ilk,n-ilk); }
+        ks_bayt_kopyala(p+32+bas,adres,ilk);
+        eğer ilk<n { ks_bayt_kopyala(p+32,adres+ilk,n-ilk); }
         kxm_y64(p+8,dolu+n);
     } değilse {
-        ks_boru_kopyala(adres,p+32+bas,ilk);
-        eğer ilk<n { ks_boru_kopyala(adres+ilk,p+32,n-ilk); }
+        ks_bayt_kopyala(adres,p+32+bas,ilk);
+        eğer ilk<n { ks_bayt_kopyala(adres+ilk,p+32,n-ilk); }
         kxm_y64(p,(bas+n)&(KB_BOY-1)); kxm_y64(p+8,dolu-n);
     }
     ks_boru_bildir(p);
     ver n;
 }
 
-// Uygulama soketinin kendi TCP halkası dört baytlık hücrelerden oluşur.
+// Uzak IPv4 uygulama soketinin kendi TCP halkasında bir hücre bir bayt.
 // Kullanıcı adresini saklama. Yalnız boş kesimi doldur, sonra boyu yayımla.
 // -1, hiç durum değiştirmeden genel yola dönmek içindir.
 çıplak işlev ks_tcp_yaz(s: &SkKayit,k: tam64,adres: tam64,n: tam64) -> tam64 {
@@ -2210,27 +2210,17 @@ rep movsb"#
     eğer t.kapat veya (t.durum!=TCP_BAGLI ve t.durum!=TCP_KAPAT_BEKLE) { ver -1; }
     değişken kap: tam32=dizi_boyut(t.tx);
     değişken eski: tam32=t.tx_boy;
-    eğer kap!=131072 veya eski<0 veya eski>=kap veya kxm_o64(a+544)!=a+525312 veya kem_mmio_oku32(a+560)!=4 { ver -1; }
+    eğer kap!=131072 veya eski<0 veya eski>=kap veya kxm_o64(a+544)!=a+525312 veya kem_mmio_oku32(a+560)!=1 { ver -1; }
     eğer değil kxs_aralik(adres,n,yanlış) { ver -14; }
     değişken adet: tam32=n olarak tam32;
     // sk_veri aynı sınırı ara tamponun boyutundan alır.
     eğer adet>74+PARCA_SINIR { adet=74+PARCA_SINIR; }
     eğer adet>kap-eski { adet=kap-eski; }
     değişken bas: tam32=(t.tx_ilk+eski)%kap;
-    değişken i: tam32=0;
-    iken i<adet {
-        değişken son: tam32=adet;
-        eğer son-i>kap-bas { son=i+kap-bas; }
-        değişken hedef: *tam32=(a+525312+4*(bas olarak tam64)) olarak *tam32;
-        değişken j: tam32=0;
-        iken i+4<=son {
-            hedef[j]=kis_buf_oku8(adres,i); hedef[j+1]=kis_buf_oku8(adres,i+1);
-            hedef[j+2]=kis_buf_oku8(adres,i+2); hedef[j+3]=kis_buf_oku8(adres,i+3);
-            i=i+4; j=j+4;
-        }
-        iken i<son { hedef[j]=kis_buf_oku8(adres,i); i=i+1; j=j+1; }
-        bas=0;
-    }
+    değişken ilk: tam32=adet;
+    eğer ilk>kap-bas { ilk=kap-bas; }
+    ks_bayt_kopyala(a+525312+(bas olarak tam64),adres,ilk olarak tam64);
+    eğer ilk<adet { ks_bayt_kopyala(a+525312,adres+(ilk olarak tam64),(adet-ilk) olarak tam64); }
     değişken p: *TcpBag=a olarak *TcpBag;
     (*p).tx_boy=eski+adet;
     ver adet olarak tam64;
@@ -2272,7 +2262,7 @@ rep movsb"#
         değişken a: tam64=k+512+12800*(s.ilk olarak tam64);
         eğer n>kxm_o64(a+16) { n=kxm_o64(a+16); }
         kxm_y64(uc,kxm_o64(a)); kxm_y64(uc+8,kxm_o64(a+8));
-        ks_boru_kopyala(adres,a+24,n);
+        ks_bayt_kopyala(adres,a+24,n);
         değişken p: *SkKayit=k olarak *SkKayit;
         (*p).ilk=(s.ilk+1)%4; (*p).dolu=s.dolu-1;
     }
@@ -2283,7 +2273,7 @@ rep movsb"#
     eğer s.dolu==4 { ag_atilan=ag_atilan+1; ver; }
     değişken a: tam64=k+512+12800*(((s.ilk+s.dolu)%4) olarak tam64);
     kxm_y64(a,2130706433); kxm_y64(a+8,port olarak tam64); kxm_y64(a+16,n);
-    ks_boru_kopyala(a+24,adres,n);
+    ks_bayt_kopyala(a+24,adres,n);
     değişken p: *SkKayit=k olarak *SkKayit;
     (*p).dolu=s.dolu+1;
 }
@@ -3882,7 +3872,7 @@ işlev ag_virtio_kuyruk(bdf: tam32, p: VioPciPencereler) -> sonuç<mantıksal,me
 // L3 hücrelerini son DMA tamponuna sıkıştır. Ham çerçeve zaten sıkışıktır.
 çıplak işlev ag_tx_kopyala(hedef: tam64, kaynak: tam64, n: tam32, genis: mantıksal) -> tam32 {
     eğer değil genis {
-        memcpy(hedef olarak *tam8,kaynak olarak *tam8,n olarak tam64);
+        ks_bayt_kopyala(hedef,kaynak,n olarak tam64);
         ver n;
     }
     değişken i:tam32=0;
@@ -5443,6 +5433,8 @@ işlev ag_tcp_kur() -> mantıksal {
         değişken i: tam32 = 0;
         iken i<AG_TCP_TEMEL { ag_tcp_halka_kur(a+AG_TCP_YUVA_BAYT*(i olarak tam64)); i=i+1; }
         ag_dizi_baslik(a+8421376,a+8421888,1536,4); ag_dizi_baslik(a+8421408,a+8429568,1536,4);
+        // Aynı geçici çerçevenin sıkışık görünümü, yalnız IPv4 kullanıcı TX.
+        ag_dizi_baslik(a+8421440,a+8421888,1536,1);
         ag_tcp_alan=a; ver sk_kur();
     }
 }
@@ -5468,6 +5460,11 @@ işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: man
                     al_boyu=((E1K_ADET-2)/2)*1460;
                 }
                 ag_dizi_baslik(k+512,k+1024,al_boyu,4);
+                // Yuva başka uygulamadan dönmüş olabilir. IPv6 (es=0),
+                // yerel döngü ve dahili hizmetler eski gösterimde kalır.
+                değişken genislik: tam32=4;
+                eğer uyg==4 ve es!=0 ve es>>24!=127 { genislik=1; }
+                ag_dizi_baslik(k+544,k+525312,131072,genislik);
                 ag_tcp_kim=ag_tcp_kim+1;
                 değişken b: TcpBag = tcp_yeni(ip,es,port,ep,(ag_us()*4+ag_tcp_kim*65537)&4294967295,ag_dizi8(k+512),ag_dizi8(k+544));
                 b.olcek_iste=ag_tcp_olcek; b.damga_iste=doğru; b.sack_iste=doğru; b.gecikmeli=ag_tcp_gecikmeli; b.nagle=ag_tcp_nagle; b.canli_ms=ag_tcp_canli_ms; b.canli_son=ag_us()/1000;
@@ -5680,7 +5677,7 @@ işlev sk_tcp_sonlandi(sahip: tam64,hata_kodu: tam32) {
         eğer sok.dinleyen!=0 { sok.ref=0; } *q=sok;
     }
 }
-// IPv4 uygulama bağlantısında yeni yükü bir kez oku. Sıra, pencere,
+// IPv4 uygulama bağlantısında yeni yükü sıkışık taşı. Sıra, pencere,
 // kayıp ve zaman aşımı kararları iki mimaride de tcp_cikar_ic içindedir.
 işlev ag_tcp_yeni_veri(s: &değişken TcpBag,tx: Dizi<dtam8>,ms: tam64) -> tam32 {
     değişken once: tam32=s.tx_ucus;
@@ -5693,24 +5690,30 @@ işlev ag_tcp_yeni_veri(s: &değişken TcpBag,tx: Dizi<dtam8>,ms: tam64) -> tam3
         değişken kaynak: Dizi<dtam8> = s.tx;
         değişken a: *tam64=(&kaynak) olarak *tam64;
         değişken b: *tam64=(&tx) olarak *tam64;
-        değişken src: *tam32=kem_dizi_veri((*a) olarak *tam8) olarak *tam32;
-        değişken dst: *tam32=kem_dizi_veri((*b) olarak *tam8) olarak *tam32;
-        değişken i: tam32=0;
+        değişken src: tam64=kem_dizi_veri((*a) olarak *tam8);
+        değişken dst: tam64=kem_dizi_veri((*b) olarak *tam8)+34+(h olarak tam64);
         değişken j: tam32=(s.tx_ilk+once)&131071;
-        değişken u: tam64=0; değişken v: tam64=0;
-        iken i+4<=n ve j<=131068 {
-            değişken x: tam32=src[j]; değişken y: tam32=src[j+1];
-            değişken z: tam32=src[j+2]; değişken w: tam32=src[j+3];
-            dst[34+h+i]=x; dst[35+h+i]=y; dst[36+h+i]=z; dst[37+h+i]=w;
-            u=u+(((x&255)+(z&255)) olarak tam64);
-            v=v+(((y&255)+(w&255)) olarak tam64);
-            i=i+4; j=(j+4)&131071;
+        değişken ilk: tam32=n;
+        eğer ilk>131072-j { ilk=131072-j; }
+        ks_bayt_kopyala(dst,src+(j olarak tam64),ilk olarak tam64);
+        eğer ilk<n { ks_bayt_kopyala(dst+(ilk olarak tam64),src,(n-ilk) olarak tam64); }
+        // RFC 1071. Ağ sırasındaki dört 16 bit sözcüğü iki ayrı
+        // 32 bit toplamda biriktir. Tek MSS'de yarımlar taşamaz.
+        değişken i: tam32=0;
+        değişken u: tam64=0;
+        iken i+8<=n {
+            değişken x: tam64=0;
+            değişken adr: tam64=dst+(i olarak tam64);
+            satıriçi_asm { mimari:x86_64 şablon:r#"movq ($1),$0
+bswapq $0"# çıktı("=r",&x) girdi("r",adr) bozulan("~{memory}") }
+            // Python: int("0000ffff0000ffff",16)
+            u=u+(x&281470681808895)+((x>>16)&281470681808895);
+            i=i+8;
         }
-        t=t+(u<<8)+v;
+        t=t+(u&4294967295)+(u>>32);
         iken i<n {
-            değişken x: tam32=src[j];
-            dst[34+h+i]=x; t=t+(((x&255) olarak tam64)<<(((i+1)&1)*8));
-            i=i+1; j=(j+1)&131071;
+            t=t+((kis_buf_oku8(dst,i) olarak tam64)<<(((i+1)&1)*8));
+            i=i+1;
         }
     }
     iken t>65535 { t=(t&65535)+(t>>16); }
@@ -5735,6 +5738,9 @@ işlev ag_tcp_adim() {
             eğer uyg>0 {
                 değişken p: *TcpBag = k olarak *TcpBag; değişken s: TcpBag = *p;
                 // Bir aygıt yoklamasında hazır veriyi gönder; dolu NIC veya TCP penceresi işi sonraki tura bırakır.
+                değişken sikisik: mantıksal=uyg==4 ve kem_mmio_oku32(k+560)==1;
+                eğer sikisik { tx=ag_dizi8(ag_tcp_alan+8421440); }
+                değilse { tx=ag_dizi8(ag_tcp_alan+8421376); }
                 değişken kalan:tam32=32;
                 eğer ag_tcp_etkin>AG_TCP_TEMEL { kalan=4; }
                 iken kalan>0 {
@@ -5743,7 +5749,7 @@ işlev ag_tcp_adim() {
                     değişken ipv6: mantıksal=kxm_o64(k+616)==6;
                     değişken n:tam32=0;
                     eğer ipv6 { n=ag_tcp6_cik(k,&değişken s,tx,ms); }
-                    değilse eğer uyg==4 ve s.tx_boy>s.tx_ucus ve dizi_boyut(s.tx)==131072 {
+                    değilse eğer sikisik ve s.tx_boy>s.tx_ucus ve dizi_boyut(s.tx)==131072 {
                         n=ag_tcp_yeni_veri(&değişken s,tx,ms);
                     } değilse { n=tcp_cikar(&değişken s,tx,34,ms); }
                     *p=s;
@@ -6056,6 +6062,11 @@ işlev ag_dizi_gonder(b: Dizi<dtam8>,n: tam32) -> tam32 {
         eğer ag_l3_alan==0 veya n<14 veya n>dizi_boyut(b) veya n>1518 { ver -90; }
         değişken baslik: *tam64 = (&b) olarak *tam64;
         değişken veri: tam64 = kem_dizi_veri((*baslik) olarak *tam8);
+        eğer (*baslik)==ag_tcp_alan+8421440 {
+            // Kartın okuyacağı kısa çerçevenin dolgusunu da temizle.
+            iken n<60 { kis_buf_yaz8(veri,n,0); n=n+1; }
+            ver ag_donanim_gonder(veri,n,yanlış);
+        }
         ver ag_donanim_gonder(veri,n,doğru);
     }
 }
