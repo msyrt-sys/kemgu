@@ -31,3 +31,8 @@ Son paralel koşum kuralı geçerli. Her bölümde seçiciyi çalıştırmadan �
   bozuldu, 14 tanık ileti nedeniyle kırmızı. Süre 3,0 sn. Test
   kopyasının konak dosya yolu düzeltildikten sonra gerçek bozma çalıştı.
   235 tarifi konak şemsiyesine bağlı. Seçim tam takım.
+- [x] Ek tur 2 · 14.42 · Eşleş, ham metin ve else için üçer komşu.
+  İlk turda her grupta 1/3 örnek bütün gerekli ipuçlarını verdi.
+  Kapanıştan sonra fazla noktalı virgül belirtildi. Bitişik karelerde
+  yinelenen insan iletileri çıkarıldı. Atama ve else if tanındı.
+  Aynı ölçüm artık 3/3, 3/3, 3/3. Seçim tam takım.
