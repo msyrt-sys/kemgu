@@ -138,3 +138,49 @@ ELF'te beklenen 13 ret doğrulandı (28 sn). İlk kısa okumayı reddetmek
 hem hazir hem yuva_don denetiminde görüldü.
 Son üretim kaynağıyla calistir_masa254 29 sn, calistir_masa261 30 sn,
 calistir_masa248 48 sn. Üçü de geçti, atlama yok.
+
+## Kapanış · 00.40
+
+Koşum komutu `/home/msyrt/sinirli.sh make -j1 -f Makefile -f tests/drivers/Makefile.drivers D84_ARM_HAZIR=1 TABAN=h0/k121 HEDEF`.
+ARM çekirdeği başta yerelde kuruldu. Hazır çekirdekle yeni ELF önbelleği
+dizini kullanılarak 41 olayın derlemesi ve QEMU deneyi 29 sn sürdü.
+Kayıt ve kapsam denetimleri ilgili dosyalar commit edildikten sonra yapıldı.
+
+| Hedef | Süre (sn) | Çıkış | Atlanan |
+|---|---:|---:|---:|
+| calistir_belge268 | 29 | 0 | 0 |
+| calistir_html264 | 33 | 0 | 0 |
+| calistir_masa254 | 29 | 0 | 0 |
+| calistir_masa261 | 30 | 0 | 0 |
+| calistir_masa248 | 48 | 0 | 0 |
+| calistir_x86_masa100 | 119 | 0 | 0 |
+| calistir_sabotaj158 | 3 | 0 | 0 |
+| calistir_kapi_kayit | 3 | 0 | 0 |
+| calistir_kapi178 | 3 | 0 | 0 |
+| calistir_kapi_kapsam | 2 | 0 | 0 |
+| calistir_uretilenler | 5 | 0 | 0 |
+| calistir_belge_baglari | 2 | 0 | 0 |
+| calistir_tarif_tasinabilir | 0 | 0 | 0 |
+| calistir_chatgpt_kopru | 72 | 0 | 0 |
+| lint | 9 | 0 | 0 |
+| masa231_boy | 26 | 0 | 0 |
+
+- HTML264 bağımsız düzen kâhini 66 sayfayı doğruladı. 5.000 kesme,
+  2.500 bayt bozması, 27/27 ARM64 olayı ve iki PSF sınaması geçti.
+  Tabanın dört eski satırını tests/html264/duzen.py --yaz yeniledi.
+- tools/sabotaj/denetle.py --yaz ile envanter güncellendi. 1.198 kayıt,
+  469 statik olarak çözülemeyen kayıt, 0 hata. Üç yeni dolaylı çağrı
+  kapi.py içindeki geçici olay, dosya ve bellek ölçümü eklemeleri.
+  Bozuk ELF ayrıca gerçekten çalıştırıldı.
+- tools/kapi/uretilenler.py --derleyici build/kemgu --yaz yalnız kapı
+  yüzeyi haritasını yeniledi. 65 türev güncel. Kapı kayıt denetimi
+  1.383 canlı satır ve 1.075 kapı buldu. Lint uyarısı yok.
+- İlk belge bağları denemesinde docs/drivers ve otomasyon raporlarını
+  da listelemiştim. Araç yalnız kök ve belgeler altındaki Markdown
+  dosyalarını sayıyor. Bu dalgada o kapsama yeni belge eklenmediği
+  için Dalga 264 gibi envanterde yalnız başlık var. Son denetim 163
+  belge ile geçti.
+- Son paralel koşum eki doğrultusunda bölüm kapıları ve yukarıdaki
+  kapanış kapıları kullanıldı. test_secili şemsiyesi, tam takım, geniş
+  ve dayanıklılık takımları çalıştırılmadı. Birleştirme Claude'a ait.
+  Yalnız yerel commit. Görev dosyası, dal adı ve derleyiciler korundu.
