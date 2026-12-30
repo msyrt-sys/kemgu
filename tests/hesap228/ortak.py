@@ -7,7 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 DIZIN = Path(__file__).resolve().parent
-sys.path.insert(0, str(DIZIN.parent / "paralel216"))
+sys.path.insert(1, str(DIZIN.parent / "paralel216"))
 from olc import derle, kos, olc
 
 

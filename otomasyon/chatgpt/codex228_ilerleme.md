@@ -29,3 +29,11 @@ Seçim önce çalıştırmasız okunur. Üretilmiş dosyalar sonda tek commit al
 
 5. 11.07 · 58 ek CSR girdisi, iki birikimde işaret bozması kırmızı.
    Yoğun Python çarpımı boş satırları ve sıfır iç boyutunu da denetler.
+   Bölüm kapısı geçti. Seçili takım altın çıktıda 25 yeni kayıtla durdu.
+
+6. 11.10 · 686 kâhin girdisi, 20 işlev, 5 çalışan belge örneği.
+   NumPy ile kıyas girdileri, yoğun işlemlerde GCC ve OpenBLAS. CPU 18,19.
+   Yedi süreçte en kısa seri süreye göre ilk üç blok çarpım 864715 ns,
+   Cholesky 693049 ns ve 4093 çift karmaşık FFT 593576 ns. Aynı FFT
+   çekirdeğini kullanan gerçek giriş 579176 ns. İlk ölçüm bu commit'te
+   tests/hesap228/kiyas.py ile tekrarlanabilir.
