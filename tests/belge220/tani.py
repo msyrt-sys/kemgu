@@ -1,0 +1,72 @@
+"""Sözlüğü derleyici kaynağına, ilk tanıya ve düzeltmenin ara koduna bağla."""
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, str(Path("tools/belge").resolve()))
+from ornek_denetle import kaynaklari_yaz
+from tani_dizini import tani_metinleri
+
+# Her birinin ayrı tanığı ve açıklaması C220 bulgularında.
+ONCE = {"P000": "P071", "L011": "L013", "T015": "P013", "T023": "P001"}
+KOD = r"[A-Z]+[0-9]{2,3}[a-z]?"
+BASLIK = re.compile(rf"^### ({KOD})\n", re.M)
+KUTU = re.compile(r"\*\*Yanlış\*\*\n\n```text\n(.*?)^```\n\n"
+                  r"\*\*Düzeltilmiş\*\*\n\n```text\n(.*?)^```$", re.M | re.S)
+
+
+def oku(s, kaynak):
+    # Tabloya eklenmemiş sabit kod da görünmeli. Yorum içindeki kod tanı değildir.
+    kodlar = set(re.findall(rf'"({KOD})"', re.sub(r"//.*", "", kaynak))) | tani_metinleri().keys()
+    d = {}
+    parcalar = BASLIK.split(s)
+    for k, bolum in zip(parcalar[1::2], parcalar[2::2]):
+        kutu, = KUTU.finditer(bolum)
+        neden = bolum[:kutu.start()].strip()
+        if k in d or not neden or neden.startswith("**"):
+            raise ValueError(f"{k} yinelenmiş veya neden yok")
+        if re.findall(r"\*\*İlk tanı\*\* `(\w+)`", neden) != ([ONCE[k]] if k in ONCE else []):
+            raise ValueError(f"{k} ilk tanı notu farklı")
+        d[k] = kutu.groups()
+    if kodlar != d.keys() or s.count("```text") != 2 * len(kodlar):
+        raise ValueError(f"Sözlük kapsamı farklı {sorted(kodlar ^ d.keys())}")
+    return d
+
+
+def derle(k, yanlis, dogru):
+    for ret, metin in [(True, yanlis), (False, dogru)]:
+        with tempfile.TemporaryDirectory(dir="build") as td:
+            # İçe aktarma testinde girişin adı da önemlidir.
+            if "// dosya:" not in metin:
+                metin = "// dosya: deneme.kem\n" + metin
+            yol = kaynaklari_yaz(metin, Path(td))
+            for kip in ["--check", "--llvm"]:
+                p = subprocess.run([shutil.which("build/codegen"), kip, "--mimari", "arm64", yol],
+                                   timeout=10, capture_output=True, encoding="utf-8")
+                if ret:
+                    kod = ONCE.get(k, k)
+                    iz = f"hata[{kod}]:" if kip == "--check" else kod + " "
+                    if p.returncode != 1 or not p.stderr.startswith(iz):
+                        raise ValueError(f"{k} beklenen ret {iz} {kip} rc={p.returncode} {p.stderr[:120]}")
+                elif p.returncode or (kip == "--llvm" and not p.stdout.startswith("target triple")):
+                    raise ValueError(f"{k} düzeltme geçersiz {kip} {p.stderr[:120]}")
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from kitap import kirmizi
+    s = Path("belgeler/Hata_Sozlugu.md").read_text(encoding="utf-8")
+    kaynak = Path("selfhost/codegen.kem").read_text(encoding="utf-8")
+    d = oku(s, kaynak)
+    for k, cift in d.items():
+        derle(k, *cift)
+    print(f"{len(d)} çift · {len(d)-len(ONCE)} doğrudan · {len(ONCE)} ayrı ilk tanı · iki kip")
+    kirmizi(lambda: oku(s, kaynak + '\nsekil_hata(p, idx, "YENI999");'), "Sözlük kapsamı")
+    kirmizi(lambda: oku(s.replace("### T001", "### T002"), kaynak), "yinelenmiş")
+    kirmizi(lambda: oku(s.replace("`P071`", "`P070`"), kaynak), "ilk tanı notu")
+    a, b = d["T001"]
+    kirmizi(lambda: derle("T001", d["T002"][0], b), "beklenen ret")
+    kirmizi(lambda: derle("T001", a, a), "düzeltme geçersiz")

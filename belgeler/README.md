@@ -64,6 +64,7 @@ Dilin hangi birleşimlerde ölçüldüğü [doğruluk matrisinde](../docs/driver
 - [22 · Çekirdekte KEMGU](kitap/22-cekirdek.md)
 - [Alıştırma çözümleri](kitap/cozumler.md)
 - [Dil tanımından derse](kitap/dizin/kurallar.md)
+- [Hata sözlüğü · Yanlış ve düzeltilmiş örnekler](Hata_Sozlugu.md)
 - [Tanı kodları dizini](kitap/tani-dizini.md)
 
 ### Standart kütüphane

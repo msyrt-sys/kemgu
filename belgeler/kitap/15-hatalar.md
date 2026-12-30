@@ -7,6 +7,8 @@ Başka bir dilden geçiyorsan önce işleçlere bak. `!a` yerine `değil a`,
 artırmak için `i++;` veya `i += 1;` yerine `i = i + 1;` kullan.
 `return x;` karşılığı `ver x;` olur. Satır sonu noktalı virgülün yerini tutmaz.
 
+Tüm kodların örnekleri için [hata sözlüğüne](../Hata_Sozlugu.md) bak.
+
 ## T001 · Atamada tip
 
 <!-- ret T001 -->

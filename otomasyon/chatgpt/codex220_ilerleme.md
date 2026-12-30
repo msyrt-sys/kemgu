@@ -12,3 +12,7 @@ paralel koşum eki gereği başlatmadım. Doğrudan bölüm denetimi için
   Sınanmayan parça, farklı çit ve yanlış çıktı kırmızı. İlk seçimin
   dokuz kapısından köprü kart + 323 testi geçti. Kayıt denetimi
   henüz izlenmeyen envanter satırını reddetti. İlk envanteri ekledim.
+- 09.07 · 2. Kayıt yeniden yeşil, 1067 canlı satır. Sözlükte 235
+  başlık, her iki kipte 231 doğrudan ret ve dört farklı ilk tanı,
+  235 başarılı düzeltme. Kaynağa eklenen kod, çift başlık, farklı
+  ilk tanı, hatalı ret ve bozuk düzeltme denetimleri kırmızı.
