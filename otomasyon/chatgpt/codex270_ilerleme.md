@@ -37,3 +37,7 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği kapsam dı
    %125 sırasında saat değişikliği yazıldı, yeniden okunan ayar
    %200 ve +180 dk. İlk koşuda Python desen adı yerel değişkenle
    çakıştı. Düzeltilmiş koşu 5,84 sn (ELF isabeti). Seçici test_tumu.
+
+6. 00.15 · calistir_olcek270 rc 0, hazır ARM çekirdeği ve ELF ile
+   7,35 sn. Doğrudan soğuk sınama 30,20 sn. 60 sn sınırı. Kapı,
+   ARM eşlik zincirinde. İlk kırmızılar 62/17, imlec ve oran.

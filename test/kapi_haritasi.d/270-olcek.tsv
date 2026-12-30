@@ -1,0 +1,5 @@
+tests/olcek270/*	calistir_arm_surucu_ssh
++tests/drivers/mk/270-olcek.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
++test/kullanici/masaustu.kem	calistir_arm_surucu_ssh
+docs/drivers/codex270*	calistir_belge_baglari
+otomasyon/chatgpt/codex270*	calistir_belge_baglari
