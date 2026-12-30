@@ -1,4 +1,4 @@
-"""Üçer koşunun ortanca toplamını veren pencereyi bütün işlevleriyle seç."""
+"""Tek sayıda koşunun ortanca toplamını veren pencereyi bütün işlevleriyle seç."""
 from collections import Counter
 import json
 from pathlib import Path
@@ -7,20 +7,26 @@ import sys
 from olc229 import IS, sayilan
 
 
-def oku(kok, ad):
-    def yukle(mimari):
-        return json.loads((kok/f'{mimari}.{ad}.json').read_text(encoding='utf-8'))
-    return dict(arm=yukle('arm'), **yukle('pc'))
+def oku(kok, on):
+    # ARM'da üç tekrar, PC'de konsol çiziminin değişkenliği nedeniyle yedi.
+    def yukle(mimari, ek):
+        yol = kok/f'{mimari}.{on}{ek}.json'
+        return json.loads(yol.read_text(encoding='utf-8'))
+
+    arm = [yukle('arm', ek) for ek in ('', 'a', 'b')]
+    pc = [yukle('pc', ek) for ek in ('', 'a', 'b', 'c', 'd', 'e', 'f')]
+    return dict(arm=arm, **{ad: [p[ad] for p in pc] for ad in ('sata', 'nvme', 'usb')})
 
 
 def sec(kosular, aygit, islem, io):
     def toplam(r):
         return sum(sayilan(r['islev']).values())
 
-    pencereler = [d[aygit][islem] for d in kosular]
+    pencereler = [d[islem] for d in kosular[aygit]]
     assert all(r['io'] == io for r in pencereler), (aygit, islem, pencereler[0]['io'], io)
     s = sorted(pencereler, key=toplam)
-    return Counter(s[1]['islev']), [toplam(r) for r in s]
+    orta = s[len(s)//2]
+    return Counter(orta['islev']), [toplam(r) for r in (s[0], orta, s[-1])]
 
 
 def rapor(eski, yeni, cikti):
@@ -30,7 +36,7 @@ def rapor(eski, yeni, cikti):
     for aygit in ('arm', 'sata', 'nvme', 'usb'):
         sayaclar = []
         for islem in IS:
-            io = eski[0][aygit][islem]['io']
+            io = eski[aygit][0][islem]['io']
             a, once = sec(eski, aygit, islem, io)
             b, sonra = sec(yeni, aygit, islem, io)
             sayaclar.extend((a, b))
@@ -50,6 +56,4 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler kapalı')
     _, kok, eski, yeni, cikti = sys.argv
-    def seri(on):
-        return [oku(Path(kok), on+ek) for ek in ('', 'a', 'b')]
-    rapor(seri(eski), seri(yeni), Path(cikti))
+    rapor(oku(Path(kok), eski), oku(Path(kok), yeni), Path(cikti))

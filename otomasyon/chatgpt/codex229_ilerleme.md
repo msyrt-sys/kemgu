@@ -34,3 +34,7 @@ Kapanış 2. 11.30. calistir_kapi_kayit, calistir_kapi178, calistir_kapi_kapsam 
 - `docs/drivers/codex229_yamalar/C229-001.md` — Eksik bölge parametresi, IR kanıtı ve yama önerisi
 - `docs/drivers/codex229_yamalar/c229_001.kem.in` — Seçmeli içe alma ve yerel adaş örneği
 - `otomasyon/chatgpt/codex229_ilerleme.md` — Deneyler ve kapı sonuçları
+
+Kapanış 3. 11.31–11.36. Belge kapısı geçti. Sabotaj envanterinin ön denetimi Dalga 12'nin ayna bozması için beklenen döngüyü bulamadı. Sektör başına gruplamayı tutup iki FAT kopyasını döngüyle işledim. Eski tek ayna bozması artık iz farkı veriyor. Bu sırada sekizinci sürümün tekrarını 40000 işlem eşliğinden sonra durdurup son sürüme geçtim. c389ff696 sürücülerinde 100000 konak karşılaştırması ve ARM açılışı geçti. Kısa kapı 14,74 saniye ve 42 bozma. yazma209, oshiz220, dizin212, onbellek197, x86_bozuk_dosya ve köprü kartı ile 323 test yine geçti.
+
+Son ölçüm. 11.38. ARM üçer, PC yedişer tekrar. NVMe taşımada ilk üç tekrarda %4,74, yedi tekrarda %5,69 artış. Ekran ve sürücü maliyetleri raporda ayrı gösterildi. Tüm G/Ç farkları aynı. ARM rastgele 21.666.268 → 16.431.261 komut. Seçici 230 hedefle G6 ve SSH'yi yine içeriyor.
