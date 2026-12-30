@@ -18,4 +18,8 @@ if __name__ == '__main__':
             ('bag_ayrac', 'http_bayt(s,10)==58 ve ', '', 13),
             ('boy_ad', '0,i,"content-length",doğru', '0,i,"content-length",yanlış', 14),
             ('boy_ayrac', ' ve http_bayt(s,14)==58', '', 15),
+            ('surum', '0,9,"HTTP/1.1 ",yanlış', '0,9,"HTTP/1.2 ",yanlış', 19),
+            ('eski', '0,9,"HTTP/1.0 ",yanlış', '0,9,"HTTP/1.2 ",yanlış', 20),
+            ('sema', 'http_harf(http_bayt(s,4))==115', 'http_bayt(s,4)==115', 23),
+            ('izin', 'tls_izin ve n>=8', 'n>=8', 25),
         ])

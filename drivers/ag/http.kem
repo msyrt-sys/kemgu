@@ -84,6 +84,9 @@ genel işlev http_ilk(h: &değişken HttpBaslik,s: metin,yanit: mantıksal) -> m
     değişken n: tam32=metin_uzunluk(s);
     eğer n>2048 veya n<12 { ver yanlış; }
     değişken i: tam32=0;
+    // Eşleşen sürüm önekinin tüm baytları yazdırılabilir ASCII.
+    değişken bir: mantıksal=yanit ve http_es_aralik(s,0,9,"HTTP/1.1 ",yanlış);
+    eğer bir { i=9; }
     değişken ara: mantıksal=yanlış;
     iken i<n {
         değişken c: tam32=http_bayt(s,i);
@@ -93,8 +96,8 @@ genel işlev http_ilk(h: &değişken HttpBaslik,s: metin,yanit: mantıksal) -> m
     }
     h.bayt=n+2;
     eğer yanit {
-        eğer değil http_es(s,0,9,"HTTP/1.1 ",yanlış) {
-            eğer değil http_es(s,0,9,"HTTP/1.0 ",yanlış) { ver yanlış; }
+        eğer değil bir {
+            eğer değil http_es_aralik(s,0,9,"HTTP/1.0 ",yanlış) { ver yanlış; }
             h.kapat=doğru;
         }
         h.kod=http_sayi(s,9,12,10,599) olarak tam32;
@@ -463,10 +466,13 @@ işlev http_kodlu_yol(hedef: metin,n: tam32) -> sonuç<metin,metin> {
 genel yapı HttpUrl { genel yetkili: metin; genel ad: metin; genel port: tam64; genel yol: metin; genel tls: mantıksal; }
 işlev http_url_kip(s: metin, tls_izin: mantıksal) -> sonuç<HttpUrl,metin> {
     değişken n: tam32=metin_uzunluk(s);
-    değişken tls: mantıksal = tls_izin ve http_es(s,0,8,"https://",doğru);
+    // Şema ayrımını önce beşinci baytla yap. Uzunluk denetlendiğinde
+    // sabit önek karşılaştırmasının metin boyunu yeniden bulması gerekmez.
+    değişken tls: mantıksal = tls_izin ve n>=8 ve http_harf(http_bayt(s,4))==115 ve
+        http_es_aralik(s,0,8,"https://",doğru);
     değişken baslik: tam32 = 7;
     eğer tls { baslik=8; }
-    eğer n<=baslik veya n>2048 veya (değil tls ve değil http_es(s,0,7,"http://",yanlış)) {
+    eğer n<=baslik veya n>2048 veya (değil tls ve değil http_es_aralik(s,0,7,"http://",yanlış)) {
         ver hata("HTTP URL biçimi");
     }
     değişken i: tam32=baslik;

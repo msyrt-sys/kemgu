@@ -10,5 +10,20 @@ işlev main() -> tam32 {
     eğer değil http_alan(&değişken h,"Content-LengthX: 46") veya h.boy!=31 { ver 16; }
     eğer http_alan(&değişken h,"Content-Length: 7") { ver 17; }
     eğer http_alan(&değişken h,"Bad Header: ok") { ver 18; }
+    h=http_yeni();
+    eğer değil http_ilk(&değişken h,"HTTP/1.1 200",doğru) veya h.kod!=200 veya h.kapat { ver 19; }
+    eğer değil http_ilk(&değişken h,"HTTP/1.0 404 Yok",doğru) veya h.kod!=404 veya değil h.kapat { ver 20; }
+    eğer http_ilk(&değişken h,"HTTP/1.2 200 OK",doğru) { ver 21; }
+    eğer http_ilk(&değişken h,metin_birlestir("HTTP/1.1 200 ",kod_metin(1)),doğru) { ver 22; }
+    eşleş http_url_tls("hTTpS://Ad/") {
+        hata(e)=>{ ver 23; }
+        tamam(u)=>{ eğer değil u.tls veya u.port!=443 { ver 23; } }
+    }
+    eşleş http_url_tls("http://Ad/") {
+        hata(e)=>{ ver 24; }
+        tamam(u)=>{ eğer u.tls veya u.port!=80 { ver 24; } }
+    }
+    eşleş http_url("https://Ad/") { hata(e)=>{} tamam(u)=>{ ver 25; } }
+    eşleş http_url_tls("http://") { hata(e)=>{} tamam(u)=>{ ver 26; } }
     ver 0;
 }

@@ -49,3 +49,9 @@ Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız ön
    ayraç ve harf kontrollerini bozma 11/13/14/15 ile reddedildi.
    Başta iki ret daha sonraki/önceki örnekteydi (17 ve 12). Karma
    harfli örnek ve ayraç sırasıyla beklenen denetimler ayrıldı.
+8. 00.28 · Üçüncü tur 31,98 sn, iki tarafta 30/30 ve 19 dosya.
+   ARM64 düz GET 18321 → 15638. Yeni HTTP ile eski seçenek ayrımı
+   ayrı ölçülünce 16947. Sürüm, eski sürüm, şema ve izin bozmaları
+   19/20/23/25 ile reddedildi. Ardından ayrı --sayfa isteğini ekleyince
+   ARM'de kablo sonrası yeni GET yerel eşe gelmedi. Tanı koşusu
+   -105'i gösterdi. Bu ek senaryo sonraki düzeltmeyle kaydedilecek.
