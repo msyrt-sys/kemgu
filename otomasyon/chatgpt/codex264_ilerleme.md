@@ -72,3 +72,39 @@ Belge envanteri kök ve belgeler altındaki Markdown dosyalarına ait.
 Bu kümede yeni yol yok. Bu nedenle codex264_belgeler.tsv yalnız başlık
 içeriyor. Yeni ölçümler ve beş küçük örnek
 [bulgu raporunda](../../docs/drivers/codex264_bulgular.md).
+
+### Kapanış · 23.02
+
+`/home/msyrt/sinirli.sh` altında `make -j1 -f Makefile -f tests/drivers/Makefile.drivers D84_ARM_HAZIR=1`
+ile, daha önce hazırlanan ARM çekirdeğiyle tek tek koşuldu.
+Aşağıdaki 15 hedefin her birinde son dönüş kodu 0, atlama 0.
+
+| Hedef | Saniye | Son denetim |
+|---|---:|---|
+| calistir_html264 | 7 | Önbellekle 66 belge, üç 1 MiB, 5000 kesme, 26 ARM64 senaryosu, iki PSF |
+| calistir_masa261 | 29 | 48/48, 10 RGB, kalıcılık |
+| calistir_masa254 | 29 | 42/42, FAT |
+| calistir_masa248 | 49 | 7 ölçüm, 1000 açma ve kapama, 27 bozma |
+| calistir_x86_masa100 | 65 | x86_64 masaüstü, dosya, ayar, izleyici |
+| calistir_chatgpt_kopru | 66 | Kart ve 323 test |
+| masa231_boy | 44 | ARM64 1369328, x86_64 1552032 bayt |
+| calistir_sabotaj158 | 2 | 1176 kayıt, 447 çözülemedi, 0 hata |
+| calistir_kapi_kayit | 4 | 1359 canlı satır, 1070 farklı kapı |
+| calistir_kapi178 | 3 | Harita ve dört bozma |
+| calistir_kapi_kapsam | 1 | 631 kalıp, 631 giriş |
+| calistir_uretilenler | 5 | 65 güncel, 0 yenileme |
+| calistir_belge_baglari | 2 | 163 belge |
+| calistir_tarif_tasinabilir | <1 | 233 dosya |
+| lint | 8 | Uyarı yok |
+
+`tests/html264/boz.py` son koşumda iki kesme bozmasını, kaydırmayı ve
+yedi düzen bozmasını yakaladı. Altı gezinme bozması tek geçici ELF ile
+26 senaryonun 14'ünü kırmızıya çevirdi. Temiz ELF ile 26/26 geçti.
+Sabotaj158 statik taraması bu dalgada dört dolaylı değişimin hedefini
+çözemedi. Üçü bu bozma programında, biri iki ekran beklemesinde.
+Geniş takım kaydı olmadığı için yaş karşılaştırması yapılamadı.
+
+Zorunlu liste dışındaki `calistir_yol166` dönüş kodu 2.
+Tabanda aynı ret var. Ayrıntı ve düzeltme önerisi C264-004'te.
+Üretilen iki dosya en sonda yalnız araçlarıyla bir kez yenilendi.
+`git diff --check 9d2e509a4` ve görev kapsamı denetimi 27 dosyada geçti.
