@@ -3214,7 +3214,7 @@ işlev parse_eger(p: &değişken Ayr) -> tam32 {
             ilerle(p); ilerle(p); ilerle(p);
             parse_hata_kaydet(p, "P131");
             deyim_senkron_ic(p, i, 1);
-        } değilse eğer metin_esit(ilk, "DEGISKEN") {
+        } değilse eğer metin_esit(ilk, "DEGISKEN") veya metin_esit(ilk, "IKEN") {
             ilerle(p); ilerle(p);
             parse_hata_kaydet(p, "P130");
             deyim_senkron_ic(p, i, 1);
@@ -25575,6 +25575,9 @@ işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
                 eğer metin_esit(kod, "T020") ve metin_esit(ayrinti, "tamam") {
                     ver tani_ipucu(kod, "'tamam' sonuç kurar. Seçimlik değer için 'değer' kullanın.");
                 }
+                eğer metin_esit(kod, "T020") ve metin_esit(ayrinti, "hata") {
+                    ver tani_ipucu(kod, "'hata' sonuç kurar. Seçimlik değerin yokluğunu 'hiç' ile belirtin.");
+                }
                 eğer metin_esit(kod, "T020") ve metin_esit(ayrinti, "değer") {
                     ver tani_ipucu(kod, "'değer' seçimlik değer kurar. Başarılı sonuç için 'tamam' kullanın.");
                 }
@@ -32353,6 +32356,7 @@ işlev t020_ekle(p: &değişken Ayr, ver_idx: tam32) -> tam32 {
         değişken tur = dizi_al(p.a_tk, p.aktif_donus_tn);
         değişken v = son_cocuk(p, ver_idx);
         eğer (tur == TK_TIP_SECIMLIK) ve cagri_adi_mi(p, v, "tamam") { tani_ek(p, "tamam"); }
+        eğer (tur == TK_TIP_SECIMLIK) ve cagri_adi_mi(p, v, "hata") { tani_ek(p, "hata"); }
         eğer (tur == TK_TIP_SONUC) ve cagri_adi_mi(p, v, "değer") { tani_ek(p, "değer"); }
     }
     dizi_ekle(p.th_kod, "T020");
@@ -38181,6 +38185,7 @@ işlev desen_yapi_dogrula(p: &değişken Ayr, des: tam32) -> tam32 {
             değişken fad: metin = dizi_al(p.dyf_alan, q);
             listelenen = listelenen + 1;   // C: desendeki alan SAYISI (geçerlilikten bağımsız)
             eğer alan_var_mi(p, yad, fad) == yanlış {
+                tani_ek_alan(p, yad, fad);
                 dizi_ekle(p.th_kod, "T009");
                 dizi_ekle(p.th_sat, dizi_al(p.a_sat, des));
                 dizi_ekle(p.th_sut, dizi_al(p.a_sut, des));

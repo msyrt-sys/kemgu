@@ -63,6 +63,14 @@ CIFTLER = {
     "bildirim": ("işlev f(){ eğer doğru {} else { değişken x = 1; } }",
                  "işlev f(){ eğer doğru {} değilse { değişken x = 1; } }",
                  "P130", "değişken", ("'değilse'",)),
+    "hata": (SEC.replace("tamam", "hata"), SEC.replace("tamam(2)", "hiç"),
+             "T020", "ver", ("'hata'", "sonuç", "'hiç'")),
+    "desen": ("yapı K { adet: tam32; } işlev f(k: K) { eşleş k { K { sayi } => {} } }",
+              "yapı K { adet: tam32; } işlev f(k: K) { eşleş k { K { adet } => {} } }",
+              "T009", "K { sayi", ("K.sayi",)),
+    "dongu": ("işlev f(){ eğer doğru {} else { iken yanlış {} } }",
+              "işlev f(){ eğer doğru {} değilse { iken yanlış {} } }",
+              "P130", "iken", ("'değilse'",)),
     "dal": (ATAMA, DOGRU, "P131", "= 3", ("'else'", "'değilse'")),
 }
 

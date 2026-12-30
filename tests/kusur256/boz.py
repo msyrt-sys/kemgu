@@ -14,6 +14,10 @@ BOZMALAR = {
     "ters": ("'değer' seçimlik değer kurar", "BOZUK"),
     "yontem": ("tani_ek_alan(p, mt, mad);", 'tani_ek(p, "BOZUK");'),
     "bildirim": ('metin_esit(ilk, "DEGISKEN")', 'yanlış'),
+    "dongu": ('metin_esit(ilk, "IKEN")', 'yanlış'),
+    "hata": ("'hata' sonuç kurar", "BOZUK"),
+    "desen": ('tani_ek_alan(p, yad, fad);\n                dizi_ekle(p.th_kod, "T009");',
+              'tani_ek(p, "BOZUK");\n                dizi_ekle(p.th_kod, "T009");'),
     "imha": ("Bu 'imha' çağrısını kaldırın", "BOZUK"),
     "oku": ("'kullan' sonucunu saklayın", "BOZUK"),
     "dal": ('parse_hata_kaydet(p, "P131");\n            deyim_senkron_ic(p, i, 1);',
@@ -43,7 +47,7 @@ def boz(cg):
                 cift(exe, ad)
             except ValueError as hata:
                 mesaj = str(hata)
-                if ad in ("dal", "bildirim"):
+                if ad in ("dal", "bildirim", "dongu"):
                     if not mesaj.startswith("Tanı farkı") or "hata[P001]" not in mesaj:
                         raise
                 elif not mesaj.startswith("Eksik ipucu") or "BOZUK" not in mesaj:
