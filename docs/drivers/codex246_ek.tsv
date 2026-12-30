@@ -1,0 +1,15 @@
+tur	taban	aday	iş	bayt	taban_ns	aday_ns	taban/aday
+2	587c9650b	ikinci isabet	tablo.kur	64	161.22	161.06	1.001
+2	587c9650b	ikinci isabet	tablo.kur	2048	4306.0	4058.0	1.061
+2	587c9650b	dörtlü tarama	dizi.benzersiz	32768	56088.0	59280.0	0.946
+2	587c9650b	ortak ekleme	tablo.kur	64	155.81	170.7	0.913
+2	587c9650b	ortak ekleme	tablo.kur	2048	4257.0	4793.5	0.888
+2	587c9650b	ikinci isabet tek başına	tablo.kur	64	157.08	157.92	0.995
+2	587c9650b	ikinci isabet tek başına	tablo.kur	2048	4304.0	4047.0	1.064
+2	587c9650b	ikinci isabet tekrar	tablo.kur	64	146.53	148.31	0.988
+2	587c9650b	ikinci isabet tekrar	tablo.kur	2048	4011.5	3784.5	1.060
+3	0fd2991cd	önce boşluk	tablo.kur	64	147.69	148.33	0.996
+3	0fd2991cd	önce boşluk	tablo.kur	2048	3812.5	3789.5	1.006
+3	0fd2991cd	beşli tarama	dizi.benzersiz	32768	51816.0	53864.0	0.962
+3	0fd2991cd	tek döngü çıkışı	tablo.kur	64	159.17	160.86	0.989
+3	0fd2991cd	tek döngü çıkışı	tablo.kur	2048	4074.5	4100.0	0.994

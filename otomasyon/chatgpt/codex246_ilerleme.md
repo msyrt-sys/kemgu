@@ -14,3 +14,4 @@ Başlangıç 17.41 TSİ. İlk commit `4c318fac4`, kitaplık tabanı `3043b446a`.
 ## Ek havuz
 
 - 18.00 · İkinci turda en gerideki üç satır 32768 bayt küme ile 64 ve 2048 bayt kurmaydı. Dörtlü küme 56088 → 59280 ns, ilk yazmayı ortak yardımcıya taşıma kısa kurmada 155,81 → 170,70 ns oldu. İkisini geri aldım. Değer sorgusunda iki isabeti doğrudan döndürmek orta kurmada üç kez 1,061 / 1,064 / 1,060 kat kazandırdı. 64 baytta 0,995, büyükte 1,120 kat. Kit246 10,81 sn, 15 kaynak ve 4 kayıt bozması. İkinci yuvada değer yerine anahtar döndürme ve zincirde bir yuva atlama da kırmızı. Seçim yalnız tam takım.
+- 18.01 · Üçüncü turda aynı üç satır. Beşli küme 51816 → 53864 ns. Önce boş yuvayı sınamak 0,996 / 1,006 kat, tek döngü çıkışı 0,989 / 0,994 kat. Üçünü de geri aldım. Seçim yalnız tam takım. Lig198, Kit237, Kit232 ve Lig215 geçti. 0fd2991cd ile yeniden ölçümde 56 → 57. Büyük karma metin 3336 → 3464 ns olduğundan bu artışı ayrıca inceledim.
