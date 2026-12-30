@@ -4,6 +4,8 @@
 Her kutuyu ayrı bir klasörde **deneme.kem** adıyla kaydet. `// dosya:` varsa
 her parçayı belirtilen adla aynı klasöre koy. `build/codegen --check --mimari arm64 deneme.kem`
 ile denetle. `--check` yerine `--llvm` yazarsan ara kodu görürsün.
+Her yanlış örnek `--check` ile yalnız bir tanı verir. `--checkdump` ile kodu,
+satırı ve sütunu görebilirsin. Düzeltilmiş örnekte bu komut `OK` yazar.
 Örnekler derleme birimidir. Giriş işlevi gerektirmezler. Aygıt ve
 satır içi komut örneklerini çalıştırma.
 
@@ -430,7 +432,7 @@ Dönüşüm tekkez<T> içindeki değeri çıkaramaz. Önce 'kullan' ile değeri 
 **Yanlış**
 
 ```text
-işlev f(x: tekkez<tam32>){ x olarak tam32; }
+işlev f(x: tekkez<tam32>){ x olarak tam32; imha(x); }
 ```
 
 **Düzeltilmiş**
@@ -478,13 +480,13 @@ Küresel değişkenin tipi uygun değil. Basit bir değer veya ham işaretçi ku
 **Yanlış**
 
 ```text
-küresel değişken x: metin = "x";
+küresel değişken x: metin = 0;
 ```
 
 **Düzeltilmiş**
 
 ```text
-küresel değişken x: tam32 = 1;
+küresel değişken x: tam32 = 0;
 ```
 
 ### E012
@@ -788,13 +790,13 @@ Blok yorumu kapanmadı. Yorumun sonuna '*/' koyun.
 **Yanlış**
 
 ```text
-işlev f(){ /* }
+işlev f(){} /*
 ```
 
 **Düzeltilmiş**
 
 ```text
-işlev f(){ /**/ }
+işlev f(){} /**/
 ```
 
 ### L013
@@ -820,7 +822,8 @@ Metin kapanmadı. Satır bitmeden çift tırnak koyun.
 **Yanlış**
 
 ```text
-işlev f(){ "a; }
+işlev f(){ "a
+; }
 ```
 
 **Düzeltilmiş**
@@ -831,12 +834,13 @@ işlev f(){ "a"; }
 
 ### L015
 
-Ham metin kapanmadı. Çift tırnaktan sonra baştaki kadar # koyun.
+Ham metin kapanmadı. Metni işlev içine alın. Son tırnaktan sonra baştaki kadar # koyun.
 
 **Yanlış**
 
 ```text
-işlev f(){ r#"a"; }
+işlev f(){}
+r#"a"
 ```
 
 **Düzeltilmiş**
@@ -1648,7 +1652,7 @@ Blok başlamadı. Başına '{' koyun.
 **Yanlış**
 
 ```text
-işlev f(){ iken yanlış ; }
+işlev f(){ iken yanlış } }
 ```
 
 **Düzeltilmiş**
@@ -2186,12 +2190,12 @@ Varyant deseni kapanmadı. Yükten sonra ')' koyun.
 
 ### P214
 
-Yapı deseninde alan adı eksik. Desene bir alan adı yazın.
+Yapı deseninde alan adı eksik. Baştaki fazla virgülü kaldırın.
 
 **Yanlış**
 
 ```text
-yapı S { x: tam32; } işlev f(s: S){ eşleş s { S { : } => {} } }
+yapı S { x: tam32; } işlev f(s: S){ eşleş s { S { , x } => {} } }
 ```
 
 **Düzeltilmiş**
@@ -2362,12 +2366,13 @@ işlev f(){ güvensiz { satıriçi_asm { mimari: arm64 şablon: "nop" } } }
 
 ### P261
 
-Mimari adı eksik. 'mimari:' sonrasına arm64 veya x86_64 yazın.
+Mimari adı eksik. İlk mimari satırındaki sayı geçersiz. Yalnız geçerli mimariyi bırakın.
 
 **Yanlış**
 
 ```text
-işlev f(){ güvensiz { satıriçi_asm { mimari: 5 şablon: "nop" } } }
+işlev f(){ güvensiz { satıriçi_asm { mimari: 5
+mimari: arm64 şablon: "nop" } } }
 ```
 
 **Düzeltilmiş**
@@ -2394,18 +2399,18 @@ işlev f(){ güvensiz { satıriçi_asm { mimari: arm64 şablon: "nop" } } }
 
 ### P263
 
-Komut şablonu metin olmalı. Çift tırnak kullan.
+Bozulan yazmaç adı metin olmalı. Adı çift tırnak içine al.
 
 **Yanlış**
 
 ```text
-işlev f(){ güvensiz { satıriçi_asm { mimari: arm64 şablon: 1 } } }
+işlev f(){ güvensiz { satıriçi_asm { mimari: arm64 şablon: "nop" bozulan(1) } } }
 ```
 
 **Düzeltilmiş**
 
 ```text
-işlev f(){ güvensiz { satıriçi_asm { mimari: arm64 şablon: "nop" } } }
+işlev f(){ güvensiz { satıriçi_asm { mimari: arm64 şablon: "nop" bozulan("x0") } } }
 ```
 
 ### P264
@@ -3237,13 +3242,13 @@ Kapanışın parametresi tipsiz. Ayrıştırıcı eksik iki noktada durur.
 **Yanlış**
 
 ```text
-işlev f(){ değişken g = |x| x; }
+işlev f(){ |x| x; }
 ```
 
 **Düzeltilmiş**
 
 ```text
-işlev f(){ değişken g = |x: tam32| x; }
+işlev f(){ |x: tam32| x; }
 ```
 
 ### T016
@@ -3264,18 +3269,18 @@ modül m { genel işlev f(){} } işlev f(){ m::f(); }
 
 ### T017
 
-Bu alan yapıda tanımlı değil. Yapı tanımındaki bir alan adını kullanın.
+Bu alan yapıda tanımlı değil. Yapıya eksik alanı ekleyin.
 
 **Yanlış**
 
 ```text
-yapı S { x: tam32; } işlev f(){ S { y: 1 }; }
+yapı S {} işlev f(){ S { y: 1 }; }
 ```
 
 **Düzeltilmiş**
 
 ```text
-yapı S { x: tam32; } işlev f(){ S { x: 1 }; }
+yapı S { y: tam32; } işlev f(){ S { y: 1 }; }
 ```
 
 ### T020
@@ -3443,6 +3448,7 @@ işlev f<T: P>(){}
 ### T040
 
 Modül yüklenemedi. İçe aktarma yolunu ve dosyayı denetleyin.
+Bu örnekte `--llvm` aynı konumu iki kez bildirir. Tek dosya eksik.
 
 **Yanlış**
 

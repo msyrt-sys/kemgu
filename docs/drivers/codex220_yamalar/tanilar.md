@@ -46,3 +46,15 @@ tablosunda geçiyor.
 Öneri · Dizin üretiminde T023 için P001'e bağ ver. Yeni bir üretim
 yeri eklenirse önce doğrudan tanık iste. Sözlüğün ayrı ilk tanı listesi
 bu dört davranış değiştiğinde kapıyı kırmızıya çevirir.
+
+## C220-006 · T040 iki kez basılıyor
+
+`kullan bulunmayan;` → `--checkdump` tek `T040 1 1` döndürüyor.
+`--check` bir hata yazıyor. `--llvm` ise standart hata akışına aynı
+`T040 1 1` satırını iki kez yazıyor. Her iki ret kodu da 1.
+235 örnekte konum dökümlerinin farklı uzunlukta olduğu tek durum bu.
+
+Öneri · Modül yükleme hatasını bir kez kaydet. Çıktıları karşılaştırırken
+dosyayı, yolu ve konumu birlikte kullan. Aynı satırda farklı modül
+adları varsa iki tanıyı birleştirme. Düzeltme sonrasında sözlükteki
+notu ve `tek_tani` içindeki T040 çift satır beklentisini birlikte kaldır.
