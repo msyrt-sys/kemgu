@@ -16,6 +16,8 @@ def programlar(w, adet):
 çıplak işlev kis_buf_yaz8(a: tam64,i: tam32,v: tam32) { sis_bayt_koy(a+(i olarak tam64),v); }
 '''
     kod += olc207.oku(D/'toplam.kem.in')
+    # Kullanıcı ELF'i çekirdekle aynı adlı işlev taşıyamaz. Gövde aynı kalır.
+    kod = kod.replace('ag_kopya_topla', 'kopya213')
     kod += '''
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken p: tam64=kag_ayir(8192);

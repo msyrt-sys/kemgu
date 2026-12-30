@@ -485,7 +485,8 @@ işlev tcp_cikar_ic(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64,ayri
     } değilse eğer s.syn!=0 { fl=s.syn; s.syn=0; ilerle=1; }
     değilse eğer s.durum==TCP_BAGLI veya s.durum==TCP_KAPAT_BEKLE {
         n=s.tx_boy-s.tx_ucus; değişken yer: tam32 = s.pencere; eğer yer>s.cwnd { yer=s.cwnd; } yer=yer-s.tx_ucus;
-        eğer n>yer { n=yer; } eğer n<0 { n=0; }
+        değişken kesik: mantıksal = n>yer;
+        eğer kesik { n=yer; } eğer n<0 { n=0; }
         eğer tso ve n>en_cok {
             değişken sinir: tam32=65535-20-sec_boy;
             eğer n>sinir { n=sinir; }
@@ -494,6 +495,9 @@ işlev tcp_cikar_ic(s: &değişken TcpBag,b: Dizi<dtam8>,o: tam32,ms: tam64,ayri
         } değilse {
             eğer n>en_cok { n=en_cok; } eğer n>dizi_boyut(b)-o-sec_boy { n=dizi_boyut(b)-o-sec_boy; }
         }
+        // RFC 1122 4.2.3.4: pencere veya cwnd veriyi MSS ortasında keserse
+        // kalanı, uçuştaki kesitin onayı yeni yer açana kadar beklet.
+        eğer kesik ve n==yer ve s.tx_ucus>0 { n=n-n%en_cok; }
         // Minshall: tam kesitlerin arkasından bir kısa son parça çıkabilir.
         // Önceki kısa parçanın tamamı onaylanmadan ikincisini beklet.
         eğer s.nagle ve s.tx_ucus>0 ve s.kisa_son>=0 ve n<en_cok ve değil s.kapat { n=0; }

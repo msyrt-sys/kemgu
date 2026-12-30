@@ -17,7 +17,12 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
             i=i+r;
         }
         eğer sis_bayt_al(p)!=111 veya sis_bayt_al(p+16385)!=222 { ver 55; }
-        eğer sis_gonder(fd,p+1,16384)!=16384 { ver 56; }
+        i=0;
+        iken i<16384 {
+            değişken r: tam64=sis_gonder(fd,p+1+i,16384-i);
+            eğer r<=0 veya r>16384-i { ver 56; }
+            i=i+r;
+        }
         eğer sis_al(fd,p,1)!=0 veya sis_kapat(fd)!=0 { ver 57; }
         tur=tur+1;
     }
