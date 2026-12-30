@@ -6,10 +6,8 @@ import resource
 import signal
 import subprocess as sp
 import sys
-import tempfile
-from time import monotonic
 
-from uretec import KAPALI, birim, uret
+from uretec import KAPALI, birim
 
 KOK = Path(__file__).resolve().parent
 sys.path.insert(0, str(KOK.parent / 'lig211'))
@@ -40,6 +38,10 @@ def tablo(ps):
     return ('#include "kosucu.c"\nextern Is ' + ','.join(adlar) + ';\n'
             + 'Is *const isler[] = {' + ','.join(adlar) + '};\n'
             + f'const int adet = {sum(not p.panik for p in ps)};\n')
+
+
+class Fark(ValueError):
+    """Yeniden çalıştırma için program numarası ve bozuk kip."""
 
 
 def calistir(exe, ps):
@@ -77,8 +79,11 @@ def karsilastir(ps, sonuclar):
         if cikti != baz:
             for i, (x, y) in enumerate(zip(baz[0][1].splitlines(), cikti[0][1].splitlines())):
                 if x != y:
-                    raise ValueError((ps[i].no, kip, x, y))
-            raise ValueError((kip, baz[1:], cikti[1:]))
+                    raise Fark((ps[i].no, kip, x, y))
+            for q, x, y in zip((q for q in ps if q.panik), baz[1:], cikti[1:]):
+                if x != y:
+                    raise Fark((q.no, kip, x, y))
+            raise ValueError(('Süreç çıktısı', kip, baz, cikti))
     for i, satir in enumerate(baz[0][1].splitlines()):
         no, deger, *dizi = map(int, satir.split())
         p = ps[i]
@@ -95,15 +100,11 @@ def dene(d, ps):
     yaz(d/'kapali.ll', kapali)
     with ThreadPoolExecutor(2) as havuz:
         cikti = dict(zip(KIPLER, havuz.map(lambda kip: derle(d, kip, ps), KIPLER)))
-    karsilastir(ps, cikti)
+    try:
+        karsilastir(ps, cikti)
+    except Fark as hata:
+        from kucult import kaydet
+        no, kip, *_ = hata.args[0]
+        kaydet(d, ps, no, kip)
+        raise
     return acik, kapali
-
-
-if __name__ == '__main__':
-    bas = monotonic()
-    with tempfile.TemporaryDirectory(dir='build', prefix='eslik219-') as td:
-        d = Path(td)
-        hazirla(d)
-        for i in range(0, int(sys.argv[1]), 256):
-            dene(d, [uret(j) for j in range(i, min(i+256, int(sys.argv[1])))])
-            print(i, 'eşit', round(monotonic()-bas, 2), flush=True)

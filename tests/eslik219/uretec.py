@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
 from struct import pack, unpack
+from runpy import run_path
 
 SAYACLAR = tuple(f'{on}tam{en}' for en in (8, 16, 32, 64) for on in ('d', ''))
 TIPLER = SAYACLAR + ('kesirli32', 'kesirli64')
@@ -147,4 +148,8 @@ def uret(no):
 
 
 def birim(programlar):
-    return ORTAK + ''.join(p.kaynak() for p in programlar)
+    kod = ''.join(p.kaynak() for p in programlar)
+    ek = ''
+    if 'ek32(' in kod or '.artir(' in kod:
+        ek = run_path('tests/lig680/uretec.py')['EK']
+    return ORTAK + ek + kod
