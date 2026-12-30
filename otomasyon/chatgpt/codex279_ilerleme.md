@@ -30,3 +30,7 @@ Paralel koşum eki gereği üç takım da çalıştırılmadı.
   deneme aynı dosya boyunu verdi, o değişiklik atıldı. Yerel Dalga 39
   HTTPS ve PSK oturumu QEMU'da geçti. 323 köprü testi ve kart geçti
   (73 sn). Seçici yeni kapı eşlenene dek tam takım istiyor, engellendi.
+- Ek havuz · ARM64 ELF okuyucu, aynı nesildeki FAT imlecini bir sonraki
+  64 KiB parçasına taşıyor. Soğuk sayfa için ikinci tamponu atlıyor.
+  Gerçek QEMU'da ikinci parçada kesik zincir reddedildi. 2. ve 4. parça
+  yer değiştirince bağımsız okuyucu ELF eşitliğini, QEMU ilk kareyi doğruladı.
