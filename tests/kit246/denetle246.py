@@ -11,7 +11,7 @@ from sinama import Fark, kirmizi
 
 BELGE = Path("docs/drivers")
 YOLLAR = {"json.tam_oku", "json.tam_yaz", "json.kesir_oku", "json.kesir_yaz",
-          "tablo.kur", "tablo.buyut", "tablo.zincir", "metin.kod_noktalari"}
+          "tablo.kur", "tablo.buyut", "tablo.zincir", "metin.kod_noktalari", "metin.karma"}
 
 
 def siralama(metin):

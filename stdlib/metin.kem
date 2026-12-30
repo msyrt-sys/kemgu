@@ -1004,17 +1004,17 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
     iken i < L {
         // Çok baytlı karakterden sonra başlayan ASCII dizisini de
         // tek sayılı döngüde genişlet. Karma bloğu bir kez sına.
-        eğer i >= dene ve i <= L - 16 {
+        eğer i >= dene ve i <= L - 32 {
             değişken son = i;
             dene = i;
-            iken son == dene ve son <= L - 16 {
-                değişken v: vektör<tam8, 16> = vektor_yukle(bayt, son);
-                dene = son + 16;
+            iken son == dene ve son <= L - 32 {
+                değişken v: vektör<tam8, 32> = vektor_yukle(bayt, son);
+                dene = son + 32;
                 eğer vektor_min(v) >= 0 { son = dene; }
             }
             // Tam grup bulunmuşsa son kısa parçanın tümünü tek seferde doğrula.
-            eğer son > i ve L - son < 16 ve L == dizi_boyut(bayt) {
-                değişken kuyruk: vektör<tam8, 16> = vektor_yukle(bayt, L - 16);
+            eğer son > i ve L - son < 32 ve L == dizi_boyut(bayt) {
+                değişken kuyruk: vektör<tam8, 32> = vektor_yukle(bayt, L - 32);
                 eğer vektor_min(kuyruk) >= 0 { son = L; }
             }
             // Son ASCII kuyruğunu da aynı döngüye kat.

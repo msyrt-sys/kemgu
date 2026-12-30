@@ -79,6 +79,7 @@ def metin(lib):
 GRUP = {
     "metin": (metin, "", [
         ("karma", "vektor_min(blok) >= 0 { sınır", "doğru { sınır"),
+        ("karma", "vektor_min(v) >= 0 { son", "doğru { son"),
         ("karma", "vektor_min(kuyruk) >= 0 { son", "doğru { son"),
         ("karma", "dene = sınır + 1;", "sınır = sınır + 1;"),
     ]),

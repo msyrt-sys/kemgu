@@ -127,7 +127,7 @@ static void prova(void) {
     PROVA("bayt",say187bayt(b,s,"a")!=eski_say187bayt(a,s,"a"));
     s[64]=(char)0xff;
     PROVA("utf8",!ayni(kod_noktalari(b,s),eski_kod_noktalari(a,s)));
-    // İlk bozuk bayt tekil çözülür. İkincisi 16 baytlık taramaya düşer.
+    // İlk bozuk bayt tekil çözülür. İkincisi 32 baytlık taramaya düşer.
     s[79]=(char)0xff;
     PROVA("utf8_ic",!ayni(kod_noktalari(b,s),eski_kod_noktalari(a,s)));
     memset(s,'a',128); s[63]='Z'; s[64]='3'; s[65]='1'; s[128]=0;
