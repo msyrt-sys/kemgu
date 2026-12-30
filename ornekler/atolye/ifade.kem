@@ -1,0 +1,80 @@
+kullan test::ornekler::programlar::ortak::*;
+
+yapı Okur {
+    metinler: Dizi<tam8>;
+    i: tam32;
+}
+
+// Bakmak boşlukları tüketir ama sonraki işleci tüketmez.
+işlev bak(p: &değişken Okur) -> tam32 {
+    iken p.i < dizi_boyut(p.metinler) {
+        değişken x = (p.metinler[p.i] olarak tam32) & 255;
+        eğer x != 32 ve x != 9 ve x != 10 ve x != 13 { ver x; }
+        p.i = p.i + 1;
+    }
+    ver -1;
+}
+
+// Sağ tarafı bir üst öncelikle çözmek çıkarma ve bölmeyi sola bağlar.
+// Ara değerleri sınırladığımız için iki çarpanın çarpımı tam64'e sığar.
+işlev hesap(p: &değişken Okur, sinir: tam32, kat: tam32) -> sonuç<tam64, metin> {
+    eğer kat > 64 { ver hata("çok derin"); }
+    değişken x = bak(p);
+    değişken sol: tam64 = 0;
+    eğer x == 40 veya x == 45 veya x == 43 {
+        p.i = p.i + 1;
+        değişken alt = 3;
+        eğer x == 40 { alt = 1; }
+        eşleş hesap(p, alt, kat + 1) {
+            hata(m) => { ver hata(m); }
+            tamam(v) => { sol = v; }
+        }
+        eğer x == 45 { sol = -sol; }
+        eğer x == 40 {
+            eğer bak(p) != 41 { ver hata("kapanış"); }
+            p.i = p.i + 1;
+        }
+    } değilse {
+        eğer x < 48 veya x > 57 { ver hata("sayı"); }
+        iken p.i < dizi_boyut(p.metinler) ve x >= 48 ve x <= 57 {
+            sol = sol * 10 + ((x - 48) olarak tam64);
+            eğer sol > 1000000000 { ver hata("sayı büyük"); }
+            p.i = p.i + 1;
+            eğer p.i < dizi_boyut(p.metinler) { x = p.metinler[p.i] olarak tam32; }
+        }
+    }
+    iken doğru {
+        değişken op = bak(p);
+        değişken seviye = 0;
+        eğer op == 43 veya op == 45 { seviye = 1; }
+        eğer op == 42 veya op == 47 { seviye = 2; }
+        eğer seviye < sinir { ver tamam(sol); }
+        p.i = p.i + 1;
+        eşleş hesap(p, seviye + 1, kat + 1) {
+            hata(m) => { ver hata(m); }
+            tamam(sag) => {
+                eğer op == 43 { sol = sol + sag; }
+                eğer op == 45 { sol = sol - sag; }
+                eğer op == 42 { sol = sol * sag; }
+                eğer op == 47 {
+                    eğer sag == 0 { ver hata("sıfıra bölme"); }
+                    sol = sol / sag;
+                }
+                eğer sol < -1000000000 veya sol > 1000000000 { ver hata("aralık"); }
+            }
+        }
+    }
+    ver hata("ifade");
+}
+
+genel işlev ifade(s: metin) -> sonuç<metin, metin> {
+    değişken p = Okur { metinler: metin_baytlari(s), i: 0 };
+    eşleş hesap(&değişken p, 1, 0) {
+        hata(m) => { ver hata(m); }
+        tamam(x) => {
+            eğer bak(&değişken p) != -1 { ver hata("artık girdi"); }
+            ver tamam(tam_metin(x));
+        }
+    }
+    ver hata("ifade");
+}

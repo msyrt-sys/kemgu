@@ -1,0 +1,68 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan ornekler::atolye::ara::{ara};
+kullan ornekler::atolye::bicim::{bicim};
+kullan ornekler::atolye::tablo::{tablo};
+kullan ornekler::atolye::http::{sun, yanit, istek};
+kullan ornekler::atolye::depo::{gunluk};
+kullan ornekler::atolye::dizi::{sik, coz};
+kullan ornekler::atolye::ifade::{ifade};
+kullan ornekler::atolye::birim::{donustur};
+kullan ornekler::atolye::isin::{isin};
+kullan ornekler::atolye::hamle::{hamle};
+
+işlev esit(r: sonuç<metin, metin>, beklenen: metin) -> mantıksal {
+    eşleş r {
+        tamam(t) => { ver t == beklenen; }
+        hata(m) => { ver yanlış; }
+    }
+    ver yanlış;
+}
+
+işlev red(r: sonuç<metin, metin>) -> mantıksal {
+    eşleş r {
+        tamam(t) => { ver yanlış; }
+        hata(m) => { ver m != ""; }
+    }
+    ver yanlış;
+}
+
+// Beklenenleri ayrıca python3 -B tests/ornek234/kapi.py ile karşılaştır.
+işlev main() -> tam32 {
+    değişken lf = satir();
+    eğer değil esit(ara(uc("ç", lf, "ağaç")), "1:ağaç") { ver 11; }
+    eğer değil red(ara(lf)) { ver 12; }
+    eğer değil esit(bicim("[1]"), uc(uc("[", lf, "  1"), lf, "]")) { ver 21; }
+    eğer değil red(bicim("[1,]")) { ver 22; }
+    eğer değil esit(tablo(uc("a,b", lf, "ç,-3")), "1,-3,-3,-3") { ver 31; }
+    eğer değil red(tablo(uc("a,b", lf, "ç,3x"))) { ver 32; }
+    eşleş istek("/") {
+        tamam(i) => {
+            eşleş sun(i) {
+                tamam(y) => { eğer değil esit(yanit(y), "Merhaba Dünya") { ver 41; } }
+                hata(m) => { ver 42; }
+            }
+        }
+        hata(m) => { ver 43; }
+    }
+    eğer değil red(yanit("HTTP/1.0 200 OK")) { ver 44; }
+    eğer değil red(istek(ek("/", lf))) { ver 45; }
+    eğer değil esit(gunluk("", uc("koy a b", lf, "al a")), "b") { ver 51; }
+    eğer değil red(gunluk("", "koy a")) { ver 52; }
+    // 8 ve 20 aynı kovada. Python ile (50 * 31 + 48) % 257 == ord("8").
+    değişken cift = uc("koy 8 ilk", lf, "koy 20 son");
+    eğer değil esit(gunluk("", uc(cift, lf, "al 8")), "ilk") { ver 53; }
+    eğer değil esit(sik("çç:"), "2:ç1::") { ver 61; }
+    eğer değil esit(coz("2:ç1::"), "çç:") { ver 62; }
+    eğer değil red(coz("0:a")) { ver 63; }
+    eğer değil esit(ifade("2+3*4"), "14") { ver 71; }
+    eğer değil red(ifade("1/0")) { ver 72; }
+    eğer değil esit(donustur("32 F C"), "0 C") { ver 101; }
+    eğer değil red(donustur("1 m s")) { ver 102; }
+    değişken ust = uc("P2", lf, "2 2");
+    değişken alt = uc("139 10", lf, "139 85");
+    eğer değil esit(isin("2"), uc(uc(ust, lf, "255"), lf, alt)) { ver 91; }
+    eğer değil red(isin("257")) { ver 92; }
+    eğer değil esit(hamle("7k/8/8/8/8/8/8/K7 w - -"), "a1a2 a1b2 a1b1") { ver 81; }
+    eğer değil red(hamle("8/8/8/8/8/8/8/8 w - -")) { ver 82; }
+    ver 0;
+}

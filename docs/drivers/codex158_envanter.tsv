@@ -543,6 +543,8 @@ tests/onbellek197/olc197.py	32	?	aday	s = s.replace('        bildir(\"olustur_si
 tests/onbellek197/olc197.py	58	?	aday	s = s.replace('/ev/','/diskler/usb0p2/').replace('kz_cntfrq()', '1')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/onbellek197/ortak.py	20	?	aday	s = kaynak[:i].replace('argc!=2','argc!=3')+'    değişken kok: metin=sis_argv(argv,2);\\n'	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/onbellek197/ortak.py	25	?	aday	s = s.replace('    ver 23;', '    ver yuk197(ad,kok,p);')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ornek234/boz.py	30	?	aday	(d / f\"{ad}.kem\").write_text(s.replace(eski, yeni), encoding=\"utf-8\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ornek234/boz.py	32	?	aday	t = t.replace(f\"ornekler::atolye::{ad}::\", f\"build::{d.name}::{ad}::\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/oshiz220/ortak.py	50	?	aday	p.write_text(s.replace(eski, yeni, 1), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/paralel216/boz.py	12	?	aday	exe = derle(td, ad, kaynak.replace(once, sonra), False)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/qemu/ag_arp_sessiz.py	9	test/ornekler/kem_os_x86_kabuk.kem	-	değişken sonuc: tam32 = l3_al(&değişken s,rx,n,tx,ms,lo);	değişken sonuc: tam32 = l3_al(&değişken s,rx,n,tx,ms,lo);\n        eğer sonuc==42 ve ag_be16(tx,12)==2054 ve ag_be16(tx,20)==2 { sonuc=0; }	1	calistir_bm_x86_ag_l3	tam	evet	-

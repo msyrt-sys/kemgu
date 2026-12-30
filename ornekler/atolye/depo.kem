@@ -1,0 +1,108 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan stdlib::dosya::{ekle};
+kullan stdlib::metin::{bol_metin};
+
+// Kova başı ve zincir bağlantısı bir fazla indis taşır. Sıfır son demektir.
+// Çakışan adlar aynı zincirdedir, eşitliği daima tam metinle denetle.
+yapı Defter {
+    bas: Dizi<tam32>;
+    sonraki: Dizi<tam32>;
+    adlar: Dizi<metin>;
+    degerler: Dizi<metin>;
+}
+
+işlev konum(d: Defter, ad: metin, ekle_mi: mantıksal) -> tam32 {
+    değişken k = 0;
+    için b: metin_baytlari(ad) { k = (k * 31 + ((b olarak tam32) & 255)) % 257; }
+    değişken i = d.bas[k];
+    iken i != 0 {
+        eğer d.adlar[i - 1] == ad { ver i - 1; }
+        i = d.sonraki[i - 1];
+    }
+    eğer değil ekle_mi { ver -1; }
+    dizi_ekle(d.sonraki, d.bas[k]);
+    dizi_ekle(d.adlar, ad);
+    dizi_ekle(d.degerler, "");
+    dizi_yaz(d.bas, k, dizi_boyut(d.adlar));
+    ver dizi_boyut(d.adlar) - 1;
+}
+
+// Her satır bir işlem. Boş değer tutulmadığı için silinen kayda
+// boş metin yazmak yeterli. Var olan anahtar yeniden kullanılabilir.
+işlev oynat(s: metin, eski: mantıksal, d: Defter,
+             kayit: Dizi<metin>) -> sonuç<metin, metin> {
+    değişken cikti = "";
+    değişken satirlar = bol_metin(s, satir());
+    değişken i = 0;
+    iken i < dizi_boyut(satirlar) {
+        değişken t = satirlar[i];
+        i = i + 1;
+        eğer t == "" ve i == dizi_boyut(satirlar) { ver tamam(cikti); }
+        değişken a = ayir(t, 32);
+        değişken n = dizi_boyut(a);
+        eğer n < 2 veya a[1] == "" { ver hata("anahtar"); }
+        eğer a[0] == "al" ve n == 2 ve değil eski {
+            değişken j = konum(d, a[1], yanlış);
+            değişken v = "";
+            eğer j >= 0 { v = d.degerler[j]; }
+            eğer cikti != "" { cikti = metin_birlestir(cikti, satir()); }
+            eğer v == "" { v = "-"; }
+            cikti = metin_birlestir(cikti, v);
+        } değilse {
+            değişken v = "";
+            eğer a[0] == "koy" ve n == 3 ve a[2] != "" ve a[2] != "-" {
+                v = a[2];
+            } değilse eğer a[0] != "sil" veya n != 2 {
+                ver hata("işlem");
+            }
+            değişken j = konum(d, a[1], doğru);
+            dizi_yaz(d.degerler, j, v);
+            eğer değil eski { dizi_ekle(kayit, t); }
+        }
+    }
+    ver tamam(cikti);
+}
+
+// Yol boşsa bellek içi çalış. Kalıcı kipte önce günlüğün tamamını
+// doğrula. Yarım kalmış son kaydın arkasına yeni işlem ekleme.
+genel işlev gunluk(yol: metin, s: metin) -> sonuç<metin, metin> {
+    değişken adlar: Dizi<metin> = [];
+    değişken degerler: Dizi<metin> = [];
+    değişken bas: Dizi<tam32> = [];
+    değişken sonraki: Dizi<tam32> = [];
+    iken dizi_boyut(bas) < 257 { dizi_ekle(bas, 0); }
+    değişken d = Defter { bas: bas, sonraki: sonraki, adlar: adlar, degerler: degerler };
+    değişken kayit: Dizi<metin> = [];
+    değişken boy = 0;
+    eğer yol != "" {
+        eşleş dosyadan(yol) {
+            hata(m) => { ver hata(m); }
+            tamam(t) => {
+                boy = metin_uzunluk(t);
+                eğer boy > 0 ve değil metin_biter(t, satir()) { ver hata("yarım kayıt"); }
+                eşleş oynat(t, doğru, d, kayit) {
+                    hata(m) => { ver hata(m); }
+                    tamam(x) => {}
+                }
+            }
+        }
+    }
+    değişken cevap = oynat(s, yanlış, d, kayit);
+    eşleş cevap {
+        hata(m) => { ver hata(m); }
+        tamam(x) => {
+            eğer yol != "" ve dizi_boyut(kayit) > 0 {
+                değişken yeni = "";
+                için t: kayit { yeni = metin_birlestir(yeni, ek(t, satir())); }
+                değişken n = metin_uzunluk(yeni);
+                eğer boy + n > 1048576 { ver hata("günlük dolu"); }
+                eşleş ekle(yol, yeni) {
+                    hata(m) => { ver hata(m); }
+                    tamam(k) => { eğer k != n { ver hata("kısa yazma"); } }
+                }
+            }
+            ver tamam(x);
+        }
+    }
+    ver hata("günlük");
+}
