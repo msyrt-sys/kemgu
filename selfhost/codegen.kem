@@ -14016,7 +14016,7 @@ işlev kal_bicim(p: &değişken Ayr, n: tam32, q: &değişken Kal) -> mantıksal
     eğer p.a_tk[s] == TK_TAM { m = s; s = t; t = m; }
     eğer (onl_literal(p, t) == yanlış) veya (p.a_tk[s] != TK_TANIMLAYICI) { ver yanlış; }
     q.a = lit_deger(p.a_deg[t]);
-    ver metin_esit(p.a_deg[s], q.ad) ve (q.a > 1) ve (q.c > 2) ve (q.c <= 2147483648);   // x * A4 + B4 < 2^62
+    ver metin_esit(p.a_deg[s], q.ad) ve (q.a > 1) ve (q.c > 2);   // `onl_literal`: C < 2^31, x * A4 + B4 < 2^62
 }
 işlev kal_kapali(p: &değişken Ayr, q: &Kal, x: metin, adim: tam32) -> metin {   // x (i64, [0, C)) → `adim` tur sonrası
     değişken a = q.a % q.c;

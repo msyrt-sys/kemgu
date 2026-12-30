@@ -6,6 +6,7 @@ class U:
     def __init__(s, tohum):
         s.z = random.Random(tohum)
         s.no = 0
+        s.duz = False
 
     def ad(s, k):
         s.no += 1
@@ -44,6 +45,8 @@ class U:
     def ix(s, o):
         k = o['x']
         a, b = s.z.choice(k), s.z.choice(k)
+        if s.duz:   # bütün indisler dizinin içinde: kapı açılır, uçlar tam sınırda sınanır
+            return a
         return s.sec(a, a, f'{a}+{s.z.randrange(4)}', f'{a}+{b}', f'{a}*2+{b}', f'({a}+{b})/2', f'{a}*m+{b}', f'n-1-{a}', f'{a}%5', f'{a}&7', '2', f'{a}-1')
 
     def kosul(s, o):
@@ -103,6 +106,7 @@ class U:
         return sat
 
     def serit(s, f):
+        s.duz = s.z.random() < .3
         g = '        '
         o = {'r': ['kr'], 't': ['i'], 'x': ['i'], 'yaz': [], 'j': []}
         sat = [f'dışa işlev is{f}(a: Dizi<kesirli64>, b: Dizi<kesirli64>, c: Dizi<tam32>, e: Dizi<tam32>, h: Dizi<tam64>, n: tam32, m: tam32) -> tam64 {{',
@@ -126,6 +130,14 @@ class U:
             sat += s.ic(o, g, o)
             if s.z.random() < .3:
                 sat += [f'{g}eğer {s.kosul(o)} {{ {s.z.choice(o["yaz"])} = {s.kes(o, 1)}; }}']
+        if s.z.random() < .3:   # yalnız iç yakınsama döngüsünde geçen, dış turlar arasında yaşayan değer
+            q, k, j, w = s.ad('q'), s.ad('k'), s.ad('j'), s.ad('y')
+            sat[7:7] = [f'{g}değişken {q}: kesirli64 = 0.5;', f'{g}değişken {w}: tam32 = 0;', f'{g}değişken {j}: tam32 = 0;', f'{g}iken {j} < {s.sec(3, "m")} {{',
+                        f'{g}    değişken {k}: tam32 = 0;', f'{g}    iken {k} < 9 ve {q}*{q} < 50.0 {{', f'{g}        {q} = {q}*1.5 + {s.sec("a[i]", "((i%7) olarak kesirli64)*0.1")};'.replace('a[i]', '((i%5) olarak kesirli64)'),
+                        f'{g}        {w} = {w} + 1;', f'{g}        {k} = {k} + 1;', f'{g}    }}', f'{g}    {q} = {q} * 0.25;' if s.z.random() < .3 else '', f'{g}    {j} = {j} + 1;', f'{g}}}']
+            sat.append(f'{g}{o["yaz"][0]} = {o["yaz"][0]} + ({w} olarak kesirli64);')
+        if s.z.random() < .2:
+            sat += [f'{g}{s.z.choice(o["yaz"])} = b[2] * 0.5;', f'{g}b[2] = b[2] + {s.z.choice(o["yaz"])};']
         r = s.z.choice(o['yaz'])
         for _ in range(1 + s.z.randrange(3)):
             sat += [s.sec(f'{g}{s.sec("a", "b")}[i+{s.sec(0, 0, 1)}] = {r};', f'{g}{s.sec("a", "b")}[i] = {s.kes(o, 1)};',
@@ -217,7 +229,8 @@ class U:
         z = s.z
         genis = z.random() < .5
         c = z.choice([3, 8, 97, 1024, 139968, 2642244, 2642245, 2642246, 1 << 20, 2147483647 if genis else 46340, 2147483648 if genis else 1000,
-                      4294967296 if genis else 500, 1 << 61 if genis else 77])
+                      4294967296 if genis else 500, 1 << 61 if genis else 77, (1 << 61) - 1 if genis else 9973, 4294967311 if genis else 31,
+                      20000003 if genis else 29, 26422447 if genis else 101])
         ust = (1 << 63) - 1 if genis else (1 << 31) - 1
         a = z.choice([2, 3, 5, 129, 3877, 48271, z.randrange(2, 1 << 31), 1 << 20])
         if z.random() < .8:
@@ -254,11 +267,34 @@ class U:
 EK = '''işlev ek32(x: &değişken tam32) { güvensiz { *x = *x + 2; } }
 işlev ek64(x: &değişken tam64) { güvensiz { *x = *x + 2; } }
 '''
+IMZA = '(a: Dizi<kesirli64>, b: Dizi<kesirli64>, c: Dizi<tam32>, e: Dizi<tam32>, h: Dizi<tam64>, n: tam32, m: tam32) -> tam64 {'
+# Rastgele kurulması seyrek, her biri tek bir korumaya dayanan şerit gövdeleri.
+ELLE = [
+    # aynı sayaç, aynı yazı, ikinci döngünün sınırı büyük
+    'değişken r: kesirli64 = 0.0; değişken j: tam32 = 0; iken j < 2 { r = r + a[j]; j = j + 1; } j = 0; iken j < n { r = r * 0.5 + a[j]; j = j + 1; } b[i] = r;',
+    # başlangıcı şeritten şeride değişen sayaç
+    'değişken r: kesirli64 = 1.0; değişken j: tam32 = i; iken j < n { r = r * 0.5 + a[j]; j = j + 1; } b[i] = r;',
+    'değişken r: kesirli64 = 1.0; değişken j: tam32 = 0; iken j < i { r = r * 0.5 + a[j]; j = j + 1; } b[i] = r;',
+    # iç döngüler arasında yaşayan, yalnız duran şeritte bozulan değer
+    'değişken r: kesirli64 = 1.0; değişken q: kesirli64 = 0.5; değişken j: tam32 = 0; iken j < 3 { değişken k: tam32 = 0; iken k < i % 5 + 1 { r = r * 0.5 + q; q = q * 1.25; k = k + 1; } j = j + 1; } b[i] = r;',
+    # sayacın döngüden önceki ve sonraki değeri
+    'değişken r: kesirli64 = 0.5; değişken j: tam32 = 0; iken j < n { r = r * 0.5 + a[j]; j = j + 1; } değişken u: tam32 = j; j = 0; iken j < 2 { r = r * 0.5 + a[u]; j = j + 1; } b[i] = r;',
+    # yerel indis, bölme, maske
+    'değişken r: kesirli64 = 0.5; değişken u: tam32 = (i + 3) / 2; değişken j: tam32 = 0; iken j < 5 { r = r * a[u] + a[(i + j) & 3]; j = j + 1; } a[i] = r;',
+    # yazılan gözeyi bir sonraki tur okur
+    'değişken r: kesirli64 = 0.5; değişken j: tam32 = 0; iken j < 3 { r = r * 0.5 + a[i]; j = j + 1; } a[i + 1] = r;',
+    # iki ayrı gözede birikim, biri öteki turda okunur
+    'değişken r: kesirli64 = 0.5; değişken j: tam32 = 0; iken j < 3 { r = r * 0.5 + b[2]; j = j + 1; } b[2] = b[2] + r;',
+    # maskeli döngüde iç döngü: duran şerit iç döngüyü bitiremez
+    'değişken r: kesirli64 = 1.0; değişken k: tam32 = 0; iken k < i % 3 { değişken z: tam32 = k; iken z != i % 3 { r = r * 0.5 + 1.0; z = z + 1; } k = k + 1; } b[i] = r;',
+]
 KAPALI = '\ngerçekzamanlı işlev kapat680() -> tam32 { ver 1; }\n'   # bu programda bütün hız kuralları kapalıdır
 
 
 def program(tohum, tur, adet):
     u = U(f'{tohum}-{tur}')
+    if tur == 'elle':
+        return ''.join(f'dışa işlev is{i}{IMZA} değişken i: tam32 = {(tohum + i) % 3}; iken i < n {{ {ELLE[i % len(ELLE)]} i = i + 1; }} ver i olarak tam64; }}\n' for i in range(adet))
     return EK + '\n'.join(getattr(u, tur)(i) for i in range(adet)) + '\n'
 
 

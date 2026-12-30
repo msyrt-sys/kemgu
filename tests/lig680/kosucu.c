@@ -38,7 +38,9 @@ int main(int argc, char **argv) {
         if (t % 9 == 8) n = -(int)zar(3);
         Dizi d[5];
         for (int k = 0; k < 5; ++k) {
-            int boy = t % 3 == 0 ? (int)zar(40) : 400 + (int)zar(4), en = k == 2 || k == 3 ? 4 : 8;
+            int boy = t % 3 == 0 ? (int)zar(40) : 400 + (int)zar(4);
+            if (t % 5 == 2 && n >= 0) boy = n;   // sınırın tam ucu
+            int en = k == 2 || k == 3 ? 4 : 8;
             d[k] = (Dizi){malloc((size_t)(boy*en) + (boy == 0)), boy, k < 2 ? -1 : boy, en, NULL};
             for (int i = 0; i < boy; ++i) {
                 if (k < 2) ((double *)d[k].veri)[i] = ((int)zar(4001) - 2000) / 512.0;

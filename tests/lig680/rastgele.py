@@ -1,4 +1,4 @@
-"""Rastgele program eşliği: kural açık/kapalı, -O1/-O3/ASan, tahliye eşiği 0. Kullanım: eslik.py [ilk] [adet] [derleyici]"""
+"""Rastgele program eşliği: kural açık/kapalı, -O1/-O3/ASan, tahliye eşiği 0. Kullanım: rastgele.py [ilk] [adet] [derleyici]"""
 import os
 from pathlib import Path
 import re
@@ -45,7 +45,7 @@ def dene(d, tohum, tur, derleyici, rt, kosucu, asan=True):
         if ir is None:
             return None
         ll.append(ir)
-    ates = {'serit': ll[0].count(' = phi i32 [')-ll[1].count(' = phi i32 ['), 'yazma': ll[0].count(', !tbaa') - ll[1].count(', !tbaa'),
+    ates = {'elle': ll[0].count(' = phi i32 ['), 'serit': ll[0].count(' = phi i32 [')-ll[1].count(' = phi i32 ['), 'yazma': ll[0].count(', !tbaa') - ll[1].count(', !tbaa'),
             'kalan': ll[0].count('.y = phi') + ll[0].count('.0 = phi i64'),
             'ilerle': len(re.findall(r'icmp slt i64 \S+, 2147[34]\d{5}$', ll[0], re.M)),
             'kopya': ll[0].count('load <4 x i64>')//2}[tur]
@@ -71,7 +71,7 @@ def dene(d, tohum, tur, derleyici, rt, kosucu, asan=True):
     return ates, sum(x.split()[2] == '1' for x in bek[1].splitlines())
 
 
-def hepsi(ilk, adet, derleyici, asan=True, turler=('serit', 'yazma', 'kalan', 'ilerle', 'kopya')):
+def hepsi(ilk, adet, derleyici, asan=True, turler=('elle', 'serit', 'yazma', 'kalan', 'ilerle', 'kopya')):
     with tempfile.TemporaryDirectory(dir='build', prefix='eslik680-') as td:
         d = Path(td)
         cc(*ASAN, '-c', 'runtime/kdl_runtime.c', '-o', d/'rt.o')
@@ -80,10 +80,10 @@ def hepsi(ilk, adet, derleyici, asan=True, turler=('serit', 'yazma', 'kalan', 'i
             r = [dene(d, t, tur, derleyici, d/'rt.o', d/'kosucu.o', asan) for t in range(ilk, ilk+adet)]
             g = [x for x in r if x]
             print(tur, len(g), 'program', len(r)-len(g), 'derlenmeyen;', sum(x[0] for x in g), 'kural izi;', sum(x[1] for x in g), 'panik; eşit', flush=True)
-            if len(g)*2 < len(r) or (adet >= 5 and not sum(x[0] for x in g)):
+            if len(g)*2 < len(r) or (adet >= 2 and not sum(x[0] for x in g)):
                 raise ValueError((tur, 'ölçmüyor'))
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    hepsi(int(a[0]) if a else 0, int(a[1]) if len(a) > 1 else 20, a[2] if len(a) > 2 else 'build/kemgu', turler=a[3:] or ('serit', 'yazma', 'kalan', 'ilerle', 'kopya'))
+    hepsi(int(a[0]) if a else 0, int(a[1]) if len(a) > 1 else 20, a[2] if len(a) > 2 else 'build/kemgu', turler=a[3:] or ('elle', 'serit', 'yazma', 'kalan', 'ilerle', 'kopya'))
