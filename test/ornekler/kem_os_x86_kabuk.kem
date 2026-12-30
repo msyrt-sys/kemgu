@@ -5765,7 +5765,8 @@ işlev ag_tcp_paket(b: Dizi<dtam8>,n: tam32,ip: tam64,es: tam64) -> tam32 {
             ag_tcp_girdi(b,34+n,doğru,-1); ver 0;
         }
         değişken l: *AgL3 = ag_l3_alan olarak *AgL3;
-        değişken hop: tam64 = ag_rota_sonraki((*l).ip,(*l).onek,(*l).gecit,es);
+        değişken yerel: &AgL3 = &(*l);
+        değişken hop: tam64 = ag_rota_sonraki(yerel.ip,yerel.onek,yerel.gecit,es);
         eğer hop<=0 { ver -113; } ver ag_ip_cik(b,34+n,hop,1000);
     }
 }
@@ -5898,7 +5899,8 @@ işlev sk_tcp_sonlandi(sahip: tam64,hata_kodu: tam32) {
     // RFC 1071: 64 bitlik taşıma en düşük bite döner. Son ADC'nin
     // taşıması da taşabilir. Sonra sözcükleri ağ sırasına çevir.
     değişken birikim: tam64=0;
-    iken i+32<=n {
+    değişken son: tam32=n&(-32);
+    iken i<son {
         değişken oku: tam64=src+(i olarak tam64);
         değişken yaz: tam64=dst+(i olarak tam64);
         satıriçi_asm { mimari:x86_64 şablon:r#"movq ($2),%rax

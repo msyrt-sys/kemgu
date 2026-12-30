@@ -1155,6 +1155,11 @@ işlev sk_veri(b: &değişken KsvBaglam,fd: tam64,buf: tam64,n: tam64,uc: tam64,
             eğer değil yaz ve akis.rx_boy==0 ve akis.durum==TCP_BAGLI ve akis.hata_kodu==0 {
                 ver sk_beklet(b,-11,ms,num);
             }
+            // Dolu halkada kullanıcı tamponunu boşuna taşıma. Kapalı
+            // yazı ucu ve geçersiz adres için hata önceliği korunur.
+            eğer yaz ve sk_tcp_bagli(akis) ve değil akis.kapat ve akis.tx_boy==dizi_boyut(akis.tx) {
+                ver sk_beklet(b,-11,ms,num);
+            }
             değişken bag: TcpBag = *t;
             değişken veri: Dizi<dtam8> = ag_dizi8(ag_parca_alan+262144);
             eğer n>(dizi_boyut(veri) olarak tam64) { n=dizi_boyut(veri) olarak tam64; }

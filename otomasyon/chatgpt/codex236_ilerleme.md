@@ -34,3 +34,8 @@ takımları yok. Elle koşulan programlar sinirli.sh altında.
 - 14.45 · 6. calistir_ag236 rc=0, 18,93 sn. Dört olumlu program, 26
   derlenmiş bozma ve 15 sayaç bozması. Aynı sayaç denetimi taban ELF'iyle
   rc=1, kısa 51933, 32 bağ 80813. Seçici test_tumu, çalıştırılmadı.
+- 14.47 · Ek 2. 16 MiB gönderme 7,0934 → 5,8133. Dolu TX halkasında
+  sk_veri 6882054 → 34528, ag_kopya_topla alışta 11801834 → 10767509,
+  gönderimde ag_tcp_paket 1393436 → 886578. ag_tcp_girdi adres okuması
+  %1,94 kaldığı için geri alındı. Çoklu 6 sn, VirtIO 30 sn. Harita kaydı
+  ve kapsam geçti, 214 hedef seçildi, paralel ek gereği topluca koşulmadı.
