@@ -90,6 +90,16 @@ tests/aktarim213/sina.py	20	?	aday	kod = kod.replace('ag_kopya_topla', 'kopya213
 tests/aktarim213/sina.py	28	?	aday	kaynak = {'sag': kod.replace('ADET', str(adet))}	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aktarim213/sina.py	32	?	aday	kaynak[ad] = kod.replace(eski, yeni).replace('ADET', '64')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/arac222/dene_test.py	40	?	aday	s = self.calistir(ORNEK.replace('\"ölç\");', '\"öl\");').replace(\"ver 0;\", \"ver 256;\"), 1)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aygit238/kapi.py	85	?	aday	yaz(p, tek(oku(D/'sinir.kem.in'), 'DURUMLAR', ','.join(durumlar)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aygit238/olc.py	39	?	aday	return s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aygit238/olc.py	47	?	aday	s = '\\n'.join(oku(yol) for yol in rt[1].replace('$RT', rt[0]).split())	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aygit238/olc.py	53	?	aday	v = tek(oku(D/'virtio.kem.in'), 'işlev main() -> tam32 {', 'işlev main() -> tam32 {\\n'+kur)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aygit238/olc.py	59	?	aday	son = tek(k[k.index('işlev bm_usb_akis('):], 'bm_usb_dosya(', 'akis238(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aygit238/olc.py	63	?	aday	son = tek(k[k.index('işlev bm_calis('):], 'bm_akis(', 'akis238(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aygit238/olc.py	65	?	aday	son = tek(son, 'BM_NVME OK', 'BM_AHCI OK')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aygit238/olc.py	68	?	aday	istek = istek.replace(anahtar, deger)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aygit238/olc.py	83	?	aday	ir = tek(ir, '@dma_soluklan() noredzone {', '@dma_soluklan() noredzone noinline {')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/aygit238/olc.py	111	?	aday	s = tek(s, 'pc < 0x54200000 || pc >= 0x54600000', f'pc < {ilk} || pc >= {son}')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge/bozma150.py	14	belgeler/dil/gramer.md	-	\"==\" | \"!=\"	\"!=\"	1	elle→calistir_gramer150	dışarıda	evet	-
 tests/belge/bozma150.py	15	belgeler/dil/gramer.md	-	\"değil\"	\"olumsuz\"	1	elle→calistir_gramer150	dışarıda	evet	-
 tests/belge/bozma150.py	16	belgeler/dil/gramer.md	-	\"olarak\" tip	\"olarak\" ad	1	elle→calistir_gramer150	dışarıda	evet	-
