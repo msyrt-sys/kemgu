@@ -1,15 +1,36 @@
 #!/usr/bin/env python3
 """Bağımsız Python FAT32 + GPT ESP yazıcısı; KEMGU sürücüsü çağrılmaz."""
 import argparse
+import os
 from pathlib import Path
 import struct,zlib,uuid,subprocess,shutil
 from calisma_dizini import calisma_dizini
 from fat_yazici import bolum, bolumden_oku, fat_taban, seyrek_yaz, MERHABA, NOT, KAYDIR
 
-def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None, guven_pem=None,
+def hazirla_uefi(path, efi, elf, ramdisk=None, **ayar):
+    path = Path(path)
+    efi, elf = Path(efi).read_bytes(), Path(elf).read_bytes()
+    girdiler = dict(efi=efi, elf=elf, ramdisk=Path(ramdisk).read_bytes() if ramdisk else None, **ayar)
+    if os.environ.get('KEMGU_IMAJ_ONBELLEK') == '1' and os.environ.get('KEMGU_CEKIRDEK_ONBELLEK') != '0':
+        from imaj243 import paylas
+        paylas(path, lambda: disk_uret(**girdiler), __file__, girdiler)
+    else:
+        seyrek_yaz(path, disk_uret(**girdiler))
+    # Her özel kopya aynı bağımsız okuyucudan ve fsck'den geçer.
+    boot_yol = '/EFI/BOOT/BOOTAA64.EFI' if arm_efi(efi) else '/EFI/BOOT/BOOTX64.EFI'
+    alanlar = ('guven_pem', 'yayinci_anahtari', 'guncel_indir', 'masaustu', 'ssh', 'masa_menu', 'duvar')
+    fsck_var = esp_dogrula(path.parent, bolum(path), efi, elf, boot_yol, **{k: ayar.get(k) for k in alanlar})
+    print(f'UEFI_IMAJ OK: GPT ESP {path.stat().st_size} bayt; EFI={len(efi)}, ELF={len(elf)}, FAT iki kopya, Python okuyucu + '+('fsck temiz' if fsck_var else 'fsck ATLANDI'),flush=True)
+
+
+def arm_efi(efi):
+    pe, = struct.unpack_from('<I', efi, 60)
+    return efi[pe:pe+6] == b'PE\x00\x00\x64\xaa'
+
+
+def disk_uret(efi,elf,ramdisk,*,ntp_otomatik=False, hub_acilisi=False, ayar=None, guven_pem=None,
                 yayinci_anahtari=None, guncel_indir=None, masaustu=None, masa_menu=None, duvar=None, ssh=None,
                  tani=False, panik=False, tani_ayar=None, esp_yuvalar=None, esp_doldur=False, kur_imza=None):
-    path=Path(path)
     b = fat_taban(kaydir=True)
     sb=512;ayr=struct.unpack_from('<H',b,14)[0];fs=struct.unpack_from('<I',b,36)[0]
     ilk=ayr+2*fs;toplam=len(b)//sb
@@ -29,10 +50,8 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         struct.pack_into('<H',e,24,((2026-1980)<<9)|(1<<5)|1)
         return e
     efidir=ayir(bytes(512));bootdir=ayir(bytes(512));uretici=ayir(bytes(512));kerneldir=ayir(bytes(512))
-    efi=Path(efi).read_bytes();elf=Path(elf).read_bytes()
     assert efi[:2]==b'MZ' and elf[:4]==b'\x7fELF'
-    pe,=struct.unpack_from('<I',efi,60)
-    arm64=efi[pe:pe+6]==b'PE\x00\x00\x64\xaa'
+    arm64=arm_efi(efi)
     boot_ad=b'BOOTAA64EFI' if arm64 else b'BOOTX64 EFI'
     boot_yol='/EFI/BOOT/BOOTAA64.EFI' if arm64 else '/EFI/BOOT/BOOTX64.EFI'
     efifile=ayir(efi);uretici_efi=ayir(efi);elffile=ayir(elf)
@@ -91,7 +110,7 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
             raise ValueError('Duvar kâğıdı dosya boyutu')
         cekirdek+=entry(b'DUVAR      ',ayir(duvar),len(duvar))
     if esp_doldur:
-        assert not ramdisk and not hub_acilisi
+        assert ramdisk is None and not hub_acilisi
         dolgu = bytes((toplam-ilk+2-sonraki)*sb)
         cekirdek += entry(b'DOLU    BIN', ayir(dolgu), len(dolgu))
     directory(kerneldir,0,cekirdek)
@@ -104,8 +123,8 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         # OVMF iç kabuğu hub arkasındaki birimi FS0 olarak eşler. Gerçek EFI aygıt yolu korunur.
         efi_yolu=boot_yol.replace('/','\\').encode('ascii')
         ekler.append((b'STARTUP NSH',b'fs0:'+efi_yolu+b'\r\n'))
-    if ramdisk:
-        ekler.append((b'RAMDISK IMG',Path(ramdisk).read_bytes()))
+    if ramdisk is not None:
+        ekler.append((b'RAMDISK IMG',ramdisk))
     yer=end+64
     for ad,veri in ekler:
         if yer==root+sb:
@@ -137,10 +156,7 @@ def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=Fal
         struct.pack_into('<I',h,16,zlib.crc32(h[:92]));return h
     disk[2*sb:34*sb]=entries;disk[(n-33)*sb:(n-1)*sb]=entries
     disk[sb:2*sb]=header(1,n-1,2);disk[(n-1)*sb:]=header(n-1,1,n-33)
-    seyrek_yaz(path, disk)
-    fsck_var = esp_dogrula(path.parent, bolum(path), efi, elf, boot_yol, guven_pem, yayinci_anahtari,
-                           guncel_indir, masaustu, ssh, masa_menu, duvar)
-    print(f'UEFI_IMAJ OK: GPT ESP {len(disk)} bayt; EFI={len(efi)}, ELF={len(elf)}, FAT iki kopya, Python okuyucu + '+('fsck temiz' if fsck_var else 'fsck ATLANDI'),flush=True)
+    return disk
 
 
 def esp_dogrula(dizin, esp, efi, elf, boot_yol, guven_pem=None, yayinci_anahtari=None,

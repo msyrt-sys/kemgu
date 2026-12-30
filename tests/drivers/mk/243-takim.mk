@@ -1,0 +1,8 @@
+ifndef TAKIM243_DAHIL
+TAKIM243_DAHIL := 1
+ifneq ($(filter Makefile,$(MAKEFILE_LIST)),)
+# Aynı ESP'yi kuran kapılar. Her konuk kendi dosyasına yazar.
+D243_IMAJ := calistir_bm_x86_surec calistir_kem_os_pc_matris_gpt calistir_kem_os_pc_matris_mbr
+$(D243_IMAJ): private export KEMGU_IMAJ_ONBELLEK ?= 1
+endif
+endif
