@@ -329,12 +329,14 @@ işlev metin_ilk_aday(d: Dizi<tam8>, ilk_bayt: tam8, son_bayt: tam8, m: tam32) -
 
 // Knuth–Morris–Pratt. Eşleşme bozulunca yeniden denenebilecek en uzun
 // öz öneke dön. Her iki taramada da kaynak işaretçisi geri gitmez.
-işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: mantıksal) -> Dizi<tam32> {
+işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: mantıksal, aday: tam32) -> Dizi<tam32> {
     değişken yerler: Dizi<tam32> = dizi_olustur(0);
     değişken m = metin_uzunluk(alt);
     eğer m == 0 veya m > dizi_boyut(d) { ver yerler; }
     değişken p = metin_baytlari(alt);
-    değişken baş = metin_ilk_aday(d, p[0], p[m - 1], m);
+    // İlk eşleşme araması uç baytları taradıysa aynı öneği yeniden okuma.
+    değişken baş = aday;
+    eğer baş < 0 { baş = metin_ilk_aday(d, p[0], p[m - 1], m); }
     eğer baş > dizi_boyut(d) - m { ver yerler; }
     değişken önek: Dizi<tam32> = dizi_olustur(m);
     dizi_ekle(önek, 0);
@@ -434,7 +436,7 @@ genel işlev bol_metin(s: metin, ayrac: metin) -> Dizi<metin> {
         dizi_ekle(sonuc, metin_baytlardan(d, baş, i - baş));
         ver sonuc;
     }
-    için i: metin_eslesmeleri(d, ayrac, yanlış, yanlış) {
+    için i: metin_eslesmeleri(d, ayrac, yanlış, yanlış, -1) {
         dizi_ekle(sonuc, metin_baytlardan(d, baş, i - baş));
         baş = i + m;
     }
@@ -442,13 +444,16 @@ genel işlev bol_metin(s: metin, ayrac: metin) -> Dizi<metin> {
     ver sonuc;
 }
 
-işlev metin_liste_ekle(parcalar: Dizi<metin>, ayrac: metin, adet: tam32) -> metin {
-    değişken r = parcalar[0];
-    değişken j = 1;
-    iken j < adet {
-        r = metin_birlestir(r, ayrac);
-        r = metin_birlestir(r, parcalar[j]);
-        j = j + 1;
+işlev metin_liste_ekle(parcalar: Dizi<metin>, ayrac: metin) -> metin {
+    // Öğeyi iki eklemeden önce al. Döngü boyunca liste değişmiyor.
+    değişken r = "";
+    değişken ilk = doğru;
+    için p: parcalar {
+        eğer ilk { r = p; ilk = yanlış; }
+        değilse {
+            r = metin_birlestir(r, ayrac);
+            r = metin_birlestir(r, p);
+        }
     }
     ver r;
 }
@@ -467,10 +472,11 @@ genel işlev birlestir_liste(parcalar: Dizi<metin>, ayrac: metin) -> metin {
     eğer adet == 2 ve boy < 2147483647 {
         ver metin_birlestir(metin_birlestir(parcalar[0], ayrac), parcalar[1]);
     }
-    // Kısa listede büyüyen tek metin, ara bayt dizisini gerektirmez.
-    // Uzun listede çok sayıda eklemenin maliyetini sınırlı tut.
-    eğer adet >= 4 ve adet <= 64 ve boy < 2147483647 {
-        ver metin_liste_ekle(parcalar, ayrac, adet);
+    // Çıktı boyu belli. Kısa listede ara bayt dizisi ayırma.
+    // Daha çok parçada ekleme giderini ancak yeterli veri karşılar.
+    eğer adet >= 3 ve adet <= 128 ve boy < 2147483647
+        ve ((adet >= 4 ve adet <= 64) veya boy >= (adet olarak tam64) * 16) {
+        ver metin_liste_ekle(parcalar, ayrac);
     }
     eğer boy > 2147483647 { boy = 0; }
     değişken d: Dizi<tam8> = dizi_olustur(boy olarak tam32);
@@ -518,14 +524,16 @@ işlev metin_coklu_indeks(s: metin, alt: metin, m: tam32) -> seçimlik<tam32> {
         ver hiç;
     }
     // Örtüşen son blokla tüm başlangıçlar elenirse KMP kurma.
-    eğer m <= 128 ve metin_bayt(s, 127) == 0 {
-        değişken d = metin_baytlari(s);
-        değişken aday = metin_ilk_aday(d, metin_bayt(alt, 0), metin_bayt(alt, m - 1), m);
+    değişken d = metin_baytlari(s);
+    değişken aday = -1;
+    eğer m <= 128 {
+        değişken p = metin_baytlari(alt);
+        aday = metin_ilk_aday(d, p[0], p[m - 1], m);
         eğer aday > dizi_boyut(d) - m { ver hiç; }
     }
     // Kısa metinde yokluğu doğrudan sınamak önek kurulumundan ucuz.
     eğer metin_bayt(s, 127) == 0 ve metin_icerir(s, alt) == yanlış { ver hiç; }
-    değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, doğru, yanlış);
+    değişken yerler = metin_eslesmeleri(d, alt, doğru, yanlış, aday);
     eğer dizi_boyut(yerler) == 0 { ver hiç; }
     ver değer(yerler[0]);
 }
@@ -660,7 +668,7 @@ genel işlev bul_tum(s: metin, alt: metin) -> Dizi<tam32> {
         }
         ver konumlar;
     }
-    ver metin_eslesmeleri(metin_baytlari(s), alt, yanlış, yanlış);
+    ver metin_eslesmeleri(metin_baytlari(s), alt, yanlış, yanlış, -1);
 }
 
 // Değiştir_ilk — `hedef`in YALNIZ ilk geçişini `yeni` ile değiştir. `yer_degistir`
@@ -850,7 +858,7 @@ genel işlev son_indeks(s: metin, alt: metin) -> seçimlik<tam32> {
         ver hiç;
     }
     eğer bos_mu(alt) { ver değer(metin_uzunluk(s)); }
-    değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, yanlış, doğru);
+    değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, yanlış, doğru, -1);
     değişken n = dizi_boyut(yerler);
     eğer n == 0 { ver hiç; }
     ver değer(yerler[n - 1]);
@@ -914,14 +922,18 @@ genel işlev sozluk_karsilastir(a: metin, b: metin) -> tam32 {
     // NUL en küçük anahtardır. İlk bayt ayrışıyorsa kalan uzunluğa bakma.
     değişken ilk = (metin_bayt(a, 0) olarak tam32) & 255;
     değişken öteki = (metin_bayt(b, 0) olarak tam32) & 255;
-    eğer ilk < öteki { ver -1; }
-    eğer ilk > öteki { ver 1; }
+    eğer ilk != öteki {
+        eğer ilk < öteki { ver -1; }
+        ver 1;
+    }
     eğer ilk == 0 { ver 0; }
     // Ortak ilk bayttan sonra da kısa önekte uzunluk hesaplama.
     değişken ikinci = (metin_bayt(a, 1) olarak tam32) & 255;
     değişken diğer = (metin_bayt(b, 1) olarak tam32) & 255;
-    eğer ikinci < diğer { ver -1; }
-    eğer ikinci > diğer { ver 1; }
+    eğer ikinci != diğer {
+        eğer ikinci < diğer { ver -1; }
+        ver 1;
+    }
     eğer ikinci == 0 { ver 0; }
     değişken La: tam32 = metin_uzunluk(a);
     değişken Lb: tam32 = metin_uzunluk(b);

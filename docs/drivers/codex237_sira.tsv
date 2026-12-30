@@ -1,0 +1,38 @@
+sıra	iş	bayt	C/232_%	sınıf	neden
+1	dizi.benzersiz	32768	12.40	eşitlik	Genel türde yalnız eşitlik var. Her üç aday için önceki sonuç taranıyor, uzun girdide sonuç büyüyor.
+2	tablo.kur	2048	16.51	ayırma	Üç tam32 alan sıfırlanıyor. Ekleme ve okuma ilk çakışmada uzun yoklama yoluna giriyor.
+3	tablo.kur	64	17.28	ayırma	Üç tam32 alan sıfırlanıyor. Ekleme ve okuma ilk çakışmada uzun yoklama yoluna giriyor.
+4	tablo.buyut	2048	18.60	ayırma	İki tablo sıfırlanıyor, her canlı anahtar yeni kapasitede yeniden yerleştiriliyor.
+5	tablo.buyut	64	21.66	ayırma	İki tablo sıfırlanıyor, her canlı anahtar yeni kapasitede yeniden yerleştiriliyor.
+6	dizi.benzersiz	2048	23.55	eşitlik	Genel türde yalnız eşitlik var. Her üç aday için önceki sonuç taranıyor, uzun girdide sonuç büyüyor.
+7	tablo.kur	32768	26.59	ayırma	Üç tam32 alan sıfırlanıyor. Ekleme ve okuma ilk çakışmada uzun yoklama yoluna giriyor.
+8	tablo.buyut	32768	29.72	ayırma	İki tablo sıfırlanıyor, her canlı anahtar yeni kapasitede yeniden yerleştiriliyor.
+9	metin.birlestir_liste	64	39.97	ayırma	Boy hesabının ardından kısa listede ayraç ve parça ayrı ayrı ekleniyor.
+10	tablo.zincir	64	48.17	arama	Beş yuva 16 öğelik bloğa sığmıyor. Boş, silinmiş ve canlı ayrımı tekil kalıyor.
+11	metin.tekrarla	32768	51.27	ayırma	Çıktı boyu biliniyor. Dörtlü bloklar, büyüyen tampon veya ara bayt dizisi ek kopya gerektiriyor.
+12	metin.tekrarla	64	55.43	ayırma	Çıktı boyu biliniyor. Dörtlü bloklar, büyüyen tampon veya ara bayt dizisi ek kopya gerektiriyor.
+13	metin.tekrarla	2048	57.07	ayırma	Çıktı boyu biliniyor. Dörtlü bloklar, büyüyen tampon veya ara bayt dizisi ek kopya gerektiriyor.
+14	metin.sirala	2048	57.33	arama	Sıralamada ortak önekler uzadığında her karşılaştırma iki uzunluk hesaplıyor.
+15	metin.buyuk_i	64	60.53	dönüşüm	Türkçe i genişlemesinde her harfe dal ve son metne kopya var.
+16	dosya.cok_satir	64	61.50	ayırma	Ayrı boy sorgusu, akış açma ve her satır için metin tahsisi var.
+17	metin.sirala	32768	65.34	arama	Sıralamada ortak önekler uzadığında her karşılaştırma iki uzunluk hesaplıyor.
+18	metin.birlestir_liste	2048	66.01	ayırma	Boy hesabının ardından kısa listede ayraç ve parça ayrı ayrı ekleniyor.
+19	metin.sozluk	64	67.84	arama	İlk baytta ayrışmada iki erişim ve işaret dönüşü baskın. Büyük boyda örnek sayısı az.
+20	json.tam_oku	3	69.87	dönüşüm	Kısa sayıda onluk çarpma zinciri, 19 basamakta altı üçlü ve son taşma sınaması var.
+21	dosya.cok_satir	2048	77.78	ayırma	Ayrı boy sorgusu, akış açma ve her satır için metin tahsisi var.
+22	metin.buyuk_i	32768	78.03	dönüşüm	Türkçe i genişlemesinde her harfe dal ve son metne kopya var.
+23	metin.buyuk_i	2048	79.91	dönüşüm	Türkçe i genişlemesinde her harfe dal ve son metne kopya var.
+24	json.tam_oku	10	80.44	dönüşüm	Kısa sayıda onluk çarpma zinciri, 19 basamakta altı üçlü ve son taşma sınaması var.
+25	metin.uzun	64	80.48	arama	Uç baytlar elenirken küçük girdide vektör hazırlığı ve örtüşen son blok pahalı.
+26	metin.kod_noktalari	32768	80.59	dönüşüm	ASCII önekinin doğrulanması ve tam32 dizisine genişletilmesi ayrı geçişlerde.
+27	metin.kod_noktalari	2048	81.30	dönüşüm	ASCII önekinin doğrulanması ve tam32 dizisine genişletilmesi ayrı geçişlerde.
+28	metin.kod_noktalari	64	81.75	dönüşüm	ASCII önekinin doğrulanması ve tam32 dizisine genişletilmesi ayrı geçişlerde.
+29	json.tam_oku	19	86.34	dönüşüm	Kısa sayıda onluk çarpma zinciri, 19 basamakta altı üçlü ve son taşma sınaması var.
+30	metin.birlestir_liste	32768	87.41	ayırma	Boy hesabının ardından kısa listede ayraç ve parça ayrı ayrı ekleniyor.
+31	metin.sozluk	2048	87.50	arama	İlk baytta ayrışmada iki erişim ve işaret dönüşü baskın. Büyük boyda örnek sayısı az.
+32	dizi.benzersiz	64	87.56	eşitlik	Kısa dizide her aday için önceki sonuç baştan sona taranıyor.
+33	json.json_ayristir	64	89.38	dönüşüm	Yalın dizgide kaçış ve kontrol taramasından sonra içerik kopyalanıyor.
+34	json.json_ayristir	32768	99.42	dönüşüm	Yalın dizgide kaçış ve kontrol taramasından sonra içerik kopyalanıyor.
+35	metin.sozluk	32768	100.00	arama	İlk baytta ayrışmada iki erişim ve işaret dönüşü baskın. Büyük boyda örnek sayısı az.
+36	metin.sirala	64	100.00	arama	Sıralamada ortak önekler uzadığında her karşılaştırma iki uzunluk hesaplıyor.
+37	json.json_ayristir	2048	102.67	dönüşüm	Yalın dizgide kaçış ve kontrol taramasından sonra içerik kopyalanıyor.

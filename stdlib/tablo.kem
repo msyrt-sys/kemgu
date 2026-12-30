@@ -110,7 +110,6 @@ genel işlev tablo_bos_mu(t: Dizi<tam32>) -> mantıksal {
 işlev tablo_yokla(t: Dizi<tam32>, anahtar: tam32, k: tam32) -> tam32 {
     değişken bas = tablo_kova(anahtar, k);
     değişken yuva = bas;
-    değişken son = k;
     değişken isaret = 1 + 2 * k;
     // İlk yuvada biten aramada grup hazırlama.
     eğer k > 0 {
@@ -118,7 +117,21 @@ işlev tablo_yokla(t: Dizi<tam32>, anahtar: tam32, k: tam32) -> tam32 {
         eğer ilk == 1 ve t[1 + yuva] == anahtar { ver yuva; }
         eğer ilk == 0 { ver -1; }
         yuva = yuva + 1;
+        eğer yuva < k {
+            değişken ikinci = t[isaret + yuva];
+            eğer ikinci == 0 { ver -1; }
+            eğer ikinci == 1 ve t[1 + yuva] == anahtar { ver yuva; }
+            yuva = yuva + 1;
+        }
     }
+    ver tablo_zincir(t, anahtar, k, bas, yuva);
+}
+
+// İlk yuvayı bir daha okuma. Vektörleri yalnız çakışmada hazırla.
+işlev tablo_zincir(t: Dizi<tam32>, anahtar: tam32, k: tam32, bas: tam32, başlangıç: tam32) -> tam32 {
+    değişken son = k;
+    değişken isaret = 1 + 2 * k;
+    değişken yuva = başlangıç;
     // Yalnız tam bir tabloda ileri oku. Boş yuva veya canlı eşleşme
     // içeren grubun sırasını aşağıdaki tekil döngü belirler.
     değişken toplu = k >= 16 ve k <= 715827882 ve 3 * k < dizi_boyut(t);
@@ -177,7 +190,7 @@ genel işlev tablo_koy(t: Dizi<tam32>, anahtar: tam32, deger_yeni: tam32) -> tam
     değişken bas = tablo_kova(anahtar, k);
     değişken isaret = 1 + 2 * k;
     değişken bos_yuva = -1;
-    // Çakışma yoksa ikinci aralığı hazırlamadan bitir.
+    // İlk yuva boşsa anahtarı ve değeri doğrudan yaz.
     değişken ilk = t[isaret + bas];
     eğer ilk == 1 {
         eğer t[1 + bas] == anahtar {
@@ -185,29 +198,32 @@ genel işlev tablo_koy(t: Dizi<tam32>, anahtar: tam32, deger_yeni: tam32) -> tam
             ver 0;
         }
     } değilse {
-        eğer ilk == 0 { ver tablo_ekle(t, k, bas, anahtar, deger_yeni); }
+        eğer ilk == 0 {
+            t[1 + bas] = anahtar;
+            t[1 + k + bas] = deger_yeni;
+            t[isaret + bas] = 1;
+            ver 1;
+        }
         bos_yuva = bas;
     }
-    değişken yuva = bas + 1;
-    değişken son = k;
-    // Arama ile aynı iki aralık. İlk mezartaşını hatırla, sonraki
-    // eşleşmeyi görmeden o yuvaya yazma.
-    iken son > 0 {
-        iken yuva < son {
-            değişken durum = t[isaret + yuva];
-            eğer durum == 1 {
-                eğer t[1 + yuva] == anahtar {
-                    dizi_yaz(t, 1 + k + yuva, deger_yeni);
-                    ver 0;
-                }
-            } değilse {
-                eğer bos_yuva < 0 { bos_yuva = yuva; }
-                eğer durum == 0 { ver tablo_ekle(t, k, bos_yuva, anahtar, deger_yeni); }
+    // Yalnız kalan k - 1 yuvayı yokla. İlk mezartaşını sakla,
+    // daha ileride aynı anahtar bulunursa onu yerinde güncelle.
+    değişken yuva = bas;
+    değişken say = 1;
+    iken say < k {
+        yuva = yuva + 1;
+        eğer yuva == k { yuva = 0; }
+        değişken durum = t[isaret + yuva];
+        eğer durum == 1 {
+            eğer t[1 + yuva] == anahtar {
+                dizi_yaz(t, 1 + k + yuva, deger_yeni);
+                ver 0;
             }
-            yuva = yuva + 1;
+        } değilse {
+            eğer bos_yuva < 0 { bos_yuva = yuva; }
+            eğer durum == 0 { ver tablo_ekle(t, k, bos_yuva, anahtar, deger_yeni); }
         }
-        eğer son == bas { son = 0; } değilse { son = bas; }
-        yuva = 0;
+        say = say + 1;
     }
     eğer bos_yuva < 0 { ver -1; }
     ver tablo_ekle(t, k, bos_yuva, anahtar, deger_yeni);
