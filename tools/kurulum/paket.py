@@ -10,7 +10,8 @@ import sys
 from tempfile import TemporaryDirectory
 
 KOK = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(KOK / "tools/surum"))
+sys.path[:0] = [str(KOK / "tools/kurulum"), str(KOK / "tools/surum")]
+from clang_denetle import denetle
 from paketle import arsiv
 from vsix import vsix
 
@@ -31,6 +32,7 @@ def ornek(ad):
 
 def icerik(ara):
     # Kök yapımın hata ayıklama bilgili nesnesinde yerel yollar bulunabilir.
+    denetle()
     nesne = ara / "kdl_runtime.o"
     subprocess.run(["clang", "-std=c11", "-O3", "-c", "runtime/kdl_runtime.c",
                     "-o", nesne], cwd=KOK, check=True)
@@ -40,6 +42,7 @@ def icerik(ara):
         "runtime/kdl_runtime.o": (0o644, nesne.read_bytes()),
         "kemgu": (0o755, oku("tools/kurulum/kemgu")),
         "kur.sh": (0o755, oku("tools/surum/kur.sh")),
+        "clang_denetle.py": (0o644, oku("tools/kurulum/clang_denetle.py")),
         "komut.py": (0o644, oku("tools/surum/kemgu")),
         "bicim.py": (0o644, oku("tools/arac222/bicim.py")),
         "editor/kemgu.vsix": (0o644, vsix()),

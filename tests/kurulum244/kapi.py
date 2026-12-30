@@ -93,6 +93,31 @@ def kurulum(kok, dizin, ortam):
     print("Kurma ve kaldırma OK · dosya, bağ, düzenleme ve ek dosya korundu")
 
 
+def araclar(kok, dizin, ortam):
+    yol = dizin / "araç"
+    yol.mkdir()
+    (yol / "python3").symlink_to(sys.executable)
+    dar = dict(ortam, PATH=str(yol))
+    kemgu = kok / "kemgu"
+    kaynak = kok / "ornekler/ilk.kem"
+    program = dizin / "program"
+    program.write_bytes(b"eski")
+    dogrula(kos(dizin, dar, kemgu, "denetle", kaynak).startswith(b"OK:"), "Clang olmadan denetim")
+    clang = yol / "clang"
+    for surum, hata in [(None, "clang bulunamadı"), ("14.0", "Clang 14 eski"),
+                        ("?", "clang sürümü okunamadı")]:
+        if surum:
+            clang.write_bytes(f"#!/bin/sh\necho 'Ubuntu clang version {surum}'\n".encode())
+            clang.chmod(0o755)
+        for komut in [("derle", kaynak, "-o", program), ("--gelistir", "calistir", kaynak)]:
+            kos(dizin, dar, kemgu, *komut, hata=hata + ". Clang 15 veya yenisini")
+            dogrula(program.read_bytes() == b"eski", "Önceki çıktı değişti")
+    clang.unlink()
+    clang.symlink_to("/usr/bin/clang")
+    kos(dizin, dar, kemgu, "calistir", kaynak, hata="ld.lld bulunamadı")
+    print("Araçlar OK · eksik, eski, okunamayan Clang ve eksik LLD")
+
+
 def ana():
     with TemporaryDirectory(prefix="kurulum244-") as td:
         dizin = Path(td).resolve()
@@ -101,6 +126,7 @@ def ana():
         ev.mkdir()
         ortam = {"HOME": str(ev), "PATH": os.defpath, "LC_ALL": "C.UTF-8", "TMPDIR": str(dizin)}
         kurulum(kok, dizin, ortam)
+        araclar(kok, dizin, ortam)
         print("KURULUM244 OK", kok.name)
 
 

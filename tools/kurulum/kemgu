@@ -15,6 +15,10 @@ def ana(args):
         bicim.KEMGU = KOK / "bin/kemgu"
         del sys.argv[1]
         return bicim.ana()
+    komutlar = args[1:] if args[:1] == ["--gelistir"] else args
+    if komutlar and komutlar[0] in ("derle", "calistir"):
+        from clang_denetle import denetle
+        denetle()
     return komut.ana(args)
 
 
