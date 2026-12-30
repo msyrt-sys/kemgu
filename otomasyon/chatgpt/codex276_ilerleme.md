@@ -55,3 +55,54 @@ ekine göre yalnız kendi kapıları koşulur.
   C kâhinine ASan/UBSan, KEMGU işlevlerine ASan eklenen kopyalarda
   taban ve son ikili 12.000 girdi ve 40 panik izini ayrı ayrı geçti.
   C276-001 on satırda tekrarlandı. 01.41.
+
+## Kapanış
+
+Aşağıdaki 18 hedefin son dönüş kodu 0. Günlüklerde atlama bulunmadı.
+Ligler, tani269, kapi178, köprü ve lint için kök Makefile ile
+tests/drivers/Makefile.drivers birlikte kullanıldı. Kalanlar kök yapımdan.
+Tek hedefli make çağrılarında -j1 kullandım. Altın sonuç koşumunda
+yalnız bu ağacın QEMU çağrılarını flock ile tekilleştirdim.
+
+| Kapı | sn | Sonuç |
+|---|---:|---|
+| calistir_lig276 | 1,24 | 3 kural, 6 ikiz ve 4 kapalı kip |
+| calistir_lig265 | 1 | 200.000 girdi, 68 panik |
+| calistir_lig217 | 12 | 34 iş |
+| calistir_lig198 | 28 | 451 genel işlev ve 196 ölçüm işi |
+| calistir_esdeger | 164 | 748 kaynak, 4.101 varyant, 20.609 yer |
+| calistir_codegen_bootstrap | 15 | İki kuşak eşit |
+| calistir_altin_cikti | 4 | 4.634 satır, 0 fark |
+| calistir_altin_sonuc | 82 | 4.092 satır, 5 üyelik ve 7 sonuç bozması |
+| calistir_tani269 | 7 | 264 ret, 40 onarım, 39 bozma |
+| calistir_sabotaj158 | 4 | 1.226 kayıt, 497 çözülemedi, 0 hata |
+| calistir_kapi_kayit | 5 | 1.409 canlı satır, 1.080 kapı, 94 istisna |
+| calistir_kapi178 | 3 | Kayıt ve seçici bozmaları yakalandı |
+| calistir_kapi_kapsam | 2 | 631 çağrı kalıbı, 631 giriş |
+| calistir_uretilenler | 5 | 65 dosya güncel |
+| calistir_belge_baglari | 2 | 163 belge |
+| calistir_tarif_tasinabilir | <1 | 243 dosya |
+| lint | 10 | Geçti |
+| calistir_chatgpt_kopru | 74 | Dil kartı ve 323 test |
+
+Dalga 211'in 15 eski işi için tests/lig265/eski.py ile 30 nesne
+ARM64 ve x86_64'te bayt bayt eşit. ARM64'te ayrıca 45 çalışma sonucu
+doğrulandı. 19 değişen konak IR'ı LLVM doğrulamasını ve üç hedefte
+tabanla karşılaştırmayı geçti.
+
+Harita ve başvurduğu kaynaklar commit edildikten sonra kayıt kapısı
+çalıştı. İlk sabotaj158 ve üretilenler koşumları bekleyen türevleri
+reddetti. En sonda python3 -B tools/sabotaj/denetle.py --yaz ve
+make -j1 uretilenler_yenile ile iki dosya yenilendi. Statik olarak
+çözülemeyen üç yeni satırın tamamı ayrıca çalıştırıldı. Sabotaj158
+geniş takım kaydının olmadığını bildiriyor. Kullanıcı talimatı gereği
+bu kayıt için geniş takım çalıştırılmadı.
+
+Bölüm 1…6 ve ek havuz sonunda tools/kapi/kapi_secici.py --taban h0/k121
+önizlemesi her defasında test_tumu seçti. Bu nedenle test_secili
+çalıştırılmadı. Kapanışta h0/k121'e göre 28 yolun biri önceden
+commit edilmiş görev dosyası. Kendi 27 yolum kapsam içinde. Yerel
+origin/main başka bir tabanda, güncellenmedi. 01.44 TSİ, yaklaşık
+23 dakika. Birleştirme, push veya PR yok.
+
+[Sonuçlar, süre farkları ve tekrar komutları](../../docs/drivers/codex276_bulgular.md)
