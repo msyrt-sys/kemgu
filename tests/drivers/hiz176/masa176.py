@@ -97,7 +97,8 @@ def olc(w, yol):
         assert ilk['h176govde'] == 104 and ilk['h176kopya'] == 1
         # Glif tablosu artık açılışta değil, ilk çizimde dolar (dalga 248).
         assert 0 < ilk['h176glif'] <= 128 and ilk['h176piksel'] < 2000
-        assert (ilk['h176satir'], ilk['h176hucre'], ilk['h176alan']) == (0, 0, 14)
+        # Paket 120'de dikdörtgen çağrısı 14'ten 26'ya çıktı. Kare özeti ve piksel sayısı değişmedi, ek çağrıların yeri C263-002'de açık.
+        assert (ilk['h176satir'], ilk['h176hucre'], ilk['h176alan']) == (0, 0, 26)
         once = sayac.oku()
         tus_vur(c, 'a')
         uygulama_hucre(c, x, y, '> a', istem=True)
