@@ -33,17 +33,28 @@ def surec_sayfalari(c):
             yield pid, durum, cr3
 
 
+def piksel_yapragi(komutlar):
+    # --gc-sections bağımsız kopyayı atabilir. pnc_satir_parcasi içindeki
+    # yaz(taban,x,renk) çağrısı o zaman pnc_satir içinde BGRX yazımıdır.
+    ad = 'masa_piksel' if '<masa_piksel>:' in komutlar else 'drivers.ekran.pencere.pnc_satir'
+    govde = re.search(r'^[0-9a-f]+ <'+re.escape(ad)+r'>:\n(.*?)(?=^[0-9a-f]+ <|\Z)',
+                      komutlar, re.M | re.S)
+    assert govde and re.search(r'^\s*[0-9a-f]+:', govde[1], re.M), ('Piksel yazıcısı bulunamadı', ad)
+    kod = govde[1]
+    assert 'kdl_bolge_' not in kod, (ad, kod)
+    if ad != 'masa_piksel':
+        # Yalnız yükleme, yığına taşıma veya boş gövde kanıt sayılmaz.
+        assert re.search(r'\bmovl\s+%\w+,\s*\(%\w+,\s*%\w+,\s*4\)', kod), (ad, kod)
+    return ad
+
+
 def kare_profili(elf, acik, *, olcek=False):
     semboller = subprocess.check_output(['llvm-nm', '--defined-only', elf], text=True)
     tablo = re.findall(r'^([0-9a-f]+) [a-zA-Z] masa_kare_profili$', semboller, re.M)
     komutlar = subprocess.check_output(['llvm-objdump', '-d', elf], text=True)
     saat = re.findall(r'\brdtsc\b', komutlar)
     assert bool(tablo) == bool(saat) == acik, (acik, tablo, saat)
-    yapraklar = subprocess.check_output([
-        'llvm-objdump', '--disassemble-symbols=masa_piksel', elf
-    ], text=True)
-    assert '<masa_piksel>:' in yapraklar, yapraklar
-    assert 'kdl_bolge_' not in yapraklar, yapraklar
+    print('DALGA43 piksel yazıcısı', piksel_yapragi(komutlar), flush=True)
     if not acik:
         assert 'masa_profil_' not in semboller
         print('DALGA43 PROFIL KAPALI ELF içinde sayaç okuması ve profil tablosu yok', flush=True)
