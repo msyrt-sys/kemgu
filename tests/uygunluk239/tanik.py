@@ -174,9 +174,37 @@ değişken p: *tam32 = bölge_al(y, n);
 geri_al(y);"""), hata="PANIK: bellek bitti\n", cikis=-6)
 
 
+def ikinci_tur():
+    serit = "değişken v: vektör<tam32,4> = vektor_doldur(3);\n"
+    yield from cift("vektör-alanı", ana(serit + "yazdir_tam(vektor_eleman(v, 0));"),
+                    "vektor_eleman(v, 0)", "v.alan", "T007", "3\n")
+    yield from cift("vektör-döngü", ana(serit + "değişken d = [3, 3]; için x: d { yazdir_tam(x); }"),
+                    "için x: d", "için x: v", "T027", "3\n" * 2)
+    govde = ana("değişken v = m::al(); eşleş v { m::V::A => { yazdir_tam(9); } _ => {} }", "kullan m;\n")
+    for onek in ("genel ", ""):
+        ek = {"m.kem": onek + "çeşit V { A } genel işlev al() -> V { ver V::A; }"}
+        if onek:
+            yield "özel-çeşit", Tanik(govde, cikti="9\n", moduller=ek)
+        else:
+            yield "özel-çeşit-ret", Tanik(govde, "T041", moduller=ek)
+    modul = {"m.kem": "genel işlev oku() -> tam32 { ver 4; }"}
+    kod = ana("yazdir_tam(iç::al());", """modül iç {
+kullan m;
+genel işlev al() -> tam32 { ver m::oku(); }
+}
+""")
+    yield "iç-yol", Tanik(kod, cikti="4\n", moduller=modul)
+    yield "iç-yol-ret", Tanik(kod.replace("iç::al()", "m::oku()"), "T016", moduller=modul)
+    tut = "değişken f = dosya_gecersiz();\n"
+    yield from cift("tutamaç-dönüşüm", ana(tut + "değişken k = f; dosya_kapat(k);"),
+                    "k = f", "k = 0 olarak DosyaTutamacı", "E002")
+    yield from cift("tutamaç-eşit", ana(tut + "eğer değil dosya_gecerli(f) { yazdir_tam(1); }"),
+                    "değil dosya_gecerli(f)", "f == f", "T053", "1\n")
+
+
 def katalog():
     sonuc = {}
-    for grup in (oncekiler, ekler):
+    for grup in (oncekiler, ekler, ikinci_tur):
         for ad, o in grup():
             if ad in sonuc or not o.kaynak.strip():
                 raise ValueError(f"{ad} çift ad veya boş program")

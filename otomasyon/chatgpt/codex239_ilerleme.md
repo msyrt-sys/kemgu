@@ -40,3 +40,13 @@ Başlangıç 14.31 TSİ. Ölçümler yalnız bu ağacın build dizininde.
    17,72 sn, 8 bozma testi, 0 atlama. Süre sınırı 60 sn. Geçici
    tablodan DT-TIP-007.37 satırının tümünü çıkardığımda gerçek koşucu
    “Madde ile örnek farklı ['DT-TIP-007.37']” ile rc=1 verdi.
+
+## Ek turlar
+
+Açık ölçütü cümlenin adını verdiği tanı kodunun aynı satırdaki ret
+örneklerinde bulunmaması. İlk turda 9 kuralda 12 eksik bağ görüldü.
+
+- İkinci tur 14.45 · DT-TIP-008, DT-MOD-002 ve DT-YER-003 ikişer
+  açıkla ilk üçteydi. Alan ve döngü, gizli çeşit ve iç modül, tutamaç
+  dönüşümü ve eşitliği için altı çift eklendi. Açık 12 → 6,
+  296 kabul, 242 ret, 294 yürütme, 19,23 sn, 0 atlama.
