@@ -1,0 +1,14 @@
+// Python: len("Connection"), len("Content-Length"), len("HTTP/1.1 ").
+işlev main() -> tam32 {
+    değişken h: HttpBaslik=http_yeni();
+    eğer değil http_alan(&değişken h,"CONNECTION: Close") veya değil h.kapat { ver 11; }
+    h=http_yeni();
+    eğer http_alan(&değişken h,"Connection close") { ver 13; }
+    eğer değil http_alan(&değişken h,"ConnectionX: close") veya h.kapat { ver 12; }
+    eğer değil http_alan(&değişken h,"cONTENT-Length: 31") veya h.boy!=31 { ver 14; }
+    eğer http_alan(&değişken h,"Content-Length 31") { ver 15; }
+    eğer değil http_alan(&değişken h,"Content-LengthX: 46") veya h.boy!=31 { ver 16; }
+    eğer http_alan(&değişken h,"Content-Length: 7") { ver 17; }
+    eğer http_alan(&değişken h,"Bad Header: ok") { ver 18; }
+    ver 0;
+}

@@ -43,3 +43,9 @@ Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız ön
    Harita denetimleri bu commit'ten sonra.
    Kayıt kapısı ilk denemede 05-uygulama ile yinelenen indir.kem
    desenini reddetti. Ek eşlemeyi indir*.kem olarak ayırdım.
+7. 00.21 · Kayıt 1386 satır, 1075 kapı, kapi178 ve kapsam 631/631 geçti.
+   İkinci tur 31,68 sn. En pahalı üç işte toplam komut sayısı ARM64'te
+   201629 → 192619, PC'de 221982 → 211192. İki sabit alan adının
+   ayraç ve harf kontrollerini bozma 11/13/14/15 ile reddedildi.
+   Başta iki ret daha sonraki/önceki örnekteydi (17 ve 12). Karma
+   harfli örnek ve ayraç sırasıyla beklenen denetimler ayrıldı.

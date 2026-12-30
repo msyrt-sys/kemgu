@@ -153,9 +153,19 @@ işlev http_deger(s: metin,bas: tam32,son: tam32,sade: mantıksal) -> metin {
 genel işlev http_alan(h: &değişken HttpBaslik,s: metin) -> mantıksal {
     değişken n: tam32=metin_uzunluk(s);
     eğer n<2 veya n>2048 veya h.bayt>8192-n-2 veya h.sayi>=64 { ver yanlış; }
-    değişken i: tam32=0; iken i<n ve http_sozcuk(http_bayt(s,i)) { i=i+1; }
-    eğer i==0 veya i==n veya http_bayt(s,i)!=58 { ver yanlış; }
-    eğer i==10 ve http_es_aralik(s,0,i,"connection",doğru) { ver http_baglanti(h,s,i+1,n); }
+    // Sabit bir ad ve hemen ardındaki ayraç eşleşince adın her baytı
+    // zaten geçerli bir sözcük karakteridir. Diğer adları bütünüyle tara.
+    eğer n>=11 ve http_bayt(s,10)==58 ve http_es_aralik(s,0,10,"connection",doğru) {
+        ver http_baglanti(h,s,11,n);
+    }
+    değişken i: tam32=0;
+    eğer n>=15 ve http_bayt(s,14)==58 { i=14; }
+    değişken uzunluk: mantıksal=i==14 ve http_es_aralik(s,0,i,"content-length",doğru);
+    eğer değil uzunluk {
+        i=0;
+        iken i<n ve http_sozcuk(http_bayt(s,i)) { i=i+1; }
+        eğer i==0 veya i==n veya http_bayt(s,i)!=58 { ver yanlış; }
+    }
     // Boşluk kırpma, denetim baytları ve ASCII ayrımı aynı geçişte.
     değişken bas: tam32=n; değişken son: tam32=n;
     değişken sade: mantıksal=doğru;
@@ -171,7 +181,7 @@ genel işlev http_alan(h: &değişken HttpBaslik,s: metin) -> mantıksal {
         j=j+1;
     }
     h.bayt=h.bayt+n+2; h.sayi=h.sayi+1;
-    eğer i==14 ve http_es_aralik(s,0,i,"content-length",doğru) {
+    eğer uzunluk {
         değişken boy: tam64=http_sayi(s,bas,son,10,2147483647);
         eğer h.parcali veya boy<0 veya (h.boy>=0 ve boy!=h.boy) { ver yanlış; }
         h.boy=boy;
