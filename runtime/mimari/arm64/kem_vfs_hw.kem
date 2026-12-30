@@ -3253,9 +3253,9 @@ işlev av_seri_metin(s: metin) {
         kis_bayt(b); arm_seri_yaz(b); i=i+1;
     }
 }
-işlev av_istem(e: &değişken SeriEkran,s: SatirDuzenleyici) {
-    değişken c: SeriCizim=seri_ciz(e,"kemgu> ",&s);
-    av_seri_metin(c.bas); av_seri_metin("kemgu> ");
+işlev av_istem(e: &değişken SeriEkran,s: SatirDuzenleyici,tus: tam32) {
+    değişken c: SeriCizim=seri_ciz(e,"kemgu> ",&s,tus);
+    av_seri_metin(c.bas);
     için kod: c.kodlar {
         eğer kod<128 { kis_bayt(kod); arm_seri_yaz(kod); }
         değilse { av_seri_metin(kod_metin(kod)); }
@@ -3301,10 +3301,10 @@ işlev av_kabuk(d: &değişken KabukDisk) {
                         satir_iptal(&değişken satir);
                         eğer ch==3 { durum.son_kod=130; av_seri_metin(seri_bitir(&uc)); uart_satir("^C"); uart_metin("kemgu> ");
                             uc=seri_ekran_yeni(kb_ortam_oku(durum.ortam,"COLUMNS"),7); }
-                        değilse { av_istem(&değişken uc,satir); }
+                        değilse { av_istem(&değişken uc,satir,ham.kod); }
                     } değilse eğer ham.kod==15 ve d.uid>=0 ve değil satir_ariyor(satir) {
                         eşleş av_tab(d,&durum,&değişken satir) { hata(e)=>{ekran_cift_yaz(e);} tamam(v)=>{} }
-                        av_istem(&değişken uc,satir);
+                        av_istem(&değişken uc,satir,ham.kod);
                     } değilse {
                         değişken once: Dizi<metin> = satir.gecmis;
                         değişken son: mantıksal=değil satir_ariyor(satir) ve satir.imlec==dizi_boyut(satir.kodlar);
@@ -3314,7 +3314,7 @@ işlev av_kabuk(d: &değişken KabukDisk) {
                             hiç=>{
                                 eğer son ve ham.unicode>0 ve satir.imlec>yer { seri_ekle(&değişken uc,ham.unicode); uart_metin(kod_metin(ham.unicode)); }
                                 değilse eğer geri { uc.son=uc.son-1; uart_bayt(8); uart_bayt(32); uart_bayt(8); }
-                                değilse { av_istem(&değişken uc,satir); }
+                                değilse { av_istem(&değişken uc,satir,ham.kod); }
                             }
                             değer(komut)=>{
                                 seri=seri_girdi_yeni();

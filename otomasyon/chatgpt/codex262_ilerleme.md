@@ -63,3 +63,13 @@ ardışık açılış, 121/121 × 2, 18,82 sn. Aynı kapıda beş komut
 yalnız ARM64'te değişince 116/121 ve 121/121, make rc=2.
 Kaynak geri alındı. Seçici test_tumu. Kılavuz dosyası değişmedi,
 mevcut belge kayıtları yinelenmedi.
+
+## Ek tur 2 · 22.48
+
+Çift harita deseni ilk kayıtta reddedildi. Aynı ARM şemsiyesine
+zaten bağlı iki yolu çıkardım. Kaydedilen harita 1356 canlı satır,
+kapi178 10 sınama ve 4 bozma geçti. İki mimarinin toplam yankı
+baytında ilk üç deney geniş satır, başa dön ve sarmadan sil.
+İmleç hareketini metni yeniden yazmadan ilettim. 121/121 × 2,
+17,01 sn. Geniş satır 33197 → 1142 ve 61857 → 30237 bayt.
+Sarmadan sil bu turda değişmedi.

@@ -13743,9 +13743,9 @@ işlev kabuk_usb_fare(ke: &değişken KabukEkran,satir: SatirDuzenleyici,im: &de
         }
     }
 }
-işlev kd_seri_istem(e: &değişken SeriEkran,istem: metin,satir: SatirDuzenleyici) {
-    değişken c: SeriCizim=seri_ciz(e,istem,&satir);
-    kis_metin(c.bas); kis_metin(istem);
+işlev kd_seri_istem(e: &değişken SeriEkran,istem: metin,satir: SatirDuzenleyici,tus: tam32) {
+    değişken c: SeriCizim=seri_ciz(e,istem,&satir,tus);
+    kis_metin(c.bas);
     için kod: c.kodlar {
         eğer kod<128 { kis_bayt(kod); }
         değilse { kis_metin(kod_metin(kod)); }
@@ -14716,7 +14716,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 eğer d.uid<0 { ke_giris_panel(ke,satir,yanlış); }
                 değilse {
                     ke_girdi(ke,satir);
-                    eğer hi-1==seri_olay { kd_seri_istem(&değişken uc,ke.istem,satir); }
+                    eğer hi-1==seri_olay { kd_seri_istem(&değişken uc,ke.istem,satir,ham.kod); }
                 }
             } değilse eğer ham.bas==1 ve ham.kod==46 ve (ham.degistirici&2)!=0 ve (hi-1==seri_olay veya metin_uzunluk(p.tuzak_int)>0) {
                 satir_iptal(&değişken satir);
@@ -14729,7 +14729,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             eğer d.uid>=0 ve kd_tab_mi(o) ve değil satir_ariyor(satir) {
                 eşleş kd_tab(d,&p,&değişken satir) { hata(e) => { ekran_cift_yaz(e); } tamam(v) => { } }
                 ke_ciz(ke); ke_girdi(ke,satir);
-                eğer hi-1==seri_olay { kd_seri_istem(&değişken uc,ke.istem,satir); }
+                eğer hi-1==seri_olay { kd_seri_istem(&değişken uc,ke.istem,satir,ham.kod); }
             } değilse {
                 değişken onceki_gecmis: Dizi<metin> = satir.gecmis;
                 eşleş satir_olay(&değişken satir,o) { hiç => {
@@ -14737,7 +14737,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                     değilse { ke_girdi(ke,satir); }
                     eğer ayar_paneli { ke_ayar_girdi(ke,satir,dizi_boyut(ayar_satirlari)); }
                     eğer hi-1==seri_olay ve d.uid>=0 {
-                        kd_seri_istem(&değişken uc,ke.istem,satir);
+                        kd_seri_istem(&değişken uc,ke.istem,satir,ham.kod);
                     }
                 } değer(s) => {
             eğer hi-1==seri_olay { kis_metin(seri_bitir(&uc)); kis_satir(); }

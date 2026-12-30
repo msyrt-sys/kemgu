@@ -55,11 +55,13 @@ genel işlev seri_bitir(e: &SeriEkran) -> metin {
     eğer fark>0 { ver seri_csi(fark,"B"); }
     ver "";
 }
-genel işlev seri_ciz(e: &değişken SeriEkran,istem: metin,s: &SatirDuzenleyici) -> SeriCizim {
-    değişken bas: metin=kod_metin(13);
-    eğer e.satir>0 { bas=metin_birlestir(bas,seri_csi(e.satir,"A")); }
-    eğer e.son>e.en { bas=metin_birlestir(bas,seri_csi(0,"J")); }
-    değilse { bas=metin_birlestir(bas,seri_csi(2,"K")); }
+işlev seri_konum(eski: tam32,yeni: tam32,x: tam32) -> metin {
+    değişken hareket: metin="";
+    eğer eski>yeni { hareket=seri_csi(eski-yeni,"A"); }
+    eğer eski<yeni { hareket=seri_csi(yeni-eski,"B"); }
+    ver metin_birlestir(hareket,seri_csi(x+1,"G"));
+}
+genel işlev seri_ciz(e: &değişken SeriEkran,istem: metin,s: &SatirDuzenleyici,tus: tam32) -> SeriCizim {
     değişken kodlar: Dizi<tam32> = s.kodlar;
     değişken imlec: tam32=s.imlec;
     eğer satir_ariyor(*s) { kodlar=satir_arama_ekrani(*s); imlec=dizi_boyut(kodlar); }
@@ -71,12 +73,23 @@ genel işlev seri_ciz(e: &değişken SeriEkran,istem: metin,s: &SatirDuzenleyici
         n=seri_ilerle(n,k,e.en); i=i+1;
         eğer i==imlec { hedef=n; }
     }
+    // İmleç hareketinde metin değişmez. Sağ uçta bekleyen sarmayı
+    // yeniden kurmak için tam sütunla biten son karakteri tekrar yaz.
+    eğer (tus==331 veya tus==333 veya tus==30 veya tus==18) ve
+         e.son==n ve (hedef<n veya hedef%e.en!=0) ve değil satir_ariyor(*s) {
+        değişken git: metin=seri_konum(e.satir,hedef/e.en,hedef%e.en);
+        e.satir=hedef/e.en;
+        ver SeriCizim {bas:git,kodlar:[],bitis:""};
+    }
+    değişken bas: metin=kod_metin(13);
+    eğer e.satir>0 { bas=metin_birlestir(bas,seri_csi(e.satir,"A")); }
+    eğer e.son>e.en { bas=metin_birlestir(bas,seri_csi(0,"J")); }
+    değilse { bas=metin_birlestir(bas,seri_csi(2,"K")); }
+    bas=metin_birlestir(bas,istem);
     e.son=n; e.satir=seri_sira(n,e.en);
     değişken bitis: metin="";
     eğer hedef<n {
-        değişken fark: tam32=e.satir-hedef/e.en;
-        eğer fark>0 { bitis=seri_csi(fark,"A"); }
-        bitis=metin_birlestir(bitis,seri_csi(hedef%e.en+1,"G"));
+        bitis=seri_konum(e.satir,hedef/e.en,hedef%e.en);
         e.satir=hedef/e.en;
     }
     ver SeriCizim {bas:bas,kodlar:kodlar,bitis:bitis};
