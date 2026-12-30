@@ -207,11 +207,6 @@ genel işlev tekrarla(s: metin, n: tam32) -> metin {
         eğer toplam < 4096 ve (n & 3) == 0 {
             ver metin_dortlu(s, n);
         }
-        // Büyük çıktıda en az iki dörtlü katlama ve en çok bir
-        // ikili katlama yeterliyse çıktı boyunda ara dizi ayırma.
-        eğer toplam >= 262144 ve toplam < 2147483647 ve n >= 16 ve (n & (n - 1)) == 0 {
-            ver metin_dortlu(s, n);
-        }
         // Orta boyda büyüyen tampon son kopyayı kaldırır. Kısa
         // parçalarda her eklemedeki çağrı gideri daha ağır basar.
         eğer boy >= 512 ve toplam <= 65536 {
@@ -477,9 +472,10 @@ genel işlev birlestir_liste(parcalar: Dizi<metin>, ayrac: metin) -> metin {
     eğer adet == 2 ve boy < 2147483647 {
         ver metin_birlestir(metin_birlestir(parcalar[0], ayrac), parcalar[1]);
     }
-    // Kısa listede büyüyen tek metin, ara bayt dizisini gerektirmez.
-    // Uzun listede çok sayıda eklemenin maliyetini sınırlı tut.
-    eğer adet >= 4 ve adet <= 64 ve boy < 2147483647 {
+    // Çıktı boyu belli. Kısa listede ara bayt dizisi ayırma.
+    // Daha çok parçada ekleme giderini ancak yeterli veri karşılar.
+    eğer adet >= 3 ve adet <= 128 ve boy < 2147483647
+        ve ((adet >= 4 ve adet <= 64) veya boy >= (adet olarak tam64) * 16) {
         ver metin_liste_ekle(parcalar, ayrac);
     }
     eğer boy > 2147483647 { boy = 0; }
