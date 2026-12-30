@@ -3,7 +3,7 @@ from dene import Path, TemporaryDirectory, hazirla, buyume, degisim, monotonic
 from olc258 import BOY, IS, olc
 from rastgele import rastgele
 
-TAVAN = {'oluştur': 8500000, 'taşı': 16500000, 'sil': 8500000}
+TAVAN = {'oluştur': 3500000, 'taşı': 6400000, 'sil': 3500000}
 
 
 def denetle(say):

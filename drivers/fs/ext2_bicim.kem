@@ -206,6 +206,14 @@ genel işlev ext2_girdi_sec(s: Ext2Super,b: Dizi<dtam8>,ofs: tam32,hedef: Dizi<d
     eğer n < 1 veya n > 255 veya n > kayit-8 veya no > s.inode_sayisi { ver hata("ext2 dizin kaydi"); }
     değişken i: tam32 = 0;
     değişken ascii: mantıksal=doğru;
+    // Dört ASCII baytında NUL, '/' veya yüksek bit varsa aynı konumdan
+    // tek tek denetle. Düşük bayttan ödünç alma yalnız erken durdurabilir.
+    değişken son: tam32=n;
+    iken i+4<=son {
+        değişken x: tam64=oku_le32(b,ofs+8+i);
+        eğer ((x|(x-0x01010101)|((x^0x2f2f2f2f)-0x01010101))&0x80808080)!=0 { son=i; }
+        değilse { i=i+4; }
+    }
     iken i<n {
         değişken c: tam32 = oku_u8(b,ofs+8+i);
         eğer c>127 { ascii=yanlış; }

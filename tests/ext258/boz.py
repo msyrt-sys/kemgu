@@ -2,6 +2,11 @@
 from dene import Path, TemporaryDirectory, hazirla, buyume, degisim
 
 BOZ = [
+    (buyume, '0x2f2f2f2f', '0x21212121', 'ret bekleniyordu'),
+    (buyume, 'x|(x-0x01010101)', 'x|x', 'ret bekleniyordu'),
+    (buyume, '0x80808080', '0x00808080', 'ret bekleniyordu'),
+    (buyume, 'ext2_yama_asama(t,blok,EXT2_YAMA_VERI);\n            i.sektor_sayisi',
+     'ext2_yama_asama(t,blok,EXT2_YAMA_DIZIN);\n            i.sektor_sayisi', 'tablo sırası'),
     (degisim, 'yer.blok,EXT2_YAMA_VERI', 'yer.blok,EXT2_YAMA_DIZIN', 'erken bırakma'),
     (degisim, 'eski.blok,EXT2_YAMA_KAYNAK', 'eski.blok,EXT2_YAMA_VERI', 'kaynak sırası'),
     (degisim, 'g.sonraki-i-ayir>=gereken', 'oku_le32(b,i)!=0 ve g.sonraki-i-ayir>=gereken', 'yuva yeniden kullanılmadı'),
@@ -19,7 +24,8 @@ def dene():
     for denetle, once, sonra, neden in BOZ:
         with TemporaryDirectory(dir='build', prefix='red258-') as td:
             w = Path(td)
-            hazirla(w, ('ext2_yaz', once, sonra))
+            dosya = 'ext2_bicim' if '0x' in once else 'ext2_yaz'
+            hazirla(w, (dosya, once, sonra))
             try:
                 denetle(w)
             except AssertionError as e:

@@ -125,6 +125,12 @@ def onar(p, olay):
     return say
 
 
+def bmap(p, d, blok):
+    no = int(sp.check_output(['debugfs', '-R', f'bmap /{d} {blok}', p], stderr=sp.PIPE))
+    assert 0 < no < EXT//1024
+    return no*1024
+
+
 def bozuk_imaj(w, p):
     # Çıktı konumunu grup ya da inode boyu varsaymadan debugfs ile bul.
     disk = bytearray(p.read_bytes())
@@ -140,6 +146,14 @@ def bozuk_imaj(w, p):
         assert struct.unpack_from('<I', disk, i+4)[0] == n*1024
         struct.pack_into('<I', disk, i+ofs, deger)
         isler.append(islem(0, 'b'*248, d=n, hata=hata))
+    # Her sözcük konumunda NUL, eğik çizgi ve geçersiz UTF-8.
+    for j in range(12):
+        d = 600+j
+        bas = bmap(p, d, 0)
+        i = disk.index(b'uzun-ad-258', bas, bas+1024)
+        disk[i+j%4] = [0, 47, 255][j//4]
+        hata = 'ext2 dizin adi' + (' UTF-8' if j >= 8 else '')
+        isler.append(islem(0, 'başka', d=d, hata=hata))
     q = w/'bozuk.img'
     q.write_bytes(disk)
     kos(w, q, isler, bozuk=True)
@@ -147,8 +161,10 @@ def bozuk_imaj(w, p):
 
 def buyume(w):
     # 248 baytlık ad 256 baytlık kayıt tutar. İlk blokta . ve .. bir yuva tüketir.
-    esik = (12, 268, 524)
-    p = imaj(w, {n: [str(i).zfill(248) for i in range(4*n-1)] for n in esik})
+    esik = (1, 12, 13, 268, 269, 524)
+    adlar = {n: [str(i).zfill(248) for i in range(4*n-1)] for n in esik}
+    adlar.update({600+j: ['uzun-ad-258'] for j in range(12)})
+    p = imaj(w, adlar)
     isler = []
     for n in esik:
         ad = 'a'*248
@@ -157,8 +173,12 @@ def buyume(w):
     for i, n in enumerate(esik):
         once, sonra = durum(p, n), durum(son, n)
         assert once[0] == n*1024, once
-        assert sonra == (once[0]+1024, once[1]+2*(2, 3, 2)[i]), (n, once, sonra)
-        assert 0 < len(iz[2*i]) < 32 and not iz[2*i+1], 'tarama yazdı'
+        assert sonra == (once[0]+1024, once[1]+2*(1, 2, 1, 3, 1, 2)[i]), (n, once, sonra)
+        xs = iz[2*i]
+        assert 0 < len(xs) < 32 and not iz[2*i+1], 'tarama yazdı'
+        # Dosya içeriğinden sonraki evrede yeni dizin bloku ve yeni tablolar var.
+        assert xs[1] == (0, b'') and xs[2][0] == bmap(son, n, n), 'veri sırası'
+        assert xs.index((0, b''), 2) == 2+(sonra[1]-once[1])//2, 'tablo sırası'
     kesinti = onar(p, sum(iz, []))
     bozuk_imaj(w, p)
     print('BÜYÜME', esik, 'kesinti', kesinti, flush=True)
@@ -183,17 +203,14 @@ def degisim(w):
     son, iz = kos(w, p, isler)
     assert durum(son, 1) == durum(p, 1), 'yuva yeniden kullanılmadı'
     assert durum(son, 2) == (13*1024, 14*2), 'taşıma büyümesi'
-    blok = int(sp.check_output(['debugfs', '-R', 'bmap /1 268', p], stderr=sp.PIPE))
-    assert blok > 0
-    adres = blok*1024
+    adres = bmap(p, 1, 268)
     assert iz[0][0][0] == adres and iz[0][1] == (0, b''), 'erken bırakma'
     assert iz[2].count((0, b'')) and sum(o == adres for o, _ in iz[2]) == 1, 'aynı blok'
+    hedef = bmap(son, 2, 12)
     for i in (5, 13):
         j = next(j for j, (o, _) in enumerate(iz[i]) if o == adres)
         assert j > 1 and iz[i][j-1] == (0, b''), 'kaynak sırası'
-        # İlkinde hedefin yeni boyu, ikincide var olan bloktaki ad kalıcı olmalı.
-        hedef = int(sp.check_output(['debugfs', '-R', 'bmap /2 12', son], stderr=sp.PIPE))
-        assert any(o == hedef*1024 and z.encode() in b for o, b in iz[i][:j-1]), 'hedef sırası'
+        assert any(o == hedef and z.encode() in b for o, b in iz[i][:j-1]), 'hedef sırası'
     # Silinen yuvada son dosyanın adını debugfs'ten bağımsız olarak da denetle.
     assert z.encode() in son.read_bytes()[adres:adres+1024], 'yuva'
     print('DEĞİŞİM', len(iz), 'kesinti', onar(p, sum(iz, [])), flush=True)

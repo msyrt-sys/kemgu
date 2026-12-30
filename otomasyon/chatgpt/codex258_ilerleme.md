@@ -64,3 +64,12 @@ ret, 128 rastgele işlem, 20 komut penceresi, beş ölçüm bozması geçti.
 Hedef ad bir kez baytlara çevriliyor. Doğrulanmış kaydın diskteki
 inode'u boş yuvayı ayırıyor. D5000 taşıma 6.675.310, oluşturma
 3.616.772, silme 3.590.863 komuta indi. EXT258 11,18 sn, FS251 geçti.
+
+## Ek havuz, üçüncü tur
+
+Dört baytlık ad denetimi ile D5000 taşıma 5.725.050, oluşturma
+3.141.693, silme 3.115.683 komuta indi. Önceki tura göre sırasıyla
+%14,24, %13,14 ve %13,23 azalma. EXT258 14,90 sn, 69 + 92 kesinti,
+altı büyüme sınırı, 15 bozuk girdi reddi. Sürücü kopyalarında
+11/11 bozma kırmızı (50 sn). FS251 6,67 sn, 21 bozma. Köprüde kart
+ve 323 test geçti.
