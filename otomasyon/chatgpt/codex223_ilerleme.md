@@ -27,3 +27,9 @@ Kapanış · Tabanı son sayaçla yeniden açtım. Bekleme dışı komutlar ARM6
 - calistir_chatgpt_kopru son USB değişikliğinden sonra yeniden yeşil, kart ve 323 test.
 - İlk harita turu calistir_kapi_kayit, calistir_kapi178, calistir_kapi_kapsam ve calistir_tarif_tasinabilir yeşil. Geniş koşum kaydı olmadığından yerleşim doğrulanamadı uyarısı var. calistir_sabotaj158 ile calistir_uretilenler beklenen iki bayat türevi bildirdi.
 - Belge envanteri kök ve belgeler/ kapsamıyla sınırlı. Yeni yayın bu dizinlere girmediği için TSV yalnız başlık içeriyor. Ölçüm ve simge dökümleri bulgular dosyasından bağlı.
+
+09.51 · Son calistir_acilis223 çağrısı ARM önkoşulunu yeniden üreterek 35,679 saniyede geçti. x86_64 ve kullanıcı ELF önbellekleri hazırdı. Son iki türevi sırasıyla python3 -B tools/sabotaj/denetle.py --yaz ve make -j1 uretilenler_yenile üretti. İlkinde tabandaki lig680 için iki satır numarası düzeldi, ikincisinde kapı sayısı 446 → 447 oldu.
+
+Son denetim make -j1 -f Makefile -f tests/drivers/Makefile.drivers -k calistir_sabotaj158 calistir_kapi_kayit calistir_kapi178 calistir_kapi_kapsam calistir_uretilenler calistir_belge_baglari calistir_tarif_tasinabilir lint çıkış 0. 963 sabotaj kaydı, statik çözümleme dışında 236 kayıt, 0 hata. 65 türev güncel. Tek uyarı sabotaj kapısının geniş koşum yerleşim kaydıyla ilgiliydi. Lint temiz.
+
+Bütün seçimlerde tam takım çıktığından test_secili üzerinden tam, geniş veya dayanıklılık takımı başlatılmadı. Teslim takımını entegrasyon çalıştıracak. Görev commit'i, dal adı ve kapsam korundu. Derleyici kusuru gözlenmedi. Push, PR veya birleştirme yok.
