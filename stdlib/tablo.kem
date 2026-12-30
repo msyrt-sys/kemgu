@@ -63,6 +63,8 @@ işlev tablo_kova(anahtar: tam32, kapasite: tam32) -> tam32 {
     // Anahtar zaten geçerli bir kova numarasıysa kalana gerek yok.
     // Pozitif kapasitede negatif anahtar işaretsiz bakışta daima dışarıda.
     eğer (anahtar olarak dtam32) < (kapasite olarak dtam32) ve kapasite > 0 { ver anahtar; }
+    // İkinin kuvvetinde alt bitler, negatif anahtarın da normalize kalanıdır.
+    eğer kapasite > 0 ve (kapasite & (kapasite - 1)) == 0 { ver anahtar & (kapasite - 1); }
     değişken h: tam32 = anahtar % kapasite;
     eğer h < 0 { h = h + kapasite; }
     ver h;

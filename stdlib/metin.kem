@@ -169,6 +169,10 @@ genel işlev yer_degistir(s: metin, hedef: metin, yeni: metin) -> metin {
     ver metin_yer_degistir(s, hedef, yeni);
 }
 
+işlev metin_dort(s: metin) -> metin {
+    ver metin_birlestir(metin_birlestir(metin_birlestir(s, s), s), s);
+}
+
 // Tekrarla — metni n kez yan yana ver.
 genel işlev tekrarla(s: metin, n: tam32) -> metin {
     eğer n <= 0 { ver ""; }
@@ -177,6 +181,28 @@ genel işlev tekrarla(s: metin, n: tam32) -> metin {
         değişken boy = metin_uzunluk(s);
         eğer boy == 0 { ver ""; }
         değişken toplam = (boy olarak tam64) * (n olarak tam64);
+        // Dört eş parçayı tek tahsiste kur. Kalan çarpan artık
+        // dörde bölünmediği için özyineleme en çok bir adım sürer.
+        eğer toplam < 4096 ve (n & 3) == 0 {
+            değişken parça = s;
+            değişken adet = n;
+            iken (adet & 3) == 0 {
+                parça = metin_dort(parça);
+                adet = adet / 4;
+            }
+            eğer adet == 1 { ver parça; }
+            ver tekrarla(parça, adet);
+        }
+        // Orta boyda büyüyebilen metin tamponu son kopyayı kaldırır.
+        eğer boy >= 32 ve toplam >= 4096 ve toplam <= 65536 {
+            değişken r = "";
+            değişken j = 0;
+            iken j < n {
+                r = metin_birlestir(r, s);
+                j = j + 1;
+            }
+            ver r;
+        }
         eğer boy >= 32 ve toplam >= 4096 ve toplam < 2147483647 {
             değişken baytlar = metin_baytlari(s);
             değişken çıktı: Dizi<tam8> = dizi_olustur(toplam olarak tam32);
@@ -411,6 +437,18 @@ genel işlev birlestir_liste(parcalar: Dizi<metin>, ayrac: metin) -> metin {
     // taşma davranışını korumak için yalnız sığan sonucu kısalt.
     eğer adet == 2 ve boy < 2147483647 {
         ver metin_birlestir(metin_birlestir(parcalar[0], ayrac), parcalar[1]);
+    }
+    // Kısa listede büyüyen tek metin, ara bayt dizisini gerektirmez.
+    // Uzun listede çok sayıda eklemenin maliyetini sınırlı tut.
+    eğer adet >= 4 ve adet <= 64 ve boy < 2147483647 {
+        değişken r = parcalar[0];
+        değişken j = 1;
+        iken j < adet {
+            r = metin_birlestir(r, ayrac);
+            r = metin_birlestir(r, parcalar[j]);
+            j = j + 1;
+        }
+        ver r;
     }
     eğer boy > 2147483647 { boy = 0; }
     değişken d: Dizi<tam8> = dizi_olustur(boy olarak tam32);
@@ -850,11 +888,18 @@ genel işlev sozluk_karsilastir(a: metin, b: metin) -> tam32 {
     değişken öteki = (metin_bayt(b, 0) olarak tam32) & 255;
     eğer ilk < öteki { ver -1; }
     eğer ilk > öteki { ver 1; }
+    eğer ilk == 0 { ver 0; }
+    // Ortak ilk bayttan sonra da kısa önekte uzunluk hesaplama.
+    değişken ikinci = (metin_bayt(a, 1) olarak tam32) & 255;
+    değişken diğer = (metin_bayt(b, 1) olarak tam32) & 255;
+    eğer ikinci < diğer { ver -1; }
+    eğer ikinci > diğer { ver 1; }
+    eğer ikinci == 0 { ver 0; }
     değişken La: tam32 = metin_uzunluk(a);
     değişken Lb: tam32 = metin_uzunluk(b);
     değişken n: tam32 = La;
     eğer Lb < n { n = Lb; }
-    değişken i: tam32 = 0;
+    değişken i: tam32 = 2;
     eğer n >= 32 {
         // Bir metin ötekinin tam önekiyse ara kopya gerekmiyor.
         eğer La == Lb ve metin_esit(a, b) { ver 0; }
