@@ -1,0 +1,13 @@
+# Dalga 276 · Yerel ilerleme
+
+Başlangıç 31 Aralık 01.21 TSİ. h0/k121 = fcaaea2be, görev cb439e698.
+ARM64 Linux, CPU 19, sinirli.sh, en çok -j2. Ağ, uzak koşucu ve tam
+takım kullanılmadı. Seçici önizlemesi tam takıma çıkarsa paralel koşum
+ekine göre yalnız kendi kapıları koşulur.
+
+- [x] 1 · Eski tohumdan kurulum geçti. Tabanın iki ayrı kopyasıyla
+  34 × 3 işte 81 tekrar, üç kolun çıktı eşliği, iki K kolunda aynı
+  dinamik komut sayısı. Önceki ligin 18 işi için üç ayrı IR sayacı
+  ve ARM64 profili. Girdi ve hazırlık ayırmaları zaman dışında.
+  Seçici eşlenmeyen yeni dosyalarda test_tumu seçti. lig265 (1 sn)
+  ve lig217 (15 sn) geçti, atlama yok. 01.24.
