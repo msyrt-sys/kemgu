@@ -8,3 +8,6 @@ Paralel koşum eki gereği tam, geniş ve dayanıklılık takımları çalışt�
    iki mimaride üçer TCG açılışı, dört pencere ve yarım boru turu.
    Üç bozuk ELF reddedildi. Çocuk çıkışını pencere dışına aldım.
    Seçici yeni dosyaları eşleyemedi ve test_tumu seçti. Koşulmadı.
+2. 16.10 · Pencere başına ilk on simge codex242_ilk.tsv içinde.
+   Büyük ELF Linux oranı ARM64 2,48 ve x86 2,70. En büyük iki
+   kalem ael_parca ve memcpy. Seçim yine test_tumu, koşulmadı.
