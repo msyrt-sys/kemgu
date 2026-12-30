@@ -128,9 +128,26 @@ class Kapi(unittest.TestCase):
         ir, _ = self.kos("--llvm", 0, p, ["--mimari", "x86_64-none"])
         self.assertNotIn(b"@kdl.son_metin", ir)
 
+    def test_genislikler(self):
+        # Tam32 taşıyıcısında işaret değişimi ve 64 bit öğenin kırpılmasını ayırt et.
+        tipler = [(f"{on}tam{b}", (1 << (b - (on == ""))) - 1)
+                  for b in (8, 16, 32, 64) for on in ("", "d")]
+        islev, cagri = [], []
+        for i, (tip, en) in enumerate(tipler):
+            islev.append(f"işlev al{i}(i: tam32) -> {tip} {{ değişken d: Dizi<{tip}> = [11, {en}]; "
+                         "ver d[i]; }")
+            cagri.append(f"yazdir_tam64(al{i}(1) olarak tam64);")
+        kod = "\n".join([*islev, "işlev main() -> tam32 {", *cagri, "ver 42; }"])
+        self.p.write_text(kod, encoding="utf-8", newline="")
+        ir, _ = self.kos("--llvm", 0, ek=["--tahliye"])
+        self.assertEqual(ir.count(b"= private unnamed_addr constant { ptr, i32, i32, i32, ptr }"), 8)
+        self.calistir(ir, "".join(f"{v if v < 1 << 63 else v - (1 << 64)}\n" for _, v in tipler).encode())
+
 
 if __name__ == "__main__":
     if os.name == "posix":
         import resource
-        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        # Linux çekirdek dökümünü boruya yöneltirse 0 da yardımcıyı çalıştırır.
+        _, tavan = resource.getrlimit(resource.RLIMIT_CORE)
+        resource.setrlimit(resource.RLIMIT_CORE, (1 if tavan != 0 else 0, tavan))
     unittest.main(verbosity=2)
