@@ -25,3 +25,8 @@ Paralel koşum eki gereği üç takım da çalıştırılmadı.
   geri takıldı. Üçü de doğru denetimde rc=1 verdi. İlk bozma denemesi
   geçici dizinde say.c eksikliği yüzünden geçersizdi, tekrarda doğrulandı.
   Seçici tests/acilis279 eşlenmediğinden test_tumu döndürdü, çalıştırılmadı.
+- 5 · 02.54 · ARM64 ağ kaydının tümünü her geri çağrıda kopyalama
+  kalktı. Son profil 2195624 bayt. Ortak gizli komut yolunu da değiştiren
+  deneme aynı dosya boyunu verdi, o değişiklik atıldı. Yerel Dalga 39
+  HTTPS ve PSK oturumu QEMU'da geçti. 323 köprü testi ve kart geçti
+  (73 sn). Seçici yeni kapı eşlenene dek tam takım istiyor, engellendi.
