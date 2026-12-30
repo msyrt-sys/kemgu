@@ -37,6 +37,20 @@ sabit KMMU_FAULT_VA: tam64 = 1610612736;  // 0x60000000 (PD[256] boş → #PF)
         // Üstteki hedef henüz okunmamış baytları ezmesin.
         güvensiz { satıriçi_asm {
             mimari:x86_64 şablon:r#"movq $2,%rcx
+cmpq $$32,%rcx
+jb 1f
+5:
+subq $$32,%rcx
+movq 24($1,%rcx),%rax
+movq %rax,24($0,%rcx)
+movq 16($1,%rcx),%rax
+movq %rax,16($0,%rcx)
+movq 8($1,%rcx),%rax
+movq %rax,8($0,%rcx)
+movq ($1,%rcx),%rax
+movq %rax,($0,%rcx)
+cmpq $$32,%rcx
+jae 5b
 1:
 cmpq $$8,%rcx
 jb 2f

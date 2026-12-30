@@ -8,3 +8,4 @@
 - [x] 19.30 · 4 · RDI bağlı çıktı ile AP 54→50, BSP sarmalı 13→11 komut. LAPIC int 48 ve CPL0 AP deneyi. R10/R11, RBP, R11, x87 ve DF bozmaları ap giris/ap donus/kesme/fp/kesme ile kırmızı. calistir_kem_os_x86 yeşil. Seçim tam takım.
 - [x] 19.31 · 5 · 200000 turda 4096 hiza çifti ve her iki örtüşme yönü geçti. İki sayfa sınırı ayrı ayrı bozulunca çıkış 0 ama çıktı boş, kapı kırmızı. Üç bekçi (kopya, taşıma, dolgu), fark ve 199999 tur ayrı ayrı yakalandı. Seçim tam takım.
 - [x] 19.33 · 6 · calistir_x86ilkel253 6,41 sn, 12 bütçe ve iki yazmaç bozması. Commit sonrası 1280 canlı harita satırı, kapsam ve taşınabilir tarif denetimi yeşil. Seçim test_tumu, çalıştırılmadı.
+- [x] 19.34 · Ek 2 · 1 MiB eşit/son fark/geri 1968679/1968653/360463. Sayfa seçimi, ilk NUL sırası, sıfır maskesi, geri sözcük bozulduğunda dört kırmızı. Kapı 6,83 sn yeşil, seçim tam takım.
