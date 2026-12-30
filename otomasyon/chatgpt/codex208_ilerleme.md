@@ -31,3 +31,7 @@ Boru 9/9, 251,17 sn. `kanit208.py --taban 4ede3f827` 436 önceki kapı + yalnız
 ## 7. Bozmalar
 
 Aynı kâhin önce sağlam, sonra bellekte tek değişiklikle çalıştı. Parça listesinin denetimini kaldırma, bayrağı anahtardan çıkarma, aynı boydaki bayat ürüne damga sormama ve 17 çıkışını yutma ayrı ayrı kırmızı. Sözdizimi ya da yükleme hatası bozma başarısı sayılmıyor. 208 17/17, 1,48 sn.
+
+## Ek ölçüm ve ikinci parçalama
+
+Ağ kapısı 271,84 sn, bunun 249,386 saniyesi LLVM. ARM56'daki 123 programın her birinin ELF üretimi ve yürütmesi sıralı kaldı, farklı programlar iki ayrı işçiye dağıtıldı. Bu bölüm başlamadan diğer ağ işleri biter. İlk ARM akışında altı ELF ve altı görev doğrulandı (20,64 sn). 208 18/18. Seçici ve 158 ara kontrolünde yüzey haritası ile satır numarası envanteri yenilemeyi bekliyor.

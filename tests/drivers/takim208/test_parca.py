@@ -47,3 +47,12 @@ class Parca(unittest.TestCase):
         self.assertEqual(len(beklenen('akis184', 'abcde')), 6)
         with self.assertRaisesRegex(ValueError, 'Parçalar'):
             birlikte('ps2', {'1': lambda: None, '6': lambda: None})
+
+    def test_ic_havuz(self):
+        biten = []
+
+        def son():
+            self.assertEqual(biten, ['arm'])
+
+        with patch.dict(os.environ, KEMGU_208_IS='2'):
+            birlikte('kurulum', dict(x86=son, arm=lambda: biten.append('arm')), son='x86')

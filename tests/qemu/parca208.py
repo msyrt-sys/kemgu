@@ -37,7 +37,7 @@ def ps2_turlari():
     return parcalar
 
 
-def birlikte(kapi, isler, secim=()):
+def birlikte(kapi, isler, secim=(), *, son=None):
     """İstisna ve eksik sonuç üst kapıyı düşürür. Tek işte de aynı parçalar koşar."""
     adet = int(os.environ.get('KEMGU_208_IS', '1'))
     if adet not in (1, 2):
@@ -54,11 +54,15 @@ def birlikte(kapi, isler, secim=()):
     adlar = tuple(isler)
     # İş dağıtıcısının kendisinde unutulan parçayı da yakala.
     dogrula(beklenen(kapi, secim), adlar)
+    # İki işçiyi kendi içinde kullanan alt deney diğerleri bitince başlar.
+    grup = [ad for ad in adlar if ad != son]
     if adet == 1:
-        biten = list(map(kos, adlar))
+        biten = list(map(kos, grup))
     else:
         with ThreadPoolExecutor(adet) as havuz:
-            biten = list(havuz.map(kos, adlar))
+            biten = list(havuz.map(kos, grup))
+    if son is not None:
+        biten.append(kos(son))
     dogrula(adlar, biten)
 
 

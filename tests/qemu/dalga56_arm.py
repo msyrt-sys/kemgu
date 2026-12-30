@@ -1,4 +1,6 @@
 """ARM virt: konukta IR → ELF, QMP ile teslim, ikinci konukta ELF yürütme."""
+from concurrent.futures import ThreadPoolExecutor
+import os
 from pathlib import Path
 import argparse
 import re
@@ -151,10 +153,10 @@ def kos(w, d, sec, cekirdek=None):
         m = re.fullmatch(rb'ir_elf: desteklenmeyen IR\n(\d+)\n([^\n]+)\n', tani)
         assert kod == 1 and m and int(m[1]) <= len(girdi) and m[2] in girdi, (ad, kod, tani)
     print('ARM56 dört hedef ve', len(list(olumsuzlar(b'aarch64'))), 'biçim reddi geçti', d, flush=True)
-    sayi = 0
-    for p, src in girdiler:
-        if sec and p.stem not in sec:
-            continue
+    def dene(girdi):
+        # Kaynak ve çalışma zamanı salt okunur. Disk, QMP, UART ve konak
+        # programı benzersiz kök adını taşır.
+        p, src = girdi
         ir = subprocess.check_output(['build/codegen', '--llvm', '--mimari', 'arm64', p])
         assert 0 < len(ir) <= 65536
         assert 0 < len(src) < kapasite and 0 not in src
@@ -175,7 +177,20 @@ def kos(w, d, sec, cekirdek=None):
             gercek = calistir_elf(w / (p.stem + '-kos'), cekirdek, hiz, sonuc)
             assert gercek == beklenen, (p, gercek, beklenen)
         print('ARM56', d, p.stem, len(ir), len(sonuc), flush=True)
-        sayi += 1
+        return p.stem
+
+    from parca208 import dogrula
+    secilen = [(p, src) for p, src in girdiler if not sec or p.stem in sec]
+    adlar = [p.stem for p, _ in secilen]
+    if len(set(adlar)) != len(adlar):
+        raise ValueError('ARM56 çalışma dizinleri çakışıyor')
+    if os.environ.get('KEMGU_208_IS') == '2':
+        with ThreadPoolExecutor(2) as havuz:
+            biten = list(havuz.map(dene, secilen))
+    else:
+        biten = list(map(dene, secilen))
+    dogrula(adlar, biten)
+    sayi = len(biten)
     assert sayi == (len(set(sec)) if sec else len(yollar)+len(ret)+len(panik))
     print('DALGA56 ARM OK', d, hiz, sayi, flush=True)
 
