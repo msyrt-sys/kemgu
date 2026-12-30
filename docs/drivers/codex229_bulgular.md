@@ -3,7 +3,7 @@
 - ARM64'te 16 ekleme %18,61, taşıma %17,22 ve 1 MiB akış %7,87 daha az komut kullandı.
 - Rastgele yazma AHCI'de %13,66, NVMe'de %11,64, USB'de %6,56 azaldı. NVMe taşıma ortancası %5,69 yükseldi.
 - 16 ölçümün her birinde G/Ç sayıları korundu. 100.000 işlemlik iz ve imajlar eşleşti.
-- Kısa kapı 14,74 saniyede geçti. C229-001 için sürücüde geçici çözüm var, derleyici değişmedi.
+- Kapı ARM derlemesiyle 42 saniyede geçti. C229-001 için sürücüde geçici çözüm var, derleyici değişmedi.
 
 ## Aygıt başına konuk komutları
 
@@ -153,11 +153,22 @@ ARM KVM'de 229, 20229, 40229, 60229 ve 80229 tohumlarıyla 20.000'er işlem
 çalışır. Her dilim temiz diskte başlar. Oluşturma, ekleme, ortaya yazma,
 silme, taşıma, okuma ve kesme için Dalga 209'un kullanıcı programı, Python
 modeli, bağımsız FAT okuyucusu ve `fsck.fat -n` kullanılır. Karşılaştırma
-tüm GPT imajını kapsar. Uzun deney yalnız elle çalıştırılır.
+tüm GPT imajını kapsar. Son sürümle beş kullanıcı ELF'i ve beş GPT
+imajı (toplam 340.871.680 disk baytı) tabanla birebir eşleşti.
+
+| Oluşturma | Ekleme | Konumlu yazma | Silme | Taşıma | Okuma | Kesme | Toplam |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 13.962 | 13.502 | 24.732 | 13.702 | 2.384 | 18.144 | 13.574 | 100.000 |
+
+Uzun deney yalnız elle çalıştırılır. Dalga 209 ayrıca 32 yazmanın gerçek
+blok izinde 672 adımı ve 192 boşaltmayı doğruladı.
 
 [calistir_yazma229](../../tests/yazma229/kapi229.py) yalnız ARM TCG'de
-çalışır. 42 bozmayı içerir. Sırasıyla 6.450.000, 19.200.000, 1.190.000 ve 18.400.000 komut
-tavanı uygular. Çekirdek ve kullanıcı simgeleri şarttır. QMP sayıları
+çalışır. 42 bozmayı içerir. Hazır çekirdekle 14,74 saniye sürdü.
+Sürücü Makefile'ı ile bağımsız çağrıda ARM derlemesi ve açılış dahil
+42 saniyede bitti. Bu koşuda Python kapısı 15,22 saniye sürdü.
+Ekleme, rastgele yazma, taşıma ve akış tavanları sırasıyla 6.450.000,
+19.200.000, 1.190.000 ve 18.400.000 komuttur. Çekirdek ve kullanıcı simgeleri şarttır. QMP sayıları
 iki yönde de tam eşit olmalıdır. Hızlı kapıda her dilimin plan izi ve
 imajı, tabanda elde edilen [SHA-256 değerleriyle](../../tests/yazma229/taban.tsv)
 karşılaştırılır. Bozuk iz özeti ve taban imajı ile yapılan iki ayrı çağrı da kapıyı düşürdü.
