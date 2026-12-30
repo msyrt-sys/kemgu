@@ -51,6 +51,9 @@ def aracli(ir):
                 continue
         if ad and re.match(r"  [^ ;\]\n]", s):
             n += 1
+            # Yardımcıdan döndükten sonra aynı blokta ikinci çağrı olabilir.
+            if not ad.startswith("kdl.") and re.search(r"call .* @kdl[._]", s):
+                sonuc.append(f"  call void @sahip245(i32 {len(adlar)-1})\n")
             if " = phi " in s:
                 yer += 1
             if ad in GIRIS and s.startswith("  ret "):
@@ -58,7 +61,7 @@ def aracli(ir):
         sonuc.append(s)
     if set(GIRIS) - set(adlar) or len(set(adlar)) != len(adlar):
         raise ValueError("Evre veya işlev adı eksik")
-    return "".join(sonuc) + "\ndeclare void @blok245(i32, i32)\ndeclare i32 @evre245(i32)\n", adlar
+    return "".join(sonuc) + "\ndeclare void @sahip245(i32)\ndeclare void @blok245(i32, i32)\ndeclare i32 @evre245(i32)\n", adlar
 
 
 def olaylar(rt):

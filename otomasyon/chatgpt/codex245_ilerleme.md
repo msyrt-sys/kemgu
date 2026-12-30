@@ -5,3 +5,7 @@ Deneyler ayrı dizinde, 8 GiB sınırla. Tam takım, geniş takım ve dayanıkl�
 
 1. Evreler. Dört girdide sayaçlı ve asıl derleyicinin IR, tanı ve çıkışları eşleşti.
    Linux donanım sayacı kapalı (perf_event_paranoid=4). Dinamik LLVM komutlarını saydım.
+2. Dört biçimde 16 katlama örneği, dört ana girdide en pahalı 15 işlev.
+   İlk ölçümde son girilen işlev çağıran sanılıyordu. Doğrudan çağrı yerini
+   işaretleyip tekrarladım. Birleştirmelerin 455 515'i tam64_str içinden geldi.
+   Sabit zinciri ve çıplak işlev listesi için karesel alt yollar bulundu.

@@ -16,9 +16,10 @@ int evre245(int yeni) {
 }
 
 void blok245(int no, int adet) {
-    son = no;
     tablo[evre][no].komut += adet;
 }
+
+void sahip245(int no) { son = no; }
 
 void olay245(int tur, uint64_t n) {
     Sayim *s = &tablo[evre][son];
