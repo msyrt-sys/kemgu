@@ -56,3 +56,10 @@ Ek bir bayt kırmızı. Gerçek162 40 program ve 534 koşum, Atölye234
 make 2, beklenen SIGABRT ve “sifira bolme” geldi. Kaynak geri alındı.
 Birleşik koşumda Başvuru260 boz.py dosyası gölgeleme yaptı. İçe aktarma
 yolu geri yüklenince kapı geçti. Seçim yalnız test_tumu.
+
+## Ek havuz · ikinci tur · 22.43
+
+Harita commit sonrasında KAPI178 ile doğrulandı (10 test, 4 bozma).
+İlk ölçümün ayıramadığı üç programa 1,1,3,8,37 verildi. Ortanca 3,
+ortalama 10, en sık 1. Karşılıklı altı değişim artık 6/6 kırmızı.
+TUTAR266 63 girdi, 33 bozma, 10,67 sn. Seçim yalnız test_tumu.

@@ -18,7 +18,12 @@ def vakalar():
     for ad, f in [("paket", lambda a: math.gcd(*a)), ("ortanca", statistics.median),
                   ("sik", statistics.mode), ("ortalama", lambda a: sum(a)//len(a)),
                   ("cesit", lambda a: len(set(a))), ("aciklik", lambda a: max(a)-min(a))]:
-        yield ad, [(g, f(d)), ("0", f([0])), ("4,x", None)]
+        vakalar = [(g, f(d)), ("0", f([0])), ("4,x", None)]
+        if ad in ("ortanca", "ortalama", "sik"):
+            # İlk üç girdide üç ölçü de aynı yanıtı veriyordu.
+            ayir = [1, 1, 3, 8, 37]
+            vakalar.append((",".join(map(str, ayir)), f(ayir)))
+        yield ad, vakalar
     yield "periyot", [("12,18", math.lcm(12, 18)), ("0,0", math.lcm(0, 0)), ("1", None)]
     yield "esik", [("59,60,100,60", sum(x >= 60 for x in [59, 60, 100, 60])),
                    ("0", 0), ("101", None)]

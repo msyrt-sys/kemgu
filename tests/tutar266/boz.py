@@ -1,4 +1,5 @@
 """Kaynakları yalnız geçici dizinde değiştir. Derleme hatası bozma sayılmaz."""
+from itertools import permutations
 from pathlib import Path
 import tempfile
 
@@ -41,7 +42,9 @@ def denetle():
     deneyler = dict(vakalar())
     if BOZ.keys() != deneyler.keys():
         raise ValueError("Program başına bir bozma bekleniyor")
-    for ad, cift in BOZ.items():
+    olculer = {"ortanca": "ist_medyan", "ortalama": "ist_ortalama", "sik": "ist_en_sik"}
+    karisim = [(ad, (olculer[ad], olculer[diger])) for ad, diger in permutations(olculer, 2)]
+    for ad, cift in [*BOZ.items(), *karisim]:
         kod = degistir(oku(KOK / (ad + ".kem")), *cift)
         with tempfile.TemporaryDirectory(dir="build", prefix="boz266-") as td:
             try:
