@@ -8,7 +8,7 @@ def govde(s):
 # Konumu, kaynakta işaretlenen parçanın önündeki UTF-8 baytlarından hesapla.
 ORNEK = {
     "esles": (govde("değişken x = eşleş 1 { _ => {} };"), govde("eşleş 1 { _ => {} }"),
-              "P010", "eşleş", ("'eşleş' bir deyimdir", "kollara taşıyın")),
+              "P010", "eşleş", ("'eşleş' deyimi değer üretmez", "kollara taşıyın")),
     "ham": (govde("r#;"), govde('r#"a"#;'), "L013", "#", ("Ham metin", "çift tırnak", "aynı sayıda")),
     "kapanis": (govde("|x| x;"), govde("|x: tam32| x;"), "P013", "| x;", ("Kapanış", "|x: tam32| x")),
     "ver": ("ver;", govde("ver;"), "P001", "ver", ("'ver' dosya düzeyinde", "işlevin içine")),

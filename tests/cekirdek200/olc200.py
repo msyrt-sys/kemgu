@@ -53,7 +53,7 @@ def kaynak(arm, masa, taban=False):
         yuk = yuk.replace('masa_doldur(', 'yuzey_doldur(')
     else:
         s += next(l for l in masa.splitlines() if l.startswith('sabit MASA_GLIF_EK:'))+'\n'
-        adlar += ['masa_kopyala', 'masa_doldur', 'masa_glif_tablosu']
+        adlar += ['masa_kopyala', 'masa_doldur', 'masa_glif_tablosu', 'masa_renkli_harf']
     s += ''.join(govde(masa, ad) for ad in [*adlar, 'masa_yazi_ciz'])
     s += 'işlev font_yukle200(g: tam64) {\n'
     s += ''.join(f'    sis_bayt_koy(g+{i},{b});\n' for i, b in font().items())+'}\n'

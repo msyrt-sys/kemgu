@@ -110,7 +110,7 @@ def denetle(cg):
 # Aynı geçici ikilide bağımsız ileti parçalarını boz. Her tanığın kendi
 # iletisi yüzünden düştüğünü ayrı doğrula. Ret veya derleme hatası sayılmaz.
 BOZ = {
-    "esles": "'eşleş' bir deyimdir",
+    "esles": "'eşleş' deyimi değer üretmez",
     "ham": "Ham metin için r ve #",
     "kapanis": "Örneğin '|x: tam32| x'",
     "ver": "'ver' dosya düzeyinde",
