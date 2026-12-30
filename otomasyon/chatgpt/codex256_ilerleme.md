@@ -21,3 +21,33 @@ Seçiciyi her bölümde önce --taban b123fbe9f ile sorguluyorum. Tam takım se�
 - 21.16 · Son değişiklikle eski kurucudan çıkan adayda 5763 dosyanın tümü yeniden ölçüldü. 3470 IR birebir, 7 ortak üretim reddi, 2286 denetim reddi. 43 dosyada 59 ileti satırı dışında fark yok. İşlemci 6'ya sabitlenen koşumun raporu önceki turla aynı. Üç hedefte ayrı ayrı 727 IR ve 52 ret, tip denetimsiz ek korpusta 569 IR ve 10 ret eşit. 221 dizinindeki 13 yama git apply --check ile uygulanabiliyor.
 - 21.18 · Son normal yapımda eski kurucu çıktısı geçici adayın IR'ı ile cmp eşit. İki kuşakta 373182 satır aynı. 754 dosyanın 624'ü hatalı, tüm dökümler eşit. İlkGün159 80 ret ve düzeltme, altı yayın testi, 500 değişiklik. Kılavuz252 10 çıktı, 10 ret, 12 uygulama, 32 girdi, 60 komut satırı reddi. Yerel TCP 12 aktarım. Kusur256 3 sn, 11 bozma ve 11 tanık.
 - 21.22 · Köprü Tanı123, ilk yardım satırı konumu ayırdığı için t4_d1258_ref_bad örneğinde durdu. C256-009 düzeltmesinden sonra 57 örnek ve 591 inceleme dosyası geçti. Sırayı yeniden bozan ayrı geçici ikili üç tanıkta kırmızı, yardımsız kontrolde yeşil. Yerleşik LSP ile 11 tanığın tanı ve onarım yayınları aynı. Seçim test_tumu. Kurulum ve son eşlik yeniden başlatıldı.
+- 21.26 · Konum düzeltmeli yapımda 373330 satır aynı, 754 dosyada dökümler aynı. 591 inceleme dosyası köprüden geçti. Geçici adayın üç eşlik raporu önceki turla aynı. Tüm kapılar son derleyiciyle yeniden çağrıldı.
+- 21.30 · Teslim ikilisinin eşlik raporu geçici adayla aynı. Köprü dil kartını ve 323 testi geçti. Altın sonuçta 4089 satır doğrulandı. Altın çıktıda 4632 satır, sıfır fark. Yenilenen 37 ileti satırının ARM64 özetleri iki ikiliyle ayrı ayrı doğrulandı. Bir bağımlılık satırı C256-008'e ait. Gerekçeler [bulgularda](../../docs/drivers/codex256_bulgular.md).
+- Sabotaj158 statik envanteri 1160 kayıt ve sıfır hata bildirdi. Araç 431 kaydı statik olarak çözemedi. Geniş koşum kaydı olmadığı için yerleşim doğrulanamadı. Paralel koşum eki uyarınca geniş, tam ve dayanıklılık takımları çalıştırılmadı. Bu dalganın 11 bozması kısa kapıda gerçekten çalıştı.
+- Üç tablo kendi araçlarıyla kapanışta yenilendi. Kapı yüzeyinde 485 → 486, diğer takım sayıları aynı. Üretilen 65 dosya güncel. Taban farkındaki 18 yol kapsam içinde. Görev commit'i ve dal adı değişmedi.
+
+## Son kapı sonuçları
+
+İlk bölümde `make -j1 test_secili TABAN=b123fbe9f` çalıştı. Sonraki bölümlerde `python3 -B tools/kapi/kapi_secici.py --taban b123fbe9f` tam takımı seçtiği için bölüm kapıları doğrudan çağrıldı.
+
+Son 17 hedef sırayla `make -j2` ile geçti. Kusur256, Kusur235, Tanı136, Kılavuz252 ve Kapı178 için `-f Makefile` ile birlikte sırasıyla `tests/drivers/mk/` altındaki 256-kusur.mk, 235-kusur.mk, 136-tani.mk, 252-kilavuz.mk ve 178-kapi.mk ikinci `-f` olarak kullanıldı. Lint komutu `make -j2 -f tests/drivers/Makefile.drivers lint` oldu. Süreler yüklü makinede duvar saati ölçümüdür.
+
+```text
+calistir_kusur256 rc=0 3s atlama=0
+calistir_kusur235 rc=0 4s atlama=0
+calistir_tani136 rc=0 0s atlama=0
+calistir_ilkgun159 rc=0 1s atlama=0
+calistir_codegen_bootstrap rc=0 11s atlama=0
+calistir_kilavuz252 rc=0 2s atlama=0
+calistir_chatgpt_kopru rc=0 60s atlama=0
+calistir_altin_sonuc rc=0 58s atlama=0
+calistir_kapi178 rc=0 2s atlama=0
+calistir_tarif_tasinabilir rc=0 0s atlama=0
+calistir_kapi_kapsam rc=0 1s atlama=0
+calistir_kapi_kayit rc=0 3s atlama=0
+calistir_altin_cikti rc=0 3s atlama=0
+calistir_sabotaj158 rc=0 3s atlama=0
+calistir_uretilenler rc=0 5s atlama=0
+calistir_belge_baglari rc=0 1s atlama=0
+lint rc=0 6s atlama=0
+```
