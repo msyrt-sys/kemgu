@@ -134,7 +134,10 @@ def dene(w, q, p, ser, aygit, ham):
             if arm:
                 assert sonra[0] == sonra[1] == once[0]+2*n+(2*n+15)//16
                 assert sonra[2] == sonra[3] == once[2]+2*n and sonra[4] == 0
-                assert sonra[5] >= min(2*n, 32)
+                # En yüksek kuyruk derinliği. Gönderim 16 geçişlik kümelerle yapılır;
+                # çizim sürerken bütün küme çekirdek kuyruğunda bekleyebilmiş olmalı.
+                # Çizim hızlandığından iki kümenin üst üste binmesi artık beklenmez.
+                assert sonra[5] >= 16, sonra
             elif aygit == 'usb':
                 assert sonra[0]-once[0] == 2*n
             else:
