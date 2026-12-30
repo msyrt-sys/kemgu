@@ -103,3 +103,26 @@ ve başvuru sürümü için geçici dosyalar build/ altında. Yeni odak, resim v
 grafik bozmaları (912,157), (168,256), (200,336) konumlarında yakalandı.
 Yedi adımlık bağımsız Ctrl+Z çöp deneyi diskte doğrulandı. Geri alma
 çağrısını kaldırmak tam geri yükleme adımında reddedildi.
+
+## Kapanış • 09.33 TSİ
+
+- [x] Son masa218_boz, calistir_masa218 ve masa218_pc sıralı koşumu 3 dk
+  0,38 sn. İki kez 50 görüntü eşliği geçti. Dokuz uygulama bozması, çöp
+  geri alma ve yedi bağımsız çizim bozması beklenen adımda kırmızı.
+  Son ELF'te sıfır satır eni ilk olarak (136,193) pikselinde yakalandı.
+- [x] calistir_chatgpt_kopru ve calistir_uretken geçti. Üretken araç
+  mevcut bir açık kayıt bildiriyor. Bu koşumda yeni derleyici kusuru yok.
+- [x] Son calistir_sabotaj158, calistir_kapi_kayit, calistir_kapi178,
+  calistir_kapi_kapsam, calistir_uretilenler, calistir_belge_baglari,
+  calistir_tarif_tasinabilir ve lint 22,53 sn içinde geçti. 1069 canlı harita
+  satırı, 65 güncel üretilmiş dosya, 187 taşınabilir tarif.
+- [x] Sabotaj envanterinde 991 kayıt, 264 statik olarak çözülemeyen kayıt,
+  sıfır hata. Bu dalgada 25 olc.py ve üç piksel.py adayı dolaylı. Araç
+  lig680/boz.py için iki eski satır numarasını da güncelledi. Geniş koşum
+  kaydı bulunmadığı için yerleşim uyarısı sürüyor. Takım entegrasyona ait.
+- [x] Son ayrı üretim commit'i için yalnız denetle.py --yaz çıktısı ve
+  uretilenler_yenile ile üretilen yüzey haritası ayrıldı. Taban farkında
+  17 izinli dosya, güvensiz 84 → 84. Görev dosyası ve derleyici değişmedi.
+
+G6, AMT ve dış ağ kullanılmadı. Fiziksel kare süresi ve sekiz saatlik H6
+oturumu doğrulanmadı. Dal yerel kaldı. Birleştirme, push ve PR yapılmadı.
