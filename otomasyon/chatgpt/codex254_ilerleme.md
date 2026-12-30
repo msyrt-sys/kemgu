@@ -31,3 +31,10 @@ Ham günlükler yerel build/d254 altında.
    İlk H denemesinde ikinci Esc oturumdan çıkış isteği oluşturdu.
    Gereksiz ikinci iptali kaldırdım. Seçim varken Esc'nin oturumdan önce
    aralığı iptal etmesini sağladım. 42/42, 29,10 sn. Seçim test_tumu.
+
+5. 19.34 · 42 senaryo, 4 istemin ve 2 seçili adın PSF pikselleri,
+   kapanan FAT'ta 5 dizin doğrulandı. boz.py altı klavye bozmasını
+   birlikte, yazım öncesi çakışma denetimini ayrı reddetti. İlk
+   denemede kısmi taşıma sonraki diziyi bozup oturumu kapattı. İkinci
+   koşum o deneyi 33. adımda bitirdi, tek ret on_kontrol. --olc ile
+   42 komut ölçümü alındı. Seçici harita kaydından önce test_tumu.

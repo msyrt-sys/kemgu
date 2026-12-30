@@ -5,7 +5,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, 'tests/masa218')
-from olc import KAYNAK, bekle, degis, m, oku
+from olc import KAYNAK, bekle, degis, eklenti, m, oku
 
 # Set 1 için belgeler/KEMGU_OS_Klavye_Duzeni.md. Değerler ord ile hesaplanır.
 KOD = {c: i + bas for bas, dizi in [(2, '1234567890'), (16, 'qwertyuıopğü'),
@@ -87,8 +87,15 @@ def senaryolar():
     yield 'f_e', [ALT_F4, '@/ev/cok', HOME, 339, (32, 0, ord('e'))], 'd.islem==0 ve sis_bilgi("/ev/cok/c.txt",is)== -2'
 
 
-def kaynak(s):
+# Her iki uygulamada da yazı alanı araç çubuğuna taşınır.
+ISTEM = {'bul': 'Bul: çığ', 'ad': 'Taşı hedefi: yeni.txt',
+         'tasi': 'Taşı hedefi: /ev/hedef/yeni.txt',
+         'coklu': 'Hedef klasör: /ev/hedef'}
+
+
+def kaynak(s, olc, kare):
     olay, kontrol = [], []
+    son_ad = list(senaryolar())[-1][0]
     for ad, adimlar, kosul in senaryolar():
         for a in adimlar:
             if a == TR:
@@ -104,8 +111,15 @@ def kaynak(s):
             else:
                 for kod, mod, u in tuslar(a):
                     olay.append(f'masa_tus_yolla(olay,{kod},{mod},{u});')
-        kontrol.append(f'{len(olay)}=>{{ eğer {kosul} {{ kag_satir("OK254 {ad}"); }} '
-                       f'değilse {{ kag_satir("RET254 {ad}"); }} }}')
+        if ad in ISTEM and kare:
+            assert adimlar[-1] == ENTER
+            olay[-1] = f'kag_satir("KARE254 {ad}"); klavye254(olay); ' + olay[-1]
+        son = 'masa_profil_saat();' if olc else ''
+        bas = son if ad != son_ad else ''
+        kontrol.append(f'{len(olay)}=>{{ {son} eğer {kosul} {{ kag_satir("OK254 {ad}"); }} '
+                       f'değilse {{ kag_satir("RET254 {ad}"); }} {bas} }}')
+    if olc:
+        kontrol.append('0=>{ masa_profil_saat(); }')
     yer = 'değişken son_girdi: tam64=sis_tik();'
     s = degis(s, yer, yer+' değişken sira135: tam64=0; bildirimler=0;')
     s = degis(s, 'eğer m.giris>0 {', 'm.giris=0; eğer m.giris>0 {')
@@ -139,36 +153,61 @@ işlev klavye254(olay: tam64) {
     return degis(s, 'değilse { r=sis_terminal_olay(olay,ms); }', giris+ac)
 
 
-def kos(w, s):
+class Ret(AssertionError):
+    """Yalnız konuğun sırayla bildirdiği davranış hataları."""
+
+
+def kos(w, s, olc=False, kare=True):
+    kare = kare and not olc
     p = w/'masaustu.kem'
-    p.write_text(kaynak(s), encoding='utf-8', newline='')
+    p.write_text(kaynak(s, olc, kare), encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
     m.derle('build/codegen', p, elf, arm=True)
     veri = {**VERI, 'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'}, 'bin': {elf.name: elf.read_bytes()}}
     disk = m.disk_kur(w, veri, yonetici=True)
+    adlar = [ad for ad, _, _ in senaryolar()]
+    ek, say = eklenti(w, adlar) if olc else ([], None)
     with m.kabuk_ac(w/'q', Path('build/kem_os.img').resolve(), True,
-                    disk=disk, ek=(*m.EK, '-no-reboot')) as (kabuk, q, _):
+                    disk=disk, ek=(*m.EK, '-no-reboot', *ek)) as (kabuk, q, _):
         assert len(q.call('query-cpus-fast')) == 1
         tablet = m.Tablet(w, kabuk, q, Path('build/kem_os.img'))
         tus = {'ş': 'semicolon', 'İ': 'apostrophe', 'ğ': 'bracket_left', 'ü': 'bracket_right',
                'ö': 'comma', 'ç': 'dot', 'ı': 'i'}
         m.yonetici_giris(kabuk)
         try:
-            for i, c in enumerate(TR):
-                isaret = f'TUS254 {i}\n'.encode()
-                bekle(c, kabuk.seri.read_bytes, lambda x: isaret in x, surec=kabuk.surec)
-                tablet.vurus(tus.get(c) or tus[c.lower()], 'shift' if c.isupper() else None)
+            def bekle254(isaret):
+                bekle(isaret, kabuk.seri.read_bytes, lambda x: isaret.encode()+b'\n' in x,
+                      surec=kabuk.surec)
+
+            for ad in adlar:
+                if ad in ISTEM and kare:
+                    bekle254(f'KARE254 {ad}')
+                    r = m.gorunum139
+                    m.hucre(tablet, *r.istem(), ISTEM[ad], arka=r.ALT, sure=3)
+                    if ad == 'coklu':
+                        for j, isim in enumerate(['a.txt', 'b.txt'], 1):
+                            m.hucre(tablet, *r.dosya(satir=j), isim, on=r.BEYAZ, arka=r.SECIM, sure=3)
+                    tablet.vurus('a')
+                if ad == 'turkce':
+                    for i, c in enumerate(TR):
+                        bekle254(f'TUS254 {i}')
+                        tablet.vurus(tus.get(c) or tus[c.lower()], 'shift' if c.isupper() else None)
             b = bekle('BITTI254', kabuk.seri.read_bytes, lambda x: b'BITTI254\n' in x,
                       sure=25, surec=kabuk.surec)
         finally:
             print(kabuk.seri.read_bytes()[-1100:].decode('utf-8', errors='replace'))
     sonuc = re.findall(r'(OK|RET)254 (\w+)\n', b.decode('utf-8', errors='replace'))
-    adlar = [ad for ad, _, _ in senaryolar()]
+    if olc:
+        for ad, (n, agir) in zip(adlar, say(), strict=True):
+            print('IS254', n, ad, agir)
     assert len(set(adlar)) == len(adlar) >= 30 and [a for _, a in sonuc] == adlar
     hata = [a for durum, a in sonuc if durum != 'OK']
     print('MASA254', len(adlar)-len(hata), '/', len(adlar), hata)
+    if hata:
+        raise Ret(hata)
     fat = m.veri_fat(disk)
     fat.verify_info()
+
     def dosyalar(dizin):
         return {a.lower(): fat.get(dizin+'/'+a) for a in fat.get(dizin) if a not in ('.', '..')}
 
@@ -176,11 +215,11 @@ def kos(w, s):
     assert dosyalar('/TEK') == {} and dosyalar('/SIL') == VERI['sil']
     assert dosyalar('/HEDEF') == {'yeni.txt': b'ilk', 'a.txt': b'a', 'b.txt': b'b'}
     assert not dosyalar('/COK')
-    assert not hata, hata
+    print('MASA254 OK, FAT doğrulandı')
 
 
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     with TemporaryDirectory(dir='build', prefix='m254-') as td:
-        kos(Path(td).resolve(), oku(KAYNAK))
+        kos(Path(td).resolve(), oku(KAYNAK), sys.argv[1:] == ['--olc'])
