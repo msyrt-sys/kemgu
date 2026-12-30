@@ -62,3 +62,22 @@ panik182 tarifinin bir baytlık sınırıyla tekrar 142/142 geçti.
 16 öğeye kadar tek döngü, artanlarda örtüşen son blok kullanıldı.
 64 B'de eşitlik 1,45× ve 1,35×, karşılaştırma 7,46×. Uzun yolu
 bölen deneme 0,15× oldu ve atıldı. Ayrı yardımcıyla 8 KiB 1,02×.
+
+## 5. 64 bayt gideri
+
+03.20 · Seçici tam takım önerdi. 30 iş, iki boy, iki sürümde
+yürütülen komutları beş ayrık gruba saydım. Eski simge öneki başlık
+sayısını değiştirdiği için sınıflandırma öncesi çıkarıldı. İlk eşleşen
+şerit seçilince indeks 836 → 384, ilk değiştirme 876 → 435, tüm konumlar
+935 → 568 komut. Kod noktalarında yinelenen uzunluk taraması kalktı,
+kısa ASCII öneki tek geçişte genişletildi. 2176 → 1850 komut ve 1,17×.
+En sık değerin aralığı 16 öğeyle taranıyor, 1618 → 1279. Düz desen
+derlemede dörderli doldurma 8 KiB'de 0,69× oldu ve atıldı. İkişerli
+doldurma 64 B'de 1,29×, komut sayısı 6441 → 6582. Çalışma zamanına
+ayrılan satırlarda yalnız ölçüm yaptım.
+
+hiz185, hiz195, lig202 geçti. lig198'in beklenen varyans paniğinde
+sıfır döküm sınırı yeniden zaman aşımı üretti. 198 ve 202 eşlik
+süreçlerinde panik182 sınırını uyguladım. Beş saniyelik süre ve çıkış,
+ileti karşılaştırmaları aynı. lig198 196 iş ve bozmalarla geçti.
+regex-kahin 6000 desende fark bulmadı.

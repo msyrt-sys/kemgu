@@ -70,7 +70,10 @@ işlev tek202(p: metin, d: Dizi<metin>) -> metin {
 
 
 def dene(d, adet, gruplar=KOD):
-    resource.setrlimit(resource.RLIMIT_CORE, (0, resource.getrlimit(resource.RLIMIT_CORE)[1]))
+    # panik182.sh ile aynı sınır. Boru kullanan Linux'ta sıfır bile
+    # döküm yardımcısını başlatır ve beklenen SIGABRT gecikebilir.
+    _, ust = resource.getrlimit(resource.RLIMIT_CORE)
+    resource.setrlimit(resource.RLIMIT_CORE, (1 if ust else 0, ust))
     for grup in gruplar:
         ek = []
         for eski in (True, False):

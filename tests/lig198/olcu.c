@@ -149,6 +149,9 @@ static double olc(Satir a, Is f, int boy,int tur,R *r,KdlBolge *b) {
 #endif
     R z=0;
     komut=0;
+#ifdef SAY206
+    memset(bolum,0,sizeof bolum);
+#endif
     uint64_t bas=saat();
     for(int i=0;i<tur;i++)z=f(ARG);
     uint64_t bit=saat();
@@ -205,6 +208,9 @@ static void kos(Satir a,int boy,int prova){
             b[h]=kdl_bolge_olustur();
             ns[h][j]=olc(a,f[h],boy,tur[h],&r[h],b[h]);
             if(h==1)sayi=komut;
+#ifdef SAY206
+            if(h)bildir206(a.ad,h);
+#endif
         }
         for(int k=1;k<adet;k++) if(!esit(a.bicim,r[0],r[k])){
             fprintf(stderr,"FARK %s %d kol=%d %ld %ld\n",a.ad,boy,k,r[0],r[k]);
@@ -241,6 +247,11 @@ static void kos(Satir a,int boy,int prova){
 }
 int main(int argc,char **argv){
     for(unsigned i=0;i<sizeof(isler)/sizeof(*isler);i++){
+#ifdef SAY206
+        if(argc!=2 || (strcmp(argv[1],"64") && strcmp(argv[1],"8192")))return 2;
+        kos(isler[i],atoi(argv[1]),1);
+        continue;
+#endif
         // Yokluk girdisinde 64 baytlık tarama bütün diziyi atlayabilir.
         // Ayrıca ilk baytta tek adayla son 16'lık taramayı da denetle.
         if(argc>1 && !strcmp(isler[i].ad,"metin.son_indeks")){

@@ -267,7 +267,7 @@ işlev metin_aday(blok: vektör<tam8, 64>, hedef: vektör<tam8, 16>) -> mantıks
 
 // İlk aday grubun veya kuyruğun başı. Eşleşmeyen grupta
 // şerit ayıklama yok. Çok sık ayraçta aynı alanı yeniden tarama.
-işlev metin_dar_atla(d: Dizi<tam8>, bas: tam32, b: tam8, yarım: mantıksal) -> tam32 {
+işlev metin_dar_atla(d: Dizi<tam8>, bas: tam32, b: tam8, tam_konum: mantıksal) -> tam32 {
     değişken i = bas;
     değişken n = dizi_boyut(d);
     değişken aranan: vektör<tam8, 16> = vektor_doldur(b);
@@ -275,7 +275,13 @@ işlev metin_dar_atla(d: Dizi<tam8>, bas: tam32, b: tam8, yarım: mantıksal) ->
         değişken v: vektör<tam8, 16> = vektor_yukle(d, i);
         değişken eş = vektor_esit(v, aranan);
         eğer vektor_veya_azalt(eş) {
-            eğer yarım ve değil vektor_veya_azalt(vektor_alt(eş)) { ver i + 8; }
+            eğer değil tam_konum { ver i; }
+            // İlk dolu şeridi bit maskesinden seç. Boş bloklarda maske kurulmaz.
+            değişken m = vektor_maske(eş) olarak tam32;
+            eğer (m & 255) == 0 { i = i + 8; m = m >> 8; }
+            eğer (m & 15) == 0 { i = i + 4; m = m >> 4; }
+            eğer (m & 3) == 0 { i = i + 2; m = m >> 2; }
+            eğer (m & 1) == 0 { i = i + 1; }
             ver i;
         }
         i = i + 16;
@@ -809,9 +815,12 @@ genel işlev sozluk_karsilastir(a: metin, b: metin) -> tam32 {
 // [D-731] kod_noktalari — UTF-8 çöz, kod noktalarını diziye ekle.
 // Geçersiz bayt 65533 (U+FFFD) olur. [D-1091] Aşırı uzun yazım, vekil (U+D800..DFFF) ve U+10FFFF üstü de geçersizdir.
 genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
-    değişken L: tam32 = metin_uzunluk(s);
-    değişken d: Dizi<tam32> = dizi_olustur(L);
+    // Bayt dizisi uzunluğu zaten ölçtü. Üst sınırda yerleşiğin
+    // kırptığı bir bayt varsa önceki uzunluk denetimini koru.
     değişken bayt = metin_baytlari(s);
+    değişken L = dizi_boyut(bayt);
+    eğer L == 2147483646 { L = metin_uzunluk(s); }
+    değişken d: Dizi<tam32> = dizi_olustur(L);
     değişken i: tam32 = 0;
     // ASCII önekini tek sayılı döngüde genişlet.
     değişken sınır = 0;
@@ -821,11 +830,17 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
         eğer vektor_min(blok) >= 0 { sınır = sınır + 64; }
         değilse { tara = yanlış; }
     }
+    // Tam ASCII önekini tek seferde genişlet.
+    değişken dene = sınır;
+    iken L < 512 ve dene == sınır ve sınır <= L - 16 {
+        değişken parça: vektör<tam8, 16> = vektor_yukle(bayt, sınır);
+        dene = sınır + 16;
+        eğer vektor_min(parça) >= 0 { sınır = dene; }
+    }
     iken i < sınır {
         dizi_ekle(d, bayt[i] olarak tam32);
         i = i + 1;
     }
-    değişken dene = i;
     iken i < L {
         // İşaretli baytların tümü pozitifse bu 16 bayt tek başına
         // geçerli ASCII'dir. Karma grupta eski kod noktası kuralları geçerli.
