@@ -25,3 +25,10 @@ yalnız ilgili kapılar çalıştırılır.
    ölçümünde ikinci kabuk çağrısında tepe +65584, canlı farkı sıfırdı.
    İki eş uzunlukta ısınma komutundan sonra tepe de birebir aynı.
    Her toplamada ABI sayacı sabit. Seçici test_tumu verdi. 9,52 sn.
+
+5. Yerel Linux imajları, 256 MiB, bir vCPU, üç açılış. İlk ARM64
+   KVM denemesi 48.816/76.734 ns. RAM eşitlenince 46.658/75.228 ns.
+   İki PC konuğunda aynı 207 sayacı 64.101/312.908 komut. KEMGU'nun
+   ikinci sayacı 64.100. x86 KVM konak ARM64 olduğu için koşulmadı.
+   Seçici test_tumu verdi. calistir_kesme203, calistir_cekirdek200,
+   calistir_hizos186 ve calistir_onbellek197 seri geçti, atlama yok.

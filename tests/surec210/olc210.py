@@ -15,6 +15,21 @@ from olc207 import kabuk_ac, pc_ac, Console, SeriAkis, derle207, oku, KOK, govde
 from olc200 import olc
 
 
+def blok_eklenti(w):
+    # Dalga 207 tek simge kovası, çekirdek yüksek adresleri dahil.
+    subprocess.run(['cc', '-O2', '-Wall', '-Werror', '-shared', '-fPIC',
+                    D.parent/'cekirdek207/say207.c', '-o', w/'say.so'], check=True)
+    (w/'say').write_bytes(struct.pack('=12Q', 0, 1, 8, *([0]*9)))
+    return ['-plugin', f'{w}/say.so,yol={w}/say']
+
+
+def blok_sonuc(w):
+    n, _, _, _, *v = struct.unpack('=12Q', (w/'say').read_bytes())
+    assert n == 16 and min(v)>0, (n, v)
+    print('TCG', v)
+    return sorted(v)[4]
+
+
 def program(w, arm):
     s = govde(oku(KOK/'is.kem.in'), 'bekle186') + oku(D/'is.kem.in')
     if arm:
@@ -32,7 +47,7 @@ def eklenti(w, arm, kernel):
     giris, = struct.unpack_from('<Q', (w/'bos.elf').read_bytes(), 24)
     say = w/'say.bin'
     say.write_bytes(struct.pack('=3Q', arm, giris, topla)+bytes(8*(2+8*4*3)))
-    so = w/'say.so'
+    so = w/'evre.so'
     subprocess.run(['cc', '-O2', '-Wall', '-Werror', '-shared', '-fPIC', D/'say.c', '-o', so], check=True)
     return ['-plugin', f'{so},yol={say}']
 
@@ -50,6 +65,11 @@ def dene(w, arm, kvm, pc, imaj, cpu):
     os.environ['KEMGU_HIZLANDIRICI'] = 'auto' if kvm else 'tcg'
     elf = program(w, arm)
     ek = [] if kvm else eklenti(w, arm, imaj.with_suffix('.elf') if arm else pc/'k.elf')
+
+    if not kvm and not arm:
+        ek.extend(blok_eklenti(w))
+    if arm and kvm:
+        ek.extend(['-m', '256M'])
 
     def dogrula(q):
         tek, = q.call('query-cpus-fast')
@@ -82,6 +102,10 @@ def dene(w, arm, kvm, pc, imaj, cpu):
         return int(n)*1e9/hz/8
     t = pencere(w)
     print('başlat / ilk komut / bitir / topla', *t, flush=True)
+    if not arm:
+        blok = blok_sonuc(w)
+        assert abs(blok-sum(t[::3])) < sum(t[::3])//100
+        return blok
     return sum(t[::3])
 
 
