@@ -23,3 +23,9 @@ ekine göre yalnız kendi kapıları koşulur.
   eşliği geçti. Büyük boyda ağaç 35.517.279 → 25.606.796, Sudoku
   7.943.819 → 6.788.827 komut. Yedi dönüşümlü çiftin en kısa süreleri
   sırasıyla %13,9 ve %14,7 azaldı. 01.28.
+- [x] 3c · Erken dönüşlü tek dizili küçük döngünün hızlı kolunda üçlü
+  açma. Öncelik 6.520.213 → 5.902.280, olay 3.402.379 → 3.294.224
+  komut. Dönüşümlü çiftlerde süre oranı 0,950 ve 0,886. Seçici tam
+  takıma çıktı. Kurucu ile sınanan üç bağımsız bozma yalnız kendi
+  izini düşürdü. İlk kapalı kip denemesi tabanda da yazk buldu.
+  Üç erişim biçimini birlikte arayan ölçümle tekrar geçti. 01.32.
