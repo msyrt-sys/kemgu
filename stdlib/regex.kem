@@ -679,7 +679,8 @@ genel işlev derle(desen: metin) -> sonuç<Regex, metin> {
         }
     }
     değişken a: RxAyr = RxAyr {
-        desen: bayt, poz: 0, derinlik: 0, hatali: yanlış, mesaj: "",
+        desen: metin_baytlari(desen), poz: 0,   // ayrıştırıcı kendi kopyasını taşır
+        derinlik: 0, hatali: yanlış, mesaj: "",
         cr_alt: [], cr_ust: [], cls_bas: [], cls_adet: [], cls_ters: [],
         grup_say: 0
     };
@@ -990,10 +991,10 @@ işlev rx_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8>, ilk
                 iken r.op[pc] == 8 { pc = pc + 1; }
                 eğer r.op[pc] == 0 {
                     değişken h: vektör<tam8, 64> = vektor_doldur(r.a[pc] olarak tam8);
-                    değişken ara = doğru;
-                    iken ara ve L - poz >= 64 {
+                    değişken sür = doğru;
+                    iken sür ve L - poz >= 64 {
                         değişken v: vektör<tam8, 64> = vektor_yukle(b, poz);
-                        eğer vektor_veya_azalt(vektor_esit(v, h)) { ara = yanlış; }
+                        eğer vektor_veya_azalt(vektor_esit(v, h)) { sür = yanlış; }
                         değilse { poz = poz + 64; }
                     }
                 }
@@ -1336,14 +1337,15 @@ genel işlev degistir(r: &değişken Regex, s: metin, yeni: metin) -> metin {
         eğer e.uzunluk != dizi_boyut(y) { uyumlu = yanlış; }
     }
     eğer uyumlu {
+        değişken c: Dizi<tam8> = metin_baytlari(s);
         için e: esler {
             değişken j = 0;
             iken j < dizi_boyut(y) {
-                b[e.baslangic + j] = y[j];
+                c[e.baslangic + j] = y[j];
                 j = j + 1;
             }
         }
-        ver metin_baytlardan(b, 0, dizi_boyut(b));
+        ver metin_baytlardan(c, 0, dizi_boyut(c));
     }
     değişken cikti: Dizi<tam8> = [];
     değişken son: tam32 = 0;

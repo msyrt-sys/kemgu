@@ -4865,7 +4865,7 @@ kapi_sinifi_derleyici: \
 	calistir_alan_uyari calistir_anahtar_kelime_kapisi calistir_arayuz calistir_arm64_test \
 	calistir_artimli calistir_birim \
 	calistir_kullanici_metin \
-	calistir_bolge_tembel calistir_bolge_yonlendirme \
+	calistir_bolge_tembel calistir_bolge_yonlendirme calistir_bayt_gorunum \
 	calistir_cekirdek_onbellek calistir_bozma_taramasi calistir_uretken calistir_garanti calistir_inceleme calistir_abi_imza calistir_modul_cifti calistir_anotasyon calistir_esdeger calistir_check_kapisi \
 	calistir_codegen_bootstrap \
 	calistir_derleme_olcum calistir_dizi_sinir_test calistir_drf_gorunurluk \
@@ -5808,6 +5808,12 @@ calistir_tahliye_uret: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 test_tumu: calistir_tahliye_dongu
 calistir_tahliye_dongu: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@CC_ASAN="$(CC_ASAN)" ASAN_FLAGS="$(ASAN_FLAGS)" ASAN_RUN="$(ASAN_RUN)" bash test/tahliye_dongu_harness.sh
+
+# [D-1650] Bayt görünümü: IR sayımı, rastgele programlarda görünüm açık/kapalı eşit çıktı, ASan + her turda tahliye.
+.PHONY: calistir_bayt_gorunum
+test_tumu: calistir_bayt_gorunum
+calistir_bayt_gorunum: $(BUILD)/codegen$(EXE)
+	@CC_ASAN="$(CC_ASAN)" ASAN_RUN="$(ASAN_RUN)" python3 -B -X utf8 test/bayt_gorunum.py --derleyici "$<"
 
 .PHONY: calistir_x86_usb_cok_uc
 test_tumu: calistir_x86_usb_cok_uc
