@@ -179,6 +179,10 @@ class U:
         e = s.sec('s', 's', 's+k', 'k+s', 's+k-2', 's+3')
         uz = s.sec(e, e, f'{e}-m', f'{e}-1', f'{e}-k', f'{e}+1', 's', 's-1')
         sin = s.sec('n', 'n', 'dizi_boyut(c)', '9', 'm*2', '2147483640')
+        bas = s.sec(0, 0, 1, 'm', '0 - 1', 'k')
+        if s.z.random() < .35:   # 32 bitin ucu: koşulun sol yanı, sağ yanı ya da sayacın kendisi sarar
+            e, uz, sin, bas = s.sec(('s-u', 's-u', 'n', 'u'), ('s-u', 's-u-1', '2147483640', 'u+1'), ('s+u', 's+u', 'n', '60'), ('s+u', 's+u-u', 'n', 'u'), ('s', 's', 'n-u-u', '0'),
+                                    ('s+k', 's', '0-u-u', '0'), ('s', 's-u', 'n+u', 'u'), ('s+u', 's+u-u', 'm+u', '0'))
         kos = s.sec(f'{e} < {sin}', f'{e} < {sin}', f'z < 40 ve {e} < {sin}', f'{e} < {sin} ve {q}[{e}] != {q}[{uz}]', f'z < 25 ve {e} < {sin} ve {q}[{e}] % 5 != 3',
                     f'{q}[{uz}] != 4 ve {e} < {sin}')
         adim = s.sec('s = s + 1;', 's = s + 2;', f'eğer x % 3 == 0 {{ s = s + 1; }} değilse {{ s = s + {s.sec(2, 5)}; }}', 's = s + 1; eğer x > 7 { s = s + 1; }',
@@ -192,8 +196,9 @@ class U:
     değişken t: tam64 = 0;
     değişken k: tam32 = {s.sec(0, 0, 1)};
     değişken z: tam32 = 0;
+    değişken u: tam32 = 2147483600;
     iken k < 4 {{
-        değişken s: tam32 = {s.sec(0, 0, 1, 'm', '0 - 1', 'k')};
+        değişken s: tam32 = {bas};
         iken {kos} {{
             {(chr(10) + ' '*12).join(x for x in g if x)}
             t = t * 31 + x;

@@ -13685,6 +13685,11 @@ işlev mon_sor(p: &değişken Ayr, idx: tam32, yad: Dizi<metin>, once: metin, se
     değişken l0 = mon_ilk(p, son_cocuk(p, sec));
     değişken s0 = onl_sayac(p, s, 0);
     k = onl_ve(p, k, "icmp slt i64", l0, tam64_str(2147483647 - mon_artis(p, g, s, yanlış)));
+    // Koşul 32 bitte hesaplanır: iki yanın gerçek değeri de orada olmalı. Sarmış `E` ya da `L` koşulu geçer, 64 bitlik adres dizinin dışına düşerdi.
+    k = onl_ve(p, k, "icmp sge i64", l0, "0");
+    k = onl_ve(p, k, "icmp sle i64", e0, "2147483647");
+    // Sayacın kendisi de sarmaz: okuma anında `s` = E + (s0 - e0) < L + s0 - e0.
+    k = onl_ve(p, k, "icmp sle i64", onl_is(p, "add i64", l0, onl_is(p, "sub i64", s0, e0)), "2147483647");
     değişken an: Dizi<metin> = [];
     değişken ab: Dizi<metin> = [];
     değişken bn: Dizi<metin> = [];
