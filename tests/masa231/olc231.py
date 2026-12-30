@@ -58,14 +58,20 @@ def kaynak(s, rgb):
     return s
 
 
+def boyut(n):
+    return 0 < n <= 1572864
+
+
 def kos(arm, rgb=False, dosya=olc.KAYNAK):
-    os.environ['KEMGU_HIZLANDIRICI'] = 'tcg'
-    with TemporaryDirectory(dir='build', prefix='m231-') as td, \
+    with patch.dict(os.environ, KEMGU_HIZLANDIRICI='tcg'), \
+            TemporaryDirectory(dir='build', prefix='m231-') as td, \
             patch.dict(olc.OLAY, OLAY, clear=True), patch.dict(olc.KONTROL, KONTROL, clear=True), \
             patch.object(olc, 'kaynak', kaynak):
         w = Path(td).resolve()
         sonuc, _ = olc.kos(w, arm, olc.oku(dosya), rgb)
-        print('Ölçüm ELF', (w/'masaustu.elf').stat().st_size)
+        n = (w/'masaustu.elf').stat().st_size
+        print('Ölçüm ELF', n)
+        assert boyut(n), n
         return {ad: (n, ekran//4, alan//4) for ad, (n, ekran, _, alan, _) in sonuc.items()}
 
 

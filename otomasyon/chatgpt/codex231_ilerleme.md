@@ -34,3 +34,10 @@ Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı.
    yolu satır ve glif deseni önbelleğini atlıyor. Son karede yalnız bir
    tarafta son pikseli değiştirince karşılaştırıcı son çifti buldu.
    Seçici test_tumu. İki mimarinin 12 eski RGB özeti ayrıca alındı.
+
+6. 12.52 — calistir_masa231 ve masa231_pc yeşil. Konuk başına 12
+   tam çizim, 12 taban RGB özeti, 36 sınır bozması. İlk ARM süresi
+   çekirdeği de yeniden kurunca 78,98 sn oldu. İki geçici ELF hazırlığını
+   örtüştürdüm. Komutlar TCG'de, sayaç gerektirmeyen dizide hızlandırıcı
+   otomatik. Hazır çekirdek ve ELF isabeti ile 4,37 ve 8,38 sn.
+   Seçici test_tumu. Kapı haritası ve üretilenler kapanışta.
