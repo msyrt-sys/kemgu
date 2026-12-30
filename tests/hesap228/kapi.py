@@ -62,7 +62,32 @@ def matris():
     }
 
 
+def donusum():
+    import cmath
+
+    def cift(d):
+        return [x for z in d for x in (z.real, z.imag)]
+
+    def dft(d, ters):
+        n = len(d)
+        us = [cmath.exp((2j if ters else -2j)*math.pi*i/n) for i in range(n)]
+        return cift(sum(x*us[i*k % n] for i, x in enumerate(d))/(n if ters else 1)
+                    for k in range(n))
+
+    r = random.Random(229)
+    v = []
+    for n in (1,2,3,4,5,7,8,9,12,16,29,32,63,64,127,257,512,1024):
+        a = [complex(r.uniform(-1,1), r.uniform(-1,1)) for _ in range(n)]
+        for ters in (False, True):
+            v.append(("fft_karmasik", (cift(a),ters),dft(a,ters)))
+        d = [z.real for z in a]
+        v.append(("fft_gercek", (d,),dft(d,False)))
+    v.extend([("fft_karmasik", ([1],False),1), ("fft_gercek", ([],),1),
+              ("fft_gercek", ([1e308,1e308],),2), ("fft_gercek", ([0.0]*31,),[0.0]*62)])
+    return v, {"fft_gercek": ("dizi_ekle(a,x); dizi_ekle(a,0.0)", "dizi_ekle(a,x); dizi_ekle(a,1.0)"),
+               "fft_karmasik": ("c[2*m-j+1] = y", "c[2*m-j+1] = 0.0-y")}
+
 if __name__ == "__main__":
-    for ad, hazirla in [("seyrek", matris)]:
+    for ad, hazirla in [("fft", donusum), ("seyrek", matris)]:
         if len(sys.argv) == 1 or ad in sys.argv or sys.argv[1:] == ["--boz"]:
             sina(ad, *hazirla(), "--boz" in sys.argv)

@@ -10,3 +10,7 @@ Seçim önce çalıştırmasız okunur. Üretilmiş dosyalar sonda tek commit al
    Belge aracı sadece test_<modül>.kem çağrılarını tanıyor. Mevcut
    test_matris.kem değiştirilemediği için yeni kesirli matris ailesi
    seyrek modülünde. Tamsayı ailesi değişmedi.
+   Bölüm kapısı geçti. Seçili takım altın çıktıda 5 yeni kayıtla durdu.
+
+2. 11.02 · Doğrudan DFT ile iki yönde ve gerçek girdide 58 sınama.
+   Sanal sıfıra bir ekleme ve Bluestein kuyruğu işaretini tersleme kırmızı.
