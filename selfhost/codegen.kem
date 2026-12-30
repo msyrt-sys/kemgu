@@ -1259,6 +1259,8 @@ işlev hatali_bildir(p: &değişken Ayr) -> tam32 {
             eğer (b >= 32) ve (b != 127) ve (uz > 0) ve (o + uz <= dizi_boyut(p.kbayt)) {
                 ad = metin_baytlardan(p.kbayt, o, uz);
             }
+            // Ham metin ön denetimi tırnaksız r# biçimini iki belirtece ayırır.
+            eğer (b == 35) ve bitisik_mi(p, t - 1) ve metin_esit(lex_i(p, t - 1), "r") { ad = "r#"; }
             // '1 ! 2' belirsiz. Yalnız bir ifadenin başında olumsuzlama öner.
             eğer metin_esit(ad, "!")
               ve ((t == 0) veya ay_metin_listede(["ver", "eğer", "iken", "=", "(", "[", "{", ";", ",", "ve", "veya"], lex_i(p, t - 1)))
@@ -2304,6 +2306,10 @@ işlev parse_hata_konum(p: &değişken Ayr, kod: metin, sat: tam32, sut: tam32) 
     eğer metin_baslar(kod, "P") ve (p.imlec < dizi_boyut(p.t_ad)) ve (sat == sim_sat(p)) ve (sut == sim_sut(p)) {
         değişken yazim: metin = ilk_yazim(p, kod);
         eğer metin_uzunluk(yazim) > 0 { ek = ilk_ileti(yazim); }
+    }
+    eğer metin_esit(kod, "P001") ve sim_mi(p, "VER") { ek = "'ver' dosya düzeyinde kullanılamaz. Dönüş deyimini işlevin içine taşıyın."; }
+    eğer metin_esit(kod, "P013") ve sim_mi(p, "VEYA_BIT") ve (metin_uzunluk(ek) == 0) {
+        ek = "Kapanış parametresinin tipi eksik. Örneğin '|x: tam32| x' yazın.";
     }
     // G427: eşleş deyimi değer üretmez. Hata düğümünü ve kurtarma yolunu koru.
     eğer metin_esit(kod, "P010") ve sim_mi(p, "ESLES") {
@@ -25463,6 +25469,7 @@ işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
             }
             eğer metin_esit(kod, "P010") veya metin_esit(kod, "P051") veya metin_esit(kod, "P220")
               veya metin_esit(kod, "P319") veya metin_esit(kod, "T007") { ver dizi_al(p.ek_ad, k); }
+            eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "r#") { ver "Ham metin için r ve # işaretlerinden sonra çift tırnak koyun. Metni çift tırnak ve aynı sayıda # ile kapatın."; }
             eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "önek !") { ver ilk_ileti("!"); }
             eğer metin_esit(kod, "L013") { ver metin_birlestir("Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin: ", dizi_al(p.ek_ad, k)); }
             eğer metin_esit(kod, "RT004") veya metin_baslar(kod, "L") veya metin_baslar(kod, "CP") veya metin_baslar(kod, "CT")

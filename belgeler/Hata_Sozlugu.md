@@ -767,7 +767,7 @@ işlev f(){ 'a'; }
 
 ### L011
 
-Ham metin başında kare işaretinden sonra çift tırnak eksik. Bu yazımda tarayıcı kare işaretini reddeder.
+L011 ham metin okuyucusunun iç denetimidir. Tırnak yoksa tarayıcı bu okuyucuya girmez. Bitişik `r#` yazımında [L013](#l013) kare işaretini gösterir. Açılışta ve kapanışta aynı sayıda `#` kullanın.
 
 **İlk tanı** `L013`
 
@@ -1005,7 +1005,7 @@ işlev f(y: yetki<MMIO>){ mmio_oku32(y, 0); geri_al(y); }
 
 ### P000
 
-Özel bir kod kaydedilmezse ayrıştırıcı bu genel iletiyi kullanır. Eksik kapanış için bugün daha özel bir kod var.
+P000 ayrıştırıcının yedek iletisidir. Bu örnekte [P071](#p071) bloğun sonunda eksik olan `}` işaretini bildirir.
 
 **İlk tanı** `P071`
 
@@ -3236,7 +3236,7 @@ işlev f(){ değişken x: seçimlik<tam32> = hiç; }
 
 ### T015
 
-Kapanışın parametresi tipsiz. Ayrıştırıcı eksik iki noktada durur.
+T015 ileti tablosunda yer alır. Bu örnekte ayrıştırıcı [P013](#p013) ile eksik iki noktayı gösterir. İkinci `|` işaretinden önce parametrenin tipini yazın.
 
 **İlk tanı** `P013`
 
@@ -3334,7 +3334,7 @@ yapı S { x: tam32; } işlev g(r: &değişken S){ (*r).x = 1; }
 
 ### T023
 
-Dosya düzeyinde dönüş deyimi var. Ayrıştırıcı burada bir tanım bekler.
+T023 ileti tablosunda yer alır. Dosya düzeyinde `ver` yazınca ayrıştırıcı [P001](#p001) ile bir tanım ister. Dönüşü işlevin içine taşıyın.
 
 **İlk tanı** `P001`
 

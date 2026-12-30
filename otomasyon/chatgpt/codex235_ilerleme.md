@@ -11,3 +11,6 @@ Son paralel koşum kuralı geçerli. Her bölümde seçiciyi çalıştırmadan �
   221 koşucusunun taban ayrımını uygulayarak yeniden doğruladım.
   427p eski ikiliyle ileti sınamasında kırmızı, yeniyle yeşil. Geçerli deyim LLVM üretti.
   Diğer değişikliklerin izin incelemesi [221 notunda](../../docs/drivers/codex235_yamalar/221.md).
+- [x] 2 · 14.34 · Seçim tam takım. Dört sözlük çiftinin ilk kodu L013,
+  P013, P001, P071. İlk üçünde önceki ikili yeni ileti koşulunu kaçırdı.
+  Dört düzeltme de LLVM üretti. T040 tekrarı C235-013.

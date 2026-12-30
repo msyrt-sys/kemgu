@@ -9,4 +9,8 @@ def govde(s):
 ORNEK = {
     "esles": (govde("değişken x = eşleş 1 { _ => {} };"), govde("eşleş 1 { _ => {} }"),
               "P010", "eşleş", ("'eşleş' bir deyimdir", "kollara taşıyın")),
+    "ham": (govde("r#;"), govde('r#"a"#;'), "L013", "#", ("Ham metin", "çift tırnak", "aynı sayıda")),
+    "kapanis": (govde("|x| x;"), govde("|x: tam32| x;"), "P013", "| x;", ("Kapanış", "|x: tam32| x")),
+    "ver": ("ver;", govde("ver;"), "P001", "ver", ("'ver' dosya düzeyinde", "işlevin içine")),
+    "blok": ("işlev f(){", "işlev f(){}", "P071", "", ("Blok kapanmadı", "'}'")),
 }
