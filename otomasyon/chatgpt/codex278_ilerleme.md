@@ -29,3 +29,11 @@ dayanıklılık takımı yok. Şemsiye seçilirse bölüm kapıları kullanılı
    F düzenindeki S için yanlışlıkla nokta gönderdi. Sürücü tablosu
    Set 1 kodu 50, QMP m. Düzeltilmiş test 5/5, 5 sn (ELF isabeti).
    Üretim PC ELF 1.569.272 bayt. Seçici test_tumu önerdi.
+
+6. 02.56 · calistir_klavye278 5/5, 7 sn. İlk sürüklemede artı
+   imleci başlık metnini örttü. Tutma noktası metnin sağına alındı.
+   query-mice boş. Tablet eklenince QEMU Virtio Tablet reddedildi.
+   Geçici konukta altı bozma (ters sekme, 64 ve 1 piksel, sol ok,
+   harf, ters menü) 15 işte yedi ret verdi. Asıl konukta 15/15.
+   İlk ölçümde Dalga 261 ikinci açılış dalına girildi, saat dilimi
+   girdisi eklendi. Bozma aracında ikinci QMP dizini ayrıldı.

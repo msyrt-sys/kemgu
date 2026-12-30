@@ -74,6 +74,18 @@ def isaret(c):
         v(ad, 'shift')
     # İki eksende de 64 + 16 + 1. Konumun iki yanında artı imleci.
     pikseller(c, 'İşaretçi', (78, 81, r.BEYAZ), (81, 84, r.BEYAZ))
+    # Başlığı Boşluk ile tutup sağa bir adım sürükle, yerine geri getir.
+    # İmleç başlık metninin dışında kalsın.
+    v('right', 'ctrl')
+    v('right', 'ctrl')
+    for yon, dx in [('right', 16), ('left', 0)]:
+        for bas in (True, False):
+            c.q.call('input-send-event', {'events': [{'type': 'key', 'data': {
+                'down': bas, 'key': {'type': 'qcode', 'data': 'spc'}}}]})
+            if bas:
+                v(yon)
+                baslik(c, dx=dx)
+        c.hazir()
     v('esc')
     cubuk(c, 'TR-Q')
     baslik(c)
