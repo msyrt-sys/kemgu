@@ -446,8 +446,8 @@ tests/lig211/boz.py	20	?	aday	yaz(f, kaynak.replace(a, b))	?	?	?	?	?	Dolaylı ç
 tests/lig211/denetle.py	40	?	aday	yaz(f, s.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig211/denetle.py	76	?	aday	yaz(f, s.replace('yazdir_tam64(', 'eğer hesapla(metin_tam(arg_al(1)) olarak tam32) < 0 { ver 3; } yazdir_tam64('))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lig211/kanit.py	34	?	aday	yaz(f, kod.replace(a, b, 1))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/lig680/boz.py	50	?	aday	yaz(d/'boz.kem', kaynak.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/lig680/boz.py	60	?	aday	print(no, tur, ad, 'KIRMIZI, tohum', t, str(h).replace('\\n', ' ')[:110], flush=True)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/boz.py	65	?	aday	yaz(d/'boz.kem', kaynak.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/lig680/boz.py	75	?	aday	print(no, tur, ad, 'KIRMIZI, tohum', t, str(h).replace('\\n', ' ')[:110], flush=True)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/lsp153/sabotaj.py	8	editor/vscode-kemgu/istemci.js	-	character: p.character	character: p.character - 1	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	9	editor/vscode-kemgu/istemci.js	-	tanilar.set(d.uri, diagnostics.map	tanilar.set(d.uri, [].map	1	elle	dışarıda	evet	-
 tests/lsp153/sabotaj.py	10	editor/vscode-kemgu/istemci.js	-	version != null && version !== surum	false	1	elle	dışarıda	evet	-
@@ -800,6 +800,42 @@ tests/vektor205/olc205.py	63	?	aday	ek = OKU(K/'bul.kem').replace('işlev kullan
 tests/vektor205/olc205.py	71	?	aday	ek = OKU(K/'duzenle.kem').replace('işlev kullanici_main(', 'işlev asil(')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/vektor205/olc205.py	121	?	aday	'''.replace('kz_cntfrq()', 'kz_cntfrq()' if arm else '1')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/vektor205/olc205.py	144	?	aday	s = s.replace('/veri/', '/diskler/usb0p2/veri/')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	92	?	aday	ORNEK['420t'] = ORNEK['420i'].replace('iki([', 'iki::<tam64>([')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	94	?	aday	ORNEK[ad + 't'] = ORNEK[ad].replace('f = ||', f'f: işlev() -> {tip} = ||')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	98	?	aday	'398': ORNEK['398'].replace('-42,', '\"x\",'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	99	?	aday	'411': ORNEK['411'].replace('v: -42', 'v: \"x\"'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	100	?	aday	'411f': ORNEK['411f'].replace('v: -42', 'v: \"x\"'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	101	?	aday	'411k': ORNEK['411k'].replace('v: -42', 'v: \"x\"'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	102	?	aday	'412': ORNEK['412'].replace('s: 9', 's: \"x\"'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	103	?	aday	'412d': ORNEK['412d'].replace('[bir()]', '[\"a\"]'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	104	?	aday	'412s': ORNEK['412s'].replace('değer(bir())', 'değer(\"a\")'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	107	?	aday	'417d': ORNEK['417d'].replace('[[]]', '[[\"x\"]]'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	108	?	aday	'418': ORNEK['418'].replace('[1,', '[\"a\",'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	109	?	aday	'419': ORNEK['419'].replace('V([1,', 'V([\"a\",'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	110	?	aday	'419b': ORNEK['419b'].replace('V([])', 'V([\"a\"])'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	111	?	aday	'419k': ORNEK['419k'].replace('değer([1,', 'değer([\"a\",'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	112	?	aday	'420': ORNEK['420'].replace('&[1,', '&[\"a\",'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	113	?	aday	'421': ORNEK['421'].replace('|| [1,', '|| [\"a\",'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	114	?	aday	'421b': ORNEK['421b'].replace('|| []', '|| [\"a\"]'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	115	?	aday	'422': ORNEK['422'].replace('b: hiç', 'b: değer(1)'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	116	?	aday	'422b': ORNEK['422b'].replace('b: []', 'b: [\"a\"]'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	121	?	aday	'524': ORNEK['524'].replace('iken doğru', 'iken yanlış'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	122	?	aday	'524v': ORNEK['524'].replace('iken doğru {}', 'ver;'),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	128	?	aday	ORNEK['422v'] = ORNEK['422'].replace('a: 1', 'a: 8589934599').replace('x == 1', 'x == 8589934599')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	130	?	aday	ORNEK['415v'] = ORNEK['415'].replace('ye<T>(b:', 'ye<T>(q:').replace('kullan(b)', 'kullan(q)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	132	?	aday	ORNEK['420n'] = ORNEK['420i'].replace('iki([1], [2147483648])', 'iki([-1], [-2147483649])').replace('a == 2147483648', 'a == -2147483649')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	133	?	aday	ORNEK['420r'] = ORNEK['420i'].replace('ver b[0]', 'ver a[0]').replace('iki([1], [2147483648])', 'iki([2147483648], [1])')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	134	?	aday	RED['420i'] = ORNEK['420i'].replace('iki([', 'iki::<tam32>([').replace('a == 2147483648', 'a == 0')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	135	?	aday	RED['420n'] = ORNEK['420i'].replace('iki([1]', 'iki([\"a\"]').replace('a == 2147483648', 'doğru')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	149	?	aday	ORNEK['420c'] = ORNEK['420i'].replace('ver b[0]', 'ver b[1]').replace('[2147483648]', '[1, 2147483648]')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	150	?	aday	ORNEK['420g'] = ORNEK['420i'].replace('iki([1],', 'iki([1, 2147483648],')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	153	?	aday	ORNEK['423i'] = ORNEK['423b'].replace('[[], [1], [2]]', '[[], [], [8589934600]]').replace('== 2', '== 8589934600')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	154	?	aday	ORNEK['523y'] = ORNEK['523v'].replace('ver tamam(8589934599)', 'değişken y: tam64 = 8589934599; ver tamam(y)').replace('ver hata(-8589934599)', 'değişken y: tam64 = -8589934599; ver hata(y)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	159	?	aday	ORNEK['400o'] = ORNEK['400'].replace('m: tam64 =', 'm =')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	160	?	aday	ORNEK['420t2'] = ORNEK['420m'].replace('değişken r: tam64 = [42, 8589934599].ikinci();',	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	162	?	aday	ORNEK['424a'] = ORNEK['424'].replace('sec(|| d, || (42 olarak tam64))', '|| (42 olarak tam64)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	163	?	aday	ORNEK['427z'] = ORNEK['427v'].replace('A(42)', 'A(\"a\")')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yama221/ornekler.py	165	?	aday	ORNEK['524a'] = ORNEK['524l'].replace('değer(tamam(t)) => { ver kullan(t); } _ => { ver 0; }',	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yazma209/boz.py	32	?	aday	p.write_text(kaynak.replace(eski,yeni),encoding='utf-8',newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yol166/boz.py	28	?	aday	kopya = kurucu.replace('belge_bos()', 'yeni_yol()')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yol166/boz.py	34	?	aday	p.write_text(s.replace(once, sonra), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
