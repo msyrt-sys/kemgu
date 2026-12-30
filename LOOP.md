@@ -7489,3 +7489,5 @@
 - [ ] G632 [M]: sabit tamsayı dizisi literali öğe öğe `dizi_ekle` ile kurulur (768 sözcüklük taban tablosu her işlemde yeniden); durağan veri ve tek kopya yeterdi.
 - [ ] G633 [S]: `docs/drivers/codex198_lig.tsv` kripto satırları bu değişiklikten önceki ölçümdür; yeniden ölçülmedi.
 - [ ] G634 [S]: gizli yereller ve bölge belleği iş bitince silinmez (eskiden de öyleydi).
+- **30.12 · D-1627 (hız, C202-002):** `metin_birlestir(metin_birlestir(a, b), c)` ve dörtlüsü konakta tek ayırmayla yazılır (`birles_uret`, `kdl_metin_uc_r`/`dort_r`); ilk ikiden sonraki parça yan etkisiz değilse eski yol. Üçlü 22 → 13 ns.
+- **30.12 · D-1628 (hız, C202-003):** satır kipinde `dosya_parca_oku` boş yere `fgets` ile okur; NUL'lu satırın boyu LF dolgusuyla bulunur. Kısa satır 2 kat, 4 KB satır en az 3 kat. Satırın ortasındaki aygıt hatasında o çağrının baytları geri verilmeyebilir (sonuç yine -2).

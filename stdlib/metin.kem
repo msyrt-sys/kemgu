@@ -73,7 +73,7 @@ genel işlev birlestir(a: metin, b: metin) -> metin {
 
 // Uc metni birlestir.
 genel işlev birlestir_uc(a: metin, b: metin, c: metin) -> metin {
-    ver birlestir(birlestir(a, b), c);
+    ver metin_birlestir(metin_birlestir(a, b), c);
 }
 
 // Kes (substring) — [baslangic, baslangic+uzunluk) byte aralik.

@@ -554,6 +554,22 @@ static const char *kdl_metin_birlestir_b(KdlBolge *kdl_b, const char *a, const c
 const char *kdl_metin_birlestir(const char *a, const char *b) { return kdl_metin_birlestir_b(kdl_global_bolge_al(), a, b); }
 const char *kdl_metin_birlestir_r(KdlBolge *rho, const char *a, const char *b) { return kdl_metin_birlestir_b(rho ? rho : kdl_global_bolge_al(), a, b); }
 
+/* Derleyicinin tek ayırmaya indirdiği `birlestir(birlestir(a, b), c)` ve dörtlüsü (codegen.kem `birles_uret`); `n` 3 ya da 4.
+ * Boy denetimi iç içe çağrıların sırasıyla yapılır: aynı ileti, aynı eşik. */
+static const char *metin_cok(KdlBolge *rho, const char *const *v, int n) {
+    size_t boy[4], t = 0;
+    char *r, *w;
+    for (int i = 0; i < n; i++) { boy[i] = v[i] ? strlen(v[i]) : 0; t += boy[i]; if (i) t = kdl_metin_boyu(t); }
+    r = (char *)kdl_bolge_ayir(rho ? rho : kdl_global_bolge_al(), t + 1);
+    if (!r) return NULL;
+    w = r;
+    for (int i = 0; i < n; i++) if (boy[i]) { memcpy(w, v[i], boy[i]); w += boy[i]; }
+    *w = '\0';
+    return r;
+}
+const char *kdl_metin_uc_r(KdlBolge *rho, const char *a, const char *b, const char *c) { const char *v[3] = { a, b, c }; return metin_cok(rho, v, 3); }
+const char *kdl_metin_dort_r(KdlBolge *rho, const char *a, const char *b, const char *c, const char *d) { const char *v[4] = { a, b, c, d }; return metin_cok(rho, v, 4); }
+
 /* [D-1135] `s = metin_birlestir(s, x)`: derleyici `d->kap`i yalniz `s` bu islevin eklemesinden cikan tamponu gosteriyor
  * ve baska yerden gorulemiyorsa sifirdan farkli birakir (codegen.kem `br_topla`). O zaman x sona yazilir; tampon dolunca
  * eski boyu kadar pay birakilir. Bolge ya da adres tutmuyorsa sahiplik yoktur: tam boy kopya (kdl_metin_birlestir ile ayni). */
@@ -2427,6 +2443,18 @@ int32_t kdl_dosya_bayt_yaz(uint64_t h, int32_t b) {
  * Hiç bayt alınamadıysa dosya sonu -1, hata -2 (`dosya_bayt_oku` ile aynı ayrım; NULL tutamaç ve `en <= 0` da -2).
  * `satir`: ilk LF eklenir ve durulur, sonrası tutamaçta kalır. Yarıda kalan okumanın hatası dosyada işaretlidir: bu çağrı
  * alınanı, sonraki çağrı -2 döner. Dolu dizi, dosyada bayt varken büyür: sonda boşuna büyütme olmaz. */
+
+/* Satırın en çok `en` baytını dizinin boş yerine `fgets` ile alır; okunan sayı, dosya sonu ya da hatada 0. `fgets` boyu söylemez ve
+ * satırda NUL olabilir: alan önce LF ile doldurulur, ilk LF'nin ardındaki NUL satır sonunu, önündeki NUL dosya sonunu gösterir. */
+static int32_t satir_parca(FILE *f, char *p, int32_t en) {
+    char *s;
+    memset(p, '\n', (size_t)en);
+    if (!fgets(p, en, f)) return 0;
+    s = (char *)memchr(p, '\n', (size_t)en);
+    if (!s) return en - 1;
+    if (s + 1 < p + en && s[1] == '\0') return (int32_t)(s - p) + 1;
+    return (int32_t)(s - p) - 1;
+}
 int32_t kdl_dosya_parca_oku(KdlBolge *rho, uint64_t h, KdlDizi *d, int32_t en, int32_t satir) {
     KdlYuva *y;
     FILE *f;
@@ -2438,7 +2466,22 @@ int32_t kdl_dosya_parca_oku(KdlBolge *rho, uint64_t h, KdlDizi *d, int32_t en, i
     f = (FILE *)y->nesne;
     KDL_DOSYA_KILITLE(f);
     if (satir || d->eleman_byte != 1) {   /* göze genişliği başlıktan (D-778) */
-        while (n < en && !(satir && c == '\n') && (c = KDL_DOSYA_BAYT(f)) != EOF) {
+        int32_t parca = 128;
+        while (n < en && !(satir && c == '\n')) {
+            int32_t yer = d->eleman_byte == 1 ? d->kapasite - d->boyut : 0;
+            if (yer > parca) yer = parca;
+            if (yer - 1 > en - n) yer = en - n + 1;
+            if (yer >= 16 && !ferror(f)) {   /* boş yer varken blok hâlinde; büyütme eski yolda */
+                int32_t k = satir_parca(f, (char *)d->veri + d->boyut, yer);
+                if (k <= 0) break;
+                d->boyut += k; n += k;
+                c = ((uint8_t *)d->veri)[d->boyut - 1];
+                if (parca < 4096) parca *= 2;
+                continue;
+            }
+            if ((c = KDL_DOSYA_BAYT(f)) == EOF) break;
+            if (c != '\n' && d->eleman_byte == 1 && d->boyut == d->kapasite && d->kapasite < 128 && en - n > 16)
+                kdl_dizi_buyut(rho, d, 128, 1);   /* kısa satırı bayt bayt büyütme */
             kdl_dizi_ekle_tam(rho, d, c);
             n++;
         }
