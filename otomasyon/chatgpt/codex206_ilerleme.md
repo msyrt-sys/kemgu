@@ -51,3 +51,14 @@ tüm konumlar, ilk değiştirme ve Z31 sırasıyla 1,11×, 1,99×, 1,15×,
 Beş aramanın her birinde üç boyda tarihsel C, memmem ve düz döngü
 eşliği geçti. 206 ölçümünde ilk çağrı süresine bağlı farklı tekrar
 sayıları yerine eşit yük kullanılıyor. 198 ve 202'nin kipi değişmedi.
+
+## 4. Eşitlik ve karşılaştırma
+
+03.16 · Seçici tam takım önerdi. Dizi ve sayı gruplarında 100000'er
+tur ve 1 MiB geçti. hiz175, lig202 (iki eşitlik ve sıralama bozmaları
+dahil), dizi_uzat 7/7 geçti. Dizi sınır testinin ilk koşumunu durdurdum.
+Sıfır katı sınır sistemin döküm yardımcısını başlatıyordu. Depodaki
+panik182 tarifinin bir baytlık sınırıyla tekrar 142/142 geçti.
+16 öğeye kadar tek döngü, artanlarda örtüşen son blok kullanıldı.
+64 B'de eşitlik 1,45× ve 1,35×, karşılaştırma 7,46×. Uzun yolu
+bölen deneme 0,15× oldu ve atıldı. Ayrı yardımcıyla 8 KiB 1,02×.
