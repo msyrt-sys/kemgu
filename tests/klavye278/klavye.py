@@ -124,6 +124,34 @@ def pencere(c):
     baslik(c, 'Terminal 2', 2, 8, 16)
 
 
+def yardim(c):
+    v = c.vurus
+    v('f1', 'alt')
+    v('down')
+    v('down')
+    v('tab', 'shift')
+    v('ret')
+    baslik(c, 'Dosyalar', 2)
+    v('f1')
+    m.hucre(c, *r.hucre(2), 'Ctrl+F Ara', satirlar=12, sure=4)
+    v('esc')
+    v('f7')
+    v('f1')
+    m.hucre(c, *r.hucre(2), 'F9 Boşalt', satirlar=6, sure=4)
+    v('esc')
+    v('f4', 'alt')
+    baslik(c)
+    v('f1', 'meta_l')
+    m.hucre(c, *r.yalin(2), 'Türkçe klavye düzenleri', sure=4)
+    v('spc', 'alt')
+    v('ret')
+    baslik(c)
+    v('tab', 'alt')
+    m.hucre(c, *r.yalin(2), 'Türkçe klavye düzenleri', sure=4)
+    v('esc')
+    baslik(c)
+
+
 def kos(w, kaynak, isler):
     elf = w/'masaustu.elf'
     m.derle('build/codegen', kaynak, elf, arm=True)
@@ -155,4 +183,4 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     with TemporaryDirectory(dir='build', prefix='k278-') as td:
-        kos(Path(td).resolve(), KAYNAK, [kutu, isaret, pencere])
+        kos(Path(td).resolve(), KAYNAK, [kutu, isaret, yardim, pencere])

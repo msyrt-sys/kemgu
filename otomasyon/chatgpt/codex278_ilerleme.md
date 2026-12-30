@@ -19,3 +19,7 @@ dayanıklılık takımı yok. Şemsiye seçilirse bölüm kapıları kullanılı
    geri getirme, Tab ve ters Tab, Esc ve seçili çarpıdan kapatma.
    Üretim ELF'i ile 3/3 iş, toplam 12 RGB kontrolü. Seçici test_tumu
    önerdi, paralel ek nedeniyle çalıştırılmadı.
+
+4. 02.50 · Menüde ters sekme, Dosyalar ve çöpte ayrı F1, Super+F1
+   ve yardım penceresinden küçültme geçti. Üretim ARM64 QEMU
+   4/4, 27 sn. Seçici test_tumu önerdi. Önceki bölüm 28 sn.
