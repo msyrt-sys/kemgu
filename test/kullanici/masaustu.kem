@@ -5177,10 +5177,11 @@ işlev dosya_liste_uzantili(yol: metin,is: tam64,uzanti: metin) -> seçimlik<Diz
     değişken xs: Dizi<MasaDosyaGirdi> = [];
     değişken izin: mantıksal=sis_dosya_kipi(yol)>=0;
     değişken n: tam64=sis_dizin_oku(fd,is,4096);
-    iken n>0 ve dizi_boyut(xs)<1024 {
+    değişken filtre: mantıksal=metin_uzunluk(uzanti)>0;
+    iken n>0 {
         değişken i: tam64=0;
         değişken bas: tam64=0;
-        iken i<n ve dizi_boyut(xs)<1024 {
+        iken i<n {
             eğer sis_bayt_al(is+i)==10 {
                 değişken diz: mantıksal=i>bas ve sis_bayt_al(is+i-1)==47;
                 değişken son: tam64=i;
@@ -5190,11 +5191,14 @@ işlev dosya_liste_uzantili(yol: metin,is: tam64,uzanti: metin) -> seçimlik<Diz
                     // uzunluğunu ölçerken sonraki yüzlerce adı tekrar tarama.
                     sis_bayt_koy(is+son,0);
                     değişken ad: metin=metin_kes(sis_dize(is+bas),0,(son-bas) olarak tam32);
-                    eğer metin_uzunluk(uzanti)==0 veya (değil diz ve belge_uzanti(ad,uzanti)) {
+                    eğer değil filtre veya (değil diz ve belge_uzanti(ad,uzanti)) {
+                        // Eksik listeyle Ctrl+A tüm dizini seçmiş gibi görünmesin.
+                        eğer dizi_boyut(xs)>=2048 { sis_kapat(fd); ver hiç; }
                         değişken kip: tam32=-1;
-                        // Tam yol dizin listesiyle yaşar. Açılan belge kendi kopyasını alır.
+                        // Yalnız izin sütunu ve müzik listesi tam yolu saklar.
+                        // Diğerlerinde dosya_secili yolu açılışta kurar.
                         değişken tam_yol: metin="";
-                        eğer izin veya değil diz { tam_yol=dosya_yol(yol,ad); }
+                        eğer izin veya filtre { tam_yol=dosya_yol(yol,ad); }
                         // İzin sütununun varlığını ilk kayıt belirler.
                         // Kalan kipler ilk görünüşlerinde yüklenir.
                         eğer izin {

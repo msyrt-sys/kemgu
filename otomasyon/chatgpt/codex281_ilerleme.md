@@ -10,3 +10,5 @@ seçici test_tumu döndürüyor. Bölümlerde doğrudan kendi kapımı koştum.
 02.44 · 2 · Yeni dört işlemin dördü tabanda kırmızı (EXDEV -18). Akış ve yayın sonrası silmeyle 44/44, FAT iki kopya ve FSInfo, debugfs rdump ve e2fsck -fn geçti (26,55 sn).
 
 02.45 · 3 · 50/50 (33,40 sn). Sıfır boş blok ve salt okunur bağda hem F5 hem F6 doğru iletiyi verdi. Yazılamayan kaynak geri dönüşü, sonraki başarılı kopya, iki fsck, boş blok/inode ve salt imaj eşliği geçti. Yeni ürün değişikliği gerekmedi.
+
+02.48 · 4 · 2.000 uzun kayıt ARM FAT sektör sınırına takıldı. 126 sektörlük kısa adlarla eski kesme 51/55, 2048 sınırı 55/55. Açılış 9740533 → 8822450 kullanıcı komutu, %9,43 kazanç. Tam koşum 41,12 sn.

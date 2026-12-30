@@ -15,7 +15,9 @@ AD = 'İğde ağacı ve çiçekleri üzerine uzun bir çalışma.txt'
 UZUN = 'İstanbul-' + 'güneşli-çığ-'*10 + 'son.txt'
 DIS = {UZUN: bytes(range(256))*17, 'boş.txt': b''}
 SET = {'z.txt': b'z', 'a.txt': b'Ankara', 'aa.txt': bytes(range(256)), AD: 'gün ışığı'.encode()}
-VERI = {'set': SET, 'out': {}, 'dup': {'aa.txt': b'eski'}, 'cop': {'iki.txt': b'iki', 'bir.txt': b'bir'},
+ADET = 2000
+BUYUK = {f'F{i:04}.TXT': b'' for i in range(ADET)}
+VERI = {'liste': BUYUK, 'set': SET, 'out': {}, 'dup': {'aa.txt': b'eski'}, 'cop': {'iki.txt': b'iki', 'bir.txt': b'bir'},
         'bos': {}, 'hedef': {}, 'al': {}, 'gel': {}}
 ALT, UST, SIL = 336, 328, 339  # Set 1, Dalga 254
 TUM = ctrl('a')
@@ -79,6 +81,13 @@ def senaryolar():
     yield 'dolu_tasi', [ESC, 64, '/mnt/d/yeni', ENTER], RET_DOLU+' ve sis_bilgi("/ev/set/z.txt",is)==0'
     yield 'salt_kaynak', [ALT_F4, '@/mnt/r/ver', TUM, 64, '/ev/out', ENTER], RET_SALT+' ve dizi_boyut(d.girdiler)==2'
     yield 'toparlan', [ESC, HOME, 63, '/mnt/y/deneme', ENTER], TAM
+
+
+    yield 'd2000_ac', [ALT_F4, '@/ev/liste'], f'dizi_boyut(d.girdiler)=={ADET} ve d.ust==0'
+    yield 'd2000_son', [END], f'd.sec=={ADET-1} ve d.ust+dosya_gorunur(&t)=={ADET} ve kag_esit(dizi_al(d.girdiler,d.sec).ad,"{list(BUYUK)[-1]}")'
+    yield 'd2000_yukari', [329], f'd.sec=={ADET-1}-dosya_gorunur(&t) ve d.ust==d.sec'
+    yield 'd2000_asagi', [337], f'd.sec=={ADET-1} ve d.ust+dosya_gorunur(&t)=={ADET}'
+    yield 'd2000_bas', [HOME], 'd.sec==0 ve d.ust==0 ve kag_esit(dizi_al(d.girdiler,0).ad,"F0000.TXT")'
 
 
 RET_SALT = 't.kutu.tur==KUTU_HATA ve kag_esit(d.ileti,"Bölüm salt okunur")'
@@ -168,20 +177,44 @@ def kaynak(s, dizi):
     return degis(s, 'değilse { r=sis_terminal_olay(olay,ms); }', giris+ac)
 
 
+def kisa_adlar(fat):
+    # Her iki yuvalık LFN + kısa ad çiftinin yerine iki gerçek 8.3
+    # kaydı koy. (2000+2)*32 bayt = 126 sektör, ARM sınırı 128.
+    from dalga12_fat import Fat
+    f = Fat(fat.read_bytes())
+    k = f.directory(f.root)['LISTE'][0]
+    kayit = bytearray(f.chain(k))
+    assert len(kayit) == ((ADET+3)*32+511)//512*512
+    with fat.open('r+b') as out:
+        for i, ad in enumerate(BUYUK):
+            giris = kayit[96:128]
+            assert giris[11] == 32 and not any(giris[26:])
+            giris[:11] = (ad[:-4].ljust(8)+'TXT').encode('ascii')
+            kayit[(i+2)*32:(i+3)*32] = giris
+        # surec_imaj.zincir bu dizine ardışık kümeler ayırır.
+        out.seek((f.first+k-2)*512)
+        out.write(kayit)
+    assert set(Fat(fat.read_bytes()).get('/LISTE')) == set(BUYUK) | {'.', '..'}
+    subprocess.run(['fsck.fat', '-n', fat], check=True)
+
+
 def denetle(fat):
     fat.verify_info()
     for dizin, dosyalar in {**VERI, 'bos': {'çığ.txt': SET['z.txt']}, 'al': DIS, 'gel': DIS, '.cop': {}}.items():
         kok = '/'+(dizin.upper() if dizin in VERI else dizin)
         adlar = set(fat.get(kok)) - {'.', '..'}
         assert adlar == dosyalar.keys(), (kok, adlar, dosyalar.keys())
+        girdiler = fat.get(kok)
         for ad, veri in dosyalar.items():
-            assert fat.get(kok+'/'+ad) == veri, (kok, ad)
+            kume, boy, diz = girdiler[ad]
+            assert not diz and boy == len(veri), (kok, ad)
+            assert (fat.chain(kume)[:boy] if kume else b'') == veri, (kok, ad)
 
 
 def kos(w, s, olc=False):
     dizi = list(senaryolar())
     adlar = [a for a, _, _ in dizi]
-    assert len(set(adlar)) == len(dizi) == 50
+    assert len(set(adlar)) == len(dizi) == 55
     p = w/'masaustu.kem'
     p.write_text(kaynak(s, dizi), encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
@@ -192,7 +225,9 @@ def kos(w, s, olc=False):
     fat = w/'veri.fat'
     subprocess.run(['mkfs.fat', '-F', '32', '-s', '1', fat], check=True)
     veri['sistem'] = {'kullanicilar': kur.kayit('yon', 0, 0, 'deneme43')}
+    veri['liste'] = dict(list(BUYUK.items())[::2])
     kur.dosyali_fat(fat, veri, bos_taban=bytearray(fat.read_bytes()))
+    kisa_adlar(fat)
     y = ext_kur(w)
     dolu = doldur(w)
     esp, _, yaz, salt, dar = kur.gpt(disk, [(w/'esp.fat', 0, kur.ESP), (fat, 0, kur.DATA),
