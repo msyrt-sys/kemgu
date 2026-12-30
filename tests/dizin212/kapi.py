@@ -16,13 +16,13 @@ D = Path(__file__).parent
 YOKLAMA = {'vblk_flush', 'vblk_zincir'}
 ISLER = dict(ekle=16, rastgele=32, tasi=1, dizin=16, kucuk=100, sil=100, liste=1000, ac=1, yok=1)
 # Milyon komut. ARM'da aygıtı bekleyen iki döngü sayılmaz, süreleri konağa bağlı.
-# Tavan, 30 Aralık ölçümünün yaklaşık bir çeyrek üstü. Eski kod bunun 2-5 katıydı.
+# Tavan, dalga 220 ölçümünün yaklaşık bir çeyrek üstü.
 # Yazma ve FLUSH sayısı tavan değil: bir eksik de bir fazla da hatadır.
 TAVAN = {
-    'arm': dict(ekle=(13, 246, 96), rastgele=(53, 624, 192), tasi=(2.5, 27, 11), dizin=(3.1, 160, 96),
-                kucuk=(44, 1528, 912), sil=(18, 900, 500), liste=(5.2, 0, 0), ac=(2.7, 0, 0), yok=(2.6, 0, 0)),
-    'pc': dict(ekle=(39, 379, 114), rastgele=(119, 1046, 228), tasi=(9, 47, 17), dizin=(20, 214, 116),
-               kucuk=(184, 2142, 1212), sil=(96, 1206, 604), liste=(10, 0, 0), ac=(6.4, 0, 0), yok=(5.8, 0, 0)),
+    'arm': dict(ekle=(8.7, 246, 96), rastgele=(26, 624, 192), tasi=(1.5, 27, 11), dizin=(2.9, 160, 96),
+                kucuk=(32, 1528, 912), sil=(12.5, 900, 500), liste=(5.2, 0, 0), ac=(2.3, 0, 0), yok=(2.3, 0, 0)),
+    'pc': dict(ekle=(21, 379, 114), rastgele=(58, 1046, 228), tasi=(8, 47, 17), dizin=(11.5, 214, 116),
+               kucuk=(90, 2142, 1212), sil=(44, 1206, 604), liste=(10, 0, 0), ac=(5.6, 0, 0), yok=(5.8, 0, 0)),
 }
 
 
@@ -48,6 +48,11 @@ def esle(w):
         ('ara', 'fs/fat32_ara', 'ver s==d.saglama;', 'ver doğru;', {4, 5}),
         ('ara', 'fs/fat32_ara', 'eğer oku_u8(b,a+j)==0 { ver 3; }', '', {4, 5}),
         ('ara', 'fs/fat32_ara', 'değilse { g.tutulu=doğru; }', 'değilse { }', {9}),
+        ('ara', 'fs/fat32_ara', 'eğer değil ara_temiz8(w) veya değil ara_temiz8(u) { ver yanlış; }', '', {4, 5}),
+        ('ara', 'fs/fat32_ara', 'eğer (e&0x08000000)!=0 { ver yanlış; }', '', {4, 5}),
+        ('ara', 'fs/fat32_ara', 'eğer a!=0 ve d.bas==i ve ara_atla', 'eğer a!=0 ve ara_atla', {4, 5}),
+        ('ara', 'fs/fat32_ara', 'ver ara_buyuk8(w)!=s.govde', 'ver w!=s.govde', {4, 5}),
+        ('ara', 'fs/fat32_ara', 'yanlış; d.bas=i+1; }\n          değilse {', 'yanlış; }\n          değilse {', {3}),
         ('bayt', 'ortak/bayt', '            bayt_boyut_koy(hedef,n);\n', '', {1}),
         ('bayt', 'ortak/bayt', '+(yer olarak tam64);\n            eğer ((src|dst)', ';\n            eğer ((src|dst)', {4}),
     ):

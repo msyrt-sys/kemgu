@@ -67,7 +67,7 @@ kullan drivers::fs::dosya_kilit::{ DosyaKilidi, DosyaKilitAnahtari, dosya_kilit_
 
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kesik: mantıksal; }
 yapı KabukDisk {
-    okuma: AbOkuma;
+    okuma: AbOkuma; izler: Dizi<tam64>;
     elf_ag: Dizi<AvElfAg>;
     // KEMRAM73 için sektör -> yuva tablosu ve açılış ömürlü değişiklikler.
     ram_ilk: tam64; ram_yuva: Dizi<tam32>; ram_veri: Dizi<dtam8>;
@@ -139,6 +139,14 @@ işlev av_isabet(o: AbOkuma,lba: tam64) -> Dizi<dtam8> {
     değişken b: Dizi<dtam8> = dizi_olustur(512);
     av_bayt::bayt_ekle(b,o.veri,ab_yuva(lba)*512,512);
     ver b;
+}
+işlev kd_isabet(d: &değişken KabukDisk,indeks: tam32,lba: tam64) -> seçimlik<Dizi<dtam8>> {
+    eğer indeks!=0 { ver hiç; }
+    eşleş av_nesil(d) { hata(e)=>{ver hiç;} tamam(nesil)=>{
+        eğer değil ab_gecerli(d.okuma,lba,nesil) { ver hiç; }
+        güvensiz { eğer değil ab_geometri(d.taban,nesil.nesil olarak tam32) veya lba>=ab_geo_kap { ver hiç; } }
+        ver değer(av_isabet(d.okuma,lba));
+    } }
 }
 // Bütün parçalar tamamlanmadan ve nesil yeniden doğrulanmadan yayımlama.
 işlev av_oku_koy(d: &değişken KabukDisk,lba: tam64,n: tam32,nesil: AbNesil) -> sonuç<Dizi<dtam8>,metin> {
@@ -287,7 +295,7 @@ işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
     değişken etiket: Dizi<tam64> = dizi_olustur(AB_YUVA*4);
     iken dizi_boyut(etiket)<AB_YUVA*4 { dizi_ekle(etiket,-1); }
     değişken o: AbOkuma=AbOkuma {etiket:etiket,veri:av_bayt::bayt_sifir(AB_YUVA*512)};
-    değişken d: KabukDisk = KabukDisk {okuma:o,elf_ag:[],ram_ilk:0,ram_yuva:[],ram_veri:[],taban:base,baglar:[],kok:-1,ram:ramfs_yeni(0,0),ram_bag:-1,gizli_ram:yanlış,cwd:"/",
+    değişken d: KabukDisk = KabukDisk {okuma:o,izler:kv_iz_yeni(),elf_ag:[],ram_ilk:0,ram_yuva:[],ram_veri:[],taban:base,baglar:[],kok:-1,ram:ramfs_yeni(0,0),ram_bag:-1,gizli_ram:yanlış,cwd:"/",
         oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],kilitler:dosya_kilit_yeni(8*13)};
     eşleş ab_bolumler(base) { hata(e) => { ver hata(e); } tamam(ps) => {
         için p: ps {
@@ -527,12 +535,7 @@ işlev av_fat_ayni(k: KabukBag,p: Dizi<FatDegisiklik>,s: FatDegisiklik,eski: Diz
     eğer adet!=1 { ver yanlış; }
     için b: eski {
         eğer b.lba==s.lba ve dizi_boyut(b.veri)==512 {
-            değişken i: tam32=0;
-            iken i<512 {
-                eğer dizi_al(b.veri,i)!=dizi_al(s.veri,i) { ver yanlış; }
-                i=i+1;
-            }
-            ver doğru;
+            ver ab_bayt::bayt_esit(b.veri,s.veri);
         }
     }
     ver yanlış;
@@ -685,10 +688,12 @@ işlev av_fat_planla(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,islem: Fat
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {
         değişken f: FatSektor = fat;
         değişken i: tam32=0;
+        kv_iz_isit(d,k,&değişken f);
         iken i<=fat_sektor_butcesi(k.bpb) {
             eşleş fat_akis_plan(&değişken f,y.yol,islem,akis) {
                 hata(e) => { eğer f.gerekli<0 { ver hata(e); } }
                 tamam(p) => {
+                    kv_iz_kaydet(d,k,&f);
                     değişken once: tam64=0;
                     güvensiz { once=vblk_yazim; }
                     eşleş av_fat_islem(d,k,p,f.kayitlar) {

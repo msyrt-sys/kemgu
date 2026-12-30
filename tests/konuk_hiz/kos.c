@@ -42,6 +42,21 @@ static int bellek(void) {
         for (int i = 0; i < 16 + he; i++) OL(hedef[i] == 0xEE);
         for (int i = 16 + he + n; i < 256; i++) OL(hedef[i] == 0xEE);
     }
+    // memmove iki yönde örtüşür, memset komşu bayta değmez; ikisi de sayfa ucunda.
+    static unsigned char model[400];
+    for (int n = 0; n <= 140; n++) for (int bas = 0; bas < 8; bas++) for (int kay = -72; kay <= 72; kay++) {
+        unsigned char *k = o + s - 72 - n - bas, *h2 = k + kay;
+        unsigned char *t = k - 80;
+        long boy = o + s - t;
+        for (long i = 0; i < boy; i++) model[i] = t[i] = (unsigned char)(i * 29 + n);
+        memmove(model + (h2 - t), model + (k - t), (size_t)n);
+        OL(k_memmove(h2, k, n) == h2);
+        OL(!memcmp(t, model, (size_t)boy));
+        if (kay) continue;
+        memset(model + (k - t), bas * 40, (size_t)n);
+        OL(k_memset(k, bas * 40, n) == k);
+        OL(!memcmp(t, model, (size_t)boy));
+    }
     for (int n = 0; n <= 70; n++) for (int ka = 0; ka < 9; ka++) for (int ek = 0; ek < 2; ek++) {
         char *k = ek ? (char *)o + ka : (char *)o + s - n - 1;
         memset(o, 0xC3, (size_t)s);   // NUL'dan sonrası dolu; yüksek bitli bayt ve 0x01 yanlış alarm biçimleri

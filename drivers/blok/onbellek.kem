@@ -120,11 +120,20 @@ genel işlev onbellek_koy(c: &değişken Onbellek, lba: tam64, b: Dizi<dtam8>, k
 }
 genel işlev onbellek_kirli(c: &değişken Onbellek) -> tam32 { ver c.kirli_adet; }
 genel işlev onbellek_plan(c: Onbellek) -> Dizi<OnbellekKaydi> {
-    değişken xs: Dizi<OnbellekKaydi> = []; değişken i: tam32 = 0;
-    eğer c.kirli_adet==0 { ver xs; }
-    değişken kalan: tam32=dizi_boyut(c.kayitlar);
-    iken kalan>0 { değişken k: OnbellekKaydi = dizi_al(c.kayitlar,i); eğer k.kirli { dizi_ekle(xs,OnbellekKaydi { lba: k.lba, veri: kopya(k.veri), kirli: doğru, surum: k.surum }); }
-        i=dizi_al(c.sonra,i); kalan=kalan-1;
+    değişken bos: Dizi<OnbellekKaydi> = [];
+    eğer c.kirli_adet==0 { ver bos; }
+    // Yeni yazılanlar LRU'nun sonundadır. En eski kirli kaydı sondan geriye
+    // bul, sonra yazma sırasını koruyarak ileri yürü. Temiz baş taranmaz.
+    değişken i: tam32 = 0;
+    değişken kalan: tam32=c.kirli_adet;
+    değişken adim: tam32=0;
+    iken kalan>0 ve adim<dizi_boyut(c.kayitlar) {
+        i=dizi_al(c.once,i); adim=adim+1;
+        eğer dizi_al(c.kayitlar,i).kirli { kalan=kalan-1; }
+    }
+    değişken xs: Dizi<OnbellekKaydi> = dizi_olustur(c.kirli_adet);
+    iken adim>0 { değişken k: OnbellekKaydi = dizi_al(c.kayitlar,i); eğer k.kirli { dizi_ekle(xs,OnbellekKaydi { lba: k.lba, veri: kopya(k.veri), kirli: doğru, surum: k.surum }); }
+        i=dizi_al(c.sonra,i); adim=adim-1;
     }
     ver xs;
 }
