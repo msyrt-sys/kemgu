@@ -58,6 +58,12 @@ def hucre(y, s, renk=None):
     return ' ve '.join(kosul)
 
 
+# Son kayda bir açılış denk gelsin. Kapanış sığmadığında kalan
+# metin o hedefe tıklanabilir olmamalı.
+YOGUN = b'<p id="bas">'+b'<a href="#bas">abc</a>'*(2**13)+b'<p>Son</p>'
+DAR = b'<ol>'+b'<li>x'*20000+b'</ol><p>Son</p>'
+
+
 KITAPLAR = {p.name: p.read_bytes() for p in sorted(KITAP.glob('*.html'))}
 
 
@@ -89,6 +95,11 @@ def olaylar():
     yield 'f3', [HOME, 61], 't.web.eslesme_bas>0 ve t.web.kaydir==web_son_satir(&t)'
     yield 'yok', [ctrl('f'), 'zz', ENTER], 't.web.eslesme_bas<0 ve kag_esit(t.web.ileti,"Eşleşme bulunamadı")'
     yield 'html_kapat', [ALT_F4], 'm.odak==1'
+    yield 'yogun', [ac('sik.htm'), END], (
+        'kag_esit(t.web.belge.baslik,"Biçim sınırı. Devamı düz metin") ve '+hucre(-4, 'Son', 'TERM_ON'))
+    yield 'yogun_kapat', [ALT_F4], 'm.odak==1'
+    yield 'dar', [ac('dar.htm'), END], 'dizi_boyut(t.web.kaynak)<=t.web.govde_boy ve '+hucre(-4, 'Son')
+    yield 'dar_kapat', [ALT_F4], 'm.odak==1'
     assert len(KITAPLAR) >= 46
     for i, (ad, veri) in enumerate(KITAPLAR.items()):
         d = Duzen(veri.decode())
@@ -135,7 +146,7 @@ def derle(w, arm, s):
 def konuk(w, arm, pc, elf, adlar):
     resim = png()
     assert len(resim) > 2**20
-    veri = {'is': {**KITAPLAR, 'ekran.png': resim, 'kesik.png': resim[:-1], 'buyuk.htm': HTML},
+    veri = {'is': {**KITAPLAR, 'sik.htm': YOGUN, 'dar.htm': DAR, 'ekran.png': resim, 'kesik.png': resim[:-1], 'buyuk.htm': HTML},
             # Ş harfinin ikinci baytı 1 MiB sınırının ötesinde.
             'ara': {'uzun.txt': b'x'*(2**20-1)+'Şafak'.encode()},
             'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\nsaat_dilimi=+03:00\n'},

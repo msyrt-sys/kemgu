@@ -5888,7 +5888,7 @@ işlev web_yol(url: metin) -> metin {
 // Sayfa bölgesinde glif dizisi kurma. Özgün baytları kayıt için,
 // boşlukları katlanmış metni arama ve satır planı için tut.
 sabit WEB_IZ_SINIRI: tam32=16384;
-yapı WebAkis { izler: Dizi<WebIz>; hedef: tam32; }
+yapı WebAkis { izler: Dizi<WebIz>; hedef: tam32; dolu: mantıksal; }
 işlev belge_html(b: Dizi<dtam8>,is: tam64,w: &değişken WebAkis,id: metin) -> Dizi<dtam8> {
     değişken h: tam32=0;
     değişken adres: tam32=0;
@@ -5964,7 +5964,8 @@ işlev belge_html(b: Dizi<dtam8>,is: tam64,w: &değişken WebAkis,id: metin) -> 
                 eğer ad=="pre" { pre=değil kapat; }
                 değişken baslik: mantıksal=j==2 ve sis_bayt_al(is)==104 ve sis_bayt_al(is+1)>=49 ve sis_bayt_al(is+1)<=54;
                 eğer baslik veya ad=="p" veya ad=="br" veya ad=="li" veya ad=="tr" veya ad=="div" veya ad=="pre" veya
-                    biri(ad,"ul ol table header nav main footer article section") {
+                    ad=="ul" veya ad=="ol" veya ad=="table" veya ad=="header" veya ad=="nav" veya
+                    ad=="main" veya ad=="footer" veya ad=="article" veya ad=="section" {
                     bos=yanlış;
                     eğer ad=="br" veya (dizi_boyut(v)>0 ve v[dizi_boyut(v)-1]!=10) { dizi_ekle(v,10 olarak dtam8); }
                 }
@@ -5978,8 +5979,15 @@ işlev belge_html(b: Dizi<dtam8>,is: tam64,w: &değişken WebAkis,id: metin) -> 
                         adres=0; boy=0;
                         eğer değil kapat { adres=hedef; boy=uzun; }
                     }
-                    eğer dizi_boyut(iz)<WEB_IZ_SINIRI {
+                    değişken adet: tam32=dizi_boyut(iz);
+                    eğer adet<WEB_IZ_SINIRI {
                         dizi_ekle(iz,WebIz {bas:dizi_boyut(v),baslik:h,adres:adres,boy:boy,kimlik:kimlik,uzunluk:uzunluk});
+                    } değilse eğer değil w.dolu {
+                        // Son bağlantıyı belgenin kalanına yayma. İndis
+                        // sınırından sonra metin ve arama kullanılabilir.
+                        değişken son: tam32=iz[adet-1].bas;
+                        dizi_yaz(iz,adet-1,WebIz {bas:son,baslik:0,adres:0,boy:0,kimlik:0,uzunluk:0});
+                        w.dolu=doğru;
                     }
                 }
                 eğer ad=="tr" { hucre=yanlış; }
@@ -5998,14 +6006,18 @@ işlev belge_html(b: Dizi<dtam8>,is: tam64,w: &değişken WebAkis,id: metin) -> 
                         kat=kat+1;
                     }
                 } değilse eğer ad=="li" ve değil kapat {
-                    eğer kat>0 ve kat<=16 ve liste[kat-1]>0 {
+                    // Kapanışsız li dizisi numaralarla büyüyebilir.
+                    // İşaret ve boşluk için okunan baytların dışına çıkma.
+                    değişken pay: tam32=i-dizi_boyut(v);
+                    eğer kat>0 ve kat<=16 ve liste[kat-1]>0 ve pay>=8 {
                         değişken no: tam32=liste[kat-1];
                         değişken bol: tam32=1;
                         iken bol<=no/10 { bol=bol*10; }
                         iken bol>0 { dizi_ekle(v,(48+(no/bol)%10) olarak dtam8); bol=bol/10; }
                         dizi_ekle(v,46 olarak dtam8);
                         dizi_yaz(liste,kat-1,no+1);
-                    } değilse {
+                    } değilse eğer pay<4 { dizi_ekle(v,45 olarak dtam8); }
+                    değilse {
                         // list('•'.encode()) = [226, 128, 162]
                         dizi_ekle(v,226 olarak dtam8); dizi_ekle(v,128 olarak dtam8); dizi_ekle(v,162 olarak dtam8);
                     }
@@ -6226,10 +6238,11 @@ işlev web_sayfa_oku(ham: tam64,bolge: tam64) {
             b=t.veri;
             (*w).ham_html=b; (*w).govde_boy=t.boy;
             eğer t.boy>BAYT {
-                değişken akis: WebAkis=WebAkis {izler:dizi_olustur(64),hedef:0};
+                değişken akis: WebAkis=WebAkis {izler:dizi_olustur(64),hedef:0,dolu:yanlış};
                 (*w).kaynak=belge_html(b,(*w).govde,&değişken akis,parca(url));
                 (*w).izler=akis.izler; (*w).hedef=akis.hedef;
                 (*w).belge.baslik="Büyük sayfa";
+                eğer akis.dolu { (*w).belge.baslik="Biçim sınırı. Devamı düz metin"; }
                 (*w).bolge=bolge;
                 ver;
             }
@@ -8702,7 +8715,7 @@ işlev belge_ac_icerik(t: &değişken MasaTerminal,yol: metin,is: tam64) {
                 b.t=du_bos(); b.yol=""; b.ileti=belge_acma_hatasi(r);
                 eğer t.tur==MENU_GUNCEL_GECMIS ve r== -2 { b.ileti="Henüz güncelleme kaydı yok"; }
             } değilse eğer t.tur==MENU_GORUNTULEYICI ve (belge_uzanti(yol,"html") veya belge_uzanti(yol,"htm")) {
-                değişken sayfa: WebAkis=WebAkis {izler:[],hedef:0};
+                değişken sayfa: WebAkis=WebAkis {izler:[],hedef:0,dolu:yanlış};
                 değişken v: Dizi<dtam8> = belge_html(b.t.veri,is,&değişken sayfa,"");
                 b.t=du_bos(); b.t.veri=v; b.t.boy=dizi_boyut(v);
             }

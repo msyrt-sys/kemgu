@@ -78,3 +78,19 @@ dayanıklılık takımları çağrılmadı. Tek QEMU, make -j1, sinirli.sh.
   3.386.170. Bu deneme kaldırıldı. Aynı ölçümde açılışın
   152.026.568 komutu kem_nul_ara içindeydi. Eklenti 64 aralığı
   aşmadı. Bozuk ARM ELF'i 59/70, beklenen 11 ret.
+
+## Yoğun etiketler ve sınır bozması · 01.50
+
+- Etiket adlarını doğrudan karşılaştırınca aynı 7.000 bağlantının
+  ARM64 açılışı 196.407.924 → 29.602.790 komut. Son geçişi aşan
+  8.192 bağlantı ve kapanışsız 20.000 li için ayrı açma ve kapama.
+- Son soğuk calistir_html273 deneyi 43,91 sn. İki kez 74/74 ve
+  dörder bellek bozması. ARM64 ve PC üretim boyları 1.370.560 ve
+  1.556.824 bayt. HTML ek 2.797.232. Son kapanış 991.696 ve 1.155.536.
+- İlk toplu bozma 13 ret verdi. Sıra numarasını artırmamak, uzun
+  listede sayının büyümesini de önledi. Bunun yerine nokta işaretini
+  bozdum. tests/html273/boz.py geçici ARM64 ELF'inde son olaya kadar
+  gitti. 60/74 ve yalnız beklenen 14 ret. fft.html başlığını silmek
+  kitap8'i reddettirdi. tests/belge268/boz.py de 13 beklenen ret verdi.
+- 268, 264 ve 254 sırasıyla 41/41, 27/27 ve 42/42 geçti. PC masaüstü
+  terminal, dosyalar, ayar ve izleyici geçti. Köprü kart + 323 test.
