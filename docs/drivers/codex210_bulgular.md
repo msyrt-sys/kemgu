@@ -28,3 +28,25 @@ Baytlar süreç adres alanı için kaynak ve readelf -lW hesabıdır. ELF yükü
 yığın ve ilk temasta bir öbek sayfası var. PC toplamada tabloları siler.
 Çekirdek kayıtları, geçici tamponlar, argv ve ortam yazıları bu iki bayt
 sütununa girmez.
+
+## Sonra
+
+| Ölçüm (başlat + bekle) | Önce | Sonra | Linux |
+|---|---:|---:|---:|
+| x86-64, TCG konuk komutu | 2.134.050 | 64.100 | 312.908 |
+| ARM64, TCG konuk komutu | 439.127 | 223.821 | ölçülmedi |
+| ARM64, KVM süresi (ns) | ölçülmedi | 46.658 | 75.228 |
+
+Linux konuğu 256 MiB, tek vCPU, durağan program, `tests/surec210/linux.py`.
+
+## Yalıtım
+
+- x86 sıcak bloğu yalnız aynı yerleşimdeki çocuk süreçler arasında döner. İade sırasında PTE'nin kirli biti
+  açık öbek ve yığın sayfaları, argv sayfası, üst tablolar ve ELF yaprakları silinir. Kök hiçbir işlemcide
+  etkin değilken yapılır. PCID yoktur, her CR3 yazımı TLB'yi boşaltır; bayat kirli bit kalamaz.
+- Çekirdek kullanıcı öbeğine ve yığınına yalnız kullanıcı sanal adresinden yazar. Fiziksel adresten yazan iki
+  yol (`ks_on_kopyala`, `ks_elf_aktar`) ELF alanındadır, o alan her kurulumda sıfırlanır. Öbeğe fiziksel
+  adresten ya da DMA ile yazan yeni bir yol eklenirse sayfa D bitine bakmadan silinmelidir.
+- Ortak ELF sayfaları salt okunurdur; içerik 4096 bayt karşılaştırılarak eşlenir, sekiz sayfa sınırı vardır.
+- Dört ARM bozması (`boz.py`: sıfırlama, ortak RW, TLB, iade) ve bir x86 bozması (kirli sayfa silinmesin)
+  yakalanır. Dalga kesildi; kapı Claude tarafından koşulup bu bölüm yazıldı.

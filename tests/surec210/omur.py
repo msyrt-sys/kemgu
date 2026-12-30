@@ -20,7 +20,8 @@ def durum(arm, q, sim, mem):
     try:
         if arm:
             bos = say('ael_bos')
-            assert bos == 3584 and not any(mem(say('ael_sahip'), bos*8))
+            assert bos == 3584, 'boş çerçeve'
+            assert not any(mem(say('ael_sahip'), bos*8))
             assert not any(mem(say('ael_isler'), 64))
             pid = say('ael_son_pid')
         else:

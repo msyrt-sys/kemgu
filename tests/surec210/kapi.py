@@ -1,4 +1,5 @@
 """İki vCPU'da gerçek kökleri, ELF izinlerini ve kirli çerçeve devrini denetle."""
+import argparse
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -11,6 +12,8 @@ from time import monotonic
 from olc210 import D, derle207, oku, kabuk_ac, pc_ac, SeriAkis, Console
 from bekle import bekle
 import omur
+from imaj197 import bagla
+from olc210 import dene
 from smp_kahin import bellek, semboller
 
 ALT, HEAP, SON, YIGIN, UST = 0x54200000, 0x54600000, 0x54e00000, 0x54f00000, 0x55000000
@@ -161,15 +164,37 @@ def kardes(arm, elf, q, sim, mem, uart):
     bekle('iki ayrı PID damgası', gor, sure=10, surec=uart.surec)
 
 
+def programlar(w, arm):
+    s = oku(D/'ebeveyn.kem.in')
+    if not arm:
+        s = s.replace('/ev/', '/diskler/usb0p2/')
+    elf = derle207(w, arm, {'k': oku(D/'kardes.kem.in'), 'e': s})
+    # RW segmentin sonuna bir tam BSS sayfası. Dosya boyu değişmez.
+    k = bytearray(elf['k.elf'])
+    ph, = struct.unpack_from('<Q', k, 32)
+    boy, n = struct.unpack_from('<HH', k, 54)
+    rw, = [i for i in range(ph, ph+n*boy, boy) if struct.unpack_from('<II', k, i) == (1, 6)]
+    assert 0 < struct.unpack_from('<Q', k, rw+40)[0] <= 4096
+    struct.pack_into('<Q', k, rw+40, 8192)
+    elf['k.elf'] = bytes(k)
+    return elf
+
+
 def kos(arm):
     with TemporaryDirectory(dir='build', prefix='k210-') as td:
         w = Path(td).resolve()
-        s = oku(D/'ebeveyn.kem.in')
+        pc = w/'pc'
         if not arm:
-            s = s.replace('/ev/', '/diskler/usb0p2/')
-        elf = derle207(w, arm, {'k': oku(D/'kardes.kem.in'), 'e': s})
+            bagla(pc)
+        olcum = w/'olcum'
+        olcum.mkdir()
+        sayi = dene(olcum, arm, False, pc, IMAJ, None)
+        # 210 tabanında üst ortanca 439127 ve 2134050 komut.
+        assert 0 < sayi <= (439127/1.5 if arm else 2134050/4), sayi
+        print('KOMUT210 OK', sayi, flush=True)
+        elf = programlar(w, arm)
         elf.update(omur.program(w, arm))
-        with ac(w, arm, elf) as konuk:
+        with ac(w, arm, elf, pc=pc) as konuk:
             omur.dene(arm, *konuk)
             kardes(arm, elf['k.elf'], *konuk)
 
@@ -178,6 +203,8 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     t = monotonic()
-    for arm in (True, False):
-        kos(arm)
-    print('SUREC210 OK', round(monotonic()-t, 2), 'sn')
+    p = argparse.ArgumentParser()
+    p.add_argument('mimari', choices=('arm', 'pc'))
+    ad = p.parse_args().mimari
+    kos(ad == 'arm')
+    print('SUREC210 OK', ad, round(monotonic()-t, 2), 'sn')

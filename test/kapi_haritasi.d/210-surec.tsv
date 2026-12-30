@@ -1,0 +1,7 @@
+tests/surec210/*	calistir_arm_surucu_ssh
+docs/drivers/codex210*	calistir_belge_baglari
+otomasyon/chatgpt/codex210*	calistir_belge_baglari
++tests/drivers/mk/210-surec.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
++runtime/mimari/arm64/kem_surec_hw.*	calistir_arm_surucu_ssh
++runtime/mimari/x86_64/kem_bellek_harita.*	calistir_arm_surucu_ssh
++test/ornekler/kem_os_vfs_ortak.*	calistir_arm_surucu_ssh
