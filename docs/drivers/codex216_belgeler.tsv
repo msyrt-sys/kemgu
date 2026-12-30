@@ -1,5 +1,1 @@
 yol	okur	durum ve ölçüm	karar	tarihsel veya dış adlar
-belgeler/stdlib/README.md	programcı	14 yeni bildirim ve test bağları, tools/belge/stdlib.py	araçla üret	-
-docs/drivers/codex216_kullanim.md	programcı	İki programın çıktısı calistir_paralel216 ile denetlenir	kalsın	-
-docs/drivers/codex216_bulgular.md	katkıcı	Altı kıyas, eşik ve yük dengesi ölçümleri	kalsın	OpenMP
-docs/drivers/codex216_yamalar/README.md	derleyici ekibi	Dört sınır ve düzeltme önerisi	kalsın	LeakSanitizer
