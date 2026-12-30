@@ -98,8 +98,8 @@ işlev son238(durum: tam64) -> tam32 {
     ver 0;
 }
 işlev usb238() -> tam32 {
-    // python3 -c 'print([(a<<24)+b for a,b in [(1,0),(13,1),(1,1),(13,0)]])'
-    değişken durumlar: Dizi<tam64> = [16777216 olarak tam64,218103809 olarak tam64,16777217 olarak tam64,218103808 olarak tam64];
+    // Tamamlanma kodu ve kalan uzunluğu konak birbirinden bağımsız üretir.
+    değişken durumlar: Dizi<tam64> = [DURUMLAR];
     için durum: durumlar { değişken k: tam32=son238(durum); eğer k!=0 { ver k; } }
     eşleş xhci_toplu_cifti(65537,65536,doğru,65536) { tamam(v)=>{ver 44;} hata(e)=>{} }
     eşleş xhci_toplu_cifti(131072,65536,doğru,65537) { tamam(v)=>{ver 45;} hata(e)=>{} }

@@ -1,10 +1,13 @@
 """Kısa kapı. Yerel Git ve dışarıdan sağlanan Linux imajı gerektirmez."""
 from collections import Counter
 import struct
+import subprocess as sp
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import monotonic
 
 from esle import TUR, esle, denetle
-from olc import D, AYGIT, BOY, oku, olc
+from olc import D, AYGIT, BOY, oku, olc, tek, yaz
 
 
 BOZMA = Counter()
@@ -73,9 +76,20 @@ def ozet_denetle(ad, ozet, beklenen):
     assert ozet == beklenen[ad], ('özet', ad, ozet)
 
 
+def sinir_ornegi():
+    # Başarı, kısa paket ve aktarım hatası için sıfır ve sıfır dışı artıklar.
+    durumlar = [f'{(kod << 24) | kalan} olarak tam64'
+                for kod in (1, 13, 6) for kalan in (0, 1, 65535)]
+    with TemporaryDirectory(dir='build', prefix='sinir238-') as td:
+        p = Path(td)/'sinir.kem'
+        yaz(p, tek(oku(D/'sinir.kem.in'), 'DURUMLAR', ','.join(durumlar)))
+        sp.run(['bash', 'otomasyon/chatgpt/dogrula.sh', p], check=True)
+
+
 def kapi():
     bas = monotonic()
     BOZMA.clear()
+    sinir_ornegi()
     beklenen = dict(l.split('\t') for l in oku(D/'taban.tsv').splitlines())
     assert beklenen.keys() == TUR.keys()
     adet = 0

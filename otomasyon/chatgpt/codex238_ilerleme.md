@@ -56,3 +56,11 @@ kapılarını kullandım. Tek QEMU, make -j1 veya -j2, sinirli.sh. Ağdan kurulu
   kopya ve 9 komut aşımı yakalandı. Son 72 örneğin tamamı geçti.
   Veri yazma ve okuma sonucunu ayrı bozan altı ek sınama da kırmızı.
   Eski/yeni izlerini 100.000 istekte yeniden karşılaştırdım.
+- [x] 14.54–14.57 · calistir_x86_surucu_depolama 97 sn (ayrı yazma
+  aralıklarıyla aygıt kapısı, USB, disk doluluğu, fsck), calistir_qtest
+  6/6 ve calistir_chatgpt_kopru kart + 323 test 64 sn geçti.
+  İlk kayıt, kapsam, belge, taşınabilirlik ve kapi178 koşuları geçti.
+  Kök kaynak grafiği alt make içindeki sinir_test.kem dosyasını görmedi.
+  Sınır örneğini diğer ölçüm girdileri gibi şablona taşıdım. Konak artık
+  üç kod ile üç artık uzunluğunun dokuz bileşimini üretiyor ve dogrula.sh
+  ile çalıştırıyor. Sabotaj158 envanter yenilemesi kapanışta.
