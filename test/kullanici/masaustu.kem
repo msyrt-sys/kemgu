@@ -3967,6 +3967,23 @@ işlev masa_menu_sil(h: &değişken MasaHasar, m: &PencereMasa, menu: &MasaMenu)
 yapı MasaKisayol {
     tuslar: Dizi<tam32>; acik: mantıksal; sec: tam32; duzen: mantıksal; ileti: metin;
 }
+// Kayıt ve araç çubuğu kodları Q düzenindeki Set 1 konumlarıdır.
+// F'de harfi sürücünün Unicode alanından çöz. Örneğin fiziksel S, i'dir.
+işlev masa_harf_kodu(kod: tam64,harf: tam64) -> tam64 {
+    eğer kod<16 veya kod>53 veya harf==0 { ver kod; }
+    değişken k: tam64=harf;
+    eğer k>=65 ve k<=90 { k=k+32; }
+    eğer k==304 veya k==305 { k=105; }
+    değişken i: tam32=0;
+    iken i<35 {
+        eğer (metin_bayt("qwertyuiop....asdfghjkl.....zxcvbnm",i) olarak tam64)==k ve k!=46 {
+            ver (16+i) olarak tam64;
+        }
+        i=i+1;
+    }
+    // Türkçe harfin altında kalan Q kısayolunu çalıştırma.
+    ver 0;
+}
 işlev masa_kisayol_ilk() -> Dizi<tam32> { ver [1044,1056,1054]; }
 işlev masa_kisayol_ad(kod: tam32) -> metin {
     eğer kod>=2 ve kod<=11 { ver metin_kes("1234567890",kod-2,1); }
@@ -10929,7 +10946,14 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             }
         }
         eğer tur==2 { erisim.fiz_x=sis_alan(olay,3); erisim.fiz_y=sis_alan(olay,4); }
-        eğer tur==1 { tus_kayip=sis_alan(olay,6); }
+        eğer tur==1 {
+            tus_kayip=sis_alan(olay,6);
+            // Araç çubuğunun ürettiği mantıksal tuşlar buradan geçmez.
+            değişken mod: tam64=sis_alan(olay,4)&15;
+            eğer oturum ve (durum&32)!=0 ve mod<8 ve (mod>=2 veya super!=0) {
+                term_sayi_koy(olay,1,masa_harf_kodu(sis_alan(olay,1),sis_alan(olay,2)));
+            }
+        }
         eğer tur==1 veya tur==2 { son_girdi=sis_tik(); }
         değişken odak_tur: tam32=0;
         eğer oturum ve m.odak>0 {
@@ -10982,7 +11006,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                             eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
                         }
                         tur=0;
-                    } değilse eğer t.tur==MENU_DOSYALAR veya t.belge.kapat_onay {
+                    } değilse eğer kapatma>0 veya t.tur==MENU_DOSYALAR veya t.belge.kapat_onay {
                         // Türkçe F'de fiziksel E tuşu ğ üretir. Onayı
                         // etkin düzenin harfine göre çöz. Fare Enter/Esc yollar.
                         değişken harf: tam64=sis_alan(olay,2);
@@ -10990,7 +11014,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                             masa_tus_yolla(olay,18,0,101);
                         } değilse eğer harf==72 veya harf==104 { masa_tus_yolla(olay,35,0,104); }
                         değilse eğer kod!=1 ve kod!=28 { tur=0; }
-                    } değilse eğer kod!=1 ve kod!=28 ve kod!=18 ve kod!=35 { tur=0; }
+                    } değilse eğer kod!=1 ve kod!=28 { tur=0; }
                 }
             }
         }

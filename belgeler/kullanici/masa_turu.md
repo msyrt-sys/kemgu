@@ -95,3 +95,11 @@ Bellek değerinin yüksek olması tek başına programın donduğunu göstermez.
 
 Kısayollar farklıysa [tuş listesine](kisayollar.md) bak.
 İşin bittiğinde [kapatma adımlarını](ilk_gun.md#kapatma) izle.
+
+## Türkçe Q ve F
+
+**Ctrl+Alt+Boşluk** ile Türkçe Q, US ve Türkçe F arasında geç.
+Görev çubuğunda etkin düzeni kontrol et. Harfli kısayollarda etkin
+düzendeki harfi kullan. Örneğin **Ctrl+S** için Türkçe F'de S harfi
+Q klavyenin M konumundadır. E/H sorularında **E** onaylar,
+**H** vazgeçer. Türkçe F'de Q klavyenin E konumu **ğ** yazar.

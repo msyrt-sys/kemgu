@@ -23,3 +23,9 @@ dayanıklılık takımı yok. Şemsiye seçilirse bölüm kapıları kullanılı
 4. 02.50 · Menüde ters sekme, Dosyalar ve çöpte ayrı F1, Super+F1
    ve yardım penceresinden küçültme geçti. Üretim ARM64 QEMU
    4/4, 27 sn. Seçici test_tumu önerdi. Önceki bölüm 28 sn.
+
+5. 02.52 · Gerçek virtio tuşlarıyla Ctrl+S (Q ve F), F'de Alt+A,
+   kirli belgede H ve E, güç sorusunda ğ reddi ve H geçti. İlk test
+   F düzenindeki S için yanlışlıkla nokta gönderdi. Sürücü tablosu
+   Set 1 kodu 50, QMP m. Düzeltilmiş test 5/5, 5 sn (ELF isabeti).
+   Üretim PC ELF 1.569.272 bayt. Seçici test_tumu önerdi.

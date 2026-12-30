@@ -152,6 +152,51 @@ def yardim(c):
     baslik(c)
 
 
+def duzen(c):
+    # Menüde son seçim Dosyalar. F düzeninde S M'nin, A fiziksel
+    # F'nin, H O'nun, E D'nin yerindedir (drivers/ps2/klavye_tr.kem).
+    v = c.vurus
+    v('f1', 'alt')
+    v('down')
+    v('ret')
+    baslik(c, 'Düzenle', 2)
+    v('a')
+    for kod in ('s', 'm'):
+        if kod == 'm':
+            for ad in ('US', 'TR-F'):
+                v('spc', 'ctrl', 'alt')
+                cubuk(c, ad)
+        print('CTRL278', kod, flush=True)
+        v(kod, 'ctrl')
+        m.hucre(c, *r.istem(), 'Kaydet:', arka=r.ALT, sure=4)
+        v('esc')
+        c.hazir()
+    v('f4', 'alt')
+    m.hucre(c, *r.kutu(1280, 800), 'Kaydetmeden kapat? E/H', on=r.BEYAZ, arka=r.BOLME, sure=4)
+    v('o')
+    c.hazir()
+    v('f4', 'alt')
+    v('d')
+    baslik(c)
+    v('f', 'alt')
+    baslik(c, 'Ayarlar', 2)
+    v('f4', 'alt')
+    baslik(c)
+    v('f1', 'shift', 'alt')
+    v('up')
+    v('ret')
+    def soru():
+        m.hucre(c, *r.kutu(1280, 800, 1), 'Bilgisayar kapatılsın mı?', on=r.BEYAZ, arka=r.BOLME, sure=4)
+    soru()
+    v('e')
+    c.hazir()
+    soru()
+    v('o')
+    c.hazir()
+    v('spc', 'ctrl', 'alt')
+    cubuk(c, 'TR-Q')
+
+
 def kos(w, kaynak, isler):
     elf = w/'masaustu.elf'
     m.derle('build/codegen', kaynak, elf, arm=True)
@@ -183,4 +228,4 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     with TemporaryDirectory(dir='build', prefix='k278-') as td:
-        kos(Path(td).resolve(), KAYNAK, [kutu, isaret, yardim, pencere])
+        kos(Path(td).resolve(), KAYNAK, [kutu, isaret, yardim, duzen, pencere])
