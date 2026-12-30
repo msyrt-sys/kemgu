@@ -422,6 +422,22 @@ cli"# bozulan("~{memory}") } }
 fninit
 ldmxcsr 512($0)"# girdi("r",p) bozulan("~{memory}") } }
 }
+// Kök hiçbir CPU'da etkin değilken PTE.D kararlıdır. Öbek ve yığın
+// kullanıcı sanal adresiyle yazılır. Fiziksel adresten kurulan argv
+// sayfasını D'den bağımsız temizle. ELF alanı her kurulumda sıfırlanır.
+çıplak işlev kxs_kirli_temizle(t: tam64,yer: KxsYer,bas: tam64,son: tam64) {
+    değişken p: tam64=t+12288+(bas-yer.alt)/512;
+    değişken bitis: tam64=p+(son-bas)/512;
+    değişken fizik: tam64=t+(yer.tablo olarak tam64)*4096+bas-yer.alt;
+    iken p<bitis {
+        değişken g: tam64=kxm_o64(p);
+        eğer (g&64)!=0 {
+            kxs_bellek_sifirla(fizik,1);
+            kxm_y64(p,g&(~96));
+        }
+        p=p+8; fizik=fizik+4096;
+    }
+}
 çıplak işlev kxs_bellek_sifirla(taban: tam64,adet: tam32) {
     uefi_sayfa_sifirla(taban,adet);
 }
@@ -439,7 +455,7 @@ ldmxcsr 512($0)"# girdi("r",p) bozulan("~{memory}") } }
 işlev kxs_segmentler(e: Elf64,yer: KxsYer) -> mantıksal {
     ver elf64_surec(e,62,yer.alt,yer.heap);
 }
-işlev kxs_segment_esle(taban: tam64, e: Elf64, yer: KxsYer) {
+işlev kxs_segment_esle(taban: tam64, e: Elf64, yer: KxsYer, temiz: mantıksal) {
     için s: e.yuklemeler {
         eğer s.bellek_boyu > 0 {
             değişken izin: tam64 = 5;
@@ -449,6 +465,7 @@ işlev kxs_segment_esle(taban: tam64, e: Elf64, yer: KxsYer) {
 
         }
     }
+    eğer temiz { ver; }
     kxs_esle(taban,yer,yer.heap,yer.heap_son,KXM_NX_BIT | 7);
     kxs_esle(taban,yer,yer.yigin,yer.ust,KXM_NX_BIT | 7);
 }
@@ -467,7 +484,9 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
         eğer kxs_pid_son == 9223372036854775807 { ver hata("pid siniri"); }
         değişken yuva: tam64 = kxs_yuva_ayir();
         eğer yuva < 0 { ver hata("surec tablosu dolu"); }
-        değişken taban: tam64 = uefi_surec_ayir(toplam);
+        değişken taban: tam64=uefi_hazir_al(toplam);
+        değişken temiz: mantıksal=taban!=0;
+        eğer değil temiz { taban=uefi_surec_ayir(toplam); }
         eğer taban == 0 { kxs_yuva_serbest(yuva); ver hata("surec icin RAM yetmedi"); }
         eğer taban > 1073741824-(toplam olarak tam64)*4096 {
             uefi_surec_iade(taban,toplam); kxs_yuva_serbest(yuva); ver hata("surec fiziksel adres siniri");
@@ -484,10 +503,16 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
                 değilse { kxs_bellek_sifirla(taban+(ilk olarak tam64)*4096,n); }
             }
         }
-        kxs_bellek_sifirla(taban,adet);
-        değişken temel: tam64=taban+(yer.tablo olarak tam64)*4096;
-        kxs_bellek_sifirla(temel+yer.heap-yer.alt,((yer.heap_son-yer.heap)/4096) olarak tam32);
-        kxs_bellek_sifirla(temel+yer.yigin-yer.alt,((yer.ust-yer.yigin)/4096) olarak tam32);
+        // Üst üç tablo kxs_tablo_kur içinde tam yazılır. Sıcak blokta
+        // yapraklar ve değişebilen iki aralık iade sırasında temizlendi.
+        eğer temiz {
+            kxs_bellek_sifirla(taban+(yer.tablo olarak tam64)*4096,adet-yer.tablo);
+        } değilse {
+            kxs_bellek_sifirla(taban+12288,adet-3);
+            değişken temel: tam64=taban+(yer.tablo olarak tam64)*4096;
+            kxs_bellek_sifirla(temel+yer.heap-yer.alt,((yer.heap_son-yer.heap)/4096) olarak tam32);
+            kxs_bellek_sifirla(temel+yer.yigin-yer.alt,((yer.ust-yer.yigin)/4096) olarak tam32);
+        }
         eğer değil kxs_yigin(taban,yer,argv,ortam) {
             uefi_surec_iade(taban,toplam); kxs_yuva_serbest(yuva);
             ver hata("argv surec yigini siniri");
@@ -495,7 +520,7 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
         değişken ana: tam64 = kxm_cr3_oku();
         eğer kxs_etkin_kayit != 0 { ana=kxs_ana_cr3; }
         kxs_tablo_kur(taban,ana,yer);
-        kxs_segment_esle(taban,e,yer);
+        kxs_segment_esle(taban,e,yer,temiz);
         eğer kxs_tss_var == 0 { kxr_tss_kur(); kxs_tss_var=1; }
         kxm_nx_ac();
         değişken kayit: tam64 = kxs_baglam(yuva);

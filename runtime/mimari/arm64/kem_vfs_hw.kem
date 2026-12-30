@@ -4558,7 +4558,7 @@ işlev av_elf_cocuk(d: &değişken KabukDisk,r: tam64,yol: tam64,adresler: tam64
     güvensiz { pid=kg_sonraki_pid(ael_son_pid); }
     eğer pid<1 veya ael_yuva(pid)<0 { ver -11; }
     eşleş kd_yol(d,ad) { hata(e)=>{ver ksv_hata(e);} tamam(y)=>{
-        eşleş ael_ac(d,y,argv,ael_ortam(r),pid) { hata(e)=>{ver ksv_hata(e);} tamam(c)=>{
+        eşleş ael_ac(d,y,argv,ael_ortam(r),pid,doğru) { hata(e)=>{ver ksv_hata(e);} tamam(c)=>{
             değişken kayit: tam64=kg_oku64(c+144);
             kg_yaz64(kayit+200,r);
             eğer gir!=0 {

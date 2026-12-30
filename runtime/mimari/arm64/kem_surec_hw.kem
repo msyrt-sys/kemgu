@@ -555,29 +555,60 @@ işlev ael_havuz() {
     kmmu_ttbr_yaz(KMMU_L1);
     ver doğru;
 }
-çıplak işlev ael_ayir(r: tam64) -> tam64 {
-    eğer ael_bos==0 { ver 0; }
+// DC ZVA yalnız hizalı normal RAM'de, izinli ve ölçülen adımda.
+// Kısa, hizasız veya desteklenmeyen aralık eski yola döner.
+çıplak işlev ael_temizle(pa: tam64,n: tam64) {
+    değişken z: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: "mrs $0, dczid_el0" çıktı("=r",&z) } }
+    değişken adim: tam64=4<<(z&15);
+    eğer (z&16)!=0 veya ((pa|n)&(adim-1))!=0 {
+        kap_sifir(pa,n); ver;
+    }
+    değişken p: tam64=pa;
+    iken p<pa+n {
+        güvensiz { satıriçi_asm { mimari: arm64 şablon: "dc zva, $0" girdi("r",p) bozulan("~{memory}") } }
+        p=p+adim;
+    }
+}
+// Tek fiziksel bölge. Başarısız bitişik istekte tekil yola dönülebilir.
+çıplak işlev ael_toplu(r: tam64,n: tam32) -> tam64 {
+    eğer ael_bos<(n olarak tam64) { ver 0; }
     değişken d: CerceveAyirici=ael_harita();
     değişken pa: tam64=0;
-    eşleş ayir_ardisik(&değişken d,1) { hiç=>{ver 0;} değer(t)=>{pa=t;} }
-    değişken sira: tam64=(pa-AEL_TABAN)/4096;
-    kg_yaz64(ael_sahip+sira*8,r); ael_bos=ael_bos-1;
-    kap_sifir(pa, 4096);
+    eşleş ayir_ardisik(&değişken d,n) { hiç=>{ver 0;} değer(t)=>{pa=t;} }
+    değişken p: tam64=ael_sahip+(pa-AEL_TABAN)/512;
+    değişken i: tam64=0;
+    iken i<(n olarak tam64) { kg_yaz64(p+i*8,r); i=i+1; }
+    ael_bos=ael_bos-i;
+    ver pa;
+}
+çıplak işlev ael_ayir(r: tam64) -> tam64 {
+    değişken pa: tam64=ael_toplu(r,1);
+    eğer pa!=0 { ael_temizle(pa,4096); }
     ver pa;
 }
 çıplak işlev ael_iade(r: tam64) {
     değişken tt: tam64=kg_oku64(r+8);
     eğer tt!=0 { kat_asid_yayin(tt); }
+    kg_elf_birak(kg_oku64(kg_oku64(r+144)+120)-32);
     değişken i: tam64=0;
     değişken d: CerceveAyirici=ael_harita();
     iken i<AEL_ADET {
         değişken p: tam64=ael_sahip+i*8;
         eğer kg_oku64(p)==r {
-            eşleş serbest_ardisik(&değişken d,AEL_TABAN+i*4096,1) {
-                // Hatalı çerçeveyi sonraki sürece devretme.
-                hata(e)=>{kg_yaz64(p,-1);}
-                tamam(v)=>{kg_yaz64(p,0); ael_bos=ael_bos+1;}
+            değişken son: tam64=i+1;
+            iken son<AEL_ADET ve kg_oku64(ael_sahip+son*8)==r { son=son+1; }
+            değişken bos: tam64=0;
+            eşleş serbest_ardisik(&değişken d,AEL_TABAN+i*4096,(son-i) olarak tam32) {
+                hata(e)=>{bos= -1;}
+                tamam(v)=>{}
             }
+            iken i<son {
+                kg_yaz64(ael_sahip+i*8,bos);
+                eğer bos==0 { ael_bos=ael_bos+1; }
+                i=i+1;
+            }
+            i=i-1;
         }
         i=i+1;
     }
@@ -605,9 +636,15 @@ işlev ael_havuz() {
     ver doğru;
 }
 çıplak işlev ael_tablo(r: tam64) -> mantıksal {
-    değişken l1: tam64=ael_ayir(r);
-    değişken l2: tam64=ael_ayir(r);
-    eğer l2==0 { ver yanlış; }
+    // İki tam kök kopyası ve yedi boş yaprak. Parçalı havuzda
+    // eski tekil yol da aynı iskeleti kurar.
+    değişken blok: tam64=ael_toplu(r,9);
+    değişken l1: tam64=blok;
+    değişken l2: tam64=blok+4096;
+    eğer blok==0 {
+        l1=ael_ayir(r); l2=ael_ayir(r);
+        eğer l1==0 veya l2==0 { ver yanlış; }
+    } değilse { ael_temizle(blok+8192,7*4096); }
     değişken i: tam64=0;
     iken i<512 {
         kg_yaz64(l1+i*8,kg_oku64(KMMU_L1+i*8));
@@ -618,7 +655,8 @@ işlev ael_havuz() {
     kg_yaz64(l2+16*8,0);
     i=KG_ELF_ALT;
     iken i<KG_ELF_UST {
-        değişken l3: tam64=ael_ayir(r);
+        değişken l3: tam64=blok+8192+((i-KG_ELF_ALT)/KMMU_2MB)*4096;
+        eğer blok==0 { l3=ael_ayir(r); }
         eğer l3==0 { ver yanlış; }
         kg_yaz64(l2+((i>>21)&511)*8,l3+3);
         i=i+KMMU_2MB;
@@ -679,7 +717,7 @@ isb"# bozulan("~{memory}") } }
 // [D-1612] Dosya bütün olarak okunmaz: her 64 KiB kendi geçici bölgesinde diskten sürecin sayfalarına geçer. 1,4 MB'lık
 // masaüstü bütün okunurken çekirdek yığınından 7 MB alıyordu.
 sabit AEL_PARCA: tam64=65536;
-yapı AelParca { yol: KabukYol; dosya: DizinGirdisi; s: ElfSegment; r: tam64; bas: tam64; hata_yeri: tam64; }
+yapı AelParca { cocuk: mantıksal; yol: KabukYol; dosya: DizinGirdisi; s: ElfSegment; r: tam64; bas: tam64; hata_yeri: tam64; }
 işlev ael_parca(d: &değişken KabukDisk,p: &değişken AelParca) -> tam64 {
     değişken s: ElfSegment=p.s;
     değişken i: tam64=p.bas;
@@ -706,6 +744,15 @@ işlev ael_parca(d: &değişken KabukDisk,p: &değişken AelParca) -> tam64 {
             değişken kaynak: tam64=i-p.bas;
             eğer kaynak<0 veya kaynak>(dizi_boyut(b) olarak tam64)-al { ver 0; }
             do_kopyala(pa,afd_veri(b)+kaynak,al);
+        }
+        // Çocuk yüklemesinde özel sayfanın tamamını karşılaştır.
+        // Eşleşirse izinlere dokunmadan yalnız fiziksel adresi değiştir.
+        eğer p.cocuk ve s.bayraklar!=6 {
+            değişken yuva: tam64=kg_oku64(kg_oku64(p.r+144)+120)-32;
+            değişken ortak: tam64=kg_elf_paylas(pa,s.bayraklar,yuva);
+            değişken g: tam64=kat_girdi(kg_oku64(p.r+8),s.sanal_adres+i);
+            kg_yaz64(g,(kg_oku64(g)&(~KAT_PA_MASKESI))|ortak);
+            pa=ortak;
         }
         eğer s.bayraklar==5 {
             // CTR_EL0.DminLine birimi dört bayt.
@@ -768,10 +815,25 @@ işlev ael_yukle(d: &değişken KabukDisk,p: &değişken AelParca,e: Elf64,argv:
     }
     değişken va: tam64=KG_ELF_YIGIN;
     değişken ust: tam64=0;
-    iken va<KG_ELF_UST {
-        ust=ael_sayfa(r,va,6);
-        eğer ust==0 { ver yanlış; }
-        va=va+4096;
+    değişken n: tam64=(KG_ELF_UST-va)/4096;
+    değişken yigin: tam64=ael_toplu(r,n olarak tam32);
+    eğer yigin==0 {
+        iken va<KG_ELF_UST {
+            ust=ael_sayfa(r,va,6);
+            eğer ust==0 { ver yanlış; }
+            va=va+4096;
+        }
+    } değilse {
+        // Son 1 MiB tek L3 içinde, üst sınır 2 MiB hizalı.
+        değişken g: tam64=kat_girdi(kg_oku64(r+8),va);
+        eğer g==0 veya (g&4095)+n*8>4096 { ver yanlış; }
+        ael_temizle(yigin,n*4096);
+        iken va<KG_ELF_UST {
+            ust=yigin+va-KG_ELF_YIGIN;
+            kg_yaz64(g,ust|KMMU_S_VERI|2048);
+            g=g+8; va=va+4096;
+        }
+        kg_yaz64(r+136,kg_oku64(r+136)+n);
     }
     eğer değil kg_yigin_kur(ust,va-4096,argv,ortam) { ver yanlış; }
     // ELF yüklenirken aktarılan ortamın çekirdek kopyası. Kullanıcı yığınındaki
@@ -788,14 +850,14 @@ işlev ael_ortam(r: tam64) -> Dizi<metin> {
     }
     ver xs;
 }
-işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi<metin>,pid: tam64) -> sonuç<tam64,metin> {
+işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi<metin>,pid: tam64,cocuk: mantıksal) -> sonuç<tam64,metin> {
     eşleş afd_elf_bilgi(d,y) { hata(h)=>{ver hata(h);} tamam(g)=>{
         eşleş ael_plan(d,y,g) { hata(h)=>{ver hata(h);} tamam(e)=>{
             eğer değil elf64_surec(e,183,KG_ELF_ALT,KG_ELF_HEAP) veya (e.giris&3)!=0 { ver hata("ELF surec penceresi veya izinleri"); }
             değişken r: tam64=ael_yeni(pid);
             eğer r==0 { ver hata("surec icin RAM yetmedi"); }
             değişken h: Dizi<dtam8> = dizi_olustur(256);
-            değişken parca: AelParca=AelParca {yol:y,dosya:g,s:dizi_al(e.yuklemeler,0),r:r,bas:0,hata_yeri:0};
+            değişken parca: AelParca=AelParca {cocuk:cocuk,yol:y,dosya:g,s:dizi_al(e.yuklemeler,0),r:r,bas:0,hata_yeri:0};
             güvensiz { değişken hp: *tam64=(&h) olarak *tam64; parca.hata_yeri=kg_oku64(*hp); }
             afd_kopyala(parca.hata_yeri,"ELF sayfa veya argv siniri");
             eğer değil ael_yukle(d,&değişken parca,e,argv,ortam) {
@@ -1095,7 +1157,7 @@ işlev ael_cikti(r: tam64) -> Dizi<dtam8> {
 // FAT okuma ve ELF çözümünün ara dizileri kabuk oturumuyla birlikte yaşamaz.
 yapı AelIstek { yol: KabukYol; argv: Dizi<metin>; ortam: Dizi<metin>; pid: tam64; hata_yeri: tam64; }
 işlev ael_resim(d: &değişken KabukDisk,istek: &değişken AelIstek) -> tam64 {
-    eşleş ael_ac(d,istek.yol,istek.argv,istek.ortam,istek.pid) {
+    eşleş ael_ac(d,istek.yol,istek.argv,istek.ortam,istek.pid,yanlış) {
         hata(e)=>{
             eğer metin_uzunluk(e)<256 { afd_kopyala(istek.hata_yeri,e); }
             ver 0;

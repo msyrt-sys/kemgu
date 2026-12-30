@@ -2074,6 +2074,23 @@ işlev ks_dis_ortam(p: &değişken KsKabukSureci,d: &KabukDisk) -> Dizi<metin> {
     }
     ver xs;
 }
+// Tam yükleme ve varsa imza onarımı bittikten sonra, ilk dilimden önce.
+işlev ks_elf_paylas(y: tam64,e: Elf64) {
+    değişken yer: KxsYer=kxs_yer(e.giris);
+    değişken t: tam64=kxm_o64(kxs_baglam(y)+KXS_CR3_OFS);
+    için s: e.yuklemeler {
+        eğer s.bayraklar!=6 {
+            değişken i: tam64=0;
+            iken i<s.bellek_boyu ve i<8*4096 {
+                değişken p: tam64=t+12288+((s.sanal_adres+i-yer.alt)/4096)*8;
+                değişken g: tam64=kxm_o64(p);
+                değişken ortak: tam64=kg_elf_paylas(g&KXS_ADRES_MASKESI,s.bayraklar,y);
+                kxm_y64(p,(g&(~KXS_ADRES_MASKESI))|ortak);
+                i=i+4096;
+            }
+        }
+    }
+}
 işlev ks_baslat(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,argv: Dizi<metin>,ebeveyn: tam64,agirlik: tam64) -> sonuç<tam64,metin> {
     değişken yol: metin = dizi_al(argv,0);
     eşleş ks_program_hazirla(&değişken b.disk,&değişken p.son_program,yol) { hata(e) => { ver hata(e); } tamam(v) => { } }
@@ -2097,6 +2114,7 @@ işlev ks_baslat(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,argv: Diz
                     tamam(v) => { ks_on_kopyala(&değişken p.son_program,yuva,doğru); }
                 }
                 }
+                eğer ebeveyn!=0 { ks_elf_paylas(yuva,p.son_program.plan); }
                 değişken i: tam32 = yuva olarak tam32;
                 kxs_oncelik_kur(yuva,agirlik);
                 değişken yeni: KsvBaglam = dizi_al(p.baglamlar,i);
@@ -2380,11 +2398,19 @@ işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
     ks_onplan_topla(y);
     // Kapanan ön plan uygulamasının basılı tuşu yeni sahibin satırında yinelenmesin.
     güvensiz { eğer kxs_on_pid==ks_pid(y) { kt_kod=0; } }
-    güvensiz { memset(fizik olarak *tam8,0,(yer.tablo olarak tam64)*4096); }
-    değişken ayirici: CerceveAyirici = uefi_ayirici_al();
-    eşleş uefi_cerceve_iade(&değişken ayirici,fizik,kxs_cerceve_sayisi(yer)) {
-        hata(e) => { bm_yaz(e); kem_qemu_cik(1); }
-        tamam(v) => { }
+    kg_elf_birak(y);
+    eğer kxm_o64(r+KXS_EBEVEYN_OFS)!=0 ve yer.alt==KG_ELF_ALT {
+        kxs_kirli_temizle(fizik,yer,yer.heap,yer.heap_son);
+        kxs_kirli_temizle(fizik,yer,yer.yigin,yer.ust-4096);
+        kxs_bellek_sifirla(fizik+(yer.tablo olarak tam64)*4096+yer.ust-yer.alt-4096,1);
+        // Üç üst tablo ve iki ELF yaprağı silinir. Öbek ve yığının
+        // sabit beş yaprağı yalnız aynı boydaki süreçte kullanılabilir.
+        kxs_bellek_sifirla(fizik,5);
+        uefi_hazir_birak(fizik,kxs_cerceve_sayisi(yer));
+    } değilse {
+        kxs_bellek_sifirla(fizik,yer.tablo);
+        uefi_hazir_birak(0,0);
+        uefi_surec_iade(fizik,kxs_cerceve_sayisi(yer));
     }
     dosya_kilit_birak(b.kilitler,ks_pid(y),-1);
     kxs_yuva_serbest(y);

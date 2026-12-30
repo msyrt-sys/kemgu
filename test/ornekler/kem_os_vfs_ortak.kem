@@ -4026,3 +4026,51 @@ işlev sk_ayar(k: tam64,ad: tam64,v: tam64) -> tam64 {
         *p=s; eğer s.tcp!=0 { değişken t: *TcpBag = s.tcp olarak *TcpBag; değişken bag: TcpBag = *t; bag.nagle=s.nagle; bag.canli_ms=s.canli; *t=bag; } ver 0;
     }
 }
+
+// ELF sayfaları yalnız BSP'de yayımlanır. Üst verinin ardından gelen
+// sekiz hizalı sayfa çekirdek öbeğindedir. Canlı yuva biti varken
+// içerik değişmez. Dosya adına veya özet çakışmazlığına güvenilmez.
+küresel değişken kg_elf_depo: tam64=0;
+çıplak işlev kg_elf_paylas(pa: tam64,izin: tam32,yuva: tam64) -> tam64 {
+    eğer izin!=4 ve izin!=5 { ver pa; }
+    eğer kg_elf_depo==0 {
+        değişken d: tam64=malloc(10*4096) olarak tam64;
+        eğer d==0 { ver pa; }
+        kg_elf_depo=(d+4095)&(~4095);
+        değişken j: tam64=0;
+        iken j<128 { kg_yaz64(kg_elf_depo+j,0); j=j+8; }
+    }
+    değişken i: tam64=0;
+    değişken bos: tam64=0;
+    iken i<8 {
+        değişken p: tam64=kg_elf_depo+i*16;
+        değişken veri: tam64=kg_elf_depo+(i+1)*4096;
+        eğer kg_oku64(p+8)==(izin olarak tam64) {
+            değişken n: tam64=0;
+            iken n<4096 ve kg_oku64(veri+n)==kg_oku64(pa+n) { n=n+8; }
+            eğer n==4096 {
+                kg_yaz64(p,kg_oku64(p)|(1<<yuva));
+                ver veri;
+            }
+        }
+        eğer kg_oku64(p)==0 ve bos==0 { bos=i+1; }
+        i=i+1;
+    }
+    eğer bos==0 { ver pa; }
+    değişken hedef: tam64=kg_elf_depo+bos*4096;
+    değişken kayit: tam64=kg_elf_depo+(bos-1)*16;
+    değişken j: tam64=0;
+    iken j<4096 { kg_yaz64(hedef+j,kg_oku64(pa+j)); j=j+8; }
+    kg_yaz64(kayit+8,izin olarak tam64);
+    kg_yaz64(kayit,1<<yuva);
+    ver hedef;
+}
+çıplak işlev kg_elf_birak(yuva: tam64) {
+    eğer kg_elf_depo==0 { ver; }
+    değişken i: tam64=0;
+    iken i<128 {
+        değişken p: tam64=kg_elf_depo+i;
+        kg_yaz64(p,kg_oku64(p)&(~(1<<yuva)));
+        i=i+16;
+    }
+}

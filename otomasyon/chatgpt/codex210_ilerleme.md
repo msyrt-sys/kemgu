@@ -8,3 +8,9 @@ yalnız ilgili kapılar çalıştırılır.
    sekizer sıcak çocuk doğrulandı. x86-64 2.134.050, ARM64 439.127 komut.
    İlk eklenti çağrısında dosya adı QEMU seçeneği olarak yorumlandı,
    yol anahtarıyla düzeltildi. Seçici test_tumu verdi.
+
+2. ARM64 kabuk ve TCG 223.821 komut. x86-64 ilk sürüm 105.820,
+   calistir_ipc207 20 pencere, 2/4 vCPU, dört bozma, 45 sn, atlama yok.
+   Sabit beş yaprağı da koruyunca x86-64 64.100. Her iki eşik geçildi.
+   Seçici test_tumu verdi. PCID etkinliği kanıtlanmadı, CR3 sırası korundu.
+   Önceki iki kaynak sınamasının çağrı kalıbı yeni imzalara uyarlandı.

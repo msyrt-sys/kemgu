@@ -21,7 +21,7 @@ def sifir(konuk):
     x = Path("runtime/mimari/x86_64")
     s = oku(x / "kem_surec_hw.kem")
     assert s.index('ver hata("surec fiziksel adres siniri")') < s.index(
-        "kxs_bellek_sifirla(taban,adet)") < s.index("eğer değil kxs_yigin(")
+        "kxs_bellek_sifirla(taban+12288,adet-3)") < s.index("eğer değil kxs_yigin(")
     kod = islev(s, "kxs_bellek_sifirla")
     if "memset(" in kod:
         kod = islev(oku("runtime/kem_heap.kem"), "memset") + kod
