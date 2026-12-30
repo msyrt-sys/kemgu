@@ -1,0 +1,92 @@
+// Boş çağrı, geçersiz FD, ters yön, boy, adres ve kapanış sırası.
+işlev hata207(p: tam64) -> tam64 {
+    eğer sis_boru(p)!=0 { ver 41; }
+    değişken a: tam64=sis_alan(p,0);
+    değişken b: tam64=sis_alan(p,1);
+    eğer sis_yaz(a,p,1)!= -9 { ver 42; }
+    eğer sis_oku(b,p,1)!= -9 veya sis_oku(16,p,1)!= -9 veya sis_yaz(-1,p,1)!= -9 { ver 43; }
+    eğer sis_yaz(a,0,0)!=0 veya sis_oku(b,0,0)!=0 veya sis_yaz(b,p,4097)!= -22 veya sis_oku(a,p,16385)!= -22 { ver 44; }
+    eğer sis_yaz(b,0,1)!= -14 veya sis_oku(a,0,1)!= -14 veya sis_yaz(b,p,-1)!= -22 { ver 45; }
+    eğer sis_kapat(a)!=0 veya sis_oku(a,p,1)!= -9 veya sis_yaz(b,p,1)!= -32 veya sis_kapat(b)!=0 { ver 46; }
+    ver 0;
+}
+// Yazma ve okuma farklı hizalarda sarar. Artan eski veri önce gelmeli.
+işlev sar207(p: tam64) -> tam64 {
+    eğer sis_boru(p)!=0 { ver 50; }
+    değişken a: tam64=sis_alan(p,0);
+    değişken b: tam64=sis_alan(p,1);
+    değişken i: tam64=0;
+    iken i<4109 { sis_bayt_koy(p+65+i,((i+i/251)&255) olarak tam32); i=i+1; }
+    eğer sis_yaz(b,p+65,37)!=37 veya sis_oku(a,p+5011,13)!=13 { ver 51; }
+    eğer sis_yaz(b,p+102,4072)!=4072 veya sis_kapat(b)!=0 { ver 52; }
+    eğer sis_oku(a,p+5024,4100)!=4096 veya sis_oku(a,p,1)!=0 { ver 53; }
+    i=0;
+    iken i<4109 {
+        eğer sis_bayt_al(p+5011+i)!=sis_bayt_al(p+65+i) { ver 54; }
+        i=i+1;
+    }
+    ver sis_kapat(a);
+}
+// İki okuyucu da bekler. Bir bayt alan çıkar, öteki aç kalmamalı.
+işlev adil207(p: tam64) -> tam64 {
+    eğer sis_boru(p)!=0 { ver 61; }
+    değişken a: tam64=sis_alan(p,0);
+    değişken b: tam64=sis_alan(p,1);
+    değişken x: tam64=baslat207(p,a,-1,"okur");
+    değişken y: tam64=baslat207(p,a,-1,"okur");
+    eğer x<=0 veya y<=0 veya x==y veya değil uyudu207(x,p+128) veya değil uyudu207(y,p+128) { ver 62; }
+    sis_bayt_koy(p+64,71); sis_bayt_koy(p+65,72);
+    eğer sis_yaz(b,p+64,2)!=2 veya sis_bekle(x,p)!=0 veya sis_bekle(y,p+16)!=0 { ver 63; }
+    değişken u: tam64=sis_alan(p,1);
+    değişken v: tam64=sis_alan(p,3);
+    eğer sis_alan(p,0)!=0 veya sis_alan(p,2)!=0 veya değil ((u==71 ve v==72) veya (u==72 ve v==71)) { ver 64; }
+    eğer sis_kapat(a)!=0 veya sis_kapat(b)!=0 { ver 65; }
+    ver 0;
+}
+// Python: int.from_bytes(bytes([127,0,0,1]),'big'). Kuyrukta dört paket kalır.
+işlev udp207(p: tam64) -> tam64 {
+    değişken a: tam64=sis_soket(2);
+    değişken b: tam64=sis_soket(2);
+    eğer a<3 veya b<3 veya sis_baglan_dinle(a,9121,1)!=0 veya sis_baglan_dinle(b,9122,1)!=0 { ver 81; }
+    kag_koy(p,0,p+65); kag_koy(p,1,17);
+    kag_koy(p,2,2130706433); kag_koy(p,3,9122);
+    kag_koy(p,4,p+101); kag_koy(p,5,9);
+    değişken i: tam32=0;
+    iken i<5 {
+        sis_bayt_koy(p+65,i); sis_bayt_koy(p+73,100+i);
+        eğer sis_udp_gonder_hedef(a,p,p+16)!=17 { ver 82; }
+        i=i+1;
+    }
+    i=0;
+    iken i<4 {
+        eğer sis_udp_al_kaynak(b,p+32,p+48)!=9 veya sis_bayt_al(p+101)!=i veya sis_bayt_al(p+109)!=100+i veya
+            sis_alan(p,6)!=2130706433 veya sis_alan(p,7)!=9121 { ver 83; }
+        i=i+1;
+    }
+    sis_bayt_koy(p+65,99);
+    eğer sis_udp_gonder_hedef(a,p,p+16)!=17 veya sis_udp_al_kaynak(b,p+32,p+48)!=9 veya sis_bayt_al(p+101)!=99 { ver 84; }
+    eğer sis_kapat(a)!=0 veya sis_kapat(b)!=0 { ver 85; }
+    ver 0;
+}
+// Üç baytlık yazı için iki bayt yer yetmez. Üçüncü bayt boşalınca
+// uyandır, halkanın sonu ile başını tek okumada birleştir.
+işlev dolu207(p: tam64) -> tam64 {
+    eğer sis_boru(p)!=0 { ver 71; }
+    değişken a: tam64=sis_alan(p,0);
+    değişken b: tam64=sis_alan(p,1);
+    sis_bayt_koy(p+5119,16);
+    eğer sis_yaz(b,p+1024,4096)!=4096 { ver 72; }
+    değişken y: tam64=baslat207(p,-1,b,"yer");
+    eğer y<=0 veya değil uyudu207(y,p+128) { ver 73; }
+    eğer sis_oku(a,p+1024,2)!=2 { ver 74; }
+    sis_uyu(1);
+    eğer değil uyudu207(y,p+128) veya sis_oku(a,p+1024,1)!=1 { ver 75; }
+    eğer değil topla207(y,p,0,3) veya sis_kapat(b)!=0 { ver 76; }
+    eğer sis_oku(a,p+1024,4096)!=4096 veya sis_oku(a,p,1)!=0 { ver 77; }
+    değişken i: tam64=0;
+    iken i<4 {
+        eğer sis_bayt_al(p+5116+i)!=(16+i) olarak tam32 { ver 78; }
+        i=i+1;
+    }
+    ver sis_kapat(a);
+}

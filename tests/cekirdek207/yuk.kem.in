@@ -1,0 +1,51 @@
+// Tek süreçte boru FD'si. Okuma ve yazmayı ayrı ayrı ölç.
+işlev fd207(p: tam64) -> tam64 {
+    değişken i: tam64=0;
+    değişken bas: tam64=masa_profil_saat();
+    iken i<512 {
+        eğer sis_cagir(999,0,0,0)!= -38 { ver 51; }
+        i=i+1;
+    }
+    bildir("bos ",bas);
+    eğer sis_boru(p)!=0 { ver 52; }
+    değişken oku: tam64=sis_alan(p,0);
+    değişken yaz: tam64=sis_alan(p,1);
+    i=0; bas=masa_profil_saat();
+    iken i<128 {
+        sis_bayt_koy(p,i olarak tam32);
+        eğer sis_yaz(yaz,p,1)!=1 { ver 53; }
+        i=i+1;
+    }
+    bildir("yaz ",bas);
+    i=0; bas=masa_profil_saat();
+    iken i<128 {
+        eğer sis_oku(oku,p,1)!=1 veya sis_bayt_al(p)!=(i olarak tam32) { ver 54; }
+        i=i+1;
+    }
+    bildir("oku ",bas);
+    eğer sis_kapat(yaz)!=0 veya sis_kapat(oku)!=0 { ver 55; }
+    ver 0;
+}
+// İki uçta aynı anda en fazla bir 4 KiB parça. Her yönde bütün bloklar.
+işlev tur207(p: tam64,yaz: tam64,oku: tam64,boy: tam64,tur: tam64,ad: metin) -> tam64 {
+    değişken i: tam64=0;
+    iken i<boy { sis_bayt_koy(p+i,((i+i/4096)&255) olarak tam32); i=i+1; }
+    i=0;
+    değişken bas: tam64=masa_profil_saat();
+    iken i<tur {
+        sis_bayt_koy(p,i olarak tam32);
+        değişken j: tam64=0;
+        iken j<boy { eğer sis_yaz(yaz,p+j,4096)!=4096 { ver 56; } j=j+4096; }
+        j=0;
+        iken j<boy { eğer sis_oku(oku,p+65536+j,4096)!=4096 { ver 57; } j=j+4096; }
+        eğer sis_bayt_al(p+65536)!=(i olarak tam32) { ver 58; }
+        i=i+1;
+    }
+    bildir(ad,bas);
+    i=0;
+    iken i<boy {
+        eğer sis_bayt_al(p+i)!=sis_bayt_al(p+65536+i) { ver 59; }
+        i=i+1;
+    }
+    ver 0;
+}

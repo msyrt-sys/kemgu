@@ -85,7 +85,7 @@ kullan drivers::fs::ext3_gunluk::{ ext3_oynat, ext3_yamali_oku, ext3_yama_bul, e
 kullan drivers::virtio::dokuzp::{ P9Oturum, P9_ILETI_BOYU, p9_baglan, p9_ayir, p9_oku, p9_liste, p9_yaz, p9_sil, p9_tasi, p9_nitelik_oku, p9_nitelik_yaz };
 kullan drivers::fs::gzip::{ deflate_coz, gzip_boyut, gzip_coz, gzip_yaz_sinir, gzip_yaz } olarak deflate;
 kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_yaz, zip_ac };
-kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, tcp_yeni, tcp_aktif, tcp_al, tcp_bosaltma_vadesi, tcp_sure, tcp_cikar, tcp_baslik, tcp_red, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_kapat_iste };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, tcp_yeni, tcp_aktif, tcp_al, tcp_bosaltma_vadesi, tcp_sure, tcp_cikar, tcp_ayrik_cikar, tcp_baslik, tcp_red, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_kapat_iste };
 kullan drivers::ag::tasima6::{ tcp6_baslik, tcp6_cikar, udp6_oku, udp6_yaz };
 kullan drivers::ekran::font_tr16::{ font_tr16 } olarak ft;
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit, yol_bilesen_kod_esit };
@@ -2133,12 +2133,200 @@ işlev ks_durum_adi(durum: tam64) -> metin {
     eğer durum == KXS_DURDU { ver "durdu"; }
     ver "sonlandi";
 }
+// Her boru için bir bayt, her süreç için bir bit. Yalnız BSP hizmeti değiştirir.
+// Bildirim sırayı değiştirmez. Uyananlar sıra kendilerine gelince kb_hazir ile
+// yeniden bakar, aynı veriyi iki okuyucu birden tüketemez.
+küresel değişken ks_boru_uyku: tam64=0;
+küresel değişken ks_boru_sira: tam64=0;
+çıplak işlev ks_boru_bildir(p: tam64) {
+    değişken kay: tam64=((p-kb_havuz)/4128)*8;
+    ks_boru_uyku=ks_boru_uyku&(-1^(255<<kay));
+}
+çıplak işlev ks_boru_bekle(p: tam64,olay: tam64,num: tam64) -> tam64 {
+    değişken kay: tam64=((p-kb_havuz)/4128)*8;
+    ks_boru_uyku=ks_boru_uyku|(1<<(kay+ks_boru_sira));
+    ver kxs_beklet(KXS_BORU_BEKLIYOR,olay,num);
+}
+// Çağıran iki ayrı aralığı doğrular. x86 hizasız sözcükleri de taşır.
+çıplak işlev ks_bayt_kopyala(hedef: tam64,kaynak: tam64,n: tam64) {
+    eğer n==1 { kis_buf_yaz8(hedef,0,kis_buf_oku8(kaynak,0)); ver; }
+    güvensiz { satıriçi_asm {
+        mimari:x86_64 şablon:r#"movq $0,%rdi
+movq $1,%rsi
+movq $2,%rcx
+shrq $$3,%rcx
+cld
+rep movsq
+movq $2,%rcx
+andq $$7,%rcx
+rep movsb"#
+        girdi("r",hedef) girdi("r",kaynak) girdi("r",n)
+        bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rcx}") bozulan("~{cc}") bozulan("~{dirflag}") bozulan("~{memory}")
+    } }
+}
+çıplak işlev ks_boru_veri(p: tam64,fd: tam64,adres: tam64,n: tam64,yaz: mantıksal) -> tam64 {
+    eğer n<0 veya n>16384 veya (yaz ve n>KB_BOY) { ver -22; }
+    eğer n==0 { ver 0; }
+    eğer değil kxs_aralik(adres,n,değil yaz) { ver -14; }
+    değişken bas: tam64=kxm_o64(p);
+    değişken dolu: tam64=kxm_o64(p+8);
+    eğer yaz {
+        eğer kxm_o64(p+16)==0 { ver -32; }
+        eğer n>KB_BOY-dolu { ver ks_boru_bekle(p,fd+16*n,44); }
+        bas=(bas+dolu)&(KB_BOY-1);
+    } değilse {
+        eğer dolu==0 {
+            eğer kxm_o64(p+24)==0 { ver 0; }
+            ver ks_boru_bekle(p,fd,43);
+        }
+        eğer n>dolu { n=dolu; }
+    }
+    değişken ilk: tam64=n;
+    eğer ilk>KB_BOY-bas { ilk=KB_BOY-bas; }
+    eğer yaz {
+        ks_bayt_kopyala(p+32+bas,adres,ilk);
+        eğer ilk<n { ks_bayt_kopyala(p+32,adres+ilk,n-ilk); }
+        kxm_y64(p+8,dolu+n);
+    } değilse {
+        ks_bayt_kopyala(adres,p+32+bas,ilk);
+        eğer ilk<n { ks_bayt_kopyala(adres+ilk,p+32,n-ilk); }
+        kxm_y64(p,(bas+n)&(KB_BOY-1)); kxm_y64(p+8,dolu-n);
+    }
+    ks_boru_bildir(p);
+    ver n;
+}
+
+// Uzak IPv4 uygulama soketinin kendi TCP halkasında bir hücre bir bayt.
+// Kullanıcı adresini saklama. Yalnız boş kesimi doldur, sonra boyu yayımla.
+// -1, hiç durum değiştirmeden genel yola dönmek içindir.
+çıplak işlev ks_tcp_yaz(s: &SkKayit,k: tam64,adres: tam64,n: tam64) -> tam64 {
+    eğer s.tur!=1 veya s.tcp==0 veya s.durum!=2 veya s.hata_kodu!=0 veya n<=0 veya n>16384 { ver -1; }
+    değişken a: tam64=s.tcp;
+    eğer kxm_o64(a+608)!=k veya kem_mmio_oku32(a+576)!=4 { ver -1; }
+    değişken p: *TcpBag=a olarak *TcpBag;
+    ver ks_tcp_doldur(&(*p),a,adres,n);
+}
+çıplak işlev ks_tcp_doldur(t: &TcpBag,a: tam64,adres: tam64,n: tam64) -> tam64 {
+    eğer t.kapat veya (t.durum!=TCP_BAGLI ve t.durum!=TCP_KAPAT_BEKLE) { ver -1; }
+    değişken kap: tam32=dizi_boyut(t.tx);
+    değişken eski: tam32=t.tx_boy;
+    eğer kap!=131072 veya eski<0 veya eski>=kap veya kxm_o64(a+544)!=a+525312 veya kem_mmio_oku32(a+560)!=1 { ver -1; }
+    eğer değil kxs_aralik(adres,n,yanlış) { ver -14; }
+    değişken adet: tam32=n olarak tam32;
+    // sk_veri aynı sınırı ara tamponun boyutundan alır.
+    eğer adet>74+PARCA_SINIR { adet=74+PARCA_SINIR; }
+    eğer adet>kap-eski { adet=kap-eski; }
+    değişken bas: tam32=(t.tx_ilk+eski)%kap;
+    değişken ilk: tam32=adet;
+    eğer ilk>kap-bas { ilk=kap-bas; }
+    ks_bayt_kopyala(a+525312+(bas olarak tam64),adres,ilk olarak tam64);
+    eğer ilk<adet { ks_bayt_kopyala(a+525312,adres+(ilk olarak tam64),(adet-ilk) olarak tam64); }
+    değişken p: *TcpBag=a olarak *TcpBag;
+    (*p).tx_boy=eski+adet;
+    ver adet olarak tam64;
+}
+
+// sk_port_bul ile aynı sıra. Canlı kayıtları başvuruyla oku.
+çıplak işlev ks_udp_es(s: &SkKayit,port: tam32) -> mantıksal {
+    ver s.ref>0 ve s.tur==2 ve s.port==port;
+}
+çıplak işlev ks_udp_bul(port: tam32) -> tam64 {
+    değişken i: tam32=0;
+    iken i<SK_ADET {
+        değişken a: tam64=sk_alan+SK_ADIM*(i olarak tam64);
+        değişken p: *SkKayit=a olarak *SkKayit;
+        eğer ks_udp_es(&(*p),port) { ver a; }
+        i=i+1;
+    }
+    ver 0;
+}
+// Aynı makinedeki iki bağlı UDP ucunun hızlı yolu. Dinamik port seçimi,
+// boş kuyrukta bekleme ve dış ağ genel hizmette kalır.
+çıplak işlev ks_udp(s: &SkKayit,k: tam64,io: tam64,uc: tam64,yaz: mantıksal) -> tam64 {
+    eğer s.tur!=2 veya uc==0 veya değil kxs_aralik(io,16,yanlış) { ver -1; }
+    değişken adres: tam64=kxm_o64(io);
+    değişken n: tam64=kxm_o64(io+8);
+    eğer n<=0 veya n>12280 veya değil kxs_aralik(adres,n,değil yaz) veya değil kxs_aralik(uc,16,değil yaz) { ver -1; }
+    eğer yaz {
+        değişken hedef: tam64=kxm_o64(uc);
+        değişken dp: tam64=kxm_o64(uc+8);
+        eğer hedef>>24!=127 veya dp<1 veya dp>65535 veya s.port==0 { ver -1; }
+        değişken alici: tam64=ks_udp_bul(dp olarak tam32);
+        eğer alici!=0 {
+            değişken q: *SkKayit=alici olarak *SkKayit;
+            ks_udp_koy(&(*q),alici,s.port,adres,n);
+        }
+        ag_lo_tx=ag_lo_tx+1; ag_lo_rx=ag_lo_rx+1; ag_lo_bayt=ag_lo_bayt+42+n;
+    } değilse {
+        eğer s.dolu==0 { ver -1; }
+        değişken a: tam64=k+512+12800*(s.ilk olarak tam64);
+        eğer n>kxm_o64(a+16) { n=kxm_o64(a+16); }
+        kxm_y64(uc,kxm_o64(a)); kxm_y64(uc+8,kxm_o64(a+8));
+        ks_bayt_kopyala(adres,a+24,n);
+        değişken p: *SkKayit=k olarak *SkKayit;
+        (*p).ilk=(s.ilk+1)%4; (*p).dolu=s.dolu-1;
+    }
+    ver n;
+}
+çıplak işlev ks_udp_koy(s: &SkKayit,k: tam64,port: tam32,adres: tam64,n: tam64) {
+    eğer s.uzak!=0 ve (s.uzak!=2130706433 veya s.uzak_port!=port) { ver; }
+    eğer s.dolu==4 { ag_atilan=ag_atilan+1; ver; }
+    değişken a: tam64=k+512+12800*(((s.ilk+s.dolu)%4) olarak tam64);
+    kxm_y64(a,2130706433); kxm_y64(a+8,port olarak tam64); kxm_y64(a+16,n);
+    ks_bayt_kopyala(a+24,adres,n);
+    değişken p: *SkKayit=k olarak *SkKayit;
+    (*p).dolu=s.dolu+1;
+}
+
+çıplak işlev ks_fd(b: &KsvBaglam,fd: tam64) -> KsvFd {
+    ver dizi_al(b.fds,fd olarak tam32);
+}
+çıplak işlev ks_ilet(num: tam64,fd: tam64,adres: tam64,n: tam64) -> tam64 {
+    eğer num>KX_SIS_DOSYA_KIPI {
+        ksv_bekleme_bitti(ksv_baglam_adresi);
+        ver -38;
+    }
+    eğer (num==43 veya num==44 veya num==78 veya num==80 veya num==81) ve fd>=0 ve fd<(KSV_FD_AZAMI olarak tam64) {
+        değişken b: *KsvBaglam=ksv_baglam_adresi olarak *KsvBaglam;
+        değişken f: KsvFd=ks_fd(&(*b),fd);
+        eğer f.acik ve f.akis==0 ve f.yol.indeks== -5 {
+            değişken p: *SkKayit=f.konum olarak *SkKayit;
+            değişken sonuc: tam64= -1;
+            eğer num==44 veya num==78 { sonuc=ks_tcp_yaz(&(*p),f.konum,adres,n); }
+            değilse eğer num==80 veya num==81 { sonuc=ks_udp(&(*p),f.konum,adres,n,num==80); }
+            eğer sonuc!= -1 { (*b).bekleme_kurulu=yanlış; ver sonuc; }
+        }
+        // Yalnız etkin sürecin açık, doğru yönlü boru ucu. Ters yönün
+        // sıfır boy ve hatalı adres önceliğini genel yol belirler.
+        eğer f.acik ve f.akis==0 ve ((num==43 ve f.yol.indeks== -3) veya (num==44 ve f.yol.indeks== -4)) {
+            değişken r: tam64=ks_boru_veri(f.konum,fd,adres,n,num==44);
+            eğer kxs_durum==KXS_KOSUYOR { (*b).bekleme_kurulu=yanlış; }
+            ver r;
+        }
+    }
+    değişken r: tam64=ksv_vekil(num,fd,adres,n);
+    // stderr, stdout borusuna yönlendirilmişse eski aktarım yolu da yazabilir.
+    eğer num==44 ve r>0 { ks_boru_uyku=0; }
+    // Son açık uç başka bir FD'ye devredilmiş olabilir. Gerçek sayaçlara bakılsın.
+    eğer num==KX_SIS_KAPAT ve r==0 { ks_boru_uyku=0; }
+    ver r;
+}
+çıplak işlev ks_ilet_adresi() -> tam64 {
+    değişken adr: tam64=0;
+    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"leaq ks_ilet(%rip), $0"# çıktı("=r",&adr) } }
+    ver adr;
+}
+
 çıplak işlev ks_uyandir(yuva: tam64,b: &KsvBaglam) {
     değişken r: tam64 = kxs_baglam(yuva);
     değişken durum: tam64 = ks_durum(yuva);
     değişken olay: tam64 = kxm_o64(r+KXS_OLAY_OFS);
     değişken hazir: mantıksal = yanlış;
-    eğer durum == KXS_BORU_BEKLIYOR { hazir=kb_hazir(b,olay); }
+    eğer durum == KXS_BORU_BEKLIYOR {
+        // Python: int.from_bytes(bytes([1])*8,'little'). Bildirim gelmeden FD okunmaz.
+        eğer (ks_boru_uyku&(72340172838076673<<yuva))!=0 { ver; }
+        hazir=kb_hazir(b,olay);
+    }
     eğer durum == KXS_UYUYOR { hazir=kem_tik_oku() >= olay; }
     // D-1126: sinyal işleyicisi çocuğu toplamış, yuva boşalmış ya da başkasına geçmiş olabilir. Çağrı yinelenir ve -10 alır.
     eğer durum == KXS_COCUK_BEKLIYOR {
@@ -2212,6 +2400,8 @@ işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
         i=i+1;
     }
     ksv_fdleri_birak(b);
+    // Ölüm hem bekleyen kaydı hem de son karşı ucu düşürebilir.
+    güvensiz { ks_boru_uyku=0; }
     ks_yetim_topla(y);
     b.olay_maskesi=0;
     eğer b.degisti { ver ksv_esitle_gecici(b); }
@@ -2304,6 +2494,7 @@ işlev ks_surdur(p: &değişken KsKabukSureci,y: tam64) {
 işlev ks_sinyal_hazirla(y: tam64,b: &değişken KsvBaglam,cok: mantıksal) -> tam64 {
     eğer cok ve ipi_oku(kzs_is(y))!=0 { ver 0; }
     değişken r: tam64=kxs_baglam(y);
+    güvensiz { ks_boru_uyku=0; }
     eğer b.sinyal.donuyor {
         değişken i: tam32=0;
         iken i<20 { kxm_y64(r+((i olarak tam64)*8),dizi_al(b.sinyal.yazi,i)); i=i+1; }
@@ -2383,89 +2574,123 @@ işlev ks_arka_bitti(p: &değişken KsKabukSureci,y: tam64) {
     ad=metin_birlestir(ad,dizi_al(p.adlar,i));
     ekran_cift_yaz(metin_birlestir(metin_birlestir(ad,son),tam_metin(kod)));
 }
+// Hub, zamanlanmış iş, klavye ve sinyal eski sırada işlenir. Bu yolda
+// bölgeye bağlı alanlar değişebilir, sonucu dizi_yaz ile sahibine aktar.
+işlev ks_olay(p: &değişken KsKabukSureci,y: tam64,cok: mantıksal,
+              x: &değişken XhciDurum,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> mantıksal {
+    güvensiz {
+        değişken i: tam32=y olarak tam32;
+        değişken b: KsvBaglam=dizi_al(p.baglamlar,i);
+        eğer bh_hub_olayi() {
+            değişken eski_klavye: tam32=kl_indeks();
+            eşleş kd_hub_olayi(&değişken b.disk,x,b.xb) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ",e)); } tamam(v) => { } }
+            eğer eski_klavye!=kl_indeks() { kl_aygit_degisti(h,tr); }
+        }
+        eğer kd_yedek_takvim_hazir() {
+            kd_yedek_takvim_yurut(&değişken b.disk);
+        }
+        b.klavye_indeksi=kl_indeks();
+        // İlk kullanıcı dilimini hemen başlat. Süren veya girdi bekleyen
+        // süreçler sonraki planlama adımında klavyeyi devralır.
+        eğer b.dilim_calisti ve ks_grafik_pid() == ks_pid(y) ve ks_grafik_tus_hazir(b.klavye_indeksi) {
+            b.x=*x; b.h=*h; b.tr=*tr;
+            değişken girdi: tam64 = ksv_tus_doldur(&değişken b);
+            *x=b.x; *h=b.h; *tr=b.tr;
+            eğer girdi == 2 {
+                ekran_cift_yaz("^C");
+                p.tuzak_kesildi=doğru;
+                eğer ks_sonlandir(y,&değişken b) < 0 { ekran_cift_yaz("HATA surec dosya esitleme hatasi"); }
+                dizi_yaz(p.baglamlar,i,b); ver doğru;
+            }
+            eğer girdi==3 ve p.beklenen==y { dizi_yaz(p.duraklar,i,-1); }
+            eğer girdi < 0 { ekran_cift_yaz(kd_tamsayi("KABUK HATA klavye",girdi)); }
+        }
+        eğer ks_duraklat_dene(p,y,cok) { dizi_yaz(p.baglamlar,i,b); ver doğru; }
+        eğer b.sinyal.bekleyen!=0 veya b.sinyal.donuyor {
+            değişken sinyal: tam64=ks_sinyal_hazirla(y,&değişken b,cok);
+            eğer sinyal!=0 {
+                ks_sinyalle_sonlandir(y,&değişken b,sinyal); ks_arka_bitti(p,y);
+                dizi_yaz(p.baglamlar,i,b); ver doğru;
+            }
+        }
+        dizi_yaz(p.baglamlar,i,b);
+    }
+    ver yanlış;
+}
+// Sekiz bağlam kabuk kurulurken ayrılır. Dilim sırasında tablo büyümez.
+// Salt okuma için başvuru, vekil için aynı yuvanın adresi kullanılır.
+işlev ks_aday(p: &değişken KsKabukSureci,b: &KsvBaglam,y: tam64,cok: mantıksal,
+              x: &değişken XhciDurum,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> mantıksal {
+    güvensiz {
+        eğer b.masa_askida { ver yanlış; }
+        değişken i: tam32=y olarak tam32;
+        değişken isaret: *KsvBaglam=b olarak *KsvBaglam;
+        eğer bh_hub_olayi() veya kd_yedek_takvim_hazir() veya
+            (b.dilim_calisti ve ks_grafik_pid()==ks_pid(y) ve ks_grafik_tus_hazir(kl_indeks())) veya
+            dizi_al(p.duraklar,i)== -1 veya b.sinyal.bekleyen!=0 veya b.sinyal.donuyor {
+            eğer ks_olay(p,y,cok,x,h,tr) { ver doğru; }
+        }
+        (*isaret).klavye_indeksi=kl_indeks();
+        ks_uyandir(y,b);
+        eğer cok ve ks_durum(y)==KXS_HAZIR { kzs_hazirla(y); }
+        eğer (değil cok ve ks_durum(y)==KXS_HAZIR) veya (cok ve ipi_oku(kzs_is(y))==3) {
+            (*isaret).x=*x; (*isaret).h=*h; (*isaret).tr=*tr;
+            ksv_baglam_adresi=isaret olarak tam64;
+            ksv_bolge_adresi=bölge_bu() olarak tam64;   // [D-938] C26-011
+            değişken yonetim: *KsKabukSureci = p olarak *KsKabukSureci;
+            ks_yonetim=yonetim olarak tam64;
+            ks_boru_sira=y; kxs_ek_vekil=ks_ilet_adresi();
+            kxs_cikis_eslendi=dizi_al(b.fds,1).acik;
+            eğer cok { kzs_hizmet(y); } değilse { kxs_bir_dilim(y); }
+            (*isaret).dilim_calisti=doğru;
+            kxs_cikis_eslendi=yanlış;
+            ks_yonetim=0; ksv_baglam_adresi=0; ksv_bolge_adresi=0; kxs_ek_vekil=0;
+            *x=b.x; *h=b.h; *tr=b.tr;
+            eğer ks_ses_is!=0 veya ks_bitti(ks_durum(y)) {
+                değişken son: KsvBaglam=dizi_al(p.baglamlar,i);
+                eğer ks_ses_is!=0 { ks_ses_kuyruk_adimi(&değişken son.disk); }
+                eğer ks_bitti(ks_durum(y)) {
+                    eğer ks_birak(y,&değişken son) < 0 { ekran_cift_yaz("HATA surec dosya esitleme hatasi"); }
+                    ks_arka_bitti(p,y);
+                }
+                dizi_yaz(p.baglamlar,i,son);
+            }
+            p.sonraki=(y+1)%KXS_YUVA_ADEDI;
+            eğer değil cok ve ks_durum(y)==KXS_HAZIR { p.sonraki=kxs_pay_sonraki(y); }
+            ver doğru;
+        }
+    }
+    ver yanlış;
+}
+
+// Ağ kartı kesme bildiriyorsa boş boru turlarında MMIO okuma. TCP pompası,
+// kesmesiz kartlar, tık ve yeni kesme daima hizmet alır.
+küresel değişken ks_ag_tik: tam64= -1;
+küresel değişken ks_ag_sayac: tam64= -1;
+çıplak işlev ks_ag_gerekli() -> mantıksal {
+    eğer ag_vektor<66 veya kesme_tablo==0 veya ag_tcp_etkin!=0 { ver doğru; }
+    değişken tik: tam64=kem_tik_oku();
+    değişken sayac: tam64=kem_mmio_oku64(kesme_tablo+32*(ag_vektor olarak tam64)+8);
+    eğer ks_ag_tik==tik ve ks_ag_sayac==sayac { ver yanlış; }
+    ks_ag_tik=tik; ks_ag_sayac=sayac; ver doğru;
+}
 işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> mantıksal {
     güvensiz {
         eğer ks_muzik_kayit!=0 { ks_muzik_adim(); }
-        ag_al();
+        eğer ks_ag_gerekli() { ag_al(); }
         bh_olaylar();
         kd_seri_gunluk_adim();
         değişken n: tam64 = 0;
         kzs_baslat();
         değişken cok:mantıksal=smp_cevrimici>1;
+        değişken tablo: Dizi<KsvBaglam> = p.baglamlar;
+        değişken baslik: *tam64 = (&tablo) olarak *tam64;
+        değişken yuvalar: *KsvBaglam = kem_dizi_veri((*baslik) olarak *tam8) olarak *KsvBaglam;
         iken n < KXS_YUVA_ADEDI {
             değişken y: tam64 = (p.sonraki+n)%KXS_YUVA_ADEDI;
-            eğer ks_durum(y) != KXS_BOS ve ks_durum(y)!=KXS_DURDU ve değil ks_bitti(ks_durum(y)) ve
-                değil dizi_al(p.baglamlar,y olarak tam32).masa_askida {
-                değişken i: tam32 = y olarak tam32;
-                değişken b: KsvBaglam = dizi_al(p.baglamlar,i);
-                eğer bh_hub_olayi() {
-                    değişken eski_klavye: tam32=kl_indeks();
-                    eşleş kd_hub_olayi(&değişken b.disk,x,b.xb) { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ",e)); } tamam(v) => { } }
-                    eğer eski_klavye!=kl_indeks() { kl_aygit_degisti(h,tr); }
-                }
-                eğer kd_yedek_takvim_hazir() {
-                    kd_yedek_takvim_yurut(&değişken b.disk);
-                    dizi_yaz(p.baglamlar,i,b);
-                }
-                b.klavye_indeksi=kl_indeks();
-                // İlk kullanıcı dilimini hemen başlat. Süren veya girdi bekleyen
-                // süreçler sonraki planlama adımında klavyeyi devralır.
-                eğer b.dilim_calisti ve ks_grafik_pid() == ks_pid(y) ve ks_grafik_tus_hazir(b.klavye_indeksi) {
-                    b.x=*x; b.h=*h; b.tr=*tr;
-                    değişken girdi: tam64 = ksv_tus_doldur(&değişken b);
-                    *x=b.x; *h=b.h; *tr=b.tr;
-                    eğer girdi == 2 {
-                        ekran_cift_yaz("^C");
-                        p.tuzak_kesildi=doğru;
-                        eğer ks_sonlandir(y,&değişken b) < 0 { ekran_cift_yaz("HATA surec dosya esitleme hatasi"); }
-                        dizi_yaz(p.baglamlar,i,b); ver doğru;
-                    }
-                    eğer girdi==3 ve p.beklenen==y { dizi_yaz(p.duraklar,i,-1); }
-                    eğer girdi < 0 { ekran_cift_yaz(kd_tamsayi("KABUK HATA klavye",girdi)); }
-                    dizi_yaz(p.baglamlar,i,b);
-                }
-                eğer ks_duraklat_dene(p,y,cok) { ver doğru; }
-                eğer b.sinyal.bekleyen!=0 veya b.sinyal.donuyor {
-                    değişken sinyal: tam64=ks_sinyal_hazirla(y,&değişken b,cok);
-                    eğer sinyal!=0 {
-                        ks_sinyalle_sonlandir(y,&değişken b,sinyal); ks_arka_bitti(p,y);
-                        dizi_yaz(p.baglamlar,i,b); ver doğru;
-                    }
-                    dizi_yaz(p.baglamlar,i,b);
-                }
-                ks_uyandir(y,&b);
-                eğer cok ve ks_durum(y)==KXS_HAZIR { kzs_hazirla(y); }
-                eğer (değil cok ve ks_durum(y)==KXS_HAZIR) veya (cok ve ipi_oku(kzs_is(y))==3) {
-                    b.x=*x; b.h=*h; b.tr=*tr;
-                    // Vekil, komutun sistem çağrısı bölgesinden bağımsız süreç yuvasına yazar. Yuvaya önce dizi_yaz ile yazılır:
-                    // ham işaretçiyle yazım, b'nin tur bölgesindeki dizilerini her programda genel bölgeye kopyalar (sızıntı).
-                    dizi_yaz(p.baglamlar,i,b);
-                    değişken tablo: Dizi<KsvBaglam> = p.baglamlar;
-                    değişken baslik: *tam64 = (&tablo) olarak *tam64;
-                    değişken yuvalar: *KsvBaglam = kem_dizi_veri((*baslik) olarak *tam8) olarak *KsvBaglam;
-                    değişken isaret: *KsvBaglam = (&yuvalar[i]) olarak *KsvBaglam;
-                    ksv_baglam_adresi=isaret olarak tam64;
-                    ksv_bolge_adresi=bölge_bu() olarak tam64;   // [D-938] C26-011
-                    değişken yonetim: *KsKabukSureci = p olarak *KsKabukSureci;
-                    ks_yonetim=yonetim olarak tam64;
-                    kxs_ek_vekil=ksv_vekil_adresi();
-                    kxs_cikis_eslendi=dizi_al(b.fds,1).acik;
-                    eğer cok { kzs_hizmet(y); } değilse { kxs_bir_dilim(y); }
-                    b=*isaret;
-                    b.dilim_calisti=doğru;
-                    kxs_cikis_eslendi=yanlış;
-                    ks_yonetim=0; ksv_baglam_adresi=0; ksv_bolge_adresi=0; kxs_ek_vekil=0;
-                    eğer ks_ses_is!=0 { ks_ses_kuyruk_adimi(&değişken b.disk); }
-                    *x=b.x; *h=b.h; *tr=b.tr;
-                    eğer ks_bitti(ks_durum(y)) {
-                        eğer ks_birak(y,&değişken b) < 0 { ekran_cift_yaz("HATA surec dosya esitleme hatasi"); }
-                        ks_arka_bitti(p,y);
-                    }
-                    dizi_yaz(p.baglamlar,i,b);
-                    p.sonraki=(y+1)%KXS_YUVA_ADEDI;
-                    eğer değil cok ve ks_durum(y)==KXS_HAZIR { p.sonraki=kxs_pay_sonraki(y); }
-                    ver doğru;
-                }
+            eğer ks_durum(y) != KXS_BOS ve ks_durum(y)!=KXS_DURDU ve değil ks_bitti(ks_durum(y)) {
+                değişken isaret: *KsvBaglam = (&yuvalar[y olarak tam32]) olarak *KsvBaglam;
+                eğer ks_aday(p,&(*isaret),y,cok,x,h,tr) { ver doğru; }
             }
             n=n+1;
         }
@@ -3647,7 +3872,7 @@ işlev ag_virtio_kuyruk(bdf: tam32, p: VioPciPencereler) -> sonuç<mantıksal,me
 // L3 hücrelerini son DMA tamponuna sıkıştır. Ham çerçeve zaten sıkışıktır.
 çıplak işlev ag_tx_kopyala(hedef: tam64, kaynak: tam64, n: tam32, genis: mantıksal) -> tam32 {
     eğer değil genis {
-        memcpy(hedef olarak *tam8,kaynak olarak *tam8,n olarak tam64);
+        ks_bayt_kopyala(hedef,kaynak,n olarak tam64);
         ver n;
     }
     değişken i:tam32=0;
@@ -5208,6 +5433,8 @@ işlev ag_tcp_kur() -> mantıksal {
         değişken i: tam32 = 0;
         iken i<AG_TCP_TEMEL { ag_tcp_halka_kur(a+AG_TCP_YUVA_BAYT*(i olarak tam64)); i=i+1; }
         ag_dizi_baslik(a+8421376,a+8421888,1536,4); ag_dizi_baslik(a+8421408,a+8429568,1536,4);
+        // Aynı geçici çerçevenin sıkışık görünümü, yalnız IPv4 kullanıcı TX.
+        ag_dizi_baslik(a+8421440,a+8421888,1536,1);
         ag_tcp_alan=a; ver sk_kur();
     }
 }
@@ -5233,6 +5460,11 @@ işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: man
                     al_boyu=((E1K_ADET-2)/2)*1460;
                 }
                 ag_dizi_baslik(k+512,k+1024,al_boyu,4);
+                // Yuva başka uygulamadan dönmüş olabilir. IPv6 (es=0),
+                // yerel döngü ve dahili hizmetler eski gösterimde kalır.
+                değişken genislik: tam32=4;
+                eğer uyg==4 ve es!=0 ve es>>24!=127 { genislik=1; }
+                ag_dizi_baslik(k+544,k+525312,131072,genislik);
                 ag_tcp_kim=ag_tcp_kim+1;
                 değişken b: TcpBag = tcp_yeni(ip,es,port,ep,(ag_us()*4+ag_tcp_kim*65537)&4294967295,ag_dizi8(k+512),ag_dizi8(k+544));
                 b.olcek_iste=ag_tcp_olcek; b.damga_iste=doğru; b.sack_iste=doğru; b.gecikmeli=ag_tcp_gecikmeli; b.nagle=ag_tcp_nagle; b.canli_ms=ag_tcp_canli_ms; b.canli_son=ag_us()/1000;
@@ -5445,6 +5677,49 @@ işlev sk_tcp_sonlandi(sahip: tam64,hata_kodu: tam32) {
         eğer sok.dinleyen!=0 { sok.ref=0; } *q=sok;
     }
 }
+// IPv4 uygulama bağlantısında yeni yükü sıkışık taşı. Sıra, pencere,
+// kayıp ve zaman aşımı kararları iki mimaride de tcp_cikar_ic içindedir.
+işlev ag_tcp_yeni_veri(s: &değişken TcpBag,tx: Dizi<dtam8>,ms: tam64) -> tam32 {
+    değişken once: tam32=s.tx_ucus;
+    değişken h: tam32=tcp_ayrik_cikar(s,tx,34,ms);
+    eğer h==0 { ver tcp_cikar(s,tx,34,ms); }
+    değişken n: tam32=s.tx_ucus-once;
+    // Başlık toplamı sıfır yükle hesaplandı. Sözde başlık boyunu da artır.
+    değişken t: tam64=((65535^ag_be16(tx,50)) olarak tam64)+(n olarak tam64);
+    güvensiz {
+        değişken kaynak: Dizi<dtam8> = s.tx;
+        değişken a: *tam64=(&kaynak) olarak *tam64;
+        değişken b: *tam64=(&tx) olarak *tam64;
+        değişken src: tam64=kem_dizi_veri((*a) olarak *tam8);
+        değişken dst: tam64=kem_dizi_veri((*b) olarak *tam8)+34+(h olarak tam64);
+        değişken j: tam32=(s.tx_ilk+once)&131071;
+        değişken ilk: tam32=n;
+        eğer ilk>131072-j { ilk=131072-j; }
+        ks_bayt_kopyala(dst,src+(j olarak tam64),ilk olarak tam64);
+        eğer ilk<n { ks_bayt_kopyala(dst+(ilk olarak tam64),src,(n-ilk) olarak tam64); }
+        // RFC 1071. Ağ sırasındaki dört 16 bit sözcüğü iki ayrı
+        // 32 bit toplamda biriktir. Tek MSS'de yarımlar taşamaz.
+        değişken i: tam32=0;
+        değişken u: tam64=0;
+        iken i+8<=n {
+            değişken x: tam64=0;
+            değişken adr: tam64=dst+(i olarak tam64);
+            satıriçi_asm { mimari:x86_64 şablon:r#"movq ($1),$0
+bswapq $0"# çıktı("=r",&x) girdi("r",adr) bozulan("~{memory}") }
+            // Python: int("0000ffff0000ffff",16)
+            u=u+(x&281470681808895)+((x>>16)&281470681808895);
+            i=i+8;
+        }
+        t=t+(u&4294967295)+(u>>32);
+        iken i<n {
+            t=t+((kis_buf_oku8(dst,i) olarak tam64)<<(((i+1)&1)*8));
+            i=i+1;
+        }
+    }
+    iken t>65535 { t=(t&65535)+(t>>16); }
+    ag_y16(tx,50,65535^t);
+    ver h+n;
+}
 işlev ag_tcp_adim() {
     güvensiz {
         ag_tcp_yeniden_yokla=yanlış;
@@ -5463,6 +5738,9 @@ işlev ag_tcp_adim() {
             eğer uyg>0 {
                 değişken p: *TcpBag = k olarak *TcpBag; değişken s: TcpBag = *p;
                 // Bir aygıt yoklamasında hazır veriyi gönder; dolu NIC veya TCP penceresi işi sonraki tura bırakır.
+                değişken sikisik: mantıksal=uyg==4 ve kem_mmio_oku32(k+560)==1;
+                eğer sikisik { tx=ag_dizi8(ag_tcp_alan+8421440); }
+                değilse { tx=ag_dizi8(ag_tcp_alan+8421376); }
                 değişken kalan:tam32=32;
                 eğer ag_tcp_etkin>AG_TCP_TEMEL { kalan=4; }
                 iken kalan>0 {
@@ -5471,7 +5749,9 @@ işlev ag_tcp_adim() {
                     değişken ipv6: mantıksal=kxm_o64(k+616)==6;
                     değişken n:tam32=0;
                     eğer ipv6 { n=ag_tcp6_cik(k,&değişken s,tx,ms); }
-                    değilse { n=tcp_cikar(&değişken s,tx,34,ms); }
+                    değilse eğer sikisik ve s.tx_boy>s.tx_ucus ve dizi_boyut(s.tx)==131072 {
+                        n=ag_tcp_yeni_veri(&değişken s,tx,ms);
+                    } değilse { n=tcp_cikar(&değişken s,tx,34,ms); }
                     *p=s;
                     değişken gonderim: tam32=0;
                     eğer n>0 {
@@ -5485,7 +5765,8 @@ işlev ag_tcp_adim() {
                         ag_tcp_yoklama=ag_tcp_yoklama+s.yoklama_adet-once.yoklama_adet;
                         kalan=kalan-1;
                         değişken uret: mantıksal=uyg==2 ve ag_tcp_tek_yon ve ag_tcp_yazilan<ag_tcp_hedef_boy;
-                        eğer (uyg!=1 ve değil uret) veya s.es>>24==127 veya s.durum!=TCP_BAGLI
+                        // Kullanıcı TX halkası da aynı kesit bütçesine ve geri alma kuralına bağlıdır.
+                        eğer (uyg!=1 ve uyg!=4 ve değil uret) veya s.es>>24==127 veya s.durum!=TCP_BAGLI
                             veya (s.tx_boy<=s.tx_ucus ve s.rx_boy==0 ve değil uret) { kalan=0; }
                     }
                 }
@@ -5781,6 +6062,11 @@ işlev ag_dizi_gonder(b: Dizi<dtam8>,n: tam32) -> tam32 {
         eğer ag_l3_alan==0 veya n<14 veya n>dizi_boyut(b) veya n>1518 { ver -90; }
         değişken baslik: *tam64 = (&b) olarak *tam64;
         değişken veri: tam64 = kem_dizi_veri((*baslik) olarak *tam8);
+        eğer (*baslik)==ag_tcp_alan+8421440 {
+            // Kartın okuyacağı kısa çerçevenin dolgusunu da temizle.
+            iken n<60 { kis_buf_yaz8(veri,n,0); n=n+1; }
+            ver ag_donanim_gonder(veri,n,yanlış);
+        }
         ver ag_donanim_gonder(veri,n,doğru);
     }
 }

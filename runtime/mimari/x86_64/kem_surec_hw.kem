@@ -274,7 +274,9 @@ yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vekt
 // Tek işlemcide int 0x80 yürütümü kullanıcı diliminin içindedir.
 çıplak işlev kxs_hizmet_olc(num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
     değişken bas: tam64=bm_tsc_oku();
-    değişken r: tam64=kxs_hizmet(num,a,b,c);
+    // Sık PID okuması ayrıca hizmet tablosuna girmez. Süre hesabı ortaktır.
+    değişken r: tam64=kxs_pid;
+    eğer num!=11 { r=kxs_hizmet(num,a,b,c); }
     kxs_sistem_cevrim=kxs_sistem_cevrim+bm_tsc_oku()-bas;
     ver r;
 }

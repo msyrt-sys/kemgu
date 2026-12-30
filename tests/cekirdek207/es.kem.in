@@ -1,0 +1,12 @@
+işlev yanki207(p: tam64,boy: tam64,tur: tam64) -> tam64 {
+    değişken i: tam64=0;
+    iken i<tur {
+        değişken j: tam64=0;
+        iken j<boy { eğer sis_oku(0,p+j,4096)!=4096 { ver 6; } j=j+4096; }
+        eğer sis_bayt_al(p)!=(i olarak tam32) { ver 7; }
+        j=0;
+        iken j<boy { eğer sis_yaz(1,p+j,4096)!=4096 { ver 8; } j=j+4096; }
+        i=i+1;
+    }
+    ver 0;
+}
