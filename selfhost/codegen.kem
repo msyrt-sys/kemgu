@@ -20405,10 +20405,10 @@ işlev islev_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         i = i + 1;
     }
     eğer p.bt_kp >= 0 { yaz_str(", ptr %bt"); }
-    yaz_str(")"); yaz_str(fn_oznitelik_eki(p));
+    yaz_str(")");
     // [D-1643] Çıplak hedefte çalışma zamanı birimin içindedir: bu döngülü gövdeler her çağrı yerine gömülünce ELF büyüyor.
     eğer (p.ici_konak == yanlış) ve (ciplak == 1) ve metin_icerir(" kem_nul_ara kdl_metin_biriktir kdl_metin_dort_r kdl_bolge_isaretle kem_tur_don kem_blok_olustur ", metin_agac_birlestir([" ", def_ad, " "])) { yaz_str(" noinline"); }
-    yaz_str(" {"); yb(10);   // [D-704]
+    yaz_str(fn_oznitelik_eki(p)); yaz_str(" {"); yb(10);   // [D-704]
     yaz_str("entry:"); yb(10);
     eğer (p.ici_hiz ve (rho_var == 1)) ve ust64_mi(p, idx) {   // [D-1631]
         ysat("  %x = zext i64 %a0 to i128");
