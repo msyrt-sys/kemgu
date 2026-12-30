@@ -141,6 +141,8 @@ işlev tam218_mi() -> mantıksal { güvensiz { ver tam218_acik; } }
         s = degis(s, 'eğer olcek==1 ve bas==x ve son==x+8 {', 'eğer değil tam218_mi() ve olcek==1 ve bas==x ve son==x+8 {')
         s = degis(s, 'eğer t.geri!=0 veya t.sec_bas!=t.sec_son veya t.konsol.y>=adet', 'eğer tam218_mi() veya t.geri!=0 veya t.sec_bas!=t.sec_son veya t.konsol.y>=adet')
         s = degis(s, 'eğer gen<=4096 ve yuk<=4096 ve z>=1', 'eğer değil tam218_mi() ve gen<=4096 ve yuk<=4096 ve z>=1')
+        s = degis(s, 'eğer dogrudan { h=masa_izgara_hucresi', 'eğer değil tam218_mi() ve dogrudan { h=masa_izgara_hucresi')
+        s = degis(s, 'eğer r!=once {', 'eğer tam218_mi() veya r!=once {')
         # İkinci sunum bütün gövdeyi izsiz çizer. Ölçüm penceresi kapalıdır.
         bekleme += """
                 değişken iz218: tam64=h.iz;
@@ -279,7 +281,8 @@ def kos(w, arm, s, rgb=False, ret=None):
                     bekle(ad, oku_seri, lambda b: f'IS218 {i} '.encode() in b and b.endswith(b'\n'), sure=45, surec=proc)
                     g, h, ham = screendump(q.f, w/'alan.ppm', q.response)
                     assert (g, h, len(ham)) == (1280, 800, 1280*800*3)
-                    kare[ad] = ham
+                    if ad == 'yaz':
+                        kare[ad] = ham
                     c.vurus('ret')
                     bekle(ad, oku_seri, lambda b: f'TAM218 {i}\n'.encode() in b, sure=45, surec=proc)
                     _, _, tam = screendump(q.f, w/'tam.ppm', q.response)

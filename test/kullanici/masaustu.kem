@@ -408,6 +408,10 @@ işlev term_glif_ciz(ic: &MasaIcerik, taban: tam64, x: tam32, satir: tam32, kod:
         bas=bas+1;
     }
 }
+// Görünen ızgaranın doğrulanmış indisinde geçmiş halkasına bakma.
+işlev masa_izgara_hucresi(k: &Konsol,i: tam32) -> KonsolHucre {
+    ver KonsolHucre {kod:dizi_al(k.kodlar,i),on:dizi_al(k.renkler,i),arka:dizi_al(k.arkalar,i)};
+}
 işlev term_hucre(t: &MasaTerminal,adet: tam32,satir: tam32,sutun: tam32) -> KonsolHucre {
     ver konsol_gecmis_hucre(&t.konsol,t.geri,satir+term_ilk_satir(adet,t.konsol.y),sutun);
 }
@@ -761,7 +765,8 @@ işlev term_gorunum(baglam: tam64, taban: tam64, p: Pencere, y: tam32) -> tam32 
 işlev masa_satir_sonu(olcu: Dizi<tam32>,t: &MasaTerminal,satir: tam32,adet: tam32) -> tam32 {
     değişken n: tam32=t.konsol.sutunlar;
     eğer t.geri!=0 veya t.sec_bas!=t.sec_son veya t.konsol.y>=adet veya
-        (t.tur!=MENU_DUZENLE ve t.tur!=MENU_DOSYALAR ve t.tur!=MENU_GORUNTULEYICI) { ver n; }
+        satir>=t.konsol.satirlar veya (t.tur!=MENU_DUZENLE ve t.tur!=MENU_DOSYALAR ve
+        t.tur!=MENU_GORUNTULEYICI ve t.tur!=MENU_AYARLAR ve t.tur!=MENU_IZLEYICI) { ver n; }
     eğer dizi_al(olcu,0)==satir { ver dizi_al(olcu,1); }
     değişken alt: tam32=0;
     eğer t.tur==MENU_DOSYALAR ve t.dosya.islem!=59 ve satir<adet-1 { alt=disk_sutun(t); }
@@ -906,8 +911,12 @@ işlev term_govde(ic: &MasaIcerik,tr: &MasaTerminal,taban: tam64,p: Pencere,y: t
     değişken sutunlar: tam32=tr.konsol.sutunlar;
     eğer tr.duzen.imlec>sutunlar-3 { bas=tr.duzen.imlec-(sutunlar-3); }
     değişken satir_son: tam32=masa_satir_sonu(ic.olcu,tr,satir,adet);
+    değişken kaynak: tam32=satir+term_ilk_satir(adet,tr.konsol.y);
+    değişken dogrudan: mantıksal=tr.geri==0 ve kaynak>=0 ve kaynak<tr.konsol.satirlar;
     iken sutun<satir_son ve 8+(sutun+1)*hucre_gen<=sag ve ilk_x+sutun*hucre_gen<ic.klip_sag {
-        değişken h: KonsolHucre=term_hucre(tr,adet,satir,sutun);
+        değişken h: KonsolHucre=KonsolHucre {kod:32,on:0,arka:0};
+        eğer dogrudan { h=masa_izgara_hucresi(&tr.konsol,kaynak*sutunlar+sutun); }
+        değilse { h=term_hucre(tr,adet,satir,sutun); }
         eğer tr.geri==0 ve satir+term_ilk_satir(adet,tr.konsol.y)==tr.konsol.y ve tr.pid==0 ve
             (tr.tur==MENU_TERMINAL veya tr.tur==MENU_HESAP) {
             eğer sutun==0 { h.kod=62; }
@@ -2804,7 +2813,7 @@ işlev masa_arka_ciz(h: &değişken MasaHasar, m: &PencereMasa, baglam: tam64) -
 işlev belge_hucreleri_al(h: &değişken MasaHasar,k: &Konsol) {
     değişken i: tam32=0;
     iken i<k.satirlar*k.sutunlar {
-        değişken a: KonsolHucre=konsol_gecmis_hucre(k,0,i/k.sutunlar,i%k.sutunlar);
+        değişken a: KonsolHucre=masa_izgara_hucresi(k,i);
         eğer i==dizi_boyut(h.hucreler) { dizi_ekle(h.hucreler,a); }
         değilse { dizi_yaz(h.hucreler,i,a); }
         i=i+1;
@@ -2820,7 +2829,7 @@ işlev belge_hucre_farki(h: &değişken MasaHasar,m: &PencereMasa,t: &MasaTermin
         değişken x: tam32=0;
         iken x<k.sutunlar {
             değişken a: KonsolHucre=dizi_al(h.hucreler,y*k.sutunlar+x);
-            değişken b: KonsolHucre=konsol_gecmis_hucre(&k,0,y,x);
+            değişken b: KonsolHucre=masa_izgara_hucresi(&k,y*k.sutunlar+x);
             eğer a.kod!=b.kod veya a.on!=b.on veya a.arka!=b.arka {
                 eğer x<sol { sol=x; }
                 sag=x+1;
@@ -8165,13 +8174,21 @@ işlev masa_gorev_ciz(z: &IzlemeSeri,ic: &MasaIcerik,taban: tam64,x: tam32,gen: 
     değişken alt: tam32=yuk-y-1;
     değişken arka: tam32=IZLEME_GRAFIK;
     eğer alt==0 veya alt==yuk/2 { arka=IZLEME_CIZGI; }
+    // Yatayda aynı renge düşen komşu örnekleri birlikte boya.
+    değişken bas: tam32=sol;
+    değişken once: tam32=arka;
     iken sol<son {
         değişken ornek: tam32=(sol-x)*IZLEME_SURE/gen;
         değişken sag: tam32=masa_alt(son,x+((ornek+1)*gen+IZLEME_SURE-1)/IZLEME_SURE);
         değişken r: tam32=arka;
         eğer izleme_yuk(z,IZLEME_SURE,ornek,tur)*yuk/100>alt { r=renk; }
-        masa_satir_doldur(taban,sol,sag,pnc_tema_renk(r,ic.tema)); sol=sag;
+        eğer r!=once {
+            eğer sol>bas { masa_satir_doldur(taban,bas,sol,pnc_tema_renk(once,ic.tema)); }
+            bas=sol; once=r;
+        }
+        sol=sag;
     }
+    eğer sol>bas { masa_satir_doldur(taban,bas,sol,pnc_tema_renk(once,ic.tema)); }
 }
 işlev masa_gorev_grafik(t: &MasaTerminal,ic: &MasaIcerik,taban: tam64,p: Pencere,y: tam32) -> mantıksal {
     değişken bas: tam32=masa_ic_ust(p,t)+13*16*t.olcek;
@@ -10772,6 +10789,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 masa_takvim_tus(&değişken t,kod,mod,sis_alan(olay,2),is);
                 dizi_yaz(oturumlar,no,t);
                 eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
+            } değilse eğer t.tur==MENU_GORUNTULEYICI ve mod==2 ve kod==46 {
+                // Yolu panoya almak görüntüyü değiştirmez.
+                pano=pano_sakla(t.belge.yol,pano_taban); kopyalandi=metin_uzunluk(pano)>0;
             } değilse eğer t.tur==MENU_DUZENLE ve t.belge.girdi==0 ve mod==1 ve kod==65 {
                 masa_hasar_izle(&değişken h,&m);
                 değişken acildi: mantıksal=masa_llvm_ac(&değişken m,oturumlar,&değişken t,is,erisim);
@@ -10786,9 +10806,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 değişken istem_vardi: mantıksal=masa_istem(&t);
                 değişken sayfa: mantıksal=t.tur==MENU_DUZENLE ve t.geri==0 ve t.konsol.y==0 ve h.taban!=0;
                 eğer sayfa { belge_hucreleri_al(&değişken h,&t.konsol); }
-                eğer t.tur==MENU_GORUNTULEYICI ve mod==2 ve kod==46 {
-                    pano=pano_sakla(t.belge.yol,pano_taban); kopyalandi=metin_uzunluk(pano)>0;
-                } değilse eğer t.tur==MENU_DUZENLE ve t.belge.girdi==0 ve mod==2 ve kod==46 {
+                eğer t.tur==MENU_DUZENLE ve t.belge.girdi==0 ve mod==2 ve kod==46 {
                     pano=belge_kopyala(&değişken t.belge,pano,pano_taban);
                     kopyalandi=t.belge.sec>=0 ve t.belge.sec!=t.belge.t.yer;
                     eğer değil kopyalandi {
