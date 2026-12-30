@@ -1,6 +1,15 @@
 --- a/selfhost/codegen.kem
 +++ b/selfhost/codegen.kem
-@@ -25681,6 +25681,11 @@
+@@ -10021,6 +10021,8 @@
+     eğer (k == TK_DIZI_OLUSTUR) ve (dizi_al(p.a_cs, n) > 0) {
+         eğer lb_bul(p, n) >= 0 { ver lb_bul(p, n); }   // [D-1276]
+         değişken e: tam32 = 0 - 1;
++        // Genişliği dizinin ilk öğesi değil, sığmayan herhangi bir öğe belirler.
++        eğer (p.tn_kip == 2) ve (dizi_sayi_onceligi(p, n) == 2) { e = tn_basit(p, "tam64"); }
+         değişken ek: tam32 = 0;
+         iken (e < 0) ve (ek < kip_say(p.tn_kip)) {   // [D-1285] `[42, x]`: tip `x`ten
+             değişken ei: tam32 = 0;
+@@ -25681,6 +25683,11 @@
          eğer (zayif == yanlış) veya (metin_icerir(t, "?") == yanlış) { p.tb_haric = 0 - 1; ver t; }
          g = t;
      }
@@ -12,7 +21,15 @@
      p.tb_once = doğru;
      t = cagri_param_tam(p, idx, key, j, metot);
      p.tb_once = yanlış;
-@@ -29764,9 +29769,24 @@
+@@ -29581,6 +29588,7 @@
+     eğer p.dogal_bag { eğer cagri_adi_mi(p, v, "dizi_olustur") { ver "Dizi<tam32>"; } eğer birim_deger_mi(p, v) { ver "tam32"; } }   // [D-1287] `x = bir()`, `x = [bir()]`: üretici tam32 kurar
+     değişken k: tam32 = dizi_al(p.a_tk, v);
+     eğer k == TK_DIZI_OLUSTUR {
++        eğer (p.lit_jok == yanlış) ve (dizi_sayi_onceligi(p, v) == 2) { ver "Dizi<tam64>"; }
+         değişken es: metin = "?";
+         değişken tur: tam32 = 0;
+         iken tur < tur_say(p) {   // `[bir(), y]`, `[kim(bir()), y]`, `[42, y]`: tipi `y` belirler; `[G { v: 1 }, G { v: y }]`de ilk öğe (T013)
+@@ -29764,9 +29772,24 @@
      iken i < dizi_al(p.a_cs, v) { eğer birim_uyumsuz(p, h, dizi_al(p.cocuk, dizi_al(p.a_cb, v) + i)) { ver doğru; } i = i + 1; }
      ver yanlış;
  }
