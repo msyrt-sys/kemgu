@@ -8,9 +8,12 @@ import re
 
 def kaynak():
     s = olc.kaynak('virtio')
-    s = s[:s.index('işlev vaktar238(')]+olc.oku('drivers/virtio/blk_toplu.kem')+'\n'+olc.oku(D/'halka.kem.in')+s[s.index('işlev main()'):]
-    s = s[:s.index('    değişken boylar:')]+'''
-    değişken q: VtKuyruk=VtKuyruk {bar:bar,dma:VERI238-272,kilitli:yanlış};
+    surucu = olc.tek(olc.oku('drivers/virtio/blk_toplu.kem.in'), 'VT_DMA_TABANI', 'VERI238-DO_DATA')
+    s = s[:s.index('işlev vaktar238(')]+surucu+'\n'+olc.oku(D/'halka.kem.in')+s[s.index('işlev main()'):]
+    s = s[:s.index('    eğer vblk_kur(bar)')]+'''
+    değişken q: VtKuyruk=VtKuyruk {bar:0,dma:0,kilitli:doğru};
+    eşleş vt_kur(bar) { hata(e)=>{bm_yaz("VIRTIO HATA kur"); ver 1;} tamam(v)=>{q=v;} }
+    eğer dma_frekans()<=0 { bm_yaz("VIRTIO HATA saat"); ver 1; }
     eğer değil halka247(&değişken q,yanlış) veya değil halka247(&değişken q,doğru) veya değil sinir247(&değişken q) {
         bm_yaz("VIRTIO HATA halka"); ver 1;
     }
@@ -47,6 +50,17 @@ def denetle(iz):
         assert [x for x in g if x != 'ok'] == [x for x in b if x != 'ok'], ('istek', g)
 
 
+def maliyet(xs):
+    for i, x in enumerate(xs):
+        kopya = x.get('drivers.ortak.bayt.bayt_ekle', 0)
+        assert (kopya > 0) == (i < 7), ('kopya', i, kopya)
+    def yaz(x):
+        return sum(x.values())-x['vblk_gonder']-x.get('dma_soluklan', 0)
+    once, sonra = yaz(xs[6]), yaz(xs[13])
+    assert 0 < sonra*100 <= once*97, ('yazma', once, sonra)
+    return once, sonra
+
+
 def calistir():
     with TemporaryDirectory(dir='build', prefix='vt247-') as td:
         w = Path(td)
@@ -65,12 +79,12 @@ def calistir():
         bas = 1048576+4096
         assert (w/'disk.img').read_bytes() == ilk[:bas]+son[bas:bas+4096]*2+ilk[bas+8192:]
         xs = olc.oku_sayac(w, tablo, 14)
-        for i, x in enumerate(xs):
-            kopya = x.get('drivers.ortak.bayt.bayt_ekle', 0)
-            assert (kopya > 0) == (i < 7), ('kopya', i, kopya)
-        def yaz(x):
-            return sum(x.values())-x['vblk_gonder']-x.get('dma_soluklan', 0)
-        print('VIRTIO247 OK zil 12 → 6, yazma', yaz(xs[6]), '→', yaz(xs[13]), 'iki FLUSH')
+        once, sonra = maliyet(xs)
+        for neden, simge in [('kopya', 'drivers.ortak.bayt.bayt_ekle'), ('yazma', 'ek')]:
+            bozuk = list(xs)
+            bozuk[13] = dict(xs[13], **{simge: once})
+            reddet(neden, maliyet, bozuk)
+        print('VIRTIO247 OK zil 12 → 6, yazma', once, '→', sonra, 'iki FLUSH')
 
 
 if __name__ == '__main__':

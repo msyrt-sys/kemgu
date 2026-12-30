@@ -2,9 +2,14 @@
 // Kuyruğu tek çağıran kullanır. EVENT_IDX kapalıdır. İki bağımsız okuma
 // aynı 16 KiB pencerede bitişik tamponlara gider. Yazma ve FLUSH tekildir.
 // python3 -c 'print(160+6+8*8,272-2*16,272-16,3*16)'
-// Başarılı vblk_kur sonrasında platformun DMA tabanıyla oluşturulur.
+// Birleştiren, platformun ayırdığı blok DMA tabanını şablona yerleştirir.
 // Sonraki sıfırlamaya dek bütün erişim bu durum üzerinden yapılır.
 yapı VtKuyruk { bar: tam64; dma: tam64; kilitli: mantıksal; }
+
+işlev vt_kur(bar: tam64) -> sonuç<VtKuyruk,metin> {
+    eğer bar<=0 veya vblk_kur(bar)!=0 { ver hata("virtio kurulum"); }
+    ver tamam(VtKuyruk {bar:bar,dma:VT_DMA_TABANI,kilitli:yanlış});
+}
 
 işlev vt_zincir(d: tam64,k: tam32,lba: tam64,veri: tam64,n: tam32) {
     değişken p: tam64=d+((k*48) olarak tam64);
@@ -46,17 +51,24 @@ işlev vt_aralik(lba: tam64,n: tam32) -> mantıksal {
     ver lba>=0 ve n>0 ve n<=16384 ve n%512==0 ve lba<=9223372036854775807-((n/512-1) olarak tam64);
 }
 
+// Başlar, veri ve durum alanları ortaktır. Önceki işin bitmesini
+// doğrulamadan tekil yazma da bu alanların üzerine yazamaz.
+işlev vt_bos(q: &değişken VtKuyruk) -> mantıksal {
+    eğer q.kilitli veya q.bar<=0 veya q.dma<=0 veya q.dma>9223372036854775807-DO_DATA-16384 { ver yanlış; }
+    ver vblk_o16(q.dma+DO_AVAIL+2)==vblk_o16(q.dma+DO_USED+2);
+}
+
 // b=0 ise yalnız ilk istek var. Vade aşılırsa sıfırlamadan DMA tekrar kullanılamaz.
 işlev vt_oku(q: &değişken VtKuyruk,ilk: tam64,a: tam32,ikinci: tam64,b: tam32) -> sonuç<Dizi<dtam8>,metin> {
-    eğer q.kilitli veya q.bar==0 veya q.dma<=0 veya değil vt_aralik(ilk,a) veya
+    eğer değil vt_aralik(ilk,a) veya
         (b!=0 ve (değil vt_aralik(ikinci,b) veya b>16384-a)) { ver hata("virtio okuma araligi"); }
+    eğer değil vt_bos(q) { ver hata("virtio dolu"); }
     değişken hz: tam64=dma_frekans();
     eğer hz<=0 { ver hata("virtio saat"); }
     değişken d: tam64=q.dma;
     değişken av: tam64=d+DO_AVAIL;
     değişken us: tam64=d+DO_USED;
     değişken idx: dtam16=vblk_o16(av+2);
-    eğer idx!=vblk_o16(us+2) { ver hata("virtio dolu"); }
     değişken adet: tam32=1;
     vt_zincir(d,0,ilk,d+DO_DATA,a);
     vblk_y16(av+4+(((idx olarak tam32)&7) olarak tam64)*2,0);
@@ -79,12 +91,14 @@ işlev vt_oku(q: &değişken VtKuyruk,ilk: tam64,a: tam32,ikinci: tam64,b: tam32
     eğer vt_fark(vblk_o16(us+2),idx)!=adet veya değil vt_tamam(d,idx,a,b) {
         q.kilitli=doğru; ver hata("virtio tamamlanma");
     }
-    ver tamam(bm_bellek_oku(d+DO_DATA,a+b));
+    değişken veri: Dizi<dtam8> = bm_bellek_oku(d+DO_DATA,a+b);
+    eğer dizi_boyut(veri)!=a+b { ver hata("virtio kisa kopya"); }
+    ver tamam(veri);
 }
 
 işlev vt_yaz(q: &değişken VtKuyruk,lba: tam64,veri: Dizi<dtam8>) -> tam32 {
     değişken n: tam32=dizi_boyut(veri);
-    eğer q.kilitli veya q.bar==0 veya q.dma<=0 veya değil vt_aralik(lba,n) { ver -7; }
+    eğer değil vt_aralik(lba,n) veya değil vt_bos(q) { ver -7; }
     bm_bellek_yaz(q.dma+DO_DATA,veri);
     // Salt okunur, H5 ve yazım nesli denetimleri tek kaynakta kalır.
     değişken rc: tam32=vblk_zincir(q.bar,lba,1,n);
@@ -93,7 +107,7 @@ işlev vt_yaz(q: &değişken VtKuyruk,lba: tam64,veri: Dizi<dtam8>) -> tam32 {
 }
 
 işlev vt_flush(q: &değişken VtKuyruk) -> tam32 {
-    eğer q.kilitli { ver -4; }
+    eğer değil vt_bos(q) { ver -4; }
     değişken rc: tam32=vblk_flush(q.bar);
     eğer rc == -4 { q.kilitli=doğru; }
     ver rc;

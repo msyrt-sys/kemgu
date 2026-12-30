@@ -58,6 +58,12 @@ işlev sinir247(q: &değişken VtKuyruk) -> mantıksal {
     eğer vt_tamam(d,65535,512,1024) { ver yanlış; }
     vblk_y32(d+164,1); vblk_y32(d+168,513);
     eğer vt_tamam(d,65535,512,1024) { ver yanlış; }
+    değişken dolu: VtKuyruk=VtKuyruk {bar:q.bar,dma:d,kilitli:yanlış};
+    vblk_y16(d+DO_AVAIL+2,1); vblk_y16(d+DO_USED+2,0);
+    vblk_y8(d+DO_DATA,255);
+    eğer vt_flush(&değişken dolu)!=-4 veya vt_yaz(&değişken dolu,0,desen238(512))!=-7 { ver yanlış; }
+    eğer vblk_o8(d+DO_DATA)!=255 { ver yanlış; }
+    eşleş vt_oku(&değişken dolu,0,512,0,0) { tamam(v)=>{ver yanlış;} hata(e)=>{} }
     q.kilitli=doğru;
     eğer vt_flush(q)!=-4 veya vt_yaz(q,0,desen238(512))!=-7 { ver yanlış; }
     eşleş vt_oku(q,0,512,0,0) { tamam(v)=>{ver yanlış;} hata(e)=>{} }
