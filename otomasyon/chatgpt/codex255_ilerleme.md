@@ -49,3 +49,31 @@ Yalnız yerel commit. Ölçümler Linux'ta, elle çalıştırılan ikililer sini
   kendi ilk değerinde dış sabiti okuyan değişken örnekleri önce kırmızı,
   düzeltmeyle paket 8/8. Derleyicinin IR çıktısında ilk değer 7. Parametre
   kaydını silme ve yerel adı erkenden bağlama kopyaları 1.
+
+## Teslim · 30 Aralık 2026, 19.36
+
+- Son arşiv ve yerleşik ikili aynı çekirdekte beş açışla ölçüldü.
+  40 bin satırda en az ms 58,777 / 43,003 / 15,180 / 15,572 →
+  68,185 / 43,116 / 0,937 / 0,149. Açılış maliyeti kaldı. C255-001
+  belgesindeki komutla yerleşik 3, kurulu katman 2 başvuru ve yama verdi.
+- İlk kapanışta calistir_chatgpt_kopru kart + 323 test geçti. İki bayat
+  tablo nedeniyle toplu hedef komutu 2 döndü. tools/sabotaj/denetle.py --yaz
+  dört aday satırı ekledi. Bunlar bellekteki metin değişimleri. make
+  uretilenler_yenile yalnız KAPI_YUZEY_HARITASI.md içindeki sayıyı 479 → 480 yaptı.
+- Aşağıdaki son koşum 23,98 sn, çıkış 0. İki kapanış günlüğünde açık
+  atlama satırı yok. Geniş koşum kaydı olmadığı uyarısı kaldı. Sabotaj158
+  1.143 kayıt, 414 çözülemeyen, 0 hata. 1.278 canlı harita satırı, 1.058
+  kapı, 631/631 çağrı, 65 türev güncel. LSP168 eğim 0,00 B/adım.
+  LSP255 2 dizin, 8 özellik, VSIX, IR tanığı, üç boy, iki çoklu başvuru
+  örneği ve 20.000 düzenleme geçti. Belge envanteri yalnız kök ve belgeler
+  dizinini saydığı için bu dalganın TSV dosyası yalnız başlık içeriyor.
+- Tam, geniş ve dayanıklılık takımları koşulmadı. Derleyiciye ve görev
+  commit'ine dokunulmadı. Push, PR, dal değişimi ve birleştirme yapılmadı.
+
+```bash
+/home/msyrt/sinirli.sh make -j2 -f Makefile -f tests/drivers/mk/255-lsp.mk \
+  -f tests/drivers/mk/244-kurulum.mk -f tests/drivers/mk/178-kapi.mk \
+  --output-sync=target -k calistir_lsp255 calistir_lsp168 calistir_kurulum244 \
+  calistir_sabotaj158 calistir_kapi_kayit calistir_kapi178 calistir_kapi_kapsam \
+  calistir_uretilenler calistir_belge_baglari calistir_tarif_tasinabilir lint calistir_kapi_secici
+```
