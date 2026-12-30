@@ -5095,7 +5095,8 @@ işlev av_elf_ag_kur(d: &değişken KabukDisk,p: &değişken AvKabuk) {
     eğer dizi_boyut(d.elf_ag)>0 { ver; }
     değişken a: ArmAg=arm_ag_yeni(0);
     eşleş p.ag {
-        hiç=>{ a=arm_ag_ac(); }
+        // Aynı donanımı ikinci kez açma. Kabuk kendi dinleyici ayarını korur, aşağıdaki sıfırlama yalnız ELF kopyasınındır.
+        hiç=>{ a=arm_ag_ac(); eğer a.taban!=0 { p.ag=değer(a); } }
         değer(eski)=>{ a=eski; }
     }
     a.tcp_dinle=yanlış; a.tcp_yanki=yanlış; a.gelen=hiç;
@@ -5105,8 +5106,7 @@ işlev av_elf_ag_kur(d: &değişken KabukDisk,p: &değişken AvKabuk) {
             sk_alan=malloc(boy) olarak tam64;
             eğer sk_alan!=0 { kap_sifir(sk_alan,boy); }
         }
-        // Aynı donanımı ikinci kez açma. Kabuğun işlem tamponunu koru.
-        p.ag=değer(a);
+        // Kabuğun işlem tamponunu koru.
         a.tcp_bayt=bayt_sifir(4096);
     }
     dizi_ekle(d.elf_ag,AvElfAg {ag:a});

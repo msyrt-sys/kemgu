@@ -197,7 +197,7 @@ calistir /diskler/usb0p2/bin/duzenle.elf /diskler/usb0p2/notlar/deneme.txt
 
 <!-- dalga32-kapi: tests/qemu/is_kahin.py -->
 ```text
-hesap uzun &
+hesap uzun surekli &
 isler
 sonlandir %3
 onplan %3
@@ -206,7 +206,7 @@ echo $?
 
 <!-- dalga32-kapi: tests/drivers/uygulama/ps_qmp.py -->
 ```text
-baslat hesap uzun &
+baslat hesap uzun surekli &
 top
 sonlandir 1
 ps
@@ -226,8 +226,8 @@ bekle 1
 
 <!-- dalga32-kapi: tests/qemu/dalga32_oncelik_kahin.py -->
 ```text
-oncelik 1 hesap uzun yerel &
-oncelik 4 hesap uzun yerel &
+oncelik 1 pay170 &
+oncelik 4 pay170 &
 ps
 ```
 

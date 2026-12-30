@@ -1,6 +1,7 @@
 """H0 için karşılaştırmalı ölçüm. Her derlemede temiz, özel çalışma dizini."""
 import csv
 import os
+import platform
 import re
 import subprocess
 from pathlib import Path
@@ -13,6 +14,9 @@ RT = KOK / 'build/kdl_runtime.o'
 KEM = KOK / 'build/kemgu'
 # Döngü hizası iki tarafta da sabit: yoksa aynı makine kodu yalnız yerleşimden %20 oynuyor.
 CC = ['clang', '-O2', '-falign-loops=64', '-Wall', '-Werror', '-Wno-override-module']
+# x86'da işlevin 64 baytlık satırdaki yeri `tarama`yı tek başına 1,05 → 1,45 kat yapıyordu: üç ikili de hizalı kurulur.
+if platform.machine() in ('x86_64', 'AMD64'):
+    CC += ['-mllvm', '-align-all-functions=6']
 KIP = ('c', 'g', 'k')
 TOHUM = 24
 

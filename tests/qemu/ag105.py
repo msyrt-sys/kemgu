@@ -10,7 +10,7 @@ import sys
 from ag104 import (CEKIRDEK, cekirdek_derle, boot, imajlar, SurecConsole,
                    SeriAkis, seri_komut, kabuk_ac, derle)
 from arm_kabuk_parite import ISTEM
-from smp_kahin import sayac, semboller
+from smp_kahin import arm_soket_bos, sayac, semboller
 from bekle import bekle
 
 
@@ -78,6 +78,7 @@ def kos(w, derleyici, arm, img):
             son = c.bekle(ISTEM)
             assert son == b'AG105 IADE\n'+ISTEM, son
             c.komut('sonuc', b'0\n')
+            arm_soket_bos(q, w, semboller(img.with_suffix('.elf')), c.surec)
             assert say() == 0
     else:
         cekirdek_derle(w, derleyici, CEKIRDEK)

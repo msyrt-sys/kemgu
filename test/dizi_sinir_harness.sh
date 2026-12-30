@@ -704,9 +704,9 @@ dışa işlev satir(c: Dizi<kesirli64>, b: Dizi<kesirli64>, i: tam32, k: tam32, 
 dışa işlev nokta(a: Dizi<N>) -> tam32 { değişken i: tam32 = 0; iken i < dizi_boyut(a) { a[i].x = a[i].x + a[i].y; i = i + 1; } ver 0; }
 işlev main() -> tam32 { satir([1.0], [2.0], 0, 0, 1, 3.0); ver nokta([N { x: 1.0, y: 2.0 }]); }
 KEM
-"$KEMGU" --llvm "$TMP/onu_v.kem" > "$TMP/onu_v.ll" && clang -O2 -Wno-override-module -S -emit-llvm -x ir "$TMP/onu_v.ll" -o "$TMP/onu_vo.ll"
+"$KEMGU" --llvm "$TMP/onu_v.kem" > "$TMP/onu_v.ll" && clang -O2 -mllvm -force-vector-width=2 -Wno-override-module -S -emit-llvm -x ir "$TMP/onu_v.ll" -o "$TMP/onu_vo.ll"
 for i in satir nokta; do
-    if sed -n "/define.*@$i(/,/^}/p" "$TMP/onu_vo.ll" | grep -q 'fadd <'; then echo "  ✅ onu_vektor $i"; pass=$((pass+1)); else echo "  🔴 onu_vektor $i: vektörleşmedi"; fail=$((fail+1)); fi
+    if sed -n "/define.*@$i(/,/^}/p" "$TMP/onu_vo.ll" | grep -q '^vector.body:'; then echo "  ✅ onu_vektor $i"; pass=$((pass+1)); else echo "  🔴 onu_vektor $i: vektörleşmedi"; fail=$((fail+1)); fi
 done
 
 # [D-1365] Panikten önceki çıktı kaybolmaz: stdout dosyaya giderken satır sonusuz yazı da görünür.

@@ -7499,3 +7499,11 @@
 - Ölçüm (ARM64, -O2): 64 baytlık dört karşılaştırmalı arama gövdesinde 65 → 9 vektör komutu, x86-64'te 22 → 13. Tek ve iki
   karşılaştırmalı gövdeler aynı. `test/cg_korpus/cg_vektor_maske_agaci.kem` rastgele ağaçları bayt bayt başvuruyla karşılaştırır;
   eski ve yeni derleyicide, -O0 ve -O2'de sonuç aynı.
+- **30.12 · D-1637 (düzeltme):** D-1621'in "iç dizisi kopabilir" kuralı kabuğun ana döngüsünü de kapatmıştı: 150 turda 0 tahliye, çekirdek
+  belleği tur başına büyüyordu. Kural çıplak hedefte sorulmaz; `kabuk` ve `kb_oku_tus` yine tahliyelidir (kabuk belleği 1.968.160 →
+  1.976.368 bayt, sabit). Konakta kural aynen durur.
+- [ ] G635 [Y]: çıplak hedefte, `&` parametrenin iç dizisi döngüde koparılırsa çağıran, işlev döndükten sonra bırakılmış öğeye bakabilir
+  (D-1621'den önceki davranış, ana dalda da var). Çözüm: tur bölgesi açılırken o an erişilen iç dizileri kök olarak saklamak; o zaman kural
+  konakta da kalkar ve döngüler kapanmaz.
+- **30.12 · tr_TR yerelinde `[a-z]` "i" harfini kapsamaz:** G6'da `birikme` kapısı 15 kipin 7'sini koşuyordu. `Makefile` artık
+  `LC_COLLATE=C` verir.
