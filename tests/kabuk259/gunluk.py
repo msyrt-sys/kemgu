@@ -1,0 +1,144 @@
+"""İki seri kabukta aynı günlük işler. Komut yankısı hiçbir zaman yanıt sayılmaz."""
+import argparse
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic
+
+sys.path[:0] = ['tests/cekirdek207']
+from olc207 import Console, SeriAkis, boot, derle, imajlar, kabuk_ac
+from arm_kabuk_parite import ISTEM
+from dalga43_arm import veri_fat
+from dalga43_surec import CEKIRDEK, cekirdek_derle
+
+HAZIR = b'KABUK_HAZIR\n'
+SATIRLAR = ['İzmir mavi', 'Ankara gri', 'İzmir yeşil']
+METIN = '\n'.join(SATIRLAR)
+VERI = {
+    'renk.txt': (METIN+'\n').encode(),
+    'sec.ks': 'ayarla RENK=$1\neğer koşul $RENK = mavi\necho deniz\ndeğilse\necho kara\nson\n'.encode(),
+    'say.ks': 'için ad içinde bir iki üç { echo $ad }\n'.encode(),
+    'hata.ks': b'echo bas\ncd /yok259\necho bitis\n',
+    'is.ks': b'islev sec {\nyerel X=$1\necho $X\ndon 7\necho yanlis\n}\n',
+    'eksik.ks': 'echo yanlis\neğer koşul 1 = 1\n'.encode(),
+}
+# Beklentiler bağımsız hesaplanır. Örnek: python3 -c 'print(len("çığ\n".encode()))'
+ISLER = [
+    ('iş başlat', ('isler', ''), ('baslat hesap uzun surekli &', 'pid=1')),
+    ('iş sonlandır', ('sonlandir %1', ''), ('bekle %1', '[hesap.elf pid=1 SONLANDIRILDI: sonlandir (kullanici)]')),
+    ('çıkış durumu', ('echo $?', '143'), ('ps', ''), ('isler', '')),
+    ('olmayan iş', ('bekle 1', 'HATA pid bulunamadi'), ('echo $?', '1')),
+    ('çalışma dizini', ('cd /ev', ''), ('mkdir gun', ''), ('cd gun', ''), ('pwd', '/ev/gun')),
+    ('not yaz', ('yaz not.txt öğle', ''), ('cat not.txt', 'öğle')),
+    ('üzerine yazma', ('yaz not.txt eski', 'HATA var'), ('cat not.txt', 'öğle')),
+    ('kopyala', ('cp not.txt iki.txt', ''), ('cat iki.txt', 'öğle')),
+    ('taşı', ('mv iki.txt bir.txt', ''), ('cat iki.txt', 'HATA bulunamadi')),
+    ('joker', ('echo *.txt', 'bir.txt not.txt'), ('cat *.txt', 'öğle\nöğle')),
+    ('sil', ('sil bir.txt', ''), ('cat bir.txt', 'HATA bulunamadi'), ('cd ..', '')),
+    ('çıktı yönlendir', ('echo bir > liste', ''), ('cat liste', 'bir')),
+    ('sona ekle', ('echo iki >> liste', ''), ('cat liste', 'bir\niki')),
+    ('girdi yönlendir', ('wc -l < liste', '2')),
+    ('bayt say', ('echo çığ | wc -c', str(len('çığ\n'.encode())))),
+    ('sözcük say', ('cat veri/renk.txt | wc -w', str(len(METIN.split())))),
+    ('baştan al', ('baslat head -n 2 < veri/renk.txt', '\n'.join(SATIRLAR[:2]))),
+    ('sondan al', ('baslat tail -n 2 < veri/renk.txt', '\n'.join(SATIRLAR[-2:]))),
+    ('numaralı ara', ('baslat grep -n ^İzmir < veri/renk.txt', '1:İzmir mavi\n3:İzmir yeşil')),
+    ('ters ara', ('baslat grep -v İzmir < veri/renk.txt', 'Ankara gri')),
+    ('boruda ara', ('cat veri/renk.txt | baslat grep İzmir | wc -l', '2')),
+    ('eşleşme yok', ('baslat grep Van < veri/renk.txt', ''), ('echo $?', '1')),
+    ('hatalı desen', ('baslat grep [ < liste', 'HATA grep desen'), ('echo $?', '2')),
+    ('boru hatası', ('echo x | eksik259 | cat', 'HATA boru komutu bilinmiyor')),
+    ('hata yönlendir', ('wc yok259 2> tani', ''), ('echo $?', '2'), ('cat tani', 'HATA wc dosya')),
+    ('eksik dosya', ('baslat head yok259 < liste', 'HATA head [-n adet] [dosya]'), ('baslat tail -n 1 yok259 < liste', 'HATA tail [-n 0..16384] [dosya]')),
+    ('yanlış seçenek', ('baslat grep -z mavi < liste', 'HATA ara [-niv] desen [dosya]')),
+    ('değişken', ('ayarla X=İstanbul', ''), ('echo "$X ili"', 'İstanbul ili')),
+    ('koşul doğru', ('calistir -e veri/sec.ks mavi', 'deniz')),
+    ('koşul yanlış', ('calistir -e veri/sec.ks gri', 'kara')),
+    ('döngü', ('calistir veri/say.ks', 'bir\niki\nüç')),
+    ('ilk hatada dur', ('calistir -e veri/hata.ks', 'bas\nHATA betik satir 2: bulunamadi'), ('echo $?', '1')),
+    ('hata sonrası devam', ('calistir veri/hata.ks', 'bas\nHATA betik satir 2: bulunamadi\nbitis'), ('echo $?', '0')),
+    ('ön denetim', ('calistir veri/eksik.ks', 'HATA betik satir 2: betik son eksik')),
+    ('işlev', ('kaynak veri/is.ks', ''), ('sec yaz', 'yaz'), ('echo $?', '7'), ('echo $X', 'İstanbul')),
+    ('kısa devre', ('kosul 1 = 2 && echo yanlis || echo dogru', 'dogru')),
+    ('ağ ayarı', ('ag ayarla 10.0.2.15/24 10.0.2.2', 'AG AYAR OK')),
+    ('DNS önbelleği', ('ag dns temizle', 'DNS ONBELLEK BOS')),
+    ('DNS geçersiz adres', ('ag dns tcp 224.0.0.1', 'HATA ag dns tcp <IPv4|kapat>')),
+    ('DNS ayarını geri al', ('ag dns tcp 10.0.2.100', 'DNS TCP 10.0.2.100'), ('ag dns tcp kapat', 'DNS TCP KAPALI')),
+]
+
+
+def oturum(mimari, komut):
+    assert len({s[0] for s in ISLER}) == len(ISLER) == 40
+    hatalar = []
+    for no, (ad, *adimlar) in enumerate(ISLER, 1):
+        for satir, hedef in adimlar:
+            b = komut(satir)
+            beklenen = (hedef+'\n').encode() if hedef else b''
+            if b != beklenen:
+                hatalar.append(no)
+                print(mimari, no, ad, satir, 'beklenen', beklenen, 'gelen', b, flush=True)
+    print(mimari, 40-len(set(hatalar)), '/ 40', flush=True)
+    return hatalar
+
+
+def kos(w, arm, pc):
+    mimari = 'arm64' if arm else 'x86_64'
+    elf = {}
+    for ad in ('hesap', 'echo', 'kedi', 'wc', 'grep', 'head', 'tail'):
+        yol = w/(ad+'.elf')
+        derle('build/codegen', Path('test/kullanici')/(ad+'.kem'), yol, arm=arm)
+        elf[yol.name] = yol.read_bytes()
+    kart = 'virtio-net-device' if arm else 'e1000'
+    ag = ('-netdev', 'user,id=n0,restrict=on', '-device', kart+',netdev=n0')
+    if arm:
+        with kabuk_ac(w/'q', Path('build/kem_os.img'), dosyalar={'bin': elf, 'veri': VERI},
+                      ag=ag, ek=['-no-reboot']) as (c, q, _):
+            hatalar = oturum(mimari, c.komut)
+        disk = w/'q/disk.img'
+    else:
+        if pc:
+            for ad in ('k.elf', 'esp'):
+                (w/ad).symlink_to((pc/ad).resolve())
+        else:
+            cekirdek_derle(w, 'build/codegen', CEKIRDEK)
+        usb, nvme, sata = imajlar(w, elf, dosyalar=VERI)
+        with boot(w, usb[0], nvme, sata, klavye='ps2', seri_stdio=True, smp=1,
+                  ag_aygitlari=ag) as (q, p, seri), seri.open('rb') as f:
+            c = Console(w, q, p, seri)
+            f.seek(0, 2)
+            uart = SeriAkis(p, f)
+
+            def komut(s):
+                uart.gonder(s.encode()+b'\r')
+                b = uart.bekle(HAZIR, 10)
+                yanki, yanit = b.split(b'\n', 1)
+                assert yanki.endswith(s.encode()), (s, yanki[-120:])
+                return yanit[:-len(HAZIR)]
+
+            hatalar = oturum(mimari, komut)
+            c.expected = c.output()
+            c.shutdown()
+        disk = w/'kem_os_usb.img'
+    fat = veri_fat(disk)
+    fat.verify_info()
+    assert fat.get('/tani') == b'HATA wc dosya\n'
+    assert fat.get('/liste') == b'bir\niki\n'
+    assert fat.get('/gun/not.txt') == 'öğle'.encode()
+    return hatalar
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Denetimler açık olmalı')
+    p = argparse.ArgumentParser()
+    p.add_argument('--pc', type=Path)
+    a = p.parse_args()
+    os.environ.update(KEMGU_HIZLANDIRICI='tcg', KEMGU_ELF_ONBELLEK='1')
+    bas = monotonic()
+    fark = []
+    for arm in (True, False):
+        with TemporaryDirectory(dir='build', prefix='k259-') as td:
+            fark.extend(kos(Path(td).resolve(), arm, a.pc))
+    assert not fark, fark
+    print('KABUK259 OK', round(monotonic()-bas, 2), 'sn')
