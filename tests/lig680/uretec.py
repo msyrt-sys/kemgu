@@ -234,7 +234,8 @@ class U:
         kos = ' ve '.join(f'{a} < {b}' for a, b in lar)
         son = s.sec(f'{p}[{x}] == {q}[{y}]', f'{p}[{x}] == {q}[{y}]', f'{q}[{y}] == {p}[{x}]', *[f'{p}[{x}] == {q}[{y}]']*5, f'{p}[{x}] != {q}[{y}]', f'{p}[{x}] == {q}[2]')
         adim = s.sec(*['s = s + 1;']*12, 's = s + 2;', 's = 1 + s;', 's = s + 1; t = t + 1;')
-        once = s.sec(*['']*9, 'ek32(&değişken s);')
+        once = s.sec(*['']*9, 'ek32(&değişken s);', 's.artir();')
+        sonra = s.sec('', '', '', 's.artir();', 'ek32(&değişken s);') if once else ''
         return f'''dışa işlev is{f}(a: Dizi<kesirli64>, b: Dizi<kesirli64>, c: Dizi<tam32>, e: Dizi<tam32>, h: Dizi<tam64>, n: tam32, m: tam32) -> tam64 {{
     değişken t: tam64 = 0;
     değişken u: tam32 = 2147483600;
@@ -249,6 +250,7 @@ class U:
             değişken s: tam32 = {ilk};
             {once}
             iken {kos} ve {son} {{ {adim} }}
+            {sonra}
             t = t * 31 + (s olarak tam64);
             h[(k * 4 + j) % 7] = t;
             j = j + 1;
@@ -266,16 +268,21 @@ class U:
         x, y = s.sec('i', 'i+1', 'i*2+1', '(s olarak tam32)', '(s olarak tam32)+1'), s.sec('i', 'i+2', 'i*2', '(s olarak tam32)', 'n-1-i')
         k = f'{d}[{x}] {kar} {q}[{y}]'
         k = s.sec(k, k, f'{x} < dizi_boyut({d}) ve {k}', f'i % 3 != 1 ve i < n - 2 ve {k}', f'(i < 3 veya i > 5) ve {k}', f'{k} ve {k}', f'art(h) < 900 ve {k}', f'{k} veya i == 4')
+        # sayacı yazılı ataması dışında değiştirenler: yöntem alıcısı, başvuru, kapanış
+        once, ara = s.sec(*[('', '')]*6, ('', 's.artir();'), ('', 'eğer i % 4 == 1 { s.artir(); }'), (f'değişken w: &değişken {t} = &değişken s;', 'güvensiz { *w = *w ^ 1; }'),
+                          ('değişken sy = |x: tam32| x + (s olarak tam32);', 't = t + (sy(i) olarak tam64);'))
         g = s.sec('s = s + 1;', 's = s + 1;', 's = s - 1;', 's = s + 2;', 's = s + 1; t = t + 5;')
         return f'''dışa işlev is{f}(a: Dizi<kesirli64>, b: Dizi<kesirli64>, c: Dizi<tam32>, e: Dizi<tam32>, h: Dizi<tam64>, n: tam32, m: tam32) -> tam64 {{
     değişken t: tam64 = 0;
     değişken s: {t} = {s.sec(0, 1, 2147483647, 3)};
     değişken i: tam32 = {s.sec(0, 0, 1)};
     {s.sec('', '', '', 'a[2] = 0.0 / 0.0; b[3] = -0.0;')}
+    {once}
     iken i < n {{
         eğer {k} {{ {g} }}
         t = t * 31 + (s olarak tam64);
         {s.sec('', 'c[i] = i;', 'h[i] = t;')}
+        {ara}
         i = i + 1;
     }}
     ver t + (s olarak tam64);
@@ -345,6 +352,7 @@ işlev ek32(x: &değişken tam32) { güvensiz { *x = *x + 2; } }
 işlev ek64(x: &değişken tam64) { güvensiz { *x = *x + 2; } }
 özellik Artir { işlev artir(&değişken kendin); }
 uygula Artir için tam32 { işlev artir(&değişken kendin) { güvensiz { *kendin = *kendin + 2; } } }
+uygula Artir için dtam32 { işlev artir(&değişken kendin) { güvensiz { *kendin = *kendin + 2; } } }
 uygula Artir için tam64 { işlev artir(&değişken kendin) { güvensiz { *kendin = *kendin + 2; } } }
 '''
 IMZA = '(a: Dizi<kesirli64>, b: Dizi<kesirli64>, c: Dizi<tam32>, e: Dizi<tam32>, h: Dizi<tam64>, n: tam32, m: tam32) -> tam64 {'
