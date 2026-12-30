@@ -97,3 +97,4 @@ tests/qemu/masa141.py	1208	784	1	Görev çubuğu
 tests/qemu/omur105.py	20	455	2	Başlat menüsünün kurulu uygulama sırası
 tests/qemu/oturum104.py	32	80	1	Ekrana sabitlenen panel veya kilit alanı
 tests/qemu/oturum111.py	20	455	2	Başlat menüsünün kurulu uygulama sırası
+tests/bekle257/test_ilerleme.py	0	0	1	Benzetim karesi. Gerçek masaüstü yerleşimi yok, yalnız 16 satırlık sahte görüntü okunuyor.

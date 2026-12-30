@@ -57,7 +57,7 @@ YOLLAR = {
     'belge_acma_hatasi': 'belge_duzenle_ac belge_ac_icerik masa_yurut',
     'belge_ac_icerik': 'masa_uygulama_bolge resim_tus',
     'belge_birak_icerik': 'masa_uygulama_bolge',
-    'belge_kisayol': 'belge_tus_icerik',
+    'belge_kisayol': 'belge_tus_icerik:2',
     'belge_girdi_uygula': 'belge_tus_icerik',
     'belge_yapistir': 'masa_uygulama_bolge belge_sablon belge_tus_icerik:2',
     'belge_kaydet_goster': 'belge_girdi_uygula belge_kisayol',
@@ -82,7 +82,7 @@ YOLLAR = {
     'dosya_secili': 'dosya_tus dosya_fare',
     'dosya_uygula': 'dosya_isle masa_yurut',
     'web_sekme_sec': 'web_sekme masa_uygulama_ac',
-    'masa_tus_yolla': 'masa_arac_fare kutu_fare:2 masa_yurut',
+    'masa_tus_yolla': 'masa_arac_fare kutu_fare:2 masa_yurut:2',
     '.belge=': 'term_duzen_bolge web_sayfa_birak web_sayfa_oku belge_satirlar_icerik '
                'masa_donanim_ac belge_duzenle_ac:2 belge_ac_icerik belge_tus_icerik',
 }
