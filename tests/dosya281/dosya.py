@@ -7,7 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, 'tests/masa261')
-from masa import ALT_F4, END, ENTER, ESC, HOME, KAYNAK, bekle, ctrl, degis, eklenti, m, oku, olaylar
+from masa import ALT_F4, END, ENTER, ESC, HOME, KAYNAK, bekle, ctrl, degis, eklenti, m, oku, olaylar, kare_kodu, eslik, screendump
 
 import oturum104 as kur
 
@@ -147,11 +147,20 @@ def ext_denetle(w, bolum):
     print('EXT281 tamam')
 
 
+KARE = ('istem', 'ad_bul', 'icerik', 'sirala', 'fat_ext_kopya', 'salt_yaz', 'd2000_son', 'ilerleme')
+
+
 def kaynak(s, dizi):
     # Yalnız beklemeyi uzat. Esc olayının kodu ve basma durumu
     # konaktan gelen gerçek virtio klavye paketinden okunur.
     s = degis(s, 'sis_terminal_olay(a.is,0)', 'bekle281(a)')
     s += """
+işlev bekle261(olay: tam64) {
+    iken doğru {
+        eğer sis_terminal_olay(olay,500)<0 { ver; }
+        eğer sis_alan(olay,0)==1 ve sis_alan(olay,3)==1 ve sis_alan(olay,1)==28 { ver; }
+    }
+}
 işlev bekle281(a: MasaDosyaIslem) -> tam64 {
     eğer kag_esit(a.hedef,"/ev/dur") ve ((a.kip==64 ve a.denetle ve a.biten==0) veya
             (a.kip==63 ve değil a.denetle ve a.biten==1)) {
@@ -173,8 +182,9 @@ işlev bekle281(a: MasaDosyaIslem) -> tam64 {
             else:
                 olay.extend(olaylar(a))
         olay[ilk] = 'masa_profil_saat(); '+olay[ilk]
+        kare = kare_kodu(ad) if ad in KARE else ''
         kontrol.append(f'{len(olay)}=>{{ masa_profil_saat(); eğer {kosul} {{ kag_satir("OK281 {ad}"); }} '
-                       f'değilse {{ kag_satir("RET281 {ad}"); kag_satir(d.ileti); kag_satir(t.arama.ileti); }} }}')
+                       f'değilse {{ kag_satir("RET281 {ad}"); kag_satir(d.ileti); kag_satir(t.arama.ileti); }} {kare} }}')
     yer = 'değişken son_girdi: tam64=sis_tik();'
     s = degis(s, yer, yer+' değişken sira135: tam64=0; bildirimler=0;')
     s = degis(s, 'eğer m.giris>0 {', 'm.giris=0; eğer m.giris>0 {')
@@ -269,6 +279,22 @@ def kos(w, s, olc=False):
             c.komut('bagla ext2-rw virtio0p5 /mnt/d', b'')
             c.yaz(b'baslat masaustu oturum\n')
             tablet = m.Tablet(w, c, q, Path('build/kem_os.img'))
+            def gor(isaret):
+                bekle(isaret, c.seri.read_bytes, lambda x: isaret.encode()+b'\n' in x,
+                      sure=20, surec=c.surec)
+                gen, yuk, rgb = screendump(q.f, w/'kare.ppm', q.response)
+                assert (gen, yuk) == (1280, 800)
+                return rgb
+
+            def karsilastir(ad):
+                ilk = gor('KARE261 '+ad)
+                tablet.vurus('ret')
+                eslik(ad, ilk, gor('TAM261 '+ad))
+                tablet.vurus('ret')
+                print('RGB281', ad)
+
+            for ad in KARE[:-1]:
+                karsilastir(ad)
             for i in (0, 1):
                 isaret = f'SAY281 {i}'.encode()+b'\n'
                 bekle(str(i), c.seri.read_bytes, lambda x: isaret in x or b'BITTI281' in x,
@@ -276,15 +302,17 @@ def kos(w, s, olc=False):
                 assert isaret in c.seri.read_bytes(), isaret
                 m.hucre(tablet, 0, 0, f'{i}/4  Esc İptal', on=m.gorunum139.BEYAZ, arka=m.gorunum139.SECIM, sure=3)
                 tablet.vurus('esc')
+            karsilastir(KARE[-1])
             b = c.bekle(kur.ISTEM)
         finally:
             print(c.seri.read_bytes()[-2200:].decode('utf-8', errors='replace'))
+    assert c.seri.read_bytes().count(b'[1] BOOT OK') == 1
     assert b.count(b'BITTI281\n') == 1
     sonuc = re.findall(r'(OK|RET)281 (\w+)\n', b.decode())
     assert [a for _, a in sonuc] == adlar
     if olc:
         for ad, (n, agir) in zip(adlar, say(), strict=True):
-            print('IS281', n, ad, agir)
+            print('IS281', n, ad, agir, flush=True)
     hata = [a for durum, a in sonuc if durum != 'OK']
     print('DOSYA281', len(adlar)-len(hata), '/', len(adlar), hata)
     denetle(m.veri_fat(disk))
