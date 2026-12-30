@@ -9,3 +9,9 @@ Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı.
    imleç 130807 komut ve 28 piksel. x86 ilk denemede altı nesne eksikti.
    X86_KAHIN_ON nesnelerini kurduktan sonra koşum geçti. Seçici yeni
    ölçüm dosyasına test_tumu seçtiği için test_secili başlatılmadı.
+
+2. 12.43 — İçerik hasarı artık üstteki opak pencereleri ve değişmeyen
+   gölgeyi atlıyor. alan.py 60000 → 0 ve 60000 → 30000 piksel.
+   Örtüyü kaldırmak 61, bir sütunu kaybetmek 63 verdi. İki konukta
+   12'şer RGB eşit. Dört çiftin XOR denemesi x86 açılışı 9256366 →
+   9882381, ARM 8675104 → 8697858 yaptı, çıkarıldı. Seçici test_tumu.

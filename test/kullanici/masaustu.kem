@@ -1891,11 +1891,51 @@ işlev masa_hasar_ekle(h: &değişken MasaHasar, m: &PencereMasa, a: PencereAlan
     değilse { dizi_yaz(h.kirli,h.adet,dik); }
     h.adet=h.adet+1;
 }
-işlev masa_hasar_pencere(h: &değişken MasaHasar, m: &PencereMasa, p: Pencere) {
+işlev masa_hasar_cerceve(h: &değişken MasaHasar, m: &PencereMasa, p: Pencere) {
     eğer p.acik ve p.masa_no==m.masa_no ve değil p.kucuk {
         değişken ek: tam32=0;
         eğer m.golge { ek=PNC_GOLGE; }
         masa_hasar_ekle(h,m,masa_dikdortgen(p.x,p.y,p.gen+ek,p.yuk+ek));
+    }
+}
+// İçerik değişirken gölge ve üst pencereler sabit. Her yatay
+// şeritte bir sonraki pencere kenarına kadar görünür aralığı ekle.
+// Taşıma ve odak değişiminde eski çerçeveyi de yenilemek gerekir.
+işlev masa_hasar_pencere(h: &değişken MasaHasar, m: &PencereMasa, p: Pencere) {
+    eğer değil p.acik veya p.kucuk veya p.masa_no!=m.masa_no { ver; }
+    değişken n: tam32=dizi_boyut(m.pencereler);
+    değişken bas: tam32=n;
+    iken bas>0 ve dizi_al(m.pencereler,bas-1).kimlik!=p.kimlik { bas=bas-1; }
+    eğer bas==0 veya bas==n {
+        masa_hasar_ekle(h,m,masa_dikdortgen(p.x,p.y,p.gen,p.yuk)); ver;
+    }
+    değişken y: tam32=p.y;
+    iken y<p.y+p.yuk {
+        değişken alt: tam32=p.y+p.yuk;
+        değişken x: tam32=p.x;
+        iken x<p.x+p.gen {
+            değişken sag: tam32=p.x+p.gen;
+            değişken atla: tam32=x;
+            değişken i: tam32=bas;
+            iken i<n {
+                değişken u: Pencere=dizi_al(m.pencereler,i);
+                eğer u.acik ve değil u.kucuk ve u.masa_no==m.masa_no ve u.x<p.x+p.gen ve u.x+u.gen>p.x {
+                    eğer u.y>y { alt=masa_alt(alt,u.y); }
+                    değilse eğer u.y+u.yuk>y {
+                        alt=masa_alt(alt,u.y+u.yuk);
+                        eğer u.x>x { sag=masa_alt(sag,u.x); }
+                        değilse { atla=masa_ust(atla,u.x+u.gen); }
+                    }
+                }
+                i=i+1;
+            }
+            eğer atla>x { x=atla; }
+            değilse {
+                masa_hasar_ekle(h,m,masa_dikdortgen(x,y,sag-x,alt-y));
+                x=sag;
+            }
+        }
+        y=alt;
     }
 }
 işlev masa_hasar_izle(h: &değişken MasaHasar, m: &PencereMasa) {
@@ -1918,7 +1958,7 @@ işlev masa_acilan_seritler(h: &değişken MasaHasar,m: &PencereMasa,o: Pencere,
     değişken ust: tam32=masa_ust(o.y,p.y);
     değişken son: tam32=masa_alt(alt,p.y+p.yuk+ek);
     eğer son<=ust veya p.x>=sag veya p.x+p.gen+ek<=o.x {
-        masa_hasar_pencere(h,m,o); ver;
+        masa_hasar_cerceve(h,m,o); ver;
     }
     masa_hasar_ekle(h,m,masa_dikdortgen(o.x,o.y,sag-o.x,ust-o.y));
     masa_hasar_ekle(h,m,masa_dikdortgen(o.x,son,sag-o.x,alt-son));
@@ -1946,7 +1986,7 @@ işlev masa_hasar_fark(h: &değişken MasaHasar, m: &PencereMasa) {
                     (m.odak!=h.odak ve (p.kimlik==m.odak veya p.kimlik==h.odak)) {
                     eğer o.kimlik==p.kimlik ve değil o.kucuk ve değil p.kucuk ve o.masa_no==m.masa_no ve p.masa_no==m.masa_no {
                         masa_acilan_seritler(h,m,o,p);
-                    } değilse { masa_hasar_pencere(h,m,o); }
+                    } değilse { masa_hasar_cerceve(h,m,o); }
                     // Yeni odak zaten çizilecek. Eski pencereyi yalnız
                     // görünür şeritlerinde tara.
                     değişken ortuldu: mantıksal=yanlış;
@@ -1957,13 +1997,13 @@ işlev masa_hasar_fark(h: &değişken MasaHasar, m: &PencereMasa) {
                             }
                         }
                     }
-                    eğer değil ortuldu { masa_hasar_pencere(h,m,p); }
+                    eğer değil ortuldu { masa_hasar_cerceve(h,m,p); }
                 }
-            } değilse { masa_hasar_pencere(h,m,p); }
+            } değilse { masa_hasar_cerceve(h,m,p); }
             i=i+1;
         }
     }
-    iken i<h.once_adet { masa_hasar_pencere(h,m,dizi_al(h.once,i)); i=i+1; }
+    iken i<h.once_adet { masa_hasar_cerceve(h,m,dizi_al(h.once,i)); i=i+1; }
 }
 çıplak işlev masa_klip_ayarla(baglam: tam64, sol: tam32, sag: tam32,odak: tam32) {
     eğer baglam==0 { ver; }

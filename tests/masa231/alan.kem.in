@@ -1,0 +1,28 @@
+kullan drivers::ekran::pencere::{ Pencere, PencereAlan, PencereMasa, pnc_masa, pnc_ac };
+yapı MasaHasar { kirli: Dizi<PencereAlan>; adet: tam32; }
+
+işlev main() -> tam32 {
+    değişken m: PencereMasa=pnc_masa(640,480);
+    değişken h: MasaHasar=MasaHasar {kirli:[],adet:0};
+    eğer değil pnc_ac(&değişken m,1,100,100,300,200) veya
+        değil pnc_ac(&değişken m,2,100,100,300,200) veya
+        değil pnc_ac(&değişken m,3,300,200,200,200) { ver 1; }
+    değişken p: Pencere=dizi_al(m.pencereler,0);
+    masa_hasar_pencere(&değişken h,&m,p);
+    eğer h.adet!=0 { ver 61; }
+    değişken u: Pencere=dizi_al(m.pencereler,1);
+    u.x=200; u.y=150;
+    dizi_yaz(m.pencereler,1,u);
+    masa_hasar_pencere(&değişken h,&m,p);
+    // Python: 300*200-200*150 = 30000. Üçüncü yalnız örtülü alana denk gelir.
+    değişken n: tam32=0;
+    değişken i: tam32=0;
+    iken i<h.adet {
+        değişken a: PencereAlan=dizi_al(h.kirli,i);
+        eğer a.x+a.gen>200 ve a.y+a.yuk>150 { ver 62; }
+        n=n+a.gen*a.yuk;
+        i=i+1;
+    }
+    eğer n!=30000 { ver 63; }
+    ver 0;
+}
