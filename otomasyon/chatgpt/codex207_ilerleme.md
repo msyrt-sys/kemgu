@@ -1,0 +1,11 @@
+# Dalga 207 · Yerel ilerleme
+
+Taban ccfc445e2, üstü 51d1221a2. Başlangıç 30 Aralık 03.07 TSİ.
+Paralel koşum eki geçerli. Tam, geniş ve dayanıklılık takımları yok.
+Seçici tam takıma genişlerse yalnız adı verilen hedefler çalıştırılır.
+
+1. 03.12 · ARM64 ve x86_64 TCG ölçümleri geçti. 20 pencere ve bir
+   türetilmiş geçiş, dört piksel özeti, gerçek 127.0.0.1 TCP eşinde
+   17 yankı, 32 KiB ve 4 MiB bayt karşılaştırması. Eklentiye dosya
+   adı yol= ile verildi. PC'de bağlantı için sanal geçit ayarlandı.
+   Son turda çocuğun iadesi ölçüme karışmasın diye EOF beklendi.

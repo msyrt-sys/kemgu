@@ -1,0 +1,22 @@
+iş	adet	çekirdek	kullanıcı	toplam/iş	ilk beş
+bos	512	129029	4613	261.01953125	kdl_syscall_isle=24581 ksv_vekil=24064 kxs_hizmet=23040 kdl_syscall_stub=23040 kx_syscall_dagit=14336
+yaz	128	86395	1287	685.015625	kb_aktar=14720 smp_heap_ayir=13568 ksv_vekil=10496 ksv_yaz=10368 kxs_hizmet=6144
+oku	128	85120	1798	679.046875	kb_aktar=15104 smp_heap_ayir=13568 ksv_vekil=10496 ksv_oku=8704 kdl_syscall_isle=6144
+pid	8192	1475057	73734	189.0614013671875	kdl_syscall_isle=393216 kdl_syscall_stub=368640 kxs_hizmet=253952 kx_syscall_dagit=229376 kxs_hizmet_olc=172032
+sayfa	128	0	583	4.5546875	kullanici_main=583
+surec	8	17120876	821	2140212.125	kxs_hazirla=9489104 drivers.bellek.cerceve.bit_yaz=2932704 drivers.bellek.cerceve.ayir_ardisik=2123160 drivers.bellek.cerceve.serbest_ardisik=1468328 drivers.ortak.bayt.oku_le32=294912
+boru	64	958155	2629	15012.25	ks_adim=361472 kdl.al.y134=178432 kdl.yaz.y143=94976 kb_aktar=40712 smp_heap_ayir=40704
+boru_akis	1	10574083	1764	10575847.0	kb_aktar=9725340 ks_adim=361472 kdl.al.y134=178432 kdl.yaz.y143=94976 smp_heap_ayir=27348
+dort	16	5088768	946	318107.125	kb_aktar=4859424 ks_adim=90368 kdl.al.y134=44608 kdl.yaz.y143=23744 smp_heap_ayir=10176
+altmisdort	4	21094740	2336	5274269.0	kb_aktar=19449252 ks_adim=700374 kdl.al.y134=345712 kdl.yaz.y143=184016 smp_heap_ayir=53212
+ayir	128	0	4107	32.0859375	bellek200=4107
+iade	128	0	1163	9.0859375	bellek200=1163
+bilesik	64	0	1612427	25194.171875	masa_doldur=849536 masa_kopyala=760896 ciz200=1995
+yazi	128	5627	976263	7671.015625	masa_yazi_ciz=974337 ks_adim=2898 ciz200=1926 kdl.al.y134=1394 kdl.yaz.y143=742
+kaydir	64	0	1845958	28843.09375	masa_kopyala=1843776 ciz200=2182
+sabit	64	5627	1556295	24405.03125	masa_iz_kare=1441408 ciz200=114887 ks_adim=2898 kdl.al.y134=1394 kdl.yaz.y143=742
+cift	64	95936	1739	1526.171875	sk_veri=29248 sk_udp_girdi=17472 kv_abi_ag=7360 ksv_vekil=6144 kdl_syscall_isle=6144
+tcp	16	412303	338	25790.0625	ks_adim=68419 kdl.al.y134=65518 ag_tcp_adim=54368 sk_veri=38064 ag_tcp_girdi=18288
+tcp_akis	1	1862606	135	1862741.0	drivers.ag.bayt.ag_y8=425984 drivers.ag.bayt.ag_kopyala=396033 sk_veri=278765 kdl.yaz_genel=205440 drivers.ag.bayt.ag_saglama=178885
+buyuk	1	428841389	22296	428863685.0	drivers.ag.bayt.ag_y8=147138680 sk_veri=92933865 kdl.yaz_genel=69013776 drivers.ag.bayt.ag_kopyala=50713565 drivers.ag.bayt.ag_saglama=22811275
+gecis	128	958155	2629	7506.125	ks_adim=361472 kdl.al.y134=178432 kdl.yaz.y143=94976 kb_aktar=40712 smp_heap_ayir=40704

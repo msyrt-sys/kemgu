@@ -1,0 +1,22 @@
+iş	adet	çekirdek	kullanıcı	toplam/iş	ilk beş
+bos	512	396866	5638	786.140625	av_ag_ilerlet=101258 ael_adim=60122 av_oksuz_adim=38550 av_is_adim=27756 kap_es_sync=25088
+yaz	128	133056	1541	1051.5390625	av_ag_ilerlet=25216 ael_adim=16896 afd_boru_bayt=13504 av_oksuz_adim=9600 afd_ilet=8704
+oku	128	155968	1795	1232.5234375	av_ag_ilerlet=25216 afd_sicak=22400 ael_adim=16896 afd_boru_bayt=13120 av_oksuz_adim=9600
+pid	8192	934689	90116	125.0982666015625	kap_es_sync=376832 kap_es_yukle=344106 kap_istisna=204816 kullanici_main=90116 kap_vektor=8193
+sayfa	128	234360	1028	1838.96875	ael_ayir=104448 av_ag_ilerlet=25216 drivers.bellek.cerceve.ayir_ardisik=21672 ael_adim=19072 av_oksuz_adim=9600
+surec	8	3516224	956	439647.5	ael_ayir=1749504 drivers.bellek.cerceve.ayir_ardisik=362976 drivers.bellek.cerceve.serbest_ardisik=328064 ael_iade=251208 drivers.bellek.cerceve.bit_yaz=184384
+boru	64	350785	3086	5529.234375	ael_adim=54272 av_ag_ilerlet=37824 afd_boru_bayt=33440 afd_ilet=29312 afd_sicak=22400
+boru_akis	1	1628522	1966	1630488.0	afd_boru_bayt=1526394 ael_adim=18562 av_ag_ilerlet=13199 afd_ilet=9404 afd_aralik=7629
+dort	16	846878	1038	52994.75	afd_boru_bayt=764752 ael_adim=13568 av_ag_ilerlet=9456 afd_ilet=7328 afd_aralik=5718
+altmisdort	4	3299492	2720	825553.0	afd_boru_bayt=3052588 ael_adim=36752 av_ag_ilerlet=26004 ael_ayir=24480 afd_ilet=18692
+ayir	128	0	3594	28.078125	bellek200=3594
+iade	128	0	1419	11.0859375	bellek200=1419
+bilesik	64	0	1680965	26265.078125	masa_kopyala=844224 masa_doldur=834944 ciz200=1797
+yazi	128	0	779274	6088.078125	masa_yazi_ciz=777474 ciz200=1800
+kaydir	64	801	2055750	32133.609375	masa_kopyala=2053696 ciz200=2054 av_ag_ilerlet=197 ael_adim=109 av_oksuz_adim=75
+sabit	64	0	1822275	28473.046875	masa_iz_kare=1718400 ciz200=103875
+cift	64	161792	1871	2557.234375	av_ag_ilerlet=25216 afd_aralik=18560 ael_adim=16896 afd_ilet=16640 av_oksuz_adim=9600
+tcp	16	581316	391	36356.6875	av_ag_pompa=103700 av_ag_toplu=62096 drivers.ag.bayt.ag_be16=54240 kdl.al.y136=36244 kdl.yaz.y137=35156
+tcp_akis	1	334648	141	334789.0	av_tx_kopya=50224 av_tx_toplam=47296 drivers.ag.bayt.ag_be16=42720 av_tx_grup=21806 av_tcp_girdi=20910
+buyuk	1	39238214	16028	39254242.0	av_tx_kopya=6435808 av_tx_toplam=6060457 drivers.ag.bayt.ag_be16=5250750 av_tx_grup=2638722 av_tcp_girdi=2567366
+gecis	128	350785	3086	2764.6171875	ael_adim=54272 av_ag_ilerlet=37824 afd_boru_bayt=33440 afd_ilet=29312 afd_sicak=22400
