@@ -16,6 +16,7 @@ from dalga12_kahin import boot
 from dalga33_pencere_kahin import BASLIK, CUBUK_ARKA, GEN, KENAR, ODAK, YUK, dugme, git, kare, uygulamayi_kapat, yazi
 from psf_kahin import font_yukle, glif_ciz, screendump
 from surec_elf import derle
+from tus import ps2_bayt
 from surec_imaj import imajlar
 
 
@@ -143,9 +144,7 @@ def cift_tikla(c):
 
 
 def tus_bekle(c, ad, bas):
-    # Genişletilmiş Set 1 tuşunda yalnız E0 önekinin tüketilmesi yetmez.
-    uzun = ad in ('up', 'down', 'left', 'right', 'delete', 'insert', 'home', 'end', 'pgup', 'pgdn')
-    ps2_bekle(c, 'ps2_irq_klavye', lambda: c.tus_gonder(ad, bas), 2 if uzun else 1)
+    ps2_bekle(c, 'ps2_irq_klavye', lambda: c.tus_gonder(ad, bas), ps2_bayt(ad))
 
 
 def pencere_islemleri(c, ornek=None):
