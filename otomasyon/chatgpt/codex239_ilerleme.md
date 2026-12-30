@@ -7,3 +7,14 @@ Başlangıç 14.31 TSİ. Ölçümler yalnız bu ağacın build dizininde.
 1. 40 DT kuralı, 397 eski kimlik korundu, 103 alt başlık cümlesi eklendi.
    `python3 -B tests/uygunluk239/madde.py` 500 madde saydı. Numarayı
    yineleme, iki numarayı takas ve alt başlığa cümle ekleme reddedildi.
+   Seçili koşum (`make -j1 test_secili TABAN=h0/k119-onar`) 285 sn,
+   rc=2, atlama 0. BELGE15 8 kaynak / 178 komut, dil tanımı 153,
+   korpus 173 çift geçti. Konak şemsiyesi HIZ175'te durdu.
+   `python3 -B tests/hiz175/kapi.py --taban h0/k119-onar tablo` ve aynı
+   komutun tabansız biçimi rc=1. İkisinde de tablo_bul 204/420/856,
+   tablo_koy 1427/5651/14103, tablo_sil 202/418/853, ilk ölçümde
+   bölme sayacı 0, istenen 1. Çıktı özeti her iki koşumda cb620345…abb28.
+2. 14.38 · 500 madde, 290 kabul, 236 ret. Ön yüz kapısı 2,46 sn.
+   Kabulü silme, yerine ret koyma ve L013 → L012 yanlış kodu üçü de
+   kırmızı. On çoklu tanıda ikinci kod da sınanıyor. Aralık, işaret ve
+   tamsayı ayrımı ayrıca --token ile denetlendi.

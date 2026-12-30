@@ -1,0 +1,123 @@
+"""Madde çiftlerinin tamamını hem insan hem makine tanısıyla doğrula."""
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+
+from madde import DIZIN, TANIM, dogrula
+from tanik import katalog
+
+DER = shutil.which("build/codegen")
+TABLO = DIZIN / "ornek.tsv"
+
+
+def baglar(veri, metin, kat):
+    baslik, *satirlar = metin.splitlines()
+    if baslik != "madde\tkabul\tret:kod":
+        raise ValueError("Örnek tablosunun başlığı yanlış")
+    tablo = {}
+    for satir in satirlar:
+        madde, kabul, ret = satir.split("\t")
+        if madde in tablo or not kabul or not ret:
+            raise ValueError(f"{madde} çift veya örneksiz")
+        adlar = kabul.split(",")
+        olumsuz = []
+        for cift in ret.split(","):
+            ad, kod = cift.rsplit(":", 1)
+            if not re.fullmatch(r"[A-Z]+\d{3}[a-z]?", kod) or ad not in kat or kat[ad].kod != kod:
+                raise ValueError(f"{madde} ret örneği veya kodu yanlış {cift}")
+            olumsuz.append(ad)
+        if any(ad not in kat or kat[ad].kod for ad in adlar):
+            raise ValueError(f"{madde} kabul örneği yanlış {kabul}")
+        if len(set(adlar + olumsuz)) != len(adlar + olumsuz):
+            raise ValueError(f"{madde} yinelenen örnek")
+        tablo[madde] = adlar, olumsuz
+    if tablo.keys() != veri.keys():
+        raise ValueError(f"Madde ile örnek farklı {sorted(veri.keys() ^ tablo.keys())}")
+    return tablo
+
+
+def kos(*komut, **ek):
+    return subprocess.run(komut, timeout=8, capture_output=True, **ek)
+
+
+def yaz(dizin, o):
+    if o.yol:
+        return o.yol
+    for ad, metin in o.moduller.items():
+        yol = dizin / ad
+        if not yol.resolve().is_relative_to(dizin.resolve()) or ad == "ana.kem":
+            raise ValueError(f"Geçersiz modül {ad}")
+        yol.parent.mkdir(parents=True, exist_ok=True)
+        yol.write_bytes(metin.encode())
+    ana = dizin / "ana.kem"
+    ana.write_bytes(o.kaynak.encode())
+    return ana
+
+
+# Bir bildirim birkaç ihlal taşıyabilir. Ardışık aynı kodlar da korunur.
+EK_TANI = {
+    "DT-BEL-004#2": "E012", "DT-ES-001#2": "DRF006", "DT-SOZ-003#6": "L014",
+    "DT-SOZ-003#7": "P071", "DT-SOZDIZIM-003#3": "E012", "kopyalanan-ret": "G006",
+    "lineer-ret": "L001", "miras-ret": "T016", "uye-ret": "T001", "yorum-ret": "P071",
+}
+
+
+def kontrol(ad, yol, o):
+    d = kos(DER, "--checkdump", yol)
+    c = kos(DER, "--check", yol)
+    ileti = (c.stdout + c.stderr).decode()
+    if d.returncode or (d.stderr and not (ad == "oge-ret" and d.stderr.startswith(b"T022: ")
+                                            and c.stderr.startswith(d.stderr))):
+        raise ValueError(f"Döküm alınamadı {d.returncode} {d.stderr!r}")
+    if not o.kod:
+        if c.returncode or not ileti.startswith("OK:") or d.stdout != b"OK\n":
+            raise ValueError(f"Kabul bekleniyordu {c.returncode} {d.stdout!r}")
+        return
+    kodlar = re.findall(r"^hata\[(\w+)\]:", ileti, re.M)
+    satirlar = d.stdout.decode().splitlines()
+    bek = [o.kod] + ([EK_TANI[ad]] if ad in EK_TANI else [])
+    if (c.returncode != 1 or kodlar != bek or len(satirlar) != len(bek)
+            or any(not re.fullmatch(rf"{kod}\t[1-9]\d*\t[1-9]\d*", s)
+                   for kod, s in zip(bek, satirlar))
+            or any(not re.search(soz, ileti) for soz in o.ileti)):
+        raise ValueError(f"{o.kod} bekleniyordu {c.returncode} {kodlar} {d.stdout!r}")
+
+
+def sozcuk(dizin):
+    yol = dizin / "soz.kem"
+    yol.write_bytes(b"1..2 -3\n")
+    d = kos(DER, "--token", yol)
+    if d.returncode or [s.partition("\t")[0] for s in d.stdout.decode().splitlines()] != [
+            "TAMSAYI", "ARALIK", "TAMSAYI", "EKSI", "TAMSAYI", "DOSYA_SONU"]:
+        raise ValueError(f"DT-SOZ-002.05/06 {d.stdout!r}")
+
+
+def denetle():
+    bas = time.monotonic()
+    veri = dogrula(TANIM.read_text(encoding="utf-8"))
+    kat = katalog()
+    tablo = baglar(veri, TABLO.read_text(encoding="utf-8"), kat)
+    iyi, kotu = (set().union(*grup) for grup in zip(*tablo.values()))
+    hatalar = []
+    with tempfile.TemporaryDirectory(dir=Path("build").resolve()) as td:
+        kok = Path(td)
+        sozcuk(kok)
+        for i, ad in enumerate(sorted(iyi | kotu)):
+            dizin = kok / str(i)
+            dizin.mkdir()
+            o = kat[ad]
+            yol = yaz(dizin, o)
+            try:
+                kontrol(ad, yol, o)
+            except ValueError as hata:
+                hatalar.append(f"{ad} {hata}")
+    if hatalar:
+        raise ValueError("\n".join(hatalar))
+    print(f"{len(tablo)} madde, {len(iyi)} kabul, {len(kotu)} ret, {time.monotonic()-bas:.2f} sn")
+
+
+if __name__ == "__main__":
+    denetle()
