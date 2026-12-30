@@ -41,3 +41,12 @@ kabulü ve 1.048.577 bayt reddiyle 27/27 ve iki PSF denetimi geçti (28 sn).
 Büyük HTML'de bağlantı ve biçim nesneleri yerine UTF-8 metin ve satır
 aralıkları var. Özgün gövde kaydetme için sayfa bölgesinde tutuluyor.
 Ölçüm eklenmemiş PC ELF 1.560.328 bayt.
+
+## 3. Maliyet · 00.12
+
+16/16 olay, 3/3 bellek bozması. Dalga 207 eklentisiyle olay girişinden
+sonraki sunuma kadar masaüstü ELF komutları sayıldı. İlk turda metin
+ve düzenleyici araması yaklaşık 648 ve 617 milyon komut. HTML araması
+170.522.682, açılışı 168.565.071. En pahalı üç olay aramalar.
+Satır kırma tek başına 72.688.343 komut. Her kapanıştaki doluluk
+ısınma penceresi kapandığındaki doluluğa eşit.
