@@ -20,3 +20,9 @@ tutuyorum. Yalnızca `build/` altındaki kopyaya uygulanıyorlar. Ürün değiş
    öne almak masaüstünde 212 006 birleştirmeyi değiştirmedi, elendi. Seçili
    ad çiftlerinin noktalı yazımını saklamak bu sayıyı 100 126'ya indirdi.
    Dört girdi geçti. Yıldız açılımında sıfırlamayı atlama çıkış 46.
+   Sayıya 1 ekleyen bozma 41 verdi.
+4. **Çocuklar.** Üç sabit biçim doğrudan düğüm kuruyor. Blok ve çağrılar
+   ayrıştırıcı başına bir geçici tamponu bölüşüyor. 7 çocuklu iç çağrının
+   dış dilimi korunuyor. İmleci 0'a döndüren bozma 51 verdi. Dört karşılaştırma
+   geçti. Büyütme toplamı derleyicide 522 903 → 338 742, masaüstünde
+   283 994 → 207 471. Seçili koşum belge15 üzerinde devam ediyor.

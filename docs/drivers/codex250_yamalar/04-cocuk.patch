@@ -1,0 +1,120 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -225,2 +225,4 @@
+     t_uz: Dizi<tam32>;
++    // İç içe çağrı ve blokların sonlanmamış çocukları.
++    gecici_cocuk: Dizi<tam32>; gecici_son: tam32;
+     // Parser imleci
+@@ -2998,2 +3000,19 @@
+ // Sonek operatör (. [] () :: olarak). Pozisyon = sonek token'ı.
++// İç çağrılar yalnız kendi dilimini kullanır. Son imleç kapanışta geri alınır.
++işlev cocuk_it(p: &değişken Ayr, c: tam32) -> tam32 {
++    eğer p.gecici_son < dizi_boyut(p.gecici_cocuk) { dizi_yaz(p.gecici_cocuk, p.gecici_son, c); }
++    değilse { dizi_ekle(p.gecici_cocuk, c); }
++    p.gecici_son = p.gecici_son + 1;
++    ver 0;
++}
++işlev gecici_dugum(p: &değişken Ayr, ad: metin, s: tam32, u: tam32, bas: tam32) -> tam32 {
++    // dugum0 sürümü yeniler. Boş dilimde de dugum_n ile aynı başlangıcı yaz.
++    değişken n: tam32 = dugum0(p, ad, "", s, u);
++    dizi_yaz(p.a_cb, n, dizi_boyut(p.cocuk));
++    dizi_yaz(p.a_cs, n, p.gecici_son - bas);
++    değişken i: tam32 = bas;
++    iken i < p.gecici_son { dizi_ekle(p.cocuk, dizi_al(p.gecici_cocuk, i)); i = i + 1; }
++    p.gecici_son = bas;
++    ver n;
++}
+ işlev parse_sonek(p: &değişken Ayr, sol: tam32) -> tam32 {
+@@ -3015,4 +3034,4 @@
+         ilerle(p);
+-        değişken kids: Dizi<tam32> = [];
+-        dizi_ekle(kids, sol);  // çocuk[0] = hedef
++        değişken bas: tam32 = p.gecici_son;
++        cocuk_it(p, sol);  // çocuk[0] = hedef
+         eğer sim_mi(p, "SAG_PAREN") == yanlış {
+@@ -3022,3 +3041,3 @@
+                 değilse {
+-                    dizi_ekle(kids, parse_ic_ifade(p));
++                    cocuk_it(p, parse_ic_ifade(p));
+                     eğer sim_mi(p, "VIRGUL") { ilerle(p); }
+@@ -3029,3 +3048,3 @@
+         bekle_k(p, "SAG_PAREN", "P122");   // [D-652] C ifade.c:549 cagri ")"
+-        ver dugum_n(p, "CAGRI", "", s, u, kids);
++        ver gecici_dugum(p, "CAGRI", s, u, bas);
+     }
+@@ -3137,6 +3156,8 @@
+     ilerle(p);  // ver
+-    değişken kids: Dizi<tam32> = [];
+-    eğer sim_mi(p, "NOKTALI_VIRGUL") == yanlış { dizi_ekle(kids, parse_ifade(p)); }
++    değişken ifade: tam32 = 0;
++    değişken bos: mantıksal = sim_mi(p, "NOKTALI_VIRGUL");
++    eğer bos == yanlış { ifade = parse_ifade(p); }
+     bekle_k(p, "NOKTALI_VIRGUL", "P090");   // [D-643] C parser.c:1234 aynasi
+-    ver dugum_n(p, "VER", "", s, u, kids);
++    eğer bos { ver gecici_dugum(p, "VER", s, u, p.gecici_son); }
++    ver dugum1(p, "VER", "", s, u, ifade);
+ }
+@@ -3147,8 +3168,10 @@
+     bekle_k(p, "TANIMLAYICI", "P080");   // [D-647] C parser.c:1201 degisken adi
+-    değişken kids: Dizi<tam32> = [];
+-    eğer sim_mi(p, "IKI_NOKTA") { ilerle(p); dizi_ekle(kids, parse_tip(p)); }
++    değişken tip: tam32 = 0;
++    değişken tipli: mantıksal = sim_mi(p, "IKI_NOKTA");
++    eğer tipli { ilerle(p); tip = parse_tip(p); }
+     bekle_k(p, "ESIT", "P081");            // [D-650] C parser.c:1208
+-    dizi_ekle(kids, parse_ifade(p));
++    değişken ifade: tam32 = parse_ifade(p);
+     bekle_k(p, "NOKTALI_VIRGUL", "P082");  // [D-650] C parser.c:1211
+-    ver dugum_n(p, "DEGISKEN", ad, s, u, kids);
++    eğer tipli == yanlış { ver dugum1(p, "DEGISKEN", ad, s, u, ifade); }
++    ver dugum2(p, "DEGISKEN", ad, s, u, tip, ifade);
+ }
+@@ -3169,16 +3192,17 @@
+     ilerle(p);  // eğer
+-    değişken kids: Dizi<tam32> = [];
+-    dizi_ekle(kids, parse_kosul(p));   // koşul
++    değişken kosul: tam32 = parse_kosul(p);   // koşul
+     p.eger_dali = 1;
+-    dizi_ekle(kids, parse_blok(p));    // eğer dalı
++    değişken dal: tam32 = parse_blok(p);
+     eğer sim_mi(p, "DEGILSE") {
+         ilerle(p);
++        değişken diger: tam32 = 0;
+         eğer sim_mi(p, "EGER") {   // else-if zinciri: derinliği koşulun `parse_oncelik`i sınırlar
+             p.if_ac = p.if_ac + 1;
+-            dizi_ekle(kids, parse_eger(p));
++            diger = parse_eger(p);
+             p.if_ac = p.if_ac - 1;
+         }
+-        değilse { dizi_ekle(kids, parse_blok(p)); }
+-    }
+-    ver dugum_n(p, "EGER", "", s, u, kids);
++        değilse { diger = parse_blok(p); }
++        ver dugum3(p, "EGER", "", s, u, kosul, dal, diger);
++    }
++    ver dugum2(p, "EGER", "", s, u, kosul, dal);
+ }
+@@ -4032,3 +4056,3 @@
+     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
+-    değişken kids: Dizi<tam32> = [];
++    değişken bas: tam32 = p.gecici_son;
+     değişken devam: mantıksal = doğru;
+@@ -4036,3 +4060,3 @@
+     p.eger_dali = 0;
+-    eğer govde_ac(p, "P070") == 0 { ver dugum_n(p, "BLOK", "", s, u, kids); }   // [D-647] C parser.c:1154 blok '{'
++    eğer govde_ac(p, "P070") == 0 { ver gecici_dugum(p, "BLOK", s, u, bas); }   // [D-647] C parser.c:1154 blok '{'
+     iken devam {
+@@ -4051,3 +4075,3 @@
+             } değilse {
+-                dizi_ekle(kids, parse_deyim(p));
++                cocuk_it(p, parse_deyim(p));
+                 eğer p.hata_say > hs { deyim_senkron(p, onceki); }
+@@ -4059,3 +4083,3 @@
+     bekle_k(p, "SAG_SUSLU", "P071");   // [D-647] C parser.c:1171 blok '}'
+-    ver dugum_n(p, "BLOK", "", s, u, kids);
++    ver gecici_dugum(p, "BLOK", s, u, bas);
+ }
+@@ -47805,2 +47829,3 @@
+         t_ad: [], t_sat: [], t_sut: [], t_off: [], t_uz: [],
++        gecici_cocuk: [], gecici_son: 0,
+         imlec: 0,

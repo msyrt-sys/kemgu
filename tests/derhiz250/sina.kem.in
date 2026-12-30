@@ -60,6 +60,29 @@ işlev metin_sina(p: &değişken Ayr) -> tam32 {
     eğer metin_esit(secili_tam_ad(p, 1, "x"), "m.x") == yanlış { ver 48; }
     ver 0;
 }
+işlev cocuk_sina(p: &değişken Ayr) -> tam32 {
+    değişken a: tam32 = dugum0(p, "TAM", "1", 1, 1);
+    cocuk_it(p, a);
+    değişken bas: tam32 = p.gecici_son;
+    değişken i: tam32 = 0;
+    iken i < 7 {
+        cocuk_it(p, dugum0(p, "TAM", tam64_str(i olarak tam64), 1, 2));
+        i = i + 1;
+    }
+    değişken ic: tam32 = gecici_dugum(p, "CAGRI", 1, 1, bas);
+    eğer (p.gecici_son != bas) veya (dizi_al(p.a_cs, ic) != 7) { ver 51; }
+    cocuk_it(p, ic);
+    değişken dis: tam32 = gecici_dugum(p, "BLOK", 1, 1, 0);
+    değişken cb: tam32 = dizi_al(p.a_cb, dis);
+    eğer (p.gecici_son != 0) veya (dizi_al(p.a_cs, dis) != 2) { ver 52; }
+    eğer (dizi_al(p.cocuk, cb) != a) veya (dizi_al(p.cocuk, cb + 1) != ic) { ver 53; }
+    i = 0;
+    iken i < 7 {
+        eğer dizi_al(p.cocuk, dizi_al(p.a_cb, ic) + i) != a + i + 1 { ver 54; }
+        i = i + 1;
+    }
+    ver 0;
+}
 işlev main() -> tam32 {
     değişken p: Ayr = ayr_olustur("");
     değişken q: Ayr = ayr_olustur("");
@@ -67,5 +90,8 @@ işlev main() -> tam32 {
     eğer r != 0 { ver r; }
     r = metin_sina(&değişken p);
     eğer r != 0 { ver r; }
+    r = cocuk_sina(&değişken q);
+    eğer r != 0 { ver r; }
+    q = ayr_olustur("");
     ver agac_sina(&değişken p, &değişken q);
 }
