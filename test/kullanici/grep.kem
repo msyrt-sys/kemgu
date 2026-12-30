@@ -186,7 +186,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
             }
         }
     }
-    eğer argc<i+1 { ver mt_hata("HATA grep Desen eksik. grep [-niv] desen [dosya] yazın."); }
+    eğer argc<i+1 { ver mt_hata("HATA grep Arama deseni eksik. grep [-niv] desen [dosya] yazın."); }
     eğer argc>i+2 { ver mt_hata("HATA ara [-niv] desen [dosya]"); }
     değişken desen: metin=sis_argv(argv,i);
     eğer metin_uzunluk(desen)>128 { ver mt_hata("HATA grep Desen çok uzun. En çok 128 bayt kullanın."); }

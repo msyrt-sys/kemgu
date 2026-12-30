@@ -70,7 +70,7 @@ ISLER = [
     ('boru hatası', ('echo x | eksik259 | cat', 'HATA boru komutu bilinmiyor')),
     ('hata yönlendir', ('wc yok259 2> tani', ''), ('echo $?', '2'), ('cat tani', 'HATA wc dosya')),
     ('eksik dosya', ('baslat head -n x < liste', 'HATA head [-n adet] [dosya]'), ('baslat tail -n 16385 < liste', 'HATA tail [-n 0..16384] [dosya]'), ('baslat head yok259 < liste', 'HATA head Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin.'), ('baslat tail -n 1 yok259 < liste', 'HATA tail Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin.')),
-    ('yanlış seçenek', ('baslat grep -n < liste', 'HATA grep Desen eksik. grep [-niv] desen [dosya] yazın.'), ('baslat grep -z mavi < liste', 'HATA grep Bilinmeyen seçenek. -n, -i veya -v kullanın.')),
+    ('yanlış seçenek', ('baslat grep -n < liste', 'HATA grep Arama deseni eksik. grep [-niv] desen [dosya] yazın.'), ('baslat grep -z mavi < liste', 'HATA grep Bilinmeyen seçenek. -n, -i veya -v kullanın.')),
     ('değişken', ('ayarla X=İstanbul', ''), ('echo "$X ili"', 'İstanbul ili')),
     ('koşul doğru', ('calistir -e veri/sec.ks mavi', 'deniz')),
     ('koşul yanlış', ('calistir -e veri/sec.ks gri', 'kara')),
