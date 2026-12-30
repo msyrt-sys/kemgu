@@ -1,0 +1,40 @@
+KEMGU • Yerel geliştirme araçları
+
+Depo kökünde Python 3, make, clang ve lld kullanın. Sınama ve program
+çalıştırma adımlarını yalnız güvendiğiniz projelerde uygulayın.
+
+1. Araçları hazırlayın ve iki proje oluşturun. Her yeni proje için
+   klasör adı bir KEMGU tanımlayıcısı olmalı. Klasör önceden bulunmamalı.
+
+$ make -j1 build/kemgu build/kdl_runtime.o
+$ python3 tools/arac222/arac.py yeni build/hesap
+$ python3 tools/arac222/arac.py yeni build/ornek
+$ python3 tools/arac222/arac.py ekle build/ornek build/hesap
+
+2. Örneğin kitaplığını yerel hesaba bağlayın. ekle komutu kemgu.json
+   içindeki yerel alanına göreli yolu yazar. Her paketin kutup.kem
+   dosyası kendi adıyla içe aktarılır. Döngüde klasör zinciri gösterilir.
+
+$ printf 'kullan hesap;\ngenel işlev sayi()->tam32{ver hesap::sayi();}\n' > build/ornek/kutup.kem
+$ python3 tools/arac222/bicim.py --yaz build/ornek/kutup.kem
+$ python3 tools/arac222/bicim.py --denetle build/ornek/kutup.kem
+
+3. ana.kem dosyasından programı oluşturun. Program 42 yazmalı.
+   Ardından sinama.kem içindeki dene_sayi geçmeli.
+
+$ python3 tools/arac222/arac.py derle build/ornek
+$ build/ornek/build/ornek
+$ python3 tools/arac222/arac.py dene build/ornek
+
+dene tek bir .kem dosyası da alır. Üst düzey dene_ işlevleri parametre
+almaz. Başarı için mantıksal doğru veya tam32 sıfır döndürün. Dönüş tipi
+boş ise normal bitiş yeterlidir. bekle("çağ", "çay") ilk farklı UTF-8
+baytını sıfırdan sayar. -1 metnin sonudur. Süreye süreç açılışı dahildir.
+
+4. VS Code içinde VSIX ile yüklemeyi seçip editor/kemgu.vsix dosyasını
+   açın. kemgu.serverPath ayarına build/kemgu dosyasının mutlak yolunu
+   yazın. Güvenilen klasörde .kem dosyasını açıp Ctrl+Boşluk ile işlev
+   parçasını seçin. Tab ile alanlar arasında geçin. Editör süreleri için
+   Node.js ile üç belge boyutunda ölçüm alın.
+
+$ node tests/arac222/gecikme.js

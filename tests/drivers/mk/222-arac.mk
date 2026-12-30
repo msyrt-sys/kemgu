@@ -10,6 +10,7 @@ calistir_arac222: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@python3 -B -X utf8 tests/arac222/dene_test.py
 	@python3 -B -X utf8 tests/arac222/paket_test.py
 	@python3 -B -X utf8 tests/arac222/soz.py
+	@python3 -B -X utf8 tests/arac222/kilavuz.py
 else
 calistir_arac222:
 	+$(MAKE) -f Makefile -f tests/drivers/mk/222-arac.mk $@
