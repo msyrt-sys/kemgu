@@ -32,3 +32,11 @@ Kaynakları bu commit’ten okudum. Yamaları yalnız `build/` içindeki geçici
 - [x] İlk birleşik kapı · `calistir_yama221` 13 yama, 52 değişim, 22 sabit, 33 yakın ret ve 1667 ile geçti.
   `--temel --tara` ile sonuç kolları hariç 12 yamada 5.718 dosyanın tamamında 0 kabul/ret farkı.
   `codex221_belgeler.tsv` yalnız başlıktan oluşuyor. Envanter aracı kökteki ve belgeler altındaki Markdown’ı sayıyor.
+- [x] 4 · Her son yamayı tek başına altı kapıdan ve 5.718 dosya taramasından geçirdim.
+  12 yama ayrı ayrı 6/6. G423-sonuc 4/6, iki altın kapıda aynı iki T014 kaybı.
+  G414’te geçici arşive eksik konak dosyasını ekleyip sabit noktayı yeniden koştum, 365.099 satır eşleşti.
+  Üretici için değişmeyen derleyiciyle ayrı `--tek 414 --tara` çalıştırması 0 fark verdi.
+- [x] 5 · Önerilen 12 yama birleşik 6/6, 366.573 IR satırı. 13’ü birlikte 4/6,
+  366.762 satır, G423-sonuc ile aynı iki altın fark. Bütün seçimlerde 3.440 kabul, 2.278 ret.
+  Son `--tek` koşumları 13/13, `--temel` 47 değişim, 22 sabit, 33 ret ve 1667.
+  `calistir_kapi178` 10 sınama ile dört bozmayı, `calistir_chatgpt_kopru` kart ve 323 sınamayı geçti.
