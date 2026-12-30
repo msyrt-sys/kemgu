@@ -9,7 +9,8 @@ from olc import ISLER, kur, lig, olc
 
 # PYTHONPATH=tests/lig202 ile olc(d, say=True) ölçümüne yaklaşık %10 pay.
 TAVAN = {
-    'dosya.uzanti':36, 'dosya.oku_satirlar':245000, 'dosya.satir_oku':217000,
+    # 36 idi: bayt görünümü (D-1650) kopya çağrısının yerine başlığı satır içinde kurar.
+    'dosya.uzanti':48, 'dosya.oku_satirlar':245000, 'dosya.satir_oku':217000,
     'dosya.cok_satir':411000, 'metin.birlestir_uc':52, 'metin.tekrarla':125,
     'metin.birlestir_liste':165, 'metin.indeks':12800, 'metin.son_indeks':11900,
     'metin.bul_tum':12900, 'metin.degistir_ilk':12800, 'metin.kod_noktalari':213000,
