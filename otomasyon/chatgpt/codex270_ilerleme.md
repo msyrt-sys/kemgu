@@ -65,3 +65,31 @@ kayit verdi. Yazıyı bir satır kaydırınca (129,168), üç paketli
 yazmayı bozunca %125 (8,762), %150 (6,755), %200 (2,738)
 ayrıldı. Ardından temiz kapı 43,02 sn, 400/400 ve 5/5. Üretim
 boyutları 44,86 sn, ARM64 1.365.296 ve PC 1.556.168 bayt.
+
+### Masaüstü regresyonları
+
+Seri komut `make -j1 -f Makefile -f tests/drivers/Makefile.drivers D84_ARM_HAZIR=1 HEDEF`.
+Hazır işareti ilk ARM çekirdek yapımından sonra kullanıldı. Bu bölümde
+bütün hedefler rc 0 ile bitti. Atlanan hedef yok.
+
+| Hedef | Saniye | Sonuç |
+|---|---:|---|
+| calistir_olcek270 | 43,02 | 400 açılış, beş kare |
+| calistir_masa261 | 40,81 | 48/48, ikinci açılış ve FAT |
+| calistir_masa254 | 29,79 | 42/42 ve FAT |
+| calistir_masa248 | 60,14 | 7 ölçüm, 1000 aç-kapa ve 27 bozma |
+| calistir_x86_masa100 | 80,03 | x86_64 masaüstü ve izleyici |
+| calistir_masa139 | 121,94 | 144 GOP karesi ve 68 tek piksel bozması |
+| calistir_chatgpt_kopru | 77,31 | Kart ve 323 test |
+
+### Ek x86_64 denetimleri
+
+00.29 · Beş gerçek GOP açılışında 400 başlık ve 540 araç etiketi
+PSF ile eşleşti (73,97 sn). Her etiketin tek pikselini değiştirip
+karşılaştırmayı yineleyen sürüm 940/940 bozmayı yakaladı (72,59 sn).
+2560×1440'ta maliyet deneyi dört görüntü ve dört komut sınırını
+geçti, sekiz bozmayı yakaladı (8,57 sn). İki betik de rc 0.
+Belge aracı kök ve belgeler/ altındaki Markdown dosyalarını tarıyor.
+Yeni belgeler docs/drivers/ altında olduğundan envanter yalnız başlık
+içeriyor. [Bulgular](../../docs/drivers/codex270_bulgular.md) üç
+sorunun küçük örneklerine ve yamalarına bağlanıyor.
