@@ -19,3 +19,7 @@ ekine göre yalnız kendi kapıları koşulur.
   eşliği geçti. Büyük boyda seyrek 4.209.447 → 1.769.028, çarpım
   11.026.474 → 6.561.842 komut. Az başlıklı adayda öncelik kuyruğu
   kazanmadı, bu koşul daraltıldı. 01.27.
+- [x] 3b · Başlık taşıyan özyineleme. Kurucu, LLVM doğrulaması ve üç boy
+  eşliği geçti. Büyük boyda ağaç 35.517.279 → 25.606.796, Sudoku
+  7.943.819 → 6.788.827 komut. Yedi dönüşümlü çiftin en kısa süreleri
+  sırasıyla %13,9 ve %14,7 azaldı. 01.28.

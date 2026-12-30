@@ -21894,11 +21894,98 @@ işlev bas_dugum(p: &değişken Ayr, n: tam32, ad: metin) -> tam32 {   // gövde
     }
     ver 0 - 1;
 }
+// Yalnız tam32 gözesine yazmak diziyi büyütmez. Aynı başlık birden çok
+// parametreden gelirse de veri paylaşılır, öğeler her seferinde yeniden okunur.
+yapı BasYaz {
+    ad: metin; dizi: Dizi<metin>; yerel: Dizi<metin>; adet: Dizi<tam32>;
+    cagri: tam32; yazma: tam32;
+}
+işlev bas_yaz_gez(p: &değişken Ayr, q: &değişken BasYaz, n: tam32) -> mantıksal {
+    değişken t = p.a_tk[n];
+    değişken cb = p.a_cb[n];
+    değişken cs = p.a_cs[n];
+    değişken i = 0;
+    eğer (t == TK_TAM) veya (t == TK_MANTIKSAL) { ver doğru; }
+    eğer t == TK_TANIMLAYICI { ver gk_var(q.yerel, p.a_deg[n]); }
+    eğer t == TK_DEGISKEN {
+        değişken ad = p.a_deg[n];
+        eğer (cs != 1) veya metin_esit(ad, q.ad) veya gk_var(q.dizi, ad) veya gk_var(q.yerel, ad) { ver yanlış; }
+        eğer bas_yaz_gez(p, q, p.cocuk[cb]) == yanlış { ver yanlış; }
+        dizi_ekle(q.yerel, ad);
+        ver doğru;
+    }
+    değilse eğer t == TK_ATAMA {
+        değişken h = p.cocuk[cb];
+        eğer p.a_tk[h] == TK_INDEKS { q.yazma = q.yazma + 1; }
+        değilse eğer p.a_tk[h] != TK_TANIMLAYICI { ver yanlış; }
+    }
+    değilse eğer t == TK_INDEKS {
+        değişken b = p.cocuk[cb];
+        eğer p.a_tk[b] != TK_TANIMLAYICI { ver yanlış; }
+        değişken k = bg_sira(q.dizi, p.a_deg[b]);
+        eğer k < 0 { ver yanlış; }
+        q.adet[k] = q.adet[k] + 1;
+        i = 1;
+    }
+    değilse eğer t == TK_CAGRI {
+        değişken c = p.cocuk[cb];
+        eğer (p.a_tk[c] != TK_TANIMLAYICI) veya (metin_esit(p.a_deg[c], q.ad) == yanlış)
+            veya (cs != dizi_boyut(q.dizi) + 1) { ver yanlış; }
+        q.cagri = q.cagri + 1;
+        iken i < cs - 1 {
+            değişken a = p.cocuk[cb + i + 1];
+            eğer metin_uzunluk(q.dizi[i]) > 0 {
+                eğer (p.a_tk[a] != TK_TANIMLAYICI) veya (metin_esit(q.dizi[i], p.a_deg[a]) == yanlış) { ver yanlış; }
+            } değilse eğer bas_yaz_gez(p, q, a) == yanlış { ver yanlış; }
+            i = i + 1;
+        }
+        ver doğru;
+    }
+    değilse eğer (t != TK_BLOK) ve (t != TK_EGER) ve (t != TK_IKEN) ve (t != TK_VER) ve (t != TK_IKILI) { ver yanlış; }
+    değişken once = dizi_boyut(q.yerel);
+    iken i < cs {
+        eğer bas_yaz_gez(p, q, p.cocuk[cb + i]) == yanlış { ver yanlış; }
+        i = i + 1;
+    }
+    eğer (t == TK_BLOK) ve (once < dizi_boyut(q.yerel)) { q.yerel = kisa_m(q.yerel, once); }
+    ver doğru;
+}
+işlev bas_yazan(p: &değişken Ayr, idx: tam32, g: tam32) -> tam32 {
+    değişken f = p.a_deg[idx];
+    eğer (p.birim != 0) veya (p.a_tk[idx] != TK_ISLEV) veya (fn_dugum_bul(p, f) != idx)
+        veya (metin_uzunluk(p.mod_onek) > 0) { ver 0 - 1; }
+    değişken q = BasYaz { ad: f, dizi: [], yerel: [], adet: [], cagri: 0, yazma: 0 };
+    değişken i = 0;
+    iken i < p.a_cs[idx] {
+        değişken c = p.cocuk[p.a_cb[idx] + i];
+        eğer p.a_tk[c] == TK_PARAMETRE {
+            değişken ad = p.a_deg[c];
+            eğer (p.a_cs[c] != 1) veya metin_esit(ad, f) { ver 0 - 1; }
+            değişken t = p.cocuk[p.a_cb[c]];
+            eğer (p.a_tk[t] == TK_TIP_DIZI) ve metin_esit(tip_str(p, t), "Dizi<tam32>") {
+                dizi_ekle(q.dizi, ad);
+            } değilse eğer (p.a_tk[t] == TK_TIP_BASIT) ve metin_esit(p.a_deg[t], "tam32") {
+                dizi_ekle(q.yerel, ad); dizi_ekle(q.dizi, "");
+            } değilse { ver 0 - 1; }
+            dizi_ekle(q.adet, 0);
+        }
+        i = i + 1;
+    }
+    eğer (bas_yaz_gez(p, &değişken q, g) == yanlış) veya (q.cagri == 0) veya (q.yazma == 0) { ver 0 - 1; }
+    değişken en = 0 - 1;
+    i = 0;
+    iken i < dizi_boyut(q.adet) {
+        eğer (q.adet[i] >= 4) ve ((en < 0) veya (q.adet[i] > q.adet[en])) { en = i; }
+        i = i + 1;
+    }
+    ver en;
+}
 işlev bas_param(p: &değişken Ayr, idx: tam32) -> tam32 {   // başlığı taşınacak parametrenin sırası; -1 yok
     eğer (acik_konak_mi(p) == yanlış) veya (p.bt_kp >= 0) veya (p.ko_yer >= 0) veya (metin_uzunluk(p.fn_ad_zorla) > 0) veya (metin_uzunluk(p.rho_yerel) > 0) { ver 0 - 1; }
     değişken g: tam32 = fn_govde_bul(p, idx);
     değişken f: metin = p.a_deg[idx];
     eğer (g < 0) veya metin_icerir(f, ".") veya generic_dugum_mu(p, idx) { ver 0 - 1; }
+    değişken dizi_var = yanlış;
     değişken k: tam32 = 0;
     değişken i: tam32 = 0;
     iken i < p.a_cs[idx] {
@@ -21906,6 +21993,7 @@ işlev bas_param(p: &değişken Ayr, idx: tam32) -> tam32 {   // başlığı ta�
         eğer p.a_tk[c] == TK_PARAMETRE {
             eğer p.a_cs[c] > 0 {
                 eğer p.a_tk[p.cocuk[p.a_cb[c]]] == TK_TIP_DIZI {
+                    dizi_var = doğru;
                     eğer (bas_gez(p, g, p.a_deg[c], f, k) > 0) ve (bas_dugum(p, g, p.a_deg[c]) >= 0) { ver k; }
                 }
             }
@@ -21913,6 +22001,7 @@ işlev bas_param(p: &değişken Ayr, idx: tam32) -> tam32 {   // başlığı ta�
         }
         i = i + 1;
     }
+    eğer dizi_var ve (gk_dug(p, g, TK_CAGRI) >= 1000000) { ver bas_yazan(p, idx, g); }
     ver 0 - 1;
 }
 işlev bas_ad(p: &değişken Ayr, idx: tam32, k: tam32) -> metin {
