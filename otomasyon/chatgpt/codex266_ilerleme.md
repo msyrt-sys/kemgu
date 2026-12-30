@@ -48,3 +48,11 @@ stdout ve stderr özeti iki tarafta da
 Ek bir bayt kırmızı. Gerçek162 40 program ve 534 koşum, Atölye234
 10 proje, Kılavuz252 10 ders ve 12 uygulama, Orta145 sekiz orta ve
 üç okur programı geçti. Seçim yalnız test_tumu.
+
+## 6 · 22.42
+
+`make -j2 -f Makefile -f tests/drivers/Makefile.drivers calistir_tutar266`
+60 sn sınırıyla 8,29 sn, 27 bozma. Sıfır kontrolünü kaynakta kaldırınca
+make 2, beklenen SIGABRT ve “sifira bolme” geldi. Kaynak geri alındı.
+Birleşik koşumda Başvuru260 boz.py dosyası gölgeleme yaptı. İçe aktarma
+yolu geri yüklenince kapı geçti. Seçim yalnız test_tumu.

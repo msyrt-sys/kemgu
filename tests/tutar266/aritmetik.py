@@ -4,8 +4,13 @@ from pathlib import Path
 import sys
 import tempfile
 
-sys.path.insert(0, "tests/basvuru260")
-import kosum
+# Başvuru260 ve bu kapının ayrı boz.py dosyaları var.
+onceki = sys.path.copy()
+try:
+    sys.path.insert(0, "tests/basvuru260")
+    import kosum
+finally:
+    sys.path[:] = onceki
 
 SAY = "temel::sayisal"
 MAT = "temel::matematik"
