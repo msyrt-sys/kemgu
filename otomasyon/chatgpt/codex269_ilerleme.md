@@ -12,3 +12,5 @@ Paralel koşum eki gereği bölüm kapıları doğrudan çalıştırıldı. Seç
 4. 00.12 · Yedi ad onarımı 0/7 → 7/7, beş belirsiz veya kısa ad önerisiz. Tani136 geçti. Kurulumda aynı yanlıştan doğan T017 ve T012 dökümde korunuyor.
 
 5. 00.13 · İki hata zincirinde tam başlık sayısı 4 → 2 ve 2 → 1. Döküm 4 ve 2 satır. İlgisiz T002 ve başka bir eksik alanın T012'si korundu. 264 ret aynı puanda.
+
+6. 00.14 · 60 saniye sınırındaki kapı tabanda B32 ile kırmızı (rc 1). Geçici derleyicideki ilk T041 bozması çağrı aritesini bozdu, sayılmadı. İki argümanla yeniden kuruldu. 26 ayrı kaynak noktası bozuldu ve ilgili tanıklarda yakalandı.
