@@ -39,8 +39,14 @@ def cift(cg, ornek, eski, yeni, kod):
     dokum, yan = kos(cg, "--checkdump", s, 0)
     ir, ret = kos(cg, "--llvm", s, 1)
     bek = kod + ":" + yer
-    if (re.findall(r"^hata\[(\w+)\]", hata, re.M) != [kod] or f"--> <stdin>:{yer}\n" not in hata
-            or dokum != bek.replace(":", "\t")+"\n" or ret != bek.replace(":", " ")+"\n" or ir or yan):
+    kodlar = [kod]
+    yerler = [bek]
+    if kod == "T017":
+        kodlar.append("T012")
+        yerler.append("T012:" + konum(ornek.replace("^", "").replace("Kare { kenra", "^Kare { kenra"), "^"))
+    if (re.findall(r"^hata\[(\w+)\]", hata, re.M) != kodlar or f"--> <stdin>:{yer}\n" not in hata
+            or dokum.splitlines() != [x.replace(":", "\t") for x in yerler]
+            or ret.splitlines() != [x.replace(":", " ") for x in yerler] or ir or yan):
         raise ValueError(f"Konum {bek} {hata} {dokum!r} {ret!r}")
     if s.count(eski) != 1:
         raise ValueError(f"Onarım belirsiz {s} {eski}")
@@ -57,3 +63,35 @@ def tip(cg, ad):
     t = cift(cg, s, eski, yeni, kod)
     if f"beklenen {bek}, bulunan {bul}" not in t or re.findall(r"^  Bildirim: (.*)$", t, re.M) != [konum(s, "@")]:
         raise ValueError(f"Tip veya bildirim eksik {ad} {t}")
+
+
+AD = {
+    "işlev": ("işlev topla() {} işlev f(){ ^tolpa(); }", "tolpa", "topla", "T002"),
+    "yerleşik": ("işlev f(){ ^yazdir_tma(2); }", "yazdir_tma", "yazdir_tam", "T002"),
+    "alan": ("yapı Kare { genişlik: tam32; } işlev f(k: Kare){ k^.genişlk; }", "genişlk", "genişlik", "T009"),
+    "kurulum": ("yapı Kare { kenar: tam32; } işlev f(){ değişken k = Kare { ^kenra: 1 }; }",
+                "kenra", "kenar", "T017"),
+    "modül": ("modül hesap { genel işlev al() {} } işlev f(){ hespa^::al(); }", "hespa", "hesap", "T016"),
+    "tip": ("yapı Kare { n: tam32; } işlev f(s: ^Kere) {}", "Kere", "Kare", "T011"),
+    "çeşit": ("çeşit Renk { Mor } işlev f(s: ^Renkx) {}", "Renkx", "Renk", "T011"),
+}
+
+
+def ad(cg, tur):
+    s, eski, yeni, kod = AD[tur]
+    t = cift(cg, s, eski, yeni, kod)
+    if f"`{yeni}`" not in t:
+        raise ValueError(f"Öneri eksik {tur} {t}")
+
+
+def belirsiz(cg):
+    for s, kod in [
+        ("işlev topla(){} işlev toplu(){} işlev f(){ tople(); }", "T002"),
+        ("yapı A { kenar: tam32; kenet: tam32; } işlev f(a:A){ a.kenat; }", "T009"),
+        ("yapı Kare {} yapı Kara {} işlev f(x: Kari) {}", "T011"),
+        ("modül kitap {} modül katap {} işlev f(){ ketap::al(); }", "T016"),
+        ("işlev al(){} işlev f(){ ai(); }", "T002"),
+    ]:
+        _, hata = kos(cg, "--check", s, 1)
+        if not hata.startswith(f"hata[{kod}]") or "`" in hata:
+            raise ValueError(f"Belirsiz öneri {hata}")

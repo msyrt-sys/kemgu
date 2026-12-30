@@ -8,3 +8,5 @@ Paralel koşum eki gereği bölüm kapıları doğrudan çalıştırıldı. Seç
 2. 00.10 · Eski kurucudan -O0 adayla 40/40 ipucu ve 40/40 onarım, 264/264 konum. İlk geçiş 39/40 idi, adas-ret iç adını düzelttim. Aynı test tabanda 0/40. Tani136 37 ek program ve 256 kılavuzu 10/10 geçti. Bozmalar kapanış kapısında birlikte sınanıyor.
 
 3. 00.11 · Üç eksik T001 ile çift noktalı desen düzeldi. 239'da 15 ikinci konum. Altı ek çiftte tip ve bildirim 0/6 → 6/6, üç kipte kod/konum ve onarımların IR üretimi doğrulandı. 256'nın 11 çifti geçti.
+
+4. 00.12 · Yedi ad onarımı 0/7 → 7/7, beş belirsiz veya kısa ad önerisiz. Tani136 geçti. Kurulumda aynı yanlıştan doğan T017 ve T012 dökümde korunuyor.
