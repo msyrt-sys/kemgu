@@ -1,0 +1,17 @@
+--- a/selfhost/codegen.kem
++++ b/selfhost/codegen.kem
+@@ -39766,7 +39766,13 @@
+         }
+         p.om_c = eski_oc;
+         eğer lg >= 0 {
+-            eğer (dizi_al(p.a_tk, lg) == TK_BLOK) { lam_donus_yaz(p, idx, "boş", "boş"); }   // `ver`i olmayan blok (varsa ilk `ver` yazdı)
++            eğer dizi_al(p.a_tk, lg) == TK_BLOK {
++                // Düşmeyen ve hiçbir ver içermeyen blok bildirilen dönüşle uyumludur.
++                değişken dt: tam32 = m4_bek_bul(p, idx);
++                eğer (dt >= 0) ve (lam_ilk_ver(p, lg) < 0) ve (sonuna_ulasir(p, lg) == yanlış) {
++                    lam_donus_yaz(p, idx, yerel_tip_filtrele(p, tip_str(p, dt)), tam_tip(p, dt));
++                } değilse { lam_donus_yaz(p, idx, "boş", "boş"); }
++            }
+             değilse {
+                 değişken lbn: tam32 = m4_bek_bul(p, idx);   // [D-1023] `işlev() -> Dizi<tam64> = || [3, 8589934592]`
+                 değişken lbs: metin = "?";
