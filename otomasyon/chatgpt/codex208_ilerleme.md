@@ -11,3 +11,7 @@ Başlangıç `4ede3f827` (ortak ata `4d8c1843f`). Paralel koşum eki uyarınca t
 ## 2. Ortak ürün
 
 IR çalışma zamanı ile tarihsel RAMFB imajı doğrulanan ortak depoya alındı. `calistir_takim208` 3/3, 0,99 sn. Aynı boy ve zaman damgasında araç, kaynak, modül, çalışma zamanı ve bayrak değişimleri ayrıştı. İki okuyucu bir kez üretti. Yabancı damga, eksik grup ve bayat bayt reddedildi. Seçici 19 hedefe genişledi. Paralel koşum eki gereği bundan sonra bölüm kapıları ve kapanış listesi kullanıldı.
+
+## 3. Sıra
+
+Eski sırayı ve yeni tek pay önceliğini aynı önkoşul grafında karşılaştırdım. 12 CPU payı ve 16 GiB tavanla üç etkin yuva varsayımı 75,55 dk veriyor. 74 dk koşumunun yuva kaydı yok. Sıra denemesi ve 182 geçti (5 + 22 test). Bütçe kapısında 58 koşucu testinden shellcheck gerektiren biri atlandı. Köprü kart + 323 geçti. ARM akışının sıcak tekrarı 19,544 sn.

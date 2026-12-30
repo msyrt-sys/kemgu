@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kapi"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
-def sirali_hedefler(tarifler, gecmis_yolu):
+def sirali_hedefler(tarifler, gecmis_yolu, *, sure=None, yuva=None, yeni=True):
     from bellek import tablo_oku
     from kabul import (BELLEK_TAVANI, TOPLAM, agirliklar, agirlikli_kapasite,
                        istek, oncelik_suresi)
@@ -28,18 +28,26 @@ def sirali_hedefler(tarifler, gecmis_yolu):
     from takim import hedefleri_sirala
 
     hedefler = tuple(dict.fromkeys(tarifler["test_tumu"].onkosullar))
-    gecmis = gecmisi_oku(gecmis_yolu)
+    gecmis = gecmisi_oku(gecmis_yolu) if gecmis_yolu else {}
     sureler = medyanlar(gecmis, ["yerel"])[0]
     # Yeni döküm, eski tohumdan önce gelir. Ölçülmüş yerel medyanı koru.
     plan = agirliklar()
     for ad, (_, _, sn) in plan.items():
         if sn and not gecmis.get("yerel", {}).get(ad):
             sureler[ad] = sn
-    yuva = make_is_sayisi(os.environ.get("MAKEFLAGS", ""))
+    if sure is not None:
+        sureler.update(sure)
+    yuva = yuva or make_is_sayisi(os.environ.get("MAKEFLAGS", ""))
     bellek = tablo_oku()
     tavan = agirlikli_kapasite(BELLEK_TAVANI)
-    sureler = {ad: oncelik_suresi(sn, istek(ad, plan, bellek), yuva, tavan)
-               for ad, sn in sureler.items()}
+    def puan(ad, sn):
+        kaynak = istek(ad, plan, bellek)
+        agir = oncelik_suresi(sn, kaynak, yuva, tavan)
+        # Tek paylı uzun bir tarifi çok işçili komşusunun ardına
+        # itme. Tam paylı ölçümler ayrıca en sona ayrılır.
+        return max(agir, sn * (1 + 2 * yuva / TOPLAM)) if yeni and kaynak[0] == 1 else agir
+
+    sureler = {ad: puan(ad, sn) for ad, sn in sureler.items()}
     sira = hedefleri_sirala(tarifler, hedefler, sureler)
     # Tam pay bekleyen kabuk, başka işe verilebilecek make yuvasını
     # tutmasın. Hassas tarifi erken başlatacak üst hedefi de sona al.
