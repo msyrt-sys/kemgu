@@ -36,7 +36,8 @@ class Paralel(unittest.TestCase):
             hata = kanallar(Path('build'), adet)
         beklenen = Counter(('timeout', '3', Path('build') / program, str(k), str(n))
                            for program in ('kanal', 'cekirdek_kanal')
-                           for k in (0, -5, 1, 40) for n in ((k if k > 0 else 16), (k if k > 0 else 16)+1))
+                           for k, sinir in ((0, 16), (-5, 16), (1, 1), (40, 40))
+                           for n in (sinir, sinir + 1))
         self.assertEqual(Counter(tuple(c.args[0]) for c in calistir.call_args_list), beklenen)
         return hata
 
