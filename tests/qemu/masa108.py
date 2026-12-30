@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 
 from pxe107 import konuk, sizinti
 from masa_soket import Qmp, qmp_baglan
+from seri257 import YankiliHat
 from PIL import Image
 import gorunum139 as r
 from masa_model139 import PID, fiziksel, sahne, yaz, rgb as renk
@@ -35,7 +36,8 @@ def seri(d, cmd, unix):
         try:
             with qmp_baglan(d/'qmp.sock', p) as b, b.makefile('rwb', buffering=0) as f:
                 q = Qmp(f, f)
-                with baglan('unix:'+yol, log) as s:
+                with baglan('unix:'+yol, log) as hat:
+                    s = YankiliHat(hat, p, q.call)
                     s.goruntu = lambda g, h: ekran(q, d, g, h)
                     yield q, s
         finally:

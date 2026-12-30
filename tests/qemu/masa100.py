@@ -397,7 +397,7 @@ def izleyici(w):
         c.shutdown()
 
 
-def pencere(c, *, tikla=tikla, surukle=surukle):
+def pencere_girdileri(c, *, tikla, surukle):
     def odak(no, x=None, y=None):
         if x is None:
             x, y = 96+16*(no-1), 64+32*((no-1)%6)
@@ -439,6 +439,11 @@ def pencere(c, *, tikla=tikla, surukle=surukle):
     kenar(0, 0, 640, 776)
     c.vurus('f4', 'alt')
     odak(1)
+    return odak
+
+
+def pencere(c, *, tikla=tikla, surukle=surukle):
+    odak = pencere_girdileri(c, tikla=tikla, surukle=surukle)
     for i in range(2, 11):
         c.vurus('f1', 'alt')
         c.vurus('ret')

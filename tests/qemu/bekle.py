@@ -65,8 +65,27 @@ def konuk_izle(surec, komut, seri):
         except FileNotFoundError:
             return 0
 
-    surec.kemgu_iz = saat, boy
+    # Yeniden bağlanan soketlerde dosya yerine alınan bayt sayısı var.
+    surec.kemgu_iz = saat, seri if callable(seri) else boy
     return saat
+
+
+class EkranIzi:
+    """Yalnız hedefle eşleşen satır sayısının yeni rekoru ilerlemedir."""
+
+    def __init__(self, surec, hedef, adim):
+        self.iz = getattr(surec, 'kemgu_iz', None)
+        self.hedef, self.adim = hedef, adim
+        self.en_iyi = 0
+
+    def gozle(self, veri):
+        # Farklı aday satırlar ve farklı kareler birbirini tamamlayamaz.
+        n = self.adim
+        sayi = sum(veri[i:i+n] == self.hedef[i:i+n] for i in range(0, len(self.hedef), n))
+        self.en_iyi = max(self.en_iyi, sayi)
+
+    def __call__(self, _):
+        return self.en_iyi, self.iz[1](None) if self.iz else 0
 
 
 def _dosya_izle(yol):
@@ -140,20 +159,20 @@ def _olay(oku):
 
 
 def bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None,
-          ilerleme=None, saat=time.monotonic, bildirim=None):
+          ilerleme=None, saat=time.monotonic, bildirim=None, tavan=None):
     # Eski olay beklemeleri, varsa izlenen vCPU ve UART ilerlemesini kullanır.
     _olay(oku)
     _olay(saat)
     if not callable(saat):
         raise TypeError('saat saniye döndüren bir çağrı olmalı')
-    iz = getattr(surec, 'kemgu_iz', None) if sure <= 60 else None
+    iz = getattr(surec, 'kemgu_iz', None) if sure <= 60 or tavan is not None else None
     if iz:
         if saat is time.monotonic:
             saat = iz[0]
         if ilerleme is None:
             ilerleme = iz[1]
     with dosya_bildirimi(bildirim, surec, aralik) as degisim:
-        return _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim, iz)
+        return _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim, iz, tavan=tavan)
 
 
 def konak_bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None, bildirim=None):
@@ -174,7 +193,7 @@ def vcpu_bekle(ad, oku, uygun=bool, *, surec, sure=15, aralik=.01, bildirim=None
                       iz if sure <= 60 else None)
 
 
-def _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim, iz=None, *, tik=False):
+def _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim, iz=None, *, tik=False, tavan=None):
     # Sabit üst sınır, sahte ilerleme ve durmuş vCPU için de geçerli.
     etkin = ilerleme is not None or saat is not time.monotonic
     bas = time.monotonic()
@@ -182,6 +201,9 @@ def _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim, iz=None
     sinir = sure if tik and not iz and sure <= 60 else sure * (4 if etkin else 1)
     # Sahte seri hareketi ve hiç koşmayan vCPU için de sonlu bütçe.
     son = bas + (min(55, sinir) if iz else sinir)
+    if tavan is not None:
+        # PXE açılışında mevcut uzun tavanı koru. Durma penceresi yine 15 sn.
+        son = bas + tavan
     ilk = saat()
     durma = ilk + sure
     son_cpu, hareket = ilk, bas

@@ -31,7 +31,8 @@ class ArmKabuk:
 
     def bekle(self, son, *, sure=12):
         b = bekle(repr(son), lambda: self.seri.read_bytes()[self.konum:],
-                  lambda x: x.endswith(son), sure=sure, surec=self.surec, bildirim=self.seri)
+                  lambda x: x.endswith(son), sure=sure, surec=self.surec,
+                  ilerleme=len if sure <= 60 else None, bildirim=self.seri)
         self.konum += len(b)
         return b.replace(b'\r\n', b'\n')
 
