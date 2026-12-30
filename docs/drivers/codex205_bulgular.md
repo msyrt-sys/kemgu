@@ -13,7 +13,7 @@
 
 `kullanici_bayraklari(arm)` hem derleme hem önbellek anahtarı içindir. ARMv8-A SIMD ve x86-64 SSE2 tabanları konak CPU'sundan bağımsız. Çekirdek ile aynı derleme birimine gömülü eski .user örnekleri ayrı ELF sayılmadı. BM_A64_EL0 genel yazmaçta kalır. Sabit havuzlarını EL0'ın erişemediği çekirdek bölümüne koyma riski vardır. BM_X86 ve PC çekirdek önbelleği genel yazmaçta kalır. BM_A64 çekirdeği ve küçük kem_user.elf tabanda zaten varsayılan ARM SIMD ile derleniyor (D-235). Bu tarifler değişmedi. RPi erken açılış kuyruğu ve görev belleği kâhininin çekirdekleri de kapsam dışı.
 
-ARM Model B sınırları korundu. Token 23.944 bayt, LLVM aracı 1.561.976 bayt. Dalga 56 üreticisi ve paket bağlama da geçti. Yerleşim denetimi dosya boyuyla yetinmez, her PT_LOAD sonunu öbek tabanıyla karşılaştırır.
+ARM Model B sınırları korundu. Token 23.944 bayt, LLVM aracı 1.561.992 bayt, giriş alanı eklenmiş araç 1.566.144 bayt. Dalga 56 üreticisi ve paket bağlama da geçti. Yerleşim denetimi dosya boyuyla yetinmez, her PT_LOAD sonunu öbek tabanıyla karşılaştırır.
 
 ## Yazmaçlar
 
@@ -66,7 +66,7 @@ Konukta IR'dan ELF üreten çeviricinin dış çağrı tablosu binary64 verisini
 
 ## Uygulama ölçümleri
 
-Yalnız **ARM matris çarpımı** iki kat süre hedefine ulaştı (2,35×, TCG'de 2,97 kat daha az komut). PC matrisinde komut sayısı %28 azaldı. Düzenleyicinin ARM arama ve masaüstü bileştirme ELF'lerinde Q veya V yazmacı görülmedi. Bu işlerde ve el sıkışmalarında komut sayısı çok az değişti. Ağda yaklaşık 40 ms'lik aktarım süresinin içinde karşı tarafı bekleme de var. Küçük farklar paylaşımlı konakta kesin hızlanma kanıtı sayılmamalı.
+Yalnız **ARM matris çarpımı** iki kat süre hedefine ulaştı (2,35×, TCG'de komut sayısında %66,4 düşüş). PC matrisinde komut sayısı %28 azaldı. Düzenleyicinin ARM arama ve masaüstü bileştirme ELF'lerinde Q veya V yazmacı görülmedi. Bu işlerde ve el sıkışmalarında komut sayısı çok az değişti. Ağda yaklaşık 40 ms'lik aktarım süresinin içinde karşı tarafı bekleme de var. Küçük farklar paylaşımlı konakta kesin hızlanma kanıtı sayılmamalı.
 
 Tablolarda genel yazmaç → SIMD ve üç ayrı sanal makinenin ortancası veriliyor. İki kolda da aynı çekirdek ve kaynak kullanıldı. Eski kol yalnız kullanıcı bayrağını ve x86 çit kodlamasını geri alıyor. Çizgi, C205-001 kapsamındaki derleme veya bağlama hatasını gösterir. O çalışmada başlangıç süresi ve boyu yoktur. Boy sütunu ölçüm kodu içeren ELF'in dosya boyudur. Başlatma ve ELF yükleme pencerenin dışında.
 
@@ -125,7 +125,7 @@ Geçici çekirdeklerin tamamı açıldı. Her iki mimaride önceden kirletilmiş
 
 ## Tekrarlama
 
-Depo kökünde, ARM KVM ve x86-64 TCG bulunan bu konakta çalıştırıldı. CPU 12, Dalga 200'deki gibi ARM KVM vCPU'suna ayrıldı. Ağ ölçümü yerel nc, OpenSSL, cryptography ve Paramiko kullanır. Komutlar sırayla çalışır. Uzun ölçümler ve çekirdeği yeniden derleyen bozmalar kısa kapıdan ayrıdır.
+Depo kökünde, ARM KVM ve x86-64 TCG bulunan bu konakta çalıştırıldı. ARM KVM vCPU'su Dalga 200'deki gibi CPU 12'ye bağlandı. Ağ ölçümü yerel nc, OpenSSL, cryptography ve Paramiko kullanır. Komutlar sırayla çalışır. Uzun ölçümler ve çekirdeği yeniden derleyen bozmalar kısa kapıdan ayrıdır.
 
 ```sh
 make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_vektor205 onbellek197_pc
