@@ -29,7 +29,7 @@
 <p class="kosul"><b>Koşul ve hata</b> · Başarılı işlemin döndürdüğü bağlantıyı kullan, sonunda kapat.</p>
 <div class="baglar"><a href="#ornek-1">Örnek 1 · Yerel sunucuya X gönderip Y alma</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="baglan"><h3><a href="#baglan">baglan</a></h3>
-<p>y yetkisini tüketip host ve port ile TCP bağlantısı açar.</p><pre>genel işlev baglan(y: yetki&lt;Soket&gt;, host: metin, port: tam32) -&gt; sonuç&lt;Baglanti, metin&gt;</pre>
+<p>y yetkisini tüketip host ve port ile TCP istemci bağlantısı açar. Modülde dinleme ve kabul yoktur.</p><pre>genel işlev baglan(y: yetki&lt;Soket&gt;, host: metin, port: tam32) -&gt; sonuç&lt;Baglanti, metin&gt;</pre>
 <p class="kosul"><b>Koşul ve hata</b> · Boş adres, 1…65535 dışında port veya bağlantı sorunu hata.</p>
 <div class="baglar"><a href="#ornek-1">Örnek 1 · Yerel sunucuya X gönderip Y alma</a> <a href="#Baglanti">Baglanti</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="gonder"><h3><a href="#gonder">gonder</a></h3>

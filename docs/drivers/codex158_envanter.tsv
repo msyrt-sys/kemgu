@@ -946,6 +946,14 @@ tests/takim233/test_bozma.py	24	?	aday	exec(compile(metin.replace(eski, yeni), s
 tests/takim243/test_asan.py	36	?	aday	return r.returncode, (w / 'iz').read_text(encoding='utf-8').replace(str(w), 'TMP').splitlines()	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/takim243/test_asan.py	53	?	aday	self.dogrula(metin.replace(eski, yeni))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/takim243/test_bozma.py	25	?	aday	exec(compile(kaynak.replace(eski, yeni), str(yol), 'exec'), vars(kopya))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tutar266/aritmetik.py	29	?	aday	(yer / \"denek.kem\").write_text(metin.replace(eski, yeni), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tutar266/aritmetik.py	30	?	aday	kod = kod.replace(\"stdlib::\" + modul + \"::\", \"denek::\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tutar266/aritmetik.py	42	?	aday	ayirt = r.returncode == 0 and r.stdout.replace(b\"\\r\\n\", b\"\\n\") == neden	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tutar266/boz.py	38	?	aday	return kod.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tutar266/boz.py	58	?	aday	kod = degistir(oku(KOK / (ad + \".kem\")), *cift)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tutar266/boz.py	70	?	aday	kirmizi(Path(td), ad, degistir(ortak, eski, yeni), deneyler[ad])	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tutar266/boz.py	83	?	aday	kaynak = degistir(oku(Path(\"stdlib/istatistik.kem\")), eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tutar266/boz.py	84	?	aday	kod = degistir(oku(KOK / (ad + \".kem\")), \"stdlib::istatistik\", \"denek\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/uygunluk239/sina.py	96	?	aday	return \",\".join(s.replace(\"\\t\", \":\") for s in satirlar)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/uygunluk239/sina.py	103	?	aday	gelen = list(dict.fromkeys(t.replace(\" \", \":\") for t in tani))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/uygunluk239/tanik.py	66	?	aday	yield ad, Tanik(dosyalar.pop(\"ana.kem\"), kod, \"\" if kod else cikti.replace(r\"\\n\", \"\\n\"),	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı

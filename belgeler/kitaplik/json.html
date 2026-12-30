@@ -51,7 +51,7 @@
 <div class="baglar"><a href="#ornek-1">Örnek 1 · Nesne alanı ve dizi öğesi okuma</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="json_ayristir"><h3><a href="#json_ayristir">json_ayristir</a></h3>
 <p>Tek JSON değeri okur.</p><pre>genel işlev json_ayristir(girdi: metin) -&gt; sonuç&lt;JsonDeger, metin&gt;</pre>
-<p class="kosul"><b>Koşul ve hata</b> · bozuk UTF-8, bozuk JSON, 128 kap üstü veya sayı sınırı.</p>
+<p class="kosul"><b>Koşul ve hata</b> · Bozuk UTF-8, bozuk JSON, 128 kap üstü veya sayı sınırında hata. Metin U+0000 taşıyamaz, “\u0000” kaçışı da reddedilir.</p>
 <div class="baglar"><a href="#ornek-1">Örnek 1 · Nesne alanı ve dizi öğesi okuma</a> <a href="#JsonDeger">JsonDeger</a> <a href="#icerik">İçindekiler</a></div></article>
 <article id="json_alan"><h3><a href="#json_alan">json_alan</a></h3>
 <p>d nesnesinde anahtarın değerini bulur.</p><pre>genel işlev json_alan(d: JsonDeger, anahtar: metin) -&gt; seçimlik&lt;JsonDeger&gt;</pre>
