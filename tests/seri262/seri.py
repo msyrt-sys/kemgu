@@ -10,6 +10,7 @@ sys.path[:0] = 'tests/qemu tests/drivers/uart tests/drivers/disk tests/drivers/a
 from arm_kabuk_parite import ISTEM
 from arm_ramfb_kahin import kabuk_ac
 from dalga12_kahin import Console, boot
+from dalga31_arm_kullanici_kahin import kayit, parola_yurut
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from seri_akis import SeriAkis
 from surec_imaj import imajlar
@@ -109,6 +110,10 @@ def dene(ad, gonder, q):
         assert ayrac, (ad, konu, b[-100:])
         if iptal:
             yanit = yanki[-2:]+b'\n'+yanit
+        if konu == 'arama':
+            assert "ara 'çizgi': echo çizgi eski".encode() in yanki
+        if konu == 'aramayı bırak':
+            assert "ara 'yok262': eşleşme yok".encode() in yanki
         if konu in EKRAN:
             _, metin, sag, en = EKRAN[konu]
             print(ad, konu, len(yanki), 'bayt')
@@ -120,38 +125,78 @@ def dene(ad, gonder, q):
     return sonuclar
 
 
+def ayir(giris, gonder):
+    # Oturum, komut, sorgu ve çıkış birbirinden ayrı yanıtlar üretir.
+    giris('ada')
+    assert gonder(b'echo ada262\r').partition(b'\n')[2] == b'ada262\n'
+    assert gonder(b'cikis\r').partition(b'\n')[2] == b'GIRIS HAZIR\n'
+    giris('efe')
+    assert gonder(b'gecmis\r').partition(b'\n')[2] == b''
+    assert gonder(b'!1\r').partition(b'\n')[2] == b'HATA gecmis numarasi yok\n'
+    assert gonder(b'echo yeni\r').partition(b'\n')[2] == b'yeni\n'
+    assert gonder(b'gecmis\r').partition(b'\n')[2] == b'1 echo yeni\n'
+    print('İki oturumun geçmişi ayrı')
+
+
 def kos(w, arm, pc):
     elf = {}
     for ad in ('grep', 'echo'):
         yol = w/(ad+'.elf')
         derle('build/codegen', Path('test/kullanici')/(ad+'.kem'), yol, arm=arm)
         elf[yol.name] = yol.read_bytes()
+    hesap = {'sistem': {'kullanicilar': kayit('ada', 1001, 42, 'denemekod') +
+                                       kayit('efe', 1002, 42, 'denemekod')}}
     if arm:
-        with kabuk_ac(w/'q', Path('build/kem_os.img'), dosyalar={'veri': VERI, 'bin': elf},
-                      ek=['-no-reboot']) as (c, q, _):
-            def gonder(b):
-                c.yaz(b)
-                return c.bekle(b'\n'+ISTEM)[:-len(ISTEM)]
-            return dene('ARM64', gonder, q)
+        for ad, dosyalar in (('oturum', hesap), ('q', {'veri': VERI, 'bin': elf})):
+            with kabuk_ac(w/ad, Path('build/kem_os.img'), dosyalar=dosyalar,
+                          ek=['-no-reboot']) as (c, q, _):
+                def gonder(b):
+                    c.yaz(b)
+                    return c.bekle(b'\n'+ISTEM)[:-len(ISTEM)]
+
+                def giris(isim):
+                    parola_yurut(c, 'giris '+isim, 'denemekod', f'GIRIS {isim}\n'.encode())
+
+                if ad == 'oturum':
+                    ayir(giris, gonder)
+                else:
+                    return dene('ARM64', gonder, q)
     if pc:
         for ad in ('k.elf', 'esp'):
             (w/ad).symlink_to((pc/ad).resolve())
     else:
         cekirdek_derle(w, 'build/codegen', CEKIRDEK)
-    usb, nvme, sata = imajlar(w, elf, dosyalar=VERI)
-    with boot(w, usb[0], nvme, sata, klavye='ps2', seri_stdio=True, smp=1, ag_aygitlari=('-nic', 'none')) as (q, p, seri), seri.open('rb') as f:
-        c = Console(w, q, p, seri)
-        f.seek(0, 2)
-        uart = SeriAkis(p, f)
+    w2 = w/'oturum'
+    w2.mkdir()
+    for ad in ('k.elf', 'esp'):
+        (w2/ad).symlink_to((w/ad).resolve())
+    for yer in (w2, w):
+        oturum = yer == w2
+        usb, nvme, sata = imajlar(yer, {} if oturum else elf, ek_dizinler=hesap if oturum else {'veri': VERI})
+        with boot(yer, usb[0], nvme, sata, klavye='ps2', seri_stdio=True, smp=1,
+                  ag_aygitlari=('-nic', 'none')) as (q, p, seri), seri.open('rb') as f:
+            c = Console(yer, q, p, seri, acilis_cikti=b'GIRIS HAZIR\n' if oturum else b'')
+            f.seek(0, 2)
+            uart = SeriAkis(p, f)
 
-        def gonder(b):
-            uart.gonder(b)
-            return uart.bekle(HAZIR, 10)[:-len(HAZIR)]
+            def giris(isim):
+                uart.gonder(f'giris {isim}\r'.encode())
+                assert uart.bekle(b'OKU HAZIR\n', 10) == b'\nPAROLA\nOKU HAZIR\n'
+                # PC yalnız parola alanında yerel klavyeyi okur.
+                c.input('denemekod')
+                assert uart.bekle(HAZIR, 10) == f'GIRIS {isim}\n'.encode()+HAZIR
 
-        yanit = dene('x86_64', gonder, q)
-        c.expected = c.output()
-        c.shutdown()
-        return yanit
+            def gonder(b):
+                uart.gonder(b)
+                return uart.bekle(HAZIR, 10)[:-len(HAZIR)]
+
+            if oturum:
+                ayir(giris, gonder)
+            else:
+                yanit = dene('x86_64', gonder, q)
+                c.expected = c.output()
+                c.shutdown()
+                return yanit
 
 
 if __name__ == '__main__':

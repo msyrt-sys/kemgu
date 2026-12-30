@@ -46,3 +46,12 @@ kâhini, bozuk ve yarım kod, dört baytlı silme. Silme ve ekleme
 tuşlarının kaldırılması beş ayrı yanıtı bozdu. ARM yankısında
 iki satır yukarı yerine bir satır yukarı komutu hücreleri bozdu,
 rc=1. İlk bayt sayımları build/d262/sarma ve s4 içinde eşit.
+
+## 5. Eşlik ve oturumlar · 22.45
+
+İki mimaride de 121 yanıt, iki arama görünümü, 10 satırın hücreleri
+ve iki kullanıcının geçmişi (19,84 sn). PC parola alanı için yerel
+QEMU klavyesi kullanıldı. Diğer tuşlar seri. Kabuk259 artık ARM'da
+25/25 ve PC'de 26/26, 16,03 sn. PC'ye özgü baslat yönlendirme tanısı
+korundu. Geçici ARM çekirdeğinde geçmiş sıfırlamayı kaldırınca ikinci
+kullanıcı '1 echo ada262' gördü, denetim rc=1. Seçici test_tumu.
