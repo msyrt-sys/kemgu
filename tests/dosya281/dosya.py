@@ -1,0 +1,158 @@
+"""Dalga 281. Gerçek masaüstü olayları ve konuk kapandıktan sonra disk kâhini."""
+from pathlib import Path
+import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+sys.path.insert(0, 'tests/masa261')
+from masa import ALT_F4, END, ENTER, ESC, HOME, KAYNAK, bekle, ctrl, degis, eklenti, m, oku, olaylar
+
+import oturum104 as kur
+
+AD = 'İğde ağacı ve çiçekleri üzerine uzun bir çalışma.txt'
+SET = {'z.txt': b'z', 'a.txt': b'Ankara', 'aa.txt': bytes(range(256)), AD: 'gün ışığı'.encode()}
+VERI = {'set': SET, 'out': {}, 'dup': {'aa.txt': b'eski'}, 'cop': {'iki.txt': b'iki', 'bir.txt': b'bir'},
+        'bos': {}, 'hedef': {}}
+ALT, UST, SIL = 336, 328, 339  # Set 1, Dalga 254
+TUM = ctrl('a')
+TAM = 'kag_esit(d.ileti,"İşlem tamamlandı") ve t.kutu.tur==0'
+CAKIS = 'kag_esit(d.ileti,"Hedef zaten var") ve t.kutu.tur==KUTU_HATA'
+
+
+def senaryolar():
+    yield 'ac', ['@/ev/set'], 'd.kurulu ve dizi_boyut(d.girdiler)==4 ve d.sec<0'
+    yield 'secimsiz', [63], 'd.sec<0 ve t.kutu.tur==KUTU_HATA'
+    yield 'ilk', [ESC, HOME], 'd.sec==0 ve kag_esit(dizi_al(d.girdiler,0).ad,"z.txt")'
+    yield 'ileri', [(ALT, 1)], 'd.capa==0 ve d.sec==1'
+    yield 'genislet', [(END, 1)], 'd.capa==0 ve d.sec==3'
+    yield 'daralt', [(UST, 1)], 'd.capa==0 ve d.sec==2'
+    yield 'vazgec', [ESC], 'd.capa<0 ve d.sec==2'
+    yield 'ters', [END, (HOME, 1)], 'd.capa==3 ve d.sec==0'
+    yield 'pano_ret', [ctrl('c')], 't.kutu.tur==KUTU_HATA ve pano_dosya.bolge==0'
+    yield 'tum', [ESC, TUM], 'd.capa==0 ve d.sec==3'
+    yield 'istem', [63, '/ev/out'], 'd.islem==63 ve kag_esit(satir_metni(t.duzen),"/ev/out")'
+    yield 'iptal', [ESC], 'd.islem==0 ve kag_esit(d.ileti,"İşlem iptal edildi") ve sis_bilgi("/ev/out/a.txt",is)== -2'
+    yield 'yok', [63, '/ev/yok', ENTER], 't.kutu.tur==KUTU_HATA ve kag_esit(d.ileti,"Hedef klasör bulunamadı")'
+    yield 'on_kontrol', [ESC, 64, '/ev/dup', ENTER], CAKIS+' ve sis_bilgi("/ev/dup/z.txt",is)== -2'
+    yield 'kopya', [ESC, 63, '/ev/out', ENTER], TAM+' ve dizi_boyut(d.girdiler)==4'
+    yield 'tekrar', [TUM, 63, '/ev/out', ENTER], CAKIS
+    yield 'tek_cakis', [ESC, HOME, 64, 'a.txt', ENTER], CAKIS
+    yield 'pano', [ESC, HOME, ctrl('c')], 'kag_esit(pano_dosya.yol,"/ev/set/z.txt")'
+    yield 'yapistir', [ALT_F4, '@/ev/bos', ctrl('v')], TAM+' ve dizi_boyut(d.girdiler)==1'
+    yield 'pano_cakis', [ctrl('v')], CAKIS
+    yield 'ad_degistir', [ESC, HOME, 64, 'çığ.txt', ENTER], TAM+' ve sis_bilgi("/ev/bos/z.txt",is)== -2'
+    yield 'tasi', [ALT_F4, '@/ev/out', END, (HOME, 1), 64, '/ev/hedef', ENTER], TAM+' ve dizi_boyut(d.girdiler)==0'
+    yield 'bos', [HOME], 'd.sec<0 ve kag_esit(d.ileti,"Dizin boş")'
+    yield 'sil_onay', [ALT_F4, '@/ev/cop', TUM, SIL], 'd.islem==339 ve t.kutu.tur==KUTU_ONAY'
+    yield 'sil_iptal', ['h'], 'd.islem==0 ve dizi_boyut(d.girdiler)==2 ve sis_bilgi("/ev/cop/iki.txt",is)==0'
+    yield 'cope', [SIL, 'e'], 'kag_esit(d.ileti,"Çöpe taşındı") ve dizi_boyut(d.girdiler)==0'
+    yield 'cop', [65], 'd.cop ve dizi_boyut(d.girdiler)==2'
+    yield 'bosalt_iptal', [67, ESC], 'd.islem==0 ve dizi_boyut(d.girdiler)==2'
+    yield 'geri', [HOME, ctrl('z')], 'kag_esit(d.ileti,"Geri alındı") ve dizi_boyut(d.girdiler)==1'
+    yield 'geri_f8', [HOME, 66], 'kag_esit(d.ileti,"Geri alındı") ve dizi_boyut(d.girdiler)==0'
+    yield 'geri_donus', [65], 'değil d.cop ve dizi_boyut(d.girdiler)==2'
+    yield 'arama', [ALT_F4, '@/ev/set', ctrl('f')], 't.tur==MENU_ARAMA ve kag_esit(t.arama.yol,"/ev/set")'
+    yield 'ad_bul', [ctrl('f'), 'çiçek', ENTER], f'dizi_boyut(t.arama.sonuc)==1 ve kag_esit(dizi_al(t.arama.sonuc,0).yol,"/ev/set/{AD}")'
+    yield 'bulunamadi', [ctrl('f'), 'yok', ENTER], 'kag_esit(t.arama.ileti,"0 sonuç")'
+    yield 'icerik', [60, 'ankara', ENTER], 't.arama.icerik ve dizi_boyut(t.arama.sonuc)==1 ve kag_esit(dizi_al(t.arama.sonuc,0).yol,"/ev/set/a.txt")'
+    yield 'arama_iptal', [ctrl('f'), 'abc', ESC], 't.arama.duzen==0 ve kag_esit(t.arama.sorgu,"ankara")'
+    yield 'sirala', [ALT_F4, TUM, ctrl('s')], 'd.sec<0 ve d.capa<0 ve '+' ve '.join(
+        f'kag_esit(dizi_al(d.girdiler,{i}).ad,"{a}")' for i, a in enumerate(sorted(SET)))
+    yield 'sirali_ilk', [HOME], 'kag_esit(dizi_al(d.girdiler,d.sec).ad,"a.txt")'
+    yield 'sirali_son', [END], f'kag_esit(dizi_al(d.girdiler,d.sec).ad,"{AD}")'
+    yield 'sirali_ters', [(HOME, 1)], 'd.sec==0 ve d.capa==3'
+
+
+def kaynak(s, dizi):
+    olay, kontrol = [], []
+    for ad, adimlar, kosul in dizi:
+        ilk = len(olay)
+        for a in adimlar:
+            if isinstance(a, str) and a.startswith('@'):
+                olay.append(f'ac135=MENU_DOSYALAR; cwd281="{a[1:]}";')
+            else:
+                olay.extend(olaylar(a))
+        olay[ilk] = 'masa_profil_saat(); '+olay[ilk]
+        kontrol.append(f'{len(olay)}=>{{ masa_profil_saat(); eğer {kosul} {{ kag_satir("OK281 {ad}"); }} '
+                       f'değilse {{ kag_satir("RET281 {ad}"); kag_satir(d.ileti); kag_satir(t.arama.ileti); }} }}')
+    yer = 'değişken son_girdi: tam64=sis_tik();'
+    s = degis(s, yer, yer+' değişken sira135: tam64=0; bildirimler=0;')
+    s = degis(s, 'eğer m.giris>0 {', 'm.giris=0; eğer m.giris>0 {')
+    s = degis(s, 'eğer sis_tik()>=sonraki {', 'eğer yanlış {')
+    ac = oku(Path('tests/qemu/cizim135.kem.in'))
+    ac = degis(ac[ac.index('            eğer ac135!=0'):], 'ac135,"/ev/is"', 'ac135,cwd281')
+    giris = '''
+        değilse {
+            değişken t: MasaTerminal=dizi_al(oturumlar,m.odak-1);
+            değişken d: MasaDosya=t.dosya;
+            eşleş sira135 { KONTROL _=>{} }
+            eğer sira135==SON { kag_satir("BITTI281"); ver 0; }
+            değişken ac135: tam32=0;
+            değişken yol135: metin="";
+            değişken cwd281: metin="";
+            değişken j281: tam64=0;
+            iken j281<7 { term_sayi_koy(olay,j281,0); j281=j281+1; }
+            eşleş sira135 { OLAY _=>{ver 81;} }
+'''.replace('SON', str(len(olay))).replace('KONTROL', '\n'.join(kontrol)).replace(
+        'OLAY', '\n'.join(f'{i}=>{{ {kod} }}' for i, kod in enumerate(olay)))
+    return degis(s, 'değilse { r=sis_terminal_olay(olay,ms); }', giris+ac)
+
+
+def denetle(fat):
+    fat.verify_info()
+    for dizin, dosyalar in {**VERI, 'bos': {'çığ.txt': SET['z.txt']}, 'hedef': SET, '.cop': {}}.items():
+        kok = '/'+(dizin.upper() if dizin in VERI else dizin)
+        adlar = set(fat.get(kok)) - {'.', '..'}
+        assert adlar == dosyalar.keys(), (kok, adlar, dosyalar.keys())
+        for ad, veri in dosyalar.items():
+            assert fat.get(kok+'/'+ad) == veri, (kok, ad)
+
+
+def kos(w, s, olc=False):
+    dizi = list(senaryolar())
+    adlar = [a for a, _, _ in dizi]
+    assert len(set(adlar)) == len(dizi) == 40
+    p = w/'masaustu.kem'
+    p.write_text(kaynak(s, dizi), encoding='utf-8', newline='')
+    elf = w/'masaustu.elf'
+    m.derle('build/codegen', p, elf, arm=True)
+    veri = {**VERI, 'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'}, 'bin': {'d281.elf': elf.read_bytes()}}
+    # Dalga 104 kurulumuyla aynı ESP, boş FAT tabanında ek dizinlere yer var.
+    disk = m.disk_kur(w, {}, yonetici=True)
+    fat = w/'veri.fat'
+    subprocess.run(['mkfs.fat', '-F', '32', '-s', '1', fat], check=True)
+    veri['sistem'] = {'kullanicilar': kur.kayit('yon', 0, 0, 'deneme43')}
+    kur.dosyali_fat(fat, veri, bos_taban=bytearray(fat.read_bytes()))
+    esp, _ = kur.gpt(disk, [(w/'esp.fat', 0, kur.ESP), (fat, 0, kur.DATA)])
+    kur.kurulu_esp(esp)
+    ek, say = eklenti(w, adlar) if olc else ([], None)
+    with m.kabuk_ac(w/'q', Path('build/kem_os.img').resolve(), True, disk=disk,
+                    ek=(*m.EK, '-no-reboot', *ek)) as (c, q, _):
+        assert len(q.call('query-cpus-fast')) == 1 and not q.call('query-kvm')['enabled']
+        try:
+            m.yonetici_giris(c)
+            c.bekle(kur.ISTEM)
+            b = c.komut('baslat d281 oturum', sure=30)
+        finally:
+            print(c.seri.read_bytes()[-2200:].decode('utf-8', errors='replace'))
+    assert b.count(b'BITTI281\n') == 1
+    sonuc = re.findall(r'(OK|RET)281 (\w+)\n', b.decode())
+    assert [a for _, a in sonuc] == adlar
+    if olc:
+        for ad, (n, agir) in zip(adlar, say(), strict=True):
+            print('IS281', n, ad, agir)
+    hata = [a for durum, a in sonuc if durum != 'OK']
+    print('DOSYA281', len(adlar)-len(hata), '/', len(adlar), hata)
+    denetle(m.veri_fat(disk))
+    print('FAT281 tamam')
+    return hata
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Denetimler açık olmalı')
+    with TemporaryDirectory(dir='build', prefix='d281-') as td:
+        ret = kos(Path(td).resolve(), oku(KAYNAK), '--olc' in sys.argv)
+        if ret:
+            raise AssertionError(ret)

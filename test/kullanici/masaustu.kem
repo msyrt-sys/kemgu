@@ -7690,12 +7690,44 @@ işlev dosya_ciz_icerik(t: &değişken MasaTerminal) {
                 dosya_satir(t,utf8_kodla(parca),0,j,sutun,TERM_ON,PNC_IC); j=j+1;
             }
         }
-        için sat: ["F2 Görünüm", "F4 Dizin", "F5 Kopya", "F6 Taşı", "F7 Çöp", "F8 Geri al", "F9 Boşalt", "F11 ZIP"] {
+        için sat: ["Ctrl+S Ada göre sırala", "F2 Görünüm", "F4 Dizin", "F5 Kopya", "F6 Taşı", "F7 Çöp", "F8 Geri al", "F9 Boşalt", "F11 ZIP"] {
             dosya_satir(t,sat,0,j,sutun,TERM_ON,PNC_IC); j=j+1;
         }
         dosya_satir(t,"Yardım",0,satir-1,sutun,TERM_ON,CUBUK_ARKA);
     }
     t.konsol.y=0;
+}
+// Tablo ile aynı UTF-8 bayt sırası. Ad ve kayıt birlikte taşınır.
+işlev dosya_once(a: metin,b: metin) -> mantıksal {
+    değişken i: tam32 = 0;
+    değişken an: tam32 = metin_uzunluk(a);
+    değişken bn: tam32 = metin_uzunluk(b);
+    iken i<an ve i<bn {
+        değişken x: tam32 = (metin_bayt(a,i) olarak tam32)&255;
+        değişken y: tam32 = (metin_bayt(b,i) olarak tam32)&255;
+        eğer x!=y { ver x<y; }
+        i=i+1;
+    }
+    ver an<bn;
+}
+işlev dosya_sirala(d: &değişken MasaDosya) {
+    değişken xs: Dizi<MasaDosyaGirdi> = d.girdiler;
+    değişken n: tam32=dizi_boyut(xs);
+    değişken ara: tam32=n/2;
+    iken ara>0 {
+        değişken i: tam32=ara;
+        iken i<n {
+            değişken g: MasaDosyaGirdi=dizi_al(xs,i);
+            değişken j: tam32=i;
+            iken j>=ara ve dosya_once(g.ad,dizi_al(xs,j-ara).ad) {
+                dizi_yaz(xs,j,dizi_al(xs,j-ara)); j=j-ara;
+            }
+            dizi_yaz(xs,j,g); i=i+1;
+        }
+        ara=ara/2;
+    }
+    // Eski aralık sıralamadan sonra başka dosyaları işaretleyebilir.
+    d.sec=-1; d.capa=-1; d.ust=0; d.tik=-1; d.ileti="";
 }
 işlev dosya_sec(t: &değişken MasaTerminal, i: tam32) {
     t.dosya.capa=-1;
@@ -11980,7 +12012,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 değişken eski_arac: tam32=dizi_boyut(masa_eylemler(&t));
                 değişken yapistir: mantıksal=mod==2 ve kod==47 ve t.dosya.islem==0 ve değil t.dosya.cop;
                 değişken secilebilir: mantıksal=t.dosya.islem==0 ve değil t.dosya.cop;
-                eğer secilebilir ve mod==2 ve kod==30 ve dizi_boyut(t.dosya.girdiler)>0 {
+                eğer secilebilir ve mod==2 ve kod==31 { dosya_sirala(&değişken t.dosya); }
+                değilse eğer secilebilir ve mod==2 ve kod==30 ve dizi_boyut(t.dosya.girdiler)>0 {
                     dosya_sec(&değişken t,dizi_boyut(t.dosya.girdiler)-1);
                     t.dosya.capa=0; t.dosya.ileti="";
                 } değilse eğer secilebilir ve mod==1 ve (kod==328 veya kod==336 veya kod==327 veya kod==335 veya kod==329 veya kod==337) {

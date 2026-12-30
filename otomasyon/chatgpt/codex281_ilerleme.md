@@ -1,0 +1,8 @@
+# Dalga 281 · Dosya yöneticisi
+
+31 Aralık, başlangıç 02.38 TSİ. Taban h0/k121 (e27680137), görev 7f7e7717a.
+Seri make ve tek QEMU. Elle koşumlar sinirli.sh altında. Paralel koşum eki
+gereği tam, geniş ve dayanıklılık takımları yok. Harita eklenmeden
+seçici test_tumu döndürüyor. Bölümlerde doğrudan kendi kapımı koştum.
+
+02.42 · 1 · ARM TCG masa261 tabanı 48/48. Üretim x86 1565104 bayt. İlk QEMU 38/40, Ctrl+S yokken sirala ve sirali_ilk kırmızı. Sıralama ile 40/40 ve bağımsız FAT doğrulaması geçti (26,85 sn).
