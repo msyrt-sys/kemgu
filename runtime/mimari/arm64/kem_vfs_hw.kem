@@ -43,10 +43,10 @@ kullan drivers::fs::ram::{ RamDosyalar, ramfs_yeni, ramfs_bilgi, ramfs_parcalar,
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, bpb_coz, kume_sektoru, fat32_fsinfo_imzali };
 kullan drivers::fs::fat32_kontrol::{ FatKontrol, FatKontrolRaporu, fat_kontrol_yeni, fat_kontrol_zincir, fat_kontrol_rapor };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
-kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_butcesi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele, FatSektorKaydi, fat_tarama_yeni, FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
+kullan drivers::fs::fat32_sektor::{ FatSektor, fat_sektor_indisi, fat_sektor_butcesi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_listele, FatSektorKaydi, fat_tarama_yeni, FatOkumaParcasi, fat_sektor_bilgi, fat_sektor_okuma_plani, fat_sektor_dizin_boyu };
 kullan drivers::fs::fat32_sektor_yaz::{ FatYazIslem, FatDegisiklik, fat_akis_plan, fat_dosya_yeri, fat_aynalari_grupla, fat_yaz_grubu };
 kullan drivers::fs::bagla::{ BagKaydi, BagBolum, bag_bolum, bag_ad, yazma_izni };
-kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, bayt_sifir, yaz_u8, imza_esit } olarak av_bayt;
+kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, bayt_sifir, bayt_ekle, yaz_u8, imza_esit } olarak av_bayt;
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_coz, utf8_kodla };
 kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusHamOlay, TusOlayi, klavye_yeni, klavye_duzen_ayarla, klavye_ham_bayt, OZEL_ENTER, OZEL_GERI };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_harf, BulAkis, bul_katli_kodlar, bul_kod_on_ek, bul_akis_adimi };
@@ -117,7 +117,86 @@ işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> son
         } }
     }
     eğer indeks != 0 { ver hata("blok aygiti"); }
-    ver ab_sonuc(ab_pencereli_oku(d.taban,lba,n,değer(d.okuma)));
+    eğer n!=1 { ver ab_oku(d.taban,lba,n); }
+    eşleş av_nesil(d) { hata(e)=>{ver hata(e);} tamam(nesil)=>{
+        eğer ab_gecerli(d.okuma,lba,nesil) {
+            // Kapasite ve parça sınırı isabette de denetlenir.
+            güvensiz { eğer değil ab_geometri(d.taban,nesil.nesil olarak tam32) veya lba>=ab_geo_kap { ver hata("blok siniri"); } }
+            ver tamam(av_isabet(d.okuma,lba));
+        }
+        ver av_oku_koy(d,lba,1,nesil);
+    } }
+}
+// Aygıt yerinde mi ve hangi nesilde? Çıkarılan veya kilitlenen aygıtta
+// önbellek de kullanılmaz.
+işlev av_nesil(d: &değişken KabukDisk) -> sonuç<AbNesil,metin> {
+    güvensiz {
+        eğer d.taban==0 veya vblk_kilitli veya vblk_o32(d.taban+VM_DEVICE_ID)!=VBLK_DEV_BLK { ver hata("blok okuma"); }
+        ver tamam(AbNesil {yazim:vblk_yazim,nesil:vblk_o32(d.taban+252) olarak tam64,bag:kd_icerik_surumu});
+    }
+}
+işlev av_isabet(o: AbOkuma,lba: tam64) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = dizi_olustur(512);
+    av_bayt::bayt_ekle(b,o.veri,ab_yuva(lba)*512,512);
+    ver b;
+}
+// Bütün parçalar tamamlanmadan ve nesil yeniden doğrulanmadan yayımlama.
+işlev av_oku_koy(d: &değişken KabukDisk,lba: tam64,n: tam32,nesil: AbNesil) -> sonuç<Dizi<dtam8>,metin> {
+    eşleş ab_oku(d.taban,lba,n) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        güvensiz {
+            eğer vblk_kilitli veya vblk_o32(d.taban+VM_DEVICE_ID)!=VBLK_DEV_BLK veya
+                (vblk_o32(d.taban+252) olarak tam64)!=nesil.nesil { ver hata("blok okuma"); }
+        }
+        değişken i: tam32=0;
+        iken i<n { ab_koy(d.okuma,lba+(i olarak tam64),nesil,b,i*512); i=i+1; }
+        ver tamam(b);
+    } }
+}
+// Planın birlikte istediği üstveri sektörleri. Aygıt ve nesil bir kez
+// denetlenir, ardışık eksikler tek istekte okunur. Yalnız gerekli zorunludur.
+işlev av_ustveri_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> {
+    değişken xs: Dizi<tam64> = f.istekler;
+    f.istekler=[];
+    eşleş av_nesil(d) { hata(e)=>{ver hata(e);} tamam(nesil)=>{
+        güvensiz {
+            eğer değil ab_geometri(d.taban,nesil.nesil olarak tam32) veya ab_geo_kap<=k.bolum.bas veya
+                ab_geo_kap-k.bolum.bas<k.bpb.toplam_sektor { ver hata("blok siniri"); }
+        }
+        değişken i: tam32=0;
+        iken i<dizi_boyut(xs) {
+            değişken lba: tam64=xs[i];
+            değişken n: tam32=1;
+            eğer lba>=0 ve lba<k.bpb.toplam_sektor ve fat_sektor_indisi(f,lba)<0 {
+                değişken mutlak: tam64=k.bolum.bas+lba;
+                eğer ab_gecerli(d.okuma,mutlak,nesil) {
+                    eşleş fat_sektor_koy(f,lba,av_isabet(d.okuma,mutlak)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                } değilse {
+                    iken n<32 ve i+n<dizi_boyut(xs) ve xs[i+n]==lba+(n olarak tam64) ve xs[i+n]<k.bpb.toplam_sektor ve
+                        değil ab_gecerli(d.okuma,k.bolum.bas+xs[i+n],nesil) { n=n+1; }
+                    eşleş av_oku_koy(d,mutlak,n,nesil) {
+                        // Toplu istek düşerse gerekli sektörü aşağıda tek dene.
+                        hata(e)=>{}
+                        tamam(b)=>{
+                            değişken j: tam32=0;
+                            iken j<n {
+                                eğer fat_sektor_indisi(f,lba+(j olarak tam64))<0 {
+                                    değişken s: Dizi<dtam8> = dizi_olustur(512);
+                                    av_bayt::bayt_ekle(s,b,j*512,512);
+                                    eşleş fat_sektor_koy(f,lba+(j olarak tam64),s) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                                }
+                                j=j+1;
+                            }
+                        }
+                    }
+                }
+            }
+            i=i+n;
+        }
+    } }
+    eğer fat_sektor_indisi(f,f.gerekli)>=0 { ver tamam(doğru); }
+    eşleş kd_oku(d,k.indeks,k.bolum.bas+f.gerekli,1) {
+        hata(e) => { ver hata(e); } tamam(b) => { ver fat_sektor_koy(f,f.gerekli,b); }
+    }
 }
 çıplak işlev kd_ext2_onbellek_taban(d: &KabukDisk,indeks: tam32) -> tam64 { ver 0; }
 işlev kd_iso_oku(d: &değişken KabukDisk,indeks: tam32,bas: tam64,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
@@ -126,6 +205,7 @@ işlev kd_iso_oku(d: &değişken KabukDisk,indeks: tam32,bas: tam64,lba: tam64,n
 }
 işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> {
     eğer f.gerekli < 0 veya f.gerekli >= k.bpb.toplam_sektor { ver hata("bolum disi okuma"); }
+    eğer dizi_boyut(f.istekler)>1 ve k.indeks==0 { ver av_ustveri_doldur(d,k,f); }
     eğer f.toplu ve afd_havuz()!=0 ve kg_oku64(afd_havuz())==320 {
         değişken lba: tam64=f.gerekli;
         değişken mutlak: tam64=k.bolum.bas+lba;
@@ -203,8 +283,9 @@ işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) 
     }
 }
 işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
-    değişken etiket: Dizi<tam64> = dizi_olustur(AB_YUVA*3);
-    iken dizi_boyut(etiket)<AB_YUVA*3 { dizi_ekle(etiket,-1); }
+    güvensiz { ab_geo_taban=0; } // Geometri her bağlamada yeniden ölçülür.
+    değişken etiket: Dizi<tam64> = dizi_olustur(AB_YUVA*4);
+    iken dizi_boyut(etiket)<AB_YUVA*4 { dizi_ekle(etiket,-1); }
     değişken o: AbOkuma=AbOkuma {etiket:etiket,veri:av_bayt::bayt_sifir(AB_YUVA*512)};
     değişken d: KabukDisk = KabukDisk {okuma:o,elf_ag:[],ram_ilk:0,ram_yuva:[],ram_veri:[],taban:base,baglar:[],kok:-1,ram:ramfs_yeni(0,0),ram_bag:-1,gizli_ram:yanlış,cwd:"/",
         oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],kilitler:dosya_kilit_yeni(8*13)};
@@ -332,13 +413,13 @@ işlev av_dosya_sistemi_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<man
 }
 // Ana ve yedek BPB'nin durum biti, FAT yazma işleminden önce kalıcı olur.
 işlev av_fat_bpb(d: &değişken KabukDisk,k: KabukBag) -> sonuç<Dizi<FatDegisiklik>,metin> {
-    eşleş ab_oku(d.taban,k.bolum.bas,1) {
+    eşleş kd_oku(d,0,k.bolum.bas,1) {
         hata(e)=>{ver hata(e);}
         tamam(b)=>{
             değişken y: tam32=av_bayt::oku_le16(b,50);
             değişken ana: FatDegisiklik=FatDegisiklik {lba:0,asama:0,veri:b,yeni_veri:yanlış};
             eğer y<1 veya y>=k.bpb.ayrilmis { ver tamam([ana]); }
-            eşleş ab_oku(d.taban,k.bolum.bas+(y olarak tam64),1) {
+            eşleş kd_oku(d,0,k.bolum.bas+(y olarak tam64),1) {
                 hata(e)=>{ver hata(e);}
                 tamam(yk)=>{
                     eşleş bpb_coz(yk) { hata(e)=>{ver hata("yedek BPB gecersiz");} tamam(v)=>{} }
@@ -360,9 +441,16 @@ işlev av_fat_durum(base: tam64,k: KabukBag,bs: Dizi<FatDegisiklik>,kirli: mant�
     ver tamam(doğru);
 }
 
+// Bir sektörü DMA alanının no'uncu 512 baytına koy. Alan 16 KiB.
+işlev av_dma_koy(no: tam32,b: Dizi<dtam8>) -> mantıksal {
+    güvensiz {
+        eğer vblk_kilitli veya no<0 veya no>31 veya dizi_boyut(b)!=512 { ver yanlış; }
+        do_kopyala(vblk_dma+DO_DATA+(no olarak tam64)*512,afd_veri(b),512);
+    }
+    ver doğru;
+}
 işlev av_fat_sektor_yaz(base: tam64,lba: tam64,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
-    değişken i: tam32=0;
-    iken i<512 { vblk_data_yaz(i,dizi_al(b,i)); i=i+1; }
+    eğer değil av_dma_koy(0,b) { ver hata("FAT32 yazma"); }
     eğer vblk_yaz(base,lba)!=0 { ver hata("FAT32 yazma"); }
     ver tamam(doğru);
 }
@@ -393,9 +481,16 @@ işlev av_fat_islem(d: &değişken KabukDisk,k: KabukBag,p: Dizi<FatDegisiklik>,
     eşleş av_fat_bpb(d,k) {
         hata(e)=>{ver hata(e);}
         tamam(bs)=>{
-            eşleş av_fat_durum(d.taban,k,bs,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-            eşleş av_esitle(d.taban,k,p,eski) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-            ver av_fat_durum(d.taban,k,bs,yanlış);
+            eşleş av_nesil(d) { hata(e)=>{ver hata(e);} tamam(once)=>{
+                eşleş av_fat_durum(d.taban,k,bs,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                eşleş av_esitle(d.taban,k,p,eski) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                eşleş av_fat_durum(d.taban,k,bs,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                // Yazma bitti. Aygıt şimdi kaybolduysa yalnız önbellek taşınmaz.
+                eşleş av_nesil(d) { hata(e)=>{} tamam(son)=>{
+                    av_onbellek_tasi(d.okuma,k.bolum.bas,p,bs,once,son);
+                } }
+                ver tamam(doğru);
+            } }
         }
     }
 }
@@ -448,8 +543,7 @@ işlev av_fat_toplu_yaz(base: tam64,lba: tam64,p: Dizi<FatDegisiklik>,bas: tam32
     değişken i: tam32=0;
     iken i<n {
         değişken a: FatDegisiklik=dizi_al(p,bas+i);
-        değişken j: tam32=0;
-        iken j<512 { vblk_data_yaz(i*512+j,dizi_al(a.veri,j)); j=j+1; }
+        eğer değil av_dma_koy(i,a.veri) { ver hata("FAT32 toplu yazma"); }
         i=i+1;
     }
     eğer vblk_zincir(base,lba,1,n*512)!=0 { ver hata("FAT32 toplu yazma"); }
@@ -557,6 +651,35 @@ işlev av_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem,akis:
 işlev av_fat_mutasyon(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,islem: FatYazIslem) -> sonuç<mantıksal,metin> {
     ver av_fat_planla(d,y,k,islem,yanlış);
 }
+// Her aşaması boşaltılmış plan. Bu işlemin yazdığı sektörler artık diskteki
+// son içerikle, dokunulmayanlar eski içerikle geçerli. Aradaki tek yazıcı bu
+// plandır: başka yazma olsaydı once etiketi zaten tutmazdı. Yeni dosya verisi
+// önbelleğe alınmaz, varsa eski kopyası düşer. Bağ sürümü kd_bag_degisti ile
+// hemen ardından bir artar. Hata yolunda çağrılmaz, bütün etiketler bayatlar.
+işlev av_onbellek_tasi(o: AbOkuma,bas: tam64,p: Dizi<FatDegisiklik>,bs: Dizi<FatDegisiklik>,once: AbNesil,son: AbNesil) {
+    eğer once.nesil!=son.nesil veya once.bag!=son.bag { ver; }
+    değişken asama: tam32=0;
+    iken asama<4 {
+        için s: p {
+            eğer s.asama==asama {
+                eğer s.yeni_veri {
+                    değişken et: tam32=ab_yuva(bas+s.lba)*4;
+                    eğer o.etiket[et]==bas+s.lba { o.etiket[et]= -1; }
+                } değilse { ab_koy(o,bas+s.lba,once,s.veri,0); }
+            }
+        }
+        asama=asama+1;
+    }
+    için s: bs { ab_koy(o,bas+s.lba,once,s.veri,0); }
+    değişken i: tam32=0;
+    iken i<AB_YUVA*4 {
+        eğer o.etiket[i+1]==once.yazim ve o.etiket[i+2]==once.nesil ve o.etiket[i+3]==once.bag {
+            o.etiket[i+1]=son.yazim; o.etiket[i+3]=son.bag+1;
+        }
+        i=i+4;
+    }
+}
+
 işlev av_fat_planla(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,islem: FatYazIslem,akis: mantıksal) -> sonuç<mantıksal,metin> {
     eğer k.kesik { ver hata("FAT32 salt okunur"); }
     eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(fat) => {

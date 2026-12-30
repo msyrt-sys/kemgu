@@ -1,0 +1,49 @@
+// Python: 40+256 aynı yuvaya düşer. Etiket ve taşıma kuralı gerçek işlevlerle.
+yapı FatDegisiklik { lba: tam64; veri: Dizi<dtam8>; asama: tam32; yeni_veri: mantıksal; }
+çıplak işlev afd_veri(v: Dizi<dtam8>) -> tam64 { değişken p: *tam64=(&v) olarak *tam64; değişken q: *tam64=(*p) olarak *tam64; ver *q; }
+çıplak işlev do_kopyala(d: tam64,s: tam64,n: tam64) {
+    değişken i: tam64=0;
+    iken i<n { değişken p: *dtam8=(d+i) olarak *dtam8; değişken q: *dtam8=(s+i) olarak *dtam8; *p= *q; i=i+1; }
+}
+işlev dolu(n: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = [];
+    iken dizi_boyut(b)<512 { dizi_ekle(b,n olarak dtam8); }
+    ver b;
+}
+işlev ilk(o: AbOkuma,lba: tam64) -> tam32 { ver o.veri[ab_yuva(lba)*512+511] olarak tam32; }
+işlev nes(y: tam64,n: tam64,b: tam64) -> AbNesil { ver AbNesil {yazim:y,nesil:n,bag:b}; }
+işlev main() -> tam32 {
+    değişken e: Dizi<tam64> = [];
+    iken dizi_boyut(e)<AB_YUVA*4 { dizi_ekle(e,-1); }
+    değişken v: Dizi<dtam8> = [];
+    iken dizi_boyut(v)<AB_YUVA*512 { dizi_ekle(v,0 olarak dtam8); }
+    değişken o: AbOkuma=AbOkuma {etiket:e,veri:v};
+    değişken once: AbNesil=nes(11,7,2);
+    değişken i: tam64=1;
+    iken i<=43 { ab_koy(o,i,once,dolu(i olarak tam32),0); i=i+1; }
+    ab_koy(o,50,nes(10,7,2),dolu(50),0);
+    eğer değil ab_gecerli(o,40,once) veya ilk(o,40)!=40 { ver 20; }
+    eğer ab_gecerli(o,296,once) { ver 21; }
+    eğer ab_gecerli(o,40,nes(12,7,2)) { ver 22; }
+    eğer ab_gecerli(o,40,nes(11,8,2)) { ver 23; }
+    eğer ab_gecerli(o,40,nes(11,7,3)) { ver 24; }
+    // Aynı sektör iki aşamada yazılırsa sonuncusu kalır. Veri sektörü düşer.
+    değişken p: Dizi<FatDegisiklik> = [
+        FatDegisiklik {lba:41,veri:dolu(91),asama:3,yeni_veri:yanlış},
+        FatDegisiklik {lba:41,veri:dolu(90),asama:1,yeni_veri:yanlış},
+        FatDegisiklik {lba:42,veri:dolu(92),asama:0,yeni_veri:doğru}];
+    değişken bs: Dizi<FatDegisiklik> = [FatDegisiklik {lba:1,veri:dolu(93),asama:0,yeni_veri:yanlış}];
+    // Plan sürerken bağ veya aygıt değiştiyse hiçbir şey taşınmaz.
+    av_onbellek_tasi(o,0,p,bs,once,nes(17,7,5));
+    eğer ab_gecerli(o,40,nes(17,7,6)) { ver 25; }
+    av_onbellek_tasi(o,0,p,bs,once,nes(17,8,2));
+    eğer ab_gecerli(o,40,nes(17,8,3)) { ver 25; }
+    av_onbellek_tasi(o,0,p,bs,once,nes(17,7,2));
+    değişken yeni: AbNesil=nes(17,7,3);
+    eğer değil ab_gecerli(o,40,yeni) veya ilk(o,40)!=40 { ver 26; }
+    eğer değil ab_gecerli(o,41,yeni) veya ilk(o,41)!=91 { ver 27; }
+    eğer ab_gecerli(o,42,yeni) { ver 28; }
+    eğer değil ab_gecerli(o,1,yeni) veya ilk(o,1)!=93 { ver 29; }
+    eğer ab_gecerli(o,50,yeni) { ver 30; }
+    ver 0;
+}

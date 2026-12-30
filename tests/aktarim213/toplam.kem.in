@@ -1,0 +1,41 @@
+kullan drivers::ag::bayt::{ ag_saglama };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+// Tekrarlanabilir 32 bit LCG. Yük, boy, iki hizalama ve sarım bağımsız adımlardan.
+işlev adim213(x: tam64) -> tam64 { ver (1664525*x+1013904223)&4294967295; }
+işlev dene213(p: tam64,adet: tam64) -> tam64 {
+    değişken b: Dizi<dtam8> = bayt_sifir(4096);
+    değişken x: tam64=213;
+    değişken i: tam64=0;
+    iken i<4096 {
+        x=adim213(x);
+        sis_bayt_koy(p+i,(x>>24) olarak tam32);
+        dizi_yaz(b,i olarak tam32,((x>>24) olarak tam32) olarak dtam8);
+        i=i+1;
+    }
+    i=0;
+    iken i<adet {
+        x=adim213(x);
+        değişken n: tam32=(x%1519) olarak tam32;
+        x=adim213(x);
+        değişken k: tam64=x>>21;
+        x=adim213(x);
+        değişken h: tam64=p+4097+(x>>21);
+        x=adim213(x);
+        değişken ilk: tam32=(x%((n+1) olarak tam64)) olarak tam32;
+        x=adim213(x);
+        sis_bayt_koy(h-1,33); sis_bayt_koy(h+(n olarak tam64),66);
+        değişken t: tam64=x+ag_kopya_topla(h,p+k,ilk,0);
+        t=t+ag_kopya_topla(h+(ilk olarak tam64),p+k+(ilk olarak tam64),n-ilk,ilk);
+        iken t>65535 { t=(t&65535)+(t>>16); }
+        eğer ((65535^t) olarak tam32)!=ag_saglama(b,k olarak tam32,n,x) { ver 41; }
+        eğer sis_bayt_al(h-1)!=33 veya sis_bayt_al(h+(n olarak tam64))!=66 { ver 42; }
+        değişken j: tam64=0;
+        iken j<(n olarak tam64) {
+            eğer sis_bayt_al(h+j)!=sis_bayt_al(p+k+j) { ver 43; }
+            j=j+1;
+        }
+        i=i+1;
+    }
+    ver 0;
+}

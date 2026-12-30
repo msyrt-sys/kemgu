@@ -39,7 +39,7 @@ işlev deney(yol: metin,p: tam64) -> tam64 {
     eğer kag_esit(yol,"regex") {
         kag_koy(p,1,sis_metin_adres("-E"));
         kag_koy(p,2,sis_metin_adres("^h.def$"));
-        kag_koy(p,3,sis_metin_adres("/veri/k.txt"));
+        kag_koy(p,3,sis_metin_adres("/veri/regex"));
         ver asil(4,p);
     }
     eğer kag_esit(yol,"gecersiz") {

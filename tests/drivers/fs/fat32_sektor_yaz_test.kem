@@ -142,7 +142,8 @@ işlev fy_olcum() -> mantıksal { güvensiz {
     eğer değil fy_kopya(disk,"/alt/b.txt","/c.txt",doğru) { ver yanlış; }
     değişken mv: tam32=fy_toplam;
     yazdir_metin("FAT mkdir/cp/mv"); yazdir_tam(mkdir); yazdir_tam(cp); yazdir_tam(mv);
-    eğer mkdir!=1 veya cp!=3 veya mv!=5 { yazdir_metin("FAT ayrıştırma sayısı"); ver yanlış; }
+    // Ad araması ham kayıtlarda yapılır, dizin hiç dizgiye çevrilmez.
+    eğer mkdir!=0 veya cp!=0 veya mv!=0 { yazdir_metin("FAT ayrıştırma sayısı"); ver yanlış; }
     ver doğru;
 } }
 işlev fy_paylasim(disk: Dizi<dtam8>, s: &değişken FatSektor) -> mantıksal {

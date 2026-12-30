@@ -1,6 +1,6 @@
 // USB BOT/SCSI; xHCI üzerinden sans-IO aktarım. Sabit kâhini: dalga4_scsi.py.
 kullan drivers::blok::kurtarma::{ disk_yeniden_dene, disk_yoklama_us };
-kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32, oku_le64, oku_be32, yaz_u8, yaz_le32, yaz_le64, yaz_be16, yaz_be32 };
+kullan drivers::ortak::bayt::{ bayt_sifir, bayt_ekle, oku_u8, oku_le32, oku_le64, oku_be32, yaz_u8, yaz_le32, yaz_le64, yaz_be16, yaz_be32 };
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
 kullan drivers::usb::xhci_trb::{ xhci_normal, xhci_trb_kur, xhci_setup, xhci_status, xhci_olay_coz };
 kullan drivers::usb::tanim::{ usb_setup };
@@ -76,7 +76,7 @@ işlev usb_olay_bekle(s: &değişken UsbDepo) -> GcIstek {
     s.bekleme_us=s.bekleme_us+sure; s.t=6;
     ver GcIstek::Bekle(sure);
 }
-işlev birlestir(a: Dizi<dtam8>, b: Dizi<dtam8>) { değişken i: tam32 = 0; iken i < dizi_boyut(b) { dizi_ekle(a,oku_u8(b,i) olarak dtam8); i=i+1; } }
+işlev birlestir(a: Dizi<dtam8>, b: Dizi<dtam8>) { bayt_ekle(a,b,0,dizi_boyut(b)); }
 işlev aktar_adim(s: &değişken UsbDepo, y: GcYanit) -> GcIstek {
     eğer s.t != 1 ve değil y.basarili { ver usb_hata(s,"usb tasiyici hatasi"); }
     eğer s.t == 1 {
@@ -162,7 +162,7 @@ işlev basit_komut(s: &değişken UsbDepo, op: tam32, boy: tam32) -> sonuç<mant
 işlev parca_baslat(s: &değişken UsbDepo) -> sonuç<mantıksal,metin> {
     s.parca=s.kalan; eğer s.parca > 65536/s.blok_bayt { s.parca=65536/s.blok_bayt; }
     değişken boy: tam32 = s.parca*s.blok_bayt; değişken b: Dizi<dtam8> = [];
-    eğer s.is == 11 ve s.cerceve_hedefi == 0 { değişken i: tam32 = 0; iken i < boy { dizi_ekle(b,dizi_al(s.girdi,s.konum+i)); i=i+1; } }
+    eğer s.is == 11 ve s.cerceve_hedefi == 0 { b=dizi_olustur(boy); bayt_ekle(b,s.girdi,s.konum,boy); }
     eşleş scsi_rw10(s.is == 11,s.lba,s.parca) { hata(e) => { ver hata(e); } tamam(c) => { ver komut_baslat(s,c,b,boy,s.is == 10); } }
 }
 genel işlev usb_depo_cerceve(s: &değişken UsbDepo, lba: tam64, adet: tam32,adres: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {

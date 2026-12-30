@@ -73,8 +73,98 @@ genel işlev bayt_sifir(n: tam32) -> Dizi<dtam8> {
 }
 // Kapasite çağıranda ayrıldığı için bu döngü diziyi büyütmez.
 çıplak işlev bayt_sifir_doldur(b: Dizi<dtam8>, n: tam32) {
-    değişken i: tam32 = 0;
+    değişken i: tam32 = bayt_yer(b,n);
+    eğer i>0 {
+        değişken a: tam64=bayt_sonu(b);
+        değişken k: tam64=0;
+        iken k+8<=(i olarak tam64) { değişken p: *tam64=(a+k) olarak *tam64; *p=0; k=k+8; }
+        iken k<(i olarak tam64) { değişken p: *tam8=(a+k) olarak *tam8; *p=0 olarak tam8; k=k+1; }
+        bayt_boyut_koy(b,i);
+    }
     iken i < n { dizi_ekle(b,0 olarak dtam8); i=i+1; }
+}
+// Dizi başlığının derleyicideki düzeni: veri 0, boyut 8, sığa 12, öğe baytı 16.
+// Toplu yol yalnız öğesi tek bayt olan, sığası yeten dizide açılır. Boş
+// başlık, geniş öğe ve sığa eksiğinde 0 döner, çağıran bayt bayt ekler.
+çıplak işlev bayt_baslik(b: Dizi<dtam8>) -> tam64 {
+    değişken p: *tam64=(&b) olarak *tam64;
+    ver *p;
+}
+çıplak işlev bayt_alan(a: tam64) -> tam32 {
+    değişken p: *tam32=a olarak *tam32;
+    ver *p;
+}
+çıplak işlev bayt_yer(b: Dizi<dtam8>,n: tam32) -> tam32 {
+    değişken h: tam64=bayt_baslik(b);
+    eğer h==0 veya n<1 { ver 0; }
+    değişken boy: tam32=bayt_alan(h+8);
+    eğer bayt_alan(h+16)!=1 veya boy<0 veya n>bayt_alan(h+12)-boy { ver 0; }
+    değişken a: tam64=bayt_sonu(b);
+    // Sözcük yazmaları yalnız doğal hizada.
+    eğer (a&7)!=0 { ver 0; }
+    ver n;
+}
+çıplak işlev bayt_sonu(b: Dizi<dtam8>) -> tam64 {
+    değişken h: tam64=bayt_baslik(b);
+    değişken p: *tam64=h olarak *tam64;
+    ver *p+(bayt_alan(h+8) olarak tam64);
+}
+çıplak işlev bayt_boyut_koy(b: Dizi<dtam8>,ek: tam32) {
+    değişken p: *tam32=(bayt_baslik(b)+8) olarak *tam32;
+    *p=*p+ek;
+}
+// kaynak[bas..bas+n) baytlarını sona ekle. Kaynak sınırı toplu yolda bir kez,
+// yavaş yolda dizi_al'ın kendisinde denetlenir (taşma yine panik).
+genel çıplak işlev bayt_ekle(hedef: Dizi<dtam8>,kaynak: Dizi<dtam8>,bas: tam32,n: tam32) {
+    değişken i: tam32=0;
+    // Sıfır baytlık istekte kaynağın başlığı boş olabilir, okunmaz.
+    eğer n>0 ve bayt_sinirda(kaynak,bas,n) ve bayt_yer(hedef,n)==n {
+        değişken s: tam64=bayt_baslik(kaynak);
+        eğer bayt_alan(s+16)==1 {
+            değişken v: *tam64=s olarak *tam64;
+            değişken src: tam64=*v+(bas olarak tam64);
+            değişken dst: tam64=bayt_sonu(hedef);
+            değişken k: tam64=0;
+            eğer (src&7)==0 {
+                iken k+8<=(n olarak tam64) {
+                    değişken p: *tam64=(src+k) olarak *tam64;
+                    değişken q: *tam64=(dst+k) olarak *tam64;
+                    *q=*p; k=k+8;
+                }
+            }
+            iken k<(n olarak tam64) {
+                değişken p: *tam8=(src+k) olarak *tam8;
+                değişken q: *tam8=(dst+k) olarak *tam8;
+                *q=*p; k=k+1;
+            }
+            bayt_boyut_koy(hedef,n);
+            i=n;
+        }
+    }
+    iken i<n { dizi_ekle(hedef,dizi_al(kaynak,bas+i)); i=i+1; }
+}
+// kaynak[bas..bas+n) baytlarını hedef[yer..yer+n) üzerine yaz. İki aralık da
+// toplu yolda önce denetlenir. Taşarsa bayt döngüsü dizi_al'da panikler.
+genel çıplak işlev bayt_ustune(hedef: Dizi<dtam8>,yer: tam32,kaynak: Dizi<dtam8>,bas: tam32,n: tam32) {
+    değişken i: tam32=0;
+    eğer n>0 ve bayt_sinirda(kaynak,bas,n) ve bayt_sinirda(hedef,yer,n) {
+        değişken s: tam64=bayt_baslik(kaynak);
+        değişken h: tam64=bayt_baslik(hedef);
+        eğer s!=h ve bayt_alan(s+16)==1 ve bayt_alan(h+16)==1 {
+            değişken sv: *tam64=s olarak *tam64;
+            değişken hv: *tam64=h olarak *tam64;
+            değişken src: tam64=*sv+(bas olarak tam64);
+            değişken dst: tam64=*hv+(yer olarak tam64);
+            eğer ((src|dst)&7)==0 {
+                iken i+8<=n {
+                    değişken p: *tam64=(src+(i olarak tam64)) olarak *tam64;
+                    değişken q: *tam64=(dst+(i olarak tam64)) olarak *tam64;
+                    *q=*p; i=i+8;
+                }
+            }
+        }
+    }
+    iken i<n { dizi_yaz(hedef,yer+i,dizi_al(kaynak,bas+i)); i=i+1; }
 }
 
 // Test/kurulum yardımcıları: little-endian yaz.

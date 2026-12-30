@@ -93,7 +93,7 @@ def sayac(w, cekirdek):
             satir = struct.unpack_from(f'={len(tab)}Q', b, 8*(3+(i+1)*len(tab)))
             k = sum(satir[:tab.index(0x54200000)])
             agir = sorted(((n, simge[a]) for n, a in zip(satir, tab) if n and (a < 0x54200000 or ad not in ('surec', 'boru', 'boru_akis', 'dort', 'altmisdort'))), reverse=True)
-            yield ad, (k, sum(satir)-k, ' '.join(f'{s}={n}' for n, s in agir[:5]))
+            yield ad, (k, sum(satir)-k, ' '.join(f'{s}={n}' for n, s in agir[:int(os.environ.get("OLC_N","5"))]))
     return ['-plugin', f'{so},yol={yol}'], oku207
 
 

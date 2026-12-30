@@ -7639,3 +7639,11 @@
 - [ ] G681 [M]: C'nin gerisinde kalanlar: agac 0,86 (seçimlik düğüm ve başlık okuması), lz77 0,91, dijkstra 0,97 (yığın çocuk indisi), lu 0,96. lu'da satırları birlikte işlemek (dış döngü açma + birleştirme) denenmedi.
 - [ ] G682 [S]: kapıda ayrıklık + `alias.scope`/`noalias` üst verisi denenmedi; D-1680 ayrıklığı yalnız kendi şeritlerinde kullanır.
 - [ ] G683 [S]: D-1680 yalnız işaretli tam32/tam64 ve kesirli değerde; işaretsiz tip, yapı alanı, kesirliden tam sayıya dönüşüm eski yoldadır.
+- **30.12 · D-1670 (KEMGU-OS, `h0/os-hiz`):** FAT32 ad araması ham kayıtta (`drivers/fs/fat32_ara.kem`), plan eksik sektörleri birlikte ister. 1000 oluşturma ARM 7343 → 1677 M komut, PC 8928 → 2324; silme 2965 → 663, 4053 → 987. Yazma sırası ve FLUSH sayısı aynı. Kapı `calistir_dizin212`.
+- **30.12 · D-1671 (ARM blok):** geometri aygıt nesline bağlı saklanır, sektör başına 18 MMIO okuması bire indi. KVM'de 1000 oluşturma en az 3283 → 744 ms (Linux 171).
+- **30.12 · D-1672 (PC blok):** LRU 64 → 256 sektör (aygıt başına 128 KiB); 1000 dosyalık dizin eski LRU'ya sığmıyordu.
+- **30.12 · D-1673 (TCP, x86):** kopya ve sağlama tek geçiş, alım 53,6 → 4,8 komut/bayt (Linux 4,1); yazma, yankı ve kısa bağ Linux'tan az. Pencere MSS ortasında keserse kalan bekler. Kapı `calistir_aktarim213`.
+- **30.12 · D-1674 (ölçüm):** dalga 209'un mkdir'i %15 pahalandırdığı bulgusu ölçüm gürültüsüydü: FLUSH yoklama döngüsü dışında iş aynı (13,2-13,6 M).
+- [ ] G670 [M] (hız, karar): küçük dosya yazmasında Linux'a kalan fark istek sayısı (oluşturma başına 15 yazma, 9 FLUSH; Linux 6 ve 3). Azaltmak kesinti tutarlılığı kararıdır.
+- [ ] G671 [S]: PC günlük CRC32'si 1000 oluşturmada 209 M komut (yarım baytlık tablo); `BlokDonanim` yapı kopyaları 403 M.
+- [ ] G672 [S]: TCP alımında paket başına bağ yapısı kopyası; ham gösterici üzerinden `&değişken` T022 verdiği için yerinde güncellenemiyor.

@@ -1,7 +1,7 @@
 // İki kez oku, aynı ilk kümede başka zincire geç. Python: 32*512.
 kullan drivers::fs::fat32_bpb::{ bpb_coz };
 kullan tests::drivers::fs::sektor_fikstur::{ sektor };
-kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le32 };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_le32 };
 yapı KabukYol { indeks: tam32; yol: metin; }
 yapı KabukBag { bpb: Fat32Bpb; kesik: mantıksal; indeks: tam32; }
 yapı KabukDisk { baglar: Dizi<KabukBag>; degisti: mantıksal; taban: tam64; }

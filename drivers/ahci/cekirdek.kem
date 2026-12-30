@@ -2,7 +2,7 @@
 // DMA: 4096 hizalı 73728 bayt; CLB +0, FB +1024, tablo +4096, veri +8192.
 kullan drivers::blok::kurtarma::{ disk_yeniden_dene, disk_yoklama_us };
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
-kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32 };
+kullan drivers::ortak::bayt::{ bayt_sifir, bayt_ekle, oku_u8, oku_le32 };
 kullan drivers::ahci::kayit::{ AhciCap, ahci_cap_coz, ahci_tfd_hata, ahci_tfd_mesgul, ahci_tfes };
 kullan drivers::ahci::komut::{ AhciKomut, ahci_komut_kur, ahci_atapi_komut };
 kullan drivers::ag::bayt::{ ag_be32 } olarak ab;
@@ -73,8 +73,8 @@ işlev emir_hazirla(s: &değişken AhciDurum) -> GcIstek {
     değilse { emir=ahci_komut_kur(op,lba,sayi,s.blok_bayt,tampon,s.taban+4096); }
     eşleş emir { hata(e) => { ver hata_ver(s,e); } tamam(k) => { s.baslik=k.baslik; s.tablo=k.tablo; s.bayt=k.toplam_bayt olarak tam32; } }
     eğer s.hazir ve s.islem == 2 ve s.cerceve_hedefi == 0 {
-        değişken b: Dizi<dtam8> = []; değişken i: tam32 = 0;
-        iken i < s.bayt { dizi_ekle(b,dizi_al(s.veri,s.tamamlanan*s.blok_bayt+i)); i=i+1; }
+        değişken b: Dizi<dtam8> = dizi_olustur(s.bayt);
+        bayt_ekle(b,s.veri,s.tamamlanan*s.blok_bayt,s.bayt);
         s.adim=35; ver GcIstek::BellekYaz(s.taban+8192,b);
     }
     ver tablo_yaz(s);
@@ -210,7 +210,7 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
         } değilse eğer değil s.hazir {
             eşleş ata_kimlik_coz(y.baytlar) { hata(e) => { ver hata_ver(s,e); } tamam(k) => { eğer k.blok_bayt > 65536 veya (k.blok_bayt&(k.blok_bayt-1)) != 0 { ver hata_ver(s,"ahci sektor destegi"); } s.kapasite=k.blok_sayisi; s.blok_bayt=k.blok_bayt olarak tam32; s.kimlik=değer(k); } }
         }
-        değilse { değişken sonuc: Dizi<dtam8> = s.sonuc; değişken j: tam32 = 0; iken j < s.bayt { dizi_ekle(sonuc,dizi_al(y.baytlar,j)); j=j+1; } }
+        değilse { bayt_ekle(s.sonuc,y.baytlar,0,s.bayt); }
         ver tamamlandi(s);
     }
     ver hata_ver(s,"ahci gecersiz adim");
@@ -219,7 +219,10 @@ işlev istek_kur(s: &değişken AhciDurum, lba: tam64, sayi: tam32, islem: tam32
     eğer değil s.hazir veya s.adim != 100 { ver hata("ahci hazir degil"); }
     eğer s.atapi ve islem!=1 { ver hata("ATAPI salt okunur"); }
     eğer islem != 3 { eğer lba < 0 veya lba >= s.kapasite veya sayi < 1 veya (sayi olarak tam64) > s.kapasite-lba veya (sayi olarak tam64)*(s.blok_bayt olarak tam64) > 16777216 { ver hata("ahci istek araligi"); } }
-    değişken b: Dizi<dtam8> = []; s.cerceve_hedefi=0; s.deneme=0; s.veri=veri; s.sonuc=b; s.lba=lba; s.kalan=sayi; s.tamamlanan=0; s.islem=islem; s.adim=29; ver tamam(doğru);
+    // Sonucun boyu yukarıda sınırlandı. Büyük ve doğrudan aktarımda yer ayırma.
+    değişken yer: tam32=0;
+    eğer islem==1 ve sayi<=65536/s.blok_bayt { yer=sayi*s.blok_bayt; }
+    değişken b: Dizi<dtam8> = dizi_olustur(yer); s.cerceve_hedefi=0; s.deneme=0; s.veri=veri; s.sonuc=b; s.lba=lba; s.kalan=sayi; s.tamamlanan=0; s.islem=islem; s.adim=29; ver tamam(doğru);
 }
 genel işlev ahci_oku(s: &değişken AhciDurum, lba: tam64, sayi: tam32) -> sonuç<mantıksal,metin> { değişken b: Dizi<dtam8> = []; ver istek_kur(s,lba,sayi,1,b); }
 // veri Bitti/Hata yanıtına kadar değiştirilemez.

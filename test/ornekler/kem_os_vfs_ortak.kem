@@ -514,11 +514,7 @@ işlev kv_aralik_izinle(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatS
                 eğer p.bas == 0 ve dizi_boyut(ps) == 1 ve p.bayt == dizi_boyut(b) {
                     ver tamam(b);
                 }
-                değişken i: tam32 = 0;
-                iken i < p.bayt {
-                    dizi_ekle(out,(oku_u8(b,p.bas+i)&255) olarak dtam8);
-                    i=i+1;
-                }
+                gb::bayt_ekle(out,b,p.bas,p.bayt);
             } }
         }
         ver tamam(out);
@@ -543,7 +539,7 @@ işlev kv_tum_izinle(d: &değişken KabukDisk,y: KabukYol,azami: tam32,maske: ta
                     hata(e)=>{ver hata(e);}
                     tamam(b)=>{
                         eğer dizi_boyut(b)!=n { ver hata("dosya kisa okuma"); }
-                        için c: b { dizi_ekle(cikti,c); }
+                        gb::bayt_ekle(cikti,b,0,dizi_boyut(b));
                     }
                 }
                 ofset=ofset+(n olarak tam64);
@@ -2487,7 +2483,7 @@ kullan drivers::kripto::gizli_hat::{ GizliYon, gh_yon, gh_yaz, gh_ac, gh_denetle
 kullan drivers::kripto::gizli_oturum::{ gh_oturum, gh_anahtar };
 kullan drivers::kripto::gizli_kdf::{ kripto_sil, kripto_esit_sabit, kripto_hkdf };
 kullan drivers::ag::tls_bayt::{ tls_metin, tls_ekle, tls_es, tls_acik };
-kullan drivers::ortak::bayt::{ oku_le32, yaz_le32, oku_le64, yaz_le64, bayt_sifir, imza_esit } olarak gb;
+kullan drivers::ortak::bayt::{ oku_le32, yaz_le32, oku_le64, yaz_le64, bayt_sifir, bayt_ekle, bayt_ustune, imza_esit } olarak gb;
 kullan drivers::disk::crc32::{ crc32 } olarak gs;
 
 yapı GizliAg {

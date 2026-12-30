@@ -1,0 +1,5 @@
+tests/dizin212/*	calistir_arm_surucu_ssh
+docs/drivers/codex212*	calistir_belge_baglari
+otomasyon/chatgpt/codex212*	calistir_belge_baglari
++tests/drivers/mk/212-dizin.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
++drivers/fs/fat32_ara.*	calistir_arm_surucu_ssh

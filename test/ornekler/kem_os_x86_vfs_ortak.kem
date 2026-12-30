@@ -301,9 +301,8 @@ işlev ksv_yaz(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64) -> tam64 {
         değişken elde: tam32 = dizi_boyut(eski);
         eğer elde > son { son=elde; }
         değişken veri: Dizi<dtam8> = bayt_sifir(son);
+        gb::bayt_ustune(veri,0,eski,0,elde);
         değişken j: tam32 = 0;
-        iken j < elde { yaz_u8(veri,j,oku_u8(eski,j) olarak tam64); j=j+1; }
-        j=0;
         iken (j olarak tam64) < n {
             yaz_u8(veri,(konum olarak tam32)+j,kis_buf_oku8(p,j) olarak tam64); j=j+1;
         }
@@ -2295,7 +2294,7 @@ işlev ksa_dosya(d: &değişken KabukDisk,y: KabukYol,adres: tam64,boy: tam64,ya
         değişken r: sonuç<mantıksal,metin> =ksa_ham(&değişken a,&değişken k,yer,adres,boy,yaz,n,p);
         uefi_surec_iade(p,adet);
         // Yazımdan önce bütün kirli önbellekler geri yazılmıştır.
-        eğer yaz ve dizi_boyut(onbellek_plan(a.onbellek))==0 {
+        eğer yaz ve onbellek_kirli(&değişken a.onbellek)==0 {
             onbellek_gecersiz_kil(&değişken a.onbellek);
         }
         dizi_yaz(d.aygitlar,k.indeks,a); dizi_yaz(d.baglar,y.indeks,k); ver r;

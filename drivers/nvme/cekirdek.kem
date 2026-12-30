@@ -4,7 +4,7 @@
 // İki çift istenirse SQ2/CQ2 için sona iki sayfa daha ayrılır.
 kullan drivers::blok::kurtarma::{ disk_yeniden_dene, disk_yoklama_us };
 kullan drivers::ortak::gc::{ GcIstek, GcYanit };
-kullan drivers::ortak::bayt::{ yaz_le32, bayt_sifir, oku_u8, oku_le16 };
+kullan drivers::ortak::bayt::{ yaz_le32, bayt_sifir, bayt_ekle, oku_u8, oku_le16 };
 kullan drivers::nvme::kayit::{ NvmeCap, nvme_cap_coz, nvme_hazir, nvme_fatal };
 kullan drivers::nvme::komut::{ NvmePrp, PrpSayfa, NvmeTamamlanma, nvme_identify, nvme_kuyruk_olustur, nvme_kuyruk_sayisi_iste, nvme_io_kur, nvme_flush_kur, nvme_saglik_komutu, nvme_prp_listesi, nvme_cq_coz };
 kullan drivers::nvme::kimlik::{ NvmeDenetleyici, NvmeAdAlani, nvme_denetleyici_coz, nvme_ad_alani_coz };
@@ -46,8 +46,9 @@ işlev zil(s: &değişken NvmeDurum, cq: mantıksal) -> tam64 {
     ver 4096+k*((4 olarak tam64)<<s.dstrd);
 }
 işlev kes(b: Dizi<dtam8>, bas: tam32, n: tam32) -> Dizi<dtam8> {
-    değişken v: Dizi<dtam8> = []; değişken i: tam32 = 0;
-    iken i < n { dizi_ekle(v,dizi_al(b,bas+i)); i=i+1; } ver v;
+    değişken yer: tam32=0; eğer n>0 { yer=n; }
+    değişken v: Dizi<dtam8> = dizi_olustur(yer);
+    bayt_ekle(v,b,bas,n); ver v;
 }
 işlev sq_yaz(s: &değişken NvmeDurum) -> GcIstek {
     değişken a: tam64 = s.taban+(s.aq_son olarak tam64)*64;
@@ -254,8 +255,9 @@ genel işlev nvme_adim(s: &değişken NvmeDurum, y: GcYanit) -> GcIstek {
     }
     eğer s.adim == 30 {
         eğer dizi_boyut(y.baytlar) != s.parca*s.blok_bayt { ver nvme_hata(s,"nvme kisa veri"); }
-        değişken sonuc: Dizi<dtam8> = s.sonuc;
-        değişken i: tam32 = 0; iken i < dizi_boyut(y.baytlar) { dizi_ekle(sonuc,dizi_al(y.baytlar,i)); i=i+1; }
+        // Tek parçalık okumada bütün sonuç bir kez ayrılır.
+        eğer dizi_boyut(s.sonuc)==0 { s.sonuc=dizi_olustur(dizi_boyut(y.baytlar)); }
+        bayt_ekle(s.sonuc,y.baytlar,0,dizi_boyut(y.baytlar));
         ver tamamlandi(s);
     }
     ver nvme_hata(s,"nvme gecersiz adim");
