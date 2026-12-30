@@ -25,9 +25,12 @@ takımları yok. Elle koşulan programlar sinirli.sh altında.
   Her düzeyde QMP sayımı, sıra ve içerik geçti, sonunda 0 açık yuva.
   İlk derlemede sola kaydırmanın tipi açık yazıldı. Kova çakışması ve
   yüksek bit dahil 7, yeniden uyanma ve saat için 3 yeni bozma. Kayıp
-  7 sn, çoklu 6 sn, 23 derlenmiş bozma 4 sn. Seçici test_tumu.
+  7 sn, çoklu 6 sn, 26 derlenmiş bozma 4 sn. Seçici test_tumu.
 - 14.45 · 5. Üç taban ve üç ilk tur, VirtIO 16 MiB/yön + 1000 kısa
   istek (30–32 sn/koşum, rc=0, SHA-256 eşit, kayıp yok). Ortanca
   4,3798 / 7,2797 / 8929 / 61613 → 3,9990 / 7,0934 / 5976 / 29946.
   Linux imajı yok. Payda Dalga 213, yerel çekirdek verilirse araç aynı
   koşuda ölçüyor. Seçici test_tumu, çalıştırılmadı.
+- 14.45 · 6. calistir_ag236 rc=0, 18,93 sn. Dört olumlu program, 26
+  derlenmiş bozma ve 15 sayaç bozması. Aynı sayaç denetimi taban ELF'iyle
+  rc=1, kısa 51933, 32 bağ 80813. Seçici test_tumu, çalıştırılmadı.
