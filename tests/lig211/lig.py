@@ -12,7 +12,8 @@ from time import monotonic_ns
 
 KOK = Path(__file__).resolve().parent
 RUNTIME = Path('build/kdl_runtime.o')
-CLANG = ['clang', '-mcpu=native', '-ffp-contract=off']
+ARM = os.uname().machine in ('aarch64', 'arm64')
+CLANG = ['clang', '-mcpu=native' if ARM else '-march=native', '-ffp-contract=off']
 CPU = max(os.sched_getaffinity(0))
 SONUC = {}
 
@@ -168,6 +169,10 @@ if __name__ == '__main__':
     p.add_argument('--derleyici', default='build/kemgu')
     p.add_argument('--tur', type=int, default=7)
     a = p.parse_args()
+    if not ARM:
+        p.error('Makine kodu sayacı AArch64 ve LSE gerektirir')
+    if a.tur < 1 or a.tur % 2 == 0:
+        p.error('Pozitif tek sayıda tur gerekli')
     sinirla()
     d = Path(tempfile.mkdtemp(dir='build', prefix='lig211-'))
     import sys

@@ -1,4 +1,4 @@
-"""lig.py'nin sakladığı bloklardan tabandaki en pahalı kesitleri yan yana getir."""
+"""lig.py'nin sakladığı bloklardan en pahalı kesitleri yan yana getir."""
 from pathlib import Path
 import json
 import sys
@@ -25,7 +25,8 @@ if __name__ == '__main__':
     print('Her tarafta dinamik komut sayısı en yüksek dört temel blok, dosya sırasıyla.')
     print('Yüzde paydası o programın kendi komutlarıdır. Satırlar aynı işi yapmak zorunda değildir.')
     print('Blok numaraları etiketlerden bağımsız, sıfırdan başlar.\n')
-    for ad in SONUC:
+    adlar = sys.argv[2:] or list(SONUC)
+    for ad in adlar:
         print('##', ad, max(SONUC[ad]))
         print()
         print('```text')
@@ -33,5 +34,5 @@ if __name__ == '__main__':
         for c, k in zip_longest(*(kesit(d/(ad+x+'.json')) for x in 'CK'), fillvalue=''):
             print((c.ljust(46)+' '+k).rstrip())
         print('```')
-        if ad != list(SONUC)[-1]:
+        if ad != adlar[-1]:
             print()

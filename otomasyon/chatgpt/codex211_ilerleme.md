@@ -47,3 +47,18 @@ Altın çıktı tabanda da 79 fark gösterdi.
 04.39 · 32 şeritli Floyd ve iki görevli Mandelbrot dahil 141 ölçüm.
 Floyd 320'de C/H CPU oranı 4,281. Mandelbrot 512'de duvar oranı
 1,478. Büyük boyda iki görev geçemedi. Seçim yine test_tumu.
+
+## 6. Eşlik ve kapı
+
+04.46 · -O0, -O2, -O3 ve ASan için 47 × 3 × 4 = 564 sonuç eşit.
+204 ayrıca ASan ile 100000 eşlik ve 12 panik geçti. Üç geçici
+derleyicide kurallar tek tek kapatıldı. Her seferinde beklenen tek
+IR denetimi kırmızı oldu. 211 kapısı 16,28 sn, 100000 örnek, 16
+panik izi, altı olumsuz biçim, beş ek döngü, 15 anlam bozması.
+Vezirde sonuç aynıyken iki kez arama 7980287 komutla 4790000
+tavanını geçti. Seçici yine tam takım istedi, çalıştırılmadı.
+
+Hız 172 ve 175, ChatGPT köprüsü, kapı kapsamı, bütçesi ve taşınabilir
+tarifler geçti. Bütçe takımında bir atlama bildirildi. İlk 178 koşusu
+henüz izlenmeyen alt make dosyasını görmedi. Dosya eklendikten sonra
+178 ve kayıt geçti. Üretilenler yalnız yüzey haritasında fark buldu.
