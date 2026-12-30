@@ -465,6 +465,10 @@ genel işlev pnc_adim(m: &değişken PencereMasa,kod: tam32,boyut: mantıksal) -
 genel işlev pnc_fare(m: &değişken PencereMasa, x: tam32, y: tam32, sol: mantıksal) -> mantıksal {
     ver pnc_fare_zaman(m,x,y,sol,-1);
 }
+// Başlık veya kenar tutulduğu sürece görev düğmeleri değişmez.
+genel işlev pnc_tutuluyor(m: &PencereMasa) -> mantıksal {
+    ver m.suruklenen>=0;
+}
 genel işlev pnc_fare_zaman(m: &değişken PencereMasa, x: tam32, y: tam32, sol: mantıksal, zaman: tam64) -> mantıksal {
     değişken en: tam32=PNC_EN_AZ_GEN;
     değişken boy: tam32=PNC_EN_AZ_YUK;
