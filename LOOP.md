@@ -7491,3 +7491,32 @@
 - [ ] G634 [S]: gizli yereller ve bölge belleği iş bitince silinmez (eskiden de öyleydi).
 - **30.12 · D-1627 (hız, C202-002):** `metin_birlestir(metin_birlestir(a, b), c)` ve dörtlüsü konakta tek ayırmayla yazılır (`birles_uret`, `kdl_metin_uc_r`/`dort_r`); ilk ikiden sonraki parça yan etkisiz değilse eski yol. Üçlü 22 → 13 ns.
 - **30.12 · D-1628 (hız, C202-003):** satır kipinde `dosya_parca_oku` boş yere `fgets` ile okur; NUL'lu satırın boyu LF dolgusuyla bulunur. Kısa satır 2 kat, 4 KB satır en az 3 kat. Satırın ortasındaki aygıt hatasında o çağrının baytları geri verilmeyebilir (sonuç yine -2).
+- **30.12 · D-1640 (derleyici, hız; `h0/konuk-hiz`):** konakta açık olan saf IR dönüşümleri (döngü önü kapıları, `kosul_dallan`, `mul i128`, kapanış özelleştirme, `kdl.esit`, `dizi_ekle` yuvası) KEMGU-OS kullanıcı ELF'inde de açık. Kapı tek soru: birimde hem çalışma zamanı (`kdl_dizi_al_tam`) hem `kullanici_main` var mı; `kdl_*_r` ve tur işlevleri de tek tek varlıklarına bakılarak açılır. Tek başına derlenen kaynakta (konuk çeviricinin okuduğu IR) hepsi kapalı, i128 görünmez. Çekirdek birimi kapalı: denendi, boy +%2,3 (51 KB), en büyük yığın çerçevesi +32 bayt, ağ ve kesme yolları aynı (zaten `çıplak`), NVMe/AHCI yazması +%24…55; kazanan yol yok.
+- **30.12 · D-1641 (derleyici):** kullanıcı ELF'inde işlevler iç simge; `kullanici_main` ve adı bir `satıriçi_asm` metninde geçen işlev dışarıda kalır. Döngülü çalışma zamanı gövdeleri (`kem_nul_ara`, `kem_blok_olustur`…) çıplak hedefte `noinline`: yoksa masaüstü ELF'i 1.720.185 bayta çıkıyordu (sınır 1.572.864). Şimdi 1.502.361 (önce 1.509.609).
+- **30.12 · D-1642, D-1643 (çalışma zamanı):** son bırakılan 64 KB'lık bölge saklanıp yeniden verilir (yalnız `_start`ın açtığı tek iş parçacıklı süreçte; yer bitince geri verilir; çekirdekte kapalı). `memcpy` farklı kalanda, NUL araması her zaman hizalı sözcükle; okunan her sözcük istenen bir baytı içerir. `kdl_metin_bayt` yalnız `i`ye kadar tarar.
+- **30.12 · D-1644, D-1645 (çalışma zamanı):** `kdl_metin_biriktir`, `kdl_metin_uc_r/dort_r` ve kapalı döngü bölgesi (`runtime/kem_tur.kem`) konukta da var. G623'ün kullanıcı ELF'i yarısı kapandı.
+- **30.12 · D-1646 (kapı):** `tests/konuk_hiz` (`calistir_dizi_sinir_test` içinde): konuk birimi konakta -O0/-O2 koşar; sınır aşımı 134 ve ileti, sayfa ucunda `memcpy`/NUL araması, 0xDD doldurmalı kapalı döngü, bölge yuvası, iç simge; `--bozma` ile 14 bozma, hepsi kırmızı. `tests/kripto_hiz` izi konuk çalışma zamanı ve bayraklarıyla kurulan kitaplığı da izler: yedi işlemde komut ve adres izi gizliden bağımsız. TLS/SSH ELF'lerinde çit sayısı eskiden az değil (tls x86 463 → 464, ARM 477 → 478).
+  ARM64 konuk, TCG komut sayısı (5 turun ortancası) ve KVM süresi (µs; makine yüklüydü, yük 11–16):
+
+  | iş | komut önce | sonra | fark | KVM önce | sonra |
+  |---|---|---|---|---|---|
+  | TLS el sıkışması | 8.853.534 | 5.824.711 | -%34 | ölçülemedi | ağ beklemesi |
+  | TLS aktarım | 1.414.601 | 832.929 | -%41 | 41.804 | 41.789 |
+  | SSH el sıkışması | 6.642.164 | 4.574.911 | -%31 | 58.722 | 58.396 |
+  | SSH aktarım | 7.317.164 | 7.432.289 | +%2 | 42.995 | 42.643 |
+  | renk | 758.483 | 321.835 | -%58 | 123 | 52 |
+  | araedit | 1.313.061 | 772.365 | -%41 | 86 | 52 |
+  | json | 154.491 | 105.385 | -%32 | 15,8 | 11,8 |
+  | ara | 2.078.218 | 1.642.798 | -%21 | 658 | 624 (15 turun en iyisi) |
+  | png | 6.774.161 | 5.359.581 | -%21 | 772 | 763 |
+  | matris | 419.109 | 333.258 | -%20 | 51 | 38 |
+  | jpeg | 2.778.288 | 2.464.163 | -%11 | 271 | 223 |
+  | regex | 764.825 | 710.156 | -%7 | 535 | 530 (15 turun en iyisi) |
+  | masa | 1.680.965 | 1.680.835 | 0 | 123 | 123 |
+
+  Masaüstü (HIZ173, x86_64 TCG): `fare` -%21, `tus` -%10, `surukle` -%7, `kaydir` -%6, süreç başlatma -%17…20.
+- [ ] G640 [S]: x86_64 konukta `renk` 7,2 milyon komut (ARM'da 0,32); önce de öyleydi (7,8), nedeni aranmadı.
+- [ ] G641 [M] (hız): SSH aktarımının %74'ü `aes_xts.aes_carp`/`aes_ters` (bit bit alan çarpımı); derleyici değişikliği dokunmadı, kitaplık işi.
+- [ ] G642 [M]: çekirdek birimi D-1640'a kapalı; disk yazmasının neden pahalandığı bulunursa dosya sistemi ve ayrıştırıcı işlevlere tek tek açılabilir. Kapalı döngü bölgesi ve biriktirme çekirdekte de yok (G623'ün kalanı).
+- [ ] G643 [S]: konukta kapalı kalan konak yolları: görev bölgesi birleştirme, kanal iç bloğu, `iken doğru` tahliyesi (yığın bütçesi), ondalık metin (`_r` yok).
+- [ ] G644 [S]: `calistir_hedef131` kırmızı ve tabanda da aynı: `kdl_metin_kesirli double(ptr) ≠ i64(ptr)`; `kemgu_kesir_abi.c` artık `double` döndürüyor, kapı eski imzayı bekliyor.

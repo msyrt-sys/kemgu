@@ -1,4 +1,4 @@
-"""Konuk eniyilemelerinin (D-1640…) davranışı: çalışma zamanı ile deney.kem tek birim olur, konakta -O0 ve -O2 koşar.
+"""Konuk eniyilemelerinin (D-1640…) davranışı: çalışma zamanı ile deney.kem.in tek birim olur, konakta -O0 ve -O2 koşar.
 
   kapi.py [DERLEYICI]              kapı
   kapi.py [DERLEYICI] --bozma      her kural için bozma: hepsi kırmızı vermeli
@@ -22,7 +22,7 @@ DIS = ('kem_uart_bayt', 'kdl_mimari_dizi_oob')
 
 
 def birim(d, derleyici, kaynak_boz=None, ir_boz=None, mim=KONAK):
-    metin = '\n'.join([*((DEPO / 'runtime' / a).read_text(encoding='utf-8') for a in RT), EK, (KOK / 'deney.kem').read_text(encoding='utf-8')])
+    metin = '\n'.join([*((DEPO / 'runtime' / a).read_text(encoding='utf-8') for a in RT), EK, (KOK / 'deney.kem.in').read_text(encoding='utf-8')])
     metin = metin.replace('@MIMARI@', mim).replace('@CAGRI@', 'bl' if mim == 'arm64' else 'call')
     if kaynak_boz:
         metin = degis(metin, *kaynak_boz)
