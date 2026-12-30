@@ -57,6 +57,7 @@ def senaryolar():
     yield 'turkce', [ctrl('a'), TR], f'b.t.boy=={len(TR.encode())} ve b.t.kirli'
     yield 'uyari', [ALT_F4], 'b.kapat_onay ve t.kutu.tur==KUTU_ONAY'
     yield 'vazgec', [ESC], 'değil b.kapat_onay ve b.t.kirli ve t.kutu.tur==0'
+    yield 'f_kapat_h', [ALT_F4, (24, 0, ord('h'))], 'değil b.kapat_onay ve b.t.kirli'
     yield 'kayit', [ctrl('s')], 'değil b.t.kirli ve kag_esit(b.ileti,"Kaydedildi")'
     yield 'kayit_geri', [ctrl('z'), ctrl('y')], 'değil b.t.kirli'
     yield 'kapat', [ALT_F4], 'm.odak==1'
@@ -71,14 +72,31 @@ def senaryolar():
     yield 'hayir', ['h'], 'd.islem==0 ve sis_bilgi("/ev/sil/b.txt",is)==0'
     yield 'evet', [339, 'e'], 'd.islem==0 ve sis_bilgi("/ev/sil/b.txt",is)== -2'
     yield 'geri_getir', [65, HOME, 66], 'sis_bilgi("/ev/sil/b.txt",is)==0'
+
+    yield 'tumunu_sec', [ALT_F4, '@/ev/cok', ctrl('a')], 'd.capa==0 ve d.sec==2'
+    yield 'on_kontrol', [64, '/ev/sil', ENTER], 'kag_esit(d.ileti,"Hedef zaten var") ve sis_bilgi("/ev/cok/a.txt",is)==0 ve sis_bilgi("/ev/sil/a.txt",is)== -2'
+    yield 'hedef_yok', [ESC, 63, '/ev/yok', ENTER], 't.kutu.tur==KUTU_HATA ve kag_esit(d.ileti,"Hedef klasör bulunamadı")'
+    yield 'ters_kopya', [ESC, END, (327, 1), 63, '/ev/tek', ENTER], 'sis_bilgi("/ev/tek/a.txt",is)==0 ve sis_bilgi("/ev/tek/b.txt",is)==0 ve dizi_boyut(d.girdiler)==3'
+    yield 'secim_iptal', [ctrl('a'), ESC], 'm.odak==2 ve d.capa<0 ve d.sec==2'
     yield 'coklu', [ALT_F4, '@/ev/cok', HOME, (336, 1), 64, '/ev/hedef', ENTER], 'dizi_boyut(d.girdiler)==1 ve sis_bilgi("/ev/hedef/b.txt",is)==0'
+    yield 'coklu_h', [ALT_F4, '@/ev/tek', ctrl('a'), 339, 'h'], 'd.islem==0 ve dizi_boyut(d.girdiler)==3'
+    yield 'coklu_e', [339, 'e'], 'd.islem==0 ve dizi_boyut(d.girdiler)==0'
+    # Türkçe F set 1: 18=ğ, 24=h, 32=e (drivers/ps2/klavye_tr.kem KL_F_DUZ).
+    yield 'f_yanlis', [ALT_F4, '@/ev/sil', HOME, 339, (18, 0, ord('ğ'))], 'd.islem==339 ve sis_bilgi("/ev/sil/b.txt",is)==0'
+    yield 'f_h', [(24, 0, ord('h'))], 'd.islem==0 ve sis_bilgi("/ev/sil/b.txt",is)==0'
+    yield 'f_e', [ALT_F4, '@/ev/cok', HOME, 339, (32, 0, ord('e'))], 'd.islem==0 ve sis_bilgi("/ev/cok/c.txt",is)== -2'
 
 
 def kaynak(s):
     olay, kontrol = [], []
     for ad, adimlar, kosul in senaryolar():
         for a in adimlar:
-            if isinstance(a, str) and a.startswith('@'):
+            if a == TR:
+                # Bu dizi sentetik olay kullanmaz. Konak her karakter için
+                # gerçek virtio klavyeden bas/bırak gönderir.
+                for i in range(len(TR)):
+                    olay.append(f'kag_satir("TUS254 {i}"); klavye254(olay);')
+            elif isinstance(a, str) and a.startswith('@'):
                 a = a[1:]
                 tur = 'MENU_DUZENLE' if a.endswith('.txt') else 'MENU_DOSYALAR'
                 yol = f'yol135="{a}";' if tur == 'MENU_DUZENLE' else f'cwd254="{a}";'
@@ -110,6 +128,14 @@ def kaynak(s):
             eşleş sira135 { OLAY _=>{ver 81;} }
 '''.replace('SON', str(len(olay))).replace('KONTROL', '\n'.join(kontrol)).replace(
         'OLAY', '\n'.join(f'{i}=>{{ {kod} }}' for i, kod in enumerate(olay)))
+    s += """
+işlev klavye254(olay: tam64) {
+    iken doğru {
+        eğer sis_terminal_olay(olay,500)<0 { ver; }
+        eğer sis_alan(olay,0)==1 ve sis_alan(olay,3)==1 ve sis_alan(olay,2)>=32 { ver; }
+    }
+}
+"""
     return degis(s, 'değilse { r=sis_terminal_olay(olay,ms); }', giris+ac)
 
 
@@ -123,8 +149,15 @@ def kos(w, s):
     with m.kabuk_ac(w/'q', Path('build/kem_os.img').resolve(), True,
                     disk=disk, ek=(*m.EK, '-no-reboot')) as (kabuk, q, _):
         assert len(q.call('query-cpus-fast')) == 1
+        tablet = m.Tablet(w, kabuk, q, Path('build/kem_os.img'))
+        tus = {'ş': 'semicolon', 'İ': 'apostrophe', 'ğ': 'bracket_left', 'ü': 'bracket_right',
+               'ö': 'comma', 'ç': 'dot', 'ı': 'i'}
         m.yonetici_giris(kabuk)
         try:
+            for i, c in enumerate(TR):
+                isaret = f'TUS254 {i}\n'.encode()
+                bekle(c, kabuk.seri.read_bytes, lambda x: isaret in x, surec=kabuk.surec)
+                tablet.vurus(tus.get(c) or tus[c.lower()], 'shift' if c.isupper() else None)
             b = bekle('BITTI254', kabuk.seri.read_bytes, lambda x: b'BITTI254\n' in x,
                       sure=25, surec=kabuk.surec)
         finally:
@@ -141,7 +174,8 @@ def kos(w, s):
 
     assert dosyalar('/IS') == {'not.txt': TR.encode(), 'uzun.txt': BUYUK}
     assert dosyalar('/TEK') == {} and dosyalar('/SIL') == VERI['sil']
-    assert dosyalar('/HEDEF').get('yeni.txt') == b'ilk'
+    assert dosyalar('/HEDEF') == {'yeni.txt': b'ilk', 'a.txt': b'a', 'b.txt': b'b'}
+    assert not dosyalar('/COK')
     assert not hata, hata
 
 

@@ -23,3 +23,11 @@ Ham günlükler yerel build/d254 altında.
    taşıma. Shift aralığı, Ctrl+A, F5/F6 ve Delete için ön denetim,
    yinelenen hedef kontrolü ve hata mesajları eklendi. F6 tek dosyada
    yeniden adlandırma ve taşıma işini zaten yapıyordu. Seçim test_tumu.
+
+4. 19.30 · 37/41 önce. F düzeninde ğ silmeyi onayladı, H ve E
+   işlenmedi. Kararı Unicode harfine bağladım. Klavye testi artık Türkçe
+   Q'da 12 vuruşu QMP virtio üzerinden yazıp FAT'tan okuyor. F düzeninde
+   set 1 ve Unicode çiftleri doğrudan olay kuyruğu girişinde sınanıyor.
+   İlk H denemesinde ikinci Esc oturumdan çıkış isteği oluşturdu.
+   Gereksiz ikinci iptali kaldırdım. Seçim varken Esc'nin oturumdan önce
+   aralığı iptal etmesini sağladım. 42/42, 29,10 sn. Seçim test_tumu.
