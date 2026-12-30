@@ -52,3 +52,10 @@ ile denetledim. Tam, geniş ve dayanıklılık takımları çalıştırılmadı.
   Aynı son ölçüm programıyla taban ve üç tur, 8 fsck, 17/17 sürücü
   bozması ve calistir_fs251 (21 bozma, 5,98 sn) geçti. Seçici test_tumu
   önerdi. calistir_aygit247 18 sn (103 bozma), calistir_kem_os_arm 24 sn.
+- [x] 19.46. Harita satırlarının işaret ettiği dosyalar commit'lendikten
+  sonra önizleme 220 hedef seçti. Paralel koşum kuralıyla bu geniş
+  seçimi çalıştırmadım. calistir_kapi_kayit, calistir_kapi178,
+  calistir_kapi_kapsam ve calistir_tarif_tasinabilir geçti.
+  İlk belge denetiminde dalga raporlarını envantere fazla yazmıştım.
+  Araç yalnız kök ve belgeler/ Markdown dosyalarını kapsıyor. Bunlara
+  ekleme olmadığı için envanterde yalnız sütun başlıkları kaldı.
