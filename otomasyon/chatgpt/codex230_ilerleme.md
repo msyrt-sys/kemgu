@@ -28,3 +28,6 @@ geniş takım ve dayanıklılık koşulmadı. Teslim takımını entegrasyon ko�
   1000 kısa bağ, SHA-256 tabanla eşit, düşen 0. İlk tur al/yaz
   4,5286/7,3921, kısa bağ yönü 61134. Üçü de %3 altında.
   Seçici test_tumu seçti. Ek turlardan sonra ölçüm yinelenecek.
+- 6 · calistir_ag230 ilk koşu 30,27 sn (ölçüm ve eşlik 3,51 sn).
+  Altı pencere için sıfır, tavan+1 ve eksik küme reddedildi. Yerinde
+  işlemin kopyayla aynı maliyete çıkması da reddedildi. Seçici test_tumu.

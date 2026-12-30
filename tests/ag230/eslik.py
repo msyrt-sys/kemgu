@@ -4,12 +4,18 @@ import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, 'tests/ag196')
-from boz import dene
+from boz import boz, dene
 
 D = Path(__file__).resolve().parent
 
 
 def eslik(w):
+    yuva = (D/'yuva.kem.in').read_text(encoding='utf-8') + """
+işlev masa_profil_saat() -> tam64 { ver 0; }
+işlev bildir(ad: metin,bas: tam64) {}
+işlev main() -> tam32 { ver kullanici_main(0,0) olarak tam32; }
+"""
+    boz(w, 'yuva', yuva, [('kayip', 'tcp_al(&değişken y.bag,v,b,0,5);', '', 41)])
     test = (D/'eslik.kem.in').read_text(encoding='utf-8')
     dene(w, 'paket', 'kullan drivers::ag::bayt::{ ag_saglama, ag_saglama_iki, ag_kopyala };\n'
          + test.replace('ADET', '100000'))
