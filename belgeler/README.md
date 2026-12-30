@@ -45,6 +45,7 @@ Dilin hangi birleşimlerde ölçüldüğü [doğruluk matrisinde](../docs/driver
 
 - [Bir siparişin yolculuğu · On bölümde KEMGU](kilavuz/README.md)
 - [Çay ocağı için on iki küçük program](kilavuz/uygulamalar.md)
+- [C, Rust ve Python’dan KEMGU’ya](kilavuz/karsiliklar.md)
 - [01 · İlk program](kitap/01-baslangic.md)
 - [02 · Denetim akışı ve işlevler](kitap/02-akis.md)
 - [03 · Veriyi modelleme](kitap/03-veri.md)

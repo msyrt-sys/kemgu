@@ -7,6 +7,7 @@ Sonra [ilk programdaki](../kitap/01-baslangic.md) gibi kodu
 aynı dizine bir dosya daha koyacaksın. Dokuzuncuda depo kökünden ayrılma.
 
 [On iki uygulamayı](uygulamalar.md) kendi girdilerinle çalıştırabilirsin.
+C, Rust veya Python biliyorsan [karşılık tablolarına](karsiliklar.md) bak.
 
 ## 01 · Değerler
 

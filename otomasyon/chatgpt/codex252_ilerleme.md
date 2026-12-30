@@ -22,3 +22,11 @@ tam, geniş ve dayanıklılık takımları çalıştırılmadı.
    duyuru programı arasında yalnız 127.0.0.1 üzerinde 8 TCP aktarımı
    ve bir eksik dosya sınandı. VARSAYIM — Dalga 1 yetki kısıtı nedeniyle
    soketi Python açar. Bayt sayısını yazan ve doğrulayan kod KEMGU.
+
+   Seçili koşum belge envanterinin eksik olduğunu gösterdi. Kayıttan
+   sonra bağlantılar geçti. Üretilen yüzey haritası yeni dizini
+   içermediğinden seçim orada durdu. Yenileme kapanışta.
+4. **19.31 · Karşılıklar** — C, Rust ve Python için 5’er satır.
+   Eksi üç bölü iki KEMGU’da −1, Python’da −2 ölçüldü. Seçim
+   163 belgenin bağlarını ve 9/9 kolu geçti, aynı haritada durdu.
+   Üçüncü bölümden itibaren seçim seri, `make -j1 test_secili TABAN=22f568a38`.
