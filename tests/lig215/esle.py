@@ -114,6 +114,9 @@ BOZ = {
 def kur(d, grup, boz=None):
     dosyalar = []
     for eski in (True,False):
+        if eski and boz:
+            dosyalar.append(d/(grup+'1.ll'))
+            continue
         kod = '\n'.join(lig.kaynak(mod,eski) for mod in MODUL[grup].split())
         if boz and not eski:
             kod = degistir(kod,*boz)

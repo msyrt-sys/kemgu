@@ -33,3 +33,6 @@ Elle çalıştırılan ikililer sinirli.sh kapsamında, make en çok iki işli.
   sessizdi, çünkü sonraki döngü LF'yi buluyor. Bir sonrasına inmek 65533 baytta kırmızı.
   Regex ilk deneme 32 KiB 0,79×, onu kaldırıp mevcut yükleri dörde ayırdım (1,08×).
   32 KiB kısa satır 1,24×, JSON 1,17×. Seçici tam takıma düştü.
+- [x] 7 · 09.10 · İlk lig215 kapısı 34,5 sn. 84 canlı kıyas, altı grupta 2048'er
+  tur, 23 derlenebilen tek taraflı bozma ve üç tablo bozması. Seçici tam takıma düştü.
+  Uzun eşlik koşuları bölüm notlarında, son gövdeler ayrıca tekrar edilecek.
