@@ -6,14 +6,14 @@ from pathlib import Path
 import duzen as d
 
 
-def derle(w, ad, kaynak=None):
+def derle(w, ad, kaynak=None, ek=()):
     kaynak = kaynak or d.KOK / (ad+'.kem.in')
     ikili = w / ad
     ir = ikili.with_suffix('.ll')
     run(['build/codegen', '--check', kaynak], check=True)
     with ir.open('wb') as f:
         run(['build/codegen', '--llvm', kaynak], check=True, stdout=f)
-    run(['clang', '-O2', '-x', 'ir', ir, '-x', 'none', 'build/kdl_runtime.o',
+    run(['clang', '-O2', '-x', 'ir', ir, *ek, '-x', 'none', 'build/kdl_runtime.o',
          'build/kdl_runtime_mmio.o', '-o', ikili], check=True)
     return ikili
 

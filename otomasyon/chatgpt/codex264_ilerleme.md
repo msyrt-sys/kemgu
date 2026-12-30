@@ -23,3 +23,9 @@ Seçim: test_tumu
 ARM64 TCG kurulu FAT, 23/23 ve PSF Giriş geçti (önbellekle 2,83 sn). İlk PSF beklentisinde h2 için h1 rengi seçilmişti. Dalga 43 ve WEB_IKI ile düzeltildi. Yerel 65537 bayt ret, 43657 bayt dizinde 516 bağlantı. Geçici ELF üzerinde altı bozma birlikte 12 ret (31,91 sn, düzen bozmaları dahil). PgDn, F3, Shift+Tab, çapaya kaydırma, geçmiş konumu, sınır iletisi. masa231_boy PC 1564216 (+8128), ARM 1373256.
 
 Seçim: test_tumu
+
+### 4. Bir MiB · 22.41
+
+CPU 19, beş koşumun en küçüğü. Açma ms ve 16 satır okuma µs olarak yazı 37,200 / 0,537, kod 38,197 / 0,349, dizin 36,640 / 0,405. 128 konum. Eski DOM sınırında dizin 14545 satır ile kırmızı (C264-001), düzeltmede 18000. Kâhin 66/66.
+
+Seçim: test_tumu

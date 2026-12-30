@@ -1,7 +1,7 @@
 kullan drivers::uygulama::html_metin::{ HtmlBelge, HtmlHarf, html_belge_bos, HTML_BASLIK, HTML_KOD, HTML_KALIN, HTML_EGIK };
 kullan test::kullanici::tarayici::kaynak::{ ara };
 kullan test::kullanici::tarayici::dom::{ Belge, biri };
-kullan test::kullanici::tarayici::html::{ nitelik, bul, buyuk_tara };
+kullan test::kullanici::tarayici::html::{ nitelik, bul, metin_tara };
 kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf };
 kullan drivers::uygulama::bul::{ bul_harf };
 kullan drivers::ortak::utf8::{ utf8_coz };
@@ -109,7 +109,7 @@ genel işlev metin_sayfa(b: Dizi<dtam8>, capalar: Dizi<Capa>) -> HtmlBelge {
     değişken hucre: mantıksal=yanlış;
     değişken liste: Dizi<tam32> = [];
     değişken kat: tam32=0;
-    için t: buyuk_tara(b).liste {
+    için t: metin_tara(b).liste {
         değişken a: metin=t.ad;
         değişken kapat: mantıksal=t.kapat;
         değişken bicim: tam32=h*HTML_BASLIK;

@@ -160,6 +160,11 @@ genel işlev tara(b: Dizi<dtam8>) -> Akis {
 genel işlev buyuk_tara(b: Dizi<dtam8>) -> Akis {
     ver tara_sinirli(b,BUYUK_BAYT,2*BUYUK_DUGUM);
 }
+// Metin görünümü DOM kurmaz. Her belirteç en az bir girdi baytı
+// tüketir. DOM düğüm bütçesi yoğun bir belgeyi ortasında kesmemeli.
+genel işlev metin_tara(b: Dizi<dtam8>) -> Akis {
+    ver tara_sinirli(b,BUYUK_BAYT,dizi_boyut(b));
+}
 işlev tara_sinirli(b: Dizi<dtam8>, bayt: tam32, adet: tam32) -> Akis {
     değişken k: Dizi<tam32> = kodlar_sinirli(b,bayt);
     değişken l: Dizi<Belirtec> = [];
