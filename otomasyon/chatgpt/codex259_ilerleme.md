@@ -31,3 +31,10 @@ Paralel koşum eki tam, geniş ve dayanıklılık takımlarını yasaklıyor.
    betiklerinde $1 → $2, süt → bal, 9 → 8 ve once → fark
    aynı koşumda 1, 2, 4 ve 5. adımları iki mimaride reddettirdi.
    Seçim test_tumu.
+
+5. 21.05 · Üretim çekirdeklerinde --olc --incele 13,39 sn,
+   --olc 12,92 sn. 40 + 8 ortak, 3 ortak tuş, PC 17 ek tuş.
+   Dört FAT sonucu aynı. ARM seri okları, Ctrl+R, Ctrl+K, Tab ve
+   UTF-8 geri silme farkı doğrudan ölçüldü. En yüksek üç ELF
+   sayımı iki kez aynı, ARM 23183/23487/24557, PC 26043/26415/27827.
+   Seçim test_tumu.

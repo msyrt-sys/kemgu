@@ -3,12 +3,18 @@ import argparse
 import os
 import re
 from pathlib import Path
+import struct
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-sys.path[:0] = ['tests/cekirdek207']
-from olc207 import Console, SeriAkis, boot, derle, imajlar, kabuk_ac
+sys.path[:0] = 'tests/qemu tests/drivers/uart tests/drivers/disk tests/drivers/ag tools tools/codex'.split()
+from arm_ramfb_kahin import kabuk_ac
+from dalga12_kahin import Console, boot
+from seri_akis import SeriAkis
+from surec_elf import derle
+from surec_imaj import imajlar
 from arm_kabuk_parite import ISTEM
 from dalga43_arm import veri_fat
 from dalga43_surec import CEKIRDEK, cekirdek_derle
@@ -88,16 +94,35 @@ BETIK = [
 ]
 
 
-def oturum(mimari, komut):
+def sayac(w):
+    # Dalga 115 eklentisinde sıfırıncı kova diğer adresler içindir.
+    from surec_elf import PENCERE, HEAP
+    yol = w/'say'
+    yol.write_bytes(struct.pack('=6Q', 0, 0, 0, PENCERE, HEAP, 0))
+    so = w/'say.so'
+    subprocess.run(['cc', '-shared', '-O2', '-Wall', '-Werror', '-fPIC',
+                    'tests/qemu/say115.c', '-o', so], check=True)
+
+    def oku():
+        return struct.unpack('=6Q', yol.read_bytes())[-1]
+
+    return ['-plugin', f'{so},yol={yol}'], oku
+
+
+def oturum(mimari, komut, say):
     assert len({s[0] for s in ISLER}) == len(ISLER) == 40
     hatalar = []
     for no, (ad, *adimlar) in enumerate(ISLER, 1):
+        once = say()
         for satir, hedef in adimlar:
             b = komut(satir)
             beklenen = (hedef+'\n').encode() if hedef else b''
             if b != beklenen:
                 hatalar.append(no)
                 print(mimari, no, ad, satir, 'beklenen', beklenen, 'gelen', b, flush=True)
+        adet = say()-once
+        if adet:
+            print('ELF', mimari, no, adet, ad)
     print(mimari, 40-len(set(hatalar)), '/ 40', flush=True)
     for i, (satir, hedef) in enumerate(BETIK, 1):
         b = komut(satir)
@@ -108,7 +133,7 @@ def oturum(mimari, komut):
     return hatalar
 
 
-def tuslar(mimari, gonder):
+def tuslar(mimari, gonder, incele):
     # PL011'in satır düzenleyicisi yalnız geri silme ve Ctrl+C alır.
     # İki uçta da aynı UTF-8 karakterler, ASCII düzeltme ve iptal.
     dizi = [
@@ -147,10 +172,17 @@ def tuslar(mimari, gonder):
         print(mimari, 'tuş', i, repr(tus), hedef, b, flush=True)
         hata.append(f'tuş {i}')
     print(mimari, 'tuş', len(dizi)-len(hata), '/', len(dizi))
+    if incele:
+        for tus in ['echo çizgi eski', 'echo çizgi yeni', '\x1b[A', '\x12çizgi\x12',
+                    'echo kesX\x1b[D\x0b', 'ech\t tamam', 'echo ağaçş\x7f',
+                    'geçmiş ara çizgi', '!999', 'echo $?', 'grep -n ^İzmir < veri/renk.txt',
+                    'baslat head yok259 2> err', 'cat err']:
+            print('İNCELE', mimari, repr(tus), gonder(tus))
     return hata
 
 
-def kos(w, arm, pc):
+def kos(w, arm, pc, olc, incele):
+    ek, say = sayac(w) if olc else ([], lambda: 0)
     mimari = 'arm64' if arm else 'x86_64'
     elf = {}
     for ad in ('hesap', 'echo', 'kedi', 'wc', 'grep', 'head', 'tail'):
@@ -161,15 +193,16 @@ def kos(w, arm, pc):
     ag = ('-netdev', 'user,id=n0,restrict=on', '-device', kart+',netdev=n0')
     if arm:
         with kabuk_ac(w/'q', Path('build/kem_os.img'), dosyalar={'bin': elf, 'veri': VERI},
-                      ag=ag, ek=['-no-reboot']) as (c, q, _):
-            hatalar = oturum(mimari, c.komut)
+                      ag=ag, ek=['-no-reboot', *ek]) as (c, q, _):
+            assert len(q.call('query-cpus-fast')) == 1 and not q.call('query-kvm')['enabled']
+            hatalar = oturum(mimari, c.komut, say)
 
             def gonder(tus):
                 c.yaz(tus.encode()+(b'' if tus.endswith('\x03') else b'\n'))
                 b = c.bekle(ISTEM)[:-len(ISTEM)]
                 return b[-3:] if tus.endswith('\x03') else b.split(b'\n', 1)[1]
 
-            hatalar.extend(tuslar(mimari, gonder))
+            hatalar.extend(tuslar(mimari, gonder, incele))
         disk = w/'q/disk.img'
     else:
         if pc:
@@ -179,7 +212,7 @@ def kos(w, arm, pc):
             cekirdek_derle(w, 'build/codegen', CEKIRDEK)
         usb, nvme, sata = imajlar(w, elf, dosyalar=VERI)
         with boot(w, usb[0], nvme, sata, klavye='ps2', seri_stdio=True, smp=1,
-                  ag_aygitlari=ag) as (q, p, seri), seri.open('rb') as f:
+                  ag_aygitlari=ag, qemu_ek=ek) as (q, p, seri), seri.open('rb') as f:
             c = Console(w, q, p, seri)
             f.seek(0, 2)
             uart = SeriAkis(p, f)
@@ -191,16 +224,20 @@ def kos(w, arm, pc):
                 assert yanki.endswith(s.encode()), (s, yanki[-120:])
                 return yanit[:-len(HAZIR)]
 
-            hatalar = oturum(mimari, komut)
+            assert len(q.call('query-cpus-fast')) == 1 and not q.call('query-kvm')['enabled']
+            hatalar = oturum(mimari, komut, say)
+
             def gonder(tus):
                 uart.gonder(tus.encode()+(b'' if tus.endswith('\x03') else b'\r'))
                 b = uart.bekle(HAZIR, 10)[:-len(HAZIR)]
                 return b[-3:] if tus.endswith('\x03') else b.split(b'\n', 1)[1]
 
-            hatalar.extend(tuslar(mimari, gonder))
+            hatalar.extend(tuslar(mimari, gonder, incele))
             c.expected = c.output()
             c.shutdown()
         disk = w/'kem_os_usb.img'
+    if olc:
+        assert say() > 0, mimari
     fat = veri_fat(disk)
     fat.verify_info()
     assert fat.get('/secim') == b'2:Ankara gri\n'
@@ -215,12 +252,16 @@ if __name__ == '__main__':
         raise RuntimeError('Denetimler açık olmalı')
     p = argparse.ArgumentParser()
     p.add_argument('--pc', type=Path)
+    p.add_argument('--olc', action='store_true')
+    p.add_argument('--incele', action='store_true')
     a = p.parse_args()
+    if a.pc and not a.pc.resolve().is_relative_to(Path('build').resolve()):
+        p.error('Çekirdek build altında olmalı')
     os.environ.update(KEMGU_HIZLANDIRICI='tcg', KEMGU_ELF_ONBELLEK='1')
     bas = monotonic()
     fark = []
     for arm in (True, False):
         with TemporaryDirectory(dir='build', prefix='k259-') as td:
-            fark.extend(kos(Path(td).resolve(), arm, a.pc))
+            fark.extend(kos(Path(td).resolve(), arm, a.pc, a.olc, a.incele))
     assert not fark, fark
     print('KABUK259 OK', round(monotonic()-bas, 2), 'sn')
