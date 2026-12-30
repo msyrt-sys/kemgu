@@ -9,10 +9,10 @@ from olc227 import IS, mikro
 
 # 2048 bayt, bir vCPU. Üretim kodu, sayaç ve araya giren çekirdek komutları.
 TAVAN = {
-    True: dict(blok=360, ctr=630, gcm=610, poly=10, aead=55, ssh_y=380, ssh_a=530,
-               tls_y=305, tls_a=260, cha_y=175, cha_a=125),
-    False: dict(blok=490, ctr=760, gcm=810, poly=13, aead=60, ssh_y=440, ssh_a=580,
-                tls_y=360, tls_a=320, cha_y=175, cha_a=125),
+    True: dict(blok=360, ctr=435, gcm=610, poly=10, aead=55, ssh_y=380, ssh_a=365,
+               tls_y=250, tls_a=260, cha_y=125, cha_a=125),
+    False: dict(blok=490, ctr=610, gcm=810, poly=13, aead=60, ssh_y=440, ssh_a=435,
+                tls_y=315, tls_a=320, cha_y=125, cha_a=125),
 }
 
 

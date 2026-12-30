@@ -1,5 +1,5 @@
 // RFC 8446 §5: kayda özgü AAD, sıra numarasından IV ve doğrulanmış iç tür.
-kullan drivers::ag::tls_bayt::{ tls_yaz, tls_ekle, tls_acik, tls_sil };
+kullan drivers::ag::tls_bayt::{ tls_yaz, tls_sil };
 kullan drivers::ag::tls_el::{ TLS_AES_128_GCM, TLS_CHACHA20, tls_etiketle };
 kullan drivers::kripto::x509_zincir::{ x509_gizli };
 kullan drivers::ag::tls_gcm::{ TlsGcm, tls_gcm_bos, tls_gcm_kur, tls_gcm_sil, tls_gcm };
@@ -108,7 +108,8 @@ genel işlev tls_kayit_yaz(s: &değişken TlsYon,tur: tam32,b: Dizi<dtam8>)
     eşleş c {
         hata(e) => { ver hata(e); }
         tamam(v) => {
-            tls_ekle(h,tls_acik(v));
+            dizi_kapasite_ayarla(h,n+22);
+            için x: v { dizi_ekle(h,ifşa(x)); }
             s.sira=s.sira+1;
             ver tamam(h);
         }

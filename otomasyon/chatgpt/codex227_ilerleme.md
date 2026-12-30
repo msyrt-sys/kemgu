@@ -15,3 +15,5 @@ Taban c80b60498 (h0/k119-onar e8e6b8111 üstündeki görev). İnsansız yerel ko
 6. 11.11 · calistir_ag227 yeşil. Hazır çekirdekle kapı gövdesi 7,14 sn. 11 ARM penceresi, 22 sayaç bozması, 23 ayrı derlenen kaynak bozması. x86_64 denetimi aynı betikte --pc ile ayrıca koşuluyor. Seçim test_tumu, çalıştırılmadı.
 
 Ek tur 2 · 11.12 · İlk turun en pahalı üç yolu genel GCM, CTR başlık ve SSH alımı. AES anahtar açılımı ve turlar bütünüyle sabitsüre sözcüklerinde. Tek blokta kısa hazırlık, paket kesitlerinde toplu ekleme. ARM64 498/419/319, x86_64 686/565/376. Genel GCM'de x86_64 farkı kazanç sayılmadı. İki mimari ve tüm vektör/bozma takımı geçti.
+
+Ek tur 3 · 11.14 · Genel GCM için iki aşamalı AES satır kaydırma denemesi geriledi ve çıkarıldı. Kalıcı dört sözcüklü sayaç, sözcükle XOR ve TLS tek çıktı tamponu. İki mimaride 22 pencere ve 44 sayaç bozması, 23 kaynak bozması, vektörler yeşil. 16 MiB SSH al/yaz 361,034/375,766. Linux karşılaştırması CPU 15 üzerinde tamamlandı.

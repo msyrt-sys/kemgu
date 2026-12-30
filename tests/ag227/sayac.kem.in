@@ -8,9 +8,9 @@ işlev main() -> tam32 {
     değişken t: SshSifre=ssh_sifre_kur(2,kripto_sifir(16),iv,kripto_sifir(32));
     değişken b: Dizi<dtam8> =ssh_ifsa_bayt(kripto_sifir(80));
     değişken c: Dizi<dtam8> =ssh_aes_akis(s,b);
-    eğer dizi_boyut(c)!=80 veya ifşa(s.iv[15])!=3 { ver 41; }
+    eğer dizi_boyut(c)!=80 veya ifşa(s.sayac[3])!=3 { ver 41; }
     i=0;
-    iken i<15 { eğer ifşa(s.iv[i])!=0 { ver 41; } i=i+1; }
+    iken i<3 { eğer ifşa(s.sayac[i])!=0 { ver 41; } i=i+1; }
     i=0;
     iken i<80 {
         değişken d: Dizi<dtam8> =ssh_sifre_bas(t,0,ssh_aralik(b,i,16));
