@@ -1,0 +1,62 @@
+// Gerçek kv_parcalar işlevine yalnız istenen FAT sektörü verilir.
+// Küme 3'ten başlayıp ikişer artar. Python ile LBA ve parça boyları:
+// [2051+2*i for i in (400,401)], divmod(400*512+7,512), (512-7,7).
+kullan tests::drivers::fs::sektor_fikstur::{ sektor };
+kullan drivers::fs::fat32_bpb::{ bpb_coz };
+kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
+kullan drivers::fs::fat32_sektor::{ FatSektor, FatOkumaParcasi, fat_sektor_yeni, fat_sektor_koy, fat_sektor_okuma_plani };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le32 };
+
+yapı KabukDisk { ram: tam32; }
+yapı KabukBag { kayit: Kayit; }
+yapı Kayit { ad: metin; }
+işlev bm_esit(a: metin,b: metin) -> mantıksal { ver metin_esit(a,b); }
+işlev ramfs_parcalar(r: &tam32,g: DizinGirdisi,ofs: tam64,n: tam32) -> sonuç<Dizi<FatOkumaParcasi>,metin> {
+    ver hata("beklenmeyen ram");
+}
+işlev kv_bag_guncelle(f: &değişken FatSektor,k: KabukBag) { f.bag_surumu=1; }
+işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> {
+    değişken b: Dizi<dtam8> = bayt_sifir(512);
+    değişken i: tam32=0;
+    iken i<128 {
+        değişken c: tam64=(f.gerekli-32)*128+(i olarak tam64);
+        değişken son: tam64=c+2;
+        eğer c==303 ve d.ram==1 { son=299; }
+        eğer c==303 ve d.ram==2 { son=268435455; }
+        yaz_le32(b,4*i,son);
+        i=i+1;
+    }
+    ver fat_sektor_koy(f,f.gerekli,b);
+}
+işlev dene(tur: tam32) -> tam32 {
+    eşleş bpb_coz(sektor(0)) { hata(e)=>{ver 1;} tamam(b)=>{
+    eşleş fat_sektor_yeni(b) { hata(e)=>{ver 2;} tamam(v)=>{
+        değişken f: FatSektor=v;
+        f.toplu=doğru; f.imlec_etkin=doğru;
+        değişken d: KabukDisk=KabukDisk {ram:tur};
+        değişken k: KabukBag=KabukBag {kayit:Kayit {ad:"/"}};
+        değişken g: DizinGirdisi=DizinGirdisi {ad:"a",ozellik:0,ilk_kume:3,boyut:524288,dizin_mi:yanlış,tarih:0,saat:0};
+        eşleş kv_parcalar(&değişken d,k,&değişken f,g,204807,512) {
+            hata(e)=>{
+                eğer tur==1 ve metin_esit(e,"fat dongu") { ver 0; }
+                eğer tur==2 ve metin_esit(e,"kisa zincir") { ver 0; }
+                ver 3;
+            }
+            tamam(ps)=>{
+                eğer tur!=0 veya dizi_boyut(ps)!=2 { ver 4; }
+                değişken a: FatOkumaParcasi=dizi_al(ps,0);
+                değişken z: FatOkumaParcasi=dizi_al(ps,1);
+                eğer a.lba!=2851 veya a.sektor!=1 veya a.bas!=7 veya a.bayt!=505 { ver 5; }
+                eğer z.lba!=2853 veya z.sektor!=1 veya z.bas!=0 veya z.bayt!=7 { ver 6; }
+                ver 0;
+            }
+        }
+    } } } }
+}
+işlev main() -> tam32 {
+    için t: [0,1,2] {
+        değişken r: tam32=dene(t olarak tam32);
+        eğer r!=0 { ver r; }
+    }
+    ver 0;
+}

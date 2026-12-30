@@ -9,9 +9,9 @@ from tempfile import TemporaryDirectory
 
 from olc import eklenti, goster, hazirla, olc, oku, tablo
 
-ARM = dict(cekirdek=2_250_000, masaustu=1_410_000, etkin=101_000_000, av_elf_baslat=73_000_000)
-PC = dict(cekirdek=3_250_000, masaustu=1_590_000, efi=32_768, etkin=150_000_000,
-          ks_masa_baslat=50_000_000, kxs_hazirla=47_000_000, bd_usb_diskleri=1_000_000)
+ARM = dict(cekirdek=2_250_000, masaustu=1_410_000, etkin=49_000_000, av_elf_baslat=18_000_000)
+PC = dict(cekirdek=3_250_000, masaustu=1_590_000, efi=32_768, etkin=72_000_000,
+          ks_masa_baslat=5_000_000, kxs_hazirla=11_000_000, bd_usb_diskleri=1_000_000)
 
 
 def denetle(olcum, tavan):
@@ -69,7 +69,12 @@ def kos(arm):
         w = Path(td).resolve()
         if not arm:
             shutil.copyfile(Path(__file__).with_name('port.kem.in'), w/'port.kem')
-            subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh', w/'port.kem'], check=True)
+            kaynak = Path('test/ornekler/kem_os_vfs_ortak.kem').read_text(encoding='utf-8')
+            bas = kaynak.index('işlev kv_parcalar(')
+            son = kaynak.index('işlev kv_aralik(', bas)
+            deney = Path(__file__).with_name('zincir.kem.in').read_bytes()
+            (w/'zincir.kem').write_bytes(deney + kaynak[bas:son].encode('utf-8'))
+            subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh', w/'port.kem', w/'zincir.kem'], check=True)
         eklenti(w)
         c, m = hazirla(w, arm)
         sonuc = olc(w, arm, c, m)

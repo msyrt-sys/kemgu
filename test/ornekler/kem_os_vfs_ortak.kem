@@ -474,13 +474,14 @@ işlev kv_parcalar(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor
     kv_bag_guncelle(f,k);
     // Yeni imleçle uzak bir parçaya giderken FAT sektörü eksik çıkarsa
     // son doğrulanmış kümeye dön. Ara planlar veri okumaz. 512/4=128
-    // bağlantının yarısında bir Floyd konumunu sakla. Aynı 257 eksik
-    // sektör bütçesi bütün yürüyüş için geçerli.
-    değişken adim: tam64=(f.bpb.kume_sektor olarak tam64)*512*64;
+    // bağlantıdan sonra yeni sektör gerekebilir. Hiza yalnız ipucudur,
+    // parçalı zincirde de her bağ ve Floyd konumu doğrulanır.
+    değişken kb: tam64=(f.bpb.kume_sektor olarak tam64)*512;
+    değişken adim: tam64=kb*128;
     değişken ara: tam64=ofs;
     eğer f.imlec_etkin ve f.toplu ve f.imlec_adim==0 ve adim>0 ve
-        n>0 ve n<=65536 ve ofs<g.boyut ve ofs>adim ve ofs<=256*adim {
-        ara=adim;
+        n>0 ve n<=65536 ve g.ilk_kume>=2 ve ofs<g.boyut ve ofs>adim ve ofs<=256*adim {
+        ara=(128-g.ilk_kume%128)*kb;
     }
     değişken i: tam32 = 0;
     iken i < 257 {

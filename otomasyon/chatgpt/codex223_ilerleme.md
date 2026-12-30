@@ -17,3 +17,5 @@ Taban `h0/k118-onar` = `644a6c0e1`, görev `24457c38c`. Yerel dal `codex/dalga22
 Ek havuz 2a · x86_64 ELF planında 46.151.965 → 3.236.922 etkin komut. Ardından BOT okumasının hedef dizisinde kapasite ayrılınca kxs_hazirla 42.551.443 → 12.601.379. İki gerçek açılış, dört depo testi geçti.
 
 Ek havuz 2b · ARM64 uzak FAT konumlarında her 64 kümede doğrulanmış imleç konumu alındı. av_elf_baslat 68.140.354 → 18.621.862 komut. calistir_kem_os_arm, calistir_hiz174 ve iki masaüstü geçti. Seçici tam takım.
+
+Ek havuz 3 · FAT sektör sınırına hizalı ara plan 15.611.392 komut. USB 64 KiB paketle etkin plan 3.111.518, aktarım 8.409.864. Plan tek başına iyileşmedi, toplam maliyet düştü. Heap 32.832 bayt arttı. Parçalı, döngülü, kısa zincir deneyleri geçti. İlk ara planı dönen bozma çıkış 4 ile kırmızı. ARM ana kapısı ve iki QEMU masaüstü yeşil.

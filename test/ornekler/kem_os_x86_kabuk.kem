@@ -1817,11 +1817,20 @@ işlev ks_elf_plan(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor
     // Tek dosyalık planın ardışık parçalarında FAT önekini tekrar yürüme.
     // İmleç sürüm ve ilk kümeyle doğrulanır, yavaş zincir de korunur.
     f.imlec_etkin=doğru;
+    // BOT veri evresi en çok 64 KiB. İlk parçanın sektör içi
+    // başlangıcını da say, iki komuta bölünmesin.
+    değişken sinir: tam64=16384;
+    eşleş dizi_al(d.aygitlar,k.indeks).aygit.durum {
+        BlokCesidi::Usb(u)=>{sinir=65536;}
+        _=>{}
+    }
     için s: p.plan.yuklemeler {
         değişken atla: tam64 = 0;
         iken atla < s.dosya_boyu {
             değişken n: tam64 = s.dosya_boyu-atla;
-            eğer n > 16384 { n=16384; }
+            değişken ust: tam64=sinir;
+            eğer sinir==65536 { ust=sinir-(s.dosya_ofseti+atla)%512; }
+            eğer n>ust { n=ust; }
             eşleş kv_parcalar(d,k,f,g,s.dosya_ofseti+atla,n olarak tam32) { hata(e) => { ver hata(e); } tamam(ps) => {
                 değişken alinan: tam64 = 0;
                 için q: ps {
