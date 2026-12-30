@@ -160,7 +160,10 @@ işlev basit_komut(s: &değişken UsbDepo, op: tam32, boy: tam32) -> sonuç<mant
 işlev parca_baslat(s: &değişken UsbDepo) -> sonuç<mantıksal,metin> {
     s.parca=s.kalan; eğer s.parca > 65536/s.blok_bayt { s.parca=65536/s.blok_bayt; }
     değişken boy: tam32 = s.parca*s.blok_bayt; değişken b: Dizi<dtam8> = [];
-    eğer s.is == 11 ve s.cerceve_hedefi == 0 { b=dizi_olustur(boy); bayt_ekle(b,s.girdi,s.konum,boy); }
+    eğer s.is == 11 ve s.cerceve_hedefi == 0 {
+        eğer s.konum==0 ve boy==dizi_boyut(s.girdi) { b=s.girdi; }
+        değilse { b=dizi_olustur(boy); bayt_ekle(b,s.girdi,s.konum,boy); }
+    }
     eşleş scsi_rw10(s.is == 11,s.lba,s.parca) { hata(e) => { ver hata(e); } tamam(c) => { ver komut_baslat(s,c,b,boy,s.is == 10); } }
 }
 genel işlev usb_depo_cerceve(s: &değişken UsbDepo, lba: tam64, adet: tam32,adres: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {
@@ -175,6 +178,7 @@ genel işlev usb_depo_cerceve(s: &değişken UsbDepo, lba: tam64, adet: tam32,ad
 genel işlev usb_depo_oku(s: &değişken UsbDepo,lba: tam64,adet: tam32) -> sonuç<mantıksal,metin> {
     ver usb_depo_cerceve(s,lba,adet,0,yanlış);
 }
+// Diğer blok sürücüleri gibi Bitti/Hata gelene kadar girdi değiştirilmez.
 genel işlev usb_depo_yaz(s: &değişken UsbDepo, lba: tam64, b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     eğer s.evre != 100 veya dizi_boyut(b) < 1 veya dizi_boyut(b) > 16777216 veya dizi_boyut(b)%s.blok_bayt != 0 veya lba < 0 veya lba >= s.kapasite veya ((dizi_boyut(b)/s.blok_bayt) olarak tam64) > s.kapasite-lba { ver hata("usb yazma araligi"); }
     s.cerceve_hedefi=0; s.deneme=0; s.is=11; s.lba=lba; s.kalan=dizi_boyut(b)/s.blok_bayt; s.konum=0; s.girdi=b; s.sonuc=[]; ver parca_baslat(s);

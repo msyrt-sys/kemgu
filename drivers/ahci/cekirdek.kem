@@ -73,6 +73,10 @@ işlev emir_hazirla(s: &değişken AhciDurum) -> GcIstek {
     değilse { emir=ahci_komut_kur(op,lba,sayi,s.blok_bayt,tampon,s.taban+4096); }
     eşleş emir { hata(e) => { ver hata_ver(s,e); } tamam(k) => { s.baslik=k.baslik; s.tablo=k.tablo; s.bayt=k.toplam_bayt olarak tam32; } }
     eğer s.hazir ve s.islem == 2 ve s.cerceve_hedefi == 0 {
+        // Tek parçaysa yürütücü yazma girdisini doğrudan okuyabilir.
+        eğer s.tamamlanan==0 ve s.bayt==dizi_boyut(s.veri) {
+            s.adim=35; ver GcIstek::BellekYaz(s.taban+8192,s.veri);
+        }
         değişken b: Dizi<dtam8> = dizi_olustur(s.bayt);
         bayt_ekle(b,s.veri,s.tamamlanan*s.blok_bayt,s.bayt);
         s.adim=35; ver GcIstek::BellekYaz(s.taban+8192,b);

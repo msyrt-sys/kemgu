@@ -41,3 +41,6 @@ kapılarını kullandım. Tek QEMU, make -j1 veya -j2, sinirli.sh. Ağdan kurulu
   Bekle üretiyor. Yoklama testi 56/56/56, kurtarma ve sınır yeşil.
   CI boşken TFD'yi atlama bozması rc 30. calistir_hiz174 ayrıca kapsam dışı
   fd fikstüründeki iki eksik tanımda durdu (C238-001).
+- [x] 14.49 · Ek tur 3. Tek parçalık yazma girdisini kopyalamadan ilettim.
+  64 KiB NVMe 76.595 → 58.041, AHCI 74.754 → 55.512, USB 82.979 →
+  67.024 komut. 14+1 test, dokuz QEMU ve esle.py (5,64 sn) yeşil.

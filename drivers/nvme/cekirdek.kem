@@ -46,8 +46,9 @@ işlev zil(s: &değişken NvmeDurum, cq: mantıksal) -> tam64 {
     ver 4096+k*((4 olarak tam64)<<s.dstrd);
 }
 işlev kes(b: Dizi<dtam8>, bas: tam32, n: tam32) -> Dizi<dtam8> {
-    değişken yer: tam32=0; eğer n>0 { yer=n; }
-    değişken v: Dizi<dtam8> = dizi_olustur(yer);
+    // Çağıran yazma bitene kadar girdiyi korur. Tam aralık zaten hazır.
+    eğer bas==0 ve n==dizi_boyut(b) { ver b; }
+    değişken v: Dizi<dtam8> = dizi_olustur(n);
     bayt_ekle(v,b,bas,n); ver v;
 }
 işlev sq_yaz(s: &değişken NvmeDurum) -> GcIstek {
