@@ -14,11 +14,27 @@ from dalga43_surec import CEKIRDEK, cekirdek_derle
 from seri_akis import SeriAkis
 from surec_imaj import imajlar
 from surec_elf import derle
+from terminal import dogrula
 
 HAZIR = b'KABUK_HAZIR\n'
 VERI = {'çığ.txt': 'Türkçe\n'.encode(), 'renk.txt': b'mavi\n'}
 YUKARI, ASAGI, SAG, SOL = ('\x1b[' + k for k in 'ABCD')
 SIL = '\x1b[3~'
+
+
+# Her satır için tuşlar, bitmiş argüman, imlecin sağındaki kod noktası sayısı ve sütun.
+EKRAN = {
+    'geniş satır': ('ğ'*164+SOL*91+'İ', 'ğ'*73+'İ'+'ğ'*91, 91, 80),
+    'sarmadan sil': ('x'*154+'ş'*8+'\x7f'*16, 'x'*146, 0, 80),
+    'başa dön': ('ö'*168+'\x01'+SAG*5+'a', 'a'+'ö'*168, 168, 80),
+    'son': ('ş'*81+'\x1b[H\x1b[F!', 'ş'*81+'!', 0, 80),
+    'ileri sil': ('IŞık'+SOL*3+SIL+SAG+'l', 'Iılk', 1, 80),
+    'emoji': ('İ🙂界Z'+SOL*3+'a', 'İa🙂界Z', 3, 80),
+    'birleşen': ('a\u0301b'+SOL, 'a\u0301b', 1, 80),
+    'dar satır': ('a'*75+SOL*36+'ö', 'a'*39+'ö'+'a'*36, 36, 32),
+    'dar kes': ('ş'*68+SOL*50+'\x0b', 'ş'*18, 0, 32),
+    'dar sınır': ('b'*57+SOL*5+'c', 'b'*52+'c'+'b'*5, 5, 32),
+}
 
 
 def ornekler():
@@ -63,6 +79,19 @@ def ornekler():
     yield 'takma ata', 'takma bahar=echo', ''
     yield 'takma', 'bah\t çağrı', 'çağrı'
     yield 'boru', 'echo sözcük | baslat gre\t sözcük', 'sözcük'
+    yield 'dört bayt geri', 'echo meyve🍎\x08', 'meyve'
+    yield 'dört bayt ileri', 'echo a🙂ç'+SOL*2+SIL, 'aç'
+    yield 'bozuk', b'echo a\xffb', 'a�b'
+    yield 'yarım', b'echo b\xc5', 'b'
+    yield 'fazla uzun kod', b'echo c\xe0\x80\x80', 'c�'
+    yield 'taşan kod', b'echo d\xf4\x90\x80\x80', 'd�'
+    yield 'tanımsız CSI', 'echo a\x1b[99~b', 'ab'
+    en = 80
+    for ad, (tus, hedef, _, gen) in EKRAN.items():
+        if gen != en:
+            yield 'genişlik', f'ayarla COLUMNS={gen}', ''
+            en = gen
+        yield ad, 'echo '+tus, hedef
 
 
 def beklenen(metin):
@@ -73,13 +102,17 @@ def dene(ad, gonder, q):
     assert len(q.call('query-cpus-fast')) == 1 and not q.call('query-kvm')['enabled']
     sonuclar = {}
     for konu, tus, hedef in ornekler():
-        veri = tus.encode()
+        veri = tus.encode() if isinstance(tus, str) else tus
         iptal = veri.endswith(b'\x03')
         b = gonder(veri if iptal else veri+b'\r')
         yanki, ayrac, yanit = b.partition(b'\n')
         assert ayrac, (ad, konu, b[-100:])
         if iptal:
             yanit = yanki[-2:]+b'\n'+yanit
+        if konu in EKRAN:
+            _, metin, sag, en = EKRAN[konu]
+            print(ad, konu, len(yanki), 'bayt')
+            dogrula(ad, konu, yanki, en, 'echo '+metin, 5+len(metin)-sag)
         assert konu not in sonuclar
         sonuclar[konu] = yanit
         if yanit != beklenen(hedef):

@@ -37,3 +37,12 @@ calistir_kem_os_arm ve iki gerçek konuk, önce 95/95 sonra 103/103
 (10,10 sn). Aynı FAT adları, ÇI → çığ.txt, sonek, dizin, takma ad,
 geçmiş komutu ve son boru aşamasında kurulu grep. Sekiz ARM girdisinde
 Tab kaldırıldığında 95/103, rc=1. Seçici test_tumu.
+
+## 4. UTF-8 ve sarma · 22.42
+
+İki konukta 121/121 (13,06 sn), ardından kabuk259 (16,02 sn).
+calistir_kem_os_arm geçti. 80 ve 32 sütunda hücre ve imleç
+kâhini, bozuk ve yarım kod, dört baytlı silme. Silme ve ekleme
+tuşlarının kaldırılması beş ayrı yanıtı bozdu. ARM yankısında
+iki satır yukarı yerine bir satır yukarı komutu hücreleri bozdu,
+rc=1. İlk bayt sayımları build/d262/sarma ve s4 içinde eşit.
