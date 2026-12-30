@@ -1,0 +1,68 @@
+// kem_tur.kem — [D-1645] KAPALI DÖNGÜ (konak D-1624, kdl_runtime.c `kdl_bolge_isaretle`): turun ayırdıklarına tur bitince ulaşan
+// yok. Döngü girişinde bölgenin yeri işaretlenir, tur başında yarım blok geçildiyse, çıkışta her zaman işarete dönülür.
+// Kullanıcı ELF'ine bağlanır; kem_heap.kem ile aynı birimde durur. Birimde `kdl_bolge_tur` yoksa derleyici bu yolu kapatır.
+// İşaret bölgenin içindedir: { sinir@0, blok@8, ardil@16, kul@24, on@32, kabuk@40, adet@48 }. İlk üç alanı `@kdl.tur` da okur.
+// `kdl_bolge_ekle` gelen blokları etkin bloğun ARDINA, kabukları başa koyar: işaretten sonra gelenler ya işaretli bloktan önce ya da
+// işaretli blokla ardılının arasındadır.
+küresel değişken kem_tur_esik: tam64 = 32768;   // sınama 1 yazar: her turda dönülür, bırakılan yer 0xDD ile doldurulur
+çıplak işlev kem_tur_oku(a: tam64) -> tam64 { değişken p: *tam64 = a olarak *tam64; ver *p; }
+çıplak işlev kem_tur_yaz(a: tam64, v: tam64) { değişken p: *tam64 = a olarak *tam64; *p = v; }
+çıplak işlev kdl_bolge_dongu() -> *tam8 {
+    değişken b: *tam8 = kdl_bolge_olustur();
+    eğer (b olarak tam64) == 0 { kem_panik("PANIK: bellek bitti"); }
+    ver b;
+}
+çıplak işlev kdl_bolge_isaretle(b: *tam8) -> *tam8 {
+    değişken ba: tam64 = b olarak tam64;
+    değişken ilk: tam64 = kem_tur_oku(ba);
+    değişken on: tam64 = 0;
+    eğer ilk != 0 { on = kem_tur_oku(ilk + 16); }
+    değişken m: *tam8 = kdl_bolge_ayir(b, 56);
+    değişken ma: tam64 = m olarak tam64;
+    değişken blok: tam64 = kem_tur_oku(ba);
+    eğer blok != ilk { on = 0; }
+    değişken kul: tam64 = kem_tur_oku(blok + 16);
+    değişken adet: *tam32 = (ba + 8) olarak *tam32;
+    kem_tur_yaz(ma, kul + kem_tur_esik);
+    kem_tur_yaz(ma + 8, blok);
+    kem_tur_yaz(ma + 16, kem_tur_oku(blok));
+    kem_tur_yaz(ma + 24, kul);
+    kem_tur_yaz(ma + 32, on);
+    kem_tur_yaz(ma + 40, kem_tur_oku(ba + 24));
+    kem_tur_yaz(ma + 48, (*adet) olarak tam64);
+    ver m;
+}
+çıplak işlev kem_tur_birak(ilk: tam64, son: tam64, ofs: tam64) {   // `ofs`: ardıl alanı (blokta 0, kabukta 24)
+    değişken x: tam64 = ilk;
+    iken x != son {
+        değişken s: tam64 = kem_tur_oku(x + ofs);
+        free(x olarak *tam8);
+        x = s;
+    }
+}
+çıplak işlev kem_tur_don(ba: tam64, ma: tam64, kul: tam64) {
+    değişken blok: tam64 = kem_tur_oku(ma + 8);
+    değişken ardil: tam64 = kem_tur_oku(ma + 16);
+    değişken kabuk: tam64 = kem_tur_oku(ma + 40);
+    değişken adet: *tam32 = (ba + 8) olarak *tam32;
+    *adet = kem_tur_oku(ma + 48) olarak tam32;
+    kem_tur_birak(kem_tur_oku(ba), blok, 0);
+    kem_tur_birak(kem_tur_oku(blok), ardil, 0);
+    kem_tur_yaz(blok, ardil);
+    eğer kem_tur_esik == 1 { memset((blok + 24 + kul) olarak *tam8, 221, kem_tur_oku(blok + 16) - kul); }
+    kem_tur_yaz(blok + 16, kul);
+    kem_tur_birak(kem_tur_oku(ba + 24), kabuk, 24);
+    kem_tur_yaz(ba + 24, kabuk);
+    kem_tur_yaz(ba, blok);
+}
+çıplak işlev kdl_bolge_tur(b: *tam8, m: *tam8) {
+    değişken ba: tam64 = b olarak tam64;
+    değişken ma: tam64 = m olarak tam64;
+    değişken blok: tam64 = kem_tur_oku(ba);
+    eğer blok == kem_tur_oku(ma + 8) ve kem_tur_oku(blok) == kem_tur_oku(ma + 16) ve kem_tur_oku(blok + 16) < kem_tur_oku(ma) { ver; }
+    kem_tur_don(ba, ma, kem_tur_oku(ma + 24));
+}
+çıplak işlev kdl_bolge_don(b: *tam8, m: *tam8) {
+    değişken ma: tam64 = m olarak tam64;
+    kem_tur_don(b olarak tam64, ma, kem_tur_oku(ma + 32));   // işaret de bırakılır
+}

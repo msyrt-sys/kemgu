@@ -387,6 +387,7 @@ calistir_modul_cifti: $(BUILD)/codegen$(EXE)
 # Dizi sınır-güvenliği (D-069): OOB → panic invaryantı (segfault/sessiz-0 değil).
 calistir_dizi_sinir_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/dizi_sinir_harness.sh
+	@python3 -B tests/konuk_hiz/kapi.py $(BUILD)/kemgu$(EXE)
 
 # Lambda/closure codegen V2 (D-071): Sınıf B 4 örnek → doğru exit (closure çalışır).
 calistir_lambda_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o

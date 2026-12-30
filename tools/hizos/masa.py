@@ -99,7 +99,8 @@ def kos(w, kaydet):
             assert 0 < degisen <= alan, (ad, degisen, alan)
             kaydet(ad, sum(fark.values()), piksel=alan, bayt=4*alan, degisen=degisen,
                    rgb=sha256(son[:n]).hexdigest(),
-                   govde=fark.get('masaustu/term_govde', 0),
+                   # `term_govde` tek çağıranına gömülebilir (iç simge, D-1641): iki simge birlikte ölçülür.
+                   govde=sum(fark.get('masaustu/'+k, 0) for k in ('term_govde', 'term_gorunum')),
                    glif=fark.get('masaustu/term_glif_ciz', 0), sicak=Counter(fark).most_common(6), **ek)
 
         bx, by = baslik()

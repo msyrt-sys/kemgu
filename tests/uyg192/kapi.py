@@ -85,7 +85,7 @@ def programlar(w):
 def girdi(elf):
     # ELF büyüdüğünde ilk boş küme başka bir FAT sektörüne kaymasın.
     kullanilan = sum((len(b) + 511) // 512 for b in elf.values())
-    assert kullanilan < 640
+    assert kullanilan < 768
     b = BytesIO()
     with tarfile.open(fileobj=b, mode='w', format=tarfile.USTAR_FORMAT) as a:
         for i in range(8):
@@ -102,7 +102,7 @@ def girdi(elf):
             'sinir': b'z' * 4093 + b'\nhedef\n', 'nul': b'abc\0d', 'a.tar': b.getvalue(),
             'onar': b'abaaba\xffc', 'uzun': b'a' * 4097, 'tam': b'a' * 4096,
         },
-        'bin': {**elf, 'dolgu': bytes((640 - kullanilan) * 512)},
+        'bin': {**elf, 'dolgu': bytes((768 - kullanilan) * 512)},
     }
 
 

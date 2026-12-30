@@ -22,9 +22,9 @@ def denetle(s):
         assert 0 <= k['cubuk'] <= 1280*24
         assert k['rgb'] == beklenen[ad], (ad, k['rgb'])
         tavan(ad+'.piksel', k['piksel'], kat*k['degisen'])
-    tavan('kaydir.govde', s['kaydir']['govde'], 1_500_000)
-    # is.elf yükleri ve yeni pencere: kuruluş 7+3+2048+256, kapanışta 10 tablo sayfası (dalga 210'dan önce memset'ti, sayılmazdı).
-    assert s['baslat']['sayfa'] == 7+3+2048+256+10, s['baslat']
+    tavan('kaydir.govde', s['kaydir']['govde'], 4_000_000)
+    # is.elf yükleri ve yeni pencere: kuruluş 8+3+2048+256, kapanışta 10 tablo sayfası (dalga 210'dan önce memset'ti, sayılmazdı).
+    assert s['baslat']['sayfa'] == 8+3+2048+256+10, s['baslat']
     tavan('tcp_tur.konsol', s['tcp_tur']['konsol'], 9_000_000)
     asamalar = ('ovmf_efi', 'cekirdek', 'tarama', 'masaustu')
     a = s['acilis']
@@ -81,7 +81,7 @@ def boz(s):
                             ('usb0_sirali_yaz', 'dma_kopya_B', 65536), ('sec_32', 'secim', 1),
                             ('fare', 'piksel', 98), ('surukle', 'piksel', 435232),
                             ('tus', 'piksel', 12544), ('kaydir', 'piksel', 428800),
-                            ('kaydir', 'govde', 3_032_312), ('baslat', 'sayfa', 3594),
+                            ('kaydir', 'govde', 3_032_312+2_511_072), ('baslat', 'sayfa', 3594),
                             ('tcp_tur', 'konsol', 36_393_401), ('tus', 'rgb', '0'*64)]:
         try:
             kayit = {**s[ad], alan: deger}

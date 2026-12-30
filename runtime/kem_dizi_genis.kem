@@ -123,14 +123,7 @@
 // ---- metin ----
 çıplak işlev kem_strlen(s: *tam8) -> tam64 {
     eğer (s olarak tam64) == 0 { ver 0; }
-    değişken n: tam64 = 0;
-    değişken a: tam64 = s olarak tam64;
-    iken doğru {
-        değişken p: *dtam8 = (a + n) olarak *dtam8;
-        eğer *p == (0 olarak dtam8) { ver n; }
-        n = n + 1;
-    }
-    ver n;
+    ver kem_nul_ara(s olarak tam64, 9223372036854775800);
 }
 
 // C ile aynı: NULL → "" sayılır; sonuç "sızan" genel bölgeden (C: kdl_global_bolge_al).
@@ -153,6 +146,74 @@
 çıplak işlev kdl_metin_birlestir_r(rho: *tam8, a: *tam8, b: *tam8) -> *tam8 {
     eğer (rho olarak tam64) == 0 { ver kdl_metin_birlestir_b(kdl_global_bolge_al(), a, b); }
     ver kdl_metin_birlestir_b(rho, a, b);
+}
+
+// [D-1644] `birlestir(birlestir(a, b), c)`: tek ayırma (konak D-1627). Boy sınırı her ekte sorulur, 0 göstergesi boş metindir.
+çıplak işlev kem_metin_ekle(p: tam64, s: *tam8, n: tam64) -> tam64 {
+    eğer n > 0 { memcpy(p olarak *tam8, s, n); }
+    ver p + n;
+}
+çıplak işlev kdl_metin_uc_r(rho: *tam8, a: *tam8, b: *tam8, c: *tam8) -> *tam8 { ver kdl_metin_dort_r(rho, a, b, c, 0 olarak *tam8); }
+çıplak işlev kdl_metin_dort_r(rho: *tam8, a: *tam8, b: *tam8, c: *tam8, e: *tam8) -> *tam8 {
+    değişken na: tam64 = kem_strlen(a);
+    değişken nb: tam64 = kem_strlen(b);
+    değişken nc: tam64 = kem_strlen(c);
+    değişken ne: tam64 = kem_strlen(e);
+    eğer na + nb + nc + ne >= 2147483647 { kem_panik("PANIK: metin cok uzun (2^31 bayt siniri)"); }
+    değişken bolge: *tam8 = rho;
+    eğer (rho olarak tam64) == 0 { bolge = kdl_global_bolge_al(); }
+    değişken yeni: *tam8 = kdl_bolge_ayir(bolge, na + nb + nc + ne + 1);
+    değişken p: tam64 = kem_metin_ekle(kem_metin_ekle(kem_metin_ekle(kem_metin_ekle(yeni olarak tam64, a, na), b, nb), c, nc), e, ne);
+    kem_bayt_yaz(p, 0);
+    ver yeni;
+}
+// [D-1644] `s = metin_birlestir(s, x)` (konak D-1135 ile aynı sözleşme). `d`: { kap@0, boy@8, bolge@16, adres@24 }. Derleyici `kap`i
+// yalnız tampon bu işlevin eklemesinden çıktıysa ve başka yerden görülemiyorsa sıfırdan farklı bırakır.
+çıplak işlev kdl_metin_biriktir(rho: *tam8, d: *tam8, s: *tam8, x: *tam8) -> *tam8 {
+    değişken bolge: *tam8 = rho;
+    eğer (rho olarak tam64) == 0 { bolge = kdl_global_bolge_al(); }
+    değişken b: tam64 = bolge olarak tam64;
+    değişken da: tam64 = d olarak tam64;
+    değişken sa: tam64 = s olarak tam64;
+    değişken kp: *tam64 = da olarak *tam64;
+    değişken np: *tam64 = (da + 8) olarak *tam64;
+    değişken bp: *tam64 = (da + 16) olarak *tam64;
+    değişken ap: *tam64 = (da + 24) olarak *tam64;
+    değişken eski_kap: tam64 = *kp;
+    değişken sahip: mantıksal = eski_kap != 0 ve *bp == b ve *ap == sa;
+    değişken ns: tam64 = 0;
+    eğer sahip { ns = *np; } değilse { ns = kem_strlen(s); }
+    değişken nx: tam64 = kem_strlen(x);
+    değişken n: tam64 = ns + nx;
+    eğer n >= 2147483647 { kem_panik("PANIK: metin cok uzun (2^31 bayt siniri)"); }
+    değişken t: tam64 = sa;
+    eğer sahip == yanlış veya n >= eski_kap {
+        değişken kap: tam64 = n + 1;
+        eğer sahip { kap = kap + ns; }   // en az iki kat
+        eğer sahip == yanlış veya kem_bolge_uzat(b, sa, eski_kap, kap) == yanlış {
+            değişken yeni: *tam8 = kdl_bolge_ayir(bolge, kap);
+            t = yeni olarak tam64;
+            eğer ns > 0 { memcpy(yeni, s, ns); }
+        }
+        *kp = kap;
+    }
+    eğer nx > 0 { memcpy((t + ns) olarak *tam8, x, nx); }
+    kem_bayt_yaz(t + n, 0);
+    *np = n; *bp = b; *ap = t;
+    ver t olarak *tam8;
+}
+// Tahsis etkin bloğun sonundaysa ve blokta yer varsa olduğu yerde uzar (`kem_dizi_buyut`taki kural).
+çıplak işlev kem_bolge_uzat(b: tam64, p: tam64, eski: tam64, yeni: tam64) -> mantıksal {
+    değişken blp: *tam64 = b olarak *tam64;
+    değişken blok: tam64 = *blp;
+    eğer blok == 0 { ver yanlış; }
+    değişken kp: *tam64 = (blok + 8) olarak *tam64;
+    değişken up: *tam64 = (blok + 16) olarak *tam64;
+    değişken eski_n: tam64 = ((eski + 15) / 16) * 16;
+    değişken fark: tam64 = ((yeni + 15) / 16) * 16 - eski_n;
+    eğer p + eski_n != blok + 24 + *up veya *up + fark > *kp { ver yanlış; }
+    *up = *up + fark;
+    ver doğru;
 }
 
 çıplak işlev kem_bayt_yaz(adres: tam64, v: tam32) {

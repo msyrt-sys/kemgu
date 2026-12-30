@@ -18,6 +18,7 @@
 sabit KUL_ARGC_ADRESI: tam64 = 1426059264;
 çıplak işlev _start() {
     kem_heap_kur(kul_heap_alt(),kul_heap_ust());
+    kem_bolge_yedek_ac();
     değişken argc: *tam64 = KUL_ARGC_ADRESI olarak *tam64;
     sis_cik(kul_program_cagir(*argc, KUL_ARGC_ADRESI + 8));
 }
