@@ -86,6 +86,22 @@ def tcp(w):
     ])
 
 
+def yanit(w):
+    # Aynı konuk yükü konakta da çalışır. Yalnız saat ve seri çıktı çıkar.
+    kod = oku(D/'olc.kem.in')+'''
+işlev masa_profil_saat() -> tam64 { ver 0; }
+işlev bildir(ad: metin,bas: tam64) {}
+işlev main() -> tam32 { ver kullanici_main(0,0) olarak tam32; }
+'''
+    boz(w, 'yanit', kod, [
+        ('blok_yanit', '2285595901', '2285595900', 9),
+        ('ctr_yanit', '4060630660', '4060630661', 18),
+        ('gcm_yanit', '1517857231', '1517857230', 12),
+        ('poly_yanit', '1966497278', '1966497279', 13),
+        ('aead_yanit', '2536123931', '2536123930', 15),
+    ])
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
@@ -95,5 +111,6 @@ if __name__ == '__main__':
         ssh(w)
         gcm(w)
         tcp(w)
+        yanit(w)
         for ad in ('ag/ssh_sifre', 'ag/tls_kripto', 'blok/aes_xts'):
             dene(w, ad.split('/')[1], oku(f'tests/drivers/{ad}_test.kem'))

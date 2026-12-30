@@ -13,6 +13,11 @@ işlev ayni227(a: Dizi<dtam8>,b: Dizi<dtam8>) -> mantıksal {
     iken i<dizi_boyut(a) { eğer a[i]!=b[i] { ver yanlış; } i=i+1; }
     ver doğru;
 }
+// Python cryptography ile üretilen son 16 bayt, struct.unpack('<4I', ...).
+// Kontroller sayaç pencerelerinin dışındadır.
+işlev son227(w: Dizi<sabitsüre<dtam32>>,a: dtam32,b: dtam32,c: dtam32,d: dtam32) -> mantıksal {
+    ver dizi_boyut(w)==4 ve ifşa(w[0])==a ve ifşa(w[1])==b ve ifşa(w[2])==c ve ifşa(w[3])==d;
+}
 işlev tls227(takim: tam32,b: Dizi<dtam8>,y: metin,a: metin) -> tam64 {
     değişken s: TlsYon=tls_yon_yeni(takim,kripto_sifir(32));
     değişken r: TlsYon=tls_yon_yeni(takim,kripto_sifir(32));
@@ -51,28 +56,38 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     i=0;
     iken i<128 { aes_ctr_blok(tur,w); i=i+1; }
     bildir("blok ",bas);
-    kag_satir(tam_metin(ifşa(w[0]) olarak tam64));
+    // AES(0) ile sıfır bloğundan başlayarak 128 kez ECB.
+    eğer değil son227(w,2285595901,4224740962,3698354896,976699974) { ver 9; }
     değişken s: SshSifre=ssh_sifre_kur(2,k,k,kripto_sifir(32));
     bas=masa_profil_saat();
     i=0;
-    iken i<128 { değişken t: Dizi<dtam8> =ssh_sifre_bas(s,i olarak tam64,kayit227(b,i)); eğer dizi_boyut(t)!=16 { ver 10; } i=i+1; }
+    değişken t: Dizi<dtam8> =[];
+    iken i<128 {
+        t=ssh_sifre_bas(s,i olarak tam64,ssh_aralik(b,16*i,16));
+        eğer dizi_boyut(t)!=16 { ver 10; }
+        i=i+1;
+    }
     bildir("ctr ",bas);
+    eğer değil son227(kripto_le(ssh_gizle(t),0,4),4060630660,3757867485,241274473,1107252361) { ver 18; }
+    değişken tel: Dizi<sabitsüre<dtam8>> =[];
     bas=masa_profil_saat();
     eşleş aes_gcm_sifrele(k,iv,aad,p) {
         hata(e)=>{ ver 11; }
-        tamam(v)=>{ eğer dizi_boyut(v)!=2064 { ver 12; } }
+        tamam(v)=>{ tel=v; }
     }
     bildir("gcm ",bas);
+    eğer dizi_boyut(tel)!=2064 veya değil son227(kripto_le(tel,2048,4),1517857231,150649889,380244901,1647913399) { ver 12; }
     bas=masa_profil_saat();
     değişken et: Dizi<sabitsüre<dtam32>> =kripto_poly(m,p);
     bildir("poly ",bas);
-    eğer dizi_boyut(et)!=4 { ver 13; }
+    eğer değil son227(et,1966497278,3787472513,1442078277,3588788149) { ver 13; }
     bas=masa_profil_saat();
     eşleş kripto_aead_yaz(m,iv,aad,p) {
         hata(e)=>{ ver 14; }
-        tamam(v)=>{ eğer dizi_boyut(v)!=2064 { ver 15; } }
+        tamam(v)=>{ tel=v; }
     }
     bildir("aead ",bas);
+    eğer dizi_boyut(tel)!=2064 veya değil son227(kripto_le(tel,2048,4),2536123931,100362067,2191290922,1436561806) { ver 15; }
     değişken g: SshSifre=ssh_sifre_kur(2,k,k,kripto_sifir(32));
     değişken r: SshSifre=ssh_sifre_kur(2,k,k,kripto_sifir(32));
     değişken acik: Dizi<dtam8> =ssh_paket_hizali(b,b,16,0);
@@ -91,4 +106,3 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer rc!=0 { ver rc; }
     ver tls227(TLS_CHACHA20,b,"cha_y ","cha_a ");
 }
-işlev kayit227(b: Dizi<dtam8>,i: tam32) -> Dizi<dtam8> { ver ssh_aralik(b,16*i,16); }
