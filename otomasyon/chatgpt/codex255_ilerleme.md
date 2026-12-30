@@ -32,3 +32,11 @@ Yalnız yerel commit. Ölçümler Linux'ta, elle çalıştırılan ikililer sini
   8,42 sn, LSP255 OK. İlk denemede araç dizinindeki adaş paket.py yüklendi,
   arama sırası düzeltildi. Birinci argüman yerine ikinci beklenince imza
   sınaması 0 != 1, make çıkış 2. Özgün kaynak geri kondu.
+  Bozma sonrası aynı kapı 8,97 sn, 0.
+- [x] Ek 2 · 19.28–19.30 · En yavaş üç işlem yeniden adlandırma, başvurular,
+  açılış. Aynı çekirdekte 1.002 konum 2.052,538 → 4,263 ve 1.050,255 → 4,137 ms.
+  800 işlevde 176,400 → 47,946 ve 133,805 → 48,069 ms. Açılış 74,728 → 69,748 ms.
+  Kısa kapı 9,91 sn. Ad dizini geçersizleştirmesini ve başvuru dolaşımını
+  bozmak 1 verdi. Gövde çakışması bozması ilkinde sessizdi, diğer denetim
+  de adı görüyordu. Son kullanımdan sonra aynı adı tanımlayan örnekte 1,
+  özgün 6/6.

@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from bicim_eslik import kisa
 from duzenle import kos
 from olc import olc
+from ek_olc import olc as cok_basvuru
 from paket import kur
 
 
@@ -18,6 +19,7 @@ def ana():
         komut = [giris, "--lsp"]
         for n in (100, 1000, 40000):
             olc(komut, n, 1)
+        cok_basvuru(komut)
         kos(komut)
     print("LSP255 OK")
 

@@ -72,14 +72,14 @@ def yazi(b, liste):
     return " ".join([b.satir[i][a:], *b.satir[i+1:j], b.satir[j][:z+len(ad)]])
 
 
-def yereller(liste, son):
+def kapsamlar(liste, son, aranan=None):
     kapsam = [{}]
     for param in parametreler(liste):
         for i, (a, p) in enumerate(param[:-1]):
             if param[i+1][0] == ":" and p <= son:
                 kapsam[0][a] = p
     once = ""
-    for a, p in liste:
+    for i, (a, p) in enumerate(liste):
         if p > son:
             break
         if a == "{":
@@ -90,8 +90,15 @@ def yereller(liste, son):
                 kapsam[0].clear()
         elif len(kapsam) > 1 and once in ("değişken", "sabit", "için") and AD.fullmatch(a):
             kapsam[-1][a] = p
+        if a == aranan:
+            yield i, {a: p for kat in kapsam for a, p in kat.items()}
         once = a
-    return {a: p for kat in kapsam for a, p in kat.items()}
+    if aranan is None:
+        yield None, {a: p for kat in kapsam for a, p in kat.items()}
+
+
+def yereller(liste, son):
+    return next(kapsamlar(liste, son))[1]
 
 
 def cagri(liste, yer):
@@ -112,7 +119,9 @@ def cagri(liste, yer):
 
 
 def ust(b):
-    return {a: (p, tur) for a, p, tur in b.ustler()}
+    if b.adlar is None:
+        b.adlar = {a: (p, tur) for a, p, tur in b.ustler()}
+    return b.adlar
 
 
 def modul(belgeler, uri, ad):
@@ -139,7 +148,7 @@ def disari(b, p):
     return False
 
 
-def coz(belgeler, uri, liste, i):
+def coz(belgeler, uri, liste, i, kapsam=None):
     a, p = liste[i]
     b = belgeler[uri]
     if i and liste[i-1][0] == ".":
@@ -153,7 +162,7 @@ def coz(belgeler, uri, liste, i):
         if not t or not disari(b, t[0]):
             return None
     else:
-        yerel = yereller(liste, p).get(a)
+        yerel = (yereller(liste, p) if kapsam is None else kapsam).get(a)
         if yerel:
             return uri, yerel, "yerel"
         t = ust(b).get(a)
@@ -205,16 +214,35 @@ def imza(belgeler, uri, liste, yer):
                 activeSignature=0, activeParameter=max(0, min(sira, len(params)-1)))
 
 
-def basvurular(belgeler, ad, hedef):
-    for uri, b in belgeler.items():
-        if uri != hedef[0] and hedef[2] == "yerel":
+def aday_bolumler(b, ad):
+    # Bir gövdeyi, adı kaç kez içerirse içersin yalnız bir kez çöz.
+    son = (-1, -1)
+    for n, s in enumerate(b.satir):
+        if n < son[0] or ad not in s:
             continue
-        for a, p in parcalar(b):
-            if a != ad:
+        for a, k in b.dizin[n][0]:
+            if a == ad and (n, k) > son:
+                liste = bolum(b, (n, k))
+                son = liste[-1][1]
+                yield liste
+
+
+def basvurular(belgeler, ad, hedef, yeni=None):
+    for uri, b in belgeler.items():
+        if hedef[2] == "yerel":
+            if uri != hedef[0]:
                 continue
-            liste = bolum(b, p)
-            if coz(belgeler, uri, liste, liste.index((a, p))) == hedef:
-                yield uri, p
+            bolumler = [bolum(b, hedef[1])]
+        else:
+            bolumler = aday_bolumler(b, ad)
+        for liste in bolumler:
+            if yeni and hedef[2] == "yerel" and any(a == yeni for a, _ in liste):
+                raise ValueError("Yeni ad gövdede kullanılıyor")
+            for i, kat in kapsamlar(liste, liste[-1][1], ad):
+                if coz(belgeler, uri, liste, i, kat) == hedef:
+                    if yeni in kat:
+                        raise ValueError("Yeni ad yerel bir adı gölgeler")
+                    yield uri, liste[i][1]
 
 
 def sorgu(belgeler, uri, tur, params):
@@ -238,8 +266,8 @@ def sorgu(belgeler, uri, tur, params):
     u, konum, _ = hedef
     if tur == "definition":
         return dict(uri=u, range=belgeler[u].aralik(konum, ad))
-    yerler = basvurular(belgeler, ad, hedef)
     if tur == "references":
+        yerler = basvurular(belgeler, ad, hedef)
         dahil = params.get("context", {}).get("includeDeclaration", True)
         return [dict(uri=v, range=belgeler[v].aralik(k, ad)) for v, k in yerler
                 if dahil or (v, k) != (u, konum)]
@@ -247,8 +275,6 @@ def sorgu(belgeler, uri, tur, params):
     if not AD.fullmatch(yeni) or yeni in SABIT or yeni in ust(belgeler[u]):
         raise ValueError("Geçersiz veya kullanılmış ad")
     degisim = {}
-    for v, k in yerler:
-        if yeni in yereller(bolum(belgeler[v], k), k):
-            raise ValueError("Yeni ad yerel bir adı gölgeler")
+    for v, k in basvurular(belgeler, ad, hedef, yeni):
         degisim.setdefault(v, []).append(dict(range=belgeler[v].aralik(k, ad), newText=yeni))
     return dict(changes=degisim)

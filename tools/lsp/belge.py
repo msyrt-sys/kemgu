@@ -79,7 +79,15 @@ class Belge:
         self.satir = bol(metin)
         self.dizin = []
         self.baslar = []
-        self.yenile(0, 0, len(self.satir))
+        self.adlar = None
+        durum = BAS
+        for i, s in enumerate(self.satir):
+            islem = kisa_tara if len(s) <= 512 and not durum[0] else tara
+            kayit = islem(s, durum)
+            self.dizin.append(kayit)
+            if kayit[1]:
+                self.baslar.append(i)
+            durum = kayit[2]
 
     def yenile(self, ilk, eski, yeni):
         durum = self.dizin[ilk-1][2] if ilk else BAS
@@ -102,6 +110,8 @@ class Belge:
         fark = yeni - eski
         a = bisect_left(self.baslar, ilk)
         b = bisect_left(self.baslar, i - fark)
+        if fark or b != a or baslar:
+            self.adlar = None
         if fark:
             self.baslar[a:] = baslar + [n + fark for n in self.baslar[b:]]
         else:
