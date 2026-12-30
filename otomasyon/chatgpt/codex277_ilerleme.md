@@ -18,3 +18,8 @@ seçtiğinde paralel koşum eki gereği test_secili çalıştırılmıyor.
   Kabukta fh_ozet 812.512.952 → 611.405.257. Birleşik ligde aynı
   işlev 230.839 komut arttı. Lig yaz_str ve yb 8.985.906 → 6.198.191.
   Seçici test_tumu. Tohumla bütün ara adımlar kuruldu.
+
+- [x] 4 · 02.47. Yapım 268 sn. Sabit nokta 16 sn, 377.772 satır,
+  754 tanı (624 hatalı). CPU 18, altı RSS örneğinin en yükseği.
+  Kabuk 126.808 → 126.796 KiB, derleyici 102.980 → 102.816 KiB.
+  Seçici test_tumu. derhiz250 ve lig276 geçti.
