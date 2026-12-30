@@ -42,3 +42,9 @@ Ham günlükler yerel build/d254 altında.
 6. 19.34 · calistir_masa254 ARM şemsiyesinde 60 sn sınırıyla
    kayıtlı. Hazır çekirdek ve önbellekle 4 sn, soğuk betik 29,38 sn.
    42/42 ve FAT, atlama yok.
+
+Ek tur 2. 19.35 · 13 hedef seçildi. ARM ve PC şemsiyeleri nedeniyle
+paralel koşum eki uyarınca yalnız istenen kapılar çalıştırılıyor.
+Dosyalar'da açık istemin çubuğunu tazeleme ile taşıma 113537408 →
+22752609, çoklu taşıma 76898009 → 30498688, ad değiştirme 62022001 →
+21582179 kullanıcı komutu. calistir_masa254 27 sn, 42/42 ve FAT.

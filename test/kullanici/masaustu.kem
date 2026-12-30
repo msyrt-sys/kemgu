@@ -3074,6 +3074,17 @@ işlev belge_hucre_farki(h: &değişken MasaHasar,m: &PencereMasa,t: &MasaTermin
         y=y+1;
     }
 }
+// Açık kalan istemde yalnız araç çubuğu değişir. Alçak pencere
+// ve istemin açılış/kapanışı normal pencere çizimini kullanır.
+işlev masa_istem_ciz(h: &değişken MasaHasar,m: &PencereMasa,t: &MasaTerminal,taban: tam64,baglam: tam64) -> mantıksal {
+    için p: m.pencereler {
+        eğer p.kimlik==m.odak ve masa_ic_ust(p,t)==IC_UST {
+            masa_hasar_ekle(h,m,masa_dikdortgen(p.x,p.y+ARAC_UST,p.gen,IC_UST-ARAC_UST));
+            ver masa_arka_ciz(h,m,baglam);
+        }
+    }
+    ver masa_odak_ciz(h,m,taban,baglam);
+}
 işlev masa_odak_ciz(h: &değişken MasaHasar, m: &PencereMasa, taban: tam64, baglam: tam64) -> mantıksal {
     eğer h.taban==0 { ver masa_ciz(m,taban,baglam); }
     için p: m.pencereler {
@@ -11160,7 +11171,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 değişken eski_kutu: tam32=t.kutu.tur;
                 değişken istem_vardi: mantıksal=masa_istem(&t);
                 değişken fark: mantıksal=h.taban!=0 ve t.geri==0;
-                eğer fark { belge_hucreleri_al(&değişken h,&t.konsol); }
+                eğer fark ve değil istem_vardi { belge_hucreleri_al(&değişken h,&t.konsol); }
                 değişken yol: metin="";
                 değişken eski_arac: tam32=dizi_boyut(masa_eylemler(&t));
                 değişken yapistir: mantıksal=mod==2 ve kod==47 ve t.dosya.islem==0 ve değil t.dosya.cop;
@@ -11205,7 +11216,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 değilse { yol=dosya_tus(&değişken t,kod,sis_alan(olay,2),is); }
                 dosya_ciz(&değişken t);
                 dizi_yaz(oturumlar,no,t);
-                eğer fark ve eski_arac==dizi_boyut(masa_eylemler(&t)) ve değil istem_vardi ve değil masa_istem(&t) ve t.kutu.tur==0 ve eski_kutu==0 {
+                eğer fark ve istem_vardi ve masa_istem(&t) ve t.kutu.tur==0 ve eski_kutu==0 {
+                    eğer değil masa_istem_ciz(&değişken h,&m,&t,olay+64,baglam) { ver 3; }
+                } değilse eğer fark ve eski_arac==dizi_boyut(masa_eylemler(&t)) ve değil istem_vardi ve değil masa_istem(&t) ve t.kutu.tur==0 ve eski_kutu==0 {
                     belge_hucre_farki(&değişken h,&m,&t);
                     eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
                 } değilse eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
