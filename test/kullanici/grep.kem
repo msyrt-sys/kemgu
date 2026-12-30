@@ -123,13 +123,14 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
                     eğer k==110 { a.numara=doğru; }
                     değilse eğer k==105 { a.duyarsiz=doğru; }
                     değilse eğer k==118 { a.ters=doğru; }
-                    değilse { ver mt_hata("HATA ara [-niv] desen [dosya]"); }
+                    değilse { ver mt_hata("HATA grep Bilinmeyen seçenek. -n, -i veya -v kullanın."); }
                     j=j+1;
                 }
             }
         }
     }
-    eğer argc<i+1 veya argc>i+2 { ver mt_hata("HATA ara [-niv] desen [dosya]"); }
+    eğer argc<i+1 { ver mt_hata("HATA grep Desen eksik. grep [-niv] desen [dosya] yazın."); }
+    eğer argc>i+2 { ver mt_hata("HATA ara [-niv] desen [dosya]"); }
     değişken desen: metin=sis_argv(argv,i);
     eğer metin_uzunluk(desen)>128 { ver mt_hata("HATA grep Desen çok uzun. En çok 128 bayt kullanın."); }
     eğer a.duyarsiz { desen=grep_duyarsiz(desen); }

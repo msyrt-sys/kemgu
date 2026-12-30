@@ -14,3 +14,8 @@ Paralel koşum eki tam, geniş ve dayanıklılık takımlarını yasaklıyor.
 
    x86_64'te baslat öneki komut ve joker ayrımından önce çıkarıldı.
    Üretim kabuğu 2ccfb706e75e ile 40/40 + 40/40, 11,36 sn.
+
+2. 20.56 · Açılmayan dosya ile bozuk -n ayrıldı. grep bilinmeyen
+   seçenek ve eksik desen için ayrı yol gösteriyor. Önce 38/40,
+   her mimaride dört ileti reddi. Sonra 40/40, 17,87 sn.
+   Bozuk sayı ve üst sınır tanıları korundu. Seçim test_tumu.
