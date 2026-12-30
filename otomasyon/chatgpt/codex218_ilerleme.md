@@ -39,3 +39,10 @@ kaydırma 6935338 → 6077201 komut. 31752 bayt hücre taşındı.
 12 RGB eşliği. Ayrı ELF bozmaları yanlış satır kaynağı (138,196), önbellek
 isabetinde sıfır en (136,632), boş glif (52,51) noktalarında kırmızı.
 Seçici test_tumu önerdi, çalıştırılmadı.
+
+## 5 • Altı uygulama
+
+09.11 • ARM64 43/43 tam ekran RGB ve uygulama durumları geçti.
+1000 gerçek girdi ve f999 doğrulandı. Tek geçici ELF'te altı uygulamada
+ayrı bozmalar yapıldı. Zorunlu altı ret ve üç devam hatası görüldü.
+Seçici test_tumu önerdi, başlatılmadı.

@@ -29,6 +29,52 @@ OLAY = {
     'sec': tus(336),
     'resim': 'ac135=MENU_GORUNTULEYICI; yol135="/ev/is/a.png";',
 }
+# Kısayolun işlendiği uygulama durumu, sonraki olay verilmeden sınanır.
+KONTROL = {
+    'uygulama': 't218.tur==MENU_TERMINAL',
+    'belge': 't218.tur==MENU_DUZENLE ve t218.belge.t.boy>10000',
+    'yaz': 't218.belge.t.kirli ve t218.belge.t.yer==1',
+    'kaydir': 't218.belge.t.ust>0',
+    'liste': 'dizi_boyut(t218.dosya.girdiler)==1000',
+    'resim': 'resim_mi(t218.belge.yol) ve t218.kutu.tur==0',
+}
+TUSLAR = {
+    'resim_kopya': (tus(46, mod=2), 'kag_esit(pano,"/ev/is/a.png")'),
+    'son_resim': (tus(335), 'belge_uzanti(t218.belge.yol,"png") ve t218.galeri.sec==1'),
+    'ilk_resim': (tus(327), 'kag_esit(t218.belge.yol,"/ev/is/a.png")'),
+    'ayar': ('ac135=MENU_AYARLAR;', 't218.tur==MENU_AYARLAR'),
+    'ayar_son': (tus(335), 'erisim.sec>=16'),
+    'ayar_bas': (tus(327), 'erisim.sec==0'),
+    'ayar_alt': (tus(336), 'erisim.sec==1'),
+    'ayar_yol': (tus(336), 'erisim.sec==2'),
+    'alan': (tus(28), 'erisim.duzen==2'),
+    'yol_yapistir': (tus(47, mod=2), 'kag_esit(erisim.girdi,"/ev/is/a.png")'),
+    'yol_geri': (tus(44, mod=2), 'metin_uzunluk(erisim.girdi)==0'),
+    'iptal': (tus(1), 'erisim.duzen<0'),
+    'izle': ('ac135=MENU_IZLEYICI;', 't218.tur==MENU_IZLEYICI'),
+    'son_pid': (tus(335), 't218.gorev.sec>0 ve t218.gorev.sec==masa_son_pid(&t218)'),
+    'pid': (tus(46, mod=2), 'kag_esit(pano,tam_metin(t218.gorev.sec))'),
+    'komut': ('ac135=MENU_TERMINAL;', 't218.tur==MENU_TERMINAL'),
+    'harf': (tus(30, 97), 'kag_esit(satir_metni(t218.duzen),"a")'),
+    'tum': (tus(30, mod=2), 'satir_secili(&t218.duzen,0)'),
+    'kopyala': (tus(46, mod=2), 'kag_esit(pano,"a")'),
+    'degistir': (tus(48, 98), 'kag_esit(satir_metni(t218.duzen),"b")'),
+    'geri': (tus(44, mod=2), 'kag_esit(satir_metni(t218.duzen),"a")'),
+    'yapistir': (tus(47, mod=2), 'kag_esit(satir_metni(t218.duzen),"aa")'),
+    'ac': ('ac135=MENU_DUZENLE; yol135="/ev/is/k.txt";', 't218.belge.t.boy==3'),
+    'tum_belge': (tus(30, mod=2), 't218.belge.sec==0 ve t218.belge.t.yer==3'),
+    'metin': (tus(47, mod=2), 't218.belge.t.boy==1'),
+    'geri_al': (tus(44, mod=2), 't218.belge.t.boy==3'),
+    'bos_secim': (tus(46, mod=2), 'kag_esit(t218.belge.ileti,"Önce metin seçin")'),
+    'dizin': ('ac135=MENU_DOSYALAR; cwd218="/ev/liste";', 'dizi_boyut(t218.dosya.girdiler)==1000'),
+    'son': (tus(335), 't218.dosya.sec==999 ve kag_esit(dizi_al(t218.dosya.girdiler,999).ad,"f999")'),
+    'geri_sayfa': (tus(329), 't218.dosya.sec>0 ve t218.dosya.sec<999'),
+    'bas': (tus(327), 't218.dosya.sec==0'),
+}
+for ad, (olay, kosul) in TUSLAR.items():
+    OLAY[ad] = olay
+    KONTROL[ad] = kosul
+
 
 
 def oku(p):
@@ -98,7 +144,6 @@ işlev tam218_mi() -> mantıksal { güvensiz { ver tam218_acik; } }
         bekleme += """
                 değişken iz218: tam64=h.iz;
                 h.iz=0; güvensiz { tam218_acik=doğru; }
-                değişken t218: MasaTerminal=dizi_al(oturumlar,m.odak-1);
                 eğer t218.tur==MENU_DUZENLE {
                     belge_satirlar(&değişken t218,is);
                     dizi_yaz(oturumlar,m.odak-1,t218);
@@ -114,10 +159,14 @@ işlev tam218_mi() -> mantıksal { güvensiz { ver tam218_acik; } }
     for i, o in enumerate(OLAY.values()):
         kod = o if isinstance(o, str) else ' '.join(f'term_sayi_koy(olay,{j},{v});' for j, v in enumerate(o) if v)
         olaylar.append(f'{i}=>{{ {kod} }}')
+    kontroller = [f'{i}=>{{ eğer değil ({KONTROL[ad]}) {{ kag_satir("HATA218 {ad}"); ver 80; }} }}'
+                  for i, ad in enumerate(OLAY, 1) if ad in KONTROL]
     giris = '''
         değilse {
             eğer sira135>0 {
                 masa_profil_saat();
+                değişken t218: MasaTerminal=dizi_al(oturumlar,m.odak-1);
+                eşleş sira135 { KONTROLLER _=>{} }
                 sis_metin("IS218 ");
                 sis_metin(masa_izleme_sayi(sira135,yazi218));
                 değişken i218: tam64=0;
@@ -141,7 +190,7 @@ işlev tam218_mi() -> mantıksal { güvensiz { ver tam218_acik; } }
                 _=>{ ver 79; }
             }
 '''.replace('BEKLE', bekleme if rgb else '').replace('==SON ', f'=={len(OLAY)} ').replace('OLAY', '\n'.join(olaylar))
-    return degis(s, 'değilse { r=sis_terminal_olay(olay,ms); }', giris+ac)
+    return degis(s, 'değilse { r=sis_terminal_olay(olay,ms); }', giris.replace('KONTROLLER', '\n'.join(kontroller))+ac)
 
 
 def eklenti(w, adlar=OLAY):
@@ -178,16 +227,21 @@ def eslik(ad, ham, tam):
         raise AssertionError((ad, 'ilk fark', i%1280, i//1280))
 
 
-def kos(w, arm, s, rgb=False):
+def kos(w, arm, s, rgb=False, ret=None):
     p = w/'masaustu.kem'
-    p.write_text(kaynak(s, rgb), encoding='utf-8', newline='')
+    program = kaynak(s, rgb)
+    if ret:
+        assert program.count('HATA218 ') == len(KONTROL)
+        program = program.replace('HATA218 ', 'RET218 ').replace('"); ver 80; } }', '"); } }')
+        assert 'ver 80; } }' not in program
+    p.write_text(program, encoding='utf-8', newline='')
     elf = w/'masaustu.elf'
     m.derle('build/codegen', p, elf, arm=arm)
     ek, say = eklenti(w)
     veri = {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
             'liste': {f'f{i:03}': b'' for i in range(1000)},
             'is': {'not.txt': ''.join(f'{i:04} Güneşli bir gün {i*i}\n' for i in range(512)).encode(),
-                   'a.png': m.PNG[1]}, 'bin' if arm else '': {elf.name: elf.read_bytes()}}
+                   'a.png': m.PNG[1], 'b.png': m.PNG[1], 'k.txt': 'ağ'.encode()}, 'bin' if arm else '': {elf.name: elf.read_bytes()}}
     if arm:
         img = Path('build/kem_os.img').resolve()
         disk = m.disk_kur(w, veri, yonetici=True)
@@ -214,7 +268,7 @@ def kos(w, arm, s, rgb=False):
 
         def oku_seri():
             b = seri.read_bytes().split(b'KABUK_HAZIR')[-1]
-            if b'PANIK' in b:
+            if b'PANIK' in b or b'HATA218' in b:
                 raise AssertionError(b[-500:])
             return b
 
@@ -235,6 +289,10 @@ def kos(w, arm, s, rgb=False):
         except Exception:
             print(seri.read_bytes()[-700:])
             raise
+    if ret:
+        redler = {ad.decode() for ad in re.findall(rb'RET218 (\w+)\n', b)}
+        assert ret <= redler, (ret, redler)
+        print('KIRMIZI', sorted(redler))
     sonuc = {}
     for i, (ad, (n, agir), sat) in enumerate(zip(OLAY, say(), re.findall(rb'IS218 (\d+) (\d+) (\d+) (\d+) (\d+)\n', b), strict=True), 1):
         no, ekran, kopya, alan, adet = map(int, sat)
