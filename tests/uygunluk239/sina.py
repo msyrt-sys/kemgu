@@ -5,7 +5,7 @@ import tempfile
 import time
 
 from madde import DIZIN, TANIM, dogrula
-from tanik import DER, katalog, kos
+from tanik import DER, YENI, katalog, kos
 import ayrisma
 from kahin import beklenti, karsilastir, calistir
 from rapor import rapor
@@ -31,6 +31,8 @@ def baglar(veri, metin, kat):
             olumsuz.append(ad)
         if any(ad not in kat or kat[ad].kod for ad in adlar):
             raise ValueError(f"{madde} kabul örneği yanlış {kabul}")
+        if all(kat[ad].yol for ad in adlar):
+            raise ValueError(f"{madde} çalıştırılabilir örneksiz")
         if len(set(adlar + olumsuz)) != len(adlar + olumsuz):
             raise ValueError(f"{madde} yinelenen örnek")
         anilan = set(re.findall(r"\b([A-Z]+\d{3}[a-z]?)(?![a-zA-Z0-9])", veri.get(madde, "")))
@@ -40,6 +42,11 @@ def baglar(veri, metin, kat):
         tablo[madde] = adlar, olumsuz
     if tablo.keys() != veri.keys():
         raise ValueError(f"Madde ile örnek farklı {sorted(veri.keys() ^ tablo.keys())}")
+    zorunlu = {ad for grup in YENI for ad, _ in grup()}
+    zorunlu.update(ad for ad in kat if ad.startswith("DT-"))
+    bos = zorunlu - {ad for cift in tablo.values() for yon in cift for ad in yon}
+    if bos:
+        raise ValueError(f"Maddeye bağlanmayan örnekler {sorted(bos)}")
     return tablo
 
 
@@ -59,7 +66,7 @@ def yaz(dizin, o):
 
 # Bir bildirim birkaç ihlal taşıyabilir. Ardışık aynı kodlar da korunur.
 EK_TANI = {
-    "özellik-adı-ret": "T031",
+    "özellik-adı-ret": "T031", "sıradan-tip-ret": "L001",
     "DT-BEL-004#2": "E012", "DT-ES-001#2": "DRF006", "DT-SOZ-003#6": "L014",
     "DT-SOZ-003#7": "P071", "DT-SOZDIZIM-003#3": "E012", "kopyalanan-ret": "G006",
     "lineer-ret": "L001", "miras-ret": "T016", "uye-ret": "T001", "yorum-ret": "P071",
@@ -100,10 +107,14 @@ def llvm_ret(ir, konum):
 
 def sozcuk(dizin):
     yol = dizin / "soz.kem"
-    yol.write_bytes(b"1..2 -3\n")
+    anahtarlar = re.findall(r"^\| (\w+) \| ([A-Z_]+) \|$", (TANIM.parent / "anahtar.md").read_text(
+        encoding="utf-8"), re.M)
+    if len(dict(anahtarlar)) != 46:
+        raise ValueError("DT-SOZ-001.12 anahtar sayısı")
+    yol.write_bytes((" ".join(ad for ad, _ in anahtarlar) + "\n1..2 -3\n").encode())
     d = kos(DER, "--token", yol)
     if d.returncode or [s.partition("\t")[0] for s in d.stdout.decode().splitlines()] != [
-            "TAMSAYI", "ARALIK", "TAMSAYI", "EKSI", "TAMSAYI", "DOSYA_SONU"]:
+            *(tur for _, tur in anahtarlar), "TAMSAYI", "ARALIK", "TAMSAYI", "EKSI", "TAMSAYI", "DOSYA_SONU"]:
         raise ValueError(f"DT-SOZ-002.05/06 {d.stdout!r}")
 
 

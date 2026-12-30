@@ -42,6 +42,16 @@ class Bozma(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "örneği"):
                 baglar(self.veri, self.tablo.replace(eski, yeni, 1), self.kat)
 
+    def test_yurutme(self):
+        eski = "k338552682,görünürlük"
+        self.assertIn(eski, self.tablo)
+        with self.assertRaisesRegex(ValueError, "çalıştırılabilir"):
+            baglar(self.veri, self.tablo.replace(eski, "k338552682"), self.kat)
+
+    def test_sahipsiz(self):
+        with self.assertRaisesRegex(ValueError, "bağlanmayan örnekler"):
+            baglar(self.veri, self.tablo.replace(",DT-SOZ-001#3:L012", ""), self.kat)
+
     def test_belge_ciktisi(self):
         ad = "DT-SOZ-002#1"
         with self.assertRaisesRegex(ValueError, "kâhin"):

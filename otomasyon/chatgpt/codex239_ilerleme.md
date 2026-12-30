@@ -63,3 +63,18 @@ Bölüm 4 seçili koşumu 143 sn, rc=2, atlama 0, HIZ175. Bölüm 5 ve
 6 için seçili koşumlar 6 ve 9 sn, rc=2, atlama 0. Yeni mk eklendiği
 için KAPI_YUZEY_HARITASI güncel değil. Paralel koşum ekine göre en
 son yenilenecek. Kayıt, kapsam ve tarif denetimi 4 sn, rc=0.
+- Kapsam denetimi 14.50 · Yalnız tip parçası olan MOD-002.10 ve
+  BEL-002.13'e yürütülen çift de eklendi. Altı kaynak numarası ve
+  tip eşleşmesi, 46 anahtarın dökümü, işlev parametre sırası, kullanılmayan
+  yük ve sayısal sınırlar eklendi. Geçerli başka numarayla açıkça
+  yazılmış kaynak tipi uyuşmazsa T001, sabit olmayan numara CP004.
+  Bozma sonucu tek yürütmeyi kaldırmak ve bir belge örneğini sahipsiz
+  bırakmak kırmızı. 500 maddede 318 kabul ve 264 ret, 316 yürütme,
+  18 beklenen panik, 11 bozma testi, 23,97 sn. Yeni 111 örneğin ve
+  belgedeki 153 örneğin tamamı en az bir maddeye bağlı.
+
+İlk kapanış denetiminde belge154 için örnekler dizin kaydı ve
+`--dosya`, sabotaj158 için bayat envanter görüldü. Üç belgenin taban
+içeriği bellekte okunarak belge154'ün aynı yedi hatası doğrulandı.
+`tests/belge154/sabotaj.py` ayrı koşuldu, rc=0. Kapi178 10 test ve
+4 bozma, dil tanımı ve belge bağları geçti.

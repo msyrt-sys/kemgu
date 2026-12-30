@@ -229,9 +229,46 @@ genel işlev oku() -> tam32 { güvensiz { ver x; } }
 """), "küresel değişken", "genel küresel değişken", "P051", "2\n")
 
 
+def tamamlayici():
+    # İki tip parçasının yanında aynı kuralları çalışan birer çağrıyla da sına.
+    govde = ana("değişken k = m::kur(); yazdir_tam(k.a);", "kullan m;\n")
+    for acik in (True, False):
+        erisim = "genel " if acik else ""
+        kod = "genel yapı K { " + erisim + "a: tam32; } genel işlev kur() -> K { ver K { a: 6 }; }"
+        ad = "görünürlük" if acik else "görünürlük-ret"
+        yield ad, Tanik(govde, "" if acik else "T045", "6\n" if acik else "", moduller={"m.kem": kod})
+    yield from cift("sıradan-tip", ana("""// Biletin içeriği açılınca sıradan argüman olabilir.
+değişken t: tekkez<tam32> = tekkez_olustur(7);
+yazdir_tam(al(kullan(t)));""", "işlev al<T>(x: T) -> T { ver x; }\n"),
+                    "yazdir_tam(al(kullan(t)))", "yazdir_tam(kullan(al(t)))", "LR002", "7\n")
+    yield from cift("imza", ana("""değişken f: işlev(tam32,tam64) -> tam32 = al;
+yazdir_tam(f(1,2));""", "işlev al(x: tam32, y: tam64) -> tam32 { ver x; }\n"),
+                    "işlev(tam32,tam64)", "işlev(tam64,tam32)", "T001", "1\n")
+    yield from cift("yük-boş", ana("eşleş tamam(42) { tamam(n) => { yazdir_tam(n); } hata(_) => {} }"),
+                    "hata(_) => {}", "hata(e) => { yazdir_tam(e+1); }", "T014", "42\n")
+    yield from cift("dal", ana("eğer doğru { yazdir_tam(1); }"), "doğru", "3", "T021", "1\n")
+    yield from cift("kopya-dizi", ana("değişken d: Dizi<tam32> = [1]; yaz(d); yazdir_tam(d[0]);",
+                                    "işlev yaz(d: Dizi<tam32>) { d[0] = 2; d = [3]; }\n"),
+                    "d = [3]", "d = [yanlış]", "T013", "2\n")
+    yield from cift("kısaltma", ana("değişken n: tam8 = 127; yazdir_tam((n+1) olarak tam32);"),
+                    "127", "128", "T043", f"{-2**7}\n")
+    yield from cift("bölüm", ana("değişken n: tam32 = -7; yazdir_tam(n/2); yazdir_tam(n%2);"),
+                    "n/2", 'n/"2"', "T003", "-3\n-1\n")
+    yield from cift("geçersiz-dosya", ana('değişken f = dosya_gecersiz(); dosya_kapat(f); yazdir_tam(dosya_bayt_oku(f));'),
+                    "dosya_kapat(f)", "dosya_kapat(1)", "T001", "-2\n")
+    # Numaraları ayrı ayrı sınarken hiçbir aygıta veya dosyaya erişme.
+    for i, tip in enumerate(("Dosya", "Soket", "Bellek", "Donanim", "OTP_Anahtar", "MMIO"), 1):
+        yield from cift("kaynak-" + tip, ana(f"""// Yalnız kaynak numarası ile izin tipinin uyumunu sına.
+değişken y: yetki<{tip}> = yetki_olustur({i}, 3);
+geri_al(y);"""), f"({i}, 3)", f"({i % 6 + 1}, 3)", "T001")
+
+
+YENI = (ekler, ikinci_tur, ucuncu_tur, tamamlayici)
+
+
 def katalog():
     sonuc = {}
-    for grup in (oncekiler, ekler, ucuncu_tur, ikinci_tur):
+    for grup in (oncekiler, *YENI):
         for ad, o in grup():
             if ad in sonuc or not o.kaynak.strip():
                 raise ValueError(f"{ad} çift ad veya boş program")

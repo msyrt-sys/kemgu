@@ -57,17 +57,17 @@ def iz(cumle):
 
 
 def dogrula(metin):
-    maddeler_metin = maddeler(metin)
-    veri = maddeler_metin.copy()
+    veri = maddeler(metin)
+    kalan = veri.copy()
     baslik, *satirlar = (DIZIN / "kimlik.tsv").read_text(encoding="utf-8").splitlines()
     if baslik != "madde\tcümle başı\tsha256" or len(satirlar) != len(veri):
         raise ValueError("Madde sayısı veya başlık değişti")
     for satir in satirlar:
         ad, bas, ozet = satir.split("\t")
-        metin = veri.pop(ad, "")
-        if not metin or iz(metin) != ozet or bas != " ".join(metin.split()[:5]):
+        cumle = kalan.pop(ad, "")
+        if not cumle or iz(cumle) != ozet or bas != " ".join(cumle.split()[:5]):
             raise ValueError(f"{ad} cümle değişti veya kimlik kaydı geçersiz")
-    return maddeler_metin
+    return veri
 
 
 if __name__ == "__main__":
