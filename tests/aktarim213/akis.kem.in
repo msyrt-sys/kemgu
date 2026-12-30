@@ -1,0 +1,56 @@
+// Her blok farklı. Python karşı uç aynı sözcükleri little-endian paketler.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(16384);
+    eğer argc!=3 veya p==0 { ver 10; }
+    değişken adet: tam64=kag_sayi(sis_argv(argv,1),1024);
+    değişken kisa: tam64=kag_sayi(sis_argv(argv,2),1000);
+    değişken fd: tam64=kag_ad_ile_bagla("10.0.2.100",9213,1);
+    eğer fd<0 { ver 11; }
+    değişken i: tam64=0;
+    değişken bas: tam64=masa_profil_saat();
+    iken i<16 {
+        sis_bayt_koy(p,i olarak tam32);
+        eğer sis_gonder(fd,p,1)!=1 veya sis_al(fd,p,1)!=1 veya sis_bayt_al(p)!=(i olarak tam32) { ver 12; }
+        i=i+1;
+    }
+    bildir("tur ",bas);
+    sis_bayt_koy(p,42);
+    i=0; bas=masa_profil_saat();
+    eğer sis_gonder(fd,p,1)!=1 { ver 13; }
+    iken i<adet {
+        değişken j: tam64=0;
+        iken j<16384 {
+            değişken n: tam64=sis_al(fd,p+j,16384-j);
+            eğer n<=0 { ver 14; }
+            j=j+n;
+        }
+        j=0;
+        iken j<2048 {
+            eğer sis_alan(p,j)!=(2048*i+j)*1000000007 { ver 15; }
+            j=j+1;
+        }
+        i=i+1;
+    }
+    bildir("al ",bas);
+    i=0; bas=masa_profil_saat();
+    iken i<adet {
+        değişken j: tam64=0;
+        iken j<2048 { kag_koy(p,j,(2048*i+j)*1000000007); j=j+1; }
+        eğer kag_hepsini_yaz(fd,p,16384)!=16384 { ver 16; }
+        i=i+1;
+    }
+    eğer sis_al(fd,p,1)!=1 veya sis_bayt_al(p)!=255 { ver 17; }
+    bildir("yaz ",bas);
+    eğer sis_kapat(fd)!=0 { ver 18; }
+    i=0; bas=masa_profil_saat();
+    iken i<kisa {
+        fd=kag_ad_ile_bagla("10.0.2.100",9213,1);
+        eğer fd<0 { ver 19; }
+        sis_bayt_koy(p,(i&255) olarak tam32);
+        eğer sis_gonder(fd,p,1)!=1 veya sis_al(fd,p,1)!=1 veya sis_bayt_al(p)!=((i&255) olarak tam32) { ver 20; }
+        eğer sis_kapat(fd)!=0 { ver 21; }
+        i=i+1;
+    }
+    bildir("kisa ",bas);
+    ver 0;
+}
