@@ -8,12 +8,14 @@ genel yapı Oznitelik { genel ad: metin; genel icerik: metin; }
 genel yapı Belirtec {
     genel ad: metin; genel kapat: mantıksal;
     genel yazi: metin; genel alanlar: Dizi<Oznitelik>;
+    // Metin görünümü, UTF-8 kopyası yerine çözülmüş skaler aralığını okur.
+    genel bas: tam32; genel son: tam32;
 }
 genel yapı Akis { genel liste: Dizi<Belirtec>; genel stil: metin; genel parcalar: Dizi<metin>; genel tani: tam32; genel adim: tam32; }
 
 genel işlev belirtec(ad: metin) -> Belirtec {
     değişken a: Dizi<Oznitelik> = [];
-    ver Belirtec { ad:ad, kapat:yanlış, yazi:"", alanlar:a };
+    ver Belirtec { ad:ad, kapat:yanlış, yazi:"", alanlar:a, bas:0, son:0 };
 }
 genel işlev bul(t: Belirtec, ad: metin) -> tam32 {
     ver alan_bul(t.alanlar,ad);
@@ -72,8 +74,7 @@ işlev basvuru(k: Dizi<tam32>, i: tam32, bit: tam32) -> Basvuru {
 
 // Etiket tarayıcısı bu aralığı bitirdi. Yalnız tüketilmiş kodların
 // üzerine yaz. Karakter başvurusu en fazla bir kod noktası verir.
-işlev cozum(k: Dizi<tam32>, i: tam32, son: tam32) -> metin {
-    değişken bas: tam32=i;
+işlev cozum_sonu(k: Dizi<tam32>, i: tam32, son: tam32) -> tam32 {
     iken i<son ve k[i]!=38 { i=i+1; }
     değişken yaz: tam32=i;
     iken i<son {
@@ -86,7 +87,19 @@ işlev cozum(k: Dizi<tam32>, i: tam32, son: tam32) -> metin {
         dizi_yaz(k,yaz,c);
         yaz=yaz+1;
     }
-    ver kes(k,bas,yaz,yanlış);
+    ver yaz;
+}
+
+işlev cozum(k: Dizi<tam32>, i: tam32, son: tam32) -> metin {
+    ver kes(k,i,cozum_sonu(k,i,son),yanlış);
+}
+
+işlev yazi_ekle(a: &değişken Akis, k: Dizi<tam32>, bas: tam32, son: tam32, yalin: mantıksal) {
+    değişken y: Belirtec=belirtec("");
+    eğer yalin {
+        y.bas=bas; y.son=cozum_sonu(k,bas,son);
+    } değilse { y.yazi=cozum(k,bas,son); }
+    dizi_ekle(a.liste,y);
 }
 
 işlev ad_sonu(c: tam32) -> mantıksal { ver c < 0 veya ara(c) veya c == 47 veya c == 62; }
@@ -148,14 +161,17 @@ genel işlev buyuk_tara(b: Dizi<dtam8>) -> Akis {
 }
 // Metin görünümü DOM kurmaz. Her belirteç en az bir girdi baytı
 // tüketir. DOM düğüm bütçesi yoğun bir belgeyi ortasında kesmemeli.
-genel işlev metin_tara(b: Dizi<dtam8>) -> Akis {
-    ver tara_sinirli(b,BUYUK_BAYT,dizi_boyut(b));
+genel işlev metin_tara(k: Dizi<tam32>) -> Akis {
+    ver tara_kodlar(k,dizi_boyut(k),doğru);
 }
 işlev tara_sinirli(b: Dizi<dtam8>, bayt: tam32, adet: tam32) -> Akis {
-    değişken k: Dizi<tam32> = kodlar_sinirli(b,bayt);
+    değişken a: Akis=tara_kodlar(kodlar_sinirli(b,bayt),adet,yanlış);
+    eğer dizi_boyut(b)>bayt { a.tani=a.tani+1; }
+    ver a;
+}
+işlev tara_kodlar(k: Dizi<tam32>, adet: tam32, yalin: mantıksal) -> Akis {
     değişken l: Dizi<Belirtec> = [];
     değişken a: Akis = Akis { liste:l, parcalar:[], stil:"", tani:0, adim:0 };
-    eğer dizi_boyut(b) > bayt { a.tani = 1; }
     değişken i: tam32 = 0;
     değişken n: tam32 = dizi_boyut(k);
     değişken ham: metin = "";
@@ -166,8 +182,7 @@ işlev tara_sinirli(b: Dizi<dtam8>, bayt: tam32, adet: tam32) -> Akis {
             iken i < n ve değil (k[i] == 60 ve bak(k,i+1) == 47 ve baslar(k,i+2,ham)
                     ve ad_sonu(bak(k,i+2+metin_uzunluk(ham)))) { i = i+1; }
             eğer bas < i ve (metin_esit(ham,"title") veya metin_esit(ham,"textarea")) {
-                değişken y: Belirtec = belirtec("");
-                y.yazi = cozum(k,bas,i); dizi_ekle(a.liste,y);
+                yazi_ekle(&değişken a,k,bas,i,yalin);
             }
             // RAWTEXT içeriğini DOM metni yapmadan T2 için sakla.
             eğer metin_esit(ham,"style") ve bas < i {
@@ -200,8 +215,7 @@ işlev tara_sinirli(b: Dizi<dtam8>, bayt: tam32, adet: tam32) -> Akis {
             } değilse {
                 bas = i;
                 iken i < n ve değil aci(k,i) { i = i+1; }
-                değişken y: Belirtec = belirtec("");
-                y.yazi = cozum(k,bas,i); dizi_ekle(a.liste,y);
+                yazi_ekle(&değişken a,k,bas,i,yalin);
             }
         }
     }

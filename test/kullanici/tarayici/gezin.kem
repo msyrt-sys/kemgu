@@ -1,11 +1,11 @@
 kullan drivers::uygulama::html_metin::{ HtmlBelge, HtmlHarf, html_belge_bos, HTML_BASLIK, HTML_KOD, HTML_KALIN, HTML_EGIK };
-kullan test::kullanici::tarayici::kaynak::{ ara };
+kullan test::kullanici::tarayici::kaynak::{ ara, kodlar_sinirli, kes };
 kullan test::kullanici::tarayici::dom::{ Belge, biri };
 kullan test::kullanici::tarayici::html::{ nitelik, bul, metin_tara };
 kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf };
 kullan drivers::uygulama::bul::{ bul_harf };
 kullan drivers::ortak::utf8::{ utf8_coz };
-kullan test::kullanici::tarayici::butce::{ ARAMA_BAYT };
+kullan test::kullanici::tarayici::butce::{ ARAMA_BAYT, BUYUK_BAYT };
 
 genel işlev parca(s: metin) -> metin {
     değişken i: tam32 = 0;
@@ -110,7 +110,8 @@ genel işlev metin_sayfa(b: Dizi<dtam8>, capalar: Dizi<Capa>) -> HtmlBelge {
     değişken hucre: mantıksal=yanlış;
     değişken liste: Dizi<tam32> = [];
     değişken kat: tam32=0;
-    için t: metin_tara(b).liste {
+    değişken k: Dizi<tam32> =kodlar_sinirli(b,BUYUK_BAYT);
+    için t: metin_tara(k).liste {
         değişken a: metin=t.ad;
         değişken kapat: mantıksal=t.kapat;
         değişken bicim: tam32=h*HTML_BASLIK;
@@ -121,9 +122,12 @@ genel işlev metin_sayfa(b: Dizi<dtam8>, capalar: Dizi<Capa>) -> HtmlBelge {
         eğer derinlik>0 {
             eğer a==gizli { derinlik=sayac(derinlik,kapat); }
         } değilse eğer a=="" {
-            eğer baslik { d.baslik=t.yazi; }
+            eğer baslik { d.baslik=kes(k,t.bas,t.son,yanlış); }
             değilse {
-                için c: utf8_coz(t.yazi) {
+                değişken p: tam32=t.bas;
+                iken p<t.son {
+                    değişken c: tam32=k[p];
+                    p=p+1;
                     eğer pre==0 ve ara(c) { bos=doğru; }
                     değilse {
                         eğer bos ve son_kod(d)!=10 { ekle(d,32,bicim,bag); }
