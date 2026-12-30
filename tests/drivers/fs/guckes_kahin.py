@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
+import os
 from pathlib import Path
 import random
 import shutil
@@ -28,6 +29,16 @@ YAZI = b'TOHUMLU-KESINTI-23'
 SON = ESKI[:508]+YAZI+ESKI[508+len(YAZI):]
 KORU = 'Kardeş dosya ve dizin korunur\n'.encode('utf-8')
 DOSYA = 'korunacak uzun dosya.bin'
+
+
+def isci_sayisi():
+    # Tek make işi de birden çok QEMU açabilir. Açık koşum sınırını ve
+    # işlemci bağını koru. Bellek tablosundaki üç işçilik tavanı aşma.
+    sinir = int(os.environ.get('KEMGU_208_IS', '3'))
+    if not 1 <= sinir <= 3:
+        raise ValueError('Güç kesme deneyi için bir ila üç işçi gerekli')
+    cpu = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count() or 1
+    return min(cpu, sinir)
 
 
 def kaynaklar(w):
@@ -94,6 +105,16 @@ def ilk_baslik(w, esp, veri):
     print('GÜÇ KES ilk yazma başlığı AÇIK, açılış kaydından sonra TEMİZ',flush=True)
 
 
+def yazma_suruyor(seri, konum, sira, hedef, n):
+    # Bu satırdan sonra aynı yazıyı kesme olanağı kalmaz. Konuk kabuğa
+    # döndüğünde kalan vCPU süresini beklemek sonucu değiştirmez.
+    if b'KESINTI YAZ BITTI\n' in seri.read_bytes()[konum:]:
+        # Havuz ilk istisnayı iletir. Diğer kesme noktalarının da tanısı kalsın.
+        hata = f'Kesme {sira}: hedef={hedef}, yazı={n}, yazma bitti'
+        print(hata, file=sys.stderr, flush=True)
+        raise AssertionError(hata)
+
+
 def kes(w, esp, veri, sira, hedef, *, hazir=None):
     if hazir is None:
         alt,usb,nvme,sata = imajlar(w,esp,veri,f'g{sira:02d}.')
@@ -116,10 +137,12 @@ def kes(w, esp, veri, sira, hedef, *, hazir=None):
                                         'iops': 0, 'iops_rd': 0, 'iops_wr': iops})
         konum = seri.stat().st_size
         c.input('calistir /ev/bin/guckes.elf')
-        wait_for(p, lambda: b'KESINTI YAZ BASLADI\n' in seri.read_bytes()[konum:], seconds=10)
+        wait_for(p, lambda: b'KESINTI YAZ BASLADI\n' in seri.read_bytes()[konum:], seconds=10, bildirim=seri)
         bas = yazma_sayisi(q,aygit)
         alinan = []
+        son_boy = konum
         def yeter():
+            nonlocal son_boy
             n = yazma_sayisi(q,aygit)-bas
             if hedef is None:
                 _, ayna, gunluk = durum(part)
@@ -129,9 +152,13 @@ def kes(w, esp, veri, sira, hedef, *, hazir=None):
             if kesilsin:
                 alinan.append(n)
                 return True
+            boy = seri.stat().st_size
+            if boy != son_boy:
+                yazma_suruyor(seri, konum, sira, hedef, n)
+                son_boy = boy
             return False
         wait_for(p, yeter, seconds=15, aralik=.002)
-        assert b'KESINTI YAZ BITTI\n' not in seri.read_bytes()[konum:], (sira,hedef,alinan)
+        yazma_suruyor(seri, konum, sira, hedef, alinan[0])
         p.kill()
         assert p.wait(timeout=5) == -signal.SIGKILL, (sira,hedef)
     kirli, ayna, gunluk = durum(part)
@@ -189,7 +216,7 @@ def kurulu_kesintiler(w, hedeften, esp, veri, program, adet, bas_tohum):
     noktalar = [(bas_tohum+i,random.Random(bas_tohum+i).choice(asamalar[i%3])) for i in range(adet-1)]
     noktalar.append((bas_tohum+adet-1,None))
     bas = time.monotonic()
-    with ThreadPoolExecutor(max_workers=3) as havuz:
+    with ThreadPoolExecutor(max_workers=isci_sayisi()) as havuz:
         isler = [havuz.submit(kes,w,None,None,tohum,hedef,hazir=hazirla) for tohum,hedef in noktalar]
         sonuclar = [islem.result() for islem in isler]
     assert any(g==1 and not ayna for g,_,ayna in sonuclar), sonuclar
@@ -223,7 +250,7 @@ def kos(w, hedefler):
         noktalar = sorted(rastgele.sample(range(1,65),12) + rastgele.sample(range(65,74),4)
                           + rastgele.sample(range(74,82),4))
     bas = time.monotonic()
-    with ThreadPoolExecutor(max_workers=3) as isci:
+    with ThreadPoolExecutor(max_workers=isci_sayisi()) as isci:
         isler = [isci.submit(kes,w,esp,veri,i,hedef) for i,hedef in enumerate(noktalar,1)]
         sonuclar = [islem.result() for islem in isler]
     if not hedefler:

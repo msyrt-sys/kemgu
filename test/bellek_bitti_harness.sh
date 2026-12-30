@@ -35,7 +35,22 @@ kur() { "$KEMGU" --llvm test/bellek_bitti/$1.kem > "$W/$1.ll" && clang -O1 -w "$
 # [D-1118] cekirdek_kur <bölüm> <ad>: aynı programı çekirdek çalışma zamanının bölümüyle bağlar → $W/cekirdek_<bölüm>
 cekirdek_kur() {
     local c="$W/cekirdek_$1" b=test/bellek_bitti/cekirdek_bolum.py
-    python3 -B $b kaynak "$1" "$c.kem" "test/bellek_bitti/$2.kem" && "$KEMGU" --llvm "$c.kem" > "$c.ll" && python3 -B $b ir "$c.ll" &&
+    python3 -B $b kaynak "$1" "$c.kem" "test/bellek_bitti/$2.kem" || exit 2
+    if [[ $1 == metin ]]; then
+        # C233-001: bölüm çıkarıcı henüz kem_strlen bağımlılığını almıyorsa tamamla.
+        python3 - "$c.kem" <<'PY_NUL' || exit 2
+from pathlib import Path
+import sys
+yol = Path(sys.argv[1])
+imza = "çıplak işlev kem_nul_ara("
+if imza not in yol.read_text(encoding="utf-8"):
+    s = Path("runtime/kem_heap.kem").read_text(encoding="utf-8")
+    bas = s.index(imza)
+    with yol.open("a", encoding="utf-8", newline="") as f:
+        f.write("\n" + s[bas:s.index("\n}\n", bas)+3])
+PY_NUL
+    fi
+    "$KEMGU" --llvm "$c.kem" > "$c.ll" && python3 -B $b ir "$c.ll" &&
         clang -O1 -w "$c.ll" test/bellek_bitti/uart.c "$RT" -Wl,--allow-multiple-definition -lm -lpthread -o "$c" || { echo "🔴 kurulamadı: çekirdek $1"; exit 2; }
 }
 dene() {
@@ -62,13 +77,8 @@ else : > "$W/uc/izinsiz"; chmod 000 "$W/uc/izinsiz"; dene uclar 0 "" "$W/uc izin
 # [D-1118] Kanal kapasitesi iki çalışma zamanında aynı: kapasite kadar ileti sığar, bir fazlası bekler (124 = süre doldu).
 kur kanal
 cekirdek_kur kanal kanal
-for k in kanal cekirdek_kanal; do
-    for olcu in "0 16 0" "0 17 124" "-5 16 0" "-5 17 124" "1 1 0" "1 2 124" "40 40 0" "40 41 124"; do
-        read -r istenen adet bek <<< "$olcu"
-        timeout 3 "$W/$k" "$istenen" "$adet"; rc=$?; n=$((n+1))
-        [ $rc = "$bek" ] || { echo "  🔴 $k kapasite=$istenen ileti=$adet: çıkış $rc ($bek beklenir)"; hata=1; }
-    done
-done
+python3 -B tools/kosucu/paralel233.py calistir_bellek_bitti "$W" "${KEMGU_KANAL_IS:-1}" || hata=1
+n=$((n+16))
 kur karakter; dene karakter 0 ""
 [ "$(od -An -tx1 "$W/cikti" | tr -d ' \n')" = 000a410a ] || { echo "  🔴 karakter: $(od -An -tx1 "$W/cikti")"; hata=1; }
 kur soket

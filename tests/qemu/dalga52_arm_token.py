@@ -7,6 +7,7 @@ import subprocess
 
 from ag_arm_derle import arac
 import deney_nesne
+from uretim233 import ir_uret
 from arm_deney_derle import deney_derle
 from arm_smp_kahin import makine
 from bekle import bekle
@@ -25,12 +26,8 @@ SON = b"ARM TOKEN SON"
 
 
 def nesne(w, derleyici, kaynak, ad, *, ek=()):
-    with (w / f"{ad}.ham.ll").open("wb") as f:
-        subprocess.run([derleyici, "--llvm", "--mimari", "arm64", kaynak], stdout=f, check=True)
     ir = w / f"{ad}.ll"
-    with ir.open("wb") as f:
-        subprocess.run([arac("awk"), "-f", "test/strip_defined_declares.awk", w / f"{ad}.ham.ll"],
-                       stdout=f, check=True)
+    ir_uret(derleyici, arac("awk"), kaynak, w / f"{ad}.ham.ll", ir)
     sonuc = w / f"{ad}.o"
     komut = [arac("clang"), "-target", "aarch64-unknown-none", "-ffreestanding", "-nostdlib",
              "-O2", "-Wno-override-module", "-ffunction-sections", "-fdata-sections",
