@@ -20,3 +20,11 @@ bir ısınma ve yedi örnek, 135 sayaçlı koşu ayrıca eşit. Saat ve tepe
 RSS için tools/hiz/sayac.c kullanıldı. İlk bölümün ikinci seçimi
 kök grafiğin alt yapımdaki .kem girdilerini görmediğini de gösterdi.
 172 düzeninde tek dosyalık .kem.in girdileri doğrudan derleniyor.
+
+## 3. Sıcak yol
+
+04.24 · 30 profil okundu. Kayıtlı süre ve komut ayrıldı. Bölüm 2
+seçimi henüz bulunmayan 211-lig.mk ve bayat yüzey haritasında rc 2.
+Seçici genel .md kuralından QEMU kullanan calistir_bm_x86_belge15
+hedefini de seçiyor. Bundan sonraki seçimler önce çalıştırmasız
+inceleniyor, yasaklı hedefler varsa yalnız izinli kapılar çalıştırılıyor.
