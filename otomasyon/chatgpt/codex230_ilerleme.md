@@ -24,3 +24,7 @@ geniş takım ve dayanıklılık koşulmadı. Teslim takımını entegrasyon ko�
   reddedildi. TX NO_NOTIFY geçici imajında 3988 zil (taban 4064),
   al/yaz 4,5295/7,3922. %3 eşiği aşılmadı, değişiklik tutulmadı.
   Mevcut toplu RX/TX kapsam dışındaki kabukta. Seçici test_tumu seçti.
+- 5 · Yeniden derlenen x86 imajında her yönde 16.777.216 bayt,
+  1000 kısa bağ, SHA-256 tabanla eşit, düşen 0. İlk tur al/yaz
+  4,5286/7,3921, kısa bağ yönü 61134. Üçü de %3 altında.
+  Seçici test_tumu seçti. Ek turlardan sonra ölçüm yinelenecek.
