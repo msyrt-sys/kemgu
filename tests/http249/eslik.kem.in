@@ -1,0 +1,51 @@
+// Sunucunun üretim başlığına bir sayfalık salt okunur dosya modeli bağla.
+// hs_iste tamponu dışında konuk adresine ihtiyaç yoktur.
+işlev oku249(b: Dizi<tam8>,i: tam64) -> tam32 { ver (b[i olarak tam32] olarak tam32)&255; }
+işlev koy249(b: Dizi<tam8>,i: tam64,c: tam32) { dizi_yaz(b,i olarak tam32,c olarak tam8); }
+işlev sis_konumla(fd: tam64,yer: tam64,kip: tam64) -> tam64 { ver yer; }
+işlev sis_kapat(fd: tam64) {}
+işlev kag_esit(a: metin,b: metin) -> mantıksal { ver a==b; }
+işlev hs_put_ilk(s: &değişken HsIstemci,boy: tam64) { hs_yanit(s,403,0); }
+işlev sinama249(b: Dizi<tam8>,ilk: tam32,ikinci: tam32) -> metin {
+    değişken s: HsIstemci=hs_yeni(0);
+    s.evre=1;
+    için bit: [ilk,ikinci,dizi_boyut(b)] {
+        eğer s.evre==1 {
+            s.alinan=bit olarak tam64;
+            hs_iste(&değişken s,"/www","",b);
+        }
+    }
+    eğer s.evre==1 { ver "bekle"; }
+    eğer s.evre==2 {
+        eğer s.yol!="/www/sayfa.html" { hs_yanit(&değişken s,404,0); }
+        değilse {
+            s.statik=doğru;
+            s.degisim=http_tarih(RtcAn {yil:2026,ay:1,gun:1,saat:0,dakika:0,saniye:0});
+            eğer s.ims>=1767225600 { hs_yanit(&değişken s,304,0); }
+            değilse eğer değil hs_aralik_yanit(&değişken s,3,1024) {
+                hs_yanit_tur(&değişken s,200,1024,http_mime(s.yol));
+            }
+        }
+    }
+    ver s.ust;
+}
+işlev main() -> tam32 {
+    değişken f=dosya_ac("-","okuma");
+    değişken g=dosya_ac("-","yazma");
+    değişken n: tam32=dosya_bayt_oku(f);
+    iken n>=0 {
+        değişken ilk: tam32=dosya_bayt_oku(f);
+        değişken ikinci: tam32=dosya_bayt_oku(f);
+        eğer ilk<0 veya ikinci<ilk veya ikinci>n { ver 1; }
+        değişken b: Dizi<tam8> = dizi_olustur(n);
+        iken dizi_boyut(b)<n {
+            değişken x: tam32=dosya_bayt_oku(f);
+            eğer x<0 { ver 2; }
+            dizi_ekle(b,x olarak tam8);
+        }
+        değişken s: metin=sinama249(b,ilk,ikinci);
+        eğer dosya_yaz(g,s)!=metin_uzunluk(s) veya dosya_yaz(g,kod_metin(1))!=1 { ver 3; }
+        n=dosya_bayt_oku(f);
+    }
+    dosya_kapat(g); dosya_kapat(f); ver 0;
+}

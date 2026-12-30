@@ -24,3 +24,7 @@ tam, geniş ve dayanıklılık takımları kapalı. Seçicinin çıktısı önce
   dosya, art arda sekiz sayfa, son sayfa ve EOF doğrulandı. Mikro 6 sn,
   QEMU 17 sn. İki yerde eşleşen kırpma bozması tekilleştirildi. Sağlam
   çıkış 0 ve yirmi bozmada 11–30. Seçici test_tumu.
+- 17.57 · 5. Üretim hs_iste, hs_yanit_tur ve hs_aralik_yanit ile
+  100000 parçalı girdi. Taban ve yeni 9562916 baytta aynı. 58414
+  bozuk, 14582 eksik, 14086 tam 200. Yalnız yeni tarafta kapanış
+  bilgisini silince 4307 fark. Üç derleme 2,5 sn. Seçici test_tumu.
