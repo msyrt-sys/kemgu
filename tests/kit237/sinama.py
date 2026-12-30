@@ -22,10 +22,58 @@ def metin(lib):
             l = [str(i).encode() if i % 3 else b"" for i in range(n)]
             for ay in (b"", b",", "ış".encode()):
                 es("liste", liste(b, dizi(l, S), ay), ay.join(l))
+    ara = bagla(lib, "ara232", I, P, S, S)
+    sirala = bagla(lib, "sozluk_karsilastir", I, P, S, S)
+    with bolge(lib) as b:
+        for n in (4, 5, 16, 17, 127, 128, 129):
+            desen = b"x" + b"a" * (n - 2) + b"y"
+            for boy in (0, 15, 16, 17, 125, 128, 510, 512, 2048, 32768):
+                on = b"z" * boy
+                for s in (on, on + desen, on + b"x" + b"b"*(n-2) + b"y" + desen):
+                    es("aday", ara(b, s, desen), s.find(desen))
+        for on in (b"", b"a", b"ab", b"z"*65):
+            for a, t in ((b"", b"z"), (b"a", b"\xff"), (b"\x80", b"\x7f"), (b"q", b"q")):
+                es("sıra", sirala(b, on+a, on+t), (a > t) - (a < t))
+
+
+def tablolar(lib):
+    kur = bagla(lib, "tablo_olustur", D, P, I)
+    koy = bagla(lib, "tablo_koy", I, P, D, I, I)
+    al = bagla(lib, "al232", c.c_int64, P, D, I)
+    sil = bagla(lib, "tablo_sil", c.c_bool, P, D, I)
+    for k in (1, 2, 3, 5, 16, 17, 31, 32, 33, 64):
+        for bas in (0, k-1):
+            with bolge(lib) as b:
+                t = kur(b, k)
+                m = {}
+                # Aynı kovada sarma, dolu tablo, mezartaşından sonra güncelleme.
+                anahtarlar = [bas + k*i for i in range(-1, k)]
+                for i, x in enumerate(anahtarlar):
+                    es("yer", koy(b, t, x, ~i), int(i < k)*2-1)
+                    if i < k:
+                        m[x] = ~i
+                    es("bul", al(b, t, x), m.get(x, 2**32))
+                es("sil", sil(b, t, anahtarlar[0]), True)
+                del m[anahtarlar[0]]
+                for x in anahtarlar[1:]:
+                    es("yer", koy(b, t, x, x), int(x not in m))
+                    m[x] = x
+                for x in anahtarlar:
+                    es("bul", al(b, t, x), m.get(x, 2**32))
 
 
 GRUP = {
+    "dizi": (tablolar, [
+        ("bul", "t[isaret + bas] = 1;", "t[isaret + bas] = 2;"),
+        ("bul", "ikinci == 1 ve t[1 + yuva]", "ikinci == 1 ve t[yuva]"),
+        ("yer", "iken say < k {", "iken say < k - 1 {"),
+    ]),
     "metin": (metin, [
+        ("aday", "değişken baş = aday;", "değişken baş = aday + 1;"),
+        ("aday", "aday = metin_ilk_aday(d, p[0], p[m - 1], m);",
+         "aday = metin_ilk_aday(d, p[0], p[0], m);"),
+        ("sıra", "ilk != öteki {", "ilk == öteki {"),
+        ("sıra", "ikinci != diğer {", "ikinci == diğer {"),
         ("katlama", "n >= 16 ve (n & (n - 1)) == 0 {\n            ver metin_dortlu(s, n);",
          "n >= 16 ve (n & (n - 1)) == 0 {\n            ver metin_dortlu(s, n / 2);"),
         ("liste", "r = metin_birlestir(r, p);", 'r = metin_birlestir(r, "");'),
