@@ -80,6 +80,9 @@ def ornekler():
     yield 'takma ata', 'takma bahar=echo', ''
     yield 'takma', 'bah\t çağrı', 'çağrı'
     yield 'boru', 'echo sözcük | baslat gre\t sözcük', 'sözcük'
+    yield 'üç bayt geri', 'echo üç界\x7f', 'üç'
+    yield 'CRLF', 'echo tek', 'tek'
+    yield 'CRLF sonrası', 'echo sonra', 'sonra'
     yield 'dört bayt geri', 'echo meyve🍎\x08', 'meyve'
     yield 'dört bayt ileri', 'echo a🙂ç'+SOL*2+SIL, 'aç'
     yield 'bozuk', b'echo a\xffb', 'a�b'
@@ -90,6 +93,7 @@ def ornekler():
     # 5 kod noktası komut, kalan 1019 argüman. Fazla tek kod, komutu kesmemeli.
     yield 'tam sınır', 'echo '+'t'*1018+'ş', 't'*1018+'ş'
     yield 'taşma', 'echo '+'z'*1020, 'HATA satir siniri'
+    yield 'taşma kodu', 'echo $?', '1'
     yield 'taşan geçmiş', 'gecmis ara zzzzzzzz', 'HATA gecmis eslesme yok'
     yield 'taşmadan dön', 'echo '+'x'*1020+'\x15echo tamam', 'tamam'
     en = 80
@@ -110,7 +114,8 @@ def dene(ad, gonder, q):
     for konu, tus, hedef in ornekler():
         veri = tus.encode() if isinstance(tus, str) else tus
         iptal = veri.endswith(b'\x03')
-        b = gonder(veri if iptal else veri+b'\r')
+        son = b'\r\n' if konu == 'CRLF' else b'\r'
+        b = gonder(veri if iptal else veri+son)
         yanki, ayrac, yanit = b.partition(b'\n')
         assert ayrac, (ad, konu, b[-100:])
         if iptal:
