@@ -1,0 +1,64 @@
+kullan test::ornekler::programlar::ortak::*;
+
+// Karekökü aşağı yuvarla. Yarıçap en çok 80 dünya birimi.
+işlev kok(n: tam32) -> tam32 {
+    değişken a = 0;
+    değişken b = 81;
+    iken b - a > 1 {
+        değişken m = (a + b) / 2;
+        eğer m * m <= n { a = m; } değilse { b = m; }
+    }
+    ver a;
+}
+
+// Kamera z=0 düzleminde. Her pikselden +z yönünde bir ışın çıkar.
+// Küre merkezinden yakın kesişime kadar olan z farkı, önden
+// gelen ışık için yüzey normalinin aydınlığa katkısını da verir.
+işlev piksel(x: tam32, y: tam32) -> tam32 {
+    değişken en_yakin = 1000;
+    değişken renk = 10;
+    değişken k = 0;
+    iken k < 2 {
+        değişken dx = x + 36;
+        değişken dy = y;
+        değişken r = 80;
+        değişken z = 160;
+        eğer k == 1 {
+            dx = x - 48;
+            dy = y - 16;
+            r = 52;
+            z = 95;
+        }
+        değişken d = r * r - dx * dx - dy * dy;
+        eğer d >= 0 {
+            değişken h = kok(d);
+            eğer z - h < en_yakin {
+                en_yakin = z - h;
+                renk = 35 + 220 * h / r;
+            }
+        }
+        k = k + 1;
+    }
+    ver renk;
+}
+
+genel işlev isin(s: metin) -> sonuç<metin, metin> {
+    değişken n = dogal(s, 256);
+    eğer n < 2 { ver hata("kenar 2..256"); }
+    değişken lf = satir();
+    değişken t = uc(ek("P2", lf), uc(say(n), " ", say(n)), ek(lf, "255"));
+    değişken j = 0;
+    iken j < n {
+        değişken i = 0;
+        iken i < n {
+            değişken x = (2 * i + 1) * 128 / n - 128;
+            değişken y = (2 * j + 1) * 128 / n - 128;
+            değişken ayrac = " ";
+            eğer i % 16 == 0 { ayrac = lf; }
+            t = metin_birlestir(t, ek(ayrac, say(piksel(x, y))));
+            i = i + 1;
+        }
+        j = j + 1;
+    }
+    ver tamam(t);
+}

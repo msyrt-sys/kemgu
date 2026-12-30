@@ -36,6 +36,19 @@ def dene(ikili, ad, girdi, cevap=None, kod=0):
 
 def sinamalar(ikili):
     iyi = {
+        "hamle": ["7k/8/8/8/8/8/8/K7 w - -",
+                  "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -",
+                  "r3k2r/8/8/8/8/8/8/R3K2R b KQkq -",
+                  "4k3/P7/8/3pP3/8/8/8/4K3 w - d6",
+                  "4k3/8/8/r4pPK/8/8/8/8 w - f6",
+                  "k7/1Q6/2K5/8/8/8/8/8 b - -",
+                  "4k3/8/8/1b6/8/8/8/R3K2R w KQ -",
+                  "4k3/8/8/8/2b5/8/3N4/4K3 w - -"],
+        "isin": ["2", "3", "16", "23", "64"],
+        "birim": ["32 F C", "98 F C", "-40 C F", "91 s dk", "1000000000 km mm",
+                  "-1 mm km", "5 sa s", "0 m cm"],
+        "ifade": ["2+3*4", "-(3-6)*2", "-9/4", "8-3-2", "100/5/2", "2*--4",
+                  " -3 + ( 2 * 5 ) ", "1000000000"],
         "sik": ["", "çç:", "😃😃x", "a" * 103, "42::\n\nş"],
         "depo": ["koy a b\nal a", "koy c x\nkoy ç y\nal c\nsil c\nal c\nal ç",
                  "sil b\nal b", "koy a 1\nkoy a 2\nal a\n", ""],
@@ -47,6 +60,10 @@ def sinamalar(ikili):
                 "n\n" + "1000000000\n" * 4, "a,b,c\n,,0\nx,y,2"],
     }
     kotu = {
+        "hamle": ["", "8/8/8/8/8/8/8/8 w - -", "7k/8/8/8/8/8/8/K7 z - -"],
+        "isin": ["0", "1", "257", "-2", ""],
+        "birim": ["", "1 m s", "1 mm", "2 zz zz", "1000000001 km m", "- F C"],
+        "ifade": ["", "1/0", "1 2", "2+", "()", "3)", "(2", "1000000000*2", "-"*70+"1"],
         "sik": [],
         "depo": ["koy a", "al", "sil a b", "koy ç -", "al  x"],
         "sun": [],

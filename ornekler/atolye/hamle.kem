@@ -1,0 +1,104 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan test::ornekler::programlar::satranc::tahta::*;
+
+// Şah iki kare gidiyorsa başlangıcı ve ara kareyi burada,
+// bitiş karesini diğer hamlelerle birlikte son tahtada denetle.
+işlev kale_yeri(k: Konum, a: tam32, b: tam32) -> tam32 {
+    değişken ev = 60;
+    değişken hak = 1;
+    eğer k.taraf < 0 { ev = 4; hak = 4; }
+    eğer a != ev veya tehdit(k.kare, a, k.taraf) { ver -1; }
+    değişken yon = (b - a) / 2;
+    değişken kale = a + 3;
+    eğer yon < 0 { kale = a - 4; hak = hak * 2; }
+    eğer (k.rok & hak) == 0 veya k.kare[kale] != 4 * k.taraf { ver -1; }
+    değişken i = a + yon;
+    iken i != kale {
+        eğer k.kare[i] != 0 { ver -1; }
+        i = i + yon;
+    }
+    eğer tehdit(k.kare, a + yon, k.taraf) { ver -1; }
+    ver kale;
+}
+
+işlev yasal(k: Konum, sah: tam32, a: tam32, b: tam32) -> mantıksal {
+    değişken d = k.kare;
+    değişken t = k.taraf;
+    değişken tas = d[a];
+    değişken hedef = d[b];
+    eğer hedef * t > 0 veya mutlak(hedef) == 6 { ver yanlış; }
+    değişken sil = -1;
+    değişken kale = -1;
+    eğer tas == t ve hedef == 0 {
+        eğer a % 8 == b % 8 {
+            değişken ilk = (t == 1 ve a / 8 == 6) veya (t == -1 ve a / 8 == 1);
+            eğer b != a - 8 * t ve değil (ilk ve b == a - 16 * t ve d[a - 8 * t] == 0) {
+                ver yanlış;
+            }
+        } değilse {
+            eğer b != k.gecis veya değil vurur(d, a, b) { ver yanlış; }
+            sil = b + 8 * t;
+            eğer d[sil] != -t veya (t == 1 ve b / 8 != 2) veya (t == -1 ve b / 8 != 5) {
+                ver yanlış;
+            }
+        }
+    } değilse eğer tas == 6 * t ve mutlak(b - a) == 2 {
+        kale = kale_yeri(k, a, b);
+        eğer kale < 0 { ver yanlış; }
+    } değilse eğer değil vurur(d, a, b) { ver yanlış; }
+
+    // Geçerken alma bir hattı açabilir. Şahı sınamadan önce alınan
+    // piyonu kaldır, ardından tahtayı bir sonraki aday için geri kur.
+    dizi_yaz(d, a, 0);
+    dizi_yaz(d, b, tas);
+    eğer sil >= 0 { dizi_yaz(d, sil, 0); }
+    eğer kale >= 0 {
+        dizi_yaz(d, kale, 0);
+        dizi_yaz(d, (a + b) / 2, 4 * t);
+    }
+    değişken kral = sah;
+    eğer a == sah { kral = b; }
+    değişken olur = değil tehdit(d, kral, t);
+    dizi_yaz(d, a, tas);
+    dizi_yaz(d, b, hedef);
+    eğer sil >= 0 { dizi_yaz(d, sil, -t); }
+    eğer kale >= 0 {
+        dizi_yaz(d, kale, 4 * t);
+        dizi_yaz(d, (a + b) / 2, 0);
+    }
+    ver olur;
+}
+
+işlev liste(k: Konum) -> metin {
+    değişken sah = 0;
+    iken k.kare[sah] != k.taraf * 6 { sah = sah + 1; }
+    değişken a = 0;
+    değişken t = "";
+    iken a < 64 {
+        eğer k.kare[a] * k.taraf > 0 {
+            değişken b = 0;
+            iken b < 64 {
+                eğer yasal(k, sah, a, b) {
+                    değişken ham = ek(ad(a), ad(b));
+                    eğer t != "" { t = metin_birlestir(t, " "); }
+                    eğer k.kare[a] == k.taraf ve (b < 8 veya b >= 56) {
+                        t = metin_birlestir(t, uc(ham, "q ", uc(ham, "r ", uc(ham, "b ", ek(ham, "n")))));
+                    } değilse {
+                        t = metin_birlestir(t, ham);
+                    }
+                }
+                b = b + 1;
+            }
+        }
+        a = a + 1;
+    }
+    ver t;
+}
+
+genel işlev hamle(s: metin) -> sonuç<metin, metin> {
+    eşleş fen(s) {
+        hata(m) => { ver hata(m); }
+        tamam(k) => { ver tamam(liste(k)); }
+    }
+    ver hata("FEN");
+}

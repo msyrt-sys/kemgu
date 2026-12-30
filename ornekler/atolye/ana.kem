@@ -5,6 +5,10 @@ kullan ornekler::atolye::tablo::{tablo};
 kullan ornekler::atolye::http::{sun, yanit, istek};
 kullan ornekler::atolye::depo::{gunluk};
 kullan ornekler::atolye::dizi::{sik, coz};
+kullan ornekler::atolye::ifade::{ifade};
+kullan ornekler::atolye::birim::{donustur};
+kullan ornekler::atolye::isin::{isin};
+kullan ornekler::atolye::hamle::{hamle};
 
 işlev calistir(ad: metin, s: metin) -> sonuç<metin, metin> {
     eğer ad == "ara" { ver ara(s); }
@@ -16,6 +20,10 @@ işlev calistir(ad: metin, s: metin) -> sonuç<metin, metin> {
     eğer ad == "depo" { ver gunluk("", s); }
     eğer ad == "sik" { ver sik(s); }
     eğer ad == "coz" { ver coz(s); }
+    eğer ad == "ifade" { ver ifade(s); }
+    eğer ad == "birim" { ver donustur(s); }
+    eğer ad == "isin" { ver isin(s); }
+    eğer ad == "hamle" { ver hamle(s); }
     ver hata("bilinmeyen araç");
 }
 

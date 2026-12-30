@@ -5,6 +5,10 @@ kullan ornekler::atolye::tablo::{tablo};
 kullan ornekler::atolye::http::{sun, yanit, istek};
 kullan ornekler::atolye::depo::{gunluk};
 kullan ornekler::atolye::dizi::{sik, coz};
+kullan ornekler::atolye::ifade::{ifade};
+kullan ornekler::atolye::birim::{donustur};
+kullan ornekler::atolye::isin::{isin};
+kullan ornekler::atolye::hamle::{hamle};
 
 işlev esit(r: sonuç<metin, metin>, beklenen: metin) -> mantıksal {
     eşleş r {
@@ -47,5 +51,15 @@ işlev main() -> tam32 {
     eğer değil esit(sik("çç:"), "2:ç1::") { ver 61; }
     eğer değil esit(coz("2:ç1::"), "çç:") { ver 62; }
     eğer değil red(coz("0:a")) { ver 63; }
+    eğer değil esit(ifade("2+3*4"), "14") { ver 71; }
+    eğer değil red(ifade("1/0")) { ver 72; }
+    eğer değil esit(donustur("32 F C"), "0 C") { ver 101; }
+    eğer değil red(donustur("1 m s")) { ver 102; }
+    değişken ust = uc("P2", lf, "2 2");
+    değişken alt = uc("139 10", lf, "139 85");
+    eğer değil esit(isin("2"), uc(uc(ust, lf, "255"), lf, alt)) { ver 91; }
+    eğer değil red(isin("257")) { ver 92; }
+    eğer değil esit(hamle("7k/8/8/8/8/8/8/K7 w - -"), "a1a2 a1b2 a1b1") { ver 81; }
+    eğer değil red(hamle("8/8/8/8/8/8/8/8 w - -")) { ver 82; }
     ver 0;
 }

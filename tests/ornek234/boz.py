@@ -12,6 +12,10 @@ BOZMALAR = [
     ("http", "say(metin_uzunluk(govde))", "say(metin_uzunluk(govde) + 1)", 41),
     ("depo", "v = a[2];", "v = a[1];", 51),
     ("dizi", "adet = adet + 1;", "adet = adet + 2;", 61),
+    ("ifade", "sol = sol * sag;", "sol = sol + sag;", 71),
+    ("birim", "ofset: 32", "ofset: 31", 101),
+    ("isin", "220 * h", "210 * h", 91),
+    ("hamle", "iken b < 64", "iken b < 57", 81),
 ]
 
 
