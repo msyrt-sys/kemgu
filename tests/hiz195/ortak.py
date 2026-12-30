@@ -56,3 +56,15 @@ def bagla(ll, *ek):
     nesne267.bagla(["-O3", "-Wno-override-module", "-Iruntime", ll, *ek,
                      "build/kdl_runtime.o", "-lm"], exe, 40)
     return exe
+
+
+def bozma_parcasi(sina, bozmalar, args):
+    """Tek başına çalışan kâhin tümünü, make iki ayrı dizinde yarılarını sınar."""
+    import tempfile
+    if args == ["--temel"]:
+        return False
+    if args not in (["--bozma", "0"], ["--bozma", "1"]):
+        raise ValueError(args)
+    with tempfile.TemporaryDirectory(dir="build", prefix="boz267-") as td:
+        sina(Path(td), list(bozmalar.items())[int(args[1])::2])
+    return True

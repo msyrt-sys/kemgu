@@ -2,6 +2,7 @@
 from pathlib import Path
 import subprocess as sp
 import tempfile
+import sys
 
 from eslik import dene
 from tablo202 import TABLO, denetle
@@ -60,7 +61,10 @@ def kapi(d):
     if gorulen != set(ISLER) or gorulen != TAVAN.keys():
         raise ValueError(gorulen)
     print('LLVM tavanı',len(gorulen),flush=True)
-    for ad, boz in BOZ.items():
+
+
+def bozmalari_sina(d, liste):
+    for ad, boz in liste:
         grup, = [g for g in lig.GRUP if ad in lig.sec(g,'.')]
         exe = kur(d,grup,[ad],boz=boz)
         p = sp.run([exe.resolve(),'prova'],cwd=d,capture_output=True,encoding='utf-8',timeout=10)
@@ -71,8 +75,14 @@ def kapi(d):
 
 if __name__ == '__main__':
     lig.sinirla()
+    if sys.argv[1:]:
+        from ortak import bozma_parcasi
+        if bozma_parcasi(bozmalari_sina, BOZ, sys.argv[1:]):
+            raise SystemExit(0)
     denetle(lig.oku(TABLO))
     with tempfile.TemporaryDirectory(dir='build',prefix='lig202-') as yol:
         dene(Path(yol),1024)
         kapi(Path(yol))
+        if not sys.argv[1:]:
+            bozmalari_sina(Path(yol), BOZ.items())
     print('LIG202 OK')

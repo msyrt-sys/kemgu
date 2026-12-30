@@ -9,5 +9,17 @@ D267_NESNE := calistir_hiz195 calistir_lig198 calistir_lig202 calistir_lig206 ca
 	calistir_kit232 calistir_kit237 calistir_kit246
 $(D267_NESNE): export KEMGU_KONAK_NESNE ?= 1
 
+# Her ligde en çok iki bozma dizisi. Alt süreç havuzu açma, make kotasını paylaş.
+D267_TEMEL := --temel
+D267_198 := konak267-boz198-0 konak267-boz198-1
+D267_202 := konak267-boz202-0 konak267-boz202-1
+.PHONY: $(D267_198) $(D267_202)
+calistir_lig198: $(D267_198)
+calistir_lig202: $(D267_202)
+$(D267_198) $(D267_202): $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
+$(D267_198): konak267-boz198-%:
+	@python3 -B -X utf8 tests/lig198/denetle.py --bozma $*
+$(D267_202): konak267-boz202-%:
+	@python3 -B -X utf8 tests/lig202/denetle.py --bozma $*
 endif
 endif

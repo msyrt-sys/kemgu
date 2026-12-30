@@ -64,7 +64,9 @@ def derle(d, kip, ps):
 
 
 def hazirla(d):
-    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    # panik182.sh: Linux borusunda 0 da döküm yardımcısını başlatır.
+    _, ust = resource.getrlimit(resource.RLIMIT_CORE)
+    resource.setrlimit(resource.RLIMIT_CORE, (1 if ust else 0, ust))
     cc(*ASAN, '-c', 'runtime/kdl_runtime.c', '-o', d/'rt.o')
 
 

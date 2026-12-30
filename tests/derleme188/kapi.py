@@ -188,7 +188,9 @@ define ptr @ayir(i64 %n) noredzone {
 
 
 if __name__ == "__main__":
-    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    # panik182.sh: Linux borusunda 0 da döküm yardımcısını başlatır.
+    _, ust = resource.getrlimit(resource.RLIMIT_CORE)
+    resource.setrlimit(resource.RLIMIT_CORE, (1 if ust else 0, ust))
     # Kapı, dışarıdaki eski kayıtları okumadan kendi özel deposunu sınar.
     with patch.dict("os.environ", KEMGU_IR_ONBELLEK="1", KEMGU_CEKIRDEK_ONBELLEK="1",
                     KEMGU_ELF_ONBELLEK="1"):
