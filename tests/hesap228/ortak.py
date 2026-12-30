@@ -2,7 +2,6 @@
 import math
 from pathlib import Path
 import re
-import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
@@ -81,6 +80,7 @@ def girdi(imzalar, vakalar):
 
 
 def denetle(ham, vakalar):
+    en_buyuk = 0.0
     satirlar = iter(ham.decode().splitlines())
     for ad, args, bek in vakalar:
         n = int(next(satirlar))
@@ -93,10 +93,13 @@ def denetle(ham, vakalar):
             dogru = n == len(bek) and all(
                 int(x) == y if isinstance(y, int) else math.isclose(float(x), y, rel_tol=2e-10, abs_tol=2e-10)
                 for x, y in zip(sonuc, bek))
+            if ad.startswith("fft_") and dogru:
+                en_buyuk = max(en_buyuk, max(abs(float(x)-y) for x,y in zip(sonuc,bek)))
         if not dogru:
             raise AssertionError((ad, str(args)[:200], str(bek)[:200], n, sonuc[:12]))
     if next(satirlar, None) is not None:
         raise ValueError("Fazladan yanıt")
+    return en_buyuk
 
 
 def sina(ad, vakalar, bozmalar, boz):
@@ -113,15 +116,23 @@ def sina(ad, vakalar, bozmalar, boz):
         ornek = ithal + oku(f"test/stdlib/test_{ad}.kem")
         kos(derle(td, "ornek", ornek, False))
         exe = derle(td, "temiz", ithal + kaynak, False)
+        fark = 0.0
         for i in range(0, len(vakalar), 32):
             grup = vakalar[i:i+32]
-            denetle(kos(exe, *girdi(imzalar, grup)).stdout, grup)
+            hata = denetle(kos(exe, *girdi(imzalar, grup)).stdout, grup)
+            fark = max(fark, hata)
+        if ad == "fft":
+            print(f"DFT en büyük mutlak bileşen farkı {fark:.6g}")
         print(f"{ad} · {len(vakalar)} girdi, {len(adlar)} işlev ve belge örneği geçti", flush=True)
         if boz:
             for isim, (eski, yeni) in bozmalar.items():
                 if kod.count(eski) != 1 or eski == yeni:
                     raise ValueError(eski)
-                grup = [v for v in vakalar if v[0] == isim][:6 if isim == 'buyuk_carp' else 20]
+                # İç çarpım bozulduğunda üst düzey çıkarmada önkoşul
+                # kalmaz. Tek düzeyin sonucunu bağımsız karşılaştır.
+                grup = [v for v in vakalar if v[0] == isim][:20]
+                if isim == "buyuk_carp":
+                    grup = [v for v in grup if max(map(len, v[1])) <= 65]
                 exe = derle(td, isim, kod.replace(eski, yeni) + kaynak, False)
                 ham = kos(exe, *girdi(imzalar, grup)).stdout
                 try:

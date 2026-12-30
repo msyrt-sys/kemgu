@@ -42,3 +42,10 @@ Seçim önce çalıştırmasız okunur. Üretilmiş dosyalar sonda tek commit al
 7. 11.11 · İkinci tur. İki satırla sağ şerit paylaşımı 730169 ns,
    Cholesky'de alt üçgen ve geçici üst satır 246707 ns, Horner ile
    karmaşık 4093 FFT 475750 ns. Üçünde de %3 eşiği aşıldı.
+   Bölüm kapısı geçti. Seçili takım altın çıktıda 25 yeni kayıtla durdu.
+
+8. 11.14 · Üçüncü tur. Dört satır 720378 ns, açık vektör 258916 ns,
+   simetrik faz 502983 ns. Hiçbiri ikinci turu %3 geçmedi, üçü de geri
+   alındı. 384 boyda iki sistemli LU, Cholesky ve çözme hızlandı.
+   256 ek bölüm sınamasıyla 942 girdi. --boz 20/20 kırmızı. DFT en
+   büyük mutlak bileşen farkı 6,43041e-13. Kayıt 1139 satır geçti.

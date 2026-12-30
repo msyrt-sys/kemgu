@@ -204,12 +204,22 @@ def buyuk():
         for ad in ("buyuk_topla","buyuk_carp","buyuk_bol"):
             v.append((ad,(a,[1,1]),1))
     v.append(("buyuk_bol",([0],[0]),2))
+    # Bölümün baş basamağı tahmininde düzeltme ve borç zincirleri.
+    for _ in range(256):
+        y = r.randrange(1,10**r.randint(10,90))
+        q = r.randrange(1,10**r.randint(1,90))
+        x = q*y + r.choice((-1,0,1,y-1))
+        v.append(("buyuk_bol",(basamak(x),basamak(y)),basamak(x//y)))
     return v, {"buyuk_oku": ("x = 10*x+k", "x = 9*x+k"), "buyuk_yaz": ("48+x/bolen", "49+x/bolen"),
                "buyuk_topla": ("buyuk_birlestir(x,y,1),a[0]", "buyuk_birlestir(x,y,1),0-a[0]"),
                "buyuk_carp": ("buyuk_ekle(d,ust,2*h,1)", "buyuk_ekle(d,ust,2*h,0)"),
                "buyuk_bol": ("d[i] = q olarak tam32", "d[i] = (q/2) olarak tam32")}
 
 if __name__ == "__main__":
-    for ad, hazirla in [("fft", donusum), ("goruntu", goruntu), ("ses", ses), ("buyuk_sayi", buyuk), ("seyrek", matris)]:
-        if len(sys.argv) == 1 or ad in sys.argv or sys.argv[1:] == ["--boz"]:
+    moduller = {"fft": donusum, "goruntu": goruntu, "ses": ses, "buyuk_sayi": buyuk, "seyrek": matris}
+    secim = set(sys.argv[1:]) - {"--boz"}
+    if secim - moduller.keys():
+        raise SystemExit(f"Bilinmeyen modül {secim - moduller.keys()}")
+    for ad, hazirla in moduller.items():
+        if not secim or ad in secim:
             sina(ad, *hazirla(), "--boz" in sys.argv)
