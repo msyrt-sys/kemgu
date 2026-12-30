@@ -90,3 +90,44 @@ sonrasında denetlendi. Yeni genel adı bellekte ekleyince oluşan
 sözleşme hatası C266-003 kaydında. Belge envanteri yalnız kök ve
 belgeler altındaki yeni Markdown dosyalarını sayıyor, bu dalgada
 yeni yol yok. Sabotaj158 ön denetimi beklenen bayat envanteri buldu.
+
+## Kapanış · 22.46.31–22.48.24
+
+`/home/msyrt/sinirli.sh make -j2 -k --output-sync=target -f Makefile -f tests/drivers/Makefile.drivers`
+ardından aşağıdaki 15 hedef, çıkış 0. Yerel kayıt `build/d266/son.log`.
+Atlanan kapı işareti yok.
+
+| Hedef | Ölçüm |
+|---|---|
+| calistir_tutar266 | 11,98 sn / 60 sn, 281 satır, 20 program, 99 girdi, 42 bozma |
+| calistir_basvuru260 | 12,89 sn, 3332 bağ, 37 IR, 52 program, 410 işlev, 16 bozma |
+| calistir_kit246 | 12,83 sn, 35 köken, 90 ölçüm, 3 × 100128 tur, 20 bozma |
+| calistir_kit237 | 19,68 sn, 37 neden, 90 ölçüm, 45 bozma |
+| calistir_altin_cikti | 4632 satır, 0 fark |
+| calistir_kilavuz252 | 10 ders, 12 uygulama, 32 girdi, 60 komut satırı reddi |
+| calistir_sabotaj158 | 23 test, 1180 kayıt, 451 çözülemedi, 0 hata |
+| calistir_kapi_kayit | 1357 canlı satır, 1070 farklı kapı, 94 gerekçeli istisna |
+| calistir_kapi178 | 10 test, 4 bozma |
+| calistir_kapi_kapsam | 631 çağrı kalıbı, 631 giriş |
+| calistir_uretilenler | 65 güncel, 0 yenileme |
+| calistir_belge_baglari | 163 belge, 58 tarihsel/dış ad, 40 kısa ad |
+| calistir_tarif_tasinabilir | 233 dosya |
+| lint | Git boşluk ve sürücü envanteri denetimleri geçti |
+| calistir_chatgpt_kopru | 22 yeni kaynak, kart ve 323 test geçti |
+
+Ek yerel deneyde −2³¹, −2147483647, −50001, −2, −1, 0, 1, 2,
+3, 50000, 50001, 2147483647 değerlerinin ikilileri için Python
+math.gcd ve math.lcm ile karşılaştırdım. Sığan dizi sonuçları,
+sonuna sıfır eklenmiş dizi EKOK'ları ve negatif olmayan, sığan
+ikili EKOK'lar toplam 419 çıktı. clang -O0 ve -O2 ayrı ayrı 419/419.
+
+Sayfa260 ile değişen dört HTML, uretilenler_yenile ile yüzey haritası,
+`python3 -B tools/sabotaj/denetle.py --yaz` ile sekiz dolaylı aday,
+`python3 -B tools/altin/cikti.py --derleyici build/codegen --isci 2 --yenile`
+ile 14 kaynak özeti yenilendi. Dört sözcük ve iki AST çıktısı değişti.
+Genel arayüzler, tanılar ve çıkış kodları aynı. Sekiz dolaylı aday
+451 çözülemeyen kayıt içinde. Geniş koşum kaydı olmadığı için yerleşim,
+yaş ve kaynak farkı doğrulanmadı. Yaklaşık 18 dakika. Birleştirme,
+rebase, push ve PR yok.
+
+[Bölüm özeti](../../docs/drivers/codex266_bulgular.md)
