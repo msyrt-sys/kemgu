@@ -9,3 +9,6 @@ Deneyler ayrı dizinde, 8 GiB sınırla. Tam takım, geniş takım ve dayanıkl�
    İlk ölçümde son girilen işlev çağıran sanılıyordu. Doğrudan çağrı yerini
    işaretleyip tekrarladım. Birleştirmelerin 455 515'i tam64_str içinden geldi.
    Sabit zinciri ve çıplak işlev listesi için karesel alt yollar bulundu.
+3. İlk deney kopyası. Dört girdide aynı IR ve çıkış. Derleyicide ayrıştırma
+   196 223 → 23 277 büyütme, üretim 854 608 → 208 443 birleştirme.
+   1000 satırda üretimin bölge istekleri bayt olarak arttı. İkinci turda incelenecek.
