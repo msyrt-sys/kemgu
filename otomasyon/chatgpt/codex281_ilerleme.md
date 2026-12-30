@@ -16,3 +16,5 @@ seçici test_tumu döndürüyor. Bölümlerde doğrudan kendi kapımı koştum.
 02.51 · 5 · 58/58, iki PSF sayacı ve virtio Esc (39,35 sn). Farklı ELF adıyla 640×400 denemesinde PSF görünmedi. Gerçek masaustu.elf ilk açılıştan kabuğa dönüyor, ext2 bağlanınca 1280×800 oturum başlıyor. Bu ölçümler önceki çözünürlükten ayrı.
 
 02.53 · 6 · calistir_dosya281 58/58, 8 tam çizim eşliği, 116 saat işareti. Önbelleksiz ölçüm 32,29 sn, make önbellekte 5,66 sn. Beş derlenen bozma 13 reddi tetikledi (45/58).
+
+02.54 · Ek 2 · Harita ilk denetimindeki çift desen kaldırıldı, seçim 13 kapı. Şemsiyeler nedeniyle sınırlı listeyle devam. En pahalı salt_yaz, fat_ext_tasi, fat_ext_kopya işlemleri için açık istemde listeyi yeniden kurmayı bıraktım. 58/58 ve sekiz kare geçti, 33,18 sn.

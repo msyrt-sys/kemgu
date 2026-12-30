@@ -6383,6 +6383,7 @@ sabit MASA_BOLGE_TUS: tam64=101;
 sabit MASA_BOLGE_BELGE: tam64=102;
 sabit MASA_BOLGE_DOSYA: tam64=103;
 sabit MASA_BOLGE_SURUKLE: tam64=104;
+sabit MASA_BOLGE_DOSYA_ISTEM: tam32=107;
 yapı MasaSurukleYolu { dizin: metin; ad: metin; yol: metin; }
 yapı MasaDosyaIslem {
     dizin: metin; ad: metin; hedef: metin; is: tam64; kip: tam64;
@@ -6475,6 +6476,7 @@ işlev masa_uygulama_bolge(ham: tam64,bolge: tam64,tur: tam64) {
                 değişken t: *MasaTerminal=(*p).terminal olarak *MasaTerminal;
                 değişken oturum: MasaTerminal=*t;
                 eğer tur==MENU_DOSYALAR olarak tam64 { dosya_ciz_icerik(&değişken oturum); }
+                değilse eğer tur==MASA_BOLGE_DOSYA_ISTEM olarak tam64 { dosya_alt_ciz(&değişken oturum); }
                 değilse eğer tur==MENU_AYARLAR olarak tam64 {
                     eşleş (*p).ayar {
                         hiç=>{ver;}
@@ -7657,6 +7659,16 @@ işlev dosya_ciz_icerik(t: &değişken MasaTerminal) {
         }
         i=i+1;
     }
+    dosya_alt_ciz(t);
+}
+// Hedef yazılırken seçim ve liste değişmez. İstemi aynı geçici bölgede
+// yeniden kur, dizin satırlarını her tuşta çözme.
+işlev dosya_alt_ciz(t: &değişken MasaTerminal) {
+    değişken d: MasaDosya=t.dosya;
+    değişken ilk: tam32=dosya_ilk(&d);
+    değişken son: tam32=dosya_son(&d);
+    değişken sutun: tam32=t.konsol.sutunlar;
+    değişken satir: tam32=t.konsol.satirlar;
     değişken alt: metin=d.ileti;
     eğer d.islem==62 { alt="Yeni klasör: "; }
     eğer d.islem==63 { alt="Kopyala hedefi: "; }
@@ -12092,9 +12104,11 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     değilse { dosya_tus(&değişken t,66,0,is); }
                 } değilse eğer kod==15 ve t.dosya.islem==0 { dosya_sec(&değişken t,t.dosya.sec+1); }
                 değilse { yol=dosya_tus(&değişken t,kod,sis_alan(olay,2),is); }
-                dosya_ciz(&değişken t);
+                değişken ayni_istem: mantıksal=fark ve istem_vardi ve masa_istem(&t) ve eski_kutu==0;
+                eğer ayni_istem { masa_gecici_ciz(&değişken t,0,MASA_BOLGE_DOSYA_ISTEM,hiç); }
+                değilse { dosya_ciz(&değişken t); }
                 dizi_yaz(oturumlar,no,t);
-                eğer fark ve istem_vardi ve masa_istem(&t) ve t.kutu.tur==0 ve eski_kutu==0 {
+                eğer ayni_istem ve t.kutu.tur==0 {
                     eğer değil masa_istem_ciz(&değişken h,&m,&t,olay+64,baglam) { ver 3; }
                 } değilse eğer fark ve eski_arac==dizi_boyut(masa_eylemler(&t)) ve değil istem_vardi ve değil masa_istem(&t) ve t.kutu.tur==0 ve eski_kutu==0 {
                     belge_hucre_farki(&değişken h,&m,&t);
