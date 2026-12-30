@@ -1,0 +1,5 @@
+tests/http249/*	calistir_arm_surucu_ssh
+docs/drivers/codex249*	calistir_belge_baglari
+otomasyon/chatgpt/codex249*	calistir_belge_baglari
++tests/drivers/mk/249-http.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
++drivers/ag/http.kem	calistir_arm_surucu_ssh
