@@ -1,0 +1,15 @@
+# Dalga 254 ilerlemesi
+
+30 Aralık, TSİ. Başlangıç 19.19, dal codex/dalga254, taban h0/k120
+(973a9b0c1), görev 642fa0b62. Tek QEMU, make -j1. Bölüm sonlarında
+`python3 -B tools/kapi/kapi_secici.py --taban h0/k120` ön denetimi.
+Paralel koşum eki gereği tam, geniş ve dayanıklılık takımları yok.
+Ham günlükler yerel build/d254 altında.
+
+1. 19.24 · masa231_boy ve calistir_kem_os_arm geçti. Üretim ELF
+   ARM 1352496, PC 1547744. İlk ölçümde “iş” için yanlış UTF-8 uzunluğu
+   ve FAT kısa ad varsayımı vardı. Python ile saydım ve dizini gerçek
+   adlarla okudum. ARM TCG'de 26/31, 28,75 sn, QEMU 1,65 sn. Eksikler
+   F3 ilerleme ve başa sarma, Ctrl+Sol, Ctrl+Shift+Z ve çoklu taşıma.
+   Sarma başlangıcını önceki F3'ten bağımsız kılmak için Ctrl+End ekledim.
+   Seçim test_tumu, çalıştırılmadı.
