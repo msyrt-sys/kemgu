@@ -16,7 +16,7 @@ KAYIT = struct.Struct('<8I256s256s')
 
 
 def hazirla(w, boz=None):
-    derle(w, yuk='iz', is_yuku=KONUK, boz=boz)
+    return derle(w, yuk='iz', is_yuku=KONUK, boz=boz)
 
 
 def imaj(w, dizinler, boy=1024):
@@ -41,7 +41,7 @@ def islem(tur, ad, hedef='', veri=(0, 0), d=1, ust=1, hata=''):
     return KAYIT.pack(tur, len(a), len(b), *veri, d, ust, bool(hata), a, b), hata
 
 
-def kos(w, p, isler, sure=25, bozuk=False):
+def kos(w, p, isler, sure=25, bozuk=False, say=False):
     girdi = w/'komut'
     girdi.write_bytes(struct.pack('<I', len(isler))+b''.join(x for x, _ in isler))
     assert girdi.stat().st_size < 0x51000000-0x49000000
@@ -51,11 +51,12 @@ def kos(w, p, isler, sure=25, bozuk=False):
             beklenen.extend([str(i), hata])
     beklenen.append(str(len(isler)))
     seri, yol = w/'seri', w/'qmp'
+    ek = ['-plugin', f'{w}/say.so,yol={w}/say'] if say else []
     argv = komut(['-m', '1024M', '-smp', '1', '-display', 'none', '-nic', 'none',
                   '-no-reboot', '-serial', 'stdio', '-monitor', 'none', '-kernel', w/'k.img',
                   '-device', f'loader,file={p},addr={EX},force-raw=on',
                   '-device', f'loader,file={girdi},addr=0x49000000,force-raw=on',
-                  '-qmp', f'unix:{yol},server=on,wait=off'], hiz='auto')
+                  '-qmp', f'unix:{yol},server=on,wait=off', *ek], hiz='tcg' if say else 'auto')
     son, iz = w/'son.img', w/'iz'
     with seri.open('wb') as out, qemu_ac(argv, stdout=out, stdin=sp.DEVNULL) as proc, \
             qmp_baglan(yol, proc) as sock, sock.makefile('rwb', buffering=0) as f:

@@ -88,7 +88,7 @@ def derle(w, eski=False, boz=None, yuk='konuk', is_yuku=None):
             tablo[int(a, 16)] = ad
             if ad == 'ayrac251':
                 aralik = (int(a, 16), int(a, 16)+int(boy, 16))
-    if yuk == 'konuk':
+    if yuk == 'konuk' or is_yuku:
         sayac238.sayac(w, tablo, aralik)
     return dict(sorted(tablo.items()))
 
@@ -117,7 +117,7 @@ def kos(w, ex, fa, tablo, tohum=251, adet=0, eski=False):
                   sure=180 if adet else 25, surec=p, bildirim=seri)
         assert b.count(b'BAS251') == 1 and b'OK251' in b and b'HATA' not in b, seri.read_bytes()
         if tablo:
-            assert b.count(b"ext2 dizin yazma siniri")== (2 if eski else 0), b
+            assert b.count(b"ext2 dizin yazma siniri") == (2 if eski else 0), b
         alan = [('ext2', 0x44000000, EXT), ('fat', 0x49000000, FAT)]
         if adet:
             sayi, boy = map(int, b.splitlines()[-3:-1])

@@ -44,3 +44,11 @@ aynı imajın on dilimi (tohum 258) 47,36 sn sürdü. 9.379 oluşturma,
 10.009 silme, 10.136 taşıma, 10.083 okuma, 10.393 üzerine yazma.
 Her 5.000 adımda e2fsck, izden kurulan tam imaj ve debugfs rdump
 eşliği geçti. Eksik ad ve farklı içerik her dilimde reddedildi.
+
+## 5. Ölçüm
+
+ARM64 TCG, 4 KiB, 40 sınır ve 20 pencere. 1, 100, 500, 1.500 ve
+5.000 girdide ilk çalışan sürümün oluşturması sırasıyla 322.271,
+460.855, 1.030.111, 2.446.186 ve 7.412.047 komut. Her boyda on
+yazma, beş boşaltma. Mutlak maliyette en gerideki üç işlem D5000
+taşıma, oluşturma ve silme. Açma yerine tam içerik okumayı ölçtüm.
