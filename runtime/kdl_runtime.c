@@ -3160,6 +3160,7 @@ void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f) {
     } else if (!kdl_tahliye_ziyaret(t, d)) {
         return;                                  /* R dışı, zaten ziyaret edildi */
     }
+    if (!kdl_tahliye_goruntu_ekle(t, d, f)) kdl_panik("tahliye: goruntu buyutulemedi");
     if (d->veri && kdl_tahliye_icerir(t, d->veri)) {
         int yeni = 0;
         void *v = kdl_tahliye_tasi(t, d->veri,
@@ -3176,6 +3177,20 @@ void *kdl_tahliye_dizi_eleman(void *dp, int32_t i) {
     KdlDizi *d = (KdlDizi *)dp;
     if (!d || i < 0 || i >= d->boyut) return NULL;
     return (unsigned char *)d->veri + (size_t)i * (size_t)d->eleman_byte;
+}
+
+/* [D-1638] kayıt kipindeki gezi biter: liste `b`ye kopyalanır (döngü boyunca yaşar). */
+void *kdl_tahliye_goruntu_al(KdlTahliye *t, KdlBolge *b) {
+    KdlGoruntu *g = kdl_tahliye_goruntu_topla(t, b);
+    if (!g) kdl_panik("tahliye: goruntu ayrilamadi");
+    return g;
+}
+void kdl_tahliye_goruntu_yuru(KdlTahliye *t, const void *gp) {
+    const KdlGoruntu *g = (const KdlGoruntu *)gp;
+    for (uint64_t i = 0; g && i < g->say; i++) {
+        void *d = g->oge[i].dizi;
+        kdl_tahliye_dizi(t, &d, g->oge[i].f);
+    }
 }
 
 void kdl_tahliye_isle(KdlTahliye *t) {
