@@ -237,4 +237,4 @@ ve bu bedelle hedefe varan yolların sayısını ayrı satırlarda göster.
 
 [Çözümü aç](cozumler.md#ders-18-3)
 
-[İlk bölüme dön](01-baslangic.md)
+[Sonraki bölüm · İki görevle bir toplam bul](19-is-bolumu.md)

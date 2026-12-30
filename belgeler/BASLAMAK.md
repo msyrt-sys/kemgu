@@ -12,6 +12,13 @@ girdiyi de sına. `make calistir_kitap` derslerdeki çalıştırılabilir
 örnekleri ve beklenen tanıları doğrular. `make calistir_kilavuz`
 kullanıcı oturumlarını QEMU'da çalıştırır.
 
+Yalnız ilk programı sanal makine açmadan sınamak için paketleri kurduktan
+sonra `make -f Makefile -f tests/drivers/mk/220-belge.mk belge220_ilk`
+çalıştır. Bu sınama Git dizinindeki dosyaları boş bir klasöre çıkarır.
+Henüz `git add` ile kaydetmediğin değişiklikleri kullanmaz.
+Tohumdan derler, ilk programı iki kez çalıştırır ve dil sunucusunu dener.
+Geçici klasör kapanışta silinir.
+
 ## Commit mesajı kuralları
 
 Değişikliğin kapsamını ve gerekçesini yaz. İlgili kapıların sonuçlarını

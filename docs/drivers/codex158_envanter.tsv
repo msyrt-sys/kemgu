@@ -101,6 +101,15 @@ tests/belge/dil_test.py	54	belgeler/dil/gramer.md	-	dosya =	yitik =	1	calistir_d
 tests/belge/dil_test.py	60	belgeler/dil/gramer.md	-	\"*\" | \"/\" | \"%\"	\"*\" | \"/\" | \"+\"	1	calistir_dil_tanimi	tam	hayır	-
 tests/belge/dil_test.py	67	selfhost/codegen.kem	-	yerlesik_ekle(p, \"yazdir\", 	yerlesik_ekle(p, \"yazdir_yeni\", 	1	calistir_dil_tanimi	tam	hayır	-
 tests/belge/kullanici_test.py	31	test/kullanici/masaustu.kem	-	[1044,	[1045,	1	belge92	dışarıda	hayır	-
+tests/belge220/ilk.py	29	?	aday	return [(kaynak, ilk), (kaynak.replace(f\"= {eski};\", f\"= {yeni};\"), son)]	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/ilk.py	54	?	aday	timeout=600).stdout.replace(b\"\\r\\n\", b\"\\n\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/ilk.py	79	?	aday	kirmizi(lambda: plan(beni.replace(\"Bu kez `21`\", \"Bu kez `42`\"), belge), \"Yazılı çıktılar\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/ilk.py	80	?	aday	kirmizi(lambda: plan(beni.replace(\"Şimdi `6`\", \"Şimdi `5`\"), belge), \"İlk düzenleme\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/kitaplik.py	63	?	aday	c = m[1].replace(r\"\\|\", \"|\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/kitaplik.py	79	?	aday	p.write_bytes((kutuphane(ad) + \"\\n\" + metin.replace(\"PORT90\", \"12345\")).encode())	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/kitaplik.py	91	?	aday	bozuk = oku(ag).replace('gonder(b, \"X\")', 'gonder(b)')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/kitaplik.py	132	?	aday	if sonuc.replace(b\"\\r\\n\", b\"\\n\") != \"\".join(f\"{x}\\n\" for x in beklenen).encode():	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/belge220/kitaplik.py	154	?	aday	kirmizi(lambda: satirlar(s.replace(eski, yeni), anahtarlar), iz)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge97/sabotaj.py	49	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	`yaz not.txt ilk`		1	belge97	dışarıda	evet	-
 tests/belge97/sabotaj.py	51	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	| `echo` | echo &lt;metin&gt; satırı yazar. |		1	belge97	dışarıda	evet	-
 tests/belge97/sabotaj.py	53	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	-	ls --renk [yol]	ls --yok [yol]	1	belge97	dışarıda	evet	-

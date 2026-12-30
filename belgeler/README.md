@@ -6,6 +6,7 @@ bir sanal makine açabilirsin. Bir dil kuralında farklı anlatımlarla karşıl
 
 ## İlk kez deneyen
 
+- [İlk günün sonunda bir program yaz](Ilk_Gun.md)
 - [KEMGU ile ilk program](../README.md)
 - [Linux paketinden ilk program](Kurulum_Paket.md)
 - [Kaynak koddan derleme](kurulum/README.md)
@@ -58,12 +59,18 @@ Dilin hangi birleşimlerde ölçüldüğü [doğruluk matrisinde](../docs/driver
 - [16 · Okunacak programlar](kitap/16-programlar.md)
 - [17 · Hızlı program yazmak](kitap/17-hizli-program.md)
 - [18 · Bir rota bul](kitap/18-rota.md)
+- [19 · İki görevle bir toplam bul](kitap/19-is-bolumu.md)
+- [20 · C'den geçiş](kitap/20-c.md)
+- [21 · Rust'tan geçiş](kitap/21-rust.md)
+- [22 · Çekirdekte KEMGU](kitap/22-cekirdek.md)
 - [Alıştırma çözümleri](kitap/cozumler.md)
 - [Dil tanımından derse](kitap/dizin/kurallar.md)
+- [Hata sözlüğü · Yanlış ve düzeltilmiş örnekler](Hata_Sozlugu.md)
 - [Tanı kodları dizini](kitap/tani-dizini.md)
 
 ### Standart kütüphane
 
+- [İşlev çağrıları ve panik koşulları](stdlib/Cagrilar.md)
 - [Standart kütüphane sözleşmeleri](stdlib/README.md)
 - [Diziler](stdlib/dizi.md)
 - [Dosya işlemleri](stdlib/dosya.md)
@@ -77,6 +84,7 @@ Dilin hangi birleşimlerde ölçüldüğü [doğruluk matrisinde](../docs/driver
 
 ## İşletim sistemi kullanan
 
+- [Masaüstünde kısa bir tur](kullanici/masa_turu.md)
 - [KEMGU-OS ile ilk gün](kullanici/ilk_gun.md)
 - [Masaüstü kısayolları](kullanici/kisayollar.md)
 - [Kabuk komut dizini](kullanici/komutlar.md)

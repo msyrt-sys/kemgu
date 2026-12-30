@@ -1,0 +1,7 @@
+tests/belge220/*	calistir_surucu_konak calistir_kitap
++tests/drivers/mk/220-belge.mk	calistir_surucu_konak
+docs/drivers/codex220*	calistir_belge_baglari
++belgeler/Hata_Sozlugu.md	calistir_surucu_konak
++belgeler/stdlib/Cagrilar.md	calistir_surucu_konak
++belgeler/Ilk_Gun.md	calistir_surucu_konak
++belgeler/kullanici/masa_turu.md	calistir_surucu_konak
