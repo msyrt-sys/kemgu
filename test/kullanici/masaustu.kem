@@ -7558,26 +7558,35 @@ işlev belge_sablon(eski: &değişken MasaBelge) -> MasaBelge {
     ver b;
 }
 işlev belge_yukle(b: &değişken MasaBelge,yol: metin,is: tam64,duzenle: mantıksal) -> tam64 {
-    değişken sinir: tam64=65536;
-    eğer duzenle { sinir=BELGE_SINIRI olarak tam64; }
+    değişken sinir: tam64=BELGE_SINIRI olarak tam64;
+    eğer değil duzenle ve (belge_uzanti(yol,"html") veya belge_uzanti(yol,"htm")) { sinir=65536; }
     ver belge_oku(b,yol,is,sinir,doğru);
 }
 işlev belge_oku(b: &değişken MasaBelge,yol: metin,is: tam64,sinir: tam64,metinsel: mantıksal) -> tam64 {
+    değişken r: tam64=belge_veri_oku(&değişken b.t,yol,is,sinir,metinsel,b.onizleme);
+    b.onizleme=r>0;
+    eğer b.onizleme {
+        // İlk kareye kesik UTF-8 sonunu taşıma.
+        değişken son: tam32=b.t.boy-1;
+        iken son>0 ve (du_bayt(&değişken b.t,son)&192)==128 { son=son-1; }
+        b.t.boy=son;
+        b.ileti="Yükleniyor...";
+        ver 0;
+    }
+    ver r;
+}
+// ARM64 okuma akışı bir MiB ile sınırlı. Normal oku çağrısı FAT
+// imlecini parçalar arasında korur. Pozitif dönüş yalnız önizlemedir.
+işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,metinsel: mantıksal,ilk: mantıksal) -> tam64 {
     değişken fd: tam64=sis_ac(yol,0);
     eğer fd<0 { ver fd; }
     değişken boy: tam64=sis_konumla(fd,0,2);
     eğer boy<0 { sis_kapat(fd); ver boy; }
     eğer boy>sinir { sis_kapat(fd); ver -27; }
     eğer sis_konumla(fd,0,0)!=0 { sis_kapat(fd); ver -5; }
-    // Akış kurmak FAT zincirinin tamamını okur. İlk sunuma yalnız bir
-    // okuma sığdır. İkinci turda dosyayı baştan tutarlı olarak yükle.
-    b.onizleme=b.onizleme ve boy>65536;
-    eğer b.onizleme { boy=16384; }
-    değilse eğer boy>65536 {
-        değişken r: tam64=sis_dosya_akis(fd,1,boy);
-        eğer r!=0 { sis_kapat(fd); ver r; }
-    }
-    b.t.veri=dizi_olustur(boy olarak tam32);
+    değişken onizleme: mantıksal=ilk ve boy>65536;
+    eğer onizleme { boy=16384; }
+    t.veri=dizi_olustur(boy olarak tam32);
     // Büyük metni kopyalarken satır başlarını da topla.
     değişken indeks: mantıksal=metinsel ve boy>65536;
     değişken baslar: Dizi<tam32> = [];
@@ -7591,23 +7600,22 @@ işlev belge_oku(b: &değişken MasaBelge,yol: metin,is: tam64,sinir: tam64,meti
         iken i<n {
             değişken bayt: tam32=sis_bayt_al(is+i);
             eğer metinsel ve bayt==0 { sis_kapat(fd); ver -22; }
-            dizi_ekle(b.t.veri,bayt olarak dtam8);
-            eğer indeks ve bayt==10 { dizi_ekle(baslar,b.t.boy+(i olarak tam32)+1); }
+            dizi_ekle(t.veri,bayt olarak dtam8);
+            eğer indeks ve bayt==10 {
+                // Sık satır sonlarında dizinin metinden büyük olmasını önle.
+                eğer dizi_boyut(baslar)>=(boy/32+1) olarak tam32 { indeks=yanlış; }
+                değilse { dizi_ekle(baslar,t.boy+(i olarak tam32)+1); }
+            }
             i=i+1;
         }
-        b.t.boy=b.t.boy+(n olarak tam32);
+        t.boy=t.boy+(n olarak tam32);
         kalan=kalan-n;
     }
-    eğer b.onizleme {
-        // Tam satır kalmadığında da kesik UTF-8 sonunu göstermemek için
-        // son kod noktasının başlangıcında dur.
-        değişken son: tam32=b.t.boy-1;
-        iken son>0 ve (du_bayt(&değişken b.t,son)&192)==128 { son=son-1; }
-        b.t.boy=son;
-        b.ileti="Yükleniyor...";
-    }
-    eğer indeks { du_indeks_kur(&değişken b.t,baslar); }
-    ver sis_kapat(fd);
+    değişken sonuc: tam64=sis_kapat(fd);
+    eğer sonuc<0 { ver sonuc; }
+    eğer indeks { du_indeks_kur(t,baslar); }
+    eğer onizleme { ver 1; }
+    ver 0;
 }
 işlev belge_baytlar(t: &değişken DuTampon, is: tam64, bas: tam32, son: tam32) -> metin {
     değişken i: tam32=0;
@@ -7889,7 +7897,8 @@ işlev belge_satirlar_icerik(u: &değişken MasaTerminal,is: tam64) {
     değişken yuk: tam32=u.konsol.satirlar;
     değişken duzenle: mantıksal=u.tur==MENU_DUZENLE;
     değişken n: tam32=yuk;
-    eğer duzenle veya u.tur==MENU_GUNLUK { n=yuk-1; }
+    değişken goruntu: mantıksal=u.tur==MENU_GORUNTULEYICI ve (b.girdi!=0 veya metin_uzunluk(b.aranan)>0);
+    eğer duzenle veya goruntu veya u.tur==MENU_GUNLUK { n=yuk-1; }
     değişken tani_satirlari: tam32=belge_tani_satirlari(&b,yuk);
     n=n-tani_satirlari;
     değişken pay: tam32=belge_sutun_payi(&b,gen);
@@ -7926,11 +7935,11 @@ işlev belge_satirlar_icerik(u: &değişken MasaTerminal,is: tam64) {
                 dosya_satir(u,belge_baytlar(&değişken b.t,is,a.bas,a.son),pay+sutun-b.t.sol,y,boy,a.renk olarak tam32,PNC_IC);
             }
         }
-        eğer duzenle {
+        eğer duzenle veya goruntu {
             değişken h: tam32=i;
             değişken x: tam32=pay;
             iken h<=son ve x<gen {
-                eğer h==b.t.yer veya (b.sec>=0 ve h>=masa_alt(b.sec,b.t.yer) ve h<masa_ust(b.sec,b.t.yer)) {
+                eğer (duzenle ve h==b.t.yer) veya (b.sec>=0 ve h>=masa_alt(b.sec,b.t.yer) ve h<masa_ust(b.sec,b.t.yer)) {
                     dizi_yaz(u.konsol.arkalar,y*gen+x,PNC_ODAK);
                 }
                 eğer h==son { x=gen; }
@@ -7939,7 +7948,7 @@ işlev belge_satirlar_icerik(u: &değişken MasaTerminal,is: tam64) {
         }
         bas=satir_son+1; y=y+1;
     }
-    eğer duzenle {
+    eğer duzenle veya goruntu {
         değişken i: tam32=0;
         iken i<tani_satirlari ve i<dizi_boyut(b.cikti) {
             dosya_satir(u,dizi_al(b.cikti,i),0,n+i,gen,TERM_ON,CIKTI);
@@ -8354,7 +8363,8 @@ işlev belge_tus_icerik(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicod
         }
     } değilse eğer yaz ve (mod==0 veya mod==1) ve kod==63 {
         belge_calistir(&değişken b,is,mod==1);
-    } değilse eğer yaz ve mod==0 ve kod==61 {
+    } değilse eğer t.tur==MENU_GORUNTULEYICI ve mod==2 ve kod==33 { b.girdi=BELGE_BUL; }
+    değilse eğer (yaz veya t.tur==MENU_GORUNTULEYICI) ve mod==0 ve kod==61 {
         eğer metin_uzunluk(b.aranan)==0 { b.girdi=BELGE_BUL; }
         değilse { belge_bul(&değişken b,b.aranan); }
     } değilse eğer yaz ve mod==3 ve kod==44 {

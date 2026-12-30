@@ -23,3 +23,12 @@ Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı.
   ve kayıt dalları akış eşiği. Bağımsız goster.elf 64 KiB metin için
   tüm glifleri kuruyor. Terminal duzenle.elf 256 KiB okuyor ve normal
   yazmayla 64 KiB kaydediyor. Masaüstü bu iki ELF'i çağırmıyor.
+
+## 2a. Düz metin · 00.09
+
+- Taban calistir_html264 36 sn, mevcut tablo ag, json, temel-matematik,
+  temel-sayisal için eski. Tablonun araçla yenilenmesi sona bırakıldı.
+- İlk ARM64 TCG deneyi iki metin yolunda da açma, sayfa ve son sözcükte
+  kırmızı. Düzenleyicide ayrıca ARM64 afd_akis 1 MiB üstünde -12 veriyor.
+  16 KiB normal FAT okumalarıyla aynı FAT içeriğinde 8/8 yeşil, iki
+  kapanışta da 991.696 bayt. Bu noktada HTML için üç ret beklendiği gibi.
