@@ -1,0 +1,8 @@
+tools/kurulum/*	calistir_surucu_konak
+tests/kurulum244/*	calistir_surucu_konak
++tests/drivers/mk/244-kurulum.mk	calistir_surucu_konak calistir_kapi_kayit
++tools/surum/kemgu	calistir_surucu_konak
++tools/surum/kur.sh	calistir_surucu_konak
++tools/surum/*.py	calistir_surucu_konak
+docs/drivers/codex244*	calistir_belge_baglari
+otomasyon/chatgpt/codex244*	calistir_belge_baglari
