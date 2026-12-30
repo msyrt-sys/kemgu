@@ -961,6 +961,10 @@ tests/takim233/test_bozma.py	24	?	aday	exec(compile(metin.replace(eski, yeni), s
 tests/takim243/test_asan.py	36	?	aday	return r.returncode, (w / 'iz').read_text(encoding='utf-8').replace(str(w), 'TMP').splitlines()	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/takim243/test_asan.py	53	?	aday	self.dogrula(metin.replace(eski, yeni))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/takim243/test_bozma.py	25	?	aday	exec(compile(kaynak.replace(eski, yeni), str(yol), 'exec'), vars(kopya))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tani269/kapi.py	58	?	aday	s = s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tani269/puan.py	22	?	aday	s = s.replace(eski, \"\" if yeni == \"∅\" else yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tani269/puan.py	24	?	aday	s = s.replace(\"yaz(&d)\", \"yaz(d)\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/tani269/puan.py	48	?	aday	t = r.stderr.decode().replace(\"\\r\\n\", \"\\n\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/tutar266/aritmetik.py	29	?	aday	(yer / \"denek.kem\").write_text(metin.replace(eski, yeni), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/tutar266/aritmetik.py	30	?	aday	kod = kod.replace(\"stdlib::\" + modul + \"::\", \"denek::\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/tutar266/aritmetik.py	42	?	aday	ayirt = r.returncode == 0 and r.stdout.replace(b\"\\r\\n\", b\"\\n\") == neden	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
