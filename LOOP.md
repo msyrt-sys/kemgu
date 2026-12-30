@@ -7491,3 +7491,11 @@
 - [ ] G634 [S]: gizli yereller ve bölge belleği iş bitince silinmez (eskiden de öyleydi).
 - **30.12 · D-1627 (hız, C202-002):** `metin_birlestir(metin_birlestir(a, b), c)` ve dörtlüsü konakta tek ayırmayla yazılır (`birles_uret`, `kdl_metin_uc_r`/`dort_r`); ilk ikiden sonraki parça yan etkisiz değilse eski yol. Üçlü 22 → 13 ns.
 - **30.12 · D-1628 (hız, C202-003):** satır kipinde `dosya_parca_oku` boş yere `fgets` ile okur; NUL'lu satırın boyu LF dolgusuyla bulunur. Kısa satır 2 kat, 4 KB satır en az 3 kat. Satırın ortasındaki aygıt hatasında o çağrının baytları geri verilmeyebilir (sonuç yine -2).
+
+### [D-1629] Vektör maske ağacı tek bitlik şeritte üretilir (C202-001, 30.12)
+- Karşılaştırma sonucu değer olarak `i32` şeritlidir. `vektor_ve_azalt`, `vektor_veya_azalt` ve `vektor_sec` maskeyi `!= 0` ile geri
+  daraltıyordu; `&` ve `|` ağacında LLVM bu gidiş gelişi her zaman silemiyordu. Maske isteyen yer artık ağacı doğrudan `<N x i1>` üretir;
+  karşılaştırma yalnız değer olarak kullanılınca genişletilir.
+- Ölçüm (ARM64, -O2): 64 baytlık dört karşılaştırmalı arama gövdesinde 65 → 9 vektör komutu, x86-64'te 22 → 13. Tek ve iki
+  karşılaştırmalı gövdeler aynı. `test/cg_korpus/cg_vektor_maske_agaci.kem` rastgele ağaçları bayt bayt başvuruyla karşılaştırır;
+  eski ve yeni derleyicide, -O0 ve -O2'de sonuç aynı.
