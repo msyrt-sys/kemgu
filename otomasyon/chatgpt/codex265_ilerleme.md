@@ -10,3 +10,9 @@ paralel koşum eki gereği bu seçimi yürütmedim.
 - 22.31–22.34 · Bölüm 1. lig217/olc.py --tur 41 ile 34 × 3 × 4 sonuç
   ve sayaçlı ikizler eşit. profil.py ile ARM64 komutları karşılıklı.
   Büyük boyda C karşısında 9 önde, 3 yakın, 22 geride.
+- 22.34 · Bölüm 2. Taban calistir_lig217 12,00 sn, 34 olumsuz
+  çıktı bozması ve tavan denetimleri geçti. Aday tablosu 71 tekrarlı.
+  H ve F tek boş yardımcıya inlinehint ve alwaysinline, T yalnız
+  kanıtlı iç sayaç artışına nsw, M lig217/deney.py kırpma deneyi.
+  H çağrıyı kaldırmadı. F'nin büyük öncelik kuyruğu süresinde
+  kazancı yok. Sabitleri taşıyan çağrı yerini ayrı sınayacağım.
