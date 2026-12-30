@@ -618,7 +618,8 @@ onu adim_sarar   -2147483648 "1 9 3 4"     1 'i = 1; değişken k = 2147483647; 
 onu adim_eksi    -1          "9 2 3 4"     1 'değişken k = 0 - 1; iken i < n { a[i] = 9; i = i + k; }'
 onu eksilen      -           "3 2 1 0"     1 'iken i < n { a[n - i - 1] = i; i = i + 1; }'
 onu eksilen_asan -1          "2 1 0 4"     1 'iken i <= n - 1 { a[n - i - 2] = i; i = i + 1; }'
-onu sayac_govde  4           "9 2 3 4"     0 'iken i < n { a[i] = 9; i = i + 4; a[i] = 8; i = i + 1; }'
+# [D-1683] İlk `a[i]` koşulun kanıtladığı yerdir, kapıdan geçer; artıştan sonraki `a[i]` denetimli kalır ve aynı yerde panik verir.
+onu sayac_govde  4           "9 2 3 4"     1 'iken i < n { a[i] = 9; i = i + 4; a[i] = 8; i = i + 1; }'
 onu sayac_eger   4           "9 2 3 4"     0 'iken i < n { eğer i == 1 { i = i + 3; } a[i] = 9; i = i + 1; }'
 onu sinir_govde  4           "9 9 9 9"     0 'değişken m = 1; iken i < m { a[i] = 9; m = m + 1; i = i + 1; }'
 onu sinir_alan   4           "9 9 9 9"     0 'iken i < s.n { a[i] = 9; s.n = s.n + 1; i = i + 1; }'
