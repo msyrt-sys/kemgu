@@ -17,3 +17,9 @@ Seçim: test_tumu
 Eski html_belge_oku yolunda 58 sayfa farklı, yeni yolda 66/66 doğru (1,9 sn). boz.py 7/7 ret (7,44 sn). Başlık 8→0, numara 50→49, hücre ayıracı 124→33, sekme 32→105, href yerine title, çapa 11→12, gizli form 65→103. masa231_boy ARM 1377104, PC 1560000.
 
 Seçim: test_tumu
+
+### 3. Yerel açılış ve gezinme · 22.40
+
+ARM64 TCG kurulu FAT, 23/23 ve PSF Giriş geçti (önbellekle 2,83 sn). İlk PSF beklentisinde h2 için h1 rengi seçilmişti. Dalga 43 ve WEB_IKI ile düzeltildi. Yerel 65537 bayt ret, 43657 bayt dizinde 516 bağlantı. Geçici ELF üzerinde altı bozma birlikte 12 ret (31,91 sn, düzen bozmaları dahil). PgDn, F3, Shift+Tab, çapaya kaydırma, geçmiş konumu, sınır iletisi. masa231_boy PC 1564216 (+8128), ARM 1373256.
+
+Seçim: test_tumu

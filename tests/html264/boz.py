@@ -34,7 +34,26 @@ def bozmalar():
             print('KIRMIZI', ad, fark)
 
 
+def masa_boz():
+    from masa264 import KAYNAK, degis, kos, oku
+    s = oku(KAYNAK)
+    for eski, yeni in [
+        ('web_kaydir(t,t.konsol.satirlar-3)', 'web_kaydir(t,1)'),
+        ('web_bul(t,sis_dize(t.web.aranan))', 'web_bul(t,"zz")'),
+        ('(w.bas+w.konum)%WEB_GECMIS,w.kaydir', '(w.bas+w.konum)%WEB_GECMIS,0'),
+        ('web_satir(&t.web,t.web.hedef)', 'web_satir(&t.web,0)'),
+        ('web_metin_odak(t,(mod&1)!=0)', 'web_metin_odak(t,yanlış)'),
+        ('t.web.ileti="Sayfa 64 KiB sınırını aşıyor"; }\n    eğer ok', 't.web.ileti=""; }\n    eğer ok'),
+    ]:
+        s = degis(s, eski, yeni)
+    with TemporaryDirectory(dir='build', prefix='b264-') as td:
+        ret = kos(Path(td).resolve(), s, kare=False)
+        assert {'sayfa', 'yine', 'geri', 'ileri', 'capa', 'ters', 'buyuk'} <= set(ret), ret
+        print('KIRMIZI', *ret)
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
     bozmalar()
+    masa_boz()
