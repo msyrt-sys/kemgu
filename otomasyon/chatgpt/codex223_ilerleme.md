@@ -19,3 +19,11 @@ Ek havuz 2a · x86_64 ELF planında 46.151.965 → 3.236.922 etkin komut. Ardın
 Ek havuz 2b · ARM64 uzak FAT konumlarında her 64 kümede doğrulanmış imleç konumu alındı. av_elf_baslat 68.140.354 → 18.621.862 komut. calistir_kem_os_arm, calistir_hiz174 ve iki masaüstü geçti. Seçici tam takım.
 
 Ek havuz 3 · FAT sektör sınırına hizalı ara plan 15.611.392 komut. USB 64 KiB paketle etkin plan 3.111.518, aktarım 8.409.864. Plan tek başına iyileşmedi, toplam maliyet düştü. Heap 32.832 bayt arttı. Parçalı, döngülü, kısa zincir deneyleri geçti. İlk ara planı dönen bozma çıkış 4 ile kırmızı. ARM ana kapısı ve iki QEMU masaüstü yeşil.
+
+Kapanış · Tabanı son sayaçla yeniden açtım. Bekleme dışı komutlar ARM64 95.523.090 → 43.220.999, x86_64 140.044.652 → 60.315.469. Son küçük profil iki konukta geçti. Süre kaydını zorla açan ve zorla kapatan iki geçici bozma ayrı ayrı reddedildi.
+
+- calistir_acilis223, calistir_kem_os_arm, calistir_acilis_karar, calistir_x86_bozuk_dosya yeşil. Sonuncuda 14 sağlam örnek, 56 ret ve sıfır kaynak farkı.
+- calistir_surum143 yeşil. ARM64 ve x86_64 paketlerinden birer açılış, paket143 komutu ve kapanış doğrulandı. Kurtarma ve editör geçti.
+- calistir_chatgpt_kopru son USB değişikliğinden sonra yeniden yeşil, kart ve 323 test.
+- İlk harita turu calistir_kapi_kayit, calistir_kapi178, calistir_kapi_kapsam ve calistir_tarif_tasinabilir yeşil. Geniş koşum kaydı olmadığından yerleşim doğrulanamadı uyarısı var. calistir_sabotaj158 ile calistir_uretilenler beklenen iki bayat türevi bildirdi.
+- Belge envanteri kök ve belgeler/ kapsamıyla sınırlı. Yeni yayın bu dizinlere girmediği için TSV yalnız başlık içeriyor. Ölçüm ve simge dökümleri bulgular dosyasından bağlı.
