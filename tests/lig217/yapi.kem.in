@@ -1,0 +1,238 @@
+// Tam dolu, dört çocuklu B-ağacında toplu üyelik sorgusu.
+işlev bagac(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken anahtar = x[i];
+        değişken p = 0;
+        iken 3*p < n {
+            değişken j = 0;
+            iken j < 3 ve y[3*p+j] < anahtar { j = j+1; }
+            eğer j < 3 ve y[3*p+j] == anahtar { z[i] = 1; p = n; }
+            değilse { p = 4*p+j+1; }
+        }
+        i = i+1;
+    }
+    ver n;
+}
+
+// Sola yaslanan kırmızı-siyah ağaç. Sıfır siyah yaprak, a[3*p+2] renk.
+işlev ekle_kara(x: Dizi<tam32>, a: Dizi<tam32>, kök: tam32, i: tam32) -> tam32 {
+    eğer kök == 0 { a[3*i+2] = 1; ver i; }
+    değişken p = kök;
+    değişken yön = 0;
+    eğer x[i] > x[p] { yön = 1; }
+    a[3*p+yön] = ekle_kara(x,a,a[3*p+yön],i);
+    değişken sol = a[3*p];
+    değişken sağ = a[3*p+1];
+    eğer a[3*sağ+2] == 1 ve a[3*sol+2] == 0 {
+        a[3*p+1] = a[3*sağ]; a[3*sağ] = p;
+        a[3*sağ+2] = a[3*p+2]; a[3*p+2] = 1;
+        p = sağ;
+    }
+    sol = a[3*p];
+    eğer a[3*sol+2] == 1 ve a[3*a[3*sol]+2] == 1 {
+        a[3*p] = a[3*sol+1]; a[3*sol+1] = p;
+        a[3*sol+2] = a[3*p+2]; a[3*p+2] = 1;
+        p = sol;
+    }
+    sol = a[3*p]; sağ = a[3*p+1];
+    eğer a[3*sol+2] == 1 ve a[3*sağ+2] == 1 {
+        a[3*p+2] = 1; a[3*sol+2] = 0; a[3*sağ+2] = 0;
+    }
+    ver p;
+}
+
+işlev kara(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken kök = 0;
+    değişken i = 1;
+    iken i <= n {
+        kök = ekle_kara(x,a,kök,i);
+        a[3*kök+2] = 0;
+        i = i+1;
+    }
+    // Her anahtarın arama derinliğini ve rengini de döndür.
+    i = 1;
+    iken i <= n {
+        değişken p = kök;
+        değişken d = 0;
+        iken p != i {
+            eğer x[i] < x[p] { p = a[3*p]; } değilse { p = a[3*p+1]; }
+            d = d+2;
+        }
+        z[i-1] = d+a[3*p+2];
+        i = i+1;
+    }
+    ver n;
+}
+
+işlev indir(a: Dizi<tam32>, boy: tam32, ilk: tam32, son: tam32) {
+    değişken p = ilk;
+    iken 2*p+1 < boy {
+        değişken j = 2*p+1;
+        eğer j+1 < boy ve a[j+1] < a[j] { j = j+1; }
+        eğer a[j] >= son { a[p] = son; ver; }
+        a[p] = a[j]; p = j;
+    }
+    a[p] = son;
+}
+
+işlev oncelik(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken p = i;
+        iken p > 0 ve a[(p-1)/2] > x[i] {
+            a[p] = a[(p-1)/2]; p = (p-1)/2;
+        }
+        a[p] = x[i];
+        i = i+1;
+    }
+    iken i > 0 {
+        z[n-i] = a[0]; i = i-1;
+        indir(a,i,0,a[i]);
+    }
+    ver n;
+}
+
+// Olay zamanı üst bitlerde, kaynak alt sekiz bitte. Dönem her olayda değişir.
+işlev olay(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken olay_kodu = a[0];
+        z[i] = olay_kodu;
+        indir(a,256,0,olay_kodu+256*x[i]);
+        i = i+1;
+    }
+    ver n;
+}
+
+// Doğrudan adresli dizin. 0 iki yönlü listenin bekçisidir.
+işlev lru(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken adet = 0;
+    değişken i = 0;
+    iken i < n {
+        değişken k = x[i];
+        eğer b[k] != 0 veya a[0] == k {
+            z[i] = 1;
+            a[b[k]] = a[k]; b[a[k]] = b[k];
+        } değilse {
+            eğer adet == 128 {
+                değişken son = b[0];
+                b[0] = b[son]; a[b[0]] = 0; b[son] = 0;
+            } değilse { adet = adet+1; }
+        }
+        a[k] = a[0]; b[a[0]] = k; b[k] = 0; a[0] = k;
+        i = i+1;
+    }
+    ver n;
+}
+
+işlev bfs(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken baş = 0;
+    değişken son = 1;
+    z[0] = 1;
+    iken baş < son {
+        değişken u = a[baş]; baş = baş+1;
+        değişken j = 4*u;
+        iken j < 4*u+4 {
+            değişken v = x[j];
+            eğer z[v] == 0 {
+                z[v] = z[u]+1; a[son] = v; son = son+1;
+            }
+            j = j+1;
+        }
+    }
+    ver n;
+}
+
+// Yoğun, pozitif ağırlıklı çizgede Dijkstra.
+işlev yol(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken u = 0;
+        değişken en = 1000000;
+        değişken j = 0;
+        iken j < n {
+            eğer a[j] == 0 ve z[j] < en { en = z[j]; u = j; }
+            j = j+1;
+        }
+        a[u] = 1;
+        j = 0;
+        iken j < n {
+            değişken yeni = en+x[u*n+j];
+            eğer yeni < z[j] { z[j] = yeni; }
+            j = j+1;
+        }
+        i = i+1;
+    }
+    ver n;
+}
+
+// Kahn sırası. x satır başlangıçları, y ardıllar, a giriş dereceleri.
+işlev topo(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    değişken son = 0;
+    iken i < n {
+        eğer a[i] == 0 { z[son] = i; son = son+1; }
+        i = i+1;
+    }
+    i = 0;
+    iken i < son {
+        değişken u = z[i];
+        değişken j = x[u];
+        iken j < x[u+1] {
+            değişken v = y[j]; a[v] = a[v]-1;
+            eğer a[v] == 0 { z[son] = v; son = son+1; }
+            j = j+1;
+        }
+        i = i+1;
+    }
+    ver son;
+}
+
+işlev lcs(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken çapraz = 0;
+        değişken j = 1;
+        iken j <= n {
+            değişken üst = z[j];
+            eğer x[i] == y[j-1] { z[j] = çapraz+1; }
+            değilse eğer z[j-1] > üst { z[j] = z[j-1]; }
+            çapraz = üst; j = j+1;
+        }
+        i = i+1;
+    }
+    ver n+1;
+}
+
+işlev canta(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken j = n;
+        iken j >= x[i] {
+            değişken aday = z[j-x[i]]+y[i];
+            eğer aday > z[j] { z[j] = aday; }
+            j = j-1;
+        }
+        i = i+1;
+    }
+    ver n+1;
+}
+
+// Sıralı yaprak ve iç düğüm kuyruklarından Huffman birleştirme ağırlıkları.
+işlev huffman(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    değişken j = 0;
+    değişken k = 0;
+    iken k < n-1 {
+        değişken t = 0;
+        değişken s = 0;
+        iken s < 2 {
+            eğer i < n ve (j == k veya x[i] <= z[j]) { t = t+x[i]; i = i+1; }
+            değilse { t = t+z[j]; j = j+1; }
+            s = s+1;
+        }
+        z[k] = t; k = k+1;
+    }
+    ver k;
+}

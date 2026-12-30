@@ -1,0 +1,267 @@
+// Kenar pikselleri sıfır kalır.
+işlev bulanik(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 1;
+    iken i < n-1 {
+        değişken p = i*n+1;
+        iken p < (i+1)*n-1 {
+            z[p] = (x[p-n-1]+x[p-n]+x[p-n+1]+x[p-1]+x[p]+x[p+1]+x[p+n-1]+x[p+n]+x[p+n+1])/9;
+            p = p+1;
+        }
+        i = i+1;
+    }
+    ver n*n;
+}
+
+işlev sobel(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 1;
+    iken i < n-1 {
+        değişken p = i*n+1;
+        iken p < (i+1)*n-1 {
+            değişken u = x[p-n+1]+2*x[p+1]+x[p+n+1]-x[p-n-1]-2*x[p-1]-x[p+n-1];
+            değişken v = x[p+n-1]+2*x[p+n]+x[p+n+1]-x[p-n-1]-2*x[p-n]-x[p-n+1];
+            eğer u < 0 { u = 0-u; }
+            eğer v < 0 { v = 0-v; }
+            z[p] = u+v; p = p+1;
+        }
+        i = i+1;
+    }
+    ver n*n;
+}
+
+işlev ses(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken örnek = (3*x[i]+2*y[i])/4;
+        eğer örnek > 32767 { örnek = 32767; }
+        eğer örnek < -32768 { örnek = -32768; }
+        z[i] = örnek; i = i+1;
+    }
+    ver n;
+}
+
+// İkili FFT. Gerçek girdi, iç içe gerçek ve sanal sonuç. y birim kökler.
+işlev fft(x: Dizi<kesirli64>, y: Dizi<kesirli64>, a: Dizi<kesirli64>, b: Dizi<kesirli64>, z: Dizi<kesirli64>, n: tam32) -> tam32 {
+    değişken i = 0;
+    değişken j = 0;
+    iken i < n {
+        z[2*j] = x[i];
+        değişken bit = n/2;
+        iken bit > 0 ve (j & bit) != 0 { j = j ^ bit; bit = bit/2; }
+        j = j ^ bit; i = i+1;
+    }
+    değişken m = 2;
+    iken m <= n {
+        değişken adım = 2*n/m;
+        i = 0;
+        iken i < 2*n {
+            j = 0;
+            iken j < m/2 {
+                değişken p = i+2*j;
+                değişken q = p+m;
+                değişken u = y[j*adım]; değişken v = y[j*adım+1];
+                değişken r = u*z[q]-v*z[q+1]; değişken s = v*z[q]+u*z[q+1];
+                z[q] = z[p]-r; z[q+1] = z[p+1]-s;
+                z[p] = z[p]+r; z[p+1] = z[p+1]+s;
+                j = j+1;
+            }
+            i = i+2*m;
+        }
+        m = m*2;
+    }
+    ver 2*n;
+}
+
+// CSR çarpımı. x satır başlangıcı, y sütun, a katsayı, b vektör.
+işlev seyrek(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken j = x[i];
+        değişken t = 0;
+        iken j < x[i+1] { t = t+a[j]*b[y[j]]; j = j+1; }
+        z[i] = t; i = i+1;
+    }
+    ver n;
+}
+
+// Köşegeni baskın matriste yerinde LU.
+işlev lu(x: Dizi<kesirli64>, y: Dizi<kesirli64>, a: Dizi<kesirli64>, b: Dizi<kesirli64>, z: Dizi<kesirli64>, n: tam32) -> tam32 {
+    değişken k = 0;
+    iken k < n {
+        eğer z[k*n+k] == 0.0 { ver -1; }
+        değişken i = k+1;
+        iken i < n {
+            değişken çarpan = z[i*n+k]/z[k*n+k];
+            z[i*n+k] = çarpan;
+            değişken j = k+1;
+            iken j < n {
+                z[i*n+j] = z[i*n+j]-çarpan*z[k*n+j]; j = j+1;
+            }
+            i = i+1;
+        }
+        k = k+1;
+    }
+    ver n*n;
+}
+
+// Sekiz merkez, altı Lloyd adımı. Boş küme merkezini korur.
+işlev kume(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken tur = 0;
+    iken tur < 6 {
+        değişken j = 0;
+        iken j < 24 { a[j] = 0; j = j+1; }
+        değişken i = 0;
+        iken i < n {
+            değişken en = 3000000;
+            değişken kim = 0;
+            j = 0;
+            iken j < 8 {
+                değişken u = x[i]-z[2*j]; değişken v = y[i]-z[2*j+1];
+                değişken d = u*u+v*v;
+                eğer d < en { en = d; kim = j; }
+                j = j+1;
+            }
+            a[3*kim] = a[3*kim]+x[i]; a[3*kim+1] = a[3*kim+1]+y[i];
+            a[3*kim+2] = a[3*kim+2]+1;
+            i = i+1;
+        }
+        j = 0;
+        iken j < 8 {
+            değişken adet = a[3*j+2];
+            eğer adet > 0 { z[2*j] = a[3*j]/adet; z[2*j+1] = a[3*j+1]/adet; }
+            j = j+1;
+        }
+        tur = tur+1;
+    }
+    ver 16;
+}
+
+işlev karar(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken p = 1;
+        iken p < 256 {
+            eğer x[8*i+y[p]] <= a[p] { p = 2*p; }
+            değilse { p = 2*p+1; }
+        }
+        z[i] = b[p-256]; i = i+1;
+    }
+    ver n;
+}
+
+// Kutuda yerçekimi ve esnek duvar çarpışmaları. Konumlar z'de, hızlar a ve b'de.
+işlev parcacik(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken tur = 0;
+    iken tur < 32 {
+        değişken i = 0;
+        iken i < n {
+            değişken u = z[i]+a[i];
+            b[i] = b[i]-1;
+            değişken v = z[n+i]+b[i];
+            eğer u < 0 { u = 0-u; a[i] = 0-a[i]; }
+            eğer u > 4096 { u = 8192-u; a[i] = 0-a[i]; }
+            eğer v < 0 { v = 0-v; b[i] = 0-b[i]; }
+            eğer v > 4096 { v = 8192-v; b[i] = 0-b[i]; }
+            z[i] = u; z[n+i] = v; i = i+1;
+        }
+        tur = tur+1;
+    }
+    ver 2*n;
+}
+
+// Sabit ölü kenar. İki ayrı tahta arasında bir kuşak.
+işlev yasam(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 1;
+    iken i < n-1 {
+        değişken p = i*n+1;
+        iken p < (i+1)*n-1 {
+            değişken t = x[p-n-1]+x[p-n]+x[p-n+1]+x[p-1]+x[p+1]+x[p+n-1]+x[p+n]+x[p+n+1];
+            eğer t == 3 veya (t == 2 ve x[p] == 1) { z[p] = 1; }
+            p = p+1;
+        }
+        i = i+1;
+    }
+    ver n*n;
+}
+
+işlev doldur(z: Dizi<tam32>, a: Dizi<tam32>, ilk: tam32, son: tam32) -> mantıksal {
+    değişken p = ilk;
+    iken p < son ve z[p] != 0 { p = p+1; }
+    eğer p == son { ver doğru; }
+    değişken r = (p%81)/9;
+    değişken c = 9+p%9;
+    değişken h = 18+(r/3)*3+(p%9)/3;
+    değişken kalan = 1022 & (1022 ^ (a[r] | a[c] | a[h]));
+    iken kalan != 0 {
+        değişken bit = kalan & (0-kalan); kalan = kalan-bit;
+        a[r] = a[r] | bit; a[c] = a[c] | bit; a[h] = a[h] | bit;
+        z[p] = bit;
+        eğer doldur(z,a,p+1,son) { ver doğru; }
+        a[r] = a[r] ^ bit; a[c] = a[c] ^ bit; a[h] = a[h] ^ bit;
+        z[p] = 0;
+    }
+    ver yanlış;
+}
+
+işlev sudoku(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken j = 0;
+        iken j < 27 { a[j] = 0; j = j+1; }
+        j = 0;
+        iken j < 81 {
+            değişken bit = z[81*i+j];
+            değişken r = j/9; değişken c = 9+j%9; değişken h = 18+(r/3)*3+(j%9)/3;
+            eğer ((a[r] | a[c] | a[h]) & bit) != 0 { ver -1; }
+            a[r] = a[r] | bit; a[c] = a[c] | bit; a[h] = a[h] | bit;
+            j = j+1;
+        }
+        eğer değil doldur(z,a,81*i,81*i+81) { ver -1; }
+        i = i+1;
+    }
+    ver 81*n;
+}
+
+// 0x88 tahtasında beyaz at, fil, kale, vezir için sözde yasal hamleler.
+işlev satranc(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    değişken k = 0;
+    iken i < n {
+        değişken p = 0;
+        iken p < 128 {
+            değişken taş = x[128*i+p];
+            eğer taş > 0 {
+                değişken j = 0; değişken son = 8;
+                eğer taş == 1 { j = 8; son = 16; }
+                eğer taş == 2 { j = 4; }
+                eğer taş == 3 { son = 4; }
+                iken j < son {
+                    değişken q = p+y[j];
+                    iken (q & 136) == 0 ve x[128*i+q] <= 0 {
+                        z[k] = p*128+q; k = k+1;
+                        eğer taş == 1 veya x[128*i+q] != 0 { q = 136; }
+                        değilse { q = q+y[j]; }
+                    }
+                    j = j+1;
+                }
+            }
+            p = p+1;
+        }
+        z[k] = -1; k = k+1; i = i+1;
+    }
+    ver k;
+}
+
+// 10 000 tabanında, en düşük basamak önce.
+işlev carp(x: Dizi<tam32>, y: Dizi<tam32>, a: Dizi<tam32>, b: Dizi<tam32>, z: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    iken i < n {
+        değişken elde = 0;
+        değişken j = 0;
+        iken j < n {
+            değişken t = x[i]*y[j]+z[i+j]+elde;
+            z[i+j] = t%10000; elde = t/10000; j = j+1;
+        }
+        z[i+n] = elde; i = i+1;
+    }
+    ver 2*n;
+}
