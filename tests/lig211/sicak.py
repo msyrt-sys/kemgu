@@ -26,9 +26,12 @@ if __name__ == '__main__':
     print('Yüzde paydası o programın kendi komutlarıdır. Satırlar aynı işi yapmak zorunda değildir.')
     print('Blok numaraları etiketlerden bağımsız, sıfırdan başlar.\n')
     for ad in SONUC:
-        print('##', ad, max(SONUC[ad]), '\n')
+        print('##', ad, max(SONUC[ad]))
+        print()
         print('```text')
         print('C'.ljust(46), 'KEMGU')
         for c, k in zip_longest(*(kesit(d/(ad+x+'.json')) for x in 'CK'), fillvalue=''):
             print((c.ljust(46)+' '+k).rstrip())
-        print('```\n')
+        print('```')
+        if ad != list(SONUC)[-1]:
+            print()

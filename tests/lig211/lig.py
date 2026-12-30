@@ -8,6 +8,7 @@ import resource
 import statistics
 import subprocess as sp
 import tempfile
+from time import monotonic_ns
 
 KOK = Path(__file__).resolve().parent
 RUNTIME = Path('build/kdl_runtime.o')
@@ -65,8 +66,10 @@ def dogrula(ad, n, s):
 def ornek(d, ad, kip, n, say=False):
     cpu = str(CPU) if kip != 'P' else f'{CPU-1},{CPU}'
     yol = d/(ad+kip+('.say' if say else ''))
+    bas = monotonic_ns()
     p = sp.run(['taskset', '-c', cpu, d/'saat', yol, str(n)], check=True,
                capture_output=True, encoding='utf-8', timeout=40)
+    duvar = (monotonic_ns()-bas)//1000
     dogrula(ad, n, p.stdout)
     *veri, zaman = p.stderr.splitlines()
     u, s, rss = map(int, zaman.split())
@@ -74,7 +77,7 @@ def ornek(d, ad, kip, n, say=False):
         return list(map(int, veri))
     if veri or u+s <= 0 or rss <= 0:
         raise ValueError((yol, n, p.stderr))
-    return u+s, rss
+    return u+s, rss, duvar
 
 
 def sayac(d, ad, kip, kaynak):
@@ -135,6 +138,7 @@ def tablo(d, derleyici, tur):
                     if i:
                         veri[k].append(zaman)
             zamanlar = []
+            duvarlar = []
             satir = [ad, n, SONUC[ad][n].strip()]
             for k in kipler:
                 say = ornek(d, ad, k, n, True)
@@ -143,7 +147,8 @@ def tablo(d, derleyici, tur):
                     raise ValueError((ad, k))
                 if n == max(boylar):
                     yaz(d/(ad+k+'.json'), json.dumps(list(zip(say, blok[k]))))
-                cpu, rss = zip(*veri[k])
+                cpu, rss, duvar = zip(*veri[k])
+                duvarlar.append(statistics.median(duvar))
                 zamanlar.append(statistics.median(cpu))
                 satir.extend([zamanlar[-1], max(rss), toplam])
             if len(kipler) == 3:
@@ -151,6 +156,10 @@ def tablo(d, derleyici, tur):
             satir += [round(zamanlar[0]/zamanlar[2], 5),
                       kipler[3] if len(kipler)>3 else '-',
                       round(zamanlar[0]/zamanlar[3], 5) if len(kipler)>3 else '-']
+            if len(kipler) > 3:
+                satir.extend([duvarlar[0], duvarlar[3], round(duvarlar[0]/duvarlar[3], 5)])
+            else:
+                satir.extend(['-']*3)
             print(*satir, sep='\t', flush=True)
 
 
@@ -164,5 +173,5 @@ if __name__ == '__main__':
     import sys
     print(d, CPU, file=sys.stderr)
     print('iş', 'boy', 'sonuç', *(k+'_'+x for k in 'CRKH' for x in ('µs', 'KiB', 'komut')),
-          'C/K', 'hızlı', 'C/H', sep='\t')
+          'C/K', 'hızlı', 'C/H', 'C_duvar_µs', 'H_duvar_µs', 'C/H_duvar', sep='\t')
     tablo(d, a.derleyici, a.tur)

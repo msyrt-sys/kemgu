@@ -28,3 +28,22 @@ seçimi henüz bulunmayan 211-lig.mk ve bayat yüzey haritasında rc 2.
 Seçici genel .md kuralından QEMU kullanan calistir_bm_x86_belge15
 hedefini de seçiyor. Bundan sonraki seçimler önce çalıştırmasız
 inceleniyor, yasaklı hedefler varsa yalnız izinli kapılar çalıştırılıyor.
+
+## 4. Üç üretim değişikliği
+
+04.29 · Eski tohumdan ayrı geçici derleyicilerle ölçülen 15'er dönüşümlü
+örnekte seçimlik 1,043× (ağaç) ve 1,549× (secim), yerel indis ve
+bölüm sınırı 5,563× (yarim), maske 1,252× (nükleotit) ve 1,035×
+(halka). Kazanmayan karşılıklı sayaç ve erken başlık dalları geri alındı.
+Bölüm 4 seçimi yalnız test_tumu. Son ek uyarınca çalıştırılmadı.
+
+04.36 · Tohumdan kurulan derleyici sabit noktası 346188 IR satırı,
+754 tanı (624 olumsuz). Döngü 204, ASan 17/17, dizi sınırı 142/142,
+742 kaynağın 4047 eşdeğeri, bozma taraması 17982 program geçti.
+Altın çıktı tabanda da 79 fark gösterdi.
+
+## 5. Hızlı sürümler
+
+04.39 · 32 şeritli Floyd ve iki görevli Mandelbrot dahil 141 ölçüm.
+Floyd 320'de C/H CPU oranı 4,281. Mandelbrot 512'de duvar oranı
+1,478. Büyük boyda iki görev geçemedi. Seçim yine test_tumu.

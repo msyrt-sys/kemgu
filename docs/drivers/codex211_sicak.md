@@ -4,7 +4,7 @@ Her tarafta dinamik komut sayısı en yüksek dört temel blok, dosya sırasıyl
 Yüzde paydası o programın kendi komutlarıdır. Satırlar aynı işi yapmak zorunda değildir.
 Blok numaraları etiketlerden bağımsız, sıfırdan başlar.
 
-## agac 20 
+## agac 20
 
 ```text
 C                                              KEMGU
@@ -69,7 +69,7 @@ ret                                            str w13, [x21, #8]
 
 ```
 
-## cisim 24000 
+## cisim 24000
 
 ```text
 C                                              KEMGU
@@ -234,7 +234,7 @@ b.ne .LBB0_14                                  ldr d4, [x11, #16]
 
 ```
 
-## dijkstra 131072 
+## dijkstra 131072
 
 ```text
 C                                              KEMGU
@@ -268,7 +268,7 @@ b.lt .LBB0_19
 
 ```
 
-## fannkuch 9 
+## fannkuch 9
 
 ```text
 C                                              KEMGU
@@ -310,7 +310,7 @@ b .LBB0_28
 
 ```
 
-## floyd 320 
+## floyd 320
 
 ```text
 C                                              KEMGU
@@ -339,7 +339,7 @@ tbz w5, #0, .LBB0_15                           tbz w13, #0, .LBB0_30
 
 ```
 
-## isi 512 
+## isi 512
 
 ```text
 C                                              KEMGU
@@ -434,7 +434,7 @@ b.ne .LBB0_36
 
 ```
 
-## lu 448 
+## lu 448
 
 ```text
 C                                              KEMGU
@@ -532,7 +532,7 @@ b.ne .LBB0_27                                  lsr x18, x18, #36
 
 ```
 
-## lz77 1048576 
+## lz77 1048576
 
 ```text
 C                                              KEMGU
@@ -599,7 +599,7 @@ b .LBB0_45
 
 ```
 
-## mandelbrot 1024 
+## mandelbrot 1024
 
 ```text
 C                                              KEMGU
@@ -641,7 +641,7 @@ b.ne .LBB0_9                                   b.ne .LBB0_8
 
 ```
 
-## nukleotit 1048576 
+## nukleotit 1048576
 
 ```text
 C                                              KEMGU
@@ -683,7 +683,7 @@ b.eq .LBB0_6
 
 ```
 
-## sanal 65536 
+## sanal 65536
 
 ```text
 C                                              KEMGU
@@ -711,7 +711,7 @@ b.eq .LBB0_10                                  b.gt .LBB0_26
 
 ```
 
-## sozcuk 4194304 
+## sozcuk 4194304
 
 ```text
 C                                              KEMGU
@@ -820,7 +820,7 @@ b.ne .LBB0_9                                   and v18.16b, v18.16b, v2.16b
 
 ```
 
-## spektral 1024 
+## spektral 1024
 
 ```text
 C                                              KEMGU
@@ -915,7 +915,7 @@ b.ne .LBB0_27                                  mov d22, v21.d[1]
 
 ```
 
-## ters 4194304 
+## ters 4194304
 
 ```text
 C                                              KEMGU
@@ -1024,7 +1024,7 @@ b.ne .LBB0_20
 
 ```
 
-## vezir 13 
+## vezir 13
 
 ```text
 C                                              KEMGU
@@ -1071,4 +1071,3 @@ ldp x29, x30, [sp], #64                        ret
 ret
 
 ```
-
