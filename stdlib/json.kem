@@ -253,6 +253,45 @@ işlev json_sabit_pay(x: kesirli64) -> tam64 {
     ver 0;
 }
 
+genel işlev yaz(d: JsonDeger) -> metin {
+    // Tek başına yazılan sabit ve sayılarda tampon gerekmez.
+    eşleş d {
+        JsonDeger::Bos => { ver "null"; }
+        JsonDeger::Mantik(b) => { eğer b { ver "true"; } ver "false"; }
+        JsonDeger::Sayi(n) => { ver tam_metin(n); }
+        JsonDeger::Ondalik(x) => {
+            eğer değil (x - x == 0.0) { ver ""; }
+            ver json_kesirli(x);
+        }
+        JsonDeger::Metin(s) => {
+            değişken b = metin_baytlari(s);
+            değişken n = dizi_boyut(b);
+            eğer n < 1073741824 {
+                değişken kalan = json_tirnakla(b, n);
+                eğer kalan == 0 { ver metin_baytlardan(b, 0, n + 2); }
+                // Sağdaki temiz bölüm bir bayt kaydı. Son tırnak da hazır.
+                değişken boy = json_onek_boy(b, kalan) + ((n - kalan) olarak tam64);
+                eğer boy <= 1073741824 {
+                    değişken çıktı: Dizi<tam8> = dizi_olustur(boy olarak tam32);
+                    dizi_ekle(çıktı, 34);
+                    json_onek_ekle(çıktı, b, kalan);
+                    json_aralik(çıktı, b, kalan + 1, n + 2);
+                    ver metin_baytlardan(çıktı, 0, dizi_boyut(çıktı));
+                }
+            }
+        }
+        JsonDeger::Dizi(ogeler) => { }
+        JsonDeger::Nesne(anahtarlar, degerler) => { }
+    }
+    değişken boy = json_boy(d);
+    eğer boy < 0 { ver ""; }
+    // Büyük çıktıda eski büyüme ve taşma denetimi geçerli.
+    eğer boy > 1073741824 { boy = 0; }
+    değişken sonuc: Dizi<tam8> = dizi_olustur(boy olarak tam32);
+    eğer değil json_tampona(sonuc, d) { ver ""; }
+    ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
+}
+
 // Ayraçlar, anahtarlar ve kaçışlar dahil. Nadir bilimsel gösterimde
 // pahalı yuvarlamayı iki kez yapmamak için güvenli bir üst sınır ayır.
 işlev json_boy(d: JsonDeger) -> tam64 {
@@ -304,45 +343,6 @@ işlev json_boy(d: JsonDeger) -> tam64 {
         }
     }
     ver -1;
-}
-
-genel işlev yaz(d: JsonDeger) -> metin {
-    // Tek başına yazılan sabit ve sayılarda tampon gerekmez.
-    eşleş d {
-        JsonDeger::Bos => { ver "null"; }
-        JsonDeger::Mantik(b) => { eğer b { ver "true"; } ver "false"; }
-        JsonDeger::Sayi(n) => { ver tam_metin(n); }
-        JsonDeger::Ondalik(x) => {
-            eğer değil (x - x == 0.0) { ver ""; }
-            ver json_kesirli(x);
-        }
-        JsonDeger::Metin(s) => {
-            değişken b = metin_baytlari(s);
-            değişken n = dizi_boyut(b);
-            eğer n < 1073741824 {
-                değişken kalan = json_tirnakla(b, n);
-                eğer kalan == 0 { ver metin_baytlardan(b, 0, n + 2); }
-                // Sağdaki temiz bölüm bir bayt kaydı. Son tırnak da hazır.
-                değişken boy = json_onek_boy(b, kalan) + ((n - kalan) olarak tam64);
-                eğer boy <= 1073741824 {
-                    değişken çıktı: Dizi<tam8> = dizi_olustur(boy olarak tam32);
-                    dizi_ekle(çıktı, 34);
-                    json_onek_ekle(çıktı, b, kalan);
-                    json_aralik(çıktı, b, kalan + 1, n + 2);
-                    ver metin_baytlardan(çıktı, 0, dizi_boyut(çıktı));
-                }
-            }
-        }
-        JsonDeger::Dizi(ogeler) => { }
-        JsonDeger::Nesne(anahtarlar, degerler) => { }
-    }
-    değişken boy = json_boy(d);
-    eğer boy < 0 { ver ""; }
-    // Büyük çıktıda eski büyüme ve taşma denetimi geçerli.
-    eğer boy > 1073741824 { boy = 0; }
-    değişken sonuc: Dizi<tam8> = dizi_olustur(boy olarak tam32);
-    eğer değil json_tampona(sonuc, d) { ver ""; }
-    ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
 }
 
 // En çok dokuz tam ve altı kesir basamağı. Tam payın aynı
