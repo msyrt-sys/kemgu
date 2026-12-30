@@ -17,6 +17,7 @@ from qemu_arm import komut, qemu_ac
 from smp_kahin import sayac, semboller
 
 TAVAN = 256 * 1024
+DUZ_KAT = 4   # tahliyesiz koşu panikle erken biter; bu yalnız üst sınırdır
 KOMUT = ('pwd', 'ls', 'yaz T.TXT tahliye deneyi satiri', 'cat T.TXT', 'cp T.TXT K.TXT', 'sil K.TXT', 'sil T.TXT')
 
 
@@ -76,7 +77,8 @@ def main():
         assert son - orta <= TAVAN, f'yığın büyüyor: {son-orta} > {TAVAN}'
         duz = derle(w/'duz', Path('build/kemgu').resolve(), sec.comb.resolve(), tahliye=False)
         try:
-            ornek, _ = olc(w/'duz-kosum', duz.with_suffix('.elf'), sec.tur)
+            # Çekirdek tur başına ~90 KB biriktirir (dalga 212 öncesi iki katıydı): bellek ancak daha çok turda biter.
+            ornek, _ = olc(w/'duz-kosum', duz.with_suffix('.elf'), sec.tur*DUZ_KAT)
         except AssertionError as e:
             ileti = str(e)
             assert 'PANIK: bellek bitti' in ileti or 'PANIK: dizi buyutulemedi' in ileti, f'bellek bitince panik yerine: {ileti}'
