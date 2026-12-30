@@ -126,6 +126,8 @@ def diziler(lib, r, tur, yol):
                 x = list(range(n))
             if j % 7 == 0 and n >= 3:
                 x[:3] = [-9, -9, -9]
+            if j == 6:
+                x[:3] = [7, 8, 7]
             y = list(range(n))
             a, v = dizi(x), dizi(y)
             es("küme", oku(tek(b, a)), list(dict.fromkeys(x)))
@@ -195,12 +197,12 @@ def sayilar(lib, r, tur, yol):
             es("değer", kes(b, s.encode()).hex(), json.loads(s).hex())
             n = [15, 16, 17, 31, 62, 63, 64, 65, 127, 128, 129, 2048][j % 12]
             t = "".join(r.choices("ab yz", k=n))
-            for u in [t, t[:-1]+"\n", t[:15]+'"'+"ş"+t[16:]]:
-                s = json.dumps(u, ensure_ascii=False).encode()
-                es("dizgi", ayr(b, s), b"m"+u.encode())
             for i in (0, n-1, r.randrange(n)):
                 s = ('"'+t[:i]+"\t"+t[i+1:]+'"').encode()
                 es("denetim", ayr(b, s)[:1], b"h")
+            for u in [t, t[:-1]+"\n", t[:15]+'"'+"ş"+t[16:]]:
+                s = json.dumps(u, ensure_ascii=False).encode()
+                es("dizgi", ayr(b, s), b"m"+u.encode())
 
 
 def dosyalar(lib, r, tur, yol):
