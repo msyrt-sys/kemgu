@@ -46,3 +46,11 @@ Seçici test_tumu önerdi, çalıştırılmadı.
 1000 gerçek girdi ve f999 doğrulandı. Tek geçici ELF'te altı uygulamada
 ayrı bozmalar yapıldı. Zorunlu altı ret ve üç devam hatası görüldü.
 Seçici test_tumu önerdi, başlatılmadı.
+
+## 6 • Kapı
+
+09.12 • ARM64 ve x86_64 43'er olay ve tam görüntü, 10 komut tavanı,
+sunum/alan/son piksel bozmaları, örtülme ve 100000 rastgele durum geçti.
+Hazır çekirdek ve önbellekteki kullanıcı ELF'leriyle iki mimari toplam 27,5 sn.
+Harita commit sonrası çift desen bildirdi. Mevcut masaustu.kem eşlemeleri
+iki şemsiyeyi de içeriyor. Yinelenen satır kaldırıldı.
