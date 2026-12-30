@@ -25,3 +25,7 @@ Seçici önce çalıştırmasız denetleniyor. Tam takımı seçtiğinde yalnız
    sayacına bir ekleyince 9514006 yerine 9710614, kapı kırmızı.
    Seçim `test_tumu`. K4/OMP süre oranında en geride JSON, sözcük,
    n-cisim. K4/K1 oranında sıralama geriledi.
+5. 09.06 · `python3 -B tests/paralel216/denge.py` aynı havuzda dört
+   ve 32 parça, toplam 2²⁵ adım. İlk çeyrek ağırsa 26,68 → 9,87 ms,
+   tek öğe ağırsa 26,42 → 26,40 ms. İki kez 65536 öğe aynı.
+   Küçük parçada y+1 bozması ilk dağılımda kırmızı. Seçim `test_tumu`.
