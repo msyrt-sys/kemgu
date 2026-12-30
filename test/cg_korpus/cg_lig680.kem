@@ -107,6 +107,29 @@ işlev evet_kopya_ileri(d: Dizi<tam32>, r: tam32) -> tam32 {   // hedef kaynağ�
     iken i < r { d[i + 1] = d[i]; i = i + 1; }
     ver d[r];
 }
+işlev evet_uyum(d: Dizi<tam32>, i: tam32, j: tam32, n: tam32) -> tam32 {
+    değişken s = 0;
+    iken s < 20 ve i + s < n ve d[i + s] == d[j + s] { s = s + 1; }
+    ver s;
+}
+işlev hayir_uyum(d: Dizi<tam32>, i: tam32, j: tam32, n: tam32) -> tam32 {   // ikişer ilerler: aradaki öğeye bakılmaz
+    değişken s = 0;
+    iken s < 20 ve i + s < n ve d[i + s] == d[j + s] { s = s + 2; }
+    ver s;
+}
+işlev evet_adim(d: Dizi<tam32>, s: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken k = 0;
+    değişken i = 0;
+    iken i + 1 < n { eğer i % 5 != 2 ve d[i + 1] < s[i] { k = k + 1; } i = i + 1; }
+    ver k;
+}
+işlev hayir_adim(d: Dizi<tam32>, n: tam32) -> tam32 {   // adresi alınmış sayaç
+    değişken k = 0;
+    değişken y: &değişken tam32 = &değişken k;
+    değişken i = 0;
+    iken i + 1 < n { eğer d[i + 1] < d[i] { k = k + 1; } güvensiz { *y = *y ^ i; } i = i + 1; }
+    ver k;
+}
 işlev main() -> tam32 {
     değişken a: Dizi<kesirli64> = [];
     değişken b: Dizi<kesirli64> = [];
@@ -138,5 +161,11 @@ işlev main() -> tam32 {
     i = 0;
     iken i < 40 { t = t * 31 + ((c[i] + e[i] * 100) olarak tam64); i = i + 1; }
     yazdir_tam64(t);
+    yazdir_tam64(evet_adim(c, e, 40) olarak tam64);
+    yazdir_tam64(hayir_adim(c, 40) olarak tam64);
+    i = 0;
+    iken i < 40 { c[i] = i / 39; i = i + 1; }
+    yazdir_tam64((evet_uyum(c, 5, 0, 40) * 100 + evet_uyum(c, 26, 25, 40)) olarak tam64);
+    yazdir_tam64((hayir_uyum(c, 5, 0, 40) * 100 + hayir_uyum(c, 26, 24, 40)) olarak tam64);
     ver 42;
 }

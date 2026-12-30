@@ -32,6 +32,20 @@ BOZ = [
     ('ilerle', 'ilk atamadan sonrası', '        eğer mon_artis(p, n, s, yanlış) != 0 {', '        eğer mon_artis(p, n, s, yanlış) < 0 {'),
     ('kopya', 'örtüşme', 'değişken k = onl_is(p, "icmp uge i64", onl_is(p, "sub i64", da, sa), boy);', 'değişken k = onl_is(p, "icmp uge i64", boy, "0");'),
     ('kopya', 'boy tavanı', '"icmp ult i64", onl_is(p, "sub i64", boy, "1"), "64");', '"icmp ult i64", onl_is(p, "sub i64", boy, "1"), "96");'),
+    ('uyum', 'kaç tur', '    srt_dal(p, onl_is(p, "icmp sle i64", n1, m), Lblk, Lbit);', '    srt_dal(p, onl_is(p, "icmp sle i64", n0, m), Lblk, Lbit);'),
+    ('uyum', 'en küçük uzaklık', '            değişken az = onl_is(p, "icmp slt i64", f, m);', '            değişken az = onl_is(p, "icmp sgt i64", f, m);'),
+    ('uyum', 'boş aralık', '    k = onl_ve(p, k, "icmp sge i64", m, "1");\n', ''),
+    ('uyum', 'sarmış sol yan', '        k = onl_ve(p, k, "icmp sge i64", a, "-2147483648");\n', ''),
+    ('uyum', 'sarmış sağ yan', '        k = onl_ve(p, k, "icmp sge i64", b, "-2147483648");\n        k = onl_ve(p, k, "icmp sle i64", b, "2147483647");\n', ''),
+    ('uyum', 'öğe genişliği', '    eğer metin_esit(t, "i16") { bol = 4; }\n', ''),
+    ('uyum', 'değişen bağlaç', 've (mon_kat(p, son_cocuk(p, c), s, yad) == 0) ve (gk_dug', 've (gk_dug'),
+    ('uyum', 'adım', ' veya (mon_artis(p, g, s, yanlış) != 1) { ver 0; }\n    değişken yad', ' { ver 0; }\n    değişken yad'),
+    ('uyum', 'eşitlik', 'eğer (metin_esit(p.a_deg[e], "==") == yanlış) veya (x < bas)', 'eğer (x < bas)'),
+    ('uyum', 'bulunan yer', '"lshr i64", z, tam64_str(bol olarak tam64)', '"lshr i64", z, "3"'),
+    ('adim', 'yön', '    eğer metin_esit(p.a_deg[son_cocuk(p, a)], "+") { is = "add "; }', '    is = "add ";'),
+    ('adim', 'adım boyu', ' veya (lit_deger(p.a_deg[e]) != 1) { ver yanlış; }\n    değişken k = c;', ' { ver yanlış; }\n    değişken k = c;'),
+    ('adim', 'tek deyim', 'veya (p.a_cs[g] != 1) veya (p.a_tk[c] != TK_IKILI) { ver yanlış; }\n    değişken a', 'veya (p.a_tk[c] != TK_IKILI) { ver yanlış; }\n    değişken a'),
+    ('adim', 'önceki bağlaç', '        kosul_dallan(p, p.cocuk[p.a_cb[c]], ara, Lson);\n        etiket_yaz(p, ara);\n        sbn', '        br_to(p, ara);\n        etiket_yaz(p, ara);\n        sbn'),
 ]
 
 

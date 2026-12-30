@@ -210,6 +210,77 @@ class U:
     ver t;
 }}'''
 
+    # --- ortak önek: iki yerden başlayan karşılaştırma, uçları dizinin ve 32 bitin sınırında ---
+    def uyum(s, f):
+        t = s.sec('tam32', 'tam32', 'tam32', 'dtam8', 'tam8', 'dtam16', 'tam16', 'dtam32', 'tam64')
+        p, q = s.sec(('c', 'e'), ('c', 'c'), ('e', 'c')) if t == 'tam32' else s.sec(('p', 'q'), ('p', 'p'))
+        yerel = '' if t == 'tam32' else f"""
+    değişken p: Dizi<{t}> = [];
+    değişken q: Dizi<{t}> = [];
+    i = 0;
+    iken i < dizi_boyut(c) {{ dizi_ekle(p, (c[i] * {s.sec(1, 129, 255)}) olarak {t}); i = i + 1; }}
+    i = 0;
+    iken i < dizi_boyut(e) {{ dizi_ekle(q, (e[i] * {s.sec(1, 129, 255)}) olarak {t}); i = i + 1; }}"""
+        x, y = s.sec('s+k', 's+k', 'k+s', 's', 's+k+2', 's+k-1'), s.sec('s', 's+j', 's+j', 's+k-j', 's+j-1')
+        ilk = s.sec('0', '0', '1', 'j', '3-k', '-1')
+        lar = [(x, s.sec('n', 'n', 'n', 'n', 'n', 'n', f'dizi_boyut({p})', 'n+1')), (y, s.sec('n', 'n', 'n', 'n', 'n', 'm', f'dizi_boyut({q})', 'm')), ('s', s.sec('7', '8', '9', '17', '255', 'm'))]
+        if s.z.random() < .4:   # 32 bitin ucu
+            lar.append(s.sec(('s+u', 'u+u'), ('s-u', '3-u-u'), ('s+u', 'u+40'), ('s-u-u', '0'), ('s-u-u', 'm-9'), ('s', 'u+u'), ('s+u', 'n'), ('s', 'n-u-u-u')))
+        uc = lar[3:]
+        lar = lar[:3]
+        s.z.shuffle(lar)
+        lar = lar[:s.z.randrange(1, 4)] + uc
+        s.z.shuffle(lar)
+        kos = ' ve '.join(f'{a} < {b}' for a, b in lar)
+        son = s.sec(f'{p}[{x}] == {q}[{y}]', f'{p}[{x}] == {q}[{y}]', f'{q}[{y}] == {p}[{x}]', *[f'{p}[{x}] == {q}[{y}]']*5, f'{p}[{x}] != {q}[{y}]', f'{p}[{x}] == {q}[2]')
+        adim = s.sec(*['s = s + 1;']*12, 's = s + 2;', 's = 1 + s;', 's = s + 1; t = t + 1;')
+        once = s.sec(*['']*9, 'ek32(&değişken s);')
+        return f'''dışa işlev is{f}(a: Dizi<kesirli64>, b: Dizi<kesirli64>, c: Dizi<tam32>, e: Dizi<tam32>, h: Dizi<tam64>, n: tam32, m: tam32) -> tam64 {{
+    değişken t: tam64 = 0;
+    değişken u: tam32 = 2147483600;
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(c) {{ eğer c[i] % {s.sec(3, 5, 11)} != 1 {{ c[i] = {s.sec(0, -1, 7)}; }} i = i + 1; }}
+    i = 0;
+    iken i < dizi_boyut(e) {{ eğer e[i] % {s.sec(5, 11, 37)} != 1 {{ e[i] = {s.sec(0, 0, 7)}; }} i = i + 1; }}{yerel}
+    değişken k: tam32 = 0;
+    iken k < 5 {{
+        değişken j: tam32 = 0;
+        iken j < 4 {{
+            değişken s: tam32 = {ilk};
+            {once}
+            iken {kos} ve {son} {{ {adim} }}
+            t = t * 31 + (s olarak tam64);
+            h[(k * 4 + j) % 7] = t;
+            j = j + 1;
+        }}
+        k = k + 1;
+    }}
+    ver t;
+}}'''
+
+    # --- koşullu adım: koşulun yan etkisi, paniği ve sırası aynı kalmalı ---
+    def adim(s, f):
+        t = s.sec('tam32', 'tam32', 'tam64', 'dtam32')
+        d, q = s.sec(('c', 'e'), ('a', 'b'), ('h', 'h'), ('c', 'c'))
+        kar = s.sec('<', '>', '<=', '>=', '<', '==')
+        x, y = s.sec('i', 'i+1', 'i*2+1', '(s olarak tam32)', '(s olarak tam32)+1'), s.sec('i', 'i+2', 'i*2', '(s olarak tam32)', 'n-1-i')
+        k = f'{d}[{x}] {kar} {q}[{y}]'
+        k = s.sec(k, k, f'{x} < dizi_boyut({d}) ve {k}', f'i % 3 != 1 ve i < n - 2 ve {k}', f'(i < 3 veya i > 5) ve {k}', f'{k} ve {k}', f'art(h) < 900 ve {k}', f'{k} veya i == 4')
+        g = s.sec('s = s + 1;', 's = s + 1;', 's = s - 1;', 's = s + 2;', 's = s + 1; t = t + 5;')
+        return f'''dışa işlev is{f}(a: Dizi<kesirli64>, b: Dizi<kesirli64>, c: Dizi<tam32>, e: Dizi<tam32>, h: Dizi<tam64>, n: tam32, m: tam32) -> tam64 {{
+    değişken t: tam64 = 0;
+    değişken s: {t} = {s.sec(0, 1, 2147483647, 3)};
+    değişken i: tam32 = {s.sec(0, 0, 1)};
+    {s.sec('', '', '', 'a[2] = 0.0 / 0.0; b[3] = -0.0;')}
+    iken i < n {{
+        eğer {k} {{ {g} }}
+        t = t * 31 + (s olarak tam64);
+        {s.sec('', 'c[i] = i;', 'h[i] = t;')}
+        i = i + 1;
+    }}
+    ver t + (s olarak tam64);
+}}'''
+
     # --- kısa kopya: aynı dizide iki yöne kayma, ayrık ve örtüşen diziler ---
     def kopya(s, f):
         d, k = s.sec('ab', 'aa', 'bb', 'ba', 'ce', 'cc', 'ee', 'ec', 'hh')
@@ -269,7 +340,8 @@ class U:
 }}'''
 
 
-EK = '''işlev ek32(x: &değişken tam32) { güvensiz { *x = *x + 2; } }
+EK = '''işlev art(h: Dizi<tam64>) -> tam64 { h[0] = h[0] + 1; ver h[0] % 1000; }
+işlev ek32(x: &değişken tam32) { güvensiz { *x = *x + 2; } }
 işlev ek64(x: &değişken tam64) { güvensiz { *x = *x + 2; } }
 '''
 IMZA = '(a: Dizi<kesirli64>, b: Dizi<kesirli64>, c: Dizi<tam32>, e: Dizi<tam32>, h: Dizi<tam64>, n: tam32, m: tam32) -> tam64 {'
