@@ -12,7 +12,7 @@ import secmeli
 
 TAVAN = {"json": 95000, "denetim": 90000, "kacis": 920000, "tam": 7500,
          "regex": 29000, "sinir": 22000, "say": 18000, "bayt": 18000,
-         "utf8": 270000, "suz": 220000, "us": 4000}
+         "utf8": 270000, "utf8_ic": 270000, "suz": 220000, "us": 4000}
 
 # Her satır bağımsız bir kaynak kopyasında. Yalnız belirtilen çıktının
 # değişmesi kanıt sayılır. Derleme ve süreç hataları doğrudan kapıyı düşürür.
@@ -23,7 +23,8 @@ BOZ = [
     ("regex", "vektor_alt(m) | vektor_ust(m)", "vektor_alt(m)"),
     ("sinir", "tara ve durum == 0 ve i", "tara ve i"),
     ("say", "vektor_topla(x + y) olarak tam32);\n            i", "vektor_topla(x) olarak tam32);\n            i"),
-    ("utf8", "vektor_min(v) >= 0", "doğru"),
+    ("utf8", "vektor_min(blok) >= 0", "doğru"),
+    ("utf8_ic", "vektor_min(v) >= 0", "doğru"),
     ("suz", "(m & 4) != 0", "(m & 2) != 0"),
     ("us", "kalan = kalan % 128;", "kalan = kalan % 128 + 1;"),
 ]

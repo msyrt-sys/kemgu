@@ -427,7 +427,7 @@ tests/hiz187/ortak.py	23	?	aday	kaynak = kaynak.replace(once, sonra)	?	?	?	?	?	D
 tests/hiz195/incele185.py	15	?	aday	p.write_text(s.replace(once, sonra), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz195/incele185.py	22	?	aday	degistir(p / \"serit.kem.in\", \"işlev serit185(\", \"dışa işlev serit185(\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz195/incele185.py	25	?	aday	degistir(p / \"kapi.py\", ad + \"h?\", ad + \"[hk]?\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/hiz195/kapi.py	93	?	aday	ll = derle(d, \"boz_\" + ad, metin.replace(once, sonra))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/hiz195/kapi.py	94	?	aday	ll = derle(d, \"boz_\" + ad, metin.replace(once, sonra))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz195/secmeli.py	15	?	aday	return s.replace(ESKI, \"grup_baslangic(h, boy)\") + \"\\n\" + oku(KOK / \"grup.kem.in\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz195/secmeli.py	57	?	aday	if s.count(eski) != 1 or kos(d, \"dar\", s.replace(eski, \"alt\")+govde) == bekle:	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ilkgun159/boz.py	21	?	aday	kem.write_bytes(kaynak.replace(eski, yeni).encode())	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
@@ -455,9 +455,13 @@ tests/kapanis201/harita201.py	20	?	aday	s = s.replace(kalip, 'tur[k]=atoi(getenv
 tests/kit237/sinama.py	48	?	aday	es(\"altılı\", oku(tek(b, dizi(x))), list(dict.fromkeys(x)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kit237/sinama.py	54	?	aday	es(\"altılı\", oku(tek(b, dizi(x))), list(dict.fromkeys(x)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kit237/sinama.py	57	?	aday	es(\"altılı\", oku(tek(b, dizi(x))), list(dict.fromkeys(x)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/kit237/sinama.py	119	?	aday	es(\"küme\", oku(tek(b, dizi(x))), list(dict.fromkeys(x)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/kit237/sinama.py	125	?	aday	es(\"harf\", buyuk(b, s.encode()), s.replace(\"i\", \"İ\").upper().encode())	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
-tests/kit237/sinama.py	223	?	aday	bozuk = derle(d, f\"{ad}_{i}\", kod.replace(eski, yeni), True)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kit237/sinama.py	123	?	aday	es(\"küme\", oku(tek(b, dizi(x))), list(dict.fromkeys(x)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kit237/sinama.py	129	?	aday	es(\"harf\", buyuk(b, s.encode()), s.replace(\"i\", \"İ\").upper().encode())	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kit237/sinama.py	227	?	aday	bozuk = derle(d, f\"{ad}_{i}\", kod.replace(eski, yeni), True)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kit246/eslik246.py	54	?	aday	surucu = degistir(surucu, \"CIFT(D*,tek215,D*);\",	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kit246/eslik246.py	57	?	aday	surucu = degistir(surucu, son, son + TASI)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kit246/eslik246.py	60	?	aday	surucu = degistir(surucu, son, son + SAYI)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kit246/eslik246.py	67	?	aday	kod = degistir(kod, \"ver değer(t[1 + k + bas]);\", \"ver değer(t[1 + bas]);\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/konuk_hiz/kapi.py	26	?	aday	metin = metin.replace('@MIMARI@', mim).replace('@CAGRI@', 'bl' if mim == 'arm64' else 'call')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/konuk_hiz/kapi.py	28	?	aday	metin = degis(metin, *kaynak_boz)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/konuk_hiz/kapi.py	44	?	aday	return s.replace(eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
