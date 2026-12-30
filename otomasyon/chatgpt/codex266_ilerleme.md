@@ -72,3 +72,10 @@ modül yolunun sayımını düzelttikten sonra önce sessizliği doğruladım.
 (999999999 yerine −431655766), dar aralıkta en küçüğü alma (6 yerine 5)
 artık 3/3 kırmızı. 15, 16 ve 17 öğeli diziler de geçti. TUTAR266
 78 girdi, 36 bozma, 12,40 sn. Seçim yalnız test_tumu.
+
+## Ortak yardımcılar · 22.44
+
+99 girdi ve 42 bozma, 13,28 sn. Basamak sayısı, saat ve dakika
+üst sınırları, iki rakam koşulu, gün sonu ve tam64 çarpım için
+altı ek bozma yakalandı. 65536 × 65536 tam32 içinde sıfıra sarıldığında
+iki farklı kesir eşit görünüyordu.

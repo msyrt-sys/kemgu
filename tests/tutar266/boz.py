@@ -32,9 +32,19 @@ BOZ = {
 
 def degistir(kod, eski, yeni):
     # İçe aktarma ile çağrıyı birlikte değiştir.
-    if kod.count(eski) != 1 + sum(eski in s.partition("{")[2] for s in kod.splitlines() if s.startswith("kullan ")):
+    aktarma = [s.partition("{")[2] for s in kod.splitlines() if s.startswith("kullan ")]
+    if kod.count(eski) != 1 + sum(eski in s for s in aktarma):
         raise ValueError(f"Bozma yeri değişti {eski}")
     return kod.replace(eski, yeni)
+
+
+def kirmizi(yer, ad, ortak, girdiler, kod=None):
+    try:
+        calistir(yer, ad, ortak, girdiler, kod)
+    except Fark as hata:
+        print("KIRMIZI", hata)
+    else:
+        raise AssertionError(f"Sessiz bozma {ad}")
 
 
 def denetle():
@@ -47,12 +57,17 @@ def denetle():
     for ad, cift in [*BOZ.items(), *karisim]:
         kod = degistir(oku(KOK / (ad + ".kem")), *cift)
         with tempfile.TemporaryDirectory(dir="build", prefix="boz266-") as td:
-            try:
-                calistir(Path(td), ad, ortak, deneyler[ad], kod)
-            except Fark as hata:
-                print("KIRMIZI", hata)
-            else:
-                raise AssertionError(f"Sessiz bozma {ad}")
+            kirmizi(Path(td), ad, ortak, deneyler[ad], kod)
+    for ad, eski, yeni in [
+        ("paket", "metin_uzunluk(alan) > 9", "metin_uzunluk(alan) > 10"),
+        ("mola", "sa >= 24", "sa > 24"),
+        ("mola", "dk >= 60", "dk > 60"),
+        ("mola", "== 2 ve sadece_rakam_mi", "<= 2 ve sadece_rakam_mi"),
+        ("mola", "((n % 1440) + 1440) % 1440", "n"),
+        ("paylar", "(a[0] olarak tam64) * (b[1] olarak tam64)",
+         "((a[0] * b[1]) olarak tam64)")]:
+        with tempfile.TemporaryDirectory(dir="build", prefix="ortak266-") as td:
+            kirmizi(Path(td), ad, degistir(ortak, eski, yeni), deneyler[ad])
     sinirlar(deneyler, ortak)
 
 
@@ -70,12 +85,7 @@ def sinirlar(deneyler, ortak):
         with tempfile.TemporaryDirectory(dir="build", prefix="uc266-") as td:
             yer = Path(td)
             (yer / "denek.kem").write_text(kaynak, encoding="utf-8", newline="")
-            try:
-                calistir(yer, ad, ortak, deneyler[ad], kod)
-            except Fark as hata:
-                print("KIRMIZI", hata)
-            else:
-                raise AssertionError(f"Sessiz sınır bozması {ad}")
+            kirmizi(yer, ad, ortak, deneyler[ad], kod)
 
 
 if __name__ == "__main__":
