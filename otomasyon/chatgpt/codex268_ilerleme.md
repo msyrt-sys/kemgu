@@ -1,0 +1,25 @@
+# Dalga 268 ilerleme notu
+
+31 Aralık 2026, TSİ. Taban h0/k121 (0cb08bb52), görev f5f38ce85.
+Yerel dal codex/dalga268. Koşumda sinirli.sh, make -j1, tek QEMU.
+Son paralel koşum eki uyarınca bölüm kapıları ve kapanış listesi kullanılıyor.
+Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı.
+
+## 1. Sınırlar · 00.05
+
+- masa231_boy 60 sn, ARM64 1.369.392 ve PC 1.556.168 bayt. PC için
+  görev tavanı 1.564.168 bayt. Hazır yerel derleyici ve araçlar kullanıldı.
+- Masaüstünde Dosyalar .txt, .kem, .md, .ks ve .csv için düzenleyiciyi
+  açıyor. BELGE_SINIRI zaten 4 MiB. İlk 16 KiB önizlemenin ardından
+  belge_oku FAT akışına geçiyor. Satır dizisinin her LF için büyümesi
+  ve 8 MiB ortak yığın büyük ve sık satırlı dosyalarda risk oluşturuyor.
+- Diğer metinler MENU_GORUNTULEYICI yolunda belge_yukle tarafından
+  64 KiB ile sınırlanıyor. .htm ve .html için web_dosya_ac yerel dosyayı
+  HTTP gövdesine sığdırıyordu. 64 KiB üstünde arama tamponu başlıyor.
+  HtmlHarf tek başına üç tam32 alan taşıyor. 1 MiB ASCII sayfa için
+  yaklaşık 12 MiB gerekiyor. Önceki 1 MiB deneyi Linux'taydı.
+- BELGE_IR_SINIRI derleyici çıktısı, ZIP oluşturma, HTTP indirme,
+  grafik okuyucu ve önbellek ayrı bütçeler. 64 KiB üstündeki kopyalama
+  ve kayıt dalları akış eşiği. Bağımsız goster.elf 64 KiB metin için
+  tüm glifleri kuruyor. Terminal duzenle.elf 256 KiB okuyor ve normal
+  yazmayla 64 KiB kaydediyor. Masaüstü bu iki ELF'i çağırmıyor.
