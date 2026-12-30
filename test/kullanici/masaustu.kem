@@ -5850,7 +5850,22 @@ işlev masa_uygulama_bolge(ham: tam64,bolge: tam64,tur: tam64) {
             } değilse eğer tur==MASA_BOLGE_DOSYA {
                 değişken p: *MasaDosyaIslem=ham olarak *MasaDosyaIslem;
                 değişken kaynak: metin=dosya_yol((*p).dizin,(*p).ad);
-                (*p).sonuc=dosya_adimi(*p,kaynak);
+                değişken hedef: metin=dosya_yol((*p).dizin,(*p).hedef);
+                eğer (*p).toplu {
+                    (*p).sonuc=dosya_toplu_denetle(*p,kaynak,hedef);
+                    eğer (*p).sonuc!=0 veya (*p).denetle { ver; }
+                    eğer (*p).kip!=339 { hedef=dosya_yol(hedef,(*p).ad); }
+                }
+                eğer (*p).cop { (*p).sonuc=dosya_cop_at(kaynak,(*p).dizin_mi,(*p).is); }
+                değilse eğer (*p).kip==339 {
+                    eğer (*p).dizin_mi { (*p).sonuc=sis_sil_dizin(kaynak); }
+                    değilse { (*p).sonuc=sis_sil(kaynak); }
+                } değilse {
+                    eğer sis_bilgi(hedef,(*p).is)==0 { (*p).sonuc= -17; }
+                    değilse eğer (*p).kip==62 { (*p).sonuc=sis_olustur_dizin(hedef); }
+                    değilse eğer (*p).kip==63 { (*p).sonuc=dosya_kopyala(kaynak,hedef,(*p).is); }
+                    değilse { (*p).sonuc=sis_tasi(kaynak,hedef); }
+                }
             } değilse eğer tur==MASA_BOLGE_SURUKLE {
                 değişken p: *MasaSurukleYolu=ham olarak *MasaSurukleYolu;
                 değişken yol: metin=dosya_yol((*p).dizin,(*p).ad);
@@ -7047,31 +7062,19 @@ işlev dosya_kopyala(kaynak: metin,hedef: metin,is: tam64) -> tam64 {
 }
 // Her adım kendi geçici bölgesinde. Toplu işlemde yalnız normal
 // dosyaları kabul et, ilk yazımdan önce tüm hedefleri denetle.
-işlev dosya_adimi(a: MasaDosyaIslem,kaynak: metin) -> tam64 {
-    eğer a.toplu {
-        eğer a.dizin_mi { ver -21; }
-        değişken r: tam64=sis_bilgi(kaynak,a.is);
-        eğer r!=0 { ver r; }
-        eğer sis_alan(a.is,1)==1 { ver -21; }
-    }
-    eğer a.kip==339 {
-        eğer a.denetle { ver 0; }
-        eğer a.cop { ver dosya_cop_at(kaynak,a.dizin_mi,a.is); }
-        eğer a.dizin_mi { ver sis_sil_dizin(kaynak); }
-        ver sis_sil(kaynak);
-    }
-    değişken hedef: metin=dosya_yol(a.dizin,a.hedef);
-    eğer a.toplu {
-        eğer sis_bilgi(hedef,a.is)!=0 veya sis_alan(a.is,1)!=1 { ver -20; }
-        hedef=dosya_yol(hedef,a.ad);
-    }
-    değişken durum: tam64=sis_bilgi(hedef,a.is);
-    eğer durum==0 { ver -17; }
-    eğer a.toplu ve durum!= -2 { ver durum; }
-    eğer a.denetle { ver 0; }
-    eğer a.kip==62 { ver sis_olustur_dizin(hedef); }
-    eğer a.kip==63 { ver dosya_kopyala(kaynak,hedef,a.is); }
-    ver sis_tasi(kaynak,hedef);
+işlev dosya_toplu_denetle(a: MasaDosyaIslem,kaynak: metin,hedef: metin) -> tam64 {
+    eğer a.dizin_mi { ver -21; }
+    değişken r: tam64=sis_bilgi(kaynak,a.is);
+    eğer r!=0 { ver r; }
+    eğer sis_alan(a.is,1)==1 { ver -21; }
+    eğer a.kip==339 { ver 0; }
+    eğer sis_bilgi(hedef,a.is)!=0 veya sis_alan(a.is,1)!=1 { ver -20; }
+    // İkinci geçişte tek dosyayla ortak yazım yolu çakışmayı yeniden sınar.
+    eğer değil a.denetle { ver 0; }
+    r=sis_bilgi(dosya_yol(hedef,a.ad),a.is);
+    eğer r==0 { ver -17; }
+    eğer r== -2 { ver 0; }
+    ver r;
 }
 işlev dosya_isle(t: &değişken MasaTerminal, ad: metin, is: tam64) {
     değişken kaynak_ad: metin="";

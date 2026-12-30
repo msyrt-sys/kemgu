@@ -84,3 +84,16 @@ Belge aracı yalnız kökte ve belgeler/ altında .md sayıyor. Bu nedenle
 codex254_belgeler.tsv yalnız başlıktan oluşuyor. Yeni belgeler
 [bulgular](../../docs/drivers/codex254_bulgular.md) ile
 [C254-001](../../docs/drivers/codex254_yamalar/C254-001.md).
+
+### Eski bozma denetimleriyle uyum
+
+19.46 ön denetiminde 158 envanteri ve yüzey haritası bayat çıktı.
+Ayrıca Dalga 100'ün iki kaynak eşleşmesi kaybolmuştu. Oturum
+bölgesindeki özgün tek dosya yazma yolunu geri getirdim. Toplu işlem
+kaynak ve klasör denetiminden sonra aynı yola giriyor. Mevcut
+testlere dokunmadım. 19.47 calistir_masa254 27 sn, 42/42 geçti.
+
+19.50 · `tests/qemu/sabotaj100.py --onarim build/codegen --deney klasor cakisma`
+Dalga 100 konak çağrısıyla iki ayrı x86 QEMU'da beklenen iki kırmızıyı
+üretti. “İşlem tamamlandı” (120,608) ve “Hedef zaten var” (336,326).
+Üretim boyutları değişmedi.
