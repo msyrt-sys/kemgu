@@ -48,3 +48,14 @@ bozma yakalandı. Seçim yalnız tam takım, çalıştırılmadı.
 aynı (0, 0) girdisiyle SIGABRT ve 0, C260-002 eksik, C260-003
 geçerli ve farklı çıktılarını verdi. Öneriler yalnız belgede.
 Seçim yalnız tam takım, çalıştırılmadı.
+
+## 6 · Kapı ve ilk tur
+
+21.12 TSİ. Harita ve dosyalar commit edildikten sonra
+`make -j2 -k --output-sync=target -f Makefile -f tests/drivers/Makefile.drivers`
+ile başvuru (7,80 sn), kayıt (1319 canlı satır, 1064 farklı kapı),
+Kapı178 (10 test ve 4 bozma), kapsam (631/631) ve taşınabilirlik
+(227 dosya) geçti. Seçici tam takıma döndü, çalıştırılmadı.
+`/home/msyrt/sinirli.sh python3 -B tests/basvuru260/turlar.py` altı
+modülde 12 geçici kaynak değişikliğinden 3’ünü ayırdı. bit, dizi ve
+zaman sıfır, arama, metin ve sayisal birer değişikliği yakaladı.
