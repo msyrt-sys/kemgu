@@ -31,3 +31,8 @@ tutuyorum. Yalnızca `build/` altındaki kopyaya uygulanıyorlar. Ürün değiş
    sınırı 900 KiB. 19 işlevdeki doğrudan ve dolaylı yazım sayıları kontrol
    edildi. 21 sürüm ve 4 ad sıfırlaması ayrı ayrı çıkarılınca her seferinde
    yapısal denetim kırmızı. Tam tarama ve ölçümler aşağıda.
+6. **Kısa kapı.** İlk yardımcı betik mutlak geçici yol verdiği için
+   `git apply` reddetti. Depoya göreli yol kullanıldı. İkinci denemede
+   ana işlevin yorumdaki örneği de sayıldı. Tanım satırına sabitledim.
+   Python kapısı 31,27 saniyede geçti. Beş ölçümde eski gözleme dönmek
+   kırmızı. Üç hedefte başarılı ve hatalı örnekler iki kuşakta da aynı.
