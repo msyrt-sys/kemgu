@@ -1,7 +1,7 @@
 # Hata sözlüğü
 
 İletinin başındaki kodu ara. Her başlığın ilk kutusu yanlış, ikincisi düzeltilmiş.
-Her kutuyu ayrı bir klasörde `deneme.kem` adıyla kaydet. `// dosya:` varsa
+Her kutuyu ayrı bir klasörde **deneme.kem** adıyla kaydet. `// dosya:` varsa
 her parçayı belirtilen adla aynı klasöre koy. `build/codegen --check --mimari arm64 deneme.kem`
 ile denetle. `--check` yerine `--llvm` yazarsan ara kodu görürsün.
 Örnekler derleme birimidir. Giriş işlevi gerektirmezler. Aygıt ve
@@ -1248,7 +1248,7 @@ Yapı gövdesi kapanmadı. Sonuna '}' koyun.
 **Yanlış**
 
 ```text
-yapı S { x: tam32; 
+yapı S { x: tam32;
 ```
 
 **Düzeltilmiş**
