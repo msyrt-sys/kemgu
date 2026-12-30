@@ -15,3 +15,5 @@ Taban `h0/k118-onar` = `644a6c0e1`, görev `24457c38c`. Yerel dal `codex/dalga22
 6. 09.41 · calistir_acilis223, hazır ARM ürünleriyle 9,502 saniyede geçti. 11 sınır aşımı ve iki kesik iz reddedildi. İlk kayıt denetiminde EFI satırı çift desen çıktı. Mevcut eşlemeyi koruyarak ek deseni dar bir jokerle düzelttim. Yeniden seçim tam takım.
 
 Ek havuz 2a · x86_64 ELF planında 46.151.965 → 3.236.922 etkin komut. Ardından BOT okumasının hedef dizisinde kapasite ayrılınca kxs_hazirla 42.551.443 → 12.601.379. İki gerçek açılış, dört depo testi geçti.
+
+Ek havuz 2b · ARM64 uzak FAT konumlarında her 64 kümede doğrulanmış imleç konumu alındı. av_elf_baslat 68.140.354 → 18.621.862 komut. calistir_kem_os_arm, calistir_hiz174 ve iki masaüstü geçti. Seçici tam takım.
