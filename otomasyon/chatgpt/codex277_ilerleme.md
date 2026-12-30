@@ -11,3 +11,4 @@ seçtiğinde paralel koşum eki gereği test_secili çalıştırılmıyor.
 - [x] 2 · 02.40. 39 × 10 sıra. Tekil 37 girdinin toplamı ve ayrıca
   birleşik lig. Derleyici toplamına bir komut eklenince sıralama
   reddedildi. Seçici test_tumu.
+- [x] 3a · 02.41. Tek işaretsiz sınama ve alt bayt. 38 eşlik geçti. Derleyicide lex 2.041.612.404 → 1.825.227.806.

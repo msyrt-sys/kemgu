@@ -1080,11 +1080,9 @@ işlev tok_ekle(p: &değişken Ayr, ad: metin, satir: tam32, sutun: tam32, offse
 // parçalar + 64 KB bloklar kaynak boyunun iki katı bellek tutuyordu.
 // `bayt(kaynak, i)` ile birebir: aralık dışı (i < 0 ya da i >= uzunluk) → 0; işaret düzeltmesi aynı.
 işlev kb(kp: Dizi<tam8>, i: tam32) -> tam32 {
-    eğer i < 0 { ver 0; }
-    eğer i >= dizi_boyut(kp) { ver 0; }
-    değişken b: tam32 = dizi_al(kp, i) olarak tam32;
-    eğer b < 0 { ver b + 256; }
-    ver b;
+    // İşaretsiz karşılaştırma negatif indisleri de dışlar. tam8'in yalnız alt baytını al.
+    eğer (i olarak dtam32) >= (dizi_boyut(kp) olarak dtam32) { ver 0; }
+    ver (dizi_al(kp, i) olarak tam32) & 255;
 }
 işlev bayt(s: metin, i: tam32) -> tam32 {
     değişken b: tam32 = metin_bayt(s, i) olarak tam32;
