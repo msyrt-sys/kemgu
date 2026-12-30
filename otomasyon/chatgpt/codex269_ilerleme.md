@@ -14,3 +14,5 @@ Paralel koşum eki gereği bölüm kapıları doğrudan çalıştırıldı. Seç
 5. 00.13 · İki hata zincirinde tam başlık sayısı 4 → 2 ve 2 → 1. Döküm 4 ve 2 satır. İlgisiz T002 ve başka bir eksik alanın T012'si korundu. 264 ret aynı puanda.
 
 6. 00.14 · 60 saniye sınırındaki kapı tabanda B32 ile kırmızı (rc 1). Geçici derleyicideki ilk T041 bozması çağrı aritesini bozdu, sayılmadı. İki argümanla yeniden kuruldu. 26 ayrı kaynak noktası bozuldu ve ilgili tanıklarda yakalandı.
+
+Ek tur 2 · 00.15 · En çok eksik ayrıntı L001 (9), E004 (5), T003 (3). Altı tüketilmemiş bağlama, beş daraltma ve üç ikili işlem ayrıntı kazandı. 239 → 253 tam puan. Tani136 ve İlkGün159'un 80 çifti geçti.

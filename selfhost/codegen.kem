@@ -25650,10 +25650,11 @@ işlev tani_ek_bas(p: &değişken Ayr, i: tam32) -> tam32 {
 // tek ileti alanı olan dil sunucusunda ise başlıktan sonra görünür.
 yapı TaniIletisi { baslik: metin; yardim: metin; }
 işlev tani_ipucu(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
-    eğer (metin_esit(kod, "T009") veya metin_esit(kod, "T017") veya metin_esit(kod, "T041") veya metin_esit(kod, "T020") veya metin_esit(kod, "L002")) == yanlış { ver ""; }
+    eğer (metin_esit(kod, "T003") veya metin_esit(kod, "T009") veya metin_esit(kod, "T017") veya metin_esit(kod, "T041") veya metin_esit(kod, "T020") veya metin_esit(kod, "L002")) == yanlış { ver ""; }
     değişken k = tani_ek_bas(p, i);
     eğer (k >= dizi_boyut(p.ek_i)) veya (dizi_al(p.ek_i, k) != i) { ver ""; }
     değişken ek = dizi_al(p.ek_ad, k);
+    eğer metin_esit(kod, "T003") ve metin_baslar(ek, "İşleç ") ve (metin_uzunluk(ek) <= 105) { ver ek; }
     eğer metin_esit(kod, "T041") ve (metin_uzunluk(ek) <= 105) { ver ek; }
     eğer (metin_esit(kod, "T009") veya metin_esit(kod, "T017")) ve (metin_uzunluk(ek) <= 105) ve metin_biter(ek, ".") { ver ek; }
     eğer metin_esit(kod, "T009") ve (metin_uzunluk(ek) > 0) ve (metin_uzunluk(ek) <= 105) {
@@ -32760,6 +32761,9 @@ işlev t003_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken gt: metin = ifade_tip(p, dizi_al(p.cocuk, cb + 1), "?");
     eğer bilinen_sayisal_degil(st) veya bilinen_sayisal_degil(gt)
       veya (metin_esit(st, "?") ve sayisal_olamaz(p, dizi_al(p.cocuk, cb))) veya (metin_esit(gt, "?") ve sayisal_olamaz(p, dizi_al(p.cocuk, cb + 1))) {   // [D-998]/[D-1005]
+        eğer bilinen_skaler_mi(st) ve bilinen_skaler_mi(gt) {
+            tani_ek(p, metin_agac_birlestir(["İşleç '", op, "', sol tip ", st, ", sağ tip ", gt, "."]));
+        }
         dizi_ekle(p.th_kod, "T003");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
         dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
@@ -33176,7 +33180,12 @@ işlev cast_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken kw: tam32 = cast_genislik(ks);
     değişken hw: tam32 = cast_genislik(hs);
     eğer (kw > 0 ve kw <= 64) ve (hw > 0 ve hw <= 64) {
-        eğer kw >= 64 ve hw < 32 { ver cast_hata(p, idx, "E004"); }    // tam64 → tam8/tam16
+        eğer kw >= 64 ve hw < 32 {
+            eğer p.cast_sessiz == 0 {
+                tani_ek(p, metin_agac_birlestir(["'", ks, "' değeri '", hs, "' tipine sığmayabilir. Kaynak genişliğini koruyun."]));
+            }
+            ver cast_hata(p, idx, "E004");
+        }    // tam64 → tam8/tam16
     }
     eğer (kw >= 320 ve hw >= 320) ve kw > hw { eğer p.cast_sessiz == 0 { tani_ek(p, "Kesirli değeri daraltmak hassasiyet kaybına yol açabilir. kesirli64 tipini koruyun."); } ver cast_hata(p, idx, "E004"); }  // kesirli64 → kesirli32
     ver 0;
@@ -40492,6 +40501,12 @@ işlev lin_kapanis(p: &değişken Ayr) -> tam32 {   // çıkışlarda (lin_cikis
     iken i < n {
         eğer (dizi_al(p.lin_siz, i) == 1) ve (dizi_al(p.lin_fnk, i) != 3) {
             eğer dizi_al(p.lin_tek, i) == 1 { lin_yapi_iletisi(p, i); }   // [D-1546]
+            değilse eğer lin_yetki_mi(p, i) == yanlış {
+                değişken ad = dizi_al(p.lin_anahtar, i);
+                eğer (metin_uzunluk(ad) > 0) ve (metin_uzunluk(ad) <= 60) {
+                    tani_ek(p, metin_agac_birlestir(["Lineer '", ad, "' değeri tüketilmedi. Kapsamdan çıkmadan bir kez tüketin."]));
+                }
+            }
             dizi_ekle(p.th_kod, lin_kod(p, i, "L001"));   // D-365: yetki → CP005
             dizi_ekle(p.th_sat, dizi_al(p.lin_sat, i));
             dizi_ekle(p.th_sut, dizi_al(p.lin_sut, i));
