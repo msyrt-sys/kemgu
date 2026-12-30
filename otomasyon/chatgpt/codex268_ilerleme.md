@@ -50,3 +50,13 @@ ve düzenleyici araması yaklaşık 648 ve 617 milyon komut. HTML araması
 170.522.682, açılışı 168.565.071. En pahalı üç olay aramalar.
 Satır kırma tek başına 72.688.343 komut. Her kapanıştaki doluluk
 ısınma penceresi kapandığındaki doluluğa eşit.
+
+## 4. Okuma hataları · 00.16
+
+Kısa ilk okuma, erken EOF, ENODEV, son denetimden önce ve önizlemeden
+sonra değişme, 4 MiB + 1 retleriyle 29/29 geçti (31 sn). İki kesmeyi
+FAT üzerinde de doğruladım. İlk denemede gereksiz Esc oturumu kapattı.
+Beklemeyi sonlandırıp düzelttim. FAT kâhininde dizin adı IS olmalı.
+İkinci tarayıcı kapanışında 65.584 bayt ek blok ölçüldü. Boş sayfa ve
+konumlar pencere bölgesine taşınınca tüm kapanışlarda 991.696 bayt.
+Ara PC deneyi 1.564.464 ile bütçenin 296 bayt üzerindeydi.

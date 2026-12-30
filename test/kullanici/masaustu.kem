@@ -136,7 +136,7 @@ yapı MasaArsiv { yol: metin; veri: Dizi<dtam8>; uyeler: Dizi<MasaArsivUye>; sec
 yapı MasaTani { tur: tam32; kod: tam32; satir: tam32; sutun: tam32; }
 yapı MasaBelge {
     dikey: mantıksal;
-    onizleme: mantıksal;
+    onizleme: mantıksal; damga: tam64;
     t: DuTampon; gecmis: DuGecmis; yol: metin; ileti: metin; sec: tam32; resim: seçimlik<Tarama>;
     girdi: tam32; numara: mantıksal; katla: mantıksal; kapat_onay: mantıksal; kayit_hata: mantıksal; aranan: metin; yerine: metin;
     renk_bas: tam32; renk_sur: tam64; renk_dur: DuRenkDurumu;
@@ -1362,6 +1362,11 @@ işlev term_duzen_bolge(is: tam64) {
             (*t).duzen=satir_yeni(); (*t).geri_girdi=hiç;
             (*t).vt=vt_yeni(TERM_ON,PNC_IC);
             (*t).belge=belge_bos();
+            // Tarayıcının boş sayfası ve geçmişi pencereyle birlikte bırakılır.
+            eğer web_mi((*t).tur) {
+                (*t).web=web_bos();
+                iken dizi_boyut((*t).web.konumlar)<WEB_GECMIS { dizi_ekle((*t).web.konumlar,0); }
+            }
             (*t).galeri=galeri_bos();
             (*t).arsiv=arsiv_bos();
             (*t).dosya=dosya_bos();
@@ -5351,11 +5356,11 @@ işlev dosya_satir(t: &değişken MasaTerminal, metinler: metin, x: tam32,y: tam
 
 işlev web_bos() -> MasaWeb {
     değişken bos: MasaBosSayfa=MasaBosSayfa {html:[],form:bos_form(),okuma:[],kaynak:[],stiller:[],resimler:[],belge:html_belge_bos(),satirlar:[]};
-    ver MasaWeb {bos:bos,sorun:0,indirme:0,aday:0,yakin_son:0,omur:-1,sekme:0,acik:1,yeniden_ac:yanlış,acilan:0,ham_html:[],kod_tani:yanlış,sade:0,yakin:1,bag_odak:-1,hedef:0,konumlar:[],kayit_onay:yanlış,capa:0,uc:0,sol_kay:0,atla:yanlış,depo:0,cerez_adet:0,an:0,form:bos_form(),uyari:yanlış,tuval:0,yuk:0,okuma:[],resimler:[],stiller:[],ek_tani:0,kaynak:[],bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
+    ver MasaWeb {bos:bos,sorun:0,indirme:0,aday:0,yakin_son:0,omur:-1,sekme:0,acik:1,yeniden_ac:yanlış,acilan:0,ham_html:bos.html,kod_tani:yanlış,sade:0,yakin:1,bag_odak:-1,hedef:0,konumlar:[],kayit_onay:yanlış,capa:0,uc:0,sol_kay:0,atla:yanlış,depo:0,cerez_adet:0,an:0,form:bos.form,uyari:yanlış,tuval:0,yuk:0,okuma:bos.okuma,resimler:bos.resimler,stiller:bos.stiller,ek_tani:0,kaynak:bos.kaynak,bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
         bas:0,konum:0,adet:0,kaydir:0,
-        girdi:0,ileti:"Ctrl+L ile HTTP veya HTTPS adresi girin",belge:html_belge_bos(),
+        girdi:0,ileti:"Ctrl+L ile HTTP veya HTTPS adresi girin",belge:bos.belge,
         aranan:0,eslesme_bas:-1,eslesme_son:-1,
-        satirlar:[],plan_bolge:0,plan_gen:0,kayit:0,kayit_adet:0,panel:0,panel_sec:0,panel_ilk:0};
+        satirlar:bos.satirlar,plan_bolge:0,plan_gen:0,kayit:0,kayit_adet:0,panel:0,panel_sec:0,panel_ilk:0};
 }
 işlev web_sayfa_birak(w: &değişken MasaWeb) {
     güvensiz {
@@ -5958,9 +5963,9 @@ işlev web_sayfa_oku(ham: tam64,bolge: tam64) {
         değişken url: metin=sis_dize((*w).yanit);
         eğer (*w).tuval==0 ve (*w).yeniden_ac ve web_yerel(url) {
             değişken t: DuTampon=du_bos();
-            değişken r: tam64=belge_veri_oku(&değişken t,web_yol(url),(*w).govde,1048576,yanlış,yanlış);
+            değişken r: tam64=belge_veri_oku(&değişken t,web_yol(url),(*w).govde,1048576,yanlış,yanlış,0);
             eğer r<0 {
-                (*w).ileti="HTML dosyası açılamadı";
+                (*w).ileti=belge_acma_hatasi(r);
                 eğer r== -27 { (*w).ileti="Sayfa 1 MiB sınırını aşıyor"; }
                 ver;
             }
@@ -7647,7 +7652,7 @@ işlev arsiv_tus(t: &değişken MasaTerminal,kod: tam64,is: tam64) {
 }
 
 işlev belge_bos() -> MasaBelge {
-    ver MasaBelge {dikey:yanlış,onizleme:yanlış,t:du_bos(),gecmis:du_gecmis(),yol:"",ileti:"",sec:-1,resim:hiç,
+    ver MasaBelge {dikey:yanlış,onizleme:yanlış,damga:0,t:du_bos(),gecmis:du_gecmis(),yol:"",ileti:"",sec:-1,resim:hiç,
         girdi:0,numara:yanlış,katla:doğru,kapat_onay:yanlış,kayit_hata:yanlış,aranan:"",yerine:"",
         renk_bas:0,renk_sur:0,renk_dur:du_renk_durumu(),tanilar:[],tani_adet:0,cikti:[]};
 }
@@ -7683,8 +7688,8 @@ işlev belge_yukle(b: &değişken MasaBelge,yol: metin,is: tam64,duzenle: mantı
     ver belge_oku(b,yol,is,sinir,doğru);
 }
 işlev belge_oku(b: &değişken MasaBelge,yol: metin,is: tam64,sinir: tam64,metinsel: mantıksal) -> tam64 {
-    değişken r: tam64=belge_veri_oku(&değişken b.t,yol,is,sinir,metinsel,b.onizleme);
-    b.onizleme=r>0;
+    değişken r: tam64=belge_veri_oku(&değişken b.t,yol,is,sinir,metinsel,b.onizleme,b.damga);
+    b.onizleme=r>0; b.damga=r;
     eğer b.onizleme {
         // İlk kareye kesik UTF-8 sonunu taşıma.
         değişken son: tam32=b.t.boy-1;
@@ -7697,13 +7702,20 @@ işlev belge_oku(b: &değişken MasaBelge,yol: metin,is: tam64,sinir: tam64,meti
 }
 // ARM64 okuma akışı bir MiB ile sınırlı. Normal oku çağrısı FAT
 // imlecini parçalar arasında korur. Pozitif dönüş yalnız önizlemedir.
-işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,metinsel: mantıksal,ilk: mantıksal) -> tam64 {
+işlev belge_damga(yol: metin,is: tam64) -> tam64 {
+    değişken r: tam64=sis_bilgi(yol,is);
+    eğer r<0 { ver r; }
+    // Boy ve FAT tarih/saat alanları. Sıfır, ilk okumayı gösterir.
+    ver 1+sis_alan(is,0)+(sis_alan(is,2)<<24)+(sis_alan(is,3)<<40);
+}
+işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,metinsel: mantıksal,ilk: mantıksal,once: tam64) -> tam64 {
+    değişken damga: tam64=belge_damga(yol,is);
+    eğer damga<0 { ver damga; }
+    eğer once>0 ve once!=damga { ver -116; }
+    değişken boy: tam64=sis_alan(is,0);
+    eğer boy<0 veya boy>sinir { ver -27; }
     değişken fd: tam64=sis_ac(yol,0);
     eğer fd<0 { ver fd; }
-    değişken boy: tam64=sis_konumla(fd,0,2);
-    eğer boy<0 { sis_kapat(fd); ver boy; }
-    eğer boy>sinir { sis_kapat(fd); ver -27; }
-    eğer sis_konumla(fd,0,0)!=0 { sis_kapat(fd); ver -5; }
     değişken onizleme: mantıksal=ilk ve boy>65536;
     eğer onizleme { boy=16384; }
     t.veri=dizi_olustur(boy olarak tam32);
@@ -7715,7 +7727,12 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
     iken kalan>0 {
         değişken adet: tam64=masa_alt(16384,kalan olarak tam32) olarak tam64;
         değişken n: tam64=sis_oku(fd,is,adet);
-        eğer n<=0 veya n>adet { sis_kapat(fd); ver -5; }
+        eğer n<=0 veya n>adet {
+            sis_kapat(fd);
+            eğer n== -19 { ver n; }
+            eğer n== -2 veya belge_damga(yol,is)!=damga { ver -116; }
+            ver -5;
+        }
         değişken i: tam64=0;
         iken i<n {
             değişken bayt: tam32=sis_bayt_al(is+i);
@@ -7733,8 +7750,11 @@ işlev belge_veri_oku(t: &değişken DuTampon,yol: metin,is: tam64,sinir: tam64,
     }
     değişken sonuc: tam64=sis_kapat(fd);
     eğer sonuc<0 { ver sonuc; }
+    değişken son: tam64=belge_damga(yol,is);
+    eğer son== -19 { ver son; }
+    eğer son!=damga { ver -116; }
     eğer indeks { du_indeks_kur(t,baslar); }
-    eğer onizleme { ver 1; }
+    eğer onizleme { ver damga; }
     ver 0;
 }
 işlev belge_baytlar(t: &değişken DuTampon, is: tam64, bas: tam32, son: tam32) -> metin {
@@ -8256,6 +8276,9 @@ işlev belge_ir_ozet(ir: metin) -> Dizi<dtam8> {
 
 işlev belge_acma_hatasi(kod: tam64) -> metin {
     eğer kod== -27 { ver "Belge çok büyük"; }
+    eğer kod== -19 { ver "Aygıta erişilemiyor. Bağlantıyı denetleyin."; }
+    eğer kod== -5 { ver "Okuma yarım kaldı. Yeniden açın."; }
+    eğer kod== -116 { ver "Dosya değişti. Yeniden açın."; }
     ver "Belge açılamadı";
 }
 // Bırakmada okuma bitene dek önceki belgeye dokunma. Yeni pencerede
@@ -8271,6 +8294,7 @@ işlev belge_duzenle_ac(t: &değişken MasaTerminal,yol: metin,is: tam64,birak: 
     değişken b: MasaBelge=belge_yeni(numara,katla);
     eğer metin_uzunluk(yol)>0 {
         b.onizleme=değil birak ve değil t.belge.onizleme;
+        eğer t.belge.onizleme ve değil birak { b.damga=t.belge.damga; }
         değişken r: tam64=belge_yukle(&değişken b,yol,is,doğru);
         eğer r<0 {
             eğer değil birak { t.belge=belge_yeni(numara,katla); }
@@ -9497,7 +9521,6 @@ işlev masa_uygulama_ac(m: &değişken PencereMasa, ts: Dizi<MasaTerminal>, tur:
     }
     eğer tur==MENU_HESAP { term_satir(&değişken t,"+ - * / ve parantez"); }
     eğer web_mi(tur) {
-        t.web=web_bos();
         değişken ek: tam64=0;
         eğer tur==MENU_OKUYUCU { ek=(TUVAL_EN*TUVAL_BOY*4) olarak tam64; }
         değişken sekme_bayt: tam64=0;
@@ -9516,7 +9539,6 @@ işlev masa_uygulama_ac(m: &değişken PencereMasa, ts: Dizi<MasaTerminal>, tur:
             kag_koy(web_onbellek(&t.web,1),0,0);
         }
         değilse {
-            iken dizi_boyut(t.web.konumlar)<WEB_GECMIS { dizi_ekle(t.web.konumlar,0); }
             eğer web_yerel(belge) { web_git(&değişken t,belge,doğru,is); }
         }
         web_ciz(&değişken t);

@@ -27,6 +27,15 @@ def ac(ad, tur):
     return f'yol135="/ev/is/{ad}"; ac135=MENU_{tur};'
 
 
+HATALAR = {
+    'yarim.log': 'Okuma yarım kaldı. Yeniden açın.',
+    'aygit.html': 'Aygıta erişilemiyor. Bağlantıyı denetleyin.',
+    'degis.log': 'Dosya değişti. Yeniden açın.',
+    'oncesi.txt': 'Dosya değişti. Yeniden açın.',
+    'fazla.log': 'Belge çok büyük',
+}
+
+
 def adimlar():
     yield 'hazir', [ac('kisa.log', 'GORUNTULEYICI')], 't.belge.t.boy==64'
     yield 'ilk_kapat', [ALT_F4], 'm.odak==1'
@@ -34,6 +43,11 @@ def adimlar():
         yield ad, [ac('gun.log', tur)], f't.tur==MENU_{tur} ve t.belge.t.boy=={len(METIN)} ve değil t.belge.onizleme'
         yield ad+'_sayfa', [337], 't.belge.t.ust>0 ve t.belge.t.yer==t.konsol.satirlar*64'
         yield ad+'_ara', [ctrl('f'), SON.decode(), ENTER], f't.belge.sec=={METIN.index(SON)} ve t.belge.t.yer=={len(METIN)-1}'
+        if ad == 'duzen':
+            yield 'degistir', ['x'], f't.belge.t.kirli ve t.belge.t.boy=={len(METIN)-len(SON)+1}'
+            yield 'geri_al', [ctrl('z')], f'değil t.belge.t.kirli ve t.belge.t.boy=={len(METIN)}'
+        else:
+            yield 'salt', ['x'], f'değil t.belge.t.kirli ve t.belge.t.boy=={len(METIN)}'
         yield ad+'_kapat', [ALT_F4], 'm.odak==1'
     yield 'html', [ac('kitap.html', 'TARAYICI')], f't.web.bolge!=0 ve t.web.govde_boy=={MIB} ve web_son_satir(&t)>{ADET-50}'
     # İlk 16 KiB sınırı iki baytlık ş harfinin ortasından geçiyor.
@@ -43,13 +57,42 @@ def adimlar():
     yield 'html_ara', [ctrl('f'), SON.decode(), ENTER], f't.web.eslesme_bas=={len(ILK)-7+1+ADET*(len(PARCA)-7+1)} ve t.web.kaydir==web_son_satir(&t)'
     yield 'html_kapat', [ALT_F4], 'm.odak==1'
 
+    for dosya, ileti in HATALAR.items():
+        ad, tur = dosya.split('.')
+        kip = {'log': 'GORUNTULEYICI', 'txt': 'DUZENLE', 'html': 'TARAYICI'}[tur]
+        alan = 'web' if tur == 'html' else 'belge'
+        bos = 't.web.bolge==0 ve t.web.govde_boy==0' if tur == 'html' else 't.belge.t.boy==0 ve değil t.belge.onizleme'
+        yield ad, [ac(dosya, kip)], f'{bos} ve kag_esit(t.{alan}.ileti,"{ileti}")'
+        yield ad+'_kapat', ([1] if ad == 'fazla' else [])+[ALT_F4], 'm.odak==1'
+
+
+def kesintiler(s):
+    # Yalnız bu ELF ve bu geçici FAT. İlk başarılı kısa okuma,
+    # erken EOF ve ENODEV okuma sınırında. İki değişiklik gerçek kesme.
+    bas, s = s.split('işlev belge_veri_oku(')
+    s, son = s.split('işlev belge_baytlar(')
+    yer = 'değişken n: tam64=sis_oku(fd,is,adet);'
+    s = degis(s, yer, '''eğer t.boy==0 ve yol=="/ev/is/kisa.log" { adet=7; }
+        değişken n: tam64=sis_oku(fd,is,adet);
+        eğer t.boy==16384 {
+            eğer yol=="/ev/is/yarim.log" { n=0; }
+            eğer yol=="/ev/is/aygit.html" { n= -19; }
+        }''')
+    for yer, ad in [('değişken son: tam64=belge_damga(yol,is);', 'degis.log'),
+                    ('eğer onizleme { ver damga; }', 'oncesi.txt')]:
+        s = degis(s, yer, f'''eğer yol=="/ev/is/{ad}" {{
+            eğer sis_kapat(sis_ac(yol,11))<0 {{ sis_cik(88); }}
+        }}
+        '''+yer)
+    return bas+'işlev belge_veri_oku('+s+'işlev belge_baytlar('+son
+
 
 def program(s, dizi):
     # Aynı sayacı kullan. Olay döngüsüne Dalga 248'in başka adımlarını ekleme.
     ornek = olc248.kaynak(s, False, 0)
     i = ornek.index('çıplak işlev sayac218(')
     sayac = ornek[i:ornek.index('\n}', i)+2]
-    s = kaynak(s, dizi, False)+'\n'+sayac+'\n'+oku(Path('tests/masa248/bellek.kem.in'))
+    s = kaynak(kesintiler(s), dizi, False)+'\n'+sayac+'\n'+oku(Path('tests/masa248/bellek.kem.in'))
     for i, (ad, _, _) in enumerate(dizi):
         yer = f'kag_satir("RET261 {ad}"); }}'
         s = degis(s, yer, yer+f' bellek248({i},is);')
@@ -66,6 +109,8 @@ def kos(w, s, olc=True):
     veri = {'is': {'gun.log': METIN, 'kitap.html': HTML, 'kisa.log': SATIR},
             'bin': {elf.name: elf.read_bytes()},
             'ayarlar': {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\nsaat_dilimi=+03:00\n'}}
+    for ad in HATALAR:
+        veri['is'][ad] = METIN+b'x' if ad=='fazla.log' else METIN[:65537]
     disk = m.disk_kur(w, veri, yonetici=True)
     ek, say = eklenti(w, adlar) if olc else ([], None)
     with m.kabuk_ac(w/'ac', Path('build/kem_os.img').resolve(), True, disk=disk,
@@ -73,9 +118,13 @@ def kos(w, s, olc=True):
         assert len(q.call('query-cpus-fast')) == 1 and not q.call('query-kvm')['enabled']
         m.yonetici_giris(k)
         try:
-            b = bekle('son', k.seri.read_bytes, lambda x: b'BITTI261\n' in x, sure=35, surec=k.surec)
+            b = bekle('son', k.seri.read_bytes, lambda x: b'BITTI261\n' in x or b'\nkemgu> ' in x.split(b'GIRIS yon', 1)[-1] and b'GIRIS yon' in x, sure=35, surec=k.surec)
         finally:
             print(k.seri.read_bytes()[-1600:].decode('utf-8', errors='replace'))
+    fat = m.veri_fat(disk)
+    fat.verify_info()
+    for ad in ('degis.log', 'oncesi.txt'):
+        assert fat.get('/IS/'+ad) == b'', ad
     assert b.count(b'GIRIS HAZIR') == b.count(b'BITTI261\n') == 1
     durum = re.findall(r'(OK|RET)261 (\w+)\n', b.decode('utf-8', errors='replace'))
     assert [ad for _, ad in durum] == adlar
