@@ -27,6 +27,59 @@ function konum(p) {
     return {line: p.line, character: p.character};
 }
 
+// Derleyici metnindeki bildirim aynı belgede, 1 tabanlı UTF-8 bayt sütununda.
+function bildirimEkle(v, d, tani) {
+    const es = /^  Bildirim: (\d+):(\d+)$/m.exec(tani.message);
+    if (!es || !v.DiagnosticRelatedInformation) return;
+    const i = Number(es[1]) - 1, bayt = Number(es[2]) - 1;
+    if (i < 0 || i >= d.lineCount || bayt < 0) return;
+    const satir = Buffer.from(d.lineAt(i).text);
+    if (bayt >= satir.length || (satir[bayt] & 0xc0) === 0x80) return;
+    const k = satir.toString('utf8', 0, bayt).length;
+    const yer = new v.Location(d.uri, new v.Range(i, k, i, k));
+    tani.relatedInformation = [new v.DiagnosticRelatedInformation(yer, 'Beklenen tipin bildirimi')];
+}
+
+// Öneri için yalnız derleyicinin açıkça verdiği adı kullan. T009 noktayı,
+// T016 ise modül adının sonrasındaki çift iki noktayı işaretler.
+function duzeltme(v, d, t) {
+    const {line: i, character: k} = t.range.start;
+    if (i >= d.lineCount || !['T002', 'T009', 'T016', 'T017', 'T011'].includes(t.code)) return;
+    const s = d.lineAt(i).text;
+    let a = k;
+    if (t.code === 'T009' && s[k] === '.') a += 1 + /^\s*/.exec(s.slice(k+1))[0].length;
+    if (t.code === 'T016' && s.startsWith('::', k)) {
+        const sol = /[\p{L}_0-9]+\s*$/u.exec(s.slice(0, k));
+        if (!sol) return;
+        a = sol.index;
+    }
+    const ad = /^[\p{L}_][\p{L}_0-9]*/u.exec(s.slice(a))?.[0];
+    if (!ad || /[\p{L}_0-9]$/u.test(s.slice(0, a))) return;
+    const oner = /`([\p{L}_][\p{L}_0-9]*)` (?:mi demek istediniz\?|(?:alanını|modülünü|tipini) deneyin\.)$/u.exec(t.message);
+    const b = a + ad.length;
+    let baslik, son, metin;
+    if (oner && oner[1] !== ad) {
+        baslik = ad + ' yerine ' + oner[1] + ' kullan';
+        son = b;
+        metin = oner[1];
+    } else {
+        // Yalnız yalın atamanın başında bildirim ekle. Karşılaştırma,
+        // bileşik atama ve kendine bağlı ilk değer uygun değil.
+        const sag = /^\s*=(?!=|>)\s*([^;]+);/.exec(s.slice(b));
+        if (t.code !== 'T002' || !t.message.startsWith(ad + ' bu kapsamda tanımlı değil.')
+            || !/(?:^|[;{}])\s*$/.test(s.slice(0, a)) || !sag
+            || sag[1].split(/[^\p{L}_0-9]+/u).includes(ad)) return;
+        baslik = ad + ' değişkenini bildir';
+        son = a;
+        metin = 'değişken ';
+    }
+    const is = new v.CodeAction(baslik, v.CodeActionKind.QuickFix);
+    is.diagnostics = [t];
+    is.edit = new v.WorkspaceEdit();
+    is.edit.replace(d.uri, new v.Range(i, a, i, son), metin);
+    return is;
+}
+
 // Sözcük tamamlamasını ve düzenlenebilir alanlarını aynı öğede sun.
 const parcalar = new Map(Object.entries({
     'boş': '', 'bölge': '', 'delege': '($1, $2)', 'değer': '($1)',
@@ -86,6 +139,7 @@ function etkinlestir(v, baglam, spawn) {
         const bekleyen = new Map();
         const acik = new Map();
         const kuyruk = new Set();
+        let donem = 0;
         let no = 0, bitti = false, yetenek;
         let tamam;
         const son = new Promise(coz => { tamam = coz; });
@@ -147,6 +201,7 @@ function etkinlestir(v, baglam, spawn) {
             if (!uygun(d) || !yetenek || kapali || silinen.has(d)) return;
             const uri = d.uri.toString();
             if (tur !== 'didOpen' && acik.get(uri)?.d !== d) return;
+            donem++;
             const onceki = acik.get(uri);
             if (gecikenSurum == null && tur === 'didChange' && degisimler[0].range &&
                 onceki.tur === tur && kuyruk.has(onceki) && (!toplu || toplu.d === d)) {
@@ -205,10 +260,12 @@ function etkinlestir(v, baglam, spawn) {
                 if (!belge || kapali || kuyruk.has(belge)) return;
                 const {d, surum} = belge;
                 if (d.isClosed || d.version !== surum || (version != null && version !== surum)) return;
+                belge.tanilar = diagnostics;
                 tanilar.set(d.uri, diagnostics.map(t => {
                     const tani = new v.Diagnostic(aralik(t.range), t.message, (t.severity || 1) - 1);
                     tani.code = t.code;
                     tani.source = t.source || 'kemgu';
+                    bildirimEkle(v, d, tani);
                     return tani;
                 }));
                 return;
@@ -242,6 +299,122 @@ function etkinlestir(v, baglam, spawn) {
             }
         }
 
+        // Seçmeli içe aktarımlardaki yalın çağrıları kurulu sunucunun
+        // nitelikli başvurularına ekle. Yorum ve dizgilerde ad arama.
+        async function secmeler(kayit, ad) {
+            const {uri, d} = kayit;
+            if (d.version !== kayit.surum) return [];
+            if (!kayit.secimler) {
+                const satirlar = d.getText().split(/\r?\n/);
+                kayit.secimler = [];
+                const desen = /(?:^|[;}\s])kullan\s+([\p{L}_][\p{L}_0-9]*)\s*::\s*\{([^{};]+)\}\s*;/gu;
+                for (const [i, s] of satirlar.entries()) {
+                    for (const m of s.matchAll(desen)) {
+                        const bas = m.index + m[0].indexOf('{') + 1;
+                        kayit.secimler.push({i, bas, son: bas + m[2].length, modul: m[1]});
+                    }
+                }
+            }
+            if (!kayit.secimler.some(x => d.lineAt(x.i).text.slice(x.bas, x.son)
+                .split(',').some(a => a.trim() === ad))) return [];
+            const tipler = yetenek.semanticTokensProvider.legend.tokenTypes;
+            kayit.belirtecler ??= iste('textDocument/semanticTokens/full', {textDocument: {uri}});
+            const {data} = await kayit.belirtecler;
+            if (acik.get(uri) !== kayit || kayit.surum !== d.version) return [];
+            const adlar = [];
+            let golgeOlabilir = false;
+            let line = 0, character = 0;
+            for (let j = 0; j < data.length; j += 5) {
+                line += data[j];
+                character = (data[j] ? 0 : character) + data[j+1];
+                if (tipler[data[j+3]] !== 'variable' || data[j+2] !== ad.length) continue;
+                const s = d.lineAt(line).text;
+                const bitis = character + ad.length;
+                if (s.slice(character, bitis) !== ad) continue;
+                const secim = kayit.secimler.find(x => x.i === line && x.bas <= character && bitis <= x.son);
+                if (!secim) {
+                    // Tüm geçişler çağrıysa aynı adla yerel bildirim olamaz.
+                    // Bir bağ adayı varsa gölgeyi tek tek sunucuya çözdür.
+                    const on = s.slice(0, character), son = s.slice(bitis);
+                    if (!/^\s*\(/.test(son) || /işlev\s+$/.test(on)) golgeOlabilir = true;
+                    if (/(?:\.|::)\s*$/.test(on) || /^\s*:(?!:)/.test(son)) continue;
+                }
+                const range = {start: {line, character}, end: {line, character: bitis}};
+                adlar.push({uri, range, modul: secim?.modul});
+            }
+            const kaynak = adlar.filter(x => x.modul);
+            if (kaynak.length !== 1) return [];
+            const yol = path.join(path.dirname(d.uri.fsPath), kaynak[0].modul + '.kem');
+            const yan = [...acik.values()].find(x => x.d.uri.fsPath === yol);
+            if (!yan) return [];
+            return [{yan, adlar, golgeOlabilir}];
+        }
+
+        async function gezin(kayit, p, tur, ek, normal) {
+            const {uri, d} = kayit;
+            const s = d.lineAt(p.line).text;
+            const ad = [...s.matchAll(/[\p{L}_][\p{L}_0-9]*/gu)].find(m =>
+                m.index <= p.character && p.character <= m.index + m[0].length)?.[0];
+            if (!ad) return normal();
+            const sor = (tur, uri, position, ek) =>
+                iste('textDocument/' + tur, {textDocument: {uri}, position, ...ek});
+            const baglar = [];
+            for (const x of tur === 'definition' ? [kayit] : acik.values()) {
+                baglar.push(...await secmeler(x, ad));
+            }
+            if (!baglar.length) return normal();
+            const bag = baglar.find(b => b.adlar.some(x => x.uri === uri &&
+                x.range.start.line === p.line && x.range.start.character <= p.character &&
+                p.character <= x.range.end.character));
+            let hedef;
+            if (!bag || bag.golgeOlabilir) {
+                hedef = await sor('definition', uri, konum(p));
+                if (hedef && tur === 'definition') return hedef;
+            }
+            if (!hedef) {
+                if (!bag) return normal();
+                bag.yan.simgeler ??= iste('textDocument/documentSymbol', {textDocument: {uri: bag.yan.uri}});
+                const simgeler = await bag.yan.simgeler;
+                const aday = simgeler.filter(x => x.name === ad && x.kind === 12);
+                if (aday.length !== 1) return normal();
+                hedef = {uri: bag.yan.uri, range: aday[0].selectionRange};
+            }
+            const ilgili = baglar.filter(x => x.yan.uri === hedef.uri);
+            if (!ilgili.length) return normal();
+            if (ilgili[0].yan.d.version !== ilgili[0].yan.surum) return;
+            const yer = hedef.range.start;
+            const satir = ilgili[0].yan.d.lineAt(yer.line).text;
+            if (!/(?:^|\s)genel\s+işlev\s+$/.test(satir.slice(0, yer.character))) return normal();
+            if (tur === 'definition') return hedef;
+            if (tur === 'rename') {
+                for (const {adlar} of ilgili) {
+                    const belge = acik.get(adlar[0].uri);
+                    if (!belge) return;
+                    const adlarMetni = belge.d.getText().split(/[^\p{L}_0-9]+/u);
+                    if (adlarMetni.includes(ek.newName)) throw Error('Yeni ad tüketici belgede kullanılıyor');
+                }
+            }
+            const sonuc = await sor(tur, hedef.uri, yer, ek);
+            const anahtar = x => x.range.start.line + ',' + x.range.start.character;
+            for (const {adlar, golgeOlabilir} of ilgili) {
+                const u = adlar[0].uri;
+                const mevcut = tur === 'references' ? sonuc.filter(x => x.uri === u) : sonuc.changes[u] || [];
+                const bilinen = new Set(mevcut.map(anahtar));
+                for (const x of adlar) {
+                    if (bilinen.has(anahtar(x))) continue;
+                    // Yerel bağ ve başka modülün aynı adlı işlevi korunur.
+                    if (golgeOlabilir && !x.modul && await sor('definition', x.uri, x.range.start)) continue;
+                    if (tur === 'references') {
+                        sonuc.push({uri: x.uri, range: x.range});
+                    } else {
+                        const liste = sonuc.changes[x.uri] ??= [];
+                        liste.push({range: x.range, newText: ek.newName});
+                    }
+                }
+            }
+            return sonuc;
+        }
+
         async function sor(d, position, tur, ek, iptal) {
             if (!yetenek?.[tur + 'Provider'] || iptal?.isCancellationRequested) return;
             const surum = d.version;
@@ -249,6 +422,8 @@ function etkinlestir(v, baglam, spawn) {
             const uri = d.uri.toString();
             const kayit = acik.get(uri);
             if (kayit?.d !== d) return;
+            const gezinti = ['definition', 'references', 'rename'].includes(tur);
+            const baslangic = donem;
             const gonderSor = () => iste('textDocument/' + tur, {
                 textDocument: {uri}, position: konum(position), ...ek
             });
@@ -265,12 +440,25 @@ function etkinlestir(v, baglam, spawn) {
                 }
                 sonuc = await kayit.cevap;
                 if (sonuc?.isIncomplete) kayit.yer = undefined;
+            } else if (gezinti && acik.size > 1 && yetenek.signatureHelpProvider &&
+                       yetenek.semanticTokensProvider?.full && yetenek.documentSymbolProvider) {
+                sonuc = await gezin(kayit, position, tur, ek, gonderSor);
             } else sonuc = await gonderSor();
+            if (gezinti && baslangic !== donem) return;
             if (!bitti && !kapali && !d.isClosed && d.version === surum &&
                 !iptal?.isCancellationRequested) return sonuc;
         }
 
-        oturum = {bildir, sor, durdur};
+        function duzelt(d, liste) {
+            const kayit = acik.get(d.uri.toString());
+            if (bitti || kapali || d.isClosed || kayit?.d !== d || kayit.surum !== d.version) return [];
+            return liste.filter(t => t.source === 'kemgu' && kayit.tanilar?.some(x =>
+                x.code === t.code && x.message === t.message &&
+                x.range.start.line === t.range.start.line && x.range.start.character === t.range.start.character
+            )).map(t => duzeltme(v, d, t)).filter(Boolean);
+        }
+
+        oturum = {bildir, sor, durdur, duzelt};
         iste('initialize', {processId: process.pid, rootUri: null,
             capabilities: {textDocument: {synchronization: {didSave: true}}}})
             .then(sonuc => {
@@ -336,6 +524,11 @@ function etkinlestir(v, baglam, spawn) {
             }
         }
     }));
+    if (v.languages.registerCodeActionsProvider) ekle(v.languages.registerCodeActionsProvider(dil, {
+        provideCodeActions(d, aralik, baglam, iptal) {
+            return iptal?.isCancellationRequested ? [] : oturum.duzelt(d, baglam.diagnostics);
+        }
+    }, {providedCodeActionKinds: [v.CodeActionKind.QuickFix]}));
     if (v.languages.registerCompletionItemProvider) ekle(v.languages.registerCompletionItemProvider(dil, {
         async provideCompletionItems(d, p, iptal) {
             const liste = await oturum.sor(d, p, 'completion', {}, iptal);
