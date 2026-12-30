@@ -82,3 +82,63 @@ Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız ön
     ayrıca adlandırıldı. 26/26 kalıp tekil. Geçici kopyaya ikinci
     eşleşmeyi koyunca ilk konuktan önce rc=1. Düzeltilmiş koşuda
     indir çıkışını 130 beklemek doğru yerde reddedildi.
+14. 00.44 · Son bozma koşusu 103,27 saniyede rc=0. Beklenen
+    yerde 24 ret ve iki geçici -105 kabulü. Sayaç 0 iken adres,
+    süre alt sınırı 2000 tık iken ilk bekleme (973 tık) reddedildi.
+    Kısa kapıda ayrıca sağlam HTTP örneği ve sekiz derlenmiş ret.
+    Dalga 271 kaynağı kaydedildikten sonra
+    `python3 -B tools/sabotaj/denetle.py --yaz` ve
+    `make -j1 uretilenler_yenile` birer kez çalıştı.
+    Kılavuzdan üretilen boot/kabuk_yardim.dat, boot/kilavuz.dat,
+    test/ornekler/kem_os_kilavuz_indeks.kem ve belgeler/kullanici/komutlar.md
+    ile yüzey haritası (496 → 497) ve 158 envanteri ayrı üretim commit'inde.
+
+## Kapanış
+
+`unset PYTHONPATH` ardından KEMGU_HIZLANDIRICI=tcg, KEMGU_208_IS=1,
+KEMGU_ELF_ONBELLEK=1, PYTHONDONTWRITEBYTECODE=1. Kök hedefleri için
+`/home/msyrt/sinirli.sh make -j1`, sürücü kapıları için ayrıca
+`-f Makefile -f tests/drivers/Makefile.drivers`. Hazır ARM çekirdeği
+kullanıldığında D84_ARM_HAZIR=1. Bir seferde tek QEMU. Süreler duvar
+saatiyle ve tam saniyeye yuvarlanmış. Kapıların tamamı bulundu.
+
+| Kapı | rc | sn | Sonuç |
+|---|---:|---:|---|
+| calistir_arac271 | 0 | 25 | Hazır çekirdeklerle 30/30, iki FAT 19/19 |
+| calistir_arac271 | 0 | 79 | Son üretim sonrası çekirdek hazırlığı dahil. Konuk koşucusu 20,45 sn |
+| calistir_http249 | 0 | 49 | 100000 girdi, 31 bozma |
+| calistir_ag236 | 0 | 33 | 15 bozma |
+| calistir_kabuk259 | 0 | 17 | İki kez 40/40, A ve NXDOMAIN, betik 8/8, arama 15, tuş 25 ve 26 |
+| calistir_kem_os_arm_ag | 0 | 354 | Ağ, kabuk, masaüstü ve 123 ARM56 örneği |
+| calistir_chatgpt_kopru | 0 | 70 | Kart ve 323 test |
+| calistir_sabotaj158 | 0 | 2 | 23 sınama, 1199 kayıt, 470 çözülemeyen, 0 hata |
+| calistir_kapi_kayit | 0 | 3 | 1386 canlı satır, 1075 kapı |
+| calistir_kapi178 | 0 | 4 | 10 sınama, 4 bozma |
+| calistir_kapi_kapsam | 0 | 2 | 631/631 |
+| calistir_uretilenler | 0 | 7 | 65 güncel, 0 yenileme |
+| calistir_belge_baglari | 0 | 1 | 163 belge |
+| calistir_tarif_tasinabilir | 0 | <1 | 238 dosya |
+| lint | 0 | 10 | Uyarı ve atlama yok |
+| calistir_arac271 | 0 | 24 | Son hazır çekirdek koşusu 20,58 sn, atlama yok |
+| calistir_kilavuz | 0 | 97 | Yenilemeden sonra 30 konu ve 36 QEMU komutu doğrulandı |
+
+Çekirdek hazırlayan iki çağrının her birinde dört KEM-OS OK geldi.
+RAM en çok 1 GiB olan bu dört açılışta üst bellek alt deneyi atlandı.
+Diğer dört "atlandi" eşleşmesi başarılı örneğin kendi sayacıydı.
+Geniş koşum kaydı yok uyarısı sabotaj158 yerleşim ve yaş denetimine
+ait. Dört yeni dolaylı değiştirme çağrısı envanterde aday olarak kaldı.
+Bunların kaynak eşleşmeleri ve sonuçları boz.py ile ayrıca denetlendi.
+
+C271-001 ve C271-003 uygulandı. C271-002 açık. SSH kapsamı hedef,
+port ve yardım. Dış sisteme veya gerçek diske erişim yok. Yeni derleyici
+kusuru saptanmadı. Son seçici önizlemesinde `boot/*` kuralı üretilen
+iki yardım dosyası yüzünden test_tumu seçti. Son paralel koşum ekine
+uyarak test_secili, tam, geniş ve dayanıklılık takımları çalıştırılmadı.
+
+Görev commit'ine göre 25 yol kapsamda. Kılavuzun üretilen dört
+türevi KAPSAM'daki üretilen haritalar içinde sayıldı. Kaynakları
+yalnız kılavuz ve mevcut üreticiler. `git diff --check h0/k121`
+temiz. Görev dosyası ve dal adı aynı. Birleştirme, rebase, push ve PR yok.
+
+00.48 TSİ, toplam yaklaşık 45 dakika. Görevin 13 kapısı, köprü
+ve ek kılavuz kapısı yeşil.
