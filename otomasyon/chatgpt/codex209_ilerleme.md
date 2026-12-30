@@ -11,3 +11,5 @@ Seçici tam takıma dönerse yalnız ilgili kapılar çalıştırılır.
 3. 03.55 · TCG simge sayaçları, QMP ve kaynak okuması. Rastgele yazmada 985.142.106 komut, 2276 boşaltma. Dizin öneki ve tekrar kurulan veri kopyaları ayrıştırıldı. Seçim yine tam takım, çalıştırılmadı.
 
 4. 04.00 · ARM 42/42, H5 12 bozuk düzen, sınır aşan toplu yazma retleri ve fsck geçti. 64 MiB 7731 istek, 2304 boşaltma. PC 32 rastgele yazma 1046 istek, 228 boşaltma. E013 normal sarmalayıcıdan, T045 özel alandan kaynaklandı. Ortak VirtIO zincirinde gönderim ve açık onbellek_plan arayüzü ile düzeldi, derleyici kusuru yok. h0/k118-onar ilerlediği için bundan sonra sabit b382eecd6 kullanıldı. Seçici test_tumu, çalıştırılmadı.
+
+5. 04.03 · Dalga 49 50/50. Yeni deneyde 26 kontrol ve 520/520 ayrı QEMU kesintisi. Her düzende eski veya yeni içerik, iki tahsis tablosu ve en çok 128 sahipsiz küme. İlk denemede eşit FSInfo nedeniyle 19 adım ölçüldü. Değişen ve değişmeyen ipucunu ayrı sınadım (21 ve 19). SIGKILL'i başlatıcı hata saydığı için Dalga 49'un duraklatılmış konukta QMP quit yöntemi kullanıldı. PC ölçümünde 64 MiB bağımsız içerik denetimi geçti. Seçici tam takım, çalıştırılmadı.
