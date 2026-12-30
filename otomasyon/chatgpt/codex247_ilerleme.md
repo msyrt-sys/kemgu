@@ -19,3 +19,11 @@ Seçim önizlemesi `python3 -B tools/kapi/kapi_secici.py --taban 3bddef794`.
   CI yerine IS, TFES atlama ile sırasıyla 4, 5, 15, 16 döndü. İlk
   denemede kopya sürücü dizini T046 verdi, doğrulamayı kopya öncesine
   aldım. aygit238 8,94 sn ve qtest 6/6 geçti. Seçici tam takım önerdi.
+- [x] 3 · 17.51–17.54. Microvm açılışında QEMU aygıt izi 12 → 6
+  bildirim, iki grupta da 12 okuma, bir yazma ve bir FLUSH gösterdi.
+  4 KiB yazma 4.588 → 3.200 işlem komutu. Dört iz bozması reddedildi.
+  Geçici QEMU biriminde NO_NOTIFY, boy, durum, kimlik, yayımlanan adet,
+  16 bit sarım, toplam sınır, ikinci LBA ve kilitli FLUSH bozmalarının
+  dokuzu da VIRTIO HATA verdi. Eksik adet vadeyi de tetikledi.
+  Doğrudan küresel erişim E010 verdiği için durumu çağıran taşıyor.
+  Kapsam dışındaki çalışma zamanı değişmedi. Seçici tam takım önerdi.

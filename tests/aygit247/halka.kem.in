@@ -1,0 +1,66 @@
+// Aynı okumalar tek tek ve çift olarak, her iki durumda tek yazma ve bir FLUSH.
+işlev halka247(q: &değişken VtKuyruk,toplu: mantıksal) -> mantıksal {
+    değişken veri: Dizi<dtam8> = desen238(4096);
+    değişken i: tam32=0;
+    iken i<6 {
+        değişken l: tam64=(i*16) olarak tam64;
+        değişken b: Dizi<dtam8> = [];
+        ayrac238();
+        eğer toplu {
+            eşleş vt_oku(q,l,4096,l+8,4096) { hata(e)=>{bm_yaz(e); ver yanlış;} tamam(v)=>{b=v;} }
+        } değilse {
+            b=dizi_olustur(8192);
+            değişken j: tam32=0;
+            iken j<2 {
+                eğer vblk_zincir(q.bar,l+((j*8) olarak tam64),0,4096)!=0 { ver yanlış; }
+                bayt_ekle(b,bm_bellek_oku(VERI238,4096),0,4096);
+                j=j+1;
+            }
+        }
+        ayrac238();
+        eğer dizi_boyut(b)!=8192 { ver yanlış; }
+        değişken p: tam32=0;
+        iken p<8192 {
+            eğer (b[p] olarak tam32)!=((p*13+p/512+i*16+5)&255) { ver yanlış; }
+            p=p+1;
+        }
+        i=i+1;
+    }
+    ayrac238();
+    eğer toplu { eğer vt_yaz(q,2064,veri)!=0 { ver yanlış; } }
+    değilse {
+        değişken b: Dizi<dtam8> = dizi_olustur(4096);
+        bayt_ekle(b,veri,0,4096);
+        bm_bellek_yaz(VERI238,b);
+        eğer vblk_zincir(q.bar,2056,1,4096)!=0 { ver yanlış; }
+    }
+    ayrac238();
+    eğer toplu { ver vt_flush(q)==0; }
+    ver vblk_flush(q.bar)==0;
+}
+işlev sinir247(q: &değişken VtKuyruk) -> mantıksal {
+    eğer vt_bildir(1) veya değil vt_bildir(2) veya vt_fark(1,65535)!=2 { ver yanlış; }
+    eşleş vt_oku(q,0,16384,32,512) { tamam(v)=>{ver yanlış;} hata(e)=>{} }
+    eşleş vt_oku(q,9223372036854775807,1024,0,0) { tamam(v)=>{ver yanlış;} hata(e)=>{} }
+    eşleş vt_oku(q,0,513,0,0) { tamam(v)=>{ver yanlış;} hata(e)=>{} }
+    // Python: print(0x2000000+32768,160+4+7*8,512+1,1024+1)
+    // Canlı kuyruğun dışında ters sıra, 7 → 0 sarımı, kısa ve yinelenen yanıt.
+    değişken d: tam64=q.dma+32768;
+    vblk_y8(d+232,0); vblk_y8(d+233,0);
+    vblk_y32(d+220,3); vblk_y32(d+224,1025);
+    vblk_y32(d+164,0); vblk_y32(d+168,513);
+    eğer değil vt_tamam(d,65535,512,1024) { ver yanlış; }
+    vblk_y8(d+233,1);
+    eğer vt_tamam(d,65535,512,1024) { ver yanlış; }
+    vblk_y8(d+233,0); vblk_y32(d+168,512);
+    eğer vt_tamam(d,65535,512,1024) { ver yanlış; }
+    vblk_y32(d+164,3); vblk_y32(d+168,1025);
+    eğer vt_tamam(d,65535,512,1024) { ver yanlış; }
+    vblk_y32(d+164,1); vblk_y32(d+168,513);
+    eğer vt_tamam(d,65535,512,1024) { ver yanlış; }
+    q.kilitli=doğru;
+    eğer vt_flush(q)!=-4 veya vt_yaz(q,0,desen238(512))!=-7 { ver yanlış; }
+    eşleş vt_oku(q,0,512,0,0) { tamam(v)=>{ver yanlış;} hata(e)=>{} }
+    q.kilitli=yanlış;
+    eşleş vt_oku(q,0,512,0,0) { tamam(v)=>{ver dogru238(v,512);} hata(e)=>{ver yanlış;} }
+}
