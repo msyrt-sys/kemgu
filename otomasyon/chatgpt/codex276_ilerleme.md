@@ -41,3 +41,8 @@ ekine göre yalnız kendi kapıları koşulur.
   Ek yerleşim deneyi 102 satır. Sürelerde iki büyük boy farkı
   yerleşime bağlı. Seçici test_tumu. lig265, lig217 ve lig198 yeni
   ikiliyle de geçti. 01.38.
+- [x] 6 · calistir_lig276 geçti (1,24 sn, tavan 60 sn). 102 satır,
+  3 üretim, 6 olumsuz ikiz, 4 kapalı kip. -O0 ve -O3'te 12.000'er
+  girdi ve 40'ar panik izi. Tek taraflı 7 → 8 arama bozması çıkış 14.
+  Üç tohum bozmasında çıktı hâlâ doğru, tam kapı sırayla yalnız
+  (0,1,1), (1,0,1), (1,1,0) yüzünden kırmızı. 01.39.
