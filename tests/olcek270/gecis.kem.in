@@ -20,6 +20,33 @@
                         q270.x!=0 veya q270.gen!=m.gen/2 veya q270.y!=0 veya q270.yuk!=m.yuk veya
                         dizi_al(oturumlar,0).konsol.sutunlar!=(q270.gen-16)/8 veya
                         dizi_al(oturumlar,1).konsol.sutunlar!=(p270.gen-16)/8 { kag_satir("RET270 pencere"); }
+                    eğer o270==125 {
+                        masa_ayar_sistem(&değişken erisim,["saat_dilimi=+03:00"],is);
+                        değişken kayit270: MasaErisim=masa_erisim_oku(is,yanlış);
+                        eğer erisim.sistem.arayuz_olcegi!=125 veya kayit270.sistem.arayuz_olcegi!=200 veya
+                            kayit270.sistem.saat_dakika!=180 { kag_satir("RET270 kayit"); }
+                    }
+                    eğer o270>100 ve erisim.sistem.arayuz_olcegi==o270 {
+                        // Alt kenarda kırpma, 32 satır sınırı ve tek genişlik.
+                        değişken a270: Yuzey=yuzey_bagla(h.taban,h.kapasite,m.gen,32,m.gen);
+                        değişken j270: tam32=0;
+                        iken j270<32 {
+                            değişken i270: tam32=0;
+                            iken i270<m.gen {
+                                yuzey_yaz(a270,i270,j270,j270*65536+i270);
+                                i270=i270+1;
+                            }
+                            j270=j270+1;
+                        }
+                        değişken y270: tam32=79900/o270-30;
+                        için dx270: [0,1,2,3] {
+                            değişken x270: tam32=dx270*101;
+                            değişken en270: tam32=97;
+                            eğer dx270==0 { en270=96; }
+                            eğer dx270==3 { en270=m.gen-x270; }
+                            eğer masa_olcek_sun(x270,y270,en270,32,h.taban,m.gen olarak tam64)!=0 { ver 89; }
+                        }
+                    }
                     sis_metin("KARE270 "); sis_metin(tam_metin(s270 olarak tam64)); sis_metin(" ");
                     sis_metin(tam_metin(p270.x olarak tam64)); sis_metin(" ");
                     kag_satir(tam_metin(p270.y olarak tam64));

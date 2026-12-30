@@ -56,6 +56,22 @@ def yazi(rgb, o, x, y, ad, arka, on=0xe6eef5):
     return None
 
 
+def serit(rgb, oran):
+    # Bağımsız ters dönüşüm. İlk dört evre, tek ve çift genişlikler.
+    y = 79900//oran-30
+    for j in range((y*oran+99)//100, 800):
+        for i in range(1280):
+            sx = i*100//oran
+            bolum = min(3, sx//101)
+            x = sx-bolum*101
+            if bolum < 3 and x >= (96 if bolum == 0 else 97):
+                continue
+            a = (1280*j+i)*3
+            if rgb[a:a+3] != bytes((j*100//oran-y, x//256, x % 256)):
+                return 'şerit', oran, i, j
+    return None
+
+
 def kareler(w, k, q, img):
     tablet = m.Tablet(w, k, q, img)
     hata = []
@@ -75,6 +91,10 @@ def kareler(w, k, q, img):
         a = 3*(235*g+399)
         if rgb[a:a+3] != bytes([255]*3):
             hata.append(('artı', oran))
+        if oran > 100:
+            fark = serit(rgb, oran)
+            if fark:
+                hata.append(fark)
         tablet.vurus('ret')
     return hata
 

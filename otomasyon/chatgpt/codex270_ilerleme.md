@@ -30,3 +30,10 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği kapsam dı
    Doğru sürümde sırasıyla 9.730.846, 91.444.935, 72.540.121,
    49.488.744 komut. QMP görüntüsü eklendikten sonra dört sayı aynı
    (25,60 sn). Ölçekli üç kare ek turlara seçildi. Seçici test_tumu.
+
+5. 00.14 · Üç yazı alanı × beş kare PSF ile eşit. Yazı ve Tema
+   satır tabanları 24 mantıksal piksel aralıklı. Üç ölçekli karede
+   dört başlangıç evresi ve kırpılmış alt kenar renk renk eşit.
+   %125 sırasında saat değişikliği yazıldı, yeniden okunan ayar
+   %200 ve +180 dk. İlk koşuda Python desen adı yerel değişkenle
+   çakıştı. Düzeltilmiş koşu 5,84 sn (ELF isabeti). Seçici test_tumu.
