@@ -202,10 +202,27 @@ static void canli_ekle(uint64_t k) {
 #endif
 }
 
+/* [D-1693] BÜYÜK BLOK BÜYÜK SAYFADA. Milyon öğelik bir dizinin ilk dolduruluşunda sürenin yarısı 4 KB'lık sayfa hatalarıydı (20 MB → 5100
+ * hata). 2 MB'ı aşan blok 2 MB hizalı ayrılır, yalnız bütünüyle içindeki 2 MB'lık parçalar için öneri verilir (kuyruk 4 KB'lık sayfada
+ * kalır). Çekirdek öneriyi tutmayabilir: davranış değişmez, yalnız hız. Hizalı ayırma olmazsa eski yol. */
+#if defined(__GLIBC__) && defined(__linux__) && !defined(KEMGU_BARE_METAL) && !defined(KDL_ASAN)
+#define KDL_BUYUK_SAYFA ((uint64_t)2 * 1024 * 1024)
+extern int madvise(void *, size_t, int);
+static void *blok_bellek(uint64_t n) {
+    if (n < KDL_BUYUK_SAYFA || n > (uint64_t)SIZE_MAX / 2) return malloc((size_t)n);
+    void *p = NULL;
+    if (posix_memalign(&p, (size_t)KDL_BUYUK_SAYFA, (size_t)n) != 0) return malloc((size_t)n);
+    (void)madvise(p, (size_t)(n & ~(KDL_BUYUK_SAYFA - 1)), 14 /* MADV_HUGEPAGE */);
+    return p;
+}
+#else
+static void *blok_bellek(uint64_t n) { return malloc((size_t)n); }
+#endif
+
 static KdlBolgeBlok *blok_olustur(uint64_t kap) {
     /* sizeof(header) + kap size_t'te taşmasın (kap çok büyükse). */
     if (kap > (uint64_t)(SIZE_MAX - sizeof(KdlBolgeBlok))) return NULL;
-    KdlBolgeBlok *blk = (KdlBolgeBlok *)malloc(sizeof(KdlBolgeBlok) + (size_t)kap);
+    KdlBolgeBlok *blk = (KdlBolgeBlok *)blok_bellek((uint64_t)sizeof(KdlBolgeBlok) + kap);
     if (!blk) return NULL;
     blk->sonraki = NULL;
     blk->kapasite = kap;
