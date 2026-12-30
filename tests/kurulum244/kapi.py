@@ -1,6 +1,7 @@
 """Linux arşivinin üretimini ve depodan bağımsız kullanımını sına."""
 from hashlib import sha256
 from pathlib import Path
+import json
 import os
 import platform
 import re
@@ -9,8 +10,12 @@ import subprocess
 import sys
 import tarfile
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK / "tests/surum143"))
+from duzenleyici import lsp, uzanti
+
 AD = f"kemgu-ilk-1.0.0-aday1-{platform.machine()}-linux"
 
 
@@ -81,6 +86,7 @@ def kurulum(kok, dizin, ortam):
     giris.unlink()
     kos(dizin, ortam, *kur)
     kos(dizin, ortam, *kur)
+    duzenleyici(giris, dizin, ortam)
     dosya = giris.resolve().parent / "ornekler/ilk.kem"
     eski = dosya.read_bytes()
     dosya.write_bytes(b"benim")
@@ -93,6 +99,26 @@ def kurulum(kok, dizin, ortam):
     kos(dizin, ortam, *kaldir)
     dogrula(notum.read_bytes() == b"kal" and not os.path.lexists(giris), "Kaldırma")
     print("Kurma ve kaldırma OK · dosya, bağ, düzenleme ve ek dosya korundu")
+
+
+def duzenleyici(giris, dizin, ortam):
+    editor = giris.resolve().parent / "editor"
+    ayar = json.loads((editor / "settings.json").read_bytes())
+    vsix = editor / "kemgu.vsix"
+    uzanti(vsix)
+    with ZipFile(vsix) as z:
+        bilgi = json.loads(z.read("extension/package.json"))["contributes"]
+        dil, = bilgi["languages"]
+        gramer, = bilgi["grammars"]
+        tanim = json.loads(z.read("extension/" + gramer["path"].removeprefix("./")))
+        dogrula(ayar["files.associations"]["*.kem"] == dil["id"] == gramer["language"] == "kemgu"
+                and ".kem" in dil["extensions"] and tanim["scopeName"] == gramer["scopeName"]
+                and tanim["patterns"], "Söz dizimi eşleşmedi")
+        ozellik = bilgi["configuration"]["properties"]["kemgu.serverPath"]
+        dogrula(ozellik["scope"] == "machine" and
+                ayar["kemgu.serverPath"] == ozellik["default"] == "", "Sunucu ayarı")
+    lsp([giris, "--lsp"], dizin, ortam)
+    print("Düzenleyici OK · VSIX, söz dizimi, kullanıcı ayarı ve gerçek LSP")
 
 
 def araclar(kok, dizin, ortam):

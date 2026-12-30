@@ -1,0 +1,10 @@
+{
+    "files.associations": {
+        "*.kem": "kemgu"
+    },
+    "kemgu.serverPath": "",
+    "[kemgu]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4
+    }
+}

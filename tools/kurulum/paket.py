@@ -46,6 +46,7 @@ def icerik(ara):
         "clang_denetle.py": (0o644, oku("tools/kurulum/clang_denetle.py")),
         "komut.py": (0o644, oku("tools/surum/kemgu")),
         "bicim.py": (0o644, oku("tools/arac222/bicim.py")),
+        "editor/settings.json": (0o644, oku("tools/kurulum/settings.json")),
         "editor/kemgu.vsix": (0o644, vsix()),
         "ornekler/ilk.kem": (0o644, ornek("README.md")),
         "ornekler/sirala.kem": (0o644, ornek("belgeler/kitap/12-stdlib.md")),

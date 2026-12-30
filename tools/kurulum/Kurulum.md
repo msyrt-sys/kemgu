@@ -63,6 +63,22 @@ kemgu derle proje/ana.kem -o hesap
 ./hesap
 ```
 
+## VS Code ile çalış
+
+Eklentiler menüsünden **VSIX'ten Yükle** komutunu seç.
+Açtığın arşivdeki `editor/kemgu.vsix` dosyasını göster.
+Eklenti, `.kem` dosyaları için söz dizimi kurallarını ve dil sunucusu
+istemcisini içerir. Güvendiğin proje klasörünü aç. Eklentinin
+çalışması için çalışma alanına güvenmen gerekir.
+
+`editor/settings.json` içindeki alanları kendi **kullanıcı ayarlarına**
+ekleyebilirsin. Mevcut ayar dosyanı koru. Boş `kemgu.serverPath`,
+ev dizinindeki `.local/kemgu/kemgu` programını seçer. Başka yere
+kurduysan başlatıcının mutlak yolunu yaz. Sonuna `--lsp` ekleme.
+Pencereyi yeniden yükle ve `proje/ana.kem` dosyasını aç.
+Komut paletinden **KEMGU: Bu dosyayı denetle** komutunu çalıştır.
+Kaldırırken eklentiyi ayrıca kaldır ve eklediğin ayarları geri al.
+
 ## Bir şey ters giderse
 
 `clang --version` ilk satırında sürümü gösterir. Clang yoksa veya eskiyse
