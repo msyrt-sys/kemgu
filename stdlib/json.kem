@@ -136,10 +136,27 @@ işlev json_dizgi_ekle(sonuc: Dizi<tam8>, s: metin) {
 // yola bırak. Yazarken yüksek baytlar olduğu gibi kopyalanır.
 işlev json_yalin(b: Dizi<tam8>, bas: tam32, bitis: tam32, oku: mantıksal) -> mantıksal {
     değişken i = bas;
+    // Okurken işaretli en küçük bayt ASCII dışını da yakalar.
+    eğer oku {
+        değişken t: vektör<tam8, 64> = vektor_doldur(34);
+        değişken k: vektör<tam8, 64> = vektor_doldur(92);
+        değişken sıfır: vektör<tam8, 64> = vektor_doldur(0);
+        iken bitis - i >= 64 {
+            değişken blok: vektör<tam8, 64> = vektor_yukle(b, i);
+            değişken x = vektor_sec(vektor_esit(blok, t) | vektor_esit(blok, k), sıfır, blok);
+            eğer vektor_min(x) < 32 { ver yanlış; }
+            i = i + 64;
+        }
+    }
     iken bitis - i >= 16 {
         değişken v: vektör<tam8, 16> = vektor_yukle(b, i);
         eğer json_ozel(v, oku) { ver yanlış; }
         i = i + 16;
+    }
+    // Örtüşen son blok, daha önce temiz bulunan baytları yeniden okuyabilir.
+    eğer i > bas ve i < bitis {
+        değişken kuyruk: vektör<tam8, 16> = vektor_yukle(b, bitis - 16);
+        ver değil json_ozel(kuyruk, oku);
     }
     iken i < bitis {
         değişken x = b[i];
@@ -959,10 +976,14 @@ işlev ja_uzun_tam(b: Dizi<tam8>, n: tam32) -> seçimlik<JsonDeger> {
     eğer n - ilk != 19 veya b[ilk] == 48 { ver hiç; }
     değişken i = ilk;
     değişken m: tam64 = 0;
+    // On sekiz basamağı altı üçlüde biriktir. Son basamak ayrı sınanır.
     iken i < n - 1 {
-        eğer b[i] < 48 veya b[i] > 57 { ver hiç; }
-        m = m * 10 + ((b[i] olarak tam64) - 48);
-        i = i + 1;
+        değişken a = (b[i] olarak tam32) - 48;
+        değişken c = (b[i + 1] olarak tam32) - 48;
+        değişken d = (b[i + 2] olarak tam32) - 48;
+        eğer (a olarak dtam32) > 9 veya (c olarak dtam32) > 9 veya (d olarak dtam32) > 9 { ver hiç; }
+        m = m * 1000 + ((a * 100 + c * 10 + d) olarak tam64);
+        i = i + 3;
     }
     değişken son = (b[i] olarak tam64) - 48;
     eğer son < 0 veya son > 9 veya m > 922337203685477580 { ver hiç; }

@@ -112,8 +112,23 @@ genel işlev eslem_bul<K, V>(ks: Dizi<K>, vs: Dizi<V>, k: K) -> seçimlik<V> {
 
 // Anahtarın değeri — yoksa varsayılan.
 genel işlev eslem_bul_ya_da<K, V>(ks: Dizi<K>, vs: Dizi<V>, k: K, varsayilan: V) -> V {
-    eşleş eslem_bul(ks, vs, k) {
-        değer(v) => { ver v; }
+    eğer dizi_boyut(ks) > 0 ve ks[0] == k { ver vs[0]; }
+    // Tek eşleşmede konumların bit düzeyinde birleşimi o konumdur.
+    // Yinelenen anahtarda soldan ilkini eslem_indeks belirler.
+    değişken sayı = 0;
+    değişken sıra = 0;
+    değişken konum = 0;
+    için x: ks {
+        eğer x == k {
+            sayı = sayı + 1;
+            konum = konum | sıra;
+        }
+        sıra = sıra + 1;
+    }
+    eğer sayı == 0 { ver varsayilan; }
+    eğer sayı == 1 { ver vs[konum]; }
+    eşleş eslem_indeks(ks, k) {
+        değer(i) => { ver vs[i]; }
         hiç => { ver varsayilan; }
     }
     ver varsayilan;

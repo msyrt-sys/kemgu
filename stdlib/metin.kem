@@ -173,6 +173,27 @@ işlev metin_dort(s: metin) -> metin {
     ver metin_birlestir(metin_birlestir(metin_birlestir(s, s), s), s);
 }
 
+işlev metin_dortlu(s: metin, n: tam32) -> metin {
+    değişken parça = s;
+    değişken adet = n;
+    iken (adet & 3) == 0 {
+        parça = metin_dort(parça);
+        adet = adet / 4;
+    }
+    eğer adet == 1 { ver parça; }
+    ver tekrarla(parça, adet);
+}
+
+işlev metin_yinele(s: metin, n: tam32) -> metin {
+    değişken r = "";
+    değişken j = 0;
+    iken j < n {
+        r = metin_birlestir(r, s);
+        j = j + 1;
+    }
+    ver r;
+}
+
 // Tekrarla — metni n kez yan yana ver.
 genel işlev tekrarla(s: metin, n: tam32) -> metin {
     eğer n <= 0 { ver ""; }
@@ -184,24 +205,11 @@ genel işlev tekrarla(s: metin, n: tam32) -> metin {
         // Dört eş parçayı tek tahsiste kur. Kalan çarpan artık
         // dörde bölünmediği için özyineleme en çok bir adım sürer.
         eğer toplam < 4096 ve (n & 3) == 0 {
-            değişken parça = s;
-            değişken adet = n;
-            iken (adet & 3) == 0 {
-                parça = metin_dort(parça);
-                adet = adet / 4;
-            }
-            eğer adet == 1 { ver parça; }
-            ver tekrarla(parça, adet);
+            ver metin_dortlu(s, n);
         }
         // Orta boyda büyüyebilen metin tamponu son kopyayı kaldırır.
         eğer boy >= 32 ve toplam >= 4096 ve toplam <= 65536 {
-            değişken r = "";
-            değişken j = 0;
-            iken j < n {
-                r = metin_birlestir(r, s);
-                j = j + 1;
-            }
-            ver r;
+            ver metin_yinele(s, n);
         }
         eğer boy >= 32 ve toplam >= 4096 ve toplam < 2147483647 {
             değişken baytlar = metin_baytlari(s);
@@ -424,6 +432,17 @@ genel işlev bol_metin(s: metin, ayrac: metin) -> Dizi<metin> {
     ver sonuc;
 }
 
+işlev metin_liste_ekle(parcalar: Dizi<metin>, ayrac: metin, adet: tam32) -> metin {
+    değişken r = parcalar[0];
+    değişken j = 1;
+    iken j < adet {
+        r = metin_birlestir(r, ayrac);
+        r = metin_birlestir(r, parcalar[j]);
+        j = j + 1;
+    }
+    ver r;
+}
+
 // Birleştir_liste (join) — parçaları ayraç ile birleştir. bol_metin'in tersi.
 // Boş dizi -> "". Tek eleman -> o eleman (ayraç eklenmez).
 genel işlev birlestir_liste(parcalar: Dizi<metin>, ayrac: metin) -> metin {
@@ -441,14 +460,7 @@ genel işlev birlestir_liste(parcalar: Dizi<metin>, ayrac: metin) -> metin {
     // Kısa listede büyüyen tek metin, ara bayt dizisini gerektirmez.
     // Uzun listede çok sayıda eklemenin maliyetini sınırlı tut.
     eğer adet >= 4 ve adet <= 64 ve boy < 2147483647 {
-        değişken r = parcalar[0];
-        değişken j = 1;
-        iken j < adet {
-            r = metin_birlestir(r, ayrac);
-            r = metin_birlestir(r, parcalar[j]);
-            j = j + 1;
-        }
-        ver r;
+        ver metin_liste_ekle(parcalar, ayrac, adet);
     }
     eğer boy > 2147483647 { boy = 0; }
     değişken d: Dizi<tam8> = dizi_olustur(boy olarak tam32);
@@ -494,6 +506,29 @@ işlev metin_coklu_indeks(s: metin, alt: metin, m: tam32) -> seçimlik<tam32> {
             i = i + 1;
         }
         ver hiç;
+    }
+    // Kısa metinde iki ucu da tutan bir aday yoksa önek tablosu
+    // gereksiz. Son 16 başlangıcı örtüşen bir yükle tamamla.
+    eğer m <= 128 ve metin_bayt(s, 127) == 0 {
+        değişken d = metin_baytlari(s);
+        değişken son = dizi_boyut(d) - m;
+        eğer son < 0 { ver hiç; }
+        eğer son >= 15 {
+            değişken a: vektör<tam8, 16> = vektor_doldur(metin_bayt(alt, 0));
+            değişken b: vektör<tam8, 16> = vektor_doldur(metin_bayt(alt, m - 1));
+            değişken i = 0;
+            değişken tara = doğru;
+            iken tara {
+                değişken x: vektör<tam8, 16> = vektor_yukle(d, i);
+                değişken y: vektör<tam8, 16> = vektor_yukle(d, i + m - 1);
+                eğer vektor_veya_azalt(vektor_esit(x, a) & vektor_esit(y, b)) { tara = yanlış; }
+                değilse {
+                    eğer i == son - 15 { ver hiç; }
+                    i = i + 16;
+                    eğer i > son - 15 { i = son - 15; }
+                }
+            }
+        }
     }
     // Kısa metinde yokluğu doğrudan sınamak önek kurulumundan ucuz.
     eğer metin_bayt(s, 127) == 0 ve metin_icerir(s, alt) == yanlış { ver hiç; }

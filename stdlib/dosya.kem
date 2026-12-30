@@ -272,22 +272,21 @@ genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
     değişken bas = 0;
     i = 0;
     iken i < n {
-        // Her grupta yalnız LF veya NUL taşıyan konumlara in.
-        değişken ara = doğru;
-        iken ara ve i <= n - 16 {
+        // Bloğu bir kez yükle. LF ve NUL işaretlerini soldan sağa tüket.
+        değişken bitiş = i + 1;
+        değişken m = 1;
+        eğer i <= n - 16 {
             değişken v: vektör<tam8, 16> = vektor_yukle(baytlar, i);
             değişken olay = vektor_esit(v, lf) | vektor_esit(v, nul);
-            eğer değil vektor_veya_azalt(olay) { i = i + 16; }
-            değilse {
-                değişken m = vektor_maske(olay) olarak tam32;
-                eğer (m & 255) == 0 { i = i + 8; m = m >> 8; }
-                eğer (m & 15) == 0 { i = i + 4; m = m >> 4; }
-                eğer (m & 3) == 0 { i = i + 2; m = m >> 2; }
-                eğer (m & 1) == 0 { i = i + 1; }
-                ara = yanlış;
-            }
+            bitiş = i + 16;
+            m = 0;
+            eğer vektor_veya_azalt(olay) { m = vektor_maske(olay) olarak tam32; }
         }
-        eğer i < n {
+        iken m != 0 {
+            eğer (m & 255) == 0 { i = i + 8; m = m >> 8; }
+            eğer (m & 15) == 0 { i = i + 4; m = m >> 4; }
+            eğer (m & 3) == 0 { i = i + 2; m = m >> 2; }
+            eğer (m & 1) == 0 { i = i + 1; m = m >> 1; }
             eğer baytlar[i] == 0 { ver hata("dosyada NUL bayti var"); }
             eğer baytlar[i] == 10 {
                 değişken son = i;
@@ -296,7 +295,9 @@ genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
                 bas = i + 1;
             }
             i = i + 1;
+            m = m >> 1;
         }
+        i = bitiş;
     }
     eğer n > bas {
         değişken son = n;
