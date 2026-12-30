@@ -153,6 +153,8 @@ yapı MasaErisim {
     onceki_girdi: metin; yonetici: mantıksal; saat_farki: tam64;
     yerler: Dizi<PencereAlan>;
     olcek: tam32; tema: tam32; yumusak: mantıksal; etkiler: mantıksal; duvar: metin; duvar_bolge: tam64; sistem: SistemAyarlari;
+    // Fiziksel konumu koru. Yuvarlanmış mantıksal konumu tekrar ölçekleme.
+    fiz_x: tam64; fiz_y: tam64;
     kurulu: mantıksal; sec: tam32; duzen: tam32; girdi: metin; ileti: metin; efi: metin;
     kipler: tam64; kip: tam32; ekran_degisti: mantıksal; ses: tam32; parlaklik: tam32; bos_sn: tam32;
     kip_secim: tam32; kip_onceki: tam32; kip_son: tam64; kip_sayac: tam64;
@@ -1747,10 +1749,11 @@ işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: 
         eğer fx<0 veya fy<0 veya boy<=0 veya alt<=fy { ver 0; }
         değişken bas: tam64=0;
         eğer MASA_PROFIL { bas=masa_profil_saat(); }
-        değişken uclu: mantıksal=masa_oran==150;
-        // %150'de çift mantıksal sütun iki, tek sütun bir piksel olur.
-        değişken ilk: tam32=2;
-        eğer uclu { ilk=2-(x&1); }
+        // %125'te her dördüncü, %150'de her ikinci sütun çift.
+        // Şeridin ilk sütunu ekranın mutlak x konumuna bağlıdır.
+        değişken maske: tam32=0;
+        eğer masa_oran==125 { maske=3; }
+        değilse eğer masa_oran==150 { maske=1; }
         değişken kaynak: Yuzey=yuzey_bagla(renk,adim*(yuk olarak tam64),gen,yuk,adim olarak tam32);
         değişken hedef: Yuzey=yuzey_bagla(masa_sunum_renk,(MASA_EN_GEN*MASA_OLCEK_SERIT) olarak tam64,boy,MASA_OLCEK_SERIT,boy);
         iken fy<alt {
@@ -1764,12 +1767,10 @@ işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: 
                 } değilse {
                     değişken i: tam32=0;
                     değişken sx: tam32=0;
-                    değişken tekrar: tam32=ilk;
                     iken i<boy {
                         değişken rgb: tam32=yuzey_oku(kaynak,sx,satir);
                         yuzey_yaz(hedef,i,j,rgb); i=i+1; sx=sx+1;
-                        eğer tekrar==2 ve i<boy { yuzey_yaz(hedef,i,j,rgb); i=i+1; }
-                        eğer uclu { tekrar=3-tekrar; }
+                        eğer ((x+sx-1)&maske)==0 ve i<boy { yuzey_yaz(hedef,i,j,rgb); i=i+1; }
                     }
                 }
                 onceki_satir=satir;
@@ -4165,7 +4166,7 @@ işlev masa_kisayol_ciz(m: &PencereMasa,k: &MasaKisayol) -> mantıksal {
 işlev masa_erisim_bos() -> MasaErisim {
     değişken yerler: Dizi<PencereAlan> = [];
     iken dizi_boyut(yerler)<=MENU_IZLEYICI { dizi_ekle(yerler,masa_dikdortgen(0,0,0,0)); }
-    ver MasaErisim {onceki_girdi:"",yonetici:yanlış,saat_farki:0,yerler:yerler,olcek:1,tema:0,yumusak:yanlış,etkiler:yanlış,duvar:"",duvar_bolge:0,sistem:ayar_varsayilan(),
+    ver MasaErisim {onceki_girdi:"",yonetici:yanlış,saat_farki:0,yerler:yerler,fiz_x:0,fiz_y:0,olcek:1,tema:0,yumusak:yanlış,etkiler:yanlış,duvar:"",duvar_bolge:0,sistem:ayar_varsayilan(),
         kurulu:yanlış,sec:0,duzen:-1,girdi:"",ileti:"",efi:"",kipler:0,kip:0,ekran_degisti:yanlış,ses:100,parlaklik:100,bos_sn:300,
         kip_secim:0,kip_onceki:0,kip_son:0,kip_sayac:0,
         ag_sekme:yanlış,ag_satirlar:[],guncel_gecmis:yanlış,kisisel:yanlış,ortak_tema:0,ortak_klavye:0};
@@ -4295,6 +4296,8 @@ işlev masa_ayar_sistem(a: &değişken MasaErisim, satirlar: Dizi<metin>,is: tam
         tamam(deger)=>{
             değişken boy: tam64=0;
             değişken ortak: SistemAyarlari=deger;
+            // Geçici %125 sırasında başka bir ayar yazılırsa son kalıcı değeri koru.
+            eğer ortak.arayuz_olcegi==125 { ortak.arayuz_olcegi=200; }
             eğer a.kisisel {
                 ortak.us=a.ortak_klavye==1; ortak.f=a.ortak_klavye==2;
             }
@@ -4413,6 +4416,7 @@ işlev masa_boyut_degistir(m: &değişken PencereMasa,a: &değişken MasaErisim,
     }
     değişken mantik_gen: tam32=masa_mantiksal(gen-1)+1;
     değişken mantik_yuk: tam32=masa_mantiksal(yuk-1)+1;
+    m.fare_x=masa_mantiksal(a.fiz_x); m.fare_y=masa_mantiksal(a.fiz_y);
     // Son hücre satırı saat ve düğmeler için eksiksiz kalır.
     pnc_masa_boyutla(m,mantik_gen,mantik_yuk/16*16-MASA_CUBUK_YUK);
     güvensiz { masa_simgeleri_sigar(masa_font_baglam,m); }
@@ -4799,6 +4803,10 @@ işlev masa_ayar_sec(a: &değişken MasaErisim,sec: tam32,is: tam64) {
             değişken n: tam32=100;
             eğer a.sistem.arayuz_olcegi==100 { n=150; }
             değilse eğer a.sistem.arayuz_olcegi==150 { n=200; }
+            değilse eğer a.sistem.arayuz_olcegi==200 {
+                // Ortak ayar biçimi yalnız 100, 150 ve 200 kabul ediyor.
+                a.sistem.arayuz_olcegi=125; a.ileti="%125 bu oturum için"; ver;
+            }
             eğer a.kurulu { masa_ayar_sistem(a,[metin_birlestir("arayuz_olcegi=",tam_metin(n olarak tam64))],is); }
             değilse { a.sistem.arayuz_olcegi=n; }
         }
@@ -10218,6 +10226,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             güvensiz { masa_profil_cizim=0; masa_profil_sunum=0; masa_profil_olcek=0; }
         }
         değişken tur: tam64=sis_alan(olay,0);
+        eğer tur==2 { erisim.fiz_x=sis_alan(olay,3); erisim.fiz_y=sis_alan(olay,4); }
         eğer tur==1 { tus_kayip=sis_alan(olay,6); }
         eğer tur==1 veya tur==2 { son_girdi=sis_tik(); }
         eğer oturum ve m.odak>0 {

@@ -17,3 +17,10 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği kapsam dı
    512 mantıksal pikselde 7 yerine 10 düğme. Bozma için önceki
    yerleşim 17 verdi. Seçici test_tumu. İlk PC ölçümünde altı nesne
    eksikti. X86_KAHIN_ON nesnelerini yerel make ile hazırladım.
+
+3. 00.12 · %100 → %150 → %200 → %125 → %100, sol yarıya döşeli
+   terminal ile Ayarlar. Önce sabit (399,235) noktasında iki geçişte
+   imleç kaydı ve son iki oran yanlış çıktı (28,08 sn). Fiziksel
+   koordinat saklanınca ve %125 sunumu eklenince 31,45 sn, 5 RAMFB
+   karesi ve 400/400 geçti. Seçici test_tumu. Ortak ayar çözücüsü
+   %125 kabul etmediğinden bu oran yalnız oturumda geçerli.
