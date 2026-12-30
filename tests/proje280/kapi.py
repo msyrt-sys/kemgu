@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import platform
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -65,6 +66,48 @@ KEM""")
             "genel işlev toplam(fiyat: tam32, adet: tam32) -> tam32 {\n", "Genel imza")
 
 
+def komutlar(metin):
+    # Her belge satırı yeni kabukta çalışır. Alıntılı çok satırlı
+    # kaynaklar kapatma satırına kadar tek komutun parçasıdır.
+    for blok in re.findall(r"^```shell\n(.*?)^```$", metin, re.M | re.S):
+        satirlar = iter(blok.splitlines())
+        for satir in satirlar:
+            son = re.search(r"<<'(\w+)'$", satir)
+            if son:
+                for ek in satirlar:
+                    satir += "\n" + ek
+                    if ek == son[1]:
+                        break
+                else:
+                    raise ValueError("Kaynak bloğu kapanmadı")
+            yield satir
+
+
+KOLI = ("# Koli sayısı\n"
+        "koli_say(adet) 0 ile 999999 ürün için gereken altılı koli sayısını verir.\n")
+FIYAT = ("# Gönderi ücreti\n"
+         "ucret(sayi) 0 ile 166667 koli için 5 lira taban ve koli başına 7 lira alır.\n")
+
+
+def projeler(oturum):
+    # python3 -c 'from math import ceil; print(ceil(17/6),5+2*7,5+7*ceil(19/6))'
+    beklenen = {
+        "./arac/program 17": "3\n",
+        "./kitaplik/program": "19\n",
+        "./sevkiyat/program": "33\n",
+        "(cd arac && make -s sina)": "Koli geçti\n",
+        "(cd kitaplik && make -s sina)": "Fiyat geçti\n",
+        "(cd sevkiyat && make -s sina)": "Sevkiyat geçti\n",
+        "cat arac/API.md": KOLI,
+        "cat kitaplik/API.md": FIYAT,
+        "cat sevkiyat/API.md": KOLI + FIYAT,
+    }
+    metin = (KOK / "belgeler/Ilk_Proje.md").read_text(encoding="utf-8")
+    for komut in komutlar(metin):
+        oturum.adim(komut, beklenen.pop(komut, ""))
+    dogrula(not beklenen, f"Eksik adımlar {list(beklenen)}")
+
+
 def ana():
     bas = monotonic()
     with TemporaryDirectory(prefix="proje280-", dir="/tmp") as td:
@@ -75,6 +118,7 @@ def ana():
         dogrula(list(oda.iterdir()) == [oda / f"{PAKET}.tar.gz"], "Tek arşiv bekleniyor")
         oturum = Oturum(oda)
         ilk(oturum)
+        projeler(oturum)
     print(f"PROJE280 OK · {monotonic()-bas:.2f} sn")
 
 

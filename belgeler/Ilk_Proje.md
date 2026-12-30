@@ -1,0 +1,173 @@
+# İlk projeni kur, sına ve paylaş
+
+Bir dükkân altışar ürün alan koliler gönderiyor. Önce kaç koli
+gerektiğini bulan bir araç yaz. Sonra fiyatı ayrı bir kitaplıkta
+hesapla ve ikisini aynı programda kullan. Klasörler birbirinden
+bağımsız olacak.
+
+## Ortak yapım tarifi
+
+Kurulu Linux paketinin komutunu kullan. Her projede iki giriş dosyası
+var. Biri kullanıcıya sonucu verir, diğeri yanlış sonuçta 1 ile çıkar.
+GNU make hangisinin yeniden derleneceğine dosyaların değişim zamanına
+göre karar verir. Aşağıdaki tarifte satır başındaki `>` işaretlerini koru.
+
+```shell
+cat > sablon.mk <<'YAP'
+.RECIPEPREFIX := >
+.DELETE_ON_ERROR:
+.PHONY: sina
+program: ana.kem $(moduller) Makefile
+>kemgu derle ana.kem -o program
+sinama: sina.kem $(moduller) Makefile
+>kemgu derle sina.kem -o sinama
+sina: sinama
+>./sinama
+API.md: $(moduller) Makefile
+>grep -h '^/// ' $(moduller) > satirlar.tmp
+>cut -c5- satirlar.tmp > API.md
+>rm satirlar.tmp
+YAP
+```
+
+Her modülün başındaki üç eğik çizgi ve bir boşlukla başlayan satırlar
+Markdown belgesine geçer. Genel işlevin neyi kabul ettiğini burada yaz.
+
+## 1. Komut satırından koli sayısı
+
+Sıfır ürün için boş koli gönderme. Sayıyı en çok altı rakamla sınırla.
+Böylece beş eklerken tam32 aralığını aşmazsın.
+
+```shell
+mkdir arac
+printf '%s\n' 'moduller := koli.kem' > arac/Makefile
+cat sablon.mk >> arac/Makefile
+cat > arac/koli.kem <<'KEM'
+/// # Koli sayısı
+/// koli_say(adet) 0 ile 999999 ürün için gereken altılı koli sayısını verir.
+genel işlev koli_say(adet: tam32) -> tam32 {
+    ver (adet + 5) / 6;
+}
+KEM
+cat > arac/ana.kem <<'KEM'
+kullan koli::{koli_say};
+
+işlev oku() -> tam32 {
+    eğer arg_sayi() != 2 { ver -1; }
+    değişken s = arg_al(1);
+    eğer metin_uzunluk(s) == 0 veya metin_uzunluk(s) > 6 { ver -1; }
+    için b: metin_baytlari(s) {
+        eğer b < 48 veya b > 57 { ver -1; }
+    }
+    ver metin_tam(s) olarak tam32;
+}
+
+işlev main() -> tam32 {
+    değişken adet = oku();
+    eğer adet < 0 {
+        yazdir_metin("Bir ile altı basamak arasında bir doğal sayı ver.");
+        ver 1;
+    }
+    yazdir_tam(koli_say(adet));
+    ver 0;
+}
+KEM
+cat > arac/sina.kem <<'KEM'
+kullan koli::{koli_say};
+işlev main() -> tam32 {
+    eğer koli_say(17) != 3 { ver 1; }
+    yazdir_metin("Koli geçti");
+    ver 0;
+}
+KEM
+```
+
+Derle ve 17 ürün için üç koli gerektiğini doğrula. Sınama başarılıysa
+“Koli geçti” yazısını görürsün. Son komut ürettiğin belgeyi gösterir.
+
+```shell
+(cd arac && make -s program)
+./arac/program 17
+(cd arac && make -s sina)
+(cd arac && make -s API.md)
+cat arac/API.md
+```
+
+## 2. Başka projelerde de kullanacağın fiyat kitaplığı
+
+Her siparişte 5 lira sabit ücret, her koli için 7 lira var. Kitaplık
+tek bir kaynak modülü. Yanındaki küçük program, bu modülü kullanan
+bir müşterinin nasıl çağrı yapacağını gösteriyor. İki koli için
+19, ardından “Fiyat geçti” görmelisin.
+
+```shell
+mkdir kitaplik
+printf '%s\n' 'moduller := fiyat.kem' > kitaplik/Makefile
+cat sablon.mk >> kitaplik/Makefile
+cat > kitaplik/fiyat.kem <<'KEM'
+/// # Gönderi ücreti
+/// ucret(sayi) 0 ile 166667 koli için 5 lira taban ve koli başına 7 lira alır.
+genel işlev ucret(sayi: tam32) -> tam32 {
+    ver 5 + sayi * 7;
+}
+KEM
+cat > kitaplik/ana.kem <<'KEM'
+kullan fiyat::{ucret};
+işlev main() -> tam32 {
+    yazdir_tam(ucret(2));
+    ver 0;
+}
+KEM
+cat > kitaplik/sina.kem <<'KEM'
+kullan fiyat::{ucret};
+işlev main() -> tam32 {
+    eğer ucret(2) != 19 { ver 1; }
+    yazdir_metin("Fiyat geçti");
+    ver 0;
+}
+KEM
+(cd kitaplik && make -s program)
+./kitaplik/program
+(cd kitaplik && make -s sina)
+(cd kitaplik && make -s API.md)
+cat kitaplik/API.md
+```
+
+## 3. İki modülü birleştir
+
+Kaynakların bu andaki kopyalarını al. İlk iki projedeki değişiklikler
+bu kopyalara kendiliğinden geçmez. On dokuz ürün üç koliye sığmaz.
+Dördüncü koliyle toplam 33 lira olur.
+
+```shell
+mkdir sevkiyat
+printf '%s\n' 'moduller := koli.kem fiyat.kem' > sevkiyat/Makefile
+cat sablon.mk >> sevkiyat/Makefile
+cp arac/koli.kem kitaplik/fiyat.kem sevkiyat/
+cat > sevkiyat/ana.kem <<'KEM'
+kullan koli::{koli_say};
+kullan fiyat::{ucret};
+işlev main() -> tam32 {
+    yazdir_tam(ucret(koli_say(19)));
+    ver 0;
+}
+KEM
+cat > sevkiyat/sina.kem <<'KEM'
+kullan koli::{koli_say};
+kullan fiyat::{ucret};
+işlev main() -> tam32 {
+    eğer ucret(koli_say(19)) != 33 { ver 1; }
+    yazdir_metin("Sevkiyat geçti");
+    ver 0;
+}
+KEM
+(cd sevkiyat && make -s program)
+./sevkiyat/program
+(cd sevkiyat && make -s sina)
+(cd sevkiyat && make -s API.md)
+cat sevkiyat/API.md
+```
+
+“Sevkiyat geçti” satırından sonra belgede önce koli sayısını, sonra
+gönderi ücretini görmelisin. Sınama 1 ile biterse o dizindeki sınama
+kaynağında beklediğin sayı ile programın yazdığı sayıyı karşılaştır.

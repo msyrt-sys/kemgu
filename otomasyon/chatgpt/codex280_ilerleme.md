@@ -19,3 +19,13 @@ kullanıldı. Tam takım seçilirse çalıştırma yerine bölüm kapısı koşu
 - Bellekte tek eşleşmeli iki bozma, 2/2 kırmızı. Adedi üç yapınca
   derlenen sınama rc 1, özel işlevi çıkarınca Genel imza hatası.
   Seçici eşlenmemiş yeni dosya nedeniyle test_tumu seçti, çalıştırılmadı.
+
+## 2 · 02.42 · Üç proje
+
+- Aynı bölüm kapısı 3,62 sn, toplam 44 adım. Araç 3, kitaplık
+  tüketicisi 19, iki modüllü sevkiyat 33 yazdı. Üç bağımsız sınama
+  geçti. Üç belgenin içeriği ve modül sırası eşleşti.
+- Derlenen kopyalarda çarpanı 8 yapmak 21, adedi 18 yapmak 26 verdi.
+  Beklenen değerlerle ikisi de uyuşmadı. Yuvarlama payı 6 olunca
+  17 üründe hâlâ 3 çıktı. Bu sessiz bozma ek havuzda yeniden sınanacak.
+- Seçici henüz eşlenmemiş kapı ve envanter için test_tumu seçti.
