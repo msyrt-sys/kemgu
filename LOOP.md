@@ -7625,7 +7625,7 @@
   Masaüstü (HIZ173, x86_64 TCG): `fare` -%21, `tus` -%10, `surukle` -%7, `kaydir` -%6, süreç başlatma -%17…20.
 - [ ] G640 [S]: x86_64 konukta `renk` 7,2 milyon komut (ARM'da 0,32); önce de öyleydi (7,8), nedeni aranmadı.
 - [ ] G641 [M] (hız): SSH aktarımının %74'ü `aes_xts.aes_carp`/`aes_ters` (bit bit alan çarpımı); derleyici değişikliği dokunmadı, kitaplık işi.
-- [ ] G642 [M]: çekirdek birimi D-1640'a kapalı; disk yazmasının neden pahalandığı bulunursa dosya sistemi ve ayrıştırıcı işlevlere tek tek açılabilir. Kapalı döngü bölgesi ve biriktirme çekirdekte de yok (G623'ün kalanı).
+- [ ] G642 [M]: (30.12 ölçümü: kurallar açılınca disk yazması artık pahalanmıyor, %0,3-7 azalıyor; NVMe ayrı ölçülmedi, D-1724) çekirdek birimi D-1640'a kapalı; disk yazmasının neden pahalandığı bulunursa dosya sistemi ve ayrıştırıcı işlevlere tek tek açılabilir. Kapalı döngü bölgesi ve biriktirme çekirdekte de yok (G623'ün kalanı).
 - [ ] G643 [S]: konukta kapalı kalan konak yolları: görev bölgesi birleştirme, kanal iç bloğu, `iken doğru` tahliyesi (yığın bütçesi), ondalık metin (`_r` yok).
 - [ ] G644 [S]: `calistir_hedef131` kırmızı ve tabanda da aynı: `kdl_metin_kesirli double(ptr) ≠ i64(ptr)`; `kemgu_kesir_abi.c` artık `double` döndürüyor, kapı eski imzayı bekliyor.
 - **30.12 · D-1680 (derleyici, hız; `h0/c-gec`):** dış döngü şeritleri (`srt_*`). İçinde kesirli birikim ya da koşullu yakınsama döngüsü olan sayılı döngünün 2/4/8 turu yan yana yürür; her turun hesap sırası ve dış birikimin sırası aynı kalır (yeniden sıralama, `fma` yok). Kapı bütün indis aralıklarını 64 bitte ve yazılan dizinin ayrıklığını sorar, tutmazsa eski döngü. mandelbrot 2,73, spektral 1,85, cisim 1,49 (C/KEMGU, büyük boy).
@@ -7653,5 +7653,11 @@
 - **30.12 · D-1673 (TCP, x86):** kopya ve sağlama tek geçiş, alım 53,6 → 4,8 komut/bayt (Linux 4,1); yazma, yankı ve kısa bağ Linux'tan az. Pencere MSS ortasında keserse kalan bekler. Kapı `calistir_aktarim213`.
 - **30.12 · D-1674 (ölçüm):** dalga 209'un mkdir'i %15 pahalandırdığı bulgusu ölçüm gürültüsüydü: FLUSH yoklama döngüsü dışında iş aynı (13,2-13,6 M).
 - [ ] G670 [M] (hız, karar): küçük dosya yazmasında Linux'a kalan fark istek sayısı (oluşturma başına 15 yazma, 9 FLUSH; Linux 6 ve 3). Azaltmak kesinti tutarlılığı kararıdır.
-- [ ] G671 [S]: PC günlük CRC32'si 1000 oluşturmada 209 M komut (yarım baytlık tablo); `BlokDonanim` yapı kopyaları 403 M.
+- [x] G671: D-1720 ve D-1721 ile kapandı.
 - [ ] G672 [S]: TCP alımında paket başına bağ yapısı kopyası; ham gösterici üzerinden `&değişken` T022 verdiği için yerinde güncellenemiyor.
+- **30.12 · D-1720 (hız, disk):** CRC32 tablosuz seyrek kat ile (veriye bağlı adres yok, 8 bayt başına ~20 işlem), bellek/bayt kopyaları 32 baytlık turla. Sınır bir kez, tur başında denetlenir. Kapı `calistir_oshiz220` (yalın tanımla eşlik, iki derleyici, 31 bozma).
+- **30.12 · D-1721 (hız, x86):** AHCI/NVMe komut döngüsü durumu yerel tutar, 864 baytlık çeşidi adım başına kopyalamaz; her çıkışta geri yazar. Temiz önbellek isabeti `BlokDonanim` kopyalamaz.
+- **30.12 · D-1722 (hız, FAT):** kısa ad süzgeci iki sözcükle eler, yalnız "eşit değil" der. Silme zinciri komşu bağlantıda FAT sektörünü yeniden aramaz. Dizinin kalan sektörleri tek dönüşte istenir.
+- **30.12 · D-1723 (hız, FAT):** yeni plan, son planların FAT ve kök sektörlerinden önbellekte GEÇERLİ olanlarla başlar (32 yuvalık iz); geçerliliğe aygıtın önbelleği karar verir. Yazma ve FLUSH sayısı aynı.
+- **30.12 · D-1724 (ölçüm):** 1000 oluşturma ARM 1046 → 479 M (Linux 529), PC 2324 → 908 M; 1000 silme ARM 354 → 209 M (Linux 197), PC 987 → 411 M; 32 rastgele yazma ARM 42,9 → 21,0 M (Linux 2,9).
+- [ ] G720 [M] (hız): G641 tasarımı hazır, yazılmadı: AES için 64 bitlik bit dilimli dört blok (S-kutusu devresi 256 girdide doğrulandı), GHASH için delikli çarpma. `aes_ctr_anahtar`ın dönüş tipi değişir (SSH, GCM, XTS çağıranları).
