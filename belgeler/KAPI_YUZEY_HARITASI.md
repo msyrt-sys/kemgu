@@ -51,6 +51,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `kütüphane` | 9 | alan_uyari, altin_cikti, altin_sonuc, arayuz, birim, bozma_taramasi (+3) |
 | `ornekler/atolye` | 169 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+163) |
 | `ornekler/gercek` | 2 | gercek162, u045_tavan |
+| `ornekler/kilavuz` | 169 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+163) |
 | `runtime` | 208 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+202) |
 | `runtime/kullanici/arm64` | 76 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+70) |
 | `runtime/kullanici/arm64/parcalar` | 76 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+70) |
@@ -246,7 +247,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 479 | 0 |
+| test_tumu | 480 | 0 |
 | test_surucu_genis | 441 | 287 |
 | test_dayaniklilik | 49 | 10 |
 | Gerekçeli istisna | 94 | 2 |

@@ -471,6 +471,7 @@ tests/kapanis201/denetle201.py	33	?	aday	yield \"büyük\", KISA.replace(\"ver a
 tests/kapanis201/denetle201.py	34	?	aday	yield \"büyük ifade\", KISA+CAGRI.replace(\"x + 1\", \"x\"+\" + 1\"*12), False	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kapanis201/eslik.py	69	?	aday	bozuk = ir.replace(g, g.replace(a, b))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kapanis201/harita201.py	20	?	aday	s = s.replace(kalip, 'tur[k]=atoi(getenv(\"TUR201\"));')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/kilavuz252/boz.py	44	?	aday	kaynak.write_text(asil.replace(eski, yeni), encoding=\"utf-8\", newline=\"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kit237/sinama.py	48	?	aday	es(\"altılı\", oku(tek(b, dizi(x))), list(dict.fromkeys(x)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kit237/sinama.py	54	?	aday	es(\"altılı\", oku(tek(b, dizi(x))), list(dict.fromkeys(x)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/kit237/sinama.py	57	?	aday	es(\"altılı\", oku(tek(b, dizi(x))), list(dict.fromkeys(x)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
