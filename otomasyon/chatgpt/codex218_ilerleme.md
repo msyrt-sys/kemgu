@@ -71,3 +71,35 @@ açılışında bu turdaki %3 altı farklar kazanç sayılmadı.
 Ön denetimde belge haritası henüz izlenen belge bulamadı. Sabotaj envanteri
 ve yüzey haritası bayat. İkisi de kapanışta araçlarıyla yenilenecek.
 Köprü 323 test, üretken 300 + 3000, karma 120 ve ret 1200 geçti.
+
+## Son uygulama sınamaları
+
+09.21–09.29 • Yakınlaştırma ve sığdırma, boş dosya panosu, hata kutusunu Esc
+ile kapatma ve seçimi koruma, Ctrl+C, üst dizine geçiş ve Ctrl+V ile FAT
+üzerinde dosya doğrulama eklendi. İlk denemede hata kutusu Ctrl+C'yi tuttu.
+Kutuyu kapatma ve seçimi denetleme eklendikten sonra calistir_masa218 36,37 sn
+(hazır çekirdek, masaüstü ELF'i yeniden derlendi). masa218_pc ile birlikte
+iki mimaride de 50/50 görüntü. 14 olay tavanı ve üç geniş işlem tavanı.
+masa218_boz dokuz uygulama bozmasını ve bunların üç devam hatasını yakaladı.
+
+- calistir_masa_eslik117 geçti. ARM64 64,88 sn, x86_64 62,83 sn.
+- calistir_arm_masa103 geçti. Açılış, klavye, dosya, izleme ve pencere ile
+  bağımlı yedi AKIS184 akışı geçti. Yerel sunucu yalnız 127.0.0.1.
+- calistir_uyg192 geçti. 24 yük, çift istek ve tekrar komut retleri.
+- calistir_x86_bozuk_dosya geçti. 14 sağlam örnek, 56 ret, kaynak farkı sıfır.
+- Bu dört kapı, PC ölçümü ve uygulama bozmaları sırayla 7 dk 29,35 sn sürdü.
+- calistir_kapi_kayit, calistir_kapi178, calistir_kapi_kapsam ve
+  calistir_tarif_tasinabilir geçti. Belge envanteri yalnız kök ve belgeler/
+  kapsamını kabul ediyor. İlk denetimdeki iki fazladan satır kaldırılınca
+  calistir_belge_baglari ve lint geçti. Yeni yayın sayfası yok, TSV yalnız başlık.
+- Aynı tabanla seçici 228 hedef önerdi. Geniş, dayanıklılık ve G6 prova
+  hedefleri de listede. Son paralel koşum eki uyarınca test_secili üzerinden
+  bu liste başlatılmadı. Tam, geniş ve dayanıklılık takımları koşulmadı.
+
+09.29–09.30 • İki sürüm × iki mimari × 12 olay aynı ek renkli iz sayacıyla
+yinelendi. Bulgulardaki ana tablo bu eş yükü gösterir. Sürüklemede RAM
+173824 → 131328 bayt, kaydırmada 312832 → 344584 bayt. Kullanıcı ELF'i
+ve başvuru sürümü için geçici dosyalar build/ altında. Yeni odak, resim ve
+grafik bozmaları (912,157), (168,256), (200,336) konumlarında yakalandı.
+Yedi adımlık bağımsız Ctrl+Z çöp deneyi diskte doğrulandı. Geri alma
+çağrısını kaldırmak tam geri yükleme adımında reddedildi.
