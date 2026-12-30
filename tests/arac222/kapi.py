@@ -15,7 +15,7 @@ def editor():
         for eski, yeni, ileti in [
             ("const etkin = v.window.activeTextEditor?.document;", "const etkin = null;", tekrar),
             ("onceki.tur === tur", "false", tekrar),
-            ("belge.yer !== yer", "true", tekrar),
+            ("kayit.yer !== yer", "true", tekrar),
             ("son && !/", "false && son && !/", "artımlı sürüm veya aralık yanlış"),
             ("gecikenSurum ?? d.version", "d.version", "ara sürüm kayboldu"),
         ]:

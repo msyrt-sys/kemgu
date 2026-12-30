@@ -36,6 +36,8 @@ işlev main() -> tam32 {
     değişken i: tam32 = 0;
     değişken adet: tam32 = 0;
     değişken q = kod_metin(34);
+    // Karşılaştırıcı ve kullanıcı kodu aynı derleme biriminde yer alır.
+    yazdir(r##"@KARSILASTIRICI@"##);
     yazdir("işlev main() -> tam32 {");
     iken i < n {
         eğer metin_esit(t[i], "SOL_SUSLU") { kat = kat + 1; }

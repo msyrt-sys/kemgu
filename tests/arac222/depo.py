@@ -7,6 +7,7 @@ import tempfile
 
 sys.path.insert(0, str(Path("tools/arac222").resolve()))
 from bicim import KEMGU, bicimle
+from arac import kosucu_kaynagi
 
 
 def derle(kok, yol):
@@ -23,6 +24,12 @@ def tara(kok):
         hedef = kok / yol
         hedef.parent.mkdir(parents=True, exist_ok=True)
         hedef.write_bytes(yol.read_bytes())
+    # Alt make ile çalışan aracın iki parçalı şablonunu da aynı kapıdan geçir.
+    uretici = Path("tools/arac222/arac222-uret.kem")
+    (kok / uretici).parent.mkdir(parents=True, exist_ok=True)
+    (kok / uretici).write_bytes(kosucu_kaynagi())
+    print(len(yollar), "izlenen kaynak ve bir üretilmiş sınama aracı", flush=True)
+    yollar.append(uretici)
     say = Counter()
     hatalar = []
     for i, yol in enumerate(yollar, 1):

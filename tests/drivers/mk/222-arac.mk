@@ -3,7 +3,7 @@ ARAC222_DAHIL := 1
 .PHONY: calistir_arac222
 calistir_mmio_mock_test kapi_sinifi_derleyici: calistir_arac222
 ifneq ($(filter Makefile,$(MAKEFILE_LIST)),)
-calistir_arac222: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
+calistir_arac222: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o tools/arac222/dene.kem.in tools/arac222/esit.kem.in
 	@python3 -B -X utf8 tests/arac222/kapi.py
 	@python3 -B -X utf8 tests/arac222/bicim_test.py
 	@python3 -B -X utf8 tests/arac222/depo.py

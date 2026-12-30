@@ -22,16 +22,26 @@ def derle(kaynak, hedef, kok=KOK, kayit=None):
     bagla(ir, hedef, kayit)
 
 
+def kosucu_kaynagi():
+    kalip = (ARAC / "dene.kem.in").read_bytes()
+    yardimci = (ARAC / "esit.kem.in").read_bytes()
+    if kalip.count(b"@KARSILASTIRICI@") != 1 or b'"##' in yardimci:
+        raise ValueError("Geçersiz sınama şablonu")
+    return kalip.replace(b"@KARSILASTIRICI@", yardimci)
+
+
 def dene(kaynak, dizin):
     # Keşif ve çağrı gövdesi KEMGU'da. Konak, süreçleri ve tekdüze saati sağlar.
     bul = dizin / "bul"
-    derle(ARAC / "dene.kem", bul, kayit=KOK / "build/arac222-bul.bin")
+    uretici = dizin / "arac222-uret.kem"
+    uretici.write_bytes(kosucu_kaynagi())
+    derle(uretici, bul, kayit=KOK / "build/arac222-bul.bin")
     tablo = dizin / "belirtecler"
     veri = kaynak.read_bytes()
     tablo.write_bytes(subprocess.check_output([KEMGU, "--token"], input=veri))
     ana = subprocess.check_output([bul, kaynak, tablo])
     sinama = dizin / "arac222-sinama.kem"
-    sinama.write_bytes(b"\n".join([veri, (ARAC / "esit.kem.in").read_bytes(), ana]))
+    sinama.write_bytes(veri + b"\n" + ana)
     program = dizin / "kos"
     derle(sinama, program, kaynak.parent, KOK / "build/arac222-kos.bin")
     adlar = subprocess.check_output([program], timeout=10).decode().splitlines()

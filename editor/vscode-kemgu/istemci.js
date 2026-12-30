@@ -247,8 +247,8 @@ function etkinlestir(v, baglam, spawn) {
             const surum = d.version;
             bosalt();
             const uri = d.uri.toString();
-            const belge = acik.get(uri);
-            if (belge?.d !== d) return;
+            const kayit = acik.get(uri);
+            if (kayit?.d !== d) return;
             const gonderSor = () => iste('textDocument/' + tur, {
                 textDocument: {uri}, position: konum(position), ...ek
             });
@@ -256,15 +256,15 @@ function etkinlestir(v, baglam, spawn) {
             let sonuc;
             if (tur === 'completion') {
                 const yer = position.line + ',' + position.character;
-                if (belge.yer !== yer) {
-                    belge.yer = yer;
-                    belge.cevap = gonderSor().catch(e => {
-                        if (belge.yer === yer) belge.yer = undefined;
+                if (kayit.yer !== yer) {
+                    kayit.yer = yer;
+                    kayit.cevap = gonderSor().catch(e => {
+                        if (kayit.yer === yer) kayit.yer = undefined;
                         throw e;
                     });
                 }
-                sonuc = await belge.cevap;
-                if (sonuc?.isIncomplete) belge.yer = undefined;
+                sonuc = await kayit.cevap;
+                if (sonuc?.isIncomplete) kayit.yer = undefined;
             } else sonuc = await gonderSor();
             if (!bitti && !kapali && !d.isClosed && d.version === surum &&
                 !iptal?.isCancellationRequested) return sonuc;
