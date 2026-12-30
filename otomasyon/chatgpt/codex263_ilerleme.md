@@ -1,0 +1,28 @@
+# Dalga 263 · Yerel çalışma kaydı
+
+30 Aralık 2026, TSİ. Başlangıç 22.30. Dal `codex/dalga263`,
+taban `h0/k120` (520de9d51), değişmeyen görev kaydı f56c353cd.
+Koşumlar seri make veya en çok iki iş, aynı anda tek QEMU.
+Elle yürütülen programlar `/home/msyrt/sinirli.sh` altında.
+Günlükler bu ağacın `build/263-*` dosyalarında.
+
+## 1 · Linux x86_64
+
+- [x] 22.34 · `python3 -IB tests/paket263/linux.py` geçti. ELF64,
+  main ve çalışma zamanı kaynakları. Kısa başlık, AArch64 makine kodu
+  ve değiştirilmiş Linux hedefi reddedildi. `calistir_kurulum244`
+  70 üye, 50 modül ve 17 adım geçti.
+- Konakta x86_64 libc geliştirme dosyaları ve qemu-user yok.
+  Son bağ hedefte. Aynı IR'yi ayrıca ARM64'e derleyip geçici arşivde
+  bağlama, kurma, ilk örneği denetleme ve kaldırma adımlarını sınadım.
+  Üretilen örneğin hedefi x86_64-pc-linux-gnu. Bu deney x86 çalıştırma
+  kanıtı sağlamaz. Clang -O1 denemesi 99,8 sn, -O0 7,9 sn.
+rc=0 sn=1194 atlama=0
+
+## 2 · Tek komut ve yinelenebilirlik
+
+- [x] Seri üretim 51,0 sn. Aynı girdilerle bağımsız ARM ve x86
+  işlerini birlikte çalıştırınca 25,4 sn. Yedi dosya bayt bayt eşleşti.
+  143 yolunun mevcut sırası değişmedi. Hız sonuçları yük altındaki tek
+  gözlemler. İki yeni üretim 73,6 sn, iki dış liste geçti. Tek baytlık
+  ARM veri diski bozması karşılaştırmayı düşürdü.
