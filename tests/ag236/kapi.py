@@ -9,7 +9,7 @@ from coklu import olc
 from boz236 import denetle
 
 # 512 KiB/yön ve sekiz bağlantı. Ara sonuçlar ve paylar bulgu belgesinde.
-TAVAN = dict(al=4.6, yaz=8.2, tur=8500, kisa=48000)
+TAVAN = dict(al=4.45, yaz=6.7, tur=8000, kisa=45000)
 
 
 def uygun(v, akis):

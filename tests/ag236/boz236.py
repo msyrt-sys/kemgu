@@ -16,6 +16,12 @@ def govde(s, ad):
 
 
 def denetle(w):
+    ip = Path('drivers/ag/ipv4.kem').read_text(encoding='utf-8')
+    boz(w, 'ip', ip+'\n'+(D/'ip.kem.in').read_text(encoding='utf-8'), [
+        ('kimlik', 'kim&65535', 'kim&32767', 71),
+        ('protokol', '0x40000000', '0x41000000', 72),
+        ('saglama', 'ag_saglama(b,14,h,0)!=0', 'yanlış', 78),
+    ])
     tcp = Path('drivers/ag/tcp.kem').read_text(encoding='utf-8')
     boz(w, 'vade', tcp+'\n'+(D/'vade.kem.in').read_text(encoding='utf-8'), [
         ('gecikme', 't=s.ack_ms;', 't=0;', 42),
@@ -26,6 +32,16 @@ def denetle(w):
         ('gonder', 's.tx_boy>s.tx_ucus { ver 0;', 'yanlış { ver 0;', 47),
         ('son', 't: tam64=s.son_ms;', 't: tam64=0;', 48),
         ('fin', 's.syn!=0 veya s.onay veya s.hizli', 's.syn!=0 veya s.hizli', 49),
+    ])
+    kod = (D/'dolu.kem.in').read_text(encoding='utf-8')
+    for ad, islev in [('vfs_ortak', 'sk_tcp_bagli'), ('x86_vfs_ortak', 'sk_veri')]:
+        kod += govde(Path('test/ornekler/kem_os_'+ad+'.kem').read_text(encoding='utf-8'), islev)
+    boz(w, 'dolu', kod, [
+        ('tx', 'akis.tx_boy==dizi_boyut(akis.tx)', 'yanlış', 82),
+        ('rx', 'akis.rx_boy==0', 'yanlış', 83),
+        ('kapat', 'değil akis.kapat', 'doğru', 84),
+        ('uyandir', 'ag_tcp_uyandir(s.tcp);', '', 85),
+        ('eof', 'akis.durum==TCP_BAGLI ve akis.hata_kodu', 'doğru ve akis.hata_kodu', 86),
     ])
     s = KABUK.read_text(encoding='utf-8')
     kod = (D/'kova.kem.in').read_text(encoding='utf-8')

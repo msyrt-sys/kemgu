@@ -39,3 +39,11 @@ takımları yok. Elle koşulan programlar sinirli.sh altında.
   gönderimde ag_tcp_paket 1393436 → 886578. ag_tcp_girdi adres okuması
   %1,94 kaldığı için geri alındı. Çoklu 6 sn, VirtIO 30 sn. Harita kaydı
   ve kapsam geçti, 214 hedef seçildi, paralel ek gereği topluca koşulmadı.
+- 14.54 · Ek 3. Adresleri ilerleten sağlama döngüsü pahalılaştı,
+  birleştirilmiş IPv4 çözümünün kazancı %3'ü bulmadı. İkisini çıkardım.
+  IPv4 yazımında iki simgenin toplamı 5998794 → 4501974. Son üç ölçüm
+  97 sn, ortanca 3,9340 / 5,7406 / 5888 / 30152, 0 düşen. Kurulum,
+  yankı ve kapatma 37199 / 15683 / 6936 (7 sn). İlk genişletilmiş kapıda
+  testin soket hata kodu ve UDP port türleri T020/T001 verdi. Düzeltilince
+  6 olumlu ve 34 bozma beklenen kodlarla geçti (7 sn). Kısa kapının komut
+  sınırlarını son ölçümlere göre daralttım. ARM64 imajı 26 sn, rc=0.
