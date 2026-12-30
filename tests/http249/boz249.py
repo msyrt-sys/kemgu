@@ -15,7 +15,7 @@ def denetle(w):
     boz(w, 'sinir', kod, [
         ('bosluk', 'ara=doğru;', 'ara=yanlış;', 11),
         ('hedef', 'metin_kes(s,4,n-13)', 'metin_kes(s,4,n-14)', 12),
-        ('kirp', 'c!=9 ve c!=32', 'c!=32', 13),
+        ('kirp', 'c!=9 ve c!=32 {\n            eğer c<32', 'c!=32 {\n            eğer c<32', 13),
         ('ikinci', 'veya metin_uzunluk(h.sunucu)>0', '', 14),
         ('yuksek', 'sade=yanlış;', 'sade=doğru;', 15),
         ('denetim', 'c<32 veya c==127 { ver yanlış;', 'c<32 { ver yanlış;', 16),
@@ -28,6 +28,11 @@ def denetle(w):
         ('kodlu', 'c==37 veya c>=128', 'c>=128', 23),
         ('tam', 'i-bas>255', 'i-bas>=255', 24),
         ('uzun', 'i-bas>255', 'i-bas>256', 25),
+        ('acik', 'kapat: mantıksal=h.kapat', 'kapat: mantıksal=doğru', 26),
+        ('kapat', 'h.kapat=kapat;', 'h.kapat=yanlış;', 27),
+        ('virgul', 'iyi=bitti;', 'iyi=doğru;', 28),
+        ('arada', 'eğer bitti { iyi=yanlış; }', 'eğer bitti { iyi=doğru; }', 29),
+        ('butce', 've c!=9) veya c==127 { ver yanlış;', 've c!=9) veya c==127 { h.bayt=n; ver yanlış;', 30),
     ])
 
 

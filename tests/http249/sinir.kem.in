@@ -24,5 +24,12 @@ işlev main() -> tam32 {
     iken k<255 { ad=metin_birlestir(ad,"x"); k=k+1; }
     eşleş http_goreli(ad) { hata(e)=>{ver 24;} tamam(y)=>{} }
     eşleş http_goreli(metin_birlestir(ad,"x")) { hata(e)=>{} tamam(y)=>{ver 25;} }
+    h=http_yeni();
+    eğer değil http_alan(&değişken h,"Connection: keep-alive, x-close") veya h.kapat { ver 26; }
+    eğer değil http_alan(&değişken h,"connection: upgrade, ClOsE ") veya değil h.kapat { ver 27; }
+    eğer http_alan(&değişken h,"Connection: close, ") { ver 28; }
+    eğer http_alan(&değişken h,"Connection: keep alive") { ver 29; }
+    h=http_yeni();
+    eğer http_alan(&değişken h,metin_birlestir("Connection: close,",kod_metin(1))) veya h.kapat veya h.bayt!=0 { ver 30; }
     ver 0;
 }

@@ -60,7 +60,7 @@ genel işlev http_parca_boyu(s: metin,kalan: tam64) -> tam64 {
 }
 işlev http_sozcuk(c: tam32) -> mantıksal {
     eğer (c>=48 ve c<=57) veya (http_harf(c)>=97 ve http_harf(c)<=122) { ver doğru; }
-    eğer c==58 { ver yanlış; }
+    eğer c==58 veya c==44 veya c==32 veya c==9 { ver yanlış; }
     değişken izin: metin="!#$%&'*+-.^_`|~";
     değişken i: tam32=0; iken i<metin_uzunluk(izin) { eğer c==http_bayt(izin,i) { ver doğru; } i=i+1; }
     ver yanlış;
@@ -103,18 +103,34 @@ genel işlev http_ilk(h: &değişken HttpBaslik,s: metin,yanit: mantıksal) -> m
     eğer ara { ver yanlış; }
     h.hedef=metin_kes(s,4,n-13); ver doğru;
 }
-işlev http_baglanti(h: &değişken HttpBaslik,s: metin,bas: tam32,son: tam32) -> mantıksal {
-    iken bas<son {
-        iken bas<son ve (http_bayt(s,bas)==32 veya http_bayt(s,bas)==9) { bas=bas+1; }
-        değişken i: tam32=bas; iken i<son ve http_sozcuk(http_bayt(s,i)) { i=i+1; }
-        eğer i==bas { ver yanlış; }
-        eğer http_es(s,bas,i,"close",doğru) { h.kapat=doğru; }
-        iken i<son ve (http_bayt(s,i)==32 veya http_bayt(s,i)==9) { i=i+1; }
-        eğer i==son { ver doğru; }
-        eğer http_bayt(s,i)!=44 veya i+1==son { ver yanlış; }
-        bas=i+1;
+// Bağlantı seçeneklerinde boşluk yalnız sözcükler dışında olabilir.
+// Denetim baytında başlık hiç tüketilmez. Dilbilgisi hatasında ise
+// önceki geçerli close ve satır bütçesi korunur.
+işlev http_baglanti(h: &değişken HttpBaslik,s: metin,bas: tam32,n: tam32) -> mantıksal {
+    değişken ad: tam32= -1; değişken bitti: mantıksal=yanlış;
+    değişken kapat: mantıksal=h.kapat; değişken iyi: mantıksal=doğru;
+    iken bas<=n {
+        değişken c: tam32=44;
+        eğer bas<n { c=http_bayt(s,bas); }
+        eğer (c<32 ve c!=9) veya c==127 { ver yanlış; }
+        eğer iyi {
+            eğer http_sozcuk(c) {
+                eğer bitti { iyi=yanlış; }
+                değilse eğer ad<0 { ad=bas; }
+            } değilse {
+                eğer ad>=0 {
+                    eğer bas-ad==5 ve http_es(s,ad,bas,"close",doğru) { kapat=doğru; }
+                    ad= -1; bitti=doğru;
+                }
+                eğer c==44 {
+                    iyi=bitti; bitti=yanlış;
+                } değilse eğer c!=9 ve c!=32 { iyi=yanlış; }
+            }
+        }
+        bas=bas+1;
     }
-    ver yanlış;
+    h.bayt=h.bayt+n+2; h.sayi=h.sayi+1; h.kapat=kapat;
+    ver iyi;
 }
 // Son alanlar ana başlığın kalan bütçesini kullanır. Gövde
 // çerçevelemesini ve ilk başlıkta seçilmiş yorumlamayı değiştiremez.
@@ -136,6 +152,7 @@ genel işlev http_alan(h: &değişken HttpBaslik,s: metin) -> mantıksal {
     eğer n<2 veya n>2048 veya h.bayt>8192-n-2 veya h.sayi>=64 { ver yanlış; }
     değişken i: tam32=0; iken i<n ve http_sozcuk(http_bayt(s,i)) { i=i+1; }
     eğer i==0 veya i==n veya http_bayt(s,i)!=58 { ver yanlış; }
+    eğer i==10 ve http_es(s,0,i,"connection",doğru) { ver http_baglanti(h,s,i+1,n); }
     // Boşluk kırpma, denetim baytları ve ASCII ayrımı aynı geçişte.
     değişken bas: tam32=n; değişken son: tam32=n;
     değişken sade: mantıksal=doğru;
@@ -176,8 +193,6 @@ genel işlev http_alan(h: &değişken HttpBaslik,s: metin) -> mantıksal {
         h.icerik_araligi=http_deger(s,bas,son,sade);
     } değilse eğer i==8 ve http_es(s,0,i,"if-range",doğru) {
         h.kosullu_aralik=doğru;
-    } değilse eğer i==10 ve http_es(s,0,i,"connection",doğru) {
-        ver http_baglanti(h,s,bas,son);
     } değilse eğer i==8 ve http_es(s,0,i,"location",doğru) {
         eğer son==bas veya metin_uzunluk(h.konum)>0 { ver yanlış; }
         h.konum=http_deger(s,bas,son,sade);

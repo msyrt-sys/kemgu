@@ -20,3 +20,7 @@ tam, geniş ve dayanıklılık takımları kapalı. Seçicinin çıktısı önce
   892 → 877 memcpy. Yüzde ve yüksek baytlar eski çözücüde. Sınırlar ve
   hata sırası için 19–25 kırmızı, http_test yeşil. Mikro 6 sn, QEMU
   18 sn. Seçici test_tumu.
+- 17.55 · 4. Connection tek geçişte 5079 → 4240. Aynı TCP'de sayfa,
+  dosya, art arda sekiz sayfa, son sayfa ve EOF doğrulandı. Mikro 6 sn,
+  QEMU 17 sn. İki yerde eşleşen kırpma bozması tekilleştirildi. Sağlam
+  çıkış 0 ve yirmi bozmada 11–30. Seçici test_tumu.
