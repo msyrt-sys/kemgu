@@ -54,3 +54,14 @@ Haritanın ilk kontrolü 05 ile yinelenen deseni reddetti. 200 zaten
 aynı kaynağı ARM zincirine bağladığı için fazla satırı kaldırdım.
 Düzeltmeden sonra 13 hedef seçildi. Şemsiyeler yerine paralel koşum
 ekinin sınırlı liste kuralını uyguladım.
+
+00.19 · İlk bozma deneyi 41 yerleşim hatası yakaladı. %150'de
+özel şerit denetimi sessizdi. 1280 pikselin mantıksal karşılığı
+853 olduğundan bir eklemek adımı çift yapıyordu. Adımı en düşük
+bit ile tek yaptım. İkinci deneme 31,15 sn, KIRMIZI270 10 bozma.
+Saat başlığı 6, Dosyalar 17 ve Düzenle 40. Döşemeyi sağa çekmek
+pencere, fiziksel x'i sıfırlamak imlec, ortak oranı 150 yazmak
+kayit verdi. Yazıyı bir satır kaydırınca (129,168), üç paketli
+yazmayı bozunca %125 (8,762), %150 (6,755), %200 (2,738)
+ayrıldı. Ardından temiz kapı 43,02 sn, 400/400 ve 5/5. Üretim
+boyutları 44,86 sn, ARM64 1.365.296 ve PC 1.556.168 bayt.

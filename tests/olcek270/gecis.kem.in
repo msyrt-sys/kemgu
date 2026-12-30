@@ -27,8 +27,8 @@
                             kayit270.sistem.saat_dakika!=180 { kag_satir("RET270 kayit"); }
                     }
                     eğer o270>100 ve erisim.sistem.arayuz_olcegi==o270 {
-                        // Alt kenarda kırpma, 32 satır sınırı ve tek genişlik.
-                        değişken a270: Yuzey=yuzey_bagla(h.taban,h.kapasite,m.gen,32,m.gen);
+                        // Alt kenarda kırpma, 32 satır sınırı ve tek adım.
+                        değişken a270: Yuzey=yuzey_bagla(h.taban,h.kapasite,m.gen,32,m.gen|1);
                         değişken j270: tam32=0;
                         iken j270<32 {
                             değişken i270: tam32=0;
@@ -44,7 +44,7 @@
                             değişken en270: tam32=97;
                             eğer dx270==0 { en270=96; }
                             eğer dx270==3 { en270=m.gen-x270; }
-                            eğer masa_olcek_sun(x270,y270,en270,32,h.taban,m.gen olarak tam64)!=0 { ver 89; }
+                            eğer masa_olcek_sun(x270,y270,en270,32,h.taban,(m.gen|1) olarak tam64)!=0 { ver 89; }
                         }
                     }
                     sis_metin("KARE270 "); sis_metin(tam_metin(s270 olarak tam64)); sis_metin(" ");

@@ -19,7 +19,8 @@ ADET = {1: 3, 2: 10, 3: 3, 4: 4, 5: 4, 9: 3}
 def matris(s):
     tur = [(ad, int(i)) for ad, i in re.findall(r'genel sabit MENU_(\w+): tam32 = (\d+);',
            oku(Path('drivers/uygulama/masa_menu.kem'))) if ad not in ('KAPAT', 'YENIDEN', 'UYKU')]
-    assert len(tur) == len(set(i for _, i in tur)) == 20
+    assert {i for _, i in tur} == set(range(1, 24)) - {6, 13, 14} and len(tur) == 20
+    assert len(set(KIPLER)) == 5 and len(set(ORAN)) == 4
     # ARM RAMFB sabittir. Yalnız aygıttan gelen iki ölçüyü değiştir.
     bas = s.index('işlev masa_boyut_degistir(')
     son = s.index('işlev masa_efi_oku(', bas)
@@ -118,15 +119,18 @@ def kos(w, s):
                       sure=25, surec=k.surec)
         finally:
             print(k.seri.read_bytes()[-700:].decode('utf-8', errors='replace'))
+    assert list(map(int, re.findall(rb'KARE270 (\d+) ', b))) == list(range(len(GECIS)))
     assert b.count(b'BITTI270\n') == b.count(b'GIRIS HAZIR') == 1
     assert list(map(int, re.findall(rb'DIZI270 (\d+)\n', b))) == list(range(0, 401, 20))
+    goruntu = len(hatalar)
     hatalar.extend(a.decode() for a in re.findall(rb"RET270 ([a-z]+)\n", b))
     print("GEÇİŞ270", hatalar)
     once = len(hatalar)
     for i, kod in re.findall(rb'RET270 (\d+) (\d+)\n', b):
         n = int(i)-1
         hatalar.append((KIPLER[n//80], ORAN[n//20 % 4], tur[n % 20][0], int(kod)))
-    print('OLCEK270', 400+once-len(hatalar), '/ 400', hatalar[once:])
+    print('OLCEK270', 400+once-len(hatalar), '/ 400', hatalar[once:once+8])
+    assert b.count(b'RET270 ') == len(hatalar)-goruntu
     return hatalar
 
 
