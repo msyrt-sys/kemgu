@@ -13,9 +13,11 @@ VFS = 'test/ornekler/kem_os_x86_vfs_ortak.kem'
 KABUK = 'test/ornekler/kem_os_x86_kabuk.kem'
 CASES = [
     ('argv', 'baslat', 'runtime/kem_gorev_cekirdek.kem', 'kg_yaz64(bas,adet);', 'kg_yaz64(bas,0);', 'merhaba.elf pid=1 cikis=0'),
-    ('bss', 'tekrar', CORE, 'kxs_bellek_sifirla(taban,adet);',
-     'kxs_bellek_sifirla(taban,yer.tablo);\n        '
-     'memset((taban+(yer.tablo olarak tam64)*4096+yer.heap-yer.alt) olarak *tam8,0,yer.ust-yer.heap);',
+    # Sıcak ve soğuk kolda yalnız tablolar temizlenir: .bss eski sürecin baytlarını taşır.
+    ('bss', 'tekrar', CORE,
+     'kxs_bellek_sifirla(taban+(yer.tablo olarak tam64)*4096,adet-yer.tablo);\n        } değilse {\n'
+     '            kxs_bellek_sifirla(taban+12288,adet-3);',
+     '} değilse {\n            kxs_bellek_sifirla(taban+12288,yer.tablo-3);',
      'cikis=124'),
     ('fd', 'yazma', VFS, 'fd >= (KSV_FD_AZAMI olarak tam64)',
      'fd > (KSV_FD_AZAMI olarak tam64)', 'dizi sinir ihlali'),
@@ -35,7 +37,7 @@ def snapshot(work):
     temp = Path(tempfile.mkdtemp(prefix='k13-'))
     paths = subprocess.check_output(['git', 'ls-files', '-co', '--exclude-standard', '-z'], cwd=ROOT).decode().split('\0')
     for name in set(paths):
-        if name and name.startswith(('boot/', 'drivers/', 'runtime/', 'linker/', 'test/', 'tests/qemu/', 'belgeler/')):
+        if name:   # süzgeç yok: yeni modül kökü (stdlib, kütüphane) eklenince kopya eksik kalmasın
             source = ROOT / name
             if source.is_file():
                 target = temp / name

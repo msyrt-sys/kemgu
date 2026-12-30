@@ -26,7 +26,7 @@ CASES = {
     # gözetmen sayfaları içerdiğinden kullanıcı girişinde #PF beklenir.
     "adres": ("cocuk", CORE, "kxs_fp_gir(yuva);\n    smp_alan_degistir(kxs_cr3,kxs_pid);",
               "kxs_fp_gir(yuva);\n    eğer kxs_pid < 3 { smp_alan_degistir(kxs_cr3,kxs_pid); }", "çocuklar ortak adres doğrulamasına ulaşamadı"),
-    "cerceve": ("hesap", SHELL, '    eşleş uefi_cerceve_iade(&değişken ayirici,fizik,kxs_cerceve_sayisi(yer)) {\n        hata(e) => { bm_yaz(e); kem_qemu_cik(1); }\n        tamam(v) => { }\n    }',
+    "cerceve": ("hesap", SHELL, 'uefi_surec_iade(fizik,kxs_cerceve_sayisi(yer));',
                 "", "süreç çerçevesi geri dönmedi"),
     "ofset": ("buyukelf", SHELL, "ks_parca_kopyala(b,q.bas,q.boy,hedef)", "ks_parca_kopyala(b,q.bas,q.boy,hedef+1)", "buyukelf.elf pid=2 cikis=11"),
     "bss": ("buyukelf", CORE, "kxs_esle(taban,yer,s.sanal_adres,s.sanal_adres+s.bellek_boyu,izin);",

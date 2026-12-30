@@ -63,7 +63,7 @@ def kaynak(hizli, oturum=False):
     degis('yapı MasaIcerik {', 'yapı MasaIcerik {say135: tam64;')
     degis('MasaIcerik {font:f,', 'MasaIcerik {say135:0,font:f,')
     degis('(*ptr).klip_sol=sol;', '(*ptr).say135=masa_kare_profili; (*ptr).klip_sol=sol;')
-    yer = 'güvensiz { masa_font_baglam=baglam; }'
+    yer = 'güvensiz { masa_kare_profili=kare_profili; masa_font_baglam=baglam; }'
     degis(yer, '''
     değişken say135: tam64=kag_ayir(16);
     eğer say135==0 { ver 78; }

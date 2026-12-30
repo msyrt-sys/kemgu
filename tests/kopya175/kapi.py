@@ -40,12 +40,13 @@ def main():
             raise SystemExit("kopya işlevleri libc'den farklı")
         for ad, a, b in (("yön", "(da olarak dtam64) <= (sa olarak dtam64)", "doğru"),
                          ("sözcük sonu", "iken i + 8 <= n {", "iken i < n {"),
+                         ("hizasız sözcük", "(64 - kay)", "(56 - kay)"),
                          ("dolgu baytı", "w = w | (w << 32);", "")):
             if a not in s:
                 raise SystemExit(f"bozma uygulanamadı: {ad}")
             if dene(d, s.replace(a, b)):
                 raise SystemExit(f"bozma yakalanmadı: {ad}")
-    print("Çekirdek kopyası: 122688 karşılaştırma aynı, 3 bozma kırmızı")
+    print("Çekirdek kopyası: 122688 karşılaştırma aynı, 4 bozma kırmızı")
 
 
 main()
