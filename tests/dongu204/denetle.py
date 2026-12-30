@@ -47,13 +47,13 @@ def olumsuz(d):
         ("parametre", kod.replace("i+2", "i+ilk"), False),
         ("eşit", kod.replace("iken i<", "iken i<="), False),
         ("çift atama", kod.replace("i=i+2", "i=i+1; i=i+2"), False),
-        ("gizli", kod+"işlev giz(a: sabitsüre<tam32>) -> sabitsüre<tam32> { ver a; }", False),
+        ("gizli", kod+"işlev giz(a: sabitsüre<tam32>) -> sabitsüre<tam32> { ver a; }", True),   # D-1630: sayaç ve başlık açıktır
         ("gerçekzamanlı", kod+"gerçekzamanlı işlev bir204() -> tam32 { ver 1; }", False),
     ]:
         yaz(yol, s)
         ir = sp.check_output(["build/kemgu", "--llvm", yol], timeout=15).decode()
         assert ("add nsw i32" in ir) == izin, ad
-        if ad in ("gizli","gerçekzamanlı"):
+        if ad == "gerçekzamanlı":
             assert not re.search(r"icmp ne ptr %\d+, null", ir), ad
     yaz(yol, kod)
     for mim in ("arm64","x86_64-none"):

@@ -1,4 +1,15 @@
 // Python: 1+(17-1)//8 = 3. Bölümün sonundaki 17 ardışık istek.
+kullan drivers::ortak::bayt olarak av_bayt;
+// Dosya önbelleği kurulu ve boş; FAT penceresi bu denemenin sektörlerine değmez.
+işlev afd_havuz() -> tam64 { ver 1; }
+işlev kg_oku64(a: tam64) -> tam64 { ver 320; }
+işlev do_fat_al(h: tam64,lba: tam64) -> tam64 { ver 0; }
+işlev do_fat_koy(h: tam64,lba: tam64,p: tam64,n: tam64) { }
+işlev afd_veri(d: Dizi<dtam8>) -> tam64 { güvensiz { ver (&d[0]) olarak *dtam8 olarak tam64; } }
+işlev do_kopyala(d: tam64,s: tam64,n: tam64) {
+    değişken i: tam64=0;
+    iken i<n { güvensiz { değişken p: *dtam8=(d+i) olarak *dtam8; değişken q: *dtam8=(s+i) olarak *dtam8; *p=*q; } i=i+1; }
+}
 yapı KabukDisk { zil174: tam32; son174: tam64; boz: mantıksal; }
 yapı Bolum174 { bas: tam64; }
 yapı KabukBag { bpb: Fat32Bpb; indeks: tam32; bolum: Bolum174; }
