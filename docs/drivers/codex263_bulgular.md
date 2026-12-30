@@ -60,3 +60,17 @@ sağlayacağı kaynak doğrulamasını sunmaz. Aynılık aynı araç sürümleri
 yalnız sanal x86_64 UEFI ile sınandı. Gerçek aygıta yazılmadı.
 
 Ölçümler ve SHA-256 değerleri [ilerleme notunda](../../otomasyon/chatgpt/codex263_ilerleme.md).
+
+## Kapanış
+
+Paket kapısı iki doğrudan koşumda 39,0 ve 36,0 saniyede geçti. Kapasite seçimi öncesinde
+paylaşımlı konakta iki koşum 60 saniyeyi aştı. Test süreci Linux'un
+izin verdiği işlemciler arasında en yüksek kapasitenin en az yüzde
+doksanına ulaşan en az üç işlemci bulursa o kümede çalışır.
+Diğer durumlarda mevcut seçim korunur. Süre sınırı ve doğrulamalar
+değişmedi.
+
+Görevdeki tüm teslim kapıları geçti. Son seçili koşumun son hedefi
+[C263-002](codex263_yamalar/C263-002.md) nedeniyle kırmızı.
+İlk taban ve sonradan ilerleyen taban aynı masaüstü karesinde
+aynı sayaçları verdi. Bu dosyalar kapsam dışında bırakıldı.

@@ -17,7 +17,6 @@ Günlükler bu ağacın `build/263-*` dosyalarında.
   bağlama, kurma, ilk örneği denetleme ve kaldırma adımlarını sınadım.
   Üretilen örneğin hedefi x86_64-pc-linux-gnu. Bu deney x86 çalıştırma
   kanıtı sağlamaz. Clang -O1 denemesi 99,8 sn, -O0 7,9 sn.
-rc=0 sn=1194 atlama=0
 
 ## 2 · Tek komut ve yinelenebilirlik
 
@@ -103,3 +102,56 @@ e267457570d7404220f9f270dcda653c5ad1d88cb2b99ac2d9a2435e7047a942  kem_os_usb.img
 a3e5c6e1bcb1f6d735019f18d32da4b29b7ec33faeb1784329cff8bf4146d1b9  kemgu-ilk-1.0.0-aday1-x86_64-linux.tar.gz
 7ab5b76b144d7d7c3501633830f724495c0589b416d63bd48fa929b37e70c43c  qemu.sh
 ```
+
+### Sonuçlar
+
+Teslim ölçümlerinde büyük çekirdekler için `taskset -c 5-9,15-19`
+kullandım. GNU make seri, 143 girdilerinin alt yapımı en çok iki iş.
+Aşağıdaki hedefler `make -j1` ile çalıştı. Paket, kurulum ve lint
+için `-f tests/drivers/Makefile.drivers`, Sürüm143 için
+`-f Makefile -f tests/drivers/mk/143-surum.mk -f tests/drivers/mk/153-editor.mk`,
+154, 158 ve 178 için kök ve ilgili sürücü mk dosyası kullanıldı.
+
+| Kapı | rc | Kanıt |
+|---|---:|---|
+| calistir_paket263 | 0 | 34,7 sn, 12 arşiv ve 3 ELF reddi, yanlış konak reddi, iki tek açılış ve kapanış |
+| yinele263 | 0 | 56 sn, iki üretim aynı, tek bayt farkı reddedildi |
+| calistir_kurulum244 | 0 | 70 üye, 50 modül, temiz evde 17 adım |
+| calistir_surum143 | 0 | 111 sn, 89 ve 8 üye, iki QEMU. İki 'skipped 0' satırı, atlanan test yok |
+| calistir_belge154 | 0 | 421 örnek ve 26 olumsuz deney |
+| calistir_sabotaj158 | 0 | İlk rc=2 bayat envanter. Araçla yenilenince 1181 kayıt, 452 çözülemeyen, 0 hata. Dokuz yeni dolaylı çağrı çalışma anında doğrulandı. |
+| calistir_kapi_kayit | 0 | 1357 canlı satır, 1070 farklı kapı |
+| calistir_kapi178 | 0 | 10 test, 4 karşı örnek |
+| calistir_kapi_kapsam | 0 | 631/631 çağrı |
+| calistir_uretilenler | 0 | 65 dosya güncel |
+| calistir_belge_baglari | 0 | 163 belge. İki güncel belge zaten envanterde, 263 tablosu yalnız başlık. |
+| calistir_tarif_tasinabilir | 0 | 233 dosya |
+| calistir_chatgpt_kopru | 0 | Son seçili koşumun içinde kart ve 323 test geçti. |
+| lint | 0 | 7 sn, uyarı yok |
+
+Harita yenilendikten sonra aynı seçici komutu 13 hedefle 1518 sn
+çalıştı. 12 hedef geçti. Son hedef `calistir_x86_surucu_seri`
+içinde [HIZ176](../../docs/drivers/codex263_yamalar/C263-002.md)
+durdu. Sonuç rc=2. Paket kapısı bu koşumda da 36,8 sn ile geçti.
+`build/263-secili-son.log` içinde 11 atlama satırı var. Biri iki
+yönetici komutunu ve fiziksel USB işlemini, beşi düşük konuk belleğini,
+beşi de konukta başarılı bir alt deneyin atladığı girdileri bildiriyor.
+Seri grubunda hatadan sonra kalan alt deneyler çalışmadı.
+
+Çalışma sırasında `h0/k120` 520de9d51'den ee251a137'ye ilerledi.
+Dal ilk tabanda kaldı. Hareketli ada göre dört ek fark karşı dalın
+değişiklikleri. Kapsam için görev kaydı f56c353cd esas alındı.
+Tam, geniş ve dayanıklılık takımı koşulmadı. Ağdan indirme,
+gerçek donanım denemesi, birleştirme, push ve PR yapılmadı.
+
+Son paketle işlemci seçimi olmadan tekrar 60 saniye sınırına
+ulaşıldı. Test işlemine kapasite seçimi eklendi. Açıkça verilen
+küme dışına çıkmama, az sayıda hızlı işlemci, eşit kapasite ve
+kapasite bilgisinin bulunmaması denemeleri 4/4. Dışarıdan taskset
+vermeden `make -j1 -f tests/drivers/Makefile.drivers calistir_paket263`
+39,0 sn, rc=0. İki QEMU ve 12 arşiv ret satırı var.
+
+Kapanış 23.37 TSİ, yaklaşık 67 dakika. İkinci doğrudan paket kapısı
+36,0 sn, rc=0. Kalıcı paket yeniden doğrulandı. Sabotaj, kapı kaydı,
+üretilenler, belge bağları ve lint de tekrar geçti. Görev kaydından
+sonra 25 yol izinli. İki üretilmiş tablo ayrı son commit'te.
