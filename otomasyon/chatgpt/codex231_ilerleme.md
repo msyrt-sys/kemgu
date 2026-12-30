@@ -15,3 +15,10 @@ Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı.
    Örtüyü kaldırmak 61, bir sütunu kaybetmek 63 verdi. İki konukta
    12'şer RGB eşit. Dört çiftin XOR denemesi x86 açılışı 9256366 →
    9882381, ARM 8675104 → 8697858 yaptı, çıkarıldı. Seçici test_tumu.
+
+3. 12.45 — Satırı ve kırpma aralığını anahtarlayan glif/renk önbelleği.
+   İki konukta 12'şer eşlik, kaydırma ARM 4137106 ve x86 4520867 komut.
+   Önbellek isabetinde glifi sıfırlamak ilk karede (833,131) farkı verdi.
+   Mevcut sekiz baytlık yolları korudum. piksel.py 100000 durum, kopya,
+   dolgu ve karışım bozmaları 51/52/53. Menüde ek çağrı maliyeti var.
+   Seçici test_tumu.

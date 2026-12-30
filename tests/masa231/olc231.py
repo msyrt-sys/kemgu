@@ -46,6 +46,8 @@ def kaynak(s, rgb):
     masa_profil_saat();
     '''+yer)
     if rgb:
+        if 'değişken sakla: mantıksal=tr.olcek' in s:
+            s = olc.degis(s, 'sakla: mantıksal=tr.olcek', 'sakla: mantıksal=değil tam218_mi() ve tr.olcek')
         yer = 'h.iz=iz218;'
         s = olc.degis(s, yer, '''
                 eğer menu.acik {
