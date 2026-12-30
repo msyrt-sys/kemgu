@@ -14,3 +14,8 @@ geniş takım ve dayanıklılık koşulmadı. Teslim takımını entegrasyon ko�
   Üretim engeli G672. ag_tcp_girdi ve ag_tcp_adim kapsam dışında.
   Ham yuva için &değişken *p T022, doğrudan p T001, dönüşüm E002.
   Seçici test_tumu seçti, yalnız bölüm sınamaları koşuldu.
+- 3 · 100.000 rastgele kesit, önceki çiftli toplam ve iki ayrı tampon eşit.
+  Şerit 33, tek sınır 34, çift ön ek 34, aralık 30, ikinci hata 31.
+  Tek sekizli x86'da geriledi. İki sekizliyi birlikte yükleme UDP alışını
+  ARM64 5768 → 2872 ve x86_64 5096 → 4213 komuta indirdi.
+  Seçici test_tumu seçti, bölümün iki mimari ölçümü ve eşliği koşuldu.
