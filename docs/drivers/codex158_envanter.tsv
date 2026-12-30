@@ -402,6 +402,7 @@ tests/gercek162/bozma.py	38	?	aday	degistir(kaynak / \"defter_model.kem\", \"i =
 tests/gercek162/bozma.py	63	?	aday	degistir(dizin / hedef, eski, yeni)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/gercek162/kapi.py	72	?	aday	kaynak = kaynak.replace(\"kullan girdi::*;\", \"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/gercek162/kapi.py	73	?	aday	kaynak = kaynak.replace(f\"kullan {ad}_model::{{hesapla}};\", \"\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/hesap228/ortak.py	137	?	aday	exe = derle(td, isim, kod.replace(eski, yeni) + kaynak, False)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz175/kapi.py	112	?	aday	kaynak = kaynak.replace(\"@DENEY175@\", kod)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz175/kapi.py	138	?	aday	return p.stdout.replace(os.linesep.encode(), b\"\\n\"), sonuc	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/hiz185/kapi.py	48	?	aday	ir = ir.replace(eski, \"call ptr @reddet185(\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
