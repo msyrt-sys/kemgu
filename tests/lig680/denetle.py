@@ -9,7 +9,7 @@ from rastgele import ADIM_IZ, KAPALI, RUNTIME, cc, hepsi, yaz
 KORPUS = Path('test/cg_korpus/cg_lig680.kem')
 IZ = {'serit': r'^  %sr\d+\.i = phi i32 ', 'secim': r'select i1 %\S+, i32 %\S+, i32 %\S+\n  store i32 ', 'kalan': r'^  %kl\d+\.0 = phi i64 ',
       'ilerle': r'icmp slt i64 \S+, 2147483\d{3}$', 'kopya': r'load <4 x i64>', 'uyum': r'call i64 @llvm\.cttz\.i64', 'adim': ADIM_IZ,
-      'golge': r'icmp eq ptr', 'ikiuc': r'load i32, ptr \S+, !tbaa', 'ekle': r'call void @"?kdl\.eklk\S*\(ptr \S+ i64 \S+ [%{]', 'bas': r'\$bas\(ptr %rho, ptr %a0', 'serpme': r', !llvm\.loop !1\d{3}$'}
+      'golge': r'icmp eq ptr', 'ikiuc': r'load i32, ptr \S+, !tbaa', 'ekle': r'call void @"?kdl\.eklk\S*\(ptr \S+ i64 \S+ [%{]', 'bas': r'\$bas\(ptr %rho, ptr %a0'}
 
 
 def denetle(derleyici):

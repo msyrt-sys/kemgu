@@ -177,17 +177,6 @@ işlev hayir_ekle(d: Dizi<Adli680>, n: tam32) -> tam32 {   // metin alanı
     iken i < n { dizi_ekle(d, Adli680 { m: "a", x: i }); i = i + 1; }
     ver d[n - 1].x * 100 + dizi_boyut(d);
 }
-işlev evet_serpme(d: Dizi<tam32>, n: tam32) -> tam32 {
-    değişken i = 0;
-    iken i < n { d[i] = d[i] * 3 + 1; i = i + 1; }
-    ver d[n - 1];
-}
-işlev hayir_serpme(d: Dizi<tam32>, n: tam32) -> tam32 {   // yazmaz
-    değişken i = 0;
-    değişken t = 0;
-    iken i < n { t = t + d[i] * 3; i = i + 1; }
-    ver t;
-}
 işlev evet_bas(d: Dizi<tam32>, i: tam32) -> tam32 {   // yığın dizilimli ağaç: dizi özyineleme boyunca değişmez
     eğer i >= dizi_boyut(d) { ver 0; }
     ver d[i] + evet_bas(d, i * 2 + 1) - evet_bas(d, i * 2 + 2);
@@ -243,8 +232,6 @@ işlev main() -> tam32 {
     yazdir_tam64(hayir_ikiuc(c, 0, 39) olarak tam64);
     yazdir_tam64(evet_ekle(dizi_olustur(30), dizi_olustur(9), 30) olarak tam64);
     yazdir_tam64(hayir_ekle(dizi_olustur(30), 30) olarak tam64);
-    yazdir_tam64(evet_serpme(c, 40) olarak tam64);
-    yazdir_tam64(hayir_serpme(c, 40) olarak tam64);
     yazdir_tam64(evet_bas(c, 0) olarak tam64);
     yazdir_tam64((hayir_bas(c, 0) * 100 + dizi_boyut(c)) olarak tam64);
     ver 42;

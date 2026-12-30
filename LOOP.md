@@ -7657,6 +7657,7 @@
 - [ ] G671 [S]: PC günlük CRC32'si 1000 oluşturmada 209 M komut (yarım baytlık tablo); `BlokDonanim` yapı kopyaları 403 M.
 - [ ] G672 [S]: TCP alımında paket başına bağ yapısı kopyası; ham gösterici üzerinden `&değişken` T022 verdiği için yerinde güncellenemiyor.
 - **30.12 · D-1710/1711 (çalışma zamanı, `h0/c-gec3`):** 1 MB ile 2 MB arasındaki bölge bloğu bütün bir büyük sayfaya yuvarlanır (yalnız Linux/glibc, ASan'da kapalı; blok başına en çok ~1 MB fazla), 4 KB ve üstü tampon 64 bayt hizalıdır. isi512 5668 → 5018 µs, lz77-1M 4253 → 3884.
+- **30.12 · D-1712 GERİ ALINDI:** dört kat serpme ipucu (isi/lu'da birkaç yüzde) kısa döngüde komutu ikiye katlıyordu (lig217: lz4 6273 → 11689, bulanik 9580 → 16898, sobel 9271 → 16058). Eski 15 programlık lig bunu göstermiyordu.
 - **30.12 · D-1712 (derleyici):** gözeye yazan sayılı döngüye dört kat serpme ipucu (`llvm.loop.interleave.count`). lu448 5698 → 5387, isi512 5348 → 4973; 15 tur dolayındaki döngüde C taslağıyla en çok %6 kayıp.
 - **30.12 · D-1713 (derleyici):** toplu ekleme alanları skaler olan yapıda ve skaler `seçimlik`te de çalışır. agac18 1572 → 1176, agac20 4860 → 4149.
 - **30.12 · D-1714 (derleyici):** `iken q[0] != 0 {…}` koşulundaki göze yazmaçta da tutulur, her yazmada adres karşılaştırılıp güncellenir (`glg_*`). **D-1715:** `iken i < j { … i+1 … j-1 }`de sınır kapıda bir kez sorulur (`iki_*`). İkisiyle fannkuch9 11612 → 9795 (C 12131).

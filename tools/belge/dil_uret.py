@@ -50,7 +50,7 @@ def imzalar(kem):
 def yerlesikler(kem):
     normal = imzalar(kem)
     alan = kem.split("işlev ayrilmis_yerlesik_mi(")[1].split("\n}")[0]
-    ozel = set(re.findall(r'"([^"]+)"', alan.split("Dizi<metin> = [")[1].split("]")[0]))
+    ozel = set(re.findall(r'"([^"]+)"', alan))
     baglamsal = {"gönderen", "alan"}
     sozcuk = dict(anahtarlar())
     anlam = {}

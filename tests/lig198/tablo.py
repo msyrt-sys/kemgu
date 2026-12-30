@@ -16,6 +16,8 @@ def envanter():
     genel = {}
     for p in sorted(Path('stdlib').rglob('*.kem*')):
         if p.name.endswith(('.kem','.kem.in')):
+            if p.suffix=='.in' and p.with_suffix('').exists():   # şablonun kurulmuş biçimi var
+                continue
             modul = str(p.relative_to('stdlib')).split('.kem')[0]
             for ad in re.findall(r'^genel\s+işlev\s+(\w+)', oku(p), re.M):
                 isim = modul+'.'+ad
