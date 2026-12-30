@@ -94,3 +94,42 @@ giriş izi eklendi. Boş metin örneğinde değer kolundaki uzunluk çağrısı
 52 program, 410 ayrı işlevin girişi, 3332 bağ ve 37 IR denetimi 14,92 sn.
 Seçim yalnız tam takım. Arama betiğinde 509 satırdan “dizi ilk” 2,
 “her_iki_var” 1 ve bilinmeyen ad 0 sonuç verdi (Node, örnek DOM).
+
+## Kapanış
+
+Kök makefile ile sürücü alt makefile’ını birlikte okudum.
+`/home/msyrt/sinirli.sh make -j2 -k --output-sync=target -f Makefile -f tests/drivers/Makefile.drivers`
+sonuna aşağıdaki 13 hedefi ekledim. 21.17.46 TSİ başlangıç.
+`build/d260/kapanis.log` yerel koşum günlüğüdür.
+
+| Hedef | Sonuç |
+|---|---|
+| calistir_basvuru260 | 12,33 sn, 52 program, 410 işlev, 37 IR, 3332 bağ ve 16 bozma |
+| calistir_belge154 | 421 örnek, 169 ret, 176 imza |
+| calistir_kit246 | 16,08 sn, 35 köken, 90 ölçüm, üç kez 100128 tur, 20 bozma |
+| calistir_altin_cikti | 4632 satır, 0 fark |
+| calistir_sabotaj158 | 23 test, 1164 kayıt, 435 çözülemedi, 0 hata |
+| calistir_kapi_kayit | 1319 canlı satır, 1064 farklı kapı |
+| calistir_kapi178 | 10 test, 4 bozma |
+| calistir_kapi_kapsam | 631 çağrı kalıbı, 631 giriş |
+| calistir_uretilenler | 65 güncel, 0 yenileme |
+| calistir_belge_baglari | 163 belge, 58 tarihsel/dış ad, 40 kısa ad |
+| calistir_tarif_tasinabilir | 227 dosya |
+| lint | Git boşluk ve sürücü envanter denetimleri geçti |
+| calistir_chatgpt_kopru | Kart ve 323 test geçti |
+
+Üç ortak tablo yalnız kapanışta 3dcce2ed0 içinde yenilendi.
+`make -j2 uretilenler_yenile` yalnız kapı sayısını 485’ten 486’ya çıkardı.
+`python3 -B tools/sabotaj/denetle.py --yaz` beş dolaylı adayı ekledi.
+`python3 -B tools/altin/cikti.py --derleyici build/codegen --isci 2 --yenile`
+ile 144 kaynak özeti ve tabanda eksik bir bağımlılık satırı değişti.
+37 sözcük çıktısında yalnız DOSYA_SONU konumu farklı. AST, arayüz,
+tanı, çıkış kodu ve kitaplık IR’si aynı. Beş yeni Sabotaj158 adayı
+çözülemeyen 435 kayda dahil. Geniş koşum kaydı bulunmadığından
+yerleşim, yaş ve kaynak farkı doğrulanmadı.
+
+21.19.20 TSİ bitiş, make çıkışı 0. Atlanan kapı işareti yok. Yaklaşık
+29 dakika. Son seçici de yalnız tam takımı istedi. Tam, geniş ve
+dayanıklılık takımları çalıştırılmadı. Birleştirme, rebase, push ve
+PR yapılmadı. [Bulgular](../../docs/drivers/codex260_bulgular.md)
+ve [ad envanteri](../../docs/drivers/codex260_adlar.tsv).
