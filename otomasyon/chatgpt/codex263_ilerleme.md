@@ -26,3 +26,11 @@ rc=0 sn=1194 atlama=0
   143 yolunun mevcut sırası değişmedi. Hız sonuçları yük altındaki tek
   gözlemler. İki yeni üretim 73,6 sn, iki dış liste geçti. Tek baytlık
   ARM veri diski bozması karşılaştırmayı düşürdü.
+
+## 3 · İlk açılış ve USB
+
+- [x] Tek tek QEMU TCG, ağ kapalı ve geçici disk katmanı.
+  ARM64 0,15 sn, x86_64 4,39 sn. İki mimaride tek açılış,
+  seri kabuk yanıtı ve kapanış geçti. Her ikisinde de
+  `echo yanlis` ile beklenen yanıt gelmeyince denetim reddetti.
+  Sonrasında altı özet aynı. Fiziksel aygıt kullanılmadı.
