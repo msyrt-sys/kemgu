@@ -6310,6 +6310,45 @@ işlev br_ekle(p: &değişken Ayr, ad: metin, v: tam32) -> mantıksal {
     yaz_str("  store ptr "); yaz_str(s); yaz_str(", ptr "); yaz_str(cg_var_bul(p, ad)); yb(10);
     ver doğru;
 }
+// `birlestir(birlestir(a, b), c)`: ara metin kurulmaz, üç ya da dört parça tek ayırmada yazılır. İlk iki parçanın hesabı zaten ilk
+// birleştirmeden öncedir; sonrakiler yan etkisiz olmalı, yoksa boy paniğiyle sıraları değişirdi.
+işlev birles_mi(p: &değişken Ayr, n: tam32) -> mantıksal {
+    eğer (dizi_al(p.a_tk, n) != TK_CAGRI) veya (dizi_al(p.a_cs, n) != 3) { ver yanlış; }
+    değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
+    ver (dizi_al(p.a_tk, h) == TK_TANIMLAYICI) ve br_yerlesik(p, h, "metin_birlestir");
+}
+işlev birles_yalin(p: &değişken Ayr, n: tam32) -> mantıksal {
+    değişken k: tam32 = dizi_al(p.a_tk, n);
+    eğer (k == TK_METIN) veya (k == TK_TANIMLAYICI) { ver doğru; }
+    eğer k == TK_ERISIM { ver dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, n))) == TK_TANIMLAYICI; }
+    ver yanlış;
+}
+işlev birles_uret(p: &değişken Ayr, idx: tam32) -> metin {   // "" = olağan yol
+    eğer (p.ici_konak == yanlış) veya (p.tahliye_bolge != 1) veya (birles_mi(p, idx) == yanlış) { ver ""; }
+    değişken ters: Dizi<tam32> = [];
+    değişken n: tam32 = idx;
+    değişken surer: mantıksal = doğru;
+    iken surer ve (dizi_boyut(ters) < 3) ve birles_mi(p, n) {
+        değişken cb: tam32 = dizi_al(p.a_cb, n);
+        değişken sol: tam32 = dizi_al(p.cocuk, cb + 1);
+        değişken sag: tam32 = dizi_al(p.cocuk, cb + 2);
+        surer = (birles_mi(p, sol) == yanlış) veya birles_yalin(p, sag);
+        eğer surer { dizi_ekle(ters, sag); n = sol; }
+    }
+    değişken b: tam32 = dizi_boyut(ters);
+    eğer b < 2 { ver ""; }
+    değişken d: Dizi<metin> = [ifade_uret(p, n)];
+    iken b > 0 { b = b - 1; dizi_ekle(d, ifade_uret(p, dizi_al(ters, b))); }
+    değişken ro: metin = rho_iste(p);
+    değişken r: metin = reg_str(yeni_reg(p));
+    yaz_str("  "); yaz_str(r); yaz_str(" = call ptr @kdl_metin_");
+    eğer dizi_boyut(d) == 3 { yaz_str("uc_r(ptr "); } değilse { yaz_str("dort_r(ptr "); }
+    yaz_str(ro);
+    için x: d { yaz_str(", ptr "); yaz_str(x); }
+    yaz_str(")"); yb(10);
+    p.son_tip = "ptr";
+    ver r;
+}
 // `metin_bayt(s, ..)` / `metin_uzunluk(s)` çağrısının sayacı ("" = yok).
 işlev bg_yuva(p: &değişken Ayr, cagri: tam32) -> metin {
     eğer dizi_al(p.a_cs, cagri) < 2 { ver ""; }
@@ -8916,7 +8955,7 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     yaz_str("declare i8 @kdl_metin_bayt(ptr, i32)"); yaz_str(okur); yb(10);
     yaz_str("declare i1 @kdl_metin_esit(ptr, ptr)"); yaz_str(okur); yb(10);
     yaz_str("declare ptr @kdl_metin_birlestir(ptr, ptr)"); yb(10);
-    eğer p.ici_konak { yaz_str("declare ptr @kdl_metin_biriktir(ptr, ptr, ptr, ptr)"); yb(10); }   // [D-1135]
+    eğer p.ici_konak { yaz_str("declare ptr @kdl_metin_biriktir(ptr, ptr, ptr, ptr)"); yb(10); yaz_str("declare ptr @kdl_metin_uc_r(ptr, ptr, ptr, ptr)"); yb(10); yaz_str("declare ptr @kdl_metin_dort_r(ptr, ptr, ptr, ptr, ptr)"); yb(10); }   // [D-1135]
     yaz_str("declare ptr @kdl_metin_kes(ptr, i32, i32)"); yb(10);
     yaz_str("declare ptr @kdl_metin_baytlari(ptr)"); yb(10);               // [H0]
     yaz_str("declare ptr @kdl_metin_baytlardan(ptr, i32, i32)"); yb(10);   // [H0]
@@ -13983,6 +14022,8 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
     eğer (ad_tk == TK_CAGRI) {
         değişken cb: tam32 = dizi_al(p.a_cb, idx);
         değişken cs: tam32 = dizi_al(p.a_cs, idx);
+        değişken bir3: metin = birles_uret(p, idx);
+        eğer metin_uzunluk(bir3) > 0 { ver bir3; }
         // D3 payload çeşit: Çeşit::Varyant(args) → {i8 disc, payload@ofset} (hedef=YOL).
         değişken hed: tam32 = dizi_al(p.cocuk, cb);
         eğer (dizi_al(p.a_tk, hed) == TK_YOL) {
