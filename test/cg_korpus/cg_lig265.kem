@@ -1,0 +1,69 @@
+// İki dizi aynı olabilir. Önceki öğe yeni değeriyle okunmalı.
+işlev satir265(a: Dizi<tam32>, b: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 1;
+    iken i <= n {
+        b[i] = a[i-1] + b[i];
+        i = i + 1;
+    }
+    ver i;
+}
+
+işlev kirp265(a: Dizi<tam32>, n: tam32) {
+    değişken i = 0;
+    iken i < n {
+        değişken x = a[i];
+        eğer x > 13 { x = 13; }
+        eğer x < -7 { x = -7; }
+        a[i] = x;
+        i = i + 1;
+    }
+}
+
+işlev ekle265(a: Dizi<tam32>, ilk: tam32, son: tam32) {
+    değişken i = ilk;
+    iken i < son {
+        a[i] = a[i] + 1;
+        i = i + 1;
+    }
+}
+
+işlev tur265(a: Dizi<tam32>, n: tam32) {
+    değişken j = 0;
+    iken j < n {
+        ekle265(a, 0, 3);
+        j = j + 1;
+    }
+}
+
+// Çift atama, değişen sınır, farklı eşik, kapanış ve değişken argüman.
+işlev ters265(a: Dizi<tam32>, n: tam32) -> tam32 {
+    değişken i = 0;
+    değişken m = n;
+    iken i <= m {
+        a[i] = i;
+        eğer i == 1 { i = i + 1; }
+        m = m - 1;
+        i = i + 1;
+    }
+    değişken x = n;
+    değişken oku = || x;
+    iken i < n {
+        eğer x > 13 { x = 12; }
+        eğer x < -7 { x = -7; }
+        ekle265(a, 0, i);
+        i = i + 1;
+    }
+    ver oku() + x;
+}
+
+işlev main() -> tam32 {
+    değişken a: Dizi<tam32> = [2147483647, 1, -10, 8];
+    eğer satir265(a, a, 3) != 4 { ver 1; }
+    eğer a[1] != -2147483648 { ver 2; }
+    kirp265(a, 4);
+    tur265(a, 2);
+    // python3 -c 'print([13+2,-7+2,13+2,13])'
+    eğer a[0] != 15 veya a[1] != -5 veya a[2] != 15 veya a[3] != 13 { ver 3; }
+    eğer ters265(a, 3) != 6 { ver 4; }
+    ver 42;
+}

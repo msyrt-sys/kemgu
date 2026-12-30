@@ -23,3 +23,10 @@ paralel koşum eki gereği bu seçimi yürütmedim.
   kodunu veren karşılaştırma ve seçimi kullandım. Son kaynakla
   tohum IR'ından -O0 kurulan derleyici, lig265 kısa kapı 0,85 sn.
   102 satırın tamamında T/K/C eşit. Yalnız üç işte komut değişti.
+- 22.42 · Bölüm 4. Altı olumsuz ikiz, sarma, takma ad, kapanış,
+  değişen sınır, çift atama, iki tip niteleyicisi. İki kolda
+  100000'er eşlik ve 34'er panik ile önceki yazmalar geçti.
+  boz.py ilk kırpma denemesinde çağrıdan sonra yanlış eklediği
+  için IR zaten yazılmıştı. Kısa devreyi öne aldım. Üç tohum
+  bozması yalnız kendi izini düşürdü. Çıktı bozması 42 → 3.
+  İki çıplak hedef ve niteleyicilerde taban IR'ı birebir.
