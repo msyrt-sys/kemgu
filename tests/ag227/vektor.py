@@ -46,6 +46,32 @@ def ssh(w):
     ])
 
 
+
+def gcm(w):
+    import random
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    rng = random.Random(227)
+    kod = oku('drivers/ag/tls_gcm.kem')+'\n'+oku(D/'gcm.kem.in')
+    test = oku('tests/drivers/kripto/dalga39_gcm_test.kem.in')
+    kod += test[test.index('işlev hex_deger'):]
+    v = ['    eğer değil sil227() { ver 52; }']
+    for n in (79, 0, 1, 15, 16, 17, 63, 64, 65, 4097, 16385, 16624):
+        k, iv, a, b = (rng.randbytes(t) for t in (16, 12, 5, n))
+        c = AESGCM(k).encrypt(iv, b, a)
+        args = ','.join('"'+x.hex()+'"' for x in (k, iv, a, b, c))
+        v.append(f'    eğer değil vektor({args}) {{ ver 51; }}')
+    kod = kod.replace('    // VEKTOREKLE', '\n'.join(v))
+    boz(w, 'gcm', kod, [
+        ('delik', 'x0*y0^x1*y3', 'x0*y0^x1*y2', 51),
+        ('indir', 'x<<7);', 'x<<6);', 51),
+        ('boy', 'gcm_boy(5)', 'gcm_boy(4)', 51),
+        ('inc32', '2+i/16+j', '1+i/16+j', 51),
+        ('etiket', 'ifşa(fark)!=0', 'yanlış', 51),
+        ('sil', 'kripto_sil32(g.h);', '', 52),
+    ])
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Denetimler açık olmalı')
@@ -53,5 +79,6 @@ if __name__ == '__main__':
         w = Path(td)
         aes(w)
         ssh(w)
+        gcm(w)
         for ad in ('ag/ssh_sifre', 'ag/tls_kripto', 'blok/aes_xts'):
             dene(w, ad.split('/')[1], oku(f'tests/drivers/{ad}_test.kem'))

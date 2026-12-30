@@ -1,0 +1,15 @@
+işlev aes_gcm_sifrele(k: Dizi<sabitsüre<dtam8>>,iv: Dizi<sabitsüre<dtam8>>,a: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    değişken g: TlsGcm=tls_gcm_kur(k);
+    ver tls_gcm(&g,iv,a,b,yanlış);
+}
+işlev aes_gcm_coz(k: Dizi<sabitsüre<dtam8>>,iv: Dizi<sabitsüre<dtam8>>,a: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    değişken g: TlsGcm=tls_gcm_kur(k);
+    ver tls_gcm(&g,iv,a,b,doğru);
+}
+işlev sil227() -> mantıksal {
+    değişken g: TlsGcm=tls_gcm_kur(hex("000102030405060708090a0b0c0d0e0f"));
+    tls_gcm_sil(&g);
+    için x: g.h { eğer ifşa(x)!=0 { ver yanlış; } }
+    için x: g.tur { eğer ifşa(x)!=0 { ver yanlış; } }
+    ver doğru;
+}
