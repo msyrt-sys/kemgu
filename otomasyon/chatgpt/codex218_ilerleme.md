@@ -54,3 +54,20 @@ sunum/alan/son piksel bozmaları, örtülme ve 100000 rastgele durum geçti.
 Hazır çekirdek ve önbellekteki kullanıcı ELF'leriyle iki mimari toplam 27,5 sn.
 Harita commit sonrası çift desen bildirdi. Mevcut masaustu.kem eşlemeleri
 iki şemsiyeyi de içeriyor. Yinelenen satır kaldırıldı.
+
+## Ek havuz • İkinci ve üçüncü tur
+
+09.17 • Odak değişiminde açık şeritler, tek aralıkta büyütülen pikseller,
+satır başına tek imleç işlemi. 43 × 2 eşlik geçti. ARM64'te resim
+27485959 → 7870285, liste 15932272 → 11499635, belge 15267169 → 11270993.
+ARM kapısı 37,76 sn, PC 40,28 sn. Kullanıcı uygulamaları yeniden derlendi.
+
+09.19 • Doğrudan hücre okuma, grafik aralıklarını birleştirme ve ayarlar
+ölçüm önbelleği. İlk denemede var olan masa_hucre adıyla çakışma düzeltildi.
+43 × 2 eşlik ve altı bozmada zorunlu retler geçti. İkinci turda 43 olayın
+en pahalı üçünde ARM64 izle 16931713 → 11403712, ayar 12870174 → 9983239,
+pid 12570991 → 7902548. Resim yolu kopyasında çizim sıfır. Belge ve liste
+açılışında bu turdaki %3 altı farklar kazanç sayılmadı.
+Ön denetimde belge haritası henüz izlenen belge bulamadı. Sabotaj envanteri
+ve yüzey haritası bayat. İkisi de kapanışta araçlarıyla yenilenecek.
+Köprü 323 test, üretken 300 + 3000, karma 120 ve ret 1200 geçti.
