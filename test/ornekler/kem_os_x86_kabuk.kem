@@ -8360,7 +8360,17 @@ işlev kb_dosya(b: &değişken KsvBaglam,fd: tam32,ad: metin,kip: tam64) -> sonu
 }
 işlev kb_hazirla(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,adimlar: Dizi<KbAsama>,yuvalar: Dizi<tam64>,girdi: Dizi<dtam8>,girdi_var: mantıksal) -> sonuç<mantıksal,metin> {
     için a: adimlar {
-        eşleş kb_joker_args(&değişken b.disk,a.argv,1) { hata(e)=>{ver hata(e);} tamam(args)=>{
+        // ARM ile aynı açık çağrı. Program adını joker genişletmesinden ayrı tut.
+        değişken argv: Dizi<metin> = a.argv;
+        eğer bm_esit(dizi_al(argv,0),"baslat") {
+            eğer dizi_boyut(argv)<2 { ver hata("baslat <ad> [arguman]"); }
+            eğer değil kd_agac_ad_gecerli(dizi_al(argv,1)) { ver hata("gecersiz program adi"); }
+            değişken kalan: Dizi<metin> = [];
+            değişken j: tam32=1;
+            iken j<dizi_boyut(argv) { dizi_ekle(kalan,dizi_al(argv,j)); j=j+1; }
+            argv=kalan;
+        }
+        eşleş kb_joker_args(&değişken b.disk,argv,1) { hata(e)=>{ver hata(e);} tamam(args)=>{
             değişken ad: metin=dizi_al(args,0);
             eşleş ks_program_adi(&değişken b.disk,ad) {
                 hata(e) => {

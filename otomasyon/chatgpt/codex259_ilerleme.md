@@ -11,3 +11,6 @@ Paralel koşum eki tam, geniş ve dayanıklılık takımlarını yasaklıyor.
    ELF bitişinde ayrıca PID basıyor. Aynı programları çağıran 40 işte
    ARM 40, PC 31. 17–23, 26 ve 27'de açık baslat yönlendirmesi kırmızı.
    Üç FAT dosyası iki konukta doğrulandı. Seçim test_tumu, koşulmadı.
+
+   x86_64'te baslat öneki komut ve joker ayrımından önce çıkarıldı.
+   Üretim kabuğu 2ccfb706e75e ile 40/40 + 40/40, 11,36 sn.
