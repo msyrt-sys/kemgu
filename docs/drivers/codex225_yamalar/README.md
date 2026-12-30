@@ -12,7 +12,7 @@ PYTHONPATH=tests/lig198 python3 -B -c 'import tablo; tablo.envanter()'
 ```
 
 Beklenen tek kurulu kayıt. Gözlenen hata `ValueError: gruplu.grup_olustur`.
-4096 öğelik canlı eşlik ve 20 bozma bu hatadan önce geçiyor.
+4096 öğelik canlı eşlik ve 19 bozma bu hatadan önce geçiyor.
 Öneri aynı modülün aynı içerikli şablonunu kurulu dosyaya bağlamak,
 içerik farkında iki yolu da göstererek durmak. Yalnız şablonu bulunan
 modüller ayrı kalmalı. Bu dalda kitaplık ve lig198 değişmedi.
@@ -51,3 +51,21 @@ büyükte 39552 → 46657 ns oldu. Öneri kısa, çok komşulu satırları
 ayrı sınayıp serpme kararını satır uzunluğu ve yük sayısıyla vermek.
 Üreticideki serpme kararı değiştirilmedi. Tavan tablosunda dalganın
 başlangıç sayıları kullanıldı.
+
+## C225-003 · Altın metin tablosu tabanın gerisinde
+
+Dalga başındaki ikiliyle aşağıdaki denetim, bu dalganın örneği
+eklendikten sonra 42 fark gösterdi. Yeni örneğin token ve AST satırları
+çıkarılınca 40 fark kalıyor. Dokuz kitaplık dosyasında dörder kaynak
+değişikliği ve Dalga 214'ün iki programında ikişer yeni kayıt var.
+En küçük örnek `stdlib/dizi.kem` kaynağının eski özetidir.
+
+```sh
+/home/msyrt/sinirli.sh python3 -B tools/altin/cikti.py --derleyici build/d225/taban --isci 2
+```
+
+Yenilemeden önceki tabloyla tekrarlanır. İki ikiliyle aracın ayrı
+geçici tablolara ürettiği 4601 satır birebir eşleşti. Öneri kaynak
+değiştiren dalgaların altın tablo farkını bütünleştirme öncesinde
+incelemek. Bu dalganın kapanış yenilemesi yalnız aracın ürettiği
+tabloyu kapsıyor. Kitaplık ve önceki dalgaların kaynakları değişmedi.

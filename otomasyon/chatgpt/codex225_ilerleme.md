@@ -53,7 +53,7 @@ altında. En çok -j2. Tam, geniş ve dayanıklılık takımı yok.
   deyim başka bir hedefe takıldı. Yanlış parametreyi iki kez geçirip
   son atamayı yerinde bırakan ikizlerle 31 ve 43 de kırmızı.
 - Eski tohumla make -j2 build/kemgu, ardından lig211 ve lig680 geçti.
-  lig198 eşlik ve 20 bozma ardından gruplu.grup_olustur kaydında,
+  lig198 eşlik ve 19 bozma ardından gruplu.grup_olustur kaydında,
   lig217 yeni LLVM tavanında durdu. Önceki tavanlarla fark ayrıca ölçüldü.
 - Harita commit'inden sonra calistir_lig225 ve calistir_kapi_kayit
   geçti (1098 canlı satır, 1031 kapı). İki çıplak hedefte 17'şer
@@ -103,3 +103,28 @@ altında. En çok -j2. Tam, geniş ve dayanıklılık takımı yok.
   ataması da sınırla uyuşmadığı için ikinci bir ret nedeni vardı.
   İki dalın değerleri yer değiştirince yalnız dal sayısı ayırt etti.
   Tekrarında 74 kırmızı. Tümünü birlikte yeniden çalıştırıyorum.
+
+## Teslim derlemesi ve ölçüm · 10.27–10.35
+
+- make -j2 build/kemgu eski tohumla geçti. calistir_codegen_bootstrap
+  377591 IR satırı ve 754 tanı girdisi (624 hatalı) eşit. calistir_esdeger
+  748 kaynak, 4101 varyant, 20659 yer ve sıfır hata.
+- tests/lig225/karsilastir.py build/d225/taban build/d225/ek2 --tur 81
+  --boy 0 1 2. 102/102 karma ile ilk T sayacı eşit. Üretici çıktısı
+  teslim ikilisiyle cmp eşit. 11 önde, 11 yakın, 12 geride. Hedef
+  tutmadı. tests/lig225/eski.py teslim ikilisiyle tekrar 45/45 aynı.
+  arm64 ve x86_64-none hedeflerinde 17'şer dosya yeniden cmp eşit.
+- calistir_lig202, calistir_lig206, calistir_lig211, calistir_lig217,
+  calistir_lig225, calistir_lig680 geçti. İki tavanın crc bozması da
+  kırmızı, LLVM 47255 > 32782 ve ARM64 14394 > 10180.
+- calistir_lig198 rc=2, C225-001. 4096 girdi, üç desen sınırı,
+  varyans taşması, 29 LLVM tavanı ve 19 bozma başarılı. Kayıt adımı
+  gruplu.grup_olustur çakışmasında durdu.
+- calistir_dizi_sinir_test (142/142 ve konuk 28), calistir_asan_matris
+  (17/17), calistir_bayt_gorunum, calistir_vektor205 (ARM64 ve PC),
+  calistir_perf_bellek, calistir_tahliye_dongu geçti.
+- calistir_kapi_kayit, calistir_kapi178, calistir_kapi_kapsam
+  (631/631), calistir_tarif_tasinabilir (193 dosya) geçti.
+- calistir_uretilenler ön denetimi tek eski harita gösterdi.
+  Altın önizleme 3 yeni sonuç, metin tablosu 42 fark. C225-003
+  için ayrı geçici kopyalarda önceki ve yeni araç çıktıları aynı.
