@@ -1,5 +1,4 @@
 tests/dosya281/*	calistir_arm_surucu_ssh
 +tests/drivers/mk/281-dosya.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
-+test/kullanici/masaustu.kem	calistir_arm_surucu_ssh
 docs/drivers/codex281*	calistir_belge_baglari
 otomasyon/chatgpt/codex281*	calistir_belge_baglari
