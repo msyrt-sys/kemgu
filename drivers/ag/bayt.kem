@@ -8,7 +8,14 @@ genel çıplak işlev ag_b8(b: Dizi<dtam8>,i: tam32) -> tam32 { ver (dizi_al(b,i
     ver ((x>>24)|((x>>8)&0xff00)|((x&0xff00)<<8)|(x<<24)) olarak tam64;
 }
 genel çıplak işlev ag_be16(b: Dizi<dtam8>,i: tam32) -> tam32 { ver (ag_b8(b,i)<<8)|ag_b8(b,i+1); }
-genel çıplak işlev ag_be32(b: Dizi<dtam8>,i: tam32) -> tam64 { ver ((ag_be16(b,i) olarak tam64)<<16)|(ag_be16(b,i+2) olarak tam64); }
+genel çıplak işlev ag_be32(b: Dizi<dtam8>,i: tam32) -> tam64 {
+    eğer ag_dizi_adres(b,1)!=0 {
+        değişken x: vektör<dtam8,4> = vektor_yukle(b,i);
+        ver ((vektor_eleman(x,0) olarak tam64)<<24)|((vektor_eleman(x,1) olarak tam64)<<16)
+            |((vektor_eleman(x,2) olarak tam64)<<8)|(vektor_eleman(x,3) olarak tam64);
+    }
+    ver ((ag_be16(b,i) olarak tam64)<<16)|(ag_be16(b,i+2) olarak tam64);
+}
 genel çıplak işlev ag_y8(b: Dizi<dtam8>,i: tam32,v: tam64) { dizi_yaz(b,i,((v&255) olarak tam32) olarak dtam8); }
 genel çıplak işlev ag_y16(b: Dizi<dtam8>,i: tam32,v: tam64) {
     yaz_le16(b,i,((v>>8)&255)|((v&255)<<8));
@@ -35,6 +42,28 @@ genel çıplak işlev ag_saglama(b: Dizi<dtam8>,i: tam32,n: tam32,ilk: tam64) ->
     eğer veri==0 { dar=ag_dizi_adres(b,1); }
     eğer dar!=0 {
         // Sıkışık gösterim. Aralık yukarıda bir kez denetlendi.
+        // Dört sekizli grubun üst ve alt baytlarını ayrı topla.
+        iken n>=32 {
+            değişken x: vektör<dtam8,32> = vektor_yukle(b,i);
+            değişken sol: tam32=(vektor_eleman(x,0) olarak tam32)+(vektor_eleman(x,2) olarak tam32)
+                +(vektor_eleman(x,4) olarak tam32)+(vektor_eleman(x,6) olarak tam32)
+                +(vektor_eleman(x,8) olarak tam32)+(vektor_eleman(x,10) olarak tam32)
+                +(vektor_eleman(x,12) olarak tam32)+(vektor_eleman(x,14) olarak tam32)
+                +(vektor_eleman(x,16) olarak tam32)+(vektor_eleman(x,18) olarak tam32)
+                +(vektor_eleman(x,20) olarak tam32)+(vektor_eleman(x,22) olarak tam32)
+                +(vektor_eleman(x,24) olarak tam32)+(vektor_eleman(x,26) olarak tam32)
+                +(vektor_eleman(x,28) olarak tam32)+(vektor_eleman(x,30) olarak tam32);
+            değişken sag: tam32=(vektor_eleman(x,1) olarak tam32)+(vektor_eleman(x,3) olarak tam32)
+                +(vektor_eleman(x,5) olarak tam32)+(vektor_eleman(x,7) olarak tam32)
+                +(vektor_eleman(x,9) olarak tam32)+(vektor_eleman(x,11) olarak tam32)
+                +(vektor_eleman(x,13) olarak tam32)+(vektor_eleman(x,15) olarak tam32)
+                +(vektor_eleman(x,17) olarak tam32)+(vektor_eleman(x,19) olarak tam32)
+                +(vektor_eleman(x,21) olarak tam32)+(vektor_eleman(x,23) olarak tam32)
+                +(vektor_eleman(x,25) olarak tam32)+(vektor_eleman(x,27) olarak tam32)
+                +(vektor_eleman(x,29) olarak tam32)+(vektor_eleman(x,31) olarak tam32);
+            t=t+(((sol<<8)+sag) olarak tam64);
+            i=i+32; n=n-32;
+        }
         değişken p: tam64 = dar+(i olarak tam64);
         iken n>=2 {
             değişken ust: *dtam8 = p olarak *dtam8;
@@ -62,6 +91,17 @@ genel çıplak işlev ag_saglama(b: Dizi<dtam8>,i: tam32,n: tam32,ilk: tam64) ->
     iken t>65535 { t=(t&65535)+(t>>16); }
     ver (65535^t) olarak tam32;
 }
+// İkinci parça tek bayt sınırında başlıyorsa çiftlerin ağırlıkları ters.
+// Katlanmış toplamları birleştirirken ilk değeri yalnız bir kez ekle.
+genel işlev ag_saglama_iki(a: Dizi<dtam8>,i: tam32,n: tam32,b: Dizi<dtam8>,j: tam32,m: tam32,ilk: tam64) -> tam32 {
+    değişken sol: tam32=ag_saglama(a,i,n,ilk);
+    eğer sol<0 { ver -1; }
+    değişken sag: tam32=ag_saglama(b,j,m,0);
+    eğer sag<0 { ver -1; }
+    eğer (n&1)!=0 { sag=((sag&255)<<8)|(sag>>8); }
+    değişken t: tam32=(65535^sol)+(65535^sag);
+    ver 65535^((t&65535)+(t>>16));
+}
 genel çıplak işlev ag_kopyala(hedef: Dizi<dtam8>,h: tam32,kaynak: Dizi<dtam8>,k: tam32,n: tam32) {
     eğer n<=0 { ver; }
     değişken gecerli: mantıksal=h>=0 ve k>=0 ve n<=dizi_boyut(hedef)-h ve n<=dizi_boyut(kaynak)-k;
@@ -70,6 +110,18 @@ genel çıplak işlev ag_kopyala(hedef: Dizi<dtam8>,h: tam32,kaynak: Dizi<dtam8>
         değişken b: tam64=ag_dizi_adres(kaynak,1);
         eğer a!=0 ve b!=0 {
             değişken i: tam64=0;
+            // Örtüşen kopyada hedef kaynak içinden başlarsa bir sonraki
+            // okuma az önce yazılan baytı görmelidir. O yolu sıralı tut.
+            eğer n>=64 {
+                değişken fark: tam64=(a+(h olarak tam64))-(b+(k olarak tam64));
+                eğer fark<=0 veya fark>=(n olarak tam64) {
+                    iken i+64<=(n olarak tam64) {
+                        değişken parca: vektör<dtam8,64> = vektor_yukle(kaynak,k+(i olarak tam32));
+                        vektor_sakla(hedef,h+(i olarak tam32),parca);
+                        i=i+64;
+                    }
+                }
+            }
             iken i<(n olarak tam64) {
                 değişken src: *dtam8=(b+(k olarak tam64)+i) olarak *dtam8;
                 değişken dst: *dtam8=(a+(h olarak tam64)+i) olarak *dtam8;
