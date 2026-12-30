@@ -198,4 +198,10 @@ serinin süre farkını tek hane değişikliğine bağlamıyorum. 1000 satırdak
 son adayda 3 424 KiB arttı. Bellek artışını tek bir ayırmaya bağlayacak
 ölçüm yok. Ürün aktarımı öncesinde bu artışın kaynağı incelenmeli.
 
+Kapanışta ayrıca çalıştırılan 20 hedef geçti. `test_secili` içinde
+[Dalga 241 beklentisi](codex250_yamalar/C250-002.md) kırmızı kaldı.
+Öneri yalnız geçici kopyada sınandı. Yeni kapı yamaları değişmemiş
+tabana uygular. Ürüne aktarım sırasında eski karşılaştırma girdisi
+ayrıca korunmalı ve kurulum buna göre güncellenmeli.
+
 [İlerleme ve kapılar](../../otomasyon/chatgpt/codex250_ilerleme.md).

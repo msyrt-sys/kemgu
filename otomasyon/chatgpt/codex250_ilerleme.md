@@ -75,3 +75,48 @@ Konak şemsiyesindeki Dalga 241 beklentisinde `utf8_ic` eksik.
 [C250-002](../../docs/drivers/codex250_yamalar/C250-002.md) aynı taban
 dosyalarıyla yeniden üretildi. Geçici öneride Dalga 241 hız sınamaları 5/5.
 İzin dışı dosyalar korunarak kalan Dalga 250 kapıları ayrı çalıştırıldı.
+
+## Ayrı kapıların son koşumu
+
+Kök hedefler için `make -j1 <hedef>`, sürücü hedefleri için
+`make -j1 -f Makefile -f tests/drivers/Makefile.drivers <hedef>`.
+Süreler tam saniyeye yuvarlanmış kabuk ölçümleridir.
+
+| Hedef | Çıkış | Saniye |
+|---|---:|---:|
+| `calistir_chatgpt_kopru` | 0 | 69 |
+| `calistir_derhiz250` | 0 | 23 |
+| `calistir_derhiz245` | 0 | 11 |
+| `calistir_codegen_bootstrap` | 0 | 11 |
+| `calistir_altin_cikti` | 0 | 3 |
+| `calistir_derleme_olcum` | 0 | 39 |
+| `calistir_perf_bellek` | 0 | 1 |
+| `calistir_olcum112` | 0 | 14 |
+| `calistir_kusur235` | 0 | 3 |
+| `calistir_kapi_kayit` | 0 | 4 |
+| `calistir_kapi178` | 0 | 3 |
+| `calistir_kapi_kapsam` | 0 | 1 |
+| `calistir_tarif_tasinabilir` | 0 | 0 |
+| `calistir_altin_sonuc` | 0 | 66 |
+| `calistir_sabotaj158` | 0 | 2 |
+| `calistir_senaryo167` | 0 | 6 |
+| `calistir_uretilenler` | 0 | 6 |
+| `calistir_belge_baglari` | 0 | 1 |
+| `calistir_kapi_secici` | 0 | 11 |
+| `lint` | 0 | 9 |
+
+Köprüde kart ve 323 test geçti. Depo sabit noktası 372 213 satır,
+altın çıktı 4 632 satır ve sıfır fark, altın sonuç 4 089 satır ve
+12 bozma. Kayıt denetimi 1 277 canlı satır ve 1 058 ayrı kapı buldu.
+65 üretilen dosya güncel. Kapanış kapılarında atlama yok, lint uyarısız.
+
+Yüzey haritasını `python3 -B tools/kapi/yuzey_haritasi.py --yaz`,
+envanteri `python3 -B tools/sabotaj/denetle.py --yaz` yeniledi.
+Envanter denetimi yenilemeden önce iki defa rc 2 verdi. Sonuç 1 148
+kayıt, 419 çözülemeyen satır, sıfır hata. Bu satırların dokuzu yeni
+betiklerdeki dolaylı metin düzenlemeleri. Hedef ve adet statik araçla
+çözülemedi, betikler her değişiklik için bir eşleşme arıyor. Geniş
+koşum kaydı olmadığı için yerleşim, yaş ve kaynak farkı doğrulanmadı.
+Üretilen iki dosya ayrı kapanış commit'inde. Kapsam kontrolü görev
+commit'inden itibaren 19 yol. Çalışma 30 Aralık 2026 19.42 TSİ
+civarında tamamlandı, yaklaşık 24 dakika.
