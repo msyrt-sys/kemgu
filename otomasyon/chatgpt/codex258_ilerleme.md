@@ -99,3 +99,9 @@ ve 323 test geçti.
   değişmeden kaldı. `calistir_ext258` 13,21 sn, toplam 17 olumsuz
   deneme. `tests/ext258/boz.py` 78 sn, 13/13 kırmızı. Bu deney
   kısa kapının dışında. `calistir_fs251` 9,82 sn, 24 pencere, 21 bozma.
+- Dalga 251 ölçümünde `--surum uc` tarihî f9872d63d sürümünü,
+  varsayılan `guncel` çalışma ağacını kullanıyor. İki kez 24 pencere
+  ölçtüm. D5000 eski oluşturma ve silme retleri 28.235 ve 28.301,
+  güncel başarılı işlemler 3.109.243 ve 3.090.544 komut. Bu ölçümde
+  258'in iz yazıcısı yok. `iz251.py` 100 işlemde üç imaj ve ham izin
+  tarihî tabanla bayt bayt aynı olduğunu doğruladı.

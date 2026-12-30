@@ -19,7 +19,8 @@ from imaj import ADET, EXT, FAT, denetle, ext2, fat32
 
 TABAN = 'dc1336e62e495ec7cbd37b4b26d6342385ef6e67'
 SURUM = {'taban': TABAN, 'bir': 'df313e7a5f64b19d50fa43a554588deb63a098e4',
-         'iki': '48090a208c79a7b8e5de248736d3adc4b8df5153', 'uc': None}
+         'iki': '48090a208c79a7b8e5de248736d3adc4b8df5153',
+         'uc': 'f9872d63d897a7f550898a4b915ebcf5f3152b31', 'guncel': None}
 IS = ('ac', 'liste', 'olustur', 'sil')
 SATIR = [f'{fs}-{n}-{islem}' for n in ADET for fs in ('ext2', 'fat32') for islem in IS]
 
@@ -145,7 +146,7 @@ if __name__ == '__main__':
     with TemporaryDirectory(dir='build', prefix='fs251-') as td:
         w = Path(td)
         sec = argparse.ArgumentParser()
-        sec.add_argument('--surum', choices=SURUM, default='uc')
+        sec.add_argument('--surum', choices=SURUM, default='guncel')
         sec.add_argument('--taban', action='store_const', const='taban', dest='surum')
         eski = SURUM[sec.parse_args().surum]
         t = derle(w, eski)
