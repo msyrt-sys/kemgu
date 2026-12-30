@@ -45,3 +45,44 @@ Elle çalıştırılan ikililer sinirli.sh kapsamında, make en çok iki işli.
   öğeyi tekrarlama 2. turda kırmızı. 1.000.000 tur ve dört bozma geçti.
   Aritmetik işaret maskesi 1,002 / 0,997 / 0,98×. i sayıp genişleten tampon
   0,959 / 0,419 / 0,417×. İki deneme kaldırıldı. Seçici tam takıma düştü.
+
+## Son gövdeler ve kapılar
+
+- [x] 09.13–09.16 · `calistir_lig206` ilk koşuda iki kez görünen metin arama
+  koşulunu tek noktada bozamayıp durdu. Yeni kısa metin yolunun koşulunu eşdeğer
+  biçimde yazdım. Eski kapıya dokunmadım. Tekrarı 25,6 saniyede geçti.
+  `calistir_hiz180`, QEMU'da `calistir_hiz176` ve `calistir_altin_sonuc` geçti.
+  Altın sonuçta 4.080 satır, 775 çalıştırma ve yakalanan 12 bozma var.
+- [x] 09.17–09.18 · Altı grupta ayrı ayrı 1.000.000 tur fark vermedi.
+  Tablo büyütme ve metin karşılaştırıcısıyla sıralama eklendi. `calistir_lig215`
+  32,5 saniyede 90 ölçümü, grup başına 2.048 kısa eşlik turunu, 24 gövde ve
+  üç TSV bozmasını doğruladı. `calistir_lig198` ve `calistir_lig202` yeniden geçti.
+  Toplam 90 satırın 63'ü hızlandı, 19'u eşik içinde, sekizi geriledi.
+  C'yi en az %3 geçenlerin sayısı 31'den 47'ye çıktı.
+- [x] 09.19 · Üreteçlerle kitaplık başvurusu, sabotaj envanteri, kapı yüzeyi
+  ve altın çıktı yenilendi. `calistir_altin_cikti` 4.585 satırda 0 fark verdi.
+  Tabanla fark dokuz dosya × dört kip. Kaynak özeti dışında dokuz AST,
+  dokuz token ve bir JSON iç çağrı özeti değişti. Dokuz modülde 169 genel
+  bildirim, tanılar ve çıkış kodları değişmedi.
+- [x] 09.20 · Harita satırları commit edildikten sonra `calistir_kapi178`,
+  `calistir_kapi_kayit` (1.024 kapı), `calistir_kapi_kapsam` (631 giriş),
+  `calistir_tarif_tasinabilir` (187 dosya), `calistir_uretilenler` (65 güncel),
+  `calistir_belge_baglari`, `calistir_belge154` ve `calistir_sabotaj158` geçti.
+  Sabotaj tarayıcısı 974 kaydın 247'sinde hedefi statik olarak çözemedi.
+  Dalga 215'in 11 dolaylı çağrı adayı da bu sayıya dahil. Canlı bozma sayısı
+  doğrudan lig215 koşumundan alındı.
+- [x] 09.21 · `calistir_chatgpt_kopru` dil kartı ve 323 testle geçti. `lint`
+  uyarısız, `calistir_stdlib_check` ve `calistir_stdlib_ithal` (30/30) yeşil.
+  Kapanışta eksik veya atlanan kapı yok. `test_secili TABAN=0470e4f03`
+  ön sorgusu yine `test_tumu` seçti. Paralel koşum eki gereği çalıştırılmadı.
+  28 dosya izinli kapsamda. Üretilen tablolar son ayrı commit'te.
+
+## Açık kalanlar
+
+- `tekrarla` ve `birlestir_liste` genel durumda son metin için ayrı yer ayırıyor.
+  C215-001 örneği ve yama önerisi `docs/drivers/codex215_yamalar/README.md` içinde.
+- Sabit tablo düzeni ve çakışma davranışı korundu. Büyütme maliyeti çağıranın
+  yeniden yerleştirmesiyle ölçüldü. Genel sıralamanın metne uygulanamadığı
+  durumda üç kol da glibc qsort_r ile aynı girdiyi sıraladı.
+- 43 ölçümde C'yi %3 geçme hedefine ulaşılamadı. Bellek tükenmesi ve 2 GiB
+  sınırı koşulmadı. Ölçümler ve geri alınan denemeler yalnız bu konak için.
