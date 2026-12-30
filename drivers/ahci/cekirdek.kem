@@ -193,14 +193,24 @@ genel işlev ahci_adim(s: &değişken AhciDurum, y: GcYanit) -> GcIstek {
     eğer s.adim == 36 { s.adim=37; ver GcIstek::BellekYaz(s.taban+(s.yuva olarak tam64)*32,s.baslik); }
     eğer s.adim == 37 { s.adim=38; ver GcIstek::Yaz32(p(s,16),4294967295); }
     eğer s.adim == 38 { s.eski_tfd=yanlış; s.adim=39; ver GcIstek::Yaz32(p(s,56),(1 olarak tam64)<<s.yuva); }
-    // TFES her turda okunur. PxCI hâlâ doluyken kısa yoklamada
-    // üçüncü okumaya gerek yok. Boşaldığında TFD mutlaka denetlenir.
-    eğer s.adim == 39 veya s.adim == 43 { s.adim=40; ver GcIstek::Oku32(p(s,16)); }
-    eğer s.adim == 40 {
+    // Veri komutunda ilk ms boyunca yalnız CI'ı yokla. CI boşalınca
+    // TFES ve TFD görülmeden PRDBC'ye geçilmez. CI takılırsa ilk ms
+    // sınırında olağan hata denetimi ve kurtarma yeniden başlar.
+    eğer s.adim == 39 veya s.adim == 43 {
+        eğer (s.islem==1 veya s.islem==2) ve s.beklenen_us<1000 {
+            s.adim=46; ver GcIstek::Oku32(p(s,56));
+        }
+        s.adim=40; ver GcIstek::Oku32(p(s,16));
+    }
+    eğer s.adim==46 {
+        eğer (y.deger&((1 olarak tam64)<<s.yuva))!=0 { ver bekle(s,43); }
+        s.adim=47; ver GcIstek::Oku32(p(s,16));
+    }
+    eğer s.adim == 40 veya s.adim == 47 {
         s.son_is=y.deger;
         eğer ahci_tfes(y.deger) { ver kurtarma_baslat(s,"ahci tfes"); }
         // İlk ms sonrasında TFD'yi her turda CI'dan önce örnekle.
-        eğer s.beklenen_us>=1000 { s.adim=41; ver GcIstek::Oku32(p(s,32)); }
+        eğer s.adim==47 veya s.beklenen_us>=1000 { s.adim=41; ver GcIstek::Oku32(p(s,32)); }
         s.mesgul=yanlış;
         s.adim=42; ver GcIstek::Oku32(p(s,56));
     }

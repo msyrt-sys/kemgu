@@ -12,3 +12,10 @@ Seçim önizlemesi `python3 -B tools/kapi/kapi_secici.py --taban 3bddef794`.
   (320). İlk denemede USB metin çapasının iki eşleşmesini daralttım.
   Virtio saat ayracını çağıranla aynı sınıfa aldım (E013). Yeni dizin
   henüz haritasız olduğu için seçici test_tumu önerdi, çalıştırılmadı.
+- [x] 2 · 17.49–17.51. QEMU'da beşer açılış. NVMe kısa beklemede
+  faz sonrası tek CFS, AHCI bir turda 8 → 7, dört turda 14 → 10
+  yazmaç okuması. 0–7 tur ve hata yolları, 12 mevcut test geçti.
+  Dört derlenen bozma ilk CFS'yi geri getirme, fazda CFS atlama,
+  CI yerine IS, TFES atlama ile sırasıyla 4, 5, 15, 16 döndü. İlk
+  denemede kopya sürücü dizini T046 verdi, doğrulamayı kopya öncesine
+  aldım. aygit238 8,94 sn ve qtest 6/6 geçti. Seçici tam takım önerdi.
