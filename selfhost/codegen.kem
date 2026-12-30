@@ -1259,6 +1259,14 @@ işlev hatali_bildir(p: &değişken Ayr) -> tam32 {
             eğer (b >= 32) ve (b != 127) ve (uz > 0) ve (o + uz <= dizi_boyut(p.kbayt)) {
                 ad = metin_baytlardan(p.kbayt, o, uz);
             }
+            // sayi_ekle yalnız eksik önek veya üs rakamları için L013 üretir.
+            eğer rakam_mi(b) ve (dizi_al(p.t_uz, t) >= 2) {
+                değişken s = kb(p.kbayt, o + 1);
+                eğer (s == 120) veya (s == 88) { ad = "0x"; }
+                değilse eğer (s == 98) veya (s == 66) { ad = "0b"; }
+                değilse eğer (s == 111) veya (s == 79) { ad = "0o"; }
+                değilse { ad = "üs"; }
+            }
             // Ham metin ön denetimi tırnaksız r# biçimini iki belirtece ayırır.
             eğer (b == 35) ve bitisik_mi(p, t - 1) ve metin_esit(lex_i(p, t - 1), "r") { ad = "r#"; }
             // '1 ! 2' belirsiz. Yalnız bir ifadenin başında olumsuzlama öner.
@@ -2212,6 +2220,7 @@ işlev ilk_ileti(anahtar: metin) -> metin {
     eğer metin_esit(anahtar, "const") { ver "'const' ile sabit bildirilemez. Yerine 'sabit' yazın."; }
     eğer metin_esit(anahtar, "return") { ver "'return' işlevden döndürmez. Değerin önüne 'ver' yazın."; }
     eğer metin_esit(anahtar, "dön") { ver "'dön' işlevden döndürmez. Değerin önüne 'ver' yazın."; }
+    eğer metin_esit(anahtar, "= ;") { ver "'=' işaretinden sonra değer eksik. Değeri ';' işaretinden önce yazın."; }
     eğer metin_esit(anahtar, "if") { ver "'if' ile koşul yazılamaz. Koşulun önüne 'eğer' yazın."; }
     eğer metin_esit(anahtar, "else") { ver "'else' koşulun ikinci dalını başlatmaz. Yerine 'değilse' yazın."; }
     eğer metin_esit(anahtar, "while") { ver "'while' döngü başlatmaz. Koşulun önüne 'iken' yazın."; }
@@ -2248,6 +2257,7 @@ işlev ilk_yazim(p: &değişken Ayr, kod: metin) -> metin {
         }
     }
     eğer metin_esit(kod, "P101") {
+        eğer (i >= 2) ve metin_esit(lex_i(p, i - 2), "}") ve metin_esit(sol, "else") ve sim_mi(p, "EGER") { ver "else"; }
         eğer ay_metin_listede(["+=", "-=", "*=", "/=", "%="], bu) { ver bu; }
         eğer ay_metin_listede(["let", "var", "auto", "mut"], sol) ve sim_mi(p, "TANIMLAYICI")
           ve (metin_esit(sag, "=") veya metin_esit(sag, ":")) { ver sol; }
@@ -2260,6 +2270,7 @@ işlev ilk_yazim(p: &değişken Ayr, kod: metin) -> metin {
         eğer ay_metin_listede(["and", "or", "as"], bu) ve metin_esit(tip_i(p, i + 1), "TANIMLAYICI") { ver bu; }
     }
     eğer metin_esit(kod, "P010") {
+        eğer metin_esit(sol, "=") ve metin_esit(bu, ";") { ver "= ;"; }
         eğer bitisik_mi(p, i - 1) {
             eğer metin_esit(bu, "=") ve ay_metin_listede(["==", "!=", "&", "|", "^", "<<", ">>"], sol) { ver metin_birlestir(sol, bu); }
             eğer metin_esit(sol, "<") ve metin_esit(bu, ">") { ver "<>"; }
@@ -2277,6 +2288,9 @@ işlev ilk_yazim(p: &değişken Ayr, kod: metin) -> metin {
         eğer metin_esit(bu, "=") ve (i >= 2) ve ay_metin_listede(["eğer", "iken"], lex_i(p, i - 2)) { ver "="; }
         eğer metin_esit(bu, ":") ve metin_esit(sag, "{") { ver ": koşul"; }
     }
+    // Boş dal ve çağrıyla başlayan dal yapı değeri olarak okunmuş olabilir.
+    eğer (i >= 4) ve ((metin_esit(kod, "P101") ve metin_esit(sol, "}")) veya (metin_esit(kod, "P131") ve sim_mi(p, "SOL_PAREN")))
+      ve metin_esit(lex_i(p, i - 2), "{") ve metin_esit(lex_i(p, i - 3), "else") ve metin_esit(lex_i(p, i - 4), "}") { ver "else"; }
     eğer metin_esit(kod, "P130") ve metin_esit(sol, "{") ve (i >= 3)
       ve metin_esit(lex_i(p, i - 2), "else") ve metin_esit(lex_i(p, i - 3), "}") { ver "else"; }
     eğer metin_esit(kod, "P201") ve metin_esit(bu, "in") { ver bu; }
@@ -25469,6 +25483,10 @@ işlev tani_iletisi(p: &değişken Ayr, kod: metin, i: tam32) -> metin {
             }
             eğer metin_esit(kod, "P010") veya metin_esit(kod, "P051") veya metin_esit(kod, "P220")
               veya metin_esit(kod, "P319") veya metin_esit(kod, "T007") { ver dizi_al(p.ek_ad, k); }
+            eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "0x") { ver "0x önekinden sonra onaltılık rakam bekleniyor. Örneğin 0x2A yazın."; }
+            eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "0b") { ver "0b önekinden sonra 0 veya 1 bekleniyor. Örneğin 0b10 yazın."; }
+            eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "0o") { ver "0o önekinden sonra 0 ile 7 arasında bir rakam bekleniyor. Örneğin 0o17 yazın."; }
+            eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "üs") { ver "Üs eksik. e ve varsa işaretten sonra en az bir rakam yazın. Örneğin 1e+2."; }
             eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "r#") { ver "Ham metin için r ve # işaretlerinden sonra çift tırnak koyun. Metni çift tırnak ve aynı sayıda # ile kapatın."; }
             eğer metin_esit(kod, "L013") ve metin_esit(ayrinti, "önek !") { ver ilk_ileti("!"); }
             eğer metin_esit(kod, "L013") { ver metin_birlestir("Beklenmeyen karakter. Bu işareti kaldırın veya değiştirin: ", dizi_al(p.ek_ad, k)); }

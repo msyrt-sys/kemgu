@@ -18,3 +18,7 @@ Son paralel koşum kuralı geçerli. Her bölümde seçiciyi çalıştırmadan �
   ve modül adını kaçırdı. İç kapanışa dış döngü önerisini taşıyan ilk
   deneme elendi. Yerel kır adı kabul, kır() ve gövde dışı kır için normal T002.
   P046 yeterliydi. C234-004 kitaplık, C234-005 ölçüm aracı kapsamı dışında.
+- [x] 4 · 14.36 · Seçim tam takım. 20 başlangıç hatası ve düzeltmesi,
+  önceki bölümde eksik kalan 4 ileti kırmızıdan yeşile döndü. Boş else
+  gövdesi yapı değeri olarak okunduğu için ilk deneme sessiz kaldı.
+  Belirteç dökümünde P101 son kapanışta. Var olan else önerisi kullanıldı.
