@@ -1,5 +1,5 @@
 // ARM virtio-mmio, 512 baytlık mantıksal sektörler. Ayrıştırıcı x86 yolu ile ortaktır.
-kullan drivers::ortak::bayt::{ oku_u8, oku_le32, oku_le64 } olarak ab_bayt;
+kullan drivers::ortak::bayt::{ oku_u8, oku_le32, oku_le64, bayt_sifir } olarak ab_bayt;
 kullan drivers::disk::bolum::{ gpt_mi };
 kullan drivers::disk::bolum_kimlik::{ DiskBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, gpt_yedek_konum, gpt_girdiler_esit };
 kullan drivers::disk::kemgu_kimlik::{ kemgu_kimlik, kemgu_turu };
@@ -39,17 +39,24 @@ işlev ab_kapasite(base: tam64) -> tam64 {
     ver 0;
 }
 
-// Bağ başına 256 * (512 + 5*8) = 141312 bayt ve iki dizi başlığı.
-// Her yuvada mutlak LBA, yazım, aygıt nesli, bağ sürümü ve doğrulanmış
-// üstveri işareti bulunur. Tek sahip BSP. Planlara ayrı dizi döndürülür.
+// Bağ başına 256 * (512 + 4*8) = 139264 bayt ve iki dizi başlığı.
+// Her yuvada mutlak LBA, yazım sayacı, aygıt nesli ve bağ sürümü bulunur.
+// Dördü de tutmadan veri kullanılmaz. Tek sahip BSP. Planlara kopya döner.
 sabit AB_YUVA: tam32=256;
 yapı AbOkuma { etiket: Dizi<tam64>; veri: Dizi<dtam8>; }
-işlev ab_etiket(lba: tam64) -> tam32 {
-    ver ((lba%(AB_YUVA olarak tam64)) olarak tam32)*5;
+yapı AbNesil { yazim: tam64; nesil: tam64; bag: tam64; }
+işlev ab_yuva(lba: tam64) -> tam32 { ver (lba%(AB_YUVA olarak tam64)) olarak tam32; }
+işlev ab_gecerli(o: AbOkuma,lba: tam64,n: AbNesil) -> mantıksal {
+    eğer lba<0 { ver yanlış; }
+    değişken et: tam32=ab_yuva(lba)*4;
+    ver o.etiket[et]==lba ve o.etiket[et+1]==n.yazim ve o.etiket[et+2]==n.nesil ve o.etiket[et+3]==n.bag;
 }
-işlev ab_gecerli(o: AbOkuma,lba: tam64,yazim: tam64,nesil: tam64,bag: tam64) -> mantıksal {
-    değişken et: tam32=ab_etiket(lba);
-    ver o.etiket[et]==lba ve o.etiket[et+1]==yazim ve o.etiket[et+2]==nesil ve o.etiket[et+3]==bag;
+// b[bas..bas+512) tek sektörünü yayımla. Çakışan eski kayıt düşer.
+işlev ab_koy(o: AbOkuma,lba: tam64,n: AbNesil,b: Dizi<dtam8>,bas: tam32) {
+    eğer lba<0 veya bas<0 veya bas>dizi_boyut(b)-512 { ver; }
+    değişken y: tam32=ab_yuva(lba);
+    do_kopyala(afd_veri(o.veri)+(y olarak tam64)*512,afd_veri(b)+(bas olarak tam64),512);
+    o.etiket[y*4]=lba; o.etiket[y*4+1]=n.yazim; o.etiket[y*4+2]=n.nesil; o.etiket[y*4+3]=n.bag;
 }
 // Hata değeri ilk başarısız parçadan önce eksiksiz okunan sektör sayısıdır.
 işlev ab_parcali_oku(base: tam64,bas: tam64,adet: tam32) -> sonuç<Dizi<dtam8>,tam32> {
@@ -57,7 +64,7 @@ işlev ab_parcali_oku(base: tam64,bas: tam64,adet: tam32) -> sonuç<Dizi<dtam8>,
     eğer bas<0 veya adet<=0 veya adet>4096 veya (adet olarak tam64)>kap-bas { ver hata(-1); }
     değişken sinir: tam32=ab_parca_siniri(base);
     eğer sinir<1 { ver hata(0); }
-    değişken veri: Dizi<dtam8> = dizi_olustur(adet*512);
+    değişken veri: Dizi<dtam8> = ab_bayt::bayt_sifir(adet*512);
     değişken i: tam32=0;
     iken i<adet {
         değişken n: tam32=adet-i;
@@ -69,8 +76,8 @@ işlev ab_parcali_oku(base: tam64,bas: tam64,adet: tam32) -> sonuç<Dizi<dtam8>,
             // used.len içine durum baytı da girer.
             eğer vblk_o32(vblk_dma+DO_USED+8+yuva)!=n*512+1 { ver hata(i); }
         }
-        değişken j: tam32=0;
-        iken j<n*512 { dizi_ekle(veri,vblk_data_oku(j)); j=j+1; }
+        // sinir en çok 32 sektör. Hedef adet*512 bayt olarak kuruldu.
+        güvensiz { do_kopyala(afd_veri(veri)+(i olarak tam64)*512,vblk_dma+DO_DATA,(n olarak tam64)*512); }
         i=i+n;
     }
     ver tamam(veri);

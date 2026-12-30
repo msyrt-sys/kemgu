@@ -1,0 +1,111 @@
+// Rastgele ve bozuk dizinlerde doğrudan arama ile tam çözümlemeyi karşılaştır.
+// Kısa ad seçimi de eski dizgi listesiyle aynı sonucu vermeli.
+kullan drivers::fs::fat32_ara::{ DizinYeri, DizinBulgu, dizin_ara, dizin_kaydi, dizin_kisa_ad };
+kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_parcalari };
+kullan drivers::fs::fat32_kayit::{ kayit_verisi };
+kullan drivers::fs::fat32_kisa_ad::{ kisa_ad_uret };
+kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_parca_kayitlari, imaj_ad_sec, imaj_kisa_alanlari };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8 };
+
+küresel değişken r212: tam64=1;
+işlev sec(n: tam32) -> tam32 { güvensiz { r212=r212*48271%2147483647; ver ((r212>>4)%(n olarak tam64)) olarak tam32; } }
+işlev ad212() -> metin {
+    değişken i: tam32=sec(26);
+    eğer i<16 {
+        değişken adlar: Dizi<metin> = ["F1","f1","F12","INDEX","index","Index.txt","UZUNAD~1","uzunadla","uzunadlabir.txt","UZUNADLABIR.TXT",
+            "onucharflik.a","ondortharfli.a","A.B","a.b","I","i"];
+        ver adlar[i];
+    }
+    değişken adlar: Dizi<metin> = ["ılık","ILIK","Straße","STRASSE","Şu.txt","şu.TXT","uzunadlabir iki.txt","uzunadlabirÇ.txt","ABCDEF~1","abcdefgh.txt"];
+    ver adlar[i-16];
+}
+işlev kisa212() -> metin {
+    değişken adlar: Dizi<metin> = ["F1         ","F12        ","INDEX      ","INDEX   TXT","UZUNAD~1   ","UZUNAD~1TXT","UZUNAD~2TXT","UZUNA~12TXT",
+        "UZUNAD~3TXT","A.B        ","A       B  ","I          ","i          ","ABCDEF~1   ","ABCDEF~1TXT","ABCDE~10TXT","STRASSE    ","f1         ","_LIK~1     ","STRA_E~1   "];
+    ver adlar[sec(20)];
+}
+işlev lfn212(ad: metin) -> tam32 {
+    // Kod birimi sayısı. Bu adların hepsi tek birimlik.
+    değişken n: tam32=0; değişken i: tam32=0;
+    iken i<metin_uzunluk(ad) { eğer ((metin_bayt(ad,i) olarak tam32)&192)!=128 { n=n+1; } i=i+1; }
+    ver (n+12)/13;
+}
+işlev dene() -> tam32 {
+    değişken n: tam32=(sec(4)+1)*512;
+    değişken b: Dizi<dtam8> = bayt_sifir(n);
+    değişken i: tam32=0;
+    iken i+128<=n ve sec(24)!=0 {
+        değişken ad: metin=ad212();
+        değişken k: tam32=lfn212(ad);
+        eğer sec(3)==0 { k=0; }
+        değişken g: Dizi<dtam8> = kayit_verisi(ad,kisa212(),(i+3) olarak tam64,i olarak tam64,sec(4)==0,k);
+        değişken j: tam32=0;
+        iken j<dizi_boyut(g) { b[i+j]=g[j]; j=j+1; }
+        eğer sec(3)==0 {
+            // Tek bayt bozma: imza, sıra, sağlama, ad veya öznitelik.
+            değişken yeni: tam32=sec(256);
+            eğer sec(2)==0 { değişken ozel: Dizi<tam32> = [0,5,8,15,16,32,46,65,97,126,128,195,223,229,255,73]; yeni=ozel[sec(16)]; }
+            yaz_u8(b,i+sec(dizi_boyut(g)),yeni olarak tam64);
+        }
+        i=i+dizi_boyut(g);
+        eğer sec(6)==0 ve i+32<=n { yaz_u8(b,i,229); i=i+32; }
+    }
+    değişken ps: Dizi<Dizi<dtam8>> = [];
+    i=0;
+    iken i<n {
+        değişken p: Dizi<dtam8> = dizi_olustur(512);
+        değişken j: tam32=0;
+        iken j<512 { dizi_ekle(p,b[i+j]); j=j+1; }
+        dizi_ekle(ps,p); i=i+512;
+    }
+    değişken gs: Dizi<DizinGirdisi> = [];
+    değişken ks: Dizi<FatKayit> = [];
+    eşleş dizin_parcalari(ps,"") { hata(e)=>{ver 1;} tamam(g)=>{gs=g;} }
+    eşleş imaj_parca_kayitlari(ps,n/32,gs) { hata(e)=>{ver 2;} tamam(g)=>{ks=g;} }
+    değişken tur: tam32=0;
+    iken tur<4 {
+        değişken ad: metin=ad212();
+        // Var olan adı da ara: bozuk adlar listede yok.
+        eğer sec(3)==0 ve dizi_boyut(ks)>0 { ad=ks[sec(dizi_boyut(ks))].ad; }
+        eğer metin_uzunluk(ad)==0 { ad="F1"; }
+        değişken eski: tam32=imaj_ad_sec(ks,ad);
+        eşleş dizin_ara(ps,ad) { hata(e)=>{ver 3;} tamam(y)=>{
+            eğer (eski<0)!=(y.son<0) { ver 4; }
+            eğer eski>=0 {
+                değişken k: FatKayit=ks[eski];
+                eğer y.bas!=k.bas veya y.son!=k.son { ver 5; }
+                eşleş dizin_kaydi(ps,y) { hata(e)=>{ver 6;} tamam(v)=>{
+                    değişken x: FatKayit=v.kayit;
+                    eğer değil metin_esit(x.ad,k.ad) veya değil metin_esit(x.kisa,k.kisa) veya x.ilk!=k.ilk veya
+                        x.boyut!=k.boyut veya x.ozellik!=k.ozellik veya x.bas!=k.bas veya x.son!=k.son { ver 7; }
+                    değişken a: DizinGirdisi=v.girdi; değişken c: DizinGirdisi=gs[eski];
+                    eğer değil metin_esit(a.ad,c.ad) veya a.ilk_kume!=c.ilk_kume veya a.boyut!=c.boyut veya
+                        a.dizin_mi!=c.dizin_mi veya a.tarih!=c.tarih veya a.saat!=c.saat { ver 8; }
+                } }
+            }
+        } }
+        değişken beklenen: metin="";
+        eşleş imaj_kisa_alanlari(ks,ad) { hata(e)=>{beklenen=metin_birlestir("!",e);} tamam(m)=>{
+            eşleş kisa_ad_uret(ad,m) { hata(e)=>{beklenen=metin_birlestir("!",e);} tamam(v)=>{beklenen=v;} }
+        } }
+        değişken bulunan: metin="";
+        eşleş dizin_kisa_ad(ps,ad) { hata(e)=>{bulunan=metin_birlestir("!",e);} tamam(v)=>{bulunan=v;} }
+        eğer değil metin_esit(beklenen,bulunan) {
+            yazdir_metin(ad); yazdir_metin(beklenen); yazdir_metin(bulunan); ver 9;
+        }
+        tur=tur+1;
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken dilim: tam32=0;
+    eğer arg_sayi()==2 { dilim=(metin_bayt(arg_al(1),0) olarak tam32)-48; }
+    güvensiz { r212=(212+dilim*1000003) olarak tam64; }
+    değişken i: tam32=0;
+    iken i<10000 {
+        değişken k: tam32=dene();
+        eğer k!=0 { yazdir_metin(tam_metin(i olarak tam64)); ver k; }
+        i=i+1;
+    }
+    ver 0;
+}

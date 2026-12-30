@@ -1,4 +1,5 @@
 // Modelde taban 65536. Python: divmod(67,32) == (2,3).
+kullan drivers::ortak::bayt::{ bayt_sifir } olarak ab_bayt;
 sabit vblk_dma: tam64=0;
 küresel değişken zil: tam32=0;
 küresel değişken boy: tam32=0;
@@ -36,6 +37,12 @@ küresel değişken bozuk: tam32=0;
 çıplak işlev vblk_o8(a: tam64) -> dtam8 {
     eğer a==DO_STATUS { eğer zil==hata_zili { ver 1 olarak dtam8; } ver 0 olarak dtam8; }
     ver (((lba+(a-DO_DATA)/512)&255) olarak tam32) olarak dtam8;
+}
+// DMA alanı modelde bellek değildir, baytları vblk_o8 üretir.
+çıplak işlev afd_veri(v: Dizi<dtam8>) -> tam64 { değişken p: *tam64=(&v) olarak *tam64; değişken q: *tam64=(*p) olarak *tam64; ver *q; }
+çıplak işlev do_kopyala(d: tam64,s: tam64,n: tam64) {
+    değişken i: tam64=0;
+    iken i<n { değişken p: *dtam8=(d+i) olarak *dtam8; *p=vblk_o8(s+i); i=i+1; }
 }
 işlev oku174(n: tam32) -> tam32 {
     eşleş ab_oku(65536,7,n) { hata(e)=>{ver -1;} tamam(b)=>{

@@ -1,5 +1,5 @@
 // QEMU 8, tek vCPU. Dalga 115 sayacından bağımsız olarak yalnız
-// fsy_sektor_ekle girişlerini say. Her çağrı tam bir sektör kopyalar.
+// fsy_kopya girişlerini say. Her çağrı tam bir sektör kopyalar.
 #include <stdint.h>
 #include <fcntl.h>
 #include <string.h>

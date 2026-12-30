@@ -11,7 +11,7 @@ class DizinSayac(Sayac):
     def __init__(self, w, elf):
         super().__init__(w, elf)
         satir, = [s for s in subprocess.check_output(['nm', elf], text=True).splitlines()
-                  if s.endswith('.fsy_sektor_ekle')]
+                  if s.endswith('.fsy_kopya')]
         self.kopya = w/'kopya.bin'
         self.kopya.write_bytes(struct.pack('=QQ', int(satir.split()[0], 16), 0))
         so = w/'kopya.so'
