@@ -26,15 +26,18 @@ def kur(w, eski):
 def program(ad):
     s = tek(olc.kaynak(ad), '[4096,65536,1048576]', '[4096]')
     if ad == 'virtio':
-        # Aynı çağrı sınıfındaki saat okuyucusunu geçici birimde adlandır.
-        s = tek(s, 'işlev ayrac238()', 'çıplak işlev ayrac238()')
+        # Geçici birimde mevcut tek satırlık saat okuyucusunu ayraç olarak
+        # ayır. Olağan vade okumaları hâlâ aynı saati doğrudan okur.
+        s = tek(s, 'işlev ayrac238() { bm_tsc_oku(); }', '')
+        s = tek(s, 'işlev dma_sayac() -> tam64 { ver bm_tsc_oku(); }',
+                'işlev ayrac238() -> tam64 { ver bm_tsc_oku(); }')
         # Ölçüm ayraçları yalnız okuma ve yazmada çalışır, FLUSH dışarıda.
         s = tek(s, 'vblk_gonder(base);', 'vblk_gonder(base,tip);')
         s = tek(s, 'vblk_gonder(base: tam64)', 'vblk_gonder(base: tam64,tip: tam32)')
         for satir in ('vblk_y16(av + 4 + slot,', 'değişken bas: tam64=dma_sayac();\n    iken vblk_o16(usaddr)',
                       'vblk_dsb();\n    eğer vblk_o8(vblk_dma + DO_STATUS)'):
             s = tek(s, satir, 'eğer tip!=4 { '+GECIS+' }\n    '+satir)
-        return s
+        return s.replace('dma_sayac()', 'bm_tsc_oku()')
     zil, son = {'nvme': ('adim==24', 'adim==31'), 'ahci': ('adim==39', 'adim==44'),
                 'usb': ('t==4', 't==7')}[ad]
     s = tek(s, 'yaz: tam64; bekle:', 'yaz: tam64; izle: mantıksal; bekle:')
@@ -83,8 +86,8 @@ def olcum(ad, tekrar=1, eski=False):
 
 # Yükle değişen beklemeyi ayrı tut. Tavanların altında bir miktar
 # derleyici payı var, tek parçalık ek kopya bu paya sığmıyor.
-TAVAN = {('nvme', 'O'): 7500, ('ahci', 'O'): 8400, ('usb', 'O'): 12200,
-         ('usb', 'Y'): 10850}
+TAVAN = {('nvme', 'O'): 7500, ('ahci', 'O'): 8400, ('usb', 'O'): 11000,
+         ('usb', 'Y'): 10300}
 
 
 def denetle(r, eski=False):

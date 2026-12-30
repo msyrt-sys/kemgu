@@ -1,11 +1,12 @@
 """Geçmişsiz kapıda kayıtlı DMA özetleri, --taban ile bire bir eski/yeni iz."""
 import sys
 from evre import olc, kur
-from kapi import iz_boz
+from kapi import iz_boz, BOZMA
 from esle import TUR, esle
 
 
 def calistir(taban=False):
+    BOZMA.clear()
     bek = dict(l.split('\t') for l in olc.oku(olc.D/'taban.tsv').splitlines())
     toplam = bosaltma = 0
     for ad in TUR:

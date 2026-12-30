@@ -14,6 +14,7 @@ def calistir():
     boz.say.clear()
     boz.yoklama()
     iz.calistir()
+    boz.say.update(iz.BOZMA)
     for ad in olc.AYGIT:
         oku, yaz = olcum(ad)
         for r in (oku, yaz):
@@ -23,7 +24,7 @@ def calistir():
     rastgele.calistir()
     dosya.calistir()
     print('Reddedilen bozmalar', dict(boz.say))
-    print(f'AYGIT247 OK 8 aktarım, 2 FAT32, 100000 + 1000 istek, {monotonic()-bas:.2f} sn')
+    print(f'AYGIT247 OK 8 aktarım, 2 FAT32, 100000 + 1000 istek, {sum(boz.say.values())} bozma, {monotonic()-bas:.2f} sn')
 
 
 if __name__ == '__main__':
