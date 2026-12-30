@@ -1,0 +1,9 @@
+# Dalga 244 · Linux kurulumu
+
+30 Aralık 2026, İstanbul. Başlangıç 16.05, dalın ilk kaydı b1757894b,
+karşılaştırma tabanı h0/k119-onar (f88e6c9c5). Konak aarch64, Clang 18.1.3.
+Bölüm denemeleri `/home/msyrt/sinirli.sh python3 -IB tests/kurulum244/kapi.py` altında.
+Seçimi önce `python3 -B tools/kapi/kapi_secici.py --taban h0/k119-onar`
+ile okudum. Tam takım seçilirse paralel koşum eki gereği çalıştırmadım.
+Bozmalar tek eşleşme sayılarak uygulandı, her seferinde özgün baytlar geri kondu.
+- [x] 16.07.52 · 1 · İki bağımsız üretim aynı, 62 üye, 50 modül, 1788084 bayt. Geçici yolu sürüme katma ve fft.kem eksiltme ayrı ayrı rc=1. Seçim test_tumu.

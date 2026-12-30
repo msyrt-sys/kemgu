@@ -1,0 +1,26 @@
+#!/usr/bin/env -S python3 -I -S -B -X utf8
+"""Kurulu komutlar ve aynı derleyicinin belirteçleriyle biçimleme."""
+from pathlib import Path
+import subprocess
+import sys
+
+KOK = Path(__file__).resolve().parent
+sys.path.insert(0, str(KOK))
+import komut
+
+
+def ana(args):
+    if args[:1] == ["bicim"]:
+        import bicim
+        bicim.KEMGU = KOK / "bin/kemgu"
+        del sys.argv[1]
+        return bicim.ana()
+    return komut.ana(args)
+
+
+try:
+    sys.exit(ana(sys.argv[1:]))
+except subprocess.CalledProcessError as hata:
+    sys.exit(hata.returncode)
+except (ValueError, OSError) as hata:
+    sys.exit(str(hata))
