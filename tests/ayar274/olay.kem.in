@@ -1,5 +1,22 @@
     eğer değil erisim.kurulu veya değil masa_uygulama_ac(&değişken m,oturumlar,MENU_AYARLAR,masa_cwd,"",is,erisim) { ver 80; }
     değişken s274: SistemAyarlari=erisim.sistem;
+    // PC çekirdeği bozuk sistem.cfg'yi masaüstünden önce yedekler.
+    eğer s274.saat_dakika==120 veya sis_bilgi("/ayarlar/ayar0.bak",is)==0 {
+        eğer s274.saat_dakika!=BOZUK_DK veya s274.arayuz_olcegi!=BOZUK_ORAN { kag_satir("RET274 kurtarma"); }
+        eğer değil erisim.bozuk veya s274.tekrar_hizi!=20 veya
+            s274.tekrar_gecikme!=500 veya erisim.olcek!=1 veya erisim.ses!=100 veya erisim.parlaklik!=100 veya
+            erisim.bos_sn!=300 veya dizi_al(kisayol.tuslar,0)!=1044 { kag_satir("RET274 varsayilan"); }
+        değişken guc_onay_paneli: mantıksal=yanlış;
+        değişken yenile: mantıksal=yanlış;
+        için tur274: [1,2] {
+            bildirim_son=0;
+            BILDIRIM274
+        }
+        eğer dizi_boyut(gecmis_bildirim.ogeler)!=1 veya
+            değil kag_esit(dizi_al(gecmis_bildirim.ogeler,0).yazi,"Bozuk ayar varsayılana döndü") { kag_satir("RET274 bildirim"); }
+        kag_satir("BOZUK274"); kag_satir("SON274"); ver 0;
+    }
+    eğer erisim.bozuk veya (bildirimler&MASA_AYAR_UYARI)!=0 { kag_satir("RET274 uyari"); }
     eğer s274.saat_dakika==180 {
         eğer s274.arayuz_olcegi!=100 veya erisim.olcek!=1 veya erisim.tema!=0 veya s274.us { kag_satir("RET274 eski"); }
         için kod274: [60,61,62,63,64,65,66,67,68,68,68,87] {
@@ -38,6 +55,17 @@
         eğer erisim.ses!=424 { kag_satir("RET274 ses"); }
         için i274: [0,1,2] {
             eğer dizi_al(kisayol.tuslar,i274)!=528+i274 { kag_satir("RET274 kisayol"); }
+        }
+        // Değişmemiş v1 çözücüsü aynı baytları yorum satırıyla birlikte kabul etmeli.
+        değişken fd274: tam64=sis_ac("/ayarlar/sistem.cfg",0);
+        değişken n274: tam64=sis_oku(fd274,is,1025);
+        sis_kapat(fd274);
+        değişken b274: Dizi<dtam8> = [];
+        değişken j274: tam64=0;
+        iken j274<n274 { dizi_ekle(b274,sis_bayt_al(is+j274) olarak dtam8); j274=j274+1; }
+        eşleş ayar_coz(b274) {
+            hata(e)=>{ kag_satir("RET274 v1"); }
+            tamam(v)=>{ eğer v.arayuz_olcegi!=200 veya v.saat_dakika!= -210 veya v.tekrar_hizi!=25 { kag_satir("RET274 v1"); } }
         }
         kag_satir("OKU274");
     }

@@ -13,13 +13,24 @@ ISLER = 'yazi tema efekt parlaklik sure gecikme hiz yumusak yuzelli ikiyuz yuzyi
 ESKI = {'sistem.cfg': b'ekran=1280x800\r\nsaat_dilimi=+03:00\r\nklavye=tr-q', 'erisim': b'10'}
 
 
+BOZUK = {
+    'sistem.cfg': (b'bilinmeyen=37\nsaat_dilimi=+02:00\r\ntekrar_hizi=99\nabc\x00d\n'
+                   b'tekrar_gecikme=350\ntekrar_gecikme=750\narayuz_olcegi=150'),
+    'ses': bytes([1, 101, 3]), 'erisim': b'2', 'ekran': bytes([50, 5]), 'kisayol': b'\x01',
+}
+
+
 def derle(w, s, arm):
     w.mkdir()
     # Gerçek açılış ve ayar işleyicileri. Sonsuz olay döngüsü yerine tuş dizisi.
     p = w/'masaustu.kem'
     ilk = s.index('    değişken son_girdi: tam64=sis_tik();')
     son = s.index('işlev masa_izleme_gorunum(', ilk)
-    p.write_text(s[:ilk]+oku(DIZIN/'olay.kem.in')+s[son:], encoding='utf-8', newline='')
+    bas = s.index('        eğer oturum ve değil guc_onay_paneli ve (bildirim_son')
+    bit = s.index('\n        }', bas)+len('\n        }')
+    olay = oku(DIZIN/'olay.kem.in').replace('BILDIRIM274', s[bas:bit])
+    olay = olay.replace('BOZUK_DK', '120' if arm else '0').replace('BOZUK_ORAN', '150' if arm else '100')
+    p.write_text(s[:ilk]+olay+s[son:], encoding='utf-8', newline='')
     m.derle('build/codegen', p, w/'masaustu.elf', arm=arm)
 
 
@@ -65,7 +76,15 @@ def kos(w, arm, olc=False):
         sata = m.imaj(w, 'sata.img', 32*2048)
         veri[''] = {'masaustu.elf': elf}
         m.veri_yukle(w, bolum, veri)
-    for asama in ['YAZ', 'OKU']:
+    for asama in ['YAZ', 'OKU', 'BOZUK']:
+        if asama == 'BOZUK':
+            veri['ayarlar'] = BOZUK.copy()
+            if arm:
+                alt = w/'bozuk'
+                alt.mkdir()
+                disk = m.disk_kur(alt, veri, yonetici=True)
+            else:
+                m.veri_yukle(w, bolum, veri)
         if arm:
             ek = []
             if olc and asama == 'YAZ':
@@ -91,6 +110,10 @@ def kos(w, arm, olc=False):
                 else:
                     c.input(komut)
                 sonuc(ser, p, asama, b'KEMGU-OS kabuk v0\n')
+                if asama == 'BOZUK':
+                    assert ser.read_bytes().count(b'UYARI ayarlar varsayilan, yedek /ayarlar/ayar0.bak') == 1
+            if asama == 'BOZUK':
+                assert ayar_dosyasi(m.Fat(bolum.read()), 'ayar0.bak') == BOZUK['sistem.cfg']
         if asama == 'YAZ':
             fat_oku(m.veri_fat(disk) if arm else m.Fat(bolum.read()), arm)
     print('AYAR274 OK', w.name, flush=True)

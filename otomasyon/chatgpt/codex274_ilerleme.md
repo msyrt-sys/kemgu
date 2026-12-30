@@ -25,3 +25,11 @@ Seçici için görev commit'i kullanıldı. Şemsiye veya tam takım
    kullandım. ARM'de klavye kaydı F11'i siliyordu. İlk FAT'ta tema
    satırı yoktu. Düzeltmeden sonra iki diskte de tema=otomatik.
    Seçici eşlenmemiş yeni dizin için test_tumu önerdi, koşulmadı.
+
+4. 01.34 · CRLF, son satırda LF yok, iki bayt görünüm ve yeni
+   dosyayı eski ayar_coz ile okuma geçti. İlk PC bozuk dosya testi
+   komşu saat satırını bekledi, fakat çekirdek dosyayı açılışta
+   ayar0.bak olarak yedeklemişti. Yedek baytları ve tek seri uyarı
+   ayrıca doğrulandı. ARM64 geçerli saat ve ölçeği korudu. İki
+   bildirim turunda bir masaüstü uyarısı. 6 açılış 38,35 sn.
+   x86_64 ELF 1.564.816. Seçici test_tumu önerdi.
