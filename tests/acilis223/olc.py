@@ -18,8 +18,8 @@ from surec_kahin import SurecConsole
 
 ARM = '_start kdl_mmu_kur main ko_virtio_kur ab_acilis kgic_kur ko_fat_kabuk av_oturum_baslat av_kabuk av_elf_baslat'
 PC = ('uefi_entry main uefi_bellek_kur_ic uefi_acpi_dok ps2_kesme_kur ke_kur bd_xsur_ortak '
-      'bd_baglanti_bekle bd_usb_diskleri kd_bagla_bas ag_kur ag_ntp_kur kabuk kd_acilis_kaydi '
-      'ks_ses_kesfet kd_esp_donanim ke_kabuk_hazir ks_masa_baslat kxs_hazirla')
+      'bd_baglanti_bekle bd_usb_diskleri kd_bagla_bas kabuk kd_acilis_kaydi '
+      'kd_esp_donanim ke_kabuk_hazir ks_masa_baslat kxs_hazirla')
 MASA = 'elf._start elf.kullanici_main elf.masa_yurut'
 BEKLE = {'kem_bekle_us', 'bm_gc_olay_bekle', 'dma_soluklan', 'kap_pit_bekle',
          'bd_zil_bekle', 'smp_gecik_us', 'ag_i219_bekle', 'kbk_bekle', 'ps2_kesme_bekle'}
@@ -62,6 +62,9 @@ def oku(w, adim, liste):
             iz.append((adim[i], deger))
     assert [ad for ad, _ in iz] == adim, (adim, iz)
     assert sum(n for n, _ in sicak) == iz[-1][1][0] and sicak
+    if 'uefi_entry' in adim:
+        erken = {ad for _, ad in sicak} & {'ag_kur', 'ag_pci_kur', 'ks_ses_kesfet', 'hda_kesfet'}
+        assert not erken, ('ilk kareden önce sürücü', erken)
     sonuc = {}
     for (ad, bas), (_, son) in zip(iz, iz[1:]):
         n, ns, b, bs = (s-t for s, t in zip(son, bas))
@@ -94,6 +97,11 @@ def olc(w, arm, cekirdek, masa, aygit=AG+SES):
             c = SurecConsole(w, q, p, ser)
             hucre(c, *baslik(), 'Terminal 1', arka=ODAK)
             bekle('ilk olay', (w/'iz').read_bytes, lambda b: b'\n# ' in b, sure=4, surec=c.p)
+            # İlk kareden sonra da iki sürücü bağlanmalı. Donanım tanısı
+            # isteyen kâhinler bu yolu kullanmaz.
+            bekle('ağ ve ses bağlı', lambda: (sayac(q, w, c.symbols['ag_model'], 4),
+                                               sayac(q, w, c.symbols['ses_hda_pci'], 4)),
+                  lambda v: all(v), sure=8, surec=p)
             q.call('stop')
             heap, bos = c.heap(), c.bos_cerceve()
     print('ARM64' if arm else 'x86_64', 'heap', heap, 'boş çerçeve', bos)

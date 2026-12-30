@@ -5,3 +5,5 @@ Taban `h0/k118-onar` = `644a6c0e1`, görev `24457c38c`. Yerel dal `codex/dalga22
 1. 09.29 · ARM64 ve x86_64, gerçek masaüstü, iki PSF denetimi, QMP heap ve boş çerçeve. ARM ana kapısı geçti. İlk ARM ölçümünde ortak olay işlevi çağrılmadı, iz sonu denetimi kırmızı oldu. Gerçek EL0 hizmet girişini kullanınca iki ölçüm de geçti. Seçici eşlenmemiş ölçüm dosyalarına tam takım istedi.
 
 2. 09.31 · SuperSpeed devir adımı 37,142 → 7,038 ms, bekleme 2.016.864 → 380 komut. USB 2.0 ve karışık yapı geri dönüşü korundu. Port deneyi ve üç mevcut xHCI testi geçti. İlk geçici bozmada gc_bos ithali eksikti, onu saymadım. Derlenen üç bozma (karışık hat, PLS, PED maskesi) sırasıyla çıkış 4, 8, 7 ile kırmızı. Seçim tam takım. Köprü başlatıldı.
+
+3. 09.34 · Yerel, bağımsız ESP oturumunda ilk olay isteğinden önce ag_kur ve ks_ses_kesfet çağrısı yok. PSF ve sonrasında QMP üzerinden e1000 + HDA bağlanması geçti. Eski sırayı bekleyen kâhin değişiklikte kırmızıydı. Tanı, yapılandırılmış kurulum ve betik bağımlılıkları eşzamanlı kalıyor. Seçici tam takım. Köprü kart + 323 geçti.
