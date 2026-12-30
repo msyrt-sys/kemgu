@@ -44,3 +44,27 @@ tutuyorum. Yalnızca `build/` altındaki kopyaya uygulanıyorlar. Ürün değiş
    iç sınama 0 yerine 14 verdi. İlk LTO ikilisi henüz bağlanırken elle
    başlatılan ek denetim çalıştırma izni bulamadı. Bağlamanın başarı kaydı
    geldikten sonra yeniden çalıştı. Yedi bozma 14/19/21/32/41/46/51 verdi.
+
+## Son aday ve kapanış
+
+İlk ve son bileşimin her birinde 5 750 kaynak × 3 hedef, 17 250 çift
+geçti. Son sürüm 372 768 IR satırında sabit nokta, 754 tanıda eşlik
+(624 hatalı örnek), yedi derlenebilir bozma ve iki altın tabloyu geçti.
+[Ölçümler, yama sırası, yazıcılar ve bellek sınırı](../../docs/drivers/codex250_bulgular.md).
+Son sürümde en kısa süreler derleyicide %3,16, masaüstünde %6,12 azaldı.
+Derleyicinin tepe belleği 3 424 KiB arttı. Deney kopyalarının günlükleri
+yerelde `build/d250.aR6mP8/` altında. Başlangıç 30 Aralık 2026 19.18 TSİ.
+
+Paralel koşum eki nedeniyle her bölümde kendi ölçümlerini çalıştırdım.
+Seçili koşumu bir kez başlattım, bölüm başına tekrarlamadım. İlk harita
+altı kapı seçti. Sonraki mk kaydıyla eklenen köprü ve senaryo167 ayrıca
+geçti. Yeni kısa kapı tek başına da çalıştırıldı. Tam, geniş ve dayanıklılık
+takımları çalıştırılmadı. Altın sonuç kapısında QEMU süreçlerini yerel
+`flock` ile sıraya aldım. Derleyici kurulumları eski tohumla yapıldı.
+Dal değişmedi, push, PR, birleştirme ve rebase yapılmadı.
+
+İlk `calistir_sabotaj158` envanterin bayat olduğunu bildirdi (rc 2).
+Yüzey haritasının yazmasız kontrolünde tek değişiklik 479 → 480 kapıydı.
+Dalga 250 envanteri yalnız başlık içerir. Belge aracı yalnız kökteki ve
+`belgeler/` altındaki Markdown dosyalarını sayıyor, bu kümeye yeni belge
+eklenmedi.
