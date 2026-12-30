@@ -1,0 +1,57 @@
+"""Ayrı kaynak kopyasındaki bozmalar derlenmeli ve yalnız beklenen nedenle düşmeli."""
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+sys.path.insert(0, 'tests/ag196')
+from boz import boz, dene
+
+D = Path(__file__).resolve().parent
+
+
+def oku(p):
+    return Path(p).read_text(encoding='utf-8')
+
+
+def aes(w):
+    # Dört farklı şerit. İlk tur öncesinde düz metin ^ anahtar
+    # 0..255 değerlerinin hepsini içerir.
+    kod = oku('drivers/blok/aes_xts.kem') + '\n' + oku(D/'dort.kem.in')
+    yardim = oku('tests/drivers/kripto/dalga39_gcm_test.kem.in')
+    kod += yardim[yardim.index('işlev hex_deger'):yardim.index('işlev reddet')]
+    kod += 'işlev main() -> tam32 {\n'
+    for n in (16, 32):
+        k = bytes((i*71+29) % 256 for i in range(n))
+        b = bytes(i ^ k[i % 16] for i in range(256))
+        c = Cipher(algorithms.AES(k), modes.ECB()).encryptor().update(b)
+        kod += f'    eğer değil dort227(hex("{k.hex()}"),hex("{b.hex()}"),hex("{c.hex()}")) {{ ver {n}; }}\n'
+    kod += '    ver 0;\n}\n'
+    boz(w, 'dort', kod, [
+        ('kutu', 't45: dtam64=t42^t41', 't45: dtam64=t42^t40', 16),
+        ('satir', '0x0000030000000300', '0x0000030000000200', 16),
+        ('sutun', 'aes_karsi(d1)^d0^d7;', 'aes_karsi(d1)^d0^d6;', 16),
+        ('ust', 'b7:aes_cift_sozcuk(v,7)', 'b7:aes_cift_sozcuk(v,6)', 16),
+        ('tur256', 'sozcuk==8 ve i%8==4', 'yanlış', 32),
+    ])
+
+
+def ssh(w):
+    kod = oku('drivers/ag/ssh_sifre.kem')+'\n'+oku(D/'sayac.kem.in')
+    boz(w, 'sayac', kod, [
+        ('tasima', 'tasima=v>>32;', 'tasima=v>>31;', 41),
+        ('artis', 'say[j]=v olarak', 'say[j]=(v+1) olarak', 41),
+        ('kalan', 'i=i+16*adet;', 'i=i+16*adet+16;', 41),
+    ])
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Denetimler açık olmalı')
+    with TemporaryDirectory(dir='build', prefix='v227-') as td:
+        w = Path(td)
+        aes(w)
+        ssh(w)
+        for ad in ('ag/ssh_sifre', 'ag/tls_kripto', 'blok/aes_xts'):
+            dene(w, ad.split('/')[1], oku(f'tests/drivers/{ad}_test.kem'))

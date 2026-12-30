@@ -1,7 +1,7 @@
 // RFC 4253 ve OpenSSH ChaCha20-Poly1305 paket koruması.
 kullan drivers::ag::ssh::{ SSH_PAKET_SINIR, ssh_aralik, ssh_dort_oku, ssh_paket_yuku_hizali };
 kullan drivers::ag::ssh_kdf::{ ssh_gizle, ssh_ifsa_bayt, ssh_gizli_sifirla };
-kullan drivers::blok::aes_xts::{ aes_ctr_anahtar, aes_ctr_blok };
+kullan drivers::blok::aes_xts::{ aes_ctr_anahtar, aes_ctr_dort, aes_uclar };
 kullan drivers::ortak::bayt::{ oku_u8 };
 kullan stdlib::kripto::karma::{ hmac_sha256 };
 kullan stdlib::kripto::sifre::{ poly1305_esit, sifre_le32 };
@@ -81,30 +81,41 @@ işlev ssh_chacha_etiket(s: SshSifre, sira: tam64, b: Dizi<dtam8>) -> Dizi<sabit
 işlev ssh_aes_akis(s: SshSifre, b: Dizi<dtam8>) -> Dizi<dtam8> {
     değişken n: tam32=dizi_boyut(b);
     değişken d: Dizi<dtam8> =dizi_olustur(n);
-    değişken w: Dizi<sabitsüre<dtam32>> =ssh_sifre_sozcuk(4);
+    değişken w: Dizi<sabitsüre<dtam32>> =ssh_sifre_sozcuk(16);
+    değişken say: Dizi<sabitsüre<dtam32>> =ssh_sifre_sozcuk(4);
+    değişken j: tam32=0;
+    iken j<4 { say[j]=aes_uclar(sifre_le32(s.iv,j*4)); j=j+1; }
     değişken i: tam32=0;
     iken i<n {
-        değişken j: tam32=0;
-        iken j<4 { w[j]=sifre_le32(s.iv,j*4); j=j+1; }
-        aes_ctr_blok(s.aes,w);
-        // RFC 4344 kipinde sayaç 128 bit büyük uçlu olarak artar.
-        değişken tasima: sabitsüre<dtam32> =sabitsüre_olustur(1 olarak dtam32);
-        j=15;
-        iken j>=0 {
-            değişken bayt: sabitsüre<dtam32> =(s.iv[j] olarak sabitsüre<dtam32>)&sabitsüre_olustur(255 olarak dtam32);
-            değişken v: sabitsüre<dtam32> =bayt+tasima;
-            s.iv[j]=v olarak sabitsüre<dtam8>;
-            tasima=v>>8;
-            j=j-1;
+        değişken adet: tam32=(n-i)/16;
+        eğer adet>4 { adet=4; }
+        değişken blok: tam32=0;
+        iken blok<adet {
+            // RFC 4344: tüm 128 bit büyük uçlu sayaçtır. Taşıma
+            // dört sözcüğü de gezer, son grupta yalnız kullanılan bloklar sayılır.
+            değişken tasima: sabitsüre<dtam64> =sabitsüre_olustur(1 olarak dtam64);
+            j=3;
+            iken j>=0 {
+                w[blok*4+j]=aes_uclar(say[j]);
+                değişken v: sabitsüre<dtam64> =(say[j] olarak sabitsüre<dtam64>)+tasima;
+                say[j]=v olarak sabitsüre<dtam32>;
+                tasima=v>>32;
+                j=j-1;
+            }
+            blok=blok+1;
         }
+        aes_ctr_dort(s.aes,w);
         j=0;
-        iken j<16 {
+        iken j<16*adet {
             değişken a: sabitsüre<dtam32> =w[j/4]>>(8*(j%4));
             dizi_ekle(d,ifşa((a olarak sabitsüre<dtam8>)^sabitsüre_olustur(b[i+j])));
             j=j+1;
         }
-        i=i+16;
+        i=i+16*adet;
     }
+    j=0;
+    iken j<16 { s.iv[j]=(say[j/4]>>(24-8*(j%4))) olarak sabitsüre<dtam8>; j=j+1; }
+    kripto_sil32(say);
     kripto_sil32(w);
     ver d;
 }

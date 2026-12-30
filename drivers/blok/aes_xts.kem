@@ -107,32 +107,311 @@ işlev aes_ctr_genislet(b: Dizi<sabitsüre<dtam32>>,sozcuk: tam32,boy: tam32) ->
         dizi_ekle(k,v^k[i-sozcuk]);
         i=i+1;
     }
-    ver k;
+    // İki blok için aynı anahtarı yan yana koy. Üst yarı da aynı
+    // anahtarı kullanır, dolayısıyla çizelgede tek yarı yeter.
+    değişken d: Dizi<sabitsüre<dtam32>> =dizi_olustur(2*boy);
+    i=0;
+    iken i<boy {
+        değişken p: AesDilim=aes_dilimle(aes_yinele(ifşa(k[i]),ifşa(k[i+1]),ifşa(k[i+2]),ifşa(k[i+3])));
+        dizi_ekle(d,sabitsüre_olustur(p.b0 olarak dtam32));
+        dizi_ekle(d,sabitsüre_olustur(p.b1 olarak dtam32));
+        dizi_ekle(d,sabitsüre_olustur(p.b2 olarak dtam32));
+        dizi_ekle(d,sabitsüre_olustur(p.b3 olarak dtam32));
+        dizi_ekle(d,sabitsüre_olustur(p.b4 olarak dtam32));
+        dizi_ekle(d,sabitsüre_olustur(p.b5 olarak dtam32));
+        dizi_ekle(d,sabitsüre_olustur(p.b6 olarak dtam32));
+        dizi_ekle(d,sabitsüre_olustur(p.b7 olarak dtam32));
+        i=i+4;
+    }
+    i=0;
+    iken i<boy { k[i]=sabitsüre_olustur(0 olarak dtam32); i=i+1; }
+    ver d;
+}
+
+// Dört AES bloğunun 64 baytı, her bit konumu bir sözcük.
+// Her 32 bit yarıda satır başına bir bayt, sütun başına iki bit.
+yapı AesDilim {
+    b0: dtam64; b1: dtam64; b2: dtam64; b3: dtam64;
+    b4: dtam64; b5: dtam64; b6: dtam64; b7: dtam64;
+}
+işlev aes_yinele(a: dtam32,b: dtam32,c: dtam32,d: dtam32) -> AesDilim {
+    ver AesDilim {b0:a olarak dtam64, b1:a olarak dtam64, b2:b olarak dtam64, b3:b olarak dtam64, b4:c olarak dtam64, b5:c olarak dtam64, b6:d olarak dtam64, b7:d olarak dtam64};
+}
+
+// 8×8 bit devriği kendi tersidir. İkişer, dörder ve sekizer
+// bitlik kümelerde karşılıklı yarıları değiştir.
+işlev aes_dilimle(p: AesDilim) -> AesDilim {
+    değişken x0: dtam64=p.b0;
+    değişken x1: dtam64=p.b1;
+    değişken x2: dtam64=p.b2;
+    değişken x3: dtam64=p.b3;
+    değişken x4: dtam64=p.b4;
+    değişken x5: dtam64=p.b5;
+    değişken x6: dtam64=p.b6;
+    değişken x7: dtam64=p.b7;
+    değişken d01: dtam64=((x0>>1)^x1)&0x5555555555555555;
+    x0=x0^(d01<<1); x1=x1^d01;
+    değişken d23: dtam64=((x2>>1)^x3)&0x5555555555555555;
+    x2=x2^(d23<<1); x3=x3^d23;
+    değişken d45: dtam64=((x4>>1)^x5)&0x5555555555555555;
+    x4=x4^(d45<<1); x5=x5^d45;
+    değişken d67: dtam64=((x6>>1)^x7)&0x5555555555555555;
+    x6=x6^(d67<<1); x7=x7^d67;
+    değişken d02: dtam64=((x0>>2)^x2)&0x3333333333333333;
+    x0=x0^(d02<<2); x2=x2^d02;
+    değişken d13: dtam64=((x1>>2)^x3)&0x3333333333333333;
+    x1=x1^(d13<<2); x3=x3^d13;
+    değişken d46: dtam64=((x4>>2)^x6)&0x3333333333333333;
+    x4=x4^(d46<<2); x6=x6^d46;
+    değişken d57: dtam64=((x5>>2)^x7)&0x3333333333333333;
+    x5=x5^(d57<<2); x7=x7^d57;
+    değişken d04: dtam64=((x0>>4)^x4)&0x0f0f0f0f0f0f0f0f;
+    x0=x0^(d04<<4); x4=x4^d04;
+    değişken d15: dtam64=((x1>>4)^x5)&0x0f0f0f0f0f0f0f0f;
+    x1=x1^(d15<<4); x5=x5^d15;
+    değişken d26: dtam64=((x2>>4)^x6)&0x0f0f0f0f0f0f0f0f;
+    x2=x2^(d26<<4); x6=x6^d26;
+    değişken d37: dtam64=((x3>>4)^x7)&0x0f0f0f0f0f0f0f0f;
+    x3=x3^(d37<<4); x7=x7^d37;
+    ver AesDilim {b0:x0, b1:x1, b2:x2, b3:x3, b4:x4, b5:x5, b6:x6, b7:x7};
+}
+
+// Boyar–Peralta AES S-kutusu. x0 en yüksek bit. Doğrusal giriş,
+// çarpım katmanı ve doğrusal çıkışta bellek tablosu yok.
+işlev aes_kutu(p: AesDilim) -> AesDilim {
+    değişken x0: dtam64=p.b7;
+    değişken x1: dtam64=p.b6;
+    değişken x2: dtam64=p.b5;
+    değişken x3: dtam64=p.b4;
+    değişken x4: dtam64=p.b3;
+    değişken x5: dtam64=p.b2;
+    değişken x6: dtam64=p.b1;
+    değişken x7: dtam64=p.b0;
+
+    değişken y14: dtam64=x3^x5;
+    değişken y13: dtam64=x0^x6;
+    değişken y9: dtam64=x0^x3;
+    değişken y8: dtam64=x0^x5;
+    değişken t0: dtam64=x1^x2;
+    değişken y1: dtam64=t0^x7;
+    değişken y4: dtam64=y1^x3;
+    değişken y12: dtam64=y13^y14;
+    değişken y2: dtam64=y1^x0;
+    değişken y5: dtam64=y1^x6;
+    değişken y3: dtam64=y5^y8;
+    değişken t1: dtam64=x4^y12;
+    değişken y15: dtam64=t1^x5;
+    değişken y20: dtam64=t1^x1;
+    değişken y6: dtam64=y15^x7;
+    değişken y10: dtam64=y15^t0;
+    değişken y11: dtam64=y20^y9;
+    değişken y7: dtam64=x7^y11;
+    değişken y17: dtam64=y10^y11;
+    değişken y19: dtam64=y10^y8;
+    değişken y16: dtam64=t0^y11;
+    değişken y21: dtam64=y13^y16;
+    değişken y18: dtam64=x0^y16;
+
+    değişken t2: dtam64=y12&y15;
+    değişken t3: dtam64=y3&y6;
+    değişken t4: dtam64=t3^t2;
+    değişken t5: dtam64=y4&x7;
+    değişken t6: dtam64=t5^t2;
+    değişken t7: dtam64=y13&y16;
+    değişken t8: dtam64=y5&y1;
+    değişken t9: dtam64=t8^t7;
+    değişken t10: dtam64=y2&y7;
+    değişken t11: dtam64=t10^t7;
+    değişken t12: dtam64=y9&y11;
+    değişken t13: dtam64=y14&y17;
+    değişken t14: dtam64=t13^t12;
+    değişken t15: dtam64=y8&y10;
+    değişken t16: dtam64=t15^t12;
+    değişken t17: dtam64=t4^t14;
+    değişken t18: dtam64=t6^t16;
+    değişken t19: dtam64=t9^t14;
+    değişken t20: dtam64=t11^t16;
+    değişken t21: dtam64=t17^y20;
+    değişken t22: dtam64=t18^y19;
+    değişken t23: dtam64=t19^y21;
+    değişken t24: dtam64=t20^y18;
+    değişken t25: dtam64=t21^t22;
+    değişken t26: dtam64=t21&t23;
+    değişken t27: dtam64=t24^t26;
+    değişken t28: dtam64=t25&t27;
+    değişken t29: dtam64=t28^t22;
+    değişken t30: dtam64=t23^t24;
+    değişken t31: dtam64=t22^t26;
+    değişken t32: dtam64=t31&t30;
+    değişken t33: dtam64=t32^t24;
+    değişken t34: dtam64=t23^t33;
+    değişken t35: dtam64=t27^t33;
+    değişken t36: dtam64=t24&t35;
+    değişken t37: dtam64=t36^t34;
+    değişken t38: dtam64=t27^t36;
+    değişken t39: dtam64=t29&t38;
+    değişken t40: dtam64=t25^t39;
+    değişken t41: dtam64=t40^t37;
+    değişken t42: dtam64=t29^t33;
+    değişken t43: dtam64=t29^t40;
+    değişken t44: dtam64=t33^t37;
+    değişken t45: dtam64=t42^t41;
+    değişken z0: dtam64=t44&y15;
+    değişken z1: dtam64=t37&y6;
+    değişken z2: dtam64=t33&x7;
+    değişken z3: dtam64=t43&y16;
+    değişken z4: dtam64=t40&y1;
+    değişken z5: dtam64=t29&y7;
+    değişken z6: dtam64=t42&y11;
+    değişken z7: dtam64=t45&y17;
+    değişken z8: dtam64=t41&y10;
+    değişken z9: dtam64=t44&y12;
+    değişken z10: dtam64=t37&y3;
+    değişken z11: dtam64=t33&y4;
+    değişken z12: dtam64=t43&y13;
+    değişken z13: dtam64=t40&y5;
+    değişken z14: dtam64=t29&y2;
+    değişken z15: dtam64=t42&y9;
+    değişken z16: dtam64=t45&y14;
+    değişken z17: dtam64=t41&y8;
+
+    değişken t46: dtam64=z15^z16;
+    değişken t47: dtam64=z10^z11;
+    değişken t48: dtam64=z5^z13;
+    değişken t49: dtam64=z9^z10;
+    değişken t50: dtam64=z2^z12;
+    değişken t51: dtam64=z2^z5;
+    değişken t52: dtam64=z7^z8;
+    değişken t53: dtam64=z0^z3;
+    değişken t54: dtam64=z6^z7;
+    değişken t55: dtam64=z16^z17;
+    değişken t56: dtam64=z12^t48;
+    değişken t57: dtam64=t50^t53;
+    değişken t58: dtam64=z4^t46;
+    değişken t59: dtam64=z3^t54;
+    değişken t60: dtam64=t46^t57;
+    değişken t61: dtam64=z14^t57;
+    değişken t62: dtam64=t52^t58;
+    değişken t63: dtam64=t49^t58;
+    değişken t64: dtam64=z4^t59;
+    değişken t65: dtam64=t61^t62;
+    değişken t66: dtam64=z1^t63;
+    değişken s0: dtam64=t59^t63;
+    değişken s6: dtam64=t56^~t62;
+    değişken s7: dtam64=t48^~t60;
+    değişken t67: dtam64=t64^t65;
+    değişken s3: dtam64=t53^t66;
+    değişken s4: dtam64=t51^t66;
+    değişken s5: dtam64=t47^t65;
+    değişken s1: dtam64=t64^~s3;
+    değişken s2: dtam64=t55^~t67;
+    ver AesDilim {b0:s7, b1:s6, b2:s5, b3:s4, b4:s3, b5:s2, b6:s1, b7:s0};
+}
+
+// Her satır kendi baytı içinde 0, 2, 4, 6 bit sağa döner.
+işlev aes_satir(x: dtam64) -> dtam64 {
+    ver (x&0x000000ff000000ff)
+        |((x&0x0000fc000000fc00)>>2)|((x&0x0000030000000300)<<6)
+        |((x&0x00f0000000f00000)>>4)|((x&0x000f0000000f0000)<<4)
+        |((x&0xc0000000c0000000)>>6)|((x&0x3f0000003f000000)<<2);
+}
+işlev aes_yan(x: dtam64) -> dtam64 {
+    ver ((x>>8)&0x00ffffff00ffffff)|((x&0x000000ff000000ff)<<24);
+}
+işlev aes_karsi(x: dtam64) -> dtam64 {
+    ver ((x>>16)&0x0000ffff0000ffff)|((x&0x0000ffff0000ffff)<<16);
+}
+işlev aes_tur(p: AesDilim,son: mantıksal) -> AesDilim {
+    değişken a0: dtam64=aes_satir(p.b0);
+    değişken a1: dtam64=aes_satir(p.b1);
+    değişken a2: dtam64=aes_satir(p.b2);
+    değişken a3: dtam64=aes_satir(p.b3);
+    değişken a4: dtam64=aes_satir(p.b4);
+    değişken a5: dtam64=aes_satir(p.b5);
+    değişken a6: dtam64=aes_satir(p.b6);
+    değişken a7: dtam64=aes_satir(p.b7);
+    eğer son { ver AesDilim {b0:a0, b1:a1, b2:a2, b3:a3, b4:a4, b5:a5, b6:a6, b7:a7}; }
+    // MixColumns: d = a ^ yan(a). İkiyle çarpmada x^8 = x^4+x^3+x+1.
+    değişken d0: dtam64=a0^aes_yan(a0);
+    değişken d1: dtam64=a1^aes_yan(a1);
+    değişken d2: dtam64=a2^aes_yan(a2);
+    değişken d3: dtam64=a3^aes_yan(a3);
+    değişken d4: dtam64=a4^aes_yan(a4);
+    değişken d5: dtam64=a5^aes_yan(a5);
+    değişken d6: dtam64=a6^aes_yan(a6);
+    değişken d7: dtam64=a7^aes_yan(a7);
+    değişken v0: dtam64=a0^d0^aes_karsi(d0)^d7;
+    değişken v1: dtam64=a1^d1^aes_karsi(d1)^d0^d7;
+    değişken v2: dtam64=a2^d2^aes_karsi(d2)^d1;
+    değişken v3: dtam64=a3^d3^aes_karsi(d3)^d2^d7;
+    değişken v4: dtam64=a4^d4^aes_karsi(d4)^d3^d7;
+    değişken v5: dtam64=a5^d5^aes_karsi(d5)^d4;
+    değişken v6: dtam64=a6^d6^aes_karsi(d6)^d5;
+    değişken v7: dtam64=a7^d7^aes_karsi(d7)^d6;
+    ver AesDilim {b0:v0, b1:v1, b2:v2, b3:v3, b4:v4, b5:v5, b6:v6, b7:v7};
+}
+
+işlev aes_ikile(x: dtam64) -> dtam64 { ver x|(x<<32); }
+işlev aes_ekle(p: AesDilim,k: Dizi<sabitsüre<dtam32>>,i: tam32) -> AesDilim {
+    değişken v0: dtam64=p.b0^aes_ikile(ifşa(k[i+0]) olarak dtam64);
+    değişken v1: dtam64=p.b1^aes_ikile(ifşa(k[i+1]) olarak dtam64);
+    değişken v2: dtam64=p.b2^aes_ikile(ifşa(k[i+2]) olarak dtam64);
+    değişken v3: dtam64=p.b3^aes_ikile(ifşa(k[i+3]) olarak dtam64);
+    değişken v4: dtam64=p.b4^aes_ikile(ifşa(k[i+4]) olarak dtam64);
+    değişken v5: dtam64=p.b5^aes_ikile(ifşa(k[i+5]) olarak dtam64);
+    değişken v6: dtam64=p.b6^aes_ikile(ifşa(k[i+6]) olarak dtam64);
+    değişken v7: dtam64=p.b7^aes_ikile(ifşa(k[i+7]) olarak dtam64);
+    ver AesDilim {b0:v0, b1:v1, b2:v2, b3:v3, b4:v4, b5:v5, b6:v6, b7:v7};
+}
+
+işlev aes_turlar(k: Dizi<sabitsüre<dtam32>>,g: AesDilim) -> AesDilim {
+    değişken p: AesDilim=aes_ekle(aes_dilimle(g),k,0);
+    değişken i: tam32=8;
+    değişken son: tam32=dizi_boyut(k)-8;
+    iken i<=son {
+        p=aes_ekle(aes_tur(aes_kutu(p),i==son),k,i);
+        i=i+8;
+    }
+    ver aes_dilimle(p);
+}
+
+// Ardışık dört blok, her sütun için alt ve üst yarıda ikişer blok.
+işlev aes_cift_sozcuk(v: Dizi<sabitsüre<dtam32>>,i: tam32) -> dtam64 {
+    ver (ifşa(v[i]) olarak dtam64)|((ifşa(v[i+8]) olarak dtam64)<<32);
+}
+genel işlev aes_ctr_dort(k: Dizi<sabitsüre<dtam32>>,v: Dizi<sabitsüre<dtam32>>) {
+    değişken p: AesDilim=aes_turlar(k,AesDilim {
+        b0:aes_cift_sozcuk(v,0),
+        b1:aes_cift_sozcuk(v,4),
+        b2:aes_cift_sozcuk(v,1),
+        b3:aes_cift_sozcuk(v,5),
+        b4:aes_cift_sozcuk(v,2),
+        b5:aes_cift_sozcuk(v,6),
+        b6:aes_cift_sozcuk(v,3),
+        b7:aes_cift_sozcuk(v,7),
+    });
+    v[0]=sabitsüre_olustur(p.b0 olarak dtam32); v[8]=sabitsüre_olustur((p.b0>>32) olarak dtam32);
+    v[4]=sabitsüre_olustur(p.b1 olarak dtam32); v[12]=sabitsüre_olustur((p.b1>>32) olarak dtam32);
+    v[1]=sabitsüre_olustur(p.b2 olarak dtam32); v[9]=sabitsüre_olustur((p.b2>>32) olarak dtam32);
+    v[5]=sabitsüre_olustur(p.b3 olarak dtam32); v[13]=sabitsüre_olustur((p.b3>>32) olarak dtam32);
+    v[2]=sabitsüre_olustur(p.b4 olarak dtam32); v[10]=sabitsüre_olustur((p.b4>>32) olarak dtam32);
+    v[6]=sabitsüre_olustur(p.b5 olarak dtam32); v[14]=sabitsüre_olustur((p.b5>>32) olarak dtam32);
+    v[3]=sabitsüre_olustur(p.b6 olarak dtam32); v[11]=sabitsüre_olustur((p.b6>>32) olarak dtam32);
+    v[7]=sabitsüre_olustur(p.b7 olarak dtam32); v[15]=sabitsüre_olustur((p.b7>>32) olarak dtam32);
+}
+
+genel işlev aes_uclar(x: sabitsüre<dtam32>) -> sabitsüre<dtam32> {
+    ver (x<<24)|((x&0xff00)<<8)|((x>>8)&0xff00)|(x>>24);
 }
 
 genel işlev aes_ctr_blok(k: Dizi<sabitsüre<dtam32>>,veri: Dizi<sabitsüre<dtam32>>) {
-    değişken a: dtam32=ifşa(veri[0]^k[0]);
-    değişken b: dtam32=ifşa(veri[1]^k[1]);
-    değişken c: dtam32=ifşa(veri[2]^k[2]);
-    değişken d: dtam32=ifşa(veri[3]^k[3]);
-    değişken tur_sayisi: tam32=10;
-    eğer dizi_boyut(k)==60 { tur_sayisi=14; }
-    değişken i: tam32=1;
-    iken i<=tur_sayisi {
-        değişken tur: tam32=i*4;
-        değişken ab: dtam32=aes_kaydir(a,b,c,d);
-        değişken bc: dtam32=aes_kaydir(b,c,d,a);
-        değişken cd: dtam32=aes_kaydir(c,d,a,b);
-        değişken da: dtam32=aes_kaydir(d,a,b,c);
-        a=aes_sutun(ab,ifşa(k[tur]),yanlış,i==tur_sayisi);
-        b=aes_sutun(bc,ifşa(k[tur+1]),yanlış,i==tur_sayisi);
-        c=aes_sutun(cd,ifşa(k[tur+2]),yanlış,i==tur_sayisi);
-        d=aes_sutun(da,ifşa(k[tur+3]),yanlış,i==tur_sayisi);
-        i=i+1;
-    }
-    veri[0]=sabitsüre_olustur(a); veri[1]=sabitsüre_olustur(b);
-    veri[2]=sabitsüre_olustur(c); veri[3]=sabitsüre_olustur(d);
+    değişken p: AesDilim=aes_turlar(k,aes_yinele(ifşa(veri[0]),ifşa(veri[1]),ifşa(veri[2]),ifşa(veri[3])));
+    veri[0]=sabitsüre_olustur(p.b0 olarak dtam32);
+    veri[1]=sabitsüre_olustur(p.b2 olarak dtam32);
+    veri[2]=sabitsüre_olustur(p.b4 olarak dtam32);
+    veri[3]=sabitsüre_olustur(p.b6 olarak dtam32);
 }
+
 genel çıplak işlev aes_blok(k: Dizi<dtam32>,veri: Dizi<dtam32>,ters: mantıksal) {
     değişken tur: tam32=0;
     değişken yon: tam32=4;

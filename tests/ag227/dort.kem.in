@@ -1,0 +1,16 @@
+kullan drivers::kripto::chacha20_poly1305::{ kripto_le };
+işlev dort227(k: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>,c: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    değişken t: Dizi<sabitsüre<dtam32>> =[];
+    eğer dizi_boyut(k)==16 { t=aes_ctr_anahtar(kripto_le(k,0,4)); }
+    değilse { t=aes_ctr_anahtar256(kripto_le(k,0,8)); }
+    değişken i: tam32=0;
+    iken i<256 {
+        değişken v: Dizi<sabitsüre<dtam32>> =kripto_le(b,i,16);
+        değişken e: Dizi<sabitsüre<dtam32>> =kripto_le(c,i,16);
+        aes_ctr_dort(t,v);
+        değişken j: tam32=0;
+        iken j<16 { eğer ifşa(v[j]^e[j])!=0 { ver yanlış; } j=j+1; }
+        i=i+64;
+    }
+    ver doğru;
+}
