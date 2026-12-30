@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::opsiyonel · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::opsiyonel</h1>
+<p><a href="../../stdlib/opsiyonel.kem">Kaynak</a> · 21 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#var_mi">var_mi</a></li>
+<li><a href="#yok_mu">yok_mu</a></li>
+<li><a href="#bos_mu">bos_mu</a></li>
+<li><a href="#ya_da_varsayilan">ya_da_varsayilan</a></li>
+<li><a href="#ilk_var">ilk_var</a></li>
+<li><a href="#her_iki_var">her_iki_var</a></li>
+<li><a href="#esit_mi">esit_mi</a></li>
+<li><a href="#sarmala">sarmala</a></li>
+<li><a href="#bos_olustur">bos_olustur</a></li>
+<li><a href="#harita">harita</a></li>
+<li><a href="#filtre">filtre</a></li>
+<li><a href="#bagla">bagla</a></li>
+<li><a href="#ya_da_cagir">ya_da_cagir</a></li>
+<li><a href="#harita_ya_da">harita_ya_da</a></li>
+<li><a href="#say">say</a></li>
+<li><a href="#harita_tam">harita_tam</a></li>
+<li><a href="#filtre_tam">filtre_tam</a></li>
+<li><a href="#bagla_tam">bagla_tam</a></li>
+<li><a href="#ya_da_cagir_tam">ya_da_cagir_tam</a></li>
+<li><a href="#harita_metin">harita_metin</a></li>
+<li><a href="#filtre_metin">filtre_metin</a></li>
+</ul>
+<article id="var_mi"><h3><a href="#var_mi">var_mi</a></h3>
+<p>opt içinde değer bulunduğunu sınar.</p><pre>genel işlev var_mi&lt;T&gt;(opt: seçimlik&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="dosya.html#var_mi">dosya::var_mi</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yok_mu"><h3><a href="#yok_mu">yok_mu</a></h3>
+<p>opt değerinin hiç olduğunu sınar.</p><pre>genel işlev yok_mu&lt;T&gt;(opt: seçimlik&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bos_mu"><h3><a href="#bos_mu">bos_mu</a></h3>
+<p>yok_mu ile aynı boşluk sınamasını yapar.</p><pre>genel işlev bos_mu&lt;T&gt;(opt: seçimlik&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="dizi.html#bos_mu">dizi::bos_mu</a> <a href="metin.html#bos_mu">metin::bos_mu</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ya_da_varsayilan"><h3><a href="#ya_da_varsayilan">ya_da_varsayilan</a></h3>
+<p>opt doluysa içeriğini, boşsa varsayilan değerini verir.</p><pre>genel işlev ya_da_varsayilan&lt;T&gt;(opt: seçimlik&lt;T&gt;, varsayilan: T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ilk_var"><h3><a href="#ilk_var">ilk_var</a></h3>
+<p>a doluysa a’yı, boşsa b’yi verir.</p><pre>genel işlev ilk_var&lt;T&gt;(a: seçimlik&lt;T&gt;, b: seçimlik&lt;T&gt;) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="her_iki_var"><h3><a href="#her_iki_var">her_iki_var</a></h3>
+<p>a ve b doluysa a’yı verir.</p><pre>genel işlev her_iki_var&lt;T&gt;(a: seçimlik&lt;T&gt;, b: seçimlik&lt;T&gt;) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · En az biri boşsa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="esit_mi"><h3><a href="#esit_mi">esit_mi</a></h3>
+<p>İki seçimliğin etiketini ve varsa içeriğini karşılaştırır.</p><pre>genel işlev esit_mi&lt;T&gt;(a: seçimlik&lt;T&gt;, b: seçimlik&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İçerik eşitliği tanımlı olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="dizi.html#esit_mi">dizi::esit_mi</a> <a href="metin.html#esit_mi">metin::esit_mi</a> <a href="temel-karsilastir.html#esit_mi">temel::karsilastir::esit_mi</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sarmala"><h3><a href="#sarmala">sarmala</a></h3>
+<p>x değerini dolu seçimliğe sarar.</p><pre>genel işlev sarmala&lt;T&gt;(x: T) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş metin de bir değerdir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="metin.html#sarmala">metin::sarmala</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bos_olustur"><h3><a href="#bos_olustur">bos_olustur</a></h3>
+<p>rumuz ile aynı öğe tipinde boş seçimlik oluşturur.</p><pre>genel işlev bos_olustur&lt;T&gt;(rumuz: T) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Her zaman hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="harita"><h3><a href="#harita">harita</a></h3>
+<p>opt doluysa içeriği f ile dönüştürüp sarar.</p><pre>genel işlev harita&lt;T, U&gt;(opt: seçimlik&lt;T&gt;, f: işlev(T) -&gt; U) -&gt; seçimlik&lt;U&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="dizi.html#harita">dizi::harita</a> <a href="sonuc.html#harita">sonuc::harita</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="filtre"><h3><a href="#filtre">filtre</a></h3>
+<p>opt içeriğini yalnız pred sağlanırsa korur.</p><pre>genel işlev filtre&lt;T&gt;(opt: seçimlik&lt;T&gt;, pred: işlev(T) -&gt; mantıksal) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa veya koşul yanlışsa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="dizi.html#filtre">dizi::filtre</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bagla"><h3><a href="#bagla">bagla</a></h3>
+<p>opt doluysa f’nin seçimlik sonucunu doğrudan verir.</p><pre>genel işlev bagla&lt;T, U&gt;(opt: seçimlik&lt;T&gt;, f: işlev(T) -&gt; seçimlik&lt;U&gt;) -&gt; seçimlik&lt;U&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="sonuc.html#bagla">sonuc::bagla</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ya_da_cagir"><h3><a href="#ya_da_cagir">ya_da_cagir</a></h3>
+<p>opt boşsa f’yi çağırır, doluysa içeriğini verir.</p><pre>genel işlev ya_da_cagir&lt;T&gt;(opt: seçimlik&lt;T&gt;, f: işlev() -&gt; T) -&gt; T</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="harita_ya_da"><h3><a href="#harita_ya_da">harita_ya_da</a></h3>
+<p>opt doluysa f ile dönüştürür, boşsa varsayilan değerine döner.</p><pre>genel işlev harita_ya_da&lt;T, U&gt;(opt: seçimlik&lt;T&gt;, varsayilan: U, f: işlev(T) -&gt; U) -&gt; U</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="say"><h3><a href="#say">say</a></h3>
+<p>opt doluysa 1, boşsa 0 verir.</p><pre>genel işlev say&lt;T&gt;(opt: seçimlik&lt;T&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="dizi.html#say">dizi::say</a> <a href="metin.html#say">metin::say</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="harita_tam"><h3><a href="#harita_tam">harita_tam</a></h3>
+<p>opt içindeki sayıyı f ile dönüştürür.</p><pre>genel işlev harita_tam(opt: seçimlik&lt;tam32&gt;, f: işlev(tam32) -&gt; tam32) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="filtre_tam"><h3><a href="#filtre_tam">filtre_tam</a></h3>
+<p>opt içindeki sayıyı yalnız pred sağlanırsa korur.</p><pre>genel işlev filtre_tam(opt: seçimlik&lt;tam32&gt;, pred: işlev(tam32) -&gt; mantıksal) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa veya koşul yanlışsa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bagla_tam"><h3><a href="#bagla_tam">bagla_tam</a></h3>
+<p>opt içindeki sayı için f’nin seçimlik sonucunu verir.</p><pre>genel işlev bagla_tam(opt: seçimlik&lt;tam32&gt;, f: işlev(tam32) -&gt; seçimlik&lt;tam32&gt;) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ya_da_cagir_tam"><h3><a href="#ya_da_cagir_tam">ya_da_cagir_tam</a></h3>
+<p>opt boşsa f’yi çağırır, doluysa sayıyı verir.</p><pre>genel işlev ya_da_cagir_tam(opt: seçimlik&lt;tam32&gt;, f: işlev() -&gt; tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="harita_metin"><h3><a href="#harita_metin">harita_metin</a></h3>
+<p>opt içindeki metni f ile dönüştürür.</p><pre>genel işlev harita_metin(opt: seçimlik&lt;metin&gt;, f: işlev(metin) -&gt; metin) -&gt; seçimlik&lt;metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="filtre_metin"><h3><a href="#filtre_metin">filtre_metin</a></h3>
+<p>opt içindeki metni yalnız pred sağlanırsa korur.</p><pre>genel işlev filtre_metin(opt: seçimlik&lt;metin&gt;, pred: işlev(metin) -&gt; mantıksal) -&gt; seçimlik&lt;metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa veya koşul yanlışsa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Boş değerle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Boş değerle çalışma</h2>
+<div class="baglar"><a href="#var_mi">var_mi</a> <a href="#yok_mu">yok_mu</a> <a href="#bos_mu">bos_mu</a> <a href="#ya_da_varsayilan">ya_da_varsayilan</a> <a href="#ilk_var">ilk_var</a> <a href="#her_iki_var">her_iki_var</a> <a href="#esit_mi">esit_mi</a> <a href="#sarmala">sarmala</a> <a href="#bos_olustur">bos_olustur</a> <a href="#harita">harita</a> <a href="#filtre">filtre</a> <a href="#bagla">bagla</a> <a href="#ya_da_cagir">ya_da_cagir</a> <a href="#harita_ya_da">harita_ya_da</a> <a href="#say">say</a> <a href="#harita_tam">harita_tam</a> <a href="#filtre_tam">filtre_tam</a> <a href="#bagla_tam">bagla_tam</a> <a href="#ya_da_cagir_tam">ya_da_cagir_tam</a> <a href="#harita_metin">harita_metin</a> <a href="#filtre_metin">filtre_metin</a></div>
+<pre class="program"><code>kullan stdlib::opsiyonel::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev metin_sec(x: seçimlik&lt;metin&gt;) {
+    eşleş x { değer(s) =&gt; { yazdir_metin(s); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev tek(n: tam32) -&gt; mantıksal { ver n % 2 != 0; }
+işlev artir(n: tam32) -&gt; tam32 { ver n + 1; }
+işlev iki(n: tam32) -&gt; seçimlik&lt;tam32&gt; { ver değer(n * 2); }
+işlev yedek() -&gt; tam32 { ver 7; }
+işlev ekle(s: metin) -&gt; metin { ver metin_birlestir(s, &quot;!&quot;); }
+işlev kisa(s: metin) -&gt; mantıksal { ver metin_uzunluk(s) &lt; 3; }
+işlev main() -&gt; tam32 {
+    değişken a: seçimlik&lt;tam32&gt; = sarmala(3);
+    değişken b: seçimlik&lt;tam32&gt; = bos_olustur(0);
+    durum(var_mi(a));
+    durum(yok_mu(b));
+    durum(bos_mu(a));
+    yazdir_tam(ya_da_varsayilan(b, 9));
+    secim(ilk_var(b, a));
+    secim(her_iki_var(a, sarmala(7)));
+    durum(esit_mi(a, b));
+    yazdir_tam(say(a));
+    secim(harita(a, artir));
+    secim(filtre(a, tek));
+    secim(bagla(a, iki));
+    yazdir_tam(ya_da_cagir(b, yedek));
+    yazdir_tam(harita_ya_da(a, 0, artir));
+    secim(harita_tam(a, artir));
+    secim(filtre_tam(a, tek));
+    secim(bagla_tam(a, iki));
+    yazdir_tam(ya_da_cagir_tam(b, yedek));
+    değişken s: seçimlik&lt;metin&gt; = değer(&quot;su&quot;);
+    metin_sec(harita_metin(s, ekle));
+    metin_sec(filtre_metin(s, kisa));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>evet
+evet
+hayır
+9
+3
+3
+hayır
+1
+4
+3
+6
+7
+4
+4
+3
+6
+7
+su!
+su
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

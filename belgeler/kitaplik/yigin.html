@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::yigin · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::yigin</h1>
+<p><a href="../../stdlib/yigin.kem">Kaynak</a> · 8 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#yigin_olustur_tam">yigin_olustur_tam</a></li>
+<li><a href="#yigin_olustur_metin">yigin_olustur_metin</a></li>
+<li><a href="#yigin_boyut">yigin_boyut</a></li>
+<li><a href="#yigin_bos_mu">yigin_bos_mu</a></li>
+<li><a href="#yigin_tepe">yigin_tepe</a></li>
+<li><a href="#yigin_it">yigin_it</a></li>
+<li><a href="#yigin_cek">yigin_cek</a></li>
+<li><a href="#yigin_temizle">yigin_temizle</a></li>
+</ul>
+<article id="yigin_olustur_tam"><h3><a href="#yigin_olustur_tam">yigin_olustur_tam</a></h3>
+<p>Tam sayılar için boş bir yığın oluşturur.</p><pre>genel işlev yigin_olustur_tam() -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Son kaydı geri alma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yigin_olustur_metin"><h3><a href="#yigin_olustur_metin">yigin_olustur_metin</a></h3>
+<p>Metinler için boş bir yığın oluşturur.</p><pre>genel işlev yigin_olustur_metin() -&gt; Dizi&lt;metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Son kaydı geri alma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yigin_boyut"><h3><a href="#yigin_boyut">yigin_boyut</a></h3>
+<p>Öğe sayısını verir.</p><pre>genel işlev yigin_boyut&lt;T&gt;(y: Dizi&lt;T&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Son kaydı geri alma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yigin_bos_mu"><h3><a href="#yigin_bos_mu">yigin_bos_mu</a></h3>
+<p>Öğe sayısının sıfır olduğunu sınar.</p><pre>genel işlev yigin_bos_mu&lt;T&gt;(y: Dizi&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Son kaydı geri alma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yigin_tepe"><h3><a href="#yigin_tepe">yigin_tepe</a></h3>
+<p>y yığınına son giren öğeyi okur.</p><pre>genel işlev yigin_tepe&lt;T&gt;(y: Dizi&lt;T&gt;) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Son kaydı geri alma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yigin_it"><h3><a href="#yigin_it">yigin_it</a></h3>
+<p>x’i y yığınının sonuna yerinde ekler.</p><pre>genel işlev yigin_it&lt;T&gt;(y: Dizi&lt;T&gt;, x: T) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Son kaydı geri alma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yigin_cek"><h3><a href="#yigin_cek">yigin_cek</a></h3>
+<p>Son öğeyi atıp kalanları yeni yığına kopyalar.</p><pre>genel işlev yigin_cek&lt;T&gt;(y: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa boş yığın.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Son kaydı geri alma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yigin_temizle"><h3><a href="#yigin_temizle">yigin_temizle</a></h3>
+<p>y ile aynı öğe tipinde yeni bir boş yığın verir.</p><pre>genel işlev yigin_temizle&lt;T&gt;(y: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eski yığın değişmez.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Son kaydı geri alma</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Son kaydı geri alma</h2>
+<div class="baglar"><a href="#yigin_olustur_tam">yigin_olustur_tam</a> <a href="#yigin_olustur_metin">yigin_olustur_metin</a> <a href="#yigin_boyut">yigin_boyut</a> <a href="#yigin_bos_mu">yigin_bos_mu</a> <a href="#yigin_tepe">yigin_tepe</a> <a href="#yigin_it">yigin_it</a> <a href="#yigin_cek">yigin_cek</a> <a href="#yigin_temizle">yigin_temizle</a></div>
+<pre class="program"><code>kullan stdlib::yigin::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev main() -&gt; tam32 {
+    değişken y = yigin_olustur_tam();
+    durum(yigin_bos_mu(yigin_olustur_metin()));
+    y = yigin_it(y, 4);
+    y = yigin_it(y, 6);
+    yazdir_tam(yigin_boyut(y));
+    secim(yigin_tepe(y));
+    liste(yigin_cek(y));
+    durum(yigin_bos_mu(yigin_temizle(y)));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>evet
+2
+6
+4
+evet
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

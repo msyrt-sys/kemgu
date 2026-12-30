@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::kesir · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::kesir</h1>
+<p><a href="../../stdlib/kesir.kem">Kaynak</a> · 14 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#kesir_gecersiz">kesir_gecersiz</a></li>
+<li><a href="#kesir_olustur">kesir_olustur</a></li>
+<li><a href="#kesir_pay">kesir_pay</a></li>
+<li><a href="#kesir_payda">kesir_payda</a></li>
+<li><a href="#kesir_gecerli_mi">kesir_gecerli_mi</a></li>
+<li><a href="#kesir_topla">kesir_topla</a></li>
+<li><a href="#kesir_cikar">kesir_cikar</a></li>
+<li><a href="#kesir_carp">kesir_carp</a></li>
+<li><a href="#kesir_bol">kesir_bol</a></li>
+<li><a href="#kesir_neg">kesir_neg</a></li>
+<li><a href="#kesir_ters">kesir_ters</a></li>
+<li><a href="#kesir_esit_mi">kesir_esit_mi</a></li>
+<li><a href="#kesir_kucuk_mu">kesir_kucuk_mu</a></li>
+<li><a href="#kesir_tam_kisim">kesir_tam_kisim</a></li>
+</ul>
+<article id="kesir_gecersiz"><h3><a href="#kesir_gecersiz">kesir_gecersiz</a></h3>
+<p>Geçersiz kesri temsil eden [0, 0] çiftini kurar.</p><pre>genel işlev kesir_gecersiz() -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İşlemden önce geçerliliği sına.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Pay ve paydayı sadeleştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesir_olustur"><h3><a href="#kesir_olustur">kesir_olustur</a></h3>
+<p>Payı ve paydayı sadeleştirip işareti paya taşır.</p><pre>genel işlev kesir_olustur(pay: tam32, payda: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Payda sıfırsa veya sadeleşmiş sonuç sığmazsa [0, 0].</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Pay ve paydayı sadeleştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesir_pay"><h3><a href="#kesir_pay">kesir_pay</a></h3>
+<p>k çiftinin ilk öğesini okur.</p><pre>genel işlev kesir_pay(k: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa indis paniği.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Pay ve paydayı sadeleştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesir_payda"><h3><a href="#kesir_payda">kesir_payda</a></h3>
+<p>k çiftinin ikinci öğesini okur.</p><pre>genel işlev kesir_payda(k: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İki öğeden kısaysa indis paniği.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Pay ve paydayı sadeleştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesir_gecerli_mi"><h3><a href="#kesir_gecerli_mi">kesir_gecerli_mi</a></h3>
+<p>k’nin iki öğeli ve paydasının pozitif olduğunu sınar.</p><pre>genel işlev kesir_gecerli_mi(k: Dizi&lt;tam32&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sadelik denetlenmez.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Pay ve paydayı sadeleştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesir_topla"><h3><a href="#kesir_topla">kesir_topla</a></h3>
+<p>a ve b kesirlerinin sadeleşmiş toplamını verir.</p><pre>genel işlev kesir_topla(a: Dizi&lt;tam32&gt;, b: Dizi&lt;tam32&gt;) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İki öğe, ara değerler sığmalı. Geçersiz kesir [0,0].</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Pay ve paydayı sadeleştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesir_cikar"><h3><a href="#kesir_cikar">kesir_cikar</a></h3>
+<p>a’dan b’yi çıkarıp sadeleştirir.</p><pre>genel işlev kesir_cikar(a: Dizi&lt;tam32&gt;, b: Dizi&lt;tam32&gt;) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İki öğe, ara değerler sığmalı. Geçersiz kesir [0,0].</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Pay ve paydayı sadeleştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesir_carp"><h3><a href="#kesir_carp">kesir_carp</a></h3>
+<p>a ve b’yi çarpıp sadeleştirir.</p><pre>genel işlev kesir_carp(a: Dizi&lt;tam32&gt;, b: Dizi&lt;tam32&gt;) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İki öğe, ara değerler sığmalı. Geçersiz kesir [0,0].</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Pay ve paydayı sadeleştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesir_bol"><h3><a href="#kesir_bol">kesir_bol</a></h3>
+<p>a’yı b’ye bölüp sadeleştirir.</p><pre>genel işlev kesir_bol(a: Dizi&lt;tam32&gt;, b: Dizi&lt;tam32&gt;) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sıfıra bölmede, geçersiz girdide veya taşmada [0, 0].</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Pay ve paydayı sadeleştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesir_neg"><h3><a href="#kesir_neg">kesir_neg</a></h3>
+<p>a’nın işaretini tersine çevirir.</p><pre>genel işlev kesir_neg(a: Dizi&lt;tam32&gt;) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İki öğe, ara değerler sığmalı. Geçersiz kesir [0,0].</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Pay ve paydayı sadeleştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesir_ters"><h3><a href="#kesir_ters">kesir_ters</a></h3>
+<p>a’nın çarpma tersini verir.</p><pre>genel işlev kesir_ters(a: Dizi&lt;tam32&gt;) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sıfırda, geçersiz girdide veya taşmada [0, 0].</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Pay ve paydayı sadeleştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesir_esit_mi"><h3><a href="#kesir_esit_mi">kesir_esit_mi</a></h3>
+<p>a ve b’nin paylarını ve paydalarını ayrı ayrı karşılaştırır.</p><pre>genel işlev kesir_esit_mi(a: Dizi&lt;tam32&gt;, b: Dizi&lt;tam32&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Önce sadeleştir, geçersiz girdide yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Pay ve paydayı sadeleştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesir_kucuk_mu"><h3><a href="#kesir_kucuk_mu">kesir_kucuk_mu</a></h3>
+<p>Çapraz çarpımlarla a’nın b’den küçük olduğunu sınar.</p><pre>genel işlev kesir_kucuk_mu(a: Dizi&lt;tam32&gt;, b: Dizi&lt;tam32&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz girdide yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Pay ve paydayı sadeleştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kesir_tam_kisim"><h3><a href="#kesir_tam_kisim">kesir_tam_kisim</a></h3>
+<p>a’nın tam kısmını sıfıra doğru keser.</p><pre>genel işlev kesir_tam_kisim(a: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz girdide 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Pay ve paydayı sadeleştirme</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Pay ve paydayı sadeleştirme</h2>
+<div class="baglar"><a href="#kesir_gecersiz">kesir_gecersiz</a> <a href="#kesir_olustur">kesir_olustur</a> <a href="#kesir_pay">kesir_pay</a> <a href="#kesir_payda">kesir_payda</a> <a href="#kesir_gecerli_mi">kesir_gecerli_mi</a> <a href="#kesir_topla">kesir_topla</a> <a href="#kesir_cikar">kesir_cikar</a> <a href="#kesir_carp">kesir_carp</a> <a href="#kesir_bol">kesir_bol</a> <a href="#kesir_neg">kesir_neg</a> <a href="#kesir_ters">kesir_ters</a> <a href="#kesir_esit_mi">kesir_esit_mi</a> <a href="#kesir_kucuk_mu">kesir_kucuk_mu</a> <a href="#kesir_tam_kisim">kesir_tam_kisim</a></div>
+<pre class="program"><code>kullan stdlib::kesir::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev main() -&gt; tam32 {
+    değişken a = kesir_olustur(2, 4);
+    değişken b = kesir_olustur(1, 3);
+    durum(kesir_gecerli_mi(kesir_gecersiz()));
+    yazdir_tam(kesir_pay(a));
+    yazdir_tam(kesir_payda(a));
+    liste(kesir_topla(a, b));
+    liste(kesir_cikar(a, b));
+    liste(kesir_carp(a, b));
+    liste(kesir_bol(a, b));
+    liste(kesir_neg(a));
+    liste(kesir_ters(a));
+    durum(kesir_esit_mi(a, b));
+    durum(kesir_kucuk_mu(b, a));
+    yazdir_tam(kesir_tam_kisim(a));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>hayır
+1
+2
+5,6
+1,6
+1,6
+3,2
+-1,2
+2,1
+hayır
+evet
+0
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

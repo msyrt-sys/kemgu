@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::kripto::drbg_chacha20 · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::kripto::drbg_chacha20</h1>
+<p><a href="../../stdlib/kripto/drbg_chacha20.kem">Kaynak</a> · 3 genel ad</p>
+<p>Yalnız başvuru. İmzalar kaynaktan, açıklamalar <a href="../../tools/belge/sozlesme.tsv">sözleşme tablosundan</a> gelir.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#RastgeleAygit">RastgeleAygit</a></li>
+<li><a href="#rastgele_aygit_ac">rastgele_aygit_ac</a></li>
+<li><a href="#rastgele_aygit_oku">rastgele_aygit_oku</a></li>
+</ul>
+<article id="RastgeleAygit"><h3><a href="#RastgeleAygit">RastgeleAygit</a></h3>
+<p>Üretici durumu</p><pre>genel yapı RastgeleAygit { akim: işlev(Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;,dtam32,Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;,Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;) -&gt; tam32; anahtar: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;; nonce: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;; onceki: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;; sayac: dtam32; saglikli: mantıksal; onceki_var: mantıksal; }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Alanlar imzada</p>
+<div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
+<article id="rastgele_aygit_ac"><h3><a href="#rastgele_aygit_ac">rastgele_aygit_ac</a></h3>
+<p>Tohumdan üretici kurar</p><pre>genel işlev rastgele_aygit_ac(tohum: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, ozet: işlev(Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;,tam32) -&gt; Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, akim: işlev(Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;,dtam32,Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;,Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;) -&gt; tam32) -&gt; sonuç&lt;RastgeleAygit,metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · hata · Tohum 32…4096, istek 1…4096, sağlık denetimi</p>
+<div class="baglar"><a href="#RastgeleAygit">RastgeleAygit</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="rastgele_aygit_oku"><h3><a href="#rastgele_aygit_oku">rastgele_aygit_oku</a></h3>
+<p>Bayt üretip durumu ilerletir</p><pre>genel işlev rastgele_aygit_oku(d: &amp;değişken RastgeleAygit,n: tam32) -&gt; sonuç&lt;Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;,metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · hata · Tohum 32…4096, istek 1…4096, sağlık denetimi</p>
+<div class="baglar"><a href="#RastgeleAygit">RastgeleAygit</a> <a href="#icerik">İçindekiler</a></div></article>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

@@ -67,3 +67,32 @@ genel işlev ses_ornekle(a: Dizi<tam32>, giris: tam32, cikis: tam32) -> sonuç<D
     }
     ver tamam(d);
 }
+
+/// @başvuru
+/// @ad ses_karistir a ve b örneklerini toplayıp PCM16 sınırlarında doyurur. | Farklı boylar 1, örnek aralığı dışında 2.
+/// @ad ses_suz a dizisini sıfır geçmiş ve Q15 katsayılarla süzüp PCM16 sınırlarında doyurur. | Boş katsayı 1, PCM16 veya Q15 aralığı dışında 2.
+/// @ad ses_ornekle giris hızındaki a dizisini doğrusal ara değerle cikis hızına dönüştürür. | Geçersiz hız veya sığmayan boy 1, PCM16 dışında 2.
+/// @örnek Örnekleri toplama ve süzme
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev sonucu(r: sonuç<Dizi<tam32>, tam32>) {
+///     eşleş r { tamam(d) => { liste(d); } hata(h) => { yazdir_tam(h); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken a: Dizi<tam32> = [100, 200];
+///     sonucu(ses_karistir(a, [10, 32760]));
+///     sonucu(ses_suz(a, [16384]));
+///     sonucu(ses_ornekle(a, 2, 4));
+///     ver 0;
+/// }
+/// @çıktı
+/// 110,32767
+/// 50,100
+/// 100,150,200,200
+/// @son

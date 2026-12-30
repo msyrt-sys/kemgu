@@ -268,3 +268,40 @@ genel işlev tablo_sil(t: Dizi<tam32>, anahtar: tam32) -> mantıksal {
 // AÇIK SORU: otomatik büyütme (rehash) V2 — doluluk oranı 1/2'yi
 // aşınca 2K kapasiteli yeni tabloya taşıma; metin anahtar karma.kem'e
 // karakter erişimi gelince (karma_kova köprüsüyle) bağlanır.
+
+/// @başvuru
+/// @ad tablo_olustur Verilen kapasitede boş bir tam sayı tablosu oluşturur. | Kapasite > 715827882 panik.
+/// @ad tablo_kapasite t tablosunun yuva sayısını verir. | Kurucu düzeninde tablo gerekir.
+/// @ad tablo_boyut t tablosunun dolu yuvalarını sayar. | Kurucu düzeninde tablo gerekir.
+/// @ad tablo_bos_mu t içinde hiç kayıt olmadığını sınar. | Kurucu düzeninde tablo gerekir.
+/// @ad tablo_bul Anahtara karşılık gelen değeri okur. | Yoksa hiç.
+/// @ad tablo_var_mi Anahtarın t içinde olup olmadığını sınar. | Kurucu düzeninde tablo gerekir.
+/// @ad tablo_koy Anahtara deger_yeni değerini yazar, eklerse 1, güncellerse 0 verir. | Doluysa −1.
+/// @ad tablo_sil Anahtarın yuvasını silinmiş olarak işaretler. | Bulunamazsa yanlış.
+/// @örnek Anahtarı güncelleme
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken t = tablo_olustur(4);
+///     yazdir_tam(tablo_kapasite(t));
+///     durum(tablo_bos_mu(t));
+///     yazdir_tam(tablo_koy(t, 3, 8));
+///     yazdir_tam(tablo_koy(t, 3, 9));
+///     yazdir_tam(tablo_boyut(t));
+///     secim(tablo_bul(t, 3));
+///     durum(tablo_var_mi(t, 3));
+///     durum(tablo_sil(t, 3));
+///     ver 0;
+/// }
+/// @çıktı
+/// 4
+/// evet
+/// 1
+/// 0
+/// 1
+/// 9
+/// evet
+/// evet
+/// @son

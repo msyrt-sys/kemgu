@@ -140,3 +140,41 @@ genel işlev grup_benzersiz(a: Dizi<tam32>) -> Dizi<tam32> {
     için x: a { eğer grup_koy(t, x, 1) == 1 { dizi_ekle(b, x); } }
     ver b;
 }
+
+/// @başvuru
+/// @ad Gruplu Tam sayı anahtar ve değerlerini sabit kapasiteli gruplarda tutar. | Alanlar kapalı.
+/// @ad grup_olustur 16 yuvalı gruplarla tablo açar. | En az bir yuva, 715827882 üstü panik.
+/// @ad grup_koy x anahtarına y yazar, eklerse 1, güncellerse 0 verir. | Yer yoksa -1.
+/// @ad grup_bul Anahtarın değerini okur. | Yoksa hiç.
+/// @ad grup_sil Anahtarı siler. | Yoksa yanlış.
+/// @ad grup_var x anahtarının t içinde olup olmadığını sınar. | Yoksa yanlış.
+/// @ad grup_benzersiz İlk görülme sırasıyla tekilleştirir. | Boşta boş dizi.
+/// @örnek Tabloda üyeliği sınama
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken t: Gruplu = grup_olustur(16);
+///     yazdir_tam(grup_koy(t, 3, 8));
+///     secim(grup_bul(t, 3));
+///     durum(grup_sil(t, 3));
+///     durum(grup_var(t, 3));
+///     liste(grup_benzersiz([2, 1, 2]));
+///     ver 0;
+/// }
+/// @çıktı
+/// 1
+/// 8
+/// evet
+/// hayır
+/// 2,1
+/// @son

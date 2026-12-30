@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::matris · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::matris</h1>
+<p><a href="../../stdlib/matris.kem">Kaynak</a> · 11 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#mat_eleman_sayisi">mat_eleman_sayisi</a></li>
+<li><a href="#mat_gecerli_mi">mat_gecerli_mi</a></li>
+<li><a href="#mat_al">mat_al</a></li>
+<li><a href="#mat_yaz">mat_yaz</a></li>
+<li><a href="#mat_olustur">mat_olustur</a></li>
+<li><a href="#mat_birim">mat_birim</a></li>
+<li><a href="#mat_topla">mat_topla</a></li>
+<li><a href="#mat_skaler_carp">mat_skaler_carp</a></li>
+<li><a href="#mat_carp">mat_carp</a></li>
+<li><a href="#mat_transpoze">mat_transpoze</a></li>
+<li><a href="#mat_iz">mat_iz</a></li>
+</ul>
+<article id="mat_eleman_sayisi"><h3><a href="#mat_eleman_sayisi">mat_eleman_sayisi</a></h3>
+<p>Satır sırasıyla saklanan m dizisinin öğelerini sayar.</p><pre>genel işlev mat_eleman_sayisi(m: Dizi&lt;tam32&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa 0.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki satırlık matrisle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mat_gecerli_mi"><h3><a href="#mat_gecerli_mi">mat_gecerli_mi</a></h3>
+<p>m boyunun satir ile sutun çarpımına eşitliğini sınar.</p><pre>genel işlev mat_gecerli_mi(m: Dizi&lt;tam32&gt;, satir: tam32, sutun: tam32) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eksi boyutta yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki satırlık matrisle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mat_al"><h3><a href="#mat_al">mat_al</a></h3>
+<p>sutun genişliğinde m’nin i satırı ve j sütunundaki öğeyi okur.</p><pre>genel işlev mat_al(m: Dizi&lt;tam32&gt;, sutun: tam32, i: tam32, j: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sütun dizinin boyunu bölmüyorsa ya da konum dışarıdaysa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki satırlık matrisle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mat_yaz"><h3><a href="#mat_yaz">mat_yaz</a></h3>
+<p>m’nin i satırı ve j sütununa deger yazar ve aynı diziyi verir.</p><pre>genel işlev mat_yaz(m: Dizi&lt;tam32&gt;, sutun: tam32, i: tam32, j: tam32, deger: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sütun dizinin boyunu bölmüyorsa ya da konum dışarıdaysa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki satırlık matrisle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mat_olustur"><h3><a href="#mat_olustur">mat_olustur</a></h3>
+<p>satir × sutun matrisi deger ile doldurur.</p><pre>genel işlev mat_olustur(satir: tam32, sutun: tam32, deger: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eksi ya da sığmayan boyut panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki satırlık matrisle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mat_birim"><h3><a href="#mat_birim">mat_birim</a></h3>
+<p>n boyutlu kare birim matris oluşturur.</p><pre>genel işlev mat_birim(n: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eksi ya da sığmayan boyut panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki satırlık matrisle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mat_topla"><h3><a href="#mat_topla">mat_topla</a></h3>
+<p>a ile b’nin karşılıklı öğelerini toplar.</p><pre>genel işlev mat_topla(a: Dizi&lt;tam32&gt;, b: Dizi&lt;tam32&gt;) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boylar farklıysa ya da eleman sığmıyorsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki satırlık matrisle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mat_skaler_carp"><h3><a href="#mat_skaler_carp">mat_skaler_carp</a></h3>
+<p>m’nin her öğesini k ile çarpar.</p><pre>genel işlev mat_skaler_carp(m: Dizi&lt;tam32&gt;, k: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eleman sığmıyorsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki satırlık matrisle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mat_carp"><h3><a href="#mat_carp">mat_carp</a></h3>
+<p>m×n boyundaki a ile n×p boyundaki b’yi çarpar.</p><pre>genel işlev mat_carp(a: Dizi&lt;tam32&gt;, b: Dizi&lt;tam32&gt;, m: tam32, n: tam32, p: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boyutlar dizilere uymuyorsa ya da eleman sığmıyorsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki satırlık matrisle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mat_transpoze"><h3><a href="#mat_transpoze">mat_transpoze</a></h3>
+<p>Satır sırasıyla tutulan m’nin satır ve sütunlarını değiştirir.</p><pre>genel işlev mat_transpoze(m: Dizi&lt;tam32&gt;, satir: tam32, sutun: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boyutlar diziye uymuyorsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki satırlık matrisle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="mat_iz"><h3><a href="#mat_iz">mat_iz</a></h3>
+<p>n boyutlu kare m’nin ana köşegenini toplar.</p><pre>genel işlev mat_iz(m: Dizi&lt;tam32&gt;, n: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Dizi n x n değilse ya da sonuç sığmıyorsa panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · İki satırlık matrisle çalışma</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · İki satırlık matrisle çalışma</h2>
+<div class="baglar"><a href="#mat_eleman_sayisi">mat_eleman_sayisi</a> <a href="#mat_gecerli_mi">mat_gecerli_mi</a> <a href="#mat_al">mat_al</a> <a href="#mat_yaz">mat_yaz</a> <a href="#mat_olustur">mat_olustur</a> <a href="#mat_birim">mat_birim</a> <a href="#mat_topla">mat_topla</a> <a href="#mat_skaler_carp">mat_skaler_carp</a> <a href="#mat_carp">mat_carp</a> <a href="#mat_transpoze">mat_transpoze</a> <a href="#mat_iz">mat_iz</a></div>
+<pre class="program"><code>kullan stdlib::matris::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev main() -&gt; tam32 {
+    değişken a = mat_olustur(2, 2, 3);
+    değişken b = mat_birim(2);
+    yazdir_tam(mat_eleman_sayisi(a));
+    durum(mat_gecerli_mi(a, 2, 2));
+    liste(mat_yaz(a, 2, 0, 1, 5));
+    yazdir_tam(mat_al(a, 2, 0, 1));
+    liste(mat_topla(a, b));
+    liste(mat_skaler_carp(a, 2));
+    liste(mat_carp(a, b, 2, 2, 2));
+    liste(mat_transpoze(a, 2, 2));
+    yazdir_tam(mat_iz(a, 2));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>4
+evet
+3,5,3,3
+5
+4,5,3,4
+6,10,6,6
+3,5,3,3
+3,3,5,3
+6
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

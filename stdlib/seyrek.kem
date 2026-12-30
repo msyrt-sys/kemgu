@@ -380,3 +380,36 @@ genel işlev csr_iki_carp(s: Dizi<tam32>, j: Dizi<tam32>, a: Dizi<kesirli64>,
     eğer değil mat_sonlu(c) { ver hata(2); }
     ver tamam(c);
 }
+
+/// @başvuru
+/// @ad mat_blok_carp m×n ve n×p matrislerini bayt bütçesine göre bloklar halinde çarpar, paralel kip satırları böler. | Pozitif m,n,p ve en az 128 bayt, biçim hatası 1, sonlu olmayan sonuç 2.
+/// @ad mat_lu a içindeki n×n blokları kısmi pivotla LU çarpanlarına ayırıp her bloğun sonuna n takas indisi ekler. | k tane n×n blok, biçim hatası 1, tekil veya sonlu olmayan 2.
+/// @ad mat_cholesky a içindeki n×n blokların alt üçgen Cholesky çarpanını verir. | k tane n×n blok, biçim hatası 1, simetri, pozitif tanımlılık veya sonluluk ihlali 2.
+/// @ad mat_coz a içindeki her n×n sistem için b’den bir sağ tarafı LU ile çözer. | k tane n×n blok ve kn değer, biçim hatası 1, tekil veya sonlu olmayan 2.
+/// @ad csr_carp Satır başlangıçları s, sütunları j ve değerleri a olan n sütunlu matrisi p sütunlu yoğun b ile çarpar. | Bozuk biçim veya sırasız sütunlar 1, sonlu olmayan değer 2.
+/// @ad csr_iki_carp İki CSR matrisini (s, j, a) ve (u, k, b) üçlülerinden çarparak p sütunlu yoğun sonuç verir. | Bozuk biçim veya sırasız sütunlar 1, sonlu olmayan değer 2.
+/// @örnek Tek satırlı sistemi çözme
+/// işlev ilk_sayi(r: sonuç<Dizi<kesirli64>, tam32>) {
+///     eşleş r { tamam(d) => { yazdir_tam(d[0] olarak tam32); } hata(h) => { yazdir_tam(-h); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken a: Dizi<kesirli64> = [4.0];
+///     değişken b: Dizi<kesirli64> = [12.0];
+///     ilk_sayi(mat_blok_carp(a, b, 1, 1, 1, 128, yanlış));
+///     ilk_sayi(mat_lu(a, 1, yanlış));
+///     ilk_sayi(mat_cholesky(a, 1, yanlış));
+///     ilk_sayi(mat_coz(a, b, 1, yanlış));
+///     değişken s: Dizi<tam32> = [0, 1];
+///     değişken j: Dizi<tam32> = [0];
+///     ilk_sayi(csr_carp(s, j, a, 1, b, 1));
+///     ilk_sayi(csr_iki_carp(s, j, a, s, j, b, 1));
+///     ver 0;
+/// }
+/// @çıktı
+/// 48
+/// 4
+/// 2
+/// 3
+/// 48
+/// 48
+/// @son

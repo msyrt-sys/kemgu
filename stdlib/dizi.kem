@@ -742,3 +742,221 @@ genel işlev tekrar_eden_mi<T>(xs: Dizi<T>) -> mantıksal {
     }
     ver yanlış;
 }
+
+/// @başvuru
+/// @ad uzunluk xs öğelerini sayar. | Boşsa 0.
+/// @ad bos_mu xs içinde hiç öğe olmadığını sınar. | Boşsa doğru.
+/// @ad dolu_mu xs içinde en az bir öğe olduğunu sınar. | Boşsa yanlış.
+/// @ad ilk xs dizisinin başındaki öğeyi verir. | Yoksa hiç.
+/// @ad son xs dizisinin sonundaki öğeyi verir. | Yoksa hiç.
+/// @ad al xs içinde sıfırdan sayarak i konumunu okur. | Negatif veya boy dışı indiste hiç.
+/// @ad icerir xs içinde hedefe eşit öğe arar. | Yoksa yanlış.
+/// @ad bul xs içinde hedefe eşit ilk öğeyi verir. | Yoksa hiç.
+/// @ad indeks_bul xs içinde hedefe eşit ilk öğenin indisini verir. | Yoksa hiç.
+/// @ad ters_cevir xs öğelerinin sırasını yerinde tersine çevirir. | Boş dizi değişmez.
+/// @ad sirala xs öğelerini yerinde kararlı olarak küçükten büyüğe dizer. | Öğe işleçleri tanımlı olmalı.
+/// @ad indirgeme_tam Soldan başlayıp her sayı için op(birikim, öğe) hesaplar. | Boşsa başlangıç değeri.
+/// @ad toplam_tam xs içindeki sayıları toplar. | Sonuç sığmıyorsa panik.
+/// @ad carpim_tam xs içindeki sayıları çarpar. | Sonuç sığmıyorsa panik.
+/// @ad min_tam xs içindeki en küçük sayıyı bulur. | Yoksa hiç.
+/// @ad maks_tam xs içindeki en büyük sayıyı bulur. | Yoksa hiç.
+/// @ad say_tam pred koşulunu sağlayan sayıları sayar. | Boşsa 0.
+/// @ad tum_mu_tam Her sayının pred koşulunu sağladığını sınar. | Boşsa doğru.
+/// @ad bir_mu_tam En az bir sayının pred koşulunu sağladığını sınar. | Boşsa yanlış.
+/// @ad harita_yerinde_tam xs içindeki her sayıyı f’nin sonucuyla değiştirir. | f her öğede çalışabilmeli.
+/// @ad esit_mi a ve b’nin boyunu ve öğelerini sırayla karşılaştırır. | Öğe işleçleri tanımlı olmalı.
+/// @ad harita Her öğeyi f ile dönüştürüp yeni dizide toplar. | f her öğede çalışabilmeli.
+/// @ad filtre pred koşulunu sağlayan öğeleri sırayla kopyalar. | Eşleşme yoksa boş dizi.
+/// @ad indirgeme Soldan başlayıp her öğe için op(birikim, öğe) hesaplar. | Boşsa başlangıç değeri.
+/// @ad katla_sag Sağdan başlayıp her öğe için op(öğe, birikim) hesaplar. | Boşsa başlangıç değeri.
+/// @ad kopyala xs öğelerinin sığ kopyasını çıkarır. | İç diziler ortak kalabilir.
+/// @ad birlestir_iki a ve b öğelerini bu sırayla yeni diziye kopyalar. | Toplam boy belleğe sığmalı.
+/// @ad benzersiz Her değerin ilk görüldüğü konumu koruyarak tekrarları atar. | Öğe işleçleri tanımlı olmalı.
+/// @ad dilimle bas dahil son hariç aralığı kopyalar. | Sınırlar kırpılır, ters aralık boştur.
+/// @ad al_ilk_n İlk n öğeyi kopyalar. | Boydan büyük n için tümü.
+/// @ad atla_n İlk n öğeden sonrasını kopyalar. | Boydan büyük n için boş dizi.
+/// @ad tekrarla xs öğelerini kez defa art arda kopyalar. | Pozitif olmayan tekrarda boş dizi.
+/// @ad aralik bas dahil son hariç birer artan sayıları üretir. | bas ≥ son ise boş dizi.
+/// @ad aralik_adim bas dahil son hariç adim kadar artan sayıları üretir. | Pozitif olmayan adımda boş dizi.
+/// @ad say pred koşulunu sağlayan öğeleri sayar. | Boşsa 0.
+/// @ad tum_mu Her öğenin pred koşulunu sağladığını sınar. | Boşsa doğru.
+/// @ad bir_mu En az bir öğenin pred koşulunu sağladığını sınar. | Boşsa yanlış.
+/// @ad kesisim a ve b’nin ortak öğelerini a sırasıyla tekrarsız verir. | Öğe işleçleri tanımlı olmalı.
+/// @ad birlesim Önce a sonra b öğelerini ilk görülme sırasıyla tekilleştirir. | Öğe işleçleri tanımlı olmalı.
+/// @ad fark a içinde olup b içinde olmayan öğeleri tekrarsız verir. | Öğe işleçleri tanımlı olmalı.
+/// @ad pozisyonlar Hedefle eşleşen bütün indisleri sırayla verir. | Bulunamazsa boş dizi.
+/// @ad son_n Sondaki n öğeyi sırasını koruyarak kopyalar. | Boydan büyük n için tümü.
+/// @ad say_esit Hedefe eşit öğelerin sayısını verir. | Bulunamazsa 0.
+/// @ad tekrar_eden_mi xs içinde birden fazla görülen değer arar. | Yoksa yanlış.
+/// @örnek Öğe ve indis arasındaki fark
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [3, 2, 3, 4];
+///     yazdir_tam(uzunluk(d));
+///     durum(bos_mu(d));
+///     durum(dolu_mu(d));
+///     secim(ilk(d));
+///     secim(son(d));
+///     secim(al(d, 4));
+///     durum(icerir(d, 2));
+///     secim(bul(d, 2));
+///     secim(indeks_bul(d, 2));
+///     liste(pozisyonlar(d, 3));
+///     yazdir_tam(say_esit(d, 3));
+///     durum(tekrar_eden_mi(d));
+///     ver 0;
+/// }
+/// @çıktı
+/// 4
+/// hayır
+/// evet
+/// 3
+/// 4
+/// yok
+/// evet
+/// 2
+/// 1
+/// 0,2
+/// 2
+/// evet
+/// @son
+/// @örnek Aynı dizi üzerinde değişiklik
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev artir(n: tam32) -> tam32 { ver n + 1; }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [3, 2, 3, 4];
+///     değişken once = kopyala(d);
+///     liste(ters_cevir(d));
+///     liste(sirala(d));
+///     liste(harita_yerinde_tam(d, artir));
+///     durum(esit_mi(once, d));
+///     ver 0;
+/// }
+/// @çıktı
+/// 4,3,2,3
+/// 2,3,3,4
+/// 3,4,4,5
+/// hayır
+/// @son
+/// @örnek Katlama yönünü seçme
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev tek(n: tam32) -> mantıksal { ver n % 2 != 0; }
+/// işlev artir(n: tam32) -> tam32 { ver n + 1; }
+/// işlev topla(a: tam32, b: tam32) -> tam32 { ver a + b; }
+/// işlev cikar(a: tam32, b: tam32) -> tam32 { ver a - b; }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [3, 2, 3, 4];
+///     yazdir_tam(indirgeme_tam(d, 10, topla));
+///     yazdir_tam(toplam_tam(d));
+///     yazdir_tam(carpim_tam(d));
+///     secim(min_tam(d));
+///     secim(maks_tam(d));
+///     yazdir_tam(say_tam(d, tek));
+///     durum(tum_mu_tam(d, tek));
+///     durum(bir_mu_tam(d, tek));
+///     liste(harita(d, artir));
+///     liste(filtre(d, tek));
+///     yazdir_tam(indirgeme(d, 0, cikar));
+///     yazdir_tam(katla_sag(d, 0, cikar));
+///     yazdir_tam(say(d, tek));
+///     durum(tum_mu(d, tek));
+///     durum(bir_mu(d, tek));
+///     ver 0;
+/// }
+/// @çıktı
+/// 22
+/// 12
+/// 72
+/// 2
+/// 4
+/// 2
+/// hayır
+/// evet
+/// 4,3,4,5
+/// 3,3
+/// -12
+/// 0
+/// 2
+/// hayır
+/// evet
+/// @son
+/// @örnek Kesit ve küme işlemleri
+/// işlev liste(d: Dizi<tam32>) {
+///     değişken s = "";
+///     için n: d {
+///         eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s, ","); }
+///         s = metin_birlestir(s, tam_metin(n olarak tam64));
+///     }
+///     yazdir_metin(s);
+/// }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [3, 2, 3, 4];
+///     değişken e: Dizi<tam32> = [3, 5];
+///     liste(birlestir_iki(d, e));
+///     liste(benzersiz(d));
+///     liste(dilimle(d, 1, 3));
+///     liste(al_ilk_n(d, 2));
+///     liste(atla_n(d, 2));
+///     liste(son_n(d, 1));
+///     liste(tekrarla(e, 2));
+///     liste(aralik(2, 5));
+///     liste(aralik_adim(2, 7, 2));
+///     liste(kesisim(d, e));
+///     liste(birlesim(d, e));
+///     liste(fark(d, e));
+///     ver 0;
+/// }
+/// @çıktı
+/// 3,2,3,4,3,5
+/// 3,2,4
+/// 2,3
+/// 3,2
+/// 3,4
+/// 4
+/// 3,5,3,5
+/// 2,3,4
+/// 2,4,6
+/// 3
+/// 3,2,4,5
+/// 2,4
+/// @son
+/// @örnek İki ucu da taşan kesit
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [4, 7];
+///     için x: dilimle(d, -1, 3) { yazdir_tam(x); }
+///     ver 0;
+/// }
+/// @çıktı
+/// 4
+/// 7
+/// @son

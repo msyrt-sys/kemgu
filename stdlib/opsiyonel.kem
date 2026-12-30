@@ -244,3 +244,86 @@ genel işlev filtre_metin(opt: seçimlik<metin>, pred: işlev(metin) -> mantıks
     }
     ver hiç;
 }
+
+/// @başvuru
+/// @ad var_mi opt içinde değer bulunduğunu sınar. | Yok.
+/// @ad yok_mu opt değerinin hiç olduğunu sınar. | Yok.
+/// @ad bos_mu yok_mu ile aynı boşluk sınamasını yapar. | Yok.
+/// @ad ya_da_varsayilan opt doluysa içeriğini, boşsa varsayilan değerini verir. | Yok.
+/// @ad ilk_var a doluysa a’yı, boşsa b’yi verir. | Yoksa hiç.
+/// @ad her_iki_var a ve b doluysa a’yı verir. | En az biri boşsa hiç.
+/// @ad esit_mi İki seçimliğin etiketini ve varsa içeriğini karşılaştırır. | İçerik eşitliği tanımlı olmalı.
+/// @ad sarmala x değerini dolu seçimliğe sarar. | Boş metin de bir değerdir.
+/// @ad bos_olustur rumuz ile aynı öğe tipinde boş seçimlik oluşturur. | Her zaman hiç.
+/// @ad harita opt doluysa içeriği f ile dönüştürüp sarar. | Yoksa hiç.
+/// @ad filtre opt içeriğini yalnız pred sağlanırsa korur. | Boşsa veya koşul yanlışsa hiç.
+/// @ad bagla opt doluysa f’nin seçimlik sonucunu doğrudan verir. | Yoksa hiç.
+/// @ad ya_da_cagir opt boşsa f’yi çağırır, doluysa içeriğini verir. | Yok.
+/// @ad harita_ya_da opt doluysa f ile dönüştürür, boşsa varsayilan değerine döner. | Yok.
+/// @ad say opt doluysa 1, boşsa 0 verir. | Yok.
+/// @ad harita_tam opt içindeki sayıyı f ile dönüştürür. | Yoksa hiç.
+/// @ad filtre_tam opt içindeki sayıyı yalnız pred sağlanırsa korur. | Boşsa veya koşul yanlışsa hiç.
+/// @ad bagla_tam opt içindeki sayı için f’nin seçimlik sonucunu verir. | Yoksa hiç.
+/// @ad ya_da_cagir_tam opt boşsa f’yi çağırır, doluysa sayıyı verir. | Yok.
+/// @ad harita_metin opt içindeki metni f ile dönüştürür. | Yoksa hiç.
+/// @ad filtre_metin opt içindeki metni yalnız pred sağlanırsa korur. | Boşsa veya koşul yanlışsa hiç.
+/// @örnek Boş değerle çalışma
+/// işlev durum(b: mantıksal) { eğer b { yazdir_metin("evet"); } değilse { yazdir_metin("hayır"); } }
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev metin_sec(x: seçimlik<metin>) {
+///     eşleş x { değer(s) => { yazdir_metin(s); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev tek(n: tam32) -> mantıksal { ver n % 2 != 0; }
+/// işlev artir(n: tam32) -> tam32 { ver n + 1; }
+/// işlev iki(n: tam32) -> seçimlik<tam32> { ver değer(n * 2); }
+/// işlev yedek() -> tam32 { ver 7; }
+/// işlev ekle(s: metin) -> metin { ver metin_birlestir(s, "!"); }
+/// işlev kisa(s: metin) -> mantıksal { ver metin_uzunluk(s) < 3; }
+/// işlev main() -> tam32 {
+///     değişken a: seçimlik<tam32> = sarmala(3);
+///     değişken b: seçimlik<tam32> = bos_olustur(0);
+///     durum(var_mi(a));
+///     durum(yok_mu(b));
+///     durum(bos_mu(a));
+///     yazdir_tam(ya_da_varsayilan(b, 9));
+///     secim(ilk_var(b, a));
+///     secim(her_iki_var(a, sarmala(7)));
+///     durum(esit_mi(a, b));
+///     yazdir_tam(say(a));
+///     secim(harita(a, artir));
+///     secim(filtre(a, tek));
+///     secim(bagla(a, iki));
+///     yazdir_tam(ya_da_cagir(b, yedek));
+///     yazdir_tam(harita_ya_da(a, 0, artir));
+///     secim(harita_tam(a, artir));
+///     secim(filtre_tam(a, tek));
+///     secim(bagla_tam(a, iki));
+///     yazdir_tam(ya_da_cagir_tam(b, yedek));
+///     değişken s: seçimlik<metin> = değer("su");
+///     metin_sec(harita_metin(s, ekle));
+///     metin_sec(filtre_metin(s, kisa));
+///     ver 0;
+/// }
+/// @çıktı
+/// evet
+/// evet
+/// hayır
+/// 9
+/// 3
+/// 3
+/// hayır
+/// 1
+/// 4
+/// 3
+/// 6
+/// 7
+/// 4
+/// 4
+/// 3
+/// 6
+/// 7
+/// su!
+/// su
+/// @son

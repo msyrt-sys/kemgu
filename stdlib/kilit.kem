@@ -49,3 +49,21 @@ genel işlev yok_et(k: Kilit) -> tam32 {
     kilit_yok(k.h);
     ver 0;
 }
+
+/// @başvuru
+/// @ad Kilit Karşılıklı dışlama için kullanılan tutamacı taşır. | Kullanımdan sonra bir kez yok et.
+/// @ad olustur Kilit oluşturur. | Canlı tutamaç, silerken bekleyen olmamalı.
+/// @ad kilitle k kilidini alıp f’yi çalıştırır, kilidi bırakıp sonucu verir. | Kilit alınana kadar bekler, f aynı kilidi yeniden almamalı.
+/// @ad yok_et Kilidi bırakıp siler. | Canlı tutamaç, silerken bekleyen olmamalı.
+/// @örnek Bir işlevi koruma altında çağırma
+/// işlev hesap() -> tam32 { ver 2 * 3; }
+/// işlev main() -> tam32 {
+///     değişken k: Kilit = olustur();
+///     yazdir_tam(kilitle(k, hesap));
+///     yazdir_tam(yok_et(k));
+///     ver 0;
+/// }
+/// @çıktı
+/// 6
+/// 0
+/// @son

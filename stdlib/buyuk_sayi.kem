@@ -235,3 +235,39 @@ genel işlev buyuk_bol(a: Dizi<tam32>, b: Dizi<tam32>) -> sonuç<Dizi<tam32>, ta
     }
     ver tamam(buyuk_isaret(d,a[0]*b[0]));
 }
+
+/// @başvuru
+/// @ad buyuk_oku s metnini işaret ve küçükten büyüğe 10⁹ tabanlı basamaklara ayırır. | İsteğe bağlı işaretten sonra ASCII rakamları gerekir, aksi halde hata 1.
+/// @ad buyuk_yaz Kanonik ondalık metni verir. | Bozuk gösterim 1, boy sınırı 3.
+/// @ad buyuk_topla a ile b’nin işaretli toplamını verir. | Bozuk gösterim 1, boy sınırı 3.
+/// @ad buyuk_carp a ile b’nin işaretli çarpımını verir. | Bozuk gösterim 1, boy sınırı 3.
+/// @ad buyuk_bol a’nın b’ye bölümünü sıfıra doğru keser. | Bozuk gösterim 1, sıfıra bölme 2.
+/// @örnek On basamaklı sayı ile işlem
+/// işlev goster(r: sonuç<Dizi<tam32>, tam32>) {
+///     eşleş r {
+///         hata(h) => { yazdir_tam(h); }
+///         tamam(d) => {
+///             eşleş buyuk_yaz(d) {
+///                 tamam(s) => { yazdir_metin(s); }
+///                 hata(h) => { yazdir_tam(h); }
+///             }
+///         }
+///     }
+/// }
+/// işlev main() -> tam32 {
+///     eşleş buyuk_oku("3000000001") {
+///         hata(h) => { ver h; }
+///         tamam(a) => {
+///             değişken b: Dizi<tam32> = [1, 3];
+///             goster(buyuk_topla(a, b));
+///             goster(buyuk_carp(a, b));
+///             goster(buyuk_bol(a, b));
+///         }
+///     }
+///     ver 0;
+/// }
+/// @çıktı
+/// 3000000004
+/// 9000000003
+/// 1000000000
+/// @son

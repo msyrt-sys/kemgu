@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::kuyruk · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::kuyruk</h1>
+<p><a href="../../stdlib/kuyruk.kem">Kaynak</a> · 7 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#kuyruk_olustur_tam">kuyruk_olustur_tam</a></li>
+<li><a href="#kuyruk_olustur_metin">kuyruk_olustur_metin</a></li>
+<li><a href="#kuyruk_boyut">kuyruk_boyut</a></li>
+<li><a href="#kuyruk_bos_mu">kuyruk_bos_mu</a></li>
+<li><a href="#kuyruk_on">kuyruk_on</a></li>
+<li><a href="#kuyruk_ekle">kuyruk_ekle</a></li>
+<li><a href="#kuyruk_cikar">kuyruk_cikar</a></li>
+</ul>
+<article id="kuyruk_olustur_tam"><h3><a href="#kuyruk_olustur_tam">kuyruk_olustur_tam</a></h3>
+<p>Tam sayılar için boş bir kuyruk oluşturur.</p><pre>genel işlev kuyruk_olustur_tam() -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öndeki kaydı çıkarma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kuyruk_olustur_metin"><h3><a href="#kuyruk_olustur_metin">kuyruk_olustur_metin</a></h3>
+<p>Metinler için boş bir kuyruk oluşturur.</p><pre>genel işlev kuyruk_olustur_metin() -&gt; Dizi&lt;metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öndeki kaydı çıkarma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kuyruk_boyut"><h3><a href="#kuyruk_boyut">kuyruk_boyut</a></h3>
+<p>Öğe sayısını verir.</p><pre>genel işlev kuyruk_boyut&lt;T&gt;(k: Dizi&lt;T&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öndeki kaydı çıkarma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kuyruk_bos_mu"><h3><a href="#kuyruk_bos_mu">kuyruk_bos_mu</a></h3>
+<p>Öğe sayısının sıfır olduğunu sınar.</p><pre>genel işlev kuyruk_bos_mu&lt;T&gt;(k: Dizi&lt;T&gt;) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öndeki kaydı çıkarma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kuyruk_on"><h3><a href="#kuyruk_on">kuyruk_on</a></h3>
+<p>k kuyruğuna ilk giren öğeyi okur.</p><pre>genel işlev kuyruk_on&lt;T&gt;(k: Dizi&lt;T&gt;) -&gt; seçimlik&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öndeki kaydı çıkarma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kuyruk_ekle"><h3><a href="#kuyruk_ekle">kuyruk_ekle</a></h3>
+<p>x’i k kuyruğunun sonuna yerinde ekler.</p><pre>genel işlev kuyruk_ekle&lt;T&gt;(k: Dizi&lt;T&gt;, x: T) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öndeki kaydı çıkarma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kuyruk_cikar"><h3><a href="#kuyruk_cikar">kuyruk_cikar</a></h3>
+<p>İlk öğeyi atıp kalanları yeni kuyruğa kopyalar.</p><pre>genel işlev kuyruk_cikar&lt;T&gt;(k: Dizi&lt;T&gt;) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşsa boş kuyruk.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Öndeki kaydı çıkarma</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Öndeki kaydı çıkarma</h2>
+<div class="baglar"><a href="#kuyruk_olustur_tam">kuyruk_olustur_tam</a> <a href="#kuyruk_olustur_metin">kuyruk_olustur_metin</a> <a href="#kuyruk_boyut">kuyruk_boyut</a> <a href="#kuyruk_bos_mu">kuyruk_bos_mu</a> <a href="#kuyruk_on">kuyruk_on</a> <a href="#kuyruk_ekle">kuyruk_ekle</a> <a href="#kuyruk_cikar">kuyruk_cikar</a></div>
+<pre class="program"><code>kullan stdlib::kuyruk::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev main() -&gt; tam32 {
+    değişken k = kuyruk_olustur_tam();
+    durum(kuyruk_bos_mu(kuyruk_olustur_metin()));
+    k = kuyruk_ekle(k, 4);
+    k = kuyruk_ekle(k, 6);
+    yazdir_tam(kuyruk_boyut(k));
+    secim(kuyruk_on(k));
+    liste(kuyruk_cikar(k));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>evet
+2
+4
+6
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::ag · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::ag</h1>
+<p><a href="../../stdlib/ag.kem">Kaynak</a> · 7 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#Baglanti">Baglanti</a></li>
+<li><a href="#baglan">baglan</a></li>
+<li><a href="#gonder">gonder</a></li>
+<li><a href="#AlSonuc">AlSonuc</a></li>
+<li><a href="#zaman_asimi_ayarla">zaman_asimi_ayarla</a></li>
+<li><a href="#al">al</a></li>
+<li><a href="#kapat">kapat</a></li>
+</ul>
+<article id="Baglanti"><h3><a href="#Baglanti">Baglanti</a></h3>
+<p>Açık TCP soketinin tek sahipli tutamacını taşır.</p><pre>genel yapı tekkez Baglanti { h: SoketTutamacı; }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Başarılı işlemin döndürdüğü bağlantıyı kullan, sonunda kapat.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yerel sunucuya X gönderip Y alma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="baglan"><h3><a href="#baglan">baglan</a></h3>
+<p>y yetkisini tüketip host ve port ile TCP bağlantısı açar.</p><pre>genel işlev baglan(y: yetki&lt;Soket&gt;, host: metin, port: tam32) -&gt; sonuç&lt;Baglanti, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş adres, 1…65535 dışında port veya bağlantı sorunu hata.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yerel sunucuya X gönderip Y alma</a> <a href="#Baglanti">Baglanti</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="gonder"><h3><a href="#gonder">gonder</a></h3>
+<p>veri metnini b üzerinden yollar ve bağlantıyı geri verir.</p><pre>genel işlev gonder(b: Baglanti, veri: metin) -&gt; sonuç&lt;Baglanti, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Gönderim hatasında soket kapanır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yerel sunucuya X gönderip Y alma</a> <a href="#Baglanti">Baglanti</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="AlSonuc"><h3><a href="#AlSonuc">AlSonuc</a></h3>
+<p>Okunan veri ile yeniden kullanılacak b bağlantısını birlikte taşır.</p><pre>genel yapı tekkez AlSonuc { genel b: Baglanti; genel veri: metin; }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bağlantıyı aldıktan sonra sarmalayıcıyı imha et.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yerel sunucuya X gönderip Y alma</a> <a href="#Baglanti">Baglanti</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="zaman_asimi_ayarla"><h3><a href="#zaman_asimi_ayarla">zaman_asimi_ayarla</a></h3>
+<p>Okuma süresini ms olarak ayarlar.</p><pre>genel işlev zaman_asimi_ayarla(b: Baglanti, ms: tam32) -&gt; sonuç&lt;Baglanti, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · ms ≤ 0 süresiz, hatada bağlantı kapanır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yerel sunucuya X gönderip Y alma</a> <a href="#Baglanti">Baglanti</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="al"><h3><a href="#al">al</a></h3>
+<p>b üzerinden en çok azami bayt okur, daha azı gelebilir.</p><pre>genel işlev al(b: Baglanti, azami: tam32) -&gt; sonuç&lt;AlSonuc, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · azami &lt; 1, zaman aşımı ya da okuma hatasında kapanır, gömülü NUL metni keser.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yerel sunucuya X gönderip Y alma</a> <a href="#Baglanti">Baglanti</a> <a href="#AlSonuc">AlSonuc</a> <a href="dizi.html#al">dizi::al</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="kapat"><h3><a href="#kapat">kapat</a></h3>
+<p>b bağlantısını tüketir ve başarıda 0 verir.</p><pre>genel işlev kapat(b: Baglanti) -&gt; sonuç&lt;tam32, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kapatma başarısızsa hata.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Yerel sunucuya X gönderip Y alma</a> <a href="#Baglanti">Baglanti</a> <a href="dosya.html#kapat">dosya::kapat</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Yerel sunucuya X gönderip Y alma</h2>
+<p>İlk argüman yerel TCP sunucusunun portudur. Sunucu X baytını alınca Y yollar ve bağlantının kapanmasını bekler. Kapı bu sunucuyu 127.0.0.1 üzerinde başlatır.</p>
+<div class="baglar"><a href="#Baglanti">Baglanti</a> <a href="#baglan">baglan</a> <a href="#gonder">gonder</a> <a href="#AlSonuc">AlSonuc</a> <a href="#zaman_asimi_ayarla">zaman_asimi_ayarla</a> <a href="#al">al</a> <a href="#kapat">kapat</a></div>
+<pre class="program"><code>kullan stdlib::ag::*;
+işlev oku(a: AlSonuc) -&gt; tam32 {
+    yazdir_metin(a.veri);
+    eşleş kapat(a.b) {
+        tamam(n) =&gt; { imha(a); ver n; }
+        hata(h) =&gt; { imha(a); ver 5; }
+    }
+    ver 6;
+}
+işlev aktar(b: Baglanti) -&gt; tam32 {
+    eşleş zaman_asimi_ayarla(b, 3000) {
+        hata(h) =&gt; { ver 2; }
+        tamam(c) =&gt; {
+            eşleş gonder(c, &quot;X&quot;) {
+                hata(h) =&gt; { ver 3; }
+                tamam(d) =&gt; {
+                    eşleş al(d, 1) {
+                        hata(h) =&gt; { ver 4; }
+                        tamam(a) =&gt; { ver oku(a); }
+                    }
+                }
+            }
+        }
+    }
+    ver 7;
+}
+işlev main() -&gt; tam32 {
+    // Bir yetki yalnız bu yerel bağlantıya aittir.
+    değişken y: yetki&lt;Soket&gt; = yetki_olustur(2, 3);
+    değişken port = metin_tam(arg_al(1)) olarak tam32;
+    eşleş baglan(y, &quot;127.0.0.1&quot;, port) {
+        hata(h) =&gt; { ver 1; }
+        tamam(b) =&gt; { ver aktar(b); }
+    }
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>Y
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

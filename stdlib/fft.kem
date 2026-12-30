@@ -169,3 +169,22 @@ genel işlev fft_gercek(d: Dizi<kesirli64>) -> sonuç<Dizi<kesirli64>, tam32> {
     için x: d { dizi_ekle(a,x); dizi_ekle(a,0.0); }
     ver fft_hesapla(a,yanlış);
 }
+
+/// @başvuru
+/// @ad fft_karmasik Gerçek ve sanal bileşen çiftlerini ileri veya ters doğruysa 1/n ölçekli geri dönüştürür. | 1..2²⁸ çift dışında 1, sonlu olmayan sonuç 2.
+/// @ad fft_gercek d dizisinin tam tayfını n adet gerçek ve sanal bileşen çifti olarak verir. | 1..2²⁸ öğe dışında 1, sonlu olmayan sonuç 2.
+/// @örnek Tayfın ilk gerçek bileşenini okuma
+/// işlev ilk_sayi(r: sonuç<Dizi<kesirli64>, tam32>) {
+///     eşleş r { tamam(d) => { yazdir_tam(d[0] olarak tam32); } hata(h) => { yazdir_tam(-h); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<kesirli64> = [2.0, 3.0];
+///     ilk_sayi(fft_gercek(d));
+///     değişken z: Dizi<kesirli64> = [2.0, 0.0, 3.0, 0.0];
+///     ilk_sayi(fft_karmasik(z, yanlış));
+///     ver 0;
+/// }
+/// @çıktı
+/// 5
+/// 5
+/// @son

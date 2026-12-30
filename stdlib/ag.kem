@@ -156,3 +156,51 @@ genel işlev kapat(b: Baglanti) -> sonuç<tam32, metin> {
     eğer soket_kapat(hh) != 0 { ver hata("kapatma basarisiz"); }
     ver tamam(0);
 }
+
+/// @başvuru
+/// @ad Baglanti Açık TCP soketinin tek sahipli tutamacını taşır. | Başarılı işlemin döndürdüğü bağlantıyı kullan, sonunda kapat.
+/// @ad baglan y yetkisini tüketip host ve port ile TCP bağlantısı açar. | Boş adres, 1…65535 dışında port veya bağlantı sorunu hata.
+/// @ad gonder veri metnini b üzerinden yollar ve bağlantıyı geri verir. | Gönderim hatasında soket kapanır.
+/// @ad AlSonuc Okunan veri ile yeniden kullanılacak b bağlantısını birlikte taşır. | Bağlantıyı aldıktan sonra sarmalayıcıyı imha et.
+/// @ad zaman_asimi_ayarla Okuma süresini ms olarak ayarlar. | ms ≤ 0 süresiz, hatada bağlantı kapanır.
+/// @ad al b üzerinden en çok azami bayt okur, daha azı gelebilir. | azami < 1, zaman aşımı ya da okuma hatasında kapanır, gömülü NUL metni keser.
+/// @ad kapat b bağlantısını tüketir ve başarıda 0 verir. | Kapatma başarısızsa hata.
+/// @örnek Yerel sunucuya X gönderip Y alma
+/// işlev oku(a: AlSonuc) -> tam32 {
+///     yazdir_metin(a.veri);
+///     eşleş kapat(a.b) {
+///         tamam(n) => { imha(a); ver n; }
+///         hata(h) => { imha(a); ver 5; }
+///     }
+///     ver 6;
+/// }
+/// işlev aktar(b: Baglanti) -> tam32 {
+///     eşleş zaman_asimi_ayarla(b, 3000) {
+///         hata(h) => { ver 2; }
+///         tamam(c) => {
+///             eşleş gonder(c, "X") {
+///                 hata(h) => { ver 3; }
+///                 tamam(d) => {
+///                     eşleş al(d, 1) {
+///                         hata(h) => { ver 4; }
+///                         tamam(a) => { ver oku(a); }
+///                     }
+///                 }
+///             }
+///         }
+///     }
+///     ver 7;
+/// }
+/// işlev main() -> tam32 {
+///     // Bir yetki yalnız bu yerel bağlantıya aittir.
+///     değişken y: yetki<Soket> = yetki_olustur(2, 3);
+///     değişken port = metin_tam(arg_al(1)) olarak tam32;
+///     eşleş baglan(y, "127.0.0.1", port) {
+///         hata(h) => { ver 1; }
+///         tamam(b) => { ver aktar(b); }
+///     }
+///     ver 0;
+/// }
+/// @çıktı
+/// Y
+/// @son

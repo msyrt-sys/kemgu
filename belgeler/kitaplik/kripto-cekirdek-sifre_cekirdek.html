@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::kripto::cekirdek::sifre_cekirdek · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::kripto::cekirdek::sifre_cekirdek</h1>
+<p><a href="../../stdlib/kripto/cekirdek/sifre_cekirdek.kem">Kaynak</a> · 17 genel ad</p>
+<p>Yalnız başvuru. İmzalar kaynaktan, açıklamalar <a href="../../tools/belge/sozlesme.tsv">sözleşme tablosundan</a> gelir.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#_sifre_rotl_u32">_sifre_rotl_u32</a></li>
+<li><a href="#chacha20_qr">chacha20_qr</a></li>
+<li><a href="#chacha20_cekirdek">chacha20_cekirdek</a></li>
+<li><a href="#chacha20_blok">chacha20_blok</a></li>
+<li><a href="#chacha20_xor_blok">chacha20_xor_blok</a></li>
+<li><a href="#poly1305_r_clamp">poly1305_r_clamp</a></li>
+<li><a href="#sifre_sifir32">sifre_sifir32</a></li>
+<li><a href="#sifre_le32">sifre_le32</a></li>
+<li><a href="#poly1305_blok_birikim">poly1305_blok_birikim</a></li>
+<li><a href="#poly1305_etiket">poly1305_etiket</a></li>
+<li><a href="#poly1305_esitlik">poly1305_esitlik</a></li>
+<li><a href="#chacha20_akis">chacha20_akis</a></li>
+<li><a href="#aead_chacha20_poly1305_bayt_sifrele">aead_chacha20_poly1305_bayt_sifrele</a></li>
+<li><a href="#aead_chacha20_poly1305_bayt_ac">aead_chacha20_poly1305_bayt_ac</a></li>
+<li><a href="#sifre_sozcuk_sinir">sifre_sozcuk_sinir</a></li>
+<li><a href="#sifre_baytlara">sifre_baytlara</a></li>
+<li><a href="#aead_chacha20_poly1305_sifrele">aead_chacha20_poly1305_sifrele</a></li>
+</ul>
+<article id="_sifre_rotl_u32"><h3><a href="#_sifre_rotl_u32">_sifre_rotl_u32</a></h3>
+<p>32 bit döndürme</p><pre>genel işlev _sifre_rotl_u32(x: sabitsüre&lt;dtam32&gt;, n: tam32) -&gt; sabitsüre&lt;dtam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kaydırma 1…31 dışında panik</p>
+<div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
+<article id="chacha20_qr"><h3><a href="#chacha20_qr">chacha20_qr</a></h3>
+<p>Çeyrek tur</p><pre>genel işlev chacha20_qr( state: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, a_idx: tam32, b_idx: tam32, c_idx: tam32, d_idx: tam32 ) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli blok ve indis gerekir</p>
+<div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
+<article id="chacha20_cekirdek"><h3><a href="#chacha20_cekirdek">chacha20_cekirdek</a></h3>
+<p>Blok turları</p><pre>genel işlev chacha20_cekirdek(state: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli blok ve indis gerekir</p>
+<div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
+<article id="chacha20_blok"><h3><a href="#chacha20_blok">chacha20_blok</a></h3>
+<p>Akış bloğu</p><pre>genel işlev chacha20_blok( key: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, counter: dtam32, nonce: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, keystream: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt; ) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli blok ve indis gerekir</p>
+<div class="baglar"><a href="kripto-sifre.html#chacha20_blok">kripto::sifre::chacha20_blok</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="chacha20_xor_blok"><h3><a href="#chacha20_xor_blok">chacha20_xor_blok</a></h3>
+<p>Blok XOR</p><pre>genel işlev chacha20_xor_blok( keystream: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, metin: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, cikti: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, n: tam32 ) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli blok ve indis gerekir</p>
+<div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
+<article id="poly1305_r_clamp"><h3><a href="#poly1305_r_clamp">poly1305_r_clamp</a></h3>
+<p>r maskesi</p><pre>genel işlev poly1305_r_clamp(r: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli blok ve indis gerekir</p>
+<div class="baglar"><a href="kripto-sifre.html#poly1305_r_clamp">kripto::sifre::poly1305_r_clamp</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="sifre_sifir32"><h3><a href="#sifre_sifir32">sifre_sifir32</a></h3>
+<p>Sıfır sözcük dizisi</p><pre>genel işlev sifre_sifir32(n: tam32) -&gt; Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli blok ve indis gerekir</p>
+<div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
+<article id="sifre_le32"><h3><a href="#sifre_le32">sifre_le32</a></h3>
+<p>Küçük uçlu sözcük</p><pre>genel işlev sifre_le32(b: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, bas: tam32) -&gt; sabitsüre&lt;dtam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli blok ve indis gerekir</p>
+<div class="baglar"><a href="kripto-sifre.html#sifre_le32">kripto::sifre::sifre_le32</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="poly1305_blok_birikim"><h3><a href="#poly1305_blok_birikim">poly1305_blok_birikim</a></h3>
+<p>Blok biriktirir</p><pre>genel işlev poly1305_blok_birikim(h: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, r: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, blok: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli blok ve indis gerekir</p>
+<div class="baglar"><a href="kripto-sifre.html#poly1305_blok_birikim">kripto::sifre::poly1305_blok_birikim</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="poly1305_etiket"><h3><a href="#poly1305_etiket">poly1305_etiket</a></h3>
+<p>İleti etiketi</p><pre>genel işlev poly1305_etiket(anahtar: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, veri: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;) -&gt; Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kısa anahtarda boş dizi</p>
+<div class="baglar"><a href="kripto-sifre.html#poly1305_etiket">kripto::sifre::poly1305_etiket</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="poly1305_esitlik"><h3><a href="#poly1305_esitlik">poly1305_esitlik</a></h3>
+<p>Etiket eşitliği</p><pre>genel işlev poly1305_esitlik(a: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, b: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;) -&gt; sabitsüre&lt;dtam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli blok ve indis gerekir</p>
+<div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
+<article id="chacha20_akis"><h3><a href="#chacha20_akis">chacha20_akis</a></h3>
+<p>Bayt akışını uygular</p><pre>genel işlev chacha20_akis(anahtar: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, nonce: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, sayac: dtam32, girdi: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, cikti: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz boy veya işlem hatasında −1</p>
+<div class="baglar"><a href="kripto-sifre.html#chacha20_akis">kripto::sifre::chacha20_akis</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="aead_chacha20_poly1305_bayt_sifrele"><h3><a href="#aead_chacha20_poly1305_bayt_sifrele">aead_chacha20_poly1305_bayt_sifrele</a></h3>
+<p>Baytları mühürler</p><pre>genel işlev aead_chacha20_poly1305_bayt_sifrele(anahtar: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, nonce: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, aad: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, acik: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, sifreli: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, etiket: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz boy veya işlem hatasında −1</p>
+<div class="baglar"><a href="kripto-sifre.html#aead_chacha20_poly1305_bayt_sifrele">kripto::sifre::aead_chacha20_poly1305_bayt_sifrele</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="aead_chacha20_poly1305_bayt_ac"><h3><a href="#aead_chacha20_poly1305_bayt_ac">aead_chacha20_poly1305_bayt_ac</a></h3>
+<p>Etiketi denetleyip açar</p><pre>genel işlev aead_chacha20_poly1305_bayt_ac(anahtar: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, nonce: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, aad: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, sifreli: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;, etiket: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, acik: Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz boy veya işlem hatasında −1</p>
+<div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
+<article id="sifre_sozcuk_sinir"><h3><a href="#sifre_sozcuk_sinir">sifre_sozcuk_sinir</a></h3>
+<p>Sözcük sınır denetimi</p><pre>genel işlev sifre_sozcuk_sinir(d: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, n: tam32) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli blok ve indis gerekir</p>
+<div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
+<article id="sifre_baytlara"><h3><a href="#sifre_baytlara">sifre_baytlara</a></h3>
+<p>Sözcükleri baytlara ayırır</p><pre>genel işlev sifre_baytlara(d: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, n: tam32) -&gt; Dizi&lt;sabitsüre&lt;dtam8&gt;&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli blok ve indis gerekir</p>
+<div class="baglar"><a href="#icerik">İçindekiler</a></div></article>
+<article id="aead_chacha20_poly1305_sifrele"><h3><a href="#aead_chacha20_poly1305_sifrele">aead_chacha20_poly1305_sifrele</a></h3>
+<p>Sözcükleri mühürler</p><pre>genel işlev aead_chacha20_poly1305_sifrele(key: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, nonce: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, aad: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, aad_uzunluk: tam32, plaintext: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, plaintext_uzunluk: tam32, ciphertext: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;, tag: Dizi&lt;sabitsüre&lt;dtam32&gt;&gt;) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçersiz boy veya işlem hatasında −1</p>
+<div class="baglar"><a href="kripto-sifre.html#aead_chacha20_poly1305_sifrele">kripto::sifre::aead_chacha20_poly1305_sifrele</a> <a href="#icerik">İçindekiler</a></div></article>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::json · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::json</h1>
+<p><a href="../../stdlib/json.kem">Kaynak</a> · 12 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#JsonDeger">JsonDeger</a></li>
+<li><a href="#tirnak">tirnak</a></li>
+<li><a href="#ters_bolu">ters_bolu</a></li>
+<li><a href="#yaz">yaz</a></li>
+<li><a href="#satir_sonu">satir_sonu</a></li>
+<li><a href="#json_ayristir">json_ayristir</a></li>
+<li><a href="#json_alan">json_alan</a></li>
+<li><a href="#json_indeks">json_indeks</a></li>
+<li><a href="#json_sayi_al">json_sayi_al</a></li>
+<li><a href="#json_metin_al">json_metin_al</a></li>
+<li><a href="#json_uzunluk">json_uzunluk</a></li>
+<li><a href="#json_ondalik_al">json_ondalik_al</a></li>
+</ul>
+<article id="JsonDeger"><h3><a href="#JsonDeger">JsonDeger</a></h3>
+<p>JSON’un boş, mantıksal, sayısal, metin, dizi ve nesne değerlerini taşır.</p><pre>genel çeşit JsonDeger { Bos, Mantik(mantıksal), Sayi(tam64), Ondalik(kesirli64), Metin(metin), Dizi(Dizi&lt;JsonDeger&gt;), Nesne(Dizi&lt;metin&gt;, Dizi&lt;JsonDeger&gt;) }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Nesnenin ad ve değer dizileri eş uzunlukta olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Nesne alanı ve dizi öğesi okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="tirnak"><h3><a href="#tirnak">tirnak</a></h3>
+<p>Tek çift tırnak karakteri üretir.</p><pre>genel işlev tirnak() -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Nesne alanı ve dizi öğesi okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="ters_bolu"><h3><a href="#ters_bolu">ters_bolu</a></h3>
+<p>Tek ters eğik çizgi üretir.</p><pre>genel işlev ters_bolu() -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Nesne alanı ve dizi öğesi okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yaz"><h3><a href="#yaz">yaz</a></h3>
+<p>d değerinden JSON metni üretir.</p><pre>genel işlev yaz(d: JsonDeger) -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Sonlu olmayan sayıda boş metin, alan dizileri eş uzunlukta olmalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Nesne alanı ve dizi öğesi okuma</a> <a href="#JsonDeger">JsonDeger</a> <a href="dosya.html#yaz">dosya::yaz</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="satir_sonu"><h3><a href="#satir_sonu">satir_sonu</a></h3>
+<p>Tek LF baytından bir metin üretir.</p><pre>genel işlev satir_sonu() -&gt; metin</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yok.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Nesne alanı ve dizi öğesi okuma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="json_ayristir"><h3><a href="#json_ayristir">json_ayristir</a></h3>
+<p>Tek JSON değeri okur.</p><pre>genel işlev json_ayristir(girdi: metin) -&gt; sonuç&lt;JsonDeger, metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · bozuk UTF-8, bozuk JSON, 128 kap üstü veya sayı sınırı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Nesne alanı ve dizi öğesi okuma</a> <a href="#JsonDeger">JsonDeger</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="json_alan"><h3><a href="#json_alan">json_alan</a></h3>
+<p>d nesnesinde anahtarın değerini bulur.</p><pre>genel işlev json_alan(d: JsonDeger, anahtar: metin) -&gt; seçimlik&lt;JsonDeger&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Nesne veya alan yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Nesne alanı ve dizi öğesi okuma</a> <a href="#JsonDeger">JsonDeger</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="json_indeks"><h3><a href="#json_indeks">json_indeks</a></h3>
+<p>d dizisindeki i indisli öğeyi verir.</p><pre>genel işlev json_indeks(d: JsonDeger, i: tam32) -&gt; seçimlik&lt;JsonDeger&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Dizi veya indis yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Nesne alanı ve dizi öğesi okuma</a> <a href="#JsonDeger">JsonDeger</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="json_sayi_al"><h3><a href="#json_sayi_al">json_sayi_al</a></h3>
+<p>d içindeki tam sayıyı açar.</p><pre>genel işlev json_sayi_al(d: JsonDeger) -&gt; seçimlik&lt;tam64&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Başka türde hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Nesne alanı ve dizi öğesi okuma</a> <a href="#JsonDeger">JsonDeger</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="json_metin_al"><h3><a href="#json_metin_al">json_metin_al</a></h3>
+<p>d içindeki metni açar.</p><pre>genel işlev json_metin_al(d: JsonDeger) -&gt; seçimlik&lt;metin&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Başka türde hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Nesne alanı ve dizi öğesi okuma</a> <a href="#JsonDeger">JsonDeger</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="json_uzunluk"><h3><a href="#json_uzunluk">json_uzunluk</a></h3>
+<p>d içindeki öğeleri sayar.</p><pre>genel işlev json_uzunluk(d: JsonDeger) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli ağaç ve eş uzunlukta alan dizileri.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Nesne alanı ve dizi öğesi okuma</a> <a href="#JsonDeger">JsonDeger</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="json_ondalik_al"><h3><a href="#json_ondalik_al">json_ondalik_al</a></h3>
+<p>d içindeki ondalık değeri açar.</p><pre>genel işlev json_ondalik_al(d: JsonDeger) -&gt; seçimlik&lt;kesirli64&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Tamsayı dahil başka türde hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Nesne alanı ve dizi öğesi okuma</a> <a href="#JsonDeger">JsonDeger</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Nesne alanı ve dizi öğesi okuma</h2>
+<div class="baglar"><a href="#JsonDeger">JsonDeger</a> <a href="#tirnak">tirnak</a> <a href="#ters_bolu">ters_bolu</a> <a href="#yaz">yaz</a> <a href="#satir_sonu">satir_sonu</a> <a href="#json_ayristir">json_ayristir</a> <a href="#json_alan">json_alan</a> <a href="#json_indeks">json_indeks</a> <a href="#json_sayi_al">json_sayi_al</a> <a href="#json_metin_al">json_metin_al</a> <a href="#json_uzunluk">json_uzunluk</a> <a href="#json_ondalik_al">json_ondalik_al</a></div>
+<pre class="program"><code>kullan stdlib::json::*;
+işlev metin_sec(x: seçimlik&lt;metin&gt;) {
+    eşleş x { değer(s) =&gt; { yazdir_metin(s); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev main() -&gt; tam32 {
+    değişken t = tirnak();
+    değişken s = metin_birlestir(metin_birlestir(&quot;{&quot;, t), metin_birlestir(&quot;x&quot;, t));
+    eşleş json_ayristir(metin_birlestir(s, &quot;:[7]}&quot;)) {
+        hata(h) =&gt; { yazdir_metin(h); ver 1; }
+        tamam(d) =&gt; {
+            yazdir_metin(yaz(d));
+            eşleş json_alan(d, &quot;x&quot;) {
+                hiç =&gt; { ver 2; }
+                değer(a) =&gt; {
+                    yazdir_tam(json_uzunluk(a));
+                    eşleş json_indeks(a, 0) {
+                        hiç =&gt; { ver 3; }
+                        değer(v) =&gt; {
+                            eşleş json_sayi_al(v) {
+                                değer(n) =&gt; { yazdir_tam64(n); }
+                                hiç =&gt; { ver 4; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    metin_sec(json_metin_al(JsonDeger::Metin(&quot;su&quot;)));
+    eşleş json_ondalik_al(JsonDeger::Ondalik(1.5)) {
+        değer(x) =&gt; { yazdir_tam((x * 2.0) olarak tam32); }
+        hiç =&gt; { ver 5; }
+    }
+    yazdir_tam(metin_bayt(ters_bolu(), 0) olarak tam32);
+    yazdir_tam(metin_bayt(satir_sonu(), 0) olarak tam32);
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>{&quot;x&quot;:[7]}
+1
+7
+su
+3
+92
+10
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::bariyer · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::bariyer</h1>
+<p><a href="../../stdlib/bariyer.kem">Kaynak</a> · 4 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#Bariyer">Bariyer</a></li>
+<li><a href="#olustur">olustur</a></li>
+<li><a href="#bekle">bekle</a></li>
+<li><a href="#yok_et">yok_et</a></li>
+</ul>
+<article id="Bariyer"><h3><a href="#Bariyer">Bariyer</a></h3>
+<p>Belirli sayıda katılımcının aynı noktaya ulaşmasını bekleten tutamacı taşır.</p><pre>genel yapı Bariyer { h: BariyerTutamacı; }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Kullanımdan sonra bir kez yok et.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tek katılımcı ile geçiş</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="olustur"><h3><a href="#olustur">olustur</a></h3>
+<p>hedef katılımcı için bir bariyer oluşturur.</p><pre>genel işlev olustur(hedef: tam32) -&gt; Bariyer</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Pozitif hedef kullan.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tek katılımcı ile geçiş</a> <a href="#Bariyer">Bariyer</a> <a href="kilit.html#olustur">kilit::olustur</a> <a href="semafor.html#olustur">semafor::olustur</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="bekle"><h3><a href="#bekle">bekle</a></h3>
+<p>b üzerinde son katılımcıya kadar bekler ve 0 verir.</p><pre>genel işlev bekle(b: Bariyer) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Eksik katılımcıda bekleme sürer.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tek katılımcı ile geçiş</a> <a href="#Bariyer">Bariyer</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="yok_et"><h3><a href="#yok_et">yok_et</a></h3>
+<p>Bariyeri bırakır.</p><pre>genel işlev yok_et(b: Bariyer) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Canlı tutamaç, silerken bekleyen olmamalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tek katılımcı ile geçiş</a> <a href="#Bariyer">Bariyer</a> <a href="kilit.html#yok_et">kilit::yok_et</a> <a href="semafor.html#yok_et">semafor::yok_et</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Tek katılımcı ile geçiş</h2>
+<div class="baglar"><a href="#Bariyer">Bariyer</a> <a href="#olustur">olustur</a> <a href="#bekle">bekle</a> <a href="#yok_et">yok_et</a></div>
+<pre class="program"><code>kullan stdlib::bariyer::*;
+işlev main() -&gt; tam32 {
+    değişken b: Bariyer = olustur(1);
+    yazdir_tam(bekle(b));
+    yazdir_tam(yok_et(b));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>0
+0
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

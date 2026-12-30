@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::buyuk_sayi · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::buyuk_sayi</h1>
+<p><a href="../../stdlib/buyuk_sayi.kem">Kaynak</a> · 5 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#buyuk_oku">buyuk_oku</a></li>
+<li><a href="#buyuk_yaz">buyuk_yaz</a></li>
+<li><a href="#buyuk_topla">buyuk_topla</a></li>
+<li><a href="#buyuk_carp">buyuk_carp</a></li>
+<li><a href="#buyuk_bol">buyuk_bol</a></li>
+</ul>
+<article id="buyuk_oku"><h3><a href="#buyuk_oku">buyuk_oku</a></h3>
+<p>s metnini işaret ve küçükten büyüğe 10⁹ tabanlı basamaklara ayırır.</p><pre>genel işlev buyuk_oku(s: metin) -&gt; sonuç&lt;Dizi&lt;tam32&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · İsteğe bağlı işaretten sonra ASCII rakamları gerekir, aksi halde hata 1.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · On basamaklı sayı ile işlem</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="buyuk_yaz"><h3><a href="#buyuk_yaz">buyuk_yaz</a></h3>
+<p>Kanonik ondalık metni verir.</p><pre>genel işlev buyuk_yaz(a: Dizi&lt;tam32&gt;) -&gt; sonuç&lt;metin, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bozuk gösterim 1, boy sınırı 3.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · On basamaklı sayı ile işlem</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="buyuk_topla"><h3><a href="#buyuk_topla">buyuk_topla</a></h3>
+<p>a ile b’nin işaretli toplamını verir.</p><pre>genel işlev buyuk_topla(a: Dizi&lt;tam32&gt;, b: Dizi&lt;tam32&gt;) -&gt; sonuç&lt;Dizi&lt;tam32&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bozuk gösterim 1, boy sınırı 3.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · On basamaklı sayı ile işlem</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="buyuk_carp"><h3><a href="#buyuk_carp">buyuk_carp</a></h3>
+<p>a ile b’nin işaretli çarpımını verir.</p><pre>genel işlev buyuk_carp(a: Dizi&lt;tam32&gt;, b: Dizi&lt;tam32&gt;) -&gt; sonuç&lt;Dizi&lt;tam32&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bozuk gösterim 1, boy sınırı 3.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · On basamaklı sayı ile işlem</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="buyuk_bol"><h3><a href="#buyuk_bol">buyuk_bol</a></h3>
+<p>a’nın b’ye bölümünü sıfıra doğru keser.</p><pre>genel işlev buyuk_bol(a: Dizi&lt;tam32&gt;, b: Dizi&lt;tam32&gt;) -&gt; sonuç&lt;Dizi&lt;tam32&gt;, tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Bozuk gösterim 1, sıfıra bölme 2.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · On basamaklı sayı ile işlem</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · On basamaklı sayı ile işlem</h2>
+<div class="baglar"><a href="#buyuk_oku">buyuk_oku</a> <a href="#buyuk_yaz">buyuk_yaz</a> <a href="#buyuk_topla">buyuk_topla</a> <a href="#buyuk_carp">buyuk_carp</a> <a href="#buyuk_bol">buyuk_bol</a></div>
+<pre class="program"><code>kullan stdlib::buyuk_sayi::*;
+işlev goster(r: sonuç&lt;Dizi&lt;tam32&gt;, tam32&gt;) {
+    eşleş r {
+        hata(h) =&gt; { yazdir_tam(h); }
+        tamam(d) =&gt; {
+            eşleş buyuk_yaz(d) {
+                tamam(s) =&gt; { yazdir_metin(s); }
+                hata(h) =&gt; { yazdir_tam(h); }
+            }
+        }
+    }
+}
+işlev main() -&gt; tam32 {
+    eşleş buyuk_oku(&quot;3000000001&quot;) {
+        hata(h) =&gt; { ver h; }
+        tamam(a) =&gt; {
+            değişken b: Dizi&lt;tam32&gt; = [1, 3];
+            goster(buyuk_topla(a, b));
+            goster(buyuk_carp(a, b));
+            goster(buyuk_bol(a, b));
+        }
+    }
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>3000000004
+9000000003
+1000000000
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

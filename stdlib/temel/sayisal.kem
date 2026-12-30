@@ -208,3 +208,76 @@ genel işlev dizi_aralik(xs: Dizi<tam32>) -> tam32 {
     }
     ver tam32_sigdir((mx olarak tam64) - (mn olarak tam64), "PANIK: sonuc donus tipine sigmiyor (dizi_aralik)");
 }
+
+/// @başvuru
+/// @ad ortalama a ile b’nin aritmetik ortalamasını verir. | Tamsayıda sıfıra doğru keser.
+/// @ad us x’in n’inci kuvvetini hesaplar. | Eksi üs ve sığmayan sonuç panik.
+/// @ad obe a ve b’nin en büyük ortak bölenini bulur. | Pozitif tamsayı kullan.
+/// @ad ekok a ve b’nin en küçük ortak katını hesaplar. | İki sıfırda sıfıra bölme, taşmada çarpma paniği.
+/// @ad dizi_toplam xs öğelerini geniş bir sayaçta toplar. | Sonuç sığmıyorsa panik.
+/// @ad dizi_say xs öğelerinin sayısını verir. | Boşsa 0.
+/// @ad dizi_ortalama xs ortalamasını sıfıra doğru keser. | Boşsa 0.
+/// @ad dizi_min xs içindeki en küçük öğeyi seçer. | Yoksa hiç.
+/// @ad dizi_maks xs içindeki en büyük öğeyi seçer. | Yoksa hiç.
+/// @ad varyans Tamsayı ortalamasından sapmaların karelerinin ortalamasını alır. | Boşsa 0, sığmazsa panik.
+/// @ad karekok n’in karekökünü aşağı yuvarlar. | Negatifse 0.
+/// @ad std_sapma Kitle varyansının tamsayı karekökünü verir. | Boş dizide 0.
+/// @ad medyan Sıralı kopyanın ortasını, çift boyda iki ortanın tamsayı ortalamasını verir. | Yoksa hiç.
+/// @ad en_sik En çok tekrarlanan öğelerden ilk görüleni verir. | Yoksa hiç.
+/// @ad dizi_aralik En büyük öğeden en küçüğünü çıkarır. | Boşsa 0, sığmazsa panik.
+/// @örnek Bir örneklemi özetleme
+/// işlev secim(x: seçimlik<tam32>) {
+///     eşleş x { değer(n) => { yazdir_tam(n); } hiç => { yazdir_metin("yok"); } }
+/// }
+/// işlev main() -> tam32 {
+///     değişken d: Dizi<tam32> = [2, 2, 8];
+///     yazdir_tam(ortalama(2, 8));
+///     yazdir_tam(us(3, 2));
+///     yazdir_tam(obe(12, 18));
+///     yazdir_tam(ekok(12, 18));
+///     yazdir_tam(dizi_toplam(d));
+///     yazdir_tam(dizi_say(d));
+///     yazdir_tam(dizi_ortalama(d));
+///     secim(dizi_min(d));
+///     secim(dizi_maks(d));
+///     yazdir_tam(varyans(d));
+///     yazdir_tam(karekok(8));
+///     yazdir_tam(std_sapma(d));
+///     secim(medyan(d));
+///     secim(en_sik(d));
+///     yazdir_tam(dizi_aralik(d));
+///     ver 0;
+/// }
+/// @çıktı
+/// 5
+/// 9
+/// 6
+/// 36
+/// 12
+/// 3
+/// 4
+/// 2
+/// 8
+/// 8
+/// 2
+/// 2
+/// 2
+/// 2
+/// 6
+/// @son
+/// @örnek Boş dizi ile sıfır ortalamayı ayırma
+/// işlev main() -> tam32 {
+///     değişken bos: Dizi<tam32> = [];
+///     değişken dengeli: Dizi<tam32> = [-1, 1];
+///     yazdir_tam(dizi_say(bos));
+///     yazdir_tam(dizi_ortalama(bos));
+///     yazdir_tam(dizi_say(dengeli));
+///     yazdir_tam(dizi_ortalama(dengeli));
+///     ver 0;
+/// }
+/// @çıktı
+/// 0
+/// 0
+/// 2
+/// 0
+/// @son

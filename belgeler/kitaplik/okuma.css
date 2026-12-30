@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light;
+  --kagit: #f9faf6;
+  --yazi: #172e32;
+  --bag: #00665f;
+  --ikincil: #536968;
+  --cizgi: #cedbd5;
+  --vurgu: #eff5e8;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--kagit); color: var(--yazi); font: 1rem/1.6 system-ui, sans-serif; overflow-wrap: anywhere }
+header { border-bottom: 1px solid var(--cizgi) }
+nav, main, footer { max-width: 68rem; margin: auto; padding: 1rem 5% }
+nav, footer, .baglar { display: flex; flex-wrap: wrap; gap: .45rem 1.4rem }
+nav { align-items: baseline }
+nav strong { letter-spacing: .15em; margin-right: auto }
+main { padding-block: 2rem 4rem }
+footer { border-top: 1px solid var(--cizgi) }
+a { color: var(--bag); text-underline-offset: .2em; text-decoration-thickness: 1px }
+a:hover { text-decoration-thickness: 2px }
+h1, h2, h3 { line-height: 1.2; margin: .25em 0 .6em }
+h1 { font: bold clamp(1.85rem, 5vw, 3.2rem)/1.2 Georgia, serif }
+h2 { margin-top: 2.4rem }
+h3 { font-size: 1.2rem }
+h3 a { text-decoration: none }
+p { max-width: 76ch; margin: .5rem 0 }
+small, footer, .kosul, label { color: var(--ikincil) }
+code, pre { font: .94rem/1.65 ui-monospace, monospace }
+pre { white-space: pre-wrap; margin: 1rem 0; padding: .9rem 1.2rem; background: #eaf0ec; border-left: 3px solid #6a958b }
+pre.program { background: #142f35; color: #eef8ee; border: 0; padding: 1.35rem; tab-size: 4 }
+article, section { border-top: 1px solid var(--cizgi); padding: 1.4rem 0; scroll-margin: 1rem }
+:target { background: var(--vurgu); box-shadow: 0 0 0 .6rem var(--vurgu) }
+ul { padding: 0; list-style: none; columns: 16rem; column-gap: 2rem }
+li { break-inside: avoid; padding: .25rem 0 }
+li small { display: block }
+input { width: 100%; padding: .8rem; border: 1px solid var(--ikincil); font: inherit; background: white; color: inherit }
+form { margin-top: 1.6rem; padding-bottom: .8rem }
+output { font-size: .9rem }
+@media (min-width: 68rem) { nav, main, footer { padding-inline: 2rem } }
+@media print { header, footer, form, .baglar { display: none } article, pre { break-inside: avoid } }

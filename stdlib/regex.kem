@@ -1384,3 +1384,54 @@ işlev rx_dilim_ekle(d: Dizi<tam8>, b: Dizi<tam8>, ilk: tam32, son: tam32) {
     değişken i: tam32 = ilk;
     iken i < son { dizi_ekle(d, b[i]); i = i + 1; }
 }
+
+/// @başvuru
+/// @ad Regex Derlenmiş desenin çalıştırma durumunu tutar. | Kapalı alanlar için derle kullan.
+/// @ad Eslesme Bir eşleşmenin başlangıcını ve uzunluğunu bayt cinsinden taşır. | Aynı metinle kullan.
+/// @ad derle desen metnini aramaya hazırlar. | Geçersiz desende hata.
+/// @ad ara s içinde r’ye uyan ilk bayt aralığını bulur. | Yoksa hiç.
+/// @ad grup_sayisi r içindeki yakalama gruplarını sayar. | Geçerli desen ve UTF-8.
+/// @ad ara_gruplar İlk eşleşmenin grup başlangıç ve bitişlerini verir. | Yoksa hiç.
+/// @ad grup_metin s içinden yuvalar dizisindeki k numaralı grubu keser. | Numara 1’den başlar, grup yoksa hiç.
+/// @ad tam_eslesir r’nin s metninin tamamına uyduğunu sınar. | Geçerli desen ve UTF-8.
+/// @ad eslesir r’nin s içinde herhangi bir yerde eşleştiğini sınar. | Geçerli desen ve UTF-8.
+/// @ad tum_bul s içinde çakışmayan tüm eşleşmeleri sırayla verir. | Eşleşme yoksa boş dizi.
+/// @ad degistir s içindeki eşleşmelerin yerine yeni metnini koyar. | Eşleşme yoksa içerik değişmez.
+/// @örnek Yakalama grubunu okuma
+/// işlev incele(r: Regex) {
+///     değişken s = "baa-a";
+///     yazdir_tam(grup_sayisi(&değişken r));
+///     eşleş ara(&değişken r, s) {
+///         değer(e) => { değişken yer: Eslesme = e; yazdir_tam(yer.baslangic); }
+///         hiç => { yazdir_metin("yok"); }
+///     }
+///     eşleş ara_gruplar(&değişken r, s) {
+///         değer(y) => {
+///             eşleş grup_metin(s, y, 1) {
+///                 değer(t) => { yazdir_metin(t); }
+///                 hiç => { yazdir_metin("grup yok"); }
+///             }
+///         }
+///         hiç => { yazdir_metin("yok"); }
+///     }
+///     eğer eslesir(&değişken r, s) { yazdir_metin("evet"); }
+///     eğer değil tam_eslesir(&değişken r, s) { yazdir_metin("hayır"); }
+///     yazdir_tam(dizi_boyut(tum_bul(&değişken r, s)));
+///     yazdir_metin(degistir(&değişken r, s, "X"));
+/// }
+/// işlev main() -> tam32 {
+///     eşleş derle("(a+)") {
+///         hata(h) => { yazdir_metin(h); ver 1; }
+///         tamam(r) => { incele(r); }
+///     }
+///     ver 0;
+/// }
+/// @çıktı
+/// 1
+/// 1
+/// aa
+/// evet
+/// hayır
+/// 2
+/// bX-X
+/// @son

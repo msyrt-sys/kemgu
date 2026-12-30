@@ -116,6 +116,11 @@ tests/aygit247/evre.py	44	?	aday	s = tek(s, 'oku:0,yaz:0,', 'oku:0,yaz:0,izle:ya
 tests/aygit247/evre.py	45	?	aday	s = tek(s, 'ayrac238();\\n    eğer yaz', 'say.izle=doğru; ayrac238();\\n    eğer yaz')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aygit247/evre.py	48	?	aday	s = tek(s, 'değişken r: GcIstek=usb_depo_adim', '''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aygit247/evre.py	52	?	aday	return tek(s, '        y=bm_yurut(bar,r);', f'''	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/basvuru260/boz.py	33	?	aday	sahte = o.kod.replace(cagri, \"doğru\") + f'// {cagri}\\n'	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/basvuru260/boz.py	66	?	aday	olu = bos.kod.replace(\"yazdir_metin(s);\", \"yazdir_tam(uzunluk(s));\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/basvuru260/turlar.py	42	?	aday	return kod[:bas] + govde.replace(eski, yeni) + kod[son:]	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/basvuru260/turlar.py	50	?	aday	kod = o.kod.replace(f\"kullan {m.ad}::*;\", \"kullan denek::*;\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/basvuru260/turlar.py	56	?	aday	return r.stdout.replace(b\"\\r\\n\", b\"\\n\")	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/belge/bozma150.py	14	belgeler/dil/gramer.md	-	\"==\" | \"!=\"	\"!=\"	1	elle→calistir_gramer150	dışarıda	evet	-
 tests/belge/bozma150.py	15	belgeler/dil/gramer.md	-	\"değil\"	\"olumsuz\"	1	elle→calistir_gramer150	dışarıda	evet	-
 tests/belge/bozma150.py	16	belgeler/dil/gramer.md	-	\"olarak\" tip	\"olarak\" ad	1	elle→calistir_gramer150	dışarıda	evet	-

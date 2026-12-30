@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::gruplu · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::gruplu</h1>
+<p><a href="../../stdlib/gruplu.kem">Kaynak</a> · 7 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#Gruplu">Gruplu</a></li>
+<li><a href="#grup_olustur">grup_olustur</a></li>
+<li><a href="#grup_koy">grup_koy</a></li>
+<li><a href="#grup_bul">grup_bul</a></li>
+<li><a href="#grup_sil">grup_sil</a></li>
+<li><a href="#grup_var">grup_var</a></li>
+<li><a href="#grup_benzersiz">grup_benzersiz</a></li>
+</ul>
+<article id="Gruplu"><h3><a href="#Gruplu">Gruplu</a></h3>
+<p>Tam sayı anahtar ve değerlerini sabit kapasiteli gruplarda tutar.</p><pre>genel yapı Gruplu { iz: Dizi&lt;tam8&gt;; anahtar: Dizi&lt;tam32&gt;; veri: Dizi&lt;tam32&gt;; sira: Dizi&lt;tam8&gt;; }</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Alanlar kapalı.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tabloda üyeliği sınama</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="grup_olustur"><h3><a href="#grup_olustur">grup_olustur</a></h3>
+<p>16 yuvalı gruplarla tablo açar.</p><pre>genel işlev grup_olustur(kapasite: tam32) -&gt; Gruplu</pre>
+<p class="kosul"><b>Koşul ve hata</b> · En az bir yuva, 715827882 üstü panik.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tabloda üyeliği sınama</a> <a href="#Gruplu">Gruplu</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="grup_koy"><h3><a href="#grup_koy">grup_koy</a></h3>
+<p>x anahtarına y yazar, eklerse 1, güncellerse 0 verir.</p><pre>genel işlev grup_koy(t: Gruplu, x: tam32, y: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yer yoksa -1.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tabloda üyeliği sınama</a> <a href="#Gruplu">Gruplu</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="grup_bul"><h3><a href="#grup_bul">grup_bul</a></h3>
+<p>Anahtarın değerini okur.</p><pre>genel işlev grup_bul(t: Gruplu, x: tam32) -&gt; seçimlik&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa hiç.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tabloda üyeliği sınama</a> <a href="#Gruplu">Gruplu</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="grup_sil"><h3><a href="#grup_sil">grup_sil</a></h3>
+<p>Anahtarı siler.</p><pre>genel işlev grup_sil(t: Gruplu, x: tam32) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tabloda üyeliği sınama</a> <a href="#Gruplu">Gruplu</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="grup_var"><h3><a href="#grup_var">grup_var</a></h3>
+<p>x anahtarının t içinde olup olmadığını sınar.</p><pre>genel işlev grup_var(t: Gruplu, x: tam32) -&gt; mantıksal</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Yoksa yanlış.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tabloda üyeliği sınama</a> <a href="#Gruplu">Gruplu</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="grup_benzersiz"><h3><a href="#grup_benzersiz">grup_benzersiz</a></h3>
+<p>İlk görülme sırasıyla tekilleştirir.</p><pre>genel işlev grup_benzersiz(a: Dizi&lt;tam32&gt;) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boşta boş dizi.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Tabloda üyeliği sınama</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Tabloda üyeliği sınama</h2>
+<div class="baglar"><a href="#Gruplu">Gruplu</a> <a href="#grup_olustur">grup_olustur</a> <a href="#grup_koy">grup_koy</a> <a href="#grup_bul">grup_bul</a> <a href="#grup_sil">grup_sil</a> <a href="#grup_var">grup_var</a> <a href="#grup_benzersiz">grup_benzersiz</a></div>
+<pre class="program"><code>kullan stdlib::gruplu::*;
+işlev durum(b: mantıksal) { eğer b { yazdir_metin(&quot;evet&quot;); } değilse { yazdir_metin(&quot;hayır&quot;); } }
+işlev secim(x: seçimlik&lt;tam32&gt;) {
+    eşleş x { değer(n) =&gt; { yazdir_tam(n); } hiç =&gt; { yazdir_metin(&quot;yok&quot;); } }
+}
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev main() -&gt; tam32 {
+    değişken t: Gruplu = grup_olustur(16);
+    yazdir_tam(grup_koy(t, 3, 8));
+    secim(grup_bul(t, 3));
+    durum(grup_sil(t, 3));
+    durum(grup_var(t, 3));
+    liste(grup_benzersiz([2, 1, 2]));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>1
+8
+evet
+hayır
+2,1
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stdlib::rastgele · KEMGU</title>
+<link rel="stylesheet" href="okuma.css">
+</head>
+<body>
+<header><nav><strong>KEMGU</strong>
+<a href="index.html">Kitaplık</a>
+<a href="index.html#moduller">Modüller</a>
+<a href="index.html#adlar">Genel adlar</a></nav></header>
+<main id="ust">
+<h1>stdlib::rastgele</h1>
+<p><a href="../../stdlib/rastgele.kem">Kaynak</a> · 5 genel ad</p>
+<p>Her programı ayrı bir dosyaya kopyala. İmzada parametreleri adları ve tipleriyle görebilirsin.</p>
+<h2 id="icerik">Bu modülde</h2><ul>
+<li><a href="#rastgele_tohumla">rastgele_tohumla</a></li>
+<li><a href="#rastgele_sonraki">rastgele_sonraki</a></li>
+<li><a href="#rastgele_aralikta">rastgele_aralikta</a></li>
+<li><a href="#rastgele_dizi">rastgele_dizi</a></li>
+<li><a href="#rastgele_karistir">rastgele_karistir</a></li>
+</ul>
+<article id="rastgele_tohumla"><h3><a href="#rastgele_tohumla">rastgele_tohumla</a></h3>
+<p>Tohumu 1…2147483646 aralığında başlangıç durumuna çevirir.</p><pre>genel işlev rastgele_tohumla(tohum: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Her tam32 kabul edilir.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Aynı tohumu yeniden kullanma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="rastgele_sonraki"><h3><a href="#rastgele_sonraki">rastgele_sonraki</a></h3>
+<p>Durumdan bir sonraki MINSTD değerini üretir.</p><pre>genel işlev rastgele_sonraki(durum: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Aralık dışındaki durum yerine 1 kullanılır.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Aynı tohumu yeniden kullanma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="rastgele_aralikta"><h3><a href="#rastgele_aralikta">rastgele_aralikta</a></h3>
+<p>Durumu alt dahil, ust hariç aralığa indirger.</p><pre>genel işlev rastgele_aralikta(durum: tam32, alt: tam32, ust: tam32) -&gt; tam32</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Geçerli durum gerekir, ust ≤ alt ise alt.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Aynı tohumu yeniden kullanma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="rastgele_dizi"><h3><a href="#rastgele_dizi">rastgele_dizi</a></h3>
+<p>Tohumdan başlayıp n ardışık durum üretir.</p><pre>genel işlev rastgele_dizi(n: tam32, tohum: tam32) -&gt; Dizi&lt;tam32&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · n pozitif değilse boş dizi.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Aynı tohumu yeniden kullanma</a> <a href="#icerik">İçindekiler</a></div></article>
+<article id="rastgele_karistir"><h3><a href="#rastgele_karistir">rastgele_karistir</a></h3>
+<p>Verilen tohumla xs öğelerini yerinde karıştırır.</p><pre>genel işlev rastgele_karistir&lt;T&gt;(xs: Dizi&lt;T&gt;, tohum: tam32) -&gt; Dizi&lt;T&gt;</pre>
+<p class="kosul"><b>Koşul ve hata</b> · Boş ve tek öğeli diziler değişmez.</p>
+<div class="baglar"><a href="#ornek-1">Örnek 1 · Aynı tohumu yeniden kullanma</a> <a href="#icerik">İçindekiler</a></div></article>
+<section id="ornek-1"><h2>Örnek 1 · Aynı tohumu yeniden kullanma</h2>
+<div class="baglar"><a href="#rastgele_tohumla">rastgele_tohumla</a> <a href="#rastgele_sonraki">rastgele_sonraki</a> <a href="#rastgele_aralikta">rastgele_aralikta</a> <a href="#rastgele_dizi">rastgele_dizi</a> <a href="#rastgele_karistir">rastgele_karistir</a></div>
+<pre class="program"><code>kullan stdlib::rastgele::*;
+işlev liste(d: Dizi&lt;tam32&gt;) {
+    değişken s = &quot;&quot;;
+    için n: d {
+        eğer metin_uzunluk(s) &gt; 0 { s = metin_birlestir(s, &quot;,&quot;); }
+        s = metin_birlestir(s, tam_metin(n olarak tam64));
+    }
+    yazdir_metin(s);
+}
+işlev main() -&gt; tam32 {
+    değişken s = rastgele_tohumla(0);
+    yazdir_tam(s);
+    yazdir_tam(rastgele_sonraki(s));
+    yazdir_tam(rastgele_aralikta(17, 10, 15));
+    liste(rastgele_dizi(2, 0));
+    değişken d: Dizi&lt;tam32&gt; = [1, 2, 3];
+    liste(rastgele_karistir(d, 0));
+    ver 0;
+}
+</code></pre>
+<h3>Standart çıktı</h3><pre>1
+16807
+12
+16807,282475249
+1,3,2
+</pre></section>
+</main>
+<footer><a href="#ust">Başa dön</a><a href="../kilavuz/README.md">Kılavuz</a>
+<a href="../stdlib/README.md">Süre ve sözleşmeler</a>
+<a href="../../tools/belge/sayfa260.py">Sayfa üreticisi</a></footer>
+</body></html>
