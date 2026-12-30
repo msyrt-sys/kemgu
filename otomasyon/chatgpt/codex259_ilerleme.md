@@ -24,3 +24,10 @@ Paralel koşum eki tam, geniş ve dayanıklılık takımlarını yasaklıyor.
    programı tamamlama, başarısız ve başarılı geçmiş sorgusundan sonra
    durum kodu. ARM ortak tuşlar 3/3, iki konuk 40/40, toplam 12,34 sn.
    ARM'ın ayrı seri döngüsü bu değişikliği kullanmıyor. Seçim test_tumu.
+
+4. 21.04 · Her mimaride sekiz ek betik adımı doğru (11,43 sn).
+   İç çağrıdan dönüşte $1, koşullu döngü içindeki liste, işlevin
+   dönüş kodu, -e ile ELF hatası ve değişkenle yönlendirme. Konuk
+   betiklerinde $1 → $2, süt → bal, 9 → 8 ve once → fark
+   aynı koşumda 1, 2, 4 ve 5. adımları iki mimaride reddettirdi.
+   Seçim test_tumu.

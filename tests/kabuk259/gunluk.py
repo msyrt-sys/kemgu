@@ -17,6 +17,13 @@ HAZIR = b'KABUK_HAZIR\n'
 SATIRLAR = ['İzmir mavi', 'Ankara gri', 'İzmir yeşil']
 METIN = '\n'.join(SATIRLAR)
 VERI = {
+    'ic.ks': b'echo $#:$1:$2\n',
+    'dis.ks': b'echo bas:$1\ncalistir -e veri/ic.ks $2 son\necho bit:$1\n',
+    'iken.ks': ('ayarla DEVAM=evet\niken kosul $DEVAM = evet\n'
+                'için R içinde çay süt { echo $R }\nayarla DEVAM=hayir\nson\necho $DEVAM\n').encode(),
+    'kod.ks': b'echo once\nbaslat grep -z x < liste\necho yanlis\n',
+    'don.ks': b'islev karar {\ndon 9\n}\nkarar\n',
+    'yol.ks': b'baslat grep -n ^Ankara < $1 > secim\ncat secim\n',
     'renk.txt': (METIN+'\n').encode(),
     'sec.ks': 'ayarla RENK=$1\neğer koşul $RENK = mavi\necho deniz\ndeğilse\necho kara\nson\n'.encode(),
     'say.ks': 'için ad içinde bir iki üç { echo $ad }\n'.encode(),
@@ -69,6 +76,18 @@ ISLER = [
 ]
 
 
+BETIK = [
+    ('calistir -e veri/dis.ks ağaç göl', 'bas:ağaç\n2:göl:son\nbit:ağaç'),
+    ('calistir -e veri/iken.ks', 'çay\nsüt\nhayir'),
+    ('calistir veri/don.ks', ''),
+    ('echo $?', '9'),
+    ('calistir -e veri/kod.ks', 'once\nHATA grep Bilinmeyen seçenek. -n, -i veya -v kullanın.\nHATA betik satir 2: betik cikis 2'),
+    ('echo $?', '2'),
+    ('calistir -e veri/yol.ks veri/renk.txt', '2:Ankara gri'),
+    ('echo $?', '0'),
+]
+
+
 def oturum(mimari, komut):
     assert len({s[0] for s in ISLER}) == len(ISLER) == 40
     hatalar = []
@@ -80,6 +99,12 @@ def oturum(mimari, komut):
                 hatalar.append(no)
                 print(mimari, no, ad, satir, 'beklenen', beklenen, 'gelen', b, flush=True)
     print(mimari, 40-len(set(hatalar)), '/ 40', flush=True)
+    for i, (satir, hedef) in enumerate(BETIK, 1):
+        b = komut(satir)
+        if b != ((hedef+'\n').encode() if hedef else b''):
+            print(mimari, 'betik', i, satir, hedef, b, flush=True)
+            hatalar.append(f'betik {i}')
+    print(mimari, 'betik', len(BETIK)-sum(isinstance(x, str) for x in hatalar), '/', len(BETIK))
     return hatalar
 
 
@@ -178,6 +203,7 @@ def kos(w, arm, pc):
         disk = w/'kem_os_usb.img'
     fat = veri_fat(disk)
     fat.verify_info()
+    assert fat.get('/secim') == b'2:Ankara gri\n'
     assert fat.get('/tani') == b'HATA wc dosya\n'
     assert fat.get('/liste') == b'bir\niki\n'
     assert fat.get('/gun/not.txt') == 'öğle'.encode()
