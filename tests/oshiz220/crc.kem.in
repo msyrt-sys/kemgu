@@ -1,0 +1,51 @@
+// crc32 yeni tablo yolu, bit bit tanımla karşılaştırılır. Çıkış kodu düşen adım.
+kullan drivers::ortak::bayt::{ oku_u8, bayt_adres };
+kullan drivers::disk::crc32::{ crc32, crc32_adim };
+
+işlev yalin(b: Dizi<dtam8>,ofs: tam32,n: tam32) -> tam64 {
+    değişken c: tam64=4294967295;
+    değişken i: tam32=0;
+    iken i<n {
+        c=c^(oku_u8(b,ofs+i) olarak tam64);
+        değişken j: tam32=0;
+        iken j<8 { eğer (c&1)!=0 { c=(c>>1)^3988292384; } değilse { c=c>>1; } j=j+1; }
+        i=i+1;
+    }
+    ver c^4294967295;
+}
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = [];
+    değişken t: tam64=88172645463325252;
+    değişken i: tam32=0;
+    iken i<700 {
+        t=t^(t<<13); t=t^((t>>7)&144115188075855871); t=t^(t<<17);
+        dizi_ekle(b,((t&255) olarak tam32) olarak dtam8); i=i+1;
+    }
+    // Her baş hizası ve sekizin iki yanındaki bütün boylar.
+    değişken ofs: tam32=0;
+    iken ofs<17 {
+        değişken n: tam32=0;
+        iken n<170 { eğer crc32(b,ofs,n)!=yalin(b,ofs,n) { ver 1; } n=n+1; }
+        eğer crc32(b,ofs,512)!=yalin(b,ofs,512) veya crc32(b,ofs,508)!=yalin(b,ofs,508) { ver 2; }
+        ofs=ofs+1;
+    }
+    i=0;
+    iken i<256 {
+        değişken k: Dizi<dtam8> = [i olarak dtam8];
+        eğer (crc32_adim(4294967295,i)^4294967295)!=yalin(k,0,1) { ver 3; }
+        // Tek dolu bayt her konumda: seyrek katın her terimi tek başına görünür.
+        değişken s: Dizi<dtam8> = [];
+        değişken j: tam32=0;
+        iken j<136 { dizi_ekle(s,0 olarak dtam8); j=j+1; }
+        dizi_yaz(s,i%136,(i|1) olarak dtam8);
+        eğer crc32(s,0,136)!=yalin(s,0,136) { ver 4; }
+        i=i+1;
+    }
+    değişken abc: Dizi<dtam8> = [97,98,99];
+    eğer crc32(abc,0,3)!=891568578 { ver 5; }
+    // Aralık dışı istek okumaz, 0 verir.
+    eğer crc32(b,-1,8)!=0 veya crc32(b,0,-8)!=0 veya crc32(b,693,8)!=0 veya
+        crc32(b,701,0)!=0 veya crc32(b,8,2147483647)!=0 veya crc32(b,2147483647,8)!=0 { ver 6; }
+    eğer bayt_adres(b,693,8)!=0 veya bayt_adres(b,0,0)!=0 veya bayt_adres(b,-1,4)!=0 veya bayt_adres(b,692,8)==0 { ver 7; }
+    ver 0;
+}

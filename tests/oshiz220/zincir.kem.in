@@ -1,0 +1,72 @@
+// Parçalı bir FAT üstünde dizin ve silme zinciri. Disk bellekte, yükleyici yalnız istenen sektörleri verir.
+// Python: 2+24*131 = 3146 < 32*128 = 4096. 24 küme en çok 24 ayrı FAT sektörü.
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le32 };
+işlev bpb() -> Fat32Bpb {
+    ver Fat32Bpb {sektor_bayt:512,kume_sektor:1,ayrilmis:32,fat_sayisi:2,toplam_sektor:4200,fat_sektor:32,kok_kume:2,fsinfo:1,ilk_veri_sektoru:96,kume_sayisi:4094};
+}
+işlev yukle(s: &değişken FatSektor,disk: Dizi<Dizi<dtam8>>) -> mantıksal {
+    değişken xs: Dizi<tam64> = s.istekler;
+    s.istekler=[];
+    eğer dizi_boyut(xs)==0 { dizi_ekle(xs,s.gerekli); }
+    eğer xs[0]!=s.gerekli { ver yanlış; }
+    için l: xs {
+        eğer l<0 veya l>=4200 { ver yanlış; }
+        değişken b: Dizi<dtam8> = bayt_sifir(512);
+        eğer l<96 { b=disk[l olarak tam32]; }
+        eğer fat_sektor_indisi(s,l)<0 { eşleş fat_sektor_koy(s,l,b) { hata(e)=>{ver yanlış;} tamam(v)=>{} } }
+    }
+    ver doğru;
+}
+işlev main() -> tam32 {
+    değişken disk: Dizi<Dizi<dtam8>> = [];
+    değişken i: tam32=0;
+    iken i<96 { dizi_ekle(disk,bayt_sifir(512)); i=i+1; }
+    // Zincir bir ileri bir geri sıçrar, her halka başka FAT sektöründe.
+    değişken k: Dizi<tam64> = [2];
+    i=1;
+    iken i<24 { dizi_ekle(k,(2+((i*7)%24)*131) olarak tam64); i=i+1; }
+    i=0;
+    iken i<24 {
+        değişken son: tam64=268435455;
+        eğer i<23 { son=k[i+1]; }
+        yaz_le32(disk[32+((k[i]/128) olarak tam32)],((k[i]%128)*4) olarak tam32,son);
+        i=i+1;
+    }
+    değişken tur: tam32=0;
+    iken tur<3 {
+        // Üçüncü turda sondan ortaya dönen halka.
+        eğer tur==2 { yaz_le32(disk[32+((k[23]/128) olarak tam32)],((k[23]%128)*4) olarak tam32,k[11]); }
+        eşleş fat_sektor_yeni(bpb()) { hata(e)=>{ver 1;} tamam(v)=>{
+            değişken s: FatSektor=v;
+            s.toplu=tur==1;
+            değişken deneme: tam32=0;
+            değişken bitti: mantıksal=yanlış;
+            iken değil bitti {
+                değişken p: Dizi<Dizi<dtam8>> = [];
+                s.gerekli=0;
+                eşleş veri(&değişken s,2,0,doğru,p) {
+                    tamam(b)=>{ eğer tur==2 veya dizi_boyut(p)!=24 { ver 2; } bitti=doğru; }
+                    hata(e)=>{
+                        eğer s.gerekli==0 { eğer tur!=2 veya değil metin_esit(e,"fat dongu") { ver 3; } bitti=doğru; }
+                        değilse eğer değil yukle(&değişken s,disk) { ver 4; }
+                    }
+                }
+                deneme=deneme+1;
+                eğer deneme>200 { ver 5; }
+            }
+            // FAT sektörleri hazırken bütün dizin tek dönüşte istenir.
+            eğer tur==0 {
+                eşleş fat_sektor_yeni(bpb()) { hata(e)=>{ver 6;} tamam(w)=>{
+                    değişken t: FatSektor=w;
+                    değişken p: Dizi<Dizi<dtam8>> = [];
+                    i=32; iken i<64 { eşleş fat_sektor_koy(&değişken t,i olarak tam64,disk[i]) { hata(e)=>{ver 7;} tamam(v)=>{} } i=i+1; }
+                    eşleş veri(&değişken t,2,0,doğru,p) { tamam(b)=>{ver 8;} hata(e)=>{} }
+                    eğer dizi_boyut(t.istekler)!=24 { ver 9; }
+                    i=0; iken i<24 { eğer t.istekler[i]!=94+k[i] { ver 10; } i=i+1; }
+                } }
+            }
+        } }
+        tur=tur+1;
+    }
+    ver 0;
+}

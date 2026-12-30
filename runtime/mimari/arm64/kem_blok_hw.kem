@@ -1,5 +1,5 @@
 // ARM virtio-mmio, 512 baytlık mantıksal sektörler. Ayrıştırıcı x86 yolu ile ortaktır.
-kullan drivers::ortak::bayt::{ oku_u8, oku_le32, oku_le64, bayt_sifir } olarak ab_bayt;
+kullan drivers::ortak::bayt::{ oku_u8, oku_le32, oku_le64, bayt_sifir, bayt_esit } olarak ab_bayt;
 kullan drivers::disk::bolum::{ gpt_mi };
 kullan drivers::disk::bolum_kimlik::{ DiskBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, gpt_yedek_konum, gpt_girdiler_esit };
 kullan drivers::disk::kemgu_kimlik::{ kemgu_kimlik, kemgu_turu };

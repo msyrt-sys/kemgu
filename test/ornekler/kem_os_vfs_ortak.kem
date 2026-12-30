@@ -437,6 +437,48 @@ işlev kv_fk_yol(a: &değişken KvExt2Aygit,s: FatKucuk,t: Dizi<dtam8>,yol: meti
         ver fk_yol(kv_ext2_baglami(a),kv_ext2_okuyucu,s,t,xs);
     } }
 }
+// Son planların FAT tablosu ve kök dizin sektörleri, <mutlak LBA>*64+<aygıt>.
+// Yalnız öneri: yeni plan bunlardan önbellekte GEÇERLİ olanlarla başlar, eksik
+// sektör için baştan çalışmaz. Geçerliliğe kd_isabet karar verir, aygıta gitmez.
+sabit KV_IZ: tam32=32;
+işlev kv_iz_yeni() -> Dizi<tam64> {
+    değişken x: Dizi<tam64> = dizi_olustur(KV_IZ+1);
+    dizi_ekle(x,1);
+    iken dizi_boyut(x)<=KV_IZ { dizi_ekle(x,-1); }
+    ver x;
+}
+işlev kv_iz_isit(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) {
+    eğer dizi_boyut(f.kayitlar)!=0 veya f.toplu veya k.indeks<0 veya k.indeks>63 { ver; }
+    değişken i: tam32=1;
+    iken i<=KV_IZ {
+        değişken z: tam64=d.izler[i];
+        değişken lba: tam64=z/64-k.bolum.bas;
+        eğer z>=0 ve z%64==(k.indeks olarak tam64) ve lba>=0 ve lba<k.bpb.toplam_sektor {
+            eşleş kd_isabet(d,k.indeks,z/64) {
+                değer(b)=>{ eşleş fat_sektor_koy(f,lba,b) { hata(e)=>{} tamam(v)=>{} } }
+                hiç=>{}
+            }
+        }
+        i=i+1;
+    }
+}
+işlev kv_iz_kaydet(d: &değişken KabukDisk,k: KabukBag,f: &FatSektor) {
+    eğer k.indeks<0 veya k.indeks>63 { ver; }
+    değişken fat: tam64=k.bpb.ayrilmis olarak tam64;
+    değişken kok: tam64=kume_sektoru(k.bpb,k.bpb.kok_kume);
+    için x: f.kayitlar {
+        eğer (x.lba>=fat ve x.lba<fat+k.bpb.fat_sektor) veya (x.lba>=kok ve x.lba<kok+(k.bpb.kume_sektor olarak tam64)) {
+            değişken z: tam64=(k.bolum.bas+x.lba)*64+(k.indeks olarak tam64);
+            değişken i: tam32=1;
+            iken i<=KV_IZ ve d.izler[i]!=z { i=i+1; }
+            eğer i>KV_IZ {
+                değişken yer: tam32=d.izler[0] olarak tam32;
+                d.izler[yer]=z;
+                d.izler[0]=(yer%KV_IZ+1) olarak tam64;
+            }
+        }
+    }
+}
 işlev kv_bilgi(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -> sonuç<DizinGirdisi,metin> {
     eğer kv_sistem_korumali(d,y) { ver hata("EACCES"); }
     eğer y.indeks == d.ram_bag { ver ramfs_bilgi(&d.ram,y.yol); }
@@ -458,10 +500,11 @@ işlev kv_bilgi(d: &değişken KabukDisk,y: KabukYol,f: &değişken FatSektor) -
         } }
     } }
     kv_bag_guncelle(f,k);
+    kv_iz_isit(d,k,f);
     değişken i: tam32 = 0;
     iken i < 257 {
         eşleş fat_sektor_bilgi(f,y.yol) {
-            tamam(v) => { ver tamam(v); }
+            tamam(v) => { kv_iz_kaydet(d,k,f); ver tamam(v); }
             hata(e) => { eğer f.gerekli == 0 { ver hata(e); } }
         }
         eşleş kd_doldur(d,k,f) { hata(e) => { ver hata(e); } tamam(v) => { } }

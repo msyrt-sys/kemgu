@@ -129,6 +129,25 @@ işlev dizin_penceresi(s: &değişken FatSektor,c: tam64,i: tam32) {
     }
     s.bitisik=32;
 }
+// Dizinin kalan bütün sektörleri, kümeler bitişik olmasa da. Dizin çözümü
+// hepsini zaten ister, her küme için planı baştan çalıştırma. FAT sektörü
+// eksikse ya da zincir bozuksa oraya kadarı döner, kararı veri() verir.
+işlev dizin_kalani(s: &değişken FatSektor,ilk: tam64,atla: tam32) -> Dizi<tam64> {
+    değişken xs: Dizi<tam64> = [];
+    değişken c: tam64=ilk;
+    değişken i: tam32=atla;
+    değişken iz: FatIz=FatIz {son:hiç};
+    s.bitisik=1;
+    iken dizi_boyut(xs)<128 {
+        iken i<s.bpb.kume_sektor ve dizi_boyut(xs)<128 { dizi_ekle(xs,kume_sektoru(s.bpb,c)+(i olarak tam64)); i=i+1; }
+        i=0;
+        eşleş sonraki(s,c,&değişken iz) {
+            hata(e)=>{ ver xs; }
+            tamam(son)=>{ eğer son>=268435448 { ver xs; } c=son; }
+        }
+    }
+    ver xs;
+}
 
 işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal, parcalar: Dizi<Dizi<dtam8>>) -> sonuç<Dizi<dtam8>,metin> {
     değişken out: Dizi<dtam8> = []; değişken gezilen: Dizi<tam64> = [];
@@ -151,12 +170,9 @@ işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal,
             değişken lba: tam64 = kume_sektoru(s.bpb,c)+(i olarak tam64);
             eşleş sirali_sektor(s,lba,&değişken sira) { hata(e) => {
                 eğer dizin {
-                    dizin_penceresi(s,c,i);
-                    eğer değil s.toplu {
-                        değişken xs: Dizi<tam64> = [];
-                        değişken j: tam32=0;
-                        iken j<s.bitisik { dizi_ekle(xs,lba+(j olarak tam64)); j=j+1; }
-                        s.bitisik=1;
+                    eğer s.toplu { dizin_penceresi(s,c,i); }
+                    değilse {
+                        değişken xs: Dizi<tam64> = dizin_kalani(s,c,i);
                         eşleş fat_sektor_iste(s,xs) { hata(x)=>{ver hata(x);} tamam(v)=>{} }
                     }
                 }

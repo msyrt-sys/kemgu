@@ -1,5 +1,5 @@
 // IEEE yansıtılmış CRC32; geçersiz aralık için güvenli nötr sonuç 0.
-kullan drivers::ortak::bayt::{ oku_u8 };
+kullan drivers::ortak::bayt::{ oku_u8, bayt_adres };
 // Dört düşük bitin 0xEDB88320 polinomu ile kalanları.
 çıplak işlev crc_dort(c: tam64) -> tam64 {
     değişken kalan: tam64 = 0;
@@ -26,11 +26,50 @@ kullan drivers::ortak::bayt::{ oku_u8 };
 genel çıplak işlev crc32_adim(c: tam64,bayt: tam32) -> tam64 {
     ver crc_dort(crc_dort(c^((bayt&255) olarak tam64)));
 }
+// Sekiz bayt, küçük uçlu: on altı dörtlü adım.
+çıplak işlev crc_sozcuk(c: tam64,v: dtam64) -> tam64 {
+    değişken x: dtam64=(c olarak dtam64)^v;
+    değişken i: tam32=0;
+    iken i<16 { x=(x>>4)^((crc_dort((x&15) olarak tam64)) olarak dtam64); i=i+1; }
+    ver x olarak tam64;
+}
+// [a,a+n) hizalı ve n en az 48. Üreteç x^300+x^155+x^117+x^89+1'i böler (seyrek kat).
+// Bu yüzden bir sözcüğün kalanı sonraki beş sözcüğe kaydırma ve XOR ile taşınır,
+// tablo ve veriye bağlı adres yoktur. Sonraki beş sözcüğün borcu n1..n5'tedir.
+çıplak işlev crc_seyrek(ilk: tam64,bas: tam64,n: tam64) -> tam64 {
+    değişken n1: dtam64=ilk olarak dtam64;
+    değişken n2: dtam64=0; değişken n3: dtam64=0; değişken n4: dtam64=0; değişken n5: dtam64=0;
+    değişken a: tam64=bas;
+    değişken son: tam64=bas+n-40;
+    iken a<son {
+        değişken p: *dtam64=a olarak *dtam64;
+        değişken x: dtam64=n1^*p;
+        n1=n2;
+        n2=n3^(x<<17)^(x<<55);
+        n3=n4^(x>>47)^(x>>9)^(x<<19);
+        n4=n5^(x>>45)^(x<<44);
+        n5=x>>20;
+        a=a+8;
+    }
+    değişken p1: *dtam64=a olarak *dtam64;
+    değişken p2: *dtam64=(a+8) olarak *dtam64;
+    değişken p3: *dtam64=(a+16) olarak *dtam64;
+    değişken p4: *dtam64=(a+24) olarak *dtam64;
+    değişken p5: *dtam64=(a+32) olarak *dtam64;
+    ver crc_sozcuk(crc_sozcuk(crc_sozcuk(crc_sozcuk(crc_sozcuk(0,n1^*p1),n2^*p2),n3^*p3),n4^*p4),n5^*p5);
+}
 genel çıplak işlev crc32(b: Dizi<dtam8>, ofs: tam32, n: tam32) -> tam64 {
     eğer ofs < 0 veya n < 0 veya ofs > dizi_boyut(b) { ver 0; }
     eğer n > dizi_boyut(b) - ofs { ver 0; }
     değişken c: tam64 = 4294967295;
     değişken i: tam32 = 0;
+    // Aralık bir kez denetlenir. Baş baytları sözcük hizasına kadar tek tek gider.
+    değişken a: tam64=bayt_adres(b,ofs,n);
+    eğer a!=0 ve n>=56 {
+        iken ((a+(i olarak tam64))&7)!=0 { c=crc32_adim(c,oku_u8(b,ofs+i)); i=i+1; }
+        değişken k: tam32=(n-i)&2147483640;
+        c=crc_seyrek(c,a+(i olarak tam64),k olarak tam64); i=i+k;
+    }
     iken i < n {
         c=crc32_adim(c,oku_u8(b,ofs+i));
         i = i + 1;

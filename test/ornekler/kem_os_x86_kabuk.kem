@@ -345,8 +345,8 @@ işlev kl_led_degisti(x: &değişken XhciDurum,bar: tam64,indeks: tam32,tr: &de�
 çıplak işlev ks_etkin_mi() -> mantıksal { ver kxs_havuz_dolu != 0; }
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kirli: mantıksal; kesik: mantıksal; gunluk: mantıksal; }
 yapı KdOncekiGunluk { indeks: tam32; veri: Dizi<dtam8>; }
-yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; gizli_ram: mantıksal; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; ayna: XaAyna; onceki_gunluk: seçimlik<KdOncekiGunluk>; }
-işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,gizli_ram:yanlış,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0},arka_hedef:-1,arka_lba:0,arka_tik:0,arka_hata:""},onceki_gunluk:hiç }); }
+yapı KabukDisk { izler: Dizi<tam64>; ram: RamDosyalar; ram_bag: tam32; gizli_ram: mantıksal; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; ayna: XaAyna; onceki_gunluk: seçimlik<KdOncekiGunluk>; }
+işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { izler:kv_iz_yeni(),ram:ramfs_yeni(0,0),ram_bag:-1,gizli_ram:yanlış,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0},arka_hedef:-1,arka_lba:0,arka_tik:0,arka_hata:""},onceki_gunluk:hiç }); }
 işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken a: BlokDonanim = dizi_al(d.aygitlar,indeks);
     değişken r: sonuç<Dizi<dtam8>,metin> = bd_ham_oku(&değişken a,lba,n);
@@ -1066,8 +1066,18 @@ işlev kd_ustveri_doldur(a: &değişken BlokDonanim,k: KabukBag,f: &değişken F
     }
     ver tamam(doğru);
 }
+işlev kd_isabet(d: &değişken KabukDisk,indeks: tam32,lba: tam64) -> seçimlik<Dizi<dtam8>> {
+    eğer indeks>=dizi_boyut(d.aygitlar) { ver hiç; }
+    ver bd_isabet(&d.aygitlar[indeks],lba);
+}
 işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) -> sonuç<mantıksal,metin> {
     eğer f.gerekli < 0 veya f.gerekli >= k.bpb.toplam_sektor { ver hata("bolum disi okuma"); }
+    eğer dizi_boyut(f.istekler)<=1 {
+        eşleş bd_isabet(&d.aygitlar[k.indeks],k.bolum.bas+f.gerekli) {
+            değer(b)=>{ f.istekler=[]; ver fat_sektor_koy(f,f.gerekli,b); }
+            hiç=>{}
+        }
+    }
     değişken a: BlokDonanim = dizi_al(d.aygitlar,k.indeks);
     eğer dizi_boyut(f.istekler)>1 ve değil metin_esit(a.ad,"/ram") {
         // Öneri sektörünün hatası burada yutulur, asıl okuması verir.
@@ -1400,10 +1410,12 @@ işlev kd_fat_yaz_izinli(d: &değişken KabukDisk,y: KabukYol,f: &değişken Fat
     değişken i: tam32 = 0;
     // Aynı planın I/O tekrarları tarama imlecini paylaşır.
     f.tarama=fat_tarama_yeni();
+    kv_iz_isit(d,k,f);
     iken i <= fat_sektor_butcesi(k.bpb) {
         eşleş fat_yaz_plan_saat(f,y.yol,islem,saat) {
             hata(e) => { eğer f.gerekli < 0 { ver hata(e); } }
             tamam(p) => {
+                kv_iz_kaydet(d,k,f);
                 güvensiz { kd_icerik_surumu=kd_icerik_surumu+1; }
                 değişken a: BlokDonanim = dizi_al(d.aygitlar,k.indeks);
                 eğer değil tani ve kd_toplu_izin(&değişken a) { fat_aynalari_grupla(k.bpb,p); }

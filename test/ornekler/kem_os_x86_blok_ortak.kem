@@ -10,8 +10,8 @@ kullan drivers::blok::sifreli::{ SifreBolge, sifre_veri, sifre_tanimli, sifre_ac
 kullan drivers::blok::sifreli_veri::{ SifreVeri, sifre_veri_ortak, sifre_veri_surum, sifre_veri_sar, sifre_veri_coz };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_donanim_baytlari };
 kullan drivers::ortak::bayt::{ bayt_sifir, bayt_ekle, bayt_ustune } olarak bd_bayt;
-kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_yeni_kuyruklu } olarak bn;
-kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_yeni, ahci_atapi_yeni } olarak ba;
+kullan drivers::nvme::cekirdek::{ NvmeDurum, nvme_adim, nvme_yeni_kuyruklu } olarak bn;
+kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_adim, ahci_yeni, ahci_atapi_yeni } olarak ba;
 kullan drivers::blok::aygit::{ BlokCesidi, BlokAygiti, blok_adim, blok_oku, blok_yaz, blok_bosalt, blok_sektor, blok_kapasite, blok_sonuc, blok_cerceve_oku, blok_cerceve_aktar, blok_okuma_tamponlari };
 kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_adim, xhci_depo_hazir, xhci_depo_ekle, xhci_giris, xhci_arayuz_giris, xhci_kontrol, xhci_alt_baslat, xhci_alt_birak, xhci_kok_baslat, xhci_yeni, xhci_kontrol_yaz, xhci_depo_giris, xhci_uc_halkasi } olarak bx;
 kullan drivers::blok::yazma::{ YazmaAlani, yazma_kapali, yazma_uygun };
@@ -466,6 +466,62 @@ küresel değişken bd_usb_yazma: tam64=0;
 işlev bd_sur(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {
  ver bd_sur_sinirli(d,0,yanlış);
 }
+// İç diskte bitmeyen adımın yürütümü. USB'nin ortak halkası burada yoktur.
+// `bos` veri taşımayan bütün yanıtların ortak boş dizisidir, kimse büyütmez.
+işlev bd_ic_yurut(d: &değişken BlokDonanim,r: GcIstek,bos: Dizi<dtam8>) -> GcYanit {
+ değişken y: GcYanit=GcYanit {deger:0,baytlar:bos,basarili:doğru};
+ eşleş r {
+  GcIstek::Bekle(us) => { y.basarili=bm_gc_olay_bekle(us,0,0); ver y; }
+  GcIstek::Oku32(ofs) => { y.deger=kem_mmio_oku32(d.bar+ofs); ver y; }
+  GcIstek::Yaz32(ofs,v) => { bd_msi_komut(d,ofs,v); ver y; }
+  GcIstek::BellekYaz(adr,b) => { bm_bellek_yaz(adr,b); ver y; }
+  _ => { ver bm_yurut(d.bar,r); }
+ }
+}
+işlev bd_ic_bitti(d: &değişken BlokDonanim,r: GcIstek,son: tam64) -> sonuç<mantıksal,metin> {
+ eşleş r {
+  GcIstek::Bitti => { ver tamam(doğru); }
+  GcIstek::Hata(e) => { ver hata(bd_disk_hata(d,e)); }
+  _ => { }
+ }
+ eğer surucu_init_asim(son) { ver hata("surucu init zaman asimi"); }
+ ver hata("blok adim siniri");
+}
+çıplak işlev bd_ic_son_mu(r: GcIstek) -> mantıksal {
+ eşleş r { GcIstek::Bitti=>{ver doğru;} GcIstek::Hata(e)=>{ver doğru;} _=>{ver yanlış;} }
+}
+// Aygıt durumu çeşidin içinde yaklaşık 900 bayt. Komutun bütün adımları yerel
+// kopyada yürür ve bir kez geri yazılır; adım başına kopya yoktur.
+işlev bd_ahci_sur(d: &değişken BlokDonanim,ilk: AhciDurum,son: tam64) -> sonuç<mantıksal,metin> {
+ değişken s: AhciDurum=ilk;
+ değişken r: GcIstek=GcIstek::Bekle(0);
+ değişken y: GcYanit=gc_bos();
+ değişken bos: Dizi<dtam8> = y.baytlar;
+ değişken i: tam32=0;
+ değişken surer: mantıksal=doğru;
+ iken surer ve i<2000000 ve değil surucu_init_asim(son) {
+  r=ahci_adim(&değişken s,y);
+  eğer bd_ic_son_mu(r) { surer=yanlış; } değilse { y=bd_ic_yurut(d,r,bos); }
+  i=i+1;
+ }
+ d.aygit.durum=BlokCesidi::Ahci(s);
+ ver bd_ic_bitti(d,r,son);
+}
+işlev bd_nvme_sur(d: &değişken BlokDonanim,ilk: NvmeDurum,son: tam64) -> sonuç<mantıksal,metin> {
+ değişken s: NvmeDurum=ilk;
+ değişken r: GcIstek=GcIstek::Bekle(0);
+ değişken y: GcYanit=gc_bos();
+ değişken bos: Dizi<dtam8> = y.baytlar;
+ değişken i: tam32=0;
+ değişken surer: mantıksal=doğru;
+ iken surer ve i<2000000 ve değil surucu_init_asim(son) {
+  r=nvme_adim(&değişken s,y);
+  eğer bd_ic_son_mu(r) { surer=yanlış; } değilse { y=bd_ic_yurut(d,r,bos); }
+  i=i+1;
+ }
+ d.aygit.durum=BlokCesidi::Nvme(s);
+ ver bd_ic_bitti(d,r,son);
+}
 işlev bd_sur_sinirli(d: &değişken BlokDonanim,son: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {
  değişken usb: mantıksal=yanlış;
  eşleş d.aygit.durum { BlokCesidi::Usb(u)=>{usb=doğru;} _=>{} }
@@ -478,6 +534,11 @@ işlev bd_sur_sinirli(d: &değişken BlokDonanim,son: tam64,yaz: mantıksal) -> 
     _=>{bd_ic_yazma=bd_ic_yazma+1;}
    }
   }
+ }
+ eşleş d.aygit.durum {
+  BlokCesidi::Ahci(v)=>{ver bd_ahci_sur(d,v,son);}
+  BlokCesidi::Nvme(v)=>{ver bd_nvme_sur(d,v,son);}
+  _=>{}
  }
  bd_usb_tuketici(d);
  değişken y: GcYanit = gc_bos();değişken i: tam32 = 0;
@@ -774,6 +835,15 @@ işlev bd_oku_ardisik(d: &değişken BlokDonanim,lba: tam64,n: tam32) -> sonuç<
         }
         ver tamam(b);
     } }
+}
+// Temiz isabet, aygıt yapısını kopyalamadan. hiç: karar bd_oku'nundur (kaçırma,
+// çıkarılmış ortam, /ram). LRU sırası bağlı dizilerde yerinde değişir, Onbellek'in
+// sayaçları isabette değişmez; bu yüzden geri yazma gerekmez.
+işlev bd_isabet(a: &BlokDonanim,lba: tam64) -> seçimlik<Dizi<dtam8>> {
+    eğer a.nesil_adres!=0 ve kem_mmio_oku64(a.nesil_adres)!=a.nesil { ver hiç; }
+    eğer değil bd_ortam_var(a.usb_portsc) veya metin_esit(a.ad,"/ram") { ver hiç; }
+    değişken c: Onbellek=a.onbellek;
+    eşleş onbellek_oku(&değişken c,lba) { tamam(v)=>{ver değer(v);} hata(e)=>{ver hiç;} }
 }
 işlev bd_oku_tampona(d: &değişken BlokDonanim,lba: tam64,tampon: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
     eğer değil bd_bagli(d) { ver hata("usb bellek cikarildi"); }
