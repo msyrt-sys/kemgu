@@ -71,6 +71,19 @@ def olaylar():
     yield 'tablo', [HOME], hucre(5, 'Ad | Yer')+' ve '+hucre(6, 'Ali | Van')
     yield 'asagi', [337], 't.web.kaydir==t.konsol.satirlar-3 ve '+hucre(0, 'Yol')
     yield 'son', [END], 't.web.kaydir==web_son_satir(&t) ve '+hucre(-6, 'Kapanış', 'WEB_UC')
+    yield 'odak', [15], 't.web.bag_odak>=0 ve t.web.kaydir==1 ve kag_esit(t.web.ileti,"#son")'
+    hedef = ('t.web.hedef>0 ve t.web.kaydir==web_son_satir(&t) ve '
+             'kag_esit(web_adres(&t.web),"/ev/is/buyuk.htm#son")')
+    yield 'capa', [ENTER], hedef
+    yield 'geri', [(331, 4)], 't.web.konum==0 ve t.web.kaydir==1'
+    yield 'ileri', [(333, 4)], 't.web.konum==1 ve '+hedef
+    yield 'ters', [(15, 1)], 'kag_esit(t.web.ileti,"#yok")'
+    yield 'eksik', [ENTER], 't.web.hedef<0 ve kag_esit(t.web.ileti,"Hedef yok. Adresi denetleyin.")'
+    yield 'fare', [HOME, 'web_fare(&değişken t,7,4,0,0,1,is); dizi_yaz(oturumlar,m.odak-1,t);'], hedef
+    yield 'ara', [HOME, ctrl('f'), 'çiğdem', ENTER], (
+        't.web.eslesme_bas>0 ve t.web.eslesme_son==dizi_boyut(t.web.kaynak)-1 ve t.web.kaydir==web_son_satir(&t)')
+    yield 'f3', [HOME, 61], 't.web.eslesme_bas>0 ve t.web.kaydir==web_son_satir(&t)'
+    yield 'yok', [ctrl('f'), 'zz', ENTER], 't.web.eslesme_bas<0 ve kag_esit(t.web.ileti,"Eşleşme bulunamadı")'
     yield 'html_kapat', [ALT_F4], 'm.odak==1'
 
 

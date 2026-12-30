@@ -23,3 +23,12 @@ dayanıklılık takımları çağrılmadı. Tek QEMU, make -j1, sinirli.sh.
 - PC ilk deneme 1.564.776 ile büyüme bütçesini aştı. Genel arama
   penceresinin iki yolunda aynı büyük kaydı geri yazma birleştirilince
   1.556.584. masa_genel_arama_ac 0x4af5 yerine 0x26f9 bayt.
+
+## 3 · 01.33
+
+- ARM64'te Tab, Enter, fare, Shift+Tab, eksik çapa, geri/ileri, Ctrl+F
+  ve F3 dahil 23/23. Konum kaydını sıfırlamak, hedefi 0 yapmak ve
+  F3 sorgusunu değiştirmek önceki altı reddin üstüne beş ret ekledi.
+- PC 1.560.784 ile bütçeyi 344 bayt aştı. Galeriyle ortak yazımın
+  boyut getirisi olmadı, kaldırdım. Grafik okuyucunun paketini alan
+  alan taşımak yerine tek dizi yuvasında tutunca 1.556.688 oldu.
