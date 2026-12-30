@@ -45,3 +45,12 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği kapsam dı
 Ek tur 2 · 00.15 · %125, %150 ve %200 için hizalı piksel çiftleri.
 GOP 27,01 sn. Sırasıyla 17.755.004, 44.352.230 ve 17.715.558 komut.
 %100 yine 9.730.846. QMP ile alınan dört RGB özeti ilk turla eşit.
+
+Ek tur 3 · 00.17 · %150'de tek adımlı kaynağın ilk pikselini
+ayırdım. Üç oranda döngü sınırlarını dışarı aldım. 32,21 sn.
+Sırasıyla 15.437.912, 18.015.993 ve 13.372.097 komut.
+Dört QMP RGB özeti yine eşit. calistir_olcek270 43,33 sn, geçti.
+Haritanın ilk kontrolü 05 ile yinelenen deseni reddetti. 200 zaten
+aynı kaynağı ARM zincirine bağladığı için fazla satırı kaldırdım.
+Düzeltmeden sonra 13 hedef seçildi. Şemsiyeler yerine paralel koşum
+ekinin sınırlı liste kuralını uyguladım.

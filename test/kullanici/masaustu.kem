@@ -1772,29 +1772,51 @@ işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: 
                     // küme, kırpılmış kenar ve hizasız satır tek tek gider.
                     değişken oku: tam64=yuzey_alan_adresi(kaynak,0,satir,gen,1);
                     değişken yaz: tam64=yuzey_alan_adresi(hedef,0,j,boy,1);
+                    eğer oku!=0 ve yaz!=0 ve (yaz&7)==0 ve (x&maske)==0 {
+                        // Tek genişlikte her ikinci kaynak satırı dört bayt kayar.
+                        // %150'de ilk çift pikseli ayırınca iki adres de hizalanır.
+                        eğer (oku&7)!=0 ve maske==1 ve boy>=2 {
+                            değişken a: tam64=(yuzey_oku(kaynak,0,satir) olarak tam64)&4294967295;
+                            term_sayi_koy(yaz,0,a|(a<<32));
+                            oku=oku+4; yaz=yaz+8; sx=1; i=2;
+                        }
+                    }
                     eğer oku!=0 ve yaz!=0 ve ((oku|yaz)&7)==0 ve (x&maske)==0 {
                         eğer maske==0 {
                             // AB → AA BB
-                            iken i+4<=boy ve sx+2<=gen {
+                            değişken adet: tam32=masa_alt(boy/4,gen/2);
+                            i=adet*4; sx=adet*2;
+                            iken adet>0 {
                                 değişken ab: tam64=sis_alan(oku,0);
                                 değişken b: tam64=ab>>32;
                                 term_sayi_koy(yaz,0,(ab&4294967295)|(ab<<32));
                                 term_sayi_koy(yaz,1,b|(b<<32));
-                                i=i+4; sx=sx+2; oku=oku+8; yaz=yaz+16;
+                                adet=adet-1; oku=oku+8; yaz=yaz+16;
                             }
                         } değilse eğer maske==1 {
-                            // AB CD → AA BC CD
-                            iken i+6<=boy ve sx+4<=gen {
+                            // Çift evrede AB CD → AA BC CD. Tek evrede BC DE → BC CD EE.
+                            değişken tek: mantıksal=sx==1;
+                            değişken adet: tam32=masa_alt((boy-i)/6,(gen-sx)/4);
+                            i=i+adet*6; sx=sx+adet*4;
+                            iken adet>0 {
                                 değişken ab: tam64=sis_alan(oku,0);
                                 değişken cd: tam64=sis_alan(oku,1);
-                                term_sayi_koy(yaz,0,(ab&4294967295)|(ab<<32));
+                                eğer tek {
+                                    değişken e: tam64=cd>>32;
+                                    term_sayi_koy(yaz,0,ab);
+                                    term_sayi_koy(yaz,2,e|(e<<32));
+                                } değilse {
+                                    term_sayi_koy(yaz,0,(ab&4294967295)|(ab<<32));
+                                    term_sayi_koy(yaz,2,cd);
+                                }
                                 term_sayi_koy(yaz,1,((ab>>32)&4294967295)|(cd<<32));
-                                term_sayi_koy(yaz,2,cd);
-                                i=i+6; sx=sx+4; oku=oku+16; yaz=yaz+24;
+                                adet=adet-1; oku=oku+16; yaz=yaz+24;
                             }
                         } değilse {
                             // AB CD EF GH → AA BC DE EF GH
-                            iken i+10<=boy ve sx+8<=gen {
+                            değişken adet: tam32=masa_alt(boy/10,gen/8);
+                            i=adet*10; sx=adet*8;
+                            iken adet>0 {
                                 değişken ab: tam64=sis_alan(oku,0);
                                 değişken cd: tam64=sis_alan(oku,1);
                                 değişken ef: tam64=sis_alan(oku,2);
@@ -1803,7 +1825,7 @@ işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: 
                                 term_sayi_koy(yaz,2,((cd>>32)&4294967295)|(ef<<32));
                                 term_sayi_koy(yaz,3,ef);
                                 term_sayi_koy(yaz,4,sis_alan(oku,3));
-                                i=i+10; sx=sx+8; oku=oku+32; yaz=yaz+40;
+                                adet=adet-1; oku=oku+32; yaz=yaz+40;
                             }
                         }
                     }
