@@ -4,6 +4,7 @@ import csv
 from functools import partial
 import os
 import re
+import struct
 import time
 
 from bekle import dosya_bildirimi
@@ -32,6 +33,23 @@ def cocuk(c, acilis):
         cocuk_olc(c, acilis, partial(wait_for, c.p, bildirim=bildirim))
 
 
+def cocuk_taban(c, pid):
+    # KXS kayıtlarında durum, PID ve CR3 sırasıyla 160, 168 ve 192. baytta.
+    ham = c.mem(c.symbols["kdl_dilim_tablo"], 8 * 272)
+    taban, = (r[24] for r in struct.iter_unpack("<34Q", ham) if r[20] and r[21] == pid)
+    assert taban and taban % 4096 == 0, (pid, taban)
+    return taban
+
+
+def hazir_blok(c, ana, cer, taban):
+    # Toplanan çocuk tek sıcak blok olarak bit eşleminde kalır. Sadece
+    # canlıyken okunan CR3 ile aynı adres ve boyu hesaba geri kat.
+    adres = c.sayi("uefi_hazir_taban")
+    adet, = struct.unpack("<I", c.mem(c.symbols["uefi_hazir_adet"], 4))
+    assert (adres, adet) == (taban, SUREC_CERCEVESI), (adres, adet, taban)
+    assert cer + adet == ana, (cer, adet, ana)
+
+
 def cocuk_olc(c, acilis, seri_bekle):
     cmd = "calistir /diskler/usb0p2/bin/kaynakden.elf"
     bos = c.bos_cerceve()
@@ -51,6 +69,7 @@ def cocuk_olc(c, acilis, seri_bekle):
     def basladi():
         return re.match(rb"BAS (\d+)\n", c.output()[len(c.expected):])
 
+    taban = None
     for i in range(1, 101):
         bas = time.monotonic_ns()
         c.key("spc", True)
@@ -59,6 +78,11 @@ def cocuk_olc(c, acilis, seri_bekle):
         # Çocuk tuş beklediği sürece çerçeveleri canlı ölçülebilir.
         cer = c.bos_cerceve()
         assert ana - cer == SUREC_CERCEVESI, (i, ana, cer)
+        assert c.sayi("uefi_hazir_taban") == 0
+        fizik = cocuk_taban(c, i + 2)
+        if taban is None:
+            taban = fizik
+        assert fizik == taban, (i, fizik, taban)
         sonuc.append((i, "başladı", cer, c.heap(), round(sure_ms, 3), int(kayit[1])))
 
         c.key("spc", False)
@@ -68,11 +92,12 @@ def cocuk_olc(c, acilis, seri_bekle):
         seri_bekle(lambda: c.output().startswith(c.expected))
         if i < 100:
             cer = c.bos_cerceve()
-            assert cer == ana, (i, cer, ana)
+            hazir_blok(c, ana, cer, taban)
             sure_ms = (time.monotonic_ns() - bas) / 1e6
             sonuc.append((i, "toplandı", cer, c.heap(), round(sure_ms, 3), ""))
 
     tamam(c, "kaynakden", 2)
+    assert c.sayi("uefi_hazir_taban") == 0
     assert c.bos_cerceve() == bos
     sonuc.append((100, "kabuk", bos, c.heap(), 0, ""))
     kaydet(c, "çocuk", acilis, sonuc)
