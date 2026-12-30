@@ -11912,10 +11912,86 @@ işlev vek_yeni_uret(p: &değişken Ayr, ad: metin, idx: tam32) -> metin {
     ver r;
 }
 işlev vek_maske(p: &değişken Ayr, tip: metin, v: metin) -> metin { ver iki_islem(p, "icmp ne", tip, v, "zeroinitializer"); }
+// Maske ağacı (`vektor_esit(..) | vektor_alt(m)`) doğrudan `<N x i1>` üretilir. Değer olarak maske 0/1 taşıyan i32 şerididir; oraya
+// genişletip geri daraltmayı LLVM iki kullanımda silemiyor, 64 baytlık karşılaştırma on altı fazladan komut tutuyordu.
+işlev vek_maske_adi(p: &değişken Ayr, n: tam32) -> metin {
+    eğer (dizi_al(p.a_tk, n) != TK_CAGRI) veya (dizi_al(p.a_cs, n) < 2) { ver ""; }
+    değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
+    eğer (dizi_al(p.a_tk, h) != TK_TANIMLAYICI) veya fn_var_mi(p, fn_coz(p, dizi_al(p.a_deg, h))) { ver ""; }
+    ver dizi_al(p.a_deg, h);
+}
+işlev vek_maske_uret(p: &değişken Ayr, n: tam32) -> metin {   // p.son_tip: maskenin i32 şeritli tipi
+    değişken cb: tam32 = dizi_al(p.a_cb, n);
+    değişken ad: metin = vek_maske_adi(p, n);
+    eğer metin_esit(ad, "vektor_esit") veya metin_esit(ad, "vektor_kucuk") veya metin_esit(ad, "vektor_buyuk") { ver vek_karsilastir(p, ad, n); }
+    eğer metin_esit(ad, "vektor_alt") veya metin_esit(ad, "vektor_ust") {
+        değişken m: metin = vek_maske_uret(p, dizi_al(p.cocuk, cb + 1));
+        değişken t: metin = metin_agac_birlestir(["<", vek_lane(p.son_tip), " x i1>"]);
+        değişken u: tam32 = (metin_tam(vek_lane(p.son_tip)) / 2) olarak tam32;
+        değişken r: metin = reg_str(yeni_reg(p));
+        yaz_str("  "); yaz_str(r); yaz_str(" = shufflevector "); yaz_str(t); yaz_str(" "); yaz_str(m); yaz_str(", "); yaz_str(t); yaz_str(" "); yaz_str(m);
+        yaz_str(", <"); yaz_tam(u); yaz_str(" x i32> <");
+        değişken i: tam32 = 0;
+        iken i < u {
+            eğer i > 0 { yaz_str(", "); }
+            yaz_str("i32 ");
+            eğer metin_esit(ad, "vektor_ust") { yaz_tam(i + u); } değilse { yaz_tam(i); }
+            i = i + 1;
+        }
+        yaz_str(">"); yb(10);
+        p.son_tip = metin_agac_birlestir(["<", tam64_str(u olarak tam64), " x i32>"]);
+        ver r;
+    }
+    değişken op: metin = dizi_al(p.a_deg, n);
+    eğer (dizi_al(p.a_tk, n) == TK_IKILI) ve (metin_esit(op, "|") veya metin_esit(op, "&")) {
+        değişken a: metin = vek_maske_uret(p, dizi_al(p.cocuk, cb));
+        değişken t: metin = p.son_tip;
+        değişken b: metin = vek_maske_uret(p, dizi_al(p.cocuk, cb + 1));
+        değişken k: metin = "or";
+        eğer metin_esit(op, "&") { k = "and"; }
+        değişken r: metin = iki_islem(p, k, metin_agac_birlestir(["<", vek_lane(t), " x i1>"]), a, b);
+        p.son_tip = t;
+        ver r;
+    }
+    değişken v: metin = ifade_uret(p, n);
+    değişken vt: metin = p.son_tip;
+    v = vek_maske(p, vt, v);
+    p.son_tip = vt;
+    ver v;
+}
+işlev vek_karsilastir(p: &değişken Ayr, fad: metin, idx: tam32) -> metin {   // `<N x i1>`
+    değişken a: metin = vek_arg(p, idx, 1);
+    değişken t: metin = p.son_tip;
+    değişken isz: tam32 = ifade_isz(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1));
+    değişken c: metin = "eq";
+    eğer metin_esit(fad, "vektor_kucuk") { c = "lt"; }
+    eğer metin_esit(fad, "vektor_buyuk") { c = "gt"; }
+    değişken k: metin = "icmp ";
+    eğer kesirli_ll_mi(t) { k = "fcmp o"; }
+    değilse eğer metin_esit(c, "eq") == yanlış { eğer isz == 1 { k = "icmp u"; } değilse { k = "icmp s"; } }
+    değişken b: metin = vek_arg(p, idx, 2);
+    değişken r: metin = iki_islem(p, metin_birlestir(k, c), t, a, b);
+    p.son_tip = metin_agac_birlestir(["<", vek_lane(t), " x i32>"]);
+    ver r;
+}
 işlev vek_islem_uret(p: &değişken Ayr, fad: metin, idx: tam32) -> metin {
     eğer (metin_esit(fad, "vektor_yukle") ve (dizi_al(p.a_cs, idx) == 3)) veya (metin_esit(fad, "vektor_sakla") ve (dizi_al(p.a_cs, idx) == 4)) { ver vek_dizi_uret(p, fad, idx); }
     eğer metin_esit(fad, "vektor_eleman_yerlestir") ve (dizi_al(p.a_cs, idx) == 4) { ver vek_yerlestir_uret(p, idx); }
-    değişken a: metin = vek_arg(p, idx, 1);
+    eğer metin_esit(fad, "vektor_esit") veya metin_esit(fad, "vektor_kucuk") veya metin_esit(fad, "vektor_buyuk") {
+        değişken m: metin = vek_karsilastir(p, fad, idx);
+        değişken mt: metin = p.son_tip;
+        m = vek_donustur(p, "zext", metin_agac_birlestir(["<", vek_lane(mt), " x i1>"]), m, mt);
+        p.son_tip = mt; p.son_elem = ""; p.son_ref = ""; p.son_ic = "";
+        ver m;
+    }
+    değişken maskeli: mantıksal = metin_esit(fad, "vektor_ve_azalt") veya metin_esit(fad, "vektor_veya_azalt") veya metin_esit(fad, "vektor_sec");
+    değişken a: metin = "";
+    eğer maskeli {
+        değişken e: metin = p.beklenen_ll;
+        p.beklenen_ll = "";
+        a = vek_maske_uret(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1));
+        p.beklenen_ll = e;
+    } değilse { a = vek_arg(p, idx, 1); }
     değişken t: metin = p.son_tip;
     değişken kes: mantıksal = kesirli_ll_mi(t);
     değişken isz: tam32 = ifade_isz(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1));
@@ -11923,35 +11999,23 @@ işlev vek_islem_uret(p: &değişken Ayr, fad: metin, idx: tam32) -> metin {
     değişken r: metin = "";
     değişken rt: metin = vek_elem(t);
     eğer metin_esit(fad, "vektor_ve_azalt") veya metin_esit(fad, "vektor_veya_azalt") {
-        değişken m: metin = vek_maske(p, t, a);
-        eğer metin_esit(fad, "vektor_ve_azalt") { r = vek_indirge(p, "and", i1v, m); } değilse { r = vek_indirge(p, "or", i1v, m); }
+        eğer metin_esit(fad, "vektor_ve_azalt") { r = vek_indirge(p, "and", i1v, a); } değilse { r = vek_indirge(p, "or", i1v, a); }
         r = vek_donustur(p, "zext", "i1", r, "i32");
         rt = "i32";
     } değilse eğer metin_esit(fad, "vektor_sec") {
-        değişken m: metin = vek_maske(p, t, a);
         değişken x: metin = vek_arg(p, idx, 2);
         rt = p.son_tip;
         değişken y: metin = vek_arg(p, idx, 3);
         r = reg_str(yeni_reg(p));
-        yaz_str("  "); yaz_str(r); yaz_str(" = select "); yaz_str(i1v); yaz_str(" "); yaz_str(m); yaz_str(", "); yaz_str(rt); yaz_str(" "); yaz_str(x);
+        yaz_str("  "); yaz_str(r); yaz_str(" = select "); yaz_str(i1v); yaz_str(" "); yaz_str(a); yaz_str(", "); yaz_str(rt); yaz_str(" "); yaz_str(x);
         yaz_str(", "); yaz_str(rt); yaz_str(" "); yaz_str(y); yb(10);
     } değilse eğer metin_esit(fad, "vektor_topla") {
         eğer kes { r = vek_indirge(p, "fadd", t, a); } değilse { r = vek_indirge(p, "add", t, a); }
-    } değilse eğer metin_esit(fad, "vektor_min") veya metin_esit(fad, "vektor_max") {
+    } değilse {   // vektor_min · vektor_max
         değişken o: metin = "s";
         eğer isz == 1 { o = "u"; }
         eğer kes { o = "f"; }
         r = vek_indirge(p, metin_birlestir(o, metin_kes(fad, 7, 3)), t, a);
-    } değilse {   // vektor_esit · vektor_kucuk · vektor_buyuk
-        değişken c: metin = "eq";
-        eğer metin_esit(fad, "vektor_kucuk") { c = "lt"; }
-        eğer metin_esit(fad, "vektor_buyuk") { c = "gt"; }
-        değişken k: metin = "icmp ";
-        eğer kes { k = "fcmp o"; }
-        değilse eğer metin_esit(c, "eq") == yanlış { eğer isz == 1 { k = "icmp u"; } değilse { k = "icmp s"; } }
-        değişken b: metin = vek_arg(p, idx, 2);
-        rt = metin_birlestir(metin_birlestir("<", vek_lane(t)), " x i32>");
-        r = vek_donustur(p, "zext", i1v, iki_islem(p, metin_birlestir(k, c), t, a, b), rt);
     }
     p.son_tip = rt; p.son_elem = ""; p.son_ref = ""; p.son_ic = "";
     ver r;
