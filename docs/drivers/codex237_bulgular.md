@@ -1,6 +1,6 @@
 # Dalga 237 · Kitaplık hızı
 
-- KEMGU aynı koşuda C’yi en az %3 geçtiği satır sayısını 53’ten 55’e çıkardı. Toplam 90 satırın 35’i eşiğin altında.
+- Aynı koşuda C’yi en az %3 geçen KEMGU ölçümlerinin sayısı 53’ten 55’e çıktı. Toplam 90 satırın 35’i eşiğin altında.
 - JSON tamsayı okumasında 10 baytlık girdi 10,83 → 7,80 ns, 19 baytlık girdi 18,84 → 15,20 ns oldu.
 - Küçük girdide en yüksek süre artışı %2,01 oldu. Beş modüldeki 115 genel bildirim değişmedi.
 - İki ek turdan sonra 32 KiB küme hâlâ en büyük açık. KEMGU 53.048 ns, C 6.904 ns harcadı.
@@ -10,7 +10,7 @@
 
 [Dalga 232](codex232_lig.tsv) ölçümünde eşiğin altındaki [37 satır](codex237_sira.tsv) 14 farklı işe ait. Birincil neden 14 satırda ayırma ve kopyalama, 12’sinde dönüşüm, 8’inde arama ve 3’ünde genel eşitlik. Nedenler kaynak incelemesine dayanıyor. Tek başına bir maliyetin süre payını göstermiyor.
 
-Aşağıda [son ölçümdeki](codex237_lig.tsv) taban süresi / yeni süre oranları var. 1,030 altını kazanç saymadım. C ile karşılaştırma ayrı bir eşik. Örneğin kısa uzun desen araması tabana göre 1,306 kat hızlandı ama C’nin 10,83 ns süresine karşılık 10,53 ns ile %3 sınırına ulaşmadı.
+Aşağıda [son ölçümdeki](codex237_lig.tsv) taban süresi / yeni süre oranları var. 1,030 altını kazanç saymadım. C ile karşılaştırma ayrı bir eşik. Örneğin 64 baytta uzun desen araması tabana göre 1,306 kat hızlandı ama C’nin 10,83 ns süresine karşılık 10,53 ns ile %3 sınırına ulaşmadı.
 
 | İş | Küçük | Orta | Büyük |
 |---|---:|---:|---:|
