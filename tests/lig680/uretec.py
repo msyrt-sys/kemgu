@@ -415,6 +415,37 @@ class U:
     ver r;
 }}"""
 
+    # --- salt okunur özyineleme: başlık parametrede; yazan, büyüten, başka dizi geçiren ikizler ---
+    def bas(s, f):
+        z = s.z
+        q, o, tip = s.sec(('c', 'e', 'tam32'), ('e', 'c', 'tam32'), ('h', 'h', 'tam64'))
+        d = s.sec('d', 'd', 'd', 'd', 'd', 'd', 'd', 'x')
+        alt = s.sec('i + 1', 'i * 2 + 1', 'i - 1', 'i / 2 - 1', '(d[i] olarak tam32) % 50')
+        alt2 = s.sec('i + 2', 'i * 2 + 2', 'i + 7')
+        oku = s.sec('d[i]', 'dizi_al(d, i)', 'd[i] + d[0]', f'd[i / 2] ^ (dizi_boyut(d) olarak {tip})')
+        ek = s.sec(*['']*8, f'd[i / 2] = 5;', 'dizi_ekle(d, 7);', 'dizi_ekle(x, 7);', 'değişken w: tam32 = 0; iken w < 3 { r = r + (x[w] olarak tam64); w = w + 1; }',
+                   f'x = d;', f'd = x;', 'değişken b: &değişken tam32 = &değişken i; güvensiz { *b = *b ^ 1; }', 'i.artir();', f'eğer i == 3 {{ d = dizi_olustur(2); }}',
+                   f'değişken y: {tip} = d[i]; r = r + (y olarak tam64);')
+        dur = s.sec(f'(i >= n) veya (k <= 0)', '(i < 0) veya (i >= dizi_boyut(d)) veya (k <= 0)', 'k <= 0')
+        iki = s.sec('', f'eğer (r & 1) == 0 {{ r = r - g{f}({d}, x, {alt2}, n, k - 2); }}', f'eşleş i % 3 {{ 0 => {{ r = r + g{f}(d, {s.sec("x", "x", "d")}, {alt2}, n, k - 3); }} _ => {{ r = r + 1; }} }}')
+        return f"""işlev g{f}(d: Dizi<{tip}>, x: Dizi<{tip}>, i: tam32, n: tam32, k: tam32) -> tam64 {{
+    eğer {dur} {{ ver (i olarak tam64) * 3; }}
+    değişken r: tam64 = ({oku}) olarak tam64;
+    {ek}
+    r = r * 5 + g{f}({d}, x, {alt}, n, k - 1);
+    {iki}
+    ver r + (dizi_boyut(d) olarak tam64) + (d[{s.sec('i', '0')}] olarak tam64);
+}}
+dışa işlev is{f}{IMZA}
+    değişken u: Dizi<{tip}> = [];   // büyüyebilen kopyalar: koşucunun tamponu bölgede değildir
+    değişken v: Dizi<{tip}> = [];
+    için y: {q} {{ dizi_ekle(u, y); }}
+    için y: {o} {{ dizi_ekle(v, y); }}
+    {s.sec('', '', 'v = u;')}
+    değişken t: tam64 = g{f}(u, v, {s.sec('0', '0', '1', 'm', 'n - 1')}, n, 9) * 3 + g{f}(v, u, 0, n, m);
+    ver t * 7 + ((dizi_boyut(u) + dizi_boyut(v)) olarak tam64);
+}}"""
+
     # --- kalan yinelemesi ---
     def kalan(s, f):
         z = s.z

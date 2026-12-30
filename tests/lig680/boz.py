@@ -67,6 +67,9 @@ BOZ = [
     ('ikiuc', 'yön', 'eğer (metin_esit(p.a_deg[e], op) == yanlış) veya (p.a_tk[l]', 'eğer (p.a_tk[l]'),
     ('ikiuc', 'iç döngüde atama', 'eğer ic veya (p.a_tk[e] != TK_IKILI) { ver 100; }', 'eğer p.a_tk[e] != TK_IKILI { ver 100; }'),
     ('ikiuc', 'koşul', '    değilse eğer metin_esit(p.a_deg[c], "<") == yanlış { ver once; }\n    eğer (p.a_tk[l] != TK_TANIMLAYICI) veya (p.a_tk[r]', '    eğer (p.a_tk[l] != TK_TANIMLAYICI) veya (p.a_tk[r]'),
+    ('bas', 'geçen dizi', '        eğer (p.a_tk[a] != TK_TANIMLAYICI) veya (metin_esit(p.a_deg[a], ad) == yanlış) { ver 0 - 1000000; }\n        i = 1;', '        i = 1;'),
+    ('bas', 'yeniden atama', '    eğer t == TK_TANIMLAYICI { eğer metin_esit(p.a_deg[n], ad) veya metin_esit(p.a_deg[n], f) { ver 0 - 1000000; } ver 0; }', '    eğer t == TK_TANIMLAYICI { ver 0; }'),
+    ('bas', 'başka çağrı', '        değilse eğer (metin_esit(p.a_deg[c], "dizi_al") veya metin_esit(p.a_deg[c], "dizi_boyut")) == yanlış { ver 0 - 1000000; }', '        değilse eğer (metin_esit(p.a_deg[c], "dizi_al") veya metin_esit(p.a_deg[c], "dizi_ekle") veya metin_esit(p.a_deg[c], "dizi_boyut")) == yanlış { ver 0 - 1000000; }'),
     ('ekle', 'iki ad', '            için b: p.ekl_hd { k = onl_ve(p, k, "icmp ne ptr", hd, b); }\n', ''),
     ('ekle', 'yer', 'tur, tam64_str(kez olarak tam64)));', 'tur, "1"));'),
 ]
@@ -92,7 +95,7 @@ def hepsi(kurucu, adet, sec=()):
             cc('-O0', d/'boz.ll', RUNTIME, '-lm', '-o', d/'bozuk')
             for t in range(adet):
                 try:
-                    if dene(d, t, tur, d/'bozuk', d/'rt.o', d/'kosucu.o') is None and tur in ('golge', 'ikiuc', 'ekle'):
+                    if dene(d, t, tur, d/'bozuk', d/'rt.o', d/'kosucu.o') is None and tur in ('golge', 'ikiuc', 'ekle', 'bas'):
                         raise ValueError('derleyici düştü')   # sağlam derleyici bu türlerin bütün programlarını derler
                 except (ValueError, sp.TimeoutExpired) as h:
                     print(no, tur, ad, 'KIRMIZI, tohum', t, str(h).replace('\n', ' ')[:110], flush=True)

@@ -1,4 +1,4 @@
-// [D-1680…D-1684, D-1712…D-1715] Döngü hızı kuralları. `evet_*` işlevlerinde kuralın izi IR'da bulunmalı, `hayir_*` işlevlerinde bulunmamalıdır
+// [D-1680…D-1684, D-1712…D-1716] Döngü hızı kuralları. `evet_*` işlevlerinde kuralın izi IR'da bulunmalı, `hayir_*` işlevlerinde bulunmamalıdır
 // (`calistir_lig680`); sonuçlar iki yolda da aynıdır.
 işlev evet_serit_sirali(a: Dizi<kesirli64>, b: Dizi<kesirli64>, n: tam32) -> kesirli64 {
     değişken top: kesirli64 = 0.0;
@@ -188,6 +188,15 @@ işlev hayir_serpme(d: Dizi<tam32>, n: tam32) -> tam32 {   // yazmaz
     iken i < n { t = t + d[i] * 3; i = i + 1; }
     ver t;
 }
+işlev evet_bas(d: Dizi<tam32>, i: tam32) -> tam32 {   // yığın dizilimli ağaç: dizi özyineleme boyunca değişmez
+    eğer i >= dizi_boyut(d) { ver 0; }
+    ver d[i] + evet_bas(d, i * 2 + 1) - evet_bas(d, i * 2 + 2);
+}
+işlev hayir_bas(d: Dizi<tam32>, i: tam32) -> tam32 {   // gezerken yazar ve büyütür
+    eğer i >= 40 { ver 0; }
+    dizi_ekle(d, i);
+    ver d[i] + hayir_bas(d, i * 2 + 1) - hayir_bas(d, i * 2 + 2);
+}
 işlev main() -> tam32 {
     değişken a: Dizi<kesirli64> = [];
     değişken b: Dizi<kesirli64> = [];
@@ -236,5 +245,7 @@ işlev main() -> tam32 {
     yazdir_tam64(hayir_ekle(dizi_olustur(30), 30) olarak tam64);
     yazdir_tam64(evet_serpme(c, 40) olarak tam64);
     yazdir_tam64(hayir_serpme(c, 40) olarak tam64);
+    yazdir_tam64(evet_bas(c, 0) olarak tam64);
+    yazdir_tam64((hayir_bas(c, 0) * 100 + dizi_boyut(c)) olarak tam64);
     ver 42;
 }
