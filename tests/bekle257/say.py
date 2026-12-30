@@ -37,8 +37,15 @@ def tara(kod, dosya=""):
         kw = {k.arg: k.value for k in n.keywords}
         ilk = n.args[0] if n.args else None
         tur = 'konak'
-        if ad in ('bekle', 'wait_for', 'konak_bekle', 'vcpu_bekle', 'tik_bekle', 'qmp_baglan'):
-            if isinstance(n.func, ast.Attribute) or n.func.id not in ortak:
+        if isinstance(n.func, ast.Name) and n.func.id in ortak and ad in ('gozle', 'tam_seri', 'hlt_bekle'):
+            i = {'gozle': 1, 'tam_seri': 4, 'hlt_bekle': 2}[ad]
+            sure = kw.get('sure', n.args[i] if len(n.args) > i else None)
+            if ad == 'hlt_bekle' and sure is None:
+                sure = ast.Constant(5)
+            if ad != 'gozle' and (sayi(sure) or 0) <= 60:
+                tur = 'süreç izliyse'
+        elif ad in ('bekle', 'wait_for', 'konak_bekle', 'vcpu_bekle', 'tik_bekle', 'qmp_baglan'):
+            if not isinstance(n.func, ast.Name) or n.func.id not in ortak:
                 ikinci = n.args[1] if isinstance(n.func, ast.Attribute) and len(n.args) > 1 else None
                 yield n.lineno, 'diğer.' + ad, kw.get('sure', ikinci), 'uygulamaya bağlı'
                 continue
@@ -60,7 +67,13 @@ def tara(kod, dosya=""):
             sure = ilk
         elif 'timeout' in kw:
             ad, sure = 'timeout=', kw['timeout']
-        elif ad in ('wait', 'join', 'poll', 'result') and ilk:
+        elif 'sure' in kw and sayi(kw['sure']) is not None:
+            # komut, hucre vb. sarmalayıcılar. Saat türünü adından çıkarma.
+            sure, tur = kw['sure'], 'uygulamaya bağlı'
+        elif ad in ('wait', 'poll', 'result') and ilk:
+            sure = ilk
+        elif ad == 'join' and sayi(ilk) is not None:
+            # str, bytes ve yol birleştirmelerini bekleme olarak sayma.
             sure = ilk
         elif ad == 'select' and len(n.args) == 4:
             sure = n.args[3]
