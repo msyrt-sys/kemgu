@@ -771,10 +771,15 @@ işlev term_gorunum(baglam: tam64, taban: tam64, p: Pencere, y: tam32) -> tam32 
             dizi_yaz((*ptr).olcu,0,-1); dizi_yaz((*ptr).olcu,2,-1);
         }
         eğer (*ptr).bos_kimlik==p.kimlik ve (*ptr).bos_bas==0 { (*ptr).bos_bas=masa_bos_bas(&(*ptr).gorunen); }
-        değişken sonuc: tam32=term_govde(&(*ptr),(*ptr).harfler,(*ptr).olcu,&(*ptr).gorunen,taban,p,y);
-        eğer (*ptr).gorunen.kutu.tur!=0 { kutu_satiri(&(*ptr),taban,p,&(*ptr).gorunen.kutu,y); }
-        ver sonuc;
+        ver term_satir_ciz(&(*ptr),taban,p,y);
     }
+}
+// Çizimde sabit kalan alanları tek başvuru üzerinden oku.
+// Her alan için ham işaretçiden tüm oturumu yeniden yükleme.
+işlev term_satir_ciz(ic: &MasaIcerik,taban: tam64,p: Pencere,y: tam32) -> tam32 {
+    değişken sonuc: tam32=term_govde(ic,ic.harfler,ic.olcu,&ic.gorunen,taban,p,y);
+    eğer ic.gorunen.kutu.tur!=0 { kutu_satiri(ic,taban,p,&ic.gorunen.kutu,y); }
+    ver sonuc;
 }
 // Aynı hücre satırının 16 veya 32 taraması tek ölçümü paylaşır.
 // Geçmiş, seçim ve komut istemi boş hücreleri de görünür yapabilir.
@@ -5764,9 +5769,6 @@ işlev web_yol(url: metin) -> metin {
     iken i<metin_uzunluk(url) ve metin_bayt(url,i)!=35 { i=i+1; }
     ver metin_kes(url,0,i);
 }
-işlev web_html(yol: metin) -> mantıksal {
-    ver belge_uzanti(yol,"html") veya belge_uzanti(yol,"htm");
-}
 // Yerel dosya indir sürecinden ve kalıcı HTTP geçmişinden geçmez.
 işlev web_dosya_ac(t: &değişken MasaTerminal,is: tam64) {
     değişken url: metin=web_adres(&t.web);
@@ -5791,7 +5793,7 @@ işlev web_iste(t: &değişken MasaTerminal,url: metin,ekle: mantıksal,is: tam6
     değişken yerel: mantıksal=t.web.tuval==0 ve web_yerel(url);
     eğer metin_uzunluk(url)>URL_BOY { t.web.ileti="Adres çok uzun"; ver; }
     eğer yerel {
-        eğer değil web_html(web_yol(url)) { t.web.ileti="Bir HTML dosyası seçin"; ver; }
+        eğer masa_belge_tur(web_yol(url))!=MENU_TARAYICI { t.web.ileti="Bir HTML dosyası seçin"; ver; }
     } değilse {
         eşleş http_url_tls(url) {
             hata(e)=>{t.web.ileti="Geçerli bir HTTP(S) adresi girin"; ver;}
@@ -8393,7 +8395,7 @@ işlev belge_tus_icerik(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicod
 }
 
 işlev masa_belge_tur(yol: metin) -> tam32 {
-    eğer web_html(yol) { ver MENU_TARAYICI; }
+    eğer belge_uzanti(yol,"html") veya belge_uzanti(yol,"htm") { ver MENU_TARAYICI; }
     eğer belge_uzanti(yol,"zip") veya belge_uzanti(yol,"tar") { ver MENU_ARSIV; }
     eğer belge_uzanti(yol,"txt") veya belge_uzanti(yol,"kem") veya
         belge_uzanti(yol,"md") veya belge_uzanti(yol,"ks") veya belge_uzanti(yol,"csv") { ver MENU_DUZENLE; }
