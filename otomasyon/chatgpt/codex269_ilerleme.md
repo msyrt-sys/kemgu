@@ -4,3 +4,5 @@ Taban h0/k121 (0cb08bb52), görev e91b625fa. ARM64, 31 Aralık 2026, başlangı�
 Paralel koşum eki gereği bölüm kapıları doğrudan çalıştırıldı. Seçici selfhost/* için test_tumu seçiyor. Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı.
 
 1. 00.07 · Taban ikilisiyle 264 ret, 264 konum ve kaynak satırı, 40 onarım doğrulandı. İlk puan dağılımı 43 × 4, 26 × 5, 195 × 6. Dört puanlı üç T001 üçüncü bölüme ayrıldı. İlk onarım denemesinde dizi_uzunluk kapsam dışı kaldı, dizi_boyut ile sınandı. NUL satırında gösterilen metin NUL öncesinde bitiyor.
+
+2. 00.10 · Eski kurucudan -O0 adayla 40/40 ipucu ve 40/40 onarım, 264/264 konum. İlk geçiş 39/40 idi, adas-ret iç adını düzelttim. Aynı test tabanda 0/40. Tani136 37 ek program ve 256 kılavuzu 10/10 geçti. Bozmalar kapanış kapısında birlikte sınanıyor.

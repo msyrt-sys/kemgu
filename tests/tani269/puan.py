@@ -19,7 +19,7 @@ def onar(cg, ad, yol, dizin, eski, yeni):
     s = yol.read_bytes().decode()
     if s.count(eski) != 1:
         raise ValueError(f"{ad} belirsiz onarım {eski}")
-    s = s.replace(eski, yeni)
+    s = s.replace(eski, "" if yeni == "∅" else yeni)
     if ad == "B56":
         s = s.replace("yaz(&d)", "yaz(d)")
     if yol.parent != dizin:
