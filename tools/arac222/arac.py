@@ -30,10 +30,10 @@ def dene(kaynak, dizin):
     veri = kaynak.read_bytes()
     tablo.write_bytes(subprocess.check_output([KEMGU, "--token"], input=veri))
     ana = subprocess.check_output([bul, kaynak, tablo])
-    sinama = dizin / "sinama.kem"
+    sinama = dizin / "arac222-sinama.kem"
     sinama.write_bytes(b"\n".join([veri, (ARAC / "esit.kem.in").read_bytes(), ana]))
     program = dizin / "kos"
-    derle(sinama, program, kaynak.parent)
+    derle(sinama, program, kaynak.parent, KOK / "build/arac222-kos.bin")
     adlar = subprocess.check_output([program], timeout=10).decode().splitlines()
     if not adlar or len(set(adlar)) != len(adlar):
         raise ValueError("Boş veya yinelenen sınama listesi")
@@ -74,7 +74,7 @@ def ana():
         ad = paket.hazirla(kok, dizin)
         if a.komut == "dene":
             return dene(kok / "sinama.kem", dizin)
-        ana = dizin / "ana.kem"
+        ana = dizin / "arac222-ana.kem"
         shutil.copyfile(kok / "ana.kem", ana)
         hedef = kok / "build"
         hedef.mkdir(exist_ok=True)

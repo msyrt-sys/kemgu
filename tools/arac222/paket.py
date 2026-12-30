@@ -20,9 +20,16 @@ def tekil(ciftler):
 
 def ad_denetle(ad):
     if (not isinstance(ad, str) or not re.fullmatch(r"[a-zA-Z_çğıöşüÇĞİÖŞÜ][a-zA-Z_çğıöşüÇĞİÖŞÜ0-9]*", ad)
-            or ad in ("main", "sinama", "ana")
-            or next(belirtecler(ad.encode()))[0] != b"TANIMLAYICI"):
+            or ad == "main"):
         raise ValueError(f"Geçersiz paket adı {ad!r}")
+
+
+def adlari_dogrula(adlar):
+    # Ayrı süreç açmadan bütün grafiği tek --token çağrısında doğrula.
+    veri = "\n".join(adlar).encode()
+    for tur, i, n in belirtecler(veri):
+        if tur not in (b"TANIMLAYICI", b"DOSYA_SONU"):
+            raise ValueError(f"Geçersiz paket adı {veri[i:i+n].decode()!r}")
 
 
 def oku(kok):
@@ -49,6 +56,7 @@ def yaz(kok, veri):
 
 def yeni(kok, ad):
     ad_denetle(ad)
+    adlari_dogrula([ad])
     kok.mkdir()
     yaz(kok, {"ad": ad, "yerel": {}})
     (kok / "kutup.kem").write_bytes("genel işlev sayi() -> tam32 { ver 42; }\n".encode())
@@ -85,6 +93,7 @@ def moduller(kok, ilk):
         biten.add((dizin, ad))
 
     gez(kok, ilk["ad"])
+    adlari_dogrula(yollar)
     return yollar
 
 

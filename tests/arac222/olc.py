@@ -1,4 +1,5 @@
 """Kısa araç akışlarını aynı girdide ve aynı işlemci çekirdeğinde karşılaştır."""
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -30,3 +31,19 @@ if __name__ == "__main__":
         olc("biçim", ["tools/arac222/bicim.py", tek], b"dene_tek")
         if subprocess.check_output([kok / "build/ornek"]) != b"42\n":
             raise ValueError("Program çıktısı yanlış")
+
+        # Geçişli bağımlılık maliyeti için on gerçek modül.
+        for i in range(10):
+            modul = Path(td) / f"a{i}"
+            modul.mkdir()
+            baglar = {f"a{i-1}": f"../a{i-1}"} if i else {}
+            bildirim = {"ad": modul.name, "yerel": baglar}
+            (modul / "kemgu.json").write_bytes(json.dumps(bildirim).encode())
+            govde = (f"kullan a{i-1}; genel işlev sayi() -> tam32 {{ ver a{i-1}::sayi(); }}"
+                     if i else "genel işlev sayi() -> tam32 { ver 42; }")
+            (modul / "kutup.kem").write_bytes(govde.encode())
+        (modul / "ana.kem").write_bytes(
+            "kullan a9; işlev main() -> tam32 { yazdir_tam(a9::sayi()); ver 0; }".encode())
+        olc("derle zincir", [arac, "derle", modul], b"Derlendi")
+        if subprocess.check_output([modul / "build/a9"]) != b"42\n":
+            raise ValueError("Zincir çıktısı yanlış")

@@ -59,6 +59,15 @@ class Paket(unittest.TestCase):
         yol.write_bytes(json.dumps(veri).encode())
         self.ret("Bağımlılık döngüsü", "dene", self.a)
 
+    def test_adlar(self):
+        self.ret("Geçersiz paket adı", "yeni", self.kok / "işlev")
+        ana = self.kok / "ana"
+        self.basari("yeni", ana)
+        self.basari("derle", ana)
+        self.assertIn("GEÇTİ", self.basari("dene", ana))
+        (ana / "kemgu.json").write_bytes('{"ad":"işlev","yerel":{}}'.encode())
+        self.ret("Geçersiz paket adı", "derle", ana)
+
     def test_bozuk(self):
         self.ret("yerel klasör", "ekle", self.a, "https://gecersiz")
         self.basari("ekle", self.a, self.b)
