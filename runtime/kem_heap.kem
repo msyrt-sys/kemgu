@@ -30,6 +30,11 @@ küresel değişken kem_tah_aktif_R: tam64 = 0;         // etkin döngü bölges
 küresel değişken kem_tah_yigin_ust: tam64 = 0;       // döngü işlevinin çerçeve adresi
 küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yeni kopya mı
 
+// [D-1642] Son bırakılan bölge kabuğu ve 64 KB'lık bloğu. 0 kapalı, 1 açık ve boş, ötesi adres. Yalnız tek iş
+// parçacıklı kullanıcı süreci açar (`_start`); çekirdekte kapalıdır: orada bölgeyi başka görev ya da çekirdek bırakabilir, yuva kilitsizdir.
+küresel değişken kem_bolge_yedek: tam64 = 0;
+çıplak işlev kem_bolge_yedek_ac() { kem_bolge_yedek = 1; }
+
 // Boot-glue çağırır (main'in ilk malloc'undan ÖNCE): heap penceresini kur.
 çıplak işlev kem_heap_kur(taban: tam64, son: tam64) {
     kem_bump = ((taban + 15) / 16) * 16;   // 16-hizala
@@ -138,7 +143,16 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
 // Yeni blok: 24-bayt header + kap bayt veri malloc'la (NULL → 0).
 çıplak işlev kem_blok_olustur(kap: tam64) -> *tam8 {
     değişken blk: *tam8 = malloc(24 + kap);
-    eğer (blk olarak tam64) == 0 { ver 0 olarak *tam8; }
+    eğer (blk olarak tam64) == 0 {
+        değişken y: tam64 = kem_bolge_yedek;       // [D-1642] yer yoksa boşta bekleyen blok geri verilir
+        eğer y <= 1 { ver 0 olarak *tam8; }
+        değişken ybp: *tam64 = y olarak *tam64;
+        kem_bolge_yedek = 1;
+        free((*ybp) olarak *tam8);
+        free(y olarak *tam8);
+        blk = malloc(24 + kap);
+        eğer (blk olarak tam64) == 0 { ver 0 olarak *tam8; }
+    }
     değişken ba: tam64 = blk olarak tam64;
     değişken sp: *tam64 = ba olarak *tam64;
     *sp = 0;                                       // sonraki = NULL
@@ -165,6 +179,12 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
 // `bm_x86_kabuk_tahliye` hâlâ büyüyor (150 turda +5, 300 turda +7 blok; bölme + birleştirme eklemek de
 // değiştirmedi → kök parçalanma DEĞİL). Ölçülmeden açıklanamayan büyüme göndermiyoruz → blok yine HEMEN alınır.
 çıplak işlev kdl_bolge_olustur() -> *tam8 {
+    değişken yd: tam64 = kem_bolge_yedek;
+    eğer yd > 1 {                                  // [D-1642] başlığı `kem_bolge_sakla` sıfırladı
+        kem_bolge_yedek = 1;
+        kem_bolge_sahiplen(yd, kem_gorev_no);
+        ver yd olarak *tam8;
+    }
     değişken b: *tam8 = malloc(32);                // [16] devir, [24] kabuk (kdl_bolge_ekle)
     eğer (b olarak tam64) == 0 { ver 0 olarak *tam8; }
     değişken blk: *tam8 = kem_blok_olustur(65536);
@@ -248,6 +268,7 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
 çıplak işlev kdl_bolge_serbest(b: *tam8) {
     eğer (b olarak tam64) == 0 { ver; }
     değişken ba: tam64 = b olarak tam64;
+    eğer kem_bolge_yedek == 1 { eğer kem_bolge_sakla(ba) { ver; } }
     değişken basp: *tam64 = ba olarak *tam64;
     değişken blok: tam64 = *basp;
     iken blok != 0 {
@@ -262,6 +283,23 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
         free(ba olarak *tam8);
         ba = sonraki;
     }
+}
+// [D-1642] Büyümemiş, eklenmemiş bölge (tek 64 KB blok, kabuk yok) yuvaya konur; sonraki bölge açılışı listeyi taramaz.
+çıplak işlev kem_bolge_sakla(ba: tam64) -> mantıksal {
+    değişken basp: *tam64 = ba olarak *tam64;
+    değişken blok: tam64 = *basp;
+    değişken dvp: *tam64 = (ba + 16) olarak *tam64;
+    değişken kbp: *tam64 = (ba + 24) olarak *tam64;
+    eğer blok == 0 veya *dvp != 0 veya *kbp != 0 { ver yanlış; }
+    değişken sp: *tam64 = blok olarak *tam64;
+    değişken kp: *tam64 = (blok + 8) olarak *tam64;
+    eğer *sp != 0 veya *kp != 65536 { ver yanlış; }
+    değişken up: *tam64 = (blok + 16) olarak *tam64;
+    *up = 0;
+    değişken bsp: *tam32 = (ba + 8) olarak *tam32;
+    *bsp = 1;
+    kem_bolge_yedek = ba;
+    ver doğru;
 }
 // Blokları başka bölgeye eklenmişse o bölge, değilse kendisi (dizi başlığındaki bölge için).
 çıplak işlev kem_bolge_asil(b: tam64) -> tam64 {
@@ -298,6 +336,27 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
             değişken ws: *tam64 = (sa + i) olarak *tam64;
             değişken wd: *tam64 = (da + i) olarak *tam64;
             *wd = *ws;
+            i = i + 8;
+        }
+    }
+    değilse eğer n >= 32 {   // [D-1643] kalanlar farklı: hedef hizalanır, kaynaktan yalnız istenen bayt taşıyan HİZALI sözcükler okunur
+        iken ((da + i) & 7) != 0 {
+            değişken cs: *tam8 = (sa + i) olarak *tam8;
+            değişken cd: *tam8 = (da + i) olarak *tam8;
+            *cd = *cs;
+            i = i + 1;
+        }
+        değişken kay: tam64 = ((sa + i) & 7) * 8;   // 8..56
+        değişken oku: tam64 = ((sa + i) / 8) * 8;
+        değişken ip: *dtam64 = oku olarak *dtam64;
+        değişken eldeki: dtam64 = *ip;
+        iken i + 8 <= n {
+            oku = oku + 8;
+            değişken np: *dtam64 = oku olarak *dtam64;
+            değişken yeni: dtam64 = *np;
+            değişken hp: *dtam64 = (da + i) olarak *dtam64;
+            *hp = (eldeki >> (kay olarak dtam64)) | (yeni << ((64 - kay) olarak dtam64));
+            eldeki = yeni;
             i = i + 8;
         }
     }
@@ -593,22 +652,39 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
 // YERİNE. Freestanding strlen/byte-at (allocation yok, leaf). Sınır-güvenli
 // (NULL/OOB → 0 sentinel). @kdl_metin_uzunluk(ptr)->i32, @kdl_metin_bayt(ptr,i32)->i8.
 // ============================================================================
-çıplak işlev kdl_metin_uzunluk(s: *tam8) -> tam32 {
-    eğer (s olarak tam64) == 0 { ver 0; }
-    değişken n: tam32 = 0;
-    iken doğru {
-        değişken bp: *tam8 = ((s olarak tam64) + (n olarak tam64)) olarak *tam8;
-        // D-265 sonrası: `*bp == 0` doğru i8-yük emit eder (deref-read pointee-tip fix).
+// [D-1643] `a`dan başlayan ilk `sinir` baytta NUL'un yeri, yoksa `sinir`. Hizalı sözcük, içindeki istenen baytla aynı 8 baytlık
+// gözededir: sayfa sınırını geçmez, MMU kapalı ARM64'te de geçerlidir.
+çıplak işlev kem_nul_ara(a: tam64, sinir: tam64) -> tam64 {
+    değişken n: tam64 = 0;
+    iken n < sinir {
+        eğer ((a + n) & 7) == 0 {
+            değişken wp: *tam64 = (a + n) olarak *tam64;
+            değişken w: tam64 = *wp;
+            iken ((w - 72340172838076673) & (~w) & (0 - 9187201950435737472)) == 0 {
+                n = n + 8;
+                eğer n >= sinir { ver sinir; }
+                wp = (a + n) olarak *tam64;
+                w = *wp;
+            }
+            iken (w & 255) != 0 { w = w >> 8; n = n + 1; }   // sözcükte NUL var
+            eğer n > sinir { ver sinir; }
+            ver n;
+        }
+        değişken bp: *tam8 = (a + n) olarak *tam8;
         eğer *bp == 0 { ver n; }
         n = n + 1;
     }
-    ver n;   // erişilmez
+    ver sinir;
+}
+çıplak işlev kdl_metin_uzunluk(s: *tam8) -> tam32 {
+    eğer (s olarak tam64) == 0 { ver 0; }
+    ver kem_nul_ara(s olarak tam64, 9223372036854775800) olarak tam32;
 }
 çıplak işlev kdl_metin_bayt(s: *tam8, i: tam32) -> tam8 {
     eğer (s olarak tam64) == 0 { ver 0 olarak tam8; }
     eğer i < 0 { ver 0 olarak tam8; }
-    değişken n: tam32 = kdl_metin_uzunluk(s);
-    eğer i >= n { ver 0 olarak tam8; }
+    değişken ii: tam64 = i olarak tam64;
+    eğer kem_nul_ara(s olarak tam64, ii) != ii { ver 0 olarak tam8; }   // NUL önce: dışarıda. `s[i]` NUL ise zaten 0.
     değişken bp: *tam8 = ((s olarak tam64) + (i olarak tam64)) olarak *tam8;
     ver *bp;
 }
