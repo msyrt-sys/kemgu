@@ -38,3 +38,7 @@ Ham günlükler yerel build/d254 altında.
    denemede kısmi taşıma sonraki diziyi bozup oturumu kapattı. İkinci
    koşum o deneyi 33. adımda bitirdi, tek ret on_kontrol. --olc ile
    42 komut ölçümü alındı. Seçici harita kaydından önce test_tumu.
+
+6. 19.34 · calistir_masa254 ARM şemsiyesinde 60 sn sınırıyla
+   kayıtlı. Hazır çekirdek ve önbellekle 4 sn, soğuk betik 29,38 sn.
+   42/42 ve FAT, atlama yok.

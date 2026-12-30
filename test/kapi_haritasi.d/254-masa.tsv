@@ -1,0 +1,4 @@
+tests/masa254/*	calistir_arm_surucu_ssh
++tests/drivers/mk/254-masa.mk	calistir_arm_surucu_ssh calistir_kapi_kayit
+docs/drivers/codex254*	calistir_belge_baglari
+otomasyon/chatgpt/codex254*	calistir_belge_baglari
