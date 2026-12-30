@@ -64,6 +64,15 @@ static void temel(void) {
     if (kdl_metin_esit(a,b)) sonuc("fark");
     a[0]=0;
     if (!kdl_metin_esit(a,b)) sonuc("nul");
+    // İlk sıfırın ardından 1 varsa ödünç ikinci sıfır işareti üretebilir.
+    for (int i=8; i<16; ++i) {
+        for (int j=0; j<24; ++j) a[j]=b[j]=1;
+        a[i]=b[i]=0;
+        b[i+1]=255;
+        if (!kdl_metin_esit(a,b)) sonuc("nul sirasi");
+        b[i]=128;
+        if (kdl_metin_esit(a,b) || kdl_metin_esit(b,a)) sonuc("nul ust bit");
+    }
 }
 #endif
 

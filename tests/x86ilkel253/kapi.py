@@ -11,7 +11,7 @@ def denetle(v):
     i = BOYLAR.index(4096)*len(ADLAR)
     # Genel yordamlar 4 KiB, ardından dört sayfa işlemi ve AP gidiş dönüşü.
     olcum = v[i:i+len(ADLAR)] + v[-5:]
-    sinir = [600, 600, 600, 1550, 600, 8200, 8200, 1800, 540, 1150, 3600, 51]
+    sinir = [600, 600, 600, 1300, 600, 6000, 6000, 1800, 540, 1150, 3600, 51]
     assert len(v) == len(BOYLAR)*len(ADLAR)+5 and min(v)>0
     assert len(olcum) == len(sinir)
     for n, tavan in zip(olcum, sinir):
