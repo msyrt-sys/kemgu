@@ -893,6 +893,10 @@ tests/yama221/ornekler.py	162	?	aday	ORNEK['424a'] = ORNEK['424'].replace('sec(|
 tests/yama221/ornekler.py	163	?	aday	ORNEK['427z'] = ORNEK['427v'].replace('A(42)', 'A(\"a\")')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yama221/ornekler.py	165	?	aday	ORNEK['524a'] = ORNEK['524l'].replace('değer(tamam(t)) => { ver kullan(t); } _ => { ver 0; }',	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yazma209/boz.py	32	?	aday	p.write_text(kaynak.replace(eski,yeni),encoding='utf-8',newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yazma229/boz229.py	28	?	aday	dosya.write_text(s.replace(eski, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yazma229/boz229.py	64	?	aday	for kaynak, kod in [(s, 0), (s.replace(eski, 'baslangic=j;'), 27)]:	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yazma229/boz229.py	81	?	aday	kaynak.write_text(s.replace(eski, 'bas=bas+n;'), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/yazma229/kapi229.py	99	?	aday	dosya.write_text(s.replace(eski, yeni), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yol166/boz.py	28	?	aday	kopya = kurucu.replace('belge_bos()', 'yeni_yol()')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yol166/boz.py	34	?	aday	p.write_text(s.replace(once, sonra), encoding='utf-8', newline='')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/yuk/uart_tikanma.py	69	runtime/mimari/x86_64/kem_uart.kem	-	bos_bekle(port,100000)	bos_bekle(port,2000)	1	calistir_yuk_arac	tam	evet	-
