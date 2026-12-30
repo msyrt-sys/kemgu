@@ -6,9 +6,13 @@ kullan drivers::usb::xhci_trb::{ xhci_toplu_cifti, xhci_trb_kur, xhci_setup, xhc
 kullan drivers::usb::tanim::{ usb_setup };
 genel yapı ScsiKapasite { genel adet: tam64; genel blok: tam32; }
 genel yapı ScsiDuyu { genel anahtar: tam32; genel asc: tam32; genel ascq: tam32; }
+işlev cbw_baslik(etiket: tam64,boy: tam32,giris: mantıksal,lun: tam32,n: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = bayt_sifir(31); yaz_le32(b,0,1128420181); yaz_le32(b,4,etiket); yaz_le32(b,8,boy olarak tam64); eğer giris { yaz_u8(b,12,128); } yaz_u8(b,13,lun olarak tam64); yaz_u8(b,14,n olarak tam64);
+    ver b;
+}
 genel işlev bot_cbw(etiket: tam64, boy: tam32, giris: mantıksal, lun: tam32, cdb: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
     değişken n: tam32 = dizi_boyut(cdb); eğer etiket < 0 veya etiket > 4294967295 veya boy < 0 veya lun < 0 veya lun > 15 veya n < 1 veya n > 16 { ver hata("bot cbw alani"); }
-    değişken b: Dizi<dtam8> = bayt_sifir(31); yaz_le32(b,0,1128420181); yaz_le32(b,4,etiket); yaz_le32(b,8,boy olarak tam64); eğer giris { yaz_u8(b,12,128); } yaz_u8(b,13,lun olarak tam64); yaz_u8(b,14,n olarak tam64);
+    değişken b: Dizi<dtam8> = cbw_baslik(etiket,boy,giris,lun,n);
     değişken i: tam32 = 0; iken i < n { yaz_u8(b,15+i,oku_u8(cdb,i) olarak tam64); i=i+1; } ver tamam(b);
 }
 genel işlev bot_csw(b: Dizi<dtam8>, etiket: tam64, boy: tam32) -> sonuç<tam32,metin> {
@@ -17,9 +21,17 @@ genel işlev bot_csw(b: Dizi<dtam8>, etiket: tam64, boy: tam32) -> sonuç<tam32,
     değişken durum: tam32 = oku_u8(b,12); eğer durum > 2 veya oku_le32(b,8) > (boy olarak tam64) { ver hata("bot csw alan"); }
     eğer durum == 0 ve oku_le32(b,8) != 0 { ver hata("bot kisa veri"); } ver tamam(durum);
 }
+işlev rw10_gecerli(lba: tam64,adet: tam32) -> mantıksal {
+    ver lba>=0 ve lba<=4294967295 ve adet>=1 ve adet<=65535 ve (adet olarak tam64)<=4294967296-lba;
+}
+işlev rw10_doldur(b: Dizi<dtam8>,ofs: tam32,yaz: mantıksal,lba: tam64,adet: tam32) {
+    değişken op: tam64=40; eğer yaz { op=42; }
+    yaz_u8(b,ofs,op); yaz_be32(b,ofs+2,lba); yaz_be16(b,ofs+7,adet olarak tam64);
+}
 genel işlev scsi_rw10(yaz: mantıksal, lba: tam64, adet: tam32) -> sonuç<Dizi<dtam8>,metin> {
-    eğer lba < 0 veya lba > 4294967295 veya adet < 1 veya adet > 65535 veya (adet olarak tam64) > 4294967296-lba { ver hata("scsi rw10 araligi"); }
-    değişken b: Dizi<dtam8> = bayt_sifir(10); değişken op: tam64 = 40; eğer yaz { op=42; } yaz_u8(b,0,op); yaz_be32(b,2,lba); yaz_be16(b,7,adet olarak tam64); ver tamam(b);
+    eğer değil rw10_gecerli(lba,adet) { ver hata("scsi rw10 araligi"); }
+    değişken b: Dizi<dtam8> = bayt_sifir(10);
+    rw10_doldur(b,0,yaz,lba,adet); ver tamam(b);
 }
 genel işlev scsi_kapasite(b: Dizi<dtam8>) -> sonuç<ScsiKapasite,metin> {
     eğer dizi_boyut(b) != 8 { ver hata("scsi kapasite boyu"); }
@@ -158,12 +170,23 @@ işlev aktar_adim(s: &değişken UsbDepo, y: GcYanit) -> GcIstek {
     eğer s.t == 8 { eğer dizi_boyut(y.baytlar) != s.boy { ver usb_hata(s,"usb kisa dma"); } s.yanit=y.baytlar; s.t=0; ver GcIstek::Bitti; }
     ver usb_hata(s,"usb aktarim durumu");
 }
-işlev komut_baslat(s: &değişken UsbDepo, c: Dizi<dtam8>, b: Dizi<dtam8>, boy: tam32, giris: mantıksal) -> sonuç<mantıksal,metin> {
-    s.etiket=(s.etiket+1)&4294967295; s.veri=b; s.veri_boy=boy; s.veri_giris=giris;
-    eşleş bot_cbw(s.etiket,boy,giris,0,c) { hata(e) => { ver hata(e); } tamam(v) => { aktar_baslat(s,v,yanlış,31,yanlış); s.evre=1; ver tamam(doğru); } }
+// İç komutların LUN'u 0, komut boyları 6 veya 10. Etiket ve veri
+// evresi, komut türünden bağımsız olarak aynı yerde hazırlanır.
+işlev depo_cbw(s: &değişken UsbDepo,b: Dizi<dtam8>,boy: tam32,giris: mantıksal,n: tam32) -> Dizi<dtam8> {
+    s.etiket=(s.etiket+1)&4294967295;
+    s.veri=b; s.veri_boy=boy; s.veri_giris=giris;
+    ver cbw_baslik(s.etiket,boy,giris,0,n);
+}
+işlev komut_baslat(s: &değişken UsbDepo,cbw: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    aktar_baslat(s,cbw,yanlış,31,yanlış); s.evre=1; ver tamam(doğru);
 }
 işlev basit_komut(s: &değişken UsbDepo, op: tam32, boy: tam32) -> sonuç<mantıksal,metin> {
-    değişken n: tam32 = 6; eğer op == 37 veya op == 53 { n=10; } değişken c: Dizi<dtam8> = bayt_sifir(n); yaz_u8(c,0,op olarak tam64); eğer op == 18 veya op == 3 { yaz_u8(c,4,boy olarak tam64); } ver komut_baslat(s,c,s.bos,boy,doğru);
+    değişken n: tam32=6;
+    eğer op==37 veya op==53 { n=10; }
+    değişken cbw: Dizi<dtam8> = depo_cbw(s,s.bos,boy,doğru,n);
+    yaz_u8(cbw,15,op olarak tam64);
+    eğer op==18 veya op==3 { yaz_u8(cbw,19,boy olarak tam64); }
+    ver komut_baslat(s,cbw);
 }
 işlev parca_baslat(s: &değişken UsbDepo) -> sonuç<mantıksal,metin> {
     s.parca=s.kalan; eğer s.parca > 65536/s.blok_bayt { s.parca=65536/s.blok_bayt; }
@@ -172,7 +195,11 @@ işlev parca_baslat(s: &değişken UsbDepo) -> sonuç<mantıksal,metin> {
         eğer s.konum==0 ve boy==dizi_boyut(s.girdi) { b=s.girdi; }
         değilse { b=dizi_olustur(boy); bayt_ekle(b,s.girdi,s.konum,boy); }
     }
-    eşleş scsi_rw10(s.is == 11,s.lba,s.parca) { hata(e) => { ver hata(e); } tamam(c) => { ver komut_baslat(s,c,b,boy,s.is == 10); } }
+    // READ/WRITE(10) alanlarını doğrudan CBW içindeki yerine yaz.
+    eğer değil rw10_gecerli(s.lba,s.parca) { ver hata("scsi rw10 araligi"); }
+    değişken cbw: Dizi<dtam8> = depo_cbw(s,b,boy,s.is==10,10);
+    rw10_doldur(cbw,15,s.is==11,s.lba,s.parca);
+    ver komut_baslat(s,cbw);
 }
 genel işlev usb_depo_cerceve(s: &değişken UsbDepo, lba: tam64, adet: tam32,adres: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {
     eğer s.evre != 100 veya lba < 0 veya lba >= s.kapasite veya adet < 1 veya (adet olarak tam64) > s.kapasite-lba veya adet > 16777216/s.blok_bayt { ver hata("usb okuma araligi"); }

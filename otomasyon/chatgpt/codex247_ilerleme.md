@@ -45,9 +45,16 @@ Seçim önizlemesi `python3 -B tools/kapi/kapi_secici.py --taban 3bddef794`.
   tavan, sekiz QEMU, kayıtlı özetle 100.000 model isteği, iki kipte
   1.000 virtio isteği. NVMe ilk durum okumasını geri koydum, aynı make
   kapısı yoklama testinde exit=4 ile kırmızı. Kaynak geri alındı.
-- [x] Ek tur 2 · 17.59–18.01. Seçici 225 hedef önerdi, ortak takım
+- [x] Ek tur 2 · 17.59–18.01. Seçici 226 hedef önerdi, ortak takım
   çalıştırılmadı. Bekleme dışındaki en pahalı üç satır USB O/Y ve AHCI O.
   Tek parçalı okuma için doğrulanmış DMA görüntüsünü devrettim. USB'de
   kullanılmayan CDB alanı yerine boş dizi kullandım. CBW bayt döngüsünün
   değişimi %3 altıydı ve geri alındı. 16 test, 100.000 karşılaştırma
   geçti. Sabit maliyet tavanlarını eski ölçümlerin 20/20'si aştı.
+- [x] Ek tur 3 · 18.01–18.05. SCSI komutunu CBW içine doğrudan
+  yazınca USB okuma 11.232 → 10.726, yazma 10.527 → 10.023 oldu.
+  AHCI okuma için sıkıştırılmış FIS 7.611 → 7.595 (%0,21) geri alındı.
+  Dört USB testi, üç açılış ve 100.000 istek geçti. İki CBW konumu
+  bozması kırmızı. Tek parça sonuçlarını boşaltınca NVMe çok parçalı
+  testinin göremediği hata dahil üç aygıtın QEMU ölçümü de kırmızı.
+  Seçici 226 hedef önerdi.
