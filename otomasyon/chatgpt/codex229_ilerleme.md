@@ -23,3 +23,14 @@ Kapanış 1. 11.19–11.22. calistir_yazma209 (32 işlem, 672 adım, 192 boşalt
 6. 11.22–11.29. x86 kabuk tahliye 150 tekrarda +0 bayt, ARM 120 × 10 komutta ikinci yarı +0 bayt ve tahliyesiz denetim beklenen panikle durdu. calistir_yazma229 15,69 saniyede 41 kırmızı denetimle geçti. Yanlış ARM öneki için ayrı derlenen çekirdekte altı yerine üç boşaltma yakalandı. Kapının geçici kopyası taban imajını 6.803.792 > 6.450.000 ile, değiştirilmiş ilk iz özetini iz hatasıyla reddetti. calistir_dizin212 iki mimaride geçti. Seçici 230 hedefe G6 ve SSH kapılarını da kattığından test_secili koşturulmadı.
 
 Ek doğrulama. 11.28. ARM KVM'de üçüncü turun beş diliminde 100000 işlem, beş cmp, Python modeli, bağımsız FAT ve fsck geçti. Son sürücüler ve tabanla üçer ölçümde tüm 16 yük/aygıt çiftinde G/Ç aynı. Rapor aracının ilk çağrısında Python ayrılmış ad hatası çıktı. Parametreyi düzelttim ve kaydedilmiş ham pencerelerden yeniden ürettim.
+
+Kapanış 2. 11.30. calistir_kapi_kayit, calistir_kapi178, calistir_kapi_kapsam ve calistir_tarif_tasinabilir geçti. Raporun 32 toplamı ve ilk on listelerinin 320 hücresi ham dökümden ayrıca doğrulandı. calistir_belge_baglari ilk denemede dalganın kendi dosyalarını envanterde reddetti. Araç yalnız kök ve belgeler/ altındaki Markdown belgelerini sayıyor. Bu alanlarda yeni belge yok. codex229_belgeler.tsv bu nedenle 209 ve 212 gibi yalnız başlık içerir.
+
+### Dalga 229 dosyaları
+
+- `docs/drivers/codex229_bulgular.md` — Dört yük, dört aygıt, üçer tekrar, eşlik ve kalan maliyet
+- `docs/drivers/codex229_komut.tsv` — Ortanca penceredeki tüm işlevler, bekleme dahil
+- `docs/drivers/codex229_ilk10.tsv` — Her aygıt ve yükte ilk on işlevin iki sıralaması
+- `docs/drivers/codex229_yamalar/C229-001.md` — Eksik bölge parametresi, IR kanıtı ve yama önerisi
+- `docs/drivers/codex229_yamalar/c229_001.kem.in` — Seçmeli içe alma ve yerel adaş örneği
+- `otomasyon/chatgpt/codex229_ilerleme.md` — Deneyler ve kapı sonuçları
