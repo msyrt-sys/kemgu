@@ -55,3 +55,7 @@ Model eski ve yeni süreleri ayırıyor. Eski koşucuya da kesinti93'ün erken b
 ## Tekil ölçümler
 
 Temiz klonda kurulum 505,33 sn. İki mimaride açılış, kabuk ve masaüstü geçti. Kılavuzun iki yönetici adımı ile fiziksel USB adımı çalıştırılmadı. Çekirdek önbellek kapısı 70,43 sn, bozuk nesne ve farklı gömülü veri dahil geçti. Akış184 x86 111,95 sn, altı ELF ve senaryolar tamam. 13 konak ölçümünden sonra kalan 14 alt hedef de ayrı tarif kayıtlarıyla tamamlandı. 485 hedefte süre eksiği yok. Profildeki CPU ve duvar süreleri aynı kapsamda toplandı. 208 23/23 ve koşucu 58 (bir atlama) 6,92 sn.
+
+## Gerçek olumsuz sınama
+
+İç paralellikteki ilk ARM ağ koşusu 201,09 sn sonra panik0 konak süresi aşımıyla durdu. Başarıya çevrilmedi. Linux borulu döküm yardımcısında yalnız beklenen SIGABRT süreci için 182'nin bir baytlık core sınırı kullanıldı. Aynı dosya 0,0084 sn, rc=-6, boş stdout ve PANIK tanısını verdi. Beş saniye ve tam tanı karşılaştırması korundu. Bağımsız paralel asal tekrarı 38,95 sn, rc=0, hızlanma 2,507. CPU=0,79 ile ikinci kez ÖLÇÜLEMEDİ olduğundan hız kanıtı sayılmadı.
