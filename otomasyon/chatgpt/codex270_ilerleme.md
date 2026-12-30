@@ -41,3 +41,7 @@ Tam, geniş ve dayanıklılık takımları paralel koşum eki gereği kapsam dı
 6. 00.15 · calistir_olcek270 rc 0, hazır ARM çekirdeği ve ELF ile
    7,35 sn. Doğrudan soğuk sınama 30,20 sn. 60 sn sınırı. Kapı,
    ARM eşlik zincirinde. İlk kırmızılar 62/17, imlec ve oran.
+
+Ek tur 2 · 00.15 · %125, %150 ve %200 için hizalı piksel çiftleri.
+GOP 27,01 sn. Sırasıyla 17.755.004, 44.352.230 ve 17.715.558 komut.
+%100 yine 9.730.846. QMP ile alınan dört RGB özeti ilk turla eşit.

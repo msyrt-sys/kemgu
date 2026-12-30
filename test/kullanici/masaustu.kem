@@ -1767,6 +1767,46 @@ işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: 
                 } değilse {
                     değişken i: tam32=0;
                     değişken sx: tam32=0;
+                    // Tam ve hizalı sözcüklerde iki piksel birden taşı.
+                    // Her küme kendi tekrar evresinde biter. Son eksik
+                    // küme, kırpılmış kenar ve hizasız satır tek tek gider.
+                    değişken oku: tam64=yuzey_alan_adresi(kaynak,0,satir,gen,1);
+                    değişken yaz: tam64=yuzey_alan_adresi(hedef,0,j,boy,1);
+                    eğer oku!=0 ve yaz!=0 ve ((oku|yaz)&7)==0 ve (x&maske)==0 {
+                        eğer maske==0 {
+                            // AB → AA BB
+                            iken i+4<=boy ve sx+2<=gen {
+                                değişken ab: tam64=sis_alan(oku,0);
+                                değişken b: tam64=ab>>32;
+                                term_sayi_koy(yaz,0,(ab&4294967295)|(ab<<32));
+                                term_sayi_koy(yaz,1,b|(b<<32));
+                                i=i+4; sx=sx+2; oku=oku+8; yaz=yaz+16;
+                            }
+                        } değilse eğer maske==1 {
+                            // AB CD → AA BC CD
+                            iken i+6<=boy ve sx+4<=gen {
+                                değişken ab: tam64=sis_alan(oku,0);
+                                değişken cd: tam64=sis_alan(oku,1);
+                                term_sayi_koy(yaz,0,(ab&4294967295)|(ab<<32));
+                                term_sayi_koy(yaz,1,((ab>>32)&4294967295)|(cd<<32));
+                                term_sayi_koy(yaz,2,cd);
+                                i=i+6; sx=sx+4; oku=oku+16; yaz=yaz+24;
+                            }
+                        } değilse {
+                            // AB CD EF GH → AA BC DE EF GH
+                            iken i+10<=boy ve sx+8<=gen {
+                                değişken ab: tam64=sis_alan(oku,0);
+                                değişken cd: tam64=sis_alan(oku,1);
+                                değişken ef: tam64=sis_alan(oku,2);
+                                term_sayi_koy(yaz,0,(ab&4294967295)|(ab<<32));
+                                term_sayi_koy(yaz,1,((ab>>32)&4294967295)|(cd<<32));
+                                term_sayi_koy(yaz,2,((cd>>32)&4294967295)|(ef<<32));
+                                term_sayi_koy(yaz,3,ef);
+                                term_sayi_koy(yaz,4,sis_alan(oku,3));
+                                i=i+10; sx=sx+8; oku=oku+32; yaz=yaz+40;
+                            }
+                        }
+                    }
                     iken i<boy {
                         değişken rgb: tam32=yuzey_oku(kaynak,sx,satir);
                         yuzey_yaz(hedef,i,j,rgb); i=i+1; sx=sx+1;
