@@ -32,7 +32,7 @@ BOZ = {
 
 def degistir(kod, eski, yeni):
     # İçe aktarma ile çağrıyı birlikte değiştir.
-    if kod.count(eski) != 1 + sum(eski in s for s in kod.splitlines() if s.startswith("kullan ")):
+    if kod.count(eski) != 1 + sum(eski in s.partition("{")[2] for s in kod.splitlines() if s.startswith("kullan ")):
         raise ValueError(f"Bozma yeri değişti {eski}")
     return kod.replace(eski, yeni)
 
@@ -53,6 +53,29 @@ def denetle():
                 print("KIRMIZI", hata)
             else:
                 raise AssertionError(f"Sessiz bozma {ad}")
+    sinirlar(deneyler, ortak)
+
+
+def sinirlar(deneyler, ortak):
+    # Üç farklı işlemin içindeki yanlış adımları gerçek çağrı yerinden sınar.
+    for ad, eski, yeni in [
+        ("ortanca", "ver değer((((a olarak tam64) + (b olarak tam64)) / 2) olarak tam32);",
+         "ver değer(a);"),
+        ("ortalama", "ver t / (n olarak tam64);",
+         "ver ((t olarak tam32) olarak tam64) / (n olarak tam64);"),
+        ("sik", "sayılar[x - alt] == en { ver değer(x); }",
+         "sayılar[x - alt] == en { ver değer(alt); }")]:
+        kaynak = degistir(oku(Path("stdlib/istatistik.kem")), eski, yeni)
+        kod = degistir(oku(KOK / (ad + ".kem")), "stdlib::istatistik", "denek")
+        with tempfile.TemporaryDirectory(dir="build", prefix="uc266-") as td:
+            yer = Path(td)
+            (yer / "denek.kem").write_text(kaynak, encoding="utf-8", newline="")
+            try:
+                calistir(yer, ad, ortak, deneyler[ad], kod)
+            except Fark as hata:
+                print("KIRMIZI", hata)
+            else:
+                raise AssertionError(f"Sessiz sınır bozması {ad}")
 
 
 if __name__ == "__main__":

@@ -15,14 +15,18 @@ KOK = Path("ornekler/gunluk")
 def vakalar():
     d = [4, 2, 2, 4, 9]
     g = ",".join(map(str, d))
-    for ad, f in [("paket", lambda a: math.gcd(*a)), ("ortanca", statistics.median),
+    for ad, f in [("paket", lambda a: math.gcd(*a)), ("ortanca", lambda a: int(statistics.median(a))),
                   ("sik", statistics.mode), ("ortalama", lambda a: sum(a)//len(a)),
                   ("cesit", lambda a: len(set(a))), ("aciklik", lambda a: max(a)-min(a))]:
         vakalar = [(g, f(d)), ("0", f([0])), ("4,x", None)]
         if ad in ("ortanca", "ortalama", "sik"):
             # İlk üç girdide üç ölçü de aynı yanıtı veriyordu.
             ayir = [1, 1, 3, 8, 37]
-            vakalar.append((",".join(map(str, ayir)), f(ayir)))
+            # İki ortanca, tam32 dışına taşan toplam, dar aralıkta
+            # eşit sıklık ve vektörün hemen iki yanındaki boylar.
+            for xs in [ayir, [8, 1, 2, 7], [999999999]*3,
+                       *[[6, 5, 5, 6]*(n//4) + [7]*(n%4) for n in (15, 16, 17)]]:
+                vakalar.append((",".join(map(str, xs)), f(xs)))
         yield ad, vakalar
     yield "periyot", [("12,18", math.lcm(12, 18)), ("0,0", math.lcm(0, 0)), ("1", None)]
     yield "esik", [("59,60,100,60", sum(x >= 60 for x in [59, 60, 100, 60])),

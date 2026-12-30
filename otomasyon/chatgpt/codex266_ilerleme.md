@@ -63,3 +63,12 @@ Harita commit sonrasında KAPI178 ile doğrulandı (10 test, 4 bozma).
 İlk ölçümün ayıramadığı üç programa 1,1,3,8,37 verildi. Ortanca 3,
 ortalama 10, en sık 1. Karşılıklı altı değişim artık 6/6 kırmızı.
 TUTAR266 63 girdi, 33 bozma, 10,67 sn. Seçim yalnız test_tumu.
+
+## Ek havuz · üçüncü tur · 22.43
+
+İkinci tur verilerinde üç iç değişiklik de sessizdi. İçe aktarılan
+modül yolunun sayımını düzelttikten sonra önce sessizliği doğruladım.
+Çift boyda alt ortayı alma (4 yerine 2), toplamı erkenden daraltma
+(999999999 yerine −431655766), dar aralıkta en küçüğü alma (6 yerine 5)
+artık 3/3 kırmızı. 15, 16 ve 17 öğeli diziler de geçti. TUTAR266
+78 girdi, 36 bozma, 12,40 sn. Seçim yalnız test_tumu.
