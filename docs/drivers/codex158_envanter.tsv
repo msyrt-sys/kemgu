@@ -79,6 +79,13 @@ tests/ag199/alis.py	58	?	aday	yol.write_text(degistir(s, 'i<TUR', 'i<2' if uzun 
 tests/ag199/iz199.py	20	?	aday	s = s.replace('kullan drivers::ag::tcp::{', 'kullan build::'+w.name+'::tcp::{')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag199/iz199.py	21	?	aday	s = degistir(s, 'işlev av_elf_tcp(', ''.join(	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/ag199/iz199.py	26	?	aday	s = degistir(s, yer, on+yer+son)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ag230/eslik.py	25	?	aday	kod += govde.removeprefix('kullan drivers::ortak::bayt::{ bayt_sifir };').replace(	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ag230/eslik.py	26	?	aday	'işlev main()', 'işlev '+ad+'230()').replace('ADET', str(ADET))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ag230/eslik.py	63	?	aday	dene(w, 'baslik', BASLIK+baslik.replace('ADET', str(ADET)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ag230/eslik.py	66	?	aday	boz(w, 'tcp', tcp+'\\n'+baslik.replace('ADET', '64'), [	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ag230/eslik.py	73	?	aday	dene(w, 'paket', PAKET+test.replace('ADET', str(ADET)))	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ag230/eslik.py	76	?	aday	kod = kaynak+'\\n'+test.replace('ADET', '128')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
+tests/ag230/eslik.py	89	?	aday	dene(w, ad, kod.replace(eski, yeni), rc)	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aktarim213/sina.py	20	?	aday	kod = kod.replace('ag_kopya_topla', 'kopya213')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aktarim213/sina.py	28	?	aday	kaynak = {'sag': kod.replace('ADET', str(adet))}	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
 tests/aktarim213/sina.py	32	?	aday	kaynak[ad] = kod.replace(eski, yeni).replace('ADET', '64')	?	?	?	?	?	Dolaylı çağrı, hedef ve adet doğrulanamadı
