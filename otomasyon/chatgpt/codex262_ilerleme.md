@@ -30,3 +30,10 @@ Ortak seri çözümleme, arama ve numaralı geçmiş. İlk dizide ARM
 ARM girdisinde yukarıyı aşağıya çevirdim, ikinci Ctrl+R'yi ve
 taslağa dönüşü kaldırdım, !65 ve !1 yerine !64 ve !2 gönderdim.
 Beş ek ret, rc=1. Deneme build altında. Seçici 1 ve 2'de test_tumu.
+
+## 3. Tamamlama · 22.39
+
+calistir_kem_os_arm ve iki gerçek konuk, önce 95/95 sonra 103/103
+(10,10 sn). Aynı FAT adları, ÇI → çığ.txt, sonek, dizin, takma ad,
+geçmiş komutu ve son boru aşamasında kurulu grep. Sekiz ARM girdisinde
+Tab kaldırıldığında 95/103, rc=1. Seçici test_tumu.

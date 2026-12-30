@@ -1,3 +1,4 @@
+kullan drivers::seri::tamamla::{ TabYeri, tab_yeri, tab_baslat, tab_dizin, tab_uygula, kd_program_ekle, kd_tab_ekle };
 kullan drivers::seri::kabuk::{ SeriGirdi, seri_girdi_yeni, seri_satir_yeni, seri_kabuk_tus, kt_satir, seri_gecmis };
 kullan drivers::ses::ayar::{ ses_ayar_coz };
 kullan drivers::uygulama::durum::{ durum_sec };
@@ -2230,7 +2231,7 @@ add $0, $0, :lo12:.Lkd_kilavuz_veri"# çıktı("=r",&adres) }
 işlev kd_programlar(d: &değişken KabukDisk) -> Dizi<metin> {
     ver ["ag","arka","arsiv","ayarla","ayir","bag","bagla","base64","baslat","bekle","bul","cal","calistir",
         "cat","cd","cikis","cozumle","cp","df","diff","disa","dokun","don","durum","du","duzen","duzenle",
-        "echo","ekran","find","giris","gizli","goster","grep","gzip","gzip_ac","hata_durdur","head","indir","isler",
+        "echo","ekran","find","gecmis","geçmiş","giris","gizli","goster","grep","gzip","gzip_ac","hata_durdur","head","indir","isler",
         "kapat","kaynak","kedi","kilavuz","kimlik","kip","klavye","konsol","kopyala","kosul","kullanici","ls",
         "mavlink","mkdir","mv","oku","okubag","oldur","on","onplan","ortam","ozet","parola",
         "ping","ping6","profil","ps","pwd","rm","rmdir","saat","sahiplik","sil","sonlandir","sonuc","sort",
@@ -3193,6 +3194,56 @@ işlev av_satir_calistir(d: &değişken KabukDisk,p: &değişken AvKabuk,s: &de�
     }
 }
 
+// ARM adla başlatılan ELF dosyalarını yalnız /ev/bin içinde arar.
+işlev av_tab(d: &değişken KabukDisk,p: &AvKabuk,s: &değişken SatirDuzenleyici) -> sonuç<mantıksal,metin> {
+    değişken yer: TabYeri=tab_yeri(s);
+    değişken adlar: Dizi<metin> = [];
+    değişken duyarsiz: mantıksal=yanlış;
+    değişken program: mantıksal=yanlış;
+    eğer metin_uzunluk(yer.onek)>0 {
+        eşleş kb_bol(yer.onek) { hata(e)=>{} tamam(xs)=>{
+            değişken son: KbAsama=dizi_al(xs,dizi_boyut(xs)-1);
+            program=tab_baslat(son.argv);
+        } }
+    }
+    eğer yer.ayr==0 {
+        adlar=kd_programlar(d);
+        için k: p.takmalar { kd_tab_ekle(adlar,k.ad); }
+        için k: p.islevler { kd_tab_ekle(adlar,k.ad); }
+    } değilse eğer program {
+        eşleş kb_joker_dizin(d,"/ev/bin") { hata(e)=>{} tamam(xs)=>{
+            için g: xs { eğer değil g.dizin_mi { kd_program_ekle(adlar,g.ad); } }
+        } }
+    } değilse {
+        değişken dir: metin=d.cwd;
+        eşleş kd_mutlak(d.cwd,yer.dizin) { hata(e)=>{ver hata(e);} tamam(v)=>{dir=v;} }
+        eğer bm_esit(dir,"/diskler") veya bm_esit(dir,"/mnt") {
+            değişken n: tam32=metin_uzunluk(dir);
+            için k: d.baglar {
+                değişken ad: metin=k.kayit.ad;
+                değişken boy: tam32=metin_uzunluk(ad);
+                eğer boy>n+1 ve metin_bayt(ad,n)==47 ve bm_esit(kd_bas(ad,n),dir) {
+                    kd_tab_ekle(adlar,metin_birlestir(kd_kalan(ad,n),"/"));
+                }
+            }
+        } değilse {
+            eşleş kd_yol(d,dir) { hata(e)=>{ver hata(e);} tamam(y)=>{
+                değişken bag: KabukBag=dizi_al(d.baglar,y.indeks);
+                eşleş bag.ext2 { hiç=>{duyarsiz=doğru;} değer(v)=>{} }
+            } }
+            eşleş kb_joker_dizin(d,dir) { hata(e)=>{ver hata(e);} tamam(xs)=>{tab_dizin(adlar,xs);} }
+            eğer bm_esit(dir,"/") {
+                kd_tab_ekle(adlar,"diskler/");
+                eğer d.ram_bag>=0 { kd_tab_ekle(adlar,"ram/"); }
+            }
+        }
+    }
+    değişken bulunan: Dizi<metin> = [];
+    değişken sonuc: sonuç<mantıksal,metin> = tab_uygula(s,yer.ayr,duyarsiz,adlar,bulunan);
+    eğer dizi_boyut(bulunan)>1 { için ad: bulunan { ekran_cift_yaz(ad); } }
+    ver sonuc;
+}
+
 işlev av_istem(s: SatirDuzenleyici) {
     uart_bayt(13); uart_bayt(27); uart_metin("[2Kkemgu> ");
     eğer satir_ariyor(s) { uart_metin(utf8_kodla(satir_arama_ekrani(s))); ver; }
@@ -3238,6 +3289,9 @@ işlev av_kabuk(d: &değişken KabukDisk) {
                         satir_iptal(&değişken satir);
                         eğer ch==3 { durum.son_kod=130; uart_satir("^C"); uart_metin("kemgu> "); }
                         değilse { av_istem(satir); }
+                    } değilse eğer ham.kod==15 ve d.uid>=0 ve değil satir_ariyor(satir) {
+                        eşleş av_tab(d,&durum,&değişken satir) { hata(e)=>{ekran_cift_yaz(e);} tamam(v)=>{} }
+                        av_istem(satir);
                     } değilse {
                         değişken once: Dizi<metin> = satir.gecmis;
                         değişken son: mantıksal=değil satir_ariyor(satir) ve satir.imlec==dizi_boyut(satir.kodlar);

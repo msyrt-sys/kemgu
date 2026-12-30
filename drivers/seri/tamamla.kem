@@ -1,0 +1,90 @@
+// Adayların kaynağı kabuğa özgü. Bileşen sınırları, harf eşleme,
+// ortak önek ve imleçten sonraki metin iki kabukta da aynı.
+kullan drivers::girdi::satir::{ SatirDuzenleyici };
+kullan drivers::fs::yol_harf::{ yol_bilesen_esit, yol_bilesen_kod_esit };
+kullan drivers::fs::fat32_dizin::{ DizinGirdisi };
+kullan drivers::ortak::utf8::{ utf8_coz, utf8_kodla };
+
+genel işlev kd_program_ekle(xs: Dizi<metin>,dosya: metin) {
+    değişken n: tam32=metin_uzunluk(dosya);
+    eğer n>4 ve yol_bilesen_esit(metin_kes(dosya,n-4,4),".elf") {
+        kd_tab_ekle(xs,metin_kes(dosya,0,n-4));
+    }
+}
+genel işlev kd_tab_ekle(xs: Dizi<metin>,ad: metin) {
+    için once: xs { eğer metin_esit(once,ad) { ver; } }
+    dizi_ekle(xs,ad);
+}
+
+genel yapı TabYeri { genel bas: tam32; genel ayr: tam32; genel dizin: metin; genel onek: metin; }
+genel işlev tab_yeri(s: &SatirDuzenleyici) -> TabYeri {
+    değişken bas: tam32 = s.imlec;
+    iken bas > 0 ve dizi_al(s.kodlar,bas-1) != 32 { bas=bas-1; }
+    değişken ayr: tam32 = s.imlec;
+    iken ayr > bas ve dizi_al(s.kodlar,ayr-1) != 47 { ayr=ayr-1; }
+    değişken diz: Dizi<tam32> = []; değişken i: tam32 = bas;
+    iken i < ayr { dizi_ekle(diz,dizi_al(s.kodlar,i)); i=i+1; }
+    değişken on: Dizi<tam32> = [];
+    eğer bas==ayr ve bas>=7 {
+        i=0;
+        iken i<bas { dizi_ekle(on,dizi_al(s.kodlar,i)); i=i+1; }
+    }
+    ver TabYeri {bas:bas, ayr:ayr, dizin:utf8_kodla(diz), onek:utf8_kodla(on)};
+}
+genel işlev tab_baslat(argv: Dizi<metin>) -> mantıksal {
+    ver dizi_boyut(argv)==1 ve metin_esit(dizi_al(argv,0),"baslat");
+}
+genel işlev tab_dizin(adlar: Dizi<metin>,xs: Dizi<DizinGirdisi>) {
+    için g: xs {
+        eğer değil metin_esit(g.ad,".") ve değil metin_esit(g.ad,"..") {
+            değişken ad: metin=g.ad;
+            eğer g.dizin_mi { ad=metin_birlestir(ad,"/"); }
+            dizi_ekle(adlar,ad);
+        }
+    }
+}
+genel işlev tab_uygula(s: &değişken SatirDuzenleyici,ayr: tam32,duyarsiz: mantıksal,
+                        adlar: Dizi<metin>,bulunan: Dizi<metin>) -> sonuç<mantıksal,metin> {
+    değişken i: tam32=0;
+    değişken ilk: Dizi<tam32> = [];
+    değişken ortak: tam32 = 0; değişken on: tam32 = s.imlec-ayr;
+    için ad: adlar {
+        değişken kod: Dizi<tam32> = utf8_coz(ad); i=0;
+        değişken eslesiyor: mantıksal = doğru;
+        iken eslesiyor ve i<on ve i<dizi_boyut(kod) {
+            değişken a: tam32 = dizi_al(s.kodlar,ayr+i);
+            değişken b: tam32 = dizi_al(kod,i);
+            eslesiyor=a==b veya (duyarsiz ve yol_bilesen_kod_esit(a,b));
+            eğer eslesiyor { i=i+1; }
+        }
+        eğer i == on {
+            eğer dizi_boyut(bulunan) == 0 { ilk=kod; ortak=dizi_boyut(kod); }
+            değilse { i=on; iken i < ortak ve i < dizi_boyut(kod) ve dizi_al(kod,i) == dizi_al(ilk,i) { i=i+1; } ortak=i; }
+            dizi_ekle(bulunan,ad);
+        }
+    }
+    eğer dizi_boyut(bulunan) == 0 { ver tamam(yanlış); }
+    değişken boy: tam32 = dizi_boyut(s.kodlar);
+    değişken bas_yaz: tam32 = s.imlec;
+    değişken son_yaz: tam32 = s.imlec;
+    değişken j: tam32 = on;
+    eğer dizi_boyut(bulunan)==1 {
+        // Bileşeni tamamla, ardından gelen yol ve argümanları koru.
+        bas_yaz=ayr; j=0;
+        iken son_yaz<boy ve dizi_al(s.kodlar,son_yaz)!=32 ve dizi_al(s.kodlar,son_yaz)!=47 {
+            son_yaz=son_yaz+1;
+        }
+        eğer son_yaz<boy ve dizi_al(s.kodlar,son_yaz)==47 ve dizi_al(ilk,ortak-1)==47 {
+            son_yaz=son_yaz+1;
+        }
+    }
+    eğer boy-(son_yaz-bas_yaz)+(ortak-j)>s.kod_siniri { ver hata("komut uzun"); }
+    değişken yeni: Dizi<tam32> = []; i=0;
+    iken i<bas_yaz { dizi_ekle(yeni,dizi_al(s.kodlar,i)); i=i+1; }
+    iken j<ortak { dizi_ekle(yeni,dizi_al(ilk,j)); j=j+1; }
+    s.imlec=dizi_boyut(yeni);
+    i=son_yaz;
+    iken i<boy { dizi_ekle(yeni,dizi_al(s.kodlar,i)); i=i+1; }
+    s.kodlar=yeni;
+    ver tamam(doğru);
+}

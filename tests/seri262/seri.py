@@ -13,6 +13,7 @@ from dalga12_kahin import Console, boot
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from seri_akis import SeriAkis
 from surec_imaj import imajlar
+from surec_elf import derle
 
 HAZIR = b'KABUK_HAZIR\n'
 VERI = {'çığ.txt': 'Türkçe\n'.encode(), 'renk.txt': b'mavi\n'}
@@ -54,6 +55,18 @@ def ornekler():
     yield 'taşan kayıt', '!65', 'HATA gecmis numarasi yok'
     yield 'düşen kayıt', 'geçmiş ara k0', 'HATA gecmis eslesme yok'
     yield 'en eski kayıt', '!1', 'k1'
+    yield 'FAT harf', 'cat veri/ÇI\t', 'Türkçe'
+    yield 'eksik yol', 'echo veri/zzz\t', 'veri/zzz'
+    yield 'sonek', 'echo veri/çX son'+SOL*5+'\t', 'veri/çığ.txt son'
+    yield 'dizin', 'cat ver\tç\t', 'Türkçe'
+    yield 'Türkçe komut', 'geç\t ara yok262', 'HATA gecmis eslesme yok'
+    yield 'takma ata', 'takma bahar=echo', ''
+    yield 'takma', 'bah\t çağrı', 'çağrı'
+    yield 'boru', 'echo sözcük | baslat gre\t sözcük', 'sözcük'
+
+
+def beklenen(metin):
+    return (metin+'\n').encode() if metin else b''
 
 
 def dene(ad, gonder, q):
@@ -69,14 +82,19 @@ def dene(ad, gonder, q):
             yanit = yanki[-2:]+b'\n'+yanit
         assert konu not in sonuclar
         sonuclar[konu] = yanit
-        if yanit != (hedef+'\n').encode():
+        if yanit != beklenen(hedef):
             print(ad, konu, 'beklenen', repr(hedef), 'gelen', repr(yanit))
     return sonuclar
 
 
 def kos(w, arm, pc):
+    elf = {}
+    for ad in ('grep', 'echo'):
+        yol = w/(ad+'.elf')
+        derle('build/codegen', Path('test/kullanici')/(ad+'.kem'), yol, arm=arm)
+        elf[yol.name] = yol.read_bytes()
     if arm:
-        with kabuk_ac(w/'q', Path('build/kem_os.img'), dosyalar={'veri': VERI},
+        with kabuk_ac(w/'q', Path('build/kem_os.img'), dosyalar={'veri': VERI, 'bin': elf},
                       ek=['-no-reboot']) as (c, q, _):
             def gonder(b):
                 c.yaz(b)
@@ -87,7 +105,7 @@ def kos(w, arm, pc):
             (w/ad).symlink_to((pc/ad).resolve())
     else:
         cekirdek_derle(w, 'build/codegen', CEKIRDEK)
-    usb, nvme, sata = imajlar(w, {}, dosyalar=VERI)
+    usb, nvme, sata = imajlar(w, elf, dosyalar=VERI)
     with boot(w, usb[0], nvme, sata, klavye='ps2', seri_stdio=True, smp=1, ag_aygitlari=('-nic', 'none')) as (q, p, seri), seri.open('rb') as f:
         c = Console(w, q, p, seri)
         f.seek(0, 2)
@@ -112,8 +130,9 @@ if __name__ == '__main__':
     if a.pc and not a.pc.resolve().is_relative_to(Path('build').resolve()):
         p.error('Çekirdek build altında olmalı')
     os.environ['KEMGU_HIZLANDIRICI'] = 'tcg'
+    os.environ['KEMGU_ELF_ONBELLEK'] = '1'
     bas = monotonic()
-    hedef = {k: (s+'\n').encode() for k, _, s in ornekler()}
+    hedef = {k: beklenen(s) for k, _, s in ornekler()}
     son = []
     for arm in (True, False):
         with TemporaryDirectory(dir='build', prefix='s262-') as td:
