@@ -58,3 +58,50 @@ Ek tur 3 · 21.09 · Aynı üç işte düz deseni ayrıca Regex olarak
 derlemeyi kaldırdım. ARM 6724/5788/6685, PC 7494/7127/8008.
 Eşleşmeyen ASCII 3903 ve 4705'e indi. İki tabloda 40/40 + 8/8 +
 13/13, tuşlar 3/3 ve 20/20, 19,03 sn. Ölçüm duvar süresi değil.
+
+21.10–21.17 · Ek arama bozmaları. Baş veya son çapasını yok sayınca
+`^aba` ve `aba$`, U+FFFD korumasını kaldırınca bozuk UTF-8, süslü
+ayraç denetimini kaldırınca `a{2}` kırmızı. Dört üretim değişikliği
+geçiciydi. Dördü de ilk konuk ARM64'te durdu. Üçüncü koşumun
+AssertionError satırında iki nokta yoktu. Sürücü betiğinin hata
+eşlemesini kontrol edip dördüncüyü ayrı koştum.
+
+Belge97 bozması ilk denemede “HATA grep Desen” ile başlayan iki
+tanı buldu. Eksik desen iletisini “Arama deseni eksik” yaptım.
+calistir_belge_baglari tekrarında rc=0. Kullanıcı kılavuzu ve
+kilavuz137 belge denetimleri geçti. İki teknik kabuk eki zaten
+codex92_belgeler.tsv içinde. Yinelenen yol oluşturmamak için
+codex259_belgeler.tsv yalnız başlık içeriyor.
+
+UDP port yönlendirmesiyle ARM64 süre aşımına uğradı. Dalga 31'in
+Ethernet eşiyle build altında iki Unix soketine geçtim. A ve
+NXDOMAIN iki konukta da doğru. Kaydı .7 yerine .8 yapınca ilk
+konukta paket karşılaştırması rc=1 verdi. Toplam 15 bozma uygulaması
+(4 betik, 6 kapı girdisi, 4 arama, 1 DNS). Aynı betik girdisi iki
+ayrı deneyde kullanıldı. Ürün veya beklentide bozma kalmadı.
+
+21.17–21.19 · Son kapıda iki konukta 80 günlük iş koşumu, 16 ek
+betik adımı, 30 ek arama, 29 seri adım (3 ARM, 26 PC), 2 geçersiz
+program yolu, 4 DNS yanıtı, 10 kılavuz adımı, 10 FAT içerik
+denetimi. Ölçümlü tekrar 17,84 sn, --pc olmadan 18,58 sn.
+x86_64 borusunda 8.008–8.010 komut görüldü. Diğer iki aramada
+fark yok. Sonuçların kapsamı ve beş bulgu
+[raporda](../../docs/drivers/codex259_bulgular.md).
+
+| Ürün kapısı | rc | Süre (sn) | Denetim |
+|---|---:|---:|---|
+| calistir_kem_os_arm | 0 | ilk hazırlıkla birlikte | 5 KEM-OS OK, 5 küçük RAM açılışında üst bellek alt deneyi atlandı |
+| calistir_kabuk259 | 0 | 17 | 60 sn içinde 14,85 sn, atlama yok |
+| calistir_surec242 | 0 | 59 | Mimari başına 12 sayaç bozması, PC 10.000 komut dizisi, 177.858 bayt |
+| calistir_kilavuz | 0 | 110 | 36 komut ve çıktı aynı |
+| calistir_arm_kabuk_tahliye | 0 | 86 | 120 × 10 komut, 19 tahliye, ikinci yarı büyüme 0. Tahliyesiz olumsuz örnek yığını doldurdu |
+| calistir_bm_x86_kabuk_tahliye | 0 | 161 | 150 tur, 4 tahliye, kabuk 2.197.696 baytta kaldı |
+| calistir_chatgpt_kopru | 0 | 71 | Kart ve 323 test |
+| calistir_uyg192 | 0 | 9 | Ek kontrol, desen 13.184 komut, 82.032 öbek baytı, üç tekrar |
+| calistir_kabuk_eslik116 | 0 | 50 | Ek kontrol, 152 komut eşit |
+
+Kök make ile sürücü tanımları gereken hedeflerde
+`make -j1 -f Makefile -f tests/drivers/Makefile.drivers` kullandım.
+uyg192 için ikinci dosya tests/drivers/mk/192-uyg.mk. Hazır ARM
+çekirdeğini kullanan çağrılarda D84_ARM_HAZIR=1. Tüm konuklar sırayla
+koştu. Diskler build altındaydı.

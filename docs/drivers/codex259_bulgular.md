@@ -80,8 +80,8 @@ Baş ve son çapaları destekleniyor. Karmaşık desenler, U+FFFD ve
 karşılaştırıldı. Ek sınamalar NUL, bozuk UTF-8, boş dosya, ASCII
 harf duyarsızlığı ve tek başına baş çapası içeriyor.
 
-21. işin x86_64 tekrarlarında 27.828 ve 8.009 da görüldü. Bir
-komutluk fark kazanç sayılmadı. 22. iş ikinci turda pahalılaştı,
+21. işin x86_64 tekrarlarında 27.828 ve 8.009–8.010 da görüldü.
+Bu küçük fark kazanç sayılmadı. 22. iş ikinci turda pahalılaştı,
 üçüncü turda başlangıcın altına indi (ARM64 4.965 → 5.073 → 3.903,
 x86_64 5.632 → 6.083 → 4.705). Ön sınıflandırmanın maliyeti var.
 Bozuk `[` deseni 2.434 → 3.018 ve 2.748 → 3.407 komuta çıktı.
