@@ -36,3 +36,8 @@ Son paralel koşum eki nedeniyle bölümde kendi kapısı, seçicide yalnız ön
    de kapatınca kırmızı. Yalnız PC DNS kaydı ve sunulan gövde
    ayrı ayrı bozulunca doğru yerde ret. C271-002 açık, C271-003
    uygulandı.
+6. 00.19 · calistir_arac271, boş ELF önbelleğiyle 40,52 sn (8 derleme),
+   hazır ELF ile 22,73 sn. Süre iki çekirdeğin hazırlanmasından sonra
+   başlıyor. İki derleme işçisi, tek QEMU. 31 senaryo bekleten değişiklik
+   AssertionError 30, make rc=2. Geri alındı. Sayaç pozitifliği de aranıyor.
+   Harita denetimleri bu commit'ten sonra.

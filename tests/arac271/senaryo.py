@@ -60,6 +60,7 @@ def dene(c, es):
         b = c.bitir()
         adet = c.say()-once
         b = sonuc(c, komut.split()[0], b, kod)
+        assert not c.olc or adet > 0, (ad, adet)
         print(c.ad, len(isler)+1, ad, adet, repr(b))
         assert b == (hedef+'\n' if hedef else ''), (ad, b, hedef)
         isler[ad] = (b, kod)
@@ -123,10 +124,12 @@ def dene(c, es):
         s.sendall(TAM[n:])
         b = sonuc(c, 'indir', c.bitir(), 0)
         assert b == tamam(TAM)+'\n', b
-    print(c.ad, 30, 'yavas', c.say()-once, repr(b))
+    adet = c.say()-once
+    assert not c.olc or adet > 0, ('yavas', adet)
+    print(c.ad, 30, 'yavas', adet, repr(b))
     isler['yavas'] = (b, 0)
     dosya['yavas'] = TAM
-    assert len(isler) == 30
+    assert len(isler) == 30, len(isler)
     ilerleme(c, es, dosya)
     kablo(c, es, dosya)
     sunucu(c)

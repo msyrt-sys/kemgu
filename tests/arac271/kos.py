@@ -1,5 +1,6 @@
 """Günlük ağ araçlarını aynı komutlarla iki gerçek seri kabukta çalıştır."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -18,12 +19,13 @@ from bekle import tik_bekle
 
 
 class Kabuk:
-    def __init__(self, arm, q, seri, say, w):
+    def __init__(self, arm, q, seri, say, w, olc):
         self.ad = 'arm64' if arm else 'x86_64'
         self.q = q
         self.w = w
         self.sim = semboller(Path('build/kem_os.elf') if arm else w/'k.elf')
         self.tik = self.sim['kem_tik' if arm else 'kap_lapic_tik']
+        self.olc = olc
         self.say = say
         self.istem = ISTEM if arm else HAZIR
         self.son = b'\n' if arm else b'\r'
@@ -50,11 +52,14 @@ class Kabuk:
 @contextmanager
 def konuk(w, arm, pc, port, olc):
     ek, say = sayac(w) if olc else ([], lambda: 0)
-    elf = {}
-    for ad in ('indir', 'cozumle', 'sunucu', 'ssh'):
+    def hazirla(ad):
         yol = w/(ad+'.elf')
         derle('build/codegen', Path('test/kullanici')/(ad+'.kem'), yol, arm=arm)
-        elf[yol.name] = yol.read_bytes()
+        return yol.name, yol.read_bytes()
+
+    # Derleyiciler ayrı geçici dizinler kullanır. Konuklar sırayla açılır.
+    with ThreadPoolExecutor(max_workers=2) as havuz:
+        elf = dict(havuz.map(hazirla, ('indir', 'ssh', 'sunucu', 'cozumle')))
     kart = 'virtio-net-device' if arm else 'e1000'
     ag = ('-netdev', 'user,id=n0,restrict=on,ipv6=off,hostfwd=tcp:127.0.0.1:0-10.0.2.15:8080,'
           f'guestfwd=tcp:10.0.2.100:80-cmd:nc -N 127.0.0.1 {port}',
@@ -63,7 +68,7 @@ def konuk(w, arm, pc, port, olc):
         with kabuk_ac(w/'q', Path('build/kem_os.img'), dosyalar={'bin': elf, 'veri': VERI},
                       ag=ag, ek=['-no-reboot', *ek]) as (c, q, _), c.seri.open('rb') as f:
             f.seek(c.konum)
-            kabuk = Kabuk(arm, q, SeriAkis(c.surec, f), say, w)
+            kabuk = Kabuk(arm, q, SeriAkis(c.surec, f), say, w, olc)
             yield kabuk
         disk = w/'q/disk.img'
     else:
@@ -77,7 +82,7 @@ def konuk(w, arm, pc, port, olc):
                   ag_aygitlari=ag, qemu_ek=ek) as (q, p, seri), seri.open('rb') as f:
             c = Console(w, q, p, seri)
             f.seek(0, 2)
-            kabuk = Kabuk(arm, q, SeriAkis(p, f), say, w)
+            kabuk = Kabuk(arm, q, SeriAkis(p, f), say, w, olc)
             yield kabuk
             c.expected = c.output()
             c.shutdown()
