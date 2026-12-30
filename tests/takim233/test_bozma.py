@@ -65,5 +65,5 @@ class Bozma(unittest.TestCase):
                     test_paralel.Paralel, 'test_eslik')
 
     def test_rgb(self):
-        self.reddet(test_piksel, 'karsilastir', 'ham[r::4]', 'ham[b::4]',
+        self.reddet(test_piksel, 'karsilastir', "sys.byteorder ==", "sys.byteorder !=",
                     test_piksel.Piksel, 'test_kanallar')
