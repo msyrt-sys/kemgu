@@ -190,9 +190,9 @@ GRUP = {
 def derle(d, ad, kod, boz=False):
     ll = lig.derle(d, ad, kod)
     so = ll.with_suffix(".so")
-    sp.run(["clang", "-O1" if boz else "-O3", "-fPIC", "-shared",
-            "-Wno-override-module", ll, d/"rt.o", "-lm", "-o", so],
-           check=True, timeout=20)
+    import nesne267
+    nesne267.bagla(["-O1" if boz else "-O3", "-fPIC", "-shared", "-Wno-override-module",
+                     ll, d/"rt.o", "-lm"], so, 20)
     return c.CDLL(str(so.resolve()))
 
 

@@ -52,6 +52,7 @@ def derle(d, ad, metin):
 
 def bagla(ll, *ek):
     exe = ll.with_suffix(".exe")
-    sp.run(["clang", "-O3", "-Wno-override-module", "-Iruntime", ll, *ek,
-            "build/kdl_runtime.o", "-lm", "-o", exe], check=True, timeout=40)
+    import nesne267
+    nesne267.bagla(["-O3", "-Wno-override-module", "-Iruntime", ll, *ek,
+                     "build/kdl_runtime.o", "-lm"], exe, 40)
     return exe
