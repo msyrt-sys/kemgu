@@ -38,3 +38,14 @@ kullanıldı. Tam takım seçilirse çalıştırma yerine bölüm kapısı koşu
 - Üç bozma üç kırmızı. Yedi basamağa izin verince 166667 yazdı.
   Mevcut kaynağı denetleyince ve tanımsız adı 0 yapınca OK döndü.
 - C280-001 çift T040, C280-002 eksik yardım. Seçim yine test_tumu.
+
+## 4 · 02.44 · Tek dosya değişikliği
+
+- 4,96 sn. Ayrı proje kopyalarında GNU make izinden derleme sayısı,
+  dosya baytları ve zamanından değişen ürünler, iki ikiliden gerçek sonuç
+  alındı. Değişiklik yokken 0 çağrı (7,38 ms). Ana giriş 1 (160,52 ms,
+  26), sınama girişi 1 (260,96 ms, yeni sınama iletisi), ortak modül 2
+  (454,86 ms, belge de yenilendi, 34, eski beklenti çıkış 1).
+- Altı ayrı tarif bozması 6/6 kırmızı, make her defasında çıkış 0.
+  Programı zorla üretme, iki giriş bağımlılığını ve üç modül
+  bağımlılığını tek tek silme. Seçici yine test_tumu.

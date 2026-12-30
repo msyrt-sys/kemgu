@@ -3,10 +3,11 @@ import os
 from pathlib import Path
 import platform
 import re
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from time import monotonic
+from time import monotonic, time_ns
 
 KOK = Path(__file__).resolve().parents[2]
 PAKET = f"kemgu-ilk-1.0.0-aday1-{platform.machine()}-linux"
@@ -160,6 +161,50 @@ def yanlis(oturum):
     print(f"Yanlış kullanım {sayi}/15 · {monotonic()-bas:.2f} sn")
 
 
+def artimli(oturum):
+    # Her deney aynı başarıyla derlenmiş projeden başlar. GNU make
+    # izini say, ayrıca yenilenmeyen ürünlerin verisini ve zamanını koru.
+    def urunler():
+        return {ad: (p.stat().st_mtime_ns, p.read_bytes())
+                for ad in ("program", "sinama", "API.md") for p in [dizin / ad]}
+
+    # python3 -c 'import math; print(5+7*math.ceil(18/6),6+7*math.ceil(19/6))'
+    for ad, eski, yeni, hedefler, sonuc in [
+        ("değişmedi", "", "", set(), 33),
+        ("ana.kem", "koli_say(19)", "koli_say(18)", {"program"}, 26),
+        ("sina.kem", "Sevkiyat geçti", "İkinci sınama", {"sinama"}, 33),
+        ("fiyat.kem", "5 + sayi", "6 + sayi", {"program", "sinama", "API.md"}, 34),
+    ]:
+        dizin = oturum.oda / ("tek " + ad)
+        shutil.copytree(oturum.oda / "sevkiyat", dizin)
+        eski_zaman = time_ns() - 2_000_000_000
+        for yol in dizin.iterdir():
+            t = eski_zaman + (1_000_000_000 if yol.name in ("program", "sinama", "API.md") else 0)
+            os.utime(yol, ns=(t, t))
+        once = urunler()
+        if eski:
+            kaynak = dizin / ad
+            veri = kaynak.read_text(encoding="utf-8")
+            dogrula(veri.count(eski) == 1, ad)
+            kaynak.write_text(veri.replace(eski, yeni), encoding="utf-8", newline="")
+        bas = monotonic()
+        r = oturum.kos("make", "--trace", "-C", dizin, "program", "sinama", "API.md")
+        ms = (monotonic() - bas) * 1000
+        yeniler = {k for k, v in urunler().items() if v != once[k]}
+        derlemeler = re.findall(r"^kemgu derle .* -o (\w+)$", r.stdout, re.M)
+        dogrula(not r.returncode and not r.stderr and yeniler == hedefler
+                and sorted(derlemeler) == sorted(hedefler - {"API.md"}), (ad, yeniler, r))
+        program = oturum.kos(dizin / "program")
+        dogrula((program.returncode, program.stdout, program.stderr) ==
+                (0, f"{sonuc}\n", ""), program)
+        sinama = oturum.kos(dizin / "sinama")
+        # Ücret değiştiğinde eski beklentiyle derlenen sınama bunu bulmalı.
+        durum = (1, "") if ad == "fiyat.kem" else (
+            0, "İkinci sınama\n" if ad == "sina.kem" else "Sevkiyat geçti\n")
+        dogrula((sinama.returncode, sinama.stdout) == durum and not sinama.stderr, sinama)
+        print(f"Artımlı {ad} · {ms:.2f} ms · {len(derlemeler)} derleme · {sorted(yeniler)} · {sonuc}")
+
+
 def ana():
     bas = monotonic()
     with TemporaryDirectory(prefix="proje280-", dir="/tmp") as td:
@@ -172,6 +217,7 @@ def ana():
         ilk(oturum)
         projeler(oturum)
         yanlis(oturum)
+        artimli(oturum)
     print(f"PROJE280 OK · {monotonic()-bas:.2f} sn")
 
 
