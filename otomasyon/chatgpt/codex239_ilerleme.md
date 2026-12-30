@@ -50,3 +50,16 @@ Açık ölçütü cümlenin adını verdiği tanı kodunun aynı satırdaki ret
   açıkla ilk üçteydi. Alan ve döngü, gizli çeşit ve iç modül, tutamaç
   dönüşümü ve eşitliği için altı çift eklendi. Açık 12 → 6,
   296 kabul, 242 ret, 294 yürütme, 19,23 sn, 0 atlama.
+- Üçüncü tur 14.46 · Kalan altı kuralın her birinde bir eksik vardı.
+  Belge sırasıyla SOZ-003, TIP-003, TIP-005 ve eşit durumdaki TIP-010,
+  TIP-013, BEL-004 tamamlandı. İlk L014 örneği ilgili ikinci cümleye
+  de bağlandı, beş yeni çift eklendi. Kapanış için aynı işlevin iç
+  bloğu çerçeve ömrünü aşmıyor. Ayırt edici girdide çağıranın dizisine
+  yazan ayrı işlev kullanıldı. 109 cümle, 123 açık kod bağı, 64 farklı
+  kod, eksik 0. Dokuz maddede birer kod bağını silme kırmızı.
+  301 kabul, 247 ret, 299 yürütme, 17,81 sn, 0 atlama.
+
+Bölüm 4 seçili koşumu 143 sn, rc=2, atlama 0, HIZ175. Bölüm 5 ve
+6 için seçili koşumlar 6 ve 9 sn, rc=2, atlama 0. Yeni mk eklendiği
+için KAPI_YUZEY_HARITASI güncel değil. Paralel koşum ekine göre en
+son yenilenecek. Kayıt, kapsam ve tarif denetimi 4 sn, rc=0.

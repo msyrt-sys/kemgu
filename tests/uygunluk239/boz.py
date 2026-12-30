@@ -47,6 +47,15 @@ class Bozma(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "kâhin"):
             beklenti(ad, replace(self.kat[ad], cikti="1020\n25\n"))
 
+    def test_anilan_kodlar(self):
+        for tanik in ("vektör-döngü-ret:T027", "iç-yol-ret:T016", "tutamaç-eşit-ret:T053",
+                      "vektör-dönüşüm-ret:E004", "kapanış-ömrü-ret:G006", "özellik-adı-ret:T031",
+                      "kesir-sınırı-ret:T001", "küresel-üye-ret:P051", "DT-SOZ-003#5:L014"):
+            with self.subTest(tanik=tanik):
+                self.assertIn("," + tanik, self.tablo)
+                with self.assertRaisesRegex(ValueError, "metindeki tanı örneksiz"):
+                    baglar(self.veri, self.tablo.replace("," + tanik, ""), self.kat)
+
     def test_atlanan(self):
         with self.assertRaisesRegex(ValueError, "ölçülmedi"):
             list(satirlar(self.veri, self.bag, {}))

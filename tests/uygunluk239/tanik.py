@@ -202,9 +202,36 @@ genel işlev al() -> tam32 { ver m::oku(); }
                     "değil dosya_gecerli(f)", "f == f", "T053", "1\n")
 
 
+def ucuncu_tur():
+    yield from cift("vektör-dönüşüm", ana("""değişken v: vektör<tam64,2> = vektor_doldur(7);
+değişken w = v olarak vektör<tam32,2>;
+yazdir_tam(vektor_eleman(w, 0) olarak tam32);"""), "vektör<tam32,2>", "vektör<tam8,2>", "E004", "7\n")
+    yield from cift("kapanış-ömrü", ana("""değişken d: Dizi<işlev() -> tam32> = [];
+ekle(d);
+değişken f = d[0]; yazdir_tam(f());""", """işlev ekle(d: Dizi<işlev() -> tam32>) {
+değişken m = metin_birlestir("a","b");
+değişken n = metin_uzunluk(m);
+dizi_ekle(d, || n);
+}
+"""), "|| n", "|| metin_uzunluk(m)", "G006", "2\n")
+    yield from cift("özellik-adı", ana("yazdir_tam(al(K { a: 1 }));", """özellik P {}
+yapı K { a: tam32; }
+uygula P için K {}
+işlev al<T: P>(n: T) -> tam32 { ver 3; }
+"""), "T: P", "T: Yok", "T031", "3\n")
+    yield from cift("kesir-sınırı", ana("değişken x = f(3.0); yazdir_tam(x olarak tam32);",
+                                        "işlev f<T>(x: T) -> T { ver x + 1.5; }\n"),
+                    "f(3.0)", "f(3)", "T001", "4\n")
+    yield from cift("küresel-üye", ana("yazdir_tam(m::oku());", """modül m {
+küresel değişken x: tam32 = 2;
+genel işlev oku() -> tam32 { güvensiz { ver x; } }
+}
+"""), "küresel değişken", "genel küresel değişken", "P051", "2\n")
+
+
 def katalog():
     sonuc = {}
-    for grup in (oncekiler, ekler, ikinci_tur):
+    for grup in (oncekiler, ekler, ucuncu_tur, ikinci_tur):
         for ad, o in grup():
             if ad in sonuc or not o.kaynak.strip():
                 raise ValueError(f"{ad} çift ad veya boş program")

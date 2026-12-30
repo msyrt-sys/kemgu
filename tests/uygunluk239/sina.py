@@ -33,6 +33,10 @@ def baglar(veri, metin, kat):
             raise ValueError(f"{madde} kabul örneği yanlış {kabul}")
         if len(set(adlar + olumsuz)) != len(adlar + olumsuz):
             raise ValueError(f"{madde} yinelenen örnek")
+        anilan = set(re.findall(r"\b([A-Z]+\d{3}[a-z]?)(?![a-zA-Z0-9])", veri.get(madde, "")))
+        eksik = anilan - {kat[ad].kod for ad in olumsuz}
+        if eksik:
+            raise ValueError(f"{madde} metindeki tanı örneksiz {sorted(eksik)}")
         tablo[madde] = adlar, olumsuz
     if tablo.keys() != veri.keys():
         raise ValueError(f"Madde ile örnek farklı {sorted(veri.keys() ^ tablo.keys())}")
@@ -55,6 +59,7 @@ def yaz(dizin, o):
 
 # Bir bildirim birkaç ihlal taşıyabilir. Ardışık aynı kodlar da korunur.
 EK_TANI = {
+    "özellik-adı-ret": "T031",
     "DT-BEL-004#2": "E012", "DT-ES-001#2": "DRF006", "DT-SOZ-003#6": "L014",
     "DT-SOZ-003#7": "P071", "DT-SOZDIZIM-003#3": "E012", "kopyalanan-ret": "G006",
     "lineer-ret": "L001", "miras-ret": "T016", "uye-ret": "T001", "yorum-ret": "P071",
