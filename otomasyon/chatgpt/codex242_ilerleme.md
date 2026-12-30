@@ -15,3 +15,7 @@ Paralel koşum eki gereği tam, geniş ve dayanıklılık takımları çalışt�
    Büyük ELF pencere toplamları ARM64 3410368 → 1882120, PC
    3362455 → 656774. X izni tek başına, ters mimari ve kısa başlık
    reddedildi. Seçim test_tumu, koşulmadı.
+4. 16.14 · İlk 250 dizinin ham UART çıktısı cmp ile eşit, 4206 bayt.
+   kb_* + bm_esit + kem_nul_ara toplamı 13858513 → 8120571.
+   PC süreç penceresi 401016, boru ve boş çağrı sınandı. Seçici
+   test_tumu istedi, koşulmadı.
