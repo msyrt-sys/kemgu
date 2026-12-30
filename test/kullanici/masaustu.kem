@@ -780,9 +780,23 @@ işlev term_gorunum(baglam: tam64, taban: tam64, p: Pencere, y: tam32) -> tam32 
 // Geçmiş, seçim ve komut istemi boş hücreleri de görünür yapabilir.
 işlev masa_satir_sonu(olcu: Dizi<tam32>,t: &MasaTerminal,satir: tam32,adet: tam32) -> tam32 {
     değişken n: tam32=t.konsol.sutunlar;
+    // İstem ve seçim boş hücreleri de boyar. Diğer terminal satırlarında
+    // yalnız varsayılan zemindeki boş son hücreleri atla.
+    eğer t.tur==MENU_TERMINAL ve t.geri>0 ve t.sec_bas==t.sec_son ve t.konsol.y<adet ve satir<t.konsol.satirlar {
+        eğer dizi_al(olcu,0)==satir { ver dizi_al(olcu,1); }
+        değişken bos: mantıksal=doğru;
+        iken n>0 ve bos {
+            değişken h: KonsolHucre=term_hucre(t,adet,satir,n-1);
+            bos=h.kod==32 ve h.arka==PNC_IC;
+            eğer bos { n=n-1; }
+        }
+        dizi_yaz(olcu,0,satir); dizi_yaz(olcu,1,n);
+        ver n;
+    }
     eğer t.geri!=0 veya t.sec_bas!=t.sec_son veya t.konsol.y>=adet veya
         satir>=t.konsol.satirlar veya (t.tur!=MENU_DUZENLE ve t.tur!=MENU_DOSYALAR ve
-        t.tur!=MENU_GORUNTULEYICI ve t.tur!=MENU_AYARLAR ve t.tur!=MENU_IZLEYICI) { ver n; }
+        t.tur!=MENU_GORUNTULEYICI ve t.tur!=MENU_AYARLAR ve t.tur!=MENU_IZLEYICI ve
+        (t.tur!=MENU_TERMINAL veya (satir==t.konsol.y ve t.pid==0))) { ver n; }
     eğer dizi_al(olcu,0)==satir { ver dizi_al(olcu,1); }
     değişken alt: tam32=0;
     eğer t.tur==MENU_DOSYALAR ve t.dosya.islem!=59 ve satir<adet-1 { alt=disk_sutun(t); }
@@ -1509,6 +1523,12 @@ işlev term_program_yolu(ad: metin,is: tam64) -> metin {
     ver yol;
 }
 
+// Shift+Home/End, Shift+Yukarı/Aşağı ile aynı seçim çapasını kullanır.
+işlev term_sec(d: &değişken SatirDuzenleyici,kod: tam32,mod: tam32) -> mantıksal {
+    eğer kod==327 { ver satir_sec_ok(d,328,mod); }
+    eğer kod==335 { ver satir_sec_ok(d,336,mod); }
+    ver satir_sec_ok(d,kod,mod);
+}
 işlev term_tus(kod: tam64, unicode: tam64) -> TusOlayi {
     eşleş kod {
         28 => { ver TusOlayi::Ozel(OZEL_ENTER,doğru); }
@@ -3082,6 +3102,20 @@ işlev masa_istem_ciz(h: &değişken MasaHasar,m: &PencereMasa,t: &MasaTerminal,
         }
     }
     ver masa_odak_ciz(h,m,taban,baglam);
+}
+// Oklarla seçim hareketinde kaydırma yoksa yalnız iki ayar satırı
+// renk değiştirir. Gruplar arasındaki boşluk hücre yüksekliğine dahil değil.
+işlev masa_ayar_secim_ciz(h: &değişken MasaHasar,m: &PencereMasa,t: &MasaTerminal,eski: tam32,yeni: tam32,baglam: tam64) -> mantıksal {
+    için p: m.pencereler {
+        eğer p.kimlik==m.odak {
+            değişken ust: tam32=p.y+masa_ic_ust(p,t)-ayar_y(t.ayar_ilk)*t.olcek;
+            değişken y: tam32=ust+ayar_y(ayar_sira(eski))*t.olcek;
+            masa_hasar_ekle(h,m,masa_dikdortgen(p.x,y,p.gen,AYAR_YUK*t.olcek));
+            y=ust+ayar_y(ayar_sira(yeni))*t.olcek;
+            masa_hasar_ekle(h,m,masa_dikdortgen(p.x,y,p.gen,AYAR_YUK*t.olcek));
+        }
+    }
+    ver masa_arka_ciz(h,m,baglam);
 }
 işlev masa_odak_ciz(h: &değişken MasaHasar, m: &PencereMasa, taban: tam64, baglam: tam64) -> mantıksal {
     eğer h.taban==0 { ver masa_ciz(m,taban,baglam); }
@@ -8469,7 +8503,8 @@ işlev masa_izleme_ciz_icerik(t: &değişken MasaTerminal,is: tam64) {
         değişken soru: metin=metin_birlestir(metin_birlestir("PID ",tam_metin(t.gorev.onay))," sonlandırılsın mı?");
         kutu_ac(t,KUTU_ONAY,soru,"Önce işinizi kaydedin.");
         ileti="";
-    } değilse eğer metin_uzunluk(ileti)>0 ve değil kag_esit(ileti,"Sonlandırma istendi") ve değil kag_esit(ileti,"Sonlandırma iptal edildi") {
+    } değilse eğer metin_uzunluk(ileti)>0 ve değil kag_esit(ileti,"Sonlandırma istendi") ve
+        değil kag_esit(ileti,"Sonlandırma iptal edildi") ve değil kag_esit(ileti,"Süreç numarası panoda") {
         kutu_ac(t,KUTU_HATA,ileti,"Başka bir süreç seçin."); ileti="";
     }
     eğer metin_uzunluk(ileti)==0 {
@@ -10672,7 +10707,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             değişken n: tam32=gecis.adet;
             eğer n>1 veya (n==1 ve m.odak<0) {
                 değişken secim: tam32=gecis_adim+1;
-                eğer m.odak<0 { secim=0; }
+                // Sıfır ilk basışı gösterir. Sarınca ilk pencere n ile saklanır.
+                eğer (ham_mod&1)!=0 { secim=gecis_adim+n-1; }
+                değilse eğer m.odak<0 { secim=0; }
                 gecis_adim=(secim+n-1)%n+1;
                 eğer h.taban!=0 { masa_hasar_izle(&değişken h,&m); }
                 pnc_uste(&değişken m,dizi_al(gecis.sira,secim%n));
@@ -11054,6 +11091,12 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
                         eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
                             değil masa_cubuk(&m,&h,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                    } değilse eğer h.taban!=0 ve t.kutu.tur==0 ve dizi_al(oturumlar,no).kutu.tur==0 ve
+                        masa_istem(&t) ve once.duzen==erisim.duzen ve değil erisim.ag_sekme {
+                        eğer değil masa_istem_ciz(&değişken h,&m,&t,olay+64,baglam) { ver 3; }
+                    } değilse eğer h.taban!=0 ve t.ayar_ilk>=0 ve t.ayar_ilk==dizi_al(oturumlar,no).ayar_ilk ve
+                        (kod==328 veya kod==336) ve t.kutu.tur==0 ve dizi_al(oturumlar,no).kutu.tur==0 {
+                        eğer değil masa_ayar_secim_ciz(&değişken h,&m,&t,once.sec,erisim.sec,baglam) { ver 3; }
                     } değilse eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
                     eğer dilim_degisti ve değil masa_saat_ciz(&m,is,saat) { ver 3; }
                 }
@@ -11261,7 +11304,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                             t.geri_girdi=hiç;
                         }
                     }
-                } değilse eğer satir_sec_ok(&değişken t.duzen,kod olarak tam32,mod olarak tam32) {
+                } değilse eğer term_sec(&değişken t.duzen,kod olarak tam32,mod olarak tam32) {
                     term_canli(&değişken t); tam_kare=doğru;
                 } değilse eğer (mod==2 veya mod==3) ve kod==46 ve
                     (satir_secili(&t.duzen,t.duzen.imlec-1) veya satir_secili(&t.duzen,t.duzen.imlec)) {
@@ -11272,7 +11315,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     eğer kod==337 { adim=0-adim; }
                     değişken eski: tam32=t.geri;
                     değişken secimsiz: mantıksal=t.sec_bas==t.sec_son;
-                    term_kaydir(&değişken t,adim); tam_kare=doğru;
+                    term_kaydir(&değişken t,adim);
+                    tam_kare=değil secimsiz veya eski!=t.geri;
                     eğer secimsiz { masa_kayma_kur(&değişken h,&m,&t,eski); }
                 } değilse eğer (mod==3 veya (denetimler ve mod==2 ve t.sec_bas!=t.sec_son)) ve kod==46 {
                     pano=term_pano(&t,&m,pano,pano_taban);
