@@ -1,5 +1,6 @@
 """Geçici kitaplıklarda bağımsız çıktı ve tek taraflı bozma denetimi."""
 import ctypes as c
+import re
 from pathlib import Path
 import subprocess as sp
 import sys
@@ -134,7 +135,28 @@ def uc_boy(libler, dosya):
             es("NUL", oku(satir(b, bytes(dosya)), S), [b"hata", b"dosyada NUL bayti var"])
 
 
+def desenler(lib):
+    ara = bagla(lib, "esle187", S, P, S, S)
+    for i in range(128):
+        with bolge(lib) as b:
+            for desen, son in ((b"Z[0-9]{2}", b"Z31"), (b"a[b-d]x", b"adx")):
+                for on in (b"!", b"Z" if desen.startswith(b"Z") else b"a"):
+                    s = b"!"*i + on + son + b"!" * (190-i)
+                    m = re.search(desen, s)
+                    es("maske", ara(b, s, desen), f"{m.start()},{len(m[0])}".encode())
+    with bolge(lib) as b:
+        for n in (64, 2048, 32768):
+            s = b"-"*n
+            es("maske", ara(b, s, b"Z[0-9]{2}"), b"-")
+            es("maske", ara(b, s[:-1]+b"Z45", b"Z[0-9]{2}"), f"{n-1},3".encode())
+
+
 GRUP = {
+    "regex": (desenler, [
+        ("maske", "vektor_alt(m) | vektor_ust(m)", "vektor_alt(m)"),
+        ("maske", "değişken parça = a;", "değişken parça = e;"),
+        *[("maske", f"(maske & {n}) == 0", f"(maske & {n}) >= 0") for n in (255, 15, 3, 1)],
+    ]),
     "json": (sayilar, [
         ("rakam", "vektor_min(blok) < 48 veya vektor_max(blok) > 57", "vektor_min(blok) < 47 veya vektor_max(blok) > 57"),
         ("rakam", "vektor_min(blok) < 48 veya vektor_max(blok) > 57", "vektor_min(blok) < 48 veya vektor_max(blok) > 58"),
@@ -188,7 +210,10 @@ def calistir():
         hazirla(d)
         libler = {}
         for ad, (sina, bozmalar) in GRUP.items():
-            kod = kaynak(ad)
+            if ad == "regex":
+                kod = lig.kaynak(ad, False) + "\n" + lig.oku("tests/hiz187/regex.kem.in")
+            else:
+                kod = kaynak(ad)
             libler[ad] = derle(d, ad, kod)
             sina(libler[ad])
             print("EŞLİK", ad, flush=True)

@@ -848,18 +848,29 @@ işlev rx_sabit_tara(r: &değişken Regex, t: &değişken RxTampon, b: Dizi<tam8
             değişken v: vektör<tam8, 64> = vektor_yukle(b, i);
             dene = i + 64;
             // İlk adaya kadar durum sıfır. Geçiş tablosuna ancak
-            // zorunlu baytı içeren ilk parçadan itibaren bak.
+            // zorunlu baytın ilk görüldüğü konumdan itibaren bak.
             değişken sol = vektor_alt(v);
             değişken sağ = vektor_ust(v);
             değişken a = vektor_esit(vektor_alt(sol), hedef);
             değişken c = vektor_esit(vektor_ust(sol), hedef);
             değişken d = vektor_esit(vektor_alt(sağ), hedef);
             değişken e = vektor_esit(vektor_ust(sağ), hedef);
-            eğer değil vektor_veya_azalt((a | c) | (d | e)) { i = dene; }
-            değilse eğer değil vektor_veya_azalt(a | c) {
-                eğer vektor_veya_azalt(d) { i = i + 32; }
-                değilse { i = i + 48; }
-            } değilse eğer değil vektor_veya_azalt(a) { i = i + 16; }
+            değişken m = (a | c) | (d | e);
+            eğer değil vektor_veya_azalt(vektor_alt(m) | vektor_ust(m)) { i = dene; }
+            değilse {
+                // Yalnız ilk dolu parçayı maskeye çevir. Alt bit,
+                // sıfır durumundan çıkabilecek ilk baytı gösterir.
+                değişken parça = a;
+                eğer değil vektor_veya_azalt(a | c) {
+                    eğer vektor_veya_azalt(d) { i = i + 32; parça = d; }
+                    değilse { i = i + 48; parça = e; }
+                } değilse eğer değil vektor_veya_azalt(a) { i = i + 16; parça = c; }
+                değişken maske = vektor_maske(parça) olarak tam32;
+                eğer (maske & 255) == 0 { i = i + 8; maske = maske >> 8; }
+                eğer (maske & 15) == 0 { i = i + 4; maske = maske >> 4; }
+                eğer (maske & 3) == 0 { i = i + 2; maske = maske >> 2; }
+                eğer (maske & 1) == 0 { i = i + 1; }
+            }
         }
         eğer i == son { ver; }
         değişken c = b[i] olarak tam32;

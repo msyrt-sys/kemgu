@@ -39,7 +39,7 @@ def sinir(tablo):
             kazanan.add(ad)
     # Her değişen yolda üç boydan en az birinde ölçülebilir kazanç.
     gerekli = {"dizi.benzersiz", "tablo.kur", "tablo.buyut", "metin.uzun", "metin.sirala",
-               "metin.birlestir_liste", "json.tam_oku"}
+               "metin.birlestir_liste", "json.tam_oku", "json.kesir_oku", "regex.ara"}
     if gerekli - kazanan:
         raise Fark("kazanç", gerekli - kazanan)
 
