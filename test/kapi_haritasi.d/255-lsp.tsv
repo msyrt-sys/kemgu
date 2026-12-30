@@ -3,3 +3,4 @@ otomasyon/chatgpt/codex255*	calistir_belge_baglari
 +tests/drivers/mk/255-lsp.mk	calistir_surucu_konak calistir_kapi_kayit
 +tools/lsp/*.py	calistir_surucu_konak
 +tools/editor/kemgu_sozcukler.json	calistir_surucu_konak
+docs/drivers/codex255*	calistir_belge_baglari
