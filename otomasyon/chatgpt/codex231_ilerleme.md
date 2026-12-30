@@ -28,3 +28,9 @@ Tam, geniş ve dayanıklılık takımları entegrasyona bırakıldı.
    pencere değişebildiğinden bu yolu yalnız serbest harekete daralttım.
    Eski kolu beyaz bırakmak (244,165) farkı verdi. Seçici test_tumu.
    genis.py dolgu 669892, kopya 1079102, gri 1638409 komut, üç tavan geçti.
+
+5. 12.49 — ARM64 TCG 104×80 RAM paneli, 231 tohumlu tek dizide
+   10000 olayın her birinden sonra 8320 pikselin tümü eşit. Tam çizim
+   yolu satır ve glif deseni önbelleğini atlıyor. Son karede yalnız bir
+   tarafta son pikseli değiştirince karşılaştırıcı son çifti buldu.
+   Seçici test_tumu. İki mimarinin 12 eski RGB özeti ayrıca alındı.
