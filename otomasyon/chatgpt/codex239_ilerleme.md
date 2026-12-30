@@ -18,3 +18,10 @@ Başlangıç 14.31 TSİ. Ölçümler yalnız bu ağacın build dizininde.
    Kabulü silme, yerine ret koyma ve L013 → L012 yanlış kodu üçü de
    kırmızı. On çoklu tanıda ikinci kod da sınanıyor. Aralık, işaret ve
    tamsayı ayrımı ayrıca --token ile denetlendi.
+   Seçili koşum 143 sn, rc=2, atlama 0. Aynı üç HIZ175 sayacı.
+3. 14.41 · 288 yürütme, 18 SIGABRT, iki tip parçası. Belge
+   çıktılarını ayrıca Python kâhiniyle sınadım. Çıkış 7 → 0, maske
+   10 → 11, kayıp panik iletisi, boşaltılmış dosyada kayıp baytlar
+   ve bozuk belge çıktısı kırmızı. Aynı 288 yürütmede panik nesnesini
+   her program için yeniden derlemek 28,48 sn, koşum başına bir kez
+   derlemek 18,34 sn sürdü. 287 gereksiz C derlemesi kaldırıldı.

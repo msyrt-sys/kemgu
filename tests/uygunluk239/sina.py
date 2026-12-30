@@ -8,6 +8,7 @@ import time
 
 from madde import DIZIN, TANIM, dogrula
 from tanik import katalog
+from kahin import karsilastir, calistir
 
 DER = shutil.which("build/codegen")
 TABLO = DIZIN / "ornek.tsv"
@@ -102,9 +103,13 @@ def denetle():
     tablo = baglar(veri, TABLO.read_text(encoding="utf-8"), kat)
     iyi, kotu = (set().union(*grup) for grup in zip(*tablo.values()))
     hatalar = []
+    sayi = panik = 0
     with tempfile.TemporaryDirectory(dir=Path("build").resolve()) as td:
         kok = Path(td)
         sozcuk(kok)
+        nesne = kos("clang", "-c", "test/dilkural129/panik.c", "-o", kok / "panik.o")
+        if nesne.returncode:
+            raise ValueError(f"Panik nesnesi {nesne.stderr!r}")
         for i, ad in enumerate(sorted(iyi | kotu)):
             dizin = kok / str(i)
             dizin.mkdir()
@@ -112,10 +117,24 @@ def denetle():
             yol = yaz(dizin, o)
             try:
                 kontrol(ad, yol, o)
+                if o.yol:
+                    continue  # Kural korpusu yalnız tip denetimine yönelik parçalar taşır.
+                ir = kos(DER, "--llvm", yol)
+                if o.kod:
+                    if ir.returncode != 1 or ir.stdout:
+                        raise ValueError(f"LLVM ret bekleniyordu {ir.returncode} {ir.stdout[:80]!r}")
+                    continue
+                if ir.returncode or not ir.stdout:
+                    raise ValueError(f"LLVM {ir.returncode} {ir.stderr[:300]!r}")
+                gelen = calistir(kos, dizin, ir.stdout, o)
+                karsilastir(ad, o, gelen)
+                sayi += 1
+                panik += o.cikis == -6
             except ValueError as hata:
                 hatalar.append(f"{ad} {hata}")
     if hatalar:
         raise ValueError("\n".join(hatalar))
+    print(f"{sayi} yürütme, {panik} beklenen panik")
     print(f"{len(tablo)} madde, {len(iyi)} kabul, {len(kotu)} ret, {time.monotonic()-bas:.2f} sn")
 
 
