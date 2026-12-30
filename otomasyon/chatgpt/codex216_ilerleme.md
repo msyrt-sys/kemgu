@@ -39,3 +39,7 @@ Seçici önce çalıştırmasız denetleniyor. Tam takımı seçtiğinde yalnız
    60,03 → 31,33. Sözcük ve JSON için 4 koşucuda bu sınır zaten
    etkin değildi. Kapı yeşil, 8192 öğede 3 açma, 3 katılma, 68 ileti.
    Seçim `test_tumu`.
+8. 09.08 · Üçüncü turda n adet sıfır yazımı kalktı. İki ölçümde
+   JSON 6,07 → 5,52 ve 6,03 → 5,16 ms. Diğer iki işte tutarlı
+   ek kazanç yok. Aynı parçanın hep ilk öğesini yazma bozması 2
+   ile kırmızı. Kapı yeşil. Seçim `test_tumu`.

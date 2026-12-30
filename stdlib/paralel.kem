@@ -233,16 +233,20 @@ genel işlev esle(a: Dizi<tam32>, f: işlev(tam32) -> tam32, pay: tam32) -> Dizi
     değişken cikis: kanal<Dizi<tam32>> = kanal_oluştur(adet);
     esle_kur(a, f, blok, p, 0, giris, cikis);
     değişken i = 0;
-    iken i < n { dizi_ekle(b, 0); i = i+1; }
+    // Önce yalnız parça tutamaçlarını sırala, sonra çıktıyı bir kez yaz.
+    değişken sirali: Dizi<Dizi<tam32>> = dizi_olustur(adet);
+    iken i < adet { dizi_ekle(sirali, []); i = i+1; }
     iken adet > 0 {
         değişken parca: Dizi<tam32> = kanal_al(cikis);
-        değişken bas = parca[0];
+        sirali[parca[0]/blok] = parca;
+        adet = adet-1;
+    }
+    için parca: sirali {
         i = 1;
         iken i < dizi_boyut(parca) {
-            b[bas+i-1] = parca[i];
+            dizi_ekle(b, parca[i]);
             i = i+1;
         }
-        adet = adet-1;
     }
     ver b;
 }
