@@ -1,0 +1,36 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken root: Dizi<X509Sertifika> = [];
+    değişken p: tam64=kag_ayir(4096);
+    eşleş kguven_topla(root,"/veri/kok.pem",p,yanlış) {
+        hata(e)=>{ kag_satir(e); ver 2; }
+        tamam(v)=>{}
+    }
+    değişken fd: tam64=kag_ad_ile_bagla("10.0.2.100",443,1);
+    eğer fd<0 { ver 3; }
+    değişken s: KtlsOturum=ktls_bos();
+    değişken an=ktls_rtc(p);
+    değişken bas=masa_profil_saat();
+    eşleş ktls_ac(&değişken s,fd,"dalga39.test",root,an,yanlış) {
+        hata(e)=>{ kag_satir(e); ver 4; }
+        tamam(v)=>{}
+    }
+    değişken el=masa_profil_saat()-bas;
+    sis_bayt_koy(p,205);
+    bas=masa_profil_saat();
+    eğer ktls_yaz(&değişken s,p,1)!=1 { ver 5; }
+    değişken i: tam64=0;
+    iken i<4096 {
+        değişken n=ktls_oku(&değişken s,p+i,4096-i);
+        eğer n<=0 { ver 6; }
+        i=i+n;
+    }
+    değişken aktar=masa_profil_saat()-bas;
+    ktls_kapat(&değişken s);
+    i=0;
+    iken i<4096 {
+        eğer sis_bayt_al(p+i)!=((i&255) olarak tam32) { ver 7; }
+        i=i+1;
+    }
+    rapor205(el,aktar);
+    ver 0;
+}

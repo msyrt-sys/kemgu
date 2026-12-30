@@ -1,0 +1,26 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken s: SshOturum=ssh_oturum_bos();
+    // SSH_MSG_IGNORE ve 4096 baytlık dizenin ağ sırasındaki boyu.
+    değişken b: Dizi<dtam8> = [2,0,0,16,0];
+    değişken i: tam32=0;
+    iken i<4096 { dizi_ekle(b,(i&255) olarak dtam8); i=i+1; }
+    değişken bas=masa_profil_saat();
+    eşleş ssh_ac(&değişken s,"10.0.2.100",2222,"@PIN@") {
+        hata(e)=>{ kag_satir(e); ver 2; }
+        tamam(v)=>{}
+    }
+    değişken el=masa_profil_saat()-bas;
+    bas=masa_profil_saat();
+    eşleş ssh_yaz(&değişken s,b) {
+        hata(e)=>{ kag_satir(e); ver 3; }
+        tamam(v)=>{}
+    }
+    eşleş ssh_hizmet(&değişken s) {
+        hata(e)=>{ kag_satir(e); ver 4; }
+        tamam(v)=>{}
+    }
+    değişken aktar=masa_profil_saat()-bas;
+    ssh_kapat(&değişken s);
+    rapor205(el,aktar);
+    ver 0;
+}
