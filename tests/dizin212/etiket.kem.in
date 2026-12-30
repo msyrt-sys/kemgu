@@ -1,0 +1,34 @@
+// Python: 40+256 aynı yuvaya düşer. 32'nin öncesi BPB/FSInfo alanıdır.
+yapı Bolum212 { bas: tam64; }
+yapı Bpb212 { ayrilmis: tam32; toplam_sektor: tam64; }
+yapı KabukBag { bolum: Bolum212; bpb: Bpb212; }
+yapı FatSektorKaydi { lba: tam64; }
+yapı FatDegisiklik { lba: tam64; }
+
+işlev main() -> tam32 {
+    değişken e: Dizi<tam64> = dizi_olustur(AB_YUVA*5);
+    iken dizi_boyut(e)<AB_YUVA*5 { dizi_ekle(e,-1); }
+    değişken o: AbOkuma=AbOkuma {etiket:e,veri:[]};
+    değişken k: KabukBag=KabukBag {bolum:Bolum212 {bas:0},bpb:Bpb212 {ayrilmis:32,toplam_sektor:300}};
+    değişken xs: Dizi<FatSektorKaydi> = [];
+    değişken i: tam64=1;
+    iken i<=43 {
+        değişken j: tam32=ab_etiket(i);
+        e[j]=i; e[j+1]=11; e[j+2]=7; e[j+3]=2; e[j+4]=0;
+        eğer i<43 { dizi_ekle(xs,FatSektorKaydi {lba:i}); }
+        i=i+1;
+    }
+    eğer değil ab_gecerli(o,40,11,7,2) { ver 20; }
+    eğer ab_gecerli(o,296,11,7,2) { ver 21; }
+    eğer ab_gecerli(o,40,12,7,2) { ver 22; }
+    eğer ab_gecerli(o,40,11,8,2) { ver 23; }
+    eğer ab_gecerli(o,40,11,7,3) { ver 24; }
+    değişken p: Dizi<FatDegisiklik> = [FatDegisiklik {lba:41}];
+    av_ustveri_yenile(o,k,xs,p,11,17,2);
+    eğer değil ab_gecerli(o,40,17,7,3) { ver 25; }
+    eğer ab_gecerli(o,41,17,7,3) { ver 26; }
+    eğer ab_gecerli(o,43,17,7,3) veya ab_gecerli(o,1,17,7,3) { ver 27; }
+    av_ustveri_yenile(o,k,xs,p,18,20,3);
+    eğer ab_gecerli(o,40,20,7,4) { ver 28; }
+    ver 0;
+}

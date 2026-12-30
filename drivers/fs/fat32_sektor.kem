@@ -1,8 +1,8 @@
 // İsteğe bağlı FAT32 okuma. Eksik sektör gerekli alanında döner; çağıran yükleyip tekrarlar.
 // Dosya/dizin başına 64 KiB. Tahsis taramasının bütçesi FAT boyuna göre büyür.
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, kume_sektoru };
-kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, dizin_hedefe_kadar };
-kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_girdi_kayitlari, imaj_ad_sec };
+kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_parcalari };
+kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_parca_kayitlari, imaj_ad_sec };
 kullan drivers::fs::yol::{ yol_bol };
 kullan drivers::ortak::bayt::{ oku_le32, oku_u8 };
 genel yapı FatSektorKaydi { genel lba: tam64; genel veri: Dizi<dtam8>; }
@@ -102,11 +102,10 @@ işlev dizin_penceresi(s: &değişken FatSektor,c: tam64,i: tam32) {
     s.bitisik=32;
 }
 
-işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
+işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal, parcalar: Dizi<Dizi<dtam8>>) -> sonuç<Dizi<dtam8>,metin> {
     değişken out: Dizi<dtam8> = []; değişken gezilen: Dizi<tam64> = [];
     // Dizin okuması her eksik sektör için baştan çağrılır. Zincir
     // tamamlanmadan baytları kopyalama, yalnız sektörleri sırala.
-    değişken parcalar: Dizi<Dizi<dtam8>> = [];
     eğer boy > 65536 { ver hata("dosya siniri"); }
     eğer değil dizin ve boy == 0 { ver tamam(out); }
     değişken c: tam64 = ilk;
@@ -144,8 +143,6 @@ işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal)
         eşleş sonraki(s,c,&değişken hizli_iz) { hata(e) => { ver hata(e); } tamam(n) => {
             eğer n >= 268435448 {
                 eğer değil dizin { ver hata("kisa zincir"); }
-                out=dizi_olustur(dizi_boyut(parcalar)*512);
-                için parca: parcalar { için bayt: parca { dizi_ekle(out,bayt); } }
                 ver tamam(out);
             }
             c=n;
@@ -159,14 +156,19 @@ işlev fat_dizin_indisi(s: &değişken FatSektor, c: tam64) -> tam32 {
 }
 // Sektörler FatSektor ömrü boyunca salt okunur. İki görünüm de başarılıysa kaydet.
 genel işlev fat_sektor_dizin_coz(s: &değişken FatSektor, c: tam64, b: Dizi<dtam8>) -> sonuç<FatDizinKaydi,metin> {
+    değişken bloklar: Dizi<Dizi<dtam8>> = [];
+    dizi_ekle(bloklar,b);
+    ver fat_dizin_parcalari(s,c,bloklar,dizi_boyut(b));
+}
+genel işlev fat_dizin_parcalari(s: &değişken FatSektor,c: tam64,bloklar: Dizi<Dizi<dtam8>>,boy: tam32) -> sonuç<FatDizinKaydi,metin> {
     değişken i: tam32 = fat_dizin_indisi(s,c);
     eğer i >= 0 { ver tamam(dizi_al(s.dizinler,i)); }
-    eşleş dizin_coz(b) { hata(e)=>{ver hata(e);} tamam(g)=>{ver fat_dizin_ekle(s,c,b,g);} }
+    eşleş dizin_parcalari(bloklar,"") { hata(e)=>{ver hata(e);} tamam(g)=>{ver fat_dizin_ekle(s,c,bloklar,boy,g);} }
 }
-işlev fat_dizin_ekle(s: &değişken FatSektor,c: tam64,b: Dizi<dtam8>,g: Dizi<DizinGirdisi>) -> sonuç<FatDizinKaydi,metin> {
+işlev fat_dizin_ekle(s: &değişken FatSektor,c: tam64,bloklar: Dizi<Dizi<dtam8>>,boy: tam32,g: Dizi<DizinGirdisi>) -> sonuç<FatDizinKaydi,metin> {
     s.cozum_sayisi=s.cozum_sayisi+1;
-    eşleş imaj_girdi_kayitlari(b,dizi_boyut(b)/32,g) { hata(e)=>{ver hata(e);} tamam(xs)=>{
-        değişken k: FatDizinKaydi=FatDizinKaydi { kume:c, girdiler:g, kayitlar:xs, ayrili:dizi_boyut(b) olarak tam64 };
+    eşleş imaj_parca_kayitlari(bloklar,boy/32,g) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+        değişken k: FatDizinKaydi=FatDizinKaydi { kume:c, girdiler:g, kayitlar:xs, ayrili:boy olarak tam64 };
         dizi_ekle(s.dizinler,k); ver tamam(k);
     } }
 }
@@ -180,23 +182,25 @@ genel işlev fat_sektor_dizin_boyu(s: &değişken FatSektor,c: tam64) -> tam64 {
 işlev liste(s: &değişken FatSektor, c: tam64) -> sonuç<Dizi<DizinGirdisi>,metin> {
     değişken i: tam32 = fat_dizin_indisi(s,c);
     eğer i >= 0 { değişken k: FatDizinKaydi=dizi_al(s.dizinler,i); ver tamam(k.girdiler); }
-    eşleş veri(s,c,0,doğru) { hata(e)=>{ver hata(e);} tamam(b)=>{
-        eşleş fat_sektor_dizin_coz(s,c,b) { hata(e)=>{ver hata(e);} tamam(k)=>{ver tamam(k.girdiler);} }
+    değişken bloklar: Dizi<Dizi<dtam8>> = [];
+    eşleş veri(s,c,0,doğru,bloklar) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eşleş fat_dizin_parcalari(s,c,bloklar,dizi_boyut(bloklar)*512) { hata(e)=>{ver hata(e);} tamam(k)=>{ver tamam(k.girdiler);} }
     } }
 }
 işlev fat_bilesen(s: &değişken FatSektor,c: tam64,ad: metin,son: mantıksal) -> sonuç<DizinGirdisi,metin> {
     eğer fat_dizin_indisi(s,c)<0 {
         // Zincir ve sınırlar her durumda doğrulanır. Son bileşende tek
         // kayıt yeterliyse yarım listeyi önbelleğe koyma.
-        eşleş veri(s,c,0,doğru) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        değişken bloklar: Dizi<Dizi<dtam8>> = [];
+        eşleş veri(s,c,0,doğru,bloklar) { hata(e)=>{ver hata(e);} tamam(b)=>{
             değişken hedef: metin="";
-            eğer son ve dizi_boyut(b)>4096 { hedef=ad; }
-            eşleş dizin_hedefe_kadar(b,hedef) { hata(e)=>{ver hata(e);} tamam(g)=>{
+            eğer son ve dizi_boyut(bloklar)>8 { hedef=ad; }
+            eşleş dizin_parcalari(bloklar,hedef) { hata(e)=>{ver hata(e);} tamam(g)=>{
                 değişken n: tam32=dizi_boyut(g);
                 eğer n>0 ve metin_uzunluk(hedef)>0 ve metin_esit(dizi_al(g,n-1).ad,hedef) {
                     ver tamam(dizi_al(g,n-1));
                 }
-                eşleş fat_dizin_ekle(s,c,b,g) { hata(e)=>{ver hata(e);} tamam(k)=>{} }
+                eşleş fat_dizin_ekle(s,c,bloklar,dizi_boyut(bloklar)*512,g) { hata(e)=>{ver hata(e);} tamam(k)=>{} }
             } }
         } }
     }
@@ -223,7 +227,7 @@ işlev bul(s: &değişken FatSektor, yol: metin) -> sonuç<DizinGirdisi,metin> {
 genel işlev fat_sektor_oku(s: &değişken FatSektor, yol: metin) -> sonuç<Dizi<dtam8>,metin> {
     s.gerekli=0;
     eşleş bul(s,yol) { hata(e) => { ver hata(e); } tamam(k) => {
-        eğer k.dizin_mi { ver hata("dosya degil"); } ver veri(s,k.ilk_kume,k.boyut,yanlış);
+        eğer k.dizin_mi { ver hata("dosya degil"); } ver veri(s,k.ilk_kume,k.boyut,yanlış,[]);
     } }
 }
 genel işlev fat_sektor_listele(s: &değişken FatSektor, yol: metin) -> sonuç<Dizi<DizinGirdisi>,metin> {
